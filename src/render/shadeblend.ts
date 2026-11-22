@@ -10,6 +10,9 @@
 const WOBBLE_M = 3;
 // cells computed past the chunk's edge for the blur, and the blur's reach each way, cells
 export const BLEND_BORDER = 3, BLEND_RADIUS = 2;
+// how far the wobble moves a threshold at its fullest (either way): the steepness (rise over run)
+// and the depth below the road, m
+export const STEEP_WOBBLE = 0.3, DEPTH_WOBBLE_M = 2;
 
 /**
  * A fixed number 0..1 for a lattice point (the same every build).
@@ -39,15 +42,30 @@ export function wobbleAt(x: number, y: number): number {
 }
 
 /**
+ * The wobble at every cell centre of a square of cells.
+ * @param side the cells per side
+ * @param cell the cell size, m
+ * @param minX the square's west edge, m
+ * @param minY the square's north edge, m
+ * @returns side * side wobbles, -0.5..0.5
+ */
+export function wobbleGrid(side: number, cell: number, minX: number, minY: number) {
+  const out = new Float64Array(side * side);
+  for (let row = 0; row < side; row++) for (let col = 0; col < side; col++)
+    out[row * side + col] = wobbleAt(minX + (col + 0.5) * cell, minY + (row + 0.5) * cell);
+  return out;
+}
+
+/**
  * Box-blurs a square of premultiplied RGBA cells BLEND_RADIUS each way (rows, then columns; the
  * square's own edge cells averaged over what lies inside it).
- * @param rgba side * side * 4 values (replaced)
+ * @param rgba side * side * 4 values
  * @param side the cells per side
  * @returns the blurred cells
  */
-export function blurCells(rgba: Float32Array, side: number): Float32Array {
-  const pass = (from: Float32Array, stepAcross: number, stepAlong: number) => {
-    const out = new Float32Array(from.length);
+export function blurCells(rgba: Float64Array, side: number): Float64Array {
+  const pass = (from: Float64Array, stepAcross: number, stepAlong: number) => {
+    const out = new Float64Array(from.length);
     for (let line = 0; line < side; line++) for (let spot = 0; spot < side; spot++) {
       let count = 0;
       const sums = [0, 0, 0, 0];

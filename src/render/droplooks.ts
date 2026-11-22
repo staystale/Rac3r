@@ -14,6 +14,7 @@ import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { groundAt } from '../world/wear.ts';
 import { addCliffLooks, blendOver, cliffLooksOn } from './dropcliff.ts';
+import { DEPTH_WOBBLE_M, STEEP_WOBBLE } from './shadeblend.ts';
 
 // rise over run past which ground is rock / scree. MEASURED beside SPIKES PEAK's road (30000
 // points within 60 m): median 0.12, 90 % under 0.41, 99 % under 1.07 - at a scree slope's own 0.75
@@ -96,10 +97,11 @@ export const dropLooksOn = () => !!LEVEL.roadRiseAt
  * @param height the ground's height at the cell, m
  * @param x the cell centre, m
  * @param y the cell centre, m
+ * @param wobble the cell's wobble (?dropblend: render/shadeblend.ts - each threshold moved by it)
  */
 export function addDropLooks(base: number[], slopeX: number, slopeY: number, height: number,
-  x: number, y: number) {
-  const slope = Math.hypot(slopeX, slopeY);
+  x: number, y: number, wobble = 0) {
+  const slope = Math.hypot(slopeX, slopeY) + wobble * STEEP_WOBBLE;
   const road = FIX.spikeshadow || FIX.spikehaze || cliffLooksOn() ? roadNearSmooth(x, y) : null;
   if (FIX.spikescree && slope > SCREE_SLOPE) {
     const dark = DARK_ROCK_ON.has(groundAt(x, y).surface.id);
@@ -107,7 +109,7 @@ export function addDropLooks(base: number[], slopeX: number, slopeY: number, hei
       / SCREE_SLOPE + 0.5));
   }
   if (!road || road.outM <= 0) return;
-  const depth = road.rise - height;
+  const depth = road.rise - height + wobble * DEPTH_WOBBLE_M;
   if (FIX.spikeshadow && depth > 0) {
     const share = Math.min(1, depth / SHADOW_DEPTH_M), deep = share * share * (3 - 2 * share);
     const near = Math.max(0, 1 - road.outM
@@ -119,5 +121,6 @@ export function addDropLooks(base: number[], slopeX: number, slopeY: number, hei
     blendOver(base, HAZE_RGB, HAZE_ALPHA * far);
   }
   // (?dropdepth, ?droplip, ?dropstreaks: render/dropcliff.ts)
-  if (cliffLooksOn()) addCliffLooks(base, slopeX, slopeY, depth, road.outM, x, y);
+  if (cliffLooksOn()) addCliffLooks(base, slopeX, slopeY, depth, road.outM, x, y,
+    wobble * STEEP_WOBBLE);
 }

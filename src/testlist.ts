@@ -13,6 +13,51 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'dropblend',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: steep ground drawn with soft, wandering edges, nearby patches merged',
+    where: 'Test link + &spikespeak=1&climbshade=1&dropblend=1: TEST MODE, HILL CLIMBS, '
+      + 'Spikes Peak (add the drop looks below to compare)',
+    try: 'Look at the steep ground and the drops: edges soft and uneven, patches running together.',
+    wrong: 'Jagged stepped edges, a blur over the road, separate blocky patches, or a stutter.',
+  },
+  {
+    id: 'dropdepth',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: drops darker and a little hazier the deeper below the road',
+    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&dropdepth=1: TEST MODE, '
+      + 'HILL CLIMBS, Spikes Peak',
+    try: 'Look over the edge of the drops: a smooth fall into the dark, deeper is darker.',
+    wrong: 'Distinct patches, a hard line, dark ground above the road, or a stutter.',
+  },
+  {
+    id: 'droplip',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: a light rock rim where the ground breaks away, a dark band below',
+    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&droplip=1: TEST MODE, '
+      + 'HILL CLIMBS, Spikes Peak',
+    try: 'Look along the drops: a thin pale edge, then dark just below it, as a cliff from above.',
+    wrong: 'No rim, a thick or broken one, or a rim on flat ground or on the road.',
+  },
+  {
+    id: 'dropstreaks',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: faint rock and scree streaks running down the steep falls',
+    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&dropstreaks=1: TEST MODE, '
+      + 'HILL CLIMBS, Spikes Peak',
+    try: 'Look at the steep falls: faint streaks running downhill, away from the edge.',
+    wrong: 'Streaks along the edge instead of down it, stripes on flat ground, or too strong.',
+  },
+  {
+    id: 'dropposts',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: posts and boulders along the drop edges',
+    where: 'Test link + &spikespeak=1&spikedrops=1&dropposts=1: TEST MODE, HILL CLIMBS, '
+      + 'Spikes Peak',
+    try: 'Drive past the drops: small posts on the verge, now and then a boulder.',
+    wrong: 'Posts or boulders on the road, none at the drops, or too many to read.',
+  },
+  {
     id: 'pitfit',
     added: '2026-11-22',
     name: 'Pit stop layout: the menu fits a landscape screen; PIT LIMITER clear of the HUD; '

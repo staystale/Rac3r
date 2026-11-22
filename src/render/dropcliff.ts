@@ -65,15 +65,17 @@ function hashPair(first: number, second: number): number {
  * @param slopeY the ground's rise over run south
  * @param x the cell centre, m
  * @param y the cell centre, m
+ * @param steepShift the steepness's wobble (?dropblend), rise over run
  */
-function addStreak(base: number[], slopeX: number, slopeY: number, x: number, y: number) {
+function addStreak(base: number[], slopeX: number, slopeY: number, x: number, y: number,
+  steepShift: number) {
   const steep = Math.hypot(slopeX, slopeY);
-  if (steep <= STREAK_SLOPE) return;
+  if (steep + steepShift <= STREAK_SLOPE || steep <= 0) return;
   const downX = slopeX / steep, downY = slopeY / steep;
   const strip = Math.floor((x * -downY + y * downX) / STREAK_WIDE_M);
   const length = Math.floor((x * downX + y * downY) / STREAK_LONG_M + hashPair(strip, 0) * 3);
   const pick = hashPair(strip, length);
-  const strength = STREAK_ALPHA * eased((steep - STREAK_SLOPE) / STREAK_SLOPE);
+  const strength = STREAK_ALPHA * eased((steep + steepShift - STREAK_SLOPE) / STREAK_SLOPE);
   if (pick > 0.62) blendOver(base, STREAK_LIGHT, strength);
   else if (pick < 0.28) blendOver(base, STREAK_DARK, strength);
 }
@@ -87,16 +89,18 @@ function addStreak(base: number[], slopeX: number, slopeY: number, x: number, y:
  * @param outM m past the nearest road's edge
  * @param x the cell centre, m
  * @param y the cell centre, m
+ * @param steepShift the steepness's wobble (?dropblend: render/shadeblend.ts), rise over run
  */
 export function addCliffLooks(base: number[], slopeX: number, slopeY: number, depth: number,
-  outM: number, x: number, y: number) {
+  outM: number, x: number, y: number, steepShift = 0) {
   if (FIX.dropdepth && depth > 0) {
     blendOver(base, DEPTH_RGB, DEPTH_ALPHA * eased(depth / DEPTH_FULL_M));
     blendOver(base, DEPTH_HAZE_RGB, DEPTH_HAZE_ALPHA * eased((depth - DEPTH_HAZE_FROM_M)
       / (DEPTH_HAZE_FULL_M - DEPTH_HAZE_FROM_M)));
   }
-  if (FIX.dropstreaks && depth > 0.5) addStreak(base, slopeX, slopeY, x, y);
-  if (!FIX.droplip || outM > LIP_OUT_MAX_M || Math.hypot(slopeX, slopeY) <= LIP_SLOPE) return;
+  if (FIX.dropstreaks && depth > 0.5) addStreak(base, slopeX, slopeY, x, y, steepShift);
+  if (!FIX.droplip || outM > LIP_OUT_MAX_M || Math.hypot(slopeX, slopeY) + steepShift
+    <= LIP_SLOPE) return;
   if (depth > -0.5 && depth <= LIP_DEPTH_M) blendOver(base, LIP_RGB, LIP_ALPHA);
   else if (depth > LIP_DEPTH_M && depth <= BAND_DEPTH_M)
     blendOver(base, BAND_RGB, BAND_ALPHA * (1 - 0.5 * (depth - LIP_DEPTH_M)

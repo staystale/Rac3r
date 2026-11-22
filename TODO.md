@@ -633,6 +633,20 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
   RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
   painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
+- SPIKES PEAK's DROPS AS CLIFFS (owner 11-22: "the sections are still too distinct / not clearly
+  drops"; then "draw it with smoother but random edges, and make nearby sections one section or a
+  smooth blend") - five switches to compare, each alone: ?dropdepth (render/dropcliff.ts: darkness
+  and a little haze by depth below the road, eased in over 35 m, in place of the steepness's
+  darkening), ?droplip (a light rock rim where the ground breaks away, a dark band to 9 m below
+  it), ?dropstreaks (rock and scree streaks 1 m across running down the fall), ?dropposts
+  (world/levels/spikesdress.ts: 195 posts - the rally stake alone, no reflector post exists - and
+  65 boulders on the verge where the ground falls 5 m past the edge), ?dropblend
+  (render/shadeblend.ts: each threshold wobbled by a smooth 3 m noise, the chunk computed 3 cells
+  wider and box-blurred 2 cells each way - the 1 m staircase is the heights sampled once a metre
+  and interpolated: a sharp drop edge steps). The four looks photographed (laptop,
+  _spikeslook-c{base,depth,lip,streaks,posts,all}-at{1100,2400}): their edges stepped in 1 m
+  blocks; their cost within the runs' spread (0.84-2.29 ms a chunk, base 1.0-1.24). ?dropblend
+  written on the laptop unverified; its verify, photos and cost on the PC (job c32). AWAITING.
 - SPIKES PEAK NOT PASSED 11-22 (owner: "the road looks hexagonal / not smooth"; the drops "look awful
   in contrast to our normal terrain texture"). FOUND by photographing each switch on and off at the
   same spots (tools/scratch/_spikeslook.mjs, 2400 and 3600 m): ?climbshade made both - its height
