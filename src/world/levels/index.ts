@@ -343,9 +343,9 @@ export const LEVELS: Level[] = [
       { x: -14, y: 64, w: 4.4, h: 3.6 }, // Marshal tower / official box
     ],
   },
-  // Old Wobbly, the old Wembley's stock car oval (?oldwobbly; oldwobbly-venue.ts), built on
+  // Old Wobbly, the old Wembley's stock car oval (oldwobbly-venue.ts; passed 11-22), built on
   // first use
-  ...(FIX.oldwobbly ? OLDWOBBLY_LEVELS : []),
+  ...OLDWOBBLY_LEVELS,
   // Dieatona's oval and road course (dieatona-venue.ts; passed 11-10), built on first use
   ...DT_LEVELS,
   {

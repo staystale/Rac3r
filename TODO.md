@@ -336,28 +336,6 @@ THE 10 NEW CARS (owner-approved names 11-16; one switch and one hand-back each; 
   The Bird's Mess built; ACCORDION STADIUM (Sydney 2025) and DUSSELDORK ARENA (2010-11) not built
   unless their track is really special.
 - X GAYMS RALLYCROSS, the course L.A. LIVELY: PASSED 11-13, the default (TODO-DONE).
-- OLD WOBBLY BUILT (Worker C, 11-22, ?oldwobbly, under OVALS): one lane round the pitch, the real
-  shape at 1.6 times (straights 85 m, ends R 61), 553.0 m, counter-clockwise, tarmac, a 13 m road
-  (the venues'); the stands in two tiers, no roof; the white safety fence 2.05 m off the edge with 8
-  boards; inside a kerb all round and a white line 1 m in; the pitch mown in stripes with its lines;
-  the pit at the west end of the infield (4 bangers, 2 transporters, a tyre heap); 10 floodlight
-  pylons; the twin towers behind the north stands; a rolling start. propcheck, barriercheck,
-  venueaudit clean. AI field (aifieldcheck diff 2 x6, 3 laps, standing grid): seed 1 contact 16.2 s
-  / 182 events, 2 spins; seed 2 none (Stock Car: 5.3 s / 34, 2.9 s / 35). THE ROLLING START, the
-  real race (tools/scratch/_ovalrace.mjs, repeatable; 6 AI + the player on an AI driver, 3 laps;
-  seeds 1 / 2): no pile-up, 0 spins, 0 resets; contact 24.0 / 21.6 pair-seconds in 10 / 18 touches
-  (7 / 14 of them in the first lap) - Stock Car 7.4 / 2.7 s in 6 / 2, 1 / 2 spins, 10 / 5.8 s off.
-  The road at 15 m (measured only, not kept): 12.6 / 9.2 s in 12 / 11, 0 / 1 spin - the narrower
-  road doubles the rubbing, not the crashes; the owner judges the width on the phone. The menu
-  thumbnail painted. AWAITING THE PHONE TEST.
-- OLD WOBBLY SETTLED (owner 11-22): the 1963-on stadium with its twin towers but NO ROOF (the track seen
-  and played whole); TARMAC; a ~555 m lap; a football pitch + a small pit area with bangers; the white
-  safety fence with boards, tyres only in the pit / infield; floodlights; the Stock Car oval's rolling
-  start and contact racing; behind ?oldwobbly, under OVALS (Worker C, after the SPIKES items).
-- OLD WOBBLY (approved 11-10): the old Wembley's stock car / speedway track round the pitch, 345 m
-  real (378 yd), so built at its size (Wembley's shape, a ~550 m lap) in the old stadium's bowl
-  with its twin towers ("it can size match with the current stock car circuit or relative if it's
-  bigger irl").
 - NEW RALLYCROSS TRACKS (owner 11-10: "keep the originals" - the old stages stay as they are; "Side by
   side ace make them all or at least 4+"). QUEUED for the worker after the performance audit. Owner
   11-13: the REAL ONES FIRST - Holjes, Croft's RX layout, Pembrey, Blyton - then a NITRO-STYLE one

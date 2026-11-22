@@ -1,4 +1,4 @@
-// world/levels/oldwobbly-venue.ts - OLD WOBBLY (?oldwobbly; settled by the owner 11-22): the old
+// world/levels/oldwobbly-venue.ts - OLD WOBBLY (settled by the owner 11-22; passed): the old
 // Wembley's stock car and speedway track round the pitch, the 1963-on stadium (the twin towers),
 // as a NEW venue (world/venue.ts) laid by hand (venues/oldwobbly.ts: tools/scratch/_rocdata.mjs
 // oldwobbly). The real track: about 345 m round the 105 x 68 m pitch, its bends cutting the

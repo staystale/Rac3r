@@ -13,16 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'oldwobbly',
-    added: '2026-11-22',
-    name: 'OLD WOBBLY: the old Wembley stock car oval round the pitch',
-    where: 'Test link + &oldwobbly=1: TEST MODE, OVALS, Old Wobbly (VS AI; try a night race too)',
-    try: 'Race the rolling start with the field; look at the fence, the kerb and line, the pitch, '
-      + 'the pit and the towers.',
-    wrong: 'A pile-up every start, a car through the fence, the inside line under the kerb, dark '
-      + 'corners at night.',
-  },
-  {
     id: 'climbshade',
     added: '2026-11-22',
     name: 'SPIKES PEAK: the hill shading from the road height, not from sea level',

@@ -89,8 +89,6 @@ export const FIX = {
   // no rally tape on the hill climb (world/load.ts tapePass: ~1600 tape posts on SPIKES PEAK -
   // the loose objects first thought to be floodlight tyre rings, owner's yes 11-22)
   hillnotape: atLoad('hillnotape'),
-  // OLD WOBBLY, the old Wembley's stock car oval (world/levels/oldwobbly-venue.ts), under OVALS
-  oldwobbly: atLoad('oldwobbly'),
   // the kept drop code switched on: a bend's outside falls away past its verge (hillground.ts)
   spikedrops: atLoad('spikedrops'),
   // SPIKES PEAK'S REWORK (owner on round203), each its own switch: the road as true curves (its
