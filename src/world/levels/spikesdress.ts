@@ -111,3 +111,38 @@ function turnAt(sub: Subtrack, dist: number): number {
     after.dirX);
   return Math.atan2(Math.sin(headAfter - headBefore), Math.cos(headAfter - headBefore));
 }
+
+// (?dropposts) m along the road between two posts on a drop's edge; m past the road's edge they
+// stand; a drop must fall this far, m, POSTS_TEST_M past the edge, to be marked; every how many
+// posts a boulder sits beside one instead; a boulder's size (s, m), the least and the most more
+const POSTS_EVERY_M = 14, POSTS_OUT_M = 0.9, POSTS_TEST_M = 5, POSTS_DROP_M = 5,
+  BOULDER_EVERY = 4, BOULDER_MIN_S = 0.9, BOULDER_MORE_S = 0.8;
+
+/**
+ * Posts and boulders along the drops' edges (?dropposts): a post (the rally stake, alone - no
+ * tape) every POSTS_EVERY_M on the verge where the ground beyond falls away, now and then a
+ * boulder (a rock prop) in its place.
+ * @param sub the road
+ * @param endDist the road distance they run to, m
+ * @param dropAt the ground's fall beside the road (m, negative down) at a road distance and an
+ *   offset across it (+ the left)
+ * @returns the posts (loose objects) and the boulders (props)
+ */
+export function spikeDropPosts(sub: Subtrack, endDist: number,
+  dropAt: (dist: number, offset: number) => number): { posts: Cone[]; boulders: Prop[] } {
+  const rand = lcg(0xd205), posts: Cone[] = [], boulders: Prop[] = [], half = sub.width / 2;
+  let count = 0;
+  for (let dist = POSTS_EVERY_M; dist < endDist; dist += POSTS_EVERY_M) {
+    const spot = pointAtDist(sub, dist);
+    for (const side of [-1, 1]) {
+      if (dropAt(spot.dist, side * (half + POSTS_TEST_M)) > -POSTS_DROP_M) continue;
+      const off = side * (half + POSTS_OUT_M);
+      const x = spot.x + spot.nx * off, y = spot.y + spot.ny * off;
+      if (!offRoad(sub, x, y, POSTS_OUT_M * 0.5)) continue;
+      if (++count % BOULDER_EVERY === 0) boulders.push({ kind: 'rock', x, y,
+        s: BOULDER_MIN_S + rand() * BOULDER_MORE_S, seed: 1 + Math.floor(rand() * 9999) });
+      else posts.push({ kind: 'tapepost', x, y });
+    }
+  }
+  return { posts, boulders };
+}

@@ -102,6 +102,14 @@ export const FIX = {
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),
+  // SPIKES PEAK's drops as cliffs (render/dropcliff.ts; owner 11-22: "too distinct / not clearly
+  // drops"), each its own: darkness and haze by depth below the road (in place of the steepness's
+  // darkening); a light rock rim where the ground breaks away, a dark band below it; rock and scree
+  // streaks down the fall; reflector posts and boulders along the drops' edges
+  dropdepth: atLoad('dropdepth'),
+  droplip: atLoad('droplip'),
+  dropstreaks: atLoad('dropstreaks'),
+  dropposts: atLoad('dropposts'),
   // PIT STOPS (owner 11-15 / 11-22, TODO 16): the pit lane as the race uses it (world/pitlane.ts),
   // Le Manky's 24-hour pit lane from the map data, and your car's stop - the limiter, your box, the
   // PIT STOP menu, the work, GO (game/pitstop.ts, menu/pitmenu.ts, menu/pitrow.ts)

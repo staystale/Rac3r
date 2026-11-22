@@ -3,6 +3,7 @@
 import { BUMPS, LEVEL } from "../world/state.ts";
 import { groundAt } from "../world/wear.ts";
 import { visualHeightAt } from "../world/terrain.ts";
+import { FIX } from "../core/fixes.ts";
 
 // Hill-shading: light from the TOP-LEFT: ground sloping toward it is brighter, away from it
 // darker, in STEPPED bands on square cells (pixel art: squares, no smooth gradients). It reads the
@@ -111,7 +112,8 @@ function cellShade(slopeX: number, slopeY: number, height: number, climb: boolea
   const lit = Math.sign(raw) * Math.sqrt(Math.abs(raw)) * SHADE.slopeK;
   const steep = Math.hypot(slopeX, slopeY);
   const rest = climb
-    ? -CLIMB.steepGain * Math.min(1, Math.max(0, (steep - CLIMB.steepFrom)
+    // (?dropdepth: the drops' darkness by depth instead - render/dropcliff.ts)
+    ? -(FIX.dropdepth ? 0 : CLIMB.steepGain) * Math.min(1, Math.max(0, (steep - CLIMB.steepFrom)
       / (CLIMB.steepFull - CLIMB.steepFrom)))
     : Math.tanh(height / SHADE.hRef) * SHADE.hGain;
   return Math.max(-1, Math.min(1, lit + rest));

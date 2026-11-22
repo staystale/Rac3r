@@ -12,6 +12,7 @@ import { TEX_PPM } from "./textures.ts";
 import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShade.ts";
 import { wrapTexels } from "./glpaint.ts";
 import { addDropLooks, dropLooksOn, roadNearSmooth } from './droplooks.ts';
+import { cliffLooksOn } from './dropcliff.ts';
 import { FIX } from '../core/fixes.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
@@ -184,9 +185,9 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
     // (the drops' looks over the shade: render/droplooks.ts)
     if (looks) {
       const centre = (Math.floor(index / cells) + 1) * side + (index % cells) + 1;
-      const slope = Math.hypot(heights[centre + 1] - heights[centre - 1], heights[centre + side]
-        - heights[centre - side]) / (2 * cell);
-      addDropLooks(cellRgba, slope, heights[centre], centreX, centreY);
+      addDropLooks(cellRgba, (heights[centre + 1] - heights[centre - 1]) / (2 * cell),
+        (heights[centre + side] - heights[centre - side]) / (2 * cell), heights[centre], centreX,
+        centreY);
     }
     pixels[offset] = Math.round(cellRgba[0]);
     pixels[offset + 1] = Math.round(cellRgba[1]);
@@ -315,7 +316,9 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
       webgl.uniform1f(uniforms.cellSize, SHADE_CELL_M);
       // (?spikeshadow, a level that climbs: the cells blended - the drop shadow's fade in soft
       // steps of the ground's own texels, not the shade's half-metre squares)
-      webgl.uniform1i(uniforms.soft, FIX.spikeshadow && LEVEL.roadRiseAt ? 1 : 0);
+      // (and with any cliff look: render/dropcliff.ts)
+      webgl.uniform1i(uniforms.soft, (FIX.spikeshadow || cliffLooksOn()) && LEVEL.roadRiseAt ? 1
+        : 0);
       webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, 4);
     },
   };
