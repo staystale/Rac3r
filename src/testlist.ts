@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'crossovercross',
+    added: '2026-11-22',
+    name: 'CROSSOVER CROSS: the head-to-head swap-over outdoors, two lanes, one bridge',
+    where: 'Test link + &crossovercross=1: TEST MODE, RALLYCROSS, Crossover Cross (VS AI)',
+    try: 'Race the rival side by side: over the bridge, round the hairpins and the gravel S.',
+    wrong: 'A car through a barrier or the bridge, the lanes too close, a stuck AI, dark at night.',
+  },
+  {
     id: 'dropblend',
     added: '2026-11-22',
     name: 'SPIKES PEAK: steep ground drawn with soft, wandering edges, nearby patches merged',

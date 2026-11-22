@@ -113,6 +113,9 @@ export const FIX = {
   // the climb's steep ground drawn with soft, wobbling edges, nearby patches run together (owner
   // 11-22: "smoother but random edges ... one section or a smooth blend"; render/shadeblend.ts)
   dropblend: atLoad('dropblend'),
+  // CROSSOVER CROSS, the head-to-head swap-over outdoors (world/levels/crossovercross-venue.ts),
+  // under RALLYCROSS
+  crossovercross: atLoad('crossovercross'),
   // PIT STOPS (owner 11-15 / 11-22, TODO 16): the pit lane as the race uses it (world/pitlane.ts),
   // Le Manky's 24-hour pit lane from the map data, and your car's stop - the limiter, your box, the
   // PIT STOP menu, the work, GO (game/pitstop.ts, menu/pitmenu.ts, menu/pitrow.ts)

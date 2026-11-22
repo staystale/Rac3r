@@ -633,6 +633,15 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
   RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
   painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
+- CROSSOVER CROSS (owner 11-22: outdoors, ~1.2 km, two lanes swapping over on a bridge, tarmac
+  with some gravel the same on both lanes, no joker, floodlit, under RALLYCROSS): FIRST LAYOUT
+  written on the laptop (PC mode, unverified) behind ?crossovercross - the stadiums' generator in
+  an open-air mode (tools/scratch/_rocdata.mjs crossovercross: venue.bowl 'none', grandstands
+  along chosen stretches), 1189 m, nine corners (east, north-west and south-west hairpins, a bowed
+  east and west, the north pinched into an S), gravel on both lanes' north side, the split start
+  on the outer lane's east side, floodlight pylons, paddock and dressing; its checks (verify,
+  propcheck, barriercheck, venueaudit, photos both sizes day and night, the AI field) on the PC
+  (job c33).
 - SPIKES PEAK's DROPS AS CLIFFS (owner 11-22: "the sections are still too distinct / not clearly
   drops"; then "draw it with smoother but random edges, and make nearby sections one section or a
   smooth blend") - five switches to compare, each alone: ?dropdepth (render/dropcliff.ts: darkness
