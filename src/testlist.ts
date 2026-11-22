@@ -31,7 +31,8 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'pitfit',
     added: '2026-11-22',
-    name: 'Pit stop layout: the menu fits a landscape screen; PIT LIMITER clear of the HUD',
+    name: 'Pit stop layout: the menu fits a landscape screen; PIT LIMITER clear of the HUD; '
+      + 'garage banners the right way up (Brands, Snotterton, Oulton Pork)',
     where: 'Test link + &pitfit=1: an F1 race VS AI with PIT STOPS on (Brands)',
     try: 'Landscape: stop in your box - every row, CONFIRM & GO and CANCEL on screen, no '
       + 'scrolling. Portrait: drive the pit lane - PIT LIMITER sits between the minimap and the '
