@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'pittyretemp',
+    added: '2026-11-22',
+    name: 'Fresh pit tyres start at 50 °C on all four (as off blankets)',
+    where: 'Test link + &pitstops=1&pittyretemp=1: an F1 race VS AI with PIT STOPS on',
+    try: 'Run a few laps (tyres hot), pit and fit new tyres: the tyre temperatures on the HUD '
+      + 'read 50 °C on all four as you leave the box, then warm up again.',
+    wrong: 'The old temperatures kept, a different number, or only some tyres reset.',
+  },
+  {
     id: 'climbshade',
     added: '2026-11-22',
     name: 'SPIKES PEAK: the hill shading from the road height, not from sea level',

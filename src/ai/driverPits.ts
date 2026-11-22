@@ -11,7 +11,7 @@ import { FIX } from "../core/fixes.ts";
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip, nearestIdx } from "./line.ts";
 import { repair } from "../damage.ts";
-import { PIT_LIMIT_V, onPitLane, pitWorkTime } from "../world/pitlane.ts";
+import { PIT_LIMIT_V, fitFreshTyreTemps, onPitLane, pitWorkTime } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import type { AiCar, DriveCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
@@ -165,6 +165,8 @@ function onTheLane(drv: Drv, car: AiCar, lane: { pit: PitState; pits: NonNullabl
   let cap = onPitLane(drv.level as PitLevel, car.x, car.y) ? PIT_LIMIT_V : Infinity;
   if (pit.phase === 'stopped') {
     if (drv.state.t < pit.until) return { cap: 0, lat };
+    // (?pittyretemp: its fresh set warm as it leaves the box, as off the blankets)
+    fitFreshTyreTemps(car as { tyreT?: number[] });
     pit.phase = 'race';
     return { cap, lat: 0 };
   }

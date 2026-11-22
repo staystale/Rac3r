@@ -5,7 +5,7 @@
 // car the stops made (the lap, the s it stood in its box), the missed-stop penalty at the end, the
 // game's put-backs (a jump of 15 m+ in one frame); the finish order with the penalties.
 // node tools/scratch/_pitaicheck.mjs [level] [ai] [laps] [seed]
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { openPage, launchLevel, installDriver } from '../lib/determinism.mjs';
 
 const [level = 'brands-snatch', aiArg = '5', lapsArg = '4', seedArg = '1'] = process.argv.slice(2);
@@ -13,7 +13,7 @@ const server = await startServer();
 const browser = await launchBrowser();
 try {
   const errors = [];
-  const page = await openPage(browser, server.url, level, errors, '&pitstops=1');
+  const page = await openPage(browser, server.url, level, errors, '&pitstops=1' + extraQuery());
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((value) => window.__rt.seed(value), +seedArg);
   await page.evaluate(launchLevel, [level, { car: 'track-rwd', ai: +aiArg, laps: +lapsArg, pits: true }]);
@@ -56,8 +56,9 @@ try {
         rec.x = car.x; rec.y = car.y;
         const t = game.flow ? game.flow.t : 0;
         const inBox = pit && pit.phase === 'stopped';
-        if (inBox && !rec.in) rec.from = t;
-        if (!inBox && rec.in) rec.stops.push({ lap: Math.floor((car._prog || 0) / game.level.subtrack.totalDist) + 1, s: t - rec.from });
+        const temps = () => (car.tyreT || []).map((temp) => Math.round(temp));
+        if (inBox && !rec.in) { rec.from = t; rec.tIn = temps(); }
+        if (!inBox && rec.in) rec.stops.push({ lap: Math.floor((car._prog || 0) / game.level.subtrack.totalDist) + 1, s: t - rec.from, tIn: rec.tIn, tOut: temps() });
         rec.in = inBox;
       }
     };
@@ -81,7 +82,7 @@ try {
     return { rows, results, state: game.flow?.state };
   });
   for (const row of out.rows) {
-    console.log(`  AI ${row.i} (box ${row.box}, skill ${row.skill.toFixed(2)}): stops ${row.stops.length ? row.stops.map((stop) => `lap ${stop.lap}, ${stop.s.toFixed(1)} s in the box`).join('; ') : 'none'} | penalty ${row.pen} s | put-backs ${row.putBacks}`);
+    console.log(`  AI ${row.i} (box ${row.box}, skill ${row.skill.toFixed(2)}): stops ${row.stops.length ? row.stops.map((stop) => `lap ${stop.lap}, ${stop.s.toFixed(1)} s in the box, tyres ${stop.tIn} -> ${stop.tOut} C`).join('; ') : 'none'} | penalty ${row.pen} s | put-backs ${row.putBacks}`);
   }
   console.log(`  race ${out.state}; results: ${out.results.join(' | ')}`);
   console.log(`  page errors: ${errors.length ? errors.slice(0, 3).join(' | ') : 'none'}`);
