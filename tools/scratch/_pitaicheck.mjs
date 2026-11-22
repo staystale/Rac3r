@@ -8,7 +8,8 @@
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { openPage, launchLevel, installDriver } from '../lib/determinism.mjs';
 
-const [level = 'brands-snatch', aiArg = '5', lapsArg = '4', seedArg = '1'] = process.argv.slice(2);
+const [level = 'brands-snatch', aiArg = '5', lapsArg = '4', seedArg = '1', carId = 'track-rwd']
+  = process.argv.slice(2);
 const server = await startServer();
 const browser = await launchBrowser();
 try {
@@ -16,7 +17,7 @@ try {
   const page = await openPage(browser, server.url, level, errors, '&pitstops=1' + extraQuery());
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((value) => window.__rt.seed(value), +seedArg);
-  await page.evaluate(launchLevel, [level, { car: 'track-rwd', ai: +aiArg, laps: +lapsArg, pits: true }]);
+  await page.evaluate(launchLevel, [level, { car: carId, ai: +aiArg, laps: +lapsArg, pits: true }]);
   await page.evaluate(() => window.__rt.step(60 * 8));
   // (1) the limiter, driven
   const speeds = await page.evaluate(async () => {
@@ -57,8 +58,9 @@ try {
         const t = game.flow ? game.flow.t : 0;
         const inBox = pit && pit.phase === 'stopped';
         const temps = () => (car.tyreT || []).map((temp) => Math.round(temp));
-        if (inBox && !rec.in) { rec.from = t; rec.tIn = temps(); }
-        if (!inBox && rec.in) rec.stops.push({ lap: Math.floor((car._prog || 0) / game.level.subtrack.totalDist) + 1, s: t - rec.from, tIn: rec.tIn, tOut: temps() });
+        if (inBox && !rec.in) { rec.from = t; rec.tIn = temps(); rec.fIn = car.fuelL; }
+        if (!inBox && rec.in) rec.stops.push({ lap: Math.floor((car._prog || 0) / game.level.subtrack.totalDist) + 1, s: t - rec.from, tIn: rec.tIn, tOut: temps(), fIn: rec.fIn, fOut: car.fuelL });
+        if (car.fuelL != null && car.fuelL < 0.5) rec.dry = (rec.dry || 0) + 1;
         rec.in = inBox;
       }
     };
@@ -82,7 +84,7 @@ try {
     return { rows, results, state: game.flow?.state };
   });
   for (const row of out.rows) {
-    console.log(`  AI ${row.i} (box ${row.box}, skill ${row.skill.toFixed(2)}): stops ${row.stops.length ? row.stops.map((stop) => `lap ${stop.lap}, ${stop.s.toFixed(1)} s in the box, tyres ${stop.tIn} -> ${stop.tOut} C`).join('; ') : 'none'} | penalty ${row.pen} s | put-backs ${row.putBacks}`);
+    console.log(`  AI ${row.i} (box ${row.box}, skill ${row.skill.toFixed(2)}): stops ${row.stops.length ? row.stops.map((stop) => `lap ${stop.lap}, ${stop.s.toFixed(1)} s in the box, tyres ${stop.tIn} -> ${stop.tOut} C${stop.fIn != null ? `, fuel ${stop.fIn.toFixed(1)} -> ${stop.fOut.toFixed(1)} L` : ''}`).join('; ') : 'none'} | penalty ${row.pen} s | put-backs ${row.putBacks}`);
   }
   console.log(`  race ${out.state}; results: ${out.results.join(' | ')}`);
   console.log(`  page errors: ${errors.length ? errors.slice(0, 3).join(' | ') : 'none'}`);
