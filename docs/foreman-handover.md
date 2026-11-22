@@ -6,9 +6,9 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 
 ## Where we are (11-21)
 
-- **ITCH** = `2026-11-21-67c5592c` (push #5, owner yes): + the reset fix, headlights, FPS toggle,
-  tyre marks kept whole, Blighty Park RX + circuit, the chequered flag every race. Ask before #6.
-- **Main** = d661aba4 (round199, 11-22 17:50, CI green): every pass to 11-22 incl. the AI pass, passearly/passwide,
+- **ITCH** = build #2471815, `2026-11-22-65108919` (push #6, owner yes: "where we are at now but no
+  further", "keep incomplete stuff off itch"; switches under test off, the TESTING list only with ?report=1). Ask before #7.
+- **Main** = 65108919 (round209, 11-22 21:50, CI green). Serve locally; push only for CI.
   stockholm/keepright/copmix, tunnellamps/trailreset, trailroll. Serve locally; push only for CI.
   CI LESSON: a round carrying passes needs an (empty) commit tagged [sim] [world] [look], or the hashes fail.
   LESSON: a level made plain needs tools/laplengths.mjs re-run (CI failed on it twice).
