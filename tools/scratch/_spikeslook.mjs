@@ -37,7 +37,7 @@ try {
       car.yawRate = 0;
       if (game.renderer.snap) game.renderer.snap(car);
     }, dist);
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(+(process.env.SETTLE_MS || 2500));
     const stats = await page.evaluate(() => ({ shade: window.__game.renderer.shadeStats,
       fps: Math.round(window.__game.fps), low: Math.round(window.__game.fpsLow) }));
     await page.screenshot({ path: `tools/scratch/_spikeslook-${NAME}-at${dist}-${width}x${height}.png` });

@@ -88,34 +88,52 @@ export function sampleHeights(cells: number, cell: number, tileWidth: number, ce
   return heights;
 }
 
+// THE CLIMB'S SHADE (?climbshade, a level that climbs - SPIKES PEAK): no height term (from sea
+// level a 700 m climb's every cell read "high", one pale wash over it all; measured from the
+// nearest road it flipped bands on the road's own crown and bumps - hRef 0.25 m - and cut a seam
+// where the nearest road changed between two hairpin legs); instead the steepness: ground steeper
+// than CLIMB.steepFrom (rise over run) darker toward CLIMB.steepFull, whichever way it faces, so a
+// drop reads as a fall; the slope's light as any level's; CLIMB.bands steps, not 4, so it shades
+// in soft steps into the plain ground
+const CLIMB = { steepFrom: 0.3, steepFull: 1.2, steepGain: 0.8, bands: 12 };
+
+/**
+ * One cell's shade before its steps: the slope's light, and the height's (or, on a climbing
+ * level, the steepness's darkening).
+ * @param slopeX the ground's rise over run east
+ * @param slopeY the ground's rise over run south
+ * @param height the ground's height, m
+ * @param climb a climbing level's shade
+ * @returns -1..1
+ */
+function cellShade(slopeX: number, slopeY: number, height: number, climb: boolean) {
+  const raw = (-slopeX * LIGHT[0] - slopeY * LIGHT[1]) * SHADE.gain;
+  const lit = Math.sign(raw) * Math.sqrt(Math.abs(raw)) * SHADE.slopeK;
+  const steep = Math.hypot(slopeX, slopeY);
+  const rest = climb
+    ? -CLIMB.steepGain * Math.min(1, Math.max(0, (steep - CLIMB.steepFrom)
+      / (CLIMB.steepFull - CLIMB.steepFrom)))
+    : Math.tanh(height / SHADE.hRef) * SHADE.hGain;
+  return Math.max(-1, Math.min(1, lit + rest));
+}
+
 /**
  * The stepped shade of every cell: + toward white, - toward black.
  * @param heights the (cells + 2) squared heights
  * @param cells the cells per tile side
  * @param cell the cell size, m
- * @param relief the heights the shade reads, if not the heights themselves (?climbshade: a
- *   climbing level's height above its nearest road - render/glshade.ts)
+ * @param climb a climbing level's shade (?climbshade: render/glshade.ts)
  * @returns the levels and whether any is not zero
  */
-export function shadeLevels(heights: Float32Array, cells: number, cell: number,
-  relief?: Float32Array) {
-  const side = cells + 2;
+export function shadeLevels(heights: Float32Array, cells: number, cell: number, climb = false) {
+  const side = cells + 2, bands = climb ? CLIMB.bands : SHADE.bands;
   const levels = new Float32Array(cells * cells);
-  // (?climbshade: the slope too from the height above the road - the climb's own grade, away from
-  // the light, banded the road dark)
-  const ground = relief || heights;
   let any = false;
   for (let rowNum = 0; rowNum < cells; rowNum++) for (let colNum = 0; colNum < cells; colNum++) {
     const centre = (rowNum + 1) * side + (colNum + 1);
-    const slope = {
-      gx: (ground[centre + 1] - ground[centre - 1]) / (2 * cell), gy: (ground[centre + side]
-          - ground[centre - side]) / (2 * cell)
-    };
-    const raw = (-slope.gx * LIGHT[0] - slope.gy * LIGHT[1]) * SHADE.gain;
-    const height = ground[centre];
-    const shade = Math.max(-1, Math.min(1, Math.sign(raw) * Math.sqrt(Math.abs(raw))
-        * SHADE.slopeK + Math.tanh(height / SHADE.hRef) * SHADE.hGain));
-    const quant = Math.round(shade * SHADE.bands) / SHADE.bands;
+    const shade = cellShade((heights[centre + 1] - heights[centre - 1]) / (2 * cell),
+      (heights[centre + side] - heights[centre - side]) / (2 * cell), heights[centre], climb);
+    const quant = Math.round(shade * bands) / bands;
     if (quant !== 0) any = true;
     // + toward white, - toward black
     levels[rowNum * cells + colNum] = SHADE.depth * quant;

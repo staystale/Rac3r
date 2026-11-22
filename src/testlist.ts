@@ -24,10 +24,11 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'climbshade',
     added: '2026-11-22',
-    name: 'SPIKES PEAK: the hill shading from the road height, not from sea level',
-    where: 'Test link + &spikespeak=1&climbshade=1: TEST MODE, HILL CLIMBS, Spikes Peak',
-    try: 'Look at the ground round the hairpins: its rises and dips lit and shaded.',
-    wrong: 'Bands across the road, the ground flat-looking as before, or a stutter.',
+    name: 'SPIKES PEAK: the hill shading by steepness - no pale wash, no blocks on the road',
+    where: 'Test link + &spikespeak=1&climbshade=1&spikeshadow=1: TEST MODE, HILL CLIMBS, '
+      + 'Spikes Peak',
+    try: 'Drive the hairpins: the road even, steep ground and drops darker, fading in softly.',
+    wrong: 'Blocks or bands on the road, hard light outlines on the hillside, or a stutter.',
   },
   {
     id: 'hillnotape',

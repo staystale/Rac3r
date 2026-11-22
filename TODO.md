@@ -633,10 +633,21 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
   RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
   painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
-- SPIKES PEAK, the owner's yeses 11-22 (Worker C): ?climbshade - the hill shade reads the height
-  above the nearest road on a climbing level (render/glshade.ts reliefOf, the road's height blended
-  between 2 m squares: square by square it banded the road), slope and height both; 1.2-2.1 ms a
-  shade chunk. ?hillnotape - CORRECTION: SPIKES PEAK's 1587-2143 loose objects are the rally TAPE
+- SPIKES PEAK NOT PASSED 11-22 (owner: "the road looks hexagonal / not smooth"; the drops "look awful
+  in contrast to our normal terrain texture"). FOUND by photographing each switch on and off at the
+  same spots (tools/scratch/_spikeslook.mjs, 2400 and 3600 m): ?climbshade made both - its height
+  term, the height above the nearest road with the shade's 0.25 m reference, flipped whole bands on
+  the road's own 3 % crown and bumps (the stepped blocks across the road and along its verge) and
+  lit and darkened the hillside in hard blocks, a light contour where the ground crossed a road's
+  height, a seam where the nearest road changed between hairpin legs; ?spikeshadow's drop shadow
+  came on within a few cells past a steep verge (2 m blocks: the road read square by square). The
+  road's own edge lines are smooth in every shot. REWORKED (?climbshade v3, the same switch): no
+  height term and no road lookups - the slope's light as any level's plus the STEEPNESS (ground
+  steeper than 0.3 darker toward 1.2, whichever way it faces) in 12 steps, not 4
+  (render/tilesShade.ts cellShade), and none on the road itself; ?spikeshadow's road read blended
+  between the 2 m squares and eased in over 45 m (smoothstep; was linear over 25). 1.5-2.6 ms a
+  shade chunk. Before / after: tools/scratch/_spikeslook-{all,v5all}-at{2400,3600}-*.png.
+- SPIKES PEAK, the owner's yeses 11-22 (Worker C): ?climbshade (v1/v2, replaced above). ?hillnotape - CORRECTION: SPIKES PEAK's 1587-2143 loose objects are the rally TAPE
   posts (world/load.ts tapePass, at every stage corner), not floodlight tyre rings (cornerTyres: 0
   there) - no tape on a hill climb: its loose objects 106 (its stones). The thumbnail painted
   (assets/thumbs/spikes-peak). PUGOAT: the Pugoat 306 Maxxi (cars.ts; NOTES already). AWAITING

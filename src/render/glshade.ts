@@ -11,7 +11,7 @@ import { bushAt, wearEpoch } from "../world/wear.ts";
 import { TEX_PPM } from "./textures.ts";
 import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShade.ts";
 import { wrapTexels } from "./glpaint.ts";
-import { addDropLooks, dropLooksOn, roadRiseSmooth } from './droplooks.ts';
+import { addDropLooks, dropLooksOn, roadNearSmooth } from './droplooks.ts';
 import { FIX } from '../core/fixes.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
@@ -126,28 +126,16 @@ const wrapIndex = (index: number, count: number) => ((index % count) + count) % 
 /** the key of a chunk (chunk indices stay far inside +-500000) */
 const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
 
-// (?climbshade; owner 11-22, SPIKES PEAK) the hill shade's height term read as the height above
-// the nearest road on a level that climbs (Level.roadRiseAt): from zero, a 700 m climb's every cell
-// was "high" (tilesShade.ts: tanh(height / 0.25)) - the same extra light everywhere, no dip read
 /**
- * A climbing level's heights above their nearest road (the shade grid's points), or none.
- * @param heights the (cells + 2) squared heights
- * @param cells the cells per side
- * @param cell the cell size, m
- * @param minX the chunk's west edge, m
- * @param minY the chunk's north edge, m
- * @returns the relief, or undefined (the heights themselves)
+ * Whether a point lies on a climbing level's road (its edge blended between the drop looks' 2 m
+ * squares: render/droplooks.ts).
+ * @param x world x, m
+ * @param y world y, m
+ * @returns true on the road
  */
-function reliefOf(heights: Float32Array, cells: number, cell: number, minX: number,
-  minY: number): Float32Array | undefined {
-  if (!FIX.climbshade || !LEVEL.roadRiseAt) return undefined;
-  const side = cells + 2, relief = new Float32Array(heights.length);
-  for (let row = 0; row < side; row++) for (let col = 0; col < side; col++) {
-    const index = row * side + col;
-    const road = roadRiseSmooth(minX + (col - 0.5) * cell, minY + (row - 0.5) * cell);
-    relief[index] = road == null ? 0 : heights[index] - road;
-  }
-  return relief;
+function onClimbRoad(x: number, y: number) {
+  const road = roadNearSmooth(x, y);
+  return !!road && road.outM < 0;
 }
 
 /**
@@ -164,13 +152,17 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   const cells = CHUNK_CELLS, cell = SHADE_CELL_M, pixels = grid.pixels;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
   const heights = sampleHeights(cells, cell, CHUNK_M, minX + CHUNK_M / 2, minY + CHUNK_M / 2);
-  const { levels } = shadeLevels(heights, cells, cell, reliefOf(heights, cells, cell, minX, minY));
+  // (?climbshade: a climbing level's own shade - tilesShade.ts cellShade)
+  const climb = FIX.climbshade && !!LEVEL.roadRiseAt;
+  const { levels } = shadeLevels(heights, cells, cell, climb);
   const looks = dropLooksOn(), side = cells + 2, cellRgba = [0, 0, 0, 0];
   for (let index = 0; index < levels.length; index++) {
     const centreX = minX + ((index % cells) + 0.5) * cell,
       centreY = minY + (Math.floor(index / cells) + 0.5) * cell;
-    // (a bush's cells unshaded - it sits on top of the shaded ground; owner 11-10, passed)
-    const level = bushAt(centreX, centreY) ? 0 : levels[index],
+    // (a bush's cells unshaded - it sits on top of the shaded ground; owner 11-10, passed; and on a
+    // climbing level the road's own: its grade and crown stepped the climb's shade in blocks)
+    const level = bushAt(centreX, centreY) || (climb && onClimbRoad(centreX, centreY)) ? 0
+      : levels[index],
       strength = Math.abs(level), offset = index * 4;
     const tint = level === 0 ? null : shadeTint(level, centreX, centreY);
     cellRgba[0] = tint ? tint[0] * strength : 0;
