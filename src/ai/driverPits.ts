@@ -36,7 +36,15 @@ export interface PitState {
 }
 
 /** What the game tells the driver about the race's stops. */
-export interface PitCtx { on: boolean; compulsory: boolean }
+export interface PitCtx {
+  on: boolean; compulsory: boolean;
+  // ?fuel (game/fuel.ts aiFuel): whether it must stop for fuel this lap; at the box, the refuel
+  // (its s)
+  fuel?: { short: (car: AiCar) => boolean; topUp: (car: AiCar) => number };
+}
+
+// this step's fuel calls (pitStep sets it for workAtBox)
+let fuelNow: PitCtx['fuel'];
 
 /**
  * The car's mean tyre wear and damage, 0..1.
@@ -67,7 +75,8 @@ function decidePit(drv: Drv, car: AiCar, pit: PitState, race: { rules: PitCtx; l
   if (lap >= laps) { pit.want = false; return; }
   const { wear, damage } = carWear(car);
   pit.want = (rules.compulsory && !pit.done && lap >= pit.plan)
-    || damage > DAMAGE_STOP + DAMAGE_STOP_AGGR * aggr || wear > WEAR_STOP + WEAR_STOP_AGGR * aggr;
+    || damage > DAMAGE_STOP + DAMAGE_STOP_AGGR * aggr || wear > WEAR_STOP + WEAR_STOP_AGGR * aggr
+    || !!rules.fuel?.short(car);
 }
 
 /**
@@ -80,7 +89,9 @@ function workAtBox(drv: Drv, car: AiCar, pit: PitState) {
   const { damage } = carWear(car);
   const menu = MENU_WEAK_S - (MENU_WEAK_S - MENU_TOP_S) * Math.max(0, Math.min(1,
     drv.traits.skill));
-  pit.until = drv.state.t + menu + pitWorkTime(true, damage > 0, damage);
+  // (?fuel: to the end, its time overlapping the tyres)
+  const refuelS = fuelNow ? fuelNow.topUp(car) : 0;
+  pit.until = drv.state.t + menu + pitWorkTime(true, damage > 0, damage, refuelS);
   (car as { tyreWear?: number[] }).tyreWear = [0, 0, 0, 0];
   if (damage > 0) repair(car as Parameters<typeof repair>[0]);
   pit.done = true;
@@ -121,6 +132,7 @@ export function pitStep(drv: Drv, car: AiCar, ctx: DriveCtx & { pits?: PitCtx },
   const free = { cap: Infinity, lat: 0 };
   const carPen = car as AiCar & { _pitPen?: number };
   if (!branch || !pits || !rules?.on) return free;
+  fuelNow = rules.fuel;
   const pit = pitStateOf(drv, where.laps), { path, nearIdx } = where;
   carPen._pitPen = rules.compulsory && !pit.done ? MISSED_STOP_S : 0;
   if (path === drv.main) {

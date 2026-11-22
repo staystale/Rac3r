@@ -1,5 +1,5 @@
 // ai.ts — Stepping the AI cars: injury, driving, joker and stuck handling.
-import { fuelStep } from './fuel.ts';
+import { aiFuel, fuelOn, fuelStep } from './fuel.ts';
 import { hazardsAfterReset } from './resethazard.ts';
 import { hwLevel } from './state.ts';
 import { step, reset, assertFinite } from '../vehicle.ts';
@@ -167,7 +167,7 @@ export function aiWant(entry: AiEntry, dt: number) {
           && sameLevel(other, car)),
           hold: heldAtGreen(entry, startHeld()), lap, road: roadCtx(),
           // (?pitstops: the race's stops - ai/driverPits.ts)
-          pits: { on: pitsOn(), compulsory: pitRule() },
+          pits: { on: pitsOn(), compulsory: pitRule(), ...(fuelOn() ? { fuel: aiFuel } : {}) },
             laps: game.flow ? game.flow.laps : shared.race.on ? shared.race.laps
               : (LEVEL.joker && LEVEL.joker.laps) || 5 }));
   // waiting out the crash

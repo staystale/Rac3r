@@ -7,6 +7,7 @@
 // road, closed by a row of tyres at each junction. Scaled to SHARE of real length (3/4, the
 // game's 13 m road), calibrated on one layout's real lap: positions and the footprints of stands,
 // buildings, paddocks, traps and woods scale with it; things sized to the cars do not.
+import { FIX } from "../core/fixes.ts";
 import { autoKerbs, createSubtrack, traceTrack } from "./subtrack.ts";
 import { SURFACES } from "./surfaces.ts";
 import { prepBumps } from "./terrain.ts";

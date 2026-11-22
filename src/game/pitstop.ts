@@ -7,7 +7,9 @@
 // takes longer - + 0.5 s, then the race start's GO lets you go; CANCEL leaves with nothing done.
 // The COMPULSORY STOP (owner 11-22: "one stop for fresh tyres"; F1 races, dry): not made, +30 s
 // at the finish (raceflow.ts addPenalty: car._pitPen).
-import { fillForRace } from './fuel.ts';
+import { REFUEL_L_PER_S, addFuel, fillForRace, fuelView, needsRefuel, refuelLitres }
+  from './fuel.ts';
+import type { RefuelPick } from './fuel.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER } from '../world/weather.ts';
 import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
@@ -30,7 +32,7 @@ const GO_S = 1.2;
 const MISSED_STOP_S = 30;
 
 /** What the menu chose: a tyre to fit (its id) or none, and a repair or not. */
-export interface PitChoice { tyre: string | null; repair: boolean }
+export interface PitChoice { tyre: string | null; repair: boolean; fuel?: RefuelPick }
 
 // your stop: where it is at (out, menu open, held for the work, GO shown), the sim s the work ends,
 // the GO's clock, whether you left the box since the last stop, whether fresh tyres went on
@@ -147,7 +149,10 @@ export function pitView() {
   const damage = (car.dmg || [0, 0, 0, 0]).reduce((all, one) => all + one, 0) / 4;
   const fits = row ? TYRES.filter((tyre) => tyreFits(tyre, row)) : [];
   const current = (car.spec.tyre as { id?: string } | null)?.id || 'pre-spun';
-  return { wear, damage, current, tyres: fits.map((tyre) => ({ id: tyre.id, name: tyre.name })) };
+  // (?fuel: the REFUEL row only where this race needs refuelling)
+  const fuel = needsRefuel(car) ? fuelView(car).share : null;
+  return { wear, damage, current, tyres: fits.map((tyre) => ({ id: tyre.id, name: tyre.name })),
+    fuel };
 }
 
 /**
@@ -158,7 +163,8 @@ export function pitView() {
  * @returns s
  */
 export const workTime = (choice: PitChoice, damage: number): number =>
-  pitWorkTime(!!choice.tyre, choice.repair, damage);
+  pitWorkTime(!!choice.tyre, choice.repair, damage,
+    choice.fuel ? refuelLitres(game.car, choice.fuel) / REFUEL_L_PER_S : 0);
 
 /**
  * CONFIRM & GO: the choice done on the car, held for the work, then GO. CANCEL (null): away now.
@@ -166,7 +172,7 @@ export const workTime = (choice: PitChoice, damage: number): number =>
  */
 export function pitChosen(choice: PitChoice | null): void {
   if (pit.phase !== 'menu') return;
-  if (!choice || (!choice.tyre && !choice.repair)) {
+  if (!choice || (!choice.tyre && !choice.repair && (choice.fuel || 'none') === 'none')) {
     pit.phase = 'out';
     return;
   }
@@ -179,6 +185,7 @@ export function pitChosen(choice: PitChoice | null): void {
     tyresAt = performance.now();
   }
   if (choice.repair) repair(car);
+  if (choice.fuel) addFuel(car, refuelLitres(car, choice.fuel));
   pit.phase = 'work';
   pit.until = pit.clock + work;
 }

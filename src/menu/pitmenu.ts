@@ -13,10 +13,14 @@ import type { Menu } from '../menu.ts';
 
 /** What the stop shows: tyre wear and damage (0..1), the tyre on, the tyres that fit. */
 export interface PitView { wear: number; damage: number; current: string;
-  tyres: { id: string; name: string }[] }
+  tyres: { id: string; name: string }[]; fuel?: number | null }
 
 /** What was chosen: a tyre to fit (null: keep them) and a repair or not. */
-export interface PitPick { tyre: string | null; repair: boolean }
+export interface PitPick { tyre: string | null; repair: boolean; fuel?: 'none' | 'end' | 'full' }
+
+// ?fuel: the REFUEL choices (owner 11-22), in order
+const REFUELS: ['none' | 'end' | 'full', string][] = [['none', 'NONE'], ['end', 'TO THE END'],
+  ['full', 'FULL']];
 
 // px: the icons as drawn (their files are twice that), the bars' width and height
 const ICON_PX = 48, BAR_W = 120, BAR_H = 8;
@@ -102,6 +106,28 @@ function addPitButtons(menu: Menu, panel: HTMLElement, confirm: () => void, canc
 }
 
 /**
+ * ?fuel: the REFUEL row (only where the race needs refuelling): the fuel left and a ticker over
+ * NONE / TO THE END / FULL.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param view the stop's view
+ * @returns the pick so far (NONE without the row)
+ */
+function addRefuelRow(menu: Menu, panel: HTMLElement, view: PitView) {
+  if (view.fuel == null) return { pick: () => 'none' as const };
+  const row = addPitRow(panel, { icon: 'fuel', name: 'REFUEL', value: view.fuel, label: 'FUEL' });
+  let index = 0;
+  const step = (shift: number) => {
+    index = (index + shift + REFUELS.length) % REFUELS.length;
+    name.textContent = REFUELS[index][1];
+  };
+  addButton(menu, row, '◀', () => step(-1));
+  const name = addElement(row, 'div', REFUELS[0][1], 'val');
+  addButton(menu, row, '▶', () => step(1));
+  return { pick: () => REFUELS[index][0] };
+}
+
+/**
  * Opens the PIT STOP menu over the race (it runs on); done gets the pick, or null for CANCEL.
  * @param menu the menu context
  * @param view the stop's view
@@ -121,6 +147,7 @@ export function showPitMenu(menu: Menu, view: PitView, done: (pick: PitPick | nu
     paint(); });
   const tyreName = addElement(tyreRow, 'div', '', 'val');
   addButton(menu, tyreRow, '▶', () => { pick = (pick + 1) % choices.length; paint(); });
+  const refuel = addRefuelRow(menu, panel, view);
   const fixRow = addPitRow(panel, { icon: 'repair', name: 'REPAIR', value: view.damage,
     label: 'DAMAGE' });
   const fixButton = addButton(menu, fixRow, 'REPAIR', () => { fix = !fix; paint(); });
@@ -133,7 +160,7 @@ export function showPitMenu(menu: Menu, view: PitView, done: (pick: PitPick | nu
   paint();
   addPitButtons(menu, panel, () => {
     hideMenu(menu);
-    done({ tyre: choices[pick][0], repair: fix });
+    done({ tyre: choices[pick][0], repair: fix, fuel: refuel.pick() });
   }, () => {
     hideMenu(menu);
     done(null);

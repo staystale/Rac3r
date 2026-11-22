@@ -190,3 +190,33 @@ export function fuelView(car: FuelCar): { share: number; laps: number; reachesEn
   return { share: fuel / rate.tankL, laps: perLap > 0 ? fuel / perLap : 0,
     reachesEnd: fuel >= litresToEnd(car) - MARGIN_LAPS * perLap };
 }
+
+// laps of fuel under which an AI stops at this lap's pit lane when its fuel will not reach the end:
+// another lap back to the pit lane, and 0.3 to spare
+const LAST_CHANCE_LAPS = 1.3;
+
+/** ?fuel for the AI's stops (ai/driverPits.ts, through its pit context). */
+export const aiFuel = {
+  /**
+   * Whether a car must stop for fuel this lap: it will not reach the end, and this is its last
+   * pit lane before it runs dry.
+   * @param car the car
+   * @returns must stop
+   */
+  short(car: FuelCar): boolean {
+    if (!needsRefuel(car)) return false;
+    const view = fuelView(car);
+    return !view.reachesEnd && view.laps < LAST_CHANCE_LAPS;
+  },
+  /**
+   * At its box: fuel to the end put in.
+   * @param car the car
+   * @returns the refuel's s
+   */
+  topUp(car: FuelCar): number {
+    if (!needsRefuel(car)) return 0;
+    const litres = refuelLitres(car, 'end');
+    addFuel(car, litres);
+    return litres / REFUEL_L_PER_S;
+  },
+};

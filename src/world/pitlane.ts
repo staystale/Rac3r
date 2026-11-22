@@ -187,6 +187,7 @@ export const PIT_LIMIT_V = 60 / 3.6;
  * @param tyres fresh tyres fitted
  * @param repair a repair done
  * @param damage the car's damage, 0..1
+ * @param refuelS a refuel's s (?fuel), overlapping the other jobs
  * @returns s
  */
 // C: a fresh set's temperature as it leaves the pit (owner 11-22: "the temps should reset to 50°
@@ -203,7 +204,8 @@ export function fitFreshTyreTemps(car: { tyreT?: number[] }): void {
   car.tyreT = [FRESH_TYRE_C, FRESH_TYRE_C, FRESH_TYRE_C, FRESH_TYRE_C];
 }
 
-export function pitWorkTime(tyres: boolean, repair: boolean, damage: number): number {
+export function pitWorkTime(tyres: boolean, repair: boolean, damage: number,
+  refuelS = 0): number {
   return STOP_S + Math.max(tyres ? TYRES_S : 0, repair ? REPAIR_S + REPAIR_GROW_S * damage * damage
-    : 0);
+    : 0, refuelS);
 }
