@@ -4,7 +4,7 @@
 // approaching your box (the lane's arrows, your box marked, the lollipop), (3) stopped in your box
 // (the menu), (4) held for the work (menu closed), (5) the GO (the lollipop green).
 // node tools/scratch/_pitboxshots.mjs [level] [car]
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const level = process.argv[2] || 'brands-snatch', carId = process.argv[3] || 'track-rwd';
 const OUT = 'tools/scratch/_pitbox-';
@@ -16,7 +16,7 @@ try {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
-  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&menu=1&pitstops=1`);
+  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&menu=1&pitstops=1${extraQuery()}`);
   await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 60000 });
   await page.waitForTimeout(1500);
   await page.evaluate(([lv, car]) => {
@@ -88,16 +88,22 @@ try {
   await page.waitForTimeout(900);
   console.log(`  (3) in the box: ${await cueNow()}`);
   await both('3-box-menu');
+  console.log(`  tyres before the change: ${await page.evaluate(() => JSON.stringify(
+    (window.__game.car.tyreT || []).map((temp) => Math.round(temp * 10) / 10)))} C`);
   // (4) the work (fresh tyres), the menu closed
   await page.locator('#menu button', { hasText: '▶' }).first().click();
   await page.locator('#menu button', { hasText: 'CONFIRM' }).first().click();
   await page.waitForTimeout(700);
   console.log(`  (4) the work: ${await cueNow()}`);
+  console.log(`  tyres after the change: ${await page.evaluate(() => JSON.stringify(
+    (window.__game.car.tyreT || []).map((temp) => Math.round(temp * 10) / 10)))} C`);
   await both('4-work');
   // (5) the GO
   await page.waitForFunction(() => !!window.__game.pitGo, null, { timeout: 60000 });
   await page.waitForTimeout(150);
   console.log(`  (5) GO: ${await cueNow()}`);
+  console.log(`  tyres at the GO: ${await page.evaluate(() => JSON.stringify(
+    (window.__game.car.tyreT || []).map((temp) => Math.round(temp * 10) / 10)))} C`);
   await both('5-go');
   console.log(`  page errors: ${errors.length ? errors.slice(0, 3).join(' | ') : 'none'}`);
 } finally {

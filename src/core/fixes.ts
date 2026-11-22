@@ -108,4 +108,7 @@ export const FIX = {
   // Le Manky's 24-hour pit lane from the map data, and your car's stop - the limiter, your box, the
   // PIT STOP menu, the work, GO (game/pitstop.ts, menu/pitmenu.ts, menu/pitrow.ts)
   pitstops: atLoad('pitstops'),
+  // a fresh set fitted in a pit stop starts at 50 C on all four (owner 11-22: "the temps should
+  // reset to 50° all round"; world/pitlane.ts fitFreshTyreTemps)
+  pittyretemp: atLoad('pittyretemp'),
 };

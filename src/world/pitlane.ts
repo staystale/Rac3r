@@ -4,6 +4,7 @@
 // of the lane (the garages' side), your box your grid slot's. A venue with no pit lane has none: no
 // stops.
 import { distToLine, lineLength, pointAlong } from "./venuegeo.ts";
+import { FIX } from "../core/fixes.ts";
 import { onTrack, querySubtrack } from "./tyrewall.ts";
 import type { Lane, Level, Paint, Point, Subtrack } from "./types.ts";
 
@@ -189,6 +190,21 @@ export const PIT_LIMIT_V = 60 / 3.6;
  * @param damage the car's damage, 0..1
  * @returns s
  */
+// C: a fresh set's temperature as it goes on in the pit (?pittyretemp, owner 11-22: "the temps
+// should reset to 50° all round" - tyres off their blankets)
+const FRESH_TYRE_C = 50;
+
+/**
+ * ?pittyretemp: a fresh set of tyres fitted in the pit is at FRESH_TYRE_C on all four as the car
+ * leaves its box (yours at the GO, the AI's as its stop ends); without the switch they keep the
+ * old set's temperatures.
+ * @param car the car
+ * @param car.tyreT its tyres' temperatures, C
+ */
+export function fitFreshTyreTemps(car: { tyreT?: number[] }): void {
+  if (FIX.pittyretemp) car.tyreT = [FRESH_TYRE_C, FRESH_TYRE_C, FRESH_TYRE_C, FRESH_TYRE_C];
+}
+
 export function pitWorkTime(tyres: boolean, repair: boolean, damage: number): number {
   return STOP_S + Math.max(tyres ? TYRES_S : 0, repair ? REPAIR_S + REPAIR_GROW_S * damage * damage
     : 0);

@@ -10,7 +10,8 @@
 import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER } from '../world/weather.ts';
-import { PIT_LIMIT_V, boxArrow, onPitLane, pitWorkTime } from '../world/pitlane.ts';
+import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
+  from '../world/pitlane.ts';
 import type { PitBox, PitLevel } from '../world/pitlane.ts';
 import { applyTyre, ROSTER, TYRES, tyreFits } from '../cars.ts';
 import { repair } from '../damage.ts';
@@ -38,6 +39,9 @@ const pit = { phase: 'out' as 'out' | 'menu' | 'work' | 'go', until: 0, clock: 0
 // when fresh tyres went on, wall clock (performance.now): the lap panel's PIT TAKEN flash, as the
 // joker's (a wall-clock flash, CLAUDE.md §3)
 let tyresAt = 0;
+// a fresh set went on this stop: its temperatures set as the car leaves the box, at the GO
+// (?pittyretemp - set at CONFIRM they cooled ~4 C in the box before the car moved)
+let freshOnGo = false;
 
 /**
  * Whether pit stops run in this session: the switch, the setup's PIT STOPS, a pit lane.
@@ -66,6 +70,7 @@ export function resetPitStop(): void {
   pit.phase = 'out';
   pit.left = true;
   pit.tyresDone = false;
+  freshOnGo = false;
   pit.clock = 0;
   game.pitGo = null;
   game.pitLimiter = false;
@@ -167,6 +172,7 @@ export function pitChosen(choice: PitChoice | null): void {
   if (choice.tyre) {
     applyTyre(car.spec, choice.tyre);
     car.tyreWear = [0, 0, 0, 0];
+    freshOnGo = true;
     pit.tyresDone = true;
     tyresAt = performance.now();
   }
@@ -189,6 +195,8 @@ function stepPitClock(): void {
   const car = game.car as GameCar & { _pitPen?: number };
   car._pitPen = pitRule() && !pit.tyresDone ? MISSED_STOP_S : 0;
   if (pit.phase === 'work' && pit.clock >= pit.until) {
+    if (freshOnGo) fitFreshTyreTemps(game.car);
+    freshOnGo = false;
     pit.phase = 'go';
     game.pitGo = { on: true, t: 0, tGreen: 0, green: true };
   }
