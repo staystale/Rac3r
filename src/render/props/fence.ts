@@ -388,7 +388,7 @@ function drawBarrierKind(propCtx: PropCtx, barrier: Barrier, half: number, ppm: 
   if (drawMedianKind(propCtx, barrier, half, ppm, stretches)) return;
   // wall / pitwall
   path(barrier.pts);
-  view.ctx.strokeStyle = '#a9a7a0';
+  view.ctx.strokeStyle = barrier.col || '#a9a7a0';
   view.ctx.lineWidth = Math.max(2, 2 * half * ppm);
   view.ctx.stroke();
   if (barrier.kind === 'pitwall') {

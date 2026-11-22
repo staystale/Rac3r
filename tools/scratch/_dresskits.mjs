@@ -25,6 +25,11 @@ export const DRESS_KITS = {
   cones: [[0, 0, 'cone'], [0.6, 0.3, 'cone'], [1.2, 0, 'cone'], [0.6, -0.4, 'cone'],
     [2.2, 0.2, 'cone']],
   bins: [[0, 0, 'bin'], [0.9, 0, 'bin'], [1.8, 0, 'bin'], [3.2, 0.2, 'pallet']],
+  // a stock car pit: bangers in a row, nose to tail (loose: they shunt) - Old Wobbly's
+  bangers: [[0, 0, 'banger', { c: 0 }], [5.5, 0.4, 'banger', { c: 1 }], [11, -0.2, 'banger',
+    { c: 3 }], [16.5, 0.3, 'banger', { c: 2 }]],
+  // a pit lane's trucks behind the bangers
+  pitlane: [[0, 0, 'truck', { c: 1 }], [16, 0, 'truck', { c: 0 }]],
   tyres: [[0, 0, 'tyre'], [0.9, 0.2, 'tyre'], [1.8, -0.1, 'tyre'], [0.4, 0.9, 'tyre'],
     [1.3, 1.0, 'tyre']],
   sculpture: [[0, 0, 'sculpture']],

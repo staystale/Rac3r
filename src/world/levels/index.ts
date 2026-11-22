@@ -44,6 +44,7 @@ import { YASMARINA_LEVELS } from "./yasmarina-venue.ts";
 import { BATHURST_LEVELS } from "./bathurst-venue.ts";
 import { MOANACO_LEVELS } from "./moanaco-venue.ts";
 import { WOBBLY_LEVELS } from "./wobbly-venue.ts";
+import { OLDWOBBLY_LEVELS } from "./oldwobbly-venue.ts";
 import { STADEPRANCE_LEVELS } from "./stadeprance-venue.ts";
 import { BIRDSMESS_LEVELS } from "./birdsmess-venue.ts";
 import { LALIVELY_LEVELS } from "./lalively-venue.ts";
@@ -342,6 +343,9 @@ export const LEVELS: Level[] = [
       { x: -14, y: 64, w: 4.4, h: 3.6 }, // Marshal tower / official box
     ],
   },
+  // Old Wobbly, the old Wembley's stock car oval (?oldwobbly; oldwobbly-venue.ts), built on
+  // first use
+  ...(FIX.oldwobbly ? OLDWOBBLY_LEVELS : []),
   // Dieatona's oval and road course (dieatona-venue.ts; passed 11-10), built on first use
   ...DT_LEVELS,
   {

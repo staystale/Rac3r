@@ -17,7 +17,7 @@ import {
   drawPitWall,
   drawPylon,
 } from './props/buildings.ts';
-import { drawGarages, drawTower, drawHangar } from './props/structures.ts';
+import { drawGarages, drawTower, drawHangar, drawTwinTower } from './props/structures.ts';
 import {
   drawPlane,
   drawWindsock,
@@ -54,6 +54,7 @@ const PROP_DRAWERS: Record<string, PropDrawer> = {
   pylon: drawPylon,
   garages: drawGarages,
   tower: drawTower,
+  twintower: drawTwinTower,
   hangar: drawHangar,
   plane: drawPlane,
   windsock: drawWindsock,

@@ -35,6 +35,7 @@ export const LAP_METRES: Record<string, number> = {
   'monza': 2889.3,
   'naffcar': 1012.7,
   'nordschlep': 10420.0,
+  'oldwobbly': 553.0,
   'oultonpork': 2154.8,
   'oultonpork-fosters': 1336.8,
   'oultonpork-island': 1776.5,

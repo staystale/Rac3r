@@ -26,8 +26,9 @@ import { FIX } from "../core/fixes.ts";
 import { VENUE_ROAD_M, distToLine, isNearLine, kerbOut, lineLength, pointAlong }
   from "./venuegeo.ts";
 import { laneBehindPole, laneSpawn, venueJoker, venueStartLane } from "./venuejoker.ts";
-import { nearWater } from "./venueoval.ts";
-import type { Barrier, Bump, Camber, Cone, Cover, Lane, Level, Point, Subtrack } from "./types.ts";
+import { insideKerb, insideLine, nearWater } from "./venueoval.ts";
+import type { Barrier, Bump, Camber, Cone, Cover, Lane, Level, Paint, Point, Subtrack }
+  from "./types.ts";
 
 /** A turned rectangle from the map (real m, the long side along w). */
 export interface VenueBox { name: string; x: number; y: number; w: number; h: number; rot: number }
@@ -144,7 +145,14 @@ export interface VenueSpec {
   // a Race of Champions stadium's start: the cars side by side on the path's two halves, each
   // timed from its own line (Level.splitStart)
   splitStart?: boolean;
-  ovalWall?: { layout: string; gapM: number; kind: Barrier['kind'] };
+  // (col: its face's colour - Old Wobbly's white safety fence)
+  ovalWall?: { layout: string; gapM: number; kind: Barrier['kind']; col?: string };
+  // a speedway's inside: one kerb all round the lap's inside, width and height m, and a white
+  // line lineM in from the road's inside edge (world/venueoval.ts insideKerb, insideLine) - in
+  // place of the corners' kerbs
+  innerKerb?: { width: number; h: number; lineM: number };
+  // marks painted by hand (game m: a pitch's lines - Old Wobbly's)
+  paint?: Paint[];
   // a rallycross layout's START LANE: its pieces in driving order from the dead end of the start
   // straight to where it meets the lap (the grid stands on it, off the lap; ai/line.ts startLane);
   // back: the lane laid on back past the map's dead end (real m, its far end first, its last point
@@ -204,6 +212,17 @@ export interface VenueSpec {
   // when not given
   pitSurface?: keyof typeof SURFACES;
   seed: number;
+}
+
+/**
+ * A venue's marks painted by hand (spec.paint) and a speedway's white line (spec.innerKerb).
+ * @param spec the venue
+ * @param sub the layout's lap
+ * @returns the marks
+ */
+function handPaint(spec: VenueSpec, sub: Subtrack): Paint[] {
+  const line = spec.innerKerb ? [insideLine(sub, spec.innerKerb.lineM)] : [];
+  return [...(spec.paint || []), ...line];
 }
 
 /** A venue at its game scale: the shared parts every layout's level is made from. */
@@ -300,7 +319,8 @@ function traceLayout(spec: VenueSpec, layout: string, scale: number): Subtrack {
   const loose = looseStretches(spec, layout, scale, pts);
   const sub = createSubtrack(pts, VENUE_ROAD_M, layoutSectors(loose), [], true);
   // no kerbs on a loose stretch (nor on a venue with none: spec.kerbless)
-  sub.curvedKerbs = spec.kerbless ? [] : autoKerbs(sub,
+  sub.curvedKerbs = spec.innerKerb ? [insideKerb(sub, spec.innerKerb)] : spec.kerbless ? []
+    : autoKerbs(sub,
     { maxR: 70, exitR: 30, heavyR: 22, minTurn: 20, mergeGap: 12 })
     .filter((kerb) => !loose.some((run) => kerb.startDist < run.to && kerb.endDist > run.from));
   return sub;
@@ -690,7 +710,7 @@ export function venueLevel(spec: VenueSpec, layout: string, levelId: string,
     lanes, barriers, props, solids: solidsFromProps(props), crossings: venueCrossings(props),
     paint: [{ kind: 'chequered', x: sub.pts[0].x, y: sub.pts[0].y, len: 1.6, wid: VENUE_ROAD_M,
       rot: sub.pts[0].heading }, ...splitLinePaint(spec, sub), ...scenery.paint,
-      ...(pits ? boxLines(pits) : [])],
+      ...(pits ? boxLines(pits) : []), ...handPaint(spec, sub)],
     spawn: { x: start.x, y: start.y, heading: start.rot },
     ...(pits ? { pits } : {}),
   } as Level;

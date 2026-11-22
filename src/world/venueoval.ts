@@ -9,7 +9,7 @@ import { pastRim } from "./venueedge.ts";
 import { onLanes, placeAll } from "./venuesite.ts";
 import { insidePolygon } from "./zones.ts";
 import type { Site } from "./venuesite.ts";
-import type { Barrier, Cover, Patch, Point } from "./types.ts";
+import type { Barrier, Cover, CurvedKerb, Paint, Patch, Point, Subtrack } from "./types.ts";
 
 // a lake is laid in LAKE_SLICES slices along its long axis, each LAKE_SLICE_MIN_M..LAKE_SLICE_MAX_M
 // m (game) wide (a pond's curved shore in fine steps) and a turned rectangle LAKE_SEAM_M wider so
@@ -44,7 +44,48 @@ export function ovalWall(site: Site): Barrier | null {
     const centre = centreAt(sub, querySubtrack(sub, x, y).trackDist);
     return [x + centre.nx * side * short, y + centre.ny * side * short];
   });
-  return { kind: wall.kind, pts };
+  return { kind: wall.kind, pts, ...(wall.col ? { col: wall.col } : {}) };
+}
+
+/**
+ * Which side of a closed lap is its inside: a point 30 m off the +normal side (querySubtrack's
+ * 'left') at its start lies within its outline.
+ * @param sub the lap
+ * @returns +1 the left, -1 the right
+ */
+function insideSide(sub: Subtrack): number {
+  const outline = sub.pts.map((point): Point => [point.x, point.y]);
+  const probe = smoothOnTrack(sub, 0, 30);
+  return insidePolygon(outline, probe.x, probe.y) ? 1 : -1;
+}
+
+/**
+ * A speedway's kerb (spec.innerKerb): one kerb all round the lap's inside.
+ * @param sub the lap
+ * @param kerb its width and height, m
+ * @param kerb.width m across
+ * @param kerb.h m high
+ * @returns the kerb
+ */
+export function insideKerb(sub: Subtrack, kerb: { width: number; h: number }): CurvedKerb {
+  return { side: insideSide(sub) > 0 ? 'left' : 'right', startDist: 0, endDist: sub.totalDist,
+    width: kerb.width, h: kerb.h };
+}
+
+// m: a speedway's white line's width
+const INSIDE_LINE_M = 0.3;
+
+/**
+ * A speedway's white line (spec.innerKerb): painted all round, inM in from the road's inside
+ * edge.
+ * @param sub the lap
+ * @param inM m from the edge
+ * @returns the painted line
+ */
+export function insideLine(sub: Subtrack, inM: number): Paint {
+  const offset = insideSide(sub) * (HALF_ROAD - inM);
+  const pts = alongTrack(sub, 0, sub.totalDist, offset, 2).map(([x, y]): Point => [x, y]);
+  return { kind: 'line', x: pts[0][0], y: pts[0][1], pts, lw: INSIDE_LINE_M, tone: 0.9 };
 }
 
 /**

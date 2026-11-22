@@ -79,6 +79,22 @@ const VENUES = {
       "// Champions' track in the Bird's Nest, Beijing 2009, as two lanes interwoven round the bowl,",
       '// one crossover bridge). Game m (share 1). Edit the generator, not this file.'] },
 };
+// OLD WOBBLY (the old Wembley's stock car / speedway oval, 1963-on, no roof - owner 11-22): ONE
+// lane, not the ROC's two (venue.single: its half straight and its ends' radius, m) - the real
+// track's shape (345 m round the 105 x 69 m pitch: straights ~53 m, ends ~38 m, the bends cutting
+// the pitch's corners) at 1.6 times, a ~553 m lap like our Stock Car oval's 551; counter-clockwise
+// (turning left, as the Stock Car oval and speedway); the stands round it, NO ROOF (every inch of
+// the track seen); the white safety fence (the catch fence and its boards) outside, nothing inside
+// but the kerb; floodlight pylons round the bowl; a small pit area at the west end of the infield
+VENUES.oldwobbly = { single: { half: 42.5, r: 61 }, out: { ax: 103.5, ay: 61, r: 61 }, gap: 0,
+  crossAt: 0, gravel: /^$/, corners: [], bowl: 'rounded', noRoof: true, noFlags: true,
+  floods: { every: 55, out: 16 }, exportName: 'OLDWOBBLY_VENUE', header: [
+    "// oldwobbly.ts - written by tools/scratch/_rocdata.mjs oldwobbly (laid by hand: the old Wembley's",
+    "// stock car / speedway oval round the pitch, its real shape at 1.6 times, one lane). Game m",
+    '// (share 1). Edit the generator, not this file.'],
+  dressCols: ['#c8302c', '#2b56b5', '#e8e6e0', '#d6a21e'],
+  dress: [['Oval west', 0.5, -1, 30, 'bangers'], ['Oval west', 0.25, -1, 30, 'pitlane'],
+    ['Oval west', 0.75, -1, 30, 'tyres']] };
 const venueId = process.argv[2] || 'wobbly', venue = VENUES[venueId];
 if (!venue) throw new Error(`no stadium ${venueId}`);
 const OUT = venue.out, GAP = venue.gap;
@@ -219,12 +235,16 @@ const diag = (y0, y1) => {
   return out;
 };
 const named = (lane, sides) => sides.map(([side, pts]) => [lane + ' ' + side, pts]);
-const pieces = [
+// (venue.single: the one lane - south straight east, the east end, north straight west, the west end)
+const ovalLane = ({ half, r }) => [['Oval south', line([-half, r], [half, r])],
+  ['Oval east', arc(half, 0, r, H, -H)], ['Oval north', line([half, -r], [-half, -r])],
+  ['Oval west', arc(-half, 0, r, -H, -3 * H)]];
+const pieces = (venue.single ? ovalLane(venue.single) : [
   ['Crossover over', diag(OUT.ay, IN.ay)],
   ...named('Inner', laneSides(CORNERS, GAP, IN.ay, CROSS_GAP)),
   ['Crossover under', diag(IN.ay, OUT.ay)],
   ...named('Outer', laneSides(CORNERS, 0, OUT.ay)),
-].map(([name, pts]) => [name, pts, venue.gravel.test(name) ? 'gravel' : null])
+]).map(([name, pts]) => [name, pts, venue.gravel.test(name) ? 'gravel' : null])
   .map(([name, pts, surface]) => ({ name, ...(surface ? { surface } : {}), pts: pts.map(([x, y]) => [r1(x), r1(y)]) }));
 // the bowl: a rounded rectangle round the outer lane, its stands in slices along it
 const ring = (ax, ay, r) => join(line([-ax + r, ay], [ax - r, ay]), arc(ax - r, ay - r, r, H, 0), line([ax, ay - r], [ax, -ay + r]), arc(ax - r, -ay + r, r, 0, -H), line([ax - r, -ay], [-ax + r, -ay]), arc(-ax + r, -ay + r, r, -H, -2 * H), line([-ax, -ay + r], [-ax, ay - r]), arc(-ax + r, ay - r, r, -2 * H, -3 * H));
@@ -261,20 +281,23 @@ const slices = (pts, every, depth, name) => {
 const STAND_GAP_M = 1;
 const lower = slices(bowl(28), 13, 10, 'Lower tier');
 const upper = slices(bowl(42), 15, 12, 'Upper tier');
-const roof = slices(bowl(58), 18, 14, 'Roof').map((box) => ({ ...box, kind: 'roof' }));
+const roof = venue.noRoof ? [] : slices(bowl(58), 18, 14, 'Roof').map((box) => ({ ...box,
+  kind: 'roof' }));
 // THE FLAGS: a row along the front of the lower tier, FLAG_EVERY m apart, the pennants' colours
 // in turn (VenueSpec.landmarks)
 // m: FLAG_OUT past the lanes' box (behind the catch fence's boards, before the stands)
 const FLAG_EVERY = 16, FLAG_OUT = 21;
 // (the pennants' colours, or the stadium's own)
 const FLAG_COLS = venue.flagCols || PENNANTS;
-const flags = slices(bowl(FLAG_OUT), FLAG_EVERY, 1, 'Flag').map((box, i) => ({ at: [box.x, box.y],
+const flags = (venue.noFlags ? [] : slices(bowl(FLAG_OUT), FLAG_EVERY, 1, 'Flag')).map((box, i) => ({ at: [box.x, box.y],
   kind: 'flag', size: 1, col: FLAG_COLS[i % FLAG_COLS.length] }));
 // the barriers: a line RAIL_M off each side of every lane (the ROC's motorway barrier and concrete
 // blocks both sides all round), none along the crossover (its bridge's parapets and cut walls)
 const RAIL_M = 10;
 const offset = (pts, side, out = RAIL_M) => pts.map(([x, y], i) => { const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(pts.length - 1, i + 1)], len = Math.hypot(bx - ax, by - ay) || 1; return [r1(x - (by - ay) / len * out * side), r1(y + (bx - ax) / len * out * side)]; });
-const rails = pieces.filter((piece) => !/Crossover/.test(piece.name)).flatMap((piece) => [offset(piece.pts, 1), offset(piece.pts, -1)]);
+// (venue.single: outside only - its inside a kerb; side 1 the outside of a counter-clockwise lane)
+const rails = pieces.filter((piece) => !/Crossover/.test(piece.name)).flatMap((piece) => (venue.single
+  ? [offset(piece.pts, 1)] : [offset(piece.pts, 1), offset(piece.pts, -1)]));
 // m from a lane's centre: each hairpin's two rows of tyre stacks round its outside, in front of
 // its barrier (RAIL_M, at the rim 9.5 m out: a stack 0.48 m round) - VenueData.tyres, laid a stack
 // a metre
@@ -284,9 +307,9 @@ const tyreRows = HAIRPINS.flatMap((pts) => TYRE_ROWS_M.map((out) => offset(pts, 
 // CROSS_TYRES_M m, in front of its parapets' ends (a stack on a portal's wall is left out:
 // world/venue.ts tidyLoose)
 const CROSS_TYRES_M = 10;
-const overPts = pieces.find((piece) => piece.name === 'Crossover over').pts;
+const overPts = venue.single ? [] : pieces.find((piece) => piece.name === 'Crossover over').pts;
 const nearEnd = (pts, fromStart) => { const out = []; let run = 0; const list = fromStart ? pts : [...pts].reverse(); for (let i = 0; i < list.length && run <= CROSS_TYRES_M; i++) { out.push(list[i]); if (i) run += Math.hypot(list[i][0] - list[i - 1][0], list[i][1] - list[i - 1][1]); } return out; };
-for (const pts of [nearEnd(overPts, true), nearEnd(overPts, false)])
+for (const pts of venue.single ? [] : [nearEnd(overPts, true), nearEnd(overPts, false)])
   for (const side of [1, -1]) for (const out of TYRE_ROWS_M) tyreRows.push(offset(pts, side, out));
 // THE FLOODLIGHTS (a stadium that asks: venue.floods, a night race - The Bird's Mess): floodlight
 // pylons (VenueSpec.landmarks kind 'pylon', world/lamps.ts: a pool 34 m round) every `every` m along
@@ -306,8 +329,8 @@ const floodsAlong = (names, side) => {
   return spots;
 };
 const laneNames = (lane) => pieces.map((piece) => piece.name).filter((name) => name.startsWith(lane));
-const floods = venue.floods ? [...floodsAlong(laneNames('Outer'), 1),
-  ...floodsAlong(laneNames('Inner'), -1),
+const floods = venue.single ? floodsAlong(laneNames('Oval'), 1) : venue.floods ? [
+  ...floodsAlong(laneNames('Outer'), 1), ...floodsAlong(laneNames('Inner'), -1),
   ...(venue.floods.extra || []).map((at) => ({ at, kind: 'pylon', size: 2 }))] : [];
 // THE LITTER (a stadium that asks: venue.litter, [piece, share along it, side, m out, kit]): a
 // heap of the highway's debris kinds on the apron or in the infield, behind the barrier - LITTER_KITS
@@ -349,7 +372,7 @@ const dressLoose = dressItems.filter((item) => !item.prop);
 const json = (value) => JSON.stringify(value).replace(/,(?=["[{\d-])/g, ', ').replace(/":(?=["[{\d-]|true|false)/g, '": ');
 const lines = [...venue.header, "import type { VenueData, VenueSpec } from '../../venue.ts';", '', `export const ${venue.exportName}: VenueData = {`, '  pieces: ['];
 for (const piece of pieces) lines.push(`    ${json(piece)},`);
-lines.push('  ],', '  layouts: {', `    roc: ${json(pieces.map((piece) => [piece.name, 1]))},`, '  },');
+lines.push('  ],', '  layouts: {', `    ${venue.single ? 'oval' : 'roc'}: ${json(pieces.map((piece) => [piece.name, 1]))},`, '  },');
 for (const key of ['pitLanes', 'roads', 'footbridges', 'dirt', 'karting', 'tunnels', 'traps']) lines.push(`  ${key}: [],`);
 lines.push('  tyres: [');
 for (const pts of tyreRows) lines.push(`    ${json({ pts })},`);
@@ -363,7 +386,9 @@ for (const key of ['paddocks', 'woods', 'homes']) lines.push(`  ${key}: [],`);
 // the barriers' lines (VenueSpec.followRails: the edge's Armco along them, a catch fence by the
 // stands)
 lines.push('  rails: [');
-for (const pts of rails) lines.push(`    ${json({ kind: 'seen', pts })},`);
+// (venue.single: none written - its safety fence is the spec's ovalWall; the lines kept the
+// dressing clear of it)
+for (const pts of venue.single ? [] : rails) lines.push(`    ${json({ kind: 'seen', pts })},`);
 lines.push('  ],');
 lines.push('};', '', '// the flags along the front of the bowl (VenueSpec.landmarks)',
   `export const ${venue.exportName.replace('_VENUE', '_FLAGS')}: NonNullable<VenueSpec['landmarks']> = [`);
@@ -387,7 +412,7 @@ fs.writeFileSync(`src/world/levels/venues/${venueId}.ts`, wrapped.join(String.fr
 const len = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
 console.log('path', pieces.reduce((s, p) => s + len(p.pts), 0).toFixed(0), 'm; stands', lower.length + upper.length, 'roof', roof.length);
 const straightOf = (name) => len(pieces.find((piece) => piece.name === name).pts);
-console.log('crossover: straight', CROSS_HALF.toFixed(1), 'm each side of the crossing, the underpass',
+if (!venue.single) console.log('crossover: straight', CROSS_HALF.toFixed(1), 'm each side of the crossing, the underpass',
   UNDER_HALF.toFixed(1), 'm (margin', (CROSS_HALF - UNDER_HALF).toFixed(1), 'm), its corner',
   CORNER_CLEAR.toFixed(2), 'm clear of the road over; x', (AT - CROSS_X).toFixed(1),
   'to', (AT + CROSS_X).toFixed(1), '; lane straights before the corners', ['Inner south east', 'Inner south west',

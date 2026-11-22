@@ -336,6 +336,14 @@ THE 10 NEW CARS (owner-approved names 11-16; one switch and one hand-back each; 
   The Bird's Mess built; ACCORDION STADIUM (Sydney 2025) and DUSSELDORK ARENA (2010-11) not built
   unless their track is really special.
 - X GAYMS RALLYCROSS, the course L.A. LIVELY: PASSED 11-13, the default (TODO-DONE).
+- OLD WOBBLY BUILT (Worker C, 11-22, ?oldwobbly, under OVALS): one lane round the pitch, the real
+  shape at 1.6 times (straights 85 m, ends R 61), 553.0 m, counter-clockwise, tarmac, a 13 m road
+  (the venues'); the stands in two tiers, no roof; the white safety fence 2.05 m off the edge with 8
+  boards; inside a kerb all round and a white line 1 m in; the pitch mown in stripes with its lines;
+  the pit at the west end of the infield (4 bangers, 2 transporters, a tyre heap); 10 floodlight
+  pylons; the twin towers behind the north stands; a rolling start. propcheck, barriercheck,
+  venueaudit clean. AI field (aifieldcheck diff 2 x6, 3 laps, standing grid): seed 1 contact 16.2 s
+  / 182 events, 2 spins; seed 2 none (Stock Car: 5.3 s / 34, 2.9 s / 35). AWAITING THE PHONE TEST.
 - OLD WOBBLY SETTLED (owner 11-22): the 1963-on stadium with its twin towers but NO ROOF (the track seen
   and played whole); TARMAC; a ~555 m lap; a football pitch + a small pit area with bangers; the white
   safety fence with boards, tyres only in the pit / infield; floodlights; the Stock Car oval's rolling

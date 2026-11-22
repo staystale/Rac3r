@@ -142,3 +142,53 @@ export function drawHangar(propCtx: PropCtx, prop: Prop, ppm: number) {
   view.ctx.fillStyle = '#3d4249';
   view.ctx.fillRect(hangarW / 2 - 0.8 * ppm, -hangarH / 2, 0.8 * ppm, hangarH);
 }
+
+// A TWIN TOWER (Old Wobbly's: the old Wembley's white towers by the entrance, ~38 m tall): from
+// above, a white square base, an eight-sided tier on it, the dome and its flagpole on top, the
+// long shadow of a tall thing down and right. TWIN_TOWER_M across, or size m
+const TWIN_TOWER_M = 11, TWIN_SHADOW_M = 7;
+
+/**
+ * Draws a twin tower (twintower; ctx at its middle, turned by its rot).
+ * @param propCtx the view and painter helpers
+ * @param prop the prop (size: m across)
+ * @param ppm pixels per metre
+ */
+export function drawTwinTower(propCtx: PropCtx, prop: Prop, ppm: number) {
+  const ctx = propCtx.view.ctx, half = (prop.size || TWIN_TOWER_M) * ppm / 2;
+  const shadow = TWIN_SHADOW_M * ppm;
+  ctx.fillStyle = 'rgba(10,12,16,0.34)';
+  ctx.fillRect(-half + shadow * 0.6, -half + shadow, 2 * half, 2 * half);
+  ctx.fillStyle = '#d9d6ce';
+  ctx.fillRect(-half, -half, 2 * half, 2 * half);
+  ctx.fillStyle = '#c3bfb5';
+  ctx.fillRect(-half, half - 0.06 * 2 * half, 2 * half, 0.06 * 2 * half);
+  ctx.fillRect(half - 0.06 * 2 * half, -half, 0.06 * 2 * half, 2 * half);
+  // the eight-sided tier
+  const tier = half * 0.78;
+  ctx.fillStyle = '#eeebe4';
+  ctx.beginPath();
+  for (let side = 0; side < 8; side++) {
+    const angle = Math.PI / 8 + side * Math.PI / 4;
+    ctx.lineTo(Math.cos(angle) * tier, Math.sin(angle) * tier);
+  }
+  ctx.closePath();
+  ctx.fill();
+  // the dome: lit from the top left
+  const dome = half * 0.5;
+  ctx.fillStyle = '#bcb8ae';
+  ctx.beginPath();
+  ctx.arc(dome * 0.12, dome * 0.12, dome, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f6f4ef';
+  ctx.beginPath();
+  ctx.arc(-dome * 0.08, -dome * 0.08, dome * 0.86, 0, Math.PI * 2);
+  ctx.fill();
+  // the flagpole's foot and its flag
+  ctx.fillStyle = '#3d4049';
+  ctx.fillRect(-0.25 * ppm, -0.25 * ppm, 0.5 * ppm, 0.5 * ppm);
+  ctx.fillStyle = '#c8302c';
+  ctx.fillRect(0.25 * ppm, -0.25 * ppm, 2.2 * ppm, 1.3 * ppm);
+  ctx.fillStyle = '#f2f2f2';
+  ctx.fillRect(0.25 * ppm, 0.2 * ppm, 2.2 * ppm, 0.4 * ppm);
+}

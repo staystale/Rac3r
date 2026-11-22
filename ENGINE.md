@@ -1041,6 +1041,11 @@ START (`Level.splitStart`): its cars on the path's two halves, each timed over i
 `game/order.ts` progressOf). A stadium may dress its own bowl (`VenueSpec.bowlLook`: the stands' seat colours, the roof ring's
 steel lattice - `world/venuebowl.ts`, drawn by `drawGrandstand` / `drawBlock`), lay litter by hand (`VenueSpec.litter`: loose
 debris kinds, tidied as every loose object) and floodlight pylons (landmarks of kind `pylon`, lamps as any level's).
+The same generator lays a ONE-LANE OVAL (`venue.single`: Old Wobbly, `world/levels/oldwobbly-venue.ts`): no rails (its
+safety fence is `VenueSpec.ovalWall`, which may take a face colour `col`), a speedway's inside (`VenueSpec.innerKerb`: one
+kerb all round the lap's inside and a white line in from it, `world/venueoval.ts` insideKerb / insideLine, in place of
+the corners' kerbs), marks painted by hand (`VenueSpec.paint`: a pitch's lines) and the twin towers (landmark kind
+`twintower`, `render/props/structures.ts`, not solid: behind the stands).
 A stadium's tidied edge is made even (`VenueSpec.evenEdge`, `world/stadiumtidy.ts`: Armco and catch
 fences eased by Taubin smoothing, free ends carried on to the run beside them, each end at a tunnel mouth laid
 along the road out of it, `world/portalflare.ts`) and it gets a dressing pass (`VenueSpec.dress`:
