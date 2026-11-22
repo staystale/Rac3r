@@ -1,4 +1,5 @@
 // session.ts — Session: lap timing, reset, restart, records and the race flow.
+import { splashIfDry } from './fuel.ts';
 import { vergeBack } from '../highway/vergeback.ts';
 import { hazardsAfterReset } from './resethazard.ts';
 import { lineUpCrashBench } from './crashbench.ts';
@@ -237,6 +238,8 @@ function resetOnShoulder(place: PlaceCar): boolean {
  */
 function resetOnCircuit(place: PlaceCar) {
   if (!LEVEL.subtrack) return false;
+  // (?fuel: run dry - a splash and the time penalty: game/fuel.ts)
+  splashIfDry(game.car);
   const sub = LEVEL.subtrack!;
   // (?pitstops: a reset on the pit lane goes back to its entrance - game/pitstop.ts)
   const pitSpot = pitResetSpot(RESET_BACK);

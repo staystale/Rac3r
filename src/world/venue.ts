@@ -712,5 +712,7 @@ export function venueLevel(spec: VenueSpec, layout: string, levelId: string,
       ...(pits ? boxLines(pits) : []), ...handPaint(spec, sub)],
     spawn: { x: start.x, y: start.y, heading: start.rot },
     ...(pits ? { pits } : {}),
+    // (?fuel: the share of real length the venue is built at - game/fuel.ts reads real km)
+    ...(FIX.fuel ? { realShare: spec.share } : {}),
   } as Level;
 }

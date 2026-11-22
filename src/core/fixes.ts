@@ -108,4 +108,7 @@ export const FIX = {
   // CONFIRM & GO and CANCEL without scrolling; the PIT LIMITER light kept clear of the minimap and
   // the right column (menu/pitmenu.ts, hud/overlays.ts)
   pitfit: atLoad('pitfit'),
+  // PIT STOPS STEP 3 (owner 11-22, the plan approved): fuel in races with pit stops - its use and
+  // weight, refuelling where a race needs it, the gauge, the AI's fuel stops (game/fuel.ts)
+  fuel: atLoad('fuel'),
 };

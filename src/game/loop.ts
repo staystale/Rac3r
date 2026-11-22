@@ -1,4 +1,5 @@
 // loop.ts — The animation frame: fixed-step sim loop, interpolation and drawing.
+import { fuelStep } from './fuel.ts';
 import { hwLevel } from './state.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { takeMeterEvents } from '../ui/meter.ts';
@@ -113,7 +114,8 @@ export function stepWorld(inp: CarInput) {
   // stale. remember the pose BEFORE this step, for the render interpolation below
   game.car._p = { x: game.car.x, y: game.car.y, h: game.car.heading };
   // ?pitstops: the limiter, the box, the hold for the work (game/pitstop.ts)
-  if (!stepCarPhysics(pitInput(inp))) return false;
+  // (?fuel: its use and weight, the engine fading dry - game/fuel.ts)
+  if (!stepCarPhysics(fuelStep(game.car, pitInput(inp), PHYSICS_STEP_SECONDS))) return false;
   shared.lastGood.x = game.car.x;
   shared.lastGood.y = game.car.y;
   shared.lastGood.heading = game.car.heading;

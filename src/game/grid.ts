@@ -1,4 +1,5 @@
 // grid.ts — AI cars: liveries, the starting grid and spawning.
+import { fillForRace } from './fuel.ts';
 import { hwLevel } from './state.ts';
 import { lcg } from "../core/random.ts";
 import { makeCar, reset } from '../vehicle.ts';
@@ -313,6 +314,8 @@ export function spawnAI(count: number = shared.aiCount) {
       slot = i < shared.gridSlot ? i : i + 1;
     // (?pitstops: its box, its grid slot's - ai/driverPits.ts)
     (car as { _pitBox?: number })._pitBox = slot;
+    // (?fuel: filled for the race - game/fuel.ts)
+    fillForRace(car);
     car.mods.power *= drv.traits.power ?? 1;
     car._jokers = 0;
     car._prog = undefined;

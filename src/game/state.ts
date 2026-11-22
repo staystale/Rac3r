@@ -36,6 +36,9 @@ export type GameCar = Car & DamageCar & DamageState & {
   _hwS?: number;   // its road distance last step (the hint for the next frame)
   _jokers?: number; _cutPen?: number; _prog?: number; _predT?: number;
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
+  // ?fuel: litres in the tank (game/fuel.ts), the mass multiplier without the fuel, s added at the
+  // finish for a reset run dry
+  fuelL?: number; _massMod0?: number; _fuelPen?: number;
   _stageStart?: number | null;
   _stageTime?: number;   // a stage car home before your green: its stage time (s)
   indicator?: number; lightsOn?: boolean;

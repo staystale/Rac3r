@@ -7,6 +7,7 @@
 // takes longer - + 0.5 s, then the race start's GO lets you go; CANCEL leaves with nothing done.
 // The COMPULSORY STOP (owner 11-22: "one stop for fresh tyres"; F1 races, dry): not made, +30 s
 // at the finish (raceflow.ts addPenalty: car._pitPen).
+import { fillForRace } from './fuel.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER } from '../world/weather.ts';
 import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
@@ -66,6 +67,8 @@ const rowOf = (car: GameCar) => ROSTER.find((one) => one.id === String(car.spec.
 
 /** A session (re)starts: no stop made, out of the pit lane. */
 export function resetPitStop(): void {
+  // (?fuel: your car filled for the race - game/fuel.ts)
+  fillForRace(game.car);
   pit.phase = 'out';
   pit.left = true;
   pit.tyresDone = false;
