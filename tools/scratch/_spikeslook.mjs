@@ -2,6 +2,8 @@
 // car put on the road at each AT game m (stopped, facing up the road), the ground left to settle,
 // a photo; the hill shade's cost (render/glshade.ts: chunks computed and their ms) and the frame
 // rate read with each. tools/scratch/_spikeslook-<NAME>-at<m>-<view>.png.
+// The jump to each spot builds every shade chunk in view at once: that stall is printed apart and
+// the frame-rate meter cleared after it, so the LOW read is the spot's own.
 // [NAME=base] [VIEW=390x844] [AT=1818,6467,9484] node tools/scratch/_spikeslook.mjs
 import { startServer, launchBrowser, gotoGame, extraQuery } from '../lib/browser.mjs';
 
@@ -37,6 +39,14 @@ try {
       car.yawRate = 0;
       if (game.renderer.snap) game.renderer.snap(car);
     }, dist);
+    // (the jump there builds every shade chunk in view at once - a stall no drive makes: reported
+    // apart, and the frame-rate meter's worst window cleared after it, so LOW reads the spot)
+    const before = await page.evaluate(() => ({ ...window.__game.renderer.shadeStats }));
+    await page.waitForTimeout(800);
+    const stall = await page.evaluate((was) => { const now = window.__game.renderer.shadeStats;
+      window.__game.fpsClear = true;
+      return { chunks: now.chunks - was.chunks, ms: Math.round(now.ms - was.ms) }; }, before);
+    console.log(`at ${dist} the jump's stall`, JSON.stringify(stall));
     await page.waitForTimeout(+(process.env.SETTLE_MS || 2500));
     const stats = await page.evaluate(() => ({ shade: window.__game.renderer.shadeStats,
       fps: Math.round(window.__game.fps), low: Math.round(window.__game.fpsLow) }));

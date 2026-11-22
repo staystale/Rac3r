@@ -10,6 +10,7 @@
 // edge is a fall (the world's reset). MEASURED on the endless road's generated climb (3 seeds): no
 // slope between the road's parts past 0.75 (worst 0.56-0.62).
 import type { HwLevel } from './hwtypes.ts';
+import { FIX } from '../core/fixes.ts';
 
 /** A road the hillside is laid along: its points, STEP m apart, with their road distance. */
 export interface HillRoad { _hw: { pts: { x: number; y: number; s: number }[] } }
@@ -41,7 +42,9 @@ interface Hillside { cells: Map<number, Cell>; rows: Map<number, { sum: number; 
   laidS: number; riseAt: (dist: number) => number; road: object | null;
   // the furthest road distance asked about, and how far past it the road is laid (a whole set
   // road laid at once is seconds of work: it is laid as it is driven)
-  askedS: number; aheadM: number }
+  askedS: number; aheadM: number;
+  // (?hillcursor) the index of the first road point not yet laid
+  cursor?: number }
 
 // m: a far row's depth up the screen (FAR GROUND: past the hillside, the road's average rise
 // along each row - the hill rising as the road climbs up the screen)
@@ -150,6 +153,22 @@ const layLimit = (side: Hillside) => (side.aheadM === Infinity ? Infinity
   : side.askedS + side.aheadM);
 
 /**
+ * The index of the first road point past the laid distance: the kept cursor while it still marks
+ * it (the road's points can be dropped from its start as it grows), else found by a scan back.
+ * @param pts the road's points, in road distance order
+ * @param side the hillside
+ * @returns the index
+ */
+function cursorOf(pts: { s: number }[], side: Hillside): number {
+  const kept = side.cursor;
+  if (kept !== undefined && kept <= pts.length && (kept === 0 || pts[kept - 1].s <= side.laidS)
+    && (kept === pts.length || pts[kept].s > side.laidS)) return kept;
+  let first = pts.length;
+  while (first > 0 && pts[first - 1].s > side.laidS) first--;
+  return first;
+}
+
+/**
  * Lays the road points grown since the last call onto the hillside (up to its lay-ahead).
  * @param level the road
  * @param side the hillside
@@ -157,8 +176,15 @@ const layLimit = (side: Hillside) => (side.aheadM === Infinity ? Infinity
 function layNewRoad(level: HillRoad, side: Hillside) {
   const pts = level._hw.pts, limit = layLimit(side);
   let first = pts.length, last = first;
-  while (first > 0 && pts[first - 1].s > side.laidS) first--;
-  while (last > first && pts[last - 1].s > limit) last--;
+  if (FIX.hillcursor) {
+    first = cursorOf(pts, side);
+    last = first;
+    while (last < pts.length && pts[last].s <= limit) last++;
+    side.cursor = last;
+  } else {
+    while (first > 0 && pts[first - 1].s > side.laidS) first--;
+    while (last > first && pts[last - 1].s > limit) last--;
+  }
   for (let i = first; i < last; i++) {
     const rise = side.riseAt(pts[i].s);
     layPoint(side, pts[i], rise);
@@ -187,7 +213,7 @@ export function hillClimbOf(level: HillRoad, riseAt: (dist: number) => number,
   return (dist: number, x: number, y: number, outM: number): number => {
     // (a new road - a reset, another seed: laid afresh)
     if (side.road !== level._hw) Object.assign(side, { cells: new Map(), rows: new Map(),
-      laidS: -Infinity, road: level._hw, askedS: -Infinity });
+      laidS: -Infinity, road: level._hw, askedS: -Infinity, cursor: undefined });
     if (dist > side.askedS) side.askedS = dist;
     const pts = level._hw.pts;
     if (pts.length && pts[pts.length - 1].s > side.laidS && side.laidS < layLimit(side))
