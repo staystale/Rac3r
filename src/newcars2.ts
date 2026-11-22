@@ -31,5 +31,30 @@ const FIESTER: RosterRow = {
   paint: '#c8102e', trim: '#a50d26', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Vauxhall Corsa C (2000-06) 1.2 16V 75 PS five-door, five-speed manual (auto-data.net, Top Gear's
+// spec, VehicleScore): the 1.2 four across the front, 55 kW at 5,600, 110 Nm at 4,000, FWD; Top
+// Gear's SXi 5-door manual 106 mph (171 km/h), 0-62 12.0 s. Conflicting: the kerb weight (943-1,117
+// kg by trim: 1,030 EST between them), the top speed and 0-100 (auto-data 175 km/h, 11.8 s: Top
+// Gear's taken). EST: the size (3,817 x 1,646, wheelbase 2,491, from memory - to check), the 6,300
+// limit, the ratios and final drive (the F13's), 175/65 R14, Cd 0.32 x 2.0 m^2, 62 / 38, the CG,
+// the tyres, the springs; no stability control.
+const COARSA: RosterRow = {
+  id: 'coarsa-c', name: 'Vaxhaul Coarsa', kind: 'coarsa', cls: 'road', sub: 'Hatch',
+  rimIn: 14,   // its real rim, inches (what tyres fit)
+  cg: 0.53, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1030, lf: 0.947, lr: 1.544, len: 3.817, wid: 1.646, trackWidth: 1.42,
+  tyreWidth: 0.175, wheelR: tyreR(175, 65, 14),
+  drive: 1.0, brakeBiasF: 0.65, caF: 82000, caR: 78000, mu: 1.1,
+  curve: realCurve({ idle: 800, low: 0.65, nm: 110, nmFrom: 4000, nmTo: 4400,
+    kw: 55, kwAt: 5600, redline: 6300 }),
+  redline: 6300, upshiftRpm: 6000, downshiftRpm: 2300, idleRpm: 800,
+  gears: [3.727, 2.136, 1.414, 1.121, 0.892], finalDrive: 3.94, dragC: dragOf(0.32, 2.0),
+  susF: 1.3, susZ: 0.4,
+  // Star Silver, the roof in the paint's darker grey, the black rubbing strips, silver wheels
+  paint: '#b9bdc4', trim: '#9ea3ab', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
-export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : [])];
+export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
+  ...(FIX.coarsa ? [COARSA] : [])];

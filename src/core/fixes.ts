@@ -123,4 +123,7 @@ export const FIX = {
   // CAR BATCH 1 (owner 11-22): the Fjord Fiester (a Ford Fiesta Mk7 1.25), ROAD / Hatch, in the
   // traffic at its real share (newcars2.ts)
   fiester7: atLoad('fiester7'),
+  // CAR BATCH 1: the Vaxhaul Coarsa (a Vauxhall Corsa C 1.2 16V), ROAD / Hatch, in the traffic at
+  // its real share (newcars2.ts)
+  coarsa: atLoad('coarsa'),
 };

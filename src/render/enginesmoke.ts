@@ -79,6 +79,7 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   ibiza: { pipes: [[-0.5, -0.3]] },
   a4avant: { pipes: [[-0.5, -0.3]] },
   fiester7: { pipes: [[-0.5, -0.3]] },
+  coarsa: { pipes: [[-0.5, -0.3]] },
   // the Tesla: no exhaust (no puffs, no backfires)
   tesla: { pipes: [] },
   // the TS010's twin pipes in its diffuser (EST)

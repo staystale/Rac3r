@@ -89,7 +89,81 @@ function paintFiester(spr: SpriteCtx): void {
   block(-1, 5, 1, 2, CHR);
 }
 
+/**
+ * The Coarsa C's plan, a half width at a share of its length (0 tail, 1 nose), as a share of the
+ * sprite's half: the very round tail and nose, the soft hips and wings, no real waist.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function coarsaPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.06, 0.27, 0.07), inside(share, 0.67, 0.86, 0.07));
+  const tail = share < 0.06 ? 0.76 + 0.24 * Math.sqrt(share / 0.06) : 1;
+  const nose = share > 0.86 ? Math.sqrt(1 - 0.7 * ((share - 0.86) / 0.14) ** 2) : 1;
+  return (0.95 + 0.05 * arch) * tail * nose;
+}
+
+/**
+ * The Coarsa C's glasshouse: the short near upright tailgate glass, the tall round roof (the
+ * second colour) lit along its edge, the side glass, the steep screen, the body-coloured mirrors.
+ * @param spr the painting context
+ */
+function coarsaCabin(spr: SpriteCtx): void {
+  const { mid, roof2, light, block, along } = spr;
+  const rearFrom = along(0.04), roofFrom = along(0.1), roofTo = along(0.53),
+    screenTo = along(0.66), cabinHalf = Math.round(mid * 0.74);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 2 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.28);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, light);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, light);
+}
+
+/**
+ * VAXHAUL COARSA (Vauxhall Corsa C, 2000-06, the 1.2 16V five-door): the round hatch's plan, the
+ * black rubbing strips along its doors, the tall round roof, the steep screen, the short round
+ * bonnet's crease, the big teardrop headlamps reaching back up the wings, the slim grille with
+ * its badge over the bumper's intake, the tail lamps tall at the corners; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintCoarsa(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * coarsaPlan(x / (len - 1)));
+  block(along(0.05), 3, along(0.88), 1, SHINE);
+  block(along(0.05), wid - 4, along(0.88), 1, SHADE);
+  // the black rubbing strips along the doors
+  for (const y of [2, wid - 3]) block(along(0.3), y, along(0.34), 1, INK);
+  coarsaCabin(spr);
+  block(along(0.7), mid, along(0.2), 1, SHINE);
+  // the big teardrop headlamps
+  for (const y of [2, wid - 5]) {
+    block(len - 8, y, 6, 3, HEAD);
+    block(len - 3, y + (y < mid ? 1 : 0), 2, 2, HEAD);
+  }
+  block(len - 2, mid - 3, 1, 7, INK);
+  block(len - 2, mid, 1, 1, CHR);
+  block(len - 1, mid - 5, 1, 11, MESH);
+  for (const share of [0.44, 0.6]) {
+    block(along(share), 2, 1, 2, INK);
+    block(along(share), wid - 4, 1, 2, INK);
+  }
+  for (const y of [1, wid - 4]) block(0, y, 3, 3, TAIL);
+  block(-1, 5, 1, 2, CHR);
+}
+
 /** Batch 1's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['fiester-mk7', { paint: paintFiester, bare: true }],
+  ['coarsa-c', { paint: paintCoarsa, bare: true }],
 ];

@@ -49,6 +49,7 @@ const SHAPES: Record<string, RollShape> = {
   'tesla-m3': { round: 0.6, side: 0.6 },   // Model 3: a smooth, rounded saloon
   'seat-ibiza': { round: 0.6, side: 0.75 },   // Ibiza: a small round hatch (as the Golf)
   'fiester-mk7': { round: 0.6, side: 0.75 },   // Fiester: a small round hatch (as the Ibiza)
+  'coarsa-c': { round: 0.65, side: 0.75 },   // Coarsa: a small, very round hatch
   'saxo-vtr': { round: 0.6, side: 0.8 },   // Saxo VTR: a small round hatch (as the Golf)
   'strange-l322': { round: 0.3, side: 0.8 },   // Range Rover: a tall, square SUV
   'saxo-kit': { round: 0.6, side: 0.6 },   // Saxo kit car: a round hatch on wide arches
