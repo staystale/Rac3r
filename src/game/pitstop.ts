@@ -7,7 +7,6 @@
 // takes longer - + 0.5 s, then the race start's GO lets you go; CANCEL leaves with nothing done.
 // The COMPULSORY STOP (owner 11-22: "one stop for fresh tyres"; F1 races, dry): not made, +30 s
 // at the finish (raceflow.ts addPenalty: car._pitPen).
-import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER } from '../world/weather.ts';
 import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
@@ -47,7 +46,7 @@ let freshOnGo = false;
  * Whether pit stops run in this session: the switch, the setup's PIT STOPS, a pit lane.
  * @returns on
  */
-export const pitsOn = () => FIX.pitstops && !!shared.pitsOn && !!(LEVEL as PitLevel).pits
+export const pitsOn = () => !!shared.pitsOn && !!(LEVEL as PitLevel).pits
   && !LEVEL.endless;
 
 /**

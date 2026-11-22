@@ -2,7 +2,6 @@
 // on/off option"), on a level with a pit lane: ON by the rules - an F1 / GT / endurance-type race
 // (a single-seater, a GT or a prototype) of more than 3 laps on a circuit over ~2 km - else OFF,
 // until the player picks.
-import { FIX } from '../core/fixes.ts';
 import { ROSTER } from '../cars.ts';
 import { addButton, addElement } from './widgets.ts';
 import type { Menu } from '../menu.ts';
@@ -21,7 +20,7 @@ const PIT_CLASSES = ['single', 'gt', 'proto'], SPRINT_LAPS = 3, SHORT_LAP_M = 20
  * @returns on
  */
 export function pitsOnOf(state: SetupState, level: Level, carId: string): boolean {
-  if (!FIX.pitstops || !(level as PitLevel).pits) return false;
+  if (!(level as PitLevel).pits) return false;
   if (state.pits !== undefined) return state.pits;
   const cls = ROSTER.find((row) => row.id === carId)?.cls || '';
   return PIT_CLASSES.includes(cls) && state.opponents > 0 && state.laps > SPRINT_LAPS
@@ -37,7 +36,7 @@ export function pitsOnOf(state: SetupState, level: Level, carId: string): boolea
  * @param state the setup state (reads / writes pits)
  */
 export function addPitRow(menu: Menu, panel: HTMLElement, level: Level, state: SetupState) {
-  if (!FIX.pitstops || !(level as PitLevel).pits) return;
+  if (!(level as PitLevel).pits) return;
   const row = addElement(panel, 'div', '', 'row');
   const button = addButton(menu, row, 'PIT STOPS', () => {
     state.pits = !pitsOnOf(state, level, menu.profile.active);

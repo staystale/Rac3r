@@ -10,7 +10,6 @@
 // 3. SPEED PROFILE per car model (cached per path): sqrt(K_CORNER x mu x gripG x g x R) from the
 //    car's MEASURED grip (carstats.ts), then a backward braking pass, so the target at any point
 //    already brakes for everything ahead.
-import { FIX } from "../core/fixes.ts";
 import { distToLine } from "../world/venuegeo.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
@@ -498,7 +497,7 @@ function branches(level: Level, line: RacingLine): Branches {
     }
   }
   // (?pitstops: the pit lane, a branch as the joker's - ai/driverPits.ts)
-  const pits = FIX.pitstops ? (level as PitLevel).pits : undefined;
+  const pits = (level as PitLevel).pits;
   if (pits) {
     const sub = level.subtrack!, laneXY = pits.pts.map(([x, y]) => [x, y]);
     const usable = (x: number, y: number, margin: number) => (

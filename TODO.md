@@ -96,9 +96,8 @@ MARK TRACK.)
     a flatbed with visible cargo first (owner: "I don't mind").
   - WORKER B (paused): damage items 4 and 3 passed 11-17, the default. Blighty Park
     RX and the Outer circuit: finished by Worker C 11-21 behind ?blighty=1 (3b below).
-  - PARKED: PIT STOPS (item 16 below) - owner 11-16: "needs more work and discussion, I have images
-    to use" - ask for the images; the limiter per venue (80, 60 at tight ones), the AI's strategy
-    simple. ?pbzline / ?driftbrake for the AI tune (3e). ?siren for the sound pass.
+  - PIT STOPS (item 16 below): steps 1-2 PASSED 11-22, the default (TODO-DONE); step 3, FUEL, being
+    built behind ?fuel. ?pbzline / ?driftbrake for the AI tune (3e). ?siren for the sound pass.
 
 - SPEED, NEXT (owner 11-14 on PERFPASS: "Still seems to drop slightly at times / starting levels
   seems to drop / be slow"; "Pass, fix drops next"). From the phone reports (11-14, ?report=1):
@@ -250,7 +249,11 @@ BUGS (each behind its own switch, measured, then a test link):
 15b. FUEL MISSES CARRIED ON: PASSED 11-16, the default (TODO-DONE).
 
 RACE TRACKS:
-16. PIT STOPS - ALL QUESTIONS ANSWERED 11-15 (build after the 10 cars, one switch):
+16. PIT STOPS - steps 1-2 PASSED 11-22, the default (TODO-DONE, PASSED 11-22, PIT STOPS): the pit
+    lanes, your stop, the AI's stops, the signposting, your box's colours, fresh tyres at 50 C.
+    OPEN: step 3 FUEL (?fuel, the owner's plan of 11-22: real rates, REFUEL NONE / TO THE END / FULL,
+    the gauge, a dry reset's splash and penalty); the Nordschleife's GP circuit and pits, later.
+    The answers (kept for step 3 and later):
     - ON in F1 / GT / endurance-type real races of MORE THAN 3 LAPS on proper circuits over ~2 km; off
       for sprints, rallycross, stock cars, stages, the highway; test mode: a PIT STOPS on/off option.
     - COMPULSORY only where the real rules make it so (F1 dry: two compounds); extra stops always allowed.

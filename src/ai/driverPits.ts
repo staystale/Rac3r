@@ -7,7 +7,6 @@
 // there for its "menu" (1.5 s for the best driver .. 4 s) and the work (world/pitlane.ts
 // pitWorkTime: the same as yours), with fresh tyres and the damage repaired; then on along the
 // lane and back to the line.
-import { FIX } from "../core/fixes.ts";
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip, nearestIdx } from "./line.ts";
 import { repair } from "../damage.ts";
@@ -121,7 +120,7 @@ export function pitStep(drv: Drv, car: AiCar, ctx: DriveCtx & { pits?: PitCtx },
   const branch = drv.branches.pit, pits = (drv.level as PitLevel).pits, rules = ctx.pits;
   const free = { cap: Infinity, lat: 0 };
   const carPen = car as AiCar & { _pitPen?: number };
-  if (!FIX.pitstops || !branch || !pits || !rules?.on) return free;
+  if (!branch || !pits || !rules?.on) return free;
   const pit = pitStateOf(drv, where.laps), { path, nearIdx } = where;
   carPen._pitPen = rules.compulsory && !pit.done ? MISSED_STOP_S : 0;
   if (path === drv.main) {

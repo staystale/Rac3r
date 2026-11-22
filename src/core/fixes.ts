@@ -32,7 +32,8 @@
 // blighty, flagfix, trailer, boxhold and gridlen passed 11-21; rollgreen and hwfan passed 11-21;
 // hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune, gapcommit and
 // contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost passed 11-22;
-// stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22.)
+// stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops and pittyretemp
+// passed 11-22.)
 import { envValue } from './debug.ts';
 
 /**
@@ -102,11 +103,4 @@ export const FIX = {
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),
-  // PIT STOPS (owner 11-15 / 11-22, TODO 16): the pit lane as the race uses it (world/pitlane.ts),
-  // Le Manky's 24-hour pit lane from the map data, and your car's stop - the limiter, your box, the
-  // PIT STOP menu, the work, GO (game/pitstop.ts, menu/pitmenu.ts, menu/pitrow.ts)
-  pitstops: atLoad('pitstops'),
-  // a fresh set fitted in a pit stop starts at 50 C on all four (owner 11-22: "the temps should
-  // reset to 50° all round"; world/pitlane.ts fitFreshTyreTemps)
-  pittyretemp: atLoad('pittyretemp'),
 };

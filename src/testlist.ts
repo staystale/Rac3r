@@ -13,15 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'pittyretemp',
-    added: '2026-11-22',
-    name: 'Fresh pit tyres start at 50 °C on all four (as off blankets)',
-    where: 'Test link + &pitstops=1&pittyretemp=1: an F1 race VS AI with PIT STOPS on',
-    try: 'Run a few laps (tyres hot), pit and fit new tyres: the tyre temperatures on the HUD '
-      + 'read 50 °C on all four as you leave the box, then warm up again.',
-    wrong: 'The old temperatures kept, a different number, or only some tyres reset.',
-  },
-  {
     id: 'climbshade',
     added: '2026-11-22',
     name: 'SPIKES PEAK: the hill shading by steepness - no pale wash, no blocks on the road',
@@ -55,23 +46,6 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Start first and look behind: five cars in the queue, each moving up and going on its '
       + 'own green.',
     wrong: 'A car missing from the queue, one parked off the road far away, or one stuck.',
-  },
-  {
-    id: 'pitstops',
-    added: '2026-11-22',
-    name: 'Pit stops (your car): the pit lane, limiter, your box, the PIT STOP menu, GO',
-    where: 'Test link + &pitstops=1: TEST MODE, an F1 car VS AI over 3+ laps at a circuit with '
-      + 'a pit lane (Brands, Sillystone, Le Manky...); the setup PIT STOPS row',
-    try: 'Follow the arrows into the pit lane (as a joker lap: the lap panel line PIT TO DO, '
-      + 'PIT >>> near the entrance, IN PIT on the lane; the PIT LIMITER light, 60 km/h). Your box '
-      + 'is the orange outline with the red lollipop (every box is painted; yours is also an '
-      + 'orange dot on the minimap), flashing blue once you are parked in it. Stop in it, pick '
-      + 'tyres / repair, CONFIRM & GO: held for the work, '
-      + 'the lollipop turns green at GO, PIT TAKEN then PIT DONE. A RESET in the pit lane: back '
-      + 'at its entrance. Skip the stop in a dry F1 race: +30 s NO PIT at the finish.',
-    wrong: 'Your box hard to spot at speed, arrows pointing the wrong way, no menu in your box, '
-      + 'the menu in the wrong box, the race stopping while it is open, the limiter off on the '
-      + 'lane or on the track, or a reset leaving you in the pit lane.',
   },
 
 

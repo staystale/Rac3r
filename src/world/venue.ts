@@ -22,7 +22,6 @@ import { evenStadiumEdge } from "./stadiumtidy.ts";
 import { CIRCUIT_BUSHES } from "./levels/bushes.ts";
 import { buildVenueScenery } from "./venuescenery.ts";
 import { boxLines, racePits } from "./pitlane.ts";
-import { FIX } from "../core/fixes.ts";
 import { VENUE_ROAD_M, distToLine, isNearLine, kerbOut, lineLength, pointAlong }
   from "./venuegeo.ts";
 import { laneBehindPole, laneSpawn, venueJoker, venueStartLane } from "./venuejoker.ts";
@@ -454,7 +453,7 @@ export function venueBuild(rawSpec: VenueSpec): VenueBuild {
  * @param laid the pit lanes laid
  * @returns the pit lane, or null (none, or the switch off)
  */
-const levelPits = (sub: Subtrack, laid: Lane[]) => (FIX.pitstops && laid.length
+const levelPits = (sub: Subtrack, laid: Lane[]) => (laid.length
   ? racePits(sub, laid[0]) : null);
 
 /**

@@ -15,7 +15,6 @@
 // North up, the lap clockwise.
 import { LEMANS_VENUE } from "./venues/lemans.ts";
 import { venueLap, venueLevel } from "../venue.ts";
-import { FIX } from "../../core/fixes.ts";
 import type { VenueSpec } from "../venue.ts";
 import type { Level } from "../types.ts";
 
@@ -34,7 +33,7 @@ export const LEMANS_SPEC: VenueSpec = {
   startOnLine: true,
   // ?pitstops: the 24-hour pit lane along the start straight (tools/venues/lemans.json joinPits:
   // the map's three ways as one lane)
-  pitLane: FIX.pitstops ? '24 Hours pit lane' : undefined,
+  pitLane: '24 Hours pit lane',
   // m (game): Mulsanne corner, Arnage and the chicanes are tighter than the venue's least radius
   minR: 10,
   // real m (scaled with the map): EU-DEM 25 m fitted (rms 0.8 m on the lap, 1.0 m within 400 m)

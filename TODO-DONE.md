@@ -17,6 +17,21 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 11-22, PIT STOPS (owner: "Pass, works great"; the box colours and ?pittyretemp passed too)
+
+The default 11-22, the switches ?pitstops and ?pittyretemp deleted (TODO 16 keeps step 3, fuel):
+the pit lanes of the venues with one mapped, Le Manky's 24-hour lane traced (world/pitlane.ts);
+your stop - the limiter (60 km/h, the light only), your box (your grid slot's), the PIT STOP menu
+(TYRES / REPAIR with the owner's icons; FREE), the work (the jobs overlapping) and GO, the race
+running on, a reset in the lane back to its entrance, the missed compulsory stop (+30 s, a dry F1
+race) (game/pitstop.ts, menu/pitmenu.ts, menu/pitrow.ts: the setup's PIT STOPS row stays);
+the AI's stops by the same rules (ai/driverPits.ts: 6.3-7.5 s in its box, Brands); the stop shown
+as a joker lap is - the boxes painted, your box in the theme's orange flashing blue once parked,
+the lollipop, the joker's arrows, the lap panel's joker line as PIT, the minimap's lane and dot;
+fresh tyres leave the box at 50 C on all four (owner: "the temps should reset to 50° all round").
+Switch-off proofs: wA93 SAME (simhash; renderhash plain and with RX races - the joker's shared
+line and arrows). The pass's proof: old with pitstops=1&pittyretemp=1 vs new plain (wA96).
+
 ## PASSED 11-22, OLD WOBBLY (owner: passed on the phone, round211/212)
 
 The default 11-22, its switch (?oldwobbly) deleted: listed under OVALS for everyone
