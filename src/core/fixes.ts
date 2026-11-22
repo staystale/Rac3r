@@ -84,6 +84,11 @@ export const FIX = {
   spikespeak: atLoad('spikespeak'),
   // the ~5 km course (owner: "nearly 10 minutes"; connecting bends): world/levels/venues/spikes5.ts
   spikeshort: atLoad('spikeshort'),
+  // the hill shade's height term from the nearest road on a climbing level (render/glshade.ts)
+  climbshade: atLoad('climbshade'),
+  // no rally tape on the hill climb (world/load.ts tapePass: ~1600 tape posts on SPIKES PEAK -
+  // the loose objects first thought to be floodlight tyre rings, owner's yes 11-22)
+  hillnotape: atLoad('hillnotape'),
   // the kept drop code switched on: a bend's outside falls away past its verge (hillground.ts)
   spikedrops: atLoad('spikedrops'),
   // SPIKES PEAK'S REWORK (owner on round203), each its own switch: the road as true curves (its

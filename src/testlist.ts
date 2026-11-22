@@ -13,6 +13,22 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'climbshade',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: the hill shading from the road height, not from sea level',
+    where: 'Test link + &spikespeak=1&climbshade=1: TEST MODE, HILL CLIMBS, Spikes Peak',
+    try: 'Look at the ground round the hairpins: its rises and dips lit and shaded.',
+    wrong: 'Bands across the road, the ground flat-looking as before, or a stutter.',
+  },
+  {
+    id: 'hillnotape',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: no rally tape at its corners (a hill climb, not a stage)',
+    where: 'Test link + &spikespeak=1&hillnotape=1: TEST MODE, HILL CLIMBS, Spikes Peak',
+    try: 'Drive the corners: no red and white tape posts.',
+    wrong: 'Tape still there, or tape missing on the rally stages.',
+  },
+  {
     id: 'hillclimbs',
     added: '2026-11-22',
     name: 'HILL CLIMBS: Spikes Peak in its own track type in TEST MODE',

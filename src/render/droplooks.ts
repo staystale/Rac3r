@@ -40,7 +40,7 @@ let roadKeptFor: object | null = null;
  * @param y world y, m
  * @returns the road, or null (none near)
  */
-function roadNear(x: number, y: number) {
+export function roadNear(x: number, y: number) {
   if (roadKeptFor !== LEVEL || ROAD_KEPT.size > ROAD_KEPT_MAX) {
     ROAD_KEPT.clear();
     roadKeptFor = LEVEL;
@@ -53,6 +53,30 @@ function roadNear(x: number, y: number) {
     ROAD_KEPT.set(key, road);
   }
   return road;
+}
+
+/**
+ * The nearest road's height at a point, blended between the four ROAD_SQUARE_M squares round it
+ * (?climbshade: read square by square, the road's own climb stepped 0.14 m every 2 m - a band
+ * across the road at each step); a square with no road nearby counts as the point's own others.
+ * @param x world x, m
+ * @param y world y, m
+ * @returns m, or null (no road near any of the four)
+ */
+export function roadRiseSmooth(x: number, y: number): number | null {
+  const gridX = x / ROAD_SQUARE_M - 0.5, gridY = y / ROAD_SQUARE_M - 0.5;
+  const col = Math.floor(gridX), row = Math.floor(gridY);
+  const shareX = gridX - col, shareY = gridY - row;
+  let sum = 0, weight = 0;
+  for (const [stepCol, stepRow, share] of [[0, 0, (1 - shareX) * (1 - shareY)],
+    [1, 0, shareX * (1 - shareY)], [0, 1, (1 - shareX) * shareY], [1, 1, shareX * shareY]]) {
+    const road = roadNear((col + stepCol + 0.5) * ROAD_SQUARE_M,
+      (row + stepRow + 0.5) * ROAD_SQUARE_M);
+    if (!road || share <= 0) continue;
+    sum += road.rise * share;
+    weight += share;
+  }
+  return weight > 0 ? sum / weight : null;
 }
 
 /** Whether any drop look is on, on a level that can show them. */

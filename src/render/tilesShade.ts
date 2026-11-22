@@ -93,20 +93,26 @@ export function sampleHeights(cells: number, cell: number, tileWidth: number, ce
  * @param heights the (cells + 2) squared heights
  * @param cells the cells per tile side
  * @param cell the cell size, m
+ * @param relief the heights the shade reads, if not the heights themselves (?climbshade: a
+ *   climbing level's height above its nearest road - render/glshade.ts)
  * @returns the levels and whether any is not zero
  */
-export function shadeLevels(heights: Float32Array, cells: number, cell: number) {
+export function shadeLevels(heights: Float32Array, cells: number, cell: number,
+  relief?: Float32Array) {
   const side = cells + 2;
   const levels = new Float32Array(cells * cells);
+  // (?climbshade: the slope too from the height above the road - the climb's own grade, away from
+  // the light, banded the road dark)
+  const ground = relief || heights;
   let any = false;
   for (let rowNum = 0; rowNum < cells; rowNum++) for (let colNum = 0; colNum < cells; colNum++) {
     const centre = (rowNum + 1) * side + (colNum + 1);
     const slope = {
-      gx: (heights[centre + 1] - heights[centre - 1]) / (2 * cell), gy: (heights[centre + side]
-          - heights[centre - side]) / (2 * cell)
+      gx: (ground[centre + 1] - ground[centre - 1]) / (2 * cell), gy: (ground[centre + side]
+          - ground[centre - side]) / (2 * cell)
     };
     const raw = (-slope.gx * LIGHT[0] - slope.gy * LIGHT[1]) * SHADE.gain;
-    const height = heights[centre];
+    const height = ground[centre];
     const shade = Math.max(-1, Math.min(1, Math.sign(raw) * Math.sqrt(Math.abs(raw))
         * SHADE.slopeK + Math.tanh(height / SHADE.hRef) * SHADE.hGain));
     const quant = Math.round(shade * SHADE.bands) / SHADE.bands;

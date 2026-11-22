@@ -431,7 +431,7 @@ function paintLambo(spr: SpriteCtx): void {
 /** Paints the kit car. */
 function paintKit(spr: SpriteCtx): void {
   const { spec, lengthPx, widthPx, mid, outline, dark, trim, block, along } = spr;
-  // PUGEOT 306 MAXXI — the kit car: huge ARCH FLARES both axles, bonnet VENTS, a four-lamp
+  // PUGOAT 306 MAXXI — the kit car: huge ARCH FLARES both axles, bonnet VENTS, a four-lamp
   // POD on the nose, a diagonal livery band,
   // a small boot spoiler
   const axF = lengthPx / 2 + spec.lf * SPRITE_PPM, axR = lengthPx / 2 - spec.lr * SPRITE_PPM;
