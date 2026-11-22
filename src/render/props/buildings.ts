@@ -1,7 +1,6 @@
 // The pit-lane buildings and trackside structures: garage rows, grandstand, official box,
 // gantry, pit wall and pylon.
 import { LEVEL } from '../../world/state.ts';
-import { FIX } from '../../core/fixes.ts';
 import { isStartGantry, litPods } from '../../world/startlights.ts';
 import { PENNANTS } from '../../world/colours.ts';
 import { lampOfProp, lampsLit } from '../../world/lamps.ts';
@@ -34,9 +33,9 @@ function drawGarageBannerText(propCtx: PropCtx, prop: Prop, ppm: number) {
         frontPt = front[i],
         bannerPt = banner[i],
         run = Math.atan2(next[1] - prev[1], next[0] - prev[0]),
-        // (?pitfit: never upside down - a row laid right to left read "SERYT MUK"; turned
-        // half round it reads the right way up)
-        ang = FIX.pitfit && Math.cos(run) < 0 ? run + Math.PI : run;
+        // (never upside down - a row laid right to left read "SERYT MUK"; turned half round
+        // it reads the right way up)
+        ang = Math.cos(run) < 0 ? run + Math.PI : run;
       view.ctx.save();
       view.ctx.translate(toScreenX((frontPt[0] + bannerPt[0]) / 2),
         toScreenY((frontPt[1] + bannerPt[1]) / 2));

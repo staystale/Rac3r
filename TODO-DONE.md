@@ -32,6 +32,17 @@ fresh tyres leave the box at 50 C on all four (owner: "the temps should reset to
 Switch-off proofs: wA93 SAME (simhash; renderhash plain and with RX races - the joker's shared
 line and arrows). The pass's proof: old with pitstops=1&pittyretemp=1 vs new plain (wA96).
 
+## PASSED 11-22, THE PIT STOP'S LAYOUT FIXES (?pitfit; owner: passed on the phone)
+
+The default 11-22, its switch deleted: the PIT STOP menu COMPACT on a screen 500 px tall or less (a
+wide pane, each row on one line, CONFIRM & GO and CANCEL side by side - MEASURED at 844x390,
+667x375, 390x844: no scrolling, both buttons on screen, no text overflowing; before, the pane ran
+~1.5 screens at 844x390); the PIT LIMITER light placed between the minimap and the right column
+(portrait: it had run over the FPS strip); the garage rows' tyre-brand banners turned the right
+way up where a row is laid right to left (KUM TYRES read "SERYT MUK": Brands GP and Indy,
+Snotterton and Oulton Pork, every layout). The proof: wA98 (old round218 with pitfit=1 vs new
+plain: simhash; renderhash on brands-snatch, snotterton, oultonpork).
+
 ## PASSED 11-22, OLD WOBBLY (owner: passed on the phone, round211/212)
 
 The default 11-22, its switch (?oldwobbly) deleted: listed under OVALS for everyone

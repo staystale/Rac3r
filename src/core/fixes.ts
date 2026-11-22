@@ -32,8 +32,8 @@
 // blighty, flagfix, trailer, boxhold and gridlen passed 11-21; rollgreen and hwfan passed 11-21;
 // hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune, gapcommit and
 // contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost passed 11-22;
-// stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops and pittyretemp
-// passed 11-22.)
+// stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops, pittyretemp and
+// pitfit passed 11-22.)
 import { envValue } from './debug.ts';
 
 /**
@@ -109,11 +109,6 @@ export const FIX = {
   // the recovery tracking's nearest track point found through a grid, not a scan of every point
   // each sim step (game/nearestpoint.ts; 0.5-0.8 ms a frame on SPIKES PEAK)
   recoverwin: atLoad('recoverwin'),
-  // the pit stop's layout fixes (foreman 11-22: "nothing essential in a scrolling panel; HUD
-  // corners have one owner"): the PIT STOP menu compact on a short (landscape) screen - every row,
-  // CONFIRM & GO and CANCEL without scrolling; the PIT LIMITER light kept clear of the minimap and
-  // the right column (menu/pitmenu.ts, hud/overlays.ts)
-  pitfit: atLoad('pitfit'),
   // PIT STOPS STEP 3 (owner 11-22, the plan approved): fuel in races with pit stops - its use and
   // weight, refuelling where a race needs it, the gauge, the AI's fuel stops (game/fuel.ts)
   fuel: atLoad('fuel'),
