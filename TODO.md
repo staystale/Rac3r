@@ -728,6 +728,10 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   moved 6 numbers by 0.1 after 11-03); KNOWN BUGS (tools/runall.mjs KNOWN): racecheck, an RX race
   with two jokers - case C stuck on lap 3, no +30 s penalty.
 
+- NEXT AI REWORK (owner 11-22, on SPIKES PEAK): "AI seem to really struggle staying on the road on the
+  hairpins / don't brake appropriately" - the hill climb's tight hairpins (R 5-15 m) at real grades; for the
+  next AI rework, not now.
+
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 
 - Judder: Safari's held frames - "ignore judder, it's ok atm"; before itch a screen recording.
