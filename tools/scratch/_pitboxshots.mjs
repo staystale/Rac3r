@@ -7,6 +7,7 @@
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const level = process.argv[2] || 'brands-snatch', carId = process.argv[3] || 'track-rwd';
+const laps = +(process.argv[4] || 5);
 const OUT = 'tools/scratch/_pitbox-';
 const server = await startServer();
 const browser = await launchBrowser();
@@ -19,10 +20,10 @@ try {
   await page.goto(`${server.url}/?touch=1&guide=0&rules=0&menu=1&pitstops=1${extraQuery()}`);
   await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 60000 });
   await page.waitForTimeout(1500);
-  await page.evaluate(([lv, car]) => {
+  await page.evaluate(([lv, car, count]) => {
     window.__game.menu.hide();
-    window.__game.launch(lv, car, { ai: 3, laps: 5, pits: true });
-  }, [level, carId]);
+    window.__game.launch(lv, car, { ai: 3, laps: count, pits: true });
+  }, [level, carId, laps]);
   await page.waitForFunction(() => window.__game.car && !window.__game.raceHeld, null,
     { timeout: 60000 });
   await page.waitForTimeout(6000);

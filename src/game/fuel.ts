@@ -27,8 +27,10 @@ const OTHER_RATE: FuelRate = { tankL: 60, lPerKm: 0.12 };
 // tank: EST - the fuel's weight counts above or below it)
 const KG_PER_L = 0.74, MASS_HOLDS_SHARE = 0.5;
 // the use's share that is the throttle's (the rest is there at any throttle: drag, the engine
-// turning over); litres a second at a standstill
-const THROTTLE_SHARE = 0.65, IDLE_L_PER_S = 0.0003;
+// turning over); the mean throttle of race pace the class's rate is for (EST), so a lap at race
+// pace uses the rate; litres a second at a standstill
+const THROTTLE_SHARE = 0.65, RACE_THROTTLE = 0.6, IDLE_L_PER_S = 0.0003;
+const RACE_USE = 1 - THROTTLE_SHARE + THROTTLE_SHARE * RACE_THROTTLE;
 // L: the engine fades over the last of it, then dies
 const DRY_FADE_L = 0.5;
 // laps of fuel to spare at the start; the splash a reset gives a dry car (laps' worth) and its
@@ -136,7 +138,7 @@ export function fuelStep(car: FuelCar, inp: CarInput, dt: number): CarInput {
   if (car.fuelL == null || !fuelOn()) return inp;
   const throttle = Math.max(0, Math.min(1, inp.throttle || 0));
   const used = rateOf(car).lPerKm * realKm(Math.hypot(car.vx, car.vy) * dt)
-    * (1 - THROTTLE_SHARE + THROTTLE_SHARE * throttle) + IDLE_L_PER_S * dt;
+    * (1 - THROTTLE_SHARE + THROTTLE_SHARE * throttle) / RACE_USE + IDLE_L_PER_S * dt;
   car.fuelL = Math.max(0, car.fuelL - used);
   weighFuel(car);
   if (car.fuelL >= DRY_FADE_L) return inp;
