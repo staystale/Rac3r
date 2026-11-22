@@ -8,6 +8,7 @@
 import { addPane, addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
+import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 
 /** What the stop shows: tyre wear and damage (0..1), the tyre on, the tyres that fit. */
@@ -19,6 +20,17 @@ export interface PitPick { tyre: string | null; repair: boolean }
 
 // px: the icons as drawn (their files are twice that), the bars' width and height
 const ICON_PX = 48, BAR_W = 120, BAR_H = 8;
+// ?pitfit: a screen this short or shorter (a landscape phone) gets the COMPACT menu - each row on
+// one line (its icon, name, value and bar, then its control), CONFIRM & GO and CANCEL side by side,
+// so all of it fits without scrolling (MEASURED at 844x390: the full menu ran ~1.5 screens); its
+// icon, the control column's width, the title's size
+const COMPACT_MAX_H = 500, COMPACT_ICON_PX = 30, COMPACT_CONTROL_W = 300, COMPACT_TITLE_PX = 16;
+
+/**
+ * Whether the menu opens compact (?pitfit, a short screen).
+ * @returns compact
+ */
+const isCompact = () => FIX.pitfit && innerHeight <= COMPACT_MAX_H;
 
 /**
  * The tyre choices in the agreed order: keep them, the same again (fresh), wets, slicks, the rest.
@@ -49,11 +61,14 @@ function tyreChoices(view: PitView): [string | null, string][] {
  */
 function addPitRow(panel: HTMLElement, row: { icon: string; name: string; value: number;
   label: string }): HTMLElement {
-  const box = addElement(panel, 'div', '', 'picker');
+  const box = addElement(panel, 'div', '', 'picker'), compact = isCompact();
+  // (compact: the row on one line, its control to the right)
+  if (compact) box.style.cssText = 'flex-direction:row;align-items:center;margin:0;padding:4px 8px';
   const line = addElement(box, 'div', '', 'prow');
+  if (compact) line.style.flex = '1';
   const icon = document.createElement('img');
   icon.src = 'assets/pit/' + row.icon + '.png';
-  icon.width = icon.height = ICON_PX;
+  icon.width = icon.height = compact ? COMPACT_ICON_PX : ICON_PX;
   icon.style.cssText = 'flex:none;image-rendering:auto';
   line.appendChild(icon);
   const text = addElement(line, 'div', '');
@@ -66,7 +81,24 @@ function addPitRow(panel: HTMLElement, row: { icon: string; name: string; value:
   const fill = addElement(bar, 'div', '');
   fill.style.cssText = `height:100%;width:${Math.round(row.value * 100)}%;background:`
     + MENU_COL.accent;
-  return addElement(box, 'div', '', 'prow');
+  const control = addElement(box, 'div', '', 'prow');
+  if (compact) control.style.cssText = `flex:none;width:${COMPACT_CONTROL_W}px`;
+  return control;
+}
+
+/**
+ * CONFIRM & GO and CANCEL: one under the other, or (compact) side by side.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param confirm CONFIRM & GO's action
+ * @param cancel CANCEL's action
+ */
+function addPitButtons(menu: Menu, panel: HTMLElement, confirm: () => void, cancel: () => void) {
+  const compact = isCompact(), row = compact ? addElement(panel, 'div', '') : panel;
+  if (compact) row.style.cssText = 'display:flex;gap:8px';
+  const goButton = addButton(menu, row, 'CONFIRM &amp; GO ▶', confirm, 'go');
+  const cancelButton = addButton(menu, row, '◀ CANCEL', cancel);
+  if (compact) goButton.style.flex = cancelButton.style.flex = '1';
 }
 
 /**
@@ -77,9 +109,10 @@ function addPitRow(panel: HTMLElement, row: { icon: string; name: string; value:
  */
 export function showPitMenu(menu: Menu, view: PitView, done: (pick: PitPick | null) => void) {
   menu.root.className = '';
-  const panel = addPane(menu, false);
+  const compact = isCompact(), panel = addPane(menu, compact);
   const title = addElement(panel, 'h2', 'PIT STOP');
-  title.style.fontSize = '22px';
+  title.style.fontSize = compact ? COMPACT_TITLE_PX + 'px' : '22px';
+  if (compact) panel.style.cssText += ';gap:6px;padding:10px';
   const choices = tyreChoices(view);
   let pick = 0, fix = false;
   const tyreRow = addPitRow(panel, { icon: 'tyre', name: 'TYRES', value: view.wear,
@@ -98,11 +131,10 @@ export function showPitMenu(menu: Menu, view: PitView, done: (pick: PitPick | nu
     fixButton.classList.toggle('on', fix);
   };
   paint();
-  addButton(menu, panel, 'CONFIRM &amp; GO ▶', () => {
+  addPitButtons(menu, panel, () => {
     hideMenu(menu);
     done({ tyre: choices[pick][0], repair: fix });
-  }, 'go');
-  addButton(menu, panel, '◀ CANCEL', () => {
+  }, () => {
     hideMenu(menu);
     done(null);
   });

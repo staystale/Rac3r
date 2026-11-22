@@ -37,6 +37,10 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${OUT}${name}-390.png` });
+    // (a smaller landscape phone too: 667x375)
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: `${OUT}${name}-667.png` });
     await page.setViewportSize({ width: 844, height: 390 });
   };
   const spots = await page.evaluate(async () => {
@@ -87,6 +91,27 @@ try {
   await put({ ...spots.box, v: 0 });
   await page.waitForTimeout(900);
   console.log(`  (3) in the box: ${await cueNow()}`);
+  // the menu's fit at each size: the pane not scrolling, CONFIRM & GO and CANCEL on screen, no
+  // text running out of its box
+  const menuFit = () => page.evaluate(() => {
+    const pane = document.querySelector('#menu .pane');
+    if (!pane) return 'no menu';
+    const inView = [...pane.querySelectorAll('button')].filter((button) => /CONFIRM|CANCEL/
+      .test(button.textContent)).every((button) => {
+      const box = button.getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth;
+    });
+    const overflow = [...pane.querySelectorAll('div, button, h2')].filter((el) => el.children
+      .length === 0 && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.slice(0, 20));
+    return `${innerWidth}x${innerHeight}: scrolls ${pane.scrollHeight > pane.clientHeight + 1}, `
+      + `buttons on screen ${inView}, text overflowing ${overflow.length ? overflow.join(' / ') : 'none'}`;
+  });
+  for (const [width, height] of [[844, 390], [667, 375], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(350);
+    console.log(`  the menu at ${await menuFit()}`);
+  }
+  await page.setViewportSize({ width: 844, height: 390 });
   await both('3-box-menu');
   console.log(`  tyres before the change: ${await page.evaluate(() => JSON.stringify(
     (window.__game.car.tyreT || []).map((temp) => Math.round(temp * 10) / 10)))} C`);

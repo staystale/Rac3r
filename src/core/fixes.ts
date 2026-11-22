@@ -103,4 +103,9 @@ export const FIX = {
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),
+  // the pit stop's layout fixes (foreman 11-22: "nothing essential in a scrolling panel; HUD
+  // corners have one owner"): the PIT STOP menu compact on a short (landscape) screen - every row,
+  // CONFIRM & GO and CANCEL without scrolling; the PIT LIMITER light kept clear of the minimap and
+  // the right column (menu/pitmenu.ts, hud/overlays.ts)
+  pitfit: atLoad('pitfit'),
 };

@@ -309,14 +309,26 @@ const LIMITER_COL = COL.warn;
  * @param width px
  * @param height px
  * @param underGo the stop's GO lights show in its place: the light goes under them and their GO
+ * @param room ?pitfit: the free span between the left and right HUD stacks, px - the light and its
+ *   label kept inside it (the label smaller only if it must be)
+ * @param room.left px
+ * @param room.right px
  */
 export function drawPitLimiter(ctx: CanvasRenderingContext2D, width: number, height: number,
-  underGo: boolean) {
+  underGo: boolean, room?: { left: number; right: number }) {
   // (the lights' box and their GO's line: drawHudLights - 3 lights' sizes below their top)
   const size = Math.round(Math.min(width, height) * 0.035);
   const y = Math.round(height * 0.2 + (underGo ? Math.min(width, height) * 0.11 * 3 : 0));
+  const textPx = Math.round(size * 1.2), lampToText = size * 1.5;
+  let lampX = Math.round(width / 2 - size * 4), maxW = 0;
+  if (room) {
+    ctx.font = `800 ${textPx}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
+    maxW = Math.max(0, room.right - room.left - lampToText);
+    const groupW = lampToText + Math.min(ctx.measureText('PIT LIMITER').width, maxW);
+    lampX = Math.round(Math.max(room.left, Math.min(width / 2 - groupW / 2, room.right - groupW)));
+  }
   ctx.fillStyle = LIMITER_COL;
-  ctx.fillRect(Math.round(width / 2 - size * 4), y - size / 2, size, size);
-  drawHudLabel(ctx, 'PIT LIMITER', Math.round(width / 2 - size * 2.5), y + size / 2,
-    { size: Math.round(size * 1.2), weight: 800, align: 'left', col: LIMITER_COL });
+  ctx.fillRect(lampX, y - size / 2, size, size);
+  drawHudLabel(ctx, 'PIT LIMITER', Math.round(lampX + lampToText), y + size / 2,
+    { size: textPx, weight: 800, align: 'left', col: LIMITER_COL, maxW });
 }
