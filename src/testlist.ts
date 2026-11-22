@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'fuel',
+    added: '2026-11-22',
+    name: 'Fuel (pit stops step 3): use, weight, REFUEL, the gauge, the AI refuelling',
+    where: 'Test link + &fuel=1, PIT STOPS on: a GT (Porch 911 GT3 Arr) VS AI at Le Manky, 8+ laps '
+      + '(only long races or long laps need fuel)',
+    try: 'The FUEL gauge (portrait: right, under FPS; landscape: left, under the minimap) goes '
+      + 'down; amber when you need a stop. Pit, pick REFUEL (TO THE END / FULL): the stop takes '
+      + 'longer. The AI stop for fuel too. Run dry: the engine dies; RESET gives a splash, +15 s.',
+    wrong: 'No gauge in a long race, a gauge in a short one, fuel never running out, the AI '
+      + 'running dry, or the gauge over other HUD.',
+  },
+  {
     id: 'pitfit',
     added: '2026-11-22',
     name: 'Pit stop layout: the menu fits a landscape screen; PIT LIMITER clear of the HUD',

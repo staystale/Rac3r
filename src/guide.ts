@@ -205,6 +205,14 @@ export const RULES: Record<string, GuideCard[]> = {
       target: (scene: GuideScene) => scene.carRect,
     },
   ],
+  // ?fuel: the first race that needs refuelling (game/fuel.ts)
+  fuel: [{
+    title: 'FUEL',
+    text: () => 'This race is longer than a tank of fuel. Watch the FUEL gauge (amber: you need '
+      + 'a stop; red: under a lap left). Pit and pick REFUEL - TO THE END or FULL. Run dry and '
+      + 'a RESET gives you a splash, with 15 s added at the finish.',
+    target: (scene: GuideScene) => scene.carRect,
+  }],
   // the first time a car with a low range is driven (physics/lowrange.ts)
   lowrange: [{
     title: 'LOW RANGE',

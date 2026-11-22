@@ -8,7 +8,7 @@
 import { FIX } from '../core/fixes.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVEL } from '../world/state.ts';
-import { shared } from './state.ts';
+import { game, shared } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 
 /** A class's tank (L) and its use at race pace (L a real km). */
@@ -220,3 +220,19 @@ export const aiFuel = {
     return litres / REFUEL_L_PER_S;
   },
 };
+
+// your gauge's numbers, reused (no allocation a step)
+const gaugeNow = { share: 0, lapsLeft: 0, reachesEnd: true };
+
+/** Sets your fuel gauge (hud/fuelgauge.ts): only in a race that needs refuelling. */
+export function showFuelGauge(): void {
+  if (!needsRefuel(game.car)) {
+    game.fuelGauge = null;
+    return;
+  }
+  const view = fuelView(game.car);
+  gaugeNow.share = view.share;
+  gaugeNow.lapsLeft = view.laps;
+  gaugeNow.reachesEnd = view.reachesEnd;
+  game.fuelGauge = gaugeNow;
+}

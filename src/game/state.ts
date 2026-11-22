@@ -159,6 +159,8 @@ export interface Game {
   // ?pitstops: the pit lane's arrows to show (render/road.ts) and the lap panel's PIT line
   pitArrows?: { x: number; y: number; rot: number; len: number }[] | null;
   pitCue?: { done: boolean; inLane: boolean; at: number; turnD: number } | null;
+  // ?fuel: your fuel gauge (hud/fuelgauge.ts), null where the race needs no refuelling
+  fuelGauge?: { share: number; lapsLeft: number; reachesEnd: boolean } | null;
   pitBox?: PitBox | null;   // ?pitstops: your box, marked (render/pitbox.ts)
   pitParked?: boolean;   // ?pitstops: you are stopped in it (its menu open, or the work)
   ghostCar?: GameCar | null;   // the ghost: the best's car, only drawn (game/ghostrun.ts)

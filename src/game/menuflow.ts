@@ -1,4 +1,5 @@
 // menuflow.ts — Menu, launch, pause and the results screen flow.
+import { needsRefuel } from './fuel.ts';
 import { isFpsShown, setFpsShown } from '../hud/fpstoggle.ts';
 import { applyLivery, applyTyre } from '../cars.ts';
 import { pitsOn } from './pitstop.ts';
@@ -253,9 +254,14 @@ function launchSession(carId: string, opts: LaunchOpts) {
   const guideSetting = shared.settings.guide;
   shared.guidePending = guideSetting === '1'
     || (guideSetting !== '0' && !shared.guide.seen && !navigator.webdriver);
-  // EVENT RULES the first time you do this kind of event (guide.ts RULES); after HOW TO PLAY if
-  // that is showing too. ?rules=1 forces them (photos), ?rules=0 / automation skips them, as the
-  // guide.
+  queueRules();
+}
+/**
+ * EVENT RULES the first time you do this kind of event (guide.ts RULES); after HOW TO PLAY if that
+ * is showing too: the event's cards, then those of what this race has (pit stops, fuel, a low
+ * range). ?rules=1 forces them (photos), ?rules=0 / automation skips them, as the guide.
+ */
+function queueRules() {
   const rulesSetting = shared.settings.rules, kind = eventKind();
   const wants = (one: string) => rulesSetting === '1'
     || (rulesSetting !== '0' && !rulesSeen(one) && !navigator.webdriver);
@@ -263,6 +269,9 @@ function launchSession(carId: string, opts: LaunchOpts) {
   // (?pitstops: the pit stops' cards the first time a race has them - guide.ts RULES)
   if (pitsOn() && wants('pitstops'))
     shared.rulesPending = shared.rulesPending ? shared.rulesPending + '+pitstops' : 'pitstops';
+  // (?fuel: its card the first time a race needs refuelling - guide.ts RULES)
+  if (needsRefuel(game.car) && wants('fuel'))
+    shared.rulesPending = shared.rulesPending ? shared.rulesPending + '+fuel' : 'fuel';
   // (the low range's card the first time a car with one is driven, after the event's)
   if (hasLowRange(game.car) && wants('lowrange'))
     shared.rulesPending = shared.rulesPending ? shared.rulesPending + '+lowrange' : 'lowrange';

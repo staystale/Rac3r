@@ -22,6 +22,7 @@ import { layoutHud, hitHud, setHudMph, setHudTempF, setHudTyreHud, TYRE_HUD_KEY 
   from './hud/layout.ts';
 import { hudKeepout } from './hud/keepclear.ts';
 import { drawHudTrackTemp } from './hud/tracktemp.ts';
+import { drawHudFuel } from './hud/fuelgauge.ts';
 import {
   drawHudLights,
   drawHudNotice,
@@ -193,6 +194,8 @@ export function createHud() {
     drawHudPedals(ctx, game, width, height);
     drawHudDevReadout(ctx, state, game, car, height);
     drawHudFps(ctx, game, rects);
+    // (?fuel: the gauge, where the race needs refuelling)
+    drawHudFuel(ctx, game, rects, width);
     if (state.drawLightsLater) {
       state.drawLightsLater();
       state.drawLightsLater = null;
