@@ -93,6 +93,8 @@ export const REAL_FIGURES = {
     zeroTo100: 13.3, note: 'auto-data.net; Top Gear; Honest John' },
   'coarsa-c': { real: 'Vauxhall Corsa C 1.2 16V 75 PS SXi 5-door (2000-06, 5MT)', topKph: 171,
     zeroTo100: 12.0, note: 'Top Gear (0-62 mph); auto-data.net' },
+  'pollo-6r': { real: 'Volkswagen Polo Mk5 (6R) 1.2 60 PS 5-door (2009-14, 5MT)', topKph: 157,
+    zeroTo100: 16.1, note: 'auto-data.net; encyCARpedia; cars-data.com' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,

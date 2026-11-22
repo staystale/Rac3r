@@ -214,6 +214,10 @@ export const PROFILES: Record<string, CarProfile> = {
   // (EST from photos)
   'coarsa-c': { len: 3.817, waist: 0.95, glass: [0.05, 0.66], roof: [[0, 0.6], [0.02, 1.0],
     [0.05, 1.36], [0.1, 1.44], [0.52, 1.45], [0.66, 1.0], [0.94, 0.78], [1, 0.5]] },
+  // Polo 6R: the steep tailgate, the flat roof, the raked screen, the crisp short bonnet (EST
+  // from photos)
+  'pollo-6r': { len: 3.97, waist: 0.96, glass: [0.06, 0.67], roof: [[0, 0.58], [0.02, 0.98],
+    [0.06, 1.33], [0.12, 1.43], [0.54, 1.45], [0.67, 0.97], [0.95, 0.76], [1, 0.48]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

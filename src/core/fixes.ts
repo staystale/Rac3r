@@ -126,4 +126,7 @@ export const FIX = {
   // CAR BATCH 1: the Vaxhaul Coarsa (a Vauxhall Corsa C 1.2 16V), ROAD / Hatch, in the traffic at
   // its real share (newcars2.ts)
   coarsa: atLoad('coarsa'),
+  // CAR BATCH 1: the Folksvagon Pollo (a Volkswagen Polo Mk5 6R 1.2), ROAD / Hatch, in the traffic
+  // at its real share (newcars2.ts)
+  pollo: atLoad('pollo'),
 };

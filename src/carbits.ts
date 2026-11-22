@@ -164,6 +164,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'fiester-mk7': { doors: FOUR_DOORS, mirrors: { at: 0.645, rim: true, col: 'paint' } },
   // Coarsa C: the 5-door, the SXi's body-coloured mirrors on the rim
   'coarsa-c': { doors: FOUR_DOORS, mirrors: { at: 0.64, rim: true, col: 'paint' } },
+  // Pollo 6R: the 5-door, the S's black mirrors on the rim
+  'pollo-6r': { doors: FOUR_DOORS, mirrors: { at: 0.645, rim: true, col: 'black' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -407,6 +409,9 @@ export const CAR_BITS: Record<string, CarBits> = {
   'strange-l322': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
   // Saxo VTR: one tailpipe on the left (EST), the tailgate, the 1.6 across the front
+  // Pollo 1.2: one pipe on the left (EST), the tailgate, the 1.2 three across the front
+  'pollo-6r': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 3, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Coarsa 1.2: one pipe on the left (EST), the tailgate, the 1.2 across the front
   'coarsa-c': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },

@@ -55,6 +55,30 @@ const COARSA: RosterRow = {
   paint: '#b9bdc4', trim: '#9ea3ab', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Volkswagen Polo Mk5 (6R, 2009-14) 1.2 60 PS five-door, five-speed manual (auto-data.net,
+// encyCARpedia, cars-data.com, Top Gear): the 1,198 cc THREE across the front, 44 kW, 108 Nm at
+// 3,000, FWD; 157 km/h, 0-100 16.1 s. Conflicting: the kerb weight (1,017-1,092 kg: 1,067 taken,
+// the middle source) and the top speed (161 in one German listing). EST: the power's rpm (5,200),
+// the size (3,970 x 1,682, wheelbase 2,470 - to check), the 5,800 limit, the ratios and final
+// drive, 175/70 R14 (the S's), Cd 0.32 x 2.1 m^2, 62 / 38, the CG, the tyres, the springs; no
+// stability control.
+const POLLO: RosterRow = {
+  id: 'pollo-6r', name: 'Folksvagon Pollo', kind: 'pollo', cls: 'road', sub: 'Hatch',
+  rimIn: 14,   // its real rim, inches (what tyres fit)
+  cg: 0.53, rideH: 0.14, cyl: 3,
+  aids: { abs: true, tcs: false },
+  mass: 1067, lf: 0.939, lr: 1.531, len: 3.97, wid: 1.682, trackWidth: 1.45,
+  tyreWidth: 0.175, wheelR: tyreR(175, 70, 14),
+  drive: 1.0, brakeBiasF: 0.65, caF: 82000, caR: 78000, mu: 1.1,
+  curve: realCurve({ idle: 800, low: 0.7, nm: 108, nmFrom: 3000, nmTo: 4000,
+    kw: 44, kwAt: 5200, redline: 5800 }),
+  redline: 5800, upshiftRpm: 5500, downshiftRpm: 2000, idleRpm: 800,
+  gears: [3.455, 1.944, 1.286, 0.969, 0.805], finalDrive: 4.235, dragC: dragOf(0.32, 2.1),
+  susF: 1.3, susZ: 0.4,
+  // Candy White, the roof in the paint, black mirrors and details, steel wheels' trims
+  paint: '#eceeea', trim: '#e1e3df', glass: '#2a2f38', rim: '#b9bdc4',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
-  ...(FIX.coarsa ? [COARSA] : [])];
+  ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : [])];
