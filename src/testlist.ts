@@ -149,8 +149,8 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-11-22',
     name: 'SPIKES PEAK: drop shadow below the road edge, darker valley floors',
     where: 'Test link + &spikespeak=1&spikeshadow=1: TEST MODE, Spikes Peak',
-    try: 'Look over the edge where the ground falls away: darker the deeper.',
-    wrong: 'No change, ground above the road darkened, or patches with hard edges.',
+    try: 'Look over the edge where the ground falls away: darker the deeper, fading in smoothly.',
+    wrong: 'No change, ground above the road darkened, a blocky staircase edge, or a stutter.',
   },
   {
     id: 'spikehaze',

@@ -47,6 +47,7 @@ uniform vec2 camTexel;
 uniform vec2 camInCell;      // the camera inside its shade cell, m
 uniform ivec2 camCell;       // the camera's cell, wrapped to the grid
 uniform float cellSize;
+uniform int soft;            // 1: blended between the four cells round the point (?spikeshadow)
 uniform highp sampler2D shade;
 out vec4 colour;
 const int GRID = ${GRID_CELLS};
@@ -57,13 +58,24 @@ void main() {
     vec2 texel = fromCamera * texPerMetre + camTexel;
     fromCamera = (floor(texel) + 0.5 - camTexel) / texPerMetre;
   }
-  ivec2 slot = (camCell + ivec2(floor((fromCamera + camInCell) / cellSize))) % GRID;
-  colour = texelFetch(shade, (slot + GRID) % GRID, 0);
+  vec2 inCells = (fromCamera + camInCell) / cellSize;
+  if (soft == 0) {
+    ivec2 slot = (camCell + ivec2(floor(inCells))) % GRID;
+    colour = texelFetch(shade, (slot + GRID) % GRID, 0);
+    return;
+  }
+  vec2 fromCentre = inCells - 0.5, share = fract(fromCentre);
+  ivec2 low = ((camCell + ivec2(floor(fromCentre))) % GRID + GRID) % GRID;
+  ivec2 high = (low + 1) % GRID;
+  vec4 top = mix(texelFetch(shade, low, 0), texelFetch(shade, ivec2(high.x, low.y), 0), share.x);
+  vec4 bottom = mix(texelFetch(shade, ivec2(low.x, high.y), 0), texelFetch(shade, high, 0),
+    share.x);
+  colour = mix(top, bottom, share.y);
 }`;
 
 const UNIFORMS = [
   'canvasHeight', 'cameraPx', 'devPerMetre', 'texPerMetre', 'camTexel', 'camInCell', 'camCell',
-  'cellSize', 'shade',
+  'cellSize', 'soft', 'shade',
 ] as const;
 type Uniforms = Record<typeof UNIFORMS[number], WebGLUniformLocation | null>;
 
@@ -301,6 +313,9 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
         camera.y - cellY * SHADE_CELL_M);
       webgl.uniform2i(uniforms.camCell, wrapIndex(cellX, GRID_CELLS), wrapIndex(cellY, GRID_CELLS));
       webgl.uniform1f(uniforms.cellSize, SHADE_CELL_M);
+      // (?spikeshadow, a level that climbs: the cells blended - the drop shadow's fade in soft
+      // steps of the ground's own texels, not the shade's half-metre squares)
+      webgl.uniform1i(uniforms.soft, FIX.spikeshadow && LEVEL.roadRiseAt ? 1 : 0);
       webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, 4);
     },
   };

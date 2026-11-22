@@ -647,6 +647,12 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (render/tilesShade.ts cellShade), and none on the road itself; ?spikeshadow's road read blended
   between the 2 m squares and eased in over 45 m (smoothstep; was linear over 25). 1.5-2.6 ms a
   shade chunk. Before / after: tools/scratch/_spikeslook-{all,v5all}-at{2400,3600}-*.png.
+  THE SHADOW'S HALF-METRE STEPS (foreman 11-22: still a staircase at the drop's edge): with
+  ?spikeshadow on a climbing level the shade is drawn blended between the four cells round each
+  point (render/glshade.ts, the shader's soft path: 4 texel reads, not 1; the cells and their
+  cost the same, 1.7-2.0 ms a chunk) - the fade in the ground's own texels. The laptop's frame
+  rate the same (56, low 12-14); the phone's GPU not measured. Every other level reads one cell as
+  before. Photos: _spikeslook-v6all-at{2400,3600}-{390x844,844x390}.png.
 - SPIKES PEAK, the owner's yeses 11-22 (Worker C): ?climbshade (v1/v2, replaced above). ?hillnotape - CORRECTION: SPIKES PEAK's 1587-2143 loose objects are the rally TAPE
   posts (world/load.ts tapePass, at every stage corner), not floodlight tyre rings (cornerTyres: 0
   there) - no tape on a hill climb: its loose objects 106 (its stones). The thumbnail painted
