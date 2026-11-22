@@ -1,4 +1,5 @@
 // The garage block, the control tower and the hangar painters.
+import { FIX } from '../../core/fixes.ts';
 import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 
@@ -56,7 +57,15 @@ export function drawGarages(propCtx: PropCtx, prop: Prop, ppm: number) {
     view.ctx.font = `900 ${Math.round(bannerH * 0.8)}px Impact, ui-sans-serif, sans-serif`;
     view.ctx.textAlign = 'center';
     view.ctx.textBaseline = 'middle';
-    view.ctx.fillText(
+    if (FIX.pitfit && Math.cos(prop.rot || 0) < 0) {
+      // (?pitfit: a block turned more than a right angle had its banner upside down - turned half
+      // round about the banner's middle it reads the right way up)
+      view.ctx.save();
+      view.ctx.translate(0, -garageH / 2 + bannerH / 2);
+      view.ctx.rotate(Math.PI);
+      view.ctx.fillText(prop.brand || 'KUM TYRES', 0, -1, garageW * 0.9);
+      view.ctx.restore();
+    } else view.ctx.fillText(
       prop.brand || 'KUM TYRES',
       0,
       -garageH / 2 + bannerH / 2 + 1,
