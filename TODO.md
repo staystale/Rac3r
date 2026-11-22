@@ -641,6 +641,14 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
   RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
   painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
+- SPIKES PEAK, the owner's yeses 11-22 (Worker C): ?climbshade - the hill shade reads the height
+  above the nearest road on a climbing level (render/glshade.ts reliefOf, the road's height blended
+  between 2 m squares: square by square it banded the road), slope and height both; 1.2-2.1 ms a
+  shade chunk. ?hillnotape - CORRECTION: SPIKES PEAK's 1587-2143 loose objects are the rally TAPE
+  posts (world/load.ts tapePass, at every stage corner), not floodlight tyre rings (cornerTyres: 0
+  there) - no tape on a hill climb: its loose objects 106 (its stones). The thumbnail painted
+  (assets/thumbs/spikes-peak). PUGOAT: the Pugoat 306 Maxxi (cars.ts; NOTES already). AWAITING
+  THE PHONE TEST.
 - [ ] STORY MODE: ROOKIE SEASON (grass track, stock car, time trials: hillclimb / runway cones) ->
   ROOKIE 2 (similar events, track variations, harder to win); we pick the events; money / points
   also for NOT finishing top 3; replayable events / championships for more money (finish 5th,

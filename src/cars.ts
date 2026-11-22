@@ -686,7 +686,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#f0f0ea', trim: '#c8342a', glass: '#9fb0c4',
   },
   {
-    id: 'kit-2l', name: 'Pugeot 306 Maxxi', kind: 'kit', cls: 'rally', sub: '2L',
+    id: 'kit-2l', name: 'Pugoat 306 Maxxi', kind: 'kit', cls: 'rally', sub: '2L',
     rimIn: 15,   // its real rim, inches (what tyres fit)
     // Peugeot 306 Maxi (F2 kit car, 1996): 960 kg
     cg: 0.5, rideH: 0.17,
