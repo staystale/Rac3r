@@ -1,4 +1,4 @@
-// game/nearestpoint.ts - THE TRACK POINT NEAREST THE CAR, found through a grid (?recoverwin): the
+// game/nearestpoint.ts - THE TRACK POINT NEAREST THE CAR, found through a grid (passed 11-22): the
 // recovery tracking (game/session.ts) read every point of the lap every sim step - on SPIKES
 // PEAK's 12 km of points 0.5-0.8 ms a frame (tools/scratch/_spikesperf.mjs). The same answer as
 // that scan: the nearest by squared distance, the lowest index among equals; rings of cells

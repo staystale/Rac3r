@@ -10,7 +10,6 @@
 // edge is a fall (the world's reset). MEASURED on the endless road's generated climb (3 seeds): no
 // slope between the road's parts past 0.75 (worst 0.56-0.62).
 import type { HwLevel } from './hwtypes.ts';
-import { FIX } from '../core/fixes.ts';
 
 /** A road the hillside is laid along: its points, STEP m apart, with their road distance. */
 export interface HillRoad { _hw: { pts: { x: number; y: number; s: number }[] } }
@@ -43,7 +42,7 @@ interface Hillside { cells: Map<number, Cell>; rows: Map<number, { sum: number; 
   // the furthest road distance asked about, and how far past it the road is laid (a whole set
   // road laid at once is seconds of work: it is laid as it is driven)
   askedS: number; aheadM: number;
-  // (?hillcursor) the index of the first road point not yet laid
+  // the index of the first road point not yet laid
   cursor?: number }
 
 // m: a far row's depth up the screen (FAR GROUND: past the hillside, the road's average rise
@@ -175,16 +174,12 @@ function cursorOf(pts: { s: number }[], side: Hillside): number {
  */
 function layNewRoad(level: HillRoad, side: Hillside) {
   const pts = level._hw.pts, limit = layLimit(side);
-  let first = pts.length, last = first;
-  if (FIX.hillcursor) {
-    first = cursorOf(pts, side);
-    last = first;
-    while (last < pts.length && pts[last].s <= limit) last++;
-    side.cursor = last;
-  } else {
-    while (first > 0 && pts[first - 1].s > side.laidS) first--;
-    while (last > first && pts[last - 1].s > limit) last--;
-  }
+  // (from the kept cursor: a scan of the whole road on every height asked was ~1 ms a frame on
+  // SPIKES PEAK; passed 11-22)
+  const first = cursorOf(pts, side);
+  let last = first;
+  while (last < pts.length && pts[last].s <= limit) last++;
+  side.cursor = last;
   for (let i = first; i < last; i++) {
     const rise = side.riseAt(pts[i].s);
     layPoint(side, pts[i], rise);

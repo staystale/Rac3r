@@ -633,23 +633,6 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
   RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
   painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
-- SPIKES PEAK's FRAME RATE (foreman 11-22, measure first; owner: "if it helps"). FOUND
-  (tools/scratch/_spikesperf.mjs: the stage driven solo 1500 frames, the laptop at full CPU, per
-  frame the game's work, sim steps and shade chunks, a CPU profile; against Sweaty Lamb): no hitch
-  of its own - the photo tool's LOW 12-14 was its jump building every chunk in view at once (now
-  reported apart, tools/scratch/_spikeslook.mjs) - but ~3 ms a frame more steady work than Sweaty
-  Lamb (median 7.1-9.4 against 4.3-5.3 ms). BUILT: ?hillcursor (highway/hillground.ts layNewRoad:
-  the hillside laid from a kept cursor - it scanned the whole road on every height asked) and
-  ?recoverwin (game/nearestpoint.ts: the recovery tracking's nearest track point through a grid -
-  it scanned every point each sim step). SAME OUTPUT: ?hillcursor's heights as driven, 25,676 of
-  them, the same hash both ways; ?recoverwin the same point as the scan at 4000 places on each of
-  six levels. MEASURED, alternated (base, cursor, recover, corner, twice; work median / p99 ms):
-  base 9.4 / 25.3 and 7.1 / 16.1; hillcursor 6.6 / 23.6 and 5.3 / 14.3, layNewRoad gone from the
-  profile and the shade's build time halved (1371-1720 -> 587-662 ms a run: its heights asked the
-  hillside); recoverwin 6.7 / 16.9 and 6.3 / 16.5, updateRecoveryTracking (0.5-1.0 ms a frame) gone
-  from the profile. DROPPED: ?shadecorner (the drop looks' road read once per chunk corner) - the
-  same pixels, no gain (6.9 / 18.4 and 6.9 / 15.8; the shade time the base's). AWAITING THE PHONE
-  TEST.
 - SPIKES PEAK NOT PASSED 11-22 (owner: "the road looks hexagonal / not smooth"; the drops "look awful
   in contrast to our normal terrain texture"). FOUND by photographing each switch on and off at the
   same spots (tools/scratch/_spikeslook.mjs, 2400 and 3600 m): ?climbshade made both - its height

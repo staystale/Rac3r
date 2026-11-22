@@ -102,12 +102,6 @@ export const FIX = {
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),
-  // the hill climb's hillside laid from where it last stopped, not found by a scan of the whole
-  // road on every height asked (highway/hillground.ts layNewRoad; ~1 ms a frame on SPIKES PEAK)
-  hillcursor: atLoad('hillcursor'),
-  // the recovery tracking's nearest track point found through a grid, not a scan of every point
-  // each sim step (game/nearestpoint.ts; 0.5-0.8 ms a frame on SPIKES PEAK)
-  recoverwin: atLoad('recoverwin'),
   // PIT STOPS (owner 11-15 / 11-22, TODO 16): the pit lane as the race uses it (world/pitlane.ts),
   // Le Manky's 24-hour pit lane from the map data, and your car's stop - the limiter, your box, the
   // PIT STOP menu, the work, GO (game/pitstop.ts, menu/pitmenu.ts, menu/pitrow.ts)

@@ -12,7 +12,6 @@ import { clearFinishLine, createHwFlow, hwGridSpan } from '../highwayrace.ts';
 import { createRaceFlow } from '../raceflow.ts';
 import { repair, resetBill } from '../damage.ts';
 import { SPAWN, LEVEL } from "../world/state.ts";
-import { FIX } from "../core/fixes.ts";
 import { nearestPointIndex } from "./nearestpoint.ts";
 import { clearWear } from "../world/wear.ts";
 import { startWeather } from "../world/weather.ts";
@@ -111,19 +110,11 @@ export function updateRecoveryTracking(car: GameCar, dt: number) {
   if (LEVEL.subtrack) {
     const pts = LEVEL.subtrack!.pts;
     const total = LEVEL.subtrack!.totalDist;
+    // (the nearest point through a grid - game/nearestpoint.ts: a scan of every point each sim
+    // step was 0.5-1.0 ms a frame on SPIKES PEAK's 12 km; passed 11-22)
     let closestPt = null, closestD2 = Infinity;
-    // (?recoverwin: through a grid, the same point)
-    if (FIX.recoverwin) {
-      const near = nearestPointIndex(LEVEL.subtrack!, car.x, car.y);
-      if (near.index >= 0) [closestPt, closestD2] = [pts[near.index], near.dist2];
-    } else for (let i = 0; i < pts.length; i++) {
-      const point = pts[i];
-      const dist2 = (car.x - point.x) ** 2 + (car.y - point.y) ** 2;
-      if (dist2 < closestD2) {
-        closestD2 = dist2;
-        closestPt = point;
-      }
-    }
+    const near = nearestPointIndex(LEVEL.subtrack!, car.x, car.y);
+    if (near.index >= 0) [closestPt, closestD2] = [pts[near.index], near.dist2];
     if (closestPt && closestD2 < (LEVEL.subtrack!.width * 1.6) ** 2) {
       const curDist = advanceTrackProgress(closestPt, car, total);
       stepLapTiming(curDist, total, speed);
