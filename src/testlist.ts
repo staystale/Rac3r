@@ -13,6 +13,22 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'hillcursor',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: the hillside laid without rescanning the road (frame rate)',
+    where: 'Test link + &spikespeak=1&hillcursor=1: TEST MODE, HILL CLIMBS, Spikes Peak',
+    try: 'Drive the climb: the ground and road the same as without it, the frame rate steadier.',
+    wrong: 'Any change to the ground or road, a hitch, or a lower frame rate.',
+  },
+  {
+    id: 'recoverwin',
+    added: '2026-11-22',
+    name: 'Any track: the lap tracking finds the nearest point through a grid (frame rate)',
+    where: 'Test link + &recoverwin=1: TEST MODE, any track (Spikes Peak with &spikespeak=1)',
+    try: 'Lap and stage times, resets and progress exactly as before; the frame rate steadier.',
+    wrong: 'A lap not counted, a wrong time, a reset to the wrong place.',
+  },
+  {
     id: 'pittyretemp',
     added: '2026-11-22',
     name: 'Fresh pit tyres start at 50 °C on all four (as off blankets)',

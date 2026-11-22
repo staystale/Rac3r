@@ -12,6 +12,8 @@ import { clearFinishLine, createHwFlow, hwGridSpan } from '../highwayrace.ts';
 import { createRaceFlow } from '../raceflow.ts';
 import { repair, resetBill } from '../damage.ts';
 import { SPAWN, LEVEL } from "../world/state.ts";
+import { FIX } from "../core/fixes.ts";
+import { nearestPointIndex } from "./nearestpoint.ts";
 import { clearWear } from "../world/wear.ts";
 import { startWeather } from "../world/weather.ts";
 import { resetTrackside } from "../world/barriers.ts";
@@ -110,7 +112,11 @@ export function updateRecoveryTracking(car: GameCar, dt: number) {
     const pts = LEVEL.subtrack!.pts;
     const total = LEVEL.subtrack!.totalDist;
     let closestPt = null, closestD2 = Infinity;
-    for (let i = 0; i < pts.length; i++) {
+    // (?recoverwin: through a grid, the same point)
+    if (FIX.recoverwin) {
+      const near = nearestPointIndex(LEVEL.subtrack!, car.x, car.y);
+      if (near.index >= 0) [closestPt, closestD2] = [pts[near.index], near.dist2];
+    } else for (let i = 0; i < pts.length; i++) {
       const point = pts[i];
       const dist2 = (car.x - point.x) ** 2 + (car.y - point.y) ** 2;
       if (dist2 < closestD2) {
