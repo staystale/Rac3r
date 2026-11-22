@@ -29,18 +29,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A lap not counted, a wrong time, a reset to the wrong place.',
   },
   {
-    id: 'pitfit',
-    added: '2026-11-22',
-    name: 'Pit stop layout: the menu fits a landscape screen; PIT LIMITER clear of the HUD; '
-      + 'garage banners the right way up (Brands, Snotterton, Oulton Pork)',
-    where: 'Test link + &pitfit=1: an F1 race VS AI with PIT STOPS on (Brands)',
-    try: 'Landscape: stop in your box - every row, CONFIRM & GO and CANCEL on screen, no '
-      + 'scrolling. Portrait: drive the pit lane - PIT LIMITER sits between the minimap and the '
-      + 'right-hand panels, touching neither, and drops under the GO lights at the GO.',
-    wrong: 'The menu needing a scroll in landscape, its text overlapping, or PIT LIMITER over the '
-      + 'minimap or the FPS / lap panels.',
-  },
-  {
     id: 'pittyretemp',
     added: '2026-11-22',
     name: 'Fresh pit tyres start at 50 °C on all four (as off blankets)',

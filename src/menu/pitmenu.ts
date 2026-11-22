@@ -8,7 +8,6 @@
 import { addPane, addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
-import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 
 /** What the stop shows: tyre wear and damage (0..1), the tyre on, the tyres that fit. */
@@ -20,17 +19,17 @@ export interface PitPick { tyre: string | null; repair: boolean }
 
 // px: the icons as drawn (their files are twice that), the bars' width and height
 const ICON_PX = 48, BAR_W = 120, BAR_H = 8;
-// ?pitfit: a screen this short or shorter (a landscape phone) gets the COMPACT menu - each row on
+// a screen this short or shorter (a landscape phone) gets the COMPACT menu - each row on
 // one line (its icon, name, value and bar, then its control), CONFIRM & GO and CANCEL side by side,
 // so all of it fits without scrolling (MEASURED at 844x390: the full menu ran ~1.5 screens); its
 // icon, the control column's width, the title's size
 const COMPACT_MAX_H = 500, COMPACT_ICON_PX = 30, COMPACT_CONTROL_W = 300, COMPACT_TITLE_PX = 16;
 
 /**
- * Whether the menu opens compact (?pitfit, a short screen).
+ * Whether the menu opens compact (a short screen).
  * @returns compact
  */
-const isCompact = () => FIX.pitfit && innerHeight <= COMPACT_MAX_H;
+const isCompact = () => innerHeight <= COMPACT_MAX_H;
 
 /**
  * The tyre choices in the agreed order: keep them, the same again (fresh), wets, slicks, the rest.

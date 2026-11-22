@@ -39,7 +39,6 @@ import {
 import { drawHudLapTimer, lapJokerRowShown } from './hud/laps.ts';
 import { drawHudPedals, drawHudDevReadout, drawHudFps } from './hud/controls.ts';
 import { drawHudMinimap, minimapBox } from './hud/minimap.ts';
-import { FIX } from './core/fixes.ts';
 import type { HudRects } from './hud/layout.ts';
 import { drawHudBusted, drawHudHeat } from './hud/heat.ts';
 import type { HudState, HudCar, ScreenPoint, HudGame } from './hud/hudtypes.ts';
@@ -127,17 +126,16 @@ function newHudState(): HudState {
  * Builds the HUD.
  * @returns draw, hit, layout and the HUD's choices
  */
-// px: the PIT LIMITER light's clearance from the HUD stacks either side (?pitfit)
+// px: the PIT LIMITER light's clearance from the HUD stacks either side
 const LIMITER_CLEAR = 6;
 
 /**
- * ?pitfit: the span the PIT LIMITER light may use - right of the minimap, left of the right
- * column (the speedo, lap panel, track temperature and FPS strips); none without the switch.
+ * The span the PIT LIMITER light may use - right of the minimap, left of the right column (the
+ * speedo, lap panel, track temperature and FPS strips).
  * @param rects the layout rectangles
- * @returns the span, px, or undefined
+ * @returns the span, px
  */
-function limiterRoom(rects: HudRects): { left: number; right: number } | undefined {
-  if (!FIX.pitfit) return undefined;
+function limiterRoom(rects: HudRects): { left: number; right: number } {
   const map = minimapBox(rects);
   const columns = [rects.speed, rects.lap, rects.fps, rects.trackTemp]
     .filter((rect) => rect && rect.h > 0).map((rect) => rect!.x);

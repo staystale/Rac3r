@@ -32,7 +32,7 @@
 // blighty, flagfix, trailer, boxhold and gridlen passed 11-21; rollgreen and hwfan passed 11-21;
 // hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune, gapcommit and
 // contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost passed 11-22;
-// stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22.)
+// stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitfit passed 11-22.)
 import { envValue } from './debug.ts';
 
 /**
@@ -115,9 +115,4 @@ export const FIX = {
   // a fresh set fitted in a pit stop starts at 50 C on all four (owner 11-22: "the temps should
   // reset to 50° all round"; world/pitlane.ts fitFreshTyreTemps)
   pittyretemp: atLoad('pittyretemp'),
-  // the pit stop's layout fixes (foreman 11-22: "nothing essential in a scrolling panel; HUD
-  // corners have one owner"): the PIT STOP menu compact on a short (landscape) screen - every row,
-  // CONFIRM & GO and CANCEL without scrolling; the PIT LIMITER light kept clear of the minimap and
-  // the right column (menu/pitmenu.ts, hud/overlays.ts)
-  pitfit: atLoad('pitfit'),
 };
