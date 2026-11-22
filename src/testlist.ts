@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'nitrousnook',
+    added: '2026-11-22',
+    name: 'NITROUS NOOK: the Nitro-style rallycross, its jump over the track, the bridge, banking',
+    where: 'Test link + &nitrousnook=1: TEST MODE, RALLYCROSS, Nitrous Nook (VS AI)',
+    try: 'Clear the jump over the track out of the hairpin; take the joker once; feel the banking.',
+    wrong: 'A car hit from below in the air, the jump not clearable, a landing on the road under it.',
+  },
+  {
     id: 'crossovercross',
     added: '2026-11-22',
     name: 'CROSSOVER CROSS: the head-to-head swap-over outdoors, two lanes, one bridge',

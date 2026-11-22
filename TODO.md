@@ -633,6 +633,17 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
   RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
   painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
+- NITROUS NOOK (owner 11-22: the real gap jump over the track with the "on the bridge" rule for the
+  cars under it, ~1.3 km, ~half dirt, banked dirt turns, the joker round one banked turn, floodlit,
+  under RALLYCROSS): FIRST LAYOUT written on the laptop (PC mode, unverified) behind ?nitrousnook -
+  tools/scratch/_nitrousdata.mjs (L.A. Lively's generator laid again; the venue file a placeholder
+  until the PC runs it): a figure of eight over the crossover bridge, its east lobe curling round
+  so the jump's straight (80 m out of a hairpin) flies over the lobe's own first straight (the lower
+  road at ground level; contact.ts apartInAir: no contact more than 1.4 m apart in height); ~1.35
+  km as laid, ~52 % dirt; every corner banked to 12 deg (VenueSpec.camber); the joker round the
+  west lobe's north-west corner. OPEN: the lap crosses itself AT GROUND LEVEL under the jump - the
+  lap's progress, the AI's line and the cut rule there are unmeasured; the jump's ~21 m to its
+  deck a first guess (tools/scratch/_nitrousjump.mjs). Checks on the PC (job c34).
 - CROSSOVER CROSS (owner 11-22: outdoors, ~1.2 km, two lanes swapping over on a bridge, tarmac
   with some gravel the same on both lanes, no joker, floodlit, under RALLYCROSS): FIRST LAYOUT
   written on the laptop (PC mode, unverified) behind ?crossovercross - the stadiums' generator in
