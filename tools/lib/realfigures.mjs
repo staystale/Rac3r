@@ -89,6 +89,8 @@ export const REAL_FIGURES = {
     zeroTo100: 9.7, note: 'carfolio.com' },
   'seat-ibiza': { real: 'Seat Ibiza Mk4 (6J) 1.4 16v 85 PS 5-door (2008-17, 5MT)', topKph: 177,
     zeroTo100: 12.2, note: 'Seat; auto-data.net' },
+  'fiester-mk7': { real: 'Ford Fiesta Mk7 1.25 Duratec 82 PS 5-door (2008-17, 5MT)', topKph: 168,
+    zeroTo100: 13.3, note: 'auto-data.net; Top Gear; Honest John' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,

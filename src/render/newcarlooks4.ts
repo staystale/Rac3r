@@ -1,0 +1,95 @@
+// render/newcarlooks4.ts - CAR BATCH 1's bodies from above (newcars2.ts), each its own painter,
+// shaded the TS010's way (the planBody plan, SHINE / SHADE along the flanks), as newcarlooks3.ts.
+import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
+import { GLASS_HI, INK, MESH, inside, planBody } from "./newcarlooks.ts";
+import { SHADE, SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
+
+/**
+ * The Fiester Mk7's plan, a half width at a share of its length (0 tail, 1 nose), as a share of
+ * the sprite's half: the rounded tail, the hips over the rear wheels and the wings over the
+ * front, the waist at the doors, the short nose tapering to its corners.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function fiesterPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.06, 0.28, 0.06), inside(share, 0.66, 0.87, 0.06));
+  const tail = share < 0.04 ? 0.8 + 0.2 * Math.sqrt(share / 0.04) : 1;
+  const nose = share > 0.88 ? Math.sqrt(1 - 0.66 * ((share - 0.88) / 0.12) ** 2) : 1;
+  return (0.93 + 0.07 * arch) * tail * nose;
+}
+
+/**
+ * The Fiester Mk7's glasshouse: the short tailgate glass under its spoiler lip, the roof (the
+ * second colour) lit along its edge, the side glass, the long raked windscreen running well
+ * forward (the "kinetic" nose), the body-coloured mirrors at its foot.
+ * @param spr the painting context
+ */
+function fiesterCabin(spr: SpriteCtx): void {
+  const { mid, roof2, light, block, along } = spr;
+  const rearFrom = along(0.05), roofFrom = along(0.12), roofTo = along(0.5),
+    screenTo = along(0.69), cabinHalf = Math.round(mid * 0.72);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 3 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(rearFrom - 1, mid - cabinHalf, 1, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.22);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, light);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, light);
+}
+
+/**
+ * FJORD FIESTER (Ford Fiesta Mk7, 2008-17, the 1.25 five-door): the hatch's plan, its shoulder
+ * line rising to the tail lit along the flanks, the short tailgate glass, the roof, the long raked
+ * screen over a short bonnet, the headlamps swept far back along the wings, the slim upper grille
+ * over the big trapezoid lower one, the doors' shut lines, the tall tail lamps climbing the rear
+ * corners; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintFiester(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * fiesterPlan(x / (len - 1)));
+  // the shoulder line and the slope under it, the arches' crests
+  block(along(0.04), 3, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 4, along(0.9), 1, SHADE);
+  for (const [from, until] of [[0.06, 0.28], [0.66, 0.87]])
+    block(along(from) + 1, wid - 3, along(until - from) - 2, 1, SHADE_SOFT);
+  fiesterCabin(spr);
+  // the short bonnet's two creases
+  for (const y of [mid - 5, mid + 4]) {
+    block(along(0.72), y, along(0.2), 1, SHINE);
+    block(along(0.72), y + 1, along(0.2), 1, SHADE_SOFT);
+  }
+  // the headlamps swept back along the wings
+  for (const y of [2, wid - 4]) {
+    block(len - 9, y, 7, 2, HEAD);
+    block(len - 4, y + (y < mid ? 1 : -1), 2, 2, HEAD);
+  }
+  // the slim upper grille, the big trapezoid lower one, its badge
+  block(len - 2, mid - 3, 1, 7, INK);
+  block(len - 1, mid - 6, 1, 13, INK);
+  block(len - 1, mid - 5, 1, 11, MESH);
+  block(len - 2, mid, 1, 1, CHR);
+  for (const share of [0.44, 0.6]) {
+    block(along(share), 2, 1, 2, INK);
+    block(along(share), wid - 4, 1, 2, INK);
+  }
+  // the tall tail lamps climbing the rear corners
+  for (const y of [1, wid - 4]) block(0, y, 4, 3, TAIL);
+  block(-1, 5, 1, 2, CHR);
+}
+
+/** Batch 1's bodies by id (render/carlooks.ts LOOKS takes them). */
+export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
+  ['fiester-mk7', { paint: paintFiester, bare: true }],
+];

@@ -120,4 +120,7 @@ export const FIX = {
   // CONFIRM & GO and CANCEL without scrolling; the PIT LIMITER light kept clear of the minimap and
   // the right column (menu/pitmenu.ts, hud/overlays.ts)
   pitfit: atLoad('pitfit'),
+  // CAR BATCH 1 (owner 11-22): the Fjord Fiester (a Ford Fiesta Mk7 1.25), ROAD / Hatch, in the
+  // traffic at its real share (newcars2.ts)
+  fiester7: atLoad('fiester7'),
 };

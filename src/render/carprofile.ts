@@ -206,6 +206,10 @@ export const PROFILES: Record<string, CarProfile> = {
   // Ibiza Mk4: the short steep tailgate, the long roof, the raked screen (EST from photos)
   'seat-ibiza': { len: 4.052, waist: 0.95, glass: [0.06, 0.66], roof: [[0, 0.58], [0.02, 0.98],
     [0.06, 1.32], [0.12, 1.42], [0.54, 1.44], [0.66, 0.96], [0.95, 0.76], [1, 0.48]] },
+  // Fiesta Mk7: the steep tailgate, the roof's peak near the middle, the long raked screen running
+  // well forward, the short bonnet (EST from photos)
+  'fiester-mk7': { len: 3.95, waist: 0.96, glass: [0.06, 0.69], roof: [[0, 0.58], [0.02, 0.98],
+    [0.07, 1.34], [0.14, 1.46], [0.48, 1.48], [0.69, 0.98], [0.95, 0.76], [1, 0.48]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)
