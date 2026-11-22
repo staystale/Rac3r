@@ -38,7 +38,9 @@ import {
 } from './hud/gauges.ts';
 import { drawHudLapTimer, lapJokerRowShown } from './hud/laps.ts';
 import { drawHudPedals, drawHudDevReadout, drawHudFps } from './hud/controls.ts';
-import { drawHudMinimap } from './hud/minimap.ts';
+import { drawHudMinimap, minimapBox } from './hud/minimap.ts';
+import { FIX } from './core/fixes.ts';
+import type { HudRects } from './hud/layout.ts';
 import { drawHudBusted, drawHudHeat } from './hud/heat.ts';
 import type { HudState, HudCar, ScreenPoint, HudGame } from './hud/hudtypes.ts';
 import { drawLowLever } from './hud/lowlever.ts';
@@ -125,6 +127,24 @@ function newHudState(): HudState {
  * Builds the HUD.
  * @returns draw, hit, layout and the HUD's choices
  */
+// px: the PIT LIMITER light's clearance from the HUD stacks either side (?pitfit)
+const LIMITER_CLEAR = 6;
+
+/**
+ * ?pitfit: the span the PIT LIMITER light may use - right of the minimap, left of the right
+ * column (the speedo, lap panel, track temperature and FPS strips); none without the switch.
+ * @param rects the layout rectangles
+ * @returns the span, px, or undefined
+ */
+function limiterRoom(rects: HudRects): { left: number; right: number } | undefined {
+  if (!FIX.pitfit) return undefined;
+  const map = minimapBox(rects);
+  const columns = [rects.speed, rects.lap, rects.fps, rects.trackTemp]
+    .filter((rect) => rect && rect.h > 0).map((rect) => rect!.x);
+  return { left: (map ? map.x + map.w : 0) + LIMITER_CLEAR,
+    right: Math.min(...columns) - LIMITER_CLEAR };
+}
+
 export function createHud() {
   const state = newHudState();
   loadHudChoices(state);
@@ -145,7 +165,7 @@ export function createHud() {
         drawHudLights(ctx, game, width, height);
         // (?pitstops: the stop's GO - the start lights' - and the pit limiter's light)
         if (game.pitGo) drawHudLights(ctx, { ...game, start: game.pitGo }, width, height);
-        if (game.pitLimiter) drawPitLimiter(ctx, width, height, !!game.pitGo);
+        if (game.pitLimiter) drawPitLimiter(ctx, width, height, !!game.pitGo, limiterRoom(rects));
         drawHudNotice(ctx, game, width, height);
         drawHudCamera(ctx, game, width, height);
         // (portrait: under the top-right column, its FPS strip the lowest)
