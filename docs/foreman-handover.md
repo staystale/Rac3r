@@ -9,7 +9,6 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 - **ITCH** = build #2471815, `2026-11-22-65108919` (push #6, owner yes: "where we are at now but no
   further", "keep incomplete stuff off itch"; switches under test off, the TESTING list only with ?report=1). Ask before #7.
 - **Main** = 65108919 (round209, 11-22 21:50, CI green). Serve locally; push only for CI.
-  stockholm/keepright/copmix, tunnellamps/trailreset, trailroll. Serve locally; push only for CI.
   CI LESSON: a round carrying passes needs an (empty) commit tagged [sim] [world] [look], or the hashes fail.
   LESSON: a level made plain needs tools/laplengths.mjs re-run (CI failed on it twice).
 - **The owner's link** = round199 0aee39d4 (= main's content): under test ?revroom, ?stagedone.
