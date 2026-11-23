@@ -27,6 +27,15 @@ MARK TRACK.)
 
 ## 2. BEING BUILT
 
+- SHELSLEY SQUALLS' WOODS AND ROAD ENDS (owner 11-23: "trees only next to the road"; "extend
+  the road both ways out of sight"): ?shelsleywoods - the run-up and the stop zone 60 -> 250 m
+  each (the valley's trees along the run-up too); past the valley's band, a jittered 10 m grid of
+  trees out to the map's edge (world/levels/shelsleydress.ts shelsleyFarWoods). Trees 1093 ->
+  9500, the map 639 x 964 -> 829 x 1152 m. MEASURED (tools/scratch/_spikesperf.mjs, the whole
+  climb, 3600 frames, two runs each, off / on): the game's work median 6.4 / 4.7 -> 5.0 / 5.0 ms,
+  p99 18.1 / 12.1 -> 11.3 / 11.9 ms; frame median 17.7-17.8 ms both; load 3.0-3.7 s both - no cost
+  at game zoom (the far trees are off screen; at a 0.18 test zoom showing hundreds of them, 51 fps
+  against 56). propcheck clean; the autopilot to the finish (53 s). Built; awaiting the phone test.
 - HILL CLIMBS' CORNERS (owner 11-23: "segmented corners, not smooth like other tracks"):
   ?climbcurves (world/levels/climbcurves.ts) - the trace resampled every 2 m, fitted by Taubin
   smoothing (100 pairs) with every point held within 0.75 m of its trace, then Catmull-Rom points

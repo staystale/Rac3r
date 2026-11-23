@@ -16,6 +16,10 @@ const SCENES = {
   stockholm: { level: 'highway', car: 'hatch-rwd',
     opts: { ai: 0, road: 'motorway', scenery: 'stockholm', traffic: 1 } },
   stage: { level: 'sweaty-lamb', car: 'hatch-rwd', opts: { ai: 5 } },
+  shelsley: { level: 'shelsley-squalls', car: 'hatch-rwd', opts: { ai: 0 },
+    query: '&shelsley=1&climbshade=1&climbcurves=1' },
+  shelsleywoods: { level: 'shelsley-squalls', car: 'hatch-rwd', opts: { ai: 0 },
+    query: '&shelsley=1&climbshade=1&climbcurves=1&shelsleywoods=1' },
 };
 const FRAMES = +(process.env.FRAMES || 1500);
 const pct = (list, share) => [...list].sort((a, b) => a - b)[Math.floor(share * (list.length - 1))];

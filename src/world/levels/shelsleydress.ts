@@ -38,11 +38,14 @@ const offRoad = (sub: Subtrack, x: number, y: number, gap: number) =>
  * The valley's trees, both sides of the course, thinning away from the road.
  * @param sub the road
  * @param endDist the road distance they run to, m
+ * @param fromDist the road distance they start at, m (?shelsleywoods: the run-up's own)
+ * @param seed their random stream's seed
  * @returns the tree props
  */
-export function shelsleyTrees(sub: Subtrack, endDist: number): Prop[] {
-  const rand = lcg(0x5e15), out: Prop[] = [], half = sub.width / 2;
-  for (let dist = 0; dist < endDist; dist += TREES_EVERY_M) {
+export function shelsleyTrees(sub: Subtrack, endDist: number, fromDist = 0,
+  seed = 0x5e15): Prop[] {
+  const rand = lcg(seed), out: Prop[] = [], half = sub.width / 2;
+  for (let dist = fromDist; dist < endDist; dist += TREES_EVERY_M) {
     const spot = pointAtDist(sub, dist);
     for (const side of [-1, 1]) for (let row = 0; row < TREE_ROWS; row++) {
       const share = (row + rand()) / TREE_ROWS;
@@ -90,4 +93,31 @@ export function shelsleyEdges(sub: Subtrack, endDist: number): { bales: Cone[]; 
       rot: Math.atan2(spot.dirY, spot.dirX), seed: dist };
   }).filter((crowd) => offRoad(sub, crowd.x, crowd.y, 6));
   return { bales, crowds };
+}
+
+// (?shelsleywoods) m between the far woods' trees (a jittered grid); the share of grid spots
+// that get one
+const FAR_EVERY_M = 10, FAR_CHANCE = 0.9;
+
+/**
+ * The woods across the rest of the map (?shelsleywoods): past the valley's band (TREES_FROM_M +
+ * TREES_BAND_M off the road's edge) out to the map's edge, a tree near each FAR_EVERY_M grid
+ * spot, jittered; the same kinds and sizes as the band's, its own random stream.
+ * @param sub the road
+ * @param bounds the map's box, m
+ * @returns the trees
+ */
+export function shelsleyFarWoods(sub: Subtrack,
+  bounds: { x0: number; x1: number; y0: number; y1: number }): Prop[] {
+  const rand = lcg(0xf0e5), out: Prop[] = [];
+  const nearest = sub.width / 2 + TREES_FROM_M + TREES_BAND_M;
+  for (let gridX = bounds.x0 + FAR_EVERY_M / 2; gridX < bounds.x1; gridX += FAR_EVERY_M) {
+    for (let gridY = bounds.y0 + FAR_EVERY_M / 2; gridY < bounds.y1; gridY += FAR_EVERY_M) {
+      const x = gridX + (rand() - 0.5) * FAR_EVERY_M, y = gridY + (rand() - 0.5) * FAR_EVERY_M;
+      const size = TREES_MIN_S + rand() * TREES_MORE_S, seed = 1 + Math.floor(rand() * 9999);
+      if (rand() >= FAR_CHANCE || !(querySubtrack(sub, x, y).dist > nearest)) continue;
+      out.push({ kind: 'tree', x, y, s: size, seed });
+    }
+  }
+  return out;
 }

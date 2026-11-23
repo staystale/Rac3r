@@ -108,6 +108,9 @@ export const FIX = {
   // both hill climbs' roads fitted as smooth curves within 0.75 m of the trace (owner 11-23:
   // "segmented corners"; world/levels/climbcurves.ts)
   climbcurves: atLoad('climbcurves'),
+  // SHELSLEY SQUALLS: the road out of sight past the start and the finish (250 m each), the
+  // woods across the whole map (owner 11-23: "trees only next to the road"; shelsleydress.ts)
+  shelsleywoods: atLoad('shelsleywoods'),
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),

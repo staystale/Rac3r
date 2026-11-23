@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'shelsleywoods',
+    added: '2026-11-23',
+    name: 'SHELSLEY SQUALLS: woods across the whole map; the road on out of sight at both ends',
+    where: 'Test link + &shelsley=1&climbcurves=1&shelsleywoods=1: HILL CLIMBS, Shelsley Squalls',
+    try: 'Look out from the start and the finish, and off the road into the woods; watch the fps.',
+    wrong: 'Bare grass past the trees, the road ending in view, a tree on the road, or a stutter.',
+  },
+  {
     id: 'climbcurves',
     added: '2026-11-23',
     name: 'HILL CLIMBS: the road through the corners fitted as smooth curves, not segments',
