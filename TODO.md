@@ -650,9 +650,17 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   an open-air mode (tools/scratch/_rocdata.mjs crossovercross: venue.bowl 'none', grandstands
   along chosen stretches), 1189 m, nine corners (east, north-west and south-west hairpins, a bowed
   east and west, the north pinched into an S), gravel on both lanes' north side, the split start
-  on the outer lane's east side, floodlight pylons, paddock and dressing; its checks (verify,
-  propcheck, barriercheck, venueaudit, photos both sizes day and night, the AI field) on the PC
-  (job c33).
+  on the outer lane's east side, floodlight pylons, paddock and dressing. CHECKED (PC job c33 and
+  the laptop): verify OK; propcheck, barriercheck clean; venueaudit 166 props, 891 tyres (the
+  stadiums 900-1097), one "fold" - 2 cm at an Armco's end by the crossover (37.8,58.5), nothing
+  seen. THE AI: aifieldcheck put every car back ~150 times a race - and did the same on Wobbly
+  and the Bird's Mess: it never stepped the crossings (the cars met the portals' walls and the
+  bridge's cars) - fixed (tools/aifieldcheck.mjs: world/crossings.ts clampWorld where the level
+  has crossings, contact only on the same level). Now (difficulty 2, 6 AI, 3 laps, seeds 1 / 2): 0
+  incidents, 0 put back, contact 3.9 / 7.6 s, laps 60.4-70.2 s (the Bird's Mess 53.7-62.8, 0 / 1);
+  aijokercheck rx-super laps 53.7-55.1 s (the Bird's Mess 46.6-48.6); a real race in the game
+  (tools/scratch/_ovalrace.mjs, the player on an AI driver, 1 AI) no put-back, 0.1 s contact,
+  laps 57.6-64.2 s. Photos both sizes, day and night (pc-shots/c33). AWAITING THE PHONE TEST.
 - SPIKES PEAK's DROPS AS CLIFFS (owner 11-22: "the sections are still too distinct / not clearly
   drops"; then "draw it with smoother but random edges, and make nearby sections one section or a
   smooth blend") - five switches to compare, each alone: ?dropdepth (render/dropcliff.ts: darkness
