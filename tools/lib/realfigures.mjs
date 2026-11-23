@@ -118,6 +118,8 @@ export const REAL_FIGURES = {
     topKph: 250, zeroTo100: 4.9, note: 'auto-data.net; autoevolution' },
   'civvic-fk8': { real: 'Honda Civic Type R FK8 2.0 VTEC Turbo 320 PS (2017-20, 6MT, FWD)',
     topKph: 272, zeroTo100: 5.8, note: 'auto-data.net' },
+  'truenoh-ae86': { real: 'Toyota Sprinter Trueno GT-Apex AE86 1.6 130 PS (1983-87, 5MT, RWD)',
+    topKph: 200, zeroTo100: 8.5, note: 'FastestLaps (a database: no period road test found)' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,

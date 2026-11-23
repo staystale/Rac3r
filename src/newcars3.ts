@@ -112,7 +112,34 @@ const CIVVICR: RosterRow = {
   paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#16181d',
 };
 
+// Toyota Sprinter Trueno GT-Apex AE86 (1983-87) 1.6 3-door liftback, five-speed manual, RWD
+// (Wikipedia, FastestLaps, JDM Meikan, carfolio): the 4A-GEU 1.6 twin-cam along the front, 130 PS
+// (96 kW) at 6,600, 149 Nm; 2,400 wheelbase, 1,625 wide, 4,205 long, 53 / 47. Conflicting: the
+// kerb weight (925-970 kg: 970 taken, the most cited) and the times (no period road test found:
+// FastestLaps' 200 km/h and 0-100 8.5 s, a database's). EST: the torque's rpm (5,800) and low
+// end, the 7,600 limit, the T50's ratios and the 4.3 final drive (from memory), 185/60 R14, Cd
+// 0.35 x 1.8 m^2, the track (1.36), the CG, the tyres, the springs; no ABS, no traction control.
+// Its pop-up headlamps painted down (their own loose part: the MX-Fiver's question).
+// MEASURED (tools/carstats.mjs): 207 km/h, 0-100 8.3 s, 100-0 45.9 m (no ABS: at the threshold),
+// 1.02 g.
+const TRUENOH: RosterRow = {
+  id: 'truenoh-ae86', name: 'Toyoter Truenoh AE86', kind: 'truenoh', cls: 'road', sub: 'Sports',
+  rimIn: 14,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.13, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 970, lf: 1.128, lr: 1.272, len: 4.205, wid: 1.625, trackWidth: 1.36,
+  tyreWidth: 0.185, wheelR: tyreR(185, 60, 14),
+  drive: 0.0, brakeBiasF: 0.64, caF: 70000, caR: 74000, mu: 1.08,
+  curve: realCurve({ idle: 900, low: 0.65, nm: 149, nmFrom: 4800, nmTo: 5800,
+    kw: 96, kwAt: 6600, redline: 7600 }),
+  redline: 7600, upshiftRpm: 7300, downshiftRpm: 3200, idleRpm: 900,
+  gears: [3.587, 2.022, 1.384, 1.0, 0.861], finalDrive: 4.3, dragC: dragOf(0.35, 1.8),
+  susF: 1.45, susZ: 0.38,
+  // the panda: white over black (the black lower body the second colour), the black bumpers
+  paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 2's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
   ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : []),
-  ...(FIX.civvicr ? [CIVVICR] : [])];
+  ...(FIX.civvicr ? [CIVVICR] : []), ...(FIX.truenoh ? [TRUENOH] : [])];

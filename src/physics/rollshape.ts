@@ -61,6 +61,7 @@ const SHAPES: Record<string, RollShape> = {
   'em3-e46': { round: 0.45, side: 0.7 },   // Em3: a low coupe (as the 3 Serious)
   'lanced-evo6': { round: 0.4, side: 0.75 },   // Lanced: a boxy saloon (as the WRZ)
   'civvic-fk8': { round: 0.45, side: 0.75 },   // Civvic Type Arr: a low, wide hatch
+  'truenoh-ae86': { round: 0.45, side: 0.75 },   // Truenoh: a boxy, light liftback
   'mxfiver-na': { round: 0.6, side: 0.6 },   // MX-Fiver: a low, round roadster (the Seven's kind)
   'saxo-vtr': { round: 0.6, side: 0.8 },   // Saxo VTR: a small round hatch (as the Golf)
   'strange-l322': { round: 0.3, side: 0.8 },   // Range Rover: a tall, square SUV

@@ -109,6 +109,9 @@ const REAL_SIZE: Record<string, RealSize> = {
   'lanced-evo6': { len: 4.35, wid: 1.77, lf: 1.004, lr: 1.506, trackWidth: 1.51 },
   // Civic Type R FK8: 4.557 long, 1.877 wide, wheelbase 2.700 (auto-data); 62 / 38, track EST
   'civvic-fk8': { len: 4.557, wid: 1.877, lf: 1.026, lr: 1.674, trackWidth: 1.6 },
+  // AE86 Trueno: 4.205 long, 1.625 wide, wheelbase 2.400, 53 / 47 (Wikipedia, FastestLaps); the
+  // track EST
+  'truenoh-ae86': { len: 4.205, wid: 1.625, lf: 1.128, lr: 1.272, trackWidth: 1.36 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },
