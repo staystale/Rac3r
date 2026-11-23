@@ -34,8 +34,9 @@ MARK TRACK.)
   0.69, Brands 0.85 -> 0.50); the build alone in the browser at CPU x4 (tools/scratch/
   _buildab.mjs, 6 builds each, alternated): Spa 7.57 -> 4.51 s, Sillystone 6.55 -> 4.97,
   Snoozuka 3.37 -> 2.76, Brands 1.94 -> 1.71; Anglesleazy and Thruston the same. The whole page
-  load at x4 swings too much to show it (Sweaty Lamb, not touched, 4.6-7.6 s). Next (owner's
-  order): the renderer's floor, then the loose cones asleep. Awaiting the PC proof and the phone.
+  load at x4 swings too much to show it (Sweaty Lamb, not touched, 4.6-7.6 s). The renderer's
+  floor (step 2) measured and dropped (TODO-DONE, DROPPED 11-23); next the loose cones asleep.
+  Awaiting the PC proof and the phone.
 - PRESCOT FREE (owner 11-23: "go: hand-clean the line and build it with Shelsley's machinery"):
   BUILT behind ?prescot, under HILL CLIMBS - the real Prescott long course (1,127 yards) from OSM
   (tools/shelsleytrace.mjs --venue prescot; the three ways fetched from the OSM API, Overpass at
