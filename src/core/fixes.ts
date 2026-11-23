@@ -168,4 +168,7 @@ export const FIX = {
   // one, a lap early on the joker's tactics, each AI's start fuel to it (ai/driverPits.ts,
   // ai/driverJoker.ts spreadLap, game/fuel.ts)
   pittiming: atLoad('pittiming'),
+  // THE AI REWORK, F: a driver reacts only to the cars it can see (walls, buildings, rock faces
+  // block the view), after its reaction time; no field-wide side round a crash (ai/sight.ts)
+  aisight: atLoad('aisight'),
 };

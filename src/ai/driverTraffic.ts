@@ -15,6 +15,8 @@ import {
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
+import { knownCars } from "./sight.ts";
+import { FIX } from "../core/fixes.ts";
 import { capRoom, withinCap } from "./driverOncoming.ts";
 import type { SeenCar } from "./gapPick.ts";
 
@@ -556,7 +558,8 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   };
   const seen: SeenCar[] = [];
   const beside: { lat: number; car: AiCar }[] = [];
-  for (const other of others) {
+  // (?aisight: only the cars it can see, each seen for its reaction time - ai/sight.ts)
+  for (const other of FIX.aisight ? knownCars(state, traits.skill, car, others) : others) {
     const { fwd, lat, vAlong } = viewOf(car, other, byRoad && !!other._hwf, state.roadHand);
     // (cars to 60 m behind too - the gap picker's mirror; ahead, read as far in time
     // as a car going my way - one coming at me at the closing speed)

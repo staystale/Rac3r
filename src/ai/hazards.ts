@@ -15,6 +15,7 @@
 import type { SeenCar } from './gapPick.ts';
 import type { AiCar, CarsAcc } from './types.ts';
 import type { StoppedCar } from './stopDodge.ts';
+import { FIX } from '../core/fixes.ts';
 
 // the side each stopped car is gone round on (+1 / -1 off the line), kept while it stays stopped
 const SIDES = new WeakMap<object, number>();
@@ -88,6 +89,8 @@ function goRound(car: AiCar, acc: CarsAcc, stop: StoppedCar, how: { side: number
  * @returns -1 / 1
  */
 function sideFor(stopped: AiCar, myLat: number, stoppedLat: number): number {
+  // (?aisight: no field-wide side - each driver goes round on the side it is on: ai/sight.ts)
+  if (FIX.aisight) return Math.sign(myLat - stoppedLat) || 1;
   if (Math.hypot(stopped.vx, stopped.vy) > MOVING_AGAIN) SIDES.delete(stopped);
   let side = SIDES.get(stopped);
   if (!side) {
@@ -157,6 +160,8 @@ export function hazardStep(car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
       along: stop.along });
     goRound(car, acc, stop, { side, size, myLat, latT });
   }
+  // (?aisight: another driver's intention is not known - no room made on its say-so)
+  if (FIX.aisight) return;
   for (const other of beside) {
     const move = other.car._hazardMove ?? 0;
     if (!move || Math.sign(myLat - other.lat) !== move) continue;
