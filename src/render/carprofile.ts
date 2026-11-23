@@ -226,6 +226,10 @@ export const PROFILES: Record<string, CarProfile> = {
   // from photos)
   'cashcow-j11': { len: 4.377, waist: 1.08, glass: [0.07, 0.66], roof: [[0, 0.68], [0.02, 1.1],
     [0.08, 1.42], [0.16, 1.56], [0.52, 1.59], [0.66, 1.1], [0.95, 0.88], [1, 0.58]] },
+  // Yaris Mk2: the near upright tailgate, the tall roof, the long steep screen, the stubby nose
+  // (EST from photos)
+  'yawris-xp90': { len: 3.75, waist: 0.98, glass: [0.04, 0.7], roof: [[0, 0.6], [0.02, 1.02],
+    [0.04, 1.4], [0.1, 1.5], [0.5, 1.52], [0.7, 1.0], [0.95, 0.78], [1, 0.5]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

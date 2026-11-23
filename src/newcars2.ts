@@ -130,7 +130,31 @@ const CASHCOW: RosterRow = {
   paint: '#eceeea', trim: '#e1e3df', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Toyota Yaris Mk2 (XP90, 2005-11) 1.0 VVT-i 69 PS five-door, five-speed manual (auto-data.net,
+// thecarspec, autohints): the 998 cc THREE across the front, 51 kW, 93 Nm at 3,600 (3,800 in one
+// listing), FWD, 980 kg; 155 km/h, 0-100 15.7 s, 3,750 long. EST: the power's rpm (6,000), the
+// width and wheelbase (1,695, 2,460, from memory - to check), the 6,500 limit, the ratios and final
+// drive, 175/65 R14, Cd 0.31 x 2.1 m^2, 62 / 38, the CG, the tyres, the springs; no stability
+// control. MEASURED (tools/carstats.mjs): 156 km/h, 0-100 15.3 s.
+const YAWRIS: RosterRow = {
+  id: 'yawris-xp90', name: 'Toyoter Yawris', kind: 'yawris', cls: 'road', sub: 'Hatch',
+  rimIn: 14,   // its real rim, inches (what tyres fit)
+  cg: 0.55, rideH: 0.14, cyl: 3,
+  aids: { abs: true, tcs: false },
+  mass: 980, lf: 0.935, lr: 1.525, len: 3.75, wid: 1.695, trackWidth: 1.46,
+  tyreWidth: 0.175, wheelR: tyreR(175, 65, 14),
+  drive: 1.0, brakeBiasF: 0.65, caF: 80000, caR: 76000, mu: 1.1,
+  curve: realCurve({ idle: 800, low: 0.7, nm: 93, nmFrom: 3600, nmTo: 4400,
+    kw: 51, kwAt: 6000, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 2300, idleRpm: 800,
+  gears: [3.545, 1.904, 1.31, 1.031, 0.815], finalDrive: 4.312, dragC: dragOf(0.31, 2.1),
+  susF: 1.3, susZ: 0.4,
+  // Silver Metallic, the roof in the paint's darker grey, black details, steel wheels' trims
+  paint: '#b9bdc4', trim: '#9ea3ab', glass: '#2a2f38', rim: '#b9bdc4',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
   ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : []),
-  ...(FIX.ashtray ? [ASHTRAY] : []), ...(FIX.cashcow ? [CASHCOW] : [])];
+  ...(FIX.ashtray ? [ASHTRAY] : []), ...(FIX.cashcow ? [CASHCOW] : []),
+  ...(FIX.yawris ? [YAWRIS] : [])];

@@ -91,6 +91,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'ashtray-j': { len: 4.419, wid: 1.814, lf: 1.074, lr: 1.611, trackWidth: 1.55 },
   // Qashqai J11: 4.377 x 1.806, wheelbase 2.646 (to check); 60 / 40 and the track EST
   'cashcow-j11': { len: 4.377, wid: 1.806, lf: 1.058, lr: 1.588, trackWidth: 1.56 },
+  // Yaris Mk2: 3.750 long; the width and wheelbase 1.695, 2.460 (to check); 62 / 38, the track EST
+  'yawris-xp90': { len: 3.75, wid: 1.695, lf: 0.935, lr: 1.525, trackWidth: 1.46 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

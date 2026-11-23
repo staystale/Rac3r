@@ -542,6 +542,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": true
     }
   },
+  // (measured alone: tools/carstats.mjs yawris-xp90 with YAWRIS=1; real 155 km/h, 0-100 15.7 s)
+  "yawris-xp90": {
+    "topKph": 156,
+    "zeroTo100": 15.3,
+    "brake100": 42.7,
+    "gripG": 1,
+    "massKg": 980,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

@@ -127,4 +127,7 @@ export const FIX = {
   // CAR BATCH 1: the Nissun Cashcow (a Nissan Qashqai J11 1.5 dCi), ROAD / SUV, in the traffic at
   // its real share (newcars2.ts)
   cashcow: atLoad('cashcow'),
+  // CAR BATCH 1: the Toyoter Yawris (a Toyota Yaris Mk2 1.0 VVT-i), ROAD / Hatch, in the traffic at
+  // its real share (newcars2.ts)
+  yawris: atLoad('yawris'),
 };

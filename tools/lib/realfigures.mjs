@@ -99,6 +99,8 @@ export const REAL_FIGURES = {
     zeroTo100: 11.7, note: 'auto-data.net (Opel Astra J 1.6 115 hp)' },
   'cashcow-j11': { real: 'Nissan Qashqai J11 1.5 dCi 110 PS (2014-21, 6MT, FWD)', topKph: 182,
     zeroTo100: 11.9, note: 'auto-data.net; Top Gear' },
+  'yawris-xp90': { real: 'Toyota Yaris Mk2 (XP90) 1.0 VVT-i 69 PS 5-door (2005-11, 5MT)',
+    topKph: 155, zeroTo100: 15.7, note: 'auto-data.net; thecarspec' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,
