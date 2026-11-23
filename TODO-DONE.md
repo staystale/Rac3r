@@ -32,6 +32,23 @@ Measured before building (the 20-car Moanaco bench's CPU profile, tools/fieldben
   Dropped; a 15 Hz traffic read (~4 %, an approximation) held - the AI rework (the owner's crash
   chains and late avoiding) takes "simplify the driver" instead.
 
+## PASSED 11-23, THE HILL CLIMBS' ROADS AS CURVES (owner on round223: ?climbcurves "roads on all hill climbs look better and smoother")
+
+The default 11-23, its switch deleted (world/levels/climbcurves.ts fitClimbRoad: Spikes Peak,
+Shelsley Squalls, Prescot Free). ?spikesmooth (Catmull-Rom points through the trace) is
+superseded by it and deleted with it (spikes.ts smoothRoad, its switch and its test entry): no
+road used it once the fit was the default. As built:
+- HILL CLIMBS' CORNERS (owner 11-23: "segmented corners, not smooth like other tracks"):
+  ?climbcurves (world/levels/climbcurves.ts) - the trace resampled every 2 m, fitted by Taubin
+  smoothing (100 pairs) with every point held within 0.75 m of its trace, then Catmull-Rom points
+  between (in place of ?spikesmooth's points through the trace). MEASURED (tools/scratch/
+  _bendrough.mjs, the course only: curvature change a 2 m step, p95; kinks over 2 deg/m): Spikes
+  Peak 1.53 / 115 (?spikesmooth) -> 0.83 / 17, largest shift 0.64 m; Shelsley 0.45 / 0 -> 0.23 /
+  0, largest 0.21 m; the circuits 0.44-0.49 / 0. The 17 left: 7 of Spikes Peak's tightest
+  hairpins (3515, 6070, 6486, 6607, 6880, 9505, 9838 m) - smoothing them more moves them past the
+  cap (cap not widened: the owner's call). The autopilot: Shelsley to the finish; Spikes Peak
+  6983 m in 7 min, no stop (?spikesmooth 5845, plain 7200). propcheck clean. PASSED 11-23.
+
 ## PASSED 11-23, CAR BATCHES 1 AND 2 (FIFTEEN CARS), TURBO LAG, BROKEN BRIDGES AT NIGHT (owner on round223)
 
 The default 11-23, their switches deleted (src/newcars2.ts BATCH1_CARS, src/newcars3.ts

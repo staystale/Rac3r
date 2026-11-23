@@ -1,7 +1,6 @@
-// world/levels/climbcurves.ts - A HILL CLIMB'S ROAD FITTED AS CURVES (?climbcurves; owner 11-23:
-// both hill climbs have "segmented corners, not smooth like other tracks"). The traced line (and
-// ?spikesmooth's Catmull-Rom through it) passes exactly through every traced point, so a corner
-// keeps every wobble of the trace: short straights with kinks between. Here the line is FITTED:
+// world/levels/climbcurves.ts - A HILL CLIMB'S ROAD FITTED AS CURVES (every hill climb's road). A
+// traced line passes exactly through every traced point (a Catmull-Rom through them too), so a
+// corner keeps every wobble of the trace: short straights with kinks between. Here it is FITTED:
 // resampled every FIT_STEP_M, then smoothed by neighbour averaging (Taubin's pairs of passes,
 // which do not shrink a bend as plain averaging does), no point ever moved more than MAX_SHIFT_M
 // from where it was traced (the road stays where the map has it), the two ends held; then

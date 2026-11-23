@@ -91,11 +91,10 @@ export const FIX = {
   hillnotape: atLoad('hillnotape'),
   // the kept drop code switched on: a bend's outside falls away past its verge (hillground.ts)
   spikedrops: atLoad('spikedrops'),
-  // SPIKES PEAK'S REWORK (owner on round203), each its own switch: the road as true curves (its
-  // corners looked "hexagonal"); the two-way road's centre line; the scenery stones; the movable
-  // stones (cones/stones.ts: a 2 % puncture a hit, likelier driven over each hit); the drops' looks
-  // - scree on steep ground, a drop shadow, height haze (world/levels/spikes*.ts)
-  spikesmooth: atLoad('spikesmooth'),
+  // SPIKES PEAK'S REWORK (owner on round203), each its own switch: the two-way road's centre
+  // line; the scenery stones; the movable stones (cones/stones.ts: a 2 % puncture a hit, likelier
+  // driven over each hit); the drops' looks - scree on steep ground, a drop shadow, height haze
+  // (world/levels/spikes*.ts)
   spikemarks: atLoad('spikemarks'),
   spikestones: atLoad('spikestones'),
   spikerocks: atLoad('spikerocks'),
@@ -103,9 +102,6 @@ export const FIX = {
   // stones - collidable and shoved when hit, asleep when untouched (owner 11-23; spikesdress.ts
   // looseStones, cones/stones.ts)
   stonesolid: atLoad('stonesolid'),
-  // both hill climbs' roads fitted as smooth curves within 0.75 m of the trace (owner 11-23:
-  // "segmented corners"; world/levels/climbcurves.ts)
-  climbcurves: atLoad('climbcurves'),
   // SHELSLEY SQUALLS: the road out of sight past the start and the finish (250 m each), the
   // woods across the whole map (owner 11-23: "trees only next to the road"; shelsleydress.ts)
   shelsleywoods: atLoad('shelsleywoods'),

@@ -6,7 +6,7 @@
 // node tools/scratch/_spikesperf.mjs [scene ...]
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
-const SPIKES_Q = '&spikespeak=1&spikesmooth=1&spikemarks=1&spikestones=1&spikerocks=1&spikedrops=1'
+const SPIKES_Q = '&spikespeak=1&spikemarks=1&spikestones=1&spikerocks=1&spikedrops=1'
   + '&spikescree=1&spikeshadow=1&spikehaze=1&climbshade=1&hillnotape=1';
 const SCENES = {
   spikes: { level: 'spikes-peak', car: 'hatch-rwd', opts: { ai: 0 }, query: SPIKES_Q },

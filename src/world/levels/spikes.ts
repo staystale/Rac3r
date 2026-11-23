@@ -35,41 +35,6 @@ const SPIKES_LAY_AHEAD_M = 300;
 const SPIKES_DROP_CLEAR_M = 60;
 // m between the points the run-up and the stop zone are laid with (the road's own spacing)
 const SPIKES_PT_M = 2;
-// (?spikesmooth; owner on round203: the corners looked "hexagonal" - the road's 2 m points, 23 deg
-// apart round a 5 m hairpin) a Catmull-Rom point between two of the road's points for each
-// SMOOTH_DEG it turns there
-const SMOOTH_RAD = 2 * Math.PI / 180;
-
-/**
- * The road as true curves (?spikesmooth): Catmull-Rom points between two of its points, one for
- * each SMOOTH_RAD it turns there, the rise along them in step.
- * @param road the road's points
- * @param rises its rise at each
- * @returns the points and their rises
- */
-export function smoothRoad(road: Point[], rises: number[]): { road: Point[]; rises: number[] } {
-  const last = road.length - 1, out: Point[] = [road[0]], outRise = [rises[0]];
-  const head = (start: Point, end: Point) => Math.atan2(end[1] - start[1], end[0] - start[0]);
-  const turn = (one: number, two: number) => Math.abs(Math.atan2(Math.sin(two - one),
-    Math.cos(two - one)));
-  for (let i = 0; i < last; i++) {
-    const before = road[Math.max(0, i - 1)], from = road[i], next = road[i + 1],
-      after = road[Math.min(last, i + 2)];
-    const bend = Math.max(turn(head(before, from), head(from, next)),
-      turn(head(from, next), head(next, after)));
-    const parts = Math.max(1, Math.ceil(bend / SMOOTH_RAD));
-    for (let part = 1; part <= parts; part++) {
-      const share = part / parts, square = share * share, cube = square * share;
-      const along = (axis: number) => 0.5 * (2 * from[axis] + (next[axis] - before[axis]) * share
-        + (2 * before[axis] - 5 * from[axis] + 4 * next[axis] - after[axis]) * square
-        + (3 * from[axis] - before[axis] - 3 * next[axis] + after[axis]) * cube);
-      out.push([along(0), along(1)]);
-      outRise.push(rises[i] + (rises[i + 1] - rises[i]) * share);
-    }
-  }
-  return { road: out, rises: outRise };
-}
-
 /**
  * Points straight on from an end of the road, every SPIKES_PT_M.
  * @param from the end point
@@ -98,8 +63,8 @@ export function riseAlong(courseDists: number[], stopEnd: number, rises: number[
   return (dist) => {
     if (!(dist > 0) || dist > stopEnd) return 0;
     if (dist >= courseEnd) return rises[last];
-    // (the pair either side: a binary search - the points are closer in the curves, ?spikesmooth;
-    // a guess by index walked from there cost the drops' looks 5-12 ms a shade chunk)
+    // (the pair either side: a binary search - the points are closer in the curves; a guess by
+    // index walked from there cost the drops' looks 5-12 ms a shade chunk)
     let low = 0, high = last - 1;
     while (low < high) {
       const mid = (low + high + 1) >> 1;
@@ -135,10 +100,8 @@ export function buildSpikes(): Level {
   // (?spikeshort: the ~5 km course - three real stretches joined by sweepers: venues/spikes5.ts)
   const course = FIX.spikeshort ? { road: SPIKES5_ROAD, rises: SPIKES5_RISE }
     : { road: SPIKES_ROAD, rises: SPIKES_RISE };
-  // (?climbcurves: the road fitted as curves from the trace - world/levels/climbcurves.ts - in
-  // place of ?spikesmooth's points through it)
-  const { road, rises } = FIX.climbcurves ? fitClimbRoad(course.road, course.rises)
-    : FIX.spikesmooth ? smoothRoad(course.road, course.rises) : course;
+  // (the road fitted as curves from the trace - world/levels/climbcurves.ts)
+  const { road, rises } = fitClimbRoad(course.road, course.rises);
   const count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], SPIKES_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)

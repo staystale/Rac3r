@@ -3,7 +3,6 @@
 // node tools/scratch/_climbfitlab.mjs spikes|shelsley
 import { SPIKES_ROAD, SPIKES_RISE } from '../../src/world/levels/venues/spikes.ts';
 import { SHELSLEY_ROAD, SHELSLEY_RISE } from '../../src/world/levels/venues/shelsley.ts';
-import { smoothRoad } from '../../src/world/levels/spikes.ts';
 
 const which = process.argv[2] || 'spikes';
 const [road, rises] = which === 'spikes' ? [SPIKES_ROAD, SPIKES_RISE] : [SHELSLEY_ROAD, SHELSLEY_RISE];
@@ -19,7 +18,6 @@ const measure = (pts) => {
 const shiftOf = (pts, traced) => Math.max(...pts.map((p, i) => Math.hypot(p[0] - traced[i][0], p[1] - traced[i][1])));
 const traced = resample(road, 2);
 console.log('raw        ', measure(road));
-console.log('catmull    ', measure(smoothRoad(road, rises).road));
 const pass = (pts, weight) => pts.map((p, i) => (i === 0 || i === pts.length - 1) ? p : [p[0] + ((pts[i - 1][0] + pts[i + 1][0]) / 2 - p[0]) * weight, p[1] + ((pts[i - 1][1] + pts[i + 1][1]) / 2 - p[1]) * weight]);
 const clamp = (pts, cap) => pts.map((p, i) => { const dx = p[0] - traced[i][0], dy = p[1] - traced[i][1], d = Math.hypot(dx, dy), s = d > cap ? cap / d : 1; return [traced[i][0] + dx * s, traced[i][1] + dy * s]; });
 // B: plain averaging, stopped (no clamp) the pass before any point would pass the cap

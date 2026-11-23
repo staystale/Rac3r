@@ -57,17 +57,6 @@ MARK TRACK.)
   p99 18.1 / 12.1 -> 11.3 / 11.9 ms; frame median 17.7-17.8 ms both; load 3.0-3.7 s both - no cost
   at game zoom (the far trees are off screen; at a 0.18 test zoom showing hundreds of them, 51 fps
   against 56). propcheck clean; the autopilot to the finish (53 s). Built; awaiting the phone test.
-- HILL CLIMBS' CORNERS (owner 11-23: "segmented corners, not smooth like other tracks"):
-  ?climbcurves (world/levels/climbcurves.ts) - the trace resampled every 2 m, fitted by Taubin
-  smoothing (100 pairs) with every point held within 0.75 m of its trace, then Catmull-Rom points
-  between (in place of ?spikesmooth's points through the trace). MEASURED (tools/scratch/
-  _bendrough.mjs, the course only: curvature change a 2 m step, p95; kinks over 2 deg/m): Spikes
-  Peak 1.53 / 115 (?spikesmooth) -> 0.83 / 17, largest shift 0.64 m; Shelsley 0.45 / 0 -> 0.23 /
-  0, largest 0.21 m; the circuits 0.44-0.49 / 0. The 17 left: 7 of Spikes Peak's tightest
-  hairpins (3515, 6070, 6486, 6607, 6880, 9505, 9838 m) - smoothing them more moves them past the
-  cap (cap not widened: the owner's call). The autopilot: Shelsley to the finish; Spikes Peak
-  6983 m in 7 min, no stop (?spikesmooth 5845, plain 7200). propcheck clean. Built; awaiting the
-  phone test.
 - SPIKES PEAK'S STONES (owner 11-23: "I can drive through the small stones now"; then on round223,
   solid ones: "small stones don't move when hit anymore?" - collidable AND movable): ?stonesolid
   reworked - the scenery stones (?spikestones) and the drops' boulders (?dropposts) are loose

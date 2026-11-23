@@ -53,9 +53,7 @@ export interface WoodedClimb {
   // the traced road (game m) and its rise above the start at each point
   road: Point[];
   rises: number[];
-  // the road fitted as curves (?climbcurves); the road out of sight and the woods across the map
-  // (?shelsleywoods)
-  curves: boolean;
+  // the road out of sight and the woods across the map (?shelsleywoods)
   woods: boolean;
   // the spectators' places (shelsleydress.ts shelsleyEdges; Shelsley's own when left out)
   crowds?: [number, number, number, number][];
@@ -67,7 +65,7 @@ export interface WoodedClimb {
  */
 export function buildShelsley(): Level {
   return buildWoodedClimb({ id: 'shelsley-squalls', name: 'Shelsley Squalls', road: SHELSLEY_ROAD,
-    rises: SHELSLEY_RISE, curves: FIX.climbcurves, woods: FIX.shelsleywoods });
+    rises: SHELSLEY_RISE, woods: FIX.shelsleywoods });
 }
 
 /**
@@ -77,9 +75,8 @@ export function buildShelsley(): Level {
  * @returns the level
  */
 export function buildWoodedClimb(climb: WoodedClimb): Level {
-  // (?climbcurves: the road fitted as curves from the trace - world/levels/climbcurves.ts)
-  const { road, rises } = climb.curves ? fitClimbRoad(climb.road, climb.rises)
-    : { road: climb.road, rises: climb.rises };
+  // (the road fitted as curves from the trace - world/levels/climbcurves.ts)
+  const { road, rises } = fitClimbRoad(climb.road, climb.rises);
   const count = road.length;
   const reach = climb.woods ? SHELSLEY_OUT_OF_SIGHT_M : 0;
   const stop = straightOn(road[count - 1], road[count - 2], reach || SHELSLEY_STOP_M);
