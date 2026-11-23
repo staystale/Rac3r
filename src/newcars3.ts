@@ -163,8 +163,32 @@ const NOVICE: RosterRow = {
   paint: '#c8102e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Volkswagen Golf II GTI 1.8 8v (1984-87) three-door, five-speed manual, FWD (auto-data.net): the
+// EV / DX 1.8 across the front, 112 PS (82 kW) at 5,500, 155 Nm at 3,100; 2,475 wheelbase, 1,680
+// wide, 3,985 long, tracks 1,427 / 1,422, Cd 0.34, 175/70 R13, 920 kg; 191 km/h, 0-100 9.7 s.
+// Conflicting: the top speed (autodata1 200 km/h), the weight (909-940 kg: 920 for the three-
+// door). EST: the torque's band, the 6,300 limit, the 020 box's ratios and the 3.67 final drive
+// (from memory), 1.9 m^2, 62 / 38, the CG, the tyres, the springs; no ABS, no traction control.
+const GULFMK2: RosterRow = {
+  id: 'gulf-mk2', name: 'Folksvagon Gulf GTEye Mk2', kind: 'gulfmk2', cls: 'road', sub: 'Hatch',
+  rimIn: 13,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.14, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 920, lf: 0.94, lr: 1.535, len: 3.985, wid: 1.68, trackWidth: 1.42,
+  tyreWidth: 0.175, wheelR: tyreR(175, 70, 13),
+  drive: 1.0, brakeBiasF: 0.7, caF: 72000, caR: 62000, mu: 1.02,
+  curve: realCurve({ idle: 850, low: 0.62, nm: 155, nmFrom: 3100, nmTo: 4000,
+    kw: 82, kwAt: 5500, redline: 6300 }),
+  redline: 6300, upshiftRpm: 6000, downshiftRpm: 2800, idleRpm: 850,
+  gears: [3.45, 2.12, 1.44, 1.13, 0.91], finalDrive: 3.67, dragC: dragOf(0.34, 1.9),
+  susF: 1.45, susZ: 0.4,
+  // Tornado Red; the black bumpers, arches and sills (the second colour); the grille's red
+  // stripe (the third)
+  paint: '#b8141e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 2's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
   ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : []),
   ...(FIX.civvicr ? [CIVVICR] : []), ...(FIX.truenoh ? [TRUENOH] : []),
-  ...(FIX.novice ? [NOVICE] : [])];
+  ...(FIX.novice ? [NOVICE] : []), ...(FIX.gulfmk2 ? [GULFMK2] : [])];

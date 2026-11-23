@@ -437,6 +437,63 @@ function paintNovice(spr: SpriteCtx): void {
   block(0, 5, 1, 2, CHR);
 }
 
+/**
+ * The Gulf GTEye Mk2's glasshouse: the near-upright tailgate glass, the long flat roof, the side
+ * glass ending at the wide C-pillar, the upright screen, the black mirrors.
+ * @param spr the painting context
+ */
+function gulfMk2Cabin(spr: SpriteCtx): void {
+  const { mid, roof2, trim, block, along } = spr;
+  const rearFrom = along(0.05), roofFrom = along(0.14), roofTo = along(0.55),
+    screenTo = along(0.64), cabinHalf = Math.round(mid * 0.72);
+  block(rearFrom - 1, mid - cabinHalf, 1, cabinHalf * 2 + 1, trim);
+  block(rearFrom, mid - cabinHalf + 1, roofFrom - rearFrom, cabinHalf * 2 - 1, GLASS);
+  block(rearFrom + 1, mid - cabinHalf + 3, 1, cabinHalf * 2 - 5, GLASS_HI);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  // the side glass from the wide C-pillar forward
+  const sideFrom = along(0.24);
+  block(sideFrom, mid - cabinHalf - 1, roofTo - sideFrom - 1, 1, GLASS);
+  block(sideFrom, mid + cabinHalf + 1, roofTo - sideFrom - 1, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + (x - roofTo) / (screenTo - roofTo));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 3, 2, 2, trim);
+  block(screenTo - 2, mid + cabinHalf + 2, 2, 2, trim);
+}
+
+/**
+ * FOLKSVAGON GULF GTEYE MK2 (Volkswagen Golf GTI Mk2 8v, 1984-87): the boxy three-door, the
+ * big black bumpers, arches and sills (the second colour), the GTI's twin round lamps each side
+ * and the grille's red stripe (the third colour), the near-upright tailgate, the wide tail lamps;
+ * shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintGulfMk2(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  planBody(spr, (x) => mid * novicePlan(x / (len - 1)));
+  block(along(0.08), 0, along(0.82), 1, trim);
+  block(along(0.08), wid - 1, along(0.82), 1, trim);
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  gulfMk2Cabin(spr);
+  // the bonnet's shut line, its two creases
+  block(along(0.66), 3, 1, wid - 6, INK);
+  for (const y of [mid - 4, mid + 4]) block(along(0.68), y, along(0.26), 1, SHINE);
+  // the twin round lamps each side, the grille between with its red stripe, the black bumper
+  for (const y of [2, 5, wid - 5, wid - 8]) block(len - 3, y, 2, 2, HEAD);
+  block(len - 2, 8, 1, wid - 16, MESH);
+  block(len - 3, 8, 1, wid - 16, third);
+  block(len - 1, 1, 1, wid - 2, trim);
+  // the black tail bumper, the wide tail lamps
+  block(0, 1, 1, wid - 2, trim);
+  for (const y of [2, wid - 7]) block(1, y, 2, 5, TAIL);
+  block(0, wid - 9, 1, 2, CHR);
+}
+
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
   ['em3-e46', { paint: paintEm3, bare: true }],
@@ -444,4 +501,5 @@ export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['civvic-fk8', { paint: paintCivvicr, bare: true }],
   ['truenoh-ae86', { paint: paintTruenoh, bare: true }],
   ['novice-gte', { paint: paintNovice, bare: true }],
+  ['gulf-mk2', { paint: paintGulfMk2, bare: true }],
 ];

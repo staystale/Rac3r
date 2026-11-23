@@ -115,6 +115,9 @@ const REAL_SIZE: Record<string, RealSize> = {
   // Nova GTE / GSi 1.6: 3.622 long, 1.535 wide, wheelbase 2.343, tracks 1.32 / 1.30 (auto-data);
   // 62 / 38 EST (a front-drive small hatch)
   'novice-gte': { len: 3.622, wid: 1.535, lf: 0.89, lr: 1.453, trackWidth: 1.31 },
+  // Golf GTI Mk2 8v: 3.985 long, 1.68 wide, wheelbase 2.475, tracks 1.427 / 1.422 (auto-data);
+  // 62 / 38 EST
+  'gulf-mk2': { len: 3.985, wid: 1.68, lf: 0.94, lr: 1.535, trackWidth: 1.42 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

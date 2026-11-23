@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'gulfmk2',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Folksvagon Gulf GTEye Mk2 (VW Golf GTI Mk2 8v), ROAD / Hatch',
+    where: 'Test link + &gulfmk2=1: TEST MODE, pick it in ROAD / Hatch',
+    try: 'Drive it: the boxy 80s hot hatch (~191 km/h, 0-100 ~9 s), front drive, no ABS; '
+      + 'crash it - its own parts come off. In the traffic at its real share (~1 in 34,000).',
+    wrong: 'It looks like the modern Gulf GTEye or another car, is far quicker or slower, or '
+      + 'loses wrong parts.',
+  },
+  {
     id: 'novice',
     added: '2026-11-23',
     name: 'Car batch 2: the Vaxhaul Novice (Vauxhall Nova GSi / GTE 1.6), ROAD / Hatch',

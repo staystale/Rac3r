@@ -685,6 +685,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs gulf-mk2 with GULFMK2=1; auto-data 191 km/h, 9.7 s)
+  "gulf-mk2": {
+    "topKph": 194,
+    "zeroTo100": 8.7,
+    "brake100": 47.9,
+    "gripG": 0.95,
+    "massKg": 920,
+    "drive": "FWD",
+    "aids": {
+      "abs": false,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

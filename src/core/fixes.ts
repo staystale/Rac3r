@@ -162,6 +162,9 @@ export const FIX = {
   // CAR BATCH 2: the Vaxhaul Novice (a Vauxhall Nova GTE / GSi 1.6), ROAD / Hatch, in the traffic
   // at its real share (newcars3.ts)
   novice: atLoad('novice'),
+  // CAR BATCH 2: the Folksvagon Gulf GTEye Mk2 (a VW Golf GTI Mk2 8v), ROAD / Hatch, in the
+  // traffic at its real share (newcars3.ts)
+  gulfmk2: atLoad('gulfmk2'),
   // TURBO LAG (owner-approved 11-23): a turbo engine's boost builds over its spool time after the
   // throttle opens, its torque capped meanwhile (physics/turbo.ts: the diesels and the turbos)
   turbolag: atLoad('turbolag'),

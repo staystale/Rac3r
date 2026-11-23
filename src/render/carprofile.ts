@@ -272,6 +272,10 @@ export const PROFILES: Record<string, CarProfile> = {
   // Nova three-door: the square hatch, the upright tailgate, the short bonnet (EST from photos)
   'novice-gte': { len: 3.622, waist: 0.9, glass: [0.06, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.06, 1.3], [0.12, 1.34], [0.5, 1.36], [0.64, 0.92], [0.95, 0.74], [1, 0.45]] },
+  // Golf Mk2 three-door: the near-upright tailgate, the long flat roof, the wide C-pillar, the
+  // short square bonnet (EST from photos)
+  'gulf-mk2': { len: 3.985, waist: 0.92, glass: [0.08, 0.64], roof: [[0, 0.55], [0.02, 0.96],
+    [0.08, 1.32], [0.14, 1.38], [0.52, 1.4], [0.64, 0.94], [0.95, 0.76], [1, 0.46]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)
