@@ -138,6 +138,9 @@ export const FIX = {
   // CAR BATCH 1: the Mershady Sprintah (a Mercedes Sprinter W906 313 CDI MWB high roof), ROAD /
   // Van, in the traffic at its real share of the vans (newcars2.ts)
   sprintah: atLoad('sprintah'),
+  // PERF (owner: "the AI doesn't need to worry about barriers as such"; every car, being exact):
+  // the wall clamps skipped while no wall is within the car's reach (world/reachfield.ts)
+  reachskip: atLoad('reachskip'),
   // SPIKES PEAK's drops as cliffs (render/dropcliff.ts; owner 11-22: "too distinct / not clearly
   // drops"), each its own: darkness and haze by depth below the road (in place of the steepness's
   // darkening); a light rock rim where the ground breaks away, a dark band below it; rock and scree
