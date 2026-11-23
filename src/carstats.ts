@@ -659,6 +659,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": true
     }
   },
+  // (measured alone: tools/carstats.mjs truenoh-ae86 with TRUENOH=1; FastestLaps 200 km/h, 8.5 s)
+  "truenoh-ae86": {
+    "topKph": 207,
+    "zeroTo100": 8.3,
+    "brake100": 45.9,
+    "gripG": 1.02,
+    "massKg": 970,
+    "drive": "RWD",
+    "aids": {
+      "abs": false,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

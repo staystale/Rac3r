@@ -293,10 +293,86 @@ function paintCivvicr(spr: SpriteCtx): void {
   for (const y of [mid - 2, mid, mid + 2]) block(-1, y, 1, 1, CHR);
 }
 
+/**
+ * The Truenoh AE86's plan, a half width at a share of its length (0 tail, 1 nose): the boxy
+ * liftback's square tail, the slim arches, the wedge nose.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function truenohPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.08, 0.26, 0.05), inside(share, 0.72, 0.88, 0.05));
+  const tail = share < 0.02 ? 0.9 + 0.1 * Math.sqrt(share / 0.02) : 1;
+  const nose = share > 0.92 ? 1 - 0.12 * ((share - 0.92) / 0.08) : 1;
+  return (0.95 + 0.05 * arch) * tail * nose;
+}
+
+/**
+ * The Truenoh's glasshouse: the long liftback glass to its small spoiler, the roof, the side
+ * glass, the screen, the black mirrors (the third colour).
+ * @param spr the painting context
+ */
+function truenohCabin(spr: SpriteCtx): void {
+  const { mid, roof2, third, trim, block, along } = spr;
+  const rearFrom = along(0.06), roofFrom = along(0.3), roofTo = along(0.5),
+    screenTo = along(0.62), cabinHalf = Math.round(mid * 0.7);
+  block(rearFrom - 2, mid - cabinHalf, 2, cabinHalf * 2 + 1, trim);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 2 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(rearFrom + 2, mid - cabinHalf + 3, 1, cabinHalf * 2 - 5, GLASS_HI);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.3);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, third);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, third);
+}
+
+/**
+ * TOYOTER TRUENOH AE86 (Toyota Sprinter Trueno GT-Apex, 1983-87): the boxy liftback, the long
+ * low bonnet with its two pop-up lids down, the slim grille slot, the panda's black lower body
+ * (the second colour: the bumpers and the sills), the long liftback glass and its small spoiler,
+ * the wide tail lamps across the black panel; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintTruenoh(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * truenohPlan(x / (len - 1)));
+  // the panda's black sills
+  block(along(0.08), 0, along(0.8), 1, trim);
+  block(along(0.08), wid - 1, along(0.8), 1, trim);
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  truenohCabin(spr);
+  // the pop-up lids down, their shut lines; the bonnet's crease
+  for (const y of [3, wid - 7]) {
+    block(along(0.82), y, along(0.1), 1, INK);
+    block(along(0.82), y + 4, along(0.1), 1, INK);
+  }
+  block(along(0.66), mid, along(0.24), 1, SHINE);
+  // the slim grille slot, the black bumper, the corner lamps
+  block(len - 2, mid - 5, 1, 11, INK);
+  block(len - 1, 2, 1, wid - 4, trim);
+  for (const y of [2, wid - 3]) block(len - 3, y, 2, 1, HEAD);
+  // the black tail panel with its wide lamps
+  block(0, 2, 2, wid - 4, trim);
+  for (const y of [2, wid - 7]) block(0, y, 2, 5, TAIL);
+  block(-1, wid - 6, 1, 2, CHR);
+}
+
 /** Batch 2's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
   ['em3-e46', { paint: paintEm3, bare: true }],
   ['lanced-evo6', { paint: paintLanced, bare: true }],
   ['civvic-fk8', { paint: paintCivvicr, bare: true }],
+  ['truenoh-ae86', { paint: paintTruenoh, bare: true }],
 ];

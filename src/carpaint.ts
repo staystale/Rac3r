@@ -64,6 +64,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'em3-e46': { third: '#9aa0a8' },
   'lanced-evo6': { third: '#16181d' },
   'civvic-fk8': { third: '#d8102e' },
+  'truenoh-ae86': { third: '#16181d' },
   'tesla-m3': { third: '#16181d' },
   ts010: { third: '#16181d' },
   'rebelion-r13': { third: '#c8342a' },
@@ -136,6 +137,7 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'em3-e46': { wF: 0.225, wR: 0.255, dia: 0.661, rim: 0.457 },   // 225/45 R18, 255/40 R18
   'lanced-evo6': { wF: 0.225, wR: 0.225, dia: 0.634, rim: 0.432 },   // 225/45 R17
   'civvic-fk8': { wF: 0.245, wR: 0.245, dia: 0.655, rim: 0.508 },   // 245/30 R20
+  'truenoh-ae86': { wF: 0.185, wR: 0.185, dia: 0.578, rim: 0.356 },   // EST 185/60 R14
   'tesla-m3': { wF: 0.235, wR: 0.235, dia: 0.669, rim: 0.457 },   // EST 235/45 R18
   'cleo-rs200': { wF: 0.215, wR: 0.215, dia: 0.625, rim: 0.432 },   // 215/45 R17
   ts010: { wF: 0.29, wR: 0.355, dia: 0.71, rim: 0.457 },   // EST 290/640-17, 355/710-18

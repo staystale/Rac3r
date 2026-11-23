@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'truenoh',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Toyoter Truenoh AE86 (Toyota Sprinter Trueno GT-Apex), ROAD / Sports',
+    where: 'Test link + &truenoh=1: TEST MODE, pick it in ROAD / Sports',
+    try: 'Drive it: a light, revvy rear-drive liftback (~200 km/h, 0-100 ~8.5 s) that slides '
+      + 'easily; crash it - its own parts come off. At its real share it all but never shows in '
+      + 'the traffic (~1 vehicle in 4 million).',
+    wrong: 'It looks like the Corolla BTCC or another car, is far quicker or slower, snaps round, '
+      + 'or loses wrong parts.',
+  },
+  {
     id: 'civvicr',
     added: '2026-11-23',
     name: 'Car batch 2: the Honder Civvic Type Arr (Honda Civic Type R FK8), ROAD / Hatch',

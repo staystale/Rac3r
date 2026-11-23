@@ -81,6 +81,11 @@ const LANCEDS = FIX.lanced ? 0.0022 : 0;
 // ?civvicr: every Civic Type R (all generations: the FK8 not split out), 16,490 licensed (2025
 // Q4, the same; 7,814 more SORN) - 0.05 % of cars, 0.0060; off the generic hatch.
 const CIVVICRS = FIX.civvicr ? 0.006 : 0;
+// ?truenoh: the register has no AE86 split (every Corolla 149,907); its Japanese name "Sprinter"
+// has 10 licensed (2025 Q4, the same) - 0.0000036, about 1 vehicle in 4 million: at its real
+// share it all but never shows (the owner: rare classics at their real share); off the rear-drive
+// hatch.
+const TRUENOHS = FIX.truenoh ? 0.0000036 : 0;
 // Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
 // buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
 // tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
@@ -121,7 +126,7 @@ export const VEH: [string, number][] = [
   ['saloon-rwd', 3 - EM3S - LANCEDS],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS],
   ['mini-fwd', 1.5],
-  ['hatch-rwd', 1 - MXFIVERS], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
+  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
   ['defunder-110', DEFUNDERS], ['focust-st', 0.37], ['routemonster', 0.07],
   ['transfit-lwb', vanWeight(VAN_PART.lwb)], ['transfit-swb', vanWeight(VAN_PART.swb)],
@@ -142,6 +147,7 @@ export const VEH: [string, number][] = [
   ...(FIX.em3 ? [['em3-e46', EM3S] as [string, number]] : []),
   ...(FIX.lanced ? [['lanced-evo6', LANCEDS] as [string, number]] : []),
   ...(FIX.civvicr ? [['civvic-fk8', CIVVICRS] as [string, number]] : []),
+  ...(FIX.truenoh ? [['truenoh-ae86', TRUENOHS] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
