@@ -164,6 +164,9 @@ export const FIX = {
   droplip: atLoad('droplip'),
   dropstreaks: atLoad('dropstreaks'),
   dropposts: atLoad('dropposts'),
+  // a reset only ever back onto road the car has driven this lap (game/drivenspot.ts; owner 11-23:
+  // never onto the bit a cut reached, never the other road at a crossing)
+  resetdriven: atLoad('resetdriven'),
   // the climb's steep ground drawn with soft, wobbling edges, nearby patches run together (owner
   // 11-22: "smoother but random edges ... one section or a smooth blend"; render/shadeblend.ts)
   dropblend: atLoad('dropblend'),

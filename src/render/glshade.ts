@@ -235,7 +235,8 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   const span = cells + 2 * border;
   const { rgba, rims } = shadeCells(span, minX - border * cell, minY - border * cell, climb,
     blend);
-  const drawn = blend ? blurCells(rgba, span) : rgba;
+  // (two passes: a softer, rounder spread than one box)
+  const drawn = blend ? blurCells(blurCells(rgba, span), span) : rgba;
   // (the rims laid over the blur, crisp)
   if (rims) layRims(drawn, rims);
   for (let row = 0; row < cells; row++) for (let col = 0; col < cells; col++) {

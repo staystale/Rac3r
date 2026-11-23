@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'resetdriven',
+    added: '2026-11-23',
+    name: 'RESET only back onto road you have driven this lap - never ahead, never the other leg',
+    where: 'Test link + &resetdriven=1: Nitrous Nook (RALLYCROSS), Crossover Cross, Thruston',
+    try: 'Cut across the infield and RESET; RESET on and under the crossover, at the jump crossing '
+      + 'on the ground, and on the joker.',
+    wrong: 'Put on the bit you cut to, on the other leg of a crossing, or behind by far too much.',
+  },
+  {
     id: 'limiters',
     added: '2026-11-23',
     name: 'Speed limiters: the cars their makers limit stop at their real top speed',

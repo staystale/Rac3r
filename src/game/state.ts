@@ -2,6 +2,7 @@
 //   game: the world object every module reads (filled in by main.ts)
 //   shared: the module-level variables of main.ts that more than one module reads or writes
 //     (settings, renderer, hud, mode, started, acc ...), assigned in main.ts in boot order
+import type { DrivenRecord } from './drivenspot.ts';
 import type { PitBox } from '../world/pitlane.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { Car, CarInput } from '../vehicle.ts';
@@ -50,6 +51,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   _origin?: number;   // a split start's car: its own line, road m (its laps count from it)
   _lastQ?: number;   // its distance round the track last step
   _lastOn?: { dist: number; off: number };   // where it was last on the road
+  _driven?: DrivenRecord | null;   // ?resetdriven: its record, driven only (game/drivenspot.ts)
   _cut?: CutRun | null;   // a track cut in progress
   _cuts?: number; _cutLog?: number[][];   // track cuts taken; their log (tools)
   _dmgResets?: number;   // resets for damage

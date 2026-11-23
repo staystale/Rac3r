@@ -2,6 +2,7 @@
 import { aiFuel, fuelOn, fuelStep } from './fuel.ts';
 import { coolDown } from './cooldown.ts';
 import { hazardsAfterReset } from './resethazard.ts';
+import { restartDriven } from './drivenspot.ts';
 import { hwLevel } from './state.ts';
 import { step, reset, assertFinite } from '../vehicle.ts';
 import { hwPutBack } from '../highwayrace.ts';
@@ -73,6 +74,7 @@ export function aiReset(entry: HurtEntry, behind = false) {
     const point = onTrack(sub, dist, side * sub.width / 2, {});
     reset(car, point.x, point.y, point.rot - side * ang);
     car._lastOn = { dist: dist, off: side * (sub.width / 2 - 0.5) };
+    restartDriven(car, dist, side * (sub.width / 2 - 0.5));
   } else {
     const nearest = trackSpotOf(sub, car.x, car.y, car)!;   // a circuit has points
     reset(car, nearest.x, nearest.y, nearest.heading);

@@ -15,6 +15,8 @@ import { repair, resetBill } from '../damage.ts';
 import { SPAWN, LEVEL } from "../world/state.ts";
 import { nearestPointIndex } from "./nearestpoint.ts";
 import { atGradeCrossing } from "../world/gradecross.ts";
+import { drivenFrom, noteDriven, restartDriven } from "./drivenspot.ts";
+import { FIX } from "../core/fixes.ts";
 import { clearWear } from "../world/wear.ts";
 import { startWeather } from "../world/weather.ts";
 import { resetTrackside } from "../world/barriers.ts";
@@ -25,7 +27,7 @@ import { onTrack } from "../world/tyrewall.ts";
 import { clearOfUnder, trackSpotOf } from "../world/trackunder.ts";
 import { jokerLane, lanePose, laneSpot } from "../world/joker.ts";
 import {
-  FREE_STEP_M, firstFree, lapStepBack, notAheadOf, respawnBehind,
+  FREE_STEP_M, firstFree, lapStepBack, respawnBehind,
 } from './resetspot.ts';
 import { useRigPose } from './resetspot.ts';
 import { pitResetSpot, resetPitStop } from './pitstop.ts';
@@ -128,6 +130,10 @@ export function updateRecoveryTracking(car: GameCar, dt: number) {
     if (shared.lapState.started) {
       shared.lapState.lapTime += dt;
     }
+    // (?resetdriven: the reset's record moved only by driving - game/drivenspot.ts; stepped here
+    // too, in free driving with no race order to step it)
+    noteDriven(LEVEL, LEVEL.subtrack!, car);
+    if (FIX.resetdriven && car._lastOn) shared.lastOnTrack = { ...car._lastOn };
   }
 }
 
@@ -252,7 +258,7 @@ function resetOnCircuit(place: PlaceCar) {
   }
   if (!rec) return false;
   // never ahead of where the car is now
-  if (!pitSpot) rec = notAheadOf(sub, rec, game.car);
+  if (!pitSpot) rec = drivenFrom(LEVEL, sub, rec, game.car);
   const side = Math.sign(rec.off) || (Math.random() < 0.5 ? -1 : 1);
   let dist = clearOfUnder(sub, (rec.dist - RESET_BACK + sub.totalDist) % sub.totalDist);
   const ang = (RESET_ANG[0] + Math.random() * (RESET_ANG[1] - RESET_ANG[0])) * Math.PI / 180;
@@ -274,6 +280,7 @@ function resetOnCircuit(place: PlaceCar) {
   if (rig) placeTrailer(game.car as Tractor, circuitTrailer(game.car, sub, across,
     { x: point.x, y: point.y, heading: point.rot }, dist));
   shared.lastOnTrack = { dist: dist, off: side * (sub.width / 2 - 0.5) };
+  restartDriven(game.car, dist, side * (sub.width / 2 - 0.5));
   if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
   return true;
 }
@@ -559,6 +566,7 @@ function restartNow() {
     shared.renderer.flyIn();
   shared.trackProgress = 0;
   shared.lastOnTrack = null;
+  game.car._driven = null;
   resetRace(game);
   resetStage(game);
   shared.breadcrumbs.length = 0;
