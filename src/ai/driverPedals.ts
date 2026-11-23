@@ -5,6 +5,7 @@ import { steerAim, profileSpeed } from "./driverSteps.ts";
 import type { AiCar } from "./types.ts";
 import type { RejoinAim } from "./rejoin.ts";
 import { footThrottle } from "./driverFoot.ts";
+import { exitThrottle } from "./exitthrottle.ts";
 import { spinSteer } from "./driverSlide.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { FIX } from "../core/fixes.ts";
@@ -184,6 +185,8 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     followCap <= targetSpeed + 0.01);
   // the foot feathers the wheelspin (by skill; held near the peak on grippy ground)
   throttle = footThrottle(drv, car, speed, throttle, dt, drifting || thrForce);
+  // (?aiexit: within the grip circle the turn leaves - ai/exitthrottle.ts)
+  throttle = exitThrottle(car, speed, throttle, drifting || thrForce);
   // HANDBRAKE TURNS (requirement: they should also use handbrake and drift and stuff): into a
   // HAIRPIN (apex R < HB_R) before the apex, a big turn still ahead (> HB_TURN rad) and
   // moving -> one pull of HB_T s per hairpin, off the throttle, full lock that way: the rear

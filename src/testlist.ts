@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'aispeed',
+    added: '2026-11-23',
+    name: 'AI rework A + C: faster AI through hairpins, the throttle eased on the exit',
+    where: 'Test link + &aispeed=1&aiexit=1 (each works alone too): a race VS AI, a twisty '
+      + 'circuit (Moanaco, Oulton Pork, Brands Snatch)',
+    try: 'Follow the AI through the hairpins: they carry more speed in and power out as the '
+      + 'wheel straightens. Compare a race with the link as before.',
+    wrong: 'AI spinning or sliding wide on hairpin exits, piling up in the first corners, or '
+      + 'slower than before.',
+  },
+  {
     id: 'shelsleywoods',
     added: '2026-11-23',
     name: 'SHELSLEY SQUALLS: woods across the whole map; the road on out of sight at both ends',

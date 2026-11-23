@@ -22,6 +22,7 @@ import { BARRIER_HALF } from "../world/barriers.ts";
 import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
 import { flowBranch } from "./branchline.ts";
+import { FIX } from "../core/fixes.ts";
 import type { Level, Lane } from "../world/types.ts";
 import type {
   AiCar, Branches, CarStat, Corner, LinePoint, Path, PathPoint, RacingLine, SpeedProfile,
@@ -53,6 +54,14 @@ const KERB_LINE_M = 0.6;
 // m: hairpins get less of the grip, kC x R / (R + R_TIGHT)
 // (Slidden's R 10 hairpin: full lock, still wide)
 const R_TIGHT = 6;
+// THE AI REWORK, A (?aispeed, owner-approved 11-23: faster corners): 2 m, not 6 - the plan took
+// an R 11 hairpin at 0.88 x 11 / 17 = 57 % of the car's grip, an R 25 one at 71 %. MEASURED 11-23
+// (aifieldcheck, 8 circuits x hatch / F1 x 3 seeds, Realish, 6 cars): laps 0.8 % quicker,
+// incidents 486 -> 548 (car-to-car hits 82 -> 49, solo spins / well off / put-backs up).
+// TRIED, DROPPED: 0.95 of the grip (not 0.88) - incidents 641, the F1 at Naffcar 43 -> 137 and
+// 26 % slower; 0.85 of the braking grip (not 0.70) - incidents 961; the downforce counted at the
+// corner's own speed - the F1 at Thruston 0 -> 61 put-backs (tools/scratch/_aidiag.mjs).
+const R_TIGHT_TRUE = 2;
 // m from an object on the road to the racing line (car half width 0.9 + tracking error)
 const OBST_LINE = 1.6;
 // m: a loose object closer than r + this to my lateral target is in the way (half a car + margin)
@@ -612,8 +621,9 @@ export function profileOf(
   for (let i = 0; i < count; i++) {
     const radius = pts[i].R;
     // (committed off tarmac - COMMIT_K)
+    const tight = FIX.aispeed ? R_TIGHT_TRUE : R_TIGHT;
     speed[i] = Math.min(95, Math.sqrt(
-      kCorner * commitOf(pts[i].mu, spec) * (radius / (radius + R_TIGHT)) * pts[i].mu * gripG
+      kCorner * commitOf(pts[i].mu, spec) * (radius / (radius + tight)) * pts[i].mu * gripG
         * GRAVITY * radius,
     ));
   }

@@ -868,7 +868,15 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   SPIKES PEAK's patches round one corner blended into one, no rim; Shelsley: woods across the map, the
   road running on past the start and finish. NEXT AI REWORK, plan first: too slow through sharp corners,
   braking / steering on straights at nothing, overshooting sharp hairpins; the beached cars at Ste
-  Devote; the SUVs' incidents.
+  Devote; the SUVs' incidents. BUILT (Worker A, approved plan E -> A+B -> C -> D -> F/G -> H): E
+  ?beached; A ?aispeed (the plan's tight-corner factor 2 m, not 6) and C ?aiexit (the throttle
+  within the grip circle on the exit), on the phone together. aifieldcheck (8 circuits x hatch / F1
+  x 3 seeds, Realish): A+C laps median 1.0 % quicker (9 of 16 quicker, 5 slower), incidents 486 ->
+  497 (car-to-car hits 82 -> 55, spins 102 -> 86, put-backs 40 -> 64), off-road +9 %. DROPPED,
+  measured worse: 0.95 of the cornering grip (incidents 641), B - 0.85 of the braking grip
+  (incidents 961), the downforce counted in the plan (the F1 at Thruston 0 -> 61 put-backs). The
+  early braking was the plan's 0.70 braking curve followed exactly (no other trigger); D next:
+  the pedals hunt (alone: brake / throttle both pressed ~10 % of the time, ~70 flips a minute).
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 
