@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'pitmouth',
+    added: '2026-11-23',
+    name: 'Pit lanes: every pit entrance and exit joins the track (no grass patch between)',
+    where: 'Test link + &pitmouth=1&pitstops=1: a race over 3 laps at Le Manky, Moanaco, Spa, '
+      + 'Dieatona, Sillystone National, Anglesleazy National (and any other pit venue)',
+    try: 'Drive into the pit lane and back out at each: both mouths paved into the road, '
+      + 'nothing across them, the AI using them too. Moanaco: the footbridge pillar off the lane.',
+    wrong: 'Grass, a wall or a prop at a mouth, a car stuck or bumping at the join, or the AI '
+      + 'missing the lane. (Cadwallop Club, Snotterton 100, Anglesleazy Club: no pit stops now.)',
+  },
+  {
     id: 'truenoh',
     added: '2026-11-23',
     name: 'Car batch 2: the Toyoter Truenoh AE86 (Toyota Sprinter Trueno GT-Apex), ROAD / Sports',

@@ -3,6 +3,7 @@
 // to the road, and the painted lines - the fast / working lane divider and the solid entry and
 // exit lines along the track's edge.
 import { alongTrack } from "./barriers.ts";
+import { FIX } from "../core/fixes.ts";
 import { SURFACES } from "./surfaces.ts";
 import { querySubtrack } from "./tyrewall.ts";
 import { HALF_ROAD, centreAt, centreBetween, distToLine, nearestLoop, resample, smoothLine }
@@ -145,9 +146,11 @@ function easedLane(sub: Subtrack, dense: Point[], lost: boolean[],
     if (lost[from]) { from++; continue; }
     let until = from;
     while (until < dense.length && !lost[until]) until++;
-    // eased and held to the clearance in turn (easing alone pulled it in where the ramp tops out)
+    // eased and held to the clearance in turn (easing alone pulled it in where the ramp tops out);
+    // ?pitmouth: and at a merging end pulled onto the road (joinCap)
     const hold = (pts: Point[]) => pts.map(([along, off], i): Point =>
-      [along, out * Math.max(out * off, clearance(from + i, along))]);
+      [along, out * Math.max(joinCap(fromMerge(from + i) * 2, out * off),
+        clearance(from + i, along))]);
     let measuredEased = hold(measured.slice(from, until));
     for (let round = 0; round < PIT_EASE_ROUNDS; round++)
       measuredEased = hold(smoothLine(measuredEased, PIT_EASE_REACH, 1, true));
@@ -158,6 +161,48 @@ function easedLane(sub: Subtrack, dense: Point[], lost: boolean[],
     from = until;
   }
   return eased;
+}
+
+/**
+ * ?pitmouth (owner 11-23: "the pit lane doesn't link up with the actual track - a grass patch in
+ * between"): a merging end's offset from the road's middle capped so the lane's middle reaches
+ * the road's edge (half the lane on the road: its mouth paved into it), eased out over
+ * PIT_MERGE_M - where the mapped lane ends wide of the game's road, its mouth stopped short of it
+ * (MEASURED, tools/scratch/_pitmouths.mjs: Le Manky's entry 6.6 m of grass, Moanaco's exit 2.2 m).
+ * @param metres m from the nearer merging end
+ * @param offset the lane's offset out from the road's middle, m
+ * @returns the offset, capped
+ */
+function joinCap(metres: number, offset: number): number {
+  if (!FIX.pitmouth || offset <= HALF_ROAD) return offset;
+  const frac = Math.min(1, metres / PIT_MERGE_M), ease = frac * frac * (3 - 2 * frac);
+  return HALF_ROAD + (offset - HALF_ROAD) * ease;
+}
+
+// m: a bridge's pillar's reach (its 1.6 x 3 m box's half diagonal) and the gap it keeps off a
+// pit lane's edge; the widest span it is widened to
+const PILLAR_REACH_M = 1.7, PILLAR_GAP_M = 1, SPAN_MAX_M = 110;
+
+/**
+ * ?pitmouth: a bridge's span widened until both its pillars (at half the span either side of its
+ * middle, along its line) stand clear of every pit lane. MEASURED (tools/scratch/_pitmouths.mjs):
+ * a Moanaco footbridge's pillar stood 3.7 m from the pit entry's middle - in the lane.
+ * @param pitPts the pit lanes' lines
+ * @param centre the bridge's middle
+ * @param head its line's direction, radians
+ * @param span its span as placed, m
+ * @returns the span, m
+ */
+export function spanClearOfPits(pitPts: Point[][], centre: { x: number; y: number }, head: number,
+  span: number): number {
+  const reach = PIT_W / 2 + PILLAR_REACH_M + PILLAR_GAP_M;
+  const pillarAt = (wide: number, side: number): [number, number] =>
+    [centre.x + Math.cos(head) * side * wide / 2, centre.y + Math.sin(head) * side * wide / 2];
+  const clear = (wide: number) => [-1, 1].every((side) => pitPts.every((pts) =>
+    distToLine(pts, ...pillarAt(wide, side)) > reach));
+  let wide = span;
+  while (!clear(wide) && wide < SPAN_MAX_M) wide += 1;
+  return wide;
 }
 
 /**
