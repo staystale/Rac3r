@@ -59,6 +59,31 @@ const EM3: RosterRow = {
   paint: '#2f6db5', trim: '#1c1d22', glass: '#2a2f38', rim: '#b8bcc4',
 };
 
+// Mitsubishi Lancer Evolution VI GSR (1999-2001) 2.0 turbo 280 PS, five-speed manual, AWD
+// (auto-data.net, autoevolution): the 4G63T four across the front, 206 kW at 6,500, 373 Nm at
+// 2,750, 1,360 kg (auto-data; AutoData24 1,280); 250 km/h, 0-100 4.9 s; 4,350 x 1,770, wheelbase
+// 2,510, track 1,510 / 1,505, 225/45 R17. EST: the torque's band (2,750-4,500) and low end, the
+// 7,500 limit, the ratios and final drive (the GSR's, from memory), Cd 0.33 x 2.0 m^2, the
+// centre's 50 / 50 drive and 60 / 40 weight, the CG, the tyres, the springs; ABS, no stability
+// control (its AYC rear diff not modelled: no new mechanic). Its turbo in physics/turbo.ts.
+// MEASURED (tools/carstats.mjs): 258 km/h (no limiter), 0-100 4.9 s, 100-0 38.9 m, 1.10 g.
+const LANCED: RosterRow = {
+  id: 'lanced-evo6', name: 'Mitsubushy Lanced Evo VI', kind: 'lanced', cls: 'road', sub: 'Saloon',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.13, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1360, lf: 1.004, lr: 1.506, len: 4.35, wid: 1.77, trackWidth: 1.51,
+  tyreWidth: 0.225, wheelR: tyreR(225, 45, 17),
+  drive: 0.5, brakeBiasF: 0.66, caF: 110000, caR: 105000, mu: 1.22,
+  curve: realCurve({ idle: 850, low: 0.5, nm: 373, nmFrom: 2750, nmTo: 4500,
+    kw: 206, kwAt: 6500, redline: 7500 }),
+  redline: 7500, upshiftRpm: 7200, downshiftRpm: 3200, idleRpm: 850,
+  gears: [2.785, 1.95, 1.407, 1.031, 0.761], finalDrive: 4.529, dragC: dragOf(0.33, 2.0),
+  susF: 1.55, susZ: 0.38,
+  // Scotia White, the roof in the paint, its black mirrors and wing pillars (the second colour)
+  paint: '#f2f2ee', trim: '#1c1d22', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 2's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
-  ...(FIX.em3 ? [EM3] : [])];
+  ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : [])];

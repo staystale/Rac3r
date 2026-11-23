@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'lanced',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Mitsubushy Lanced Evo VI (Lancer Evolution VI GSR), ROAD / Saloon',
+    where: 'Test link + &lanced=1: TEST MODE, pick it in ROAD / Saloon; the highway (traffic)',
+    try: 'Drive it: a four-wheel-drive turbo saloon (0-100 ~4.9 s), hooked up out of corners; '
+      + 'crash it - its own parts come off. Very rare in traffic (~1 vehicle in 6,700).',
+    wrong: 'It looks like the Subaroo WRZ or another car, is far quicker or slower, loses wrong '
+      + 'parts, or never shows up in long traffic runs.',
+  },
+  {
     id: 'em3',
     added: '2026-11-23',
     name: 'Car batch 2: the BMV Em3 (BMW M3 E46 coupe), ROAD / Sports',

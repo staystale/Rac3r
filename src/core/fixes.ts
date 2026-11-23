@@ -144,6 +144,9 @@ export const FIX = {
   // CAR BATCH 2: the BMV Em3 (a BMW M3 E46 coupe), ROAD / Sports, in the traffic at its real share
   // (newcars3.ts)
   em3: atLoad('em3'),
+  // CAR BATCH 2: the Mitsubushy Lanced Evo VI (a Mitsubishi Lancer Evolution VI GSR), ROAD /
+  // Saloon, in the traffic at its real share (newcars3.ts)
+  lanced: atLoad('lanced'),
   // TURBO LAG (owner-approved 11-23): a turbo engine's boost builds over its spool time after the
   // throttle opens, its torque capped meanwhile (physics/turbo.ts: the diesels and the turbos)
   turbolag: atLoad('turbolag'),

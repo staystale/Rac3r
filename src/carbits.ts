@@ -197,6 +197,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'mxfiver-na': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'black' } },
   // Em3 E46: the coupe's two long doors, the body-coloured M mirrors on the rim
   'em3-e46': { doors: TWO_DOORS, mirrors: { at: 0.62, rim: true, col: 'paint' } },
+  // Lanced Evo VI: the saloon's four doors, the black mirrors on the rim
+  'lanced-evo6': { doors: FOUR_DOORS, mirrors: { at: 0.63, rim: true, col: 'black' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -439,6 +441,10 @@ export const CAR_BITS: Record<string, CarBits> = {
   // the front, the radiator in the nose
   'strange-l322': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
+  // Lanced Evo VI: the one big pipe on the right, the vented bonnet, the boot lid under its wing,
+  // the 4G63T across the front
+  'lanced-evo6': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Em3 S54: the quad pipes (two each side), the bonnet with its power dome, the boot lid, the
   // straight six along the front (RWD)
   'em3-e46': { pipes: 4, pipesAt: 'sides', front: 'bonnet', rear: 'boot', engine: 'front',

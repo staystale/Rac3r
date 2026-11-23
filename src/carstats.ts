@@ -633,6 +633,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": true
     }
   },
+  // (measured alone: tools/carstats.mjs lanced-evo6 with LANCED=1; real 250 km/h, 0-100 4.9 s)
+  "lanced-evo6": {
+    "topKph": 258,
+    "zeroTo100": 4.9,
+    "brake100": 38.9,
+    "gripG": 1.1,
+    "massKg": 1360,
+    "drive": "4WD",
+    "aids": {
+      "abs": true,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

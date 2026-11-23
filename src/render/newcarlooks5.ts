@@ -149,8 +149,78 @@ function paintEm3(spr: SpriteCtx): void {
   for (const y of [1, wid - 6]) block(0, y, 2, 5, TAIL);
 }
 
+/**
+ * The Lanced Evo VI's plan, a half width at a share of its length (0 tail, 1 nose): the boxy
+ * saloon's square tail, the box-flared arches, the wide nose of its big bumper.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function lancedPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.08, 0.27, 0.04), inside(share, 0.7, 0.88, 0.04));
+  const tail = share < 0.02 ? 0.9 + 0.1 * Math.sqrt(share / 0.02) : 1;
+  const nose = share > 0.93 ? Math.sqrt(1 - 0.45 * ((share - 0.93) / 0.07) ** 2) : 1;
+  return (0.93 + 0.07 * arch) * tail * nose;
+}
+
+/**
+ * The Lanced's glasshouse: the rear screen, the roof (the second colour is the paint's), the side
+ * glass, the screen, the black mirrors (the third colour).
+ * @param spr the painting context
+ */
+function lancedCabin(spr: SpriteCtx): void {
+  const { mid, roof2, third, block, along } = spr;
+  const rearFrom = along(0.18), roofFrom = along(0.26), roofTo = along(0.52),
+    screenTo = along(0.66), cabinHalf = Math.round(mid * 0.7);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 2 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.28);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, third);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, third);
+}
+
+/**
+ * MITSUBUSHY LANCED EVO VI (Mitsubishi Lancer Evolution VI GSR, 1999-2001): the box-flared saloon,
+ * the tall twin-plane wing across the boot (the second colour's pillars), the bonnet's vents, the
+ * big bumper's offset intakes, the headlamps, the tail lamps; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintLanced(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * lancedPlan(x / (len - 1)));
+  block(along(0.03), 3, along(0.92), 1, SHINE);
+  block(along(0.03), wid - 4, along(0.92), 1, SHADE);
+  lancedCabin(spr);
+  // the bonnet's vents, its crease
+  for (const y of [mid - 4, mid + 2]) block(along(0.76), y, along(0.06), 2, INK);
+  block(along(0.7), mid, along(0.2), 1, SHINE);
+  // the headlamps, the big bumper's intakes (offset: the plate to one side)
+  for (const y of [2, wid - 5]) block(len - 5, y, 3, 3, HEAD);
+  block(len - 2, mid - 5, 2, 6, INK);
+  block(len - 1, mid - 4, 1, 4, MESH);
+  block(len - 2, mid + 3, 2, 3, INK);
+  // the twin-plane wing across the boot on its pillars, the tail lamps
+  block(along(0.05), 2, 2, wid - 4, trim);
+  block(along(0.05), 2, 2, wid - 4, SHADE_SOFT);
+  for (const y of [3, wid - 5]) block(along(0.03), y, along(0.06), 2, trim);
+  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
+  block(-1, wid - 7, 1, 2, CHR);
+}
+
 /** Batch 2's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
   ['em3-e46', { paint: paintEm3, bare: true }],
+  ['lanced-evo6', { paint: paintLanced, bare: true }],
 ];
