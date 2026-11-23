@@ -16,7 +16,7 @@ import { REACH } from '../../highway/gorge.ts';
 import { STEP } from '../../highway/presets.ts';
 import { SPIKES_ROAD, SPIKES_RISE } from './venues/spikes.ts';
 import { SPIKES5_ROAD, SPIKES5_RISE } from './venues/spikes5.ts';
-import { spikeStones, spikeRocks } from './spikesdress.ts';
+import { spikeDropPosts, spikeStones, spikeRocks } from './spikesdress.ts';
 import { FIX } from '../../core/fixes.ts';
 import type { Level, Point } from '../types.ts';
 
@@ -166,6 +166,10 @@ export function buildSpikes(): Level {
   // (?spikemarks: the two-way road's centre line, as the highway's twisty road: render/road.ts)
   if (FIX.spikemarks) sub.laneDash = [0];
   const props = FIX.spikestones ? spikeStones(sub, stopEnd) : [];
+  // (?dropposts: posts and boulders along the drops' edges - spikesdress.ts)
+  const marks = FIX.dropposts && drop ? spikeDropPosts(sub, finish, (dist, offset) => drop(dist
+    > stopEnd ? dist - sub.totalDist : dist, offset, sub.width / 2)) : { posts: [], boulders: [] };
+  props.push(...marks.boulders);
   const rise = riseAlong(courseDists, stopEnd, rises);
   // (the drops' looks: the nearest road's height and how far past its edge - render/droplooks.ts)
   const roadRiseAt = (x: number, y: number) => {
@@ -185,7 +189,8 @@ export function buildSpikes(): Level {
     climb: (dist: number, x: number, y: number, outM: number) => hill(dist > stopEnd
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
-    cones: FIX.spikerocks ? spikeRocks(sub, finish) : [], props, barriers: [], solids: [],
+    cones: [...(FIX.spikerocks ? spikeRocks(sub, finish) : []), ...marks.posts], props,
+    barriers: [], solids: [],
     lanes: [],
     stage: { finish }, roadRiseAt,
     ...(drop ? { roadside: (dist: number, offset: number, halfWidth: number) => drop(dist

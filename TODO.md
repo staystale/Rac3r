@@ -636,23 +636,48 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
   RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
   painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
-- SPIKES PEAK's FRAME RATE (foreman 11-22, measure first; owner: "if it helps"). FOUND
-  (tools/scratch/_spikesperf.mjs: the stage driven solo 1500 frames, the laptop at full CPU, per
-  frame the game's work, sim steps and shade chunks, a CPU profile; against Sweaty Lamb): no hitch
-  of its own - the photo tool's LOW 12-14 was its jump building every chunk in view at once (now
-  reported apart, tools/scratch/_spikeslook.mjs) - but ~3 ms a frame more steady work than Sweaty
-  Lamb (median 7.1-9.4 against 4.3-5.3 ms). BUILT: ?hillcursor (highway/hillground.ts layNewRoad:
-  the hillside laid from a kept cursor - it scanned the whole road on every height asked) and
-  ?recoverwin (game/nearestpoint.ts: the recovery tracking's nearest track point through a grid -
-  it scanned every point each sim step). SAME OUTPUT: ?hillcursor's heights as driven, 25,676 of
-  them, the same hash both ways; ?recoverwin the same point as the scan at 4000 places on each of
-  six levels. MEASURED, alternated (base, cursor, recover, corner, twice; work median / p99 ms):
-  base 9.4 / 25.3 and 7.1 / 16.1; hillcursor 6.6 / 23.6 and 5.3 / 14.3, layNewRoad gone from the
-  profile and the shade's build time halved (1371-1720 -> 587-662 ms a run: its heights asked the
-  hillside); recoverwin 6.7 / 16.9 and 6.3 / 16.5, updateRecoveryTracking (0.5-1.0 ms a frame) gone
-  from the profile. DROPPED: ?shadecorner (the drop looks' road read once per chunk corner) - the
-  same pixels, no gain (6.9 / 18.4 and 6.9 / 15.8; the shade time the base's). AWAITING THE PHONE
-  TEST.
+- NITROUS NOOK (owner 11-22: the real gap jump over the track with the "on the bridge" rule for the
+  cars under it, ~1.3 km, ~half dirt, banked dirt turns, the joker round one banked turn, floodlit,
+  under RALLYCROSS): FIRST LAYOUT written on the laptop (PC mode, unverified) behind ?nitrousnook -
+  tools/scratch/_nitrousdata.mjs (L.A. Lively's generator laid again; the venue file a placeholder
+  until the PC runs it): a figure of eight over the crossover bridge, its east lobe curling round
+  so the jump's straight (80 m out of a hairpin) flies over the lobe's own first straight (the lower
+  road at ground level; contact.ts apartInAir: no contact more than 1.4 m apart in height); ~1.35
+  km as laid, ~52 % dirt; every corner banked to 12 deg (VenueSpec.camber); the joker round the
+  west lobe's north-west corner. OPEN: the lap crosses itself AT GROUND LEVEL under the jump - the
+  lap's progress, the AI's line and the cut rule there are unmeasured; the jump's ~21 m to its
+  deck a first guess (tools/scratch/_nitrousjump.mjs). Checks on the PC (job c34).
+- CROSSOVER CROSS (owner 11-22: outdoors, ~1.2 km, two lanes swapping over on a bridge, tarmac
+  with some gravel the same on both lanes, no joker, floodlit, under RALLYCROSS): FIRST LAYOUT
+  written on the laptop (PC mode, unverified) behind ?crossovercross - the stadiums' generator in
+  an open-air mode (tools/scratch/_rocdata.mjs crossovercross: venue.bowl 'none', grandstands
+  along chosen stretches), 1189 m, nine corners (east, north-west and south-west hairpins, a bowed
+  east and west, the north pinched into an S), gravel on both lanes' north side, the split start
+  on the outer lane's east side, floodlight pylons, paddock and dressing. CHECKED (PC job c33 and
+  the laptop): verify OK; propcheck, barriercheck clean; venueaudit 166 props, 891 tyres (the
+  stadiums 900-1097), one "fold" - 2 cm at an Armco's end by the crossover (37.8,58.5), nothing
+  seen. THE AI: aifieldcheck put every car back ~150 times a race - and did the same on Wobbly
+  and the Bird's Mess: it never stepped the crossings (the cars met the portals' walls and the
+  bridge's cars) - fixed (tools/aifieldcheck.mjs: world/crossings.ts clampWorld where the level
+  has crossings, contact only on the same level). Now (difficulty 2, 6 AI, 3 laps, seeds 1 / 2): 0
+  incidents, 0 put back, contact 3.9 / 7.6 s, laps 60.4-70.2 s (the Bird's Mess 53.7-62.8, 0 / 1);
+  aijokercheck rx-super laps 53.7-55.1 s (the Bird's Mess 46.6-48.6); a real race in the game
+  (tools/scratch/_ovalrace.mjs, the player on an AI driver, 1 AI) no put-back, 0.1 s contact,
+  laps 57.6-64.2 s. Photos both sizes, day and night (pc-shots/c33). AWAITING THE PHONE TEST.
+- SPIKES PEAK's DROPS AS CLIFFS (owner 11-22: "the sections are still too distinct / not clearly
+  drops"; then "draw it with smoother but random edges, and make nearby sections one section or a
+  smooth blend") - five switches to compare, each alone: ?dropdepth (render/dropcliff.ts: darkness
+  and a little haze by depth below the road, eased in over 35 m, in place of the steepness's
+  darkening), ?droplip (a light rock rim where the ground breaks away, a dark band to 9 m below
+  it), ?dropstreaks (rock and scree streaks 1 m across running down the fall), ?dropposts
+  (world/levels/spikesdress.ts: 195 posts - the rally stake alone, no reflector post exists - and
+  65 boulders on the verge where the ground falls 5 m past the edge), ?dropblend
+  (render/shadeblend.ts: each threshold wobbled by a smooth 3 m noise, the chunk computed 3 cells
+  wider and box-blurred 2 cells each way - the 1 m staircase is the heights sampled once a metre
+  and interpolated: a sharp drop edge steps). The four looks photographed (laptop,
+  _spikeslook-c{base,depth,lip,streaks,posts,all}-at{1100,2400}): their edges stepped in 1 m
+  blocks; their cost within the runs' spread (0.84-2.29 ms a chunk, base 1.0-1.24). ?dropblend
+  written on the laptop unverified; its verify, photos and cost on the PC (job c32). AWAITING.
 - SPIKES PEAK NOT PASSED 11-22 (owner: "the road looks hexagonal / not smooth"; the drops "look awful
   in contrast to our normal terrain texture"). FOUND by photographing each switch on and off at the
   same spots (tools/scratch/_spikeslook.mjs, 2400 and 3600 m): ?climbshade made both - its height

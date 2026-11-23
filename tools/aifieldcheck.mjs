@@ -5,6 +5,8 @@
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
 import { carContact } from '../src/contact.ts';
+import { clampWorld } from '../src/world/crossings.ts';
+import { sameLevel } from '../src/world/crossinggeo.ts';
 import { wakeStep } from '../src/physics/wake.ts';
 import { hit, repair, tooInjured } from '../src/damage.ts';   // DMG=1: damage on, as main.ts
 const DMG = !!process.env.DMG;
@@ -34,7 +36,9 @@ const surf = {}; const kinds = { start: 0, noseTail: 0, side: 0 }; let nowTouch 
 while (t < 200 + LAPS * 120) {
   for (const f of field) {
     const c = f.car, lap = f.prog == null ? 1 : Math.max(1, Math.floor(f.prog / total) + 1);
-    const v0x = c.vx, v0y = c.vy; L.barrierClamp(c); L.solidClamp(c); if (DMG) { hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if (tooInjured(c)) { const q = L.findNearestSubtrackPoint(sub, c.x, c.y); reset(c, q.x, q.y, q.heading); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; f.inc = (f.inc || 0) + 1; } }
+    // (a level with bridges and tunnels - the stadiums' crossover: the car's level stepped and
+    // held to it, as the game's physics step does - world/crossings.ts; else the barriers and solids)
+    const v0x = c.vx, v0y = c.vy; if (L.LEVEL.crossings?.length) clampWorld(c, PHYSICS_STEP_SECONDS); else { L.barrierClamp(c); L.solidClamp(c); } if (DMG) { hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if (tooInjured(c)) { const q = L.findNearestSubtrackPoint(sub, c.x, c.y); reset(c, q.x, q.y, q.heading); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; f.inc = (f.inc || 0) + 1; } }
     L.applyGround(c, PHYSICS_STEP_SECONDS);
     step(c, f.lastU = f.drv.drive(c, PHYSICS_STEP_SECONDS, { cars: field.filter((o) => o !== f).map((o) => o.car), lap, laps: LAPS }), PHYSICS_STEP_SECONDS);
     if (process.env.SURF && t > 12) { const k = c.surface.id || c.surface.name || String(c.surface.mu), S = surf[k] || (surf[k] = { t: 0, v: 0, vT: 0, brk: 0, lift: 0, under: 0, mu: c.surface.mu }), u = f.lastU || {}, sF = Math.abs(c.t.slipF || 0);
@@ -60,7 +64,8 @@ while (t < 200 + LAPS * 120) {
   let any = false;
   for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
     const A = field[a].car, B = field[b].car; if (Math.hypot(A.x - B.x, A.y - B.y) > 7) continue;
-    if (!carContact(A, B)) continue;
+    // (a car on a bridge or in a tunnel touches only the cars on it, as contact.ts carContacts)
+    if (!sameLevel(A, B) || !carContact(A, B)) continue;
     any = true; const key = a + ':' + b;
     if (!wasTouch.has(key)) { events++; if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) { inc.hit++; field[a].inc = (field[a].inc || 0) + 1; field[b].inc = (field[b].inc || 0) + 1; } const fa = (B.x - A.x) * Math.cos(A.heading) + (B.y - A.y) * Math.sin(A.heading), rear = fa > 0 ? A : B, front = fa > 0 ? B : A;
       const l = -(front.x - rear.x) * Math.sin(rear.heading) + (front.y - rear.y) * Math.cos(rear.heading);

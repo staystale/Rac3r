@@ -13,6 +13,68 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'nitrousnook',
+    added: '2026-11-22',
+    name: 'NITROUS NOOK: the Nitro-style rallycross, its jump over the track, the bridge, banking',
+    where: 'Test link + &nitrousnook=1: TEST MODE, RALLYCROSS, Nitrous Nook (VS AI)',
+    try: 'Clear the jump over the track out of the hairpin; take the joker once; feel the banking.',
+    wrong: 'A car hit from below in the air, the jump not clearable, a landing on the road '
+      + 'under it.',
+  },
+  {
+    id: 'crossovercross',
+    added: '2026-11-22',
+    name: 'CROSSOVER CROSS: the head-to-head swap-over outdoors, two lanes, one bridge',
+    where: 'Test link + &crossovercross=1: TEST MODE, RALLYCROSS, Crossover Cross (VS AI)',
+    try: 'Race the rival side by side: over the bridge, round the hairpins and the gravel S.',
+    wrong: 'A car through a barrier or the bridge, the lanes too close, a stuck AI, dark at night.',
+  },
+  {
+    id: 'dropblend',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: steep ground drawn with soft, wandering edges, nearby patches merged',
+    where: 'Test link + &spikespeak=1&climbshade=1&dropblend=1: TEST MODE, HILL CLIMBS, '
+      + 'Spikes Peak (add the drop looks below to compare)',
+    try: 'Look at the steep ground and the drops: edges soft and uneven, patches running together.',
+    wrong: 'Jagged stepped edges, a blur over the road, separate blocky patches, or a stutter.',
+  },
+  {
+    id: 'dropdepth',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: drops darker and a little hazier the deeper below the road',
+    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&dropdepth=1: TEST MODE, '
+      + 'HILL CLIMBS, Spikes Peak',
+    try: 'Look over the edge of the drops: a smooth fall into the dark, deeper is darker.',
+    wrong: 'Distinct patches, a hard line, dark ground above the road, or a stutter.',
+  },
+  {
+    id: 'droplip',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: a light rock rim where the ground breaks away, a dark band below',
+    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&droplip=1: TEST MODE, '
+      + 'HILL CLIMBS, Spikes Peak',
+    try: 'Look along the drops: a thin pale edge, then dark just below it, as a cliff from above.',
+    wrong: 'No rim, a thick or broken one, or a rim on flat ground or on the road.',
+  },
+  {
+    id: 'dropstreaks',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: faint rock and scree streaks running down the steep falls',
+    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&dropstreaks=1: TEST MODE, '
+      + 'HILL CLIMBS, Spikes Peak',
+    try: 'Look at the steep falls: faint streaks running downhill, away from the edge.',
+    wrong: 'Streaks along the edge instead of down it, stripes on flat ground, or too strong.',
+  },
+  {
+    id: 'dropposts',
+    added: '2026-11-22',
+    name: 'SPIKES PEAK: posts and boulders along the drop edges',
+    where: 'Test link + &spikespeak=1&spikedrops=1&dropposts=1: TEST MODE, HILL CLIMBS, '
+      + 'Spikes Peak',
+    try: 'Drive past the drops: small posts on the verge, now and then a boulder.',
+    wrong: 'Posts or boulders on the road, none at the drops, or too many to read.',
+  },
+  {
     id: 'sprintah',
     added: '2026-11-23',
     name: 'Car batch 1: the Mershady Sprintah (Mercedes Sprinter W906 313 CDI), ROAD / Van',
@@ -123,22 +185,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'longer. The AI stop for fuel too. Run dry: the engine dies; RESET gives a splash, +15 s.',
     wrong: 'No gauge in a long race, a gauge in a short one, fuel never running out, the AI '
       + 'running dry, or the gauge over other HUD.',
-  },
-  {
-    id: 'hillcursor',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: the hillside laid without rescanning the road (frame rate)',
-    where: 'Test link + &spikespeak=1&hillcursor=1: TEST MODE, HILL CLIMBS, Spikes Peak',
-    try: 'Drive the climb: the ground and road the same as without it, the frame rate steadier.',
-    wrong: 'Any change to the ground or road, a hitch, or a lower frame rate.',
-  },
-  {
-    id: 'recoverwin',
-    added: '2026-11-22',
-    name: 'Any track: the lap tracking finds the nearest point through a grid (frame rate)',
-    where: 'Test link + &recoverwin=1: TEST MODE, any track (Spikes Peak with &spikespeak=1)',
-    try: 'Lap and stage times, resets and progress exactly as before; the frame rate steadier.',
-    wrong: 'A lap not counted, a wrong time, a reset to the wrong place.',
   },
   {
     id: 'climbshade',

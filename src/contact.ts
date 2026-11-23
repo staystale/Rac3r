@@ -1,6 +1,7 @@
 import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
+import { FIX } from './core/fixes.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
 // uses for props). On overlap: the two are pushed apart along the axis of least overlap, split
@@ -30,7 +31,22 @@ export interface ContactCar {
   spec: { len: number; wid: number; mass: number };
   shake?: number;   // the camera shake a hit adds to
   crossing?: number;   // the bridge / tunnel it is on (world/crossings.ts)
+  z?: number;   // the body's height, m (physics/loads.ts: what the renderer lifts it by)
 }
+
+// m: two bodies further apart than this in height pass over each other (a car in the air over the
+// road under a jump - Nitrous Nook's, ?nitrousnook: "on the bridge" for the car flying over)
+const AIR_CLEAR_M = 1.4;
+
+/**
+ * Whether two bodies pass over each other: one flying a car's height or more above the other
+ * (?nitrousnook).
+ * @param first one car
+ * @param second the other
+ * @returns they pass
+ */
+const apartInAir = (first: ContactCar, second: ContactCar) => FIX.nitrousnook
+  && Math.abs((first.z ?? 0) - (second.z ?? 0)) > AIR_CLEAR_M;
 
 /**
  * One pair of cars: pushed apart and given the jolt of a hit if they overlap.
@@ -119,7 +135,7 @@ export function carContacts(cars: (ContactCar & WheelCar & HitNoter)[]): number 
       if (!pinned(cars[i], cars[other]))
       // both always run (a body touch does not skip the wheels); a car on a bridge or in a
       // tunnel touches only the cars on it (world/crossings.ts)
-      if (sameLevel(cars[i], cars[other])
+      if (sameLevel(cars[i], cars[other]) && !apartInAir(cars[i], cars[other])
         && [carContact(cars[i], cars[other]), wheelContacts(cars[i], cars[other])].some(Boolean)) {
         count++;
         noteHit(cars[i], 'car');

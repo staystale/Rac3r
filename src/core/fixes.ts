@@ -33,7 +33,7 @@
 // hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune, gapcommit and
 // contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost passed 11-22;
 // stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops, pittyretemp and
-// pitfit passed 11-22.)
+// pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22.)
 import { envValue } from './debug.ts';
 
 /**
@@ -103,12 +103,6 @@ export const FIX = {
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),
-  // the hill climb's hillside laid from where it last stopped, not found by a scan of the whole
-  // road on every height asked (highway/hillground.ts layNewRoad; ~1 ms a frame on SPIKES PEAK)
-  hillcursor: atLoad('hillcursor'),
-  // the recovery tracking's nearest track point found through a grid, not a scan of every point
-  // each sim step (game/nearestpoint.ts; 0.5-0.8 ms a frame on SPIKES PEAK)
-  recoverwin: atLoad('recoverwin'),
   // PIT STOPS STEP 3 (owner 11-22, the plan approved): fuel in races with pit stops - its use and
   // weight, refuelling where a race needs it, the gauge, the AI's fuel stops (game/fuel.ts)
   fuel: atLoad('fuel'),
@@ -142,4 +136,22 @@ export const FIX = {
   // CAR BATCH 1: the Mershady Sprintah (a Mercedes Sprinter W906 313 CDI MWB high roof), ROAD /
   // Van, in the traffic at its real share of the vans (newcars2.ts)
   sprintah: atLoad('sprintah'),
+  // SPIKES PEAK's drops as cliffs (render/dropcliff.ts; owner 11-22: "too distinct / not clearly
+  // drops"), each its own: darkness and haze by depth below the road (in place of the steepness's
+  // darkening); a light rock rim where the ground breaks away, a dark band below it; rock and scree
+  // streaks down the fall; reflector posts and boulders along the drops' edges
+  dropdepth: atLoad('dropdepth'),
+  droplip: atLoad('droplip'),
+  dropstreaks: atLoad('dropstreaks'),
+  dropposts: atLoad('dropposts'),
+  // the climb's steep ground drawn with soft, wobbling edges, nearby patches run together (owner
+  // 11-22: "smoother but random edges ... one section or a smooth blend"; render/shadeblend.ts)
+  dropblend: atLoad('dropblend'),
+  // CROSSOVER CROSS, the head-to-head swap-over outdoors (world/levels/crossovercross-venue.ts),
+  // under RALLYCROSS
+  crossovercross: atLoad('crossovercross'),
+  // NITROUS NOOK, the outdoor Nitro-style rallycross with its gap jump over the track
+  // (world/levels/nitrousnook-venue.ts), under RALLYCROSS; a car in the air passes over the cars
+  // under it (contact.ts apartInAir)
+  nitrousnook: atLoad('nitrousnook'),
 };

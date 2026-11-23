@@ -47,6 +47,8 @@ import { WOBBLY_LEVELS } from "./wobbly-venue.ts";
 import { OLDWOBBLY_LEVELS } from "./oldwobbly-venue.ts";
 import { STADEPRANCE_LEVELS } from "./stadeprance-venue.ts";
 import { BIRDSMESS_LEVELS } from "./birdsmess-venue.ts";
+import { CROSSOVERCROSS_LEVELS } from "./crossovercross-venue.ts";
+import { NITROUS_LEVELS } from "./nitrousnook-venue.ts";
 import { LALIVELY_LEVELS } from "./lalively-venue.ts";
 import { HOLJES_LEVELS } from "./holjes-venue.ts";
 import { CROUGHEDRX_LEVELS } from "./croughedrx-venue.ts";
@@ -138,7 +140,11 @@ export const LEVELS: Level[] = [
   ...STADEPRANCE_LEVELS,
   // The Bird's Mess, the Race of Champions' track in Beijing (birdsmess-venue.ts)
   ...BIRDSMESS_LEVELS,
+  // Crossover Cross, the head-to-head swap-over outdoors (?crossovercross; crossovercross-venue.ts)
+  ...(FIX.crossovercross ? CROSSOVERCROSS_LEVELS : []),
   ...LALIVELY_LEVELS,
+  // Nitrous Nook, the outdoor Nitro-style rallycross (?nitrousnook; nitrousnook-venue.ts)
+  ...(FIX.nitrousnook ? NITROUS_LEVELS : []),
   // Holy Jeez, the Holjes rallycross (holjes-venue.ts)
   ...HOLJES_LEVELS,
   BH_GP_LEVEL,

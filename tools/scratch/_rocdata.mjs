@@ -95,6 +95,34 @@ VENUES.oldwobbly = { single: { half: 42.5, r: 61 }, out: { ax: 103.5, ay: 61, r:
   dressCols: ['#c8302c', '#2b56b5', '#e8e6e0', '#d6a21e'],
   dress: [['Oval west', 0.5, -1, 30, 'bangers'], ['Oval west', 0.25, -1, 30, 'pitlane'],
     ['Oval west', 0.75, -1, 30, 'tyres']] };
+// CROSSOVER CROSS (the HEAD-TO-HEADBUTT swap-over OUTDOORS; owner 11-22: "outdoors, about 1.2 km,
+// two lanes swapping over on a bridge, tarmac with some gravel (the same on both lanes), no joker,
+// floodlit", under RALLYCROSS): the stadiums' two interwoven lanes and their crossover laid in the
+// open (venue.bowl 'none': no bowl, no roof, no flags; grandstands along chosen stretches instead,
+// venue.standsAlong) - a longer, freer lap than a bowl allows: a long south straight with the
+// crossover, a tight east hairpin, the east side bowed out, a sweeping north-east, the north side
+// pinched in to an S (the one bend the other way), a north-west hairpin, the west side bowed, a
+// south-west hairpin; gravel on both lanes' north side; floodlight pylons round both lanes
+VENUES.crossovercross = { out: { ax: 106, ay: 70, r: 30 }, gap: 20, crossAt: 8, gravel: /north/,
+  corners: [[108, 70, 32, 'east'], [118, 4, 78, 'east'], [98, -66, 34, 'east'],
+    [38, -74, 100, 'north'], [-12, -52, 44, 'north'], [-64, -74, 40, 'north'],
+    [-110, -62, 32, 'west'], [-105, 8, 70, 'west'], [-107, 70, 33, 'west']],
+  bowl: 'none',
+  // [piece, share along it from, to, side (1 the lane's outside), m out from its centre]
+  standsAlong: [['Outer south east', 0.15, 0.85, 1, 24], ['Outer south west', 0.15, 0.85, 1, 24],
+    ['Outer east', 0.3, 0.7, 1, 24], ['Outer west', 0.3, 0.7, 1, 24]],
+  floods: { out: 16, every: 55 },
+  litter: [['Outer east', 0.15, 1, 20, 'tyres'], ['Outer north', 0.5, 1, 20, 'pallets'],
+    ['Outer west', 0.85, 1, 20, 'barrels'], ['Inner north', 0.3, -1, 18, 'tyres']],
+  dressCols: ['#e06a1a', '#1e2a3a', '#e8e6e0'],
+  dress: [['Outer north', 0.25, 1, 22, 'transporters'], ['Outer north', 0.75, 1, 22, 'paddock'],
+    ['Outer east', 0.85, 1, 21, 'tvcamera'], ['Outer west', 0.15, 1, 21, 'motorhome'],
+    ['Inner south east', 0.5, -1, 18, 'podium'], ['Inner west', 0.3, -1, 17, 'showcars'],
+    ['Inner east', 0.5, -1, 17, 'fans'], ['Inner south west', 0.5, -1, 16, 'cones']],
+  exportName: 'CROSSOVERCROSS_VENUE', header: [
+    '// crossovercross.ts - written by tools/scratch/_rocdata.mjs crossovercross (laid by hand: the',
+    '// head-to-head swap-over outdoors, two lanes interwoven, one crossover bridge). Game m (share',
+    '// 1). Edit the generator, not this file.'] };
 const venueId = process.argv[2] || 'wobbly', venue = VENUES[venueId];
 if (!venue) throw new Error(`no stadium ${venueId}`);
 const OUT = venue.out, GAP = venue.gap;
@@ -279,9 +307,21 @@ const slices = (pts, every, depth, name) => {
 };
 // m between two slices of a tier (its aisles: the bowl reads as one packed stand)
 const STAND_GAP_M = 1;
-const lower = slices(bowl(28), 13, 10, 'Lower tier');
-const upper = slices(bowl(42), 15, 12, 'Upper tier');
-const roof = venue.noRoof ? [] : slices(bowl(58), 18, 14, 'Roof').map((box) => ({ ...box,
+// the barriers: a line RAIL_M off each side of every lane (the ROC's motorway barrier and concrete
+// blocks both sides all round), none along the crossover (its bridge's parapets and cut walls)
+const RAIL_M = 10;
+const offset = (pts, side, out = RAIL_M) => pts.map(([x, y], i) => { const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(pts.length - 1, i + 1)], len = Math.hypot(bx - ax, by - ay) || 1; return [r1(x - (by - ay) / len * out * side), r1(y + (bx - ax) / len * out * side)]; });
+// (venue.bowl 'none': no bowl - grandstands along chosen stretches, venue.standsAlong: each the
+// piece's points from one share along it to another, offset out, sliced as a tier)
+const standsOf = ([name, from, to, side, out]) => {
+  const pts = pieces.find((piece) => piece.name === name).pts;
+  const part = pts.slice(Math.round(from * (pts.length - 1)), Math.round(to * (pts.length - 1)) + 1);
+  return slices(offset(part, side, out), 13, 10, 'Grandstand');
+};
+const lower = venue.bowl === 'none' ? (venue.standsAlong || []).flatMap(standsOf)
+  : slices(bowl(28), 13, 10, 'Lower tier');
+const upper = venue.bowl === 'none' ? [] : slices(bowl(42), 15, 12, 'Upper tier');
+const roof = venue.noRoof || venue.bowl === 'none' ? [] : slices(bowl(58), 18, 14, 'Roof').map((box) => ({ ...box,
   kind: 'roof' }));
 // THE FLAGS: a row along the front of the lower tier, FLAG_EVERY m apart, the pennants' colours
 // in turn (VenueSpec.landmarks)
@@ -289,12 +329,8 @@ const roof = venue.noRoof ? [] : slices(bowl(58), 18, 14, 'Roof').map((box) => (
 const FLAG_EVERY = 16, FLAG_OUT = 21;
 // (the pennants' colours, or the stadium's own)
 const FLAG_COLS = venue.flagCols || PENNANTS;
-const flags = (venue.noFlags ? [] : slices(bowl(FLAG_OUT), FLAG_EVERY, 1, 'Flag')).map((box, i) => ({ at: [box.x, box.y],
+const flags = (venue.noFlags || venue.bowl === 'none' ? [] : slices(bowl(FLAG_OUT), FLAG_EVERY, 1, 'Flag')).map((box, i) => ({ at: [box.x, box.y],
   kind: 'flag', size: 1, col: FLAG_COLS[i % FLAG_COLS.length] }));
-// the barriers: a line RAIL_M off each side of every lane (the ROC's motorway barrier and concrete
-// blocks both sides all round), none along the crossover (its bridge's parapets and cut walls)
-const RAIL_M = 10;
-const offset = (pts, side, out = RAIL_M) => pts.map(([x, y], i) => { const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(pts.length - 1, i + 1)], len = Math.hypot(bx - ax, by - ay) || 1; return [r1(x - (by - ay) / len * out * side), r1(y + (bx - ax) / len * out * side)]; });
 // (venue.single: outside only - its inside a kerb; side 1 the outside of a counter-clockwise lane)
 const rails = pieces.filter((piece) => !/Crossover/.test(piece.name)).flatMap((piece) => (venue.single
   ? [offset(piece.pts, 1)] : [offset(piece.pts, 1), offset(piece.pts, -1)]));
