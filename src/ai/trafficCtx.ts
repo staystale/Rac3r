@@ -35,38 +35,39 @@ const IBIZAS = 0.074;
 // The A4 the same way (every A4): ~226,700 licensed (2025 Q4, DVLA via stillontheroad.co.uk) -
 // 0.67 %, 0.082 - about 1 car in 150.
 const AUDI_A4S = 0.082;
-// ?fiester7: the Fiester stands for every Fiesta, ~1.3 M licensed (EST: DVLA 2025 via
-// howmanyleft.co.uk / stillontheroad.co.uk, to be read when it passes) - 3.8 %, 0.47 - about 1 car
-// in 26; its weight comes off the generic hatch (owner 11-22: the road keeps its real proportions,
-// the real model taking its share).
-const FIESTERS = FIX.fiester7 ? 0.47 : 0;
-// ?coarsa: the Coarsa stands for every Corsa, ~1.2 M licensed (EST, DVLA to be read) - 3.5 %,
-// 0.43 - about 1 car in 28; off the generic hatch as the Fiester's.
-const COARSAS = FIX.coarsa ? 0.43 : 0;
-// ?pollo: the Pollo stands for every Polo, ~0.75 M licensed (EST, DVLA to be read) - 2.2 %,
-// 0.27 - about 1 car in 45; off the generic hatch as the Fiester's.
-const POLLOS = FIX.pollo ? 0.27 : 0;
-// ?ashtray: the Ashtray stands for every Astra, ~0.85 M licensed (EST, DVLA to be read) - 2.5 %,
-// 0.31 - about 1 car in 40; off the generic hatch as the Fiester's.
-const ASHTRAYS = FIX.ashtray ? 0.31 : 0;
-// ?cashcow: the Cashcow stands for every Qashqai, ~0.75 M licensed (EST, DVLA to be read) -
-// 2.2 %, 0.27 - about 1 car in 45; off the generic estate (the SUVs' and estates' stand-in).
-const CASHCOWS = FIX.cashcow ? 0.27 : 0;
-// ?yawris: the Yawris stands for every Yaris, ~0.45 M licensed (EST, DVLA to be read) - 1.3 %,
-// 0.16 - about 1 car in 75; off the generic hatch as the Fiester's.
-const YAWRISES = FIX.yawris ? 0.16 : 0;
-// ?pugoat106: the Pugoat stands for every 106, ~6,000 licensed (EST, DVLA to be read) - 0.018 %,
-// 0.002 - about 1 car in 5,700, rare as the Saxo; off the generic hatch.
-const PUGOATS = FIX.pugoat106 ? 0.002 : 0;
-// ?sportsage: the Sportsage stands for every Sportage, ~0.45 M licensed (EST, DVLA to be read) -
-// 1.3 %, 0.16 - about 1 car in 75; off the generic estate as the Cashcow's.
-const SPORTSAGES = FIX.sportsage ? 0.16 : 0;
-// ?octayevia: the Octayevia stands for every Octavia, ~0.40 M licensed (EST, DVLA to be read) -
-// 1.2 %, 0.14 - about 1 car in 85; off the generic estate.
-const OCTAYEVIAS = FIX.octayevia ? 0.14 : 0;
-// ?sprintah: the Sprintah stands for every Sprinter, ~0.27 M licensed (EST, DVLA to be read) -
-// 0.10, about 1 vehicle in 120; off the vans' VANS, so the Transits keep their parts of the rest.
-const SPRINTAHS = FIX.sprintah ? 0.1 : 0;
+// ?fiester7: the Fiester stands for every Fiesta, 1,270,805 licensed (2025 Q4, DVLA via
+// stillontheroad.co.uk, as the Ibiza's) - 3.7 %, 0.46 - about 1 car in 27; its weight comes off the
+// generic hatch (owner 11-22: the road keeps its real proportions, the real model taking its
+// share).
+const FIESTERS = FIX.fiester7 ? 0.46 : 0;
+// ?coarsa: every Corsa, 910,371 licensed (2025 Q4, the same source) - 2.7 %, 0.33 - about 1 car in
+// 37; off the generic hatch as the Fiester's.
+const COARSAS = FIX.coarsa ? 0.33 : 0;
+// ?pollo: every Polo, 664,288 licensed (2025 Q4, the same) - 2.0 %, 0.24 - about 1 car in 51; off
+// the generic hatch.
+const POLLOS = FIX.pollo ? 0.24 : 0;
+// ?ashtray: every Astra, 542,470 licensed (2025 Q4, the same) - 1.6 %, 0.20 - about 1 car in 62;
+// off the generic hatch.
+const ASHTRAYS = FIX.ashtray ? 0.2 : 0;
+// ?cashcow: every Qashqai, 676,625 licensed (2025 Q4, the same) - 2.0 %, 0.24 - about 1 car in 51;
+// off the generic estate (the SUVs' and estates' stand-in).
+const CASHCOWS = FIX.cashcow ? 0.24 : 0;
+// ?yawris: every Yaris, 570,802 licensed (2025 Q4, the same) - 1.7 %, 0.21 - about 1 car in 59;
+// off the generic hatch.
+const YAWRISES = FIX.yawris ? 0.21 : 0;
+// ?pugoat106: every 106, 3,393 licensed (2025 Q4, the same; 13,681 more SORN) - 0.010 %, 0.0012 -
+// about 1 car in 10,000, rarer than the Saxo; off the generic hatch.
+const PUGOATS = FIX.pugoat106 ? 0.0012 : 0;
+// ?sportsage: every Sportage, 403,137 licensed (2025 Q4, the same) - 1.2 %, 0.15 - about 1 car in
+// 82; off the generic estate.
+const SPORTSAGES = FIX.sportsage ? 0.15 : 0;
+// ?octayevia: every Octavia, 213,179 licensed (2025 Q4, the same) - 0.63 %, 0.077 - about 1 car in
+// 160; off the generic estate.
+const OCTAYEVIAS = FIX.octayevia ? 0.077 : 0;
+// ?sprintah: every Sprinter, ~267,000 licensed LGVs in GB (2022, DfT VEH0120 via Statista; the
+// site's van tables too thin to use) of ~4.5 M (DfT 2022) - 5.9 % of the vans' VANS, 0.14 - about
+// 1 vehicle in 90; off VANS, so the Transits keep their parts of the rest.
+const SPRINTAHS = FIX.sprintah ? 0.14 : 0;
 // The school bus: rare (an American bus on British roads - owner: "rare"), 0.02 (EST: ~1 in 700
 // of the traffic), and only on the school runs (SCHOOL_RUNS, the game's clock: world/clock.ts).
 const SCHOOL_BUSES = 0.02;

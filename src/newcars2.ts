@@ -36,7 +36,7 @@ const FIESTER: RosterRow = {
 // spec, VehicleScore): the 1.2 four across the front, 55 kW at 5,600, 110 Nm at 4,000, FWD; Top
 // Gear's SXi 5-door manual 106 mph (171 km/h), 0-62 12.0 s. Conflicting: the kerb weight (943-1,117
 // kg by trim: 999 taken, auto-data's), the top speed and 0-100 (auto-data 175 km/h, 11.8 s: Top
-// Gear's taken). EST: the size (3,817 x 1,646, wheelbase 2,491, from memory - to check), the 6,300
+// Gear's taken). the size 3,817 x 1,646, wheelbase 2,491 (auto-data, checked). EST: the 6,300
 // limit, the torque's band, the ratios and final drive (the F13's; 4.18 to its 0-100), 175/65 R14,
 // Cd 0.29 x 1.94 m^2 (set to reach its 171), 62 / 38, the CG, the tyres, the springs; no stability
 // control. MEASURED (tools/carstats.mjs): 171 km/h, 0-100 12.8 s (the real 12.0: 7 % slow).
@@ -61,9 +61,9 @@ const COARSA: RosterRow = {
 // encyCARpedia, cars-data.com, Top Gear): the 1,198 cc THREE across the front, 44 kW, 108 Nm at
 // 3,000, FWD; 157 km/h, 0-100 16.1 s. Conflicting: the kerb weight (1,017-1,092 kg: 1,067 taken,
 // the middle source) and the top speed (161 in one German listing). EST: the power's rpm (5,200),
-// the size (3,970 x 1,682, wheelbase 2,470 - to check), the 5,800 limit, the ratios and final
-// drive, 175/70 R14 (the S's), Cd 0.28 x 1.95 m^2 (set to reach its 157), 62 / 38, the CG, the
-// tyres, the springs; no stability control. MEASURED (tools/carstats.mjs): 156 km/h, 0-100 15.8 s.
+// the size (3,970 x 1,682, wheelbase 2,470: auto-data, checked), the 5,800 limit, the ratios and
+// final drive, 175/70 R14 (the S's), Cd 0.28 x 1.95 m^2 (set to reach its 157), 62 / 38, the CG,
+// the tyres, the springs; no stability control. MEASURED (carstats): 156 km/h, 0-100 15.8 s.
 const POLLO: RosterRow = {
   id: 'pollo-6r', name: 'Folksvagon Pollo', kind: 'pollo', cls: 'road', sub: 'Hatch',
   rimIn: 14,   // its real rim, inches (what tyres fit)
@@ -84,7 +84,7 @@ const POLLO: RosterRow = {
 // Vauxhall Astra J (2009-15) 1.6 16V 115 PS five-door, five-speed manual (auto-data.net's Opel
 // Astra J 1.6 115 hp, 2009): the A16XER four across the front, 85 kW at 6,000, 155 Nm at 4,000,
 // FWD, 1,298 kg; 188 km/h, 0-100 11.7 s (the 2012 facelift 1,313 kg, the same times). EST: the
-// size (4,419 x 1,814, wheelbase 2,685, from memory - to check), the 6,500 limit, the torque's
+// size (4,419 x 1,814, wheelbase 2,685: auto-data, checked), the 6,500 limit, the torque's
 // band, the ratios and final drive (the F17's), 205/55 R16, Cd 0.30 x 2.13 m^2 (set to reach its
 // 188), 60 / 40, the CG, the tyres, the springs; ESP not fitted to the base cars (none). MEASURED
 // (tools/carstats.mjs): 187 km/h, 0-100 11.6 s.
@@ -109,10 +109,10 @@ const ASHTRAY: RosterRow = {
 // spec): the 1,461 cc diesel four across the front, 81 kW, 260 Nm; 182 km/h, 0-100 11.9 s.
 // Conflicting: the kerb weight (1,310-1,446 kg by trim and year: 1,418 taken, Top Gear's) and the
 // size (Top Gear 4,330 long, wheelbase 2,630; auto-data's facelift 4,394 x 1,806: the pre-facelift
-// 4,377 x 1,806, wheelbase 2,646 taken - to check). EST: the power's and torque's rpm (4,000 and
-// 1,750), the 4,500 limit, the ratios and final drive, 215/60 R17 (the Acenta's), Cd 0.29 x 2.24
-// m^2 (set to reach its 182), 60 / 40, the CG and ride height (a crossover's), the tyres, the
-// springs; ESP fitted. MEASURED (tools/carstats.mjs): 182 km/h, 0-100 11.6 s.
+// 4,377 x 1,806, wheelbase 2,646 taken: auto-data, checked). EST: the power's and torque's rpm
+// (4,000 and 1,750), the 4,500 limit, the ratios and final drive, 215/60 R17 (the Acenta's), Cd
+// 0.29 x 2.24 m^2 (set to reach its 182), 60 / 40, the CG and ride height (a crossover's), the
+// tyres, the springs; ESP fitted. MEASURED (tools/carstats.mjs): 182 km/h, 0-100 11.6 s.
 const CASHCOW: RosterRow = {
   id: 'cashcow-j11', name: 'Nissun Cashcow', kind: 'cashcow', cls: 'road', sub: 'SUV',
   rimIn: 17,   // its real rim, inches (what tyres fit)
@@ -133,7 +133,7 @@ const CASHCOW: RosterRow = {
 // Toyota Yaris Mk2 (XP90, 2005-11) 1.0 VVT-i 69 PS five-door, five-speed manual (auto-data.net,
 // thecarspec, autohints): the 998 cc THREE across the front, 51 kW, 93 Nm at 3,600 (3,800 in one
 // listing), FWD, 980 kg; 155 km/h, 0-100 15.7 s, 3,750 long. EST: the power's rpm (6,000), the
-// width and wheelbase (1,695, 2,460, from memory - to check), the 6,500 limit, the ratios and final
+// width and wheelbase (1,695, 2,460: auto-data, checked), the 6,500 limit, the ratios and final
 // drive, 175/65 R14, Cd 0.31 x 2.1 m^2, 62 / 38, the CG, the tyres, the springs; no stability
 // control. MEASURED (tools/carstats.mjs): 156 km/h, 0-100 15.3 s.
 const YAWRIS: RosterRow = {
@@ -156,10 +156,10 @@ const YAWRIS: RosterRow = {
 // Peugeot 106 phase 2 (1996-2003) 1.1i 60 PS three-door, five-speed manual (auto-data.net's 106
 // II 1.1 i 60 hp, Parkers, Wikipedia): the 1.1 four across the front, 44 kW at 5,500, 91 Nm at
 // 2,600, FWD, 815 kg; 165 km/h, 0-100 15.4 s; 3,678 x 1,594. Conflicting: auto-data's entry runs
-// 1996-2000 (Wikipedia's TU1JP 60 PS 2000-03), Parkers' 0-60 mph 13.6-14.9 s by trim. EST: the
-// wheelbase (2,385, from memory - to check), the 6,000 limit, the torque's low end, the ratios and
-// final drive (3.8, to its 165), 165/65 R13, Cd 0.28 x 1.72 m^2 (set to reach its 165), 63 / 37,
-// the CG, the tyres, the springs; ABS, no stability control. MEASURED (tools/carstats.mjs): 163
+// 1996-2000 (Wikipedia's TU1JP 60 PS 2000-03), Parkers' 0-60 mph 13.6-14.9 s by trim; the
+// wheelbase 2,385 (auto-data; 2,387 Wikipedia). EST: the 6,000 limit, the torque's low end, the
+// ratios and final drive (3.8, to its 165), 165/65 R13, Cd 0.28 x 1.72 m^2 (set to reach its
+// 165), 63 / 37, the CG, the tyres, the springs; ABS, no stability control. MEASURED: 163
 // km/h, 0-100 14.1 s (auto-data's 15.4; Parkers' 0-60 mph 13.6-14.9 s = ~14.3-15.6 s to 100).
 const PUGOAT106: RosterRow = {
   id: 'pugoat-106', name: 'Pugoat 106', kind: 'pugoat106', cls: 'road', sub: 'Hatch',
@@ -204,7 +204,7 @@ const SPORTSAGE: RosterRow = {
 // Skoda Octavia Mk3 Estate (Combi, 2013-17) 1.6 TDI 110 PS, five-speed manual, FWD (auto-data.net):
 // the 1.6 TDI four across the front, 81 kW, 250 Nm, 1,252 kg; 194 km/h, 0-100 10.8 s; 4,659 long.
 // EST: the rpms (81 kW at 3,200-4,000, 250 Nm at 1,500-3,000: the EA288's), the width and wheelbase
-// (1,814, 2,686, from memory - to check), the 4,800 limit, the torque's low end, the ratios and
+// (1,814, 2,686: auto-data, checked), the 4,800 limit, the torque's low end, the ratios and
 // final drive (3.6), 205/55 R16, Cd 0.29 x 2.15 m^2 (set to reach its 194), 60 / 40, the CG, the
 // tyres, the springs; ESP fitted. MEASURED (tools/carstats.mjs): 196 km/h, 0-100 9.7 s - 10 %
 // QUICK of its 10.8 whatever the low end's shape (the model's diesel has no turbo lag: reported).
@@ -228,22 +228,24 @@ const OCTAYEVIA: RosterRow = {
 // Mercedes Sprinter W906 313 CDI (2009-13) panel van, the medium wheelbase, high roof, six-speed
 // manual, RWD (autoscout24's 906.633 sheets; cars-data.com): the OM651 2.1 four along the front,
 // 95 kW, 305 Nm (300 in one list); 145-151 km/h by variant (147 EST), no published 0-100; kerb
-// 2,020-2,309 kg by body (2,100, the WB2's, EST). EST from memory, to check: 5,910 x 1,993, the
-// 3,665 wheelbase, the high roof's ~2.8 m. EST: the rpms (95 kW at 3,800, 305 Nm at 1,200-2,400),
-// the ratios and axle, 235/65 R16, Cd 0.35 x 4.6 m^2 (set to reach the sources' 145-151), an empty
-// van's 57 / 43, its CG, the springs. MEASURED (tools/carstats.mjs): 145 km/h, 0-100 16.3 s.
+// 2,020-2,309 kg by body. Mercedes UK's 2011 brochure: 5,910 x 1,993, the 3,665 wheelbase, the
+// high roof 2,820; the MWB high roof 3.5 t's payload 1,175-1,240 - kerb ~2,260-2,325 with a
+// 75 kg driver (2,200 taken, without); the ECO Gear six-speed (5.08 to 0.68, 4th direct:
+// mbamg), the 4.182 axle (standard), 235/65 R16 C, 95 kW at 3,800, 305 Nm at 1,200-2,400. EST:
+// the 2nd, 3rd and 5th ratios, Cd 0.34 x 4.6 m^2 (set to reach the sources' 145-151), an empty
+// van's 57 / 43, its CG, the springs. MEASURED (tools/carstats.mjs): 145 km/h, 0-100 16.9 s.
 const SPRINTAH: RosterRow = {
   id: 'sprintah-w906', name: 'Mershady Sprintah', kind: 'sprintah', cls: 'road', sub: 'Van',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.85, rideH: 0.18, cyl: 4,
   aids: { abs: true, tcs: true },
-  mass: 2100, lf: 1.576, lr: 2.089, len: 5.91, wid: 1.993, trackWidth: 1.71,
+  mass: 2200, lf: 1.576, lr: 2.089, len: 5.91, wid: 1.993, trackWidth: 1.71,
   tyreWidth: 0.235, wheelR: tyreR(235, 65, 16),
   drive: 0.0, brakeBiasF: 0.66, caF: 125000, caR: 100000, mu: 0.9,
   curve: realCurve({ idle: 800, low: 0.55, nm: 305, nmFrom: 1200, nmTo: 2400,
     kw: 95, kwAt: 3800, redline: 4600 }),
   redline: 4600, upshiftRpm: 4200, downshiftRpm: 1500, idleRpm: 800,
-  gears: [5.08, 2.61, 1.52, 1.0, 0.79, 0.67], finalDrive: 4.18, dragC: dragOf(0.35, 4.6),
+  gears: [5.08, 2.61, 1.52, 1.0, 0.79, 0.68], finalDrive: 4.182, dragC: dragOf(0.34, 4.6),
   susF: 1.3, susZ: 0.4,
   // the white van: black bumpers and trim (the second colour), the silver star (the third)
   paint: '#f2f2ee', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',

@@ -19,7 +19,7 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &sprintah=1: TEST MODE, pick it in ROAD / Van; the highway (traffic)',
     try: 'Drive it: a tall, heavy rear-drive van (~147 km/h, slow off the line); crash it - its '
       + 'own parts come off (cab doors, the sliding door, the twin rear doors). In the traffic '
-      + 'among the vans (~1 vehicle in 120).',
+      + 'among the vans (~1 vehicle in 90).',
     wrong: 'It looks like a Transfit or another car, is far quicker or slower, loses wrong parts, '
       + 'or never shows up in the traffic.',
   },
@@ -29,7 +29,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Skode Octayevia (Skoda Octavia Mk3 Estate 1.6 TDI), ROAD / Estate',
     where: 'Test link + &octayevia=1: TEST MODE, pick it in ROAD / Estate; the highway (traffic)',
     try: 'Drive it: a long diesel estate, torquey from low revs (194 km/h, 0-100 ~11 s); crash it '
-      + '- its own parts come off. In the traffic now and then (~1 car in 85).',
+      + '- its own parts come off. In the traffic now and then (~1 car in 160).',
     wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
       + 'up in the traffic.',
   },
@@ -39,7 +39,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Kiya Sportsage (Kia Sportage QL 1.6 GDi), ROAD / SUV',
     where: 'Test link + &sportsage=1: TEST MODE, pick it in ROAD / SUV; the highway (traffic)',
     try: 'Drive it: a petrol SUV, revvy, tall (182 km/h, 0-100 ~11.5 s); crash it - its own parts '
-      + 'come off. In the traffic now and then (~1 car in 75).',
+      + 'come off. In the traffic now and then (~1 car in 82).',
     wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
       + 'up in the traffic.',
   },
@@ -49,7 +49,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Pugoat 106 (Peugeot 106 phase 2 1.1), ROAD / Hatch',
     where: 'Test link + &pugoat106=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
     try: 'Drive it: a tiny light 60 PS three-door (165 km/h, 0-100 ~15 s); crash it - its own '
-      + 'parts come off. In the traffic it is rare (~1 car in 5,700), as the Saxo.',
+      + 'parts come off. In the traffic it is rare (~1 car in 10,000), rarer than the Saxo.',
     wrong: 'It looks like another car, is far quicker or slower, or loses wrong parts.',
   },
   {
@@ -58,7 +58,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Toyoter Yawris (Toyota Yaris Mk2 1.0 VVT-i), ROAD / Hatch',
     where: 'Test link + &yawris=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
     try: 'Drive it: a slow, tall 69 PS three-cylinder (155 km/h, 0-100 ~16 s); crash it - its '
-      + 'own parts come off. In the traffic now and then (~1 car in 75).',
+      + 'own parts come off. In the traffic now and then (~1 car in 59).',
     wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
       + 'up in the traffic.',
   },
@@ -68,7 +68,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Nissun Cashcow (Nissan Qashqai J11 1.5 dCi), ROAD / SUV',
     where: 'Test link + &cashcow=1: TEST MODE, pick it in ROAD / SUV; the highway (traffic)',
     try: 'Drive it: a diesel crossover, tall and torquey (182 km/h, 0-100 ~12 s), leaning more '
-      + 'than the hatches; crash it - its own parts come off. Common in the traffic (~1 in 45).',
+      + 'than the hatches; crash it - its own parts come off. Common in the traffic (~1 in 51).',
     wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
       + 'up in the traffic.',
   },
@@ -78,7 +78,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Vaxhaul Ashtray (Vauxhall Astra J 1.6), ROAD / Hatch',
     where: 'Test link + &ashtray=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
     try: 'Drive it: a family hatch, 115 PS (188 km/h, 0-100 ~12 s); crash it - its own parts '
-      + 'come off. On the highway Ashtrays show in the traffic (~1 car in 40).',
+      + 'come off. On the highway Ashtrays show in the traffic (~1 car in 62).',
     wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
       + 'up in the traffic.',
   },
@@ -88,7 +88,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Folksvagon Pollo (Volkswagen Polo Mk5 6R 1.2), ROAD / Hatch',
     where: 'Test link + &pollo=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
     try: 'Drive it: a very slow 60 PS three-cylinder hatch (157 km/h, 0-100 ~16 s); crash it - '
-      + 'its own parts come off. On the highway Pollos show in the traffic (~1 car in 45).',
+      + 'its own parts come off. On the highway Pollos show in the traffic (~1 car in 51).',
     wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
       + 'up in the traffic.',
   },
@@ -98,7 +98,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Vaxhaul Coarsa (Vauxhall Corsa C 1.2 16V), ROAD / Hatch',
     where: 'Test link + &coarsa=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
     try: 'Drive it: a slow everyday 75 PS hatch (~171 km/h, 0-100 ~12 s); crash it - its own '
-      + 'parts come off. On the highway Coarsas are common in the traffic (~1 car in 28).',
+      + 'parts come off. On the highway Coarsas are common in the traffic (~1 car in 37).',
     wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
       + 'up in the traffic.',
   },
@@ -108,7 +108,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Car batch 1: the Fjord Fiester (Ford Fiesta Mk7 1.25), ROAD / Hatch',
     where: 'Test link + &fiester7=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
     try: 'Drive it: a slow everyday 82 PS hatch (168 km/h, 0-100 ~13 s); crash it - its own '
-      + 'parts come off. On the highway Fiesters are common in the traffic (~1 car in 26).',
+      + 'parts come off. On the highway Fiesters are common in the traffic (~1 car in 27).',
     wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
       + 'up in the traffic.',
   },

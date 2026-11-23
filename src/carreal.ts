@@ -83,23 +83,23 @@ const REAL_SIZE: Record<string, RealSize> = {
   'seat-ibiza': { len: 4.052, wid: 1.693, lf: 0.963, lr: 1.506, trackWidth: 1.46 },
   // Fiesta Mk7 5-door: 3.950 x 1.722, wheelbase 2.489; 61 / 39 and the track EST
   'fiester-mk7': { len: 3.95, wid: 1.722, lf: 0.971, lr: 1.518, trackWidth: 1.47 },
-  // Corsa C 5-door: 3.817 x 1.646, wheelbase 2.491 (EST from memory); 62 / 38 and the track EST
+  // Corsa C 5-door: 3.817 x 1.646, wheelbase 2.491 (auto-data); 62 / 38 and the track EST
   'coarsa-c': { len: 3.817, wid: 1.646, lf: 0.947, lr: 1.544, trackWidth: 1.42 },
-  // Polo 6R 5-door: 3.970 x 1.682, wheelbase 2.470 (EST from memory); 62 / 38 and the track EST
+  // Polo 6R 5-door: 3.970 x 1.682, wheelbase 2.470 (auto-data); 62 / 38 and the track EST
   'pollo-6r': { len: 3.97, wid: 1.682, lf: 0.939, lr: 1.531, trackWidth: 1.45 },
-  // Astra J 5-door: 4.419 x 1.814, wheelbase 2.685 (EST from memory); 60 / 40 and the track EST
+  // Astra J 5-door: 4.419 x 1.814, wheelbase 2.685 (auto-data); 60 / 40 and the track EST
   'ashtray-j': { len: 4.419, wid: 1.814, lf: 1.074, lr: 1.611, trackWidth: 1.55 },
-  // Qashqai J11: 4.377 x 1.806, wheelbase 2.646 (to check); 60 / 40 and the track EST
+  // Qashqai J11: 4.377 x 1.806, wheelbase 2.646 (auto-data); 60 / 40 and the track EST
   'cashcow-j11': { len: 4.377, wid: 1.806, lf: 1.058, lr: 1.588, trackWidth: 1.56 },
-  // Yaris Mk2: 3.750 long; the width and wheelbase 1.695, 2.460 (to check); 62 / 38, the track EST
+  // Yaris Mk2: 3.750 long; the width and wheelbase 1.695, 2.460 (auto-data); 62 / 38, the track EST
   'yawris-xp90': { len: 3.75, wid: 1.695, lf: 0.935, lr: 1.525, trackWidth: 1.46 },
-  // 106 phase 2: 3.678 x 1.594; the wheelbase 2.385 (to check); 63 / 37 and the track EST
+  // 106 phase 2: 3.678 x 1.594; the wheelbase 2.385 (auto-data); 63 / 37 and the track EST
   'pugoat-106': { len: 3.678, wid: 1.594, lf: 0.882, lr: 1.503, trackWidth: 1.37 },
   // Sportage QL: 4.480 x 1.855, wheelbase 2.670; 60 / 40 and the track EST
   'sportsage-ql': { len: 4.48, wid: 1.855, lf: 1.068, lr: 1.602, trackWidth: 1.6 },
-  // Octavia Mk3 Estate: 4.659 long; the width and wheelbase 1.814, 2.686 (to check); 60 / 40 EST
+  // Octavia Mk3 Estate: 4.659 long; the width and wheelbase 1.814, 2.686 (auto-data); 60 / 40 EST
   'octayevia-mk3': { len: 4.659, wid: 1.814, lf: 1.074, lr: 1.612, trackWidth: 1.54 },
-  // Sprinter W906 MWB: 5.91 x 1.993, the 3.665 wheelbase (to check); an empty van's 57 / 43 EST
+  // Sprinter W906 MWB: 5.91 x 1.993, the 3.665 wheelbase (Mercedes UK); an empty van's 57 / 43 EST
   'sprintah-w906': { len: 5.91, wid: 1.993, lf: 1.576, lr: 2.089, trackWidth: 1.71 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
