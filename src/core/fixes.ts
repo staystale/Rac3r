@@ -168,6 +168,9 @@ export const FIX = {
   // CAR BATCH 2: the Fjord Escourt RS2000 (a Ford Escort Mk2 RS2000), ROAD / Saloon, in the
   // traffic at its real share (newcars3.ts)
   escourt: atLoad('escourt'),
+  // CAR BATCH 2: the Toyoter Silica GT-Fore (a Toyota Celica GT-Four ST205), ROAD / Sports, in
+  // the traffic at its real share (newcars3.ts)
+  silica: atLoad('silica'),
   // TURBO LAG (owner-approved 11-23): a turbo engine's boost builds over its spool time after the
   // throttle opens, its torque capped meanwhile (physics/turbo.ts: the diesels and the turbos)
   turbolag: atLoad('turbolag'),

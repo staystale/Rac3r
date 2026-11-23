@@ -126,6 +126,8 @@ export const REAL_FIGURES = {
     topKph: 191, zeroTo100: 9.7, note: 'auto-data.net (autodata1: 200 km/h)' },
   'escourt-rs2000': { real: 'Ford Escort Mk2 RS2000 2.0 110 PS (1975-80, 4MT, RWD)', topKph: 177,
     zeroTo100: 8.9, note: 'Wikipedia (Ford Escort RS2000)' },
+  'silica-st205': { real: 'Toyota Celica GT-Four ST205 2.0 turbo 242 PS (1994-99, 5MT, AWD)',
+    topKph: 240, zeroTo100: 6.1, note: 'auto-data.net (cars-data: 245 km/h)' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,

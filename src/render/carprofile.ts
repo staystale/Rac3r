@@ -280,6 +280,11 @@ export const PROFILES: Record<string, CarProfile> = {
   // screen, the long bonnet to the droop snoot (EST from photos)
   'escourt-rs2000': { len: 4.1, waist: 0.92, glass: [0.22, 0.6], roof: [[0, 0.62], [0.02, 0.92],
     [0.2, 0.96], [0.26, 1.3], [0.52, 1.34], [0.6, 0.94], [0.95, 0.7], [1, 0.5]] },
+  // Celica ST205 liftback: the high rear wing on its pillars, the long sloping glass, the low
+  // round roof, the raked screen, the round nose (EST from photos)
+  'silica-st205': { len: 4.42, waist: 0.9, glass: [0.08, 0.62], roof: [[0, 0.6], [0.02, 0.92],
+    [0.04, 1.26], [0.1, 1.26], [0.13, 0.98], [0.32, 1.26], [0.5, 1.29], [0.62, 0.92],
+    [0.95, 0.7], [1, 0.46]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

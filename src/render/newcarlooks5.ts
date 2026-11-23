@@ -564,6 +564,72 @@ function paintEscourt(spr: SpriteCtx): void {
   block(0, 4, 1, 2, CHR);
 }
 
+/**
+ * The Silica GT-Fore's plan, a half width at a share of its length (0 tail, 1 nose): the rounded
+ * tail, the swelling arches, the round nose.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function silicaPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.08, 0.28, 0.06), inside(share, 0.7, 0.88, 0.06));
+  const tail = share < 0.04 ? 0.84 + 0.16 * Math.sqrt(share / 0.04) : 1;
+  const nose = share > 0.88 ? Math.sqrt(1 - 0.6 * ((share - 0.88) / 0.12) ** 2) : 1;
+  return (0.92 + 0.08 * arch) * tail * nose;
+}
+
+/**
+ * The Silica's glasshouse: the long sloping liftback glass, the low round roof, the side glass,
+ * the raked screen, the mirrors in the paint.
+ * @param spr the painting context
+ */
+function silicaCabin(spr: SpriteCtx): void {
+  const { mid, roof2, block, along } = spr;
+  const rearFrom = along(0.12), roofFrom = along(0.32), roofTo = along(0.5),
+    screenTo = along(0.62), cabinHalf = Math.round(mid * 0.68);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 2 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.25);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+}
+
+/**
+ * TOYOTER SILICA GT-FORE (Toyota Celica GT-Four ST205, 1994-99): the low round liftback, the high
+ * rear wing across the tail on its black pillars (the second colour), the bonnet's vents, the
+ * four round lamps in the round nose, the long sloping glass; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintSilica(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * silicaPlan(x / (len - 1)));
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  silicaCabin(spr);
+  // the high rear wing across the tail, its pillars
+  block(along(0.02), 2, 2, wid - 4, trim);
+  block(along(0.02), 3, 2, wid - 6, SHADE_SOFT);
+  for (const y of [5, wid - 6]) block(along(0.05), y, 2, 1, trim);
+  // the bonnet's vents, its shut line
+  block(along(0.64), 3, 1, wid - 6, INK);
+  for (const y of [mid - 4, mid + 2]) block(along(0.74), y, along(0.08), 2, MESH);
+  // the four round lamps in the round nose, the intake under them
+  for (const y of [3, 6, wid - 6, wid - 9]) block(len - 4, y, 2, 2, HEAD);
+  block(len - 2, mid - 4, 1, 9, MESH);
+  // the slim tail lamps across the back
+  for (const y of [3, wid - 7]) block(0, y, 1, 4, TAIL);
+  block(0, wid - 9, 1, 2, CHR);
+}
+
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
   ['em3-e46', { paint: paintEm3, bare: true }],
@@ -573,4 +639,5 @@ export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['novice-gte', { paint: paintNovice, bare: true }],
   ['gulf-mk2', { paint: paintGulfMk2, bare: true }],
   ['escourt-rs2000', { paint: paintEscourt, bare: true }],
+  ['silica-st205', { paint: paintSilica, bare: true }],
 ];

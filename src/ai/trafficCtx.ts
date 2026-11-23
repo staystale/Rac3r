@@ -96,6 +96,10 @@ const GULFMK2S = FIX.gulfmk2 ? 0.00043 : 0;
 // ?escourt: every RS 2000 (all marks: the Mk2 not split out), 548 licensed (2025 Q4, the
 // register) - 0.0016 % of cars, 0.0002, ~1 vehicle in 75,000; off the generic saloon.
 const ESCOURTS = FIX.escourt ? 0.0002 : 0;
+// ?silica: the register's "CELICA GT-FOUR", 31 licensed (2026 Q2; howmanyleft.co.uk; 103 more
+// SORN) - 0.000011, about 1 vehicle in 1.3 million: at its real share it all but never shows;
+// off the rear-drive hatch.
+const SILICAS = FIX.silica ? 0.000011 : 0;
 // Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
 // buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
 // tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
@@ -137,7 +141,7 @@ export const VEH: [string, number][] = [
   ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS],
   ['mini-fwd', 1.5],
-  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
+  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
   ['defunder-110', DEFUNDERS], ['focust-st', 0.37], ['routemonster', 0.07],
   ['transfit-lwb', vanWeight(VAN_PART.lwb)], ['transfit-swb', vanWeight(VAN_PART.swb)],
@@ -162,6 +166,7 @@ export const VEH: [string, number][] = [
   ...(FIX.novice ? [['novice-gte', NOVICES] as [string, number]] : []),
   ...(FIX.gulfmk2 ? [['gulf-mk2', GULFMK2S] as [string, number]] : []),
   ...(FIX.escourt ? [['escourt-rs2000', ESCOURTS] as [string, number]] : []),
+  ...(FIX.silica ? [['silica-st205', SILICAS] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

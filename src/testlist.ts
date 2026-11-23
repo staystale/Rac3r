@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'silica',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Toyoter Silica GT-Fore (Toyota Celica GT-Four ST205), ROAD / Sports',
+    where: 'Test link + &silica=1: TEST MODE, pick it in ROAD / Sports',
+    try: 'Drive it: the 90s rally homologation coupe (~240 km/h, 0-100 ~6 s), four-wheel drive, '
+      + 'a turbo; crash it - its own parts come off. At its real share it all but never shows '
+      + 'in the traffic (~1 in 1.3 million).',
+    wrong: 'It looks like another car (the WRZ, the rally car), is far quicker or slower, or '
+      + 'loses wrong parts.',
+  },
+  {
     id: 'aipedals',
     added: '2026-11-23',
     name: 'AI rework D: one foot on the pedals - no more brake / throttle dabbing',
