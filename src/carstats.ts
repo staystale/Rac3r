@@ -620,6 +620,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs em3-e46 with EM3=1; real 250 km/h limited, 0-100 5.2 s)
+  "em3-e46": {
+    "topKph": 274,
+    "zeroTo100": 5,
+    "brake100": 38.8,
+    "gripG": 1.11,
+    "massKg": 1495,
+    "drive": "RWD",
+    "aids": {
+      "abs": true,
+      "tcs": true
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

@@ -580,7 +580,7 @@ function paintRaceNumber(spr: SpriteCtx): void {
     fiester7: [0.38, 2], coarsa: [0.39, 2], pollo: [0.38, 2], ashtray: [0.36, 2],
     cashcow: [0.37, 2], yawris: [0.4, 2], pugoat106: [0.38, 2], sportsage: [0.37, 2],
     octayevia: [0.34, 2],
-    sprintah: [0.40, 2], mxfiver: [0.32, 2],
+    sprintah: [0.40, 2], mxfiver: [0.32, 2], em3: [0.42, 2],
     proto: [0.24, 2], lmp1: [0.24, 2],
   }[kind] || [0.365, 2];
   numPanel(spr, along(numSpot[0]), numSpot[1]);

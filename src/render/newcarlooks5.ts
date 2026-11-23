@@ -75,7 +75,82 @@ function paintMxfiver(spr: SpriteCtx): void {
   block(-1, wid - 7, 1, 2, CHR);
 }
 
+/**
+ * The Em3 E46's plan, a half width at a share of its length (0 tail, 1 nose): the flared rear
+ * arches, the wide flat flanks, the front arches, the tapered nose.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function em3Plan(share: number): number {
+  const arch = Math.max(inside(share, 0.07, 0.27, 0.05), inside(share, 0.7, 0.88, 0.05));
+  const tail = share < 0.03 ? 0.86 + 0.14 * Math.sqrt(share / 0.03) : 1;
+  const nose = share > 0.9 ? Math.sqrt(1 - 0.55 * ((share - 0.9) / 0.1) ** 2) : 1;
+  return (0.93 + 0.07 * arch) * tail * nose;
+}
+
+/**
+ * The Em3's glasshouse: the rear screen sloping to the short boot, the roof (the second colour is
+ * the paint's), the side glass, the raked screen, the body-coloured M mirrors.
+ * @param spr the painting context
+ */
+function em3Cabin(spr: SpriteCtx): void {
+  const { mid, roof2, light, block, along } = spr;
+  const rearFrom = along(0.16), roofFrom = along(0.26), roofTo = along(0.5),
+    screenTo = along(0.64), cabinHalf = Math.round(mid * 0.68);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 3 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.3);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, light);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, light);
+}
+
+/**
+ * BMV EM3 (BMW M3 E46 coupe, 2000-06): the flared arches, the long bonnet with its power dome, the
+ * side gills behind the front wheels (the third colour), the twin kidneys in their chrome, the
+ * twin round lamps under glass at the corners, the boot lid's lip, the wide tail lamps; shaded the
+ * TS010's way.
+ * @param spr the painting context
+ */
+function paintEm3(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * em3Plan(x / (len - 1)));
+  block(along(0.04), 3, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 4, along(0.9), 1, SHADE);
+  em3Cabin(spr);
+  // the power dome down the bonnet
+  block(along(0.68), mid - 3, along(0.24), 1, SHINE);
+  block(along(0.68), mid + 3, along(0.24), 1, SHADE_SOFT);
+  block(along(0.7), mid - 2, along(0.2), 5, SHINE);
+  // the side gills
+  for (const y of [1, wid - 2]) block(along(0.66), y, 2, 1, third);
+  // the twin round lamps at the corners, the kidneys in their chrome
+  for (const y of [2, wid - 6]) {
+    block(len - 4, y, 2, 2, HEAD);
+    block(len - 4, y + 2, 2, 2, HEAD);
+  }
+  for (const y of [mid - 4, mid + 1]) {
+    block(len - 2, y, 2, 4, CHR);
+    block(len - 1, y + 1, 1, 2, MESH);
+  }
+  // the boot lid's lip, the wide tail lamps
+  block(along(0.06), 4, 1, wid - 8, INK);
+  for (const y of [1, wid - 6]) block(0, y, 2, 5, TAIL);
+}
+
 /** Batch 2's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
+  ['em3-e46', { paint: paintEm3, bare: true }],
 ];

@@ -72,6 +72,9 @@ const SPRINTAHS = FIX.sprintah ? 0.14 : 0;
 // stillontheroad.co.uk; 35,150 more SORN) - 0.23 % of cars, 0.028; off the generic rear-drive
 // hatch (the sports cars' stand-in).
 const MXFIVERS = FIX.mxfiver ? 0.028 : 0;
+// ?em3: every M3 (all generations: the E46 not split out), 26,986 licensed (2025 Q4, the same;
+// 9,551 more SORN) - 0.08 % of cars, 0.0098; off the generic saloon (the 3 Serious, an E46 330i).
+const EM3S = FIX.em3 ? 0.0098 : 0;
 // Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
 // buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
 // tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
@@ -109,7 +112,7 @@ const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
 const vanWeight = (part: number) => (VANS - SPRINTAHS) * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS],
-  ['saloon-rwd', 3],
+  ['saloon-rwd', 3 - EM3S],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS],
   ['mini-fwd', 1.5],
   ['hatch-rwd', 1 - MXFIVERS], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
@@ -130,6 +133,7 @@ export const VEH: [string, number][] = [
   ...(FIX.octayevia ? [['octayevia-mk3', OCTAYEVIAS] as [string, number]] : []),
   ...(FIX.sprintah ? [['sprintah-w906', SPRINTAHS] as [string, number]] : []),
   ...(FIX.mxfiver ? [['mxfiver-na', MXFIVERS] as [string, number]] : []),
+  ...(FIX.em3 ? [['em3-e46', EM3S] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

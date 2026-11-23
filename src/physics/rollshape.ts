@@ -58,6 +58,7 @@ const SHAPES: Record<string, RollShape> = {
   'sportsage-ql': { round: 0.4, side: 0.8 },   // Sportsage: a tall, squarer SUV
   'octayevia-mk3': { round: 0.35, side: 0.8 },   // Octayevia: a long estate (as the A4)
   'sprintah-w906': { round: 0.15, side: 0.9 },   // Sprintah: a tall box, as the Transits
+  'em3-e46': { round: 0.45, side: 0.7 },   // Em3: a low coupe (as the 3 Serious)
   'mxfiver-na': { round: 0.6, side: 0.6 },   // MX-Fiver: a low, round roadster (the Seven's kind)
   'saxo-vtr': { round: 0.6, side: 0.8 },   // Saxo VTR: a small round hatch (as the Golf)
   'strange-l322': { round: 0.3, side: 0.8 },   // Range Rover: a tall, square SUV

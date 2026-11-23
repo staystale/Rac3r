@@ -112,6 +112,8 @@ export const REAL_FIGURES = {
     note: 'autoscout24 906.633 sheets: 145-151 km/h by variant (147 EST); no published 0-100' },
   'mxfiver-na': { real: 'Mazda MX-5 NA 1.6 115 PS (1989-97, 5MT, RWD)', topKph: 185,
     zeroTo100: 8.7, note: 'auto-data.net; autodata.bg; encyCARpedia; zeperfs' },
+  'em3-e46': { real: 'BMW M3 E46 coupe 3.2 343 PS (2000-06, 6MT, RWD)', topKph: 250,
+    zeroTo100: 5.2, note: 'auto-data.net; autodata1; autoevolution (250 km/h limited)' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,

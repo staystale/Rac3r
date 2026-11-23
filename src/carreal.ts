@@ -103,6 +103,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'sprintah-w906': { len: 5.91, wid: 1.993, lf: 1.576, lr: 2.089, trackWidth: 1.71 },
   // MX-5 NA: 3.975 x 1.675, wheelbase 2.265 (autodata.bg); 52 / 48 and the track EST
   'mxfiver-na': { len: 3.975, wid: 1.675, lf: 1.087, lr: 1.178, trackWidth: 1.41 },
+  // M3 E46 coupe: 4.492 x 1.780 (auto-data), wheelbase 2.731 (autoevolution); 50 / 50, track EST
+  'em3-e46': { len: 4.492, wid: 1.78, lf: 1.366, lr: 1.365, trackWidth: 1.51 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

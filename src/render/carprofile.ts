@@ -251,6 +251,10 @@ export const PROFILES: Record<string, CarProfile> = {
   // pop-ups down (EST from photos)
   'mxfiver-na': { len: 3.975, waist: 0.86, glass: [0.36, 0.6], roof: [[0, 0.62], [0.03, 0.9],
     [0.3, 0.92], [0.36, 1.18], [0.5, 1.23], [0.6, 0.94], [0.95, 0.72], [1, 0.48]] },
+  // M3 E46 coupe: the short boot, the long sloping roof, the raked screen, the long bonnet with
+  // its power dome (EST from photos)
+  'em3-e46': { len: 4.492, waist: 0.98, glass: [0.18, 0.64], roof: [[0, 0.62], [0.02, 0.98],
+    [0.12, 1.06], [0.24, 1.33], [0.5, 1.37], [0.64, 1.02], [0.95, 0.8], [1, 0.52]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

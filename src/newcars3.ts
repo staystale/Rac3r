@@ -32,5 +32,32 @@ const MXFIVER: RosterRow = {
   paint: '#c8102e', trim: '#1c1d22', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// BMW M3 E46 coupe (2000-06) 3.2 343 PS, six-speed manual, RWD (auto-data.net, autodata1,
+// autoevolution): the S54 3.2 straight six along the front, 252 kW at 7,900, 365 Nm, 1,495 kg
+// (autodata1; up to 1,590 by trim and box); 250 km/h (limited), 0-100 5.2 s; 4,492 x 1,780,
+// wheelbase 2,731. EST: the torque's band (4,500-5,500) and its low end (0.5), the 8,000 limit, the
+// Getrag six's ratios and the 3.62 final drive (from memory), 255/40 R18 at the rear (225/45 R18
+// front), Cd 0.32 x 2.07 m^2, 50 / 50, the track (1.51), the CG, the tyres, the springs; ABS and
+// DSC. No limiter is modelled (as the Focust ST's 250): its top is the car's drag-limited one.
+// MEASURED (tools/carstats.mjs): 274 km/h (no limiter; a de-limited E46 is quoted ~285), 0-100
+// 5.0 s (real 5.2, the low end softened from 0.6: 4.9 s), 100-0 38.8 m.
+const EM3: RosterRow = {
+  id: 'em3-e46', name: 'BMV Em3', kind: 'em3', cls: 'road', sub: 'Sports',
+  rimIn: 18,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.12, cyl: 6,
+  aids: { abs: true, tcs: true },
+  mass: 1495, lf: 1.366, lr: 1.365, len: 4.492, wid: 1.78, trackWidth: 1.51,
+  tyreWidth: 0.255, wheelR: tyreR(255, 40, 18),
+  drive: 0.0, brakeBiasF: 0.64, caF: 112000, caR: 122000, mu: 1.25,
+  curve: realCurve({ idle: 850, low: 0.5, nm: 365, nmFrom: 4500, nmTo: 5500,
+    kw: 252, kwAt: 7900, redline: 8000 }),
+  redline: 8000, upshiftRpm: 7800, downshiftRpm: 3500, idleRpm: 850,
+  gears: [4.23, 2.53, 1.67, 1.23, 1.0, 0.83], finalDrive: 3.62, dragC: dragOf(0.32, 2.07),
+  susF: 1.6, susZ: 0.36,
+  // Laguna Seca Blue, the roof in the paint, the black kidneys' surrounds (the second colour)
+  paint: '#2f6db5', trim: '#1c1d22', glass: '#2a2f38', rim: '#b8bcc4',
+};
+
 /** Batch 2's cars in the roster, each behind its switch, in the list's order. */
-export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : [])];
+export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
+  ...(FIX.em3 ? [EM3] : [])];

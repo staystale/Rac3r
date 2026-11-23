@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'em3',
+    added: '2026-11-23',
+    name: 'Car batch 2: the BMV Em3 (BMW M3 E46 coupe), ROAD / Sports',
+    where: 'Test link + &em3=1: TEST MODE, pick it in ROAD / Sports; the highway (traffic)',
+    try: 'Drive it: a rear-drive straight-six coupe that revs to 8,000 (0-100 ~5.2 s; no limiter, '
+      + 'so past 250); crash it - its own parts come off. Rare in traffic (~1 vehicle in 1,500).',
+    wrong: 'It looks like the 3 Serious or another car, is far quicker or slower, loses wrong '
+      + 'parts, or never shows up in the traffic.',
+  },
+  {
     id: 'mxfiver',
     added: '2026-11-23',
     name: 'Car batch 2: the Madza MX-Fiver (Mazda MX-5 NA 1.6), ROAD / Sports',
