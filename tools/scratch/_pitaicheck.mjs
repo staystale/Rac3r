@@ -67,6 +67,21 @@ try {
         }
         if (onBranch && !rec.wasBranch) (rec.branchLaps ||= []).push(lapNow);
         rec.wasBranch = onBranch;
+        // SLOW ON THE PIT LANE (not in its box): once 1.5 s under 2 m/s there, its state recorded
+        // and its place kept for a photograph at the end
+        const slowV = Math.hypot(car.vx, car.vy);
+        rec.slowT = onBranch && slowV < 2 && !(pit && pit.phase === 'stopped') ? (rec.slowT || 0) + 1 / 60 : 0;
+        if (rec.slowT > 1.5 && !rec.stuckAt) {
+          const st = entry.drv.state, others = [game.car, ...game.ai.map((e) => e.car)].filter((o) => o !== car);
+          const nearest = others.reduce((best, o) => Math.min(best, Math.hypot(o.x - car.x, o.y - car.y)), Infinity);
+          const branch = game.level._branches.pit;
+          rec.stuckAt = { x: car.x, y: car.y, heading: car.heading, lapM: (((car._prog || 0) % total) + total) % total | 0,
+            branchM: ((st.i ?? 0) * branch.sp) | 0, boxM: pit && pit.boxI >= 0 ? (pit.boxI * branch.sp) | 0 : null,
+            phase: pit && pit.phase, vT: st.vT, follow: st.follow ? st.followWhy || 'yes' : '', capBinds: !!st.capBinds,
+            want: entry.want ? { thr: entry.want.throttle, brk: entry.want.brake, st: entry.want.steer } : null,
+            nearestCar: nearest, watch: entry.stuckWatch ? { t: entry.stuckWatch.t } : null, progressT: entry.progressT,
+            hurt: entry.hurtWait ?? null };
+        }
         rec.x = car.x; rec.y = car.y;
         const t = game.flow ? game.flow.t : 0;
         const inBox = pit && pit.phase === 'stopped';
@@ -93,7 +108,7 @@ try {
       const rec = window.__pits.get(entry.car) || { stops: [], putBacks: 0 };
       return { i: i + 1, box: entry.car._pitBox, skill: entry.drv.traits.skill, stops: rec.stops,
         pen: entry.car._pitPen || 0, putBacks: rec.putBacks, where: rec.where || [],
-        branchLaps: rec.branchLaps || [], plan: entry.drv.state.pit?.plan, dryFrames: rec.dry || 0,
+        branchLaps: rec.branchLaps || [], plan: entry.drv.state.pit?.plan, stuckAt: rec.stuckAt || null, dryFrames: rec.dry || 0,
         fuelNow: entry.car.fuelL, lapNow: Math.floor((entry.car._prog || 0) / game.level.subtrack.totalDist) + 1 };
     });
     const results = (game.flow?.results || []).map((row) => `${row.pos}. #${row.num}${row.player ? ' (you)' : ''}`
@@ -105,7 +120,21 @@ try {
     console.log(`  AI ${row.i} (box ${row.box}, skill ${row.skill.toFixed(2)}): stops ${row.stops.length ? row.stops.map((stop) => `lap ${stop.lap}, ${stop.s.toFixed(1)} s in the box, tyres ${stop.tIn} -> ${stop.tOut} C${stop.fIn != null ? `, fuel ${stop.fIn.toFixed(1)} -> ${stop.fOut.toFixed(1)} L` : ''}`).join('; ') : 'none'} | penalty ${row.pen} s | put-backs ${row.putBacks}`
       + ` | planned lap ${row.plan ?? '-'}, onto the pit lane on lap ${row.branchLaps.join(', ') || 'never'}`
       + (row.where.length ? ` | put back: ${row.where.join('; ')}` : '')
+      + (row.stuckAt ? `
+    SLOW ON THE PIT LANE: ${JSON.stringify(row.stuckAt)}` : '')
       + (row.fuelNow != null ? ` | now lap ${row.lapNow}, fuel ${row.fuelNow.toFixed(1)} L, frames under 0.5 L ${row.dryFrames}` : ''));
+  }
+  for (const row of out.rows) {
+    if (!row.stuckAt) continue;
+    await page.evaluate((one) => {
+      const car = window.__game.car;
+      Object.assign(car, { x: one.x, y: one.y, heading: one.heading, vx: 0, vy: 0, yawRate: 0 });
+      car._p = null;
+      window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0,
+        shiftUp: false, shiftDown: false });
+      window.__rt.step(30);
+    }, row.stuckAt);
+    await page.screenshot({ path: `tools/scratch/_pitslow-${level}-ai${row.i}.png` });
   }
   console.log(`  race of ${out.laps} laps, ${out.state} at ${out.raceS.toFixed(0)} s; results: ${out.results.join(' | ')}`);
   console.log(`  page errors: ${errors.length ? errors.slice(0, 3).join(' | ') : 'none'}`);
