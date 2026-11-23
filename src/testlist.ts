@@ -19,7 +19,7 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &turbolag=1: TEST MODE, any circuit; the Golf GTEye, a Transfit, the '
       + 'Ordi A4 or Cashcow (diesels), the Ordi Kwattro S1 (Group B: big lag, its anti-lag)',
     try: 'Cruise part throttle, then floor it: the push builds over about 0.3-0.8 s (the S1 '
-      + '1.5 s). Lift and back on: a little dip. Top speeds the same; the non-turbo cars unchanged.',
+      + '1.5 s). Lift and back on: a small dip. Top speeds the same; non-turbo cars unchanged.',
     wrong: 'A car feels flat for seconds, stalls on a launch, a non-turbo car lags, or a top speed '
       + 'drops.',
   },
