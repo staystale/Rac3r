@@ -657,9 +657,24 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   so the jump's straight (80 m out of a hairpin) flies over the lobe's own first straight (the lower
   road at ground level; contact.ts apartInAir: no contact more than 1.4 m apart in height); ~1.35
   km as laid, ~52 % dirt; every corner banked to 12 deg (VenueSpec.camber); the joker round the
-  west lobe's north-west corner. OPEN: the lap crosses itself AT GROUND LEVEL under the jump - the
-  lap's progress, the AI's line and the cut rule there are unmeasured; the jump's ~21 m to its
-  deck a first guess (tools/scratch/_nitrousjump.mjs). Checks on the PC (job c34).
+  west lobe's north-west corner. CHECKED (PC job c34 and the laptop): the generator's file in
+  (1348.8 m, 53 % dirt, the joker +112.8 m); verify OK; propcheck, barriercheck clean. THE LAP
+  READ: where the lap crosses itself on the ground either leg is the nearest centre line - the
+  progress is now held within 14 m of such a crossing and taken up past it (world/gradecross.ts,
+  found as the level is built: Nitrous Nook's one, at the jump, the bridge's left out; game/order.ts
+  progressOf, game/session.ts). The tools' "three laps a lap" (aifieldcheck, aijokercheck) was
+  their own read - at no level and never held on the bridge: both now read the lap as the game
+  does (tools/lib/lapread.mjs; aijokercheck steps the crossings too). Now: aijokercheck rx-super
+  laps 65.5-67.4 s, the joker lap 75.9-76.9 s, one joker each; aifieldcheck (6 AI, 3 laps) laps
+  73.4-86.1 s, 0 put back, ~14.5 s off a car (each lap's ~5 s off); a real race (_ovalrace, the
+  game's own count) laps 73.5-78.5 s. THE JUMP (tools/scratch/_nitrousjump.mjs, held at a speed):
+  the c34 "100 km/h short" was the tool's window ending before the touchdown; the landing table
+  lengthened 12 -> 30 m (its face still 1 m clear of the road below): rx-super clears to the deck
+  from 70 km/h, the hatch from 80, the slower land on its face; every car 3.8-4.8 m over the road
+  below; the landings at the load cap (2.6) at every speed. AUDIT: a tyre heap in a tree moved; the
+  rest as L.A. Lively's (armco ends at the joker's mouths 3, a catch fence's fold by the jump
+  stand), an 8 m Armco piece by the jump's crossing left. OPEN: the joker's +113 m (~10 s; L.A.
+  Lively's +52) - the owner's call. AWAITING THE PHONE TEST.
 - CROSSOVER CROSS (owner 11-22: outdoors, ~1.2 km, two lanes swapping over on a bridge, tarmac
   with some gravel the same on both lanes, no joker, floodlit, under RALLYCROSS): FIRST LAYOUT
   written on the laptop (PC mode, unverified) behind ?crossovercross - the stadiums' generator in

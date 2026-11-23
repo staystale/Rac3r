@@ -9,6 +9,7 @@ import { aiTraits } from '../ai/traits.ts';
 import { LEVEL } from "../world/state.ts";
 import { onLaneGrid } from "./lanereach.ts";
 import { onTrack, queriesAt, querySubtrack } from "../world/tyrewall.ts";
+import { atGradeCrossing } from "../world/gradecross.ts";
 import { inTrackUnderpass, queryLevelOf } from "../world/trackunder.ts";
 import { onGround } from "../world/crossinggeo.ts";
 import { STAGE_GAP_S, GRID_STEP, gridColumn } from './grid.ts';
@@ -178,7 +179,9 @@ export function progressOf(car: GameCar) {
     return car._prog;
   }
   // out of the track's range (querySubtrack: dist Infinity, trackDist 0 — that 0 dragged the
-  // progress back to the line): hold it there
+  // progress back to the line): hold it there; and where the lap crosses itself on the ground
+  // (either leg the nearest - world/gradecross.ts), taken up again past it
+  if (atGradeCrossing(LEVEL, car.x, car.y)) return car._prog;
   if (!isFinite(near.dist)) {
     trackCut(car, near, 0);
     return car._prog;

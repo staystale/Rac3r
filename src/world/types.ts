@@ -583,6 +583,7 @@ export interface Level {
     at: { x: number; y: number }) => number;
   climb?: (dist: number, x: number, y: number, outM: number) => number;   // hillground.ts
   roadRiseAt?: (x: number, y: number) => { rise: number; outM: number } | null;   // droplooks.ts
+  gradeCrossings?: Point[];   // where the lap crosses itself on the ground (gradecross.ts)
   camber?: Camber;
   _bumpGridOf?: Bump[] | null;   // terrain.ts bumpAt: the list the grid was built from
   _bumpGrid?: Map<number, Bump[]>;   // terrain.ts bumpAt

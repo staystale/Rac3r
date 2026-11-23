@@ -23,7 +23,7 @@ const kicker = middle('ramp'), landing = middle('table');
 // the landing's face's end
 const lipY = kicker.y - kicker.len / 2, deckY = landing.y + landing.len / 2 - 0.3 * landing.len;
 const lineX = kicker.x + +(process.env.OFF || 0), fromY = kicker.y + 60;
-const untilY = landing.y - landing.len / 2 - 12;
+const untilY = landing.y - landing.len / 2 - 40;
 const heading = -Math.PI / 2;
 for (const id of cars) {
   console.log(`${id} (lip y ${lipY}, deck from y ${deckY.toFixed(1)}, lower road y ${LOWER_Y})`);

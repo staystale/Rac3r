@@ -57,7 +57,7 @@ try {
       }
       return true;
     };
-    const touching = new Set(), spinAt = new Map(), prog = new Map(), lastQ = new Map();
+    const touching = new Set(), spinAt = new Map(), prog = new Map();
     const laps = new Map(), lapStart = new Map();
     let greenAt = null, contactS = 0, events = 0, firstLapEvents = 0, spins = 0, offS = 0;
     let pileups = 0, pileOn = false, pileEnd = -99, worstSlow = 0, leaderLaps = 0, simT = 0;
@@ -104,23 +104,22 @@ try {
         }
         const hit = querySubtrack(sub, car.x, car.y);
         if (hit.dist > half + 0.5 && isFinite(hit.dist)) offS += 0.1;
-        if (!isFinite(hit.dist) || greenAt === null) return;
+        if (greenAt === null) return;
+        // (the laps by the game's own progress round the lap: game/order.ts progressOf, car._prog)
+        const own = car._prog;
+        if (own === undefined) return;
         if (!prog.has(index)) {
-          prog.set(index, 0);
+          prog.set(index, own);
           lapStart.set(index, simT);
           laps.set(index, []);
         } else {
-          let step = hit.trackDist - lastQ.get(index);
-          if (step > total / 2) step -= total;
-          if (step < -total / 2) step += total;
           const before = Math.floor(prog.get(index) / total);
-          prog.set(index, prog.get(index) + step);
-          if (Math.floor(prog.get(index) / total) > before && prog.get(index) > 0) {
+          prog.set(index, own);
+          if (Math.floor(own / total) > before && own > 0) {
             laps.get(index).push(+(simT - lapStart.get(index)).toFixed(1));
             lapStart.set(index, simT);
           }
         }
-        lastQ.set(index, hit.trackDist);
       });
       leaderLaps = Math.max(0, ...[...laps.values()].map((done) => done.length));
       worstSlow = Math.max(worstSlow, slow);

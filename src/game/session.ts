@@ -14,6 +14,7 @@ import { createRaceFlow } from '../raceflow.ts';
 import { repair, resetBill } from '../damage.ts';
 import { SPAWN, LEVEL } from "../world/state.ts";
 import { nearestPointIndex } from "./nearestpoint.ts";
+import { atGradeCrossing } from "../world/gradecross.ts";
 import { clearWear } from "../world/wear.ts";
 import { startWeather } from "../world/weather.ts";
 import { resetTrackside } from "../world/barriers.ts";
@@ -116,7 +117,10 @@ export function updateRecoveryTracking(car: GameCar, dt: number) {
     let closestPt = null, closestD2 = Infinity;
     const near = nearestPointIndex(LEVEL.subtrack!, car.x, car.y);
     if (near.index >= 0) [closestPt, closestD2] = [pts[near.index], near.dist2];
-    if (closestPt && closestD2 < (LEVEL.subtrack!.width * 1.6) ** 2) {
+    // (where the lap crosses itself on the ground either leg is the nearest: the progress held
+    // there - world/gradecross.ts)
+    if (closestPt && closestD2 < (LEVEL.subtrack!.width * 1.6) ** 2
+      && !atGradeCrossing(LEVEL, car.x, car.y)) {
       const curDist = advanceTrackProgress(closestPt, car, total);
       stepLapTiming(curDist, total, speed);
     }

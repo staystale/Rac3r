@@ -4,6 +4,7 @@
 // node tools/aifieldcheck.mjs [level] [car] [diff 0-4] [n 1-6] [seed] [laps]
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
+import { lapReadOf } from './lib/lapread.mjs';
 import { carContact } from '../src/contact.ts';
 import { clampWorld } from '../src/world/crossings.ts';
 import { sameLevel } from '../src/world/crossinggeo.ts';
@@ -47,7 +48,9 @@ while (t < 200 + LAPS * 120) {
     if (f.drv.state.follow && t > 12) f.fol = (f.fol || 0) + PHYSICS_STEP_SECONDS;   // QUEUEING: seconds held to the speed of a car ahead (after the start)
     if (f.stuck > 3 || f.drv.state.giveUp) { const q = L.findNearestSubtrackPoint(sub, c.x, c.y); reset(c, q.x, q.y, q.heading); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; f.inc = (f.inc || 0) + 1; }
     { const vv = Math.hypot(c.vx, c.vy); if (vv > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - (f.spinT ?? -99) > 3) { f.spinT = t; inc.spin++; f.inc = (f.inc || 0) + 1; } } }
-    const q = L.querySubtrack(sub, c.x, c.y);
+    // (the lap read as the game reads it: at the car's level, held on a bridge and where the lap
+    // crosses itself on the ground - tools/lib/lapread.mjs)
+    const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
     if (isFinite(q.trackDist)) {
       // (out of the track's range - querySubtrack: dist Infinity, trackDist 0 - the progress holds,
       // as game/order.ts: that 0 read as the start line credited short laps)

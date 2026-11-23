@@ -51,7 +51,7 @@ const JOKER_CORNERS = [[-165, -96, 18], [-168, 10, 18]];
 // deck is ~21 m: a first guess, ~75-85 km/h - the 80 m run out of the hairpin to give it; to be
 // measured
 const JUMP_X = 95, LOWER_Y = -60, HALF_ROAD_M = 6.5, LIP_GAP_M = 3, LAND_CLEAR_M = 1,
-  KICK_H = 2.4, KICK_LEN = 10, LAND_H = 2, LAND_LEN = 12, JUMP_STEP = 3.5, JUMP_PIECES = 5;
+  KICK_H = 2.4, KICK_LEN = 10, LAND_H = 2, LAND_LEN = 30, JUMP_STEP = 3.5, JUMP_PIECES = 5;
 // (the lip; where the landing table's rising face starts, past the lower road's far edge)
 const LIP_Y = LOWER_Y + HALF_ROAD_M + LIP_GAP_M;
 const TABLE_START_Y = LOWER_Y - HALF_ROAD_M - LAND_CLEAR_M;
@@ -145,8 +145,8 @@ const jokerNames = lapNames.map((name) => (name === 'West straight' ? 'Joker' : 
 // THE BARRIERS: a line RAIL_M off each side of every road (the course's concrete blocks and
 // Armco), none along the crossover's pieces (the bridge's parapets and the cut's walls), none
 // within KEEP_M of another road's centre (the joker's mouths, the crossing), runs of fewer than
-// MIN_PTS points dropped
-const RAIL_M = 10, KEEP_M = 9.5, MIN_PTS = 4;
+// MIN_PTS points dropped (an 8 m leftover by the jump's crossing: 6, ~10 m)
+const RAIL_M = 10, KEEP_M = 9.5, MIN_PTS = 6;
 const offset = (pts, side, out) => pts.map(([x, y], i) => { const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(pts.length - 1, i + 1)], len = Math.hypot(bx - ax, by - ay) || 1; return [r1(x - (by - ay) / len * out * side), r1(y + (bx - ax) / len * out * side)]; });
 const segGap = (pts, [x, y]) => { let best = Infinity; for (let i = 0; i + 1 < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay; const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t)); } return best; };
 const allRoads = [loop, jokerPts];
@@ -241,7 +241,7 @@ const KITS = {
   tarp: [[0, 0, 'tarp', '#f07a1a'], [1.7, 0.4, 'sandbag'], [1.9, -0.6, 'sandbag']],
 };
 const HEAPS = [[60, 20, 'tyres'], [-95, 0, 'pallets'], [200, -40, 'barrels'], [130, -115, 'tarp'],
-  [-60, 100, 'tyres'], [40, -110, 'barrels']];
+  [-40, 100, 'tyres'], [40, -110, 'barrels']];
 const litter = HEAPS.flatMap(([x, y, kit]) => KITS[kit].map(([dx, dy, kind, col]) =>
   ({ at: [r1(x + dx), r1(y + dy)], kind, ...(col ? { col } : {}) })));
 const litterReport = HEAPS.map(([x, y, kit]) => `${kit}@${x},${y}: road ${roadGap([x, y]).toFixed(1)} rail ${Math.min(...rails.map((rail) => segGap(rail, [x, y]))).toFixed(1)}`);
