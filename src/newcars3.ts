@@ -14,7 +14,8 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // m^2 (set toward its 185), 52 / 48, the track (1.41), the CG (a low roadster's), the tyres, the
 // springs; no ABS (the 1.6), no traction control. Its pop-up headlamps are painted down (their own
 // loose part would be a new part kind: to ask). MEASURED (tools/carstats.mjs): 189 km/h, 0-100
-// 9.3 s - 7 % slow of its 8.7 whatever the final drive (4.3 / 4.1: 9.3 s); 100-0 62.7 m (no ABS).
+// 9.3 s - 7 % slow of its 8.7 whatever the final drive (4.3 / 4.1: 9.3 s); 100-0 44.1 m (no ABS:
+// braked at the threshold, tools/carstats.mjs).
 const MXFIVER: RosterRow = {
   id: 'mxfiver-na', name: 'Madza MX-Fiver', kind: 'mxfiver', cls: 'road', sub: 'Sports',
   rimIn: 14,   // its real rim, inches (what tyres fit)
