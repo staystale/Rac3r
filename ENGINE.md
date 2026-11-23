@@ -1038,7 +1038,7 @@ scenery, `venueedge.ts` the barriers (traps, real tyre walls, a venue's real rai
 catch fences), `venueroads.ts` / `venuejoin.ts` the roads, `venuepit.ts` the pit lane, `tools/venueaudit.mjs`
 and `tools/venueplan.mjs` the checks (`venuegeo.ts` the shared geometry: a line's distance pruned by
 its chunks' boxes; the builders' near / far questions ask the line's box first, the edge's
-all-against-all ones a grid - `edgegrid.ts` - and one building by its own cells: the same answers). Its road bridges and tunnels are LEVELS a car can drive:
+all-against-all ones a grid - `edgegrid.ts` - and one building by its own cells: the same answers). ?venuegrid: the rest of the builders' "anything near here" scans read grids too (`thinggrid.ts`: each thing filed by its box grown by its own reach, the caller's own test on those near - the bush plan's solids, props, loose objects and barrier segments, the venue trees' solids, a doubled road's nearest point; the Armco cells by number; a big outline's inside test by its edges' bands, `polybands.ts`; `laneAt` the lanes whose boxes meet the point's cell, in order, not on the endless road): worldhash SAME. Its road bridges and tunnels are LEVELS a car can drive:
 `world/crossings.ts` `clampWorld` (every car's step, before `applyGround`) puts a car on a crossing when
 its centre comes in over an end between the walls and off when it passes an end; on one it meets only the
 crossing's walls, drives on its deck (`crossinggeo.ts`: tarmac, straight from end height to end height, no

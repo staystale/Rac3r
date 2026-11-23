@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'venuegrid',
+    added: '2026-11-23',
+    name: 'Circuits load sooner (Spa, Sillystone, Snoozuka the most): nothing else changes',
+    where: 'Test link + &venuegrid=1: open Spa, Sillystone, Snoozuka, Brands (a fresh start each)',
+    try: 'Time the load from the tap to driving, with and without the switch; look round the lap.',
+    wrong: 'Any tree, bush, barrier, road or kerb in a different place, or a slower load.',
+  },
+  {
     id: 'understeer',
     added: '2026-11-23',
     name: 'AI rework D: no brake lights at nothing - a sliding front lifts, it does not brake',

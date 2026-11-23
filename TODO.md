@@ -27,6 +27,15 @@ MARK TRACK.)
 
 ## 2. BEING BUILT
 
+- LOADING, STEP 1: THE VENUE BUILD (owner 11-10 item 13; "yes if it helps"): ?venuegrid - the
+  venue builders' near-scans read grids (world/thinggrid.ts, polybands.ts; zones.ts laneAt;
+  venuesite.ts nearArmco by number). worldhash SAME on and off. MEASURED: node build, every level,
+  laptop: 35.7 -> 29.5 s in all (Spa 2.05 -> 1.29 s, Snoozuka 1.37 -> 0.95, Anglesleazy 1.15 ->
+  0.69, Brands 0.85 -> 0.50); the build alone in the browser at CPU x4 (tools/scratch/
+  _buildab.mjs, 6 builds each, alternated): Spa 7.57 -> 4.51 s, Sillystone 6.55 -> 4.97,
+  Snoozuka 3.37 -> 2.76, Brands 1.94 -> 1.71; Anglesleazy and Thruston the same. The whole page
+  load at x4 swings too much to show it (Sweaty Lamb, not touched, 4.6-7.6 s). Next (owner's
+  order): the renderer's floor, then the loose cones asleep. Awaiting the PC proof and the phone.
 - PRESCOT FREE (owner 11-23: "go: hand-clean the line and build it with Shelsley's machinery"):
   BUILT behind ?prescot, under HILL CLIMBS - the real Prescott long course (1,127 yards) from OSM
   (tools/shelsleytrace.mjs --venue prescot; the three ways fetched from the OSM API, Overpass at

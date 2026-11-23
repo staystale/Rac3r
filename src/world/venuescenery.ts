@@ -30,6 +30,7 @@ import { continueRoad, joinApproaches, joinFrom } from "./venuejoin.ts";
 import type { VenueBox, VenueBuild } from "./venue.ts";
 import { inRow, pitLane, pitLines, placeGarageRow, spanClearOfPits } from "./venuepit.ts";
 import { FIX } from "../core/fixes.ts";
+import { nearPropBoxes } from "./thinggrid.ts";
 import { tunnelCover } from "./venuecross.ts";
 import { venueParks } from "./venueparks.ts";
 import { mappedTyreWalls } from "./venuetyres.ts";
@@ -453,10 +454,7 @@ function venueTrees(site: Site, bounds: VenueScenery['bounds'], solids: Prop[],
     SURFACES.grass));
   const trees: Prop[] = [];
   const pieces = site.lanes.filter((lane) => lane.surface === SURFACES.racetarmac);
-  const nearSolid = (x: number, y: number) => solids.some((prop) => {
-    const reach = Math.max(prop.w || 2, prop.h || 2) / 2 + 3;
-    return Math.abs(prop.x - x) < reach && Math.abs(prop.y - y) < reach;
-  });
+  const nearSolid = nearPropBoxes(solids, 3);
   // (a tree's trunk never in a mapped tyre wall)
   const tyreLines = site.build.spec.data.tyres.map((line) => placeAll(site, line.pts));
   const clear = (x: number, y: number) => !(pastRim(site.rims, x, y) < TREE_OUT_M

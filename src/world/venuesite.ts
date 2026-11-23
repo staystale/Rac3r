@@ -2,6 +2,7 @@
 // venueroads.ts):
 // the site state (the roads, rims, placer, dice, lanes, buildings, the Armco's cells) and the
 // questions they all ask of it - near a race road, on a lane, in a building, near the Armco.
+import { FIX } from '../core/fixes.ts';
 import { HALF_ROAD, centreAt, distToLine, isNearLine, nearestLoop, roadDistance }
   from "./venuegeo.ts";
 import { pastRim } from "./venueedge.ts";
@@ -174,6 +175,26 @@ export const inSolid = (site: Site, x: number, y: number, pad: number): boolean 
 // m: the side of the cells the Armco is indexed by
 export const ARMCO_CELL_M = 2;
 
+// (?venuegrid) each Armco cell set's numbers, made again whenever the set has grown
+const ARMCO_CELLS = new WeakMap<Set<string>, { size: number; cells: Set<number> }>();
+
+/**
+ * (?venuegrid) The Armco cells' numbers, from the "col,row" keys (made once per size of the set).
+ * @param armco the cells' keys
+ * @returns the same cells by number
+ */
+function armcoCellsOf(armco: Set<string>): Set<number> {
+  const known = ARMCO_CELLS.get(armco);
+  if (known && known.size === armco.size) return known.cells;
+  const cells = new Set<number>();
+  for (const key of armco) {
+    const [col, row] = key.split(',').map(Number);
+    cells.add(gridKey(col, row));
+  }
+  ARMCO_CELLS.set(armco, { size: armco.size, cells });
+  return cells;
+}
+
 export const cellKey = (x: number, y: number) =>
   `${Math.floor(x / ARMCO_CELL_M)},${Math.floor(y / ARMCO_CELL_M)}`;
 
@@ -188,6 +209,14 @@ export const cellKey = (x: number, y: number) =>
 export function nearArmco(site: Site, x: number, y: number, pad: number): boolean {
   const reach = Math.ceil(pad / ARMCO_CELL_M);
   const cellX = Math.floor(x / ARMCO_CELL_M), cellY = Math.floor(y / ARMCO_CELL_M);
+  // (?venuegrid: the same cells by number - no key string built per cell looked at)
+  if (FIX.venuegrid) {
+    const cells = armcoCellsOf(site.armco);
+    for (let stepX = -reach; stepX <= reach; stepX++)
+      for (let stepY = -reach; stepY <= reach; stepY++)
+        if (cells.has(gridKey(cellX + stepX, cellY + stepY))) return true;
+    return false;
+  }
   for (let stepX = -reach; stepX <= reach; stepX++)
     for (let stepY = -reach; stepY <= reach; stepY++)
       if (site.armco.has(`${cellX + stepX},${cellY + stepY}`)) return true;
