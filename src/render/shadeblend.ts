@@ -8,8 +8,11 @@
 
 // m: the noise's lattice (its wobbles this far apart)
 const WOBBLE_M = 3;
-// cells computed past the chunk's edge for the blur, and the blur's reach each way, cells
-export const BLEND_BORDER = 3, BLEND_RADIUS = 2;
+// cells computed past the chunk's edge for the blur (its two passes' reach: the chunk's own cells
+// blurred as if the next chunk's were there - no seam), and each pass's reach each way, cells
+// (owner 11-23: "3 different sections over one corner ... blend it into one": 2 -> 3 cells, two
+// passes)
+export const BLEND_BORDER = 6, BLEND_RADIUS = 3;
 // how far the wobble moves a threshold at its fullest (either way): the steepness (rise over run)
 // and the depth below the road, m
 export const STEEP_WOBBLE = 0.3, DEPTH_WOBBLE_M = 2;
