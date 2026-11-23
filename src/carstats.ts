@@ -516,6 +516,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs ashtray-j with ASHTRAY=1; real 188 km/h, 0-100 11.7 s)
+  "ashtray-j": {
+    "topKph": 187,
+    "zeroTo100": 11.6,
+    "brake100": 42.1,
+    "gripG": 1.01,
+    "massKg": 1298,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

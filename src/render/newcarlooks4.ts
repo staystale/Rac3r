@@ -234,9 +234,89 @@ function paintPollo(spr: SpriteCtx): void {
   block(-1, 5, 1, 2, CHR);
 }
 
+/**
+ * The Ashtray J's plan, a half width at a share of its length (0 tail, 1 nose), as a share of the
+ * sprite's half: the rounded tail, the strong hips over the rear wheels, the long nose tapering
+ * to its corners.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function ashtrayPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.06, 0.26, 0.06), inside(share, 0.67, 0.86, 0.06));
+  const tail = share < 0.04 ? 0.8 + 0.2 * Math.sqrt(share / 0.04) : 1;
+  const nose = share > 0.88 ? Math.sqrt(1 - 0.62 * ((share - 0.88) / 0.12) ** 2) : 1;
+  return (0.93 + 0.07 * arch) * tail * nose;
+}
+
+/**
+ * The Ashtray J's glasshouse: the sloping tailgate glass, the long roof (the second colour) lit
+ * along its edge, the side glass, the raked screen, the body-coloured mirrors.
+ * @param spr the painting context
+ */
+function ashtrayCabin(spr: SpriteCtx): void {
+  const { mid, roof2, light, block, along } = spr;
+  const rearFrom = along(0.07), roofFrom = along(0.16), roofTo = along(0.52),
+    screenTo = along(0.66), cabinHalf = Math.round(mid * 0.72);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 3 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.28);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, light);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, light);
+}
+
+/**
+ * VAXHAUL ASHTRAY (Vauxhall Astra J, 2009-15, the 1.6 five-door): the family hatch's plan, its
+ * shoulder line sweeping up to the tail, the sloping tailgate glass, the long roof, the raked
+ * screen, the long bonnet's central crease, the wing-shaped headlamps sweeping back along the
+ * wings, the chrome bar across the grille with the badge in its middle, the doors' shut lines,
+ * the wing-shaped tail lamps wrapping onto the tailgate; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintAshtray(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * ashtrayPlan(x / (len - 1)));
+  block(along(0.04), 3, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 4, along(0.9), 1, SHADE);
+  for (const [from, until] of [[0.06, 0.26], [0.67, 0.86]])
+    block(along(from) + 1, wid - 3, along(until - from) - 2, 1, SHADE_SOFT);
+  ashtrayCabin(spr);
+  block(along(0.7), mid, along(0.22), 1, SHINE);
+  // the wing-shaped headlamps
+  for (const y of [2, wid - 4]) {
+    block(len - 10, y, 8, 2, HEAD);
+    block(len - 3, y + (y < mid ? 1 : -1), 2, 2, HEAD);
+  }
+  // the grille, its chrome bar, the badge
+  block(len - 2, mid - 5, 2, 11, INK);
+  block(len - 1, mid - 5, 1, 11, MESH);
+  block(len - 2, mid - 5, 1, 11, CHR);
+  block(len - 2, mid, 1, 1, '#ffffff');
+  for (const share of [0.44, 0.6]) {
+    block(along(share), 2, 1, 2, INK);
+    block(along(share), wid - 4, 1, 2, INK);
+  }
+  // the wing-shaped tail lamps onto the tailgate
+  for (const y of [1, wid - 4]) block(0, y, 3, 3, TAIL);
+  for (const y of [4, wid - 6]) block(0, y, 1, 2, TAIL);
+  block(-1, 6, 1, 2, CHR);
+}
+
 /** Batch 1's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['fiester-mk7', { paint: paintFiester, bare: true }],
   ['coarsa-c', { paint: paintCoarsa, bare: true }],
   ['pollo-6r', { paint: paintPollo, bare: true }],
+  ['ashtray-j', { paint: paintAshtray, bare: true }],
 ];

@@ -46,6 +46,9 @@ const COARSAS = FIX.coarsa ? 0.43 : 0;
 // ?pollo: the Pollo stands for every Polo, ~0.75 M licensed (EST, DVLA to be read) - 2.2 %,
 // 0.27 - about 1 car in 45; off the generic hatch as the Fiester's.
 const POLLOS = FIX.pollo ? 0.27 : 0;
+// ?ashtray: the Ashtray stands for every Astra, ~0.85 M licensed (EST, DVLA to be read) - 2.5 %,
+// 0.31 - about 1 car in 40; off the generic hatch as the Fiester's.
+const ASHTRAYS = FIX.ashtray ? 0.31 : 0;
 // The school bus: rare (an American bus on British roads - owner: "rare"), 0.02 (EST: ~1 in 700
 // of the traffic), and only on the school runs (SCHOOL_RUNS, the game's clock: world/clock.ts).
 const SCHOOL_BUSES = 0.02;
@@ -77,7 +80,8 @@ const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
 /** One Transit's weight: its part (of 100) of the vans' VANS. */
 const vanWeight = (part: number) => VANS * part / 100;
 export const VEH: [string, number][] = [
-  ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS], ['saloon-rwd', 3], ['estate-4x4', 2.5],
+  ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS], ['saloon-rwd', 3],
+  ['estate-4x4', 2.5],
   ['mini-fwd', 1.5],
   ['hatch-rwd', 1], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
@@ -89,6 +93,7 @@ export const VEH: [string, number][] = [
   ...(FIX.fiester7 ? [['fiester-mk7', FIESTERS] as [string, number]] : []),
   ...(FIX.coarsa ? [['coarsa-c', COARSAS] as [string, number]] : []),
   ...(FIX.pollo ? [['pollo-6r', POLLOS] as [string, number]] : []),
+  ...(FIX.ashtray ? [['ashtray-j', ASHTRAYS] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

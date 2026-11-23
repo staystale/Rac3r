@@ -87,6 +87,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'coarsa-c': { len: 3.817, wid: 1.646, lf: 0.947, lr: 1.544, trackWidth: 1.42 },
   // Polo 6R 5-door: 3.970 x 1.682, wheelbase 2.470 (EST from memory); 62 / 38 and the track EST
   'pollo-6r': { len: 3.97, wid: 1.682, lf: 0.939, lr: 1.531, trackWidth: 1.45 },
+  // Astra J 5-door: 4.419 x 1.814, wheelbase 2.685 (EST from memory); 60 / 40 and the track EST
+  'ashtray-j': { len: 4.419, wid: 1.814, lf: 1.074, lr: 1.611, trackWidth: 1.55 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

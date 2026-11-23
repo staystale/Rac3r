@@ -81,6 +81,31 @@ const POLLO: RosterRow = {
   paint: '#eceeea', trim: '#e1e3df', glass: '#2a2f38', rim: '#b9bdc4',
 };
 
+// Vauxhall Astra J (2009-15) 1.6 16V 115 PS five-door, five-speed manual (auto-data.net's Opel
+// Astra J 1.6 115 hp, 2009): the A16XER four across the front, 85 kW at 6,000, 155 Nm at 4,000,
+// FWD, 1,298 kg; 188 km/h, 0-100 11.7 s (the 2012 facelift 1,313 kg, the same times). EST: the
+// size (4,419 x 1,814, wheelbase 2,685, from memory - to check), the 6,500 limit, the torque's
+// band, the ratios and final drive (the F17's), 205/55 R16, Cd 0.30 x 2.13 m^2 (set to reach its
+// 188), 60 / 40, the CG, the tyres, the springs; ESP not fitted to the base cars (none). MEASURED
+// (tools/carstats.mjs): 187 km/h, 0-100 11.6 s.
+const ASHTRAY: RosterRow = {
+  id: 'ashtray-j', name: 'Vaxhaul Ashtray', kind: 'ashtray', cls: 'road', sub: 'Hatch',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.54, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1298, lf: 1.074, lr: 1.611, len: 4.419, wid: 1.814, trackWidth: 1.55,
+  tyreWidth: 0.205, wheelR: tyreR(205, 55, 16),
+  drive: 1.0, brakeBiasF: 0.65, caF: 90000, caR: 85000, mu: 1.12,
+  curve: realCurve({ idle: 800, low: 0.7, nm: 155, nmFrom: 3600, nmTo: 4600,
+    kw: 85, kwAt: 6000, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 2400, idleRpm: 800,
+  gears: [3.727, 1.962, 1.323, 0.947, 0.76], finalDrive: 3.94, dragC: dragOf(0.3, 2.13),
+  susF: 1.3, susZ: 0.4,
+  // Power Red, the roof in the paint's darker red, black details, silver wheels
+  paint: '#b3121e', trim: '#930f19', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
-  ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : [])];
+  ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : []),
+  ...(FIX.ashtray ? [ASHTRAY] : [])];
