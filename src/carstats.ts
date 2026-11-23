@@ -597,10 +597,10 @@ export const CAR_STATS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs sprintah-w906 with SPRINTAH=1; real 145-151 km/h)
   "sprintah-w906": {
     "topKph": 145,
-    "zeroTo100": 16.3,
-    "brake100": 51.4,
-    "gripG": 0.81,
-    "massKg": 2100,
+    "zeroTo100": 16.9,
+    "brake100": 51.5,
+    "gripG": 0.84,
+    "massKg": 2200,
     "drive": "RWD",
     "aids": {
       "abs": true,
