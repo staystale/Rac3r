@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'beached',
+    added: '2026-11-23',
+    name: 'AI rework E: an AI car beached off the road is put back after ~4 s',
+    where: 'Test link + &beached=1: a race VS AI at Moanaco (19 AI) or any tight circuit',
+    try: 'Watch the first corners: a car that goes off and sits slow in the run-off is put back '
+      + 'on the road in about 4 s, even with another car stuck beside it.',
+    wrong: 'An AI sitting off the road for 10 s or more, or a car put back while it was getting '
+      + 'going again on the road.',
+  },
+  {
     id: 'fuelstart',
     added: '2026-11-23',
     name: 'Fuel on wherever pit stops are; a race over 3 laps starts on half its fuel',

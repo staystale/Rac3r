@@ -13,10 +13,16 @@
 // jam and missed the ones rocking on their drive-outs (over 1 m/s while reversing: 10-15 s
 // stuck), the ones creeping backwards out of a jam, and the ones bogged in the Sahara's sand at
 // ~2 m/s (20-29 s); its put-back went 4 m behind where the car last was on the road, onto the jam.
+// - BEACHED (?beached, the AI rework's E; MEASURED, tools/scratch/_crawl.mjs, Moanaco: cars off the
+//   road at Ste Devote waited 13-16 s - creeping along the run-off or queued behind another beached
+//   car, neither watch fired): off the road (its middle BEACH_OFF_M past the road's edge) and
+//   slower than CRAWL_MS for BEACHED_S, it is put back - queued or creeping, whatever its progress.
 // Put back the way your reset is (game/resetspot.ts): never ahead of where the car
 // is, the next free spot behind a car in the way.
 import { game } from './state.ts';
 import { LEVEL } from '../world/state.ts';
+import { querySubtrack } from '../world/tyrewall.ts';
+import { FIX } from '../core/fixes.ts';
 import { onTrack } from '../world/tyrewall.ts';
 import { trackSpotOf } from '../world/trackunder.ts';
 import { sameLevel } from '../world/crossinggeo.ts';
@@ -47,6 +53,9 @@ const QUEUE_GAP_M = 6, QUEUE_STILL_MS = 2, QUEUE_TURN_COS = Math.cos(Math.PI / 3
 // 20 cars: with no limit, three cars against the same bank were put back one after another, 6 s
 // apart, the last after 19.5 s)
 const QUEUE_HEAD_S = 1;
+// m past the road's edge the car's middle must be to count as off the road (beached), and s it
+// may stay off and slow before it is put back (?beached)
+const BEACH_OFF_M = 1.5, BEACHED_S = 4;
 
 /**
  * Whether one car stands close in front of another, facing its way and nearly still.
@@ -151,6 +160,22 @@ function noProgress(entry: AiEntry, dt: number): boolean {
 }
 
 /**
+ * ?beached: the BEACHED watch for one step - true once the car has been off the road and slower
+ * than CRAWL_MS for BEACHED_S (on a lap with a road to measure from).
+ * @param entry the AI entry (beachT is written)
+ * @param dt the step, s
+ * @returns true when it is beached
+ */
+function beachedTooLong(entry: AiEntry, dt: number): boolean {
+  const car = entry.car, sub = LEVEL.subtrack;
+  if (!sub || LEVEL.endless) return false;
+  const off = querySubtrack(sub, car.x, car.y).dist - sub.width / 2;
+  const slowOff = off > BEACH_OFF_M && Math.hypot(car.vx, car.vy) < CRAWL_MS;
+  entry.beachT = slowOff ? (entry.beachT ?? 0) + dt : 0;
+  return entry.beachT > BEACHED_S;
+}
+
+/**
  * Steps an AI car's stuck watches; true when it is truly stuck and must be put back.
  * @param entry the AI entry
  * @param held true while the start holds it (or a crash is playing out)
@@ -166,7 +191,9 @@ export function stuckWatchFires(entry: AiEntry, held: boolean, dt: number): bool
     return false;
   }
   const stayed = stayedStuck(watch, car, dt), nowhere = noProgress(entry, dt);
-  if (!stayed && !nowhere) return false;
+  const beached = FIX.beached && beachedTooLong(entry, dt);
+  if (!stayed && !nowhere && !beached) return false;
+  entry.beachT = 0;
   restartWatch(watch, car);
   entry.progressFrom = undefined;
   return true;
