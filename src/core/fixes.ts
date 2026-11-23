@@ -140,6 +140,9 @@ export const FIX = {
   // the climb's steep ground drawn with soft, wobbling edges, nearby patches run together (owner
   // 11-22: "smoother but random edges ... one section or a smooth blend"; render/shadeblend.ts)
   dropblend: atLoad('dropblend'),
+  // A VENUE LOADS SOONER: the level builders' "anything near here" scans read a grid of what is
+  // near instead of every thing (world/thinggrid.ts; the same answers - worldhash SAME)
+  venuegrid: atLoad('venuegrid'),
   // CROSSOVER CROSS, the head-to-head swap-over outdoors (world/levels/crossovercross-venue.ts),
   // under RALLYCROSS
   crossovercross: atLoad('crossovercross'),

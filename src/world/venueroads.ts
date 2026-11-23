@@ -14,6 +14,9 @@ import { REACH_M, inSolid, nearArmco, nearRace, onLanes, placeAll, stepOut }
 import type { Site } from "./venuesite.ts";
 import type { VenueScenery } from "./venuescenery.ts";
 import type { Lane, Point, Zone } from "./types.ts";
+import { eachThingNear, makeThingGrid } from "./thinggrid.ts";
+import type { ThingGrid } from "./thinggrid.ts";
+import { FIX } from "../core/fixes.ts";
 
 // m: a service road keeps this far outside the edge; a piece of one shorter than MIN_ROAD_M once
 // cut is left out (a stub)
@@ -310,6 +313,24 @@ function headingAt(pts: Point[], i: number): number {
   return Math.atan2(after[1] - before[1], after[0] - before[0]);
 }
 
+// (?venuegrid) each line's points in a grid, made once per line; m its cells
+const POINT_GRIDS = new WeakMap<Point[], ThingGrid>();
+const POINT_CELL_M = 10;
+/**
+ * (?venuegrid) A line's points in a grid (each a box of no size).
+ * @param pts the line
+ * @returns the grid
+ */
+function pointGridOf(pts: Point[]): ThingGrid {
+  let grid = POINT_GRIDS.get(pts);
+  // (made again if the line has changed length since)
+  if (!grid || grid.stamps.length !== pts.length) {
+    grid = makeThingGrid(pts.map(([x, y]) => [x, y, x, y]), POINT_CELL_M);
+    POINT_GRIDS.set(pts, grid);
+  }
+  return grid;
+}
+
 /**
  * Whether a point of a road runs beside another line the same way (within PARALLEL_M, headings
  * within PARALLEL_DEG either way round).
@@ -323,10 +344,15 @@ function doubles(road: Lane, i: number, other: Point[]): boolean {
   // (no point of it within PARALLEL_M when the point is that far outside its box)
   if (isBeyondBox(lineBox(other), x, y, PARALLEL_M)) return false;
   let best = Infinity, nearest = 0;
-  other.forEach(([pointX, pointY], index) => {
-    const gap = Math.hypot(pointX - x, pointY - y);
-    if (gap < best) { best = gap; nearest = index; }
-  });
+  const consider = (index: number) => {
+    const gap = Math.hypot(other[index][0] - x, other[index][1] - y);
+    // (the first of equals, as the full scan in order keeps)
+    if (gap < best || (gap === best && index < nearest)) { best = gap; nearest = index; }
+  };
+  // (?venuegrid: only the points within PARALLEL_M - the nearest is among them whenever it
+  // counts)
+  if (FIX.venuegrid) eachThingNear(pointGridOf(other), x, y, PARALLEL_M, consider);
+  else for (let index = 0; index < other.length; index++) consider(index);
   if (best > PARALLEL_M) return false;
   const turn = Math.abs(headingAt(road.pts, i) - headingAt(other, nearest)) % Math.PI;
   return Math.min(turn, Math.PI - turn) < PARALLEL_DEG * Math.PI / 180;

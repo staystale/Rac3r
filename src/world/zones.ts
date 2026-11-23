@@ -1,5 +1,8 @@
 // zones.js - the ZONES section.
 import { blockAt } from "./fieldblocks.ts";
+import { insideBanded } from "./polybands.ts";
+import { FIX } from "../core/fixes.ts";
+import { gridKey } from "../core/pointgrid.ts";
 import { LEVEL } from "./state.ts";
 import { SURFACES } from "./surfaces.ts";
 import type { Lane, Point, Subtrack, SubtrackHit, Surface, Zone } from "./types.ts";
@@ -64,6 +67,66 @@ function laneGrid(lane: Lane): LaneGrid {
 }
 
 /**
+ * A lane's box (its line's, padded by half its width), its segments built with it on first use.
+ * @param lane the lane
+ * @returns min x, min y, max x, max y, m
+ */
+function laneBoxOf(lane: Lane): [number, number, number, number] {
+  if (!lane._segs) {
+    lane._segs = []; let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let i = 0; i < lane.pts.length - 1; i++) {
+      const [startX, startY] = lane.pts[i], [endX, endY] = lane.pts[i + 1], dx = endX - startX,
+        dy = endY - startY;
+      lane._segs.push({ ax: startX, ay: startY, dx, dy, l2: dx * dx + dy * dy || 1e-6 });
+      minX = Math.min(minX, startX, endX);
+      minY = Math.min(minY, startY, endY);
+      maxX = Math.max(maxX, startX, endX);
+      maxY = Math.max(maxY, startY, endY);
+    }
+    const halfWidth = lane.width / 2;
+    lane._bb = [minX - halfWidth, minY - halfWidth, maxX + halfWidth, maxY + halfWidth];
+  }
+  return lane._bb!;
+}
+
+// (?venuegrid) a level's lanes filed by the cells their boxes meet, in the list's order (made
+// again when the list's length changes; not on the endless road, whose lanes move); m a cell
+const LANE_SETS = new WeakMap<Lane[], { length: number; cells: Map<number, Lane[]> }>();
+const LANE_SET_CELL_M = 32;
+const NO_LANES: Lane[] = [];
+
+/**
+ * (?venuegrid) The lanes whose boxes meet the cell a point is in, in the list's order - every
+ * lane whose box holds the point, so laneAt's first hit is the same.
+ * @param list the level's lanes
+ * @param x world x
+ * @param y world y
+ * @returns those lanes
+ */
+function lanesNear(list: Lane[], x: number, y: number): Lane[] {
+  let known = LANE_SETS.get(list);
+  if (!known || known.length !== list.length) {
+    const cells = new Map<number, Lane[]>();
+    for (const lane of list) {
+      const [minX, minY, maxX, maxY] = laneBoxOf(lane);
+      for (let col = Math.floor(minX / LANE_SET_CELL_M); col <= Math.floor(maxX / LANE_SET_CELL_M);
+        col++) {
+        for (let row = Math.floor(minY / LANE_SET_CELL_M);
+          row <= Math.floor(maxY / LANE_SET_CELL_M); row++) {
+          const key = gridKey(col, row), cell = cells.get(key);
+          if (cell) cell.push(lane);
+          else cells.set(key, [lane]);
+        }
+      }
+    }
+    known = { length: list.length, cells };
+    LANE_SETS.set(list, known);
+  }
+  return known.cells.get(gridKey(Math.floor(x / LANE_SET_CELL_M),
+    Math.floor(y / LANE_SET_CELL_M))) || NO_LANES;
+}
+
+/**
  * The surface of the first lane a point lies on (within half its width of its line).
  * @param x world x
  * @param y world y
@@ -72,29 +135,15 @@ function laneGrid(lane: Lane): LaneGrid {
 export function laneAt(x: number, y: number): Surface | null {
   const list = LEVEL.lanes;
   if (!list) return null;
-  for (const lane of list) {
-    if (!lane._segs) {
-      lane._segs = []; let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      for (let i = 0; i < lane.pts.length - 1; i++) {
-        const [startX, startY] = lane.pts[i], [endX, endY] = lane.pts[i + 1], dx = endX - startX,
-          dy = endY - startY;
-        lane._segs.push({ ax: startX, ay: startY, dx, dy, l2: dx * dx + dy * dy || 1e-6 });
-        minX = Math.min(minX, startX, endX);
-        minY = Math.min(minY, startY, endY);
-        maxX = Math.max(maxX, startX, endX);
-        maxY = Math.max(maxY, startY, endY);
-      }
-      const halfWidth = lane.width / 2;
-      lane._bb = [minX - halfWidth, minY - halfWidth, maxX + halfWidth, maxY + halfWidth];
-    }
-    const box = lane._bb!;   // set above on first visit
+  for (const lane of FIX.venuegrid && !LEVEL.endless ? lanesNear(list, x, y) : list) {
+    const box = laneBoxOf(lane);
     if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
     const halfWidthSq = (lane.width / 2) ** 2, grid = laneGrid(lane);
     const cell = grid.cells[Math.floor((y - box[1]) / LANE_CELL_M) * grid.cols
       + Math.floor((x - box[0]) / LANE_CELL_M)];
     if (!cell) continue;
     for (const index of cell) {
-      const seg = lane._segs[index];
+      const seg = lane._segs![index];
       let frac = ((x - seg.ax) * seg.dx + (y - seg.ay) * seg.dy) / seg.l2;
       frac = frac < 0 ? 0 : frac > 1 ? 1 : frac;
       const perpX = x - seg.ax - seg.dx * frac, perpY = y - seg.ay - seg.dy * frac;
@@ -146,6 +195,9 @@ function subtrackSurfaceAt(subtrack: Subtrack, x: number, y: number): Surface | 
  * @returns true inside
  */
 export function insidePolygon(poly: Point[], x: number, y: number): boolean {
+  // (?venuegrid: a big outline reads only the edges that can cross the point's row)
+  const banded = FIX.venuegrid ? insideBanded(poly, x, y) : null;
+  if (banded !== null) return banded;
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [thisX, thisY] = poly[i], [prevX, prevY] = poly[j];
