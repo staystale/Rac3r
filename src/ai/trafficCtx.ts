@@ -35,57 +35,57 @@ const IBIZAS = 0.074;
 // The A4 the same way (every A4): ~226,700 licensed (2025 Q4, DVLA via stillontheroad.co.uk) -
 // 0.67 %, 0.082 - about 1 car in 150.
 const AUDI_A4S = 0.082;
-// ?fiester7: the Fiester stands for every Fiesta, 1,270,805 licensed (2025 Q4, DVLA via
+// the Fiester stands for every Fiesta, 1,270,805 licensed (2025 Q4, DVLA via
 // stillontheroad.co.uk, as the Ibiza's) - 3.7 %, 0.46 - about 1 car in 27; its weight comes off the
 // generic hatch (owner 11-22: the road keeps its real proportions, the real model taking its
 // share).
-const FIESTERS = FIX.fiester7 ? 0.46 : 0;
-// ?coarsa: every Corsa, 910,371 licensed (2025 Q4, the same source) - 2.7 %, 0.33 - about 1 car in
-// 37; off the generic hatch as the Fiester's.
-const COARSAS = FIX.coarsa ? 0.33 : 0;
-// ?pollo: every Polo, 664,288 licensed (2025 Q4, the same) - 2.0 %, 0.24 - about 1 car in 51; off
-// the generic hatch.
-const POLLOS = FIX.pollo ? 0.24 : 0;
-// ?ashtray: every Astra, 542,470 licensed (2025 Q4, the same) - 1.6 %, 0.20 - about 1 car in 62;
+const FIESTERS = 0.46;
+// the Coarsa: every Corsa, 910,371 licensed (2025 Q4, the same source) - 2.7 %, 0.33 - about 1 car
+// in 37; off the generic hatch as the Fiester's.
+const COARSAS = 0.33;
+// the Pollo: every Polo, 664,288 licensed (2025 Q4, the same) - 2.0 %, 0.24 - about 1 car in 51;
 // off the generic hatch.
-const ASHTRAYS = FIX.ashtray ? 0.2 : 0;
-// ?cashcow: every Qashqai, 676,625 licensed (2025 Q4, the same) - 2.0 %, 0.24 - about 1 car in 51;
-// off the generic estate (the SUVs' and estates' stand-in).
-const CASHCOWS = FIX.cashcow ? 0.24 : 0;
-// ?yawris: every Yaris, 570,802 licensed (2025 Q4, the same) - 1.7 %, 0.21 - about 1 car in 59;
+const POLLOS = 0.24;
+// the Ashtray: every Astra, 542,470 licensed (2025 Q4, the same) - 1.6 %, 0.20 - about 1 car in 62;
 // off the generic hatch.
-const YAWRISES = FIX.yawris ? 0.21 : 0;
-// ?pugoat106: every 106, 3,393 licensed (2025 Q4, the same; 13,681 more SORN) - 0.010 %, 0.0012 -
-// about 1 car in 10,000, rarer than the Saxo; off the generic hatch.
-const PUGOATS = FIX.pugoat106 ? 0.0012 : 0;
-// ?sportsage: every Sportage, 403,137 licensed (2025 Q4, the same) - 1.2 %, 0.15 - about 1 car in
-// 82; off the generic estate.
-const SPORTSAGES = FIX.sportsage ? 0.15 : 0;
-// ?octayevia: every Octavia, 213,179 licensed (2025 Q4, the same) - 0.63 %, 0.077 - about 1 car in
-// 160; off the generic estate.
-const OCTAYEVIAS = FIX.octayevia ? 0.077 : 0;
-// ?sprintah: every Sprinter, ~267,000 licensed LGVs in GB (2022, DfT VEH0120 via Statista; the
+const ASHTRAYS = 0.2;
+// the Cashcow: every Qashqai, 676,625 licensed (2025 Q4, the same) - 2.0 %, 0.24 - about 1 car in
+// 51; off the generic estate (the SUVs' and estates' stand-in).
+const CASHCOWS = 0.24;
+// the Yawris: every Yaris, 570,802 licensed (2025 Q4, the same) - 1.7 %, 0.21 - about 1 car in 59;
+// off the generic hatch.
+const YAWRISES = 0.21;
+// the Pugoat 106: every 106, 3,393 licensed (2025 Q4, the same; 13,681 more SORN) - 0.010 %, 0.0012
+// - about 1 car in 10,000, rarer than the Saxo; off the generic hatch.
+const PUGOATS = 0.0012;
+// the Sportsage: every Sportage, 403,137 licensed (2025 Q4, the same) - 1.2 %, 0.15 - about 1 car
+// in 82; off the generic estate.
+const SPORTSAGES = 0.15;
+// the Octayevia: every Octavia, 213,179 licensed (2025 Q4, the same) - 0.63 %, 0.077 - about 1 car
+// in 160; off the generic estate.
+const OCTAYEVIAS = 0.077;
+// the Sprintah: every Sprinter, ~267,000 licensed LGVs in GB (2022, DfT VEH0120 via Statista; the
 // site's van tables too thin to use) of ~4.5 M (DfT 2022) - 5.9 % of the vans' VANS, 0.14; off
 // VANS, so the Transits keep their parts of the rest.
-const SPRINTAHS = FIX.sprintah ? 0.14 : 0;
-// ?mxfiver: every MX-5 (all generations: the NA not split out), 78,018 licensed (2025 Q4, DVLA via
-// stillontheroad.co.uk; 35,150 more SORN) - 0.23 % of cars, 0.028; off the generic rear-drive
+const SPRINTAHS = 0.14;
+// the MX-Fiver: every MX-5 (all generations: the NA not split out), 78,018 licensed (2025 Q4, DVLA
+// via stillontheroad.co.uk; 35,150 more SORN) - 0.23 % of cars, 0.028; off the generic rear-drive
 // hatch (the sports cars' stand-in).
-const MXFIVERS = FIX.mxfiver ? 0.028 : 0;
-// ?em3: every M3 (all generations: the E46 not split out), 26,986 licensed (2025 Q4, the same;
+const MXFIVERS = 0.028;
+// the Em3: every M3 (all generations: the E46 not split out), 26,986 licensed (2025 Q4, the same;
 // 9,551 more SORN) - 0.08 % of cars, 0.0098; off the generic saloon (the 3 Serious, an E46 330i).
-const EM3S = FIX.em3 ? 0.0098 : 0;
-// ?lanced: every Lancer (the Evos not split out), 6,093 licensed (2025 Q4, the same; 4,053 more
+const EM3S = 0.0098;
+// the Lanced: every Lancer (the Evos not split out), 6,093 licensed (2025 Q4, the same; 4,053 more
 // SORN) - 0.018 % of cars, 0.0022; off the generic saloon.
-const LANCEDS = FIX.lanced ? 0.0022 : 0;
-// ?civvicr: every Civic Type R (all generations: the FK8 not split out), 16,490 licensed (2025
-// Q4, the same; 7,814 more SORN) - 0.05 % of cars, 0.0060; off the generic hatch.
-const CIVVICRS = FIX.civvicr ? 0.006 : 0;
-// ?truenoh: the register has no AE86 split (every Corolla 149,907); its Japanese name "Sprinter"
+const LANCEDS = 0.0022;
+// the Civvic Type Arr: every Civic Type R (all generations: the FK8 not split out), 16,490 licensed
+// (2025 Q4, the same; 7,814 more SORN) - 0.05 % of cars, 0.0060; off the generic hatch.
+const CIVVICRS = 0.006;
+// the Truenoh: the register has no AE86 split (every Corolla 149,907); its Japanese name "Sprinter"
 // has 10 licensed (2025 Q4, the same) - 0.0000036, about 1 vehicle in 4 million: at its real
 // share it all but never shows (the owner: rare classics at their real share); off the rear-drive
 // hatch.
-const TRUENOHS = FIX.truenoh ? 0.0000036 : 0;
+const TRUENOHS = 0.0000036;
 // ?novice: every Nova, 572 licensed (2025 Q4, the same; 4,896 more SORN) - 0.0017 % of cars,
 // 0.0002, about 1 vehicle in 70,000; off the generic hatch.
 const NOVICES = FIX.novice ? 0.0002 : 0;
@@ -148,21 +148,21 @@ export const VEH: [string, number][] = [
   ['transfit-custom', vanWeight(VAN_PART.custom)],
   ['strange-l322', STRANGE_ROVERS],
   ...RARE, ['tesla-m3', TESLAS], ['seat-ibiza', IBIZAS], ['ordi-a4', AUDI_A4S],
-  ...(FIX.fiester7 ? [['fiester-mk7', FIESTERS] as [string, number]] : []),
-  ...(FIX.coarsa ? [['coarsa-c', COARSAS] as [string, number]] : []),
-  ...(FIX.pollo ? [['pollo-6r', POLLOS] as [string, number]] : []),
-  ...(FIX.ashtray ? [['ashtray-j', ASHTRAYS] as [string, number]] : []),
-  ...(FIX.cashcow ? [['cashcow-j11', CASHCOWS] as [string, number]] : []),
-  ...(FIX.yawris ? [['yawris-xp90', YAWRISES] as [string, number]] : []),
-  ...(FIX.pugoat106 ? [['pugoat-106', PUGOATS] as [string, number]] : []),
-  ...(FIX.sportsage ? [['sportsage-ql', SPORTSAGES] as [string, number]] : []),
-  ...(FIX.octayevia ? [['octayevia-mk3', OCTAYEVIAS] as [string, number]] : []),
-  ...(FIX.sprintah ? [['sprintah-w906', SPRINTAHS] as [string, number]] : []),
-  ...(FIX.mxfiver ? [['mxfiver-na', MXFIVERS] as [string, number]] : []),
-  ...(FIX.em3 ? [['em3-e46', EM3S] as [string, number]] : []),
-  ...(FIX.lanced ? [['lanced-evo6', LANCEDS] as [string, number]] : []),
-  ...(FIX.civvicr ? [['civvic-fk8', CIVVICRS] as [string, number]] : []),
-  ...(FIX.truenoh ? [['truenoh-ae86', TRUENOHS] as [string, number]] : []),
+  ['fiester-mk7', FIESTERS] as [string, number],
+  ['coarsa-c', COARSAS] as [string, number],
+  ['pollo-6r', POLLOS] as [string, number],
+  ['ashtray-j', ASHTRAYS] as [string, number],
+  ['cashcow-j11', CASHCOWS] as [string, number],
+  ['yawris-xp90', YAWRISES] as [string, number],
+  ['pugoat-106', PUGOATS] as [string, number],
+  ['sportsage-ql', SPORTSAGES] as [string, number],
+  ['octayevia-mk3', OCTAYEVIAS] as [string, number],
+  ['sprintah-w906', SPRINTAHS] as [string, number],
+  ['mxfiver-na', MXFIVERS] as [string, number],
+  ['em3-e46', EM3S] as [string, number],
+  ['lanced-evo6', LANCEDS] as [string, number],
+  ['civvic-fk8', CIVVICRS] as [string, number],
+  ['truenoh-ae86', TRUENOHS] as [string, number],
   ...(FIX.novice ? [['novice-gte', NOVICES] as [string, number]] : []),
   ...(FIX.gulfmk2 ? [['gulf-mk2', GULFMK2S] as [string, number]] : []),
   ...(FIX.escourt ? [['escourt-rs2000', ESCOURTS] as [string, number]] : []),

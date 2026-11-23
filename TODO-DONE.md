@@ -32,6 +32,26 @@ Measured before building (the 20-car Moanaco bench's CPU profile, tools/fieldben
   Dropped; a 15 Hz traffic read (~4 %, an approximation) held - the AI rework (the owner's crash
   chains and late avoiding) takes "simplify the driver" instead.
 
+## PASSED 11-23, CAR BATCHES 1 AND 2 (FIFTEEN CARS), TURBO LAG, BROKEN BRIDGES AT NIGHT (owner on round223)
+
+The default 11-23, their switches deleted (src/newcars2.ts BATCH1_CARS, src/newcars3.ts
+BATCH2_CARS, ai/trafficCtx.ts the traffic shares, physics/loads.ts, render/lightdecks.ts):
+- CAR BATCH 1, all ten, each in the roster and in the traffic at its real share (the 2025 Q4
+  register): the Fjord Fiester (Fiesta Mk7 1.25), Vaxhaul Coarsa (Corsa C), Folksvagon Pollo (Polo
+  6R), Vaxhaul Ashtray (Astra J), Nissun Cashcow (Qashqai J11), Toyoter Yawris (Yaris Mk2), Pugoat
+  106, Kiya Sportsage (Sportage QL), Skode Octayevia (Octavia Mk3 Estate), Mershady Sprintah
+  (Sprinter W906, of the vans).
+- CAR BATCH 2, the five passed: the Madza MX-Fiver (MX-5 NA), BMV Em3 (M3 E46), Mitsubushy Lanced
+  Evo VI, Honder Civvic Type Arr (Civic Type R FK8), Toyoter Truenoh AE86. The other four (the
+  Novice, the Gulf Mk2, the Escourt, the Silica) stay behind their switches.
+- TURBO LAG (physics/turbo.ts): a turbo engine's boost builds over its spool time after the
+  throttle opens, its torque capped meanwhile; a shift unloads it.
+- BROKEN BRIDGES AT NIGHT (?tunneltop, the owner: "Broken bridges fixed"): a straight tunnel's
+  underground stretch no longer has the night's dark put back over it last - its own cars lit
+  first, the dark over the stretch, then every other light (lightdecks.ts paintUnderground). Also
+  passed on main for the itch hotfix (worker/c-tunneltop-pass-main, proven: c37).
+Proof on the PC: b56b9ef0 with the seventeen switches == this plain.
+
 ## PASSED 11-23, THE QUEUE ON A GENERATED STAGE (owner on round223: ?queuefit "the rally start" PASSED)
 
 The default 11-23, its switch deleted (game/grid.ts gridPos, game/stagequeue.ts queueInput): the

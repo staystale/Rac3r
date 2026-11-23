@@ -233,9 +233,7 @@ const SILICA: RosterRow = {
   paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
-/** Batch 2's cars in the roster, each behind its switch, in the list's order. */
-export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
-  ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : []),
-  ...(FIX.civvicr ? [CIVVICR] : []), ...(FIX.truenoh ? [TRUENOH] : []),
+/** Batch 2's cars in the roster, in the list's order (those not yet passed: their switches). */
+export const BATCH2_CARS: RosterRow[] = [MXFIVER, EM3, LANCED, CIVVICR, TRUENOH,
   ...(FIX.novice ? [NOVICE] : []), ...(FIX.gulfmk2 ? [GULFMK2] : []),
   ...(FIX.escourt ? [ESCOURT] : []), ...(FIX.silica ? [SILICA] : [])];

@@ -187,9 +187,9 @@ export function computeLongitudinalDemand(car: Car, carSpec: Spec, mass: number,
   const revSpeed = car.wU ? drivenWheelSpeed(car, carSpec) : Math.abs(vLong);
   const rawRpm = ((revSpeed / carSpec.wheelR) * totalRatio * 60) / (2 * Math.PI);
   const limiter = clamp((carSpec.redline * 1.02 - rawRpm) / (carSpec.redline * 0.02), 0, 1);
-  // ?turbolag (physics/turbo.ts): a turbo engine gives the throttle's share of its curve only as
-  // far as its boost has built (a shift, the clutch out, unloads it as a lift does)
-  const turbo = FIX.turbolag ? turboOf(car) : null;
+  // (physics/turbo.ts) a turbo engine gives the throttle's share of its curve only as far as its
+  // boost has built (a shift, the clutch out, unloads it as a lift does)
+  const turbo = turboOf(car);
   const asked = turbo ? Math.min(throttle, stepBoost(car, turbo, throttle * car.clutch, dt))
     : throttle;
   let torque = torqueAt(carSpec, car.rpm) * car.mods.power * (car.wreck ? car.wreck.power : 1)

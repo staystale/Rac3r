@@ -3,7 +3,6 @@
 // real share of the traffic, each behind its own switch until passed. ONE CAR, MANY SPECS: the
 // road car is the car; its race / rally versions come later as its upgrades (the Fjord Fiester RX
 // is the Fiester's).
-import { FIX } from './core/fixes.ts';
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
@@ -251,10 +250,6 @@ const SPRINTAH: RosterRow = {
   paint: '#f2f2ee', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
 };
 
-/** Batch 1's cars in the roster, each behind its switch, in the list's order. */
-export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
-  ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : []),
-  ...(FIX.ashtray ? [ASHTRAY] : []), ...(FIX.cashcow ? [CASHCOW] : []),
-  ...(FIX.yawris ? [YAWRIS] : []), ...(FIX.pugoat106 ? [PUGOAT106] : []),
-  ...(FIX.sportsage ? [SPORTSAGE] : []), ...(FIX.octayevia ? [OCTAYEVIA] : []),
-  ...(FIX.sprintah ? [SPRINTAH] : [])];
+/** Batch 1's cars in the roster, in the list's order. */
+export const BATCH1_CARS: RosterRow[] = [FIESTER, COARSA, POLLO, ASHTRAY, CASHCOW, YAWRIS,
+  PUGOAT106, SPORTSAGE, OCTAYEVIA, SPRINTAH];

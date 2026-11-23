@@ -177,57 +177,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'missing the lane. (Cadwallop Club, Snotterton 100, Anglesleazy Club: no pit stops now.)',
   },
   {
-    id: 'truenoh',
-    added: '2026-11-23',
-    name: 'Car batch 2: the Toyoter Truenoh AE86 (Toyota Sprinter Trueno GT-Apex), ROAD / Sports',
-    where: 'Test link + &truenoh=1: TEST MODE, pick it in ROAD / Sports',
-    try: 'Drive it: a light, revvy rear-drive liftback (~200 km/h, 0-100 ~8.5 s) that slides '
-      + 'easily; crash it - its own parts come off. At its real share it all but never shows in '
-      + 'the traffic (~1 vehicle in 4 million).',
-    wrong: 'It looks like the Corolla BTCC or another car, is far quicker or slower, snaps round, '
-      + 'or loses wrong parts.',
-  },
-  {
-    id: 'civvicr',
-    added: '2026-11-23',
-    name: 'Car batch 2: the Honder Civvic Type Arr (Honda Civic Type R FK8), ROAD / Hatch',
-    where: 'Test link + &civvicr=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
-    try: 'Drive it: a front-drive turbo hot hatch (272 km/h, 0-100 ~5.8 s) - the road car the '
-      + 'BTCC Civvic is built from; crash it - its own parts come off. Rare (~1 vehicle in 2,500).',
-    wrong: 'It looks like the BTCC car or another car, is far quicker or slower, loses wrong '
-      + 'parts, or never shows up in long traffic runs.',
-  },
-  {
-    id: 'lanced',
-    added: '2026-11-23',
-    name: 'Car batch 2: the Mitsubushy Lanced Evo VI (Lancer Evolution VI GSR), ROAD / Saloon',
-    where: 'Test link + &lanced=1: TEST MODE, pick it in ROAD / Saloon; the highway (traffic)',
-    try: 'Drive it: a four-wheel-drive turbo saloon (0-100 ~4.9 s), hooked up out of corners; '
-      + 'crash it - its own parts come off. Very rare in traffic (~1 vehicle in 6,700).',
-    wrong: 'It looks like the Subaroo WRZ or another car, is far quicker or slower, loses wrong '
-      + 'parts, or never shows up in long traffic runs.',
-  },
-  {
-    id: 'em3',
-    added: '2026-11-23',
-    name: 'Car batch 2: the BMV Em3 (BMW M3 E46 coupe), ROAD / Sports',
-    where: 'Test link + &em3=1: TEST MODE, pick it in ROAD / Sports; the highway (traffic)',
-    try: 'Drive it: a rear-drive straight-six coupe that revs to 8,000 (0-100 ~5.2 s; no limiter, '
-      + 'so past 250); crash it - its own parts come off. Rare in traffic (~1 vehicle in 1,500).',
-    wrong: 'It looks like the 3 Serious or another car, is far quicker or slower, loses wrong '
-      + 'parts, or never shows up in the traffic.',
-  },
-  {
-    id: 'mxfiver',
-    added: '2026-11-23',
-    name: 'Car batch 2: the Madza MX-Fiver (Mazda MX-5 NA 1.6), ROAD / Sports',
-    where: 'Test link + &mxfiver=1: TEST MODE, pick it in ROAD / Sports; the highway (traffic)',
-    try: 'Drive it: a light, revvy rear-drive roadster (185 km/h, 0-100 ~8.7 s) that slides '
-      + 'gently; crash it - its own parts come off. Rare in the traffic (~1 vehicle in 530).',
-    wrong: 'It looks like another car, is far quicker or slower, snaps round, loses wrong parts, '
-      + 'or never shows up in the traffic.',
-  },
-  {
     id: 'reachskip',
     added: '2026-11-23',
     name: 'Perf: the wall checks skipped while no wall is within a car\'s reach (no change meant)',
@@ -235,17 +184,6 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Race as usual: nothing should look or drive differently; the game a little smoother '
       + 'with many cars. Crash into walls, posts, trees and stands: they stop you as before.',
     wrong: 'Any car (yours or the AI) passes through a wall, post or tree, or crashes differently.',
-  },
-  {
-    id: 'turbolag',
-    added: '2026-11-23',
-    name: 'Turbo lag: the turbo cars pull late after you open the throttle (diesels the most)',
-    where: 'Test link + &turbolag=1: TEST MODE, any circuit; the Golf GTEye, a Transfit, the '
-      + 'Ordi A4 or Cashcow (diesels), the Ordi Kwattro S1 (Group B: big lag, its anti-lag)',
-    try: 'Cruise part throttle, then floor it: the push builds over about 0.3-0.8 s (the S1 '
-      + '1.5 s). Lift and back on: a small dip. Top speeds the same; non-turbo cars unchanged.',
-    wrong: 'A car feels flat for seconds, stalls on a launch, a non-turbo car lags, or a top speed '
-      + 'drops.',
   },
   {
     id: 'shelsley',
@@ -263,15 +201,6 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Clear the jump over the track out of the hairpin; take the joker once; feel the banking.',
     wrong: 'A car hit from below in the air, the jump not clearable, a landing on the road '
       + 'under it.',
-  },
-  {
-    id: 'tunneltop',
-    added: '2026-11-23',
-    name: 'At night, no dark band across a road over a tunnel or a crossover',
-    where: 'Test link + &tunneltop=1: TEST MODE, START HOUR at night - Snoozuka, a stadium '
-      + 'crossover (Birds Mess), Brands Snatch, Dongington',
-    try: 'Drive over the crossover and over the access tunnels at night, then through under them.',
-    wrong: 'A dark band across the road on top, your lights gone on it, or light through the top.',
   },
   {
     id: 'crossovercross',
@@ -325,107 +254,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'Spikes Peak',
     try: 'Drive past the drops: small posts on the verge, now and then a boulder.',
     wrong: 'Posts or boulders on the road, none at the drops, or too many to read.',
-  },
-  {
-    id: 'sprintah',
-    added: '2026-11-23',
-    name: 'Car batch 1: the Mershady Sprintah (Mercedes Sprinter W906 313 CDI), ROAD / Van',
-    where: 'Test link + &sprintah=1: TEST MODE, pick it in ROAD / Van; the highway (traffic)',
-    try: 'Drive it: a tall, heavy rear-drive van (~147 km/h, slow off the line); crash it - its '
-      + 'own parts come off (cab doors, the sliding door, the twin rear doors). In the traffic '
-      + 'among the vans (~1 vehicle in 110).',
-    wrong: 'It looks like a Transfit or another car, is far quicker or slower, loses wrong parts, '
-      + 'or never shows up in the traffic.',
-  },
-  {
-    id: 'octayevia',
-    added: '2026-11-23',
-    name: 'Car batch 1: the Skode Octayevia (Skoda Octavia Mk3 Estate 1.6 TDI), ROAD / Estate',
-    where: 'Test link + &octayevia=1: TEST MODE, pick it in ROAD / Estate; the highway (traffic)',
-    try: 'Drive it: a long diesel estate, torquey from low revs (194 km/h, 0-100 ~11 s); crash it '
-      + '- its own parts come off. In the traffic now and then (~1 vehicle in 190).',
-    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
-      + 'up in the traffic.',
-  },
-  {
-    id: 'sportsage',
-    added: '2026-11-23',
-    name: 'Car batch 1: the Kiya Sportsage (Kia Sportage QL 1.6 GDi), ROAD / SUV',
-    where: 'Test link + &sportsage=1: TEST MODE, pick it in ROAD / SUV; the highway (traffic)',
-    try: 'Drive it: a petrol SUV, revvy, tall (182 km/h, 0-100 ~11.5 s); crash it - its own parts '
-      + 'come off. In the traffic now and then (~1 vehicle in 100).',
-    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
-      + 'up in the traffic.',
-  },
-  {
-    id: 'pugoat106',
-    added: '2026-11-23',
-    name: 'Car batch 1: the Pugoat 106 (Peugeot 106 phase 2 1.1), ROAD / Hatch',
-    where: 'Test link + &pugoat106=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
-    try: 'Drive it: a tiny light 60 PS three-door (165 km/h, 0-100 ~15 s); crash it - its own '
-      + 'parts come off. In the traffic it is rare (~1 vehicle in 12,000), rarer than the Saxo.',
-    wrong: 'It looks like another car, is far quicker or slower, or loses wrong parts.',
-  },
-  {
-    id: 'yawris',
-    added: '2026-11-23',
-    name: 'Car batch 1: the Toyoter Yawris (Toyota Yaris Mk2 1.0 VVT-i), ROAD / Hatch',
-    where: 'Test link + &yawris=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
-    try: 'Drive it: a slow, tall 69 PS three-cylinder (155 km/h, 0-100 ~16 s); crash it - its '
-      + 'own parts come off. In the traffic now and then (~1 vehicle in 70).',
-    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
-      + 'up in the traffic.',
-  },
-  {
-    id: 'cashcow',
-    added: '2026-11-23',
-    name: 'Car batch 1: the Nissun Cashcow (Nissan Qashqai J11 1.5 dCi), ROAD / SUV',
-    where: 'Test link + &cashcow=1: TEST MODE, pick it in ROAD / SUV; the highway (traffic)',
-    try: 'Drive it: a diesel crossover, tall and torquey (182 km/h, 0-100 ~12 s), leaning more '
-      + 'than the hatches; crash it - its own parts come off. Common in the traffic'
-      + ' (~1 vehicle in 61).',
-    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
-      + 'up in the traffic.',
-  },
-  {
-    id: 'ashtray',
-    added: '2026-11-23',
-    name: 'Car batch 1: the Vaxhaul Ashtray (Vauxhall Astra J 1.6), ROAD / Hatch',
-    where: 'Test link + &ashtray=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
-    try: 'Drive it: a family hatch, 115 PS (188 km/h, 0-100 ~12 s); crash it - its own parts '
-      + 'come off. On the highway Ashtrays show in the traffic (~1 vehicle in 75).',
-    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
-      + 'up in the traffic.',
-  },
-  {
-    id: 'pollo',
-    added: '2026-11-22',
-    name: 'Car batch 1: the Folksvagon Pollo (Volkswagen Polo Mk5 6R 1.2), ROAD / Hatch',
-    where: 'Test link + &pollo=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
-    try: 'Drive it: a very slow 60 PS three-cylinder hatch (157 km/h, 0-100 ~16 s); crash it - '
-      + 'its own parts come off. On the highway Pollos show in the traffic (~1 vehicle in 62).',
-    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
-      + 'up in the traffic.',
-  },
-  {
-    id: 'coarsa',
-    added: '2026-11-22',
-    name: 'Car batch 1: the Vaxhaul Coarsa (Vauxhall Corsa C 1.2 16V), ROAD / Hatch',
-    where: 'Test link + &coarsa=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
-    try: 'Drive it: a slow everyday 75 PS hatch (~171 km/h, 0-100 ~12 s); crash it - its own '
-      + 'parts come off. On the highway Coarsas are common in the traffic (~1 vehicle in 47).',
-    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
-      + 'up in the traffic.',
-  },
-  {
-    id: 'fiester7',
-    added: '2026-11-22',
-    name: 'Car batch 1: the Fjord Fiester (Ford Fiesta Mk7 1.25), ROAD / Hatch',
-    where: 'Test link + &fiester7=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
-    try: 'Drive it: a slow everyday 82 PS hatch (168 km/h, 0-100 ~13 s); crash it - its own '
-      + 'parts come off. On the highway Fiesters are common in the traffic (~1 vehicle in 32).',
-    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
-      + 'up in the traffic.',
   },
   {
     id: 'fuel',

@@ -114,51 +114,6 @@ export const FIX = {
   // PIT STOPS STEP 3 (owner 11-22, the plan approved): fuel in races with pit stops - its use and
   // weight, refuelling where a race needs it, the gauge, the AI's fuel stops (game/fuel.ts)
   fuel: atLoad('fuel'),
-  // CAR BATCH 1 (owner 11-22): the Fjord Fiester (a Ford Fiesta Mk7 1.25), ROAD / Hatch, in the
-  // traffic at its real share (newcars2.ts)
-  fiester7: atLoad('fiester7'),
-  // CAR BATCH 1: the Vaxhaul Coarsa (a Vauxhall Corsa C 1.2 16V), ROAD / Hatch, in the traffic at
-  // its real share (newcars2.ts)
-  coarsa: atLoad('coarsa'),
-  // CAR BATCH 1: the Folksvagon Pollo (a Volkswagen Polo Mk5 6R 1.2), ROAD / Hatch, in the traffic
-  // at its real share (newcars2.ts)
-  pollo: atLoad('pollo'),
-  // CAR BATCH 1: the Vaxhaul Ashtray (a Vauxhall Astra J 1.6), ROAD / Hatch, in the traffic at its
-  // real share (newcars2.ts)
-  ashtray: atLoad('ashtray'),
-  // CAR BATCH 1: the Nissun Cashcow (a Nissan Qashqai J11 1.5 dCi), ROAD / SUV, in the traffic at
-  // its real share (newcars2.ts)
-  cashcow: atLoad('cashcow'),
-  // CAR BATCH 1: the Toyoter Yawris (a Toyota Yaris Mk2 1.0 VVT-i), ROAD / Hatch, in the traffic at
-  // its real share (newcars2.ts)
-  yawris: atLoad('yawris'),
-  // CAR BATCH 1: the Pugoat 106 (a Peugeot 106 phase 2 1.1), ROAD / Hatch, in the traffic at its
-  // real (rare) share (newcars2.ts)
-  pugoat106: atLoad('pugoat106'),
-  // CAR BATCH 1: the Kiya Sportsage (a Kia Sportage QL 1.6 GDi), ROAD / SUV, in the traffic at its
-  // real share (newcars2.ts)
-  sportsage: atLoad('sportsage'),
-  // CAR BATCH 1: the Skode Octayevia (a Skoda Octavia Mk3 Estate 1.6 TDI), ROAD / Estate, in the
-  // traffic at its real share (newcars2.ts)
-  octayevia: atLoad('octayevia'),
-  // CAR BATCH 1: the Mershady Sprintah (a Mercedes Sprinter W906 313 CDI MWB high roof), ROAD /
-  // Van, in the traffic at its real share of the vans (newcars2.ts)
-  sprintah: atLoad('sprintah'),
-  // CAR BATCH 2: the Madza MX-Fiver (a Mazda MX-5 NA 1.6), ROAD / Sports, in the traffic at its
-  // real share (newcars3.ts)
-  mxfiver: atLoad('mxfiver'),
-  // CAR BATCH 2: the BMV Em3 (a BMW M3 E46 coupe), ROAD / Sports, in the traffic at its real share
-  // (newcars3.ts)
-  em3: atLoad('em3'),
-  // CAR BATCH 2: the Mitsubushy Lanced Evo VI (a Mitsubishi Lancer Evolution VI GSR), ROAD /
-  // Saloon, in the traffic at its real share (newcars3.ts)
-  lanced: atLoad('lanced'),
-  // CAR BATCH 2: the Honder Civvic Type Arr (a Honda Civic Type R FK8), ROAD / Hatch, in the
-  // traffic at its real share (newcars3.ts)
-  civvicr: atLoad('civvicr'),
-  // CAR BATCH 2: the Toyoter Truenoh AE86 (a Toyota Sprinter Trueno GT-Apex), ROAD / Sports, in
-  // the traffic at its real (vanishing) share (newcars3.ts)
-  truenoh: atLoad('truenoh'),
   // CAR BATCH 2: the Vaxhaul Novice (a Vauxhall Nova GTE / GSi 1.6), ROAD / Hatch, in the traffic
   // at its real share (newcars3.ts)
   novice: atLoad('novice'),
@@ -171,9 +126,6 @@ export const FIX = {
   // CAR BATCH 2: the Toyoter Silica GT-Fore (a Toyota Celica GT-Four ST205), ROAD / Sports, in
   // the traffic at its real share (newcars3.ts)
   silica: atLoad('silica'),
-  // TURBO LAG (owner-approved 11-23): a turbo engine's boost builds over its spool time after the
-  // throttle opens, its torque capped meanwhile (physics/turbo.ts: the diesels and the turbos)
-  turbolag: atLoad('turbolag'),
   // SPIKES PEAK's drops as cliffs (render/dropcliff.ts; owner 11-22: "too distinct / not clearly
   // drops"), each its own: darkness and haze by depth below the road (in place of the steepness's
   // darkening); a light rock rim where the ground breaks away, a dark band below it; rock and scree
@@ -188,10 +140,6 @@ export const FIX = {
   // the climb's steep ground drawn with soft, wobbling edges, nearby patches run together (owner
   // 11-22: "smoother but random edges ... one section or a smooth blend"; render/shadeblend.ts)
   dropblend: atLoad('dropblend'),
-  // at night, a straight tunnel's underground stretch keeps only its own cars' light off the ground
-  // above it - the road or ground on top, its cars and the lamps lit as anywhere (render/
-  // lightdecks.ts paintUnderground; it had the night's dark put back over all of it, last)
-  tunneltop: atLoad('tunneltop'),
   // CROSSOVER CROSS, the head-to-head swap-over outdoors (world/levels/crossovercross-venue.ts),
   // under RALLYCROSS
   crossovercross: atLoad('crossovercross'),
