@@ -24,7 +24,7 @@ import { applyGround } from '../../src/world/wear.ts';
 import { clampWorld } from '../../src/world/crossings.ts';
 import { createAIDriver } from '../../src/ai/circuit.ts';
 import { aiTraits } from '../../src/ai/traits.ts';
-import { racingLine } from '../../src/ai/line.ts';
+import { racingLine, profileOf } from '../../src/ai/line.ts';
 
 let seedState = 0x5eed;
 Math.random = () => { seedState = (seedState * 1664525 + 1013904223) >>> 0; return seedState / 4294967296; };
@@ -70,7 +70,7 @@ function runField(levelId, count) {
   const corners = new Map(apexes.map((i) => [i, { minV: Infinity, planV: Infinity, entryV: 0, brakeAt: null, wide: 0 }]));
   const stats = { strS: 0, brakeS: { follow: 0, mistake: 0, dodge: 0, plan: 0, none: 0 },
     steerS: { follow: 0, mistake: 0, dodge: 0, plan: 0, none: 0 }, resets: 0, distM: 0,
-    driveS: 0, bothS: 0, flips: 0, pedalBrakeS: 0 };
+    driveS: 0, bothS: 0, flips: 0, pedalBrakeS: 0, phantom: {}, phantomS: 0, phantomLog: 0 };
   const cars = field.map((entry) => entry.car);
   const maxSteps = Math.round((LAPS * total / 25 + 60) / DT);
   for (let stepNo = 0; stepNo < maxSteps; stepNo++) {
@@ -99,6 +99,25 @@ function runField(levelId, count) {
         if (foot) entry.foot = foot;
       }
       const across = (car.vx * p.nx + car.vy * p.ny), off = (car.x - p.x) * p.nx + (car.y - p.y) * p.ny;
+      // PHANTOM BRAKING: braking (> 0.1) while 3 %+ under what the road alone asks of this driver -
+      // the line's plan over the stretch it reads (3 m + 0.25 s ahead, as driverSteps.profileSpeed)
+      // x its pace - braking for something other than the road
+      if (speed > 10 && (want.brake || 0) > 0.1) {
+        entry.prof ||= profileOf(line, car.spec);
+        let ahead = Infinity;
+        for (let k = 0; k <= Math.round((3 + speed * 0.25) / sp); k++) ahead = Math.min(ahead, entry.prof[(i + k) % line.n]);
+        const roadV = ahead * (entry.driver.traits.pace ?? 1);
+        if (speed < 0.97 * roadV) {
+          const why = state.follow ? 'follow ' + (state.followWhy || '') : Math.abs(state.dodge || 0) > 0.3 ? 'dodge'
+            : state.mist ? 'mistake' : state.capBinds ? 'capped' : state.pit && state.pit.phase !== 'race' ? 'pit'
+            : (state.vT != null && state.vT < speed - 0.5) ? 'target under the speed (other)' : 'none';
+          const tag = Math.abs(want.brake - 0.35) < 1e-6 ? 'UNDERSTEER 0.35 (' + why.split(' ')[0] + ')' : why;
+          stats.phantom[tag] = (stats.phantom[tag] || 0) + DT; stats.phantomS += DT;
+          if (process.env.PHANTOM && why.startsWith(process.env.PHWHY || 'target') && stats.phantomLog++ < +process.env.PHANTOM) {
+            console.log(`  PHANTOM t ${(stepNo * DT).toFixed(2)} car ${field.indexOf(entry) + 1} line m ${(i * sp).toFixed(0)} v ${(speed * 3.6).toFixed(0)} road ${(roadV * 3.6).toFixed(0)} vT ${((state.vT ?? 0) * 3.6).toFixed(0)} brk ${want.brake.toFixed(2)} thr ${(want.throttle || 0).toFixed(2)} zoneFF ${(state.zoneFF ?? 0).toFixed(2)} st ${(want.steer || 0).toFixed(2)} slipF ${(car.t?.slipF ?? 0).toFixed(3)} off ${off.toFixed(1)} nearest car ${(() => { let best = null; for (const o of cars) { if (o === car) continue; const dx = o.x - car.x, dy = o.y - car.y, fwd = dx * Math.cos(car.heading) + dy * Math.sin(car.heading), lat = -dx * Math.sin(car.heading) + dy * Math.cos(car.heading); if (fwd > -5 && (!best || Math.hypot(fwd, lat) < Math.hypot(best[0], best[1]))) best = [fwd, lat, Math.hypot(o.vx, o.vy) * 3.6]; } return best ? best[0].toFixed(0) + ' m ahead, ' + best[1].toFixed(1) + ' m across, ' + best[2].toFixed(0) + ' km/h' : '-'; })()} keys ${Object.keys(state).filter((k) => state[k] && typeof state[k] !== 'object' && typeof state[k] !== 'function').join(',')}`);
+          }
+        }
+      }
       const reason = state.follow ? 'follow' : state.mist ? 'mistake' : Math.abs(state.dodge || 0) > 0.3 ? 'dodge'
         : (state.vT != null && state.vT < speed - 0.5) ? 'plan' : 'none';
       if (straight[i]) {
@@ -134,7 +153,7 @@ for (const levelId of levelsArg.split(',')) {
   for (const count of [1, 6]) {
     const r = runField(levelId, count), s = r.stats;
     const pct = (o) => Object.entries(o).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${(100 * v / Math.max(0.01, s.strS)).toFixed(1)}%`).join(', ') || '-';
-    console.log(`\n${levelId}, ${carId}, ${count === 1 ? 'ALONE' : 'FIELD of 6'}: ${r.laps.toFixed(1)} laps a car, ${s.resets} put-backs; PEDALS braking ${(100 * s.pedalBrakeS / s.driveS).toFixed(1)} % of the time, both pressed ${(100 * s.bothS / s.driveS).toFixed(1)} %, ${(60 * s.flips / s.driveS).toFixed(0)} flips a car-minute; on the straights (${s.strS.toFixed(0)} car-s): BRAKING ${pct(s.brakeS)}; OFF THE LINE ACROSS 1 m/s+ ${pct(s.steerS)}`);
+    console.log(`\n${levelId}, ${carId}, ${count === 1 ? 'ALONE' : 'FIELD of 6'}: ${r.laps.toFixed(1)} laps a car, ${s.resets} put-backs; PEDALS braking ${(100 * s.pedalBrakeS / s.driveS).toFixed(1)} % of the time, both pressed ${(100 * s.bothS / s.driveS).toFixed(1)} %, ${(60 * s.flips / s.driveS).toFixed(0)} flips a car-minute; BRAKING UNDER THE PLAN ${(100 * s.phantomS / s.driveS).toFixed(1)} % of the time (${Object.entries(s.phantom).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + (100 * v / s.driveS).toFixed(1) + '%').join(', ') || '-'}); on the straights (${s.strS.toFixed(0)} car-s): BRAKING ${pct(s.brakeS)}; OFF THE LINE ACROSS 1 m/s+ ${pct(s.steerS)}`);
     if (count !== 1) continue;
     const rows = [];
     for (const a of r.apexes) {
