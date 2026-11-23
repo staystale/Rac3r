@@ -164,6 +164,10 @@ export const FIX = {
   // the climb's steep ground drawn with soft, wobbling edges, nearby patches run together (owner
   // 11-22: "smoother but random edges ... one section or a smooth blend"; render/shadeblend.ts)
   dropblend: atLoad('dropblend'),
+  // at night, a straight tunnel's underground stretch keeps only its own cars' light off the ground
+  // above it - the road or ground on top, its cars and the lamps lit as anywhere (render/
+  // lightdecks.ts paintUnderground; it had the night's dark put back over all of it, last)
+  tunneltop: atLoad('tunneltop'),
   // CROSSOVER CROSS, the head-to-head swap-over outdoors (world/levels/crossovercross-venue.ts),
   // under RALLYCROSS
   crossovercross: atLoad('crossovercross'),
