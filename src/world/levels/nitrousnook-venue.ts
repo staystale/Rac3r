@@ -66,7 +66,8 @@ export const NITROUS_SPEC: VenueSpec = {
   followRails: true,
   tidyEdge: 'fences',
   evenEdge: true,
-  // the crossover: the second diagonal under the first, its cut and lintels given L.A. Lively's room
+  // the crossover: the second diagonal under the first, its cut and lintels given L.A. Lively's
+  // room
   crossover: { under: 'Crossover under', spareM: 1.5, clearM: 3.5 },
   // the joker: the joker loop's way round the west lobe's north-west corner
   joker: { layout: 'rx', loop: 'joker', near: [-167, -40] },

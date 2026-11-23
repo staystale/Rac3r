@@ -18,7 +18,8 @@ export const TEST_LIST: TestEntry[] = [
     name: 'NITROUS NOOK: the Nitro-style rallycross, its jump over the track, the bridge, banking',
     where: 'Test link + &nitrousnook=1: TEST MODE, RALLYCROSS, Nitrous Nook (VS AI)',
     try: 'Clear the jump over the track out of the hairpin; take the joker once; feel the banking.',
-    wrong: 'A car hit from below in the air, the jump not clearable, a landing on the road under it.',
+    wrong: 'A car hit from below in the air, the jump not clearable, a landing on the road '
+      + 'under it.',
   },
   {
     id: 'crossovercross',
