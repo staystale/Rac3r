@@ -7,6 +7,8 @@
 // [NAME=base] [VIEW=390x844] [AT=1818,6467,9484] node tools/scratch/_spikeslook.mjs
 import { startServer, launchBrowser, gotoGame, extraQuery } from '../lib/browser.mjs';
 
+// (env LEVEL: another climbing level's id - Shelsley Squalls' with RAC3R_QUERY=shelsley=1)
+const LEVEL_ID = process.env.LEVEL || 'spikes-peak';
 const NAME = process.env.NAME || 'base', AT = (process.env.AT || '1818,6467,9484').split(',')
   .map(Number);
 const [width, height] = (process.env.VIEW || '390x844').split('x').map(Number);
@@ -18,10 +20,10 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await gotoGame(page, `${server.url}/?pc=1&guide=0&rules=0&noaudio=1&spikespeak=1` + extraQuery());
   const began = Date.now();
-  await page.evaluate(() => window.__game.launch('spikes-peak', 'saloon-rwd', { ai: 0, laps: 1,
-    weather: { mode: 'dry', season: 2, seed: 4 } }));
-  await page.waitForFunction(() => window.__game.mode === 'session' && window.__game.level.id
-    === 'spikes-peak', null, { polling: 100, timeout: 60000 });
+  await page.evaluate((lv) => window.__game.launch(lv, 'saloon-rwd', { ai: 0, laps: 1,
+    weather: { mode: 'dry', season: 2, seed: 4 } }), LEVEL_ID);
+  await page.waitForFunction((lv) => window.__game.mode === 'session' && window.__game.level.id
+    === lv, LEVEL_ID, { polling: 100, timeout: 60000 });
   console.log('loaded ms', Date.now() - began, 'loose', await page.evaluate(() =>
     window.__game.cones && window.__game.cones.list ? window.__game.cones.list.length : null));
   await page.mouse.click(width / 2, height / 2);

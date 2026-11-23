@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'shelsley',
+    added: '2026-11-23',
+    name: 'SHELSLEY SQUALLS: the English hill climb, 912 m and 103 m up, solo against the clock',
+    where: 'Test link + &shelsley=1&climbshade=1: TEST MODE, HILL CLIMBS, Shelsley Squalls',
+    try: 'Run it in a cheap car: the lefts, then brake for the S and power up the right.',
+    wrong: 'Too wide or too narrow a lane, a tree on the road, no climb felt, or a stutter.',
+  },
+  {
     id: 'nitrousnook',
     added: '2026-11-22',
     name: 'NITROUS NOOK: the Nitro-style rallycross, its jump over the track, the bridge, banking',

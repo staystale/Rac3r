@@ -636,6 +636,19 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
   RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
   painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
+- SHELSLEY SQUALLS (owner 11-22 / 11-23: the English hill climbs for Story's early rungs, "before
+  or with Story"; Shelsley Walsh first): BUILT behind ?shelsley, under HILL CLIMBS - the real course
+  traced (tools/shelsleytrace.mjs: OSM's two raceway ways, the heights EU-DEM 25 m via Open Topo
+  Data, saved in tools/venues/shelsley.*.json) at FULL SIZE: 912 m, 103 m up (the event's 1,000
+  yards, 100 m), mean 11.3 %, steepest 20.5 % over 100 m in the height data; its corners a left at
+  ~100 m, a left at ~250 m, a kink at ~400 m, THE S at ~500-620 m (a left of 54 deg / 30 m into a
+  right of 54). Spikes Peak's machinery (world/levels/spikes.ts's run-up, stop zone, hillside,
+  ghosts up; world/levels/shelsley.ts), the road 7.5 m (SHELSLEY_ROAD_M: the owner's number),
+  tarmac, grass off it, a wooded valley (world/levels/shelsleydress.ts: 1093 trees, solid, thinning
+  from 5 m past the edge; 34 bales on the corners' outsides; spectators at the S). propcheck,
+  barriercheck clean; photos both sizes, day and night, with ?climbshade (the plain shade bands
+  the road on any climb, as Spikes Peak's). OPEN: the stage's rally tape lines its corners as every
+  stage's (?hillnotape takes it off); no AI (solo). AWAITING THE PHONE TEST.
 - NITROUS NOOK (owner 11-22: the real gap jump over the track with the "on the bridge" rule for the
   cars under it, ~1.3 km, ~half dirt, banked dirt turns, the joker round one banked turn, floodlit,
   under RALLYCROSS): FIRST LAYOUT written on the laptop (PC mode, unverified) behind ?nitrousnook -

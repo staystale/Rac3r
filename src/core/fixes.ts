@@ -83,6 +83,8 @@ export const FIX = {
   // SPIKES PEAK, THE HILL CLIMB, round 2 (owner 11-22: its own track type, the real course at half
   // scale): the road and its climb, in TEST MODE's track lists (world/levels/spikes.ts)
   spikespeak: atLoad('spikespeak'),
+  // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
+  shelsley: atLoad('shelsley'),
   // the ~5 km course (owner: "nearly 10 minutes"; connecting bends): world/levels/venues/spikes5.ts
   spikeshort: atLoad('spikeshort'),
   // the hill shade's height term from the nearest road on a climbing level (render/glshade.ts)

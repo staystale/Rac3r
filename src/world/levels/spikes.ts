@@ -46,7 +46,7 @@ const SMOOTH_RAD = 2 * Math.PI / 180;
  * @param rises its rise at each
  * @returns the points and their rises
  */
-function smoothRoad(road: Point[], rises: number[]): { road: Point[]; rises: number[] } {
+export function smoothRoad(road: Point[], rises: number[]): { road: Point[]; rises: number[] } {
   const last = road.length - 1, out: Point[] = [road[0]], outRise = [rises[0]];
   const head = (start: Point, end: Point) => Math.atan2(end[1] - start[1], end[0] - start[0]);
   const turn = (one: number, two: number) => Math.abs(Math.atan2(Math.sin(two - one),
@@ -76,7 +76,7 @@ function smoothRoad(road: Point[], rises: number[]): { road: Point[]; rises: num
  * @param lengthM how far, m
  * @returns the points, nearest first
  */
-function straightOn(from: Point, toward: Point, lengthM: number): Point[] {
+export function straightOn(from: Point, toward: Point, lengthM: number): Point[] {
   const heading = Math.atan2(from[1] - toward[1], from[0] - toward[0]), out: Point[] = [];
   for (let along = SPIKES_PT_M; along <= lengthM; along += SPIKES_PT_M)
     out.push([from[0] + Math.cos(heading) * along, from[1] + Math.sin(heading) * along]);
@@ -88,9 +88,10 @@ function straightOn(from: Point, toward: Point, lengthM: number): Point[] {
  * the stop zone, the start's on the run-up.
  * @param courseDists each course point's road distance, m
  * @param stopEnd the stop zone's end, m
+ * @param rises the course's rise at each of its points, m
  * @returns m above the start at a road distance
  */
-function riseAlong(courseDists: number[], stopEnd: number, rises: number[]):
+export function riseAlong(courseDists: number[], stopEnd: number, rises: number[]):
   (dist: number) => number {
   const last = courseDists.length - 1, courseEnd = courseDists[last];
   return (dist) => {
@@ -116,7 +117,7 @@ function riseAlong(courseDists: number[], stopEnd: number, rises: number[]):
  * @param stopEnd the stop zone's end, m
  * @returns its points
  */
-function hillRoadOf(sub: ReturnType<typeof createSubtrack>, stopEnd: number) {
+export function hillRoadOf(sub: ReturnType<typeof createSubtrack>, stopEnd: number) {
   const pts: { x: number; y: number; s: number }[] = [];
   for (let dist = 0; dist <= stopEnd; dist += STEP) {
     const pose = onTrack(sub, dist, 0, {});
