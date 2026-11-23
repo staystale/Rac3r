@@ -14,6 +14,7 @@ import { PIT_LIMIT_V, fitFreshTyreTemps, onPitLane, pitWorkTime } from "../world
 import type { PitLevel } from "../world/pitlane.ts";
 import type { AiCar, DriveCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
+import { FIX } from "../core/fixes.ts";
 
 // m before the branch the stop is decided, and from the switch point the driver turns in
 const DECIDE_M = 220, TURN_IN_M = 3;
@@ -28,6 +29,47 @@ const AT_BOX_M = 1.2, STOPPED_V = 0.5;
 const BOX_BRAKE = 0.5;
 // s added at the finish when a compulsory stop was not made
 const MISSED_STOP_S = 30;
+
+/**
+ * The deceleration a driver plans its stop in its box with, m/s2: BOX_BRAKE of its plan's braking
+ * (?pitentry: from before the turn in as well - approachCap).
+ * @param car the car
+ * @returns m/s2
+ */
+const boxDecel = (car: AiCar) => BOX_BRAKE * K_BRAKE * carGrip(car.spec).brakeG * GRAVITY;
+
+/**
+ * ?pitentry: on the lap with its stop wanted, the speed from which it can still stop in its box
+ * (the m to the switch point and on down the branch to the box), on the lane's own box curve.
+ * MEASURED (tools/scratch/_pitainode.mjs, Dieatona): the branch leaves the line at ~250 km/h with
+ * the box ~150 m down it; braking for the box only once on the branch, every AI ran past its box
+ * at ~100 km/h, stuck at the lane's end and was put back - no stop made. (TRIED: the whole plan's
+ * braking, on the lane too - the cars came in too fast to stop on the box: stops 117 -> 94 of 132.)
+ * @param car the car
+ * @param pit the stop's state
+ * @param lane the pit lane and its branch
+ * @param lane.pits the pit lane
+ * @param lane.branch the branch
+ * @param toSwitch m to the switch point
+ * @returns the cap, m/s (Infinity without the switch or no stop wanted)
+ */
+function approachCap(car: AiCar, pit: PitState, lane: { pits: NonNullable<PitLevel['pits']>;
+  branch: AiPath }, toSwitch: number): number {
+  if (!FIX.pitentry || !pit.want) return Infinity;
+  const { pits, branch } = lane;
+  const box = boxOf(car, pits);
+  if (pit.boxI < 0) pit.boxI = nearestIdx(branch.pts, box.x, box.y);
+  return Math.sqrt(2 * boxDecel(car) * (toSwitch + pit.boxI * branch.sp));
+}
+
+/**
+ * A car's box (its grid slot's).
+ * @param car the car
+ * @param pits the pit lane
+ * @returns the box
+ */
+const boxOf = (car: AiCar, pits: NonNullable<PitLevel['pits']>) => pits.boxes[Math.min(
+  pits.boxes.length - 1, Math.max(0, (car as { _pitBox?: number })._pitBox ?? 0))];
 
 /** One driver's pit stops: its planned lap, the lap decided, the stop wanted, made, its phase. */
 export interface PitState {
@@ -142,13 +184,14 @@ export function pitStep(drv: Drv, car: AiCar, ctx: DriveCtx & { pits?: PitCtx },
     if (toSwitch < DECIDE_M && pit.decLap !== where.lap) {
       decidePit(drv, car, pit, { rules, lap: where.lap, laps: where.laps });
     }
+    const cap = approachCap(car, pit, { pits, branch }, toSwitch);
     if (pit.want && toSwitch <= TURN_IN_M) {
       drv.state.path = branch;
       drv.state.i = 0;
       pit.want = false;
       pit.phase = 'lane';
     }
-    return free;
+    return { cap, lat: 0 };
   }
   if (path !== branch) return free;
   return onTheLane(drv, car, { pit, pits, branch, nearIdx });
@@ -168,8 +211,7 @@ export function pitStep(drv: Drv, car: AiCar, ctx: DriveCtx & { pits?: PitCtx },
 function onTheLane(drv: Drv, car: AiCar, lane: { pit: PitState; pits: NonNullable<PitLevel['pits']>;
   branch: AiPath; nearIdx: number }): { cap: number; lat: number } {
   const { pit, pits, branch, nearIdx } = lane;
-  const box = pits.boxes[Math.min(pits.boxes.length - 1,
-    Math.max(0, (car as { _pitBox?: number })._pitBox ?? 0))];
+  const box = boxOf(car, pits);
   if (pit.boxI < 0) pit.boxI = nearestIdx(branch.pts, box.x, box.y);
   const point = branch.pts[pit.boxI];
   const lat = (box.x - point.x) * -Math.sin(point.h) + (box.y - point.y) * Math.cos(point.h);
@@ -184,8 +226,7 @@ function onTheLane(drv: Drv, car: AiCar, lane: { pit: PitState; pits: NonNullabl
   if (pit.phase !== 'lane') return { cap, lat: 0 };
   const toBox = (pit.boxI - nearIdx) * branch.sp;
   if (toBox < -AT_BOX_M) return { cap, lat: 0 };
-  const decel = BOX_BRAKE * K_BRAKE * carGrip(car.spec).brakeG * GRAVITY;
-  cap = Math.min(cap, Math.sqrt(2 * decel * Math.max(0, toBox)));
+  cap = Math.min(cap, Math.sqrt(2 * boxDecel(car) * Math.max(0, toBox)));
   if (toBox <= AT_BOX_M && Math.hypot(car.vx, car.vy) < STOPPED_V) workAtBox(drv, car, pit);
   return { cap, lat };
 }

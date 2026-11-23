@@ -104,6 +104,10 @@ function runField(levelId, count) {
       if (straight[i]) {
         stats.strS += DT;
         if ((want.brake || 0) > 0.1) stats.brakeS[reason] += DT;
+        // STRBRK=n: the first n steps braking on a straight, lone car (where, its speed and target)
+        if (process.env.STRBRK && count === 1 && (want.brake || 0) > 0.1 && (stats.strLog = (stats.strLog || 0) + 1) <= +process.env.STRBRK) {
+          console.log(`  STRBRK t ${(stepNo * DT).toFixed(2)} line m ${(i * sp).toFixed(0)} v ${(speed * 3.6).toFixed(1)} vT ${((state.vT ?? 0) * 3.6).toFixed(1)} brk ${want.brake.toFixed(2)} thr ${(want.throttle || 0).toFixed(2)} st ${(want.steer || 0).toFixed(3)} off ${off.toFixed(2)} R ahead 0-120 m ${radiusAhead(i, 0, 120).toFixed(0)} slipF ${(car.t?.slipF ?? 0).toFixed(3)} slipR ${(car.t?.slipR ?? 0).toFixed(3)} gear ${car.gear}`);
+        }
         if (Math.abs(across) > 1.0 && speed > 15) stats.steerS[reason] += DT;
       }
       // the corners: the nearest apex within 60 m ahead / 30 m past

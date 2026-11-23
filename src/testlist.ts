@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'pitentry',
+    added: '2026-11-23',
+    name: 'AI pit entry: the AI brake for their box before the pit lane and make their stops',
+    where: 'Test link + &pitentry=1&pitmouth=1: a race VS AI with pit stops at Dieatona (or '
+      + 'Bathurst, Castle Kum)',
+    try: 'Watch the AI on their stop lap: they slow before the pit entry, stop in their box and '
+      + 'rejoin; none gets the 30 s missed-stop penalty in the results.',
+    wrong: 'An AI slowing on the track without pitting, running past its box, stuck in the pit '
+      + 'lane, or a missed-stop penalty.',
+  },
+  {
     id: 'silica',
     added: '2026-11-23',
     name: 'Car batch 2: the Toyoter Silica GT-Fore (Toyota Celica GT-Four ST205), ROAD / Sports',
