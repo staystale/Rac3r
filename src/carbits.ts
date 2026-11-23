@@ -168,6 +168,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'pollo-6r': { doors: FOUR_DOORS, mirrors: { at: 0.645, rim: true, col: 'black' } },
   // Ashtray J: the 5-door, the body-coloured mirrors on the rim
   'ashtray-j': { doors: FOUR_DOORS, mirrors: { at: 0.65, rim: true, col: 'paint' } },
+  // Cashcow J11: the 5-door crossover, the body-coloured mirrors on the rim
+  'cashcow-j11': { doors: FOUR_DOORS, mirrors: { at: 0.64, rim: true, col: 'paint' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -411,6 +413,9 @@ export const CAR_BITS: Record<string, CarBits> = {
   'strange-l322': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
   // Saxo VTR: one tailpipe on the left (EST), the tailgate, the 1.6 across the front
+  // Cashcow 1.5 dCi: one pipe on the left (EST), the tailgate, the diesel across the front
+  'cashcow-j11': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Ashtray 1.6: one pipe on the left (EST), the tailgate, the 1.6 across the front
   'ashtray-j': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },

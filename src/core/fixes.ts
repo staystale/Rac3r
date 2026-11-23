@@ -124,4 +124,7 @@ export const FIX = {
   // CAR BATCH 1: the Vaxhaul Ashtray (a Vauxhall Astra J 1.6), ROAD / Hatch, in the traffic at its
   // real share (newcars2.ts)
   ashtray: atLoad('ashtray'),
+  // CAR BATCH 1: the Nissun Cashcow (a Nissan Qashqai J11 1.5 dCi), ROAD / SUV, in the traffic at
+  // its real share (newcars2.ts)
+  cashcow: atLoad('cashcow'),
 };

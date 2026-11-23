@@ -529,6 +529,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs cashcow-j11 with CASHCOW=1; real 182 km/h, 0-100 11.9 s)
+  "cashcow-j11": {
+    "topKph": 182,
+    "zeroTo100": 11.6,
+    "brake100": 43.6,
+    "gripG": 1.04,
+    "massKg": 1418,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": true
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

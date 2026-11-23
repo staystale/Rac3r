@@ -97,6 +97,8 @@ export const REAL_FIGURES = {
     zeroTo100: 16.1, note: 'auto-data.net; encyCARpedia; cars-data.com' },
   'ashtray-j': { real: 'Vauxhall Astra J 1.6 16V 115 PS 5-door (2009-15, 5MT)', topKph: 188,
     zeroTo100: 11.7, note: 'auto-data.net (Opel Astra J 1.6 115 hp)' },
+  'cashcow-j11': { real: 'Nissan Qashqai J11 1.5 dCi 110 PS (2014-21, 6MT, FWD)', topKph: 182,
+    zeroTo100: 11.9, note: 'auto-data.net; Top Gear' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,

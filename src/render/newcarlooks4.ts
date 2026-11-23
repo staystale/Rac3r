@@ -313,10 +313,100 @@ function paintAshtray(spr: SpriteCtx): void {
   block(-1, 6, 1, 2, CHR);
 }
 
+/**
+ * The Cashcow J11's plan, a half width at a share of its length (0 tail, 1 nose), as a share of
+ * the sprite's half: the rounded tail, the arches standing out (their black cladding), the blunt
+ * nose rounding to its corners.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function cashcowPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.06, 0.26, 0.05), inside(share, 0.67, 0.87, 0.05));
+  const tail = share < 0.04 ? 0.82 + 0.18 * Math.sqrt(share / 0.04) : 1;
+  const nose = share > 0.9 ? Math.sqrt(1 - 0.55 * ((share - 0.9) / 0.1) ** 2) : 1;
+  return (0.92 + 0.08 * arch) * tail * nose;
+}
+
+/**
+ * The Cashcow J11's glasshouse: the raked tailgate glass, the tall roof (the second colour) with
+ * its silver rails, the side glass, the screen, the body-coloured mirrors.
+ * @param spr the painting context
+ */
+function cashcowCabin(spr: SpriteCtx): void {
+  const { mid, roof2, light, block, along } = spr;
+  const rearFrom = along(0.06), roofFrom = along(0.15), roofTo = along(0.54),
+    screenTo = along(0.66), cabinHalf = Math.round(mid * 0.72);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 3 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  // the roof rails
+  for (const y of [mid - cabinHalf + 1, mid + cabinHalf - 1])
+    block(roofFrom + 1, y, roofTo - roofFrom - 2, 1, CHR);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.25);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, light);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, light);
+}
+
+/**
+ * NISSUN CASHCOW (Nissan Qashqai J11, 2014-21, the 1.5 dCi): the crossover's plan, the black arch
+ * cladding at both axles, its shoulder line lit along the flanks, the raked tailgate glass, the
+ * tall roof with its rails, the screen, the bonnet's creases running to the V-motion grille's
+ * chrome V, the boomerang headlamps, the doors' shut lines, the tail lamps wrapping the corners;
+ * shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintCashcow(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * cashcowPlan(x / (len - 1)));
+  // the arches' black cladding
+  for (const [from, until] of [[0.06, 0.26], [0.67, 0.87]]) {
+    block(along(from), 0, along(until - from), 1, INK);
+    block(along(from), wid - 1, along(until - from), 1, INK);
+  }
+  block(along(0.04), 3, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 4, along(0.9), 1, SHADE);
+  cashcowCabin(spr);
+  for (const y of [mid - 5, mid + 4]) {
+    block(along(0.7), y, along(0.22), 1, SHINE);
+    block(along(0.7), y + 1, along(0.22), 1, SHADE_SOFT);
+  }
+  // the boomerang headlamps
+  for (const y of [2, wid - 4]) {
+    block(len - 8, y, 6, 2, HEAD);
+    block(len - 4, y + (y < mid ? 2 : -2), 2, 2, HEAD);
+  }
+  // the V-motion grille: the dark grille, its chrome V, the badge
+  block(len - 2, mid - 5, 2, 11, INK);
+  block(len - 1, mid - 4, 1, 9, MESH);
+  for (let step = 0; step <= 4; step++) {
+    block(len - 2 - Math.floor(step / 2), mid - 5 + step, 1, 1, CHR);
+    block(len - 2 - Math.floor(step / 2), mid + 5 - step, 1, 1, CHR);
+  }
+  block(len - 1, mid, 1, 1, '#ffffff');
+  for (const share of [0.44, 0.6]) {
+    block(along(share), 2, 1, 2, INK);
+    block(along(share), wid - 4, 1, 2, INK);
+  }
+  for (const y of [1, wid - 4]) block(0, y, 3, 3, TAIL);
+  block(-1, 6, 1, 2, CHR);
+}
+
 /** Batch 1's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['fiester-mk7', { paint: paintFiester, bare: true }],
   ['coarsa-c', { paint: paintCoarsa, bare: true }],
   ['pollo-6r', { paint: paintPollo, bare: true }],
   ['ashtray-j', { paint: paintAshtray, bare: true }],
+  ['cashcow-j11', { paint: paintCashcow, bare: true }],
 ];

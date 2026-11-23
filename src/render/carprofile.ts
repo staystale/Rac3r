@@ -222,6 +222,10 @@ export const PROFILES: Record<string, CarProfile> = {
   // photos)
   'ashtray-j': { len: 4.419, waist: 0.98, glass: [0.08, 0.66], roof: [[0, 0.6], [0.02, 1.0],
     [0.08, 1.3], [0.16, 1.44], [0.5, 1.46], [0.66, 1.0], [0.95, 0.78], [1, 0.5]] },
+  // Qashqai J11: the raked tailgate, the tall roof falling to it, the screen, the high bonnet (EST
+  // from photos)
+  'cashcow-j11': { len: 4.377, waist: 1.08, glass: [0.07, 0.66], roof: [[0, 0.68], [0.02, 1.1],
+    [0.08, 1.42], [0.16, 1.56], [0.52, 1.59], [0.66, 1.1], [0.95, 0.88], [1, 0.58]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

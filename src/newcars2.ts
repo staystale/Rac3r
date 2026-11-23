@@ -105,7 +105,32 @@ const ASHTRAY: RosterRow = {
   paint: '#b3121e', trim: '#930f19', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Nissan Qashqai J11 (2014-21) 1.5 dCi 110 PS, six-speed manual, FWD (auto-data.net, Top Gear's
+// spec): the 1,461 cc diesel four across the front, 81 kW, 260 Nm; 182 km/h, 0-100 11.9 s.
+// Conflicting: the kerb weight (1,310-1,446 kg by trim and year: 1,418 taken, Top Gear's) and the
+// size (Top Gear 4,330 long, wheelbase 2,630; auto-data's facelift 4,394 x 1,806: the pre-facelift
+// 4,377 x 1,806, wheelbase 2,646 taken - to check). EST: the power's and torque's rpm (4,000 and
+// 1,750), the 4,500 limit, the ratios and final drive, 215/60 R17 (the Acenta's), Cd 0.29 x 2.24
+// m^2 (set to reach its 182), 60 / 40, the CG and ride height (a crossover's), the tyres, the
+// springs; ESP fitted. MEASURED (tools/carstats.mjs): 182 km/h, 0-100 11.6 s.
+const CASHCOW: RosterRow = {
+  id: 'cashcow-j11', name: 'Nissun Cashcow', kind: 'cashcow', cls: 'road', sub: 'SUV',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.62, rideH: 0.18, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1418, lf: 1.058, lr: 1.588, len: 4.377, wid: 1.806, trackWidth: 1.56,
+  tyreWidth: 0.215, wheelR: tyreR(215, 60, 17),
+  drive: 1.0, brakeBiasF: 0.65, caF: 92000, caR: 87000, mu: 1.1,
+  curve: realCurve({ idle: 800, low: 0.55, nm: 260, nmFrom: 1750, nmTo: 2500,
+    kw: 81, kwAt: 4000, redline: 4500 }),
+  redline: 4500, upshiftRpm: 4100, downshiftRpm: 1500, idleRpm: 800,
+  gears: [3.727, 1.947, 1.323, 0.975, 0.763, 0.638], finalDrive: 4.21,
+  dragC: dragOf(0.29, 2.24), susF: 1.25, susZ: 0.42,
+  // Pearl White, the roof in the paint, black cladding and details, silver wheels
+  paint: '#eceeea', trim: '#e1e3df', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
   ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : []),
-  ...(FIX.ashtray ? [ASHTRAY] : [])];
+  ...(FIX.ashtray ? [ASHTRAY] : []), ...(FIX.cashcow ? [CASHCOW] : [])];

@@ -52,6 +52,7 @@ const SHAPES: Record<string, RollShape> = {
   'coarsa-c': { round: 0.65, side: 0.75 },   // Coarsa: a small, very round hatch
   'pollo-6r': { round: 0.55, side: 0.75 },   // Pollo: a small, squarer hatch
   'ashtray-j': { round: 0.55, side: 0.78 },   // Ashtray: a family hatch, rounded
+  'cashcow-j11': { round: 0.45, side: 0.8 },   // Cashcow: a tall rounded crossover
   'saxo-vtr': { round: 0.6, side: 0.8 },   // Saxo VTR: a small round hatch (as the Golf)
   'strange-l322': { round: 0.3, side: 0.8 },   // Range Rover: a tall, square SUV
   'saxo-kit': { round: 0.6, side: 0.6 },   // Saxo kit car: a round hatch on wide arches
