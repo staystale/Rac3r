@@ -16,10 +16,12 @@ try {
   await gotoGame(page, `${server.url}/?pc=1&guide=0&rules=0&noaudio=1&autopilot=1&spikespeak=1`
     + extraQuery());
   const began = Date.now();
-  await page.evaluate(() => window.__game.launch('spikes-peak', 'saloon-rwd', { ai: 0, laps: 1,
+  // (env LEVEL: another climb - Shelsley Squalls' with RAC3R_QUERY=shelsley=1)
+  await page.evaluate((id) => { window.__levelId = id; }, process.env.LEVEL || 'spikes-peak');
+  await page.evaluate(() => window.__game.launch(window.__levelId, 'saloon-rwd', { ai: 0, laps: 1,
     weather: { mode: 'dry', season: 2, seed: 4 } }));
   await page.waitForFunction(() => window.__game.mode === 'session' && window.__game.level.id
-    === 'spikes-peak', null, { polling: 100, timeout: 60000 });
+    === window.__levelId, null, { polling: 100, timeout: 60000 });
   console.log('loaded ms', Date.now() - began);
   await page.waitForTimeout(1500);
   await page.mouse.click(width / 2, height / 2);

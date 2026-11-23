@@ -19,6 +19,8 @@ import { solidsFromProps } from '../barriers.ts';
 import { hillClimbOf } from '../../highway/hillground.ts';
 import { SHELSLEY_RISE, SHELSLEY_ROAD } from './venues/shelsley.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
+import { fitClimbRoad } from './climbcurves.ts';
+import { FIX } from '../../core/fixes.ts';
 import { shelsleyEdges, shelsleyTrees } from './shelsleydress.ts';
 import type { Level } from '../types.ts';
 
@@ -33,7 +35,10 @@ const SHELSLEY_LAY_AHEAD_M = 300;
  * @returns the level
  */
 export function buildShelsley(): Level {
-  const road = SHELSLEY_ROAD, rises = SHELSLEY_RISE, count = road.length;
+  // (?climbcurves: the road fitted as curves from the trace - world/levels/climbcurves.ts)
+  const { road, rises } = FIX.climbcurves ? fitClimbRoad(SHELSLEY_ROAD, SHELSLEY_RISE)
+    : { road: SHELSLEY_ROAD, rises: SHELSLEY_RISE };
+  const count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], SHELSLEY_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)
   const runUp = straightOn(road[0], road[1], SHELSLEY_RUNUP_M).reverse();

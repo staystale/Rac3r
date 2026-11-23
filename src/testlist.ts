@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'climbcurves',
+    added: '2026-11-23',
+    name: 'HILL CLIMBS: the road through the corners fitted as smooth curves, not segments',
+    where: 'Test link + &climbcurves=1 (with &spikespeak=1 and &shelsley=1): HILL CLIMBS',
+    try: 'Drive both hills and look at the road edges round the corners and the hairpins.',
+    wrong: 'Straight bits and kinks round a corner, a notch inside a hairpin, the road moved.',
+  },
+  {
     id: 'stonesolid',
     added: '2026-11-23',
     name: 'SPIKES PEAK: the stones beside the road solid again (and the boulders by the drops)',

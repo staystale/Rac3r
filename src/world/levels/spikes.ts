@@ -18,6 +18,7 @@ import { SPIKES_ROAD, SPIKES_RISE } from './venues/spikes.ts';
 import { SPIKES5_ROAD, SPIKES5_RISE } from './venues/spikes5.ts';
 import { spikeDropPosts, spikeStones, spikeRocks } from './spikesdress.ts';
 import { FIX } from '../../core/fixes.ts';
+import { fitClimbRoad } from './climbcurves.ts';
 import { solidsFromProps } from '../barriers.ts';
 import type { Level, Point } from '../types.ts';
 
@@ -135,7 +136,10 @@ export function buildSpikes(): Level {
   // (?spikeshort: the ~5 km course - three real stretches joined by sweepers: venues/spikes5.ts)
   const course = FIX.spikeshort ? { road: SPIKES5_ROAD, rises: SPIKES5_RISE }
     : { road: SPIKES_ROAD, rises: SPIKES_RISE };
-  const { road, rises } = FIX.spikesmooth ? smoothRoad(course.road, course.rises) : course;
+  // (?climbcurves: the road fitted as curves from the trace - world/levels/climbcurves.ts - in
+  // place of ?spikesmooth's points through it)
+  const { road, rises } = FIX.climbcurves ? fitClimbRoad(course.road, course.rises)
+    : FIX.spikesmooth ? smoothRoad(course.road, course.rises) : course;
   const count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], SPIKES_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)

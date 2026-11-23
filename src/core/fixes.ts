@@ -105,6 +105,9 @@ export const FIX = {
   // SPIKES PEAK's scenery stones (?spikestones) and the drops' boulders (?dropposts) solid -
   // rock props as anywhere (world/barriers.ts solidsFromProps); they had no solid (owner 11-23)
   stonesolid: atLoad('stonesolid'),
+  // both hill climbs' roads fitted as smooth curves within 0.75 m of the trace (owner 11-23:
+  // "segmented corners"; world/levels/climbcurves.ts)
+  climbcurves: atLoad('climbcurves'),
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),
