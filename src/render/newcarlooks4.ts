@@ -692,6 +692,78 @@ function paintOctayevia(spr: SpriteCtx): void {
   block(-1, 6, 1, 2, CHR);
 }
 
+/**
+ * The Sprintah W906's plan, a half width at a share of its length (0 tail, 1 nose): the square box
+ * to the cab, the wings narrowing a little to the longer bonnet, its rounded nose corners.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function sprintahPlan(share: number): number {
+  if (share < 0.01) return 0.95;
+  if (share < 0.78) return 1;
+  if (share < 0.94) return 1 - 0.06 * (share - 0.78) / 0.16;
+  const round = (share - 0.94) / 0.06;
+  return 0.94 * Math.sqrt(1 - 0.4 * round * round);
+}
+
+/**
+ * The Sprintah's cab from above: the raked screen, the side glass, the big black mirrors on their
+ * arms (the second colour), the sloping bonnet's two creases.
+ * @param spr the painting context
+ */
+function sprintahCab(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  const screenFrom = along(0.765), screenTo = along(0.835);
+  for (let x = screenFrom; x < screenTo; x++) {
+    const inset = 3 + Math.round((screenTo - x) * 0.25);
+    block(x, inset, 1, wid - inset * 2, GLASS);
+  }
+  block(screenFrom + 1, 5, 1, wid - 10, GLASS_HI);
+  block(along(0.66), 1, screenFrom - along(0.66), 1, GLASS);
+  block(along(0.66), wid - 2, screenFrom - along(0.66), 1, GLASS);
+  for (const y of [-3, wid]) block(screenFrom + 1, y, 3, 3, trim);
+  for (const y of [mid - 8, mid + 7]) {
+    block(screenTo + 1, y, len - screenTo - 4, 1, SHINE);
+    block(screenTo + 1, y + 1, len - screenTo - 4, 1, SHADE_SOFT);
+  }
+}
+
+/**
+ * MERSHADY SPRINTAH (Mercedes Sprinter W906, 2006-18, the MWB high roof): the long tall box, its
+ * high roof's lengthways ribs and rear header, the sliding door's rail, the cab's raked screen and
+ * big mirrors, the longer sloping bonnet, the three-bar grille with the silver star (the third
+ * colour), the swept lamps, black bumpers (the second colour), the tall rear lamps in the back
+ * pillars and the high brake light; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintSprintah(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  planBody(spr, (x) => mid * sprintahPlan(x / (len - 1)));
+  const roofTo = along(0.765);
+  for (const y of [mid - 6, mid, mid + 6]) {
+    block(along(0.05), y, roofTo - along(0.08), 1, SHINE);
+    block(along(0.05), y + 1, roofTo - along(0.08), 1, SHADE_SOFT);
+  }
+  block(2, 3, 1, wid - 6, SHADE_SOFT);
+  block(along(0.02), 2, along(0.95), 1, SHINE);
+  block(along(0.02), wid - 3, along(0.95), 1, SHADE);
+  block(along(0.39), 1, along(0.2), 1, INK);
+  sprintahCab(spr);
+  block(len - 2, mid - 7, 2, 15, INK);
+  for (const y of [mid - 5, mid, mid + 5]) block(len - 1, y - 1, 1, 3, MESH);
+  block(len - 3, mid - 1, 2, 3, third);
+  for (const y of [2, wid - 6]) {
+    block(len - 6, y, 4, 4, HEAD);
+    block(len - 8, y + (y < mid ? 0 : 2), 2, 2, HEAD);
+  }
+  block(len, 3, 1, wid - 6, trim);
+  block(-1, 2, 1, wid - 4, trim);
+  block(0, 1, 1, 5, TAIL);
+  block(0, wid - 6, 1, 5, TAIL);
+  block(1, mid - 2, 1, 5, TAIL);
+  block(-1, 4, 1, 2, CHR);
+}
+
 /** Batch 1's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['fiester-mk7', { paint: paintFiester, bare: true }],
@@ -703,4 +775,5 @@ export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['pugoat-106', { paint: paintPugoat106, bare: true }],
   ['sportsage-ql', { paint: paintSportsage, bare: true }],
   ['octayevia-mk3', { paint: paintOctayevia, bare: true }],
+  ['sprintah-w906', { paint: paintSprintah, bare: true }],
 ];

@@ -64,6 +64,9 @@ const SPORTSAGES = FIX.sportsage ? 0.16 : 0;
 // ?octayevia: the Octayevia stands for every Octavia, ~0.40 M licensed (EST, DVLA to be read) -
 // 1.2 %, 0.14 - about 1 car in 85; off the generic estate.
 const OCTAYEVIAS = FIX.octayevia ? 0.14 : 0;
+// ?sprintah: the Sprintah stands for every Sprinter, ~0.27 M licensed (EST, DVLA to be read) -
+// 0.10, about 1 vehicle in 120; off the vans' VANS, so the Transits keep their parts of the rest.
+const SPRINTAHS = FIX.sprintah ? 0.1 : 0;
 // The school bus: rare (an American bus on British roads - owner: "rare"), 0.02 (EST: ~1 in 700
 // of the traffic), and only on the school runs (SCHOOL_RUNS, the game's clock: world/clock.ts).
 const SCHOOL_BUSES = 0.02;
@@ -92,8 +95,8 @@ const VANS = 2.4;
 // 2013-23), the L2 MWB 25, the Mk7 SWB 20, the L3 LWB 15 (EST: no registration split by
 // wheelbase found).
 const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
-/** One Transit's weight: its part (of 100) of the vans' VANS. */
-const vanWeight = (part: number) => VANS * part / 100;
+/** One Transit's weight: its part (of 100) of the vans' VANS less the Sprintah's. */
+const vanWeight = (part: number) => (VANS - SPRINTAHS) * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS],
   ['saloon-rwd', 3],
@@ -115,6 +118,7 @@ export const VEH: [string, number][] = [
   ...(FIX.pugoat106 ? [['pugoat-106', PUGOATS] as [string, number]] : []),
   ...(FIX.sportsage ? [['sportsage-ql', SPORTSAGES] as [string, number]] : []),
   ...(FIX.octayevia ? [['octayevia-mk3', OCTAYEVIAS] as [string, number]] : []),
+  ...(FIX.sprintah ? [['sprintah-w906', SPRINTAHS] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

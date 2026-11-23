@@ -225,9 +225,34 @@ const OCTAYEVIA: RosterRow = {
   paint: '#e6e8e4', trim: '#d9dbd7', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Mercedes Sprinter W906 313 CDI (2009-13) panel van, the medium wheelbase, high roof, six-speed
+// manual, RWD (autoscout24's 906.633 sheets; cars-data.com): the OM651 2.1 four along the front,
+// 95 kW, 305 Nm (300 in one list); 145-151 km/h by variant (147 EST), no published 0-100; kerb
+// 2,020-2,309 kg by body (2,100, the WB2's, EST). EST from memory, to check: 5,910 x 1,993, the
+// 3,665 wheelbase, the high roof's ~2.8 m. EST: the rpms (95 kW at 3,800, 305 Nm at 1,200-2,400),
+// the ratios and axle, 235/65 R16, Cd 0.35 x 4.6 m^2 (set to reach the sources' 145-151), an empty
+// van's 57 / 43, its CG, the springs. MEASURED (tools/carstats.mjs): 145 km/h, 0-100 16.3 s.
+const SPRINTAH: RosterRow = {
+  id: 'sprintah-w906', name: 'Mershady Sprintah', kind: 'sprintah', cls: 'road', sub: 'Van',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.85, rideH: 0.18, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 2100, lf: 1.576, lr: 2.089, len: 5.91, wid: 1.993, trackWidth: 1.71,
+  tyreWidth: 0.235, wheelR: tyreR(235, 65, 16),
+  drive: 0.0, brakeBiasF: 0.66, caF: 125000, caR: 100000, mu: 0.9,
+  curve: realCurve({ idle: 800, low: 0.55, nm: 305, nmFrom: 1200, nmTo: 2400,
+    kw: 95, kwAt: 3800, redline: 4600 }),
+  redline: 4600, upshiftRpm: 4200, downshiftRpm: 1500, idleRpm: 800,
+  gears: [5.08, 2.61, 1.52, 1.0, 0.79, 0.67], finalDrive: 4.18, dragC: dragOf(0.35, 4.6),
+  susF: 1.3, susZ: 0.4,
+  // the white van: black bumpers and trim (the second colour), the silver star (the third)
+  paint: '#f2f2ee', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
   ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : []),
   ...(FIX.ashtray ? [ASHTRAY] : []), ...(FIX.cashcow ? [CASHCOW] : []),
   ...(FIX.yawris ? [YAWRIS] : []), ...(FIX.pugoat106 ? [PUGOAT106] : []),
-  ...(FIX.sportsage ? [SPORTSAGE] : []), ...(FIX.octayevia ? [OCTAYEVIA] : [])];
+  ...(FIX.sportsage ? [SPORTSAGE] : []), ...(FIX.octayevia ? [OCTAYEVIA] : []),
+  ...(FIX.sprintah ? [SPRINTAH] : [])];

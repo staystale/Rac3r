@@ -99,6 +99,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'sportsage-ql': { len: 4.48, wid: 1.855, lf: 1.068, lr: 1.602, trackWidth: 1.6 },
   // Octavia Mk3 Estate: 4.659 long; the width and wheelbase 1.814, 2.686 (to check); 60 / 40 EST
   'octayevia-mk3': { len: 4.659, wid: 1.814, lf: 1.074, lr: 1.612, trackWidth: 1.54 },
+  // Sprinter W906 MWB: 5.91 x 1.993, the 3.665 wheelbase (to check); an empty van's 57 / 43 EST
+  'sprintah-w906': { len: 5.91, wid: 1.993, lf: 1.576, lr: 2.089, trackWidth: 1.71 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

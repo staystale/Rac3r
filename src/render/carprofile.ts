@@ -241,6 +241,12 @@ export const PROFILES: Record<string, CarProfile> = {
   // photos)
   'octayevia-mk3': { len: 4.659, waist: 0.98, glass: [0.03, 0.68], roof: [[0, 0.6], [0.01, 1.0],
     [0.04, 1.38], [0.1, 1.44], [0.55, 1.46], [0.68, 0.98], [0.96, 0.8], [1, 0.52]] },
+  // Sprinter W906 high roof: the ~2.8 m box to the cab, the raked screen, the longer sloping
+  // bonnet; the cab door's window, the screen's edge (EST from photos)
+  'sprintah-w906': { len: 5.91,
+    windows: [[0.63, 0.765, 1.3, 2.1], [0.775, 0.835, 1.3, 2.4]],
+    waist: 1.25, glass: [0.72, 0.81], roof: [[0, 0.62], [0.01, 2.7],
+    [0.03, 2.8], [0.74, 2.8], [0.765, 2.45], [0.835, 1.45], [0.97, 1.15], [1, 0.7]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

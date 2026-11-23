@@ -594,6 +594,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": true
     }
   },
+  // (measured alone: tools/carstats.mjs sprintah-w906 with SPRINTAH=1; real 145-151 km/h)
+  "sprintah-w906": {
+    "topKph": 145,
+    "zeroTo100": 16.3,
+    "brake100": 51.4,
+    "gripG": 0.81,
+    "massKg": 2100,
+    "drive": "RWD",
+    "aids": {
+      "abs": true,
+      "tcs": true
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

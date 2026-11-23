@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'sprintah',
+    added: '2026-11-23',
+    name: 'Car batch 1: the Mershady Sprintah (Mercedes Sprinter W906 313 CDI), ROAD / Van',
+    where: 'Test link + &sprintah=1: TEST MODE, pick it in ROAD / Van; the highway (traffic)',
+    try: 'Drive it: a tall, heavy rear-drive van (~147 km/h, slow off the line); crash it - its '
+      + 'own parts come off (cab doors, the sliding door, the twin rear doors). In the traffic '
+      + 'among the vans (~1 vehicle in 120).',
+    wrong: 'It looks like a Transfit or another car, is far quicker or slower, loses wrong parts, '
+      + 'or never shows up in the traffic.',
+  },
+  {
     id: 'octayevia',
     added: '2026-11-23',
     name: 'Car batch 1: the Skode Octayevia (Skoda Octavia Mk3 Estate 1.6 TDI), ROAD / Estate',

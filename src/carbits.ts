@@ -115,6 +115,17 @@ function transitPanels(lengthM: number): (SidePanel | null)[] {
   return [cab, cab, null, { at: [fromNose(0.32), fromNose(0.555)], shape: 'sliding' }];
 }
 
+/**
+ * The Sprinter W906 MWB's side panels (5.91 m): the cab doors behind the front wheels (1.3-2.3 m
+ * from the nose), the sliding door on the nearside (+y) behind the cab (2.4-3.65 m); none at the
+ * offside rear (EST from photos).
+ * @returns its panels
+ */
+function sprintahPanels(): (SidePanel | null)[] {
+  const cab: SidePanel = { at: [0.611, 0.78], shape: 'door' };
+  return [cab, cab, null, { at: [0.382, 0.594], shape: 'sliding' }];
+}
+
 // the shares a car's doors span (EST from the cars' side views: the front door from the
 // windscreen's foot back, a 4-door's rear door to the rear wheel's arch, a 2-door's one long door)
 const FOUR_DOORS: [number, number][] = [[0.48, 0.68], [0.3, 0.48]];
@@ -178,6 +189,10 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'sportsage-ql': { doors: FOUR_DOORS, mirrors: { at: 0.64, rim: true, col: 'paint' } },
   // Octayevia Mk3 Estate: the 5-door estate, the body-coloured mirrors on the rim
   'octayevia-mk3': { doors: FOUR_DOORS, mirrors: { at: 0.665, rim: true, col: 'paint' } },
+  // Sprinter W906 MWB: the cab doors 1.3-2.3 m from the nose, the nearside slide 2.4-3.65 m
+  // (EST from photos), the twin rear doors, the big black mirrors on their arms
+  'sprintah-w906': { doors: [], corners: sprintahPanels(), twinRear: true, bumper: 'black',
+    mirrors: { at: 0.75, col: 'black', big: true } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -420,7 +435,10 @@ export const CAR_BITS: Record<string, CarBits> = {
   // the front, the radiator in the nose
   'strange-l322': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
-  // Saxo VTR: one tailpipe on the left (EST), the tailgate, the 1.6 across the front
+  // Sprintah 313 CDI: one pipe under the back (EST on the left), the bonnet, the twin rear doors,
+  // the OM651 four along the front (RWD)
+  'sprintah-w906': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
   // Octayevia 1.6 TDI: one pipe on the left (EST), the tailgate, the TDI four across the front
   'octayevia-mk3': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
@@ -451,6 +469,7 @@ export const CAR_BITS: Record<string, CarBits> = {
   // Ibiza 1.4: one pipe on the left (EST), the tailgate, the 1.4 across the front
   'seat-ibiza': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  // Saxo VTR: one tailpipe on the left (EST), the tailgate, the 1.6 across the front
   'saxo-vtr': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Model 3: no pipes, the frunk under the bonnet (the front motor under it), the radiator in the

@@ -139,4 +139,7 @@ export const FIX = {
   // CAR BATCH 1: the Skode Octayevia (a Skoda Octavia Mk3 Estate 1.6 TDI), ROAD / Estate, in the
   // traffic at its real share (newcars2.ts)
   octayevia: atLoad('octayevia'),
+  // CAR BATCH 1: the Mershady Sprintah (a Mercedes Sprinter W906 313 CDI MWB high roof), ROAD /
+  // Van, in the traffic at its real share of the vans (newcars2.ts)
+  sprintah: atLoad('sprintah'),
 };
