@@ -83,6 +83,16 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Skode (the Skode Octayevia), Mercedes = Mershady (the Mershady Sprintah), the Fjord Fiester, Toyota =
   Toyoter (the Toyoter Yawris), the Folksvagon Pollo, the Nissun Cashcow, Kia = Kiya (the Kiya
   Sportsage); PEUGEOT = PUGOAT everywhere (owner 11-22; was Pugeot): the Pugoat 106, the Pugoat 306 Maxxi.
+  IN THE ROSTER, RECORDED AS THEY ARE (no renames): Citroen = Citrone (the Citrone Saxo VTR, the
+  Citrone Saxo Max), Tesla = Teslur (the Teslur Model Why), Seat = Seat (the Seat Ibeefa), Range
+  Rover = Strange Rover, AEC Routemaster = AEC Routemonster, Scania = Scanyah (the Scanyah R-Series,
+  its trailer), Rebellion = Rebelion (the Rebelion R13), the IC school bus = Skool Bus, the Toyoter
+  TS010, the Toyoter Corolla BTCC, Audi A4 Avant = the Ordi A4 Avant, Quattro = Kwattro (the Ordi
+  Sport Kwattro S1), WRX = WRZ (the Subaroo WRZ), M135i = Em135Aye (the BMV Em135Aye), the BMV E36
+  Peak (the E36 hill climb car), the BMV M4 GT3, Chevelle = Shovelle (the Chevvy Shovelle SS 454),
+  Cooper = Cooped (the Minnie Cooped S), Micra = Mikra (the Nissun Mikra R1), Silvia = Sylvya (the
+  Nissun Sylvya S13 D), Fastrac = Fastrack (the JCBee Fastrack 8330), the Naffcar V8, the BriSKA F2
+  Stocker, the Autograss Special.
   TRACKS: Thruxton = Thruston, Castle Combe = Castle Kum (renamed from Castle Cum, owner 11-08),
   Brands Hatch = Brands Snatch,
   Knockhill = Knobhill, Lydden Hill = Slidden Hill, Kielder = Killder, Daytona = Dieatona,
