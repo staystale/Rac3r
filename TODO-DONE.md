@@ -30,7 +30,8 @@ as a joker lap is - the boxes painted, your box in the theme's orange flashing b
 the lollipop, the joker's arrows, the lap panel's joker line as PIT, the minimap's lane and dot;
 fresh tyres leave the box at 50 C on all four (owner: "the temps should reset to 50° all round").
 Switch-off proofs: wA93 SAME (simhash; renderhash plain and with RX races - the joker's shared
-line and arrows). The pass's proof: old with pitstops=1&pittyretemp=1 vs new plain (wA96).
+line and arrows). The pass's proof (wA96, PC): old round215 377aa664 with pitstops=1&pittyretemp=1 vs new
+03b86fde plain - worldhash SAME, simhash SAME, the pit AI SAME.
 
 ## PASSED 11-22, THE PIT STOP'S LAYOUT FIXES (?pitfit; owner: passed on the phone)
 
@@ -40,8 +41,8 @@ wide pane, each row on one line, CONFIRM & GO and CANCEL side by side - MEASURED
 ~1.5 screens at 844x390); the PIT LIMITER light placed between the minimap and the right column
 (portrait: it had run over the FPS strip); the garage rows' tyre-brand banners turned the right
 way up where a row is laid right to left (KUM TYRES read "SERYT MUK": Brands GP and Indy,
-Snotterton and Oulton Pork, every layout). The proof: wA98 (old round218 with pitfit=1 vs new
-plain: simhash; renderhash on brands-snatch, snotterton, oultonpork).
+Snotterton and Oulton Pork, every layout). The proof (wA98, PC): old 3163fd73 with pitfit=1 vs new
+25f127fb plain - simhash SAME; renderhash SAME on brands-snatch, snotterton and oultonpork.
 ## PASSED 11-22, SPIKES PEAK's FRAME RATE (owner: ?hillcursor and ?recoverwin passed)
 
 The defaults 11-22, their switches deleted: the hillside laid from a kept cursor
