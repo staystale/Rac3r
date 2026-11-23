@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'prescot',
+    added: '2026-11-23',
+    name: 'PRESCOT FREE: the Prescott long course, 1,028 m and 44 m up, solo against the clock',
+    where: 'Test link + &prescot=1&climbshade=1: TEST MODE, HILL CLIMBS, Prescot Free',
+    try: 'Climb it: Orchard, the loop at Ettores, the Pardon hairpin, the Esses, the long right.',
+    wrong: 'A kinked corner, the loop wrong or two roads touching, a tree on the road, a stutter.',
+  },
+  {
     id: 'shelsleywoods',
     added: '2026-11-23',
     name: 'SHELSLEY SQUALLS: woods across the whole map; the road on out of sight at both ends',

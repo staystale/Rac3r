@@ -18,6 +18,8 @@ const SCENES = {
   stage: { level: 'sweaty-lamb', car: 'hatch-rwd', opts: { ai: 5 } },
   shelsley: { level: 'shelsley-squalls', car: 'hatch-rwd', opts: { ai: 0 },
     query: '&shelsley=1&climbshade=1&climbcurves=1' },
+  prescot: { level: 'prescot-free', car: 'hatch-rwd', opts: { ai: 0 },
+    query: '&prescot=1&climbshade=1' },
   shelsleywoods: { level: 'shelsley-squalls', car: 'hatch-rwd', opts: { ai: 0 },
     query: '&shelsley=1&climbshade=1&climbcurves=1&shelsleywoods=1' },
 };
