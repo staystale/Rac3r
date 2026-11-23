@@ -193,9 +193,12 @@ export function fuelView(car: FuelCar): { share: number; laps: number; reachesEn
     reachesEnd: fuel >= litresToEnd(car) - MARGIN_LAPS * perLap };
 }
 
-// laps of fuel under which an AI stops at this lap's pit lane when its fuel will not reach the end:
-// another lap back to the pit lane, and 0.3 to spare
-const LAST_CHANCE_LAPS = 1.3;
+// laps of fuel under which an AI stops at this lap's pit lane when its fuel will not reach the end.
+// The stop is decided once a lap, just past the line (ai/driverPits.ts decidePit), and the pit lane
+// is at the lap's end: a car that passes it must reach the next lap's - this lap and one more, and
+// 0.3 to spare. MEASURED (the rule in arithmetic): with 1.3 a GT3 at its rated use passed its last
+// pit lane and ran dry (9 laps of Le Manky at 8.8, 10 laps at 8.8-9.5); with 2.3 it stops once.
+const LAST_CHANCE_LAPS = 2.3;
 
 /** ?fuel for the AI's stops (ai/driverPits.ts, through its pit context). */
 export const aiFuel = {

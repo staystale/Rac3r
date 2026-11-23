@@ -4,7 +4,9 @@
 // venue with a pit lane (the compulsory stop: a dry F1 race), your car on the demo driver: per AI
 // car the stops made (the lap, the s it stood in its box), the missed-stop penalty at the end, the
 // game's put-backs (a jump of 15 m+ in one frame); the finish order with the penalties.
-// node tools/scratch/_pitaicheck.mjs [level] [ai] [laps] [seed]
+// node tools/scratch/_pitaicheck.mjs [level] [ai] [laps] [seed]   (the game takes 10 laps at most)
+// ?fuel: your car (the demo driver, which never pits) is kept above 20 L, so the race can finish -
+// the AI's fuel is the thing measured.
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { openPage, launchLevel, installDriver } from '../lib/determinism.mjs';
 
@@ -49,6 +51,7 @@ try {
     window.__pits = new Map();
     window.__pitTick = () => {
       const game = window.__game;
+      if (game.car.fuelL != null && game.car.fuelL < 20) game.car.fuelL = 60;
       for (const entry of game.ai) {
         const car = entry.car, pit = entry.drv.state.pit;
         let rec = window.__pits.get(car);
@@ -84,13 +87,14 @@ try {
     });
     const results = (game.flow?.results || []).map((row) => `${row.pos}. #${row.num}${row.player ? ' (you)' : ''}`
       + ` ${row.total.toFixed(1)} s${row.penalty ? ' (+' + row.penalty + ' s)' : ''}`);
-    return { rows, results, state: game.flow?.state, raceS: game.flow ? game.flow.t : 0 };
+    return { rows, results, state: game.flow?.state, raceS: game.flow ? game.flow.t : 0,
+      laps: game.flow ? game.flow.laps : 0 };
   });
   for (const row of out.rows) {
     console.log(`  AI ${row.i} (box ${row.box}, skill ${row.skill.toFixed(2)}): stops ${row.stops.length ? row.stops.map((stop) => `lap ${stop.lap}, ${stop.s.toFixed(1)} s in the box, tyres ${stop.tIn} -> ${stop.tOut} C${stop.fIn != null ? `, fuel ${stop.fIn.toFixed(1)} -> ${stop.fOut.toFixed(1)} L` : ''}`).join('; ') : 'none'} | penalty ${row.pen} s | put-backs ${row.putBacks}`
       + (row.fuelNow != null ? ` | now lap ${row.lapNow}, fuel ${row.fuelNow.toFixed(1)} L, frames under 0.5 L ${row.dryFrames}` : ''));
   }
-  console.log(`  race ${out.state} at ${out.raceS.toFixed(0)} s; results: ${out.results.join(' | ')}`);
+  console.log(`  race of ${out.laps} laps, ${out.state} at ${out.raceS.toFixed(0)} s; results: ${out.results.join(' | ')}`);
   console.log(`  page errors: ${errors.length ? errors.slice(0, 3).join(' | ') : 'none'}`);
 } finally {
   await browser.close();
