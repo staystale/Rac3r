@@ -159,16 +159,18 @@ function onClimbRoad(x: number, y: number) {
  * @param minX the square's west edge, m
  * @param minY the square's north edge, m
  * @param climb a climbing level's own shade (?climbshade)
- * @param blend its thresholds wobbled (?dropblend)
- * @returns span * span * 4 values
+ * @param blend its thresholds wobbled, its rims kept apart (?dropblend)
+ * @returns the cells (span * span * 4 values) and, with blend, each cell's rim to lay over them
+ *   after the blur (its colour and strength; 0: none)
  */
 function shadeCells(span: number, minX: number, minY: number, climb: boolean, blend: boolean) {
   const cell = SHADE_CELL_M, width = span * cell;
   const heights = sampleHeights(span, cell, width, minX + width / 2, minY + width / 2);
   const wobble = blend ? wobbleGrid(span, cell, minX, minY) : undefined;
   const { levels } = shadeLevels(heights, span, cell, climb, wobble);
-  const looks = dropLooksOn(), side = span + 2, cellRgba = [0, 0, 0, 0];
+  const looks = dropLooksOn(), side = span + 2, cellRgba = [0, 0, 0, 0], rimCell = [0, 0, 0, 0];
   const rgba = new Float64Array(span * span * 4);
+  const rims = blend ? new Float64Array(span * span * 4) : undefined;
   for (let index = 0; index < levels.length; index++) {
     const centreX = minX + ((index % span) + 0.5) * cell,
       centreY = minY + (Math.floor(index / span) + 0.5) * cell;
@@ -185,13 +187,31 @@ function shadeCells(span: number, minX: number, minY: number, climb: boolean, bl
     // (the drops' looks over the shade: render/droplooks.ts)
     if (looks) {
       const centre = (Math.floor(index / span) + 1) * side + (index % span) + 1;
+      rimCell[3] = 0;
       addDropLooks(cellRgba, (heights[centre + 1] - heights[centre - 1]) / (2 * cell),
         (heights[centre + side] - heights[centre - side]) / (2 * cell), heights[centre], centreX,
-        centreY, wobble ? wobble[index] : 0);
+        centreY, wobble ? wobble[index] : 0, rims ? rimCell : undefined);
+      if (rims) rims.set(rimCell, index * 4);
     }
     rgba.set(cellRgba, index * 4);
   }
-  return rgba;
+  return { rgba, rims };
+}
+
+/**
+ * Lays each cell's rim over the blurred cells (?dropblend: the rim and its band crisp, the rest
+ * soft), in place.
+ * @param cells the blurred cells, premultiplied
+ * @param rims each cell's rim colour and strength (0: none)
+ */
+function layRims(cells: Float64Array, rims: Float64Array) {
+  for (let index = 0; index < cells.length; index += 4) {
+    const alpha = rims[index + 3];
+    if (!(alpha > 0)) continue;
+    for (let channel = 0; channel < 3; channel++)
+      cells[index + channel] = rims[index + channel] * alpha + cells[index + channel] * (1 - alpha);
+    cells[index + 3] = alpha + cells[index + 3] * (1 - alpha);
+  }
 }
 
 /**
@@ -213,8 +233,11 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   // wobbled, then blurred - render/shadeblend.ts)
   const blend = climb && FIX.dropblend, border = blend ? BLEND_BORDER : 0;
   const span = cells + 2 * border;
-  const rgba = shadeCells(span, minX - border * cell, minY - border * cell, climb, blend);
+  const { rgba, rims } = shadeCells(span, minX - border * cell, minY - border * cell, climb,
+    blend);
   const drawn = blend ? blurCells(rgba, span) : rgba;
+  // (the rims laid over the blur, crisp)
+  if (rims) layRims(drawn, rims);
   for (let row = 0; row < cells; row++) for (let col = 0; col < cells; col++) {
     const from = ((row + border) * span + col + border) * 4, offset = (row * cells + col) * 4;
     pixels[offset] = Math.round(drawn[from]);

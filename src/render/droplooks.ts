@@ -98,9 +98,11 @@ export const dropLooksOn = () => !!LEVEL.roadRiseAt
  * @param x the cell centre, m
  * @param y the cell centre, m
  * @param wobble the cell's wobble (?dropblend: render/shadeblend.ts - each threshold moved by it)
+ * @param rim where the rim and its band go instead of over the cell (?dropblend:
+ *   render/dropcliff.ts addCliffLooks), set in place - its strength cleared by the caller first
  */
 export function addDropLooks(base: number[], slopeX: number, slopeY: number, height: number,
-  x: number, y: number, wobble = 0) {
+  x: number, y: number, wobble = 0, rim?: number[]) {
   const slope = Math.hypot(slopeX, slopeY) + wobble * STEEP_WOBBLE;
   const road = FIX.spikeshadow || FIX.spikehaze || cliffLooksOn() ? roadNearSmooth(x, y) : null;
   if (FIX.spikescree && slope > SCREE_SLOPE) {
@@ -122,5 +124,5 @@ export function addDropLooks(base: number[], slopeX: number, slopeY: number, hei
   }
   // (?dropdepth, ?droplip, ?dropstreaks: render/dropcliff.ts)
   if (cliffLooksOn()) addCliffLooks(base, slopeX, slopeY, depth, road.outM, x, y,
-    wobble * STEEP_WOBBLE);
+    wobble * STEEP_WOBBLE, rim);
 }

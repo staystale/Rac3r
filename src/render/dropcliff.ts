@@ -90,19 +90,42 @@ function addStreak(base: number[], slopeX: number, slopeY: number, x: number, y:
  * @param x the cell centre, m
  * @param y the cell centre, m
  * @param steepShift the steepness's wobble (?dropblend: render/shadeblend.ts), rise over run
+ * @param rim where the rim and its band go instead of over the cell (?dropblend: drawn over the
+ *   blurred cells, so the blur does not smear them away - render/glshade.ts): its colour and
+ *   strength, set in place (strength 0: none)
  */
 export function addCliffLooks(base: number[], slopeX: number, slopeY: number, depth: number,
-  outM: number, x: number, y: number, steepShift = 0) {
+  outM: number, x: number, y: number, steepShift = 0, rim?: number[]) {
   if (FIX.dropdepth && depth > 0) {
     blendOver(base, DEPTH_RGB, DEPTH_ALPHA * eased(depth / DEPTH_FULL_M));
     blendOver(base, DEPTH_HAZE_RGB, DEPTH_HAZE_ALPHA * eased((depth - DEPTH_HAZE_FROM_M)
       / (DEPTH_HAZE_FULL_M - DEPTH_HAZE_FROM_M)));
   }
   if (FIX.dropstreaks && depth > 0.5) addStreak(base, slopeX, slopeY, x, y, steepShift);
+  const look = rimOf(slopeX, slopeY, depth, outM, steepShift);
+  if (rim) {
+    rim[3] = look ? look[3] : 0;
+    if (look) for (let i = 0; i < 3; i++) rim[i] = look[i];
+  } else if (look) blendOver(base, look, look[3]);
+}
+
+/**
+ * The rim where the ground breaks away (light) or its band just below (dark), at a cell
+ * (?droplip).
+ * @param slopeX the ground's rise over run east
+ * @param slopeY the ground's rise over run south
+ * @param depth m below the nearest road
+ * @param outM m past the nearest road's edge
+ * @param steepShift the steepness's wobble, rise over run
+ * @returns its colour and strength [r, g, b, alpha], or null
+ */
+function rimOf(slopeX: number, slopeY: number, depth: number, outM: number,
+  steepShift: number): number[] | null {
   if (!FIX.droplip || outM > LIP_OUT_MAX_M || Math.hypot(slopeX, slopeY) + steepShift
-    <= LIP_SLOPE) return;
-  if (depth > -0.5 && depth <= LIP_DEPTH_M) blendOver(base, LIP_RGB, LIP_ALPHA);
-  else if (depth > LIP_DEPTH_M && depth <= BAND_DEPTH_M)
-    blendOver(base, BAND_RGB, BAND_ALPHA * (1 - 0.5 * (depth - LIP_DEPTH_M)
-      / (BAND_DEPTH_M - LIP_DEPTH_M)));
+    <= LIP_SLOPE) return null;
+  if (depth > -0.5 && depth <= LIP_DEPTH_M) return [...LIP_RGB, LIP_ALPHA];
+  if (depth > LIP_DEPTH_M && depth <= BAND_DEPTH_M)
+    return [...BAND_RGB, BAND_ALPHA * (1 - 0.5 * (depth - LIP_DEPTH_M)
+      / (BAND_DEPTH_M - LIP_DEPTH_M))];
+  return null;
 }
