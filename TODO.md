@@ -797,6 +797,18 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   hairpins / don't brake appropriately" - the hill climb's tight hairpins (R 5-15 m) at real grades; for the
   next AI rework, not now.
 
+- OWNER 11-23 MORNING DECISIONS: batch 2 names approved; the GC8 Impreza DROPPED (the Subaroo WRZ is
+  the Impreza - one car, many specs) and ADDED instead: the Ford Sierra RS Cosworth, the Peugeot 205 GTi,
+  the Renault 5 GT Turbo (12 cars; parody names to approve); the M3 E46 its own car; rare classics at
+  their real traffic share. Fuel: real rates, the 1-lap start margin kept. TURBO LAG approved (behind a
+  switch). PERF: global fixes only - the AI deciding 30 times a second first, then other global wins (no
+  device cap, no cheap far-away AI). RESETS (all tracks): only ever back onto track already driven this
+  lap (?resetdriven, Worker C). Nitrous Nook: banking and joker as built. Hill climbs: smooth corners;
+  SPIKES PEAK's patches round one corner blended into one, no rim; Shelsley: woods across the map, the
+  road running on past the start and finish. NEXT AI REWORK, plan first: too slow through sharp corners,
+  braking / steering on straights at nothing, overshooting sharp hairpins; the beached cars at Ste
+  Devote; the SUVs' incidents.
+
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 
 - Judder: Safari's held frames - "ignore judder, it's ok atm"; before itch a screen recording.
