@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'reachskip',
+    added: '2026-11-23',
+    name: 'Perf: the wall checks skipped while no wall is within a car\'s reach (no change meant)',
+    where: 'Test link + &reachskip=1: a full F1 field at Moanaco (19 AI); any circuit with walls',
+    try: 'Race as usual: nothing should look or drive differently; the game a little smoother '
+      + 'with many cars. Crash into walls, posts, trees and stands: they stop you as before.',
+    wrong: 'Any car (yours or the AI) passes through a wall, post or tree, or crashes differently.',
+  },
+  {
     id: 'turbolag',
     added: '2026-11-23',
     name: 'Turbo lag: the turbo cars pull late after you open the throttle (diesels the most)',

@@ -19,6 +19,9 @@ import { LEVEL } from "./state.ts";
 import { lineLength } from "./venuegeo.ts";
 import { fenceClamp, obstacleClamp } from "./obstacles.ts";
 import { steepClamp, landingClamp } from "../physics/steepground.ts";
+import { outOfWallReach } from "./reachfield.ts";
+import { hasOpenWheels, wheelReach } from "../physics/openwheel.ts";
+import { FIX } from "../core/fixes.ts";
 import type { Barrier, CarBody, Crossing, Point, Prop } from "./types.ts";
 
 // m: a crossing's walls are 'wall' barriers (half thickness 0.45, world/barriers.ts BARRIER_HALF)
@@ -47,12 +50,29 @@ export function clampWorld(car: CarBody, dt: number): void {
     return;
   }
   fenceClamp(car);
-  obstacleClamp(car);
-  barrierClamp(car);
-  solidClamp(car);
+  // ?reachskip (world/reachfield.ts): no wall within the car's reach this step - their clamps
+  // would leave it untouched
+  if (!(FIX.reachskip && wallsOutOfReach(car, dt))) {
+    obstacleClamp(car);
+    barrierClamp(car);
+    solidClamp(car);
+  }
   // ground too steep to drive, and a hard landing (physics/steepground.ts: Deaf Valley's gorges)
   steepClamp(car);
   landingClamp(car);
+}
+
+/**
+ * Whether every wall is out of a car's reach this step (world/reachfield.ts): its corners or its
+ * open wheels, whichever reach farther, and its travel.
+ * @param car the car body
+ * @param dt the step, s
+ * @returns no wall clamp can touch it
+ */
+function wallsOutOfReach(car: CarBody, dt: number): boolean {
+  const spec = car.spec, body = Math.hypot(spec.len, spec.wid) / 2;
+  const reach = hasOpenWheels(car) ? Math.max(body, wheelReach(car)) : body;
+  return outOfWallReach(car.x, car.y, reach, Math.hypot(car.vx, car.vy) * dt);
 }
 
 /**

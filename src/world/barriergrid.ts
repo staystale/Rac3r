@@ -107,6 +107,18 @@ function listGrid(list: Barrier[]): ListGrid {
 export function refileBarrier(barrier: Barrier): void {
   const filed = FILED_IN.get(barrier);
   if (filed) fileBarrier(filed.grid.cells, barrier, filed.index, false);
+  for (const listener of REFILED) listener(barrier);
+}
+
+// who hears of a barrier's segments built again (world/reachfield.ts)
+const REFILED: ((barrier: Barrier) => void)[] = [];
+
+/**
+ * Tells a listener of every barrier whose segments are built again (a dent, a tear).
+ * @param listener called with the barrier
+ */
+export function onBarrierRefiled(listener: (barrier: Barrier) => void): void {
+  REFILED.push(listener);
 }
 
 /**
