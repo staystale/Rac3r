@@ -65,9 +65,14 @@ const SPORTSAGES = FIX.sportsage ? 0.15 : 0;
 // 160; off the generic estate.
 const OCTAYEVIAS = FIX.octayevia ? 0.077 : 0;
 // ?sprintah: every Sprinter, ~267,000 licensed LGVs in GB (2022, DfT VEH0120 via Statista; the
-// site's van tables too thin to use) of ~4.5 M (DfT 2022) - 5.9 % of the vans' VANS, 0.14 - about
-// 1 vehicle in 90; off VANS, so the Transits keep their parts of the rest.
+// site's van tables too thin to use) of ~4.5 M (DfT 2022) - 5.9 % of the vans' VANS, 0.14; off
+// VANS, so the Transits keep their parts of the rest.
 const SPRINTAHS = FIX.sprintah ? 0.14 : 0;
+// Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
+// buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
+// tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
+// Cashcow and Pollo 61-62, Yawris 69, Ashtray 75, Sportsage 101, Sprintah 110, Octayevia 190, the
+// 106 ~11,800.
 // The school bus: rare (an American bus on British roads - owner: "rare"), 0.02 (EST: ~1 in 700
 // of the traffic), and only on the school runs (SCHOOL_RUNS, the game's clock: world/clock.ts).
 const SCHOOL_BUSES = 0.02;
