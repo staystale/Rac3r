@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'limiters',
+    added: '2026-11-23',
+    name: 'Speed limiters: the cars their makers limit stop at their real top speed',
+    where: 'Test link + &limiters=1 (&em3=1 for the Em3): TEST MODE, a long straight',
+    try: 'Flat out in the BMV Em3, Em135Aye, Volvoh V70 Arr or Focust ST: they top out at 250 '
+      + 'km/h; the Teslur Model Why at 233. Other cars as before (the Lamburghini 327).',
+    wrong: 'A limited car past its limit on the flat, a jolt at the limit, or an unlimited car '
+      + 'held.',
+  },
+  {
     id: 'cooldown',
     added: '2026-11-23',
     name: 'The AI cool-down lap: a finished AI car cruises while you finish',

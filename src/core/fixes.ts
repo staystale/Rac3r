@@ -190,6 +190,9 @@ export const FIX = {
   // THE AI'S COOL-DOWN LAP (owner 11-23): a finished AI car cruises (~72 km/h) while you finish,
   // instead of racing on and running dry (game/cooldown.ts)
   cooldown: atLoad('cooldown'),
+  // SPEED LIMITERS (owner 11-23): the road cars their makers limit (the BMWs, the V70 R, the Focus
+  // ST at 250, the Model 3 at 233) held to it; mods.topLimit lifts it for an upgrade
+  limiters: atLoad('limiters'),
   // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
   // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
   pitmouth: atLoad('pitmouth'),

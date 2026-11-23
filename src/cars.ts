@@ -24,7 +24,7 @@ export const GRAVITY = 9.81;
 // multipliers, 1 = no-op.
 export interface Mods {
   power: number; shiftTime: number; inertia: number; gripLat: number;
-  gripLong: number; brakeTorque: number; mass: number; rigidity: number;
+  gripLong: number; brakeTorque: number; mass: number; rigidity: number; topLimit: number;
 }
 
 // A surface as the physics reads it (SURFACE_LAB, and the entries built in src/world/surfaces.ts).
@@ -78,7 +78,7 @@ export function defaultMods(): Mods {
     gripLong: 1.0,     // tyres: longitudinal friction
     brakeTorque: 1.0,  // brakes: clamp force
     mass: 1.0,         // chassis + fuel load
-    rigidity: 1.0,     // suspension / structure (unused in slice 1)
+    rigidity: 1.0, topLimit: 1.0,   // structure (unused); the speed limiter's (Infinity: off)
   };
 }
 
