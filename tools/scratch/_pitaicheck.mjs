@@ -34,7 +34,9 @@ try {
     game.car._p = null;
     game.input.update = () => ({ steer: 0, throttle: 1, brake: 0, handbrake: 0, reverse: 0,
       shiftUp: false, shiftDown: false });
-    const out = [];
+    const tyre = await import('/src/world/tyrewall.ts');
+    const sub = game.level.subtrack, roadOff = tyre.querySubtrack(sub, mid.x, mid.y).dist - sub.width / 2;
+    const out = [[roadOff]];
     for (let s = 0; s < 4; s++) {
       window.__rt.step(60);
       out.push([Math.hypot(game.car.vx, game.car.vy) * 3.6, !!game.pitLimiter]);
@@ -43,7 +45,8 @@ try {
     game.reset();
     return out;
   });
-  console.log(`${level}: the limiter, throttle flat from 108 km/h on the pit lane: `
+  const [[roadOff]] = speeds.splice(0, 1);
+  console.log(`${level}: the limiter, throttle flat from 108 km/h on the pit lane (put 10 % along it, ${roadOff.toFixed(1)} m past the road's edge): `
     + speeds.map(([kmh, light], i) => `${i + 1} s ${kmh.toFixed(0)} km/h${light ? '' : ' (off the lane)'}`).join(', '));
   // (2) the AI's stops
   await page.evaluate(installDriver);
@@ -56,7 +59,14 @@ try {
         const car = entry.car, pit = entry.drv.state.pit;
         let rec = window.__pits.get(car);
         if (!rec) { rec = { stops: [], in: false, from: 0, putBacks: 0, x: car.x, y: car.y }; window.__pits.set(car, rec); }
-        if (Math.hypot(car.x - rec.x, car.y - rec.y) > 15) rec.putBacks++;
+        const total = game.level.subtrack.totalDist, lapNow = Math.floor((car._prog || 0) / total) + 1;
+        const onBranch = !!game.level._branches?.pit && entry.drv.state.path === game.level._branches.pit;
+        if (Math.hypot(car.x - rec.x, car.y - rec.y) > 15) {
+          rec.putBacks++;
+          (rec.where ||= []).push(`lap ${lapNow} at ${(((car._prog || 0) % total) + total) % total | 0} m${onBranch || rec.wasBranch ? ' (pit lane)' : ''}`);
+        }
+        if (onBranch && !rec.wasBranch) (rec.branchLaps ||= []).push(lapNow);
+        rec.wasBranch = onBranch;
         rec.x = car.x; rec.y = car.y;
         const t = game.flow ? game.flow.t : 0;
         const inBox = pit && pit.phase === 'stopped';
@@ -82,7 +92,8 @@ try {
     const rows = game.ai.map((entry, i) => {
       const rec = window.__pits.get(entry.car) || { stops: [], putBacks: 0 };
       return { i: i + 1, box: entry.car._pitBox, skill: entry.drv.traits.skill, stops: rec.stops,
-        pen: entry.car._pitPen || 0, putBacks: rec.putBacks, dryFrames: rec.dry || 0,
+        pen: entry.car._pitPen || 0, putBacks: rec.putBacks, where: rec.where || [],
+        branchLaps: rec.branchLaps || [], plan: entry.drv.state.pit?.plan, dryFrames: rec.dry || 0,
         fuelNow: entry.car.fuelL, lapNow: Math.floor((entry.car._prog || 0) / game.level.subtrack.totalDist) + 1 };
     });
     const results = (game.flow?.results || []).map((row) => `${row.pos}. #${row.num}${row.player ? ' (you)' : ''}`
@@ -92,6 +103,8 @@ try {
   });
   for (const row of out.rows) {
     console.log(`  AI ${row.i} (box ${row.box}, skill ${row.skill.toFixed(2)}): stops ${row.stops.length ? row.stops.map((stop) => `lap ${stop.lap}, ${stop.s.toFixed(1)} s in the box, tyres ${stop.tIn} -> ${stop.tOut} C${stop.fIn != null ? `, fuel ${stop.fIn.toFixed(1)} -> ${stop.fOut.toFixed(1)} L` : ''}`).join('; ') : 'none'} | penalty ${row.pen} s | put-backs ${row.putBacks}`
+      + ` | planned lap ${row.plan ?? '-'}, onto the pit lane on lap ${row.branchLaps.join(', ') || 'never'}`
+      + (row.where.length ? ` | put back: ${row.where.join('; ')}` : '')
       + (row.fuelNow != null ? ` | now lap ${row.lapNow}, fuel ${row.fuelNow.toFixed(1)} L, frames under 0.5 L ${row.dryFrames}` : ''));
   }
   console.log(`  race of ${out.laps} laps, ${out.state} at ${out.raceS.toFixed(0)} s; results: ${out.results.join(' | ')}`);
