@@ -136,4 +136,7 @@ export const FIX = {
   // CAR BATCH 1: the Kiya Sportsage (a Kia Sportage QL 1.6 GDi), ROAD / SUV, in the traffic at its
   // real share (newcars2.ts)
   sportsage: atLoad('sportsage'),
+  // CAR BATCH 1: the Skode Octayevia (a Skoda Octavia Mk3 Estate 1.6 TDI), ROAD / Estate, in the
+  // traffic at its real share (newcars2.ts)
+  octayevia: atLoad('octayevia'),
 };

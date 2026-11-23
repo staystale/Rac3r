@@ -176,6 +176,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'pugoat-106': { doors: TWO_DOORS, mirrors: { at: 0.635, rim: true, col: 'black' } },
   // Sportsage QL: the 5-door SUV, the body-coloured mirrors on the rim
   'sportsage-ql': { doors: FOUR_DOORS, mirrors: { at: 0.64, rim: true, col: 'paint' } },
+  // Octayevia Mk3 Estate: the 5-door estate, the body-coloured mirrors on the rim
+  'octayevia-mk3': { doors: FOUR_DOORS, mirrors: { at: 0.665, rim: true, col: 'paint' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -419,6 +421,9 @@ export const CAR_BITS: Record<string, CarBits> = {
   'strange-l322': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
   // Saxo VTR: one tailpipe on the left (EST), the tailgate, the 1.6 across the front
+  // Octayevia 1.6 TDI: one pipe on the left (EST), the tailgate, the TDI four across the front
+  'octayevia-mk3': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Sportsage 1.6 GDi: one pipe on the left (EST), the tailgate, the 1.6 across the front
   'sportsage-ql': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },

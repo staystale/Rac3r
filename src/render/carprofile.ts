@@ -237,6 +237,10 @@ export const PROFILES: Record<string, CarProfile> = {
   // Sportage QL: the raked tailgate, the tall roof, the screen, the high bonnet (EST from photos)
   'sportsage-ql': { len: 4.48, waist: 1.1, glass: [0.07, 0.66], roof: [[0, 0.7], [0.02, 1.12],
     [0.08, 1.44], [0.16, 1.6], [0.52, 1.63], [0.66, 1.12], [0.95, 0.9], [1, 0.6]] },
+  // Octavia Mk3 Estate: the long roof to the near upright tailgate, the raked screen (EST from
+  // photos)
+  'octayevia-mk3': { len: 4.659, waist: 0.98, glass: [0.03, 0.68], roof: [[0, 0.6], [0.01, 1.0],
+    [0.04, 1.38], [0.1, 1.44], [0.55, 1.46], [0.68, 0.98], [0.96, 0.8], [1, 0.52]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

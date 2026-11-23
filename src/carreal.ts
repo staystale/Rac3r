@@ -97,6 +97,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'pugoat-106': { len: 3.678, wid: 1.594, lf: 0.882, lr: 1.503, trackWidth: 1.37 },
   // Sportage QL: 4.480 x 1.855, wheelbase 2.670; 60 / 40 and the track EST
   'sportsage-ql': { len: 4.48, wid: 1.855, lf: 1.068, lr: 1.602, trackWidth: 1.6 },
+  // Octavia Mk3 Estate: 4.659 long; the width and wheelbase 1.814, 2.686 (to check); 60 / 40 EST
+  'octayevia-mk3': { len: 4.659, wid: 1.814, lf: 1.074, lr: 1.612, trackWidth: 1.54 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

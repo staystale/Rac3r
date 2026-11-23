@@ -105,6 +105,8 @@ export const REAL_FIGURES = {
     zeroTo100: 15.4, note: 'auto-data.net (106 II 1.1 i 60 hp)' },
   'sportsage-ql': { real: 'Kia Sportage QL 1.6 GDi 132 PS 2WD (2016-21, 6MT)', topKph: 182,
     zeroTo100: 11.5, note: 'auto-data.net; autodata1; ADAC' },
+  'octayevia-mk3': { real: 'Skoda Octavia Mk3 Estate 1.6 TDI 110 PS (2013-17, 5MT, FWD)',
+    topKph: 194, zeroTo100: 10.8, note: 'auto-data.net (Octavia III Combi 1.6 TDI 110 hp)' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,

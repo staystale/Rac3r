@@ -581,6 +581,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": true
     }
   },
+  // (measured alone: tools/carstats.mjs octayevia-mk3 with OCTAYEVIA=1; real 194 km/h, 10.8 s)
+  "octayevia-mk3": {
+    "topKph": 196,
+    "zeroTo100": 9.7,
+    "brake100": 42.8,
+    "gripG": 1.03,
+    "massKg": 1252,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": true
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

@@ -201,9 +201,33 @@ const SPORTSAGE: RosterRow = {
   paint: '#b9bdc4', trim: '#9ea3ab', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Skoda Octavia Mk3 Estate (Combi, 2013-17) 1.6 TDI 110 PS, five-speed manual, FWD (auto-data.net):
+// the 1.6 TDI four across the front, 81 kW, 250 Nm, 1,252 kg; 194 km/h, 0-100 10.8 s; 4,659 long.
+// EST: the rpms (81 kW at 3,200-4,000, 250 Nm at 1,500-3,000: the EA288's), the width and wheelbase
+// (1,814, 2,686, from memory - to check), the 4,800 limit, the torque's low end, the ratios and
+// final drive (3.6), 205/55 R16, Cd 0.29 x 2.15 m^2 (set to reach its 194), 60 / 40, the CG, the
+// tyres, the springs; ESP fitted. MEASURED (tools/carstats.mjs): 196 km/h, 0-100 9.7 s - 10 %
+// QUICK of its 10.8 whatever the low end's shape (the model's diesel has no turbo lag: reported).
+const OCTAYEVIA: RosterRow = {
+  id: 'octayevia-mk3', name: 'Skode Octayevia', kind: 'octayevia', cls: 'road', sub: 'Estate',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.55, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1252, lf: 1.074, lr: 1.612, len: 4.659, wid: 1.814, trackWidth: 1.54,
+  tyreWidth: 0.205, wheelR: tyreR(205, 55, 16),
+  drive: 1.0, brakeBiasF: 0.65, caF: 92000, caR: 87000, mu: 1.12,
+  curve: realCurve({ idle: 800, low: 0.35, nm: 250, nmFrom: 1750, nmTo: 3000,
+    kw: 81, kwAt: 3600, redline: 4800 }),
+  redline: 4800, upshiftRpm: 4300, downshiftRpm: 1500, idleRpm: 800,
+  gears: [3.778, 2.118, 1.36, 0.971, 0.756], finalDrive: 3.6, dragC: dragOf(0.29, 2.15),
+  susF: 1.3, susZ: 0.4,
+  // Moon White, the roof in the paint, its rails silver (the third colour), silver wheels
+  paint: '#e6e8e4', trim: '#d9dbd7', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
   ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : []),
   ...(FIX.ashtray ? [ASHTRAY] : []), ...(FIX.cashcow ? [CASHCOW] : []),
   ...(FIX.yawris ? [YAWRIS] : []), ...(FIX.pugoat106 ? [PUGOAT106] : []),
-  ...(FIX.sportsage ? [SPORTSAGE] : [])];
+  ...(FIX.sportsage ? [SPORTSAGE] : []), ...(FIX.octayevia ? [OCTAYEVIA] : [])];

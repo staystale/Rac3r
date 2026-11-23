@@ -56,6 +56,7 @@ const SHAPES: Record<string, RollShape> = {
   'yawris-xp90': { round: 0.65, side: 0.75 },   // Yawris: a small, tall, round hatch
   'pugoat-106': { round: 0.55, side: 0.8 },   // Pugoat 106: a small, light, boxy hatch
   'sportsage-ql': { round: 0.4, side: 0.8 },   // Sportsage: a tall, squarer SUV
+  'octayevia-mk3': { round: 0.35, side: 0.8 },   // Octayevia: a long estate (as the A4)
   'saxo-vtr': { round: 0.6, side: 0.8 },   // Saxo VTR: a small round hatch (as the Golf)
   'strange-l322': { round: 0.3, side: 0.8 },   // Range Rover: a tall, square SUV
   'saxo-kit': { round: 0.6, side: 0.6 },   // Saxo kit car: a round hatch on wide arches

@@ -616,6 +616,82 @@ function paintSportsage(spr: SpriteCtx): void {
   block(-1, 6, 1, 2, CHR);
 }
 
+/**
+ * The Octayevia Mk3 Estate's plan, a half width at a share of its length (0 tail, 1 nose), as a
+ * share of the sprite's half: the square estate tail, the gentle hips and wings, the nose's crisp
+ * corners.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function octayeviaPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.06, 0.27, 0.05), inside(share, 0.67, 0.87, 0.05));
+  const tail = share < 0.025 ? 0.87 + 0.13 * Math.sqrt(share / 0.025) : 1;
+  const nose = share > 0.9 ? Math.sqrt(1 - 0.55 * ((share - 0.9) / 0.1) ** 2) : 1;
+  return (0.95 + 0.05 * arch) * tail * nose;
+}
+
+/**
+ * The Octayevia Mk3 Estate's glasshouse: the near upright tailgate glass, the long roof (the
+ * second colour) to the back with its silver rails (the third colour), the side glass, the raked
+ * screen, the body-coloured mirrors.
+ * @param spr the painting context
+ */
+function octayeviaCabin(spr: SpriteCtx): void {
+  const { mid, roof2, third, light, block, along } = spr;
+  const rearFrom = along(0.03), roofFrom = along(0.08), roofTo = along(0.56),
+    screenTo = along(0.68), cabinHalf = Math.round(mid * 0.75);
+  block(rearFrom, mid - cabinHalf + 1, roofFrom - rearFrom, cabinHalf * 2 - 1, GLASS);
+  block(rearFrom + 1, mid - cabinHalf + 3, 1, cabinHalf * 2 - 5, GLASS_HI);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  for (const y of [mid - cabinHalf + 2, mid + cabinHalf - 2])
+    block(roofFrom + 1, y, roofTo - roofFrom - 2, 1, third);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.3);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, light);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, light);
+}
+
+/**
+ * SKODE OCTAYEVIA (Skoda Octavia Mk3 Estate, 2013-17, the 1.6 TDI): the estate's square tail and
+ * long roof with its silver rails, the sharp shoulder line lit along the flanks, the bonnet's two
+ * creases running to the wide grille with its chrome surround and badge, the sharp angular
+ * headlamps, the doors' shut lines, the C-shaped tail lamps; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintOctayevia(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * octayeviaPlan(x / (len - 1)));
+  block(along(0.03), 3, along(0.92), 1, SHINE);
+  block(along(0.03), wid - 4, along(0.92), 1, SHADE);
+  octayeviaCabin(spr);
+  for (const y of [mid - 6, mid + 5]) {
+    block(along(0.71), y, along(0.22), 1, SHINE);
+    block(along(0.71), y + 1, along(0.22), 1, SHADE_SOFT);
+  }
+  for (const y of [2, wid - 4]) {
+    block(len - 7, y, 5, 2, HEAD);
+    block(len - 3, y + (y < mid ? 2 : -1), 2, 1, HEAD);
+  }
+  block(len - 2, mid - 5, 2, 11, INK);
+  block(len - 1, mid - 4, 1, 9, MESH);
+  for (const y of [mid - 5, mid + 5]) block(len - 2, y, 2, 1, CHR);
+  block(len - 2, mid, 1, 1, '#ffffff');
+  for (const share of [0.44, 0.6]) {
+    block(along(share), 2, 1, 2, INK);
+    block(along(share), wid - 4, 1, 2, INK);
+  }
+  for (const y of [1, wid - 6]) block(0, y, 2, 5, TAIL);
+  block(-1, 6, 1, 2, CHR);
+}
+
 /** Batch 1's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['fiester-mk7', { paint: paintFiester, bare: true }],
@@ -626,4 +702,5 @@ export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['yawris-xp90', { paint: paintYawris, bare: true }],
   ['pugoat-106', { paint: paintPugoat106, bare: true }],
   ['sportsage-ql', { paint: paintSportsage, bare: true }],
+  ['octayevia-mk3', { paint: paintOctayevia, bare: true }],
 ];

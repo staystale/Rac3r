@@ -48,7 +48,7 @@ const SIDE_AIR: Record<string, number> = {
   'seat-ibiza': 0.55, 'ordi-a4': 0.7, 'fiester-mk7': 0.55,
   'coarsa-c': 0.55, 'pollo-6r': 0.55, 'ashtray-j': 0.6,
   'cashcow-j11': 0.7, 'yawris-xp90': 0.55, 'pugoat-106': 0.5,
-  'sportsage-ql': 0.72,
+  'sportsage-ql': 0.72, 'octayevia-mk3': 0.7,
 };
 
 interface WakeCar {

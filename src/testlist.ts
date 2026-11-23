@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'octayevia',
+    added: '2026-11-23',
+    name: 'Car batch 1: the Skode Octayevia (Skoda Octavia Mk3 Estate 1.6 TDI), ROAD / Estate',
+    where: 'Test link + &octayevia=1: TEST MODE, pick it in ROAD / Estate; the highway (traffic)',
+    try: 'Drive it: a long diesel estate, torquey from low revs (194 km/h, 0-100 ~11 s); crash it '
+      + '- its own parts come off. In the traffic now and then (~1 car in 85).',
+    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
+      + 'up in the traffic.',
+  },
+  {
     id: 'sportsage',
     added: '2026-11-23',
     name: 'Car batch 1: the Kiya Sportsage (Kia Sportage QL 1.6 GDi), ROAD / SUV',
