@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'cooldown',
+    added: '2026-11-23',
+    name: 'The AI cool-down lap: a finished AI car cruises while you finish',
+    where: 'Test link + &cooldown=1: a race VS AI you finish behind them (any circuit)',
+    try: 'Finish behind the leaders: after their flag they slow to a cruise (~70 km/h) and stay '
+      + 'out of your way; with &fuelstart=1 none runs dry after its flag.',
+    wrong: 'A finished AI still racing flat out, stopping dead on the line, or getting in your '
+      + 'way on your last lap.',
+  },
+  {
     id: 'beached',
     added: '2026-11-23',
     name: 'AI rework E: an AI car beached off the road is put back after ~4 s',

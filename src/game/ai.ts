@@ -1,5 +1,6 @@
 // ai.ts — Stepping the AI cars: injury, driving, joker and stuck handling.
 import { aiFuel, fuelOn, fuelStep } from './fuel.ts';
+import { coolDown } from './cooldown.ts';
 import { hazardsAfterReset } from './resethazard.ts';
 import { hwLevel } from './state.ts';
 import { step, reset, assertFinite } from '../vehicle.ts';
@@ -324,7 +325,8 @@ export function stepAICar(entry: AiEntry, dt: number) {
     hit(car, v0x, v0y);
     if (!entry.held) stepAIInjury(entry, dt);
     applyGround(car, dt);
-    const want = entry.held || aiWant(entry, dt);
+    // (?cooldown: a finished car at a cruise - game/cooldown.ts)
+    const want = entry.held || coolDown(entry, aiWant(entry, dt));
     // the AI's brake lights show its brakes
     car.brakeLight = want.brake;
     car.handbrakeOn = want.handbrake ? 1 : 0;

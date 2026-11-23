@@ -187,6 +187,9 @@ export const FIX = {
   // THE AI REWORK, E (owner-approved 11-23): an AI car off the road and slow for 4 s is put back,
   // queued or creeping (game/aistuck.ts) - no more 13-16 s beached at Ste Devote
   beached: atLoad('beached'),
+  // THE AI'S COOL-DOWN LAP (owner 11-23): a finished AI car cruises (~72 km/h) while you finish,
+  // instead of racing on and running dry (game/cooldown.ts)
+  cooldown: atLoad('cooldown'),
   // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
   // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
   pitmouth: atLoad('pitmouth'),
