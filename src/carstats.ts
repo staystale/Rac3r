@@ -698,6 +698,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs escourt-rs2000 with ESCOURT=1; Wikipedia 177 km/h, 8.9 s)
+  "escourt-rs2000": {
+    "topKph": 184,
+    "zeroTo100": 8.9,
+    "brake100": 49.3,
+    "gripG": 0.87,
+    "massKg": 940,
+    "drive": "RWD",
+    "aids": {
+      "abs": false,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

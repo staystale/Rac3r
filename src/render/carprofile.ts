@@ -276,6 +276,10 @@ export const PROFILES: Record<string, CarProfile> = {
   // short square bonnet (EST from photos)
   'gulf-mk2': { len: 3.985, waist: 0.92, glass: [0.08, 0.64], roof: [[0, 0.55], [0.02, 0.96],
     [0.08, 1.32], [0.14, 1.38], [0.52, 1.4], [0.64, 0.94], [0.95, 0.76], [1, 0.46]] },
+  // Escort Mk2 RS2000 two-door: the short boot, the upright rear screen, the flat roof, the
+  // screen, the long bonnet to the droop snoot (EST from photos)
+  'escourt-rs2000': { len: 4.1, waist: 0.92, glass: [0.22, 0.6], roof: [[0, 0.62], [0.02, 0.92],
+    [0.2, 0.96], [0.26, 1.3], [0.52, 1.34], [0.6, 0.94], [0.95, 0.7], [1, 0.5]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

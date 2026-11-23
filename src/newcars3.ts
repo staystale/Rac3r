@@ -187,8 +187,32 @@ const GULFMK2: RosterRow = {
   paint: '#b8141e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Ford Escort Mk2 RS2000 (1975-80) two-door saloon, four-speed manual, RWD (Wikipedia): the 2.0
+// Pinto along the front, 110 PS (81 kW) at 5,500; 2,400 wheelbase, 1,570 wide; 177 km/h, 0-100
+// 8.9 s. Conflicting: the kerb weight (880 kg for the Mk2 range, 940 for the RS2000 in a
+// database: 940 taken). EST: the torque (161 Nm at 4,000) and its band, the 6,200 limit, the
+// Type E box's ratios and the 3.54 final drive (from memory), the droop snoot's length (4.1 m),
+// 175/70 R13, Cd 0.42 x 1.8 m^2, 53 / 47, the CG; no ABS, no traction control.
+const ESCOURT: RosterRow = {
+  id: 'escourt-rs2000', name: 'Fjord Escourt RS2000', kind: 'escourt', cls: 'road', sub: 'Saloon',
+  rimIn: 13,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.13, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 940, lf: 1.128, lr: 1.272, len: 4.1, wid: 1.57, trackWidth: 1.3,
+  tyreWidth: 0.175, wheelR: tyreR(175, 70, 13),
+  drive: 0.0, brakeBiasF: 0.64, caF: 68000, caR: 72000, mu: 1.0,
+  curve: realCurve({ idle: 850, low: 0.62, nm: 161, nmFrom: 3500, nmTo: 4500,
+    kw: 81, kwAt: 5500, redline: 6200 }),
+  redline: 6200, upshiftRpm: 5900, downshiftRpm: 2800, idleRpm: 850,
+  gears: [3.65, 1.97, 1.37, 1.0], finalDrive: 3.54, dragC: dragOf(0.42, 1.8),
+  susF: 1.4, susZ: 0.4,
+  // Diamond White, the black bumpers and trim (the second colour), the blue stripes (the third)
+  paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 2's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
   ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : []),
   ...(FIX.civvicr ? [CIVVICR] : []), ...(FIX.truenoh ? [TRUENOH] : []),
-  ...(FIX.novice ? [NOVICE] : []), ...(FIX.gulfmk2 ? [GULFMK2] : [])];
+  ...(FIX.novice ? [NOVICE] : []), ...(FIX.gulfmk2 ? [GULFMK2] : []),
+  ...(FIX.escourt ? [ESCOURT] : [])];

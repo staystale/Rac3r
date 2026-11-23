@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'escourt',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Fjord Escourt RS2000 (Ford Escort Mk2 RS2000), ROAD / Saloon',
+    where: 'Test link + &escourt=1: TEST MODE, pick it in ROAD / Saloon',
+    try: 'Drive it: a light 70s rear-drive saloon (~177 km/h, 0-100 ~9 s), four gears, no ABS, '
+      + 'the tail easy to swing on gravel; crash it - its own parts come off. In the traffic at '
+      + 'its real share (~1 in 75,000).',
+    wrong: 'It looks like another car, is far quicker or slower, snaps round on tarmac, or '
+      + 'loses wrong parts.',
+  },
+  {
     id: 'gulfmk2',
     added: '2026-11-23',
     name: 'Car batch 2: the Folksvagon Gulf GTEye Mk2 (VW Golf GTI Mk2 8v), ROAD / Hatch',

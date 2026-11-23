@@ -494,6 +494,76 @@ function paintGulfMk2(spr: SpriteCtx): void {
   block(0, wid - 9, 1, 2, CHR);
 }
 
+/**
+ * The Escourt RS2000's plan, a half width at a share of its length (0 tail, 1 nose): the square
+ * tail, the Coke-bottle hips, the droop snoot narrowing to its nose.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function escourtPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.1, 0.3, 0.05), inside(share, 0.68, 0.84, 0.05));
+  const tail = share < 0.02 ? 0.9 + 0.1 * Math.sqrt(share / 0.02) : 1;
+  const nose = share > 0.9 ? 1 - 0.14 * ((share - 0.9) / 0.1) : 1;
+  return (0.94 + 0.06 * arch) * tail * nose;
+}
+
+/**
+ * The Escourt's glasshouse: the upright rear screen over the short boot, the flat roof, the side
+ * glass, the screen, the small black mirrors.
+ * @param spr the painting context
+ */
+function escourtCabin(spr: SpriteCtx): void {
+  const { mid, roof2, trim, block, along } = spr;
+  const rearFrom = along(0.2), roofFrom = along(0.27), roofTo = along(0.52),
+    screenTo = along(0.6), cabinHalf = Math.round(mid * 0.72);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + (x - roofTo) / (screenTo - roofTo));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 3, 2, 2, trim);
+  block(screenTo - 2, mid + cabinHalf + 2, 2, 2, trim);
+}
+
+/**
+ * FJORD ESCOURT RS2000 (Ford Escort Mk2 RS2000, 1975-80): the boxy two-door saloon, the short boot,
+ * the long bonnet to the slanted polyurethane droop snoot with its four round lamps, the black
+ * bumpers and trim (the second colour), the blue stripes along the flanks and over the bonnet
+ * (the third colour), the square tail lamps; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintEscourt(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  planBody(spr, (x) => mid * escourtPlan(x / (len - 1)));
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  // the blue stripes along the flanks
+  block(along(0.06), 1, along(0.84), 1, third);
+  block(along(0.06), wid - 2, along(0.84), 1, third);
+  escourtCabin(spr);
+  // the boot lid's shut line, the bonnet's, the bonnet's blue stripe
+  block(along(0.18), 3, 1, wid - 6, INK);
+  block(along(0.62), 3, 1, wid - 6, INK);
+  block(along(0.63), mid - 1, along(0.3), 3, third);
+  // the droop snoot's four round lamps, its slot, the black bumper
+  for (const y of [2, 5, wid - 5, wid - 8]) block(len - 3, y, 2, 2, HEAD);
+  block(len - 2, 8, 1, wid - 16, INK);
+  block(len - 1, 2, 1, wid - 4, trim);
+  // the black tail bumper, the square tail lamps
+  block(0, 1, 1, wid - 2, trim);
+  for (const y of [2, wid - 6]) block(1, y, 2, 4, TAIL);
+  block(0, 4, 1, 2, CHR);
+}
+
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
   ['em3-e46', { paint: paintEm3, bare: true }],
@@ -502,4 +572,5 @@ export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['truenoh-ae86', { paint: paintTruenoh, bare: true }],
   ['novice-gte', { paint: paintNovice, bare: true }],
   ['gulf-mk2', { paint: paintGulfMk2, bare: true }],
+  ['escourt-rs2000', { paint: paintEscourt, bare: true }],
 ];

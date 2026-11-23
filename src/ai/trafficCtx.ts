@@ -93,6 +93,9 @@ const NOVICES = FIX.novice ? 0.0002 : 0;
 // (2025 Q4; howmanyleft.co.uk) - 0.0035 % of cars, 0.00043, ~1 vehicle in 34,000; off the generic
 // hatch (the Mk7 Gulf GTEye).
 const GULFMK2S = FIX.gulfmk2 ? 0.00043 : 0;
+// ?escourt: every RS 2000 (all marks: the Mk2 not split out), 548 licensed (2025 Q4, the
+// register) - 0.0016 % of cars, 0.0002, ~1 vehicle in 75,000; off the generic saloon.
+const ESCOURTS = FIX.escourt ? 0.0002 : 0;
 // Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
 // buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
 // tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
@@ -131,7 +134,7 @@ const vanWeight = (part: number) => (VANS - SPRINTAHS) * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
     - NOVICES - GULFMK2S],
-  ['saloon-rwd', 3 - EM3S - LANCEDS],
+  ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS],
   ['mini-fwd', 1.5],
   ['hatch-rwd', 1 - MXFIVERS - TRUENOHS], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
@@ -158,6 +161,7 @@ export const VEH: [string, number][] = [
   ...(FIX.truenoh ? [['truenoh-ae86', TRUENOHS] as [string, number]] : []),
   ...(FIX.novice ? [['novice-gte', NOVICES] as [string, number]] : []),
   ...(FIX.gulfmk2 ? [['gulf-mk2', GULFMK2S] as [string, number]] : []),
+  ...(FIX.escourt ? [['escourt-rs2000', ESCOURTS] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
