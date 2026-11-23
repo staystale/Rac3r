@@ -30,7 +30,8 @@ as a joker lap is - the boxes painted, your box in the theme's orange flashing b
 the lollipop, the joker's arrows, the lap panel's joker line as PIT, the minimap's lane and dot;
 fresh tyres leave the box at 50 C on all four (owner: "the temps should reset to 50° all round").
 Switch-off proofs: wA93 SAME (simhash; renderhash plain and with RX races - the joker's shared
-line and arrows). The pass's proof: old with pitstops=1&pittyretemp=1 vs new plain (wA96).
+line and arrows). The pass's proof (wA96, PC): old round215 377aa664 with pitstops=1&pittyretemp=1 vs new
+03b86fde plain - worldhash SAME, simhash SAME, the pit AI SAME.
 
 ## PASSED 11-22, THE PIT STOP'S LAYOUT FIXES (?pitfit; owner: passed on the phone)
 
