@@ -13,7 +13,8 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // the kerb weight (970-1,109 kg by year and trim: 1,055 taken, Honest John's 5-door Zetec) and the
 // power's rpm (Top Gear 5,800). EST: the 6,500 limit, the ratios and final drive (the iB5's, to its
 // 168 near the power peak in fifth), 195/50 R15 (the Zetec's), Cd 0.33 x 2.05 m^2, 61 / 39, the
-// CG, the tyres' grip and stiffness (everyday tyres), the springs; no stability control.
+// CG, the tyres' grip and stiffness (everyday tyres), the springs; no stability control. MEASURED
+// (tools/carstats.mjs, the PC): 166 km/h, 0-100 13.6 s.
 const FIESTER: RosterRow = {
   id: 'fiester-mk7', name: 'Fjord Fiester', kind: 'fiester7', cls: 'road', sub: 'Hatch',
   rimIn: 15,   // its real rim, inches (what tyres fit)
@@ -34,22 +35,23 @@ const FIESTER: RosterRow = {
 // Vauxhall Corsa C (2000-06) 1.2 16V 75 PS five-door, five-speed manual (auto-data.net, Top Gear's
 // spec, VehicleScore): the 1.2 four across the front, 55 kW at 5,600, 110 Nm at 4,000, FWD; Top
 // Gear's SXi 5-door manual 106 mph (171 km/h), 0-62 12.0 s. Conflicting: the kerb weight (943-1,117
-// kg by trim: 1,030 EST between them), the top speed and 0-100 (auto-data 175 km/h, 11.8 s: Top
+// kg by trim: 999 taken, auto-data's), the top speed and 0-100 (auto-data 175 km/h, 11.8 s: Top
 // Gear's taken). EST: the size (3,817 x 1,646, wheelbase 2,491, from memory - to check), the 6,300
-// limit, the ratios and final drive (the F13's), 175/65 R14, Cd 0.32 x 2.0 m^2, 62 / 38, the CG,
-// the tyres, the springs; no stability control.
+// limit, the torque's band, the ratios and final drive (the F13's; 4.18 to its 0-100), 175/65 R14,
+// Cd 0.29 x 1.94 m^2 (set to reach its 171), 62 / 38, the CG, the tyres, the springs; no stability
+// control. MEASURED (tools/carstats.mjs): 171 km/h, 0-100 12.8 s (the real 12.0: 7 % slow).
 const COARSA: RosterRow = {
   id: 'coarsa-c', name: 'Vaxhaul Coarsa', kind: 'coarsa', cls: 'road', sub: 'Hatch',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
-  mass: 1030, lf: 0.947, lr: 1.544, len: 3.817, wid: 1.646, trackWidth: 1.42,
+  mass: 999, lf: 0.947, lr: 1.544, len: 3.817, wid: 1.646, trackWidth: 1.42,
   tyreWidth: 0.175, wheelR: tyreR(175, 65, 14),
   drive: 1.0, brakeBiasF: 0.65, caF: 82000, caR: 78000, mu: 1.1,
-  curve: realCurve({ idle: 800, low: 0.65, nm: 110, nmFrom: 4000, nmTo: 4400,
+  curve: realCurve({ idle: 800, low: 0.8, nm: 110, nmFrom: 3400, nmTo: 4800,
     kw: 55, kwAt: 5600, redline: 6300 }),
   redline: 6300, upshiftRpm: 6000, downshiftRpm: 2300, idleRpm: 800,
-  gears: [3.727, 2.136, 1.414, 1.121, 0.892], finalDrive: 3.94, dragC: dragOf(0.32, 2.0),
+  gears: [3.727, 2.136, 1.414, 1.121, 0.892], finalDrive: 4.18, dragC: dragOf(0.29, 1.94),
   susF: 1.3, susZ: 0.4,
   // Star Silver, the roof in the paint's darker grey, the black rubbing strips, silver wheels
   paint: '#b9bdc4', trim: '#9ea3ab', glass: '#2a2f38', rim: '#c9ccd4',
@@ -60,8 +62,8 @@ const COARSA: RosterRow = {
 // 3,000, FWD; 157 km/h, 0-100 16.1 s. Conflicting: the kerb weight (1,017-1,092 kg: 1,067 taken,
 // the middle source) and the top speed (161 in one German listing). EST: the power's rpm (5,200),
 // the size (3,970 x 1,682, wheelbase 2,470 - to check), the 5,800 limit, the ratios and final
-// drive, 175/70 R14 (the S's), Cd 0.32 x 2.1 m^2, 62 / 38, the CG, the tyres, the springs; no
-// stability control.
+// drive, 175/70 R14 (the S's), Cd 0.28 x 1.95 m^2 (set to reach its 157), 62 / 38, the CG, the
+// tyres, the springs; no stability control. MEASURED (tools/carstats.mjs): 156 km/h, 0-100 15.8 s.
 const POLLO: RosterRow = {
   id: 'pollo-6r', name: 'Folksvagon Pollo', kind: 'pollo', cls: 'road', sub: 'Hatch',
   rimIn: 14,   // its real rim, inches (what tyres fit)
@@ -73,7 +75,7 @@ const POLLO: RosterRow = {
   curve: realCurve({ idle: 800, low: 0.7, nm: 108, nmFrom: 3000, nmTo: 4000,
     kw: 44, kwAt: 5200, redline: 5800 }),
   redline: 5800, upshiftRpm: 5500, downshiftRpm: 2000, idleRpm: 800,
-  gears: [3.455, 1.944, 1.286, 0.969, 0.805], finalDrive: 4.235, dragC: dragOf(0.32, 2.1),
+  gears: [3.455, 1.944, 1.286, 0.969, 0.805], finalDrive: 4.235, dragC: dragOf(0.28, 1.95),
   susF: 1.3, susZ: 0.4,
   // Candy White, the roof in the paint, black mirrors and details, steel wheels' trims
   paint: '#eceeea', trim: '#e1e3df', glass: '#2a2f38', rim: '#b9bdc4',
