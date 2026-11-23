@@ -608,109 +608,32 @@ export const CAR_STATS: Record<string, CarStat> = {
     }
   },
   // (measured alone: tools/carstats.mjs mxfiver-na with MXFIVER=1; real 185 km/h, 0-100 8.7 s)
-  "mxfiver-na": {
-    "topKph": 189,
-    "zeroTo100": 9.3,
-    "brake100": 44.1,
-    "gripG": 1.05,
-    "massKg": 955,
-    "drive": "RWD",
-    "aids": {
-      "abs": false,
-      "tcs": false
-    }
-  },
+  "mxfiver-na": { "topKph": 189, "zeroTo100": 9.3, "brake100": 44.1,
+    "gripG": 1.05, "massKg": 955, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs em3-e46 with EM3=1; real 250 km/h limited, 0-100 5.2 s)
-  "em3-e46": {
-    "topKph": 274,
-    "zeroTo100": 5,
-    "brake100": 38.8,
-    "gripG": 1.11,
-    "massKg": 1495,
-    "drive": "RWD",
-    "aids": {
-      "abs": true,
-      "tcs": true
-    }
-  },
+  "em3-e46": { "topKph": 274, "zeroTo100": 5, "brake100": 38.8,
+    "gripG": 1.11, "massKg": 1495, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
   // (measured alone: tools/carstats.mjs lanced-evo6 with LANCED=1; real 250 km/h, 0-100 4.9 s)
-  "lanced-evo6": {
-    "topKph": 258,
-    "zeroTo100": 4.9,
-    "brake100": 38.9,
-    "gripG": 1.1,
-    "massKg": 1360,
-    "drive": "4WD",
-    "aids": {
-      "abs": true,
-      "tcs": false
-    }
-  },
+  "lanced-evo6": { "topKph": 258, "zeroTo100": 4.9, "brake100": 38.9,
+    "gripG": 1.1, "massKg": 1360, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
   // (measured alone: tools/carstats.mjs civvic-fk8 with CIVVICR=1; real 272 km/h, 0-100 5.8 s)
-  "civvic-fk8": {
-    "topKph": 269,
-    "zeroTo100": 5.2,
-    "brake100": 37.4,
-    "gripG": 1.18,
-    "massKg": 1330,
-    "drive": "FWD",
-    "aids": {
-      "abs": true,
-      "tcs": true
-    }
-  },
+  "civvic-fk8": { "topKph": 269, "zeroTo100": 5.2, "brake100": 37.4,
+    "gripG": 1.18, "massKg": 1330, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
   // (measured alone: tools/carstats.mjs truenoh-ae86 with TRUENOH=1; FastestLaps 200 km/h, 8.5 s)
-  "truenoh-ae86": {
-    "topKph": 207,
-    "zeroTo100": 8.3,
-    "brake100": 45.9,
-    "gripG": 1.02,
-    "massKg": 970,
-    "drive": "RWD",
-    "aids": {
-      "abs": false,
-      "tcs": false
-    }
-  },
+  "truenoh-ae86": { "topKph": 207, "zeroTo100": 8.3, "brake100": 45.9,
+    "gripG": 1.02, "massKg": 970, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs novice-gte with NOVICE=1; auto-data 188 km/h, 9.5 s)
-  "novice-gte": {
-    "topKph": 189,
-    "zeroTo100": 8.7,
-    "brake100": 48.2,
-    "gripG": 0.96,
-    "massKg": 820,
-    "drive": "FWD",
-    "aids": {
-      "abs": false,
-      "tcs": false
-    }
-  },
+  "novice-gte": { "topKph": 189, "zeroTo100": 8.7, "brake100": 48.2,
+    "gripG": 0.96, "massKg": 820, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs gulf-mk2 with GULFMK2=1; auto-data 191 km/h, 9.7 s)
-  "gulf-mk2": {
-    "topKph": 194,
-    "zeroTo100": 8.7,
-    "brake100": 47.9,
-    "gripG": 0.95,
-    "massKg": 920,
-    "drive": "FWD",
-    "aids": {
-      "abs": false,
-      "tcs": false
-    }
-  },
+  "gulf-mk2": { "topKph": 194, "zeroTo100": 8.7, "brake100": 47.9,
+    "gripG": 0.95, "massKg": 920, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs escourt-rs2000 with ESCOURT=1; Wikipedia 177 km/h, 8.9 s)
-  "escourt-rs2000": {
-    "topKph": 184,
-    "zeroTo100": 8.9,
-    "brake100": 49.3,
-    "gripG": 0.87,
-    "massKg": 940,
-    "drive": "RWD",
-    "aids": {
-      "abs": false,
-      "tcs": false
-    }
-  },
+  "escourt-rs2000": { "topKph": 184, "zeroTo100": 8.9, "brake100": 49.3,
+    "gripG": 0.87, "massKg": 940, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs silica-st205 with SILICA=1; auto-data 240 km/h, 6.1 s)
+  "silica-st205": { "topKph": 255, "zeroTo100": 5.9, "brake100": 41.3,
+    "gripG": 1.05, "massKg": 1390, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

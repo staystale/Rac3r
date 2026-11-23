@@ -209,6 +209,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'gulf-mk2': { doors: TWO_DOORS, mirrors: { at: 0.63, rim: true, col: 'black' } },
   // Escourt RS2000: the two-door saloon's doors, the small chrome-rimmed mirrors
   'escourt-rs2000': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'black' } },
+  // Silica GT-Fore: the liftback's two long doors, the mirrors in the paint
+  'silica-st205': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'paint' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -464,6 +466,10 @@ export const CAR_BITS: Record<string, CarBits> = {
   // Escourt RS2000: one pipe on the right (EST), the boot lid, the Pinto along the front (RWD)
   'escourt-rs2000': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
+  // Silica GT-Fore: one big pipe on the right, the bonnet with its vents, the liftback, the 3S-GTE
+  // across the front (AWD)
+  'silica-st205': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Civvic Type Arr: the triple centre pipes, the bonnet with its scoop, the tailgate under its
   // wing, the K20C1 across the front
   'civvic-fk8': { pipes: 3, pipesAt: 'centre', front: 'bonnet', rear: 'boot', engine: 'front',

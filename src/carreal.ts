@@ -121,6 +121,9 @@ const REAL_SIZE: Record<string, RealSize> = {
   // Escort Mk2: wheelbase 2.40, 1.57 wide (Wikipedia); the RS2000's droop snoot ~4.1 long EST;
   // 53 / 47 EST
   'escourt-rs2000': { len: 4.1, wid: 1.57, lf: 1.128, lr: 1.272, trackWidth: 1.3 },
+  // Celica GT-Four ST205: 4.42 long, 1.75 wide, wheelbase 2.45, tracks 1.51 / 1.49 (auto-data);
+  // 60 / 40 EST
+  'silica-st205': { len: 4.42, wid: 1.75, lf: 0.98, lr: 1.47, trackWidth: 1.5 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

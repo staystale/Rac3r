@@ -40,6 +40,8 @@ export const TURBO: Record<string, TurboSpec> = {
   'hatch-fwd': PETROL_SMALL, 'hatch-rwd': PETROL_SMALL, 'focust-st': PETROL_SMALL,
   'estate-4x4': { spoolS: 0.5, naShare: 0.6 }, 'wrz-awd': { spoolS: 0.7, naShare: 0.55 },
   'lanced-evo6': { spoolS: 0.6, naShare: 0.55 }, 'civvic-fk8': PETROL_SMALL,
+  // the Celica GT-Four's 3S-GTE on its CT20B twin-entry turbo (EST, as the Evo's)
+  'silica-st205': { spoolS: 0.7, naShare: 0.5 },
   // the race turbos: the BTCC cars, the M4 GT3's twins, the E36 hill climb car's twin-turbo V8
   'civvic-btcc': RACE_TURBO, 'toyoter-corolla': RACE_TURBO, 'bmv-m4gt3': RACE_TURBO,
   'bmv-e36peak': RACE_TURBO,

@@ -210,9 +210,32 @@ const ESCOURT: RosterRow = {
   paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Toyota Celica GT-Four ST205 (1994-99) three-door liftback, five-speed manual, AWD (auto-data):
+// the 3S-GTE 2.0 turbo across the front, 242 PS (178 kW) at 6,000, 302 Nm at 4,000; 2,450
+// wheelbase, 1,750 wide, 4,420 long, tracks 1,510 / 1,490, 215/50 R16, 1,390 kg; 240 km/h, 0-100
+// 6.1 s. Conflicting: cars-data's 245 km/h. EST: the torque's band, the 7,000 limit, the E154
+// box's ratios and the 4.285 final drive (from memory), Cd 0.32 x 1.95 m^2, 60 / 40, the
+// turbo's spool (physics/turbo.ts), the CG; ABS, no traction control.
+const SILICA: RosterRow = {
+  id: 'silica-st205', name: 'Toyoter Silica GT-Fore', kind: 'silica', cls: 'road', sub: 'Sports',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.13, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1390, lf: 0.98, lr: 1.47, len: 4.42, wid: 1.75, trackWidth: 1.5,
+  tyreWidth: 0.215, wheelR: tyreR(215, 50, 16),
+  drive: 0.5, brakeBiasF: 0.66, caF: 108000, caR: 100000, mu: 1.15,
+  curve: realCurve({ idle: 850, low: 0.5, nm: 302, nmFrom: 3200, nmTo: 4800,
+    kw: 178, kwAt: 6000, redline: 7000 }),
+  redline: 7000, upshiftRpm: 6700, downshiftRpm: 3200, idleRpm: 850,
+  gears: [3.23, 1.913, 1.258, 0.918, 0.731], finalDrive: 4.285, dragC: dragOf(0.32, 1.95),
+  susF: 1.55, susZ: 0.38,
+  // Super White, the black rear wing's pillars and trim (the second colour)
+  paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 2's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
   ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : []),
   ...(FIX.civvicr ? [CIVVICR] : []), ...(FIX.truenoh ? [TRUENOH] : []),
   ...(FIX.novice ? [NOVICE] : []), ...(FIX.gulfmk2 ? [GULFMK2] : []),
-  ...(FIX.escourt ? [ESCOURT] : [])];
+  ...(FIX.escourt ? [ESCOURT] : []), ...(FIX.silica ? [SILICA] : [])];

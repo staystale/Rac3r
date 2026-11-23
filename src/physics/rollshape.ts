@@ -65,6 +65,7 @@ const SHAPES: Record<string, RollShape> = {
   'novice-gte': { round: 0.55, side: 0.8 },   // Novice: a small, light, boxy hatch
   'gulf-mk2': { round: 0.55, side: 0.8 },   // Gulf Mk2: a boxy three-door hatch
   'escourt-rs2000': { round: 0.5, side: 0.8 },   // Escourt: a small, light, boxy saloon
+  'silica-st205': { round: 0.45, side: 0.7 },   // Silica: a low, round liftback coupe
   'mxfiver-na': { round: 0.6, side: 0.6 },   // MX-Fiver: a low, round roadster (the Seven's kind)
   'saxo-vtr': { round: 0.6, side: 0.8 },   // Saxo VTR: a small round hatch (as the Golf)
   'strange-l322': { round: 0.3, side: 0.8 },   // Range Rover: a tall, square SUV
