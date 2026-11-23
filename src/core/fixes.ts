@@ -193,6 +193,12 @@ export const FIX = {
   // SPEED LIMITERS (owner 11-23): the road cars their makers limit (the BMWs, the V70 R, the Focus
   // ST at 250, the Model 3 at 233) held to it; mods.topLimit lifts it for an upgrade
   limiters: atLoad('limiters'),
+  // THE AI REWORK, A (owner-approved 11-23: faster corners): the plan's tight-corner factor
+  // R / (R + 2 m), not 6 m - hairpins nearer the grip (ai/line.ts R_TIGHT_TRUE)
+  aispeed: atLoad('aispeed'),
+  // THE AI REWORK, C: the throttle opened as the wheel unwinds, within the grip circle that is
+  // left (ai/exitthrottle.ts)
+  aiexit: atLoad('aiexit'),
   // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
   // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
   pitmouth: atLoad('pitmouth'),
