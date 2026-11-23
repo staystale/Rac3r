@@ -448,14 +448,37 @@ export function venueBuild(rawSpec: VenueSpec): VenueBuild {
   return build;
 }
 
+// m: ?pitmouth - how far a pit lane's end's middle may be off the lap's middle and still meet it:
+// a merging end is pulled to the road's edge (6.5 m: world/venuepit.ts joinCap); a held end (Yas
+// Marina's exit, 15.9 m: its tunnel road takes over, VenueSpec.pitHeld) stays where it is mapped
+const PIT_MEETS_M = 20;
+
 /**
- * ?pitstops: the pit lane as the race uses it (world/pitlane.ts), from the first laid.
+ * Whether a pit lane's two ends meet a lap's road (?pitmouth): both within PIT_MEETS_M of its
+ * middle. MEASURED (tools/scratch/_pitmouths.mjs): on Sillystone National and Anglesleazy
+ * National the race took the first lane laid - the full circuit's, off this layout's road at
+ * both ends or one - while their own lanes meet it; Cadwallop Club's and Snotterton 100's only
+ * lanes miss their road.
+ * @param sub the lap
+ * @param lane the pit lane
+ * @returns it meets the road at both ends
+ */
+function meetsLap(sub: Subtrack, lane: Lane): boolean {
+  const ends = [lane.pts[0], lane.pts[lane.pts.length - 1]];
+  return ends.every(([x, y]) => querySubtrack(sub, x, y).dist <= PIT_MEETS_M);
+}
+
+/**
+ * ?pitstops: the pit lane as the race uses it (world/pitlane.ts): the first laid, or with
+ * ?pitmouth the first whose ends meet this lap's road (none: no pit stops on this layout).
  * @param sub the lap
  * @param laid the pit lanes laid
  * @returns the pit lane, or null (none, or the switch off)
  */
-const levelPits = (sub: Subtrack, laid: Lane[]) => (laid.length
-  ? racePits(sub, laid[0]) : null);
+const levelPits = (sub: Subtrack, laid: Lane[]) => {
+  const lane = FIX.pitmouth ? laid.find((one) => meetsLap(sub, one)) : laid[0];
+  return lane ? racePits(sub, lane) : null;
+};
 
 /**
  * The pieces a layout does not race, as road lanes (on their own surface), and a tyre row across

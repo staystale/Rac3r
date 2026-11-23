@@ -28,7 +28,8 @@ import { FOOT_REACH_M, handFinish, tidyRoads, venueRoads, withoutDuplicates }
   from "./venueroads.ts";
 import { continueRoad, joinApproaches, joinFrom } from "./venuejoin.ts";
 import type { VenueBox, VenueBuild } from "./venue.ts";
-import { inRow, pitLane, pitLines, placeGarageRow } from "./venuepit.ts";
+import { inRow, pitLane, pitLines, placeGarageRow, spanClearOfPits } from "./venuepit.ts";
+import { FIX } from "../core/fixes.ts";
 import { tunnelCover } from "./venuecross.ts";
 import { venueParks } from "./venueparks.ts";
 import { mappedTyreWalls } from "./venuetyres.ts";
@@ -139,7 +140,8 @@ function venueBridges(site: Site): { props: Prop[]; lanes: Lane[] } {
     // one bridge a crossing (a footbridge's stairs mapped as bridges stood a second deck on it)
     if (laid.some(([x, y]) => Math.hypot(x - centre.x, y - centre.y) < SAME_TUNNEL_M)) continue;
     laid.push([centre.x, centre.y]);
-    const span = Math.min(70, 2 * (inside + 3) / cross.sine);
+    const placed = Math.min(70, 2 * (inside + 3) / cross.sine);
+    const span = FIX.pitmouth ? spanClearOfPits(site.pitPts, centre, cross.head, placed) : placed;
     const label = kind === 'footbridge' ? site.build.spec.bridgeLabel : undefined;
     props.push({ kind, x: centre.x, y: centre.y, rot: cross.head, wid: span,
       seed: Math.round(centre.x), ...(label ? { label } : {}),

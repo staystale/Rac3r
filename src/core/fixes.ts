@@ -174,4 +174,7 @@ export const FIX = {
   // PERF (owner: "the AI doesn't need to worry about barriers as such"; every car, being exact):
   // the wall clamps skipped while no wall is within the car's reach (world/reachfield.ts)
   reachskip: atLoad('reachskip'),
+  // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
+  // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
+  pitmouth: atLoad('pitmouth'),
 };
