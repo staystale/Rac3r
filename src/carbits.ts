@@ -193,6 +193,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   // (EST from photos), the twin rear doors, the big black mirrors on their arms
   'sprintah-w906': { doors: [], corners: sprintahPanels(), twinRear: true, bumper: 'black',
     mirrors: { at: 0.75, col: 'black', big: true } },
+  // MX-Fiver NA: the roadster's two long doors, the small black mirrors on the doors
+  'mxfiver-na': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'black' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -435,6 +437,10 @@ export const CAR_BITS: Record<string, CarBits> = {
   // the front, the radiator in the nose
   'strange-l322': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
+  // MX-Fiver 1.6: one pipe on the right (the NA's), the bonnet, the boot lid, the B6 along the
+  // front (RWD)
+  'mxfiver-na': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
   // Sprintah 313 CDI: one pipe under the back (EST on the left), the bonnet, the twin rear doors,
   // the OM651 four along the front (RWD)
   'sprintah-w906': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',

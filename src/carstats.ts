@@ -607,6 +607,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": true
     }
   },
+  // (measured alone: tools/carstats.mjs mxfiver-na with MXFIVER=1; real 185 km/h, 0-100 8.7 s)
+  "mxfiver-na": {
+    "topKph": 189,
+    "zeroTo100": 9.3,
+    "brake100": 62.7,
+    "gripG": 1.05,
+    "massKg": 955,
+    "drive": "RWD",
+    "aids": {
+      "abs": false,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

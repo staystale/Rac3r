@@ -6,6 +6,7 @@
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { BATCH1_CARS } from './newcars2.ts';
+import { BATCH2_CARS } from './newcars3.ts';
 
 // GT: the GT3 racers (TODO CHAMPIONSHIPS: GT), a class of their own on race tyres
 const GT_CLASS = { id: 'gt', name: 'GT', subs: ['GT3'] };
@@ -691,7 +692,7 @@ export const SCANYAH_TRAILER: RosterRow = {
 export const NEW_CARS: RosterRow[] = [PORCH, SEVEN, TRANSFIT, TROPHY, CIVVIC, DEFUNDER, FOCUST,
   CLEO, CLEO_RS, TRANSFIT_LWB, TRANSFIT_SWB, TS010, ROUTEMONSTER, SAXO, STRANGE, SAXO_VTR, TESLA,
   M4GT3, COROLLA, R13, IBIZA, A4AVANT, TRANSFIT_CUSTOM, E36PEAK, SCHOOLBUS,
-  SCANYAH, ...BATCH1_CARS];
+  SCANYAH, ...BATCH1_CARS, ...BATCH2_CARS];
 
 /** The classes only new cars race in. */
 export const NEW_CLASSES = [GT_CLASS, TOURING_CLASS, PROTO_CLASS,

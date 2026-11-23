@@ -110,6 +110,8 @@ export const REAL_FIGURES = {
   'sprintah-w906': { real: 'Mercedes Sprinter W906 313 CDI MWB high roof (2009-13, 6MT, RWD)',
     topKph: 147, zeroTo100: null,
     note: 'autoscout24 906.633 sheets: 145-151 km/h by variant (147 EST); no published 0-100' },
+  'mxfiver-na': { real: 'Mazda MX-5 NA 1.6 115 PS (1989-97, 5MT, RWD)', topKph: 185,
+    zeroTo100: 8.7, note: 'auto-data.net; autodata.bg; encyCARpedia; zeperfs' },
   'saxo-vtr': { real: 'Citroen Saxo VTR 1.6 8v (Phase 2, 2001-03, 5MT)', topKph: 193,
     zeroTo100: 10.5, note: 'auto-data.net' },
   'tesla-m3': { real: 'Tesla Model 3 Long Range AWD (2019-20, two motors, 324 kW)', topKph: 233,

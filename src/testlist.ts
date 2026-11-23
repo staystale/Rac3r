@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'mxfiver',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Madza MX-Fiver (Mazda MX-5 NA 1.6), ROAD / Sports',
+    where: 'Test link + &mxfiver=1: TEST MODE, pick it in ROAD / Sports; the highway (traffic)',
+    try: 'Drive it: a light, revvy rear-drive roadster (185 km/h, 0-100 ~8.7 s) that slides '
+      + 'gently; crash it - its own parts come off. Rare in the traffic (~1 vehicle in 530).',
+    wrong: 'It looks like another car, is far quicker or slower, snaps round, loses wrong parts, '
+      + 'or never shows up in the traffic.',
+  },
+  {
     id: 'reachskip',
     added: '2026-11-23',
     name: 'Perf: the wall checks skipped while no wall is within a car\'s reach (no change meant)',

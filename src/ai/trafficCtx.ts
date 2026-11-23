@@ -68,6 +68,10 @@ const OCTAYEVIAS = FIX.octayevia ? 0.077 : 0;
 // site's van tables too thin to use) of ~4.5 M (DfT 2022) - 5.9 % of the vans' VANS, 0.14; off
 // VANS, so the Transits keep their parts of the rest.
 const SPRINTAHS = FIX.sprintah ? 0.14 : 0;
+// ?mxfiver: every MX-5 (all generations: the NA not split out), 78,018 licensed (2025 Q4, DVLA via
+// stillontheroad.co.uk; 35,150 more SORN) - 0.23 % of cars, 0.028; off the generic rear-drive
+// hatch (the sports cars' stand-in).
+const MXFIVERS = FIX.mxfiver ? 0.028 : 0;
 // Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
 // buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
 // tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
@@ -108,7 +112,7 @@ export const VEH: [string, number][] = [
   ['saloon-rwd', 3],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS],
   ['mini-fwd', 1.5],
-  ['hatch-rwd', 1], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
+  ['hatch-rwd', 1 - MXFIVERS], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
   ['defunder-110', DEFUNDERS], ['focust-st', 0.37], ['routemonster', 0.07],
   ['transfit-lwb', vanWeight(VAN_PART.lwb)], ['transfit-swb', vanWeight(VAN_PART.swb)],
@@ -125,6 +129,7 @@ export const VEH: [string, number][] = [
   ...(FIX.sportsage ? [['sportsage-ql', SPORTSAGES] as [string, number]] : []),
   ...(FIX.octayevia ? [['octayevia-mk3', OCTAYEVIAS] as [string, number]] : []),
   ...(FIX.sprintah ? [['sprintah-w906', SPRINTAHS] as [string, number]] : []),
+  ...(FIX.mxfiver ? [['mxfiver-na', MXFIVERS] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

@@ -138,6 +138,9 @@ export const FIX = {
   // CAR BATCH 1: the Mershady Sprintah (a Mercedes Sprinter W906 313 CDI MWB high roof), ROAD /
   // Van, in the traffic at its real share of the vans (newcars2.ts)
   sprintah: atLoad('sprintah'),
+  // CAR BATCH 2: the Madza MX-Fiver (a Mazda MX-5 NA 1.6), ROAD / Sports, in the traffic at its
+  // real share (newcars3.ts)
+  mxfiver: atLoad('mxfiver'),
   // TURBO LAG (owner-approved 11-23): a turbo engine's boost builds over its spool time after the
   // throttle opens, its torque capped meanwhile (physics/turbo.ts: the diesels and the turbos)
   turbolag: atLoad('turbolag'),
