@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'novice',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Vaxhaul Novice (Vauxhall Nova GSi / GTE 1.6), ROAD / Hatch',
+    where: 'Test link + &novice=1: TEST MODE, pick it in ROAD / Hatch',
+    try: 'Drive it: a light, boxy front-drive hatch (~188 km/h, 0-100 ~9 s) with no ABS; crash '
+      + 'it - its own parts come off. In the traffic at its real share (~1 vehicle in 70,000).',
+    wrong: 'It looks like the Pugoat 106 or another car, is far quicker or slower, or loses '
+      + 'wrong parts.',
+  },
+  {
     id: 'prescot',
     added: '2026-11-23',
     name: 'PRESCOT FREE: the Prescott long course, 1,028 m and 44 m up, solo against the clock',

@@ -86,6 +86,9 @@ const CIVVICRS = FIX.civvicr ? 0.006 : 0;
 // share it all but never shows (the owner: rare classics at their real share); off the rear-drive
 // hatch.
 const TRUENOHS = FIX.truenoh ? 0.0000036 : 0;
+// ?novice: every Nova, 572 licensed (2025 Q4, the same; 4,896 more SORN) - 0.0017 % of cars,
+// 0.0002, about 1 vehicle in 70,000; off the generic hatch.
+const NOVICES = FIX.novice ? 0.0002 : 0;
 // Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
 // buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
 // tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
@@ -122,7 +125,8 @@ const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
 /** One Transit's weight: its part (of 100) of the vans' VANS less the Sprintah's. */
 const vanWeight = (part: number) => (VANS - SPRINTAHS) * part / 100;
 export const VEH: [string, number][] = [
-  ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS],
+  ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
+    - NOVICES],
   ['saloon-rwd', 3 - EM3S - LANCEDS],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS],
   ['mini-fwd', 1.5],
@@ -148,6 +152,7 @@ export const VEH: [string, number][] = [
   ...(FIX.lanced ? [['lanced-evo6', LANCEDS] as [string, number]] : []),
   ...(FIX.civvicr ? [['civvic-fk8', CIVVICRS] as [string, number]] : []),
   ...(FIX.truenoh ? [['truenoh-ae86', TRUENOHS] as [string, number]] : []),
+  ...(FIX.novice ? [['novice-gte', NOVICES] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

@@ -269,6 +269,9 @@ export const PROFILES: Record<string, CarProfile> = {
   // bonnet with the pop-ups down (EST from photos)
   'truenoh-ae86': { len: 4.205, waist: 0.9, glass: [0.08, 0.62], roof: [[0, 0.6], [0.02, 0.92],
     [0.06, 1.0], [0.3, 1.3], [0.5, 1.33], [0.62, 0.94], [0.95, 0.74], [1, 0.48]] },
+  // Nova three-door: the square hatch, the upright tailgate, the short bonnet (EST from photos)
+  'novice-gte': { len: 3.622, waist: 0.9, glass: [0.06, 0.64], roof: [[0, 0.55], [0.02, 0.95],
+    [0.06, 1.3], [0.12, 1.34], [0.5, 1.36], [0.64, 0.92], [0.95, 0.74], [1, 0.45]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

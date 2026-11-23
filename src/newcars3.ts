@@ -139,7 +139,32 @@ const TRUENOH: RosterRow = {
   paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Vauxhall Nova GSi / GTE 1.6 (1988-92) three-door hatch, five-speed manual, FWD (auto-data.net;
+// Parkers): the 1.6 eight-valve injection across the front, 100 PS (74 kW) at 5,600, 135 Nm at
+// 3,400; 2,343 wheelbase, 1,535 wide, 3,622 long, tracks 1,320 / 1,300, Cd 0.37, 175/65 R14,
+// 820 kg; 188 km/h, 0-100 9.5 s. Conflicting: the weight (820-850 kg: 820, the sourced figure)
+// and the power (98-101 PS: 100). EST: the torque's band and low end, the 6,400 limit, the close
+// box's ratios and the 3.94 final drive (from memory), the frontal area (1.75 m^2), the weight
+// split (62 / 38), the CG, the tyres, the springs; no ABS, no traction control.
+const NOVICE: RosterRow = {
+  id: 'novice-gte', name: 'Vaxhaul Novice', kind: 'novice', cls: 'road', sub: 'Hatch',
+  rimIn: 14,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.14, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 820, lf: 0.89, lr: 1.453, len: 3.622, wid: 1.535, trackWidth: 1.31,
+  tyreWidth: 0.175, wheelR: tyreR(175, 65, 14),
+  drive: 1.0, brakeBiasF: 0.7, caF: 66000, caR: 56000, mu: 1.02,
+  curve: realCurve({ idle: 900, low: 0.62, nm: 135, nmFrom: 3000, nmTo: 4000,
+    kw: 74, kwAt: 5600, redline: 6400 }),
+  redline: 6400, upshiftRpm: 6100, downshiftRpm: 2800, idleRpm: 900,
+  gears: [3.55, 2.16, 1.48, 1.13, 0.89], finalDrive: 3.94, dragC: dragOf(0.37, 1.75),
+  susF: 1.45, susZ: 0.4,
+  // red, the black bumpers, sills and arches (the second colour)
+  paint: '#c8102e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 2's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
   ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : []),
-  ...(FIX.civvicr ? [CIVVICR] : []), ...(FIX.truenoh ? [TRUENOH] : [])];
+  ...(FIX.civvicr ? [CIVVICR] : []), ...(FIX.truenoh ? [TRUENOH] : []),
+  ...(FIX.novice ? [NOVICE] : [])];

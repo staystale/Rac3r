@@ -369,10 +369,79 @@ function paintTruenoh(spr: SpriteCtx): void {
 }
 
 /** Batch 2's bodies by id (render/carlooks.ts LOOKS takes them). */
+/**
+ * The Vaxhaul Novice's plan, a half width at a share of its length (0 tail, 1 nose): the square
+ * tail, the GTE's flared arch extensions, the blunt nose.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function novicePlan(share: number): number {
+  const arch = Math.max(inside(share, 0.1, 0.3, 0.04), inside(share, 0.7, 0.88, 0.04));
+  const tail = share < 0.02 ? 0.92 + 0.08 * Math.sqrt(share / 0.02) : 1;
+  const nose = share > 0.95 ? 1 - 0.1 * ((share - 0.95) / 0.05) : 1;
+  return (0.93 + 0.07 * arch) * tail * nose;
+}
+
+/**
+ * The Novice's glasshouse: the short upright tailgate glass, the long flat roof, the side glass,
+ * the upright screen, the black mirrors (the third colour).
+ * @param spr the painting context
+ */
+function noviceCabin(spr: SpriteCtx): void {
+  const { mid, roof2, third, trim, block, along } = spr;
+  const rearFrom = along(0.04), roofFrom = along(0.13), roofTo = along(0.55),
+    screenTo = along(0.64), cabinHalf = Math.round(mid * 0.72);
+  block(rearFrom - 1, mid - cabinHalf, 1, cabinHalf * 2 + 1, trim);
+  block(rearFrom, mid - cabinHalf + 1, roofFrom - rearFrom, cabinHalf * 2 - 1, GLASS);
+  block(rearFrom + 1, mid - cabinHalf + 3, 1, cabinHalf * 2 - 5, GLASS_HI);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + (x - roofTo) / (screenTo - roofTo));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 3, 2, 2, third);
+  block(screenTo - 2, mid + cabinHalf + 2, 2, 2, third);
+}
+
+/**
+ * VAXHAUL NOVICE (Vauxhall Nova GSi / GTE 1.6, 1988-92): the small boxy three-door, the GTE's
+ * black bumpers, sills and arch extensions (the second colour), the short flat bonnet with the
+ * square lamps and the slotted grille between them, the upright tailgate, the wide tail lamps;
+ * shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintNovice(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * novicePlan(x / (len - 1)));
+  // the black sills and arch extensions
+  block(along(0.08), 0, along(0.82), 1, trim);
+  block(along(0.08), wid - 1, along(0.82), 1, trim);
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  noviceCabin(spr);
+  // the bonnet's shut line and its centre crease
+  block(along(0.66), 3, 1, wid - 6, INK);
+  block(along(0.7), mid, along(0.24), 1, SHINE);
+  // the square lamps, the slotted grille between them, the black bumper
+  for (const y of [2, wid - 6]) block(len - 3, y, 2, 4, HEAD);
+  block(len - 2, 7, 1, wid - 14, MESH);
+  block(len - 1, 1, 1, wid - 2, trim);
+  // the black tail bumper, the wide tail lamps
+  block(0, 1, 1, wid - 2, trim);
+  for (const y of [2, wid - 6]) block(1, y, 2, 4, TAIL);
+  block(0, 5, 1, 2, CHR);
+}
+
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
   ['em3-e46', { paint: paintEm3, bare: true }],
   ['lanced-evo6', { paint: paintLanced, bare: true }],
   ['civvic-fk8', { paint: paintCivvicr, bare: true }],
   ['truenoh-ae86', { paint: paintTruenoh, bare: true }],
+  ['novice-gte', { paint: paintNovice, bare: true }],
 ];

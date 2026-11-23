@@ -112,6 +112,9 @@ const REAL_SIZE: Record<string, RealSize> = {
   // AE86 Trueno: 4.205 long, 1.625 wide, wheelbase 2.400, 53 / 47 (Wikipedia, FastestLaps); the
   // track EST
   'truenoh-ae86': { len: 4.205, wid: 1.625, lf: 1.128, lr: 1.272, trackWidth: 1.36 },
+  // Nova GTE / GSi 1.6: 3.622 long, 1.535 wide, wheelbase 2.343, tracks 1.32 / 1.30 (auto-data);
+  // 62 / 38 EST (a front-drive small hatch)
+  'novice-gte': { len: 3.622, wid: 1.535, lf: 0.89, lr: 1.453, trackWidth: 1.31 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

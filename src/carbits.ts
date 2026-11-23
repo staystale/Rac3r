@@ -203,6 +203,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'civvic-fk8': { doors: FOUR_DOORS, mirrors: { at: 0.62, rim: true, col: 'black' } },
   // Truenoh AE86: the liftback's two long doors, the small black mirrors on the doors
   'truenoh-ae86': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'black' } },
+  // Vaxhaul Novice: the three-door's two doors, the small black mirrors
+  'novice-gte': { doors: TWO_DOORS, mirrors: { at: 0.64, rim: true, col: 'black' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -449,6 +451,9 @@ export const CAR_BITS: Record<string, CarBits> = {
   // front (RWD)
   'truenoh-ae86': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
+  // Vaxhaul Novice: one pipe on the left (EST), the tailgate, the 1.6 across the front (FWD)
+  'novice-gte': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Civvic Type Arr: the triple centre pipes, the bonnet with its scoop, the tailgate under its
   // wing, the K20C1 across the front
   'civvic-fk8': { pipes: 3, pipesAt: 'centre', front: 'bonnet', rear: 'boot', engine: 'front',

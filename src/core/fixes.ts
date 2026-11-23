@@ -159,6 +159,9 @@ export const FIX = {
   // CAR BATCH 2: the Toyoter Truenoh AE86 (a Toyota Sprinter Trueno GT-Apex), ROAD / Sports, in
   // the traffic at its real (vanishing) share (newcars3.ts)
   truenoh: atLoad('truenoh'),
+  // CAR BATCH 2: the Vaxhaul Novice (a Vauxhall Nova GTE / GSi 1.6), ROAD / Hatch, in the traffic
+  // at its real share (newcars3.ts)
+  novice: atLoad('novice'),
   // TURBO LAG (owner-approved 11-23): a turbo engine's boost builds over its spool time after the
   // throttle opens, its torque capped meanwhile (physics/turbo.ts: the diesels and the turbos)
   turbolag: atLoad('turbolag'),

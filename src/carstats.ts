@@ -672,6 +672,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs novice-gte with NOVICE=1; auto-data 188 km/h, 9.5 s)
+  "novice-gte": {
+    "topKph": 189,
+    "zeroTo100": 8.7,
+    "brake100": 48.2,
+    "gripG": 0.96,
+    "massKg": 820,
+    "drive": "FWD",
+    "aids": {
+      "abs": false,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,
