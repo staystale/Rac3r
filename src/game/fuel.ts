@@ -54,8 +54,18 @@ type FuelLevel = { realShare?: number };
  * Whether fuel runs this session: the switch, a race with pit stops.
  * @returns on
  */
-export const fuelOn = (): boolean => FIX.fuel && !!shared.pitsOn && (shared.raceLaps || 0) > 0
-  && !LEVEL.endless && !!LEVEL.subtrack;
+export const fuelOn = (): boolean => (FIX.fuel || FIX.fuelstart) && !!shared.pitsOn
+  && (shared.raceLaps || 0) > 0 && !LEVEL.endless && !!LEVEL.subtrack;
+
+// ?fuelstart (decided 11-23: TODO 16): a race of more laps than this starts with half its fuel
+// and the margin lap - always one stop; a shorter one with all of it
+const SHORT_RACE_LAPS = 3;
+
+/**
+ * ?fuelstart: whether this race starts on half its fuel (more than SHORT_RACE_LAPS laps).
+ * @returns a long race
+ */
+const halfStart = (): boolean => FIX.fuelstart && (shared.raceLaps || 0) > SHORT_RACE_LAPS;
 
 /**
  * A car's tank and use, by its roster class.
@@ -89,18 +99,21 @@ export function litresToEnd(car: FuelCar): number {
 }
 
 /**
- * Whether this race needs refuelling for a car: its whole distance's fuel more than its tank.
+ * Whether this race needs refuelling for a car: its whole distance's fuel more than its tank (or,
+ * ?fuelstart, a race over SHORT_RACE_LAPS laps: it starts on half its fuel).
  * @param car the car
  * @returns needs it
  */
 export function needsRefuel(car: FuelCar): boolean {
   if (!fuelOn()) return false;
+  if (halfStart()) return true;
   const rate = rateOf(car);
   return ((shared.raceLaps || 0) + MARGIN_LAPS) * lapKm() * rate.lPerKm > rate.tankL;
 }
 
 /**
- * Fills a car for the race: its need to the finish, as far as its tank holds (off: no fuel).
+ * Fills a car for the race: its need to the finish (?fuelstart, a race over SHORT_RACE_LAPS laps:
+ * half the race's and the margin lap), as far as its tank holds (off: no fuel).
  * @param car the car
  */
 export function fillForRace(car: FuelCar): void {
@@ -109,7 +122,9 @@ export function fillForRace(car: FuelCar): void {
     car.fuelL = undefined;
     return;
   }
-  car.fuelL = Math.min(rateOf(car).tankL, litresToEnd(car));
+  const rate = rateOf(car), raceKm = (shared.raceLaps || 0) * lapKm();
+  car.fuelL = Math.min(rate.tankL, halfStart()
+    ? (raceKm / 2 + MARGIN_LAPS * lapKm()) * rate.lPerKm : litresToEnd(car));
   // (the mass multiplier without the fuel: kept from the first fill, so a restart does not add
   // the fuel's weight twice)
   if (car._massMod0 == null) car._massMod0 = car.mods.mass;

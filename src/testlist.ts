@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'fuelstart',
+    added: '2026-11-23',
+    name: 'Fuel on wherever pit stops are; a race over 3 laps starts on half its fuel',
+    where: 'Test link + &fuelstart=1: TEST MODE, a race with PIT STOPS on: 3 laps, then 4+ laps',
+    try: 'A 3-lap race: the fuel lasts, no stop needed. Over 3 laps: the gauge shows, about half '
+      + 'the race in the tank - one stop to refuel; the AI stop for fuel too, nobody runs dry.',
+    wrong: 'No gauge on a 4+ lap pit race, a short race running dry, a car running dry before its '
+      + 'stop, or the AI never stopping.',
+  },
+  {
     id: 'pitmouth',
     added: '2026-11-23',
     name: 'Pit lanes: every pit entrance and exit joins the track (no grass patch between)',

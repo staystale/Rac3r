@@ -448,6 +448,13 @@ export function venueBuild(rawSpec: VenueSpec): VenueBuild {
   return build;
 }
 
+/**
+ * ?fuel / ?fuelstart: the share of real length the venue is built at, for the fuel's real km.
+ * @param share the venue's share
+ * @returns the field to spread into the level (none with fuel off)
+ */
+const realShareOf = (share: number) => (FIX.fuel || FIX.fuelstart ? { realShare: share } : {});
+
 // m: ?pitmouth - how far a pit lane's end's middle may be off the lap's middle and still meet it:
 // a merging end is pulled to the road's edge (6.5 m: world/venuepit.ts joinCap); a held end (Yas
 // Marina's exit, 15.9 m: its tunnel road takes over, VenueSpec.pitHeld) stays where it is mapped
@@ -737,6 +744,6 @@ export function venueLevel(spec: VenueSpec, layout: string, levelId: string,
     spawn: { x: start.x, y: start.y, heading: start.rot },
     ...(pits ? { pits } : {}),
     // (?fuel: the share of real length the venue is built at - game/fuel.ts reads real km)
-    ...(FIX.fuel ? { realShare: spec.share } : {}),
+    ...realShareOf(spec.share),
   } as Level;
 }

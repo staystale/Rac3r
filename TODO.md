@@ -260,6 +260,15 @@ RACE TRACKS:
     lanes, your stop, the AI's stops, the signposting, your box's colours, fresh tyres at 50 C.
     OPEN: step 3 FUEL (?fuel, the owner's plan of 11-22: real rates, REFUEL NONE / TO THE END / FULL,
     the gauge, a dry reset's splash and penalty); the Nordschleife's GP circuit and pits, later.
+    - DECIDED 11-23 (the owner: "make fuel and pit stops on any track with pit stops available";
+      the start amount left to us, the foreman's call): fuel is ON wherever pit stops are; a race of
+      3 laps or fewer starts with the race's fuel and the 1-lap margin; a race over 3 laps starts
+      with HALF the race's fuel and the margin (as far as the tank holds) - always one stop; the AI
+      the same (?fuelstart).
+    - DECIDED 11-23 (owner: "A, no pits on short tracks"; ?pitmouth): a layout none of whose pit lanes
+      meets its road has no pit stops - Cadwallop Club, Snotterton 100, Anglesleazy Club.
+    - THE AI'S COOL-DOWN LAP (owner 11-23: yes): after its flag an AI car drives gently, off the
+      racing line where safe, so it does not run dry or strand itself while you finish (?cooldown).
     The answers (kept for step 3 and later):
     - ON in F1 / GT / endurance-type real races of MORE THAN 3 LAPS on proper circuits over ~2 km; off
       for sprints, rallycross, stock cars, stages, the highway; test mode: a PIT STOPS on/off option.

@@ -181,6 +181,12 @@ export const FIX = {
   // PERF (owner: "the AI doesn't need to worry about barriers as such"; every car, being exact):
   // the wall clamps skipped while no wall is within the car's reach (world/reachfield.ts)
   reachskip: atLoad('reachskip'),
+  // FUEL'S START (decided 11-23, TODO 16): fuel on wherever pit stops are; a race over 3 laps
+  // starts on half its fuel and the margin lap - always one stop; the AI the same (game/fuel.ts)
+  fuelstart: atLoad('fuelstart'),
+  // THE AI REWORK, E (owner-approved 11-23): an AI car off the road and slow for 4 s is put back,
+  // queued or creeping (game/aistuck.ts) - no more 13-16 s beached at Ste Devote
+  beached: atLoad('beached'),
   // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
   // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
   pitmouth: atLoad('pitmouth'),
