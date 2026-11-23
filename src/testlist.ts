@@ -412,15 +412,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'starts), one run up, no laps; your ghost from your best run up.',
     wrong: 'Spikes Peak still under RALLY STAGES or ALL TRACKS, a LAPS row, or no ghost.',
   },
-  {
-    id: 'queuefit',
-    added: '2026-11-22',
-    name: 'Generated rally stage: all five cars queued behind you at the start',
-    where: 'Test link + &queuefit=1: TEST MODE, RALLY STAGES, the stage generator, VS AI 5 (1st)',
-    try: 'Start first and look behind: five cars in the queue, each moving up and going on its '
-      + 'own green.',
-    wrong: 'A car missing from the queue, one parked off the road far away, or one stuck.',
-  },
 
 
 

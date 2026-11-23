@@ -7,7 +7,6 @@
 import { holdSpeed } from '../ai/formation.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { LEVEL } from '../world/state.ts';
-import { FIX } from '../core/fixes.ts';
 import { STAGE_GAP_M } from './grid.ts';
 import { startHeld, carHeld } from './order.ts';
 import { game } from './state.ts';
@@ -17,7 +16,7 @@ import type { CarInput } from '../vehicle.ts';
 // m/s a queued car creeps up at; m short of its spot it brakes to a stop (the creep's own
 // stopping distance at a gentle 1.5 m/s^2 is ~2 m: it eases down over QUEUE_EASE_M)
 const QUEUE_CREEP_MS = 3, QUEUE_STOP_M = 0.5, QUEUE_EASE_M = 4;
-// m: (?queuefit) a queued car stops while any car is this close ahead of its nose (MEASURED, on a
+// m: a queued car stops while any car is this close ahead of its nose (MEASURED, on a
 // generated stage: two queued cars came 2.3 m apart centre to centre - one read its place straight
 // back from your spot, the other along the road)
 const QUEUE_CLEAR_M = 7;
@@ -78,13 +77,13 @@ function carAhead(car: GameCar): boolean {
  */
 export function queueInput(entry: AiEntry, want: CarInput): CarInput | null {
   const car = entry.car;
-  // (?queuefit: a car queued past the run-up, off the road, has no progress yet - read straight
-  // back from your start spot: the run-up and the queue past it are straight)
-  const prog = car._prog ?? (FIX.queuefit ? startSpotProg() - Math.hypot(car.x - LEVEL.spawn.x,
-    car.y - LEVEL.spawn.y) : null);
+  // (a car queued past the run-up, off the road, has no progress yet - read straight back from
+  // your start spot: the run-up and the queue past it are straight)
+  const prog = car._prog ?? startSpotProg() - Math.hypot(car.x - LEVEL.spawn.x,
+    car.y - LEVEL.spawn.y);
   if ((car._slot ?? 0) <= 0 || prog == null) return null;
   const toGo = queueSpot(car) - prog, speed = Math.hypot(car.vx, car.vy);
-  if (toGo < QUEUE_STOP_M || (FIX.queuefit && carAhead(car)))
+  if (toGo < QUEUE_STOP_M || carAhead(car))
     return { steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 };
   const target = QUEUE_CREEP_MS * Math.min(1, toGo / QUEUE_EASE_M);
   return { ...holdSpeed(speed, target), steer: want.steer, handbrake: 0, reverse: 0 };

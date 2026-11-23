@@ -75,11 +75,6 @@ export const FIX = {
   // THE HILL CLIMB'S GRADE, step 1 (owner 11-22: a real 7 % climb): the endless road rising
   // HILL_GRADE along its length (highway/hillgrade.ts) - the engine piece, measured alone
   hillgrade: atLoad('hillgrade'),
-  // A STAGE'S QUEUE PAST ITS RUN-UP (owner on round205: no cars seen behind at a start - they were
-  // there on the set stages; on a generated stage, whose run-up is 45 m, the fifth queued car's
-  // place fell past it onto the ghost segment, 174-183 m away): the queue carried on straight back
-  // from the run-up's start (game/grid.ts gridPos)
-  queuefit: atLoad('queuefit'),
   // SPIKES PEAK, THE HILL CLIMB, round 2 (owner 11-22: its own track type, the real course at half
   // scale): the road and its climb, in TEST MODE's track lists (world/levels/spikes.ts)
   spikespeak: atLoad('spikespeak'),

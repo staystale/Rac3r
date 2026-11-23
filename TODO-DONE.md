@@ -32,6 +32,24 @@ Measured before building (the 20-car Moanaco bench's CPU profile, tools/fieldben
   Dropped; a 15 Hz traffic read (~4 %, an approximation) held - the AI rework (the owner's crash
   chains and late avoiding) takes "simplify the driver" instead.
 
+## PASSED 11-23, THE QUEUE ON A GENERATED STAGE (owner on round223: ?queuefit "the rally start" PASSED)
+
+The default 11-23, its switch deleted (game/grid.ts gridPos, game/stagequeue.ts queueInput): the
+queue on a generated stage carried on straight back from the run-up's start, a queued car stops
+while a car is within 7 m of its nose. As built:
+- THE QUEUE ON A GENERATED STAGE (owner on round205: "I didn't see any other AI racers on rally
+  start behind me and I couldn't see any on the minimap. Do they still spawn?"). MEASURED
+  (tools/scratch/_stagebehind.mjs, VS AI 5, starting 1st): Sweaty Lamb and Killder - all 5 queued
+  9-41 m behind you on the road, drawn and on the minimap, with or without ?stageline; the
+  generator's stage (its run-up 45 m) - the 5th car 174-183 m away, past the run-up on the ghost
+  segment. BUILT behind ?queuefit (Worker C, game/grid.ts gridPos, game/stagequeue.ts): the queue
+  carried on straight back from the run-up's start (all 5 then on the start spot at their greens,
+  -6.5 to -6.8 m; a queued car stops while a car is within 7 m of its nose - two still came 3.7 m
+  apart centre to centre once: OPEN, the trace stopped for low memory). ALSO: your start slot on a stage is drawn with
+  the difficulty's grid bias (game/grid.ts drawGridSlot: harder, further back) - starting last,
+  every AI car is 30 s or more ahead: none behind, none in the minimap's reach (OWNER 11-22: KEEP - "you should also start further back").
+  PASSED 11-23.
+
 ## PASSED 11-22, PIT STOPS (owner: "Pass, works great"; the box colours and ?pittyretemp passed too)
 
 The default 11-22, the switches ?pitstops and ?pittyretemp deleted (TODO 16 keeps step 3, fuel):

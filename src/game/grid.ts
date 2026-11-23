@@ -17,7 +17,6 @@ import { onTrack, querySubtrack } from "../world/tyrewall.ts";
 import { START_STEP, ROLL_BACK } from './order.ts';
 import { shared, game } from './state.ts';
 import { layStageTracks } from './stagetracks.ts';
-import { FIX } from '../core/fixes.ts';
 import { prefillStageSplits } from './stagepos.ts';
 import type { GameCar } from './state.ts';
 import type { Point } from '../world/types.ts';
@@ -90,10 +89,10 @@ export function gridPos(slot: number) {
   if (LEVEL.stage && slot > 0) {
     const spawnDist = querySubtrack(sub, spawn.x, spawn.y).trackDist,
       dist = ((spawnDist - slot * STAGE_GAP_M) % sub.totalDist + sub.totalDist) % sub.totalDist;
-    // (?queuefit: a place past the run-up's start - on the ghost segment back to the stop zone -
-    // carried straight back from that start instead)
+    // (a place past the run-up's start - on the ghost segment back to the stop zone - carried
+    // straight back from that start instead)
     const ghost = sub.ghost;
-    if (FIX.queuefit && ghost && dist > ghost.d0 && dist < ghost.d1) {
+    if (ghost && dist > ghost.d0 && dist < ghost.d1) {
       const runStart = onTrack(sub, ghost.d1, 0, {}), back = ghost.d1 - dist;
       return { x: runStart.x - Math.cos(runStart.rot) * back,
         y: runStart.y - Math.sin(runStart.rot) * back, h: runStart.rot };
