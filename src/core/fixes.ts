@@ -102,6 +102,9 @@ export const FIX = {
   spikemarks: atLoad('spikemarks'),
   spikestones: atLoad('spikestones'),
   spikerocks: atLoad('spikerocks'),
+  // SPIKES PEAK's scenery stones (?spikestones) and the drops' boulders (?dropposts) solid -
+  // rock props as anywhere (world/barriers.ts solidsFromProps); they had no solid (owner 11-23)
+  stonesolid: atLoad('stonesolid'),
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),

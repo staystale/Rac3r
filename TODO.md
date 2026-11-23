@@ -27,6 +27,13 @@ MARK TRACK.)
 
 ## 2. BEING BUILT
 
+- SPIKES PEAK'S STONES (owner 11-23: "I can drive through the small stones now"): the scenery
+  stones (?spikestones) and the drops' boulders (?dropposts) were rock props with no solid (the
+  level built with solids: []). ?stonesolid: solidsFromProps, as a rock prop on any venue (a box
+  0.7 x its size). tools/scratch/_stonesolid.mjs, 6 stones 0.25-1.69 m driven into: off - through
+  or past within 0.3 m, still at 18-33 km/h; on - stopped 2.1-3.6 m from each (the car's nose), 0-17
+  km/h; 1634 solids (world/solidgrid.ts). The movable stones (?spikerocks, _stonehit.mjs) the same
+  with it on. Built; awaiting the phone test.
 - NITROUS NOOK'S MESSY ARMCO (owner 11-23): ?nnarmco (world/levels/nitrousarmco.ts, this level
   only, after the venue's edge is built): the catch fence's fold by the jump's stand taken out, an
   end trimmed back where it pokes into a lane it does not run along, and the 8 m Armco spur off a

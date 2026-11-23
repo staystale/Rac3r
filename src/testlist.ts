@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'stonesolid',
+    added: '2026-11-23',
+    name: 'SPIKES PEAK: the stones beside the road solid again (and the boulders by the drops)',
+    where: 'Test link + &spikespeak=1&spikestones=1&stonesolid=1: HILL CLIMBS, Spikes Peak',
+    try: 'Drive into the stones off the road, small and big; then the loose stones on the road.',
+    wrong: 'Driving through a stone, a stone that stops you dead where none shows, or a stutter.',
+  },
+  {
     id: 'nnarmco',
     added: '2026-11-23',
     name: 'NITROUS NOOK: the barriers tidied - no Armco stub, no fold, no end into the joker',

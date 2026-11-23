@@ -18,6 +18,7 @@ import { SPIKES_ROAD, SPIKES_RISE } from './venues/spikes.ts';
 import { SPIKES5_ROAD, SPIKES5_RISE } from './venues/spikes5.ts';
 import { spikeDropPosts, spikeStones, spikeRocks } from './spikesdress.ts';
 import { FIX } from '../../core/fixes.ts';
+import { solidsFromProps } from '../barriers.ts';
 import type { Level, Point } from '../types.ts';
 
 // m: the road's width (the twisty road's two 3.5 m lanes and 0.6 m shoulders:
@@ -191,7 +192,8 @@ export function buildSpikes(): Level {
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
     cones: [...(FIX.spikerocks ? spikeRocks(sub, finish) : []), ...marks.posts], props,
-    barriers: [], solids: [],
+    // (?stonesolid: the scenery stones and the drops' boulders solid, as a rock prop anywhere)
+    barriers: [], solids: FIX.stonesolid ? solidsFromProps(props) : [],
     lanes: [],
     stage: { finish }, roadRiseAt,
     ...(drop ? { roadside: (dist: number, offset: number, halfWidth: number) => drop(dist
