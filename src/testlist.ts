@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'turbolag',
+    added: '2026-11-23',
+    name: 'Turbo lag: the turbo cars pull late after you open the throttle (diesels the most)',
+    where: 'Test link + &turbolag=1: TEST MODE, any circuit; the Golf GTEye, a Transfit, the '
+      + 'Ordi A4 or Cashcow (diesels), the Ordi Kwattro S1 (Group B: big lag, its anti-lag)',
+    try: 'Cruise part throttle, then floor it: the push builds over about 0.3-0.8 s (the S1 '
+      + '1.5 s). Lift and back on: a little dip. Top speeds the same; the non-turbo cars unchanged.',
+    wrong: 'A car feels flat for seconds, stalls on a launch, a non-turbo car lags, or a top speed '
+      + 'drops.',
+  },
+  {
     id: 'shelsley',
     added: '2026-11-23',
     name: 'SHELSLEY SQUALLS: the English hill climb, 912 m and 103 m up, solo against the clock',

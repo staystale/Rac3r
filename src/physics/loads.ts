@@ -7,6 +7,8 @@ import { CLUTCH_RELEASE, CLUTCH_TAKEUP } from './powertrain.ts';
 import { LOAD_MAX } from './tyres.ts';
 import { drivenWheelSpeed } from './wheelspin.ts';
 import { noteLanding, LANDING_AIR } from './steepground.ts';
+import { turboOf, stepBoost } from './turbo.ts';
+import { FIX } from '../core/fixes.ts';
 
 /**
  * Section 4 of step: longitudinal weight transfer, the per-axle suspension springs riding the
@@ -184,8 +186,13 @@ export function computeLongitudinalDemand(car: Car, carSpec: Spec, mass: number,
   const revSpeed = car.wU ? drivenWheelSpeed(car, carSpec) : Math.abs(vLong);
   const rawRpm = ((revSpeed / carSpec.wheelR) * totalRatio * 60) / (2 * Math.PI);
   const limiter = clamp((carSpec.redline * 1.02 - rawRpm) / (carSpec.redline * 0.02), 0, 1);
+  // ?turbolag (physics/turbo.ts): a turbo engine gives the throttle's share of its curve only as
+  // far as its boost has built (a shift, the clutch out, unloads it as a lift does)
+  const turbo = FIX.turbolag ? turboOf(car) : null;
+  const asked = turbo ? Math.min(throttle, stepBoost(car, turbo, throttle * car.clutch, dt))
+    : throttle;
   let torque = torqueAt(carSpec, car.rpm) * car.mods.power * (car.wreck ? car.wreck.power : 1)
-      * throttle * aidCut * car.clutch * limiter;
+      * asked * aidCut * car.clutch * limiter;
   // ENGINE BRAKING (step 2). MEASURED before: a lift-off at 100 km/h slowed a hatch at
   // 0.04 g (drag + rolling resistance only) and took 47 s to reach 50 km/h; a real car in gear
   // pulls ~0.1-0.15 g. Off the gas the engine drags in proportion to revs, through the DRIVEN

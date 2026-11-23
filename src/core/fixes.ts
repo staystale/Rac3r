@@ -138,6 +138,9 @@ export const FIX = {
   // CAR BATCH 1: the Mershady Sprintah (a Mercedes Sprinter W906 313 CDI MWB high roof), ROAD /
   // Van, in the traffic at its real share of the vans (newcars2.ts)
   sprintah: atLoad('sprintah'),
+  // TURBO LAG (owner-approved 11-23): a turbo engine's boost builds over its spool time after the
+  // throttle opens, its torque capped meanwhile (physics/turbo.ts: the diesels and the turbos)
+  turbolag: atLoad('turbolag'),
   // SPIKES PEAK's drops as cliffs (render/dropcliff.ts; owner 11-22: "too distinct / not clearly
   // drops"), each its own: darkness and haze by depth below the road (in place of the steepness's
   // darkening); a light rock rim where the ground breaks away, a dark band below it; rock and scree
