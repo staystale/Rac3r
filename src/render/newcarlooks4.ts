@@ -474,6 +474,76 @@ function paintYawris(spr: SpriteCtx): void {
   block(-1, 5, 1, 2, CHR);
 }
 
+/**
+ * The Pugoat 106's plan, a half width at a share of its length (0 tail, 1 nose), as a share of the
+ * sprite's half: the squarish tail, the small arches, the short nose rounding to its corners.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function pugoat106Plan(share: number): number {
+  const arch = Math.max(inside(share, 0.06, 0.25, 0.05), inside(share, 0.68, 0.87, 0.05));
+  const tail = share < 0.03 ? 0.84 + 0.16 * Math.sqrt(share / 0.03) : 1;
+  const nose = share > 0.9 ? Math.sqrt(1 - 0.6 * ((share - 0.9) / 0.1) ** 2) : 1;
+  return (0.95 + 0.05 * arch) * tail * nose;
+}
+
+/**
+ * The Pugoat 106's glasshouse: the steep tailgate glass, the low flat roof (the second colour),
+ * the side glass, the raked screen, the black mirrors (the third colour).
+ * @param spr the painting context
+ */
+function pugoat106Cabin(spr: SpriteCtx): void {
+  const { mid, roof2, third, block, along } = spr;
+  const rearFrom = along(0.07), roofFrom = along(0.14), roofTo = along(0.52),
+    screenTo = along(0.64), cabinHalf = Math.round(mid * 0.72);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 2 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.3);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, third);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, third);
+}
+
+/**
+ * PUGOAT 106 (Peugeot 106 phase 2, 1996-2003, the 1.1 three-door): the small boxy hatch's plan,
+ * the black rubbing strips along its long doors, the steep tailgate glass, the low flat roof, the
+ * raked screen, the short bonnet's crease, the swept headlamps either side of the slim grille with
+ * its lion badge, the big upright tail lamps at the corners; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintPugoat106(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * pugoat106Plan(x / (len - 1)));
+  block(along(0.04), 3, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 4, along(0.9), 1, SHADE);
+  // the black rubbing strips along the long doors
+  for (const y of [2, wid - 3]) block(along(0.28), y, along(0.38), 1, INK);
+  pugoat106Cabin(spr);
+  block(along(0.68), mid, along(0.22), 1, SHINE);
+  for (const y of [2, wid - 5]) {
+    block(len - 6, y, 4, 3, HEAD);
+    block(len - 2, y + (y < mid ? 1 : 0), 1, 2, HEAD);
+  }
+  block(len - 2, mid - 3, 2, 7, INK);
+  block(len - 1, mid - 2, 1, 5, MESH);
+  block(len - 2, mid, 1, 1, CHR);
+  block(along(0.48), 2, 1, 2, INK);
+  block(along(0.48), wid - 4, 1, 2, INK);
+  for (const y of [1, wid - 4]) block(0, y, 3, 3, TAIL);
+  block(-1, 5, 1, 2, CHR);
+}
+
 /** Batch 1's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['fiester-mk7', { paint: paintFiester, bare: true }],
@@ -482,4 +552,5 @@ export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['ashtray-j', { paint: paintAshtray, bare: true }],
   ['cashcow-j11', { paint: paintCashcow, bare: true }],
   ['yawris-xp90', { paint: paintYawris, bare: true }],
+  ['pugoat-106', { paint: paintPugoat106, bare: true }],
 ];

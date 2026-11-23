@@ -153,8 +153,33 @@ const YAWRIS: RosterRow = {
   paint: '#b9bdc4', trim: '#9ea3ab', glass: '#2a2f38', rim: '#b9bdc4',
 };
 
+// Peugeot 106 phase 2 (1996-2003) 1.1i 60 PS three-door, five-speed manual (auto-data.net's 106
+// II 1.1 i 60 hp, Parkers, Wikipedia): the 1.1 four across the front, 44 kW at 5,500, 91 Nm at
+// 2,600, FWD, 815 kg; 165 km/h, 0-100 15.4 s; 3,678 x 1,594. Conflicting: auto-data's entry runs
+// 1996-2000 (Wikipedia's TU1JP 60 PS 2000-03), Parkers' 0-60 mph 13.6-14.9 s by trim. EST: the
+// wheelbase (2,385, from memory - to check), the 6,000 limit, the torque's low end, the ratios and
+// final drive (3.8, to its 165), 165/65 R13, Cd 0.28 x 1.72 m^2 (set to reach its 165), 63 / 37,
+// the CG, the tyres, the springs; ABS, no stability control. MEASURED (tools/carstats.mjs): 163
+// km/h, 0-100 14.1 s (auto-data's 15.4; Parkers' 0-60 mph 13.6-14.9 s = ~14.3-15.6 s to 100).
+const PUGOAT106: RosterRow = {
+  id: 'pugoat-106', name: 'Pugoat 106', kind: 'pugoat106', cls: 'road', sub: 'Hatch',
+  rimIn: 13,   // its real rim, inches (what tyres fit)
+  cg: 0.52, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 815, lf: 0.882, lr: 1.503, len: 3.678, wid: 1.594, trackWidth: 1.37,
+  tyreWidth: 0.165, wheelR: tyreR(165, 65, 13),
+  drive: 1.0, brakeBiasF: 0.65, caF: 75000, caR: 72000, mu: 1.08,
+  curve: realCurve({ idle: 800, low: 0.65, nm: 91, nmFrom: 2600, nmTo: 3800,
+    kw: 44, kwAt: 5500, redline: 6000 }),
+  redline: 6000, upshiftRpm: 5700, downshiftRpm: 2100, idleRpm: 800,
+  gears: [3.417, 1.81, 1.276, 0.975, 0.767], finalDrive: 3.8, dragC: dragOf(0.28, 1.72),
+  susF: 1.3, susZ: 0.4,
+  // Cherry Red, the roof in the paint's darker red, black details, steel wheels' trims
+  paint: '#a3152a', trim: '#851122', glass: '#2a2f38', rim: '#b9bdc4',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
   ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : []),
   ...(FIX.ashtray ? [ASHTRAY] : []), ...(FIX.cashcow ? [CASHCOW] : []),
-  ...(FIX.yawris ? [YAWRIS] : [])];
+  ...(FIX.yawris ? [YAWRIS] : []), ...(FIX.pugoat106 ? [PUGOAT106] : [])];

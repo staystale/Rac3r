@@ -83,6 +83,7 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'ashtray-j': null,
   'cashcow-j11': null,
   'yawris-xp90': null,
+  'pugoat-106': null,
   'ordi-a4': null,
   'transfit-custom': null,
   'bmv-e36peak': null,

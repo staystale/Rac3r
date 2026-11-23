@@ -130,4 +130,7 @@ export const FIX = {
   // CAR BATCH 1: the Toyoter Yawris (a Toyota Yaris Mk2 1.0 VVT-i), ROAD / Hatch, in the traffic at
   // its real share (newcars2.ts)
   yawris: atLoad('yawris'),
+  // CAR BATCH 1: the Pugoat 106 (a Peugeot 106 phase 2 1.1), ROAD / Hatch, in the traffic at its
+  // real (rare) share (newcars2.ts)
+  pugoat106: atLoad('pugoat106'),
 };

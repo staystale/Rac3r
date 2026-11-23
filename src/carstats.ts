@@ -555,6 +555,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs pugoat-106 with PUGOAT106=1; real 165 km/h, 0-100 15.4 s)
+  "pugoat-106": {
+    "topKph": 163,
+    "zeroTo100": 14.1,
+    "brake100": 43.6,
+    "gripG": 0.99,
+    "massKg": 815,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,
