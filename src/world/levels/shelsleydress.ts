@@ -66,9 +66,12 @@ export function shelsleyTrees(sub: Subtrack, endDist: number, fromDist = 0,
  * The bales along the outside of each corner, and the spectators at the S.
  * @param sub the road
  * @param endDist the road distance they run to, m
+ * @param spots the spectators' places: m along the road, side (+1 the left), m past the edge, m
+ *   long (Shelsley's at its S)
  * @returns the bales (loose objects) and the spectators (props)
  */
-export function shelsleyEdges(sub: Subtrack, endDist: number): { bales: Cone[]; crowds: Prop[] } {
+export function shelsleyEdges(sub: Subtrack, endDist: number,
+  spots: [number, number, number, number][] = CROWDS): { bales: Cone[]; crowds: Prop[] } {
   const bales: Cone[] = [], half = sub.width / 2;
   const headingAt = (dist: number) => {
     const spot = pointAtDist(sub, dist);
@@ -87,7 +90,7 @@ export function shelsleyEdges(sub: Subtrack, endDist: number): { bales: Cone[]; 
     if (offRoad(sub, x, y, 0.8)) bales.push({ x, y, kind: 'bale',
       rot: Math.atan2(spot.dirY, spot.dirX) });
   }
-  const crowds = CROWDS.map(([dist, side, out, len]): Prop => {
+  const crowds = spots.map(([dist, side, out, len]): Prop => {
     const spot = pointAtDist(sub, dist), off = side * (half + out);
     return { kind: 'crowd', x: spot.x + spot.nx * off, y: spot.y + spot.ny * off, len,
       rot: Math.atan2(spot.dirY, spot.dirX), seed: dist };

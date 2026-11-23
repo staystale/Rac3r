@@ -27,6 +27,18 @@ MARK TRACK.)
 
 ## 2. BEING BUILT
 
+- PRESCOT FREE (owner 11-23: "go: hand-clean the line and build it with Shelsley's machinery"):
+  BUILT behind ?prescot, under HILL CLIMBS - the real Prescott long course (1,127 yards) from OSM
+  (tools/shelsleytrace.mjs --venue prescot; the three ways fetched from the OSM API, Overpass at
+  capacity): its line HAND-CLEANED (way 300949282 holds the lower climb and Ettore's loop closing
+  on itself, 300949284 leaves the loop for Pardon; the club cut-through 300949283 not used; the
+  loop driven right-handed) - 1028 m, 44.5 m up (EU-DEM 25 m). Built by Shelsley's builder
+  (world/levels/shelsley.ts buildWoodedClimb, Shelsley's own level unchanged: the same build
+  fingerprint off, curves, curves + woods), with ?climbcurves (largest shift 0.51 m; roughness p95
+  0.68, 0 kinks) and ?shelsleywoods (6315 props). Ettore's loop's way in and way out pass 11.4 m
+  apart (centre lines; the road 7.5 m). propcheck, barriercheck clean; the autopilot to the finish
+  (102 s); frame median 17.7 ms, work median 4.3 / p99 14.5 ms. Thumbnail painted. Awaiting the
+  phone test.
 - SHELSLEY SQUALLS' WOODS AND ROAD ENDS (owner 11-23: "trees only next to the road"; "extend
   the road both ways out of sight"): ?shelsleywoods - the run-up and the stop zone 60 -> 250 m
   each (the valley's trees along the run-up too); past the valley's band, a jittered 10 m grid of

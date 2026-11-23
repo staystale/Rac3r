@@ -85,6 +85,8 @@ export const FIX = {
   spikespeak: atLoad('spikespeak'),
   // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
   shelsley: atLoad('shelsley'),
+  // PRESCOT FREE, the second English hill climb (world/levels/prescot.ts), under HILL CLIMBS
+  prescot: atLoad('prescot'),
   // the ~5 km course (owner: "nearly 10 minutes"; connecting bends): world/levels/venues/spikes5.ts
   spikeshort: atLoad('spikeshort'),
   // the hill shade's height term from the nearest road on a climbing level (render/glshade.ts)
