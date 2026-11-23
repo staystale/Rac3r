@@ -11,6 +11,8 @@ const SPIKES_Q = '&spikespeak=1&spikesmooth=1&spikemarks=1&spikestones=1&spikero
 const SCENES = {
   spikes: { level: 'spikes-peak', car: 'hatch-rwd', opts: { ai: 0 }, query: SPIKES_Q },
   spikesplain: { level: 'spikes-peak', car: 'hatch-rwd', opts: { ai: 0 }, query: '&spikespeak=1' },
+  spikesloose: { level: 'spikes-peak', car: 'hatch-rwd', opts: { ai: 0 },
+    query: SPIKES_Q + '&stonesolid=1' },
   lamb: { level: 'sweaty-lamb', car: 'hatch-rwd', opts: { ai: 0 }, query: '' },
   moanaco: { level: 'moanaco', car: 'track-rwd', opts: { ai: 19 } },
   stockholm: { level: 'highway', car: 'hatch-rwd',

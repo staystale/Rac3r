@@ -68,13 +68,16 @@ MARK TRACK.)
   cap (cap not widened: the owner's call). The autopilot: Shelsley to the finish; Spikes Peak
   6983 m in 7 min, no stop (?spikesmooth 5845, plain 7200). propcheck clean. Built; awaiting the
   phone test.
-- SPIKES PEAK'S STONES (owner 11-23: "I can drive through the small stones now"): the scenery
-  stones (?spikestones) and the drops' boulders (?dropposts) were rock props with no solid (the
-  level built with solids: []). ?stonesolid: solidsFromProps, as a rock prop on any venue (a box
-  0.7 x its size). tools/scratch/_stonesolid.mjs, 6 stones 0.25-1.69 m driven into: off - through
-  or past within 0.3 m, still at 18-33 km/h; on - stopped 2.1-3.6 m from each (the car's nose), 0-17
-  km/h; 1634 solids (world/solidgrid.ts). The movable stones (?spikerocks, _stonehit.mjs) the same
-  with it on. Built; awaiting the phone test.
+- SPIKES PEAK'S STONES (owner 11-23: "I can drive through the small stones now"; then on round223,
+  solid ones: "small stones don't move when hit anymore?" - collidable AND movable): ?stonesolid
+  reworked - the scenery stones (?spikestones) and the drops' boulders (?dropposts) are loose
+  stones (world/levels/spikesdress.ts looseStones: by size the small 10 kg, the middle 60 kg or the
+  500 kg boulder of cones/stones.ts, ?spikerocks' kinds), no rock props, no solids: 979 small,
+  539 middle, 222 boulders with ?spikerocks' 106. Asleep untouched (cones/coneSleep.ts): the
+  sim's share a frame 0.6 / 0.8 ms off -> 0.7 / 0.5 on (tools/scratch/_spikesperf.mjs, two runs
+  each; the frame's own noise larger). Hit at 10 m/s (_stonehit.mjs, three each): a small one
+  driven over twice, shoved 4.9 m once; a middle one 4.8-13.2 m; a boulder 5.4-6.4 m (as
+  ?spikerocks' before). Built; awaiting the phone test.
 - NITROUS NOOK'S MESSY ARMCO (owner 11-23): ?nnarmco (world/levels/nitrousarmco.ts, this level
   only, after the venue's edge is built): the catch fence's fold by the jump's stand taken out, an
   end trimmed back where it pokes into a lane it does not run along, and the 8 m Armco spur off a

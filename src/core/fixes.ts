@@ -99,8 +99,9 @@ export const FIX = {
   spikemarks: atLoad('spikemarks'),
   spikestones: atLoad('spikestones'),
   spikerocks: atLoad('spikerocks'),
-  // SPIKES PEAK's scenery stones (?spikestones) and the drops' boulders (?dropposts) solid -
-  // rock props as anywhere (world/barriers.ts solidsFromProps); they had no solid (owner 11-23)
+  // SPIKES PEAK's scenery stones (?spikestones) and the drops' boulders (?dropposts) as loose
+  // stones - collidable and shoved when hit, asleep when untouched (owner 11-23; spikesdress.ts
+  // looseStones, cones/stones.ts)
   stonesolid: atLoad('stonesolid'),
   // both hill climbs' roads fitted as smooth curves within 0.75 m of the trace (owner 11-23:
   // "segmented corners"; world/levels/climbcurves.ts)

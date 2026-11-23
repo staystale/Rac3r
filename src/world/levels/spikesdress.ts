@@ -146,3 +146,22 @@ export function spikeDropPosts(sub: Subtrack, endDist: number,
   }
   return { posts, boulders };
 }
+
+// (?stonesolid) m: a rock prop this size or more becomes the middle stone, and this size or more
+// the boulder (cones/stones.ts STONE_KINDS: 0.4, 0.6 and 0.9 m across)
+const LOOSE_MID_S = 0.5, LOOSE_BIG_S = 0.9;
+
+/**
+ * (?stonesolid) The rock props as loose stones (cones/stones.ts): each by its size the small, the
+ * middle or the boulder kind, where it lay - shoved when hit (the heavier barely), asleep when
+ * untouched.
+ * @param props the props (only the rocks are taken)
+ * @returns the loose stones
+ */
+export function looseStones(props: Prop[]): Cone[] {
+  return props.filter((prop) => prop.kind === 'rock').map((rock) => {
+    const size = rock.s || 0;
+    const kind = size >= LOOSE_BIG_S ? 'stonebig' : size >= LOOSE_MID_S ? 'stonemid' : 'stone';
+    return { kind, x: rock.x, y: rock.y, rot: ((rock.seed || 0) % 628) / 100 };
+  });
+}
