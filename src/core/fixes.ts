@@ -189,4 +189,7 @@ export const FIX = {
   // AI PIT ENTRY (the AI must make their stops): with its stop wanted, an AI plans its stop in its
   // box from before the turn in, on its plan's whole braking (ai/driverPits.ts boxDecel)
   pitentry: atLoad('pitentry'),
+  // THE AI REWORK, D: a sliding front (understeer) brakes only when over the target speed; under
+  // it, it lifts (ai/driverPedals.ts underFloorFrom)
+  understeer: atLoad('understeer'),
 };

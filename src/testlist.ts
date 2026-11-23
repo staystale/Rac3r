@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'understeer',
+    added: '2026-11-23',
+    name: 'AI rework D: no brake lights at nothing - a sliding front lifts, it does not brake',
+    where: 'Test link + &understeer=1 (with &aispeed=1&aiexit=1&aipedals=1): a race VS AI, '
+      + 'any circuit; watch the brake lights on the straights and as they go round each other',
+    try: 'Follow the field: brake lights only for corners and for cars really in the way; no '
+      + 'flash of brake lights as a car swerves round another or mid-corner.',
+    wrong: 'AI running wide or off at hairpins (Moanaco), more crashes, or brake lights still '
+      + 'flashing at nothing.',
+  },
+  {
     id: 'pitentry',
     added: '2026-11-23',
     name: 'AI pit entry: the AI brake for their box before the pit lane and make their stops',
