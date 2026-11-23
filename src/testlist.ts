@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'nnarmco',
+    added: '2026-11-23',
+    name: 'NITROUS NOOK: the barriers tidied - no Armco stub, no fold, no end into the joker',
+    where: 'Test link + &nitrousnook=1&nnarmco=1: RALLYCROSS, Nitrous Nook',
+    try: 'Look along the barriers, most of all by the jump crossing and the joker corner.',
+    wrong: 'A short loose bit of Armco, a fence stepping back on itself, or a new gap.',
+  },
+  {
     id: 'resetdriven',
     added: '2026-11-23',
     name: 'RESET only back onto road you have driven this lap - never ahead, never the other leg',

@@ -21,6 +21,8 @@ import { venueLap } from "../venue.ts";
 import { prepBumps } from "../terrain.ts";
 import { gradeCrossingsOf } from "../gradecross.ts";
 import { rallycrossLevel } from "./rallycross-venue.ts";
+import { tidyNitrousBarriers } from "./nitrousarmco.ts";
+import { FIX } from "../../core/fixes.ts";
 import type { VenueSpec } from "../venue.ts";
 import type { Camber, Level } from "../types.ts";
 
@@ -88,7 +90,10 @@ function nitrousLevel(): Level {
   const level = rallycrossLevel(NITROUS_SPEC, 'rx', 'nitrousnook', NITROUS_NOOK);
   // (where the jump's straight crosses the lap below on the ground: the lap progress held there -
   // world/gradecross.ts)
-  return { ...level, bumps: prepBumps([...(level.bumps || []), ...NITROUS_JUMP]),
+  // (?nnarmco: its barriers tidied - world/levels/nitrousarmco.ts)
+  const barriers = FIX.nnarmco ? tidyNitrousBarriers(level.barriers || [], level.lanes || [])
+    : level.barriers;
+  return { ...level, barriers, bumps: prepBumps([...(level.bumps || []), ...NITROUS_JUMP]),
     gradeCrossings: gradeCrossingsOf(level.subtrack!) };
 }
 

@@ -27,6 +27,14 @@ MARK TRACK.)
 
 ## 2. BEING BUILT
 
+- NITROUS NOOK'S MESSY ARMCO (owner 11-23): ?nnarmco (world/levels/nitrousarmco.ts, this level
+  only, after the venue's edge is built): the catch fence's fold by the jump's stand taken out, an
+  end trimmed back where it pokes into a lane it does not run along, and the 8 m Armco spur off a
+  fork by the jump's crossing dropped (a short run joined to a fence would take its kind).
+  venueaudit: fold 1 -> 0, short run 1 -> 0; the 3 "ends at a road" left are the joker's own rails
+  ending at its mouths, as L.A. Lively's. Barriers 27 -> 26, Armco 2041 -> 2033 m, catch fence
+  461 -> 454 m; barriercheck OK. Photos before / after. OPEN: the owner's answer on the rows
+  (Armco + catch fence + bales side by side). Built; awaiting the phone test.
 - RESETS NEVER ONTO ROAD NOT DRIVEN (owner 11-23, all tracks: "it then places you on the new bit of
   track, as if you'd driven there"; "resetting at the crossover places you on a different bit of
   track"): ?resetdriven (game/drivenspot.ts) - the reset's record moves only by driving, read at the
