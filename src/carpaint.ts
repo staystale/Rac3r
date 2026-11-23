@@ -69,6 +69,9 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'gulf-mk2': { third: '#c8102e' },
   'escourt-rs2000': { third: '#1f4fa8' },
   'silica-st205': { third: '#16181d' },
+  'sierrah-cossie': { third: '#16181d' },
+  'pugoat-205': { third: '#c8102e' },
+  'cinq-gtturbo': { third: '#c8102e' },
   'tesla-m3': { third: '#16181d' },
   ts010: { third: '#16181d' },
   'rebelion-r13': { third: '#c8342a' },
@@ -146,6 +149,9 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'gulf-mk2': { wF: 0.175, wR: 0.175, dia: 0.575, rim: 0.33 },   // 175/70 R13
   'escourt-rs2000': { wF: 0.175, wR: 0.175, dia: 0.575, rim: 0.33 },   // EST 175/70 R13
   'silica-st205': { wF: 0.215, wR: 0.215, dia: 0.621, rim: 0.406 },   // 215/50 R16
+  'sierrah-cossie': { wF: 0.205, wR: 0.205, dia: 0.586, rim: 0.381 },   // 205/50 R15
+  'pugoat-205': { wF: 0.185, wR: 0.185, dia: 0.585, rim: 0.381 },   // 185/55 R15
+  'cinq-gtturbo': { wF: 0.195, wR: 0.195, dia: 0.545, rim: 0.33 },   // 195/55 R13
   'tesla-m3': { wF: 0.235, wR: 0.235, dia: 0.669, rim: 0.457 },   // EST 235/45 R18
   'cleo-rs200': { wF: 0.215, wR: 0.215, dia: 0.625, rim: 0.432 },   // 215/45 R17
   ts010: { wF: 0.29, wR: 0.355, dia: 0.71, rim: 0.457 },   // EST 290/640-17, 355/710-18

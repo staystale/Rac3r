@@ -126,6 +126,15 @@ export const FIX = {
   // CAR BATCH 2: the Toyoter Silica GT-Fore (a Toyota Celica GT-Four ST205), ROAD / Sports, in
   // the traffic at its real share (newcars3.ts)
   silica: atLoad('silica'),
+  // CAR BATCH 2: the Fjord Sierrah RS Cossie (a Ford Sierra RS Cosworth), ROAD / Hatch, in the
+  // traffic at its real share (newcars3.ts)
+  sierrah: atLoad('sierrah'),
+  // CAR BATCH 2: the Pugoat 205 GTEye (a Peugeot 205 GTI 1.9), ROAD / Hatch, in the traffic at its
+  // real share (newcars3.ts)
+  pugoat205: atLoad('pugoat205'),
+  // CAR BATCH 2: the Renolt Cinq GT Turbo (a Renault 5 GT Turbo), ROAD / Hatch, in the traffic at
+  // its real share (newcars3.ts)
+  cinq: atLoad('cinq'),
   // SPIKES PEAK's drops as cliffs (render/dropcliff.ts; owner 11-22: "too distinct / not clearly
   // drops"), each its own: darkness and haze by depth below the road (in place of the steepness's
   // darkening); a light rock rim where the ground breaks away, a dark band below it; rock and scree

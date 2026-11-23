@@ -211,6 +211,12 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'escourt-rs2000': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'black' } },
   // Silica GT-Fore: the liftback's two long doors, the mirrors in the paint
   'silica-st205': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'paint' } },
+  // Sierrah RS Cossie: the three-door's two long doors, the black mirrors
+  'sierrah-cossie': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'black' } },
+  // Pugoat 205 GTEye: the three-door's two doors, the small black mirrors
+  'pugoat-205': { doors: TWO_DOORS, mirrors: { at: 0.64, rim: true, col: 'black' } },
+  // Cinq GT Turbo: the three-door's two doors, the black mirrors
+  'cinq-gtturbo': { doors: TWO_DOORS, mirrors: { at: 0.64, rim: true, col: 'black' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -469,6 +475,16 @@ export const CAR_BITS: Record<string, CarBits> = {
   // Silica GT-Fore: one big pipe on the right, the bonnet with its vents, the liftback, the 3S-GTE
   // across the front (AWD)
   'silica-st205': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  // Sierrah RS Cossie: one pipe on the right, the vented bonnet, the tailgate under its wing, the
+  // YB along the front (RWD)
+  'sierrah-cossie': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
+  // Pugoat 205 GTEye: one pipe on the left, the tailgate, the XU9 across the front (FWD)
+  'pugoat-205': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  // Cinq GT Turbo: one pipe on the right (EST), the tailgate, the turbo 1.4 across the front (FWD)
+  'cinq-gtturbo': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Civvic Type Arr: the triple centre pipes, the bonnet with its scoop, the tailgate under its
   // wing, the K20C1 across the front

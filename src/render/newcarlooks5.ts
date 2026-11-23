@@ -630,6 +630,93 @@ function paintSilica(spr: SpriteCtx): void {
   block(0, wid - 9, 1, 2, CHR);
 }
 
+/**
+ * FJORD SIERRAH RS COSSIE (Ford Sierra RS Cosworth, 1986-87): the round "jelly mould" three-door
+ * on the Silica's plan, the whale-tail wing across the tailgate (the paint, its black edge - the
+ * second colour), the sloping hatch glass, the bonnet's twin vents, the flush lamps and the deep
+ * air dam; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintSierrah(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * silicaPlan(x / (len - 1)));
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  silicaCabin(spr);
+  // the whale tail across the tailgate, its black edge, its shadow
+  block(along(0.04), 2, along(0.06), wid - 4, SHINE);
+  block(along(0.04), 2, 1, wid - 4, trim);
+  block(along(0.1), 3, 1, wid - 6, SHADE_SOFT);
+  // the bonnet's shut line and its twin vents
+  block(along(0.63), 3, 1, wid - 6, INK);
+  for (const y of [mid - 5, mid + 3]) block(along(0.76), y, along(0.1), 2, MESH);
+  // the flush lamps, the air dam's black slot
+  for (const y of [2, wid - 6]) block(len - 3, y, 2, 4, HEAD);
+  block(len - 2, mid - 5, 1, 11, MESH);
+  block(len - 1, 3, 1, wid - 6, trim);
+  // the wide tail lamps across the back
+  for (const y of [2, wid - 7]) block(0, y, 1, 5, TAIL);
+  block(0, 7, 1, 2, CHR);
+}
+
+/**
+ * PUGOAT 205 GTEYE (Peugeot 205 GTI 1.9, 1986-92): the small three-door on the Novice's plan, the
+ * Gulf Mk2's glasshouse, the black bumpers, arch extensions and sills (the second colour) with
+ * their red pinstripe (the third colour), the slim grille between the wide lamps, the black
+ * tailgate panel with its lamps; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintPugoat205(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  planBody(spr, (x) => mid * novicePlan(x / (len - 1)));
+  block(along(0.08), 0, along(0.82), 1, trim);
+  block(along(0.08), wid - 1, along(0.82), 1, trim);
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  gulfMk2Cabin(spr);
+  // the bonnet's shut line
+  block(along(0.66), 3, 1, wid - 6, INK);
+  // the wide lamps, the slim grille between, the black bumper and its red pinstripe
+  for (const y of [2, wid - 7]) block(len - 3, y, 2, 5, HEAD);
+  block(len - 2, 8, 1, wid - 16, MESH);
+  block(len - 1, 1, 1, wid - 2, trim);
+  block(len - 1, 3, 1, wid - 6, third);
+  // the black tailgate panel with its lamps, the black bumper and its pinstripe
+  block(0, 1, 1, wid - 2, trim);
+  block(1, 3, 1, wid - 6, third);
+  for (const y of [2, wid - 6]) block(1, y, 2, 4, TAIL);
+}
+
+/**
+ * RENOLT CINQ GT TURBO (Renault Super 5 GT Turbo, 1985-87): the small boxy three-door on the
+ * Novice's plan and glasshouse, the GT Turbo's black kit - the bumpers, the flared arches and the
+ * sills (the second colour) with their red pinstripe (the third colour), the bonnet's intake,
+ * the wide flat lamps with the slot between, the tall tail lamps in the black panel; shaded the
+ * TS010's way.
+ * @param spr the painting context
+ */
+function paintCinq(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  planBody(spr, (x) => mid * novicePlan(x / (len - 1)));
+  block(along(0.06), 0, along(0.86), 1, trim);
+  block(along(0.06), wid - 1, along(0.86), 1, trim);
+  block(along(0.06), 1, along(0.86), 1, third);
+  block(along(0.06), wid - 2, along(0.86), 1, third);
+  block(along(0.04), 3, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 4, along(0.9), 1, SHADE);
+  noviceCabin(spr);
+  // the bonnet's shut line and its intake
+  block(along(0.66), 3, 1, wid - 6, INK);
+  block(along(0.8), mid - 2, along(0.08), 5, MESH);
+  // the wide flat lamps, the slot between, the black bumper
+  for (const y of [2, wid - 7]) block(len - 3, y, 2, 5, HEAD);
+  block(len - 2, 8, 1, wid - 16, INK);
+  block(len - 1, 1, 1, wid - 2, trim);
+  // the black panel with its tall tail lamps
+  block(0, 1, 2, wid - 2, trim);
+  for (const y of [1, wid - 4]) block(0, y, 2, 3, TAIL);
+}
+
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
   ['em3-e46', { paint: paintEm3, bare: true }],
@@ -640,4 +727,7 @@ export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['gulf-mk2', { paint: paintGulfMk2, bare: true }],
   ['escourt-rs2000', { paint: paintEscourt, bare: true }],
   ['silica-st205', { paint: paintSilica, bare: true }],
+  ['sierrah-cossie', { paint: paintSierrah, bare: true }],
+  ['pugoat-205', { paint: paintPugoat205, bare: true }],
+  ['cinq-gtturbo', { paint: paintCinq, bare: true }],
 ];

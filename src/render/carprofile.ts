@@ -285,6 +285,19 @@ export const PROFILES: Record<string, CarProfile> = {
   'silica-st205': { len: 4.42, waist: 0.9, glass: [0.08, 0.62], roof: [[0, 0.6], [0.02, 0.92],
     [0.04, 1.26], [0.1, 1.26], [0.13, 0.98], [0.32, 1.26], [0.5, 1.29], [0.62, 0.92],
     [0.95, 0.7], [1, 0.46]] },
+  // Sierra RS Cosworth three-door: the whale-tail wing on its tailgate, the sloping hatch, the
+  // round roof, the raked screen, the long bonnet to its air dam (EST from photos)
+  'sierrah-cossie': { len: 4.459, waist: 0.92, glass: [0.12, 0.62], roof: [[0, 0.62], [0.02, 0.96],
+    [0.04, 1.24], [0.11, 1.24], [0.14, 1.0], [0.3, 1.32], [0.5, 1.36], [0.62, 0.94],
+    [0.95, 0.72], [1, 0.46]] },
+  // 205 GTI three-door: the short sloping tailgate, the long roof, the screen, the short bonnet
+  // (EST from photos)
+  'pugoat-205': { len: 3.705, waist: 0.9, glass: [0.06, 0.64], roof: [[0, 0.55], [0.02, 0.94],
+    [0.1, 1.3], [0.16, 1.36], [0.52, 1.38], [0.64, 0.92], [0.95, 0.72], [1, 0.45]] },
+  // Super 5 GT Turbo: the near-upright tailgate, the long roof, the screen, the short bonnet
+  // (EST from photos)
+  'cinq-gtturbo': { len: 3.66, waist: 0.9, glass: [0.05, 0.64], roof: [[0, 0.55], [0.02, 0.95],
+    [0.07, 1.3], [0.12, 1.35], [0.52, 1.37], [0.64, 0.92], [0.95, 0.72], [1, 0.45]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

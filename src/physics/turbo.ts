@@ -42,6 +42,10 @@ export const TURBO: Record<string, TurboSpec> = {
   'lanced-evo6': { spoolS: 0.6, naShare: 0.55 }, 'civvic-fk8': PETROL_SMALL,
   // the Celica GT-Four's 3S-GTE on its CT20B twin-entry turbo (EST, as the Evo's)
   'silica-st205': { spoolS: 0.7, naShare: 0.5 },
+  // the Sierra Cosworth's YB on its big Garrett T3 (EST: famously laggy)
+  'sierrah-cossie': { spoolS: 1.0, naShare: 0.45 },
+  // the R5 GT Turbo's Garrett T2 on a carburettor 1.4 (EST: on-off)
+  'cinq-gtturbo': { spoolS: 0.9, naShare: 0.4 },
   // the race turbos: the BTCC cars, the M4 GT3's twins, the E36 hill climb car's twin-turbo V8
   'civvic-btcc': RACE_TURBO, 'toyoter-corolla': RACE_TURBO, 'bmv-m4gt3': RACE_TURBO,
   'bmv-e36peak': RACE_TURBO,

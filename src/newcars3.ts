@@ -233,7 +233,82 @@ const SILICA: RosterRow = {
   paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Ford Sierra RS Cosworth (1986-87) three-door hatch, five-speed manual, RWD (cars-data.com): the
+// YBB 2.0 turbo along the front, 204 PS (150 kW) at 6,000, ~276 Nm at 4,500; 2,608 wheelbase,
+// 1,728 wide, 4,459 long, tracks 1,438 / 1,446, 205/50 R15, 1,205 kg; 240 km/h, 0-100 6.8 s.
+// Conflicting: 1,205-1,240 kg (1,205); 0-100 6.2-6.8 s (cars-data's 6.8). EST: the torque's band,
+// the 6,500 limit, the T5's ratios and the 3.64 final (from memory), Cd 0.33 x 1.95 m^2, 55 / 45,
+// the turbo's spool (physics/turbo.ts), the CG; ABS, no traction control.
+const SIERRAH: RosterRow = {
+  id: 'sierrah-cossie', name: 'Fjord Sierrah RS Cossie', kind: 'sierrah', cls: 'road',
+  sub: 'Hatch',
+  rimIn: 15,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.13, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1205, lf: 1.174, lr: 1.434, len: 4.459, wid: 1.728, trackWidth: 1.44,
+  tyreWidth: 0.205, wheelR: tyreR(205, 50, 15),
+  drive: 0.0, brakeBiasF: 0.64, caF: 96000, caR: 100000, mu: 1.12,
+  curve: realCurve({ idle: 900, low: 0.45, nm: 276, nmFrom: 4000, nmTo: 5000,
+    kw: 150, kwAt: 6000, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6300, downshiftRpm: 3200, idleRpm: 900,
+  gears: [2.95, 1.94, 1.34, 1.0, 0.8], finalDrive: 3.64, dragC: dragOf(0.33, 1.95),
+  susF: 1.5, susZ: 0.38,
+  // Diamond White, the black trim and the wing's edge (the second colour)
+  paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Peugeot 205 GTI 1.9 (1986-92) three-door, five-speed manual, FWD (auto-data.net; zeperfs): the
+// XU9JA 1.9 eight-valve across the front, 130 PS (96 kW) at 6,000, 164 Nm; 3,705 long, 1,572
+// wide, 185/55 R15, 855 kg; 208 km/h, 0-100 7.8 s. Conflicting: 855-880 kg (855: the 741A/C);
+// 206-208 km/h. EST: the torque's rpm (4,750) and band, the 6,800 limit, the BE1's ratios and
+// the 3.69 final (from memory), the wheelbase (2,420) and track, Cd 0.34 x 1.75 m^2, 63 / 37, the
+// CG; no ABS, no traction control.
+const PUGOAT205: RosterRow = {
+  id: 'pugoat-205', name: 'Pugoat 205 GTEye', kind: 'pugoat205', cls: 'road', sub: 'Hatch',
+  rimIn: 15,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.13, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 855, lf: 0.895, lr: 1.525, len: 3.705, wid: 1.572, trackWidth: 1.37,
+  tyreWidth: 0.185, wheelR: tyreR(185, 55, 15),
+  drive: 1.0, brakeBiasF: 0.7, caF: 74000, caR: 60000, mu: 1.06,
+  curve: realCurve({ idle: 900, low: 0.6, nm: 164, nmFrom: 4250, nmTo: 5250,
+    kw: 96, kwAt: 6000, redline: 6800 }),
+  redline: 6800, upshiftRpm: 6500, downshiftRpm: 3000, idleRpm: 900,
+  gears: [3.31, 1.88, 1.36, 1.07, 0.87], finalDrive: 3.69, dragC: dragOf(0.34, 1.75),
+  susF: 1.5, susZ: 0.38,
+  // Cherry Red, the black bumpers, arches and sills (the second colour), their red pinstripe
+  // (the third)
+  paint: '#b5121b', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Renault Super 5 GT Turbo (1985-87) three-door, five-speed manual, FWD (zeperfs; ultimatespecs;
+// evo): the carburettor 1.4 on a Garrett T2 with an intercooler, across the front, 115 PS (85 kW),
+// 165 Nm; 195/55 R13, 830 kg; 201 km/h, 0-100 8.0 s. Conflicting: 830-850 kg (830, the maker's
+// DIN); 115-120 PS (the 1987 car: 120). EST: the dimensions (no sourced figures: 3.66 long with
+// its kit, 1.6 wide, 2.41 wheelbase), the rpm of the power (5,750) and torque (3,000), the 6,200
+// limit, the ratios and the 3.87 final (from memory), Cd 0.36 x 1.75 m^2, 62 / 38, the turbo's
+// spool (physics/turbo.ts), the CG; no ABS, no traction control.
+const CINQ: RosterRow = {
+  id: 'cinq-gtturbo', name: 'Renolt Cinq GT Turbo', kind: 'cinq', cls: 'road', sub: 'Hatch',
+  rimIn: 13,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.13, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 830, lf: 0.916, lr: 1.494, len: 3.66, wid: 1.6, trackWidth: 1.36,
+  tyreWidth: 0.195, wheelR: tyreR(195, 55, 13),
+  drive: 1.0, brakeBiasF: 0.7, caF: 72000, caR: 58000, mu: 1.04,
+  curve: realCurve({ idle: 900, low: 0.45, nm: 165, nmFrom: 3000, nmTo: 4500,
+    kw: 85, kwAt: 5750, redline: 6200 }),
+  redline: 6200, upshiftRpm: 6000, downshiftRpm: 3000, idleRpm: 900,
+  gears: [3.36, 2.05, 1.32, 0.97, 0.79], finalDrive: 3.87, dragC: dragOf(0.36, 1.75),
+  susF: 1.5, susZ: 0.38,
+  // a deep blue, the black kit's bumpers, arches and sills (the second colour), their red
+  // pinstripe (the third)
+  paint: '#1c3f8f', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 2's cars in the roster, in the list's order (those not yet passed: their switches). */
 export const BATCH2_CARS: RosterRow[] = [MXFIVER, EM3, LANCED, CIVVICR, TRUENOH,
   ...(FIX.novice ? [NOVICE] : []), ...(FIX.gulfmk2 ? [GULFMK2] : []),
-  ...(FIX.escourt ? [ESCOURT] : []), ...(FIX.silica ? [SILICA] : [])];
+  ...(FIX.escourt ? [ESCOURT] : []), ...(FIX.silica ? [SILICA] : []),
+  ...(FIX.sierrah ? [SIERRAH] : []), ...(FIX.pugoat205 ? [PUGOAT205] : []),
+  ...(FIX.cinq ? [CINQ] : [])];

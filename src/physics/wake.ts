@@ -55,6 +55,9 @@ const SIDE_AIR: Record<string, number> = {
   'gulf-mk2': 0.55,
   'escourt-rs2000': 0.55,
   'silica-st205': 0.6,
+  'sierrah-cossie': 0.7,
+  'pugoat-205': 0.5,
+  'cinq-gtturbo': 0.5,
 };
 
 interface WakeCar {

@@ -124,6 +124,14 @@ const REAL_SIZE: Record<string, RealSize> = {
   // Celica GT-Four ST205: 4.42 long, 1.75 wide, wheelbase 2.45, tracks 1.51 / 1.49 (auto-data);
   // 60 / 40 EST
   'silica-st205': { len: 4.42, wid: 1.75, lf: 0.98, lr: 1.47, trackWidth: 1.5 },
+  // Sierra RS Cosworth: 4.459 long, 1.728 wide, wheelbase 2.608, tracks 1.438 / 1.446
+  // (cars-data); 55 / 45 EST
+  'sierrah-cossie': { len: 4.459, wid: 1.728, lf: 1.174, lr: 1.434, trackWidth: 1.44 },
+  // 205 GTI 1.9: 3.705 long, 1.572 wide (zeperfs); wheelbase 2.42, the track and 63 / 37 EST
+  'pugoat-205': { len: 3.705, wid: 1.572, lf: 0.895, lr: 1.525, trackWidth: 1.37 },
+  // R5 GT Turbo: all EST (no sourced dimensions): 3.66 long with its kit, 1.6 wide, wheelbase
+  // 2.41, 62 / 38
+  'cinq-gtturbo': { len: 3.66, wid: 1.6, lf: 0.916, lr: 1.494, trackWidth: 1.36 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

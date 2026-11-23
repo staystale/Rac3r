@@ -634,6 +634,15 @@ export const CAR_STATS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs silica-st205 with SILICA=1; auto-data 240 km/h, 6.1 s)
   "silica-st205": { "topKph": 255, "zeroTo100": 5.9, "brake100": 41.3,
     "gripG": 1.05, "massKg": 1390, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
+  // (measured alone: tools/carstats.mjs sierrah-cossie with SIERRAH=1; cars-data 240 km/h, 6.8 s)
+  "sierrah-cossie": { "topKph": 236, "zeroTo100": 6.8, "brake100": 42.8,
+    "gripG": 1, "massKg": 1205, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  // (measured alone: tools/carstats.mjs pugoat-205 with PUGOAT205=1; auto-data 208 km/h, 7.8 s)
+  "pugoat-205": { "topKph": 212, "zeroTo100": 7.2, "brake100": 46.6,
+    "gripG": 1, "massKg": 855, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs cinq-gtturbo with CINQ=1; zeperfs 201 km/h, 8.0 s)
+  "cinq-gtturbo": { "topKph": 198, "zeroTo100": 7.8, "brake100": 47.9,
+    "gripG": 0.97, "massKg": 830, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

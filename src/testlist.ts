@@ -24,6 +24,39 @@ export const TEST_LIST: TestEntry[] = [
       + 'lane, or a missed-stop penalty.',
   },
   {
+    id: 'cinq',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Renolt Cinq GT Turbo (Renault 5 GT Turbo), ROAD / Hatch',
+    where: 'Test link + &cinq=1: TEST MODE, pick it in ROAD / Hatch',
+    try: 'Drive it: the tiny 80s turbo hatch (~201 km/h, 0-100 ~8 s), front drive, no ABS; the '
+      + 'turbo boost arrives all at once. Crash it - its own parts come off. In the '
+      + 'traffic at its real share (~1 in 150,000).',
+    wrong: 'It looks like the Novice, the 205 or another car, is far quicker or slower, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'pugoat205',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Pugoat 205 GTEye (Peugeot 205 GTI 1.9), ROAD / Hatch',
+    where: 'Test link + &pugoat205=1: TEST MODE, pick it in ROAD / Hatch',
+    try: 'Drive it: the light 80s hot hatch (~208 km/h, 0-100 ~7.8 s), front drive, no ABS, '
+      + 'lively on a lift; crash it - its own parts come off. In the traffic at its real share '
+      + '(~1 in 34,000).',
+    wrong: 'It looks like the Pugoat 106 or another car, is far quicker or slower, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'sierrah',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Fjord Sierrah RS Cossie (Ford Sierra RS Cosworth), ROAD / Hatch',
+    where: 'Test link + &sierrah=1: TEST MODE, pick it in ROAD / Hatch',
+    try: 'Drive it: the 80s turbo hero (~240 km/h, 0-100 ~6.8 s), rear drive, the big wing; '
+      + 'the turbo boost comes late. Crash it - its own parts come off. In the traffic '
+      + 'at its real share (~1 in 59,000).',
+    wrong: 'It looks like another car, is far quicker or slower, snaps round on tarmac, or loses '
+      + 'wrong parts.',
+  },
+  {
     id: 'silica',
     added: '2026-11-23',
     name: 'Car batch 2: the Toyoter Silica GT-Fore (Toyota Celica GT-Four ST205), ROAD / Sports',

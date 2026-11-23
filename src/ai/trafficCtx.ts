@@ -100,6 +100,15 @@ const ESCOURTS = FIX.escourt ? 0.0002 : 0;
 // SORN) - 0.000011, about 1 vehicle in 1.3 million: at its real share it all but never shows;
 // off the rear-drive hatch.
 const SILICAS = FIX.silica ? 0.000011 : 0;
+// ?sierrah: every Sierra RS Cosworth (the three-door not split out), 704 licensed (2026 Q2;
+// howmanyleft.co.uk; ~2,200 more SORN) - 0.00025, ~1 vehicle in 59,000; off the rear-drive hatch.
+const SIERRAHS = FIX.sierrah ? 0.00025 : 0;
+// ?pugoat205: every 205 GTI (the 1.6 and 1.9 not split), ~1,200 licensed (2026 Q2; howmanyleft;
+// ~5,500 more SORN) - 0.00043, ~1 vehicle in 34,000; off the generic hatch.
+const PUGOAT205S = FIX.pugoat205 ? 0.00043 : 0;
+// ?cinq: every R5 GT Turbo, 281 licensed (2026 Q2; howmanyleft; ~1,300 more SORN) - 0.0001, ~1
+// vehicle in 150,000; off the generic hatch.
+const CINQS = FIX.cinq ? 0.0001 : 0;
 // Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
 // buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
 // tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
@@ -137,11 +146,12 @@ const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
 const vanWeight = (part: number) => (VANS - SPRINTAHS) * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
-    - NOVICES - GULFMK2S],
+    - NOVICES - GULFMK2S - PUGOAT205S - CINQS],
   ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS],
   ['mini-fwd', 1.5],
-  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
+  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS - SIERRAHS], ['muscle-rwd', 0.4],
+  ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
   ['defunder-110', DEFUNDERS], ['focust-st', 0.37], ['routemonster', 0.07],
   ['transfit-lwb', vanWeight(VAN_PART.lwb)], ['transfit-swb', vanWeight(VAN_PART.swb)],
@@ -167,6 +177,9 @@ export const VEH: [string, number][] = [
   ...(FIX.gulfmk2 ? [['gulf-mk2', GULFMK2S] as [string, number]] : []),
   ...(FIX.escourt ? [['escourt-rs2000', ESCOURTS] as [string, number]] : []),
   ...(FIX.silica ? [['silica-st205', SILICAS] as [string, number]] : []),
+  ...(FIX.sierrah ? [['sierrah-cossie', SIERRAHS] as [string, number]] : []),
+  ...(FIX.pugoat205 ? [['pugoat-205', PUGOAT205S] as [string, number]] : []),
+  ...(FIX.cinq ? [['cinq-gtturbo', CINQS] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
