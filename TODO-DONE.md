@@ -17,6 +17,21 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## MEASURED AND DROPPED 11-23, THE GLOBAL PERF WINS 2 AND 3 (the owner's direction; never built)
+
+Measured before building (the 20-car Moanaco bench's CPU profile, tools/fieldbench.mjs):
+- PERF 2, ONE GROUND LOOKUP PER WHEEL: the ground step's track lookups are 3.6 % of the step (each
+  already searched near a hint); one a wheel instead of ~14 a car would save ~2.4 %, the shared
+  surface ~1 % - about 3 %, inside the in-game run-to-run spread. And not exact: a slope sample
+  0.3 m off its wheel is on another track segment than the wheel 46-51 % of the time (Moanaco
+  46.3, Thruston 51.1, Brands 50.4, Castle Cum 47.0 %; the segments ~1.5 m), so it would read off
+  the wheel's segment extended. Dropped (the measurably-better rule).
+- PERF 3, A SIMPLER AI DRIVER STEP (exact parts): the driver's 18.5 % is spread thin - the cars
+  round it 8.5 % (carsStep 6.3, gapStep 1.7, the path search 0.8), steering 2.7, pedals 1.6, the
+  grip 0.8; the exact items left (one other-cars list a step, the grip plan per segment) ~1-2 %.
+  Dropped; a 15 Hz traffic read (~4 %, an approximation) held - the AI rework (the owner's crash
+  chains and late avoiding) takes "simplify the driver" instead.
+
 ## PASSED 11-22, PIT STOPS (owner: "Pass, works great"; the box colours and ?pittyretemp passed too)
 
 The default 11-22, the switches ?pitstops and ?pittyretemp deleted (TODO 16 keeps step 3, fuel):
