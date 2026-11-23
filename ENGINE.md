@@ -125,6 +125,18 @@ a stage never into its gap between the stop zone and the run-up, `lapBack`), the
 put-back keeping 1.5 s of its speed clear ahead; the police are not cleared from round the spot
 (`traffic.clearAround(..., true)`: they go only when wrecked or after a bust). Your resets only (the
 AI's own: `game/ai.ts aiReset`). `tools/scratch/_resetback.mjs` tries each mode.
+?resetdriven (`game/drivenspot.ts`): the record a circuit reset goes back from (yours
+`shared.lastOnTrack`, an AI car's `_lastOn`) moves only by driving - it takes the car's place on
+the road (read at the car's own level: never the road below a bridge; none on a bridge's deck in
+the air or at a crossing on the ground) only when that place is no further on round the lap than
+the car has travelled since the record last moved, plus DRIVEN_SLACK_M (8 m). After a cut that is
+not put back (a race's time penalty; a free-practice cut under CUT_RESET) it stays where the car
+left the road and catches up as the car comes round to it; the joker lane (longer than the stretch
+it replaces) is driven, so the record takes up again past it. `drivenFrom` replaces `notAheadOf`:
+the car's own place is taken only when it lies behind the record by no more than it has driven
+since (it backed up) - the short way round once read a cut of near half a lap as "behind".
+`tools/scratch/_resetdriven.mjs`: a cut, resets at each crossing's middle on both legs and at a
+crossing on the ground, a reset on the joker.
 Every reset lands the car still and on its wheels with nothing a crash left pending (`vehicle.ts`
 reset -> `roll.ts clearPendingRoll`: a side impact's queued roll kick, a barrier ride, the air
 time, the trip cell, the tip's pull), and the camera snaps to it on every path

@@ -27,6 +27,16 @@ MARK TRACK.)
 
 ## 2. BEING BUILT
 
+- RESETS NEVER ONTO ROAD NOT DRIVEN (owner 11-23, all tracks: "it then places you on the new bit of
+  track, as if you'd driven there"; "resetting at the crossover places you on a different bit of
+  track"): ?resetdriven (game/drivenspot.ts) - the reset's record moves only by driving, read at the
+  car's level. MEASURED (tools/scratch/_resetdriven.mjs, a race, the reset spot read at the car's
+  level; off -> on): Thruston cut 293 -> 407: reset at 405 -> 288; Nitrous Nook cut 344 -> 938:
+  935 -> 339; Crossover Cross cut 867 -> 271: 270 -> 862 (5 m behind where it left each time);
+  resets at each crossing's middle on both legs, at the jump's ground crossing and on the joker
+  lane: own leg, 4-33 m behind, with and without (the crossover misplacement not reproduced by the
+  tool with the switch off). aifieldcheck 3 levels x 6 AI x 3 laps: all finish, laps the same.
+  Built; awaiting the phone test.
 - BROKEN BRIDGES AT NIGHT (owner 11-23, Snoozuka: "shade on top of tunnels ... the bridges seem
   non-existent or pass through the track"; on itch since ?tunnellamps 11-22): at night a straight
   tunnel's underground stretch had the night's dark put back over it last - a full-dark band over

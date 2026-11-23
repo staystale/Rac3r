@@ -20,6 +20,7 @@ import type { RaceFlow } from '../raceflow.ts';
 import { formationInput, holdSpeed, roadFormationInput } from '../ai/formation.ts';
 import { shared, game, hwLevel } from './state.ts';
 import { firstFree, lapAhead, lapStepBack } from './resetspot.ts';
+import { noteDriven, noteOnRoad, restartDriven } from './drivenspot.ts';
 import type { GameCar, CutRun, FormKeeper } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 
@@ -162,6 +163,8 @@ export function stepStart(dt: number) {
 // Each car's distance round the lap, UNWRAPPED across the line (a car behind the line on the grid
 // starts slightly negative), from the nearest centreline point; ranked.
 export function progressOf(car: GameCar) {
+  // (?resetdriven: the reset's record moved only by driving - game/drivenspot.ts)
+  noteDriven(LEVEL, LEVEL.subtrack!, car);
   // on a bridge over it or in a tunnel under it the car is not on the lap: held where it left -
   // but in the lap's own underpass (a figure of eight) it is on the road below
   if (!onGround(car) && !inTrackUnderpass(car)) return car._prog;
@@ -194,7 +197,7 @@ export function progressOf(car: GameCar) {
   if (trackCut(car, near, delta) === 'reset') return car._prog;
   if (near.dist <= sub.width / 2 && near.seg != null) {
     const point = sub.pts[near.seg];
-    car._lastOn = { dist: along, off: (car.x - point.x) * point.nx + (car.y - point.y) * point.ny };
+    noteOnRoad(car, along, (car.x - point.x) * point.nx + (car.y - point.y) * point.ny);
   }
   car._prog += delta;
   car._lastQ = along;
@@ -260,6 +263,7 @@ export function putBackCut(car: GameCar, cut: CutRun) {
   car._prog = dist === cut.q || cut.prog === undefined ? cut.prog
     : cut.prog + lapAhead(sub, cut.q!, dist);
   car._lastQ = dist;
+  restartDriven(car, dist, 0);
   if (car === game.car) {
     shared.lastOnTrack = { dist, off: 0 };
     if (shared.renderer && shared.renderer.snap) shared.renderer.snap(car);

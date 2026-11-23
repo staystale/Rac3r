@@ -20,7 +20,8 @@ import { LEVEL } from '../world/state.ts';
 import { onTrack } from '../world/tyrewall.ts';
 import { trackSpotOf } from '../world/trackunder.ts';
 import { sameLevel } from '../world/crossinggeo.ts';
-import { FREE_STEP_M, ROLL_CLEAR_S, firstFree, lapStepBack, notAheadOf } from './resetspot.ts';
+import { FREE_STEP_M, ROLL_CLEAR_S, firstFree, lapStepBack } from './resetspot.ts';
+import { drivenFrom } from './drivenspot.ts';
 import { roadFrame, roadPose, roadSpan } from '../highway.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
 import type { SpotBody } from './resetspot.ts';
@@ -186,7 +187,7 @@ export function behindRecord(sub: Subtrack, car: GameCar): { dist: number; off: 
     if (!point) return null;
     rec = { dist: point.dist, off: (car.x - point.x) * point.nx + (car.y - point.y) * point.ny };
   }
-  return notAheadOf(sub, rec, car);
+  return drivenFrom(LEVEL, sub, rec, car);
 }
 
 /**

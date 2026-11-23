@@ -1,0 +1,132 @@
+// game/drivenspot.ts - THE RESET'S RECORD, ONLY WHERE THE CAR HAS DRIVEN (?resetdriven; owner
+// 11-23: "the reset system gets confused ... if you somehow cut ahead without getting reset: it
+// then places you on the new bit of track"; "resetting at the crossover places you on a different
+// bit of track"). A reset goes back to the car's record of where it was last on the road (the
+// player's shared.lastOnTrack, an AI car's _lastOn); it was set from wherever the car was on the
+// road - after a cut, the bit it cut to; on a bridge, the road below. Now the record only moves by
+// driving: it takes the car's place on the road only when that place is no further on round the
+// lap than the car has driven since the record last moved (and DRIVEN_SLACK_M) - so after a cut
+// it stays where the car left the road, catching up when the car comes round to it again - and
+// the place is read at the car's own level (never the road below a bridge; none on a bridge or at
+// a crossing on the ground, world/gradecross.ts: the record waits, the driving counted, and
+// takes up past it).
+import { lapAhead, notAheadOf } from './resetspot.ts';
+import { queriesAt, querySubtrack } from '../world/tyrewall.ts';
+import { inTrackUnderpass, queryLevelOf } from '../world/trackunder.ts';
+import { onGround } from '../world/crossinggeo.ts';
+import { atGradeCrossing } from '../world/gradecross.ts';
+import { FIX } from '../core/fixes.ts';
+import type { Level, Subtrack } from '../world/types.ts';
+
+// m: how much further round the lap than the car has driven a place on the road may lie and still
+// be taken (a car on the road's other side, the centre line's own bends)
+const DRIVEN_SLACK_M = 8;
+
+/** A car's record: where it was last on the road it drove to, and what it has driven since. */
+export interface DrivenRecord { dist: number; off: number; sinceM: number; x: number; y: number }
+
+/** What the record is kept on. */
+interface DrivenCar { x: number; y: number; crossing?: number; _driven?: DrivenRecord | null;
+  _lastOn?: { dist: number; off: number } }
+
+/**
+ * The car's place on the road as the record reads it: at its own level, on the road (within half
+ * its width), none on a bridge or tunnel off the lap or at a crossing on the ground.
+ * @param level the level
+ * @param sub its road
+ * @param car the car
+ * @returns its road distance and offset (+ the left), m, or null
+ */
+function placeOnRoad(level: Level, sub: Subtrack, car: DrivenCar) {
+  if (!onGround(car) && !inTrackUnderpass(car)) return null;
+  if (atGradeCrossing(level, car.x, car.y)) return null;
+  const was = queriesAt(queryLevelOf(car));
+  const hit = querySubtrack(sub, car.x, car.y);
+  queriesAt(was);
+  if (!(hit.dist <= sub.width / 2)) return null;
+  return { dist: hit.trackDist, off: hit.side === 'left' ? hit.dist : -hit.dist };
+}
+
+/**
+ * Steps a car's record: the distance it has driven counted, and its place on the road taken
+ * when it lies no further on than that.
+ * @param level the level
+ * @param sub its road
+ * @param car the car
+ * @returns the record (null until the car is first on the road)
+ */
+export function stepDriven(level: Level, sub: Subtrack, car: DrivenCar): DrivenRecord | null {
+  const rec = car._driven, place = placeOnRoad(level, sub, car);
+  if (!rec) {
+    if (place) car._driven = { ...place, sinceM: 0, x: car.x, y: car.y };
+    return car._driven ?? null;
+  }
+  rec.sinceM += Math.hypot(car.x - rec.x, car.y - rec.y);
+  rec.x = car.x;
+  rec.y = car.y;
+  if (!place) return rec;
+  const ahead = lapAhead(sub, rec.dist, place.dist);
+  if (ahead < 0 || ahead > rec.sinceM + DRIVEN_SLACK_M) return rec;
+  rec.dist = place.dist;
+  rec.off = place.off;
+  rec.sinceM = 0;
+  return rec;
+}
+
+/**
+ * Sets a car's record where it was put down (a reset, a put-back): driven from there
+ * (?resetdriven; nothing without it).
+ * @param car the car
+ * @param dist its road distance, m
+ * @param off its offset from the centre line, m
+ */
+export function restartDriven(car: DrivenCar, dist: number, off: number) {
+  if (FIX.resetdriven) car._driven = { dist, off, sinceM: 0, x: car.x, y: car.y };
+}
+
+/**
+ * Steps a car's record and gives it as the car's last place on the road (?resetdriven; nothing
+ * without it): game/order.ts progressOf, every car.
+ * @param level the level
+ * @param sub its road
+ * @param car the car
+ */
+export function noteDriven(level: Level, sub: Subtrack, car: DrivenCar) {
+  if (!FIX.resetdriven) return;
+  const rec = stepDriven(level, sub, car);
+  if (rec) car._lastOn = { dist: rec.dist, off: rec.off };
+}
+
+/**
+ * A car's last place on the road read from its lap query (without ?resetdriven; with it the
+ * record does: noteDriven).
+ * @param car the car
+ * @param dist its road distance, m
+ * @param off its offset, m
+ */
+export function noteOnRoad(car: DrivenCar, dist: number, off: number) {
+  if (!FIX.resetdriven) car._lastOn = { dist, off };
+}
+
+/**
+ * Where a reset goes back from: the record, never ahead of the car. Without ?resetdriven (or no
+ * driven record yet) game/resetspot.ts notAheadOf - the car's nearest place on the road when the
+ * record is the short way round ahead of it, which after a cut of near half a lap is the bit it
+ * cut to. With it the record only ever moved by driving, so it is never ahead of the car; the car's
+ * own place (read at its level) is taken only when it lies behind the record by no more than the
+ * car has driven since (it backed up, or slid back off it).
+ * @param level the level
+ * @param sub the road
+ * @param rec the record
+ * @param car the car
+ * @returns road distance and offset, m
+ */
+export function drivenFrom(level: Level, sub: Subtrack, rec: { dist: number; off: number },
+  car: DrivenCar): { dist: number; off: number } {
+  const driven = car._driven;
+  if (!FIX.resetdriven || !driven) return notAheadOf(sub, rec, car);
+  const place = placeOnRoad(level, sub, car);
+  if (!place) return rec;
+  const back = lapAhead(sub, place.dist, rec.dist);
+  return back > 0 && back <= driven.sinceM + DRIVEN_SLACK_M ? place : rec;
+}
