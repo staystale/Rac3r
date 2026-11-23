@@ -50,6 +50,9 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'strange-l322': { third: '#c9ccd4' },
   'saxo-vtr': { third: '#16181d' },
   'seat-ibiza': { third: '#16181d' },
+  'fiester-mk7': { third: '#16181d' },
+  'coarsa-c': { third: '#16181d' },
+  'pollo-6r': { third: '#16181d' },
   'tesla-m3': { third: '#16181d' },
   ts010: { third: '#16181d' },
   'rebelion-r13': { third: '#c8342a' },
@@ -108,6 +111,9 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'strange-l322': { wF: 0.255, wR: 0.255, dia: 0.763, rim: 0.483 },   // EST 255/55 R19
   'saxo-vtr': { wF: 0.185, wR: 0.185, dia: 0.559, rim: 0.356 },   // 185/55 R14
   'seat-ibiza': { wF: 0.185, wR: 0.185, dia: 0.603, rim: 0.381 },   // EST 185/60 R15
+  'fiester-mk7': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // EST 195/50 R15
+  'coarsa-c': { wF: 0.175, wR: 0.175, dia: 0.583, rim: 0.356 },   // EST 175/65 R14
+  'pollo-6r': { wF: 0.175, wR: 0.175, dia: 0.601, rim: 0.356 },   // EST 175/70 R14
   'tesla-m3': { wF: 0.235, wR: 0.235, dia: 0.669, rim: 0.457 },   // EST 235/45 R18
   'cleo-rs200': { wF: 0.215, wR: 0.215, dia: 0.625, rim: 0.432 },   // 215/45 R17
   ts010: { wF: 0.29, wR: 0.355, dia: 0.71, rim: 0.457 },   // EST 290/640-17, 355/710-18

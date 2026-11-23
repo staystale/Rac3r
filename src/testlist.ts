@@ -13,6 +13,36 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'pollo',
+    added: '2026-11-22',
+    name: 'Car batch 1: the Folksvagon Pollo (Volkswagen Polo Mk5 6R 1.2), ROAD / Hatch',
+    where: 'Test link + &pollo=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
+    try: 'Drive it: a very slow 60 PS three-cylinder hatch (157 km/h, 0-100 ~16 s); crash it - '
+      + 'its own parts come off. On the highway Pollos show in the traffic (~1 car in 45).',
+    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
+      + 'up in the traffic.',
+  },
+  {
+    id: 'coarsa',
+    added: '2026-11-22',
+    name: 'Car batch 1: the Vaxhaul Coarsa (Vauxhall Corsa C 1.2 16V), ROAD / Hatch',
+    where: 'Test link + &coarsa=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
+    try: 'Drive it: a slow everyday 75 PS hatch (~171 km/h, 0-100 ~12 s); crash it - its own '
+      + 'parts come off. On the highway Coarsas are common in the traffic (~1 car in 28).',
+    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
+      + 'up in the traffic.',
+  },
+  {
+    id: 'fiester7',
+    added: '2026-11-22',
+    name: 'Car batch 1: the Fjord Fiester (Ford Fiesta Mk7 1.25), ROAD / Hatch',
+    where: 'Test link + &fiester7=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
+    try: 'Drive it: a slow everyday 82 PS hatch (168 km/h, 0-100 ~13 s); crash it - its own '
+      + 'parts come off. On the highway Fiesters are common in the traffic (~1 car in 26).',
+    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
+      + 'up in the traffic.',
+  },
+  {
     id: 'fuel',
     added: '2026-11-22',
     name: 'Fuel (pit stops step 3): use, weight, REFUEL, the gauge, the AI refuelling',

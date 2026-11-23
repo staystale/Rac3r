@@ -4,6 +4,7 @@
 import type { HighwayLevel, TrafficCar, TrafficVehicle } from "./types.ts";
 import type { PoliceOrders } from "./trafficPolice.ts";
 import { CLOCK, calendarAt } from '../world/clock.ts';
+import { FIX } from '../core/fixes.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -34,6 +35,17 @@ const IBIZAS = 0.074;
 // The A4 the same way (every A4): ~226,700 licensed (2025 Q4, DVLA via stillontheroad.co.uk) -
 // 0.67 %, 0.082 - about 1 car in 150.
 const AUDI_A4S = 0.082;
+// ?fiester7: the Fiester stands for every Fiesta, ~1.3 M licensed (EST: DVLA 2025 via
+// howmanyleft.co.uk / stillontheroad.co.uk, to be read when it passes) - 3.8 %, 0.47 - about 1 car
+// in 26; its weight comes off the generic hatch (owner 11-22: the road keeps its real proportions,
+// the real model taking its share).
+const FIESTERS = FIX.fiester7 ? 0.47 : 0;
+// ?coarsa: the Coarsa stands for every Corsa, ~1.2 M licensed (EST, DVLA to be read) - 3.5 %,
+// 0.43 - about 1 car in 28; off the generic hatch as the Fiester's.
+const COARSAS = FIX.coarsa ? 0.43 : 0;
+// ?pollo: the Pollo stands for every Polo, ~0.75 M licensed (EST, DVLA to be read) - 2.2 %,
+// 0.27 - about 1 car in 45; off the generic hatch as the Fiester's.
+const POLLOS = FIX.pollo ? 0.27 : 0;
 // The school bus: rare (an American bus on British roads - owner: "rare"), 0.02 (EST: ~1 in 700
 // of the traffic), and only on the school runs (SCHOOL_RUNS, the game's clock: world/clock.ts).
 const SCHOOL_BUSES = 0.02;
@@ -65,7 +77,8 @@ const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
 /** One Transit's weight: its part (of 100) of the vans' VANS. */
 const vanWeight = (part: number) => VANS * part / 100;
 export const VEH: [string, number][] = [
-  ['hatch-fwd', 3], ['saloon-rwd', 3], ['estate-4x4', 2.5], ['mini-fwd', 1.5],
+  ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS], ['saloon-rwd', 3], ['estate-4x4', 2.5],
+  ['mini-fwd', 1.5],
   ['hatch-rwd', 1], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
   ['defunder-110', DEFUNDERS], ['focust-st', 0.37], ['routemonster', 0.07],
@@ -73,6 +86,9 @@ export const VEH: [string, number][] = [
   ['transfit-custom', vanWeight(VAN_PART.custom)],
   ['strange-l322', STRANGE_ROVERS],
   ...RARE, ['tesla-m3', TESLAS], ['seat-ibiza', IBIZAS], ['ordi-a4', AUDI_A4S],
+  ...(FIX.fiester7 ? [['fiester-mk7', FIESTERS] as [string, number]] : []),
+  ...(FIX.coarsa ? [['coarsa-c', COARSAS] as [string, number]] : []),
+  ...(FIX.pollo ? [['pollo-6r', POLLOS] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

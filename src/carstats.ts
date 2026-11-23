@@ -476,6 +476,46 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": true
     }
   },
+  // (measured alone: tools/carstats.mjs fiester-mk7 with FIESTER7=1, behind its switch - wA99, the
+  // PC; real 168 km/h, 0-100 13.3 s)
+  "fiester-mk7": {
+    "topKph": 166,
+    "zeroTo100": 13.6,
+    "brake100": 42.1,
+    "gripG": 1.01,
+    "massKg": 1055,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": false
+    }
+  },
+  // (measured alone: tools/carstats.mjs coarsa-c with COARSA=1; real 171 km/h, 0-62 12.0 s)
+  "coarsa-c": {
+    "topKph": 171,
+    "zeroTo100": 12.8,
+    "brake100": 43.3,
+    "gripG": 1.01,
+    "massKg": 999,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": false
+    }
+  },
+  // (measured alone: tools/carstats.mjs pollo-6r with POLLO=1; real 157 km/h, 0-100 16.1 s)
+  "pollo-6r": {
+    "topKph": 156,
+    "zeroTo100": 15.8,
+    "brake100": 43.5,
+    "gripG": 0.99,
+    "massKg": 1067,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": false
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

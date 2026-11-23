@@ -81,6 +81,12 @@ const REAL_SIZE: Record<string, RealSize> = {
   'saxo-vtr': { len: 3.718, wid: 1.62, lf: 0.906, lr: 1.479, trackWidth: 1.36 },
   // Ibiza Mk4: 4.052 x 1.693, wheelbase 2.469, track 1.465 / 1.457; 61 / 39 EST
   'seat-ibiza': { len: 4.052, wid: 1.693, lf: 0.963, lr: 1.506, trackWidth: 1.46 },
+  // Fiesta Mk7 5-door: 3.950 x 1.722, wheelbase 2.489; 61 / 39 and the track EST
+  'fiester-mk7': { len: 3.95, wid: 1.722, lf: 0.971, lr: 1.518, trackWidth: 1.47 },
+  // Corsa C 5-door: 3.817 x 1.646, wheelbase 2.491 (EST from memory); 62 / 38 and the track EST
+  'coarsa-c': { len: 3.817, wid: 1.646, lf: 0.947, lr: 1.544, trackWidth: 1.42 },
+  // Polo 6R 5-door: 3.970 x 1.682, wheelbase 2.470 (EST from memory); 62 / 38 and the track EST
+  'pollo-6r': { len: 3.97, wid: 1.682, lf: 0.939, lr: 1.531, trackWidth: 1.45 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },
