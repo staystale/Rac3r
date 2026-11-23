@@ -41,8 +41,8 @@ wide pane, each row on one line, CONFIRM & GO and CANCEL side by side - MEASURED
 ~1.5 screens at 844x390); the PIT LIMITER light placed between the minimap and the right column
 (portrait: it had run over the FPS strip); the garage rows' tyre-brand banners turned the right
 way up where a row is laid right to left (KUM TYRES read "SERYT MUK": Brands GP and Indy,
-Snotterton and Oulton Pork, every layout). The proof: wA98 (old round218 with pitfit=1 vs new
-plain: simhash; renderhash on brands-snatch, snotterton, oultonpork).
+Snotterton and Oulton Pork, every layout). The proof (wA98, PC): old 3163fd73 with pitfit=1 vs new
+25f127fb plain - simhash SAME; renderhash SAME on brands-snatch, snotterton and oultonpork.
 
 ## PASSED 11-22, OLD WOBBLY (owner: passed on the phone, round211/212)
 
