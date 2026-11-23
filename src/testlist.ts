@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'aipedals',
+    added: '2026-11-23',
+    name: 'AI rework D: one foot on the pedals - no more brake / throttle dabbing',
+    where: 'Test link + &aipedals=1 (with &aispeed=1&aiexit=1 too): a race VS AI, any circuit; '
+      + 'the F1 field at Thruston shows it most',
+    try: 'Follow the AI into corners and along the straights: the brake lights come on once per '
+      + 'corner and stay on, not flickering; they hold their speed mid-corner without dabbing.',
+    wrong: 'Brake lights flickering on the straights or mid-corner, AI coasting slower than '
+      + 'before, or more cars going off.',
+  },
+  {
     id: 'escourt',
     added: '2026-11-23',
     name: 'Car batch 2: the Fjord Escourt RS2000 (Ford Escort Mk2 RS2000), ROAD / Saloon',

@@ -220,6 +220,9 @@ export const FIX = {
   // THE AI REWORK, C: the throttle opened as the wheel unwinds, within the grip circle that is
   // left (ai/exitthrottle.ts)
   aiexit: atLoad('aiexit'),
+  // THE AI REWORK, D: one foot on the pedals - the brake, when pressed, wins; off it, the throttle
+  // waits until the car is under the speed it wants (ai/onefoot.ts)
+  aipedals: atLoad('aipedals'),
   // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
   // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
   pitmouth: atLoad('pitmouth'),

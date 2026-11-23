@@ -6,6 +6,7 @@ import type { AiCar } from "./types.ts";
 import type { RejoinAim } from "./rejoin.ts";
 import { footThrottle } from "./driverFoot.ts";
 import { exitThrottle } from "./exitthrottle.ts";
+import { oneFoot } from "./onefoot.ts";
 import { spinSteer } from "./driverSlide.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { FIX } from "../core/fixes.ts";
@@ -183,6 +184,8 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   }
   let { throttle, brake } = pedals(drv, speed, targetSpeed, thrForce, slide, looseUnder,
     followCap <= targetSpeed + 0.01);
+  // (?aipedals: one foot - the brake wins, the throttle waits - ai/onefoot.ts)
+  ({ throttle, brake } = oneFoot(state, { throttle, brake }, speed, targetSpeed));
   // the foot feathers the wheelspin (by skill; held near the peak on grippy ground)
   throttle = footThrottle(drv, car, speed, throttle, dt, drifting || thrForce);
   // (?aiexit: within the grip circle the turn leaves - ai/exitthrottle.ts)
