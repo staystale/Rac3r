@@ -78,7 +78,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "rally-4x4": {
     "topKph": 234,
     "zeroTo100": 3.1,
-    "brake100": 47.8,
+    "brake100": 33.5,
     "gripG": 1.33,
     "massKg": 1090,
     "drive": "4WD",
@@ -87,7 +87,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "track-rwd": {
     "topKph": 347,
     "zeroTo100": 2.8,
-    "brake100": 32.3,
+    "brake100": 25,
     "gripG": 1.83,
     "massKg": 798,
     "drive": "RWD",
@@ -96,7 +96,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "naffcar": {
     "topKph": 320,
     "zeroTo100": 3.2,
-    "brake100": 38.6,
+    "brake100": 28.3,
     "gripG": 1.54,
     "massKg": 1542,
     "drive": "RWD",
@@ -105,7 +105,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "tractor": {
     "topKph": 70,
     "zeroTo100": null,
-    "brake100": 59.1,
+    "brake100": 45.8,
     "gripG": 0.94,
     "massKg": 11400,
     "drive": "4WD",
@@ -114,7 +114,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "mini-fwd": {
     "topKph": 165,
     "zeroTo100": 9.7,
-    "brake100": 58.8,
+    "brake100": 42.6,
     "gripG": 1.09,
     "massKg": 650,
     "drive": "FWD",
@@ -138,7 +138,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "mikra-r1": {
     "topKph": 194,
     "zeroTo100": 8.1,
-    "brake100": 54.4,
+    "brake100": 39.2,
     "gripG": 1.21,
     "massKg": 980,
     "drive": "FWD",
@@ -150,7 +150,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "kit-2l": {
     "topKph": 217,
     "zeroTo100": 4.9,
-    "brake100": 49.1,
+    "brake100": 36.1,
     "gripG": 1.32,
     "massKg": 960,
     "drive": "FWD",
@@ -162,7 +162,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "rx-super": {
     "topKph": 224,
     "zeroTo100": 2.7,
-    "brake100": 46.5,
+    "brake100": 33.9,
     "gripG": 1.38,
     "massKg": 1300,
     "drive": "4WD",
@@ -174,7 +174,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "banger-f2": {
     "topKph": 186,
     "zeroTo100": 6.2,
-    "brake100": 52.2,
+    "brake100": 37.2,
     "gripG": 1.22,
     "massKg": 1150,
     "drive": "RWD",
@@ -186,7 +186,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "grass-special": {
     "topKph": 179,
     "zeroTo100": 3.9,
-    "brake100": 48.1,
+    "brake100": 43.3,
     "gripG": 1.25,
     "massKg": 650,
     "drive": "RWD",
@@ -198,7 +198,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "drift-s13": {
     "topKph": 254,
     "zeroTo100": 5.8,
-    "brake100": 51.7,
+    "brake100": 37.3,
     "gripG": 1.21,
     "massKg": 1220,
     "drive": "RWD",
@@ -210,7 +210,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "f2-rwd": {
     "topKph": 315,
     "zeroTo100": 3,
-    "brake100": 31.1,
+    "brake100": 25,
     "gripG": 1.78,
     "massKg": 755,
     "drive": "RWD",
@@ -233,7 +233,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "seven-420r": {
     "topKph": 224,
     "zeroTo100": 4.2,
-    "brake100": 51.1,
+    "brake100": 38.9,
     "gripG": 1.23,
     "massKg": 560,
     "drive": "RWD",
@@ -259,7 +259,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "effing-tt": {
     "topKph": 237,
     "zeroTo100": 6.5,
-    "brake100": 66.1,
+    "brake100": 46.2,
     "gripG": 1,
     "massKg": 2500,
     "drive": "RWD",
@@ -272,7 +272,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "civvic-btcc": {
     "topKph": 249,
     "zeroTo100": 4.7,
-    "brake100": 46.5,
+    "brake100": 33.3,
     "gripG": 1.39,
     "massKg": 1280,
     "drive": "FWD",
@@ -311,7 +311,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "cleo-cup": {
     "topKph": 212,
     "zeroTo100": 6.7,
-    "brake100": 48.6,
+    "brake100": 34.8,
     "gripG": 1.33,
     "massKg": 1140,
     "drive": "FWD",
@@ -363,7 +363,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "ts010": {
     "topKph": 344,
     "zeroTo100": 3,
-    "brake100": 33,
+    "brake100": 29.4,
     "gripG": 1.65,
     "massKg": 830,
     "drive": "RWD",
@@ -376,7 +376,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "routemonster": {
     "topKph": 68,
     "zeroTo100": null,
-    "brake100": 79.3,
+    "brake100": 59.1,
     "gripG": 0.74,
     "massKg": 7470,
     "drive": "RWD",
@@ -389,7 +389,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "saxo-kit": {
     "topKph": 215,
     "zeroTo100": 5.9,
-    "brake100": 49.3,
+    "brake100": 36.5,
     "gripG": 1.33,
     "massKg": 950,
     "drive": "FWD",
@@ -454,7 +454,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "toyoter-corolla": {
     "topKph": 249,
     "zeroTo100": 4.5,
-    "brake100": 46.6,
+    "brake100": 33.4,
     "gripG": 1.39,
     "massKg": 1280,
     "drive": "FWD",
@@ -467,7 +467,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "rebelion-r13": {
     "topKph": 343,
     "zeroTo100": 2.7,
-    "brake100": 35.7,
+    "brake100": 27.2,
     "gripG": 1.64,
     "massKg": 908,
     "drive": "RWD",
@@ -611,7 +611,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "mxfiver-na": {
     "topKph": 189,
     "zeroTo100": 9.3,
-    "brake100": 62.7,
+    "brake100": 44.1,
     "gripG": 1.05,
     "massKg": 955,
     "drive": "RWD",
@@ -676,7 +676,7 @@ export const CAR_STATS: Record<string, CarStat> = {
   "bmv-e36peak": {
     "topKph": 268,
     "zeroTo100": 3.5,
-    "brake100": 38,
+    "brake100": 28.8,
     "gripG": 1.54,
     "massKg": 1280,
     "drive": "RWD",

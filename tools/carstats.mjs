@@ -29,9 +29,17 @@ function measureCar(id) {
       if (l.t.vLong >= 27.78) { if (t100 === null || tl < t100) t100 = tl; break; }
     }
   }
-  // 100-0 km/h with its own aids as fitted
-  c = makeCar(id); reset(c, 0, 0, 0); c.tyreT = [85, 85, 85, 85]; c.vx = 27.78; c.gear = 3; let d = 0;
-  for (let k = 0; k < 120 * 10 && (c.t.vLong > 0.3 || k < 10); k++) { c.surface = SURFACES.tarmac; step(c, { steer: 0, throttle: 0, brake: 1, handbrake: 0 }, PHYSICS_STEP_SECONDS); d += Math.max(0, c.t.vLong) * PHYSICS_STEP_SECONDS; }
+  // 100-0 km/h with its own aids as fitted. A car without ABS is braked as a road test brakes it:
+  // at the threshold - the best of a held pedal from 0.3 to 1.0 (a full pedal locks its wheels and
+  // slides; MEASURED 11-23: the MX-Fiver 70.5 m at a full pedal, 49 m just short of locking)
+  const stopAt = (pedal) => {
+    const car = makeCar(id); reset(car, 0, 0, 0); car.tyreT = [85, 85, 85, 85]; car.vx = 27.78; car.gear = 3;
+    let dist = 0;
+    for (let k = 0; k < 120 * 10 && (car.t.vLong > 0.3 || k < 10); k++) { car.surface = SURFACES.tarmac; step(car, { steer: 0, throttle: 0, brake: pedal, handbrake: 0 }, PHYSICS_STEP_SECONDS); dist += Math.max(0, car.t.vLong) * PHYSICS_STEP_SECONDS; }
+    return dist;
+  };
+  let d = stopAt(1);
+  if (!(s.aids && s.aids.abs)) for (let pedal = 0.3; pedal < 1; pedal += 0.02) d = Math.min(d, stopAt(pedal));
   // grip: best steady lateral g at 60 km/h on tarmac, steer swept
   let g = 0;
   for (let st = 0.02; st <= 0.5; st += 0.02) {
