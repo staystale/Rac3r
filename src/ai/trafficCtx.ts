@@ -58,6 +58,9 @@ const YAWRISES = FIX.yawris ? 0.16 : 0;
 // ?pugoat106: the Pugoat stands for every 106, ~6,000 licensed (EST, DVLA to be read) - 0.018 %,
 // 0.002 - about 1 car in 5,700, rare as the Saxo; off the generic hatch.
 const PUGOATS = FIX.pugoat106 ? 0.002 : 0;
+// ?sportsage: the Sportsage stands for every Sportage, ~0.45 M licensed (EST, DVLA to be read) -
+// 1.3 %, 0.16 - about 1 car in 75; off the generic estate as the Cashcow's.
+const SPORTSAGES = FIX.sportsage ? 0.16 : 0;
 // The school bus: rare (an American bus on British roads - owner: "rare"), 0.02 (EST: ~1 in 700
 // of the traffic), and only on the school runs (SCHOOL_RUNS, the game's clock: world/clock.ts).
 const SCHOOL_BUSES = 0.02;
@@ -91,7 +94,7 @@ const vanWeight = (part: number) => VANS * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS],
   ['saloon-rwd', 3],
-  ['estate-4x4', 2.5 - CASHCOWS],
+  ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES],
   ['mini-fwd', 1.5],
   ['hatch-rwd', 1], ['muscle-rwd', 0.4], ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
@@ -107,6 +110,7 @@ export const VEH: [string, number][] = [
   ...(FIX.cashcow ? [['cashcow-j11', CASHCOWS] as [string, number]] : []),
   ...(FIX.yawris ? [['yawris-xp90', YAWRISES] as [string, number]] : []),
   ...(FIX.pugoat106 ? [['pugoat-106', PUGOATS] as [string, number]] : []),
+  ...(FIX.sportsage ? [['sportsage-ql', SPORTSAGES] as [string, number]] : []),
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

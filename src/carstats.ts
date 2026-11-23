@@ -568,6 +568,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs sportsage-ql with SPORTSAGE=1; real 182 km/h, 0-100 11.5 s)
+  "sportsage-ql": {
+    "topKph": 181,
+    "zeroTo100": 11.6,
+    "brake100": 42.6,
+    "gripG": 1.02,
+    "massKg": 1360,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": true
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

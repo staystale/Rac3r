@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'sportsage',
+    added: '2026-11-23',
+    name: 'Car batch 1: the Kiya Sportsage (Kia Sportage QL 1.6 GDi), ROAD / SUV',
+    where: 'Test link + &sportsage=1: TEST MODE, pick it in ROAD / SUV; the highway (traffic)',
+    try: 'Drive it: a petrol SUV, revvy, tall (182 km/h, 0-100 ~11.5 s); crash it - its own parts '
+      + 'come off. In the traffic now and then (~1 car in 75).',
+    wrong: 'It looks like another car, is far quicker or slower, loses wrong parts, or never shows '
+      + 'up in the traffic.',
+  },
+  {
     id: 'pugoat106',
     added: '2026-11-23',
     name: 'Car batch 1: the Pugoat 106 (Peugeot 106 phase 2 1.1), ROAD / Hatch',

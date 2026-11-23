@@ -544,6 +544,78 @@ function paintPugoat106(spr: SpriteCtx): void {
   block(-1, 5, 1, 2, CHR);
 }
 
+/**
+ * The Sportsage QL's glasshouse: the raked tailgate glass, the tall roof (the second colour) with
+ * its rails, the side glass, the screen, the body-coloured mirrors.
+ * @param spr the painting context
+ */
+function sportsageCabin(spr: SpriteCtx): void {
+  const { mid, roof2, light, block, along } = spr;
+  const rearFrom = along(0.06), roofFrom = along(0.15), roofTo = along(0.53),
+    screenTo = along(0.66), cabinHalf = Math.round(mid * 0.72);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 3 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  for (const y of [mid - cabinHalf + 1, mid + cabinHalf - 1])
+    block(roofFrom + 1, y, roofTo - roofFrom - 2, 1, INK);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.25);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, light);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, light);
+}
+
+/**
+ * KIYA SPORTSAGE (Kia Sportage QL, 2016-21, the 1.6 GDi 2WD): the SUV's plan (the Cashcow's
+ * crossover shape), the black arch cladding, its shoulder line lit along the flanks, the raked
+ * tailgate glass, the tall roof with its black rails, the screen, the bonnet's creases, the
+ * headlamps set far back up the wings (to the screen's foot: the QL's own look), the tiger-nose
+ * grille at the nose, the four "ice cube" fog lamps in each front corner, the thin tail lamps;
+ * shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintSportsage(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * cashcowPlan(x / (len - 1)));
+  for (const [from, until] of [[0.06, 0.26], [0.67, 0.87]]) {
+    block(along(from), 0, along(until - from), 1, INK);
+    block(along(from), wid - 1, along(until - from), 1, INK);
+  }
+  block(along(0.04), 3, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 4, along(0.9), 1, SHADE);
+  sportsageCabin(spr);
+  for (const y of [mid - 5, mid + 4]) {
+    block(along(0.7), y, along(0.2), 1, SHINE);
+    block(along(0.7), y + 1, along(0.2), 1, SHADE_SOFT);
+  }
+  // the headlamps far back up the wings
+  for (const y of [2, wid - 4]) block(along(0.8), y, along(0.08), 2, HEAD);
+  // the tiger-nose grille, its badge, the ice-cube fog lamps
+  block(len - 2, mid - 4, 2, 9, INK);
+  block(len - 1, mid - 3, 1, 7, MESH);
+  block(len - 2, mid, 1, 1, CHR);
+  for (const y of [2, wid - 4]) {
+    block(len - 2, y, 1, 1, '#ffffff');
+    block(len - 2, y + 2, 1, 1, '#ffffff');
+  }
+  for (const share of [0.44, 0.6]) {
+    block(along(share), 2, 1, 2, INK);
+    block(along(share), wid - 4, 1, 2, INK);
+  }
+  for (const y of [1, wid - 4]) block(0, y, 2, 3, TAIL);
+  block(0, 4, 1, wid - 8, TAIL);
+  block(-1, 6, 1, 2, CHR);
+}
+
 /** Batch 1's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['fiester-mk7', { paint: paintFiester, bare: true }],
@@ -553,4 +625,5 @@ export const NEW_LOOKS_4: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['cashcow-j11', { paint: paintCashcow, bare: true }],
   ['yawris-xp90', { paint: paintYawris, bare: true }],
   ['pugoat-106', { paint: paintPugoat106, bare: true }],
+  ['sportsage-ql', { paint: paintSportsage, bare: true }],
 ];

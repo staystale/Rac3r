@@ -178,8 +178,32 @@ const PUGOAT106: RosterRow = {
   paint: '#a3152a', trim: '#851122', glass: '#2a2f38', rim: '#b9bdc4',
 };
 
+// Kia Sportage QL (2016-21) 1.6 GDi 132 PS 2WD, six-speed manual (auto-data.net, autodata1, ADAC):
+// the 1.6 GDi four across the front, 97 kW at 6,300, 161 Nm at 4,850, FWD; 182 km/h, 0-100 11.5 s;
+// 4,480 x 1,855, wheelbase 2,670. Conflicting: the kerb weight (1,322-1,396 kg by trim, 2016-18;
+// the facelift 1,415-1,543: 1,360 EST, the first range's middle). EST: the 6,700 limit, the ratios
+// and final drive, 225/60 R17, Cd 0.33 x 2.55 m^2, 60 / 40, the CG and ride height (an SUV's), the
+// tyres, the springs; ESP fitted. MEASURED (tools/carstats.mjs): 181 km/h, 0-100 11.6 s.
+const SPORTSAGE: RosterRow = {
+  id: 'sportsage-ql', name: 'Kiya Sportsage', kind: 'sportsage', cls: 'road', sub: 'SUV',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.63, rideH: 0.19, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1360, lf: 1.068, lr: 1.602, len: 4.48, wid: 1.855, trackWidth: 1.6,
+  tyreWidth: 0.225, wheelR: tyreR(225, 60, 17),
+  drive: 1.0, brakeBiasF: 0.65, caF: 94000, caR: 89000, mu: 1.1,
+  curve: realCurve({ idle: 800, low: 0.65, nm: 161, nmFrom: 4000, nmTo: 5200,
+    kw: 97, kwAt: 6300, redline: 6700 }),
+  redline: 6700, upshiftRpm: 6400, downshiftRpm: 2500, idleRpm: 800,
+  gears: [3.769, 2.045, 1.27, 0.964, 0.774, 0.652], finalDrive: 4.4,
+  dragC: dragOf(0.33, 2.55), susF: 1.25, susZ: 0.42,
+  // Sparkling Silver, the roof in the paint's darker grey, black details, silver wheels
+  paint: '#b9bdc4', trim: '#9ea3ab', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 1's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH1_CARS: RosterRow[] = [...(FIX.fiester7 ? [FIESTER] : []),
   ...(FIX.coarsa ? [COARSA] : []), ...(FIX.pollo ? [POLLO] : []),
   ...(FIX.ashtray ? [ASHTRAY] : []), ...(FIX.cashcow ? [CASHCOW] : []),
-  ...(FIX.yawris ? [YAWRIS] : []), ...(FIX.pugoat106 ? [PUGOAT106] : [])];
+  ...(FIX.yawris ? [YAWRIS] : []), ...(FIX.pugoat106 ? [PUGOAT106] : []),
+  ...(FIX.sportsage ? [SPORTSAGE] : [])];

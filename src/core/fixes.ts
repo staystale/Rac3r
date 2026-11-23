@@ -133,4 +133,7 @@ export const FIX = {
   // CAR BATCH 1: the Pugoat 106 (a Peugeot 106 phase 2 1.1), ROAD / Hatch, in the traffic at its
   // real (rare) share (newcars2.ts)
   pugoat106: atLoad('pugoat106'),
+  // CAR BATCH 1: the Kiya Sportsage (a Kia Sportage QL 1.6 GDi), ROAD / SUV, in the traffic at its
+  // real share (newcars2.ts)
+  sportsage: atLoad('sportsage'),
 };

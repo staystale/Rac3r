@@ -95,6 +95,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'yawris-xp90': { len: 3.75, wid: 1.695, lf: 0.935, lr: 1.525, trackWidth: 1.46 },
   // 106 phase 2: 3.678 x 1.594; the wheelbase 2.385 (to check); 63 / 37 and the track EST
   'pugoat-106': { len: 3.678, wid: 1.594, lf: 0.882, lr: 1.503, trackWidth: 1.37 },
+  // Sportage QL: 4.480 x 1.855, wheelbase 2.670; 60 / 40 and the track EST
+  'sportsage-ql': { len: 4.48, wid: 1.855, lf: 1.068, lr: 1.602, trackWidth: 1.6 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

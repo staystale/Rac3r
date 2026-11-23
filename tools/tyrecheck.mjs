@@ -11,7 +11,16 @@
 //   5. grass, snow, ice cool tyres faster than tarmac
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS, TYRE_AMBIENT } from '../src/vehicle.ts';
 
-// C over ambient under which test 3's wheelspin counts as a LITTLE (the car mostly grips)
+// C over ambient under which test 3's wheelspin counts as a LITTLE (the car mostly grips). WHAT IT
+// MEANS, MEASURED (tools/scratch/_spinslip.mjs, 11-23): in test 3 the driven tyres warm by ~0.25-0.3
+// C a metre of slip they scrub (the undriven stay at ambient), so the rise IS the spin - the Yawris
+// and Pollo scrub 0 m (+0.8-0.9 C), the Fiester 2.8 m (+1.5 C), the Pugoat 106 17.6 m (+4.9 C), the
+// Coarsa 20.3 m (+5.7 C), the Ibiza 28.0 m (+7.3 C); the Saxo VTR 30.6 m (+8.4 C), the Astra 36.1 m
+// (+8.8), the Qashqai 41.9 m (+11.5), the Golf 67.7 m (+17.3). +8 C in 8 s is ~30 m scrubbed, ~4 s
+// spinning over 3 m/s: under it A LITTLE spin (only the driven tyres must be the warmer), over it A
+// REAL SPIN (the driven tyres 5 C+ over the others). Set 11-23 between the Ibiza and the Saxo VTR;
+// NOT to be moved to let a car through (foreman 11-23) - a car that fails it is reported with its
+// numbers.
 const MILD_SPIN_C = 8;
 import { setAidsDefault } from '../src/vehicle.ts';
 // RAW physics: driver aids OFF (with TCS on, a burnout is not a burnout; with ABS on, a locked pass cannot lock).
