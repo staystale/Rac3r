@@ -218,9 +218,85 @@ function paintLanced(spr: SpriteCtx): void {
   block(-1, wid - 7, 1, 2, CHR);
 }
 
+/**
+ * The Civvic Type Arr FK8's plan, a half width at a share of its length (0 tail, 1 nose): the wide
+ * hips over the rear arches, the side skirts' flat flanks, the flared front wings, the splitter's
+ * wide nose.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function civvicrPlan(share: number): number {
+  const arch = Math.max(inside(share, 0.07, 0.25, 0.05), inside(share, 0.72, 0.88, 0.05));
+  const tail = share < 0.03 ? 0.86 + 0.14 * Math.sqrt(share / 0.03) : 1;
+  const nose = share > 0.92 ? Math.sqrt(1 - 0.45 * ((share - 0.92) / 0.08) ** 2) : 1;
+  return (0.92 + 0.08 * arch) * tail * nose;
+}
+
+/**
+ * The Civvic Type Arr's glasshouse: the fastback's long rear screen, the roof (the paint's), its
+ * black roof-edge spoiler (the second colour), the side glass, the raked screen, the black mirrors.
+ * @param spr the painting context
+ */
+function civvicrCabin(spr: SpriteCtx): void {
+  const { mid, roof2, trim, block, along } = spr;
+  const rearFrom = along(0.1), roofFrom = along(0.28), roofTo = along(0.52),
+    screenTo = along(0.66), cabinHalf = Math.round(mid * 0.68);
+  for (let x = rearFrom; x < roofFrom; x++) {
+    const half = Math.round(cabinHalf - 3 * (roofFrom - x) / (roofFrom - rearFrom));
+    block(x, mid - half, 1, half * 2 + 1, GLASS);
+  }
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, cabinHalf * 2 + 1, roof2);
+  block(roofFrom, mid - cabinHalf, 1, cabinHalf * 2 + 1, trim);
+  block(roofFrom, mid - cabinHalf, roofTo - roofFrom, 1, SHINE);
+  block(roofFrom, mid + cabinHalf, roofTo - roofFrom, 1, SHADE_SOFT);
+  block(roofFrom + 1, mid - cabinHalf - 1, roofTo - roofFrom - 2, 1, GLASS);
+  block(roofFrom + 1, mid + cabinHalf + 1, roofTo - roofFrom - 2, 1, GLASS);
+  for (let x = roofTo; x < screenTo; x++) {
+    const half = Math.round(cabinHalf + 1 + 2 * (x - roofTo) / (screenTo - roofTo));
+    const rake = Math.round((x - roofTo) * 0.3);
+    block(x, mid - half + rake, 1, (half - rake) * 2 + 1, GLASS);
+  }
+  block(roofTo + 1, mid - cabinHalf + 1, 1, cabinHalf * 2 - 1, GLASS_HI);
+  block(screenTo - 2, mid - cabinHalf - 4, 2, 2, trim);
+  block(screenTo - 2, mid + cabinHalf + 3, 2, 2, trim);
+}
+
+/**
+ * HONDER CIVVIC TYPE ARR (Honda Civic Type R FK8, 2017-20): the wide hatch, the big black wing on
+ * its pillars across the tail (the second colour), the bonnet's scoop, the vents behind the front
+ * wheels, the slim swept headlamps, the black mesh nose with the red H (the third colour), the
+ * triple centre pipes, the boomerang tail lamps; shaded the TS010's way.
+ * @param spr the painting context
+ */
+function paintCivvicr(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  planBody(spr, (x) => mid * civvicrPlan(x / (len - 1)));
+  block(along(0.03), 3, along(0.92), 1, SHINE);
+  block(along(0.03), wid - 4, along(0.92), 1, SHADE);
+  civvicrCabin(spr);
+  // the bonnet's scoop, its creases; the vents behind the front wheels
+  block(along(0.74), mid - 2, along(0.06), 5, INK);
+  for (const y of [mid - 6, mid + 5]) block(along(0.7), y, along(0.2), 1, SHINE);
+  for (const y of [1, wid - 2]) block(along(0.7), y, 2, 1, INK);
+  // the slim swept headlamps, the mesh nose, the red H
+  for (const y of [2, wid - 4]) {
+    block(len - 6, y, 4, 2, HEAD);
+    block(len - 3, y + (y < mid ? 1 : -1), 1, 2, HEAD);
+  }
+  block(len - 2, mid - 5, 2, 11, INK);
+  block(len - 1, mid - 4, 1, 9, MESH);
+  block(len - 3, mid, 1, 1, third);
+  // the big wing across the tail on its pillars, the tail lamps, the triple pipes
+  block(along(0.04), 1, 2, wid - 2, trim);
+  for (const y of [5, wid - 7]) block(along(0.02), y, along(0.06), 2, trim);
+  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
+  for (const y of [mid - 2, mid, mid + 2]) block(-1, y, 1, 1, CHR);
+}
+
 /** Batch 2's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_5: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['mxfiver-na', { paint: paintMxfiver, bare: true }],
   ['em3-e46', { paint: paintEm3, bare: true }],
   ['lanced-evo6', { paint: paintLanced, bare: true }],
+  ['civvic-fk8', { paint: paintCivvicr, bare: true }],
 ];

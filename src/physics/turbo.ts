@@ -39,7 +39,7 @@ export const TURBO: Record<string, TurboSpec> = {
   // 2000s five, the 2005 Impreza's big single turbo
   'hatch-fwd': PETROL_SMALL, 'hatch-rwd': PETROL_SMALL, 'focust-st': PETROL_SMALL,
   'estate-4x4': { spoolS: 0.5, naShare: 0.6 }, 'wrz-awd': { spoolS: 0.7, naShare: 0.55 },
-  'lanced-evo6': { spoolS: 0.6, naShare: 0.55 },
+  'lanced-evo6': { spoolS: 0.6, naShare: 0.55 }, 'civvic-fk8': PETROL_SMALL,
   // the race turbos: the BTCC cars, the M4 GT3's twins, the E36 hill climb car's twin-turbo V8
   'civvic-btcc': RACE_TURBO, 'toyoter-corolla': RACE_TURBO, 'bmv-m4gt3': RACE_TURBO,
   'bmv-e36peak': RACE_TURBO,

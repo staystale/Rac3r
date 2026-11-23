@@ -646,6 +646,19 @@ export const CAR_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
+  // (measured alone: tools/carstats.mjs civvic-fk8 with CIVVICR=1; real 272 km/h, 0-100 5.8 s)
+  "civvic-fk8": {
+    "topKph": 269,
+    "zeroTo100": 5.2,
+    "brake100": 37.4,
+    "gripG": 1.18,
+    "massKg": 1330,
+    "drive": "FWD",
+    "aids": {
+      "abs": true,
+      "tcs": true
+    }
+  },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

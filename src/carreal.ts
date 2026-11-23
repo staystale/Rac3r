@@ -107,6 +107,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'em3-e46': { len: 4.492, wid: 1.78, lf: 1.366, lr: 1.365, trackWidth: 1.51 },
   // Lancer Evo VI: 4.350 x 1.770, wheelbase 2.510, track 1.510 / 1.505 (auto-data); 60 / 40 EST
   'lanced-evo6': { len: 4.35, wid: 1.77, lf: 1.004, lr: 1.506, trackWidth: 1.51 },
+  // Civic Type R FK8: 4.557 long, 1.877 wide, wheelbase 2.700 (auto-data); 62 / 38, track EST
+  'civvic-fk8': { len: 4.557, wid: 1.877, lf: 1.026, lr: 1.674, trackWidth: 1.6 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

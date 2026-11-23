@@ -260,6 +260,11 @@ export const PROFILES: Record<string, CarProfile> = {
   'lanced-evo6': { len: 4.35, waist: 0.98, glass: [0.2, 0.66], roof: [[0, 0.64], [0.02, 1.02],
     [0.04, 1.28], [0.12, 1.28], [0.16, 1.02], [0.24, 1.38], [0.52, 1.42], [0.66, 1.0],
     [0.95, 0.8], [1, 0.52]] },
+  // Civic Type R FK8: the fastback roof to the short tail, the big wing on its pillars above it,
+  // the raked screen, the bonnet's scoop (EST from photos)
+  'civvic-fk8': { len: 4.557, waist: 0.96, glass: [0.1, 0.66], roof: [[0, 0.6], [0.02, 1.02],
+    [0.04, 1.3], [0.11, 1.3], [0.14, 1.06], [0.3, 1.38], [0.52, 1.42], [0.66, 0.98],
+    [0.95, 0.76], [1, 0.5]] },
   'saxo-vtr': { len: 3.718, waist: 0.92, glass: [0.1, 0.64], roof: [[0, 0.55], [0.02, 0.95],
     [0.08, 1.3], [0.15, 1.36], [0.5, 1.37], [0.65, 0.92], [0.95, 0.75], [1, 0.45]] },
   // Saxo: the short round hatch on its arches (EST from photos)

@@ -84,6 +84,35 @@ const LANCED: RosterRow = {
   paint: '#f2f2ee', trim: '#1c1d22', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Honda Civic Type R FK8 (2017-20) 2.0 VTEC Turbo 320 PS, six-speed manual, FWD (auto-data.net):
+// the K20C1 turbo four across the front, 235 kW, 400 Nm at 2,500-4,500, 1,305-1,345 kg (1,330
+// taken; the 2020 facelift 1,380-1,420); 272 km/h, 0-100 5.8 s; wheelbase 2,700, 1,877 wide,
+// 4,557 long (the BTCC Civvic's row, built on it). EST: the power's rpm (6,500), the 7,000 limit,
+// the ratios and final drive (from memory), 245/30 R20, Cd 0.33 x 2.15 m^2, 62 / 38, the track
+// (1.6), the CG, the tyres, the springs; ABS and VSA (its limited-slip front differential not
+// modelled: no new mechanic). Its turbo in physics/turbo.ts. The road car the Honder Civvic Type
+// Arr BTCC is built from (one car, many specs: its race version an upgrade later).
+// MEASURED (tools/carstats.mjs): 269 km/h, 0-100 5.2 s - 10 % QUICK of its 5.8 whatever the low
+// end (0.55 / 0.45) or the weight (1,330 / the facelift's 1,380: 5.3 s): the model's front-drive
+// launch out-grips the real car's (reported, not forced); 100-0 37.4 m, 1.18 g.
+const CIVVICR: RosterRow = {
+  id: 'civvic-fk8', name: 'Honder Civvic Type Arr', kind: 'civvicr', cls: 'road', sub: 'Hatch',
+  rimIn: 20,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.12, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1330, lf: 1.026, lr: 1.674, len: 4.557, wid: 1.877, trackWidth: 1.6,
+  tyreWidth: 0.245, wheelR: tyreR(245, 30, 20),
+  drive: 1.0, brakeBiasF: 0.68, caF: 120000, caR: 112000, mu: 1.28,
+  curve: realCurve({ idle: 850, low: 0.55, nm: 400, nmFrom: 2500, nmTo: 4500,
+    kw: 235, kwAt: 6500, redline: 7000 }),
+  redline: 7000, upshiftRpm: 6800, downshiftRpm: 3000, idleRpm: 850,
+  gears: [3.625, 2.115, 1.529, 1.125, 0.911, 0.734], finalDrive: 4.111, dragC: dragOf(0.33, 2.15),
+  susF: 1.6, susZ: 0.36,
+  // Championship White, the black roof spoiler and wing (the second colour), the red H (the third)
+  paint: '#f2f2ee', trim: '#16181d', glass: '#2a2f38', rim: '#16181d',
+};
+
 /** Batch 2's cars in the roster, each behind its switch, in the list's order. */
 export const BATCH2_CARS: RosterRow[] = [...(FIX.mxfiver ? [MXFIVER] : []),
-  ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : [])];
+  ...(FIX.em3 ? [EM3] : []), ...(FIX.lanced ? [LANCED] : []),
+  ...(FIX.civvicr ? [CIVVICR] : [])];

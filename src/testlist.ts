@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'civvicr',
+    added: '2026-11-23',
+    name: 'Car batch 2: the Honder Civvic Type Arr (Honda Civic Type R FK8), ROAD / Hatch',
+    where: 'Test link + &civvicr=1: TEST MODE, pick it in ROAD / Hatch; the highway (traffic)',
+    try: 'Drive it: a front-drive turbo hot hatch (272 km/h, 0-100 ~5.8 s) - the road car the '
+      + 'BTCC Civvic is built from; crash it - its own parts come off. Rare (~1 vehicle in 2,500).',
+    wrong: 'It looks like the BTCC car or another car, is far quicker or slower, loses wrong '
+      + 'parts, or never shows up in long traffic runs.',
+  },
+  {
     id: 'lanced',
     added: '2026-11-23',
     name: 'Car batch 2: the Mitsubushy Lanced Evo VI (Lancer Evolution VI GSR), ROAD / Saloon',
