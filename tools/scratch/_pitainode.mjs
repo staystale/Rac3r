@@ -71,6 +71,14 @@ function runRace(levelId) {
       stepDamage(car, DT);
       const state = entry.driver.state, pit = state.pit;
       if (state.path === level._branches.pit && entry.branchLap == null) entry.branchLap = lap;
+      // TRACEPIT=n: car n's every half second on the pit branch
+      if (+process.env.TRACEPIT === field.indexOf(entry) + 1 && state.path === level._branches.pit
+        && stepNo % Math.round(0.5 / DT) === 0) {
+        const q = L.querySubtrack(sub, car.x, car.y);
+        console.log(`  t ${(stepNo * DT).toFixed(1)} lap m ${q.trackDist.toFixed(0)} branch i ${state.i} v ${(Math.hypot(car.vx, car.vy) * 3.6).toFixed(0)} `
+          + `phase ${pit?.phase} thr ${(want.throttle || 0).toFixed(2)} brk ${(want.brake || 0).toFixed(2)} st ${(want.steer || 0).toFixed(2)} `
+          + `road ${(q.dist - sub.width / 2).toFixed(1)} m past its edge, vT ${((state.vT ?? 0) * 3.6).toFixed(0)}`);
+      }
       const inBox = pit && pit.phase === 'stopped';
       entry.stuckS = !inBox && Math.hypot(car.vx, car.vy) < 1 ? entry.stuckS + DT : 0;
       if (tooInjured(car) || entry.stuckS > 4) {
