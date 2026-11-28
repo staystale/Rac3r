@@ -17,6 +17,20 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## DROPPED 11-23, THE RENDERER'S FLOOR (loading item 2: ?loadfloor; not measurably better)
+
+- THE GRASS BLADE TEXTURES KEPT BETWEEN VISITS (render/texstore.ts, IndexedDB, keyed by each
+  surface's layers and the painters' code; built as WIP a7386647 on worker/c-loadfloor): exact
+  (every kept texture byte-equal to one painted afresh, read back and over its base: tools/scratch/
+  _texstore.mjs), but small: in a settled page at CPU x4 reading the 6 back took 135 ms against
+  315 ms painting them; at start-up the read competes with the load (2 of 6 arrived inside its
+  1.5 s cap) and a 3-round start-up A/B showed nothing through the spread (no switch 6.6-9.6 s, a
+  second visit 5.6-7.1 s). Dropped.
+- THE SHADERS COMPILED TOGETHER: measured first (tools/scratch/_shadertime.mjs, the laptop's real
+  GPU - AMD Radeon through ANGLE / D3D11, KHR_parallel_shader_compile there): the game's 4
+  programs wait ~410-430 ms to link on a browser's FIRST visit, 3.5-4.7 ms on every later one
+  (the browser keeps compiled shaders itself), 12-22 ms of compile checks always. Only a first
+  visit could gain: not built.
 ## MEASURED AND DROPPED 11-23, THE GLOBAL PERF WINS 2 AND 3 (the owner's direction; never built)
 
 Measured before building (the 20-car Moanaco bench's CPU profile, tools/fieldbench.mjs):

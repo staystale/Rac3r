@@ -241,6 +241,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Any car (yours or the AI) passes through a wall, post or tree, or crashes differently.',
   },
   {
+    id: 'debrisgrid',
+    added: '2026-11-28',
+    name: 'Perf: crash debris checks only the barriers near it (no change meant)',
+    where: 'Test link + &debrisgrid=1 (with &reachskip=1 for the most): any circuit with tyre '
+      + 'walls (Brands Snatch), a full field',
+    try: 'Crash into a tyre wall or stack and knock lots of tyres loose: the hitch at the crash '
+      + 'should be smaller; where the tyres go should not change.',
+    wrong: 'Tyres or debris passing through a barrier, stand or tree, or bouncing differently.',
+  },
+  {
     id: 'shelsley',
     added: '2026-11-23',
     name: 'SHELSLEY SQUALLS: the English hill climb, 912 m and 103 m up, solo against the clock',
