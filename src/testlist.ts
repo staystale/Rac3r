@@ -56,6 +56,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'the car, or a banner or message about it.',
   },
   {
+    id: 'aisight',
+    added: '2026-11-28',
+    name: 'AI rework F: each AI reacts only to the cars it can see, after its reaction time',
+    where: 'Test link + &aisight=1: a race VS AI at Moanaco (walls, the tunnel) and Brands',
+    try: 'Watch a crash just past a blind corner: the cars behind find it late and some hit it; '
+      + 'in the open and in the tunnel they see each other as before.',
+    wrong: 'Cars braking or swerving for a car behind a wall, piling into cars in plain view, or '
+      + 'more crashes in the tunnel.',
+  },
+  {
     id: 'gravelwear',
     added: '2026-11-30',
     name: 'Worn gravel: the sandy patches on a dry line are a thin layer, not deep sand',

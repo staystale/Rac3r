@@ -2,11 +2,12 @@
 // crashes should still be possible"). A driver reacts only to the cars it can SEE: the straight
 // line between them clear of walls, buildings and rock faces (an Armco rail, a tyre wall, a
 // jersey barrier, a catch fence is seen over or through) and of big solid props (a building, a
-// stand - not a post or a cone); and only once it has had a car in view for its reaction time
-// (REACT_TOP s at skill 1 .. REACT_WEAK s at skill 0). A car within NEAR_M is always known
-// (beside, in the mirror). Not modelled: crests. Before: every car within the reading range was
-// known at once, through walls (ai/driverTraffic.ts carsStep), and the first driver round a
-// stopped car told the field which side to take (ai/hazards.ts) - with ?aisight neither.
+// stand - not a post or a cone, nor a tunnel's cover overhead); and only once it has had a car
+// in view for its reaction time (REACT_TOP s at skill 1 .. REACT_WEAK s at skill 0). A car
+// within NEAR_M is always known (beside, in the mirror). Not modelled: crests. Before: every car
+// within the reading range was known at once, through walls (ai/driverTraffic.ts carsStep), and
+// the first driver round a stopped car told the field which side to take (ai/hazards.ts) - with
+// ?aisight neither.
 import { LEVEL } from '../world/state.ts';
 import { barrierCellOf, barriersNear, segsNear } from '../world/barriergrid.ts';
 import type { AiCar } from './types.ts';
@@ -120,6 +121,9 @@ function blindSolid(fromX: number, fromY: number, toX: number, toY: number): boo
     maxY = Math.max(fromY, toY);
   for (const solid of LEVEL.solids || []) {
     if (solid.w < SOLID_BLIND_M || solid.h < SOLID_BLIND_M) continue;
+    // (a tunnel's cover is overhead, not between two cars on the road under it - MEASURED,
+    // Moanaco: with it, a car 30 m on was unseen from 730-930 m, 13 % of the lap)
+    if (solid.kind === 'slat') continue;
     const reach = solid.r || Math.hypot(solid.w, solid.h) / 2;
     if (solid.x + reach < minX || solid.x - reach > maxX || solid.y + reach < minY
       || solid.y - reach > maxY) continue;
