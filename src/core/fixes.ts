@@ -167,10 +167,4 @@ export const FIX = {
   // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
   // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
   pitmouth: atLoad('pitmouth'),
-  // AI PIT ENTRY (the AI must make their stops): with its stop wanted, an AI plans its stop in its
-  // box from before the turn in, on its plan's whole braking (ai/driverPits.ts boxDecel)
-  pitentry: atLoad('pitentry'),
-  // THE AI REWORK, D: a sliding front (understeer) brakes only when over the target speed; under
-  // it, it lifts (ai/driverPedals.ts underFloorFrom)
-  understeer: atLoad('understeer'),
 };

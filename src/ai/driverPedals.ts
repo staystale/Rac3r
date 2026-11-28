@@ -123,13 +123,12 @@ function brakeFor(drv: Drv, speed: number, targetSpeed: number, forCar: boolean)
 /** Throttle and brake for the target speed. */
 // m/s over the speed it wants, a car the reason, from which an AI brakes fully even turning
 const CAR_FULL = 2;
-// THE UNDERSTEER FLOOR: a sliding front brakes at UNDER_BRAKE from this share of the target speed -
-// with ?understeer only when OVER it (under it the understeer only lifts: throttleFor). MEASURED
-// (tools/scratch/_aidiag.mjs, BRAKING UNDER THE PLAN): of the braking while under what the road
-// asks, 60-90 % was this floor - alone mid-corner, in traffic as a swerve round a car slid the
-// front: brake lights with nothing in the way (owner: "brakes on the straight at nothing")
+// THE UNDERSTEER FLOOR: a sliding front brakes at UNDER_BRAKE only when OVER the target speed
+// (under it the understeer only lifts: throttleFor). MEASURED (tools/scratch/_aidiag.mjs, BRAKING
+// UNDER THE PLAN): from 0.85 of the target, 60-90 % of the braking while under what the road asks
+// was this floor - alone mid-corner, in traffic as a swerve round a car slid the front: brake
+// lights with nothing in the way
 const UNDER_BRAKE = 0.35;
-const underFloorFrom = () => (FIX.understeer ? 1 : 0.85);
 
 export function pedals(drv: Drv, speed: number, targetSpeed: number, thrForce: boolean,
     slide: Slide,
@@ -147,7 +146,7 @@ export function pedals(drv: Drv, speed: number, targetSpeed: number, thrForce: b
   // (in a braking zone the pedal holds the plan's fall - the dead band's on / off read
   // as dabbing, owner 11-21)
   let brake = brakeFor(drv, speed, targetSpeed, forCar) * turnShare;
-  if (under && !looseUnder && speed > underFloorFrom() * targetSpeed) {
+  if (under && !looseUnder && speed > targetSpeed) {
     brake = Math.max(brake, UNDER_BRAKE);
   }
   if (over || drifting) brake = 0;

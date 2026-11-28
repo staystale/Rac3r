@@ -218,6 +218,20 @@ MISTAKES THAT SPIN (left as built, no owner decision; `driverSlide.ts spinChance
 is never caught (no catch, no understeer lift) and past the apex the throttle is held 1.2 s with the
 wheel held 0.7 of the lock into the corner. MEASURED: the cars do not spin from it (TODO-DONE
 bug 9: 0 spins in 160 runs), so it is inert in practice.
+THE UNDERSTEER FLOOR (the default since 11-28, was `?understeer`; `driverPedals.ts pedals`): a
+sliding front brakes at `UNDER_BRAKE` (0.35) only while the car is over its target speed; under
+it the understeer only lifts (`throttleFor`). From 0.85 of the target (before) it was 60-90 % of
+the AI's braking while under what the road asks - brake lights at nothing.
+
+THE AI'S PIT STOPS (`ai/driverPits.ts`). Once a lap, `DECIDE_M` (220 m) before the pit branch's
+switch point, a driver decides whether this lap is a stop (the compulsory stop on its planned lap,
+damage or tyre wear past its limits, fuel short); it turns onto the branch (`ai/line.ts`
+branches.pit) at the switch point. ITS ENTRY (the default since 11-28, was `?pitentry`;
+`approachCap`): with the stop wanted, from before the turn in its speed is capped to the one from
+which it stops in its box at `BOX_BRAKE` (0.5) of its plan's braking over the m to the switch point
+and on down the branch. On the lane the limiter (60 km/h), the stop in its box, the menu (1.5-4 s
+by skill) and the same work as yours (`world/pitlane.ts pitWorkTime`: fresh tyres, the damage
+repaired, fuel with `?fuel`).
 
 THE PACE DIAL AND THE PRESETS (the default since 11-15; `ai/tune.ts`). A seventh AI DRIVERS dial in
 the setup panel, PACE (0..1, 0.5 = x1): every driver's speed plan - the corner grip (`line.ts

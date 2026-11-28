@@ -13,28 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'understeer',
-    added: '2026-11-23',
-    name: 'AI rework D: no brake lights at nothing - a sliding front lifts, it does not brake',
-    where: 'Test link + &understeer=1 (with &aispeed=1&aiexit=1&aipedals=1): a race VS AI, '
-      + 'any circuit; watch the brake lights on the straights and as they go round each other',
-    try: 'Follow the field: brake lights only for corners and for cars really in the way; no '
-      + 'flash of brake lights as a car swerves round another or mid-corner.',
-    wrong: 'AI running wide or off at hairpins (Moanaco), more crashes, or brake lights still '
-      + 'flashing at nothing.',
-  },
-  {
-    id: 'pitentry',
-    added: '2026-11-23',
-    name: 'AI pit entry: the AI brake for their box before the pit lane and make their stops',
-    where: 'Test link + &pitentry=1&pitmouth=1: a race VS AI with pit stops at Dieatona (or '
-      + 'Bathurst, Castle Kum)',
-    try: 'Watch the AI on their stop lap: they slow before the pit entry, stop in their box and '
-      + 'rejoin; none gets the 30 s missed-stop penalty in the results.',
-    wrong: 'An AI slowing on the track without pitting, running past its box, stuck in the pit '
-      + 'lane, or a missed-stop penalty.',
-  },
-  {
     id: 'cinq',
     added: '2026-11-23',
     name: 'Car batch 2: the Renolt Cinq GT Turbo (Renault 5 GT Turbo), ROAD / Hatch',

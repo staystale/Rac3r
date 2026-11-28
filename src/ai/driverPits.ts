@@ -14,7 +14,6 @@ import { PIT_LIMIT_V, fitFreshTyreTemps, onPitLane, pitWorkTime } from "../world
 import type { PitLevel } from "../world/pitlane.ts";
 import type { AiCar, DriveCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
-import { FIX } from "../core/fixes.ts";
 
 // m before the branch the stop is decided, and from the switch point the driver turns in
 const DECIDE_M = 220, TURN_IN_M = 3;
@@ -32,14 +31,14 @@ const MISSED_STOP_S = 30;
 
 /**
  * The deceleration a driver plans its stop in its box with, m/s2: BOX_BRAKE of its plan's braking
- * (?pitentry: from before the turn in as well - approachCap).
+ * (from before the turn in as well - approachCap).
  * @param car the car
  * @returns m/s2
  */
 const boxDecel = (car: AiCar) => BOX_BRAKE * K_BRAKE * carGrip(car.spec).brakeG * GRAVITY;
 
 /**
- * ?pitentry: on the lap with its stop wanted, the speed from which it can still stop in its box
+ * On the lap with its stop wanted, the speed from which it can still stop in its box
  * (the m to the switch point and on down the branch to the box), on the lane's own box curve.
  * MEASURED (tools/scratch/_pitainode.mjs, Dieatona): the branch leaves the line at ~250 km/h with
  * the box ~150 m down it; braking for the box only once on the branch, every AI ran past its box
@@ -51,11 +50,11 @@ const boxDecel = (car: AiCar) => BOX_BRAKE * K_BRAKE * carGrip(car.spec).brakeG 
  * @param lane.pits the pit lane
  * @param lane.branch the branch
  * @param toSwitch m to the switch point
- * @returns the cap, m/s (Infinity without the switch or no stop wanted)
+ * @returns the cap, m/s (Infinity with no stop wanted)
  */
 function approachCap(car: AiCar, pit: PitState, lane: { pits: NonNullable<PitLevel['pits']>;
   branch: AiPath }, toSwitch: number): number {
-  if (!FIX.pitentry || !pit.want) return Infinity;
+  if (!pit.want) return Infinity;
   const { pits, branch } = lane;
   const box = boxOf(car, pits);
   if (pit.boxI < 0) pit.boxI = nearestIdx(branch.pts, box.x, box.y);

@@ -92,6 +92,20 @@ as they were:
   blocks; their cost within the runs' spread (0.84-2.29 ms a chunk, base 1.0-1.24). ?dropblend
   written on the laptop unverified; its verify, photos and cost on the PC (job c32). AWAITING.
 
+## PASSED 11-28, THE AI REWORK D (?understeer) AND THE AI PIT ENTRY (?pitentry) (owner on round223)
+
+- ?understeer (the owner: "random stopping / strange cornering seems fixed and behaves quite varied
+  and realistic"): a sliding front brakes at 0.35 only while over its target speed, under it only
+  lifts (ai/driverPedals.ts). MEASURED (tools/scratch/_aidiag.mjs, 4 circuits, alone): braking
+  under the plan hatch 0.9-3.5 % -> 0.0-1.2 %, F1 2.0-8.9 % -> 0.0-0.9 % of the time; the
+  aifieldcheck matrix (48 runs, with A + C + one foot): incidents 423 -> 472, laps 2.3 % quicker
+  than off, Moanaco's F1 111 -> 175 incidents. In a 20-car pack in the real game after it
+  (_brakelog, 11-28): 1.1-2.2 % hatch / 1.6-3.4 % F1, almost all for other cars.
+- ?pitentry: the AI plan their stop in their box from before the pit lane's turn in
+  (ai/driverPits.ts approachCap). The real game: missed AI stops 13 -> 4.
+- The switches, their old paths and testlist entries deleted; ENGINE.md (the understeer floor, the
+  AI's pit stops).
+
 ## DROPPED 11-23, THE RENDERER'S FLOOR (loading item 2: ?loadfloor; not measurably better)
 
 - THE GRASS BLADE TEXTURES KEPT BETWEEN VISITS (render/texstore.ts, IndexedDB, keyed by each
