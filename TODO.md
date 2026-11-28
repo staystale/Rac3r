@@ -24,63 +24,12 @@ TRAILER, BOXHOLD, GRIDLEN).
 PASSED 11-21, FPS ROW, MARKS, BLIGHTY, THE FLAG).
 (Their records: TODO-DONE, PASSED 11-17, THE TRACTOR AND THE TWO-WHEEL STATE; and MORE DAMAGE 2 AND
 MARK TRACK.)
+?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
+?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
+PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
 
 ## 2. BEING BUILT
 
-- LOADING, STEP 1: THE VENUE BUILD (owner 11-10 item 13; "yes if it helps"): ?venuegrid - the
-  venue builders' near-scans read grids (world/thinggrid.ts, polybands.ts; zones.ts laneAt;
-  venuesite.ts nearArmco by number). worldhash SAME on and off. MEASURED: node build, every level,
-  laptop: 35.7 -> 29.5 s in all (Spa 2.05 -> 1.29 s, Snoozuka 1.37 -> 0.95, Anglesleazy 1.15 ->
-  0.69, Brands 0.85 -> 0.50); the build alone in the browser at CPU x4 (tools/scratch/
-  _buildab.mjs, 6 builds each, alternated): Spa 7.57 -> 4.51 s, Sillystone 6.55 -> 4.97,
-  Snoozuka 3.37 -> 2.76, Brands 1.94 -> 1.71; Anglesleazy and Thruston the same. The whole page
-  load at x4 swings too much to show it (Sweaty Lamb, not touched, 4.6-7.6 s). The renderer's
-  floor (step 2) measured and dropped (TODO-DONE, DROPPED 11-23); next the loose cones asleep.
-  Awaiting the PC proof and the phone.
-- A CRASH'S DEBRIS COSTS LESS (approved 11-23): ?debrisgrid - a moving loose object (tyres,
-  cones, panels) meets only the barriers with a segment near its cell (world/barriergrid.ts
-  barriersNear, the cars' own, in the same order), none once the walls' reach field
-  (world/reachfield.ts, built by ?reachskip's cars - never built by the debris mid-crash: that
-  was a 60-65 ms step on the laptop) says no wall is in reach; the cars' resting-object list
-  reused. EXACT: tools/scratch/_fieldcones.mjs (19 AI + you, 20 s, Math.random seeded by
-  tools/scratch/_seedrandom.mjs - unseeded, two plain runs differ, which is what made the parts
-  look inexact before) - the objects' and cars' state hash the same off and on at Brands Snatch,
-  The Bird's Mess and Thruston, 2 seeds each, and with ?reachskip on and off. MEASURED (the cones
-  step, laptop, Brands Snatch, 3 seeds): p99 2.92 / 2.69 / 2.86 ms -> 2.59 / 2.01 / 2.30 alone,
-  1.96 / 1.64 / 1.67 with ?reachskip (that alone 2.84 / 2.55 / 3.75); worst step 4.4-4.8 ms ->
-  4.0-6.9 alone, 3.0-4.7 with ?reachskip; steps over 1 ms 494 / 311 / 343 -> 415 / 264 / 372,
-  305 / 211 / 242. Built; awaiting the PC proof and the phone.
-- PRESCOT FREE (owner 11-23: "go: hand-clean the line and build it with Shelsley's machinery"):
-  BUILT behind ?prescot, under HILL CLIMBS - the real Prescott long course (1,127 yards) from OSM
-  (tools/shelsleytrace.mjs --venue prescot; the three ways fetched from the OSM API, Overpass at
-  capacity): its line HAND-CLEANED (way 300949282 holds the lower climb and Ettore's loop closing
-  on itself, 300949284 leaves the loop for Pardon; the club cut-through 300949283 not used; the
-  loop driven right-handed) - 1028 m, 44.5 m up (EU-DEM 25 m). Built by Shelsley's builder
-  (world/levels/shelsley.ts buildWoodedClimb, Shelsley's own level unchanged: the same build
-  fingerprint off, curves, curves + woods), with ?climbcurves (largest shift 0.51 m; roughness p95
-  0.68, 0 kinks) and ?shelsleywoods (6315 props). Ettore's loop's way in and way out pass 11.4 m
-  apart (centre lines; the road 7.5 m). propcheck, barriercheck clean; the autopilot to the finish
-  (102 s); frame median 17.7 ms, work median 4.3 / p99 14.5 ms. Thumbnail painted. Awaiting the
-  phone test.
-- SHELSLEY SQUALLS' WOODS AND ROAD ENDS (owner 11-23: "trees only next to the road"; "extend
-  the road both ways out of sight"): ?shelsleywoods - the run-up and the stop zone 60 -> 250 m
-  each (the valley's trees along the run-up too); past the valley's band, a jittered 10 m grid of
-  trees out to the map's edge (world/levels/shelsleydress.ts shelsleyFarWoods). Trees 1093 ->
-  9500, the map 639 x 964 -> 829 x 1152 m. MEASURED (tools/scratch/_spikesperf.mjs, the whole
-  climb, 3600 frames, two runs each, off / on): the game's work median 6.4 / 4.7 -> 5.0 / 5.0 ms,
-  p99 18.1 / 12.1 -> 11.3 / 11.9 ms; frame median 17.7-17.8 ms both; load 3.0-3.7 s both - no cost
-  at game zoom (the far trees are off screen; at a 0.18 test zoom showing hundreds of them, 51 fps
-  against 56). propcheck clean; the autopilot to the finish (53 s). Built; awaiting the phone test.
-- SPIKES PEAK'S STONES (owner 11-23: "I can drive through the small stones now"; then on round223,
-  solid ones: "small stones don't move when hit anymore?" - collidable AND movable): ?stonesolid
-  reworked - the scenery stones (?spikestones) and the drops' boulders (?dropposts) are loose
-  stones (world/levels/spikesdress.ts looseStones: by size the small 10 kg, the middle 60 kg or the
-  500 kg boulder of cones/stones.ts, ?spikerocks' kinds), no rock props, no solids: 979 small,
-  539 middle, 222 boulders with ?spikerocks' 106. Asleep untouched (cones/coneSleep.ts): the
-  sim's share a frame 0.6 / 0.8 ms off -> 0.7 / 0.5 on (tools/scratch/_spikesperf.mjs, two runs
-  each; the frame's own noise larger). Hit at 10 m/s (_stonehit.mjs, three each): a small one
-  driven over twice, shoved 4.9 m once; a middle one 4.8-13.2 m; a boulder 5.4-6.4 m (as
-  ?spikerocks' before). Built; awaiting the phone test.
 - NITROUS NOOK'S MESSY ARMCO (owner 11-23): ?nnarmco (world/levels/nitrousarmco.ts, this level
   only, after the venue's edge is built): the catch fence's fold by the jump's stand taken out, an
   end trimmed back where it pokes into a lane it does not run along, and the 8 m Armco spur off a
@@ -669,7 +618,7 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   share of the push and its drag: at 10 m/s a pebble 0-4 m, the boulder 2.3-6.3 m); the drops'
   looks (render/droplooks.ts, in the hill shade): ?spikescree (slope over 0.4: ~10-13 % of the
   ground), ?spikeshadow, ?spikehaze - MEASURED 1.0-2.8 ms a shade chunk (no work a frame; the base
-  1.0-1.7). ?spikedrops - the kept drop code (hillground.ts hillRoadsideOf: a bend's outside
+  1.0-1.7). ?spikedrops (PASSED 11-28, the default) - the kept drop code (hillground.ts hillRoadsideOf: a bend's outside
   falls 25 m past the verge; the road's lookup at REACH; drops kept 60 m clear of other road
   parts, the endless road's 120 m left them only on the first 2.3 km): MEASURED, ground 5-30 m
   past the edge more than 15 m below the road 21-29 % (none without), in 30 stretches up to 5.4
@@ -780,20 +729,6 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   aijokercheck rx-super laps 53.7-55.1 s (the Bird's Mess 46.6-48.6); a real race in the game
   (tools/scratch/_ovalrace.mjs, the player on an AI driver, 1 AI) no put-back, 0.1 s contact,
   laps 57.6-64.2 s. Photos both sizes, day and night (pc-shots/c33). AWAITING THE PHONE TEST.
-- SPIKES PEAK's DROPS AS CLIFFS (owner 11-22: "the sections are still too distinct / not clearly
-  drops"; then "draw it with smoother but random edges, and make nearby sections one section or a
-  smooth blend") - five switches to compare, each alone: ?dropdepth (render/dropcliff.ts: darkness
-  and a little haze by depth below the road, eased in over 35 m, in place of the steepness's
-  darkening), ?droplip (a light rock rim where the ground breaks away, a dark band to 9 m below
-  it), ?dropstreaks (rock and scree streaks 1 m across running down the fall), ?dropposts
-  (world/levels/spikesdress.ts: 195 posts - the rally stake alone, no reflector post exists - and
-  65 boulders on the verge where the ground falls 5 m past the edge), ?dropblend
-  (render/shadeblend.ts: each threshold wobbled by a smooth 3 m noise, the chunk computed 3 cells
-  wider and box-blurred 2 cells each way - the 1 m staircase is the heights sampled once a metre
-  and interpolated: a sharp drop edge steps). The four looks photographed (laptop,
-  _spikeslook-c{base,depth,lip,streaks,posts,all}-at{1100,2400}): their edges stepped in 1 m
-  blocks; their cost within the runs' spread (0.84-2.29 ms a chunk, base 1.0-1.24). ?dropblend
-  written on the laptop unverified; its verify, photos and cost on the PC (job c32). AWAITING.
 - SPIKES PEAK NOT PASSED 11-22 (owner: "the road looks hexagonal / not smooth"; the drops "look awful
   in contrast to our normal terrain texture"). FOUND by photographing each switch on and off at the
   same spots (tools/scratch/_spikeslook.mjs, 2400 and 3600 m): ?climbshade made both - its height

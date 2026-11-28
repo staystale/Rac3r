@@ -1,7 +1,6 @@
 // zones.js - the ZONES section.
 import { blockAt } from "./fieldblocks.ts";
 import { insideBanded } from "./polybands.ts";
-import { FIX } from "../core/fixes.ts";
 import { gridKey } from "../core/pointgrid.ts";
 import { LEVEL } from "./state.ts";
 import { SURFACES } from "./surfaces.ts";
@@ -89,14 +88,14 @@ function laneBoxOf(lane: Lane): [number, number, number, number] {
   return lane._bb!;
 }
 
-// (?venuegrid) a level's lanes filed by the cells their boxes meet, in the list's order (made
+// a level's lanes filed by the cells their boxes meet, in the list's order (made
 // again when the list's length changes; not on the endless road, whose lanes move); m a cell
 const LANE_SETS = new WeakMap<Lane[], { length: number; cells: Map<number, Lane[]> }>();
 const LANE_SET_CELL_M = 32;
 const NO_LANES: Lane[] = [];
 
 /**
- * (?venuegrid) The lanes whose boxes meet the cell a point is in, in the list's order - every
+ * The lanes whose boxes meet the cell a point is in, in the list's order - every
  * lane whose box holds the point, so laneAt's first hit is the same.
  * @param list the level's lanes
  * @param x world x
@@ -135,7 +134,7 @@ function lanesNear(list: Lane[], x: number, y: number): Lane[] {
 export function laneAt(x: number, y: number): Surface | null {
   const list = LEVEL.lanes;
   if (!list) return null;
-  for (const lane of FIX.venuegrid && !LEVEL.endless ? lanesNear(list, x, y) : list) {
+  for (const lane of !LEVEL.endless ? lanesNear(list, x, y) : list) {
     const box = laneBoxOf(lane);
     if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
     const halfWidthSq = (lane.width / 2) ** 2, grid = laneGrid(lane);
@@ -195,8 +194,8 @@ function subtrackSurfaceAt(subtrack: Subtrack, x: number, y: number): Surface | 
  * @returns true inside
  */
 export function insidePolygon(poly: Point[], x: number, y: number): boolean {
-  // (?venuegrid: a big outline reads only the edges that can cross the point's row)
-  const banded = FIX.venuegrid ? insideBanded(poly, x, y) : null;
+  // (a big outline reads only the edges that can cross the point's row)
+  const banded = insideBanded(poly, x, y);
   if (banded !== null) return banded;
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

@@ -33,7 +33,9 @@
 // hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune, gapcommit and
 // contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost passed 11-22;
 // stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops, pittyretemp and
-// pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22.)
+// pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22; debrisgrid, venuegrid,
+// prescot, shelsleywoods, stonesolid, spikedrops, dropblend, dropdepth, droplip, dropstreaks and
+// dropposts passed 11-28.)
 import { envValue } from './debug.ts';
 
 /**
@@ -80,8 +82,6 @@ export const FIX = {
   spikespeak: atLoad('spikespeak'),
   // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
   shelsley: atLoad('shelsley'),
-  // PRESCOT FREE, the second English hill climb (world/levels/prescot.ts), under HILL CLIMBS
-  prescot: atLoad('prescot'),
   // the ~5 km course (owner: "nearly 10 minutes"; connecting bends): world/levels/venues/spikes5.ts
   spikeshort: atLoad('spikeshort'),
   // the hill shade's height term from the nearest road on a climbing level (render/glshade.ts)
@@ -89,8 +89,6 @@ export const FIX = {
   // no rally tape on the hill climb (world/load.ts tapePass: ~1600 tape posts on SPIKES PEAK -
   // the loose objects first thought to be floodlight tyre rings, owner's yes 11-22)
   hillnotape: atLoad('hillnotape'),
-  // the kept drop code switched on: a bend's outside falls away past its verge (hillground.ts)
-  spikedrops: atLoad('spikedrops'),
   // SPIKES PEAK'S REWORK (owner on round203), each its own switch: the two-way road's centre
   // line; the scenery stones; the movable stones (cones/stones.ts: a 2 % puncture a hit, likelier
   // driven over each hit); the drops' looks - scree on steep ground, a drop shadow, height haze
@@ -98,13 +96,6 @@ export const FIX = {
   spikemarks: atLoad('spikemarks'),
   spikestones: atLoad('spikestones'),
   spikerocks: atLoad('spikerocks'),
-  // SPIKES PEAK's scenery stones (?spikestones) and the drops' boulders (?dropposts) as loose
-  // stones - collidable and shoved when hit, asleep when untouched (owner 11-23; spikesdress.ts
-  // looseStones, cones/stones.ts)
-  stonesolid: atLoad('stonesolid'),
-  // SHELSLEY SQUALLS: the road out of sight past the start and the finish (250 m each), the
-  // woods across the whole map (owner 11-23: "trees only next to the road"; shelsleydress.ts)
-  shelsleywoods: atLoad('shelsleywoods'),
   spikescree: atLoad('spikescree'),
   spikeshadow: atLoad('spikeshadow'),
   spikehaze: atLoad('spikehaze'),
@@ -132,14 +123,6 @@ export const FIX = {
   // CAR BATCH 2: the Renolt Cinq GT Turbo (a Renault 5 GT Turbo), ROAD / Hatch, in the traffic at
   // its real share (newcars3.ts)
   cinq: atLoad('cinq'),
-  // SPIKES PEAK's drops as cliffs (render/dropcliff.ts; owner 11-22: "too distinct / not clearly
-  // drops"), each its own: darkness and haze by depth below the road (in place of the steepness's
-  // darkening); a light rock rim where the ground breaks away, a dark band below it; rock and scree
-  // streaks down the fall; reflector posts and boulders along the drops' edges
-  dropdepth: atLoad('dropdepth'),
-  droplip: atLoad('droplip'),
-  dropstreaks: atLoad('dropstreaks'),
-  dropposts: atLoad('dropposts'),
   // a reset only ever back onto road the car has driven this lap (game/drivenspot.ts; owner 11-23:
   // never onto the bit a cut reached, never the other road at a crossing)
   resetdriven: atLoad('resetdriven'),
@@ -147,16 +130,6 @@ export const FIX = {
   // inside line froze it for the rest of the race), a rejoin within the race's cut slack, and a
   // held record let go after RELEASE m on the road (game/drivenspot.ts)
   resetfollow: atLoad('resetfollow'),
-  // the climb's steep ground drawn with soft, wobbling edges, nearby patches run together (owner
-  // 11-22: "smoother but random edges ... one section or a smooth blend"; render/shadeblend.ts)
-  dropblend: atLoad('dropblend'),
-  // A VENUE LOADS SOONER: the level builders' "anything near here" scans read a grid of what is
-  // near instead of every thing (world/thinggrid.ts; the same answers - worldhash SAME)
-  venuegrid: atLoad('venuegrid'),
-  // A CRASH'S DEBRIS COSTS LESS: a moving loose object out of every wall's reach meets none, one
-  // near meets only the barriers near its cell (the cars' own reach field and barrier grid); the
-  // cars' resting-object list reused (cones/coneWalls.ts, coneStep.ts)
-  debrisgrid: atLoad('debrisgrid'),
   // CROSSOVER CROSS, the head-to-head swap-over outdoors (world/levels/crossovercross-venue.ts),
   // under RALLYCROSS
   crossovercross: atLoad('crossovercross'),

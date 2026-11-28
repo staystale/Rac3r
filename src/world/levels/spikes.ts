@@ -107,11 +107,11 @@ export function buildSpikes(): Level {
   // (the run-up ends one point before the start line: the closing segment is the last real one)
   const runUp = straightOn(road[0], road[1], SPIKES_RUNUP_M).reverse();
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
-  // (?spikedrops: the road's lookup reaching REACH, as the endless road's - the drop eases back
-  // up before it ends; at the 18 m default it stepped back to the hillside there)
+  // (the road's lookup reaching REACH, as the endless road's - the drop eases back up before it
+  // ends; at the 18 m default it stepped back to the hillside there)
   const sub = ghostSegment(createSubtrack(pts, SPIKES_ROAD_M,
     [{ startDist: 0, endDist: 1e9, surface: SURFACES.tarmac }], [], true,
-    FIX.spikedrops ? REACH : undefined), ghostIdx);
+    REACH), ghostIdx);
   const courseDists = sub.pts.slice(0, count).map((point) => point.dist);
   const finish = courseDists[count - 1], stopEnd = sub.pts[ghostIdx].dist;
   const roadX = pts.map((point) => point[0]), roadY = pts.map((point) => point[1]);
@@ -128,15 +128,15 @@ export function buildSpikes(): Level {
   // start - its rise none, and the hillside not laid out to them)
   const hillRoad = hillRoadOf(sub, stopEnd);
   const hill = hillClimbOf(hillRoad, riseAlong(courseDists, stopEnd, rises), SPIKES_LAY_AHEAD_M);
-  // (?spikedrops: the kept drop code - past the verge on a bend's outside the ground falls away
-  // DROP_M, where no other part of the road comes near: highway/hillground.ts)
-  const drop = FIX.spikedrops ? hillRoadsideOf(hillRoad, SPIKES_DROP_CLEAR_M) : null;
+  // (the kept drop code - past the verge on a bend's outside the ground falls away DROP_M, where
+  // no other part of the road comes near: highway/hillground.ts)
+  const drop = hillRoadsideOf(hillRoad, SPIKES_DROP_CLEAR_M);
   // (?spikemarks: the two-way road's centre line, as the highway's twisty road: render/road.ts)
   if (FIX.spikemarks) sub.laneDash = [0];
   const props = FIX.spikestones ? spikeStones(sub, stopEnd) : [];
-  // (?dropposts: posts and boulders along the drops' edges - spikesdress.ts)
-  const marks = FIX.dropposts && drop ? spikeDropPosts(sub, finish, (dist, offset) => drop(dist
-    > stopEnd ? dist - sub.totalDist : dist, offset, sub.width / 2)) : { posts: [], boulders: [] };
+  // (posts and boulders along the drops' edges - spikesdress.ts)
+  const marks = spikeDropPosts(sub, finish, (dist, offset) => drop(dist > stopEnd
+    ? dist - sub.totalDist : dist, offset, sub.width / 2));
   props.push(...marks.boulders);
   const rise = riseAlong(courseDists, stopEnd, rises);
   // (the drops' looks: the nearest road's height and how far past its edge - render/droplooks.ts)
@@ -157,16 +157,16 @@ export function buildSpikes(): Level {
     climb: (dist: number, x: number, y: number, outM: number) => hill(dist > stopEnd
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
-    // (?stonesolid: the scenery stones and the drops' boulders loose stones - shoved when hit, as
+    // (the scenery stones and the drops' boulders loose stones - shoved when hit, as
     // ?spikerocks' - in place of rock props a car drove through)
     cones: [...(FIX.spikerocks ? spikeRocks(sub, finish) : []), ...marks.posts,
-      ...(FIX.stonesolid ? looseStones(props) : [])],
-    props: FIX.stonesolid ? props.filter((prop) => prop.kind !== 'rock') : props,
+      ...looseStones(props)],
+    props: props.filter((prop) => prop.kind !== 'rock'),
     barriers: [], solids: [],
     lanes: [],
     stage: { finish }, roadRiseAt,
-    ...(drop ? { roadside: (dist: number, offset: number, halfWidth: number) => drop(dist
-      > stopEnd ? dist - sub.totalDist : dist, offset, halfWidth) } : {}),
+    roadside: (dist: number, offset: number, halfWidth: number) => drop(dist > stopEnd
+      ? dist - sub.totalDist : dist, offset, halfWidth),
     spawn: { x: spawn.x, y: spawn.y, heading: spawn.rot },
   } as Level;
 }

@@ -16,7 +16,6 @@ import type { VenueScenery } from "./venuescenery.ts";
 import type { Lane, Point, Zone } from "./types.ts";
 import { eachThingNear, makeThingGrid } from "./thinggrid.ts";
 import type { ThingGrid } from "./thinggrid.ts";
-import { FIX } from "../core/fixes.ts";
 
 // m: a service road keeps this far outside the edge; a piece of one shorter than MIN_ROAD_M once
 // cut is left out (a stub)
@@ -313,11 +312,11 @@ function headingAt(pts: Point[], i: number): number {
   return Math.atan2(after[1] - before[1], after[0] - before[0]);
 }
 
-// (?venuegrid) each line's points in a grid, made once per line; m its cells
+// each line's points in a grid, made once per line; m its cells
 const POINT_GRIDS = new WeakMap<Point[], ThingGrid>();
 const POINT_CELL_M = 10;
 /**
- * (?venuegrid) A line's points in a grid (each a box of no size).
+ * A line's points in a grid (each a box of no size).
  * @param pts the line
  * @returns the grid
  */
@@ -349,10 +348,8 @@ function doubles(road: Lane, i: number, other: Point[]): boolean {
     // (the first of equals, as the full scan in order keeps)
     if (gap < best || (gap === best && index < nearest)) { best = gap; nearest = index; }
   };
-  // (?venuegrid: only the points within PARALLEL_M - the nearest is among them whenever it
-  // counts)
-  if (FIX.venuegrid) eachThingNear(pointGridOf(other), x, y, PARALLEL_M, consider);
-  else for (let index = 0; index < other.length; index++) consider(index);
+  // (only the points within PARALLEL_M - the nearest is among them whenever it counts)
+  eachThingNear(pointGridOf(other), x, y, PARALLEL_M, consider);
   if (best > PARALLEL_M) return false;
   const turn = Math.abs(headingAt(road.pts, i) - headingAt(other, nearest)) % Math.PI;
   return Math.min(turn, Math.PI - turn) < PARALLEL_DEG * Math.PI / 180;

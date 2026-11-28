@@ -3,8 +3,6 @@
 import { BUMPS, LEVEL } from "../world/state.ts";
 import { groundAt } from "../world/wear.ts";
 import { visualHeightAt } from "../world/terrain.ts";
-import { FIX } from "../core/fixes.ts";
-import { STEEP_WOBBLE } from "./shadeblend.ts";
 
 // Hill-shading: light from the TOP-LEFT: ground sloping toward it is brighter, away from it
 // darker, in STEPPED bands on square cells (pixel art: squares, no smooth gradients). It reads the
@@ -93,31 +91,24 @@ export function sampleHeights(cells: number, cell: number, tileWidth: number, ce
 // THE CLIMB'S SHADE (?climbshade, a level that climbs - SPIKES PEAK): no height term (from sea
 // level a 700 m climb's every cell read "high", one pale wash over it all; measured from the
 // nearest road it flipped bands on the road's own crown and bumps - hRef 0.25 m - and cut a seam
-// where the nearest road changed between two hairpin legs); instead the steepness: ground steeper
-// than CLIMB.steepFrom (rise over run) darker toward CLIMB.steepFull, whichever way it faces, so a
-// drop reads as a fall; the slope's light as any level's; CLIMB.bands steps, not 4, so it shades
-// in soft steps into the plain ground
-const CLIMB = { steepFrom: 0.3, steepFull: 1.2, steepGain: 0.8, bands: 12 };
+// where the nearest road changed between two hairpin legs); the slope's light as any level's, a
+// drop's darkness by its depth below the road (render/dropcliff.ts); CLIMB.bands steps, not 4, so
+// it shades in soft steps into the plain ground
+const CLIMB = { bands: 12 };
 
 /**
- * One cell's shade before its steps: the slope's light, and the height's (or, on a climbing
- * level, the steepness's darkening).
+ * One cell's shade before its steps: the slope's light, and the height's (none on a climbing
+ * level: the drops' darkness is by depth there - render/dropcliff.ts).
  * @param slopeX the ground's rise over run east
  * @param slopeY the ground's rise over run south
  * @param height the ground's height, m
  * @param climb a climbing level's shade
- * @param wobble the steepness's wobble at the cell (?dropblend: render/shadeblend.ts), -0.5..0.5
  * @returns -1..1
  */
-function cellShade(slopeX: number, slopeY: number, height: number, climb: boolean, wobble = 0) {
+function cellShade(slopeX: number, slopeY: number, height: number, climb: boolean) {
   const raw = (-slopeX * LIGHT[0] - slopeY * LIGHT[1]) * SHADE.gain;
   const lit = Math.sign(raw) * Math.sqrt(Math.abs(raw)) * SHADE.slopeK;
-  const steep = Math.hypot(slopeX, slopeY) + wobble * STEEP_WOBBLE;
-  const rest = climb
-    // (?dropdepth: the drops' darkness by depth instead - render/dropcliff.ts)
-    ? -(FIX.dropdepth ? 0 : CLIMB.steepGain) * Math.min(1, Math.max(0, (steep - CLIMB.steepFrom)
-      / (CLIMB.steepFull - CLIMB.steepFrom)))
-    : Math.tanh(height / SHADE.hRef) * SHADE.hGain;
+  const rest = climb ? 0 : Math.tanh(height / SHADE.hRef) * SHADE.hGain;
   return Math.max(-1, Math.min(1, lit + rest));
 }
 
@@ -127,19 +118,16 @@ function cellShade(slopeX: number, slopeY: number, height: number, climb: boolea
  * @param cells the cells per tile side
  * @param cell the cell size, m
  * @param climb a climbing level's shade (?climbshade: render/glshade.ts)
- * @param wobble each cell's wobble (?dropblend: render/shadeblend.ts)
  * @returns the levels and whether any is not zero
  */
-export function shadeLevels(heights: Float32Array, cells: number, cell: number, climb = false,
-  wobble?: Float64Array) {
+export function shadeLevels(heights: Float32Array, cells: number, cell: number, climb = false) {
   const side = cells + 2, bands = climb ? CLIMB.bands : SHADE.bands;
   const levels = new Float32Array(cells * cells);
   let any = false;
   for (let rowNum = 0; rowNum < cells; rowNum++) for (let colNum = 0; colNum < cells; colNum++) {
     const centre = (rowNum + 1) * side + (colNum + 1);
     const shade = cellShade((heights[centre + 1] - heights[centre - 1]) / (2 * cell),
-      (heights[centre + side] - heights[centre - side]) / (2 * cell), heights[centre], climb,
-      wobble ? wobble[rowNum * cells + colNum] : 0);
+      (heights[centre + side] - heights[centre - side]) / (2 * cell), heights[centre], climb);
     const quant = Math.round(shade * bands) / bands;
     if (quant !== 0) any = true;
     // + toward white, - toward black

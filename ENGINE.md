@@ -799,7 +799,7 @@ off / on): racing laps fronts smoke 5-8 % -> 1 % of the time; a held 1.1 g corne
   tumbleweed with a breeze never sleeps. The movers are gathered from it. Identical objects and
   cars, 21 cars ploughing through 216-3 575 objects (`tools/scratch/_conebench.mjs`); Spa at
   rest 125 -> ~17 us a step in node.
-  ?debrisgrid: a moving loose object's wall test (`cones/coneWalls.ts hitWalls`) is skipped when
+  A moving loose object's wall test (`cones/coneWalls.ts hitWalls`) is skipped when
   the walls' reach field (`world/reachfield.ts outOfWallReach`, asked with mayBuild false: only a
   field the cars already built, never built mid-crash) puts every wall out of its radius, and
   otherwise meets only the barriers `world/barriergrid.ts barriersNear` files in its cell, in list
@@ -867,6 +867,16 @@ and its rise, generated - OSM road, USGS 3DEP heights via Open Topo Data, credit
 `Level.climb` is `highway/hillground.ts hillClimbOf` over the road's own STEP points (a
 `HillRoad`), laid 300 m ahead of the furthest point asked (the run-up's distances read as before
 the start). Category: rally (its own later).
+Its drops (default since 11-28): a bend's outside falls away past the verge
+(`highway/hillground.ts hillRoadsideOf`, kept 60 m clear of other road; the road's lookup at
+REACH), with posts and boulders along the edge (`world/levels/spikesdress.ts spikeDropPosts`); its
+scenery stones and boulders are loose stones (`spikesdress.ts looseStones`, `cones/stones.ts`), no
+rock props. The drops' looks in the hill shade (`render/dropcliff.ts`): darkness and haze by depth
+below the road (in place of the steepness's darkening, `render/tilesShade.ts cellShade`), a light
+rim and dark band where the ground breaks away, streaks down the fall; the climb's chunks computed
+wider with wobbled thresholds and blurred (`render/shadeblend.ts`), the rims laid crisp over the
+blur. SHELSLEY SQUALLS and PRESCOT FREE (`world/levels/shelsley.ts buildWoodedClimb`): the road
+250 m out of sight past the start and the finish, the woods across the whole map.
 A RALLY STAGE HAS NO LAPS (set or generated: `menu/setup.ts isStage`, `level.stage` or
 `level.gen`): its setup has no LAPS row VS AI and launches one run (the race flow's stage is one
 run anyway: `game/session.ts`, laps 1); its HUD panel is STAGE, the clock, BEST (`hud/laps.ts
@@ -1044,7 +1054,7 @@ scenery, `venueedge.ts` the barriers (traps, real tyre walls, a venue's real rai
 catch fences), `venueroads.ts` / `venuejoin.ts` the roads, `venuepit.ts` the pit lane, `tools/venueaudit.mjs`
 and `tools/venueplan.mjs` the checks (`venuegeo.ts` the shared geometry: a line's distance pruned by
 its chunks' boxes; the builders' near / far questions ask the line's box first, the edge's
-all-against-all ones a grid - `edgegrid.ts` - and one building by its own cells: the same answers). ?venuegrid: the rest of the builders' "anything near here" scans read grids too (`thinggrid.ts`: each thing filed by its box grown by its own reach, the caller's own test on those near - the bush plan's solids, props, loose objects and barrier segments, the venue trees' solids, a doubled road's nearest point; the Armco cells by number; a big outline's inside test by its edges' bands, `polybands.ts`; `laneAt` the lanes whose boxes meet the point's cell, in order, not on the endless road): worldhash SAME. Its road bridges and tunnels are LEVELS a car can drive:
+all-against-all ones a grid - `edgegrid.ts` - and one building by its own cells: the same answers). The rest of the builders' "anything near here" scans read grids too (`thinggrid.ts`: each thing filed by its box grown by its own reach, the caller's own test on those near - the bush plan's solids, props, loose objects and barrier segments, the venue trees' solids, a doubled road's nearest point; the Armco cells by number; a big outline's inside test by its edges' bands, `polybands.ts`; `laneAt` the lanes whose boxes meet the point's cell, in order, not on the endless road): worldhash SAME. Its road bridges and tunnels are LEVELS a car can drive:
 `world/crossings.ts` `clampWorld` (every car's step, before `applyGround`) puts a car on a crossing when
 its centre comes in over an end between the walls and off when it passes an end; on one it meets only the
 crossing's walls, drives on its deck (`crossinggeo.ts`: tarmac, straight from end height to end height, no

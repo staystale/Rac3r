@@ -200,9 +200,8 @@ export const LEVELS: Level[] = [
   // SHELSLEY SQUALLS, the English hill climb (?shelsley; shelsley.ts), built on first use
   ...(FIX.shelsley ? [{ id: 'shelsley-squalls', name: 'Shelsley Squalls', _build: buildShelsley,
   } as Level] : []),
-  // PRESCOT FREE, the second English hill climb (?prescot; prescot.ts), built on first use
-  ...(FIX.prescot ? [{ id: 'prescot-free', name: 'Prescot Free', _build: buildPrescot } as Level]
-    : []),
+  // PRESCOT FREE, the second English hill climb (prescot.ts), built on first use
+  { id: 'prescot-free', name: 'Prescot Free', _build: buildPrescot } as Level,
   {
     id: 'slidden-hill', name: 'Slidden Hill',
     base: SURFACES.grass,
