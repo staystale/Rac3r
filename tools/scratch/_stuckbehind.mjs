@@ -52,17 +52,29 @@ function tickStuck() {
     }
     const held = state.follow && state.capBinds && speed > 8;
     const open = st.open[index];
-    if (open && (!held || (near && near.car !== open.car))) {
-      // ended: how
-      const now = rel(open.car);
-      open.end = now.fwd < 0 ? 'PASSED' : Math.abs(now.across) > 2.5 ? 'PULLED OUT'
-        : now.fwd > 40 ? 'LOST' : 'GAP';
+    const finish = () => {
       st.done.push({ kind: open.kind, secs: open.secs, end: open.end, why: open.why,
         flanked: open.flanked / Math.max(frame, open.secs), slower: open.slower / open.frames,
         speed: open.speed / open.frames });
       st.open[index] = null;
+    };
+    // (a cap letting go for under MERGE_S and taking hold again behind the same car, still in
+    // line: one episode, the let-go time counted in it)
+    if (open && open.end && (st.t - open.endT > 1 || (held && near && near.car !== open.car)
+      || open.end !== 'GAP')) finish();
+    else if (open && open.end && held && near && near.car === open.car) {
+      open.secs += st.t - open.endT;
+      open.end = null;
     }
-    if (!held || !near) return;
+    if (st.open[index] && !st.open[index].end && (!held || (near && near.car !== open.car))) {
+      // let go: how
+      const now = rel(open.car);
+      open.end = now.fwd < 0 ? 'PASSED' : Math.abs(now.across) > 2.5 ? 'PULLED OUT'
+        : now.fwd > 40 ? 'LOST' : 'GAP';
+      open.endT = st.t;
+      if (open.end !== 'GAP' || (held && near)) finish();
+    }
+    if (!held || !near || (st.open[index] && st.open[index].end)) return;
     const ep = st.open[index] || (st.open[index] = { car: near.car, kind: near.kind, secs: 0,
       frames: 0, why: {}, flanked: 0, slower: 0, speed: 0 });
     ep.secs += frame;
