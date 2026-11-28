@@ -4,7 +4,20 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-21)
+## Where we are (11-28)
+
+- 11-23 15:34 the usage limit cut off the foreman and both workers; resumed 11-28 ~10:00 in a new session.
+- Owner's server + tunnel restarted 11-28 (PIDs in GamesStudio/tools/logs/rac3r-pids.txt); served clone = round223 dea28874.
+- Bridge hotfix (foreman/hotfix-bridges 2cbeec5d): proven, CI green, NOT on itch - wide regression check, then ask.
+- New Worker A (worktree bugfix, PC repo/8094): ?aisight diagnosis (sight on: put-backs 57 -> 214, incidents 472 -> 651),
+  then the owner's 11-23 pit-lane list (weaving, traffic in the lane, repair/fuel/tyres; wA131 logs still on the PC),
+  then braking for nothing.
+- New Worker C (worktree workerc, PC repo2/8093): the reset bug on Snottertons' biggest layout (owner's top priority),
+  then ?debrisgrid (exact or drop), then the owner's question whether the terrain causes the random stops.
+- Briefs: this session's scratchpad briefA8.md / briefC2.md + rules-common.md. All diagnosis first; plans to the owner
+  before builds.
+
+## Where we were (11-21)
 
 - **ITCH** = build #2471815, `2026-11-22-65108919` (push #6, owner yes: "where we are at now but no
   further", "keep incomplete stuff off itch"; switches under test off, the TESTING list only with ?report=1). Ask before #7.
