@@ -4,7 +4,7 @@
 // the racer behind had a STOPPED or much slower racer ahead (the one hit going under 3 m/s, or under
 // half the hitter's speed); touches within 3 s and 60 m of an incident's last touch join it. Pace:
 // the racers' mean speed, and (circuits) their mean lap from the game's own lap count.
-// RUNS=brands,spa,knobhill,dual,twisty (default all), SECONDS=180, SEED=1, OUT=<file.json>;
+// RUNS=brands,spa,knobhill,dual,twisty,stage (default all), SECONDS=180, SEED=1, OUT=<file.json>;
 // the switch under test through RAC3R_QUERY (stopdodge=1).
 import { writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
@@ -16,6 +16,8 @@ const ALL_RUNS = {
   knobhill: { level: 'knobhill', opts: { ai: 19, rx: true, laps: 30 } },
   dual: { level: 'highway', opts: { ai: 5, traffic: 1.5, road: 'dual', scenery: 'canyon' } },
   twisty: { level: 'highway', opts: { ai: 5, traffic: 1.5, road: 'twisty' } },
+  // (a rally stage: the queued starts, the cars meeting on the stage)
+  stage: { level: 'sweaty-lamb', opts: { ai: 5 } },
 };
 const RUN_IDS = (process.env.RUNS || Object.keys(ALL_RUNS).join(',')).split(',');
 const SECONDS = Number(process.env.SECONDS || 180), SEED = Number(process.env.SEED || 1);
