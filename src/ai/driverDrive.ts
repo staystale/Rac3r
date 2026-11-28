@@ -93,10 +93,13 @@ const softBack = (actual: number, latT: number) => Math.abs(latT) < Math.abs(act
  * @param actual m off my path now
  * @param latT m off my path aimed at
  * @param cross the soft rejoin's cap, m
+ * @param firm on ?pitlanes' pit lane: back onto it at once, no soft rejoin (MEASURED, Monza: run
+ * 6-8 m wide of the lane's tight mouth, the 0.9 m cap held them along the track's edge the whole
+ * lane, never reaching a box)
  * @returns m
  */
-const crossCap = (moving: boolean, actual: number, latT: number, cross: number) => (
-  moving && !softBack(actual, latT) ? Infinity : cross);
+const crossCap = (moving: boolean, actual: number, latT: number, cross: number, firm = false) => (
+  firm || (moving && !softBack(actual, latT)) ? Infinity : cross);
 
 
 /**
@@ -124,7 +127,7 @@ function whyHeld(followCap: number, cars: CarsAcc): string {
  */
 function laneView(drv: Drv, path: AiPath, ctx: DriveCtx) {
   const cars = ctx.cars || [];
-  if (path.latRoom == null) return { others: cars, passRoom: 2, dodgeK: 1, edgeRoom: undefined };
+  if (path.latRoom == null) return { others: cars, passRoom: 2, dodgeK: 1, edgeRoom: 0 };
   return { others: carsOnPitLane(drv.level, cars), passRoom: 0, dodgeK: 0,
     edgeRoom: path.latRoom };
 }
@@ -186,7 +189,9 @@ function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx:
   state.followWhy = whyHeld(followCap, cars);
   latT += state.dodge;
   // past the usual edge only while going round a car (above)
-  const edge = targetEdge(state, view.edgeRoom ?? latLim, path === main, lineOff);
+  // (?pitlanes' pit lane: never under its own room, a going-round window included - MEASURED:
+  // held at a 2.5 m window while 'boxed', AI 1 of 3 at Bathurst, Monza, Yas missed their boxes)
+  const edge = Math.max(targetEdge(state, latLim, path === main, lineOff), view.edgeRoom);
   latT = Math.max(-edge, Math.min(edge, lineOff + latT)) - lineOff;
   // (back over at a move's rate, not a rejoin's: ai/driverOncoming.ts)
   if (capLat(latT, keepMax, lineOff, drv.state.roadHand) !== latT) {
@@ -300,7 +305,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   state.offT = path === main && Math.abs(lineOff + actual) > drv.line.hw
     ? (state.offT ?? -dt) + dt : -1;
   const cross = rejoinCross(drv.traits.skill, actual - latT, speed, state.offT);
-  const crossMax = crossCap(moving, actual, latT, cross);
+  const crossMax = crossCap(moving, actual, latT, cross, path.latRoom != null);
   const aim = rejoinAim(car, path, nearIdx, mistakes.latT, cross, lane.shape);
   const slide = steerSlideStep(drv, car, path, nearIdx, idx, speed, lineOff, latT, crossMax);
   state.steerHold = { path, nearIdx, latT, lineOff, crossMax };

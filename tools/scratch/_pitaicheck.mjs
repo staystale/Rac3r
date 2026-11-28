@@ -7,7 +7,7 @@
 // node tools/scratch/_pitaicheck.mjs [level] [ai] [laps] [seed]   (the game takes 10 laps at most)
 // ?fuel: your car (the demo driver, which never pits) is kept above 20 L, so the race can finish -
 // the AI's fuel is the thing measured.
-// PITSHOTS=1: the AI's stops photographed at both phone sizes (your car parked by the boxes).
+// PITSHOTS=844x390 / 390x844: the AI's stops photographed at that size (your car parked by box 3).
 // PITTRACE=1: each AI's state the frame before each put-back (which watch was running: watchT the
 // 6 s stuck watch, progressT the 10 s no-progress watch, hurtWait a crash, beachT ?beached), and
 // its state every 0.25 s on the pit branch's first PITTRACE_M m (default 200).
@@ -21,6 +21,13 @@ const browser = await launchBrowser();
 try {
   const errors = [];
   const page = await openPage(browser, server.url, level, errors, '&pitstops=1' + extraQuery());
+  // (PITSHOTS=390x844: the whole run at that size - a page resized mid-race drew a frame
+  // half laid out; default 844x390)
+  const SHOT_SIZE = /^d+xd+$/.test(process.env.PITSHOTS || '') ? process.env.PITSHOTS : '844x390';
+  if (process.env.PITSHOTS) {
+    const [width, height] = SHOT_SIZE.split('x').map(Number);
+    await page.setViewportSize({ width, height });
+  }
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((value) => window.__rt.seed(value), +seedArg);
   await page.evaluate(launchLevel, [level, { car: carId, ai: +aiArg, laps: +lapsArg, pits: true }]);
@@ -54,13 +61,13 @@ try {
     + speeds.map(([kmh, light], i) => `${i + 1} s ${kmh.toFixed(0)} km/h${light ? '' : ' (off the lane)'}`).join(', '));
   // (2) the AI's stops
   await page.evaluate(installDriver);
-  // PITSHOTS=1: your car parked beside the boxes (off the lane, on the garages' side, braked) as
-  // the camera's stand - the AI's stops photographed at the game's zoom at both phone sizes as
-  // they happen: turning into a box, standing in it, pulling out (tools/scratch/_pitshot-*.png)
+  // PITSHOTS: your car parked just off the lane by box 3 (on the garages' side, braked) as the
+  // camera's stand - the AI's stops photographed at the game's zoom as they happen: turning into a
+  // box, standing in it, pulling out (tools/scratch/_pitshot-*.png)
   if (process.env.PITSHOTS) {
     await page.evaluate(() => {
-      const game = window.__game, pits = game.level.pits, box = pits.boxes[1];
-      const out = pits.width / 2 + 3, cos = Math.cos(box.heading), sin = Math.sin(box.heading);
+      const game = window.__game, pits = game.level.pits, box = pits.boxes[3];
+      const out = pits.width / 2 + 1.5, cos = Math.cos(box.heading), sin = Math.sin(box.heading);
       Object.assign(game.car, { x: box.x - sin * out * box.side, y: box.y + cos * out * box.side,
         heading: box.heading, vx: 0, vy: 0, yawRate: 0 });
       game.car._p = null;
@@ -130,7 +137,7 @@ try {
   let done = false;
   // CHUNKS: 10 s of race each (default 60: 10 min; a fuel race needs ~20 min to reach its stop)
   const chunks = Number(process.env.CHUNKS || 60);
-  const shots = { weave: 0, stopped: 0, out: 0 }, SHOT_MAX = 2;
+  const shots = { weave: 0, stopped: 0, out: 0 }, SHOT_MAX = 3;
   const step = process.env.PITSHOTS ? 30 : 600;
   for (let frames = 0; frames < chunks * 600 && !done; frames += step) {
     done = await page.evaluate((count) => {
@@ -149,12 +156,7 @@ try {
     }).find((kind) => kind) || null);
     if (!now || shots[now] >= SHOT_MAX) continue;
     shots[now]++;
-    for (const [width, height] of [[844, 390], [390, 844]]) {
-      await page.setViewportSize({ width, height });
-      await page.evaluate(() => window.__rt.step(1));
-      await page.screenshot({ path: `tools/scratch/_pitshot-${level}-${now}${shots[now]}-${width}x${height}.png` });
-    }
-    await page.setViewportSize({ width: 844, height: 390 });
+    await page.screenshot({ path: `tools/scratch/_pitshot-${level}-${now}${shots[now]}-${SHOT_SIZE}.png` });
   }
   const out = await page.evaluate(() => {
     const game = window.__game;

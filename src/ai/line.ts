@@ -11,7 +11,7 @@
 //    car's MEASURED grip (carstats.ts), then a backward braking pass, so the target at any point
 //    already brakes for everything ahead.
 import { distToLine } from "../world/venuegeo.ts";
-import { fastLane } from "../world/pitlane.ts";
+import { FAST_SHARE, fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
 import { groundAt } from "../world/wear.ts";
@@ -516,13 +516,13 @@ function branches(level: Level, line: RacingLine): Branches {
       querySubtrack(sub, x, y).dist <= halfWidth - margin
         || distToLine(pits.pts, x, y) <= pits.width / 2 - margin);
     // (?pitlanes: on and beside the lane, its fast lane only - the half away from the boxes, the
-    // line within a quarter of the lane's width of its middle, never at the lane's track-side edge
+    // line within FAST_SHARE of the lane's width of its middle, never at the lane's track-side edge
     // (MEASURED, Brands: the track's room let the line 0.3 m past it, into the pit wall);
     // ai/driverPits.ts crosses to its box)
     const fast = FIX.pitlanes ? fastLane(pits) : pits.pts;
     const fastOnly = (x: number, y: number, margin: number) => (
       distToLine(pits.pts, x, y) <= pits.width / 2 + LANE_NEAR_M
-        ? distToLine(fast, x, y) <= pits.width / 4 - margin
+        ? distToLine(fast, x, y) <= pits.width * FAST_SHARE - margin
         : querySubtrack(sub, x, y).dist <= halfWidth - margin);
     const usable = FIX.pitlanes ? fastOnly : wholeLane, laneXY = fast.map(([x, y]) => [x, y]);
     out.pit = branch(line, laneXY, nearestIdx(line.pts, pits.pts[0][0], pits.pts[0][1]),
