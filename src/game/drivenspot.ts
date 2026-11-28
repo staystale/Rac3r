@@ -21,9 +21,20 @@ import type { Level, Subtrack } from '../world/types.ts';
 // m: how much further round the lap than the car has driven a place on the road may lie and still
 // be taken (a car on the road's other side, the centre line's own bends)
 const DRIVEN_SLACK_M = 8;
+// ?resetfollow - THE RECORD FOLLOWS THE CAR ON THE ROAD. m: the most the car's place may move round
+// the lap in one step and still be followed (a car moves under 1 m a step; more is the place
+// jumping to another stretch of road); the slack on the place taken back on the road after a time
+// off it (the race's own cut that is put back, game/order.ts CUT_RESET: a smaller cut passes); the
+// road driven after which a held record takes the car's place again
+const FOLLOW_STEP_M = 3, REJOIN_SLACK_M = 25, RELEASE_M = 100;
 
-/** A car's record: where it was last on the road it drove to, and what it has driven since. */
-export interface DrivenRecord { dist: number; off: number; sinceM: number; x: number; y: number }
+/**
+ * A car's record: where it was last on the road it drove to, and what it has driven since; with
+ * ?resetfollow its place on the road last step (null off it), whether the record is held (it did
+ * not follow: a time off the road or a jump), and the road driven since it was held.
+ */
+export interface DrivenRecord { dist: number; off: number; sinceM: number; x: number; y: number;
+  lastPlace?: number | null; held?: boolean; heldRoadM?: number }
 
 /** What the record is kept on. */
 interface DrivenCar { x: number; y: number; crossing?: number; _driven?: DrivenRecord | null;
@@ -59,17 +70,59 @@ export function stepDriven(level: Level, sub: Subtrack, car: DrivenCar): DrivenR
   const rec = car._driven, place = placeOnRoad(level, sub, car);
   if (!rec) {
     if (place) car._driven = { ...place, sinceM: 0, x: car.x, y: car.y };
+    if (place && FIX.resetfollow) car._driven!.lastPlace = place.dist;
     return car._driven ?? null;
   }
-  rec.sinceM += Math.hypot(car.x - rec.x, car.y - rec.y);
+  const movedM = Math.hypot(car.x - rec.x, car.y - rec.y);
+  rec.sinceM += movedM;
   rec.x = car.x;
   rec.y = car.y;
+  if (FIX.resetfollow) return followDriven(sub, rec, place, movedM);
   if (!place) return rec;
   const ahead = lapAhead(sub, rec.dist, place.dist);
   if (ahead < 0 || ahead > rec.sinceM + DRIVEN_SLACK_M) return rec;
   rec.dist = place.dist;
   rec.off = place.off;
   rec.sinceM = 0;
+  return rec;
+}
+
+/**
+ * ?resetfollow: steps the record - it follows the car's place while the car stays on the road and
+ * the place moves on smoothly; otherwise (back on the road after a time off it, or a jump) it is
+ * held, and takes the place when that lies no further on than the car has driven plus the race's
+ * cut slack, or once the car has driven RELEASE_M on the road since it was held.
+ * @param sub its road
+ * @param rec the record (its distance driven already counted)
+ * @param place the car's place on the road now, or null
+ * @param movedM m the car moved this step
+ * @returns the record
+ */
+function followDriven(sub: Subtrack, rec: DrivenRecord,
+  place: { dist: number; off: number } | null, movedM: number): DrivenRecord {
+  const last = rec.lastPlace ?? null;
+  rec.lastPlace = place ? place.dist : null;
+  if (!place) {
+    rec.held = true;
+    rec.heldRoadM = 0;
+    return rec;
+  }
+  const smooth = last !== null && Math.abs(lapAhead(sub, last, place.dist)) <= FOLLOW_STEP_M;
+  if (!rec.held && !smooth) {
+    rec.held = true;
+    rec.heldRoadM = 0;
+  }
+  if (rec.held) {
+    rec.heldRoadM = (rec.heldRoadM ?? 0) + movedM;
+    const ahead = lapAhead(sub, rec.dist, place.dist);
+    const near = ahead >= -FOLLOW_STEP_M && ahead <= rec.sinceM + REJOIN_SLACK_M;
+    if (!near && rec.heldRoadM < RELEASE_M) return rec;
+  }
+  rec.dist = place.dist;
+  rec.off = place.off;
+  rec.sinceM = 0;
+  rec.held = false;
+  rec.heldRoadM = 0;
   return rec;
 }
 
@@ -81,7 +134,9 @@ export function stepDriven(level: Level, sub: Subtrack, car: DrivenCar): DrivenR
  * @param off its offset from the centre line, m
  */
 export function restartDriven(car: DrivenCar, dist: number, off: number) {
-  if (FIX.resetdriven) car._driven = { dist, off, sinceM: 0, x: car.x, y: car.y };
+  if (!FIX.resetdriven) return;
+  car._driven = { dist, off, sinceM: 0, x: car.x, y: car.y };
+  if (FIX.resetfollow) car._driven.lastPlace = dist;
 }
 
 /**
