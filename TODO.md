@@ -955,6 +955,16 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   (incidents 961), the downforce counted in the plan (the F1 at Thruston 0 -> 61 put-backs). The
   early braking was the plan's 0.70 braking curve followed exactly (no other trigger); D next:
   the pedals hunt (alone: brake / throttle both pressed ~10 % of the time, ~70 flips a minute).
+  F ?aisight (owner 11-23: "AI shouldn't see round blind corners and crashes should still be
+  possible"; the fixes (a) + (b) approved 11-28), BUILT, under test: a driver reacts only to the cars
+  it can see (walls, pit walls, buildings, rock faces, wooden fences and solid props 2.5 m+ block the
+  view; Armco, tyre walls, jersey barriers, catch fences and a tunnel's cover do not) once seen for
+  its reaction time (0.25 s top .. 0.6 s weakest), a car within 10 m always known; each driver goes
+  round a stopped car on its own side. MEASURED (aifieldcheck, Moanaco F1, field of 6, 16 seeds a
+  side, the link stack with vs without, the tool's put-backs now the game's): incidents 813 -> 688,
+  car-to-car hits 159 -> 119, put-backs 194 -> 170, off 185 -> 160, spins 275 -> 239, passes 520 ->
+  438. (The first matrix's 57 -> 214 put-backs was the tool's own nearest-point put-back looping one
+  car at the tunnel mouth, sight on or off.) The 8-track matrix at 16 seeds a side: not yet run.
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 
