@@ -167,4 +167,9 @@ export const FIX = {
   // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
   // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
   pitmouth: atLoad('pitmouth'),
+  // AI PIT LANES (owner 11-28: "stick to the side of the pit lane without the bays and only drive
+  // over the bays when they turn into their own"): the AI keep the fast lane, weave into their own
+  // box and out again when the lane behind is clear, follow the car ahead on the lane; one put
+  // back from the pit lane goes back before its entrance (ai/driverPits.ts, game/ai.ts)
+  pitlanes: atLoad('pitlanes'),
 };

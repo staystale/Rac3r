@@ -293,6 +293,16 @@ RACE TRACKS:
     lanes, your stop, the AI's stops, the signposting, your box's colours, fresh tyres at 50 C.
     OPEN: step 3 FUEL (?fuel, the owner's plan of 11-22: real rates, REFUEL NONE / TO THE END / FULL,
     the gauge, a dry reset's splash and penalty); the Nordschleife's GP circuit and pits, later.
+    - ?pitlanes (owner 11-28: "they should stick to the side of the pit lane without the bays and only
+      drive over the bays when they turn into their own"; plan approved 11-28), BUILT, under test: the AI
+      keep the fast lane (the half away from the boxes), follow the car ahead on the lane (no going
+      round, only cars on the lane read, cars standing in their boxes not), turn across into their own
+      box 14 m before it at 11 km/h, count as stopped only in it across as well as along, pull out when
+      the fast lane 25 m behind is clear and go back across over 12 m; an AI put back from the pit lane
+      goes 40 m before its entrance, on the far side. The work at the box is unchanged (tyres, repair,
+      fuel with ?fuel). MEASURED (node, _pitainode LANELAT, 3 F1, 4 laps, ?pitmouth): stops made
+      Brands 3/3, Sillystone National 3/3, Thruston 3/3, Dieatona 3/3, Spa 3/3; each car's middle
+      0.0-0.3 m off its box's middle (before: anywhere from -1.4 m, on the fast side, to +4.6 m).
     - DECIDED 11-23 (the owner: "make fuel and pit stops on any track with pit stops available";
       the start amount left to us, the foreman's call): fuel is ON wherever pit stops are; a race of
       3 laps or fewer starts with the race's fuel and the 1-lap margin; a race over 3 laps starts

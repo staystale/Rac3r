@@ -12,6 +12,7 @@ import { REFUEL_L_PER_S, addFuel, fillForRace, fuelView, needsRefuel, refuelLitr
 import type { RefuelPick } from './fuel.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER } from '../world/weather.ts';
+import { querySubtrack } from '../world/tyrewall.ts';
 import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
   from '../world/pitlane.ts';
 import type { PitBox, PitLevel } from '../world/pitlane.ts';
@@ -259,4 +260,27 @@ export function pitResetSpot(back: number): { dist: number; off: number } | null
   if (!pitsOn() || !onPitLane(level, game.car.x, game.car.y)) return null;
   const sub = level.subtrack!, total = sub.totalDist, pits = level.pits!;
   return { dist: (pits.entryD + back) % total, off: 1 };
+}
+
+// m: how far before the pit lane's entrance an AI put back from the pit lane goes (?pitlanes):
+// clear of the cars turning in after it (MEASURED, Sillystone National: put back at the entrance,
+// the next AI into the lane hit it - its stop missed too)
+const AI_PIT_BACK_M = 40;
+
+/**
+ * ?pitlanes: where an AI put back from the pit lane goes - on the track AI_PIT_BACK_M before the
+ * lane's entrance, on the side away from the lane (the cars turning in keep to its side), as a
+ * put-back record (track m, m across: + the left).
+ * @param car the AI car
+ * @param car.x m
+ * @param car.y m
+ * @returns the record, or null when not on the pit lane
+ */
+export function aiPitPutBack(car: { x: number; y: number }): { dist: number; off: number } | null {
+  const level = LEVEL as PitLevel;
+  if (!pitsOn() || !onPitLane(level, car.x, car.y)) return null;
+  const sub = level.subtrack!, pits = level.pits!, total = sub.totalDist;
+  const laneSide = querySubtrack(sub, pits.pts[0][0], pits.pts[0][1]).side === 'left' ? 1 : -1;
+  return { dist: ((pits.entryD - AI_PIT_BACK_M) % total + total) % total,
+    off: -laneSide * (sub.width / 2 - 0.5) };
 }

@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'pitlanes',
+    added: '2026-11-28',
+    name: 'AI pit lanes: they keep the fast lane, turn into their own box only, wait to pull out',
+    where: 'Test link + &pitlanes=1&pitmouth=1: a race VS AI with pit stops (F1) at Brands, '
+      + 'Sillystone National or Dieatona',
+    try: 'Watch the stop lap: in the pit lane they keep to the side away from the bays, follow the '
+      + 'car ahead, turn into their own box, stop in it, and pull out only with the lane behind '
+      + 'clear.',
+    wrong: 'An AI driving down the bays, overtaking in the pit lane, stopping short of or across '
+      + 'its box, pulling out into a car, or a missed-stop penalty.',
+  },
+  {
     id: 'cinq',
     added: '2026-11-23',
     name: 'Car batch 2: the Renolt Cinq GT Turbo (Renault 5 GT Turbo), ROAD / Hatch',

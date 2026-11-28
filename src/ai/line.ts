@@ -11,6 +11,7 @@
 //    car's MEASURED grip (carstats.ts), then a backward braking pass, so the target at any point
 //    already brakes for everything ahead.
 import { distToLine } from "../world/venuegeo.ts";
+import { fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
 import { groundAt } from "../world/wear.ts";
@@ -469,6 +470,8 @@ export function branch(
   path.rejoin = (exitI + Math.round(postB / step)) % count;
   return path;
 }
+// m beside the pit lane's edge still read as the lane's (?pitlanes: the fast lane only there)
+const LANE_NEAR_M = 2;
 function branches(level: Level, line: RacingLine): Branches {
   // (the two ! on level.subtrack: racingLine, our one caller, has already read it)
   const out: Branches = {}, lanes = level.lanes || [], halfWidth = level.subtrack!.width / 2;
@@ -508,13 +511,26 @@ function branches(level: Level, line: RacingLine): Branches {
   // (?pitstops: the pit lane, a branch as the joker's - ai/driverPits.ts)
   const pits = (level as PitLevel).pits;
   if (pits) {
-    const sub = level.subtrack!, laneXY = pits.pts.map(([x, y]) => [x, y]);
-    const usable = (x: number, y: number, margin: number) => (
+    const sub = level.subtrack!;
+    const wholeLane = (x: number, y: number, margin: number) => (
       querySubtrack(sub, x, y).dist <= halfWidth - margin
         || distToLine(pits.pts, x, y) <= pits.width / 2 - margin);
+    // (?pitlanes: on and beside the lane, its fast lane only - the half away from the boxes, the
+    // line within a quarter of the lane's width of its middle, never at the lane's track-side edge
+    // (MEASURED, Brands: the track's room let the line 0.3 m past it, into the pit wall);
+    // ai/driverPits.ts crosses to its box)
+    const fast = FIX.pitlanes ? fastLane(pits) : pits.pts;
+    const fastOnly = (x: number, y: number, margin: number) => (
+      distToLine(pits.pts, x, y) <= pits.width / 2 + LANE_NEAR_M
+        ? distToLine(fast, x, y) <= pits.width / 4 - margin
+        : querySubtrack(sub, x, y).dist <= halfWidth - margin);
+    const usable = FIX.pitlanes ? fastOnly : wholeLane, laneXY = fast.map(([x, y]) => [x, y]);
     out.pit = branch(line, laneXY, nearestIdx(line.pts, pits.pts[0][0], pits.pts[0][1]),
       nearestIdx(line.pts, pits.pts[pits.pts.length - 1][0], pits.pts[pits.pts.length - 1][1]),
       50, 15, 60, 25, usable);
+    // (?pitlanes: from the fast lane across to a box and the aim past its middle -
+    // ai/driverPits.ts onTheFastLane; a box can be more than half the lane's width off it)
+    if (FIX.pitlanes) out.pit.latRoom = pits.width / 2 + LANE_NEAR_M;
   }
   // the START lane: the lane the spawn sits on, when the spawn is off the lap (Slidden Hill's RX
   // start straight)

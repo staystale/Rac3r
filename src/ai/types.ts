@@ -186,6 +186,8 @@ export interface Path<P extends PathPoint = PathPoint> {
   wetEpoch?: number;   // the weather's wetness step the grip (pts mu) was read at (profileOf)
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
+  // branch: m its lateral target may go off it (?pitlanes' pit lane: to a box; else 2)
+  latRoom?: number;
 }
 
 // A run of the racing line tighter than CORNER_R.

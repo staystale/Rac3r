@@ -95,6 +95,24 @@ export function racePits(sub: Subtrack, lane: Lane): Pits | null {
     arrows: pitArrows(sub, pts, entryD) };
 }
 
+/**
+ * The pit lane's FAST LANE (?pitlanes; owner 11-28: "they should stick to the side of the pit
+ * lane without the bays and only drive over the bays when they turn into their own"): the lane's
+ * middle moved a quarter of its width to the side away from the boxes (the boxes sit a quarter in
+ * on theirs - laneBoxes), entry first.
+ * @param pits the pit lane
+ * @returns the fast lane's points
+ */
+export function fastLane(pits: Pits): Point[] {
+  const pts = pits.pts, last = pts.length - 1;
+  const shift = -(pits.boxes[0]?.side ?? 1) * pits.width / 4;
+  return pts.map(([x, y], i): Point => {
+    const [fromX, fromY] = pts[Math.max(0, i - 1)], [toX, toY] = pts[Math.min(last, i + 1)];
+    const len = Math.hypot(toX - fromX, toY - fromY) || 1;
+    return [x - (toY - fromY) / len * shift, y + (toX - fromX) / len * shift];
+  });
+}
+
 // the joker's arrows' size (m), the track m before the entrance the lap's arrows stand at, how far
 // in from the road's edge, their turn toward the lane (rad), and the m between the lane's arrows
 const ARROW_LEN = 7, ENTRY_ARROWS_M = [60, 40, 20], ARROW_IN_M = 2.5, ARROW_TURN = 0.3;

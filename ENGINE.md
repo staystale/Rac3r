@@ -231,7 +231,16 @@ branches.pit) at the switch point. ITS ENTRY (the default since 11-28, was `?pit
 which it stops in its box at `BOX_BRAKE` (0.5) of its plan's braking over the m to the switch point
 and on down the branch. On the lane the limiter (60 km/h), the stop in its box, the menu (1.5-4 s
 by skill) and the same work as yours (`world/pitlane.ts pitWorkTime`: fresh tyres, the damage
-repaired, fuel with `?fuel`).
+repaired, fuel with `?fuel`). ?PITLANES (under test, `FIX.pitlanes`): the branch on the lane is
+its FAST LANE (`world/pitlane.ts fastLane`: the middle a quarter of the width away from the boxes;
+`line.ts` keeps the flowed line within a quarter width of it, never at the lane's edge); on it a
+driver reads only the cars on the pit lane and not those standing in their boxes
+(`driverPits.ts carsOnPitLane`), and never goes round one (`driverDrive.ts laneView`); its target
+may go `latRoom` (half the width + 2 m) off the branch. `onTheFastLane` / `intoBox`: `WEAVE_M`
+(14 m) before its box it slows to `WEAVE_V` (3 m/s) and aims `OVER_AIM` (1.25) x its box's place
+across (the weave a move: steered for at once); in its box across (0.5 m) its stop is planned on its
+middle; the work; out when no car on the fast lane is within 25 m behind, back over 12 m. Put
+back from the pit lane: `game/pitstop.ts aiPitPutBack`, 40 m before the entrance, the far side.
 
 THE PACE DIAL AND THE PRESETS (the default since 11-15; `ai/tune.ts`). A seventh AI DRIVERS dial in
 the setup panel, PACE (0..1, 0.5 = x1): every driver's speed plan - the corner grip (`line.ts

@@ -58,7 +58,7 @@ function logLane(level, field, entry, stepNo) {
   const near = Math.min(...field.filter((o) => o !== entry).map((o) => Math.hypot(o.car.x - car.x, o.car.y - car.y)));
   console.log(`LANE car ${field.indexOf(entry) + 1} t ${(stepNo * DT).toFixed(2)} lane m ${along.toFixed(0)} `
     + `garage-side ${garage.toFixed(2)} v ${(Math.hypot(car.vx, car.vy) * 3.6).toFixed(0)} phase ${state.pit?.phase} `
-    + `follow ${state.follow ? state.followWhy || 'yes' : '-'} near ${near.toFixed(1)}`);
+    + `follow ${state.follow ? state.followWhy || 'yes' : '-'} near ${near.toFixed(1)} latT ${(state.steerHold?.latT ?? NaN).toFixed(2)} cross ${(state.steerHold?.crossMax ?? NaN).toFixed(2)} dodge ${(state.dodge ?? 0).toFixed(2)}`);
 }
 
 function runRace(levelId) {

@@ -1,6 +1,6 @@
 // ai/driverDrive.ts: one tick of the circuit driver: place, joker, mistakes, lane, traffic,
 // racecraft, then steering and pedals. Takes the driver context.
-import { pitStep } from "./driverPits.ts";
+import { carsOnPitLane, pitStep } from "./driverPits.ts";
 import { profileOf } from "./line.ts";
 import { driveOut } from "./driveOut.ts";
 import { jokerStep } from "./driverJoker.ts";
@@ -110,19 +110,39 @@ function whyHeld(followCap: number, cars: CarsAcc): string {
   return followCap === cars.followCap ? cars.why ?? '' : 'stopped';
 }
 
+/**
+ * The cars a driver reads on a branch, the room it has to go round one (m), whether it may (1)
+ * and how far off the branch its target may go: on ?pitlanes' pit lane (a branch with its own
+ * latRoom) only the cars on the pit lane, no going round - the car ahead is followed - and its
+ * target out to latRoom, into its box. MEASURED (Brands): a car beyond the pit wall read as
+ * stopped in the way, and going round the cars ahead down the lane, sent cars 6-6.5 m off the
+ * lane and past their boxes.
+ * @param drv the driver
+ * @param path its path
+ * @param ctx what the game tells it
+ * @returns the cars, the room to go round (m), the dodge's share and the target's room (m)
+ */
+function laneView(drv: Drv, path: AiPath, ctx: DriveCtx) {
+  const cars = ctx.cars || [];
+  if (path.latRoom == null) return { others: cars, passRoom: 2, dodgeK: 1, edgeRoom: undefined };
+  return { others: carsOnPitLane(drv.level, cars), passRoom: 0, dodgeK: 0,
+    edgeRoom: path.latRoom };
+}
+
 /** Other cars and obstacles, then racecraft: the lateral target, speed scale and gap cap. */
 function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, dt: number, lineOff: number, startK: number,
     cur: { latT: number, vMul: number, prof: ReturnType<typeof profileOf> }) {
   const { traits, line, main, state } = drv;
   let { latT, vMul, prof } = cur;
-  const others = ctx.cars || [];
+  const view = laneView(drv, path, ctx);
+  const others = view.others;
   // ---- OTHER CARS (requirement: avoid waiting for or crashing into other cars, deviating from its
   // chosen path): a car ahead in the way -> pick the side with room and go round it (that IS the
   // overtake); no room -> sit behind it, matching its speed; a car alongside -> keep a gap; a
   // faster car close behind -> a defensive driver covers its side a little
   const prec = traits.prec ?? 0.5;
-  const latLim = path === main ? line.hw - WANDER_EDGE : 2;
+  const latLim = path === main ? line.hw - WANDER_EDGE : view.passRoom;
   // (the endless road: read the cars by the road; keep to my side for oncoming cars)
   state.roadRead = !!ctx.road;
   state.roadHand = handOfRoad(ctx);
@@ -135,6 +155,7 @@ function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx:
   const avoid = obstacleAvoid(drv, car, ctx, path, nearIdx, idx, speed, prec, lineOff, myLat,
       latLim, latT, dt, { dodgeT, conflict });
   ({ dodgeT, conflict } = avoid);
+  dodgeT *= view.dodgeK;
   // ---- RACECRAFT (stage 3; requirement: real overtakes, real defending, scrabbling for victory).
   // Stage 2 only went round a car that was already in the way, so circuits were processions
   // (aifieldsuite, Realish: 35 held passes in 12 six-car 3-lap races, Brands and
@@ -165,7 +186,7 @@ function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx:
   state.followWhy = whyHeld(followCap, cars);
   latT += state.dodge;
   // past the usual edge only while going round a car (above)
-  const edge = targetEdge(state, latLim, path === main, lineOff);
+  const edge = targetEdge(state, view.edgeRoom ?? latLim, path === main, lineOff);
   latT = Math.max(-edge, Math.min(edge, lineOff + latT)) - lineOff;
   // (back over at a move's rate, not a rejoin's: ai/driverOncoming.ts)
   if (capLat(latT, keepMax, lineOff, drv.state.roadHand) !== latT) {
@@ -273,7 +294,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // braking distance, not only the "corners" — Naffcar's banked turns are wider than CORNER_R,
   // and tow passes on their inside slid off: off-road 0 -> 14 car-s, MEASURED)
   // (R2) not making a move -> a soft rejoin, and corners taken for where it really is
-  const moving = traffic.conflict || !!state.atk || !!state.cover;
+  const moving = traffic.conflict || !!state.atk || !!state.cover || !!pitWant.move;
   // (off the track, back at a racer's angle, the harder the longer off - ai/rejoin.ts)
   const actual = lateralOf(car, path, nearIdx);
   state.offT = path === main && Math.abs(lineOff + actual) > drv.line.hw
