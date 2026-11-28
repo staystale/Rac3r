@@ -40,6 +40,15 @@ function lineIdx(line, x, y, hint) {
     const d = (p.x - x) ** 2 + (p.y - y) ** 2;
     if (d < bestD) { bestD = d; best = i; }
   }
+  // (lost - over 8 m from the nearest point in the window: the first call's hint is 0, so a
+  // grid far from the line's start locked onto a parallel stretch - Moanaco's F1 read 5.5 %
+  // braking under the plan, 92 % of it 13-47 m off the line; the whole line searched: 0.8 %)
+  if (bestD > 64) {
+    for (let i = 0; i < line.n; i++) {
+      const p = line.pts[i], d = (p.x - x) ** 2 + (p.y - y) ** 2;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+  }
   return best;
 }
 

@@ -4,6 +4,9 @@
 // branch and on which lap, whether it stopped in its box, its put-backs. With it, the pit branch's
 // shape: where it leaves the racing line, the tightest radius in its first and last 80 m, and how
 // far its line passes from each box. Run it with PITMOUTH=1 and without to compare.
+// LANELAT=1: every car's place ACROSS the pit lane every 0.25 s on the branch (LANE lines: m along
+// the lane, m off its middle, + the garages' side - the boxes sit at + width / 4), its speed, its
+// stop's phase, why it is held (follow) and the nearest car - the side of the lane it keeps.
 // node tools/scratch/_pitainode.mjs [levels,comma] [ai] [laps] [car]
 import * as L from '../../src/lab.ts';
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS as DT } from '../../src/vehicle.ts';
@@ -37,6 +40,25 @@ function branchShape(level, line) {
   });
   return `branch ${(pts.length * sp).toFixed(0)} m, leaves the line at ${(branch.switchI * line.sp).toFixed(0)} m; `
     + `tightest R in its first 80 m ${inR.toFixed(0)}, last 80 m ${outR.toFixed(0)}; boxes ${boxGap.join(' / ')} m off it`;
+}
+
+/** LANELAT: one car's place across the pit lane (m along it, m off its middle, + garages' side). */
+function logLane(level, field, entry, stepNo) {
+  const car = entry.car, lanePts = level.pits.pts;
+  let best = Infinity, along = 0, across = 0, run = 0;
+  for (let k = 1; k < lanePts.length; k++) {
+    const [ax, ay] = lanePts[k - 1], dx = lanePts[k][0] - ax, dy = lanePts[k][1] - ay;
+    const len = Math.hypot(dx, dy) || 1e-9;
+    const share = Math.max(0, Math.min(1, ((car.x - ax) * dx + (car.y - ay) * dy) / (len * len)));
+    const gap = Math.hypot(car.x - ax - dx * share, car.y - ay - dy * share);
+    if (gap < best) { best = gap; along = run + share * len; across = (-(car.x - ax) * dy + (car.y - ay) * dx) / len; }
+    run += len;
+  }
+  const garage = across * level.pits.boxes[0].side, state = entry.driver.state;
+  const near = Math.min(...field.filter((o) => o !== entry).map((o) => Math.hypot(o.car.x - car.x, o.car.y - car.y)));
+  console.log(`LANE car ${field.indexOf(entry) + 1} t ${(stepNo * DT).toFixed(2)} lane m ${along.toFixed(0)} `
+    + `garage-side ${garage.toFixed(2)} v ${(Math.hypot(car.vx, car.vy) * 3.6).toFixed(0)} phase ${state.pit?.phase} `
+    + `follow ${state.follow ? state.followWhy || 'yes' : '-'} near ${near.toFixed(1)}`);
 }
 
 function runRace(levelId) {
@@ -79,6 +101,8 @@ function runRace(levelId) {
           + `phase ${pit?.phase} thr ${(want.throttle || 0).toFixed(2)} brk ${(want.brake || 0).toFixed(2)} st ${(want.steer || 0).toFixed(2)} `
           + `road ${(q.dist - sub.width / 2).toFixed(1)} m past its edge, vT ${((state.vT ?? 0) * 3.6).toFixed(0)}`);
       }
+      if (process.env.LANELAT && state.path === level._branches.pit
+        && stepNo % Math.round(0.25 / DT) === 0) logLane(level, field, entry, stepNo);
       const inBox = pit && pit.phase === 'stopped';
       entry.stuckS = !inBox && Math.hypot(car.vx, car.vy) < 1 ? entry.stuckS + DT : 0;
       if (tooInjured(car) || entry.stuckS > 4) {
