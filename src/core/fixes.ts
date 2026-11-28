@@ -149,6 +149,10 @@ export const FIX = {
   // A VENUE LOADS SOONER: the level builders' "anything near here" scans read a grid of what is
   // near instead of every thing (world/thinggrid.ts; the same answers - worldhash SAME)
   venuegrid: atLoad('venuegrid'),
+  // A CRASH'S DEBRIS COSTS LESS: a moving loose object out of every wall's reach meets none, one
+  // near meets only the barriers near its cell (the cars' own reach field and barrier grid); the
+  // cars' resting-object list reused (cones/coneWalls.ts, coneStep.ts)
+  debrisgrid: atLoad('debrisgrid'),
   // CROSSOVER CROSS, the head-to-head swap-over outdoors (world/levels/crossovercross-venue.ts),
   // under RALLYCROSS
   crossovercross: atLoad('crossovercross'),

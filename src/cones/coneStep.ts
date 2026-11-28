@@ -10,6 +10,7 @@ import { stepTape } from "./coneTape.ts";
 import { OBJ_CELL, cellKey, collideObjects } from "./coneGrid.ts";
 import { joinAwake, sleepRested, stillAtRest, wakeIfStirred } from "./coneSleep.ts";
 import type { ConesCtx, Loose, ConeCar } from './coneTypes.ts';
+import { FIX } from '../core/fixes.ts';
 
 /**
  * A rolling tyre: low rolling resistance on the tread edge, wobbling below 3.2 m/s.
@@ -172,6 +173,9 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
   } else { obj._restX = obj.x; obj._restY = obj.y; obj._restCk = obj._ck; }
 }
 
+// (?debrisgrid) the resting objects near a car this step (reused)
+const CANDIDATES: Loose[] = [];
+
 /**
  * Test every car against the resting objects in the 5x5 cells around it.
  * @param ctx the cones context
@@ -180,8 +184,11 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
  */
 function hitRestingObjects(ctx: ConesCtx, cars: ConeCar[], newTyres: Loose[]) {
   for (let carIndex = 0; carIndex < cars.length; carIndex++) {
+    // (?debrisgrid: one list reused, not one made per car per step)
+    const cand: Loose[] = process.env.DGC === "1" && FIX.debrisgrid ? CANDIDATES : [];
+    cand.length = 0;
     const car = cars[carIndex], gridX = Math.floor(car.x / OBJ_CELL), gridY = Math.floor(car.y
-        / OBJ_CELL), cand: Loose[] = [];
+        / OBJ_CELL);
     for (let cellX = gridX - 2; cellX <= gridX + 2; cellX++) for (let cellY = gridY - 2; cellY
         <= gridY + 2; cellY++) {
       const cell = ctx.restGrid.get(cellX * 65536 + cellY); if (!cell) continue;

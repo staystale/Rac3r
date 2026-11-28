@@ -9,6 +9,9 @@ import { isSolidWrecked } from "../world/marshalbox.ts";
 import { solidBox } from "../world/treetrunks.ts";
 import type { Barrier, BarrierSeg, Solid } from '../world/types.ts';
 import type { Loose } from './coneTypes.ts';
+import { outOfWallReach } from "../world/reachfield.ts";
+import { barrierCellOf, barriersNear } from "../world/barriergrid.ts";
+import { FIX } from "../core/fixes.ts";
 const WALL_E = 0.3, WALL_SCRAPE = 0.8, OVER_V = 9, OVER_CHANCE = 0.3;
 // barriers too tall for anything loose to hop (owner 11-08: "chain link fences should
 // be tall ... can't of objects passing over it like tyres"): a catch fence's mesh is ~4 m, a
@@ -122,11 +125,20 @@ function hitBarrier(cone: Loose, radius: number, speed: number, barrier: Barrier
  * @param tallOnly only the barriers too tall to hop
  */
 function hitBarriers(cone: Loose, radius: number, speed: number, tallOnly = false) {
-  for (const barrier of LEVEL.barriers || []) {
-    if (!BARRIER_HALF[barrier.kind] || !barrier._segs) continue;
-    if (tallOnly && !isTall(barrier.kind)) continue;
-    if (hitBarrier(cone, radius, speed, barrier, tallOnly)) return;
+  const list = LEVEL.barriers || [];
+  const meet = (barrier: Barrier) => {
+    if (!BARRIER_HALF[barrier.kind] || !barrier._segs) return false;
+    if (tallOnly && !isTall(barrier.kind)) return false;
+    return hitBarrier(cone, radius, speed, barrier, tallOnly);
+  };
+  // (?debrisgrid: only the barriers with a segment near its cell, in the list's order - world/
+  // barriergrid.ts, the cars' own: the same barriers met in the same order)
+  if (process.env.DGB === "1" && FIX.debrisgrid && !LEVEL.endless) {
+    for (const index of barriersNear(list, barrierCellOf(cone.x, cone.y)))
+      if (meet(list[index])) return;
+    return;
   }
+  for (const barrier of list) if (meet(barrier)) return;
 }
 
 /**
@@ -187,6 +199,9 @@ function hitSolids(cone: Loose, radius: number, speed: number) {
  */
 export function hitWalls(cone: Loose) {
   const radius = cone.r || 0.3;
+  // (?debrisgrid: no barrier or solid within its reach of here - world/reachfield.ts, the cars'
+  // own: every bounce below would have left it as it is)
+  if (process.env.DGR === "1" && FIX.debrisgrid && outOfWallReach(cone.x, cone.y, radius, 0)) return;
   const speed = Math.hypot(cone.vx, cone.vy);
   // hopping over a low barrier: only a tall one stops it
   if (cone.over) {
