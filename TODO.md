@@ -48,6 +48,24 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   lane: own leg, 4-33 m behind, with and without (the crossover misplacement not reproduced by the
   tool with the switch off). aifieldcheck 3 levels x 6 AI x 3 laps: all finish, laps the same.
   Built; awaiting the phone test.
+- RESET FAR BACK ON SNOTTERTON'S BIGGEST (owner 11-23: "putting me back too far"; the fix approved
+  11-28): ?resetfollow, with ?resetdriven (game/drivenspot.ts followDriven). FOUND: ?resetdriven's
+  record moved only to a place no further on than the car had driven + 8 m; through a tight
+  hairpin the line driven is 15-20 m shorter than the centre line, the record froze for the rest
+  of the race (both then grow together) - a reset 328 m back on Snotterton, an AI's record 1192 m
+  behind. NOW: while the car stays on the road its record follows its place step by step (a jump of
+  over 3 m a step held, as a time off the road); back on the road the place is taken within the
+  car's driving + 25 m (the race's put-back cut); a held record takes the place after 100 m on the
+  road. MEASURED (tools/scratch/_resetlag.mjs: a race, the AI driving you and 5 AI, 180 s, a reset
+  every 30 s; ?resetdriven before -> with ?resetfollow; the record's lag behind its car, the
+  worst of the 6 cars): Snotterton 1192 -> 0 m (resets 4-41 -> 4-5 m back), Brands Snatch 962 ->
+  0 (one reset 688 -> all 4-6), Croughed 569 -> 0 (29 / 574 -> 4-5), Dongington 991 -> 0, Malarkey
+  532 -> 0, Snotterton 100 388 -> 0, Moanaco 50 -> 0, Thruston and Knobhill 0 -> 0. Left as they
+  were: a reset in Moanaco's tunnel goes back to before it (151 m, world/trackunder.ts
+  clearOfUnder), and a car in the way steps the spot back (17-18 m once each). The 11-23 cuts
+  (tools/scratch/_resetdriven.mjs): Nitrous Nook 344 -> 938 resets at 339 -> 338, Crossover Cross
+  867 -> 271 at 862 -> 862; their crossings and joker the same. simhash / worldhash SAME off (and
+  simhash with it on). Built; awaiting the phone test.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS
