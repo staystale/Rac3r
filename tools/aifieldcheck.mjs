@@ -9,7 +9,10 @@ import { carContact } from '../src/contact.ts';
 import { clampWorld } from '../src/world/crossings.ts';
 import { sameLevel } from '../src/world/crossinggeo.ts';
 import { wakeStep } from '../src/physics/wake.ts';
-import { hit, repair, tooInjured } from '../src/damage.ts';   // DMG=1: damage on, as main.ts
+import { hit, repair, tooInjured } from '../src/damage.ts';
+import { firstFree, lapStepBack } from '../src/game/resetspot.ts';
+import { clearOfUnder } from '../src/world/trackunder.ts';
+import { RESET_BACK, RESET_ANG } from '../src/game/session.ts';   // DMG=1: damage on, as main.ts
 const DMG = !!process.env.DMG;
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
 for (const k of ['SB', 'SG']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
@@ -29,6 +32,21 @@ for (let i = 0; i < N; i++) {
   else { const p = L.onTrack(sub, ((d0 - bk) % total + total) % total, side, {}); reset(car, p.x, p.y, p.rot); }
   field.push({ car, drv: (() => { const dv = createAIDriver(L.LEVEL, aiTraits(+d, i, N, seed)); car.mods.power *= dv.traits.power ?? 1; return dv; })(), prog: null, lastQ: null, laps: [], tl: 0, stuck: 0, resets: 0, off: 0 });
 }
+// PUT-BACKS as the game's (game/ai.ts aiReset, behind): RESET_BACK m behind where the car was last
+// on the road, out of any stretch under the track, on the road's edge on its side, nose turned back
+// toward the road (the middle of RESET_ANG: no Math.random, the run stays repeatable), stepped back
+// until clear of the other cars. (Before: the nearest point of the road - beside Moanaco's tunnel
+// mouth that was where the car already stood, against the tunnel's wall: 140+ put-backs in a run.)
+function putBack(f) {
+  const c = f.car, rec = f.lastOn || (() => { const q = L.querySubtrack(sub, c.x, c.y); return { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist }; })();
+  const side = Math.sign(rec.off) || 1, ang = (RESET_ANG[0] + RESET_ANG[1]) / 2 * Math.PI / 180;
+  let dist = clearOfUnder(sub, (rec.dist - RESET_BACK + total) % total);
+  const others = field.filter((o) => o !== f).map((o) => o.car);
+  dist = firstFree(dist, (at) => { const p = L.onTrack(sub, at, side * sub.width / 2, {}); return { x: p.x, y: p.y, heading: p.rot - side * ang }; }, lapStepBack(sub), 0, { spec: c.spec, others });
+  const p = L.onTrack(sub, dist, side * sub.width / 2, {});
+  reset(c, p.x, p.y, p.rot - side * ang);
+  f.lastOn = { dist, off: side * (sub.width / 2 - 0.5) };
+}
 // INCIDENTS (user, 2026-10-07: "an incident should be a full crash or well off track, rubbing is racing ... small contact / track drift is ok"):
 //   WELL OFF  the car's centre > INC_OFF m past the road edge (one per excursion)     SPIN   sliding > 70 deg off its heading above 5 m/s (one per 3 s)
 //   BIG HIT   a car-to-car touch that STARTS at > INC_HIT m/s closing speed (rubbing and nudges are below it)     RESET  stuck / too-injured put-back
@@ -39,18 +57,20 @@ while (t < 200 + LAPS * 120) {
     const c = f.car, lap = f.prog == null ? 1 : Math.max(1, Math.floor(f.prog / total) + 1);
     // (a level with bridges and tunnels - the stadiums' crossover: the car's level stepped and
     // held to it, as the game's physics step does - world/crossings.ts; else the barriers and solids)
-    const v0x = c.vx, v0y = c.vy; if (L.LEVEL.crossings?.length) clampWorld(c, PHYSICS_STEP_SECONDS); else { L.barrierClamp(c); L.solidClamp(c); } if (DMG) { hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if (tooInjured(c)) { const q = L.findNearestSubtrackPoint(sub, c.x, c.y); reset(c, q.x, q.y, q.heading); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; f.inc = (f.inc || 0) + 1; } }
+    const v0x = c.vx, v0y = c.vy; if (L.LEVEL.crossings?.length) clampWorld(c, PHYSICS_STEP_SECONDS); else { L.barrierClamp(c); L.solidClamp(c); } if (DMG) { hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if (tooInjured(c)) { putBack(f); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; f.inc = (f.inc || 0) + 1; } }
     L.applyGround(c, PHYSICS_STEP_SECONDS);
     step(c, f.lastU = f.drv.drive(c, PHYSICS_STEP_SECONDS, { cars: field.filter((o) => o !== f).map((o) => o.car), lap, laps: LAPS }), PHYSICS_STEP_SECONDS);
     if (process.env.SURF && t > 12) { const k = c.surface.id || c.surface.name || String(c.surface.mu), S = surf[k] || (surf[k] = { t: 0, v: 0, vT: 0, brk: 0, lift: 0, under: 0, mu: c.surface.mu }), u = f.lastU || {}, sF = Math.abs(c.t.slipF || 0);
       S.t += PHYSICS_STEP_SECONDS; S.v += Math.hypot(c.vx, c.vy) * PHYSICS_STEP_SECONDS; S.vT += Math.min(95, f.drv.state.vT) * PHYSICS_STEP_SECONDS; if (u.brake > 0) S.brk += PHYSICS_STEP_SECONDS; else if ((u.throttle || 0) < 0.3) S.lift += PHYSICS_STEP_SECONDS; if (sF > 0.14) S.under += PHYSICS_STEP_SECONDS; }
     f.stuck = Math.hypot(c.vx, c.vy) < 1 ? f.stuck + PHYSICS_STEP_SECONDS : 0;
     if (f.drv.state.follow && t > 12) f.fol = (f.fol || 0) + PHYSICS_STEP_SECONDS;   // QUEUEING: seconds held to the speed of a car ahead (after the start)
-    if (f.stuck > 3 || f.drv.state.giveUp) { const q = L.findNearestSubtrackPoint(sub, c.x, c.y); reset(c, q.x, q.y, q.heading); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; f.inc = (f.inc || 0) + 1; }
+    if (f.stuck > 3 || f.drv.state.giveUp) { putBack(f); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; f.inc = (f.inc || 0) + 1; }
     { const vv = Math.hypot(c.vx, c.vy); if (vv > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - (f.spinT ?? -99) > 3) { f.spinT = t; inc.spin++; f.inc = (f.inc || 0) + 1; } } }
     // (the lap read as the game reads it: at the car's level, held on a bridge and where the lap
     // crosses itself on the ground - tools/lib/lapread.mjs)
     const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
+    // (where it was last on the road: the put-back's record)
+    if (isFinite(q.dist) && q.dist <= sub.width / 2) f.lastOn = { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist };
     if (isFinite(q.trackDist)) {
       // (out of the track's range - querySubtrack: dist Infinity, trackDist 0 - the progress holds,
       // as game/order.ts: that 0 read as the start line credited short laps)
