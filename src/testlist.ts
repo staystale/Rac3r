@@ -181,6 +181,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Put on the bit you cut to, on the other leg of a crossing, or behind by far too much.',
   },
   {
+    id: 'resetfollow',
+    added: '2026-11-28',
+    name: 'RESET never far back: the reset spot follows you through every corner',
+    where: 'Test link + &resetdriven=1&resetfollow=1: Snotterton (the biggest), Brands Snatch, '
+      + 'Moanaco - any track with a tight hairpin',
+    try: 'Race a few laps taking hairpins tight, then RESET anywhere: you land a few metres back. '
+      + 'Cut across the infield and RESET: back where you left the road.',
+    wrong: 'A RESET that puts you far back (a corner or more), or onto the bit you cut to.',
+  },
+  {
     id: 'limiters',
     added: '2026-11-23',
     name: 'Speed limiters: the cars their makers limit stop at their real top speed',
