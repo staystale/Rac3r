@@ -13,7 +13,7 @@
 import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { groundAt } from '../world/wear.ts';
-import { addCliffLooks, blendOver, cliffLooksOn } from './dropcliff.ts';
+import { addCliffLooks, blendOver } from './dropcliff.ts';
 import { DEPTH_WOBBLE_M, STEEP_WOBBLE } from './shadeblend.ts';
 
 // rise over run past which ground is rock / scree. MEASURED beside SPIKES PEAK's road (30000
@@ -85,8 +85,7 @@ export function roadNearSmooth(x: number, y: number) {
 }
 
 /** Whether any drop look is on, on a level that can show them. */
-export const dropLooksOn = () => !!LEVEL.roadRiseAt
-  && (FIX.spikescree || FIX.spikeshadow || FIX.spikehaze || cliffLooksOn());
+export const dropLooksOn = () => !!LEVEL.roadRiseAt;
 
 /**
  * A cell's drop looks over its hill shade: the looks blended in turn over the shade's own
@@ -97,14 +96,14 @@ export const dropLooksOn = () => !!LEVEL.roadRiseAt
  * @param height the ground's height at the cell, m
  * @param x the cell centre, m
  * @param y the cell centre, m
- * @param wobble the cell's wobble (?dropblend: render/shadeblend.ts - each threshold moved by it)
- * @param rim where the rim and its band go instead of over the cell (?dropblend:
- *   render/dropcliff.ts addCliffLooks), set in place - its strength cleared by the caller first
+ * @param wobble the cell's wobble (render/shadeblend.ts - each threshold moved by it)
+ * @param rim where the rim and its band go instead of over the cell (render/dropcliff.ts
+ *   addCliffLooks), set in place - its strength cleared by the caller first
  */
 export function addDropLooks(base: number[], slopeX: number, slopeY: number, height: number,
   x: number, y: number, wobble = 0, rim?: number[]) {
   const slope = Math.hypot(slopeX, slopeY) + wobble * STEEP_WOBBLE;
-  const road = FIX.spikeshadow || FIX.spikehaze || cliffLooksOn() ? roadNearSmooth(x, y) : null;
+  const road = roadNearSmooth(x, y);
   if (FIX.spikescree && slope > SCREE_SLOPE) {
     const dark = DARK_ROCK_ON.has(groundAt(x, y).surface.id);
     blendOver(base, dark ? ROCK_DARK : SCREE_PALE, SCREE_ALPHA * Math.min(1, (slope - SCREE_SLOPE)
@@ -122,7 +121,7 @@ export function addDropLooks(base: number[], slopeX: number, slopeY: number, hei
     const far = Math.min(1, (depth - HAZE_FROM_M) / (HAZE_FULL_M - HAZE_FROM_M));
     blendOver(base, HAZE_RGB, HAZE_ALPHA * far);
   }
-  // (?dropdepth, ?droplip, ?dropstreaks: render/dropcliff.ts)
-  if (cliffLooksOn()) addCliffLooks(base, slopeX, slopeY, depth, road.outM, x, y,
+  // (the depth, the lip and the streaks: render/dropcliff.ts)
+  addCliffLooks(base, slopeX, slopeY, depth, road.outM, x, y,
     wobble * STEEP_WOBBLE, rim);
 }

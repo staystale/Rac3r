@@ -11,7 +11,6 @@ import type { Barrier, BarrierSeg, Solid } from '../world/types.ts';
 import type { Loose } from './coneTypes.ts';
 import { outOfWallReach } from "../world/reachfield.ts";
 import { barrierCellOf, barriersNear } from "../world/barriergrid.ts";
-import { FIX } from "../core/fixes.ts";
 const WALL_E = 0.3, WALL_SCRAPE = 0.8, OVER_V = 9, OVER_CHANCE = 0.3;
 // barriers too tall for anything loose to hop (owner 11-08: "chain link fences should
 // be tall ... can't of objects passing over it like tyres"): a catch fence's mesh is ~4 m, a
@@ -131,9 +130,9 @@ function hitBarriers(cone: Loose, radius: number, speed: number, tallOnly = fals
     if (tallOnly && !isTall(barrier.kind)) return false;
     return hitBarrier(cone, radius, speed, barrier, tallOnly);
   };
-  // (?debrisgrid: only the barriers with a segment near its cell, in the list's order - world/
-  // barriergrid.ts, the cars' own: the same barriers met in the same order)
-  if (FIX.debrisgrid && !LEVEL.endless) {
+  // (only the barriers with a segment near its cell, in the list's order - world/barriergrid.ts,
+  // the cars' own: the same barriers met in the same order)
+  if (!LEVEL.endless) {
     for (const index of barriersNear(list, barrierCellOf(cone.x, cone.y)))
       if (meet(list[index])) return;
     return;
@@ -199,10 +198,10 @@ function hitSolids(cone: Loose, radius: number, speed: number) {
  */
 export function hitWalls(cone: Loose) {
   const radius = cone.r || 0.3;
-  // (?debrisgrid: no barrier or solid within its reach of here - world/reachfield.ts, the cars'
-  // own: every bounce below would have left it as it is; only once the cars have built the field,
-  // never built here mid-crash)
-  if (FIX.debrisgrid && outOfWallReach(cone.x, cone.y, radius, 0, false)) return;
+  // (no barrier or solid within its reach of here - world/reachfield.ts, the cars' own: every
+  // bounce below would have left it as it is; only once the cars have built the field, never
+  // built here mid-crash)
+  if (outOfWallReach(cone.x, cone.y, radius, 0, false)) return;
   const speed = Math.hypot(cone.vx, cone.vy);
   // hopping over a low barrier: only a tall one stops it
   if (cone.over) {

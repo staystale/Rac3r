@@ -20,20 +20,19 @@ import { hillClimbOf } from '../../highway/hillground.ts';
 import { SHELSLEY_RISE, SHELSLEY_ROAD } from './venues/shelsley.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { fitClimbRoad } from './climbcurves.ts';
-import { FIX } from '../../core/fixes.ts';
 import { shelsleyEdges, shelsleyFarWoods, shelsleyTrees } from './shelsleydress.ts';
 import type { Level, Point, Prop, Subtrack } from '../types.ts';
 
-// m: the road's width (a number change: the owner judges it on the phone); the run-up to the
-// start line and the stop zone past the finish (Spikes Peak's); the ground's margin round the road
-const SHELSLEY_ROAD_M = 7.5, SHELSLEY_RUNUP_M = 60, SHELSLEY_STOP_M = 60, SHELSLEY_MARGIN_M = 120;
-// m (?shelsleywoods): the run-up and the stop zone out of sight past the start and the finish
+// m: the road's width (a number change: the owner judges it on the phone); the ground's margin
+// round the road
+const SHELSLEY_ROAD_M = 7.5, SHELSLEY_MARGIN_M = 120;
+// m: the run-up and the stop zone, out of sight past the start and the finish
 const SHELSLEY_OUT_OF_SIGHT_M = 250;
 // m the hillside is laid ahead of the furthest road distance asked about (Spikes Peak's)
 const SHELSLEY_LAY_AHEAD_M = 300;
 
 /**
- * (?shelsleywoods) the valley's trees along the run-up too, and the woods across the rest of
+ * The valley's trees along the run-up too, and the woods across the rest of
  * the map.
  * @param sub the road
  * @param ghostIdx the stop zone's last point (the run-up starts at the next)
@@ -53,8 +52,6 @@ export interface WoodedClimb {
   // the traced road (game m) and its rise above the start at each point
   road: Point[];
   rises: number[];
-  // the road out of sight and the woods across the map (?shelsleywoods)
-  woods: boolean;
   // the spectators' places (shelsleydress.ts shelsleyEdges; Shelsley's own when left out)
   crowds?: [number, number, number, number][];
 }
@@ -65,7 +62,7 @@ export interface WoodedClimb {
  */
 export function buildShelsley(): Level {
   return buildWoodedClimb({ id: 'shelsley-squalls', name: 'Shelsley Squalls', road: SHELSLEY_ROAD,
-    rises: SHELSLEY_RISE, woods: FIX.shelsleywoods });
+    rises: SHELSLEY_RISE });
 }
 
 /**
@@ -78,10 +75,9 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
   // (the road fitted as curves from the trace - world/levels/climbcurves.ts)
   const { road, rises } = fitClimbRoad(climb.road, climb.rises);
   const count = road.length;
-  const reach = climb.woods ? SHELSLEY_OUT_OF_SIGHT_M : 0;
-  const stop = straightOn(road[count - 1], road[count - 2], reach || SHELSLEY_STOP_M);
+  const stop = straightOn(road[count - 1], road[count - 2], SHELSLEY_OUT_OF_SIGHT_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)
-  const runUp = straightOn(road[0], road[1], reach || SHELSLEY_RUNUP_M).reverse();
+  const runUp = straightOn(road[0], road[1], SHELSLEY_OUT_OF_SIGHT_M).reverse();
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
   const sub = ghostSegment(createSubtrack(pts, SHELSLEY_ROAD_M,
     [{ startDist: 0, endDist: 1e9, surface: SURFACES.tarmac }], [], true), ghostIdx);
@@ -100,8 +96,7 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
   const hill = hillClimbOf(hillRoadOf(sub, stopEnd), riseAlong(courseDists, stopEnd, rises),
     SHELSLEY_LAY_AHEAD_M);
   const rise = riseAlong(courseDists, stopEnd, rises);
-  const trees = [...shelsleyTrees(sub, stopEnd), ...(climb.woods ? shelsleyWoodsOut(sub,
-    ghostIdx, bounds) : [])];
+  const trees = [...shelsleyTrees(sub, stopEnd), ...shelsleyWoodsOut(sub, ghostIdx, bounds)];
   const { bales, crowds } = shelsleyEdges(sub, finish, climb.crowds);
   const props = [...trees, ...crowds];
   // (the climb's shade and the drop looks read the nearest road's height: render/glshade.ts)

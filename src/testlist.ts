@@ -13,14 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'venuegrid',
-    added: '2026-11-23',
-    name: 'Circuits load sooner (Spa, Sillystone, Snoozuka the most): nothing else changes',
-    where: 'Test link + &venuegrid=1: open Spa, Sillystone, Snoozuka, Brands (a fresh start each)',
-    try: 'Time the load from the tap to driving, with and without the switch; look round the lap.',
-    wrong: 'Any tree, bush, barrier, road or kerb in a different place, or a slower load.',
-  },
-  {
     id: 'understeer',
     added: '2026-11-23',
     name: 'AI rework D: no brake lights at nothing - a sliding front lifts, it does not brake',
@@ -129,14 +121,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'wrong parts.',
   },
   {
-    id: 'prescot',
-    added: '2026-11-23',
-    name: 'PRESCOT FREE: the Prescott long course, 1,028 m and 44 m up, solo against the clock',
-    where: 'Test link + &prescot=1&climbshade=1: TEST MODE, HILL CLIMBS, Prescot Free',
-    try: 'Climb it: Orchard, the loop at Ettores, the Pardon hairpin, the Esses, the long right.',
-    wrong: 'A kinked corner, the loop wrong or two roads touching, a tree on the road, a stutter.',
-  },
-  {
     id: 'aispeed',
     added: '2026-11-23',
     name: 'AI rework A + C: faster AI through hairpins, the throttle eased on the exit',
@@ -146,22 +130,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'wheel straightens. Compare a race with the link as before.',
     wrong: 'AI spinning or sliding wide on hairpin exits, piling up in the first corners, or '
       + 'slower than before.',
-  },
-  {
-    id: 'shelsleywoods',
-    added: '2026-11-23',
-    name: 'SHELSLEY SQUALLS: woods across the whole map; the road on out of sight at both ends',
-    where: 'Test link + &shelsley=1&shelsleywoods=1: HILL CLIMBS, Shelsley Squalls',
-    try: 'Look out from the start and the finish, and off the road into the woods; watch the fps.',
-    wrong: 'Bare grass past the trees, the road ending in view, a tree on the road, or a stutter.',
-  },
-  {
-    id: 'stonesolid',
-    added: '2026-11-23',
-    name: 'SPIKES PEAK: the stones beside the road (and the boulders by the drops) shoved when hit',
-    where: 'Test link + &spikespeak=1&spikestones=1&stonesolid=1: HILL CLIMBS, Spikes Peak',
-    try: 'Drive into the stones off the road, small, middle and big: each hit, shoved its own way.',
-    wrong: 'A stone driven through untouched, one fixed like a wall, a boulder flung, a stutter.',
   },
   {
     id: 'nnarmco',
@@ -251,16 +219,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Any car (yours or the AI) passes through a wall, post or tree, or crashes differently.',
   },
   {
-    id: 'debrisgrid',
-    added: '2026-11-28',
-    name: 'Perf: crash debris checks only the barriers near it (no change meant)',
-    where: 'Test link + &debrisgrid=1 (with &reachskip=1 for the most): any circuit with tyre '
-      + 'walls (Brands Snatch), a full field',
-    try: 'Crash into a tyre wall or stack and knock lots of tyres loose: the hitch at the crash '
-      + 'should be smaller; where the tyres go should not change.',
-    wrong: 'Tyres or debris passing through a barrier, stand or tree, or bouncing differently.',
-  },
-  {
     id: 'shelsley',
     added: '2026-11-23',
     name: 'SHELSLEY SQUALLS: the English hill climb, 912 m and 103 m up, solo against the clock',
@@ -284,51 +242,6 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &crossovercross=1: TEST MODE, RALLYCROSS, Crossover Cross (VS AI)',
     try: 'Race the rival side by side: over the bridge, round the hairpins and the gravel S.',
     wrong: 'A car through a barrier or the bridge, the lanes too close, a stuck AI, dark at night.',
-  },
-  {
-    id: 'dropblend',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: steep ground drawn with soft, wandering edges, nearby patches merged',
-    where: 'Test link + &spikespeak=1&climbshade=1&dropblend=1: TEST MODE, HILL CLIMBS, '
-      + 'Spikes Peak (add the drop looks below to compare)',
-    try: 'Look at the steep ground and the drops: edges soft and uneven, patches running together.',
-    wrong: 'Jagged stepped edges, a blur over the road, separate blocky patches, or a stutter.',
-  },
-  {
-    id: 'dropdepth',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: drops darker and a little hazier the deeper below the road',
-    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&dropdepth=1: TEST MODE, '
-      + 'HILL CLIMBS, Spikes Peak',
-    try: 'Look over the edge of the drops: a smooth fall into the dark, deeper is darker.',
-    wrong: 'Distinct patches, a hard line, dark ground above the road, or a stutter.',
-  },
-  {
-    id: 'droplip',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: a light rock rim where the ground breaks away, a dark band below',
-    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&droplip=1: TEST MODE, '
-      + 'HILL CLIMBS, Spikes Peak',
-    try: 'Look along the drops: a thin pale edge, then dark just below it, as a cliff from above.',
-    wrong: 'No rim, a thick or broken one, or a rim on flat ground or on the road.',
-  },
-  {
-    id: 'dropstreaks',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: faint rock and scree streaks running down the steep falls',
-    where: 'Test link + &spikespeak=1&spikedrops=1&climbshade=1&dropstreaks=1: TEST MODE, '
-      + 'HILL CLIMBS, Spikes Peak',
-    try: 'Look at the steep falls: faint streaks running downhill, away from the edge.',
-    wrong: 'Streaks along the edge instead of down it, stripes on flat ground, or too strong.',
-  },
-  {
-    id: 'dropposts',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: posts and boulders along the drop edges',
-    where: 'Test link + &spikespeak=1&spikedrops=1&dropposts=1: TEST MODE, HILL CLIMBS, '
-      + 'Spikes Peak',
-    try: 'Drive past the drops: small posts on the verge, now and then a boulder.',
-    wrong: 'Posts or boulders on the road, none at the drops, or too many to read.',
   },
   {
     id: 'fuel',
@@ -389,14 +302,6 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &spikespeak=1&spikeshort=1: TEST MODE, Spikes Peak',
     try: 'Drive start to summit: about half the time of the full road; two joining sweepers.',
     wrong: 'A kink or a step at a join, a join that feels made up, or still far too long.',
-  },
-  {
-    id: 'spikedrops',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: the ground falls away past the verge on the outside of bends',
-    where: 'Test link + &spikespeak=1&spikedrops=1: TEST MODE, Spikes Peak (first ~5 km)',
-    try: 'Look over the outside of the bends: the ground drops ~25 m; run wide to feel it.',
-    wrong: 'A cliff into another part of the road, a step in the ground, or the car stuck.',
   },
   {
     id: 'spikemarks',

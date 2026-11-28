@@ -1,4 +1,4 @@
-// render/shadeblend.ts - THE CLIMB'S STEEP GROUND DRAWN WITH SOFT, ORGANIC EDGES (?dropblend; owner
+// render/shadeblend.ts - THE CLIMB'S STEEP GROUND DRAWN WITH SOFT, ORGANIC EDGES (owner
 // 11-22 on SPIKES PEAK: "draw it with smoother but random edges, and make nearby sections one
 // section or a smooth blend, not jagged harsh edges"). The shade's values stand; how they are
 // drawn changes: each threshold the steep looks cross (the steepness, the depth below the road) is

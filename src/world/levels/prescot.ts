@@ -25,5 +25,5 @@ const PRESCOT_CROWDS: [number, number, number, number][] = [[500, -1, 12, 10],
  */
 export function buildPrescot(): Level {
   return buildWoodedClimb({ id: 'prescot-free', name: 'Prescot Free', road: PRESCOT_ROAD,
-    rises: PRESCOT_RISE, woods: true, crowds: PRESCOT_CROWDS });
+    rises: PRESCOT_RISE, crowds: PRESCOT_CROWDS });
 }

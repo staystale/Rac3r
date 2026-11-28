@@ -1,11 +1,10 @@
 // world/thinggrid.ts - A UNIFORM GRID OF THINGS BY THEIR BOXES, for the level builders' "is
-// anything near this point" scans (?venuegrid: a venue's bush plan read every solid, prop, loose
+// anything near this point" scans (a venue's bush plan read every solid, prop, loose
 // object and barrier segment for every spot it tried). Each thing goes into every cell its box
 // (grown by its own reach) overlaps; a query visits the things in the cells round a point - each
 // once - and the caller's own test decides, so the answer is exactly the full scan's (the grid
 // only skips things too far away to pass it). The points' own grid: core/pointgrid.ts.
 import { gridKey } from '../core/pointgrid.ts';
-import { FIX } from '../core/fixes.ts';
 import type { Prop } from './types.ts';
 
 /** The grid: its cell size, its cells (key -> thing indices), the visit stamps. */
@@ -87,8 +86,8 @@ const PROP_CELL_M = 16;
 
 /**
  * A test of whether a point lies within a prop's square box (half its longer side, 2 m at the
- * least, plus pad, each way), over a list of props - by a grid of their boxes under ?venuegrid
- * (the same answers), else by every prop.
+ * least, plus pad, each way), over a list of props - by a grid of their boxes (the same answers as
+ * every prop).
  * @param props the props (not changed while the test is used)
  * @param pad m round each box
  * @returns the test
@@ -99,7 +98,6 @@ export function nearPropBoxes(props: Prop[], pad: number): (x: number, y: number
     const reach = reachOf(prop);
     return Math.abs(prop.x - x) < reach && Math.abs(prop.y - y) < reach;
   };
-  if (!FIX.venuegrid) return (x, y) => props.some((prop) => isIn(prop, x, y));
   const grid = makeThingGrid(props.map((prop) => {
     const reach = reachOf(prop);
     return [prop.x - reach, prop.y - reach, prop.x + reach, prop.y + reach];

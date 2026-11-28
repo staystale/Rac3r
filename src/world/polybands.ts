@@ -1,4 +1,4 @@
-// world/polybands.ts - A BIG OUTLINE'S EDGES BY HORIZONTAL BAND (?venuegrid), for the even-odd
+// world/polybands.ts - A BIG OUTLINE'S EDGES BY HORIZONTAL BAND, for the even-odd
 // inside test (world/zones.ts insidePolygon): a point's test reads only the edges whose height
 // range reaches the point's band, not every edge - the very edges that can cross its row, each
 // tested exactly as before, so the answer is the full test's. Made once per outline (by its array

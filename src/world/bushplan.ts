@@ -19,7 +19,6 @@ import { groundSurfaceAt } from './wear.ts';
 import { laneAt } from './zones.ts';
 import { anyThingNear, makeThingGrid } from './thinggrid.ts';
 import type { ThingGrid } from './thinggrid.ts';
-import { FIX } from '../core/fixes.ts';
 import type { BushPlan, Level, Patch, Point, Prop, Solid, Subtrack } from './types.ts';
 
 // the grounds a bush grows on
@@ -45,14 +44,14 @@ interface PlanCtx {
   rnd: () => number;
   out: Patch[];
   clumps: Point[];
-  // (?venuegrid) the solids, props, loose objects and barrier segments by where they reach
-  near?: NearThings;
+  // the solids, props, loose objects and barrier segments by where they reach
+  near: NearThings;
 }
 
 // m: the near-things grid's cells
 const NEAR_CELL_M = 16;
 
-/** (?venuegrid) The things a bush keeps clear of, each in a grid by its box. */
+/** The things a bush keeps clear of, each in a grid by its box. */
 interface NearThings {
   solids: ThingGrid;
   props: ThingGrid;
@@ -66,7 +65,7 @@ const boxAround = (x: number, y: number, reach: number): [number, number, number
   [x - reach, y - reach, x + reach, y + reach];
 
 /**
- * (?venuegrid) The level's solids, props (not trees), loose objects and barrier segments in
+ * The level's solids, props (not trees), loose objects and barrier segments in
  * grids, each by its box grown by its own clearance (touchesSolids / touchesLoose read only those
  * near a spot - the same answers).
  * @param level the level
@@ -127,10 +126,9 @@ function touchesSolids(ctx: PlanCtx, x: number, y: number, reach: number): boole
   const propIn = (prop: Prop) => prop.kind !== 'tree' && Math.hypot(x - prop.x, y - prop.y)
     < Math.max(prop.w || 0, prop.h || 0, prop.size || 0, prop.wid || 0, prop.s || 0, 2) / 2
     + reach + THING_CLEAR;
-  // (?venuegrid: only those near - the same answer)
-  if (ctx.near) return anyThingNear(ctx.near.solids, x, y, reach, (index) => solidIn(solids[index]))
+  // (only those near - the same answer as every one)
+  return anyThingNear(ctx.near.solids, x, y, reach, (index) => solidIn(solids[index]))
     || anyThingNear(ctx.near.props, x, y, reach, (index) => propIn(props[index]));
-  return solids.some(solidIn) || props.some(propIn);
 }
 
 /**
@@ -141,20 +139,11 @@ function touchesLoose(ctx: PlanCtx, x: number, y: number, reach: number): boolea
   const cones = ctx.level.cones || [];
   const coneIn = (cone: { x: number; y: number }) => Math.hypot(x - cone.x, y - cone.y)
     < reach + THING_CLEAR;
-  // (?venuegrid: only those near - the same answer)
-  if (ctx.near) {
-    const segList = ctx.near.segList;
-    return anyThingNear(ctx.near.cones, x, y, reach, (index) => coneIn(cones[index]))
-      || anyThingNear(ctx.near.segs, x, y, reach, (index) => segmentDistance(x, y,
-        segList[index][0], segList[index][1]) < reach + THING_CLEAR);
-  }
-  if (cones.some(coneIn)) return true;
-  for (const barrier of ctx.level.barriers || []) {
-    const pts = barrier.pts;
-    for (let i = 0; i + 1 < pts.length; i++)
-      if (segmentDistance(x, y, pts[i], pts[i + 1]) < reach + THING_CLEAR) return true;
-  }
-  return false;
+  // (only those near - the same answer as every one)
+  const segList = ctx.near.segList;
+  return anyThingNear(ctx.near.cones, x, y, reach, (index) => coneIn(cones[index]))
+    || anyThingNear(ctx.near.segs, x, y, reach, (index) => segmentDistance(x, y,
+      segList[index][0], segList[index][1]) < reach + THING_CLEAR);
 }
 
 /**
@@ -240,7 +229,7 @@ export function planBushes(level: Level): Patch[] {
   const plan = level.bushes, sub = level.subtrack;
   if (!plan || level.endless) return [];
   const ctx: PlanCtx = { level, sub, plan, rnd: seededRng(level.id + ':bush'), out: [],
-    clumps: [], ...(FIX.venuegrid ? { near: nearThingsOf(level) } : {}) };
+    clumps: [], near: nearThingsOf(level) };
   const spots: Point[] = [...(plan.beds || [])];
   roadsideSpots(ctx, spots);
   treeSpots(ctx, spots);

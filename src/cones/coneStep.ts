@@ -10,7 +10,6 @@ import { stepTape } from "./coneTape.ts";
 import { OBJ_CELL, cellKey, collideObjects } from "./coneGrid.ts";
 import { joinAwake, sleepRested, stillAtRest, wakeIfStirred } from "./coneSleep.ts";
 import type { ConesCtx, Loose, ConeCar } from './coneTypes.ts';
-import { FIX } from '../core/fixes.ts';
 
 /**
  * A rolling tyre: low rolling resistance on the tread edge, wobbling below 3.2 m/s.
@@ -173,7 +172,7 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
   } else { obj._restX = obj.x; obj._restY = obj.y; obj._restCk = obj._ck; }
 }
 
-// (?debrisgrid) the resting objects near a car this step (reused)
+// the resting objects near a car this step (reused)
 const CANDIDATES: Loose[] = [];
 
 /**
@@ -184,8 +183,8 @@ const CANDIDATES: Loose[] = [];
  */
 function hitRestingObjects(ctx: ConesCtx, cars: ConeCar[], newTyres: Loose[]) {
   for (let carIndex = 0; carIndex < cars.length; carIndex++) {
-    // (?debrisgrid: one list reused, not one made per car per step)
-    const cand: Loose[] = FIX.debrisgrid ? CANDIDATES : [];
+    // (one list reused, not one made per car per step)
+    const cand = CANDIDATES;
     cand.length = 0;
     const car = cars[carIndex], gridX = Math.floor(car.x / OBJ_CELL), gridY = Math.floor(car.y
         / OBJ_CELL);
