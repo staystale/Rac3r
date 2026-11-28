@@ -125,15 +125,18 @@ function buildField(level: Level, span: [number, number, number, number]): Field
 }
 
 /**
- * The field for the level now, built if it is not; its store null when the level has no walls.
+ * The field for the level now, built if it is not (and may be); its store null when the level has
+ * no walls.
+ * @param mayBuild false: a field not built (or out of date) is not built here - null
  * @returns the field, or null (the endless road; a barrier without its segments yet)
  */
-function fieldNow(): Field | null {
+function fieldNow(mayBuild: boolean): Field | null {
   const level = LEVEL;
   if (!level || level.endless) return null;
   const barriers = level.barriers || [], solids = level.solids || [];
   if (field && field.level === level && field.barriers === barriers.length
     && field.solids === solids.length && !level.solidsDirty) return field;
+  if (!mayBuild) return null;
   // (a barrier's segments are built on its first clamp: until then, no field - asked again)
   if (barriers.some((barrier) => BARRIER_HALF[barrier.kind] && !barrier._segs)) return null;
   const span = spanOf(level);
@@ -160,10 +163,13 @@ onBarrierRefiled(reachBarrierChanged);
  * @param y the car's y, m
  * @param reach the car's reach from its middle, m
  * @param travel its speed x the step, m
+ * @param mayBuild false: no field built here (a loose object's question, mid-crash: the build is
+ *   ~60 ms on the laptop) - false when none is built yet
  * @returns true when the wall clamps would leave it untouched
  */
-export function outOfWallReach(x: number, y: number, reach: number, travel: number): boolean {
-  const grid = fieldNow();
+export function outOfWallReach(x: number, y: number, reach: number, travel: number,
+  mayBuild = true): boolean {
+  const grid = fieldNow(mayBuild);
   if (!grid || !grid.store) return false;
   const col = Math.floor((x - grid.x0) / CELL_M), row = Math.floor((y - grid.y0) / CELL_M);
   if (col < 0 || row < 0 || col >= grid.cols || row >= grid.rows) return false;

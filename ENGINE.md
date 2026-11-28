@@ -799,6 +799,12 @@ off / on): racing laps fronts smoke 5-8 % -> 1 % of the time; a held 1.1 g corne
   tumbleweed with a breeze never sleeps. The movers are gathered from it. Identical objects and
   cars, 21 cars ploughing through 216-3 575 objects (`tools/scratch/_conebench.mjs`); Spa at
   rest 125 -> ~17 us a step in node.
+  ?debrisgrid: a moving loose object's wall test (`cones/coneWalls.ts hitWalls`) is skipped when
+  the walls' reach field (`world/reachfield.ts outOfWallReach`, asked with mayBuild false: only a
+  field the cars already built, never built mid-crash) puts every wall out of its radius, and
+  otherwise meets only the barriers `world/barriergrid.ts barriersNear` files in its cell, in list
+  order; `hitRestingObjects` reuses one candidate list. Identical objects and cars
+  (`tools/scratch/_fieldcones.mjs` seeded by `_seedrandom.mjs`, off vs on).
   The night layer: the canopies' dark (`render/light.ts darkenCanopies`) traces the trees the
   prop grid holds round the light map grown by the level's largest canopy side
   (`render/trees.ts traceCanopiesNear`; the streaming highway walks the whole list), the season

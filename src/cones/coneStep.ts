@@ -185,7 +185,7 @@ const CANDIDATES: Loose[] = [];
 function hitRestingObjects(ctx: ConesCtx, cars: ConeCar[], newTyres: Loose[]) {
   for (let carIndex = 0; carIndex < cars.length; carIndex++) {
     // (?debrisgrid: one list reused, not one made per car per step)
-    const cand: Loose[] = process.env.DGC === "1" && FIX.debrisgrid ? CANDIDATES : [];
+    const cand: Loose[] = FIX.debrisgrid ? CANDIDATES : [];
     cand.length = 0;
     const car = cars[carIndex], gridX = Math.floor(car.x / OBJ_CELL), gridY = Math.floor(car.y
         / OBJ_CELL);

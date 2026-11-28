@@ -37,6 +37,19 @@ MARK TRACK.)
   load at x4 swings too much to show it (Sweaty Lamb, not touched, 4.6-7.6 s). The renderer's
   floor (step 2) measured and dropped (TODO-DONE, DROPPED 11-23); next the loose cones asleep.
   Awaiting the PC proof and the phone.
+- A CRASH'S DEBRIS COSTS LESS (approved 11-23): ?debrisgrid - a moving loose object (tyres,
+  cones, panels) meets only the barriers with a segment near its cell (world/barriergrid.ts
+  barriersNear, the cars' own, in the same order), none once the walls' reach field
+  (world/reachfield.ts, built by ?reachskip's cars - never built by the debris mid-crash: that
+  was a 60-65 ms step on the laptop) says no wall is in reach; the cars' resting-object list
+  reused. EXACT: tools/scratch/_fieldcones.mjs (19 AI + you, 20 s, Math.random seeded by
+  tools/scratch/_seedrandom.mjs - unseeded, two plain runs differ, which is what made the parts
+  look inexact before) - the objects' and cars' state hash the same off and on at Brands Snatch,
+  The Bird's Mess and Thruston, 2 seeds each, and with ?reachskip on and off. MEASURED (the cones
+  step, laptop, Brands Snatch, 3 seeds): p99 2.92 / 2.69 / 2.86 ms -> 2.59 / 2.01 / 2.30 alone,
+  1.96 / 1.64 / 1.67 with ?reachskip (that alone 2.84 / 2.55 / 3.75); worst step 4.4-4.8 ms ->
+  4.0-6.9 alone, 3.0-4.7 with ?reachskip; steps over 1 ms 494 / 311 / 343 -> 415 / 264 / 372,
+  305 / 211 / 242. Built; awaiting the PC proof and the phone.
 - PRESCOT FREE (owner 11-23: "go: hand-clean the line and build it with Shelsley's machinery"):
   BUILT behind ?prescot, under HILL CLIMBS - the real Prescott long course (1,127 yards) from OSM
   (tools/shelsleytrace.mjs --venue prescot; the three ways fetched from the OSM API, Overpass at
