@@ -114,7 +114,8 @@ MARK TRACK.)
   532 -> 0, Snotterton 100 388 -> 0, Moanaco 50 -> 0, Thruston and Knobhill 0 -> 0. Left as they
   were: a reset in Moanaco's tunnel goes back to before it (151 m, world/trackunder.ts
   clearOfUnder), and a car in the way steps the spot back (17-18 m once each). The 11-23 cuts
-  (tools/scratch/_resetdriven.mjs): Nitrous Nook 344 -> 938 resets at 339 -> 338, Crossover Cross
+  (tools/scratch/_resetdriven.mjs): Thruston 293 -> 407 resets at 288 -> 288 (GAIN_MIN 60,
+  APART_MAX 90), Nitrous Nook 344 -> 938 resets at 339 -> 338, Crossover Cross
   867 -> 271 at 862 -> 862; their crossings and joker the same. simhash / worldhash SAME off (and
   simhash with it on). Built; awaiting the phone test.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
