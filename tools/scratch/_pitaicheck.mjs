@@ -7,6 +7,9 @@
 // node tools/scratch/_pitaicheck.mjs [level] [ai] [laps] [seed]   (the game takes 10 laps at most)
 // ?fuel: your car (the demo driver, which never pits) is kept above 20 L, so the race can finish -
 // the AI's fuel is the thing measured.
+// PITTRACE=1: each AI's state the frame before each put-back (which watch was running: watchT the
+// 6 s stuck watch, progressT the 10 s no-progress watch, hurtWait a crash, beachT ?beached), and
+// its state every 0.25 s on the pit branch's first PITTRACE_M m (default 200).
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { openPage, launchLevel, installDriver } from '../lib/determinism.mjs';
 
@@ -50,7 +53,7 @@ try {
     + speeds.map(([kmh, light], i) => `${i + 1} s ${kmh.toFixed(0)} km/h${light ? '' : ' (off the lane)'}`).join(', '));
   // (2) the AI's stops
   await page.evaluate(installDriver);
-  await page.evaluate(() => {
+  await page.evaluate(([PITTRACE, PITTRACE_M]) => {
     window.__pits = new Map();
     window.__pitTick = () => {
       const game = window.__game;
@@ -64,6 +67,8 @@ try {
         if (Math.hypot(car.x - rec.x, car.y - rec.y) > 15) {
           rec.putBacks++;
           (rec.where ||= []).push(`lap ${lapNow} at ${(((car._prog || 0) % total) + total) % total | 0} m${onBranch || rec.wasBranch ? ' (pit lane)' : ''}`);
+          // PITTRACE: the state the frame before it was put back (which watch fired)
+          if (rec.prev) (rec.why ||= []).push(rec.prev);
         }
         if (onBranch && !rec.wasBranch) (rec.branchLaps ||= []).push(lapNow);
         rec.wasBranch = onBranch;
@@ -82,6 +87,20 @@ try {
             nearestCar: nearest, watch: entry.stuckWatch ? { t: entry.stuckWatch.t } : null, progressT: entry.progressT,
             hurt: entry.hurtWait ?? null };
         }
+        // PITTRACE=1: each AI's state every frame kept (the last before a put-back reported), and
+        // logged every 0.25 s on the pit branch's first PITTRACE_M m (default 200)
+        if (PITTRACE) {
+          const st = entry.drv.state, near = [game.car, ...game.ai.map((e) => e.car)].filter((o) => o !== car)
+            .map((o) => [Math.hypot(o.x - car.x, o.y - car.y), o === game.car]).sort((p, q) => p[0] - q[0])[0];
+          const dmg = (car.dmg || [0]).reduce((a, b) => a + b, 0) / (car.dmg || [0]).length;
+          const branchM = onBranch ? ((st.i ?? 0) * game.level._branches.pit.sp) | 0 : null;
+          rec.prev = { t: +(game.flow ? game.flow.t : 0).toFixed(2), lapM: (((car._prog || 0) % total) + total) % total | 0, branchM,
+            v: +(slowV * 3.6).toFixed(0), vT: +((st.vT ?? 0) * 3.6).toFixed(0), phase: pit && pit.phase, follow: st.follow ? st.followWhy || 'yes' : '',
+            near: +near[0].toFixed(1), nearYou: near[1], dmg: +dmg.toFixed(2), hurtWait: entry.hurtWait ?? null,
+            watchT: +(entry.stuckWatch?.t ?? 0).toFixed(1), progressT: +(entry.progressT ?? 0).toFixed(1), beachT: +(entry.beachT ?? 0).toFixed(1),
+            thr: +(entry.want?.throttle ?? 0).toFixed(2), brk: +(entry.want?.brake ?? 0).toFixed(2), steer: +(entry.want?.steer ?? 0).toFixed(2) };
+          if (onBranch && branchM < PITTRACE_M && Math.round((game.flow ? game.flow.t : 0) * 60) % 15 === 0) (window.__pitLog ||= []).push({ ai: game.ai.indexOf(entry) + 1, ...rec.prev });
+        }
         rec.x = car.x; rec.y = car.y;
         const t = game.flow ? game.flow.t : 0;
         const inBox = pit && pit.phase === 'stopped';
@@ -92,7 +111,7 @@ try {
         rec.in = inBox;
       }
     };
-  });
+  }, [!!process.env.PITTRACE, Number(process.env.PITTRACE_M || 200)]);
   let done = false;
   // CHUNKS: 10 s of race each (default 60: 10 min; a fuel race needs ~20 min to reach its stop)
   const chunks = Number(process.env.CHUNKS || 60);
@@ -108,7 +127,7 @@ try {
       const rec = window.__pits.get(entry.car) || { stops: [], putBacks: 0 };
       return { i: i + 1, box: entry.car._pitBox, skill: entry.drv.traits.skill, stops: rec.stops,
         pen: entry.car._pitPen || 0, putBacks: rec.putBacks, where: rec.where || [],
-        branchLaps: rec.branchLaps || [], plan: entry.drv.state.pit?.plan, stuckAt: rec.stuckAt || null, dryFrames: rec.dry || 0,
+        branchLaps: rec.branchLaps || [], why: rec.why || [], plan: entry.drv.state.pit?.plan, stuckAt: rec.stuckAt || null, dryFrames: rec.dry || 0,
         fuelNow: entry.car.fuelL, lapNow: Math.floor((entry.car._prog || 0) / game.level.subtrack.totalDist) + 1 };
     });
     const results = (game.flow?.results || []).map((row) => `${row.pos}. #${row.num}${row.player ? ' (you)' : ''}`
@@ -120,6 +139,8 @@ try {
     console.log(`  AI ${row.i} (box ${row.box}, skill ${row.skill.toFixed(2)}): stops ${row.stops.length ? row.stops.map((stop) => `lap ${stop.lap}, ${stop.s.toFixed(1)} s in the box, tyres ${stop.tIn} -> ${stop.tOut} C${stop.fIn != null ? `, fuel ${stop.fIn.toFixed(1)} -> ${stop.fOut.toFixed(1)} L` : ''}`).join('; ') : 'none'} | penalty ${row.pen} s | put-backs ${row.putBacks}`
       + ` | planned lap ${row.plan ?? '-'}, onto the pit lane on lap ${row.branchLaps.join(', ') || 'never'}`
       + (row.where.length ? ` | put back: ${row.where.join('; ')}` : '')
+      + (row.why.length ? `
+    BEFORE EACH PUT-BACK: ${row.why.map((one) => JSON.stringify(one)).join('\n      ')}` : '')
       + (row.stuckAt ? `
     SLOW ON THE PIT LANE: ${JSON.stringify(row.stuckAt)}` : '')
       + (row.fuelNow != null ? ` | now lap ${row.lapNow}, fuel ${row.fuelNow.toFixed(1)} L, frames under 0.5 L ${row.dryFrames}` : ''));
@@ -136,6 +157,7 @@ try {
     }, row.stuckAt);
     await page.screenshot({ path: `tools/scratch/_pitslow-${level}-ai${row.i}.png` });
   }
+  if (process.env.PITTRACE) for (const one of await page.evaluate(() => window.__pitLog || [])) console.log(`  PITTRACE ${JSON.stringify(one)}`);
   console.log(`  race of ${out.laps} laps, ${out.state} at ${out.raceS.toFixed(0)} s; results: ${out.results.join(' | ')}`);
   console.log(`  page errors: ${errors.length ? errors.slice(0, 3).join(' | ') : 'none'}`);
 } finally {
