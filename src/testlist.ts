@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'looseline',
+    added: '2026-11-29',
+    name: 'The AI keeps off the edge on loose ground - more room the less skilled (every level)',
+    where: 'Test link + &looseline=1: any RX, stadium, oval or rally stage, VS AI, any difficulty',
+    try: 'Watch the AI on gravel, dirt and grass: fewer slides off the road into the bales; the '
+      + 'weaker drivers wider of the edge, the best close to it; lap times as before.',
+    wrong: 'The AI slower, cutting corners oddly, or the fast drivers off the road more.',
+  },
+  {
     id: 'drycoats',
     added: '2026-11-29',
     name: 'Dry days stay dry: no track getting wet on a dry, warm day',

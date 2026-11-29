@@ -71,9 +71,10 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // Pembreezy RX's racing line kept further from the edge on its gravel (Level.looseLineMargin,
-  // ai/line.ts looseLimits): the AI ran wide off its S-bends' exits into the bales
-  pbzline: atLoad('pbzline'),
+  // THE LOOSE-GROUND LINE (owner 11-29: "an ai rule not a track specific rule", "vary by skill even
+  // on narrow stages"): on every level's loose sectors the line keeps a margin from the edge by the
+  // driver's skill and the road's spare width (ai/line.ts looseBandOf, looseLimits)
+  looseline: atLoad('looseline'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // THE HILL CLIMB'S GRADE, step 1 (owner 11-22: a real 7 % climb): the endless road rising

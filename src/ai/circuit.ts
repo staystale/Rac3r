@@ -16,7 +16,7 @@
 // target speed = profile x pace.
 import { parkMiller } from "../core/random.ts";
 import { aiTraits } from "./traits.ts";
-import { racingLine } from "./line.ts";
+import { branchesOf, looseBandOf, racingLine } from "./line.ts";
 import { createAttackSteps, createRaceMoves } from "./racecraft.ts";
 import { createHandbrakeStep, createSlideStep } from "./driverSteps.ts";
 import { drive as driveTick, steerNow } from "./driverDrive.ts";
@@ -37,8 +37,10 @@ export function createAIDriver(level: Level, traits = aiTraits(4, 0, 1)) {
   // is the highway's level, whose road fields ai/types.ts HighwayLevel describes) (! : racingLine
   // has just made the branches)
   const highway = level.endless ? level as unknown as HighwayLevel : null;
-  const line = highway ? roadLine(highway) : racingLine(level), main = line;
-  const branches = highway ? {} : level._branches!, count = line.n;
+  // (?looseline: its own line on loose ground by its skill - ai/line.ts looseBandOf)
+  const line = highway ? roadLine(highway) : racingLine(level, looseBandOf(level, traits.skill)),
+    main = line;
+  const branches = highway ? {} : branchesOf(level, line), count = line.n;
   const rnd = parkMiller(traits.seed || 4242);
   const jLaps = (level.joker && level.joker.laps) || 5;
   // the joker PLAN: a lap drawn from a spread (rarely the first, when the field is packed),

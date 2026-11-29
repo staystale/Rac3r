@@ -464,7 +464,8 @@ THE 10 NEW CARS (owner-approved names 11-16; one switch and one hand-back each; 
   (13 runs, and a drive run on Pembreezy RX), worldhash --highway 20 SAME (the PC, the base round98
   against the fix).
   FIX 2 (?driftbrake) PASSED 11-29 (owner 11-29: "2. Yes" to "Does driftbrake pass?"), the default
-  (TODO-DONE, PASSED 11-29 (second batch)). FIX 1 (?pbzline) stays under test.
+  (TODO-DONE, PASSED 11-29 (second batch)). FIX 1 (?pbzline) REPLACED 11-29 by ?looseline (the owner:
+  "an ai rule not a track specific rule"; below), its switch and Level.looseLineMargin deleted.
 - DEMOLITION DERBY (owner 11-10: "Demolition derby levels classic tarmac circle - and we can reuse
   stock car tracks ect for that too"): a classic tarmac circle arena, and a derby mode on the stock
   car tracks (Stock Car, Grass Track, Old Wobbly). Questions when we come to it (the AI ramming, how

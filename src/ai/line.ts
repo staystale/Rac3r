@@ -14,6 +14,7 @@ import { distToLine } from "../world/venuegeo.ts";
 import { FAST_SHARE, fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
+import { FIX } from "../core/fixes.ts";
 import { groundAt } from "../world/wear.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { WEATHER } from "../world/weather.ts";
@@ -122,6 +123,8 @@ interface LineCtx {
   count: number;
   halfWidth: number;
   reach: number;
+  // m kept from the edge on loose ground (?looseline: the band's), 0 for none
+  looseMargin: number;
 }
 
 /** Grip across the road at every point, smoothed along the track, and the best of each row. */
@@ -245,22 +248,21 @@ const WALL_NEAR = 3.5, WALL_ROOM = 2.5;
 const WALL_SAMPLE = 2;
 
 /**
- * A LEVEL'S LOOSE-GROUND MARGIN (Level.looseLineMargin; Pembreezy RX with ?pbzline=1): on its
- * loose sectors (not tarmac) the line keeps that far from either edge, not LINE_MARGIN - where the
- * AI slides wider than the line's margin allows for (MEASURED: Pembreezy RX's gravel S-bends,
- * tools/scratch/_pbzoff.mjs).
- * @param ctx the line context
+ * THE LOOSE-GROUND MARGIN (?looseline): on the loose sectors (not tarmac, not broken tarmac) the
+ * line keeps the band's margin from either edge - where the AI slides wider than the line's margin
+ * allows for (MEASURED: tools/scratch/_pbzoff.mjs, every loose level).
+ * @param ctx the line context (looseMargin: 0 for none)
  * @param low the lower limits, per point (changed)
  * @param high the upper limits, per point (changed)
  */
 function looseLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) {
-  const { level, sub, centre, count, halfWidth } = ctx, margin = level.looseLineMargin;
-  if (!margin) return;
-  const limit = Math.max(0.5, halfWidth - margin);
+  const { sub, centre, count, halfWidth, looseMargin } = ctx;
+  if (!looseMargin) return;
+  const limit = Math.max(0.5, halfWidth - looseMargin);
   for (let i = 0; i < count; i++) {
     const dist = centre[i].dist, sector = sub.sectors.find((each) => dist >= each.startDist
       && dist < each.endDist);
-    if (!sector || /tarmac/.test(sector.surface?.id || '')) continue;
+    if (!sector || !isLoose(sector.surface?.id)) continue;
     low[i] = Math.max(low[i], -limit);
     high[i] = Math.min(high[i], limit);
   }
@@ -376,15 +378,56 @@ export function findCorners(pts: LinePoint[], count: number) {
 }
 
 /** The racing line of a level (cached on the level), with its branch paths. */
-export function racingLine(level: Level): RacingLine {
+export function racingLine(level: Level, band: number | null = null): RacingLine {
+  if (band != null) return bandLine(level, band).line;
   if (level._line) return level._line;
+  const made = buildLine(level, 0);
+  level._line = made.line;
+  level._branches = made.branches;
+  return made.line;
+}
+
+/**
+ * ?looseline: a band's line and branches, made once a level.
+ * @param level the level
+ * @param band the band's loose-ground margin, m
+ * @returns the line and its branches
+ */
+function bandLine(level: Level, band: number) {
+  const lines = (level._bandLines ??= new Map());
+  let made = lines.get(band);
+  if (!made) {
+    made = buildLine(level, band);
+    lines.set(band, made);
+  }
+  return made;
+}
+
+/**
+ * The branches (joker, start lane) that go with a line from racingLine.
+ * @param level the level
+ * @param line the line
+ * @returns its branches
+ */
+export function branchesOf(level: Level, line: RacingLine): Branches {
+  for (const made of level._bandLines?.values() ?? []) if (made.line === line) return made.branches;
+  return level._branches!;
+}
+
+/**
+ * Builds a racing line and its branches.
+ * @param level the level
+ * @param looseMargin m kept from the edge on loose ground (0: none)
+ * @returns the line and its branches
+ */
+function buildLine(level: Level, looseMargin: number) {
   // (! : a level with a lap has its subtrack by the time the AI looks)
   const sub = level.subtrack!,
     centre = sub.pts,
     count = centre.length,
     halfWidth = sub.width / 2,
     reach = Math.max(0.5, halfWidth - LINE_MARGIN);
-  const ctx: LineCtx = { level, sub, centre, count, halfWidth, reach };
+  const ctx: LineCtx = { level, sub, centre, count, halfWidth, reach, looseMargin };
   const map = gripMap(ctx);
   const { low, high } = hairpinLimits(ctx);
   coneLimits(ctx, low, high);
@@ -398,11 +441,50 @@ export function racingLine(level: Level): RacingLine {
   } as LinePoint));
   const path = finishPath(pts, true, sub.totalDist);
   const { cid, corners } = findCorners(pts, count);
-  level._line = Object.assign(path, {
+  const line: RacingLine = Object.assign(path, {
     hw: halfWidth, lat: map.lat, mu: map.grip, best: map.best, cid, corners,
   });
-  level._branches = branches(level, level._line);
-  return level._line;
+  return { line, branches: branches(level, line) };
+}
+
+// ?looseline: m of a road's half width a car needs before any is spare; the extra margin every
+// road gives the least skilled (owner: "vary by skill even on narrow stages"), and how much of the
+// spare width adds to it, up to LOOSE_EXTRA_MAX_M (a 13 m RX road: 1 m - LINE_MARGIN 1.6 m to 2.6 m
+// by skill; a 9 m stage 0.2 m - a margin under LINE_MARGIN changes nothing: MEASURED seeded, the
+// stages' lines byte-identical at 0.6-0.8 m); the bands' step
+const LOOSE_ROOM_M = 4.5, LOOSE_SPREAD_M = 0.2, LOOSE_SPARE_K = 0.4, LOOSE_EXTRA_MAX_M = 1;
+const LOOSE_BAND_M = 0.1;
+// the skill range the field spans (ai/traits.ts: 0.3 at Mobile's weakest .. 1)
+const SKILL_LOW = 0.3, SKILL_SPAN = 0.7;
+
+/**
+ * Whether a surface is loose ground for the line (not tarmac, broken tarmac or grass - MEASURED
+ * seeded: the grass oval's AI off the road 6 -> 30 times at the middle difficulty with a margin).
+ * @param surfaceId the surface's id
+ * @returns true when loose
+ */
+const isLoose = (surfaceId?: string) => !!surfaceId && !/tarmac|broken|grass/.test(surfaceId);
+
+/**
+ * ?looseline: the loose-ground margin band a driver's line keeps (MEASURED, tools/scratch/
+ * _pbzoff.mjs seeded, 16 seeds, every loose level at difficulties 0-4): LINE_MARGIN plus the road's
+ * extra (LOOSE_SPREAD_M and some of its spare half width over LOOSE_ROOM_M) x (1 - skill)^2 - the
+ * strong drivers near today's line (their margin over ~1.7 m put more of them off: Stade de Prance
+ * at the hardest 19 -> 38) - a 13 m RX road 2.6 m at the weakest to 1.6 at the best, a 9 m stage
+ * 1.8 to 1.6. Off, or a level with no loose sector: null (the one line).
+ * @param level the level
+ * @param skill the driver's skill, 0..1
+ * @returns the band (m), or null
+ */
+export function looseBandOf(level: Level, skill: number): number | null {
+  const sub = level.subtrack;
+  if (!FIX.looseline || level.endless || !sub) return null;
+  if (!sub.sectors.some((sector) => isLoose(sector.surface?.id))) return null;
+  const share = Math.max(0, Math.min(1, (skill - SKILL_LOW) / SKILL_SPAN));
+  const spare = Math.max(0, sub.width / 2 - LOOSE_ROOM_M);
+  const extra = Math.min(LOOSE_EXTRA_MAX_M, LOOSE_SPREAD_M + LOOSE_SPARE_K * spare);
+  const margin = LINE_MARGIN + extra * (1 - share) ** 2;
+  return Math.round(margin / LOOSE_BAND_M) * LOOSE_BAND_M;
 }
 
 // resample an open polyline at ~1 m and round its corners (ends fixed)

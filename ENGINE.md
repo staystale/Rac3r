@@ -1321,10 +1321,13 @@ road the level does not race: the rallycross section's wall on the circuit; the 
 Brooklands, outer south and paddock-side walls on the RX), a wall's stacks within `MAP_WALL_NEAR_M`
 (3 m) of the edge's own rows are left out (its fringe beside them, not only on them), and what is
 left in runs shorter than `MIN_RUN_REAL_M` (20 real m) is left out (lone tyres and stubs cut off by
-a road or the edge's rows). With `?pbzline=1` (`FIX.pbzline`, under test) the RX's racing line keeps
-`LOOSE_LINE_M` (2.6 m) from the edge on its gravel, not `LINE_MARGIN` (1.6 m):
-`Level.looseLineMargin`, `ai/line.ts looseLimits` (the line's own edge limits on a level's loose
-sectors).
+a road or the edge's rows). THE LOOSE-GROUND LINE (`?looseline`, under test; an AI rule on every
+level, no level field): on loose sectors (not tarmac, broken tarmac or grass) a driver's line keeps
+LINE_MARGIN (1.6 m) + (0.2 m + 0.4 x the half width over 4.5 m, at most 1 m) x (1 - skill)^2 from
+the edge, skill mapped from the field's 0.3..1 (`ai/line.ts looseBandOf`: 13 m RX 2.6..1.6 m, 9 m
+stages 1.8..1.6 m), in 0.1 m bands - a line per band, made once a level (`racingLine(level, band)`,
+`branchesOf`); `looseLimits` the line's own edge limits there. A level with no loose sector, or
+the switch off: the one line.
 
 HUDFIT (the default since 11-16, was `?hudfit=1`; `hud/hudfit.ts`, called by `hud/layout.ts layoutHud`):
 on a landscape screen only (not narrow, wider than tall) the track temperature is a compact
