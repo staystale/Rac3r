@@ -13,15 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'looseline',
-    added: '2026-11-29',
-    name: 'The AI keeps off the edge on loose ground - more room the less skilled (every level)',
-    where: 'Test link + &looseline=1: any RX, stadium, oval or rally stage, VS AI, any difficulty',
-    try: 'Watch the AI on gravel, dirt and grass: fewer slides off the road into the bales; the '
-      + 'weaker drivers wider of the edge, the best close to it; lap times as before.',
-    wrong: 'The AI slower, cutting corners oddly, or the fast drivers off the road more.',
-  },
-  {
     id: 'climbends',
     added: '2026-11-29',
     name: 'Hill climbs: the road runs on 1.5 km past the finish and behind the start',
@@ -31,14 +22,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'and on the hillside, as far as you would normally go.',
     wrong: 'The road ending where you can reach it, the timed run changed, bare ground or no woods '
       + 'along the ends, or a slower frame rate.',
-  },
-  {
-    id: 'shelsley',
-    added: '2026-11-23',
-    name: 'SHELSLEY SQUALLS: the English hill climb, 912 m and 103 m up, solo against the clock',
-    where: 'Test link + &shelsley=1&climbshade=1: TEST MODE, HILL CLIMBS, Shelsley Squalls',
-    try: 'Run it in a cheap car: the lefts, then brake for the S and power up the right.',
-    wrong: 'Too wide or too narrow a lane, a tree on the road, no climb felt, or a stutter.',
   },
 
 

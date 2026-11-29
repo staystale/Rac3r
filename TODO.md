@@ -38,6 +38,8 @@ batch)).
 ?drycoats (dry days stay dry), ?hillgrade and ?hillflat (the climbing highway, its ground flat
 across), ?flowtraffic and ?wallmoves (the highway racers' flow and their FLASH at a traffic wall)
 PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (sixth batch)).
+?looseline (the loose-ground line by skill, replacing ?pbzline) and ?shelsley (Shelsley Squalls)
+PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (seventh batch)).
 ?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
 ?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
@@ -58,18 +60,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   (?wallmoves): PASSED 11-29 (owner: "Okay racers flashing pass"; "Yes all"), the default
   (TODO-DONE, PASSED 11-29 (sixth batch)). The wall moves' next steps (the hard shoulder,
   squeeze, nudge) each get a new switch of their own (Worker C); ?wallmoves is gone.
-- THE LOOSE-GROUND LINE (owner 11-29: "an ai rule not a track specific rule", "vary by skill even on
-  narrow stages"; replaces ?pbzline): ?looseline (ai/line.ts looseBandOf, looseLimits) - on loose
-  sectors (not tarmac, broken tarmac or grass) LINE_MARGIN + (0.2 m + 0.4 x the half width over 4.5
-  m, at most 1 m) x (1 - skill)^2 (13 m RX 2.6..1.6 m, 9 m stages 1.8..1.6 m), none on a long
-  sweeping bend (radius 30-150 m for 30 m either way). MEASURED (tools/scratch/_pbzoff.mjs, the AI
-  alone, SEEDED, 16 seeds a side, excursions off -> on): Knobhill d2 17 -> 16 / 18 -> 18 (two seed
-  sets), d4 46 -> 42 / 42 -> 41; Nitrous Nook d1 9 -> 1; Pembreezy d2 20 -> 16; Stade de Prance d4
-  19 -> 19 / 3 -> 6, d3 0 -> 1; laps within 1 %. Before the sweeping-bend rule (every level, d0-d4):
-  better on most RX, the stages about the same (Llanfairsheepdip d3 and Brrrmeatballen d1 worse
-  on both seed sets, the tool cannot put a stuck car back). OPEN: the Grass Track (a grass oval with
-  dirt bends) worse at d1 / d2 (0 -> 16, 6 -> 26; 5 -> 14, 17 -> 33) - a margin anywhere on an oval
-  shifts its whole line about 1.4 m (the line's smoothing). Built; the owner's call.
+- THE LOOSE-GROUND LINE (?looseline, replacing ?pbzline): PASSED 11-29, the default (TODO-DONE,
+  PASSED 11-29 (seventh batch)).
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS
@@ -88,7 +80,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   6. PEMBREEZY AI: odd behaviour - put back whatever the earlier "fix" changed so it drives like
      every other level; check the line for kinks, queuing, braking on straights (suspect: the
      brake-and-steer-to-avoid rule, to tune with the rest of the AI).
-  AI (one phase, the AI rework / tune - the parked ?pbzline and 3e's case with it)
+  AI (one phase, the AI rework / tune - 3e's case with it; ?pbzline's place taken by ?looseline,
+  PASSED 11-29)
   7. THE AI WAITS behind traffic and the police dodge traffic better than racers - find the bug
      (fixes went in before); explain to the owner how the AI looks ahead; make it aware of other
      racers, traffic, police and angry (aggro) cars.
@@ -140,8 +133,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   - WORKER B (paused): damage items 4 and 3 passed 11-17, the default. Blighty Park
     RX and the Outer circuit: finished by Worker C 11-21 behind ?blighty=1 (3b below).
   - PIT STOPS (item 16 below): steps 1-2 PASSED 11-22, the default (TODO-DONE); step 3, FUEL,
-    PASSED 11-29, the default (TODO-DONE). ?pbzline for the AI tune (3e; ?driftbrake PASSED 11-29). ?siren for the
-    sound pass.
+    PASSED 11-29, the default (TODO-DONE). ?looseline (replacing ?pbzline) and ?driftbrake PASSED
+    11-29. ?siren for the sound pass.
 
 - SPEED, NEXT (owner 11-14 on PERFPASS: "Still seems to drop slightly at times / starting levels
   seems to drop / be slow"; "Pass, fix drops next"). From the phone reports (11-14, ?report=1):
@@ -460,7 +453,8 @@ THE 10 NEW CARS (owner-approved names 11-16; one switch and one hand-back each; 
   against the fix).
   FIX 2 (?driftbrake) PASSED 11-29 (owner 11-29: "2. Yes" to "Does driftbrake pass?"), the default
   (TODO-DONE, PASSED 11-29 (second batch)). FIX 1 (?pbzline) REPLACED 11-29 by ?looseline (the owner:
-  "an ai rule not a track specific rule"; below), its switch and Level.looseLineMargin deleted.
+  "an ai rule not a track specific rule"), its switch and Level.looseLineMargin deleted; ?looseline
+  PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (seventh batch)).
 - DEMOLITION DERBY (owner 11-10: "Demolition derby levels classic tarmac circle - and we can reuse
   stock car tracks ect for that too"): a classic tarmac circle arena, and a derby mode on the stock
   car tracks (Stock Car, Grass Track, Old Wobbly). Questions when we come to it (the AI ramming, how
@@ -593,19 +587,8 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   engine, the endless road's climb) PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (sixth
   batch)). ?climbshade and ?hillnotape PASSED 11-29 too (owner:
   "yes spikes"), the default (TODO-DONE, PASSED 11-29, THE CLIMB'S SHADE AND NO TAPE).
-- SHELSLEY SQUALLS (owner 11-22 / 11-23: the English hill climbs for Story's early rungs, "before
-  or with Story"; Shelsley Walsh first): BUILT behind ?shelsley, under HILL CLIMBS - the real course
-  traced (tools/shelsleytrace.mjs: OSM's two raceway ways, the heights EU-DEM 25 m via Open Topo
-  Data, saved in tools/venues/shelsley.*.json) at FULL SIZE: 912 m, 103 m up (the event's 1,000
-  yards, 100 m), mean 11.3 %, steepest 20.5 % over 100 m in the height data; its corners a left at
-  ~100 m, a left at ~250 m, a kink at ~400 m, THE S at ~500-620 m (a left of 54 deg / 30 m into a
-  right of 54). Spikes Peak's machinery (world/levels/spikes.ts's run-up, stop zone, hillside,
-  ghosts up; world/levels/shelsley.ts), the road 7.5 m (SHELSLEY_ROAD_M: the owner's number),
-  tarmac, grass off it, a wooded valley (world/levels/shelsleydress.ts: 1093 trees, solid, thinning
-  from 5 m past the edge; 34 bales on the corners' outsides; spectators at the S). propcheck,
-  barriercheck clean; photos both sizes, day and night, with ?climbshade (the plain shade bands
-  the road on any climb, as Spikes Peak's). OPEN: the stage's rally tape lines its corners as every
-  stage's (?hillnotape takes it off); no AI (solo). AWAITING THE PHONE TEST.
+- SHELSLEY SQUALLS (?shelsley): PASSED 11-29, the default under HILL CLIMBS (TODO-DONE, PASSED
+  11-29 (seventh batch)). Still under test with it:
   - THE ROAD'S ENDS (owner 11-29: "the road stops dead"; "Extend further no return road"): ?climbends -
     every hill climb's run-up and stop zone 1.5 km (CLIMB_ENDS_M, was 250 m; Spikes Peak 60 m), the
     timed run the same (the same start, finish and course); the woods' band runs along them, the far
@@ -662,11 +645,10 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   come off the track - maybe this should be saved for the ai rework / tune as they seem to go off
   to regularly / pile up on first corner"; "that the same on dongington ect"): the AI on
   Pembreezy's tarmac, Dongington and other circuits leave the track too often and pile up at the
-  first corner. PARKED HERE TOO (owner: "Yes they should wait too"): the built Pembreezy RX fix
-  ?pbzline=1 (the line margin on its gravel) stays behind its switch, off the test list, numbers
-  in TODO 3b (?driftbrake, no held drift over the speed plan, PASSED 11-29, the default). Not
-  fixed now: measure it with the AI tools (seeded, tools/scratch/_seedrandom.mjs) as the first
-  case of the AI tune, beside ?pbzline.
+  first corner. PARKED HERE TOO (owner: "Yes they should wait too"): the Pembreezy RX fixes are
+  the default now - ?driftbrake (no held drift over the speed plan) and ?looseline (the loose
+  line by skill on every level, which replaced ?pbzline), PASSED 11-29. Not fixed now: measure
+  it with the AI tools (seeded, tools/scratch/_seedrandom.mjs) as the first case of the AI tune.
 - FARTMOOR (owner 11-08): a highway theme - a super country lane with crossroads and traffic.
 - THE WOODEN-FENCE CENTRAL RESERVATION (11-09 NEXT on the varied reservation): the varied
   reservation passed 11-09 (git 3195055; the dual carriageway has wood 15 %, highway/presets.ts) -

@@ -1005,7 +1005,8 @@ rock props. The drops' looks in the hill shade (`render/dropcliff.ts`): darkness
 below the road (in place of the steepness's darkening, `render/tilesShade.ts cellShade`), a light
 rim and dark band where the ground breaks away, streaks down the fall; the climb's chunks computed
 wider with wobbled thresholds and blurred (`render/shadeblend.ts`), the rims laid crisp over the
-blur. SHELSLEY SQUALLS and PRESCOT FREE (`world/levels/shelsley.ts buildWoodedClimb`): the road
+blur. SHELSLEY SQUALLS (the default since 11-29, under HILL CLIMBS) and PRESCOT FREE
+(`world/levels/shelsley.ts buildWoodedClimb`): the road
 250 m out of sight past the start and the finish, the woods across the whole map.
 A RALLY STAGE HAS NO LAPS (set or generated: `menu/setup.ts isStage`, `level.stage` or
 `level.gen`): its setup has no LAPS row VS AI and launches one run (the race flow's stage is one
@@ -1330,14 +1331,14 @@ road the level does not race: the rallycross section's wall on the circuit; the 
 Brooklands, outer south and paddock-side walls on the RX), a wall's stacks within `MAP_WALL_NEAR_M`
 (3 m) of the edge's own rows are left out (its fringe beside them, not only on them), and what is
 left in runs shorter than `MIN_RUN_REAL_M` (20 real m) is left out (lone tyres and stubs cut off by
-a road or the edge's rows). THE LOOSE-GROUND LINE (`?looseline`, under test; an AI rule on every
+a road or the edge's rows). THE LOOSE-GROUND LINE (the default since 11-29; an AI rule on every
 level, no level field): on loose sectors (not tarmac, broken tarmac or grass) a driver's line keeps
 LINE_MARGIN (1.6 m) + (0.2 m + 0.4 x the half width over 4.5 m, at most 1 m) x (1 - skill)^2 from
 the edge, skill mapped from the field's 0.3..1 (`ai/line.ts looseBandOf`: 13 m RX 2.6..1.6 m, 9 m
 stages 1.8..1.6 m), in 0.1 m bands - a line per band, made once a level (`racingLine(level, band)`,
 `branchesOf`); `looseLimits` the line's own edge limits there - none on a long sweeping
 bend (radius 30-150 m for 30 m either way: `sweepingOf`). A level with no loose sector, or
-the switch off: the one line.
+the endless road: the one line.
 
 HUDFIT (the default since 11-16, was `?hudfit=1`; `hud/hudfit.ts`, called by `hud/layout.ts layoutHud`):
 on a landscape screen only (not narrow, wider than tall) the track temperature is a compact

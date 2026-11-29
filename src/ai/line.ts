@@ -14,7 +14,6 @@ import { distToLine } from "../world/venuegeo.ts";
 import { FAST_SHARE, fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
-import { FIX } from "../core/fixes.ts";
 import { groundAt } from "../world/wear.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { WEATHER } from "../world/weather.ts";
@@ -123,7 +122,7 @@ interface LineCtx {
   count: number;
   halfWidth: number;
   reach: number;
-  // m kept from the edge on loose ground (?looseline: the band's), 0 for none
+  // m kept from the edge on loose ground (the band's), 0 for none
   looseMargin: number;
 }
 
@@ -248,7 +247,7 @@ const WALL_NEAR = 3.5, WALL_ROOM = 2.5;
 const WALL_SAMPLE = 2;
 
 /**
- * THE LOOSE-GROUND MARGIN (?looseline): on the loose sectors (not tarmac, not broken tarmac) the
+ * THE LOOSE-GROUND MARGIN: on the loose sectors (not tarmac, not broken tarmac) the
  * line keeps the band's margin from either edge - where the AI slides wider than the line's margin
  * allows for (MEASURED: tools/scratch/_pbzoff.mjs, every loose level).
  * @param ctx the line context (looseMargin: 0 for none)
@@ -433,7 +432,7 @@ export function racingLine(level: Level, band: number | null = null): RacingLine
 }
 
 /**
- * ?looseline: a band's line and branches, made once a level.
+ * A band's line and branches, made once a level.
  * @param level the level
  * @param band the band's loose-ground margin, m
  * @returns the line and its branches
@@ -492,7 +491,7 @@ function buildLine(level: Level, looseMargin: number) {
   return { line, branches: branches(level, line) };
 }
 
-// ?looseline: m of a road's half width a car needs before any is spare; the extra margin every
+// m of a road's half width a car needs before any is spare; the extra margin every
 // road gives the least skilled (owner: "vary by skill even on narrow stages"), and how much of the
 // spare width adds to it, up to LOOSE_EXTRA_MAX_M (a 13 m RX road: 1 m - LINE_MARGIN 1.6 m to 2.6 m
 // by skill; a 9 m stage 0.2 m - a margin under LINE_MARGIN changes nothing: MEASURED seeded, the
@@ -511,19 +510,19 @@ const SKILL_LOW = 0.3, SKILL_SPAN = 0.7;
 const isLoose = (surfaceId?: string) => !!surfaceId && !/tarmac|broken|grass/.test(surfaceId);
 
 /**
- * ?looseline: the loose-ground margin band a driver's line keeps (MEASURED, tools/scratch/
+ * The loose-ground margin band a driver's line keeps (MEASURED, tools/scratch/
  * _pbzoff.mjs seeded, 16 seeds, every loose level at difficulties 0-4): LINE_MARGIN plus the road's
  * extra (LOOSE_SPREAD_M and some of its spare half width over LOOSE_ROOM_M) x (1 - skill)^2 - the
  * strong drivers near today's line (their margin over ~1.7 m put more of them off: Stade de Prance
  * at the hardest 19 -> 38) - a 13 m RX road 2.6 m at the weakest to 1.6 at the best, a 9 m stage
- * 1.8 to 1.6. Off, or a level with no loose sector: null (the one line).
+ * 1.8 to 1.6. A level with no loose sector (or the endless road): null (the one line).
  * @param level the level
  * @param skill the driver's skill, 0..1
  * @returns the band (m), or null
  */
 export function looseBandOf(level: Level, skill: number): number | null {
   const sub = level.subtrack;
-  if (!FIX.looseline || level.endless || !sub) return null;
+  if (level.endless || !sub) return null;
   if (!sub.sectors.some((sector) => isLoose(sector.surface?.id))) return null;
   const share = Math.max(0, Math.min(1, (skill - SKILL_LOW) / SKILL_SPAN));
   const spare = Math.max(0, sub.width / 2 - LOOSE_ROOM_M);

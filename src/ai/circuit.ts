@@ -37,7 +37,7 @@ export function createAIDriver(level: Level, traits = aiTraits(4, 0, 1)) {
   // is the highway's level, whose road fields ai/types.ts HighwayLevel describes) (! : racingLine
   // has just made the branches)
   const highway = level.endless ? level as unknown as HighwayLevel : null;
-  // (?looseline: its own line on loose ground by its skill - ai/line.ts looseBandOf)
+  // (its own line on loose ground by its skill - ai/line.ts looseBandOf)
   const line = highway ? roadLine(highway) : racingLine(level, looseBandOf(level, traits.skill)),
     main = line;
   const branches = highway ? {} : branchesOf(level, line), count = line.n;

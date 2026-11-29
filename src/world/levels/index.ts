@@ -70,7 +70,6 @@ import { SH_TYREWALL, SH_STARTWALL } from "./slidden-hill.ts";
 import { buildSpikes } from "./spikes.ts";
 import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
-import { FIX } from "../../core/fixes.ts";
 // =============================================================================================
 // THE LEVELS. `base` is what you are on where no zone covers you; `zones` are first-hit-wins.
 
@@ -196,9 +195,8 @@ export const LEVELS: Level[] = [
   },
   // SPIKES PEAK, the hill climb (spikes.ts), built on first use
   { id: 'spikes-peak', name: 'Spikes Peak', _build: buildSpikes } as Level,
-  // SHELSLEY SQUALLS, the English hill climb (?shelsley; shelsley.ts), built on first use
-  ...(FIX.shelsley ? [{ id: 'shelsley-squalls', name: 'Shelsley Squalls', _build: buildShelsley,
-  } as Level] : []),
+  // SHELSLEY SQUALLS, the English hill climb (shelsley.ts), built on first use
+  { id: 'shelsley-squalls', name: 'Shelsley Squalls', _build: buildShelsley } as Level,
   // PRESCOT FREE, the second English hill climb (prescot.ts), built on first use
   { id: 'prescot-free', name: 'Prescot Free', _build: buildPrescot } as Level,
   {

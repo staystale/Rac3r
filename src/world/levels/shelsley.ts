@@ -1,4 +1,4 @@
-// world/levels/shelsley.ts - SHELSLEY SQUALLS (?shelsley; Shelsley Walsh, the name approved by the
+// world/levels/shelsley.ts - SHELSLEY SQUALLS (Shelsley Walsh, the name approved by the
 // owner 11-22), the English hill climb for Story's early rungs (owner 11-23: "popular ones you can
 // throw a cheap car round and come back to later in another class"): the real course traced
 // (venues/shelsley.ts, tools/shelsleytrace.mjs) at FULL SIZE - 912 m, 103 m up (the event's

@@ -598,7 +598,7 @@ export interface Level {
   // a level built on first use: its lap, m, read before it is (the menu: levels/category.ts lapOf)
   _lap?: () => number;
   _branches?: Branches;   // ai/line.ts racingLine: the joker / start lane paths, cached
-  // ai/line.ts racingLine (?looseline): the lines by loose-ground margin band, and their branches
+  // ai/line.ts racingLine: the lines by loose-ground margin band, and their branches
   _bandLines?: Map<number, { line: RacingLine; branches: Branches }>;
   bushes?: BushPlan;   // where its bushes grow (world/bushplan.ts)
   _bushes?: Patch[];   // load.ts prepareLevel: its bushes, planned once

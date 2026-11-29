@@ -17,6 +17,42 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 11-29 (seventh batch) (owner on round244: "Pass for" the test link with ?report=1&looseline=1&hillgrade=1&drycoats=1&hillflat=1&shelsley=1&flowtraffic=1&wallmoves=1 (everything on it passes))
+
+The default 11-29, their switches and old paths deleted: ?looseline (ai/line.ts looseBandOf:
+every level's loose sectors keep a margin by the driver's skill and the road's spare width; the
+one-line-for-all on loose ground gone; ?pbzline and Level.looseLineMargin were already deleted when
+it replaced them) and ?shelsley (Shelsley Squalls listed under HILL CLIMBS: world/levels/index.ts;
+?climbends, Worker A's road ends, stays under test and still works on it). NOTE: the Grass Track
+measured WORSE with ?looseline at difficulties 1 and 2 (off the road 0 -> 16 and 6 -> 26; 5 -> 14
+and 17 -> 33 on the two seed sets); the owner passed it after testing it on the phone. The
+records, as they were:
+- THE LOOSE-GROUND LINE (owner 11-29: "an ai rule not a track specific rule", "vary by skill even on
+  narrow stages"; replaces ?pbzline): ?looseline (ai/line.ts looseBandOf, looseLimits) - on loose
+  sectors (not tarmac, broken tarmac or grass) LINE_MARGIN + (0.2 m + 0.4 x the half width over 4.5
+  m, at most 1 m) x (1 - skill)^2 (13 m RX 2.6..1.6 m, 9 m stages 1.8..1.6 m), none on a long
+  sweeping bend (radius 30-150 m for 30 m either way). MEASURED (tools/scratch/_pbzoff.mjs, the AI
+  alone, SEEDED, 16 seeds a side, excursions off -> on): Knobhill d2 17 -> 16 / 18 -> 18 (two seed
+  sets), d4 46 -> 42 / 42 -> 41; Nitrous Nook d1 9 -> 1; Pembreezy d2 20 -> 16; Stade de Prance d4
+  19 -> 19 / 3 -> 6, d3 0 -> 1; laps within 1 %. Before the sweeping-bend rule (every level, d0-d4):
+  better on most RX, the stages about the same (Llanfairsheepdip d3 and Brrrmeatballen d1 worse
+  on both seed sets, the tool cannot put a stuck car back). OPEN: the Grass Track (a grass oval with
+  dirt bends) worse at d1 / d2 (0 -> 16, 6 -> 26; 5 -> 14, 17 -> 33) - a margin anywhere on an oval
+  shifts its whole line about 1.4 m (the line's smoothing). Built; the owner's call.
+- SHELSLEY SQUALLS (owner 11-22 / 11-23: the English hill climbs for Story's early rungs, "before
+  or with Story"; Shelsley Walsh first): BUILT behind ?shelsley, under HILL CLIMBS - the real course
+  traced (tools/shelsleytrace.mjs: OSM's two raceway ways, the heights EU-DEM 25 m via Open Topo
+  Data, saved in tools/venues/shelsley.*.json) at FULL SIZE: 912 m, 103 m up (the event's 1,000
+  yards, 100 m), mean 11.3 %, steepest 20.5 % over 100 m in the height data; its corners a left at
+  ~100 m, a left at ~250 m, a kink at ~400 m, THE S at ~500-620 m (a left of 54 deg / 30 m into a
+  right of 54). Spikes Peak's machinery (world/levels/spikes.ts's run-up, stop zone, hillside,
+  ghosts up; world/levels/shelsley.ts), the road 7.5 m (SHELSLEY_ROAD_M: the owner's number),
+  tarmac, grass off it, a wooded valley (world/levels/shelsleydress.ts: 1093 trees, solid, thinning
+  from 5 m past the edge; 34 bales on the corners' outsides; spectators at the S). propcheck,
+  barriercheck clean; photos both sizes, day and night, with ?climbshade (the plain shade bands
+  the road on any climb, as Spikes Peak's). OPEN: the stage's rally tape lines its corners as every
+  stage's (?hillnotape takes it off); no AI (solo). AWAITING THE PHONE TEST.
+
 ## PASSED 11-29 (sixth batch) (owner on round242: "Stutter wasn't seen either / Dry pass too"; then "Okay racers flashing pass"; "Yes all" to ?hillgrade, ?flowtraffic and ?wallmoves)
 
 The default 11-29, their switches and old paths deleted: ?drycoats (world/coverfield.ts fillAreas:

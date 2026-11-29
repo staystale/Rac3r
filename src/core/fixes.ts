@@ -41,7 +41,8 @@
 // crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29; resetdriven,
 // resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2, escourt, silica,
 // sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats, hillflat,
-// hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29.)
+// hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
+// pbzline) and shelsley passed 11-29.)
 import { envValue } from './debug.ts';
 
 /**
@@ -72,14 +73,8 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // THE LOOSE-GROUND LINE (owner 11-29: "an ai rule not a track specific rule", "vary by skill even
-  // on narrow stages"): on every level's loose sectors the line keeps a margin from the edge by the
-  // driver's skill and the road's spare width (ai/line.ts looseBandOf, looseLimits)
-  looseline: atLoad('looseline'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
-  // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
-  shelsley: atLoad('shelsley'),
   // HILL-CLIMB ENDS FAR OUT OF SIGHT (owner 11-29: "Extend further no return road"): the run-up
   // and the stop zone CLIMB_ENDS_M each on every hill climb, the timed run the same
   // (world/levels/spikes.ts, shelsley.ts)
