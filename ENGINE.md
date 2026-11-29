@@ -788,6 +788,9 @@ off / on): racing laps fronts smoke 5-8 % -> 1 % of the time; a held 1.1 g corne
 - THE HIGHWAY'S LANE DASHES (`render/road.ts drawLaneDashes`, painted into the tiles):
   each dash laid by the road's absolute distance (`render/lanedash.ts`), so tiles painted before
   and after the road window moved line up.
+- THE RIBBON CUT TO A TILE (`render/ribboncull.ts`, ?climbends): the road ribbon's path and its
+  edge lines leave out every stretch wholly above or below the tile's rows (+ 40 m) - an edge
+  there is dropped by the rasteriser anyway; a stretch beside the tile is kept.
 - `render/tiles.ts`: what lies over the floor and zones (track ribbon, lanes, patches, covers,
   wear, kerbs) is painted into cached tiles within a time budget per frame (`tilesBudget.ts`);
   the GPU ground scales them to the exact zoom and draws each at its exact place. Tiles under new

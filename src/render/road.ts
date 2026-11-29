@@ -11,6 +11,7 @@ import { drawCurvedKerbs } from "./kerbs.ts";
 import { underRoadOver } from "../world/trackunder.ts";
 import { strokeRoadDashes } from "./lanedash.ts";
 import { drawYourBox } from "./pitbox.ts";
+import { ribbonBox, runsIn, offView } from "./ribboncull.ts";
 import type { Prop } from "../world/types.ts";
 import type { Cam, ForSide, RenderMarks, RoadGame, View } from "./types.ts";
 
@@ -244,20 +245,27 @@ function drawRibbonSpan(ctx: RoadCtx, sub: Sub, spans: RibbonSpan[], span: Ribbo
   for (let i = span.start; i < span.end; i++) line.push(pts[((i % count) + count) % count]);
   line.push(spans.length > 1 ? findSectorCut(sub, pts, count, span.end) : pts[
       ((span.end % count) + count) % count]);
+  // (?climbends: only the pieces in the view, one path of them all - the same fill rule over the
+  // same edges inside it)
+  const box = ribbonBox(ctx.view, ctx.cam, ctx.PPMz()),
+    runs = box ? runsIn(line, box) : [[0, line.length - 1]];
+  if (!runs.length) return;
   view.ctx.beginPath();
-  // Outer left edge along the span
-  for (let i = 0; i < line.length; i++) {
-    const point = line[i], edgeX = toScreenX(point.x + point.nx * halfW), edgeY = toScreenY(
-        point.y + point.ny * halfW);
-    if (i === 0) view.ctx.moveTo(edgeX, edgeY); else view.ctx.lineTo(edgeX, edgeY);
+  for (const [first, last] of runs) {
+    // Outer left edge along the span
+    for (let i = first; i <= last; i++) {
+      const point = line[i], edgeX = toScreenX(point.x + point.nx * halfW), edgeY = toScreenY(
+          point.y + point.ny * halfW);
+      if (i === first) view.ctx.moveTo(edgeX, edgeY); else view.ctx.lineTo(edgeX, edgeY);
+    }
+    // Inner right edge along the span in reverse
+    for (let i = last; i >= first; i--) {
+      const point = line[i];
+      view.ctx.lineTo(toScreenX(point.x - point.nx * halfW),
+        toScreenY(point.y - point.ny * halfW));
+    }
+    view.ctx.closePath();
   }
-  // Inner right edge along the span in reverse
-  for (let i = line.length - 1; i >= 0; i--) {
-    const point = line[i];
-    view.ctx.lineTo(toScreenX(point.x - point.nx * halfW),
-      toScreenY(point.y - point.ny * halfW));
-  }
-  view.ctx.closePath();
   view.ctx.fill();
   // the surface's pattern, clipped to this span
   view.ctx.save();
@@ -277,10 +285,16 @@ function drawRibbonSpan(ctx: RoadCtx, sub: Sub, spans: RibbonSpan[], span: Ribbo
 function strokeRibbonEdge(ctx: RoadCtx, sub: Sub, side: number) {
   const { view, toScreenX, toScreenY } = ctx;
   const pts = sub.pts, count = pts.length, halfW = sub.width / 2;
+  const box = ribbonBox(ctx.view, ctx.cam, ctx.PPMz());
   view.ctx.beginPath();
   let drawing = false;
   for (let i = 0; i <= count; i++) {
     const point = pts[i % count];
+    // (?climbends: the line broken where it and both its neighbours lie outside the view)
+    if (offView(box, pts, i)) {
+      drawing = false;
+      continue;
+    }
     const sec = sub.sectorAt ? sub.sectorAt(point.dist) : null;
     const sId = sec && sec.surface ? sec.surface.id : '';
     if (sId === 'dirt' || sId === 'mud' || sId === 'grass' || sId === 'grassShort' ||

@@ -59,10 +59,20 @@ try {
         game.car._p = null;
         const driver = auto.createAutoDriver(sub);
         game.input.update = () => ({ ...driver.drive(game.car), reverse: 0, shiftUp: false, shiftDown: false });
-        await new Promise((done) => setTimeout(done, 30000));
-        return { past: tyre.querySubtrack(sub, game.car.x, game.car.y).trackDist - finish, end: sub.ghost.d0 - finish };
+        const log = [];
+        let px = game.car.x, py = game.car.y, live = true;
+        const watch = () => { const car = game.car; if (Math.hypot(car.x - px, car.y - py) > 15) { const q = tyre.querySubtrack(sub, car.x, car.y), q0 = tyre.querySubtrack(sub, px, py); log.push(`JUMP from ${(q0.trackDist - finish).toFixed(0)}m off${q0.dist.toFixed(1)} to ${(q.trackDist - finish).toFixed(0)}m off${q.dist.toFixed(1)} (${Math.hypot(car.x - px, car.y - py).toFixed(0)} m) v${(Math.hypot(car.vx, car.vy) * 3.6).toFixed(0)}`); } px = car.x; py = car.y; if (live) requestAnimationFrame(watch); };
+        requestAnimationFrame(watch);
+        for (let sec = 0; sec < 30; sec++) {
+          await new Promise((done) => setTimeout(done, 1000));
+          const car = game.car, q = tyre.querySubtrack(sub, car.x, car.y);
+          log.push(`${sec + 1}s ${(q.trackDist - finish).toFixed(0)}m ${(Math.hypot(car.vx, car.vy) * 3.6).toFixed(0)}kmh${game.flow?.over || game.flow?.ended ? ' OVER' : ''}${game.paused ? ' PAUSED' : ''}`);
+        }
+        live = false;
+        return { past: tyre.querySubtrack(sub, game.car.x, game.car.y).trackDist - finish, end: sub.ghost.d0 - finish, log: log.join(' | '), flowKeys: Object.keys(game.flow || {}).join(',') };
       });
       await page.screenshot({ path: `${OUT}/${level}-drive30s-${width}x${height}.png` });
+      console.log('  drive log: ' + drove.log + ' || flow: ' + drove.flowKeys);
       console.log(`  driving on from the finish for 30 s: ${drove.past.toFixed(0)} m past it (the road ends ${drove.end.toFixed(0)} m past it)`);
     }
     console.log(`  shots: ${spots.map((one) => one.name).join(', ')}; page errors: ${errors.slice(0, 2).join(' | ') || 'none'}`);

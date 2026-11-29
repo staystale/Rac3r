@@ -602,7 +602,14 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     Shelsley 9500 -> 12284, Prescot 6314 -> 9088. The demo driver on from Shelsley's finish: 636 m in
     30 s (the road ends 1500 m past it). propcheck, barriercheck clean. FRAME COST (framecheck,
     Shelsley, CPU x4, 2 runs each, off / on): work median 24.0 / 24.1 -> 27.2 / 24.9 ms, frames over
-    33 ms 75 / 69 -> 134 / 94 of 570, a ground tile 3.2-3.3 -> 5.4-5.7 ms each - to look into.
+    33 ms 75 / 69 -> 134 / 94 of 570, a ground tile 3.2-3.3 -> 5.4-5.7 ms each.
+    FIXED (render/ribboncull.ts, under ?climbends):
+    the cost was the road ribbon's whole-road path and edge lines built for every tile (timed per
+    layer inside one run, Shelsley CPU x4: ribbon off 9.1 / on 13.5 ms a tile, every other layer
+    under 1 ms); now every stretch wholly above or below the tile is left out - on 9.7 ms (off 10.0).
+    renderhash with it on vs without the cut: prescot SAME; brands-snatch t08, thruston t08 / t14 /
+    damaged differ by at most 2/255 on 101 / 3 / 1 px of 1266x585 (the rasteriser's smoothing of a
+    different path; the same edges in view); off SAME.
 - CROSSOVER CROSS PASSED 11-29 (owner on round230: "Yes nitro nook and cross cross racing pass but
   yes fix / look at that tunnel issue"): the racing, the default (TODO-DONE, PASSED 11-29 (second
   batch)). OPEN: its TUNNEL look - the tunnel sticks out of the ground (owner 11-29; all tunnels to

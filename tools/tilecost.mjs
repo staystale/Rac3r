@@ -3,7 +3,7 @@
 // wear repaint, camera prefetch), per zoom step, and the ms per tile split by stage (layers, paletteSnap, hillShade).
 // node tools/tilecost.mjs [level ...]   (default: test-track thruston killder stage-llanfairsheepdip highway)
 // Measuring only: the counters live in src/render/tiles.ts, read through renderer.tileStats.
-import { startServer, launchBrowser } from './lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from './lib/browser.mjs';
 const levels = process.argv.length > 2 ? process.argv.slice(2)
   : ['test-track', 'thruston', 'killder', 'stage-llanfairsheepdip', 'highway'];
 const srv = await startServer();
@@ -14,7 +14,7 @@ try {
     const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     const p = await ctx.newPage();
     const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    await p.goto(srv.url + '/?touch=1&guide=0&level=' + lv + '&car=track-rwd');
+    await p.goto(srv.url + '/?touch=1&guide=0&level=' + lv + '&car=track-rwd' + extraQuery());
     await p.tap?.('body').catch?.(() => {}); await p.touchscreen.tap(400, 200); await p.waitForTimeout(4000);
     const s = await p.evaluate(() => new Promise(async (res) => {
       const g = window.__game;
