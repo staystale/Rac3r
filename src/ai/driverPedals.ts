@@ -9,12 +9,11 @@ import { exitThrottle } from "./exitthrottle.ts";
 import { oneFoot } from "./onefoot.ts";
 import { spinSteer } from "./driverSlide.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
-import { FIX } from "../core/fixes.ts";
 
 // throttle kept through a front slide on loose ground (off road, dirt, gravel)
 const UNDER_LOOSE = 0.35;
 const DRIFT_BAN = 60;
-// ?driftbrake=1: m/s over its speed plan past which a drifting car brakes, the drift not held
+// m/s over its speed plan past which a drifting car brakes, the drift not held
 // (MEASURED, tools/scratch/_pbzoff.mjs: Pembreezy RX's drift held its throttle and no brake from
 // 20-27 km/h over the plan into the corner after the gravel hairpin, and ran 5-20 m wide)
 const DRIFT_OVER_MS = 1.5;
@@ -134,8 +133,8 @@ export function pedals(drv: Drv, speed: number, targetSpeed: number, thrForce: b
     slide: Slide,
     looseUnder: boolean, forCar = false) {
   const { under, over, steer } = slide;
-  // (?driftbrake=1: a drift over the plan is not held - it brakes as any car too fast)
-  const drifting = slide.drifting && !(FIX.driftbrake && speed > targetSpeed + DRIFT_OVER_MS);
+  // (a drift over the plan is not held - it brakes as any car too fast)
+  const drifting = slide.drifting && !(speed > targetSpeed + DRIFT_OVER_MS);
   let throttle = throttleFor(drv, speed, targetSpeed, slide, looseUnder, drifting);
   if (thrForce && speed < targetSpeed * 1.1) throttle = 1;
   // (turning, a share off the brake - not with a car the reason, CAR_FULL m/s too fast:

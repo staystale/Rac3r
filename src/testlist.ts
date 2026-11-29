@@ -88,14 +88,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'wrong parts.',
   },
   {
-    id: 'nnarmco',
-    added: '2026-11-23',
-    name: 'NITROUS NOOK: the barriers tidied - no Armco stub, no fold, no end into the joker',
-    where: 'Test link + &nitrousnook=1&nnarmco=1: RALLYCROSS, Nitrous Nook',
-    try: 'Look along the barriers, most of all by the jump crossing and the joker corner.',
-    wrong: 'A short loose bit of Armco, a fence stepping back on itself, or a new gap.',
-  },
-  {
     id: 'resetdriven',
     added: '2026-11-23',
     name: 'RESET only back onto road you have driven this lap - never ahead, never the other leg',
@@ -125,36 +117,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'running dry at a different point than before.',
   },
   {
-    id: 'limiters',
-    added: '2026-11-23',
-    name: 'Speed limiters: the cars their makers limit stop at their real top speed',
-    where: 'Test link + &limiters=1 (&em3=1 for the Em3): TEST MODE, a long straight',
-    try: 'Flat out in the BMV Em3, Em135Aye, Volvoh V70 Arr or Focust ST: they top out at 250 '
-      + 'km/h; the Teslur Model Why at 233. Other cars as before (the Lamburghini 327).',
-    wrong: 'A limited car past its limit on the flat, a jolt at the limit, or an unlimited car '
-      + 'held.',
-  },
-  {
-    id: 'cooldown',
-    added: '2026-11-23',
-    name: 'The AI cool-down lap: a finished AI car cruises while you finish',
-    where: 'Test link + &cooldown=1: a race VS AI you finish behind them (any circuit)',
-    try: 'Finish behind the leaders: after their flag they slow to a cruise (~70 km/h) and stay '
-      + 'out of your way; with &fuelstart=1 none runs dry after its flag.',
-    wrong: 'A finished AI still racing flat out, stopping dead on the line, or getting in your '
-      + 'way on your last lap.',
-  },
-  {
-    id: 'beached',
-    added: '2026-11-23',
-    name: 'AI rework E: an AI car beached off the road is put back after ~4 s',
-    where: 'Test link + &beached=1: a race VS AI at Moanaco (19 AI) or any tight circuit',
-    try: 'Watch the first corners: a car that goes off and sits slow in the run-off is put back '
-      + 'on the road in about 4 s, even with another car stuck beside it.',
-    wrong: 'An AI sitting off the road for 10 s or more, or a car put back while it was getting '
-      + 'going again on the road.',
-  },
-  {
     id: 'fuelstart',
     added: '2026-11-23',
     name: 'Fuel on wherever pit stops are; a race over 3 laps starts on half its fuel',
@@ -165,49 +127,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'stop, or the AI never stopping.',
   },
   {
-    id: 'pitmouth',
-    added: '2026-11-23',
-    name: 'Pit lanes: every pit entrance and exit joins the track (no grass patch between)',
-    where: 'Test link + &pitmouth=1&pitstops=1: a race over 3 laps at Le Manky, Moanaco, Spa, '
-      + 'Dieatona, Sillystone National, Anglesleazy National (and any other pit venue)',
-    try: 'Drive into the pit lane and back out at each: both mouths paved into the road, '
-      + 'nothing across them, the AI using them too. Moanaco: the footbridge pillar off the lane.',
-    wrong: 'Grass, a wall or a prop at a mouth, a car stuck or bumping at the join, or the AI '
-      + 'missing the lane. (Cadwallop Club, Snotterton 100, Anglesleazy Club: no pit stops now.)',
-  },
-  {
-    id: 'reachskip',
-    added: '2026-11-23',
-    name: 'Perf: the wall checks skipped while no wall is within a car\'s reach (no change meant)',
-    where: 'Test link + &reachskip=1: a full F1 field at Moanaco (19 AI); any circuit with walls',
-    try: 'Race as usual: nothing should look or drive differently; the game a little smoother '
-      + 'with many cars. Crash into walls, posts, trees and stands: they stop you as before.',
-    wrong: 'Any car (yours or the AI) passes through a wall, post or tree, or crashes differently.',
-  },
-  {
     id: 'shelsley',
     added: '2026-11-23',
     name: 'SHELSLEY SQUALLS: the English hill climb, 912 m and 103 m up, solo against the clock',
     where: 'Test link + &shelsley=1&climbshade=1: TEST MODE, HILL CLIMBS, Shelsley Squalls',
     try: 'Run it in a cheap car: the lefts, then brake for the S and power up the right.',
     wrong: 'Too wide or too narrow a lane, a tree on the road, no climb felt, or a stutter.',
-  },
-  {
-    id: 'nitrousnook',
-    added: '2026-11-22',
-    name: 'NITROUS NOOK: the Nitro-style rallycross, its jump over the track, the bridge, banking',
-    where: 'Test link + &nitrousnook=1: TEST MODE, RALLYCROSS, Nitrous Nook (VS AI)',
-    try: 'Clear the jump over the track out of the hairpin; take the joker once; feel the banking.',
-    wrong: 'A car hit from below in the air, the jump not clearable, a landing on the road '
-      + 'under it.',
-  },
-  {
-    id: 'crossovercross',
-    added: '2026-11-22',
-    name: 'CROSSOVER CROSS: the head-to-head swap-over outdoors, two lanes, one bridge',
-    where: 'Test link + &crossovercross=1: TEST MODE, RALLYCROSS, Crossover Cross (VS AI)',
-    try: 'Race the rival side by side: over the bridge, round the hairpins and the gravel S.',
-    wrong: 'A car through a barrier or the bridge, the lanes too close, a stuck AI, dark at night.',
   },
   {
     id: 'fuel',

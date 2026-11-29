@@ -1,4 +1,4 @@
-// world/reachfield.ts - THE WALLS' REACH FIELD (?reachskip; perf, the owner's "the AI doesn't need
+// world/reachfield.ts - THE WALLS' REACH FIELD (perf, the owner's "the AI doesn't need
 // to worry about barriers as such" - applied to every car, being exact): a grid over the level,
 // 2 m cells, each holding a distance no wall can be closer than from anywhere in the cell - the
 // barriers (their segments less their half thickness), the solids (trees' trunks, posts, boxes),

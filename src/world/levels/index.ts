@@ -142,11 +142,11 @@ export const LEVELS: Level[] = [
   ...STADEPRANCE_LEVELS,
   // The Bird's Mess, the Race of Champions' track in Beijing (birdsmess-venue.ts)
   ...BIRDSMESS_LEVELS,
-  // Crossover Cross, the head-to-head swap-over outdoors (?crossovercross; crossovercross-venue.ts)
-  ...(FIX.crossovercross ? CROSSOVERCROSS_LEVELS : []),
+  // Crossover Cross, the head-to-head swap-over outdoors (crossovercross-venue.ts)
+  ...CROSSOVERCROSS_LEVELS,
   ...LALIVELY_LEVELS,
-  // Nitrous Nook, the outdoor Nitro-style rallycross (?nitrousnook; nitrousnook-venue.ts)
-  ...(FIX.nitrousnook ? NITROUS_LEVELS : []),
+  // Nitrous Nook, the outdoor Nitro-style rallycross (nitrousnook-venue.ts)
+  ...NITROUS_LEVELS,
   // Holy Jeez, the Holjes rallycross (holjes-venue.ts)
   ...HOLJES_LEVELS,
   BH_GP_LEVEL,

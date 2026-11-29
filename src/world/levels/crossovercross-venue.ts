@@ -1,4 +1,4 @@
-// world/levels/crossovercross-venue.ts - CROSSOVER CROSS (?crossovercross; the name approved by the
+// world/levels/crossovercross-venue.ts - CROSSOVER CROSS (the name approved by the
 // owner 11-22): the HEAD-TO-HEADBUTT swap-over OUTDOORS, a NEW venue (world/venue.ts) laid by hand
 // (venues/crossovercross.ts: tools/scratch/_rocdata.mjs crossovercross, the stadiums' generator in
 // its open-air mode). The owner's brief: outdoors, about 1.2 km, two lanes swapping over on a

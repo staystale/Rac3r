@@ -1,11 +1,10 @@
-// game/cooldown.ts - THE AI'S COOL-DOWN LAP (?cooldown; owner 11-23: yes): an AI car that has taken
+// game/cooldown.ts - THE AI'S COOL-DOWN LAP (owner 11-23: yes): an AI car that has taken
 // its flag no longer races on at full pace while you finish - its throttle held to a cruise under
 // COOL_MS (braked gently down to it), so it does not run its tank dry or strand itself in a jam
 // (MEASURED, wA111: finished AI racing on at race pace ran dry on their lap after the flag while
 // the race waited for you). It still drives its line and avoids the cars still racing; they pass
 // it as the slower car it is.
 import { game } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import type { AiEntry } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 
@@ -25,13 +24,13 @@ function hasFinished(entry: AiEntry): boolean {
 }
 
 /**
- * ?cooldown: a finished AI car's controls held to the cool-down's cruise; else its own.
+ * A finished AI car's controls held to the cool-down's cruise; else its own.
  * @param entry the AI entry (its coolOut is reused)
  * @param want the driver's controls this step
  * @returns the controls to drive with
  */
 export function coolDown(entry: AiEntry, want: CarInput): CarInput {
-  if (!FIX.cooldown || !hasFinished(entry)) return want;
+  if (!hasFinished(entry)) return want;
   const car = entry.car, speed = Math.hypot(car.vx, car.vy);
   const out = Object.assign(entry.coolOut ??= { steer: 0, throttle: 0, brake: 0, handbrake: 0 },
     want);

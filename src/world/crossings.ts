@@ -21,7 +21,6 @@ import { fenceClamp, obstacleClamp } from "./obstacles.ts";
 import { steepClamp, landingClamp } from "../physics/steepground.ts";
 import { outOfWallReach } from "./reachfield.ts";
 import { hasOpenWheels, wheelReach } from "../physics/openwheel.ts";
-import { FIX } from "../core/fixes.ts";
 import type { Barrier, CarBody, Crossing, Point, Prop } from "./types.ts";
 
 // m: a crossing's walls are 'wall' barriers (half thickness 0.45, world/barriers.ts BARRIER_HALF)
@@ -50,9 +49,9 @@ export function clampWorld(car: CarBody, dt: number): void {
     return;
   }
   fenceClamp(car);
-  // ?reachskip (world/reachfield.ts): no wall within the car's reach this step - their clamps
-  // would leave it untouched
-  if (!(FIX.reachskip && wallsOutOfReach(car, dt))) {
+  // (world/reachfield.ts) no wall within the car's reach this step - their clamps would leave
+  // it untouched
+  if (!wallsOutOfReach(car, dt)) {
     obstacleClamp(car);
     barrierClamp(car);
     solidClamp(car);

@@ -1,7 +1,6 @@
 import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
-import { FIX } from './core/fixes.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
 // uses for props). On overlap: the two are pushed apart along the axis of least overlap, split
@@ -35,18 +34,17 @@ export interface ContactCar {
 }
 
 // m: two bodies further apart than this in height pass over each other (a car in the air over the
-// road under a jump - Nitrous Nook's, ?nitrousnook: "on the bridge" for the car flying over)
+// road under a jump - Nitrous Nook's: "on the bridge" for the car flying over)
 const AIR_CLEAR_M = 1.4;
 
 /**
- * Whether two bodies pass over each other: one flying a car's height or more above the other
- * (?nitrousnook).
+ * Whether two bodies pass over each other: one flying a car's height or more above the other.
  * @param first one car
  * @param second the other
  * @returns they pass
  */
-const apartInAir = (first: ContactCar, second: ContactCar) => FIX.nitrousnook
-  && Math.abs((first.z ?? 0) - (second.z ?? 0)) > AIR_CLEAR_M;
+const apartInAir = (first: ContactCar, second: ContactCar) =>
+  Math.abs((first.z ?? 0) - (second.z ?? 0)) > AIR_CLEAR_M;
 
 /**
  * One pair of cars: pushed apart and given the jolt of a hit if they overlap.

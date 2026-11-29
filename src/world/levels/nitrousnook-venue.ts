@@ -1,4 +1,4 @@
-// world/levels/nitrousnook-venue.ts - NITROUS NOOK (?nitrousnook; the name approved by the owner
+// world/levels/nitrousnook-venue.ts - NITROUS NOOK (the name approved by the owner
 // 11-22), the outdoor Nitro-style rallycross after Glen Helen, a NEW venue (world/venue.ts) laid by
 // hand (venues/nitrousnook.ts: tools/scratch/_nitrousdata.mjs, L.A. Lively's generator laid
 // again). The owner's brief: the real gap jump over the track, about 1.3 km, about half dirt,
@@ -22,7 +22,6 @@ import { prepBumps } from "../terrain.ts";
 import { gradeCrossingsOf } from "../gradecross.ts";
 import { rallycrossLevel } from "./rallycross-venue.ts";
 import { tidyNitrousBarriers } from "./nitrousarmco.ts";
-import { FIX } from "../../core/fixes.ts";
 import type { VenueSpec } from "../venue.ts";
 import type { Camber, Level } from "../types.ts";
 
@@ -90,9 +89,8 @@ function nitrousLevel(): Level {
   const level = rallycrossLevel(NITROUS_SPEC, 'rx', 'nitrousnook', NITROUS_NOOK);
   // (where the jump's straight crosses the lap below on the ground: the lap progress held there -
   // world/gradecross.ts)
-  // (?nnarmco: its barriers tidied - world/levels/nitrousarmco.ts)
-  const barriers = FIX.nnarmco ? tidyNitrousBarriers(level.barriers || [], level.lanes || [])
-    : level.barriers;
+  // (its barriers tidied - world/levels/nitrousarmco.ts)
+  const barriers = tidyNitrousBarriers(level.barriers || [], level.lanes || []);
   return { ...level, barriers, bumps: prepBumps([...(level.bumps || []), ...NITROUS_JUMP]),
     gradeCrossings: gradeCrossingsOf(level.subtrack!) };
 }

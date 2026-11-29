@@ -17,6 +17,128 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 11-29 (second batch) (owner on round230: "Beach ai pass / Nitro nook ok / Speed limiters / Cool down lap / Pit entrance and exit / Yes nitro nook and cross cross racing pass but yes fix / look at that tunnel issue / Wall check seems ok")
+
+The default 11-29, their switches and old paths deleted: ?beached (the AI rework's E: a car
+beached off the road put back), ?nitrousnook (the level and its in-air pass-over), ?nnarmco (its
+barriers tidied), ?limiters (the makers' speed limiters), ?cooldown (the AI's cool-down lap),
+?pitmouth (every pit lane's entrance and exit joined to its road), ?crossovercross (the level: its
+racing passed; its TUNNEL look stays open in TODO.md, Worker A's ?tunnelskew), ?reachskip (the
+wall clamps skipped out of a wall's reach; owner: "Wall check seems ok") and ?driftbrake (no held
+drift over the speed plan on loose ground; owner 11-29: "2. Yes" to "Does driftbrake pass?").
+Both new levels in the menu's lap lengths (tools/laplengths.mjs: Crossover Cross 1189.1 m, Nitrous
+Nook 1348.8 m) and Nitrous Nook's thumbnail painted (tools/thumbs.mjs). Still under test: ?pbzline
+(Pembreezy RX's fix 1, its record in TODO.md 3b), ?hillgrade, ?shelsley, ?resetdriven,
+?resetfollow, ?fuel, ?fuelstart, ?fuelgauge, the seven car switches; ?siren parked. The AI
+rework's record (E with A, C, D) stays in TODO.md's 11-23 answers.
+The records, as they were:
+- NITROUS NOOK'S MESSY ARMCO (owner 11-23): ?nnarmco (world/levels/nitrousarmco.ts, this level
+  only, after the venue's edge is built): the catch fence's fold by the jump's stand taken out, an
+  end trimmed back where it pokes into a lane it does not run along, and the 8 m Armco spur off a
+  fork by the jump's crossing dropped (a short run joined to a fence would take its kind).
+  venueaudit: fold 1 -> 0, short run 1 -> 0; the 3 "ends at a road" left are the joker's own rails
+  ending at its mouths, as L.A. Lively's. Barriers 27 -> 26, Armco 2041 -> 2033 m, catch fence
+  461 -> 454 m; barriercheck OK. Photos before / after. OPEN: the owner's answer on the rows
+  (Armco + catch fence + bales side by side). Built; awaiting the phone test.
+    - DECIDED 11-23 (owner: "A, no pits on short tracks"; ?pitmouth): a layout none of whose pit lanes
+      meets its road has no pit stops - Cadwallop Club, Snotterton 100, Anglesleazy Club.
+    - THE AI'S COOL-DOWN LAP (owner 11-23: yes): after its flag an AI car drives gently, off the
+      racing line where safe, so it does not run dry or strand itself while you finish (?cooldown).
+- NITROUS NOOK (owner 11-22: the real gap jump over the track with the "on the bridge" rule for the
+  cars under it, ~1.3 km, ~half dirt, banked dirt turns, the joker round one banked turn, floodlit,
+  under RALLYCROSS): FIRST LAYOUT written on the laptop (PC mode, unverified) behind ?nitrousnook -
+  tools/scratch/_nitrousdata.mjs (L.A. Lively's generator laid again; the venue file a placeholder
+  until the PC runs it): a figure of eight over the crossover bridge, its east lobe curling round
+  so the jump's straight (80 m out of a hairpin) flies over the lobe's own first straight (the lower
+  road at ground level; contact.ts apartInAir: no contact more than 1.4 m apart in height); ~1.35
+  km as laid, ~52 % dirt; every corner banked to 12 deg (VenueSpec.camber); the joker round the
+  west lobe's north-west corner. CHECKED (PC job c34 and the laptop): the generator's file in
+  (1348.8 m, 53 % dirt, the joker +112.8 m); verify OK; propcheck, barriercheck clean. THE LAP
+  READ: where the lap crosses itself on the ground either leg is the nearest centre line - the
+  progress is now held within 14 m of such a crossing and taken up past it (world/gradecross.ts,
+  found as the level is built: Nitrous Nook's one, at the jump, the bridge's left out; game/order.ts
+  progressOf, game/session.ts). The tools' "three laps a lap" (aifieldcheck, aijokercheck) was
+  their own read - at no level and never held on the bridge: both now read the lap as the game
+  does (tools/lib/lapread.mjs; aijokercheck steps the crossings too). Now: aijokercheck rx-super
+  laps 65.5-67.4 s, the joker lap 75.9-76.9 s, one joker each; aifieldcheck (6 AI, 3 laps) laps
+  73.4-86.1 s, 0 put back, ~14.5 s off a car (each lap's ~5 s off); a real race (_ovalrace, the
+  game's own count) laps 73.5-78.5 s. THE JUMP (tools/scratch/_nitrousjump.mjs, held at a speed):
+  the c34 "100 km/h short" was the tool's window ending before the touchdown; the landing table
+  lengthened 12 -> 30 m (its face still 1 m clear of the road below): rx-super clears to the deck
+  from 70 km/h, the hatch from 80, the slower land on its face; every car 3.8-4.8 m over the road
+  below; the landings at the load cap (2.6) at every speed. AUDIT: a tyre heap in a tree moved; the
+  rest as L.A. Lively's (armco ends at the joker's mouths 3, a catch fence's fold by the jump
+  stand), an 8 m Armco piece by the jump's crossing left. OPEN: the joker's +113 m (~10 s; L.A.
+  Lively's +52) - the owner's call. AWAITING THE PHONE TEST.
+- CROSSOVER CROSS (owner 11-22: outdoors, ~1.2 km, two lanes swapping over on a bridge, tarmac
+  with some gravel the same on both lanes, no joker, floodlit, under RALLYCROSS): FIRST LAYOUT
+  written on the laptop (PC mode, unverified) behind ?crossovercross - the stadiums' generator in
+  an open-air mode (tools/scratch/_rocdata.mjs crossovercross: venue.bowl 'none', grandstands
+  along chosen stretches), 1189 m, nine corners (east, north-west and south-west hairpins, a bowed
+  east and west, the north pinched into an S), gravel on both lanes' north side, the split start
+  on the outer lane's east side, floodlight pylons, paddock and dressing. CHECKED (PC job c33 and
+  the laptop): verify OK; propcheck, barriercheck clean; venueaudit 166 props, 891 tyres (the
+  stadiums 900-1097), one "fold" - 2 cm at an Armco's end by the crossover (37.8,58.5), nothing
+  seen. THE AI: aifieldcheck put every car back ~150 times a race - and did the same on Wobbly
+  and the Bird's Mess: it never stepped the crossings (the cars met the portals' walls and the
+  bridge's cars) - fixed (tools/aifieldcheck.mjs: world/crossings.ts clampWorld where the level
+  has crossings, contact only on the same level). Now (difficulty 2, 6 AI, 3 laps, seeds 1 / 2): 0
+  incidents, 0 put back, contact 3.9 / 7.6 s, laps 60.4-70.2 s (the Bird's Mess 53.7-62.8, 0 / 1);
+  aijokercheck rx-super laps 53.7-55.1 s (the Bird's Mess 46.6-48.6); a real race in the game
+  (tools/scratch/_ovalrace.mjs, the player on an AI driver, 1 AI) no put-back, 0.1 s contact,
+  laps 57.6-64.2 s. Photos both sizes, day and night (pc-shots/c33). AWAITING THE PHONE TEST.
+- SPEED LIMITERS (owner 11-23: "limited where real cars have them. Remove them when they're
+  upgraded"; no TODO.md record, its build's): physics/limiter.ts - the BMV Em3 (M3 E46) and
+  Em135Aye (M135i), the Volvoh V70 Arr and the Focust ST at 250 km/h, the Teslur Model Why (Model 3
+  Long Range) at 233 (tools/lib/realfigures.mjs), the engine's torque faded out over 1 % of the
+  limit centred on it (as the rev limiter: no jolt; a downhill or a tow still runs past);
+  mods.topLimit the upgrade's hook. MEASURED (tools/carstats.mjs): the Em3 274 -> 250 km/h, the
+  Focust ST 257 -> 249, the Model Why 233 -> 233, the Em135Aye 269 -> 248, the V70 Arr 253 -> 248;
+  0-100 unchanged; the Lamburghini (no limiter) 327 both ways.
+- THE WALLS' REACH SKIP (perf 1, owner: "the AI doesn't need to worry about barriers as such"; no
+  TODO.md record, its build's): world/reachfield.ts, a 2 m grid of the distance no wall is nearer
+  than; world/crossings.ts clampWorld skips the obstacle, barrier and solid clamps while the car's
+  reach, its travel and 0.5 m are short of it. MEASURED (tools/scratch/_reachab.mjs, node, 20 cars,
+  60 s, seeded, off and on): every car's state each second the SAME at Moanaco, Thruston, Castle Cum
+  and Brands; clampWorld a step Moanaco 753 / 649 -> 461 / 377 us, Thruston 431 -> 199, Castle Cum
+  469 -> 301, Brands 376 -> 297 (F1) and 258 -> 181 (hatches).
+- PEMBREEZY RX'S PUT-BACKS, FIX 2 (the investigation and fix 1, ?pbzline, stay in TODO.md 3b):
+  FIX 2 BUILT behind ?driftbrake=1 (FIX.driftbrake; ai/driverPedals.ts pedals - the existing drift
+  rule tuned, no new system: a drift with the car more than DRIFT_OVER_MS, 1.5 m/s, over its speed
+  plan is not held - no drift throttle, and it brakes as any car too fast; testlist 'driftbrake').
+  MEASURED, the lone AI (_pbzoff, Pembreezy RX, rx-super, difficulty 2, seeds 1-5 x 5 laps; off /
+  on): off the road 46.9 / 11.2 s, excursions 26 / 9 (at 1200-1250 m 7 / 0, 1300-1350 m 6 / 1,
+  1450-1500 m 12 / 8), the 25 laps 1979 / 1969 s. THE AI CHECK SET with Math.random seeded (the AI
+  tools are not repeatable run to run - wear and debris draw Math.random; a measuring preload gave
+  the same number twice; every figure is off / on, summed or meant over the runs):
+  - aijokercheck (rx-super, difficulty 4, seeds 1-3 x 3 random seeds, a race's mean s / off s):
+    Pembreezy RX 391.6 / 28.7 -> 380.1 / 19.6; X Gayms 220.7 / 24.0 -> 222.0 / 17.3; The Bird's
+    Mess 246.2 / 3.3 -> 237.4 / 1.7; Stadeprance 227.0 / 1.2 -> 225.9 / 0.1; Holy Jeez 237.0 / 7.6
+    -> 238.9 / 7.6; Knobhill, Slidden Hill, Old Wobbly the same (within 0.4 s). Gates 1 a race as
+    before.
+  - aifieldcheck (6 AI, 3 laps, difficulty 2, seeds 1-2 x 2 random seeds; off s / incidents /
+    resets): Pembreezy RX 918 / 142 / 11 -> 574 / 92 / 3; Knobhill 350 / 55 / 2 -> 325 / 52 / 2;
+    Sweaty Lamb (rally-4x4) 725 / 119 / 0 -> 603 / 96 / 0; Holy Jeez 336 / 67 / 0 -> 349 / 59 / 0;
+    Grass Track (hatch-rwd) 22 / 4 / 1 -> 33 / 7 / 0 (WORSE, small numbers).
+  - aidrivecheck (12 loose levels x rx-super, rally-4x4, hatch-rwd x difficulty 0 / 2 / 4, 2
+    random seeds; lap s / off s, all levels): 4853 / 281 -> 4856 / 279, 4363 / 462 -> 4364 / 443,
+    4190 / 697 -> 4196 / 681. WORSE: Killder difficulty 4 off 185 -> 197 s, Knobhill difficulty 4
+    29 -> 33 s, Grass Track difficulty 4 laps +3.3 s (its off 18 -> 11 s). Thruston (tarmac) the
+    same.
+  - hwracecheck (90 s, difficulty 2, traffic 0.6; twisty 4242, twisty 7, motorway 4242; 2 random
+    seeds): the same, every figure.
+  - THE FULL FIELD (_pbzrace, the second PC, 20 AI, 4 laps, rx-super, seed 1 / 2; fix 1's off run
+    -> on): put back 23, 28 -> 9, 5 a race (at lap 1100-1300 m 20, 11 -> 1, 1), AI off the road a
+    median 32.9, 26.9 -> 11.4, 9.8 s; the tool's own racing driver (no put-back), stuck on the
+    gravel in every race before, FINISHED both (5.6, 8.4 s off) - so the race closed when it did
+    (347, 361 s; before, 534 s at the grace limit) with the AI on 62, 66 of their 80 laps (2, 6
+    finished): put back 0.29, 0.35 -> 0.15, 0.08 an AI lap. No page errors.
+  PROOF: switch off, simhash SAME (13 runs; the second PC, the base round101 against the fix).
+  NOT TESTED: rally stages (generated, aidrivecheck covers Sweaty Lamb and Killder only), the
+  other start types (rolling, the RX start lane but Slidden Hill's, standing on the highway), the
+  wet and snow (ground under the drift law changes), circuits' gravel traps (the law is off on
+  tarmac), difficulty 1 and 3, the player's own car (untouched: the AI only), phones.
+
 ## PASSED 11-29, THE CLIMB'S SHADE AND NO TAPE (owner on round227: "yes spikes" to "do all the Spike's Peak items pass?")
 
 The default 11-29, their switches deleted: ?climbshade (a climbing level's own hill shade) and

@@ -1,4 +1,4 @@
-// world/levels/nitrousarmco.ts - NITROUS NOOK'S BARRIERS TIDIED (?nnarmco; owner 11-23 "messy
+// world/levels/nitrousarmco.ts - NITROUS NOOK'S BARRIERS TIDIED (owner 11-23 "messy
 // Armco"). The venue's edge (world/venueedge.ts, shared by every venue) leaves three things here,
 // found by tools/venueaudit.mjs: a fence that steps back on itself by the jump's stand, Armco
 // ends that reach into the joker lane at its mouths, and an 8 m piece of Armco between two catch

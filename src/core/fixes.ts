@@ -37,7 +37,8 @@
 // prescot, shelsleywoods, stonesolid, spikedrops, dropblend, dropdepth, droplip, dropstreaks and
 // dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak, spikeshort, spikemarks,
 // spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed 11-29; climbshade and
-// hillnotape passed 11-29.)
+// hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown, pitmouth,
+// crossovercross, reachskip and driftbrake passed 11-29.)
 import { envValue } from './debug.ts';
 
 /**
@@ -71,9 +72,6 @@ export const FIX = {
   // Pembreezy RX's racing line kept further from the edge on its gravel (Level.looseLineMargin,
   // ai/line.ts looseLimits): the AI ran wide off its S-bends' exits into the bales
   pbzline: atLoad('pbzline'),
-  // the AI's held drift on loose ground not held while the car is over its speed plan: it brakes
-  // first (ai/driverPedals.ts pedals; the drift held its throttle and no brake before)
-  driftbrake: atLoad('driftbrake'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // THE HILL CLIMB'S GRADE, step 1 (owner 11-22: a real 7 % climb): the endless road rising
@@ -112,19 +110,6 @@ export const FIX = {
   // inside line froze it for the rest of the race), a rejoin within the race's cut slack, and a
   // held record let go after RELEASE m on the road (game/drivenspot.ts)
   resetfollow: atLoad('resetfollow'),
-  // CROSSOVER CROSS, the head-to-head swap-over outdoors (world/levels/crossovercross-venue.ts),
-  // under RALLYCROSS
-  crossovercross: atLoad('crossovercross'),
-  // NITROUS NOOK, the outdoor Nitro-style rallycross with its gap jump over the track
-  // (world/levels/nitrousnook-venue.ts), under RALLYCROSS; a car in the air passes over the cars
-  // under it (contact.ts apartInAir)
-  nitrousnook: atLoad('nitrousnook'),
-  // its barriers tidied (owner 11-23 "messy Armco"): no fold, no end in the joker lane, no Armco
-  // stub (world/levels/nitrousarmco.ts)
-  nnarmco: atLoad('nnarmco'),
-  // PERF (owner: "the AI doesn't need to worry about barriers as such"; every car, being exact):
-  // the wall clamps skipped while no wall is within the car's reach (world/reachfield.ts)
-  reachskip: atLoad('reachskip'),
   // FUEL'S START (decided 11-23, TODO 16): fuel on wherever pit stops are; a race over 3 laps
   // starts on half its fuel and the margin lap - always one stop; the AI the same (game/fuel.ts)
   fuelstart: atLoad('fuelstart'),
@@ -132,16 +117,4 @@ export const FIX = {
   // STOP menu's FUEL read the fuel against GAUGE_TANK_SHARE of the tank, capped at 100 %; the
   // load and the use unchanged (game/fuel.ts fuelView)
   fuelgauge: atLoad('fuelgauge'),
-  // THE AI REWORK, E (owner-approved 11-23): an AI car off the road and slow for 4 s is put back,
-  // queued or creeping (game/aistuck.ts) - no more 13-16 s beached at Ste Devote
-  beached: atLoad('beached'),
-  // THE AI'S COOL-DOWN LAP (owner 11-23): a finished AI car cruises (~72 km/h) while you finish,
-  // instead of racing on and running dry (game/cooldown.ts)
-  cooldown: atLoad('cooldown'),
-  // SPEED LIMITERS (owner 11-23): the road cars their makers limit (the BMWs, the V70 R, the Focus
-  // ST at 250, the Model 3 at 233) held to it; mods.topLimit lifts it for an upgrade
-  limiters: atLoad('limiters'),
-  // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
-  // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
-  pitmouth: atLoad('pitmouth'),
 };

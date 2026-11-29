@@ -178,6 +178,12 @@ the wreck goes.
 40 m out; the default since 11-15) puts it back as the stuck put-back does, through
 `freeShoulderSpot` (two racers put back in one step landed on one spot: the first's reset clears its
 `_hwf`, which `hwPutBack`'s test reads).
+BEACHED (the AI rework's E, default 11-29; `aistuck.ts beachedTooLong`): on a lap, an AI car
+whose middle is `BEACH_OFF_M` past the road's edge and slower than `CRAWL_MS` for `BEACHED_S` is
+put back the same way, queued or creeping, whatever its progress.
+THE COOL-DOWN LAP (default 11-29; `game/cooldown.ts coolDown`, from `game/ai.ts`): an AI car
+that has taken its flag has its throttle held to `COOL_THROTTLE` under `COOL_MS` (~72 km/h) and
+is braked gently `COOL_BRAKE_OVER` above it; it still drives its line and avoids the cars racing.
 
 THE HIGHWAY RACERS AND ONCOMING TRAFFIC (the default since 11-15; `game/ai.ts roadCtx` gives the
 driver `DriveCtx.road` on the endless road). The driver reads the cars round it
@@ -200,9 +206,9 @@ tyre law writes each axle's slip angle at its lateral peak this step to the tele
 `SLIPPERY_MU` (0.7: not tarmac, wet or dry): a rear slide in a corner going the corner's way (the
 car rotating as the line turns) is HELD on the throttle at 1.25 x the rear peak (0.15-0.30 rad;
 `driverSteps.ts driftHold`, the loose hairpins' drift law, now any corner, every rear- or
-four-wheel-driven driver) while the edge is further than 2 m x sqrt(0.6 / mu) away (with `?driftbrake=1`,
-`FIX.driftbrake`, under test: not while the car is over its speed plan by more than
-`DRIFT_OVER_MS`, 1.5 m/s - it brakes as any car too fast; `driverPedals.ts pedals`); caught past
+four-wheel-driven driver) while the edge is further than 2 m x sqrt(0.6 / mu) away (default 11-29:
+not while the car is over its speed plan by more than `DRIFT_OVER_MS`, 1.5 m/s - it brakes as
+any car too fast; `driverPedals.ts pedals`); caught past
 1.8 x the hold; a slide not held caught past 1.6 x the rear peak (never under the 0.18 rad of
 before), the understeer lift past 1.3 x the front peak, the slip feel's angles x the rear peak over
 tarmac's. COMMIT OFF TARMAC (`line.ts commitOf`): a 2WD car plans 1.12 x the corner grip where the
@@ -241,6 +247,12 @@ may go `latRoom` (half the width + 2 m) off the branch. `onTheFastLane` / `intoB
 across (the weave a move: steered for at once); in its box across (0.5 m) its stop is planned on its
 middle; the work; out when no car on the fast lane is within 25 m behind, back over 12 m. Put
 back from the pit lane: `game/pitstop.ts aiPitPutBack`, 40 m before the entrance, the far side.
+THE PIT LANE'S MOUTHS (default 11-29): a merging end's offset is capped so the lane's middle
+reaches the road's edge, eased out over `PIT_MERGE_M` (`world/venuepit.ts joinCap`); a bridge's
+span is widened until its pillars stand clear of every pit lane (`spanClearOfPits`, from
+`venuescenery.ts`); the race takes the first pit lane whose two ends lie within `PIT_MEETS_M`
+of its lap's middle (`world/venue.ts levelPits`) - none: no pit stops on that layout
+(Cadwallop Club, Snotterton 100, Anglesleazy Club).
 
 THE AI REWORK A, C, D (default 11-29): the speed plan's tight-corner factor is R / (R + 2 m)
 (`line.ts R_TIGHT`, was 6 m); the throttle opens within the grip circle the turn leaves
@@ -508,7 +520,9 @@ A top-down two-axle model with four tyre temperatures. `step(car, input, dt)`, i
    curve's shape (`curveFactor`: up to the peak, down to `slideGrip`), split by each one's share - pure
    cornering is the old curve, a locked wheel slides straight on, a wheel held at the peak keeps some
    steering. ABS dumps / snaps back / creeps (9-18 pulses a s); the rear watches its whole slip (EBD).
-   AWD axles are coupled (a viscous centre). Revs and the rev limiter follow the driven wheels. Grip
+   AWD axles are coupled (a viscous centre). Revs and the rev limiter follow the driven wheels; a
+   maker's top-speed limiter (default 11-29, `physics/limiter.ts LIMITERS` x `mods.topLimit`)
+   fades the drive torque out over 1 % round its limit (`loads.ts`). Grip
    by load / aero / temperature, relaxation and ploughing: `physics/tyres.ts`. (Replaced 11-02: a
    friction circle + a sliding law with the slip GUESSED from demand vs grip, and an ABS that capped
    the brake under grip - locked = ABS stops, no steering under ABS; `tools/scratch/_rootbench.mjs`.)
@@ -1086,7 +1100,9 @@ catch fences), `venueroads.ts` / `venuejoin.ts` the roads, `venuepit.ts` the pit
 and `tools/venueplan.mjs` the checks (`venuegeo.ts` the shared geometry: a line's distance pruned by
 its chunks' boxes; the builders' near / far questions ask the line's box first, the edge's
 all-against-all ones a grid - `edgegrid.ts` - and one building by its own cells: the same answers). The rest of the builders' "anything near here" scans read grids too (`thinggrid.ts`: each thing filed by its box grown by its own reach, the caller's own test on those near - the bush plan's solids, props, loose objects and barrier segments, the venue trees' solids, a doubled road's nearest point; the Armco cells by number; a big outline's inside test by its edges' bands, `polybands.ts`; `laneAt` the lanes whose boxes meet the point's cell, in order, not on the endless road): worldhash SAME. Its road bridges and tunnels are LEVELS a car can drive:
-`world/crossings.ts` `clampWorld` (every car's step, before `applyGround`) puts a car on a crossing when
+`world/crossings.ts` `clampWorld` (every car's step, before `applyGround`; off a crossing it skips
+the obstacle, barrier and solid clamps while `world/reachfield.ts` says no wall is within the
+car's reach, default 11-29: they would leave it untouched) puts a car on a crossing when
 its centre comes in over an end between the walls and off when it passes an end; on one it meets only the
 crossing's walls, drives on its deck (`crossinggeo.ts`: tarmac, straight from end height to end height, no
 wear), touches only cars on it (`contact.ts`), stamps no marks, throws no effects, counts no lap
@@ -1156,6 +1172,19 @@ The room behind the pole is the venue's (`VenueSpec.startLane.gridRoomM`, 75 m w
 bending up to 17 m east clear of the stand and the building west of it, 162 m behind the pole (21
 cars need 140 m). Every other level's grid takes the old path (all 49 grids' slots identical,
 `tools/scratch/_griddump.mjs`).
+NITROUS NOOK (`world/levels/nitrousnook-venue.ts`, default 11-29, under RALLYCROSS): laid by hand
+(`venues/nitrousnook.ts`, `tools/scratch/_nitrousdata.mjs`), 1348.8 m, a figure of eight over
+the crossover bridge whose east lobe's jump straight flies over the lobe's own first straight
+(the gap jump: terrain ramp and table pieces, `NITROUS_JUMP`); two bodies more than
+`AIR_CLEAR_M` (1.4 m) apart in height pass over each other (`contact.ts apartInAir`); the lap's
+progress held near its ground crossing (`world/gradecross.ts`); corners banked
+(`VenueSpec.camber`); the joker round the west lobe's north-west corner; its barriers tidied
+after the build (`world/levels/nitrousarmco.ts tidyNitrousBarriers`: no fold, no end into a
+lane it does not run along, no Armco stub).
+CROSSOVER CROSS (`world/levels/crossovercross-venue.ts`, default 11-29, under RALLYCROSS): the
+ROC stadiums' generator in its open-air mode (`tools/scratch/_rocdata.mjs crossovercross`,
+`venue.bowl` 'none'), 1189.1 m, the two lanes swapping over on one bridge, a split start, gravel on
+both lanes' north side, no joker, floodlit.
 CROUGHED RX (`world/levels/croughedrx-venue.ts`, passed 11-15): Croft's rallycross lap as a level of
 the Croughed venue (`Level.venue`) at full size, a build of its own from the circuit's map download
 (`tools/venues/croughedrx.json` -> `venues/croughedrx.ts`; the half-size circuit's `croughed.json`

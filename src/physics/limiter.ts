@@ -1,4 +1,4 @@
-// physics/limiter.ts - SPEED LIMITERS (?limiters; owner 11-23: "yes, limited where real cars have
+// physics/limiter.ts - SPEED LIMITERS (owner 11-23: "yes, limited where real cars have
 // them. Remove them when they're upgraded, potentially"): a road car whose maker limits its top
 // speed electronically has the engine's torque faded out over 1 % of it round that speed, as its
 // rev limiter is (physics/loads.ts) - not a wall: a downhill or a tow still runs past it. The limit

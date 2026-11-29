@@ -9,7 +9,6 @@ import { drivenWheelSpeed } from './wheelspin.ts';
 import { noteLanding, LANDING_AIR } from './steepground.ts';
 import { turboOf, stepBoost } from './turbo.ts';
 import { limiterCut } from './limiter.ts';
-import { FIX } from '../core/fixes.ts';
 
 /**
  * Section 4 of step: longitudinal weight transfer, the per-axle suspension springs riding the
@@ -194,8 +193,8 @@ export function computeLongitudinalDemand(car: Car, carSpec: Spec, mass: number,
     : throttle;
   let torque = torqueAt(carSpec, car.rpm) * car.mods.power * (car.wreck ? car.wreck.power : 1)
       * asked * aidCut * car.clutch * limiter
-      // (?limiters: a maker's top-speed limiter - physics/limiter.ts)
-      * (FIX.limiters ? limiterCut(car, vLongAbs) : 1);
+      // (a maker's top-speed limiter - physics/limiter.ts)
+      * limiterCut(car, vLongAbs);
   // ENGINE BRAKING (step 2). MEASURED before: a lift-off at 100 km/h slowed a hatch at
   // 0.04 g (drag + rolling resistance only) and took 47 s to reach 50 km/h; a real car in gear
   // pulls ~0.1-0.15 g. Off the gas the engine drags in proportion to revs, through the DRIVEN

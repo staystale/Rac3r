@@ -329,7 +329,7 @@ export function stepAICar(entry: AiEntry, dt: number) {
     hit(car, v0x, v0y);
     if (!entry.held) stepAIInjury(entry, dt);
     applyGround(car, dt);
-    // (?cooldown: a finished car at a cruise - game/cooldown.ts)
+    // (a finished car at a cruise - game/cooldown.ts)
     const want = entry.held || coolDown(entry, aiWant(entry, dt));
     // the AI's brake lights show its brakes
     car.brakeLight = want.brake;
