@@ -4,7 +4,18 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-29 00:15)
+## Where we are (11-29, owner's answers)
+
+- Main = 8fe65fdf (round226; owner yes; pushed the CI-verified sha, the ruleset needs `verify` on it). Served: round227.
+- PASSED 11-29: pitlanes, resetfollow, aispeed, aiexit, aipedals, spikestones, spikerocks, spikespeak, spikeshort,
+  spikemarks, spikescree, spikeshadow, spikehaze -> Worker C pass batch (worker/c-pass1129).
+- Fuel gauge: owner chose B (2% reads ~20%, same burn) -> Worker C builds. Highway lanes: owner rejects lane-locked
+  (a)+(b): "move fluidly ... shouldn't be locked to lanes" -> Worker C new plan.
+- NEW from the owner: Shelsley road stops dead (like the earlier hill climbs); the Crossover RX tunnel sticks out of
+  the ground, so all tunnels should be drawn one way; does the AI use the same controls/cars, no cheats? -> Worker A diagnoses all three.
+- PC off (owner). Not passed: shelsley, hillgrade, climbshade, hillnotape (Shelsley bug).
+
+## Where we were (11-29 00:15)
 
 - Served: round226 8fe65fdf (CI green): the 11-28 passes (debrisgrid, venuegrid, prescot, shelsleywoods, stonesolid,
   the Spikes drops, understeer, pitentry) + ?resetfollow (under test). Main still 65108919: fast-forward to round226
