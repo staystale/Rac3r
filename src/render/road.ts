@@ -9,6 +9,8 @@ import { paintAs } from "../world/coverfield.ts";
 import { drawPaintLine } from "./paintline.ts";
 import { drawCurvedKerbs } from "./kerbs.ts";
 import { underRoadOver } from "../world/trackunder.ts";
+import { clipOutside, isGhostInPass, skewedUnders } from "./cutclip.ts";
+import type { RibbonPass } from "./cutclip.ts";
 import { strokeRoadDashes } from "./lanedash.ts";
 import { drawYourBox } from "./pitbox.ts";
 import { ribbonBox, runsIn, offView } from "./ribboncull.ts";
@@ -152,10 +154,15 @@ function drawLanes(ctx: RoadCtx) {
  * @param dist the distance along the track
  * @returns the surface id
  */
+// ?tunnelskew: which part of the road a ribbon pass draws (render/cutclip.ts)
+let ribbonPass: RibbonPass = 'all';
+
 function ribbonSurfaceAt(sub: Sub, dist: number) {
   if (sub.ghost && dist >= sub.ghost.d0 && dist < sub.ghost.d1) return 'ghost';
   // (nor the road below a crossover under the ground: the road over it shows whole)
-  if (sub.under && underRoadOver(sub, dist)) return 'ghost';
+  if (sub.under && ribbonPass !== 'all') {
+    if (isGhostInPass(sub, dist, ribbonPass)) return 'ghost';
+  } else if (sub.under && underRoadOver(sub, dist)) return 'ghost';
   const sector = sub.sectorAt ? sub.sectorAt(dist) : null;
   return (sector && sector.surface) ? paintAs(sector.surface.id, sector.surface.under) : 'tarmac';
 }
@@ -325,10 +332,33 @@ function drawTrackRibbon(ctx: RoadCtx) {
   const sub = LEVEL.subtrack;
   const count = sub.pts.length;
   if (count < 3) return;
-  const pxPerM = PPMz();
+  // (?tunnelskew: the road but its underpass, then the underpass outside its underground stretch
+  // as the portals are drawn, cut to the crossing)
+  const unders = skewedUnders();
+  if (!unders) {
+    drawRibbonPass(ctx, sub, PPMz());
+    return;
+  }
+  ribbonPass = 'aboveCut';
+  drawRibbonPass(ctx, sub, PPMz());
+  view.ctx.save();
+  clipOutside(view.ctx, unders, ctx.toScreenX, ctx.toScreenY);
+  ribbonPass = 'cutOnly';
+  drawRibbonPass(ctx, sub, PPMz());
+  view.ctx.restore();
+  ribbonPass = 'all';
+}
 
+/**
+ * Draws the ribbon's sector polygons and its white edges (the stretches ribbonPass leaves).
+ * @param ctx the road context
+ * @param sub the subtrack
+ * @param pxPerM px a metre
+ */
+function drawRibbonPass(ctx: RoadCtx, sub: Sub, pxPerM: number) {
+  const { view } = ctx;
   // 1. Continuous road ribbon with per-sector surface styling
-  const spans = buildRibbonSpans(sub, sub.pts, count);
+  const spans = buildRibbonSpans(sub, sub.pts, sub.pts.length);
   for (const span of spans) {
     if (span.surface === 'ghost') continue;
     drawRibbonSpan(ctx, sub, spans, span);

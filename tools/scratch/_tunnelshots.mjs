@@ -48,6 +48,13 @@ async function tunnelSpots() {
     const cos = Math.cos(portal.rot || 0), sin = Math.sin(portal.rot || 0), half = (portal.w || 9) / 2;
     spots.push({ name: `${sort}-portal-mouth`, x: portal.x + cos * half, y: portal.y + sin * half, rot: portal.rot });
     spots.push({ name: `${sort}-portal-ramp`, x: portal.x - cos * (half + 8), y: portal.y - sin * (half + 8), rot: portal.rot });
+    // (the race road's: its pair's too - a crossover's S end)
+    const other = sort === 'track' ? portals[portals.indexOf(portal) + 1] : null;
+    if (other && other.track) {
+      const cos2 = Math.cos(other.rot || 0), sin2 = Math.sin(other.rot || 0), half2 = (other.w || 9) / 2;
+      spots.push({ name: 'track-portal2-mouth', x: other.x + cos2 * half2, y: other.y + sin2 * half2, rot: other.rot });
+      spots.push({ name: 'track-portal2-ramp', x: other.x - cos2 * (half2 + 8), y: other.y - sin2 * (half2 + 8), rot: other.rot });
+    }
   }
   const slats = props.filter((prop) => prop.kind === 'slat');
   if (slats.length) {

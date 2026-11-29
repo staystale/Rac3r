@@ -254,6 +254,18 @@ const TRAIN_CLEAR_M = 0.05, TRAIN_GRIP = 0.8;
  * @returns the crossing
  */
 export function tunnelCrossing(first: Prop, second: Prop): Crossing {
+  const way = straightOrBent(first, second);
+  // (?tunnelskew: its cuts and underground stretch drawn as its portals are, cut to the crossing)
+  return first.mouthShear || second.mouthShear ? { ...way, ends: [first, second] } : way;
+}
+
+/**
+ * A tunnel's crossing from its two portals: a bent one along its path, else straight.
+ * @param first the first portal
+ * @param second the other
+ * @returns the crossing
+ */
+function straightOrBent(first: Prop, second: Prop): Crossing {
   if (first.path) return bentTunnel(first, second);
   const openEnd = (portal: Prop): Point => [
     portal.x - Math.cos(portal.rot || 0) * portal.w! / 2,

@@ -308,6 +308,7 @@ export interface Crossing {
   // between them seen)
   mouth?: number;
   hidden?: Point[][];
+  ends?: Prop[];   // ?tunnelskew: its two portals, cut to their crossing (crossinggeo.ts cutOf)
 }
 
 // One wheel's contact point in the world, metres.

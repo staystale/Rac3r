@@ -8,7 +8,7 @@ import { SURFACES } from "./surfaces.ts";
 import { bumpAt } from "./terrain.ts";
 import { WEATHER } from "./weather.ts";
 import { dampSurface } from "./wet.ts";
-import type { CarBody, Crossing, Ground, Surface } from "./types.ts";
+import type { CarBody, Crossing, Ground, Point, Prop, Surface } from "./types.ts";
 
 // a venue road bridge, m: the road on the deck, the edge beams, the footway (on the deck's -y
 // side), the abutments' depth past the deck's ends and their wing walls' reach past its sides, the
@@ -31,6 +31,51 @@ export const rampsOf = (prop: { appL?: number[]; rampL?: number[] }): number[] =
   prop.rampL || prop.appL || [9, 9];
 // a tunnel portal, m: its side walls' thickness, the lintel's depth over the mouth
 export const PORTAL_WALL_M = 0.6, PORTAL_LINTEL_M = 1;
+
+/**
+ * ?tunnelskew: a point of a portal cut to its crossing (Prop.mouthShear) in the world - in its own
+ * frame x down the ramp into the mouth, y across, sheared as render/props/venueprops.ts draws it.
+ * @param portal the portal
+ * @param x m along it from its middle
+ * @param y m across
+ * @returns the world point
+ */
+export function portalPoint(portal: Prop, x: number, y: number): Point {
+  const cos = Math.cos(portal.rot || 0), sin = Math.sin(portal.rot || 0);
+  const along = x + (portal.mouthShear || 0) * y;
+  return [portal.x + cos * along - sin * y, portal.y + sin * along + cos * y];
+}
+
+/**
+ * ?tunnelskew: a portal's open cut - from its open end to its lintel's inner face, between its
+ * walls' faces and `margin` past them - as the portal is drawn (one shape with it).
+ * @param portal the portal
+ * @param margin m past the walls' faces
+ * @returns its corners, world
+ */
+export function cutOf(portal: Prop, margin: number): Point[] {
+  const half = portal.w! / 2, wide = portal.h! / 2 + margin, lintel = half - PORTAL_LINTEL_M;
+  return [portalPoint(portal, -half, -wide), portalPoint(portal, lintel, -wide),
+    portalPoint(portal, lintel, wide), portalPoint(portal, -half, wide)];
+}
+
+/**
+ * ?tunnelskew: a tunnel's underground stretch from one lintel's inner face to the other's, as its
+ * portals are drawn, `margin` past the walls' faces.
+ * @param ends the two portals
+ * @param margin m past the walls' faces
+ * @returns its corners, world
+ */
+export function undergroundOf(ends: Prop[], margin: number): Point[] {
+  const [first, second] = ends;
+  const lintelOf = (portal: Prop) => portal.w! / 2 - PORTAL_LINTEL_M;
+  const wideOf = (portal: Prop) => portal.h! / 2 + margin;
+  // (the second faces the first: its -y side is the first's +y side)
+  return [portalPoint(first, lintelOf(first), -wideOf(first)),
+    portalPoint(first, lintelOf(first), wideOf(first)),
+    portalPoint(second, lintelOf(second), -wideOf(second)),
+    portalPoint(second, lintelOf(second), wideOf(second))];
+}
 
 /**
  * How far along a crossing's way a point lies from end A.

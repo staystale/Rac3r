@@ -7,7 +7,7 @@ import { drawWetTrails } from "../wettrail.ts";
 import { drawStingers } from "./stingers.ts";
 import { drawFlipRamps } from "./flipramps.ts";
 import type { CarPicture } from "./cars.ts";
-import { crossingOf } from "../world/crossinggeo.ts";
+import { crossingOf, undergroundOf } from "../world/crossinggeo.ts";
 import { CROSSING_MARK_MARGIN_M, MARK_PPM, forEachCrossingMarks } from "../marks.ts";
 import { LEVEL } from "../world/state.ts";
 import type { RenderCar, RenderGame, RenderMarks, View } from "./types.ts";
@@ -281,6 +281,8 @@ function clipAboveGround(ctx: ScreenCtx, way: Crossing, sharp: SharpScale) {
   // the whole canvas, the stretch cut out of it (even-odd)
   mainCtx.rect(0, 0, ctx.canvas.width, ctx.canvas.height);
   if (way.hidden) traceHidden(ctx, way.hidden, sharp);
+  // (?tunnelskew: lintel to lintel as its portals are drawn, cut to the crossing)
+  else if (way.ends) traceHidden(ctx, [undergroundOf(way.ends, UNDERGROUND_MARGIN_M)], sharp);
   else {
     corner(way.cut, least, true);
     corner(way.length - way.cut, least, false);

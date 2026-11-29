@@ -9,7 +9,7 @@ import { lampsLit } from '../world/lamps.ts';
 import { drawPool } from './lamppools.ts';
 import type { PoolPainter } from './lamppools.ts';
 import type { Prop } from '../world/types.ts';
-import { crossingOf } from '../world/crossinggeo.ts';
+import { crossingOf, undergroundOf } from '../world/crossinggeo.ts';
 import type { RenderCar, RenderGame } from './types.ts';
 
 /** The light map's mapping from world metres to its art px, and its on-map test. */
@@ -171,11 +171,13 @@ export function traceUnderground(ctx: CanvasRenderingContext2D, map: DeckMapping
     if (way.kind !== 'tunnel' || way.hidden || way.length <= 2 * way.cut) continue;
     const corners = [[way.cut, way.minAcross], [way.length - way.cut, way.minAcross],
       [way.length - way.cut, way.maxAcross], [way.cut, way.maxAcross]];
-    corners.forEach(([along, across], i) => {
-      const pointX = map.artX(way.ax + way.dirX * along - way.dirY * across);
-      const pointY = map.artY(way.ay + way.dirY * along + way.dirX * across);
-      if (i) ctx.lineTo(pointX, pointY);
-      else ctx.moveTo(pointX, pointY);
+    // (?tunnelskew: lintel to lintel as its portals are drawn, cut to the crossing)
+    const points = way.ends ? undergroundOf(way.ends, 0) : corners.map(([along, across]) => [
+      way.ax + way.dirX * along - way.dirY * across,
+      way.ay + way.dirY * along + way.dirX * across]);
+    points.forEach(([x, y], i) => {
+      if (i) ctx.lineTo(map.artX(x), map.artY(y));
+      else ctx.moveTo(map.artX(x), map.artY(y));
     });
     ctx.closePath();
     count++;

@@ -16,7 +16,8 @@ import { drawWear, drawBumps, drawRunoff, drawDeckWear } from "./ground/wear.ts"
 import { DECK_SHIFT_M, deckCellsOf } from "../world/deckwear.ts";
 import { WEAR_CELL } from "../world/wear.ts";
 import { LEVEL } from "../world/state.ts";
-import type { Crossing } from "../world/types.ts";
+import type { Crossing, Point } from "../world/types.ts";
+import { cutOf } from "../world/crossinggeo.ts";
 
 /**
  * Builds the ground painter of one renderer.
@@ -69,6 +70,29 @@ const DECK_EDGE_M = 0.3;
  * @param kind the bridges' or the tunnels'
  */
 function drawCrossingGround(groundCtx: GroundCtx, kind: Crossing['kind']) {
+  drawCrossingsOf(groundCtx, kind);
+}
+
+/**
+ * Adds a closed shape in world points to the path being traced.
+ * @param groundCtx the shared ground painter context
+ * @param shape its corners, world m
+ */
+function traceShape(groundCtx: GroundCtx, shape: Point[]) {
+  const { view, toScreenX, toScreenY } = groundCtx;
+  shape.forEach(([x, y], i) => {
+    if (i) view.ctx.lineTo(toScreenX(x), toScreenY(y));
+    else view.ctx.moveTo(toScreenX(x), toScreenY(y));
+  });
+  view.ctx.closePath();
+}
+
+/**
+ * Draws each crossing's own worn ground of a kind (drawCrossingGround).
+ * @param groundCtx the shared ground painter context
+ * @param kind the bridges' or the tunnels'
+ */
+function drawCrossingsOf(groundCtx: GroundCtx, kind: Crossing['kind']) {
   const { view, toScreenX, toScreenY } = groundCtx;
   (LEVEL.crossings || []).forEach((way, index) => {
     const cells = deckCellsOf(index);
@@ -82,14 +106,19 @@ function drawCrossingGround(groundCtx: GroundCtx, kind: Crossing['kind']) {
     };
     view.ctx.save();
     view.ctx.beginPath();
-    const spans = kind === 'tunnel' ? [[0, way.cut], [way.length - way.cut, way.length]]
-      : [[0, way.length]];
-    for (const [near, far] of spans) {
-      corner(near, least, true);
-      corner(far, least, false);
-      corner(far, most, false);
-      corner(near, most, false);
-      view.ctx.closePath();
+    if (way.ends) {
+      // (?tunnelskew: its two cuts as its portals are drawn, cut to the crossing)
+      for (const end of way.ends) traceShape(groundCtx, cutOf(end, DECK_EDGE_M));
+    } else {
+      const spans = kind === 'tunnel' ? [[0, way.cut], [way.length - way.cut, way.length]]
+        : [[0, way.length]];
+      for (const [near, far] of spans) {
+        corner(near, least, true);
+        corner(far, least, false);
+        corner(far, most, false);
+        corner(near, most, false);
+        view.ctx.closePath();
+      }
     }
     view.ctx.clip();
     drawDeckWear(groundCtx, cells, Math.round((index + 1) * DECK_SHIFT_M / WEAR_CELL));

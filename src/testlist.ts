@@ -19,8 +19,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &tunnelskew=1: Crossover Cross, Wobbly, Stade de Prance, The Birds Mess, '
       + 'X Gayms, Snoozuka, Brands Snatch, Yass Marina (its pit tunnel)',
     try: 'Drive down into each cut and under the road over it; look at the portal from the track.',
-    wrong: 'A portal sticking out onto the grass, its lintel not along the road above, a wall '
-      + 'crossing the road, or a square one (X Gayms) looking different.',
+    wrong: 'A portal or a dark corner of its cut sticking out onto the grass, its lintel not along '
+      + 'the road above, a wall crossing the road, or a square one (X Gayms) looking different.',
   },
   {
     id: 'climbends',
