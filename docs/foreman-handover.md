@@ -4,7 +4,18 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-29, owner's answers)
+## Where we are (11-29 afternoon)
+
+- Main = 2ab8b5c7 = round233 (owner yes; all 14 checks green). Served: round233. ITCH: NOTHING until the owner says
+  ("No itch until I say / current issues / tests waiting on me cleared"); the bridge hotfix waits with it.
+- Passed 11-29c (Worker P): beached, nitrousnook, nnarmco, limiters, cooldown, pitmouth, crossovercross, reachskip,
+  driftbrake. Monaco reset fix in ?resetfollow (8b815498). ?flowtraffic in the build but OFF the link (not better yet).
+- Worker A: ?climbends (1.5 km ends, 558f54b0) - fixing a +70 % ground-tile cost before the link; then ?tunnelskew.
+- Worker C: loose measuring -> ?flowtraffic fix -> ?looseline plan (margin by skill, replaces ?pbzline) -> wall moves
+  one at a time (flash, shoulder, squeeze, nudge; racer flashes MAY anger traffic; NO HORN - owner never asked).
+- PC off. Owner tests: resets (Monaco), fuel gauge (b, as built), fuelstart, the 7 cars.
+
+## Where we were (11-29, owner's answers)
 
 - Main = 8fe65fdf (round226; owner yes; pushed the CI-verified sha, the ruleset needs `verify` on it). Served: round227.
 - PASSED 11-29: pitlanes, resetfollow, aispeed, aiexit, aipedals, spikestones, spikerocks, spikespeak, spikeshort,
