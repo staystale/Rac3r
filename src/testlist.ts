@@ -115,6 +115,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A RESET that puts you far back (a corner or more), or onto the bit you cut to.',
   },
   {
+    id: 'fuelgauge',
+    added: '2026-11-29',
+    name: 'Fuel gauge reads a usable tank: ~2 % now shows ~20 % (the same fuel, the same use)',
+    where: 'Test link + &fuel=1&fuelstart=1&fuelgauge=1: a race with PIT STOPS long enough to need '
+      + 'a stop (a GT3 at Le Manky, 9 laps)',
+    try: 'Watch FUEL from the start to your stop, the PIT STOP menu FUEL, then to the end.',
+    wrong: 'The gauge stuck at 100 % or 0 %, the menu and the gauge disagreeing, or the car '
+      + 'running dry at a different point than before.',
+  },
+  {
     id: 'limiters',
     added: '2026-11-23',
     name: 'Speed limiters: the cars their makers limit stop at their real top speed',

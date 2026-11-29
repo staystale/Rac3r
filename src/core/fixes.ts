@@ -128,6 +128,10 @@ export const FIX = {
   // FUEL'S START (decided 11-23, TODO 16): fuel on wherever pit stops are; a race over 3 laps
   // starts on half its fuel and the margin lap - always one stop; the AI the same (game/fuel.ts)
   fuelstart: atLoad('fuelstart'),
+  // THE FUEL GAUGE READS A USABLE TANK (owner 11-29, option B: "2% = 20%"): the gauge and the PIT
+  // STOP menu's FUEL read the fuel against GAUGE_TANK_SHARE of the tank, capped at 100 %; the
+  // load and the use unchanged (game/fuel.ts fuelView)
+  fuelgauge: atLoad('fuelgauge'),
   // THE AI REWORK, E (owner-approved 11-23): an AI car off the road and slow for 4 s is put back,
   // queued or creeping (game/aistuck.ts) - no more 13-16 s beached at Ste Devote
   beached: atLoad('beached'),

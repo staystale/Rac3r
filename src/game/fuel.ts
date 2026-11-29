@@ -197,14 +197,22 @@ export function addFuel(car: FuelCar, litres: number): void {
   weighFuel(car);
 }
 
+// ?fuelgauge (owner 11-29, option B: "2% = 20%"): the share of the tank the gauge reads as full -
+// a race's load is a small part of a real tank (a GT3's 120 L), so a tenth of it reads ten times
+// the share (what showed 2 % shows 20 %), never over 100 %; the fuel and its use are unchanged
+const GAUGE_TANK_SHARE = 0.1;
+
 /**
- * The fuel left as a share of the tank, and whether it reaches the finish.
+ * The fuel left as a share of the tank (?fuelgauge: of GAUGE_TANK_SHARE of it, at most 1), and
+ * whether it reaches the finish.
  * @param car the car
  * @returns the share 0..1, the laps it lasts, and whether it reaches the end
  */
 export function fuelView(car: FuelCar): { share: number; laps: number; reachesEnd: boolean } {
   const rate = rateOf(car), fuel = car.fuelL || 0, perLap = lapKm() * rate.lPerKm;
-  return { share: fuel / rate.tankL, laps: perLap > 0 ? fuel / perLap : 0,
+  const share = FIX.fuelgauge ? Math.min(1, fuel / (rate.tankL * GAUGE_TANK_SHARE))
+    : fuel / rate.tankL;
+  return { share, laps: perLap > 0 ? fuel / perLap : 0,
     reachesEnd: fuel >= litresToEnd(car) - MARGIN_LAPS * perLap };
 }
 

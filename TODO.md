@@ -70,6 +70,16 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   APART_MAX 90), Nitrous Nook 344 -> 938 resets at 339 -> 338, Crossover Cross
   867 -> 271 at 862 -> 862; their crossings and joker the same. simhash / worldhash SAME off (and
   simhash with it on). Built; awaiting the phone test.
+- THE FUEL GAUGE, OPTION B (owner 11-29: "B so 2% = 20%"): ?fuelgauge (game/fuel.ts fuelView) - the
+  gauge and the PIT STOP menu's FUEL read the fuel against a tenth of the tank (GAUGE_TANK_SHARE),
+  capped at 100 %; the load, the use, the refuel's litres and the AI's stops (laps left, to the end)
+  unchanged - nothing else reads the share. MEASURED (tools/scratch/_fuelgaugeshots.mjs, the GT3 VS 2
+  AI, ?fuel ?fuelstart; litres: off -> on): Brands 6 laps - start 15.5 L 13 -> 100 %, mid 7.7 L 6 ->
+  64 %, low (1.2 laps) 4.7 L 4 -> 39 %, empty 0.2 L 0 -> 2 %, after TO THE END 27.4 L 23 -> 100 %;
+  Le Manky 9 laps (a 13.6 km real lap) - start 74.8 L (62 % of the tank), mid 37.3 L and low 16.3 L all
+  100 %: the gauge sits at 100 % until 12 L (1.2 laps' worth there). Photos at game zoom, both
+  sizes: tools/scratch/_fuelgauge-{brands-on,brands-off,on}-{1-start,2-mid,3-low,4-empty,5-menu,
+  6-refilled}-{844,390}.png. OPEN: the owner's call on the long laps (below). Built.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS
