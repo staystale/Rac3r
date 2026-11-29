@@ -42,6 +42,38 @@ function noteCap(frames) {
     + '(not the game: turn it off / let it cool and run again)');
 }
 
+// the page's errors per session: session -> { report, kinds: message -> entry, overflow }
+const ERRORS = new Map();
+
+/**
+ * Keeps a post's page errors: per session each distinct message, its latest count and times.
+ * @param {object} report the post
+ */
+function noteErrors(report) {
+  if (!report.errors) return;
+  if (!ERRORS.has(report.session)) ERRORS.set(report.session, { report, kinds: new Map(),
+    overflow: 0 });
+  const session = ERRORS.get(report.session);
+  for (const kind of report.errors.kinds) session.kinds.set(kind.message, kind);
+  session.overflow = Math.max(session.overflow, report.errors.overflow);
+}
+
+/**
+ * Prints the page's errors of each session that had any.
+ */
+function printErrors() {
+  for (const [id, session] of ERRORS) {
+    const { report } = session;
+    console.log(`PAGE ERRORS session ${id} (${report.query} | ${report.width}x${report.height}): `
+      + `${session.kinds.size} kinds${session.overflow ? `, ${session.overflow} more not kept` : ''}`);
+    for (const kind of session.kinds.values()) {
+      console.log(`  ${kind.count} x ${kind.kind} on ${kind.level}, ${(kind.firstMs / 1000)
+        .toFixed(1)}-${(kind.lastMs / 1000).toFixed(1)} s: ${kind.message}`);
+      for (const line of kind.stack.split('\n').slice(1, 4)) console.log(`      ${line.trim()}`);
+    }
+  }
+}
+
 function readRuns() {
   const runs = new Map();
   const addTo = (report, menu, frames) => {
@@ -54,6 +86,7 @@ function readRuns() {
   for (const line of readFileSync(file, 'utf8').trim().split('\n')) {
     const report = JSON.parse(line);
     if (report.at < since) continue;
+    noteErrors(report);
     addTo(report, true, report.frames.filter((frame) => frame[9] === 1));
     addTo(report, false, report.frames.filter((frame) => frame[9] !== 1));
   }
@@ -230,3 +263,4 @@ for (const run of readRuns()) {
   zoomBands(frames);
   if (run.stat) printStats(run, frames);
 }
+printErrors();

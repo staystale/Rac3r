@@ -2,12 +2,14 @@
 // its frame timings to the test server (serve.mjs /__report), so the foreman can read what the
 // owner's phone does instead of guessing from a desktop browser with the CPU slowed down. A frame
 // whose dt is long while sim + draw were short points at the GPU, the compositor or a garbage
-// collection between frames, not at our code.
+// collection between frames, not at our code. The page's errors go with it (ui/pageerrors.ts),
+// a new one posted at once.
 import { WEATHER } from "../world/weather.ts";
 import { FIELD } from "../world/coverfield.ts";
 import { DAYLIGHT } from "../world/daylight.ts";
 import { CLOCK, calendarAt } from "../world/clock.ts";
 import { takePostStats, watchDeviceHints } from "./gpustat.ts";
+import { hasPageErrors, takePageErrors, watchPageErrors } from "./pageerrors.ts";
 
 const REPORT_FRAMES = 300;   // frames per post (~5 s)
 
@@ -49,9 +51,9 @@ export function createReporter(query: string, level: () => string,
   watchDeviceHints();
   const session = Math.random().toString(36).slice(2, 8);
   let part = 0;
-  /** Posts the frames waiting, if any. */
+  /** Posts the frames waiting, and the page's errors since the last post, if any. */
   const post = () => {
-    if (!frames.length) return;
+    if (!frames.length && !hasPageErrors()) return;
     const body = JSON.stringify({
       session, part: part++, query, level: level(), loadMs: loadMs(),
       userAgent: navigator.userAgent,
@@ -62,10 +64,14 @@ export function createReporter(query: string, level: () => string,
       weather: weatherNow(), flySets: flySets(),
       // (the frames' extra numbers' names, the device's hints - ui/gpustat.ts)
       stat: takePostStats(),
+      // (the page's errors since the last post, each counted - ui/pageerrors.ts)
+      errors: takePageErrors(),
       frames: frames.splice(0, frames.length),
     });
     fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
   };
+  // (the page's errors: a new one is posted at once)
+  watchPageErrors(level, post);
   return {
     /**
      * Records one frame; posts the batch when it is full.
