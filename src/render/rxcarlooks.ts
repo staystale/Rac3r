@@ -309,8 +309,9 @@ function folkRoof(spr: SpriteCtx, roofFrom: number, roofTo: number): void {
 function paintFolk240(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
   planBody(spr, (x) => mid * folkPlan(x / (len - 1), 0.02));
+  // (the roof in the body's colour: the second colour is the spare panel's)
   hatchCabin(spr, { rear: 0.22, roofFrom: 0.3, roofTo: 0.6, screenTo: 0.67, half: 0.74 },
-    spr.roof2);
+    spr.roofShade);
   folkRoof(spr, 0.3, 0.6);
   // the spare door, the boot's shut line, the bonnet's
   block(along(0.48), wid - 2, along(0.14), 2, trim);
@@ -332,7 +333,7 @@ function paintFolk900(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
   planBody(spr, (x) => mid * folkPlan(x / (len - 1), 0.05));
   hatchCabin(spr, { rear: 0.05, roofFrom: 0.24, roofTo: 0.55, screenTo: 0.68, half: 0.72 },
-    spr.roof2);
+    spr.roofShade);
   folkRoof(spr, 0.24, 0.55);
   // the clamshell bonnet's shut lines low on the wings, the second colour's tape on its edges
   for (const y of [1, wid - 2]) block(along(0.68), y, along(0.3), 1, INK);
@@ -353,7 +354,7 @@ function paintFolk740(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
   planBody(spr, (x) => mid * folkPlan(x / (len - 1), 0.015));
   hatchCabin(spr, { rear: 0.2, roofFrom: 0.28, roofTo: 0.6, screenTo: 0.68, half: 0.76 },
-    spr.roof2);
+    spr.roofShade);
   folkRoof(spr, 0.28, 0.6);
   // the spare bonnet, the boot's shut line
   block(along(0.7), 3, along(0.26), wid - 6, trim);
