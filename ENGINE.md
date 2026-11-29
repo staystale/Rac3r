@@ -599,7 +599,8 @@ by its pace, never below its size band. With the switch:
   in the 20 AI liveries with their own numbers).
 - The car picker (`menu/garage.ts` showCarPicker) files cars by CLASS (the family, `pickerFamily`)
   and TYPE (the class name, `pickerType`, in `familyTypes` order); the garage CLASS line reads
-  `classLine` ("ROAD · HATCH 1.3-1.4 L SPORT").
+  `classLine` ("ROAD · HATCH 1.3-1.4 L SPORT"); `typeText` keeps a band's sizes on one line (a word
+  joiner after the hyphen, a no-break space before the L).
 - The table's family is the class's only: tyres that fit, fuel and pit rules still read the roster
   row's `cls` (the Subaroo WRZ is a road saloon here and a rally car there). Saves, ghosts, bests
   and accolades are keyed by car id, so nothing moves.

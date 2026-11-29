@@ -21,7 +21,9 @@ import type { Menu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { TRACTOR_ID, TRAILER_CHOICES } from '../physics/trailer.ts';
-import { pickerFamily, pickerType, familyTypes, classLine } from '../carclass.ts';
+import {
+  pickerFamily, pickerType, familyTypes, classLine, typeText,
+} from '../carclass.ts';
 
 
 /**
@@ -98,7 +100,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     const car = cur(), total = cars().length, index = cars().findIndex((x) => x.id === car.id)
       + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
-    subLabel.textContent = filterSub === 'ALL' ? 'ALL' : filterSub.toUpperCase();
+    subLabel.textContent = filterSub === 'ALL' ? 'ALL' : typeText(filterSub);
     lbl.innerHTML = car.name + `<span>${index} / ${total}</span>`;
     onPick(car);
   };

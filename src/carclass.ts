@@ -137,11 +137,26 @@ export function familyTypes(family: string): string[] {
   return CAR_CLASSES.filter((carClass) => carClass.family === family).map(classLabel);
 }
 
+// a band's sizes are never split over two lines ("1.5-" / "1.6 L"): a word joiner after each
+// hyphen and a no-break space before the litres
+const WORD_JOINER = '⁠', NO_BREAK_SPACE = ' ';
+
+/**
+ * A type as the garage shows it: upper case; with ?classes2 its band kept on one line.
+ * @param type a picker type (pickerType, familyTypes)
+ * @returns the text
+ */
+export function typeText(type: string): string {
+  const upper = type.toUpperCase();
+  if (!FIX.classes2) return upper;
+  return upper.replace(/-(?=\d)/g, '-' + WORD_JOINER).replace(/ L\b/g, NO_BREAK_SPACE + 'L');
+}
+
 /**
  * The garage's CLASS line for a car: "ROAD · HATCH 1.3-1.4 L SPORT".
  * @param row the car
  * @returns the text
  */
 export const classLine = (row: RosterRow): string =>
-  classOf(pickerFamily(row))!.name + ' · ' + pickerType(row).toUpperCase();
+  classOf(pickerFamily(row))!.name + ' · ' + typeText(pickerType(row));
 
