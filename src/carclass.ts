@@ -1,0 +1,147 @@
+// carclass.ts - CAR CLASSES BY TYPE AND ENGINE BAND (?classes2). A class is a family (cars.ts
+// CLASSES: road, rally ...), a TYPE (the body or the formula: Hatch, Van, Kit car, Group B) and
+// a BAND (the engine size, with a pace tier where one size holds two kinds of car). With the
+// switch, VS AI deals only from your class (game/grid.ts aiCarIds): a class of one car is a
+// one-make field. The garage files and labels each car by it (menu/garage.ts).
+// THE BANDS, cut where the measured cars group: up to 1.2 L | 1.3-1.4 | 1.5-1.6 | 1.7-1.9 | 2.0 |
+// over 2.0. 2.0 is its own band: the 1.8 / 1.9 hot hatches reach 100 km/h in 7.2-8.7 s, the 2.0
+// ones in 6.6-7.6 s (tools/carstats.mjs, 11-29). A turbo or electric car goes where its pace puts
+// it, never below its size band (the Civvic Type Arr, a 2.0 turbo at 177 kW/t and 5.4 s, is over
+// 2.0). The family here is the class's; the roster row's cls still sets the tyres that fit, the
+// fuel and the pit rules (the Subaroo WRZ, the road STI, is a road saloon here and a rally car
+// there). tools/classcheck.mjs walks this table against the roster and prints every class's
+// spread.
+import { FIX } from './core/fixes.ts';
+import { classOf, type RosterRow } from './cars.ts';
+
+/** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars. */
+export interface CarClass { family: string; type: string; band: string; cars: string[] }
+
+// the bands' names, as the labels show them
+const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_19 = '1.7-1.9 L',
+  B20 = '2.0 L', OVER_20 = 'over 2.0 L', SPORT = ' Sport';
+
+/** Every class, in the order the garage lists them; each roster car in exactly one. */
+export const CAR_CLASSES: CarClass[] = [
+  { family: 'road', type: 'Hatch', band: UP_TO_12,
+    cars: ['pollo-6r', 'yawris-xp90', 'pugoat-106', 'coarsa-c', 'fiester-mk7'] },
+  { family: 'road', type: 'Hatch', band: B13_14, cars: ['seat-ibiza'] },
+  { family: 'road', type: 'Hatch', band: B13_14 + SPORT, cars: ['mini-fwd', 'cinq-gtturbo'] },
+  { family: 'road', type: 'Hatch', band: B15_16, cars: ['ashtray-j'] },
+  { family: 'road', type: 'Hatch', band: B15_16 + SPORT, cars: ['saxo-vtr', 'novice-gte'] },
+  { family: 'road', type: 'Hatch', band: B17_19, cars: ['gulf-mk2', 'pugoat-205'] },
+  { family: 'road', type: 'Hatch', band: B20,
+    cars: ['hatch-fwd', 'cleo-rs200', 'sierrah-cossie'] },
+  { family: 'road', type: 'Hatch', band: OVER_20,
+    cars: ['focust-st', 'hatch-rwd', 'civvic-fk8'] },
+  { family: 'road', type: 'Saloon', band: B20, cars: ['escourt-rs2000'] },
+  { family: 'road', type: 'Saloon', band: OVER_20, cars: ['saloon-rwd'] },
+  { family: 'road', type: 'Saloon', band: OVER_20 + SPORT,
+    cars: ['wrz-awd', 'lanced-evo6', 'tesla-m3'] },
+  { family: 'road', type: 'Estate', band: B15_16, cars: ['octayevia-mk3'] },
+  { family: 'road', type: 'Estate', band: B20, cars: ['ordi-a4'] },
+  { family: 'road', type: 'Estate', band: OVER_20, cars: ['estate-4x4'] },
+  { family: 'road', type: 'Sports', band: B15_16, cars: ['mxfiver-na', 'truenoh-ae86'] },
+  { family: 'road', type: 'Sports', band: B20, cars: ['silica-st205'] },
+  { family: 'road', type: 'Sports', band: OVER_20, cars: ['em3-e46'] },
+  { family: 'road', type: 'Lightweight', band: '', cars: ['seven-420r'] },
+  { family: 'road', type: 'Supercar', band: '', cars: ['lambo-awd'] },
+  { family: 'road', type: 'Muscle', band: '', cars: ['muscle-rwd'] },
+  { family: 'road', type: 'SUV', band: B15_16, cars: ['cashcow-j11', 'sportsage-ql'] },
+  { family: 'road', type: 'SUV', band: OVER_20, cars: ['strange-l322'] },
+  { family: 'road', type: 'Van', band: '',
+    cars: ['transfit-custom', 'transfit-van', 'transfit-swb', 'transfit-lwb', 'sprintah-w906'] },
+  { family: 'road', type: 'Bus', band: '', cars: ['routemonster', 'skool-bus'] },
+  { family: 'road', type: 'Truck', band: '', cars: ['scanyah-r450'] },
+  { family: 'rally', type: 'Rally', band: UP_TO_12, cars: ['mikra-r1'] },
+  { family: 'rally', type: 'Kit car', band: B15_16, cars: ['saxo-kit'] },
+  { family: 'rally', type: 'Kit car', band: B20, cars: ['kit-2l'] },
+  { family: 'rally', type: 'Group B', band: '', cars: ['rally-4x4'] },
+  { family: 'rx', type: 'Supercar', band: '', cars: ['rx-super'] },
+  { family: 'stock', type: 'Stock car', band: '', cars: ['banger-f2'] },
+  { family: 'stock', type: 'Grass track', band: '', cars: ['grass-special'] },
+  { family: 'oval', type: 'Naffcar', band: '', cars: ['naffcar'] },
+  { family: 'single', type: 'F1', band: '', cars: ['track-rwd'] },
+  { family: 'single', type: 'F2', band: '', cars: ['f2-rwd'] },
+  { family: 'drift', type: 'Pro', band: '', cars: ['drift-s13'] },
+  { family: 'offroad', type: 'Tractor', band: '', cars: ['tractor'] },
+  { family: 'offroad', type: 'Trophy truck', band: '', cars: ['effing-tt'] },
+  { family: 'offroad', type: '4x4', band: '', cars: ['defunder-110'] },
+  { family: 'gt', type: 'GT3', band: '', cars: ['porch-gt3r', 'bmv-m4gt3'] },
+  { family: 'touring', type: 'BTCC', band: '', cars: ['civvic-btcc', 'toyoter-corolla'] },
+  { family: 'touring', type: 'One-make', band: '', cars: ['cleo-cup'] },
+  { family: 'proto', type: 'Group C', band: '', cars: ['ts010'] },
+  { family: 'proto', type: 'LMP1', band: '', cars: ['rebelion-r13'] },
+  { family: 'hillclimb', type: 'Unlimited', band: '', cars: ['bmv-e36peak'] },
+];
+
+const CLASS_OF_CAR = new Map<string, CarClass>();
+for (const carClass of CAR_CLASSES) {
+  for (const carId of carClass.cars) CLASS_OF_CAR.set(carId, carClass);
+}
+
+/**
+ * A car's class.
+ * @param carId the roster id (an AI's "id#n" too)
+ * @returns its class, or undefined for a car the table lacks
+ */
+export const carClassOf = (carId: string): CarClass | undefined =>
+  CLASS_OF_CAR.get(String(carId).split('#')[0]);
+
+/**
+ * A class's name: its type and band ("Hatch 1.3-1.4 L Sport"; "Van" for a type with no band).
+ * @param carClass the class
+ * @returns the name
+ */
+export const classLabel = (carClass: CarClass): string =>
+  carClass.band ? carClass.type + ' ' + carClass.band : carClass.type;
+
+/**
+ * The cars VS AI deals from for a car: its class's (a one-car class: that car alone).
+ * @param carId the roster id
+ * @returns roster ids
+ */
+export function classMates(carId: string): string[] {
+  const base = String(carId).split('#')[0];
+  const carClass = carClassOf(base);
+  return carClass ? carClass.cars.slice() : [base];
+}
+
+/**
+ * The family the garage files a car under: its class's with ?classes2, else its roster cls.
+ * @param row the car
+ * @returns a CLASSES id
+ */
+export function pickerFamily(row: RosterRow): string {
+  const carClass = FIX.classes2 ? carClassOf(row.id) : undefined;
+  return carClass ? carClass.family : row.cls;
+}
+
+/**
+ * The type the garage files a car under: its class's name with ?classes2, else its roster sub.
+ * @param row the car
+ * @returns the name
+ */
+export function pickerType(row: RosterRow): string {
+  const carClass = FIX.classes2 ? carClassOf(row.id) : undefined;
+  return carClass ? classLabel(carClass) : row.sub;
+}
+
+/**
+ * A family's types in the garage's order: its classes' names with ?classes2, else its subs.
+ * @param family a CLASSES id
+ * @returns the names
+ */
+export function familyTypes(family: string): string[] {
+  if (!FIX.classes2) return classOf(family)!.subs.slice();
+  return CAR_CLASSES.filter((carClass) => carClass.family === family).map(classLabel);
+}
+
+/**
+ * The garage's CLASS line for a car: "ROAD · HATCH 1.3-1.4 L SPORT".
+ * @param row the car
+ * @returns the text
+ */
+export const classLine = (row: RosterRow): string =>
+  classOf(pickerFamily(row))!.name + ' · ' + pickerType(row).toUpperCase();
+

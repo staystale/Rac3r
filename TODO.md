@@ -62,6 +62,19 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   squeeze, nudge) each get a new switch of their own (Worker C); ?wallmoves is gone.
 - THE LOOSE-GROUND LINE (?looseline, replacing ?pbzline): PASSED 11-29, the default (TODO-DONE,
   PASSED 11-29 (seventh batch)).
+- CAR CLASSES BY TYPE AND ENGINE BAND (?classes2; owner 11-29 on the plan: "plan 2 sounds much
+  better now"): BUILT, to test. src/carclass.ts CAR_CLASSES: a class = family + TYPE + BAND (two
+  fields); bands up to 1.2 L | 1.3-1.4 | 1.5-1.6 | 1.7-1.9 | 2.0 | over 2.0, a Sport tier where one
+  size holds two kinds of car; turbos / electric by pace; strict types (trucks with trucks). VS AI
+  (AI cars = CLASS) deals only from your class, a one-car class a one-make field (game/grid.ts
+  aiCarIds); the garage's CLASS line and TYPE filter use it. The Subaroo WRZ is a road saloon
+  there (owner: its rally spec comes by upgrades); tyres, fuel and pits still read the roster cls.
+  MEASURED (tools/classcheck.mjs --grid): 45 classes, every car in exactly one; 67 cars x 19 AI
+  dealt, 0 outside the class (switch off: 715 of 1273); 43 classes under 4 cars, 32 one-make. Off
+  SAME. ON PASS: the rows' sub and CLASSES' subs go, the table is the one class system.
+  NEXT (owner's order): pad the thin classes - batch 3 RALLY, 4 RALLYCROSS, 5 BEGINNERS (the
+  candidates and parody names: the approved plan, with the foreman); NO REPEATS: the 205
+  T16 and the Escort RS Cosworth dropped; Hoonigan's pink 911 its own car for a later batch.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS

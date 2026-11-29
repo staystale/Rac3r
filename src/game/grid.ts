@@ -22,6 +22,8 @@ import type { GameCar } from './state.ts';
 import type { Point } from '../world/types.ts';
 import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { rigExtents, type Tractor } from '../physics/trailer.ts';
+import { FIX } from '../core/fixes.ts';
+import { classMates } from '../carclass.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
 // in different colours + numbers). Each is { car, drv }: a real car stepped by the same physics on
@@ -207,10 +209,10 @@ export function aiCarIds(count: number, seed: number) {
   const base = String(game.car.spec.id).split('#')[0],
     myCar = ROSTER.find((entry) => entry.id === base);
   if (shared.aiCarMode !== 'class' || !myCar || !myCar.cls) return Array(count).fill(base);
-  // parity first: your TYPE (subclass) when it has 2+ cars (a Hatch race = hatches + the Mini, not
-  // the Lamborghini), else the whole class
+  // ?classes2: your class only (carclass.ts), never borrowed from another; a one-car class is a
+  // one-make field. Without it: your TYPE (subclass) when it has 2+ cars, else the whole family
   const sameSub = ROSTER.filter((entry) => entry.cls === myCar.cls && entry.sub === myCar.sub);
-  const pool = (sameSub.length >= 2 ? sameSub
+  const pool = FIX.classes2 ? classMates(base) : (sameSub.length >= 2 ? sameSub
     : ROSTER.filter((entry) => entry.cls === myCar.cls)).map((entry) => entry.id);
   const rnd = lcg(seed >>> 0);
   const out = [];

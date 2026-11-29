@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'classes2',
+    added: '2026-11-29',
+    name: 'Car classes by type and engine band: VS AI races only your class',
+    where: 'Test link + &classes2=1: TEST MODE, any track, VS AI with AI cars = CLASS; the garage',
+    try: 'Pick cars from different classes (a 1.2 hatch, a 2.0 hatch, a van, a rally car) and '
+      + 'race VS AI; look at the CLASS line and the TYPE filter in the garage.',
+    wrong: 'An AI car out of your class (a Polo racing a Type R, a truck racing a tractor), a '
+      + 'class whose cars clearly differ in pace, or a label cut off.',
+  },
+  {
     id: 'tunnelskew',
     added: '2026-11-29',
     name: 'Tunnels cut to their crossing: the portal lies along the road above it',

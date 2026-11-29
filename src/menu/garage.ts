@@ -21,11 +21,13 @@ import type { Menu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { TRACTOR_ID, TRAILER_CHOICES } from '../physics/trailer.ts';
+import { pickerFamily, pickerType, familyTypes, classLine } from '../carclass.ts';
 
 
 /**
- * CAR PICKER filtered CLASS -> SUBCLASS -> car. Only classes / subclasses you
- * own a car in are offered ('ALL' first); the filter starts on the active car's class.
+ * CAR PICKER filtered CLASS -> TYPE -> car. Only classes / types you own a car in are
+ * offered ('ALL' first); the filter starts on the active car's class. With ?classes2 the TYPE
+ * is the car's class of type and engine band (carclass.ts).
  * onPick(row) after every change. Used by race setup and the garage.
  * @param menu the menu context
  * @param panel the pane to add the picker to
@@ -35,14 +37,15 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   onPick: (car: RosterRow) => void, pickCar: CarSlot) {
   const owned = () => ROSTER.filter((car) => menu.profile.unlocked.includes(car.id));
   const cur = () => ROSTER.find((car) => car.id === pickCar.get())!;
-  let filterClass = cur().cls, filterSub = 'ALL';
-  const clsList = () => ['ALL', ...CLASSES.filter((cls) => owned().some((car) => car.cls
-    === cls.id)).map((cls) => cls.id)];
+  let filterClass = pickerFamily(cur()), filterSub = 'ALL';
+  const clsList = () => ['ALL', ...CLASSES.filter((cls) => owned().some((car) =>
+    pickerFamily(car) === cls.id)).map((cls) => cls.id)];
   const subList = () => filterClass === 'ALL' ? ['ALL']
-    : ['ALL', ...classOf(filterClass)!.subs.filter((sub) => owned().some((car) => car.cls
-    === filterClass && car.sub === sub))];
-  const cars = () => owned().filter((car) => (filterClass === 'ALL' || car.cls === filterClass)
-    && (filterSub === 'ALL' || car.sub === filterSub));
+    : ['ALL', ...familyTypes(filterClass).filter((sub) => owned().some((car) =>
+    pickerFamily(car) === filterClass && pickerType(car) === sub))];
+  const cars = () => owned().filter((car) => (filterClass === 'ALL'
+    || pickerFamily(car) === filterClass)
+    && (filterSub === 'ALL' || pickerType(car) === filterSub));
   const step = (list: string[], value: string, delta: number) => list[(list.indexOf(value) + delta
     + list.length) % list.length];
   const fit = () => {
@@ -160,7 +163,7 @@ KM/H</span><b>${spec.zeroTo100 != null ? spec.zeroTo100 + ' S' : '—'}</b>`
       })()}</b>`
       + `<span>WEIGHT</span><b>${spec.massKg} KG</b><span>DRIVE</span><b>${spec.drive}</b><span>\
 AIDS</span><b>${aids}</b>`
-      + `<span>CLASS</span><b>${classOf(car.cls)!.name} · ${car.sub.toUpperCase()}</b>`
+      + `<span>CLASS</span><b>${classLine(car)}</b>`
       + (() => {
         const tyre = fittedTyre(car, (menu.profile.tyres || {})[car.id]),
           brand = TYRE_BRANDS.find((x) => x.id === tyre.brand)!;

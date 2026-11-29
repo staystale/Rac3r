@@ -83,4 +83,7 @@ export const FIX = {
   // and the stop zone CLIMB_ENDS_M each on every hill climb, the timed run the same
   // (world/levels/spikes.ts, shelsley.ts)
   climbends: atLoad('climbends'),
+  // CLASSES BY TYPE AND ENGINE BAND: VS AI deals only from your class (one car = a one-make
+  // field), and the garage files and labels cars by it (carclass.ts, game/grid.ts aiCarIds)
+  classes2: atLoad('classes2'),
 };
