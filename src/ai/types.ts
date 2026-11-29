@@ -312,6 +312,7 @@ export interface CircuitState extends DriveOutState {
   onBrake?: boolean;   // the foot is on the brake (ai/onefoot.ts)
   followWhy?: string;   // why it is held (CarsAcc.why, or 'stopped'), '' when not
   capBinds?: boolean;   // the follow cap is the target speed this step (not above the plan)
+  vPlan?: number;   // m/s the driver wants before any car holds it (?flowtraffic reads it; tools)
   // the last boxed moment (ai/boxedTrace.ts; only while a tool sets __AI_WHY)
   boxedNote?: import('./boxedTrace.ts').BoxedNote | null;
   lap: number;

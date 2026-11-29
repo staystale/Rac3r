@@ -1,6 +1,7 @@
 // ai/driverTraffic.ts: the circuit driver's reading of traffic and obstacles: cars ahead,
 // alongside and behind, and loose objects on the road. Functions take the driver context.
 import { debugValue } from "../core/debug.ts";
+import { FIX } from "../core/fixes.ts";
 import { GRAVITY } from "../cars.ts";
 import { OBST_CLEAR, carGrip, profileOf } from "./line.ts";
 import type { AiCar, CarsAcc, CarsEnv, DriveCtx } from "./types.ts";
@@ -668,6 +669,8 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
   const pick = { lat: myLat, base: state.gapBase ?? myLat, half, len, speed, look, lo, hi,
     edge: latLim, centre: lineOff,
     lanes: drv.state.path === drv.main ? drv.line.lanes : undefined,
+    // (?flowtraffic: lines scored at the speed I want - ai/gapPick.ts flowReach)
+    flow: FIX.flowtraffic, wantV: state.vPlan,
   };
   // (a highway start phase holds its formation lane, or fans to its column's side)
   if (!fanned(drv, seen, pick, mine.startK)) return;

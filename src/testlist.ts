@@ -118,6 +118,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'running dry at a different point than before.',
   },
   {
+    id: 'flowtraffic',
+    added: '2026-11-29',
+    name: 'Highway racers flow through traffic: no waiting, into the space between or a clear lane',
+    where: 'Test link + &flowtraffic=1: HIGHWAY racing VS AI (motorway, dual, single lane, Deaf '
+      + 'Valley), and free drive (the speeders)',
+    try: 'Watch the racers in traffic: they should weave through gaps, sit between lanes when that '
+      + 'is the way through, and not queue behind a slow car with room beside it.',
+    wrong: 'A racer waiting behind traffic with a gap open, snapping lane to lane, cutting across '
+      + 'a car beside it, or more crashes with the traffic.',
+  },
+  {
     id: 'fuelstart',
     added: '2026-11-23',
     name: 'Fuel on wherever pit stops are; a race over 3 laps starts on half its fuel',

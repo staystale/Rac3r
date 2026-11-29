@@ -117,4 +117,9 @@ export const FIX = {
   // STOP menu's FUEL read the fuel against GAUGE_TANK_SHARE of the tank, capped at 100 %; the
   // load and the use unchanged (game/fuel.ts fuelView)
   fuelgauge: atLoad('fuelgauge'),
+  // THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a
+  // space between or clear lane and weave thru"): on a line with lanes no lane centre is kept or
+  // cost, each line through the cars is scored by how far it lets the driver go at the speed it
+  // wants, the keep-the-line bonus smaller (ai/driverLane.ts laneStep, ai/gapPick.ts lineScore)
+  flowtraffic: atLoad('flowtraffic'),
 };

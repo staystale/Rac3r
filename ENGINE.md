@@ -275,6 +275,16 @@ limit is passed, not followed (`driverTraffic.ts passingOncoming`); the gap pick
 stopped-car brake's plan never go into the other way's lane then. `tools/scratch/_rollstop.mjs`
 measures rolling starts.
 
+THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (under test, `FIX.flowtraffic`; a line with lanes -
+the highway's racers and speeders - only): no lane is kept - where a move ends, the driver stays
+(`driverLane.ts laneHeld`, between the outer lanes' middles), not the nearest lane's middle; the
+gap picker (`ai/gapPick.ts lineScore`) costs no metre off a lane's middle inside the lanes, scores a
+line by the road it lets the driver cover at the speed it wants (`state.vPlan`, set by
+`driverPedals.ts`) over twice its reading time, stopping 5 m behind the car on it, which keeps going
+(`flowReach`), a clear line still with its bonus; where a move ends it stays, easing back to a lane's middle at ~0.6 m/s once no car is in the way. The car beside, the mirror, the way across
+blocked halfway, the oncoming lane and the arrive-behind cap on a line still blocked are unchanged.
+`tools/scratch/_flowcheck.mjs` measures it.
+
 A STOPPED OR MUCH SLOWER CAR IN THE WAY (since 11-15, passed;
 `ai/stopDodge.ts`). A car ahead HALTED (`driverTraffic.ts haltedAhead`: under 3 m/s, or slower than
 max(5 m/s, half my speed) AND under half the racing speed where it is - my plan there; not coming

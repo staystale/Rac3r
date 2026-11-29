@@ -85,6 +85,16 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   100 %: the gauge sits at 100 % until 12 L (1.2 laps' worth there). Photos at game zoom, both
   sizes: tools/scratch/_fuelgauge-{brands-on,brands-off,on}-{1-start,2-mid,3-low,4-empty,5-menu,
   6-refilled}-{844,390}.png. OPEN: the owner's call on the long laps (below). Built.
+- HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between
+  or clear lane and weave thru"; plan (a)-(d) approved): ?flowtraffic - no lane kept (laneHeld: where a
+  move ends, easing back to a lane's middle at ~0.6 m/s with no car in the way), no cost off a lane's
+  middle, lines scored by the road they let the driver cover at the speed it wants (flowReach), the
+  car beside / mirror / way-across checks unchanged. MEASURED SO FAR (laptop, the PC off; motorway, 5
+  AI, traffic 1.5, 120 s, 4 seeds, off -> on, NOISY): held behind traffic 58 / 50 / 45 / 9 -> 42 / 26 /
+  59 / 9 % (mean 41 -> 34), longest 59-65 -> 31-94 s, racers 113 -> 116 km/h mean, racer-traffic
+  touches 35 -> 14 (hard 1 -> 3), racer-racer 13 -> 19 (hard 1 -> 4). The long waits (tools/scratch/
+  _flowdbg.mjs): all three lanes held by traffic within ~25 m at ~97 km/h - no faster line exists.
+  Not yet measured: the other roads, the speeders' own numbers, 16 seeds. Built; measuring.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS

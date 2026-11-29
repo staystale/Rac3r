@@ -165,7 +165,9 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // the joker approach and traffic
   let targetSpeed = profileSpeed(main, car, path, nearIdx, idx, speed, prof, latT, lineOff,
     scale.aim);
-  targetSpeed = Math.min(targetSpeed * traits.pace * push * vMul, jCap, followCap);
+  // (the speed wanted before any car holds it: ?flowtraffic's gap picker, the tools)
+  state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul, jCap);
+  targetSpeed = Math.min(state.vPlan, followCap);
   state.vTPrev = state.vT;
   state.vT = targetSpeed;
   zoneStep(drv, car, dt);

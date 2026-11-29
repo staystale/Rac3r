@@ -1,0 +1,181 @@
+// _flowcheck.mjs - ?flowtraffic (owner 11-29: the highway racers "not wait and move fluidly into a
+// space between or clear lane and weave thru"), measure: the real game, deterministic (seeded),
+// nothing drawn, your car on ?autopilot. Per run, every driver on the road (the racers, and the
+// speeders - the same driver in the traffic):
+//   HELD    the share of its driving (over 8 m/s, after 15 s) held BEHIND TRAFFIC below the speed
+//           it wants (state.follow and state.capBinds, the nearest car ahead within 40 m and 2.5 m
+//           across a traffic car - not a racer or you), and its LONGEST hold (holds under 1 s apart behind
+//           the same driver joined)
+//   SPEED   its mean speed, km/h
+//   ACROSS  the share of its driving more than 0.6 m off every lane's middle (part-lane places)
+//   TOUCHES racer-racer and racer-traffic touches (bodies overlapping; a pair again after 0.5 s
+//           apart is a new one), and the hard ones (closing over 30 km/h)
+// RUNS=motorway,dual,single,deafvalley,freedrive SEEDS=1,2 SECONDS=180; RAC3R_QUERY flowtraffic=1.
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
+import { openPage, launchLevel, SETTLE_MS } from '../lib/determinism.mjs';
+
+const ALL_RUNS = {
+  motorway: { level: 'highway', opts: { ai: 5, traffic: 1.5, road: 'motorway' } },
+  motorway1: { level: 'highway', opts: { ai: 5, traffic: 1, road: 'motorway' } },
+  dual: { level: 'highway', opts: { ai: 5, traffic: 1.5, road: 'dual' } },
+  single: { level: 'highway', opts: { ai: 5, traffic: 1.5, road: 'twisty' } },
+  deafvalley: { level: 'highway', opts: { ai: 5, traffic: 1.5, road: 'twisty', scenery: 'canyon' } },
+  freedrive: { level: 'highway', opts: { ai: 0, traffic: 1.5, road: 'motorway' } },
+};
+const RUN_IDS = (process.env.RUNS || Object.keys(ALL_RUNS).join(',')).split(',');
+const SEEDS = (process.env.SEEDS || '1,2').split(',').map(Number);
+const SECONDS = Number(process.env.SECONDS || 180), CHUNK = 600;
+const SKIP = '&skip=world,ground,car&autopilot=1' + extraQuery();
+
+/** Page side: whether two bodies overlap (the first's axes). */
+function overlapFlow(car, other) {
+  const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
+  const dx = other.x - car.x, dy = other.y - car.y, turn = other.heading - car.heading;
+  const along = dx * cos + dy * sin, across = -dx * sin + dy * cos;
+  const reachAlong = other.spec.len / 2 * Math.abs(Math.cos(turn))
+    + other.spec.wid / 2 * Math.abs(Math.sin(turn));
+  const reachAcross = other.spec.len / 2 * Math.abs(Math.sin(turn))
+    + other.spec.wid / 2 * Math.abs(Math.cos(turn));
+  return Math.abs(along) < car.spec.len / 2 + reachAlong
+    && Math.abs(across) < car.spec.wid / 2 + reachAcross;
+}
+
+/** Page side: one frame. */
+function tickFlow() {
+  const st = window.__flow, game = window.__game, frame = 1 / 60;
+  st.t += frame;
+  if (st.t < 15) return;
+  const traffic = game.traffic ? game.traffic.cars : [];
+  const drivers = [...game.ai.map((entry) => ({ car: entry.car, drv: entry.drv, who: 'racer' })),
+    ...(game.traffic ? game.traffic.list.filter((slot) => slot.racer && !slot.parked)
+      .map((slot) => ({ car: slot.car, drv: slot.racer, who: 'speeder' })) : [])];
+  // (a car under 8 m/s is not driving: a start, a crash)
+  for (const one of drivers) {
+    const car = one.car, state = one.drv.state, speed = Math.hypot(car.vx, car.vy);
+    const tally = st[one.who];
+    if (speed < 8) continue;
+    tally.s += frame;
+    tally.v += speed * frame;
+    const lanes = state.path && state.path.lanes;
+    if (lanes && state.laneLat != null) {
+      // (where it means to be across: its kept place and its dodge)
+      const lat = state.laneLat + state.dodge;
+      if (lanes.every((lane) => Math.abs(lane - lat) > 0.6)) tally.across += frame;
+    }
+    // (held behind TRAFFIC: the nearest car ahead within 40 m and 2.5 m across is a traffic car)
+    const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
+    let near = null, nearFwd = Infinity;
+    for (const other of traffic) {
+      if (other === car) continue;
+      const dx = other.x - car.x, dy = other.y - car.y;
+      const fwd = dx * cos + dy * sin, across = -dx * sin + dy * cos;
+      if (fwd > 0 && fwd < 40 && Math.abs(across) < 2.5 && fwd < nearFwd) {
+        near = other;
+        nearFwd = fwd;
+      }
+    }
+    for (const other of [game.car, ...game.ai.map((entry) => entry.car)]) {
+      if (other === car) continue;
+      const dx = other.x - car.x, dy = other.y - car.y;
+      const fwd = dx * cos + dy * sin, across = -dx * sin + dy * cos;
+      if (fwd > 0 && fwd < nearFwd && Math.abs(across) < 2.5) { near = null; nearFwd = fwd; }
+    }
+    const held = state.follow && state.capBinds && !!near;
+    const run = st.runs.get(car) || { len: 0, gap: 9 };
+    if (held) {
+      run.len += run.gap < 1 ? run.gap + frame : frame;
+      run.gap = 0;
+      tally.held += frame;
+    } else run.gap += frame;
+    if (run.gap >= 1) run.len = 0;
+    if (run.len > tally.longest) {
+      tally.longest = run.len;
+      tally.longestAt = `#${game.ai.findIndex((entry) => entry.car === car)} to ${st.t.toFixed(0)} s`;
+    }
+    st.runs.set(car, run);
+  }
+  // touches: racer-racer and racer-traffic
+  const racers = game.ai.map((entry) => entry.car);
+  const touch = (key, one, two, kind) => {
+    const last = st.touching.get(key);
+    if (last === undefined || st.t - last > 0.5) {
+      st[kind]++;
+      if (Math.hypot(one.vx - two.vx, one.vy - two.vy) * 3.6 > 30) st[kind + 'Hard']++;
+    }
+    st.touching.set(key, st.t);
+  };
+  for (let i = 0; i < racers.length; i++) {
+    for (let j = i + 1; j < racers.length; j++) {
+      if (Math.hypot(racers[i].x - racers[j].x, racers[i].y - racers[j].y) < 8
+        && window.__flowOverlap(racers[i], racers[j])) touch(`R${i}:${j}`, racers[i], racers[j], 'rr');
+    }
+    for (let k = 0; k < traffic.length; k++) {
+      if (Math.hypot(racers[i].x - traffic[k].x, racers[i].y - traffic[k].y) < 12
+        && window.__flowOverlap(racers[i], traffic[k])) touch(`T${i}:${k}`, racers[i], traffic[k], 'rt');
+    }
+  }
+}
+
+/** Page side: step frames. */
+function stepFlow(count) {
+  for (let frame = 0; frame < count; frame++) {
+    window.__rt.step(1);
+    window.__flowTick();
+  }
+}
+
+/** One run. */
+async function runOne(browser, base, id, seed) {
+  const errors = [], run = ALL_RUNS[id];
+  const page = await openPage(browser, base, run.level, errors, SKIP);
+  await page.evaluate(() => {
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
+    window.__rt.step(10);
+  });
+  await page.evaluate((value) => window.__rt.seed(value), seed);
+  await page.evaluate(launchLevel, [run.level, { car: 'hatch-rwd', ...run.opts }]);
+  await page.waitForTimeout(SETTLE_MS);
+  // (EXPERIMENT: dials, env DIALS='{"FLOW_COMMIT":25}')
+  await page.evaluate((dials) => { for (const [key, value] of Object.entries(dials))
+    globalThis['__' + key] = value; }, JSON.parse(process.env.DIALS || '{}'));
+  await page.evaluate(`window.__flow = { t: 0, runs: new Map(), touching: new Map(), rr: 0,
+    rrHard: 0, rt: 0, rtHard: 0,
+    racer: { s: 0, held: 0, longest: 0, v: 0, plan: 0, across: 0 },
+    speeder: { s: 0, held: 0, longest: 0, v: 0, plan: 0, across: 0 } };
+    window.__flowTick = ${tickFlow.toString()}; window.__flowOverlap = ${overlapFlow.toString()};`);
+  for (let done = 0; done < SECONDS * 60; done += CHUNK) {
+    await page.evaluate(stepFlow, Math.min(CHUNK, SECONDS * 60 - done));
+  }
+  const out = await page.evaluate(() => {
+    const st = window.__flow;
+    return { racer: st.racer, speeder: st.speeder, rr: st.rr, rrHard: st.rrHard, rt: st.rt,
+      rtHard: st.rtHard };
+  });
+  await page.context().close();
+  out.errors = errors.slice(0, 3);
+  return out;
+}
+
+/** One driver kind's line. */
+function kindLine(name, tally) {
+  if (tally.s < 1) return `${name}: none`;
+  return `${name} ${tally.s.toFixed(0)} car-s: held ${(100 * tally.held / tally.s).toFixed(1)} %,`
+    + ` longest ${tally.longest.toFixed(1)} s (${tally.longestAt || '-'}), ${(tally.v / tally.s * 3.6).toFixed(1)} km/h, part-lane ${(100 * tally.across / tally.s).toFixed(0)} %`;
+}
+
+const server = await startServer();
+const browser = await launchBrowser();
+try {
+  for (const id of RUN_IDS) {
+    for (const seed of SEEDS) {
+      const out = await runOne(browser, server.url, id, seed);
+      console.log(`${id} seed ${seed}: ${kindLine('racers', out.racer)} | `
+        + `${kindLine('speeders', out.speeder)} | touches racer-racer ${out.rr} (hard ${out.rrHard}),`
+        + ` racer-traffic ${out.rt} (hard ${out.rtHard})`
+        + (out.errors.length ? ' | ERR ' + out.errors[0] : ''));
+    }
+  }
+} finally {
+  await browser.close();
+  server.stop();
+}
