@@ -7,7 +7,6 @@
 // road, closed by a row of tyres at each junction. Scaled to SHARE of real length (3/4, the
 // game's 13 m road), calibrated on one layout's real lap: positions and the footprints of stands,
 // buildings, paddocks, traps and woods scale with it; things sized to the cars do not.
-import { FIX } from "../core/fixes.ts";
 import { autoKerbs, createSubtrack, traceTrack } from "./subtrack.ts";
 import { SURFACES } from "./surfaces.ts";
 import { prepBumps } from "./terrain.ts";
@@ -448,13 +447,6 @@ export function venueBuild(rawSpec: VenueSpec): VenueBuild {
   return build;
 }
 
-/**
- * ?fuel / ?fuelstart: the share of real length the venue is built at, for the fuel's real km.
- * @param share the venue's share
- * @returns the field to spread into the level (none with fuel off)
- */
-const realShareOf = (share: number) => (FIX.fuel || FIX.fuelstart ? { realShare: share } : {});
-
 // m: how far a pit lane's end's middle may be off the lap's middle and still meet it:
 // a merging end is pulled to the road's edge (6.5 m: world/venuepit.ts joinCap); a held end (Yas
 // Marina's exit, 15.9 m: its tunnel road takes over, VenueSpec.pitHeld) stays where it is mapped
@@ -743,7 +735,7 @@ export function venueLevel(spec: VenueSpec, layout: string, levelId: string,
       ...(pits ? boxLines(pits) : []), ...handPaint(spec, sub)],
     spawn: { x: start.x, y: start.y, heading: start.rot },
     ...(pits ? { pits } : {}),
-    // (?fuel: the share of real length the venue is built at - game/fuel.ts reads real km)
-    ...realShareOf(spec.share),
+    // (the share of real length the venue is built at - game/fuel.ts reads real km)
+    realShare: spec.share,
   } as Level;
 }

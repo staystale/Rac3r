@@ -37,7 +37,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   _hwS?: number;   // its road distance last step (the hint for the next frame)
   _jokers?: number; _cutPen?: number; _prog?: number; _predT?: number;
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
-  // ?fuel: litres in the tank (game/fuel.ts), the mass multiplier without the fuel, s added at the
+  // litres in the tank (game/fuel.ts), the mass multiplier without the fuel, s added at the
   // finish for a reset run dry
   fuelL?: number; _massMod0?: number; _fuelPen?: number;
   _stageStart?: number | null;
@@ -51,7 +51,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   _origin?: number;   // a split start's car: its own line, road m (its laps count from it)
   _lastQ?: number;   // its distance round the track last step
   _lastOn?: { dist: number; off: number };   // where it was last on the road
-  _driven?: DrivenRecord | null;   // ?resetdriven: its record, driven only (game/drivenspot.ts)
+  _driven?: DrivenRecord | null;   // its reset record, driven only (game/drivenspot.ts)
   _cut?: CutRun | null;   // a track cut in progress
   _cuts?: number; _cutLog?: number[][];   // track cuts taken; their log (tools)
   _dmgResets?: number;   // resets for damage
@@ -163,7 +163,7 @@ export interface Game {
   // ?pitstops: the pit lane's arrows to show (render/road.ts) and the lap panel's PIT line
   pitArrows?: { x: number; y: number; rot: number; len: number }[] | null;
   pitCue?: { done: boolean; inLane: boolean; at: number; turnD: number } | null;
-  // ?fuel: your fuel gauge (hud/fuelgauge.ts), null where the race needs no refuelling
+  // your fuel gauge (hud/fuelgauge.ts), null where the race needs no refuelling
   fuelGauge?: { share: number; lapsLeft: number; reachesEnd: boolean } | null;
   pitBox?: PitBox | null;   // ?pitstops: your box, marked (render/pitbox.ts)
   pitParked?: boolean;   // ?pitstops: you are stopped in it (its menu open, or the work)

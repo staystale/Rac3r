@@ -313,7 +313,7 @@ export function spawnAI(count: number = shared.aiCount) {
       slot = i < shared.gridSlot ? i : i + 1;
     // (?pitstops: its box, its grid slot's - ai/driverPits.ts)
     (car as { _pitBox?: number })._pitBox = slot;
-    // (?fuel: filled for the race - game/fuel.ts)
+    // (filled for the race - game/fuel.ts)
     fillForRace(car);
     car.mods.power *= drv.traits.power ?? 1;
     car._jokers = 0;

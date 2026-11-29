@@ -1,11 +1,10 @@
-// game/fuel.ts - ?fuel (pit stops step 3; owner 11-22, the plan approved): in a race with pit stops
+// game/fuel.ts - FUEL (pit stops step 3; owner 11-22, the plan approved): in a race with pit stops
 // every car carries fuel - filled at the start with the race's need and a lap to spare, as far as
 // its tank holds; used by the km (more on the throttle), its weight counted (the mods.mass seam);
 // a race whose need is more than a tank NEEDS REFUELLING (the PIT STOP menu's REFUEL row, the
 // fuel gauge, the AI's fuel stops). Real rates, so only long races or long laps need a stop (owner:
 // "real-number rates"). Running dry, the engine fades over the last litres and dies; a reset then
 // gives a splash and a time penalty (owner: "a reset gives a splash plus a time penalty").
-import { FIX } from '../core/fixes.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVEL } from '../world/state.ts';
 import { game, shared } from './state.ts';
@@ -51,21 +50,21 @@ export interface FuelCar {
 type FuelLevel = { realShare?: number };
 
 /**
- * Whether fuel runs this session: the switch, a race with pit stops.
+ * Whether fuel runs this session: a race with pit stops.
  * @returns on
  */
-export const fuelOn = (): boolean => (FIX.fuel || FIX.fuelstart) && !!shared.pitsOn
+export const fuelOn = (): boolean => !!shared.pitsOn
   && (shared.raceLaps || 0) > 0 && !LEVEL.endless && !!LEVEL.subtrack;
 
-// ?fuelstart (decided 11-23: TODO 16): a race of more laps than this starts with half its fuel
+// (decided 11-23) a race of more laps than this starts with half its fuel
 // and the margin lap - always one stop; a shorter one with all of it
 const SHORT_RACE_LAPS = 3;
 
 /**
- * ?fuelstart: whether this race starts on half its fuel (more than SHORT_RACE_LAPS laps).
+ * Whether this race starts on half its fuel (more than SHORT_RACE_LAPS laps).
  * @returns a long race
  */
-const halfStart = (): boolean => FIX.fuelstart && (shared.raceLaps || 0) > SHORT_RACE_LAPS;
+const halfStart = (): boolean => (shared.raceLaps || 0) > SHORT_RACE_LAPS;
 
 /**
  * A car's tank and use, by its roster class.
@@ -99,8 +98,8 @@ export function litresToEnd(car: FuelCar): number {
 }
 
 /**
- * Whether this race needs refuelling for a car: its whole distance's fuel more than its tank (or,
- * ?fuelstart, a race over SHORT_RACE_LAPS laps: it starts on half its fuel).
+ * Whether this race needs refuelling for a car: its whole distance's fuel more than its tank (or
+ * a race over SHORT_RACE_LAPS laps: it starts on half its fuel).
  * @param car the car
  * @returns needs it
  */
@@ -112,7 +111,7 @@ export function needsRefuel(car: FuelCar): boolean {
 }
 
 /**
- * Fills a car for the race: its need to the finish (?fuelstart, a race over SHORT_RACE_LAPS laps:
+ * Fills a car for the race: its need to the finish (a race over SHORT_RACE_LAPS laps:
  * half the race's and the margin lap), as far as its tank holds (off: no fuel).
  * @param car the car
  */
@@ -222,7 +221,7 @@ export function fuelView(car: FuelCar): { share: number; laps: number; reachesEn
 // pit lane and ran dry (9 laps of Le Manky at 8.8, 10 laps at 8.8-9.5); with 2.3 it stops once.
 const LAST_CHANCE_LAPS = 2.3;
 
-/** ?fuel for the AI's stops (ai/driverPits.ts, through its pit context). */
+/** Fuel for the AI's stops (ai/driverPits.ts, through its pit context). */
 export const aiFuel = {
   /**
    * Whether a car must stop for fuel this lap: it will not reach the end, and this is its last

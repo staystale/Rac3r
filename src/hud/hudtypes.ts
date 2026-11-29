@@ -90,7 +90,7 @@ export interface HudGame {
   // ?pitstops: the compulsory stop's line in the lap panel (the joker's line, PIT for JOKER): made,
   // on the pit lane, when made (performance.now), the pit entrance's track m
   pitCue?: { done: boolean; inLane: boolean; at: number; turnD: number } | null;
-  // ?fuel: the gauge (a race that needs refuelling): the tank's share, laps it lasts, to the end
+  // the gauge (a race that needs refuelling): the tank's share, laps it lasts, to the end
   fuelGauge?: { share: number; lapsLeft: number; reachesEnd: boolean } | null;
   pitBox?: { x: number; y: number } | null;   // ?pitstops: your box (the minimap's dot)
   lap: { lap: number; lapTime: number; bestTime: number | null };

@@ -1,8 +1,7 @@
 // newcars3.ts - CAR BATCH 2 (owner 11-23: the names approved): the enthusiasts' cars - the
 // roadsters, hot hatches and rally replicas - each its real specs, its own crash parts and its
-// real (often rare) share of the traffic, each behind its own switch until passed. ONE CAR, MANY
+// real (often rare) share of the traffic. ONE CAR, MANY
 // SPECS: the road car is the car; its race / rally versions come later as its upgrades.
-import { FIX } from './core/fixes.ts';
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
@@ -306,9 +305,6 @@ const CINQ: RosterRow = {
   paint: '#1c3f8f', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
-/** Batch 2's cars in the roster, in the list's order (those not yet passed: their switches). */
-export const BATCH2_CARS: RosterRow[] = [MXFIVER, EM3, LANCED, CIVVICR, TRUENOH,
-  ...(FIX.novice ? [NOVICE] : []), ...(FIX.gulfmk2 ? [GULFMK2] : []),
-  ...(FIX.escourt ? [ESCOURT] : []), ...(FIX.silica ? [SILICA] : []),
-  ...(FIX.sierrah ? [SIERRAH] : []), ...(FIX.pugoat205 ? [PUGOAT205] : []),
-  ...(FIX.cinq ? [CINQ] : [])];
+/** Batch 2's cars in the roster, in the list's order. */
+export const BATCH2_CARS: RosterRow[] = [MXFIVER, EM3, LANCED, CIVVICR, TRUENOH, NOVICE, GULFMK2,
+  ESCOURT, SILICA, SIERRAH, PUGOAT205, CINQ];

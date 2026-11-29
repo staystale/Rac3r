@@ -4,7 +4,6 @@
 import type { HighwayLevel, TrafficCar, TrafficVehicle } from "./types.ts";
 import type { PoliceOrders } from "./trafficPolice.ts";
 import { CLOCK, calendarAt } from '../world/clock.ts';
-import { FIX } from '../core/fixes.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -86,29 +85,29 @@ const CIVVICRS = 0.006;
 // share it all but never shows (the owner: rare classics at their real share); off the rear-drive
 // hatch.
 const TRUENOHS = 0.0000036;
-// ?novice: every Nova, 572 licensed (2025 Q4, the same; 4,896 more SORN) - 0.0017 % of cars,
+// the Novice: every Nova, 572 licensed (2025 Q4, the same; 4,896 more SORN) - 0.0017 % of cars,
 // 0.0002, about 1 vehicle in 70,000; off the generic hatch.
-const NOVICES = FIX.novice ? 0.0002 : 0;
-// ?gulfmk2: the register's "GOLF GTI" first registered 1984-92 (the Mk2's years), 1,192 licensed
-// (2025 Q4; howmanyleft.co.uk) - 0.0035 % of cars, 0.00043, ~1 vehicle in 34,000; off the generic
-// hatch (the Mk7 Gulf GTEye).
-const GULFMK2S = FIX.gulfmk2 ? 0.00043 : 0;
-// ?escourt: every RS 2000 (all marks: the Mk2 not split out), 548 licensed (2025 Q4, the
+const NOVICES = 0.0002;
+// the Gulf Mk2: the register's "GOLF GTI" first registered 1984-92 (the Mk2's years), 1,192
+// licensed (2025 Q4; howmanyleft.co.uk) - 0.0035 % of cars, 0.00043, ~1 vehicle in 34,000; off the
+// generic hatch (the Mk7 Gulf GTEye).
+const GULFMK2S = 0.00043;
+// the Escourt: every RS 2000 (all marks: the Mk2 not split out), 548 licensed (2025 Q4, the
 // register) - 0.0016 % of cars, 0.0002, ~1 vehicle in 75,000; off the generic saloon.
-const ESCOURTS = FIX.escourt ? 0.0002 : 0;
-// ?silica: the register's "CELICA GT-FOUR", 31 licensed (2026 Q2; howmanyleft.co.uk; 103 more
+const ESCOURTS = 0.0002;
+// the Silica: the register's "CELICA GT-FOUR", 31 licensed (2026 Q2; howmanyleft.co.uk; 103 more
 // SORN) - 0.000011, about 1 vehicle in 1.3 million: at its real share it all but never shows;
 // off the rear-drive hatch.
-const SILICAS = FIX.silica ? 0.000011 : 0;
-// ?sierrah: every Sierra RS Cosworth (the three-door not split out), 704 licensed (2026 Q2;
+const SILICAS = 0.000011;
+// the Sierrah: every Sierra RS Cosworth (the three-door not split out), 704 licensed (2026 Q2;
 // howmanyleft.co.uk; ~2,200 more SORN) - 0.00025, ~1 vehicle in 59,000; off the rear-drive hatch.
-const SIERRAHS = FIX.sierrah ? 0.00025 : 0;
-// ?pugoat205: every 205 GTI (the 1.6 and 1.9 not split), ~1,200 licensed (2026 Q2; howmanyleft;
+const SIERRAHS = 0.00025;
+// the Pugoat 205: every 205 GTI (the 1.6 and 1.9 not split), ~1,200 licensed (2026 Q2; howmanyleft;
 // ~5,500 more SORN) - 0.00043, ~1 vehicle in 34,000; off the generic hatch.
-const PUGOAT205S = FIX.pugoat205 ? 0.00043 : 0;
-// ?cinq: every R5 GT Turbo, 281 licensed (2026 Q2; howmanyleft; ~1,300 more SORN) - 0.0001, ~1
+const PUGOAT205S = 0.00043;
+// the Cinq: every R5 GT Turbo, 281 licensed (2026 Q2; howmanyleft; ~1,300 more SORN) - 0.0001, ~1
 // vehicle in 150,000; off the generic hatch.
-const CINQS = FIX.cinq ? 0.0001 : 0;
+const CINQS = 0.0001;
 // Batch 1's "1 car in N" above is among CARS (the cars' weights sum to 12.3); with the vans, the
 // buses and the rest on top the whole traffic weighs ~14.8, so among ALL VEHICLES (MEASURED,
 // tools/scratch/_trafficmix.mjs, 200,000 draws, all ten on): the Fiester 1 in 32, Coarsa 47,
@@ -173,13 +172,13 @@ export const VEH: [string, number][] = [
   ['lanced-evo6', LANCEDS] as [string, number],
   ['civvic-fk8', CIVVICRS] as [string, number],
   ['truenoh-ae86', TRUENOHS] as [string, number],
-  ...(FIX.novice ? [['novice-gte', NOVICES] as [string, number]] : []),
-  ...(FIX.gulfmk2 ? [['gulf-mk2', GULFMK2S] as [string, number]] : []),
-  ...(FIX.escourt ? [['escourt-rs2000', ESCOURTS] as [string, number]] : []),
-  ...(FIX.silica ? [['silica-st205', SILICAS] as [string, number]] : []),
-  ...(FIX.sierrah ? [['sierrah-cossie', SIERRAHS] as [string, number]] : []),
-  ...(FIX.pugoat205 ? [['pugoat-205', PUGOAT205S] as [string, number]] : []),
-  ...(FIX.cinq ? [['cinq-gtturbo', CINQS] as [string, number]] : []),
+  ['novice-gte', NOVICES] as [string, number],
+  ['gulf-mk2', GULFMK2S] as [string, number],
+  ['escourt-rs2000', ESCOURTS] as [string, number],
+  ['silica-st205', SILICAS] as [string, number],
+  ['sierrah-cossie', SIERRAHS] as [string, number],
+  ['pugoat-205', PUGOAT205S] as [string, number],
+  ['cinq-gtturbo', CINQS] as [string, number],
   ['skool-bus', SCHOOL_BUSES],
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by

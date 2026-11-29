@@ -30,51 +30,18 @@ PASSED 11-29).
 ?beached, ?nitrousnook, ?nnarmco, ?limiters, ?cooldown, ?pitmouth, ?crossovercross (the racing; its
 tunnel look still open, ?tunnelskew), ?reachskip and ?driftbrake PASSED 11-29, the default
 (TODO-DONE, PASSED 11-29 (second batch)).
+?resetdriven, ?resetfollow, ?fuel, ?fuelstart and car batch 2's last seven (?novice, ?gulfmk2,
+?escourt, ?silica, ?sierrah, ?pugoat205, ?cinq) PASSED 11-29, the default (TODO-DONE, PASSED
+11-29 (fourth batch)).
 ?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
 ?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
 
 ## 2. BEING BUILT
 
-- RESETS NEVER ONTO ROAD NOT DRIVEN (owner 11-23, all tracks: "it then places you on the new bit of
-  track, as if you'd driven there"; "resetting at the crossover places you on a different bit of
-  track"): ?resetdriven (game/drivenspot.ts) - the reset's record moves only by driving, read at the
-  car's level. MEASURED (tools/scratch/_resetdriven.mjs, a race, the reset spot read at the car's
-  level; off -> on): Thruston cut 293 -> 407: reset at 405 -> 288; Nitrous Nook cut 344 -> 938:
-  935 -> 339; Crossover Cross cut 867 -> 271: 270 -> 862 (5 m behind where it left each time);
-  resets at each crossing's middle on both legs, at the jump's ground crossing and on the joker
-  lane: own leg, 4-33 m behind, with and without (the crossover misplacement not reproduced by the
-  tool with the switch off). aifieldcheck 3 levels x 6 AI x 3 laps: all finish, laps the same.
-  Built; awaiting the phone test.
-- RESET FAR BACK ON SNOTTERTON'S BIGGEST (owner 11-23: "putting me back too far"; the fix approved
-  11-28): ?resetfollow, with ?resetdriven (game/drivenspot.ts followDriven). FOUND: ?resetdriven's
-  record moved only to a place no further on than the car had driven + 8 m; through a tight
-  hairpin the line driven is 15-20 m shorter than the centre line, the record froze for the rest
-  of the race (both then grow together) - a reset 328 m back on Snotterton, an AI's record 1192 m
-  behind. NOW: while the car stays on the road its record follows its place step by step (a jump of
-  over 3 m a step held, as a time off the road); back on the road the place is taken within the
-  car's driving + 25 m (the race's put-back cut); a held record takes the place after 100 m on the
-  road. MEASURED (tools/scratch/_resetlag.mjs: a race, the AI driving you and 5 AI, 180 s, a reset
-  every 30 s; ?resetdriven before -> with ?resetfollow; the record's lag behind its car, the
-  worst of the 6 cars): Snotterton 1192 -> 0 m (resets 4-41 -> 4-5 m back), Brands Snatch 962 ->
-  0 (one reset 688 -> all 4-6), Croughed 569 -> 0 (29 / 574 -> 4-5), Dongington 991 -> 0, Malarkey
-  532 -> 0, Snotterton 100 388 -> 0, Moanaco 50 -> 0, Thruston and Knobhill 0 -> 0. Left as they
-  were: a reset in Moanaco's tunnel goes back to before it (151 m, world/trackunder.ts
-  clearOfUnder), and a car in the way steps the spot back (17-18 m once each). The 11-23 cuts
-  (tools/scratch/_resetdriven.mjs): Thruston 293 -> 407 resets at 288 -> 288 (GAIN_MIN 60,
-  APART_MAX 90), Nitrous Nook 344 -> 938 resets at 339 -> 338, Crossover Cross
-  867 -> 271 at 862 -> 862; their crossings and joker the same. RESET AHEAD (owner 11-29: "on Monaco
-  ... drive onto a section of track I've not yet raced in and reset and it'll put me to the ahead
-  section"): the held record let go after 100 m on the road and took the car's place wherever it was;
-  now it lets go only when the car came back on the road within what it had driven of the record
-  (either way, + 25 m: drivenspot.ts cameBackNear). MEASURED (tools/scratch/_resetahead.mjs: up to a
-  stretch, across onto the nearest one 200 m+ further on, then 0-250 m along it; the reset): Moanaco
-  (160 -> 1175, 13 m apart) from 100 m on it 1274-1424 -> 160, Snotterton (1005 -> 1380, 22 m)
-  1479-1629 -> 1005, Snoozuka 2414-2564 -> 1098, Crossover Cross and the 4 stadiums 24-999 -> the
-  stretch left (Brands: no stretch within 30 m); the real game (_resetaheadshot.mjs, 150 m along it):
-  Moanaco 1320 -> 155, Snotterton -> 1000. _resetlag (180 s, 6 cars): Snotterton, Brands, Moanaco lag
-  0 m, resets 5-6 m back. simhash / worldhash SAME off (and
-  simhash with it on). Built; awaiting the phone test.
+- RESETS ONLY ONTO ROAD DRIVEN (?resetdriven, ?resetfollow and its Monaco fix): PASSED 11-29 (owner
+  on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
+  (fourth batch)).
 - THE FUEL GAUGE, OPTION B: PASSED 11-29 (TODO-DONE).
 - HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between
   or clear lane and weave thru"; plan (a)-(d) approved): ?flowtraffic - no lane kept (laneHeld: where a
@@ -155,8 +122,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
     a flatbed with visible cargo first (owner: "I don't mind").
   - WORKER B (paused): damage items 4 and 3 passed 11-17, the default. Blighty Park
     RX and the Outer circuit: finished by Worker C 11-21 behind ?blighty=1 (3b below).
-  - PIT STOPS (item 16 below): steps 1-2 PASSED 11-22, the default (TODO-DONE); step 3, FUEL, being
-    built behind ?fuel. ?pbzline for the AI tune (3e; ?driftbrake PASSED 11-29). ?siren for the
+  - PIT STOPS (item 16 below): steps 1-2 PASSED 11-22, the default (TODO-DONE); step 3, FUEL,
+    PASSED 11-29, the default (TODO-DONE). ?pbzline for the AI tune (3e; ?driftbrake PASSED 11-29). ?siren for the
     sound pass.
 
 - SPEED, NEXT (owner 11-14 on PERFPASS: "Still seems to drop slightly at times / starting levels
@@ -311,14 +278,15 @@ BUGS (each behind its own switch, measured, then a test link):
 RACE TRACKS:
 16. PIT STOPS - steps 1-2 PASSED 11-22, the default (TODO-DONE, PASSED 11-22, PIT STOPS): the pit
     lanes, your stop, the AI's stops, the signposting, your box's colours, fresh tyres at 50 C.
-    OPEN: step 3 FUEL (?fuel, the owner's plan of 11-22: real rates, REFUEL NONE / TO THE END / FULL,
-    the gauge, a dry reset's splash and penalty); the Nordschleife's GP circuit and pits, later.
+    Step 3 FUEL (?fuel, the owner's plan of 11-22: real rates, REFUEL NONE / TO THE END / FULL, the
+    gauge, a dry reset's splash and penalty) PASSED 11-29 with ?fuelstart, the default (TODO-DONE,
+    PASSED 11-29 (fourth batch)). OPEN: the Nordschleife's GP circuit and pits, later.
     - ?pitlanes PASSED 11-29, the default (TODO-DONE, PASSED 11-29).
     - DECIDED 11-23 (the owner: "make fuel and pit stops on any track with pit stops available";
       the start amount left to us, the foreman's call): fuel is ON wherever pit stops are; a race of
       3 laps or fewer starts with the race's fuel and the 1-lap margin; a race over 3 laps starts
       with HALF the race's fuel and the margin (as far as the tank holds) - always one stop; the AI
-      the same (?fuelstart).
+      the same (?fuelstart; PASSED 11-29, the default).
     - ?pitmouth (every pit lane's mouths joined to its road; a layout none of whose pit lanes
       meets its road has no pit stops - Cadwallop Club, Snotterton 100, Anglesleazy Club) and
       ?cooldown (the AI's cool-down lap) PASSED 11-29, the default (TODO-DONE, PASSED 11-29
@@ -696,7 +664,7 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   their real traffic share. Fuel: real rates, the 1-lap start margin kept. TURBO LAG approved (behind a
   switch). PERF: global fixes only - the AI deciding 30 times a second first, then other global wins (no
   device cap, no cheap far-away AI). RESETS (all tracks): only ever back onto track already driven this
-  lap (?resetdriven, Worker C). Nitrous Nook: banking and joker as built. Hill climbs: smooth corners;
+  lap (?resetdriven, Worker C; PASSED 11-29). Nitrous Nook: banking and joker as built. Hill climbs: smooth corners;
   SPIKES PEAK's patches round one corner blended into one, no rim; Shelsley: woods across the map, the
   road running on past the start and finish. NEXT AI REWORK, plan first: too slow through sharp corners,
   braking / steering on straights at nothing, overshooting sharp hairpins; the beached cars at Ste

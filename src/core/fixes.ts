@@ -38,7 +38,9 @@
 // dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak, spikeshort, spikemarks,
 // spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed 11-29; climbshade and
 // hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown, pitmouth,
-// crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29.)
+// crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29; resetdriven,
+// resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2, escourt, silica,
+// sierrah, pugoat205 and cinq - passed 11-29.)
 import { envValue } from './debug.ts';
 
 /**
@@ -79,40 +81,6 @@ export const FIX = {
   hillgrade: atLoad('hillgrade'),
   // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
   shelsley: atLoad('shelsley'),
-  // PIT STOPS STEP 3 (owner 11-22, the plan approved): fuel in races with pit stops - its use and
-  // weight, refuelling where a race needs it, the gauge, the AI's fuel stops (game/fuel.ts)
-  fuel: atLoad('fuel'),
-  // CAR BATCH 2: the Vaxhaul Novice (a Vauxhall Nova GTE / GSi 1.6), ROAD / Hatch, in the traffic
-  // at its real share (newcars3.ts)
-  novice: atLoad('novice'),
-  // CAR BATCH 2: the Folksvagon Gulf GTEye Mk2 (a VW Golf GTI Mk2 8v), ROAD / Hatch, in the
-  // traffic at its real share (newcars3.ts)
-  gulfmk2: atLoad('gulfmk2'),
-  // CAR BATCH 2: the Fjord Escourt RS2000 (a Ford Escort Mk2 RS2000), ROAD / Saloon, in the
-  // traffic at its real share (newcars3.ts)
-  escourt: atLoad('escourt'),
-  // CAR BATCH 2: the Toyoter Silica GT-Fore (a Toyota Celica GT-Four ST205), ROAD / Sports, in
-  // the traffic at its real share (newcars3.ts)
-  silica: atLoad('silica'),
-  // CAR BATCH 2: the Fjord Sierrah RS Cossie (a Ford Sierra RS Cosworth), ROAD / Hatch, in the
-  // traffic at its real share (newcars3.ts)
-  sierrah: atLoad('sierrah'),
-  // CAR BATCH 2: the Pugoat 205 GTEye (a Peugeot 205 GTI 1.9), ROAD / Hatch, in the traffic at its
-  // real share (newcars3.ts)
-  pugoat205: atLoad('pugoat205'),
-  // CAR BATCH 2: the Renolt Cinq GT Turbo (a Renault 5 GT Turbo), ROAD / Hatch, in the traffic at
-  // its real share (newcars3.ts)
-  cinq: atLoad('cinq'),
-  // a reset only ever back onto road the car has driven this lap (game/drivenspot.ts; owner 11-23:
-  // never onto the bit a cut reached, never the other road at a crossing)
-  resetdriven: atLoad('resetdriven'),
-  // ?resetdriven's record follows the car step by step while it stays on the road (a hairpin's
-  // inside line froze it for the rest of the race), a rejoin within the race's cut slack, and a
-  // held record let go after RELEASE m on the road (game/drivenspot.ts)
-  resetfollow: atLoad('resetfollow'),
-  // FUEL'S START (decided 11-23, TODO 16): fuel on wherever pit stops are; a race over 3 laps
-  // starts on half its fuel and the margin lap - always one stop; the AI the same (game/fuel.ts)
-  fuelstart: atLoad('fuelstart'),
   // THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a
   // space between or clear lane and weave thru"): on a line with lanes no lane centre is kept or
   // cost, each line through the cars is scored by how far it lets the driver go at the speed it

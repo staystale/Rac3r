@@ -210,7 +210,7 @@ export const PIT_LIMIT_V = 60 / 3.6;
  * @param tyres fresh tyres fitted
  * @param repair a repair done
  * @param damage the car's damage, 0..1
- * @param refuelS a refuel's s (?fuel), overlapping the other jobs
+ * @param refuelS a refuel's s, overlapping the other jobs
  * @returns s
  */
 // C: a fresh set's temperature as it leaves the pit (owner 11-22: "the temps should reset to 50°

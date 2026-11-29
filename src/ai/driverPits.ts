@@ -92,7 +92,7 @@ export interface PitState {
 /** What the game tells the driver about the race's stops. */
 export interface PitCtx {
   on: boolean; compulsory: boolean;
-  // ?fuel (game/fuel.ts aiFuel): whether it must stop for fuel this lap; at the box, the refuel
+  // (game/fuel.ts aiFuel) whether it must stop for fuel this lap; at the box, the refuel
   // (its s)
   fuel?: { short: (car: AiCar) => boolean; topUp: (car: AiCar) => number };
 }
@@ -143,7 +143,7 @@ function workAtBox(drv: Drv, car: AiCar, pit: PitState) {
   const { damage } = carWear(car);
   const menu = MENU_WEAK_S - (MENU_WEAK_S - MENU_TOP_S) * Math.max(0, Math.min(1,
     drv.traits.skill));
-  // (?fuel: to the end, its time overlapping the tyres)
+  // (to the end, its time overlapping the tyres)
   const refuelS = fuelNow ? fuelNow.topUp(car) : 0;
   pit.until = drv.state.t + menu + pitWorkTime(true, damage > 0, damage, refuelS);
   (car as { tyreWear?: number[] }).tyreWear = [0, 0, 0, 0];

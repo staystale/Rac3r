@@ -1,4 +1,4 @@
-// hud/fuelgauge.ts - ?fuel: THE FUEL GAUGE, only in a race that needs refuelling (game/fuel.ts
+// hud/fuelgauge.ts - THE FUEL GAUGE, only in a race that needs refuelling (game/fuel.ts
 // sets game.fuelGauge), in the owner's places (11-22, their circled screenshots): portrait, on the
 // right under the HUD stack (below the FPS strip); landscape, on the left under the minimap. The
 // track temperature's strip (hud/tracktemp.ts): "FUEL 64%" and a bar, in the colour of its

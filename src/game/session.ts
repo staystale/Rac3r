@@ -16,7 +16,6 @@ import { SPAWN, LEVEL } from "../world/state.ts";
 import { nearestPointIndex } from "./nearestpoint.ts";
 import { atGradeCrossing } from "../world/gradecross.ts";
 import { drivenFrom, noteDriven, restartDriven } from "./drivenspot.ts";
-import { FIX } from "../core/fixes.ts";
 import { clearWear } from "../world/wear.ts";
 import { startWeather } from "../world/weather.ts";
 import { resetTrackside } from "../world/barriers.ts";
@@ -130,10 +129,10 @@ export function updateRecoveryTracking(car: GameCar, dt: number) {
     if (shared.lapState.started) {
       shared.lapState.lapTime += dt;
     }
-    // (?resetdriven: the reset's record moved only by driving - game/drivenspot.ts; stepped here
+    // (the reset's record moved only by driving - game/drivenspot.ts; stepped here
     // too, in free driving with no race order to step it)
     noteDriven(LEVEL, LEVEL.subtrack!, car);
-    if (FIX.resetdriven && car._lastOn) shared.lastOnTrack = { ...car._lastOn };
+    if (car._lastOn) shared.lastOnTrack = { ...car._lastOn };
   }
 }
 
@@ -245,7 +244,7 @@ function resetOnShoulder(place: PlaceCar): boolean {
  */
 function resetOnCircuit(place: PlaceCar) {
   if (!LEVEL.subtrack) return false;
-  // (?fuel: run dry - a splash and the time penalty: game/fuel.ts)
+  // (run dry - a splash and the time penalty: game/fuel.ts)
   splashIfDry(game.car);
   const sub = LEVEL.subtrack!;
   // (?pitstops: a reset on the pit lane goes back to its entrance - game/pitstop.ts)

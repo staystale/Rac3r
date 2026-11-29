@@ -114,7 +114,7 @@ export function stepWorld(inp: CarInput) {
   // stale. remember the pose BEFORE this step, for the render interpolation below
   game.car._p = { x: game.car.x, y: game.car.y, h: game.car.heading };
   // ?pitstops: the limiter, the box, the hold for the work (game/pitstop.ts)
-  // (?fuel: its use and weight, the engine fading dry - game/fuel.ts)
+  // (its use and weight, the engine fading dry - game/fuel.ts)
   if (!stepCarPhysics(fuelStep(game.car, pitInput(inp), PHYSICS_STEP_SECONDS))) return false;
   showFuelGauge();
   shared.lastGood.x = game.car.x;

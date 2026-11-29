@@ -217,7 +217,7 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
       aiReset(entry, true);
   } else {
     // (up on two wheels it eases the steering and lifts, as a driver would: physics/tip.ts)
-    // (?fuel: its use and weight, the engine fading dry - game/fuel.ts)
+    // (its use and weight, the engine fading dry - game/fuel.ts)
     const input = fuelStep(car, heldInput(entry, isTipping(car) ? tipSave(want) : want, held), dt);
     // (a two-speed box's AI takes low when bogged or slow on a steep climb - physics/lowrange.ts)
     stepAIRange(car, input.throttle, car.surface.mu, dt);

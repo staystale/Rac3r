@@ -269,7 +269,7 @@ function queueRules() {
   // (?pitstops: the pit stops' cards the first time a race has them - guide.ts RULES)
   if (pitsOn() && wants('pitstops'))
     shared.rulesPending = shared.rulesPending ? shared.rulesPending + '+pitstops' : 'pitstops';
-  // (?fuel: its card the first time a race needs refuelling - guide.ts RULES)
+  // (its card the first time a race needs refuelling - guide.ts RULES)
   if (needsRefuel(game.car) && wants('fuel'))
     shared.rulesPending = shared.rulesPending ? shared.rulesPending + '+fuel' : 'fuel';
   // (the low range's card the first time a car with one is driven, after the event's)

@@ -125,16 +125,21 @@ a stage never into its gap between the stop zone and the run-up, `lapBack`), the
 put-back keeping 1.5 s of its speed clear ahead; the police are not cleared from round the spot
 (`traffic.clearAround(..., true)`: they go only when wrecked or after a bust). Your resets only (the
 AI's own: `game/ai.ts aiReset`). `tools/scratch/_resetback.mjs` tries each mode.
-?resetdriven (`game/drivenspot.ts`): the record a circuit reset goes back from (yours
-`shared.lastOnTrack`, an AI car's `_lastOn`) moves only by driving - it takes the car's place on
-the road (read at the car's own level: never the road below a bridge; none on a bridge's deck in
-the air or at a crossing on the ground) only when that place is no further on round the lap than
-the car has travelled since the record last moved, plus DRIVEN_SLACK_M (8 m). After a cut that is
-not put back (a race's time penalty; a free-practice cut under CUT_RESET) it stays where the car
-left the road and catches up as the car comes round to it; the joker lane (longer than the stretch
-it replaces) is driven, so the record takes up again past it. `drivenFrom` replaces `notAheadOf`:
-the car's own place is taken only when it lies behind the record by no more than it has driven
-since (it backed up) - the short way round once read a cut of near half a lap as "behind".
+THE DRIVEN RECORD (default 11-29, `game/drivenspot.ts`): the record a circuit reset goes back from
+(yours `shared.lastOnTrack`, an AI car's `_lastOn`, stepped by `noteDriven` from
+`game/order.ts progressOf` and `game/session.ts`) moves only by driving. The car's place on the
+road is read at its own level (never the road below a bridge; none on a bridge's deck in the air
+or at a crossing on the ground). While the car stays on the road the record follows its place
+step by step (`followDriven`; a jump of over FOLLOW_STEP_M, 3 m, a step is held, as a time off
+the road); held, it takes the place again when that lies within what the car has driven plus
+REJOIN_SLACK_M (25 m: the race's put-back cut), or after RELEASE_M (100 m) on the road - but
+only when the car came back on the road within what it had driven of the record (`cameBackNear`:
+never onto a stretch it crossed to without driving the lap between). After a cut that is not
+put back it stays where the car left the road; the joker lane is driven, so the record takes up
+again past it. `drivenFrom` replaces `notAheadOf` (which stays for a car with no record yet): the
+car's own place is taken only when it lies behind the record by no more than it has driven since
+plus DRIVEN_SLACK_M (8 m: it backed up) - the short way round once read a cut of near half a lap
+as "behind". `tools/scratch/_resetlag.mjs` (the record's lag behind its car), `_resetahead.mjs`.
 `tools/scratch/_resetdriven.mjs`: a cut, resets at each crossing's middle on both legs and at a
 crossing on the ground, a reset on the joker.
 Every reset lands the car still and on its wheels with nothing a crash left pending (`vehicle.ts`
@@ -237,7 +242,7 @@ branches.pit) at the switch point. ITS ENTRY (the default since 11-28, was `?pit
 which it stops in its box at `BOX_BRAKE` (0.5) of its plan's braking over the m to the switch point
 and on down the branch. On the lane the limiter (60 km/h), the stop in its box, the menu (1.5-4 s
 by skill) and the same work as yours (`world/pitlane.ts pitWorkTime`: fresh tyres, the damage
-repaired, fuel with `?fuel`). THE AI'S PIT LANE (default 11-29): the branch on the lane is
+repaired, fuel). THE AI'S PIT LANE (default 11-29): the branch on the lane is
 its FAST LANE (`world/pitlane.ts fastLane`: the middle a quarter of the width away from the boxes;
 `line.ts` keeps the flowed line within a quarter width of it, never at the lane's edge); on it a
 driver reads only the cars on the pit lane and not those standing in their boxes
@@ -247,6 +252,14 @@ may go `latRoom` (half the width + 2 m) off the branch. `onTheFastLane` / `intoB
 across (the weave a move: steered for at once); in its box across (0.5 m) its stop is planned on its
 middle; the work; out when no car on the fast lane is within 25 m behind, back over 12 m. Put
 back from the pit lane: `game/pitstop.ts aiPitPutBack`, 40 m before the entrance, the far side.
+FUEL (default 11-29, `game/fuel.ts`): wherever a race has pit stops (`fuelOn`) every car carries
+fuel by its class's tank and use (`RATES`, the rest a road car's), filled for the race
+(`fillForRace`: the need to the finish and `MARGIN_LAPS`, or with over `SHORT_RACE_LAPS` (3) laps
+half the race's and the margin - always a stop), used by the real km (`Level.realShare`, set by
+every venue) and the throttle, its weight through mods.mass; run dry the engine fades over
+`DRY_FADE_L` and dies, a reset gives a splash and `DRY_RESET_PEN_S` (15 s). A race that
+`needsRefuel` shows the gauge and the PIT STOP menu's REFUEL row; the AI stop for it
+(`aiFuel`).
 THE PIT LANE'S MOUTHS (default 11-29): a merging end's offset is capped so the lane's middle
 reaches the road's edge, eased out over `PIT_MERGE_M` (`world/venuepit.ts joinCap`); a bridge's
 span is widened until its pillars stand clear of every pit lane (`spanClearOfPits`, from

@@ -192,7 +192,7 @@ export function createHud() {
     drawHudPedals(ctx, game, width, height);
     drawHudDevReadout(ctx, state, game, car, height);
     drawHudFps(ctx, game, rects);
-    // (?fuel: the gauge, where the race needs refuelling)
+    // (the gauge, where the race needs refuelling)
     drawHudFuel(ctx, game, rects, width);
     if (state.drawLightsLater) {
       state.drawLightsLater();

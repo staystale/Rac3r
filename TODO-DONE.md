@@ -17,6 +17,81 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 11-29 (fourth batch) (owner on round234: "Reset and all fuel pass / Car batch 2 pass")
+
+The default 11-29, their switches and old paths deleted: ?resetdriven and ?resetfollow (one reset
+path: the record follows the car on the road, held after a time off it, with the Monaco fix
+5a22b5b4 - game/drivenspot.ts; the old record from the lap query, game/order.ts noteOnRoad, and the
+record that moved only to a place no further on than the car had driven, gone), ?fuel and
+?fuelstart ("all fuel": fuel wherever pit stops are, a race over 3 laps on half its fuel; a
+venue's real share always set), and car batch 2's last seven (?novice, ?gulfmk2, ?escourt,
+?silica, ?sierrah, ?pugoat205, ?cinq: in the roster, newcars3.ts BATCH2_CARS, and in the traffic
+at their real shares, ai/trafficCtx.ts). Still under test: ?pbzline, ?hillgrade, ?shelsley,
+?flowtraffic; ?siren parked. The records, as they were:
+- RESETS NEVER ONTO ROAD NOT DRIVEN (owner 11-23, all tracks: "it then places you on the new bit of
+  track, as if you'd driven there"; "resetting at the crossover places you on a different bit of
+  track"): ?resetdriven (game/drivenspot.ts) - the reset's record moves only by driving, read at the
+  car's level. MEASURED (tools/scratch/_resetdriven.mjs, a race, the reset spot read at the car's
+  level; off -> on): Thruston cut 293 -> 407: reset at 405 -> 288; Nitrous Nook cut 344 -> 938:
+  935 -> 339; Crossover Cross cut 867 -> 271: 270 -> 862 (5 m behind where it left each time);
+  resets at each crossing's middle on both legs, at the jump's ground crossing and on the joker
+  lane: own leg, 4-33 m behind, with and without (the crossover misplacement not reproduced by the
+  tool with the switch off). aifieldcheck 3 levels x 6 AI x 3 laps: all finish, laps the same.
+  Built; awaiting the phone test.
+- RESET FAR BACK ON SNOTTERTON'S BIGGEST (owner 11-23: "putting me back too far"; the fix approved
+  11-28): ?resetfollow, with ?resetdriven (game/drivenspot.ts followDriven). FOUND: ?resetdriven's
+  record moved only to a place no further on than the car had driven + 8 m; through a tight
+  hairpin the line driven is 15-20 m shorter than the centre line, the record froze for the rest
+  of the race (both then grow together) - a reset 328 m back on Snotterton, an AI's record 1192 m
+  behind. NOW: while the car stays on the road its record follows its place step by step (a jump of
+  over 3 m a step held, as a time off the road); back on the road the place is taken within the
+  car's driving + 25 m (the race's put-back cut); a held record takes the place after 100 m on the
+  road. MEASURED (tools/scratch/_resetlag.mjs: a race, the AI driving you and 5 AI, 180 s, a reset
+  every 30 s; ?resetdriven before -> with ?resetfollow; the record's lag behind its car, the
+  worst of the 6 cars): Snotterton 1192 -> 0 m (resets 4-41 -> 4-5 m back), Brands Snatch 962 ->
+  0 (one reset 688 -> all 4-6), Croughed 569 -> 0 (29 / 574 -> 4-5), Dongington 991 -> 0, Malarkey
+  532 -> 0, Snotterton 100 388 -> 0, Moanaco 50 -> 0, Thruston and Knobhill 0 -> 0. Left as they
+  were: a reset in Moanaco's tunnel goes back to before it (151 m, world/trackunder.ts
+  clearOfUnder), and a car in the way steps the spot back (17-18 m once each). The 11-23 cuts
+  (tools/scratch/_resetdriven.mjs): Thruston 293 -> 407 resets at 288 -> 288 (GAIN_MIN 60,
+  APART_MAX 90), Nitrous Nook 344 -> 938 resets at 339 -> 338, Crossover Cross
+  867 -> 271 at 862 -> 862; their crossings and joker the same. RESET AHEAD (owner 11-29: "on Monaco
+  ... drive onto a section of track I've not yet raced in and reset and it'll put me to the ahead
+  section"): the held record let go after 100 m on the road and took the car's place wherever it was;
+  now it lets go only when the car came back on the road within what it had driven of the record
+  (either way, + 25 m: drivenspot.ts cameBackNear). MEASURED (tools/scratch/_resetahead.mjs: up to a
+  stretch, across onto the nearest one 200 m+ further on, then 0-250 m along it; the reset): Moanaco
+  (160 -> 1175, 13 m apart) from 100 m on it 1274-1424 -> 160, Snotterton (1005 -> 1380, 22 m)
+  1479-1629 -> 1005, Snoozuka 2414-2564 -> 1098, Crossover Cross and the 4 stadiums 24-999 -> the
+  stretch left (Brands: no stretch within 30 m); the real game (_resetaheadshot.mjs, 150 m along it):
+  Moanaco 1320 -> 155, Snotterton -> 1000. _resetlag (180 s, 6 cars): Snotterton, Brands, Moanaco lag
+  0 m, resets 5-6 m back. simhash / worldhash SAME off (and
+  simhash with it on). Built; awaiting the phone test.
+- FUEL, PIT STOPS STEP 3 (owner 11-22, the plan approved; TODO 16, no record of its own there):
+  game/fuel.ts - in a race with pit stops every car carries fuel, filled with the race's need and
+  a lap to spare as far as its tank holds; used by the real km (more on the throttle), its weight
+  counted (mods.mass); a race needing more than a tank NEEDS REFUELLING (the PIT STOP menu's REFUEL
+  NONE / TO THE END / FULL, the fuel gauge, the AI's fuel stops); run dry the engine fades and
+  dies, a reset gives a splash and +15 s. MEASURED (tools/scratch/_fuelcheck.mjs, Le Manky, the
+  Porch GT3 Arr, 9 laps): 120 L at the start, a lap 12.7 L over 13.7 km (0.93 L/km, rated 1.0),
+  dry the engine dies in ~5 s, a reset +20.4 L and +15 s, TO THE END +99.6 L held 33.7 s. The AI
+  stops for fuel under 2.3 laps of fuel (it ran dry passing its last pit lane at 1.3).
+- FUEL'S START (decided 11-23, TODO 16; ?fuelstart): fuel on wherever pit stops are; a race of 3
+  laps or fewer starts with the race's fuel and the margin lap, a longer one with half the race's
+  and the margin lap, as far as the tank holds - always one stop; the AI the same. MEASURED (node,
+  fillForRace, a GT3 at Le Manky): 2 / 3 laps 40.9 / 54.5 L, 4 / 6 / 10 laps 40.9 / 54.5 / 81.7 L,
+  each needing a stop (with ?fuel alone 68.1 / 95.4 / 120.0 L, only the 10 needing one).
+- CAR BATCH 2'S LAST SEVEN (owner 11-23: the names approved; no TODO.md record, their builds'),
+  each with its own parts, painter (render/newcarlooks5.ts), per-car rows and carstats; MEASURED
+  (tools/carstats.mjs, against the real figures; tyrecheck --car and partcheck all OK for each):
+  the Vaxhaul Novice (Nova GSi / GTE 1.6) 189 km/h, 0-100 8.7 s (real 188, 9.5), ~1 in 70,000 of
+  the traffic; the Folksvagon Gulf GTEye Mk2 (Golf GTI Mk2 8v) 194, 8.7 s (191, 9.7), ~1 in
+  34,000; the Fjord Escourt RS2000 (Escort Mk2) 184, 8.9 s (177, 8.9), ~1 in 75,000; the Toyoter
+  Silica GT-Fore (Celica GT-Four ST205) 255, 5.9 s (240, 6.1), ~1 in 1.3 million; the Fjord
+  Sierrah RS Cossie (Sierra RS Cosworth) 236, 6.8 s (240, 6.8), ~1 in 59,000; the Pugoat 205
+  GTEye (205 GTI 1.9) 212, 7.2 s (208, 7.8), ~1 in 34,000; the Renolt Cinq GT Turbo (R5 GT Turbo)
+  198, 7.8 s (201, 8.0), ~1 in 150,000.
+
 ## PASSED 11-29, THE FUEL GAUGE (owner on round233: "Fuel gauge update pass yes"; earlier "B so 2% = 20%", and on the long laps "b" - keep it as built)
 
 ?fuelgauge the default: the gauge and the PIT STOP menu's FUEL read GAUGE_TANK_SHARE (a tenth) of the tank, capped at 100 % (game/fuel.ts fuelView). The record, as it was:

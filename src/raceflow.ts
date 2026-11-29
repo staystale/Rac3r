@@ -28,7 +28,7 @@ export interface FlowCar {
   num?: number; spec: { paint?: string }; dmgBill?: number;
   _jokers?: number; _cutPen?: number;   // jokers taken; track-cut seconds (RX)
   _pitPen?: number;   // ?pitstops: a compulsory stop missed (game/pitstop.ts), s
-  _fuelPen?: number;   // ?fuel: a reset run dry (game/fuel.ts), s
+  _fuelPen?: number;   // a reset run dry (game/fuel.ts), s
   _prog?: number;   // race progress, m (the grid sits at negative progress)
   _stageStart?: number | null;   // a stage car's start time
   _stageTime?: number;   // a stage car home before your green: its time (game/grid.ts)

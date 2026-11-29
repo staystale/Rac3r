@@ -70,7 +70,7 @@ const rowOf = (car: GameCar) => ROSTER.find((one) => one.id === String(car.spec.
 
 /** A session (re)starts: no stop made, out of the pit lane. */
 export function resetPitStop(): void {
-  // (?fuel: your car filled for the race - game/fuel.ts)
+  // (your car filled for the race - game/fuel.ts)
   fillForRace(game.car);
   pit.phase = 'out';
   pit.left = true;
@@ -150,7 +150,7 @@ export function pitView() {
   const damage = (car.dmg || [0, 0, 0, 0]).reduce((all, one) => all + one, 0) / 4;
   const fits = row ? TYRES.filter((tyre) => tyreFits(tyre, row)) : [];
   const current = (car.spec.tyre as { id?: string } | null)?.id || 'pre-spun';
-  // (?fuel: the REFUEL row only where this race needs refuelling)
+  // (the REFUEL row only where this race needs refuelling)
   const fuel = needsRefuel(car) ? fuelView(car).share : null;
   return { wear, damage, current, tyres: fits.map((tyre) => ({ id: tyre.id, name: tyre.name })),
     fuel };

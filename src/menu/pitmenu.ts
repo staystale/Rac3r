@@ -17,7 +17,7 @@ export interface PitView { wear: number; damage: number; current: string;
 /** What was chosen: a tyre to fit (null: keep them) and a repair or not. */
 export interface PitPick { tyre: string | null; repair: boolean; fuel?: 'none' | 'end' | 'full' }
 
-// ?fuel: the REFUEL choices (owner 11-22), in order
+// the REFUEL choices (owner 11-22), in order
 const REFUELS: ['none' | 'end' | 'full', string][] = [['none', 'NONE'], ['end', 'TO THE END'],
   ['full', 'FULL']];
 
@@ -105,7 +105,7 @@ function addPitButtons(menu: Menu, panel: HTMLElement, confirm: () => void, canc
 }
 
 /**
- * ?fuel: the REFUEL row (only where the race needs refuelling): the fuel left and a ticker over
+ * The REFUEL row (only where the race needs refuelling): the fuel left and a ticker over
  * NONE / TO THE END / FULL.
  * @param menu the menu context
  * @param panel the pane

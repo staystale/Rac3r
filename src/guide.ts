@@ -205,7 +205,7 @@ export const RULES: Record<string, GuideCard[]> = {
       target: (scene: GuideScene) => scene.carRect,
     },
   ],
-  // ?fuel: the first race that needs refuelling (game/fuel.ts)
+  // the first race that needs refuelling (game/fuel.ts)
   fuel: [{
     title: 'FUEL',
     text: () => 'This race is longer than a tank of fuel. Watch the FUEL gauge (amber: you need '
