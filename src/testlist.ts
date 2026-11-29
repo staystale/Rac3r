@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'climbends',
+    added: '2026-11-29',
+    name: 'Hill climbs: the road runs on 1.5 km past the finish and behind the start',
+    where: 'Test link + &climbends=1 (with &shelsley=1 for Shelsley): '
+      + 'Shelsley Squalls, Prescot Free, Spikes Peak',
+    try: 'Finish a run and drive on, or reverse from the start: the road keeps going, in the woods '
+      + 'and on the hillside, as far as you would normally go.',
+    wrong: 'The road ending where you can reach it, the timed run changed, bare ground or no woods '
+      + 'along the ends, or a slower frame rate.',
+  },
+  {
     id: 'nanguard',
     added: '2026-11-29',
     name: 'Highway freeze fix: the climbing highway\'s ground off the road, and no broken car '

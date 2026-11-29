@@ -17,6 +17,7 @@ import { STEP } from '../../highway/presets.ts';
 import { SPIKES5_ROAD, SPIKES5_RISE } from './venues/spikes5.ts';
 import { looseStones, spikeDropPosts, spikeStones, spikeRocks } from './spikesdress.ts';
 import { fitClimbRoad } from './climbcurves.ts';
+import { FIX } from '../../core/fixes.ts';
 import type { Level, Point } from '../types.ts';
 
 // m: the road's width (the twisty road's two 3.5 m lanes and 0.6 m shoulders:
@@ -31,6 +32,11 @@ const SPIKES_LAY_AHEAD_M = 300;
 // + a margin; the endless road's 120 m (hillground.ts DROP_CLEAR_M) left drops only on the first
 // 2.3 km here, every switchback within 120 m of another
 const SPIKES_DROP_CLEAR_M = 60;
+// ?climbends - m: every hill climb's run-up and stop zone (owner 11-29: "Extend further"): a car
+// braking from 200 km/h stops in ~150 m and one coasting on runs ~300-500 m; at 1.5 km the road's
+// end is ~30 s of driving on at 180 km/h past the finish (or back from the start) - out of reach
+// in normal play
+export const CLIMB_ENDS_M = 1500;
 // m between the points the run-up and the stop zone are laid with (the road's own spacing)
 const SPIKES_PT_M = 2;
 /**
@@ -99,9 +105,11 @@ export function buildSpikes(): Level {
   // curves from the trace: world/levels/climbcurves.ts)
   const { road, rises } = fitClimbRoad(SPIKES5_ROAD, SPIKES5_RISE);
   const count = road.length;
-  const stop = straightOn(road[count - 1], road[count - 2], SPIKES_STOP_M);
+  const stop = straightOn(road[count - 1], road[count - 2],
+    FIX.climbends ? CLIMB_ENDS_M : SPIKES_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)
-  const runUp = straightOn(road[0], road[1], SPIKES_RUNUP_M).reverse();
+  const runUp = straightOn(road[0], road[1], FIX.climbends ? CLIMB_ENDS_M : SPIKES_RUNUP_M)
+    .reverse();
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
   // (the road's lookup reaching REACH, as the endless road's - the drop eases back up before it
   // ends; at the 18 m default it stepped back to the hillside there)

@@ -594,6 +594,15 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   barriercheck clean; photos both sizes, day and night, with ?climbshade (the plain shade bands
   the road on any climb, as Spikes Peak's). OPEN: the stage's rally tape lines its corners as every
   stage's (?hillnotape takes it off); no AI (solo). AWAITING THE PHONE TEST.
+  - THE ROAD'S ENDS (owner 11-29: "the road stops dead"; "Extend further no return road"): ?climbends -
+    every hill climb's run-up and stop zone 1.5 km (CLIMB_ENDS_M, was 250 m; Spikes Peak 60 m), the
+    timed run the same (the same start, finish and course); the woods' band runs along them, the far
+    woods kept to the map as it was. Laps (the road incl. the ends): Shelsley 2407 -> 6476 m, Prescot
+    2259 -> 6867, Spikes Peak 7393 -> 13025; the ends come no nearer the course than ~300 m; trees
+    Shelsley 9500 -> 12284, Prescot 6314 -> 9088. The demo driver on from Shelsley's finish: 636 m in
+    30 s (the road ends 1500 m past it). propcheck, barriercheck clean. FRAME COST (framecheck,
+    Shelsley, CPU x4, 2 runs each, off / on): work median 24.0 / 24.1 -> 27.2 / 24.9 ms, frames over
+    33 ms 75 / 69 -> 134 / 94 of 570, a ground tile 3.2-3.3 -> 5.4-5.7 ms each - to look into.
 - CROSSOVER CROSS PASSED 11-29 (owner on round230: "Yes nitro nook and cross cross racing pass but
   yes fix / look at that tunnel issue"): the racing, the default (TODO-DONE, PASSED 11-29 (second
   batch)). OPEN: its TUNNEL look - the tunnel sticks out of the ground (owner 11-29; all tunnels to

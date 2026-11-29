@@ -91,4 +91,8 @@ export const FIX = {
   // and a traffic car gone bad leaves the road before the traffic is driven (ai/trafficStep.ts:
   // driving it threw every step - the highway's frozen picture)
   nanguard: atLoad('nanguard'),
+  // HILL-CLIMB ENDS FAR OUT OF SIGHT (owner 11-29: "Extend further no return road"): the run-up
+  // and the stop zone CLIMB_ENDS_M each on every hill climb, the timed run the same
+  // (world/levels/spikes.ts, shelsley.ts)
+  climbends: atLoad('climbends'),
 };
