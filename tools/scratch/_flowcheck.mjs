@@ -100,6 +100,20 @@ function tickFlow() {
     const last = st.touching.get(key);
     if (last === undefined || st.t - last > 0.5) {
       st[kind]++;
+      // (TOUCHLOG=1: each racer-racer touch's drivers - where they meant to be, their reasons)
+      if (kind === 'rr' && st.log) {
+        const side = (car) => {
+          const entry = game.ai.find((each) => each.car === car), state = entry.drv.state;
+          const lanes = state.path && state.path.lanes, lat = (state.laneLat ?? 0) + state.dodge;
+          const part = lanes ? lanes.every((lane) => Math.abs(lane - lat) > 0.6) : false;
+          return { lat: +lat.toFixed(1), part, gap: state.gapBase != null, why: state.followWhy || '-',
+            v: Math.round(Math.hypot(car.vx, car.vy) * 3.6) };
+        };
+        const cos = Math.cos(one.heading), sin = Math.sin(one.heading);
+        const dx = two.x - one.x, dy = two.y - one.y;
+        st.log.push({ t: +st.t.toFixed(1), along: +(dx * cos + dy * sin).toFixed(1),
+          across: +(-dx * sin + dy * cos).toFixed(1), a: side(one), b: side(two) });
+      }
       if (Math.hypot(one.vx - two.vx, one.vy - two.vy) * 3.6 > 30) st[kind + 'Hard']++;
     }
     st.touching.set(key, st.t);
@@ -139,7 +153,7 @@ async function runOne(browser, base, id, seed) {
   await page.evaluate((dials) => { for (const [key, value] of Object.entries(dials))
     globalThis['__' + key] = value; }, JSON.parse(process.env.DIALS || '{}'));
   await page.evaluate(`window.__flow = { t: 0, runs: new Map(), touching: new Map(), rr: 0,
-    rrHard: 0, rt: 0, rtHard: 0,
+    rrHard: 0, rt: 0, rtHard: 0, log: ${process.env.TOUCHLOG ? '[]' : 'null'},
     racer: { s: 0, held: 0, longest: 0, v: 0, plan: 0, across: 0 },
     speeder: { s: 0, held: 0, longest: 0, v: 0, plan: 0, across: 0 } };
     window.__flowTick = ${tickFlow.toString()}; window.__flowOverlap = ${overlapFlow.toString()};`);
@@ -149,7 +163,7 @@ async function runOne(browser, base, id, seed) {
   const out = await page.evaluate(() => {
     const st = window.__flow;
     return { racer: st.racer, speeder: st.speeder, rr: st.rr, rrHard: st.rrHard, rt: st.rt,
-      rtHard: st.rtHard };
+      rtHard: st.rtHard, log: st.log };
   });
   await page.context().close();
   out.errors = errors.slice(0, 3);
@@ -173,6 +187,7 @@ try {
         + `${kindLine('speeders', out.speeder)} | touches racer-racer ${out.rr} (hard ${out.rrHard}),`
         + ` racer-traffic ${out.rt} (hard ${out.rtHard})`
         + (out.errors.length ? ' | ERR ' + out.errors[0] : ''));
+      for (const row of out.log || []) console.log('  TOUCH', JSON.stringify(row));
     }
   }
 } finally {

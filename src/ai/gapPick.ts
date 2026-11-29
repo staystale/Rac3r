@@ -38,6 +38,8 @@ const FLOW_LOOK_K = 2, FLOW_SAFE_M = 5, FLOW_COMMIT = 25;
 // m/s: the most over my speed I count on wanting (the plan on an open road is the profile's cap,
 // 95 m/s, not a speed the car will reach in the look)
 const FLOW_GAIN_MS = 6;
+// the share of the lane-middle cost (LINE_COST a m) a line between lanes still pays
+const FLOW_LANE_K = 0.5;
 
 /**
  * The car ahead on a line (or one beside it: no way through).
@@ -110,10 +112,12 @@ export function rejoinClear(seen: SeenCar[], from: number, dest: number, half: n
  * @returns the cost
  */
 function placeCost(off: number, centre: number, edge: number, lanes?: number[], flow = false) {
-  // (from the nearest lane - every lane is as good as the line; ?flowtraffic: anywhere across the
-  // lanes as good, only past the outer lanes' middles a cost)
-  const fromLine = !lanes ? Math.abs(off) : flow ? Math.max(0, Math.min(...lanes) - off,
-    off - Math.max(...lanes)) : Math.min(...lanes.map((lane) => Math.abs(off - lane)));
+  // (from the nearest lane - every lane is as good as the line; ?flowtraffic: a lane's middle
+  // still preferred, at FLOW_LANE_K of the cost - two drivers each picking the same gap between
+  // lanes met side by side: racer-racer touches 11 -> 27 with no lane cost)
+  const fromLane = lanes ? Math.min(...lanes.map((lane) => Math.abs(off - lane))) : 0;
+  const fromLine = !lanes ? Math.abs(off) : flow ? fromLane * FLOW_LANE_K + Math.max(0,
+    Math.min(...lanes) - off, off - Math.max(...lanes)) : fromLane;
   return (Math.abs(centre + off) > edge ? VERGE : 0) + LINE_COST * fromLine;
 }
 
@@ -150,6 +154,28 @@ export function gapLine(seen: SeenCar[], mine: { lat: number; base: number; half
     if (parts && parts.total > bestScore) { bestScore = parts.total; best = parts.off; }
   }
   return best;
+}
+
+/**
+ * ?flowtraffic: a line still blocked ahead (boxed - no way past) moved to the nearest lane's
+ * middle when that is free beside me: between lanes only to get past, never to queue (MEASURED,
+ * the dual carriageway: racers queued half a lane out, the next lane's cars read on their line -
+ * they yielded and slowed, 95 / 104 -> 89 / 90 km/h).
+ * @param seen the cars seen
+ * @param line the line picked, m off my path
+ * @param mine my half width and length, the lanes, and whether ?flowtraffic is on
+ * @returns the line, m off my path
+ */
+export function boxedLane(seen: SeenCar[], line: number, mine: { half: number; len: number;
+  lanes?: number[]; flow?: boolean }): number {
+  const { half, len, lanes } = mine;
+  if (!mine.flow || !lanes) return line;
+  const block = blockOn(seen, line, half, len);
+  if (!block || block.side) return line;
+  let lane = lanes[0];
+  for (const each of lanes) if (Math.abs(each - line) < Math.abs(lane - line)) lane = each;
+  const there = blockOn(seen, lane, half, len);
+  return there && there.side ? line : lane;
 }
 
 /**

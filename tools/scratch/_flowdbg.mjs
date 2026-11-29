@@ -12,7 +12,7 @@ try {
     window.__rt.step(10); });
   await page.evaluate((value) => window.__rt.seed(value), +(process.env.SEED || 1));
   await page.evaluate(launchLevel, ['highway', { car: 'hatch-rwd', ai: 5, traffic: 1.5,
-    road: 'motorway' }]);
+    road: process.env.ROAD || 'motorway' }]);
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate((pick) => { globalThis.__AI_WHY = 1; window.__pick = pick; },
     +(process.env.PICK || 0));

@@ -9,7 +9,7 @@ import type { Drv, AiPath } from "./driverCtx.ts";
 import {
   OBJECT_MORE, clearOf, matchSpeed, reachOf, readBraking, readGain, swerveCap,
 } from "./dodge.ts";
-import { blockOn, gapLine, seeCar } from "./gapPick.ts";
+import { blockOn, boxedLane, gapLine, seeCar } from "./gapPick.ts";
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
@@ -674,7 +674,9 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
   };
   // (a highway start phase holds its formation lane, or fans to its column's side)
   if (!fanned(drv, seen, pick, mine.startK)) return;
-  const line = gapLine(seen, pick);
+  // (?flowtraffic: boxed on the line picked - no way past - the queue keeps a lane's middle,
+  // ai/gapPick.ts boxedLane)
+  const line = boxedLane(seen, gapLine(seen, pick), pick);
   state.gapBase = line;
   acc.dodgeT = line - latT;
   acc.conflict = true;
