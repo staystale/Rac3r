@@ -194,6 +194,15 @@ the wreck goes.
 BEACHED (the AI rework's E, default 11-29; `aistuck.ts beachedTooLong`): on a lap, an AI car
 whose middle is `BEACH_OFF_M` past the road's edge and slower than `CRAWL_MS` for `BEACHED_S` is
 put back the same way, queued or creeping, whatever its progress.
+ON ITS PIT STOP (?pitstuck; `aistuck.ts onPlannedStop`): an AI car on its visit to the pit lane
+(driving the lane's branch - `ai/driverPits.ts` - and on the lane itself) is on a road:
+the BEACHED and NO PROGRESS watches do not run there (the lane is off the lap's road, and the
+lap's progress stands still where the lane leaves the track), and the BEACHED time is cleared,
+not frozen, while it stands held in its box. The STAYED watch still runs: a car wedged, crashed or
+turned round on the lane is put back as anywhere; off the lane all three run. A car on its visit
+waiting close behind another car on its visit (`pitQueued`: within `QUEUE_GAP_M` bumper to bumper,
+the two widths + `PIT_QUEUE_ACROSS_M` across, the one in front facing within 90 degrees of its
+way, at any speed) counts as queued.
 THE COOL-DOWN LAP (default 11-29; `game/cooldown.ts coolDown`, from `game/ai.ts`): an AI car
 that has taken its flag has its throttle held to `COOL_THROTTLE` under `COOL_MS` (~72 km/h) and
 is braked gently `COOL_BRAKE_OVER` above it; it still drives its line and avoids the cars racing.

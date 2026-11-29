@@ -8,6 +8,7 @@
 // ?fuel: your car (the demo driver, which never pits) is kept above 20 L, so the race can finish -
 // the AI's fuel is the thing measured.
 // PITSHOTS=844x390 / 390x844: the AI's stops photographed at that size (your car parked by box 1).
+// WEATHER=rain [SEASON=0..3, default 2]: the race in that weather from its start.
 // PITTRACE=1: each AI's state the frame before each put-back (which watch was running: watchT the
 // 6 s stuck watch, progressT the 10 s no-progress watch, hurtWait a crash, beachT ?beached), and
 // its state every 0.25 s on the pit branch's first PITTRACE_M m (default 200).
@@ -30,7 +31,10 @@ try {
   }
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((value) => window.__rt.seed(value), +seedArg);
-  await page.evaluate(launchLevel, [level, { car: carId, ai: +aiArg, laps: +lapsArg, pits: true }]);
+  // (WEATHER=rain / snow / ...: the race's weather from its start)
+  await page.evaluate(launchLevel, [level, { car: carId, ai: +aiArg, laps: +lapsArg, pits: true,
+    ...(process.env.WEATHER ? { weather: { mode: process.env.WEATHER,
+      season: +(process.env.SEASON || 2) } } : {}) }]);
   await page.evaluate(() => window.__rt.step(60 * 8));
   // (1) the limiter, driven
   const speeds = await page.evaluate(async () => {

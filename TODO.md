@@ -61,6 +61,24 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   ?swiff. CLASSES (?classes2, src/carclass.ts, each car in only while its switch is on): Kit car
   1.5-1.6 L (Saxo, Puma), Kit car 2.0 L (306 Maxi, Megane, Coupe), a new 4WD turbo (Fabia, Delta),
   Group B (Kwattro, 037); classcheck and classcheck --grid clean, on and off.
+- AI ON A PIT STOP PUT BACK (owner 11-29: "Ai stopping for pit stops seem to reset where they stop n
+  it seems like they are stuck"; keep the stuck checks for a real crash in the lane): ?pitstuck -
+  on its visit to the pit lane (driving the lane's branch and on the lane itself, turn-in to the
+  lane's end: game/aistuck.ts onPlannedStop) the BEACHED and NO PROGRESS watches do not run and no
+  box time carries out; STAYED still does, but a car waiting close behind another car on its visit
+  counts as queued (pitQueued; not two cars nose to nose). CAUSE (node with the game's own
+  watches, tools/scratch/_pitainode.mjs GAMESTUCK=1; the real game, _pitaicheck PITTRACE=1):
+  crossing into its box at 10-14 km/h (under CRAWL_MS, off the lap's road) a car's BEACHED watch
+  ran out 2-17 m short of its box - put back before the pit entrance, the stop missed, again next
+  lap. MEASURED, the real game (5 AI, 4 laps, seed 1), off -> on: Sillystone stops 1 -> 5 of 5,
+  put-backs from the pit lane 9 -> 0; Moanaco 4 -> 5 of 5, 4 -> 0 (one STAYED behind a car turning
+  into its box before the queue rule); Sillystone in rain 5 of 5, 0; Brands the same either way.
+  20 AI at Sillystone (3 laps): 16 of 20 stop, no stuck-watch put-backs on the lane (one crash
+  put-back; three stops missed held up behind cars in the full lane - its driving, not the
+  watches). Node (Moanaco / Sillystone / Dieatona / Snotterton x 2 seeds, 5 AI, 3 laps): stops
+  11 -> 37 of 40, put-backs from the pit lane 25 -> 0. Forced in the lane (Brands, Sillystone):
+  wedged -> STAYED 6.0 s, turned round -> STAYED 6.0 s, off the lane -> BEACHED 4.0 s - still put
+  back. Off: simhash SAME, the real game's Brands pit race the same line for line as the base.
 - RESETS ONLY ONTO ROAD DRIVEN (?resetdriven, ?resetfollow and its Monaco fix): PASSED 11-29 (owner
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).

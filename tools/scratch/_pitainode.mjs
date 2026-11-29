@@ -19,6 +19,19 @@ import { clampWorld } from '../../src/world/crossings.ts';
 import { createAIDriver } from '../../src/ai/circuit.ts';
 import { aiTraits } from '../../src/ai/traits.ts';
 import { racingLine } from '../../src/ai/line.ts';
+// GAMESTUCK=1: the game's own stuck watches (game/aistuck.ts stuckWatchFires, held while the car
+// stands in its box - as game/ai.ts stepAIStuck) instead of this tool's 4 s under 1 m/s; a car put
+// back from the pit lane goes 40 m before its entrance (game/pitstop.ts aiPitPutBack). Each put-back
+// is reported with the watch that fired and where in the stop it was.
+import { stuckWatchFires } from '../../src/game/aistuck.ts';
+import { game } from '../../src/game/state.ts';
+import { onPitLane } from '../../src/world/pitlane.ts';
+const GAMESTUCK = !!process.env.GAMESTUCK;
+const STUCK_TIMES = { stayed: 6, nowhere: 10, beached: 4 };
+// FORCE=wedge|wrongway|offlane (with GAMESTUCK): AI 1, once on the pit lane itself and 25 m+ short of its box,
+// held still on the brake for FORCE_S s (default 20) - as it is (wedge), turned round (wrongway), or
+// moved off the lane on its far side (offlane); the s from then to its put-back and the watch
+const FORCE = process.env.FORCE || '', FORCE_S = +(process.env.FORCE_S || 20);
 
 let seedState = +(process.env.SEED || 0x5eed) >>> 0;
 Math.random = () => { seedState = (seedState * 1664525 + 1013904223) >>> 0; return seedState / 4294967296; };
@@ -61,6 +74,33 @@ function logLane(level, field, entry, stepNo) {
     + `follow ${state.follow ? state.followWhy || 'yes' : '-'} near ${near.toFixed(1)} latT ${(state.steerHold?.latT ?? NaN).toFixed(2)} cross ${(state.steerHold?.crossMax ?? NaN).toFixed(2)} dodge ${(state.dodge ?? 0).toFixed(2)}`);
 }
 
+/**
+ * FORCE: AI 1 set up stuck on the pit lane once 30 m down it on its way in; its pedals held.
+ * @returns the held pedals while forced, else null
+ */
+function forceStep(level, entry, car, want, stepNo) {
+  const state = entry.driver.state, branch = level._branches.pit;
+  const toBox = state.pit?.boxI >= 0 ? (state.pit.boxI - state.i) * branch.sp : Infinity;
+  if (entry.forcedAt == null && state.path === branch && state.pit?.phase === 'lane' && toBox > 25
+    && onPitLane(level, car.x, car.y)) {
+    entry.forcedAt = stepNo;
+    if (FORCE === 'wrongway') car.heading += Math.PI;
+    if (FORCE === 'offlane') {
+      const near = L.findNearestSubtrackPoint(level.subtrack, car.x, car.y), dx = car.x - near.x, dy = car.y - near.y, len = Math.hypot(dx, dy) || 1;
+      car.x += dx / len * (level.pits.width / 2 + 4); car.y += dy / len * (level.pits.width / 2 + 4);
+    }
+    car.vx = car.vy = 0; car.yawRate = 0;
+    console.log(`  FORCE ${FORCE}: AI 1 at t ${(stepNo * DT).toFixed(1)} s, ${(state.i * branch.sp).toFixed(0)} m down the pit lane, on it ${onPitLane(level, car.x, car.y)}`);
+  }
+  if (entry.forcedAt == null || (stepNo - entry.forcedAt) * DT > FORCE_S || entry.forceDone) return null;
+  if (entry.putBacks > (entry.forcePB ??= entry.putBacks)) {
+    entry.forceDone = true;
+    console.log(`  FORCE ${FORCE}: put back ${((stepNo - entry.forcedAt) * DT).toFixed(1)} s after - ${entry.fired?.at(-1)}`);
+    return null;
+  }
+  return { throttle: 0, brake: 1, steer: 0, handbrake: 0 };
+}
+
 function runRace(levelId) {
   L.setLevel(levelId); L.clearWear();
   const level = L.LEVEL, sub = level.subtrack, total = sub.totalDist, spawn = level.spawn;
@@ -75,9 +115,10 @@ function runRace(levelId) {
     const spot = L.onTrack(sub, dist, slot % 2 ? lateral : -lateral, {});
     reset(car, spot.x, spot.y, spot.rot); car._pitBox = slot;
     const driver = createAIDriver(level, aiTraits(2, slot, COUNT, 7));
-    field.push({ car, driver, prog: -slot * 8 - 8, last: dist, stuckS: 0, putBacks: 0, branchLap: null, x: car.x, y: car.y });
+    field.push({ car, driver, drv: driver, prog: -slot * 8 - 8, last: dist, stuckS: 0, putBacks: 0, branchLap: null, x: car.x, y: car.y });
   }
   const cars = field.map((entry) => entry.car);
+  if (GAMESTUCK) Object.assign(game, { ai: field, car: Object.assign(makeCar(carId), { x: 1e7, y: 1e7 }), traffic: { cars: [] } });
   const shape = branchShape(level, line);
   const maxSteps = Math.round((LAPS * total / 25 + 120) / DT);
   for (let stepNo = 0; stepNo < maxSteps; stepNo++) {
@@ -86,8 +127,9 @@ function runRace(levelId) {
       clampWorld(car, DT); hit(car, v0x, v0y); applyGround(car, DT);
       const lap = Math.max(1, Math.floor(entry.prog / total) + 1);
       if (lap > LAPS) continue;
-      const want = entry.driver.drive(car, DT, () => ({ obstacles: [], cars: cars.filter((o) => o !== car), lap,
+      let want = entry.driver.drive(car, DT, () => ({ obstacles: [], cars: cars.filter((o) => o !== car), lap,
         laps: LAPS, pits: { on: true, compulsory: true } }));
+      if (FORCE && field.indexOf(entry) === 0) want = forceStep(level, entry, car, want, stepNo) || want;
       if (rolling(car)) stepRoll(car, DT, () => {});
       else { step(car, want, DT); tripCheck(car, DT); stepTipping(car, DT); applyBurst(car); }
       stepDamage(car, DT);
@@ -105,6 +147,20 @@ function runRace(levelId) {
         && stepNo % Math.round(0.25 / DT) === 0) logLane(level, field, entry, stepNo);
       const inBox = pit && pit.phase === 'stopped';
       entry.stuckS = !inBox && Math.hypot(car.vx, car.vy) < 1 ? entry.stuckS + DT : 0;
+      if (GAMESTUCK) {
+        car._prog = entry.prog;
+        const before = { stayed: entry.stuckWatch?.t ?? 0, nowhere: entry.progressT ?? 0, beached: entry.beachT ?? 0 };
+        if (stuckWatchFires(entry, !!inBox, DT)) {
+          const which = Object.keys(before).filter((key) => before[key] + DT > STUCK_TIMES[key]).join('+') || '?';
+          const onLane = onPitLane(level, car.x, car.y), toBox = pit && pit.boxI >= 0 ? (pit.boxI - state.i) * level._branches.pit.sp : null;
+          (entry.fired ||= []).push(`${which} t${(stepNo * DT).toFixed(0)} phase ${pit?.phase} ${onLane ? 'ON the pit lane' : 'off it'}${toBox != null && state.path === level._branches.pit ? ` ${toBox.toFixed(1)} m to its box` : ''} v${(Math.hypot(car.vx, car.vy) * 3.6).toFixed(0)} (watches ${before.stayed.toFixed(1)}/${before.nowhere.toFixed(1)}/${before.beached.toFixed(1)} s)`);
+          const back = onLane ? L.onTrack(sub, ((level.pits.entryD - 40) % total + total) % total, 0, {}) : null;
+          if (back) reset(car, back.x, back.y, back.rot);
+          else { const q = L.findNearestSubtrackPoint(sub, car.x, car.y); reset(car, q.x, q.y, q.heading); }
+          entry.driver.relocate(); entry.putBacks++;
+        }
+        entry.stuckS = 0;
+      }
       if (tooInjured(car) || entry.stuckS > 4) {
         const q = L.findNearestSubtrackPoint(sub, car.x, car.y); reset(car, q.x, q.y, q.heading); repair(car);
         entry.driver.relocate(); entry.stuckS = 0; entry.putBacks++;
@@ -121,7 +177,7 @@ function runRace(levelId) {
   field.forEach((entry, k) => {
     const pit = entry.driver.state.pit || {};
     console.log(`  AI ${k + 1}: planned lap ${pit.plan ?? '-'}, onto the pit branch ${entry.branchLap == null ? 'never' : 'lap ' + entry.branchLap}, `
-      + `stopped ${pit.done ? 'yes' : 'NO'}; laps run ${(entry.prog / total).toFixed(1)}; put-backs ${entry.putBacks}${entry.putWhere ? ' at ' + entry.putWhere.join(', ') + ' m' : ''}`);
+      + `stopped ${pit.done ? 'yes' : 'NO'}; laps run ${(entry.prog / total).toFixed(1)}; put-backs ${entry.putBacks}${entry.putWhere ? ' at ' + entry.putWhere.join(', ') + ' m' : ''}${entry.fired ? ' | FIRED: ' + entry.fired.join('; ') : ''}`);
   });
 }
 

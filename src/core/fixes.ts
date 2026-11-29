@@ -92,4 +92,9 @@ export const FIX = {
   flabia: atLoad('flabia'),
   delta: atLoad('delta'),
   lunchia037: atLoad('lunchia037'),
+  // AN AI ON ITS PIT STOP NOT PUT BACK (owner 11-29: "Ai stopping for pit stops seem to reset where
+  // they stop"): on its stop's pit lane the BEACHED and NO PROGRESS watches do not run, none of its
+  // time in the box carries out of it, and waiting behind another car on its stop is a queue;
+  // wedged, crashed or turned round there, STAYED still fires (game/aistuck.ts onPlannedStop)
+  pitstuck: atLoad('pitstuck'),
 };

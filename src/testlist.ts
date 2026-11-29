@@ -83,14 +83,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'or loses wrong parts.',
   },
   {
-    id: 'tunnelskew',
+    id: 'pitstuck',
     added: '2026-11-29',
-    name: 'Tunnels cut to their crossing: the portal lies along the road above it',
-    where: 'Test link + &tunnelskew=1: Crossover Cross, Wobbly, Stade de Prance, The Birds Mess, '
-      + 'X Gayms, Snoozuka, Brands Snatch, Yass Marina (its pit tunnel)',
-    try: 'Drive down into each cut and under the road over it; look at the portal from the track.',
-    wrong: 'A portal or a dark corner of its cut sticking out onto the grass, its lintel not along '
-      + 'the road above, a wall crossing the road, or a square one (X Gayms) looking different.',
+    name: 'AI pit stops: not put back while turning into, standing in or leaving their box',
+    where: 'Test link + &pitstuck=1: an F1 race VS AI at a venue with a pit lane (Brands Snatch, '
+      + 'Moanaco, Sillystone, Dieatona, Snotterton), short and long races (a fuel stop), rain or '
+      + 'dry',
+    try: 'Watch the AI come in for their stops: each should cross into its own box, stand there '
+      + 'for its menu and the work, wait for a clear lane and drive out, every time.',
+    wrong: 'An AI vanishing from the pit lane or its box and reappearing on the track before the '
+      + 'pit entrance, an AI coming in again lap after lap, or a car crashed or wedged in the pit '
+      + 'lane that is never put back.',
   },
   {
     id: 'climbends',
