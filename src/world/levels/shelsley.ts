@@ -19,9 +19,9 @@ import { solidsFromProps } from '../barriers.ts';
 import { hillClimbOf } from '../../highway/hillground.ts';
 import { SHELSLEY_RISE, SHELSLEY_ROAD } from './venues/shelsley.ts';
 import { CLIMB_ENDS_M, hillRoadOf, riseAlong, straightOn } from './spikes.ts';
-import { FIX } from '../../core/fixes.ts';
+import { boxRound, clearOfLanes, climbEnds } from './climbends.ts';
 import { fitClimbRoad } from './climbcurves.ts';
-import { shelsleyEdges, shelsleyFarWoods, shelsleyTrees } from './shelsleydress.ts';
+import { TREES_FROM_M, shelsleyEdges, shelsleyFarWoods, shelsleyTrees } from './shelsleydress.ts';
 import type { Level, Point, Prop, Subtrack } from '../types.ts';
 
 // m: the road's width (a number change: the owner judges it on the phone); the ground's margin
@@ -44,24 +44,6 @@ function shelsleyWoodsOut(sub: Subtrack, ghostIdx: number,
   bounds: { x0: number; x1: number; y0: number; y1: number }): Prop[] {
   return [...shelsleyTrees(sub, sub.totalDist, sub.pts[ghostIdx + 1].dist, 0x5e16),
     ...shelsleyFarWoods(sub, bounds)];
-}
-
-/**
- * ?climbends: the far woods' box - the map's as it was with the ends SHELSLEY_OUT_OF_SIGHT_M
- * long (the band of trees along the road runs on along the longer ends: shelsleyTrees); the whole
- * map's box filled 10 m apart would multiply the trees several times over (9500 now).
- * @param road the course's points
- * @param bounds the map's box
- * @returns the box
- */
-function woodsBoundsOf(road: Point[], bounds: { x0: number; x1: number; y0: number; y1: number }) {
-  if (!FIX.climbends) return bounds;
-  const count = road.length, pts = [...road,
-    ...straightOn(road[count - 1], road[count - 2], SHELSLEY_OUT_OF_SIGHT_M),
-    ...straightOn(road[0], road[1], SHELSLEY_OUT_OF_SIGHT_M)];
-  const allX = pts.map((point) => point[0]), allY = pts.map((point) => point[1]);
-  return { x0: Math.min(...allX) - SHELSLEY_MARGIN_M, x1: Math.max(...allX) + SHELSLEY_MARGIN_M,
-    y0: Math.min(...allY) - SHELSLEY_MARGIN_M, y1: Math.max(...allY) + SHELSLEY_MARGIN_M };
 }
 
 /** A wooded English hill climb's own data (Shelsley's, Prescot's: world/levels/prescot.ts). */
@@ -94,19 +76,21 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
   // (the road fitted as curves from the trace - world/levels/climbcurves.ts)
   const { road, rises } = fitClimbRoad(climb.road, climb.rises);
   const count = road.length;
-  const endsM = FIX.climbends ? CLIMB_ENDS_M : SHELSLEY_OUT_OF_SIGHT_M;
-  const stop = straightOn(road[count - 1], road[count - 2], endsM);
+  const oldStop = straightOn(road[count - 1], road[count - 2], SHELSLEY_OUT_OF_SIGHT_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)
-  const runUp = straightOn(road[0], road[1], endsM).reverse();
+  const oldRunUp = straightOn(road[0], road[1], SHELSLEY_OUT_OF_SIGHT_M).reverse();
+  // (the map - its box, woods, bales and crowds - from the road with its old ends; ?climbends runs
+  // the drivable road on inside it: climbends.ts)
+  const mapPts = [...road, ...oldStop, ...oldRunUp], oldGhostIdx = count + oldStop.length - 1;
+  const bounds = boxRound(mapPts, SHELSLEY_MARGIN_M);
+  const { stop, runUp, lanes } = climbEnds(road, oldStop, oldRunUp, bounds, CLIMB_ENDS_M);
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
-  const sub = ghostSegment(createSubtrack(pts, SHELSLEY_ROAD_M,
-    [{ startDist: 0, endDist: 1e9, surface: SURFACES.tarmac }], [], true), ghostIdx);
+  const roadOf = (points: Point[], ghostAt: number) => ghostSegment(createSubtrack(points,
+    SHELSLEY_ROAD_M, [{ startDist: 0, endDist: 1e9, surface: SURFACES.tarmac }], [], true),
+  ghostAt);
+  const sub = roadOf(pts, ghostIdx), mapSub = lanes.length ? roadOf(mapPts, oldGhostIdx) : sub;
   const courseDists = sub.pts.slice(0, count).map((point) => point.dist);
   const finish = courseDists[count - 1], stopEnd = sub.pts[ghostIdx].dist;
-  const roadX = pts.map((point) => point[0]), roadY = pts.map((point) => point[1]);
-  const bounds = { x0: Math.min(...roadX) - SHELSLEY_MARGIN_M,
-    x1: Math.max(...roadX) + SHELSLEY_MARGIN_M,
-    y0: Math.min(...roadY) - SHELSLEY_MARGIN_M, y1: Math.max(...roadY) + SHELSLEY_MARGIN_M };
   const line = (dist: number) => {
     const pose = onTrack(sub, dist, 0, {});
     return { kind: 'chequered', x: pose.x, y: pose.y, len: 1.6, wid: SHELSLEY_ROAD_M,
@@ -116,9 +100,9 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
   const hill = hillClimbOf(hillRoadOf(sub, stopEnd), riseAlong(courseDists, stopEnd, rises),
     SHELSLEY_LAY_AHEAD_M);
   const rise = riseAlong(courseDists, stopEnd, rises);
-  const trees = [...shelsleyTrees(sub, stopEnd), ...shelsleyWoodsOut(sub, ghostIdx,
-    woodsBoundsOf(road, bounds))];
-  const { bales, crowds } = shelsleyEdges(sub, finish, climb.crowds);
+  const trees = clearOfLanes([...shelsleyTrees(mapSub, mapSub.pts[oldGhostIdx].dist),
+    ...shelsleyWoodsOut(mapSub, oldGhostIdx, bounds)], lanes, SHELSLEY_ROAD_M / 2 + TREES_FROM_M);
+  const { bales, crowds } = shelsleyEdges(mapSub, finish, climb.crowds);
   const props = [...trees, ...crowds];
   // (the climb's shade and the drop looks read the nearest road's height: render/glshade.ts)
   const roadRiseAt = (x: number, y: number) => {

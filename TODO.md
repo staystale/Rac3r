@@ -641,22 +641,31 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   "yes spikes"), the default (TODO-DONE, PASSED 11-29, THE CLIMB'S SHADE AND NO TAPE).
 - SHELSLEY SQUALLS (?shelsley): PASSED 11-29, the default under HILL CLIMBS (TODO-DONE, PASSED
   11-29 (seventh batch)). Still under test with it:
-  - THE ROAD'S ENDS (owner 11-29: "the road stops dead"; "Extend further no return road"): ?climbends -
-    every hill climb's run-up and stop zone 1.5 km (CLIMB_ENDS_M, was 250 m; Spikes Peak 60 m), the
-    timed run the same (the same start, finish and course); the woods' band runs along them, the far
-    woods kept to the map as it was. Laps (the road incl. the ends): Shelsley 2407 -> 6476 m, Prescot
-    2259 -> 6867, Spikes Peak 7393 -> 13025; the ends come no nearer the course than ~300 m; trees
-    Shelsley 9500 -> 12284, Prescot 6314 -> 9088. The demo driver on from Shelsley's finish: 636 m in
-    30 s (the road ends 1500 m past it). propcheck, barriercheck clean. FRAME COST (framecheck,
-    Shelsley, CPU x4, 2 runs each, off / on): work median 24.0 / 24.1 -> 27.2 / 24.9 ms, frames over
-    33 ms 75 / 69 -> 134 / 94 of 570, a ground tile 3.2-3.3 -> 5.4-5.7 ms each.
-    FIXED (render/ribboncull.ts, under ?climbends):
-    the cost was the road ribbon's whole-road path and edge lines built for every tile (timed per
-    layer inside one run, Shelsley CPU x4: ribbon off 9.1 / on 13.5 ms a tile, every other layer
-    under 1 ms); now every stretch wholly above or below the tile is left out - on 9.7 ms (off 10.0).
-    renderhash with it on vs without the cut: prescot SAME; brands-snatch t08, thruston t08 / t14 /
-    damaged differ by at most 2/255 on 101 / 3 / 1 px of 1266x585 (the rasteriser's smoothing of a
-    different path; the same edges in view); off SAME.
+  - THE ROAD'S ENDS (owner 11-29: "the road stops dead"; "Extend further no return road"; then on
+    the first build: "just extend the road slightly not the whole map ... The map size was fine it
+    was just the drivable road length"; the bending lane, plan (b), "b is probably better"):
+    ?climbends - the map exactly as it was (its box, ground, woods, the valley's band, bales,
+    crowds and stones all built from the road with its old ends: world/levels/climbends.ts), and
+    only the drivable road runs on: from each old end straight on, then bending like a lane (80 m
+    radius at the tightest) to keep the most room ahead, 25 m off the map's edge and 150 m off the
+    course and the other end (an end that starts nearer, as Spikes Peak's 60 m ones, never comes
+    nearer than it starts), up to 1.5 km. Trees and stones only left out on the new road's verge.
+    MEASURED (tools/scratch/_climbends.mjs): stop zone / run-up Shelsley 250 / 250 -> 1500 / 804 m,
+    Prescot 250 / 250 -> 650 / 352 m, Spikes Peak 60 / 60 -> 1500 / 1500 m; past 300 m the ends
+    keep 143+ m off the course and 26+ m off the map's edge; the map's box the same to 0.1 m; trees
+    Shelsley 9500 -> 9230, Prescot 6314 -> 6242. (Each old end points at the map's edge with only
+    the map's margin past it - 120 m, Spikes Peak 150 m: at 120 m radius and 40 m off the edge the
+    ends grew only ~90 m.) The timed run the same. The demo driver from the start line up the course
+    and on to the road's end (tools/scratch/_climbdrive.mjs PAST_M=end, the real game): Shelsley to
+    1472 of 1500 m past the finish, Prescot 622 of 650, Spikes Peak 1478 of 1500 - slowest past the
+    finish 52 / 55 / 64 km/h, never more than 0.6 m off the road's middle. propcheck, barriercheck
+    clean; off: worldhash SAME. The ribbon's cut is still worth it with the lanes (per-layer timers,
+    Shelsley CPU x4, a tile: off 3.8 ms, on 4.4, on without the cut 5.7). THE TILE COST (the first
+    build's 1.5 km straight ends): the road ribbon's whole-road path
+    and edge lines were built for every tile (per-layer timers, Shelsley CPU x4: a tile 10.0 ms off,
+    13.5 on); render/ribboncull.ts (under ?climbends) leaves out every stretch wholly above or below
+    the tile: 9.7 ms. renderhash with it on vs without the cut: prescot SAME; brands-snatch t08,
+    thruston t08 / t14 / damaged at most 2/255 on 101 / 3 / 1 px of 1266x585; off SAME.
 - [ ] STORY MODE: ROOKIE SEASON (grass track, stock car, time trials: hillclimb / runway cones) ->
   ROOKIE 2 (similar events, track variations, harder to win); we pick the events; money / points
   also for NOT finishing top 3; replayable events / championships for more money (finish 5th,

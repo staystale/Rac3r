@@ -9,8 +9,10 @@ import type { Cone, Prop, Subtrack } from '../types.ts';
 // m along the road between two tries at a tree each side; the band past the road's edge they
 // stand in (nearest, then how much further); the chance a try places one, near and far; a tree's
 // size (s, m): the least and the most more
-const TREES_EVERY_M = 5, TREES_FROM_M = 5, TREES_BAND_M = 45, TREES_NEAR_CHANCE = 0.55,
+const TREES_EVERY_M = 5, TREES_BAND_M = 45, TREES_NEAR_CHANCE = 0.55,
   TREES_FAR_CHANCE = 0.85, TREES_MIN_S = 4, TREES_MORE_S = 4;
+// m off the road's edge the nearest trees stand (?climbends: the new road's verge - climbends.ts)
+export const TREES_FROM_M = 5;
 // the rows of trees tried at each step each side (deeper into the wood)
 const TREE_ROWS = 4;
 // a corner: the road turning past CORNER_DEG over CORNER_SPAN_M; its bales every BALE_EVERY_M, m
