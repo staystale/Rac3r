@@ -24,18 +24,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'along the ends, or a slower frame rate.',
   },
   {
-    id: 'nanguard',
-    added: '2026-11-29',
-    name: 'Highway freeze fix: the climbing highway\'s ground off the road, and no broken car '
-      + 'freezes the game',
-    where: 'Test link + &hillgrade=1&nanguard=1: HIGHWAY free drive and VS AI, any car, with '
-      + 'traffic, every road and scenery',
-    try: 'Crash a lot, into the traffic and off the road into the fields, at speed, for several '
-      + 'minutes; look at the ground beside the road as it climbs.',
-    wrong: 'The picture freezing, your car reset without you asking, traffic cars jumping, or a '
-      + 'step, wall or cliff in the ground beside the road.',
-  },
-  {
     id: 'flowtraffic',
     added: '2026-11-29',
     name: 'Highway racers flow through traffic: no waiting, into the space between or a clear lane',

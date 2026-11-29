@@ -40,7 +40,7 @@
 // hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown, pitmouth,
 // crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29; resetdriven,
 // resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2, escourt, silica,
-// sierrah, pugoat205 and cinq - passed 11-29.)
+// sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29.)
 import { envValue } from './debug.ts';
 
 /**
@@ -86,11 +86,6 @@ export const FIX = {
   // cost, each line through the cars is scored by how far it lets the driver go at the speed it
   // wants, the keep-the-line bonus smaller (ai/driverLane.ts laneStep, ai/gapPick.ts lineScore)
   flowtraffic: atLoad('flowtraffic'),
-  // ONE BROKEN CAR NEVER FREEZES THE GAME (bug fix): a car whose numbers went bad (NaN) in a crash
-  // is left out of the car-to-car contacts (contact.ts: its NaN reached every car in one pass),
-  // and a traffic car gone bad leaves the road before the traffic is driven (ai/trafficStep.ts:
-  // driving it threw every step - the highway's frozen picture)
-  nanguard: atLoad('nanguard'),
   // HILL-CLIMB ENDS FAR OUT OF SIGHT (owner 11-29: "Extend further no return road"): the run-up
   // and the stop zone CLIMB_ENDS_M each on every hill climb, the timed run the same
   // (world/levels/spikes.ts, shelsley.ts)

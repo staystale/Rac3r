@@ -55,7 +55,7 @@ export const lanesOf = (ctx: TrafficCtx, dir = 1) =>
   (dir < 0 ? geo(ctx).oncoming : geo(ctx).own);
 
 /**
- * ?nanguard: a car whose numbers went bad (NaN) mended as the player's is (game/sim.ts
+ * A car whose numbers went bad (NaN) mended as the player's is (game/sim.ts
  * recoverCar): put back where it was at the start of the step (car._p, ai/trafficDrive.ts), on its
  * wheels, facing that way at its road speed, and handed back to the traffic (its road place read
  * again). Without a sound pose to go back to, false: the caller parks it (the traffic's own

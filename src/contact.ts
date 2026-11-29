@@ -1,7 +1,6 @@
 import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
-import { FIX } from './core/fixes.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
 // uses for props). On overlap: the two are pushed apart along the axis of least overlap, split
@@ -48,16 +47,15 @@ const apartInAir = (first: ContactCar, second: ContactCar) =>
   Math.abs((first.z ?? 0) - (second.z ?? 0)) > AIR_CLEAR_M;
 
 /**
- * ?nanguard: whether a body's place, speed, heading and turn are all numbers. A NaN body passed
+ * Whether a body's place, speed, heading and turn are all numbers. A NaN body passed
  * every test below (a compare with NaN is false), was "overlapped" with best = Infinity and the
  * normal 0, and 0 x Infinity made the other car NaN - every car in the list, however far, in one
- * pass (MEASURED: a highway's player and its 24 traffic cars in one step). Without the switch:
- * always sound.
+ * pass (MEASURED: a highway's player and its 24 traffic cars in one step).
  * @param car the body
  * @returns it may be met
  */
-const isSound = (car: ContactCar) => !FIX.nanguard
-  || Number.isFinite(car.x + car.y + car.vx + car.vy + car.heading + car.yawRate);
+const isSound = (car: ContactCar) =>
+  Number.isFinite(car.x + car.y + car.vx + car.vy + car.heading + car.yawRate);
 
 /**
  * One pair of cars: pushed apart and given the jolt of a hit if they overlap.
@@ -141,7 +139,7 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
 export function carContacts(cars: (ContactCar & WheelCar & HitNoter)[]): number {
   let count = 0;
   for (let i = 0; i < cars.length; i++)
-    // (?nanguard: a broken body meets nothing - isSound)
+    // (a broken body meets nothing - isSound)
     if (isSound(cars[i])) for (let other = i + 1; other < cars.length; other++)
       // (a tractor and its trailer on their pin: the joint holds them, not a contact)
       if (!pinned(cars[i], cars[other]) && isSound(cars[other]))

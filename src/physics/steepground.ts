@@ -15,7 +15,6 @@
 //                chance).
 import { heightAt } from '../world/terrain.ts';
 import { noteHit } from './punctures.ts';
-import { FIX } from '../core/fixes.ts';
 
 const FACE_AHEAD = 0.8, FACE_RISE = 1.2, FACE_BOUNCE = 0.15, SLOPE_STEP = 0.3;
 const LAND_HURT = 13, LAND_GRAB = 0.8;
@@ -52,16 +51,16 @@ export function steepClamp(car: SteepCar): void {
   // against the ground under its front now (a car just put down - a spawn, a reset - has no body
   // height yet: a stage start on a hillside read as a wall) or its body if it is above that
   const front = heightAt(car.x + wayX * car.spec.lf, car.y + wayY * car.spec.lf);
-  // (?nanguard: a ground height that is not a number is no wall - the old test let NaN through,
-  // and the push below wrote NaN into the car's speed)
+  // (a ground height that is not a number is no wall - a plain rise < FACE_RISE test let NaN
+  // through, and the push below wrote NaN into the car's speed)
   const rise = heightAt(aheadX, aheadY) - Math.max(car.zF, front);
-  if (FIX.nanguard ? !(rise >= FACE_RISE) : rise < FACE_RISE) return;
+  if (!(rise >= FACE_RISE)) return;
   const gradX = (heightAt(aheadX + SLOPE_STEP, aheadY) - heightAt(aheadX - SLOPE_STEP, aheadY))
       / (2 * SLOPE_STEP),
     gradY = (heightAt(aheadX, aheadY + SLOPE_STEP) - heightAt(aheadX, aheadY - SLOPE_STEP))
       / (2 * SLOPE_STEP),
     grad = Math.hypot(gradX, gradY);
-  if (FIX.nanguard ? !(grad >= 1e-6) : grad < 1e-6) return;
+  if (!(grad >= 1e-6)) return;
   const upX = gradX / grad, upY = gradY / grad, into = car.vx * upX + car.vy * upY;
   if (into <= 0) return;
   car.vx -= upX * into * (1 + FACE_BOUNCE);

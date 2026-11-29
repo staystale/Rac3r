@@ -17,6 +17,22 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 11-29 (fifth batch) (owner on round237: "Ok freeze fix works")
+
+The default 11-29, its switch and old paths deleted: ?nanguard - the endless road's climb under
+?hillgrade (still under test) always the hill climbs' hillside and far ground (highway/hillgrade.ts
+climbOf: hillClimbOf; the bare grade gone), steepClamp's tests NaN-safe (physics/steepground.ts),
+a body not all numbers meets nothing in the car contacts (contact.ts isSound), and a broken traffic
+car mended before and after the traffic is driven (ai/trafficStep.ts parkBrokenCars,
+ai/trafficSpawn.ts mendBroken; before, only parked after the drive). The record, as it was:
+- THE HIGHWAY FREEZE (owner 11-29: "freezing on highways is regular"; the phone report 14:10: the
+  frames stopped, the page alive, the game clock on at half speed): ?nanguard (bug fix, approved) -
+  THE CAUSE: ?hillgrade's climb gave the ground off the road NaN past ~10-30 m (the grade of a NaN
+  road distance), and steepClamp wrote it into a car's speed; now the hill climbs' hillside and
+  far ground (hillClimbOf), steepClamp NaN-safe. THE NET: a NaN car no longer spreads it through the
+  car contacts, and a broken traffic car is mended (put back where it was) before the traffic is
+  driven (driving it threw every step). Repro `tools/scratch/_freezenan.mjs`.
+
 ## PASSED 11-29 (fourth batch) (owner on round234: "Reset and all fuel pass / Car batch 2 pass")
 
 The default 11-29, their switches and old paths deleted: ?resetdriven and ?resetfollow (one reset

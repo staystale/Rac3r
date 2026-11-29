@@ -33,6 +33,8 @@ tunnel look still open, ?tunnelskew), ?reachskip and ?driftbrake PASSED 11-29, t
 ?resetdriven, ?resetfollow, ?fuel, ?fuelstart and car batch 2's last seven (?novice, ?gulfmk2,
 ?escourt, ?silica, ?sierrah, ?pugoat205, ?cinq) PASSED 11-29, the default (TODO-DONE, PASSED
 11-29 (fourth batch)).
+?nanguard (the highway freeze) PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (fifth
+batch)).
 ?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
 ?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
@@ -43,13 +45,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).
 - THE FUEL GAUGE, OPTION B: PASSED 11-29 (TODO-DONE).
-- THE HIGHWAY FREEZE (owner 11-29: "freezing on highways is regular"; the phone report 14:10: the
-  frames stopped, the page alive, the game clock on at half speed): ?nanguard (bug fix, approved) -
-  THE CAUSE: ?hillgrade's climb gave the ground off the road NaN past ~10-30 m (the grade of a NaN
-  road distance), and steepClamp wrote it into a car's speed; now the hill climbs' hillside and
-  far ground (hillClimbOf), steepClamp NaN-safe. THE NET: a NaN car no longer spreads it through the
-  car contacts, and a broken traffic car is mended (put back where it was) before the traffic is
-  driven (driving it threw every step). Repro `tools/scratch/_freezenan.mjs`.
+- THE HIGHWAY FREEZE (?nanguard): PASSED 11-29 (owner on round237: "Ok freeze fix works"), the
+  default (TODO-DONE, PASSED 11-29 (fifth batch)).
 - HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between
   or clear lane and weave thru"; plan (a)-(d) approved): ?flowtraffic - no lane kept (laneHeld: where a
   move ends, easing back to a lane's middle at ~0.6 m/s with no car in the way), no cost off a lane's

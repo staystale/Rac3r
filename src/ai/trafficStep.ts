@@ -22,7 +22,6 @@ import { SIGHT_M } from "./policeHeat.ts";
 import { mayPlaceAtPump } from "./trafficFuel.ts";
 import { findLead } from "./trafficLane.ts";
 import { hasLeft, isOffOnTrip, mayJoin } from "./trafficTrips.ts";
-import { FIX } from "../core/fixes.ts";
 
 /** The inputs of a step: you, the AI cars and the renderer's screen test. */
 export interface StepArgs {
@@ -331,8 +330,8 @@ const speedOf = (ents: TrafficEnt[], player: AiCar) => ents.find((ent) => ent.ca
   ?? 0;
 
 /**
- * One broken car never stops the game: a car whose numbers went bad is mended (?nanguard: put
- * back where it was, as the player's is - trafficSpawn.ts mendBroken), else leaves the road.
+ * One broken car never stops the game: a car whose numbers went bad is mended (put back where
+ * it was, as the player's is - trafficSpawn.ts mendBroken), else leaves the road.
  * @param ctx the traffic
  * @returns true when one left
  */
@@ -340,7 +339,7 @@ function parkBrokenCars(ctx: TrafficCtx): boolean {
   let changed = false;
   for (const slot of ctx.list)
     if (!slot.parked && !Number.isFinite(slot.car.x + slot.car.y + slot.car.vx + slot.car.vy)) {
-      if (FIX.nanguard && mendBroken(ctx, slot)) continue;
+      if (mendBroken(ctx, slot)) continue;
       slot.parked = true;
       changed = true;
     }
@@ -354,10 +353,10 @@ function parkBrokenCars(ctx: TrafficCtx): boolean {
 export function stepTraffic(ctx: TrafficCtx, dt: number, args: StepArgs) {
   const level = ctx.level;
   if (!ctx.list.length || !level || !level._hw || !level._hw.q) return;
-  // (?nanguard: a car that went bad since the last step - another car's crash - is mended before
+  // (a car that went bad since the last step - another car's crash - is mended before
   // anything reads it: driving it threw every step, the drive below never reached the check after
   // it, and the highway's picture froze)
-  if (FIX.nanguard && parkBrokenCars(ctx)) rebuildCars(ctx);
+  if (parkBrokenCars(ctx)) rebuildCars(ctx);
   const playerS = level._hw.q.s;
   const vis = args.visible || ((x, y, dist) => dist - playerS > -90 && dist - playerS < 270);
   const ents = collectEnts(ctx, args);
