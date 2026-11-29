@@ -21,7 +21,16 @@ export interface CarClass { family: string; type: string; band: string; cars: st
 const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_19 = '1.7-1.9 L',
   B20 = '2.0 L', OVER_20 = 'over 2.0 L', SPORT = ' Sport';
 
-/** Every class, in the order the garage lists them; each roster car in exactly one. */
+/**
+ * A car under test in its class only while its switch is on (car batch 3: newcars4.ts).
+ * @param isOn its switch
+ * @param carId the roster id
+ * @returns the id, or none
+ */
+const whileOn = (isOn: boolean, carId: string): string[] => (isOn ? [carId] : []);
+
+/** Every class, in the order the garage lists them; each roster car in exactly one (a class whose
+ * cars are all under test and off: left out). */
 export const CAR_CLASSES: CarClass[] = [
   { family: 'road', type: 'Hatch', band: UP_TO_12,
     cars: ['pollo-6r', 'yawris-xp90', 'pugoat-106', 'coarsa-c', 'fiester-mk7'] },
@@ -54,9 +63,16 @@ export const CAR_CLASSES: CarClass[] = [
   { family: 'road', type: 'Bus', band: '', cars: ['routemonster', 'skool-bus'] },
   { family: 'road', type: 'Truck', band: '', cars: ['scanyah-r450'] },
   { family: 'rally', type: 'Rally', band: UP_TO_12, cars: ['mikra-r1'] },
-  { family: 'rally', type: 'Kit car', band: B15_16, cars: ['saxo-kit'] },
-  { family: 'rally', type: 'Kit car', band: B20, cars: ['kit-2l'] },
-  { family: 'rally', type: 'Group B', band: '', cars: ['rally-4x4'] },
+  { family: 'rally', type: 'Kit car', band: B15_16,
+    cars: ['saxo-kit', ...whileOn(FIX.pumah, 'pumah-s1600')] },
+  { family: 'rally', type: 'Kit car', band: B20,
+    cars: ['kit-2l', ...whileOn(FIX.meggarn, 'meggarn-maxi'),
+      ...whileOn(FIX.coupay, 'coupay-kit')] },
+  // the four-wheel-drive turbos (R5 / Rally2, Group A) race within ~10 % of each other
+  { family: 'rally', type: '4WD turbo', band: '',
+    cars: [...whileOn(FIX.flabia, 'flabia-r5'), ...whileOn(FIX.delta, 'delta-integrale')] },
+  { family: 'rally', type: 'Group B', band: '',
+    cars: ['rally-4x4', ...whileOn(FIX.lunchia037, 'lunchia-037')] },
   { family: 'rx', type: 'Supercar', band: '', cars: ['rx-super'] },
   { family: 'stock', type: 'Stock car', band: '', cars: ['banger-f2'] },
   { family: 'stock', type: 'Grass track', band: '', cars: ['grass-special'] },
@@ -73,7 +89,7 @@ export const CAR_CLASSES: CarClass[] = [
   { family: 'proto', type: 'Group C', band: '', cars: ['ts010'] },
   { family: 'proto', type: 'LMP1', band: '', cars: ['rebelion-r13'] },
   { family: 'hillclimb', type: 'Unlimited', band: '', cars: ['bmv-e36peak'] },
-];
+].filter((carClass) => carClass.cars.length > 0);
 
 const CLASS_OF_CAR = new Map<string, CarClass>();
 for (const carClass of CAR_CLASSES) {

@@ -58,7 +58,9 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   (~200); Delta 229, 3.6 (its sourced ratios); 037 177, 3.8 (~175, lanciarally037.com's ratios).
   partcheck, tyrecheck all OK; newcar.mjs --no-browser (aifieldcheck Thruston and Sweaty Lamb, 6
   AI, 3 laps): no put-backs, 0-3 incidents. HALF 1 next: ?sixcento, ?sharade, ?adumb, ?pugoat208,
-  ?swiff. Class fields when ?classes2 lands.
+  ?swiff. CLASSES (?classes2, src/carclass.ts, each car in only while its switch is on): Kit car
+  1.5-1.6 L (Saxo, Puma), Kit car 2.0 L (306 Maxi, Megane, Coupe), a new 4WD turbo (Fabia, Delta),
+  Group B (Kwattro, 037); classcheck and classcheck --grid clean, on and off.
 - RESETS ONLY ONTO ROAD DRIVEN (?resetdriven, ?resetfollow and its Monaco fix): PASSED 11-29 (owner
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).
