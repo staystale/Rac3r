@@ -1231,7 +1231,8 @@ before. The cut's own ground (`render/ground.ts drawCrossingGround`), the underg
 (`render/screen.ts clipAboveGround`) and its night trace (`render/lightdecks.ts traceUnderground`) follow the same
 shapes (`Crossing.ends`, `world/crossinggeo.ts cutOf / undergroundOf`): the cut, the portal and its walls one shape; the race
 road itself (`render/road.ts drawTrackRibbon`, `render/cutclip.ts`) is drawn without its underpasses, then those alone
-clipped outside that stretch, not hidden square across the road. The cut's walls (barriers) and solids are unchanged. A ROC stadium (`tools/scratch/_rocdata.mjs`, one generator for all) crosses on a straight
+(one road sample longer at each end: no seam where the two fills meet, no gap in the white edges) clipped outside that
+stretch, not hidden square across the road. The cut's walls (barriers) and solids are unchanged. A ROC stadium (`tools/scratch/_rocdata.mjs`, one generator for all) crosses on a straight
 X (its portals square with their lane; its barrier ends carried on to the portals' wall corners, `world/venuetidy.ts`) and races on a SPLIT
 START (`Level.splitStart`): its cars on the path's two halves, each timed over its laps from its own line (`game/grid.ts`,
 `game/order.ts` progressOf). A stadium may dress its own bowl (`VenueSpec.bowlLook`: the stands' seat colours, the roof ring's

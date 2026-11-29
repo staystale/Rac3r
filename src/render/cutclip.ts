@@ -5,7 +5,6 @@
 // askew lintel onto the grass).
 import { LEVEL } from "../world/state.ts";
 import { undergroundOf } from "../world/crossinggeo.ts";
-import { underSpan } from "../world/trackunder.ts";
 import type { Point, Subtrack } from "../world/types.ts";
 
 // which part of the race road a ribbon pass draws: all of it (the road's own square hiding), all
@@ -31,6 +30,9 @@ export function skewedUnders(): Point[][] | null {
 
 /**
  * Whether a ribbon pass leaves out the road a distance along (render/road.ts ribbonSurfaceAt).
+ * The underpasses' pass reaches one road sample past each end: its fill laps over the other
+ * pass's (the same opaque paint; two fills meeting on one line let the ground show through as a
+ * faint seam) and its white edges start at the very sample the other pass's end (no gap).
  * @param sub the race road
  * @param dist m along
  * @param pass the pass
@@ -38,9 +40,21 @@ export function skewedUnders(): Point[][] | null {
  */
 export function isGhostInPass(sub: Subtrack, dist: number, pass: RibbonPass): boolean {
   if (pass === 'all') return false;
-  const span = underSpan(sub, dist);
-  const isUnderpass = !!span && span.over !== undefined;
-  return pass === 'aboveCut' ? isUnderpass : !isUnderpass;
+  if (pass === 'aboveCut') return isInUnderpass(sub, dist, 0);
+  return !isInUnderpass(sub, dist, sub.totalDist / sub.pts.length);
+}
+
+/**
+ * Whether a distance along lies on a stretch of the race road under the road over it.
+ * @param sub the race road
+ * @param dist m along
+ * @param reach m past each end that still counts
+ * @returns true when it does
+ */
+function isInUnderpass(sub: Subtrack, dist: number, reach: number): boolean {
+  const along = ((dist % sub.totalDist) + sub.totalDist) % sub.totalDist;
+  return (sub.under || []).some((span) => span.over !== undefined
+    && along >= span.d0 - reach && along <= span.d1 + reach);
 }
 
 /**
