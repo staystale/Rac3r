@@ -584,6 +584,8 @@ function paintRaceNumber(spr: SpriteCtx): void {
     truenoh: [0.4, 2], novice: [0.38, 2], gulfmk2: [0.38, 2],
     escourt: [0.4, 2], silica: [0.4, 2], sierrah: [0.4, 2],
     pugoat205: [0.38, 2], cinq: [0.38, 2],
+    sixcento: [0.36, 2], sharade: [0.38, 2], adumb: [0.38, 2], pugoat208: [0.38, 2],
+    swiff: [0.38, 2],
     pumah: [0.38, 2], meggarn: [0.38, 2], coupay: [0.4, 2], flabia: [0.38, 2], delta: [0.38, 2],
     l037: [0.5, 2],
     s1rx: [0.36, 2], ds3rx: [0.36, 2], c30rx: [0.36, 2], rxlite: [0.34, 2], c2s16: [0.37, 2],

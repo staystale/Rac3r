@@ -344,8 +344,170 @@ function paintL037(spr: SpriteCtx): void {
   mudFlaps(spr);
 }
 
+/**
+ * The Seicento's plan, a half width at a share of its length (0 tail, 1 nose): the tall narrow
+ * box on the kit's flares over all four wheels, the square tail and the short blunt nose.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function sixcentoPlan(share: number): number {
+  const flare = Math.max(inside(share, 0.06, 0.3, 0.04), inside(share, 0.72, 0.94, 0.04));
+  const tail = share < 0.02 ? 0.9 + 0.1 * Math.sqrt(share / 0.02) : 1;
+  const nose = share > 0.95 ? 1 - 0.12 * ((share - 0.95) / 0.05) : 1;
+  return (0.82 + 0.18 * flare) * tail * nose;
+}
+
+/**
+ * FYAT SIXCENTO KIT (Fiat Seicento Sporting / Abarth Kit Car, 1998-2001): the tall little box on
+ * its flares, Abarth yellow with the black roof (the second colour) and its small spoiler, the
+ * short bonnet, the small round-cornered lamps, the red details (the third colour), mud flaps.
+ * @param spr the painting context
+ */
+function paintSixcento(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * sixcentoPlan(x / (len - 1)));
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  flankStripes(spr, 0.3, 0.7, 2, third);
+  rallyCabin(spr, { rear: 0.05, roof: 0.12, roofEnd: 0.58, screen: 0.68, half: 0.74,
+    roofTrim: true });
+  rearWing(spr, along(0.1), 1, INK);
+  // the short bonnet's shut line, the lamps, the small grille, the black bumpers
+  block(along(0.7), 3, 1, wid - 6, INK);
+  for (const y of [2, wid - 6]) block(len - 3, y, 2, 4, HEAD);
+  block(len - 2, mid - 3, 1, 7, MESH);
+  block(len - 1, 1, 1, wid - 2, INK);
+  block(0, 1, 1, wid - 2, INK);
+  for (const y of [2, wid - 5]) block(1, y, 2, 3, TAIL);
+  block(0, wid - 8, 1, 2, CHR);
+  mudFlaps(spr);
+}
+
+/**
+ * The Charade's plan, a half width at a share of its length (0 tail, 1 nose): the rounded "egg"
+ * three-door, its sides bowed, the round tail and nose.
+ * @param share along the car, 0..1
+ * @returns the half width, 0..1
+ */
+function sharadePlan(share: number): number {
+  const bow = 1 - 0.06 * ((share - 0.5) / 0.5) ** 2;
+  const tail = share < 0.06 ? 0.8 + 0.2 * Math.sqrt(share / 0.06) : 1;
+  const nose = share > 0.9 ? Math.sqrt(1 - 0.65 * ((share - 0.9) / 0.1) ** 2) : 1;
+  return bow * tail * nose;
+}
+
+/**
+ * DYEHATSU SHARADE GTTI (Daihatsu Charade GTti G100, Group A): the round egg-shaped three-door,
+ * white with the works red (the second colour) on its roof and a blue stripe (the third colour),
+ * the small roof spoiler, the bonnet's intercooler scoop, the long lamps, the wide tail-lamp
+ * strip, the pipe under the valance left of centre, mud flaps.
+ * @param spr the painting context
+ */
+function paintSharade(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * sharadePlan(x / (len - 1)));
+  flankStripes(spr, 0.06, 0.9, 2, third);
+  rallyCabin(spr, { rear: 0.07, roof: 0.18, roofEnd: 0.55, screen: 0.65, half: 0.7,
+    roofTrim: true });
+  rearWing(spr, along(0.16), 1, INK);
+  // the bonnet's shut line and its scoop, the long lamps, the grille's slot
+  block(along(0.68), 3, 1, wid - 6, INK);
+  block(along(0.78), mid - 2, 3, 5, INK);
+  for (const y of [2, wid - 7]) block(len - 3, y, 2, 5, HEAD);
+  block(len - 2, mid - 2, 1, 5, MESH);
+  // the wide tail-lamp strip across the hatch, the pipe left of centre
+  block(1, 3, 1, wid - 6, TAIL);
+  block(0, mid - 4, 1, 2, CHR);
+  mudFlaps(spr);
+}
+
+/**
+ * VAXHAUL ADUMB R2 (Opel / Vauxhall Adam R2): the small three-door on its road bumpers and
+ * flared arches, ADAC yellow with the floating black roof (the second colour), the roof's spoiler,
+ * the road car's lamps kept, the black details (the third colour), the centre pipe, mud flaps.
+ * @param spr the painting context
+ */
+function paintAdumb(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * kitPlan(x / (len - 1), 0.9));
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  rallyCabin(spr, { rear: 0.06, roof: 0.14, roofEnd: 0.55, screen: 0.65, half: 0.72,
+    roofTrim: true });
+  rearWing(spr, along(0.12), 2, third);
+  // the bonnet's shut line, the swept lamps, the wide lower grille, the black lip
+  block(along(0.68), 3, 1, wid - 6, INK);
+  for (const y of [2, wid - 6]) block(len - 3, y, 2, 4, HEAD);
+  block(len - 2, 6, 1, wid - 12, MESH);
+  block(len - 1, 2, 1, wid - 4, third);
+  for (const y of [2, wid - 6]) block(0, y, 2, 4, TAIL);
+  block(0, mid - 1, 1, 3, CHR);
+  mudFlaps(spr);
+}
+
+/**
+ * PUGOAT 208 RALLY4 (Peugeot 208 Rally4): the five-door on its flared arches, Peugeot Sport black
+ * with the grey roof (the second colour) and the green-yellow flashes (the third colour), the
+ * roof's tail-edge wing, the bonnet's vents, the three-claw lamps, the wide grille, mud flaps.
+ * @param spr the painting context
+ */
+function paintPugoat208(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * flabiaPlan(x / (len - 1)));
+  block(along(0.04), 2, along(0.9), 1, SHINE);
+  block(along(0.04), wid - 3, along(0.9), 1, SHADE);
+  flankStripes(spr, 0.08, 0.3, 2, third);
+  flankStripes(spr, 0.7, 0.9, 2, third);
+  rallyCabin(spr, { rear: 0.05, roof: 0.13, roofEnd: 0.56, screen: 0.65, half: 0.72,
+    roofTrim: true });
+  rearWing(spr, along(0.1), 2, INK);
+  // the bonnet's shut line and its two vents, the three-claw lamps, the wide grille
+  block(along(0.67), 3, 1, wid - 6, INK);
+  for (const y of [mid - 5, mid + 3]) block(along(0.78), y, 3, 3, MESH);
+  for (const y of [2, wid - 6]) {
+    for (let i = 0; i < 3; i++) block(len - 4 + i, y + i, 1, 2, HEAD);
+  }
+  block(len - 2, 7, 1, wid - 14, MESH);
+  block(len - 1, 1, 1, wid - 2, INK);
+  for (const y of [2, wid - 6]) block(0, y, 2, 4, TAIL);
+  block(0, wid - 9, 1, 2, CHR);
+  mudFlaps(spr);
+}
+
+/**
+ * SUZOOKI SWIFF S1600 (Suzuki Swift S1600, JWRC): the small three-door on its big flares (1.8 m
+ * against the road car's 1.69), Suzuki Sport white with the blue roof and flanks (the second
+ * colour) and a yellow stripe (the third colour), the roof's scoop and spoiler, the bonnet's
+ * vents, the swept lamps, mud flaps.
+ * @param spr the painting context
+ */
+function paintSwiff(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  planBody(spr, (x) => mid * kitPlan(x / (len - 1), 0.82));
+  flankStripes(spr, 0.06, 0.9, 2, trim);
+  flankStripes(spr, 0.3, 0.7, 3, third);
+  rallyCabin(spr, { rear: 0.06, roof: 0.15, roofEnd: 0.55, screen: 0.64, half: 0.68,
+    roofTrim: true });
+  rearWing(spr, along(0.13), 2, trim);
+  block(along(0.45), mid - 2, 3, 5, INK);
+  // the bonnet's shut line and its vents, the swept lamps, the grille, the lip
+  block(along(0.67), 3, 1, wid - 6, INK);
+  for (const y of [mid - 5, mid + 3]) block(along(0.77), y, 3, 3, MESH);
+  for (const y of [2, wid - 6]) block(len - 3, y, 2, 4, HEAD);
+  block(len - 2, mid - 3, 1, 7, MESH);
+  block(len - 1, 2, 1, wid - 4, trim);
+  for (const y of [2, wid - 5]) block(0, y, 2, 3, TAIL);
+  block(0, wid - 8, 1, 2, CHR);
+  mudFlaps(spr);
+}
+
 /** Batch 3's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_6: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
+  ['sixcento-kit', { paint: paintSixcento, bare: true }],
+  ['sharade-gtti', { paint: paintSharade, bare: true }],
+  ['adumb-r2', { paint: paintAdumb, bare: true }],
+  ['pugoat-208r4', { paint: paintPugoat208, bare: true }],
+  ['swiff-s1600', { paint: paintSwiff, bare: true }],
   ['pumah-s1600', { paint: paintPumah, bare: true }],
   ['meggarn-maxi', { paint: paintMeggarn, bare: true }],
   ['coupay-kit', { paint: paintCoupay, bare: true }],

@@ -133,6 +133,11 @@ const REAL_SIZE: Record<string, RealSize> = {
   // 2.41, 62 / 38
   'cinq-gtturbo': { len: 3.66, wid: 1.6, lf: 0.916, lr: 1.494, trackWidth: 1.36 },
   // car batch 3 (rally; newcars4.ts gives the sources and the estimates)
+  'sixcento-kit': { len: 3.337, wid: 1.6, lf: 0.814, lr: 1.386, trackWidth: 1.36 },
+  'sharade-gtti': { len: 3.61, wid: 1.63, lf: 0.842, lr: 1.498, trackWidth: 1.375 },
+  'adumb-r2': { len: 3.698, wid: 1.72, lf: 0.855, lr: 1.456, trackWidth: 1.468 },
+  'pugoat-208r4': { len: 4.055, wid: 1.765, lf: 0.965, lr: 1.575, trackWidth: 1.5 },
+  'swiff-s1600': { len: 3.695, wid: 1.805, lf: 0.908, lr: 1.482, trackWidth: 1.593 },
   'pumah-s1600': { len: 3.984, wid: 1.802, lf: 0.929, lr: 1.517, trackWidth: 1.62 },
   'meggarn-maxi': { len: 3.952, wid: 1.823, lf: 0.939, lr: 1.531, trackWidth: 1.64 },
   'coupay-kit': { len: 4.34, wid: 1.77, lf: 0.94, lr: 1.535, trackWidth: 1.458 },

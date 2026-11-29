@@ -58,6 +58,8 @@ const SIDE_AIR: Record<string, number> = {
   'sierrah-cossie': 0.7,
   'pugoat-205': 0.5,
   'cinq-gtturbo': 0.5,
+  'sixcento-kit': 0.5, 'sharade-gtti': 0.5, 'adumb-r2': 0.5, 'pugoat-208r4': 0.55,
+  'swiff-s1600': 0.5,
   'pumah-s1600': 0.5, 'meggarn-maxi': 0.5, 'coupay-kit': 0.5, 'flabia-r5': 0.55,
   'delta-integrale': 0.55, 'lunchia-037': 0.45,
   // CAR BATCH 4 (the RX Supercars and the RX Lite as the Fiester RX; the S1600s as the kit cars;

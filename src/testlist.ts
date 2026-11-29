@@ -151,6 +151,56 @@ export const TEST_LIST: TestEntry[] = [
       + 'class whose cars clearly differ in pace, or a label cut off.',
   },
   {
+    id: 'sixcento',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Fyat Sixcento Kit (Fiat Seicento Kit Car), RALLY',
+    where: 'Test link + &sixcento=1: TEST MODE, pick it in RALLY / 1L; a stage, VS AI too',
+    try: 'Drive a stage: the tall little 1.1 kit car (~175 km/h), front drive, a close six-speed; '
+      + 'crash it - its own parts come off.',
+    wrong: 'It looks like the Mikra or another car, is far quicker or slower than the Mikra, or '
+      + 'loses wrong parts.',
+  },
+  {
+    id: 'sharade',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Dyehatsu Sharade GTti (Daihatsu Charade GTti, Group A)',
+    where: 'Test link + &sharade=1: TEST MODE, pick it in RALLY / 1L; a stage, VS AI too',
+    try: 'Drive a stage: the one-litre turbo three (~180 km/h), its turbo coming in late; crash '
+      + 'it - its own parts come off.',
+    wrong: 'It looks like the Mikra or another car, is far quicker or slower than the Mikra, or '
+      + 'loses wrong parts.',
+  },
+  {
+    id: 'adumb',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Vaxhaul Adumb R2 (Opel / Vauxhall Adam R2), RALLY',
+    where: 'Test link + &adumb=1: TEST MODE, pick it in RALLY / 2L; a stage, VS AI too',
+    try: 'Drive a stage: the 1.6 R2 car (~190 km/h), front drive, a five-speed sequential; crash '
+      + 'it - its own parts come off.',
+    wrong: 'It looks like the Coarsa or another car, is far quicker or slower than the 208 Rally4, '
+      + 'or loses wrong parts.',
+  },
+  {
+    id: 'pugoat208',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Pugoat 208 Rally4 (Peugeot 208 Rally4), RALLY',
+    where: 'Test link + &pugoat208=1: TEST MODE, pick it in RALLY / 2L; a stage, VS AI too',
+    try: 'Drive a stage: the 1.2 turbo Rally4 car (~190 km/h), strong low down; crash it - its own '
+      + 'parts come off.',
+    wrong: 'It looks like the Pugoat 106 / 205 or another car, is far quicker or slower than the '
+      + 'Adam R2, or loses wrong parts.',
+  },
+  {
+    id: 'swiff',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Suzooki Swiff S1600 (Suzuki Swift S1600), RALLY',
+    where: 'Test link + &swiff=1: TEST MODE, pick it in RALLY / 2L; a stage, VS AI too',
+    try: 'Drive a stage: the screaming 1.6 S1600 car on its wide flares (~195 km/h), a close '
+      + 'six-speed; crash it - its own parts come off.',
+    wrong: 'It looks like another car, is far quicker or slower than the Puma S1600, or loses '
+      + 'wrong parts.',
+  },
+  {
     id: 'pumah',
     added: '2026-11-29',
     name: 'Car batch 3: the Fjord Pumah S1600 (Ford Puma S1600), RALLY',

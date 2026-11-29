@@ -69,6 +69,11 @@ const SHAPES: Record<string, RollShape> = {
   'sierrah-cossie': { round: 0.5, side: 0.75 },   // Sierrah: a round three-door, a big wing
   'pugoat-205': { round: 0.55, side: 0.8 },   // Pugoat 205: a small, light hatch
   'cinq-gtturbo': { round: 0.55, side: 0.8 },   // Cinq: a small, light, boxy hatch
+  'sixcento-kit': { round: 0.45, side: 0.85 },   // Seicento: a tall narrow box on its flares
+  'sharade-gtti': { round: 0.8, side: 0.85 },   // Charade: the egg, rolls like a ball
+  'adumb-r2': { round: 0.55, side: 0.75 },   // Adam R2: a small tall hatch on its arches
+  'pugoat-208r4': { round: 0.5, side: 0.7 },   // 208 Rally4: a five-door hatch on its arches
+  'swiff-s1600': { round: 0.6, side: 0.6 },   // Swift S1600: a small hatch on wide flares
   'pumah-s1600': { round: 0.6, side: 0.6 },   // Puma S1600: a round coupe on wide arches
   'meggarn-maxi': { round: 0.6, side: 0.6 },   // Megane Maxi: a round coupe on wide arches
   'coupay-kit': { round: 0.55, side: 0.6 },   // Coupe Kit: a low fastback on wide arches

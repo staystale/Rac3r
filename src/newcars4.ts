@@ -8,6 +8,133 @@ import { FIX } from './core/fixes.ts';
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
+// Fiat Seicento Kit Car (Sporting / Abarth, Group A, FIA homologations 5593 / 5595, 1998-2001;
+// fiatforum, cars-data, rallycarsforsale): the FIRE four across the front, bored to ~1,146 cc on
+// four throttle bodies, 95 kW (128 bhp) at 7,800, a six-speed with an LSD, FWD, ~810 kg; the road
+// car 3,337 x 1,508 mm, wheelbase 2,200. The homologation forms are scans not read. EST: the
+// torque (135 Nm, a rebuild's dyno, at 6,000-6,500), the 8,500 limit, the kit's width on its
+// flares (1.6 m) and track (1.36), 175/65 R14, Cd 0.38 x 1.75 m^2, 63 / 37, the CG, the grip and
+// springs (the Saxo kit car's, softer); no aids. DERIVED: the six ratios (the Saxo kit car's,
+// the class's typical) and the final drive for the kit car's ~175 km/h (tools/carstats.mjs).
+// MEASURED (tools/carstats.mjs): 174 km/h, 0-100 7.8 s.
+const SIXCENTO: RosterRow = {
+  id: 'sixcento-kit', name: 'Fyat Sixcento Kit', kind: 'sixcento', cls: 'rally', sub: '1L',
+  rimIn: 14,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.16, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 810, lf: 0.814, lr: 1.386, len: 3.337, wid: 1.6, trackWidth: 1.36,
+  tyreWidth: 0.175, wheelR: tyreR(175, 65, 14),
+  drive: 1.0, brakeBiasF: 0.65, caF: 88000, caR: 82000, mu: 1.38,
+  curve: realCurve({ idle: 1100, low: 0.45, nm: 135, nmFrom: 6000, nmTo: 6500,
+    kw: 95, kwAt: 7800, redline: 8500 }),
+  redline: 8500, upshiftRpm: 8200, downshiftRpm: 5000, idleRpm: 1100,
+  gears: [3.0, 2.2, 1.75, 1.45, 1.22, 1.05], finalDrive: 5.1, dragC: dragOf(0.38, 1.75),
+  susF: 1.15, susZ: 0.44,
+  // Abarth yellow, a black roof (the second colour), red details (the third)
+  paint: '#f2c81e', trim: '#16181d', glass: '#2a2f38', rim: '#f0f0ea',
+};
+
+// Daihatsu Charade GTti (G100), Group A (FIA homologation 5344, 1988-96; class wins 1991-92, the
+// 1993 Safari's 5th-7th; ultimatespecs, cars-data, Motor Sport 06/1989): the CB80 993 cc three
+// across the front, turbo and intercooler; the road car 74 kW (101 PS) at 6,500, 130 Nm at 3,500,
+// red line from 7,500, 800-844 kg, 3,610 x 1,615 mm, wheelbase 2,340, tracks 1,385 / 1,365, 185
+// km/h, 0-100 8.2-9.1 s. The rally power not found, the form 5344 a scan not read. EST: 90 kW
+// (~120 hp, the research's 115-125) at 6,500, 150 Nm at 4,000-5,000, the 7,500 limit, 840 kg, 1.63
+// m wide, 175/65 R14, Cd 0.35 x 1.8 m^2, 64 / 36, the CG, the turbo's spool (no anti-lag), the
+// grip and springs; no aids. DERIVED: the five ratios (the Mikra R1's, its class's sister car) and
+// the final drive for ~180 km/h (tools/carstats.mjs).
+// MEASURED (tools/carstats.mjs): 179 km/h, 0-100 8.0 s.
+const SHARADE: RosterRow = {
+  id: 'sharade-gtti', name: 'Dyehatsu Sharade GTti', kind: 'sharade', cls: 'rally', sub: '1L',
+  rimIn: 14,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.17, cyl: 3,
+  aids: { abs: false, tcs: false },
+  mass: 840, lf: 0.842, lr: 1.498, len: 3.61, wid: 1.63, trackWidth: 1.375,
+  tyreWidth: 0.175, wheelR: tyreR(175, 65, 14),
+  drive: 1.0, brakeBiasF: 0.65, caF: 88000, caR: 84000, mu: 1.34,
+  curve: realCurve({ idle: 950, low: 0.45, nm: 150, nmFrom: 4000, nmTo: 5000,
+    kw: 90, kwAt: 6500, redline: 7500 }),
+  redline: 7500, upshiftRpm: 7200, downshiftRpm: 3500, idleRpm: 950,
+  gears: [3.5, 2.1, 1.5, 1.15, 0.92], finalDrive: 5.0, dragC: dragOf(0.35, 1.8),
+  susF: 1.1, susZ: 0.45,
+  // white, the works cars' red (the second colour) and blue (the third)
+  paint: '#f0f0ea', trim: '#c8342a', glass: '#2a2f38', rim: '#f0f0ea',
+};
+
+// Opel / Vauxhall Adam R2 (opelpost, Opel press, autorai, auto-data): the 1.6 16v (A16XER-based)
+// across the front, 140 kW (190 PS) at 7,750, 190 Nm at 6,200, a five-speed Sadev sequential and
+// an LSD, FWD, 1,030 kg (the R2 minimum); the road Adam 3,698 x 1,720 mm, wheelbase 2,311, tracks
+// 1,472 / 1,464; 15 in gravel rims. Conflicting: 136-140 kW (140, the maker's). EST: the 8,500
+// limit, the torque's band, 195/65 R15, Cd 0.36 x 1.95 m^2, 63 / 37, the CG, the grip and
+// springs; no aids. DERIVED: the five ratios (an R2's typical spread) and the final drive for the
+// R2's ~190 km/h (tools/carstats.mjs).
+// MEASURED (tools/carstats.mjs): 188 km/h, 0-100 6.5 s.
+const ADUMB: RosterRow = {
+  id: 'adumb-r2', name: 'Vaxhaul Adumb R2', kind: 'adumb', cls: 'rally', sub: '2L',
+  rimIn: 15,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.17, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 1030, lf: 0.855, lr: 1.456, len: 3.698, wid: 1.72, trackWidth: 1.468,
+  tyreWidth: 0.195, wheelR: tyreR(195, 65, 15),
+  drive: 1.0, brakeBiasF: 0.65, caF: 95000, caR: 88000, mu: 1.4,
+  curve: realCurve({ idle: 1200, low: 0.5, nm: 190, nmFrom: 5500, nmTo: 6200,
+    kw: 140, kwAt: 7750, redline: 8500 }),
+  redline: 8500, upshiftRpm: 8200, downshiftRpm: 4800, idleRpm: 1200,
+  gears: [3.0, 2.15, 1.65, 1.33, 1.1], finalDrive: 4.9, dragC: dragOf(0.36, 1.95),
+  susF: 1.15, susZ: 0.44,
+  // ADAC yellow, a black roof (the second colour) and black details (the third)
+  paint: '#f2c81e', trim: '#16181d', glass: '#2a2f38', rim: '#16181d',
+};
+
+// Peugeot 208 Rally4 (Stellantis, RallySport Magazine): the 1,199 cc PureTech three, turbo,
+// across the front, 153 kW (208 hp) at 5,450, 290 Nm at 3,000, a five-speed Sadev sequential and
+// an LSD, FWD, 1,080 kg (the minimum), the road 208 II's 4,055 x 1,745-1,765 mm, wheelbase 2,540,
+// tracks 1,500; gravel 17/65-15 on 6x15. Conflicting: 153-156 kW (153). EST: the 6,800 limit, the
+// torque's band (3,000-4,500), 175/70 R15 (its ~625 mm), Cd 0.36 x 2.0 m^2, 62 / 38, the CG, the
+// turbo's spool (no anti-lag), the grip and springs; no aids. DERIVED: the five ratios (the
+// Adam R2's) and the final drive for ~190 km/h (tools/carstats.mjs).
+// MEASURED (tools/carstats.mjs): 189 km/h, 0-100 5.8 s.
+const PUGOAT208: RosterRow = {
+  id: 'pugoat-208r4', name: 'Pugoat 208 Rally4', kind: 'pugoat208', cls: 'rally', sub: '2L',
+  rimIn: 15,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.17, cyl: 3,
+  aids: { abs: false, tcs: false },
+  mass: 1080, lf: 0.965, lr: 1.575, len: 4.055, wid: 1.765, trackWidth: 1.5,
+  tyreWidth: 0.175, wheelR: tyreR(175, 70, 15),
+  drive: 1.0, brakeBiasF: 0.65, caF: 100000, caR: 92000, mu: 1.42,
+  curve: realCurve({ idle: 1100, low: 0.6, nm: 290, nmFrom: 3000, nmTo: 4500,
+    kw: 153, kwAt: 5450, redline: 6800 }),
+  redline: 6800, upshiftRpm: 6500, downshiftRpm: 3000, idleRpm: 1100,
+  gears: [3.0, 2.15, 1.65, 1.33, 1.1], finalDrive: 3.85, dragC: dragOf(0.36, 2.0),
+  susF: 1.15, susZ: 0.44,
+  // Peugeot Sport: black, a dark grey roof (the second colour), the green-yellow (the third)
+  paint: '#1c1d22', trim: '#5a5f68', glass: '#2a2f38', rim: '#16181d',
+};
+
+// Suzuki Swift S1600, JWRC (suzuki-cup.at): the 1,598.5 cc 16v four across the front (81.0 x 77.5,
+// 12.9:1), 160 kW (218 hp) at 8,750, 186 Nm at 7,250, a six-speed sequential, FWD, 1,000 kg
+// without crew and fuel, 3,695 x 1,805 mm, wheelbase 2,390, tracks 1,596 / 1,590, gravel 195/70
+// R15 on 15x6. EST: the 9,300 limit, the torque's band, Cd 0.38 x 1.9 m^2, 62 / 38, the CG, the
+// grip and springs (the Saxo kit car's); no aids. DERIVED: the six ratios (the Saxo kit car's, the
+// class's typical) and the final drive for the S1600's ~195 km/h (tools/carstats.mjs).
+// MEASURED (tools/carstats.mjs): 194 km/h, 0-100 6.2 s.
+const SWIFF: RosterRow = {
+  id: 'swiff-s1600', name: 'Suzooki Swiff S1600', kind: 'swiff', cls: 'rally', sub: '2L',
+  rimIn: 15,   // its real rim, inches (what tyres fit)
+  cg: 0.48, rideH: 0.16, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 1000, lf: 0.908, lr: 1.482, len: 3.695, wid: 1.805, trackWidth: 1.593,
+  tyreWidth: 0.195, wheelR: tyreR(195, 70, 15),
+  drive: 1.0, brakeBiasF: 0.65, caF: 100000, caR: 90000, mu: 1.43,
+  curve: realCurve({ idle: 1300, low: 0.45, nm: 186, nmFrom: 6500, nmTo: 7250,
+    kw: 160, kwAt: 8750, redline: 9300 }),
+  redline: 9300, upshiftRpm: 9000, downshiftRpm: 5500, idleRpm: 1300,
+  gears: [3.0, 2.2, 1.75, 1.45, 1.22, 1.05], finalDrive: 5.6, dragC: dragOf(0.38, 1.9),
+  susF: 1.15, susZ: 0.44,
+  // Suzuki Sport: white, blue on the roof and flanks (the second colour), yellow (the third)
+  paint: '#f0f0ea', trim: '#1d3f9a', glass: '#2a2f38', rim: '#f0f0ea',
+};
+
 // Ford Puma S1600 (2000-02; racing-puma.co.uk, tech-racingcars): the 1596 cc Zetec-SE 16v across
 // the front, 149 kW (200 bhp) at 9,000, a six-speed Hewland sequential, FWD with a viscous LSD,
 // 3,984 x 1,802 mm, wheelbase 2,446. Conflicting: the weight (880 kg one sheet, 900-950 another,
@@ -166,6 +293,9 @@ const L037: RosterRow = {
 
 /** Batch 3's cars in the roster, each behind its own switch, in the list's order. */
 export const BATCH3_CARS: RosterRow[] = [
+  ...(FIX.sixcento ? [SIXCENTO] : []), ...(FIX.sharade ? [SHARADE] : []),
+  ...(FIX.adumb ? [ADUMB] : []), ...(FIX.pugoat208 ? [PUGOAT208] : []),
+  ...(FIX.swiff ? [SWIFF] : []),
   ...(FIX.pumah ? [PUMAH] : []), ...(FIX.meggarn ? [MEGGARN] : []),
   ...(FIX.coupay ? [COUPAY] : []), ...(FIX.flabia ? [FLABIA] : []),
   ...(FIX.delta ? [DELTA] : []), ...(FIX.lunchia037 ? [L037] : []),

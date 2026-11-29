@@ -114,4 +114,12 @@ export const FIX = {
   folk240: atLoad('folk240'),
   folk900: atLoad('folk900'),
   folk740: atLoad('folk740'),
+  // CAR BATCH 3, RALLY, half 1 (newcars4.ts): the Fyat Sixcento Kit (Fiat Seicento Kit Car), the
+  // Dyehatsu Sharade GTti (Daihatsu Charade GTti, Group A), the Vaxhaul Adumb R2 (Opel Adam R2),
+  // the Pugoat 208 Rally4 (Peugeot 208 Rally4), the Suzooki Swiff S1600 (Suzuki Swift S1600)
+  sixcento: atLoad('sixcento'),
+  sharade: atLoad('sharade'),
+  adumb: atLoad('adumb'),
+  pugoat208: atLoad('pugoat208'),
+  swiff: atLoad('swiff'),
 };

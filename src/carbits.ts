@@ -219,6 +219,11 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'cinq-gtturbo': { doors: TWO_DOORS, mirrors: { at: 0.64, rim: true, col: 'black' } },
   // car batch 3 (rally): the Puma's, the Megane coupe's, the Coupe's and the 037's two doors, the
   // Fabia's and the Delta's five-door bodies; their mirrors in the paint
+  'sixcento-kit': { doors: TWO_DOORS, mirrors: { at: 0.66, rim: true, col: 'paint' } },
+  'sharade-gtti': { doors: TWO_DOORS, mirrors: { at: 0.63, rim: true, col: 'paint' } },
+  'adumb-r2': { doors: TWO_DOORS, mirrors: { at: 0.63, rim: true, col: 'paint' } },
+  'pugoat-208r4': { doors: FOUR_DOORS, mirrors: { at: 0.63, rim: true, col: 'paint' } },
+  'swiff-s1600': { doors: TWO_DOORS, mirrors: { at: 0.62, rim: true, col: 'paint' } },
   'pumah-s1600': { doors: TWO_DOORS, mirrors: { at: 0.61, rim: true, col: 'paint' } },
   'meggarn-maxi': { doors: TWO_DOORS, mirrors: { at: 0.59, rim: true, col: 'paint' } },
   'coupay-kit': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'paint' } },
@@ -281,7 +286,8 @@ const BOLTED_REAR_WINGS = new Set(['scanyah-trailer', 'porch-gt3r', 'bmv-m4gt3',
   'cleo-cup', 'saxo-kit', 'kit-2l', 'rx-super', 'rally-4x4', 'drift-s13', 'naffcar', 'ts010',
   'rebelion-r13', 'defunder-110', 'seven-420r', 'effing-tt', 'tractor', 'bmv-e36peak',
   // car batch 3's bolt-on arches and composite panels (the Delta's are steel: welded)
-  'pumah-s1600', 'meggarn-maxi', 'coupay-kit', 'flabia-r5', 'lunchia-037',
+  'pumah-s1600', 'meggarn-maxi', 'coupay-kit', 'flabia-r5', 'lunchia-037', 'sixcento-kit',
+  'adumb-r2', 'pugoat-208r4', 'swiff-s1600',
   // car batch 4's (the RX cars' composite panels and flares; the folkrace cars' are steel)
   'ordi-s1rx', 'citrone-ds3rx', 'volvoh-c30rx', 'olsbugs-rxlite', 'citrone-c2s16', 'larder-kalina',
   'fyat-puntos16']);
@@ -512,6 +518,16 @@ export const CAR_BITS: Record<string, CarBits> = {
   // Cinq GT Turbo: one pipe on the right (EST), the tailgate, the turbo 1.4 across the front (FWD)
   // car batch 3 (rally): one side or tail pipe each, the four across the front (the 037's along
   // the car behind the seats, under its rear clamshell); the Fabia's and the Delta's tailgates
+  'sixcento-kit': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'sharade-gtti': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 3, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'adumb-r2': { pipes: 1, pipesAt: 'centre', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'pugoat-208r4': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 3, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'swiff-s1600': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   'pumah-s1600': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   'meggarn-maxi': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',

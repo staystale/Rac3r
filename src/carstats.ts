@@ -643,6 +643,21 @@ export const CAR_STATS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs cinq-gtturbo with CINQ=1; zeperfs 201 km/h, 8.0 s)
   "cinq-gtturbo": { "topKph": 198, "zeroTo100": 7.8, "brake100": 47.9,
     "gripG": 0.97, "massKg": 830, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs sixcento-kit with SIXCENTO=1; no published rally figures)
+  "sixcento-kit": { "topKph": 174, "zeroTo100": 7.8, "brake100": 39.2,
+    "gripG": 1.31, "massKg": 810, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs sharade-gtti with SHARADE=1; no published rally figures)
+  "sharade-gtti": { "topKph": 179, "zeroTo100": 8, "brake100": 38.6,
+    "gripG": 1.27, "massKg": 840, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs adumb-r2 with ADUMB=1; no published figures)
+  "adumb-r2": { "topKph": 188, "zeroTo100": 6.5, "brake100": 36.8,
+    "gripG": 1.29, "massKg": 1030, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs pugoat-208r4 with PUGOAT208=1; no published figures)
+  "pugoat-208r4": { "topKph": 189, "zeroTo100": 5.8, "brake100": 35.2,
+    "gripG": 1.31, "massKg": 1080, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs swiff-s1600 with SWIFF=1; no published figures)
+  "swiff-s1600": { "topKph": 194, "zeroTo100": 6.2, "brake100": 37.1,
+    "gripG": 1.33, "massKg": 1000, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs pumah-s1600 with PUMAH=1; no published top or 0-100)
   "pumah-s1600": { "topKph": 199, "zeroTo100": 6.3, "brake100": 37,
     "gripG": 1.32, "massKg": 980, "drive": "FWD", "aids": { "abs": false, "tcs": false } },

@@ -72,6 +72,9 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'sierrah-cossie': { third: '#16181d' },
   'pugoat-205': { third: '#c8102e' },
   'cinq-gtturbo': { third: '#c8102e' },
+  'sixcento-kit': { third: '#c8342a' }, 'sharade-gtti': { third: '#1d3f9a' },
+  'adumb-r2': { third: '#16181d' }, 'pugoat-208r4': { third: '#c8e04a' },
+  'swiff-s1600': { third: '#f2c81e' },
   'pumah-s1600': { third: '#16181d' }, 'meggarn-maxi': { third: '#f0f0ea' },
   'coupay-kit': { third: '#2f9e44' }, 'flabia-r5': { third: '#16181d' },
   'delta-integrale': { third: '#c8342a' }, 'lunchia-037': { third: '#c8342a' },
@@ -162,6 +165,11 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'sierrah-cossie': { wF: 0.205, wR: 0.205, dia: 0.586, rim: 0.381 },   // 205/50 R15
   'pugoat-205': { wF: 0.185, wR: 0.185, dia: 0.585, rim: 0.381 },   // 185/55 R15
   'cinq-gtturbo': { wF: 0.195, wR: 0.195, dia: 0.545, rim: 0.33 },   // 195/55 R13
+  'sixcento-kit': { wF: 0.175, wR: 0.175, dia: 0.584, rim: 0.356 },   // EST 175/65 R14
+  'sharade-gtti': { wF: 0.175, wR: 0.175, dia: 0.584, rim: 0.356 },   // EST 175/65 R14
+  'adumb-r2': { wF: 0.195, wR: 0.195, dia: 0.634, rim: 0.381 },   // EST 195/65 R15 gravel
+  'pugoat-208r4': { wF: 0.175, wR: 0.175, dia: 0.626, rim: 0.381 },   // 17/65-15 gravel
+  'swiff-s1600': { wF: 0.195, wR: 0.195, dia: 0.654, rim: 0.381 },   // 195/70 R15 gravel
   'pumah-s1600': { wF: 0.195, wR: 0.195, dia: 0.634, rim: 0.381 },   // EST 195/65 R15 gravel
   'meggarn-maxi': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
   'coupay-kit': { wF: 0.205, wR: 0.205, dia: 0.627, rim: 0.381 },   // EST 205/60 R15 gravel

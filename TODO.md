@@ -57,10 +57,15 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   Puma 199 km/h, 0-100 6.3 s; Megane 240, 4.7 (published 240); Coupe 212, 5.0; Fabia 199, 3.9
   (~200); Delta 229, 3.6 (its sourced ratios); 037 177, 3.8 (~175, lanciarally037.com's ratios).
   partcheck, tyrecheck all OK; newcar.mjs --no-browser (aifieldcheck Thruston and Sweaty Lamb, 6
-  AI, 3 laps): no put-backs, 0-3 incidents. HALF 1 next: ?sixcento, ?sharade, ?adumb, ?pugoat208,
-  ?swiff. CLASSES (?classes2, src/carclass.ts, each car in only while its switch is on): Kit car
-  1.5-1.6 L (Saxo, Puma), Kit car 2.0 L (306 Maxi, Megane, Coupe), a new 4WD turbo (Fabia, Delta),
-  Group B (Kwattro, 037); classcheck and classcheck --grid clean, on and off.
+  AI, 3 laps): no put-backs, 0-3 incidents. HALF 1 BUILT: ?sixcento (Fiat Seicento Kit Car), ?sharade
+  (Daihatsu Charade GTti, Group A; its rally power not found: 90 kW EST), ?adumb (Opel Adam R2),
+  ?pugoat208 (Peugeot 208 Rally4), ?swiff (Suzuki Swift S1600); no gear ratios found for any - the
+  class's typical sets and finals DERIVED to its top: Seicento 174 km/h, 0-100 7.8 s; Charade 179,
+  8.0; Adam 188, 6.5; 208 189, 5.8; Swift 194, 6.2. CLASSES (?classes2, src/carclass.ts, each car in
+  only while its switch is on): Rally up to 1.2 L (Mikra, Seicento, Charade), Kit car 1.5-1.6 L
+  (Saxo, Puma, Swift), Kit car 2.0 L (306 Maxi, Megane, Coupe), a new Rally4 / R2 (Adam, 208), a new
+  4WD turbo (Fabia, Delta), Group B (Kwattro, 037); classcheck and classcheck --grid clean, on (78
+  cars) and off (67).
 - AI ON A PIT STOP PUT BACK (owner 11-29: "Ai stopping for pit stops seem to reset where they stop n
   it seems like they are stuck"; keep the stuck checks for a real crash in the lane): ?pitstuck -
   on its visit to the pit lane (driving the lane's branch and on the lane itself, turn-in to the

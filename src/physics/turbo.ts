@@ -57,6 +57,9 @@ export const TURBO: Record<string, TurboSpec> = {
   // car batch 3: the Fabia R5's restricted turbo and the Delta Integrale's Garrett, both with
   // anti-lag (EST)
   'flabia-r5': { spoolS: 0.4, naShare: 0.55, antiLag: true },
+  // the Charade GTti's small turbo three and the 208 Rally4's PureTech (no anti-lag: EST)
+  'sharade-gtti': { spoolS: 0.8, naShare: 0.5 },
+  'pugoat-208r4': { spoolS: 0.5, naShare: 0.55 },
   'delta-integrale': { spoolS: 0.6, naShare: 0.45, antiLag: true },
   // CAR BATCH 4: the RX Supercars' restricted 2.0 turbos on anti-lag (as the Fiester RX's)
   'ordi-s1rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
