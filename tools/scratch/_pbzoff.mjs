@@ -4,11 +4,18 @@
 // (m), its speed then, how far out it got, how long it was off, the ground it left onto, and the
 // racing line's own offset and the road's radius there - grouped by 50 m of lap.
 // node tools/scratch/_pbzoff.mjs [level] [car] [difficulty 0-4] [seeds] [laps]
+// env MARGIN=m: the level's loose-ground margin set to m before its line is built (measuring the
+// one-rule proposal on any level: Level.looseLineMargin, ai/line.ts looseLimits); SUMMARY=1: one
+// line - off s, excursions, near-bale excursions (bale / tyre within 1.5 m), the mean lap time
 import * as L from '../../src/lab.ts';
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS as DT } from '../../src/vehicle.ts';
 import { createAIDriver } from '../../src/ai/circuit.ts';
 import { aiTraits } from '../../src/ai/traits.ts';
 import { aiPaths } from '../../src/ai/line.ts';
+import { addStageLevels } from '../../src/stagegen.ts';
+
+// (the set and generated rally stages, as the game adds them)
+addStageLevels();
 
 const [level = 'pembreezyrx', carId = 'rx-super', diffArg = '2', seedsArg = '1,2,3,4,5',
   lapsArg = '5'] = process.argv.slice(2);
@@ -27,6 +34,7 @@ function lineDist(pts, x, y) {
 }
 
 L.setLevel(level);
+if (process.env.MARGIN) L.LEVEL.looseLineMargin = +process.env.MARGIN;
 const sub = L.LEVEL.subtrack, half = sub.width / 2, total = sub.totalDist, paths = aiPaths(L.LEVEL);
 // (the joker loop: the level's wide lane - a rallycross venue's joker, world/venuejoker.ts)
 const joker = L.LEVEL.joker ? (L.LEVEL.lanes || []).find((lane) => lane.width >= 9)?.pts : null;
@@ -42,9 +50,10 @@ const radiusAt = (dist) => {
 const episodes = [];
 // the loose objects a car leaving the road meets: bales and tyre stacks
 const bales = (L.LEVEL.cones || []).filter((cone) => cone.kind === 'bale' || cone.kind === 'tyrestack');
-let offTotal = 0, timeTotal = 0;
+let offTotal = 0, timeTotal = 0, lapsDone = 0, lapTimeSum = 0;
 for (const seed of seeds) {
   L.setLevel(level); L.clearWear();
+  if (process.env.MARGIN) L.LEVEL.looseLineMargin = +process.env.MARGIN;
   const spawn = L.LEVEL.spawn, car = makeCar(carId);
   reset(car, spawn.x, spawn.y, spawn.heading);
   const driver = createAIDriver(L.LEVEL, aiTraits(+diffArg, 0, 1, seed));
@@ -84,8 +93,19 @@ for (const seed of seeds) {
     }
     if (prog >= total * laps) break;
   }
+  if (prog >= total * laps) {
+    lapsDone += laps;
+    lapTimeSum += time;
+  }
   if (ep) episodes.push(ep);
   timeTotal += time;
+}
+if (process.env.SUMMARY) {
+  console.log(JSON.stringify({ level, margin: process.env.MARGIN || 'level', off: +offTotal.toFixed(1),
+    exc: episodes.length, nearBale: episodes.filter((ep) => ep.bale < 1.5).length,
+    lap: lapsDone ? +(lapTimeSum / lapsDone).toFixed(2) : null, runs: seeds.length,
+    finished: lapsDone / laps }));
+  process.exit(0);
 }
 console.log(`${level} ${carId} difficulty ${diffArg} seeds ${seedsArg} x ${laps} laps: off ${
   offTotal.toFixed(1)} s of ${timeTotal.toFixed(0)} s, ${episodes.length} excursions`);
