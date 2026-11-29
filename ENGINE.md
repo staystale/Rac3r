@@ -72,6 +72,14 @@ frame wait: `tools/phonereport.mjs` leaves that frame and the next out of the me
 all / slow / p95 medians per column plus the fences. `tools/scratch/_gpustat.mjs` runs the
 highway at the phone's size on a desktop (conditions `day;night;rain`, `/skip=` layers).
 
+THE PHONE REPORT'S PAGE ERRORS (always with `?report=1`; nothing runs without it). `ui/pageerrors.ts`
+listens for uncaught errors and unhandled rejections: one entry per distinct message (300
+characters) with its count, kind, level, first and last time (ms since the page opened) and stack
+(6 lines, 600 characters); at most 20 kinds, the rest only counted (`overflow`). A post carries the
+kinds that came since the last one (`errors`), and a new kind posts at once - after a throw every
+frame no frame is recorded to carry it. `tools/phonereport.mjs` prints them per session last
+(PAGE ERRORS). `tools/scratch/_reporterrors.mjs` proves it in the real game.
+
 A frame's game time is whole display refreshes (`game/pacing.ts`, the learned refresh); a frame
 stamped before the last one, or 250 ms or more after it, is taken as it is - the first can be
 stamped before `main.ts` took `performance.now()`, so its time was NEGATIVE: the menu race's demo
