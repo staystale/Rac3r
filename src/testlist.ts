@@ -24,6 +24,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'wetting the track; the snow and ice of the Test Track not melting.',
   },
   {
+    id: 'hillflat',
+    added: '2026-11-29',
+    name: 'Climbing highway: no stutter - the ground beside the road level across, rising with it',
+    where: 'Test link + &hillgrade=1&hillflat=1: HIGHWAY free drive, at top speed, any road',
+    try: 'Drive flat out for several minutes; leave the road into the fields now and then.',
+    wrong: 'A stutter every 10 s or so, a step, wall or cliff in the ground beside the road, or '
+      + 'the car stopping dead off the road.',
+  },
+  {
     id: 'climbends',
     added: '2026-11-29',
     name: 'Hill climbs: the road runs on 1.5 km past the finish and behind the start',

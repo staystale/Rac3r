@@ -83,6 +83,10 @@ export const FIX = {
   // an event's start only where the level has such areas - full coats it did not have melted on a
   // warm track and soaked it (world/coverfield.ts fillAreas)
   drycoats: atLoad('drycoats'),
+  // THE CLIMBING HIGHWAY'S GROUND FLAT ACROSS (owner 11-29: "Yes ? No stutter"): under ?hillgrade
+  // the ground off the road is the road's rise at its nearest point (highway/hillflat.ts), not the
+  // hill climbs' hillside - its laying was a 53-66 ms frame every ~10 s on the phone
+  hillflat: atLoad('hillflat'),
   // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
   shelsley: atLoad('shelsley'),
   // THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a

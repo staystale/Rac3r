@@ -326,6 +326,19 @@ before the traffic is read (`ai/trafficSpawn.ts mendBroken`: back where it was a
 `car._p`, on its wheels at its road speed, as the player's reset; parked - the off-screen respawn -
 only with no sound pose). `tools/scratch/_freezenan.mjs` puts NaN in a traffic car in the real game.
 
+THE CLIMBING HIGHWAY'S GROUND FLAT ACROSS (under test, `FIX.hillflat`, with ?hillgrade). The hill
+climbs' hillside laid each road point into ~2000 cells (~1.9 ms a point on the laptop; ~21 points
+a second at top speed: a 53-66 ms frame every ~10 s on the phone). `highway/hillflat.ts hillFlatOf`
+instead: the road window's points in a 75 m grid, built again when the window moves; a ground point
+off the road takes the road distance of the points within 150 m, each weighted (1 - d / 150)^2 -
+beside a straight road its own road distance (level across), inside a bend a blend of the
+stretches near it, never a step; past every point's 150 m the nearest point's. Read at the corners
+of an 8 m grid, kept in 16 x 16 blocks and blended between them; a block is read again only when
+the window drops or adds a point within 150 m of it (the window adds ~1100 m ahead, drops ~450 m
+behind). Eased from the road lookup's own rise over 8 m past the edge (its nearest segment is not
+always the nearest near its reach: a 1.9 m step without). The hill climbs keep `hillClimbOf`.
+`tools/scratch/_hillflat.mjs` (cost, NaN, steps) and `_hillflatbench.mjs` (the browser at CPU x4).
+
 A STOPPED OR MUCH SLOWER CAR IN THE WAY (since 11-15, passed;
 `ai/stopDodge.ts`). A car ahead HALTED (`driverTraffic.ts haltedAhead`: under 3 m/s, or slower than
 max(5 m/s, half my speed) AND under half the racing speed where it is - my plan there; not coming

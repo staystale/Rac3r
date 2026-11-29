@@ -6,6 +6,7 @@
 // constant HILL_GRADE, to measure the engine piece alone (tools/scratch/_hillgrade.mjs).
 import { FIX } from '../core/fixes.ts';
 import { hillClimbOf, type HillRoad } from './hillground.ts';
+import { hillFlatOf } from './hillflat.ts';
 
 // the climb's rise per m along the road (Pikes Peak's average: 1,440 m in 19.99 km)
 export const HILL_GRADE = 0.07;
@@ -18,7 +19,8 @@ const LAY_AHEAD_M = 300;
  * (~10-30 m beyond the road's edge) the ground is asked for with no road distance (NaN): the
  * grade alone gave NaN there - 85 % of the ground round the car (MEASURED, 800 m square), and a
  * car reaching it (steepground.ts) went NaN. So the climb is the hill climbs' hillside and far
- * ground (highway/hillground.ts hillClimbOf, as SPIKES PEAK's), eased in from the road's rise.
+ * ground (highway/hillground.ts hillClimbOf, as SPIKES PEAK's), eased in from the road's rise;
+ * ?hillflat: the road's rise at its nearest point, level across (highway/hillflat.ts - no laying).
  * @param level the endless road's level
  * @returns the climb (m risen at a road distance, a ground point, m out past the edge), or
  *   undefined
@@ -26,5 +28,6 @@ const LAY_AHEAD_M = 300;
 export function climbOf(level: HillRoad):
   ((dist: number, x: number, y: number, outM: number) => number) | undefined {
   if (!FIX.hillgrade) return undefined;
-  return hillClimbOf(level, (dist: number) => HILL_GRADE * dist, LAY_AHEAD_M);
+  const riseAt = (dist: number) => HILL_GRADE * dist;
+  return FIX.hillflat ? hillFlatOf(level, riseAt) : hillClimbOf(level, riseAt, LAY_AHEAD_M);
 }

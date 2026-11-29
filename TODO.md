@@ -48,6 +48,9 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 - DRY DAYS STAY DRY (owner 11-29: "yes" to fixing it): ?drycoats - the level-area coats (snow,
   ice, packed snow) filled at an event's start only where the level has them; full coats it did not
   have melted on a warm track and soaked every dry track in ~5 min. Built; measuring.
+- THE CLIMBING HIGHWAY'S STUTTER (owner's phone 11-29: a 53-66 ms frame every ~10 s under
+  ?hillgrade; option B, owner: "Yes ? No stutter"): ?hillflat - the ground beside the road level
+  across at the road's rise (highway/hillflat.ts), not the hill climbs' hillside. Built; measuring.
 - THE HIGHWAY FREEZE (?nanguard): PASSED 11-29 (owner on round237: "Ok freeze fix works"), the
   default (TODO-DONE, PASSED 11-29 (fifth batch)).
 - HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between
