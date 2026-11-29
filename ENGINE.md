@@ -1326,7 +1326,8 @@ level, no level field): on loose sectors (not tarmac, broken tarmac or grass) a 
 LINE_MARGIN (1.6 m) + (0.2 m + 0.4 x the half width over 4.5 m, at most 1 m) x (1 - skill)^2 from
 the edge, skill mapped from the field's 0.3..1 (`ai/line.ts looseBandOf`: 13 m RX 2.6..1.6 m, 9 m
 stages 1.8..1.6 m), in 0.1 m bands - a line per band, made once a level (`racingLine(level, band)`,
-`branchesOf`); `looseLimits` the line's own edge limits there. A level with no loose sector, or
+`branchesOf`); `looseLimits` the line's own edge limits there - none on a long sweeping
+bend (radius 30-150 m for 30 m either way: `sweepingOf`). A level with no loose sector, or
 the switch off: the one line.
 
 HUDFIT (the default since 11-16, was `?hudfit=1`; `hud/hudfit.ts`, called by `hud/layout.ts layoutHud`):

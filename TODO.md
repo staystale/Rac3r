@@ -75,6 +75,18 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   motorway 99 / 102 -> 108 / 115 km/h, dual 92 / 90 -> 97 / 119; flashes 28-61 a run (a third
   moved over), angry 3-7 a run; racer-traffic touches 3-13 -> 20-38 a run, hard 0-3 -> 2-9 (the
   owner accepts some). Next: the hard shoulder, once the owner confirms. Built; awaiting the phone.
+- THE LOOSE-GROUND LINE (owner 11-29: "an ai rule not a track specific rule", "vary by skill even on
+  narrow stages"; replaces ?pbzline): ?looseline (ai/line.ts looseBandOf, looseLimits) - on loose
+  sectors (not tarmac, broken tarmac or grass) LINE_MARGIN + (0.2 m + 0.4 x the half width over 4.5
+  m, at most 1 m) x (1 - skill)^2 (13 m RX 2.6..1.6 m, 9 m stages 1.8..1.6 m), none on a long
+  sweeping bend (radius 30-150 m for 30 m either way). MEASURED (tools/scratch/_pbzoff.mjs, the AI
+  alone, SEEDED, 16 seeds a side, excursions off -> on): Knobhill d2 17 -> 16 / 18 -> 18 (two seed
+  sets), d4 46 -> 42 / 42 -> 41; Nitrous Nook d1 9 -> 1; Pembreezy d2 20 -> 16; Stade de Prance d4
+  19 -> 19 / 3 -> 6, d3 0 -> 1; laps within 1 %. Before the sweeping-bend rule (every level, d0-d4):
+  better on most RX, the stages about the same (Llanfairsheepdip d3 and Brrrmeatballen d1 worse
+  on both seed sets, the tool cannot put a stuck car back). OPEN: the Grass Track (a grass oval with
+  dirt bends) worse at d1 / d2 (0 -> 16, 6 -> 26; 5 -> 14, 17 -> 33) - a margin anywhere on an oval
+  shifts its whole line about 1.4 m (the line's smoothing). Built; the owner's call.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS

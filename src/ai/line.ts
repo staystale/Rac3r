@@ -259,14 +259,59 @@ function looseLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) {
   const { sub, centre, count, halfWidth, looseMargin } = ctx;
   if (!looseMargin) return;
   const limit = Math.max(0.5, halfWidth - looseMargin);
+  const sweeping = sweepingOf(centre, sub.totalDist / count);
   for (let i = 0; i < count; i++) {
     const dist = centre[i].dist, sector = sub.sectors.find((each) => dist >= each.startDist
       && dist < each.endDist);
     if (!sector || !isLoose(sector.surface?.id)) continue;
+    // (none on a long sweeping bend - its radius LOOSE_SWEEP_R from either way along it for
+    // LOOSE_SWEEP_M: the margin made the line turn tighter through it - MEASURED seeded, the grass
+    // oval's dirt bends: off the inside 6 -> 26 times at the middle difficulty)
+    if (sweeping[i]) continue;
     low[i] = Math.max(low[i], -limit);
     high[i] = Math.min(high[i], limit);
   }
 }
+
+// m: a bend's radius range that counts as sweeping, and how far along both ways it must hold;
+// points either side a radius is read across
+const LOOSE_SWEEP_R = [30, 150], LOOSE_SWEEP_M = 30, BEND_SPAN = 6;
+
+/**
+ * Whether each point lies on a long sweeping bend (radius in LOOSE_SWEEP_R for LOOSE_SWEEP_M
+ * either way along the lap).
+ * @param centre the road's points
+ * @param stepM m between the points
+ * @returns per point
+ */
+function sweepingOf(centre: LineCtx["centre"], stepM: number): boolean[] {
+  const count = centre.length, span = Math.ceil(LOOSE_SWEEP_M / stepM);
+  const sweep = centre.map((point, i) => {
+    const radius = radiusAt(centre, i);
+    return radius >= LOOSE_SWEEP_R[0] && radius <= LOOSE_SWEEP_R[1];
+  });
+  return sweep.map((isSweep, i) => {
+    for (let off = -span; off <= span; off++) if (!sweep[(i + off + count) % count]) return false;
+    return true;
+  });
+}
+
+/**
+ * The road's radius at a point (three points BEND_SPAN apart), m.
+ * @param centre the road's points
+ * @param i the point
+ * @returns m (Infinity straight)
+ */
+function radiusAt(centre: LineCtx["centre"], i: number): number {
+  const count = centre.length, here = centre[i];
+  const back = centre[(i - BEND_SPAN + count) % count], ahead = centre[(i + BEND_SPAN) % count];
+  const inX = here.x - back.x, inY = here.y - back.y, outX = ahead.x - here.x,
+    outY = ahead.y - here.y;
+  const cross = Math.abs(inX * outY - inY * outX);
+  return cross < 1e-9 ? Infinity : Math.hypot(inX, inY) * Math.hypot(outX, outY)
+    * Math.hypot(ahead.x - back.x, ahead.y - back.y) / (2 * cross);
+}
+
 
 /**
  * BARRIERS CLOSE BY THE EDGE narrow the limits for the line on their side.
