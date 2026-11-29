@@ -4,7 +4,18 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-28)
+## Where we are (11-29 00:15)
+
+- Served: round226 8fe65fdf (CI green): the 11-28 passes (debrisgrid, venuegrid, prescot, shelsleywoods, stonesolid,
+  the Spikes drops, understeer, pitentry) + ?resetfollow (under test). Main still 65108919: fast-forward to round226
+  needs the owner's OK (the classifier refused the push).
+- Worker A: ?pitlanes 9226ae46 (65/66 stops in node; real game + photos = wA146, waiting on the PC);
+  ?aisight2 (Moanaco better; wA145 obvious set + matrix on the PC). chain.sh on the laptop runs wA146/wA147.
+- Worker C: idle. Lane-change plan (highway only, a + b) waits on the owner.
+- Owner questions open: fuel gauge A/B; pass aispeed/aiexit/aipedals; pass spikestones/spikerocks; where/what traffic
+  for the lane waits; OK for lane plan; OK to move main.
+
+## Where we were (11-28)
 
 - 11-23 15:34 the usage limit cut off the foreman and both workers; resumed 11-28 ~10:00 in a new session.
 - Owner's server + tunnel restarted 11-28 (PIDs in GamesStudio/tools/logs/rac3r-pids.txt); served clone = round223 dea28874.
