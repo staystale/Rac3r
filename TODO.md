@@ -620,7 +620,8 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   unvisited for 7 days.
 - SPIKES PEAK (round 2, the rework, its own track type, the 5 km course, its stones, rocks,
   marks and drop looks) PASSED 11-29, the default (TODO-DONE, PASSED 11-29); still under test: ?hillgrade
-  (the grade engine's test), ?climbshade, ?hillnotape (the owner's Shelsley bug first).
+  (the grade engine's test; Shelsley uses it). ?climbshade and ?hillnotape PASSED 11-29 too (owner:
+  "yes spikes"), the default (TODO-DONE, PASSED 11-29, THE CLIMB'S SHADE AND NO TAPE).
 - SHELSLEY SQUALLS (owner 11-22 / 11-23: the English hill climbs for Story's early rungs, "before
   or with Story"; Shelsley Walsh first): BUILT behind ?shelsley, under HILL CLIMBS - the real course
   traced (tools/shelsleytrace.mjs: OSM's two raceway ways, the heights EU-DEM 25 m via Open Topo
@@ -677,31 +678,6 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   aijokercheck rx-super laps 53.7-55.1 s (the Bird's Mess 46.6-48.6); a real race in the game
   (tools/scratch/_ovalrace.mjs, the player on an AI driver, 1 AI) no put-back, 0.1 s contact,
   laps 57.6-64.2 s. Photos both sizes, day and night (pc-shots/c33). AWAITING THE PHONE TEST.
-- SPIKES PEAK NOT PASSED 11-22 (owner: "the road looks hexagonal / not smooth"; the drops "look awful
-  in contrast to our normal terrain texture"). FOUND by photographing each switch on and off at the
-  same spots (tools/scratch/_spikeslook.mjs, 2400 and 3600 m): ?climbshade made both - its height
-  term, the height above the nearest road with the shade's 0.25 m reference, flipped whole bands on
-  the road's own 3 % crown and bumps (the stepped blocks across the road and along its verge) and
-  lit and darkened the hillside in hard blocks, a light contour where the ground crossed a road's
-  height, a seam where the nearest road changed between hairpin legs; ?spikeshadow's drop shadow
-  came on within a few cells past a steep verge (2 m blocks: the road read square by square). The
-  road's own edge lines are smooth in every shot. REWORKED (?climbshade v3, the same switch): no
-  height term and no road lookups - the slope's light as any level's plus the STEEPNESS (ground
-  steeper than 0.3 darker toward 1.2, whichever way it faces) in 12 steps, not 4
-  (render/tilesShade.ts cellShade), and none on the road itself; ?spikeshadow's road read blended
-  between the 2 m squares and eased in over 45 m (smoothstep; was linear over 25). 1.5-2.6 ms a
-  shade chunk. Before / after: tools/scratch/_spikeslook-{all,v5all}-at{2400,3600}-*.png.
-  THE SHADOW'S HALF-METRE STEPS (foreman 11-22: still a staircase at the drop's edge): with
-  ?spikeshadow on a climbing level the shade is drawn blended between the four cells round each
-  point (render/glshade.ts, the shader's soft path: 4 texel reads, not 1; the cells and their
-  cost the same, 1.7-2.0 ms a chunk) - the fade in the ground's own texels. The laptop's frame
-  rate the same (56, low 12-14); the phone's GPU not measured. Every other level reads one cell as
-  before. Photos: _spikeslook-v6all-at{2400,3600}-{390x844,844x390}.png.
-- SPIKES PEAK, the owner's yeses 11-22 (Worker C): ?climbshade (v1/v2, replaced above). ?hillnotape - CORRECTION: SPIKES PEAK's 1587-2143 loose objects are the rally TAPE
-  posts (world/load.ts tapePass, at every stage corner), not floodlight tyre rings (cornerTyres: 0
-  there) - no tape on a hill climb: its loose objects 106 (its stones). The thumbnail painted
-  (assets/thumbs/spikes-peak). PUGOAT: the Pugoat 306 Maxxi (cars.ts; NOTES already). AWAITING
-  THE PHONE TEST.
 - [ ] STORY MODE: ROOKIE SEASON (grass track, stock car, time trials: hillclimb / runway cones) ->
   ROOKIE 2 (similar events, track variations, harder to win); we pick the events; money / points
   also for NOT finishing top 3; replayable events / championships for more money (finish 5th,

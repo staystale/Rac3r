@@ -36,7 +36,8 @@
 // pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22; debrisgrid, venuegrid,
 // prescot, shelsleywoods, stonesolid, spikedrops, dropblend, dropdepth, droplip, dropstreaks and
 // dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak, spikeshort, spikemarks,
-// spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed 11-29.)
+// spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed 11-29; climbshade and
+// hillnotape passed 11-29.)
 import { envValue } from './debug.ts';
 
 /**
@@ -80,11 +81,6 @@ export const FIX = {
   hillgrade: atLoad('hillgrade'),
   // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
   shelsley: atLoad('shelsley'),
-  // the hill shade's height term from the nearest road on a climbing level (render/glshade.ts)
-  climbshade: atLoad('climbshade'),
-  // no rally tape on the hill climb (world/load.ts tapePass: ~1600 tape posts on SPIKES PEAK -
-  // the loose objects first thought to be floodlight tyre rings, owner's yes 11-22)
-  hillnotape: atLoad('hillnotape'),
   // PIT STOPS STEP 3 (owner 11-22, the plan approved): fuel in races with pit stops - its use and
   // weight, refuelling where a race needs it, the gauge, the AI's fuel stops (game/fuel.ts)
   fuel: atLoad('fuel'),

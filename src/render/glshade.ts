@@ -13,7 +13,6 @@ import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShad
 import { wrapTexels } from "./glpaint.ts";
 import { addDropLooks, dropLooksOn, roadNearSmooth } from './droplooks.ts';
 import { BLEND_BORDER, blurCells, wobbleGrid } from './shadeblend.ts';
-import { FIX } from '../core/fixes.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
 const CHUNK_CELLS = 16;             // cells per chunk side (8 m)
@@ -157,7 +156,7 @@ function onClimbRoad(x: number, y: number) {
  * @param span the cells per side
  * @param minX the square's west edge, m
  * @param minY the square's north edge, m
- * @param climb a climbing level's own shade (?climbshade)
+ * @param climb a climbing level's own shade
  * @param blend its thresholds wobbled, its rims kept apart (a climbing level)
  * @returns the cells (span * span * 4 values) and, with blend, each cell's rim to lay over them
  *   after the blur (its colour and strength; 0: none)
@@ -226,8 +225,8 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   const startMs = performance.now();
   const cells = CHUNK_CELLS, cell = SHADE_CELL_M, pixels = grid.pixels;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
-  // (?climbshade: a climbing level's own shade - tilesShade.ts cellShade)
-  const climb = FIX.climbshade && !!LEVEL.roadRiseAt;
+  // (a climbing level's own shade - tilesShade.ts cellShade)
+  const climb = !!LEVEL.roadRiseAt;
   // (a climbing level: the cells computed BLEND_BORDER wider, their thresholds wobbled, then
   // blurred - render/shadeblend.ts)
   const blend = climb, border = blend ? BLEND_BORDER : 0;

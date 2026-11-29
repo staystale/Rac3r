@@ -895,7 +895,9 @@ by sweepers), with its centre line, scenery stones, movable stones (`cones/stone
 drops' scree, shadow and haze (`render/droplooks.ts`). Point to point as a rally stage (a ghost segment closes the loop); its
 `Level.climb` is `highway/hillground.ts hillClimbOf` over the road's own STEP points (a
 `HillRoad`), laid 300 m ahead of the furthest point asked (the run-up's distances read as before
-the start). Category: HILL CLIMBS (`menu/tracks.ts`).
+the start). Category: HILL CLIMBS (`menu/tracks.ts`). A climbing level (Level.roadRiseAt) has its own hill
+shade - the slope's light, no height term, 12 steps (`render/tilesShade.ts cellShade`) - and no rally
+tape at its corners (`world/load.ts tapePass`).
 Its drops (default since 11-28): a bend's outside falls away past the verge
 (`highway/hillground.ts hillRoadsideOf`, kept 60 m clear of other road; the road's lookup at
 REACH), with posts and boulders along the edge (`world/levels/spikesdress.ts spikeDropPosts`); its

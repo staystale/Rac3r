@@ -88,7 +88,7 @@ export function sampleHeights(cells: number, cell: number, tileWidth: number, ce
   return heights;
 }
 
-// THE CLIMB'S SHADE (?climbshade, a level that climbs - SPIKES PEAK): no height term (from sea
+// THE CLIMB'S SHADE (a level that climbs - SPIKES PEAK): no height term (from sea
 // level a 700 m climb's every cell read "high", one pale wash over it all; measured from the
 // nearest road it flipped bands on the road's own crown and bumps - hRef 0.25 m - and cut a seam
 // where the nearest road changed between two hairpin legs); the slope's light as any level's, a
@@ -117,7 +117,7 @@ function cellShade(slopeX: number, slopeY: number, height: number, climb: boolea
  * @param heights the (cells + 2) squared heights
  * @param cells the cells per tile side
  * @param cell the cell size, m
- * @param climb a climbing level's shade (?climbshade: render/glshade.ts)
+ * @param climb a climbing level's shade (render/glshade.ts)
  * @returns the levels and whether any is not zero
  */
 export function shadeLevels(heights: Float32Array, cells: number, cell: number, climb = false) {

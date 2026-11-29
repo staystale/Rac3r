@@ -1,5 +1,4 @@
 import { BASE_FLOOR, inStandardFloor, setFloor, setRect } from "./bounds.ts";
-import { FIX } from '../core/fixes.ts';
 import { menuCatOf } from './levels/category.ts';
 import { LEVEL, setActiveLevel } from "./state.ts";
 import { SURFACES, SURFACE_TRAP } from "./surfaces.ts";
@@ -218,8 +217,8 @@ function collectTapeRuns(level: Level, subtrack: Subtrack): Point[][] {
 }
 function tapePass(level: Level): void {
   if (!level.subtrack || !(level.stage || level.joker)) return;
-  // (?hillnotape: a hill climb is not a rally stage - no tape at its corners)
-  if (FIX.hillnotape && menuCatOf(level) === 'hillclimb') return;
+  // (a hill climb is not a rally stage - no tape at its corners)
+  if (menuCatOf(level) === 'hillclimb') return;
   const halfWidth = level.subtrack.width / 2;
   const runs = collectTapeRuns(level, level.subtrack);
   // ...but NEVER across a ROAD LANE (requirement: tape covering joker track section entries on

@@ -211,22 +211,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'No gauge in a long race, a gauge in a short one, fuel never running out, the AI '
       + 'running dry, or the gauge over other HUD.',
   },
-  {
-    id: 'climbshade',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: the hill shading by steepness - no pale wash, no blocks on the road',
-    where: 'Test link + &climbshade=1: TEST MODE, HILL CLIMBS, Spikes Peak',
-    try: 'Drive the hairpins: the road even, steep ground and drops darker, fading in softly.',
-    wrong: 'Blocks or bands on the road, hard light outlines on the hillside, or a stutter.',
-  },
-  {
-    id: 'hillnotape',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: no rally tape at its corners (a hill climb, not a stage)',
-    where: 'Test link + &hillnotape=1: TEST MODE, HILL CLIMBS, Spikes Peak',
-    try: 'Drive the corners: no red and white tape posts.',
-    wrong: 'Tape still there, or tape missing on the rally stages.',
-  },
 
 
 
