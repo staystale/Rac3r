@@ -313,6 +313,8 @@ export interface CircuitState extends DriveOutState {
   followWhy?: string;   // why it is held (CarsAcc.why, or 'stopped'), '' when not
   capBinds?: boolean;   // the follow cap is the target speed this step (not above the plan)
   vPlan?: number;   // m/s the driver wants before any car holds it (?flowtraffic reads it; tools)
+  // ?wallmoves (ai/wallMoves.ts): s held walled behind traffic, a flash asked for, when last
+  walledS?: number; flashWant?: boolean; flashAt?: number;
   // the last boxed moment (ai/boxedTrace.ts; only while a tool sets __AI_WHY)
   boxedNote?: import('./boxedTrace.ts').BoxedNote | null;
   lap: number;

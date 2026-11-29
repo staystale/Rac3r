@@ -160,12 +160,17 @@ async function runOne(browser, base, id, seed) {
   for (let done = 0; done < SECONDS * 60; done += CHUNK) {
     await page.evaluate(stepFlow, Math.min(CHUNK, SECONDS * 60 - done));
   }
+  const flashes = await page.evaluate(async () => {
+    const mod = await import('/src/game/flashes.ts');
+    return mod.WALL_FLASHES ? { ...mod.WALL_FLASHES } : null;
+  });
   const out = await page.evaluate(() => {
     const st = window.__flow;
     return { racer: st.racer, speeder: st.speeder, rr: st.rr, rrHard: st.rrHard, rt: st.rt,
       rtHard: st.rtHard, log: st.log };
   });
   await page.context().close();
+  out.flashes = flashes;
   out.errors = errors.slice(0, 3);
   return out;
 }
@@ -186,6 +191,7 @@ try {
       console.log(`${id} seed ${seed}: ${kindLine('racers', out.racer)} | `
         + `${kindLine('speeders', out.speeder)} | touches racer-racer ${out.rr} (hard ${out.rrHard}),`
         + ` racer-traffic ${out.rt} (hard ${out.rtHard})`
+        + (out.flashes ? ` | flashes ${JSON.stringify(out.flashes)}` : '')
         + (out.errors.length ? ' | ERR ' + out.errors[0] : ''));
       for (const row of out.log || []) console.log('  TOUCH', JSON.stringify(row));
     }

@@ -31,7 +31,7 @@ import type { Car, CarInput } from '../vehicle.ts';
 import { advanceWorldClock } from '../world/worldclock.ts';
 import type { TrafficVehicle } from '../ai/types.ts';
 import { noteTouches, notePoliceCamera, stepPoliceGame } from './police.ts';
-import { stepAllLamps, stepFlashes } from './flashes.ts';
+import { isWallFlashing, stepAllLamps, stepFlashes } from './flashes.ts';
 import { FIX } from '../core/fixes.ts';
 import { hitchTrailer, mirrorLamps, stepTrailer, type Tractor } from '../physics/trailer.ts';
 import { stepRigRoll } from '../physics/trailroll.ts';
@@ -211,7 +211,8 @@ export function stepCarSignals(inp: CarInput, wallDt: number) {
  */
 function updateFieldHeadlights() {
   const fieldLights = headlightsWanted();
-  for (const entry of game.ai) entry.car.lightsOn = fieldLights;
+  // (?wallmoves: a racer flashing the traffic - its lights the other way a moment: game/flashes.ts)
+  for (const entry of game.ai) entry.car.lightsOn = fieldLights !== isWallFlashing(entry.car);
   for (const car of game.traffic.cars) car.lightsOn = fieldLights;
   // the car the menu's demo drives runs its lights as the field does (no one to press LIGHTS)
   if (shared.mode === 'menu') game.car.lightsOn = fieldLights;

@@ -94,6 +94,9 @@ export const FIX = {
   // cost, each line through the cars is scored by how far it lets the driver go at the speed it
   // wants, the keep-the-line bonus smaller (ai/driverLane.ts laneStep, ai/gapPick.ts lineScore)
   flowtraffic: atLoad('flowtraffic'),
+  // THE HIGHWAY RACERS AT A TRAFFIC WALL (owner 11-29), step 1: a racer held behind traffic with no
+  // way past flashes the car ahead, as you can (ai/wallMoves.ts, game/flashes.ts)
+  wallmoves: atLoad('wallmoves'),
   // HILL-CLIMB ENDS FAR OUT OF SIGHT (owner 11-29: "Extend further no return road"): the run-up
   // and the stop zone CLIMB_ENDS_M each on every hill climb, the timed run the same
   // (world/levels/spikes.ts, shelsley.ts)

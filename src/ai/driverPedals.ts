@@ -8,6 +8,7 @@ import { footThrottle } from "./driverFoot.ts";
 import { exitThrottle } from "./exitthrottle.ts";
 import { oneFoot } from "./onefoot.ts";
 import { spinSteer } from "./driverSlide.ts";
+import { stepWalled } from "./wallMoves.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 // throttle kept through a front slide on loose ground (off road, dirt, gravel)
@@ -173,6 +174,8 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   zoneStep(drv, car, dt);
   // (read only, the held traces: a car's cap is the speed I am held to, not one above my plan)
   state.capBinds = followCap <= targetSpeed + 0.01;
+  // (?wallmoves: walled behind traffic past its patience - a flash: ai/wallMoves.ts)
+  stepWalled(state, traits, dt);
   // OFF ROAD / LOOSE (requirement: they still slow down like mad off road / changing surfaces): on
   // loose ground a sliding front is the surface, not a mistake — keep driving (UNDER_LOOSE
   // throttle) and never brake for it. MEASURED before (aifieldcheck SURF, Brands +
