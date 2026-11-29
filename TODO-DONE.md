@@ -17,6 +17,20 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 11-29, THE FUEL GAUGE (owner on round233: "Fuel gauge update pass yes"; earlier "B so 2% = 20%", and on the long laps "b" - keep it as built)
+
+?fuelgauge the default: the gauge and the PIT STOP menu's FUEL read GAUGE_TANK_SHARE (a tenth) of the tank, capped at 100 % (game/fuel.ts fuelView). The record, as it was:
+- THE FUEL GAUGE, OPTION B (owner 11-29: "B so 2% = 20%"): ?fuelgauge (game/fuel.ts fuelView) - the
+  gauge and the PIT STOP menu's FUEL read the fuel against a tenth of the tank (GAUGE_TANK_SHARE),
+  capped at 100 %; the load, the use, the refuel's litres and the AI's stops (laps left, to the end)
+  unchanged - nothing else reads the share. MEASURED (tools/scratch/_fuelgaugeshots.mjs, the GT3 VS 2
+  AI, ?fuel ?fuelstart; litres: off -> on): Brands 6 laps - start 15.5 L 13 -> 100 %, mid 7.7 L 6 ->
+  64 %, low (1.2 laps) 4.7 L 4 -> 39 %, empty 0.2 L 0 -> 2 %, after TO THE END 27.4 L 23 -> 100 %;
+  Le Manky 9 laps (a 13.6 km real lap) - start 74.8 L (62 % of the tank), mid 37.3 L and low 16.3 L all
+  100 %: the gauge sits at 100 % until 12 L (1.2 laps' worth there). Photos at game zoom, both
+  sizes: tools/scratch/_fuelgauge-{brands-on,brands-off,on}-{1-start,2-mid,3-low,4-empty,5-menu,
+  6-refilled}-{844,390}.png. The owner kept it as built for the long laps.
+
 ## PASSED 11-29 (second batch) (owner on round230: "Beach ai pass / Nitro nook ok / Speed limiters / Cool down lap / Pit entrance and exit / Yes nitro nook and cross cross racing pass but yes fix / look at that tunnel issue / Wall check seems ok")
 
 The default 11-29, their switches and old paths deleted: ?beached (the AI rework's E: a car

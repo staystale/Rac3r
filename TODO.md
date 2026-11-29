@@ -75,16 +75,7 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   Moanaco 1320 -> 155, Snotterton -> 1000. _resetlag (180 s, 6 cars): Snotterton, Brands, Moanaco lag
   0 m, resets 5-6 m back. simhash / worldhash SAME off (and
   simhash with it on). Built; awaiting the phone test.
-- THE FUEL GAUGE, OPTION B (owner 11-29: "B so 2% = 20%"): ?fuelgauge (game/fuel.ts fuelView) - the
-  gauge and the PIT STOP menu's FUEL read the fuel against a tenth of the tank (GAUGE_TANK_SHARE),
-  capped at 100 %; the load, the use, the refuel's litres and the AI's stops (laps left, to the end)
-  unchanged - nothing else reads the share. MEASURED (tools/scratch/_fuelgaugeshots.mjs, the GT3 VS 2
-  AI, ?fuel ?fuelstart; litres: off -> on): Brands 6 laps - start 15.5 L 13 -> 100 %, mid 7.7 L 6 ->
-  64 %, low (1.2 laps) 4.7 L 4 -> 39 %, empty 0.2 L 0 -> 2 %, after TO THE END 27.4 L 23 -> 100 %;
-  Le Manky 9 laps (a 13.6 km real lap) - start 74.8 L (62 % of the tank), mid 37.3 L and low 16.3 L all
-  100 %: the gauge sits at 100 % until 12 L (1.2 laps' worth there). Photos at game zoom, both
-  sizes: tools/scratch/_fuelgauge-{brands-on,brands-off,on}-{1-start,2-mid,3-low,4-empty,5-menu,
-  6-refilled}-{844,390}.png. OPEN: the owner's call on the long laps (below). Built.
+- THE FUEL GAUGE, OPTION B: PASSED 11-29 (TODO-DONE).
 - HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between
   or clear lane and weave thru"; plan (a)-(d) approved): ?flowtraffic - no lane kept (laneHeld: where a
   move ends, easing back to a lane's middle at ~0.6 m/s with no car in the way), no cost off a lane's

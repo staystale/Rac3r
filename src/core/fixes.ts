@@ -38,7 +38,7 @@
 // dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak, spikeshort, spikemarks,
 // spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed 11-29; climbshade and
 // hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown, pitmouth,
-// crossovercross, reachskip and driftbrake passed 11-29.)
+// crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29.)
 import { envValue } from './debug.ts';
 
 /**
@@ -113,10 +113,6 @@ export const FIX = {
   // FUEL'S START (decided 11-23, TODO 16): fuel on wherever pit stops are; a race over 3 laps
   // starts on half its fuel and the margin lap - always one stop; the AI the same (game/fuel.ts)
   fuelstart: atLoad('fuelstart'),
-  // THE FUEL GAUGE READS A USABLE TANK (owner 11-29, option B: "2% = 20%"): the gauge and the PIT
-  // STOP menu's FUEL read the fuel against GAUGE_TANK_SHARE of the tank, capped at 100 %; the
-  // load and the use unchanged (game/fuel.ts fuelView)
-  fuelgauge: atLoad('fuelgauge'),
   // THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a
   // space between or clear lane and weave thru"): on a line with lanes no lane centre is kept or
   // cost, each line through the cars is scored by how far it lets the driver go at the speed it
