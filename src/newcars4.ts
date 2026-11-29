@@ -30,7 +30,7 @@ const SIXCENTO: RosterRow = {
   redline: 8500, upshiftRpm: 8200, downshiftRpm: 5000, idleRpm: 1100,
   gears: [3.0, 2.2, 1.75, 1.45, 1.22, 1.05], finalDrive: 5.1, dragC: dragOf(0.38, 1.75),
   susF: 1.15, susZ: 0.44,
-  // Abarth yellow, a black roof (the second colour), red details (the third)
+  // Abarth yellow, black details (the second colour), red details (the third)
   paint: '#f2c81e', trim: '#16181d', glass: '#2a2f38', rim: '#f0f0ea',
 };
 

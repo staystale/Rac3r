@@ -359,8 +359,9 @@ function sixcentoPlan(share: number): number {
 
 /**
  * FYAT SIXCENTO KIT (Fiat Seicento Sporting / Abarth Kit Car, 1998-2001): the tall little box on
- * its flares, Abarth yellow with the black roof (the second colour) and its small spoiler, the
- * short bonnet, the small round-cornered lamps, the red details (the third colour), mud flaps.
+ * its flares, Abarth yellow (its roof too: a black one read as one big glass at game zoom) and
+ * its small spoiler, the short bonnet, the small round-cornered lamps, the red details (the third
+ * colour), mud flaps.
  * @param spr the painting context
  */
 function paintSixcento(spr: SpriteCtx): void {
@@ -370,7 +371,7 @@ function paintSixcento(spr: SpriteCtx): void {
   block(along(0.04), wid - 3, along(0.9), 1, SHADE);
   flankStripes(spr, 0.3, 0.7, 2, third);
   rallyCabin(spr, { rear: 0.05, roof: 0.12, roofEnd: 0.58, screen: 0.68, half: 0.74,
-    roofTrim: true });
+    roofTrim: false });
   rearWing(spr, along(0.1), 1, INK);
   // the short bonnet's shut line, the lamps, the small grille, the black bumpers
   block(along(0.7), 3, 1, wid - 6, INK);
