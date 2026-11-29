@@ -23,7 +23,6 @@ import { BARRIER_HALF } from "../world/barriers.ts";
 import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
 import { flowBranch } from "./branchline.ts";
-import { FIX } from "../core/fixes.ts";
 import type { Level, Lane } from "../world/types.ts";
 import type {
   AiCar, Branches, CarStat, Corner, LinePoint, Path, PathPoint, RacingLine, SpeedProfile,
@@ -52,17 +51,15 @@ const commitOf = (grip: number, spec: AiCar["spec"]) => {
 // car's middle: ~0.3 m of wheel on the kerb), not LINE_MARGIN (the kerbs lie outside the edge, so
 // the line never touched one)
 const KERB_LINE_M = 0.6;
-// m: hairpins get less of the grip, kC x R / (R + R_TIGHT)
-// (Slidden's R 10 hairpin: full lock, still wide)
-const R_TIGHT = 6;
-// THE AI REWORK, A (?aispeed, owner-approved 11-23: faster corners): 2 m, not 6 - the plan took
-// an R 11 hairpin at 0.88 x 11 / 17 = 57 % of the car's grip, an R 25 one at 71 %. MEASURED 11-23
+// m: hairpins get less of the grip, kC x R / (R + R_TIGHT). THE AI REWORK, A (owner-approved
+// 11-23: faster corners): 2 m, not 6 - the plan took an R 11
+// hairpin at 0.88 x 11 / 17 = 57 % of the car's grip, an R 25 one at 71 %. MEASURED 11-23
 // (aifieldcheck, 8 circuits x hatch / F1 x 3 seeds, Realish, 6 cars): laps 0.8 % quicker,
 // incidents 486 -> 548 (car-to-car hits 82 -> 49, solo spins / well off / put-backs up).
 // TRIED, DROPPED: 0.95 of the grip (not 0.88) - incidents 641, the F1 at Naffcar 43 -> 137 and
 // 26 % slower; 0.85 of the braking grip (not 0.70) - incidents 961; the downforce counted at the
 // corner's own speed - the F1 at Thruston 0 -> 61 put-backs (tools/scratch/_aidiag.mjs).
-const R_TIGHT_TRUE = 2;
+const R_TIGHT = 2;
 // m from an object on the road to the racing line (car half width 0.9 + tracking error)
 const OBST_LINE = 1.6;
 // m: a loose object closer than r + this to my lateral target is in the way (half a car + margin)
@@ -470,7 +467,7 @@ export function branch(
   path.rejoin = (exitI + Math.round(postB / step)) % count;
   return path;
 }
-// m beside the pit lane's edge still read as the lane's (?pitlanes: the fast lane only there)
+// m beside the pit lane's edge still read as the lane's (the fast lane only there)
 const LANE_NEAR_M = 2;
 function branches(level: Level, line: RacingLine): Branches {
   // (the two ! on level.subtrack: racingLine, our one caller, has already read it)
@@ -512,25 +509,22 @@ function branches(level: Level, line: RacingLine): Branches {
   const pits = (level as PitLevel).pits;
   if (pits) {
     const sub = level.subtrack!;
-    const wholeLane = (x: number, y: number, margin: number) => (
-      querySubtrack(sub, x, y).dist <= halfWidth - margin
-        || distToLine(pits.pts, x, y) <= pits.width / 2 - margin);
-    // (?pitlanes: on and beside the lane, its fast lane only - the half away from the boxes, the
+    // (on and beside the lane, its fast lane only - the half away from the boxes, the
     // line within FAST_SHARE of the lane's width of its middle, never at the lane's track-side edge
     // (MEASURED, Brands: the track's room let the line 0.3 m past it, into the pit wall);
     // ai/driverPits.ts crosses to its box)
-    const fast = FIX.pitlanes ? fastLane(pits) : pits.pts;
+    const fast = fastLane(pits);
     const fastOnly = (x: number, y: number, margin: number) => (
       distToLine(pits.pts, x, y) <= pits.width / 2 + LANE_NEAR_M
         ? distToLine(fast, x, y) <= pits.width * FAST_SHARE - margin
         : querySubtrack(sub, x, y).dist <= halfWidth - margin);
-    const usable = FIX.pitlanes ? fastOnly : wholeLane, laneXY = fast.map(([x, y]) => [x, y]);
+    const usable = fastOnly, laneXY = fast.map(([x, y]) => [x, y]);
     out.pit = branch(line, laneXY, nearestIdx(line.pts, pits.pts[0][0], pits.pts[0][1]),
       nearestIdx(line.pts, pits.pts[pits.pts.length - 1][0], pits.pts[pits.pts.length - 1][1]),
       50, 15, 60, 25, usable);
-    // (?pitlanes: from the fast lane across to a box and the aim past its middle -
-    // ai/driverPits.ts onTheFastLane; a box can be more than half the lane's width off it)
-    if (FIX.pitlanes) out.pit.latRoom = pits.width / 2 + LANE_NEAR_M;
+    // (from the fast lane across to a box and the aim past its middle - ai/driverPits.ts
+    // onTheFastLane; a box can be more than half the lane's width off it)
+    out.pit.latRoom = pits.width / 2 + LANE_NEAR_M;
   }
   // the START lane: the lane the spawn sits on, when the spawn is off the lap (Slidden Hill's RX
   // start straight)
@@ -637,9 +631,8 @@ export function profileOf(
   for (let i = 0; i < count; i++) {
     const radius = pts[i].R;
     // (committed off tarmac - COMMIT_K)
-    const tight = FIX.aispeed ? R_TIGHT_TRUE : R_TIGHT;
     speed[i] = Math.min(95, Math.sqrt(
-      kCorner * commitOf(pts[i].mu, spec) * (radius / (radius + tight)) * pts[i].mu * gripG
+      kCorner * commitOf(pts[i].mu, spec) * (radius / (radius + R_TIGHT)) * pts[i].mu * gripG
         * GRAVITY * radius,
     ));
   }

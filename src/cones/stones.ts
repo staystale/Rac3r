@@ -1,4 +1,4 @@
-// cones/stones.ts - MOVABLE STONES (?spikerocks; owner 11-22): small rocks on a road's edges and
+// cones/stones.ts - MOVABLE STONES (owner 11-22): small rocks on a road's edges and
 // the insides of its corners, loose objects like the cones (cones.ts: pushed by their mass - the
 // heavier barely move - and asleep when untouched), placed by the level (world/levels/spikes.ts,
 // SPIKES PEAK first; the rally stages after). Each DISTINCT hit (STONE_HIT_GAP_S apart: one pass

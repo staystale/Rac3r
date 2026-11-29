@@ -231,7 +231,7 @@ branches.pit) at the switch point. ITS ENTRY (the default since 11-28, was `?pit
 which it stops in its box at `BOX_BRAKE` (0.5) of its plan's braking over the m to the switch point
 and on down the branch. On the lane the limiter (60 km/h), the stop in its box, the menu (1.5-4 s
 by skill) and the same work as yours (`world/pitlane.ts pitWorkTime`: fresh tyres, the damage
-repaired, fuel with `?fuel`). ?PITLANES (under test, `FIX.pitlanes`): the branch on the lane is
+repaired, fuel with `?fuel`). THE AI'S PIT LANE (default 11-29): the branch on the lane is
 its FAST LANE (`world/pitlane.ts fastLane`: the middle a quarter of the width away from the boxes;
 `line.ts` keeps the flowed line within a quarter width of it, never at the lane's edge); on it a
 driver reads only the cars on the pit lane and not those standing in their boxes
@@ -242,6 +242,10 @@ across (the weave a move: steered for at once); in its box across (0.5 m) its st
 middle; the work; out when no car on the fast lane is within 25 m behind, back over 12 m. Put
 back from the pit lane: `game/pitstop.ts aiPitPutBack`, 40 m before the entrance, the far side.
 
+THE AI REWORK A, C, D (default 11-29): the speed plan's tight-corner factor is R / (R + 2 m)
+(`line.ts R_TIGHT`, was 6 m); the throttle opens within the grip circle the turn leaves
+(`ai/exitthrottle.ts`); one foot on the pedals - a pressed brake wins, the throttle then waits
+until the car is FOOT_BAND under the speed it wants (`ai/onefoot.ts`).
 THE PACE DIAL AND THE PRESETS (the default since 11-15; `ai/tune.ts`). A seventh AI DRIVERS dial in
 the setup panel, PACE (0..1, 0.5 = x1): every driver's speed plan - the corner grip (`line.ts
 K_CORNER`) and the braking grip (its `kBrake`) - x `paceOf(pace)`, 0.8 at 0 .. 1.3 at 1, rounded
@@ -883,13 +887,15 @@ traced track), generated stages from `stagegen.ts`, and the endless highway (`hi
 parody pun (CLAUDE.md). A level is loaded by `world/load.ts`; `world/state.ts` holds the active one and its
 lists (zones, bumps, props, barriers), which the physics and the renderer both read, so what you see is
 what you drive on.
-SPIKES PEAK, THE HILL CLIMB (?spikespeak, `world/levels/spikes.ts`): the real Pikes Peak course
+SPIKES PEAK, THE HILL CLIMB (default 11-29, `world/levels/spikes.ts`): the real Pikes Peak course
 at half scale from `tools/spikestrace.mjs` (`world/levels/venues/spikes.ts`: the road every 2 m
 and its rise, generated - OSM road, USGS 3DEP heights via Open Topo Data, credited in
-`menu/credits.ts`). Point to point as a rally stage (a ghost segment closes the loop); its
+`menu/credits.ts`), raced as its ~5 km course (`venues/spikes5.ts`: three real stretches joined
+by sweepers), with its centre line, scenery stones, movable stones (`cones/stones.ts`) and the
+drops' scree, shadow and haze (`render/droplooks.ts`). Point to point as a rally stage (a ghost segment closes the loop); its
 `Level.climb` is `highway/hillground.ts hillClimbOf` over the road's own STEP points (a
 `HillRoad`), laid 300 m ahead of the furthest point asked (the run-up's distances read as before
-the start). Category: rally (its own later).
+the start). Category: HILL CLIMBS (`menu/tracks.ts`).
 Its drops (default since 11-28): a bend's outside falls away past the verge
 (`highway/hillground.ts hillRoadsideOf`, kept 60 m clear of other road; the road's lookup at
 REACH), with posts and boulders along the edge (`world/levels/spikesdress.ts spikeDropPosts`); its

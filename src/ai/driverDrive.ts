@@ -93,7 +93,7 @@ const softBack = (actual: number, latT: number) => Math.abs(latT) < Math.abs(act
  * @param actual m off my path now
  * @param latT m off my path aimed at
  * @param cross the soft rejoin's cap, m
- * @param firm on ?pitlanes' pit lane: back onto it at once, no soft rejoin (MEASURED, Monza: run
+ * @param firm on the pit lane: back onto it at once, no soft rejoin (MEASURED, Monza: run
  * 6-8 m wide of the lane's tight mouth, the 0.9 m cap held them along the track's edge the whole
  * lane, never reaching a box)
  * @returns m
@@ -115,7 +115,7 @@ function whyHeld(followCap: number, cars: CarsAcc): string {
 
 /**
  * The cars a driver reads on a branch, the room it has to go round one (m), whether it may (1)
- * and how far off the branch its target may go: on ?pitlanes' pit lane (a branch with its own
+ * and how far off the branch its target may go: on the pit lane (a branch with its own
  * latRoom) only the cars on the pit lane, no going round - the car ahead is followed - and its
  * target out to latRoom, into its box. MEASURED (Brands): a car beyond the pit wall read as
  * stopped in the way, and going round the cars ahead down the lane, sent cars 6-6.5 m off the
@@ -189,7 +189,7 @@ function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx:
   state.followWhy = whyHeld(followCap, cars);
   latT += state.dodge;
   // past the usual edge only while going round a car (above)
-  // (?pitlanes' pit lane: never under its own room, a going-round window included - MEASURED:
+  // (the pit lane: never under its own room, a going-round window included - MEASURED:
   // held at a 2.5 m window while 'boxed', AI 1 of 3 at Bathurst, Monza, Yas missed their boxes)
   const edge = Math.max(targetEdge(state, latLim, path === main, lineOff), view.edgeRoom);
   latT = Math.max(-edge, Math.min(edge, lineOff + latT)) - lineOff;

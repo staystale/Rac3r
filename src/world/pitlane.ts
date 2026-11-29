@@ -95,13 +95,13 @@ export function racePits(sub: Subtrack, lane: Lane): Pits | null {
     arrows: pitArrows(sub, pts, entryD) };
 }
 
-// ?pitlanes: the share of the lane's width the fast lane's middle lies off the lane's middle -
+// The share of the lane's width the fast lane's middle lies off the lane's middle -
 // a fifth, not a quarter: a car on a quarter, swinging wide out of the lane's entry curve, hit the
 // pit wall (MEASURED, Brands in the real game: one wrecked at 53 km/h, its stop missed)
 export const FAST_SHARE = 0.2;
 
 /**
- * The pit lane's FAST LANE (?pitlanes; owner 11-28: "they should stick to the side of the pit
+ * The pit lane's FAST LANE (owner 11-28: "they should stick to the side of the pit
  * lane without the bays and only drive over the bays when they turn into their own"): the lane's
  * middle moved FAST_SHARE of its width to the side away from the boxes (the boxes sit a quarter in
  * on theirs - laneBoxes), entry first.

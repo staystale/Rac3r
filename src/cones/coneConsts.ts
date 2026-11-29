@@ -159,7 +159,7 @@ export const DEBRIS: Record<string, DebrisKind> = {
   // a track rod: a thin steel bar with its ball joint
   rod:      { mass: 2,  r: 0.3, breaks: 0 },
   engine:   { mass: 140, r: 0.55, breaks: 0 },
-  // the movable stones (?spikerocks: cones/stones.ts STONE_KINDS - a pebble, a rock, a small
+  // the movable stones (cones/stones.ts STONE_KINDS - a pebble, a rock, a small
   // boulder; they never break)
   stone:    { mass: STONE_KINDS.stone.mass, r: STONE_KINDS.stone.r, breaks: 0 },
   stonemid: { mass: STONE_KINDS.stonemid.mass, r: STONE_KINDS.stonemid.r, breaks: 0 },

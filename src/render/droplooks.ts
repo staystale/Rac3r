@@ -1,16 +1,15 @@
 // render/droplooks.ts - DROPS THAT READ AS DROPS (owner on round203, SPIKES PEAK; each look its own
 // switch so each can be tested alone), per hill-shade cell (render/glshade.ts computeChunk: drawn
 // over the ground with the hill shading, computed once per chunk - no work a frame):
-//   (a) ?spikescree - ROCK AND SCREE on ground steeper than SCREE_SLOPE, by the surface under it:
+//   (a) ROCK AND SCREE on ground steeper than SCREE_SLOPE, by the surface under it:
 //       grass and mud a dark broken rock, gravel and sand a pale scree;
-//   (b) ?spikeshadow - a DROP SHADOW: ground below the road darkened by how far below it lies,
+//   (b) a DROP SHADOW: ground below the road darkened by how far below it lies,
 //       most just past the road's edge, fading over SHADOW_BAND_M - so a valley floor and a
 //       cliff's foot read darkest;
-//   (c) ?spikehaze - HEIGHT HAZE: ground far below the road drawn paler and bluer, more the deeper
+//   (c) HEIGHT HAZE: ground far below the road drawn paler and bluer, more the deeper
 //       (HAZE_FROM_M to HAZE_FULL_M below it).
 // The road's height and the distance past its edge come from the level (Level.roadRiseAt:
 // world/levels/spikes.ts). First numbers, Worker C's: here to change.
-import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { groundAt } from '../world/wear.ts';
 import { addCliffLooks, blendOver } from './dropcliff.ts';
@@ -104,20 +103,20 @@ export function addDropLooks(base: number[], slopeX: number, slopeY: number, hei
   x: number, y: number, wobble = 0, rim?: number[]) {
   const slope = Math.hypot(slopeX, slopeY) + wobble * STEEP_WOBBLE;
   const road = roadNearSmooth(x, y);
-  if (FIX.spikescree && slope > SCREE_SLOPE) {
+  if (slope > SCREE_SLOPE) {
     const dark = DARK_ROCK_ON.has(groundAt(x, y).surface.id);
     blendOver(base, dark ? ROCK_DARK : SCREE_PALE, SCREE_ALPHA * Math.min(1, (slope - SCREE_SLOPE)
       / SCREE_SLOPE + 0.5));
   }
   if (!road || road.outM <= 0) return;
   const depth = road.rise - height + wobble * DEPTH_WOBBLE_M;
-  if (FIX.spikeshadow && depth > 0) {
+  if (depth > 0) {
     const share = Math.min(1, depth / SHADOW_DEPTH_M), deep = share * share * (3 - 2 * share);
     const near = Math.max(0, 1 - road.outM
       / SHADOW_BAND_M);
     blendOver(base, SHADOW_RGB, SHADOW_ALPHA * deep * (0.4 + 0.6 * near));
   }
-  if (FIX.spikehaze && depth > HAZE_FROM_M) {
+  if (depth > HAZE_FROM_M) {
     const far = Math.min(1, (depth - HAZE_FROM_M) / (HAZE_FULL_M - HAZE_FROM_M));
     blendOver(base, HAZE_RGB, HAZE_ALPHA * far);
   }

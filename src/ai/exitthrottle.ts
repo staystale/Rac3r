@@ -1,9 +1,8 @@
-// ai/exitthrottle.ts - THE AI REWORK, C (?aiexit; owner-approved 11-23): the throttle opened as the
+// ai/exitthrottle.ts - THE AI REWORK, C (owner-approved 11-23): the throttle opened as the
 // wheel unwinds, within the grip circle that is left. A tyre gives so much grip in all, turning
 // plus driving: with the car turning at a share u of its grip, sqrt(1 - u^2) is left to drive on.
 // MEASURED before (tools/scratch/_aidiag.mjs): full throttle a few metres past a hairpin's apex
 // with the wheel still turned, the hatch 1-5 m wide past it, the F1 at Moanaco 27-37 m.
-import { FIX } from '../core/fixes.ts';
 import { AIR_DENSITY } from '../vehicle.ts';
 import { GRAVITY } from '../cars.ts';
 import { carGrip } from './line.ts';
@@ -36,7 +35,7 @@ function gripAt(car: AiCar, speed: number): number {
 }
 
 /**
- * The throttle within the grip circle (?aiexit; off, the throttle given).
+ * The throttle within the grip circle.
  * @param car the car (its yaw rate: the turn it is making now)
  * @param speed m/s
  * @param throttle the throttle the driver wants
@@ -44,7 +43,7 @@ function gripAt(car: AiCar, speed: number): number {
  * @returns the throttle
  */
 export function exitThrottle(car: AiCar, speed: number, throttle: number, free: boolean): number {
-  if (!FIX.aiexit || free || throttle <= EXIT_FLOOR || speed < EXIT_FROM_MS) return throttle;
+  if (free || throttle <= EXIT_FLOOR || speed < EXIT_FROM_MS) return throttle;
   const used = Math.min(1, Math.abs(car.yawRate * speed) / gripAt(car, speed));
   return Math.min(throttle, Math.max(EXIT_FLOOR, Math.sqrt(1 - used * used)));
 }

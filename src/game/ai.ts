@@ -31,7 +31,6 @@ import type { CarInput } from '../vehicle.ts';
 import type { RaceFlow } from '../raceflow.ts';
 import { stepAIRange } from '../physics/lowrange.ts';
 import { aiPitPutBack, pitRule, pitsOn } from './pitstop.ts';
-import { FIX } from '../core/fixes.ts';
 
 // AI RESET (requirement: reset AI should reset like the player's, at the edge of the track):
 // RESET_BACK m behind the last point it was on the road, centred on the edge it left by (half on /
@@ -47,8 +46,8 @@ import { FIX } from '../core/fixes.ts';
  */
 export function aiReset(entry: HurtEntry, behind = false) {
   const car = entry.car, sub = LEVEL.subtrack!;
-  // (?pitlanes: put back from the pit lane, before its entrance - game/pitstop.ts aiPitPutBack)
-  const pitRec = FIX.pitlanes ? aiPitPutBack(car) : null;
+  // (put back from the pit lane, before its entrance - game/pitstop.ts aiPitPutBack)
+  const pitRec = aiPitPutBack(car);
   const rec = pitRec ?? (behind && !LEVEL.endless ? behindRecord(sub, car) : car._lastOn);
   hazardsAfterReset(car);
   // the HIGHWAY: 15 m back from where it was, on the hard shoulder, facing up the road, rolling

@@ -24,6 +24,9 @@ TRAILER, BOXHOLD, GRIDLEN).
 PASSED 11-21, FPS ROW, MARKS, BLIGHTY, THE FLAG).
 (Their records: TODO-DONE, PASSED 11-17, THE TRACTOR AND THE TWO-WHEEL STATE; and MORE DAMAGE 2 AND
 MARK TRACK.)
+?pitlanes, ?aispeed, ?aiexit, ?aipedals and Spikes Peak (?spikespeak, ?spikeshort, ?spikemarks,
+?spikestones, ?spikerocks, ?spikescree, ?spikeshadow, ?spikehaze) PASSED 11-29, the default (TODO-DONE,
+PASSED 11-29).
 ?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
 ?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
@@ -293,16 +296,7 @@ RACE TRACKS:
     lanes, your stop, the AI's stops, the signposting, your box's colours, fresh tyres at 50 C.
     OPEN: step 3 FUEL (?fuel, the owner's plan of 11-22: real rates, REFUEL NONE / TO THE END / FULL,
     the gauge, a dry reset's splash and penalty); the Nordschleife's GP circuit and pits, later.
-    - ?pitlanes (owner 11-28: "they should stick to the side of the pit lane without the bays and only
-      drive over the bays when they turn into their own"; plan approved 11-28), BUILT, under test: the AI
-      keep the fast lane (the half away from the boxes), follow the car ahead on the lane (no going
-      round, only cars on the lane read, cars standing in their boxes not), turn across into their own
-      box 14 m before it at 11 km/h, count as stopped only in it across as well as along, pull out when
-      the fast lane 25 m behind is clear and go back across over 12 m; an AI put back from the pit lane
-      goes 40 m before its entrance, on the far side. The work at the box is unchanged (tyres, repair,
-      fuel with ?fuel). MEASURED (node, _pitainode LANELAT, 3 F1, 4 laps, ?pitmouth): stops made
-      Brands 3/3, Sillystone National 3/3, Thruston 3/3, Dieatona 3/3, Spa 3/3; each car's middle
-      0.0-0.3 m off its box's middle (before: anywhere from -1.4 m, on the fast side, to +4.6 m).
+    - ?pitlanes PASSED 11-29, the default (TODO-DONE, PASSED 11-29).
     - DECIDED 11-23 (the owner: "make fuel and pit stops on any track with pit stops available";
       the start amount left to us, the foreman's call): fuel is ON wherever pit stops are; a race of
       3 laps or fewer starts with the race's fuel and the 1-lap margin; a race over 3 laps starts
@@ -585,58 +579,6 @@ after measuring today's chances (Q8).
   BRAKES / cowl flaps, aero parts as upgrades; roadmap G).
 
 STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" with tick / untick):
-- SPIKES PEAK, THE E36's HILL CLIMB (owner 11-22: Pikes Peak style, a real 7 % / 10 % climb, drops
-  at the outside edges, barriers only at the worst corners, alone; the name SPIKES PEAK). OWNER on
-  round194: NOT RIGHT - "It's built as a highway level it shouldn't be there should only be 3 for
-  now. Hill climb should be it's own track type. And be a single line track like how pikes peak
-  or other known hill climb tracks are! If they do up and down events that can also be an option
-  in the menu instead of selecting laps ect." TAKEN OFF the endless roads (Worker C: the
-  ?hillclimb scenery, its generator - switchback / esses / sweeper clusters, road kinds - and its
-  tools deleted; the three sceneries again). KEPT for the new track type: the grade engine
-  (world/types.ts Level.climb, world/terrain.ts; ?hillgrade its test) and highway/hillground.ts
-  (the hillside grid, the drops, the worst corners' armco; the name HILL_NAME). NEXT: the
-  hill-climb TRACK TYPE (a real road traced as data, point-to-point like a stage; an EVENT row -
-  UP / DOWN / UP + DOWN - in place of laps) - the plan with the owner. Later: snow near the
-  summit, the ghost, the start gantry.
-  ROUND 1 (THE DATA) DONE (Worker C): the road from OpenStreetMap (tools/venues/spikes.osm.json,
-  ODbL), heights from USGS 3DEP via Open Topo Data (ned10m, tools/venues/spikes.elev.json, 20 m
-  samples, 10 calls), credited (menu/credits.ts); tools/scratch/_spikesroad.mjs. MEASURED: the
-  course 19.99 km, 2858 -> 4298 m (the event's own 2862 / 4302), rise 1440 m, mean 7.2 %;
-  steepest 500 m 13.6 %, 100 m 26.5 % (at a hairpin: likely the DEM, to smooth); 51 turns over
-  30 deg in 60 m (120 over 10 deg; the event counts 156), 22 hairpins; 25 turns under the venues'
-  least radius 10 m at half scale (47 under the 15.5 m default). OWNER'S ANSWERS FIRST (round 2):
-  real grades at half scale, the top section's length, widening the tight hairpins.
-  OWNER: one run up; real grades at half scale ("let's try it"); the full true course (~10 km,
-  the owner tests the length); hairpins "tight is ok, but keep it looking smooth and connected".
-  ROUND 2 (THE ROAD AND ITS CLIMB) BUILT behind ?spikespeak (Worker C; tools/spikestrace.mjs ->
-  world/levels/venues/spikes.ts, world/levels/spikes.ts): the course at half scale, 9.99 km,
-  718 m up (mean 7.2 %), 8.2 m tarmac (the twisty road's lanes), point to point (run-up, the
-  finish at the summit, a 60 m stop zone, one ghost segment); the map's polygon smoothed (its
-  10-15 deg kinks); 23 hairpins as tight as the real ones (5.1-14.9 m), only the 7 whose road
-  would fold (under 5.1 m: 3.8-5.0) pushed apart as a whole, eased back along both legs, no two
-  parts of the road under 9.8 m apart; the heights smoothed (median 9 + mean 9 of the 20 m
-  samples: the steepest 100 m 26.5 -> 14.2 %, 500 m 13.6 -> 11.0 %); the ground through
-  highway/hillground.ts (now any road, laid 300 m ahead as driven). MEASURED: built in 50 ms; the
-  autopilot drives it, the hairpins at 22-32 km/h, ~56 fps (one dip to 44), the car's height
-  the profile's (138.6 m at 2.7 km). NEXT: round 3, the world (drops, armco, rocks and trees by
-  height, the gantry, the summit); the AI; the menu's own category.
-- SPIKES PEAK REWORK (owner on round203): BUILT (Worker C), each behind its switch under
-  ?spikespeak: ?spikesmooth - the road as true curves (Catmull-Rom points, one a 2 deg of turn:
-  5057 -> 9465 points); ?spikemarks - the two-way centre line; ?spikestones - ~1570 small rock
-  props off the road; ?spikerocks - ~106 movable stones (cones/stones.ts: 10 / 60 / 500 kg, a 2 %
-  puncture a distinct hit, the drive-over chance up by a quarter of what is left each hit, a rock's
-  share of the push and its drag: at 10 m/s a pebble 0-4 m, the boulder 2.3-6.3 m); the drops'
-  looks (render/droplooks.ts, in the hill shade): ?spikescree (slope over 0.4: ~10-13 % of the
-  ground), ?spikeshadow, ?spikehaze - MEASURED 1.0-2.8 ms a shade chunk (no work a frame; the base
-  1.0-1.7). ?spikedrops (PASSED 11-28, the default) - the kept drop code (hillground.ts hillRoadsideOf: a bend's outside
-  falls 25 m past the verge; the road's lookup at REACH; drops kept 60 m clear of other road
-  parts, the endless road's 120 m left them only on the first 2.3 km): MEASURED, ground 5-30 m
-  past the edge more than 15 m below the road 21-29 % (none without), in 30 stretches up to 5.4
-  km (none in the W's or above: the legs within 60 m). The looks on the drops: the hill shade
-  darkens them; ?spikeshadow a little more; ?spikehaze hardly seen (ground over 15 m below only
-  at the drops' feet). ?spikeshort - the ~5 km course (tools/spikestrace.mjs -> venues/spikes5.ts:
-  game m 0-1950, 5300-7050, 8650-9990 joined by R 45 m sweepers of -60 / +60 deg): 5.14 km,
-  366 m up (7.1 %), 13 hairpins (least 5.1 m), stretches at least 43 m apart.
 - STORY PLAN (owner 11-22, the ladder - later order to discuss as we get there). Currency: £. START
   MONEY BY THE DIFFICULTY picked ONCE at the start of Story (owner 11-22): Mobile game £3,000, Game £2,200,
   Realish £1,600, Real but you're rich £1,200, Real £900; the difficulty LOCKED for that Story save; your first car a low-statted banger. A crash or RESET in a licence event fails it: a free
@@ -676,13 +618,9 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   a TEST DRIVE button that opens a solo endless-highway run in it.
   SAVES: a SAVE CODE (copy out / paste back) - "still unsure", to discuss more; Safari wipes site data
   unvisited for 7 days.
-- SPIKES PEAK'S OWN TRACK TYPE (owner 11-22: "its own track type"): BUILT under ?spikespeak (Worker
-  C): TEST MODE's HILL CLIMBS (menu/tracks.ts; world/levels/category.ts LISTED_UNDER - by kind
-  still a point-to-point stage), not in RALLY STAGES or ALL TRACKS; one run up, no LAPS row, solo
-  by default, VS AI staggered starts (a stage's); its bests and ghost by direction 'up'
-  (Level.ghostDir). MEASURED (tools/scratch/_hillmenu.mjs, both sizes): HILL CLIMBS listed after
-  RALLY STAGES, Spikes Peak not in ALL TRACKS, no LAPS row VS AI, ghostDir 'up'. Its card has no
-  painted thumbnail yet (tools/thumbs.mjs). AWAITING THE PHONE TEST.
+- SPIKES PEAK (round 2, the rework, its own track type, the 5 km course, its stones, rocks,
+  marks and drop looks) PASSED 11-29, the default (TODO-DONE, PASSED 11-29); still under test: ?hillgrade
+  (the grade engine's test), ?climbshade, ?hillnotape (the owner's Shelsley bug first).
 - SHELSLEY SQUALLS (owner 11-22 / 11-23: the English hill climbs for Story's early rungs, "before
   or with Story"; Shelsley Walsh first): BUILT behind ?shelsley, under HILL CLIMBS - the real course
   traced (tools/shelsleytrace.mjs: OSM's two raceway ways, the heights EU-DEM 25 m via Open Topo
@@ -841,8 +779,9 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   road running on past the start and finish. NEXT AI REWORK, plan first: too slow through sharp corners,
   braking / steering on straights at nothing, overshooting sharp hairpins; the beached cars at Ste
   Devote; the SUVs' incidents. BUILT (Worker A, approved plan E -> A+B -> C -> D -> F/G -> H): E
-  ?beached; A ?aispeed (the plan's tight-corner factor 2 m, not 6) and C ?aiexit (the throttle
-  within the grip circle on the exit), on the phone together. aifieldcheck (8 circuits x hatch / F1
+  ?beached; A ?aispeed (the plan's tight-corner factor 2 m, not 6), C ?aiexit (the throttle
+  within the grip circle on the exit) and D ?aipedals (one foot): PASSED 11-29 (owner: "Ai seem good
+  yes"), the default. aifieldcheck (8 circuits x hatch / F1
   x 3 seeds, Realish): A+C laps median 1.0 % quicker (9 of 16 quicker, 5 slower), incidents 486 ->
   497 (car-to-car hits 82 -> 55, spins 102 -> 86, put-backs 40 -> 64), off-road +9 %. DROPPED,
   measured worse: 0.95 of the cornering grip (incidents 641), B - 0.85 of the braking grip

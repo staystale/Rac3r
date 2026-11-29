@@ -262,13 +262,13 @@ export function pitResetSpot(back: number): { dist: number; off: number } | null
   return { dist: (pits.entryD + back) % total, off: 1 };
 }
 
-// m: how far before the pit lane's entrance an AI put back from the pit lane goes (?pitlanes):
+// m: how far before the pit lane's entrance an AI put back from the pit lane goes:
 // clear of the cars turning in after it (MEASURED, Sillystone National: put back at the entrance,
 // the next AI into the lane hit it - its stop missed too)
 const AI_PIT_BACK_M = 40;
 
 /**
- * ?pitlanes: where an AI put back from the pit lane goes - on the track AI_PIT_BACK_M before the
+ * Where an AI put back from the pit lane goes - on the track AI_PIT_BACK_M before the
  * lane's entrance, on the side away from the lane (the cars turning in keep to its side), as a
  * put-back record (track m, m across: + the left).
  * @param car the AI car

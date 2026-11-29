@@ -48,7 +48,7 @@ uniform vec2 camTexel;
 uniform vec2 camInCell;      // the camera inside its shade cell, m
 uniform ivec2 camCell;       // the camera's cell, wrapped to the grid
 uniform float cellSize;
-uniform int soft;            // 1: blended between the four cells round the point (?spikeshadow)
+uniform int soft;            // 1: blended between the four cells round the point (a climb)
 uniform highp sampler2D shade;
 out vec4 colour;
 const int GRID = ${GRID_CELLS};

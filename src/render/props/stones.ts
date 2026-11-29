@@ -1,4 +1,4 @@
-// render/props/stones.ts - a MOVABLE STONE seen from above (cones/stones.ts; ?spikerocks): an
+// render/props/stones.ts - a MOVABLE STONE seen from above (cones/stones.ts): an
 // uneven lump of grey mountain rock, lit top-left and dark bottom-right as every rock prop
 // (render/props/scenery.ts drawRock), its shadow down-right - each stone's own shape from its
 // home spot, turned as it is pushed.

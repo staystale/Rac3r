@@ -194,9 +194,8 @@ export const LEVELS: Level[] = [
       return { x: pose.x, y: pose.y, heading: pose.rot };
     })(),
   },
-  // SPIKES PEAK, the hill climb (?spikespeak; round 2: the road and its climb), built on first use
-  ...(FIX.spikespeak ? [{ id: 'spikes-peak', name: 'Spikes Peak', _build: buildSpikes } as Level]
-    : []),
+  // SPIKES PEAK, the hill climb (spikes.ts), built on first use
+  { id: 'spikes-peak', name: 'Spikes Peak', _build: buildSpikes } as Level,
   // SHELSLEY SQUALLS, the English hill climb (?shelsley; shelsley.ts), built on first use
   ...(FIX.shelsley ? [{ id: 'shelsley-squalls', name: 'Shelsley Squalls', _build: buildShelsley,
   } as Level] : []),

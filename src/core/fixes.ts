@@ -35,7 +35,8 @@
 // stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops, pittyretemp and
 // pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22; debrisgrid, venuegrid,
 // prescot, shelsleywoods, stonesolid, spikedrops, dropblend, dropdepth, droplip, dropstreaks and
-// dropposts passed 11-28.)
+// dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak, spikeshort, spikemarks,
+// spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed 11-29.)
 import { envValue } from './debug.ts';
 
 /**
@@ -77,28 +78,13 @@ export const FIX = {
   // THE HILL CLIMB'S GRADE, step 1 (owner 11-22: a real 7 % climb): the endless road rising
   // HILL_GRADE along its length (highway/hillgrade.ts) - the engine piece, measured alone
   hillgrade: atLoad('hillgrade'),
-  // SPIKES PEAK, THE HILL CLIMB, round 2 (owner 11-22: its own track type, the real course at half
-  // scale): the road and its climb, in TEST MODE's track lists (world/levels/spikes.ts)
-  spikespeak: atLoad('spikespeak'),
   // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
   shelsley: atLoad('shelsley'),
-  // the ~5 km course (owner: "nearly 10 minutes"; connecting bends): world/levels/venues/spikes5.ts
-  spikeshort: atLoad('spikeshort'),
   // the hill shade's height term from the nearest road on a climbing level (render/glshade.ts)
   climbshade: atLoad('climbshade'),
   // no rally tape on the hill climb (world/load.ts tapePass: ~1600 tape posts on SPIKES PEAK -
   // the loose objects first thought to be floodlight tyre rings, owner's yes 11-22)
   hillnotape: atLoad('hillnotape'),
-  // SPIKES PEAK'S REWORK (owner on round203), each its own switch: the two-way road's centre
-  // line; the scenery stones; the movable stones (cones/stones.ts: a 2 % puncture a hit, likelier
-  // driven over each hit); the drops' looks - scree on steep ground, a drop shadow, height haze
-  // (world/levels/spikes*.ts)
-  spikemarks: atLoad('spikemarks'),
-  spikestones: atLoad('spikestones'),
-  spikerocks: atLoad('spikerocks'),
-  spikescree: atLoad('spikescree'),
-  spikeshadow: atLoad('spikeshadow'),
-  spikehaze: atLoad('spikehaze'),
   // PIT STOPS STEP 3 (owner 11-22, the plan approved): fuel in races with pit stops - its use and
   // weight, refuelling where a race needs it, the gauge, the AI's fuel stops (game/fuel.ts)
   fuel: atLoad('fuel'),
@@ -155,21 +141,7 @@ export const FIX = {
   // SPEED LIMITERS (owner 11-23): the road cars their makers limit (the BMWs, the V70 R, the Focus
   // ST at 250, the Model 3 at 233) held to it; mods.topLimit lifts it for an upgrade
   limiters: atLoad('limiters'),
-  // THE AI REWORK, A (owner-approved 11-23: faster corners): the plan's tight-corner factor
-  // R / (R + 2 m), not 6 m - hairpins nearer the grip (ai/line.ts R_TIGHT_TRUE)
-  aispeed: atLoad('aispeed'),
-  // THE AI REWORK, C: the throttle opened as the wheel unwinds, within the grip circle that is
-  // left (ai/exitthrottle.ts)
-  aiexit: atLoad('aiexit'),
-  // THE AI REWORK, D: one foot on the pedals - the brake, when pressed, wins; off it, the throttle
-  // waits until the car is under the speed it wants (ai/onefoot.ts)
-  aipedals: atLoad('aipedals'),
   // PIT LANE MOUTHS (owner 11-23: the pit lane "doesn't link up with the actual track"): a pit
   // lane's merging ends pulled onto the road, so its mouths are paved into it (world/venuepit.ts)
   pitmouth: atLoad('pitmouth'),
-  // AI PIT LANES (owner 11-28: "stick to the side of the pit lane without the bays and only drive
-  // over the bays when they turn into their own"): the AI keep the fast lane, weave into their own
-  // box and out again when the lane behind is clear, follow the car ahead on the lane; one put
-  // back from the pit lane goes back before its entrance (ai/driverPits.ts, game/ai.ts)
-  pitlanes: atLoad('pitlanes'),
 };

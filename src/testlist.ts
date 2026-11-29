@@ -13,18 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'pitlanes',
-    added: '2026-11-28',
-    name: 'AI pit lanes: they keep the fast lane, turn into their own box only, wait to pull out',
-    where: 'Test link + &pitlanes=1&pitmouth=1: a race VS AI with pit stops (F1) at Brands, '
-      + 'Sillystone National or Dieatona',
-    try: 'Watch the stop lap: in the pit lane they keep to the side away from the bays, follow the '
-      + 'car ahead, turn into their own box, stop in it, and pull out only with the lane behind '
-      + 'clear.',
-    wrong: 'An AI driving down the bays, overtaking in the pit lane, stopping short of or across '
-      + 'its box, pulling out into a car, or a missed-stop penalty.',
-  },
-  {
     id: 'cinq',
     added: '2026-11-23',
     name: 'Car batch 2: the Renolt Cinq GT Turbo (Renault 5 GT Turbo), ROAD / Hatch',
@@ -69,17 +57,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'loses wrong parts.',
   },
   {
-    id: 'aipedals',
-    added: '2026-11-23',
-    name: 'AI rework D: one foot on the pedals - no more brake / throttle dabbing',
-    where: 'Test link + &aipedals=1 (with &aispeed=1&aiexit=1 too): a race VS AI, any circuit; '
-      + 'the F1 field at Thruston shows it most',
-    try: 'Follow the AI into corners and along the straights: the brake lights come on once per '
-      + 'corner and stay on, not flickering; they hold their speed mid-corner without dabbing.',
-    wrong: 'Brake lights flickering on the straights or mid-corner, AI coasting slower than '
-      + 'before, or more cars going off.',
-  },
-  {
     id: 'escourt',
     added: '2026-11-23',
     name: 'Car batch 2: the Fjord Escourt RS2000 (Ford Escort Mk2 RS2000), ROAD / Saloon',
@@ -109,17 +86,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'it - its own parts come off. In the traffic at its real share (~1 vehicle in 70,000).',
     wrong: 'It looks like the Pugoat 106 or another car, is far quicker or slower, or loses '
       + 'wrong parts.',
-  },
-  {
-    id: 'aispeed',
-    added: '2026-11-23',
-    name: 'AI rework A + C: faster AI through hairpins, the throttle eased on the exit',
-    where: 'Test link + &aispeed=1&aiexit=1 (each works alone too): a race VS AI, a twisty '
-      + 'circuit (Moanaco, Oulton Pork, Brands Snatch)',
-    try: 'Follow the AI through the hairpins: they carry more speed in and power out as the '
-      + 'wheel straightens. Compare a race with the link as before.',
-    wrong: 'AI spinning or sliding wide on hairpin exits, piling up in the first corners, or '
-      + 'slower than before.',
   },
   {
     id: 'nnarmco',
@@ -249,8 +215,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'climbshade',
     added: '2026-11-22',
     name: 'SPIKES PEAK: the hill shading by steepness - no pale wash, no blocks on the road',
-    where: 'Test link + &spikespeak=1&climbshade=1&spikeshadow=1: TEST MODE, HILL CLIMBS, '
-      + 'Spikes Peak',
+    where: 'Test link + &climbshade=1: TEST MODE, HILL CLIMBS, Spikes Peak',
     try: 'Drive the hairpins: the road even, steep ground and drops darker, fading in softly.',
     wrong: 'Blocks or bands on the road, hard light outlines on the hillside, or a stutter.',
   },
@@ -258,89 +223,13 @@ export const TEST_LIST: TestEntry[] = [
     id: 'hillnotape',
     added: '2026-11-22',
     name: 'SPIKES PEAK: no rally tape at its corners (a hill climb, not a stage)',
-    where: 'Test link + &spikespeak=1&hillnotape=1: TEST MODE, HILL CLIMBS, Spikes Peak',
+    where: 'Test link + &hillnotape=1: TEST MODE, HILL CLIMBS, Spikes Peak',
     try: 'Drive the corners: no red and white tape posts.',
     wrong: 'Tape still there, or tape missing on the rally stages.',
   },
-  {
-    id: 'hillclimbs',
-    added: '2026-11-22',
-    name: 'HILL CLIMBS: Spikes Peak in its own track type in TEST MODE',
-    where: 'Test link + &spikespeak=1: TEST MODE, HILL CLIMBS',
-    try: 'Find it under HILL CLIMBS (not RALLY STAGES or ALL TRACKS); solo or VS AI (staggered '
-      + 'starts), one run up, no laps; your ghost from your best run up.',
-    wrong: 'Spikes Peak still under RALLY STAGES or ALL TRACKS, a LAPS row, or no ghost.',
-  },
 
 
 
 
-  {
-    id: 'spikespeak',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK, the hill climb: the real 10 km road at half scale, climbing 718 m',
-    where: 'Test link + &spikespeak=1: TEST MODE, RALLY STAGES (or ALL TRACKS), Spikes Peak, SOLO',
-    try: 'Drive it start to summit: the road and its 23 hairpins, the climb, the time; tell us if '
-      + 'it is too long.',
-    wrong: 'A kink or a gap in the road, a hairpin you cannot get round, the ground stepping, the '
-      + 'car floating or sinking, or a stutter as you drive.',
-  },
-  {
-    id: 'spikeshort',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: the ~5 km course - sweepers, the switchbacks, the final climb',
-    where: 'Test link + &spikespeak=1&spikeshort=1: TEST MODE, Spikes Peak',
-    try: 'Drive start to summit: about half the time of the full road; two joining sweepers.',
-    wrong: 'A kink or a step at a join, a join that feels made up, or still far too long.',
-  },
-  {
-    id: 'spikemarks',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: the two-way road centre line',
-    where: 'Test link + &spikespeak=1&spikemarks=1: TEST MODE, Spikes Peak',
-    try: 'Drive it: a dashed centre line all the way up.',
-    wrong: 'No centre line, one that wanders off the middle, or dashes on the start only.',
-  },
-  {
-    id: 'spikestones',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: small stones and bits scattered beside the road',
-    where: 'Test link + &spikespeak=1&spikestones=1: TEST MODE, Spikes Peak',
-    try: 'Look at the verges and hillside as you climb.',
-    wrong: 'Stones on the road, a car stopped by a scenery stone, or a stutter.',
-  },
-  {
-    id: 'spikerocks',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: movable stones on the edges and corner insides',
-    where: 'Test link + &spikespeak=1&spikerocks=1: TEST MODE, Spikes Peak',
-    try: 'Clip the stones on hairpin insides: pebbles skip, bigger ones barely shift; now and '
-      + 'then a puncture (2 % a hit); a stone hit a few times gets driven over.',
-    wrong: 'Big stones flying off, every hit a puncture or none ever, or a stutter near them.',
-  },
-  {
-    id: 'spikescree',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: rock and scree on the steep ground',
-    where: 'Test link + &spikespeak=1&spikescree=1: TEST MODE, Spikes Peak',
-    try: 'Look at the slopes between the hairpin legs: grey scree on steep ground.',
-    wrong: 'Scree everywhere or nowhere, or on flat ground.',
-  },
-  {
-    id: 'spikeshadow',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: drop shadow below the road edge, darker valley floors',
-    where: 'Test link + &spikespeak=1&spikeshadow=1: TEST MODE, Spikes Peak',
-    try: 'Look over the edge where the ground falls away: darker the deeper, fading in smoothly.',
-    wrong: 'No change, ground above the road darkened, a blocky staircase edge, or a stutter.',
-  },
-  {
-    id: 'spikehaze',
-    added: '2026-11-22',
-    name: 'SPIKES PEAK: height haze - ground far below paler and bluer',
-    where: 'Test link + &spikespeak=1&spikehaze=1: TEST MODE, Spikes Peak',
-    try: 'Climb the switchbacks and look down at the road below: paler and bluer.',
-    wrong: 'Haze on the road you are on, no change, or a stutter.',
-  },
 
 ];

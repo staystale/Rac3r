@@ -1,7 +1,7 @@
 // world/levels/spikesdress.ts - SPIKES PEAK'S STONES (world/levels/spikes.ts): the scenery stones
-// on its verges and hillside (?spikestones; owner 11-22: "little stones and bits placed around" -
+// on its verges and hillside (owner 11-22: "little stones and bits placed around" -
 // rock props, small, not solid), and the MOVABLE stones on its edges and the insides of its tight
-// corners (?spikerocks: cones/stones.ts - loose objects, at most SPIKE_ROCKS_MAX). Both seeded,
+// corners (cones/stones.ts - loose objects, at most SPIKE_ROCKS_MAX). Both seeded,
 // the same every build, never on any part of the road.
 import { lcg } from '../../core/random.ts';
 import { querySubtrack } from '../tyrewall.ts';

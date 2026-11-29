@@ -55,7 +55,7 @@ const CATS = [
   { id: 'world', name: 'WORLD CIRCUITS',
     sub: 'endurance · GT · mountain' },
   { id: 'rally', name: 'RALLY STAGES', sub: 'point to point · against the clock' },
-  // (shown only with a hill climb in it: SPIKES PEAK, ?spikespeak)
+  // (shown only with a hill climb in it)
   { id: 'hillclimb', name: 'HILL CLIMBS', sub: 'one run up · against the clock' },
   { id: 'rx', name: 'RALLYCROSS', sub: 'mixed surface' },
   { id: 'ovals', name: 'OVALS', sub: 'stock car · speedway · autograss' },

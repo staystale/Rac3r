@@ -186,7 +186,7 @@ export interface Path<P extends PathPoint = PathPoint> {
   wetEpoch?: number;   // the weather's wetness step the grip (pts mu) was read at (profileOf)
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
-  // branch: m its lateral target may go off it (?pitlanes' pit lane: to a box; else 2)
+  // branch: m its lateral target may go off it (the pit lane: to a box; else 2)
   latRoom?: number;
 }
 
@@ -309,7 +309,7 @@ export interface CircuitState extends DriveOutState {
   vTPrev?: number;   // the last step's target speed (a falling plan - ai/driverPedals.ts)
   // the plan's fall, m/s2 (smoothed), and the brake pedal that holds it (the steady pedal)
   zoneDecel?: number; zoneFF?: number;
-  onBrake?: boolean;   // the foot is on the brake (?aipedals - ai/onefoot.ts)
+  onBrake?: boolean;   // the foot is on the brake (ai/onefoot.ts)
   followWhy?: string;   // why it is held (CarsAcc.why, or 'stopped'), '' when not
   capBinds?: boolean;   // the follow cap is the target speed this step (not above the plan)
   // the last boxed moment (ai/boxedTrace.ts; only while a tool sets __AI_WHY)

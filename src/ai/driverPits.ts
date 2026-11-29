@@ -13,7 +13,6 @@ import { repair } from "../damage.ts";
 import { PIT_LIMIT_V, fitFreshTyreTemps, onPitLane, pitWorkTime } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import type { AiCar, DriveCtx } from "./types.ts";
-import { FIX } from "../core/fixes.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 // m before the branch the stop is decided, and from the switch point the driver turns in
@@ -29,7 +28,7 @@ const AT_BOX_M = 1.2, STOPPED_V = 0.5;
 const BOX_BRAKE = 0.5;
 // s added at the finish when a compulsory stop was not made
 const MISSED_STOP_S = 30;
-// ?pitlanes: m before its box it turns across from the fast lane, over the m its aim moves
+// m before its box it turns across from the fast lane, over the m its aim moves
 // across in (the car's own steering makes the diagonal), and the m after it back; m across from
 // its box's middle it counts as in it (a box 2.6 m wide); m behind and m/s a car on the fast lane
 // holds it in its box (60 km/h covers 25 m in 1.5 s); m off the fast lane's middle a car counts
@@ -81,7 +80,7 @@ function approachCap(car: AiCar, pit: PitState, lane: { pits: NonNullable<PitLev
 const boxOf = (car: AiCar, pits: NonNullable<PitLevel['pits']>) => pits.boxes[Math.min(
   pits.boxes.length - 1, Math.max(0, (car as { _pitBox?: number })._pitBox ?? 0))];
 
-/** ?pitlanes: a car standing in its box (its stop's work or waiting to pull out). */
+/** A car standing in its box (its stop's work or waiting to pull out). */
 type BoxedCar = AiCar & { _inBox?: boolean };
 
 /** One driver's pit stops: its planned lap, the lap decided, the stop wanted, made, its phase. */
@@ -178,7 +177,7 @@ function pitStateOf(drv: Drv, laps: number): PitState {
  * @param where.nearIdx its point
  * @param where.lap the lap
  * @param where.laps the race's laps
- * @returns the cap (m/s), the place across (m) and whether that is a move (?pitlanes: the
+ * @returns the cap (m/s), the place across (m) and whether that is a move (the
  * weave into its box - steered for at once, not as a soft rejoin)
  */
 export function pitStep(drv: Drv, car: AiCar, ctx: DriveCtx & { pits?: PitCtx },
@@ -209,42 +208,7 @@ export function pitStep(drv: Drv, car: AiCar, ctx: DriveCtx & { pits?: PitCtx },
     return { cap, lat: 0 };
   }
   if (path !== branch) return free;
-  if (FIX.pitlanes) return onTheFastLane(drv, car, { pit, pits, branch, nearIdx }, ctx.cars || []);
-  return onTheLane(drv, car, { pit, pits, branch, nearIdx });
-}
-
-/**
- * On the pit lane: the limiter, braking into its box, standing there for the menu and the work.
- * @param drv the driver
- * @param car the car
- * @param lane the stop's state, the pit lane, its branch and its point on it
- * @param lane.pit the stop's state
- * @param lane.pits the pit lane
- * @param lane.branch the branch
- * @param lane.nearIdx its point
- * @returns the cap (m/s) and the place across (m)
- */
-function onTheLane(drv: Drv, car: AiCar, lane: { pit: PitState; pits: NonNullable<PitLevel['pits']>;
-  branch: AiPath; nearIdx: number }): { cap: number; lat: number } {
-  const { pit, pits, branch, nearIdx } = lane;
-  const box = boxOf(car, pits);
-  if (pit.boxI < 0) pit.boxI = nearestIdx(branch.pts, box.x, box.y);
-  const point = branch.pts[pit.boxI];
-  const lat = (box.x - point.x) * -Math.sin(point.h) + (box.y - point.y) * Math.cos(point.h);
-  let cap = onPitLane(drv.level as PitLevel, car.x, car.y) ? PIT_LIMIT_V : Infinity;
-  if (pit.phase === 'stopped') {
-    if (drv.state.t < pit.until) return { cap: 0, lat };
-    // (?pittyretemp: its fresh set warm as it leaves the box, as off the blankets)
-    fitFreshTyreTemps(car as { tyreT?: number[] });
-    pit.phase = 'race';
-    return { cap, lat: 0 };
-  }
-  if (pit.phase !== 'lane') return { cap, lat: 0 };
-  const toBox = (pit.boxI - nearIdx) * branch.sp;
-  if (toBox < -AT_BOX_M) return { cap, lat: 0 };
-  cap = Math.min(cap, Math.sqrt(2 * boxDecel(car) * Math.max(0, toBox)));
-  if (toBox <= AT_BOX_M && Math.hypot(car.vx, car.vy) < STOPPED_V) workAtBox(drv, car, pit);
-  return { cap, lat };
+  return onTheFastLane(drv, car, { pit, pits, branch, nearIdx }, ctx.cars || []);
 }
 
 /**
@@ -268,7 +232,7 @@ const acrossAt = (point: { x: number; y: number; h: number }, x: number, y: numb
   (x - point.x) * -Math.sin(point.h) + (y - point.y) * Math.cos(point.h);
 
 /**
- * ?pitlanes: whether a car is coming along the fast lane behind a car in its box (within
+ * Whether a car is coming along the fast lane behind a car in its box (within
  * CLEAR_BEHIND_M, moving) - the box's car waits for it.
  * @param branch the branch (the fast lane)
  * @param point the branch's point by the box
@@ -286,7 +250,7 @@ function laneComing(branch: AiPath, point: { x: number; y: number; h: number }, 
 }
 
 /**
- * ?pitlanes - on the pit lane: the limiter on its fast lane (the branch), across into its own
+ * On the pit lane: the limiter on its fast lane (the branch), across into its own
  * box over the last WEAVE_M, stopped only once in the box across as well as along, the work,
  * then out when the fast lane behind is clear, back across over WEAVE_OUT_M.
  * @param drv the driver
@@ -334,7 +298,7 @@ function onTheFastLane(drv: Drv, car: AiCar, lane: { pit: PitState;
 }
 
 /**
- * ?pitlanes - the turn into its box: down to WEAVE_V by the start of the crossing (WEAVE_M
+ * The turn into its box: down to WEAVE_V by the start of the crossing (WEAVE_M
  * before it), across at WEAVE_V (a car slowing to a stop at its box as it crossed got only a third
  * of the way over - MEASURED, Brands), then once in the box across, stopped on its middle.
  * @param car the car
@@ -355,7 +319,7 @@ function intoBox(car: AiCar, toBox: number, boxLat: number, across: number) {
 }
 
 /**
- * ?pitlanes: the cars on the pit lane - the only ones a car on it reads - but those standing in
+ * The cars on the pit lane - the only ones a car on it reads - but those standing in
  * their boxes (off the fast lane: MEASURED, Brands - one 0.8 m off its box's middle was read as
  * stopped in the way, and the car behind stood behind it until put back).
  * @param level the level (its pit lane)
