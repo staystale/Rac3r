@@ -608,7 +608,8 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
 - CROSSOVER CROSS PASSED 11-29 (owner on round230: "Yes nitro nook and cross cross racing pass but
   yes fix / look at that tunnel issue"): the racing, the default (TODO-DONE, PASSED 11-29 (second
   batch)). OPEN: its TUNNEL look - the tunnel sticks out of the ground (owner 11-29; all tunnels to
-  be drawn one way): Worker A builds it as ?tunnelskew.
+  be drawn one way): ?tunnelskew built (every portal under a road cut to its crossing: a
+  parallelogram, its lintel along the road above; square ones as before). Built; on the phone next.
 - [ ] STORY MODE: ROOKIE SEASON (grass track, stock car, time trials: hillclimb / runway cones) ->
   ROOKIE 2 (similar events, track variations, harder to win); we pick the events; money / points
   also for NOT finishing top 3; replayable events / championships for more money (finish 5th,

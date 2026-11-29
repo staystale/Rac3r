@@ -25,12 +25,33 @@ const WALL_M = PORTAL_WALL_M, LINTEL_M = PORTAL_LINTEL_M;
 const CAR_LEN_M = 4.2, CAR_WID_M = 1.8;
 
 /**
- * Draws a tunnel portal: its rot points down the ramp into the mouth (toward the track).
+ * Draws a tunnel portal: its rot points down the ramp into the mouth (toward the track). Cut to
+ * its crossing (?tunnelskew, Prop.mouthShear): sheared along its width, so its lintel and its open
+ * end run along the road over it and its side walls along its own road (a square one as before).
  * @param propCtx the view and painter helpers
  * @param prop the prop (w its length, h its width)
  * @param ppm pixels per metre
  */
 export function drawTunnel(propCtx: PropCtx, prop: Prop, ppm: number) {
+  const shear = prop.mouthShear;
+  if (!shear) {
+    drawPortal(propCtx, prop, ppm);
+    return;
+  }
+  const ctx = propCtx.view.ctx;
+  ctx.save();
+  ctx.transform(1, 0, shear, 1, 0, 0);
+  drawPortal(propCtx, prop, ppm);
+  ctx.restore();
+}
+
+/**
+ * A portal in its own frame: the ramp, the side walls, the lintel.
+ * @param propCtx the view and painter helpers
+ * @param prop the prop (w its length, h its width)
+ * @param ppm pixels per metre
+ */
+function drawPortal(propCtx: PropCtx, prop: Prop, ppm: number) {
   const ctx = propCtx.view.ctx, halfL = prop.w! / 2, halfW = prop.h! / 2;
   const paint = (x: number, y: number, width: number, height: number, col: string) => {
     ctx.fillStyle = col;

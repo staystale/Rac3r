@@ -75,6 +75,10 @@ export function dialAtLoad(name: string): number {
 export const FIX = {
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
+  // EVERY TUNNEL ONE PORTAL, CUT TO ITS CROSSING (owner 11-29: Crossover's tunnel "coming out of
+  // the ground"; "always the same"): a portal under a road drawn as a parallelogram, its lintel
+  // along the road above (render/props/venueprops.ts drawTunnel, Prop.mouthShear); square as before
+  tunnelskew: atLoad('tunnelskew'),
   // HILL-CLIMB ENDS FAR OUT OF SIGHT (owner 11-29: "Extend further no return road"): the run-up
   // and the stop zone CLIMB_ENDS_M each on every hill climb, the timed run the same
   // (world/levels/spikes.ts, shelsley.ts)

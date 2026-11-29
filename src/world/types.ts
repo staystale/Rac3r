@@ -201,7 +201,7 @@ export interface Prop {
   phase?: number;   // highway.ts bridges
   cow?: boolean;   // highway.ts road bridges
   cars?: number;   // highway.ts road bridges
-  track?: boolean;   // a portal of the race road's own underpass (world/venuecross.ts)
+  track?: boolean; mouthShear?: number;   // a race-road portal; ?tunnelskew: its cut (venuecross)
   // a race-road tunnel's first portal where its road bends under the ground: the road's centre
   // through it, end to end (world/crossings.ts lays the tunnel's walls along it)
   path?: Point[];

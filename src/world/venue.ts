@@ -704,7 +704,7 @@ export function venueLevel(spec: VenueSpec, layout: string, levelId: string,
   const jokerLanes = [joker, startLane].filter((lane): lane is Lane => !!lane);
   const scenery = buildVenueScenery(build, sub, [...jokerLanes, ...closed.lanes]);
   // a figure of eight's underpass portals, first (world/crossings.ts pairs the portals in order)
-  const props = [...underPortals(sub), ...pitTunnelPortals(spec.pitTunnel), ...scenery.props];
+  const props = [...underPortals(sub), ...pitTunnelPortals(spec.pitTunnel, sub), ...scenery.props];
   // on the grid near the start lane's dead end, facing along it; else 15 m before the line
   const roomM = spec.startLane?.gridRoomM;
   const start = startLane ? laneSpawn(startLane, roomM) : onTrack(sub, sub.totalDist - 15, 0, {});

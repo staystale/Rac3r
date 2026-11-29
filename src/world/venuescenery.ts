@@ -30,7 +30,7 @@ import { continueRoad, joinApproaches, joinFrom } from "./venuejoin.ts";
 import type { VenueBox, VenueBuild } from "./venue.ts";
 import { inRow, pitLane, pitLines, placeGarageRow, spanClearOfPits } from "./venuepit.ts";
 import { nearPropBoxes } from "./thinggrid.ts";
-import { tunnelCover } from "./venuecross.ts";
+import { mouthShearOf, tunnelCover } from "./venuecross.ts";
 import { venueParks } from "./venueparks.ts";
 import { mappedTyreWalls } from "./venuetyres.ts";
 import type { Barrier, Cone, Cover, Lane, Paint, Patch, Point, Prop, Subtrack, Zone }
@@ -235,8 +235,11 @@ function venueTunnels(site: Site): { props: Prop[]; lanes: Lane[] } {
       const mouth = mouths[index];
       const x = centre.x + dirX * side * mouth, y = centre.y + dirY * side * mouth;
       // the portal's ramp runs down toward the track: its rot points at the track
-      props.push({ kind: 'tunnel', x, y, rot: cross.head + (side > 0 ? Math.PI : 0),
-        w: PORTAL_LEN_M, h: width + 1.2 });
+      const rot = cross.head + (side > 0 ? Math.PI : 0);
+      // (?tunnelskew: cut to the track over it)
+      const shear = mouthShearOf(rot, Math.atan2(centre.dirY, centre.dirX));
+      props.push({ kind: 'tunnel', x, y, rot, w: PORTAL_LEN_M, h: width + 1.2,
+        ...(shear ? { mouthShear: shear } : {}) });
       // a vehicle tunnel's road starts at the portal's open end (joined to the roads later:
       // joinTunnels); a footpath is not drawn, here or anywhere
       if (tunnel.kind === 'footway') continue;

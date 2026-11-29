@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'tunnelskew',
+    added: '2026-11-29',
+    name: 'Tunnels cut to their crossing: the portal lies along the road above it',
+    where: 'Test link + &tunnelskew=1: Crossover Cross, Wobbly, Stade de Prance, The Birds Mess, '
+      + 'X Gayms, Snoozuka, Brands Snatch, Yass Marina (its pit tunnel)',
+    try: 'Drive down into each cut and under the road over it; look at the portal from the track.',
+    wrong: 'A portal sticking out onto the grass, its lintel not along the road above, a wall '
+      + 'crossing the road, or a square one (X Gayms) looking different.',
+  },
+  {
     id: 'climbends',
     added: '2026-11-29',
     name: 'Hill climbs: the road runs on 1.5 km past the finish and behind the start',

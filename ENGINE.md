@@ -1200,7 +1200,12 @@ the road at each end and whose walls follow the road's own path (the bent-tunnel
 parapets stop at the portals' walls. The open cut is the portal's ramp (`render/props/venueprops.ts drawTunnel`, 8 m of
 its 9 m): its floor in five shades darkening to the mouth, painted over the ground beside the road; the race road's
 part of it is darkened by black at rising shares instead, so the road's own surface, wear and lines show through
-(`drawRampOverRoad`; the floor beside the road keeps the opaque shades). A ROC stadium (`tools/scratch/_rocdata.mjs`, one generator for all) crosses on a straight
+(`drawRampOverRoad`; the floor beside the road keeps the opaque shades). Under ?tunnelskew (`FIX.tunnelskew`) every portal
+under a road - a crossover's, a venue path or road tunnel's, a pit tunnel's - is cut to its crossing: `world/venuecross.ts
+mouthShearOf` gives the shear (cot of the angle to the road over it; a crossing flatter than ~20 deg as ~20 deg, one within
+~2 deg of square drawn square) and `drawTunnel` draws the portal sheared by it, a parallelogram with its lintel and open end
+along the road over it and its walls along its own road; a square crossing (X Gayms) and a covered tunnel (Moanaco) exactly as
+before. The cut's walls (barriers) and solids are unchanged. A ROC stadium (`tools/scratch/_rocdata.mjs`, one generator for all) crosses on a straight
 X (its portals square with their lane; its barrier ends carried on to the portals' wall corners, `world/venuetidy.ts`) and races on a SPLIT
 START (`Level.splitStart`): its cars on the path's two halves, each timed over its laps from its own line (`game/grid.ts`,
 `game/order.ts` progressOf). A stadium may dress its own bowl (`VenueSpec.bowlLook`: the stands' seat colours, the roof ring's
