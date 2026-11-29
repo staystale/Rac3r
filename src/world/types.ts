@@ -201,7 +201,7 @@ export interface Prop {
   phase?: number;   // highway.ts bridges
   cow?: boolean;   // highway.ts road bridges
   cars?: number;   // highway.ts road bridges
-  track?: boolean; mouthShear?: number;   // a race-road portal; ?tunnelskew: its cut (venuecross)
+  track?: boolean; mouthShear?: number;   // a race-road portal; its cut to the road over it
   // a race-road tunnel's first portal where its road bends under the ground: the road's centre
   // through it, end to end (world/crossings.ts lays the tunnel's walls along it)
   path?: Point[];
@@ -308,7 +308,7 @@ export interface Crossing {
   // between them seen)
   mouth?: number;
   hidden?: Point[][];
-  ends?: Prop[];   // ?tunnelskew: its two portals, cut to their crossing (crossinggeo.ts cutOf)
+  ends?: Prop[];   // its two portals when cut to their crossing (crossinggeo.ts cutOf)
 }
 
 // One wheel's contact point in the world, metres.

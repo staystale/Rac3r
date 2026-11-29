@@ -17,6 +17,23 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 11-29 (eighth batch) (owner on round247: "Road skew fix pass")
+
+The default 11-29, its switch and old path deleted: ?tunnelskew (every tunnel portal under a road
+cut to its crossing - world/venuecross.ts mouthShearOf, render/props/venueprops.ts drawTunnel; the
+cut's ground, the underground stretch, its night trace and the race road under a crossover drawn
+the same shape: world/crossinggeo.ts cutOf / undergroundOf, render/cutclip.ts). Square crossings
+(X Gayms, Brands Snatch's path tunnel within 2 deg) and Moanaco's covered tunnel byte-identical
+to before (photos at every portal, both sizes). After round247: the faint seam square across the
+road at the cut's open end, where the road's two passes met, and a 1.5 m gap in its white edge
+there closed (the underpasses' pass one road sample longer at each end). The record, as it was:
+- CROSSOVER CROSS PASSED 11-29 (owner on round230: "Yes nitro nook and cross cross racing pass but
+  yes fix / look at that tunnel issue"): the racing, the default (TODO-DONE, PASSED 11-29 (second
+  batch)). OPEN: its TUNNEL look - the tunnel sticks out of the ground (owner 11-29; all tunnels to
+  be drawn one way): ?tunnelskew built (every portal under a road cut to its crossing: a
+  parallelogram, its lintel along the road above; the cut's ground and the road under it hidden
+  the same shape, nothing on the grass; square ones as before). Built; on the phone next. PASSED.
+
 ## PASSED 11-29 (seventh batch) (owner on round244: "Pass for" the test link with ?report=1&looseline=1&hillgrade=1&drycoats=1&hillflat=1&shelsley=1&flowtraffic=1&wallmoves=1 (everything on it passes))
 
 The default 11-29, their switches and old paths deleted: ?looseline (ai/line.ts looseBandOf:

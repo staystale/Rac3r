@@ -255,7 +255,7 @@ const TRAIN_CLEAR_M = 0.05, TRAIN_GRIP = 0.8;
  */
 export function tunnelCrossing(first: Prop, second: Prop): Crossing {
   const way = straightOrBent(first, second);
-  // (?tunnelskew: its cuts and underground stretch drawn as its portals are, cut to the crossing)
+  // (its cuts and underground stretch drawn as its portals are, cut to the crossing)
   return first.mouthShear || second.mouthShear ? { ...way, ends: [first, second] } : way;
 }
 

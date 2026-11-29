@@ -33,7 +33,7 @@ export const rampsOf = (prop: { appL?: number[]; rampL?: number[] }): number[] =
 export const PORTAL_WALL_M = 0.6, PORTAL_LINTEL_M = 1;
 
 /**
- * ?tunnelskew: a point of a portal cut to its crossing (Prop.mouthShear) in the world - in its own
+ * A point of a portal cut to its crossing (Prop.mouthShear) in the world - in its own
  * frame x down the ramp into the mouth, y across, sheared as render/props/venueprops.ts draws it.
  * @param portal the portal
  * @param x m along it from its middle
@@ -47,7 +47,7 @@ export function portalPoint(portal: Prop, x: number, y: number): Point {
 }
 
 /**
- * ?tunnelskew: a portal's open cut - from its open end to its lintel's inner face, between its
+ * A portal's open cut - from its open end to its lintel's inner face, between its
  * walls' faces and `margin` past them - as the portal is drawn (one shape with it).
  * @param portal the portal
  * @param margin m past the walls' faces
@@ -60,7 +60,7 @@ export function cutOf(portal: Prop, margin: number): Point[] {
 }
 
 /**
- * ?tunnelskew: a tunnel's underground stretch from one lintel's inner face to the other's, as its
+ * A tunnel's underground stretch from one lintel's inner face to the other's, as its
  * portals are drawn, `margin` past the walls' faces.
  * @param ends the two portals
  * @param margin m past the walls' faces

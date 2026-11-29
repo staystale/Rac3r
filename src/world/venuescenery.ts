@@ -236,7 +236,7 @@ function venueTunnels(site: Site): { props: Prop[]; lanes: Lane[] } {
       const x = centre.x + dirX * side * mouth, y = centre.y + dirY * side * mouth;
       // the portal's ramp runs down toward the track: its rot points at the track
       const rot = cross.head + (side > 0 ? Math.PI : 0);
-      // (?tunnelskew: cut to the track over it)
+      // (cut to the track over it)
       const shear = mouthShearOf(rot, Math.atan2(centre.dirY, centre.dirX));
       props.push({ kind: 'tunnel', x, y, rot, w: PORTAL_LEN_M, h: width + 1.2,
         ...(shear ? { mouthShear: shear } : {}) });

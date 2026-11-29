@@ -154,7 +154,7 @@ function drawLanes(ctx: RoadCtx) {
  * @param dist the distance along the track
  * @returns the surface id
  */
-// ?tunnelskew: which part of the road a ribbon pass draws (render/cutclip.ts)
+// which part of the road a ribbon pass draws (render/cutclip.ts)
 let ribbonPass: RibbonPass = 'all';
 
 function ribbonSurfaceAt(sub: Sub, dist: number) {
@@ -332,8 +332,8 @@ function drawTrackRibbon(ctx: RoadCtx) {
   const sub = LEVEL.subtrack;
   const count = sub.pts.length;
   if (count < 3) return;
-  // (?tunnelskew: the road but its underpass, then the underpass outside its underground stretch
-  // as the portals are drawn, cut to the crossing)
+  // (an askew crossover: the road but its underpass, then the underpass outside its underground
+  // stretch as the portals are drawn, cut to the crossing)
   const unders = skewedUnders();
   if (!unders) {
     drawRibbonPass(ctx, sub, PPMz());

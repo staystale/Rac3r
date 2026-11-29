@@ -1,4 +1,4 @@
-// render/cutclip.ts - ?tunnelskew: the race road under a crossover hidden from one portal's lintel
+// render/cutclip.ts - the race road under a crossover hidden from one portal's lintel
 // to the other's as the portals are drawn, cut to the crossing (world/crossinggeo.ts
 // undergroundOf), not square across the road at the cut's road distance (render/road.ts: the road
 // drawn but its underpasses, then those alone and clipped; square, the dark road ran on past an

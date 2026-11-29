@@ -28,7 +28,7 @@ MARK TRACK.)
 ?spikestones, ?spikerocks, ?spikescree, ?spikeshadow, ?spikehaze) PASSED 11-29, the default (TODO-DONE,
 PASSED 11-29).
 ?beached, ?nitrousnook, ?nnarmco, ?limiters, ?cooldown, ?pitmouth, ?crossovercross (the racing; its
-tunnel look still open, ?tunnelskew), ?reachskip and ?driftbrake PASSED 11-29, the default
+tunnel look passed later, ?tunnelskew), ?reachskip and ?driftbrake PASSED 11-29, the default
 (TODO-DONE, PASSED 11-29 (second batch)).
 ?resetdriven, ?resetfollow, ?fuel, ?fuelstart and car batch 2's last seven (?novice, ?gulfmk2,
 ?escourt, ?silica, ?sierrah, ?pugoat205, ?cinq) PASSED 11-29, the default (TODO-DONE, PASSED
@@ -40,6 +40,8 @@ across), ?flowtraffic and ?wallmoves (the highway racers' flow and their FLASH a
 PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (sixth batch)).
 ?looseline (the loose-ground line by skill, replacing ?pbzline) and ?shelsley (Shelsley Squalls)
 PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (seventh batch)).
+?tunnelskew (every tunnel portal cut to its crossing) PASSED 11-29, the default (TODO-DONE, PASSED
+11-29 (eighth batch)).
 ?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
 ?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
@@ -618,12 +620,6 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     renderhash with it on vs without the cut: prescot SAME; brands-snatch t08, thruston t08 / t14 /
     damaged differ by at most 2/255 on 101 / 3 / 1 px of 1266x585 (the rasteriser's smoothing of a
     different path; the same edges in view); off SAME.
-- CROSSOVER CROSS PASSED 11-29 (owner on round230: "Yes nitro nook and cross cross racing pass but
-  yes fix / look at that tunnel issue"): the racing, the default (TODO-DONE, PASSED 11-29 (second
-  batch)). OPEN: its TUNNEL look - the tunnel sticks out of the ground (owner 11-29; all tunnels to
-  be drawn one way): ?tunnelskew built (every portal under a road cut to its crossing: a
-  parallelogram, its lintel along the road above; the cut's ground and the road under it hidden
-  the same shape, nothing on the grass; square ones as before). Built; on the phone next.
 - [ ] STORY MODE: ROOKIE SEASON (grass track, stock car, time trials: hillclimb / runway cones) ->
   ROOKIE 2 (similar events, track variations, harder to win); we pick the events; money / points
   also for NOT finishing top 3; replayable events / championships for more money (finish 5th,

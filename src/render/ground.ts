@@ -107,7 +107,7 @@ function drawCrossingsOf(groundCtx: GroundCtx, kind: Crossing['kind']) {
     view.ctx.save();
     view.ctx.beginPath();
     if (way.ends) {
-      // (?tunnelskew: its two cuts as its portals are drawn, cut to the crossing)
+      // (its two cuts as its portals are drawn, cut to the crossing)
       for (const end of way.ends) traceShape(groundCtx, cutOf(end, DECK_EDGE_M));
     } else {
       const spans = kind === 'tunnel' ? [[0, way.cut], [way.length - way.cut, way.length]]

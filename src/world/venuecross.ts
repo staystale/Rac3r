@@ -10,7 +10,6 @@ import { querySubtrack } from './tyrewall.ts';
 import { PORTAL_LINTEL_M, PORTAL_WALL_M } from './crossinggeo.ts';
 import { underSpan, underground } from './trackunder.ts';
 import type { Barrier, Point, Prop, Subtrack } from './types.ts';
-import { FIX } from '../core/fixes.ts';
 export { underSpan, underground };
 
 // m (game): a portal's length (as a road tunnel's, venuescenery.ts PORTAL_LEN_M), the cut's width
@@ -161,15 +160,14 @@ const LEAST_SINE = 0.35;
 const SQUARE_SHEAR = Math.tan(2 * Math.PI / 180);
 
 /**
- * ?tunnelskew: the shear that cuts a portal to its crossing - in the portal's frame (x down its
+ * The shear that cuts a portal to its crossing - in the portal's frame (x down its
  * ramp into the mouth) a line across it, x = c, made one along the road over it. 0 for a square
  * crossing (the portal exactly as before).
  * @param rot the portal's heading, rad
  * @param overHead the heading of the road over it, rad (either way along it)
- * @returns the shear (x moved by it times y), or undefined without the switch
+ * @returns the shear (x moved by it times y)
  */
-export function mouthShearOf(rot: number, overHead: number): number | undefined {
-  if (!FIX.tunnelskew) return undefined;
+export function mouthShearOf(rot: number, overHead: number): number {
   const angle = overHead - rot, sine = Math.sin(angle), cosine = Math.cos(angle);
   const least = Math.max(Math.abs(sine), LEAST_SINE) * (sine < 0 ? -1 : 1);
   const shear = cosine / least;
@@ -215,7 +213,7 @@ function roadPortals(sub: Subtrack, span: { d0: number; d1: number; cut?: number
   const portal = (dist: number, back: boolean): Prop => {
     const centre = centreBetween(sub, dist), head = Math.atan2(-centre.nx, centre.ny);
     const rot = head + (back ? Math.PI : 0);
-    // (?tunnelskew: cut to the road over it - a crossover's other leg; a covered tunnel has none)
+    // (cut to the road over it - a crossover's other leg; a covered tunnel has none)
     const shear = span.over === undefined ? undefined
       : mouthShearOf(rot, roadHeadAt(sub, span.over));
     return { kind: 'tunnel', x: centre.x, y: centre.y, rot,
@@ -391,7 +389,7 @@ const PIT_PORTAL_M = 7, PIT_TUNNEL_W = 10.2;
  * @param tunnel the open ends, game m (none: no pit tunnel)
  * @param tunnel.a the end the pit lane goes in by
  * @param tunnel.b the end the exit comes out of
- * @param sub the loop over it (?tunnelskew: each portal cut to it)
+ * @param sub the loop over it (each portal cut to it)
  * @returns the portals
  */
 export function pitTunnelPortals(tunnel?: { a: Point; b: Point }, sub?: Subtrack): Prop[] {
@@ -399,7 +397,7 @@ export function pitTunnelPortals(tunnel?: { a: Point; b: Point }, sub?: Subtrack
   const { a, b } = tunnel, head = Math.atan2(b[1] - a[1], b[0] - a[0]);
   const dirX = Math.cos(head), dirY = Math.sin(head), half = PIT_PORTAL_M / 2;
   // (the track over it where it crosses: its middle's nearest point)
-  const over = sub && FIX.tunnelskew ? roadHeadAt(sub, querySubtrack(sub, (a[0] + b[0]) / 2,
+  const over = sub ? roadHeadAt(sub, querySubtrack(sub, (a[0] + b[0]) / 2,
     (a[1] + b[1]) / 2).trackDist) : null;
   const cut = (rot: number) => {
     const shear = over === null ? undefined : mouthShearOf(rot, over);

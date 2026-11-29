@@ -26,7 +26,7 @@ const CAR_LEN_M = 4.2, CAR_WID_M = 1.8;
 
 /**
  * Draws a tunnel portal: its rot points down the ramp into the mouth (toward the track). Cut to
- * its crossing (?tunnelskew, Prop.mouthShear): sheared along its width, so its lintel and its open
+ * its crossing (Prop.mouthShear): sheared along its width, so its lintel and its open
  * end run along the road over it and its side walls along its own road (a square one as before).
  * @param propCtx the view and painter helpers
  * @param prop the prop (w its length, h its width)

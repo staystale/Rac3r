@@ -171,7 +171,7 @@ export function traceUnderground(ctx: CanvasRenderingContext2D, map: DeckMapping
     if (way.kind !== 'tunnel' || way.hidden || way.length <= 2 * way.cut) continue;
     const corners = [[way.cut, way.minAcross], [way.length - way.cut, way.minAcross],
       [way.length - way.cut, way.maxAcross], [way.cut, way.maxAcross]];
-    // (?tunnelskew: lintel to lintel as its portals are drawn, cut to the crossing)
+    // (lintel to lintel as its portals are drawn, cut to the crossing)
     const points = way.ends ? undergroundOf(way.ends, 0) : corners.map(([along, across]) => [
       way.ax + way.dirX * along - way.dirY * across,
       way.ay + way.dirY * along + way.dirX * across]);

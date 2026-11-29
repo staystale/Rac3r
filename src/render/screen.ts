@@ -281,7 +281,7 @@ function clipAboveGround(ctx: ScreenCtx, way: Crossing, sharp: SharpScale) {
   // the whole canvas, the stretch cut out of it (even-odd)
   mainCtx.rect(0, 0, ctx.canvas.width, ctx.canvas.height);
   if (way.hidden) traceHidden(ctx, way.hidden, sharp);
-  // (?tunnelskew: lintel to lintel as its portals are drawn, cut to the crossing)
+  // (lintel to lintel as its portals are drawn, cut to the crossing)
   else if (way.ends) traceHidden(ctx, [undergroundOf(way.ends, UNDERGROUND_MARGIN_M)], sharp);
   else {
     corner(way.cut, least, true);
