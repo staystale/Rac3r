@@ -879,7 +879,8 @@ off / on): racing laps fronts smoke 5-8 % -> 1 % of the time; a held 1.1 g corne
 - Layers drawn each frame over the tiles: `road.ts` (lanes, kerbs, paint, slip roads), `marks.ts`,
   `objects.ts` (cones, tyres, tape, debris), `props.ts` + `props/` (fence, barriers, buildings, scenery,
   bridges), `cars.ts` with `carsprite.ts` (one cached sprite per livery; the redrawn bodies by car id in
-  `carlooks.ts` LOOKS, the new cars' in `newcarlooks.ts` and `newcarlooks2.ts` - each painted from its plan,
+  `carlooks.ts` LOOKS, the new cars' in `newcarlooks.ts` to `newcarlooks6.ts` (car batch 3's rally cars: their
+  kit - the cabin, mud flaps, rear wing, Martini stripes - in `newcarlooks6.ts`) - each painted from its plan,
   a half width per column) and `cardamage.ts`,
   `particles.ts`.
 - A rolled car's side picture (`render/carprofile.ts paintSideProfile`): its roof line, paint, wheels and

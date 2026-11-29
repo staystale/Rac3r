@@ -643,6 +643,24 @@ export const CAR_STATS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs cinq-gtturbo with CINQ=1; zeperfs 201 km/h, 8.0 s)
   "cinq-gtturbo": { "topKph": 198, "zeroTo100": 7.8, "brake100": 47.9,
     "gripG": 0.97, "massKg": 830, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs pumah-s1600 with PUMAH=1; no published top or 0-100)
+  "pumah-s1600": { "topKph": 199, "zeroTo100": 6.3, "brake100": 37,
+    "gripG": 1.32, "massKg": 980, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs meggarn-maxi with MEGGARN=1; all-andorra 240 km/h)
+  "meggarn-maxi": { "topKph": 240, "zeroTo100": 4.7, "brake100": 36,
+    "gripG": 1.32, "massKg": 960, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs coupay-kit with COUPAY=1; no published figures)
+  "coupay-kit": { "topKph": 212, "zeroTo100": 5, "brake100": 36.1,
+    "gripG": 1.32, "massKg": 950, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs flabia-r5 with FLABIA=1; skoda-motorsport ~200 km/h)
+  "flabia-r5": { "topKph": 199, "zeroTo100": 3.9, "brake100": 37.4,
+    "gripG": 1.3, "massKg": 1230, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs delta-integrale with DELTA=1; no published figures)
+  "delta-integrale": { "topKph": 229, "zeroTo100": 3.6, "brake100": 38.1,
+    "gripG": 1.28, "massKg": 1100, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs lunchia-037, LUNCHIA037=1; lanciarally037.com ~175 km/h)
+  "lunchia-037": { "topKph": 177, "zeroTo100": 3.8, "brake100": 37.7,
+    "gripG": 1.29, "massKg": 970, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs seat-ibiza)
   "seat-ibiza": {
     "topKph": 176,

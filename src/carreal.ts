@@ -132,6 +132,13 @@ const REAL_SIZE: Record<string, RealSize> = {
   // R5 GT Turbo: all EST (no sourced dimensions): 3.66 long with its kit, 1.6 wide, wheelbase
   // 2.41, 62 / 38
   'cinq-gtturbo': { len: 3.66, wid: 1.6, lf: 0.916, lr: 1.494, trackWidth: 1.36 },
+  // car batch 3 (rally; newcars4.ts gives the sources and the estimates)
+  'pumah-s1600': { len: 3.984, wid: 1.802, lf: 0.929, lr: 1.517, trackWidth: 1.62 },
+  'meggarn-maxi': { len: 3.952, wid: 1.823, lf: 0.939, lr: 1.531, trackWidth: 1.64 },
+  'coupay-kit': { len: 4.34, wid: 1.77, lf: 0.94, lr: 1.535, trackWidth: 1.458 },
+  'flabia-r5': { len: 3.994, wid: 1.82, lf: 1.037, lr: 1.433, trackWidth: 1.6 },
+  'delta-integrale': { len: 3.9, wid: 1.77, lf: 0.992, lr: 1.488, trackWidth: 1.57 },
+  'lunchia-037': { len: 3.915, wid: 1.85, lf: 1.464, lr: 0.976, trackWidth: 1.5 },
   // Model 3: 4.694 x 1.849, wheelbase 2.875; 47 / 53 and the track EST
   'tesla-m3': { len: 4.694, wid: 1.849, lf: 1.524, lr: 1.351, trackWidth: 1.58 },
   'strange-l322': { len: 4.95, wid: 2.009, lf: 1.44, lr: 1.44, trackWidth: 1.63 },

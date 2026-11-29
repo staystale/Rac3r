@@ -54,6 +54,10 @@ export const TURBO: Record<string, TurboSpec> = {
   'mikra-r1': { spoolS: 0.4, naShare: 0.6 },
   'rx-super': { spoolS: 0.3, naShare: 0.5, antiLag: true },
   'rally-4x4': { spoolS: 1.5, naShare: 0.45, antiLag: true },
+  // car batch 3: the Fabia R5's restricted turbo and the Delta Integrale's Garrett, both with
+  // anti-lag (EST)
+  'flabia-r5': { spoolS: 0.4, naShare: 0.55, antiLag: true },
+  'delta-integrale': { spoolS: 0.6, naShare: 0.45, antiLag: true },
 };
 
 /** A car as the turbo reads it: its spec's id, its boost level (written). */

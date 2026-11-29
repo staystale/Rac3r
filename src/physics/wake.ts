@@ -58,6 +58,8 @@ const SIDE_AIR: Record<string, number> = {
   'sierrah-cossie': 0.7,
   'pugoat-205': 0.5,
   'cinq-gtturbo': 0.5,
+  'pumah-s1600': 0.5, 'meggarn-maxi': 0.5, 'coupay-kit': 0.5, 'flabia-r5': 0.55,
+  'delta-integrale': 0.55, 'lunchia-037': 0.45,
 };
 
 interface WakeCar {

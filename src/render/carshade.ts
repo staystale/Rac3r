@@ -99,6 +99,8 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'sierrah-cossie': null,
   'pugoat-205': null,
   'cinq-gtturbo': null,
+  'pumah-s1600': null, 'meggarn-maxi': null, 'coupay-kit': null, 'flabia-r5': null,
+  'delta-integrale': null, 'lunchia-037': null,
   'ordi-a4': null,
   'transfit-custom': null,
   'bmv-e36peak': null,

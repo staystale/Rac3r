@@ -69,6 +69,12 @@ const SHAPES: Record<string, RollShape> = {
   'sierrah-cossie': { round: 0.5, side: 0.75 },   // Sierrah: a round three-door, a big wing
   'pugoat-205': { round: 0.55, side: 0.8 },   // Pugoat 205: a small, light hatch
   'cinq-gtturbo': { round: 0.55, side: 0.8 },   // Cinq: a small, light, boxy hatch
+  'pumah-s1600': { round: 0.6, side: 0.6 },   // Puma S1600: a round coupe on wide arches
+  'meggarn-maxi': { round: 0.6, side: 0.6 },   // Megane Maxi: a round coupe on wide arches
+  'coupay-kit': { round: 0.55, side: 0.6 },   // Coupe Kit: a low fastback on wide arches
+  'flabia-r5': { round: 0.5, side: 0.65 },   // Fabia R5: a five-door hatch on wide arches
+  'delta-integrale': { round: 0.45, side: 0.7 },   // Delta: a boxy five-door, its bulged arches
+  'lunchia-037': { round: 0.5, side: 0.55 },   // 037: a low, wide mid-engined coupe
   'mxfiver-na': { round: 0.6, side: 0.6 },   // MX-Fiver: a low, round roadster (the Seven's kind)
   'saxo-vtr': { round: 0.6, side: 0.8 },   // Saxo VTR: a small round hatch (as the Golf)
   'strange-l322': { round: 0.3, side: 0.8 },   // Range Rover: a tall, square SUV

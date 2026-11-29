@@ -584,6 +584,8 @@ function paintRaceNumber(spr: SpriteCtx): void {
     truenoh: [0.4, 2], novice: [0.38, 2], gulfmk2: [0.38, 2],
     escourt: [0.4, 2], silica: [0.4, 2], sierrah: [0.4, 2],
     pugoat205: [0.38, 2], cinq: [0.38, 2],
+    pumah: [0.38, 2], meggarn: [0.38, 2], coupay: [0.4, 2], flabia: [0.38, 2], delta: [0.38, 2],
+    l037: [0.5, 2],
     proto: [0.24, 2], lmp1: [0.24, 2],
   }[kind] || [0.365, 2];
   numPanel(spr, along(numSpot[0]), numSpot[1]);

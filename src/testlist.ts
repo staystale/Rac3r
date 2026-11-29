@@ -23,6 +23,76 @@ export const TEST_LIST: TestEntry[] = [
       + 'class whose cars clearly differ in pace, or a label cut off.',
   },
   {
+    id: 'pumah',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Fjord Pumah S1600 (Ford Puma S1600), RALLY',
+    where: 'Test link + &pumah=1: TEST MODE, pick it in RALLY / 2L; a stage, VS AI too',
+    try: 'Drive a stage: the screaming 1.6 kit car (~200 km/h), front drive, a close six-speed; '
+      + 'crash it - its own parts come off.',
+    wrong: 'It looks like the Saxo or the 306 Maxi, is far quicker or slower than them, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'meggarn',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Renolt Meggarn Maxi (Renault Megane Maxi), RALLY',
+    where: 'Test link + &meggarn=1: TEST MODE, pick it in RALLY / 2L; a stage, VS AI too',
+    try: 'Drive a stage: the 2.0 kit car (~285 hp, front drive), quicker than the 306 Maxi; crash '
+      + 'it - its own parts come off.',
+    wrong: 'It looks like the 306 Maxi or another car, is far quicker or slower, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'coupay',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Hiyundai Coupay Kit (Hyundai Coupe Kit), RALLY',
+    where: 'Test link + &coupay=1: TEST MODE, pick it in RALLY / 2L; a stage, VS AI too',
+    try: 'Drive a stage: the long 2.0 kit car (~265 hp, front drive); crash it - its own parts '
+      + 'come off.',
+    wrong: 'It looks like another kit car, is far quicker or slower than the Megane, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'flabia',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Skode Flabia R5 (Skoda Fabia R5), RALLY',
+    where: 'Test link + &flabia=1: TEST MODE, pick it in RALLY / 2L+; a stage, VS AI too',
+    try: 'Drive a stage: the modern four-wheel-drive turbo (~200 km/h, 0-100 ~4 s), its anti-lag; '
+      + 'crash it - its own parts come off.',
+    wrong: 'It looks like the Octayevia or another car, is far quicker or slower, slides like a '
+      + 'front-drive car, or loses wrong parts.',
+  },
+  {
+    id: 'delta',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Lunchia Delta Intergrill (Lancia Delta Integrale, Group A)',
+    where: 'Test link + &delta=1: TEST MODE, pick it in RALLY / 2L+; a stage, VS AI too',
+    try: 'Drive a stage: the boxy four-wheel-drive turbo in Martini stripes, rear-biased; crash it '
+      + '- its own parts come off.',
+    wrong: 'It looks like another car, the stripes on its glass, is far quicker or slower than the '
+      + 'Fabia, or loses wrong parts.',
+  },
+  {
+    id: 'lunchia037',
+    added: '2026-11-29',
+    name: 'Car batch 3: the Lunchia 037 (Lancia 037 Rally), RALLY',
+    where: 'Test link + &lunchia037=1: TEST MODE, pick it in RALLY / Group B; a stage, VS AI too',
+    try: 'Drive a stage: the mid-engined supercharged rear-drive Group B car (~175 km/h on its '
+      + 'close ratios), sideways on gravel; crash it - its own parts come off.',
+    wrong: 'It looks like the Kwattro S1 or another car, is far quicker or slower, never slides, '
+      + 'or loses wrong parts.',
+  },
+  {
+    id: 'tunnelskew',
+    added: '2026-11-29',
+    name: 'Tunnels cut to their crossing: the portal lies along the road above it',
+    where: 'Test link + &tunnelskew=1: Crossover Cross, Wobbly, Stade de Prance, The Birds Mess, '
+      + 'X Gayms, Snoozuka, Brands Snatch, Yass Marina (its pit tunnel)',
+    try: 'Drive down into each cut and under the road over it; look at the portal from the track.',
+    wrong: 'A portal or a dark corner of its cut sticking out onto the grass, its lintel not along '
+      + 'the road above, a wall crossing the road, or a square one (X Gayms) looking different.',
+  },
+  {
     id: 'climbends',
     added: '2026-11-29',
     name: 'Hill climbs: the road runs on 1.5 km past the finish and behind the start',

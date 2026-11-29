@@ -217,6 +217,14 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'pugoat-205': { doors: TWO_DOORS, mirrors: { at: 0.64, rim: true, col: 'black' } },
   // Cinq GT Turbo: the three-door's two doors, the black mirrors
   'cinq-gtturbo': { doors: TWO_DOORS, mirrors: { at: 0.64, rim: true, col: 'black' } },
+  // car batch 3 (rally): the Puma's, the Megane coupe's, the Coupe's and the 037's two doors, the
+  // Fabia's and the Delta's five-door bodies; their mirrors in the paint
+  'pumah-s1600': { doors: TWO_DOORS, mirrors: { at: 0.61, rim: true, col: 'paint' } },
+  'meggarn-maxi': { doors: TWO_DOORS, mirrors: { at: 0.59, rim: true, col: 'paint' } },
+  'coupay-kit': { doors: TWO_DOORS, mirrors: { at: 0.6, rim: true, col: 'paint' } },
+  'flabia-r5': { doors: FOUR_DOORS, mirrors: { at: 0.62, rim: true, col: 'paint' } },
+  'delta-integrale': { doors: FOUR_DOORS, mirrors: { at: 0.62, rim: true, col: 'paint' } },
+  'lunchia-037': { doors: [[0.42, 0.62]], mirrors: { at: 0.68, rim: true, col: 'paint' } },
   // step 2: the Transits - two cab doors, the nearside slide, the twin rear doors
   'transfit-van': { doors: [], corners: transitPanels(5.531), twinRear: true, bumper: 'black',
     mirrors: transitMirrors(5.531) },
@@ -258,7 +266,9 @@ export const CAR_DOORS: Record<string, CarDoors> = {
 const BOLTED_REAR_WINGS = new Set(['scanyah-trailer', 'porch-gt3r', 'bmv-m4gt3', 'civvic-btcc',
   'toyoter-corolla',
   'cleo-cup', 'saxo-kit', 'kit-2l', 'rx-super', 'rally-4x4', 'drift-s13', 'naffcar', 'ts010',
-  'rebelion-r13', 'defunder-110', 'seven-420r', 'effing-tt', 'tractor', 'bmv-e36peak']);
+  'rebelion-r13', 'defunder-110', 'seven-420r', 'effing-tt', 'tractor', 'bmv-e36peak',
+  // car batch 3's bolt-on arches and composite panels (the Delta's are steel: welded)
+  'pumah-s1600', 'meggarn-maxi', 'coupay-kit', 'flabia-r5', 'lunchia-037']);
 
 /**
  * whether a car's rear wing is a welded quarter panel (not thrown: it crushes).
@@ -484,6 +494,20 @@ export const CAR_BITS: Record<string, CarBits> = {
   'pugoat-205': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Cinq GT Turbo: one pipe on the right (EST), the tailgate, the turbo 1.4 across the front (FWD)
+  // car batch 3 (rally): one side or tail pipe each, the four across the front (the 037's along
+  // the car behind the seats, under its rear clamshell); the Fabia's and the Delta's tailgates
+  'pumah-s1600': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'meggarn-maxi': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'coupay-kit': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'flabia-r5': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'delta-integrale': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'lunchia-037': { pipes: 2, pipesAt: 'centre', front: 'bonnet', rear: 'spoiler', engine: 'mid',
+    cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
   'cinq-gtturbo': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   // Civvic Type Arr: the triple centre pipes, the bonnet with its scoop, the tailgate under its

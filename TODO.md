@@ -48,6 +48,17 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 2. BEING BUILT
 
+- CAR BATCH 3, RALLY (owner-approved 11-29; the class plan's tables, scratch research marked
+  sourced / estimate): eleven rally cars, each behind its own switch (newcars4.ts, painters in
+  render/newcarlooks6.ts), no traffic share, the interim subclasses until ?classes2. HALF 2 BUILT:
+  ?pumah (Ford Puma S1600), ?meggarn (Renault Megane Maxi), ?coupay (Hyundai Coupe Kit), ?flabia
+  (Skoda Fabia R5), ?delta (Lancia Delta HF Integrale Evo, Group A), ?lunchia037 (Lancia 037 Evo
+  2). MEASURED (tools/carstats.mjs; finals DERIVED to a published or the class's top where none):
+  Puma 199 km/h, 0-100 6.3 s; Megane 240, 4.7 (published 240); Coupe 212, 5.0; Fabia 199, 3.9
+  (~200); Delta 229, 3.6 (its sourced ratios); 037 177, 3.8 (~175, lanciarally037.com's ratios).
+  partcheck, tyrecheck all OK; newcar.mjs --no-browser (aifieldcheck Thruston and Sweaty Lamb, 6
+  AI, 3 laps): no put-backs, 0-3 incidents. HALF 1 next: ?sixcento, ?sharade, ?adumb, ?pugoat208,
+  ?swiff. Class fields when ?classes2 lands.
 - RESETS ONLY ONTO ROAD DRIVEN (?resetdriven, ?resetfollow and its Monaco fix): PASSED 11-29 (owner
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).

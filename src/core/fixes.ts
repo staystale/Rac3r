@@ -82,4 +82,14 @@ export const FIX = {
   // CLASSES BY TYPE AND ENGINE BAND: VS AI deals only from your class (one car = a one-make
   // field), and the garage files and labels cars by it (carclass.ts, game/grid.ts aiCarIds)
   classes2: atLoad('classes2'),
+  // CAR BATCH 3, RALLY (owner-approved 11-29), each its own switch (newcars4.ts): the Fjord Pumah
+  // S1600 (Ford Puma S1600), the Renolt Meggarn Maxi (Renault Megane Maxi), the Hiyundai Coupay
+  // Kit (Hyundai Coupe Kit), the Skode Flabia R5 (Skoda Fabia R5), the Lunchia Delta Intergrill
+  // (Lancia Delta HF Integrale Group A), the Lunchia 037 (Lancia 037 Rally)
+  pumah: atLoad('pumah'),
+  meggarn: atLoad('meggarn'),
+  coupay: atLoad('coupay'),
+  flabia: atLoad('flabia'),
+  delta: atLoad('delta'),
+  lunchia037: atLoad('lunchia037'),
 };

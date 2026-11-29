@@ -83,6 +83,12 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Skode (the Skode Octayevia), Mercedes = Mershady (the Mershady Sprintah), the Fjord Fiester, Toyota =
   Toyoter (the Toyoter Yawris), the Folksvagon Pollo, the Nissun Cashcow, Kia = Kiya (the Kiya
   Sportsage); PEUGEOT = PUGOAT everywhere (owner 11-22; was Pugeot): the Pugoat 106, the Pugoat 306 Maxxi.
+  BATCH 3, RALLY (the class plan's tables, owner-approved 11-29): Fiat = Fyat (the Fyat Sixcento Kit),
+  Daihatsu = Dyehatsu (the Dyehatsu Sharade GTti), Suzuki = Suzooki (the Suzooki Swiff S1600), Hyundai
+  = Hiyundai (the Hiyundai Coupay Kit), Lancia = Lunchia (the Lunchia Delta Intergrill, the Lunchia
+  037); Adam = Adumb (the Vaxhaul Adumb R2), Puma = Pumah (the Fjord Pumah S1600), Megane = Meggarn
+  (the Renolt Meggarn Maxi), Coupe = Coupay, Fabia = Flabia (the Skode Flabia R5), Seicento =
+  Sixcento, Charade = Sharade, Swift = Swiff; the Pugoat 208 Rally4.
   IN THE ROSTER, RECORDED AS THEY ARE (no renames): Citroen = Citrone (the Citrone Saxo VTR, the
   Citrone Saxo Max), Tesla = Teslur (the Teslur Model Why), Seat = Seat (the Seat Ibeefa), Range
   Rover = Strange Rover, AEC Routemaster = AEC Routemonster, Scania = Scanyah (the Scanyah R-Series,
