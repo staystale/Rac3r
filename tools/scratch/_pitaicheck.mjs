@@ -7,7 +7,7 @@
 // node tools/scratch/_pitaicheck.mjs [level] [ai] [laps] [seed]   (the game takes 10 laps at most)
 // ?fuel: your car (the demo driver, which never pits) is kept above 20 L, so the race can finish -
 // the AI's fuel is the thing measured.
-// PITSHOTS=844x390 / 390x844: the AI's stops photographed at that size (your car parked by box 3).
+// PITSHOTS=844x390 / 390x844: the AI's stops photographed at that size (your car parked by box 1).
 // PITTRACE=1: each AI's state the frame before each put-back (which watch was running: watchT the
 // 6 s stuck watch, progressT the 10 s no-progress watch, hurtWait a crash, beachT ?beached), and
 // its state every 0.25 s on the pit branch's first PITTRACE_M m (default 200).
@@ -23,7 +23,7 @@ try {
   const page = await openPage(browser, server.url, level, errors, '&pitstops=1' + extraQuery());
   // (PITSHOTS=390x844: the whole run at that size - a page resized mid-race drew a frame
   // half laid out; default 844x390)
-  const SHOT_SIZE = /^d+xd+$/.test(process.env.PITSHOTS || '') ? process.env.PITSHOTS : '844x390';
+  const SHOT_SIZE = /^\d+x\d+$/.test(process.env.PITSHOTS || '') ? process.env.PITSHOTS : '844x390';
   if (process.env.PITSHOTS) {
     const [width, height] = SHOT_SIZE.split('x').map(Number);
     await page.setViewportSize({ width, height });
@@ -61,12 +61,12 @@ try {
     + speeds.map(([kmh, light], i) => `${i + 1} s ${kmh.toFixed(0)} km/h${light ? '' : ' (off the lane)'}`).join(', '));
   // (2) the AI's stops
   await page.evaluate(installDriver);
-  // PITSHOTS: your car parked just off the lane by box 3 (on the garages' side, braked) as the
+  // PITSHOTS: your car parked just off the lane by box 1 (on the garages' side, braked) as the
   // camera's stand - the AI's stops photographed at the game's zoom as they happen: turning into a
   // box, standing in it, pulling out (tools/scratch/_pitshot-*.png)
   if (process.env.PITSHOTS) {
     await page.evaluate(() => {
-      const game = window.__game, pits = game.level.pits, box = pits.boxes[3];
+      const game = window.__game, pits = game.level.pits, box = pits.boxes[1];
       const out = pits.width / 2 + 1.5, cos = Math.cos(box.heading), sin = Math.sin(box.heading);
       Object.assign(game.car, { x: box.x - sin * out * box.side, y: box.y + cos * out * box.side,
         heading: box.heading, vx: 0, vy: 0, yawRate: 0 });
