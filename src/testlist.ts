@@ -36,10 +36,11 @@ export const TEST_LIST: TestEntry[] = [
     id: 'wallmoves',
     added: '2026-11-29',
     name: 'Highway rivals held up by traffic flash it to move over (step 1 of the wall moves)',
-    where: 'Test link + &flowtraffic=1&wallmoves=1: HIGHWAY racing VS AI in traffic (motorway)',
+    where: 'Test link + &flowtraffic=1&wallmoves=1: HIGHWAY racing VS AI with traffic',
     try: 'Watch a rival stuck behind traffic: after a few seconds it flashes its lights; the car '
       + 'ahead sometimes moves over. Flashed three times, a car gets angry and goes after it.',
-    wrong: 'Rivals flashing with room to pass, flashing nonstop, or traffic moving over into cars.',
+    wrong: 'Racers sitting behind traffic without trying, flashing that looks wrong, or crash '
+      + 'chaos.',
   },
   {
     id: 'climbends',

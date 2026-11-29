@@ -63,6 +63,18 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   touches 35 -> 14 (hard 1 -> 3), racer-racer 13 -> 19 (hard 1 -> 4). The long waits (tools/scratch/
   _flowdbg.mjs): all three lanes held by traffic within ~25 m at ~97 km/h - no faster line exists.
   Not yet measured: the other roads, the speeders' own numbers, 16 seeds. Built; measuring.
+- THE HIGHWAY RACERS AT A TRAFFIC WALL, STEP 1: FLASH (owner 11-29: the wall moves approved, flash
+  first; "leave it as is and let me test, I accept some extra crashes"): ?wallmoves (with
+  ?flowtraffic) - a racer boxed below its plan behind traffic on the endless road for 3 s x (1.5 -
+  risk) flashes the car ahead in its lane, again every 4 s x the same (ai/wallMoves.ts; game/
+  flashes.ts sends it through the player's rule, trafficYield.ts noteFlash: half move over, the
+  same car flashed three times in 20 s gets angry; the lights the other way 0.3 s; the FLASH THEM
+  card says rivals do it too). MEASURED (tools/scratch/_flowcheck.mjs, 5 AI, traffic 1.5, 120 s, 2
+  seeds, flow on, flash off -> on): longest wait motorway 69 / 49 -> 31 / 15 s, dual 48 / 33 ->
+  18 / 14 s; held behind traffic motorway 36 / 55 -> 35 / 24 %, dual 40 / 36 -> 29 / 14 %; speed
+  motorway 99 / 102 -> 108 / 115 km/h, dual 92 / 90 -> 97 / 119; flashes 28-61 a run (a third
+  moved over), angry 3-7 a run; racer-traffic touches 3-13 -> 20-38 a run, hard 0-3 -> 2-9 (the
+  owner accepts some). Next: the hard shoulder, once the owner confirms. Built; awaiting the phone.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS
