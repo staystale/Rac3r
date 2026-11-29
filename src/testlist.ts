@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'drycoats',
+    added: '2026-11-29',
+    name: 'Dry days stay dry: no track getting wet on a dry, warm day',
+    where: 'Test link + &drycoats=1: TEST MODE, any track (and the highway), the weather DRY or '
+      + 'HOT, daytime',
+    try: 'Drive 10 minutes or more on a dry day; then a rainy one, and the Test Track or the '
+      + 'Surface Bowling Alley (their snow and ice still melt).',
+    wrong: 'The track looking wet, wet tyre marks or spray, or less grip on a dry day; rain not '
+      + 'wetting the track; the snow and ice of the Test Track not melting.',
+  },
+  {
     id: 'climbends',
     added: '2026-11-29',
     name: 'Hill climbs: the road runs on 1.5 km past the finish and behind the start',

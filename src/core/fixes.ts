@@ -79,6 +79,10 @@ export const FIX = {
   // THE HILL CLIMB'S GRADE, step 1 (owner 11-22: a real 7 % climb): the endless road rising
   // HILL_GRADE along its length (highway/hillgrade.ts) - the engine piece, measured alone
   hillgrade: atLoad('hillgrade'),
+  // DRY DAYS STAY DRY (owner 11-29: "yes"): the level-area coats (snow, ice, packed snow) filled at
+  // an event's start only where the level has such areas - full coats it did not have melted on a
+  // warm track and soaked it (world/coverfield.ts fillAreas)
+  drycoats: atLoad('drycoats'),
   // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
   shelsley: atLoad('shelsley'),
   // THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a

@@ -45,6 +45,9 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).
 - THE FUEL GAUGE, OPTION B: PASSED 11-29 (TODO-DONE).
+- DRY DAYS STAY DRY (owner 11-29: "yes" to fixing it): ?drycoats - the level-area coats (snow,
+  ice, packed snow) filled at an event's start only where the level has them; full coats it did not
+  have melted on a warm track and soaked every dry track in ~5 min. Built; measuring.
 - THE HIGHWAY FREEZE (?nanguard): PASSED 11-29 (owner on round237: "Ok freeze fix works"), the
   default (TODO-DONE, PASSED 11-29 (fifth batch)).
 - HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between

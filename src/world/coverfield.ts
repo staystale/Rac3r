@@ -26,6 +26,8 @@ import {
 import { wearMap, wearDirty, WEAR_CELL } from "./wear.ts";
 import { isCracked } from "./icecrack.ts";
 import type { Cover, Layers, Surface, WearCell } from "./types.ts";
+import { LEVEL } from "./state.ts";
+import { FIX } from "../core/fixes.ts";
 
 // LEVEL per second at rain 1 / snow 1 (owner: heavy coats the track in ~10 min, light in ~25;
 // the first patches within a minute)
@@ -544,13 +546,41 @@ function syncFieldCells(seconds: number): void {
 
 fillAreas();
 
-/** Fills every level area to the top (the level as it was built). */
+/**
+ * ?drycoats: the level-area kinds the level really has - its ground, road, lanes, zones or covers
+ * (render/glfield.ts reads its areas the same places).
+ * @returns the kinds
+ */
+function areasOfLevel(): Set<AreaKind> {
+  const kinds = new Set<AreaKind>();
+  const level = LEVEL;
+  if (!level) return kinds;
+  const note = (surfaceId: string | undefined) => {
+    const kind = surfaceId ? areaKindOf(surfaceId) : null;
+    if (kind) kinds.add(kind);
+  };
+  note(level.base?.id);
+  for (const sector of level.subtrack?.sectors || []) note(sector.surface.id);
+  for (const lane of level.lanes || []) note(lane.surface.id);
+  for (const zone of level.zones || []) note(zone.surface.id);
+  for (const cover of level._staticCovers || level.covers || []) note(cover.cover);
+  return kinds;
+}
+
+/**
+ * Fills every level area to the top (the level as it was built). ?drycoats: the coats (snow, ice,
+ * packed snow) only where the level has them - full coats a level did not have counted as melting
+ * on a warm track (meltingCoat) and soaked every dry track in ~4 min (MEASURED: Thruston, a dry
+ * 31 C day, wetness 0 -> 1.0 by 300 s, soaked to ~570 s, dry again ~17 min in).
+ */
 function fillAreas(): void {
+  const has = FIX.drycoats ? areasOfLevel() : null;
+  const isHad = (kind: AreaKind) => !has || has.has(kind);
   for (const kind of AREA_KINDS) Object.assign(AREAS[kind], emptyLevels());
   AREAS.wet.water = LEVEL_MAX;
-  AREAS.snow.snow = LEVEL_MAX;
-  AREAS.ice.ice = LEVEL_MAX;
-  AREAS.packedSnow.packed = LEVEL_MAX;
+  if (isHad('snow')) AREAS.snow.snow = LEVEL_MAX;
+  if (isHad('ice')) AREAS.ice.ice = LEVEL_MAX;
+  if (isHad('packedSnow')) AREAS.packedSnow.packed = LEVEL_MAX;
 }
 
 /**

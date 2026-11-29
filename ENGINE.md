@@ -443,6 +443,15 @@ SNOW FALLING, RAIN STOPPING, HOT TRACK) shown only on the MOBILE difficulty (`ga
 `shared.aiDiff` 0); the weather changes as before. `tools/scratch/_noticeshots.mjs` photographs
 the escape notice and measures its box; `_weathernotice.mjs` steps SEASON weather per difficulty.
 
+DRY DAYS STAY DRY (under test, `FIX.drycoats`). An event's start (`world/coverfield.ts
+resetCoverField -> fillAreas`) filled every level-area coat - snow, ice, packed snow - whether the
+level had such areas or not, and on a warm track `meltingCoat` counted them as melting: the whole
+track soaked as under a 0.25 rain (`weather.ts setMeltSoak`, no drying while it soaks) - MEASURED
+on a dry 31 C day, wetness 0 -> 1.0 in ~300 s, soaked to ~570 s, dry ~17 min in, on every level
+with the weather running. With the switch a coat is filled only where the level has that area
+(`areasOfLevel`: its ground, road, lanes, zones or covers - the Lab, the Surface Bowling Alley, the
+Test Track and the sandbox have snow / ice / packed snow).
+
 THE LAP PANEL (`hud/laps.ts drawHudLapTimer`, top right under the speedo, 120 px wide, its rect in
 `hud/layout.ts`): two rows - the lap (or stage / distance) and its clock; under them the best,
 the gap or the joker line on the left and the position (P2/4) on the right (`game/order.ts
