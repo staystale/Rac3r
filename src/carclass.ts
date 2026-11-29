@@ -19,7 +19,9 @@ export interface CarClass { family: string; type: string; band: string; cars: st
 
 // the bands' names, as the labels show them
 const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_19 = '1.7-1.9 L',
-  B20 = '2.0 L', OVER_20 = 'over 2.0 L', SPORT = ' Sport';
+  B20 = '2.0 L', OVER_20 = 'over 2.0 L', SPORT = ' Sport',
+  // the city tier: the old minimal cars (2CV, 126, Trabant) far slower than the modern 1.0-1.2s
+  CITY = ' City';
 
 /**
  * A car under test in its class only while its switch is on (car batch 3: newcars4.ts).
@@ -34,9 +36,17 @@ const whileOn = (isOn: boolean, carId: string): string[] => (isOn ? [carId] : []
 export const CAR_CLASSES: CarClass[] = [
   { family: 'road', type: 'Hatch', band: UP_TO_12,
     cars: ['pollo-6r', 'yawris-xp90', 'pugoat-106', 'coarsa-c', 'fiester-mk7'] },
-  { family: 'road', type: 'Hatch', band: B13_14, cars: ['seat-ibiza'] },
+  // car batch 5's (newcars6.ts)
+  { family: 'road', type: 'Hatch', band: UP_TO_12 + CITY,
+    cars: [...whileOn(FIX.twocv, 'citrone-2cv'), ...whileOn(FIX.fyat126, 'fyat-126'),
+      ...whileOn(FIX.trabunt, 'trabunt-601')] },
+  { family: 'road', type: 'Hatch', band: B13_14,
+    cars: ['seat-ibiza', ...whileOn(FIX.kar, 'fjord-kar'), ...whileOn(FIX.jass, 'honder-jass'),
+      ...whileOn(FIX.sandyro, 'darcia-sandyro')] },
   { family: 'road', type: 'Hatch', band: B13_14 + SPORT, cars: ['mini-fwd', 'cinq-gtturbo'] },
-  { family: 'road', type: 'Hatch', band: B15_16, cars: ['ashtray-j'] },
+  { family: 'road', type: 'Hatch', band: B15_16,
+    cars: ['ashtray-j', ...whileOn(FIX.kiyaseed, 'kiya-seed'), ...whileOn(FIX.madzafree,
+      'madza-free')] },
   { family: 'road', type: 'Hatch', band: B15_16 + SPORT, cars: ['saxo-vtr', 'novice-gte'] },
   { family: 'road', type: 'Hatch', band: B17_19, cars: ['gulf-mk2', 'pugoat-205'] },
   { family: 'road', type: 'Hatch', band: B20,
@@ -50,6 +60,10 @@ export const CAR_CLASSES: CarClass[] = [
   { family: 'road', type: 'Estate', band: B15_16, cars: ['octayevia-mk3'] },
   { family: 'road', type: 'Estate', band: B20, cars: ['ordi-a4'] },
   { family: 'road', type: 'Estate', band: OVER_20, cars: ['estate-4x4'] },
+  // the kei roadsters (car batch 5)
+  { family: 'road', type: 'Sports', band: UP_TO_12,
+    cars: [...whileOn(FIX.capuchino, 'suzooki-capuchino'), ...whileOn(FIX.beet, 'honder-beet'),
+      ...whileOn(FIX.copenn, 'dyehatsu-copenn')] },
   { family: 'road', type: 'Sports', band: B15_16, cars: ['mxfiver-na', 'truenoh-ae86'] },
   { family: 'road', type: 'Sports', band: B20, cars: ['silica-st205'] },
   { family: 'road', type: 'Sports', band: OVER_20, cars: ['em3-e46'] },
@@ -98,7 +112,8 @@ export const CAR_CLASSES: CarClass[] = [
   { family: 'drift', type: 'Pro', band: '', cars: ['drift-s13'] },
   { family: 'offroad', type: 'Tractor', band: '', cars: ['tractor'] },
   { family: 'offroad', type: 'Trophy truck', band: '', cars: ['effing-tt'] },
-  { family: 'offroad', type: '4x4', band: '', cars: ['defunder-110'] },
+  { family: 'offroad', type: '4x4', band: '',
+    cars: ['defunder-110', ...whileOn(FIX.jimminy, 'suzooki-jimminy')] },
   { family: 'gt', type: 'GT3', band: '', cars: ['porch-gt3r', 'bmv-m4gt3'] },
   { family: 'touring', type: 'BTCC', band: '', cars: ['civvic-btcc', 'toyoter-corolla'] },
   { family: 'touring', type: 'One-make', band: '', cars: ['cleo-cup'] },

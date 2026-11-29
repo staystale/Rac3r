@@ -102,6 +102,13 @@ const SHAPES: Record<string, RollShape> = {
   'volvoh-240folk': { round: 0.4, side: 0.9 },
   'sarb-900folk': { round: 0.55, side: 0.8 },
   'volvoh-740folk': { round: 0.4, side: 0.9 },
+  // CAR BATCH 5: the tall narrow city cars and the Jimny roll easily, the kei roadsters sit low
+  'citrone-2cv': { round: 0.6, side: 0.9 }, 'fyat-126': { round: 0.6, side: 0.8 },
+  'trabunt-601': { round: 0.5, side: 0.85 }, 'fjord-kar': { round: 0.65, side: 0.75 },
+  'honder-jass': { round: 0.55, side: 0.85 }, 'darcia-sandyro': { round: 0.5, side: 0.8 },
+  'kiya-seed': { round: 0.55, side: 0.8 }, 'madza-free': { round: 0.55, side: 0.8 },
+  'suzooki-capuchino': { round: 0.5, side: 0.6 }, 'honder-beet': { round: 0.5, side: 0.6 },
+  'dyehatsu-copenn': { round: 0.65, side: 0.6 }, 'suzooki-jimminy': { round: 0.4, side: 0.95 },
 };
 
 // the dig: its chance at round 0, and the share of the spin it leaves

@@ -4,6 +4,7 @@
 import type { HighwayLevel, TrafficCar, TrafficVehicle } from "./types.ts";
 import type { PoliceOrders } from "./trafficPolice.ts";
 import { CLOCK, calendarAt } from '../world/clock.ts';
+import { BATCH5_TRAFFIC, batch5Share } from '../newcars6.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -145,11 +146,12 @@ const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
 const vanWeight = (part: number) => (VANS - SPRINTAHS) * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
-    - NOVICES - GULFMK2S - PUGOAT205S - CINQS],
+    - NOVICES - GULFMK2S - PUGOAT205S - CINQS - batch5Share('hatch-fwd')],
   ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS],
-  ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS],
+  ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS - batch5Share('estate-4x4')],
   ['mini-fwd', 1.5],
-  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS - SIERRAHS], ['muscle-rwd', 0.4],
+  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS - SIERRAHS - batch5Share('hatch-rwd')],
+  ['muscle-rwd', 0.4],
   ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
   ['defunder-110', DEFUNDERS], ['focust-st', 0.37], ['routemonster', 0.07],
@@ -180,6 +182,8 @@ export const VEH: [string, number][] = [
   ['pugoat-205', PUGOAT205S] as [string, number],
   ['cinq-gtturbo', CINQS] as [string, number],
   ['skool-bus', SCHOOL_BUSES],
+  // car batch 5's, each at its real share while its switch is on (newcars6.ts)
+  ...BATCH5_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
 // id + paint)

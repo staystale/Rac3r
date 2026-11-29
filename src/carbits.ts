@@ -275,6 +275,20 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'volvoh-240folk': { doors: FOUR_DOORS, mirrors: { at: 0.645, rim: true, col: 'black' } },
   'sarb-900folk': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
   'volvoh-740folk': { doors: FOUR_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
+  // CAR BATCH 5 (newcars6.ts): the 2CV's, the five-doors' and the saloons' four doors, the
+  // rest two; the mirrors at the screen's foot (body-colour on the Jazz, Ceed and Mazda3)
+  'citrone-2cv': { doors: FOUR_DOORS, mirrors: { at: 0.635, rim: true, col: 'black' } },
+  'fyat-126': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
+  'trabunt-601': { doors: TWO_DOORS, mirrors: { at: 0.645, rim: true, col: 'black' } },
+  'fjord-kar': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
+  'honder-jass': { doors: FOUR_DOORS, mirrors: edgePaint(0.735) },
+  'darcia-sandyro': { doors: FOUR_DOORS, mirrors: { at: 0.675, rim: true, col: 'black' } },
+  'kiya-seed': { doors: FOUR_DOORS, mirrors: edgePaint(0.675) },
+  'madza-free': { doors: FOUR_DOORS, mirrors: edgePaint(0.655) },
+  'suzooki-capuchino': { doors: TWO_DOORS, mirrors: { at: 0.475, rim: true, col: 'black' } },
+  'honder-beet': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
+  'dyehatsu-copenn': { doors: TWO_DOORS, mirrors: edgePaint(0.575) },
+  'suzooki-jimminy': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -636,6 +650,45 @@ export const CAR_BITS: Record<string, CarBits> = {
     cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
   'volvoh-740folk': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
     cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
+  // CAR BATCH 5 (research-batch5.md; the exhaust's side EST): the 2CV's air-cooled flat twin
+  // along the front, the 126's twin in the tail (its lid the engine's), the Trabant's two-stroke
+  // twin across the front, the kei triples (the Beat's behind the seats), the Jimny's four along
+  'citrone-2cv': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 2, layout: 'flat', mount: 'long',
+    radiator: 'front' },
+  'fyat-126': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'rear', cyl: 2, layout: 'inline', mount: 'long',
+    radiator: 'rear' },
+  'trabunt-601': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 2, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'fjord-kar': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'honder-jass': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'darcia-sandyro': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'kiya-seed': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'madza-free': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'suzooki-capuchino': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 3, layout: 'inline', mount: 'long',
+    radiator: 'front' },
+  'honder-beet': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'mid', cyl: 3, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'dyehatsu-copenn': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'suzooki-jimminy': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'long',
+    radiator: 'front' },
 };
 
 /**

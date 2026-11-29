@@ -13,6 +13,8 @@ export const LIMITERS: Record<string, number> = {
   'estate-4x4': 250,    // Volvo V70 R: 250 km/h limited
   'focust-st': 250,     // Ford Focus ST Mk4: 250 km/h limited
   'tesla-m3': 233,      // Tesla Model 3 Long Range AWD: 233 km/h (145 mph) limited
+  'suzooki-capuchino': 137,   // Suzuki Cappuccino (UK): 85 mph governed (What Car 1994)
+  'honder-beet': 135,   // Honda Beat: 135 km/h limited (the kei cars' agreement)
 };
 
 // the share of the limit over which the torque fades to nothing (centred on the limit: a car held

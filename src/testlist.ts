@@ -13,6 +13,154 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'twocv',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Citrone Too-See-Vee (Citroen 2CV6), ROAD / Hatch '
+      + 'up to 1.2 L City',
+    where: 'Test link + &twocv=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in ROAD / Hatch up to 1.2 L City; and the highway traffic',
+    try: 'Drive it: 29 PS flat twin, 585 kg, leans hard (~108 km/h, 0-100 '
+      + '~35 s); ~1 vehicle in 13,000 on the highway. Crash it - its own '
+      + 'parts come off.',
+    wrong: 'It is quicker than the Trabant by far, has no canvas roof, or '
+      + 'loses wrong parts.',
+  },
+  {
+    id: 'fyat126',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Fyat 126 (Fiat 126 650), ROAD / Hatch up to 1.2 L '
+      + 'City',
+    where: 'Test link + &fyat126=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in ROAD / Hatch up to 1.2 L City; and the highway '
+      + 'traffic',
+    try: 'Drive it: the tiny rear-engined twin (~111 km/h, 0-100 ~36 s); ~1 '
+      + 'vehicle in 140,000. Crash it - its own parts come off.',
+    wrong: 'It has a front grille, drives the front wheels, or loses wrong '
+      + 'parts.',
+  },
+  {
+    id: 'trabunt',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Trabunt 601 (Trabant 601), ROAD / Hatch up to 1.2 '
+      + 'L City',
+    where: 'Test link + &trabunt=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in ROAD / Hatch up to 1.2 L City; and the highway '
+      + 'traffic',
+    try: 'Drive it: the two-stroke twin (~103 km/h, 0-100 ~32 s); almost '
+      + 'never in the traffic (~69 in the UK). Crash it - its own parts '
+      + 'come off.',
+    wrong: 'It looks like the 126 or the 2CV, or loses wrong parts.',
+  },
+  {
+    id: 'kar',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Fjord Kar (Ford Ka Mk1 1.3), ROAD / Hatch 1.3-1.4 '
+      + 'L',
+    where: 'Test link + &kar=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in ROAD / Hatch 1.3-1.4 L; and the highway traffic',
+    try: 'Drive it: the oval three-door, grey bumpers (~157 km/h, 0-100 ~13 '
+      + 's); ~1 vehicle in 3,600. Crash it - its own parts come off.',
+    wrong: 'It looks like the Fiester, has four doors, or loses wrong parts.',
+  },
+  {
+    id: 'jass',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Honder Jass (Honda Jazz Mk1 1.4), ROAD / Hatch '
+      + '1.3-1.4 L',
+    where: 'Test link + &jass=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in ROAD / Hatch 1.3-1.4 L; and the highway traffic',
+    try: 'Drive it: the tall five-door (~162 km/h, 0-100 ~13 s); common: ~1 '
+      + 'vehicle in 460. Crash it - its own parts come off.',
+    wrong: 'It looks low and long, or loses wrong parts.',
+  },
+  {
+    id: 'sandyro',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Darcia Sandyro (Dacia Sandero Mk1 1.4), ROAD / '
+      + 'Hatch 1.3-1.4 L',
+    where: 'Test link + &sandyro=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in ROAD / Hatch 1.3-1.4 L; and the highway traffic',
+    try: 'Drive it: the plain five-door (~152 km/h, 0-100 ~14 s); never sold '
+      + 'new in the UK, so almost never in the traffic. Crash it - its own '
+      + 'parts come off.',
+    wrong: 'It shows up often in the traffic, or loses wrong parts.',
+  },
+  {
+    id: 'kiyaseed',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Kiya Seed (Kia Ceed 1.6, the first), ROAD / Hatch '
+      + '1.5-1.6 L',
+    where: 'Test link + &kiyaseed=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in ROAD / Hatch 1.5-1.6 L; and the highway traffic',
+    try: 'Drive it: the five-door with ABS and stability control (~185 km/h, '
+      + '0-100 ~11 s); ~1 vehicle in 1,600. Crash it - its own parts come '
+      + 'off.',
+    wrong: 'It looks like the Ashtray or the Madza Free, or loses wrong parts.',
+  },
+  {
+    id: 'madzafree',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Madza Free (Mazda3 1.6, the first), ROAD / Hatch '
+      + '1.5-1.6 L',
+    where: 'Test link + &madzafree=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in ROAD / Hatch 1.5-1.6 L; and the highway traffic',
+    try: 'Drive it: the low sporty five-door (~177 km/h, 0-100 ~12 s); ~1 '
+      + 'vehicle in 2,700. Crash it - its own parts come off.',
+    wrong: 'It looks like the Kiya Seed, or loses wrong parts.',
+  },
+  {
+    id: 'capuchino',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Suzooki Capuchino (Suzuki Cappuccino), ROAD / '
+      + 'Sports up to 1.2 L',
+    where: 'Test link + &capuchino=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in ROAD / Sports up to 1.2 L; and the highway '
+      + 'traffic',
+    try: 'Drive it: the front-engined kei roadster, its turbo triple, '
+      + 'governed at 137 km/h (0-100 ~12 s); very rare in the traffic. '
+      + 'Crash it - its own parts come off.',
+    wrong: 'It passes 137 km/h on the flat, looks like the Beet, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'beet',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Honder Beet (Honda Beat), ROAD / Sports up to 1.2 '
+      + 'L',
+    where: 'Test link + &beet=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in ROAD / Sports up to 1.2 L; and the highway traffic',
+    try: 'Drive it: the mid-engined kei roadster revving to 8,500, limited '
+      + 'to 135 km/h (0-100 ~16 s); very rare in the traffic. Crash it - '
+      + 'its own parts come off.',
+    wrong: 'It passes 135 km/h on the flat, has its engine in front, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'copenn',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Dyehatsu Copenn (Daihatsu Copen, the 659 cc '
+      + 'turbo), ROAD / Sports up to 1.2 L',
+    where: 'Test link + &copenn=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in ROAD / Sports up to 1.2 L; and the highway traffic',
+    try: 'Drive it: the round front-drive kei roadster (~166 km/h, 0-100 '
+      + '~12.5 s); rare in the traffic. Crash it - its own parts come off.',
+    wrong: 'It looks like the Capuchino, drives the rear wheels, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'jimminy',
+    added: '2026-11-29',
+    name: 'Car batch 5: the Suzooki Jimminy (Suzuki Jimny JB43 1.3), OFF-ROAD '
+      + '/ 4x4',
+    where: 'Test link + &jimminy=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in OFF-ROAD / 4x4; and the highway traffic',
+    try: 'Drive it: the little 4x4 (driven in 4H), the spare on its '
+      + 'tailgate, tall and tippy (~137 km/h, 0-100 ~14.5 s); ~1 vehicle in '
+      + '1,900. Crash it - its own parts come off.',
+    wrong: 'It looks like the Defunder, corners like a hatch, or loses wrong '
+      + 'parts.',
+  },
+  {
     id: 's1rx',
     added: '2026-11-29',
     name: 'Car batch 4: the Ordi Ess1 RX Kwattro (Audi S1 EKS RX quattro), '

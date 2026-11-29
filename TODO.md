@@ -119,6 +119,13 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   Fiester RX; the Citrone See2 (?c2s16), Larder Kalina (?kalina), Fyat Puntoh (?puntos16) - RX /
   Super 1600; the Olsbugs RX Lite (?rxlite) - RX Lites, one-make; the Volvoh 240 (?folk240), Sarb
   900 (?folk900), Volvoh 740 (?folk740) Folkrace - the beginner RX. On the phone next.
+  BATCH 5 BEGINNERS BUILT (Worker F, 11-29), each behind its own switch and in the traffic at its
+  real UK share (newcars6.ts, render/beginnerlooks.ts; the specs: research-batch5.md): the
+  Citrone Too-See-Vee (?twocv), Fyat 126 (?fyat126), Trabunt 601 (?trabunt) - Hatch up to 1.2 L
+  City, a new tier; the Fjord Kar (?kar), Honder Jass (?jass), Darcia Sandyro (?sandyro) - Hatch
+  1.3-1.4 L; the Kiya Seed (?kiyaseed), Madza Free (?madzafree) - Hatch 1.5-1.6 L; the Suzooki
+  Capuchino (?capuchino), Honder Beet (?beet), Dyehatsu Copenn (?copenn) - Sports up to 1.2 L,
+  new (the kei roadsters); the Suzooki Jimminy (?jimminy) - OFF-ROAD / 4x4. On the phone next.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS

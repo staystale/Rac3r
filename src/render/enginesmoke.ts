@@ -123,6 +123,13 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   puntos16: { pipes: [[-0.5, 0.3]] },
   folk240: { pipes: [[-0.5, 0.3]] }, folk900: { pipes: [[-0.5, 0.3]] },
   folk740: { pipes: [[-0.5, 0.3]] },
+  // CAR BATCH 5 (EST: under the tail's right)
+  twocv: { pipes: [[-0.5, 0.3]] }, fyat126: { pipes: [[-0.5, 0.2]] },
+  trabunt: { pipes: [[-0.5, 0.3]] }, kar: { pipes: [[-0.5, 0.3]] }, jass: { pipes: [[-0.5, 0.3]] },
+  sandyro: { pipes: [[-0.5, 0.3]] }, kiyaseed: { pipes: [[-0.5, 0.3]] },
+  madzafree: { pipes: [[-0.5, 0.3]] }, capuchino: { pipes: [[-0.5, 0.3]] },
+  beet: { pipes: [[-0.5, 0.3]] }, copenn: { pipes: [[-0.5, 0.3]] },
+  jimminy: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;
 

@@ -118,4 +118,23 @@ export const FIX = {
   adumb: atLoad('adumb'),
   pugoat208: atLoad('pugoat208'),
   swiff: atLoad('swiff'),
+  // CAR BATCH 5, BEGINNERS (owner 11-29: the padding plan's batch 5), each its own car and in the
+  // traffic at its real share (newcars6.ts, render/beginnerlooks.ts): the city cars - the Citrone
+  // Too-See-Vee (Citroen 2CV), the Fyat 126, the Trabunt 601
+  twocv: atLoad('twocv'),
+  fyat126: atLoad('fyat126'),
+  trabunt: atLoad('trabunt'),
+  // the hatches - the Fjord Kar (Ford Ka), the Honder Jass (Honda Jazz), the Darcia Sandyro (Dacia
+  // Sandero), the Kiya Seed (Kia Ceed: ?kiyaseed, not ?seed), the Madza Free (Mazda3)
+  kar: atLoad('kar'),
+  jass: atLoad('jass'),
+  sandyro: atLoad('sandyro'),
+  kiyaseed: atLoad('kiyaseed'),
+  madzafree: atLoad('madzafree'),
+  // the kei roadsters - the Suzooki Capuchino, the Honder Beet, the Dyehatsu Copenn - and the
+  // Suzooki Jimminy (Suzuki Jimny)
+  capuchino: atLoad('capuchino'),
+  beet: atLoad('beet'),
+  copenn: atLoad('copenn'),
+  jimminy: atLoad('jimminy'),
 };

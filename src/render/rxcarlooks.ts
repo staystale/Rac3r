@@ -23,7 +23,7 @@ function rxPlan(share: number, flare: number, noseRound: number): number {
 }
 
 /** Where a hatch's glasshouse runs, as shares of the car's length, and its half width. */
-interface Glasshouse { rear: number; roofFrom: number; roofTo: number; screenTo: number;
+export interface Glasshouse { rear: number; roofFrom: number; roofTo: number; screenTo: number;
   half: number }
 
 /**
@@ -33,7 +33,7 @@ interface Glasshouse { rear: number; roofFrom: number; roofTo: number; screenTo:
  * @param house where it runs
  * @param roofCol the roof's colour
  */
-function hatchCabin(spr: SpriteCtx, house: Glasshouse, roofCol: string): void {
+export function hatchCabin(spr: SpriteCtx, house: Glasshouse, roofCol: string): void {
   const { mid, third, block, along } = spr;
   const rearFrom = along(house.rear), roofFrom = along(house.roofFrom),
     roofTo = along(house.roofTo), screenTo = along(house.screenTo),
@@ -277,7 +277,7 @@ function paintPuntos16(spr: SpriteCtx): void {
  * @param corner how far the corners round off, 0..1 of the length at each end
  * @returns the half width, 0..1
  */
-function folkPlan(share: number, corner: number): number {
+export function folkPlan(share: number, corner: number): number {
   const tail = share < corner ? 0.9 + 0.1 * Math.sqrt(share / corner) : 1;
   const nose = share > 1 - corner ? 0.9 + 0.1 * Math.sqrt((1 - share) / corner) : 1;
   return 0.97 * tail * nose;

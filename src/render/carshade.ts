@@ -115,6 +115,11 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'ordi-s1rx': null, 'citrone-ds3rx': null, 'volvoh-c30rx': null, 'olsbugs-rxlite': null,
   'citrone-c2s16': null, 'larder-kalina': null, 'fyat-puntos16': null,
   'volvoh-240folk': null, 'sarb-900folk': null, 'volvoh-740folk': null,
+  // CAR BATCH 5: the painters shade their own bodies
+  'citrone-2cv': null, 'fyat-126': null, 'trabunt-601': null, 'fjord-kar': null,
+  'honder-jass': null, 'darcia-sandyro': null, 'kiya-seed': null, 'madza-free': null,
+  'suzooki-capuchino': null, 'honder-beet': null, 'dyehatsu-copenn': null,
+  'suzooki-jimminy': null,
 };
 
 /** The sprite's pixels and what the step reads of them. */
