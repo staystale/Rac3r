@@ -9,7 +9,9 @@ import {
 } from "./trafficCtx.ts";
 import type { TrafficCtx, VisFn } from "./trafficCtx.ts";
 import { driveOne } from "./trafficDrive.ts";
-import { cruise, dirOf, fresh, lanesOf, rebuildCars, setSpeed, spot } from "./trafficSpawn.ts";
+import {
+  cruise, dirOf, fresh, lanesOf, mendBroken, rebuildCars, setSpeed, spot,
+} from "./trafficSpawn.ts";
 import { applyKind, dealKind, kindSpeed } from "./trafficKinds.ts";
 import type { Kind } from "./trafficKinds.ts";
 import { mayPlaceBroken } from "./trafficBreak.ts";
@@ -329,7 +331,8 @@ const speedOf = (ents: TrafficEnt[], player: AiCar) => ents.find((ent) => ent.ca
   ?? 0;
 
 /**
- * One broken car never stops the game: a car whose numbers went bad leaves the road.
+ * One broken car never stops the game: a car whose numbers went bad is mended (?nanguard: put
+ * back where it was, as the player's is - trafficSpawn.ts mendBroken), else leaves the road.
  * @param ctx the traffic
  * @returns true when one left
  */
@@ -337,6 +340,7 @@ function parkBrokenCars(ctx: TrafficCtx): boolean {
   let changed = false;
   for (const slot of ctx.list)
     if (!slot.parked && !Number.isFinite(slot.car.x + slot.car.y + slot.car.vx + slot.car.vy)) {
+      if (FIX.nanguard && mendBroken(ctx, slot)) continue;
       slot.parked = true;
       changed = true;
     }
@@ -350,9 +354,9 @@ function parkBrokenCars(ctx: TrafficCtx): boolean {
 export function stepTraffic(ctx: TrafficCtx, dt: number, args: StepArgs) {
   const level = ctx.level;
   if (!ctx.list.length || !level || !level._hw || !level._hw.q) return;
-  // (?nanguard: a car that went bad since the last step - another car's crash - leaves the road
-  // before anything reads it: driving it threw every step, the drive below never reached the
-  // check after it, and the highway's picture froze)
+  // (?nanguard: a car that went bad since the last step - another car's crash - is mended before
+  // anything reads it: driving it threw every step, the drive below never reached the check after
+  // it, and the highway's picture froze)
   if (FIX.nanguard && parkBrokenCars(ctx)) rebuildCars(ctx);
   const playerS = level._hw.q.s;
   const vis = args.visible || ((x, y, dist) => dist - playerS > -90 && dist - playerS < 270);

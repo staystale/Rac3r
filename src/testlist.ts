@@ -15,12 +15,14 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'nanguard',
     added: '2026-11-29',
-    name: 'Highway freeze fix: a car broken in a crash no longer freezes the game',
-    where: 'Test link + &nanguard=1: HIGHWAY free drive and VS AI, any car, with traffic',
-    try: 'Crash a lot, into the traffic and the barriers, at speed, for several minutes; reset '
-      + 'and carry on.',
-    wrong: 'The picture freezing, traffic cars vanishing or jumping across the road, or your car '
-      + 'reset without you asking.',
+    name: 'Highway freeze fix: the climbing highway\'s ground off the road, and no broken car '
+      + 'freezes the game',
+    where: 'Test link + &hillgrade=1&nanguard=1: HIGHWAY free drive and VS AI, any car, with '
+      + 'traffic, every road and scenery',
+    try: 'Crash a lot, into the traffic and off the road into the fields, at speed, for several '
+      + 'minutes; look at the ground beside the road as it climbs.',
+    wrong: 'The picture freezing, your car reset without you asking, traffic cars jumping, or a '
+      + 'step, wall or cliff in the ground beside the road.',
   },
   {
     id: 'flowtraffic',

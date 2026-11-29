@@ -2,7 +2,7 @@
 // paint, placing a fresh car, finding a free off-screen spot, restarting and clearing room.
 import { makeCar, reset } from "../vehicle.ts";
 import { ROSTER } from "../cars.ts";
-import { roadPose, roadSpan } from "../highway.ts";
+import { roadFrame, roadPose, roadSpan } from "../highway.ts";
 import type { TrafficCar, TrafficVehicle } from "./types.ts";
 import { CHASE_BEHIND, OWN_PAINT, PAINTS, SPAWN_AHEAD, SPAWN_BEHIND, VEH, geo, inService }
   from "./trafficCtx.ts";
@@ -53,6 +53,30 @@ export const dirOf = (slot: { dir?: number }) => slot.dir ?? 1;
  */
 export const lanesOf = (ctx: TrafficCtx, dir = 1) =>
   (dir < 0 ? geo(ctx).oncoming : geo(ctx).own);
+
+/**
+ * ?nanguard: a car whose numbers went bad (NaN) mended as the player's is (game/sim.ts
+ * recoverCar): put back where it was at the start of the step (car._p, ai/trafficDrive.ts), on its
+ * wheels, facing that way at its road speed, and handed back to the traffic (its road place read
+ * again). Without a sound pose to go back to, false: the caller parks it (the traffic's own
+ * off-screen respawn).
+ * @param ctx the traffic
+ * @param slot the broken car's slot
+ * @returns it was mended
+ */
+export function mendBroken(ctx: TrafficCtx, slot: TrafficCar): boolean {
+  const car = slot.car, pose = car._p;
+  if (!pose || !Number.isFinite(pose.x + pose.y + pose.h) || !ctx.level) return false;
+  const frame = roadFrame(ctx.level, pose.x, pose.y, null);
+  if (!frame || !Number.isFinite(frame.s)) return false;
+  const speed = Number.isFinite(slot.vAl) ? Math.max(0, slot.vAl) : 0;
+  reset(car, pose.x, pose.y, pose.h);
+  car.vx = Math.cos(pose.h) * speed;
+  car.vy = Math.sin(pose.h) * speed;
+  gearFor(car, speed);
+  Object.assign(slot, { s: frame.s, vAl: speed, kOff: null, kin: false });
+  return true;
+}
 
 /** Fill a slot with a fresh random car at road distance dist in lane, doing speed. */
 export function fresh(

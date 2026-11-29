@@ -45,10 +45,11 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 - THE FUEL GAUGE, OPTION B: PASSED 11-29 (TODO-DONE).
 - THE HIGHWAY FREEZE (owner 11-29: "freezing on highways is regular"; the phone report 14:10: the
   frames stopped, the page alive, the game clock on at half speed): ?nanguard (bug fix, approved) -
-  a car gone NaN in a crash no longer spreads it through the car contacts, and a broken traffic car
-  is parked before the traffic is driven (driving it threw every step). Repro
-  `tools/scratch/_freezenan.mjs`. NEXT: the physics seed that makes the first car NaN (a heavy hit
-  or a roll: the damage sweep recovered the player 2 cars in 6) - diagnosed, plan to the owner.
+  THE CAUSE: ?hillgrade's climb gave the ground off the road NaN past ~10-30 m (the grade of a NaN
+  road distance), and steepClamp wrote it into a car's speed; now the hill climbs' hillside and
+  far ground (hillClimbOf), steepClamp NaN-safe. THE NET: a NaN car no longer spreads it through the
+  car contacts, and a broken traffic car is mended (put back where it was) before the traffic is
+  driven (driving it threw every step). Repro `tools/scratch/_freezenan.mjs`.
 - HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between
   or clear lane and weave thru"; plan (a)-(d) approved): ?flowtraffic - no lane kept (laneHeld: where a
   move ends, easing back to a lane's middle at ~0.6 m/s with no car in the way), no cost off a lane's

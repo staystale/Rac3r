@@ -298,16 +298,25 @@ line by the road it lets the driver cover at the speed it wants (`state.vPlan`, 
 blocked halfway, the oncoming lane and the arrive-behind cap on a line still blocked are unchanged.
 `tools/scratch/_flowcheck.mjs` measures it.
 
-ONE BROKEN CAR NEVER FREEZES THE GAME (under test, `FIX.nanguard`; a bug fix). A car whose numbers
-went NaN in a crash spread it: `contact.ts carContact`'s reach test is false for NaN, the axis test
+ONE BROKEN CAR NEVER FREEZES THE GAME (under test, `FIX.nanguard`; a bug fix). THE CAUSE: under
+?hillgrade the endless road's climb was the grade alone (`highway/hillgrade.ts climbOf`), and past
+the road lookup's reach (~10-30 m beyond the edge) `world/terrain.ts climbHeight` asks for the far
+ground with no road distance: 0.07 x NaN, the ground NaN over 85 % of an 800 m square round the
+car. `physics/steepground.ts steepClamp`'s tests (`rise < FACE_RISE`, `grad < 1e-6`) are false
+for NaN, so a car reaching it had NaN written into its speed. With the switch the climb is the
+hill climbs' own (`highway/hillground.ts hillClimbOf`: the hillside eased in from the road's rise,
+the far ground past it - 0 % NaN), and steepClamp's tests pass only numbers. THE NET: a car whose
+numbers went NaN in a crash spread it: `contact.ts carContact`'s reach test is false for NaN, the axis test
 kept best = Infinity with the normal 0, and 0 x Infinity made the other car NaN - every car in the
 list in one pass, however far. The player is mended by its safety net (`game/sim.ts recoverCar`),
 the AI by theirs (`game/ai.ts recoverAI`); a traffic car's road distance went NaN and
 `ai/trafficPhys.ts carryKinematic` threw in `highway/road.ts roadPose` every step, before
 `ai/trafficStep.ts parkBrokenCars` (after the drive) could take it off: the frame ran one step,
 threw, never drew (the frozen picture, the sim on at half speed). With the switch a body that is not
-all numbers meets nothing in `carContacts` (`isSound`), and `stepTraffic` parks a broken car before
-the traffic is read. `tools/scratch/_freezenan.mjs` puts NaN in a traffic car in the real game.
+all numbers meets nothing in `carContacts` (`isSound`), and `stepTraffic` mends a broken car
+before the traffic is read (`ai/trafficSpawn.ts mendBroken`: back where it was at the step's start,
+`car._p`, on its wheels at its road speed, as the player's reset; parked - the off-screen respawn -
+only with no sound pose). `tools/scratch/_freezenan.mjs` puts NaN in a traffic car in the real game.
 
 A STOPPED OR MUCH SLOWER CAR IN THE WAY (since 11-15, passed;
 `ai/stopDodge.ts`). A car ahead HALTED (`driverTraffic.ts haltedAhead`: under 3 m/s, or slower than

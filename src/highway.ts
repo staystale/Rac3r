@@ -480,7 +480,7 @@ export function setHighwayPreset(level: HwLevel, preset: string, scenery?: strin
   level._cfg = sceneryCfg(pick.road, view);
   level.base = baseOf(level._cfg);
   level.roadside = roadsideOf(level, level._cfg);
-  level.climb = climbOf();
+  level.climb = climbOf(level);
   level._layout = (level._layout || 0) + 1;
 }
 // the ground off the road: the countryside's grass, Deaf Valley's desert gravel (owner 11-09:
@@ -526,7 +526,7 @@ export function createHighway(seed: number = 4242, preset: string = 'motorway') 
     spawn: { x: 0, y: 0, heading: 0 },
   } as unknown as HwLevel;   // its road state (_hw) is built by resetHighway just below
   level.roadside = roadsideOf(level, level._cfg);
-  level.climb = climbOf();
+  level.climb = climbOf(level);
   resetHighway(level);
   return level;
 }

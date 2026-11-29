@@ -3,12 +3,12 @@
 // worker's scratchpad). Counts the requestAnimationFrame callbacks begun and ended over 3 s before
 // and after (a callback that throws never ends), the page errors, the report rows, the game
 // clock (it runs at half speed when the sim throws once a frame), and saves a screenshot each side.
-// CHECK_PORT=8096 SIZE=440x738 OUT=dir node tools/scratch/_freezenan.mjs
+// CHECK_PORT=8096 SIZE=440x738 OUT=dir [EXTRA=&nanguard=1] node tools/scratch/_freezenan.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 const [W, H] = (process.env.SIZE || '440x738').split('x').map(Number);
 const OUT = process.env.OUT || '.';
-const Q = '?report=1&pbzline=1&hillgrade=1&shelsley=1&fuel=1&novice=1&gulfmk2=1&escourt=1'
-  + '&silica=1&sierrah=1&pugoat205=1&cinq=1&resetdriven=1&resetfollow=1&fuelstart=1&fuelgauge=1';
+// (the owner's link of the freeze, 11-29; EXTRA=&nanguard=1 for the fix)
+const Q = '?report=1&pbzline=1&hillgrade=1&shelsley=1' + (process.env.EXTRA || '');
 const srv = await startServer();
 process.on('exit', srv.stop);
 const browser = await launchBrowser();
