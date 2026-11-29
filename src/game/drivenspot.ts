@@ -34,7 +34,10 @@ const FOLLOW_STEP_M = 3, REJOIN_SLACK_M = 25, RELEASE_M = 100;
  * not follow: a time off the road or a jump), and the road driven since it was held.
  */
 export interface DrivenRecord { dist: number; off: number; sinceM: number; x: number; y: number;
-  lastPlace?: number | null; held?: boolean; heldRoadM?: number }
+  lastPlace?: number | null; held?: boolean; heldRoadM?: number;
+  // (held: where the car came back on the road - its lap distance from the record and the m the
+  // car had driven then - and the lap distance its place has moved on the road since)
+  backAhead?: number; backSinceM?: number; backRunM?: number }
 
 /** What the record is kept on. */
 interface DrivenCar { x: number; y: number; crossing?: number; _driven?: DrivenRecord | null;
@@ -114,17 +117,52 @@ function followDriven(sub: Subtrack, rec: DrivenRecord,
   }
   if (rec.held) {
     rec.heldRoadM = (rec.heldRoadM ?? 0) + movedM;
+    noteBack(sub, rec, last, place.dist, smooth);
     const ahead = lapAhead(sub, rec.dist, place.dist);
     const near = ahead >= -FOLLOW_STEP_M && ahead <= rec.sinceM + REJOIN_SLACK_M;
-    if (!near && rec.heldRoadM < RELEASE_M) return rec;
+    if (!near && (rec.heldRoadM < RELEASE_M || !cameBackNear(rec))) return rec;
   }
   rec.dist = place.dist;
   rec.off = place.off;
   rec.sinceM = 0;
   rec.held = false;
   rec.heldRoadM = 0;
+  rec.backAhead = undefined;
   return rec;
 }
+
+/**
+ * ?resetfollow, a held record: where the car came back on the road (its lap distance from the
+ * record, the m it had driven then), and the lap distance its place has moved on smoothly since.
+ * @param sub its road
+ * @param rec the record
+ * @param last its place last step, or null (off the road)
+ * @param now its place now
+ * @param smooth it moved on smoothly (no jump)
+ */
+function noteBack(sub: Subtrack, rec: DrivenRecord, last: number | null, now: number,
+  smooth: boolean) {
+  if (!smooth || rec.backAhead === undefined) {
+    rec.backAhead = lapAhead(sub, rec.dist, now);
+    rec.backSinceM = rec.sinceM;
+    rec.backRunM = 0;
+    return;
+  }
+  rec.backRunM = (rec.backRunM ?? 0) + lapAhead(sub, last!, now);
+}
+
+/**
+ * ?resetfollow: whether a held record may take the car's place after RELEASE_M on the road - only
+ * when the car came back on the road within what it had driven (either way round, + the cut
+ * slack) of the record, as its place has moved since says. A place on a stretch it crossed to
+ * without driving the lap between (MEASURED, tools/scratch/_resetahead.mjs: Moanaco's 1175 m, 13 m
+ * from its 160 m and 1015 m further on, was taken after 100 m on it) never is: the record waits
+ * for the car where it left the road (never ahead).
+ * @param rec the record
+ * @returns it may
+ */
+const cameBackNear = (rec: DrivenRecord) => Math.abs(rec.backAhead ?? Infinity)
+  <= (rec.backSinceM ?? 0) + REJOIN_SLACK_M;
 
 /**
  * Sets a car's record where it was put down (a reset, a put-back): driven from there

@@ -63,7 +63,17 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   clearOfUnder), and a car in the way steps the spot back (17-18 m once each). The 11-23 cuts
   (tools/scratch/_resetdriven.mjs): Thruston 293 -> 407 resets at 288 -> 288 (GAIN_MIN 60,
   APART_MAX 90), Nitrous Nook 344 -> 938 resets at 339 -> 338, Crossover Cross
-  867 -> 271 at 862 -> 862; their crossings and joker the same. simhash / worldhash SAME off (and
+  867 -> 271 at 862 -> 862; their crossings and joker the same. RESET AHEAD (owner 11-29: "on Monaco
+  ... drive onto a section of track I've not yet raced in and reset and it'll put me to the ahead
+  section"): the held record let go after 100 m on the road and took the car's place wherever it was;
+  now it lets go only when the car came back on the road within what it had driven of the record
+  (either way, + 25 m: drivenspot.ts cameBackNear). MEASURED (tools/scratch/_resetahead.mjs: up to a
+  stretch, across onto the nearest one 200 m+ further on, then 0-250 m along it; the reset): Moanaco
+  (160 -> 1175, 13 m apart) from 100 m on it 1274-1424 -> 160, Snotterton (1005 -> 1380, 22 m)
+  1479-1629 -> 1005, Snoozuka 2414-2564 -> 1098, Crossover Cross and the 4 stadiums 24-999 -> the
+  stretch left (Brands: no stretch within 30 m); the real game (_resetaheadshot.mjs, 150 m along it):
+  Moanaco 1320 -> 155, Snotterton -> 1000. _resetlag (180 s, 6 cars): Snotterton, Brands, Moanaco lag
+  0 m, resets 5-6 m back. simhash / worldhash SAME off (and
   simhash with it on). Built; awaiting the phone test.
 - THE FUEL GAUGE, OPTION B (owner 11-29: "B so 2% = 20%"): ?fuelgauge (game/fuel.ts fuelView) - the
   gauge and the PIT STOP menu's FUEL read the fuel against a tenth of the tank (GAUGE_TANK_SHARE),

@@ -103,7 +103,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &resetdriven=1&resetfollow=1: Snotterton (the biggest), Brands Snatch, '
       + 'Moanaco - any track with a tight hairpin',
     try: 'Race a few laps taking hairpins tight, then RESET anywhere: you land a few metres back. '
-      + 'Cut across the infield and RESET: back where you left the road.',
+      + 'Cut across onto a stretch you have not raced yet (Moanaco, Snotterton), drive on it, '
+      + 'RESET: back where you left the road.',
     wrong: 'A RESET that puts you far back (a corner or more), or onto the bit you cut to.',
   },
   {
