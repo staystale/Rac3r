@@ -60,6 +60,11 @@ const SIDE_AIR: Record<string, number> = {
   'cinq-gtturbo': 0.5,
   'pumah-s1600': 0.5, 'meggarn-maxi': 0.5, 'coupay-kit': 0.5, 'flabia-r5': 0.55,
   'delta-integrale': 0.55, 'lunchia-037': 0.45,
+  // CAR BATCH 4 (the RX Supercars and the RX Lite as the Fiester RX; the S1600s as the kit cars;
+  // the folkrace saloons as the big saloons)
+  'ordi-s1rx': 0.65, 'citrone-ds3rx': 0.65, 'volvoh-c30rx': 0.65, 'olsbugs-rxlite': 0.65,
+  'citrone-c2s16': 0.5, 'larder-kalina': 0.5, 'fyat-puntos16': 0.5,
+  'volvoh-240folk': 0.6, 'sarb-900folk': 0.55, 'volvoh-740folk': 0.6,
 };
 
 interface WakeCar {

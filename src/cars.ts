@@ -14,7 +14,7 @@ import { PAINT_STOCK, rimColour } from './carpaint.ts';
 import { F1_AERO } from './carreal.ts';
 import type { Mark, Spray } from './world/types.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
-import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
+import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS, RX_NEW_SUBS } from './newcars.ts';
 export const GRAVITY = 9.81;
 
 // mods — THE ONLY SEAM between the game layer and the physics (CLAUDE.md rule 6). Every entry
@@ -185,7 +185,7 @@ export const CLASSES = [
   { id: 'road', name: 'ROAD',
     subs: ['Hatch', 'Saloon', 'Estate', 'Sports', 'Muscle', 'Van', 'Bus', 'SUV', 'Truck'] },
   { id: 'rally', name: 'RALLY', subs: ['1L', '2L', '2L+', 'Group B'] },
-  { id: 'rx', name: 'RALLYCROSS', subs: ['Supercar', 'Super 1600'] },
+  { id: 'rx', name: 'RALLYCROSS', subs: ['Supercar', 'Super 1600', ...RX_NEW_SUBS] },
   { id: 'stock', name: 'STOCK / GRASS', subs: ['Stock car', 'Grass track'] },
   { id: 'oval', name: 'OVAL', subs: ['Naffcar'] },
   { id: 'single', name: 'SINGLE-SEATER', subs: ['F1', 'F2', 'FE'] },

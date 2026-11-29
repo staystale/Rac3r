@@ -257,6 +257,19 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   routemonster: { doors: [], corners: [{ at: [0.72, 0.8], shape: 'cab' },
     { at: [0.52, 0.72], shape: 'skirt' }, { at: [0.3, 0.5], shape: 'skirt' },
     { at: [0.3, 0.5], shape: 'skirt' }], bumpers: ['grille', 'staircase'], glass: 8 },
+  // CAR BATCH 4 (RALLYCROSS, newcars5.ts): the three-doors' two doors, the Kalina's and the
+  // saloons' four; the mirrors at the screen's foot (the third colour on the race cars' composite
+  // shells, the road cars' black)
+  'ordi-s1rx': { doors: TWO_DOORS, mirrors: rimThird(0.635) },
+  'citrone-ds3rx': { doors: TWO_DOORS, mirrors: rimThird(0.645) },
+  'volvoh-c30rx': { doors: TWO_DOORS, mirrors: rimThird(0.635) },
+  'olsbugs-rxlite': { doors: TWO_DOORS, mirrors: rimThird(0.605) },
+  'citrone-c2s16': { doors: TWO_DOORS, mirrors: rimThird(0.675) },
+  'larder-kalina': { doors: FOUR_DOORS, mirrors: rimThird(0.655) },
+  'fyat-puntos16': { doors: TWO_DOORS, mirrors: rimThird(0.665) },
+  'volvoh-240folk': { doors: FOUR_DOORS, mirrors: { at: 0.645, rim: true, col: 'black' } },
+  'sarb-900folk': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
+  'volvoh-740folk': { doors: FOUR_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -268,7 +281,10 @@ const BOLTED_REAR_WINGS = new Set(['scanyah-trailer', 'porch-gt3r', 'bmv-m4gt3',
   'cleo-cup', 'saxo-kit', 'kit-2l', 'rx-super', 'rally-4x4', 'drift-s13', 'naffcar', 'ts010',
   'rebelion-r13', 'defunder-110', 'seven-420r', 'effing-tt', 'tractor', 'bmv-e36peak',
   // car batch 3's bolt-on arches and composite panels (the Delta's are steel: welded)
-  'pumah-s1600', 'meggarn-maxi', 'coupay-kit', 'flabia-r5', 'lunchia-037']);
+  'pumah-s1600', 'meggarn-maxi', 'coupay-kit', 'flabia-r5', 'lunchia-037',
+  // car batch 4's (the RX cars' composite panels and flares; the folkrace cars' are steel)
+  'ordi-s1rx', 'citrone-ds3rx', 'volvoh-c30rx', 'olsbugs-rxlite', 'citrone-c2s16', 'larder-kalina',
+  'fyat-puntos16']);
 
 /**
  * whether a car's rear wing is a welded quarter panel (not thrown: it crushes).
@@ -577,6 +593,33 @@ export const CAR_BITS: Record<string, CarBits> = {
   // pylon, the V8 behind the driver, the radiators in the sidepods
   'rebelion-r13': { pipes: 2, pipesAt: 'centre', front: 'bonnet', rear: 'boot', engine: 'mid',
     cyl: 8, layout: 'v', mount: 'long', radiator: 'sides', wingOnLid: true },
+  // CAR BATCH 4 (the RX rules: the exhaust out at the rear): the RX Supercars' 2.0 turbo four
+  // across the front, its radiators in the back (their boot), one pipe, the wing on the tailgate
+  'ordi-s1rx': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'trans', radiator: 'rear' },
+  'citrone-ds3rx': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'trans', radiator: 'rear' },
+  'volvoh-c30rx': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'trans', radiator: 'rear' },
+  // the RX Lite: the Duratec 2.4 along the car behind the driver, its radiator in the back
+  'olsbugs-rxlite': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
+    engine: 'mid', cyl: 4, layout: 'inline', mount: 'long', radiator: 'rear' },
+  // the Super 1600s: the 1.6 four across the front, the radiator ahead of it, the roof spoiler
+  // (EST: the C2's pipe in the middle of the tail, the others' at the right)
+  'citrone-c2s16': { pipes: 1, pipesAt: 'centre', front: 'bonnet', rear: 'spoiler',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'larder-kalina': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'fyat-puntos16': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  // the folkrace cars: the road car's engine along the front (the 240 / 740's redblock, the
+  // 900's B-engine turned round), one pipe, the boot / hatch
+  'volvoh-240folk': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
+  'sarb-900folk': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
+  'volvoh-740folk': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
 };
 
 /**

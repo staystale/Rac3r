@@ -86,6 +86,17 @@ const SHAPES: Record<string, RollShape> = {
   'rebelion-r13': { round: 0.5, side: 0.15 },   // R13: low and wide, a fin and a wing
   ts010: { round: 0.5, side: 0.15 },   // TS010: low and wide, a wing - it falls flat
   'cleo-rs200': { round: 0.6, side: 0.8 },   // Clio III: a round hatch (as the Golf, rounder)
+  // CAR BATCH 4: the RX hatches on wide arches with a wing, the folkrace saloons' slab sides
+  'ordi-s1rx': { round: 0.45, side: 0.4 },
+  'citrone-ds3rx': { round: 0.45, side: 0.4 },
+  'volvoh-c30rx': { round: 0.45, side: 0.4 },
+  'olsbugs-rxlite': { round: 0.45, side: 0.4 },
+  'citrone-c2s16': { round: 0.6, side: 0.6 },
+  'larder-kalina': { round: 0.6, side: 0.6 },
+  'fyat-puntos16': { round: 0.6, side: 0.6 },
+  'volvoh-240folk': { round: 0.4, side: 0.9 },
+  'sarb-900folk': { round: 0.55, side: 0.8 },
+  'volvoh-740folk': { round: 0.4, side: 0.9 },
 };
 
 // the dig: its chance at round 0, and the share of the spin it leaves

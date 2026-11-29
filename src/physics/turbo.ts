@@ -58,6 +58,10 @@ export const TURBO: Record<string, TurboSpec> = {
   // anti-lag (EST)
   'flabia-r5': { spoolS: 0.4, naShare: 0.55, antiLag: true },
   'delta-integrale': { spoolS: 0.6, naShare: 0.45, antiLag: true },
+  // CAR BATCH 4: the RX Supercars' restricted 2.0 turbos on anti-lag (as the Fiester RX's)
+  'ordi-s1rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
+  'citrone-ds3rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
+  'volvoh-c30rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
 };
 
 /** A car as the turbo reads it: its spec's id, its boost level (written). */

@@ -111,6 +111,13 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   // the TS010's twin pipes in its diffuser (EST)
   proto: { pipes: [[-0.5, -0.08], [-0.5, 0.08]] },
   lmp1: { pipes: [[-0.45, -0.06], [-0.45, 0.06]] },
+  // CAR BATCH 4 (the RX rules: out at the rear): the tail's right, the C2's centre
+  s1rx: { pipes: [[-0.5, 0.3]] }, ds3rx: { pipes: [[-0.5, 0.3]] },
+  c30rx: { pipes: [[-0.5, 0.3]] }, rxlite: { pipes: [[-0.5, 0.3]] },
+  c2s16: { pipes: [[-0.5, 0]] }, kalina: { pipes: [[-0.5, 0.3]] },
+  puntos16: { pipes: [[-0.5, 0.3]] },
+  folk240: { pipes: [[-0.5, 0.3]] }, folk900: { pipes: [[-0.5, 0.3]] },
+  folk740: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;
 

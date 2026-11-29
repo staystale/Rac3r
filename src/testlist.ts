@@ -13,6 +13,134 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 's1rx',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Ordi Ess1 RX Kwattro (Audi S1 EKS RX quattro), '
+      + 'RALLYCROSS / Supercar',
+    where: 'Test link + &s1rx=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in RALLYCROSS / RX Supercar; race it VS AI',
+    try: 'Drive it on an RX track: a 412 kW 2.0 turbo 4WD Supercar with '
+      + 'anti-lag (~210 km/h, 0-100 ~3 s here). Crash it - its own parts '
+      + 'come off.',
+    wrong: 'It looks like the Fiester RX, is far quicker or slower than the '
+      + 'other Supercars, or loses wrong parts.',
+  },
+  {
+    id: 'ds3rx',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Citrone DeeEss3 RX (Citroen DS3 RX Supercar), '
+      + 'RALLYCROSS / Supercar',
+    where: 'Test link + &ds3rx=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in RALLYCROSS / RX Supercar; race it VS AI',
+    try: 'Drive it on an RX track: the strongest Supercar here (440 kW, 900 '
+      + 'Nm), its floating roof and shark-fin pillars (~200 km/h). Crash it '
+      + '- its own parts come off.',
+    wrong: 'It looks like another Supercar, pulls weaker than the S1, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'c30rx',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Volvoh See30 RX (Volvo C30 RX Supercar), '
+      + 'RALLYCROSS / Supercar',
+    where: 'Test link + &c30rx=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in RALLYCROSS / RX Supercar; race it VS AI',
+    try: 'Drive it on an RX track: the long-wheelbase Supercar (420 kW EST), '
+      + 'its all-glass tailgate under the wing. Crash it - its own parts '
+      + 'come off.',
+    wrong: 'It looks like another Supercar, turns like the short ones, or '
+      + 'loses wrong parts.',
+  },
+  {
+    id: 'rxlite',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Olsbugs RX Lite (the Olsbergs MSE RX Lites car), '
+      + 'RALLYCROSS / RX Lites',
+    where: 'Test link + &rxlite=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in RALLYCROSS / RX Lites (one-make: all AI in it); race it '
+      + 'VS AI',
+    try: 'Drive it on an RX track: the spec car: 2.4 NA behind the driver, '
+      + '231 kW, 4WD (~185 km/h, 0-100 ~4.5 s here). Crash it - its own '
+      + 'parts come off.',
+    wrong: 'VS AI deals any other car, it looks like the Fiester RX, or loses '
+      + 'wrong parts.',
+  },
+  {
+    id: 'c2s16',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Citrone See2 S1600 (Citroen C2 Super 1600), '
+      + 'RALLYCROSS / Super 1600',
+    where: 'Test link + &c2s16=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in RALLYCROSS / Super 1600; race it VS AI',
+    try: 'Drive it on an RX track: a 168 kW 1.6 NA front-driver that revs to '
+      + '9,200 (~186 km/h, 0-100 ~5.7 s here). Crash it - its own parts '
+      + 'come off.',
+    wrong: 'It looks like the Saxo Max or the other S1600s, or loses wrong '
+      + 'parts.',
+  },
+  {
+    id: 'kalina',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Larder Kalina S1600 (Lada Kalina Super 1600), '
+      + 'RALLYCROSS / Super 1600',
+    where: 'Test link + &kalina=1 (with &classes2=1 for its class): TEST MODE, '
+      + 'pick it in RALLYCROSS / Super 1600; race it VS AI',
+    try: 'Drive it on an RX track: the slowest S1600 (140 kW), the only '
+      + 'five-door (~179 km/h, 0-100 ~6.7 s here). Crash it - its own parts '
+      + 'come off.',
+    wrong: 'It looks like the C2 or the Punto, has two doors, or loses wrong '
+      + 'parts.',
+  },
+  {
+    id: 'puntos16',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Fyat Puntoh S1600 (Fiat Punto Super 1600), '
+      + 'RALLYCROSS / Super 1600',
+    where: 'Test link + &puntos16=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in RALLYCROSS / Super 1600; race it VS AI',
+    try: 'Drive it on an RX track: a 158 kW 1.6 NA front-driver (~185 km/h, '
+      + '0-100 ~6.1 s here). Crash it - its own parts come off.',
+    wrong: 'It looks like the C2 or the Kalina, or loses wrong parts.',
+  },
+  {
+    id: 'folk240',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Volvoh 240 Folkrace (a Volvo 240 folkrace car), '
+      + 'RALLYCROSS / Folkrace',
+    where: 'Test link + &folk240=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in RALLYCROSS / Folkrace; race it VS AI',
+    try: 'Drive it on an RX track: a beginner RX car: the stock 85 kW 2.3, '
+      + 'RWD, bumpers off (~178 km/h, 0-100 ~10.4 s). Crash it - its own '
+      + 'parts come off.',
+    wrong: 'It looks like the 740, has bumpers, is far quicker, or loses wrong '
+      + 'parts.',
+  },
+  {
+    id: 'folk900',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Sarb 900 Folkrace (a Saab 900 folkrace car), '
+      + 'RALLYCROSS / Folkrace',
+    where: 'Test link + &folk900=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in RALLYCROSS / Folkrace; race it VS AI',
+    try: 'Drive it on an RX track: the front-drive folkrace car: the stock '
+      + '94 kW 2.0 16v (~194 km/h, 0-100 ~9.2 s). Crash it - its own parts '
+      + 'come off.',
+    wrong: 'It looks like a Volvo, has four doors or bumpers, or loses wrong '
+      + 'parts.',
+  },
+  {
+    id: 'folk740',
+    added: '2026-11-29',
+    name: 'Car batch 4: the Volvoh 740 Folkrace (a Volvo 740 folkrace car), '
+      + 'RALLYCROSS / Folkrace',
+    where: 'Test link + &folk740=1 (with &classes2=1 for its class): TEST '
+      + 'MODE, pick it in RALLYCROSS / Folkrace; race it VS AI',
+    try: 'Drive it on an RX track: the long-wheelbase folkrace saloon: the '
+      + 'stock 85 kW 2.3, RWD (~176 km/h, 0-100 ~10.5 s). Crash it - its '
+      + 'own parts come off.',
+    wrong: 'It looks like the 240, has bumpers, or loses wrong parts.',
+  },
+  {
     id: 'classes2',
     added: '2026-11-29',
     name: 'Car classes by type and engine band: VS AI races only your class',

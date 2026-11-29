@@ -148,6 +148,17 @@ const REAL_SIZE: Record<string, RealSize> = {
   ts010: { len: 4.8, wid: 2.0, lf: 1.595, lr: 1.155, trackWidth: 1.6 },
   // R13: 4.645 x 1.895 (the rule's 1.9), wheelbase 2.905; 45 / 55 and the track EST
   'rebelion-r13': { len: 4.645, wid: 1.895, lf: 1.598, lr: 1.307, trackWidth: 1.65 },
+  // CAR BATCH 4 (research-batch4.md; the RX cars' width over their arches EST where none given)
+  'ordi-s1rx': { len: 3.975, wid: 1.83, lf: 1.037, lr: 1.432, trackWidth: 1.61 },
+  'citrone-ds3rx': { len: 3.948, wid: 1.82, lf: 1.034, lr: 1.427, trackWidth: 1.618 },
+  'volvoh-c30rx': { len: 4.252, wid: 1.85, lf: 1.109, lr: 1.531, trackWidth: 1.6 },
+  'olsbugs-rxlite': { len: 3.8, wid: 1.8, lf: 1.369, lr: 1.12, trackWidth: 1.58 },
+  'citrone-c2s16': { len: 3.666, wid: 1.795, lf: 0.93, lr: 1.396, trackWidth: 1.6 },
+  'larder-kalina': { len: 3.85, wid: 1.78, lf: 0.988, lr: 1.482, trackWidth: 1.56 },
+  'fyat-puntos16': { len: 3.8, wid: 1.782, lf: 0.984, lr: 1.476, trackWidth: 1.58 },
+  'volvoh-240folk': { len: 4.78, wid: 1.72, lf: 1.272, lr: 1.378, trackWidth: 1.4 },
+  'sarb-900folk': { len: 4.68, wid: 1.69, lf: 0.956, lr: 1.559, trackWidth: 1.435 },
+  'volvoh-740folk': { len: 4.785, wid: 1.75, lf: 1.33, lr: 1.44, trackWidth: 1.465 },
 };
 
 /**

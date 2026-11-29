@@ -738,5 +738,26 @@ export const CAR_STATS: Record<string, CarStat> = {
       "abs": true,
       "tcs": true
     }
-  }
+  },
+  // CAR BATCH 4 (measured alone: tools/carstats.mjs <id> with its switch, e.g. S1RX=1)
+  "ordi-s1rx": { "topKph": 210, "zeroTo100": 3, "brake100": 33.6,
+    "gripG": 1.38, "massKg": 1300, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "citrone-ds3rx": { "topKph": 202, "zeroTo100": 3, "brake100": 34.5,
+    "gripG": 1.38, "massKg": 1300, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "volvoh-c30rx": { "topKph": 201, "zeroTo100": 3, "brake100": 33.1,
+    "gripG": 1.36, "massKg": 1300, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "olsbugs-rxlite": { "topKph": 185, "zeroTo100": 4.5, "brake100": 34.5,
+    "gripG": 1.34, "massKg": 1100, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "citrone-c2s16": { "topKph": 186, "zeroTo100": 5.7, "brake100": 37.3,
+    "gripG": 1.33, "massKg": 1000, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "larder-kalina": { "topKph": 179, "zeroTo100": 6.7, "brake100": 37.2,
+    "gripG": 1.34, "massKg": 1000, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "fyat-puntos16": { "topKph": 185, "zeroTo100": 6.1, "brake100": 36.9,
+    "gripG": 1.33, "massKg": 1000, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "volvoh-240folk": { "topKph": 178, "zeroTo100": 10.4, "brake100": 49.1,
+    "gripG": 0.88, "massKg": 1150, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "sarb-900folk": { "topKph": 194, "zeroTo100": 9.2, "brake100": 49.8,
+    "gripG": 0.91, "massKg": 1080, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "volvoh-740folk": { "topKph": 176, "zeroTo100": 10.5, "brake100": 49,
+    "gripG": 0.99, "massKg": 1160, "drive": "RWD", "aids": { "abs": false, "tcs": false } }
 };

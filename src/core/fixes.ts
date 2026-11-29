@@ -97,4 +97,21 @@ export const FIX = {
   // time in the box carries out of it, and waiting behind another car on its stop is a queue;
   // wedged, crashed or turned round there, STAYED still fires (game/aistuck.ts onPlannedStop)
   pitstuck: atLoad('pitstuck'),
+  // CAR BATCH 4, RALLYCROSS (owner 11-29: the padding plan's batch 4), each its own car
+  // (newcars5.ts, render/rxcarlooks.ts): the RX Supercars - the Ordi Ess1 RX Kwattro (Audi S1
+  // EKS RX), the Citrone DeeEss3 RX (Citroen DS3 RX), the Volvoh See30 RX (Volvo C30 RX)
+  s1rx: atLoad('s1rx'),
+  ds3rx: atLoad('ds3rx'),
+  c30rx: atLoad('c30rx'),
+  // the Super 1600s - the Citrone See2 (Citroen C2), the Larder Kalina (Lada Kalina), the Fyat
+  // Puntoh (Fiat Punto)
+  c2s16: atLoad('c2s16'),
+  kalina: atLoad('kalina'),
+  puntos16: atLoad('puntos16'),
+  // the Olsbugs RX Lite (the Olsbergs MSE RX Lites car), a class of its own (one-make)
+  rxlite: atLoad('rxlite'),
+  // the folkrace beginner RX cars - the Volvoh 240, the Sarb 900, the Volvoh 740
+  folk240: atLoad('folk240'),
+  folk900: atLoad('folk900'),
+  folk740: atLoad('folk740'),
 };

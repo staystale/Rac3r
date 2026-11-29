@@ -617,6 +617,14 @@ Without the switch the old rule holds: your roster subclass when it has 2+ cars,
 family. `tools/classcheck.mjs` prints every class with its cars and spread (kW/t, 0-100; `--measure`
 for fresh numbers) and fails on a coverage gap; `--grid` deals a 19-car field for every car through
 aiCarIds and fails on any AI car outside the class.
+CAR BATCH 4, RALLYCROSS (`newcars5.ts`, each car behind its own switch: ?s1rx ?ds3rx ?c30rx
+?rxlite ?c2s16 ?kalina ?puntos16 ?folk240 ?folk900 ?folk740) fills the rx family: three Supercars
+beside the Fiester RX, the Super 1600 type, and two new types - RX Lites (the one-make spec car)
+and Folkrace (the beginner RX: road saloons with their bumpers off). A batch-4 class lists only the
+cars switched on (`whileOn`, as batch 3's) and an empty class drops out of `CAR_CLASSES`; the roster's rx
+subs gain 'RX Lites' / 'Folkrace' only with those cars (`RX_NEW_SUBS`). Their bodies:
+`render/rxcarlooks.ts` (the RX flares, roof scoops and wings - `spec.noWing` once knocked off -
+the S1600s' roof spoilers, the folkrace cars' roof number boards and netted windows).
 
 ## The car (`vehicle.ts` and `physics/`)
 

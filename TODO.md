@@ -108,6 +108,12 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   NEXT (owner's order): pad the thin classes - batch 3 RALLY, 4 RALLYCROSS, 5 BEGINNERS (the
   candidates and parody names: the approved plan, with the foreman); NO REPEATS: the 205
   T16 and the Escort RS Cosworth dropped; Hoonigan's pink 911 its own car for a later batch.
+  BATCH 4 RALLYCROSS BUILT (Worker F, 11-29), each behind its own switch (newcars5.ts,
+  render/rxcarlooks.ts; the specs: research-batch4.md in the cars folder): the Ordi Ess1 RX
+  Kwattro (?s1rx), Citrone DeeEss3 RX (?ds3rx), Volvoh See30 RX (?c30rx) - RX / Supercar with the
+  Fiester RX; the Citrone See2 (?c2s16), Larder Kalina (?kalina), Fyat Puntoh (?puntos16) - RX /
+  Super 1600; the Olsbugs RX Lite (?rxlite) - RX Lites, one-make; the Volvoh 240 (?folk240), Sarb
+  900 (?folk900), Volvoh 740 (?folk740) Folkrace - the beginner RX. On the phone next.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS

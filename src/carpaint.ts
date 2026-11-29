@@ -78,6 +78,13 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'tesla-m3': { third: '#16181d' },
   ts010: { third: '#16181d' },
   'rebelion-r13': { third: '#c8342a' },
+  // CAR BATCH 4 (EST: the liveries are the class's colours, to check against photos)
+  'ordi-s1rx': { third: '#e8c21a' }, 'citrone-ds3rx': { third: '#6cc04a' },
+  'volvoh-c30rx': { third: '#16181d' }, 'olsbugs-rxlite': { third: '#16181d' },
+  'citrone-c2s16': { third: '#1d3f9a' }, 'larder-kalina': { third: '#c8102e' },
+  'fyat-puntos16': { third: '#2f8f46' },
+  'volvoh-240folk': { third: '#f2f2ee' }, 'sarb-900folk': { third: '#f2f2ee' },
+  'volvoh-740folk': { third: '#f2f2ee' },
 };
 /**
  * A rim choice's colour: a palette colour, a RIM_FINISH name, or empty for the stock rims.
@@ -165,4 +172,15 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'cleo-rs200': { wF: 0.215, wR: 0.215, dia: 0.625, rim: 0.432 },   // 215/45 R17
   ts010: { wF: 0.29, wR: 0.355, dia: 0.71, rim: 0.457 },   // EST 290/640-17, 355/710-18
   'rebelion-r13': { wF: 0.3, wR: 0.31, dia: 0.71, rim: 0.457 },   // EST 30/68-18, 31/71-18
+  // CAR BATCH 4
+  'ordi-s1rx': { wF: 0.235, wR: 0.235, dia: 0.620, rim: 0.432 },   // EST 235/40 R17 (Cooper)
+  'citrone-ds3rx': { wF: 0.235, wR: 0.235, dia: 0.620, rim: 0.432 },   // EST 235/40 R17 (8x17)
+  'volvoh-c30rx': { wF: 0.235, wR: 0.235, dia: 0.620, rim: 0.432 },   // EST 235/40 R17
+  'olsbugs-rxlite': { wF: 0.225, wR: 0.225, dia: 0.634, rim: 0.432 },   // EST 225/45 R17 (8x17)
+  'citrone-c2s16': { wF: 0.17, wR: 0.17, dia: 0.629, rim: 0.432 },   // 17/63-17
+  'larder-kalina': { wF: 0.17, wR: 0.17, dia: 0.629, rim: 0.432 },   // EST 17/63-17
+  'fyat-puntos16': { wF: 0.17, wR: 0.17, dia: 0.629, rim: 0.432 },   // 17/63-17 (Michelin)
+  'volvoh-240folk': { wF: 0.185, wR: 0.185, dia: 0.615, rim: 0.356 },   // 185/70 R14
+  'sarb-900folk': { wF: 0.185, wR: 0.185, dia: 0.621, rim: 0.381 },   // 185/65 R15
+  'volvoh-740folk': { wF: 0.185, wR: 0.185, dia: 0.615, rim: 0.356 },   // 185/70 R14
 };
