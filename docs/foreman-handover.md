@@ -4,7 +4,20 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-29 afternoon)
+## Where we are (11-29 evening)
+
+- Served round239 ab9813d9 (pushed for CI up to round238): passes 11-29c/d/e (resets, fuel, gauge, 7 cars, nanguard)
+  + page errors in the phone report (Worker F). Link: report, pbzline, hillgrade, shelsley. Main still round233.
+- THE HIGHWAY FREEZE (owner): ?hillgrade's ground off the road was NaN -> steepClamp NaN -> contact spread -> traffic
+  throw every frame. Fixed (nanguard, passed). hillgrade still hitches (hillside laying ~2 ms/point): option (B)
+  road-height ground approved -> Worker F (?hillflat), then ?drycover (dry days soaked by phantom snow/ice melt).
+- Worker A: ?pitstuck (beached watch fires in the pit lane) -> ?climbends REWORK (owner: keep the map, only a longer
+  road, no extra tree band) -> ?tunnelskew.
+- Worker C: ?looseline form B SPREAD 0.2 (seeded checks first) -> ?wallmoves flash -> shoulder/squeeze/nudge.
+  ?flowtraffic parked (not measurably better; walls), WIP fix 2.
+- Browser lock queue is the bottleneck; the PC is still off.
+
+## Where we were (11-29 afternoon)
 
 - Main = 2ab8b5c7 = round233 (owner yes; all 14 checks green). Served: round233. ITCH: NOTHING until the owner says
   ("No itch until I say / current issues / tests waiting on me cleared"); the bridge hotfix waits with it.
