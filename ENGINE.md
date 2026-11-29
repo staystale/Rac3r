@@ -298,6 +298,17 @@ line by the road it lets the driver cover at the speed it wants (`state.vPlan`, 
 blocked halfway, the oncoming lane and the arrive-behind cap on a line still blocked are unchanged.
 `tools/scratch/_flowcheck.mjs` measures it.
 
+ONE BROKEN CAR NEVER FREEZES THE GAME (under test, `FIX.nanguard`; a bug fix). A car whose numbers
+went NaN in a crash spread it: `contact.ts carContact`'s reach test is false for NaN, the axis test
+kept best = Infinity with the normal 0, and 0 x Infinity made the other car NaN - every car in the
+list in one pass, however far. The player is mended by its safety net (`game/sim.ts recoverCar`),
+the AI by theirs (`game/ai.ts recoverAI`); a traffic car's road distance went NaN and
+`ai/trafficPhys.ts carryKinematic` threw in `highway/road.ts roadPose` every step, before
+`ai/trafficStep.ts parkBrokenCars` (after the drive) could take it off: the frame ran one step,
+threw, never drew (the frozen picture, the sim on at half speed). With the switch a body that is not
+all numbers meets nothing in `carContacts` (`isSound`), and `stepTraffic` parks a broken car before
+the traffic is read. `tools/scratch/_freezenan.mjs` puts NaN in a traffic car in the real game.
+
 A STOPPED OR MUCH SLOWER CAR IN THE WAY (since 11-15, passed;
 `ai/stopDodge.ts`). A car ahead HALTED (`driverTraffic.ts haltedAhead`: under 3 m/s, or slower than
 max(5 m/s, half my speed) AND under half the racing speed where it is - my plan there; not coming

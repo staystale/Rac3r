@@ -20,6 +20,7 @@ import { SIGHT_M } from "./policeHeat.ts";
 import { mayPlaceAtPump } from "./trafficFuel.ts";
 import { findLead } from "./trafficLane.ts";
 import { hasLeft, isOffOnTrip, mayJoin } from "./trafficTrips.ts";
+import { FIX } from "../core/fixes.ts";
 
 /** The inputs of a step: you, the AI cars and the renderer's screen test. */
 export interface StepArgs {
@@ -349,6 +350,10 @@ function parkBrokenCars(ctx: TrafficCtx): boolean {
 export function stepTraffic(ctx: TrafficCtx, dt: number, args: StepArgs) {
   const level = ctx.level;
   if (!ctx.list.length || !level || !level._hw || !level._hw.q) return;
+  // (?nanguard: a car that went bad since the last step - another car's crash - leaves the road
+  // before anything reads it: driving it threw every step, the drive below never reached the
+  // check after it, and the highway's picture froze)
+  if (FIX.nanguard && parkBrokenCars(ctx)) rebuildCars(ctx);
   const playerS = level._hw.q.s;
   const vis = args.visible || ((x, y, dist) => dist - playerS > -90 && dist - playerS < 270);
   const ents = collectEnts(ctx, args);

@@ -86,4 +86,9 @@ export const FIX = {
   // cost, each line through the cars is scored by how far it lets the driver go at the speed it
   // wants, the keep-the-line bonus smaller (ai/driverLane.ts laneStep, ai/gapPick.ts lineScore)
   flowtraffic: atLoad('flowtraffic'),
+  // ONE BROKEN CAR NEVER FREEZES THE GAME (bug fix): a car whose numbers went bad (NaN) in a crash
+  // is left out of the car-to-car contacts (contact.ts: its NaN reached every car in one pass),
+  // and a traffic car gone bad leaves the road before the traffic is driven (ai/trafficStep.ts:
+  // driving it threw every step - the highway's frozen picture)
+  nanguard: atLoad('nanguard'),
 };
