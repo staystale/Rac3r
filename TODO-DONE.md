@@ -17,6 +17,48 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 11-29 (sixth batch) (owner on round242: "Stutter wasn't seen either / Dry pass too"; then "Okay racers flashing pass"; "Yes all" to ?hillgrade, ?flowtraffic and ?wallmoves)
+
+The default 11-29, their switches and old paths deleted: ?drycoats (world/coverfield.ts fillAreas:
+the coats only where the level has those areas; every coat filled, gone) and ?hillflat (the
+endless road's ground is highway/hillflat.ts hillFlatOf; the hill
+climbs' hillClimbOf laid on the highway, gone - Spikes Peak and the hill climbs keep it). With
+them ("Yes all"): ?hillgrade (the endless road always climbs HILL_GRADE, 7 %, its ground
+hillflat's - highway/hillgrade.ts climbOf), ?flowtraffic (a line with lanes: laneHeld, no
+nearest-lane keep; ai/gapPick.ts scores it by flowReach at the speed wanted, the lane cost at
+FLOW_LANE_K, boxedLane; the old lane-kept scoring gone - a line without lanes as before) and
+?wallmoves, its step 1 FLASH ("Okay racers flashing pass"; ai/wallMoves.ts stepWalled,
+game/flashes.ts wallFlash, the FLASH THEM card's line about rivals always; the switch deleted - each next wall move gets a
+switch of its own). The records, as they were:
+- DRY DAYS STAY DRY (owner 11-29: "yes" to fixing it): ?drycoats - the level-area coats (snow,
+  ice, packed snow) filled at an event's start only where the level has them; full coats it did not
+  have melted on a warm track and soaked every dry track in ~5 min. Built; measuring.
+- THE CLIMBING HIGHWAY'S STUTTER (owner's phone 11-29: a 53-66 ms frame every ~10 s under
+  ?hillgrade; option B, owner: "Yes ? No stutter"): ?hillflat - the ground beside the road level
+  across at the road's rise (highway/hillflat.ts), not the hill climbs' hillside. Built; measuring.
+- HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between
+  or clear lane and weave thru"; plan (a)-(d) approved): ?flowtraffic - no lane kept (laneHeld: where a
+  move ends, easing back to a lane's middle at ~0.6 m/s with no car in the way), no cost off a lane's
+  middle, lines scored by the road they let the driver cover at the speed it wants (flowReach), the
+  car beside / mirror / way-across checks unchanged. MEASURED SO FAR (laptop, the PC off; motorway, 5
+  AI, traffic 1.5, 120 s, 4 seeds, off -> on, NOISY): held behind traffic 58 / 50 / 45 / 9 -> 42 / 26 /
+  59 / 9 % (mean 41 -> 34), longest 59-65 -> 31-94 s, racers 113 -> 116 km/h mean, racer-traffic
+  touches 35 -> 14 (hard 1 -> 3), racer-racer 13 -> 19 (hard 1 -> 4). The long waits (tools/scratch/
+  _flowdbg.mjs): all three lanes held by traffic within ~25 m at ~97 km/h - no faster line exists.
+  Not yet measured: the other roads, the speeders' own numbers, 16 seeds. Built; measuring.
+- THE HIGHWAY RACERS AT A TRAFFIC WALL, STEP 1: FLASH (owner 11-29: the wall moves approved, flash
+  first; "leave it as is and let me test, I accept some extra crashes"): ?wallmoves (with
+  ?flowtraffic) - a racer boxed below its plan behind traffic on the endless road for 3 s x (1.5 -
+  risk) flashes the car ahead in its lane, again every 4 s x the same (ai/wallMoves.ts; game/
+  flashes.ts sends it through the player's rule, trafficYield.ts noteFlash: half move over, the
+  same car flashed three times in 20 s gets angry; the lights the other way 0.3 s; the FLASH THEM
+  card says rivals do it too). MEASURED (tools/scratch/_flowcheck.mjs, 5 AI, traffic 1.5, 120 s, 2
+  seeds, flow on, flash off -> on): longest wait motorway 69 / 49 -> 31 / 15 s, dual 48 / 33 ->
+  18 / 14 s; held behind traffic motorway 36 / 55 -> 35 / 24 %, dual 40 / 36 -> 29 / 14 %; speed
+  motorway 99 / 102 -> 108 / 115 km/h, dual 92 / 90 -> 97 / 119; flashes 28-61 a run (a third
+  moved over), angry 3-7 a run; racer-traffic touches 3-13 -> 20-38 a run, hard 0-3 -> 2-9 (the
+  owner accepts some). Next: the hard shoulder, once the owner confirms. Built; awaiting the phone.
+
 ## PASSED 11-29 (fifth batch) (owner on round237: "Ok freeze fix works")
 
 The default 11-29, its switch and old paths deleted: ?nanguard - the endless road's climb under

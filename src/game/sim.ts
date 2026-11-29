@@ -211,7 +211,7 @@ export function stepCarSignals(inp: CarInput, wallDt: number) {
  */
 function updateFieldHeadlights() {
   const fieldLights = headlightsWanted();
-  // (?wallmoves: a racer flashing the traffic - its lights the other way a moment: game/flashes.ts)
+  // (a racer flashing the traffic - its lights the other way a moment: game/flashes.ts)
   for (const entry of game.ai) entry.car.lightsOn = fieldLights !== isWallFlashing(entry.car);
   for (const car of game.traffic.cars) car.lightsOn = fieldLights;
   // the car the menu's demo drives runs its lights as the field does (no one to press LIGHTS)

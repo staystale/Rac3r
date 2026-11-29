@@ -296,14 +296,16 @@ limit is passed, not followed (`driverTraffic.ts passingOncoming`); the gap pick
 stopped-car brake's plan never go into the other way's lane then. `tools/scratch/_rollstop.mjs`
 measures rolling starts.
 
-THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (under test, `FIX.flowtraffic`; a line with lanes -
+THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (the default since 11-29; a line with lanes -
 the highway's racers and speeders - only): no lane is kept - where a move ends, the driver stays
 (`driverLane.ts laneHeld`, between the outer lanes' middles), not the nearest lane's middle; the
 gap picker (`ai/gapPick.ts lineScore`) costs no metre off a lane's middle inside the lanes, scores a
 line by the road it lets the driver cover at the speed it wants (`state.vPlan`, set by
 `driverPedals.ts`) over twice its reading time, stopping 5 m behind the car on it, which keeps going
 (`flowReach`), a clear line still with its bonus; where a move ends it stays, easing back to a lane's middle at ~0.6 m/s once no car is in the way. The car beside, the mirror, the way across
-blocked halfway, the oncoming lane and the arrive-behind cap on a line still blocked are unchanged.
+blocked halfway, the oncoming lane and the arrive-behind cap on a line still blocked are unchanged;
+a line still blocked ahead (boxed) is moved to the nearest lane's middle when that is free beside
+it (`boxedLane`). A line without lanes (the circuits) is scored as before.
 `tools/scratch/_flowcheck.mjs` measures it.
 
 ONE BROKEN CAR NEVER FREEZES THE GAME (a bug fix, the default since 11-29). THE CAUSE: under
@@ -326,7 +328,8 @@ before the traffic is read (`ai/trafficSpawn.ts mendBroken`: back where it was a
 `car._p`, on its wheels at its road speed, as the player's reset; parked - the off-screen respawn -
 only with no sound pose). `tools/scratch/_freezenan.mjs` puts NaN in a traffic car in the real game.
 
-THE CLIMBING HIGHWAY'S GROUND FLAT ACROSS (under test, `FIX.hillflat`, with ?hillgrade). The hill
+THE CLIMBING HIGHWAY (the default since 11-29): the endless road climbs a constant `HILL_GRADE`
+(7 %, `highway/hillgrade.ts climbOf`, `Level.climb`), its ground FLAT ACROSS. The hill
 climbs' hillside laid each road point into ~2000 cells (~1.9 ms a point on the laptop; ~21 points
 a second at top speed: a 53-66 ms frame every ~10 s on the phone). `highway/hillflat.ts hillFlatOf`
 instead: the road window's points in a 75 m grid, built again when the window moves; a ground point
@@ -456,12 +459,12 @@ SNOW FALLING, RAIN STOPPING, HOT TRACK) shown only on the MOBILE difficulty (`ga
 `shared.aiDiff` 0); the weather changes as before. `tools/scratch/_noticeshots.mjs` photographs
 the escape notice and measures its box; `_weathernotice.mjs` steps SEASON weather per difficulty.
 
-DRY DAYS STAY DRY (under test, `FIX.drycoats`). An event's start (`world/coverfield.ts
+DRY DAYS STAY DRY (the default since 11-29). An event's start (`world/coverfield.ts
 resetCoverField -> fillAreas`) filled every level-area coat - snow, ice, packed snow - whether the
 level had such areas or not, and on a warm track `meltingCoat` counted them as melting: the whole
 track soaked as under a 0.25 rain (`weather.ts setMeltSoak`, no drying while it soaks) - MEASURED
 on a dry 31 C day, wetness 0 -> 1.0 in ~300 s, soaked to ~570 s, dry ~17 min in, on every level
-with the weather running. With the switch a coat is filled only where the level has that area
+with the weather running. Now a coat is filled only where the level has that area
 (`areasOfLevel`: its ground, road, lanes, zones or covers - the Lab, the Surface Bowling Alley, the
 Test Track and the sandbox have snow / ice / packed snow).
 
@@ -526,6 +529,12 @@ the drawing reads it), a FLICKERING headlight - yours or a racer's (its `_hwf`) 
 each FLASH_S as a hand flash does, each driver's flashes counted on their own (`flashBy`), and
 your lights cannot flash with no working headlight. Racers are never flashed. The walkthrough's
 FLASH THEM card. `tools/scratch/_lampflash.mjs`.
+A RACER AT A TRAFFIC WALL FLASHES (the default since 11-29; the wall moves' step 1): a racer on
+the endless road boxed below its plan behind traffic (`ai/wallMoves.ts stepWalled`: the gap
+picker's boxed cap holding it) for `WALL_WAIT_S` (3 s) x (1.5 - risk) asks for a flash, again
+every `FLASH_GAP_S` (4 s) x the same; `game/flashes.ts wallFlash` sends it through your rule
+(`noteFlash`) with a working headlight and shows it 0.3 s (its lights the other way,
+`isWallFlashing`, `game/sim.ts`); `WALL_FLASHES` counts what the car ahead did.
 
 THE POLICE BY SCENERY (passed 11-22; `ai/trafficPolice.ts COP_MIX`): every police chance - the
 share of the cars put back that are police (1/60, 1/15 while police are due: over 70 mph or a

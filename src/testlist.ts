@@ -22,36 +22,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'The AI slower, cutting corners oddly, or the fast drivers off the road more.',
   },
   {
-    id: 'drycoats',
-    added: '2026-11-29',
-    name: 'Dry days stay dry: no track getting wet on a dry, warm day',
-    where: 'Test link + &drycoats=1: TEST MODE, any track (and the highway), the weather DRY or '
-      + 'HOT, daytime',
-    try: 'Drive 10 minutes or more on a dry day; then a rainy one, and the Test Track or the '
-      + 'Surface Bowling Alley (their snow and ice still melt).',
-    wrong: 'The track looking wet, wet tyre marks or spray, or less grip on a dry day; rain not '
-      + 'wetting the track; the snow and ice of the Test Track not melting.',
-  },
-  {
-    id: 'hillflat',
-    added: '2026-11-29',
-    name: 'Climbing highway: no stutter - the ground beside the road level across, rising with it',
-    where: 'Test link + &hillgrade=1&hillflat=1: HIGHWAY free drive, at top speed, any road',
-    try: 'Drive flat out for several minutes; leave the road into the fields now and then.',
-    wrong: 'A stutter every 10 s or so, a step, wall or cliff in the ground beside the road, or '
-      + 'the car stopping dead off the road.',
-  },
-  {
-    id: 'wallmoves',
-    added: '2026-11-29',
-    name: 'Highway rivals held up by traffic flash it to move over (step 1 of the wall moves)',
-    where: 'Test link + &flowtraffic=1&wallmoves=1: HIGHWAY racing VS AI with traffic',
-    try: 'Watch a rival stuck behind traffic: after a few seconds it flashes its lights; the car '
-      + 'ahead sometimes moves over. Flashed three times, a car gets angry and goes after it.',
-    wrong: 'Racers sitting behind traffic without trying, flashing that looks wrong, or crash '
-      + 'chaos.',
-  },
-  {
     id: 'climbends',
     added: '2026-11-29',
     name: 'Hill climbs: the road runs on 1.5 km past the finish and behind the start',
@@ -61,17 +31,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'and on the hillside, as far as you would normally go.',
     wrong: 'The road ending where you can reach it, the timed run changed, bare ground or no woods '
       + 'along the ends, or a slower frame rate.',
-  },
-  {
-    id: 'flowtraffic',
-    added: '2026-11-29',
-    name: 'Highway racers flow through traffic: no waiting, into the space between or a clear lane',
-    where: 'Test link + &flowtraffic=1: HIGHWAY racing VS AI (motorway, dual, single lane, Deaf '
-      + 'Valley), and free drive (the speeders)',
-    try: 'Watch the racers in traffic: they should weave through gaps, sit between lanes when that '
-      + 'is the way through, and not queue behind a slow car with room beside it.',
-    wrong: 'A racer waiting behind traffic with a gap open, snapping lane to lane, cutting across '
-      + 'a car beside it, or more crashes with the traffic.',
   },
   {
     id: 'shelsley',

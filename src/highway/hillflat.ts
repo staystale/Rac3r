@@ -1,5 +1,5 @@
-// highway/hillflat.ts - THE CLIMBING HIGHWAY'S GROUND, FLAT ACROSS (?hillflat; owner 11-29: "Yes ?
-// No stutter"): under ?hillgrade the ground off the road is the road's rise where it lies beside
+// highway/hillflat.ts - THE CLIMBING HIGHWAY'S GROUND, FLAT ACROSS (owner 11-29: "Yes ?
+// No stutter"): the ground off the road is the road's rise where it lies beside
 // it, level across - no hillside. The hill climbs' hillside (highway/hillground.ts hillClimbOf)
 // laid each road point into ~2000 cells (MEASURED ~1.9 ms a point on the laptop, ~21 points a
 // second at top speed: a 53-66 ms frame every ~10 s on the owner's phone). Here the road window's

@@ -35,6 +35,9 @@ tunnel look still open, ?tunnelskew), ?reachskip and ?driftbrake PASSED 11-29, t
 11-29 (fourth batch)).
 ?nanguard (the highway freeze) PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (fifth
 batch)).
+?drycoats (dry days stay dry), ?hillgrade and ?hillflat (the climbing highway, its ground flat
+across), ?flowtraffic and ?wallmoves (the highway racers' flow and their FLASH at a traffic wall)
+PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (sixth batch)).
 ?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
 ?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
@@ -45,36 +48,16 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).
 - THE FUEL GAUGE, OPTION B: PASSED 11-29 (TODO-DONE).
-- DRY DAYS STAY DRY (owner 11-29: "yes" to fixing it): ?drycoats - the level-area coats (snow,
-  ice, packed snow) filled at an event's start only where the level has them; full coats it did not
-  have melted on a warm track and soaked every dry track in ~5 min. Built; measuring.
-- THE CLIMBING HIGHWAY'S STUTTER (owner's phone 11-29: a 53-66 ms frame every ~10 s under
-  ?hillgrade; option B, owner: "Yes ? No stutter"): ?hillflat - the ground beside the road level
-  across at the road's rise (highway/hillflat.ts), not the hill climbs' hillside. Built; measuring.
+- DRY DAYS STAY DRY (?drycoats) and THE CLIMBING HIGHWAY'S STUTTER (?hillflat): PASSED 11-29
+  (owner on round242: "Stutter wasn't seen either / Dry pass too"), the default (TODO-DONE,
+  PASSED 11-29 (sixth batch)); ?hillgrade, the climbing highway itself, PASSED with them (owner:
+  "Yes all").
 - THE HIGHWAY FREEZE (?nanguard): PASSED 11-29 (owner on round237: "Ok freeze fix works"), the
   default (TODO-DONE, PASSED 11-29 (fifth batch)).
-- HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a space between
-  or clear lane and weave thru"; plan (a)-(d) approved): ?flowtraffic - no lane kept (laneHeld: where a
-  move ends, easing back to a lane's middle at ~0.6 m/s with no car in the way), no cost off a lane's
-  middle, lines scored by the road they let the driver cover at the speed it wants (flowReach), the
-  car beside / mirror / way-across checks unchanged. MEASURED SO FAR (laptop, the PC off; motorway, 5
-  AI, traffic 1.5, 120 s, 4 seeds, off -> on, NOISY): held behind traffic 58 / 50 / 45 / 9 -> 42 / 26 /
-  59 / 9 % (mean 41 -> 34), longest 59-65 -> 31-94 s, racers 113 -> 116 km/h mean, racer-traffic
-  touches 35 -> 14 (hard 1 -> 3), racer-racer 13 -> 19 (hard 1 -> 4). The long waits (tools/scratch/
-  _flowdbg.mjs): all three lanes held by traffic within ~25 m at ~97 km/h - no faster line exists.
-  Not yet measured: the other roads, the speeders' own numbers, 16 seeds. Built; measuring.
-- THE HIGHWAY RACERS AT A TRAFFIC WALL, STEP 1: FLASH (owner 11-29: the wall moves approved, flash
-  first; "leave it as is and let me test, I accept some extra crashes"): ?wallmoves (with
-  ?flowtraffic) - a racer boxed below its plan behind traffic on the endless road for 3 s x (1.5 -
-  risk) flashes the car ahead in its lane, again every 4 s x the same (ai/wallMoves.ts; game/
-  flashes.ts sends it through the player's rule, trafficYield.ts noteFlash: half move over, the
-  same car flashed three times in 20 s gets angry; the lights the other way 0.3 s; the FLASH THEM
-  card says rivals do it too). MEASURED (tools/scratch/_flowcheck.mjs, 5 AI, traffic 1.5, 120 s, 2
-  seeds, flow on, flash off -> on): longest wait motorway 69 / 49 -> 31 / 15 s, dual 48 / 33 ->
-  18 / 14 s; held behind traffic motorway 36 / 55 -> 35 / 24 %, dual 40 / 36 -> 29 / 14 %; speed
-  motorway 99 / 102 -> 108 / 115 km/h, dual 92 / 90 -> 97 / 119; flashes 28-61 a run (a third
-  moved over), angry 3-7 a run; racer-traffic touches 3-13 -> 20-38 a run, hard 0-3 -> 2-9 (the
-  owner accepts some). Next: the hard shoulder, once the owner confirms. Built; awaiting the phone.
+- HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (?flowtraffic) and THE TRAFFIC WALL'S STEP 1, FLASH
+  (?wallmoves): PASSED 11-29 (owner: "Okay racers flashing pass"; "Yes all"), the default
+  (TODO-DONE, PASSED 11-29 (sixth batch)). The wall moves' next steps (the hard shoulder,
+  squeeze, nudge) each get a new switch of their own (Worker C); ?wallmoves is gone.
 - THE LOOSE-GROUND LINE (owner 11-29: "an ai rule not a track specific rule", "vary by skill even on
   narrow stages"; replaces ?pbzline): ?looseline (ai/line.ts looseBandOf, looseLimits) - on loose
   sectors (not tarmac, broken tarmac or grass) LINE_MARGIN + (0.2 m + 0.4 x the half width over 4.5
@@ -606,8 +589,9 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   SAVES: a SAVE CODE (copy out / paste back) - "still unsure", to discuss more; Safari wipes site data
   unvisited for 7 days.
 - SPIKES PEAK (round 2, the rework, its own track type, the 5 km course, its stones, rocks,
-  marks and drop looks) PASSED 11-29, the default (TODO-DONE, PASSED 11-29); still under test: ?hillgrade
-  (the grade engine's test; Shelsley uses it). ?climbshade and ?hillnotape PASSED 11-29 too (owner:
+  marks and drop looks) PASSED 11-29, the default (TODO-DONE, PASSED 11-29); ?hillgrade (the grade
+  engine, the endless road's climb) PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (sixth
+  batch)). ?climbshade and ?hillnotape PASSED 11-29 too (owner:
   "yes spikes"), the default (TODO-DONE, PASSED 11-29, THE CLIMB'S SHADE AND NO TAPE).
 - SHELSLEY SQUALLS (owner 11-22 / 11-23: the English hill climbs for Story's early rungs, "before
   or with Story"; Shelsley Walsh first): BUILT behind ?shelsley, under HILL CLIMBS - the real course

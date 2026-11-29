@@ -166,7 +166,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // the joker approach and traffic
   let targetSpeed = profileSpeed(main, car, path, nearIdx, idx, speed, prof, latT, lineOff,
     scale.aim);
-  // (the speed wanted before any car holds it: ?flowtraffic's gap picker, the tools)
+  // (the speed wanted before any car holds it: the highway's gap picker, the tools)
   state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul, jCap);
   targetSpeed = Math.min(state.vPlan, followCap);
   state.vTPrev = state.vT;
@@ -174,7 +174,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   zoneStep(drv, car, dt);
   // (read only, the held traces: a car's cap is the speed I am held to, not one above my plan)
   state.capBinds = followCap <= targetSpeed + 0.01;
-  // (?wallmoves: walled behind traffic past its patience - a flash: ai/wallMoves.ts)
+  // (walled behind traffic past its patience - a flash: ai/wallMoves.ts)
   stepWalled(state, traits, dt);
   // OFF ROAD / LOOSE (requirement: they still slow down like mad off road / changing surfaces): on
   // loose ground a sliding front is the surface, not a mistake — keep driving (UNDER_LOOSE

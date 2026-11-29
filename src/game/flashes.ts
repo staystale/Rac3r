@@ -15,22 +15,21 @@ import type { AiCar } from '../ai/types.ts';
 import type { Tractor } from '../physics/trailer.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { LEVEL } from '../world/state.ts';
-import { FIX } from '../core/fixes.ts';
 import { game, hwLevel } from './state.ts';
 
 // your lights as the flash reads them, its own clock (sim s)
 const WATCH: FlashWatch = { lightsWas: null, lightsAt: -99, clock: 0 };
 // when each car's flickering headlight last flashed (WATCH's clock, s)
 const FLICKER_AT = new WeakMap<object, number>();
-// ?wallmoves: s a racer's flash shows (its lights the other way: on by day, off and on at night);
+// s a racer's flash shows (its lights the other way: on by day, off and on at night);
 // when each racer's flash ends (WATCH's clock, s)
 const FLASH_SHOW_S = 0.3;
 const FLASH_UNTIL = new WeakMap<object, number>();
-/** ?wallmoves: the racers' flashes at the traffic and what the car ahead did (tools read it). */
+/** The racers' flashes at the traffic and what the car ahead did (tools read it). */
 export const WALL_FLASHES = { sent: 0, yield: 0, ignored: 0, angry: 0, none: 0 };
 
 /**
- * ?wallmoves: whether a racer's flash shows now (game/sim.ts turns its lights the other way).
+ * Whether a racer's flash shows now (game/sim.ts turns its lights the other way).
  * @param car the car
  * @returns true while it flashes
  */
@@ -38,7 +37,7 @@ export const isWallFlashing = (car: object): boolean =>
   (FLASH_UNTIL.get(car) ?? -1) > WATCH.clock;
 
 /**
- * ?wallmoves: a racer walled behind traffic flashes the car ahead in its lane (ai/wallMoves.ts
+ * A racer walled behind traffic flashes the car ahead in its lane (ai/wallMoves.ts
  * asks: state.flashWant) - the player's rule (ai/trafficYield.ts noteFlash).
  * @param car the racer's car
  * @param state its driver's state
@@ -92,7 +91,7 @@ export function stepFlashes(): string | null {
   const isFlash = flashed(WATCH, !!game.car.lightsOn);
   for (const entry of game.ai) {
     flickerFlash(entry.car, entry.car._hwf);
-    if (FIX.wallmoves) wallFlash(entry.car, entry.drv.state);
+    wallFlash(entry.car, entry.drv.state);
   }
   const flicker = flickerFlash(game.car, here);
   if (!isFlash || !here || !hasWorkingHeadlight(game.car)) return flicker;

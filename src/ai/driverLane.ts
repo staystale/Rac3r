@@ -2,7 +2,6 @@
 // (line share, grid lane), the push of a battle and its racecraft. Functions take the
 // driver context.
 import { lateralOf } from './rejoin.ts';
-import { FIX } from '../core/fixes.ts';
 import { querySubtrack } from "../world/tyrewall.ts";
 import { K_BRAKE, nearestIdx, profileOf } from "./line.ts";
 import { inTrackUnderpass, underSpan } from "../world/trackunder.ts";
@@ -198,15 +197,14 @@ export function laneStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number, sp
   // (a line with lanes - the driver keeps its LANE, no blend onto the middle; while it is
   // going round a car the lane holds (a lane taken from where it was mid-move ran away with it:
   // weavecheck 0 -> 4 hits), and once the move is over it takes the lane it is nearest, the move
-  // folded into it so the target does not jump; ?flowtraffic: no lane - the place across where
-  // the move ended is kept, anywhere between the outer lanes' middles: laneHeld)
+  // folded into it so the target does not jump; the place across where the move ended is kept,
+  // anywhere between the outer lanes' middles, easing to a lane's middle: laneHeld)
   const lanes = path === main ? drv.line.lanes : undefined;
   if (lanes) {
-    const keep = FIX.flowtraffic ? laneHeld : nearestLane;
     if (state.laneLat == null) {
-      state.laneLat = keep(lanes, lateralOf(car, path, nearIdx));
+      state.laneLat = laneHeld(lanes, lateralOf(car, path, nearIdx));
     } else if (state.gapBase == null) {
-      const target = state.laneLat + state.dodge, lane = keep(lanes, target);
+      const target = state.laneLat + state.dodge, lane = laneHeld(lanes, target);
       state.dodge = target - lane;
       state.laneLat = lane;
     }
@@ -230,12 +228,12 @@ function nearestLane(lanes: number[], lat: number): number {
   return best;
 }
 
-// ?flowtraffic: m a think a place between lanes eases toward the nearest lane's middle once no
+// m a think a place between lanes eases toward the nearest lane's middle once no
 // car is in the way (~0.6 m/s at 30 thinks a second: a drift back, not a snap)
 const FLOW_SETTLE_M = 0.02;
 
 /**
- * ?flowtraffic: a place across kept where the last move left it, between the outer lanes'
+ * A place across kept where the last move left it, between the outer lanes'
  * middles, easing toward the nearest lane's middle by FLOW_SETTLE_M a think (it is only asked
  * while no car is in the way).
  * @param lanes the lane centres, m off the line

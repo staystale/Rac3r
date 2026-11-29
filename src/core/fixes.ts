@@ -40,7 +40,8 @@
 // hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown, pitmouth,
 // crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29; resetdriven,
 // resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2, escourt, silica,
-// sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29.)
+// sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats, hillflat,
+// hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29.)
 import { envValue } from './debug.ts';
 
 /**
@@ -77,27 +78,8 @@ export const FIX = {
   looseline: atLoad('looseline'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
-  // THE HILL CLIMB'S GRADE, step 1 (owner 11-22: a real 7 % climb): the endless road rising
-  // HILL_GRADE along its length (highway/hillgrade.ts) - the engine piece, measured alone
-  hillgrade: atLoad('hillgrade'),
-  // DRY DAYS STAY DRY (owner 11-29: "yes"): the level-area coats (snow, ice, packed snow) filled at
-  // an event's start only where the level has such areas - full coats it did not have melted on a
-  // warm track and soaked it (world/coverfield.ts fillAreas)
-  drycoats: atLoad('drycoats'),
-  // THE CLIMBING HIGHWAY'S GROUND FLAT ACROSS (owner 11-29: "Yes ? No stutter"): under ?hillgrade
-  // the ground off the road is the road's rise at its nearest point (highway/hillflat.ts), not the
-  // hill climbs' hillside - its laying was a 53-66 ms frame every ~10 s on the phone
-  hillflat: atLoad('hillflat'),
   // SHELSLEY SQUALLS, the English hill climb (world/levels/shelsley.ts), under HILL CLIMBS
   shelsley: atLoad('shelsley'),
-  // THE HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (owner 11-29: "not wait and move fluidly into a
-  // space between or clear lane and weave thru"): on a line with lanes no lane centre is kept or
-  // cost, each line through the cars is scored by how far it lets the driver go at the speed it
-  // wants, the keep-the-line bonus smaller (ai/driverLane.ts laneStep, ai/gapPick.ts lineScore)
-  flowtraffic: atLoad('flowtraffic'),
-  // THE HIGHWAY RACERS AT A TRAFFIC WALL (owner 11-29), step 1: a racer held behind traffic with no
-  // way past flashes the car ahead, as you can (ai/wallMoves.ts, game/flashes.ts)
-  wallmoves: atLoad('wallmoves'),
   // HILL-CLIMB ENDS FAR OUT OF SIGHT (owner 11-29: "Extend further no return road"): the run-up
   // and the stop zone CLIMB_ENDS_M each on every hill climb, the timed run the same
   // (world/levels/spikes.ts, shelsley.ts)

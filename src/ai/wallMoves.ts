@@ -1,12 +1,11 @@
-// ai/wallMoves.ts - ?wallmoves (owner 11-29: "If lanes blocked cars should wait for gaps use the
-// hard shoulder or squeeze thru / make gaps / flash traffic to ask them to move ect all depending
-// on skill / risk factors"), step 1 of 4: FLASH. A racer on the endless road held behind traffic
-// with no way past (WALLED: the gap picker's boxed cap holding it below its plan -
+// ai/wallMoves.ts - THE WALL MOVES (owner 11-29: "If lanes blocked cars should wait for gaps use
+// the hard shoulder or squeeze thru / make gaps / flash traffic to ask them to move ect all
+// depending on skill / risk factors"), step 1 of 4: FLASH. A racer on the endless road held
+// behind traffic with no way past (WALLED: the gap picker's boxed cap holding it below its plan -
 // ai/driverTraffic.ts gapStep) for longer than its patience flashes its lights at the car ahead in
 // its lane, as you can (game/flashes.ts hands the flash to ai/trafficYield.ts noteFlash: half move
 // over; the same car flashed three times inside 20 s gets angry - the player's rule). The bolder
 // the driver, the sooner and the more often it flashes.
-import { FIX } from '../core/fixes.ts';
 import type { CircuitState, Traits } from './types.ts';
 
 // s a racer waits walled before it flashes, at a risk of 0.5 (x 1.5 - risk: 2 s .. 4 s across
@@ -18,14 +17,13 @@ type WallState = Pick<CircuitState, 'followWhy' | 'capBinds' | 'roadRead' | 't' 
   | 'flashWant' | 'flashAt'>;
 
 /**
- * ?wallmoves: steps a racer's walled clock and asks for a flash when its patience runs out (the
- * game sends it: game/flashes.ts stepFlashes); off, nothing.
+ * Steps a racer's walled clock and asks for a flash when its patience runs out (the game sends
+ * it: game/flashes.ts stepFlashes).
  * @param state the driver's state (its hold, the road it reads, its clock)
  * @param traits its traits (risk)
  * @param dt the step, s
  */
 export function stepWalled(state: WallState, traits: Pick<Traits, 'risk'>, dt: number): void {
-  if (!FIX.wallmoves) return;
   const walled = !!state.roadRead && state.followWhy === 'boxed' && !!state.capBinds;
   state.walledS = walled ? (state.walledS ?? 0) + dt : 0;
   const scale = 1.5 - (traits.risk ?? 0.5);

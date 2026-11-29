@@ -18,7 +18,6 @@
 
 import { COL } from "./world/colours.ts";
 import { LEVEL } from "./world/state.ts";
-import { FIX } from "./core/fixes.ts";
 import type { HudRects } from './hud/layout.ts';
 
 /** A screen rectangle, css px. */
@@ -174,7 +173,7 @@ const FLASH_CARD: GuideCard[] = [{
   text: () => 'Flick your LIGHTS off and on quickly to flash the car ahead in your lane: it may '
     + 'move over. Flash the same car three times and it gets ANGRY and comes after you. A '
     + 'damaged headlight that flickers flashes on its own (a rival with one too), and a dead one '
-    + 'cannot flash.' + (FIX.wallmoves ? ' Rivals held up by traffic flash it too.' : ''),
+    + 'cannot flash. Rivals held up by traffic flash it too.',
   target: (scene: GuideScene) => scene.L.lights,
 }];
 export const RULES: Record<string, GuideCard[]> = {

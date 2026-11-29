@@ -27,7 +27,6 @@ import { wearMap, wearDirty, WEAR_CELL } from "./wear.ts";
 import { isCracked } from "./icecrack.ts";
 import type { Cover, Layers, Surface, WearCell } from "./types.ts";
 import { LEVEL } from "./state.ts";
-import { FIX } from "../core/fixes.ts";
 
 // LEVEL per second at rain 1 / snow 1 (owner: heavy coats the track in ~10 min, light in ~25;
 // the first patches within a minute)
@@ -547,7 +546,7 @@ function syncFieldCells(seconds: number): void {
 fillAreas();
 
 /**
- * ?drycoats: the level-area kinds the level really has - its ground, road, lanes, zones or covers
+ * The level-area kinds the level really has - its ground, road, lanes, zones or covers
  * (render/glfield.ts reads its areas the same places).
  * @returns the kinds
  */
@@ -568,14 +567,14 @@ function areasOfLevel(): Set<AreaKind> {
 }
 
 /**
- * Fills every level area to the top (the level as it was built). ?drycoats: the coats (snow, ice,
- * packed snow) only where the level has them - full coats a level did not have counted as melting
+ * Fills every level area to the top (the level as it was built): the coats (snow, ice, packed
+ * snow) only where the level has them - full coats a level did not have counted as melting
  * on a warm track (meltingCoat) and soaked every dry track in ~4 min (MEASURED: Thruston, a dry
  * 31 C day, wetness 0 -> 1.0 by 300 s, soaked to ~570 s, dry again ~17 min in).
  */
 function fillAreas(): void {
-  const has = FIX.drycoats ? areasOfLevel() : null;
-  const isHad = (kind: AreaKind) => !has || has.has(kind);
+  const has = areasOfLevel();
+  const isHad = (kind: AreaKind) => has.has(kind);
   for (const kind of AREA_KINDS) Object.assign(AREAS[kind], emptyLevels());
   AREAS.wet.water = LEVEL_MAX;
   if (isHad('snow')) AREAS.snow.snow = LEVEL_MAX;

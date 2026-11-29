@@ -29,12 +29,12 @@ const LINE_COST = 3;
 const MIRROR_S = 1.5, REACH_M = 4.5, MARGIN = 0.55, FREE_BONUS = 60, KEPT_V = 1.2;
 // m between the lines a rejoining car checks on its way across
 const REJOIN_STEP_M = 1;
-// ?flowtraffic (the highway, owner 11-29: "move fluidly into a space between or clear lane and
+// A LINE WITH LANES (the highway, owner 11-29: "move fluidly into a space between or clear lane and
 // weave thru"): a line scored by the road it lets me cover at the speed I want over FLOW_LOOK_K x
 // my reading time - stopping FLOW_SAFE_M behind the car on it, which keeps going - so a slow car
 // far ahead costs little and a gap between two lanes' cars is as good as a clear lane; the
-// keep-the-line bonus as COMMIT (8 measured: more dithering, slower speeders, more touches)
-const FLOW_LOOK_K = 2, FLOW_SAFE_M = 5, FLOW_COMMIT = 25;
+// keep-the-line bonus kept at COMMIT (8 measured: more dithering, slower speeders, more touches)
+const FLOW_LOOK_K = 2, FLOW_SAFE_M = 5;
 // m/s: the most over my speed I count on wanting (the plan on an open road is the profile's cap,
 // 95 m/s, not a speed the car will reach in the look)
 const FLOW_GAIN_MS = 6;
@@ -111,13 +111,13 @@ export function rejoinClear(seen: SeenCar[], from: number, dest: number, half: n
  * @param lanes the line's lanes, m off it (the highway), if it has them
  * @returns the cost
  */
-function placeCost(off: number, centre: number, edge: number, lanes?: number[], flow = false) {
-  // (from the nearest lane - every lane is as good as the line; ?flowtraffic: a lane's middle
+function placeCost(off: number, centre: number, edge: number, lanes?: number[]) {
+  // (with lanes: from the nearest lane - every lane is as good as the line - and a lane's middle
   // still preferred, at FLOW_LANE_K of the cost - two drivers each picking the same gap between
   // lanes met side by side: racer-racer touches 11 -> 27 with no lane cost)
   const fromLane = lanes ? Math.min(...lanes.map((lane) => Math.abs(off - lane))) : 0;
-  const fromLine = !lanes ? Math.abs(off) : flow ? fromLane * FLOW_LANE_K + Math.max(0,
-    Math.min(...lanes) - off, off - Math.max(...lanes)) : fromLane;
+  const fromLine = !lanes ? Math.abs(off) : fromLane * FLOW_LANE_K + Math.max(0,
+    Math.min(...lanes) - off, off - Math.max(...lanes));
   return (Math.abs(centre + off) > edge ? VERGE : 0) + LINE_COST * fromLine;
 }
 
@@ -144,7 +144,7 @@ function freeTo(block: { gap: number; v: number }, speed: number): number {
  */
 export function gapLine(seen: SeenCar[], mine: { lat: number; base: number; half: number;
   len: number; speed: number; look: number; lo: number; hi: number; edge: number;
-  centre: number; lanes?: number[]; flow?: boolean; wantV?: number }): number {
+  centre: number; lanes?: number[]; wantV?: number }): number {
   const { base, lo, hi } = mine;
   let best = base, bestScore = -Infinity;
   const tries: number[] = [base];
@@ -157,19 +157,19 @@ export function gapLine(seen: SeenCar[], mine: { lat: number; base: number; half
 }
 
 /**
- * ?flowtraffic: a line still blocked ahead (boxed - no way past) moved to the nearest lane's
+ * A line still blocked ahead (boxed - no way past) moved to the nearest lane's
  * middle when that is free beside me: between lanes only to get past, never to queue (MEASURED,
  * the dual carriageway: racers queued half a lane out, the next lane's cars read on their line -
  * they yielded and slowed, 95 / 104 -> 89 / 90 km/h).
  * @param seen the cars seen
  * @param line the line picked, m off my path
- * @param mine my half width and length, the lanes, and whether ?flowtraffic is on
+ * @param mine my half width and length and the lanes (a line without lanes: as picked)
  * @returns the line, m off my path
  */
 export function boxedLane(seen: SeenCar[], line: number, mine: { half: number; len: number;
-  lanes?: number[]; flow?: boolean }): number {
+  lanes?: number[] }): number {
   const { half, len, lanes } = mine;
-  if (!mine.flow || !lanes) return line;
+  if (!lanes) return line;
   const block = blockOn(seen, line, half, len);
   if (!block || block.side) return line;
   let lane = lanes[0];
@@ -213,23 +213,21 @@ function destBlock(seen: SeenCar[], dest: number, half: number, len: number) {
  * @param from.base m
  * @param from.lat m
  * @param from.speed m/s
- * @param from.flow ?flowtraffic: the smaller bonus (FLOW_COMMIT)
  * @returns the cost
  */
-function moveCost(dest: number, from: { base: number; lat: number; speed: number;
-  flow?: boolean }): number {
+function moveCost(dest: number, from: { base: number; lat: number; speed: number }): number {
   const { base, lat, speed } = from;
   return (Math.abs(dest - base) + 0.3 * Math.abs(dest - lat)) * (MOVE_K + speed * MOVE_SPEED_K)
-    - (Math.abs(dest - base) < 0.6 ? (from.flow ? FLOW_COMMIT : COMMIT) : 0);
+    - (Math.abs(dest - base) < 0.6 ? COMMIT : 0);
 }
 
 /**
- * A line's room ahead and the kept speed of the car on it; ?flowtraffic (wantV given): the road
+ * A line's room ahead and the kept speed of the car on it; with lanes (wantV given): the road
  * it lets me cover at the speed I want (flowReach), no kept term.
  * @param block the car on the line, or null
  * @param speed my m/s
  * @param look s ahead I read
- * @param wantV ?flowtraffic: m/s I want; null without it
+ * @param wantV m/s I want (with lanes); null without
  * @returns its room (m) and kept speed term
  */
 function roomOn(block: { gap: number; v: number } | null, speed: number, look: number,
@@ -244,7 +242,7 @@ function roomOn(block: { gap: number; v: number } | null, speed: number, look: n
 }
 
 /**
- * ?flowtraffic: the road a line lets me cover at the speed I want over the look - up to
+ * The road a line lets me cover at the speed I want over the look - up to
  * FLOW_SAFE_M behind the car on it, which covers its own road meanwhile.
  * @param block the car on the line: its gap (m) and m/s along my way, or null
  * @param want m/s I want
@@ -281,9 +279,8 @@ export interface LineParts {
  */
 export function lineScore(seen: SeenCar[], want: number, mine: { lat: number; base: number;
   half: number; len: number; speed: number; look: number; edge: number; centre: number;
-  lanes?: number[]; flow?: boolean; wantV?: number }): LineParts | null {
+  lanes?: number[]; wantV?: number }): LineParts | null {
   const { lat, base, half, len, speed, look, edge, centre, lanes } = mine;
-  const flow = !!mine.flow && !!lanes;
   // no further across in one think than a swerve makes
   const off = Math.abs(want - lat) > REACH_M ? lat + Math.sign(want - lat) * REACH_M : want;
   const near = blockOn(seen, off, half, len);
@@ -292,9 +289,9 @@ export function lineScore(seen: SeenCar[], want: number, mine: { lat: number; ba
   // swerve a think; else on the part-way point)
   const dest = destOn(lanes) ? want : off;
   const block = dest === off ? near : destBlock(seen, dest, half, len);
-  const { ahead, kept } = roomOn(block, speed, look, flow ? mine.wantV ?? speed : null);
-  const move = moveCost(dest, { base, lat, speed, flow });
-  const place = placeCost(dest, centre, edge, lanes, flow);
+  const { ahead, kept } = roomOn(block, speed, look, lanes ? mine.wantV ?? speed : null);
+  const move = moveCost(dest, { base, lat, speed });
+  const place = placeCost(dest, centre, edge, lanes);
   let outMid = 0, outMirror = 0;
   if (Math.abs(off - lat) > 1.2) {
     const mid = blockOn(seen, (off + lat) / 2, half, len);
