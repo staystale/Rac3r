@@ -640,10 +640,11 @@ top km/h / 0-100 s at level 1, stock, 8, 10 - ENGINE and DRIVETRAIN both at that
 142/20.8, 156/15.8, 176/11.4, 189/9.4; Saxo VTR 173/12.6, 192/9.8, 256/5.2, 273/5.0; BMV Em3
 249/5.9, 250/5.0, 302/4.5, 324/4.1; Fjord Transfit 138/18.6, 148/14.8, 168/10.1, 180/8.8; Skool Bus
 91/-, 101/57.7, 115/34.9, 126/27.3; AEC Routemonster 68, 68, 74, 79; JCBee Fastrack 70, 70, 77, 82.
-Switch off SAME (worldhash all levels; simhash thruston, knobhill-rx). QUESTIONS: the Fiester's
-level 8 is the Fiester RX's 454 kW (its race build, an engine swap in reality): 343 km/h at 8 - move
-the RX power to 9-10?; the Saxo VTR's 8 is the Saxo Max's 157 kW (its 7 and 8 the same power); engine
-heat and gear grinding wait for the fault rates (step 3).
+Switch off SAME (worldhash all levels; simhash thruston, knobhill-rx). OWNER 11-30 (round259): the Fiester's RX
+power (454 kW, another engine) moves to level 10 - the swap - its 8 its own 1.25 well tuned; the
+Saxo VTR's levels spread from stock to 8 (the Saxo Max's 157 kW at 8), no two levels the same on
+any car (a 3 % blueprint step a level at least). BUILT: every car's power rises at every level 1-10
+(100 cars checked).
 - [ ] UPGRADES + PROGRESSION: every car from base spec up (BRIEF.md's 10-pip system; the mods seam
   exists, every multiplier 1.0); limited by SERIES ELIGIBILITY (over-upgrade and the car no longer
   qualifies); mods shown with the stats ("Engine v2: top speed +10 mph"). Not started.

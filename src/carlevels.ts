@@ -105,10 +105,11 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
 
 // ENGINE: LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its engine well tuned: its power x the tuner's
 // gain for that kind of engine (TUNE_GAIN), held under what that kind reaches per litre when well
-// tuned (PEAK_KW_PER_LITRE), never below its stock (a race engine already at its peak stays
-// there) nor below its race build's power. Levels 9-10 are an engine swap's headroom, gently
-// capped (SWAP_HEADROOM x the level-8 power). Between stock and 8 the power climbs in equal
-// steps (x the same each level), through the race build's own power at its level where it has one.
+// tuned (PEAK_KW_PER_LITRE), at least MIN_STEP a level over stock; a race build with the car's own
+// engine at or over that is the peak itself. Between stock and 8 the power climbs in equal steps
+// (x the same each level), through a weaker same-engine build at its level. Levels 9-10 are an
+// engine swap: a race build with another engine reaches its power at 10, any other car gets the
+// gently capped headroom (SWAP_HEADROOM x the level-8 power).
 // GAIN: the share a well-tuned engine of that kind makes over stock (cams, intake and exhaust and a
 // map for a petrol engine; a bigger turbo and a map for a turbo; a remap and a turbo for a diesel;
 // software for an electric car; the heavy diesels of buses, lorries and tractors a remap)
@@ -123,6 +124,9 @@ const PEAK_KW_PER_LITRE: Record<EngineKind, number> = {
 // levels 9 and 10: x the level-8 power (an engine swap, gently capped)
 export const SWAP_HEADROOM = [1.1, 1.2];
 const PEAK_LEVEL = 8;
+// the least each level adds from stock to 8 for an engine already at its peak per litre (a
+// blueprint: the parts matched and balanced), so no two levels are the same
+const MIN_STEP = 0.03;
 // the everyday level the DRIVETRAIN ladder is measured against
 const LADDER_FROM = 3;
 // litres: a diesel this big or bigger is a heavy diesel (a bus's, a lorry's, a tractor's)
@@ -193,48 +197,76 @@ export type LevelMods = Pick<Mods, 'power' | 'topLimit' | 'shiftTime' | 'inertia
 
 /** A road car's race build as an ENGINE anchor: its level and its power over the road car's. */
 interface EngineAnchor { level: number; ratio: number }
+/**
+ * A car's ENGINE climb: its race build on the way (one with the road car's own engine, below its
+ * peak), its level-8 power (its own realistic peak), and an engine swap's power at 10 (a race build
+ * with another engine), each over stock.
+ */
+interface EngineClimb { anchor: EngineAnchor | null; peak: number; swap: number | null }
 
 /**
  * ENGINE: the power multiplier at a level. Below stock the engine is worn; from stock to 8 it
  * climbs in equal steps to the car's own peak (through its race build's power at its level, if
- * any); 9-10 the swap headroom.
+ * any); 9-10 an engine swap's (a race build with another engine), else the gently capped headroom.
  * @param stock the car's stock ENGINE level
  * @param level the level
- * @param peak the level-8 power over stock
- * @param anchor its race build, if any (a level above stock, at most 8)
+ * @param climb its climb (engineClimb)
  * @returns the multiplier (1 at stock)
  */
-export function enginePowerAt(stock: number, level: number, peak: number,
-  anchor?: EngineAnchor | null): number {
+export function enginePowerAt(stock: number, level: number, climb: EngineClimb): number {
   if (level === stock) return 1;
   if (level < stock) return wornShare(level, stock, WORN_POWER);
-  const top = level > PEAK_LEVEL ? SWAP_HEADROOM[level - PEAK_LEVEL - 1] : 1;
-  const climbTo = Math.min(level, PEAK_LEVEL);
-  if (stock >= PEAK_LEVEL) return top;
-  if (anchor && anchor.level > stock && anchor.level < PEAK_LEVEL && climbTo <= anchor.level) {
-    return anchor.ratio ** ((climbTo - stock) / (anchor.level - stock));
+  if (level > PEAK_LEVEL) {
+    const peak = stock >= PEAK_LEVEL ? 1 : climb.peak;
+    if (!climb.swap) return peak * SWAP_HEADROOM[level - PEAK_LEVEL - 1];
+    return peak * (climb.swap / peak) ** ((level - PEAK_LEVEL) / (LEVEL_MAX - PEAK_LEVEL));
   }
-  const from = anchor && anchor.level > stock && anchor.level < PEAK_LEVEL ? anchor : null;
-  const base = from ? from.ratio : 1, baseLevel = from ? from.level : stock;
-  return base * (peak / base) ** ((climbTo - baseLevel) / (PEAK_LEVEL - baseLevel)) * top;
+  const anchor = climb.anchor;
+  if (anchor && level <= anchor.level) {
+    return anchor.ratio ** ((level - stock) / (anchor.level - stock));
+  }
+  const base = anchor ? anchor.ratio : 1, baseLevel = anchor ? anchor.level : stock;
+  return base * (climb.peak / base) ** ((level - baseLevel) / (PEAK_LEVEL - baseLevel));
 }
 
 /**
  * A car's own realistic peak power (its level 8) over its stock: its engine well tuned, held under
- * its kind's peak per litre, never below stock or its race build's power.
+ * its kind's peak per litre; at least MIN_STEP a level up from stock (an engine already at its peak
+ * per litre is blueprinted), so no two levels are the same.
  * @param carId the roster id
- * @param anchor its race build, if any
+ * @param stock its stock ENGINE level
  * @returns the multiplier at level 8
  */
-export function peakPower(carId: string, anchor?: EngineAnchor | null): number {
+function ownPeak(carId: string, stock: number): number {
   const spec = ENGINE_SPECS[carId], curve = ROSTER.find((row) => row.id === carId)?.curve;
-  if (!spec || !curve) return 1;
+  const floor = (1 + MIN_STEP) ** Math.max(0, PEAK_LEVEL - stock);
+  if (!spec || !curve) return floor;
   const [litres, fuel] = spec;
   const kind: EngineKind = fuel === 'diesel' && litres >= HEAVY_DIESEL_L ? 'heavy' : fuel;
   const stockKw = peakPowerKw(curve);
   const ceilingKw = litres > 0 ? litres * PEAK_KW_PER_LITRE[kind] : Infinity;
-  const tuned = Math.min(stockKw * TUNE_GAIN[kind], ceilingKw) / stockKw;
-  return Math.max(1, tuned, anchor ? anchor.ratio : 1);
+  return Math.max(floor, Math.min(stockKw * TUNE_GAIN[kind], ceilingKw) / stockKw);
+}
+
+/**
+ * A car's ENGINE climb. Its race build in the roster with ANOTHER engine (the Fiester RX's 2.0
+ * turbo in the 1.25 Fiester) is an engine swap: its power at level 10. One with the car's own
+ * engine as strong as its own peak or stronger is that peak (the Saxo Max's 157 kW at 8); one below
+ * it is passed on the way, at its level.
+ * @param carId the roster id
+ * @param stock its stock ENGINE level
+ * @returns the climb
+ */
+export function engineClimb(carId: string, stock: number): EngineClimb {
+  const own = ownPeak(carId, stock), build = engineAnchor(carId);
+  const buildId = RACE_BUILDS[carId];
+  if (!build || !buildId) return { anchor: null, peak: own, swap: null };
+  const road = ENGINE_SPECS[carId], race = ENGINE_SPECS[buildId];
+  const swapped = !road || !race || road[0] !== race[0] || road[1] !== race[1];
+  if (swapped) return { anchor: null, peak: own, swap: Math.max(build.ratio, own) };
+  if (build.ratio >= own) return { anchor: null, peak: build.ratio, swap: null };
+  const onTheWay = build.level > stock && build.level < PEAK_LEVEL && build.ratio > 1;
+  return { anchor: onTheWay ? build : null, peak: own, swap: null };
 }
 
 /**
@@ -275,8 +307,7 @@ function engineAnchor(carId: string): EngineAnchor | null {
 export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
   const base = String(carId).split('#')[0], stock = stockLevels(base);
   if (!levels || !stock) return { power: 1, topLimit: 1, shiftTime: 1, inertia: 1, finalDrive: 1 };
-  const anchor = engineAnchor(base);
-  const power = enginePowerAt(stock.engine, levels.engine, peakPower(base, anchor), anchor);
+  const power = enginePowerAt(stock.engine, levels.engine, engineClimb(base, stock.engine));
   return {
     power,
     topLimit: levels.engine > stock.engine ? Infinity : 1,

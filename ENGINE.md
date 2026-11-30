@@ -656,13 +656,16 @@ QUALITY, each a level 1-10; its STOCK level on each (`STOCK_LEVELS`) is the car 
 drives it, so every multiplier is exactly 1 there. Step 1 (built) carries ENGINE and DRIVETRAIN onto
 the mods seam (`levelMods`), nothing else:
 - ENGINE -> `mods.power`: below stock the engine is worn (level 1 keeps `WORN_POWER` of it,
-  stepping up to 1 at stock). LEVEL 8 is the car's own realistic peak (`peakPower`): its engine
+  stepping up to 1 at stock). LEVEL 8 is the car's own realistic peak (`ownPeak`): its engine
   well tuned - its power x `TUNE_GAIN` for its kind (`ENGINE_SPECS`: litres and NA / turbo /
   diesel / electric; a diesel of `HEAVY_DIESEL_L` or more is a bus's, lorry's or tractor's), held
-  under `PEAK_KW_PER_LITRE`, never below stock or its race build's power. Stock to 8 climbs in
-  equal steps (`enginePowerAt`), through a road car's race build in the roster (`RACE_BUILDS`:
-  Saxo VTR -> Saxo Max, Cleo RS 200 -> Cleo Cup, Fiester -> Fiester RX) at the build's level;
-  9-10 are an engine swap's headroom, gently capped (`SWAP_HEADROOM` x the level-8 power). Above
+  under `PEAK_KW_PER_LITRE`, at least `MIN_STEP` a level over stock (no two levels the same).
+  `engineClimb` places a road car's race build in the roster (`RACE_BUILDS`): one with ANOTHER
+  engine is an engine swap, its power at 10 (Fiester -> Fiester RX); one with the car's own engine
+  as strong as its peak or stronger is level 8 itself (Saxo VTR -> Saxo Max); a weaker one is
+  passed on the way at its level (Cleo RS 200 -> Cleo Cup at 6). Stock to 8 climbs in equal steps
+  (`enginePowerAt`); 9-10 are the swap's, else the gently capped headroom (`SWAP_HEADROOM` x the
+  level-8 power). Above
   stock `mods.topLimit` is Infinity: an upgrade takes the maker's limiter off
   (physics/limiter.ts, which reads Infinity as no limit), and the new `mods.finalDrive` (1 by
   default; physics/powertrain.ts) gears the car for its power: x power^(-1/3), as a top speed held

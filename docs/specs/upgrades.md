@@ -48,18 +48,23 @@ just gently cap them is probs best"):
 - LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK: its own engine well tuned - its power x the gain a tuner
   gets from that kind of engine (naturally aspirated x1.3, turbo x1.6, diesel x1.4, a bus's,
   lorry's or tractor's heavy diesel x1.3, electric x1.2), held under what that kind reaches per litre
-  well tuned (110, 150, 85 and 45 kW a litre), never below stock or the car's race build's power.
-- Stock to 8: equal steps (x the same each level), through the race build's power at its level
-  where it has one (the Saxo VTR reaches the Saxo Max's 157 kW at 7).
-- 9-10: an engine swap's headroom, gently capped: x1.1 and x1.2 of the level-8 power. Vans, buses,
-  lorries and the tractor the same.
+  well tuned (110, 150, 85 and 45 kW a litre), and at least 3 % a level over stock (an engine
+  already at its peak per litre is blueprinted), so no two levels are the same (owner 11-30).
+- A race build with the car's OWN engine as strong as that or stronger IS its level 8 (the Saxo VTR
+  reaches the Saxo Max's 157 kW at 8; owner 11-30: spread from stock to 8); a weaker one is passed
+  on the way at its level (the Cleo Cup at 6).
+- Stock to 8: equal steps (x the same each level).
+- 9-10: an engine swap. A race build with ANOTHER engine reaches its power at 10 (owner 11-30: the
+  Fiester RX's 454 kW at 10; the Fiester's 8 is its own 1.25 well tuned); any other car the
+  gently capped headroom, x1.1 and x1.2 of the level-8 power. Vans, buses, lorries and the tractor
+  the same.
 - The final drive is geared for the power (x power^(-1/3)), so a stronger engine is not stopped at
   its redline in top gear.
 
 ```ts
 // level 8: the car's own engine well tuned; 9-10 the swap headroom, gently capped
-const peak = Math.max(1, Math.min(stockKw * TUNE_GAIN[kind], litres * PEAK_KW_PER_LITRE[kind])
-  / stockKw, raceBuildRatio);
+const peak = Math.max(1.03 ** (8 - stock),
+  Math.min(stockKw * TUNE_GAIN[kind], litres * PEAK_KW_PER_LITRE[kind]) / stockKw);
 mods.power = level <= 8 ? peak ** ((level - stock) / (8 - stock)) : peak * SWAP_HEADROOM[level - 9];
 ```
 
