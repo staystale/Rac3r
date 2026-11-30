@@ -903,6 +903,11 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   reuse stuff unless it's suitable"): the crash parts a car loses are that car's real ones - door
   count, bonnet and boot shapes, a van's sliding and rear doors, a bus's own panels. A shared
   generic part only where it truly matches.
+- ALWAYS CHECK FIRST (owner 11-30: "Always check first if working on an established project! Make this
+  a rule and follow it"): before any plan, proposal, worker brief or build, search TODO.md, NOTES.md,
+  BRIEF.md, TODO-DONE.md, ENGINE.md and the code for what is already agreed and what already exists,
+  and build on it - no new systems unless needed; ask only where the agreed design is silent. Every
+  worker brief quotes the agreed design it builds on.
 - DISCUSS AND PLAN FIRST, DOWN TO THE FUNDAMENTALS (owner 11-16: "always discuss things before we do
   them and plan them in detail and show me down to the fundamentals how it's working. Even if I
   don't understand code perfectly, show me it in brief"): before ANY build - a car, a fix, a look, a
