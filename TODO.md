@@ -648,7 +648,8 @@ cage), SUSPENSION 3-5 and DRIVETRAIN 3-5 (sporty higher); rally / RX builds QUAL
 (club cars 5-6: "only blueprinting"), BODY 4-8, SUSPENSION 6-8, DRIVETRAIN 6-8. Bangers 1-2 on every
 stat, repairable to stock. SERIES gate on BODY (a cage minimum 4-6, a weight / spec maximum) and an
 ENGINE range; SUSPENSION / DRIVETRAIN loosely if at all; QUALITY never. The rally / RX builds become
-their road cars' level targets; purpose-built cars stay fixed spec.
+their road cars' level targets. EVERY CAR HAS STATS (owner 11-30): the purpose-built cars too, their
+own stock levels mostly 8-10 (docs/specs/upgrades.md), upgradeable as any car.
 FAULTS AND COSTS (owner 11-30): a banger a few faults a race (first "5-10", then "too harsh": QUALITY
 1 about 3, 5 and above 0.3 or better), falling steeply with QUALITY, a stock road car very few - never
 overwhelming; a RESET mid race fixes active faults; fixing a banger is cheaper than a fancy road car;
@@ -663,7 +664,7 @@ layout - BUILT 11-30, brought forward (?upgrades; owner: "a sensible blend betwe
 old ref"): the garage's panel per stat (icon, LV n/10, segmented pips, measured rows, UPGRADE ▸),
 TYRES, the KM/H / MPH chip; the UPGRADE screen's big numbered pips, NOW / LV n / GAIN, TRY LEVEL n
 ▶ / ◀ GARAGE; SUSPENSION and BODY live with step 2 (grip, damping, braking; toughness /10 to one
-decimal, weight), QUALITY with ?faults; in landscape the stat panels under the car, two columns. ICONS: ENGINE, DRIVETRAIN, SUSPENSION and BODY the owner's
+decimal and not capped - owner 11-30: a tractor 14.8/10 - weight), QUALITY with ?faults; in landscape the stat panels under the car, two columns. ICONS: ENGINE, DRIVETRAIN, SUSPENSION and BODY the owner's
 own (owner-art/upgrades, assets/upgrades), QUALITY the pit's REPAIR icon. Story's prices, BUY and the repair bill with Story.
 STEP 0, MEASURED (11-30; node, the game's own step order with damage, an 8-car AI field, 10 min):
 faults today come only from crashes - per car per race on Thruston (hatches), Castle Kum (saloons),

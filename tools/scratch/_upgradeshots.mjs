@@ -3,6 +3,7 @@
 // BODY's screens. The car: the Citrone Saxo VTR with ENGINE 6, SUSPENSION 6 and BODY 5 (its stock
 // 4, 4 and 3), seeded in the profile.
 //   CHECK_PORT=<port> node tools/scratch/_upgradeshots.mjs <outdir> [carId] [engineLevel]
+//   (LEVELS_JSON='{}' seeds the car at its stock levels instead)
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
@@ -23,14 +24,16 @@ async function shootSize(width, height) {
     isMobile: true, hasTouch: true });
   const page = await context.newPage(), errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.addInitScript(([carId, engine]) => {
+  const seeded = process.env.LEVELS_JSON || null;
+  await page.addInitScript(([carId, engine, levelsJson]) => {
     try {
       const key = 'carsim.profile.v1', saved = JSON.parse(localStorage.getItem(key) || '{}');
       saved.active = carId;
-      saved.levels = { [carId]: { engine: Number(engine), suspension: 6, body: 5 } };
+      saved.levels = { [carId]: levelsJson ? JSON.parse(levelsJson)
+        : { engine: Number(engine), suspension: 6, body: 5 } };
       localStorage.setItem(key, JSON.stringify(saved));
     } catch { /* no storage */ }
-  }, [CAR, ENGINE]);
+  }, [CAR, ENGINE, seeded]);
   const tap = async (text) => {
     await page.waitForTimeout(SETTLE_MS);
     const button = page.locator('#menu button', { hasText: text }).first();

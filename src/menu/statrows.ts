@@ -48,10 +48,12 @@ export interface StatRow {
 }
 
 // TOUGHNESS out of 10, DERIVED from the damage a hit does (levelMods' damageTaken, carchassis.ts):
-// an everyday 1,300 kg shell taking a hit as measured (1) scores this, half the damage twice it
+// an everyday 1,300 kg shell taking a hit as measured (1) scores this, half the damage twice it.
+// NOT CAPPED (owner 11-30): a tractor's runs past 10 ("11.2/10, so it's super tough"), a flimsy
+// car's below 1
 const TOUGHNESS_AT_ONE = 5;
-// the score's range
-const SCORE_MIN = 1, SCORE_MAX = 10;
+// what a score is out of
+export const SCORE_OUT_OF = 10;
 
 // the speed units' factor (km/h to mph)
 const MPH_PER_KPH = 0.621371;
@@ -129,8 +131,7 @@ function suspensionRows(ctx: RowCtx, gripShare: number): StatRow[] {
  */
 function bodyRows(ctx: RowCtx): StatRow[] {
   const stock = CAR_STATS[ctx.carId] || {}, mods = levelMods(ctx.carId, ctx.levels);
-  const toughness = Math.min(SCORE_MAX, Math.max(SCORE_MIN,
-    TOUGHNESS_AT_ONE / mods.damageTaken));
+  const toughness = TOUGHNESS_AT_ONE / mods.damageTaken;
   // (one decimal: every BODY level's change shows - owner: no dead steps)
   return [{ name: 'TOUGHNESS', value: toughness, unit: '', decimals: 1, isScore: true },
     { name: 'WEIGHT', value: stock.massKg == null ? null : stock.massKg * mods.mass, unit: 'KG',
@@ -163,7 +164,7 @@ export function statRows(menu: Menu, carId: string, stat: StatName, levels: CarL
 export function rowText(row: StatRow): string {
   if (row.value == null) return '…';
   if (typeof row.value === 'string') return row.value;
-  if (row.isScore) return row.value.toFixed(row.decimals) + '/' + SCORE_MAX;
+  if (row.isScore) return row.value.toFixed(row.decimals) + '/' + SCORE_OUT_OF;
   return row.value.toFixed(row.decimals) + (row.unit ? ' ' + row.unit : '');
 }
 

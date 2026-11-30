@@ -37,9 +37,13 @@ A car as sold (its ROSTER row, exactly as today) sits at its own stock level on 
 | DRIVETRAIN | 3-5: everyday 3, sporty 4, Seven / Lamburghini 5 | 6-8 (the 4WD conversions at 8) |
 | QUALITY | 7-8: from 2000 on 8, older 7 | ~8 |
 
-Purpose-built cars stay FIXED SPEC (no levels): Formula Won, Formula Too, Toyoter TS010, Rebelion R13,
-Olsbugs RX Lite, Naffcar V8, BriSKA F2 Stocker, Autograss Special, the Effing-150 Trophy Truck, BMV
-E36 Peak; Hoonigan's 911 later ("only sold in that state").
+EVERY CAR HAS STATS (owner 11-30, replacing "purpose-built cars stay fixed spec": "It should have stats
+like every other car, even if they're all or mostly maxed out"): the purpose-built cars - Formula Won,
+Formula Too, Toyoter TS010, Rebelion R13, Olsbugs RX Lite, Naffcar V8, BriSKA F2 Stocker, Autograss
+Special, the Effing-150 Trophy Truck, BMV E36 Peak - have their own stock levels on the same ladder,
+mostly 8-10 with headroom where it fits (the table below), QUALITY 8 (their fault rate as the old
+fixed spec's); their upgrades work as any car's. ENGINE above a stock of 8 steps the swap headroom's
+gentle ratio (9 -> 10: x1.09). Hoonigan's 911 later ("only sold in that state").
 
 ## How a level sets the car
 
@@ -83,7 +87,9 @@ SUSPENSION and BODY (step 2, built 11-30; carchassis.ts):
 - SUSPENSION, how much the ground steers you: the dampers - the measured damping of road cars
   (0.40) to race builds (0.44), on to 0.456 at 10; worn dampers (level 1) 0.8.
 - BODY, weight: 1.5 % stripped a level above stock, none below - PROPOSED.
-- BODY, TOUGHNESS: each car takes a hit by its own build - the measured 50 km/h wall hit as it was
+- BODY, TOUGHNESS (shown out of 10, NOT CAPPED - owner 11-30: a tractor "can go above 10/10 and show
+  like 11.2/10, so it's super tough"; a 1,300 kg everyday car about 5, a flimsy one below 1; the bar's
+  ten blue cells, then a gold cell a point over): each car takes a hit by its own build - the measured 50 km/h wall hit as it was
   for a 1,300 kg car, x (1,300 / its weight)^0.5 (an F1 car 1.28x, a Polo 1.10x, a tractor 0.34x) -
   and a level's shell: x1.25 rusty at 1 ... 1 at 3, a cage from 4 (0.92), 0.66 at 8, 0.58 at 10;
   no effect on the puncture chance (owner 11-30: punctures are QUALITY's alone).
@@ -147,22 +153,22 @@ TARGET row is the level its road car reaches that build at.
 | Volvoh V70 Arr | road | 138 | 6 | 3 | 4 | 4 | 8 |
 | Chevvy Shovelle SS 454 | road | 158 | 6 | 3 | 3 | 3 | 7 |
 | Ordi Sport Kwattro S1 | RACE TARGET: Group B, of road Sport quattro (to build) | 321 | 8 | 8 | 8 | 8 | 8 |
-| Formula Won | fixed spec (purpose-built) | 934 | - | - | - | - | - |
-| Naffcar V8 | fixed spec (purpose-built) | 325 | - | - | - | - | - |
+| Formula Won | purpose-built, its own levels | 934 | 10 | 9 | 10 | 10 | 8 |
+| Naffcar V8 | purpose-built, its own levels | 325 | 8 | 8 | 8 | 8 | 8 |
 | JCBee Fastrack 8330 | road (commercial: its own ladder) | 23 | 3 | 3 | 3 | 3 | 8 |
 | Minnie Cooped S | road | 88 | 4 | 3 | 4 | 4 | 7 |
 | Lamburghini Hurrikan | road | 289 | 7 | 3 | 5 | 5 | 8 |
 | Nissun Mikra R1 | RACE TARGET: R1 club, of road Micra (to build) | 91 | 5 (owner: club 5-6, blueprinted) | 5 | 6 | 6 | 8 |
 | Pugoat 306 Maxxi | RACE TARGET: F2 kit car, of road 306 GTI-6 (to build) | 217 | 7 | 7 | 8 | 7 | 8 |
 | Fjord Fiester RX | RACE TARGET: RX Supercar, of Fjord Fiester (in the roster) | 349 | 8 | 8 | 8 | 8 | 8 |
-| BriSKA F2 Stocker | fixed spec (purpose-built) | 120 | - | - | - | - | - |
-| Autograss Special | fixed spec (purpose-built) | 343 | - | - | - | - | - |
+| BriSKA F2 Stocker | purpose-built, its own levels | 120 | 5 | 8 | 6 | 6 | 8 |
+| Autograss Special | purpose-built, its own levels | 343 | 8 | 7 | 7 | 7 | 8 |
 | Nissun Sylvya S13 D | RACE TARGET: Pro drift, of road Silvia S13 (to build) | 364 | 8 | 6 | 7 | 7 | 8 |
-| Formula Too | fixed spec (purpose-built) | 613 | - | - | - | - | - |
+| Formula Too | purpose-built, its own levels | 613 | 9 | 9 | 9 | 9 | 8 |
 | Porch 911 GT3 Arr | RACE TARGET: GT3, of road 911 GT3 (to build) | 333 | 8 | 8 | 8 | 8 | 8 |
 | Caterpillar Seven | road | 280 | 7 | 4 | 5 | 5 | 8 |
 | Fjord Transfit MWB | road (commercial: its own ladder) | 54 | 3 | 3 | 3 | 3 | 8 |
-| Fjord Effing-150 Trophy Truck | fixed spec (purpose-built) | 250 | - | - | - | - | - |
+| Fjord Effing-150 Trophy Truck | purpose-built, its own levels | 250 | 8 | 8 | 9 | 8 | 8 |
 | Honder Civvic Type Arr BTCC | RACE TARGET: BTCC, of Honder Civvic Type Arr (in the roster) | 204 | 7 | 8 | 8 | 8 | 8 |
 | Lend Rover Defunder 110 | road | 51 | 3 | 2 | 3 | 3 | 8 |
 | Fjord Focust ST | road | 150 | 6 | 3 | 4 | 4 | 8 |
@@ -170,7 +176,7 @@ TARGET row is the level its road car reaches that build at.
 | Renolt Cleo RS 200 | road | 122 | 5 | 3 | 4 | 4 | 8 |
 | Fjord Transfit LWB | road (commercial: its own ladder) | 47 | 3 | 3 | 3 | 3 | 8 |
 | Fjord Transfit SWB | road (commercial: its own ladder) | 54 | 3 | 3 | 3 | 3 | 8 |
-| Toyoter TS010 | fixed spec (purpose-built) | 540 | - | - | - | - | - |
+| Toyoter TS010 | purpose-built, its own levels | 540 | 9 | 9 | 10 | 9 | 8 |
 | AEC Routemonster | road (commercial: its own ladder) | 12 | 3 | 3 | 3 | 3 | 7 |
 | Citrone Saxo Max | RACE TARGET: Kit car / S1600, of Citrone Saxo VTR (in the roster) | 165 | 7 | 7 | 7 | 7 | 8 |
 | Strange Rover | road | 86 | 4 | 2 | 3 | 3 | 8 |
@@ -178,11 +184,11 @@ TARGET row is the level its road car reaches that build at.
 | Teslur Model Why | road | 176 | 7 | 3 | 3 | 3 | 8 |
 | BMV M4 GT3 | RACE TARGET: GT3, of road M4 (to build) | 341 | 8 | 8 | 8 | 8 | 8 |
 | Toyoter Corolla BTCC | RACE TARGET: BTCC, of road Corolla (to build) | 204 | 7 | 8 | 8 | 8 | 8 |
-| Rebelion R13 | fixed spec (purpose-built) | 551 | - | - | - | - | - |
+| Rebelion R13 | purpose-built, its own levels | 551 | 9 | 9 | 10 | 10 | 8 |
 | Seat Ibeefa | road | 62 | 3 | 3 | 3 | 3 | 8 |
 | Ordi A4 Avant | road | 66 | 3 | 3 | 3 | 3 | 8 |
 | Fjord Transfit Custom | road (commercial: its own ladder) | 56 | 3 | 3 | 3 | 3 | 8 |
-| BMV E36 Peak | fixed spec (purpose-built) | 583 | - | - | - | - | - |
+| BMV E36 Peak | purpose-built, its own levels | 583 | 9 | 8 | 9 | 9 | 8 |
 | Skool Bus | road (commercial: its own ladder) | 17 | 3 | 3 | 3 | 3 | 8 |
 | Scanyah R-Series | road (commercial: its own ladder) | 41 | 3 | 3 | 3 | 3 | 8 |
 | Fjord Fiester | road | 57 | 3 | 3 | 3 | 3 | 8 |
@@ -221,7 +227,7 @@ TARGET row is the level its road car reaches that build at.
 | Ordi Ess1 RX Kwattro | RACE TARGET: RX Supercar, of Audi S1 | 317 | 8 | 8 | 8 | 8 | 8 |
 | Citrone DeeEss3 RX | RACE TARGET: RX Supercar, of Citroen DS3 Racing | 338 | 8 | 8 | 8 | 8 | 8 |
 | Volvoh See30 RX | RACE TARGET: RX Supercar, of Volvo C30 T5 | 323 | 8 | 8 | 8 | 8 | 8 |
-| Olsbugs RX Lite | fixed spec (purpose-built) | 210 | - | - | - | - | - |
+| Olsbugs RX Lite | purpose-built, its own levels | 210 | 7 | 8 | 8 | 8 | 8 |
 | Citrone See2 S1600 | RACE TARGET: RX Super 1600, of Citroen C2 VTS | 168 | 7 | 7 | 7 | 7 | 8 |
 | Larder Kalina S1600 | RACE TARGET: RX Super 1600, of Lada Kalina Sport | 140 | 6 | 7 | 7 | 7 | 8 |
 | Fyat Puntoh S1600 | RACE TARGET: RX Super 1600, of Fiat Punto HGT | 158 | 6 | 7 | 7 | 7 | 8 |

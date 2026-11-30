@@ -12,7 +12,7 @@ import { levelsOf, stockLevels, LEVEL_MIN, LEVEL_MAX, type StatName } from '../c
 import { addButton, addElement } from './widgets.ts';
 import { addIconRow, paintPipBar, type Pip } from './panelrow.ts';
 import {
-  STATS, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
+  STATS, SCORE_OUT_OF, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
 } from './statrows.ts';
 import { MENU_COL } from './palette.ts';
 import type { Menu } from '../menu.ts';
@@ -22,8 +22,8 @@ export const PIP_COLOURS = ['#e0261a', '#ff3a1a', '#ff4a1a', '#ff5a1a', '#ff6a1a
   '#ff8a3a', '#ffa43a', '#ffc23a', '#ffd23a'];
 // a greyed (COMING) stat's fitted pips
 const PIP_GREY = '#4a4248';
-// a score's bar: its cells (out of 10)
-const SCORE_CELLS = 10;
+// a score past 10: its cells over (gold, one a point, at most this many)
+const OVER_CELLS = 5, OVER_GOLD = '#ffd23a';
 
 /**
  * A stat's ten pips: fitted to its level (orange to gold, grey when not built), the stock one
@@ -43,17 +43,21 @@ export function statPips(level: number, stock: number, isBuilt: boolean): Pip[] 
 }
 
 /**
- * A score's bar (TOUGHNESS): ten small cells, as many lit electric blue as it scores.
+ * A score's bar (TOUGHNESS): ten small cells, as many lit electric blue as it scores; over 10 (it
+ * is not capped) every cell lit and, after a gap, a gold cell a point over (up to OVER_CELLS).
  * @param row the row
  * @returns the markup ('' for a row that is no score)
  */
 function scoreBar(row: StatRow): string {
   if (!row.isScore || typeof row.value !== 'number') return '';
+  const cell = (colour: string) => `<span style="display:inline-block;width:6px;height:11px;`
+    + `border:1px solid #000;background:${colour}"></span>`;
   let cells = '';
-  for (let cell = 1; cell <= SCORE_CELLS; cell++) {
-    cells += `<span style="display:inline-block;width:6px;height:11px;border:1px solid #000;`
-      + `background:${cell <= row.value ? MENU_COL.good : MENU_COL.well}"></span>`;
+  for (let index = 1; index <= SCORE_OUT_OF; index++) {
+    cells += cell(index <= row.value ? MENU_COL.good : MENU_COL.well);
   }
+  const over = Math.min(OVER_CELLS, Math.ceil(row.value - SCORE_OUT_OF));
+  if (over > 0) cells += '<span style="width:3px"></span>' + cell(OVER_GOLD).repeat(over);
   return ` <span style="display:inline-flex;gap:1px;vertical-align:middle">${cells}</span>`;
 }
 

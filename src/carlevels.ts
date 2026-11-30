@@ -1,5 +1,7 @@
 // carlevels.ts - UPGRADE LEVELS (?upgrades; the design and the table's source: docs/specs/
-// upgrades.md, TODO.md H). Every car but the purpose-built ones has the five agreed stats -
+// upgrades.md, TODO.md H). Every car - the purpose-built ones too (owner 11-30: "It should have
+// stats like every other car, even if they're all or mostly maxed out") - has the five agreed
+// stats -
 // ENGINE, BODY, SUSPENSION, DRIVETRAIN, QUALITY - each at a level 1-10 on the owner's ladder
 // (1-2 banger, 2-4 road / modded, 4-6 race spec, 6-8 pro, 8-10 extreme). A car as sold is its own
 // STOCK level on each (STOCK_LEVELS) and drives exactly as its roster row; below it the car is
@@ -23,9 +25,9 @@ export const LEVEL_MIN = 1, LEVEL_MAX = 10;
 
 // THE STOCK LEVELS, [engine, body, suspension, drivetrain, quality] (docs/specs/upgrades.md):
 // ENGINE by power to weight, BODY by weight for size (road) or the shell (race builds),
-// SUSPENSION / DRIVETRAIN by the car's chassis and box, QUALITY by age. A car not here is fixed
-// spec (purpose-built: F1, F2, the prototypes, the RX Lite, the Naffcar, the BriSKA F2, the
-// Autograss Special, the trophy truck, the E36 Peak).
+// SUSPENSION / DRIVETRAIN by the car's chassis and box, QUALITY by age. The purpose-built cars
+// (owner 11-30: every car has stats) mostly 8-10, with headroom where it fits, QUALITY 8 (as the
+// race builds; their fault rate as before). A car not here (none in the roster) is fixed spec.
 const STOCK_LEVELS: Record<string, number[]> = {
   'hatch-fwd': [5, 3, 4, 4, 8], 'hatch-rwd': [7, 3, 4, 4, 8], 'saloon-rwd': [5, 3, 3, 3, 8],
   'wrz-awd': [6, 3, 4, 4, 8], 'estate-4x4': [6, 3, 4, 4, 8], 'muscle-rwd': [6, 3, 3, 3, 7],
@@ -60,6 +62,14 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'darcia-sandyro': [3, 4, 3, 3, 8], 'kiya-seed': [4, 3, 3, 3, 8], 'madza-free': [3, 3, 3, 3, 8],
   'suzooki-capuchino': [3, 3, 4, 4, 7], 'honder-beet': [3, 3, 4, 4, 7],
   'dyehatsu-copenn': [3, 3, 4, 4, 8], 'suzooki-jimminy': [3, 3, 3, 3, 8],
+  // the purpose-built cars (EST, the ladder: ENGINE by power to weight - 370+ kW/t 9, the F1 car's
+  // 934 10; BODY by the shell - a carbon tub 9, a steel chassis or spaceframe 7-8; SUSPENSION and
+  // DRIVETRAIN by the chassis and box - pushrods and a seamless box 10, the stock car's 6)
+  'track-rwd': [10, 9, 10, 10, 8], 'f2-rwd': [9, 9, 9, 9, 8], 'ts010': [9, 9, 10, 9, 8],
+  'rebelion-r13': [9, 9, 10, 10, 8], 'naffcar': [8, 8, 8, 8, 8], 'banger-f2': [5, 8, 6, 6, 8],
+  'grass-special': [8, 7, 7, 7, 8], 'effing-tt': [8, 8, 9, 8, 8], 'bmv-e36peak': [9, 8, 9, 9, 8],
+  // the RX Lite (owner 11-30: levels, "make a sensible choice" - headroom on every stat)
+  'olsbugs-rxlite': [7, 8, 8, 8, 8],
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -102,6 +112,10 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'fjord-kar': [1.3, 'na'], 'honder-jass': [1.4, 'na'], 'darcia-sandyro': [1.4, 'na'],
   'kiya-seed': [1.6, 'na'], 'madza-free': [1.6, 'na'], 'suzooki-capuchino': [0.66, 'turbo'],
   'honder-beet': [0.66, 'na'], 'dyehatsu-copenn': [0.66, 'turbo'], 'suzooki-jimminy': [1.3, 'na'],
+  'track-rwd': [1.6, 'turbo'], 'f2-rwd': [3.4, 'turbo'], 'ts010': [3.5, 'na'],
+  'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'], 'banger-f2': [2, 'na'],
+  'grass-special': [1.6, 'na'], 'effing-tt': [7.2, 'na'], 'bmv-e36peak': [4.4, 'turbo'],
+  'olsbugs-rxlite': [2.4, 'na'],
 };
 
 // ENGINE: LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its engine well tuned: its power x the tuner's
@@ -255,6 +269,10 @@ interface EngineClimb { anchor: EngineAnchor | null; peak: number; swap: number 
 export function enginePowerAt(stock: number, level: number, climb: EngineClimb): number {
   if (level === stock) return 1;
   if (level < stock) return wornShare(level, stock, WORN_POWER);
+  // a car built above its own peak (a purpose-built racer at 9): the headroom's gentle step on
+  if (stock > PEAK_LEVEL) {
+    return SWAP_HEADROOM[level - PEAK_LEVEL - 1] / SWAP_HEADROOM[stock - PEAK_LEVEL - 1];
+  }
   if (level > PEAK_LEVEL) {
     const peak = stock >= PEAK_LEVEL ? 1 : climb.peak;
     if (!climb.swap) return peak * SWAP_HEADROOM[level - PEAK_LEVEL - 1];
