@@ -15,6 +15,7 @@ import { LEVEL } from './world/state.ts';
 import { crashOil, rollOil } from './world/oil.ts';
 import { crashDebris, wheelBits, rollParts, crushedEngine, dragPull } from './world/debris.ts';
 import { mendHanging, stepHanging, type HangCar } from './world/hanging.ts';
+import { stepFaults, type FaultCar } from './physics/faults.ts';
 import {
   takePost, postDeltaV, postShares, radiatorScale, type PostNote,
 } from './physics/posthit.ts';
@@ -385,13 +386,16 @@ function derive(car: DamagedCar) {
  * @param car the car
  * @param dt the step, s
  */
-export function stepDamage(car: DamageCar & ScrapeCar & EngineCar, dt: number): void {
+export function stepDamage(car: DamageCar & ScrapeCar & EngineCar & Partial<FaultCar>,
+  dt: number): void {
   // a wheel on a stinger bursts (world/stingers.ts)
   for (const tyre of tyresOnStinger(car, levelStingers(LEVEL.id))) {
     burstCorner(car, CORNER_OF_WHEEL[tyre], true);
   }
   // the engine runs on every car from the start, hit or not
   if (!car.dmg) damageInit(car);
+  // QUALITY's random faults (?faults: physics/faults.ts; none without a fault rate)
+  if (car.mods) stepFaults(car as FaultCar, dt);
   const airMoved = stepTyrePressure(car, dt);
   if (stepEngine(car, dt) || airMoved) derive(car as DamagedCar);
   scrapeMetal(car);

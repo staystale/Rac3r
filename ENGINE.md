@@ -680,6 +680,19 @@ them in `profile.levels[carId]`, the launch passes them (`LaunchOpts.levels`) an
 `launchSession` (game/menuflow.ts) sets the five mods. The AI keep their stock (AI levels: step 5).
 `LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <ids>` measures cars at levels. The garage's top speed and 0-100 for a car away from its stock levels are measured by driving it (`carmeasure.ts` `measureLaunch`, the steps carstats uses, a generator run a slice at a time between frames - menu/upgrades.ts `levelFigures`, cached per car and levels).
 
+QUALITY's random faults (?faults; `physics/faults.ts`): `mods.faultRate` (faults a km; 0, the default,
+none) is set from the car's QUALITY level (carlevels.ts `qualityFaultRate`: `FAULTS_PER_RACE` over
+a 12.75 km race; a fixed-spec car counts as QUALITY 8) for the player at launch (game/menuflow.ts)
+and for each AI car (game/grid.ts, their stock until AI levels come). `stepFaults`, run in
+damage.ts `stepDamage` on every car each physics step, draws on the race's random only when the
+car has a rate: the chance is the rate x the distance driven that step. A fault is one the game
+already had: half a POWER LOSS of 1-30 s (engineheat.ts `startPowerLoss`: `faultPowerS`, the
+engine at `FAULT_POWER_SHARE` of its power - the backfires a power cut pops, and engine smoke at
+`FAULT_SMOKE_SHARE` of an overheating one's, render/enginesmoke.ts), a fifth a SLOW PUNCTURE
+(tyrepressure.ts `startLeak`), the rest a slow water or oil LEAK (engineheat.ts `startFaultLeak`, the
+slowest crack a hit makes). A RESET mends them all (damage.ts `repair` -> `damageInit`). The TEST
+garage's UPGRADES shows a QUALITY row with ?faults (faults a race now and at stock).
+
 ## The car (`vehicle.ts` and `physics/`)
 
 A top-down two-axle model with four tyre temperatures. `step(car, input, dt)`, in order:

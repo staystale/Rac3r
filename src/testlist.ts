@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'faults',
+    added: '2026-11-30',
+    name: 'QUALITY: random faults by level (about 3 a race at 1, very few at 7-8)',
+    where: 'Test link + &upgrades=1&faults=1: GARAGE > UPGRADES > QUALITY, then race VS AI',
+    try: 'Race at QUALITY 1, at stock and at 10: power losses with smoke and pops, a tyre slowly '
+      + 'going down, steam or the oil light; RESET should mend them. The AI get them too.',
+    wrong: 'Faults too often or never, a fault that RESET does not mend, a fault you cannot see on '
+      + 'the car, or a banner or message about it.',
+  },
+  {
     id: 'upgrades',
     added: '2026-11-30',
     name: 'Upgrades step 1: ENGINE and DRIVETRAIN levels 1-10 in the test garage',

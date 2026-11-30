@@ -24,6 +24,7 @@ import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { rigExtents, type Tractor } from '../physics/trailer.ts';
 import { FIX } from '../core/fixes.ts';
 import { classMates } from '../carclass.ts';
+import { levelsOf, qualityFaultRate } from '../carlevels.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
 // in different colours + numbers). Each is { car, drv }: a real car stepped by the same physics on
@@ -318,6 +319,8 @@ export function spawnAI(count: number = shared.aiCount) {
     // (filled for the race - game/fuel.ts)
     fillForRace(car);
     car.mods.power *= drv.traits.power ?? 1;
+    // ?faults: the AI's random faults by QUALITY, as yours (their stock level: AI levels, step 5)
+    if (FIX.faults) car.mods.faultRate = qualityFaultRate(levelsOf(ids[i]));
     car._jokers = 0;
     car._prog = undefined;
     car._stageStart = undefined;

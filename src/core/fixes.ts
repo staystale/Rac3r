@@ -79,6 +79,9 @@ export const FIX = {
   // THE NEAR SIDE AS OPTIONS (owner 11-29): a highway racer may pass on a clear hard shoulder, a
   // slip road or the verge when it is quicker, back in when a lane has room (ai/wallShoulder.ts)
   wallshoulder: atLoad('wallshoulder'),
+  // UPGRADES, QUALITY (docs/specs/upgrades.md): random faults by the car's QUALITY level, the
+  // player's and the AI's (physics/faults.ts; the level set in the TEST garage with ?upgrades)
+  faults: atLoad('faults'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // CLASSES BY TYPE AND ENGINE BAND: VS AI deals only from your class (one car = a one-make

@@ -8,7 +8,7 @@ import { ROSTER } from '../cars.ts';
 import { makeCar } from '../vehicle.ts';
 import { LIMITERS } from '../physics/limiter.ts';
 import {
-  levelsOf, levelMods, peakPowerKw, stockLevels, LEVEL_MIN, LEVEL_MAX, STAT_NAMES,
+  levelsOf, levelMods, peakPowerKw, stockLevels, LEVEL_MIN, LEVEL_MAX, STAT_NAMES, FAULTS_PER_RACE,
   type CarLevels, type StatName,
 } from '../carlevels.ts';
 import { measureLaunch, type LaunchFigures } from '../carmeasure.ts';
@@ -24,6 +24,8 @@ const SECTIONS: Section[] = [
   { stat: 'engine', title: 'ENGINE', blurb: 'top speed, acceleration' },
   { stat: 'drivetrain', title: 'DRIVETRAIN', blurb: 'acceleration, shift speed' },
 ];
+// ?faults: QUALITY's section (physics/faults.ts)
+const QUALITY_SECTION: Section = { stat: 'quality', title: 'QUALITY', blurb: 'random faults' };
 
 /**
  * A stat's ten-pip bar: filled to its level - white up to the stock level, blue above it
@@ -56,6 +58,12 @@ function effectLine(carId: string, stat: StatName, levels: CarLevels, stock: Car
   const now = levelMods(carId, levels), spec = makeCar(carId).spec;
   const tone = (better: boolean, same: boolean) => same ? MENU_COL.dim
     : better ? MENU_COL.good : MENU_COL.bad;
+  if (stat === 'quality') {
+    const faults = FAULTS_PER_RACE[levels.quality - 1];
+    const stockFaults = FAULTS_PER_RACE[stock.quality - 1];
+    return `<span style="color:${tone(faults < stockFaults, levels.quality === stock.quality)}">`
+      + `FAULTS ${faults} A RACE</span> · STOCK ${stockFaults}`;
+  }
   if (stat === 'engine') {
     const stockKw = peakPowerKw(spec.curve), powerKw = stockKw * now.power;
     const limiter = LIMITERS[carId] && now.topLimit > 1 ? ' · LIMITER OFF' : '';
@@ -166,12 +174,14 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void) {
   const saved = (menu.profile.levels || {})[carId];
   const state = { carId, stock, levels: levelsOf(carId, saved)! };
   const box = addElement(panel, 'div', '', 'garage');
-  for (const section of SECTIONS) addSection(menu, addElement(box, 'div', ''), section, state);
+  const sections = FIX.faults ? [...SECTIONS, QUALITY_SECTION] : SECTIONS;
+  for (const section of sections) addSection(menu, addElement(box, 'div', ''), section, state);
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, 'TRY ✓', () => {
     menu.profile.levels = menu.profile.levels || {};
     menu.profile.levels[carId] = { engine: state.levels.engine,
-      drivetrain: state.levels.drivetrain };
+      drivetrain: state.levels.drivetrain,
+      ...(FIX.faults ? { quality: state.levels.quality } : {}) };
     saveProfile(menu.profile);
     back();
   }, 'go');

@@ -87,9 +87,14 @@ between a series' bottom and top limits (agreed).
 - A banger gets a few faults in a normal race, falling steeply with QUALITY, so a stock road car
   (QUALITY 7-8) has very few; never overwhelming (11-30: first "5-10", then "too harsh": QUALITY 1
   about 3 a race, 5 and above 0.3 or better).
-- PROPOSED, AWAITING THE OWNER'S OK (owner 11-30: the first curve was too harsh - QUALITY 1 about 3
-  a race, 5 and above 0.3 or better): faults in a normal race by QUALITY 1-10 - 3, 2, 1.2, 0.6, 0.3,
-  0.2, 0.1, 0.05, 0.03, 0.02.
+- AGREED (owner 11-30: "now let's try that"): faults in a normal race by QUALITY 1-10 - 3, 2, 1.2,
+  0.6, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02. A normal race is 12.75 km (step 0's 10-minute AI races: 8-16
+  km a car); the chance comes with the distance driven, never parked.
+- The mix: half POWER LOSSES of 1-30 s (the engine misfires at half power, popping and smoking), a
+  fifth SLOW PUNCTURES (a tyre sagging), the rest slow water or oil LEAKS (steam, the gauges, the
+  oil light) - the faults the game already had from crashes, now also by chance. Shown by the car
+  itself, no banner. The same rules for the AI (at their stock QUALITY until AI levels come);
+  a fixed-spec car counts as QUALITY 8.
 - A RESET mid race fixes the car's active faults.
 - Fixing a banger is cheaper than fixing a fancy road car. A race car's body panels are cheap; its
   performance suspension, brakes and engine are costly to damage. Costs and stats vary logically.

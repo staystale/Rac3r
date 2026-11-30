@@ -32,6 +32,7 @@ export interface EngineState {
   engPowerK: number;     // the power share heat leaves, 1 .. 0 (damage.ts derive reads it)
   leakCells: number;     // wet cells owed by the water lost (one lands each time it passes 1)
   oilCells: number;      // oil cells owed by the oil lost (world/oil.ts)
+  faultPowerS: number;   // s left of a QUALITY fault's power loss (physics/faults.ts)
 }
 /** A car as this file reads it. */
 export interface EngineCar extends Partial<EngineState> {
@@ -78,6 +79,9 @@ const WATER_CELLS = 60;
 const OIL_CELLS = 20;
 // the power share moves car.wreck in steps this big (derive is not run every step)
 const POWER_STEP = 0.01;
+// a QUALITY fault's power loss (physics/faults.ts): the share of its power the engine keeps,
+// misfiring, while it lasts
+const FAULT_POWER_SHARE = 0.5;
 
 
 /**
@@ -95,6 +99,7 @@ export function engineInit(car: EngineCar): void {
   car.engPowerK = 1;
   car.leakCells = 0;
   car.oilCells = 0;
+  car.faultPowerS = 0;
 }
 
 /**
@@ -136,7 +141,8 @@ function coolingRate(car: EngineCar, state: EngineState): number {
 function heatPower(state: EngineState): number {
   if (state.engSeized) return 0;
   const over = Math.max(0, Math.min(1, (state.engT - FADE_FROM_C) / (SEIZE_C - FADE_FROM_C)));
-  return 1 - (1 - FADE_LOW) * over;
+  const fault = state.faultPowerS > 0 ? FAULT_POWER_SHARE : 1;
+  return (1 - (1 - FADE_LOW) * over) * fault;
 }
 
 /**
@@ -213,6 +219,7 @@ export function stepEngine(car: EngineCar, dt: number): boolean {
   if (car.engT === undefined) return false;
   const state = car as EngineCar & EngineState;
   stepLeaks(car, state, dt);
+  if (state.faultPowerS > 0) state.faultPowerS = Math.max(0, state.faultPowerS - dt);
   const revs = Math.max(0, Math.min(1, car.rpm / car.spec.redline));
   const load = (car.throttleUsed || 0) * revs;
   const heatIn = state.engSeized ? 0
@@ -256,6 +263,31 @@ export function crackOnHit(car: EngineCar, frontAdd: number, rnd: () => number):
 export function crackOnRoll(car: EngineCar, rnd: () => number): void {
   if (car.engT === undefined) return;
   if (rnd() < ROLL_SUMP_P) crackSump(car as EngineCar & EngineState, ROLL_SUMP_SIZE);
+}
+
+/**
+ * A QUALITY fault (physics/faults.ts): the engine loses power for a while, misfiring - it pops and
+ * smokes (render/enginesmoke.ts) - then runs clean again. A RESET mends it (engineInit).
+ * @param car the car (engineInit has run)
+ * @param seconds how long, s
+ */
+export function startPowerLoss(car: EngineCar, seconds: number): void {
+  if (car.engT === undefined) return;
+  const state = car as EngineCar & EngineState;
+  state.faultPowerS = Math.max(state.faultPowerS || 0, seconds);
+}
+
+/**
+ * A QUALITY fault (physics/faults.ts): a slow leak with no hit behind it - the radiator's water
+ * (empty in SLOW_LEAK_S) or the sump's oil (OIL_SLOW_S), as the slowest crack a hit makes.
+ * @param car the car (engineInit has run)
+ * @param oil the sump's oil, else the radiator's water
+ */
+export function startFaultLeak(car: EngineCar, oil: boolean): void {
+  if (car.engT === undefined) return;
+  const state = car as EngineCar & EngineState;
+  if (oil) crackSump(state, 0);
+  else state.engLeak = Math.min(MAX_LEAK, state.engLeak + 1 / SLOW_LEAK_S);
 }
 
 /**

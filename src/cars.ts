@@ -25,6 +25,7 @@ export const GRAVITY = 9.81;
 export interface Mods {
   power: number; shiftTime: number; inertia: number; gripLat: number; finalDrive: number;
   gripLong: number; brakeTorque: number; mass: number; rigidity: number; topLimit: number;
+  faultRate: number;
 }
 
 // A surface as the physics reads it (SURFACE_LAB, and the entries built in src/world/surfaces.ts).
@@ -71,14 +72,13 @@ export interface RosterRow {
 
 export function defaultMods(): Mods {
   return {
-    power: 1.0,        // engine torque multiplier
-    shiftTime: 1.0,    // gearbox: <1 is faster
+    power: 1.0, shiftTime: 1.0,   // engine torque multiplier; gearbox: <1 is faster
     inertia: 1.0,      // drivetrain: <1 revs faster
     gripLat: 1.0, gripLong: 1.0,   // tyres: lateral and longitudinal friction
-    brakeTorque: 1.0,  // brakes: clamp force
-    mass: 1.0,         // chassis + fuel load
+    brakeTorque: 1.0, mass: 1.0,   // brakes: clamp force; chassis + fuel load
     rigidity: 1.0, topLimit: 1.0,   // structure (unused); the speed limiter's (Infinity: off)
     finalDrive: 1.0,   // the final drive's ratio: <1 is taller (geared for more power)
+    faultRate: 0,   // QUALITY's random faults a km (physics/faults.ts): 0, none
   };
 }
 

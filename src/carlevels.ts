@@ -141,6 +141,23 @@ const WORN_POWER = 0.8;
 const SHIFT_BY_LEVEL = [1.3, 1.15, 1, 0.85, 0.7, 0.55, 0.42, 0.3, 0.24, 0.2];
 const INERTIA_BY_LEVEL = [1.1, 1.05, 1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.72, 0.7];
 
+// QUALITY: faults in a normal race by level 1-10 (the owner's curve, agreed 11-30)
+export const FAULTS_PER_RACE = [3, 2, 1.2, 0.6, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02];
+// km: a normal race (step 0's 10-minute AI races drove 8.1-16.4 km a car, 12.75 on average)
+const RACE_KM = 12.75;
+// a fixed-spec car's QUALITY: a purpose-built race car's, as the race builds' (~8)
+const FIXED_SPEC_QUALITY = 8;
+
+/**
+ * QUALITY's fault rate, for mods.faultRate (physics/faults.ts).
+ * @param levels the car's levels (null: fixed spec)
+ * @returns faults a km
+ */
+export function qualityFaultRate(levels: CarLevels | null): number {
+  const quality = levels ? levels.quality : FIXED_SPEC_QUALITY;
+  return FAULTS_PER_RACE[quality - LEVEL_MIN] / RACE_KM;
+}
+
 /**
  * A car's stock levels, or null for a fixed-spec car.
  * @param carId the roster id (an AI's "id#n" too)

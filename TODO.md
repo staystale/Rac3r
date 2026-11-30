@@ -623,9 +623,9 @@ the Grass Track (106s): no puncture, leak or seize; on Knobhill (WRZs) water lea
 8.5 s of heat fade; big hits 0.25-2.0 a car a race. TOUGHNESS today is the same for every car: a 50
 km/h head-on wall hit (barrier bounce 0.3) gives all 100 cars damage 1.78 (worst front corner 0.82),
 a bill of £2,671, power 0.88, front grip 0.84 and a radiator leak - no car is tougher than another
-yet (BODY's step). PROPOSED FAULT RATES for step 3, AWAITING THE OWNER'S OK (owner 11-30): faults in a normal race by
-QUALITY 1-10 - 3, 2, 1.2, 0.6, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02; the mix: power losses with smoke (1-30 s)
-half, slow punctures a fifth, water / oil leaks the rest; a RESET clears them.
+yet (BODY's step). FAULT RATES, AGREED (owner 11-30: "now let's try that"): faults in a normal race by QUALITY 1-10 -
+3, 2, 1.2, 0.6, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02; the mix: power losses with smoke (1-30 s) half, slow
+punctures a fifth, water / oil leaks the rest; a RESET clears them. STEP 3 BUILT: see QUALITY below.
 STEP 1, BUILT (?upgrades; carlevels.ts, carmeasure.ts, menu/upgrades.ts, ENGINE.md "Upgrade levels"):
 ENGINE -> mods.power, mods.topLimit (the limiter off above stock) and a new mods.finalDrive (the box
 geared for the power); DRIVETRAIN -> mods.shiftTime, mods.inertia. The TEST garage's UPGRADES: a
@@ -646,6 +646,18 @@ some upgrade"), 10 a gentle step more (x1.09); its 8 its own 1.25 well tuned; th
 Saxo VTR's levels spread from stock to 8 (the Saxo Max's 157 kW at 8), no two levels the same on
 any car (a 3 % blueprint step a level at least). BUILT: every car's power rises at every level 1-10
 (100 cars checked).
+QUALITY (step 3), BUILT (?faults, with ?upgrades for the garage row; physics/faults.ts, ENGINE.md "Upgrade
+levels"): mods.faultRate from the car's QUALITY (the agreed curve over a 12.75 km race; a fixed-spec
+car as QUALITY 8), for you at launch and for every AI car (their stock QUALITY until AI levels); the
+chance comes with the distance driven; a fault is one the game already had - a 1-30 s power loss at
+half power (pops and engine smoke), a slow puncture, a slow water or oil leak - and RESET mends it. The
+TEST garage's UPGRADES has a QUALITY row (faults a race, now and at stock). MEASURED: through stepFaults,
+2000 races each - QUALITY 1 2.79 faults a race (5.9 % of races none, 11 the most; power losses 50 %,
+punctures 19 %, water 15 %, oil 15 %), QUALITY 5 0.31 (73 % none), QUALITY 8 0.051 (95 % none). A real
+8-car AI race on Thruston (10 min, 16 km a car) at QUALITY 1: 2.9 faults a car (power losses 1.75,
+punctures 0.63, water 0.38, oil 0.13), and from them 0.25 seizes, 36 s of heat fade and 0.88 put-backs
+a car (step 0, no fault rate: none). ?faults off SAME (simhash thruston, knobhill-rx); on, knobhill-rx
+DIFFERENT (the AI draw for faults: meant).
 - [ ] UPGRADES + PROGRESSION: every car from base spec up (BRIEF.md's 10-pip system; the mods seam
   exists, every multiplier 1.0); limited by SERIES ELIGIBILITY (over-upgrade and the car no longer
   qualifies); mods shown with the stats ("Engine v2: top speed +10 mph"). Not started.

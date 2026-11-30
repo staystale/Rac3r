@@ -23,6 +23,7 @@ export interface SmokeCar {
   partLost?: string;
   throttleUsed?: number;
   engT?: number; engWater?: number; engLeak?: number; engSeized?: boolean; engPowerK?: number;
+  faultPowerS?: number;   // s left of a QUALITY fault's power loss (physics/faults.ts)
   _exDebt?: number; _stDebt?: number; _esDebt?: number; _exThr?: number;
   _wasSeized?: boolean; _seizeAge?: number;
 }
@@ -158,6 +159,8 @@ const STEAM_EXPOSED = 1.5;
 // smokes on at SEIZED_RATE, thinning to nothing over SEIZED_FADE_S
 const SMOKE_FROM_C = 112, SMOKE_SPAN_C = 18, SMOKE_RATE = 18, SEIZED_RATE = 14,
   SEIZED_FADE_S = 20;
+// a misfiring engine (a QUALITY fault's power loss) smokes this share of an overheating one's rate
+const FAULT_SMOKE_SHARE = 0.5;
 const ENGINE_SMOKE = { rgb: '30,30,36', size: 0.5, lift: 0.7, life: 1.4, grow: 1.6 };
 
 /**
@@ -282,6 +285,8 @@ function emitNose(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
   if (car.engSeized) {
     rate = SEIZED_RATE * Math.max(0, 1 - (car._seizeAge || 0) / SEIZED_FADE_S);
   }
+  // a QUALITY fault's power loss smokes as it misfires (physics/faults.ts)
+  if ((car.faultPowerS || 0) > 0) rate = Math.max(rate, FAULT_SMOKE_SHARE * SMOKE_RATE);
   if (rate <= 0) return;
   car._esDebt = Math.min(4, (car._esDebt || 0) + rate * wallDt);
   // (off the engine where it is - physics/leakplaces.ts)
