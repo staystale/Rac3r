@@ -17,7 +17,8 @@ import type { AiCar } from './types.ts';
 /** A car as the gap picker sees it, in my path's frame. */
 export interface SeenCar { fwd: number; lat: number; v: number; across: number; along: number;
   dec?: number;   // how fast it slows (m/s/s), as read (ai/dodge.ts readBraking)
-  near?: boolean }   // a traffic car moving over to the near side (?wallshoulder)
+  near?: boolean;   // a traffic car moving over to the near side (?wallshoulder)
+  traffic?: boolean }   // a traffic car, not a racer (?wallshoulder)
 
 /** ?wallshoulder: the near side's option past the lanes (ai/wallShoulder.ts), m off my path: the
  * room's near edge without it, the tarmac's reach, the reach with the verge, the side (+1 / -1),

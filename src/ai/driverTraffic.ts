@@ -9,7 +9,9 @@ import {
   OBJECT_MORE, clearOf, matchSpeed, reachOf, readBraking, readGain, swerveCap,
 } from "./dodge.ts";
 import { blockOn, boxedLane, gapLine, seeCar } from "./gapPick.ts";
-import { movingOver, noteOption, sideOption, type OptionMine } from "./wallShoulder.ts";
+import {
+  isTrafficSeen, movingOver, noteOption, notePick, sideOption, type OptionMine,
+} from "./wallShoulder.ts";
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
@@ -484,13 +486,16 @@ const PASS_WIDE_M = 1, LINE_TERMS_M = 0.5;
  * @param sight.dec m/s2
  * @param sight.halted stopped or much slower
  * @param sight.near a traffic car moving over to the near side (?wallshoulder)
+ * @param sight.traffic a traffic car (?wallshoulder)
  */
 function pushSeen(seen: SeenCar[], env: CarsEnv, sight: { other: AiCar; fwd: number; lat: number;
-  vAlong: number; closeIdx: number; dec?: number; halted: boolean; near?: boolean }) {
+  vAlong: number; closeIdx: number; dec?: number; halted: boolean; near?: boolean;
+  traffic?: boolean }) {
   const { other, fwd, lat, vAlong, closeIdx, dec, halted } = sight;
   const one: SeenCar = { ...seeCar(other, fwd, lat, vAlong, env.path.pts[closeIdx].h), dec };
   // (?wallshoulder: a traffic car moving over to the near side - never undertaken on it)
   if (sight.near) one.near = true;
+  if (sight.traffic) one.traffic = true;
   if (halted) one.across += PASS_WIDE_M;
   seen.push(one);
   if (!halted || Math.hypot(other.vx, other.vy) > STILL_V) return;
@@ -574,7 +579,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     const attacked = state.atk && other === state.atk.car;
     if (!attacked) {
       pushSeen(seen, env, { other, fwd, lat: otherLat, vAlong, closeIdx, dec: envO.dec, halted,
-        near: movingOver(other, state.roadHand ?? 1) });
+        near: movingOver(other, state.roadHand ?? 1), traffic: isTrafficSeen(other) });
     }
     noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
     if (halted) noteStopped(acc, other, { fwd, otherLat, vAlong }, envO);
@@ -657,8 +662,9 @@ function reactTo(drv: Drv, acc: CarsAcc, envs: [CarsEnv, CarsEnv], seenAs: { fwd
 function optionFor(drv: Drv, seen: SeenCar[], mine: OptionMine,
   room: { lo: number; hi: number; startK: number }) {
   if (drv.state.path !== drv.main || room.startK > 0) return { option: null, reach: 0 };
-  const inner = (drv.state.roadHand ?? 1) > 0 ? room.lo : room.hi;
-  const option = sideOption(drv, seen, { ...mine, inner });
+  const nearLo = (drv.state.roadHand ?? 1) > 0;
+  const option = sideOption(drv, seen, { ...mine, inner: nearLo ? room.lo : room.hi,
+    far: nearLo ? room.hi : room.lo });
   return { option, reach: option ? Math.abs(mine.lineOff + option.to) : 0 };
 }
 
@@ -697,7 +703,7 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
   // (?wallshoulder: the near side past the lanes - the shoulder, a slip, the verge - as options,
   // not in a start: ai/wallShoulder.ts)
   const { option, reach } = optionFor(drv, seen, { myLat, half, len, speed, look, lineOff,
-    nearIdx: mine.nearIdx, inner: lo, pos: car }, { lo, hi, startK: mine.startK });
+    nearIdx: mine.nearIdx, inner: lo, far: hi, pos: car }, { lo, hi, startK: mine.startK });
   const pick = { lat: myLat, base: state.gapBase ?? myLat, half, len, speed, look, lo, hi,
     edge: latLim, centre: lineOff, lanes, option,
     // (a line with lanes: scored at the speed I want - ai/gapPick.ts flowReach)
@@ -708,6 +714,7 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
   // (a line with lanes, boxed on the line picked - no way past - the queue keeps a lane's middle,
   // ai/gapPick.ts boxedLane)
   const line = boxedLane(seen, gapLine(seen, pick), pick);
+  notePick(state, option, line);
   state.gapBase = line;
   acc.dodgeT = line - latT;
   acc.conflict = true;

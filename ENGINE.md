@@ -364,7 +364,10 @@ line's own path): past the lanes' near edge, `ai/sideRoom.ts` probes each line p
 asked, out in 0.5 m steps to 9 m - the ground (`world/wear.ts groundSurfaceAt`: tarmac, then grass /
 dirt / gravel), the reset's own room test (`highway/vergeback.ts vergeRoom`: barriers, a falling
 edge), solids and lamp posts (`world/solidgrid.ts`) - giving the strip's tarmac and its clear ground; only the stretch dressed
-(`line.side`, `ai/roadLine.ts sideOf`). `ai/wallShoulder.ts sideOption`: from the lane beside it
+(`line.side`, `ai/roadLine.ts sideOf`). `ai/wallShoulder.ts sideOption`: only with the road FULL
+(`roadFull`: every line across the usual room, 1 m apart, has a traffic car beside me or ahead
+within my reading going 2 m/s slower - an oncoming one counts) or already on it; from the lane
+beside it
 (3 m of the room's edge), the option reaches as far as the stretch holds over the next 40 m (the
 car's middle at most 1 m past the tarmac on the verge; no verge in a bend under 300 m); where it
 narrows within the read (to 120 m) a standing car is put there; a traffic car moving over (its

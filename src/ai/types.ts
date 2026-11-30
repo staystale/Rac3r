@@ -320,6 +320,7 @@ export interface CircuitState extends DriveOutState {
   // ?wallshoulder (read only, the tools): where I am past the lanes - the hard shoulder, a slip
   // road, the verge (ai/wallShoulder.ts)
   optionOn?: 'shoulder' | 'slip' | 'verge';
+  optionPickT?: number;   // ?wallshoulder (the tools): the last s the gap picker chose an option
   // the last boxed moment (ai/boxedTrace.ts; only while a tool sets __AI_WHY)
   boxedNote?: import('./boxedTrace.ts').BoxedNote | null;
   lap: number;

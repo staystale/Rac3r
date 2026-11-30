@@ -14,6 +14,7 @@
 // rejoins before it, or slows.
 import { FIX } from '../core/fixes.ts';
 import { stripAt } from './sideRoom.ts';
+import { blockOn } from './gapPick.ts';
 import type { SeenCar, SideOption } from './gapPick.ts';
 import type { AiCar, CircuitState, RacingLine, Traits } from './types.ts';
 
@@ -38,6 +39,10 @@ const NEXT_LANE_M = 3;
 const OPTION_MIN_M = 0.6, NARROW_M = 0.5;
 // m an option's end (a standing car) reaches across, past its outer edge
 const END_PAD_M = 0.5;
+// THE ROAD FULL (v3, owner 11-30: "only really do so if the road ahead is full of traffic"): m
+// between the lines across the usual room each checked for traffic; m/s slower than me a car must
+// be to block its line (one keeping my pace does not)
+const FULL_STEP_M = 1, FULL_SLOWER_MS = 2;
 // m past my half width the end's inner edge stands from the reach left (ai/gapPick.ts MARGIN)
 const END_CLEAR_M = 0.6;
 
@@ -45,6 +50,7 @@ const END_CLEAR_M = 0.6;
 export interface OptionMine {
   myLat: number; half: number; len: number; speed: number; look: number; lineOff: number;
   nearIdx: number; inner: number;   // the room's near edge before the options, m off my path
+  far: number;   // the room's other edge, m off my path
   pos: { x: number; y: number };   // my car's place (myLat is where I mean to be)
 }
 
@@ -128,7 +134,8 @@ export function sideOption(drv: { line: RacingLine; state: CircuitState; traits:
   // (the lanes' near edge, m off my path; my m past it)
   const edge = line.side.edge * hand - mine.lineOff;
   const actual = actualOff(line, mine.nearIdx, mine.pos), mineOut = (actual - edge) * sign;
-  if (Math.abs(actual - mine.inner) > NEXT_LANE_M && mineOut < -mine.half) return null;
+  const onIt = mayTake(seen, mine, { actual, mineOut, sign });
+  if (onIt == null) return null;
   const run = Math.min(RUN_MAX_M, Math.max(ENTER_RUN_M + 10, mine.speed * mine.look));
   const reach = stretchOf(line, mine.nearIdx, mine.half, run);
   if (!reach) return null;
@@ -137,7 +144,7 @@ export function sideOption(drv: { line: RacingLine; state: CircuitState; traits:
   const risk = traits.risk ?? 0.5;
   const option: SideOption = { from: mine.inner, tarTo: edge + sign * reach.tar, to: outer, sign,
     tarCost: TAR_COST * (1.5 - risk), soilCost: SOIL_COST * (1.5 - risk) * (1.5 - traits.skill),
-    onIt: (actual - mine.inner) * sign > mine.half };
+    onIt };
   const mid = (option.from + outer) / 2, across = Math.abs(outer - option.from) / 2 + END_PAD_M;
   // (its end stands on the part lost only: a post on the verge does not close the shoulder; a
   // car whose middle is within the reach left is clear of it)
@@ -185,6 +192,66 @@ export function noteOption(drv: { line: RacingLine; state: CircuitState }, onMai
   const strip = stripAt(side, line.pts, mine.nearIdx, side.sBase);
   if (!strip || mineOut > strip.tar) state.optionOn = 'verge';
   else state.optionOn = mineOut > side.shoulder + SLIP_PAST_M ? 'slip' : 'shoulder';
+}
+
+/**
+ * Whether I may take the option: on it already (true), or from the lane beside it with the road
+ * full (false); else null.
+ * @param seen the cars seen
+ * @param mine where I am, what I read, the room
+ * @param where my real m off my path, my middle's m past the lanes' edge, the near side's sign
+ * @param where.actual m
+ * @param where.mineOut m
+ * @param where.sign +1 / -1
+ * @returns on it, or null
+ */
+function mayTake(seen: SeenCar[], mine: OptionMine,
+  where: { actual: number; mineOut: number; sign: number }): boolean | null {
+  const { actual, mineOut, sign } = where;
+  if (Math.abs(actual - mine.inner) > NEXT_LANE_M && mineOut < -mine.half) return null;
+  if ((actual - mine.inner) * sign > mine.half) return true;
+  return roadFull(seen, mine) ? false : null;
+}
+
+/**
+ * v3: whether the road ahead is FULL of traffic - every line across the usual room (FULL_STEP_M
+ * apart) has a traffic car beside me, or ahead within my reading (my m/s x the s I read) going
+ * FULL_SLOWER_MS slower than me (an oncoming one counts). One lane merely slower is not full.
+ * @param seen the cars seen
+ * @param mine where I am, what I read, the usual room's edges
+ * @returns true when full
+ */
+function roadFull(seen: SeenCar[], mine: OptionMine): boolean {
+  const traffic = seen.filter((other) => other.traffic);
+  if (!traffic.length) return false;
+  const reach = mine.speed * mine.look, steps = Math.max(1, Math.ceil(Math.abs(mine.far
+    - mine.inner) / FULL_STEP_M));
+  for (let i = 0; i <= steps; i++) {
+    const off = mine.inner + (mine.far - mine.inner) * i / steps;
+    const block = blockOn(traffic, off, mine.half, mine.len);
+    if (!block) return false;
+    if (!block.side && (block.gap > reach || block.v > mine.speed - FULL_SLOWER_MS)) return false;
+  }
+  return true;
+}
+
+/**
+ * ?wallshoulder (read only, the tools): when the gap picker chose a line on the option.
+ * @param state my state (its clock; optionPickT set)
+ * @param option the option, or null
+ * @param line the line picked, m off my path
+ */
+export function notePick(state: CircuitState, option: SideOption | null, line: number): void {
+  if (option && (line - option.from) * option.sign > 0) state.optionPickT = state.t;
+}
+
+/**
+ * Whether a seen car is a traffic car (?wallshoulder; false with it off).
+ * @param other the car
+ * @returns true when it is
+ */
+export function isTrafficSeen(other: AiCar): boolean {
+  return FIX.wallshoulder && !!other.traffic;
 }
 
 /**

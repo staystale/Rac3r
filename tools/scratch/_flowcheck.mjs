@@ -69,9 +69,22 @@ function tickFlow() {
         st.own.set(car, own);
       }
     }
+    // (where the car really is, from the road - either side of the switch: past the lanes on the
+    // tarmac (the shoulder), off the carriageway's tarmac (the verge, a slip road))
+    const level = window.__worldState.LEVEL, frameRd = level._hw && window.__roadFrame(level, car.x, car.y);
+    let pos = null;
+    if (frameRd) {
+      const hw = level._hw.geo.hw, laneEdge = -hw + level._cfg.shoulder;
+      if (frameRd.off < laneEdge - 0.5) pos = frameRd.off >= -hw ? 'posShoulder' : 'posOff';
+    }
+    if (pos) tally[pos] = (tally[pos] || 0) + frame;
+    const picked = state.optionPickT != null && state.t - state.optionPickT < 0.1;
+    if (picked) tally.picked = (tally.picked || 0) + frame;
     if (one.who === 'racer') {
       const own = st.own.get(car) || { s: 0, opt: 0 };
       own.s += frame;
+      if (pos) own.pos = (own.pos || 0) + frame;
+      if (picked) own.pick = (own.pick || 0) + frame;
       own.skill = one.drv.traits.skill;
       own.risk = one.drv.traits.risk;
       st.own.set(car, own);
@@ -177,6 +190,10 @@ async function runOne(browser, base, id, seed) {
   // (EXPERIMENT: dials, env DIALS='{"FLOW_COMMIT":25}')
   await page.evaluate((dials) => { for (const [key, value] of Object.entries(dials))
     globalThis['__' + key] = value; }, JSON.parse(process.env.DIALS || '{}'));
+  await page.evaluate(async () => {
+    window.__roadFrame = (await import('/src/highway/road.ts')).roadFrame;
+    window.__worldState = await import('/src/world/state.ts');
+  });
   await page.evaluate(`window.__flow = { t: 0, runs: new Map(), touching: new Map(), rr: 0,
     rrHard: 0, rt: 0, rtHard: 0, rtShoulder: 0, rrShoulder: 0, shoulderAt: new Map(), own: new Map(), log: ${process.env.TOUCHLOG ? '[]' : 'null'},
     racer: { s: 0, held: 0, longest: 0, v: 0, plan: 0, across: 0 },
@@ -194,7 +211,8 @@ async function runOne(browser, base, id, seed) {
     return { racer: st.racer, speeder: st.speeder, rr: st.rr, rrHard: st.rrHard, rt: st.rt,
       rtHard: st.rtHard, rtShoulder: st.rtShoulder, rrShoulder: st.rrShoulder, log: st.log,
       own: [...st.own.values()].map((own) => ({ skill: +own.skill.toFixed(2),
-        risk: +(own.risk ?? 0.5).toFixed(2), s: Math.round(own.s), opt: +own.opt.toFixed(1) })) };
+        risk: +(own.risk ?? 0.5).toFixed(2), s: Math.round(own.s), opt: +own.opt.toFixed(1),
+        pos: +(own.pos || 0).toFixed(1), pick: +(own.pick || 0).toFixed(1) })) };
   });
   await page.context().close();
   out.flashes = flashes;
@@ -220,7 +238,8 @@ try {
         + ` (on or leaving an option ${out.rrShoulder}),`
         + ` racer-traffic ${out.rt} (hard ${out.rtHard}, on or leaving an option ${out.rtShoulder})`
         + ` | racers on options: shoulder ${(out.racer.shoulder || 0).toFixed(1)}, slip ${(out.racer.slip || 0).toFixed(1)}, verge ${(out.racer.verge || 0).toFixed(1)} car-s`
-        + ` | each (skill, risk: s on options / s): ${out.own.map((own) => `${own.skill}/${own.risk}: ${own.opt}/${own.s}`).join(', ')}`
+        + ` | racers past the lanes (the road): shoulder ${(out.racer.posShoulder || 0).toFixed(1)}, off the tarmac ${(out.racer.posOff || 0).toFixed(1)} car-s; an option picked ${(out.racer.picked || 0).toFixed(1)} car-s`
+        + ` | each (skill, risk: s on options / past the lanes / picked / s): ${out.own.map((own) => `${own.skill}/${own.risk}: ${own.opt}/${own.pos}/${own.pick}/${own.s}`).join(', ')}`
         + (out.flashes ? ` | flashes ${JSON.stringify(out.flashes)}` : '')
         + (out.errors.length ? ' | ERR ' + out.errors[0] : ''));
       for (const row of out.log || []) console.log('  TOUCH', JSON.stringify(row));

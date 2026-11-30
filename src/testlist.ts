@@ -67,12 +67,13 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'wallshoulder',
     added: '2026-11-29',
-    name: 'Highway rivals pass on the hard shoulder, a slip road or the verge when it is quicker',
+    name: 'Highway rivals pass on the hard shoulder, a slip road or the verge when the road '
+      + 'ahead is full of traffic',
     where: 'Test link + &wallshoulder=1: HIGHWAY racing VS AI with traffic (motorway, dual, '
       + 'single, Deaf Valley)',
-    try: 'Watch rivals held up by traffic: from the lane beside it, one may run down a clear '
-      + 'hard shoulder, a slip road or with two wheels on the verge, then come back into the '
-      + 'first lane with room. Bold rivals and harder fields use it most.',
+    try: 'Watch rivals behind traffic in every lane: from the lane beside it, one may run down a '
+      + 'clear hard shoulder, a slip road or with two wheels on the verge, then come back into '
+      + 'the first lane with room. With any lane clear, they stay on the road.',
     wrong: 'Rivals living on the shoulder or verge with a lane free, undertaking a car that is '
       + 'moving over, cutting back in onto a car, hitting a post or barrier, more crashes, or '
       + 'slower rivals.',
