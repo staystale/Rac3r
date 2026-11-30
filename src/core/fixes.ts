@@ -146,4 +146,11 @@ export const FIX = {
   beet: atLoad('beet'),
   copenn: atLoad('copenn'),
   jimminy: atLoad('jimminy'),
+  // THE RWD CLIMBS (owner 11-30, the diagnosis's fixes 1-3): ?gravelwear - gravel worn to sand is
+  // a thin loose layer, not deep sand (world/dig.ts wornLayer); ?gravelspin - a spinning tyre on
+  // gravel / dirt keeps most of its push (physics/wheelspin.ts); ?climbwatch - the AI stuck
+  // watches count a slow car still climbing as getting on (game/aistuck.ts)
+  gravelwear: atLoad('gravelwear'),
+  gravelspin: atLoad('gravelspin'),
+  climbwatch: atLoad('climbwatch'),
 };

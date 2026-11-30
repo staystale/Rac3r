@@ -23,7 +23,7 @@ import {
 } from "./bounds.ts";
 import { zoneAt } from "./zones.ts";
 import {
-  dampWornTo, digPace, digRuleOf, digsDry, wearHolds, wornDirtTo,
+  dampWornTo, digPace, digRuleOf, digsDry, wearHolds, wornDirtTo, wornLayer,
 } from "./dig.ts";
 import { bumpAt, bankHeightAt, BUMP_STEER } from "./terrain.ts";
 import { crossingOf, deckGround, deckSlope } from "./crossinggeo.ts";
@@ -413,8 +413,11 @@ export function getWornSurface(x: number, y: number): Surface | null {
   const cell = wearMap.get(wearKey(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL)));
   if (!cell) return null;
   // cracked ice grips more (icecrack.ts); no rain reaches a tunnel's floor
-  const surface = surfaceOf(cell.base, cell.cover, cell.standing,
-    roofed(x, y) ? 0 : cellDamp(cell, wearClock));
+  const damp = roofed(x, y) ? 0 : cellDamp(cell, wearClock);
+  // (?gravelwear: worn sand on bare ground is a thin layer - dig.ts wornLayer)
+  const layer = !cell.cover || cell.cover === 'glass' ? wornLayer(cell.base, cell.orig) : null;
+  if (layer) return dampSurface(layer, damp);
+  const surface = surfaceOf(cell.base, cell.cover, cell.standing, damp);
   return crackedIce(surface, cell);
 }
 

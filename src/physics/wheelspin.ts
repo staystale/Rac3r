@@ -34,6 +34,7 @@ import {
 } from './tyres.ts';
 import { axleFrictionWork } from './tyreheat.ts';
 import { tipGrip } from './tip.ts';
+import { FIX } from '../core/fixes.ts';
 
 
 // longitudinal slip at the peak on hard ground (real tyres 0.10-0.15); x the surface's peakK
@@ -92,6 +93,7 @@ export interface AxlePeaks { aPeakF?: number; aPeakR?: number }
 interface Law {
   vx: number; vRef: number; kPeak: number; ny: number;
   FxPk: number; FyPk: number; sgLat: number; sgLong: number;
+  sgSpin: number;  // ... and of a wheel spinning (faster than the ground its way)
   aPeak: number;   // rad: the slip angle at the lateral peak
 }
 
@@ -118,7 +120,8 @@ function lawForce(law: Law, wheelU: number) {
   const nx = (wheelU - law.vx) / law.vRef / law.kPeak, slipN = Math.hypot(nx, law.ny);
   if (slipN < 1e-6) return { fx: 0, fy: 0, slipN: 0, nx: 0 };
   const share = (nx * nx) / (slipN * slipN);
-  const sgLong = law.sgLong * slideFade(wheelU - law.vx);
+  const spinning = wheelU * (wheelU - law.vx) > 0;
+  const sgLong = (spinning ? law.sgSpin : law.sgLong) * slideFade(wheelU - law.vx);
   const shape = curveFactor(slipN, 1, law.sgLat + (sgLong - law.sgLat) * share);
   return { fx: law.FxPk * shape * nx / slipN, fy: -law.FyPk * shape * law.ny / slipN, slipN, nx };
 }
@@ -127,6 +130,12 @@ function lawForce(law: Law, wheelU: number) {
 // tyre keeps ~0.70; the car's slideGrip 0.85 made a locked stop only 4 % longer than ABS). A
 // fitted tyre's own slide factor still scales it.
 const LOCK_SHARE = 0.70;
+// ?gravelspin (MEASURED, a car held at a crawl, tools/scratch pushspin: past the peak a spinning
+// tyre on gravel lost 27-36 % of its push, as on tarmac - so the AI's spin floor and any wheelspin
+// up a loose climb threw the pull away): on loose stones (gravel, a dirt road's loose top) a
+// SPINNING tyre digs into the layer and keeps LOOSE_SPIN_SHARE of its peak instead (still less the
+// faster it spins, slideFade). A locked tyre, and every other ground, as before.
+const LOOSE_SPIN_SHARE = 0.9, LOOSE_SPIN = new Set(['gravel', 'dirt']);
 
 /**
  * The axle's grip numbers this step (axleGrip, the lateral peak as the old lateral law's).
@@ -143,10 +152,12 @@ function axleLaw(car: Car, carSpec: Spec, tick: { muBase: number; longK: number;
   const FyPk = muEff * inp.load * car.mods.gripLat;
   const aPeak = Math.max(0.10, (FyPk / Math.max(1, caEff * car.mods.gripLat)) * TUNE.alphaPeakK
       * tick.peakK);
-  const sgLat = carSpec.slideGrip;
+  const sgLat = carSpec.slideGrip, slide = carSpec.tyre && carSpec.tyre.slide || 1;
+  const sgLong = LOCK_SHARE * slide;
+  const looseSpin = FIX.gravelspin && LOOSE_SPIN.has(car.surface.id);
   return { vx: inp.vx, vRef: Math.max(SLIP_V_MIN, Math.abs(inp.vx)), kPeak: KAPPA_PEAK * tick.peakK,
     ny: inp.slip / aPeak, FxPk: FmaxRoll * rangeGrip(car, inp.axle), FyPk, sgLat, aPeak,
-    sgLong: LOCK_SHARE * (carSpec.tyre && carSpec.tyre.slide || 1) };
+    sgLong, sgSpin: looseSpin ? LOOSE_SPIN_SHARE * slide : sgLong };
 }
 
 /**

@@ -23,6 +23,34 @@ export const TEST_LIST: TestEntry[] = [
       + 'the car, or a banner or message about it.',
   },
   {
+    id: 'gravelwear',
+    added: '2026-11-30',
+    name: 'Worn gravel: the sandy patches on a dry line are a thin layer, not deep sand',
+    where: 'Test link + &gravelwear=1: Sweaty Lamb (or any gravel stage), a hot day, VS AI',
+    try: 'Race a few laps: the line wears to sandy patches as before; drive over them and pull '
+      + 'away on them uphill. Watch the RWD AI (Escourt, Volvoh 240) on the climbs.',
+    wrong: 'The worn patches look different, deep sand at the side of a track grips like '
+      + 'gravel, or a car still sits spinning on a sandy patch.',
+  },
+  {
+    id: 'gravelspin',
+    added: '2026-11-30',
+    name: 'Wheelspin on gravel and dirt keeps most of its push',
+    where: 'Test link + &gravelspin=1: any gravel or dirt track, a RWD or FWD car',
+    try: 'Pull away flat out and power out of hairpins on gravel; drift it on the throttle.',
+    wrong: 'It feels like grip, not loose (no drift on the throttle), or spins away on tarmac '
+      + 'differently from before.',
+  },
+  {
+    id: 'climbwatch',
+    added: '2026-11-30',
+    name: 'An AI car crawling up a climb is not put back while it still climbs',
+    where: 'Test link + &climbwatch=1: Sweaty Lamb VS AI with a RWD field (Escourt, Volvoh 240)',
+    try: 'Watch the climbs: a slow car still getting up should be left to go on.',
+    wrong: 'A car that is truly stuck (sliding back, spinning on the spot) stays there '
+      + 'longer than before.',
+  },
+  {
     id: 'upgrades',
     added: '2026-11-30',
     name: 'Upgrades step 1: ENGINE and DRIVETRAIN levels 1-10 in the test garage',

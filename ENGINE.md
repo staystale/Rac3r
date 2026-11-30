@@ -186,6 +186,8 @@ stuck 6 s goes in view too (recycled, rejoining off screen): its own clock (`slo
 purpose (broken down, at a pump), is not a police car (their own rules) and is not queued
 (`findLead`: a car within 8 m in front under 2 m/s) - a car queued behind a wreck starts from 0 when
 the wreck goes.
+CLIMBING (?climbwatch; `aistuck.ts climbed`): a car that has climbed `CLIMB_M` (0.3 m) since its
+STAYED or NO PROGRESS watch started is getting on - the watch starts again from there.
 `tools/scratch/_stuckai.mjs` measures every mode, `_stucksum.mjs` checks the logs,
 `_stuckshot.mjs` photographs it. The highway's off-road put-back (`highwayOffTooLong`, 8 m out 3 s or
 40 m out; the default since 11-15) puts it back as the stuck put-back does, through
@@ -708,6 +710,9 @@ A top-down two-axle model with four tyre temperatures. `step(car, input, dt)`, i
    curve's shape (`curveFactor`: up to the peak, down to `slideGrip`), split by each one's share - pure
    cornering is the old curve, a locked wheel slides straight on, a wheel held at the peak keeps some
    steering. ABS dumps / snaps back / creeps (9-18 pulses a s); the rear watches its whole slip (EBD).
+   ?gravelspin: on gravel and dirt (`LOOSE_SPIN`) a SPINNING wheel (faster than the ground its way)
+   keeps `LOOSE_SPIN_SHARE` (0.9) of its peak past it instead of the lock share 0.70 (still less the
+   faster it spins, `slideFade`); a locked wheel and every other ground as before.
    AWD axles are coupled (a viscous centre). Revs and the rev limiter follow the driven wheels; a
    maker's top-speed limiter (default 11-29, `physics/limiter.ts LIMITERS` x `mods.topLimit`)
    fades the drive torque out over 1 % round its limit (`loads.ts`). Grip
@@ -735,6 +740,11 @@ is the rear's); each wheel's MARK and SPRAY come from the ground under that whee
 before its pass (`car.wheelSurf`, carWheels order; `world/wheels.ts CORNER_OF_WHEEL` maps a wheel
 to its damage corner). A lost wheel's tyre reads 0 C and its axle's temperature grip is the other
 tyre's.
+WORN SAND ON A GRAVEL BED (?gravelwear; `world/dig.ts wornLayer`, read by `wear.ts getWornSurface`):
+a wear cell whose base wore to sand from other ground (dry gravel's chance, `gravelToSandChance`)
+looks, sounds and sprays as sand but gives the tyre a thin layer: grip (mu, peakK, longK) `THIN_BED`
+(0.5) of the way from sand to gravel, and the gravel's plough (0.25, not deep sand's 1.9). Sand that
+was sand before any wear (a level's own, deep or wet) is as it was.
 
 Bushes are ground too: the `bush` surface (its `brush` drag grows with speed,
 `physics/tyres.ts`), laid as patches by `world/bushplan.ts` from each level's plan

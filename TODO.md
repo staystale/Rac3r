@@ -48,6 +48,19 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 2. BEING BUILT
 
+- THE RWD CLIMBS (owner 11-30, the diagnosis's fixes 1-3, each its own switch; fix 4 dropped, the
+  run-up later only if still needed; Shelsley and Spikes Peak left as they are). ?gravelwear (worn
+  sand on a gravel bed is a thin layer: grip half way to gravel, gravel's plough), ?gravelspin (a
+  spinning tyre on gravel / dirt keeps 0.9 of its peak, not 0.70), ?climbwatch (the AI stuck
+  watches count 0.3 m of climb as getting on). MEASURED (seeded; tools/scratch/_hillpull.mjs WORN=0.4,
+  m in 6 s from still, 8 seeds; aifieldcheck and tools/scratch/_aifieldgame.mjs - the game's own
+  watches - Sweaty Lamb, 6 AI, 3 laps, 4 seeds): _hillpull Escourt at 1070 m off 0.8 / gravelwear
+  7.0 / gravelspin 2.1 / both 11.7 m, the 205 at 822 m 2.1 / 14.1 / 2.9 / 20.3; aifieldcheck put-backs
+  Escourt 2280 / 368 / 1317 / both 9, Volvoh 240 2421 / 44 / 1179 / 7; the game's watches Escourt
+  849 / 32 / 564 / 14, ?climbwatch alone 892 (Volvoh 910 -> 1045): ?climbwatch no better, DROPPED.
+  SIDE EFFECT (a question for the owner): the worn patches brake longer than deep sand did (80 km/h
+  stop, Escourt 49 -> 57 m), and the AI runs well off more often - WRZ 27 -> 48 (gravelwear), the
+  037 93 -> 155 / 131 (gravelwear / gravelspin), the same 72 laps. Player feel: see the round.
 - CAR BATCH 3, RALLY (owner-approved 11-29; the class plan's tables, scratch research marked
   sourced / estimate): eleven rally cars, each behind its own switch (newcars4.ts, painters in
   render/newcarlooks6.ts), no traffic share, the interim subclasses until ?classes2. HALF 2 BUILT:
