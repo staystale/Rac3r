@@ -705,6 +705,14 @@ punctures 19 %, water 15 %, oil 15 %), QUALITY 5 0.31 (73 % none), QUALITY 8 0.0
 punctures 0.63, water 0.38, oil 0.13), and from them 0.25 seizes, 36 s of heat fade and 0.88 put-backs
 a car (step 0, no fault rate: none). ?faults off SAME (simhash thruston, knobhill-rx); on, knobhill-rx
 DIFFERENT (the AI draw for faults: meant).
+QUALITY FOLLOW-UPS (owner 11-30, ?faults), BUILT: a power loss's DEPTH is rolled by QUALITY
+(physics/faults.ts powerKept, mods.faultSeverity 1 at QUALITY 1 .. 0 at 10): a cut-out 12.1 % at
+QUALITY 1, 7.5 % at 5, 4.3 % at 8; else 10-50 % lost, under 25 % lost in 33 / 47 / 55 % of them (100,000
+rolls each; the distribution PROPOSED, for the owner's OK). A LEAKING CAR DRIPS: drops on the road under
+its radiator (water, the water cover's sheen) and its sump (oil, the oil cover's purple), left where
+they fall and fading in about 4 s - a dotted trail (render/enginesmoke.ts emitDrips, the road-level
+puffs); any leak, a crash's too; RESET mends the leak and the drops stop. (The wet / oil CELLS a leak
+already left on the ground stay as they were.)
 - [ ] UPGRADES + PROGRESSION: every car from base spec up (BRIEF.md's 10-pip system; the mods seam
   exists, every multiplier 1.0); limited by SERIES ELIGIBILITY (over-upgrade and the car no longer
   qualifies); mods shown with the stats ("Engine v2: top speed +10 mph"). Not started.

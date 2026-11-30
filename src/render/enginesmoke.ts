@@ -10,6 +10,8 @@
 import { fxRandom } from './shared.ts';
 import { WEATHER } from '../world/weather.ts';
 import { isRadiatorExposed, radiatorAt, sumpAt } from '../physics/leakplaces.ts';
+import { OIL_LOOK, WATER_LOOK } from './coverlooks.ts';
+import { FIX } from '../core/fixes.ts';
 
 /** A puff's look, as render/particles.ts emitPuff takes it (size / lift m, life s). */
 interface PuffLook { rgb: string; size: number; lift: number; life: number; grow: number }
@@ -24,6 +26,8 @@ export interface SmokeCar {
   throttleUsed?: number;
   engT?: number; engWater?: number; engLeak?: number; engSeized?: boolean; engPowerK?: number;
   faultPowerS?: number;   // s left of a QUALITY fault's power loss (physics/faults.ts)
+  engOil?: number; oilLeak?: number;
+  _drDebt?: number; _doDebt?: number;
   _exDebt?: number; _stDebt?: number; _esDebt?: number; _exThr?: number;
   _wasSeized?: boolean; _seizeAge?: number;
 }
@@ -162,6 +166,15 @@ const SMOKE_FROM_C = 112, SMOKE_SPAN_C = 18, SMOKE_RATE = 18, SEIZED_RATE = 14,
 // a misfiring engine (a QUALITY fault's power loss) smokes this share of an overheating one's rate
 const FAULT_SMOKE_SHARE = 0.5;
 const ENGINE_SMOKE = { rgb: '30,30,36', size: 0.5, lift: 0.7, life: 1.4, grow: 1.6 };
+// ?faults: a LEAKING engine DRIPS - drops on the road (the road-level puffs, left where they land,
+// fading) under the radiator (water) and the sump (oil), in the covers' own looks
+// (render/coverlooks.ts: water's sheen, oil's purple rim), so a leaking car leaves a dotted trail:
+// DRIP_BASE a second for any leak, + DRIP_PER_LEAK x its rate (a second's share of the tank)
+const DRIP_BASE = 5, DRIP_PER_LEAK = 150;
+const rgbOf = (look: number[]) => look.slice(0, 3).map((share) => Math.round(share * 255))
+  .join(',');
+const WATER_DRIP = { rgb: rgbOf(WATER_LOOK.sheen), size: 0.2, lift: 0, life: 4, grow: 0.1 };
+const OIL_DRIP = { rgb: rgbOf(OIL_LOOK.rim), size: 0.2, lift: 0, life: 4, grow: 0.1 };
 
 /**
  * A point on the car, from the car frame (along +forward, across +right, m) to the world.
@@ -298,6 +311,45 @@ function emitNose(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
 }
 
 /**
+ * One leak's drips: DRIP_BASE + DRIP_PER_LEAK x its rate a second, each where it falls.
+ * @param puffAt the particle layer's emitter at road level
+ * @param car the car
+ * @param rate the leak's rate, a second's share of the tank (0: none)
+ * @param wallDt wall-clock frame time, s
+ * @param drip what drips: its look, the car's running count of drops owed, where it falls
+ * @param drip.look the drop's look
+ * @param drip.debt the car's field counting the drops owed
+ * @param drip.at where a drop falls, world [x, y]
+ */
+function dripLeak(puffAt: PuffAt, car: SmokeCar, rate: number, wallDt: number,
+  drip: { look: PuffLook; debt: '_drDebt' | '_doDebt'; at: () => [number, number] }) {
+  if (!(rate > 0)) return;
+  let owed = Math.min(4, (car[drip.debt] || 0) + (DRIP_BASE + DRIP_PER_LEAK * rate) * wallDt);
+  while (owed >= 1) {
+    owed--;
+    const [dripX, dripY] = drip.at();
+    puffAt(dripX, dripY, 0, 0, drip.look, 0);
+  }
+  car[drip.debt] = owed;
+}
+
+/**
+ * ?faults: a leaking engine's drips on the road: water under the radiator, oil under the sump.
+ * @param puffAt the particle layer's emitter at road level
+ * @param car the car
+ * @param wallDt wall-clock frame time, s
+ */
+function emitDrips(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
+  const carId = car.spec.id || '';
+  const water = (car.engWater || 0) > 0 ? car.engLeak || 0 : 0;
+  const oil = (car.engOil || 0) > 0 ? car.oilLeak || 0 : 0;
+  dripLeak(puffAt, car, water, wallDt, { look: WATER_DRIP, debt: '_drDebt',
+    at: () => partPoint(car, radiatorAt(carId, fxRandom() < 0.5 ? 1 : -1)) });
+  dripLeak(puffAt, car, oil, wallDt, { look: OIL_DRIP, debt: '_doDebt',
+    at: () => partPoint(car, [sumpAt(carId), 0]) });
+}
+
+/**
  * Everything the engine throws out this frame.
  * @param puffAt the particle layer's emitter at road level
  * @param puffOver its emitter over the cars
@@ -316,4 +368,5 @@ export function emitEngineSmoke(puffAt: PuffAt, puffOver: PuffAt, car: SmokeCar,
   else emitExhaust(puffAt, car, wallDt);
   emitBackfires(puffAt, car, wallDt);
   emitNose(puffOver, car, wallDt);
+  if (FIX.faults) emitDrips(puffAt, car, wallDt);
 }

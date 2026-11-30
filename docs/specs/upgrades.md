@@ -91,13 +91,22 @@ between a series' bottom and top limits (agreed).
 - AGREED (owner 11-30: "now let's try that"): faults in a normal race by QUALITY 1-10 - 3, 2, 1.2,
   0.6, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02. A normal race is 12.75 km (step 0's 10-minute AI races: 8-16
   km a car); the chance comes with the distance driven, never parked.
-- The mix: half POWER LOSSES of 1-30 s (the engine misfires at half power, popping and smoking), a
-  fifth SLOW PUNCTURES (a tyre sagging), the rest slow water or oil LEAKS (steam, the gauges, the
-  oil light) - the faults the game already had from crashes, now also by chance. Shown by the car
+- The mix: half POWER LOSSES of 1-30 s (the engine misfires, popping and smoking), a fifth SLOW
+  PUNCTURES (a tyre sagging), the rest slow water or oil LEAKS (the car DRIPS on the road as it
+  drives - water in the water cover's look, oil in its purple - plus steam, the gauges, the oil
+  light; owner 11-30: "it should drip water around, be visible though, so you know to reset your
+  car at a good point") - the faults the game already had from crashes, now also by chance. Shown by the car
   itself, no banner. The same rules for the AI (at their stock QUALITY until AI levels come);
   a fixed-spec car counts as QUALITY 8.
-- A RESET mid race fixes the car's active faults. AGREED (owner 11-30): half power in a power loss;
-  an unmended leak may seize the engine within a race; ENGINE levels at least 3 % apart.
+- A power loss's DEPTH is rolled (owner 11-30: "maybe vary up to half power loss, maybe up to full
+  power, just a chance depending on how bad your quality is and how bad you roll"): a cut-out (all
+  power) 2 % of the time at QUALITY 10 rising evenly to 12 % at QUALITY 1; otherwise 10-50 % of the
+  power lost, mostly mild at good QUALITY (the roll squared at 10), even at 1. MEASURED (100,000
+  rolls each): QUALITY 1 - cut out 12.1 %, under 25 % lost 33.2 %, 25-50 % lost 54.8 % (mean 38 %
+  lost); QUALITY 5 - 7.5 %, 47.0 %, 45.5 % (32 %); QUALITY 8 - 4.3 %, 55.1 %, 40.6 % (28 %). PROPOSED,
+  for the owner's OK.
+- A RESET mid race fixes the car's active faults. AGREED (owner 11-30): an unmended leak may seize
+  the engine within a race; ENGINE levels at least 3 % apart.
 - Fixing a banger is cheaper than fixing a fancy road car. A race car's body panels are cheap; its
   performance suspension, brakes and engine are costly to damage. Costs and stats vary logically.
 

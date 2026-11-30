@@ -705,10 +705,14 @@ and for each AI car (game/grid.ts, their stock until AI levels come). `stepFault
 damage.ts `stepDamage` on every car each physics step, draws on the race's random only when the
 car has a rate: the chance is the rate x the distance driven that step. A fault is one the game
 already had: half a POWER LOSS of 1-30 s (engineheat.ts `startPowerLoss`: `faultPowerS`, the
-engine at `FAULT_POWER_SHARE` of its power - the backfires a power cut pops, and engine smoke at
+engine at `faultPowerK` of its power - the backfires a power cut pops, and engine smoke at
 `FAULT_SMOKE_SHARE` of an overheating one's, render/enginesmoke.ts), a fifth a SLOW PUNCTURE
 (tyrepressure.ts `startLeak`), the rest a slow water or oil LEAK (engineheat.ts `startFaultLeak`, the
-slowest crack a hit makes). A RESET mends them all (damage.ts `repair` -> `damageInit`). The TEST
+slowest crack a hit makes). A power loss's depth is rolled (`powerKept`: a cut-out's chance and how
+mild the rest run, by `mods.faultSeverity`, 1 at QUALITY 1 .. 0 at 10). A leaking engine DRIPS on the
+road with ?faults (render/enginesmoke.ts `emitDrips`: road-level puffs under the radiator and the
+sump in the covers' looks, render/coverlooks.ts, left where they fall). A RESET mends them all
+(damage.ts `repair` -> `damageInit`). The TEST
 garage's UPGRADES shows a QUALITY row with ?faults (faults a race now and at stock).
 
 ## The car (`vehicle.ts` and `physics/`)

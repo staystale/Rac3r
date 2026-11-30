@@ -33,6 +33,7 @@ export interface EngineState {
   leakCells: number;     // wet cells owed by the water lost (one lands each time it passes 1)
   oilCells: number;      // oil cells owed by the oil lost (world/oil.ts)
   faultPowerS: number;   // s left of a QUALITY fault's power loss (physics/faults.ts)
+  faultPowerK: number;   // the share of its power the engine keeps through it (0: cut out)
 }
 /** A car as this file reads it. */
 export interface EngineCar extends Partial<EngineState> {
@@ -79,9 +80,6 @@ const WATER_CELLS = 60;
 const OIL_CELLS = 20;
 // the power share moves car.wreck in steps this big (derive is not run every step)
 const POWER_STEP = 0.01;
-// a QUALITY fault's power loss (physics/faults.ts): the share of its power the engine keeps,
-// misfiring, while it lasts
-const FAULT_POWER_SHARE = 0.5;
 
 
 /**
@@ -100,6 +98,7 @@ export function engineInit(car: EngineCar): void {
   car.leakCells = 0;
   car.oilCells = 0;
   car.faultPowerS = 0;
+  car.faultPowerK = 1;
 }
 
 /**
@@ -141,7 +140,7 @@ function coolingRate(car: EngineCar, state: EngineState): number {
 function heatPower(state: EngineState): number {
   if (state.engSeized) return 0;
   const over = Math.max(0, Math.min(1, (state.engT - FADE_FROM_C) / (SEIZE_C - FADE_FROM_C)));
-  const fault = state.faultPowerS > 0 ? FAULT_POWER_SHARE : 1;
+  const fault = state.faultPowerS > 0 ? state.faultPowerK : 1;
   return (1 - (1 - FADE_LOW) * over) * fault;
 }
 
@@ -270,10 +269,13 @@ export function crackOnRoll(car: EngineCar, rnd: () => number): void {
  * smokes (render/enginesmoke.ts) - then runs clean again. A RESET mends it (engineInit).
  * @param car the car (engineInit has run)
  * @param seconds how long, s
+ * @param kept the share of its power the engine keeps meanwhile (0: it cuts out)
  */
-export function startPowerLoss(car: EngineCar, seconds: number): void {
+export function startPowerLoss(car: EngineCar, seconds: number, kept: number): void {
   if (car.engT === undefined) return;
   const state = car as EngineCar & EngineState;
+  // (a second loss while one runs: the longer, and the worse)
+  state.faultPowerK = state.faultPowerS > 0 ? Math.min(state.faultPowerK, kept) : kept;
   state.faultPowerS = Math.max(state.faultPowerS || 0, seconds);
 }
 

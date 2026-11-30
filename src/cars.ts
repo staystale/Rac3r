@@ -25,7 +25,7 @@ export const GRAVITY = 9.81;
 export interface Mods {
   power: number; shiftTime: number; inertia: number; gripLat: number; finalDrive: number;
   gripLong: number; brakeTorque: number; mass: number; rigidity: number; topLimit: number;
-  faultRate: number;
+  faultRate: number; faultSeverity: number;
 }
 
 // A surface as the physics reads it (SURFACE_LAB, and the entries built in src/world/surfaces.ts).
@@ -78,7 +78,7 @@ export function defaultMods(): Mods {
     brakeTorque: 1.0, mass: 1.0,   // brakes: clamp force; chassis + fuel load
     rigidity: 1.0, topLimit: 1.0,   // structure (unused); the speed limiter's (Infinity: off)
     finalDrive: 1.0,   // the final drive's ratio: <1 is taller (geared for more power)
-    faultRate: 0,   // QUALITY's random faults a km (physics/faults.ts): 0, none
+    faultRate: 0, faultSeverity: 0,   // QUALITY's faults a km (0: none), how bad 0-1: faults.ts
   };
 }
 

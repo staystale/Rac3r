@@ -159,6 +159,24 @@ export function qualityFaultRate(levels: CarLevels | null): number {
 }
 
 /**
+ * QUALITY's fault severity, for mods.faultSeverity (physics/faults.ts): 1 at QUALITY 1, 0 at 10.
+ * @param levels the car's levels (null: fixed spec)
+ * @returns 0-1
+ */
+export function qualityFaultSeverity(levels: CarLevels | null): number {
+  const quality = levels ? levels.quality : FIXED_SPEC_QUALITY;
+  return (LEVEL_MAX - quality) / (LEVEL_MAX - LEVEL_MIN);
+}
+
+/**
+ * QUALITY's two fault mods: the rate and the severity.
+ * @param levels the car's levels (null: fixed spec)
+ * @returns mods.faultRate and mods.faultSeverity
+ */
+export const faultMods = (levels: CarLevels | null): Pick<Mods, 'faultRate' | 'faultSeverity'> =>
+  ({ faultRate: qualityFaultRate(levels), faultSeverity: qualityFaultSeverity(levels) });
+
+/**
  * A car's stock levels, or null for a fixed-spec car.
  * @param carId the roster id (an AI's "id#n" too)
  * @returns the levels
