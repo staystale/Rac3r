@@ -273,18 +273,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'pit entrance, an AI coming in again lap after lap, or a car crashed or wedged in the pit '
       + 'lane that is never put back.',
   },
-  {
-    id: 'climbends',
-    added: '2026-11-29',
-    name: 'Hill climbs: the road runs on past the finish and behind the start, the map as it was',
-    where: 'Test link + &climbends=1: Shelsley Squalls, Prescot Free, Spikes Peak',
-    try: 'Finish a run and drive on, or reverse from the start: the road runs straight on, then '
-      + 'bends like a lane through the same woods or hillside, out of sight, until the map runs '
-      + 'out (Shelsley 1.5 km / 0.8 km, Prescot 0.65 / 0.35 km, Spikes Peak 1.5 / 1.5 km). Look '
-      + 'at the map: the same size, trees and ground as before.',
-    wrong: 'A bigger map or new rows of trees, a tree on the new road, a bend you cannot drive, '
-      + 'the timed run changed, or a slower frame rate.',
-  },
 
 
 

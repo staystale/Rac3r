@@ -17,6 +17,39 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## DROPPED 11-30, THE HILL CLIMBS' LONG ROAD ENDS (owner: "I don't like the elongated hill climb levels, put them back to how they were")
+
+?climbends deleted with everything only it used: world/levels/climbends.ts, the CLIMB_ENDS_M ends
+in world/levels/spikes.ts and shelsley.ts (and shelsleydress.ts's verge), render/ribboncull.ts and
+its use in render/road.ts, the scratch tools _climbends.mjs, _roadends.mjs, _overviewq.mjs and
+_climbdrive.mjs. The hill climbs are as they were before it: their 250 m run-up and stop zone
+(Spikes Peak 60 m), the same map and trees. The record, as it was:
+- THE ROAD'S ENDS (owner 11-29: "the road stops dead"; "Extend further no return road"; then on
+  the first build: "just extend the road slightly not the whole map ... The map size was fine it
+  was just the drivable road length"; the bending lane, plan (b), "b is probably better"):
+  ?climbends - the map exactly as it was (its box, ground, woods, the valley's band, bales,
+  crowds and stones all built from the road with its old ends: world/levels/climbends.ts), and
+  only the drivable road runs on: from each old end straight on, then bending like a lane (80 m
+  radius at the tightest) to keep the most room ahead, 25 m off the map's edge and 150 m off the
+  course and the other end (an end that starts nearer, as Spikes Peak's 60 m ones, never comes
+  nearer than it starts), up to 1.5 km. Trees and stones only left out on the new road's verge.
+  MEASURED (tools/scratch/_climbends.mjs): stop zone / run-up Shelsley 250 / 250 -> 1500 / 804 m,
+  Prescot 250 / 250 -> 650 / 352 m, Spikes Peak 60 / 60 -> 1500 / 1500 m; past 300 m the ends
+  keep 143+ m off the course and 26+ m off the map's edge; the map's box the same to 0.1 m; trees
+  Shelsley 9500 -> 9230, Prescot 6314 -> 6242. (Each old end points at the map's edge with only
+  the map's margin past it - 120 m, Spikes Peak 150 m: at 120 m radius and 40 m off the edge the
+  ends grew only ~90 m.) The timed run the same. The demo driver from the start line up the course
+  and on to the road's end (tools/scratch/_climbdrive.mjs PAST_M=end, the real game): Shelsley to
+  1472 of 1500 m past the finish, Prescot 622 of 650, Spikes Peak 1478 of 1500 - slowest past the
+  finish 52 / 55 / 64 km/h, never more than 0.6 m off the road's middle. propcheck, barriercheck
+  clean; off: worldhash SAME. The ribbon's cut is still worth it with the lanes (per-layer timers,
+  Shelsley CPU x4, a tile: off 3.8 ms, on 4.4, on without the cut 5.7). THE TILE COST (the first
+  build's 1.5 km straight ends): the road ribbon's whole-road path
+  and edge lines were built for every tile (per-layer timers, Shelsley CPU x4: a tile 10.0 ms off,
+  13.5 on); render/ribboncull.ts (under ?climbends) leaves out every stretch wholly above or below
+  the tile: 9.7 ms. renderhash with it on vs without the cut: prescot SAME; brands-snatch t08,
+  thruston t08 / t14 / damaged at most 2/255 on 101 / 3 / 1 px of 1266x585; off SAME.
+
 ## PASSED 11-29 (eighth batch) (owner on round247: "Road skew fix pass")
 
 The default 11-29, its switch and old path deleted: ?tunnelskew (every tunnel portal under a road

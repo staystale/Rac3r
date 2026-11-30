@@ -42,7 +42,7 @@
 // resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2, escourt, silica,
 // sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats, hillflat,
 // hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
-// pbzline) and shelsley passed 11-29; tunnelskew passed 11-29.)
+// pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30.)
 import { envValue } from './debug.ts';
 
 /**
@@ -75,10 +75,6 @@ export function dialAtLoad(name: string): number {
 export const FIX = {
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
-  // HILL-CLIMB ENDS FAR OUT OF SIGHT (owner 11-29: "Extend further no return road"): the run-up
-  // and the stop zone CLIMB_ENDS_M each on every hill climb, the timed run the same
-  // (world/levels/spikes.ts, shelsley.ts)
-  climbends: atLoad('climbends'),
   // CLASSES BY TYPE AND ENGINE BAND: VS AI deals only from your class (one car = a one-make
   // field), and the garage files and labels cars by it (carclass.ts, game/grid.ts aiCarIds)
   classes2: atLoad('classes2'),

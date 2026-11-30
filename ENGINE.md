@@ -866,15 +866,6 @@ off / on): racing laps fronts smoke 5-8 % -> 1 % of the time; a held 1.1 g corne
 - THE HIGHWAY'S LANE DASHES (`render/road.ts drawLaneDashes`, painted into the tiles):
   each dash laid by the road's absolute distance (`render/lanedash.ts`), so tiles painted before
   and after the road window moved line up.
-- A HILL CLIMB'S ENDS (?climbends, `world/levels/climbends.ts`): the map (box, ground, scenery)
-  is built from the road with its old straight ends; `climbEnds` runs each end on with a lane
-  (`laneOn`: 2 m steps, the bend with the most room ahead of 9 tried, 80 m radius at the
-  tightest, eased in; 25 m off the map's edge, 150 m off the course and the other end - or no
-  nearer than it starts - by a 10 m distance grid; up to `CLIMB_ENDS_M`); `clearOfLanes` leaves
-  out the scenery on its verge.
-- THE RIBBON CUT TO A TILE (`render/ribboncull.ts`, ?climbends): the road ribbon's path and its
-  edge lines leave out every stretch wholly above or below the tile's rows (+ 40 m) - an edge
-  there is dropped by the rasteriser anyway; a stretch beside the tile is kept.
 - `render/tiles.ts`: what lies over the floor and zones (track ribbon, lanes, patches, covers,
   wear, kerbs) is painted into cached tiles within a time budget per frame (`tilesBudget.ts`);
   the GPU ground scales them to the exact zoom and draws each at its exact place. Tiles under new

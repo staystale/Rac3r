@@ -17,7 +17,6 @@ import { STEP } from '../../highway/presets.ts';
 import { SPIKES5_ROAD, SPIKES5_RISE } from './venues/spikes5.ts';
 import { looseStones, spikeDropPosts, spikeStones, spikeRocks } from './spikesdress.ts';
 import { fitClimbRoad } from './climbcurves.ts';
-import { boxRound, clearOfLanes, climbEnds } from './climbends.ts';
 import type { Level, Point } from '../types.ts';
 
 // m: the road's width (the twisty road's two 3.5 m lanes and 0.6 m shoulders:
@@ -32,13 +31,6 @@ const SPIKES_LAY_AHEAD_M = 300;
 // + a margin; the endless road's 120 m (hillground.ts DROP_CLEAR_M) left drops only on the first
 // 2.3 km here, every switchback within 120 m of another
 const SPIKES_DROP_CLEAR_M = 60;
-// ?climbends - m: every hill climb's run-up and stop zone (owner 11-29: "Extend further"): a car
-// braking from 200 km/h stops in ~150 m and one coasting on runs ~300-500 m; at 1.5 km the road's
-// end is ~30 s of driving on at 180 km/h past the finish (or back from the start) - out of reach
-// in normal play
-export const CLIMB_ENDS_M = 1500;
-// m past the road's edge the new road's verge is cleared of stones (?climbends)
-const SPIKES_VERGE_M = 5;
 // m between the points the run-up and the stop zone are laid with (the road's own spacing)
 const SPIKES_PT_M = 2;
 /**
@@ -107,23 +99,21 @@ export function buildSpikes(): Level {
   // curves from the trace: world/levels/climbcurves.ts)
   const { road, rises } = fitClimbRoad(SPIKES5_ROAD, SPIKES5_RISE);
   const count = road.length;
-  const oldStop = straightOn(road[count - 1], road[count - 2], SPIKES_STOP_M);
+  const stop = straightOn(road[count - 1], road[count - 2], SPIKES_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)
-  const oldRunUp = straightOn(road[0], road[1], SPIKES_RUNUP_M).reverse();
-  // (the map - its box and stones - from the road with its old ends; ?climbends runs the drivable
-  // road on inside it: climbends.ts)
-  const mapPts = [...road, ...oldStop, ...oldRunUp], oldGhostIdx = count + oldStop.length - 1;
-  const bounds = boxRound(mapPts, SPIKES_MARGIN_M);
-  const { stop, runUp, lanes } = climbEnds(road, oldStop, oldRunUp, bounds, CLIMB_ENDS_M);
+  const runUp = straightOn(road[0], road[1], SPIKES_RUNUP_M).reverse();
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
   // (the road's lookup reaching REACH, as the endless road's - the drop eases back up before it
   // ends; at the 18 m default it stepped back to the hillside there)
-  const roadOf = (points: Point[], ghostAt: number) => ghostSegment(createSubtrack(points,
-    SPIKES_ROAD_M, [{ startDist: 0, endDist: 1e9, surface: SURFACES.tarmac }], [], true, REACH),
-  ghostAt);
-  const sub = roadOf(pts, ghostIdx), mapSub = lanes.length ? roadOf(mapPts, oldGhostIdx) : sub;
+  const sub = ghostSegment(createSubtrack(pts, SPIKES_ROAD_M,
+    [{ startDist: 0, endDist: 1e9, surface: SURFACES.tarmac }], [], true,
+    REACH), ghostIdx);
   const courseDists = sub.pts.slice(0, count).map((point) => point.dist);
   const finish = courseDists[count - 1], stopEnd = sub.pts[ghostIdx].dist;
+  const roadX = pts.map((point) => point[0]), roadY = pts.map((point) => point[1]);
+  const bounds = { x0: Math.min(...roadX) - SPIKES_MARGIN_M,
+    x1: Math.max(...roadX) + SPIKES_MARGIN_M,
+    y0: Math.min(...roadY) - SPIKES_MARGIN_M, y1: Math.max(...roadY) + SPIKES_MARGIN_M };
   const line = (dist: number) => {
     const pose = onTrack(sub, dist, 0, {});
     return { kind: 'chequered', x: pose.x, y: pose.y, len: 1.6, wid: SPIKES_ROAD_M,
@@ -139,8 +129,7 @@ export function buildSpikes(): Level {
   const drop = hillRoadsideOf(hillRoad, SPIKES_DROP_CLEAR_M);
   // (the two-way road's centre line, as the highway's twisty road: render/road.ts)
   sub.laneDash = [0];
-  const props = clearOfLanes(spikeStones(mapSub, mapSub.pts[oldGhostIdx].dist), lanes,
-    SPIKES_ROAD_M / 2 + SPIKES_VERGE_M);
+  const props = spikeStones(sub, stopEnd);
   // (posts and boulders along the drops' edges - spikesdress.ts)
   const marks = spikeDropPosts(sub, finish, (dist, offset) => drop(dist > stopEnd
     ? dist - sub.totalDist : dist, offset, sub.width / 2));
