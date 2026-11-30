@@ -4,7 +4,18 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-29 evening)
+## Where we are (11-30 early)
+
+- Served round256 bc644fc4 (CI pushed per round). Main still round233 2ab8b5c7. Under test: classes2, pitstuck, car
+  batches 3 (rally, 11), 4 (RX, 10), 5 (beginners, 12). Passed 11-29e-h: nanguard, drycoats, hillgrade+hillflat,
+  flowtraffic, wallmoves flash, looseline, shelsley, tunnelskew. DROPPED: climbends (owner disliked).
+- OWNER 11-30: batches 3/4 BREAK "ONE CAR, MANY SPECS" (NOTES): rally/RX cars must be their road car upgraded.
+  Proposed (awaiting yes): build road cars, keep rally/RX specs as upgrade targets, TEST MODE SPEC picker; RX Lite own.
+- Workers: A done (aisight chain.sh armed for the PC). C: ?wallshoulder v2 (shoulder/slip/verge as options).
+  F (agent a828a5441c1009e8e): batch 5 done. P (a6338582de379b9a4): passes + drops. D (a7debe22939276c0e): classes.
+  Open to the owner: RWD AI stuck on loose stages; busy pit lane misses (3/20).
+
+## Where we were (11-29 evening)
 
 - Served round239 ab9813d9 (pushed for CI up to round238): passes 11-29c/d/e (resets, fuel, gauge, 7 cars, nanguard)
   + page errors in the phone report (Worker F). Link: report, pbzline, hillgrade, shelsley. Main still round233.
