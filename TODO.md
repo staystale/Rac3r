@@ -700,6 +700,8 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   2. SOLO HIGHWAY RUNS unlock: pick 5-10 km and the traffic density, survive; more money the quicker,
      always some - THE MONEY FLOOR, always available.
   3. ADVANCED DRIVING LICENCE: 3-4 events (night, wet, handbrake turns ...), a mini championship.
+     OPTIONAL (owner 11-30), as in real life: not needed to race - hard-mode skilled-driver training
+     for whoever wants it.
   4. ARDS RACE LICENCE: one clean lap under a fair time (the AI average x ~1.15 in a fixed hire car) on one
      of ~5 UK circuits.
   5. GRASS TRACK + SMALL ENGLISH HILL CLIMBS (popular ones you can throw a cheap car round and come back
