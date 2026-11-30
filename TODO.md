@@ -570,13 +570,32 @@ and a test to approve - no running ahead.
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.
 
-H. UPGRADES + GARAGE + TYRE PRESSURE (XL, with Story mode): every car's today = level 5 of 10;
-level 1 near scrap (worn, issues likely). Engine (top speed, acceleration, heat / seize
-resistance), Body (every damage and puncture chance; trim colour above 5), Drivetrain
+H. UPGRADES + GARAGE (XL, with Story mode). THE DESIGN (owner OK 11-30; the page and the per-car
+stock table: docs/specs/upgrades.md): Engine (top speed, acceleration, heat / seize resistance),
+Body (every damage and puncture chance; trim colour; WEIGHT, a stripped shell; aero), Drivetrain
 (acceleration, shift speed, grinding chance), Suspension (usable grip; how much the ground steers
-you), Quality (random faults: punctures, leaks, 1-30 s power losses with smoke). Tyre pressure in
-the garage. New garage screens. Needs C first (the systems it upgrades). Percentages: proposed
-after measuring today's chances (Q8).
+you), Quality (random faults: punctures, leaks, 1-30 s power losses with smoke). Tyre pressure:
+DROPPED (owner 11-30: "not needed ... complicates it too much"). New garage screens.
+THE LADDER (owner 11-30, replacing "every car's today = level 5"): 1-2 banger | 2-4 road car /
+modded | 4-6 race spec | 6-8 peak, pro modded ("8 pips = peak reality") | 8-10 engine swap /
+spaceframe / extreme (headroom, a slightly gentler step, tunable). STOCK LEVELS PER CAR AND PER STAT:
+road cars QUALITY 7-8, ENGINE 3-7 (by power to weight; an M3 / Type R higher), BODY 2-4 (heavy, no
+cage), SUSPENSION 3-5 and DRIVETRAIN 3-5 (sporty higher); rally / RX builds QUALITY ~8, ENGINE 6-8
+(club cars 5-6: "only blueprinting"), BODY 4-8, SUSPENSION 6-8, DRIVETRAIN 6-8. Bangers 1-2 on every
+stat, repairable to stock. SERIES gate on BODY (a cage minimum 4-6, a weight / spec maximum) and an
+ENGINE range; SUSPENSION / DRIVETRAIN loosely if at all; QUALITY never. The rally / RX builds become
+their road cars' level targets; purpose-built cars stay fixed spec.
+FAULTS AND COSTS (owner 11-30): a banger (QUALITY 1-2) about 5-10 faults in a normal race ("not 20
+times a race, just 5-10"), falling steeply with QUALITY, a stock road car (7-8) very few - never
+overwhelming; a RESET mid race fixes active faults; fixing a banger is cheaper than a fancy road car;
+a race car's body panels are cheap, its performance suspension / brakes / engine costly to damage
+("I like this logical varying to cost and stats").
+STEPS (each its own switch and phone test): 0 measure today's fault chances and each car's 50 km/h
+wall hit (agreed: "Percentages: proposed after measuring today's chances (Q8)"); 1 ENGINE +
+DRIVETRAIN on the mods seam, the TEST garage ◀ level ▶ rows, levels saved per car (owner GO 11-30);
+2 SUSPENSION + BODY; 3 QUALITY (the fault rates, approved first); 4 the race targets (Saxo VTR ->
+Saxo Max first); 5 series gates and AI levels; 6 the road twins of batches 3-4; 7 the agreed garage
+layout. Story's prices, BUY and the repair bill with Story.
 - [ ] UPGRADES + PROGRESSION: every car from base spec up (BRIEF.md's 10-pip system; the mods seam
   exists, every multiplier 1.0); limited by SERIES ELIGIBILITY (over-upgrade and the car no longer
   qualifies); mods shown with the stats ("Engine v2: top speed +10 mph"). Not started.

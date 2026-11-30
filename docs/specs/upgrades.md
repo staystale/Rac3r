@@ -1,0 +1,207 @@
+# Upgrades - the design (owner OK 11-30)
+
+Built on what was already agreed (TODO.md H: the five stats; RACE CONVERSIONS AND SERIES ENTRY; THE
+AGREED GARAGE; NOTES ONE CAR, MANY SPECS; BRIEF.md section 4, the 10 pips) with the owner's answers of
+11-30. The open work and its order are in TODO.md H; this page is the design and the per-car table.
+
+## The five stats (agreed, TODO H)
+
+ENGINE (top speed, acceleration, heat / seize resistance), BODY (every damage and puncture chance;
+trim colour; WEIGHT - a stripped, lighter shell), DRIVETRAIN (acceleration, shift speed, grinding
+chance), SUSPENSION (usable grip; how much the ground steers you), QUALITY (random faults: punctures,
+leaks, 1-30 s power losses with smoke). Tyre pressure in the garage: DROPPED (owner 11-30: "not
+needed ... complicates it too much"). Aero (wings) belongs to BODY; brakes are not a stat.
+
+## The ladder (owner 11-30)
+
+Every stat 1-10 (BRIEF's pips):
+
+| levels | what |
+|---|---|
+| 1-2 | banger (worn; repairable up to the car's stock) |
+| 2-4 | road car / modded |
+| 4-6 | race spec |
+| 6-8 | peak performance, pro modded ("8 pips = peak reality") |
+| 8-10 | engine swapped / spaceframe / extreme (headroom "for fun") |
+
+## Stock levels: per car and per stat
+
+A car as sold (its ROSTER row, exactly as today) sits at its own stock level on each stat.
+
+| stat | road cars | rally / RX race builds |
+|---|---|---|
+| ENGINE | 3-7 by power to weight: under 70 kW/t 3, 70-95 4, 95-130 5, 130-165 6, 165+ 7 (the cap for a road car); vans, buses, trucks and the tractor 3 (their own ladder) | the same ladder: 165-250 7, 250-370 8, 370-500 9, 500+ 10; the club cars (Mikra R1, Sixcento Kit, Sharade GTti) 5-6 ("most championships only allow blueprinting engines") |
+| BODY | 2-4 by weight for size (kg per m² of footprint, no cage): over 215 = 2, over 150 = 3, lighter 4; the 2CV, 126 and Trabant 3 (light but flimsy) | 4-8 by the shell: club 5, Rally4 6, kit car / S1600 / R5 7, Group B / RX Supercar / BTCC / GT3 8 |
+| SUSPENSION | 3-5: everyday 3, sporty 4, race-bred (Seven, Lamburghini) 5 | 6-8 |
+| DRIVETRAIN | 3-5: everyday 3, sporty 4, Seven / Lamburghini 5 | 6-8 (the 4WD conversions at 8) |
+| QUALITY | 7-8: from 2000 on 8, older 7 | ~8 |
+
+Purpose-built cars stay FIXED SPEC (no levels): Formula Won, Formula Too, Toyoter TS010, Rebelion R13,
+Olsbugs RX Lite, Naffcar V8, BriSKA F2 Stocker, Autograss Special, the Effing-150 Trophy Truck, BMV
+E36 Peak; Hoonigan's 911 later ("only sold in that state").
+
+## How a level sets the car
+
+```ts
+// a stat's value through its anchors: worn at 1, the road car at its stock level, its race build
+// at that build's level; past the last anchor each level a little gentler (HEADROOM_SHARE, tunable)
+mods.power = statValue(levels.engine, [[1, WORN], [stock, 1], [raceLevel, racePower / roadPower]]);
+```
+
+Where a car has no race build, the levels above its stock follow the ENGINE ladder (each level the
+step in power to weight between the ladder's bands). The parts that are not multipliers (the race
+engine's rev range, the race gearbox, 4WD, wings) come from the race build's row at its level
+(BRIEF: "Pip 10 (Level Up) ... unlocks higher max revs, gear ratios").
+
+## Series (owner 11-30: "That's about it")
+
+A series gates mainly on BODY (a minimum high enough for a roll cage, 4-6, and a maximum so the car is
+not under weight or over spec) and an ENGINE range (not over spec). SUSPENSION and DRIVETRAIN only
+loosely capped, if at all; QUALITY never ("they don't care if it falls apart or you have worn tyres").
+Over a cap: downgrade (agreed: "Upgrades and downgrades both exist"). AI cars' levels are spread
+between a series' bottom and top limits (agreed).
+
+## Faults and costs (owner 11-30)
+
+- A banger (QUALITY 1-2) gets about 5-10 faults in a normal race ("not 20 times a race, just 5-10"),
+  falling steeply with QUALITY, so a stock road car (QUALITY 7-8) has very few. Faults are never
+  overwhelming.
+- A RESET mid race fixes the car's active faults.
+- Fixing a banger is cheaper than fixing a fancy road car. A race car's body panels are cheap; its
+  performance suspension, brakes and engine are costly to damage. Costs and stats vary logically.
+
+## Rally and RX cars are road cars plus levels
+
+The rally / RX cars built in batches 3 and 4 become the level targets of their road cars (to build,
+real road figures); the pairs already in the roster merge the same way (Saxo VTR -> Saxo Max, Cleo RS
+200 -> Cleo Cup, Fiester -> Fiester RX, Civvic -> Civvic BTCC). Folkrace cars are road cars at low
+levels (BODY 5 for the cage, ENGINE up to stock).
+
+## The proposed stock levels, every car
+
+ENGINE / BODY / SUSPENSION / DRIVETRAIN / QUALITY. kW/t from each row (the peak of its torque curve /
+its mass); the road twins to build from the real road figures (EST until each build's checks). A RACE
+TARGET row is the level its road car reaches that build at.
+
+| car | kind | kW/t | ENGINE | BODY | SUSPENSION | DRIVETRAIN | QUALITY |
+|---|---|---|---|---|---|---|---|
+| Folksvagon Gulf GTEye | road | 120 | 5 | 3 | 4 | 4 | 8 |
+| BMV Em135Aye | road | 175 | 7 | 3 | 4 | 4 | 8 |
+| BMV 3 Serious | road | 117 | 5 | 3 | 3 | 3 | 8 |
+| Subaroo WRZ | road | 138 | 6 | 3 | 4 | 4 | 8 |
+| Volvoh V70 Arr | road | 138 | 6 | 3 | 4 | 4 | 8 |
+| Chevvy Shovelle SS 454 | road | 158 | 6 | 3 | 3 | 3 | 7 |
+| Ordi Sport Kwattro S1 | RACE TARGET: Group B, of road Sport quattro (to build) | 321 | 8 | 8 | 8 | 8 | 8 |
+| Formula Won | fixed spec (purpose-built) | 934 | - | - | - | - | - |
+| Naffcar V8 | fixed spec (purpose-built) | 325 | - | - | - | - | - |
+| JCBee Fastrack 8330 | road (commercial: its own ladder) | 23 | 3 | 3 | 3 | 3 | 8 |
+| Minnie Cooped S | road | 88 | 4 | 3 | 4 | 4 | 7 |
+| Lamburghini Hurrikan | road | 289 | 7 | 3 | 5 | 5 | 8 |
+| Nissun Mikra R1 | RACE TARGET: R1 club, of road Micra (to build) | 91 | 5 (owner: club 5-6, blueprinted) | 5 | 6 | 6 | 8 |
+| Pugoat 306 Maxxi | RACE TARGET: F2 kit car, of road 306 GTI-6 (to build) | 217 | 7 | 7 | 8 | 7 | 8 |
+| Fjord Fiester RX | RACE TARGET: RX Supercar, of Fjord Fiester (in the roster) | 349 | 8 | 8 | 8 | 8 | 8 |
+| BriSKA F2 Stocker | fixed spec (purpose-built) | 120 | - | - | - | - | - |
+| Autograss Special | fixed spec (purpose-built) | 343 | - | - | - | - | - |
+| Nissun Sylvya S13 D | RACE TARGET: Pro drift, of road Silvia S13 (to build) | 364 | 8 | 6 | 7 | 7 | 8 |
+| Formula Too | fixed spec (purpose-built) | 613 | - | - | - | - | - |
+| Porch 911 GT3 Arr | RACE TARGET: GT3, of road 911 GT3 (to build) | 333 | 8 | 8 | 8 | 8 | 8 |
+| Caterpillar Seven | road | 280 | 7 | 4 | 5 | 5 | 8 |
+| Fjord Transfit MWB | road (commercial: its own ladder) | 54 | 3 | 3 | 3 | 3 | 8 |
+| Fjord Effing-150 Trophy Truck | fixed spec (purpose-built) | 250 | - | - | - | - | - |
+| Honder Civvic Type Arr BTCC | RACE TARGET: BTCC, of Honder Civvic Type Arr (in the roster) | 204 | 7 | 8 | 8 | 8 | 8 |
+| Lend Rover Defunder 110 | road | 51 | 3 | 2 | 3 | 3 | 8 |
+| Fjord Focust ST | road | 150 | 6 | 3 | 4 | 4 | 8 |
+| Renolt Cleo Cup | RACE TARGET: Cleo Cup, of Renolt Cleo RS 200 (in the roster) | 133 | 6 | 6 | 7 | 7 | 8 |
+| Renolt Cleo RS 200 | road | 122 | 5 | 3 | 4 | 4 | 8 |
+| Fjord Transfit LWB | road (commercial: its own ladder) | 47 | 3 | 3 | 3 | 3 | 8 |
+| Fjord Transfit SWB | road (commercial: its own ladder) | 54 | 3 | 3 | 3 | 3 | 8 |
+| Toyoter TS010 | fixed spec (purpose-built) | 540 | - | - | - | - | - |
+| AEC Routemonster | road (commercial: its own ladder) | 12 | 3 | 3 | 3 | 3 | 7 |
+| Citrone Saxo Max | RACE TARGET: Kit car / S1600, of Citrone Saxo VTR (in the roster) | 165 | 7 | 7 | 7 | 7 | 8 |
+| Strange Rover | road | 86 | 4 | 2 | 3 | 3 | 8 |
+| Citrone Saxo VTR | road | 79 | 4 | 3 | 4 | 4 | 8 |
+| Teslur Model Why | road | 176 | 7 | 3 | 3 | 3 | 8 |
+| BMV M4 GT3 | RACE TARGET: GT3, of road M4 (to build) | 341 | 8 | 8 | 8 | 8 | 8 |
+| Toyoter Corolla BTCC | RACE TARGET: BTCC, of road Corolla (to build) | 204 | 7 | 8 | 8 | 8 | 8 |
+| Rebelion R13 | fixed spec (purpose-built) | 551 | - | - | - | - | - |
+| Seat Ibeefa | road | 62 | 3 | 3 | 3 | 3 | 8 |
+| Ordi A4 Avant | road | 66 | 3 | 3 | 3 | 3 | 8 |
+| Fjord Transfit Custom | road (commercial: its own ladder) | 56 | 3 | 3 | 3 | 3 | 8 |
+| BMV E36 Peak | fixed spec (purpose-built) | 583 | - | - | - | - | - |
+| Skool Bus | road (commercial: its own ladder) | 17 | 3 | 3 | 3 | 3 | 8 |
+| Scanyah R-Series | road (commercial: its own ladder) | 41 | 3 | 3 | 3 | 3 | 8 |
+| Fjord Fiester | road | 57 | 3 | 3 | 3 | 3 | 8 |
+| Vaxhaul Coarsa | road | 55 | 3 | 3 | 3 | 3 | 8 |
+| Folksvagon Pollo | road | 42 | 3 | 3 | 3 | 3 | 8 |
+| Vaxhaul Ashtray | road | 65 | 3 | 3 | 3 | 3 | 8 |
+| Nissun Cashcow | road | 57 | 3 | 3 | 3 | 3 | 8 |
+| Toyoter Yawris | road | 52 | 3 | 3 | 3 | 3 | 8 |
+| Pugoat 106 | road | 54 | 3 | 4 | 3 | 3 | 7 |
+| Kiya Sportsage | road | 71 | 4 | 3 | 3 | 3 | 8 |
+| Skode Octayevia | road | 76 | 4 | 4 | 3 | 3 | 8 |
+| Mershady Sprintah | road (commercial: its own ladder) | 46 | 3 | 3 | 3 | 3 | 8 |
+| Madza MX-Fiver | road | 89 | 4 | 4 | 4 | 4 | 7 |
+| BMV Em3 | road | 169 | 7 | 3 | 4 | 4 | 8 |
+| Mitsubushy Lanced Evo VI | road | 154 | 6 | 3 | 4 | 4 | 7 |
+| Honder Civvic Type Arr | road | 177 | 7 | 3 | 4 | 4 | 8 |
+| Toyoter Truenoh AE86 | road | 100 | 5 | 4 | 4 | 4 | 7 |
+| Vaxhaul Novice | road | 91 | 4 | 4 | 4 | 4 | 7 |
+| Folksvagon Gulf GTEye Mk2 | road | 90 | 4 | 4 | 4 | 4 | 7 |
+| Fjord Escourt RS2000 | road | 86 | 4 | 4 | 4 | 4 | 7 |
+| Toyoter Silica GT-Fore | road | 131 | 6 | 3 | 4 | 4 | 7 |
+| Fjord Sierrah RS Cossie | road | 125 | 5 | 3 | 4 | 4 | 7 |
+| Pugoat 205 GTEye | road | 112 | 5 | 4 | 4 | 4 | 7 |
+| Renolt Cinq GT Turbo | road | 102 | 5 | 4 | 4 | 4 | 7 |
+| Fyat Sixcento Kit | RACE TARGET: R1 club, of Fiat Seicento Sporting | 117 | 5 (club 5-6) | 5 | 6 | 6 | 8 |
+| Dyehatsu Sharade GTti | RACE TARGET: R1 club, of Daihatsu Charade GTti | 108 | 5 (club 5-6) | 5 | 6 | 6 | 8 |
+| Vaxhaul Adumb R2 | RACE TARGET: Rally4 / R2, of Vauxhall Adam S | 136 | 6 | 6 | 7 | 6 | 8 |
+| Pugoat 208 Rally4 | RACE TARGET: Rally4 / R2, of Peugeot 208 1.2 130 | 156 | 6 | 6 | 7 | 6 | 8 |
+| Suzooki Swiff S1600 | RACE TARGET: Kit car / S1600, of Suzuki Swift Sport | 160 | 6 | 7 | 7 | 7 | 8 |
+| Fjord Pumah S1600 | RACE TARGET: Kit car / S1600, of Ford Puma 1.7 | 158 | 6 | 7 | 7 | 7 | 8 |
+| Renolt Meggarn Maxi | RACE TARGET: F2 kit car, of Renault Megane Coupe 2.0 | 217 | 7 | 7 | 8 | 7 | 8 |
+| Hiyundai Coupay Kit | RACE TARGET: F2 kit car, of Hyundai Coupe 2.0 | 209 | 7 | 7 | 8 | 7 | 8 |
+| Skode Flabia R5 | RACE TARGET: R5 / Group A 4WD, of Skoda Fabia 1.0 TSI | 230 | 7 | 7 | 8 | 8 | 8 |
+| Lunchia Delta Intergrill | RACE TARGET: R5 / Group A 4WD, of Lancia Delta Integrale road | 229 | 7 | 7 | 8 | 8 | 8 |
+| Lunchia 037 | RACE TARGET: Group B, of Lancia 037 Stradale | 246 | 7 | 8 | 8 | 8 | 8 |
+| Ordi Ess1 RX Kwattro | RACE TARGET: RX Supercar, of Audi S1 | 317 | 8 | 8 | 8 | 8 | 8 |
+| Citrone DeeEss3 RX | RACE TARGET: RX Supercar, of Citroen DS3 Racing | 338 | 8 | 8 | 8 | 8 | 8 |
+| Volvoh See30 RX | RACE TARGET: RX Supercar, of Volvo C30 T5 | 323 | 8 | 8 | 8 | 8 | 8 |
+| Olsbugs RX Lite | fixed spec (purpose-built) | 210 | - | - | - | - | - |
+| Citrone See2 S1600 | RACE TARGET: RX Super 1600, of Citroen C2 VTS | 168 | 7 | 7 | 7 | 7 | 8 |
+| Larder Kalina S1600 | RACE TARGET: RX Super 1600, of Lada Kalina Sport | 140 | 6 | 7 | 7 | 7 | 8 |
+| Fyat Puntoh S1600 | RACE TARGET: RX Super 1600, of Fiat Punto HGT | 158 | 6 | 7 | 7 | 7 | 8 |
+| Volvoh 240 Folkrace | RACE TARGET: Folkrace, of Volvo 240 GL | 74 | (road: capped) | 5 | 4 | 3 | - (not gated) |
+| Sarb 900 Folkrace | RACE TARGET: Folkrace, of Saab 900 2.0i | 87 | (road: capped) | 5 | 4 | 3 | - (not gated) |
+| Volvoh 740 Folkrace | RACE TARGET: Folkrace, of Volvo 740 GL | 73 | (road: capped) | 5 | 4 | 3 | - (not gated) |
+| Citrone Too-See-Vee | road | 36 | 3 | 3 | 3 | 3 | 7 |
+| Fyat 126 | road | 30 | 3 | 3 | 3 | 3 | 7 |
+| Trabunt 601 | road | 31 | 3 | 3 | 3 | 3 | 7 |
+| Fjord Kar | road | 58 | 3 | 3 | 3 | 3 | 7 |
+| Honder Jass | road | 62 | 3 | 3 | 3 | 3 | 8 |
+| Darcia Sandyro | road | 56 | 3 | 4 | 3 | 3 | 8 |
+| Kiya Seed | road | 71 | 4 | 3 | 3 | 3 | 8 |
+| Madza Free | road | 65 | 3 | 3 | 3 | 3 | 8 |
+| Suzooki Capuchino | road | 65 | 3 | 3 | 4 | 4 | 7 |
+| Honder Beet | road | 61 | 3 | 3 | 4 | 4 | 7 |
+| Dyehatsu Copenn | road | 61 | 3 | 3 | 4 | 4 | 8 |
+| Suzooki Jimminy | road | 59 | 3 | 3 | 3 | 3 | 8 |
+| Fiat Seicento Sporting 1.1 (TO BUILD) | road twin of Fyat Sixcento Kit | 50 | 3 | 3 | 3 | 3 | 7 |
+| Daihatsu Charade GTti (TO BUILD) | road twin of Dyehatsu Sharade GTti | 87 | 4 | 4 | 4 | 4 | 7 |
+| Vauxhall Adam S 1.4T (TO BUILD) | road twin of Vaxhaul Adumb R2 | 93 | 4 | 3 | 4 | 4 | 8 |
+| Peugeot 208 1.2 PureTech 130 (TO BUILD) | road twin of Pugoat 208 Rally4 | 83 | 4 | 3 | 3 | 3 | 8 |
+| Suzuki Swift Sport 1.6 (TO BUILD) | road twin of Suzooki Swiff S1600 | 87 | 4 | 3 | 4 | 4 | 8 |
+| Ford Puma 1.7 (TO BUILD) | road twin of Fjord Pumah S1600 | 88 | 4 | 4 | 4 | 4 | 7 |
+| Renault Megane Coupe 2.0 16V (TO BUILD) | road twin of Renolt Meggarn Maxi | 91 | 4 | 3 | 4 | 4 | 7 |
+| Hyundai Coupe 2.0 (TO BUILD) | road twin of Hiyundai Coupay Kit | 84 | 4 | 3 | 4 | 4 | 7 |
+| Skoda Fabia 1.0 TSI 110 (TO BUILD) | road twin of Skode Flabia R5 | 74 | 4 | 3 | 3 | 3 | 8 |
+| Lancia Delta Integrale Evo (TO BUILD) | road twin of Lunchia Delta Intergrill | 118 | 5 | 3 | 4 | 4 | 7 |
+| Lancia 037 Stradale (TO BUILD) | road twin of Lunchia 037 | 129 | 5 | 3 | 4 | 4 | 7 |
+| Audi S1 quattro (TO BUILD) | road twin of Ordi Ess1 RX Kwattro | 127 | 5 | 3 | 4 | 4 | 8 |
+| Citroen DS3 Racing (TO BUILD) | road twin of Citrone DeeEss3 RX | 123 | 5 | 3 | 4 | 4 | 8 |
+| Volvo C30 T5 (TO BUILD) | road twin of Volvoh See30 RX | 121 | 5 | 3 | 3 | 3 | 8 |
+| Citroen C2 VTS 1.6 (TO BUILD) | road twin of Citrone See2 S1600 | 89 | 4 | 3 | 4 | 4 | 8 |
+| Lada Kalina Sport 1.6 (TO BUILD) | road twin of Larder Kalina S1600 | 66 | 3 | 3 | 4 | 4 | 8 |
+| Fiat Punto HGT 1.8 (TO BUILD) | road twin of Fyat Puntoh S1600 | 91 | 4 | 3 | 4 | 4 | 7 |
+| Volvo 240 GL 2.3 (TO BUILD) | road twin of Volvoh 240 Folkrace | 65 | 3 | 3 | 3 | 3 | 7 |
+| Saab 900 2.0i 16v (TO BUILD) | road twin of Sarb 900 Folkrace | 76 | 4 | 3 | 3 | 3 | 7 |
+| Volvo 740 GL 2.3 (TO BUILD) | road twin of Volvoh 740 Folkrace | 64 | 3 | 3 | 3 | 3 | 7 |
