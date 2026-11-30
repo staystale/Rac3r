@@ -25,7 +25,6 @@ export interface Mods {
   power: number; shiftTime: number; inertia: number; gripLat: number; finalDrive: number;
   gripLong: number; brakeTorque: number; mass: number; rigidity: number; topLimit: number;
   faultRate: number; faultSeverity: number; damping: number; damageTaken: number;
-  punctureK: number;
 }
 
 // A surface as the physics reads it (SURFACE_LAB, and the entries built in src/world/surfaces.ts).
@@ -78,7 +77,7 @@ export function defaultMods(): Mods {
     rigidity: 1.0, topLimit: 1.0,   // structure (unused); the speed limiter's (Infinity: off)
     finalDrive: 1.0,   // the final drive's ratio: <1 is taller (geared for more power)
     faultRate: 0, faultSeverity: 0,   // QUALITY's faults a km (0: none), how bad 0-1: faults.ts
-    damping: 1, damageTaken: 1, punctureK: 1,   // SUSPENSION's dampers; BODY's damage, punctures
+    damping: 1, damageTaken: 1,   // SUSPENSION's dampers; BODY's damage
   };
 }
 

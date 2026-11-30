@@ -84,8 +84,8 @@ export interface DamageState {
 /** A car as this file reads and writes it (the tyres' air: physics/tyrepressure.ts). */
 export interface DamageCar extends Partial<DamageState>, PressureCar, Partial<EngineState> {
   vx: number; vy: number; heading: number;
-  // BODY's toughness and puncture chance (?upgrades: carchassis.ts), x what a hit does; 1 as built
-  mods?: { damageTaken?: number; punctureK?: number };
+  // BODY's toughness (?upgrades: carchassis.ts), x the damage a hit does; 1 as built
+  mods?: { damageTaken?: number };
   dmgBill?: number; dmgHits?: number; dmgFlash?: number;
   dmgEvents?: DamageEvent[]; wheelSpawn?: number[]; partLost?: string;
   streamers?: Streamer[] | null; wreck?: CarWreck;
@@ -102,10 +102,10 @@ type DamagedCar = DamageCar & DamageState & PressureState & EngineState;
 /**
  * BODY's multiplier on what a hit does (?upgrades: carchassis.ts), 1 as built.
  * @param car the car
- * @param key the damage it takes, or its tyres' puncture chance
+ * @param key the damage it takes (punctures are QUALITY's alone: not BODY's)
  * @returns the multiplier
  */
-const bodyK = (car: DamageCar, key: 'damageTaken' | 'punctureK'): number =>
+const bodyK = (car: DamageCar, key: 'damageTaken'): number =>
   car.mods?.[key] ?? 1;
 
 /**
@@ -326,7 +326,7 @@ export function hit(
   // a hard hit from the SIDE may trip the car over (roll.ts tripCheck): it is pushed, and rolls,
   // away from the impact - or over toward it when it slid into it
   if (Math.abs(lateral) > 0.6) car._sideKick = sideKick(car, vx0, vy0, lateral, deltaV);
-  hardHitCorners(hurt, amt, weights, endW, rnd, punctureK * bodyK(car, 'punctureK'));
+  hardHitCorners(hurt, amt, weights, endW, rnd, punctureK);
   // the radiator (and the sump) sit behind the front: the harder-hit front corner's share
   crackOnHit(hurt as DamagedCar & EngineCar, amt * Math.max(weights[0], weights[1]) * radiator,
     rnd);

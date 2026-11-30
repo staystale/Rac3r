@@ -6,7 +6,8 @@ AGREED GARAGE; NOTES ONE CAR, MANY SPECS; BRIEF.md section 4, the 10 pips) with 
 
 ## The five stats (agreed, TODO H)
 
-ENGINE (top speed, acceleration, heat / seize resistance), BODY (every damage and puncture chance;
+ENGINE (top speed, acceleration, heat / seize resistance), BODY (every damage - NOT the puncture chance,
+QUALITY's alone: owner 11-30, "only quality should";
 trim colour; WEIGHT - a stripped, lighter shell), DRIVETRAIN (acceleration, shift speed, grinding
 chance), SUSPENSION (usable grip; how much the ground steers you), QUALITY (random faults: punctures,
 leaks, 1-30 s power losses with smoke). Tyre pressure in the garage: DROPPED (owner 11-30: "not
@@ -85,7 +86,7 @@ SUSPENSION and BODY (step 2, built 11-30; carchassis.ts):
 - BODY, TOUGHNESS: each car takes a hit by its own build - the measured 50 km/h wall hit as it was
   for a 1,300 kg car, x (1,300 / its weight)^0.5 (an F1 car 1.28x, a Polo 1.10x, a tractor 0.34x) -
   and a level's shell: x1.25 rusty at 1 ... 1 at 3, a cage from 4 (0.92), 0.66 at 8, 0.58 at 10;
-  the same ratio on its puncture chance - PROPOSED.
+  no effect on the puncture chance (owner 11-30: punctures are QUALITY's alone).
 - Springs: left as built (the race builds run softer on the loose, stiffer on circuits: no one way).
 
 ## Series (owner 11-30: "That's about it")

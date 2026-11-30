@@ -155,7 +155,8 @@ export function showGarage(menu: Menu, back?: () => void) {
   addElement(panel, 'div', 'TEST GARAGE · free to try', 'sub');
   // on a landscape screen the picker's column takes more of the width, so a long car name fits its
   // row (menu/style.ts .garage.widepick)
-  const box = addElement(panel, 'div', '', 'garage widepick');
+  // (?upgrades: landscape lays the stat panels under the car, two columns - menu/style.ts .upgr)
+  const box = addElement(panel, 'div', '', 'garage widepick' + (FIX.upgrades ? ' upgr' : ''));
   const left = addElement(box, 'div', ''), right = addElement(box, 'div', '');
   const lift = trackCanvas(document.createElement('canvas'));
   lift.className = 'lift';

@@ -3,15 +3,14 @@
 // puncture chance, WEIGHT, a cage from 4-6). Each level reaches the physics only through the mods
 // seam (cars.ts Mods): SUSPENSION -> gripLat and gripLong (usable grip) and damping (the dampers,
 // physics/loads.ts: how a bump or kerb unsettles it); BODY -> mass (a stripped shell),
-// damageTaken (TOUGHNESS: a cage, seam welding, a spaceframe; damage.ts) and punctureK. At the
-// car's stock levels every one is 1, except TOUGHNESS: each car takes a hit by its own build
-// (stockToughness), heavier taking less.
+// damageTaken (TOUGHNESS: a cage, seam welding, a spaceframe; damage.ts). Not the puncture chance:
+// punctures are QUALITY's alone (owner 11-30). At the car's stock levels every one is 1, except
+// TOUGHNESS: each car takes a hit by its own build (stockToughness), heavier taking less.
 import { ROSTER, type Mods } from './cars.ts';
 import type { CarLevels } from './carlevels.ts';
 
 /** The mods SUSPENSION and BODY set. */
-export type ChassisMods = Pick<Mods, 'gripLat' | 'gripLong' | 'damping' | 'mass' | 'damageTaken'
-  | 'punctureK'>;
+export type ChassisMods = Pick<Mods, 'gripLat' | 'gripLong' | 'damping' | 'mass' | 'damageTaken'>;
 
 // SUSPENSION'S USABLE GRIP by level (index level - 1): the MEASURED stock grip of the roster's cars
 // at each stock SUSPENSION level (tools/carstats.mjs gripG, the median: 3 0.95 over 34 cars, 4 1.05
@@ -76,7 +75,7 @@ export function chassisMods(carId: string, levels: CarLevels | null,
   stock: CarLevels | null): ChassisMods {
   const toughness = stockToughness(carId);
   if (!levels || !stock) {
-    return { gripLat: 1, gripLong: 1, damping: 1, mass: 1, damageTaken: toughness, punctureK: 1 };
+    return { gripLat: 1, gripLong: 1, damping: 1, mass: 1, damageTaken: toughness };
   }
   const gripRatio = ladderAt(GRIP_BY_LEVEL, stock.suspension, levels.suspension, WORN_GRIP);
   const grip = gripRatio > 1 ? 1 + SUSPENSION_GRIP_SHARE * (gripRatio - 1) : gripRatio;
@@ -87,6 +86,5 @@ export function chassisMods(carId: string, levels: CarLevels | null,
     damping: ladderAt(DAMPING_BY_LEVEL, stock.suspension, levels.suspension, WORN_DAMPING),
     mass: 1 - STRIP_PER_LEVEL * Math.max(0, levels.body - stock.body),
     damageTaken: toughness * bodyRatio,
-    punctureK: bodyRatio,
   };
 }

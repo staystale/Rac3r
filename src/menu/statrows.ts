@@ -19,21 +19,20 @@ import type { Menu } from '../menu.ts';
 export interface StatInfo { stat: StatName; title: string; what: string; isBuilt: boolean;
   icon: string | null }
 
-// ENGINE, DRIVETRAIN, SUSPENSION and BODY's icons: the owner's own art, awaited (owner 11-30: the
-// placeholders "not up to spec") - each a 96 x 96 PNG at assets/upgrades/<stat>.png, as the pit
-// icons (assets/pit), named here when it lands
-const NO_ICON_YET = null;
+// ENGINE, DRIVETRAIN, SUSPENSION and BODY's icons: the owner's own art (owner-art/upgrades, cut to
+// 96 x 96 PNGs by tools/scratch/_upgradeicons.mjs, as the pit icons)
+const ICON_DIR = 'assets/upgrades/';
 
 // in the agreed garage's order; isBuilt: its levels change the car today (docs/specs/upgrades.md)
 export const STATS: StatInfo[] = [
   { stat: 'engine', title: 'ENGINE', what: 'Power: top speed and acceleration.', isBuilt: true,
-    icon: NO_ICON_YET },
+    icon: ICON_DIR + 'engine.png' },
   { stat: 'drivetrain', title: 'DRIVETRAIN', what: 'Quicker gear changes, lighter spinning parts.',
-    isBuilt: true, icon: NO_ICON_YET },
+    isBuilt: true, icon: ICON_DIR + 'drivetrain.png' },
   { stat: 'suspension', title: 'SUSPENSION', what: 'Usable grip; how much bumps steer you.',
-    isBuilt: true, icon: NO_ICON_YET },
+    isBuilt: true, icon: ICON_DIR + 'suspension.png' },
   { stat: 'body', title: 'BODY', what: 'How easily it is hurt, and its weight.', isBuilt: true,
-    icon: NO_ICON_YET },
+    icon: ICON_DIR + 'body.png' },
   // (QUALITY: the pit menu's own REPAIR icon, the spanner and hammer - owner 11-30)
   { stat: 'quality', title: 'QUALITY', what: 'Random faults: leaks, punctures, power losses.',
     isBuilt: FIX.faults, icon: 'assets/pit/repair.png' },
@@ -123,20 +122,19 @@ function suspensionRows(ctx: RowCtx, gripShare: number): StatRow[] {
 }
 
 /**
- * BODY's rows at the levels: TOUGHNESS out of 10 (from the damage a hit does), the WEIGHT (the
- * stock weight x the level's), the PUNCTURE CHANCE as a share of the stock car's.
+ * BODY's rows at the levels: TOUGHNESS out of 10 (from the damage a hit does) and the WEIGHT (the
+ * stock weight x the level's); no puncture chance - punctures are QUALITY's (owner 11-30).
  * @param ctx the car and its levels
  * @returns the rows
  */
 function bodyRows(ctx: RowCtx): StatRow[] {
   const stock = CAR_STATS[ctx.carId] || {}, mods = levelMods(ctx.carId, ctx.levels);
   const toughness = Math.min(SCORE_MAX, Math.max(SCORE_MIN,
-    Math.round(TOUGHNESS_AT_ONE / mods.damageTaken)));
-  return [{ name: 'TOUGHNESS', value: toughness, unit: '', decimals: 0, isScore: true },
+    TOUGHNESS_AT_ONE / mods.damageTaken));
+  // (one decimal: every BODY level's change shows - owner: no dead steps)
+  return [{ name: 'TOUGHNESS', value: toughness, unit: '', decimals: 1, isScore: true },
     { name: 'WEIGHT', value: stock.massKg == null ? null : stock.massKg * mods.mass, unit: 'KG',
-      decimals: 0, isLowerBetter: true },
-    { name: 'PUNCTURE CHANCE', value: 100 * mods.punctureK, unit: '%', decimals: 0,
-      isLowerBetter: true }];
+      decimals: 0, isLowerBetter: true }];
 }
 
 /**
@@ -165,7 +163,7 @@ export function statRows(menu: Menu, carId: string, stat: StatName, levels: CarL
 export function rowText(row: StatRow): string {
   if (row.value == null) return '…';
   if (typeof row.value === 'string') return row.value;
-  if (row.isScore) return row.value.toFixed(0) + '/' + SCORE_MAX;
+  if (row.isScore) return row.value.toFixed(row.decimals) + '/' + SCORE_MAX;
   return row.value.toFixed(row.decimals) + (row.unit ? ' ' + row.unit : '');
 }
 

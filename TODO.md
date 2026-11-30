@@ -662,11 +662,9 @@ Saxo Max first); 5 series gates and AI levels; 6 the road twins of batches 3-4; 
 layout - BUILT 11-30, brought forward (?upgrades; owner: "a sensible blend between pit stop and the
 old ref"): the garage's panel per stat (icon, LV n/10, segmented pips, measured rows, UPGRADE ▸),
 TYRES, the KM/H / MPH chip; the UPGRADE screen's big numbered pips, NOW / LV n / GAIN, TRY LEVEL n
-▶ / ◀ GARAGE; SUSPENSION and BODY live with step 2 (grip, damping, braking; toughness /10, weight,
-puncture chance), QUALITY with ?faults. ICONS (owner 11-30: the placeholders "not up to spec"):
-QUALITY uses the pit's REPAIR icon; AWAITED from the owner - four images, ENGINE, DRIVETRAIN,
-SUSPENSION and BODY, each converted to a 96 x 96 PNG at assets/upgrades/<stat>.png (as the pit icons
-from owner-art/pitstop) and named in menu/statrows.ts STATS; until then their slots stay empty. Story's prices, BUY and the repair bill with Story.
+▶ / ◀ GARAGE; SUSPENSION and BODY live with step 2 (grip, damping, braking; toughness /10 to one
+decimal, weight), QUALITY with ?faults; in landscape the stat panels under the car, two columns. ICONS: ENGINE, DRIVETRAIN, SUSPENSION and BODY the owner's
+own (owner-art/upgrades, assets/upgrades), QUALITY the pit's REPAIR icon. Story's prices, BUY and the repair bill with Story.
 STEP 0, MEASURED (11-30; node, the game's own step order with damage, an 8-car AI field, 10 min):
 faults today come only from crashes - per car per race on Thruston (hatches), Castle Kum (saloons),
 the Grass Track (106s): no puncture, leak or seize; on Knobhill (WRZs) water leak 0.13, seize 0.13,
@@ -720,8 +718,9 @@ STEP 2, SUSPENSION AND BODY, BUILT (owner 11-30: "we need all of the stats we ag
 ?upgrades; carchassis.ts, ENGINE.md "Upgrade levels"): SUSPENSION -> gripLat / gripLong (usable grip: a
 ladder from the measured stock grip by SUSPENSION level, half its gain the suspension's) and a new
 mods.damping (the dampers, physics/loads.ts); BODY -> mass (1.5 % stripped a level), a new
-mods.damageTaken (TOUGHNESS: each car by its own weight, x its shell's level; damage.ts hit and roll)
-and mods.punctureK (the hit's puncture chance). The AI take hits by their own build too. MEASURED
+mods.damageTaken (TOUGHNESS: each car by its own weight, x its shell's level; damage.ts hit and roll);
+its mods.punctureK REMOVED (owner 11-30: "make sure we don't have both quality and body affecting
+puncture chance, only quality should"). The AI take hits by their own build too. MEASURED
 (SUSPENSION and BODY at level 1 / stock / 8 / 10; grip G by carstats, the 50 km/h wall hit's damage;
 it was 1.78 for every car): Pollo grip 0.92 / 0.99 / 1.21 / 1.25, 1067 / 1067 / 987 / 955 kg, damage
 2.46 / 1.97 / 1.30 / 1.14; Saxo VTR 1.03 / 1.12 / 1.28 / 1.31 G, damage 2.65 / 2.12 / 1.40 / 1.23; BMV

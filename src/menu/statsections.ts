@@ -115,7 +115,7 @@ function addUnitsChip(menu: Menu, parent: HTMLElement, repaint: () => void) {
   const units = menu.api.units;
   if (!units) return;
   const chip = addElement(parent, 'div', '', 'row');
-  chip.style.cssText = 'gap:0;justify-content:flex-end';
+  chip.style.cssText = 'gap:0;justify-content:flex-end;grid-column:1 / -1';
   for (const [label, isMph] of [['KM/H', false], ['MPH', true]] as [string, boolean][]) {
     const button = addButton(menu, chip, label, () => {
       units.setMph(isMph);
@@ -139,14 +139,15 @@ function addUnitsChip(menu: Menu, parent: HTMLElement, repaint: () => void) {
 export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
   taps: { open: (stat: StatName) => void; openTyres: () => void; repaint: () => void }) {
   parent.innerHTML = '';
-  parent.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+  parent.className = 'statgrid';
   addUnitsChip(menu, parent, taps.repaint);
   const ctx = { menu, carId, open: taps.open, onReady: taps.repaint };
   for (const info of STATS) addStatSection(ctx, parent, info);
   const car = ROSTER.find((row) => row.id === carId)!;
   const tyre = fittedTyre(car, (menu.profile.tyres || {})[carId]),
     brand = TYRE_BRANDS.find((entry) => entry.id === tyre.brand)!;
-  const { text, control } = addIconRow(parent, 'assets/pit/tyre.png', 'TYRES', false);
+  const tyres = addIconRow(parent, 'assets/pit/tyre.png', 'TYRES', false), text = tyres.text;
+  const control = tyres.control;
   addElement(text, 'div', `<span style="color:${MENU_COL.dim}">FITTED</span> `
     + `<b style="color:${brand.col};font-weight:400">${brand.name} · `
     + `${tyre.name.toUpperCase()}</b>`,

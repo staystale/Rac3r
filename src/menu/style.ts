@@ -87,6 +87,12 @@ min-width: 0; }
 its row (the trophy truck's wrapped to three lines and pushed its count out of sight) */ \
 @media (orientation: landscape) { #menu .garage.widepick > :first-child { flex: 2.4 1 360px; } \
 #menu .garage.widepick > :last-child { flex: 1 1 200px; } }
+/* ?upgrades (menu/statsections.ts): the stat panels a column in portrait; in landscape under the \
+car at the full width, two columns (no dead space as they scroll, no wrapped headers) */ \
+#menu .statgrid { display: flex; flex-direction: column; gap: 8px; } \
+@media (orientation: landscape) { #menu .garage.upgr > :last-child { flex: 1 1 100%; } \
+#menu .garage.upgr .statgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); \
+gap: 8px; } }
 #menu .test { background: #17191e; border: 2px solid #000; box-shadow: inset 0 0 0 2px #2a2d36; \
 padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
 #menu .test .nm { font-size: 13px; color: #4cc2a0; } #menu .test .nm span { font-size: 9px; \
