@@ -14,6 +14,9 @@ export type StatName = 'engine' | 'body' | 'suspension' | 'drivetrain' | 'qualit
 export const STAT_NAMES: StatName[] = ['engine', 'body', 'suspension', 'drivetrain', 'quality'];
 /** A car's level on each stat, 1-10. */
 export type CarLevels = Record<StatName, number>;
+/** An engine's kind, as a tuner sees it. */
+type EngineKind = 'na' | 'turbo' | 'diesel' | 'heavy' | 'ev';
+
 /** The lowest and highest level. */
 export const LEVEL_MIN = 1, LEVEL_MAX = 10;
 
@@ -65,12 +68,65 @@ const RACE_BUILDS: Record<string, string> = {
   'civvic-fk8': 'civvic-btcc',
 };
 
-// ENGINE: the power to weight each level stands for, kW/t (the middle of the ladder's bands:
-// 3 under 70, 4 70-95, 5 95-130, 6 130-165, 7 165-250, 8 250-370); above 8 the headroom, each
-// level HEADROOM_SHARE of the 7 -> 8 step (a little gentler, as agreed)
-const ENGINE_KW_PER_TONNE = [55, 82, 112, 147, 205, 310];
-const LADDER_FROM = 3, PRO_LEVEL = 8;
-export const HEADROOM_SHARE = 0.8;
+// THE ENGINES, [litres, kind] (the real car's; a supercharger counts as a turbo; an electric
+// car has no litres): what ENGINE's level 8 is worked out from
+const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> = {
+  'hatch-fwd': [2, 'turbo'], 'hatch-rwd': [3, 'turbo'], 'saloon-rwd': [3, 'na'],
+  'wrz-awd': [2.5, 'turbo'], 'estate-4x4': [2.5, 'turbo'], 'muscle-rwd': [7.4, 'na'],
+  'rally-4x4': [2.1, 'turbo'], 'tractor': [8.3, 'diesel'], 'mini-fwd': [1.3, 'na'],
+  'lambo-awd': [5.2, 'na'], 'mikra-r1': [1, 'turbo'], 'kit-2l': [2, 'na'],
+  'rx-super': [2, 'turbo'], 'drift-s13': [2, 'turbo'], 'porch-gt3r': [4.2, 'na'],
+  'seven-420r': [2, 'na'], 'transfit-van': [2, 'diesel'], 'civvic-btcc': [2, 'turbo'],
+  'defunder-110': [2.2, 'diesel'], 'focust-st': [2.3, 'turbo'], 'cleo-cup': [2, 'na'],
+  'cleo-rs200': [2, 'na'], 'transfit-lwb': [2, 'diesel'], 'transfit-swb': [2.2, 'diesel'],
+  'routemonster': [9.6, 'diesel'], 'saxo-kit': [1.6, 'na'], 'strange-l322': [4.4, 'na'],
+  'saxo-vtr': [1.6, 'na'], 'tesla-m3': [0, 'ev'], 'bmv-m4gt3': [3, 'turbo'],
+  'toyoter-corolla': [2, 'turbo'], 'seat-ibiza': [1.4, 'na'], 'ordi-a4': [2, 'diesel'],
+  'transfit-custom': [2, 'diesel'], 'skool-bus': [6.7, 'diesel'], 'scanyah-r450': [12.7, 'diesel'],
+  'fiester-mk7': [1.25, 'na'], 'coarsa-c': [1.2, 'na'], 'pollo-6r': [1.2, 'na'],
+  'ashtray-j': [1.6, 'na'], 'cashcow-j11': [1.5, 'diesel'], 'yawris-xp90': [1, 'na'],
+  'pugoat-106': [1.1, 'na'], 'sportsage-ql': [1.6, 'na'], 'octayevia-mk3': [1.6, 'diesel'],
+  'sprintah-w906': [2.1, 'diesel'], 'mxfiver-na': [1.6, 'na'], 'em3-e46': [3.2, 'na'],
+  'lanced-evo6': [2, 'turbo'], 'civvic-fk8': [2, 'turbo'], 'truenoh-ae86': [1.6, 'na'],
+  'novice-gte': [1.6, 'na'], 'gulf-mk2': [1.8, 'na'], 'escourt-rs2000': [2, 'na'],
+  'silica-st205': [2, 'turbo'], 'sierrah-cossie': [2, 'turbo'], 'pugoat-205': [1.9, 'na'],
+  'cinq-gtturbo': [1.4, 'turbo'], 'sixcento-kit': [1.1, 'na'], 'sharade-gtti': [1, 'turbo'],
+  'adumb-r2': [1.6, 'na'], 'pugoat-208r4': [1.2, 'turbo'], 'swiff-s1600': [1.6, 'na'],
+  'pumah-s1600': [1.6, 'na'], 'meggarn-maxi': [2, 'na'], 'coupay-kit': [2, 'na'],
+  'flabia-r5': [1.6, 'turbo'], 'delta-integrale': [2, 'turbo'], 'lunchia-037': [2.1, 'turbo'],
+  'ordi-s1rx': [2, 'turbo'], 'citrone-ds3rx': [2, 'turbo'], 'volvoh-c30rx': [2, 'turbo'],
+  'citrone-c2s16': [1.6, 'na'], 'larder-kalina': [1.6, 'na'], 'fyat-puntos16': [1.6, 'na'],
+  'volvoh-240folk': [2.3, 'na'], 'sarb-900folk': [2, 'na'], 'volvoh-740folk': [2.3, 'na'],
+  'citrone-2cv': [0.6, 'na'], 'fyat-126': [0.65, 'na'], 'trabunt-601': [0.6, 'na'],
+  'fjord-kar': [1.3, 'na'], 'honder-jass': [1.4, 'na'], 'darcia-sandyro': [1.4, 'na'],
+  'kiya-seed': [1.6, 'na'], 'madza-free': [1.6, 'na'], 'suzooki-capuchino': [0.66, 'turbo'],
+  'honder-beet': [0.66, 'na'], 'dyehatsu-copenn': [0.66, 'turbo'], 'suzooki-jimminy': [1.3, 'na'],
+};
+
+// ENGINE: LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its engine well tuned: its power x the tuner's
+// gain for that kind of engine (TUNE_GAIN), held under what that kind reaches per litre when well
+// tuned (PEAK_KW_PER_LITRE), never below its stock (a race engine already at its peak stays
+// there) nor below its race build's power. Levels 9-10 are an engine swap's headroom, gently
+// capped (SWAP_HEADROOM x the level-8 power). Between stock and 8 the power climbs in equal
+// steps (x the same each level), through the race build's own power at its level where it has one.
+// GAIN: the share a well-tuned engine of that kind makes over stock (cams, intake and exhaust and a
+// map for a petrol engine; a bigger turbo and a map for a turbo; a remap and a turbo for a diesel;
+// software for an electric car; the heavy diesels of buses, lorries and tractors a remap)
+const TUNE_GAIN: Record<EngineKind, number> = {
+  na: 1.3, turbo: 1.6, diesel: 1.4, heavy: 1.3, ev: 1.2,
+};
+// kW a litre a well-tuned engine of that kind reaches (the race NA four ~105, a tuned 2.0 turbo
+// ~300 kW, a tuned 2.0 TDI ~170 kW, a lorry's 16 L ~550 kW); none for an electric motor
+const PEAK_KW_PER_LITRE: Record<EngineKind, number> = {
+  na: 110, turbo: 150, diesel: 85, heavy: 45, ev: Infinity,
+};
+// levels 9 and 10: x the level-8 power (an engine swap, gently capped)
+export const SWAP_HEADROOM = [1.1, 1.2];
+const PEAK_LEVEL = 8;
+// the everyday level the DRIVETRAIN ladder is measured against
+const LADDER_FROM = 3;
+// litres: a diesel this big or bigger is a heavy diesel (a bus's, a lorry's, a tractor's)
+const HEAVY_DIESEL_L = 5;
 // the share of its power a worn engine keeps at level 1 (a banger: a little slower; between
 // level 1 and the car's stock, in steps)
 const WORN_POWER = 0.8;
@@ -110,18 +166,6 @@ export function levelsOf(carId: string, saved?: Partial<CarLevels> | null): CarL
 }
 
 /**
- * The ENGINE ladder's power to weight at a level (3 and up), kW/t.
- * @param level the level
- * @returns kW/t
- */
-function ladderKwPerTonne(level: number): number {
-  if (level <= PRO_LEVEL) return ENGINE_KW_PER_TONNE[Math.max(LADDER_FROM, level) - LADDER_FROM];
-  const top = ENGINE_KW_PER_TONNE[PRO_LEVEL - LADDER_FROM];
-  const step = top / ENGINE_KW_PER_TONNE[PRO_LEVEL - 1 - LADDER_FROM];
-  return top * step ** (HEADROOM_SHARE * (level - PRO_LEVEL));
-}
-
-/**
  * A stat below its stock: from the worn value at level 1 up to 1 at the stock level.
  * @param level the level
  * @param stock the stock level
@@ -151,22 +195,46 @@ export type LevelMods = Pick<Mods, 'power' | 'topLimit' | 'shiftTime' | 'inertia
 interface EngineAnchor { level: number; ratio: number }
 
 /**
- * ENGINE: the power multiplier at a level. Below stock the engine is worn; above it the car climbs
- * the ladder (its race build's own power at that build's level where it has one), the headroom
- * above level 8 a little gentler.
+ * ENGINE: the power multiplier at a level. Below stock the engine is worn; from stock to 8 it
+ * climbs in equal steps to the car's own peak (through its race build's power at its level, if
+ * any); 9-10 the swap headroom.
  * @param stock the car's stock ENGINE level
  * @param level the level
- * @param anchor its race build, if any (a level above stock)
+ * @param peak the level-8 power over stock
+ * @param anchor its race build, if any (a level above stock, at most 8)
  * @returns the multiplier (1 at stock)
  */
-export function enginePowerAt(stock: number, level: number, anchor?: EngineAnchor | null): number {
+export function enginePowerAt(stock: number, level: number, peak: number,
+  anchor?: EngineAnchor | null): number {
   if (level === stock) return 1;
   if (level < stock) return wornShare(level, stock, WORN_POWER);
-  if (anchor && anchor.level > stock) {
-    if (level <= anchor.level) return anchor.ratio ** ((level - stock) / (anchor.level - stock));
-    return anchor.ratio * ladderKwPerTonne(level) / ladderKwPerTonne(anchor.level);
+  const top = level > PEAK_LEVEL ? SWAP_HEADROOM[level - PEAK_LEVEL - 1] : 1;
+  const climbTo = Math.min(level, PEAK_LEVEL);
+  if (stock >= PEAK_LEVEL) return top;
+  if (anchor && anchor.level > stock && anchor.level < PEAK_LEVEL && climbTo <= anchor.level) {
+    return anchor.ratio ** ((climbTo - stock) / (anchor.level - stock));
   }
-  return ladderKwPerTonne(level) / ladderKwPerTonne(stock);
+  const from = anchor && anchor.level > stock && anchor.level < PEAK_LEVEL ? anchor : null;
+  const base = from ? from.ratio : 1, baseLevel = from ? from.level : stock;
+  return base * (peak / base) ** ((climbTo - baseLevel) / (PEAK_LEVEL - baseLevel)) * top;
+}
+
+/**
+ * A car's own realistic peak power (its level 8) over its stock: its engine well tuned, held under
+ * its kind's peak per litre, never below stock or its race build's power.
+ * @param carId the roster id
+ * @param anchor its race build, if any
+ * @returns the multiplier at level 8
+ */
+export function peakPower(carId: string, anchor?: EngineAnchor | null): number {
+  const spec = ENGINE_SPECS[carId], curve = ROSTER.find((row) => row.id === carId)?.curve;
+  if (!spec || !curve) return 1;
+  const [litres, fuel] = spec;
+  const kind: EngineKind = fuel === 'diesel' && litres >= HEAVY_DIESEL_L ? 'heavy' : fuel;
+  const stockKw = peakPowerKw(curve);
+  const ceilingKw = litres > 0 ? litres * PEAK_KW_PER_LITRE[kind] : Infinity;
+  const tuned = Math.min(stockKw * TUNE_GAIN[kind], ceilingKw) / stockKw;
+  return Math.max(1, tuned, anchor ? anchor.ratio : 1);
 }
 
 /**
@@ -207,7 +275,8 @@ function engineAnchor(carId: string): EngineAnchor | null {
 export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
   const base = String(carId).split('#')[0], stock = stockLevels(base);
   if (!levels || !stock) return { power: 1, topLimit: 1, shiftTime: 1, inertia: 1, finalDrive: 1 };
-  const power = enginePowerAt(stock.engine, levels.engine, engineAnchor(base));
+  const anchor = engineAnchor(base);
+  const power = enginePowerAt(stock.engine, levels.engine, peakPower(base, anchor), anchor);
   return {
     power,
     topLimit: levels.engine > stock.engine ? Infinity : 1,

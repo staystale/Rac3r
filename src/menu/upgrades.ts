@@ -8,8 +8,11 @@ import { ROSTER } from '../cars.ts';
 import { makeCar } from '../vehicle.ts';
 import { LIMITERS } from '../physics/limiter.ts';
 import {
-  levelsOf, levelMods, peakPowerKw, LEVEL_MIN, LEVEL_MAX, type CarLevels, type StatName,
+  levelsOf, levelMods, peakPowerKw, stockLevels, LEVEL_MIN, LEVEL_MAX, STAT_NAMES,
+  type CarLevels, type StatName,
 } from '../carlevels.ts';
+import { measureLaunch, type LaunchFigures } from '../carmeasure.ts';
+import { FIX } from '../core/fixes.ts';
 import { saveProfile } from './profile.ts';
 import { addPane, addButton, addElement, addStepRow } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
@@ -97,6 +100,51 @@ function addSection(menu: Menu, parent: HTMLElement, section: Section,
     effect.innerHTML = effectLine(state.carId, section.stat, state.levels, state.stock);
   };
   paint();
+}
+
+// the garage's figures for a car at its levels, measured once (key: the car and its levels);
+// 'pending' while its run goes
+const FIGURES = new Map<string, LaunchFigures | 'pending'>();
+
+/**
+ * Runs a measurement a slice at a time, between frames, so the menu never stalls.
+ * @param run the measurement
+ * @param done called with its figures
+ */
+function runSliced(run: Generator<void, LaunchFigures>, done: (figures: LaunchFigures) => void) {
+  const slice = () => {
+    const next = run.next();
+    if (next.done) done(next.value);
+    else setTimeout(slice, 0);
+  };
+  setTimeout(slice, 0);
+}
+
+/**
+ * The garage's top speed and 0-100 for a car AT ITS LEVELS (?upgrades): measured by driving it
+ * (carmeasure.ts, as tools/carstats.mjs measures the stock ones). Nothing at stock (the garage's
+ * saved figures stand); nothing yet while the run goes (onReady repaints when it is done).
+ * @param saved the profile's saved levels
+ * @param carId the car
+ * @param onReady called once its figures are measured
+ * @returns the figures, or nothing to change
+ */
+export function levelFigures(saved: Record<string, Partial<CarLevels>> | undefined, carId: string,
+  onReady: () => void): Partial<LaunchFigures> {
+  const stock = stockLevels(carId), levels = levelsOf(carId, (saved || {})[carId]);
+  if (!FIX.upgrades || !stock || !levels) return {};
+  if (STAT_NAMES.every((stat) => levels[stat] === stock[stat])) return {};
+  const key = carId + ':' + STAT_NAMES.map((stat) => levels[stat]).join(',');
+  const known = FIGURES.get(key);
+  if (known && known !== 'pending') return known;
+  if (!known) {
+    FIGURES.set(key, 'pending');
+    runSliced(measureLaunch(carId, levelMods(carId, levels)), (figures) => {
+      FIGURES.set(key, figures);
+      onReady();
+    });
+  }
+  return { topKph: undefined, zeroTo100: undefined };
 }
 
 /**

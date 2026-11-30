@@ -1,0 +1,81 @@
+// carmeasure.ts - A CAR'S TOP SPEED AND 0-100, MEASURED by driving it (the garage's figures for a
+// car at its upgrade levels, ?upgrades; tools/carstats.mjs measures every car with the same steps,
+// so the two agree). On race tarmac, warm tyres: flat out for FLAT_OUT_S from rest (the top speed
+// and a first 0-100), then the BEST LAUNCH - feathered (throttle 0.9 .. 0.6 until
+// FEATHER_UNTIL_MS, then flat out), as the period road tests drove. A generator: it yields every
+// STEPS_PER_YIELD steps, so the garage can run it a slice at a time and the menu never stalls.
+import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from './vehicle.ts';
+import { SURFACES } from './world/surfaces.ts';
+import type { Mods, Surface } from './cars.ts';
+
+/** What a run measures: km/h, and s to 100 km/h (null: never got there). */
+export interface LaunchFigures { topKph: number; zeroTo100: number | null }
+
+// s: the flat-out run (long enough for the slowest road car to top out) and a launch's limit
+const FLAT_OUT_S = 60, LAUNCH_S = 30;
+// C: the tyres warm, as a road test drives them
+const TYRE_WARM_C = 85;
+// m/s: 100 km/h; the launch is feathered until this speed
+const KPH_100_MS = 27.78, FEATHER_UNTIL_MS = 15;
+// the throttle caps a launch is tried at
+const LAUNCH_CAPS = [0.9, 0.8, 0.7, 0.6];
+// steps between yields (5 s of driving)
+const STEPS_PER_YIELD = 600;
+const KPH_PER_MS = 3.6;
+// the ground it is measured on (the world's surface, as the car's step reads it)
+const RACE_TARMAC = SURFACES.racetarmac as unknown as Surface;
+
+/**
+ * Measures a car's top speed and best 0-100, a slice at a time.
+ * @param carId the roster id
+ * @param mods mods over its defaults (its upgrade levels'), if any
+ * @yields every STEPS_PER_YIELD physics steps
+ * @returns the figures
+ */
+export function* measureLaunch(carId: string,
+  mods?: Partial<Mods>): Generator<void, LaunchFigures> {
+  const ready = () => {
+    const car = makeCar(carId);
+    if (mods) Object.assign(car.mods, mods);
+    reset(car, 0, 0, 0);
+    car.tyreT = [TYRE_WARM_C, TYRE_WARM_C, TYRE_WARM_C, TYRE_WARM_C];
+    return car;
+  };
+  let steps = 0, best: number | null = null, topMs = 0;
+  const flat = ready();
+  for (let time = 0; time < FLAT_OUT_S; time += PHYSICS_STEP_SECONDS) {
+    flat.surface = RACE_TARMAC;
+    step(flat, { steer: 0, throttle: 1, brake: 0, handbrake: 0 }, PHYSICS_STEP_SECONDS);
+    topMs = Math.max(topMs, flat.t.vLong);
+    if (best === null && flat.t.vLong >= KPH_100_MS) best = time;
+    if (++steps % STEPS_PER_YIELD === 0) yield;
+  }
+  for (const cap of LAUNCH_CAPS) {
+    const launch = ready();
+    for (let time = 0; time < LAUNCH_S; time += PHYSICS_STEP_SECONDS) {
+      launch.surface = RACE_TARMAC;
+      step(launch, { steer: 0, throttle: launch.t.vLong < FEATHER_UNTIL_MS ? cap : 1, brake: 0,
+        handbrake: 0 }, PHYSICS_STEP_SECONDS);
+      if (launch.t.vLong >= KPH_100_MS) {
+        if (best === null || time < best) best = time;
+        break;
+      }
+      if (++steps % STEPS_PER_YIELD === 0) yield;
+    }
+  }
+  return { topKph: Math.round(topMs * KPH_PER_MS),
+    zeroTo100: best === null ? null : +best.toFixed(1) };
+}
+
+/**
+ * The same measurement in one go (the tools).
+ * @param carId the roster id
+ * @param mods mods over its defaults, if any
+ * @returns the figures
+ */
+export function measureLaunchNow(carId: string, mods?: Partial<Mods>): LaunchFigures {
+  const run = measureLaunch(carId, mods);
+  let next = run.next();
+  while (!next.done) next = run.next();
+  return next.value;
+}

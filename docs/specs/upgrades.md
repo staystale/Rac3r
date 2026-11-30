@@ -42,16 +42,31 @@ E36 Peak; Hoonigan's 911 later ("only sold in that state").
 
 ## How a level sets the car
 
+ENGINE (owner 11-30: "the 8-10 engine stat is like an engine swap so it could in theory work but
+just gently cap them is probs best"):
+- Level 1 to stock: worn, 0.8 of the power at level 1 (kept as it was: the 1-2 banger band).
+- LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK: its own engine well tuned - its power x the gain a tuner
+  gets from that kind of engine (naturally aspirated x1.3, turbo x1.6, diesel x1.4, a bus's,
+  lorry's or tractor's heavy diesel x1.3, electric x1.2), held under what that kind reaches per litre
+  well tuned (110, 150, 85 and 45 kW a litre), never below stock or the car's race build's power.
+- Stock to 8: equal steps (x the same each level), through the race build's power at its level
+  where it has one (the Saxo VTR reaches the Saxo Max's 157 kW at 7).
+- 9-10: an engine swap's headroom, gently capped: x1.1 and x1.2 of the level-8 power. Vans, buses,
+  lorries and the tractor the same.
+- The final drive is geared for the power (x power^(-1/3)), so a stronger engine is not stopped at
+  its redline in top gear.
+
 ```ts
-// a stat's value through its anchors: worn at 1, the road car at its stock level, its race build
-// at that build's level; past the last anchor each level a little gentler (HEADROOM_SHARE, tunable)
-mods.power = statValue(levels.engine, [[1, WORN], [stock, 1], [raceLevel, racePower / roadPower]]);
+// level 8: the car's own engine well tuned; 9-10 the swap headroom, gently capped
+const peak = Math.max(1, Math.min(stockKw * TUNE_GAIN[kind], litres * PEAK_KW_PER_LITRE[kind])
+  / stockKw, raceBuildRatio);
+mods.power = level <= 8 ? peak ** ((level - stock) / (8 - stock)) : peak * SWAP_HEADROOM[level - 9];
 ```
 
-Where a car has no race build, the levels above its stock follow the ENGINE ladder (each level the
-step in power to weight between the ladder's bands). The parts that are not multipliers (the race
-engine's rev range, the race gearbox, 4WD, wings) come from the race build's row at its level
-(BRIEF: "Pip 10 (Level Up) ... unlocks higher max revs, gear ratios").
+DRIVETRAIN: the gear change and the drivetrain's inertia step with the level (a sequential race box
+at 8), worn below stock. The parts that are not multipliers (the race engine's rev range, the race
+gearbox, 4WD, wings) come from the race build's row at its level (BRIEF: "Pip 10 (Level Up) ...
+unlocks higher max revs, gear ratios").
 
 ## Series (owner 11-30: "That's about it")
 
@@ -63,9 +78,12 @@ between a series' bottom and top limits (agreed).
 
 ## Faults and costs (owner 11-30)
 
-- A banger (QUALITY 1-2) gets about 5-10 faults in a normal race ("not 20 times a race, just 5-10"),
-  falling steeply with QUALITY, so a stock road car (QUALITY 7-8) has very few. Faults are never
-  overwhelming.
+- A banger gets a few faults in a normal race, falling steeply with QUALITY, so a stock road car
+  (QUALITY 7-8) has very few; never overwhelming (11-30: first "5-10", then "too harsh": QUALITY 1
+  about 3 a race, 5 and above 0.3 or better).
+- PROPOSED, AWAITING THE OWNER'S OK (owner 11-30: the first curve was too harsh - QUALITY 1 about 3
+  a race, 5 and above 0.3 or better): faults in a normal race by QUALITY 1-10 - 3, 2, 1.2, 0.6, 0.3,
+  0.2, 0.1, 0.05, 0.03, 0.02.
 - A RESET mid race fixes the car's active faults.
 - Fixing a banger is cheaper than fixing a fancy road car. A race car's body panels are cheap; its
   performance suspension, brakes and engine are costly to damage. Costs and stats vary logically.

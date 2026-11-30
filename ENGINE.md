@@ -656,11 +656,14 @@ QUALITY, each a level 1-10; its STOCK level on each (`STOCK_LEVELS`) is the car 
 drives it, so every multiplier is exactly 1 there. Step 1 (built) carries ENGINE and DRIVETRAIN onto
 the mods seam (`levelMods`), nothing else:
 - ENGINE -> `mods.power`: below stock the engine is worn (level 1 keeps `WORN_POWER` of it,
-  stepping up to 1 at stock); above stock it climbs the ladder's power to weight
-  (`ENGINE_KW_PER_TONNE`, the bands' middles; past level 8 each level `HEADROOM_SHARE` of the
-  7 -> 8 step). A road car with its race build in the roster (`RACE_BUILDS`: Saxo VTR -> Saxo Max,
-  Cleo RS 200 -> Cleo Cup, Fiester -> Fiester RX) reaches the build's own peak power at the build's
-  ENGINE level. Above stock `mods.topLimit` is Infinity: an upgrade takes the maker's limiter off
+  stepping up to 1 at stock). LEVEL 8 is the car's own realistic peak (`peakPower`): its engine
+  well tuned - its power x `TUNE_GAIN` for its kind (`ENGINE_SPECS`: litres and NA / turbo /
+  diesel / electric; a diesel of `HEAVY_DIESEL_L` or more is a bus's, lorry's or tractor's), held
+  under `PEAK_KW_PER_LITRE`, never below stock or its race build's power. Stock to 8 climbs in
+  equal steps (`enginePowerAt`), through a road car's race build in the roster (`RACE_BUILDS`:
+  Saxo VTR -> Saxo Max, Cleo RS 200 -> Cleo Cup, Fiester -> Fiester RX) at the build's level;
+  9-10 are an engine swap's headroom, gently capped (`SWAP_HEADROOM` x the level-8 power). Above
+  stock `mods.topLimit` is Infinity: an upgrade takes the maker's limiter off
   (physics/limiter.ts, which reads Infinity as no limit), and the new `mods.finalDrive` (1 by
   default; physics/powertrain.ts) gears the car for its power: x power^(-1/3), as a top speed held
   by power goes as its cube root, so a stronger engine is not stopped at the redline in top gear.
@@ -671,7 +674,7 @@ to stock, blue above, red short of stock), a ◀ level ▶ row (`addStepRow`, me
 picker's row) and the level's effect against stock (power, the limiter, the gear change); TRY ✓ keeps
 them in `profile.levels[carId]`, the launch passes them (`LaunchOpts.levels`) and
 `launchSession` (game/menuflow.ts) sets the five mods. The AI keep their stock (AI levels: step 5).
-`LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <ids>` measures cars at levels.
+`LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <ids>` measures cars at levels. The garage's top speed and 0-100 for a car away from its stock levels are measured by driving it (`carmeasure.ts` `measureLaunch`, the steps carstats uses, a generator run a slice at a time between frames - menu/upgrades.ts `levelFigures`, cached per car and levels).
 
 ## The car (`vehicle.ts` and `physics/`)
 

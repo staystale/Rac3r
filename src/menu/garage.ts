@@ -22,7 +22,7 @@ import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { TRACTOR_ID, TRAILER_CHOICES } from '../physics/trailer.ts';
 import { FIX } from '../core/fixes.ts';
-import { showUpgrades } from './upgrades.ts';
+import { showUpgrades, levelFigures } from './upgrades.ts';
 import {
   pickerFamily, pickerType, familyTypes, classLine, typeText,
 } from '../carclass.ts';
@@ -153,7 +153,8 @@ export function showGarage(menu: Menu, back?: () => void) {
   const stats = addElement(right, 'div', '', 'stats');
   const showStats = () => {
     const car = ROSTER.find((x) => x.id === garageCarId(menu))!,
-      spec: Partial<CarStat> = CAR_STATS[car.id] || {};
+      spec: Partial<CarStat> = { ...CAR_STATS[car.id],
+        ...levelFigures(menu.profile.levels, car.id, showStats) };
     drawLift(lift, menu.api.carSprite(car.id, (menu.profile.livery || {})[car.id]));
     const aids = spec.aids ? [spec.aids.abs && 'ABS', spec.aids.tcs
       && 'TCS'].filter(Boolean).join(' + ') || 'NONE' : 'NONE';

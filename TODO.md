@@ -606,8 +606,8 @@ cage), SUSPENSION 3-5 and DRIVETRAIN 3-5 (sporty higher); rally / RX builds QUAL
 stat, repairable to stock. SERIES gate on BODY (a cage minimum 4-6, a weight / spec maximum) and an
 ENGINE range; SUSPENSION / DRIVETRAIN loosely if at all; QUALITY never. The rally / RX builds become
 their road cars' level targets; purpose-built cars stay fixed spec.
-FAULTS AND COSTS (owner 11-30): a banger (QUALITY 1-2) about 5-10 faults in a normal race ("not 20
-times a race, just 5-10"), falling steeply with QUALITY, a stock road car (7-8) very few - never
+FAULTS AND COSTS (owner 11-30): a banger a few faults a race (first "5-10", then "too harsh": QUALITY
+1 about 3, 5 and above 0.3 or better), falling steeply with QUALITY, a stock road car very few - never
 overwhelming; a RESET mid race fixes active faults; fixing a banger is cheaper than a fancy road car;
 a race car's body panels are cheap, its performance suspension / brakes / engine costly to damage
 ("I like this logical varying to cost and stats").
@@ -623,27 +623,27 @@ the Grass Track (106s): no puncture, leak or seize; on Knobhill (WRZs) water lea
 8.5 s of heat fade; big hits 0.25-2.0 a car a race. TOUGHNESS today is the same for every car: a 50
 km/h head-on wall hit (barrier bounce 0.3) gives all 100 cars damage 1.78 (worst front corner 0.82),
 a bill of £2,671, power 0.88, front grip 0.84 and a radiator leak - no car is tougher than another
-yet (BODY's step). PROPOSED FAULT RATES for step 3 (owner to approve; anchor: a banger 5-10 a race,
-falling steeply): QUALITY 1 ~8, 2 ~5, 3 ~3, 4 ~1.5, 5 ~0.8, 6 ~0.4, 7 ~0.2, 8 ~0.1, 9 ~0.05, 10
-~0.02 faults in a 10-15 min race (about halving a level); the mix: power losses with smoke (1-30 s)
+yet (BODY's step). PROPOSED FAULT RATES for step 3, AWAITING THE OWNER'S OK (owner 11-30): faults in a normal race by
+QUALITY 1-10 - 3, 2, 1.2, 0.6, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02; the mix: power losses with smoke (1-30 s)
 half, slow punctures a fifth, water / oil leaks the rest; a RESET clears them.
-STEP 1, BUILT (?upgrades; carlevels.ts, menu/upgrades.ts, ENGINE.md "Upgrade levels"): ENGINE ->
-mods.power (worn below stock to 0.8 at level 1; above, the ladder's power to weight, or the race
-build's own power at its level: the Saxo VTR reaches the Saxo Max's 157 kW at 7, the Fiester the
-Fiester RX's at 8), mods.topLimit (the limiter off above stock) and a new mods.finalDrive (the box
-geared for the power: top speed goes as its cube root); DRIVETRAIN -> mods.shiftTime, mods.inertia.
-The TEST garage's UPGRADES: a ten-pip bar per stat, ◀ level ▶, the effect against stock, TRY ✓
-(profile.levels). The AI keep their stock. MEASURED (LEVELS= tools/carstats.mjs, top km/h / 0-100 s
-at levels 1 / 3 / 5 / 7 / 8 / 10): Pollo 142/20.8, 156/15.8 (stock), 209/7.7, 262/5.6, 303/7.2,
-345/7.6; Saxo VTR 173/12.6, 186/10.6, 212/7.5, 256/5.3 (Saxo Max 215/5.9), 296/6.3, 365/6.9;
-Civvic Type Arr 245/6.3 ... 269/5.3 (stock 7), 312/4.7, 389/5.0; BMV Em3 249/5.9 ... 250/4.8
-(stock), 320/4.2, 381/4.9. A 2WD car's 0-100 stops improving above about level 7 (traction).
-Switch off SAME (worldhash all levels; simhash thruston, knobhill-rx). QUESTIONS for the owner: the
-worn values (level 1: 0.8 power, 1.3x gear change); levels above ~7 on a 2WD car add top speed but
-not 0-100 (traction: the 4WD conversion and SUSPENSION later) - OK?; the final drive geared for the
-power (else top speed stops at the redline in top gear) - OK?; vans, buses and the tractor climb
-the same ladder (a level-10 van ~320 km/h) - cap them?; engine heat and gear grinding wait for the
-fault rates (step 3).
+STEP 1, BUILT (?upgrades; carlevels.ts, carmeasure.ts, menu/upgrades.ts, ENGINE.md "Upgrade levels"):
+ENGINE -> mods.power, mods.topLimit (the limiter off above stock) and a new mods.finalDrive (the box
+geared for the power); DRIVETRAIN -> mods.shiftTime, mods.inertia. The TEST garage's UPGRADES: a
+ten-pip bar per stat, ◀ level ▶, the effect against stock, TRY ✓ (profile.levels); the garage's top
+speed and 0-100 are the car's AT ITS LEVELS (measured by driving it, carmeasure.ts, a slice at a time;
+tools/carstats.mjs uses the same steps). The AI keep their stock.
+REWORKED (owner 11-30): LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its own engine well tuned (x1.3 NA,
+x1.6 turbo, x1.4 diesel, x1.3 heavy diesel, x1.2 electric; under 110 / 150 / 85 / 45 kW a litre; never
+below stock or its race build); 9-10 an engine swap, gently capped (x1.1, x1.2 of level 8), vans,
+buses and the tractor the same; level 1 as it was (0.8 power). MEASURED (LEVELS= tools/carstats.mjs,
+top km/h / 0-100 s at level 1, stock, 8, 10 - ENGINE and DRIVETRAIN both at that level): Pollo
+142/20.8, 156/15.8, 176/11.4, 189/9.4; Saxo VTR 173/12.6, 192/9.8, 256/5.2, 273/5.0; BMV Em3
+249/5.9, 250/5.0, 302/4.5, 324/4.1; Fjord Transfit 138/18.6, 148/14.8, 168/10.1, 180/8.8; Skool Bus
+91/-, 101/57.7, 115/34.9, 126/27.3; AEC Routemonster 68, 68, 74, 79; JCBee Fastrack 70, 70, 77, 82.
+Switch off SAME (worldhash all levels; simhash thruston, knobhill-rx). QUESTIONS: the Fiester's
+level 8 is the Fiester RX's 454 kW (its race build, an engine swap in reality): 343 km/h at 8 - move
+the RX power to 9-10?; the Saxo VTR's 8 is the Saxo Max's 157 kW (its 7 and 8 the same power); engine
+heat and gear grinding wait for the fault rates (step 3).
 - [ ] UPGRADES + PROGRESSION: every car from base spec up (BRIEF.md's 10-pip system; the mods seam
   exists, every multiplier 1.0); limited by SERIES ELIGIBILITY (over-upgrade and the car no longer
   qualifies); mods shown with the stats ("Engine v2: top speed +10 mph"). Not started.

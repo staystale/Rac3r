@@ -9,6 +9,7 @@ import { CAR_IDS } from '../src/cars.ts';
 import { BATCH_CAR_STATS } from '../src/carstats2.ts';
 import { SURFACES } from '../src/lab.ts';
 import { levelMods, levelsOf } from '../src/carlevels.ts';
+import { measureLaunchNow } from '../src/carmeasure.ts';
 // LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <id,...>: the cars at those upgrade levels
 // (?upgrades, src/carlevels.ts; the rest at their stock); printed only, never written
 const LEVELS = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(',')
@@ -28,18 +29,11 @@ const carOf = (id) => {
  */
 function measureCar(id) {
   const s = carOf(id).spec;
-  // 0-100 km/h and top speed: flat out on warm tyres, 60 s
-  let c = carOf(id); reset(c, 0, 0, 0); c.tyreT = [85, 85, 85, 85];
-  let t = 0, t100 = null, vmax = 0;
-  for (; t < 60; t += PHYSICS_STEP_SECONDS) { c.surface = SURFACES.racetarmac; step(c, { steer: 0, throttle: 1, brake: 0, handbrake: 0 }, PHYSICS_STEP_SECONDS); const v = c.t.vLong; vmax = Math.max(vmax, v); if (t100 === null && v >= 27.78) t100 = t; }
-  for (const cap of [0.9, 0.8, 0.7, 0.6]) {
-    const l = carOf(id); reset(l, 0, 0, 0); l.tyreT = [85, 85, 85, 85];
-    for (let tl = 0; tl < 30; tl += PHYSICS_STEP_SECONDS) {
-      l.surface = SURFACES.racetarmac;
-      step(l, { steer: 0, throttle: l.t.vLong < 15 ? cap : 1, brake: 0, handbrake: 0 }, PHYSICS_STEP_SECONDS);
-      if (l.t.vLong >= 27.78) { if (t100 === null || tl < t100) t100 = tl; break; }
-    }
-  }
+  // 0-100 km/h and top speed: src/carmeasure.ts (the garage measures a car at its levels the
+  // same way)
+  const { topKph, zeroTo100 } = measureLaunchNow(id, LEVELS ? levelMods(id, levelsOf(id, LEVELS))
+    : undefined);
+  let c;
   // 100-0 km/h with its own aids as fitted. A car without ABS is braked as a road test brakes it:
   // at the threshold - the best of a held pedal from 0.3 to 1.0 (a full pedal locks its wheels and
   // slides; MEASURED 11-23: the MX-Fiver 70.5 m at a full pedal, 49 m just short of locking)
@@ -60,7 +54,7 @@ function measureCar(id) {
     if (!bad) g = Math.max(g, ay / n / 9.81);
   }
   return {
-    topKph: Math.round(vmax * 3.6), zeroTo100: t100 === null ? null : +t100.toFixed(1), brake100: +d.toFixed(1), gripG: +g.toFixed(2),
+    topKph, zeroTo100, brake100: +d.toFixed(1), gripG: +g.toFixed(2),
     massKg: s.mass, drive: s.drive >= 0.99 ? 'FWD' : s.drive <= 0.01 ? 'RWD' : '4WD', aids: s.aids || null,
   };
 }
