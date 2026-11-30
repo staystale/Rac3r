@@ -124,9 +124,9 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
   const compact = isCompactMenu(), panel = addPane(menu, true);
   const info = STATS.find((entry) => entry.stat === stat)!;
   const car = ROSTER.find((row) => row.id === carId)!;
-  const title = addElement(panel, 'h2', `<img src="assets/upgrades/${stat}.png" `
-    + `width="${TITLE_ICON_PX}" height="${TITLE_ICON_PX}" `
-    + `style="vertical-align:middle;margin-right:8px">${info.title}`);
+  const icon = info.icon ? `<img src="${info.icon}" width="${TITLE_ICON_PX}" `
+    + `height="${TITLE_ICON_PX}" style="vertical-align:middle;margin-right:8px">` : '';
+  const title = addElement(panel, 'h2', icon + info.title);
   title.style.fontSize = (compact ? COMPACT_TITLE_PX : TITLE_PX) + 'px';
   addElement(panel, 'div', car.name + ' · ' + info.what, 'sub');
   const saved = (menu.profile.levels || {})[carId], stock = stockLevels(carId);

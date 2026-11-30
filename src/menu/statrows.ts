@@ -2,8 +2,8 @@
 // 11-30): per stat its name, a line on what it does, its icon, and its rows - each a measured
 // number for the car at given levels (the stock table, carstats.ts; at other levels the garage's
 // own measurement, upgrades.ts levelFigures, by driving it) or a level's exact effect (D's
-// carlevels.ts levelMods). The stats whose levels are not built yet (SUSPENSION, BODY: step 2;
-// QUALITY: step 3) show their stock numbers, marked COMING - no invented effects.
+// carlevels.ts levelMods; SUSPENSION and BODY's through carchassis.ts). A stat whose levels are not
+// built (QUALITY without ?faults) shows greyed, COMING - no invented effects.
 import { ROSTER, fittedTyre } from '../cars.ts';
 import { makeCar } from '../vehicle.ts';
 import { CAR_STATS } from '../carstats.ts';
@@ -15,26 +15,44 @@ import { measureLaunch, type LaunchFigures } from '../carmeasure.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 
-/** One stat as the screens show it. */
-export interface StatInfo { stat: StatName; title: string; what: string; isBuilt: boolean }
+/** One stat as the screens show it: its icon's file (null: none yet - an empty slot). */
+export interface StatInfo { stat: StatName; title: string; what: string; isBuilt: boolean;
+  icon: string | null }
+
+// ENGINE, DRIVETRAIN, SUSPENSION and BODY's icons: the owner's own art, awaited (owner 11-30: the
+// placeholders "not up to spec") - each a 96 x 96 PNG at assets/upgrades/<stat>.png, as the pit
+// icons (assets/pit), named here when it lands
+const NO_ICON_YET = null;
 
 // in the agreed garage's order; isBuilt: its levels change the car today (docs/specs/upgrades.md)
 export const STATS: StatInfo[] = [
-  { stat: 'engine', title: 'ENGINE', what: 'Power: top speed and acceleration.', isBuilt: true },
+  { stat: 'engine', title: 'ENGINE', what: 'Power: top speed and acceleration.', isBuilt: true,
+    icon: NO_ICON_YET },
   { stat: 'drivetrain', title: 'DRIVETRAIN', what: 'Quicker gear changes, lighter spinning parts.',
-    isBuilt: true },
+    isBuilt: true, icon: NO_ICON_YET },
   { stat: 'suspension', title: 'SUSPENSION', what: 'Usable grip; how much bumps steer you.',
-    isBuilt: false },
-  { stat: 'body', title: 'BODY', what: 'How easily it is hurt, and its weight.', isBuilt: false },
+    isBuilt: true, icon: NO_ICON_YET },
+  { stat: 'body', title: 'BODY', what: 'How easily it is hurt, and its weight.', isBuilt: true,
+    icon: NO_ICON_YET },
+  // (QUALITY: the pit menu's own REPAIR icon, the spanner and hammer - owner 11-30)
   { stat: 'quality', title: 'QUALITY', what: 'Random faults: leaks, punctures, power losses.',
-    isBuilt: FIX.faults },
+    isBuilt: FIX.faults, icon: 'assets/pit/repair.png' },
 ];
 
-/** A row's number: its value (null while measuring), its unit, its decimals, its direction. */
+/**
+ * A row's number: its value (null while measuring), its unit, its decimals, its direction; a score
+ * out of 10 (TOUGHNESS: shown n/10 with its bar).
+ */
 export interface StatRow {
   name: string; value: number | string | null; unit: string; decimals: number;
-  isLowerBetter?: boolean; also?: string;
+  isLowerBetter?: boolean; also?: string; isScore?: boolean;
 }
+
+// TOUGHNESS out of 10, DERIVED from the damage a hit does (levelMods' damageTaken, carchassis.ts):
+// an everyday 1,300 kg shell taking a hit as measured (1) scores this, half the damage twice it
+const TOUGHNESS_AT_ONE = 5;
+// the score's range
+const SCORE_MIN = 1, SCORE_MAX = 10;
 
 // the speed units' factor (km/h to mph)
 const MPH_PER_KPH = 0.621371;
@@ -76,21 +94,49 @@ function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
       isLowerBetter: true }, { ...zeroTo100, also: 'ENGINE' },
     { name: 'DRIVE', value: stock.drive ?? null, unit: '', decimals: 0 }];
   }
-  if (stat === 'suspension') {
-    return [{ name: 'GRIP', value: stock.gripG == null ? null : stock.gripG * gripShare, unit: 'G',
-      decimals: 2, also: 'TYRES' },
-    { name: '100-0 BRAKING', value: stock.brake100 ?? null, unit: 'M', decimals: 1,
-      isLowerBetter: true }];
-  }
+  if (stat === 'suspension') return suspensionRows(ctx, gripShare);
+  if (stat === 'body') return bodyRows(ctx);
   if (stat === 'quality' && ctx.levels) {
     // ?faults: the agreed faults a race at this QUALITY (carlevels.ts FAULTS_PER_RACE)
     return [{ name: 'FAULTS A RACE', value: FAULTS_PER_RACE[ctx.levels.quality - LEVEL_MIN],
       unit: '', decimals: 2, isLowerBetter: true }];
   }
-  if (stat === 'body') {
-    return [{ name: 'WEIGHT', value: stock.massKg ?? null, unit: 'KG', decimals: 0 }];
-  }
   return [];
+}
+
+/**
+ * SUSPENSION's rows at the levels: the usable grip (the stock measurement x the level's lateral
+ * grip x the fitted tyres'), the dampers (the damping ratio), the 100-0 braking (DERIVED: the
+ * stock measurement over the level's longitudinal grip).
+ * @param ctx the car and its levels
+ * @param gripShare the fitted tyres' grip over the stock set's
+ * @returns the rows
+ */
+function suspensionRows(ctx: RowCtx, gripShare: number): StatRow[] {
+  const spec = makeCar(ctx.carId).spec, stock = CAR_STATS[ctx.carId] || {};
+  const mods = levelMods(ctx.carId, ctx.levels);
+  const grip = stock.gripG == null ? null : stock.gripG * gripShare * mods.gripLat;
+  return [{ name: 'GRIP', value: grip, unit: 'G', decimals: 2, also: 'TYRES' },
+  { name: 'DAMPING', value: (spec.susZ ?? 0) * mods.damping, unit: '', decimals: 2 },
+  { name: '100-0 BRAKING', value: stock.brake100 == null ? null : stock.brake100 / mods.gripLong,
+    unit: 'M', decimals: 1, isLowerBetter: true }];
+}
+
+/**
+ * BODY's rows at the levels: TOUGHNESS out of 10 (from the damage a hit does), the WEIGHT (the
+ * stock weight x the level's), the PUNCTURE CHANCE as a share of the stock car's.
+ * @param ctx the car and its levels
+ * @returns the rows
+ */
+function bodyRows(ctx: RowCtx): StatRow[] {
+  const stock = CAR_STATS[ctx.carId] || {}, mods = levelMods(ctx.carId, ctx.levels);
+  const toughness = Math.min(SCORE_MAX, Math.max(SCORE_MIN,
+    Math.round(TOUGHNESS_AT_ONE / mods.damageTaken)));
+  return [{ name: 'TOUGHNESS', value: toughness, unit: '', decimals: 0, isScore: true },
+    { name: 'WEIGHT', value: stock.massKg == null ? null : stock.massKg * mods.mass, unit: 'KG',
+      decimals: 0, isLowerBetter: true },
+    { name: 'PUNCTURE CHANCE', value: 100 * mods.punctureK, unit: '%', decimals: 0,
+      isLowerBetter: true }];
 }
 
 /**
@@ -119,6 +165,7 @@ export function statRows(menu: Menu, carId: string, stat: StatName, levels: CarL
 export function rowText(row: StatRow): string {
   if (row.value == null) return '…';
   if (typeof row.value === 'string') return row.value;
+  if (row.isScore) return row.value.toFixed(0) + '/' + SCORE_MAX;
   return row.value.toFixed(row.decimals) + (row.unit ? ' ' + row.unit : '');
 }
 

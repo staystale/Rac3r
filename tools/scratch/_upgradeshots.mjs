@@ -1,6 +1,7 @@
 // _upgradeshots.mjs (scratch) - THE UPGRADE SCREENS (?upgrades) at 844x390 and 390x844: the
-// garage's stat sections (scrolled through), an ENGINE upgrade screen, a level picked, a COMING
-// stat. The car: the Citrone Saxo VTR with its ENGINE at 6 (its stock 4), seeded in the profile.
+// garage's stat sections (scrolled through), an ENGINE upgrade screen, a level picked, SUSPENSION and
+// BODY's screens. The car: the Citrone Saxo VTR with ENGINE 6, SUSPENSION 6 and BODY 5 (its stock
+// 4, 4 and 3), seeded in the profile.
 //   CHECK_PORT=<port> node tools/scratch/_upgradeshots.mjs <outdir> [carId] [engineLevel]
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
@@ -26,7 +27,7 @@ async function shootSize(width, height) {
     try {
       const key = 'carsim.profile.v1', saved = JSON.parse(localStorage.getItem(key) || '{}');
       saved.active = carId;
-      saved.levels = { [carId]: { engine: Number(engine) } };
+      saved.levels = { [carId]: { engine: Number(engine), suspension: 6, body: 5 } };
       localStorage.setItem(key, JSON.stringify(saved));
     } catch { /* no storage */ }
   }, [CAR, ENGINE]);
@@ -62,9 +63,13 @@ async function shootSize(width, height) {
   await tap('8');
   await page.waitForTimeout(MEASURE_MS);
   await shot('5-engine-level8');
-  await tap('GARAGE');
-  await tap('COMING ▸');
-  await shot('6-coming');
+  // SUSPENSION and BODY: the 3rd and 4th panels' UPGRADE buttons
+  for (const [index, name] of [[2, '6-suspension'], [3, '7-body']]) {
+    await tap('GARAGE');
+    await page.waitForTimeout(SETTLE_MS);
+    await page.locator('#menu button', { hasText: 'UPGRADE ▸' }).nth(index).tap();
+    await shot(name);
+  }
   console.log(`${width}x${height} page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
   await context.close();
 }

@@ -28,23 +28,29 @@ export const isCompactMenu = () => innerHeight <= COMPACT_MAX_H;
  * One row: the icon and the name, the text column under the name (the caller adds its lines and
  * bar there), and the row's own control box.
  * @param panel the pane
- * @param iconSrc the icon's file
+ * @param iconSrc the icon's file (a 96 x 96 PNG, drawn at half), or null: an empty slot of its size
+ * (the panels stay aligned until its art arrives)
  * @param name the name (HTML)
  * @param compact the row on one line with its control to the right (default: a short screen)
  * @returns the text column and the control box
  */
-export function addIconRow(panel: HTMLElement, iconSrc: string, name: string,
+export function addIconRow(panel: HTMLElement, iconSrc: string | null, name: string,
   compact = isCompactMenu()): { box: HTMLElement; text: HTMLElement; control: HTMLElement } {
   const box = addElement(panel, 'div', '', 'picker');
   // (compact: the row on one line, its control to the right)
   if (compact) box.style.cssText = 'flex-direction:row;align-items:center;margin:0;padding:4px 8px';
   const line = addElement(box, 'div', '', 'prow');
   if (compact) line.style.flex = '1';
-  const icon = document.createElement('img');
-  icon.src = iconSrc;
-  icon.width = icon.height = compact ? COMPACT_ICON_PX : ICON_PX;
-  icon.style.cssText = 'flex:none;image-rendering:auto';
-  line.appendChild(icon);
+  const iconPx = compact ? COMPACT_ICON_PX : ICON_PX;
+  if (iconSrc) {
+    const icon = document.createElement('img');
+    icon.src = iconSrc;
+    icon.width = icon.height = iconPx;
+    icon.style.cssText = 'flex:none;image-rendering:auto';
+    line.appendChild(icon);
+  } else {
+    addElement(line, 'div', '').style.cssText = `flex:none;width:${iconPx}px;height:${iconPx}px`;
+  }
   const text = addElement(line, 'div', '');
   text.style.cssText = 'flex:1;display:flex;flex-direction:column;gap:4px';
   addElement(text, 'div', name).style.fontSize = '13px';

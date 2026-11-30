@@ -22,6 +22,8 @@ export const PIP_COLOURS = ['#e0261a', '#ff3a1a', '#ff4a1a', '#ff5a1a', '#ff6a1a
   '#ff8a3a', '#ffa43a', '#ffc23a', '#ffd23a'];
 // a greyed (COMING) stat's fitted pips
 const PIP_GREY = '#4a4248';
+// a score's bar: its cells (out of 10)
+const SCORE_CELLS = 10;
 
 /**
  * A stat's ten pips: fitted to its level (orange to gold, grey when not built), the stock one
@@ -41,6 +43,21 @@ export function statPips(level: number, stock: number, isBuilt: boolean): Pip[] 
 }
 
 /**
+ * A score's bar (TOUGHNESS): ten small cells, as many lit electric blue as it scores.
+ * @param row the row
+ * @returns the markup ('' for a row that is no score)
+ */
+function scoreBar(row: StatRow): string {
+  if (!row.isScore || typeof row.value !== 'number') return '';
+  let cells = '';
+  for (let cell = 1; cell <= SCORE_CELLS; cell++) {
+    cells += `<span style="display:inline-block;width:6px;height:11px;border:1px solid #000;`
+      + `background:${cell <= row.value ? MENU_COL.good : MENU_COL.well}"></span>`;
+  }
+  return ` <span style="display:inline-flex;gap:1px;vertical-align:middle">${cells}</span>`;
+}
+
+/**
  * One measured row: its name, its number, a ▲ / ▼ against the reference, "also" another part.
  * @param row the row
  * @param ref the same row at the reference
@@ -52,7 +69,7 @@ export function rowMarkup(row: StatRow, ref: StatRow): string {
     : trend < 0 ? ` <span style="color:${MENU_COL.bad}">▼</span>` : '';
   const also = row.also ? ` <span style="color:${MENU_COL.dim}">also ${row.also}</span>` : '';
   return `<span style="color:${MENU_COL.dim}">${row.name}</span> <b style="color:${MENU_COL.fg};`
-    + `font-weight:400">${rowText(row)}</b>${mark}${also}`;
+    + `font-weight:400">${rowText(row)}</b>${scoreBar(row)}${mark}${also}`;
 }
 
 /** The car and what a section's taps open. */
@@ -71,7 +88,7 @@ function addStatSection(ctx: SectionCtx, parent: HTMLElement, info: StatInfo) {
   const levels = levelsOf(carId, saved), stock = stockLevels(carId);
   const level = levels ? levels[info.stat] : 0, stockLevel = stock ? stock[info.stat] : 0;
   const note = !levels ? 'FIXED SPEC' : info.isBuilt ? `LV ${level}/${LEVEL_MAX}` : 'COMING';
-  const { box, text, control } = addIconRow(parent, `assets/upgrades/${info.stat}.png`,
+  const { box, text, control } = addIconRow(parent, info.icon,
     `${info.title} <span class="sub">${note}</span>`, false);
   if (!info.isBuilt || !levels) box.style.opacity = '0.6';
   if (levels) paintPipBar(addElement(text, 'div', ''), statPips(level, stockLevel, info.isBuilt));

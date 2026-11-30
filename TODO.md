@@ -662,8 +662,11 @@ Saxo Max first); 5 series gates and AI levels; 6 the road twins of batches 3-4; 
 layout - BUILT 11-30, brought forward (?upgrades; owner: "a sensible blend between pit stop and the
 old ref"): the garage's panel per stat (icon, LV n/10, segmented pips, measured rows, UPGRADE ▸),
 TYRES, the KM/H / MPH chip; the UPGRADE screen's big numbered pips, NOW / LV n / GAIN, TRY LEVEL n
-▶ / ◀ GARAGE; SUSPENSION, BODY, QUALITY greyed COMING; the stat icons placeholders (the owner may
-supply his own). Story's prices, BUY and the repair bill with Story.
+▶ / ◀ GARAGE; SUSPENSION and BODY live with step 2 (grip, damping, braking; toughness /10, weight,
+puncture chance), QUALITY with ?faults. ICONS (owner 11-30: the placeholders "not up to spec"):
+QUALITY uses the pit's REPAIR icon; AWAITED from the owner - four images, ENGINE, DRIVETRAIN,
+SUSPENSION and BODY, each converted to a 96 x 96 PNG at assets/upgrades/<stat>.png (as the pit icons
+from owner-art/pitstop) and named in menu/statrows.ts STATS; until then their slots stay empty. Story's prices, BUY and the repair bill with Story.
 STEP 0, MEASURED (11-30; node, the game's own step order with damage, an 8-car AI field, 10 min):
 faults today come only from crashes - per car per race on Thruston (hatches), Castle Kum (saloons),
 the Grass Track (106s): no puncture, leak or seize; on Knobhill (WRZs) water leak 0.13, seize 0.13,
