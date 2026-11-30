@@ -759,6 +759,9 @@ and the square-root weight rule. Springs left as built. TRAVEL not built (the ag
 - With it: COLOURED SPRINGS AND DAMPERS with the suspension upgrade (owner 11-07; the strut a wheel
   throws in its brand colours, render/carparts.ts flatStrut); the Naffcar extras (active AIR
   BRAKES / cowl flaps, aero parts as upgrades; roadmap G).
+- BODY & AERO (owner 11-30, liked from their upgrades art, owner-art/upgrades): BODY upgrades also
+  improve AERO - downforce and drag (Cd) - alongside weight and toughness. To plan with the owner
+  (how much per level, which cars, the look on the car: splitters, wings) before building.
 
 STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" with tick / untick):
 - STORY PLAN (owner 11-22, the ladder - later order to discuss as we get there). Currency: £. START
