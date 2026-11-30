@@ -757,7 +757,7 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     because you cannot afford it.
   - BUYING CARS: the MARKETPLACE as a very basic, eBay-like flow, SWIPED like a dating app: pixel
     cars with their stats shown like the garage page, a BUY page. Upgraded versions of the portal as
-    you progress. It needs a funny name (to pick with the owner).
+    you progress. Its name: FLOGGER (owner 11-30; eBay-like, "flogging" your car).
   - FIELD TOUGHNESS: NOT shown before entry. Set MOSTLY BY THE DIFFICULTY picked; a SLIGHT tilt by
     Story progress steps (a little easier early, a little harder later - only a little).
   - THE LEAN IS RANDOM EACH TIME, as the AI fields are now (cars, levels, grid differ; a restart

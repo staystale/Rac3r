@@ -96,7 +96,8 @@ between a series' bottom and top limits (agreed).
   oil light) - the faults the game already had from crashes, now also by chance. Shown by the car
   itself, no banner. The same rules for the AI (at their stock QUALITY until AI levels come);
   a fixed-spec car counts as QUALITY 8.
-- A RESET mid race fixes the car's active faults.
+- A RESET mid race fixes the car's active faults. AGREED (owner 11-30): half power in a power loss;
+  an unmended leak may seize the engine within a race; ENGINE levels at least 3 % apart.
 - Fixing a banger is cheaper than fixing a fancy road car. A race car's body panels are cheap; its
   performance suspension, brakes and engine are costly to damage. Costs and stats vary logically.
 
