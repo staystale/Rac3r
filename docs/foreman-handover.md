@@ -6,6 +6,8 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 
 ## Where we are (11-30 early)
 
+- OWNER ASLEEP from ~02:30 11-30: finish only approved jobs (hillstart, upgrades steps 0-1, wallshoulder v2; pit-lane plan only), start nothing new, save questions for one morning message. Second PC available from 3pm 11-30 (owner).
+
 - Served round256 bc644fc4 (CI pushed per round). Main still round233 2ab8b5c7. Under test: classes2, pitstuck, car
   batches 3 (rally, 11), 4 (RX, 10), 5 (beginners, 12). Passed 11-29e-h: nanguard, drycoats, hillgrade+hillflat,
   flowtraffic, wallmoves flash, looseline, shelsley, tunnelskew. DROPPED: climbends (owner disliked).
