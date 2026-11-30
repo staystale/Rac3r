@@ -48,6 +48,16 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 2. BEING BUILT
 
+- THE COOL-DOWN LAP, PLAIN (owner 11-30: "AI on the celebration lap do some strange things. They
+  should just follow their normal behaviour, just slower"): ?cooldownplain - a finished AI car is
+  its normal driver under a speed cap easing to ~72 km/h, not held to a 0.35 throttle.
+  MEASURED: (tools/scratch/_cooltrace.mjs: the real game, 6 AI, 1 lap, the player slow; per car
+  after its flag) Knobhill RX: two pairs ran within 6 m of each other 26-27 s of 90 -> 0, the
+  held throttle crawling out of the slow corners at 28-34 km/h with the plan at 86-113 -> gone,
+  under 40 km/h 7.5-12.8 -> 6.8-8.3 s a car, one car 1.6 m over an edge at 30 km/h; Thruston and
+  Brands Snatch alike before and after (68-69 -> 70 km/h, no bunching, off 0-0.8 s), the brake
+  on longer (Thruston 2-3 -> 5-6 s: it brakes to the easing cap where it coasted). A rally stage
+  takes a finished car off the road 3 s after the flag, so it has no cool-down to change.
 - THE RWD CLIMBS (owner 11-30, the diagnosis's fixes 1-3, each its own switch; fix 4 dropped, the
   run-up later only if still needed; Shelsley and Spikes Peak left as they are). ?gravelwear (worn
   sand on a gravel bed is a thin layer: grip half way to gravel, gravel's plough), ?gravelspin (a

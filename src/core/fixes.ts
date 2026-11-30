@@ -158,4 +158,8 @@ export const FIX = {
   // the AI stopped near enough (0.6 of what fits), an overshoot takes the next free box
   // (world/pitpick.ts, ai/driverPits.ts, game/pitstop.ts)
   pitpick: atLoad('pitpick'),
+  // ?cooldownplain (owner 11-30: "AI on the celebration lap do some strange things. They should
+  // just follow their normal behaviour, just slower"): a finished AI car is its normal driver
+  // under a speed cap (game/cooldown.ts coolCap), not held to a throttle
+  cooldownplain: atLoad('cooldownplain'),
 };

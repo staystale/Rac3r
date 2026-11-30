@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'cooldownplain',
+    added: '2026-11-30',
+    name: 'The AI after its flag: its normal driving, just slower',
+    where: 'Test link + &cooldownplain=1: any circuit or RX track VS AI; finish behind them',
+    try: 'Watch the AI that have finished while you finish: they should drive as in the race '
+      + '(same line, pull out of corners normally) at about 72 km/h, easing down after the line.',
+    wrong: 'They crawl out of corners, bunch up, surge, brake hard just after the line, or do '
+      + 'anything they would not do racing.',
+  },
+  {
     id: 'chassis',
     added: '2026-11-30',
     name: 'Upgrades step 2: SUSPENSION (grip, dampers) and BODY (weight, toughness, punctures)',

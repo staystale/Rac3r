@@ -206,6 +206,9 @@ way, at any speed) counts as queued.
 THE COOL-DOWN LAP (default 11-29; `game/cooldown.ts coolDown`, from `game/ai.ts`): an AI car
 that has taken its flag has its throttle held to `COOL_THROTTLE` under `COOL_MS` (~72 km/h) and
 is braked gently `COOL_BRAKE_OVER` above it; it still drives its line and avoids the cars racing.
+?cooldownplain (`coolCap`): no held throttle - the normal driver under a speed cap (its own
+`DriveCtx.vMax`, as the traffic's speeders), easing from its speed at the flag at `COOL_EASE`
+m/s per s down to `COOL_MS`.
 
 THE HIGHWAY RACERS AND ONCOMING TRAFFIC (the default since 11-15; `game/ai.ts roadCtx` gives the
 driver `DriveCtx.road` on the endless road). The driver reads the cars round it

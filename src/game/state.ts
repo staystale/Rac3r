@@ -97,6 +97,7 @@ export interface AiEntry extends FormKeeper {
   offT?: number;   // seconds off the road
   beachT?: number;   // seconds off the road and slow (game/aistuck.ts)
   coolOut?: CarInput;   // the finished car's controls, reused (game/cooldown.ts)
+  coolFrom?: { speed: number; t: number };   // ?cooldownplain: its m/s and the race's s at the flag
   // where it has stood, since when, and whether it has backed up (game/aistuck.ts)
   stuckWatch?: StuckWatch;
   progressFrom?: number; progressT?: number;   // race progress, m, and s since it last gained
