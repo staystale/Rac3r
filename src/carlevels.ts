@@ -107,9 +107,10 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
 // gain for that kind of engine (TUNE_GAIN), held under what that kind reaches per litre when well
 // tuned (PEAK_KW_PER_LITRE), at least MIN_STEP a level over stock; a race build with the car's own
 // engine at or over that is the peak itself. Between stock and 8 the power climbs in equal steps
-// (x the same each level), through a weaker same-engine build at its level. Levels 9-10 are an
-// engine swap: a race build with another engine reaches its power at 10, any other car gets the
-// gently capped headroom (SWAP_HEADROOM x the level-8 power).
+// (x the same each level), through a weaker same-engine build at its level. Levels 9-10 are the
+// headroom above it: a race build with another engine (an engine swap) reaches its power at 9 and
+// a gentle step more at 10; any other car gets SWAP_HEADROOM x the level-8 power. Every car keeps
+// headroom above its race build.
 // GAIN: the share a well-tuned engine of that kind makes over stock (cams, intake and exhaust and a
 // map for a petrol engine; a bigger turbo and a map for a turbo; a remap and a turbo for a diesel;
 // software for an electric car; the heavy diesels of buses, lorries and tractors a remap)
@@ -207,7 +208,8 @@ interface EngineClimb { anchor: EngineAnchor | null; peak: number; swap: number 
 /**
  * ENGINE: the power multiplier at a level. Below stock the engine is worn; from stock to 8 it
  * climbs in equal steps to the car's own peak (through its race build's power at its level, if
- * any); 9-10 an engine swap's (a race build with another engine), else the gently capped headroom.
+ * any); 9 an engine swap's (a race build with another engine) and 10 a gentle step beyond it, else
+ * the gently capped headroom.
  * @param stock the car's stock ENGINE level
  * @param level the level
  * @param climb its climb (engineClimb)
@@ -219,7 +221,9 @@ export function enginePowerAt(stock: number, level: number, climb: EngineClimb):
   if (level > PEAK_LEVEL) {
     const peak = stock >= PEAK_LEVEL ? 1 : climb.peak;
     if (!climb.swap) return peak * SWAP_HEADROOM[level - PEAK_LEVEL - 1];
-    return peak * (climb.swap / peak) ** ((level - PEAK_LEVEL) / (LEVEL_MAX - PEAK_LEVEL));
+    // the swap's own power at 9, and the same gentle step beyond it at 10 as any car's headroom
+    const beyond = SWAP_HEADROOM[1] / SWAP_HEADROOM[0];
+    return level === LEVEL_MAX ? climb.swap * beyond : climb.swap;
   }
   const anchor = climb.anchor;
   if (anchor && level <= anchor.level) {
@@ -250,9 +254,9 @@ function ownPeak(carId: string, stock: number): number {
 
 /**
  * A car's ENGINE climb. Its race build in the roster with ANOTHER engine (the Fiester RX's 2.0
- * turbo in the 1.25 Fiester) is an engine swap: its power at level 10. One with the car's own
- * engine as strong as its own peak or stronger is that peak (the Saxo Max's 157 kW at 8); one below
- * it is passed on the way, at its level.
+ * turbo in the 1.25 Fiester) is an engine swap: its power at level 9, a gentle step more at 10.
+ * One with the car's own engine as strong as its own peak or stronger is that peak (the Saxo
+ * Max's 157 kW at 8); one below it is passed on the way, at its level.
  * @param carId the roster id
  * @param stock its stock ENGINE level
  * @returns the climb
@@ -263,7 +267,9 @@ export function engineClimb(carId: string, stock: number): EngineClimb {
   if (!build || !buildId) return { anchor: null, peak: own, swap: null };
   const road = ENGINE_SPECS[carId], race = ENGINE_SPECS[buildId];
   const swapped = !road || !race || road[0] !== race[0] || road[1] !== race[1];
-  if (swapped) return { anchor: null, peak: own, swap: Math.max(build.ratio, own) };
+  if (swapped) {
+    return { anchor: null, peak: own, swap: Math.max(build.ratio, own * SWAP_HEADROOM[0]) };
+  }
   if (build.ratio >= own) return { anchor: null, peak: build.ratio, swap: null };
   const onTheWay = build.level > stock && build.level < PEAK_LEVEL && build.ratio > 1;
   return { anchor: onTheWay ? build : null, peak: own, swap: null };

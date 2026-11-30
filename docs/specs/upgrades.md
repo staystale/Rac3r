@@ -54,10 +54,11 @@ just gently cap them is probs best"):
   reaches the Saxo Max's 157 kW at 8; owner 11-30: spread from stock to 8); a weaker one is passed
   on the way at its level (the Cleo Cup at 6).
 - Stock to 8: equal steps (x the same each level).
-- 9-10: an engine swap. A race build with ANOTHER engine reaches its power at 10 (owner 11-30: the
-  Fiester RX's 454 kW at 10; the Fiester's 8 is its own 1.25 well tuned); any other car the
-  gently capped headroom, x1.1 and x1.2 of the level-8 power. Vans, buses, lorries and the tractor
-  the same.
+- 9-10: headroom above every car's race build (owner 11-30: "all cars have upgrades either
+  pre-applied to their level ... and have headroom for more"). A race build with ANOTHER engine (an
+  engine swap) reaches its power at 9 and a gentle step more at 10 (the Fiester RX's 454 kW at 9;
+  the Fiester's 8 is its own 1.25 well tuned); any other car the gently capped headroom, x1.1 and
+  x1.2 of the level-8 power. Vans, buses, lorries and the tractor the same.
 - The final drive is geared for the power (x power^(-1/3)), so a stronger engine is not stopped at
   its redline in top gear.
 

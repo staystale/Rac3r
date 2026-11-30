@@ -661,11 +661,12 @@ the mods seam (`levelMods`), nothing else:
   diesel / electric; a diesel of `HEAVY_DIESEL_L` or more is a bus's, lorry's or tractor's), held
   under `PEAK_KW_PER_LITRE`, at least `MIN_STEP` a level over stock (no two levels the same).
   `engineClimb` places a road car's race build in the roster (`RACE_BUILDS`): one with ANOTHER
-  engine is an engine swap, its power at 10 (Fiester -> Fiester RX); one with the car's own engine
+  engine is an engine swap, its power at 9 and a gentle step more at 10 (Fiester -> Fiester RX);
+  one with the car's own engine
   as strong as its peak or stronger is level 8 itself (Saxo VTR -> Saxo Max); a weaker one is
   passed on the way at its level (Cleo RS 200 -> Cleo Cup at 6). Stock to 8 climbs in equal steps
   (`enginePowerAt`); 9-10 are the swap's, else the gently capped headroom (`SWAP_HEADROOM` x the
-  level-8 power). Above
+  level-8 power): every car keeps headroom above its race build. Above
   stock `mods.topLimit` is Infinity: an upgrade takes the maker's limiter off
   (physics/limiter.ts, which reads Infinity as no limit), and the new `mods.finalDrive` (1 by
   default; physics/powertrain.ts) gears the car for its power: x power^(-1/3), as a top speed held

@@ -641,7 +641,8 @@ top km/h / 0-100 s at level 1, stock, 8, 10 - ENGINE and DRIVETRAIN both at that
 249/5.9, 250/5.0, 302/4.5, 324/4.1; Fjord Transfit 138/18.6, 148/14.8, 168/10.1, 180/8.8; Skool Bus
 91/-, 101/57.7, 115/34.9, 126/27.3; AEC Routemonster 68, 68, 74, 79; JCBee Fastrack 70, 70, 77, 82.
 Switch off SAME (worldhash all levels; simhash thruston, knobhill-rx). OWNER 11-30 (round259): the Fiester's RX
-power (454 kW, another engine) moves to level 10 - the swap - its 8 its own 1.25 well tuned; the
+power (454 kW, another engine) is the swap at level 9 (owner, later: "leaving a little room for
+some upgrade"), 10 a gentle step more (x1.09); its 8 its own 1.25 well tuned; the
 Saxo VTR's levels spread from stock to 8 (the Saxo Max's 157 kW at 8), no two levels the same on
 any car (a 3 % blueprint step a level at least). BUILT: every car's power rises at every level 1-10
 (100 cars checked).
