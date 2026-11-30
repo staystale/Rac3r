@@ -4,7 +4,11 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-30 early)
+## Where we are (11-30 morning)
+
+- Served round258 8a5a8fae: + upgrades step 0-1 (D), wallshoulder v2 (C). Parked: hillstart (P, worker/p-hillstart 49833d2e, RWD gain but FWD stalls). Pit-lane plan (A, worker/a-pitqueue) awaits OK. Morning message sent with all questions.
+
+## Where we were (11-30 early)
 
 - OWNER ASLEEP from ~02:30 11-30: finish only approved jobs (hillstart, upgrades steps 0-1, wallshoulder v2; pit-lane plan only), start nothing new, save questions for one morning message. Second PC available from 3pm 11-30 (owner).
 
