@@ -270,6 +270,7 @@ shared.menu = shared.MENU
   ? createMenu({ thumbs: paintThumbs, launch,
     daytime: CLOCK.isOn, dev: shared.DEV,
     genStage: (options) => installStage(genStage(options)),
+    units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
       carSprite: (x, livery, wheels) => (typeof x === 'string'
         ? shared.renderer.pixelCarWithWheels(applyLivery(makeCar(x).spec, livery ?? null)) : wheels
           ? shared.renderer.pixelCarWithWheels(x) : shared.renderer.pixelCar(x))! }) : null;

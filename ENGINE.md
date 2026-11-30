@@ -684,12 +684,19 @@ the mods seam (`levelMods`), nothing else:
   by power goes as its cube root, so a stronger engine is not stopped at the redline in top gear.
 - DRIVETRAIN -> `mods.shiftTime` and `mods.inertia`: the ladders `SHIFT_BY_LEVEL` /
   `INERTIA_BY_LEVEL` against the car's stock level (worn below it).
-The TEST garage's UPGRADES (`menu/upgrades.ts`): a section per stat headed by its ten-pip bar (white
-to stock, blue above, red short of stock), a ◀ level ▶ row (`addStepRow`, menu/widgets.ts, the car
-picker's row) and the level's effect against stock (power, the limiter, the gear change); TRY ✓ keeps
-them in `profile.levels[carId]`, the launch passes them (`LaunchOpts.levels`) and
+THE SCREENS (owner 11-30: "a sensible blend between pit stop and the old ref" - the agreed garage's
+layout, owner 11-03, in the pit-stop look): the GARAGE's stats become one framed panel per stat
+(`menu/statsections.ts`, built on the pit menu's rows, `menu/panelrow.ts`): its pixel icon
+(assets/upgrades, placeholders from tools/scratch/_upgradeicons.mjs), its name with "LV n/10", its
+segmented ten-pip bar (fitted orange to gold, the stock pip marked), its measured rows (`menu/
+statrows.ts`: a ▲ / ▼ against stock, "also" where two parts move a number) and UPGRADE ▸; then TYRES
+and the KM/H / MPH chip (the HUD's one speed setting, `MenuApi.units`). A stat's UPGRADE screen
+(`menu/upgrades.ts`): its title and icon, what it does, ten big numbered pips (fitted ember, the
+chosen one electric blue, `button.sel`; the stock one marked), NOW / LV n / GAIN (measured; ▲ blue,
+▼ red), the level, TRY LEVEL n ▶ and ◀ GARAGE. SUSPENSION, BODY and QUALITY show greyed, COMING
+(their stock numbers, no effects) until their steps. TRY keeps the level in `profile.levels[carId]`, the launch passes them (`LaunchOpts.levels`) and
 `launchSession` (game/menuflow.ts) sets the five mods. The AI keep their stock (AI levels: step 5).
-`LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <ids>` measures cars at levels. The garage's top speed and 0-100 for a car away from its stock levels are measured by driving it (`carmeasure.ts` `measureLaunch`, the steps carstats uses, a generator run a slice at a time between frames - menu/upgrades.ts `levelFigures`, cached per car and levels).
+`LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <ids>` measures cars at levels. The garage's top speed and 0-100 for a car away from its stock levels are measured by driving it (`carmeasure.ts` `measureLaunch`, the steps carstats uses, a generator run a slice at a time between frames - menu/upgrades.ts `levelFigures`, cached per car and levels; menu/statrows.ts).
 
 QUALITY's random faults (?faults; `physics/faults.ts`): `mods.faultRate` (faults a km; 0, the default,
 none) is set from the car's QUALITY level (carlevels.ts `qualityFaultRate`: `FAULTS_PER_RACE` over

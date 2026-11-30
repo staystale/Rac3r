@@ -1,0 +1,78 @@
+// _upgradeshots.mjs (scratch) - THE UPGRADE SCREENS (?upgrades) at 844x390 and 390x844: the
+// garage's stat sections (scrolled through), an ENGINE upgrade screen, a level picked, a COMING
+// stat. The car: the Citrone Saxo VTR with its ENGINE at 6 (its stock 4), seeded in the profile.
+//   CHECK_PORT=<port> node tools/scratch/_upgradeshots.mjs <outdir> [carId] [engineLevel]
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
+
+const [OUT = 'shots/upgradeshots', CAR = 'saxo-vtr', ENGINE = '6'] = process.argv.slice(2);
+mkdirSync(OUT, { recursive: true });
+const server = await startServer();
+const browser = await launchBrowser();
+// ms: a tap's settle (a press blinks twice before it acts), a measurement's time to land
+const SETTLE_MS = 700, MEASURE_MS = 6000;
+
+/**
+ * Photographs one size.
+ * @param {number} width px
+ * @param {number} height px
+ */
+async function shootSize(width, height) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true });
+  const page = await context.newPage(), errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(([carId, engine]) => {
+    try {
+      const key = 'carsim.profile.v1', saved = JSON.parse(localStorage.getItem(key) || '{}');
+      saved.active = carId;
+      saved.levels = { [carId]: { engine: Number(engine) } };
+      localStorage.setItem(key, JSON.stringify(saved));
+    } catch { /* no storage */ }
+  }, [CAR, ENGINE]);
+  const tap = async (text) => {
+    await page.waitForTimeout(SETTLE_MS);
+    const button = page.locator('#menu button', { hasText: text }).first();
+    await button.waitFor({ state: 'visible', timeout: 30000 });
+    await button.tap();
+  };
+  const shot = async (name) => {
+    await page.waitForTimeout(SETTLE_MS);
+    await page.screenshot({ path: `${OUT}/${name}-${width}x${height}.png` });
+  };
+  await gotoGame(page, server.url + '/?touch=1&menu=1&guide=0&upgrades=1');
+  await page.waitForFunction(() => window.__game.mode === 'menu', null, { polling: 250 });
+  await tap('TEST MODE');
+  await tap('OVALS');
+  await tap('Naffcar');
+  await tap('GARAGE');
+  await page.waitForTimeout(MEASURE_MS);
+  await shot('1-garage-top');
+  // the pane scrolled down through the sections
+  for (const [index, share] of [[2, 0.45], [3, 1]]) {
+    await page.evaluate((part) => {
+      const pane = document.querySelector('#menu .pane');
+      if (pane) pane.scrollTop = (pane.scrollHeight - pane.clientHeight) * part;
+    }, share);
+    await shot(`${index}-garage-scrolled`);
+  }
+  await tap('UPGRADE ▸');
+  await page.waitForTimeout(MEASURE_MS);
+  await shot('4-engine');
+  await tap('8');
+  await page.waitForTimeout(MEASURE_MS);
+  await shot('5-engine-level8');
+  await tap('GARAGE');
+  await tap('COMING ▸');
+  await shot('6-coming');
+  console.log(`${width}x${height} page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
+  await context.close();
+}
+
+try {
+  for (const [width, height] of [[844, 390], [390, 844]]) await shootSize(width, height);
+} finally {
+  await browser.close();
+  if (server.stop) server.stop();
+  else server.child?.kill();
+}

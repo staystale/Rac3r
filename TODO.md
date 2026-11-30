@@ -659,7 +659,11 @@ wall hit (agreed: "Percentages: proposed after measuring today's chances (Q8)");
 DRIVETRAIN on the mods seam, the TEST garage ◀ level ▶ rows, levels saved per car (owner GO 11-30);
 2 SUSPENSION + BODY; 3 QUALITY (the fault rates, approved first); 4 the race targets (Saxo VTR ->
 Saxo Max first); 5 series gates and AI levels; 6 the road twins of batches 3-4; 7 the agreed garage
-layout. Story's prices, BUY and the repair bill with Story.
+layout - BUILT 11-30, brought forward (?upgrades; owner: "a sensible blend between pit stop and the
+old ref"): the garage's panel per stat (icon, LV n/10, segmented pips, measured rows, UPGRADE ▸),
+TYRES, the KM/H / MPH chip; the UPGRADE screen's big numbered pips, NOW / LV n / GAIN, TRY LEVEL n
+▶ / ◀ GARAGE; SUSPENSION, BODY, QUALITY greyed COMING; the stat icons placeholders (the owner may
+supply his own). Story's prices, BUY and the repair bill with Story.
 STEP 0, MEASURED (11-30; node, the game's own step order with damage, an 8-car AI field, 10 min):
 faults today come only from crashes - per car per race on Thruston (hatches), Castle Kum (saloons),
 the Grass Track (106s): no puncture, leak or seize; on Knobhill (WRZs) water leak 0.13, seize 0.13,

@@ -31,6 +31,8 @@ export interface MenuApi {
   // a car's pixel sprite: by id (with a livery) or from a spec (with its wheels or not)
   carSprite: (car: string | Spec, livery?: Livery | null,
     wheels?: boolean) => { c: HTMLCanvasElement };
+  // the game-wide speed units (the HUD's: the speedo tap, the pause list) - the garage's chip
+  units?: { mph: () => boolean; setMph: (mph: boolean) => void };
 }
 
 /** The menu context every screen shares. */

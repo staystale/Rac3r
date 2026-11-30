@@ -22,7 +22,9 @@ import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { TRACTOR_ID, TRAILER_CHOICES } from '../physics/trailer.ts';
 import { FIX } from '../core/fixes.ts';
-import { showUpgrades, levelFigures } from './upgrades.ts';
+import { showUpgrades } from './upgrades.ts';
+import { levelFigures } from './statrows.ts';
+import { addStatSections } from './statsections.ts';
 import {
   pickerFamily, pickerType, familyTypes, classLine, typeText,
 } from '../carclass.ts';
@@ -116,6 +118,18 @@ function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
     () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)));
 }
 
+/**
+ * ?upgrades: the agreed garage's stat sections in place of the stats list (menu/statsections.ts).
+ * @param menu the menu context
+ * @param parent the stats' place
+ * @param carId the car shown
+ * @param repaint redraws them
+ */
+function addGarageSections(menu: Menu, parent: HTMLElement, carId: string, repaint: () => void) {
+  addStatSections(menu, parent, carId, { open: (stat) => showUpgrades(menu, carId,
+    () => showGarage(menu), stat), openTyres: () => showTyreShop(menu), repaint });
+}
+
 /** Which car a picker moves: get the id, set a new one. */
 interface CarSlot { get: () => string; set: (carId: string) => void }
 /**
@@ -150,12 +164,13 @@ export function showGarage(menu: Menu, back?: () => void) {
   left.appendChild(lift);
   const pick = addElement(left, 'div', '');
   pick.style.marginTop = '8px';
-  const stats = addElement(right, 'div', '', 'stats');
+  const stats = addElement(right, 'div', '', FIX.upgrades ? '' : 'stats');
   const showStats = () => {
     const car = ROSTER.find((x) => x.id === garageCarId(menu))!,
       spec: Partial<CarStat> = { ...CAR_STATS[car.id],
         ...levelFigures(menu.profile.levels, car.id, showStats) };
     drawLift(lift, menu.api.carSprite(car.id, (menu.profile.livery || {})[car.id]));
+    if (FIX.upgrades) return addGarageSections(menu, stats, car.id, showStats);
     const aids = spec.aids ? [spec.aids.abs && 'ABS', spec.aids.tcs
       && 'TCS'].filter(Boolean).join(' + ') || 'NONE' : 'NONE';
     stats.innerHTML = `<span>TOP SPEED</span><b>${spec.topKph ?? '—'} KM/H</b><span>0-100 \

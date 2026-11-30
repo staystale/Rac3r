@@ -60,7 +60,8 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Upgrades step 1: ENGINE and DRIVETRAIN levels 1-10 in the test garage',
     where: 'Test link + &upgrades=1: TEST MODE > a track > GARAGE > UPGRADES, then race the car',
     try: 'Set a car worn (level 1-2), at stock and upgraded (6, 8, 10); TRY it and drive: power, '
-      + 'top speed and gear changes should follow the level.',
+      + 'top speed and gear changes should follow the level. The garage shows a panel per stat '
+      + '(its pips, its measured numbers, UPGRADE); its screen: big pips, NOW / LV / GAIN, TRY.',
     wrong: 'A stock car driving differently from before, a level that changes nothing, a car that '
       + 'goes wild or breaks at a high level, or the rows not fitting the screen.',
   },

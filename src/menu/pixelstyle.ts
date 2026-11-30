@@ -137,6 +137,9 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 /* PRESSED: electric blue at once, two blinks, then the button acts (widgets.ts addButton) */
 #menu button:active, #menu button.hit { background: ${ZAP}; color: #031230; text-shadow: none;
   box-shadow: inset 2px 0 0 #9ff6ff, inset -2px 0 0 #1250d8, 2px 2px 0 #000; }
+/* CHOSEN (the upgrade screen's level being looked at): the electric blue of the 3 */
+#menu button.sel { background: ${ZAP}; color: #031230; text-shadow: none;
+  box-shadow: inset 2px 0 0 #9ff6ff, inset -2px 0 0 #1250d8, 0 0 0 2px #35c4ff; }
 #menu button.hit { animation: r3blink ${PRESS_BLINK_MS}ms steps(1, end) 1; }
 ${PRESS_BLINK_CSS}
 /* the old sheet spaced its letters wide; the pixel faces are wide already */
