@@ -7,8 +7,11 @@
 // LINE_SP m, its corners found as a circuit's are. The circuit driver drives it like any racing
 // line; the traffic is cars to go round (driverTraffic.ts), so it races through, not queueing.
 import { finishPath, findCorners } from './line.ts';
+import { FIX } from '../core/fixes.ts';
 import type { LinePoint, RacingLine } from './types.ts';
 import type { HighwayLevel } from './types.ts';
+import type { SideRef } from './sideRoom.ts';
+import type { Level } from '../world/types.ts';
 
 // m between the line's points
 const LINE_SP = 2;
@@ -41,6 +44,22 @@ function byDrop(level: HighwayLevel, point: LinePoint, sBase: number): boolean {
     return roadside(point.dist + sBase, off, halfWidth, { x: point.x + point.nx * off,
       y: point.y + point.ny * off }) < -DROP_DEPTH;
   });
+}
+
+/**
+ * ?wallshoulder: the line's near side past the lanes (ai/sideRoom.ts), probed as asked - only
+ * the stretch dressed.
+ * @param level the highway level
+ * @param mid the line's middle, m off the road's centre line
+ * @returns its near side
+ */
+function sideOf(level: HighwayLevel, mid: number): SideRef {
+  const road = level._hw.pts, geo = level._hw.geo;
+  const dressed = road[Math.max(0, Math.min(road.length, level._hw.dressed) - 1)];
+  return { level: level as unknown as Level, mid, edge: -geo.hw + level._cfg.shoulder - mid,
+    near: -1,
+    dressedTo: dressed.s - road[0].s, sBase: road[0].s, shoulder: level._cfg.shoulder,
+    strips: [] };
 }
 
 /**
@@ -85,7 +104,7 @@ export function roadLine(level: HighwayLevel): RacingLine {
   // (in the driver's line frame: a right-hand road's turned)
   const lanes = geo.own.map((centre: number) => (centre - mid) * (level._hw.hand ?? 1));
   const line = Object.assign(path, { hw: laneHalf + LANE_ROOM_M, lat: [], mu: [], best: [], cid,
-    corners, lanes }) as RacingLine;
+    corners, lanes, side: FIX.wallshoulder ? sideOf(level, mid) : undefined }) as RacingLine;
   LINES.set(sub, line);
   return line;
 }

@@ -27,7 +27,7 @@ try {
       return { v: Math.round(Math.hypot(car.vx, car.vy) * 3.6), plan: Math.round(st.vPlan * 3.6),
         why: st.followWhy, lanes: (st.path.lanes || entry.drv.lanes || null),
         laneLat: st.laneLat?.toFixed(2), gapBase: st.gapBase?.toFixed(2), dodge: st.dodge.toFixed(2),
-        lat: lat.toFixed(2), note: st.boxedNote ? { gap: Math.round(st.boxedNote.gap), bv: Math.round(st.boxedNote.v * 3.6), freeAt: st.boxedNote.freeAt, bestGap: Math.round(st.boxedNote.bestGap), bestAt: st.boxedNote.bestAt, room: st.boxedNote.room, p: st.boxedNote.picked && Math.round(st.boxedNote.picked.total), r: st.boxedNote.roomiest && Math.round(st.boxedNote.roomiest.total), own: st.boxedNote.ownBlocked } : null };
+        lat: lat.toFixed(2), opt: st.optionOn || '-', t: Math.round(st.t), walled: +(st.walledS || 0).toFixed(1), note: st.boxedNote ? { gap: Math.round(st.boxedNote.gap), bv: Math.round(st.boxedNote.v * 3.6), freeAt: st.boxedNote.freeAt, bestGap: Math.round(st.boxedNote.bestGap), bestAt: st.boxedNote.bestAt, room: st.boxedNote.room, p: st.boxedNote.picked && Math.round(st.boxedNote.picked.total), r: st.boxedNote.roomiest && Math.round(st.boxedNote.roomiest.total), own: st.boxedNote.ownBlocked } : null };
     });
     if (sec >= from || row.keys) console.log(JSON.stringify(row));
   }

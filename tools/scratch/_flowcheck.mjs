@@ -10,7 +10,9 @@
 //   ACROSS  the share of its driving more than 0.6 m off every lane's middle (part-lane places)
 //   TOUCHES racer-racer and racer-traffic touches (bodies overlapping; a pair again after 0.5 s
 //           apart is a new one), and the hard ones (closing over 30 km/h)
-// RUNS=motorway,dual,single,deafvalley,freedrive SEEDS=1,2 SECONDS=180; RAC3R_QUERY flowtraffic=1.
+// RUNS=motorway,dual,single,deafvalley,freedrive SEEDS=1,2 SECONDS=180 DIFF=0-4; RAC3R_QUERY
+// flowtraffic=1. ?wallshoulder: each kind's seconds past the lanes (shoulder, slip, verge), each
+// racer's (by skill, risk), and the touches on or within 3 s of leaving one.
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { openPage, launchLevel, SETTLE_MS } from '../lib/determinism.mjs';
 
@@ -56,6 +58,24 @@ function tickFlow() {
     if (speed < 8) continue;
     tally.s += frame;
     tally.v += speed * frame;
+    // (?wallshoulder: past the lanes - the shoulder, a slip, the verge - and when it last was
+    // (the rejoin's touches); each racer's own seconds there)
+    if (state.optionOn) {
+      tally[state.optionOn] = (tally[state.optionOn] || 0) + frame;
+      st.shoulderAt.set(car, st.t);
+      if (one.who === 'racer') {
+        const own = st.own.get(car) || { s: 0, opt: 0 };
+        own.opt += frame;
+        st.own.set(car, own);
+      }
+    }
+    if (one.who === 'racer') {
+      const own = st.own.get(car) || { s: 0, opt: 0 };
+      own.s += frame;
+      own.skill = one.drv.traits.skill;
+      own.risk = one.drv.traits.risk;
+      st.own.set(car, own);
+    }
     const lanes = state.path && state.path.lanes;
     if (lanes && state.laneLat != null) {
       // (where it means to be across: its kept place and its dodge)
@@ -100,6 +120,10 @@ function tickFlow() {
     const last = st.touching.get(key);
     if (last === undefined || st.t - last > 0.5) {
       st[kind]++;
+      // (a racer-traffic touch on the shoulder or within 3 s of leaving it)
+      if (kind === 'rt' && st.t - (st.shoulderAt.get(one) ?? -99) < 3) st.rtShoulder++;
+      if (kind === 'rr' && Math.min(st.t - (st.shoulderAt.get(one) ?? -99),
+        st.t - (st.shoulderAt.get(two) ?? -99)) < 3) st.rrShoulder++;
       // (TOUCHLOG=1: each racer-racer touch's drivers - where they meant to be, their reasons)
       if (kind === 'rr' && st.log) {
         const side = (car) => {
@@ -147,13 +171,14 @@ async function runOne(browser, base, id, seed) {
     window.__rt.step(10);
   });
   await page.evaluate((value) => window.__rt.seed(value), seed);
-  await page.evaluate(launchLevel, [run.level, { car: 'hatch-rwd', ...run.opts }]);
+  await page.evaluate(launchLevel, [run.level, { car: 'hatch-rwd', ...run.opts,
+    ...(process.env.DIFF ? { diff: Number(process.env.DIFF) } : {}) }]);
   await page.waitForTimeout(SETTLE_MS);
   // (EXPERIMENT: dials, env DIALS='{"FLOW_COMMIT":25}')
   await page.evaluate((dials) => { for (const [key, value] of Object.entries(dials))
     globalThis['__' + key] = value; }, JSON.parse(process.env.DIALS || '{}'));
   await page.evaluate(`window.__flow = { t: 0, runs: new Map(), touching: new Map(), rr: 0,
-    rrHard: 0, rt: 0, rtHard: 0, log: ${process.env.TOUCHLOG ? '[]' : 'null'},
+    rrHard: 0, rt: 0, rtHard: 0, rtShoulder: 0, rrShoulder: 0, shoulderAt: new Map(), own: new Map(), log: ${process.env.TOUCHLOG ? '[]' : 'null'},
     racer: { s: 0, held: 0, longest: 0, v: 0, plan: 0, across: 0 },
     speeder: { s: 0, held: 0, longest: 0, v: 0, plan: 0, across: 0 } };
     window.__flowTick = ${tickFlow.toString()}; window.__flowOverlap = ${overlapFlow.toString()};`);
@@ -167,7 +192,9 @@ async function runOne(browser, base, id, seed) {
   const out = await page.evaluate(() => {
     const st = window.__flow;
     return { racer: st.racer, speeder: st.speeder, rr: st.rr, rrHard: st.rrHard, rt: st.rt,
-      rtHard: st.rtHard, log: st.log };
+      rtHard: st.rtHard, rtShoulder: st.rtShoulder, rrShoulder: st.rrShoulder, log: st.log,
+      own: [...st.own.values()].map((own) => ({ skill: +own.skill.toFixed(2),
+        risk: +(own.risk ?? 0.5).toFixed(2), s: Math.round(own.s), opt: +own.opt.toFixed(1) })) };
   });
   await page.context().close();
   out.flashes = flashes;
@@ -189,8 +216,11 @@ try {
     for (const seed of SEEDS) {
       const out = await runOne(browser, server.url, id, seed);
       console.log(`${id} seed ${seed}: ${kindLine('racers', out.racer)} | `
-        + `${kindLine('speeders', out.speeder)} | touches racer-racer ${out.rr} (hard ${out.rrHard}),`
-        + ` racer-traffic ${out.rt} (hard ${out.rtHard})`
+        + `${kindLine('speeders', out.speeder)} | touches racer-racer ${out.rr} (hard ${out.rrHard}`
+        + ` (on or leaving an option ${out.rrShoulder}),`
+        + ` racer-traffic ${out.rt} (hard ${out.rtHard}, on or leaving an option ${out.rtShoulder})`
+        + ` | racers on options: shoulder ${(out.racer.shoulder || 0).toFixed(1)}, slip ${(out.racer.slip || 0).toFixed(1)}, verge ${(out.racer.verge || 0).toFixed(1)} car-s`
+        + ` | each (skill, risk: s on options / s): ${out.own.map((own) => `${own.skill}/${own.risk}: ${own.opt}/${own.s}`).join(', ')}`
         + (out.flashes ? ` | flashes ${JSON.stringify(out.flashes)}` : '')
         + (out.errors.length ? ' | ERR ' + out.errors[0] : ''));
       for (const row of out.log || []) console.log('  TOUCH', JSON.stringify(row));

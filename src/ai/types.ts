@@ -208,6 +208,8 @@ export interface RacingLine extends Path<LinePoint> {
   corners: Corner[];
   // the lane centres, m off the line - every one as good as the line (the highway)
   lanes?: number[];
+  // the near side past the lanes, probed as asked (the highway; ?wallshoulder: ai/sideRoom.ts)
+  side?: import('./sideRoom.ts').SideRef;
 }
 
 // The branch paths of a level (branches): the joker lane, the start lane.
@@ -315,6 +317,9 @@ export interface CircuitState extends DriveOutState {
   vPlan?: number;   // m/s the driver wants before any car holds it (the gap picker reads it; tools)
   // (ai/wallMoves.ts) s held walled behind traffic, a flash asked for, when last
   walledS?: number; flashWant?: boolean; flashAt?: number;
+  // ?wallshoulder (read only, the tools): where I am past the lanes - the hard shoulder, a slip
+  // road, the verge (ai/wallShoulder.ts)
+  optionOn?: 'shoulder' | 'slip' | 'verge';
   // the last boxed moment (ai/boxedTrace.ts; only while a tool sets __AI_WHY)
   boxedNote?: import('./boxedTrace.ts').BoxedNote | null;
   lap: number;

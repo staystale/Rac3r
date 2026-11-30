@@ -9,6 +9,7 @@ import {
   OBJECT_MORE, clearOf, matchSpeed, reachOf, readBraking, readGain, swerveCap,
 } from "./dodge.ts";
 import { blockOn, boxedLane, gapLine, seeCar } from "./gapPick.ts";
+import { movingOver, noteOption, sideOption, type OptionMine } from "./wallShoulder.ts";
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
@@ -482,11 +483,14 @@ const PASS_WIDE_M = 1, LINE_TERMS_M = 0.5;
  * @param sight.closeIdx its point on my path
  * @param sight.dec m/s2
  * @param sight.halted stopped or much slower
+ * @param sight.near a traffic car moving over to the near side (?wallshoulder)
  */
 function pushSeen(seen: SeenCar[], env: CarsEnv, sight: { other: AiCar; fwd: number; lat: number;
-  vAlong: number; closeIdx: number; dec?: number; halted: boolean }) {
+  vAlong: number; closeIdx: number; dec?: number; halted: boolean; near?: boolean }) {
   const { other, fwd, lat, vAlong, closeIdx, dec, halted } = sight;
-  const one = { ...seeCar(other, fwd, lat, vAlong, env.path.pts[closeIdx].h), dec };
+  const one: SeenCar = { ...seeCar(other, fwd, lat, vAlong, env.path.pts[closeIdx].h), dec };
+  // (?wallshoulder: a traffic car moving over to the near side - never undertaken on it)
+  if (sight.near) one.near = true;
   if (halted) one.across += PASS_WIDE_M;
   seen.push(one);
   if (!halted || Math.hypot(other.vx, other.vy) > STILL_V) return;
@@ -569,7 +573,8 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     // pass, MEASURED circuit fields 118 -> 83 passes)
     const attacked = state.atk && other === state.atk.car;
     if (!attacked) {
-      pushSeen(seen, env, { other, fwd, lat: otherLat, vAlong, closeIdx, dec: envO.dec, halted });
+      pushSeen(seen, env, { other, fwd, lat: otherLat, vAlong, closeIdx, dec: envO.dec, halted,
+        near: movingOver(other, state.roadHand ?? 1) });
     }
     noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
     if (halted) noteStopped(acc, other, { fwd, otherLat, vAlong }, envO);
@@ -580,7 +585,9 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   // (shared hazards: one side round a stopped car for the field, room for a swerver -
   // ai/hazards.ts)
   hazardStep(car, acc, seen, { myLat, latT, beside });
-  gapStep(drv, car, acc, seen, { myLat, latT, lineOff, latLim, speed, look, startK });
+  gapStep(drv, car, acc, seen, { myLat, latT, lineOff, latLim, speed, look, startK, nearIdx });
+  // (?wallshoulder, read only: where I am past the lanes)
+  noteOption(drv, path === drv.main, { pos: car, lineOff, nearIdx });
   acc.seen = seen;
   return acc;
 }
@@ -636,6 +643,26 @@ function reactTo(drv: Drv, acc: CarsAcc, envs: [CarsEnv, CarsEnv], seenAs: { fwd
 }
 
 /**
+ * ?wallshoulder: the near side's option (ai/wallShoulder.ts) - on the line's own path, not in a
+ * start.
+ * @param drv the driver
+ * @param seen the cars seen (its end and cars moving over onto it added)
+ * @param mine where I am and what I read (its inner edge set here)
+ * @param room the room before it (m off my path) and the start phase left
+ * @param room.lo m
+ * @param room.hi m
+ * @param room.startK the start phase left
+ * @returns the option (or null) and how far off the road's middle it reaches (m, 0 without)
+ */
+function optionFor(drv: Drv, seen: SeenCar[], mine: OptionMine,
+  room: { lo: number; hi: number; startK: number }) {
+  if (drv.state.path !== drv.main || room.startK > 0) return { option: null, reach: 0 };
+  const inner = (drv.state.roadHand ?? 1) > 0 ? room.lo : room.hi;
+  const option = sideOption(drv, seen, { ...mine, inner });
+  return { option, reach: option ? Math.abs(mine.lineOff + option.to) : 0 };
+}
+
+/**
  * GAP SPOTTING (ai/gapPick.ts) - when a car is in the way of my line, the best line through
  * all the cars I see, not round the one I saw last.
  * @param drv the driver context
@@ -645,7 +672,8 @@ function reactTo(drv: Drv, acc: CarsAcc, envs: [CarsEnv, CarsEnv], seenAs: { fwd
  * @param mine my place, target, the line's offset, the room, m/s and the s I read ahead
  */
 function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { myLat: number;
-  latT: number; lineOff: number; latLim: number; speed: number; look: number; startK: number }) {
+  latT: number; lineOff: number; latLim: number; speed: number; look: number; startK: number;
+  nearIdx: number }) {
   const { state } = drv, { myLat, latT, lineOff, latLim, speed, look } = mine;
   const half = car.spec.wid / 2, len = car.spec.len;
   // picking while any car is ahead within reading distance - not only while one is on my line
@@ -664,10 +692,14 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
   const room = latLim + wideFor(inWay);
   // (never into the other way's lane while an oncoming car keeps me to my side -
   // ai/driverOncoming.ts; the line picked there was clamped back and the dodge went short)
+  const onMain = drv.state.path === drv.main, lanes = onMain ? drv.line.lanes : undefined;
   const { lo, hi } = capRoom(room, state.keepMax ?? Infinity, lineOff, state.roadHand);
+  // (?wallshoulder: the near side past the lanes - the shoulder, a slip, the verge - as options,
+  // not in a start: ai/wallShoulder.ts)
+  const { option, reach } = optionFor(drv, seen, { myLat, half, len, speed, look, lineOff,
+    nearIdx: mine.nearIdx, inner: lo, pos: car }, { lo, hi, startK: mine.startK });
   const pick = { lat: myLat, base: state.gapBase ?? myLat, half, len, speed, look, lo, hi,
-    edge: latLim, centre: lineOff,
-    lanes: drv.state.path === drv.main ? drv.line.lanes : undefined,
+    edge: latLim, centre: lineOff, lanes, option,
     // (a line with lanes: scored at the speed I want - ai/gapPick.ts flowReach)
     wantV: state.vPlan,
   };
@@ -698,7 +730,10 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
         'boxed');
     }
   }
-  if (Math.abs(lineOff + line) > latLim) { state.wide = room; state.wideUntil = state.t + 1.2; }
+  if (Math.abs(lineOff + line) > latLim) {
+    state.wide = Math.max(room, reach);
+    state.wideUntil = state.t + 1.2;
+  }
 }
 
 // m/s from which a way round a car caps the speed to what gets across in time; the

@@ -23,6 +23,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'goes wild or breaks at a high level, or the rows not fitting the screen.',
   },
   {
+    id: 'wallshoulder',
+    added: '2026-11-29',
+    name: 'Highway rivals pass on the hard shoulder, a slip road or the verge when it is quicker',
+    where: 'Test link + &wallshoulder=1: HIGHWAY racing VS AI with traffic (motorway, dual, '
+      + 'single, Deaf Valley)',
+    try: 'Watch rivals held up by traffic: from the lane beside it, one may run down a clear '
+      + 'hard shoulder, a slip road or with two wheels on the verge, then come back into the '
+      + 'first lane with room. Bold rivals and harder fields use it most.',
+    wrong: 'Rivals living on the shoulder or verge with a lane free, undertaking a car that is '
+      + 'moving over, cutting back in onto a car, hitting a post or barrier, more crashes, or '
+      + 'slower rivals.',
+  },
+  {
     id: 'twocv',
     added: '2026-11-29',
     name: 'Car batch 5: the Citrone Too-See-Vee (Citroen 2CV6), ROAD / Hatch '

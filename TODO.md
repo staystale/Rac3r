@@ -126,6 +126,27 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   1.3-1.4 L; the Kiya Seed (?kiyaseed), Madza Free (?madzafree) - Hatch 1.5-1.6 L; the Suzooki
   Capuchino (?capuchino), Honder Beet (?beet), Dyehatsu Copenn (?copenn) - Sports up to 1.2 L,
   new (the kei roadsters); the Suzooki Jimminy (?jimminy) - OFF-ROAD / 4x4. On the phone next.
+- THE HIGHWAY RACERS' NEAR-SIDE OPTIONS (owner 11-29: "hard shoulder as option if the road is
+  blocked / slip roads or off road slightly even"; "They don't have to be fully walled to use
+  them, just there as options"; plan v2 OK): ?wallshoulder (ai/sideRoom.ts, ai/wallShoulder.ts) -
+  the hard shoulder, a slip road running beside, the verge (one side's wheels on the grass) in the
+  gap picker's room whenever the strip is clear (the reset's vergeRoom, solids, the ground),
+  priced 100 x (1.5 - risk) on tarmac, 200 x (1.5 - risk) x (1.5 - skill) on grass; from the
+  lane beside it, clear 60 m ahead to move on, a car moving over never undertaken, a standing car
+  where it ends; not in a start. BUILT, on the owner's link to judge.
+  MEASURED (tools/scratch/_flowcheck.mjs, 5 AI, traffic 1.5, 120 s, seeded, off -> on): the
+  motorway, 16 seeds a side - the switch off alone spans 87-135 km/h across seeds (so the first
+  form's 131 -> 112 on seed 1 was the race reshuffled, not a cost); racers 113.7 -> 109.8 km/h (se
+  3.3 / 1.5: -3.9, ~1.1 se, leaning slower, not proven), held 19.6 -> 23.1 %, racer-traffic
+  touches 13.6 -> 16.6 a run (hard 2.3 -> 3.0; on or within 3 s of leaving an option 1.8),
+  racer-racer 4.8 -> 4.4; on options 3.7 % of racers' driving (shoulder 11, verge 7 car-s a run),
+  the most any one racer 18 %; by difficulty 0 / default / 4: 1.2 / 3.7 / 4.2 %; by skill (under
+  0.55 / to 0.75 / over) 3.9 / 4.1 / 3.0 %. (At the old edge's 40 / 80 costs, before the place
+  fix: 109.3 km/h, 16.5 touches.) 4 seeds a side: dual 107.4 -> 101.3 km/h, racer-traffic
+  touches 12.0 -> 29.5 (17-41; on or leaving an option 2.8) - the verge 13.5 car-s a run (no
+  shoulder there): A CONCERN; single 111.6 -> 117.6, 9.8 -> 11.3 (verge 31 car-s); Deaf Valley 118.9 -> 116.5, 8.5 -> 9.0; free drive: no
+  errors. Switch off SAME (simhash highway runs); on: every circuit, stage, crash and cones run
+  SAME, highway-ai differs (meant).
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS

@@ -351,6 +351,21 @@ behind). Eased from the road lookup's own rise over 8 m past the edge (its neare
 always the nearest near its reach: a 1.9 m step without). The hill climbs keep `hillClimbOf`.
 `tools/scratch/_hillflat.mjs` (cost, NaN, steps) and `_hillflatbench.mjs` (the browser at CPU x4).
 
+THE NEAR SIDE AS OPTIONS (under test, `FIX.wallshoulder`; the highway's racers and speeders on the
+line's own path): past the lanes' near edge, `ai/sideRoom.ts` probes each line point (2 m apart) once
+asked, out in 0.5 m steps to 9 m - the ground (`world/wear.ts groundSurfaceAt`: tarmac, then grass /
+dirt / gravel), the reset's own room test (`highway/vergeback.ts vergeRoom`: barriers, a falling
+edge), solids and lamp posts (`world/solidgrid.ts`) - giving the strip's tarmac and its clear ground; only the stretch dressed
+(`line.side`, `ai/roadLine.ts sideOf`). `ai/wallShoulder.ts sideOption`: from the lane beside it
+(3 m of the room's edge), the option reaches as far as the stretch holds over the next 40 m (the
+car's middle at most 1 m past the tarmac on the verge; no verge in a bend under 300 m); where it
+narrows within the read (to 120 m) a standing car is put there; a traffic car moving over (its
+indicator on to the near side, `movingOver`) is read on the option too. The gap picker
+(`ai/gapPick.ts lineScore` -> `linePlace` / `optionPlace`) prices a line on it at 100 x (1.5 -
+risk) on tarmac, 200 x (1.5 - risk) x (1.5 - skill) on grass, in place of the verge's 40, and OUT
+moving onto it with a car on it within 60 m. `state.optionOn` (shoulder / slip / verge) for the
+tools (`tools/scratch/_flowcheck.mjs`, `_optionshots.mjs`).
+
 A STOPPED OR MUCH SLOWER CAR IN THE WAY (since 11-15, passed;
 `ai/stopDodge.ts`). A car ahead HALTED (`driverTraffic.ts haltedAhead`: under 3 m/s, or slower than
 max(5 m/s, half my speed) AND under half the racing speed where it is - my plan there; not coming

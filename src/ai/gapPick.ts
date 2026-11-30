@@ -16,7 +16,18 @@ import type { AiCar } from './types.ts';
 
 /** A car as the gap picker sees it, in my path's frame. */
 export interface SeenCar { fwd: number; lat: number; v: number; across: number; along: number;
-  dec?: number }   // dec: how fast it slows (m/s/s), as read (ai/dodge.ts readBraking)
+  dec?: number;   // how fast it slows (m/s/s), as read (ai/dodge.ts readBraking)
+  near?: boolean }   // a traffic car moving over to the near side (?wallshoulder)
+
+/** ?wallshoulder: the near side's option past the lanes (ai/wallShoulder.ts), m off my path: the
+ * room's near edge without it, the tarmac's reach, the reach with the verge, the side (+1 / -1),
+ * the place's costs on the tarmac and the grass, and whether I am on it already. */
+export interface SideOption { from: number; tarTo: number; to: number; sign: number;
+  tarCost: number; soilCost: number; onIt: boolean }
+// m clear ahead on an option to move onto it (the first form's SHOULDER_CLEAR_M)
+const ENTER_CLEAR_M = 60;
+// the shares across an option (from its inner edge) of the lines tried on it
+const OPTION_SHARES = [0.35, 0.7, 1];
 
 // lines tried across the room, the bonus for the line already chosen, the swerve cost (a m, + a m
 // per m/s), the verge's cost and the room's step to it (m), the m beside a car that is alongside,
@@ -122,6 +133,43 @@ function placeCost(off: number, centre: number, edge: number, lanes?: number[]) 
 }
 
 /**
+ * ?wallshoulder: a line's place cost on the near side's option - its tarmac's or its grass's in
+ * place of the verge's, and OUT moving onto it with a car on it within ENTER_CLEAR_M - or null
+ * (the line is not on it).
+ * @param option the option
+ * @param dest the line, m off my path
+ * @param block the car on the line, or null
+ * @param lineCost its cost off the racing line (placeCost with no edge)
+ * @returns the cost, or null
+ */
+function optionPlace(option: SideOption, dest: number, block: { gap: number } | null,
+  lineCost: number): number | null {
+  if ((dest - option.from) * option.sign <= 0) return null;
+  const onSoil = (dest - option.tarTo) * option.sign > 0;
+  const enter = !option.onIt && block && block.gap < ENTER_CLEAR_M ? OUT : 0;
+  return lineCost + (onSoil ? option.soilCost : option.tarCost) + enter;
+}
+
+/**
+ * A line's place cost: on the near side's option its own (optionPlace), else placeCost's.
+ * @param option the option (?wallshoulder), or none
+ * @param dest the line, m off my path
+ * @param block the car on the line, or null
+ * @param road my path's m off the road's middle, the usual room's edge, the lanes
+ * @param road.centre m
+ * @param road.edge m
+ * @param road.lanes m off my path
+ * @returns the cost
+ */
+function linePlace(option: SideOption | null | undefined, dest: number,
+  block: { gap: number } | null, road: { centre: number; edge: number; lanes?: number[] }) {
+  const { centre, edge, lanes } = road;
+  const onOption = option && optionPlace(option, dest, block, placeCost(dest, centre, Infinity,
+    lanes));
+  return onOption ?? placeCost(dest, centre, edge, lanes);
+}
+
+/**
  * The free road along a line up to the car on it: its gap, or - one coming at me -
  * what I cover before we meet (a two-way road's other lane: read as its gap, a car 150 m off at a
  * 55 m/s closing speed looked as free as an empty lane).
@@ -144,11 +192,17 @@ function freeTo(block: { gap: number; v: number }, speed: number): number {
  */
 export function gapLine(seen: SeenCar[], mine: { lat: number; base: number; half: number;
   len: number; speed: number; look: number; lo: number; hi: number; edge: number;
-  centre: number; lanes?: number[]; wantV?: number }): number {
+  centre: number; lanes?: number[]; wantV?: number; option?: SideOption | null }): number {
   const { base, lo, hi } = mine;
   let best = base, bestScore = -Infinity;
   const tries: number[] = [base];
   for (let i = 0; i < LINES; i++) tries.push(lo + (hi - lo) * i / (LINES - 1));
+  // (?wallshoulder: the near side's option, its own lines - the room's kept as they were: spread
+  // over the wider room they were coarser in the lanes)
+  const option = mine.option;
+  if (option) {
+    for (const share of OPTION_SHARES) tries.push(option.from + (option.to - option.from) * share);
+  }
   for (const want of tries) {
     const parts = lineScore(seen, want, mine);
     if (parts && parts.total > bestScore) { bestScore = parts.total; best = parts.off; }
@@ -279,7 +333,7 @@ export interface LineParts {
  */
 export function lineScore(seen: SeenCar[], want: number, mine: { lat: number; base: number;
   half: number; len: number; speed: number; look: number; edge: number; centre: number;
-  lanes?: number[]; wantV?: number }): LineParts | null {
+  lanes?: number[]; wantV?: number; option?: SideOption | null }): LineParts | null {
   const { lat, base, half, len, speed, look, edge, centre, lanes } = mine;
   // no further across in one think than a swerve makes
   const off = Math.abs(want - lat) > REACH_M ? lat + Math.sign(want - lat) * REACH_M : want;
@@ -291,7 +345,7 @@ export function lineScore(seen: SeenCar[], want: number, mine: { lat: number; ba
   const block = dest === off ? near : destBlock(seen, dest, half, len);
   const { ahead, kept } = roomOn(block, speed, look, lanes ? mine.wantV ?? speed : null);
   const move = moveCost(dest, { base, lat, speed });
-  const place = placeCost(dest, centre, edge, lanes);
+  const place = linePlace(mine.option, dest, block, { centre, edge, lanes });
   let outMid = 0, outMirror = 0;
   if (Math.abs(off - lat) > 1.2) {
     const mid = blockOn(seen, (off + lat) / 2, half, len);
