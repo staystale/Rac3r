@@ -4,7 +4,24 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-30 morning)
+## Where we are (11-30 night)
+
+- OWNER ASLEEP ~23:30 11-30: finish only planned jobs, stop, save questions for the morning. Max 2-3
+  workers (owner). Link (tunnel restarted 11-30): in the session and the tunnel log (never in the repo).
+- Served round265 (foreman/round265): upgrades steps 1-3 (ENGINE, DRIVETRAIN, SUSPENSION, BODY,
+  QUALITY; the blended screens; the owner's icons, owner-art/upgrades), ?faults (drips, depth roll),
+  ?pitpick, ?gravelwear + ?gravelspin, ?wallshoulder v3. Under test: all of those + classes2 (PASSED
+  11-30, default pass not yet done), pitstuck, car batches. HELD: ?wornbrake (P, 704618e5, mixed;
+  owner "no" for now). Main still round233.
+- Running: A ?pittiming (a27a4564, PC wA153) then ?aisight matrix (wA154, overnight); F toughness
+  past 10 + levels for every purpose-built car (F1 included); P cool-down lap = the normal driver,
+  slower. Then all stop.
+- Recorded 11-30 (TODO): Story economy (FLOGGER marketplace, sponsors, entry fees, field lean random,
+  branching after the driving licence, ADL optional), BODY & AERO, classes from current spec.
+- Later: rally/RX road twins (21 cars, plan in docs/specs/upgrades.md) after the owner tests
+  upgrades; highway "AI wait too much" diagnosis (C); classes2 default pass.
+
+## Where we were (11-30 morning)
 
 - Served round258 8a5a8fae: + upgrades step 0-1 (D), wallshoulder v2 (C). Parked: hillstart (P, worker/p-hillstart 49833d2e, RWD gain but FWD stalls). Pit-lane plan (A, worker/a-pitqueue) awaits OK. Morning message sent with all questions.
 
