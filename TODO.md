@@ -758,8 +758,15 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   - BUYING CARS: the MARKETPLACE as a very basic, eBay-like flow, SWIPED like a dating app: pixel
     cars with their stats shown like the garage page, a BUY page. Upgraded versions of the portal as
     you progress. It needs a funny name (to pick with the owner).
-  - OPEN (asked 11-30): the event card shows how tough the field is? Each event's lean fixed or
-    random?
+  - FIELD TOUGHNESS: NOT shown before entry. Set MOSTLY BY THE DIFFICULTY picked; a SLIGHT tilt by
+    Story progress steps (a little easier early, a little harder later - only a little).
+  - THE LEAN IS RANDOM EACH TIME, as the AI fields are now (cars, levels, grid differ; a restart
+    re-deals too): every race feels a little different. Nothing extra to build.
+  - PAY TO THE TOP HALF is for events; STREET RACES keep their own agreed pot (11-22).
+  - BRANCHING AFTER THE DRIVING LICENCE (owner 11-30, revises the 11-22 ladder's order): hill climbs,
+    street races and lower-spec events open straight after it; RACE events need the ARDS licence
+    first; without ARDS also PARKING CHALLENGES and DRIFT EVENTS. A choice of which direction to push
+    first; everything must be completed eventually.
 - [ ] BRIEF.md open questions before the economy: rivals vs ghosts, the broke-player floor, fuel /
   damage persistence, what a pip is worth in lap seconds.
 
