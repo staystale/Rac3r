@@ -79,7 +79,8 @@ unlocks higher max revs, gear ratios").
 A series gates mainly on BODY (a minimum high enough for a roll cage, 4-6, and a maximum so the car is
 not under weight or over spec) and an ENGINE range (not over spec). SUSPENSION and DRIVETRAIN only
 loosely capped, if at all; QUALITY never ("they don't care if it falls apart or you have worn tyres").
-Over a cap: downgrade (agreed: "Upgrades and downgrades both exist"). AI cars' levels are spread
+Over a cap the car cannot enter: you downgrade it yourself (sell the part, some money back) or use or
+buy another car (owner 11-30; "Upgrades and downgrades both exist"). AI cars' levels are spread
 between a series' bottom and top limits (agreed).
 
 ## Faults and costs (owner 11-30)
