@@ -17,9 +17,6 @@
 //   road at Ste Devote waited 13-16 s - creeping along the run-off or queued behind another beached
 //   car, neither watch fired): off the road (its middle BEACH_OFF_M past the road's edge) and
 //   slower than CRAWL_MS for BEACHED_S, it is put back - queued or creeping, whatever its progress.
-// - ?climbwatch (MEASURED, the RWD climbs at Sweaty Lamb: cars crawling up the 17 % slope a
-//   metre or two at a time): a car that has CLIMBED CLIMB_M since a watch started is getting on -
-//   STAYED and NO PROGRESS start again from there. Sliding back and up again gains nothing.
 // Put back the way your reset is (game/resetspot.ts): never ahead of where the car
 // is, the next free spot behind a car in the way.
 import { game } from './state.ts';
@@ -59,8 +56,6 @@ const QUEUE_GAP_M = 6, QUEUE_STILL_MS = 2, QUEUE_TURN_COS = Math.cos(Math.PI / 3
 // 20 cars: with no limit, three cars against the same bank were put back one after another, 6 s
 // apart, the last after 19.5 s)
 const QUEUE_HEAD_S = 1;
-// m of height gained since a watch started that counts as getting on (?climbwatch)
-const CLIMB_M = 0.3;
 // ?pitstuck: m across, past the two cars' half widths, a car on its stop may wait behind another
 // on its stop (one turning into its box sits part across the lane)
 const PIT_QUEUE_ACROSS_M = 1;
@@ -124,17 +119,6 @@ function restartWatch(watch: StuckWatch, car: GameCar) {
   watch.t = 0;
   watch.from = Math.hypot(car.vx, car.vy);
   watch.backed = false;
-  if (FIX.climbwatch) watch.z = car.z;
-}
-
-/**
- * ?climbwatch: whether the car has climbed CLIMB_M since a height.
- * @param car the car
- * @param from m, its height then (undefined: no record)
- * @returns true when it has
- */
-function climbed(car: GameCar, from: number | undefined): boolean {
-  return FIX.climbwatch && from !== undefined && car.z - from > CLIMB_M;
 }
 
 /**
@@ -150,7 +134,7 @@ function stayedStuck(watch: StuckWatch, car: GameCar, dt: number, pitQueue = fal
   const speed = Math.hypot(car.vx, car.vy), forward = car.t.vLong;
   if (Math.hypot(car.x - watch.x, car.y - watch.y) > STUCK_RADIUS_M
     || (!watch.backed && forward > 0 && speed - watch.from > TRYING_GAIN) || isQueued(car)
-    || pitQueue || climbed(car, watch.z)) {
+    || pitQueue) {
     restartWatch(watch, car);
     return false;
   }
@@ -169,10 +153,9 @@ function stayedStuck(watch: StuckWatch, car: GameCar, dt: number, pitQueue = fal
 function noProgress(entry: AiEntry, dt: number): boolean {
   const car = entry.car, progress = raceProgress(car);
   if (progress === null || entry.progressFrom === undefined || progress > entry.progressFrom
-    + PROGRESS_M || climbed(car, entry.climbFrom)) {
+    + PROGRESS_M) {
     entry.progressFrom = progress ?? undefined;
     entry.progressT = 0;
-    if (FIX.climbwatch) entry.climbFrom = car.z;
     return false;
   }
   entry.progressT = (entry.progressT ?? 0) + dt;
@@ -181,7 +164,6 @@ function noProgress(entry: AiEntry, dt: number): boolean {
   // (quick, or queued: getting on - a bridge or a joker lane holds the lap's progress)
   entry.progressFrom = progress;
   entry.progressT = 0;
-  if (FIX.climbwatch) entry.climbFrom = car.z;
   return false;
 }
 

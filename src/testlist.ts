@@ -42,15 +42,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'differently from before.',
   },
   {
-    id: 'climbwatch',
-    added: '2026-11-30',
-    name: 'An AI car crawling up a climb is not put back while it still climbs',
-    where: 'Test link + &climbwatch=1: Sweaty Lamb VS AI with a RWD field (Escourt, Volvoh 240)',
-    try: 'Watch the climbs: a slow car still getting up should be left to go on.',
-    wrong: 'A car that is truly stuck (sliding back, spinning on the spot) stays there '
-      + 'longer than before.',
-  },
-  {
     id: 'upgrades',
     added: '2026-11-30',
     name: 'Upgrades step 1: ENGINE and DRIVETRAIN levels 1-10 in the test garage',

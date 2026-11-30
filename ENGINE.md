@@ -186,8 +186,6 @@ stuck 6 s goes in view too (recycled, rejoining off screen): its own clock (`slo
 purpose (broken down, at a pump), is not a police car (their own rules) and is not queued
 (`findLead`: a car within 8 m in front under 2 m/s) - a car queued behind a wreck starts from 0 when
 the wreck goes.
-CLIMBING (?climbwatch; `aistuck.ts climbed`): a car that has climbed `CLIMB_M` (0.3 m) since its
-STAYED or NO PROGRESS watch started is getting on - the watch starts again from there.
 `tools/scratch/_stuckai.mjs` measures every mode, `_stucksum.mjs` checks the logs,
 `_stuckshot.mjs` photographs it. The highway's off-road put-back (`highwayOffTooLong`, 8 m out 3 s or
 40 m out; the default since 11-15) puts it back as the stuck put-back does, through
