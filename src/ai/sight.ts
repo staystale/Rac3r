@@ -9,6 +9,7 @@
 // the first driver round a stopped car told the field which side to take (ai/hazards.ts) - with
 // ?aisight neither.
 import { LEVEL } from '../world/state.ts';
+import { FIX } from '../core/fixes.ts';
 import { barrierCellOf, barriersNear, segsNear } from '../world/barriergrid.ts';
 import type { AiCar } from './types.ts';
 import type { Solid } from '../world/types.ts';
@@ -130,6 +131,19 @@ function blindSolid(fromX: number, fromY: number, toX: number, toY: number): boo
     if (throughBox(fromX, fromY, toX, toY, solid)) return true;
   }
   return false;
+}
+
+/**
+ * The cars a driver reads this think: with ?aisight only those it knows of (knownCars), else all.
+ * @param state the driver's state
+ * @param skill the driver's skill, 0..1
+ * @param car its car
+ * @param others the other cars
+ * @returns the cars it reads
+ */
+export function carsInView(state: { t: number; sights?: WeakMap<object, SightOf> }, skill: number,
+  car: AiCar, others: AiCar[]): AiCar[] {
+  return FIX.aisight ? knownCars(state, skill, car, others) : others;
 }
 
 /**
