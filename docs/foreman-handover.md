@@ -8,7 +8,7 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 
 - OWNER ASLEEP ~23:30 11-30: finish only planned jobs, stop, save questions for the morning. Max 2-3
   workers (owner). Link (tunnel restarted 11-30): in the session and the tunnel log (never in the repo).
-- Served round265 (foreman/round265): upgrades steps 1-3 (ENGINE, DRIVETRAIN, SUSPENSION, BODY,
+- Served round267 (foreman/round267; 266 = F toughness past 10 + every car has stats, 267 = P ?cooldownplain, simhash SAME): upgrades steps 1-3 (ENGINE, DRIVETRAIN, SUSPENSION, BODY,
   QUALITY; the blended screens; the owner's icons, owner-art/upgrades), ?faults (drips, depth roll),
   ?pitpick, ?gravelwear + ?gravelspin, ?wallshoulder v3. Under test: all of those + classes2 (PASSED
   11-30, default pass not yet done), pitstuck, car batches. HELD: ?wornbrake (P, 704618e5, mixed;
