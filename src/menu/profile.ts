@@ -1,5 +1,6 @@
 import { LEVELS } from '../world/levels/index.ts';
 import { ROSTER } from '../cars.ts';
+import type { CarLevels } from '../carlevels.ts';
 
 const KEY = 'carsim.profile.v1';
 
@@ -21,6 +22,9 @@ export interface Profile {
   trailers?: Record<string, string>;
   tyreWear?: Record<string, number[]>;   // that set's wear per car, FL FR RL RR, 0..1
   livery?: Record<string, Livery>;   // paint shop choices per car
+  // ?upgrades: the TEST garage's upgrade levels per car (carlevels.ts; none = the car's stock;
+  // Story keeps its own)
+  levels?: Record<string, Partial<CarLevels>>;
   aiCars?: string;   // setup: AI cars of the same model or the class
   traffic?: number;   // setup: endless traffic density
   litter?: number;   // setup: endless roadside litter density

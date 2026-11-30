@@ -15,12 +15,14 @@ import type { CarStat } from '../ai/types.ts';
 import type { Livery } from './profile.ts';
 import type { RosterRow, Tyre } from '../cars.ts';
 import { saveProfile } from './profile.ts';
-import { addPane, addButton, addElement, drawLift } from './widgets.ts';
+import { addPane, addButton, addElement, drawLift, addStepRow } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import type { Menu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { TRACTOR_ID, TRAILER_CHOICES } from '../physics/trailer.ts';
+import { FIX } from '../core/fixes.ts';
+import { showUpgrades } from './upgrades.ts';
 import {
   pickerFamily, pickerType, familyTypes, classLine, typeText,
 } from '../carclass.ts';
@@ -57,16 +59,8 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   // one boxed group; each row: TAG (coloured) ◀ value ▶ — the value takes the tag's colour so the
   // three read as a set
   const box = addElement(panel, 'div', '', 'picker');
-  const row = (tag: string, col: string, prev: () => void, next: () => void) => {
-    const rowEl = addElement(box, 'div', '', 'prow');
-    const tagEl = addElement(rowEl, 'div', tag, 'cap');
-    tagEl.style.background = col;
-    addButton(menu, rowEl, '◀', prev);
-    const valEl = addElement(rowEl, 'div', '', 'val');
-    valEl.style.color = col;
-    addButton(menu, rowEl, '▶', next);
-    return valEl;
-  };
+  const row = (tag: string, col: string, prev: () => void, next: () => void) =>
+    addStepRow(menu, box, tag, col, prev, next);
   const classLabel = row('CLASS', MENU_COL.accent, () => {
     filterClass = step(clsList(), filterClass, -1);
   filterSub = 'ALL';
@@ -105,6 +99,21 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     onPick(car);
   };
   paint();
+}
+
+/**
+ * The garage's UPGRADES button: with ?upgrades the car's ENGINE and DRIVETRAIN levels
+ * (menu/upgrades.ts), else greyed, SOON.
+ * @param menu the menu context
+ * @param buttonRow the garage's row of buttons
+ */
+function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
+  if (!FIX.upgrades) {
+    addButton(menu, buttonRow, 'UPGRADES', () => {}, '', true, 'SOON');
+    return;
+  }
+  addButton(menu, buttonRow, 'UPGRADES',
+    () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)));
 }
 
 /** Which car a picker moves: get the id, set a new one. */
@@ -179,7 +188,7 @@ AIDS</span><b>${aids}</b>`
   // (the rims beside the tyres - owner 11-07: "rims should be a choice next to tyres")
   addButton(menu, buttonRow, 'RIMS', () => showPaintShop(menu, true));
   addButton(menu, buttonRow, 'BUY CARS', () => {}, '', true, 'SOON');
-  addButton(menu, buttonRow, 'UPGRADES', () => {}, '', true, 'SOON');
+  addUpgradesButton(menu, buttonRow);
   const showTrailer = addTrailerRow(menu, panel);
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing
   const row = addElement(panel, 'div', '', 'row');

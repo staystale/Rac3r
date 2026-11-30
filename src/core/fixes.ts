@@ -73,6 +73,9 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // UPGRADES, STEP 1 (docs/specs/upgrades.md): ENGINE and DRIVETRAIN levels on the mods seam,
+  // set in the TEST garage's UPGRADES (menu/upgrades.ts, carlevels.ts), saved per car
+  upgrades: atLoad('upgrades'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // CLASSES BY TYPE AND ENGINE BAND: VS AI deals only from your class (one car = a one-make

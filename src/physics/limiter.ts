@@ -37,6 +37,8 @@ export function limiterCut(car: { spec: { id: string }; mods: { topLimit?: numbe
   const kph = LIMITERS[String(car.spec.id).split('#')[0]];
   if (!kph) return 1;
   const limitMs = kph / 3.6 * (car.mods.topLimit ?? 1);
+  // (an upgrade's Infinity takes the limiter off: Infinity / Infinity below would be NaN)
+  if (!Number.isFinite(limitMs)) return 1;
   const top = limitMs * (1 + FADE_SHARE / 2);
   return Math.max(0, Math.min(1, (top - speedMs) / (limitMs * FADE_SHARE)));
 }

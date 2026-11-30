@@ -23,7 +23,7 @@ export const GRAVITY = 9.81;
 // exist so slice 3 is an afternoon instead of a rewrite. What defaultMods returns: eight
 // multipliers, 1 = no-op.
 export interface Mods {
-  power: number; shiftTime: number; inertia: number; gripLat: number;
+  power: number; shiftTime: number; inertia: number; gripLat: number; finalDrive: number;
   gripLong: number; brakeTorque: number; mass: number; rigidity: number; topLimit: number;
 }
 
@@ -74,11 +74,11 @@ export function defaultMods(): Mods {
     power: 1.0,        // engine torque multiplier
     shiftTime: 1.0,    // gearbox: <1 is faster
     inertia: 1.0,      // drivetrain: <1 revs faster
-    gripLat: 1.0,      // tyres: lateral friction
-    gripLong: 1.0,     // tyres: longitudinal friction
+    gripLat: 1.0, gripLong: 1.0,   // tyres: lateral and longitudinal friction
     brakeTorque: 1.0,  // brakes: clamp force
     mass: 1.0,         // chassis + fuel load
     rigidity: 1.0, topLimit: 1.0,   // structure (unused); the speed limiter's (Infinity: off)
+    finalDrive: 1.0,   // the final drive's ratio: <1 is taller (geared for more power)
   };
 }
 

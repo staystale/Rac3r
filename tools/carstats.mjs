@@ -8,6 +8,16 @@ import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import { CAR_IDS } from '../src/cars.ts';
 import { BATCH_CAR_STATS } from '../src/carstats2.ts';
 import { SURFACES } from '../src/lab.ts';
+import { levelMods, levelsOf } from '../src/carlevels.ts';
+// LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <id,...>: the cars at those upgrade levels
+// (?upgrades, src/carlevels.ts; the rest at their stock); printed only, never written
+const LEVELS = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(',')
+  .map((pair) => pair.split(':')).map(([stat, level]) => [stat, Number(level)])) : null;
+const carOf = (id) => {
+  const car = makeCar(id);
+  if (LEVELS) Object.assign(car.mods, levelMods(id, levelsOf(id, LEVELS)));
+  return car;
+};
 // 0-100 is the BEST LAUNCH (passed 11-03 with the muscle tyres; owner: players manage starts):
 // feathered (throttle 1 .. 0.6 until 15 m/s, then flat out), as the period road tests drove;
 // flat out a bias-ply muscle car only smokes its tyres
@@ -17,13 +27,13 @@ import { SURFACES } from '../src/lab.ts';
  * @returns {object} topKph, zeroTo100, brake100 (m), gripG, massKg, drive, aids
  */
 function measureCar(id) {
-  const s = makeCar(id).spec;
+  const s = carOf(id).spec;
   // 0-100 km/h and top speed: flat out on warm tyres, 60 s
-  let c = makeCar(id); reset(c, 0, 0, 0); c.tyreT = [85, 85, 85, 85];
+  let c = carOf(id); reset(c, 0, 0, 0); c.tyreT = [85, 85, 85, 85];
   let t = 0, t100 = null, vmax = 0;
   for (; t < 60; t += PHYSICS_STEP_SECONDS) { c.surface = SURFACES.racetarmac; step(c, { steer: 0, throttle: 1, brake: 0, handbrake: 0 }, PHYSICS_STEP_SECONDS); const v = c.t.vLong; vmax = Math.max(vmax, v); if (t100 === null && v >= 27.78) t100 = t; }
   for (const cap of [0.9, 0.8, 0.7, 0.6]) {
-    const l = makeCar(id); reset(l, 0, 0, 0); l.tyreT = [85, 85, 85, 85];
+    const l = carOf(id); reset(l, 0, 0, 0); l.tyreT = [85, 85, 85, 85];
     for (let tl = 0; tl < 30; tl += PHYSICS_STEP_SECONDS) {
       l.surface = SURFACES.racetarmac;
       step(l, { steer: 0, throttle: l.t.vLong < 15 ? cap : 1, brake: 0, handbrake: 0 }, PHYSICS_STEP_SECONDS);
@@ -34,7 +44,7 @@ function measureCar(id) {
   // at the threshold - the best of a held pedal from 0.3 to 1.0 (a full pedal locks its wheels and
   // slides; MEASURED 11-23: the MX-Fiver 70.5 m at a full pedal, 49 m just short of locking)
   const stopAt = (pedal) => {
-    const car = makeCar(id); reset(car, 0, 0, 0); car.tyreT = [85, 85, 85, 85]; car.vx = 27.78; car.gear = 3;
+    const car = carOf(id); reset(car, 0, 0, 0); car.tyreT = [85, 85, 85, 85]; car.vx = 27.78; car.gear = 3;
     let dist = 0;
     for (let k = 0; k < 120 * 10 && (car.t.vLong > 0.3 || k < 10); k++) { car.surface = SURFACES.tarmac; step(car, { steer: 0, throttle: 0, brake: pedal, handbrake: 0 }, PHYSICS_STEP_SECONDS); dist += Math.max(0, car.t.vLong) * PHYSICS_STEP_SECONDS; }
     return dist;
@@ -44,7 +54,7 @@ function measureCar(id) {
   // grip: best steady lateral g at 60 km/h on tarmac, steer swept
   let g = 0;
   for (let st = 0.02; st <= 0.5; st += 0.02) {
-    c = makeCar(id); reset(c, 0, 0, 0); c.tyreT = [85, 85, 85, 85]; c.vx = 16.7; c.gear = 2; let ay = 0, n = 0, bad = false;
+    c = carOf(id); reset(c, 0, 0, 0); c.tyreT = [85, 85, 85, 85]; c.vx = 16.7; c.gear = 2; let ay = 0, n = 0, bad = false;
     for (let k = 0; k < 480; k++) { c.surface = SURFACES.tarmac; step(c, { steer: st, throttle: c.t.vLong < 16.7 ? 0.5 : 0, brake: 0, handbrake: 0 }, PHYSICS_STEP_SECONDS);
       if (Math.abs(Math.atan2(c.t.vLat, Math.abs(c.t.vLong))) > 0.2) bad = true; if (k > 300) { ay += Math.abs(c.t.vLong * c.yawRate); n++; } }
     if (!bad) g = Math.max(g, ay / n / 9.81);
@@ -56,6 +66,7 @@ function measureCar(id) {
 }
 
 const onlyCars = process.argv[2] ? process.argv[2].split(',') : null;
+if (LEVELS && !onlyCars) throw new Error('LEVELS measures named cars only (src/carstats.ts is stock)');
 if (onlyCars) {
   for (const id of onlyCars) console.log(id.padEnd(11), JSON.stringify(measureCar(id)));
   process.exit(0);

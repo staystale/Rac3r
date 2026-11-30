@@ -369,6 +369,7 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
         livery: (profile.livery || {})[profile.active],
         tyre: (profile.tyres || {})[profile.active],
         trailer: (profile.trailers || {})[profile.active], ghost: ghostOnOf(state),
+        levels: (profile.levels || {})[profile.active],
         pits: pitsOnOf(state, level, profile.active) });
   }, 'go');
   addButton(menu, panel, '◀ BACK', () => backToTracks(menu, level));

@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'upgrades',
+    added: '2026-11-30',
+    name: 'Upgrades step 1: ENGINE and DRIVETRAIN levels 1-10 in the test garage',
+    where: 'Test link + &upgrades=1: TEST MODE > a track > GARAGE > UPGRADES, then race the car',
+    try: 'Set a car worn (level 1-2), at stock and upgraded (6, 8, 10); TRY it and drive: power, '
+      + 'top speed and gear changes should follow the level.',
+    wrong: 'A stock car driving differently from before, a level that changes nothing, a car that '
+      + 'goes wild or breaks at a high level, or the rows not fitting the screen.',
+  },
+  {
     id: 'twocv',
     added: '2026-11-29',
     name: 'Car batch 5: the Citrone Too-See-Vee (Citroen 2CV6), ROAD / Hatch '

@@ -31,6 +31,8 @@ import type { HwLevel } from '../highway/hwtypes.ts';
 import type { ResultsFlow } from '../menu/menutypes.ts';
 import type { LaunchOpts } from './state.ts';
 import { MAX_AI } from '../core/settings.ts';
+import { FIX } from '../core/fixes.ts';
+import { levelMods, levelsOf } from '../carlevels.ts';
 import { hasLowRange } from '../physics/lowrange.ts';
 
 /**
@@ -249,6 +251,9 @@ function launchSession(carId: string, opts: LaunchOpts) {
   applyTyre(game.car.spec, opts.tyre ?? '');   // (none: the stock set)
   // (a tractor's trailer, the garage's TRAILER row)
   chooseTrailer(game.car as Tractor, opts.trailer);
+  // ?upgrades: the garage's ENGINE and DRIVETRAIN levels on the car's mods (carlevels.ts; none
+  // saved: its stock, every one 1)
+  if (FIX.upgrades) Object.assign(game.car.mods, levelMods(carId, levelsOf(carId, opts.levels)));
   loadTyreWear(game.car);   // this car's set, as worn as it was
   doRestart();
   const guideSetting = shared.settings.guide;

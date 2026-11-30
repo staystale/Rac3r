@@ -99,6 +99,29 @@ export function addElement(parent: HTMLElement, tag: string, html: string,
 }
 
 /**
+ * A picker row in a boxed group: TAG (coloured) ◀ value ▶ - the value takes the tag's colour so
+ * the rows read as a set (the garage's CLASS / TYPE / CAR, the upgrade levels).
+ * @param menu the menu context
+ * @param box the group (class 'picker')
+ * @param tag the row's tag
+ * @param colour the tag's and the value's colour (MENU_COL)
+ * @param prev the ◀ tap
+ * @param next the ▶ tap
+ * @returns the value's element
+ */
+export function addStepRow(menu: MenuCtx, box: HTMLElement, tag: string, colour: string,
+  prev: () => void, next: () => void): HTMLElement {
+  const rowEl = addElement(box, 'div', '', 'prow');
+  const tagEl = addElement(rowEl, 'div', tag, 'cap');
+  tagEl.style.background = colour;
+  addButton(menu, rowEl, '◀', prev);
+  const valEl = addElement(rowEl, 'div', '', 'val');
+  valEl.style.color = colour;
+  addButton(menu, rowEl, '▶', next);
+  return valEl;
+}
+
+/**
  * Draws a level's painted thumbnail into a new canvas and returns it.
  * @param thumb the cached thumbnail canvas
  * @returns a canvas holding a copy of the thumbnail

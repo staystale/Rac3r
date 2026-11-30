@@ -1,0 +1,132 @@
+// menu/upgrades.ts - THE TEST GARAGE'S UPGRADES (?upgrades; step 1 of docs/specs/upgrades.md): the
+// car's ENGINE and DRIVETRAIN levels, 1-10. Each stat is a section headed by its ten-pip level bar
+// (the agreed garage: the level bars head their sections), a picker row (◀ level ▶) and
+// what that level does against the car's stock. Free to try: TRY ✓ keeps the levels on the car
+// (profile.levels, carried into the launch); BUY comes with Story. BODY, SUSPENSION and QUALITY
+// come with their own steps. A purpose-built car is fixed spec: no levels.
+import { ROSTER } from '../cars.ts';
+import { makeCar } from '../vehicle.ts';
+import { LIMITERS } from '../physics/limiter.ts';
+import {
+  levelsOf, levelMods, peakPowerKw, LEVEL_MIN, LEVEL_MAX, type CarLevels, type StatName,
+} from '../carlevels.ts';
+import { saveProfile } from './profile.ts';
+import { addPane, addButton, addElement, addStepRow } from './widgets.ts';
+import { MENU_COL } from './palette.ts';
+import type { Menu } from '../menu.ts';
+
+/** A section: its stat, heading and what it moves. */
+interface Section { stat: StatName; title: string; blurb: string }
+const SECTIONS: Section[] = [
+  { stat: 'engine', title: 'ENGINE', blurb: 'top speed, acceleration' },
+  { stat: 'drivetrain', title: 'DRIVETRAIN', blurb: 'acceleration, shift speed' },
+];
+
+/**
+ * A stat's ten-pip bar: filled to its level - white up to the stock level, blue above it
+ * (upgraded), red where a worn car falls short of its stock.
+ * @param level the level
+ * @param stock the car's stock level
+ * @returns the markup
+ */
+function pipBar(level: number, stock: number): string {
+  let cells = '';
+  for (let pip = LEVEL_MIN; pip <= LEVEL_MAX; pip++) {
+    const fill = pip <= level ? (pip <= stock ? MENU_COL.fg : MENU_COL.good)
+      : pip <= stock ? MENU_COL.bad : MENU_COL.well;
+    const mark = pip === stock ? `;box-shadow:inset 0 -3px 0 ${MENU_COL.accent}` : '';
+    cells += `<div style="flex:1;height:12px;background:${fill};border:1px solid #000${mark}">`
+      + '</div>';
+  }
+  return `<div style="display:flex;gap:2px;margin:4px 0">${cells}</div>`;
+}
+
+/**
+ * What a level does against stock, one line: the stat's number now, and stock's.
+ * @param carId the car
+ * @param stat the stat
+ * @param levels the levels shown
+ * @param stock the car's stock levels
+ * @returns the markup
+ */
+function effectLine(carId: string, stat: StatName, levels: CarLevels, stock: CarLevels): string {
+  const now = levelMods(carId, levels), spec = makeCar(carId).spec;
+  const tone = (better: boolean, same: boolean) => same ? MENU_COL.dim
+    : better ? MENU_COL.good : MENU_COL.bad;
+  if (stat === 'engine') {
+    const stockKw = peakPowerKw(spec.curve), powerKw = stockKw * now.power;
+    const limiter = LIMITERS[carId] && now.topLimit > 1 ? ' · LIMITER OFF' : '';
+    return `<span style="color:${tone(powerKw > stockKw, levels.engine === stock.engine)}">POWER `
+      + `${Math.round(powerKw)} KW</span> · STOCK ${Math.round(stockKw)} KW${limiter}`;
+  }
+  const stockS = spec.shiftTime, shift = stockS * now.shiftTime;
+  return `<span style="color:${tone(shift < stockS, levels.drivetrain === stock.drivetrain)}">`
+    + `GEAR CHANGE ${shift.toFixed(2)} S</span> · STOCK ${stockS.toFixed(2)} S`;
+}
+
+/**
+ * One stat's section: its heading, its pip bar, its ◀ level ▶ row and its effect.
+ * @param menu the menu context
+ * @param parent where it goes
+ * @param section the stat
+ * @param state the car, its stock and the levels being tried
+ * @param state.carId the car
+ * @param state.stock its stock levels
+ * @param state.levels the levels being tried (changed in place)
+ */
+function addSection(menu: Menu, parent: HTMLElement, section: Section,
+  state: { carId: string; stock: CarLevels; levels: CarLevels }) {
+  const box = addElement(parent, 'div', '', 'picker');
+  const head = addElement(box, 'div', `${section.title} <span style="color:${MENU_COL.dim};`
+    + `font-size:${MENU_COL.small}">${section.blurb}</span>`);
+  head.style.color = MENU_COL.accent;
+  const bar = addElement(box, 'div', '');
+  const move = (delta: number) => {
+    const level = state.levels[section.stat] + delta;
+    state.levels[section.stat] = Math.min(LEVEL_MAX, Math.max(LEVEL_MIN, level));
+    paint();
+  };
+  const value = addStepRow(menu, box, 'LEVEL', MENU_COL.fg, () => move(-1), () => move(1));
+  const effect = addElement(box, 'div', '', 'sub');
+  const paint = () => {
+    const level = state.levels[section.stat], stock = state.stock[section.stat];
+    bar.innerHTML = pipBar(level, stock);
+    const diff = level - stock;
+    value.textContent = `${level} / ${LEVEL_MAX} · ${diff ? (diff > 0 ? '+' : '') + diff
+      : 'STOCK'}`;
+    effect.innerHTML = effectLine(state.carId, section.stat, state.levels, state.stock);
+  };
+  paint();
+}
+
+/**
+ * UPGRADES: the car's levels, tried for free in the test garage.
+ * @param menu the menu context
+ * @param carId the car being looked at in the garage
+ * @param back back to the garage
+ */
+export function showUpgrades(menu: Menu, carId: string, back: () => void) {
+  const panel = addPane(menu, true), car = ROSTER.find((row) => row.id === carId)!;
+  addElement(panel, 'h2', 'UPGRADES · ' + car.name);
+  addElement(panel, 'div', 'TEST GARAGE · free to try', 'sub');
+  const stock = levelsOf(carId);
+  if (!stock) {
+    addElement(panel, 'div', 'FIXED SPEC: a purpose-built car, raced as it was built.', 'sub');
+    addButton(menu, panel, '◀ BACK', back);
+    return;
+  }
+  const saved = (menu.profile.levels || {})[carId];
+  const state = { carId, stock, levels: levelsOf(carId, saved)! };
+  const box = addElement(panel, 'div', '', 'garage');
+  for (const section of SECTIONS) addSection(menu, addElement(box, 'div', ''), section, state);
+  const row = addElement(panel, 'div', '', 'row');
+  addButton(menu, row, 'TRY ✓', () => {
+    menu.profile.levels = menu.profile.levels || {};
+    menu.profile.levels[carId] = { engine: state.levels.engine,
+      drivetrain: state.levels.drivetrain };
+    saveProfile(menu.profile);
+    back();
+  }, 'go');
+  addButton(menu, row, 'BUY', () => {}, '', true, 'STORY');
+  addButton(menu, panel, '◀ BACK', back);
+}

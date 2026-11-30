@@ -116,7 +116,8 @@ export function runPowertrain(car: Car, carSpec: Spec, input: CarInput, vLong: n
   if (car.shiftTimer > 0) car.shiftTimer = Math.max(0, car.shiftTimer - dt);
   const gearRatio = ratio(carSpec, car.gear);
   // (a two-speed box in low multiplies the final drive - physics/lowrange.ts)
-  const totalRatio = Math.abs(gearRatio) * carSpec.finalDrive * rangeRatio(car);
+  const totalRatio = Math.abs(gearRatio) * carSpec.finalDrive * car.mods.finalDrive
+    * rangeRatio(car);
 
   updateEngineRpm(car, carSpec, vLong, dt, inReverse, throttle, totalRatio);
   shiftGears(car, carSpec, input, inReverse);
@@ -182,7 +183,7 @@ function lowHoldsGear(car: Car, carSpec: Spec): boolean {
   const range = rangeRatio(car);
   if (car.gear >= carSpec.gears.length) return false;
   const roadRpm = (Math.abs(car.t.vLong || 0) / carSpec.wheelR) * carSpec.gears[car.gear]
-    * carSpec.finalDrive * range * 60 / (2 * Math.PI);
+    * carSpec.finalDrive * car.mods.finalDrive * range * 60 / (2 * Math.PI);
   return roadRpm < carSpec.downshiftRpm * (range === 1 ? SHIFT_MARGIN : LOW_SHIFT_MARGIN);
 }
 
