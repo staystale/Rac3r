@@ -739,6 +739,27 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
   also for NOT finishing top 3; replayable events / championships for more money (finish 5th,
   earn, upgrade, come back and win). Not started (the menu shows Story locked). Outside TEST MODE
   the setup's SEASON slider gives way to the global season then.
+- [ ] STORY ECONOMY AND EVENTS (owner 11-30, the design - build with Story, step 5 of the upgrades):
+  - IN SPEC: an event takes a car that meets its series' base spec, with a little room to upgrade
+    inside the class. A car OVER the limit cannot enter: you downgrade it yourself (SELL the part,
+    some money back), or use / buy another car. Not an automatic downgrade.
+  - YOUR GARAGE (storage) holds several cars, the same model more than once (e.g. three 205s at
+    different levels for different events). Progress mostly means upgrading, not downgrading.
+  - THE FIELD LEANS per event: some fields bunch near the top of the allowed spec, some near the
+    bottom (a first try at a tough one may cap you at 4th: earn, upgrade, come back and win).
+  - PAY DOWN THE PLACES: prize money to the top half (top 10 of 20, top 5 of 10), the most to 1st,
+    falling steadily ("that kind of flow makes sense"). SPONSORS from the in-game brands (SPUM,
+    KUM, GOOD YEAH, CREEM ...) offer their own amounts by event and placing; one may pay more at an
+    event where it has more advertising. Where the money comes from depends on the event.
+  - ENTRY FEE the first time you enter an event (replays as agreed 11-22).
+  - OPEN, NOT LINEAR: several things to do at once; buy a dearer car and start higher, come back
+    richer to upgrade for weaker championships. LOCKED BY MONEY (and driver skill): no F1 at once
+    because you cannot afford it.
+  - BUYING CARS: the MARKETPLACE as a very basic, eBay-like flow, SWIPED like a dating app: pixel
+    cars with their stats shown like the garage page, a BUY page. Upgraded versions of the portal as
+    you progress. It needs a funny name (to pick with the owner).
+  - OPEN (asked 11-30): the event card shows how tough the field is? Each event's lean fixed or
+    random?
 - [ ] BRIEF.md open questions before the economy: rivals vs ghosts, the broke-player floor, fuel /
   damage persistence, what a pip is worth in lap seconds.
 
