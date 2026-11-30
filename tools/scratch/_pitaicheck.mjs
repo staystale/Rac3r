@@ -9,6 +9,10 @@
 // the AI's fuel is the thing measured.
 // PITSHOTS=844x390 / 390x844: the AI's stops photographed at that size (your car parked by box 1).
 // WEATHER=rain [SEASON=0..3, default 2]: the race in that weather from its start.
+// MISSTRACE=1: each AI's last 10 s on the pit lane (every 0.25 s) printed when it misses its box
+// (on down the lane past it, its stop not made): m along the lane, m to its box, km/h and its
+// target, its phase and why it is held, m across off its box, the car ahead on the lane (gap, km/h,
+// phase, in its box) and the car in its own box.
 // PITTRACE=1: each AI's state the frame before each put-back (which watch was running: watchT the
 // 6 s stuck watch, progressT the 10 s no-progress watch, hurtWait a crash, beachT ?beached), and
 // its state every 0.25 s on the pit branch's first PITTRACE_M m (default 200).
@@ -79,8 +83,9 @@ try {
         shiftUp: false, shiftDown: false });
     });
   }
-  await page.evaluate(([PITTRACE, PITTRACE_M]) => {
+  await page.evaluate(([PITTRACE, PITTRACE_M, MISSTRACE]) => {
     window.__pits = new Map();
+    window.__MISSTRACE = MISSTRACE;
     window.__pitTick = () => {
       const game = window.__game;
       if (game.car.fuelL != null && game.car.fuelL < 20) game.car.fuelL = 60;
@@ -90,6 +95,33 @@ try {
         if (!rec) { rec = { stops: [], in: false, from: 0, putBacks: 0, x: car.x, y: car.y }; window.__pits.set(car, rec); }
         const total = game.level.subtrack.totalDist, lapNow = Math.floor((car._prog || 0) / total) + 1;
         const onBranch = !!game.level._branches?.pit && entry.drv.state.path === game.level._branches.pit;
+        if (window.__MISSTRACE) {
+          const branch = game.level._branches?.pit, st = entry.drv.state, pits = game.level.pits;
+          if (onBranch && pit && Math.round((game.flow ? game.flow.t : 0) * 60) % 15 === 0) {
+            const sp = branch.sp, along = (st.i ?? 0) * sp, toBox = pit.boxI >= 0 ? (pit.boxI - (st.i ?? 0)) * sp : null;
+            const box = pits.boxes[Math.min(pits.boxes.length - 1, Math.max(0, car._pitBox ?? 0))];
+            const bp = pit.boxI >= 0 ? branch.pts[pit.boxI] : null;
+            const across = bp ? (car.x - bp.x) * -Math.sin(bp.h) + (car.y - bp.y) * Math.cos(bp.h) : null;
+            const boxLat = bp ? (box.x - bp.x) * -Math.sin(bp.h) + (box.y - bp.y) * Math.cos(bp.h) : null;
+            let ahead = null;
+            for (const other of game.ai) {
+              if (other === entry || other.drv.state.path !== branch) continue;
+              const gap = ((other.drv.state.i ?? 0) - (st.i ?? 0)) * sp;
+              if (gap > 0 && (!ahead || gap < ahead.gap)) ahead = { gap, v: Math.hypot(other.car.vx, other.car.vy) * 3.6, phase: other.drv.state.pit?.phase, inBox: !!other.car._inBox, n: game.ai.indexOf(other) + 1, box: other.car._pitBox };
+            }
+            const occupant = game.ai.find((other) => other !== entry && Math.hypot(other.car.x - box.x, other.car.y - box.y) < 3);
+            (rec.hist ||= []).push({ t: +(game.flow.t).toFixed(2), along: along | 0, toBox: toBox == null ? null : +toBox.toFixed(1),
+              v: +(Math.hypot(car.vx, car.vy) * 3.6).toFixed(0), vT: +((st.vT ?? 0) * 3.6).toFixed(0), phase: pit.phase, why: st.follow ? st.followWhy || 'yes' : '',
+              off: across == null ? null : +(across - boxLat).toFixed(1),
+              ahead: ahead ? `AI${ahead.n}(box ${ahead.box}) ${ahead.gap.toFixed(0)}m ${ahead.v.toFixed(0)}kmh ${ahead.phase}${ahead.inBox ? ' inbox' : ''}` : '',
+              inMyBox: occupant ? `AI${game.ai.indexOf(occupant) + 1}` : '' });
+            if (rec.hist.length > 40) rec.hist.shift();
+          }
+          if (rec.lastPhase === 'lane' && pit && pit.phase === 'race' && !pit.done && onBranch)
+            (window.__misses ||= []).push({ ai: game.ai.indexOf(entry) + 1, box: car._pitBox, t: +(game.flow.t).toFixed(2), hist: (rec.hist || []).slice() });
+          if (!onBranch) rec.hist = [];
+          rec.lastPhase = pit ? pit.phase : null;
+        }
         if (Math.hypot(car.x - rec.x, car.y - rec.y) > 15) {
           rec.putBacks++;
           (rec.where ||= []).push(`lap ${lapNow} at ${(((car._prog || 0) % total) + total) % total | 0} m${onBranch || rec.wasBranch ? ' (pit lane)' : ''}`);
@@ -137,7 +169,7 @@ try {
         rec.in = inBox;
       }
     };
-  }, [!!process.env.PITTRACE, Number(process.env.PITTRACE_M || 200)]);
+  }, [!!process.env.PITTRACE, Number(process.env.PITTRACE_M || 200), !!process.env.MISSTRACE]);
   let done = false;
   // CHUNKS: 10 s of race each (default 60: 10 min; a fuel race needs ~20 min to reach its stop)
   const chunks = Number(process.env.CHUNKS || 60);
@@ -199,6 +231,12 @@ try {
     await page.screenshot({ path: `tools/scratch/_pitslow-${level}-ai${row.i}.png` });
   }
   if (process.env.PITTRACE) for (const one of await page.evaluate(() => window.__pitLog || [])) console.log(`  PITTRACE ${JSON.stringify(one)}`);
+  if (process.env.MISSTRACE) {
+    for (const miss of await page.evaluate(() => window.__misses || [])) {
+      console.log(`  MISSED: AI ${miss.ai} (box ${miss.box}) at t ${miss.t}`);
+      for (const row of miss.hist) console.log(`    t${row.t} along ${row.along} toBox ${row.toBox} ${row.v}/${row.vT}kmh ${row.phase} ${row.why} off ${row.off} | ahead ${row.ahead} | in my box ${row.inMyBox || '-'}`);
+    }
+  }
   console.log(`  race of ${out.laps} laps, ${out.state} at ${out.raceS.toFixed(0)} s; results: ${out.results.join(' | ')}`);
   console.log(`  page errors: ${errors.length ? errors.slice(0, 3).join(' | ') : 'none'}`);
 } finally {
