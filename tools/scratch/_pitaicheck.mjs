@@ -99,7 +99,7 @@ try {
           const branch = game.level._branches?.pit, st = entry.drv.state, pits = game.level.pits;
           if (onBranch && pit && Math.round((game.flow ? game.flow.t : 0) * 60) % 15 === 0) {
             const sp = branch.sp, along = (st.i ?? 0) * sp, toBox = pit.boxI >= 0 ? (pit.boxI - (st.i ?? 0)) * sp : null;
-            const box = pits.boxes[Math.min(pits.boxes.length - 1, Math.max(0, car._pitBox ?? 0))];
+            const myBoxI = (car._pitPick ?? -1) >= 0 ? car._pitPick : Math.min(pits.boxes.length - 1, Math.max(0, car._pitBox ?? 0)), box = pits.boxes[myBoxI];
             const bp = pit.boxI >= 0 ? branch.pts[pit.boxI] : null;
             const across = bp ? (car.x - bp.x) * -Math.sin(bp.h) + (car.y - bp.y) * Math.cos(bp.h) : null;
             const boxLat = bp ? (box.x - bp.x) * -Math.sin(bp.h) + (box.y - bp.y) * Math.cos(bp.h) : null;
@@ -107,7 +107,7 @@ try {
             for (const other of game.ai) {
               if (other === entry || other.drv.state.path !== branch) continue;
               const gap = ((other.drv.state.i ?? 0) - (st.i ?? 0)) * sp;
-              if (gap > 0 && (!ahead || gap < ahead.gap)) ahead = { gap, v: Math.hypot(other.car.vx, other.car.vy) * 3.6, phase: other.drv.state.pit?.phase, inBox: !!other.car._inBox, n: game.ai.indexOf(other) + 1, box: other.car._pitBox };
+              if (gap > 0 && (!ahead || gap < ahead.gap)) ahead = { gap, v: Math.hypot(other.car.vx, other.car.vy) * 3.6, phase: other.drv.state.pit?.phase, inBox: !!other.car._inBox, n: game.ai.indexOf(other) + 1, box: (other.car._pitPick ?? -1) >= 0 ? other.car._pitPick : other.car._pitBox };
             }
             const occupant = game.ai.find((other) => other !== entry && Math.hypot(other.car.x - box.x, other.car.y - box.y) < 3);
             (rec.hist ||= []).push({ t: +(game.flow.t).toFixed(2), along: along | 0, toBox: toBox == null ? null : +toBox.toFixed(1),
@@ -118,7 +118,7 @@ try {
             if (rec.hist.length > 40) rec.hist.shift();
           }
           if (rec.lastPhase === 'lane' && pit && pit.phase === 'race' && !pit.done && onBranch)
-            (window.__misses ||= []).push({ ai: game.ai.indexOf(entry) + 1, box: car._pitBox, t: +(game.flow.t).toFixed(2), hist: (rec.hist || []).slice() });
+            (window.__misses ||= []).push({ ai: game.ai.indexOf(entry) + 1, box: (car._pitPick ?? -1) >= 0 ? car._pitPick : car._pitBox, t: +(game.flow.t).toFixed(2), hist: (rec.hist || []).slice() });
           if (!onBranch) rec.hist = [];
           rec.lastPhase = pit ? pit.phase : null;
         }

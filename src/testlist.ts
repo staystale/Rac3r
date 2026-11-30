@@ -42,6 +42,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'differently from before.',
   },
   {
+    id: 'pitpick',
+    added: '2026-11-30',
+    name: 'Pit boxes chosen on entering the lane, for you and the AI; the AI stop near enough',
+    where: 'Test link + &pitpick=1 (with &pitstuck=1): an F1 race VS AI with pit stops - a big '
+      + 'field (15-20 AI) at Sillystone, Brands Snatch or Moanaco',
+    try: 'Drive into the pit lane: your box is marked (orange, its arrow, the minimap dot) only '
+      + 'as you enter it - the free one furthest along. Watch the AI: each takes a free box, '
+      + 'stops in it near enough, and one that rolls past takes the next free box.',
+    wrong: 'A box marked before the lane, two cars in one box, an AI driving past its box with '
+      + 'no stop, an AI pulling out across one turning in, or AI parked crooked half on the '
+      + 'fast lane.',
+  },
+  {
     id: 'upgrades',
     added: '2026-11-30',
     name: 'Upgrades step 1: ENGINE and DRIVETRAIN levels 1-10 in the test garage',

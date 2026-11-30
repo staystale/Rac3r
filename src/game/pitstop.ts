@@ -16,6 +16,9 @@ import { querySubtrack } from '../world/tyrewall.ts';
 import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
   from '../world/pitlane.ts';
 import type { PitBox, PitLevel } from '../world/pitlane.ts';
+import { pickBox, shareInBox } from '../world/pitpick.ts';
+import type { BoxCar } from '../world/pitpick.ts';
+import { FIX } from '../core/fixes.ts';
 import { applyTyre, ROSTER, TYRES, tyreFits } from '../cars.ts';
 import { repair } from '../damage.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
@@ -42,6 +45,8 @@ const pit = { phase: 'out' as 'out' | 'menu' | 'work' | 'go', until: 0, clock: 0
 // when fresh tyres went on, wall clock (performance.now): the lap panel's PIT TAKEN flash, as the
 // joker's (a wall-clock flash, CLAUDE.md §3)
 let tyresAt = 0;
+// ?pitpick: the box the arrows were built for (rebuilt when your box changes)
+let arrowsBox: PitBox | null = null;
 // a fresh set went on this stop: its temperatures set as the car leaves the box, at the GO
 // (?pittyretemp - set at CONFIRM they cooled ~4 C in the box before the car moved)
 let freshOnGo = false;
@@ -85,6 +90,9 @@ export function resetPitStop(): void {
   game.pitParked = false;
   tyresAt = 0;
   (game.car as GameCar & { _pitPen?: number })._pitPen = 0;
+  // (?pitpick: no box held)
+  if (FIX.pitpick) (game.car as GameCar & BoxCar)._pitPick = -1;
+  arrowsBox = null;
 }
 
 /**
@@ -102,6 +110,11 @@ function showPitCues(inLane: boolean): void {
     game.pitArrows = null;
     return;
   }
+  // (?pitpick: your box is given on entering the lane - its arrow built for it then)
+  if (FIX.pitpick && box !== arrowsBox) {
+    game.pitArrows = null;
+    arrowsBox = box;
+  }
   const cue = game.pitCue || { done: false, inLane: false, at: 0, turnD: pits.entryD };
   cue.done = pit.tyresDone;
   cue.inLane = inLane;
@@ -112,31 +125,16 @@ function showPitCues(inLane: boolean): void {
 }
 
 /**
- * The share of the car's footprint inside a box (sampled 5 x 3).
- * @param car the car
- * @param box the box
- * @returns 0..1
- */
-function shareInBox(car: GameCar, box: PitBox): number {
-  const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
-  const boxCos = Math.cos(box.heading), boxSin = Math.sin(box.heading);
-  let inside = 0;
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
-    const along = (i / 4 - 0.5) * car.spec.len, across = (j / 2 - 0.5) * car.spec.wid;
-    const dx = car.x + cos * along - sin * across - box.x;
-    const dy = car.y + sin * along + cos * across - box.y;
-    if (Math.abs(dx * boxCos + dy * boxSin) <= box.len / 2
-      && Math.abs(-dx * boxSin + dy * boxCos) <= box.wid / 2) inside++;
-  }
-  return inside / 15;
-}
-
-/**
- * Your box: your grid slot's (the last box past the field's size).
+ * Your box: your grid slot's (the last box past the field's size); ?pitpick: the one you were given
+ * on entering the lane, none before.
  * @returns the box
  */
 export function myBox(): PitBox | null {
   const boxes = (LEVEL as PitLevel).pits?.boxes || [];
+  if (FIX.pitpick) {
+    const held = (game.car as GameCar & BoxCar)._pitPick ?? -1;
+    return held >= 0 ? boxes[held] || null : null;
+  }
   return boxes[Math.min(boxes.length - 1, Math.max(0, shared.gridSlot | 0))] || null;
 }
 
@@ -217,6 +215,22 @@ function stepPitClock(): void {
 }
 
 /**
+ * ?pitpick: your box - the free one furthest along the lane (world/pitpick.ts), given as you enter
+ * the lane and held until you leave it.
+ * @param car your car
+ * @param inLane you are on the pit lane
+ */
+function holdYourBox(car: GameCar & BoxCar, inLane: boolean): void {
+  if (!inLane) {
+    car._pitPick = -1;
+    return;
+  }
+  if ((car._pitPick ?? -1) >= 0) return;
+  const pits = (LEVEL as PitLevel).pits!;
+  car._pitPick = pickBox(pits, car, game.ai.map((entry) => entry.car as GameCar & BoxCar));
+}
+
+/**
  * One sim step of your stop: the limiter on the pit lane, the menu as you stop in your box, the
  * hold for the work, the GO; the controls as the stop lets them be.
  * @param inp this step's controls
@@ -234,6 +248,7 @@ export function pitInput(inp: CarInput): CarInput {
   const inLane = onPitLane(LEVEL as PitLevel, car.x, car.y);
   const speed = Math.hypot(car.vx, car.vy);
   game.pitLimiter = inLane;
+  if (FIX.pitpick) holdYourBox(car as GameCar & BoxCar, inLane);
   showPitCues(inLane);
   if (!inLane) {
     pit.left = true;

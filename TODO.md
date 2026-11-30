@@ -61,6 +61,26 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   SIDE EFFECT (a question for the owner): the worn patches brake longer than deep sand did (80 km/h
   stop, Escourt 49 -> 57 m), and the AI runs well off more often - WRZ 27 -> 48 (gravelwear), the
   037 93 -> 155 / 131 (gravelwear / gravelspin), the same 72 laps. Player feel: see the round.
+- THE PIT BOX CHOSEN ON ENTERING THE LANE (owner 11-30: "Maybe just assign a car a different spot if
+  there's a car in a box next to it. Not a fixed pit stop location: it's generated upon entering the
+  pit and decides where to pit you based on what's free"; "smoothly rather than exactly"; plan A
+  approved "Okay A now, B later"): ?pitpick - no fixed box: on entering the lane every car (the AI
+  at the turn in, you on the lane) takes the free box FURTHEST along it with both neighbours free
+  (then one, then any) and holds it until it leaves the lane, a put-back or a restart
+  (world/pitpick.ts); your box is marked only from then on (orange, the arrows, the minimap dot),
+  your easy 30 % share kept; the AI is stopped NEAR ENOUGH (0.6 of what of its footprint fits in the
+  box, ai/driverPitPick.ts), braking for its box within 0.9 m of its middle across, and one rolling
+  past its box takes the next free one on; a car pulling out also waits for one coming to a box
+  beyond it (the laneComing safety net). CAUSE (11-30, _pitaicheck MISSTRACE, 20 AI, 3 laps, ?pitstuck,
+  Sillystone x 2 seeds, Brands, Moanaco): 9 failed stops in 80 - 5 a car pulling out of the box
+  before yours across your turn in, 1 your box half taken, 1 crossing too far behind a car turning
+  into the next box (Moanaco's boxes 4 m apart), 1 a STAYED put-back held short, 1 a crash.
+  MEASURED (round258, the same 4 seeded runs, off -> on): the real game (the PC, _pitaicheck MISSTRACE)
+  stops made 67 -> 75 of 80, boxes missed 10 -> 2 (Sillystone 19 -> 20 and 16 -> 19, Brands 16 -> 18,
+  Moanaco 16 -> 18); node (_pitainode PITPICK=1 GAMESTUCK=1) 66 -> 73 of 80. Left with it on: two STAYED
+  put-backs held short in Brands' lane, crash put-backs, 2 boxes missed. Your box (_pitpickshots): none
+  marked before the lane, given and marked as you enter it (the furthest free, box 20 alone on the lane).
+  Off: simhash SAME, the real game's Brands pit race identical to round258.
 - CAR BATCH 3, RALLY (owner-approved 11-29; the class plan's tables, scratch research marked
   sourced / estimate): eleven rally cars, each behind its own switch (newcars4.ts, painters in
   render/newcarlooks6.ts), no traffic share, the interim subclasses until ?classes2. HALF 2 BUILT:
@@ -299,6 +319,15 @@ UPGRADED to that spec, not a second car; the EXISTING PAIRS - Saxo VTR / Saxo Ma
 Fiesta / Fiesta RX and any others - MERGE into one car with upgrade paths when the upgrade system comes); 5 SOUND + SETTINGS (G); 6 UPGRADES + GARAGE + STORY (H, the plan
 discussed with the owner first, any time); 7 the CHAMPIONSHIPS (3c). Then MULTIPLAYER (I).
 Foreman's rough estimate 11-22: 6-8 weeks at the current pace.
+
+- PARKING CONTROLLER (B, LATER - owner 11-30 "Okay A now, B later"; plan it with the owner before
+  building): its own module (beside the pit stop and the drive-out, sharing ai/revRoom.ts's room
+  read) - a target position AND heading with a tolerance, short forward and reverse arcs (a 2-3 move
+  reverse-in), crawl control (~1-2 m/s), a read of the room round the spot (props, walls, cars - today
+  the AI only reads along the road ahead), give up and retry. For: AI cars in car parks (looks),
+  parking examples, then harder parking scenarios; the PARKING exercises and PARK-ON-THE-TRAILER
+  events (docs/specs/levels-events.md). Today's low-speed control: forwards along a path only; the
+  only reverse is the stuck drive-out (ai/driveOut.ts: 1-3 s back, the wheel turned, 3 tries).
 
 ### 3a. The owner's list (11-10: "Add this to the todo and work thru it logically"), round 5
 

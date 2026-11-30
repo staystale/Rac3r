@@ -152,4 +152,10 @@ export const FIX = {
   // (physics/wheelspin.ts)
   gravelwear: atLoad('gravelwear'),
   gravelspin: atLoad('gravelspin'),
+  // THE PIT BOX CHOSEN ON ENTERING THE LANE (owner 11-30: "Not a fixed pit stop location: it's
+  // generated upon entering the pit and decides where to pit you based on what's free"; "smoothly
+  // rather than exactly"): the free box furthest along with free neighbours, for the AI and you;
+  // the AI stopped near enough (0.6 of what fits), an overshoot takes the next free box
+  // (world/pitpick.ts, ai/driverPits.ts, game/pitstop.ts)
+  pitpick: atLoad('pitpick'),
 };

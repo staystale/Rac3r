@@ -269,6 +269,14 @@ may go `latRoom` (half the width + 2 m) off the branch. `onTheFastLane` / `intoB
 across (the weave a move: steered for at once); in its box across (0.5 m) its stop is planned on its
 middle; the work; out when no car on the fast lane is within 25 m behind, back over 12 m. Put
 back from the pit lane: `game/pitstop.ts aiPitPutBack`, 40 m before the entrance, the far side.
+THE BOX CHOSEN ON ENTRY (?pitpick, `world/pitpick.ts`, `ai/driverPitPick.ts`): no fixed box - a car
+takes `pickBox`'s free box (held by no car, no car standing in it) FURTHEST along the lane with both
+neighbours free (then one, then any) as it turns in (the AI; you as you enter the lane: `game/pitstop.ts
+holdYourBox`, your box marked only then) and holds it (`_pitPick`) until it leaves the lane; before
+the turn in the AI brakes for the box it would get (`previewBox`). The AI brakes for its box within
+`PICK_ACROSS_M` (0.9 m) across and is stopped when `nearEnough` (`AI_IN_BOX_SHARE` 0.6 of what of its
+footprint fits, 9 x 5 samples); past its box it takes the NEXT free one; a car in its box also
+waits for one coming to a box beyond its own (`laneComing`).
 FUEL (default 11-29, `game/fuel.ts`): wherever a race has pit stops (`fuelOn`) every car carries
 fuel by its class's tank and use (`RATES`, the rest a road car's), filled for the race
 (`fillForRace`: the need to the finish and `MARGIN_LAPS`, or with over `SHORT_RACE_LAPS` (3) laps
