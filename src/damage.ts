@@ -84,6 +84,8 @@ export interface DamageState {
 /** A car as this file reads and writes it (the tyres' air: physics/tyrepressure.ts). */
 export interface DamageCar extends Partial<DamageState>, PressureCar, Partial<EngineState> {
   vx: number; vy: number; heading: number;
+  // BODY's toughness and puncture chance (?upgrades: carchassis.ts), x what a hit does; 1 as built
+  mods?: { damageTaken?: number; punctureK?: number };
   dmgBill?: number; dmgHits?: number; dmgFlash?: number;
   dmgEvents?: DamageEvent[]; wheelSpawn?: number[]; partLost?: string;
   streamers?: Streamer[] | null; wreck?: CarWreck;
@@ -96,6 +98,15 @@ export interface DamageCar extends Partial<DamageState>, PressureCar, Partial<En
 }
 /** A car whose damage state has been made (damageInit has run). */
 type DamagedCar = DamageCar & DamageState & PressureState & EngineState;
+
+/**
+ * BODY's multiplier on what a hit does (?upgrades: carchassis.ts), 1 as built.
+ * @param car the car
+ * @param key the damage it takes, or its tyres' puncture chance
+ * @returns the multiplier
+ */
+const bodyK = (car: DamageCar, key: 'damageTaken' | 'punctureK'): number =>
+  car.mods?.[key] ?? 1;
 
 /**
  * Makes a car's damage state new: no damage, no punctures, every wheel on. Keeps the bill.
@@ -311,11 +322,11 @@ export function hit(
   if (size < DMG_FLOOR) {
     return scrape(hurt, dt, weights, endW, top);
   }
-  const amt = DMG_K * (size - DMG_FLOOR) ** DMG_EXP * give;
+  const amt = DMG_K * (size - DMG_FLOOR) ** DMG_EXP * give * bodyK(car, 'damageTaken');
   // a hard hit from the SIDE may trip the car over (roll.ts tripCheck): it is pushed, and rolls,
   // away from the impact - or over toward it when it slid into it
   if (Math.abs(lateral) > 0.6) car._sideKick = sideKick(car, vx0, vy0, lateral, deltaV);
-  hardHitCorners(hurt, amt, weights, endW, rnd, punctureK);
+  hardHitCorners(hurt, amt, weights, endW, rnd, punctureK * bodyK(car, 'punctureK'));
   // the radiator (and the sump) sit behind the front: the harder-hit front corner's share
   crackOnHit(hurt as DamagedCar & EngineCar, amt * Math.max(weights[0], weights[1]) * radiator,
     rnd);
@@ -414,7 +425,8 @@ export function hitRoll(car: DamageCar, kind: string, side: number, weight: numb
   if (!car.dmg) damageInit(car);
   const hurt = car as DamagedCar;
   // (owner 11-08: "cars should maybe have a high damage from rolling" - x1.5 of 11-07)
-  const amt = 0.15 + 0.03 * weight, corners = side > 0 ? [1, 3] : [0, 2];
+  const amt = (0.15 + 0.03 * weight) * bodyK(car, 'damageTaken'),
+    corners = side > 0 ? [1, 3] : [0, 2];
   if (kind === 'roof') {
     hurt.roofDmg = Math.min(1, (hurt.roofDmg || 0) + amt * 1.4);
     for (let corner = 0; corner < 4; corner++)

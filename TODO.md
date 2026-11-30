@@ -713,6 +713,21 @@ its radiator (water, the water cover's sheen) and its sump (oil, the oil cover's
 they fall and fading in about 4 s - a dotted trail (render/enginesmoke.ts emitDrips, the road-level
 puffs); any leak, a crash's too; RESET mends the leak and the drops stop. (The wet / oil CELLS a leak
 already left on the ground stay as they were.)
+STEP 2, SUSPENSION AND BODY, BUILT (owner 11-30: "we need all of the stats we agreed on for every car";
+?upgrades; carchassis.ts, ENGINE.md "Upgrade levels"): SUSPENSION -> gripLat / gripLong (usable grip: a
+ladder from the measured stock grip by SUSPENSION level, half its gain the suspension's) and a new
+mods.damping (the dampers, physics/loads.ts); BODY -> mass (1.5 % stripped a level), a new
+mods.damageTaken (TOUGHNESS: each car by its own weight, x its shell's level; damage.ts hit and roll)
+and mods.punctureK (the hit's puncture chance). The AI take hits by their own build too. MEASURED
+(SUSPENSION and BODY at level 1 / stock / 8 / 10; grip G by carstats, the 50 km/h wall hit's damage;
+it was 1.78 for every car): Pollo grip 0.92 / 0.99 / 1.21 / 1.25, 1067 / 1067 / 987 / 955 kg, damage
+2.46 / 1.97 / 1.30 / 1.14; Saxo VTR 1.03 / 1.12 / 1.28 / 1.31 G, damage 2.65 / 2.12 / 1.40 / 1.23; BMV
+Em3 1.07 / 1.11 / 1.31 / 1.33 G, 1495 -> 1338 kg, damage 2.08 / 1.66 / 1.10 / 0.96; Fjord Transfit
+0.75 / 0.82 / 1.01 / 1.03 G, damage 1.80 / 1.44 / 0.95 / 0.83; JCBee Fastrack 0.90 / 0.94 / 1.05 /
+1.08 G, damage 0.75 / 0.60 / 0.40 / 0.35; Formula Won (fixed spec) damage 2.27. The screen's rows are
+Worker F's (carlevels levelMods / levelsOf / stockLevels; carchassis stockToughness). PROPOSED for the
+owner: the suspension's half share of the grip gap, the weight stripped a level, the toughness ladder
+and the square-root weight rule. Springs left as built. TRAVEL not built (the agreed garage's item).
 - [ ] UPGRADES + PROGRESSION: every car from base spec up (BRIEF.md's 10-pip system; the mods seam
   exists, every multiplier 1.0); limited by SERIES ELIGIBILITY (over-upgrade and the car no longer
   qualifies); mods shown with the stats ("Engine v2: top speed +10 mph"). Not started.

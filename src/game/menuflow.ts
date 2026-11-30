@@ -253,7 +253,11 @@ function launchSession(carId: string, opts: LaunchOpts) {
   chooseTrailer(game.car as Tractor, opts.trailer);
   // ?upgrades: the garage's ENGINE and DRIVETRAIN levels on the car's mods (carlevels.ts; none
   // saved: its stock, every one 1)
-  if (FIX.upgrades) Object.assign(game.car.mods, levelMods(carId, levelsOf(carId, opts.levels)));
+  if (FIX.upgrades) {
+    Object.assign(game.car.mods, levelMods(carId, levelsOf(carId, opts.levels)));
+    // (BODY's weight is the fuel's base too: game/fuel.ts weighs the load over it)
+    (game.car as { _massMod0?: number })._massMod0 = game.car.mods.mass;
+  }
   // ?faults: QUALITY's random faults at the car's level (physics/faults.ts)
   if (FIX.faults) Object.assign(game.car.mods, faultMods(levelsOf(carId, opts.levels)));
   loadTyreWear(game.car);   // this car's set, as worn as it was

@@ -20,12 +20,12 @@ export const GRAVITY = 9.81;
 // mods — THE ONLY SEAM between the game layer and the physics (CLAUDE.md rule 6). Every entry
 // defaults to a no-op, so a stock car drives exactly as it did before upgrades existed. Nothing in
 // vehicle.js may read a part name, an archetype or a pip. Slice 1 never sets any of these; they
-// exist so slice 3 is an afternoon instead of a rewrite. What defaultMods returns: eight
-// multipliers, 1 = no-op.
+// exist so slice 3 is an afternoon instead of a rewrite. defaultMods: multipliers, 1 = no-op.
 export interface Mods {
   power: number; shiftTime: number; inertia: number; gripLat: number; finalDrive: number;
   gripLong: number; brakeTorque: number; mass: number; rigidity: number; topLimit: number;
-  faultRate: number; faultSeverity: number;
+  faultRate: number; faultSeverity: number; damping: number; damageTaken: number;
+  punctureK: number;
 }
 
 // A surface as the physics reads it (SURFACE_LAB, and the entries built in src/world/surfaces.ts).
@@ -72,13 +72,13 @@ export interface RosterRow {
 
 export function defaultMods(): Mods {
   return {
-    power: 1.0, shiftTime: 1.0,   // engine torque multiplier; gearbox: <1 is faster
-    inertia: 1.0,      // drivetrain: <1 revs faster
+    power: 1.0, shiftTime: 1.0, inertia: 1.0,   // engine torque; gearbox, drivetrain: <1 faster
     gripLat: 1.0, gripLong: 1.0,   // tyres: lateral and longitudinal friction
     brakeTorque: 1.0, mass: 1.0,   // brakes: clamp force; chassis + fuel load
     rigidity: 1.0, topLimit: 1.0,   // structure (unused); the speed limiter's (Infinity: off)
     finalDrive: 1.0,   // the final drive's ratio: <1 is taller (geared for more power)
     faultRate: 0, faultSeverity: 0,   // QUALITY's faults a km (0: none), how bad 0-1: faults.ts
+    damping: 1, damageTaken: 1, punctureK: 1,   // SUSPENSION's dampers; BODY's damage, punctures
   };
 }
 

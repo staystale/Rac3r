@@ -74,6 +74,20 @@ at 8), worn below stock. The parts that are not multipliers (the race engine's r
 gearbox, 4WD, wings) come from the race build's row at its level (BRIEF: "Pip 10 (Level Up) ...
 unlocks higher max revs, gear ratios").
 
+SUSPENSION and BODY (step 2, built 11-30; carchassis.ts):
+- SUSPENSION, usable grip: the measured stock grip of the roster's cars at each stock SUSPENSION
+  level (carstats gripG medians: 3 0.95, 4 1.05, 6 1.27, 7 1.33, 8 1.36; 5 between 4 and 6; 9-10
+  the 7 -> 8 step on) as a ladder; a level's grip over stock takes HALF that ladder's gain (the rest
+  of the road -> race gap is the tyres, in the shop, and aero) - PROPOSED. Worn (level 1) 0.92.
+- SUSPENSION, how much the ground steers you: the dampers - the measured damping of road cars
+  (0.40) to race builds (0.44), on to 0.456 at 10; worn dampers (level 1) 0.8.
+- BODY, weight: 1.5 % stripped a level above stock, none below - PROPOSED.
+- BODY, TOUGHNESS: each car takes a hit by its own build - the measured 50 km/h wall hit as it was
+  for a 1,300 kg car, x (1,300 / its weight)^0.5 (an F1 car 1.28x, a Polo 1.10x, a tractor 0.34x) -
+  and a level's shell: x1.25 rusty at 1 ... 1 at 3, a cage from 4 (0.92), 0.66 at 8, 0.58 at 10;
+  the same ratio on its puncture chance - PROPOSED.
+- Springs: left as built (the race builds run softer on the loose, stiffer on circuits: no one way).
+
 ## Series (owner 11-30: "That's about it")
 
 A series gates mainly on BODY (a minimum high enough for a roll cage, 4-6, and a maximum so the car is

@@ -8,6 +8,7 @@
 // power); DRIVETRAIN -> the gear change and the drivetrain's inertia. BODY, SUSPENSION and QUALITY
 // come with the later steps.
 import { ROSTER, type Mods, type Curve } from './cars.ts';
+import { chassisMods, type ChassisMods } from './carchassis.ts';
 
 /** The five agreed stats. */
 export type StatName = 'engine' | 'body' | 'suspension' | 'drivetrain' | 'quality';
@@ -229,7 +230,8 @@ export function peakPowerKw(curve: Curve): number {
 }
 
 /** The mods the levels set. */
-export type LevelMods = Pick<Mods, 'power' | 'topLimit' | 'shiftTime' | 'inertia' | 'finalDrive'>;
+export type LevelMods = Pick<Mods, 'power' | 'topLimit' | 'shiftTime' | 'inertia' | 'finalDrive'>
+  & ChassisMods;
 
 /** A road car's race build as an ENGINE anchor: its level and its power over the road car's. */
 interface EngineAnchor { level: number; ratio: number }
@@ -338,16 +340,20 @@ function engineAnchor(carId: string): EngineAnchor | null {
 }
 
 /**
- * The mods a car's ENGINE and DRIVETRAIN levels set: power, the speed limiter (lifted above
- * stock: an upgrade takes the maker's limiter off), the gear change and the inertia. A fixed-spec
- * car, or one at stock, gets 1 (as built) on each.
+ * The mods a car's levels set: ENGINE and DRIVETRAIN here - power, the speed limiter (lifted above
+ * stock: an upgrade takes the maker's limiter off), the gear change and the inertia - SUSPENSION
+ * and BODY in carchassis.ts. A fixed-spec car, or one at stock, gets 1 (as built) on each, but its
+ * own toughness.
  * @param carId the roster id
  * @param levels its levels (null: fixed spec)
  * @returns the mods
  */
 export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
   const base = String(carId).split('#')[0], stock = stockLevels(base);
-  if (!levels || !stock) return { power: 1, topLimit: 1, shiftTime: 1, inertia: 1, finalDrive: 1 };
+  if (!levels || !stock) {
+    return { power: 1, topLimit: 1, shiftTime: 1, inertia: 1, finalDrive: 1,
+      ...chassisMods(base, null, null) };
+  }
   const power = enginePowerAt(stock.engine, levels.engine, engineClimb(base, stock.engine));
   return {
     power,
@@ -357,5 +363,6 @@ export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
     // geared for the engine: a top speed held by power goes as its cube root, so the final drive
     // is made taller by that much (the car still tops out where its stock one did, at the power)
     finalDrive: power > 1 ? power ** (-1 / 3) : 1,
+    ...chassisMods(base, levels, stock),
   };
 }

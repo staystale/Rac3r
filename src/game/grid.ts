@@ -25,6 +25,7 @@ import { rigExtents, type Tractor } from '../physics/trailer.ts';
 import { FIX } from '../core/fixes.ts';
 import { classMates } from '../carclass.ts';
 import { levelsOf, faultMods } from '../carlevels.ts';
+import { stockToughness } from '../carchassis.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
 // in different colours + numbers). Each is { car, drv }: a real car stepped by the same physics on
@@ -321,6 +322,8 @@ export function spawnAI(count: number = shared.aiCount) {
     car.mods.power *= drv.traits.power ?? 1;
     // ?faults: the AI's random faults by QUALITY, as yours (their stock level: AI levels, step 5)
     if (FIX.faults) Object.assign(car.mods, faultMods(levelsOf(ids[i])));
+    // ?upgrades: each AI car takes a hit by its own build (carchassis.ts; their stock levels)
+    if (FIX.upgrades) car.mods.damageTaken = stockToughness(ids[i]);
     car._jokers = 0;
     car._prog = undefined;
     car._stageStart = undefined;

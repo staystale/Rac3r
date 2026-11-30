@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'chassis',
+    added: '2026-11-30',
+    name: 'Upgrades step 2: SUSPENSION (grip, dampers) and BODY (weight, toughness, punctures)',
+    where: 'Test link + &upgrades=1: GARAGE > UPGRADES (the SUSPENSION and BODY rows), then race',
+    try: 'Suspension 1, stock, 8, 10: corner grip and kerbs; body the same: crash into a wall at '
+      + 'about 50 km/h - a heavy car (a van) should take less damage than a light one.',
+    wrong: 'No difference between levels, a stock car changed in anything but its crash damage, '
+      + 'or a car breaking far too easily or never.',
+  },
+  {
     id: 'faults',
     added: '2026-11-30',
     name: 'QUALITY: random faults by level (about 3 a race at 1, very few at 7-8)',
