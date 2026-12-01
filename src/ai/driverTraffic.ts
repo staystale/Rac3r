@@ -556,8 +556,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     dodgeT: 0, followCap: Infinity, conflict: false, lead: null, threat: null, side: 0, alg: []
   };
   const seen: SeenCar[] = [];
-  const beside: { lat: number; car: AiCar }[] = [];
-  // (?aisight: only the cars it can see, each seen for its reaction time - ai/sight.ts)
+  // (only the cars it can see, each seen for its reaction time - ai/sight.ts)
   for (const other of carsInView(state, traits.skill, car, others)) {
     const { fwd, lat, vAlong } = viewOf(car, other, byRoad && !!other._hwf, state.roadHand);
     // (cars to 60 m behind too - the gap picker's mirror; ahead, read as far in time
@@ -585,13 +584,11 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     }
     noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
     if (halted) noteStopped(acc, other, { fwd, otherLat, vAlong }, envO);
-    if (fwd > -4 && fwd < 2.5) beside.push({ lat: otherLat, car: other });
     reactTo(drv, acc, [env, envO], { fwd, otherLat, vAlong, closeIdx, attacked: !!attacked,
       halted });
   }
-  // (shared hazards: one side round a stopped car for the field, room for a swerver -
-  // ai/hazards.ts)
-  hazardStep(car, acc, seen, { myLat, latT, beside });
+  // (going round a stopped car on my side - ai/hazards.ts)
+  hazardStep(car, acc, seen, { myLat, latT });
   gapStep(drv, car, acc, seen, { myLat, latT, lineOff, latLim, speed, look, startK, nearIdx });
   // (read only: where I am past the lanes)
   noteOption(drv, path === drv.main, { pos: car, lineOff, nearIdx });

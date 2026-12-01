@@ -23,16 +23,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything they would not do racing.',
   },
   {
-    id: 'aisight',
-    added: '2026-11-28',
-    name: 'AI rework F: each AI reacts only to the cars it can see, after its reaction time',
-    where: 'Test link + &aisight=1: a race VS AI at Moanaco (walls, the tunnel) and Brands',
-    try: 'Watch a crash just past a blind corner: the cars behind find it late and some hit it; '
-      + 'in the open and in the tunnel they see each other as before.',
-    wrong: 'Cars braking or swerving for a car behind a wall, piling into cars in plain view, or '
-      + 'more crashes in the tunnel.',
-  },
-  {
     id: 'twocv',
     added: '2026-11-29',
     name: 'Car batch 5: the Citrone Too-See-Vee (Citroen 2CV6), ROAD / Hatch '

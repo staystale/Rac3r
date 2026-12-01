@@ -1,15 +1,14 @@
-// ai/sight.ts - THE AI REWORK, F (?aisight; owner 11-23: "AI shouldn't see round blind corners and
-// crashes should still be possible"). A driver reacts only to the cars it can SEE: the straight
+// ai/sight.ts - THE AI REWORK, F (passed 12-01; owner 11-23: "AI shouldn't see round blind corners
+// and crashes should still be possible"). A driver reacts only to the cars it can SEE: the straight
 // line between them clear of walls, buildings and rock faces (an Armco rail, a tyre wall, a
 // jersey barrier, a catch fence is seen over or through) and of big solid props (a building, a
 // stand - not a post or a cone, nor a tunnel's cover overhead); and only once it has had a car
 // in view for its reaction time (REACT_TOP s at skill 1 .. REACT_WEAK s at skill 0). A car
 // within NEAR_M is always known (beside, in the mirror). Not modelled: crests. Before: every car
 // within the reading range was known at once, through walls (ai/driverTraffic.ts carsStep), and
-// the first driver round a stopped car told the field which side to take (ai/hazards.ts) - with
-// ?aisight neither.
+// the first driver round a stopped car told the field which side to take (ai/hazards.ts) - now
+// neither.
 import { LEVEL } from '../world/state.ts';
-import { FIX } from '../core/fixes.ts';
 import { barrierCellOf, barriersNear, segsNear } from '../world/barriergrid.ts';
 import type { AiCar } from './types.ts';
 import type { Solid } from '../world/types.ts';
@@ -134,7 +133,7 @@ function blindSolid(fromX: number, fromY: number, toX: number, toY: number): boo
 }
 
 /**
- * The cars a driver reads this think: with ?aisight only those it knows of (knownCars), else all.
+ * The cars a driver reads this think: only those it knows of (knownCars).
  * @param state the driver's state
  * @param skill the driver's skill, 0..1
  * @param car its car
@@ -143,11 +142,11 @@ function blindSolid(fromX: number, fromY: number, toX: number, toY: number): boo
  */
 export function carsInView(state: { t: number; sights?: WeakMap<object, SightOf> }, skill: number,
   car: AiCar, others: AiCar[]): AiCar[] {
-  return FIX.aisight ? knownCars(state, skill, car, others) : others;
+  return knownCars(state, skill, car, others);
 }
 
 /**
- * The cars a driver knows of this think (?aisight): knowsOf each.
+ * The cars a driver knows of this think: knowsOf each.
  * @param state the driver's state
  * @param skill the driver's skill, 0..1
  * @param car its car
@@ -160,7 +159,7 @@ export function knownCars(state: { t: number; sights?: WeakMap<object, SightOf> 
 }
 
 /**
- * Whether a driver knows of another car this think (?aisight): near it, or seen for its
+ * Whether a driver knows of another car this think: near it, or seen for its
  * reaction time on an open sight line.
  * @param state the driver's state (its clock t, its sights)
  * @param skill the driver's skill, 0..1

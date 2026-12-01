@@ -4,23 +4,16 @@
 // (tools/scratch/_pileups.mjs, round182, Brands / Spa): the drivers saw a stopped car and braked
 // (11 of 13 / 11 of 17 touches into one were by a driver who had judged it stopped), but each chose
 // its own way round, and the pack squeezed past at a median 12 km/h - most touches in a pile-up
-// were between moving cars. Now:
-// - ONE SIDE: the first driver to go round a stopped or crawling car (driverTraffic.ts haltedAhead)
-//   sets the side for the field - the side it is already on - and every later driver's gap picker
-//   reads the other side as taken (a phantom car there), so the field goes round together;
-// - ROOM ALONGSIDE: a driver going round marks its car (car._hazardMove, the side), and a car
-//   beside it, on that side, moves over to give it room.
-// No speed cap of its own: the existing stopped-car brake (ai/stopDodge.ts) slows a car only when
-// it cannot get across in time.
+// were between moving cars. Now each driver goes round a stopped or crawling car
+// (driverTraffic.ts haltedAhead) on the side it is already on, its gap picker reading the other
+// side as taken (a phantom car there). (The AI rework's F, passed 12-01 - ai/sight.ts: no
+// field-wide side set by the first driver round, and no room made for a swerver alongside on its
+// say-so: a driver does not know another's intention.) No speed cap of its own: the existing
+// stopped-car brake (ai/stopDodge.ts) slows a car only when it cannot get across in time.
 import type { SeenCar } from './gapPick.ts';
 import type { AiCar, CarsAcc } from './types.ts';
 import type { StoppedCar } from './stopDodge.ts';
-import { FIX } from '../core/fixes.ts';
 
-// the side each stopped car is gone round on (+1 / -1 off the line), kept while it stays stopped
-const SIDES = new WeakMap<object, number>();
-// m/s from which a stopped car is moving again (its side forgotten)
-const MOVING_AGAIN = 6;
 // THE TUNE (owner 11-22, round185: "still follow lines that are blocked / don't avoid pile-ups
 // early enough ... multiple crashed / stopped cars make the AI want to go round earlier / wider /
 // slow slightly"), each scaled by N, the stopped cars in the hazard (within HAZARD_SPAN of each
@@ -41,12 +34,10 @@ const IN_LINE_M = 1.5;
 const SLOW_SHARE = 0.6;
 // the reading distance x this for a car much slower than me (a hazard seen earlier)
 const SLOW_LOOK = 1.5;
-// m between middles a car beside a swerver opens to (a car's width and some)
-const MAKE_ROOM_M = 3.2;
 
 /**
- * Going round one hazard: within its range and in line (or beside), my car marked, my line moved
- * to its shared side, wider by its size, and a lift planned toward it (the stopped-car brake, as
+ * Going round one hazard: within its range and in line (or beside), my line moved
+ * to my side of it, wider by its size, and a lift planned toward it (the stopped-car brake, as
  * ever, still stops me short when I cannot get across).
  * @param car my car
  * @param acc the cars' read (dodge, conflict, follow cap)
@@ -63,7 +54,6 @@ function goRound(car: AiCar, acc: CarsAcc, stop: StoppedCar, how: { side: number
   const range = Math.min(ROUND_MAX, ROUND_M + ROUND_PER_CAR * (size - 1));
   const wide = stop.clear + WIDE_PER_CAR * size;
   if (stop.fwd > range || Math.abs(myLat - stop.lat) >= wide + IN_LINE_M) return;
-  car._hazardMove = side;
   const target = stop.lat + side * wide;
   // (already clear of it on the other side: carry on there, never cut back across it)
   const clearOther = Math.sign(myLat - stop.lat) === -side
@@ -82,22 +72,13 @@ function goRound(car: AiCar, acc: CarsAcc, stop: StoppedCar, how: { side: number
 }
 
 /**
- * The side a stopped car is gone round on: the one set, or mine (set now for the field).
- * @param stopped the stopped car
+ * The side a stopped car is gone round on: the one I am on.
  * @param myLat my m off my path
  * @param stoppedLat its m off my path
  * @returns -1 / 1
  */
-function sideFor(stopped: AiCar, myLat: number, stoppedLat: number): number {
-  // (?aisight: no field-wide side - each driver goes round on the side it is on: ai/sight.ts)
-  if (FIX.aisight) return Math.sign(myLat - stoppedLat) || 1;
-  if (Math.hypot(stopped.vx, stopped.vy) > MOVING_AGAIN) SIDES.delete(stopped);
-  let side = SIDES.get(stopped);
-  if (!side) {
-    side = Math.sign(myLat - stoppedLat) || 1;
-    SIDES.set(stopped, side);
-  }
-  return side;
+function sideFor(myLat: number, stoppedLat: number): number {
+  return Math.sign(myLat - stoppedLat) || 1;
 }
 
 /**
@@ -138,35 +119,23 @@ function hazardSize(stop: StoppedCar, all: StoppedCar[]): number {
 }
 
 /**
- * After a driver has read the cars round it (driverTraffic.ts carsStep): the field's one
- * side round each stopped car (the other side read as taken by the gap picker), my car marked while
- * I go round one, and room made for a car beside me that is going round one toward me.
+ * After a driver has read the cars round it (driverTraffic.ts carsStep): my side round each
+ * stopped car (the other side read as taken by the gap picker).
  * @param car my car
- * @param acc the cars' read (its stopped cars; its dodge for making room)
+ * @param acc the cars' read (its stopped cars)
  * @param seen the cars the gap picker reads (a phantom added per stopped car)
- * @param mine my m off my path, my target's, and the cars beside me (m off my path, their cars)
+ * @param mine my m off my path and my target's
  * @param mine.myLat m
  * @param mine.latT m
- * @param mine.beside the cars alongside: m off my path, the car
  */
 export function hazardStep(car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { myLat: number;
-  latT: number; beside: { lat: number; car: AiCar }[] }): void {
-  car._hazardMove = 0;
-  const { myLat, latT, beside } = mine;
+  latT: number }): void {
+  const { myLat, latT } = mine;
   const all = acc.stopped ?? [];
   for (const stop of all) {
-    const side = sideFor(stop.car, myLat, stop.lat), size = hazardSize(stop, all);
+    const side = sideFor(myLat, stop.lat), size = hazardSize(stop, all);
     seen.push({ fwd: stop.fwd, lat: stop.lat - side * stop.clear, v: stop.v, across: 1,
       along: stop.along });
     goRound(car, acc, stop, { side, size, myLat, latT });
-  }
-  // (?aisight: another driver's intention is not known - no room made on its say-so)
-  if (FIX.aisight) return;
-  for (const other of beside) {
-    const move = other.car._hazardMove ?? 0;
-    if (!move || Math.sign(myLat - other.lat) !== move) continue;
-    if (Math.abs(myLat - other.lat) >= MAKE_ROOM_M) continue;
-    acc.dodgeT = other.lat + move * MAKE_ROOM_M - latT;
-    acc.conflict = true;
   }
 }

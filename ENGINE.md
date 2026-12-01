@@ -254,6 +254,12 @@ sliding front brakes at `UNDER_BRAKE` (0.35) only while the car is over its targ
 it the understeer only lifts (`throttleFor`). From 0.85 of the target (before) it was 60-90 % of
 the AI's braking while under what the road asks - brake lights at nothing.
 
+WHAT AN AI DRIVER SEES (the AI rework's F, default 12-01; `ai/sight.ts carsInView`): it reads
+only the cars it knows of - within `NEAR_M` (beside, in the mirror), or in view on a clear sight line
+(walls, buildings, rock faces and big solid props block it; Armco, tyre walls, jersey barriers,
+catch fences and a tunnel's cover do not) for its reaction time by skill. Round a stopped car each
+driver takes the side it is on (`ai/hazards.ts`), its gap picker reading the other side as taken.
+
 THE AI'S PIT STOPS (`ai/driverPits.ts`). Once a lap, `DECIDE_M` (220 m) before the pit branch's
 switch point, a driver decides whether this lap is a stop (the compulsory stop on its planned lap,
 damage or tyre wear past its limits, fuel short); it turns onto the branch (`ai/line.ts`

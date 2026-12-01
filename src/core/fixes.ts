@@ -44,7 +44,7 @@
 // hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
 // pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
 // gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01; upgrades and faults
-// passed 12-01; pittiming passed 12-01.)
+// passed 12-01; pittiming passed 12-01; aisight passed 12-01.)
 import { envValue } from './debug.ts';
 
 /**
@@ -140,7 +140,4 @@ export const FIX = {
   // just follow their normal behaviour, just slower"): a finished AI car is its normal driver
   // under a speed cap (game/cooldown.ts coolCap), not held to a throttle
   cooldownplain: atLoad('cooldownplain'),
-  // THE AI REWORK, F: a driver reacts only to the cars it can see (walls, buildings, rock faces
-  // block the view), after its reaction time; no field-wide side round a crash (ai/sight.ts)
-  aisight: atLoad('aisight'),
 };
