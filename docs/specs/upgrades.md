@@ -37,6 +37,9 @@ A car as sold (its ROSTER row, exactly as today) sits at its own stock level on 
 | DRIVETRAIN | 3-5: everyday 3, sporty 4, Seven / Lamburghini 5 | 6-8 (the 4WD conversions at 8) |
 | QUALITY | 7-8: from 2000 on 8, older 7 | ~8 |
 
+EVERY STAT HAS HEADROOM (owner 12-01: "I'd like things like F1 to be 9 out of 10 on engine and stuff,
+so every stat has a little bit of room for upgrade, just to keep it fun and playable"): NO CAR'S STOCK
+LEVEL IS 10 on any stat - 9 at most, 10 always an upgrade.
 EVERY CAR HAS STATS (owner 11-30, replacing "purpose-built cars stay fixed spec": "It should have stats
 like every other car, even if they're all or mostly maxed out"): the purpose-built cars - Formula Won,
 Formula Too, Toyoter TS010, Rebelion R13, Olsbugs RX Lite, Naffcar V8, BriSKA F2 Stocker, Autograss
@@ -83,16 +86,19 @@ SUSPENSION and BODY (step 2, built 11-30; carchassis.ts):
 - SUSPENSION, usable grip: the measured stock grip of the roster's cars at each stock SUSPENSION
   level (carstats gripG medians: 3 0.95, 4 1.05, 6 1.27, 7 1.33, 8 1.36; 5 between 4 and 6; 9-10
   the 7 -> 8 step on) as a ladder; a level's grip over stock takes HALF that ladder's gain (the rest
-  of the road -> race gap is the tyres, in the shop, and aero) - PROPOSED. Worn (level 1) 0.92.
+  of the road -> race gap is the tyres, in the shop, and aero) - AGREED (owner 12-01). Worn (level 1) 0.92.
 - SUSPENSION, how much the ground steers you: the dampers - the measured damping of road cars
   (0.40) to race builds (0.44), on to 0.456 at 10; worn dampers (level 1) 0.8.
-- BODY, weight: 1.5 % stripped a level above stock, none below - PROPOSED.
+- BODY, weight: 1.5 % stripped a level above stock, none below - AGREED (owner 12-01).
 - BODY, TOUGHNESS (shown out of 10, NOT CAPPED - owner 11-30: a tractor "can go above 10/10 and show
   like 11.2/10, so it's super tough"; a 1,300 kg everyday car about 5, a flimsy one below 1; the bar's
   ten blue cells, then a gold cell a point over): each car takes a hit by its own build - the measured 50 km/h wall hit as it was
-  for a 1,300 kg car, x (1,300 / its weight)^0.5 (an F1 car 1.28x, a Polo 1.10x, a tractor 0.34x) -
+  for a 1,300 kg car, x (1,300 / its weight)^0.5 (an F1 car 1.28x, a Polo 1.10x, a tractor 0.34x;
+  damage by weight AGREED, owner 12-01) -
   and a level's shell: x1.25 rusty at 1 ... 1 at 3, a cage from 4 (0.92), 0.66 at 8, 0.58 at 10;
   no effect on the puncture chance (owner 11-30: punctures are QUALITY's alone).
+- THE LAUNCH FIGURE (owner 12-01): a car that never reaches 100 km/h (a tractor, a bus, a lorry)
+  shows its 0-60 KM/H instead, measured the same way (carmeasure.ts); "—" if it never reaches 60.
 - Springs: left as built (the race builds run softer on the loose, stiffer on circuits: no one way).
 
 ## Series (owner 11-30: "That's about it")
@@ -124,8 +130,8 @@ between a series' bottom and top limits (agreed).
   power) 2 % of the time at QUALITY 10 rising evenly to 12 % at QUALITY 1; otherwise 10-50 % of the
   power lost, mostly mild at good QUALITY (the roll squared at 10), even at 1. MEASURED (100,000
   rolls each): QUALITY 1 - cut out 12.1 %, under 25 % lost 33.2 %, 25-50 % lost 54.8 % (mean 38 %
-  lost); QUALITY 5 - 7.5 %, 47.0 %, 45.5 % (32 %); QUALITY 8 - 4.3 %, 55.1 %, 40.6 % (28 %). PROPOSED,
-  for the owner's OK.
+  lost); QUALITY 5 - 7.5 %, 47.0 %, 45.5 % (32 %); QUALITY 8 - 4.3 %, 55.1 %, 40.6 % (28 %). AGREED
+  (owner 12-01).
 - A RESET mid race fixes the car's active faults. AGREED (owner 11-30): an unmended leak may seize
   the engine within a race; ENGINE levels at least 3 % apart.
 - Fixing a banger is cheaper than fixing a fancy road car. A race car's body panels are cheap; its
@@ -153,7 +159,7 @@ TARGET row is the level its road car reaches that build at.
 | Volvoh V70 Arr | road | 138 | 6 | 3 | 4 | 4 | 8 |
 | Chevvy Shovelle SS 454 | road | 158 | 6 | 3 | 3 | 3 | 7 |
 | Ordi Sport Kwattro S1 | RACE TARGET: Group B, of road Sport quattro (to build) | 321 | 8 | 8 | 8 | 8 | 8 |
-| Formula Won | purpose-built, its own levels | 934 | 10 | 9 | 10 | 10 | 8 |
+| Formula Won | purpose-built, its own levels | 934 | 9 | 9 | 9 | 9 | 8 |
 | Naffcar V8 | purpose-built, its own levels | 325 | 8 | 8 | 8 | 8 | 8 |
 | JCBee Fastrack 8330 | road (commercial: its own ladder) | 23 | 3 | 3 | 3 | 3 | 8 |
 | Minnie Cooped S | road | 88 | 4 | 3 | 4 | 4 | 7 |
@@ -176,7 +182,7 @@ TARGET row is the level its road car reaches that build at.
 | Renolt Cleo RS 200 | road | 122 | 5 | 3 | 4 | 4 | 8 |
 | Fjord Transfit LWB | road (commercial: its own ladder) | 47 | 3 | 3 | 3 | 3 | 8 |
 | Fjord Transfit SWB | road (commercial: its own ladder) | 54 | 3 | 3 | 3 | 3 | 8 |
-| Toyoter TS010 | purpose-built, its own levels | 540 | 9 | 9 | 10 | 9 | 8 |
+| Toyoter TS010 | purpose-built, its own levels | 540 | 9 | 9 | 9 | 9 | 8 |
 | AEC Routemonster | road (commercial: its own ladder) | 12 | 3 | 3 | 3 | 3 | 7 |
 | Citrone Saxo Max | RACE TARGET: Kit car / S1600, of Citrone Saxo VTR (in the roster) | 165 | 7 | 7 | 7 | 7 | 8 |
 | Strange Rover | road | 86 | 4 | 2 | 3 | 3 | 8 |
@@ -184,7 +190,7 @@ TARGET row is the level its road car reaches that build at.
 | Teslur Model Why | road | 176 | 7 | 3 | 3 | 3 | 8 |
 | BMV M4 GT3 | RACE TARGET: GT3, of road M4 (to build) | 341 | 8 | 8 | 8 | 8 | 8 |
 | Toyoter Corolla BTCC | RACE TARGET: BTCC, of road Corolla (to build) | 204 | 7 | 8 | 8 | 8 | 8 |
-| Rebelion R13 | purpose-built, its own levels | 551 | 9 | 9 | 10 | 10 | 8 |
+| Rebelion R13 | purpose-built, its own levels | 551 | 9 | 9 | 9 | 9 | 8 |
 | Seat Ibeefa | road | 62 | 3 | 3 | 3 | 3 | 8 |
 | Ordi A4 Avant | road | 66 | 3 | 3 | 3 | 3 | 8 |
 | Fjord Transfit Custom | road (commercial: its own ladder) | 56 | 3 | 3 | 3 | 3 | 8 |

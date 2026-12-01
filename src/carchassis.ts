@@ -18,7 +18,7 @@ export type ChassisMods = Pick<Mods, 'gripLat' | 'gripLong' | 'damping' | 'mass'
 // Seven and the Huracan, sit at 1.33); 1-2 worn (WORN_GRIP); 9-10 the 7 -> 8 step on
 const GRIP_BY_LEVEL = [0.95, 0.95, 0.95, 1.05, 1.16, 1.27, 1.33, 1.36, 1.39, 1.42];
 // the share of the road -> race grip gap that is the suspension's: the rest is the tyres (the shop)
-// and the aero - PROPOSED, for the owner
+// and the aero - AGREED (owner 12-01)
 const SUSPENSION_GRIP_SHARE = 0.5;
 // the grip a worn suspension (level 1: tired dampers, play in the bushes) keeps of its stock
 const WORN_GRIP = 0.92;

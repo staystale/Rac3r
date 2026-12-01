@@ -58,9 +58,11 @@ export const SCORE_OUT_OF = 10;
 // the speed units' factor (km/h to mph)
 const MPH_PER_KPH = 0.621371;
 
+/** A car's measured figures at some levels (undefined: still measuring; null: never got there). */
+type Figures = { topKph?: number | null; zeroTo100?: number | null; zeroTo60?: number | null };
+
 /** What a row needs: the car, its levels, its measured figures there, the units. */
-interface RowCtx { carId: string; levels: CarLevels | null;
-  figures: { topKph?: number | null; zeroTo100?: number | null }; isMph: boolean }
+interface RowCtx { carId: string; levels: CarLevels | null; figures: Figures; isMph: boolean }
 
 /**
  * The speed row in the game's units.
@@ -84,8 +86,7 @@ function speedRow(kph: number | null | undefined, isMph: boolean): StatRow {
 function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
   const spec = makeCar(ctx.carId).spec, stock = CAR_STATS[ctx.carId] || {};
   const mods = levelMods(ctx.carId, ctx.levels);
-  const zeroTo100 = { name: '0-100 KM/H', value: ctx.figures.zeroTo100 ?? null, unit: 'S',
-    decimals: 1, isLowerBetter: true };
+  const zeroTo100 = launchRow(ctx.figures);
   if (stat === 'engine') {
     return [{ name: 'POWER', value: peakPowerKw(spec.curve) * mods.power, unit: 'KW', decimals: 0 },
       speedRow(ctx.figures.topKph, ctx.isMph), { ...zeroTo100, also: 'DRIVETRAIN' }];
@@ -103,6 +104,21 @@ function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
       unit: '', decimals: 2, isLowerBetter: true }];
   }
   return [];
+}
+
+/**
+ * The launch row: 0-100 KM/H, or (owner 12-01) for a car that never reaches 100 - a tractor, a
+ * bus -
+ * its 0-60 KM/H, measured the same way; "—" if it never reaches 60 either; "…" while measuring.
+ * @param figures its figures at the levels (undefined: still measuring; null: never got there)
+ * @returns the row
+ */
+function launchRow(figures: RowCtx['figures']): StatRow {
+  const row = { name: '0-100 KM/H', unit: 'S', decimals: 1, isLowerBetter: true };
+  if (figures.zeroTo100 !== null) return { ...row, value: figures.zeroTo100 ?? null };
+  if (figures.zeroTo60 === undefined) return { ...row, name: '0-60 KM/H', value: null };
+  const value = figures.zeroTo60 === null ? '—' : figures.zeroTo60;
+  return { ...row, name: '0-60 KM/H', value };
 }
 
 /**
@@ -148,7 +164,7 @@ function bodyRows(ctx: RowCtx): StatRow[] {
  * @returns the rows
  */
 export function statRows(menu: Menu, carId: string, stat: StatName, levels: CarLevels | null,
-  figures: { topKph?: number | null; zeroTo100?: number | null }): StatRow[] {
+  figures: Figures): StatRow[] {
   const car = ROSTER.find((row) => row.id === carId)!;
   const gripShare = fittedTyre(car, (menu.profile.tyres || {})[carId]).grip.tarmac
     / fittedTyre(car).grip.tarmac;
@@ -212,7 +228,10 @@ export function levelFigures(saved: Record<string, Partial<CarLevels>> | undefin
   onReady: () => void): Partial<LaunchFigures> {
   const stock = stockLevels(carId), levels = levelsOf(carId, (saved || {})[carId]);
   if (!FIX.upgrades || !stock || !levels) return {};
-  if (STAT_NAMES.every((stat) => levels[stat] === stock[stat])) return {};
+  // (at stock the saved table stands - but a car that never reaches 100 km/h is measured for its
+  // 0-60, which the table lacks)
+  const isStock = STAT_NAMES.every((stat) => levels[stat] === stock[stat]);
+  if (isStock && CAR_STATS[carId]?.zeroTo100 != null) return {};
   const key = carId + ':' + STAT_NAMES.map((stat) => levels[stat]).join(',');
   const known = FIGURES.get(key);
   if (known && known !== 'pending') return known;
@@ -223,5 +242,5 @@ export function levelFigures(saved: Record<string, Partial<CarLevels>> | undefin
       onReady();
     });
   }
-  return { topKph: undefined, zeroTo100: undefined };
+  return { topKph: undefined, zeroTo100: undefined, zeroTo60: undefined };
 }

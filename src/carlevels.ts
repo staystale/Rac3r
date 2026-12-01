@@ -62,11 +62,13 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'darcia-sandyro': [3, 4, 3, 3, 8], 'kiya-seed': [4, 3, 3, 3, 8], 'madza-free': [3, 3, 3, 3, 8],
   'suzooki-capuchino': [3, 3, 4, 4, 7], 'honder-beet': [3, 3, 4, 4, 7],
   'dyehatsu-copenn': [3, 3, 4, 4, 8], 'suzooki-jimminy': [3, 3, 3, 3, 8],
-  // the purpose-built cars (EST, the ladder: ENGINE by power to weight - 370+ kW/t 9, the F1 car's
-  // 934 10; BODY by the shell - a carbon tub 9, a steel chassis or spaceframe 7-8; SUSPENSION and
-  // DRIVETRAIN by the chassis and box - pushrods and a seamless box 10, the stock car's 6)
-  'track-rwd': [10, 9, 10, 10, 8], 'f2-rwd': [9, 9, 9, 9, 8], 'ts010': [9, 9, 10, 9, 8],
-  'rebelion-r13': [9, 9, 10, 10, 8], 'naffcar': [8, 8, 8, 8, 8], 'banger-f2': [5, 8, 6, 6, 8],
+  // the purpose-built cars (EST, the ladder: ENGINE by power to weight - 370+ kW/t 9; BODY by the
+  // shell - a carbon tub 9, a steel chassis or spaceframe 7-8; SUSPENSION and DRIVETRAIN by the
+  // chassis and box - pushrods and a seamless box 9, the stock car's 6). NO STOCK LEVEL IS 10
+  // (owner 12-01: "every stat has a little bit of room for upgrade, just to keep it fun and
+  // playable")
+  'track-rwd': [9, 9, 9, 9, 8], 'f2-rwd': [9, 9, 9, 9, 8], 'ts010': [9, 9, 9, 9, 8],
+  'rebelion-r13': [9, 9, 9, 9, 8], 'naffcar': [8, 8, 8, 8, 8], 'banger-f2': [5, 8, 6, 6, 8],
   'grass-special': [8, 7, 7, 7, 8], 'effing-tt': [8, 8, 9, 8, 8], 'bmv-e36peak': [9, 8, 9, 9, 8],
   // the RX Lite (owner 11-30: levels, "make a sensible choice" - headroom on every stat)
   'olsbugs-rxlite': [7, 8, 8, 8, 8],

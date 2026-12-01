@@ -614,7 +614,10 @@ cage), SUSPENSION 3-5 and DRIVETRAIN 3-5 (sporty higher); rally / RX builds QUAL
 stat, repairable to stock. SERIES gate on BODY (a cage minimum 4-6, a weight / spec maximum) and an
 ENGINE range; SUSPENSION / DRIVETRAIN loosely if at all; QUALITY never. The rally / RX builds become
 their road cars' level targets. EVERY CAR HAS STATS (owner 11-30): the purpose-built cars too, their
-own stock levels mostly 8-10 (docs/specs/upgrades.md), upgradeable as any car.
+own stock levels mostly 8-9 (docs/specs/upgrades.md), upgradeable as any car. EVERY STAT HAS
+HEADROOM (owner 12-01): no stock level is 10 (the F1 car 9 / 9 / 9 / 9 / 8). A car that never reaches
+100 km/h shows its 0-60 KM/H (owner 12-01). D's numbers AGREED (owner 12-01): the power-loss odds,
+half the grip gap, 1.5 % weight a level, damage by weight.
 FAULTS AND COSTS (owner 11-30): a banger a few faults a race (first "5-10", then "too harsh": QUALITY
 1 about 3, 5 and above 0.3 or better), falling steeply with QUALITY, a stock road car very few - never
 overwhelming; a RESET mid race fixes active faults; fixing a banger is cheaper than a fancy road car;
