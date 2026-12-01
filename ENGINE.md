@@ -730,6 +730,14 @@ looks graded - 1 'rustall', 2 'rustheavy' (the paint in rust patches by a per-ca
 at 1), 3 spots and a dent, 4 faded (`fadedSpec`: the trim and third too). ?paintlock
 (`menu/paintlock.ts` `paintLockReason`, `PAINT_MIN_QUALITY` / `PAINT_MIN_BODY`): the garage's
 PAINT button (garage.ts `addPaintButton`) greyed with what it needs, from the car's current levels.
+?roadversions (`roadversions.ts`, `roadrows.ts`): `roadOr` swaps a batch 3 / 4 row (newcars4.ts /
+newcars5.ts) for its road row; `stockLevels` gives the road row's levels, `rallyLevels` the old
+stock row; `engineClimb` anchors on the rally row's peak power at its ENGINE level
+(`rallyAnchor`). The painters gate their race parts by the looks (`showsRacePart`; newcarlooks6.ts,
+rxcarlooks.ts) and the generic painter leaves those to them (`ownRaceLooks`). The road paint
+(carpaint.ts `paintStockOf`), shape (carreal.ts `realShape`: none), tyres (`roadTyreLook`) and
+garage numbers (carstats2.ts, measured with the switch on). The looks are set with ?roadversions
+as with ?upgradelooks.
 ?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
 drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
 next launch is stock. A restart keeps them (owner 12-01).

@@ -4,8 +4,9 @@
 // (it writes only the cars it measured, not these). Move a car's row into carstats.ts when its
 // switch is passed and deleted.
 import type { CarStat } from './ai/types.ts';
+import { FIX } from './core/fixes.ts';
 
-export const BATCH_CAR_STATS: Record<string, CarStat> = {
+const BATCH_ROWS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs sixcento-kit with SIXCENTO=1; no published rally figures)
   "sixcento-kit": { "topKph": 174, "zeroTo100": 7.8, "brake100": 39.2,
     "gripG": 1.31, "massKg": 810, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
@@ -86,3 +87,52 @@ export const BATCH_CAR_STATS: Record<string, CarStat> = {
   "suzooki-jimminy": { "topKph": 137, "zeroTo100": 14.5, "brake100": 46.8,
     "gripG": 0.88, "massKg": 1060, "drive": "4WD", "aids": { "abs": true, "tcs": false } }
 };
+
+// ?roadversions: the road versions' numbers, each measured with its switch and ?roadversions on
+// (tools/carstats.mjs <ids> with ROADVERSIONS=1 and the cars' switches; roadrows.ts)
+const ROAD_ROWS: Record<string, CarStat> = {
+  "sixcento-kit": { "topKph": 149, "zeroTo100": 14.5, "brake100": 50.6,
+    "gripG": 0.93, "massKg": 735, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "sharade-gtti": { "topKph": 188, "zeroTo100": 9.6, "brake100": 48.2,
+    "gripG": 0.96, "massKg": 810, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "adumb-r2": { "topKph": 208, "zeroTo100": 8.4, "brake100": 44.3,
+    "gripG": 1.01, "massKg": 1103, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "pugoat-208r4": { "topKph": 203, "zeroTo100": 8.6, "brake100": 45.1,
+    "gripG": 1, "massKg": 1134, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "swiff-s1600": { "topKph": 197, "zeroTo100": 9.2, "brake100": 44.2,
+    "gripG": 1.01, "massKg": 1030, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "pumah-s1600": { "topKph": 199, "zeroTo100": 9.2, "brake100": 44.5,
+    "gripG": 1, "massKg": 1040, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "meggarn-maxi": { "topKph": 212, "zeroTo100": 8.5, "brake100": 44.7,
+    "gripG": 0.97, "massKg": 1095, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "coupay-kit": { "topKph": 208, "zeroTo100": 9.1, "brake100": 44.7,
+    "gripG": 0.96, "massKg": 1175, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "flabia-r5": { "topKph": 186, "zeroTo100": 9.2, "brake100": 45.2,
+    "gripG": 0.96, "massKg": 1057, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "delta-integrale": { "topKph": 228, "zeroTo100": 6.6, "brake100": 43.5,
+    "gripG": 0.98, "massKg": 1300, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
+  "lunchia-037": { "topKph": 237, "zeroTo100": 6.7, "brake100": 48.9,
+    "gripG": 0.95, "massKg": 1170, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "ordi-s1rx": { "topKph": 243, "zeroTo100": 5.7, "brake100": 42.8,
+    "gripG": 1.07, "massKg": 1315, "drive": "4WD", "aids": { "abs": true, "tcs": true } },
+  "citrone-ds3rx": { "topKph": 237, "zeroTo100": 6.5, "brake100": 43.1,
+    "gripG": 1.05, "massKg": 1165, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "volvoh-c30rx": { "topKph": 240, "zeroTo100": 7.2, "brake100": 43.6,
+    "gripG": 1.03, "massKg": 1347, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "citrone-c2s16": { "topKph": 200, "zeroTo100": 9.6, "brake100": 44.7,
+    "gripG": 0.98, "massKg": 1084, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "larder-kalina": { "topKph": 176, "zeroTo100": 11.1, "brake100": 49.3,
+    "gripG": 0.93, "massKg": 1080, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "fyat-puntos16": { "topKph": 202, "zeroTo100": 8.5, "brake100": 44.7,
+    "gripG": 0.97, "massKg": 1040, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "volvoh-240folk": { "topKph": 168, "zeroTo100": 11.2, "brake100": 50.4,
+    "gripG": 0.97, "massKg": 1275, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "sarb-900folk": { "topKph": 186, "zeroTo100": 10, "brake100": 48.1,
+    "gripG": 0.91, "massKg": 1200, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "volvoh-740folk": { "topKph": 174, "zeroTo100": 11, "brake100": 47.1,
+    "gripG": 0.94, "massKg": 1260, "drive": "RWD", "aids": { "abs": false, "tcs": false } }
+};
+
+/** The switched batches' numbers (?roadversions: the road versions' over their rally rows). */
+export const BATCH_CAR_STATS: Record<string, CarStat> = { ...BATCH_ROWS,
+  ...(FIX.roadversions ? ROAD_ROWS : {}) };

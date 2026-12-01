@@ -201,6 +201,25 @@ real road figures); the pairs already in the roster merge the same way (Saxo VTR
 200 -> Cleo Cup, Fiester -> Fiester RX, Civvic -> Civvic BTCC). Folkrace cars are road cars at low
 levels (BODY 5 for the cage, ENGINE up to stock).
 
+- ONE CAR PER PAIR (owner 12-01: "surely we can just change livery and change the stats of those
+  rally cars to be accurate for road"; ?roadversions): each batch 3 / 4 rally or RX car is its road
+  car - its id kept (invisible), the road name, its real road figures, one stock road colour from
+  the real car, road tyres - at the road twins' stock levels (the table below); its rally / RX
+  build is reached by levels (the AI in its rally class run it there). The pairs whose engines
+  differ take the rally car's engine row, so the rally level is reachable: ENGINE reaches the
+  rally build's power at its level exactly (carlevels.ts rallyAnchor). The painted-in race parts
+  show by level as the visible upgrades (flares and the small wing BODY 5, the big wing 8, flaps
+  SUSPENSION 6, the scoop and vents ENGINE 7, a folkrace car's cage and board BODY 4); a road
+  version has no stripes or number. The Olsbugs RX Lite (a spaceframe) stays as it is.
+- AGREED (owner 12-01): no presets - a car changes only by your own upgrades; the class from the
+  current levels (the Series rule: BODY and an ENGINE range), a car fitting more than one; the
+  road name with a spec tag at the rally levels; tyres only from the tyre shop. (Steps e-g, to
+  build.)
+- MEASURED (tools/scratch/_roadgaps.mjs, the road car at its rally levels against the rally car):
+  power the same on all 20; top speed 13-72 % higher (the rally cars' short gearing); 0-100 within
+  15 % except the Fabia +28 %, the DS3 +67 %, the C30 +53 % (4WD rally / RX cars, FWD road cars);
+  mass -19 % (Fabia) to +16 % (Coupe). The rebalance is the owner's call.
+
 ## The proposed stock levels, every car
 
 ENGINE / BODY / SUSPENSION / DRIVETRAIN / QUALITY. kW/t from each row (the peak of its torque curve /
