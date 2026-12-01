@@ -272,7 +272,7 @@ may go `latRoom` (half the width + 2 m) off the branch. `onTheFastLane` / `intoB
 across (the weave a move: steered for at once); its stop as THE BOX CHOSEN ON ENTRY below; the
 work; out when no car on the fast lane is within 25 m behind, back over 12 m. Put back from the
 pit lane: `game/pitstop.ts aiPitPutBack`, 40 m before the entrance, the far side.
-THE STOP'S LAP (?pittiming): drawn at the grid (`driverPits.ts plannedStopLap`) with the joker's
+THE STOP'S LAP (default 12-01): drawn at the grid (`driverPits.ts plannedStopLap`) with the joker's
 spread (`driverJoker.ts spreadLap`: `PLAN_SPREAD` over lap 1 to the last but one); `stopTimed` stops on
 it when a stop is due (the compulsory one, or fuel that will not reach the end), or a lap early on
 `jokerThreats` (stuck behind a car: 0.2 + 0.5 x aggression; a rival close behind that has stopped:

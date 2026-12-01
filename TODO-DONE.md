@@ -17,6 +17,32 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-01, AI PIT TIMING (owner on round272: "pit stops working and pass")
+
+The default 12-01, its switch and old path deleted: ?pittiming (ai/driverPits.ts stopTimed and
+pitStateOf: the stop lap from the joker's spread; game/fuel.ts fillForRace and game/grid.ts
+startFuelLap: each AI's start fuel to it). The old compulsory-stop lap draw (lap 2 .. the last but
+one) and the AI's fixed start fuel (half the race and a lap) gone. Testlist entry removed. The
+record, as it was:
+- AI PIT TIMING AS THE JOKER'S (owner 11-30: "AI cars queue into the pit lane and all of them go
+  in after the first lap ... They should take it the same way the Joker lane is taken, where it's
+  done tactically / randomly a bit, rather than all together"; the start fuel following the plan
+  approved): ?pittiming - each AI's stop lap drawn with the joker's spread (ai/driverJoker.ts
+  spreadLap, the joker's own plan unchanged) over lap 1 to the last but one, at the grid; a lap
+  early on the joker's tactics (jokerThreats: stuck behind a car, or a rival close behind that has
+  stopped); its start fuel in a fuel race to that lap and the last chance's 2.3 laps, half a lap
+  short of the race (game/fuel.ts fillForRace); wear, damage and the 2.3-lap fuel safety as they
+  were; your fuel unchanged. CAUSE: the compulsory stop drawn from lap 2 to the last but one (a 3-lap
+  race: all lap 2), and in a fuel race every car started on half the race's fuel and a lap, so the
+  2.3-lap last chance fell on one lap for all (4 laps: lap 1). MEASURED (the real game, the PC,
+  4 seeded 20-AI runs a setting, ?pitstuck alone / + ?pitpick / + ?pittiming): 3 laps - stops by lap all
+  lap 2 / all lap 2 / lap 1 43, lap 2 35; missed 13 / 5 / 1; longest queue 17 / 16 / 11 cars (mean 13.3 /
+  12.5 / 9.3); held still on the lane 516 / 142 / 60 car-s; contacts entry / lane / exit 18/99/17,
+  36/127/36, 69/19/34. 5 laps (a fuel race) - all but 12 on lap 2 / all lap 2 / laps 1-4 20, 22, 33, 4;
+  missed 0; longest queue 13 / 12 / 9 (mean 10.5 / 10.5 / 6.8); held still 251 / 112 / 16 car-s; contacts
+  57/138/20, 23/41/33, 46/21/76. No car ran dry. Seen: more contacts at the entry (3 laps) and exit (5
+  laps) with stops on lap 1, the field packed; 2 cars pitted on their first pass. Off: simhash SAME.
+
 ## PASSED 12-01, UPGRADES AND FAULTS (owner on round270: "upgrades with icons, pass. Faults, pass"; the stats for every car, F1 included, and toughness past 10 passed too)
 
 The default 12-01, their switches and old paths deleted: ?upgrades (the garage's stat sections and

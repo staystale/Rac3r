@@ -44,7 +44,7 @@
 // hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
 // pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
 // gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01; upgrades and faults
-// passed 12-01.)
+// passed 12-01; pittiming passed 12-01.)
 import { envValue } from './debug.ts';
 
 /**
@@ -140,12 +140,6 @@ export const FIX = {
   // just follow their normal behaviour, just slower"): a finished AI car is its normal driver
   // under a speed cap (game/cooldown.ts coolCap), not held to a throttle
   cooldownplain: atLoad('cooldownplain'),
-  // AI PIT TIMING AS THE JOKER'S (owner 11-30: "They should take it the same way the Joker lane is
-  // taken, where it's done tactically / randomly a bit, rather than all together"; the start fuel
-  // following the plan approved): a stop lap from the joker's spread over lap 1 to the last but
-  // one, a lap early on the joker's tactics, each AI's start fuel to it (ai/driverPits.ts,
-  // ai/driverJoker.ts spreadLap, game/fuel.ts)
-  pittiming: atLoad('pittiming'),
   // THE AI REWORK, F: a driver reacts only to the cars it can see (walls, buildings, rock faces
   // block the view), after its reaction time; no field-wide side round a crash (ai/sight.ts)
   aisight: atLoad('aisight'),

@@ -1,10 +1,11 @@
 // ai/driverPits.ts - THE AI'S PIT STOPS (?pitstops step 2; owner 11-15: "AI: the same rules, a
 // short skill-based delay for the menu"). Each lap, ~220 m before the pit lane's branch (the
 // joker's way: ai/line.ts branches.pit), a driver decides whether to stop: the compulsory stop
-// (a dry F1 race: fresh tyres) on its planned lap - drawn from laps 2 .. the last but one - or
-// worn tyres or damage past its own limits (the more aggressive, the more it puts up with). On
-// the pit lane the limiter (60 km/h), then it brakes into ITS box (its grid slot's) and stands
-// there for its "menu" (1.5 s for the best driver .. 4 s) and the work (world/pitlane.ts
+// (a dry F1 race: fresh tyres) or fuel short, on its planned lap - the joker's spread over lap 1 ..
+// the last but one, a lap early on the joker's tactics - or worn tyres or damage past its own
+// limits (the more aggressive, the more it puts up with). On the pit lane the limiter (60 km/h),
+// then it brakes into its box (the one it takes on entering the lane, ai/driverPitPick.ts) and
+// stands there for its "menu" (1.5 s for the best driver .. 4 s) and the work (world/pitlane.ts
 // pitWorkTime: the same as yours), with fresh tyres and the damage repaired; then on along the
 // lane and back to the line.
 import { GRAVITY } from "../cars.ts";
@@ -14,7 +15,6 @@ import { PIT_LIMIT_V, fitFreshTyreTemps, onPitLane, pitWorkTime } from "../world
 import type { PitBox, PitLevel } from "../world/pitlane.ts";
 import type { AiCar, DriveCtx, JokerCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
-import { FIX } from "../core/fixes.ts";
 import { jokerThreats, spreadLap } from "./driverJoker.ts";
 import { boxBeyond, heldBox, holdBox, nearEnough, previewBox, releaseBox }
   from "./driverPitPick.ts";
@@ -127,14 +127,13 @@ function decidePit(drv: Drv, car: AiCar, pit: PitState, race: { rules: PitCtx; l
   pit.decLap = lap;
   if (lap >= laps) { pit.want = false; return; }
   const { wear, damage } = carWear(car);
-  pit.want = (FIX.pittiming ? stopTimed(drv, car, pit, race)
-    : rules.compulsory && !pit.done && lap >= pit.plan)
+  pit.want = stopTimed(drv, car, pit, race)
     || damage > DAMAGE_STOP + DAMAGE_STOP_AGGR * aggr || wear > WEAR_STOP + WEAR_STOP_AGGR * aggr
     || !!rules.fuel?.short(car);
 }
 
 /**
- * ?pittiming: the stop due (the compulsory one, or fuel that will not reach the end) on its
+ * The stop due (the compulsory one, or fuel that will not reach the end) on its
  * planned lap - or a lap early, as the joker is taken: stuck behind a car (the more aggressive
  * the likelier)
  * or a rival close behind that has stopped already (the more defensive) - ai/driverJoker.ts.
@@ -177,8 +176,8 @@ function workAtBox(drv: Drv, car: AiCar, pit: PitState) {
   if (damage > 0) repair(car as Parameters<typeof repair>[0]);
   pit.done = true;
   pit.phase = 'stopped';
-  // (?pittiming: a rival may cover it - stopTimed)
-  if (FIX.pittiming) (car as AiCar & { _pitDone?: boolean })._pitDone = true;
+  // (a rival may cover it - stopTimed)
+  (car as AiCar & { _pitDone?: boolean })._pitDone = true;
 }
 
 /**
@@ -189,15 +188,14 @@ function workAtBox(drv: Drv, car: AiCar, pit: PitState) {
  */
 function pitStateOf(drv: Drv, laps: number): PitState {
   const state = drv.state as { pit?: PitState };
-  // (?pittiming: the joker's spread over lap 1 to the last but one - ai/driverJoker.ts)
-  state.pit ??= { plan: FIX.pittiming ? spreadLap(drv.rnd(), 1, Math.max(1, laps - 1))
-    : 2 + Math.floor(drv.rnd() * Math.max(1, laps - 2)), decLap: -1,
+  // (the joker's spread over lap 1 to the last but one - ai/driverJoker.ts)
+  state.pit ??= { plan: spreadLap(drv.rnd(), 1, Math.max(1, laps - 1)), decLap: -1,
   want: false, done: false, phase: 'race', until: 0, boxI: -1 };
   return state.pit;
 }
 
 /**
- * ?pittiming: a driver's planned stop lap, drawn at the grid (its start fuel follows it - game/
+ * A driver's planned stop lap, drawn at the grid (its start fuel follows it - game/
  * fuel.ts fillForRace).
  * @param drv the driver
  * @param laps the race's laps

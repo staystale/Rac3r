@@ -5,7 +5,7 @@ import { K_BRAKE, carGrip, profileOf } from "./line.ts";
 import type { AiCar, DriveCtx, JokerCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
-// THE SPREAD of a planned lap (the joker's, the pit stop's with ?pittiming): the share of drivers
+// THE SPREAD of a planned lap (the joker's, the pit stop's): the share of drivers
 // by the end of each band - rarely the first (the field packed), most in the middle
 const PLAN_SPREAD = [0.12, 0.35, 0.6, 0.82, 1.0];
 
@@ -29,7 +29,7 @@ export function spreadLap(roll: number, first: number, last: number): number {
 
 /**
  * TACTICS: a car close ahead (stuck behind it) / a rival close behind that has taken it already
- * (the joker; ?pittiming: its stop).
+ * (the joker, or its pit stop).
  * @param drv the driver
  * @param ctx what it reads (self, the cars)
  * @param taken whether a car has taken it (the joker by default)

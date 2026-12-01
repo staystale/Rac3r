@@ -92,7 +92,7 @@ export function createAIDriver(level: Level, traits = aiTraits(4, 0, 1)) {
     state.giveUp = false;
   };
   const steer = (car: AiCar) => steerNow(drv, car);
-  // (?pittiming: its planned stop lap, drawn at the grid - ai/driverPits.ts plannedStopLap)
+  // (its planned stop lap, drawn at the grid - ai/driverPits.ts plannedStopLap)
   const stopLap = (laps: number) => plannedStopLap(drv, laps);
   return reacting({ drive, state: state, total: line.total, traits, relocate, stopLap }, traits,
     steer);

@@ -6,7 +6,6 @@
 // "real-number rates"). Running dry, the engine fades over the last litres and dies; a reset then
 // gives a splash and a time penalty (owner: "a reset gives a splash plus a time penalty").
 import { ROSTER } from '../cars.ts';
-import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { game, shared } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
@@ -125,9 +124,9 @@ export function fillForRace(car: FuelCar, stopLap?: number): void {
   const rate = rateOf(car), raceKm = (shared.raceLaps || 0) * lapKm();
   car.fuelL = Math.min(rate.tankL, halfStart()
     ? (raceKm / 2 + MARGIN_LAPS * lapKm()) * rate.lPerKm : litresToEnd(car));
-  // (?pittiming: an AI's start fuel to its planned stop lap and the last chance's margin, short
+  // (an AI's start fuel to its planned stop lap and the last chance's margin, short
   // of the race by half a lap - its stop still needed - ai/driverPits.ts plannedStopLap)
-  if (FIX.pittiming && stopLap != null && needsRefuel(car)) {
+  if (stopLap != null && needsRefuel(car)) {
     const perLap = lapKm() * rate.lPerKm;
     car.fuelL = Math.min(rate.tankL, (stopLap + LAST_CHANCE_LAPS) * perLap,
       ((shared.raceLaps || 0) - PLAN_SHORT_LAPS) * perLap);
@@ -228,7 +227,7 @@ export function fuelView(car: FuelCar): { share: number; laps: number; reachesEn
 // 0.3 to spare. MEASURED (the rule in arithmetic): with 1.3 a GT3 at its rated use passed its last
 // pit lane and ran dry (9 laps of Le Manky at 8.8, 10 laps at 8.8-9.5); with 2.3 it stops once.
 const LAST_CHANCE_LAPS = 2.3;
-// ?pittiming: laps short of the race an AI's planned start fuel stays (a stop still needed)
+// laps short of the race an AI's planned start fuel stays (a stop still needed)
 const PLAN_SHORT_LAPS = 0.5;
 
 /** Fuel for the AI's stops (ai/driverPits.ts, through its pit context). */
@@ -245,7 +244,7 @@ export const aiFuel = {
     return !view.reachesEnd && view.laps < LAST_CHANCE_LAPS;
   },
   /**
-   * ?pittiming: whether a car's fuel will not reach the end (its stop due on its planned lap).
+   * Whether a car's fuel will not reach the end (its stop due on its planned lap).
    * @param car the car
    * @returns a stop needed
    */
