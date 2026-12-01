@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'testreset',
+    added: '2026-12-01',
+    name: 'Test-mode upgrades go back to stock when you leave the race',
+    where: 'Test link + &testreset=1: GARAGE, an upgrade screen, TRY LEVEL n, then any event',
+    try: 'Drive it: the car has the level. RESTART: still has it. Exit to the menu, open the '
+      + 'GARAGE: the car is back at its stock levels.',
+    wrong: 'The level is missing in the run, lost on a restart, still on the car after you leave, '
+      + 'or the levels of another car change.',
+  },
+  {
     id: 'cooldownplain',
     added: '2026-11-30',
     name: 'The AI after its flag: its normal driving, just slower',

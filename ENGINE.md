@@ -714,6 +714,9 @@ stock measurement / gripLong); BODY's: TOUGHNESS out of 10 (DERIVED from damageT
 everyday shell taking a hit as measured scores 5, half the damage 10; its blue ten-cell bar), WEIGHT
 (x mass); QUALITY's FAULTS A RACE. A stat whose levels are not built shows greyed, COMING. TRY keeps the level in `profile.levels[carId]` (merged: every other stat's level kept), the launch passes them (`LaunchOpts.levels`) and
 `launchSession` (game/menuflow.ts) sets the five mods. The AI keep their stock (AI levels: step 5).
+?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
+drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
+next launch is stock. A restart keeps them (owner 12-01).
 `LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <ids>` measures cars at levels. The garage's top speed and 0-100 for a car away from its stock levels are measured by driving it (`carmeasure.ts` `measureLaunch`, the steps carstats uses, a generator run a slice at a time between frames - menu/upgrades.ts `levelFigures`, cached per car and levels; menu/statrows.ts).
 
 SUSPENSION and BODY (`carchassis.ts` `chassisMods`, folded into `levelMods`): SUSPENSION -> `mods.gripLat`

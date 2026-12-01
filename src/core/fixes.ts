@@ -140,4 +140,11 @@ export const FIX = {
   // just follow their normal behaviour, just slower"): a finished AI car is its normal driver
   // under a speed cap (game/cooldown.ts coolCap), not held to a throttle
   cooldownplain: atLoad('cooldownplain'),
+  // THE AI REWORK, F: a driver reacts only to the cars it can see (walls, buildings, rock faces
+  // block the view), after its reaction time; no field-wide side round a crash (ai/sight.ts)
+  aisight: atLoad('aisight'),
+  // ?testreset (owner 12-01: "any cars upgraded in test mode should reset after every race back to
+  // their stock setting"): TRY's levels drive the next run, then the car's saved levels go back to
+  // stock when you leave that race or test drive; a restart keeps them (menuflow.ts resetTried)
+  testreset: atLoad('testreset'),
 };
