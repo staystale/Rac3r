@@ -15,6 +15,8 @@
 // 4. DRIVING: Stanley steering onto the path + a lateral target (mistakes, avoidance),
 // target speed = profile x pace.
 import { parkMiller } from "../core/random.ts";
+import { spreadLap } from "./driverJoker.ts";
+import { plannedStopLap } from "./driverPits.ts";
 import { aiTraits } from "./traits.ts";
 import { branchesOf, looseBandOf, racingLine } from "./line.ts";
 import { createAttackSteps, createRaceMoves } from "./racecraft.ts";
@@ -45,10 +47,7 @@ export function createAIDriver(level: Level, traits = aiTraits(4, 0, 1)) {
   const jLaps = (level.joker && level.joker.laps) || 5;
   // the joker PLAN: a lap drawn from a spread (rarely the first, when the field is packed),
   // tactics can override it on the day
-  const jPlan = (() => {
-      const roll = rnd(), cum = [0.12, 0.35, 0.6, 0.82, 1.0]; for (
-      let band = 0; band < cum.length; band++) if (roll < cum[band]) return Math.min(
-      jLaps, band + 1); return jLaps; })();
+  const jPlan = Math.min(jLaps, spreadLap(rnd(), 1, 5));
   const state: CircuitState = {
     path: main, i: null, vT: 0, t: 0, lap: 0, jokers: 0, jPlan, jWant: false, jDecLap: -1, jForget:
         rnd() < (traits.slip || 0),
@@ -93,7 +92,10 @@ export function createAIDriver(level: Level, traits = aiTraits(4, 0, 1)) {
     state.giveUp = false;
   };
   const steer = (car: AiCar) => steerNow(drv, car);
-  return reacting({ drive, state: state, total: line.total, traits, relocate }, traits, steer);
+  // (?pittiming: its planned stop lap, drawn at the grid - ai/driverPits.ts plannedStopLap)
+  const stopLap = (laps: number) => plannedStopLap(drv, laps);
+  return reacting({ drive, state: state, total: line.total, traits, relocate, stopLap }, traits,
+    steer);
 }
 export type AIDriver = ReturnType<typeof createAIDriver>;
 

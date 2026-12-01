@@ -272,6 +272,12 @@ may go `latRoom` (half the width + 2 m) off the branch. `onTheFastLane` / `intoB
 across (the weave a move: steered for at once); in its box across (0.5 m) its stop is planned on its
 middle; the work; out when no car on the fast lane is within 25 m behind, back over 12 m. Put
 back from the pit lane: `game/pitstop.ts aiPitPutBack`, 40 m before the entrance, the far side.
+THE STOP'S LAP (?pittiming): drawn at the grid (`driverPits.ts plannedStopLap`) with the joker's
+spread (`driverJoker.ts spreadLap`: `PLAN_SPREAD` over lap 1 to the last but one); `stopTimed` stops on
+it when a stop is due (the compulsory one, or fuel that will not reach the end), or a lap early on
+`jokerThreats` (stuck behind a car: 0.2 + 0.5 x aggression; a rival close behind that has stopped:
+0.2 + 0.5 x defence); an AI's start fuel in a fuel race is its lap + `LAST_CHANCE_LAPS`, short of the
+race by `PLAN_SHORT_LAPS` (`fuel.ts fillForRace`).
 THE BOX CHOSEN ON ENTRY (?pitpick, `world/pitpick.ts`, `ai/driverPitPick.ts`): no fixed box - a car
 takes `pickBox`'s free box (held by no car, no car standing in it) FURTHEST along the lane with both
 neighbours free (then one, then any) as it turns in (the AI; you as you enter the lane: `game/pitstop.ts

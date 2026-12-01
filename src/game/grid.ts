@@ -133,6 +133,14 @@ export function gridPos(slot: number) {
 // halves - pole (yours) on the start line's, slot 1 alongside on the other, then each half's grid
 // back from its own line; each car counts its laps from its line (GameCar._origin), so a lap is
 // the same whole path for every car and the race is on time.
+
+/**
+ * ?pittiming: the lap an AI's start fuel is filled to - its planned stop (none: the race's fill).
+ * @param drv the AI's driver
+ * @returns the lap, or undefined
+ */
+const startFuelLap = (drv: { stopLap: (laps: number) => number }) => (FIX.pittiming
+  ? drv.stopLap(shared.raceLaps || 0) : undefined);
 /**
  * A split start's car's own line: the start line's (0) for even slots, the other half's for odd.
  * @param slot the grid slot
@@ -318,7 +326,8 @@ export function spawnAI(count: number = shared.aiCount) {
     // (?pitstops: its box, its grid slot's - ai/driverPits.ts)
     (car as { _pitBox?: number })._pitBox = slot;
     // (filled for the race - game/fuel.ts)
-    fillForRace(car);
+    // (?pittiming: the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)
+    fillForRace(car, startFuelLap(drv));
     car.mods.power *= drv.traits.power ?? 1;
     // ?faults: the AI's random faults by QUALITY, as yours (their stock level: AI levels, step 5)
     if (FIX.faults) Object.assign(car.mods, faultMods(levelsOf(ids[i])));

@@ -12,9 +12,10 @@ import { K_BRAKE, carGrip, nearestIdx } from "./line.ts";
 import { repair } from "../damage.ts";
 import { PIT_LIMIT_V, fitFreshTyreTemps, onPitLane, pitWorkTime } from "../world/pitlane.ts";
 import type { PitBox, PitLevel } from "../world/pitlane.ts";
-import type { AiCar, DriveCtx } from "./types.ts";
+import type { AiCar, DriveCtx, JokerCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { FIX } from "../core/fixes.ts";
+import { jokerThreats, spreadLap } from "./driverJoker.ts";
 import { boxBeyond, heldBox, holdBox, nearEnough, previewBox, releaseBox }
   from "./driverPitPick.ts";
 import type { PickCar } from "./driverPitPick.ts";
@@ -107,7 +108,8 @@ export interface PitCtx {
   on: boolean; compulsory: boolean;
   // (game/fuel.ts aiFuel) whether it must stop for fuel this lap; at the box, the refuel
   // (its s)
-  fuel?: { short: (car: AiCar) => boolean; topUp: (car: AiCar) => number };
+  fuel?: { short: (car: AiCar) => boolean; topUp: (car: AiCar) => number;
+    needsStop?: (car: AiCar) => boolean };
 }
 
 // this step's fuel calls (pitStep sets it for workAtBox)
@@ -136,14 +138,42 @@ function carWear(car: AiCar): { wear: number; damage: number } {
  * @param race.laps the race's laps
  */
 function decidePit(drv: Drv, car: AiCar, pit: PitState, race: { rules: PitCtx; lap: number;
-  laps: number }) {
+  laps: number; cars: AiCar[] }) {
   const { lap, laps, rules } = race, aggr = drv.traits.aggression;
   pit.decLap = lap;
   if (lap >= laps) { pit.want = false; return; }
   const { wear, damage } = carWear(car);
-  pit.want = (rules.compulsory && !pit.done && lap >= pit.plan)
+  pit.want = (FIX.pittiming ? stopTimed(drv, car, pit, race)
+    : rules.compulsory && !pit.done && lap >= pit.plan)
     || damage > DAMAGE_STOP + DAMAGE_STOP_AGGR * aggr || wear > WEAR_STOP + WEAR_STOP_AGGR * aggr
     || !!rules.fuel?.short(car);
+}
+
+/**
+ * ?pittiming: the stop due (the compulsory one, or fuel that will not reach the end) on its
+ * planned lap - or a lap early, as the joker is taken: stuck behind a car (the more aggressive
+ * the likelier)
+ * or a rival close behind that has stopped already (the more defensive) - ai/driverJoker.ts.
+ * @param drv the driver
+ * @param car the car
+ * @param pit the stop
+ * @param race the race's stops, its lap, the other cars
+ * @param race.rules what the game says
+ * @param race.lap the lap
+ * @param race.cars the other cars
+ * @returns stop this lap
+ */
+function stopTimed(drv: Drv, car: AiCar, pit: PitState, race: { rules: PitCtx; lap: number;
+  cars: AiCar[] }): boolean {
+  const { rules, lap } = race;
+  const due = (rules.compulsory && !pit.done) || !!rules.fuel?.needsStop?.(car);
+  if (!due || lap < pit.plan - 1) return false;
+  if (lap >= pit.plan) return true;
+  const { ahead, coverIt } = jokerThreats(drv, { ...race, self: car } as unknown as JokerCtx,
+    (other) => !!(other as AiCar & { _pitDone?: boolean })._pitDone);
+  const { aggression, defence } = drv.traits;
+  return (ahead && drv.rnd() < 0.2 + 0.5 * aggression)
+    || (coverIt && drv.rnd() < 0.2 + 0.5 * defence);
 }
 
 /**
@@ -163,6 +193,8 @@ function workAtBox(drv: Drv, car: AiCar, pit: PitState) {
   if (damage > 0) repair(car as Parameters<typeof repair>[0]);
   pit.done = true;
   pit.phase = 'stopped';
+  // (?pittiming: a rival may cover it - stopTimed)
+  if (FIX.pittiming) (car as AiCar & { _pitDone?: boolean })._pitDone = true;
 }
 
 /**
@@ -173,10 +205,21 @@ function workAtBox(drv: Drv, car: AiCar, pit: PitState) {
  */
 function pitStateOf(drv: Drv, laps: number): PitState {
   const state = drv.state as { pit?: PitState };
-  state.pit ??= { plan: 2 + Math.floor(drv.rnd() * Math.max(1, laps - 2)), decLap: -1,
-    want: false, done: false, phase: 'race', until: 0, boxI: -1 };
+  // (?pittiming: the joker's spread over lap 1 to the last but one - ai/driverJoker.ts)
+  state.pit ??= { plan: FIX.pittiming ? spreadLap(drv.rnd(), 1, Math.max(1, laps - 1))
+    : 2 + Math.floor(drv.rnd() * Math.max(1, laps - 2)), decLap: -1,
+  want: false, done: false, phase: 'race', until: 0, boxI: -1 };
   return state.pit;
 }
+
+/**
+ * ?pittiming: a driver's planned stop lap, drawn at the grid (its start fuel follows it - game/
+ * fuel.ts fillForRace).
+ * @param drv the driver
+ * @param laps the race's laps
+ * @returns the lap
+ */
+export const plannedStopLap = (drv: Drv, laps: number) => pitStateOf(drv, laps).plan;
 
 /**
  * The pit stop's step for a driver: on the lap - the decision and the turn in at the branch; on
@@ -237,7 +280,7 @@ function onTheLap(drv: Drv, car: AiCar, lap: { pit: PitState;
   const count = drv.count;
   const toSwitch = (((branch.switchI! - nearIdx) % count) + count) % count * drv.line.sp;
   if (toSwitch < DECIDE_M && pit.decLap !== where.lap) {
-    decidePit(drv, car, pit, { rules, lap: where.lap, laps: where.laps });
+    decidePit(drv, car, pit, { rules, lap: where.lap, laps: where.laps, cars });
   }
   const cap = approachCap(car, pit, { pits, branch }, toSwitch, cars);
   // (?pitpick: its box taken as it turns in - none free, no stop this lap)

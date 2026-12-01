@@ -9,6 +9,14 @@
 // the AI's fuel is the thing measured.
 // PITSHOTS=844x390 / 390x844: the AI's stops photographed at that size (your car parked by box 1).
 // WEATHER=rain [SEASON=0..3, default 2]: the race in that weather from its start.
+// PITSUMMARY=1: one line at the end - the stops by lap, the stops missed (the penalty), the longest
+// queue on the pit lane (cars turned in, not yet in their boxes) and when, the cars that ran dry
+// before their finish, the contacts between cars at the lane's entry (40 m of its start), on it and
+// at its exit (a car's damage hits up with another car within 6 m), and the s cars stood still on
+// the lane out of their boxes, and what the two cars in each such contact were doing (turning in
+// - its last 14 m to its box -, stopping - slow by its box, not yet in -, in its box, pulling out,
+// after its stop - on down the lane -, re-picked - a new box in the last 3 s -, on the lane further
+// back, or on the track); no photos of slow cars.
 // MISSTRACE=1: each AI's last 10 s on the pit lane (every 0.25 s) printed when it misses its box
 // (on down the lane past it, its stop not made): m along the lane, m to its box, km/h and its
 // target, its phase and why it is held, m across off its box, the car ahead on the lane (gap, km/h,
@@ -88,6 +96,51 @@ try {
     window.__MISSTRACE = MISSTRACE;
     window.__pitTick = () => {
       const game = window.__game;
+      {
+        const branch = game.level._branches?.pit, laps = game.flow ? game.flow.laps : 0;
+        const queue = game.ai.filter((entry) => branch && entry.drv.state.path === branch
+          && entry.drv.state.pit?.phase === 'lane').length;
+        if (queue > (window.__queueMax || 0)) { window.__queueMax = queue; window.__queueAt = game.flow ? game.flow.t : 0; }
+        const lane = game.level.pits?.pts || [], start = lane[0], end = lane[lane.length - 1];
+        const near = (point, car) => point && Math.hypot(car.x - point[0], car.y - point[1]) < 40;
+        const tally = (window.__pitTally ||= { entry: 0, lane: 0, exit: 0, stillS: 0, stillMax: 0 });
+        for (const entry of game.ai) {
+          const car = entry.car, onLane = branch && entry.drv.state.path === branch;
+          const zone = near(start, car) ? 'entry' : near(end, car) ? 'exit' : onLane ? 'lane' : null;
+          const hits = car.dmgHits || 0, was = car.__hitsWas ?? hits;
+          car.__hitsWas = hits;
+          const what = (one) => {
+            const st = one.drv.state, pit = st.pit, now = game.flow ? game.flow.t : 0;
+            if (one.car._pitPick !== one.car.__pickWas) { one.car.__pickAt = (one.car.__pickWas ?? -1) >= 0 && (one.car._pitPick ?? -1) >= 0 ? now : one.car.__pickAt; one.car.__pickWas = one.car._pitPick; }
+            if (!branch || st.path !== branch) return 'track';
+            if (one.car.__pickAt != null && now - one.car.__pickAt < 3) return 're-picked';
+            if (!pit || pit.phase === 'race') return 'after its stop';
+            if (pit.phase === 'stopped') return 'in its box';
+            if (pit.phase === 'out') return 'pulling out';
+            const toBox = pit.boxI >= 0 ? (pit.boxI - (st.i ?? 0)) * branch.sp : Infinity;
+            if (Math.abs(toBox) < 4 && Math.hypot(one.car.vx, one.car.vy) < 2) return 'stopping';
+            return toBox < 14 ? 'turning in' : 'lane';
+          };
+          for (const one of game.ai) what(one);
+          const hitBy = zone && hits > was ? game.ai.filter((other) => other !== entry
+            && Math.hypot(other.car.x - car.x, other.car.y - car.y) < 6) : [];
+          if (hitBy.length) {
+            tally[zone]++;
+            const nearest = hitBy.sort((p, q) => Math.hypot(p.car.x - car.x, p.car.y - car.y) - Math.hypot(q.car.x - car.x, q.car.y - car.y))[0];
+            const pair = [what(entry), what(nearest)].sort().join(' / ');
+            (tally.causes ||= {})[pair] = (tally.causes[pair] || 0) + 1;
+          }
+          if (onLane && Math.hypot(car.vx, car.vy) < 0.5 && entry.drv.state.pit?.phase !== 'stopped') {
+            tally.stillS += 1 / 60;
+            car.__stillS = (car.__stillS || 0) + 1 / 60;
+            tally.stillMax = Math.max(tally.stillMax, car.__stillS);
+          }
+        }
+        for (const entry of game.ai) {
+          const prog = entry.car._prog || 0, total = game.level.subtrack.totalDist;
+          if (entry.car.fuelL != null && entry.car.fuelL < 0.5 && prog < laps * total) (window.__dryCars ||= new Set()).add(entry.car);
+        }
+      }
       if (game.car.fuelL != null && game.car.fuelL < 20) game.car.fuelL = 60;
       for (const entry of game.ai) {
         const car = entry.car, pit = entry.drv.state.pit;
@@ -218,8 +271,16 @@ try {
     SLOW ON THE PIT LANE: ${JSON.stringify(row.stuckAt)}` : '')
       + (row.fuelNow != null ? ` | now lap ${row.lapNow}, fuel ${row.fuelNow.toFixed(1)} L, frames under 0.5 L ${row.dryFrames}` : ''));
   }
+  if (process.env.PITSUMMARY) {
+    const byLap = {};
+    for (const row of out.rows) for (const stop of row.stops) byLap[stop.lap] = (byLap[stop.lap] || 0) + 1;
+    const extra = await page.evaluate(() => ({ queue: window.__queueMax || 0, at: window.__queueAt || 0,
+      dry: window.__dryCars ? window.__dryCars.size : 0, tally: window.__pitTally || {} }));
+    console.log(`  PIT SUMMARY: stops by lap ${JSON.stringify(byLap)}; planned laps ${JSON.stringify(out.rows.map((row) => row.plan))}; missed (penalty) ${out.rows.filter((row) => row.pen > 0).length}; longest queue on the lane ${extra.queue} cars (t ${extra.at.toFixed(0)} s); ran dry before the finish ${extra.dry}; contacts at the entry ${extra.tally.entry || 0}, on the lane ${extra.tally.lane || 0}, at the exit ${extra.tally.exit || 0}; held still on the lane ${(extra.tally.stillS || 0).toFixed(0)} car-s (one car at most ${(extra.tally.stillMax || 0).toFixed(1)} s)`);
+    console.log(`  PIT CONTACTS BY WHAT THE TWO CARS WERE DOING: ${JSON.stringify(Object.fromEntries(Object.entries(extra.tally.causes || {}).sort((p, q) => q[1] - p[1])))}`);
+  }
   for (const row of out.rows) {
-    if (!row.stuckAt) continue;
+    if (!row.stuckAt || process.env.PITSUMMARY) continue;
     await page.evaluate((one) => {
       const car = window.__game.car;
       Object.assign(car, { x: one.x, y: one.y, heading: one.heading, vx: 0, vy: 0, yawRate: 0 });

@@ -33,6 +33,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'or a car breaking far too easily or never.',
   },
   {
+    id: 'pittiming',
+    added: '2026-11-30',
+    name: 'AI pit stops spread over the race, as the joker is taken (and their start fuel to it)',
+    where: 'Test link + &pittiming=1 (with &pitstuck=1&pitpick=1): an F1 race VS AI with pit '
+      + 'stops, 15-20 AI - 3 laps, and 5+ laps (a fuel race)',
+    try: 'Watch the pit lane each lap: a few cars come in on each lap, not the whole field '
+      + 'after lap 1; one stuck behind a car or covering a rival who has stopped may come in a '
+      + 'lap early. No AI should run out of fuel.',
+    wrong: 'The whole field queueing into the pit lane on one lap, AI stopping twice, AI running '
+      + 'dry, or AI never stopping in a race that needs it.',
+  },
+  {
     id: 'faults',
     added: '2026-11-30',
     name: 'QUALITY: random faults by level (about 3 a race at 1, very few at 7-8)',

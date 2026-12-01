@@ -5,14 +5,44 @@ import { K_BRAKE, carGrip, profileOf } from "./line.ts";
 import type { AiCar, DriveCtx, JokerCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
-/** TACTICS: a car close ahead (stuck behind it) / a jokered rival close behind. */
-export function jokerThreats(drv: Drv, ctx: JokerCtx) {
+// THE SPREAD of a planned lap (the joker's, the pit stop's with ?pittiming): the share of drivers
+// by the end of each band - rarely the first (the field packed), most in the middle
+const PLAN_SPREAD = [0.12, 0.35, 0.6, 0.82, 1.0];
+
+/**
+ * A lap drawn from PLAN_SPREAD from `first` to `last`, spread on within each band too (the joker's
+ * laps 1 to 5: each band its own lap).
+ * @param roll a random 0..1
+ * @param first the first lap it may be
+ * @param last the last
+ * @returns the lap
+ */
+export function spreadLap(roll: number, first: number, last: number): number {
+  let band = PLAN_SPREAD.findIndex((upTo) => roll < upTo);
+  if (band < 0) band = PLAN_SPREAD.length - 1;
+  // (where in its band the roll lies spreads it on over the band's laps: a long race's every lap)
+  const from = band ? PLAN_SPREAD[band - 1] : 0;
+  const within = (roll - from) / (PLAN_SPREAD[band] - from);
+  const share = (band + Math.min(0.999, Math.max(0, within))) / PLAN_SPREAD.length;
+  return first + Math.floor(share * (last - first + 1));
+}
+
+/**
+ * TACTICS: a car close ahead (stuck behind it) / a rival close behind that has taken it already
+ * (the joker; ?pittiming: its stop).
+ * @param drv the driver
+ * @param ctx what it reads (self, the cars)
+ * @param taken whether a car has taken it (the joker by default)
+ * @returns stuck behind one, and one to cover
+ */
+export function jokerThreats(drv: Drv, ctx: JokerCtx,
+  taken = (other: AiCar) => (other._jokers || 0) > 0) {
   const selfCar = ctx.self; let ahead = false, coverIt = false;
   for (const other of ctx.cars || []) {
     const dx = other.x - selfCar.x, dy = other.y - selfCar.y, along = dx * Math.cos(
         selfCar.heading) + dy * Math.sin(selfCar.heading), gap = Math.hypot(dx, dy);
     if (along > 0 && gap < 30) ahead = true;
-    if (along < 0 && gap < 25 && (other._jokers || 0) > 0) coverIt = true;
+    if (along < 0 && gap < 25 && taken(other)) coverIt = true;
   }
   return { ahead, coverIt };
 }
