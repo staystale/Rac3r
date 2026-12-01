@@ -325,10 +325,10 @@ export function spawnAI(count: number = shared.aiCount) {
     // (?pittiming: the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)
     fillForRace(car, startFuelLap(drv));
     car.mods.power *= drv.traits.power ?? 1;
-    // ?faults: the AI's random faults by QUALITY, as yours (their stock level: AI levels, step 5)
-    if (FIX.faults) Object.assign(car.mods, faultMods(levelsOf(ids[i])));
-    // ?upgrades: each AI car takes a hit by its own build (carchassis.ts; their stock levels)
-    if (FIX.upgrades) car.mods.damageTaken = stockToughness(ids[i]);
+    // the AI's random faults by QUALITY, as yours (their stock level: AI levels, step 5)
+    Object.assign(car.mods, faultMods(levelsOf(ids[i])));
+    // each AI car takes a hit by its own build (carchassis.ts; their stock levels)
+    car.mods.damageTaken = stockToughness(ids[i]);
     car._jokers = 0;
     car._prog = undefined;
     car._stageStart = undefined;

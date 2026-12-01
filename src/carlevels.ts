@@ -1,4 +1,4 @@
-// carlevels.ts - UPGRADE LEVELS (?upgrades; the design and the table's source: docs/specs/
+// carlevels.ts - UPGRADE LEVELS (the design and the table's source: docs/specs/
 // upgrades.md, TODO.md H). Every car - the purpose-built ones too (owner 11-30: "It should have
 // stats like every other car, even if they're all or mostly maxed out") - has the five agreed
 // stats -

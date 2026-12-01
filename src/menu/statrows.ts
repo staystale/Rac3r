@@ -1,9 +1,9 @@
-// menu/statrows.ts - WHAT EACH UPGRADE STAT SHOWS (?upgrades; the agreed garage, owner 11-03 and
+// menu/statrows.ts - WHAT EACH UPGRADE STAT SHOWS (the agreed garage, owner 11-03 and
 // 11-30): per stat its name, a line on what it does, its icon, and its rows - each a measured
 // number for the car at given levels (the stock table, carstats.ts; at other levels the garage's
 // own measurement, upgrades.ts levelFigures, by driving it) or a level's exact effect (D's
 // carlevels.ts levelMods; SUSPENSION and BODY's through carchassis.ts). A stat whose levels are not
-// built (QUALITY without ?faults) shows greyed, COMING - no invented effects.
+// built shows greyed, COMING - no invented effects.
 import { ROSTER, fittedTyre } from '../cars.ts';
 import { makeCar } from '../vehicle.ts';
 import { CAR_STATS } from '../carstats.ts';
@@ -12,7 +12,6 @@ import {
   type CarLevels, type StatName,
 } from '../carlevels.ts';
 import { measureLaunch, type LaunchFigures } from '../carmeasure.ts';
-import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 
 /** One stat as the screens show it: its icon's file (null: none yet - an empty slot). */
@@ -35,7 +34,7 @@ export const STATS: StatInfo[] = [
     icon: ICON_DIR + 'body.png' },
   // (QUALITY: the pit menu's own REPAIR icon, the spanner and hammer - owner 11-30)
   { stat: 'quality', title: 'QUALITY', what: 'Random faults: leaks, punctures, power losses.',
-    isBuilt: FIX.faults, icon: 'assets/pit/repair.png' },
+    isBuilt: true, icon: 'assets/pit/repair.png' },
 ];
 
 /**
@@ -99,7 +98,7 @@ function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
   if (stat === 'suspension') return suspensionRows(ctx, gripShare);
   if (stat === 'body') return bodyRows(ctx);
   if (stat === 'quality' && ctx.levels) {
-    // ?faults: the agreed faults a race at this QUALITY (carlevels.ts FAULTS_PER_RACE)
+    // the agreed faults a race at this QUALITY (carlevels.ts FAULTS_PER_RACE)
     return [{ name: 'FAULTS A RACE', value: FAULTS_PER_RACE[ctx.levels.quality - LEVEL_MIN],
       unit: '', decimals: 2, isLowerBetter: true }];
   }
@@ -216,7 +215,7 @@ function runSliced(run: Generator<void, LaunchFigures>, done: (figures: LaunchFi
 }
 
 /**
- * The garage's top speed and 0-100 for a car AT ITS LEVELS (?upgrades): measured by driving it
+ * The garage's top speed and 0-100 for a car AT ITS LEVELS: measured by driving it
  * (carmeasure.ts, as tools/carstats.mjs measures the stock ones). Nothing at stock (the garage's
  * saved figures stand); nothing yet while the run goes (onReady repaints when it is done).
  * @param saved the profile's saved levels
@@ -227,7 +226,7 @@ function runSliced(run: Generator<void, LaunchFigures>, done: (figures: LaunchFi
 export function levelFigures(saved: Record<string, Partial<CarLevels>> | undefined, carId: string,
   onReady: () => void): Partial<LaunchFigures> {
   const stock = stockLevels(carId), levels = levelsOf(carId, (saved || {})[carId]);
-  if (!FIX.upgrades || !stock || !levels) return {};
+  if (!stock || !levels) return {};
   // (at stock the saved table stands - but a car that never reaches 100 km/h is measured for its
   // 0-60, which the table lacks)
   const isStock = STAT_NAMES.every((stat) => levels[stat] === stock[stat]);

@@ -87,7 +87,7 @@ min-width: 0; }
 its row (the trophy truck's wrapped to three lines and pushed its count out of sight) */ \
 @media (orientation: landscape) { #menu .garage.widepick > :first-child { flex: 2.4 1 360px; } \
 #menu .garage.widepick > :last-child { flex: 1 1 200px; } }
-/* ?upgrades (menu/statsections.ts): the stat panels a column in portrait; in landscape under the \
+/* (menu/statsections.ts): the stat panels a column in portrait; in landscape under the \
 car at the full width, two columns (no dead space as they scroll, no wrapped headers) */ \
 #menu .statgrid { display: flex; flex-direction: column; gap: 8px; } \
 @media (orientation: landscape) { #menu .garage.upgr > :last-child { flex: 1 1 100%; } \

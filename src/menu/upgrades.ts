@@ -1,4 +1,4 @@
-// menu/upgrades.ts - ONE STAT'S UPGRADE SCREEN in the TEST garage (?upgrades; the agreed garage's
+// menu/upgrades.ts - ONE STAT'S UPGRADE SCREEN in the TEST garage (the agreed garage's
 // screen 3, owner 11-03, in the pit-stop look, owner 11-30): the stat's name, what it does, ten
 // big numbered pips (fitted orange, the chosen one electric blue, the stock one marked), its rows
 // NOW / LV n / GAIN (▲ blue, ▼ red; measured), the level, then TRY LEVEL n ▶ and ◀ GARAGE. Free to

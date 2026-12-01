@@ -11,7 +11,6 @@ import { fxRandom } from './shared.ts';
 import { WEATHER } from '../world/weather.ts';
 import { isRadiatorExposed, radiatorAt, sumpAt } from '../physics/leakplaces.ts';
 import { OIL_LOOK, WATER_LOOK } from './coverlooks.ts';
-import { FIX } from '../core/fixes.ts';
 
 /** A puff's look, as render/particles.ts emitPuff takes it (size / lift m, life s). */
 interface PuffLook { rgb: string; size: number; lift: number; life: number; grow: number }
@@ -166,7 +165,7 @@ const SMOKE_FROM_C = 112, SMOKE_SPAN_C = 18, SMOKE_RATE = 18, SEIZED_RATE = 14,
 // a misfiring engine (a QUALITY fault's power loss) smokes this share of an overheating one's rate
 const FAULT_SMOKE_SHARE = 0.5;
 const ENGINE_SMOKE = { rgb: '30,30,36', size: 0.5, lift: 0.7, life: 1.4, grow: 1.6 };
-// ?faults: a LEAKING engine DRIPS - drops on the road (the road-level puffs, left where they land,
+// A LEAKING engine DRIPS - drops on the road (the road-level puffs, left where they land,
 // fading) under the radiator (water) and the sump (oil), in the covers' own looks
 // (render/coverlooks.ts: water's sheen, oil's purple rim), so a leaking car leaves a dotted trail:
 // DRIP_BASE a second for any leak, + DRIP_PER_LEAK x its rate (a second's share of the tank)
@@ -334,7 +333,7 @@ function dripLeak(puffAt: PuffAt, car: SmokeCar, rate: number, wallDt: number,
 }
 
 /**
- * ?faults: a leaking engine's drips on the road: water under the radiator, oil under the sump.
+ * A leaking engine's drips on the road: water under the radiator, oil under the sump.
  * @param puffAt the particle layer's emitter at road level
  * @param car the car
  * @param wallDt wall-clock frame time, s
@@ -368,5 +367,5 @@ export function emitEngineSmoke(puffAt: PuffAt, puffOver: PuffAt, car: SmokeCar,
   else emitExhaust(puffAt, car, wallDt);
   emitBackfires(puffAt, car, wallDt);
   emitNose(puffOver, car, wallDt);
-  if (FIX.faults) emitDrips(puffAt, car, wallDt);
+  emitDrips(puffAt, car, wallDt);
 }

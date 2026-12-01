@@ -43,7 +43,8 @@
 // sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats, hillflat,
 // hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
 // pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
-// gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01.)
+// gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01; upgrades and faults
+// passed 12-01.)
 import { envValue } from './debug.ts';
 
 /**
@@ -74,12 +75,6 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // UPGRADES, STEP 1 (docs/specs/upgrades.md): ENGINE and DRIVETRAIN levels on the mods seam,
-  // set in the TEST garage's UPGRADES (menu/upgrades.ts, carlevels.ts), saved per car
-  upgrades: atLoad('upgrades'),
-  // UPGRADES, QUALITY (docs/specs/upgrades.md): random faults by the car's QUALITY level, the
-  // player's and the AI's (physics/faults.ts; the level set in the TEST garage with ?upgrades)
-  faults: atLoad('faults'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // CAR BATCH 3, RALLY (owner-approved 11-29), each its own switch (newcars4.ts): the Fjord Pumah

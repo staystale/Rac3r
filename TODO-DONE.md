@@ -17,6 +17,116 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-01, UPGRADES AND FAULTS (owner on round270: "upgrades with icons, pass. Faults, pass"; the stats for every car, F1 included, and toughness past 10 passed too)
+
+The default 12-01, their switches and old paths deleted: ?upgrades (the garage's stat sections and
+UPGRADE screens, the levels on the mods seam at launch, every AI car's toughness by its build; the
+old garage stats list and the greyed UPGRADES SOON gone - menu/garage.ts, game/menuflow.ts,
+game/grid.ts, menu/statrows.ts levelFigures) and ?faults (QUALITY's faults for you and the AI, the
+leak drips, QUALITY's row built - physics/faults.ts, render/enginesmoke.ts, menu/statrows.ts).
+Testlist entries upgrades, chassis and faults removed. H's open steps (4, 5, 6), BODY & AERO and
+the Story items stay in TODO. The record, as it was:
+H. UPGRADES + GARAGE (XL, with Story mode). THE DESIGN (owner OK 11-30; the page and the per-car
+stock table: docs/specs/upgrades.md): Engine (top speed, acceleration, heat / seize resistance),
+Body (every damage and puncture chance; trim colour; WEIGHT, a stripped shell; aero), Drivetrain
+(acceleration, shift speed, grinding chance), Suspension (usable grip; how much the ground steers
+you), Quality (random faults: punctures, leaks, 1-30 s power losses with smoke). Tyre pressure:
+DROPPED (owner 11-30: "not needed ... complicates it too much"). New garage screens.
+THE LADDER (owner 11-30, replacing "every car's today = level 5"): 1-2 banger | 2-4 road car /
+modded | 4-6 race spec | 6-8 peak, pro modded ("8 pips = peak reality") | 8-10 engine swap /
+spaceframe / extreme (headroom, a slightly gentler step, tunable). STOCK LEVELS PER CAR AND PER STAT:
+road cars QUALITY 7-8, ENGINE 3-7 (by power to weight; an M3 / Type R higher), BODY 2-4 (heavy, no
+cage), SUSPENSION 3-5 and DRIVETRAIN 3-5 (sporty higher); rally / RX builds QUALITY ~8, ENGINE 6-8
+(club cars 5-6: "only blueprinting"), BODY 4-8, SUSPENSION 6-8, DRIVETRAIN 6-8. Bangers 1-2 on every
+stat, repairable to stock. SERIES gate on BODY (a cage minimum 4-6, a weight / spec maximum) and an
+ENGINE range; SUSPENSION / DRIVETRAIN loosely if at all; QUALITY never. The rally / RX builds become
+their road cars' level targets. EVERY CAR HAS STATS (owner 11-30): the purpose-built cars too, their
+own stock levels mostly 8-9 (docs/specs/upgrades.md), upgradeable as any car. EVERY STAT HAS
+HEADROOM (owner 12-01): no stock level is 10 (the F1 car 9 / 9 / 9 / 9 / 8). A car that never reaches
+100 km/h shows its 0-60 KM/H (owner 12-01). D's numbers AGREED (owner 12-01): the power-loss odds,
+half the grip gap, 1.5 % weight a level, damage by weight.
+FAULTS AND COSTS (owner 11-30): a banger a few faults a race (first "5-10", then "too harsh": QUALITY
+1 about 3, 5 and above 0.3 or better), falling steeply with QUALITY, a stock road car very few - never
+overwhelming; a RESET mid race fixes active faults; fixing a banger is cheaper than a fancy road car;
+a race car's body panels are cheap, its performance suspension / brakes / engine costly to damage
+("I like this logical varying to cost and stats").
+STEPS (each its own switch and phone test): 0 measure today's fault chances and each car's 50 km/h
+wall hit (agreed: "Percentages: proposed after measuring today's chances (Q8)"); 1 ENGINE +
+DRIVETRAIN on the mods seam, the TEST garage ◀ level ▶ rows, levels saved per car (owner GO 11-30);
+2 SUSPENSION + BODY; 3 QUALITY (the fault rates, approved first); 4 the race targets (Saxo VTR ->
+Saxo Max first); 5 series gates and AI levels; 6 the road twins of batches 3-4; 7 the agreed garage
+layout - BUILT 11-30, brought forward (?upgrades; owner: "a sensible blend between pit stop and the
+old ref"): the garage's panel per stat (icon, LV n/10, segmented pips, measured rows, UPGRADE ▸),
+TYRES, the KM/H / MPH chip; the UPGRADE screen's big numbered pips, NOW / LV n / GAIN, TRY LEVEL n
+▶ / ◀ GARAGE; SUSPENSION and BODY live with step 2 (grip, damping, braking; toughness /10 to one
+decimal and not capped - owner 11-30: a tractor 14.8/10 - weight), QUALITY with ?faults; in landscape the stat panels under the car, two columns. ICONS: ENGINE, DRIVETRAIN, SUSPENSION and BODY the owner's
+own (owner-art/upgrades, assets/upgrades), QUALITY the pit's REPAIR icon. Story's prices, BUY and the repair bill with Story.
+STEP 0, MEASURED (11-30; node, the game's own step order with damage, an 8-car AI field, 10 min):
+faults today come only from crashes - per car per race on Thruston (hatches), Castle Kum (saloons),
+the Grass Track (106s): no puncture, leak or seize; on Knobhill (WRZs) water leak 0.13, seize 0.13,
+8.5 s of heat fade; big hits 0.25-2.0 a car a race. TOUGHNESS today is the same for every car: a 50
+km/h head-on wall hit (barrier bounce 0.3) gives all 100 cars damage 1.78 (worst front corner 0.82),
+a bill of £2,671, power 0.88, front grip 0.84 and a radiator leak - no car is tougher than another
+yet (BODY's step). FAULT RATES, AGREED (owner 11-30: "now let's try that"): faults in a normal race by QUALITY 1-10 -
+3, 2, 1.2, 0.6, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02; the mix: power losses with smoke (1-30 s) half, slow
+punctures a fifth, water / oil leaks the rest; a RESET clears them. STEP 3 BUILT: see QUALITY below.
+STEP 1, BUILT (?upgrades; carlevels.ts, carmeasure.ts, menu/upgrades.ts, ENGINE.md "Upgrade levels"):
+ENGINE -> mods.power, mods.topLimit (the limiter off above stock) and a new mods.finalDrive (the box
+geared for the power); DRIVETRAIN -> mods.shiftTime, mods.inertia. The TEST garage's UPGRADES: a
+ten-pip bar per stat, ◀ level ▶, the effect against stock, TRY ✓ (profile.levels); the garage's top
+speed and 0-100 are the car's AT ITS LEVELS (measured by driving it, carmeasure.ts, a slice at a time;
+tools/carstats.mjs uses the same steps). The AI keep their stock.
+REWORKED (owner 11-30): LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its own engine well tuned (x1.3 NA,
+x1.6 turbo, x1.4 diesel, x1.3 heavy diesel, x1.2 electric; under 110 / 150 / 85 / 45 kW a litre; never
+below stock or its race build); 9-10 an engine swap, gently capped (x1.1, x1.2 of level 8), vans,
+buses and the tractor the same; level 1 as it was (0.8 power). MEASURED (LEVELS= tools/carstats.mjs,
+top km/h / 0-100 s at level 1, stock, 8, 10 - ENGINE and DRIVETRAIN both at that level): Pollo
+142/20.8, 156/15.8, 176/11.4, 189/9.4; Saxo VTR 173/12.6, 192/9.8, 256/5.2, 273/5.0; BMV Em3
+249/5.9, 250/5.0, 302/4.5, 324/4.1; Fjord Transfit 138/18.6, 148/14.8, 168/10.1, 180/8.8; Skool Bus
+91/-, 101/57.7, 115/34.9, 126/27.3; AEC Routemonster 68, 68, 74, 79; JCBee Fastrack 70, 70, 77, 82.
+Switch off SAME (worldhash all levels; simhash thruston, knobhill-rx). OWNER 11-30 (round259): the Fiester's RX
+power (454 kW, another engine) is the swap at level 9 (owner, later: "leaving a little room for
+some upgrade"), 10 a gentle step more (x1.09); its 8 its own 1.25 well tuned; the
+Saxo VTR's levels spread from stock to 8 (the Saxo Max's 157 kW at 8), no two levels the same on
+any car (a 3 % blueprint step a level at least). BUILT: every car's power rises at every level 1-10
+(100 cars checked).
+QUALITY (step 3), BUILT (?faults, with ?upgrades for the garage row; physics/faults.ts, ENGINE.md "Upgrade
+levels"): mods.faultRate from the car's QUALITY (the agreed curve over a 12.75 km race; a fixed-spec
+car as QUALITY 8), for you at launch and for every AI car (their stock QUALITY until AI levels); the
+chance comes with the distance driven; a fault is one the game already had - a 1-30 s power loss at
+half power (pops and engine smoke), a slow puncture, a slow water or oil leak - and RESET mends it. The
+TEST garage's UPGRADES has a QUALITY row (faults a race, now and at stock). MEASURED: through stepFaults,
+2000 races each - QUALITY 1 2.79 faults a race (5.9 % of races none, 11 the most; power losses 50 %,
+punctures 19 %, water 15 %, oil 15 %), QUALITY 5 0.31 (73 % none), QUALITY 8 0.051 (95 % none). A real
+8-car AI race on Thruston (10 min, 16 km a car) at QUALITY 1: 2.9 faults a car (power losses 1.75,
+punctures 0.63, water 0.38, oil 0.13), and from them 0.25 seizes, 36 s of heat fade and 0.88 put-backs
+a car (step 0, no fault rate: none). ?faults off SAME (simhash thruston, knobhill-rx); on, knobhill-rx
+DIFFERENT (the AI draw for faults: meant).
+QUALITY FOLLOW-UPS (owner 11-30, ?faults), BUILT: a power loss's DEPTH is rolled by QUALITY
+(physics/faults.ts powerKept, mods.faultSeverity 1 at QUALITY 1 .. 0 at 10): a cut-out 12.1 % at
+QUALITY 1, 7.5 % at 5, 4.3 % at 8; else 10-50 % lost, under 25 % lost in 33 / 47 / 55 % of them (100,000
+rolls each; the distribution PROPOSED, for the owner's OK). A LEAKING CAR DRIPS: drops on the road under
+its radiator (water, the water cover's sheen) and its sump (oil, the oil cover's purple), left where
+they fall and fading in about 4 s - a dotted trail (render/enginesmoke.ts emitDrips, the road-level
+puffs); any leak, a crash's too; RESET mends the leak and the drops stop. (The wet / oil CELLS a leak
+already left on the ground stay as they were.)
+STEP 2, SUSPENSION AND BODY, BUILT (owner 11-30: "we need all of the stats we agreed on for every car";
+?upgrades; carchassis.ts, ENGINE.md "Upgrade levels"): SUSPENSION -> gripLat / gripLong (usable grip: a
+ladder from the measured stock grip by SUSPENSION level, half its gain the suspension's) and a new
+mods.damping (the dampers, physics/loads.ts); BODY -> mass (1.5 % stripped a level), a new
+mods.damageTaken (TOUGHNESS: each car by its own weight, x its shell's level; damage.ts hit and roll);
+its mods.punctureK REMOVED (owner 11-30: "make sure we don't have both quality and body affecting
+puncture chance, only quality should"). The AI take hits by their own build too. MEASURED
+(SUSPENSION and BODY at level 1 / stock / 8 / 10; grip G by carstats, the 50 km/h wall hit's damage;
+it was 1.78 for every car): Pollo grip 0.92 / 0.99 / 1.21 / 1.25, 1067 / 1067 / 987 / 955 kg, damage
+2.46 / 1.97 / 1.30 / 1.14; Saxo VTR 1.03 / 1.12 / 1.28 / 1.31 G, damage 2.65 / 2.12 / 1.40 / 1.23; BMV
+Em3 1.07 / 1.11 / 1.31 / 1.33 G, 1495 -> 1338 kg, damage 2.08 / 1.66 / 1.10 / 0.96; Fjord Transfit
+0.75 / 0.82 / 1.01 / 1.03 G, damage 1.80 / 1.44 / 0.95 / 0.83; JCBee Fastrack 0.90 / 0.94 / 1.05 /
+1.08 G, damage 0.75 / 0.60 / 0.40 / 0.35; Formula Won (fixed spec) damage 2.27. The screen's rows are
+Worker F's (carlevels levelMods / levelsOf / stockLevels; carchassis stockToughness). PROPOSED for the
+owner: the suspension's half share of the grip gap, the weight stripped a level, the toughness ladder
+and the square-root weight rule. Springs left as built. TRAVEL not built (the agreed garage's item).
+
 ## PASSED 12-01 (owner on round268: "gravel worn patches and wheelspin seem to pass"; "highway shoulder seem to pass"; "pit boxes, yeah"; "car classes pass for now, maybe some adaptations later")
 
 The default 12-01, their switches and old paths deleted: ?gravelwear (world/dig.ts wornLayer: sand

@@ -1,4 +1,4 @@
-// menu/statsections.ts - THE GARAGE'S STAT SECTIONS (?upgrades; the agreed garage, owner 11-03,
+// menu/statsections.ts - THE GARAGE'S STAT SECTIONS (the agreed garage, owner 11-03,
 // drawn in the pit-stop look, owner 11-30: "a sensible blend between pit stop and the old ref").
 // One framed panel per stat - ENGINE, DRIVETRAIN, SUSPENSION, BODY, QUALITY - its pixel icon, its
 // name with "LV n/10" beside it, its ten-pip segmented bar (fitted pips orange to gold, the stock

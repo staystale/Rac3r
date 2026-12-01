@@ -1,4 +1,4 @@
-// carchassis.ts - SUSPENSION AND BODY LEVELS (?upgrades, step 2 of docs/specs/upgrades.md: the
+// carchassis.ts - SUSPENSION AND BODY LEVELS (step 2 of docs/specs/upgrades.md: the
 // agreed SUSPENSION - usable grip, how much the ground steers you - and BODY - every damage and
 // puncture chance, WEIGHT, a cage from 4-6). Each level reaches the physics only through the mods
 // seam (cars.ts Mods): SUSPENSION -> gripLat and gripLong (usable grip) and damping (the dampers,

@@ -21,12 +21,10 @@ import type { Menu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { TRACTOR_ID, TRAILER_CHOICES } from '../physics/trailer.ts';
-import { FIX } from '../core/fixes.ts';
 import { showUpgrades } from './upgrades.ts';
-import { levelFigures } from './statrows.ts';
 import { addStatSections } from './statsections.ts';
 import {
-  pickerFamily, pickerType, familyTypes, classLine, typeText,
+  pickerFamily, pickerType, familyTypes, typeText,
 } from '../carclass.ts';
 
 
@@ -104,22 +102,17 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
 }
 
 /**
- * The garage's UPGRADES button: with ?upgrades the car's ENGINE and DRIVETRAIN levels
- * (menu/upgrades.ts), else greyed, SOON.
+ * The garage's UPGRADES button: the car's levels, stat by stat (menu/upgrades.ts).
  * @param menu the menu context
  * @param buttonRow the garage's row of buttons
  */
 function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
-  if (!FIX.upgrades) {
-    addButton(menu, buttonRow, 'UPGRADES', () => {}, '', true, 'SOON');
-    return;
-  }
   addButton(menu, buttonRow, 'UPGRADES',
     () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)));
 }
 
 /**
- * ?upgrades: the agreed garage's stat sections in place of the stats list (menu/statsections.ts).
+ * The agreed garage's stat sections (menu/statsections.ts).
  * @param menu the menu context
  * @param parent the stats' place
  * @param carId the car shown
@@ -155,8 +148,8 @@ export function showGarage(menu: Menu, back?: () => void) {
   addElement(panel, 'div', 'TEST GARAGE · free to try', 'sub');
   // on a landscape screen the picker's column takes more of the width, so a long car name fits its
   // row (menu/style.ts .garage.widepick)
-  // (?upgrades: landscape lays the stat panels under the car, two columns - menu/style.ts .upgr)
-  const box = addElement(panel, 'div', '', 'garage widepick' + (FIX.upgrades ? ' upgr' : ''));
+  // (landscape lays the stat panels under the car, two columns - menu/style.ts .upgr)
+  const box = addElement(panel, 'div', '', 'garage widepick upgr');
   const left = addElement(box, 'div', ''), right = addElement(box, 'div', '');
   const lift = trackCanvas(document.createElement('canvas'));
   lift.className = 'lift';
@@ -165,39 +158,11 @@ export function showGarage(menu: Menu, back?: () => void) {
   left.appendChild(lift);
   const pick = addElement(left, 'div', '');
   pick.style.marginTop = '8px';
-  const stats = addElement(right, 'div', '', FIX.upgrades ? '' : 'stats');
+  const stats = addElement(right, 'div', '', '');
   const showStats = () => {
-    const car = ROSTER.find((x) => x.id === garageCarId(menu))!,
-      spec: Partial<CarStat> = { ...CAR_STATS[car.id],
-        ...levelFigures(menu.profile.levels, car.id, showStats) };
+    const car = ROSTER.find((x) => x.id === garageCarId(menu))!;
     drawLift(lift, menu.api.carSprite(car.id, (menu.profile.livery || {})[car.id]));
-    if (FIX.upgrades) return addGarageSections(menu, stats, car.id, showStats);
-    const aids = spec.aids ? [spec.aids.abs && 'ABS', spec.aids.tcs
-      && 'TCS'].filter(Boolean).join(' + ') || 'NONE' : 'NONE';
-    stats.innerHTML = `<span>TOP SPEED</span><b>${spec.topKph ?? '—'} KM/H</b><span>0-100 \
-KM/H</span><b>${spec.zeroTo100 != null ? spec.zeroTo100 + ' S' : '—'}</b>`
-      + `<span>100-0 BRAKING</span><b>${spec.brake100 ?? '—'} M</b><span>GRIP</span><b>${(() => {
-        // the table is measured on the stock set: the fitted set's grip against that
-        const tarmacGrip = fittedTyre(car, (menu.profile.tyres || {})[car.id]).grip.tarmac
-          / fittedTyre(car).grip.tarmac;
-        if (spec.gripG != null && tarmacGrip !== 1) {
-          // (owner 11-03) the stock figure, and what the set on it adds or takes,
-          // in ember
-          const diff = spec.gripG * tarmacGrip - spec.gripG;
-          return spec.gripG + ' G <span style="color:' + MENU_COL.accent + '">'
-            + (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(2) + '</span>';
-        }
-        return spec.gripG == null ? '—' : spec.gripG + ' G';
-      })()}</b>`
-      + `<span>WEIGHT</span><b>${spec.massKg} KG</b><span>DRIVE</span><b>${spec.drive}</b><span>\
-AIDS</span><b>${aids}</b>`
-      + `<span>CLASS</span><b>${classLine(car)}</b>`
-      + (() => {
-        const tyre = fittedTyre(car, (menu.profile.tyres || {})[car.id]),
-          brand = TYRE_BRANDS.find((x) => x.id === tyre.brand)!;
-        return `<span>TYRES</span><b style="color:${brand.col}">${brand.name} \
-· ${tyre.name.toUpperCase()}</b>`;
-      })();
+    addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
   addButton(menu, buttonRow, 'PAINT', () => showPaintShop(menu));

@@ -78,7 +78,7 @@ export interface LaunchOpts {
   weather?: { mode: WeatherMode; season: number }; time?: number | null;   // the conditions
   livery?: { paint?: string; trim?: string; num?: number } | null; tyre?: string;   // garage
   trailer?: string;   // a tractor's trailer (the garage's TRAILER row)
-  levels?: Partial<CarLevels>;   // ?upgrades: the car's upgrade levels (none: its stock)
+  levels?: Partial<CarLevels>;   // the car's upgrade levels (none: its stock)
   pits?: boolean;   // ?pitstops: the setup's PIT STOPS
   ghost?: boolean;   // the setup's GHOST
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)

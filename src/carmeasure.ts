@@ -1,5 +1,5 @@
 // carmeasure.ts - A CAR'S TOP SPEED AND 0-100, MEASURED by driving it (the garage's figures for a
-// car at its upgrade levels, ?upgrades; tools/carstats.mjs measures every car with the same steps,
+// car at its upgrade levels; tools/carstats.mjs measures every car with the same steps,
 // so the two agree). On race tarmac, warm tyres: flat out for FLAT_OUT_S from rest (the top speed
 // and a first 0-100), then the BEST LAUNCH - feathered (throttle 0.9 .. 0.6 until
 // FEATHER_UNTIL_MS, then flat out), as the period road tests drove. A generator: it yields every

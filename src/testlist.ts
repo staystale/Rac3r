@@ -23,16 +23,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything they would not do racing.',
   },
   {
-    id: 'chassis',
-    added: '2026-11-30',
-    name: 'Upgrades step 2: SUSPENSION (grip, dampers) and BODY (weight, toughness, punctures)',
-    where: 'Test link + &upgrades=1: GARAGE > UPGRADES (the SUSPENSION and BODY rows), then race',
-    try: 'Suspension 1, stock, 8, 10: corner grip and kerbs; body the same: crash into a wall at '
-      + 'about 50 km/h - a heavy car (a van) should take less damage than a light one.',
-    wrong: 'No difference between levels, a stock car changed in anything but its crash damage, '
-      + 'or a car breaking far too easily or never.',
-  },
-  {
     id: 'pittiming',
     added: '2026-11-30',
     name: 'AI pit stops spread over the race, as the joker is taken (and their start fuel to it)',
@@ -45,17 +35,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'dry, or AI never stopping in a race that needs it.',
   },
   {
-    id: 'faults',
-    added: '2026-11-30',
-    name: 'QUALITY: random faults by level (about 3 a race at 1, very few at 7-8)',
-    where: 'Test link + &upgrades=1&faults=1: GARAGE > UPGRADES > QUALITY, then race VS AI',
-    try: 'Race at QUALITY 1, at stock and at 10: power losses (mostly mild, now and then a '
-      + 'cut-out) with smoke and pops, a tyre slowly going down, a leak DRIPPING on the road '
-      + '(water grey-blue, oil purple), steam or the oil light; RESET mends them. AI too.',
-    wrong: 'Faults too often or never, a fault that RESET does not mend, a fault you cannot see on '
-      + 'the car, or a banner or message about it.',
-  },
-  {
     id: 'aisight',
     added: '2026-11-28',
     name: 'AI rework F: each AI reacts only to the cars it can see, after its reaction time',
@@ -64,17 +43,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'in the open and in the tunnel they see each other as before.',
     wrong: 'Cars braking or swerving for a car behind a wall, piling into cars in plain view, or '
       + 'more crashes in the tunnel.',
-  },
-  {
-    id: 'upgrades',
-    added: '2026-11-30',
-    name: 'Upgrades step 1: ENGINE and DRIVETRAIN levels 1-10 in the test garage',
-    where: 'Test link + &upgrades=1: TEST MODE > a track > GARAGE > UPGRADES, then race the car',
-    try: 'Set a car worn (level 1-2), at stock and upgraded (6, 8, 10); TRY it and drive: power, '
-      + 'top speed and gear changes should follow the level. The garage shows a panel per stat '
-      + '(its pips, its measured numbers, UPGRADE); its screen: big pips, NOW / LV / GAIN, TRY.',
-    wrong: 'A stock car driving differently from before, a level that changes nothing, a car that '
-      + 'goes wild or breaks at a high level, or the rows not fitting the screen.',
   },
   {
     id: 'twocv',

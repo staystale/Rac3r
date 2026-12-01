@@ -84,7 +84,7 @@ export interface DamageState {
 /** A car as this file reads and writes it (the tyres' air: physics/tyrepressure.ts). */
 export interface DamageCar extends Partial<DamageState>, PressureCar, Partial<EngineState> {
   vx: number; vy: number; heading: number;
-  // BODY's toughness (?upgrades: carchassis.ts), x the damage a hit does; 1 as built
+  // BODY's toughness (carchassis.ts), x the damage a hit does; 1 as built
   mods?: { damageTaken?: number };
   dmgBill?: number; dmgHits?: number; dmgFlash?: number;
   dmgEvents?: DamageEvent[]; wheelSpawn?: number[]; partLost?: string;
@@ -100,7 +100,7 @@ export interface DamageCar extends Partial<DamageState>, PressureCar, Partial<En
 type DamagedCar = DamageCar & DamageState & PressureState & EngineState;
 
 /**
- * BODY's multiplier on what a hit does (?upgrades: carchassis.ts), 1 as built.
+ * BODY's multiplier on what a hit does (carchassis.ts), 1 as built.
  * @param car the car
  * @param key the damage it takes (punctures are QUALITY's alone: not BODY's)
  * @returns the multiplier
@@ -405,7 +405,7 @@ export function stepDamage(car: DamageCar & ScrapeCar & EngineCar & Partial<Faul
   }
   // the engine runs on every car from the start, hit or not
   if (!car.dmg) damageInit(car);
-  // QUALITY's random faults (?faults: physics/faults.ts; none without a fault rate)
+  // QUALITY's random faults (physics/faults.ts; none without a fault rate)
   if (car.mods) stepFaults(car as FaultCar, dt);
   const airMoved = stepTyrePressure(car, dt);
   if (stepEngine(car, dt) || airMoved) derive(car as DamagedCar);

@@ -1,4 +1,4 @@
-// physics/faults.ts - QUALITY'S RANDOM FAULTS (?faults; docs/specs/upgrades.md "Faults and costs",
+// physics/faults.ts - QUALITY'S RANDOM FAULTS (docs/specs/upgrades.md "Faults and costs",
 // the owner's curve). A car whose mods carry a fault rate (mods.faultRate, faults a km; 0, the
 // default, none) may get a fault as it drives - the chance a step is the rate x the distance
 // driven, so a parked car never gets one. A fault is one the game already has, shown by the car

@@ -11,7 +11,7 @@ import { SURFACES } from '../src/lab.ts';
 import { levelMods, levelsOf } from '../src/carlevels.ts';
 import { measureLaunchNow } from '../src/carmeasure.ts';
 // LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <id,...>: the cars at those upgrade levels
-// (?upgrades, src/carlevels.ts; the rest at their stock); printed only, never written
+// (src/carlevels.ts; the rest at their stock); printed only, never written
 const LEVELS = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(',')
   .map((pair) => pair.split(':')).map(([stat, level]) => [stat, Number(level)])) : null;
 const carOf = (id) => {

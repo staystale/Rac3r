@@ -56,7 +56,7 @@ export function computeAxleLoads(car: Car, carSpec: Spec, mass: number, gravity:
   // un-upgraded car rides exactly as it did before the mod existed.
   const susW = 2 * Math.PI * carSpec.susF * car.mods.rigidity;
   const susK = susW * susW;
-  // (SUSPENSION's dampers, ?upgrades: carchassis.ts; 1 as built)
+  // (SUSPENSION's dampers, carchassis.ts; 1 as built)
   const susC = 2 * carSpec.susZ * car.mods.damping * susW;
   const DROOP_MAX = 0.22; // m maximum wheel extension before tyre leaves ground
   const susp = (groundH: number, groundV: number, zKey: 'zF' | 'zR', vKey: 'zvF' | 'zvR') => {
