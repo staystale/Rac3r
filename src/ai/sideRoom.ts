@@ -1,7 +1,8 @@
-// ai/sideRoom.ts - ?wallshoulder (owner 11-29: "hard shoulder as option if the road is blocked /
-// slip roads or off road slightly even"; "They don't have to be fully walled to use them, just
-// there as options"): THE NEAR SIDE'S ROOM beside the highway's lanes - at each point of the
-// road's line (every 2 m), how far past the lanes' near edge the ground stays drivable: TARMAC
+// ai/sideRoom.ts - the near side past the lanes (owner 11-29: "hard shoulder as option if the
+// road is blocked / slip roads or off road slightly even"; "They don't have to be fully walled to
+// use them, just there as options"): THE NEAR SIDE'S ROOM beside the highway's lanes - at each
+// point of the road's line (every 2 m), how far past the lanes' near edge the ground stays
+// drivable: TARMAC
 // (the hard shoulder, a slip road or the side road while it runs on beside the edge) and then
 // GROUND a car can run on (grass, dirt, gravel - the verge). Probed once a point is asked for, in
 // PROBE_M steps out from the edge: no room where a reset finds none (highway/vergeback.ts

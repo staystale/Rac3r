@@ -1,6 +1,6 @@
-// ai/wallShoulder.ts - ?wallshoulder (owner 11-29: "hard shoulder as option if the road is
-// blocked / slip roads or off road slightly even"; "They don't have to be fully walled to use
-// them, just there as options"): THE NEAR SIDE AS OPTIONS in the gap picker's room - past the
+// ai/wallShoulder.ts - THE NEAR SIDE AS OPTIONS (owner 11-29: "hard shoulder as option if the
+// road is blocked / slip roads or off road slightly even"; "They don't have to be fully walled to
+// use them, just there as options"): the near side as options in the gap picker's room - past the
 // lanes on the near side, where ai/sideRoom.ts finds it drivable over the stretch ahead: the hard
 // shoulder or a slip road (tarmac), and the verge, the car's middle up to VERGE_OUT_M past the
 // tarmac (one side's wheels on the grass). Each costs its place (ai/gapPick.ts lineScore): the
@@ -12,7 +12,6 @@
 // to the near side (its indicator on) is read as on the option too: never undertaken. Where the
 // option ends ahead (a post, a barrier, a slip peeling away) a car stands there for the picker: it
 // rejoins before it, or slows.
-import { FIX } from '../core/fixes.ts';
 import { stripAt } from './sideRoom.ts';
 import { blockOn } from './gapPick.ts';
 import type { SeenCar, SideOption } from './gapPick.ts';
@@ -115,7 +114,7 @@ function stretchOf(line: RacingLine, from: number, half: number, run: number) {
 }
 
 /**
- * ?wallshoulder: the near side's option for the gap picker now, or null (none, not on the
+ * The near side's option for the gap picker now, or null (none, not on the
  * highway's main road, or not from the lane beside it). Its standing end and any car moving over
  * onto it are added to what I see.
  * @param drv the driver: its line, state (its road's hand) and traits (risk, skill)
@@ -129,7 +128,7 @@ function stretchOf(line: RacingLine, from: number, half: number, run: number) {
 export function sideOption(drv: { line: RacingLine; state: CircuitState; traits: Traits },
   seen: SeenCar[], mine: OptionMine): SideOption | null {
   const { line, state, traits } = drv;
-  if (!FIX.wallshoulder || !line.side) return null;
+  if (!line.side) return null;
   const hand = state.roadHand ?? 1, sign = -hand;
   // (the lanes' near edge, m off my path; my m past it)
   const edge = line.side.edge * hand - mine.lineOff;
@@ -165,7 +164,7 @@ export function sideOption(drv: { line: RacingLine; state: CircuitState; traits:
 }
 
 /**
- * ?wallshoulder: where my car is past the lanes, each think (state.optionOn, the tools read it):
+ * Where my car is past the lanes, each think (state.optionOn, the tools read it):
  * on the hard shoulder, a slip road (tarmac past the shoulder) or the verge, or none - none off
  * the line's own path.
  * @param drv the driver: its line, state
@@ -182,7 +181,6 @@ export function sideOption(drv: { line: RacingLine; state: CircuitState; traits:
 export function noteOption(drv: { line: RacingLine; state: CircuitState }, onMain: boolean,
   mine: { pos: { x: number; y: number }; lineOff: number; nearIdx: number }): void {
   const { line, state } = drv, side = line.side;
-  if (!FIX.wallshoulder) return;
   state.optionOn = undefined;
   if (!side || !onMain) return;
   const hand = state.roadHand ?? 1;
@@ -236,7 +234,7 @@ function roadFull(seen: SeenCar[], mine: OptionMine): boolean {
 }
 
 /**
- * ?wallshoulder (read only, the tools): when the gap picker chose a line on the option.
+ * (Read only, the tools): when the gap picker chose a line on the option.
  * @param state my state (its clock; optionPickT set)
  * @param option the option, or null
  * @param line the line picked, m off my path
@@ -246,12 +244,12 @@ export function notePick(state: CircuitState, option: SideOption | null, line: n
 }
 
 /**
- * Whether a seen car is a traffic car (?wallshoulder; false with it off).
+ * Whether a seen car is a traffic car.
  * @param other the car
  * @returns true when it is
  */
 export function isTrafficSeen(other: AiCar): boolean {
-  return FIX.wallshoulder && !!other.traffic;
+  return !!other.traffic;
 }
 
 /**
@@ -261,6 +259,5 @@ export function isTrafficSeen(other: AiCar): boolean {
  * @returns true when it is
  */
 export function movingOver(other: AiCar, hand: number): boolean {
-  if (!FIX.wallshoulder) return false;
   return !!other.traffic && (other as { indicator?: number }).indicator === -hand;
 }

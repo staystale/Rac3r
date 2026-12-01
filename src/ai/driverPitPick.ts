@@ -1,7 +1,8 @@
-// ai/driverPitPick.ts - ?pitpick for the AI (world/pitpick.ts): the box it brakes for before the
-// pit lane's turn in (the one it would get now), the box it takes and holds at the turn in, the
-// next free box past it when it rolls past its own, and the near-enough stop - mostly in its box,
-// not on its middle to half a metre (owner 11-30: "smoothly rather than exactly").
+// ai/driverPitPick.ts - THE PIT BOX CHOSEN ON ENTERING THE LANE, for the AI (world/pitpick.ts):
+// the box it brakes for before the pit lane's turn in (the one it would get now), the box it takes
+// and holds at the turn in, the next free box past it when it rolls past its own, and the
+// near-enough stop - mostly in its box, not on its middle to half a metre (owner 11-30: "smoothly
+// rather than exactly").
 import { nearestIdx } from "./line.ts";
 import { pickBox, shareInBox } from "../world/pitpick.ts";
 import type { BoxCar } from "../world/pitpick.ts";

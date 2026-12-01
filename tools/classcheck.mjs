@@ -1,4 +1,4 @@
-// classcheck.mjs - THE CAR CLASSES (src/carclass.ts, ?classes2): every class with its cars and
+// classcheck.mjs - THE CAR CLASSES (src/carclass.ts): every class with its cars and
 // its spread, and the coverage test (CLAUDE.md rule 12) - every roster car in exactly one class,
 // every class's cars in the roster, every family a CLASSES id. Exit 1 on a gap.
 //   node tools/classcheck.mjs             the table: power to weight (the row's torque curve and
@@ -11,7 +11,6 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-process.env.CLASSES2 = '1';
 const { ROSTER, CLASSES } = await import('../src/cars.ts');
 const { CAR_CLASSES, classLabel, carClassOf } = await import('../src/carclass.ts');
 const { CAR_STATS } = await import('../src/carstats.ts');

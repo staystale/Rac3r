@@ -414,7 +414,7 @@ export function getWornSurface(x: number, y: number): Surface | null {
   if (!cell) return null;
   // cracked ice grips more (icecrack.ts); no rain reaches a tunnel's floor
   const damp = roofed(x, y) ? 0 : cellDamp(cell, wearClock);
-  // (?gravelwear: worn sand on bare ground is a thin layer - dig.ts wornLayer)
+  // (worn sand on bare ground is a thin layer - dig.ts wornLayer)
   const layer = !cell.cover || cell.cover === 'glass' ? wornLayer(cell.base, cell.orig) : null;
   if (layer) return dampSurface(layer, damp);
   const surface = surfaceOf(cell.base, cell.cover, cell.standing, damp);

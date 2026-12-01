@@ -66,38 +66,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'more crashes in the tunnel.',
   },
   {
-    id: 'gravelwear',
-    added: '2026-11-30',
-    name: 'Worn gravel: the sandy patches on a dry line are a thin layer, not deep sand',
-    where: 'Test link + &gravelwear=1: Sweaty Lamb (or any gravel stage), a hot day, VS AI',
-    try: 'Race a few laps: the line wears to sandy patches as before; drive over them and pull '
-      + 'away on them uphill. Watch the RWD AI (Escourt, Volvoh 240) on the climbs.',
-    wrong: 'The worn patches look different, deep sand at the side of a track grips like '
-      + 'gravel, or a car still sits spinning on a sandy patch.',
-  },
-  {
-    id: 'gravelspin',
-    added: '2026-11-30',
-    name: 'Wheelspin on gravel and dirt keeps most of its push',
-    where: 'Test link + &gravelspin=1: any gravel or dirt track, a RWD or FWD car',
-    try: 'Pull away flat out and power out of hairpins on gravel; drift it on the throttle.',
-    wrong: 'It feels like grip, not loose (no drift on the throttle), or spins away on tarmac '
-      + 'differently from before.',
-  },
-  {
-    id: 'pitpick',
-    added: '2026-11-30',
-    name: 'Pit boxes chosen on entering the lane, for you and the AI; the AI stop near enough',
-    where: 'Test link + &pitpick=1 (with &pitstuck=1): an F1 race VS AI with pit stops - a big '
-      + 'field (15-20 AI) at Sillystone, Brands Snatch or Moanaco',
-    try: 'Drive into the pit lane: your box is marked (orange, its arrow, the minimap dot) only '
-      + 'as you enter it - the free one furthest along. Watch the AI: each takes a free box, '
-      + 'stops in it near enough, and one that rolls past takes the next free box.',
-    wrong: 'A box marked before the lane, two cars in one box, an AI driving past its box with '
-      + 'no stop, an AI pulling out across one turning in, or AI parked crooked half on the '
-      + 'fast lane.',
-  },
-  {
     id: 'upgrades',
     added: '2026-11-30',
     name: 'Upgrades step 1: ENGINE and DRIVETRAIN levels 1-10 in the test garage',
@@ -107,20 +75,6 @@ export const TEST_LIST: TestEntry[] = [
       + '(its pips, its measured numbers, UPGRADE); its screen: big pips, NOW / LV / GAIN, TRY.',
     wrong: 'A stock car driving differently from before, a level that changes nothing, a car that '
       + 'goes wild or breaks at a high level, or the rows not fitting the screen.',
-  },
-  {
-    id: 'wallshoulder',
-    added: '2026-11-29',
-    name: 'Highway rivals pass on the hard shoulder, a slip road or the verge when the road '
-      + 'ahead is full of traffic',
-    where: 'Test link + &wallshoulder=1: HIGHWAY racing VS AI with traffic (motorway, dual, '
-      + 'single, Deaf Valley)',
-    try: 'Watch rivals behind traffic in every lane: from the lane beside it, one may run down a '
-      + 'clear hard shoulder, a slip road or with two wheels on the verge, then come back into '
-      + 'the first lane with room. With any lane clear, they stay on the road.',
-    wrong: 'Rivals living on the shoulder or verge with a lane free, undertaking a car that is '
-      + 'moving over, cutting back in onto a car, hitting a post or barrier, more crashes, or '
-      + 'slower rivals.',
   },
   {
     id: 'twocv',
@@ -397,16 +351,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'stock 85 kW 2.3, RWD (~176 km/h, 0-100 ~10.5 s). Crash it - its '
       + 'own parts come off.',
     wrong: 'It looks like the 240, has bumpers, or loses wrong parts.',
-  },
-  {
-    id: 'classes2',
-    added: '2026-11-29',
-    name: 'Car classes by type and engine band: VS AI races only your class',
-    where: 'Test link + &classes2=1: TEST MODE, any track, VS AI with AI cars = CLASS; the garage',
-    try: 'Pick cars from different classes (a 1.2 hatch, a 2.0 hatch, a van, a rally car) and '
-      + 'race VS AI; look at the CLASS line and the TYPE filter in the garage.',
-    wrong: 'An AI car out of your class (a Polo racing a Type R, a truck racing a tractor), a '
-      + 'class whose cars clearly differ in pace, or a label cut off.',
   },
   {
     id: 'sixcento',

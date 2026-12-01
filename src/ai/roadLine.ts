@@ -7,7 +7,6 @@
 // LINE_SP m, its corners found as a circuit's are. The circuit driver drives it like any racing
 // line; the traffic is cars to go round (driverTraffic.ts), so it races through, not queueing.
 import { finishPath, findCorners } from './line.ts';
-import { FIX } from '../core/fixes.ts';
 import type { LinePoint, RacingLine } from './types.ts';
 import type { HighwayLevel } from './types.ts';
 import type { SideRef } from './sideRoom.ts';
@@ -47,7 +46,7 @@ function byDrop(level: HighwayLevel, point: LinePoint, sBase: number): boolean {
 }
 
 /**
- * ?wallshoulder: the line's near side past the lanes (ai/sideRoom.ts), probed as asked - only
+ * The line's near side past the lanes (ai/sideRoom.ts), probed as asked - only
  * the stretch dressed.
  * @param level the highway level
  * @param mid the line's middle, m off the road's centre line
@@ -104,7 +103,7 @@ export function roadLine(level: HighwayLevel): RacingLine {
   // (in the driver's line frame: a right-hand road's turned)
   const lanes = geo.own.map((centre: number) => (centre - mid) * (level._hw.hand ?? 1));
   const line = Object.assign(path, { hw: laneHalf + LANE_ROOM_M, lat: [], mu: [], best: [], cid,
-    corners, lanes, side: FIX.wallshoulder ? sideOf(level, mid) : undefined }) as RacingLine;
+    corners, lanes, side: sideOf(level, mid) }) as RacingLine;
   LINES.set(sub, line);
   return line;
 }

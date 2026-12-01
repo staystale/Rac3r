@@ -34,17 +34,16 @@ const BOX_BRAKE = 0.5;
 // s added at the finish when a compulsory stop was not made
 const MISSED_STOP_S = 30;
 // m before its box it turns across from the fast lane, over the m its aim moves
-// across in (the car's own steering makes the diagonal), and the m after it back; m across from
-// its box's middle it counts as in it (a box 2.6 m wide); m behind and m/s a car on the fast lane
-// holds it in its box (60 km/h covers 25 m in 1.5 s); m off the fast lane's middle a car counts
-// as on it
-const WEAVE_M = 14, TURN_M = 4, WEAVE_OUT_M = 12, IN_BOX_ACROSS_M = 0.5,
-  CLEAR_BEHIND_M = 25, CLEAR_MOVING_V = 1, ON_FAST_M = 1.6;
+// across in (the car's own steering makes the diagonal), and the m after it back; m behind and m/s
+// a car on the fast lane holds it in its box (60 km/h covers 25 m in 1.5 s); m off the fast lane's
+// middle a car counts as on it
+const WEAVE_M = 14, TURN_M = 4, WEAVE_OUT_M = 12, CLEAR_BEHIND_M = 25, CLEAR_MOVING_V = 1,
+  ON_FAST_M = 1.6;
 // the share of its box's place across it aims for while crossing (past the middle); m/s it
-// crosses at (11 km/h); m along either side of its box's middle it counts as in it (5 m long)
+// crosses at (11 km/h); m along past its box's middle it counts as past it (5 m long)
 const OVER_AIM = 1.25, WEAVE_V = 3, IN_BOX_ALONG_M = 1.8;
-// ?pitpick: m off its box's middle across within which a car brakes to stop at its box (stopped
-// then near enough: ai/driverPitPick.ts nearEnough)
+// m off its box's middle across within which a car brakes to stop at its box (stopped then near
+// enough: ai/driverPitPick.ts nearEnough)
 const PICK_ACROSS_M = 0.9;
 
 /**
@@ -68,31 +67,16 @@ const boxDecel = (car: AiCar) => BOX_BRAKE * K_BRAKE * carGrip(car.spec).brakeG 
  * @param lane.pits the pit lane
  * @param lane.branch the branch
  * @param toSwitch m to the switch point
- * @param cars the other cars (?pitpick: the boxes they hold)
+ * @param cars the other cars (the boxes they hold)
  * @returns the cap, m/s (Infinity with no stop wanted)
  */
 function approachCap(car: AiCar, pit: PitState, lane: { pits: NonNullable<PitLevel['pits']>;
   branch: AiPath }, toSwitch: number, cars: AiCar[]): number {
   if (!pit.want) return Infinity;
-  const { pits, branch } = lane;
-  // (?pitpick: the box it would take now - ai/driverPitPick.ts)
-  if (FIX.pitpick) {
-    if (previewBox(car as PickCar, pit, lane, cars) < 0) return Infinity;
-    return Math.sqrt(2 * boxDecel(car) * (toSwitch + pit.boxI * branch.sp));
-  }
-  const box = boxOf(car, pits);
-  if (pit.boxI < 0) pit.boxI = nearestIdx(branch.pts, box.x, box.y);
-  return Math.sqrt(2 * boxDecel(car) * (toSwitch + pit.boxI * branch.sp));
+  // (the box it would take now - ai/driverPitPick.ts)
+  if (previewBox(car as PickCar, pit, lane, cars) < 0) return Infinity;
+  return Math.sqrt(2 * boxDecel(car) * (toSwitch + pit.boxI * lane.branch.sp));
 }
-
-/**
- * A car's box (its grid slot's).
- * @param car the car
- * @param pits the pit lane
- * @returns the box
- */
-const boxOf = (car: AiCar, pits: NonNullable<PitLevel['pits']>) => pits.boxes[Math.min(
-  pits.boxes.length - 1, Math.max(0, (car as { _pitBox?: number })._pitBox ?? 0))];
 
 /** A car standing in its box (its stop's work or waiting to pull out). */
 type BoxedCar = AiCar & { _inBox?: boolean };
@@ -275,16 +259,16 @@ function onTheLap(drv: Drv, car: AiCar, lap: { pit: PitState;
   const { pit, pits, branch, nearIdx, rules, cars } = lap;
   pit.phase = 'race';
   (car as BoxedCar)._inBox = false;
-  // (?pitpick: no box held off the lane)
-  if (FIX.pitpick) releaseBox(car as PickCar, pit);
+  // (no box held off the lane)
+  releaseBox(car as PickCar, pit);
   const count = drv.count;
   const toSwitch = (((branch.switchI! - nearIdx) % count) + count) % count * drv.line.sp;
   if (toSwitch < DECIDE_M && pit.decLap !== where.lap) {
     decidePit(drv, car, pit, { rules, lap: where.lap, laps: where.laps, cars });
   }
   const cap = approachCap(car, pit, { pits, branch }, toSwitch, cars);
-  // (?pitpick: its box taken as it turns in - none free, no stop this lap)
-  if (pit.want && toSwitch <= TURN_IN_M && FIX.pitpick
+  // (its box taken as it turns in - none free, no stop this lap)
+  if (pit.want && toSwitch <= TURN_IN_M
     && !holdBox(car as PickCar, pit, { pits, branch }, cars)) pit.want = false;
   if (pit.want && toSwitch <= TURN_IN_M) {
     drv.state.path = branch;
@@ -321,7 +305,7 @@ const acrossAt = (point: { x: number; y: number; h: number }, x: number, y: numb
  * @param branch the branch (the fast lane)
  * @param point the branch's point by the box
  * @param cars the other cars
- * @param car the car in its box (?pitpick: the box it holds)
+ * @param car the car in its box (the box it holds)
  * @returns true while one is coming
  */
 function laneComing(branch: AiPath, point: { x: number; y: number; h: number }, cars: AiCar[],
@@ -329,10 +313,10 @@ function laneComing(branch: AiPath, point: { x: number; y: number; h: number }, 
   const cos = Math.cos(point.h), sin = Math.sin(point.h), mine = (car as PickCar)._pitPick ?? -1;
   return cars.some((other) => {
     const along = (other.x - point.x) * cos + (other.y - point.y) * sin;
-    // (?pitpick: a car crossing into a box beyond mine too, not only one on the fast lane)
+    // (a car crossing into a box beyond mine too, not only one on the fast lane)
     return along > -CLEAR_BEHIND_M && along < branch.sp + AT_BOX_M
       && (Math.abs(acrossAt(point, other.x, other.y)) < ON_FAST_M
-        || (FIX.pitpick && boxBeyond(other, mine)))
+        || boxBeyond(other, mine))
       && Math.hypot(other.vx, other.vy) > CLEAR_MOVING_V;
   });
 }
@@ -356,7 +340,7 @@ function onTheFastLane(drv: Drv, car: AiCar, lane: { pit: PitState;
   { cap: number; lat: number; move?: boolean } {
   const { pit, pits, branch, nearIdx } = lane;
   const cap = onPitLane(drv.level as PitLevel, car.x, car.y) ? PIT_LIMIT_V : Infinity;
-  const box = FIX.pitpick ? laneBox(car as PickCar, pit, { pits, branch }, cars) : boxOf(car, pits);
+  const box = laneBox(car as PickCar, pit, { pits, branch }, cars);
   if (!box) return { cap, lat: 0 };
   if (pit.boxI < 0) pit.boxI = nearestIdx(branch.pts, box.x, box.y);
   const point = branch.pts[pit.boxI], boxLat = acrossAt(point, box.x, box.y);
@@ -376,10 +360,10 @@ function onTheFastLane(drv: Drv, car: AiCar, lane: { pit: PitState;
   }
   if (pit.phase !== 'lane') return { cap, lat: 0 };
   if (toBox < -IN_BOX_ALONG_M) {
-    // (past its box and not in it: on down the lane, the stop missed - it decides again next lap;
-    // ?pitpick: the next free box on)
-    if (!(FIX.pitpick && holdBox(car as PickCar, pit, { pits, branch }, cars,
-      ((car as PickCar)._pitPick ?? -1) + 1))) leaveBox(car, pit);
+    // (past its box and not in it: the next free box on, else on down the lane, the stop missed -
+    // it decides again next lap)
+    if (!holdBox(car as PickCar, pit, { pits, branch }, cars,
+      ((car as PickCar)._pitPick ?? -1) + 1)) leaveBox(car, pit);
     return { cap, lat: 0 };
   }
   return turnIn(drv, car, { pit, box, cap, toBox, boxLat,
@@ -387,17 +371,17 @@ function onTheFastLane(drv: Drv, car: AiCar, lane: { pit: PitState;
 }
 
 /**
- * The stop's box given back (?pitpick) as the car goes on down the lane.
+ * The stop's box given back as the car goes on down the lane.
  * @param car the car
  * @param pit the stop (phase set to the race)
  */
 function leaveBox(car: AiCar, pit: PitState) {
   pit.phase = 'race';
-  if (FIX.pitpick) releaseBox(car as PickCar, pit);
+  releaseBox(car as PickCar, pit);
 }
 
 /**
- * ?pitpick: the box the car holds, or one taken now; none once its stop is done or missed (on to
+ * The box the car holds, or one taken now; none once its stop is done or missed (on to
  * the lane's end), none when none is free (the stop missed).
  * @param car the car
  * @param pit the stop
@@ -416,8 +400,8 @@ function laneBox(car: PickCar, pit: PitState, lane: { pits: NonNullable<PitLevel
 }
 
 /**
- * Into its box: the crossing, and the stop once in it - across and along on its middle, or
- * (?pitpick) near enough; stopped short of near enough it rolls on, to it or past it.
+ * Into its box: the crossing, and the stop once near enough; stopped short of near enough it
+ * rolls on, to it or past it.
  * @param drv the driver
  * @param car the car
  * @param turn the stop, its box, the cap, m to it along, m it is across, m the car is across
@@ -432,12 +416,10 @@ function laneBox(car: PickCar, pit: PitState, lane: { pits: NonNullable<PitLevel
 function turnIn(drv: Drv, car: AiCar, turn: { pit: PitState; box: PitBox; cap: number;
   toBox: number; boxLat: number; across: number }) {
   const { pit, box, cap, toBox, boxLat, across } = turn;
-  const weave = intoBox(car, toBox, boxLat, across, FIX.pitpick ? PICK_ACROSS_M : IN_BOX_ACROSS_M);
+  const weave = intoBox(car, toBox, boxLat, across, PICK_ACROSS_M);
   const still = Math.hypot(car.vx, car.vy) < STOPPED_V;
-  if (still && (FIX.pitpick ? nearEnough(car, box) : weave.inBox && toBox <= IN_BOX_ALONG_M)) {
-    workAtBox(drv, car, pit);
-  }
-  const creep = FIX.pitpick && still && pit.phase === 'lane' ? WEAVE_V : 0;
+  if (still && nearEnough(car, box)) workAtBox(drv, car, pit);
+  const creep = still && pit.phase === 'lane' ? WEAVE_V : 0;
   return { cap: Math.max(Math.min(cap, weave.cap), creep), lat: weave.lat, move: toBox < WEAVE_M };
 }
 

@@ -1,8 +1,8 @@
-// carclass.ts - CAR CLASSES BY TYPE AND ENGINE BAND (?classes2). A class is a family (cars.ts
+// carclass.ts - CAR CLASSES BY TYPE AND ENGINE BAND. A class is a family (cars.ts
 // CLASSES: road, rally ...), a TYPE (the body or the formula: Hatch, Van, Kit car, Group B) and
-// a BAND (the engine size, with a pace tier where one size holds two kinds of car). With the
-// switch, VS AI deals only from your class (game/grid.ts aiCarIds): a class of one car is a
-// one-make field. The garage files and labels each car by it (menu/garage.ts).
+// a BAND (the engine size, with a pace tier where one size holds two kinds of car). VS AI deals
+// only from your class (game/grid.ts aiCarIds): a class of one car is a one-make field. The
+// garage files and labels each car by it (menu/garage.ts).
 // THE BANDS, cut where the measured cars group: up to 1.2 L | 1.3-1.4 | 1.5-1.6 | 1.7-1.9 | 2.0 |
 // over 2.0. 2.0 is its own band: the 1.8 / 1.9 hot hatches reach 100 km/h in 7.2-8.7 s, the 2.0
 // ones in 6.6-7.6 s (tools/carstats.mjs, 11-29). A turbo or electric car goes where its pace puts
@@ -155,32 +155,31 @@ export function classMates(carId: string): string[] {
 }
 
 /**
- * The family the garage files a car under: its class's with ?classes2, else its roster cls.
+ * The family the garage files a car under: its class's, else (in no class) its roster cls.
  * @param row the car
  * @returns a CLASSES id
  */
 export function pickerFamily(row: RosterRow): string {
-  const carClass = FIX.classes2 ? carClassOf(row.id) : undefined;
+  const carClass = carClassOf(row.id);
   return carClass ? carClass.family : row.cls;
 }
 
 /**
- * The type the garage files a car under: its class's name with ?classes2, else its roster sub.
+ * The type the garage files a car under: its class's name, else (in no class) its roster sub.
  * @param row the car
  * @returns the name
  */
 export function pickerType(row: RosterRow): string {
-  const carClass = FIX.classes2 ? carClassOf(row.id) : undefined;
+  const carClass = carClassOf(row.id);
   return carClass ? classLabel(carClass) : row.sub;
 }
 
 /**
- * A family's types in the garage's order: its classes' names with ?classes2, else its subs.
+ * A family's types in the garage's order: its classes' names.
  * @param family a CLASSES id
  * @returns the names
  */
 export function familyTypes(family: string): string[] {
-  if (!FIX.classes2) return classOf(family)!.subs.slice();
   return CAR_CLASSES.filter((carClass) => carClass.family === family).map(classLabel);
 }
 
@@ -189,14 +188,13 @@ export function familyTypes(family: string): string[] {
 const WORD_JOINER = '⁠', NO_BREAK_SPACE = ' ';
 
 /**
- * A type as the garage shows it: upper case; with ?classes2 its band kept on one line.
+ * A type as the garage shows it: upper case, its band kept on one line.
  * @param type a picker type (pickerType, familyTypes)
  * @returns the text
  */
 export function typeText(type: string): string {
-  const upper = type.toUpperCase();
-  if (!FIX.classes2) return upper;
-  return upper.replace(/-(?=\d)/g, '-' + WORD_JOINER).replace(/ L\b/g, NO_BREAK_SPACE + 'L');
+  return type.toUpperCase().replace(/-(?=\d)/g, '-' + WORD_JOINER)
+    .replace(/ L\b/g, NO_BREAK_SPACE + 'L');
 }
 
 /**

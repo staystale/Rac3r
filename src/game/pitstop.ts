@@ -18,7 +18,6 @@ import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
 import type { PitBox, PitLevel } from '../world/pitlane.ts';
 import { pickBox, shareInBox } from '../world/pitpick.ts';
 import type { BoxCar } from '../world/pitpick.ts';
-import { FIX } from '../core/fixes.ts';
 import { applyTyre, ROSTER, TYRES, tyreFits } from '../cars.ts';
 import { repair } from '../damage.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
@@ -45,7 +44,7 @@ const pit = { phase: 'out' as 'out' | 'menu' | 'work' | 'go', until: 0, clock: 0
 // when fresh tyres went on, wall clock (performance.now): the lap panel's PIT TAKEN flash, as the
 // joker's (a wall-clock flash, CLAUDE.md §3)
 let tyresAt = 0;
-// ?pitpick: the box the arrows were built for (rebuilt when your box changes)
+// the box the arrows were built for (rebuilt when your box changes)
 let arrowsBox: PitBox | null = null;
 // a fresh set went on this stop: its temperatures set as the car leaves the box, at the GO
 // (?pittyretemp - set at CONFIRM they cooled ~4 C in the box before the car moved)
@@ -90,8 +89,8 @@ export function resetPitStop(): void {
   game.pitParked = false;
   tyresAt = 0;
   (game.car as GameCar & { _pitPen?: number })._pitPen = 0;
-  // (?pitpick: no box held)
-  if (FIX.pitpick) (game.car as GameCar & BoxCar)._pitPick = -1;
+  // (no box held)
+  (game.car as GameCar & BoxCar)._pitPick = -1;
   arrowsBox = null;
 }
 
@@ -110,8 +109,8 @@ function showPitCues(inLane: boolean): void {
     game.pitArrows = null;
     return;
   }
-  // (?pitpick: your box is given on entering the lane - its arrow built for it then)
-  if (FIX.pitpick && box !== arrowsBox) {
+  // (your box is given on entering the lane - its arrow built for it then)
+  if (box !== arrowsBox) {
     game.pitArrows = null;
     arrowsBox = box;
   }
@@ -125,17 +124,13 @@ function showPitCues(inLane: boolean): void {
 }
 
 /**
- * Your box: your grid slot's (the last box past the field's size); ?pitpick: the one you were given
- * on entering the lane, none before.
+ * Your box: the one you were given on entering the lane, none before.
  * @returns the box
  */
 export function myBox(): PitBox | null {
   const boxes = (LEVEL as PitLevel).pits?.boxes || [];
-  if (FIX.pitpick) {
-    const held = (game.car as GameCar & BoxCar)._pitPick ?? -1;
-    return held >= 0 ? boxes[held] || null : null;
-  }
-  return boxes[Math.min(boxes.length - 1, Math.max(0, shared.gridSlot | 0))] || null;
+  const held = (game.car as GameCar & BoxCar)._pitPick ?? -1;
+  return held >= 0 ? boxes[held] || null : null;
 }
 
 /**
@@ -215,7 +210,7 @@ function stepPitClock(): void {
 }
 
 /**
- * ?pitpick: your box - the free one furthest along the lane (world/pitpick.ts), given as you enter
+ * Your box - the free one furthest along the lane (world/pitpick.ts), given as you enter
  * the lane and held until you leave it.
  * @param car your car
  * @param inLane you are on the pit lane
@@ -248,7 +243,7 @@ export function pitInput(inp: CarInput): CarInput {
   const inLane = onPitLane(LEVEL as PitLevel, car.x, car.y);
   const speed = Math.hypot(car.vx, car.vy);
   game.pitLimiter = inLane;
-  if (FIX.pitpick) holdYourBox(car as GameCar & BoxCar, inLane);
+  holdYourBox(car as GameCar & BoxCar, inLane);
   showPitCues(inLane);
   if (!inLane) {
     pit.left = true;

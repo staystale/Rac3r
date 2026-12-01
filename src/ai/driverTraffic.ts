@@ -486,15 +486,15 @@ const PASS_WIDE_M = 1, LINE_TERMS_M = 0.5;
  * @param sight.closeIdx its point on my path
  * @param sight.dec m/s2
  * @param sight.halted stopped or much slower
- * @param sight.near a traffic car moving over to the near side (?wallshoulder)
- * @param sight.traffic a traffic car (?wallshoulder)
+ * @param sight.near a traffic car moving over to the near side
+ * @param sight.traffic a traffic car
  */
 function pushSeen(seen: SeenCar[], env: CarsEnv, sight: { other: AiCar; fwd: number; lat: number;
   vAlong: number; closeIdx: number; dec?: number; halted: boolean; near?: boolean;
   traffic?: boolean }) {
   const { other, fwd, lat, vAlong, closeIdx, dec, halted } = sight;
   const one: SeenCar = { ...seeCar(other, fwd, lat, vAlong, env.path.pts[closeIdx].h), dec };
-  // (?wallshoulder: a traffic car moving over to the near side - never undertaken on it)
+  // (a traffic car moving over to the near side - never undertaken on it)
   if (sight.near) one.near = true;
   if (sight.traffic) one.traffic = true;
   if (halted) one.across += PASS_WIDE_M;
@@ -593,7 +593,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   // ai/hazards.ts)
   hazardStep(car, acc, seen, { myLat, latT, beside });
   gapStep(drv, car, acc, seen, { myLat, latT, lineOff, latLim, speed, look, startK, nearIdx });
-  // (?wallshoulder, read only: where I am past the lanes)
+  // (read only: where I am past the lanes)
   noteOption(drv, path === drv.main, { pos: car, lineOff, nearIdx });
   acc.seen = seen;
   return acc;
@@ -650,7 +650,7 @@ function reactTo(drv: Drv, acc: CarsAcc, envs: [CarsEnv, CarsEnv], seenAs: { fwd
 }
 
 /**
- * ?wallshoulder: the near side's option (ai/wallShoulder.ts) - on the line's own path, not in a
+ * The near side's option (ai/wallShoulder.ts) - on the line's own path, not in a
  * start.
  * @param drv the driver
  * @param seen the cars seen (its end and cars moving over onto it added)
@@ -702,7 +702,7 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
   // ai/driverOncoming.ts; the line picked there was clamped back and the dodge went short)
   const onMain = drv.state.path === drv.main, lanes = onMain ? drv.line.lanes : undefined;
   const { lo, hi } = capRoom(room, state.keepMax ?? Infinity, lineOff, state.roadHand);
-  // (?wallshoulder: the near side past the lanes - the shoulder, a slip, the verge - as options,
+  // (the near side past the lanes - the shoulder, a slip, the verge - as options,
   // not in a start: ai/wallShoulder.ts)
   const { option, reach } = optionFor(drv, seen, { myLat, half, len, speed, look, lineOff,
     nearIdx: mine.nearIdx, inner: lo, far: hi, pos: car }, { lo, hi, startK: mine.startK });

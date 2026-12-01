@@ -1,7 +1,6 @@
 // dig.ts - HOW THE GROUND DENTS: the rut each tyre pass digs into soft ground (wear.ts digRut
 // applies it to the wear cells; terrain.ts bumpAt lowers the ground by it), and which bare ground
 // gets wear cells when dry so it can dent.
-import { FIX } from "../core/fixes.ts";
 import { SURFACES } from "./surfaces.ts";
 import type { Surface } from "./types.ts";
 
@@ -156,18 +155,18 @@ export function dampWornTo(base: string, wet: boolean, trackC: number): string |
   return Math.random() < DAMP_LOOSE_WEAR ? DAMP_WORN_TO[base] : null;
 }
 
-// ?gravelwear (MEASURED, the RWD climbs at Sweaty Lamb: the dry line's gravel worn to sand by the
-// rule above, 35-46 % of a climb's worn cells by a race's end, dragged as DEEP sand - plough 1.9,
-// 0.19 g on top of a 17 % slope, more than a front-engined RWD car's rear axle gives from a
-// standstill): sand worn from other ground is a THIN loose layer on the hard bed it came from. It
-// looks, sounds and sprays as sand; the tyre bites through it to the gravel bed - grip
+// WORN SAND ON A GRAVEL BED (MEASURED, the RWD climbs at Sweaty Lamb: the dry line's gravel worn
+// to sand by the rule above, 35-46 % of a climb's worn cells by a race's end, dragged as DEEP sand
+// - plough 1.9, 0.19 g on top of a 17 % slope, more than a front-engined RWD car's rear axle gives
+// from a standstill): sand worn from other ground is a THIN loose layer on the hard bed it came
+// from. It looks, sounds and sprays as sand; the tyre bites through it to the gravel bed - grip
 // (mu, peakK, longK) THIN_BED of the way from sand to gravel - and it drags only as the gravel
 // (deep sand's plough is the wheel sinking in). The level's own sand, deep or wet, is as it was.
 const THIN_BED = 0.5;
 let thinSand: Surface | null = null;
 
 /**
- * ?gravelwear's thin layer of sand on a gravel bed.
+ * The thin layer of sand on a gravel bed.
  * @returns the surface
  */
 function thinLayer(): Surface {
@@ -178,13 +177,13 @@ function thinLayer(): Surface {
 }
 
 /**
- * What a worn cell's tyre feels for its base: ?gravelwear's thin layer for sand worn from other
+ * What a worn cell's tyre feels for its base: the thin layer for sand worn from other
  * ground, else the base as it is.
  * @param base the cell's base now
  * @param orig the cell's ground before any wear
  * @returns the thin layer, or null for the base itself
  */
 export function wornLayer(base: string, orig: string): Surface | null {
-  if (!FIX.gravelwear || base !== 'sand' || orig === 'sand') return null;
+  if (base !== 'sand' || orig === 'sand') return null;
   return thinSand ??= thinLayer();
 }

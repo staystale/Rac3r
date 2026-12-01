@@ -42,6 +42,9 @@ PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (sixth batch)).
 PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (seventh batch)).
 ?tunnelskew (every tunnel portal cut to its crossing) PASSED 11-29, the default (TODO-DONE, PASSED
 11-29 (eighth batch)).
+?gravelwear and ?gravelspin (the RWD climbs), ?wallshoulder (the highway racers' near side),
+?pitpick (the pit box chosen on entering the lane) and ?classes2 (the car classes) PASSED 12-01,
+the default (TODO-DONE, PASSED 12-01).
 ?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
 ?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
@@ -76,42 +79,9 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   missed 0; longest queue 13 / 12 / 9 (mean 10.5 / 10.5 / 6.8); held still 251 / 112 / 16 car-s; contacts
   57/138/20, 23/41/33, 46/21/76. No car ran dry. Seen: more contacts at the entry (3 laps) and exit (5
   laps) with stops on lap 1, the field packed; 2 cars pitted on their first pass. Off: simhash SAME.
-- THE RWD CLIMBS (owner 11-30, the diagnosis's fixes 1-3, each its own switch; fix 4 dropped, the
-  run-up later only if still needed; Shelsley and Spikes Peak left as they are). ?gravelwear (worn
-  sand on a gravel bed is a thin layer: grip half way to gravel, gravel's plough), ?gravelspin (a
-  spinning tyre on gravel / dirt keeps 0.9 of its peak, not 0.70); ?climbwatch (the AI stuck
-  watches count 0.3 m of climb as getting on) built in 3a88d763 and dropped. MEASURED (seeded; tools/scratch/_hillpull.mjs WORN=0.4,
-  m in 6 s from still, 8 seeds; aifieldcheck and tools/scratch/_aifieldgame.mjs - the game's own
-  watches - Sweaty Lamb, 6 AI, 3 laps, 4 seeds): _hillpull Escourt at 1070 m off 0.8 / gravelwear
-  7.0 / gravelspin 2.1 / both 11.7 m, the 205 at 822 m 2.1 / 14.1 / 2.9 / 20.3; aifieldcheck put-backs
-  Escourt 2280 / 368 / 1317 / both 9, Volvoh 240 2421 / 44 / 1179 / 7; the game's watches Escourt
-  849 / 32 / 564 / 14, ?climbwatch alone 892 (Volvoh 910 -> 1045): ?climbwatch no better, DROPPED.
-  SIDE EFFECT (a question for the owner): the worn patches brake longer than deep sand did (80 km/h
-  stop, Escourt 49 -> 57 m), and the AI runs well off more often - WRZ 27 -> 48 (gravelwear), the
-  037 93 -> 155 / 131 (gravelwear / gravelspin), the same 72 laps. Player feel: see the round.
-- THE PIT BOX CHOSEN ON ENTERING THE LANE (owner 11-30: "Maybe just assign a car a different spot if
-  there's a car in a box next to it. Not a fixed pit stop location: it's generated upon entering the
-  pit and decides where to pit you based on what's free"; "smoothly rather than exactly"; plan A
-  approved "Okay A now, B later"): ?pitpick - no fixed box: on entering the lane every car (the AI
-  at the turn in, you on the lane) takes the free box FURTHEST along it with both neighbours free
-  (then one, then any) and holds it until it leaves the lane, a put-back or a restart
-  (world/pitpick.ts); your box is marked only from then on (orange, the arrows, the minimap dot),
-  your easy 30 % share kept; the AI is stopped NEAR ENOUGH (0.6 of what of its footprint fits in the
-  box, ai/driverPitPick.ts), braking for its box within 0.9 m of its middle across, and one rolling
-  past its box takes the next free one on; a car pulling out also waits for one coming to a box
-  beyond it (the laneComing safety net). CAUSE (11-30, _pitaicheck MISSTRACE, 20 AI, 3 laps, ?pitstuck,
-  Sillystone x 2 seeds, Brands, Moanaco): 9 failed stops in 80 - 5 a car pulling out of the box
-  before yours across your turn in, 1 your box half taken, 1 crossing too far behind a car turning
-  into the next box (Moanaco's boxes 4 m apart), 1 a STAYED put-back held short, 1 a crash.
-  MEASURED (round258, the same 4 seeded runs, off -> on): the real game (the PC, _pitaicheck MISSTRACE)
-  stops made 67 -> 75 of 80, boxes missed 10 -> 2 (Sillystone 19 -> 20 and 16 -> 19, Brands 16 -> 18,
-  Moanaco 16 -> 18); node (_pitainode PITPICK=1 GAMESTUCK=1) 66 -> 73 of 80. Left with it on: two STAYED
-  put-backs held short in Brands' lane, crash put-backs, 2 boxes missed. Your box (_pitpickshots): none
-  marked before the lane, given and marked as you enter it (the furthest free, box 20 alone on the lane).
-  Off: simhash SAME, the real game's Brands pit race identical to round258.
 - CAR BATCH 3, RALLY (owner-approved 11-29; the class plan's tables, scratch research marked
   sourced / estimate): eleven rally cars, each behind its own switch (newcars4.ts, painters in
-  render/newcarlooks6.ts), no traffic share, the interim subclasses until ?classes2. HALF 2 BUILT:
+  render/newcarlooks6.ts), no traffic share, the interim subclasses until the classes. HALF 2 BUILT:
   ?pumah (Ford Puma S1600), ?meggarn (Renault Megane Maxi), ?coupay (Hyundai Coupe Kit), ?flabia
   (Skoda Fabia R5), ?delta (Lancia Delta HF Integrale Evo, Group A), ?lunchia037 (Lancia 037 Evo
   2). MEASURED (tools/carstats.mjs; finals DERIVED to a published or the class's top where none):
@@ -122,7 +92,7 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   (Daihatsu Charade GTti, Group A; its rally power not found: 90 kW EST), ?adumb (Opel Adam R2),
   ?pugoat208 (Peugeot 208 Rally4), ?swiff (Suzuki Swift S1600); no gear ratios found for any - the
   class's typical sets and finals DERIVED to its top: Seicento 174 km/h, 0-100 7.8 s; Charade 179,
-  8.0; Adam 188, 6.5; 208 189, 5.8; Swift 194, 6.2. CLASSES (?classes2, src/carclass.ts, each car in
+  8.0; Adam 188, 6.5; 208 189, 5.8; Swift 194, 6.2. CLASSES (src/carclass.ts, each car in
   only while its switch is on): Rally up to 1.2 L (Mikra, Seicento, Charade), Kit car 1.5-1.6 L
   (Saxo, Puma, Swift), Kit car 2.0 L (306 Maxi, Megane, Coupe), a new Rally4 / R2 (Adam, 208), a new
   4WD turbo (Fabia, Delta), Group B (Kwattro, 037); classcheck and classcheck --grid clean, on (78
@@ -161,19 +131,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   squeeze, nudge) each get a new switch of their own (Worker C); ?wallmoves is gone.
 - THE LOOSE-GROUND LINE (?looseline, replacing ?pbzline): PASSED 11-29, the default (TODO-DONE,
   PASSED 11-29 (seventh batch)).
-- CAR CLASSES BY TYPE AND ENGINE BAND (?classes2; owner 11-29 on the plan: "plan 2 sounds much
-  better now"): BUILT, to test. src/carclass.ts CAR_CLASSES: a class = family + TYPE + BAND (two
-  fields); bands up to 1.2 L | 1.3-1.4 | 1.5-1.6 | 1.7-1.9 | 2.0 | over 2.0, a Sport tier where one
-  size holds two kinds of car; turbos / electric by pace; strict types (trucks with trucks). VS AI
-  (AI cars = CLASS) deals only from your class, a one-car class a one-make field (game/grid.ts
-  aiCarIds); the garage's CLASS line and TYPE filter use it. The Subaroo WRZ is a road saloon
-  there (owner: its rally spec comes by upgrades); tyres, fuel and pits still read the roster cls.
-  MEASURED (tools/classcheck.mjs --grid): 45 classes, every car in exactly one; 67 cars x 19 AI
-  dealt, 0 outside the class (switch off: 715 of 1273); 43 classes under 4 cars, 32 one-make. Off
-  SAME. ON PASS: the rows' sub and CLASSES' subs go, the table is the one class system.
-  NEXT (owner's order): pad the thin classes - batch 3 RALLY, 4 RALLYCROSS, 5 BEGINNERS (the
-  candidates and parody names: the approved plan, with the foreman); NO REPEATS: the 205
-  T16 and the Escort RS Cosworth dropped; Hoonigan's pink 911 its own car for a later batch.
+- CAR BATCHES 4 (RALLYCROSS) AND 5 (BEGINNERS), the thin classes padded (car classes: PASSED
+  12-01, TODO-DONE):
   BATCH 4 RALLYCROSS BUILT (Worker F, 11-29), each behind its own switch (newcars5.ts,
   render/rxcarlooks.ts; the specs: research-batch4.md in the cars folder): the Ordi Ess1 RX
   Kwattro (?s1rx), Citrone DeeEss3 RX (?ds3rx), Volvoh See30 RX (?c30rx) - RX / Supercar with the
@@ -187,28 +146,6 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   1.3-1.4 L; the Kiya Seed (?kiyaseed), Madza Free (?madzafree) - Hatch 1.5-1.6 L; the Suzooki
   Capuchino (?capuchino), Honder Beet (?beet), Dyehatsu Copenn (?copenn) - Sports up to 1.2 L,
   new (the kei roadsters); the Suzooki Jimminy (?jimminy) - OFF-ROAD / 4x4. On the phone next.
-- THE HIGHWAY RACERS' NEAR-SIDE OPTIONS (owner 11-29: "hard shoulder as option if the road is
-  blocked / slip roads or off road slightly even"; 11-30: "but only really do so if the road ahead
-  is full of traffic", every road type): ?wallshoulder (ai/sideRoom.ts, ai/wallShoulder.ts) - the
-  hard shoulder, a slip road running beside, the verge (one side's wheels on the grass) in the gap
-  picker's room ONLY WITH THE ROAD FULL (v3: every line across the usual room has a traffic car
-  beside me or ahead within my reading 2 m/s slower; an oncoming one counts) or already on it;
-  priced 100 x (1.5 - risk) on tarmac, 200 x (1.5 - risk) x (1.5 - skill) on grass; from the lane
-  beside it, clear 60 m ahead, a car moving over never undertaken, a standing car where it ends;
-  not in a start. BUILT, on the owner's link to judge.
-  MEASURED (tools/scratch/_flowcheck.mjs, 5 AI, traffic 1.5, 120 s, 16 seeds a side, seeded; the
-  PC and the laptop give the same numbers): racers km/h (se) / racer-traffic touches a run / an
-  option picked, % of racers' driving (the most one racer):
-    motorway  off 113.7 (3.3) / 13.6;  v2 109.8 (1.5) / 16.6 / 1.7 % (14 %);  v3 113.0 (3.0) / 13.7 /
-              0.2 % (3 %)
-    dual      off 104.3 (3.4) / 16.9;  v2  98.0 (2.1) / 21.0 / 2.1 % (12 %);  v3 102.7 (2.0) / 15.9 /
-              1.0 % (7 %)
-    single    off 111.3 (2.4) /  8.3;  v2 111.8 (3.6) /  9.7 / 1.0 % (11 %);  v3 111.8 (3.3) / 10.0 /
-              0.9 % (16 %)
-  v2's dual 12 -> 29.5 touches was 4 seeds' noise (16: 16.9 -> 21.0). Off the tarmac anyway (the
-  road's own frame, the switch off): dual 5.3 %, single 15.5 % of racers' driving (one racer 43 %)
-  - going wide round crawling cars and the twisty road's line, not the options. Switch off SAME
-  (simhash highway runs); on: every circuit, stage, crash and cones run SAME.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS
@@ -873,6 +810,11 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     street races and lower-spec events open straight after it; RACE events need the ARDS licence
     first; without ARDS also PARKING CHALLENGES and DRIFT EVENTS. A choice of which direction to push
     first; everything must be completed eventually.
+  - CLASSES BY THE CURRENT SPEC (owner 12-01, with the classes' pass: "for classes, keep things like
+    touring car or certain race classes available for when in Story mode you upgrade a car to that
+    level; it can then class as that, and in the other classes it fits in potentially"): a car's
+    class comes from its CURRENT spec (its levels), not only its stock row, and a car may fit more
+    than one class. Recorded only; not built.
 - [ ] BRIEF.md open questions before the economy: rivals vs ghosts, the broke-player floor, fuel /
   damage persistence, what a pip is worth in lap seconds.
 

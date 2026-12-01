@@ -42,7 +42,8 @@
 // resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2, escourt, silica,
 // sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats, hillflat,
 // hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
-// pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30.)
+// pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
+// gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01.)
 import { envValue } from './debug.ts';
 
 /**
@@ -76,17 +77,11 @@ export const FIX = {
   // UPGRADES, STEP 1 (docs/specs/upgrades.md): ENGINE and DRIVETRAIN levels on the mods seam,
   // set in the TEST garage's UPGRADES (menu/upgrades.ts, carlevels.ts), saved per car
   upgrades: atLoad('upgrades'),
-  // THE NEAR SIDE AS OPTIONS (owner 11-29): a highway racer may pass on a clear hard shoulder, a
-  // slip road or the verge when it is quicker, back in when a lane has room (ai/wallShoulder.ts)
-  wallshoulder: atLoad('wallshoulder'),
   // UPGRADES, QUALITY (docs/specs/upgrades.md): random faults by the car's QUALITY level, the
   // player's and the AI's (physics/faults.ts; the level set in the TEST garage with ?upgrades)
   faults: atLoad('faults'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
-  // CLASSES BY TYPE AND ENGINE BAND: VS AI deals only from your class (one car = a one-make
-  // field), and the garage files and labels cars by it (carclass.ts, game/grid.ts aiCarIds)
-  classes2: atLoad('classes2'),
   // CAR BATCH 3, RALLY (owner-approved 11-29), each its own switch (newcars4.ts): the Fjord Pumah
   // S1600 (Ford Puma S1600), the Renolt Meggarn Maxi (Renault Megane Maxi), the Hiyundai Coupay
   // Kit (Hyundai Coupe Kit), the Skode Flabia R5 (Skoda Fabia R5), the Lunchia Delta Intergrill
@@ -146,18 +141,6 @@ export const FIX = {
   beet: atLoad('beet'),
   copenn: atLoad('copenn'),
   jimminy: atLoad('jimminy'),
-  // THE RWD CLIMBS (owner 11-30, the diagnosis's fixes 1-2; fix 3, ?climbwatch, measured no better
-  // and dropped): ?gravelwear - gravel worn to sand is a thin loose layer, not deep sand
-  // (world/dig.ts wornLayer); ?gravelspin - a spinning tyre on gravel / dirt keeps most of its push
-  // (physics/wheelspin.ts)
-  gravelwear: atLoad('gravelwear'),
-  gravelspin: atLoad('gravelspin'),
-  // THE PIT BOX CHOSEN ON ENTERING THE LANE (owner 11-30: "Not a fixed pit stop location: it's
-  // generated upon entering the pit and decides where to pit you based on what's free"; "smoothly
-  // rather than exactly"): the free box furthest along with free neighbours, for the AI and you;
-  // the AI stopped near enough (0.6 of what fits), an overshoot takes the next free box
-  // (world/pitpick.ts, ai/driverPits.ts, game/pitstop.ts)
-  pitpick: atLoad('pitpick'),
   // ?cooldownplain (owner 11-30: "AI on the celebration lap do some strange things. They should
   // just follow their normal behaviour, just slower"): a finished AI car is its normal driver
   // under a speed cap (game/cooldown.ts coolCap), not held to a throttle

@@ -17,6 +17,87 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-01 (owner on round268: "gravel worn patches and wheelspin seem to pass"; "highway shoulder seem to pass"; "pit boxes, yeah"; "car classes pass for now, maybe some adaptations later")
+
+The default 12-01, their switches and old paths deleted: ?gravelwear (world/dig.ts wornLayer: sand
+worn from gravel is a thin layer on the gravel bed), ?gravelspin (physics/wheelspin.ts: a spinning
+tyre on gravel / dirt keeps LOOSE_SPIN_SHARE 0.9 of its peak), ?wallshoulder (ai/sideRoom.ts,
+ai/wallShoulder.ts: the highway racers' near side as options), ?pitpick (world/pitpick.ts,
+ai/driverPitPick.ts, game/pitstop.ts: no fixed box - the grid slot's box and _pitBox gone) and
+?classes2 (carclass.ts: VS AI deals only from your class, the garage files and labels by it - the
+old subclass pool and the plain upper-case types gone). NOT DONE with it: the classes record's
+"ON PASS: the rows' sub and CLASSES' subs go" (111 roster rows, cars.ts / newcars CLASSES, three
+tools) - a question for the owner. ?wornbrake (the AI braking for the worn patches) stays HELD on
+its branch. The records, as they were:
+- THE RWD CLIMBS (owner 11-30, the diagnosis's fixes 1-3, each its own switch; fix 4 dropped, the
+  run-up later only if still needed; Shelsley and Spikes Peak left as they are). ?gravelwear (worn
+  sand on a gravel bed is a thin layer: grip half way to gravel, gravel's plough), ?gravelspin (a
+  spinning tyre on gravel / dirt keeps 0.9 of its peak, not 0.70); ?climbwatch (the AI stuck
+  watches count 0.3 m of climb as getting on) built in 3a88d763 and dropped. MEASURED (seeded; tools/scratch/_hillpull.mjs WORN=0.4,
+  m in 6 s from still, 8 seeds; aifieldcheck and tools/scratch/_aifieldgame.mjs - the game's own
+  watches - Sweaty Lamb, 6 AI, 3 laps, 4 seeds): _hillpull Escourt at 1070 m off 0.8 / gravelwear
+  7.0 / gravelspin 2.1 / both 11.7 m, the 205 at 822 m 2.1 / 14.1 / 2.9 / 20.3; aifieldcheck put-backs
+  Escourt 2280 / 368 / 1317 / both 9, Volvoh 240 2421 / 44 / 1179 / 7; the game's watches Escourt
+  849 / 32 / 564 / 14, ?climbwatch alone 892 (Volvoh 910 -> 1045): ?climbwatch no better, DROPPED.
+  SIDE EFFECT (a question for the owner): the worn patches brake longer than deep sand did (80 km/h
+  stop, Escourt 49 -> 57 m), and the AI runs well off more often - WRZ 27 -> 48 (gravelwear), the
+  037 93 -> 155 / 131 (gravelwear / gravelspin), the same 72 laps. Player feel: see the round.
+- THE PIT BOX CHOSEN ON ENTERING THE LANE (owner 11-30: "Maybe just assign a car a different spot if
+  there's a car in a box next to it. Not a fixed pit stop location: it's generated upon entering the
+  pit and decides where to pit you based on what's free"; "smoothly rather than exactly"; plan A
+  approved "Okay A now, B later"): ?pitpick - no fixed box: on entering the lane every car (the AI
+  at the turn in, you on the lane) takes the free box FURTHEST along it with both neighbours free
+  (then one, then any) and holds it until it leaves the lane, a put-back or a restart
+  (world/pitpick.ts); your box is marked only from then on (orange, the arrows, the minimap dot),
+  your easy 30 % share kept; the AI is stopped NEAR ENOUGH (0.6 of what of its footprint fits in the
+  box, ai/driverPitPick.ts), braking for its box within 0.9 m of its middle across, and one rolling
+  past its box takes the next free one on; a car pulling out also waits for one coming to a box
+  beyond it (the laneComing safety net). CAUSE (11-30, _pitaicheck MISSTRACE, 20 AI, 3 laps, ?pitstuck,
+  Sillystone x 2 seeds, Brands, Moanaco): 9 failed stops in 80 - 5 a car pulling out of the box
+  before yours across your turn in, 1 your box half taken, 1 crossing too far behind a car turning
+  into the next box (Moanaco's boxes 4 m apart), 1 a STAYED put-back held short, 1 a crash.
+  MEASURED (round258, the same 4 seeded runs, off -> on): the real game (the PC, _pitaicheck MISSTRACE)
+  stops made 67 -> 75 of 80, boxes missed 10 -> 2 (Sillystone 19 -> 20 and 16 -> 19, Brands 16 -> 18,
+  Moanaco 16 -> 18); node (_pitainode PITPICK=1 GAMESTUCK=1) 66 -> 73 of 80. Left with it on: two STAYED
+  put-backs held short in Brands' lane, crash put-backs, 2 boxes missed. Your box (_pitpickshots): none
+  marked before the lane, given and marked as you enter it (the furthest free, box 20 alone on the lane).
+  Off: simhash SAME, the real game's Brands pit race identical to round258.
+- THE HIGHWAY RACERS' NEAR-SIDE OPTIONS (owner 11-29: "hard shoulder as option if the road is
+  blocked / slip roads or off road slightly even"; 11-30: "but only really do so if the road ahead
+  is full of traffic", every road type): ?wallshoulder (ai/sideRoom.ts, ai/wallShoulder.ts) - the
+  hard shoulder, a slip road running beside, the verge (one side's wheels on the grass) in the gap
+  picker's room ONLY WITH THE ROAD FULL (v3: every line across the usual room has a traffic car
+  beside me or ahead within my reading 2 m/s slower; an oncoming one counts) or already on it;
+  priced 100 x (1.5 - risk) on tarmac, 200 x (1.5 - risk) x (1.5 - skill) on grass; from the lane
+  beside it, clear 60 m ahead, a car moving over never undertaken, a standing car where it ends;
+  not in a start. BUILT, on the owner's link to judge.
+  MEASURED (tools/scratch/_flowcheck.mjs, 5 AI, traffic 1.5, 120 s, 16 seeds a side, seeded; the
+  PC and the laptop give the same numbers): racers km/h (se) / racer-traffic touches a run / an
+  option picked, % of racers' driving (the most one racer):
+    motorway  off 113.7 (3.3) / 13.6;  v2 109.8 (1.5) / 16.6 / 1.7 % (14 %);  v3 113.0 (3.0) / 13.7 /
+              0.2 % (3 %)
+    dual      off 104.3 (3.4) / 16.9;  v2  98.0 (2.1) / 21.0 / 2.1 % (12 %);  v3 102.7 (2.0) / 15.9 /
+              1.0 % (7 %)
+    single    off 111.3 (2.4) /  8.3;  v2 111.8 (3.6) /  9.7 / 1.0 % (11 %);  v3 111.8 (3.3) / 10.0 /
+              0.9 % (16 %)
+  v2's dual 12 -> 29.5 touches was 4 seeds' noise (16: 16.9 -> 21.0). Off the tarmac anyway (the
+  road's own frame, the switch off): dual 5.3 %, single 15.5 % of racers' driving (one racer 43 %)
+  - going wide round crawling cars and the twisty road's line, not the options. Switch off SAME
+  (simhash highway runs); on: every circuit, stage, crash and cones run SAME.
+- CAR CLASSES BY TYPE AND ENGINE BAND (?classes2; owner 11-29 on the plan: "plan 2 sounds much
+  better now"): BUILT, to test. src/carclass.ts CAR_CLASSES: a class = family + TYPE + BAND (two
+  fields); bands up to 1.2 L | 1.3-1.4 | 1.5-1.6 | 1.7-1.9 | 2.0 | over 2.0, a Sport tier where one
+  size holds two kinds of car; turbos / electric by pace; strict types (trucks with trucks). VS AI
+  (AI cars = CLASS) deals only from your class, a one-car class a one-make field (game/grid.ts
+  aiCarIds); the garage's CLASS line and TYPE filter use it. The Subaroo WRZ is a road saloon
+  there (owner: its rally spec comes by upgrades); tyres, fuel and pits still read the roster cls.
+  MEASURED (tools/classcheck.mjs --grid): 45 classes, every car in exactly one; 67 cars x 19 AI
+  dealt, 0 outside the class (switch off: 715 of 1273); 43 classes under 4 cars, 32 one-make. Off
+  SAME. ON PASS: the rows' sub and CLASSES' subs go, the table is the one class system.
+  NEXT (owner's order): pad the thin classes - batch 3 RALLY, 4 RALLYCROSS, 5 BEGINNERS (the
+  candidates and parody names: the approved plan, with the foreman); NO REPEATS: the 205
+  T16 and the Escort RS Cosworth dropped; Hoonigan's pink 911 its own car for a later batch.
+
 ## DROPPED 11-30, THE HILL CLIMBS' LONG ROAD ENDS (owner: "I don't like the elongated hill climb levels, put them back to how they were")
 
 ?climbends deleted with everything only it used: world/levels/climbends.ts, the CLIMB_ENDS_M ends

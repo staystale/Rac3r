@@ -32,8 +32,8 @@ import {
 
 /**
  * CAR PICKER filtered CLASS -> TYPE -> car. Only classes / types you own a car in are
- * offered ('ALL' first); the filter starts on the active car's class. With ?classes2 the TYPE
- * is the car's class of type and engine band (carclass.ts).
+ * offered ('ALL' first); the filter starts on the active car's class. The TYPE is the car's
+ * class of type and engine band (carclass.ts).
  * onPick(row) after every change. Used by race setup and the garage.
  * @param menu the menu context
  * @param panel the pane to add the picker to

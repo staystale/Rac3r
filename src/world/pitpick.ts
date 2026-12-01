@@ -1,4 +1,4 @@
-// world/pitpick.ts - ?pitpick: A BOX CHOSEN ON ENTERING THE PIT LANE (owner 11-30: "assign a car a
+// world/pitpick.ts - A BOX CHOSEN ON ENTERING THE PIT LANE (owner 11-30: "assign a car a
 // different spot if there's a car in a box next to it ... it's generated upon entering the pit and
 // decides where to pit you based on what's free"; "smoothly rather than exactly"). No car has a
 // fixed box: on entering the lane each takes the free box FURTHEST along it whose two neighbours

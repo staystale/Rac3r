@@ -219,11 +219,9 @@ export function aiCarIds(count: number, seed: number) {
   const base = String(game.car.spec.id).split('#')[0],
     myCar = ROSTER.find((entry) => entry.id === base);
   if (shared.aiCarMode !== 'class' || !myCar || !myCar.cls) return Array(count).fill(base);
-  // ?classes2: your class only (carclass.ts), never borrowed from another; a one-car class is a
-  // one-make field. Without it: your TYPE (subclass) when it has 2+ cars, else the whole family
-  const sameSub = ROSTER.filter((entry) => entry.cls === myCar.cls && entry.sub === myCar.sub);
-  const pool = FIX.classes2 ? classMates(base) : (sameSub.length >= 2 ? sameSub
-    : ROSTER.filter((entry) => entry.cls === myCar.cls)).map((entry) => entry.id);
+  // your class only (carclass.ts), never borrowed from another; a one-car class is a one-make
+  // field
+  const pool = classMates(base);
   const rnd = lcg(seed >>> 0);
   const out = [];
   while (out.length < count) {
@@ -323,8 +321,6 @@ export function spawnAI(count: number = shared.aiCount) {
     const tune = shared.aiTune || tuneOf(shared.aiDiff);
     const drv = createAIDriver(LEVEL, aiTraits(shared.aiDiff, i, count, seed, tune)),
       slot = i < shared.gridSlot ? i : i + 1;
-    // (?pitstops: its box, its grid slot's - ai/driverPits.ts)
-    (car as { _pitBox?: number })._pitBox = slot;
     // (filled for the race - game/fuel.ts)
     // (?pittiming: the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)
     fillForRace(car, startFuelLap(drv));
