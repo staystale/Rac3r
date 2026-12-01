@@ -24,7 +24,7 @@ const VOLVO_M47 = [4.03, 2.16, 1.37, 1.0, 0.83];
 // realCurve limit far past the peak adds power past it: 0.88 of its torque there), the box and
 // final drive, the 235/40 R17 Cooper, the aero (as the Fiester RX's), the springs.
 const ORDI_S1RX: RosterRow = {
-  id: 'ordi-s1rx', name: 'Ordi Ess1 RX Kwattro', kind: 's1rx', cls: 'rx', sub: 'Supercar',
+  id: 'ordi-s1rx', name: 'Ordi Ess1 RX Kwattro', kind: 's1rx', cls: 'rx',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.2, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -48,7 +48,7 @@ const ORDI_S1RX: RosterRow = {
 // at a 7,500 limit made 528 kW), the box and final drive (~200 km/h), 235/40 R17, the aero,
 // 0-100 (~1.9 s, the class), the springs. Monster black with the green (EST: check photos).
 const CITRONE_DS3RX: RosterRow = {
-  id: 'citrone-ds3rx', name: 'Citrone DeeEss3 RX', kind: 'ds3rx', cls: 'rx', sub: 'Supercar',
+  id: 'citrone-ds3rx', name: 'Citrone DeeEss3 RX', kind: 'ds3rx', cls: 'rx',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.2, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -70,7 +70,7 @@ const CITRONE_DS3RX: RosterRow = {
 // (1.6), 58 / 42, the box and final drive (~200 km/h), 235/40 R17, the aero, the springs, its
 // colours.
 const VOLVOH_C30RX: RosterRow = {
-  id: 'volvoh-c30rx', name: 'Volvoh See30 RX', kind: 'c30rx', cls: 'rx', sub: 'Supercar',
+  id: 'volvoh-c30rx', name: 'Volvoh See30 RX', kind: 'c30rx', cls: 'rx',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.2, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -92,7 +92,7 @@ const VOLVOH_C30RX: RosterRow = {
 // six-speed sequential; 3,800 x 1,800, wheelbase 2,489; KMC 8x17. EST: the torque's rpm, the
 // 8,000 limit, 45 / 55, the box and final drive (~185 km/h), 225/45 R17, the aero, the springs.
 const OLSBUGS_RXLITE: RosterRow = {
-  id: 'olsbugs-rxlite', name: 'Olsbugs RX Lite', kind: 'rxlite', cls: 'rx', sub: 'RX Lites',
+  id: 'olsbugs-rxlite', name: 'Olsbugs RX Lite', kind: 'rxlite', cls: 'rx',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.47, rideH: 0.19, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -113,7 +113,7 @@ const OLSBUGS_RXLITE: RosterRow = {
 // tracks 1,633 / 1,568. EST: the 9,200 limit, the box and final drive (~185 km/h), the Michelin
 // 17/63-17 (as the other S1600s), the springs, 0-100 (~4.5 s).
 const CITRONE_C2S16: RosterRow = {
-  id: 'citrone-c2s16', name: 'Citrone See2 S1600', kind: 'c2s16', cls: 'rx', sub: 'Super 1600',
+  id: 'citrone-c2s16', name: 'Citrone See2 S1600', kind: 'c2s16', cls: 'rx',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.15, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -135,7 +135,7 @@ const CITRONE_C2S16: RosterRow = {
 // over its arches (1.78), the track, 60 / 40, the 9,200 limit, the final drive (~180 km/h),
 // 17/63-17, the springs, 0-100 (~5.0 s); Lada Sport's white, red and blue.
 const LARDER_KALINA: RosterRow = {
-  id: 'larder-kalina', name: 'Larder Kalina S1600', kind: 'kalina', cls: 'rx', sub: 'Super 1600',
+  id: 'larder-kalina', name: 'Larder Kalina S1600', kind: 'kalina', cls: 'rx',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.49, rideH: 0.15, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -156,7 +156,7 @@ const LARDER_KALINA: RosterRow = {
 // EST: the torque (~188 Nm at ~7,000: none reliable), the 9,000 limit, the track, 60 / 40, the
 // final drive (~185 km/h), the springs, 0-100 (~4.7 s); Fiat's red, white and green.
 const FYAT_PUNTOS16: RosterRow = {
-  id: 'fyat-puntos16', name: 'Fyat Puntoh S1600', kind: 'puntos16', cls: 'rx', sub: 'Super 1600',
+  id: 'fyat-puntos16', name: 'Fyat Puntoh S1600', kind: 'puntos16', cls: 'rx',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.15, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -182,7 +182,7 @@ const FYAT_PUNTOS16: RosterRow = {
 // 4,780 x 1,720, wheelbase 2,650, tracks 1,430 / 1,360; 185/70 R14; 1,274 kg kerb. EST: ~1150 kg
 // stripped, 52 / 48, the 6,000 limit, the M47's ratios and the 3.73 axle, Cd 0.40, the springs.
 const VOLVOH_240FOLK: RosterRow = {
-  id: 'volvoh-240folk', name: 'Volvoh 240 Folkrace', kind: 'folk240', cls: 'rx', sub: 'Folkrace',
+  id: 'volvoh-240folk', name: 'Volvoh 240 Folkrace', kind: 'folk240', cls: 'rx',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -203,7 +203,7 @@ const VOLVOH_240FOLK: RosterRow = {
 // 185/65 R15; 1,200 kg. EST: ~1080 kg stripped, 62 / 38, the 6,500 limit, the ratios and the
 // 3.82 final drive, Cd 0.36, the springs.
 const SARB_900FOLK: RosterRow = {
-  id: 'sarb-900folk', name: 'Sarb 900 Folkrace', kind: 'folk900', cls: 'rx', sub: 'Folkrace',
+  id: 'sarb-900folk', name: 'Sarb 900 Folkrace', kind: 'folk900', cls: 'rx',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -223,7 +223,7 @@ const SARB_900FOLK: RosterRow = {
 // (120 mm longer than the 240's), tracks 1,470 / 1,460; 185/70 R14; 1,231-1,302 kg. EST: ~1160 kg
 // stripped, 52 / 48, the 6,000 limit, the M47's ratios and the 3.73 axle, Cd 0.40, the springs.
 const VOLVOH_740FOLK: RosterRow = {
-  id: 'volvoh-740folk', name: 'Volvoh 740 Folkrace', kind: 'folk740', cls: 'rx', sub: 'Folkrace',
+  id: 'volvoh-740folk', name: 'Volvoh 740 Folkrace', kind: 'folk740', cls: 'rx',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -253,7 +253,3 @@ const FOLKRACE: RosterRow[] = [...(FIX.folk240 ? [VOLVOH_240FOLK] : []),
 
 /** Car batch 4's rows (newcars.ts NEW_CARS takes them). */
 export const BATCH4_CARS: RosterRow[] = [...FIRST_HALF, ...S1600S, ...FOLKRACE];
-
-/** The RX types only batch 4's cars race in, for cars.ts CLASSES (none with their switches off). */
-export const RX_NEW_SUBS: string[] = [...(FIX.rxlite ? ['RX Lites'] : []),
-  ...(FIX.folk240 || FIX.folk900 || FIX.folk740 ? ['Folkrace'] : [])];

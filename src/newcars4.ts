@@ -2,8 +2,8 @@
 // the rally classes' padding - kit cars, Super 1600s, R2 / Rally4, R5 and the Group A and B
 // legends - each its real specs and its own crash parts, each behind its own switch until passed.
 // Rally cars: no traffic share. ONE CAR, MANY SPECS: none repeats a roster model (the 205 T16 and
-// the Escort Cosworth were dropped for that). The interim subclasses (until the new classes):
-// 1L, 2L, 2L+, Group B. Figures: tools/lib/realfigures.mjs; [E] in a comment is an estimate.
+// the Escort Cosworth were dropped for that); their classes are carclass.ts's. Figures:
+// tools/lib/realfigures.mjs; [E] in a comment is an estimate.
 import { FIX } from './core/fixes.ts';
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
@@ -18,7 +18,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // the class's typical) and the final drive for the kit car's ~175 km/h (tools/carstats.mjs).
 // MEASURED (tools/carstats.mjs): 174 km/h, 0-100 7.8 s.
 const SIXCENTO: RosterRow = {
-  id: 'sixcento-kit', name: 'Fyat Sixcento Kit', kind: 'sixcento', cls: 'rally', sub: '1L',
+  id: 'sixcento-kit', name: 'Fyat Sixcento Kit', kind: 'sixcento', cls: 'rally',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -45,7 +45,7 @@ const SIXCENTO: RosterRow = {
 // the final drive for ~180 km/h (tools/carstats.mjs).
 // MEASURED (tools/carstats.mjs): 179 km/h, 0-100 8.0 s.
 const SHARADE: RosterRow = {
-  id: 'sharade-gtti', name: 'Dyehatsu Sharade GTti', kind: 'sharade', cls: 'rally', sub: '1L',
+  id: 'sharade-gtti', name: 'Dyehatsu Sharade GTti', kind: 'sharade', cls: 'rally',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 3,
   aids: { abs: false, tcs: false },
@@ -70,7 +70,7 @@ const SHARADE: RosterRow = {
 // R2's ~190 km/h (tools/carstats.mjs).
 // MEASURED (tools/carstats.mjs): 188 km/h, 0-100 6.5 s.
 const ADUMB: RosterRow = {
-  id: 'adumb-r2', name: 'Vaxhaul Adumb R2', kind: 'adumb', cls: 'rally', sub: '2L',
+  id: 'adumb-r2', name: 'Vaxhaul Adumb R2', kind: 'adumb', cls: 'rally',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -95,7 +95,7 @@ const ADUMB: RosterRow = {
 // Adam R2's) and the final drive for ~190 km/h (tools/carstats.mjs).
 // MEASURED (tools/carstats.mjs): 189 km/h, 0-100 5.8 s.
 const PUGOAT208: RosterRow = {
-  id: 'pugoat-208r4', name: 'Pugoat 208 Rally4', kind: 'pugoat208', cls: 'rally', sub: '2L',
+  id: 'pugoat-208r4', name: 'Pugoat 208 Rally4', kind: 'pugoat208', cls: 'rally',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 3,
   aids: { abs: false, tcs: false },
@@ -119,7 +119,7 @@ const PUGOAT208: RosterRow = {
 // class's typical) and the final drive for the S1600's ~195 km/h (tools/carstats.mjs).
 // MEASURED (tools/carstats.mjs): 194 km/h, 0-100 6.2 s.
 const SWIFF: RosterRow = {
-  id: 'swiff-s1600', name: 'Suzooki Swiff S1600', kind: 'swiff', cls: 'rally', sub: '2L',
+  id: 'swiff-s1600', name: 'Suzooki Swiff S1600', kind: 'swiff', cls: 'rally',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -145,7 +145,7 @@ const SWIFF: RosterRow = {
 // DERIVED (tools/carstats.mjs): the final drive 5.4 for the S1600 class's ~195 km/h - 199 km/h,
 // 0-100 6.3 s.
 const PUMAH: RosterRow = {
-  id: 'pumah-s1600', name: 'Fjord Pumah S1600', kind: 'pumah', cls: 'rally', sub: '2L',
+  id: 'pumah-s1600', name: 'Fjord Pumah S1600', kind: 'pumah', cls: 'rally',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -170,7 +170,7 @@ const PUMAH: RosterRow = {
 // DERIVED (tools/carstats.mjs): the final drive 4.3 for its published 240 km/h - 240 km/h, 0-100
 // 4.7 s.
 const MEGGARN: RosterRow = {
-  id: 'meggarn-maxi', name: 'Renolt Meggarn Maxi', kind: 'meggarn', cls: 'rally', sub: '2L',
+  id: 'meggarn-maxi', name: 'Renolt Meggarn Maxi', kind: 'meggarn', cls: 'rally',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -195,7 +195,7 @@ const MEGGARN: RosterRow = {
 // DERIVED (tools/carstats.mjs): the final drive 4.5 for the 2.0 kit cars' ~210 km/h - 212 km/h,
 // 0-100 5.0 s.
 const COUPAY: RosterRow = {
-  id: 'coupay-kit', name: 'Hiyundai Coupay Kit', kind: 'coupay', cls: 'rally', sub: '2L',
+  id: 'coupay-kit', name: 'Hiyundai Coupay Kit', kind: 'coupay', cls: 'rally',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.47, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -221,7 +221,7 @@ const COUPAY: RosterRow = {
 // a little rear-ward under power: EST).
 // DERIVED (tools/carstats.mjs): the final drive 4.1 for its ~200 km/h - 199 km/h, 0-100 3.9 s.
 const FLABIA: RosterRow = {
-  id: 'flabia-r5', name: 'Skode Flabia R5', kind: 'flabia', cls: 'rally', sub: '2L+',
+  id: 'flabia-r5', name: 'Skode Flabia R5', kind: 'flabia', cls: 'rally',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -247,7 +247,7 @@ const FLABIA: RosterRow = {
 // no aids. The drive 0.4 (the 40 / 60 split).
 // MEASURED (tools/carstats.mjs, its sourced ratios): 229 km/h, 0-100 3.6 s.
 const DELTA: RosterRow = {
-  id: 'delta-integrale', name: 'Lunchia Delta Intergrill', kind: 'delta', cls: 'rally', sub: '2L+',
+  id: 'delta-integrale', name: 'Lunchia Delta Intergrill', kind: 'delta', cls: 'rally',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -275,7 +275,7 @@ const DELTA: RosterRow = {
 // (the Wikipedia set, 2.417-0.704 on 5.25, gave 277 km/h here); DERIVED (tools/carstats.mjs):
 // the final drive 6.1 for that 175 - 177 km/h, 0-100 3.8 s.
 const L037: RosterRow = {
-  id: 'lunchia-037', name: 'Lunchia 037', kind: 'l037', cls: 'rally', sub: 'Group B',
+  id: 'lunchia-037', name: 'Lunchia 037', kind: 'l037', cls: 'rally',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },

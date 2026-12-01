@@ -19,7 +19,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // 6,500 limit (at most the peak's rpm / 0.88), the area (1.72 m^2: set toward its 115 km/h - the
 // derived 2.01 held it to 102 on its sourced gearing), the soft springs.
 const TWOCV: RosterRow = {
-  id: 'citrone-2cv', name: 'Citrone Too-See-Vee', kind: 'twocv', cls: 'road', sub: 'Hatch',
+  id: 'citrone-2cv', name: 'Citrone Too-See-Vee', kind: 'twocv', cls: 'road',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.6, rideH: 0.2, cyl: 2,
   aids: { abs: false, tcs: false },
@@ -40,7 +40,7 @@ const TWOCV: RosterRow = {
 // 3,054 x 1,378, wheelbase 1,840; 135 R12; 105 km/h, 0-100 48 s (weak). EST: the ratios (the
 // 500 / 126 box, unverified), the track (the BIS's 1.15), 40 / 60, the 5,100 limit, Cd 0.45.
 const FYAT126: RosterRow = {
-  id: 'fyat-126', name: 'Fyat 126', kind: 'fyat126', cls: 'road', sub: 'Hatch',
+  id: 'fyat-126', name: 'Fyat 126', kind: 'fyat126', cls: 'road',
   rimIn: 12,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.15, cyl: 2,
   aids: { abs: false, tcs: false },
@@ -60,7 +60,7 @@ const FYAT126: RosterRow = {
 // 1.103, final 4.33; 615 kg; 3,555 x 1,505, wheelbase 2,020, tracks 1,206 / 1,255; 145/80 SR13;
 // 100 km/h. EST: 60 / 40, the 4,700 limit, Cd 0.45, 0-100 ~35 s; the two-tone roof.
 const TRABUNT: RosterRow = {
-  id: 'trabunt-601', name: 'Trabunt 601', kind: 'trabunt', cls: 'road', sub: 'Hatch',
+  id: 'trabunt-601', name: 'Trabunt 601', kind: 'trabunt', cls: 'road',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.17, cyl: 2,
   aids: { abs: false, tcs: false },
@@ -81,7 +81,7 @@ const TRABUNT: RosterRow = {
 // tracks 1,395 / 1,411; 165/60 R14; 167 km/h, 0-100 14.1 s. EST: 62 / 38, the 6,000 limit, the
 // ratios (a placeholder 0.76 top and 4.06 final, unverified), Cd 0.35, ABS (optional: off).
 const KAR: RosterRow = {
-  id: 'fjord-kar', name: 'Fjord Kar', kind: 'kar', cls: 'road', sub: 'Hatch',
+  id: 'fjord-kar', name: 'Fjord Kar', kind: 'kar', cls: 'road',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -102,7 +102,7 @@ const KAR: RosterRow = {
 // 2,450, tracks 1,460 / 1,445; 185/55 R15; ABS; 170 km/h, 0-100 12.0 s. EST: 61 / 39, the 6,200
 // limit, the ratios and final drive (none found), Cd 0.33.
 const JASS: RosterRow = {
-  id: 'honder-jass', name: 'Honder Jass', kind: 'jass', cls: 'road', sub: 'Hatch',
+  id: 'honder-jass', name: 'Honder Jass', kind: 'jass', cls: 'road',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.56, rideH: 0.15, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -123,7 +123,7 @@ const JASS: RosterRow = {
 // tracks 1,480 / 1,469; 185/65 R15; Cd 0.36; ABS; 161 km/h, 0-100 13.0 s. EST: 62 / 38, the 6,000
 // limit.
 const SANDYRO: RosterRow = {
-  id: 'darcia-sandyro', name: 'Darcia Sandyro', kind: 'sandyro', cls: 'road', sub: 'Hatch',
+  id: 'darcia-sandyro', name: 'Darcia Sandyro', kind: 'sandyro', cls: 'road',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.16, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -145,7 +145,7 @@ const SANDYRO: RosterRow = {
 // 205/55 R16 (the UK 1.6's), 61 / 39, the 6,800 limit, stability control (standard on most UK
 // trims: on).
 const KIYASEED: RosterRow = {
-  id: 'kiya-seed', name: 'Kiya Seed', kind: 'kiyaseed', cls: 'road', sub: 'Hatch',
+  id: 'kiya-seed', name: 'Kiya Seed', kind: 'kiyaseed', cls: 'road',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.15, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -165,7 +165,7 @@ const KIYASEED: RosterRow = {
 // 2,640, tracks 1,530 / 1,515; 205/55 R16; Cd 0.34; ABS; 182 km/h, 0-100 11.0 s. EST: the
 // ratios and final drive (none found for the manual), 61 / 39, the 6,500 limit.
 const MADZAFREE: RosterRow = {
-  id: 'madza-free', name: 'Madza Free', kind: 'madzafree', cls: 'road', sub: 'Hatch',
+  id: 'madza-free', name: 'Madza Free', kind: 'madzafree', cls: 'road',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.15, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -188,7 +188,7 @@ const MADZAFREE: RosterRow = {
 // (at most the peak's rpm / 0.88), Cd 0.38; no ABS (the BA option's).
 const CAPUCHINO: RosterRow = {
   id: 'suzooki-capuchino', name: 'Suzooki Capuchino', kind: 'capuchino', cls: 'road',
-  sub: 'Sports', rimIn: 14,   // its real rim, inches (what tyres fit)
+  rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.13, cyl: 3,
   aids: { abs: false, tcs: false },
   mass: 725, lf: 1.03, lr: 1.03, len: 3.295, wid: 1.395, trackWidth: 1.205,
@@ -209,7 +209,7 @@ const CAPUCHINO: RosterRow = {
 // wheelbase 2,280, tracks 1,210; 155/65 R13 front, 165/60 R14 rear; limited to 135 km/h; 0-100
 // 13.3 s (weak). EST: 43 / 57, the 8,500 limit, Cd 0.38, no ABS.
 const BEET: RosterRow = {
-  id: 'honder-beet', name: 'Honder Beet', kind: 'beet', cls: 'road', sub: 'Sports',
+  id: 'honder-beet', name: 'Honder Beet', kind: 'beet', cls: 'road',
   rimIn: 14,   // its real rim, inches (what tyres fit; 13 at the front)
   cg: 0.45, rideH: 0.13, cyl: 3,
   aids: { abs: false, tcs: false },
@@ -232,7 +232,7 @@ const BEET: RosterRow = {
 // Active Top closed. EST: the power's 6,400, the 7,200 limit, the ratios and final drive (none
 // found), 63 / 37, Cd 0.38. (The 2007-10 1.3 is a 1.3: not a kei car.)
 const COPENN: RosterRow = {
-  id: 'dyehatsu-copenn', name: 'Dyehatsu Copenn', kind: 'copenn', cls: 'road', sub: 'Sports',
+  id: 'dyehatsu-copenn', name: 'Dyehatsu Copenn', kind: 'copenn', cls: 'road',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.47, rideH: 0.11, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -254,7 +254,7 @@ const COPENN: RosterRow = {
 // end); 3,665 x 1,600, wheelbase 2,250, tracks 1,355 / 1,365, 190 mm clearance; 205/70 R15; ABS;
 // 140 km/h, 0-100 14.1 s. EST: 52 / 48, the 6,500 limit, Cd 0.50.
 const JIMMINY: RosterRow = {
-  id: 'suzooki-jimminy', name: 'Suzooki Jimminy', kind: 'jimminy', cls: 'offroad', sub: '4x4',
+  id: 'suzooki-jimminy', name: 'Suzooki Jimminy', kind: 'jimminy', cls: 'offroad',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.62, rideH: 0.19, cyl: 4,
   aids: { abs: true, tcs: false },

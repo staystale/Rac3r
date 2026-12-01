@@ -165,13 +165,14 @@ export function pickerFamily(row: RosterRow): string {
 }
 
 /**
- * The type the garage files a car under: its class's name, else (in no class) its roster sub.
+ * The type the garage files a car under: its class's name (none for a car in no class - there is
+ * none: tools/classcheck.mjs).
  * @param row the car
  * @returns the name
  */
 export function pickerType(row: RosterRow): string {
   const carClass = carClassOf(row.id);
-  return carClass ? classLabel(carClass) : row.sub;
+  return carClass ? classLabel(carClass) : '';
 }
 
 /**

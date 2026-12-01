@@ -7,7 +7,7 @@
 // node tools/newcarstart.mjs <spec.json>       node tools/newcarstart.mjs --template (an example)
 // The spec (every field but id, name, like and real optional - a field left out is COPIED):
 //   id, name (the parody), like (the nearest roster car), real (the real car, year, gearbox),
-//   cls, sub, kind, mass (kg), drive ('FWD' | 'RWD' | '4WD' or the front share 0..1),
+//   cls, kind, mass (kg), drive ('FWD' | 'RWD' | '4WD' or the front share 0..1),
 //   engine { idle, low, nm, nmFrom, nmTo, kw, kwAt, redline } (src/realcars.ts realCurve),
 //   gears [ratios], finalDrive, tyre [width mm, aspect %, rim in], drag [Cd, frontal area m^2],
 //   size { len, wid, wheelbase, frontShare (of the weight), trackWidth } in real metres,
@@ -19,7 +19,7 @@ import { realScale } from '../src/carreal.ts';
 
 const TEMPLATE = {
   id: 'gt86-rwd', name: 'PARODY NAME (NOTES.md register first)', like: 'hatch-rwd', real: 'Toyota GT86 (2012, 6MT)',
-  cls: 'road', sub: 'Sports', mass: 1230, drive: 'RWD',
+  cls: 'road', mass: 1230, drive: 'RWD',
   engine: { idle: 800, low: 0.6, nm: 205, nmFrom: 6400, nmTo: 6600, kw: 147, kwAt: 7000,
     redline: 7400 },
   gears: [3.626, 2.188, 1.541, 1.213, 1.0, 0.767], finalDrive: 4.1, tyre: [215, 45, 17],
@@ -60,7 +60,7 @@ const real = (key, value, text = sourceOf(value)) => fields.set(key, [value, tex
 for (const key of Object.keys(like)) copied(key);
 real('id', want.id);
 real('name', want.name);
-for (const key of ['cls', 'sub', 'kind', 'mass']) if (want[key] !== undefined) real(key, want[key]);
+for (const key of ['cls', 'kind', 'mass']) if (want[key] !== undefined) real(key, want[key]);
 if (want.drive !== undefined) {
   const share = { FWD: 1, RWD: 0, '4WD': 0.5 }[want.drive] ?? Number(want.drive);
   real('drive', share);

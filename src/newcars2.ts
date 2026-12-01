@@ -15,7 +15,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // CG, the tyres' grip and stiffness (everyday tyres), the springs; no stability control. MEASURED
 // (tools/carstats.mjs, the PC): 166 km/h, 0-100 13.6 s.
 const FIESTER: RosterRow = {
-  id: 'fiester-mk7', name: 'Fjord Fiester', kind: 'fiester7', cls: 'road', sub: 'Hatch',
+  id: 'fiester-mk7', name: 'Fjord Fiester', kind: 'fiester7', cls: 'road',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -40,7 +40,7 @@ const FIESTER: RosterRow = {
 // Cd 0.29 x 1.94 m^2 (set to reach its 171), 62 / 38, the CG, the tyres, the springs; no stability
 // control. MEASURED (tools/carstats.mjs): 171 km/h, 0-100 12.8 s (the real 12.0: 7 % slow).
 const COARSA: RosterRow = {
-  id: 'coarsa-c', name: 'Vaxhaul Coarsa', kind: 'coarsa', cls: 'road', sub: 'Hatch',
+  id: 'coarsa-c', name: 'Vaxhaul Coarsa', kind: 'coarsa', cls: 'road',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -64,7 +64,7 @@ const COARSA: RosterRow = {
 // final drive, 175/70 R14 (the S's), Cd 0.28 x 1.95 m^2 (set to reach its 157), 62 / 38, the CG,
 // the tyres, the springs; no stability control. MEASURED (carstats): 156 km/h, 0-100 15.8 s.
 const POLLO: RosterRow = {
-  id: 'pollo-6r', name: 'Folksvagon Pollo', kind: 'pollo', cls: 'road', sub: 'Hatch',
+  id: 'pollo-6r', name: 'Folksvagon Pollo', kind: 'pollo', cls: 'road',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 3,
   aids: { abs: true, tcs: false },
@@ -88,7 +88,7 @@ const POLLO: RosterRow = {
 // 188), 60 / 40, the CG, the tyres, the springs; ESP not fitted to the base cars (none). MEASURED
 // (tools/carstats.mjs): 187 km/h, 0-100 11.6 s.
 const ASHTRAY: RosterRow = {
-  id: 'ashtray-j', name: 'Vaxhaul Ashtray', kind: 'ashtray', cls: 'road', sub: 'Hatch',
+  id: 'ashtray-j', name: 'Vaxhaul Ashtray', kind: 'ashtray', cls: 'road',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -113,7 +113,7 @@ const ASHTRAY: RosterRow = {
 // 0.29 x 2.24 m^2 (set to reach its 182), 60 / 40, the CG and ride height (a crossover's), the
 // tyres, the springs; ESP fitted. MEASURED (tools/carstats.mjs): 182 km/h, 0-100 11.6 s.
 const CASHCOW: RosterRow = {
-  id: 'cashcow-j11', name: 'Nissun Cashcow', kind: 'cashcow', cls: 'road', sub: 'SUV',
+  id: 'cashcow-j11', name: 'Nissun Cashcow', kind: 'cashcow', cls: 'road',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.62, rideH: 0.18, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -136,7 +136,7 @@ const CASHCOW: RosterRow = {
 // drive, 175/65 R14, Cd 0.31 x 2.1 m^2, 62 / 38, the CG, the tyres, the springs; no stability
 // control. MEASURED (tools/carstats.mjs): 156 km/h, 0-100 15.3 s.
 const YAWRIS: RosterRow = {
-  id: 'yawris-xp90', name: 'Toyoter Yawris', kind: 'yawris', cls: 'road', sub: 'Hatch',
+  id: 'yawris-xp90', name: 'Toyoter Yawris', kind: 'yawris', cls: 'road',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.14, cyl: 3,
   aids: { abs: true, tcs: false },
@@ -161,7 +161,7 @@ const YAWRIS: RosterRow = {
 // 165), 63 / 37, the CG, the tyres, the springs; ABS, no stability control. MEASURED: 163
 // km/h, 0-100 14.1 s (auto-data's 15.4; Parkers' 0-60 mph 13.6-14.9 s = ~14.3-15.6 s to 100).
 const PUGOAT106: RosterRow = {
-  id: 'pugoat-106', name: 'Pugoat 106', kind: 'pugoat106', cls: 'road', sub: 'Hatch',
+  id: 'pugoat-106', name: 'Pugoat 106', kind: 'pugoat106', cls: 'road',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -184,7 +184,7 @@ const PUGOAT106: RosterRow = {
 // and final drive, 225/60 R17, Cd 0.33 x 2.55 m^2, 60 / 40, the CG and ride height (an SUV's), the
 // tyres, the springs; ESP fitted. MEASURED (tools/carstats.mjs): 181 km/h, 0-100 11.6 s.
 const SPORTSAGE: RosterRow = {
-  id: 'sportsage-ql', name: 'Kiya Sportsage', kind: 'sportsage', cls: 'road', sub: 'SUV',
+  id: 'sportsage-ql', name: 'Kiya Sportsage', kind: 'sportsage', cls: 'road',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.63, rideH: 0.19, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -208,7 +208,7 @@ const SPORTSAGE: RosterRow = {
 // tyres, the springs; ESP fitted. MEASURED (tools/carstats.mjs): 196 km/h, 0-100 9.7 s - 10 %
 // QUICK of its 10.8 whatever the low end's shape (the model's diesel has no turbo lag: reported).
 const OCTAYEVIA: RosterRow = {
-  id: 'octayevia-mk3', name: 'Skode Octayevia', kind: 'octayevia', cls: 'road', sub: 'Estate',
+  id: 'octayevia-mk3', name: 'Skode Octayevia', kind: 'octayevia', cls: 'road',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -234,7 +234,7 @@ const OCTAYEVIA: RosterRow = {
 // the 2nd, 3rd and 5th ratios, Cd 0.34 x 4.6 m^2 (set to reach the sources' 145-151), an empty
 // van's 57 / 43, its CG, the springs. MEASURED (tools/carstats.mjs): 145 km/h, 0-100 16.9 s.
 const SPRINTAH: RosterRow = {
-  id: 'sprintah-w906', name: 'Mershady Sprintah', kind: 'sprintah', cls: 'road', sub: 'Van',
+  id: 'sprintah-w906', name: 'Mershady Sprintah', kind: 'sprintah', cls: 'road',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.85, rideH: 0.18, cyl: 4,
   aids: { abs: true, tcs: true },

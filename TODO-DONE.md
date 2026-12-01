@@ -25,9 +25,11 @@ tyre on gravel / dirt keeps LOOSE_SPIN_SHARE 0.9 of its peak), ?wallshoulder (ai
 ai/wallShoulder.ts: the highway racers' near side as options), ?pitpick (world/pitpick.ts,
 ai/driverPitPick.ts, game/pitstop.ts: no fixed box - the grid slot's box and _pitBox gone) and
 ?classes2 (carclass.ts: VS AI deals only from your class, the garage files and labels by it - the
-old subclass pool and the plain upper-case types gone). NOT DONE with it: the classes record's
-"ON PASS: the rows' sub and CLASSES' subs go" (111 roster rows, cars.ts / newcars CLASSES, three
-tools) - a question for the owner. ?wornbrake (the AI braking for the worn patches) stays HELD on
+old subclass pool and the plain upper-case types gone). Then, as the classes record said ("ON
+PASS: the rows' sub and CLASSES' subs go"; foreman 12-01: yes): every roster row's sub (101 rows),
+CLASSES' subs (and batch 4's RX types) and the garage's fallback to a row's sub deleted - the table
+is the one class system (classcheck --grid unchanged: 0 outside, every car in one class; simhash and
+worldhash SAME). ?wornbrake (the AI braking for the worn patches) stays HELD on
 its branch. The records, as they were:
 - THE RWD CLIMBS (owner 11-30, the diagnosis's fixes 1-3, each its own switch; fix 4 dropped, the
   run-up later only if still needed; Shelsley and Spikes Peak left as they are). ?gravelwear (worn

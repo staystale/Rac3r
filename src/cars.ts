@@ -14,7 +14,7 @@ import { PAINT_STOCK, rimColour } from './carpaint.ts';
 import { F1_AERO } from './carreal.ts';
 import type { Mark, Spray } from './world/types.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
-import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS, RX_NEW_SUBS } from './newcars.ts';
+import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
 export const GRAVITY = 9.81;
 
 // mods — THE ONLY SEAM between the game layer and the physics (CLAUDE.md rule 6). Every entry
@@ -52,7 +52,7 @@ export interface Tyre {
 
 // One ROSTER entry: the fields every car states, and the optional ones only some cars state.
 export interface RosterRow {
-  id: string; name: string; kind: string; cls: string; sub: string;
+  id: string; name: string; kind: string; cls: string;
   cg: number; rideH: number; aids?: { abs: boolean; tcs: boolean };
   mass: number; lf: number; lr: number; len: number; wid: number;
   drive: number; brakeBiasF: number; caF: number; caR: number; mu: number;
@@ -177,19 +177,18 @@ const CURVE_DRIFT: Curve = [[1200, 344], [2500, 579], [3500, 724], [4500, 751], 
 const CURVE_F2: Curve = [[1500, 330], [3000, 429], [4500, 495], [6000, 547], [7000, 571],
   [8000, 552], [9000, 467]];
 
-// CLASSES (requirement: classes... subclasses for events; the car menu filters by class then
-// subclass; upgrading never changes a car's class; split agreed as proposed). Each ROSTER row
-// carries cls + sub; events will ask for a class (and maybe a subclass).
+// CLASSES (requirement: classes for events; upgrading never changes a car's class): the families.
+// Each ROSTER row carries its cls (its tyres, fuel and pit rules); the car classes within a family
+// (type and engine band) are carclass.ts CAR_CLASSES.
 export const CLASSES = [
-  { id: 'road', name: 'ROAD',
-    subs: ['Hatch', 'Saloon', 'Estate', 'Sports', 'Muscle', 'Van', 'Bus', 'SUV', 'Truck'] },
-  { id: 'rally', name: 'RALLY', subs: ['1L', '2L', '2L+', 'Group B'] },
-  { id: 'rx', name: 'RALLYCROSS', subs: ['Supercar', 'Super 1600', ...RX_NEW_SUBS] },
-  { id: 'stock', name: 'STOCK / GRASS', subs: ['Stock car', 'Grass track'] },
-  { id: 'oval', name: 'OVAL', subs: ['Naffcar'] },
-  { id: 'single', name: 'SINGLE-SEATER', subs: ['F1', 'F2', 'FE'] },
-  { id: 'drift', name: 'DRIFT', subs: ['Pro', 'Street'] },
-  { id: 'offroad', name: 'OFF-ROAD / ODD', subs: ['Odd', 'Trophy truck', '4x4'] }, ...NEW_CLASSES,
+  { id: 'road', name: 'ROAD' },
+  { id: 'rally', name: 'RALLY' },
+  { id: 'rx', name: 'RALLYCROSS' },
+  { id: 'stock', name: 'STOCK / GRASS' },
+  { id: 'oval', name: 'OVAL' },
+  { id: 'single', name: 'SINGLE-SEATER' },
+  { id: 'drift', name: 'DRIFT' },
+  { id: 'offroad', name: 'OFF-ROAD / ODD' }, ...NEW_CLASSES,
 ];
 export const classOf = (classId: string) => CLASSES.find((cls) => cls.id === classId);
 
@@ -397,7 +396,7 @@ export function applyLivery(carSpec: Spec, livery: {
 
 export const ROSTER: RosterRow[] = [
   {
-    id: 'hatch-fwd', name: 'Folksvagon Gulf GTEye', kind: 'hatch', cls: 'road', sub: 'Hatch',
+    id: 'hatch-fwd', name: 'Folksvagon Gulf GTEye', kind: 'hatch', cls: 'road',
     rimIn: 18,   // its real rim, inches (what tyres fit)
     // VW Golf GTI Mk7 (2013): 220 PS @ 4500-6200, 350 Nm @ 1500-4400, 1351 kg, 6MT (ratios EST),
     // 225/40 R18, Cd 0.32 x 2.19 m^2; 246 km/h
@@ -421,7 +420,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#4a8fd4', trim: '#2b5c8f', glass: '#8fb8d8',
   },
   {
-    id: 'hatch-rwd', name: 'BMV Em135Aye', kind: 'hatch', cls: 'road', sub: 'Hatch',
+    id: 'hatch-rwd', name: 'BMV Em135Aye', kind: 'hatch', cls: 'road',
     rimIn: 18,   // its real rim, inches (what tyres fit)
     // BMW M135i (F20, 2012): 320 hp @ 5800, 450 Nm @ 1300-4500, 1425 kg, 6MT (1st 4.11; rest
     // EST), 245/35 R18, Cd 0.33 x 2.2; 250 km/h (governed)
@@ -445,7 +444,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#e0603a', trim: '#9c3a1c', glass: '#cfa98f',
   },
   {
-    id: 'saloon-rwd', name: 'BMV 3 Serious', kind: 'saloon', cls: 'road', sub: 'Saloon',
+    id: 'saloon-rwd', name: 'BMV 3 Serious', kind: 'saloon', cls: 'road',
     rimIn: 17,   // its real rim, inches (what tyres fit)
     // BMW 330i (E46): 231 PS @ 5900, 300 Nm @ 3500, 1450 kg, Getrag 5MT, 3.07, 225/45 R17,
     // Cd 0.30 x 2.13; 250 km/h
@@ -465,7 +464,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#a9aeb6', trim: '#4a4f58', glass: '#8fa3b8', rim: '#d6d9df',
   },
   {
-    id: 'wrz-awd', name: 'Subaroo WRZ', kind: 'wrz', cls: 'rally', sub: '2L+',
+    id: 'wrz-awd', name: 'Subaroo WRZ', kind: 'wrz', cls: 'rally',
     rimIn: 17,   // its real rim, inches (what tyres fit)
     // Subaru Impreza WRX STI (GD, 2005): 206 kW @ 6400, 407 Nm @ 4000, 1495 kg, 6MT 3.636 2.375
     // 1.761 1.346 0.971 0.756, 3.90, 225/45 R17, Cd 0.35 x 2.1; 255 km/h
@@ -491,7 +490,7 @@ export const ROSTER: RosterRow[] = [
     aiK: 0.94,
   },
   {
-    id: 'estate-4x4', name: 'Volvoh V70 Arr', kind: 'estate', cls: 'road', sub: 'Estate',
+    id: 'estate-4x4', name: 'Volvoh V70 Arr', kind: 'estate', cls: 'road',
     rimIn: 18,   // its real rim, inches (what tyres fit)
     // Volvo V70 R (2004): 300 PS @ 5500, 400 Nm @ 1950-5250, 1665 kg, 6MT (EST), 235/40 R18,
     // Cd 0.33 x 2.3; 250 km/h
@@ -510,7 +509,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#4f6b52', trim: '#2f4433', glass: '#9fb8a4',
   },
   {
-    id: 'muscle-rwd', name: 'Chevvy Shovelle SS 454', kind: 'muscle', cls: 'road', sub: 'Muscle',
+    id: 'muscle-rwd', name: 'Chevvy Shovelle SS 454', kind: 'muscle', cls: 'road',
     rimIn: 14, stockTyre: 'polyglass',   // its rim; its own factory set
     // Chevrolet Chevelle SS 454 LS6 (1970): 450 hp gross (~360 net, what reaches the road) @ 5600,
     // 500 lb-ft (678 Nm) @ 3600, ~1730 kg, M22 4MT 2.20 1.64 1.28 1.00, 3.31, F70-14, Cd 0.50 x 2.2
@@ -531,7 +530,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#b3252f', trim: '#6e141b', glass: '#d0a0a4',
   },
   {
-    id: 'rally-4x4', name: 'Ordi Sport Kwattro S1', kind: 'rally', cls: 'rally', sub: 'Group B',
+    id: 'rally-4x4', name: 'Ordi Sport Kwattro S1', kind: 'rally', cls: 'rally',
     rimIn: 15,   // its real rim, inches (what tyres fit)
     // Audi Sport quattro S1 E2 (1985): ~350 kW (factory 470 hp) @ 8000, 590 Nm @ 5500, 1090 kg,
     // 6MT (EST, geared for the stages: ~235 km/h), Cd 0.40 x 2.0 with its wings
@@ -559,7 +558,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#2f6fd0', trim: '#12325f', glass: '#9fc0e4',
   },
   {
-    id: 'track-rwd', name: 'Formula Won', kind: 'track', cls: 'single', sub: 'F1',
+    id: 'track-rwd', name: 'Formula Won', kind: 'track', cls: 'single',
     rimIn: 18,   // its real rim, inches (what tyres fit)
     // a Formula 1 car (2022 rules): ~1000 hp with the hybrid (746 kW) @ 11500, 798 kg with the
     // driver, 8-speed (EST), 18-inch tyres (0.36 m), Cd A ~1.1 m^2; ~340 km/h
@@ -584,7 +583,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#e9e9ee', trim: '#3a3a44', glass: '#9aa0ae',
   },
   {
-    id: 'naffcar', name: 'Naffcar V8', kind: 'muscle', cls: 'oval', sub: 'Naffcar',
+    id: 'naffcar', name: 'Naffcar V8', kind: 'muscle', cls: 'oval',
     rimIn: 18,   // its real rim, inches (what tyres fit)
     // a NASCAR Cup car (Next Gen): 670 hp (500 kW) @ 9000, ~610 Nm, 1542 kg, 5-speed sequential
     // (EST), 18-inch, Cd A ~0.9 m^2; ~320 km/h unrestricted
@@ -606,7 +605,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#f2a900', trim: '#111111', glass: '#555555',
   },
   {
-    id: 'tractor', name: 'JCBee Fastrack 8330', kind: 'tractor', cls: 'offroad', sub: 'Odd',
+    id: 'tractor', name: 'JCBee Fastrack 8330', kind: 'tractor', cls: 'offroad',
     rimIn: 30,   // its real rim, inches (what tyres fit)
     stockTyre: 'ag-lug',   // its own factory set, the lugged FIRESTONED Field Lugger
     // JCB Fastrac 8330: 348 hp (260 kW) @ 2100, 1440 Nm @ 1500, ~11 400 kg, 70 km/h, 600/70 R30
@@ -630,7 +629,7 @@ export const ROSTER: RosterRow[] = [
   // ---------------- NEW CARS (requirement: an old classic Mini, a Lamborghini, and yeah fill those
   // classes)
   {
-    id: 'mini-fwd', name: 'Minnie Cooped S', kind: 'mini', cls: 'road', sub: 'Hatch',
+    id: 'mini-fwd', name: 'Minnie Cooped S', kind: 'mini', cls: 'road',
     rimIn: 10,   // its real rim, inches (what tyres fit)
     // Mini Cooper S 1275 (Mk1): 76 hp @ 5800, 107 Nm @ 3000, ~650 kg, 4MT 3.33 2.09 1.35 1.00,
     // 3.44, 145/80 R10, Cd 0.48 x 1.6; 156 km/h
@@ -651,7 +650,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#1f4d2e', trim: '#f0f0ea', glass: '#9fb8a4', rim: '#c9ccd4',
   },
   {
-    id: 'lambo-awd', name: 'Lamburghini Hurrikan', kind: 'lambo', cls: 'road', sub: 'Sports',
+    id: 'lambo-awd', name: 'Lamburghini Hurrikan', kind: 'lambo', cls: 'road',
     rimIn: 20,   // its real rim, inches (what tyres fit)
     // Lamborghini Huracan LP 610-4: 610 PS @ 8250, 560 Nm @ 6500, 1553 kg, 7DCT 3.133 2.083 1.575
     // 1.244 0.979 0.788 0.677, 4.89, 305/30 R20, Cd 0.39 x 1.95; 325 km/h
@@ -671,7 +670,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#9bc53d', trim: '#16181d', glass: '#2a2f38', rim: '#16181d',   // verde, black wheels
   },
   {
-    id: 'mikra-r1', name: 'Nissun Mikra R1', kind: 'mikra', cls: 'rally', sub: '1L',
+    id: 'mikra-r1', name: 'Nissun Mikra R1', kind: 'mikra', cls: 'rally',
     rimIn: 15,   // its real rim, inches (what tyres fit)
     cg: 0.52, rideH: 0.18,
     aids: { abs: false, tcs: false },
@@ -685,7 +684,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#f0f0ea', trim: '#c8342a', glass: '#9fb0c4',
   },
   {
-    id: 'kit-2l', name: 'Pugoat 306 Maxxi', kind: 'kit', cls: 'rally', sub: '2L',
+    id: 'kit-2l', name: 'Pugoat 306 Maxxi', kind: 'kit', cls: 'rally',
     rimIn: 15,   // its real rim, inches (what tyres fit)
     // Peugeot 306 Maxi (F2 kit car, 1996): 960 kg
     cg: 0.5, rideH: 0.17,
@@ -701,7 +700,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#f0f0ea', trim: '#1d3f9a', glass: '#9fb0c4',
   },
   {
-    id: 'rx-super', name: 'Fjord Fiester RX', kind: 'rxcar', cls: 'rx', sub: 'Supercar',
+    id: 'rx-super', name: 'Fjord Fiester RX', kind: 'rxcar', cls: 'rx',
     rimIn: 17,   // its real rim, inches (what tyres fit)
     // Ford Fiesta RX (World RX supercar): 600 hp, 900 Nm, 1300 kg
     cg: 0.5, rideH: 0.2,
@@ -718,7 +717,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#e0603a', trim: '#16181d', glass: '#2a2f38',
   },
   {
-    id: 'banger-f2', name: 'BriSKA F2 Stocker', kind: 'banger', cls: 'stock', sub: 'Stock car',
+    id: 'banger-f2', name: 'BriSKA F2 Stocker', kind: 'banger', cls: 'stock',
     rimIn: 13,   // its real rim, inches (what tyres fit)
     cg: 0.5, rideH: 0.14,
     aids: { abs: false, tcs: false },
@@ -732,7 +731,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#c8342a', trim: '#f2a900', glass: '#2a2f38',
   },
   {
-    id: 'grass-special', name: 'Autograss Special', kind: 'grass', cls: 'stock', sub: 'Grass track',
+    id: 'grass-special', name: 'Autograss Special', kind: 'grass', cls: 'stock',
     rimIn: 13,   // its real rim, inches (what tyres fit)
     cg: 0.42, rideH: 0.2,
     aids: { abs: false, tcs: false },
@@ -747,7 +746,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#f2a900', trim: '#16181d', glass: '#2a2f38',
   },
   {
-    id: 'drift-s13', name: 'Nissun Sylvya S13 D', kind: 'drift', cls: 'drift', sub: 'Pro',
+    id: 'drift-s13', name: 'Nissun Sylvya S13 D', kind: 'drift', cls: 'drift',
     rimIn: 17,   // its real rim, inches (what tyres fit)
     cg: 0.5, rideH: 0.11, steerMax: 0.85,
     aids: { abs: false, tcs: false },
@@ -761,7 +760,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#f0f0ea', trim: '#e86fa8', glass: '#2a2f38', rim: '#c9a227',
   },
   {
-    id: 'f2-rwd', name: 'Formula Too', kind: 'track', cls: 'single', sub: 'F2',
+    id: 'f2-rwd', name: 'Formula Too', kind: 'track', cls: 'single',
     rimIn: 18,   // its real rim, inches (what tyres fit)
     // Dallara F2 (2018): 620 hp @ 8750, 755 kg with the driver, final drive EST, Cd A ~0.95 m^2;
     // ~335 km/h

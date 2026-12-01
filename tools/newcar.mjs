@@ -124,7 +124,7 @@ td,th{border:1px solid #444;padding:3px 8px;text-align:left}pre{background:#111;
 white-space:pre-wrap;font-size:12px}.bad{color:#ff7b6b}.good{color:#8fd88f}
 figure{display:inline-block;margin:6px;vertical-align:top}figure img{max-height:420px;
 border:1px solid #444}figcaption{font-size:12px;color:#aaa}</style>
-<h1>${row.name} <small>(${CAR}, ${row.cls} / ${row.sub})</small></h1>
+<h1>${row.name} <small>(${CAR}, ${row.cls})</small></h1>
 <div>Real car: ${escape(numbers.real.real || '')}${numbers.real.note
   ? ` - ${escape(numbers.real.note)}` : ''}. ${failed.length
   ? `<span class="bad">${failed.length} step(s) failed: ${failed.map((step) => step.name)
