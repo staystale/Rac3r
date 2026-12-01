@@ -57,6 +57,11 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 2. BEING BUILT
 
+- RUST BY QUALITY AND THE PAINT LOCK (owner 12-01): ?rustgrade (with ?upgradelooks) - QUALITY 1
+  almost all rust, 2 heavy patches, 3 spots and a dent, 4 faded; ?paintlock - the garage's PAINT
+  opens at QUALITY 5+ and BODY 3+ (the car's current levels, TEST too), greyed with what it needs
+  below (docs/specs/upgrades.md "Visible upgrades"). Phone test. Open: RIMS stays open (only PAINT
+  locks); a livery painted before a downgrade stays on the car.
 - UPGRADE PRICES IN TEST (owner 12-01: start around £220, up to 10-20k, scaled by the car's
   real-world cost): ?upgradeprice - the upgrade screen's level line shows the price in gold,
   "LEVEL n · £X · FREE IN TEST" (docs/specs/upgrades.md "Prices"; upgradeprice.ts). Phone test.

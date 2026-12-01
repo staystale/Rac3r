@@ -7,7 +7,7 @@ import { COL } from "../world/colours.ts";
 import type { CarSprite, RenderCarSpec } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { shadeSprite } from './carshade.ts';
-import { paintUpgradeParts, fadedPaint } from './upgradeparts.ts';
+import { paintUpgradeParts, fadedSpec } from './upgradeparts.ts';
 import { hasLook } from '../upgradelooks.ts';
 
 // A sprite per car, GENERATED on an integer grid in the reference style
@@ -662,8 +662,7 @@ function paintPolice(spr: SpriteCtx): void {
  */
 function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
   // (QUALITY's worn look: the paint faded - upgradelooks.ts)
-  const spec = hasLook(shownSpec, ',faded,') ? { ...shownSpec, paint: fadedPaint(shownSpec.paint) }
-    : shownSpec;
+  const spec = hasLook(shownSpec, ',faded,') ? fadedSpec(shownSpec) : shownSpec;
   // (the redrawn bodies paint their own lamps; a bare one has no closed shell; a wide
   // one is drawn on a sprite as wide as its wheel track - the F1 car's front wing)
   const look = LOOKS.get(String(spec.id).split('#')[0]);

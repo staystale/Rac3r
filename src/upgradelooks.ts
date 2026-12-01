@@ -5,6 +5,7 @@
 // list (',cage,flares,') so a per-frame check is a plain includes, no allocation; the painters are
 // render/upgradeparts.ts (the sprite) and the shadow, brake glow, wheel and exhaust layers.
 import { engineKindOf, stockLevels, type CarLevels, type StatName } from './carlevels.ts';
+import { FIX } from './core/fixes.ts';
 
 /** One step of the ladder: the look a stat shows from a level. */
 interface LookStep { stat: StatName; level: number; look: string }
@@ -47,6 +48,17 @@ const WORN: { level: number; look: string }[] = [
   { level: 2, look: 'dent' },
   { level: 4, look: 'faded' },
 ];
+// ?rustgrade (owner 12-01: "when quality is low, like 1, the car is almost completely rusted ...
+// only quality affects how the car looks"): the worn looks graded by QUALITY alone - 1 almost all
+// rust (most panels, holes), 2 heavy patches over a big share, 3 rust spots and a dent, 4 faded
+// paint (under the rust too)
+const WORN_GRADED: { level: number; look: string }[] = [
+  { level: 1, look: 'rustall' },
+  { level: 2, look: 'rustheavy' },
+  { level: 3, look: 'rust' },
+  { level: 3, look: 'dent' },
+  { level: 4, look: 'faded' },
+];
 
 /**
  * A car's looks at its levels: each ladder step whose level is reached and above the car's
@@ -65,7 +77,7 @@ export function looksOf(carId: string, levels: CarLevels | null): string {
       looks.push(isScoop ? 'scoop' : step.look);
     }
   }
-  for (const worn of WORN) {
+  for (const worn of FIX.rustgrade ? WORN_GRADED : WORN) {
     if (levels.quality <= worn.level) looks.push(worn.look);
   }
   return looks.length ? ',' + looks.join(',') + ',' : '';

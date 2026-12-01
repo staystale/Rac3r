@@ -725,6 +725,11 @@ the sprite key (carsprite.ts `pixelCar`). `render/upgradeparts.ts` paints them o
 it is drawn, placed from what it shows (`readBody`: each column's outer rows and its glass); the
 shadow (`shadowLook`), the brake glow (brakeglow.ts), the wheels' track (cars.ts) and the pops
 (enginesmoke.ts) read their own.
+?rustgrade (`upgradelooks.ts` `WORN_GRADED`, `render/upgradeparts.ts` `paintRustCover`): QUALITY's worn
+looks graded - 1 'rustall', 2 'rustheavy' (the paint in rust patches by a per-car cell noise, holes
+at 1), 3 spots and a dent, 4 faded (`fadedSpec`: the trim and third too). ?paintlock
+(`menu/paintlock.ts` `paintLockReason`, `PAINT_MIN_QUALITY` / `PAINT_MIN_BODY`): the garage's
+PAINT button (garage.ts `addPaintButton`) greyed with what it needs, from the car's current levels.
 ?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
 drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
 next launch is stock. A restart keeps them (owner 12-01).

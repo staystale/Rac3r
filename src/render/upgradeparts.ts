@@ -7,18 +7,31 @@
 import { SPRITE_PPM } from './shared.ts';
 import { GLASS, CHR, HEAD, type SpriteCtx } from './carsprite.ts';
 import { hasLook } from '../upgradelooks.ts';
+import { FIX } from '../core/fixes.ts';
 import type { RenderCarSpec } from './types.ts';
 
 const INK = '#16181d', MESH = '#3a3d45', GLASS_HI = '#3d4658';
 // a cage's tubes (pale grey steel), a tow strap (red webbing), rust (two browns)
 const TUBE = '#aeb4be', STRAP = '#d8262a', RUST = '#8a4b22', RUST_DARK = '#5e3417';
 const SHINE = 'rgba(255,255,255,0.45)';
+// ?rustgrade: rust's three browns and a hole's near black; the share of the paint rusted at QUALITY
+// 2 (heavy patches) and 1 (almost all), and of the rust eaten through to holes at 1
+const RUST_ORANGE = '#a65a2a', HOLE = '#1c140e';
+const RUST_HEAVY_SHARE = 0.4, RUST_ALL_SHARE = 0.8, HOLE_SHARE = 0.08;
+// px: a rust patch's grain (patches, not single dots)
+const RUST_CELL_PX = 3;
+// the colours rust leaves alone: the lamps (carsprite.ts HEAD, TAIL), the chrome (CHR), the black
+// trim and mesh - literals: carsprite.ts imports this file, so its constants are not set yet here
+const NOT_PAINT = ['#fff3c4', '#c8342a', '#c9ccd4', INK, MESH, '#14161b']
+  .map((hex) => parseInt(hex.slice(1), 16));
 // m: a wheel's radius when the spec has none (an arch's half length)
 const WHEEL_R_M = 0.3;
 
 /** The body as painted: each column's top and bottom painted row (-1: none) and its glass. */
 interface BodyMap {
   top: Int16Array; bottom: Int16Array; isGlass: (x: number, y: number) => boolean;
+  // a pixel's colour as painted, 0xrrggbb (-1: clear)
+  colourAt: (x: number, y: number) => number;
 }
 
 /**
@@ -44,7 +57,11 @@ function readBody(spr: SpriteCtx): BodyMap {
   }
   const isGlass = (x: number, y: number) => x >= 0 && x < len && y >= 0 && y < wid
     && glass[y * len + x] === 1;
-  return { top, bottom, isGlass };
+  const colourAt = (x: number, y: number) => {
+    const i = (y * len + x) * 4;
+    return rgba[i + 3] < 200 ? -1 : (rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2];
+  };
+  return { top, bottom, isGlass, colourAt };
 }
 
 /**
@@ -247,6 +264,52 @@ function paintChassisLooks(spr: SpriteCtx, body: BodyMap): void {
 }
 
 /**
+ * A cell's value for a car, 0..1, the same each time (rust patches placed by the car's id).
+ * @param seed the car's seed
+ * @param cellX the cell along
+ * @param cellY the cell across
+ * @returns the value
+ */
+function cellNoise(seed: number, cellX: number, cellY: number): number {
+  let hash = (seed * 374761393 + cellX * 668265263 + cellY * 2147483647) | 0;
+  hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
+  return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * A car's seed from its id (the base id: an AI's "id#n" rusts as its car).
+ * @param carId the id
+ * @returns the seed
+ */
+function carSeed(carId: string): number {
+  let seed = 7;
+  for (const char of String(carId).split('#')[0]) seed = (seed * 31 + char.charCodeAt(0)) % 997;
+  return seed;
+}
+
+/**
+ * ?rustgrade: QUALITY 2's heavy patches and 1's almost-all rust - the paint (never the glass, the
+ * lamps or the outline) rusted in patches over a share, a few eaten through to holes at 1.
+ * @param spr the painting context
+ * @param body the body map
+ * @param share the share of the paint rusted
+ * @param holes the share of the rust eaten through
+ */
+function paintRustCover(spr: SpriteCtx, body: BodyMap, share: number, holes: number): void {
+  const seed = carSeed(spr.spec.id), browns = [RUST, RUST_DARK, RUST_ORANGE];
+  for (let x = 1; x < spr.lengthPx - 1; x++) {
+    if (body.top[x] < 0) continue;
+    for (let y = body.top[x] + 1; y < body.bottom[x]; y++) {
+      if (body.isGlass(x, y) || NOT_PAINT.includes(body.colourAt(x, y))) continue;
+      const patch = cellNoise(seed, Math.floor(x / RUST_CELL_PX), Math.floor(y / RUST_CELL_PX));
+      if (patch >= share) continue;
+      const grain = cellNoise(seed + 1, x, y);
+      spr.block(x, y, 1, 1, grain < holes ? HOLE : browns[Math.floor(grain * browns.length)]);
+    }
+  }
+}
+
+/**
  * QUALITY's looks: rust spots along the sills and arches and a dent's crease (worn), a fresh
  * shine (the top levels). The spots are placed by the car's id, the same each time.
  * @param spr the painting context
@@ -254,9 +317,10 @@ function paintChassisLooks(spr: SpriteCtx, body: BodyMap): void {
  */
 function paintQualityLooks(spr: SpriteCtx, body: BodyMap): void {
   const { lengthPx: len, block, along, spec } = spr;
+  if (hasLook(spec, ',rustall,')) paintRustCover(spr, body, RUST_ALL_SHARE, HOLE_SHARE);
+  else if (hasLook(spec, ',rustheavy,')) paintRustCover(spr, body, RUST_HEAVY_SHARE, 0);
   if (hasLook(spec, ',rust,')) {
-    let seed = 7;
-    for (const char of String(spec.id).split('#')[0]) seed = (seed * 31 + char.charCodeAt(0)) % 997;
+    const seed = carSeed(spec.id);
     for (let i = 0; i < 6; i++) {
       const x = Math.round(len * (0.1 + 0.8 * (((seed * (i + 3)) % 89) / 89)));
       if (body.top[x] < 0) continue;
@@ -298,6 +362,16 @@ export function shadowLook(spec: RenderCarSpec): { offsetPx: number; alpha: numb
   return { offsetPx: 2 + Math.round((spec.rideH || 0.13) * 10) - (isLow ? 1 : 0),
     alpha: isLow ? 0.42 : 0.3 };
 }
+
+/**
+ * A car spec with its paint faded (QUALITY's worn look): the body; with ?rustgrade the second and
+ * third colours too (the roof and details), so the car fades as one.
+ * @param spec the spec
+ * @returns the faded copy
+ */
+export const fadedSpec = (spec: RenderCarSpec): RenderCarSpec => (FIX.rustgrade ? { ...spec,
+  paint: fadedPaint(spec.paint), trim: spec.trim && fadedPaint(spec.trim),
+  third: spec.third && fadedPaint(spec.third) } : { ...spec, paint: fadedPaint(spec.paint) });
 
 /**
  * A faded paint (QUALITY's worn look): the colour mixed a share toward a dull grey.

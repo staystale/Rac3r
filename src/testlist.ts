@@ -13,6 +13,26 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'rustgrade',
+    added: '2026-12-01',
+    name: 'Rust by QUALITY: 1 almost all rust, 2 heavy, 3 spots, 4 faded',
+    where: 'Test link + &upgradelooks=1&rustgrade=1: GARAGE, QUALITY, TRY 1 to 5, then drive',
+    try: 'QUALITY 1: the car almost all rust with dark holes; 2 big rust patches; 3 a few spots '
+      + 'and a dent; 4 faded paint, roof too; 5 and up clean; 9-10 a shine. BODY changes no rust.',
+    wrong: 'Rust on the glass or lamps, rust at QUALITY 5+, rust that moves between frames, or '
+      + 'two cars of the same model rusted differently.',
+  },
+  {
+    id: 'paintlock',
+    added: '2026-12-01',
+    name: 'PAINT unlocks at QUALITY 5 and BODY 3',
+    where: 'Test link + &paintlock=1: GARAGE, a car at QUALITY 4 or BODY 2 (TRY it)',
+    try: 'PAINT is greyed with what it needs (NEEDS QUALITY 5); TRY QUALITY 5 and it opens at '
+      + 'once. With &testreset=1, leaving the race locks it again if the stock is under.',
+    wrong: 'PAINT open below the levels, locked above them, a banner, or the lock lagging a '
+      + 'level change.',
+  },
+  {
     id: 'upgradeprice',
     added: '2026-12-01',
     name: 'Upgrade prices in the test garage: shown in gold, never charged',

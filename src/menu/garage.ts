@@ -1,4 +1,5 @@
 import { wearColour, setHealth } from '../physics/tyrewear.ts';
+import { paintLockReason } from './paintlock.ts';
 import { COL } from '../world/colours.ts';
 import {
   ROSTER, CLASSES, classOf, PALETTE, TYRES, TYRE_BRANDS, TYRE_SURFS, tyreOf, tyreFits,
@@ -102,6 +103,23 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
 }
 
 /**
+ * The garage's PAINT button: greyed with what it needs while the car's levels are under the
+ * paint lock's (?paintlock; menu/paintlock.ts), open once they are reached.
+ * @param menu the menu context
+ * @param buttonRow the garage's row of buttons
+ * @returns shows the lock for the car being viewed
+ */
+function addPaintButton(menu: Menu, buttonRow: HTMLElement): () => void {
+  const button = addButton(menu, buttonRow, 'PAINT', () => showPaintShop(menu));
+  return () => {
+    const carId = garageCarId(menu);
+    const reason = paintLockReason(carId, (menu.profile.levels || {})[carId]);
+    button.disabled = !!reason;
+    button.innerHTML = 'PAINT' + (reason ? `<span class="tag">${reason}</span>` : '');
+  };
+}
+
+/**
  * The garage's UPGRADES button: the car's levels, stat by stat (menu/upgrades.ts).
  * @param menu the menu context
  * @param buttonRow the garage's row of buttons
@@ -165,7 +183,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
-  addButton(menu, buttonRow, 'PAINT', () => showPaintShop(menu));
+  const showPaintLock = addPaintButton(menu, buttonRow);
   addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
   // (the rims beside the tyres - owner 11-07: "rims should be a choice next to tyres")
   addButton(menu, buttonRow, 'RIMS', () => showPaintShop(menu, true));
@@ -186,7 +204,13 @@ export function showGarage(menu: Menu, back?: () => void) {
     select.textContent = yours ? 'SELECTED ✓' : 'SELECT ✓';
     select.className = yours ? 'on' : 'go';
   };
-  showCarPicker(menu, pick, (car) => { showStats(); showSelect(); showTrailer(); return car; }, {
+  showCarPicker(menu, pick, (car) => {
+    showStats();
+    showSelect();
+    showTrailer();
+    showPaintLock();
+    return car;
+  }, {
     get: () => session.viewing, set: (carId) => { session.viewing = carId; } });
 }
 

@@ -155,4 +155,10 @@ export const FIX = {
   // often an upgrade has a visual result too"): the visible upgrades ladder on the car - the cage,
   // flares, wings, pipes, flaps, straps, the worn looks (upgradelooks.ts, render/upgradeparts.ts)
   upgradelooks: atLoad('upgradelooks'),
+  // ?rustgrade (owner 12-01, with ?upgradelooks: "when quality is low, like 1, the car is almost
+  // completely rusted"): the worn looks graded by QUALITY alone (upgradelooks.ts WORN_GRADED)
+  rustgrade: atLoad('rustgrade'),
+  // ?paintlock (owner 12-01: "something you have to upgrade to, but only a few times"): the
+  // garage's PAINT unlocks at QUALITY 5+ and BODY 3+, the car's current levels (menu/paintlock.ts)
+  paintlock: atLoad('paintlock'),
 };

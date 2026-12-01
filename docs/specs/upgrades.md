@@ -178,6 +178,17 @@ between a series' bottom and top limits (agreed).
 - DRIVETRAIN: 4 a front tow strap, 6 a rear one, 8 a sequential box's pop at each upshift, 9 a
   bigger one: a lift at revs pops most of the time.
 - QUALITY: 1-2 rust spots and a dent's crease, 3-4 faded paint; 9-10 a fresh shine.
+- RUST BY QUALITY ONLY (owner 12-01: "when quality is low, like 1, the car is almost completely
+  rusted ... only quality affects how the car looks"; ?rustgrade): 1 almost all rust (most of the
+  paint in rust patches, holes eaten through), 2 heavy rust patches over a big share, 3 rust spots
+  and a dent, 4 faded paint (the roof and details too; under the rust at 1-3), 5+ normal, 9-10 the
+  shine. BODY adds no rust.
+- PAINT LOCKED BEHIND QUALITY AND BODY (owner 12-01: "something you have to upgrade to, but only
+  a few times"; ?paintlock): the garage's PAINT opens at QUALITY 5+ and BODY 3+ (the owner's
+  ranges 4-5 and 3-4; one constant each, menu/paintlock.ts), read from the car's current levels -
+  in TEST mode too ("unlock as you upgrade in the menu, like the visuals do now"), so TRY opens it
+  at once and ?testreset's return to stock locks it again. Below them PAINT is greyed with what it
+  needs ("NEEDS QUALITY 5 · BODY 3"). No banner.
 - Not drawable at the game's scale (17.3 px/m): a quick-release wheel, the diff cover.
 
 ## Rally and RX cars are road cars plus levels

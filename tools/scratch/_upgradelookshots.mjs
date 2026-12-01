@@ -7,14 +7,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
 const [OUT = 'shots/upgradelooks', CARS = 'saxo-vtr,em3-e46,pugoat-106'] = process.argv.slice(2);
-const RALLY = ['saxo-kit', 'kit-2l'];
+const RALLY = process.env.LOOK_SETS === 'quality' ? [] : ['saxo-kit', 'kit-2l'];
 mkdirSync(OUT, { recursive: true });
 const server = await startServer();
 const browser = await launchBrowser();
 // the crop round the car, CSS px (shown at 2x on the sheet), and the raw sprite's scale
 const CROP = [150, 84], RAW_SCALE = 6;
 // the level sets shown, over the car's stock (null: its stock)
-const SETS = [
+const SETS = process.env.LOOK_SETS === 'quality' ? [1, 2, 3, 4, 5, 9].map((level) =>
+  [`QUALITY ${level}`, { quality: level }]) : [
   ['stock', null], ['BODY 4', { body: 4 }], ['BODY 6', { body: 6 }], ['BODY 8', { body: 8 }],
   ['ALL 10', { engine: 10, body: 10, suspension: 10, drivetrain: 10, quality: 10 }],
   ['WORN Q1', { quality: 1 }],
@@ -31,7 +32,7 @@ async function shootSize(width, height) {
   const page = await context.newPage(), errors = [], shots = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1`
-    + '&upgradelooks=1');
+    + '&upgradelooks=1' + (process.env.QUERY || ''));
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
   await page.waitForTimeout(2300);
   const [cropW, cropH] = CROP;
