@@ -39,6 +39,12 @@ const PINNACLE_FAMILIES = new Set(['single', 'proto', 'oval']);
 // the road types by cost: the work vehicles, and the costly ones
 const COMMERCIAL_TYPES = new Set(['Van', 'Bus', 'Truck', 'Tractor']);
 const PERFORMANCE_TYPES = new Set(['Muscle', 'Lightweight']);
+// cars whose class does not say their cost (owner 12-01): the Celica GT-Four, the AE86 and the
+// Escort RS2000 are hot / sports cars (the MX-5 beside the AE86 stays everyday: "they are cheap
+// in real life")
+const TIER_OF_CAR: Record<string, keyof typeof PRICE_TIERS> = {
+  'silica-st205': 'hot', 'truenoh-ae86': 'hot', 'escourt-rs2000': 'hot',
+};
 
 /**
  * A road car's tier by its type and band (carclass.ts): the old city cars bangers, the Sport
@@ -66,6 +72,8 @@ function roadTier(type: string, band: string): PriceTier {
  * @returns the tier
  */
 export function priceTier(carId: string): PriceTier {
+  const own = TIER_OF_CAR[String(carId).split('#')[0]];
+  if (own) return PRICE_TIERS[own];
   const carClass = carClassOf(carId);
   if (!carClass) return PRICE_TIERS.everyday;
   const { family, type, band } = carClass;

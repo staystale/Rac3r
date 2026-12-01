@@ -153,7 +153,10 @@ between a series' bottom and top limits (agreed).
   (the Sport bands, the 2.0-and-over hatches), performance x2 (the over-2.0 sports cars, SUVs and
   Sport saloons, muscle, the Seven), race x3 with BODY x1 (rally, RX, GT3, touring, drift, hill
   climb, the trophy truck: a race car's panels are cheap), supercar x3.5, pinnacle x8 (single
-  seaters, prototypes, the Naffcar).
+  seaters, prototypes, the Naffcar). By the car where its class does not say its cost (owner
+  12-01): the Celica GT-Four, the AE86 and the Escort RS2000 hot / sports (x1.5); the MX-5 stays
+  everyday ("they are cheap in real life"). Early Story money stays as it is ("you have to race to
+  win money").
 - TEST shows it, never charges it: the upgrade screen's level line reads "LEVEL n · £X · FREE IN
   TEST", the price in gold, the cost from the fitted level to the chosen one; a level at or below
   the fitted one shows none (a downgrade is free, no refund for now).
