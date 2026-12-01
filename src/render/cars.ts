@@ -28,6 +28,7 @@ import type {
 import { trackCanvas } from '../core/memorybudget.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
+import { roadTyreLook } from '../roadrows.ts';
 
 // an open-wheeler's suspension arms
 const WISHBONE = '#2a2d34', DRIVE_SHAFT = '#4a4f57', CV_JOINT = '#16181d';
@@ -111,7 +112,7 @@ export function drawnSpec<T extends RenderCarSpec>(spec: T): T {
  * @returns the length and width
  */
 export function tyreBox(spec: RenderCarSpec, rear: boolean) {
-  const base = String(spec.id).split('#')[0], real = TYRE_LOOK[base];
+  const base = String(spec.id).split('#')[0], real = roadTyreLook(base) || TYRE_LOOK[base];
   // (to the car's own scale: its length against the real car's - carreal.ts realScale)
   const ppm = SPRITE_PPM * realScale(base, spec.len);
   const tyre = real || TYRE_LOOK['hatch-fwd'];

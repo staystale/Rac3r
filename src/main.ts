@@ -277,7 +277,7 @@ addEventListener('keydown', start);
  */
 function garageSpec(carId: string, livery: Parameters<typeof applyLivery>[1]) {
   const spec = applyLivery(makeCar(carId).spec, livery);
-  if (FIX.upgradelooks) {
+  if (FIX.upgradelooks || FIX.roadversions) {
     spec.looks = looksOf(carId, levelsOf(carId, (shared.menu?.profile.levels || {})[carId]));
   }
   return spec;

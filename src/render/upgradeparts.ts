@@ -9,6 +9,7 @@ import { GLASS, CHR, HEAD, type SpriteCtx } from './carsprite.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { FIX } from '../core/fixes.ts';
 import type { RenderCarSpec } from './types.ts';
+import { ownRaceLooks } from '../roadversions.ts';
 
 const INK = '#16181d', MESH = '#3a3d45', GLASS_HI = '#3d4658';
 // a cage's tubes (pale grey steel), a tow strap (red webbing), rust (two browns)
@@ -344,6 +345,13 @@ function paintQualityLooks(spr: SpriteCtx, body: BodyMap): void {
  */
 export function paintUpgradeParts(spr: SpriteCtx): void {
   if (!spr.spec.looks) return;
+  // (?roadversions: the race parts a road version's own painter draws are left to it)
+  const own = ownRaceLooks(spr.spec.id);
+  if (own) {
+    const looks = spr.spec.looks.split(',')
+      .filter((look) => look && !own.includes(',' + look + ','));
+    spr.spec = { ...spr.spec, looks: looks.length ? ',' + looks.join(',') + ',' : '' };
+  }
   const body = readBody(spr);
   paintQualityLooks(spr, body);
   paintBodyLooks(spr, body);

@@ -8,6 +8,7 @@
 import type { RosterRow } from './cars.ts';
 import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
+import { roadOr } from './roadrows.ts';
 
 // an RX Supercar's six-speed sequential (Sadev), EST: no ratios published
 const RX_SIX = [2.6, 2.0, 1.62, 1.35, 1.15, 1.0];
@@ -251,5 +252,10 @@ const S1600S: RosterRow[] = [...(FIX.kalina ? [LARDER_KALINA] : []),
 const FOLKRACE: RosterRow[] = [...(FIX.folk240 ? [VOLVOH_240FOLK] : []),
   ...(FIX.folk900 ? [SARB_900FOLK] : []), ...(FIX.folk740 ? [VOLVOH_740FOLK] : [])];
 
-/** Car batch 4's rows (newcars.ts NEW_CARS takes them). */
-export const BATCH4_CARS: RosterRow[] = [...FIRST_HALF, ...S1600S, ...FOLKRACE];
+/** Batch 4's rally / RX rows, all of them (?roadversions: carlevels.ts anchors the road cars'
+ * climb). */
+export const BATCH4_RALLY: RosterRow[] = [ORDI_S1RX, CITRONE_DS3RX, VOLVOH_C30RX, CITRONE_C2S16,
+  LARDER_KALINA, FYAT_PUNTOS16, VOLVOH_240FOLK, SARB_900FOLK, VOLVOH_740FOLK];
+
+/** Car batch 4's rows (newcars.ts NEW_CARS takes them; ?roadversions: each its road version). */
+export const BATCH4_CARS: RosterRow[] = [...FIRST_HALF, ...S1600S, ...FOLKRACE].map(roadOr);

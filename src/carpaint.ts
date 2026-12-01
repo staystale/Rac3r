@@ -1,5 +1,6 @@
 // carpaint.ts - (owner 11-07, item 4): the stock look of every car's new paint parts and
 // the rims' finishes (cars.ts applyLivery / stockPaint, render/carsprite.ts).
+import { isRoadVersion } from './roadversions.ts';
 // CHROME and GOLD: two finishes beside the palette, for every part (owner 11-07: "add gold and
 // chrome too"; "can chrome and gold be for every colour body second n 3rd too")
 export const RIM_FINISH: Record<string, string> = { chrome: '#d6d9df', gold: '#c9a227' };
@@ -96,6 +97,15 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'suzooki-capuchino': { third: '#16181d' }, 'honder-beet': { third: '#16181d' },
   'dyehatsu-copenn': { third: '#2f5d3a' }, 'suzooki-jimminy': { third: '#16181d' },
 };
+
+/**
+ * A car's stock paint parts (PAINT_STOCK's row; none for a road version: its own paint, not its
+ * rally livery's - ?roadversions).
+ * @param carId the roster id
+ * @returns the parts
+ */
+export const paintStockOf = (carId: string): { trim?: string; third?: string; rim?: string } =>
+  (isRoadVersion(carId) ? {} : PAINT_STOCK[carId] || {});
 /**
  * A rim choice's colour: a palette colour, a RIM_FINISH name, or empty for the stock rims.
  * @param rims the choice

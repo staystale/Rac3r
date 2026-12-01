@@ -3,6 +3,7 @@
 // newcarlooks5.ts; the rally kit shared here (the cabin, the mud flaps, the rear wing).
 import { SPRITE_PPM } from "./shared.ts";
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
+import { isRoadVersion, showsRacePart } from '../roadversions.ts';
 import { GLASS_HI, INK, MESH, inside, planBody } from "./newcarlooks.ts";
 import { SHADE, SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 
@@ -48,6 +49,7 @@ function rallyCabin(spr: SpriteCtx, plan: CabinPlan): void {
  * @param spr the painting context
  */
 function mudFlaps(spr: SpriteCtx): void {
+  if (!showsRacePart(spr.spec, ',flaps,')) return;
   const { lengthPx: len, widthPx: wid, block } = spr;
   const rearX = Math.round(len / 2 - spr.spec.lr * SPRITE_PPM) - 4;
   const frontX = Math.round(len / 2 + spr.spec.lf * SPRITE_PPM) - 4;
@@ -66,6 +68,8 @@ function mudFlaps(spr: SpriteCtx): void {
  * @param col its colour
  */
 function rearWing(spr: SpriteCtx, x: number, depth: number, col: string): void {
+  // (?roadversions: a road version's by its BODY level - a small one with the lip, a big one 8)
+  if (!showsRacePart(spr.spec, depth >= 3 ? ',wing,' : ',lip,')) return;
   const { widthPx: wid, block } = spr;
   block(x, 2, depth, wid - 4, col);
   block(x + depth - 1, 2, 1, wid - 4, SHINE);
@@ -83,10 +87,22 @@ function rearWing(spr: SpriteCtx, x: number, depth: number, col: string): void {
  */
 function flankStripes(spr: SpriteCtx, from: number, until: number, inset: number,
   col: string): void {
+  // (a rally livery's: a road version has none)
+  if (isRoadVersion(spr.spec.id)) return;
   const { widthPx: wid, block, along } = spr;
   block(along(from), inset, along(until) - along(from), 1, col);
   block(along(from), wid - 1 - inset, along(until) - along(from), 1, col);
 }
+
+/**
+ * ?roadversions: a kit car's body share between its arches - the flares out only from BODY 5 on
+ * a road version (a straight-sided road car before).
+ * @param spr the painting context
+ * @param body the share with the flares
+ * @returns the share
+ */
+const archBody = (spr: SpriteCtx, body: number): number =>
+  (showsRacePart(spr.spec, ',flares,') ? body : 1);
 
 /**
  * A kit car's plan, a half width at a share of its length (0 tail, 1 nose): the small car's body
@@ -110,14 +126,16 @@ function kitPlan(share: number, body: number): number {
  */
 function paintPumah(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
-  planBody(spr, (x) => mid * kitPlan(x / (len - 1), 0.86));
+  planBody(spr, (x) => mid * kitPlan(x / (len - 1), archBody(spr, 0.86)));
   flankStripes(spr, 0.06, 0.9, 2, trim);
   rallyCabin(spr, { rear: 0.06, roof: 0.2, roofEnd: 0.54, screen: 0.63, half: 0.7,
     roofTrim: true });
-  block(along(0.44), mid - 2, 3, 5, INK);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) block(along(0.44), mid - 2, 3, 5, INK);
   // the bonnet's two vents, its shut line, the oval lamps, the small grille, the black lip
   block(along(0.66), 3, 1, wid - 6, INK);
-  for (const y of [mid - 5, mid + 3]) block(along(0.76), y, 3, 3, MESH);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) {
+    for (const y of [mid - 5, mid + 3]) block(along(0.76), y, 3, 3, MESH);
+  }
   for (const y of [2, wid - 6]) block(len - 3, y, 2, 4, HEAD);
   block(len - 2, mid - 3, 1, 7, MESH);
   block(len - 1, 2, 1, wid - 4, third);
@@ -137,14 +155,16 @@ function paintPumah(spr: SpriteCtx): void {
  */
 function paintMeggarn(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
-  planBody(spr, (x) => mid * kitPlan(x / (len - 1), 0.84));
+  planBody(spr, (x) => mid * kitPlan(x / (len - 1), archBody(spr, 0.84)));
   flankStripes(spr, 0.05, 0.92, 2, third);
   rallyCabin(spr, { rear: 0.1, roof: 0.22, roofEnd: 0.52, screen: 0.61, half: 0.68,
     roofTrim: true });
-  block(along(0.42), mid - 2, 3, 5, INK);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) block(along(0.42), mid - 2, 3, 5, INK);
   // the bonnet's louvres, its shut line, the long lamps and the grille between, the lip
   block(along(0.64), 3, 1, wid - 6, INK);
-  for (let i = 0; i < 3; i++) block(along(0.72) + i * 2, mid - 4, 1, 9, MESH);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) {
+    for (let i = 0; i < 3; i++) block(along(0.72) + i * 2, mid - 4, 1, 9, MESH);
+  }
   for (const y of [2, wid - 7]) block(len - 3, y, 2, 5, HEAD);
   block(len - 2, mid - 2, 1, 5, MESH);
   block(len - 1, 2, 1, wid - 4, trim);
@@ -161,11 +181,11 @@ function paintMeggarn(spr: SpriteCtx): void {
  * @param share along the car, 0..1
  * @returns the half width, 0..1
  */
-function coupayPlan(share: number): number {
+function coupayPlan(share: number, flared: boolean): number {
   const arch = Math.max(inside(share, 0.1, 0.3, 0.06), inside(share, 0.68, 0.86, 0.06));
   const tail = share < 0.05 ? 0.82 + 0.18 * Math.sqrt(share / 0.05) : 1;
   const nose = share > 0.88 ? Math.sqrt(1 - 0.7 * ((share - 0.88) / 0.12) ** 2) : 1;
-  return (0.88 + 0.12 * arch) * tail * nose;
+  return (flared ? 0.88 + 0.12 * arch : 1) * tail * nose;
 }
 
 /**
@@ -177,14 +197,16 @@ function coupayPlan(share: number): number {
  */
 function paintCoupay(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
-  planBody(spr, (x) => mid * coupayPlan(x / (len - 1)));
+  planBody(spr, (x) => mid * coupayPlan(x / (len - 1), showsRacePart(spr.spec, ',flares,')));
   flankStripes(spr, 0.05, 0.9, 2, trim);
   flankStripes(spr, 0.2, 0.62, 3, third);
   rallyCabin(spr, { rear: 0.14, roof: 0.3, roofEnd: 0.53, screen: 0.62, half: 0.66,
     roofTrim: true });
   // the bonnet's shut line and its two vents, the round lamps, the grille, the lip
   block(along(0.65), 3, 1, wid - 6, INK);
-  for (const y of [mid - 5, mid + 3]) block(along(0.74), y, 4, 3, MESH);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) {
+    for (const y of [mid - 5, mid + 3]) block(along(0.74), y, 4, 3, MESH);
+  }
   for (const y of [2, 5, wid - 5, wid - 8]) block(len - 3, y, 2, 2, HEAD);
   block(len - 2, mid - 3, 1, 7, MESH);
   block(len - 1, 3, 1, wid - 6, trim);
@@ -201,11 +223,11 @@ function paintCoupay(spr: SpriteCtx): void {
  * @param share along the car, 0..1
  * @returns the half width, 0..1
  */
-function flabiaPlan(share: number): number {
+function flabiaPlan(share: number, flared: boolean): number {
   const arch = Math.max(inside(share, 0.08, 0.3, 0.04), inside(share, 0.7, 0.9, 0.04));
   const tail = share < 0.02 ? 0.9 + 0.1 * Math.sqrt(share / 0.02) : 1;
   const nose = share > 0.94 ? 1 - 0.14 * ((share - 0.94) / 0.06) : 1;
-  return (0.86 + 0.14 * arch) * tail * nose;
+  return (flared ? 0.86 + 0.14 * arch : 1) * tail * nose;
 }
 
 /**
@@ -217,17 +239,19 @@ function flabiaPlan(share: number): number {
  */
 function paintFlabia(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
-  planBody(spr, (x) => mid * flabiaPlan(x / (len - 1)));
+  planBody(spr, (x) => mid * flabiaPlan(x / (len - 1), showsRacePart(spr.spec, ',flares,')));
   flankStripes(spr, 0.04, 0.92, 1, trim);
   flankStripes(spr, 0.04, 0.92, 2, trim);
   rallyCabin(spr, { rear: 0.05, roof: 0.13, roofEnd: 0.55, screen: 0.64, half: 0.72,
     roofTrim: true });
   // the roof's tail-edge wing over the tailgate glass, the roof's scoop
   rearWing(spr, along(0.1), 2, INK);
-  block(along(0.48), mid - 2, 3, 5, INK);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) block(along(0.48), mid - 2, 3, 5, INK);
   // the bonnet's shut line and its vents, the angular lamps, the big intakes, the splitter
   block(along(0.66), 3, 1, wid - 6, INK);
-  for (const y of [mid - 6, mid + 3]) block(along(0.8), y, 3, 4, third);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) {
+    for (const y of [mid - 6, mid + 3]) block(along(0.8), y, 3, 4, third);
+  }
   for (const y of [2, wid - 6]) block(len - 3, y, 2, 4, HEAD);
   block(len - 2, 6, 1, wid - 12, MESH);
   block(len - 1, 1, 1, wid - 2, INK);
@@ -243,6 +267,7 @@ function paintFlabia(spr: SpriteCtx): void {
  * @param spans [from, until] shares along it (the bonnet, the roof, the tail: never the glass)
  */
 function martiniStripes(spr: SpriteCtx, spans: [number, number][]): void {
+  if (isRoadVersion(spr.spec.id)) return;
   const { mid, trim, third, block, along } = spr;
   for (const [from, until] of spans) {
     const x = along(from), span = along(until) - x;
@@ -350,11 +375,11 @@ function paintL037(spr: SpriteCtx): void {
  * @param share along the car, 0..1
  * @returns the half width, 0..1
  */
-function sixcentoPlan(share: number): number {
+function sixcentoPlan(share: number, flared: boolean): number {
   const flare = Math.max(inside(share, 0.06, 0.3, 0.04), inside(share, 0.72, 0.94, 0.04));
   const tail = share < 0.02 ? 0.9 + 0.1 * Math.sqrt(share / 0.02) : 1;
   const nose = share > 0.95 ? 1 - 0.12 * ((share - 0.95) / 0.05) : 1;
-  return (0.82 + 0.18 * flare) * tail * nose;
+  return (flared ? 0.82 + 0.18 * flare : 1) * tail * nose;
 }
 
 /**
@@ -366,7 +391,7 @@ function sixcentoPlan(share: number): number {
  */
 function paintSixcento(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
-  planBody(spr, (x) => mid * sixcentoPlan(x / (len - 1)));
+  planBody(spr, (x) => mid * sixcentoPlan(x / (len - 1), showsRacePart(spr.spec, ',flares,')));
   block(along(0.04), 2, along(0.9), 1, SHINE);
   block(along(0.04), wid - 3, along(0.9), 1, SHADE);
   flankStripes(spr, 0.3, 0.7, 2, third);
@@ -430,7 +455,7 @@ function paintSharade(spr: SpriteCtx): void {
  */
 function paintAdumb(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
-  planBody(spr, (x) => mid * kitPlan(x / (len - 1), 0.9));
+  planBody(spr, (x) => mid * kitPlan(x / (len - 1), archBody(spr, 0.9)));
   block(along(0.04), 2, along(0.9), 1, SHINE);
   block(along(0.04), wid - 3, along(0.9), 1, SHADE);
   rallyCabin(spr, { rear: 0.06, roof: 0.14, roofEnd: 0.55, screen: 0.65, half: 0.72,
@@ -454,7 +479,7 @@ function paintAdumb(spr: SpriteCtx): void {
  */
 function paintPugoat208(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
-  planBody(spr, (x) => mid * flabiaPlan(x / (len - 1)));
+  planBody(spr, (x) => mid * flabiaPlan(x / (len - 1), showsRacePart(spr.spec, ',flares,')));
   block(along(0.04), 2, along(0.9), 1, SHINE);
   block(along(0.04), wid - 3, along(0.9), 1, SHADE);
   flankStripes(spr, 0.08, 0.3, 2, third);
@@ -464,7 +489,9 @@ function paintPugoat208(spr: SpriteCtx): void {
   rearWing(spr, along(0.1), 2, INK);
   // the bonnet's shut line and its two vents, the three-claw lamps, the wide grille
   block(along(0.67), 3, 1, wid - 6, INK);
-  for (const y of [mid - 5, mid + 3]) block(along(0.78), y, 3, 3, MESH);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) {
+    for (const y of [mid - 5, mid + 3]) block(along(0.78), y, 3, 3, MESH);
+  }
   for (const y of [2, wid - 6]) {
     for (let i = 0; i < 3; i++) block(len - 4 + i, y + i, 1, 2, HEAD);
   }
@@ -484,16 +511,18 @@ function paintPugoat208(spr: SpriteCtx): void {
  */
 function paintSwiff(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
-  planBody(spr, (x) => mid * kitPlan(x / (len - 1), 0.82));
+  planBody(spr, (x) => mid * kitPlan(x / (len - 1), archBody(spr, 0.82)));
   flankStripes(spr, 0.06, 0.9, 2, trim);
   flankStripes(spr, 0.3, 0.7, 3, third);
   rallyCabin(spr, { rear: 0.06, roof: 0.15, roofEnd: 0.55, screen: 0.64, half: 0.68,
     roofTrim: true });
   rearWing(spr, along(0.13), 2, trim);
-  block(along(0.45), mid - 2, 3, 5, INK);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) block(along(0.45), mid - 2, 3, 5, INK);
   // the bonnet's shut line and its vents, the swept lamps, the grille, the lip
   block(along(0.67), 3, 1, wid - 6, INK);
-  for (const y of [mid - 5, mid + 3]) block(along(0.77), y, 3, 3, MESH);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) {
+    for (const y of [mid - 5, mid + 3]) block(along(0.77), y, 3, 3, MESH);
+  }
   for (const y of [2, wid - 6]) block(len - 3, y, 2, 4, HEAD);
   block(len - 2, mid - 3, 1, 7, MESH);
   block(len - 1, 2, 1, wid - 4, trim);

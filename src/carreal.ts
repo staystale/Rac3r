@@ -7,6 +7,7 @@
 // (realShape). F1_AERO, apart: the single-seaters' real downforce, brakes and wheel weight.
 // Cars already within ~3 % are left (Mini, Huracan, 306, Fiesta); the Fastrac, the F2 stock car
 // and the autograss special have no sure figures.
+import { isRoadVersion } from './roadversions.ts';
 
 /** A real car's size, m: length, width, lf / lr (CG to each axle), track. */
 type RealSize = { len: number; wid: number; lf: number; lr: number; trackWidth: number };
@@ -186,7 +187,8 @@ const REAL_SIZE: Record<string, RealSize> = {
  * @returns the spec fields, or none
  */
 export function realShape(carId: string, len: number): Partial<RealSize> {
-  const real = REAL_SIZE[carId];
+  // (?roadversions: a road version's row is its real road car already)
+  const real = isRoadVersion(carId) ? null : REAL_SIZE[carId];
   if (!real) return {};
   const scale = len / real.len, round = (value: number) => Math.round(value * scale * 1000) / 1000;
   return { wid: round(real.wid), lf: round(real.lf), lr: round(real.lr),
@@ -200,7 +202,7 @@ export function realShape(carId: string, len: number): Partial<RealSize> {
  * @returns the scale (1 for a car with no real figures)
  */
 export const realScale = (carId: string, len: number) =>
-  (REAL_SIZE[carId] ? len / REAL_SIZE[carId].len : 1);
+  (REAL_SIZE[carId] && !isRoadVersion(carId) ? len / REAL_SIZE[carId].len : 1);
 
 // THE SINGLE-SEATERS' REAL AERO (passed 11-07): their real aero, brakes and wheels (MEASURED
 // before, _f1grip.mjs: the F1's braking 1.8-2.3 g - every car shared the 1.8 g brake limit, a real

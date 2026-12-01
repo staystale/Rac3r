@@ -157,7 +157,7 @@ export function enterMenu() {
   const profile = loadProfile(), demoCar = profile ? profile.active : shared.DEMO_CAR;
   if (game.car.spec.id !== demoCar) selectCar(demoCar);
   if (profile) applyLivery(game.car.spec, (profile.livery || {})[demoCar]);
-  if (profile && FIX.upgradelooks) {
+  if (profile && (FIX.upgradelooks || FIX.roadversions)) {
     game.car.spec.looks = looksOf(demoCar, levelsOf(demoCar, (profile.levels || {})[demoCar]));
   }
   shared.demo = createAIDriver(LEVEL,
@@ -277,7 +277,9 @@ function launchSession(carId: string, opts: LaunchOpts) {
   // QUALITY's random faults at the car's level (physics/faults.ts)
   Object.assign(game.car.mods, faultMods(levelsOf(carId, opts.levels)));
   // (?upgradelooks: the levels shown on the car)
-  if (FIX.upgradelooks) game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
+  if (FIX.upgradelooks || FIX.roadversions) {
+    game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
+  }
   // (?testreset: this run is on TRY's levels; they go back to stock when it ends)
   triedOn = FIX.testreset && game.testMode && opts.levels && Object.keys(opts.levels).length
     ? carId : null;

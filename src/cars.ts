@@ -10,7 +10,7 @@
 // Izz is computed, not authored: mass*(len^2 + wid^2)/12.
 // Torque curves are 7-point tables, not a single peak — the shape is what makes gearing matter.
 
-import { PAINT_STOCK, rimColour } from './carpaint.ts';
+import { paintStockOf, rimColour } from './carpaint.ts';
 import { F1_AERO } from './carreal.ts';
 import type { Mark, Spray } from './world/types.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
@@ -206,7 +206,7 @@ export const PALETTE = ['#f0f0ea', '#a9aeb6', '#5a5f69', '#16181d', '#c8342a', '
  */
 export function stockPaint(carId: string) {
   const row = ROSTER.find((rosterRow) => rosterRow.id === String(carId).split('#')[0]) || ROSTER[0];
-  const extra = PAINT_STOCK[row.id] || {};
+  const extra = paintStockOf(row.id);
   return { paint: row.paint, trim: extra.trim || row.trim, third: extra.third || row.paint,
     rim: extra.rim || row.rim };
 }
@@ -788,7 +788,7 @@ export type Spec = typeof SHARED & RosterRow
 
 export function spec(carId: string): Spec {
   const row = ROSTER.find((car) => car.id === carId) || ROSTER[0];
-  const out = { ...SHARED, ...row, ...PAINT_STOCK[row.id],   // (the paint parts: carpaint.ts)
+  const out = { ...SHARED, ...row, ...paintStockOf(row.id),   // (the paint parts: carpaint.ts)
     ...F1_AERO[row.id] } as Spec;   // (the F1 / F2's real aero, brakes, wheels: carreal.ts)
   out.L = out.lf + out.lr;
   out.Izz = ((out.mass * (out.len * out.len + out.wid * out.wid)) / 12) * out.izzK;

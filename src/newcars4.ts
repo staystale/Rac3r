@@ -7,6 +7,7 @@
 import { FIX } from './core/fixes.ts';
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
+import { roadOr } from './roadrows.ts';
 
 // Fiat Seicento Kit Car (Sporting / Abarth, Group A, FIA homologations 5593 / 5595, 1998-2001;
 // fiatforum, cars-data, rallycarsforsale): the FIRE four across the front, bored to ~1,146 cc on
@@ -291,7 +292,13 @@ const L037: RosterRow = {
   paint: '#f0f0ea', trim: '#1b2f6b', glass: '#2a2f38', rim: '#f0f0ea',
 };
 
-/** Batch 3's cars in the roster, each behind its own switch, in the list's order. */
+/** Batch 3's rally rows, all of them (?roadversions: carlevels.ts anchors the road cars'
+ * climb). */
+export const BATCH3_RALLY: RosterRow[] = [SIXCENTO, SHARADE, ADUMB, PUGOAT208, SWIFF, PUMAH,
+  MEGGARN, COUPAY, FLABIA, DELTA, L037];
+
+/** Batch 3's cars in the roster, each behind its own switch, in the list's order (?roadversions:
+ * each its road version). */
 export const BATCH3_CARS: RosterRow[] = [
   ...(FIX.sixcento ? [SIXCENTO] : []), ...(FIX.sharade ? [SHARADE] : []),
   ...(FIX.adumb ? [ADUMB] : []), ...(FIX.pugoat208 ? [PUGOAT208] : []),
@@ -299,4 +306,4 @@ export const BATCH3_CARS: RosterRow[] = [
   ...(FIX.pumah ? [PUMAH] : []), ...(FIX.meggarn ? [MEGGARN] : []),
   ...(FIX.coupay ? [COUPAY] : []), ...(FIX.flabia ? [FLABIA] : []),
   ...(FIX.delta ? [DELTA] : []), ...(FIX.lunchia037 ? [L037] : []),
-];
+].map(roadOr);

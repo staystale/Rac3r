@@ -3,8 +3,19 @@
 // newcarlooks5.ts: the RX Supercars' flared arches, roof scoops and tall wings, the Super 1600s'
 // flares and roof spoilers, the folkrace cars' battered road bodies.
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
+import { isRoadVersion, showsRacePart } from '../roadversions.ts';
 import { GLASS_HI, INK, MESH, inside, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
+
+/**
+ * ?roadversions: how far in a road version's body sits between its arches - the flares out only
+ * from BODY 5 (a straight-sided road car before).
+ * @param spr the painting context
+ * @param flare the share with the flares
+ * @returns the share
+ */
+const flareOf = (spr: SpriteCtx, flare: number): number =>
+  (showsRacePart(spr.spec, ',flares,') ? flare : 0);
 
 /**
  * A rallycross hatch's plan, a half width at a share of its length (0 tail, 1 nose), as a share
@@ -62,7 +73,7 @@ export function hatchCabin(spr: SpriteCtx, house: Glasshouse, roofCol: string): 
  */
 function rxWing(spr: SpriteCtx, edgeAt: number): void {
   const { spec, widthPx: wid, outline, third, light, block, along } = spr;
-  if (spec.noWing) return;
+  if (spec.noWing || !showsRacePart(spec, ',wing,')) return;
   const from = Math.max(-1, along(edgeAt) - 2);
   block(from + 4, 1, 2, wid - 2, 'rgba(0,0,0,0.25)');
   block(from, -1, 4, wid + 2, outline);
@@ -78,6 +89,7 @@ function rxWing(spr: SpriteCtx, edgeAt: number): void {
  * @param halfPx its half width, px
  */
 function roofScoop(spr: SpriteCtx, frontAt: number, halfPx: number): void {
+  if (!showsRacePart(spr.spec, ',scoop,', ',vents,')) return;
   const { mid, outline, block, along } = spr;
   const front = along(frontAt);
   block(front - 6, mid - halfPx, 6, halfPx * 2 + 1, outline);
@@ -91,6 +103,7 @@ function roofScoop(spr: SpriteCtx, frontAt: number, halfPx: number): void {
  * @param spr the painting context
  */
 function rxFlares(spr: SpriteCtx): void {
+  if (!showsRacePart(spr.spec, ',flares,')) return;
   const { widthPx: wid, trim, block, along } = spr;
   for (const [from, until] of [[0.09, 0.29], [0.71, 0.89]]) {
     block(along(from), 0, along(until - from), 1, trim);
@@ -108,7 +121,7 @@ function rxFlares(spr: SpriteCtx): void {
  */
 function paintS1rx(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
-  planBody(spr, (x) => mid * rxPlan(x / (len - 1), 0.1, 0.35));
+  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.1), 0.35));
   rxFlares(spr);
   hatchCabin(spr, { rear: 0.06, roofFrom: 0.16, roofTo: 0.55, screenTo: 0.66, half: 0.7 },
     spr.roof2);
@@ -132,7 +145,7 @@ function paintS1rx(spr: SpriteCtx): void {
  */
 function paintDs3rx(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
-  planBody(spr, (x) => mid * rxPlan(x / (len - 1), 0.11, 0.5));
+  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.11), 0.5));
   rxFlares(spr);
   hatchCabin(spr, { rear: 0.05, roofFrom: 0.15, roofTo: 0.56, screenTo: 0.67, half: 0.72 },
     trim);
@@ -157,7 +170,7 @@ function paintDs3rx(spr: SpriteCtx): void {
  */
 function paintC30rx(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
-  planBody(spr, (x) => mid * rxPlan(x / (len - 1), 0.09, 0.4));
+  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.09), 0.4));
   rxFlares(spr);
   hatchCabin(spr, { rear: 0.01, roofFrom: 0.17, roofTo: 0.55, screenTo: 0.66, half: 0.72 },
     spr.roof2);
@@ -165,7 +178,9 @@ function paintC30rx(spr: SpriteCtx): void {
   block(0, mid - Math.round(mid * 0.72), 1, Math.round(mid * 0.72) * 2 + 1, INK);
   for (const y of [1, wid - 4]) block(0, y, along(0.07), 3, TAIL);
   // the stripes over the bonnet and roof
-  for (const y of [mid - 3, mid + 2]) block(along(0.67), y, along(0.3), 2, trim);
+  if (!isRoadVersion(spr.spec.id)) {
+    for (const y of [mid - 3, mid + 2]) block(along(0.67), y, along(0.3), 2, trim);
+  }
   // the grille with its diagonal bar, the lamps
   block(len - 3, mid - 6, 2, 13, MESH);
   for (let i = 0; i < 5; i++) block(len - 3 + (i % 2), mid - 2 + i, 1, 1, CHR);
@@ -205,13 +220,13 @@ function paintRxlite(spr: SpriteCtx): void {
  */
 function paintC2s16(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, outline, block, along } = spr;
-  planBody(spr, (x) => mid * rxPlan(x / (len - 1), 0.08, 0.55));
+  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.08), 0.55));
   rxFlares(spr);
   hatchCabin(spr, { rear: 0.04, roofFrom: 0.15, roofTo: 0.58, screenTo: 0.7, half: 0.72 },
     spr.roof2);
   // the split tailgate's shut line, the roof spoiler (not once knocked off)
   block(along(0.09), mid - Math.round(mid * 0.72), 1, Math.round(mid * 0.72) * 2 + 1, INK);
-  if (!spr.spec.noWing) {
+  if (!spr.spec.noWing && showsRacePart(spr.spec, ',lip,')) {
     block(along(0.13), 1, 3, wid - 2, outline);
     block(along(0.13) + 1, 2, 1, wid - 4, third);
   }
@@ -230,11 +245,11 @@ function paintC2s16(spr: SpriteCtx): void {
  */
 function paintKalina(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, outline, block, along } = spr;
-  planBody(spr, (x) => mid * rxPlan(x / (len - 1), 0.08, 0.6));
+  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.08), 0.6));
   rxFlares(spr);
   hatchCabin(spr, { rear: 0.05, roofFrom: 0.14, roofTo: 0.56, screenTo: 0.68, half: 0.72 },
     spr.roof2);
-  if (!spr.spec.noWing) {
+  if (!spr.spec.noWing && showsRacePart(spr.spec, ',lip,')) {
     block(along(0.12), 1, 3, wid - 2, outline);
     block(along(0.12) + 1, 2, 1, wid - 4, third);
   }
@@ -253,15 +268,15 @@ function paintKalina(spr: SpriteCtx): void {
  */
 function paintPuntos16(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, outline, block, along } = spr;
-  planBody(spr, (x) => mid * rxPlan(x / (len - 1), 0.08, 0.5));
+  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.08), 0.5));
   rxFlares(spr);
   hatchCabin(spr, { rear: 0.04, roofFrom: 0.15, roofTo: 0.57, screenTo: 0.69, half: 0.7 },
     spr.roof2);
-  if (!spr.spec.noWing) {
+  if (!spr.spec.noWing && showsRacePart(spr.spec, ',lip,')) {
     block(along(0.13), 1, 3, wid - 2, outline);
     block(along(0.13) + 1, 2, 1, wid - 4, third);
   }
-  block(along(0.7), mid - 2, along(0.28), 5, third);
+  if (!isRoadVersion(spr.spec.id)) block(along(0.7), mid - 2, along(0.28), 5, third);
   // the slim grille and its badge, the tall lamps, the pillar tail lamps
   block(len - 2, mid - 4, 1, 9, MESH);
   block(len - 2, mid, 1, 1, CHR);
@@ -292,6 +307,12 @@ export function folkPlan(share: number, corner: number): number {
  */
 function folkRoof(spr: SpriteCtx, roofFrom: number, roofTo: number): void {
   const { mid, third, block, along } = spr;
+  if (!showsRacePart(spr.spec, ',cage,')) {
+    // (the road car: its bumpers on, no cage or board)
+    block(spr.lengthPx - 1, 1, 1, spr.widthPx - 2, INK);
+    block(0, 1, 1, spr.widthPx - 2, INK);
+    return;
+  }
   const from = along(roofFrom), until = along(roofTo), cabinHalf = Math.round(mid * 0.74);
   for (const y of [mid - cabinHalf - 1, mid + cabinHalf + 1]) {
     for (let x = from + 1; x < until - 1; x += 2) block(x, y, 1, 1, INK);

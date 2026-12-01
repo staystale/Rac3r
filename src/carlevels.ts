@@ -11,6 +11,9 @@
 // come with the later steps.
 import { ROSTER, type Mods, type Curve } from './cars.ts';
 import { chassisMods, type ChassisMods } from './carchassis.ts';
+import { roadStockRow } from './roadversions.ts';
+import { BATCH3_RALLY } from './newcars4.ts';
+import { BATCH4_RALLY } from './newcars5.ts';
 
 /** The five agreed stats. */
 export type StatName = 'engine' | 'body' | 'suspension' | 'drivetrain' | 'quality';
@@ -206,9 +209,36 @@ export const engineKindOf = (carId: string): string | null => ENGINE_SPECS[carId
  * @returns the levels
  */
 export function stockLevels(carId: string): CarLevels | null {
-  const row = STOCK_LEVELS[String(carId).split('#')[0]];
+  // (?roadversions: a road version's own row; its rally build's is rallyLevels)
+  const row = roadStockRow(carId) ?? STOCK_LEVELS[String(carId).split('#')[0]];
   if (!row) return null;
   return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
+}
+
+/**
+ * ?roadversions: a road version's rally / RX build levels (the car's old stock row: the AI's in
+ * its rally class, the class's gate), or null when the car is not a road version.
+ * @param carId the roster id (an AI's "id#n" too)
+ * @returns the levels, or null
+ */
+export function rallyLevels(carId: string): CarLevels | null {
+  if (!roadStockRow(carId)) return null;
+  const row = STOCK_LEVELS[String(carId).split('#')[0]];
+  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
+}
+
+/**
+ * ?roadversions: a road version's rally build as an ENGINE anchor - its ENGINE level and its power
+ * over the road car's (the rally row's curve, newcars4.ts / newcars5.ts), or null when not one.
+ * @param carId the roster id
+ * @returns the anchor, or null
+ */
+function rallyAnchor(carId: string): EngineAnchor | null {
+  const rally = rallyLevels(carId);
+  const rallyRow = [...BATCH3_RALLY, ...BATCH4_RALLY].find((row) => row.id === carId);
+  const roadCurve = ROSTER.find((row) => row.id === carId)?.curve;
+  if (!rally || !rallyRow || !roadCurve) return null;
+  return { level: rally.engine, ratio: peakPowerKw(rallyRow.curve) / peakPowerKw(roadCurve) };
 }
 
 /**
@@ -326,7 +356,15 @@ function ownPeak(carId: string, stock: number): number {
  * @returns the climb
  */
 export function engineClimb(carId: string, stock: number): EngineClimb {
-  const own = ownPeak(carId, stock), build = engineAnchor(carId);
+  const own = ownPeak(carId, stock), rally = rallyAnchor(carId);
+  // (?roadversions: the road version reaches its rally build's power at its level - the same
+  // engine row, so no swap - and climbs on past it to 8)
+  if (rally && rally.level >= PEAK_LEVEL) return { anchor: null, peak: rally.ratio, swap: null };
+  if (rally) {
+    const past = rally.ratio * (1 + MIN_STEP) ** (PEAK_LEVEL - rally.level);
+    return { anchor: rally.level > stock ? rally : null, peak: Math.max(own, past), swap: null };
+  }
+  const build = engineAnchor(carId);
   const buildId = RACE_BUILDS[carId];
   if (!build || !buildId) return { anchor: null, peak: own, swap: null };
   const road = ENGINE_SPECS[carId], race = ENGINE_SPECS[buildId];
