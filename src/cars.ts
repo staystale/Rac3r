@@ -781,7 +781,9 @@ export const ROSTER: RosterRow[] = [
 export type Spec = typeof SHARED & RosterRow
   & { L: number; Izz: number; tyre?: Tyre | null; num?: number;
     // a police car's roof number: its livery (ai/trafficPolice.ts, render/carsprite.ts)
-    police?: number };
+    police?: number;
+    // its visible upgrades (upgradelooks.ts looksOf: ',cage,flares,'; none: '')
+    looks?: string };
 // Resolve a roster row into a full spec: SHARED defaults + computed wheelbase and yaw inertia.
 
 export function spec(carId: string): Spec {

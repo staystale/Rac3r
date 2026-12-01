@@ -60,6 +60,10 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 - UPGRADE PRICES IN TEST (owner 12-01: start around £220, up to 10-20k, scaled by the car's
   real-world cost): ?upgradeprice - the upgrade screen's level line shows the price in gold,
   "LEVEL n · £X · FREE IN TEST" (docs/specs/upgrades.md "Prices"; upgradeprice.ts). Phone test.
+- THE VISIBLE UPGRADES (owner 12-01: "make different body mods appear at different stages, so
+  more often an upgrade has a visual result too"): ?upgradelooks - the agreed ladder on the car
+  (docs/specs/upgrades.md "Visible upgrades"; upgradelooks.ts, render/upgradeparts.ts), on your
+  car in the race, the menu's camera car and the garage lift. Phone test.
 - TEST LEVELS RESET (owner 12-01: "any cars upgraded in test mode should reset after every race
   back to their stock setting"): ?testreset - TRY's levels drive the next run and stay through its
   restarts; leaving the race or test drive puts the car's saved levels back to stock. Phone test.

@@ -26,6 +26,8 @@ import type {
   Cam, CarSprite, RenderCar, RenderCarSpec, RenderCone, SilCanvas, View,
 } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { hasLook } from '../upgradelooks.ts';
+import { shadowLook } from './upgradeparts.ts';
 
 // an open-wheeler's suspension arms
 const WISHBONE = '#2a2d34', DRIVE_SHAFT = '#4a4f57', CV_JOINT = '#16181d';
@@ -84,7 +86,7 @@ interface CarsContext extends CarsHelpers {
 function wheelMetrics(spec: RenderCarSpec, sprite: CarSprite, rear = false) {
   if (spec.trackR) return { halfWidth: halfTrackAt(spec, rear) * SPRITE_PPM };
   const halfWidth = Math.max((spec.trackWidth || 1.5) / 2 * SPRITE_PPM, sprite.Wp / 2)
-    + (spec.kind === 'track' ? 1 : 0);
+    + (spec.kind === 'track' ? 1 : 0) + (hasLook(spec, ',track,') ? 1 : 0);
   return { halfWidth };
 }
 
@@ -636,15 +638,15 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   view.ctx.rotate(heading);
   view.ctx.scale(scale, scale);
   // shadow: a darker copy of the sprite, offset down-right by the car's ride height
-  // (cars.js rideH)
-  const shOff = 2 + Math.round((spec.rideH || 0.13) * 10);
+  // (cars.js rideH; SUSPENSION's lowered look a tighter, darker one - upgradeparts.ts)
+  const shadow = shadowLook(spec), shOff = shadow.offsetPx;
   if (car.roll && car.roll.phi) {
     // rolled: as a body in its real shape (render/rollbody.ts)
     drawRolledBody(view.ctx, car, spec, [sprite, sp0], shOff);
     view.ctx.restore();
     return;
   }
-  view.ctx.globalAlpha = 0.3;
+  view.ctx.globalAlpha = shadow.alpha;
   view.ctx.drawImage(
     silhouette(sprite.c), -sprite.Lp / 2 - 2 + shOff, -sprite.Wp / 2 - 2 + shOff,
   );
@@ -670,7 +672,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
 function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   const { pixelCar, faceCache } = carsCtx;
   const key = 'wheels:' + spec.id + spec.paint + spec.trim + (spec.third || '') + (spec.rim || '')
-    + (spec.num || 0);
+    + (spec.num || 0) + (spec.looks || '');
   if (faceCache.has(key)) return faceCache.get(key);
   const carSpec = drawnSpec(spec), sprite = pixelCar(carSpec);
   const halfWidth = wheelMetrics(carSpec, sprite).halfWidth;

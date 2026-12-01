@@ -151,4 +151,8 @@ export const FIX = {
   // cheaper cars have cheaper parts and upgrades, but expensive or modded cars cost even more"):
   // the upgrade screen shows the chosen level's price, never charged in TEST (upgradeprice.ts)
   upgradeprice: atLoad('upgradeprice'),
+  // ?upgradelooks (owner 12-01: "make different body mods appear at different stages, so more
+  // often an upgrade has a visual result too"): the visible upgrades ladder on the car - the cage,
+  // flares, wings, pipes, flaps, straps, the worn looks (upgradelooks.ts, render/upgradeparts.ts)
+  upgradelooks: atLoad('upgradelooks'),
 };

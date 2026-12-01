@@ -7,6 +7,7 @@
 // in the night layer (render/light.ts), so only after dark. A look: the wall clock, never the sim.
 import type { RenderCar } from './types.ts';
 import { halfTrackAt } from '../world/wheels.ts';
+import { hasLook } from '../upgradelooks.ts';
 
 // heat per (m/s of speed x brake share) per second: the foot brake's front and rear shares, the
 // handbrake's on the rears (MEASURED, tools/scratch/_brakeheat.mjs: full stops from 160 km/h
@@ -19,6 +20,8 @@ const COOL_PER_S = 0.01, COOL_PER_MS = 0.0008;
 // centred OUTSIDE the tyre's outer wall (owner: "just to the side of the wheel that's glowing, not
 // thru the body work" - a 0.7 m glow on the wheel's centre lit most of the car's side)
 const GLOW_FROM = 0.5;
+// SUSPENSION's big brakes (?upgradelooks): the glow from this heat, this much brighter
+const BIG_GLOW_FROM = 0.4, BIG_GLOW_GAIN = 1.25;
 export const BRAKE_GLOW_M = 0.45;
 // m past the wheel's centre line, outward: the tyre's half width and a little more
 const GLOW_OUT_M = 0.3;
@@ -77,8 +80,9 @@ export function hotBrakes(car: RenderCar): { along: number; across: number; leve
   // the glow is under the wheels: a car rolling or on its side / roof shows none (owner); back on
   // its wheels, still-hot brakes glow again
   if (car.roll) return out;
+  const isBig = hasLook(car.spec, ',brakes,'), from = isBig ? BIG_GLOW_FROM : GLOW_FROM;
   for (const [along, axleHeat] of [[car.spec.lf, heat.front], [-car.spec.lr, heat.rear]]) {
-    const level = (axleHeat - GLOW_FROM) / (1 - GLOW_FROM);
+    const level = Math.min(1, (axleHeat - from) / (1 - from) * (isBig ? BIG_GLOW_GAIN : 1));
     if (level <= 0) continue;
     const half = halfTrackAt(car.spec, along < 0, car.spec.wid * 0.8);
     const out1 = half + GLOW_OUT_M;

@@ -718,6 +718,13 @@ everyday shell taking a hit as measured scores 5, half the damage 10; its blue t
 each level to £15,000 at 10) x `STAT_SHARE` x the car's `priceTier` (by its class, carclass.ts;
 a race car's BODY x1); `upgradePrice` sums the steps from the fitted level (none at or below it),
 shown on the upgrade screen's level line in `MENU_COL.gold`, never charged.
+?upgradelooks (`upgradelooks.ts` `looksOf`): the car's levels against its stock give its looks, a
+comma-wrapped list on `spec.looks` (`hasLook`: a plain includes, no allocation a frame), set at the
+launch (menuflow.ts), on the menu's camera car and the garage lift (main.ts `garageSpec`); in
+the sprite key (carsprite.ts `pixelCar`). `render/upgradeparts.ts` paints them over any body after
+it is drawn, placed from what it shows (`readBody`: each column's outer rows and its glass); the
+shadow (`shadowLook`), the brake glow (brakeglow.ts), the wheels' track (cars.ts) and the pops
+(enginesmoke.ts) read their own.
 ?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
 drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
 next launch is stock. A restart keeps them (owner 12-01).

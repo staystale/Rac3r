@@ -56,6 +56,9 @@ import {
 import { loop } from './game/loop.ts';
 import { endBootBar } from './game/bootbar.ts';
 import { MAX_AI } from './core/settings.ts';
+import { FIX } from './core/fixes.ts';
+import { levelsOf } from './carlevels.ts';
+import { looksOf } from './upgradelooks.ts';
 // build the world, in this order: the hand-made levels (load.ts), then the levels added after them
 initWorld();
 addStageLevels();
@@ -266,13 +269,26 @@ shared.boot.addEventListener('pointerdown', (event) => {
   start();
 });
 addEventListener('keydown', start);
+/**
+ * A garage picture's car: its livery and (?upgradelooks) the looks of its saved levels.
+ * @param carId the roster id
+ * @param livery its livery (none: its stock paint)
+ * @returns the spec to draw
+ */
+function garageSpec(carId: string, livery: Parameters<typeof applyLivery>[1]) {
+  const spec = applyLivery(makeCar(carId).spec, livery);
+  if (FIX.upgradelooks) {
+    spec.looks = looksOf(carId, levelsOf(carId, (shared.menu?.profile.levels || {})[carId]));
+  }
+  return spec;
+}
 shared.menu = shared.MENU
   ? createMenu({ thumbs: paintThumbs, launch,
     daytime: CLOCK.isOn, dev: shared.DEV,
     genStage: (options) => installStage(genStage(options)),
     units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
       carSprite: (x, livery, wheels) => (typeof x === 'string'
-        ? shared.renderer.pixelCarWithWheels(applyLivery(makeCar(x).spec, livery ?? null)) : wheels
+        ? shared.renderer.pixelCarWithWheels(garageSpec(x, livery ?? null)) : wheels
           ? shared.renderer.pixelCarWithWheels(x) : shared.renderer.pixelCar(x))! }) : null;
 // the long-grass textures (~115 ms on the phone) now, while loading, not in a frame of the menu -
 // or of the level a link opens straight into (?menu=0: the idle warm-up painted one in a frame

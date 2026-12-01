@@ -194,6 +194,13 @@ export const faultMods = (levels: CarLevels | null): Pick<Mods, 'faultRate' | 'f
   ({ faultRate: qualityFaultRate(levels), faultSeverity: qualityFaultSeverity(levels) });
 
 /**
+ * A car's engine kind (its ENGINE_SPECS row), or null when it has none.
+ * @param carId the roster id
+ * @returns 'na', 'turbo', 'diesel', 'ev' or null
+ */
+export const engineKindOf = (carId: string): string | null => ENGINE_SPECS[carId]?.[1] ?? null;
+
+/**
  * A car's stock levels, or null for a fixed-spec car.
  * @param carId the roster id (an AI's "id#n" too)
  * @returns the levels

@@ -160,6 +160,25 @@ between a series' bottom and top limits (agreed).
 - AGREED (owner 12-01): the curve and tiers as set. In Story you can later SELL a part for less
   than you paid for it. The repair bill reuses the same car tiers, so a cheaper car is cheaper to
   fix.
+## Visible upgrades (owner 12-01)
+
+- "Make different body mods appear at different stages, so more often an upgrade has a visual
+  result too. Makes it feel rewarding." AGREED (owner 12-01), the whole ladder below. A look shows
+  only above the car's own stock level (a stronger stock shell is not drawn as a cage); QUALITY's
+  worn looks show at its low levels whatever the stock ("I like that").
+- BODY: 3 side skirts, 4 the roll cage (seen through the glass: hoops, an X across the rear glass,
+  nets at the side windows), 5 arch flares and a lip spoiler, 6 the rally lamp pod ("they should
+  always be there if body upgraded"), 7 the splitter, 8 the big rear wing (until AERO), 9 the wide
+  body (drawn only: the physics width is the car's), 10 full aero (canards, diffuser fins).
+- ENGINE: 5 a bigger exhaust, 6 bonnet pins, 7 bonnet vents (a roof scoop on a turbo), 8 twin
+  pipes and a bigger intercooler in the nose, 9 a swap's bonnet bulge, 10 a side exit pipe.
+- SUSPENSION: 4 lowered (a tighter, darker shadow: top-down shows no ride height), 5 big brakes
+  (the night's brake glow sooner and brighter), 6 mud flaps, 7 a wider track (the wheels out to
+  the arches).
+- DRIVETRAIN: 4 a front tow strap, 6 a rear one, 8 a sequential box's pop at each upshift, 9 a
+  bigger one: a lift at revs pops most of the time.
+- QUALITY: 1-2 rust spots and a dent's crease, 3-4 faded paint; 9-10 a fresh shine.
+- Not drawable at the game's scale (17.3 px/m): a quick-release wheel, the diff cover.
 
 ## Rally and RX cars are road cars plus levels
 

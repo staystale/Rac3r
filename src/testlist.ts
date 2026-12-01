@@ -24,6 +24,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'money taken, or the line wrapping badly.',
   },
   {
+    id: 'upgradelooks',
+    added: '2026-12-01',
+    name: 'Visible upgrades: most level-ups show on the car',
+    where: 'Test link + &upgradelooks=1: GARAGE, TRY levels above stock, then drive any event',
+    try: 'BODY 4 a cage through the glass, 5 flares and a lip, 6 a lamp pod, 7 a splitter, 8 a '
+      + 'big wing; ENGINE pipes, pins, vents, a bulge; SUSPENSION a darker shadow, mud flaps, '
+      + 'wheels out; DRIVETRAIN tow straps and pops on upshifts; QUALITY 1-4 worn, 9-10 shine.',
+    wrong: 'A look at or below the stock level (except worn QUALITY), a part off the body or on '
+      + 'the wrong car, an AI car changed, or the garage picture not matching the car.',
+  },
+  {
     id: 'testreset',
     added: '2026-12-01',
     name: 'Test-mode upgrades go back to stock when you leave the race',

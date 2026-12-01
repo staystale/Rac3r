@@ -11,6 +11,7 @@ import { fxRandom } from './shared.ts';
 import { WEATHER } from '../world/weather.ts';
 import { isRadiatorExposed, radiatorAt, sumpAt } from '../physics/leakplaces.ts';
 import { OIL_LOOK, WATER_LOOK } from './coverlooks.ts';
+import { hasLook } from '../upgradelooks.ts';
 
 /** A puff's look, as render/particles.ts emitPuff takes it (size / lift m, life s). */
 interface PuffLook { rgb: string; size: number; lift: number; life: number; grow: number }
@@ -19,15 +20,15 @@ export type PuffAt = (x: number, y: number, vx: number, vy: number, look: PuffLo
   scale: number) => void;
 /** What this file reads of a car (physics/engineheat.ts, vehicle.ts). */
 export interface SmokeCar {
-  x: number; y: number; vx: number; vy: number; heading: number; rpm?: number;
-  spec: { kind?: string; len: number; wid: number; redline?: number; id?: string };
+  x: number; y: number; vx: number; vy: number; heading: number; rpm?: number; gear?: number;
+  spec: { kind?: string; len: number; wid: number; redline?: number; id?: string; looks?: string };
   partLost?: string;
   throttleUsed?: number;
   engT?: number; engWater?: number; engLeak?: number; engSeized?: boolean; engPowerK?: number;
   faultPowerS?: number;   // s left of a QUALITY fault's power loss (physics/faults.ts)
   engOil?: number; oilLeak?: number;
   _drDebt?: number; _doDebt?: number;
-  _exDebt?: number; _stDebt?: number; _esDebt?: number; _exThr?: number;
+  _exDebt?: number; _stDebt?: number; _esDebt?: number; _exThr?: number; _popGear?: number;
   _wasSeized?: boolean; _seizeAge?: number;
 }
 
@@ -150,6 +151,8 @@ const POP_SMOKE = { rgb: '24,24,30', size: 0.22, lift: 0.6, life: 1.0, grow: 0.7
 // pops a second while the heat takes power, per unit of power lost; a lift-off from LIFT_FROM+
 // throttle with the revs over LIFT_REVS of the redline pops LIFT_POP of the time
 const FADE_POPS = 3, LIFT_FROM = 0.4, LIFT_REVS = 0.85, LIFT_POP = 0.35;
+// DRIVETRAIN's bigger pops (?upgradelooks, level 9+): a lift at revs pops this share of the time
+const BIG_LIFT_POP = 0.8;
 // steam from a cracked radiator: puffs a second for a leak, white, over STEAM_FROM_C
 const STEAM_BASE = 6, STEAM_PER_LEAK = 400, STEAM_FROM_C = 60;
 const STEAM = { rgb: '246,248,252', size: 0.18, lift: 1.4, life: 0.7, grow: 0.6 };
@@ -258,8 +261,20 @@ function emitBackfires(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
   const lost = 1 - (car.engPowerK ?? 1);
   if (lost > 0 && fxRandom() < FADE_POPS * lost * wallDt) backfire(puffAt, car);
   const revs = (car.rpm || 0) / (car.spec.redline || 1);
+  const liftPop = hasLook(car.spec, ',bigpops,') ? BIG_LIFT_POP : LIFT_POP;
   if (lastThrottle >= LIFT_FROM && throttle < 0.05 && revs >= LIFT_REVS
-      && fxRandom() < LIFT_POP) backfire(puffAt, car);
+      && fxRandom() < liftPop) backfire(puffAt, car);
+}
+
+/**
+ * DRIVETRAIN's sequential box (?upgradelooks, level 8+): a pop on each upshift.
+ * @param puffAt the particle layer's emitter
+ * @param car the car
+ */
+function emitShiftPops(puffAt: PuffAt, car: SmokeCar) {
+  const gear = car.gear ?? 0, lastGear = car._popGear ?? gear;
+  car._popGear = gear;
+  if (gear > lastGear && lastGear >= 1 && hasLook(car.spec, ',pops,')) backfire(puffAt, car);
 }
 
 /**
@@ -366,6 +381,7 @@ export function emitEngineSmoke(puffAt: PuffAt, puffOver: PuffAt, car: SmokeCar,
   if (car.engSeized) car._seizeAge = (car._seizeAge || 0) + wallDt;
   else emitExhaust(puffAt, car, wallDt);
   emitBackfires(puffAt, car, wallDt);
+  if (!car.engSeized) emitShiftPops(puffAt, car);
   emitNose(puffOver, car, wallDt);
   emitDrips(puffAt, car, wallDt);
 }

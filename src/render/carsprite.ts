@@ -7,6 +7,8 @@ import { COL } from "../world/colours.ts";
 import type { CarSprite, RenderCarSpec } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { shadeSprite } from './carshade.ts';
+import { paintUpgradeParts, fadedPaint } from './upgradeparts.ts';
+import { hasLook } from '../upgradelooks.ts';
 
 // A sprite per car, GENERATED on an integer grid in the reference style
 // (art/reference/car-ref-*.jpg):
@@ -658,7 +660,10 @@ function paintPolice(spr: SpriteCtx): void {
  * @param spec the car's render spec
  * @returns the sprite: canvas and its pixel length and width
  */
-function paintCarSprite(spec: RenderCarSpec): CarSprite {
+function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
+  // (QUALITY's worn look: the paint faded - upgradelooks.ts)
+  const spec = hasLook(shownSpec, ',faded,') ? { ...shownSpec, paint: fadedPaint(shownSpec.paint) }
+    : shownSpec;
   // (the redrawn bodies paint their own lamps; a bare one has no closed shell; a wide
   // one is drawn on a sprite as wide as its wheel track - the F1 car's front wing)
   const look = LOOKS.get(String(spec.id).split('#')[0]);
@@ -670,6 +675,7 @@ function paintCarSprite(spec: RenderCarSpec): CarSprite {
   } else if (spr.kind === 'tractor') paintTractor(spr);
   else paintCarBody(spr);
   if (!look?.bare) shadeSprite(spr);
+  paintUpgradeParts(spr);
   paintRaceNumber(spr);
   paintPolice(spr);
   return { c: spr.canvas, Lp: spr.lengthPx, Wp: spr.widthPx };
@@ -684,7 +690,7 @@ export function createCarSprite() {
   function pixelCar(spec: RenderCarSpec): CarSprite {
     // one sprite per LIVERY (paint, trim, number)
     const key = spec.id + '|' + spec.paint + '|' + spec.trim + '|' + (spec.third || '') + '|'
-      + (spec.num || 0) + (spec.noWing ? '|nowing' : '');
+      + (spec.num || 0) + (spec.noWing ? '|nowing' : '') + (spec.looks || '');
     if (spriteCache.has(key)) return spriteCache.get(key)!;   // has(key) was just true
     const out = paintCarSprite(spec);
     spriteCache.set(key, out);
