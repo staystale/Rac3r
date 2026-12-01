@@ -23,7 +23,7 @@ export const PIP_COLOURS = ['#e0261a', '#ff3a1a', '#ff4a1a', '#ff5a1a', '#ff6a1a
 // a greyed (COMING) stat's fitted pips
 const PIP_GREY = '#4a4248';
 // a score past 10: its cells over (gold, one a point, at most this many)
-const OVER_CELLS = 5, OVER_GOLD = '#ffd23a';
+const OVER_CELLS = 5, OVER_GOLD = MENU_COL.gold;
 
 /**
  * A stat's ten pips: fitted to its level (orange to gold, grey when not built), the stock one

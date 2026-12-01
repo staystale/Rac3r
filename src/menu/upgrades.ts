@@ -15,6 +15,8 @@ import {
   STATS, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
 } from './statrows.ts';
 import { MENU_COL } from './palette.ts';
+import { FIX } from '../core/fixes.ts';
+import { upgradePrice } from '../upgradeprice.ts';
 import type { Menu } from '../menu.ts';
 
 // px: the title's size (the pit menu's PIT STOP), and on a short screen; the icon beside it
@@ -24,6 +26,22 @@ const PIP_PX = 42, COMPACT_PIP_PX = 32;
 // a value cell: the header face (Silkscreen), its digits the menu's one set (owner 11-03)
 const VALUE_CSS = 'font-family:R3Head,monospace;font-weight:700;font-size:13px;color:#fff;'
   + 'white-space:nowrap';
+
+/**
+ * ?upgradeprice: the chosen level's price after the level (gold, the cost from the fitted level;
+ * none at or below it), never charged in TEST.
+ * @param carId the roster id
+ * @param stat the stat
+ * @param fitted the level fitted now
+ * @param chosen the level picked
+ * @returns the markup ('' for none)
+ */
+function priceMarkup(carId: string, stat: StatName, fitted: number, chosen: number): string {
+  const price = FIX.upgradeprice ? upgradePrice(carId, stat, fitted, chosen) : null;
+  if (price === null) return '';
+  return ` · <span style="color:${MENU_COL.gold}">£${price.toLocaleString('en-GB')}</span>`
+    + ' · FREE IN TEST';
+}
 
 /**
  * The ten big numbered pips: fitted ones ember, the chosen one electric blue, the stock one marked
@@ -159,7 +177,8 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
     }, true);
     table.innerHTML = tableMarkup(menu, carId, info, { now, chosen: { ...now, [stat]: chosen } },
       () => { if (table.isConnected) paint(); });
-    levelLine.textContent = `LEVEL ${chosen}` + (chosen === stock[stat] ? ' · STOCK' : '');
+    levelLine.innerHTML = `LEVEL ${chosen}` + (chosen === stock[stat] ? ' · STOCK' : '')
+      + priceMarkup(carId, stat, now[stat], chosen);
     goButton.textContent = chosen === now[stat] ? `LEVEL ${chosen} FITTED ✓`
       : `TRY LEVEL ${chosen} ▶`;
   };

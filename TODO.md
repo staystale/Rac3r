@@ -57,6 +57,9 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 2. BEING BUILT
 
+- UPGRADE PRICES IN TEST (owner 12-01: start around £220, up to 10-20k, scaled by the car's
+  real-world cost): ?upgradeprice - the upgrade screen's level line shows the price in gold,
+  "LEVEL n · £X · FREE IN TEST" (docs/specs/upgrades.md "Prices"; upgradeprice.ts). Phone test.
 - TEST LEVELS RESET (owner 12-01: "any cars upgraded in test mode should reset after every race
   back to their stock setting"): ?testreset - TRY's levels drive the next run and stay through its
   restarts; leaving the race or test drive puts the car's saved levels back to stock. Phone test.
@@ -719,6 +722,12 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     level; it can then class as that, and in the other classes it fits in potentially"): a car's
     class comes from its CURRENT spec (its levels), not only its stock row, and a car may fit more
     than one class. Recorded only; not built.
+  - CAR NOT IN SPEC (owner 12-01): a Story race refuses a car outside its spec and says so: CAR NOT
+    IN SPEC! Every event card shows its spec clearly, so you can pick the right car before entering.
+    No presets: a car changes only by your own upgrades ("cars don't magically change").
+  - UPGRADE PRICES (owner 12-01, docs/specs/upgrades.md "Prices"; shown in TEST by ?upgradeprice):
+    Story charges them; a part can be SOLD for less than it cost; the REPAIR BILL reuses the same
+    car tiers (a cheaper car is cheaper to fix).
 - [ ] BRIEF.md open questions before the economy: rivals vs ghosts, the broke-player floor, fuel /
   damage persistence, what a pip is worth in lap seconds.
 

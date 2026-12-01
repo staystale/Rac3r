@@ -10,6 +10,7 @@ export const MENU_COL = {
   dim: '#b3a39b',   // side notes
   fg: '#f6eee6',   // plain text, the CAR picker
   well: '#241c23',   // a bar's empty track
+  gold: '#ffd23a',   // a price; a score past the top
   pick: COL.theme,   // the outline of the item picked (locked in)
   note: '16px',   // a footnote
   small: '16px',   // side-note size (the pixel small face reads small)

@@ -147,4 +147,8 @@ export const FIX = {
   // their stock setting"): TRY's levels drive the next run, then the car's saved levels go back to
   // stock when you leave that race or test drive; a restart keeps them (menuflow.ts resetTried)
   testreset: atLoad('testreset'),
+  // ?upgradeprice (owner 12-01: "price should start around £220 and can go up to like 10-20k ...
+  // cheaper cars have cheaper parts and upgrades, but expensive or modded cars cost even more"):
+  // the upgrade screen shows the chosen level's price, never charged in TEST (upgradeprice.ts)
+  upgradeprice: atLoad('upgradeprice'),
 };

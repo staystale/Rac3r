@@ -3,7 +3,7 @@
 // BODY's screens. The car: the Citrone Saxo VTR with ENGINE 6, SUSPENSION 6 and BODY 5 (its stock
 // 4, 4 and 3), seeded in the profile.
 //   CHECK_PORT=<port> node tools/scratch/_upgradeshots.mjs <outdir> [carId] [engineLevel]
-//   (LEVELS_JSON='{}' seeds the car at its stock levels instead)
+//   (LEVELS_JSON='{}' seeds the car at its stock levels instead; QUERY='&x=1' adds switches)
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
@@ -44,7 +44,7 @@ async function shootSize(width, height) {
     await page.waitForTimeout(SETTLE_MS);
     await page.screenshot({ path: `${OUT}/${name}-${width}x${height}.png` });
   };
-  await gotoGame(page, server.url + '/?touch=1&menu=1&guide=0&upgrades=1');
+  await gotoGame(page, server.url + '/?touch=1&menu=1&guide=0' + (process.env.QUERY || ''));
   await page.waitForFunction(() => window.__game.mode === 'menu', null, { polling: 250 });
   await tap('TEST MODE');
   await tap('OVALS');

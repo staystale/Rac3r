@@ -137,6 +137,30 @@ between a series' bottom and top limits (agreed).
 - Fixing a banger is cheaper than fixing a fancy road car. A race car's body panels are cheap; its
   performance suspension, brakes and engine are costly to damage. Costs and stats vary logically.
 
+## Prices (owner 12-01)
+
+- The scale (owner 12-01: "price should start around £220 and can go up to like 10-20k ... scale
+  it with real-world cost, so cheaper cars have cheaper parts and upgrades, but expensive or modded
+  cars cost even more to upgrade"). AGREED: a level step's price = STEP x the stat's share x the
+  car's tier, rounded to £5 under £100, £10 under £1,000, £50 above; several levels at once cost
+  their steps summed.
+- STEP, an everyday car's ENGINE step to each level, the same ratio (x1.69) each level: 2 £220,
+  3 £370, 4 £630, 5 £1,050, 6 £1,800, 7 £3,100, 8 £5,200, 9 £8,850, 10 £15,000.
+- The stats' shares: ENGINE 1, DRIVETRAIN 0.7, SUSPENSION 0.6, BODY 0.5, QUALITY 0.5 (performance
+  parts dear, panels and servicing cheaper).
+- The car tiers, by the car's class (carclass.ts): banger x0.5 (the old city cars, folkrace,
+  BriSCA, grass track), everyday x1, commercial x1.2 (vans, buses, trucks, the tractor), hot x1.5
+  (the Sport bands, the 2.0-and-over hatches), performance x2 (the over-2.0 sports cars, SUVs and
+  Sport saloons, muscle, the Seven), race x3 with BODY x1 (rally, RX, GT3, touring, drift, hill
+  climb, the trophy truck: a race car's panels are cheap), supercar x3.5, pinnacle x8 (single
+  seaters, prototypes, the Naffcar).
+- TEST shows it, never charges it: the upgrade screen's level line reads "LEVEL n · £X · FREE IN
+  TEST", the price in gold, the cost from the fitted level to the chosen one; a level at or below
+  the fitted one shows none (a downgrade is free, no refund for now).
+- AGREED (owner 12-01): the curve and tiers as set. In Story you can later SELL a part for less
+  than you paid for it. The repair bill reuses the same car tiers, so a cheaper car is cheaper to
+  fix.
+
 ## Rally and RX cars are road cars plus levels
 
 The rally / RX cars built in batches 3 and 4 become the level targets of their road cars (to build,

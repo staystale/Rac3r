@@ -714,6 +714,10 @@ stock measurement / gripLong); BODY's: TOUGHNESS out of 10 (DERIVED from damageT
 everyday shell taking a hit as measured scores 5, half the damage 10; its blue ten-cell bar), WEIGHT
 (x mass); QUALITY's FAULTS A RACE. A stat whose levels are not built shows greyed, COMING. TRY keeps the level in `profile.levels[carId]` (merged: every other stat's level kept), the launch passes them (`LaunchOpts.levels`) and
 `launchSession` (game/menuflow.ts) sets the five mods. The AI keep their stock (AI levels: step 5).
+?upgradeprice (`upgradeprice.ts`): a step's price = `STEP` (£220 at level 2 x the same ratio
+each level to £15,000 at 10) x `STAT_SHARE` x the car's `priceTier` (by its class, carclass.ts;
+a race car's BODY x1); `upgradePrice` sums the steps from the fitted level (none at or below it),
+shown on the upgrade screen's level line in `MENU_COL.gold`, never charged.
 ?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
 drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
 next launch is stock. A restart keeps them (owner 12-01).
