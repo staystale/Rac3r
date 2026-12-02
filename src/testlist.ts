@@ -41,6 +41,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'More nudges, cars dropping well back, or a slow train into every corner.',
   },
   {
+    id: 'springcolours',
+    added: '2026-12-02',
+    name: 'Spring colours by SUSPENSION level, in a crash too',
+    where: 'Test link + &upgradelooks=1&springcolours=1: TRY SUSPENSION above stock, crash hard',
+    try: 'Tear a wheel off: the strut left on the car and the one thrown take the level colour '
+      + '(5 yellow, 6 orange, 7 red, 8 purple, 9 pink, 10 gold); at stock they are steel.',
+    wrong: 'A coloured spring at stock, the same colour at two levels, or the thrown strut and the '
+      + 'one on the car in different colours.',
+  },
+  {
     id: 'rustgrade',
     added: '2026-12-01',
     name: 'Rust by QUALITY: 1 almost all rust, 2 heavy, 3 spots, 4 faded',

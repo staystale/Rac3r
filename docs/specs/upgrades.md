@@ -199,6 +199,12 @@ between a series' bottom and top limits (agreed).
   needs ("NEEDS QUALITY 5 · BODY 3"). No banner. RIMS (owner 12-02: "locked but easier to
   unlock") the same at QUALITY 3+ and BODY 2+. A livery painted before a downgrade stays on the car
   (owner 12-02: you just cannot repaint until back above the limits).
+- SPRING COLOURS (owner 12-02: "springs emitted in a crash should be the same colour as they
+  should be for the upgrade. Each pip of upgrade should have a different spring colour after the
+  stock level has been passed"; ?springcolours): SUSPENSION above the car's stock colours its
+  springs, each level its own, the same on every car - 2 teal, 3 sky blue, 4 green, 5 yellow, 6
+  orange, 7 red, 8 purple, 9 pink, 10 gold - on the strut left on a torn-off corner and the strut
+  thrown in a crash; at stock the car's steel (render/springcolours.ts).
 - Not drawable at the game's scale (17.3 px/m): a quick-release wheel, the diff cover.
 
 ## Rally and RX cars are road cars plus levels

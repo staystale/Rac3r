@@ -77,6 +77,10 @@ export function looksOf(carId: string, levels: CarLevels | null): string {
       looks.push(isScoop ? 'scoop' : step.look);
     }
   }
+  // (?springcolours: the SUSPENSION level above stock, for the springs' colour)
+  if (FIX.springcolours && levels.suspension > stock.suspension) {
+    looks.push('spring' + levels.suspension);
+  }
   for (const worn of FIX.rustgrade ? WORN_GRADED : WORN) {
     if (levels.quality <= worn.level) looks.push(worn.look);
   }

@@ -14,6 +14,7 @@ const CHROME = '#c9ccd4', STEEL_GREY = '#3a3d45', HEAD_LAMP = '#fff3c4', TAIL_LA
 const WISHBONE_STEEL = '#4a4f58';
 import type { CarSprite, RenderCarSpec } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { springColourOf } from './springcolours.ts';
 import { drawHanging, tornPixel } from './torncut.ts';
 
 // m a lost wing's well reaches in from the car's side (render/underskin.ts): past the tyre to the
@@ -535,12 +536,14 @@ function flatWishbone(): FlatCanvas {
  * a STRUT - the damper body and its coil spring, the top mount.
  * @returns the drawing
  */
-function flatStrut(): FlatCanvas {
+function flatStrut(spring: string | null): FlatCanvas {
   const flat = bitCanvas(partPx(0.55), 5), { block } = flat, wide = flat.canvas.width;
+  // (?springcolours: the coil in its SUSPENSION level's colour, steel at stock)
+  const coil = spring || '#a9aeb6';
   block(0, 1, wide, 3, '#3a3d45');
   for (let x = 2; x < wide - 3; x += 2) {
-    block(x, 0, 1, 5, '#a9aeb6');
-    block(x + 1, 0, 1, 1, '#a9aeb6');
+    block(x, 0, 1, 5, coil);
+    block(x + 1, 0, 1, 1, coil);
   }
   block(wide - 2, 0, 2, 5, '#5a5f69');
   return flat;
@@ -621,7 +624,7 @@ export function bitDrawing(spec: RenderCarSpec, kind: string): FlatCanvas | null
   // (a towed body's rear doors stand upright: drawn flat, not cut from the roof above them)
   if (kind === 'boot' && bits.towed) return flatRearDoor(spec);
   return kind === 'exhaust' ? flatExhaust(bits) : kind === 'mirror' ? flatMirror(spec)
-    : kind === 'wishbone' ? flatWishbone() : kind === 'strut' ? flatStrut()
+    : kind === 'wishbone' ? flatWishbone() : kind === 'strut' ? flatStrut(springColourOf(spec))
       : kind === 'shaft' ? flatShaft() : kind === 'rod' ? flatRod()
         : kind === 'engine' ? flatEngine(bits) : null;
 }

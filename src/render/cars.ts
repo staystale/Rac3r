@@ -28,6 +28,7 @@ import type {
 import { trackCanvas } from '../core/memorybudget.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
+import { springColourOf } from './springcolours.ts';
 import { roadTyreLook } from '../roadrows.ts';
 
 // an open-wheeler's suspension arms
@@ -468,7 +469,8 @@ function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, 
     if (shift.exposed && !isBare(spec)) {
       const tyre = tyreBox(spec, axleX < 0);
       drawExposedStrut(view.ctx, { axleX, side, halfWidth, tyreLen: tyre.len, tyreWid: tyre.wid,
-        bodyHalf: sprite.Wp / 2, damage: car.dmg ? car.dmg[corner] : 0 }, shift);
+        bodyHalf: sprite.Wp / 2, damage: car.dmg ? car.dmg[corner] : 0,
+        spring: springColourOf(spec) }, shift);
     }
   }
 }

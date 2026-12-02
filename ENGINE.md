@@ -756,6 +756,9 @@ rxcarlooks.ts) and the generic painter leaves those to them (`ownRaceLooks`). Th
 (carpaint.ts `paintStockOf`), shape (carreal.ts `realShape`: none), tyres (`roadTyreLook`) and
 garage numbers (carstats2.ts, measured with the switch on). The looks are set with ?roadversions
 as with ?upgradelooks.
+?springcolours (`render/springcolours.ts` `springColourOf`, `SPRING_BY_LEVEL`): the SUSPENSION level above
+stock rides in the looks (',spring7,'); carcorners.ts `strutTop` and carparts.ts `flatStrut` (the
+thrown strut, cached per part) take its colour.
 ?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
 drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
 next launch is stock. A restart keeps them (owner 12-01).

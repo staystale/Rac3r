@@ -161,6 +161,10 @@ export const FIX = {
   // ?paintlock (owner 12-01: "something you have to upgrade to, but only a few times"): the
   // garage's PAINT unlocks at QUALITY 5+ and BODY 3+, the car's current levels (menu/paintlock.ts)
   paintlock: atLoad('paintlock'),
+  // ?springcolours (owner 12-02: "each pip of upgrade should have a different spring colour after
+  // the stock level has been passed"): SUSPENSION above stock colours the car's springs, on the
+  // car and thrown in a crash (render/springcolours.ts)
+  springcolours: atLoad('springcolours'),
   // ?roadversions (owner 12-01: "surely we can just change livery and change the stats of those
   // rally cars to be accurate for road"): each batch 3 / 4 rally or RX car is its road car, its
   // rally spec reached by levels, its race parts shown by them (roadversions.ts)

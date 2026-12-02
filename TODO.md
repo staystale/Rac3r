@@ -70,6 +70,9 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   f6fc0805, taken out while test races have no spec). The first build's interim window (anchor + 0-2) and its
   numbers (f6fc0805, 92888ffe): the AI field quicker by 1.3-2.8 s a lap, its best laps 0.4-0.7 s
   more spread, more contact on the circuits (5.3 -> 11.1, 10.0 -> 15.7 s a race).
+- SPRING COLOURS (owner 12-02): ?springcolours (with ?upgradelooks) - SUSPENSION above stock
+  colours the springs, each level its own (teal, sky blue, green, yellow, orange, red, purple,
+  pink, gold for 2-10), on the car's exposed strut and the struts thrown in a crash. Phone test.
 - RUST BY QUALITY AND THE PAINT LOCK (owner 12-01): ?rustgrade (with ?upgradelooks) - QUALITY 1
   almost all rust, 2 heavy patches, 3 spots and a dent, 4 faded; ?paintlock - the garage's PAINT
   opens at QUALITY 5+ and BODY 3+ (the car's current levels, TEST too), greyed with what it needs

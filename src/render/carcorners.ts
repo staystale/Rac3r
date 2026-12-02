@@ -17,6 +17,7 @@ import { SPRITE_PPM } from "./shared.ts";
 import type { CarSprite, RenderCar } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_STRUT, SUSP_WISHBONE }
   from "../world/debris.ts";
+import { springColourOf } from './springcolours.ts';
 
 // the strut's spring, its top mount, its nut
 const SPRING = '#d0d4da', MOUNT = '#5a5f69', NUT = '#16181d';
@@ -147,7 +148,7 @@ export function drawExposedCorner(ctx: CanvasRenderingContext2D,
  */
 export function drawExposedStrut(ctx: CanvasRenderingContext2D,
   wheel: { axleX: number; side: number; halfWidth: number; tyreLen: number; tyreWid: number;
-    bodyHalf: number; damage: number },
+    bodyHalf: number; damage: number; spring?: string | null },
   shift: CornerShift): void {
   const { axleX, side, halfWidth, tyreLen, tyreWid, bodyHalf, damage } = wheel;
   const centreX = axleX * SPRITE_PPM + shift.x;
@@ -155,7 +156,7 @@ export function drawExposedStrut(ctx: CanvasRenderingContext2D,
     || Math.abs(shift.y) >= tyreWid * STRUT_ALL_PUSH;
   const centreY = severe ? side * (halfWidth - tyreWid / 2) + shift.y
     : side * (bodyHalf - OPENING_DEPTH_M * SPRITE_PPM);
-  strutTop(ctx, centreX, centreY);
+  strutTop(ctx, centreX, centreY, wheel.spring || SPRING);
 }
 
 /**
@@ -184,9 +185,10 @@ function steerRod(ctx: CanvasRenderingContext2D, from: number[], dest: number[],
  * @param centreX px
  * @param centreY px
  */
-function strutTop(ctx: CanvasRenderingContext2D, centreX: number, centreY: number): void {
+function strutTop(ctx: CanvasRenderingContext2D, centreX: number, centreY: number,
+  spring: string): void {
   const x = Math.round(centreX) - 2, y = Math.round(centreY) - 2;
-  ctx.fillStyle = SPRING;
+  ctx.fillStyle = spring;
   ctx.fillRect(x + 1, y, 3, 5);
   ctx.fillRect(x, y + 1, 5, 3);
   ctx.fillStyle = MOUNT;
@@ -258,5 +260,6 @@ export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
   }
   if (off & SUSP_STRUT) return;
   drawExposedStrut(ctx, { axleX, side, halfWidth, tyreLen: wheel.tyreLen, tyreWid: wheel.tyreWid,
-    bodyHalf: sprite.Wp / 2, damage: car.dmg ? car.dmg[corner] : 0 }, SNAP_SHIFT);
+    bodyHalf: sprite.Wp / 2, damage: car.dmg ? car.dmg[corner] : 0,
+    spring: springColourOf(car.spec) }, SNAP_SHIFT);
 }
