@@ -747,6 +747,11 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     will be possible in story"): BUYING NEW from a dealer at the car's new price, or USED (FLOGGER,
     a random condition and spec within a range). Each car's used value and new price (the year's
     and today's money): docs/specs/car-values.md. Recorded only; not built.
+  - THE BUYING RULES (owner 12-02): NEW is generally dearer than used; a car can be bought NEW only
+    if it is still manufactured (today's list price) - out-of-production cars are used-only;
+    classics carry their real appreciated value (car-values.md's used / classic figures), so a
+    classic can cost more than it did new. Which cars are still on sale new: car-values.md "Still
+    on sale new". Recorded only; not built.
   - SEVERAL PLACES TO BUY CARS (owner 12-01: "a few places you can buy vehicles, like motorsport
     community selling forums in real life, and dealerships etc."): a DEALERSHIP (new cars, the new
     price), FLOGGER (general used, swiped), a MOTORSPORT CLASSIFIEDS forum (race-prepped / upgraded

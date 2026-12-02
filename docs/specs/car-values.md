@@ -221,6 +221,38 @@ are road cars plus levels"), priced by the road car's value; off, by its rally /
 | sarb-900folk | Saab 900 2.0i 16v | £4,000 [E] | 1990 £13,000 [E] → £37,700 | |
 | volvoh-740folk | Volvo 740 GL 2.3 | £2,500 [E] | 1988 £11,000 [E] → £37,400 | parts cheap |
 
+## Buying a car (owner 12-02; Story, recorded only)
+
+- NEW is generally dearer than used.
+- A car can be bought NEW only if it is still manufactured, at today's list price. A car out of
+  production is used-only (FLOGGER, the classifieds, the dealers' used stock).
+- A classic carries its real appreciated value (its USED figure above), so it can cost more than it
+  did new (the RS2000: £2,857 in 1976, ~£24k in today's money, £35k now).
+
+### Still on sale new (purchasable new; every other car is used-only)
+
+The model as the roster has it, or its maker's current version of it where that is the same car
+moved on (marked). Today's UK list price, [E] unless a source is named.
+
+| id | on sale new as | NEW today |
+|---|---|---|
+| seven-420r | Caterham Seven 420R | £45,000 [E] |
+| tesla-m3 | Tesla Model 3 Long Range AWD (the current, facelifted car) | £50,000 [E] |
+| transfit-van | Ford Transit 290 L2H2 (the current Transit) | £38,000 ex VAT [E] |
+| transfit-lwb | Ford Transit 350 L3H3 RWD (the current Transit) | £42,000 ex VAT [E] |
+| scanyah-r450 | Scania R 450 4x2 | £120,000 [E] |
+| tractor | JCB Fastrac 8330 | £300,000 [E] |
+| porch-gt3r | Porsche 911 GT3 R (992, now its Evo) | €570,000 ex VAT [E] |
+| bmv-m4gt3 | BMW M4 GT3 (now its Evo) | €500,000 ex VAT [E] |
+| pugoat-208r4 | Peugeot 208 Rally4 | €70,000 ex VAT [E] |
+| naffcar | NASCAR Cup Next Gen | $400,000 [E] |
+| effing-tt | a Trophy Truck, built new | $1,000,000 [E] |
+| banger-f2 | a BriSCA F2 stock car, built new | £18,000 [E] |
+| grass-special | an autograss special, built new | £25,000 [E] |
+
+With ?roadversions (the road cars): pugoat-208r4 (the Peugeot 208 1.2 PureTech, ~£22,000 [E]) and
+flabia-r5 (the Skoda Fabia 1.0 TSI 110, ~£19,000 [E]) are on sale new too; the rest used-only.
+
 ## The mapping to the upgrade multiplier (AGREED, owner 12-02)
 
 Built (?upgradeprice: src/carvalues.ts, src/upgradeprice.ts). It replaces the class tier:
