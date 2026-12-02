@@ -806,7 +806,13 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   (tools/scratch/_rollspeed.mjs, 8 cars, traffic, seeds 1-3, your car engine 1 / stock / 10): at
   the green (6 s, ~54 km/h) within 0.1 m/s and 1.2 m of each other, the gain all after it (engine
   10: 5th -> 1st in 10 s). ?rollspeed BUILT (Worker A; owner's option c), under test: the pace
-  builds to 90 km/h and the green comes as the pole crosses a line 260 m up the road.
+  builds to 90 km/h and the green comes as the pole crosses a line 260 m up the road. MEASURED
+  (_rollspeed, highway, 8 cars, traffic, seeds 1-6 x your car engine 1 / stock / 10, off -> on):
+  the green 6.0 -> 15.8 s at 14.4 -> 25.2 m/s; speed spread at the green 0.13-0.17 -> 0.19 m/s
+  (an engine-1 car 1.41: it falls 4.5 m off its slot at 90 km/h); out of place 0 / 0; bumps
+  before the green 0 / 0, with traffic 0 / 0; in the 10 s after it bumps 4 -> 10 and with traffic
+  0 -> 6 (the field meets the traffic at speed); engine 10 gained 2.3 places in those 10 s off,
+  0.5 on.
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 
