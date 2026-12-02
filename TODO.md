@@ -90,6 +90,12 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 - UPGRADE PRICES IN TEST (owner 12-01: start around £220, up to 10-20k, scaled by the car's
   real-world cost): ?upgradeprice - the upgrade screen's level line shows the price in gold,
   "LEVEL n · £X · FREE IN TEST" (docs/specs/upgrades.md "Prices"; upgradeprice.ts). Phone test.
+  BY EACH CAR'S VALUE (owner 12-02, AGREED: "gauge it this way for all cars"): the class tiers and
+  the per-car override replaced by each car's multiplier from its UK used value, (USED / £4,000) ^
+  0.27, x0.9 / x1.1 where its parts are notably cheap / dear (src/carvalues.ts, generated from
+  docs/specs/car-values.md - its values and each car's price new); a road version (?roadversions)
+  by its road car's value; a race car's BODY at most x1. The table, every car, old tier -> new:
+  tools/scratch/_carprice.mjs.
 - THE VISIBLE UPGRADES (owner 12-01: "make different body mods appear at different stages, so
   more often an upgrade has a visual result too"): ?upgradelooks - the agreed ladder on the car
   (docs/specs/upgrades.md "Visible upgrades"; upgradelooks.ts, render/upgradeparts.ts), on your

@@ -1,10 +1,13 @@
 // upgradeprice.ts - WHAT AN UPGRADE COSTS (?upgradeprice; docs/specs/upgrades.md "Prices"). A level
-// step's price is the step's base (an everyday car's ENGINE) x the stat's share x the car's tier,
-// the tier scaling with the car's real-world cost: cheap cars have cheap parts, expensive and race
-// cars dear ones. Shown in the TEST garage, never charged; Story's BUY and the repair bill reuse
-// it.
+// step's price is the step's base (an everyday car's ENGINE) x the stat's share x the car's
+// multiplier, from its real-world value (owner 12-02, AGREED: carvalues.ts, docs/specs/
+// car-values.md): (its used value / VALUE_AT_ONE_GBP) ^ VALUE_EXPONENT, x PARTS_STEP where its
+// parts are notably cheap or dear - an everyday £4k car x1, the F1 car's £10m x8. Shown in the TEST
+// garage, never charged; Story's BUY and the repair bill reuse it.
 import { carClassOf } from './carclass.ts';
 import { LEVEL_MAX, type StatName } from './carlevels.ts';
+import { CAR_VALUES, ROAD_VALUES } from './carvalues.ts';
+import { isRoadVersion } from './roadversions.ts';
 
 // £: an everyday car's ENGINE step to level 2, and to level 10 (the owner's scale: "start around
 // £220 and can go up to like 10-20k"); the steps between rise by the same ratio each level
@@ -17,72 +20,43 @@ const STAT_SHARE: Record<StatName, number> = {
   engine: 1, drivetrain: 0.7, suspension: 0.6, body: 0.5, quality: 0.5,
 };
 
-/** A car's price tier: its multiplier, and its BODY's (a race car's panels are cheap). */
+/** A car's price multiplier, and its BODY's (a race car's panels are cheap). */
 export interface PriceTier { name: string; scale: number; bodyScale: number }
-const tier = (name: string, scale: number, bodyScale = scale): PriceTier =>
-  ({ name, scale, bodyScale });
-export const PRICE_TIERS = {
-  banger: tier('banger', 0.5),
-  everyday: tier('everyday', 1),
-  commercial: tier('commercial', 1.2),
-  hot: tier('hot', 1.5),
-  performance: tier('performance', 2),
-  race: tier('race', 3, 1),
-  supercar: tier('supercar', 3.5),
-  pinnacle: tier('pinnacle', 8),
-};
 
-// the class families whose cars are race cars (rally, RX, GT3, touring, drift, hill climb) or
-// the top of motorsport (single-seaters, prototypes, the Naffcar)
+// £: the used value priced at x1 (an everyday car), and the exponent the value is scaled by (the
+// F1 car's £10m at x8: ln 8 / ln(10m / 4k) = 0.27)
+const VALUE_AT_ONE_GBP = 4000, VALUE_EXPONENT = 0.27;
+// the multiplier's step where a car's parts are notably cheap or dear
+const PARTS_STEP = { cheap: 0.9, dear: 1.1 };
+// the class families whose cars are race cars (rally, RX, GT3, touring, drift, hill climb), BODY
+// at most x1: a race car's panels are cheap
 const RACE_FAMILIES = new Set(['rally', 'rx', 'gt', 'touring', 'drift', 'hillclimb']);
-const PINNACLE_FAMILIES = new Set(['single', 'proto', 'oval']);
-// the road types by cost: the work vehicles, and the costly ones
-const COMMERCIAL_TYPES = new Set(['Van', 'Bus', 'Truck', 'Tractor']);
-const PERFORMANCE_TYPES = new Set(['Muscle', 'Lightweight']);
-// cars whose class does not say their cost (owner 12-01): the Celica GT-Four, the AE86 and the
-// Escort RS2000 are hot / sports cars (the MX-5 beside the AE86 stays everyday: "they are cheap
-// in real life")
-const TIER_OF_CAR: Record<string, keyof typeof PRICE_TIERS> = {
-  'silica-st205': 'hot', 'truenoh-ae86': 'hot', 'escourt-rs2000': 'hot',
-};
 
 /**
- * A road car's tier by its type and band (carclass.ts): the old city cars bangers, the Sport
- * bands and the 2.0-and-over hatches hot, the big sports cars and saloons performance.
- * @param type the class's type
- * @param band the class's band
- * @returns the tier
+ * Whether a car is a race car whose panels are cheap (a road version is its road car).
+ * @param carId the roster id
+ * @returns true for one
  */
-function roadTier(type: string, band: string): PriceTier {
-  if (type === 'Supercar') return PRICE_TIERS.supercar;
-  if (COMMERCIAL_TYPES.has(type)) return PRICE_TIERS.commercial;
-  if (band.endsWith('City')) return PRICE_TIERS.banger;
-  const isBig = band.startsWith('over 2.0');
-  if (PERFORMANCE_TYPES.has(type) || (isBig && (type === 'Sports' || type === 'SUV'))
-    || (isBig && band.endsWith('Sport'))) return PRICE_TIERS.performance;
-  if (band.endsWith('Sport') || (type === 'Hatch' && (band === '2.0 L' || isBig)))
-    return PRICE_TIERS.hot;
-  return PRICE_TIERS.everyday;
+function isRaceBuild(carId: string): boolean {
+  const carClass = carClassOf(carId);
+  return !!carClass && !isRoadVersion(carId)
+    && (RACE_FAMILIES.has(carClass.family) || carClass.type === 'Trophy truck');
 }
 
 /**
- * A car's price tier, from its class (a car in no class - one still under test, its switch
- * off - is everyday).
- * @param carId the roster id
- * @returns the tier
+ * A car's price multiplier, from its value (a car with none - one under test before its value is
+ * in - x1).
+ * @param carId the roster id (an AI's "id#n" too)
+ * @returns its multiplier, and its BODY's
  */
 export function priceTier(carId: string): PriceTier {
-  const own = TIER_OF_CAR[String(carId).split('#')[0]];
-  if (own) return PRICE_TIERS[own];
-  const carClass = carClassOf(carId);
-  if (!carClass) return PRICE_TIERS.everyday;
-  const { family, type, band } = carClass;
-  if (PINNACLE_FAMILIES.has(family)) return PRICE_TIERS.pinnacle;
-  // the folkrace cars, BriSCA stock cars and grass-track specials: scrapyard builds
-  if (family === 'stock' || type === 'Folkrace') return PRICE_TIERS.banger;
-  if (RACE_FAMILIES.has(family) || type === 'Trophy truck') return PRICE_TIERS.race;
-  if (type === 'Tractor') return PRICE_TIERS.commercial;
-  return family === 'road' ? roadTier(type, band) : PRICE_TIERS.everyday;
+  const base = String(carId).split('#')[0];
+  const value = (isRoadVersion(base) ? ROAD_VALUES[base] : undefined) ?? CAR_VALUES[base];
+  if (!value) return { name: 'no value', scale: 1, bodyScale: 1 };
+  const scale = (value.used / VALUE_AT_ONE_GBP) ** VALUE_EXPONENT
+    * (value.parts ? PARTS_STEP[value.parts] : 1);
+  return { name: value.parts ? 'parts ' + value.parts : 'by value', scale,
+    bodyScale: isRaceBuild(base) ? Math.min(scale, 1) : scale };
 }
 
 /**

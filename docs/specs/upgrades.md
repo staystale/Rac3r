@@ -148,7 +148,12 @@ between a series' bottom and top limits (agreed).
   3 £370, 4 £630, 5 £1,050, 6 £1,800, 7 £3,100, 8 £5,200, 9 £8,850, 10 £15,000.
 - The stats' shares: ENGINE 1, DRIVETRAIN 0.7, SUSPENSION 0.6, BODY 0.5, QUALITY 0.5 (performance
   parts dear, panels and servicing cheaper).
-- The car tiers, by the car's class (carclass.ts): banger x0.5 (the old city cars, folkrace,
+- BY EACH CAR'S VALUE (owner 12-02, AGREED; replaces the tiers below): the multiplier is (the car's
+  UK used value / £4,000) ^ 0.27 - an everyday £3-5k car x1, the F1 car's £10m x8 - x0.9 / x1.1
+  where its parts are notably cheap / dear; a road version (?roadversions) by its road car's value;
+  a race car's BODY at most x1 (its panels are cheap). Values: src/carvalues.ts, generated from
+  docs/specs/car-values.md (each figure's source or EST, and each car's price new).
+- WAS (12-01): the car tiers, by the car's class (carclass.ts): banger x0.5 (the old city cars, folkrace,
   BriSCA, grass track), everyday x1, commercial x1.2 (vans, buses, trucks, the tractor), hot x1.5
   (the Sport bands, the 2.0-and-over hatches), performance x2 (the over-2.0 sports cars, SUVs and
   Sport saloons, muscle, the Seven), race x3 with BODY x1 (rally, RX, GT3, touring, drift, hill

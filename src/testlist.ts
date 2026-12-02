@@ -69,8 +69,8 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Upgrade prices in the test garage: shown in gold, never charged',
     where: 'Test link + &upgradeprice=1: GARAGE, any car, an UPGRADE screen',
     try: 'Pick levels above the fitted one: the price grows each level (an everyday hatch '
-      + '£220 a first step up to £15,000 for 10); a banger costs less, a hot hatch, M3 or race car '
-      + 'more. TRY still costs nothing.',
+      + '£220 a first step up to £15,000 for 10), by the car value: an MX-5 or a banger '
+      + 'cheap, a classic RS2000 or AE86 dear, a race car dearer. TRY still costs nothing.',
     wrong: 'A price on a level at or below the fitted one, a price that falls as the level rises, '
       + 'money taken, or the line wrapping badly.',
   },

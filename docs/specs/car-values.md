@@ -193,9 +193,37 @@ Format: **USED** £ (source) | **NEW**: year, £ then (source) → £ today | no
 | rebelion-r13 | Rebellion R13 LMP1 (2018-20) | £1,000,000 [E] | 2018 £2,000,000 build [E] → £2,740,000 | |
 | track-rwd | Formula 1 car (2022 rules) | £10,000,000 [E] | 2022 £12,000,000 build [E] → £13,800,000 | the top: stays x8 |
 
-## Proposed mapping to the upgrade multiplier
+### The road versions (?roadversions: the rally / RX cars as their road cars)
 
-This is for the table job, to agree with the owner. It replaces the class tier:
+With ?roadversions on, each of these ids is its road car (docs/specs/upgrades.md "Rally and RX cars
+are road cars plus levels"), priced by the road car's value; off, by its rally / RX build's above.
+
+| id | road car | USED | NEW | note |
+|---|---|---|---|---|
+| sixcento-kit | Fiat Seicento Sporting 1.1 | £1,500 [E] | 1999 £7,000 [E] → £15,800 | parts cheap |
+| sharade-gtti | Daihatsu Charade GTti | £6,000 [E] | 1988 £8,500 [E] → £28,900 | parts scarce |
+| adumb-r2 | Vauxhall Adam S 1.4T | £6,000 [E] | 2015 £18,000 [E] → £26,300 | |
+| pugoat-208r4 | Peugeot 208 1.2 PureTech 130 | £10,000 [E] | 2020 £20,000 [E] → £26,600 | |
+| swiff-s1600 | Suzuki Swift Sport 1.6 | £3,500 [E] | 2006 £12,000 [E] → £22,800 | |
+| pumah-s1600 | Ford Puma 1.7 | £3,500 [E] | 1998 £15,000 [E] → £33,000 | |
+| meggarn-maxi | Renault Megane Coupe 2.0 16V | £2,000 [E] | 1997 £16,000 [E] → £37,600 | |
+| coupay-kit | Hyundai Coupe 2.0 | £1,500 [E] | 1997 £15,000 [E] → £35,300 | |
+| flabia-r5 | Skoda Fabia 1.0 TSI 110 | £9,000 [E] | 2019 £16,500 [E] → £22,100 | |
+| delta-integrale | Lancia Delta Integrale Evo | £65,000 (The Classic Valuer median £60.8k; Hagerty UK) | 1992 £26,000 [E] → £68,900 | parts dear |
+| lunchia-037 | Lancia 037 Stradale | £500,000 (Broad Arrow, RM Sotheby's, Classic.com: $500-775k) | 1982 £30,000 [E] → ~£135,000 | parts very dear |
+| ordi-s1rx | Audi S1 quattro (2014) | £13,000 [E] | 2014 £25,000 [E] → £36,800 | |
+| citrone-ds3rx | Citroen DS3 Racing | £9,000 [E] | 2011 £22,000 [E] → £35,200 | |
+| volvoh-c30rx | Volvo C30 T5 | £5,000 [E] | 2007 £21,000 [E] → £38,900 | |
+| citrone-c2s16 | Citroen C2 VTS 1.6 | £2,500 [E] | 2004 £11,500 [E] → £23,000 | parts cheap |
+| larder-kalina | Lada Kalina Sport 1.6 | £2,000 [E] | 2009 ~£7,000 (Russia) [E] → £12,200 | |
+| fyat-puntos16 | Fiat Punto HGT 1.8 | £2,000 [E] | 2001 £12,500 [E] → £26,900 | |
+| volvoh-240folk | Volvo 240 GL 2.3 | £3,500 [E] | 1985 £9,000 [E] → £34,000 | parts cheap |
+| sarb-900folk | Saab 900 2.0i 16v | £4,000 [E] | 1990 £13,000 [E] → £37,700 | |
+| volvoh-740folk | Volvo 740 GL 2.3 | £2,500 [E] | 1988 £11,000 [E] → £37,400 | parts cheap |
+
+## The mapping to the upgrade multiplier (AGREED, owner 12-02)
+
+Built (?upgradeprice: src/carvalues.ts, src/upgradeprice.ts). It replaces the class tier:
 
     multiplier = (USED / £4,000) ^ k,   with k = ln 8 / ln(£10m / £4,000) ≈ 0.27
 
@@ -214,4 +242,4 @@ It is anchored on an everyday £3-5k car at x1 and the F1 car at x8. It gives ab
 | £2m | 5.4 |
 | £10m | 8 |
 
-Where parts are notably cheap or dear (the note column), a step of about ±10 % could be added. That is a question for the owner.
+Where parts are notably cheap or dear (the note column), x0.9 or x1.1 (AGREED, owner 12-02). A race car's BODY stays at most x1 (its panels are cheap, as the old tier had it).
