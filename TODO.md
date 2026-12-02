@@ -811,8 +811,8 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   the green 6.0 -> 15.8 s at 14.4 -> 25.2 m/s; speed spread at the green 0.13-0.17 -> 0.19 m/s
   (an engine-1 car 1.41: it falls 4.5 m off its slot at 90 km/h); out of place 0 / 0; bumps
   before the green 0 / 0, with traffic 0 / 0; in the 10 s after it bumps 4 -> 10 and with traffic
-  0 -> 6 (the field meets the traffic at speed); engine 10 gained 2.3 places in those 10 s off,
-  0.5 on.
+  0 -> 6 (the field meets the traffic at speed); in those 10 s engine 10 gained 1.5 places a
+  start off (stock -0.3), -0.2 on (stock -0.5).
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 
