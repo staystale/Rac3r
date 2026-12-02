@@ -27,6 +27,8 @@ const PIP_PX = 42, COMPACT_PIP_PX = 32;
 // a value cell: the header face (Silkscreen), its digits the menu's one set (owner 11-03)
 const VALUE_CSS = 'font-family:R3Head,monospace;font-weight:700;font-size:13px;color:#fff;'
   + 'white-space:nowrap';
+// the GAIN column wraps its unit under the number when a narrow phone has no room for both
+const GAIN_CSS = VALUE_CSS.replace('white-space:nowrap', 'white-space:normal');
 
 /**
  * ?upgradeprice: the chosen level's price after the level (gold, the cost from the fitted level;
@@ -79,7 +81,9 @@ function addBigPips(menu: Menu, parent: HTMLElement,
  */
 function gainText(now: StatRow, chosen: StatRow): string {
   // (a worded row - DRIVE, GEARBOX: ?roadversions - gains its new word)
-  if (chosen.rank !== undefined && chosen.value !== now.value) return String(chosen.value);
+  if (chosen.rank !== undefined && chosen.value !== now.value) {
+    return chosen.gain ?? String(chosen.value);
+  }
   if (typeof now.value !== 'number' || typeof chosen.value !== 'number') return '';
   return rowText({ ...now, value: Math.abs(chosen.value - now.value) });
 }
@@ -115,7 +119,7 @@ function tableMarkup(menu: Menu, carId: string, info: StatInfo,
     const name = compact ? `<div class="sub">${row.name}</div>`
       : `<div class="sub" style="grid-column:1 / -1;margin-top:6px">${row.name}</div>`;
     html += name + `<b style="${VALUE_CSS}">${rowText(row)}</b>`
-      + `<b style="${VALUE_CSS}">${rowText(chosen[i])}</b><b style="${VALUE_CSS}">${gain}</b>`;
+      + `<b style="${VALUE_CSS}">${rowText(chosen[i])}</b><b style="${GAIN_CSS}">${gain}</b>`;
   });
   return html;
 }

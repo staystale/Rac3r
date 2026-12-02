@@ -46,8 +46,8 @@ export interface StatRow {
   name: string; value: number | string | null; unit: string; decimals: number;
   isLowerBetter?: boolean; also?: string; isScore?: boolean;
   // a worded row's order (higher better: 4WD over 2WD, a sequential box over a road one), so its
-  // change counts as a gain or a loss
-  rank?: number;
+  // change counts as a gain or a loss, and the short word its GAIN shows
+  rank?: number; gain?: string;
 }
 
 // TOUGHNESS out of 10, DERIVED from the damage a hit does (levelMods' damageTaken, carchassis.ts):
@@ -123,9 +123,10 @@ function buildRows(ctx: RowCtx): StatRow[] {
   const isSequential = !!ctx.levels && hasRallyBox(ctx.carId, ctx.levels.drivetrain);
   const isAwd = build.drive > 0.01 && build.drive < 0.99;
   const drive = isAwd ? '4WD' : build.drive >= 0.99 ? 'FWD' : 'RWD';
-  return [{ name: 'DRIVE', value: drive, unit: '', decimals: 0, rank: isAwd ? 2 : 1 },
-    { name: 'GEARBOX', value: build.gears.length + '-SPEED' + (isSequential ? ' SEQ' : ''),
-      unit: '', decimals: 0, rank: isSequential ? 2 : 1 }];
+  // (short words: the upgrade screen's three columns are narrow on a phone held upright)
+  return [{ name: 'DRIVE', value: drive, unit: '', decimals: 0, rank: isAwd ? 2 : 1, gain: drive },
+    { name: 'GEARBOX', value: build.gears.length + (isSequential ? ' SEQ' : '-SPD'), unit: '',
+      decimals: 0, rank: isSequential ? 2 : 1, gain: isSequential ? 'SEQ' : 'H' }];
 }
 
 /**

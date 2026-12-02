@@ -234,10 +234,10 @@ levels (BODY 5 for the cage, ENGINE up to stock).
   rally box, their looks), each named with its spec tag ("Skode Flabia · R5 SPEC": the garage, the
   upgrade screen, the AI). A rally class of builds alone shows no car at stock. Tyres: the road
   cars already fit the rally tyres (gravel, soft gravel, tarmac rally fit road cars), their stock
-  set the road one - nothing to change. The garage and the DRIVETRAIN screen show the build at the car's levels
-  (owner 12-02, a bug): DRIVE (FWD -> 4WD for the conversions) and GEARBOX (e.g. 6-SPEED -> 5-SPEED
-  SEQ) at the rally DRIVETRAIN level, marked as gains; the top speed and 0-100 measured with the
-  rally box.
+  set the road one - nothing to change. The garage and the DRIVETRAIN screen show the build at
+  the car's levels (owner 12-02, a bug): DRIVE (FWD -> 4WD for the conversions) and GEARBOX (e.g.
+  6-SPD -> 5 SEQ) at the rally DRIVETRAIN level, marked as gains (short words: GAIN 4WD, SEQ);
+  the top speed and 0-100 measured with the rally box.
 - MEASURED (tools/scratch/_roadgaps.mjs, the road car at its rally levels against the rally car):
   power the same on all 20; top speed 13-72 % higher (the rally cars' short gearing); 0-100 within
   15 % except the Fabia +28 %, the DS3 +67 %, the C30 +53 % (4WD rally / RX cars, FWD road cars);
