@@ -9,8 +9,7 @@ import { makeCar } from '../vehicle.ts';
 import { CAR_STATS } from '../carstats.ts';
 import {
   levelMods, levelsOf, peakPowerKw, stockLevels, STAT_NAMES, FAULTS_PER_RACE, LEVEL_MIN,
-  type CarLevels, type StatName,
-} from '../carlevels.ts';
+  rallyBuildSpec, type CarLevels, type StatName } from '../carlevels.ts';
 import { measureLaunch, type LaunchFigures } from '../carmeasure.ts';
 import type { Menu } from '../menu.ts';
 
@@ -236,7 +235,8 @@ export function levelFigures(saved: Record<string, Partial<CarLevels>> | undefin
   if (known && known !== 'pending') return known;
   if (!known) {
     FIGURES.set(key, 'pending');
-    runSliced(measureLaunch(carId, levelMods(carId, levels)), (figures) => {
+    runSliced(measureLaunch(carId, levelMods(carId, levels), rallyBuildSpec(carId, levels)),
+      (figures) => {
       FIGURES.set(key, figures);
       onReady();
     });

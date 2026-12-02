@@ -32,7 +32,7 @@ import type { ResultsFlow } from '../menu/menutypes.ts';
 import type { LaunchOpts } from './state.ts';
 import { MAX_AI } from '../core/settings.ts';
 import { FIX } from '../core/fixes.ts';
-import { levelMods, levelsOf, faultMods } from '../carlevels.ts';
+import { levelMods, levelsOf, faultMods, rallyBuildSpec } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { hasLowRange } from '../physics/lowrange.ts';
 
@@ -276,6 +276,8 @@ function launchSession(carId: string, opts: LaunchOpts) {
   (game.car as { _massMod0?: number })._massMod0 = game.car.mods.mass;
   // QUALITY's random faults at the car's level (physics/faults.ts)
   Object.assign(game.car.mods, faultMods(levelsOf(carId, opts.levels)));
+  // (?roadversions: the gearbox and drive its levels give - the rally box at the rally level)
+  Object.assign(game.car.spec, rallyBuildSpec(carId, levelsOf(carId, opts.levels)) || {});
   // (?upgradelooks: the levels shown on the car)
   if (FIX.upgradelooks || FIX.roadversions) {
     game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));

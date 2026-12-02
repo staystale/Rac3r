@@ -223,7 +223,14 @@ levels (BODY 5 for the cage, ENGINE up to stock).
 - MEASURED (tools/scratch/_roadgaps.mjs, the road car at its rally levels against the rally car):
   power the same on all 20; top speed 13-72 % higher (the rally cars' short gearing); 0-100 within
   15 % except the Fabia +28 %, the DS3 +67 %, the C30 +53 % (4WD rally / RX cars, FWD road cars);
-  mass -19 % (Fabia) to +16 % (Coupe). The rebalance is the owner's call.
+  mass -19 % (Fabia) to +16 % (Coupe).
+- THE REBALANCE (owner 12-02: yes to all three; carlevels.ts rallyBuildSpec, rallyMassFloor): at
+  the rally build's DRIVETRAIN level (when above the road stock) the rally car's gearbox and final
+  drive - the final scaled to the road engine's lower limit, so each gear tops out where the rally
+  car's does - and the Fabia, DS3 and C30 its 4WD (a conversion); at the rally BODY level the rally
+  car's mass, a floor. MEASURED after: power and mass the same on all 20; top speed -12 % (the
+  Seicento, its 5,600 limit against the kit car's 8,500) to +2.5 %; 0-100 -20 % (the Fabia) to +13
+  % (the Megane); the folkrace cars within 5 %.
 
 ## The proposed stock levels, every car
 

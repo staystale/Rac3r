@@ -749,7 +749,9 @@ PAINT button (garage.ts `addPaintButton`) greyed with what it needs, from the ca
 ?roadversions (`roadversions.ts`, `roadrows.ts`): `roadOr` swaps a batch 3 / 4 row (newcars4.ts /
 newcars5.ts) for its road row; `stockLevels` gives the road row's levels, `rallyLevels` the old
 stock row; `engineClimb` anchors on the rally row's peak power at its ENGINE level
-(`rallyAnchor`). The painters gate their race parts by the looks (`showsRacePart`; newcarlooks6.ts,
+(`rallyAnchor`); at the rally DRIVETRAIN level `rallyBuildSpec` sets the rally gearbox (the final drive
+scaled by the two engines' limits) and, for three, the rally 4WD on the spec (the launch, the garage's
+measure, carstats), and at the rally BODY level `levelMods` floors the mass at the rally car's. The painters gate their race parts by the looks (`showsRacePart`; newcarlooks6.ts,
 rxcarlooks.ts) and the generic painter leaves those to them (`ownRaceLooks`). The road paint
 (carpaint.ts `paintStockOf`), shape (carreal.ts `realShape`: none), tyres (`roadTyreLook`) and
 garage numbers (carstats2.ts, measured with the switch on). The looks are set with ?roadversions

@@ -8,7 +8,7 @@ import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import { CAR_IDS } from '../src/cars.ts';
 import { BATCH_CAR_STATS } from '../src/carstats2.ts';
 import { SURFACES } from '../src/lab.ts';
-import { levelMods, levelsOf } from '../src/carlevels.ts';
+import { levelMods, levelsOf, rallyBuildSpec } from '../src/carlevels.ts';
 import { measureLaunchNow } from '../src/carmeasure.ts';
 // LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <id,...>: the cars at those upgrade levels
 // (src/carlevels.ts; the rest at their stock); printed only, never written
@@ -17,6 +17,8 @@ const LEVELS = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(
 const carOf = (id) => {
   const car = makeCar(id);
   if (LEVELS) Object.assign(car.mods, levelMods(id, levelsOf(id, LEVELS)));
+  // (?roadversions: the rally box at the rally DRIVETRAIN level)
+  if (LEVELS) Object.assign(car.spec, rallyBuildSpec(id, levelsOf(id, LEVELS)) || {});
   return car;
 };
 // 0-100 is the BEST LAUNCH (passed 11-03 with the muscle tyres; owner: players manage starts):
@@ -32,7 +34,7 @@ function measureCar(id) {
   // 0-100 km/h and top speed: src/carmeasure.ts (the garage measures a car at its levels the
   // same way)
   const { topKph, zeroTo100 } = measureLaunchNow(id, LEVELS ? levelMods(id, levelsOf(id, LEVELS))
-    : undefined);
+    : undefined, LEVELS ? rallyBuildSpec(id, levelsOf(id, LEVELS)) : null);
   let c;
   // 100-0 km/h with its own aids as fitted. A car without ABS is braked as a road test brakes it:
   // at the threshold - the best of a held pedal from 0.3 to 1.0 (a full pedal locks its wheels and

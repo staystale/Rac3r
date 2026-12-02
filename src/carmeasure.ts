@@ -6,7 +6,7 @@
 // STEPS_PER_YIELD steps, so the garage can run it a slice at a time and the menu never stalls.
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from './vehicle.ts';
 import { SURFACES } from './world/surfaces.ts';
-import type { Mods, Surface } from './cars.ts';
+import type { Mods, Surface, RosterRow } from './cars.ts';
 
 /** What a run measures: km/h, and s to 100 and to 60 km/h (null: never got there). */
 export interface LaunchFigures { topKph: number; zeroTo100: number | null; zeroTo60: number | null }
@@ -45,14 +45,17 @@ function noteTimes(best: BestTimes, speedMs: number, time: number) {
  * Measures a car's top speed and best 0-100 (and 0-60), a slice at a time.
  * @param carId the roster id
  * @param mods mods over its defaults (its upgrade levels'), if any
+ * @param build spec fields its levels set (?roadversions: a rally box - carlevels.ts
+ *   rallyBuildSpec), if any
  * @yields every STEPS_PER_YIELD physics steps
  * @returns the figures
  */
-export function* measureLaunch(carId: string,
-  mods?: Partial<Mods>): Generator<void, LaunchFigures> {
+export function* measureLaunch(carId: string, mods?: Partial<Mods>,
+  build?: Partial<RosterRow> | null): Generator<void, LaunchFigures> {
   const ready = () => {
     const car = makeCar(carId);
     if (mods) Object.assign(car.mods, mods);
+    if (build) Object.assign(car.spec, build);
     reset(car, 0, 0, 0);
     car.tyreT = [TYRE_WARM_C, TYRE_WARM_C, TYRE_WARM_C, TYRE_WARM_C];
     return car;
@@ -87,10 +90,12 @@ export function* measureLaunch(carId: string,
  * The same measurement in one go (the tools).
  * @param carId the roster id
  * @param mods mods over its defaults, if any
+ * @param build spec fields its levels set, if any
  * @returns the figures
  */
-export function measureLaunchNow(carId: string, mods?: Partial<Mods>): LaunchFigures {
-  const run = measureLaunch(carId, mods);
+export function measureLaunchNow(carId: string, mods?: Partial<Mods>,
+  build?: Partial<RosterRow> | null): LaunchFigures {
+  const run = measureLaunch(carId, mods, build);
   let next = run.next();
   while (!next.done) next = run.next();
   return next.value;

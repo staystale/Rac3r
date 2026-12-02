@@ -9,7 +9,7 @@
 // CLAUDE.md sim rule 4): ENGINE -> power, the speed limiter and the final drive (geared for the
 // power); DRIVETRAIN -> the gear change and the drivetrain's inertia. BODY, SUSPENSION and QUALITY
 // come with the later steps.
-import { ROSTER, type Mods, type Curve } from './cars.ts';
+import { ROSTER, type Mods, type Curve, type RosterRow } from './cars.ts';
 import { chassisMods, type ChassisMods } from './carchassis.ts';
 import { roadStockRow } from './roadversions.ts';
 import { BATCH3_RALLY } from './newcars4.ts';
@@ -228,6 +228,75 @@ export function rallyLevels(carId: string): CarLevels | null {
 }
 
 /**
+ * ?roadversions: a road version's rally / RX row (newcars4.ts / newcars5.ts), or null.
+ * @param carId the roster id (an AI's "id#n" too)
+ * @returns the row, or null
+ */
+const rallyRowOf = (carId: string): RosterRow | null => {
+  const base = String(carId).split('#')[0];
+  if (!rallyLevels(base)) return null;
+  return [...BATCH3_RALLY, ...BATCH4_RALLY].find((row) => row.id === base) ?? null;
+};
+
+// ?roadversions (owner 12-02): the road versions whose rally / RX car is 4WD and the road car not -
+// at the rally DRIVETRAIN level they take its 4WD too (a conversion)
+const RALLY_4WD_CONVERSIONS = new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx']);
+
+/**
+ * ?roadversions: whether a road version at a DRIVETRAIN level has its rally box - at the rally
+ * build's level and above, when that is above the road car's stock (the folkrace cars' is not).
+ * @param carId the roster id
+ * @param drivetrain its DRIVETRAIN level
+ * @returns true with the rally box
+ */
+function hasRallyBox(carId: string, drivetrain: number): boolean {
+  const rally = rallyLevels(carId), stock = stockLevels(carId);
+  if (!rally || !stock) return false;
+  return rally.drivetrain > stock.drivetrain && drivetrain >= rally.drivetrain;
+}
+
+/** What a road version's rally build changes on its spec: the gearbox, final drive and drive. */
+export type RallyBuildSpec = Pick<RosterRow, 'gears' | 'finalDrive' | 'drive'>;
+
+/**
+ * ?roadversions (owner 12-02): a road version's gearbox at its levels - from its rally build's
+ * DRIVETRAIN level the rally car's ratios and final drive (its sequential box; the final drive
+ * scaled to the road engine's lower limit, so each gear tops out where the rally car's does),
+ * the rally car's 4WD for the three conversions; below it the road car's own. Null when not a road
+ * version.
+ * @param carId the roster id (an AI's "id#n" too)
+ * @param levels its levels (none: its stock)
+ * @returns the spec fields to set, or null
+ */
+export function rallyBuildSpec(carId: string, levels: CarLevels | null): RallyBuildSpec | null {
+  const rally = rallyLevels(carId), rallyRow = rallyRowOf(carId);
+  const base = String(carId).split('#')[0], road = ROSTER.find((row) => row.id === base);
+  if (!rally || !rallyRow || !road) return null;
+  const isRallyBox = !!levels && hasRallyBox(carId, levels.drivetrain);
+  const box = isRallyBox ? rallyRow : road;
+  const drive = isRallyBox && RALLY_4WD_CONVERSIONS.has(base) ? rallyRow.drive : road.drive;
+  // (the rally box geared for this engine's rev range: the rally car's speed at the limiter in each
+  // gear - its race engine revs higher than the road one)
+  const revs = isRallyBox ? (road.redline || 1) / (rallyRow.redline || road.redline || 1) : 1;
+  return { gears: box.gears, finalDrive: box.finalDrive * revs, drive };
+}
+
+/**
+ * ?roadversions (owner 12-02): a road version's mass at its rally build's BODY level and above -
+ * the rally car's, its class's floor (BODY's weight strip stops there); null below it or when not
+ * a road version.
+ * @param carId the roster id
+ * @param levels its levels
+ * @returns the mass over the road car's, or null
+ */
+function rallyMassFloor(carId: string, levels: CarLevels): number | null {
+  const rally = rallyLevels(carId), rallyRow = rallyRowOf(carId);
+  const road = ROSTER.find((row) => row.id === String(carId).split('#')[0]);
+  if (!rally || !rallyRow || !road || levels.body < rally.body) return null;
+  return rallyRow.mass / road.mass;
+}
+
+/**
  * ?roadversions: a road version's rally build as an ENGINE anchor - its ENGINE level and its power
  * over the road car's (the rally row's curve, newcars4.ts / newcars5.ts), or null when not one.
  * @param carId the roster id
@@ -235,7 +304,7 @@ export function rallyLevels(carId: string): CarLevels | null {
  */
 function rallyAnchor(carId: string): EngineAnchor | null {
   const rally = rallyLevels(carId);
-  const rallyRow = [...BATCH3_RALLY, ...BATCH4_RALLY].find((row) => row.id === carId);
+  const rallyRow = rallyRowOf(carId);
   const roadCurve = ROSTER.find((row) => row.id === carId)?.curve;
   if (!rally || !rallyRow || !roadCurve) return null;
   return { level: rally.engine, ratio: peakPowerKw(rallyRow.curve) / peakPowerKw(roadCurve) };
@@ -420,6 +489,9 @@ export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
       ...chassisMods(base, null, null) };
   }
   const power = enginePowerAt(stock.engine, levels.engine, engineClimb(base, stock.engine));
+  // (?roadversions: the rally box is geared for the rally power already; the rally mass a floor)
+  const isRallyBox = hasRallyBox(base, levels.drivetrain);
+  const chassis = chassisMods(base, levels, stock), floor = rallyMassFloor(base, levels);
   return {
     power,
     topLimit: levels.engine > stock.engine ? Infinity : 1,
@@ -427,7 +499,8 @@ export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
     inertia: drivetrainAt(INERTIA_BY_LEVEL, stock.drivetrain, levels.drivetrain),
     // geared for the engine: a top speed held by power goes as its cube root, so the final drive
     // is made taller by that much (the car still tops out where its stock one did, at the power)
-    finalDrive: power > 1 ? power ** (-1 / 3) : 1,
-    ...chassisMods(base, levels, stock),
+    finalDrive: power > 1 && !isRallyBox ? power ** (-1 / 3) : 1,
+    ...chassis,
+    ...(floor === null ? {} : { mass: floor }),
   };
 }
