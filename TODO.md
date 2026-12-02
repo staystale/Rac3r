@@ -15,6 +15,39 @@ build's full record (what was built, every number) is in `TODO-DONE.md` under it
   stop." (Seen in wA153: 2 of 160 cars pitted on their first pass, lap 1's plan decided before the
   line.) Fix: no pit stop before a car's first crossing of the start-finish line, any race length;
   the random spread itself stays as passed. Its own switch; measure the same seeded pit runs.
+- [ ] NEXT 2, NO COLOURED SMOKE (owner 12-02: "blue and maybe even purple smoke sometimes for water
+  and oil. That should never happen ... the only smoke or steam should be steam white-grey and smoke
+  darker grey to black, depending on what's damaged"; "this should have been caught by our no new
+  systems rule"). CAUSE: ?faults' drips (render/enginesmoke.ts dripLeak, WATER_DRIP / OIL_DRIP)
+  are drawn as SMOKE-POOL particles in the water sheen / oil rim colours. FIX: remove those particle
+  drips; a leak drips through the EXISTING ground water / oil system (world/oil.ts spillOil and the
+  water patches) at the previously agreed rate; a damaged part has a chance to spill in a crash;
+  smoke stays steam (white-grey) or smoke (grey to black) only. CHECK FIRST what the ground system
+  already does for leaks and crashes. Its own switch.
+- [ ] NEXT 3, THE ROLLING GRID AND THE COUNTDOWN (owner 12-02: "the pole can pull away first and gets
+  a little head start ... all grid positions are fixed and they all roll together as one grid, so
+  no one has an advantage, no matter power of car"; "we've lost the countdown. It should go 3, 2, 1,
+  go at the start of every race, including highways"; "highway races can start rolling as well ...
+  they don't have to start from a stop and roll up to speed"). CAUSE: ai/formation.ts holdSpeed
+  pushes only as hard as the gap, so cars behind settle 1.6-2.8 m short and a little slower; a
+  rolling green comes at a line, so the HUD shows ROLLING START and no 3-2-1 (hud/overlays.ts
+  startLightsText). PLAN (owner's idea, agreed): HOLD THE WHOLE GRID AS ONE - during the formation
+  every car (yours too) is placed on its slot by the game (kinematic: slot position, heading, the
+  pole's speed; gear and revs set to match), not driven by rules; at the green all are released
+  in the same instant at the same speed. 3-2-1-GO on EVERY race: on a rolling start timed to the
+  pole reaching the line (distance / speed), on a standing start as now. The HIGHWAY: a flying start
+  (the field placed already at the pace, the 3-2-1 straight away). Watch the hand-over (no lurch,
+  wheelspin or gap at release). Measure: gaps and speeds at the green, places at +10 s, engine 1 /
+  stock / 10, circuits and highway. Its own switch.
+- [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (owner 12-02: "they still seem to glitch and
+  pop out or reset sometimes ... needs another pass ... careful looking at and logical
+  suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);
+  LEAD SUSPECT: NEXT 2's drips fill the same pool (up to ~150 drops a second a leak, every AI with a
+  leak too). Do NEXT 2 first, then MEASURE at MAX CAPACITY: a full AI field on gravel / sand / dirt,
+  COLD weather (more visible exhaust), damage and leaks, tyre smoke; at the screen sizes we cater for
+  (844x390, 390x844, and the PC / desktop size we support); count puffs dropped early per kind.
+  Also check: trails restarting on a RESET, a surface change cutting a trail, puffs dropped off
+  screen then seen again. Report causes and a fix plan first.
 
 The 11-11 round (14 entries, 11 switches) passed 11-12, and the performance round (carcache,
 carcull, the texture warm-up) and the stadium crossovers passed 11-12 ("mostly pass"), their
