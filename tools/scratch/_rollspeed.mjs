@@ -1,0 +1,136 @@
+// _rollspeed.mjs - MEASURE (owner 12-02: "upgraded cars on rolling starts can be quicker than
+// their stock counterparts"): a rolling start with your car at a set of levels (the garage's: only
+// your car has levels; the AI's power is its driver's), in the real game, deterministic, nothing
+// drawn, AI of your class. Every frame from the launch to AFTER_S s past the green:
+// - BEFORE THE GREEN: your car's widest gap off its slot (m; + = ahead of it), its speed over the
+//   pole's at most (m/s); every car's widest gap off its slot; bumps (damage hits with a car within
+//   6 m);
+// - AT THE GREEN: the field's speed spread (max - min, m/s), your speed and the pole's, your gap
+//   off your slot, the cars out of place (not at their slot's rank along the track), the time;
+// - AFTER: bumps in the first AFTER_S s, your place then (1 = leading).
+// After the green your car is on ?autopilot (the AI drives it).
+// [LEVEL=stock-car] [CAR=saloon-rwd] [CAR_LEVELS=engine=10,body=3 | stock] [AI=11] [SEED=1]
+// [AFTER_S=10] [CHECK_PORT] [RAC3R_QUERY]
+//   node tools/scratch/_rollspeed.mjs
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
+import { openPage, launchLevel, SETTLE_MS } from '../lib/determinism.mjs';
+
+const LEVEL_ID = process.env.LEVEL || 'stock-car', CAR = process.env.CAR || 'saloon-rwd';
+const AI = Number(process.env.AI || 11), SEED = Number(process.env.SEED || 1);
+const AFTER_S = Number(process.env.AFTER_S || 10);
+const LEVELS = (process.env.CAR_LEVELS || 'stock') === 'stock' ? null : Object.fromEntries(
+  process.env.CAR_LEVELS.split(',').map((pair) => pair.split('=')).map(([key, value]) => [key,
+    Number(value)]));
+const SKIP = '&skip=world,ground,car&autopilot=1' + extraQuery();
+
+/** Page side: one frame. */
+function tickRoll() {
+  const log = window.__rs, game = window.__game, frameS = 1 / 60;
+  log.t += frameS;
+  const cars = [{ car: game.car, slot: log.mySlot, me: true },
+    ...game.ai.map((entry) => ({ car: entry.car, slot: entry.car._slot || 0, me: false }))];
+  const pole = game.poleCar || game.car, sub = log.sub, total = sub.totalDist;
+  const distOf = (car) => log.query(sub, car.x, car.y).trackDist;
+  const poleD = distOf(pole);
+  const offSlot = (one) => {
+    let gap = distOf(one.car) - (poleD - log.backM(one.slot, log.step));
+    gap -= Math.round(gap / total) * total;
+    return gap;
+  };
+  const speedOf = (car) => Math.hypot(car.vx, car.vy);
+  const green = game.start.green || game.start.t >= game.start.tGreen;
+  // bumps
+  for (const one of cars) {
+    const hits = one.car.dmgHits || 0, was = log.hits.get(one.car) ?? hits;
+    log.hits.set(one.car, hits);
+    if (hits > was && cars.some((other) => other !== one && Math.hypot(other.car.x - one.car.x,
+      other.car.y - one.car.y) < 6)) {
+      if (!green) log.bumpsBefore++;
+      else if (log.tGreen != null && log.t - log.tGreen < log.afterS) log.bumpsAfter++;
+    }
+  }
+  if (!green) {
+    if (!game.start.on) return;
+    for (const one of cars) {
+      const gap = offSlot(one);
+      if (one.me) {
+        if (Math.abs(gap) > Math.abs(log.myOff)) log.myOff = gap;
+        log.myOver = Math.max(log.myOver, speedOf(one.car) - speedOf(pole));
+      }
+      if (Math.abs(gap) > Math.abs(log.fieldOff)) log.fieldOff = gap;
+    }
+    return;
+  }
+  if (log.tGreen == null) {
+    log.tGreen = log.t;
+    const speeds = cars.map((one) => speedOf(one.car));
+    log.spread = Math.max(...speeds) - Math.min(...speeds);
+    log.mySpeed = speedOf(game.car);
+    log.poleSpeed = speedOf(pole);
+    log.myOffGreen = offSlot(cars[0]);
+    const bySlot = [...cars].sort((one, two) => one.slot - two.slot);
+    const byTrack = [...cars].sort((one, two) => {
+      let gap = distOf(two.car) - distOf(one.car);
+      gap -= Math.round(gap / total) * total;
+      return gap;
+    });
+    log.outOfPlace = bySlot.filter((one, rank) => byTrack[rank] !== one).length;
+    log.myRankGreen = byTrack.indexOf(cars[0]) + 1;
+  }
+  if (log.placeAfter == null && log.t - log.tGreen >= log.afterS) {
+    const byProg = [...cars].sort((one, two) => (two.car._prog ?? 0) - (one.car._prog ?? 0));
+    log.placeAfter = byProg.indexOf(cars[0]) + 1;
+    log.done = true;
+  }
+}
+
+/** Page side: step frames until done or the frame budget is spent. */
+function stepRoll(count) {
+  for (let frame = 0; frame < count && !window.__rs.done; frame++) {
+    window.__rt.step(1);
+    window.__rsTick();
+  }
+  return window.__rs.done;
+}
+
+const server = await startServer();
+const browser = await launchBrowser();
+try {
+  const errors = [];
+  const page = await openPage(browser, server.url, LEVEL_ID, errors, SKIP);
+  await page.evaluate(() => {
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
+    window.__rt.step(10);
+  });
+  await page.evaluate((seed) => window.__rt.seed(seed), SEED);
+  await page.evaluate(launchLevel, [LEVEL_ID, { car: CAR, ai: AI, diff: 2, aiCars: 'class',
+    traffic: 0, ...(LEVELS ? { levels: LEVELS } : {}), }]);
+  await page.waitForTimeout(SETTLE_MS);
+  await page.evaluate(async (afterS) => {
+    const world = await import('/src/world/state.ts'), wall = await import('/src/world/tyrewall.ts');
+    const gridlen = await import('/src/game/gridlen.ts'), grid = await import('/src/game/grid.ts');
+    const shared = (await import('/src/game/state.ts')).shared;
+    window.__rs = { t: 0, sub: world.LEVEL.subtrack, query: wall.querySubtrack,
+      backM: gridlen.slotBackM, step: grid.GRID_STEP, mySlot: shared.gridSlot || 0,
+      hits: new Map(), bumpsBefore: 0, bumpsAfter: 0, myOff: 0, myOver: -Infinity, fieldOff: 0,
+      tGreen: null, placeAfter: null, done: false, afterS };
+  }, AFTER_S);
+  await page.evaluate(`window.__rsTick = ${tickRoll.toString()};`);
+  for (let chunk = 0; chunk < 40; chunk++) {
+    if (await page.evaluate(stepRoll, 600)) break;
+  }
+  const out = await page.evaluate(() => ({ ...window.__rs, sub: undefined, query: undefined,
+    backM: undefined, hits: undefined, mods: { ...window.__game.car.mods } }));
+  const fix = (value, places = 2) => (Number.isFinite(value) ? +value.toFixed(places) : value);
+  console.log('RESULT ' + JSON.stringify({ level: LEVEL_ID, car: CAR, levels: process.env
+    .CAR_LEVELS || 'stock', seed: SEED, switches: process.env.RAC3R_QUERY || '-',
+  power: fix(out.mods.power, 3), mySlot: out.mySlot, greenS: fix(out.tGreen, 1),
+  myOffMax: fix(out.myOff), myOverPoleMax: fix(out.myOver), fieldOffMax: fix(out.fieldOff),
+  spreadGreen: fix(out.spread), mySpeedGreen: fix(out.mySpeed), poleSpeedGreen: fix(out.poleSpeed),
+  myOffGreen: fix(out.myOffGreen), outOfPlace: out.outOfPlace, myRankGreen: out.myRankGreen,
+  bumpsBefore: out.bumpsBefore, bumpsAfter: out.bumpsAfter, placeAfter: out.placeAfter,
+  errors: errors.slice(0, 2).join(' | ') || 'none' }));
+} finally {
+  await browser.close();
+  server.stop();
+}
