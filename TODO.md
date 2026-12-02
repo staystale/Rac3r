@@ -119,7 +119,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 - TEST LEVELS RESET (owner 12-01: "any cars upgraded in test mode should reset after every race
   back to their stock setting"): ?testreset - TRY's levels drive the next run and stay through its
   restarts; leaving the race or test drive puts every car in the test garage back to stock (owner
-  12-02). A RESTART keeps the levels (owner 12-02, confirmed). Phone test.
+  12-02). A RESTART keeps the levels (owner 12-02, confirmed). PASSED 12-02 (owner: "pass") - make it
+  the default when the workers return.
 - RESETS ONLY ONTO ROAD DRIVEN (?resetdriven, ?resetfollow and its Monaco fix): PASSED 11-29 (owner
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).
@@ -834,7 +835,8 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   F ?aisight PASSED 12-01, the default (owner: "cleared those problems, approved it, pass it";
   TODO-DONE, PASSED 12-01, AI SIGHT).
   THE DONINGTON FOLLOW-UPS (owner 12-01; the ?aisight report at Dongington): ?hairpinfollow PASSED 12-02, the default (TODO-DONE,
-  PASSED 12-02). ?liftfirst BUILT (Worker A),
+  PASSED 12-02). ?liftfirst PASSED 12-02 (owner) - the default after Worker A's Monaco fix (its +32%
+  contacts there) lands; BUILT (Worker A),
   KEPT for the owner to feel (owner 12-02: "You lift off before braking"), under test: held up and
   closing slowly on a car not braking, lift first, brake only if the gap keeps closing. MEASURED
   (same runs): brake lights in traffic -1 point (most are behind a car braking harder than a lift
