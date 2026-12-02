@@ -29,6 +29,13 @@ try {
   await page.waitForTimeout(600);
   await page.locator('#menu button.card').nth(+cardArg).click();
   await page.waitForTimeout(800);
+  // (a venue with layouts: its first layout)
+  for (let i = 0; i < 2; i++) {
+    const hasSetup = await page.locator('#menu button', { hasText: 'VS AI' }).count();
+    if (hasSetup) break;
+    await page.locator('#menu button.card').first().click();
+    await page.waitForTimeout(800);
+  }
   console.log('solo: AI UPGRADES row shown', await rowShown());
   await page.screenshot({ path: `${OUT}setup-solo-${widthArg}x${heightArg}.png` });
   await tap('VS AI');
