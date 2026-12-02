@@ -1,9 +1,8 @@
-// menu/paintlock.ts - THE PAINT LOCK (?paintlock, owner 12-01: "something you have to upgrade to,
+// menu/paintlock.ts - THE PAINT LOCK (owner 12-01: "something you have to upgrade to,
 // but only a few times"): the garage's PAINT opens only for a car at QUALITY 5+ and BODY 3+, read
 // from its current levels (the ones TRY set too), so it unlocks the moment they are reached - in
 // TEST mode as in Story. Below them PAINT is greyed with what it needs. No banner. RIMS the same,
 // lower (owner 12-02: "locked but easier to unlock"). A livery painted before a downgrade stays.
-import { FIX } from '../core/fixes.ts';
 import { levelsOf, type CarLevels } from '../carlevels.ts';
 
 // the least QUALITY and BODY PAINT needs (owner's ranges: QUALITY 4-5, BODY 3-4)
@@ -23,7 +22,6 @@ export const RIMS_MIN_BODY = 2;
  */
 export function paintLockReason(carId: string, saved?: Partial<CarLevels> | null,
   isRims = false): string | null {
-  if (!FIX.paintlock) return null;
   const levels = levelsOf(carId, saved);
   if (!levels) return null;
   const minQuality = isRims ? RIMS_MIN_QUALITY : PAINT_MIN_QUALITY;

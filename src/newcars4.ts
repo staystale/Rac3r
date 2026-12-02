@@ -1,10 +1,9 @@
 // newcars4.ts - CAR BATCH 3, RALLY (owner-approved 11-29, the names from the class plan's tables):
 // the rally classes' padding - kit cars, Super 1600s, R2 / Rally4, R5 and the Group A and B
-// legends - each its real specs and its own crash parts, each behind its own switch until passed.
+// legends - each its real specs and its own crash parts (passed 12-02).
 // Rally cars: no traffic share. ONE CAR, MANY SPECS: none repeats a roster model (the 205 T16 and
 // the Escort Cosworth were dropped for that); their classes are carclass.ts's. Figures:
 // tools/lib/realfigures.mjs; [E] in a comment is an estimate.
-import { FIX } from './core/fixes.ts';
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
@@ -292,18 +291,10 @@ const L037: RosterRow = {
   paint: '#f0f0ea', trim: '#1b2f6b', glass: '#2a2f38', rim: '#f0f0ea',
 };
 
-/** Batch 3's rally rows, all of them (?roadversions: carlevels.ts anchors the road cars'
+/** Batch 3's rally rows, all of them (carlevels.ts anchors the road cars'
  * climb). */
 export const BATCH3_RALLY: RosterRow[] = [SIXCENTO, SHARADE, ADUMB, PUGOAT208, SWIFF, PUMAH,
   MEGGARN, COUPAY, FLABIA, DELTA, L037];
 
-/** Batch 3's cars in the roster, each behind its own switch, in the list's order (?roadversions:
- * each its road version). */
-export const BATCH3_CARS: RosterRow[] = [
-  ...(FIX.sixcento ? [SIXCENTO] : []), ...(FIX.sharade ? [SHARADE] : []),
-  ...(FIX.adumb ? [ADUMB] : []), ...(FIX.pugoat208 ? [PUGOAT208] : []),
-  ...(FIX.swiff ? [SWIFF] : []),
-  ...(FIX.pumah ? [PUMAH] : []), ...(FIX.meggarn ? [MEGGARN] : []),
-  ...(FIX.coupay ? [COUPAY] : []), ...(FIX.flabia ? [FLABIA] : []),
-  ...(FIX.delta ? [DELTA] : []), ...(FIX.lunchia037 ? [L037] : []),
-].map(roadOr);
+/** Batch 3's cars in the roster, in the list's order: each its road version. */
+export const BATCH3_CARS: RosterRow[] = BATCH3_RALLY.map(roadOr);

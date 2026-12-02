@@ -151,7 +151,7 @@ const POP_SMOKE = { rgb: '24,24,30', size: 0.22, lift: 0.6, life: 1.0, grow: 0.7
 // pops a second while the heat takes power, per unit of power lost; a lift-off from LIFT_FROM+
 // throttle with the revs over LIFT_REVS of the redline pops LIFT_POP of the time
 const FADE_POPS = 3, LIFT_FROM = 0.4, LIFT_REVS = 0.85, LIFT_POP = 0.35;
-// DRIVETRAIN's bigger pops (?upgradelooks, level 9+): a lift at revs pops this share of the time
+// DRIVETRAIN's bigger pops (level 9+): a lift at revs pops this share of the time
 const BIG_LIFT_POP = 0.8;
 // steam from a cracked radiator: puffs a second for a leak, white, over STEAM_FROM_C
 const STEAM_BASE = 6, STEAM_PER_LEAK = 400, STEAM_FROM_C = 60;
@@ -267,7 +267,7 @@ function emitBackfires(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
 }
 
 /**
- * DRIVETRAIN's sequential box (?upgradelooks, level 8+): a pop on each upshift.
+ * DRIVETRAIN's sequential box (level 8+): a pop on each upshift.
  * @param puffAt the particle layer's emitter
  * @param car the car
  */

@@ -187,7 +187,7 @@ const REAL_SIZE: Record<string, RealSize> = {
  * @returns the spec fields, or none
  */
 export function realShape(carId: string, len: number): Partial<RealSize> {
-  // (?roadversions: a road version's row is its real road car already)
+  // (a road version's row is its real road car already)
   const real = isRoadVersion(carId) ? null : REAL_SIZE[carId];
   if (!real) return {};
   const scale = len / real.len, round = (value: number) => Math.round(value * scale * 1000) / 1000;

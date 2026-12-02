@@ -16,7 +16,6 @@ import {
   STATS, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
 } from './statrows.ts';
 import { MENU_COL } from './palette.ts';
-import { FIX } from '../core/fixes.ts';
 import { upgradePrice } from '../upgradeprice.ts';
 import type { Menu } from '../menu.ts';
 
@@ -31,7 +30,7 @@ const VALUE_CSS = 'font-family:R3Head,monospace;font-weight:700;font-size:13px;c
 const GAIN_CSS = VALUE_CSS.replace('white-space:nowrap', 'white-space:normal');
 
 /**
- * ?upgradeprice: the chosen level's price after the level (gold, the cost from the fitted level;
+ * The chosen level's price after the level (gold, the cost from the fitted level;
  * none at or below it), never charged in TEST.
  * @param carId the roster id
  * @param stat the stat
@@ -40,7 +39,7 @@ const GAIN_CSS = VALUE_CSS.replace('white-space:nowrap', 'white-space:normal');
  * @returns the markup ('' for none)
  */
 function priceMarkup(carId: string, stat: StatName, fitted: number, chosen: number): string {
-  const price = FIX.upgradeprice ? upgradePrice(carId, stat, fitted, chosen) : null;
+  const price = upgradePrice(carId, stat, fitted, chosen);
   if (price === null) return '';
   return ` · <span style="color:${MENU_COL.gold}">£${price.toLocaleString('en-GB')}</span>`
     + ' · FREE IN TEST';
@@ -80,7 +79,7 @@ function addBigPips(menu: Menu, parent: HTMLElement,
  * @returns the text
  */
 function gainText(now: StatRow, chosen: StatRow): string {
-  // (a worded row - DRIVE, GEARBOX: ?roadversions - gains its new word)
+  // (a worded row - DRIVE, GEARBOX: gains its new word)
   if (chosen.rank !== undefined && chosen.value !== now.value) {
     return chosen.gain ?? String(chosen.value);
   }

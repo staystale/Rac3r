@@ -538,7 +538,7 @@ function flatWishbone(): FlatCanvas {
  */
 function flatStrut(spring: string | null): FlatCanvas {
   const flat = bitCanvas(partPx(0.55), 5), { block } = flat, wide = flat.canvas.width;
-  // (?springcolours: the coil in its SUSPENSION level's colour, steel at stock)
+  // (the coil in its SUSPENSION level's colour, steel at stock)
   const coil = spring || '#a9aeb6';
   block(0, 1, wide, 3, '#3a3d45');
   for (let x = 2; x < wide - 3; x += 2) {

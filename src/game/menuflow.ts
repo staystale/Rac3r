@@ -157,7 +157,7 @@ export function enterMenu() {
   const profile = loadProfile(), demoCar = profile ? profile.active : shared.DEMO_CAR;
   if (game.car.spec.id !== demoCar) selectCar(demoCar);
   if (profile) applyLivery(game.car.spec, (profile.livery || {})[demoCar]);
-  if (profile && (FIX.upgradelooks || FIX.roadversions)) {
+  if (profile) {
     game.car.spec.looks = looksOf(demoCar, levelsOf(demoCar, (profile.levels || {})[demoCar]));
   }
   shared.demo = createAIDriver(LEVEL,
@@ -277,14 +277,12 @@ function launchSession(carId: string, opts: LaunchOpts) {
   (game.car as { _massMod0?: number })._massMod0 = game.car.mods.mass;
   // QUALITY's random faults at the car's level (physics/faults.ts)
   Object.assign(game.car.mods, faultMods(levelsOf(carId, opts.levels)));
-  // (?roadversions: the gearbox and drive its levels give - the rally box at the rally level;
+  // (the gearbox and drive its levels give - the rally box at the rally level;
   // the levels kept for its class, which the AI's grid deals from)
   Object.assign(game.car.spec, rallyBuildSpec(carId, levelsOf(carId, opts.levels)) || {});
   game.car.levels = levelsOf(carId, opts.levels);
-  // (?upgradelooks: the levels shown on the car)
-  if (FIX.upgradelooks || FIX.roadversions) {
-    game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
-  }
+  // (the levels shown on the car)
+  game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
   // (?testreset: this run is on TRY's levels; they go back to stock when it ends)
   isTestRun = FIX.testreset && game.testMode;
   loadTyreWear(game.car);   // this car's set, as worn as it was

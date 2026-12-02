@@ -22,7 +22,6 @@
 import { game } from './state.ts';
 import { LEVEL } from '../world/state.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
-import { FIX } from '../core/fixes.ts';
 import { onPitLane } from '../world/pitlane.ts';
 import type { PitLevel } from '../world/pitlane.ts';
 import { onTrack } from '../world/tyrewall.ts';
@@ -56,7 +55,7 @@ const QUEUE_GAP_M = 6, QUEUE_STILL_MS = 2, QUEUE_TURN_COS = Math.cos(Math.PI / 3
 // 20 cars: with no limit, three cars against the same bank were put back one after another, 6 s
 // apart, the last after 19.5 s)
 const QUEUE_HEAD_S = 1;
-// ?pitstuck: m across, past the two cars' half widths, a car on its stop may wait behind another
+// M across, past the two cars' half widths, a car on its stop may wait behind another
 // on its stop (one turning into its box sits part across the lane)
 const PIT_QUEUE_ACROSS_M = 1;
 // m past the road's edge the car's middle must be to count as off the road (beached), and s it
@@ -127,7 +126,7 @@ function restartWatch(watch: StuckWatch, car: GameCar) {
  * @param watch the watch
  * @param car the car
  * @param dt the step, s
- * @param pitQueue ?pitstuck: it waits behind a car on its stop (pitQueued)
+ * @param pitQueue it waits behind a car on its stop (pitQueued)
  * @returns true when stuck
  */
 function stayedStuck(watch: StuckWatch, car: GameCar, dt: number, pitQueue = false): boolean {
@@ -184,7 +183,7 @@ function beachedTooLong(entry: AiEntry, dt: number): boolean {
 }
 
 /**
- * ?pitstuck: whether a car is on its visit to the pit lane - driving the lane's branch
+ * Whether a car is on its visit to the pit lane - driving the lane's branch
  * (ai/driverPits.ts: turned in for its box, in it, on its way out and on to the lane's end) - and
  * on the pit lane itself. (The lane is a road: MEASURED, tools/scratch/_pitainode.mjs
  * GAMESTUCK=1 and the real game, _pitaicheck PITTRACE=1: crossing into its box at 10-14 km/h,
@@ -201,7 +200,7 @@ function onPlannedStop(entry: AiEntry): boolean {
 }
 
 /**
- * ?pitstuck: whether a car on its stop's pit lane waits behind another car on its own stop's lane
+ * Whether a car on its stop's pit lane waits behind another car on its own stop's lane
  * close in front (within QUEUE_GAP_M bumper to bumper, PIT_QUEUE_ACROSS_M more than their widths
  * across) - turning into its box, standing in it or pulling out, moving or not, but facing within
  * 90 degrees of its way (two cars nose to nose are a crash, not a queue). (MEASURED, the real game,
@@ -237,14 +236,14 @@ export function stuckWatchFires(entry: AiEntry, held: boolean, dt: number): bool
   if (held) {
     restartWatch(watch, car);
     entry.progressFrom = undefined;
-    // (?pitstuck: and the BEACHED time - none of a stop's carried out of its box)
-    if (FIX.pitstuck) entry.beachT = 0;
+    // (and the BEACHED time - none of a stop's carried out of its box)
+    entry.beachT = 0;
     return false;
   }
-  // (?pitstuck: on its stop's pit lane neither beached nor getting nowhere - the lap's progress
+  // (on its stop's pit lane neither beached nor getting nowhere - the lap's progress
   // stands still where the lane leaves the track; wedged, crashed or turned round there, the
   // STAYED watch still fires)
-  const onStop = FIX.pitstuck && onPlannedStop(entry);
+  const onStop = onPlannedStop(entry);
   if (onStop) {
     entry.beachT = 0;
     entry.progressFrom = undefined;

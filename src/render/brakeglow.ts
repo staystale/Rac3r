@@ -20,7 +20,7 @@ const COOL_PER_S = 0.01, COOL_PER_MS = 0.0008;
 // centred OUTSIDE the tyre's outer wall (owner: "just to the side of the wheel that's glowing, not
 // thru the body work" - a 0.7 m glow on the wheel's centre lit most of the car's side)
 const GLOW_FROM = 0.5;
-// SUSPENSION's big brakes (?upgradelooks): the glow from this heat, this much brighter
+// SUSPENSION's big brakes: the glow from this heat, this much brighter
 const BIG_GLOW_FROM = 0.4, BIG_GLOW_GAIN = 1.25;
 export const BRAKE_GLOW_M = 0.45;
 // m past the wheel's centre line, outward: the tyre's half width and a little more

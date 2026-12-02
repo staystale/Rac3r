@@ -1,4 +1,4 @@
-// ai/hairpinFollow.ts: ?hairpinfollow - cars following into a hairpin nudged the car ahead, on its
+// ai/hairpinFollow.ts: cars following into a hairpin nudged the car ahead, on its
 // line, braking too late. The 'boxed' follow cap (a car on the best line, no way past:
 // driverTraffic.ts gapStep) counted on 0.9 of the brakes x the ground's grip; the speed plan brakes
 // at 0.70 (line.ts K_BRAKE x the car's factors) x the line's grip - the rain's wetness is in both
@@ -10,7 +10,6 @@ import { GRAVITY } from "../cars.ts";
 import { carGrip, planGrips } from "./line.ts";
 import type { AiCar } from "./types.ts";
 import type { Drv } from "./driverCtx.ts";
-import { FIX } from "../core/fixes.ts";
 import { matchSpeed } from "./dodge.ts";
 import { holdBehind } from "./liftFirst.ts";
 
@@ -26,10 +25,8 @@ export function planDecel(drv: Drv, car: AiCar, nearIdx: number): number {
   return kBrake * (drv.state.path.pts[nearIdx].mu || 1) * carGrip(car.spec).brakeG * GRAVITY;
 }
 
-// boxed in: the share of full braking planned without ?hairpinfollow (late: going round is tried
-// first, braking only once it must - owner 11-04: "avoid it not just brake... it should brake too
-// if it needs to"), and the m kept behind the car
-const BOXED_BRAKE = 0.9, BOXED_GAP_M = 3;
+// boxed in: the m kept behind the car
+const BOXED_GAP_M = 3;
 
 /**
  * The BOXED follow cap (driverTraffic.ts gapStep): arrive BOXED_GAP_M behind the car on my line at
@@ -43,8 +40,7 @@ const BOXED_BRAKE = 0.9, BOXED_GAP_M = 3;
  */
 export function boxedCap(drv: Drv, car: AiCar, block: { gap: number; v: number; dec?: number },
   nearIdx: number) {
-  const decel = FIX.hairpinfollow ? planDecel(drv, car, nearIdx)
-    : BOXED_BRAKE * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
+  const decel = planDecel(drv, car, nearIdx);
   let cap = Math.sqrt(Math.max(0, block.v) ** 2
     + 2 * decel * Math.max(0, block.gap - BOXED_GAP_M));
   if (block.dec) {

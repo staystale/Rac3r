@@ -44,7 +44,12 @@
 // hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
 // pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
 // gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01; upgrades and faults
-// passed 12-01; pittiming passed 12-01; aisight passed 12-01.)
+// passed 12-01; pittiming passed 12-01; aisight passed 12-01; upgradelooks, rustgrade, paintlock,
+// springcolours, upgradeprice, roadversions, hairpinfollow, pitstuck, cooldownplain and the car
+// batches' switches - batch 3 (sixcento, sharade, adumb, pugoat208, swiff, pumah, meggarn,
+// coupay, flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina,
+// puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
+// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02.)
 import { envValue } from './debug.ts';
 
 /**
@@ -77,106 +82,15 @@ export function dialAtLoad(name: string): number {
 export const FIX = {
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
-  // CAR BATCH 3, RALLY (owner-approved 11-29), each its own switch (newcars4.ts): the Fjord Pumah
-  // S1600 (Ford Puma S1600), the Renolt Meggarn Maxi (Renault Megane Maxi), the Hiyundai Coupay
-  // Kit (Hyundai Coupe Kit), the Skode Flabia R5 (Skoda Fabia R5), the Lunchia Delta Intergrill
-  // (Lancia Delta HF Integrale Group A), the Lunchia 037 (Lancia 037 Rally)
-  pumah: atLoad('pumah'),
-  meggarn: atLoad('meggarn'),
-  coupay: atLoad('coupay'),
-  flabia: atLoad('flabia'),
-  delta: atLoad('delta'),
-  lunchia037: atLoad('lunchia037'),
-  // AN AI ON ITS PIT STOP NOT PUT BACK (owner 11-29: "Ai stopping for pit stops seem to reset where
-  // they stop"): on its stop's pit lane the BEACHED and NO PROGRESS watches do not run, none of its
-  // time in the box carries out of it, and waiting behind another car on its stop is a queue;
-  // wedged, crashed or turned round there, STAYED still fires (game/aistuck.ts onPlannedStop)
-  pitstuck: atLoad('pitstuck'),
-  // CAR BATCH 4, RALLYCROSS (owner 11-29: the padding plan's batch 4), each its own car
-  // (newcars5.ts, render/rxcarlooks.ts): the RX Supercars - the Ordi Ess1 RX Kwattro (Audi S1
-  // EKS RX), the Citrone DeeEss3 RX (Citroen DS3 RX), the Volvoh See30 RX (Volvo C30 RX)
-  s1rx: atLoad('s1rx'),
-  ds3rx: atLoad('ds3rx'),
-  c30rx: atLoad('c30rx'),
-  // the Super 1600s - the Citrone See2 (Citroen C2), the Larder Kalina (Lada Kalina), the Fyat
-  // Puntoh (Fiat Punto)
-  c2s16: atLoad('c2s16'),
-  kalina: atLoad('kalina'),
-  puntos16: atLoad('puntos16'),
-  // the Olsbugs RX Lite (the Olsbergs MSE RX Lites car), a class of its own (one-make)
-  rxlite: atLoad('rxlite'),
-  // the folkrace beginner RX cars - the Volvoh 240, the Sarb 900, the Volvoh 740
-  folk240: atLoad('folk240'),
-  folk900: atLoad('folk900'),
-  folk740: atLoad('folk740'),
-  // CAR BATCH 3, RALLY, half 1 (newcars4.ts): the Fyat Sixcento Kit (Fiat Seicento Kit Car), the
-  // Dyehatsu Sharade GTti (Daihatsu Charade GTti, Group A), the Vaxhaul Adumb R2 (Opel Adam R2),
-  // the Pugoat 208 Rally4 (Peugeot 208 Rally4), the Suzooki Swiff S1600 (Suzuki Swift S1600)
-  sixcento: atLoad('sixcento'),
-  sharade: atLoad('sharade'),
-  adumb: atLoad('adumb'),
-  pugoat208: atLoad('pugoat208'),
-  swiff: atLoad('swiff'),
-  // CAR BATCH 5, BEGINNERS (owner 11-29: the padding plan's batch 5), each its own car and in the
-  // traffic at its real share (newcars6.ts, render/beginnerlooks.ts): the city cars - the Citrone
-  // Too-See-Vee (Citroen 2CV), the Fyat 126, the Trabunt 601
-  twocv: atLoad('twocv'),
-  fyat126: atLoad('fyat126'),
-  trabunt: atLoad('trabunt'),
-  // the hatches - the Fjord Kar (Ford Ka), the Honder Jass (Honda Jazz), the Darcia Sandyro (Dacia
-  // Sandero), the Kiya Seed (Kia Ceed: ?kiyaseed, not ?seed), the Madza Free (Mazda3)
-  kar: atLoad('kar'),
-  jass: atLoad('jass'),
-  sandyro: atLoad('sandyro'),
-  kiyaseed: atLoad('kiyaseed'),
-  madzafree: atLoad('madzafree'),
-  // the kei roadsters - the Suzooki Capuchino, the Honder Beet, the Dyehatsu Copenn - and the
-  // Suzooki Jimminy (Suzuki Jimny)
-  capuchino: atLoad('capuchino'),
-  beet: atLoad('beet'),
-  copenn: atLoad('copenn'),
-  jimminy: atLoad('jimminy'),
-  // ?cooldownplain (owner 11-30: "AI on the celebration lap do some strange things. They should
-  // just follow their normal behaviour, just slower"): a finished AI car is its normal driver
-  // under a speed cap (game/cooldown.ts coolCap), not held to a throttle
-  cooldownplain: atLoad('cooldownplain'),
-  // THE AI REWORK, F: a driver reacts only to the cars it can see (walls, buildings, rock faces
-  // block the view), after its reaction time; no field-wide side round a crash (ai/sight.ts)
-  aisight: atLoad('aisight'),
   // ?testreset (owner 12-01: "any cars upgraded in test mode should reset after every race back to
   // their stock setting"; 12-02: "everything in the test garage resets"): TRY's levels drive the
   // next run, then every car's saved levels go back to stock when you leave the race or drive;
   // a restart keeps them (menuflow.ts resetTried)
   testreset: atLoad('testreset'),
-  // ?upgradeprice (owner 12-01: "price should start around £220 and can go up to like 10-20k ...
-  // cheaper cars have cheaper parts and upgrades, but expensive or modded cars cost even more"):
-  // the upgrade screen shows the chosen level's price, never charged in TEST (upgradeprice.ts)
-  upgradeprice: atLoad('upgradeprice'),
-  // ?upgradelooks (owner 12-01: "make different body mods appear at different stages, so more
-  // often an upgrade has a visual result too"): the visible upgrades ladder on the car - the cage,
-  // flares, wings, pipes, flaps, straps, the worn looks (upgradelooks.ts, render/upgradeparts.ts)
-  upgradelooks: atLoad('upgradelooks'),
-  // ?rustgrade (owner 12-01, with ?upgradelooks: "when quality is low, like 1, the car is almost
-  // completely rusted"): the worn looks graded by QUALITY alone (upgradelooks.ts WORN_GRADED)
-  rustgrade: atLoad('rustgrade'),
-  // ?paintlock (owner 12-01: "something you have to upgrade to, but only a few times"): the
-  // garage's PAINT unlocks at QUALITY 5+ and BODY 3+, the car's current levels (menu/paintlock.ts)
-  paintlock: atLoad('paintlock'),
-  // ?springcolours (owner 12-02: "each pip of upgrade should have a different spring colour after
-  // the stock level has been passed"): SUSPENSION above stock colours the car's springs, on the
-  // car and thrown in a crash (render/springcolours.ts)
-  springcolours: atLoad('springcolours'),
-  // ?roadversions (owner 12-01: "surely we can just change livery and change the stats of those
-  // rally cars to be accurate for road"): each batch 3 / 4 rally or RX car is its road car, its
-  // rally spec reached by levels, its race parts shown by them (roadversions.ts)
-  roadversions: atLoad('roadversions'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
-  // following into a hairpin: the boxed follow cap brakes as the speed plan does (the plan's 0.70
-  // x the car's factors x the line's grip, not 0.9) - ai/hairpinFollow.ts
-  hairpinfollow: atLoad('hairpinfollow'),
   // held up behind a slower car and closing on it slowly, an AI lifts first and brakes only if
   // the gap keeps closing (ai/liftFirst.ts)
   liftfirst: atLoad('liftfirst'),

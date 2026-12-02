@@ -112,7 +112,7 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'track-rwd': { used: 10000000 },
 };
 
-/** ?roadversions: the rally / RX cars as their road cars (roadversions.ts). */
+/** the rally / RX cars as their road cars (roadversions.ts). */
 export const ROAD_VALUES: Record<string, CarValue> = {
   'sixcento-kit': { used: 1500, parts: 'cheap' },
   'sharade-gtti': { used: 6000, parts: 'dear' },

@@ -1,10 +1,9 @@
-// roadversions.ts - THE ROAD VERSIONS (?roadversions; docs/specs/upgrades.md "Rally and RX cars
+// roadversions.ts - THE ROAD VERSIONS (docs/specs/upgrades.md "Rally and RX cars
 // are road cars plus levels", owner 12-01): each car batch 3 / 4 rally or RX car becomes its own
 // road car - ONE car per pair, its id kept - in a road livery at road-spec stock levels, its rally
 // or RX spec reached by levels (the AI in a rally class run it at those). Its painted-in race parts
 // show by its levels (render/upgradeparts.ts showsRacePart). The Olsbugs RX Lite, a purpose-built
 // spaceframe, has none.
-import { FIX } from './core/fixes.ts';
 
 // the road versions' stock levels by id, [E, B, S, D, Q] (docs/specs/upgrades.md, the stock-level
 // table's road twins); the rally / RX build's levels are the car's old stock row (carlevels.ts)
@@ -39,7 +38,7 @@ const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk']);
  * @returns true for a road version
  */
 export const isRoadVersion = (carId: string): boolean =>
-  FIX.roadversions && String(carId).split('#')[0] in PAIRS;
+  String(carId).split('#')[0] in PAIRS;
 
 /**
  * A road version's stock levels row ([E, B, S, D, Q]), or null when the car is not one.

@@ -1,4 +1,4 @@
-// upgradeprice.ts - WHAT AN UPGRADE COSTS (?upgradeprice; docs/specs/upgrades.md "Prices"). A level
+// upgradeprice.ts - WHAT AN UPGRADE COSTS (docs/specs/upgrades.md "Prices"). A level
 // step's price is the step's base (an everyday car's ENGINE) x the stat's share x the car's
 // multiplier, from its real-world value (owner 12-02, AGREED: carvalues.ts, docs/specs/
 // car-values.md): (its used value / VALUE_AT_ONE_GBP) ^ VALUE_EXPONENT, x PARTS_STEP where its

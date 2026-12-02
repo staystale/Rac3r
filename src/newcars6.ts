@@ -3,10 +3,9 @@
 // each its real specs (the research: the cars folder's research-batch5.md; kerb weights, no
 // driver, as every road car), its own crash parts (carbits.ts), its own painter
 // (render/beginnerlooks.ts) and its real share of the traffic (the UK's licensed count, DfT / DVLA
-// VEH0120 / VEH0124, 2025 Q4, against the Fiester's 1,270,805 = 0.46). Each behind its own switch
-// (core/fixes.ts). NO REPEATS: none is a second copy of a roster model.
+// VEH0120 / VEH0124, 2025 Q4, against the Fiester's 1,270,805 = 0.46); passed 12-02. NO REPEATS:
+// none is a second copy of a roster model.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
@@ -270,38 +269,36 @@ const JIMMINY: RosterRow = {
   paint: '#b9bdc4', trim: '#22252b', glass: '#2a2f38', rim: '#9aa0a8',
 };
 
-/** One batch-5 car: its row, its switch, its UK licensed count and the generic car it comes off. */
-interface Beginner { row: RosterRow; isOn: boolean; licensed: number; from: string }
+/** One batch-5 car: its row, its UK licensed count and the generic car it comes off. */
+interface Beginner { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts (DfT / DVLA, 2025 Q4; research-batch5.md): every car of that model or
 // generation. EST where DVLA has no line: the Trabant's 69 with an MOT, the Beat's ~187 in the MOT
 // data; the Sandero Mk1 was never sold new in the UK (15 first used 2008-12, early Mk2s or imports)
 const BEGINNERS: Beginner[] = [
-  { row: TWOCV, isOn: FIX.twocv, licensed: 2566, from: 'hatch-fwd' },
-  { row: FYAT126, isOn: FIX.fyat126, licensed: 252, from: 'hatch-rwd' },
-  { row: TRABUNT, isOn: FIX.trabunt, licensed: 69, from: 'hatch-fwd' },
-  { row: KAR, isOn: FIX.kar, licensed: 9558, from: 'hatch-fwd' },
-  { row: JASS, isOn: FIX.jass, licensed: 74930, from: 'hatch-fwd' },
-  { row: SANDYRO, isOn: FIX.sandyro, licensed: 15, from: 'hatch-fwd' },
-  { row: KIYASEED, isOn: FIX.kiyaseed, licensed: 21826, from: 'hatch-fwd' },
-  { row: MADZAFREE, isOn: FIX.madzafree, licensed: 12790, from: 'hatch-fwd' },
-  { row: CAPUCHINO, isOn: FIX.capuchino, licensed: 122, from: 'hatch-rwd' },
-  { row: BEET, isOn: FIX.beet, licensed: 187, from: 'hatch-rwd' },
-  { row: COPENN, isOn: FIX.copenn, licensed: 965, from: 'hatch-fwd' },
-  { row: JIMMINY, isOn: FIX.jimminy, licensed: 17851, from: 'estate-4x4' },
+  { row: TWOCV, licensed: 2566, from: 'hatch-fwd' },
+  { row: FYAT126, licensed: 252, from: 'hatch-rwd' },
+  { row: TRABUNT, licensed: 69, from: 'hatch-fwd' },
+  { row: KAR, licensed: 9558, from: 'hatch-fwd' },
+  { row: JASS, licensed: 74930, from: 'hatch-fwd' },
+  { row: SANDYRO, licensed: 15, from: 'hatch-fwd' },
+  { row: KIYASEED, licensed: 21826, from: 'hatch-fwd' },
+  { row: MADZAFREE, licensed: 12790, from: 'hatch-fwd' },
+  { row: CAPUCHINO, licensed: 122, from: 'hatch-rwd' },
+  { row: BEET, licensed: 187, from: 'hatch-rwd' },
+  { row: COPENN, licensed: 965, from: 'hatch-fwd' },
+  { row: JIMMINY, licensed: 17851, from: 'estate-4x4' },
 ];
 
-/** Car batch 5's rows switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH5_CARS: RosterRow[] = BEGINNERS.filter((car) => car.isOn)
-  .map((car) => car.row);
+/** Car batch 5's rows (newcars.ts NEW_CARS takes them). */
+export const BATCH5_CARS: RosterRow[] = BEGINNERS.map((car) => car.row);
 
 /** Batch 5's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH5_TRAFFIC: { carId: string; weight: number; from: string }[] = BEGINNERS
-  .filter((car) => car.isOn)
   .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**
- * The traffic weight batch 5 takes off a generic car (0 with its switches off).
+ * The traffic weight batch 5 takes off a generic car.
  * @param genericId the generic car's roster id
  * @returns the weight
  */

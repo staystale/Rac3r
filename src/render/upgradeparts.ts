@@ -1,4 +1,4 @@
-// render/upgradeparts.ts - THE VISIBLE UPGRADES ON THE SPRITE (?upgradelooks; upgradelooks.ts
+// render/upgradeparts.ts - THE VISIBLE UPGRADES ON THE SPRITE (upgradelooks.ts
 // holds the ladder): painted over any car's own body after it is drawn, placed from what the body
 // already shows - its outline column by column and its glass - so one painter fits every shape.
 // The cage is seen through the glass (the hoops and the side nets), the flares and the wide body
@@ -7,7 +7,6 @@
 import { SPRITE_PPM } from './shared.ts';
 import { GLASS, CHR, HEAD, type SpriteCtx } from './carsprite.ts';
 import { hasLook } from '../upgradelooks.ts';
-import { FIX } from '../core/fixes.ts';
 import type { RenderCarSpec } from './types.ts';
 import { ownRaceLooks } from '../roadversions.ts';
 
@@ -15,7 +14,7 @@ const INK = '#16181d', MESH = '#3a3d45', GLASS_HI = '#3d4658';
 // a cage's tubes (pale grey steel), a tow strap (red webbing), rust (two browns)
 const TUBE = '#aeb4be', STRAP = '#d8262a', RUST = '#8a4b22', RUST_DARK = '#5e3417';
 const SHINE = 'rgba(255,255,255,0.45)';
-// ?rustgrade: rust's three browns and a hole's near black; the share of the paint rusted at QUALITY
+// Rust's three browns and a hole's near black; the share of the paint rusted at QUALITY
 // 2 (heavy patches) and 1 (almost all), and of the rust eaten through to holes at 1
 const RUST_ORANGE = '#a65a2a', HOLE = '#1c140e';
 const RUST_HEAVY_SHARE = 0.4, RUST_ALL_SHARE = 0.8, HOLE_SHARE = 0.08;
@@ -289,7 +288,7 @@ function carSeed(carId: string): number {
 }
 
 /**
- * ?rustgrade: QUALITY 2's heavy patches and 1's almost-all rust - the paint (never the glass, the
+ * QUALITY 2's heavy patches and 1's almost-all rust - the paint (never the glass, the
  * lamps or the outline) rusted in patches over a share, a few eaten through to holes at 1.
  * @param spr the painting context
  * @param body the body map
@@ -345,7 +344,7 @@ function paintQualityLooks(spr: SpriteCtx, body: BodyMap): void {
  */
 export function paintUpgradeParts(spr: SpriteCtx): void {
   if (!spr.spec.looks) return;
-  // (?roadversions: the race parts a road version's own painter draws are left to it)
+  // (the race parts a road version's own painter draws are left to it)
   const own = ownRaceLooks(spr.spec.id);
   if (own) {
     const looks = spr.spec.looks.split(',')
@@ -372,14 +371,14 @@ export function shadowLook(spec: RenderCarSpec): { offsetPx: number; alpha: numb
 }
 
 /**
- * A car spec with its paint faded (QUALITY's worn look): the body; with ?rustgrade the second and
+ * A car spec with its paint faded (QUALITY's worn look): the body; the second and
  * third colours too (the roof and details), so the car fades as one.
  * @param spec the spec
  * @returns the faded copy
  */
-export const fadedSpec = (spec: RenderCarSpec): RenderCarSpec => (FIX.rustgrade ? { ...spec,
+export const fadedSpec = (spec: RenderCarSpec): RenderCarSpec => ({ ...spec,
   paint: fadedPaint(spec.paint), trim: spec.trim && fadedPaint(spec.trim),
-  third: spec.third && fadedPaint(spec.third) } : { ...spec, paint: fadedPaint(spec.paint) });
+  third: spec.third && fadedPaint(spec.third) });
 
 /**
  * A faded paint (QUALITY's worn look): the colour mixed a share toward a dull grey.

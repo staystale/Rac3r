@@ -1,4 +1,4 @@
-// roadrows.ts - THE ROAD VERSIONS' ROWS (?roadversions; roadversions.ts): each batch 3 / 4 rally or
+// roadrows.ts - THE ROAD VERSIONS' ROWS (roadversions.ts): each batch 3 / 4 rally or
 // RX car's road car - the same id and body (its painter), its real road figures, a road livery
 // (its stock paint; no number, no stripes). The figures: the road versions' research notes (each
 // [S]ourced, [E]stimated or [D]erived there), summed up in each row's comment; EST marks the

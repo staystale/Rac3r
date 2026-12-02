@@ -45,7 +45,7 @@ function noteTimes(best: BestTimes, speedMs: number, time: number) {
  * Measures a car's top speed and best 0-100 (and 0-60), a slice at a time.
  * @param carId the roster id
  * @param mods mods over its defaults (its upgrade levels'), if any
- * @param build spec fields its levels set (?roadversions: a rally box - carlevels.ts
+ * @param build spec fields its levels set (a rally box - carlevels.ts
  *   rallyBuildSpec), if any
  * @yields every STEPS_PER_YIELD physics steps
  * @returns the figures

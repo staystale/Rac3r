@@ -100,7 +100,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
 
 /**
  * A car's stock paint parts (PAINT_STOCK's row; none for a road version: its own paint, not its
- * rally livery's - ?roadversions).
+ * rally livery's - ).
  * @param carId the roster id
  * @returns the parts
  */

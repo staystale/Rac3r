@@ -1,6 +1,6 @@
 // ai.ts — Stepping the AI cars: injury, driving, joker and stuck handling.
 import { aiFuel, fuelOn, fuelStep } from './fuel.ts';
-import { coolCap, coolDown } from './cooldown.ts';
+import { coolCap } from './cooldown.ts';
 import { hazardsAfterReset } from './resethazard.ts';
 import { restartDriven } from './drivenspot.ts';
 import { hwLevel } from './state.ts';
@@ -164,7 +164,7 @@ export function aiWant(entry: AiEntry, dt: number) {
   const total = LEVEL.subtrack!.totalDist, lap = LEVEL.endless || car._prog === undefined ? 1
     : Math.max(1, Math.floor(car._prog / total) + 1);
   refreshAIObstacles(entry, dt);
-  // (?cooldownplain: a finished car's speed cap - game/cooldown.ts)
+  // (a finished car's speed cap - game/cooldown.ts)
   const vMax = coolCap(entry);
   // (the highway racer also sees the TRAFFIC, and holds formation until the green)
   const want = entry.drv.drive(car, dt, () => (
@@ -332,7 +332,7 @@ export function stepAICar(entry: AiEntry, dt: number) {
     if (!entry.held) stepAIInjury(entry, dt);
     applyGround(car, dt);
     // (a finished car at a cruise - game/cooldown.ts)
-    const want = entry.held || coolDown(entry, aiWant(entry, dt));
+    const want = entry.held || aiWant(entry, dt);
     // the AI's brake lights show its brakes
     car.brakeLight = want.brake;
     car.handbrakeOn = want.handbrake ? 1 : 0;

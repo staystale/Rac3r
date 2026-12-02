@@ -2,11 +2,10 @@
 // Supercars, the Super 1600s, the RX Lite and three folkrace beginner cars, each its real specs
 // (the research: the cars folder's research-batch4.md; FIA Appendix J Art. 279 sets the RX
 // weights WITH the driver - 1300 kg a 2.0 turbo Supercar, 1000 kg a Super 1600), its own crash
-// parts (carbits.ts) and its own painter (render/rxcarlooks.ts). Each behind its own switch
-// (core/fixes.ts). No gear ratios were found for any of them: every box is EST, its final drive
-// set for the car's top speed at its limit. NO REPEATS: none is a second copy of a roster model.
+// parts (carbits.ts) and its own painter (render/rxcarlooks.ts); passed 12-02. No gear ratios
+// were found for any of them: every box is EST, its final drive set for the car's top speed at
+// its limit. NO REPEATS: none is a second copy of a roster model.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -239,23 +238,15 @@ const VOLVOH_740FOLK: RosterRow = {
   paint: '#c9ccd4', trim: '#2e4a2e', glass: '#2a2f38', rim: '#2a2d34',
 };
 
-/** Batch 4's first half (the RX Supercars, the RX Lite, the C2), each behind its switch. */
-const FIRST_HALF: RosterRow[] = [...(FIX.s1rx ? [ORDI_S1RX] : []),
-  ...(FIX.ds3rx ? [CITRONE_DS3RX] : []), ...(FIX.c30rx ? [VOLVOH_C30RX] : []),
-  ...(FIX.rxlite ? [OLSBUGS_RXLITE] : []), ...(FIX.c2s16 ? [CITRONE_C2S16] : [])];
+/** Batch 4's cars in the roster's order: the RX Supercars, the RX Lite, the Super 1600s and the
+ * folkrace cars. */
+const BATCH4_ROWS: RosterRow[] = [ORDI_S1RX, CITRONE_DS3RX, VOLVOH_C30RX, OLSBUGS_RXLITE,
+  CITRONE_C2S16, LARDER_KALINA, FYAT_PUNTOS16, VOLVOH_240FOLK, SARB_900FOLK, VOLVOH_740FOLK];
 
-/** Batch 4's other S1600s, each behind its switch. */
-const S1600S: RosterRow[] = [...(FIX.kalina ? [LARDER_KALINA] : []),
-  ...(FIX.puntos16 ? [FYAT_PUNTOS16] : [])];
-
-/** Batch 4's folkrace cars, each behind its switch. */
-const FOLKRACE: RosterRow[] = [...(FIX.folk240 ? [VOLVOH_240FOLK] : []),
-  ...(FIX.folk900 ? [SARB_900FOLK] : []), ...(FIX.folk740 ? [VOLVOH_740FOLK] : [])];
-
-/** Batch 4's rally / RX rows, all of them (?roadversions: carlevels.ts anchors the road cars'
+/** Batch 4's rally / RX rows, all of them (carlevels.ts anchors the road cars'
  * climb). */
 export const BATCH4_RALLY: RosterRow[] = [ORDI_S1RX, CITRONE_DS3RX, VOLVOH_C30RX, CITRONE_C2S16,
   LARDER_KALINA, FYAT_PUNTOS16, VOLVOH_240FOLK, SARB_900FOLK, VOLVOH_740FOLK];
 
-/** Car batch 4's rows (newcars.ts NEW_CARS takes them; ?roadversions: each its road version). */
-export const BATCH4_CARS: RosterRow[] = [...FIRST_HALF, ...S1600S, ...FOLKRACE].map(roadOr);
+/** Car batch 4's rows (newcars.ts NEW_CARS takes them; each its road version). */
+export const BATCH4_CARS: RosterRow[] = BATCH4_ROWS.map(roadOr);

@@ -194,7 +194,7 @@ the wreck goes.
 BEACHED (the AI rework's E, default 11-29; `aistuck.ts beachedTooLong`): on a lap, an AI car
 whose middle is `BEACH_OFF_M` past the road's edge and slower than `CRAWL_MS` for `BEACHED_S` is
 put back the same way, queued or creeping, whatever its progress.
-ON ITS PIT STOP (?pitstuck; `aistuck.ts onPlannedStop`): an AI car on its visit to the pit lane
+ON ITS PIT STOP (default 12-02; `aistuck.ts onPlannedStop`): an AI car on its visit to the pit lane
 (driving the lane's branch - `ai/driverPits.ts` - and on the lane itself) is on a road:
 the BEACHED and NO PROGRESS watches do not run there (the lane is off the lap's road, and the
 lap's progress stands still where the lane leaves the track), and the BEACHED time is cleared,
@@ -206,14 +206,14 @@ way, at any speed) counts as queued.
 THE COOL-DOWN LAP (default 11-29; `game/cooldown.ts coolDown`, from `game/ai.ts`): an AI car
 that has taken its flag has its throttle held to `COOL_THROTTLE` under `COOL_MS` (~72 km/h) and
 is braked gently `COOL_BRAKE_OVER` above it; it still drives its line and avoids the cars racing.
-?cooldownplain (`coolCap`): no held throttle - the normal driver under a speed cap (its own
+Since 12-02 (`coolCap`): no held throttle - the normal driver under a speed cap (its own
 `DriveCtx.vMax`, as the traffic's speeders), easing from its speed at the flag at `COOL_EASE`
 m/s per s down to `COOL_MS`.
 FOLLOWING (`ai/driverTraffic.ts`): with no way round, a car ahead caps the speed - `followCapOf`
 (arrive `gapF` behind it, 6.5 - 2.5 x aggression m, braking at 0.6 of the brakes x the ground's
 mu) and, on the gap picker's line, the BOXED cap (`hairpinFollow.ts boxedCap`: 3 m behind it, braking at
 `BOXED_BRAKE` 0.9 of the brakes x the ground's mu; the rain's wetness is in both mu). Any 0.3 m/s
-over the cap is a brake (`driverPedals.ts brakeFor`). ?hairpinfollow (`ai/hairpinFollow.ts
+over the cap is a brake (`driverPedals.ts brakeFor`). Boxed in (default 12-02, `ai/hairpinFollow.ts
 planDecel`): the boxed cap brakes as the speed plan does - the plan's share (`line.ts planGrips`
 kBrake, 0.70 x the car's factors) x the line's mu at the car. ?liftfirst (`ai/liftFirst.ts`):
 the car the lowest cap is held behind is kept (`CarsAcc.hold` -> `state.hold`: the gap past the
@@ -669,16 +669,13 @@ by its pace, never below its size band.
 `tools/classcheck.mjs` prints every class with its cars and spread (kW/t, 0-100; `--measure`
 for fresh numbers) and fails on a coverage gap; `--grid` deals a 19-car field for every car through
 aiCarIds and fails on any AI car outside the class.
-CAR BATCH 4, RALLYCROSS (`newcars5.ts`, each car behind its own switch: ?s1rx ?ds3rx ?c30rx
-?rxlite ?c2s16 ?kalina ?puntos16 ?folk240 ?folk900 ?folk740) fills the rx family: three Supercars
+CAR BATCH 4, RALLYCROSS (`newcars5.ts`, passed 12-02, each car now its road version) fills the rx family: three Supercars
 beside the Fiester RX, the Super 1600 type, and two new types - RX Lites (the one-make spec car)
-and Folkrace (the beginner RX: road saloons with their bumpers off). A batch-4 class lists only the
-cars switched on (`whileOn`, as batch 3's) and an empty class drops out of `CAR_CLASSES`; the roster's rx
-subs gain 'RX Lites' / 'Folkrace' only with those cars (`RX_NEW_SUBS`). Their bodies:
+and Folkrace (the beginner RX: road saloons with their bumpers off). An empty class drops out of
+`CAR_CLASSES`. Their bodies:
 `render/rxcarlooks.ts` (the RX flares, roof scoops and wings - `spec.noWing` once knocked off -
 the S1600s' roof spoilers, the folkrace cars' roof number boards and netted windows).
-CAR BATCH 5, BEGINNERS (`newcars6.ts`, each behind its own switch: ?twocv ?fyat126 ?trabunt ?kar
-?jass ?sandyro ?kiyaseed ?madzafree ?capuchino ?beet ?copenn ?jimminy) adds the Hatch up to 1.2 L
+CAR BATCH 5, BEGINNERS (`newcars6.ts`, passed 12-02) adds the Hatch up to 1.2 L
 City tier (the 2CV, 126, Trabant: far slower than the modern 1.0-1.2s), the kei roadsters' Sports
 up to 1.2 L and the Jimny beside the Defunder. Road cars, so each takes its real share of the
 traffic (`BATCH5_TRAFFIC`: its UK licensed count at the Fiester's 0.46 for 1,270,805, off the
@@ -730,23 +727,23 @@ everyday shell taking a hit as measured scores 5, half the damage 10; its blue t
 raceSpec`: none yet - every AI car stock): each stat the spec limits drawn between its bottom and
 top, seeded (`aiLevelsFor`), the others stock, put on it in `game/grid.ts spawnAI` before its fuel
 (`aiBuildFor`: levelMods, faultMods, the looks).
-?upgradeprice (`upgradeprice.ts`): a step's price = `STEP` (£220 at level 2 x the same ratio
+Upgrade prices (default 12-02, `upgradeprice.ts`): a step's price = `STEP` (£220 at level 2 x the same ratio
 each level to £15,000 at 10) x `STAT_SHARE` x the car's `priceTier` (by its class, carclass.ts;
 a race car's BODY x1); `upgradePrice` sums the steps from the fitted level (none at or below it),
 shown on the upgrade screen's level line in `MENU_COL.gold`, never charged.
-?upgradelooks (`upgradelooks.ts` `looksOf`): the car's levels against its stock give its looks, a
+The visible upgrades (default 12-02, `upgradelooks.ts` `looksOf`): the car's levels against its stock give its looks, a
 comma-wrapped list on `spec.looks` (`hasLook`: a plain includes, no allocation a frame), set at the
 launch (menuflow.ts), on the menu's camera car and the garage lift (main.ts `garageSpec`); in
 the sprite key (carsprite.ts `pixelCar`). `render/upgradeparts.ts` paints them over any body after
 it is drawn, placed from what it shows (`readBody`: each column's outer rows and its glass); the
 shadow (`shadowLook`), the brake glow (brakeglow.ts), the wheels' track (cars.ts) and the pops
 (enginesmoke.ts) read their own.
-?rustgrade (`upgradelooks.ts` `WORN_GRADED`, `render/upgradeparts.ts` `paintRustCover`): QUALITY's worn
+The graded rust (default 12-02; `upgradelooks.ts` `WORN_GRADED`, `render/upgradeparts.ts` `paintRustCover`): QUALITY's worn
 looks graded - 1 'rustall', 2 'rustheavy' (the paint in rust patches by a per-car cell noise, holes
-at 1), 3 spots and a dent, 4 faded (`fadedSpec`: the trim and third too). ?paintlock
+at 1), 3 spots and a dent, 4 faded (`fadedSpec`: the trim and third too). The paint lock (default 12-02)
 (`menu/paintlock.ts` `paintLockReason`, `PAINT_MIN_QUALITY` / `PAINT_MIN_BODY`): the garage's
 PAINT button (garage.ts `addPaintButton`) greyed with what it needs, from the car's current levels.
-?roadversions (`roadversions.ts`, `roadrows.ts`): `roadOr` swaps a batch 3 / 4 row (newcars4.ts /
+The road versions (default 12-02; `roadversions.ts`, `roadrows.ts`): `roadOr` swaps a batch 3 / 4 row (newcars4.ts /
 newcars5.ts) for its road row; `stockLevels` gives the road row's levels, `rallyLevels` the old
 stock row; `engineClimb` anchors on the rally row's peak power at its ENGINE level
 (`rallyAnchor`); at the rally DRIVETRAIN level `rallyBuildSpec` sets the rally gearbox (the final drive
@@ -754,12 +751,11 @@ scaled by the two engines' limits) and, for three, the rally 4WD on the spec (th
 measure, carstats), and at the rally BODY level `levelMods` floors the mass at the rally car's. The painters gate their race parts by the looks (`showsRacePart`; newcarlooks6.ts,
 rxcarlooks.ts) and the generic painter leaves those to them (`ownRaceLooks`). The road paint
 (carpaint.ts `paintStockOf`), shape (carreal.ts `realShape`: none), tyres (`roadTyreLook`) and
-garage numbers (carstats2.ts, measured with the switch on). The looks are set with ?roadversions
-as with ?upgradelooks.
-?springcolours (`render/springcolours.ts` `springColourOf`, `SPRING_BY_LEVEL`): the SUSPENSION level above
+garage numbers (carstats2.ts). The looks are set as every car's.
+The springs' colours (default 12-02; `render/springcolours.ts` `springColourOf`, `SPRING_BY_LEVEL`): the SUSPENSION level above
 stock rides in the looks (',spring7,'); carcorners.ts `strutTop` and carparts.ts `flatStrut` (the
 thrown strut, cached per part) take its colour.
-?roadversions' classes (carclass.ts): `moveRoadVersions` files each road version under its road class
+The road versions' classes (carclass.ts): `moveRoadVersions` files each road version under its road class
 (`ROAD_CLASS_OF`) and as a build of its rally / RX class; `buildClassAt` (BODY and ENGINE within the
 class's range) and `classMates(carId, levels)` give the class your launched levels (`game.car.levels`)
 put you in; grid.ts `setAiMods` / `buildAiCar` run the road versions there at their rally builds;

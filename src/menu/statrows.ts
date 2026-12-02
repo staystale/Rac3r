@@ -111,7 +111,7 @@ function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
 }
 
 /**
- * ?roadversions: a road version's DRIVE and GEARBOX at its levels - its rally build's 4WD (the
+ * A road version's DRIVE and GEARBOX at its levels - its rally build's 4WD (the
  * conversions) and sequential box from its rally DRIVETRAIN level (carlevels.ts rallyBuildSpec).
  * @param ctx the car and its levels
  * @returns the rows

@@ -51,12 +51,18 @@ random faults) PASSED 12-01, the default (TODO-DONE, PASSED 12-01, UPGRADES AND 
 12-01, AI PIT TIMING).
 ?aisight (the AI rework's F: the AI react only to the cars they can see) PASSED 12-01, the default
 (TODO-DONE, PASSED 12-01, AI SIGHT).
+?upgradelooks, ?rustgrade, ?paintlock, ?springcolours, ?upgradeprice, ?roadversions, ?hairpinfollow,
+?pitstuck, ?cooldownplain and the car batches 3, 4 and 5 PASSED 12-02, the default (TODO-DONE,
+PASSED 12-02).
 ?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
 ?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
 
 ## 2. BEING BUILT
 
+- THE RUST LOOK, TO REVISIT (owner 12-02, passing ?rustgrade: "pretty good ... maybe we can work
+  on that later"): the graded rust (QUALITY 1-4; render/upgradeparts.ts paintRustCover) is the
+  default; its look to be worked on later, with the owner.
 - THE AI'S UPGRADES (owner 12-02: "AI should have random upgrades applied for a race, within spec
   for that race"; then, CHANGED 12-02: "let's not do the 0-2 steps above stock for now. Hold off and
   make sure they only vary in known race events [events with a defined spec]; otherwise they are
@@ -70,81 +76,10 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   f6fc0805, taken out while test races have no spec). The first build's interim window (anchor + 0-2) and its
   numbers (f6fc0805, 92888ffe): the AI field quicker by 1.3-2.8 s a lap, its best laps 0.4-0.7 s
   more spread, more contact on the circuits (5.3 -> 11.1, 10.0 -> 15.7 s a race).
-- SPRING COLOURS (owner 12-02): ?springcolours (with ?upgradelooks) - SUSPENSION above stock
-  colours the springs, each level its own (teal, sky blue, green, yellow, orange, red, purple,
-  pink, gold for 2-10), on the car's exposed strut and the struts thrown in a crash. Phone test.
-- RUST BY QUALITY AND THE PAINT LOCK (owner 12-01): ?rustgrade (with ?upgradelooks) - QUALITY 1
-  almost all rust, 2 heavy patches, 3 spots and a dent, 4 faded; ?paintlock - the garage's PAINT
-  opens at QUALITY 5+ and BODY 3+ (the car's current levels, TEST too), greyed with what it needs
-  below (docs/specs/upgrades.md "Visible upgrades"); RIMS the same lower, QUALITY 3+ and BODY 2+
-  (owner 12-02); a livery painted before a downgrade stays (owner 12-02). Phone test.
-- THE ROAD VERSIONS (owner 12-01, plan 3 approved): ?roadversions - all steps built (the 20 road
-  rows, the engine rows, the race parts by level, the rebalance at the rally levels 12-02, the class
-  by the current levels with the AI's rally builds, the spec tag; the tyres already fit;
-  docs/specs/upgrades.md "Rally and RX cars are road cars plus levels"). Phone test.
-- UPGRADE PRICES IN TEST (owner 12-01: start around £220, up to 10-20k, scaled by the car's
-  real-world cost): ?upgradeprice - the upgrade screen's level line shows the price in gold,
-  "LEVEL n · £X · FREE IN TEST" (docs/specs/upgrades.md "Prices"; upgradeprice.ts). Phone test.
-  BY EACH CAR'S VALUE (owner 12-02, AGREED: "gauge it this way for all cars"): the class tiers and
-  the per-car override replaced by each car's multiplier from its UK used value, (USED / £4,000) ^
-  0.27, x0.9 / x1.1 where its parts are notably cheap / dear (src/carvalues.ts, generated from
-  docs/specs/car-values.md - its values and each car's price new); a road version (?roadversions)
-  by its road car's value; a race car's BODY at most x1. The table, every car, old tier -> new:
-  tools/scratch/_carprice.mjs.
-- THE VISIBLE UPGRADES (owner 12-01: "make different body mods appear at different stages, so
-  more often an upgrade has a visual result too"): ?upgradelooks - the agreed ladder on the car
-  (docs/specs/upgrades.md "Visible upgrades"; upgradelooks.ts, render/upgradeparts.ts), on your
-  car in the race, the menu's camera car and the garage lift. Phone test.
 - TEST LEVELS RESET (owner 12-01: "any cars upgraded in test mode should reset after every race
   back to their stock setting"): ?testreset - TRY's levels drive the next run and stay through its
   restarts; leaving the race or test drive puts every car in the test garage back to stock (owner
   12-02). Asked: whether a RESTART resets too (kept, owner 12-01, until confirmed). Phone test.
-- THE COOL-DOWN LAP, PLAIN (owner 11-30: "AI on the celebration lap do some strange things. They
-  should just follow their normal behaviour, just slower"): ?cooldownplain - a finished AI car is
-  its normal driver under a speed cap easing to ~72 km/h, not held to a 0.35 throttle.
-  MEASURED: (tools/scratch/_cooltrace.mjs: the real game, 6 AI, 1 lap, the player slow; per car
-  after its flag) Knobhill RX: two pairs ran within 6 m of each other 26-27 s of 90 -> 0, the
-  held throttle crawling out of the slow corners at 28-34 km/h with the plan at 86-113 -> gone,
-  under 40 km/h 7.5-12.8 -> 6.8-8.3 s a car, one car 1.6 m over an edge at 30 km/h; Thruston and
-  Brands Snatch alike before and after (68-69 -> 70 km/h, no bunching, off 0-0.8 s), the brake
-  on longer (Thruston 2-3 -> 5-6 s: it brakes to the easing cap where it coasted). A rally stage
-  takes a finished car off the road 3 s after the flag, so it has no cool-down to change.
-- CAR BATCH 3, RALLY (owner-approved 11-29; the class plan's tables, scratch research marked
-  sourced / estimate): eleven rally cars, each behind its own switch (newcars4.ts, painters in
-  render/newcarlooks6.ts), no traffic share, the interim subclasses until the classes. HALF 2 BUILT:
-  ?pumah (Ford Puma S1600), ?meggarn (Renault Megane Maxi), ?coupay (Hyundai Coupe Kit), ?flabia
-  (Skoda Fabia R5), ?delta (Lancia Delta HF Integrale Evo, Group A), ?lunchia037 (Lancia 037 Evo
-  2). MEASURED (tools/carstats.mjs; finals DERIVED to a published or the class's top where none):
-  Puma 199 km/h, 0-100 6.3 s; Megane 240, 4.7 (published 240); Coupe 212, 5.0; Fabia 199, 3.9
-  (~200); Delta 229, 3.6 (its sourced ratios); 037 177, 3.8 (~175, lanciarally037.com's ratios).
-  partcheck, tyrecheck all OK; newcar.mjs --no-browser (aifieldcheck Thruston and Sweaty Lamb, 6
-  AI, 3 laps): no put-backs, 0-3 incidents. HALF 1 BUILT: ?sixcento (Fiat Seicento Kit Car), ?sharade
-  (Daihatsu Charade GTti, Group A; its rally power not found: 90 kW EST), ?adumb (Opel Adam R2),
-  ?pugoat208 (Peugeot 208 Rally4), ?swiff (Suzuki Swift S1600); no gear ratios found for any - the
-  class's typical sets and finals DERIVED to its top: Seicento 174 km/h, 0-100 7.8 s; Charade 179,
-  8.0; Adam 188, 6.5; 208 189, 5.8; Swift 194, 6.2. CLASSES (src/carclass.ts, each car in
-  only while its switch is on): Rally up to 1.2 L (Mikra, Seicento, Charade), Kit car 1.5-1.6 L
-  (Saxo, Puma, Swift), Kit car 2.0 L (306 Maxi, Megane, Coupe), a new Rally4 / R2 (Adam, 208), a new
-  4WD turbo (Fabia, Delta), Group B (Kwattro, 037); classcheck and classcheck --grid clean, on (78
-  cars) and off (67).
-- AI ON A PIT STOP PUT BACK (owner 11-29: "Ai stopping for pit stops seem to reset where they stop n
-  it seems like they are stuck"; keep the stuck checks for a real crash in the lane): ?pitstuck -
-  on its visit to the pit lane (driving the lane's branch and on the lane itself, turn-in to the
-  lane's end: game/aistuck.ts onPlannedStop) the BEACHED and NO PROGRESS watches do not run and no
-  box time carries out; STAYED still does, but a car waiting close behind another car on its visit
-  counts as queued (pitQueued; not two cars nose to nose). CAUSE (node with the game's own
-  watches, tools/scratch/_pitainode.mjs GAMESTUCK=1; the real game, _pitaicheck PITTRACE=1):
-  crossing into its box at 10-14 km/h (under CRAWL_MS, off the lap's road) a car's BEACHED watch
-  ran out 2-17 m short of its box - put back before the pit entrance, the stop missed, again next
-  lap. MEASURED, the real game (5 AI, 4 laps, seed 1), off -> on: Sillystone stops 1 -> 5 of 5,
-  put-backs from the pit lane 9 -> 0; Moanaco 4 -> 5 of 5, 4 -> 0 (one STAYED behind a car turning
-  into its box before the queue rule); Sillystone in rain 5 of 5, 0; Brands the same either way.
-  20 AI at Sillystone (3 laps): 16 of 20 stop, no stuck-watch put-backs on the lane (one crash
-  put-back; three stops missed held up behind cars in the full lane - its driving, not the
-  watches). Node (Moanaco / Sillystone / Dieatona / Snotterton x 2 seeds, 5 AI, 3 laps): stops
-  11 -> 37 of 40, put-backs from the pit lane 25 -> 0. Forced in the lane (Brands, Sillystone):
-  wedged -> STAYED 6.0 s, turned round -> STAYED 6.0 s, off the lane -> BEACHED 4.0 s - still put
-  back. Off: simhash SAME, the real game's Brands pit race the same line for line as the base.
 - RESETS ONLY ONTO ROAD DRIVEN (?resetdriven, ?resetfollow and its Monaco fix): PASSED 11-29 (owner
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).
@@ -161,21 +96,6 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   squeeze, nudge) each get a new switch of their own (Worker C); ?wallmoves is gone.
 - THE LOOSE-GROUND LINE (?looseline, replacing ?pbzline): PASSED 11-29, the default (TODO-DONE,
   PASSED 11-29 (seventh batch)).
-- CAR BATCHES 4 (RALLYCROSS) AND 5 (BEGINNERS), the thin classes padded (car classes: PASSED
-  12-01, TODO-DONE):
-  BATCH 4 RALLYCROSS BUILT (Worker F, 11-29), each behind its own switch (newcars5.ts,
-  render/rxcarlooks.ts; the specs: research-batch4.md in the cars folder): the Ordi Ess1 RX
-  Kwattro (?s1rx), Citrone DeeEss3 RX (?ds3rx), Volvoh See30 RX (?c30rx) - RX / Supercar with the
-  Fiester RX; the Citrone See2 (?c2s16), Larder Kalina (?kalina), Fyat Puntoh (?puntos16) - RX /
-  Super 1600; the Olsbugs RX Lite (?rxlite) - RX Lites, one-make; the Volvoh 240 (?folk240), Sarb
-  900 (?folk900), Volvoh 740 (?folk740) Folkrace - the beginner RX. On the phone next.
-  BATCH 5 BEGINNERS BUILT (Worker F, 11-29), each behind its own switch and in the traffic at its
-  real UK share (newcars6.ts, render/beginnerlooks.ts; the specs: research-batch5.md): the
-  Citrone Too-See-Vee (?twocv), Fyat 126 (?fyat126), Trabunt 601 (?trabunt) - Hatch up to 1.2 L
-  City, a new tier; the Fjord Kar (?kar), Honder Jass (?jass), Darcia Sandyro (?sandyro) - Hatch
-  1.3-1.4 L; the Kiya Seed (?kiyaseed), Madza Free (?madzafree) - Hatch 1.5-1.6 L; the Suzooki
-  Capuchino (?capuchino), Honder Beet (?beet), Dyehatsu Copenn (?copenn) - Sports up to 1.2 L,
-  new (the kei roadsters); the Suzooki Jimminy (?jimminy) - OFF-ROAD / 4x4. On the phone next.
 - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
   actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
   BUGS
@@ -873,11 +793,8 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   the pedals hunt (alone: brake / throttle both pressed ~10 % of the time, ~70 flips a minute).
   F ?aisight PASSED 12-01, the default (owner: "cleared those problems, approved it, pass it";
   TODO-DONE, PASSED 12-01, AI SIGHT).
-  THE DONINGTON FOLLOW-UPS (owner 12-01; the ?aisight report at Dongington): ?hairpinfollow BUILT
-  (Worker A), under test - the boxed follow cap brakes at the plan's 0.70, not 0.9 (the rain was
-  already in its grip). MEASURED (tools/scratch/_followdiag.mjs, 20 cars, 180 s, rain seeds 1-4 +
-  dry 1-2, off -> on): Dongington hairpin touches 31 -> 23, contacts 319 -> 271, the same pace;
-  Moanaco touches 44 -> 32, contacts 445 -> 410, ~3 % less distance. ?liftfirst BUILT (Worker A),
+  THE DONINGTON FOLLOW-UPS (owner 12-01; the ?aisight report at Dongington): ?hairpinfollow PASSED 12-02, the default (TODO-DONE,
+  PASSED 12-02). ?liftfirst BUILT (Worker A),
   KEPT for the owner to feel (owner 12-02: "You lift off before braking"), under test: held up and
   closing slowly on a car not braking, lift first, brake only if the gap keeps closing. MEASURED
   (same runs): brake lights in traffic -1 point (most are behind a car braking harder than a lift

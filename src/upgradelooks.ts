@@ -1,11 +1,10 @@
-// upgradelooks.ts - THE VISIBLE UPGRADES (?upgradelooks; docs/specs/upgrades.md "Visible
+// upgradelooks.ts - THE VISIBLE UPGRADES (docs/specs/upgrades.md "Visible
 // upgrades"): most level-ups show on the car. Each step of the ladder is a look at a stat's level,
 // shown only above the car's own stock level (a stronger stock shell is not drawn as a cage), and
 // QUALITY's worn looks at its low levels. The car's looks travel on its spec as a comma-wrapped
 // list (',cage,flares,') so a per-frame check is a plain includes, no allocation; the painters are
 // render/upgradeparts.ts (the sprite) and the shadow, brake glow, wheel and exhaust layers.
 import { engineKindOf, stockLevels, type CarLevels, type StatName } from './carlevels.ts';
-import { FIX } from './core/fixes.ts';
 
 /** One step of the ladder: the look a stat shows from a level. */
 interface LookStep { stat: StatName; level: number; look: string }
@@ -43,13 +42,8 @@ const LADDER: LookStep[] = [
   { stat: 'quality', level: 9, look: 'shine' },
 ];
 // QUALITY's worn looks (owner 12-01: shown below stock, "I like that"): at or under the level
-const WORN: { level: number; look: string }[] = [
-  { level: 2, look: 'rust' },
-  { level: 2, look: 'dent' },
-  { level: 4, look: 'faded' },
-];
-// ?rustgrade (owner 12-01: "when quality is low, like 1, the car is almost completely rusted ...
-// only quality affects how the car looks"): the worn looks graded by QUALITY alone - 1 almost all
+// (owner 12-01: "when quality is low, like 1, the car is almost completely rusted ...
+// only quality affects how the car looks"): The worn looks graded by QUALITY alone - 1 almost all
 // rust (most panels, holes), 2 heavy patches over a big share, 3 rust spots and a dent, 4 faded
 // paint (under the rust too)
 const WORN_GRADED: { level: number; look: string }[] = [
@@ -77,11 +71,11 @@ export function looksOf(carId: string, levels: CarLevels | null): string {
       looks.push(isScoop ? 'scoop' : step.look);
     }
   }
-  // (?springcolours: the SUSPENSION level above stock, for the springs' colour)
-  if (FIX.springcolours && levels.suspension > stock.suspension) {
+  // (the SUSPENSION level above stock, for the springs' colour)
+  if (levels.suspension > stock.suspension) {
     looks.push('spring' + levels.suspension);
   }
-  for (const worn of FIX.rustgrade ? WORN_GRADED : WORN) {
+  for (const worn of WORN_GRADED) {
     if (levels.quality <= worn.level) looks.push(worn.look);
   }
   return looks.length ? ',' + looks.join(',') + ',' : '';

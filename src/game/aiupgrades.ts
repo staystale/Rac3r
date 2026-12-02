@@ -5,10 +5,10 @@
 // series' limits, docs/specs/upgrades.md "Series"): each stat the spec limits is drawn between its
 // bottom and top, seeded by the race; a stat it does not limit stays at the car's stock. The
 // levels drive the car as yours do - its mods (carlevels.ts levelMods: power, gearbox, grip,
-// dampers, weight, toughness), QUALITY's faults, and (?upgradelooks) the looks. Everywhere else -
+// dampers, weight, toughness), QUALITY's faults, and the looks. Everywhere else -
 // TEST, any race with no spec - no random variation: the AI at their stock (a road version in a
-// rally / RX class at its rally build, its class's own spec: ?roadversions step e, not this). NO
-// EVENT HAS A SPEC YET (the series come with Story): today no AI car varies.
+// rally / RX class at its rally build, its class's own spec: the road versions' step e, not this).
+// NO EVENT HAS A SPEC YET (the series come with Story): today no AI car varies.
 import { FIX } from '../core/fixes.ts';
 import { lcg } from '../core/random.ts';
 import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } from
@@ -51,7 +51,7 @@ export function aiLevelsFor(carId: string, spec: EventSpec, seed: number, index:
 }
 
 /**
- * Puts an AI car's levels on it: its mods, QUALITY's faults and (?upgradelooks) its looks. Before
+ * Puts an AI car's levels on it: its mods, QUALITY's faults and its looks. Before
  * its fuel is filled (BODY's weight is the fuel's base: game/fuel.ts).
  * @param car the AI car
  * @param carId its roster id
@@ -60,7 +60,7 @@ export function aiLevelsFor(carId: string, spec: EventSpec, seed: number, index:
 function applyAiLevels(car: GameCar, carId: string, levels: CarLevels): void {
   Object.assign(car.mods, levelMods(carId, levels));
   Object.assign(car.mods, faultMods(levels));
-  if (FIX.upgradelooks || FIX.roadversions) car.spec.looks = looksOf(carId, levels);
+  car.spec.looks = looksOf(carId, levels);
 }
 
 /**

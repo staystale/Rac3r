@@ -98,7 +98,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
       + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
     subLabel.textContent = filterSub === 'ALL' ? 'ALL' : typeText(filterSub);
-    // (?roadversions: a road version in its rally class shows its spec tag)
+    // (a road version in its rally class shows its spec tag)
     const name = carNameAt(car, levelsOf(car.id, (menu.profile.levels || {})[car.id]));
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
     onPick(car);
@@ -108,7 +108,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
 
 /**
  * The garage's PAINT (or RIMS) button: greyed with what it needs while the car's levels are under
- * its lock's (?paintlock; menu/paintlock.ts), open once they are reached.
+ * its lock's (menu/paintlock.ts), open once they are reached.
  * @param menu the menu context
  * @param buttonRow the garage's row of buttons
  * @param isRims the RIMS button (its lower lock) instead of PAINT

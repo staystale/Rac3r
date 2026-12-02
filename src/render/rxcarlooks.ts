@@ -8,7 +8,7 @@ import { GLASS_HI, INK, MESH, inside, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 
 /**
- * ?roadversions: how far in a road version's body sits between its arches - the flares out only
+ * How far in a road version's body sits between its arches - the flares out only
  * from BODY 5 (a straight-sided road car before).
  * @param spr the painting context
  * @param flare the share with the flares

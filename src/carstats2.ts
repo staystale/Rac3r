@@ -4,7 +4,6 @@
 // (it writes only the cars it measured, not these). Move a car's row into carstats.ts when its
 // switch is passed and deleted.
 import type { CarStat } from './ai/types.ts';
-import { FIX } from './core/fixes.ts';
 
 const BATCH_ROWS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs sixcento-kit with SIXCENTO=1; no published rally figures)
@@ -88,7 +87,7 @@ const BATCH_ROWS: Record<string, CarStat> = {
     "gripG": 0.88, "massKg": 1060, "drive": "4WD", "aids": { "abs": true, "tcs": false } }
 };
 
-// ?roadversions: the road versions' numbers, each measured with its switch and ?roadversions on
+// The road versions' numbers, each measured as its road version
 // (tools/carstats.mjs <ids> with ROADVERSIONS=1 and the cars' switches; roadrows.ts)
 const ROAD_ROWS: Record<string, CarStat> = {
   "sixcento-kit": { "topKph": 149, "zeroTo100": 14.5, "brake100": 50.6,
@@ -133,6 +132,6 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 0.94, "massKg": 1260, "drive": "RWD", "aids": { "abs": false, "tcs": false } }
 };
 
-/** The switched batches' numbers (?roadversions: the road versions' over their rally rows). */
+/** The batches' numbers (the road versions' over their rally rows). */
 export const BATCH_CAR_STATS: Record<string, CarStat> = { ...BATCH_ROWS,
-  ...(FIX.roadversions ? ROAD_ROWS : {}) };
+  ...ROAD_ROWS };

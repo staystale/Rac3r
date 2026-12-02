@@ -68,7 +68,7 @@ function mudFlaps(spr: SpriteCtx): void {
  * @param col its colour
  */
 function rearWing(spr: SpriteCtx, x: number, depth: number, col: string): void {
-  // (?roadversions: a road version's by its BODY level - a small one with the lip, a big one 8)
+  // (a road version's by its BODY level - a small one with the lip, a big one 8)
   if (!showsRacePart(spr.spec, depth >= 3 ? ',wing,' : ',lip,')) return;
   const { widthPx: wid, block } = spr;
   block(x, 2, depth, wid - 4, col);
@@ -95,7 +95,7 @@ function flankStripes(spr: SpriteCtx, from: number, until: number, inset: number
 }
 
 /**
- * ?roadversions: a kit car's body share between its arches - the flares out only from BODY 5 on
+ * A kit car's body share between its arches - the flares out only from BODY 5 on
  * a road version (a straight-sided road car before).
  * @param spr the painting context
  * @param body the share with the flares

@@ -209,14 +209,14 @@ export const engineKindOf = (carId: string): string | null => ENGINE_SPECS[carId
  * @returns the levels
  */
 export function stockLevels(carId: string): CarLevels | null {
-  // (?roadversions: a road version's own row; its rally build's is rallyLevels)
+  // (a road version's own row; its rally build's is rallyLevels)
   const row = roadStockRow(carId) ?? STOCK_LEVELS[String(carId).split('#')[0]];
   if (!row) return null;
   return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
 }
 
 /**
- * ?roadversions: a road version's rally / RX build levels (the car's old stock row: the AI's in
+ * A road version's rally / RX build levels (the car's old stock row: the AI's in
  * its rally class, the class's gate), or null when the car is not a road version.
  * @param carId the roster id (an AI's "id#n" too)
  * @returns the levels, or null
@@ -228,7 +228,7 @@ export function rallyLevels(carId: string): CarLevels | null {
 }
 
 /**
- * ?roadversions: a road version's rally / RX row (newcars4.ts / newcars5.ts), or null.
+ * A road version's rally / RX row (newcars4.ts / newcars5.ts), or null.
  * @param carId the roster id (an AI's "id#n" too)
  * @returns the row, or null
  */
@@ -238,12 +238,12 @@ const rallyRowOf = (carId: string): RosterRow | null => {
   return [...BATCH3_RALLY, ...BATCH4_RALLY].find((row) => row.id === base) ?? null;
 };
 
-// ?roadversions (owner 12-02): the road versions whose rally / RX car is 4WD and the road car not -
+// (owner 12-02): The road versions whose rally / RX car is 4WD and the road car not -
 // at the rally DRIVETRAIN level they take its 4WD too (a conversion)
 const RALLY_4WD_CONVERSIONS = new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx']);
 
 /**
- * ?roadversions: whether a road version at a DRIVETRAIN level has its rally box - at the rally
+ * Whether a road version at a DRIVETRAIN level has its rally box - at the rally
  * build's level and above, when that is above the road car's stock (the folkrace cars' is not).
  * @param carId the roster id
  * @param drivetrain its DRIVETRAIN level
@@ -259,7 +259,7 @@ export function hasRallyBox(carId: string, drivetrain: number): boolean {
 export type RallyBuildSpec = Pick<RosterRow, 'gears' | 'finalDrive' | 'drive'>;
 
 /**
- * ?roadversions (owner 12-02): a road version's gearbox at its levels - from its rally build's
+ * (owner 12-02): A road version's gearbox at its levels - from its rally build's
  * DRIVETRAIN level the rally car's ratios and final drive (its sequential box; the final drive
  * scaled to the road engine's lower limit, so each gear tops out where the rally car's does),
  * the rally car's 4WD for the three conversions; below it the road car's own. Null when not a road
@@ -282,7 +282,7 @@ export function rallyBuildSpec(carId: string, levels: CarLevels | null): RallyBu
 }
 
 /**
- * ?roadversions (owner 12-02): a road version's mass at its rally build's BODY level and above -
+ * (owner 12-02): A road version's mass at its rally build's BODY level and above -
  * the rally car's, its class's floor (BODY's weight strip stops there); null below it or when not
  * a road version.
  * @param carId the roster id
@@ -297,7 +297,7 @@ function rallyMassFloor(carId: string, levels: CarLevels): number | null {
 }
 
 /**
- * ?roadversions: a road version's rally build as an ENGINE anchor - its ENGINE level and its power
+ * A road version's rally build as an ENGINE anchor - its ENGINE level and its power
  * over the road car's (the rally row's curve, newcars4.ts / newcars5.ts), or null when not one.
  * @param carId the roster id
  * @returns the anchor, or null
@@ -426,7 +426,7 @@ function ownPeak(carId: string, stock: number): number {
  */
 export function engineClimb(carId: string, stock: number): EngineClimb {
   const own = ownPeak(carId, stock), rally = rallyAnchor(carId);
-  // (?roadversions: the road version reaches its rally build's power at its level - the same
+  // (the road version reaches its rally build's power at its level - the same
   // engine row, so no swap - and climbs on past it to 8)
   if (rally && rally.level >= PEAK_LEVEL) return { anchor: null, peak: rally.ratio, swap: null };
   if (rally) {
@@ -489,7 +489,7 @@ export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
       ...chassisMods(base, null, null) };
   }
   const power = enginePowerAt(stock.engine, levels.engine, engineClimb(base, stock.engine));
-  // (?roadversions: the rally box is geared for the rally power already; the rally mass a floor)
+  // (the rally box is geared for the rally power already; the rally mass a floor)
   const isRallyBox = hasRallyBox(base, levels.drivetrain);
   const chassis = chassisMods(base, levels, stock), floor = rallyMassFloor(base, levels);
   return {

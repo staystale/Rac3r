@@ -1,4 +1,4 @@
-// render/springcolours.ts - THE SPRINGS' COLOURS BY LEVEL (?springcolours, owner 12-02: "springs
+// render/springcolours.ts - THE SPRINGS' COLOURS BY LEVEL (owner 12-02: "springs
 // emitted in a crash should be the same colour as they should be for the upgrade. Each pip of
 // upgrade should have a different spring colour after the stock level has been passed"): a car's
 // SUSPENSION level above its stock shows on its springs - each level its own colour, the same on
