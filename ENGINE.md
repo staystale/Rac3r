@@ -759,6 +759,11 @@ as with ?upgradelooks.
 ?springcolours (`render/springcolours.ts` `springColourOf`, `SPRING_BY_LEVEL`): the SUSPENSION level above
 stock rides in the looks (',spring7,'); carcorners.ts `strutTop` and carparts.ts `flatStrut` (the
 thrown strut, cached per part) take its colour.
+?roadversions' classes (carclass.ts): `moveRoadVersions` files each road version under its road class
+(`ROAD_CLASS_OF`) and as a build of its rally / RX class; `buildClassAt` (BODY and ENGINE within the
+class's range) and `classMates(carId, levels)` give the class your launched levels (`game.car.levels`)
+put you in; grid.ts `setAiMods` / `buildAiCar` run the road versions there at their rally builds;
+`carNameAt` adds the spec tag. tools/classcheck.mjs lists the builds.
 ?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
 drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
 next launch is stock. A restart keeps them (owner 12-01).

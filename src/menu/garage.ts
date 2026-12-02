@@ -26,7 +26,9 @@ import { showUpgrades } from './upgrades.ts';
 import { addStatSections } from './statsections.ts';
 import {
   pickerFamily, pickerType, familyTypes, typeText,
+  carNameAt,
 } from '../carclass.ts';
+import { levelsOf } from '../carlevels.ts';
 
 
 /**
@@ -96,7 +98,9 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
       + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
     subLabel.textContent = filterSub === 'ALL' ? 'ALL' : typeText(filterSub);
-    lbl.innerHTML = car.name + `<span>${index} / ${total}</span>`;
+    // (?roadversions: a road version in its rally class shows its spec tag)
+    const name = carNameAt(car, levelsOf(car.id, (menu.profile.levels || {})[car.id]));
+    lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
     onPick(car);
   };
   paint();

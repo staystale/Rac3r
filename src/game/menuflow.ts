@@ -276,8 +276,10 @@ function launchSession(carId: string, opts: LaunchOpts) {
   (game.car as { _massMod0?: number })._massMod0 = game.car.mods.mass;
   // QUALITY's random faults at the car's level (physics/faults.ts)
   Object.assign(game.car.mods, faultMods(levelsOf(carId, opts.levels)));
-  // (?roadversions: the gearbox and drive its levels give - the rally box at the rally level)
+  // (?roadversions: the gearbox and drive its levels give - the rally box at the rally level;
+  // the levels kept for its class, which the AI's grid deals from)
   Object.assign(game.car.spec, rallyBuildSpec(carId, levelsOf(carId, opts.levels)) || {});
+  game.car.levels = levelsOf(carId, opts.levels);
   // (?upgradelooks: the levels shown on the car)
   if (FIX.upgradelooks || FIX.roadversions) {
     game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));

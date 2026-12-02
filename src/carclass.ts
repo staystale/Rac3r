@@ -13,9 +13,13 @@
 // spread.
 import { FIX } from './core/fixes.ts';
 import { classOf, type RosterRow } from './cars.ts';
+import { rallyLevels, stockLevels, type CarLevels } from './carlevels.ts';
+import { isRoadVersion } from './roadversions.ts';
 
-/** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars. */
-export interface CarClass { family: string; type: string; band: string; cars: string[] }
+/** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars; with
+ * ?roadversions its BUILDS too - the road versions that join it at their rally levels. */
+export interface CarClass { family: string; type: string; band: string; cars: string[];
+  builds?: string[] }
 
 // the bands' names, as the labels show them
 const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_19 = '1.7-1.9 L',
@@ -33,7 +37,7 @@ const whileOn = (isOn: boolean, carId: string): string[] => (isOn ? [carId] : []
 
 /** Every class, in the order the garage lists them; each roster car in exactly one (a class whose
  * cars are all under test and off: left out). */
-export const CAR_CLASSES: CarClass[] = [
+const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Hatch', band: UP_TO_12,
     cars: ['pollo-6r', 'yawris-xp90', 'pugoat-106', 'coarsa-c', 'fiester-mk7'] },
   // car batch 5's (newcars6.ts)
@@ -120,7 +124,46 @@ export const CAR_CLASSES: CarClass[] = [
   { family: 'proto', type: 'Group C', band: '', cars: ['ts010'] },
   { family: 'proto', type: 'LMP1', band: '', cars: ['rebelion-r13'] },
   { family: 'hillclimb', type: 'Unlimited', band: '', cars: ['bmv-e36peak'] },
-].filter((carClass) => carClass.cars.length > 0);
+];
+
+// ?roadversions: each road version's road class, by its road figures (type and band); its rally
+// or RX class keeps it as a build, joined at its rally levels (classMates)
+const ROAD_CLASS_OF: Record<string, [string, string]> = {
+  'sixcento-kit': ['Hatch', UP_TO_12], 'flabia-r5': ['Hatch', UP_TO_12],
+  'sharade-gtti': ['Hatch', B13_14 + SPORT], 'adumb-r2': ['Hatch', B13_14 + SPORT],
+  'pugoat-208r4': ['Hatch', B13_14 + SPORT], 'larder-kalina': ['Hatch', B15_16],
+  'swiff-s1600': ['Hatch', B15_16 + SPORT], 'citrone-c2s16': ['Hatch', B15_16 + SPORT],
+  'pumah-s1600': ['Hatch', B17_19], 'fyat-puntos16': ['Hatch', B17_19],
+  'meggarn-maxi': ['Hatch', B20], 'sarb-900folk': ['Hatch', B20],
+  'delta-integrale': ['Hatch', OVER_20], 'ordi-s1rx': ['Hatch', OVER_20],
+  'citrone-ds3rx': ['Hatch', OVER_20], 'volvoh-c30rx': ['Hatch', OVER_20],
+  'coupay-kit': ['Sports', B20], 'lunchia-037': ['Sports', B20],
+  'volvoh-240folk': ['Saloon', OVER_20], 'volvoh-740folk': ['Saloon', OVER_20],
+};
+
+/**
+ * ?roadversions: moves each road version from its rally / RX class's cars to its builds, and into
+ * its road class's cars.
+ * @param classes the classes as listed
+ * @returns the classes (the same objects)
+ */
+function moveRoadVersions(classes: CarClass[]): CarClass[] {
+  for (const carClass of classes) {
+    const moved = carClass.cars.filter((carId) => isRoadVersion(carId) && ROAD_CLASS_OF[carId]);
+    if (!moved.length) continue;
+    carClass.cars = carClass.cars.filter((carId) => !moved.includes(carId));
+    carClass.builds = moved;
+    for (const carId of moved) {
+      const [type, band] = ROAD_CLASS_OF[carId];
+      classes.find((road) => road.family === 'road' && road.type === type && road.band === band)
+        ?.cars.push(carId);
+    }
+  }
+  return classes;
+}
+
+export const CAR_CLASSES: CarClass[] = moveRoadVersions(ALL_CLASSES)
+  .filter((carClass) => carClass.cars.length > 0 || (carClass.builds || []).length > 0);
 
 const CLASS_OF_CAR = new Map<string, CarClass>();
 for (const carClass of CAR_CLASSES) {
@@ -148,10 +191,59 @@ export const classLabel = (carClass: CarClass): string =>
  * @param carId the roster id
  * @returns roster ids
  */
-export function classMates(carId: string): string[] {
+export function classMates(carId: string, levels?: CarLevels | null): string[] {
   const base = String(carId).split('#')[0];
+  // (?roadversions: a road version at its rally levels races its rally class, builds and all)
+  const build = levels ? buildClassAt(base, levels) : null;
+  if (build) return [...build.cars, ...(build.builds || [])];
   const carClass = carClassOf(base);
   return carClass ? carClass.cars.slice() : [base];
+}
+
+/**
+ * ?roadversions: the rally / RX class a road version is in at its levels - when its BODY and
+ * ENGINE are within the class's range (the Series rule: BODY and an ENGINE range; SUSPENSION,
+ * DRIVETRAIN and QUALITY never gate), over its members' builds - or null (its road class).
+ * @param carId the roster id
+ * @param levels its levels
+ * @returns the class, or null
+ */
+export function buildClassAt(carId: string, levels: CarLevels): CarClass | null {
+  const base = String(carId).split('#')[0];
+  if (!isRoadVersion(base)) return null;
+  const carClass = CAR_CLASSES.find((each) => (each.builds || []).includes(base));
+  if (!carClass) return null;
+  const rows = [...carClass.cars.map((member) => stockLevels(member)),
+    ...(carClass.builds || []).map((member) => rallyLevels(member))]
+    .filter((row): row is CarLevels => !!row);
+  const inRange = (stat: 'body' | 'engine') => {
+    const values = rows.map((row) => row[stat]);
+    return levels[stat] >= Math.min(...values) && levels[stat] <= Math.max(...values);
+  };
+  return inRange('body') && inRange('engine') ? carClass : null;
+}
+
+// ?roadversions: the spec tag a road version's name takes in its rally / RX class
+const SPEC_TAG: Record<string, string> = {
+  'sixcento-kit': 'KIT CAR', 'sharade-gtti': 'GROUP A', 'adumb-r2': 'R2',
+  'pugoat-208r4': 'RALLY4', 'swiff-s1600': 'S1600', 'pumah-s1600': 'S1600',
+  'meggarn-maxi': 'MAXI', 'coupay-kit': 'KIT CAR', 'flabia-r5': 'R5',
+  'delta-integrale': 'GROUP A', 'lunchia-037': 'GROUP B', 'ordi-s1rx': 'RX',
+  'citrone-ds3rx': 'RX', 'volvoh-c30rx': 'RX', 'citrone-c2s16': 'S1600',
+  'larder-kalina': 'S1600', 'fyat-puntos16': 'S1600', 'volvoh-240folk': 'FOLKRACE',
+  'sarb-900folk': 'FOLKRACE', 'volvoh-740folk': 'FOLKRACE',
+};
+
+/**
+ * A car's name at its levels: ?roadversions - a road version in its rally class takes the spec
+ * tag ("Skode Flabia · R5 SPEC").
+ * @param row the car
+ * @param levels its levels (none: its stock)
+ * @returns the name
+ */
+export function carNameAt(row: RosterRow, levels: CarLevels | null): string {
+  const tag = SPEC_TAG[row.id];
+  return tag && levels && buildClassAt(row.id, levels) ? `${row.name} · ${tag} SPEC` : row.name;
 }
 
 /**
@@ -181,7 +273,9 @@ export function pickerType(row: RosterRow): string {
  * @returns the names
  */
 export function familyTypes(family: string): string[] {
-  return CAR_CLASSES.filter((carClass) => carClass.family === family).map(classLabel);
+  // (a class of builds alone - ?roadversions - lists no car at stock)
+  return CAR_CLASSES.filter((carClass) => carClass.family === family && carClass.cars.length > 0)
+    .map(classLabel);
 }
 
 // a band's sizes are never split over two lines ("1.5-" / "1.6 L"): a word joiner after each

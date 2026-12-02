@@ -226,8 +226,15 @@ levels (BODY 5 for the cage, ENGINE up to stock).
   version has no stripes or number. The Olsbugs RX Lite (a spaceframe) stays as it is.
 - AGREED (owner 12-01): no presets - a car changes only by your own upgrades; the class from the
   current levels (the Series rule: BODY and an ENGINE range), a car fitting more than one; the
-  road name with a spec tag at the rally levels; tyres only from the tyre shop. (Steps e-g, to
-  build.)
+  road name with a spec tag at the rally levels; tyres only from the tyre shop.
+- AS BUILT (steps e-g, 12-02): a road version is filed under its road class (by its road
+  figures: carclass.ts ROAD_CLASS_OF) and is a BUILD of its rally / RX class, which it joins when
+  its BODY and ENGINE are within the class's range over its members' builds (buildClassAt); VS AI
+  then deals that class, the road versions in it at their rally builds (their levels' mods, the
+  rally box, their looks), each named with its spec tag ("Skode Flabia · R5 SPEC": the garage, the
+  upgrade screen, the AI). A rally class of builds alone shows no car at stock. Tyres: the road
+  cars already fit the rally tyres (gravel, soft gravel, tarmac rally fit road cars), their stock
+  set the road one - nothing to change.
 - MEASURED (tools/scratch/_roadgaps.mjs, the road car at its rally levels against the rally car):
   power the same on all 20; top speed 13-72 % higher (the rally cars' short gearing); 0-100 within
   15 % except the Fabia +28 %, the DS3 +67 %, the C30 +53 % (4WD rally / RX cars, FWD road cars);

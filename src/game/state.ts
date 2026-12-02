@@ -38,6 +38,8 @@ export type GameCar = Car & DamageCar & DamageState & {
   _hwS?: number;   // its road distance last step (the hint for the next frame)
   _jokers?: number; _cutPen?: number; _prog?: number; _predT?: number;
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
+  // the levels it was launched at (?roadversions: its class by them - carclass.ts classMates)
+  levels?: CarLevels | null;
   // litres in the tank (game/fuel.ts), the mass multiplier without the fuel, s added at the
   // finish for a reset run dry
   fuelL?: number; _massMod0?: number; _fuelPen?: number;

@@ -73,12 +73,12 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'roadversions',
     added: '2026-12-01',
-    name: 'Rally / RX cars as their road cars, the rally spec by levels (steps a-c)',
+    name: 'Rally / RX cars as their road cars, the rally spec by levels; their class by levels',
     where: 'Test link + &roadversions=1&upgradelooks=1 and the batch 3 and 4 car switches: GARAGE',
     try: 'The Fabia, DS3, Puma, 037 are road cars in road colours (no flares, wings, stripes or '
       + 'numbers); TRY BODY 5 / 8, SUSPENSION 6, ENGINE 7 and the rally parts appear; drive one.',
     wrong: 'A race part at stock, one missing at its level, a car too slow or fast for its road '
-      + 'figures. (A rally class still deals road cars at stock: step e.)',
+      + 'figures; at its rally levels VS AI not its rally class (R5 SPEC names), or road cars.',
   },
   {
     id: 'upgradeprice',

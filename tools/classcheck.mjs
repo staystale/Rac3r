@@ -57,7 +57,7 @@ function findGaps() {
   for (const carClass of CAR_CLASSES) {
     const name = carClass.family + ' / ' + classLabel(carClass);
     if (!families.has(carClass.family)) problems.push(name + ': no such family');
-    if (!carClass.cars.length) problems.push(name + ': no cars');
+    if (!carClass.cars.length && !(carClass.builds || []).length) problems.push(name + ': no cars');
     for (const carId of carClass.cars) {
       if (!rosterIds.has(carId)) problems.push(name + ': ' + carId + ' is not in the roster');
       if (seen.has(carId)) problems.push(carId + ' in two classes: ' + seen.get(carId) + ', ' + name);
@@ -87,9 +87,13 @@ function describeClass(carClass, stats) {
   const tag = count === 1 ? ' (thin: one-make)' : count < THIN_BELOW ? ' (thin)' : '';
   const zeroSpread = zeros.length ? Math.min(...zeros) + '-' + Math.max(...zeros) + ' s ('
     + (Math.max(...zeros) - Math.min(...zeros)).toFixed(1) + ' s)' : '-';
-  const lines = [`${carClass.family} / ${classLabel(carClass)}: ${count} car${count > 1 ? 's' : ''}`
-    + `${tag}   kW/t ${Math.round(Math.min(...powers))}-${Math.round(Math.max(...powers))}`
-    + `   0-100 ${zeroSpread}`];
+  const kwts = count ? `${Math.round(Math.min(...powers))}-${Math.round(Math.max(...powers))}` : '-';
+  const lines = [`${carClass.family} / ${classLabel(carClass)}: ${count} car${count === 1 ? '' : 's'}`
+    + `${tag}   kW/t ${kwts}   0-100 ${zeroSpread}`];
+  // (?roadversions: the road versions that join at their rally levels - _roadgaps.mjs measures them)
+  const builds = (carClass.builds || []).map((carId) => ROSTER.find((row) => row.id === carId)?.name
+    ?? carId);
+  if (builds.length) lines.push(`    + at their rally levels: ${builds.join(', ')}`);
   for (const car of cars) {
     lines.push(`    ${car.name.padEnd(30)} ${String(Math.round(car.kwt)).padStart(4)} kW/t  `
       + `${String(car.zero ?? '-').padStart(5)} s  ${String(car.top ?? '-').padStart(4)} km/h`);

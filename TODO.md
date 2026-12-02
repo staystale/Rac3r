@@ -78,13 +78,10 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   opens at QUALITY 5+ and BODY 3+ (the car's current levels, TEST too), greyed with what it needs
   below (docs/specs/upgrades.md "Visible upgrades"); RIMS the same lower, QUALITY 3+ and BODY 2+
   (owner 12-02); a livery painted before a downgrade stays (owner 12-02). Phone test.
-- THE ROAD VERSIONS (owner 12-01, plan 3 approved): ?roadversions - steps a-c built (the 20 road
-  rows from the research, the engine rows, the race parts by level, the road paint, shape, tyres
-  and garage numbers; docs/specs/upgrades.md "Rally and RX cars are road cars plus levels").
-  To build: e (the class by the current levels; the AI in a rally class at the rally levels), f
-  (the road name's spec tag), g (rally tyres from the tyre shop). The gaps' rebalance built 12-02
-  (the rally gearbox, 4WD for three, the rally mass floor at the rally levels). Until e a rally
-  class's field is road cars at stock.
+- THE ROAD VERSIONS (owner 12-01, plan 3 approved): ?roadversions - all steps built (the 20 road
+  rows, the engine rows, the race parts by level, the rebalance at the rally levels 12-02, the class
+  by the current levels with the AI's rally builds, the spec tag; the tyres already fit;
+  docs/specs/upgrades.md "Rally and RX cars are road cars plus levels"). Phone test.
 - UPGRADE PRICES IN TEST (owner 12-01: start around £220, up to 10-20k, scaled by the car's
   real-world cost): ?upgradeprice - the upgrade screen's level line shows the price in gold,
   "LEVEL n · £X · FREE IN TEST" (docs/specs/upgrades.md "Prices"; upgradeprice.ts). Phone test.
