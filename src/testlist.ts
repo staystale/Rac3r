@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'aiupgrades',
+    added: '2026-12-02',
+    name: 'The AI race upgraded: each car its own random levels within the race spec',
+    where: 'Test link + &aiupgrades=1&upgradelooks=1: TEST MODE > a track > VS AI (AI UPGRADES '
+      + 'ON / OFF under AI CARS, only with AI on)',
+    try: 'Race with AI UPGRADES on and off: on, the field spreads out more (some quicker, some '
+      + 'tougher) and the upgraded cars show their parts; off, the AI as before.',
+    wrong: 'The toggle showing with no AI, a car far past its class (an engine swap), the AI '
+      + 'identical on and off, or the toggle not remembered.',
+  },
+  {
     id: 'rustgrade',
     added: '2026-12-01',
     name: 'Rust by QUALITY: 1 almost all rust, 2 heavy, 3 spots, 4 faded',

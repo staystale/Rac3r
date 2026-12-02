@@ -165,4 +165,8 @@ export const FIX = {
   // rally cars to be accurate for road"): each batch 3 / 4 rally or RX car is its road car, its
   // rally spec reached by levels, its race parts shown by them (roadversions.ts)
   roadversions: atLoad('roadversions'),
+  // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for
+  // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
+  // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
+  aiupgrades: atLoad('aiupgrades'),
 };

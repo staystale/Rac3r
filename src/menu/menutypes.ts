@@ -58,6 +58,7 @@ export interface SetupUi {
   dRow?: HTMLElement; dBtns?: HTMLButtonElement[]; dName?: HTMLElement;
   aRow?: HTMLElement; bCls?: HTMLButtonElement; bSame?: HTMLButtonElement;
   tRow?: HTMLElement; tLine?: HTMLElement;   // AI DRIVERS > and its line
+  uRow?: HTMLElement; bUpOn?: HTMLButtonElement; bUpOff?: HTMLButtonElement;   // ?aiupgrades
 }
 
 /** The setup screen's choices (menu/setup.ts showSetup). */
@@ -69,6 +70,7 @@ export interface SetupState {
   aiN: number;   // how many opponents VS AI picks
   diff: number;   // AI difficulty (an index into DIFF)
   aiCars: string;   // AI cars: 'class' or 'same'
+  aiUpgrades?: boolean;   // ?aiupgrades: the AI's cars upgraded (unset: on)
   rxRace: boolean;   // the RX race (joker level) rather than practice
   laps: number;
   finish?: string;   // the endless highway's finish code (highway/finish.ts)

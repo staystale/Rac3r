@@ -26,6 +26,7 @@ export interface Profile {
   // Story keeps its own)
   levels?: Record<string, Partial<CarLevels>>;
   aiCars?: string;   // setup: AI cars of the same model or the class
+  aiUpgrades?: boolean;   // setup (?aiupgrades): the AI's cars upgraded (unset: on)
   traffic?: number;   // setup: endless traffic density
   litter?: number;   // setup: endless roadside litter density
   hwFinish?: string;   // the endless road's finish (highway/finish.ts)

@@ -188,6 +188,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   refreshMinimap();   // the minimap's default follows the difficulty mode
   shared.race.on = !!opts.rx;
   shared.aiCarMode = opts.aiCars === 'class' ? 'class' : 'same';
+  shared.aiUpgrades = opts.aiUpgrades !== false;
   shared.aiTune = opts.aiTune || null;
   shared.raceLaps = Math.max(0, Math.min(10, (opts.laps ?? 0) | 0));
   shared.hwFinish = opts.finish ?? null;

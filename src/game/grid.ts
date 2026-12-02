@@ -25,6 +25,8 @@ import { rigExtents, type Tractor } from '../physics/trailer.ts';
 import { classMates } from '../carclass.ts';
 import { levelsOf, faultMods } from '../carlevels.ts';
 import { stockToughness } from '../carchassis.ts';
+import { aiBuildFor } from './aiupgrades.ts';
+import type { CarLevels } from '../carlevels.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
 // in different colours + numbers). Each is { car, drv }: a real car stepped by the same physics on
@@ -293,6 +295,20 @@ function placeStageCar(car: GameCar, pace: number, rel: number): 'home' | 'road'
   return 'road';
 }
 
+/**
+ * An AI car at its stock build (none when it races upgraded): QUALITY's faults and its toughness.
+ * @param car the AI car
+ * @param carId its roster id
+ * @param levels its race levels (?aiupgrades), or null at stock
+ */
+function stockBuild(car: GameCar, carId: string, levels: CarLevels | null) {
+  if (levels) return;
+  // the AI's random faults by QUALITY, as yours (their stock level: AI levels, step 5)
+  Object.assign(car.mods, faultMods(levelsOf(carId)));
+  // each AI car takes a hit by its own build (carchassis.ts; their stock levels)
+  car.mods.damageTaken = stockToughness(carId);
+}
+
 export function spawnAI(count: number = shared.aiCount) {
   game.ai = [];
   game.aiDone = [];
@@ -320,14 +336,13 @@ export function spawnAI(count: number = shared.aiCount) {
     const tune = shared.aiTune || tuneOf(shared.aiDiff);
     const drv = createAIDriver(LEVEL, aiTraits(shared.aiDiff, i, count, seed, tune)),
       slot = i < shared.gridSlot ? i : i + 1;
+    // (?aiupgrades: its own levels for this race, before its fuel - game/aiupgrades.ts)
+    const levels = aiBuildFor(car, ids[i], seed, i);
     // (filled for the race - game/fuel.ts)
     // (the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)
     fillForRace(car, startFuelLap(drv));
     car.mods.power *= drv.traits.power ?? 1;
-    // the AI's random faults by QUALITY, as yours (their stock level: AI levels, step 5)
-    Object.assign(car.mods, faultMods(levelsOf(ids[i])));
-    // each AI car takes a hit by its own build (carchassis.ts; their stock levels)
-    car.mods.damageTaken = stockToughness(ids[i]);
+    stockBuild(car, ids[i], levels);
     car._jokers = 0;
     car._prog = undefined;
     car._stageStart = undefined;

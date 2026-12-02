@@ -57,6 +57,16 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 2. BEING BUILT
 
+- THE AI'S UPGRADES (owner 12-02: "AI should have random upgrades applied for a race, within spec
+  for that race; same for test. In test, AI upgrades should be a toggleable switch in the pre-race
+  menu, and it only appears if AI is turned on"): ?aiupgrades (game/aiupgrades.ts) - each AI car
+  its own levels a race, seeded by the race: each stat its anchor + 0..2 (QUALITY 0..1), ENGINE no
+  past 8 (no engine swap); the anchor a road version's rally / RX build (?roadversions), else its
+  stock. Its mods (levelMods), QUALITY's faults and (?upgradelooks) its looks. TEST's setup: AI
+  UPGRADES ON / OFF under AI CARS, only with AI on, remembered (on by default). INTERIM, a question:
+  the series' bottom and top limits do not exist yet (docs/specs/upgrades.md "Series"; the class by
+  the current levels is ?roadversions' step e) - the window over each car's anchor stands in for
+  them. MEASURED: AIUPGRADES_NUMBERS
 - RUST BY QUALITY AND THE PAINT LOCK (owner 12-01): ?rustgrade (with ?upgradelooks) - QUALITY 1
   almost all rust, 2 heavy patches, 3 spots and a dent, 4 faded; ?paintlock - the garage's PAINT
   opens at QUALITY 5+ and BODY 3+ (the car's current levels, TEST too), greyed with what it needs
