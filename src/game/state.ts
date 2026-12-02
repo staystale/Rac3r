@@ -71,7 +71,6 @@ export type PlaceCar = (car: GameCar, x: number, y: number, heading: number) => 
 /** A launch's options (menu/setup.ts LAUNCH; window.__game.launch for the tools). */
 export interface LaunchOpts {
   ai?: number; diff?: number; aiCars?: string;   // opponents, their difficulty, their cars
-  aiUpgrades?: boolean;   // ?aiupgrades: TEST's AI UPGRADES (none: on)
   rx?: boolean; laps?: number;   // the RX race; laps (0 = practice)
   road?: string | null; traffic?: number; litter?: number;   // the endless highway
   scenery?: string | null;   // its scenery (?hwpick=1: highway/presets.ts HW_SCENERY)
@@ -208,7 +207,6 @@ export interface Shared {
   acc: number; last: number;   // the fixed-step accumulator; the last frame's time
   race: RxRace; stage: StageTimer; lapState: LapState;
   aiCount: number; aiDiff: number; aiCarMode: string; raceLaps: number; gridSlot: number;
-  aiUpgrades?: boolean;   // ?aiupgrades: TEST's AI UPGRADES (game/aiupgrades.ts)
   hwFinish?: string | null;   // the highway's finish code (highway/finish.ts)
   aiTune?: AiTune | null;   // the dials of this session's field
   trafficDensity: number;

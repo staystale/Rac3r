@@ -336,7 +336,8 @@ export function spawnAI(count: number = shared.aiCount) {
     const tune = shared.aiTune || tuneOf(shared.aiDiff);
     const drv = createAIDriver(LEVEL, aiTraits(shared.aiDiff, i, count, seed, tune)),
       slot = i < shared.gridSlot ? i : i + 1;
-    // (?aiupgrades: its own levels for this race, before its fuel - game/aiupgrades.ts)
+    // (?aiupgrades: its own levels when the race's event has a spec, before its fuel -
+    // game/aiupgrades.ts)
     const levels = aiBuildFor(car, ids[i], seed, i);
     // (filled for the race - game/fuel.ts)
     // (the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)

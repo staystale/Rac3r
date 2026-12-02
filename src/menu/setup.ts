@@ -21,7 +21,6 @@ import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
 import { addFinishRows } from './finishrow.ts';
 import { addGhostRow, ghostOnOf } from './ghostrow.ts';
 import { addPitRow, pitsOnOf } from './pitrow.ts';
-import { FIX } from '../core/fixes.ts';
 
 // WEATHER: follow the SEASON (its chances; it can change in the race) or a fixed sky
 const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
@@ -188,34 +187,6 @@ function addDifficultyRows(menu: Menu, panel: HTMLElement, state: SetupState) {
     saveProfile(menu.profile);
     state.paint();
   });
-  if (FIX.aiupgrades) addAiUpgradesRow(menu, panel, state);
-}
-
-/**
- * ?aiupgrades: the launch's AI UPGRADES choice (none without the switch).
- * @param state the setup state
- * @returns the option
- */
-const aiUpgradesOpt = (state: SetupState) => (FIX.aiupgrades
-  ? { aiUpgrades: state.aiUpgrades !== false } : {});
-
-/**
- * ?aiupgrades: the AI UPGRADES row - the AI's cars upgraded for the race or at stock; remembered.
- * @param menu the menu context
- * @param panel the setup pane
- * @param state the setup state (reads / writes aiUpgrades; fills ui)
- */
-function addAiUpgradesRow(menu: Menu, panel: HTMLElement, state: SetupState) {
-  state.aiUpgrades = menu.profile.aiUpgrades !== false;
-  state.ui.uRow = addElement(panel, 'div', '', 'row');
-  const pick = (isOn: boolean) => {
-    state.aiUpgrades = isOn;
-    menu.profile.aiUpgrades = isOn;
-    saveProfile(menu.profile);
-    state.paint();
-  };
-  state.ui.bUpOn = addButton(menu, state.ui.uRow, 'AI UPGRADES: ON', () => pick(true));
-  state.ui.bUpOff = addButton(menu, state.ui.uRow, 'AI UPGRADES: OFF', () => pick(false));
 }
 
 /**
@@ -235,11 +206,6 @@ function paintSetupOpponents(state: SetupState) {
   wid.aRow.style.display = state.opponents ? '' : 'none';
   wid.bCls.classList.toggle('on', state.aiCars === 'class');
   wid.bSame.classList.toggle('on', state.aiCars === 'same');
-  if (wid.uRow) {
-    wid.uRow.style.display = state.opponents ? '' : 'none';
-    wid.bUpOn.classList.toggle('on', state.aiUpgrades !== false);
-    wid.bUpOff.classList.toggle('on', state.aiUpgrades === false);
-  }
   if (wid.tRow) {
     wid.tRow.style.display = state.opponents ? '' : 'none';
     wid.tLine!.style.display = state.opponents ? '' : 'none';
@@ -395,7 +361,6 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
       { rx: state.rxRace, ai: state.opponents, diff: state.diff, road: state.road,
         scenery: state.scenery ?? null,
         aiCars: state.aiCars, aiTune: aiPanel(menu) ? state.aiTune || null : null,
-        ...aiUpgradesOpt(state),
         ...(state.weather ? { weather: state.weather } : {}),
         ...(state.time !== undefined ? { time: state.time } : {}),
         ...(level.endless ? { traffic: state.traffic, litter: state.litter,

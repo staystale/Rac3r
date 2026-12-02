@@ -58,23 +58,18 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 ## 2. BEING BUILT
 
 - THE AI'S UPGRADES (owner 12-02: "AI should have random upgrades applied for a race, within spec
-  for that race; same for test. In test, AI upgrades should be a toggleable switch in the pre-race
-  menu, and it only appears if AI is turned on"): ?aiupgrades (game/aiupgrades.ts) - each AI car
-  its own levels a race, seeded by the race: each stat its anchor + 0..2 (QUALITY 0..1), ENGINE no
-  past 8 (no engine swap); the anchor a road version's rally / RX build (?roadversions), else its
-  stock. Its mods (levelMods), QUALITY's faults and (?upgradelooks) its looks. TEST's setup: AI
-  UPGRADES ON / OFF under AI CARS, only with AI on, remembered (on by default). INTERIM, a question:
-  the series' bottom and top limits do not exist yet (docs/specs/upgrades.md "Series"; the class by
-  the current levels is ?roadversions' step e) - the window over each car's anchor stands in for
-  them. MEASURED: (tools/scratch/_aiupspread.mjs: 50 seeds x 19 cars) each stat +0 / +1 / +2 a
-  third each (QUALITY +0 / +1 half each), ENGINE +2 only where it stays under 9; power: Golf GTI x1.00-1.37
-  (median 1.17), 205 GTI 1.00-1.19, E46 M3 1.00-1.30 (its level 8 is its realistic peak, x1.3),
-  the F1 car none (its ENGINE 9 already). The field (tools/scratch/_aifieldup.mjs, aifieldcheck
-  with the levels, 6 AI, 3 laps, seeded, off -> on): Thruston Golf GTI (4 seeds) fastest lap 66.0 ->
-  64.7 s, the field's best laps spread 1.7 -> 2.1 s, contact 5.3 -> 11.1 s a race, big hits 0 -> 1;
-  Brands E46 M3 (4) 78.6 -> 75.8 s, spread 2.1 -> 2.8 s, contact 10.0 -> 15.7 s, big hits 2 -> 1;
-  Killder 205 GTI (3 / 2 seeds - stopped short, laptop memory) 123.3 -> 120.1 s, spread 6.7 -> 6.4 s,
-  contact 6.3 -> 5.2 s, big hits 0 -> 3.
+  for that race"; then, CHANGED 12-02: "let's not do the 0-2 steps above stock for now. Hold off and
+  make sure they only vary in known race events [events with a defined spec]; otherwise they are
+  stock"): ?aiupgrades (game/aiupgrades.ts) - an AI car's levels vary ONLY in a race whose event
+  has a defined spec (a series' limits): each limited stat drawn between the spec's bottom and top,
+  seeded by the race, the others at stock; its mods (levelMods), QUALITY's faults and (?upgradelooks)
+  its looks. No event has a spec yet (raceSpec: none), so today EVERY AI CAR IS STOCK EVERYWHERE.
+  WITH THE SERIES SPECS (docs/specs/upgrades.md "Series"; Story, ?roadversions' step e): the specs
+  themselves; TEST's AI UPGRADES ON / OFF toggle comes back (built in f6fc0805, taken out while test
+  races have no spec); the road versions' rally-class AI follow the same rule - stock unless their
+  event has a spec (not their rally anchor). The first build's interim window (anchor + 0-2) and its
+  numbers (f6fc0805, 92888ffe): the AI field quicker by 1.3-2.8 s a lap, its best laps 0.4-0.7 s
+  more spread, more contact on the circuits (5.3 -> 11.1, 10.0 -> 15.7 s a race).
 - RUST BY QUALITY AND THE PAINT LOCK (owner 12-01): ?rustgrade (with ?upgradelooks) - QUALITY 1
   almost all rust, 2 heavy patches, 3 spots and a dent, 4 faded; ?paintlock - the garage's PAINT
   opens at QUALITY 5+ and BODY 3+ (the car's current levels, TEST too), greyed with what it needs

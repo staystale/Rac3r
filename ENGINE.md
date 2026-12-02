@@ -726,10 +726,10 @@ stock measurement / gripLong); BODY's: TOUGHNESS out of 10 (DERIVED from damageT
 everyday shell taking a hit as measured scores 5, half the damage 10; its blue ten-cell bar), WEIGHT
 (x mass); QUALITY's FAULTS A RACE. A stat whose levels are not built shows greyed, COMING. TRY keeps the level in `profile.levels[carId]` (merged: every other stat's level kept), the launch passes them (`LaunchOpts.levels`) and
 `launchSession` (game/menuflow.ts) sets the five mods. The AI keep their stock (AI levels: step 5) -
-?aiupgrades: each AI car its own seeded levels a race (`game/aiupgrades.ts aiLevelsFor`: its anchor -
-a road version's rally build, else its stock - + 0..`AI_UP`, ENGINE no past `AI_ENGINE_TOP` 8), put on
-it in `game/grid.ts spawnAI` before its fuel (`aiBuildFor`: levelMods, faultMods, the looks); in TEST
-only with the setup's AI UPGRADES on (`shared.aiUpgrades`).
+?aiupgrades: an AI car's levels vary only in a race whose event has a spec (`game/aiupgrades.ts
+raceSpec`: none yet - every AI car stock): each stat the spec limits drawn between its bottom and
+top, seeded (`aiLevelsFor`), the others stock, put on it in `game/grid.ts spawnAI` before its fuel
+(`aiBuildFor`: levelMods, faultMods, the looks).
 ?upgradeprice (`upgradeprice.ts`): a step's price = `STEP` (£220 at level 2 x the same ratio
 each level to £15,000 at 10) x `STAT_SHARE` x the car's `priceTier` (by its class, carclass.ts;
 a race car's BODY x1); `upgradePrice` sums the steps from the fitted level (none at or below it),

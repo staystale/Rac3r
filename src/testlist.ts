@@ -23,13 +23,12 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'aiupgrades',
     added: '2026-12-02',
-    name: 'The AI race upgraded: each car its own random levels within the race spec',
-    where: 'Test link + &aiupgrades=1&upgradelooks=1: TEST MODE > a track > VS AI (AI UPGRADES '
-      + 'ON / OFF under AI CARS, only with AI on)',
-    try: 'Race with AI UPGRADES on and off: on, the field spreads out more (some quicker, some '
-      + 'tougher) and the upgraded cars show their parts; off, the AI as before.',
-    wrong: 'The toggle showing with no AI, a car far past its class (an engine swap), the AI '
-      + 'identical on and off, or the toggle not remembered.',
+    name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',
+    where: 'Test link + &aiupgrades=1&upgradelooks=1: TEST MODE > a track > VS AI',
+    try: 'Race VS AI: every AI car is at its stock (no upgraded parts on them, the pace as '
+      + 'without the switch), and the setup has no AI UPGRADES row.',
+    wrong: 'An AI car with upgraded parts or a different pace, or an AI UPGRADES row in the '
+      + 'setup.',
   },
   {
     id: 'hairpinfollow',

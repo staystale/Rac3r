@@ -1,5 +1,6 @@
-// _aifieldup.mjs - tools/aifieldcheck.mjs with ?aiupgrades' levels on each AI car (AIUP=1: game/
-// aiupgrades.ts aiLevelsFor by the run's seed, then levelMods and faultMods as the game's grid);
+// _aifieldup.mjs - tools/aifieldcheck.mjs with ?aiupgrades' levels on each AI car in an event with a
+// spec (AIUP='{"engine":[4,7]}' the spec: game/aiupgrades.ts aiLevelsFor by the run's seed, then
+// levelMods and faultMods as the game's grid);
 // prints each car's levels and its best lap. Same arguments as aifieldcheck.
 import { aiLevelsFor } from '../../src/game/aiupgrades.ts';
 import { levelMods, faultMods } from '../../src/carlevels.ts';
@@ -28,7 +29,7 @@ const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap 
 const field = [];
 for (let i = 0; i < N; i++) {
   const car = makeCar(carId); car.spec = { ...car.spec, id: carId + '#' + (i + 1) };
-  if (process.env.AIUP) { const lv = aiLevelsFor(carId, seed, i); if (lv) { Object.assign(car.mods, levelMods(carId, lv), faultMods(lv)); car._lv = Object.values(lv).join(''); } }
+  if (process.env.AIUP) { const lv = aiLevelsFor(carId, JSON.parse(process.env.AIUP), seed, i); if (lv) { Object.assign(car.mods, levelMods(carId, lv), faultMods(lv)); car._lv = Object.values(lv).join(''); } }
   // GRID=new: the 2026-10-05 main.ts gridPos (7 m per slot, columns +-3.2 m, counted back from the spawn); default = the old layout
   const NEW = process.env.GRID === 'new', lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8));
   const row = Math.floor(i / 2), side = NEW ? (i % 2 ? lat : -lat) : (i % 2 ? 3 : -3), bk = NEW ? i * 7 : row * 9 + (i % 2 ? 4.5 : 0);

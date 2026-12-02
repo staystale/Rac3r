@@ -1,54 +1,51 @@
 // game/aiupgrades.ts - THE AI'S UPGRADES (?aiupgrades; owner 12-02: "AI should have random upgrades
-// applied for a race, within spec for that race; same for test. In test, AI upgrades should be a
-// toggleable switch in the pre-race menu, and it only appears if AI is turned on"). Each AI car
-// gets its own levels for the race, drawn from the race's seed: each stat at its anchor plus 0 ..
-// AI_UP[stat] (a road version - roadversions.ts - anchored on its rally / RX build, the field it
-// races in; any other car on its stock), ENGINE never past AI_ENGINE_TOP (an engine swap is no
-// race's spec) unless the anchor is already there. The levels drive the car as yours do - its
-// mods (carlevels.ts levelMods: power, gearbox, grip, dampers, weight, toughness), QUALITY's
-// faults, and (?upgradelooks) the looks. A fixed-spec car (no levels) is as built.
-// INTERIM: the series' own bottom and top limits (docs/specs/upgrades.md "Series") do not exist
-// yet - until they do, a race's spec is each car's own anchor and this window above it.
+// applied for a race, within spec for that race", then "let's not do the 0-2 steps above stock for
+// now ... make sure they only vary in known race events [events with a defined spec]; otherwise
+// they are stock"). An AI car's levels vary ONLY in a race whose event has a defined spec (a
+// series' limits, docs/specs/upgrades.md "Series"): each stat the spec limits is drawn between its
+// bottom and top, seeded by the race; a stat it does not limit stays at the car's stock. The
+// levels drive the car as yours do - its mods (carlevels.ts levelMods: power, gearbox, grip,
+// dampers, weight, toughness), QUALITY's faults, and (?upgradelooks) the looks. Everywhere else -
+// TEST, any race with no spec, and a road version (roadversions.ts) in a rally class alike - the AI
+// are at their stock. NO EVENT HAS A SPEC YET (the series come with Story / ?roadversions' step e):
+// today every AI car is stock everywhere.
 import { FIX } from '../core/fixes.ts';
 import { lcg } from '../core/random.ts';
-import { faultMods, levelMods, rallyLevels, stockLevels, STAT_NAMES, LEVEL_MAX } from
+import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } from
   '../carlevels.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
-import { game, shared } from './state.ts';
 import type { GameCar } from './state.ts';
 
-// levels an AI car may be over its anchor, per stat (QUALITY a little: the field's builds are
-// sound, not all of them better finished)
-const AI_UP: Record<StatName, number> = { engine: 2, body: 2, suspension: 2, drivetrain: 2,
-  quality: 1 };
-// the highest ENGINE level a race's AI reaches by upgrades: 9 and 10 are an engine swap
-const AI_ENGINE_TOP = 8;
+/** An event's spec: the levels it allows, bottom and top, for the stats it limits. */
+export type EventSpec = Partial<Record<StatName, [number, number]>>;
 
 /**
- * Whether this race's AI cars run upgraded: always in a race, in TEST only with the setup's AI
- * UPGRADES on.
- * @returns true when they do
+ * The spec of this race's event, or null when it has none (no event has one yet: the series'
+ * limits are to come).
+ * @returns the spec, or null
  */
-export const aiUpgradesOn = (): boolean => FIX.aiupgrades
-  && (!game.testMode || shared.aiUpgrades !== false);
+export const raceSpec = (): EventSpec | null => null;
 
 /**
- * One AI car's levels for a race: its anchor (a road version's rally build, else its stock) plus
- * a seeded 0 .. AI_UP a stat.
+ * One AI car's levels for a race with a spec: each limited stat drawn between the spec's bottom
+ * and top, seeded; the others its stock.
  * @param carId the roster id (an AI's "id#n" too)
+ * @param spec the event's spec
  * @param seed the race's seed
  * @param index the car's place in the field
  * @returns the levels, or null for a fixed-spec car
  */
-export function aiLevelsFor(carId: string, seed: number, index: number): CarLevels | null {
-  const anchor = rallyLevels(carId) ?? stockLevels(carId);
-  if (!anchor) return null;
+export function aiLevelsFor(carId: string, spec: EventSpec, seed: number, index: number):
+  CarLevels | null {
+  const levels = stockLevels(carId);
+  if (!levels) return null;
   const rnd = lcg(((seed * 31 + (index + 1) * 977) >>> 0) || 1);
-  const levels = { ...anchor };
   for (const stat of STAT_NAMES) {
-    const top = stat === 'engine' ? Math.max(anchor.engine, AI_ENGINE_TOP) : LEVEL_MAX;
-    levels[stat] = Math.min(top, anchor[stat] + Math.floor(rnd() * (AI_UP[stat] + 1)));
+    const limits = spec[stat];
+    if (!limits) continue;
+    const low = Math.max(LEVEL_MIN, limits[0]), high = Math.min(LEVEL_MAX, limits[1]);
+    levels[stat] = low + Math.floor(rnd() * (high - low + 1));
   }
   return levels;
 }
@@ -67,16 +64,18 @@ function applyAiLevels(car: GameCar, carId: string, levels: CarLevels): void {
 }
 
 /**
- * An AI car's build for this race when its upgrades are on: its levels drawn and put on it.
+ * An AI car's build for this race: its levels drawn and put on it when the race's event has a
+ * spec (?aiupgrades); else none (its stock).
  * @param car the AI car
  * @param carId its roster id
  * @param seed the race's seed
  * @param index its place in the field
- * @returns the levels it races at, or null (upgrades off, or a fixed-spec car)
+ * @returns the levels it races at, or null (at stock)
  */
 export function aiBuildFor(car: GameCar, carId: string, seed: number, index: number):
   CarLevels | null {
-  const levels = aiUpgradesOn() ? aiLevelsFor(carId, seed, index) : null;
+  const spec = FIX.aiupgrades ? raceSpec() : null;
+  const levels = spec ? aiLevelsFor(carId, spec, seed, index) : null;
   if (levels) applyAiLevels(car, carId, levels);
   return levels;
 }
