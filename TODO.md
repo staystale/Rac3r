@@ -79,7 +79,7 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 - TEST LEVELS RESET (owner 12-01: "any cars upgraded in test mode should reset after every race
   back to their stock setting"): ?testreset - TRY's levels drive the next run and stay through its
   restarts; leaving the race or test drive puts every car in the test garage back to stock (owner
-  12-02). Asked: whether a RESTART resets too (kept, owner 12-01, until confirmed). Phone test.
+  12-02). A RESTART keeps the levels (owner 12-02, confirmed). Phone test.
 - RESETS ONLY ONTO ROAD DRIVEN (?resetdriven, ?resetfollow and its Monaco fix): PASSED 11-29 (owner
   on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
   (fourth batch)).
@@ -812,7 +812,8 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   (an engine-1 car 1.41: it falls 4.5 m off its slot at 90 km/h); out of place 0 / 0; bumps
   before the green 0 / 0, with traffic 0 / 0; in the 10 s after it bumps 4 -> 10 and with traffic
   0 -> 6 (the field meets the traffic at speed); in those 10 s engine 10 gained 1.5 places a
-  start off (stock -0.3), -0.2 on (stock -0.5).
+  start off (stock -0.3), -0.2 on (stock -0.5). A longer clear road after the green (to cut the
+  bumps with traffic) was offered; the owner 12-02: "leave highways as they are for now".
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 
