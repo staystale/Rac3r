@@ -78,6 +78,8 @@ function addBigPips(menu: Menu, parent: HTMLElement,
  * @returns the text
  */
 function gainText(now: StatRow, chosen: StatRow): string {
+  // (a worded row - DRIVE, GEARBOX: ?roadversions - gains its new word)
+  if (chosen.rank !== undefined && chosen.value !== now.value) return String(chosen.value);
   if (typeof now.value !== 'number' || typeof chosen.value !== 'number') return '';
   return rowText({ ...now, value: Math.abs(chosen.value - now.value) });
 }

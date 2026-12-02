@@ -249,7 +249,7 @@ const RALLY_4WD_CONVERSIONS = new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30
  * @param drivetrain its DRIVETRAIN level
  * @returns true with the rally box
  */
-function hasRallyBox(carId: string, drivetrain: number): boolean {
+export function hasRallyBox(carId: string, drivetrain: number): boolean {
   const rally = rallyLevels(carId), stock = stockLevels(carId);
   if (!rally || !stock) return false;
   return rally.drivetrain > stock.drivetrain && drivetrain >= rally.drivetrain;

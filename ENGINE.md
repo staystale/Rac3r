@@ -763,7 +763,9 @@ thrown strut, cached per part) take its colour.
 (`ROAD_CLASS_OF`) and as a build of its rally / RX class; `buildClassAt` (BODY and ENGINE within the
 class's range) and `classMates(carId, levels)` give the class your launched levels (`game.car.levels`)
 put you in; grid.ts `setAiMods` / `buildAiCar` run the road versions there at their rally builds;
-`carNameAt` adds the spec tag. tools/classcheck.mjs lists the builds.
+`carNameAt` adds the spec tag. tools/classcheck.mjs lists the builds. The garage's DRIVETRAIN rows for a road version
+read it at its levels (menu/statrows.ts `buildRows`: DRIVE and GEARBOX, worded rows with a `rank`
+so FWD -> 4WD and a sequential box count as gains).
 ?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
 drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
 next launch is stock. A restart keeps them (owner 12-01).

@@ -9,8 +9,10 @@ import { makeCar } from '../vehicle.ts';
 import { CAR_STATS } from '../carstats.ts';
 import {
   levelMods, levelsOf, peakPowerKw, stockLevels, STAT_NAMES, FAULTS_PER_RACE, LEVEL_MIN,
-  rallyBuildSpec, type CarLevels, type StatName } from '../carlevels.ts';
+  rallyBuildSpec, hasRallyBox, type CarLevels, type StatName,
+} from '../carlevels.ts';
 import { measureLaunch, type LaunchFigures } from '../carmeasure.ts';
+import { isRoadVersion } from '../roadversions.ts';
 import type { Menu } from '../menu.ts';
 
 /** One stat as the screens show it: its icon's file (null: none yet - an empty slot). */
@@ -43,6 +45,9 @@ export const STATS: StatInfo[] = [
 export interface StatRow {
   name: string; value: number | string | null; unit: string; decimals: number;
   isLowerBetter?: boolean; also?: string; isScore?: boolean;
+  // a worded row's order (higher better: 4WD over 2WD, a sequential box over a road one), so its
+  // change counts as a gain or a loss
+  rank?: number;
 }
 
 // TOUGHNESS out of 10, DERIVED from the damage a hit does (levelMods' damageTaken, carchassis.ts):
@@ -92,7 +97,8 @@ function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
   if (stat === 'drivetrain') {
     return [{ name: 'GEAR CHANGE', value: spec.shiftTime * mods.shiftTime, unit: 'S', decimals: 2,
       isLowerBetter: true }, { ...zeroTo100, also: 'ENGINE' },
-    { name: 'DRIVE', value: stock.drive ?? null, unit: '', decimals: 0 }];
+    ...(isRoadVersion(ctx.carId) ? buildRows(ctx) : [{ name: 'DRIVE', value: stock.drive ?? null,
+      unit: '', decimals: 0 }])];
   }
   if (stat === 'suspension') return suspensionRows(ctx, gripShare);
   if (stat === 'body') return bodyRows(ctx);
@@ -102,6 +108,24 @@ function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
       unit: '', decimals: 2, isLowerBetter: true }];
   }
   return [];
+}
+
+/**
+ * ?roadversions: a road version's DRIVE and GEARBOX at its levels - its rally build's 4WD (the
+ * conversions) and sequential box from its rally DRIVETRAIN level (carlevels.ts rallyBuildSpec).
+ * @param ctx the car and its levels
+ * @returns the rows
+ */
+function buildRows(ctx: RowCtx): StatRow[] {
+  const spec = makeCar(ctx.carId).spec;
+  const build = { gears: spec.gears, drive: spec.drive,
+    ...(ctx.levels ? rallyBuildSpec(ctx.carId, ctx.levels) : null) };
+  const isSequential = !!ctx.levels && hasRallyBox(ctx.carId, ctx.levels.drivetrain);
+  const isAwd = build.drive > 0.01 && build.drive < 0.99;
+  const drive = isAwd ? '4WD' : build.drive >= 0.99 ? 'FWD' : 'RWD';
+  return [{ name: 'DRIVE', value: drive, unit: '', decimals: 0, rank: isAwd ? 2 : 1 },
+    { name: 'GEARBOX', value: build.gears.length + '-SPEED' + (isSequential ? ' SEQ' : ''),
+      unit: '', decimals: 0, rank: isSequential ? 2 : 1 }];
 }
 
 /**
@@ -189,6 +213,8 @@ export function rowText(row: StatRow): string {
  * @returns 1 better, -1 worse, 0 the same or not comparable
  */
 export function rowTrend(row: StatRow, ref: StatRow): number {
+  // (a worded row with an order: its rank moved)
+  if (row.rank !== undefined && ref.rank !== undefined) return Math.sign(row.rank - ref.rank);
   if (typeof row.value !== 'number' || typeof ref.value !== 'number') return 0;
   const step = 0.5 * 10 ** -row.decimals;
   if (Math.abs(row.value - ref.value) < step) return 0;
