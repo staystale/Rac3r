@@ -4,7 +4,24 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (11-30 night)
+## Where we are (12-02 afternoon)
+
+- WEEKLY USAGE LIMIT hit 12-02 (resets Dec 5, 06:00 London): workers A, F, P stopped. Resume them by
+  SendMessage (A acca6bcac1927cc88, F a828a5441c1009e8e, P a6338582de379b9a4); max 2-3 at once.
+- Served round290 (foreman/round290; round289 on origin is a bad docs-only stack, ignore). Passed
+  and default 12-01/02: upgrades + faults, every stat on every car, pitpick, pittiming, aisight,
+  classes, gravelwear/spin, wallshoulder, upgradelooks, rustgrade, paintlock (rims Q3/B2, paint
+  Q5/B3), springcolours, upgradeprice (per-car real value, docs/specs/car-values.md), roadversions,
+  hairpinfollow (a), pitstuck, cooldownplain, car batches 3-5. Under test: liftfirst (passed, waits
+  for A's Monaco fix: +32% contacts there), testreset (all test cars reset on leaving; OPEN: does
+  RESTART reset too? recommended keep), rollspeed (highway rolling start at 90 km/h, green at a line;
+  after-green bumps 4/0 -> 10/6 with traffic: A offered a longer clear road), aiupgrades (inert until
+  event specs). Dropped: pitsafe, wornbrake held.
+- A's wA170 (liftfirst at Moanaco diagnosis) may still be running on the PC repo2; collect its logs
+  and tidy repo2 when resuming. PC repos otherwise at e82cac55.
+- Story design recorded in TODO (venues and names, flavours, auctions, new vs used, CAR NOT IN SPEC).
+
+## Where we were (11-30 night)
 
 - OWNER ASLEEP ~23:30 11-30: finish only planned jobs, stop, save questions for the morning. Max 2-3
   workers (owner). Link (tunnel restarted 11-30): in the session and the tunnel log (never in the repo).
