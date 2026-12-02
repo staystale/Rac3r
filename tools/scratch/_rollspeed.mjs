@@ -10,7 +10,7 @@
 // - AFTER: bumps in the first AFTER_S s, your place then (1 = leading).
 // After the green your car is on ?autopilot (the AI drives it).
 // [LEVEL=stock-car] [CAR=saloon-rwd] [CAR_LEVELS=engine=10,body=3 | stock] [AI=11] [SEED=1]
-// [AFTER_S=10] [CHECK_PORT] [RAC3R_QUERY]
+// [AFTER_S=10] [TRAFFIC=0] [CHECK_PORT] [RAC3R_QUERY]   (LEVEL=highway: by the road frames)
 //   node tools/scratch/_rollspeed.mjs
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { openPage, launchLevel, SETTLE_MS } from '../lib/determinism.mjs';
@@ -29,12 +29,14 @@ function tickRoll() {
   log.t += frameS;
   const cars = [{ car: game.car, slot: log.mySlot, me: true },
     ...game.ai.map((entry) => ({ car: entry.car, slot: entry.car._slot || 0, me: false }))];
-  const pole = game.poleCar || game.car, sub = log.sub, total = sub.totalDist;
-  const distOf = (car) => log.query(sub, car.x, car.y).trackDist;
+  const pole = game.poleCar || game.car, sub = log.sub, total = log.hw ? Infinity : sub.totalDist;
+  // (the highway: up the road by its road frame - highwayrace.ts hwSlot)
+  const distOf = (car) => (log.hw ? (car._hwf ? car._hwf.s : NaN)
+    : log.query(sub, car.x, car.y).trackDist);
   const poleD = distOf(pole);
   const offSlot = (one) => {
     let gap = distOf(one.car) - (poleD - log.backM(one.slot, log.step));
-    gap -= Math.round(gap / total) * total;
+    if (!log.hw) gap -= Math.round(gap / total) * total;
     return gap;
   };
   const speedOf = (car) => Math.hypot(car.vx, car.vy);
@@ -71,14 +73,15 @@ function tickRoll() {
     const bySlot = [...cars].sort((one, two) => one.slot - two.slot);
     const byTrack = [...cars].sort((one, two) => {
       let gap = distOf(two.car) - distOf(one.car);
-      gap -= Math.round(gap / total) * total;
+      if (!log.hw) gap -= Math.round(gap / total) * total;
       return gap;
     });
     log.outOfPlace = bySlot.filter((one, rank) => byTrack[rank] !== one).length;
     log.myRankGreen = byTrack.indexOf(cars[0]) + 1;
   }
   if (log.placeAfter == null && log.t - log.tGreen >= log.afterS) {
-    const byProg = [...cars].sort((one, two) => (two.car._prog ?? 0) - (one.car._prog ?? 0));
+    const byProg = [...cars].sort((one, two) => (log.hw ? distOf(two.car) - distOf(one.car)
+      : (two.car._prog ?? 0) - (one.car._prog ?? 0)));
     log.placeAfter = byProg.indexOf(cars[0]) + 1;
     log.done = true;
   }
@@ -104,14 +107,16 @@ try {
   });
   await page.evaluate((seed) => window.__rt.seed(seed), SEED);
   await page.evaluate(launchLevel, [LEVEL_ID, { car: CAR, ai: AI, diff: 2, aiCars: 'class',
-    traffic: 0, ...(LEVELS ? { levels: LEVELS } : {}), }]);
+    traffic: Number(process.env.TRAFFIC || 0), ...(LEVELS ? { levels: LEVELS } : {}), }]);
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(async (afterS) => {
     const world = await import('/src/world/state.ts'), wall = await import('/src/world/tyrewall.ts');
     const gridlen = await import('/src/game/gridlen.ts'), grid = await import('/src/game/grid.ts');
-    const shared = (await import('/src/game/state.ts')).shared;
-    window.__rs = { t: 0, sub: world.LEVEL.subtrack, query: wall.querySubtrack,
-      backM: gridlen.slotBackM, step: grid.GRID_STEP, mySlot: shared.gridSlot || 0,
+    const state = await import('/src/game/state.ts'), shared = state.shared;
+    const hwRace = world.LEVEL.endless ? await import('/src/highwayrace.ts') : null;
+    window.__rs = { t: 0, sub: world.LEVEL.subtrack, query: wall.querySubtrack, hw: !!hwRace,
+      backM: hwRace ? (slot) => hwRace.hwSlot(state.hwLevel(), slot).backM : gridlen.slotBackM,
+      step: grid.GRID_STEP, mySlot: shared.gridSlot || 0,
       hits: new Map(), bumpsBefore: 0, bumpsAfter: 0, myOff: 0, myOver: -Infinity, fieldOff: 0,
       tGreen: null, placeAfter: null, done: false, afterS };
   }, AFTER_S);
