@@ -801,6 +801,18 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   slows, so are braked), hairpin touches the same, contacts Dongington 319 -> 281, Moanaco 445 ->
   548. A 16-seed proof of both is next. DROPPED (measured no better): the longer gap into tight
   corners and the close follower's other line in a hairpin (touches 31 -> 31, 44 -> 46).
+  THE HIGHWAY'S ROLLING START (owner 12-02: "upgraded cars on rolling starts can be quicker than
+  their stock counterparts"; on the highway): the formation already held a speed - MEASURED
+  (tools/scratch/_rollspeed.mjs, 8 cars, traffic, seeds 1-3, your car engine 1 / stock / 10): at
+  the green (6 s, ~54 km/h) within 0.1 m/s and 1.2 m of each other, the gain all after it (engine
+  10: 5th -> 1st in 10 s). ?rollspeed BUILT (Worker A; owner's option c), under test: the pace
+  builds to 90 km/h and the green comes as the pole crosses a line 260 m up the road. MEASURED
+  (_rollspeed, highway, 8 cars, traffic, seeds 1-6 x your car engine 1 / stock / 10, off -> on):
+  the green 6.0 -> 15.8 s at 14.4 -> 25.2 m/s; speed spread at the green 0.13-0.17 -> 0.19 m/s
+  (an engine-1 car 1.41: it falls 4.5 m off its slot at 90 km/h); out of place 0 / 0; bumps
+  before the green 0 / 0, with traffic 0 / 0; in the 10 s after it bumps 4 -> 10 and with traffic
+  0 -> 6 (the field meets the traffic at speed); in those 10 s engine 10 gained 1.5 places a
+  start off (stock -0.3), -0.2 on (stock -0.5).
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 
