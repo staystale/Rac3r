@@ -211,11 +211,16 @@ is braked gently `COOL_BRAKE_OVER` above it; it still drives its line and avoids
 m/s per s down to `COOL_MS`.
 FOLLOWING (`ai/driverTraffic.ts`): with no way round, a car ahead caps the speed - `followCapOf`
 (arrive `gapF` behind it, 6.5 - 2.5 x aggression m, braking at 0.6 of the brakes x the ground's
-mu) and, on the gap picker's line, the BOXED cap (`gapStep`: 3 m behind it, braking at
+mu) and, on the gap picker's line, the BOXED cap (`hairpinFollow.ts boxedCap`: 3 m behind it, braking at
 `BOXED_BRAKE` 0.9 of the brakes x the ground's mu; the rain's wetness is in both mu). Any 0.3 m/s
 over the cap is a brake (`driverPedals.ts brakeFor`). ?hairpinfollow (`ai/hairpinFollow.ts
 planDecel`): the boxed cap brakes as the speed plan does - the plan's share (`line.ts planGrips`
-kBrake, 0.70 x the car's factors) x the line's mu at the car.
+kBrake, 0.70 x the car's factors) x the line's mu at the car. ?liftfirst (`ai/liftFirst.ts`):
+the car the lowest cap is held behind is kept (`CarsAcc.hold` -> `state.hold`: the gap past the
+one kept, its speed and slowing); while it binds, the car ahead is not braking (under 1 m/s/s) and
+the closing speed squared over twice the gap left is under `LIFT_DECEL` (1 m/s/s, about a lift's
+own), only the brake the plan alone asks for is used (`driverPedals.ts liftedBrake`) - a lift;
+the gap closing faster brakes as before.
 
 THE HIGHWAY RACERS AND ONCOMING TRAFFIC (the default since 11-15; `game/ai.ts roadCtx` gives the
 driver `DriveCtx.road` on the endless road). The driver reads the cars round it

@@ -172,4 +172,7 @@ export const FIX = {
   // following into a hairpin: the boxed follow cap brakes as the speed plan does (the plan's 0.70
   // x the car's factors x the line's grip, not 0.9) - ai/hairpinFollow.ts
   hairpinfollow: atLoad('hairpinfollow'),
+  // held up behind a slower car and closing on it slowly, an AI lifts first and brakes only if
+  // the gap keeps closing (ai/liftFirst.ts)
+  liftfirst: atLoad('liftfirst'),
 };

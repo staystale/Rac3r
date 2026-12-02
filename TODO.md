@@ -876,9 +876,12 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   (Worker A), under test - the boxed follow cap brakes at the plan's 0.70, not 0.9 (the rain was
   already in its grip). MEASURED (tools/scratch/_followdiag.mjs, 20 cars, 180 s, rain seeds 1-4 +
   dry 1-2, off -> on): Dongington hairpin touches 31 -> 23, contacts 319 -> 271, the same pace;
-  Moanaco touches 44 -> 32, contacts 445 -> 410, ~3 % less distance. DROPPED (owner 12-02, measured
-  no better): ?liftfirst (brake lights in traffic -1 point; most are behind a car braking harder
-  than a lift slows, so must be braked; Moanaco contacts 445 -> 548); the longer gap into tight
+  Moanaco touches 44 -> 32, contacts 445 -> 410, ~3 % less distance. ?liftfirst BUILT (Worker A),
+  KEPT for the owner to feel (owner 12-02: "You lift off before braking"), under test: held up and
+  closing slowly on a car not braking, lift first, brake only if the gap keeps closing. MEASURED
+  (same runs): brake lights in traffic -1 point (most are behind a car braking harder than a lift
+  slows, so are braked), hairpin touches the same, contacts Dongington 319 -> 281, Moanaco 445 ->
+  548. A 16-seed proof of both is next. DROPPED (measured no better): the longer gap into tight
   corners and the close follower's other line in a hairpin (touches 31 -> 31, 44 -> 46).
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)

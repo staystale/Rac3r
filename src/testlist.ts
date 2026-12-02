@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'liftfirst',
+    added: '2026-12-02',
+    name: 'AI held up behind a slower car lift first, brake only if still closing',
+    where: 'Test link + &liftfirst=1: a race VS AI at Dongington, wet and dry; sit in the pack',
+    try: 'Watch the brake lights of cars stuck behind slower ones: fewer flickers, the same gaps.',
+    wrong: 'Cars running into the car ahead, gaps opening wide, or more brake lights than before.',
+  },
+  {
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI race upgraded: each car its own random levels within the race spec',

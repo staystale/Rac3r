@@ -10,6 +10,9 @@ import { GRAVITY } from "../cars.ts";
 import { carGrip, planGrips } from "./line.ts";
 import type { AiCar } from "./types.ts";
 import type { Drv } from "./driverCtx.ts";
+import { FIX } from "../core/fixes.ts";
+import { matchSpeed } from "./dodge.ts";
+import { holdBehind } from "./liftFirst.ts";
 
 /**
  * The m/s/s the boxed follow cap counts on braking at, as the speed plan brakes.
@@ -21,4 +24,32 @@ import type { Drv } from "./driverCtx.ts";
 export function planDecel(drv: Drv, car: AiCar, nearIdx: number): number {
   const { kBrake } = planGrips(car.spec, drv.traits.kBrake, drv.traits.paceK ?? 1);
   return kBrake * (drv.state.path.pts[nearIdx].mu || 1) * carGrip(car.spec).brakeG * GRAVITY;
+}
+
+// boxed in: the share of full braking planned without ?hairpinfollow (late: going round is tried
+// first, braking only once it must - owner 11-04: "avoid it not just brake... it should brake too
+// if it needs to"), and the m kept behind the car
+const BOXED_BRAKE = 0.9, BOXED_GAP_M = 3;
+
+/**
+ * The BOXED follow cap (driverTraffic.ts gapStep): arrive BOXED_GAP_M behind the car on my line at
+ * its speed, and match it as it slows (ai/dodge.ts matchSpeed). MEASURED (pacesuite): a pack
+ * abreast at 185 km/h kept its foot down to 9 m from 90 km/h traffic, wrecks.
+ * @param drv the driver
+ * @param car my car
+ * @param block the car on my line: its gap (m), m/s and slowing (m/s/s)
+ * @param nearIdx my point on my path
+ * @returns the cap (m/s) and, for ?liftfirst, the car held behind
+ */
+export function boxedCap(drv: Drv, car: AiCar, block: { gap: number; v: number; dec?: number },
+  nearIdx: number) {
+  const decel = FIX.hairpinfollow ? planDecel(drv, car, nearIdx)
+    : BOXED_BRAKE * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
+  let cap = Math.sqrt(Math.max(0, block.v) ** 2
+    + 2 * decel * Math.max(0, block.gap - BOXED_GAP_M));
+  if (block.dec) {
+    cap = Math.min(cap, matchSpeed(Math.max(0, block.v), block.dec, decel,
+      block.gap - BOXED_GAP_M));
+  }
+  return { cap, hold: holdBehind(block.gap - BOXED_GAP_M, block.v, block.dec) };
 }

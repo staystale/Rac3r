@@ -16,8 +16,8 @@ import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
 import { carsInView } from "./sight.ts";
-import { planDecel } from "./hairpinFollow.ts";
-import { FIX } from "../core/fixes.ts";
+import { boxedCap } from "./hairpinFollow.ts";
+import { holdBehind, type FollowHold } from "./liftFirst.ts";
 import { capRoom, withinCap } from "./driverOncoming.ts";
 import type { SeenCar } from "./gapPick.ts";
 
@@ -135,8 +135,8 @@ export function followAhead(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, o
   if (cands.length && fwd > 3) goRound(drv, acc, env, { side: cands[0], fwd, vAlong, wide });
   if (!cands.length || (fwd < gapF && Math.abs(otherLat - myLat) < 1.6)) {
     const cap = followCapOf(drv, env, fwd, vAlong, closeIdx);
-    whyFor(acc, cap, heldWhy(cands.length, onRoad.length));
-    acc.followCap = Math.min(acc.followCap, cap);
+    capFor(acc, cap, heldWhy(cands.length, onRoad.length),
+      holdBehind(fwd - gapF, vAlong, env.dec));
   }
 }
 
@@ -180,9 +180,10 @@ function goRound(drv: Drv, acc: CarsAcc, env: CarsEnv, way: { side: number; fwd:
  * @param acc the cars' read so far
  * @param cap m/s
  * @param why the reason
+ * @param hold the car held behind (?liftfirst: ai/liftFirst.ts), if a car ahead set it
  */
-function whyFor(acc: CarsAcc, cap: number, why: string) {
-  if (cap < acc.followCap) acc.why = why;
+function whyFor(acc: CarsAcc, cap: number, why: string, hold?: FollowHold) {
+  if (cap < acc.followCap) { acc.why = why; acc.hold = hold; }
 }
 
 /**
@@ -190,9 +191,10 @@ function whyFor(acc: CarsAcc, cap: number, why: string) {
  * @param acc the cars' read so far
  * @param cap m/s
  * @param why the reason
+ * @param hold the car held behind, if a car ahead set it
  */
-function capFor(acc: CarsAcc, cap: number, why: string) {
-  whyFor(acc, cap, why);
+function capFor(acc: CarsAcc, cap: number, why: string, hold?: FollowHold) {
+  whyFor(acc, cap, why, hold);
   acc.followCap = Math.min(acc.followCap, cap);
 }
 
@@ -394,10 +396,6 @@ function sizedEnv(env: CarsEnv, car: AiCar, other: AiCar, pathH: number): CarsEn
 // s of travel a driver reads the cars ahead in, skill 0 / skill 1 (the highway driver's;
 // at 240 km/h against 90 km/h traffic 0.8 .. 2.1 s hit it in 17-19 of 45 weavecheck scenarios)
 const GAP_LOOK_WEAK = 2.6, GAP_LOOK_TOP = 3.8;
-// boxed in: the share of full braking planned (late: going round is tried first, braking only
-// once it must - owner 11-04: "avoid it not just brake... it should brake too if it needs to"),
-// and the m kept behind the car (?hairpinfollow: as the speed plan brakes - ai/hairpinFollow.ts)
-const BOXED_BRAKE = 0.9, BOXED_GAP_M = 3;
 // m beside my line a crawling car counts as in my way
 const MARGIN_WAY = 1;
 
@@ -723,21 +721,13 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
   // MEASURED, tools/scratch/_ploughtrace.mjs, a 20-car start at Brands: 13 of 21 hard hits by a
   // car that had picked its way round 1-3 m across and kept wanting 80-116 km/h)
   roundIt(acc, seen, { line, myLat, half, len, speed });
-  // BOXED IN: a car still on the best line - brake to arrive behind it at its speed (MEASURED
-  // pacesuite: a pack abreast at 185 km/h kept its foot down to 9 m from 90 km/h traffic, wrecks)
+  // BOXED IN: a car still on the best line - arrive behind it at its speed (ai/hairpinFollow.ts)
   const block = blockOn(seen, line, half, len);
   // (the boxed trace, read only - tools/scratch/_boxed.mjs sets __AI_WHY)
   traceBoxed(state, seen, { ...pick, line, myLat }, block);
   if (block && !block.side) {
-    const decel = FIX.hairpinfollow ? planDecel(drv, car, mine.nearIdx)
-      : BOXED_BRAKE * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
-    capFor(acc, Math.sqrt(Math.max(0, block.v) ** 2
-      + 2 * decel * Math.max(0, block.gap - BOXED_GAP_M)), 'boxed');
-    // and as it slows (ai/dodge.ts matchSpeed)
-    if (block.dec) {
-      capFor(acc, matchSpeed(Math.max(0, block.v), block.dec, decel, block.gap - BOXED_GAP_M),
-        'boxed');
-    }
+    const boxed = boxedCap(drv, car, block, mine.nearIdx);
+    capFor(acc, boxed.cap, 'boxed', boxed.hold);
   }
   if (Math.abs(lineOff + line) > latLim) {
     state.wide = Math.max(room, reach);

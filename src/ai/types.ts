@@ -289,6 +289,8 @@ export interface CarsAcc {
   // why the lowest follow cap was set (the owner's 11-21 "why held" trace, tools/scratch/
   // _whyheld.mjs: read only)
   why?: string;
+  // the car ahead the lowest follow cap is held behind (?liftfirst: ai/liftFirst.ts)
+  hold?: import('./liftFirst.ts').FollowHold;
 }
 export interface CarsEnv {
   car: AiCar; path: Path<DrivePoint>; nearIdx: number; idx: (pos: number) => number;
@@ -351,6 +353,8 @@ export interface CircuitState extends DriveOutState {
   footK?: number;   // the share of the throttle the driver's foot gives (ai/driverFoot.ts)
   atk: Attack | null;
   atkCorner: number;
+  // the car ahead the follow cap holds me behind, when it alone set it (?liftfirst)
+  hold?: import('./liftFirst.ts').FollowHold | null;
   hbCorner: number;
   hbUntil: number;
   cover: CoverMove | null;

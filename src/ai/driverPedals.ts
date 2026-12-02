@@ -9,6 +9,8 @@ import { exitThrottle } from "./exitthrottle.ts";
 import { oneFoot } from "./onefoot.ts";
 import { spinSteer } from "./driverSlide.ts";
 import { stepWalled } from "./wallMoves.ts";
+import { liftOnly } from "./liftFirst.ts";
+import { FIX } from "../core/fixes.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 // throttle kept through a front slide on loose ground (off road, dirt, gravel)
@@ -153,6 +155,25 @@ export function pedals(drv: Drv, speed: number, targetSpeed: number, thrForce: b
   return { throttle, brake };
 }
 
+/**
+ * ?liftfirst: closing slowly on the car the cap holds me behind - a lift, not the brake; the
+ * brake my own plan asks for stays (ai/liftFirst.ts). Only while the car's cap binds (capBinds).
+ * @param drv the driver (state.hold, state.vPlan)
+ * @param speed m/s
+ * @param brake the brake for the car, 0..1
+ * @param thrForce the throttle is forced
+ * @param slide the slip feel
+ * @param looseUnder a sliding front off the planned ground
+ * @returns the brake, 0..1
+ */
+function liftedBrake(drv: Drv, speed: number, brake: number, thrForce: boolean, slide: Slide,
+    looseUnder: boolean): number {
+  const { state } = drv;
+  if (!FIX.liftfirst || !state.capBinds || !liftOnly(state.hold, speed)) return brake;
+  return Math.min(brake, pedals(drv, speed, state.vPlan ?? Infinity, thrForce, slide,
+    looseUnder).brake);
+}
+
 /** SPEED, throttle, brake and the handbrake turn: the controls the driver returns. */
 export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, dt: number, prof: ReturnType<typeof profileOf>,
@@ -196,6 +217,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   }
   let { throttle, brake } = pedals(drv, speed, targetSpeed, thrForce, slide, looseUnder,
     followCap <= targetSpeed + 0.01);
+  brake = liftedBrake(drv, speed, brake, thrForce, slide, looseUnder);
   // (one foot - the brake wins, the throttle waits - ai/onefoot.ts)
   ({ throttle, brake } = oneFoot(state, { throttle, brake }, speed, targetSpeed));
   // the foot feathers the wheelspin (by skill; held near the peak on grippy ground)
