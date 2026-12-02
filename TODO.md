@@ -66,7 +66,15 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   UPGRADES ON / OFF under AI CARS, only with AI on, remembered (on by default). INTERIM, a question:
   the series' bottom and top limits do not exist yet (docs/specs/upgrades.md "Series"; the class by
   the current levels is ?roadversions' step e) - the window over each car's anchor stands in for
-  them. MEASURED: AIUPGRADES_NUMBERS
+  them. MEASURED: (tools/scratch/_aiupspread.mjs: 50 seeds x 19 cars) each stat +0 / +1 / +2 a
+  third each (QUALITY +0 / +1 half each), ENGINE +2 only where it stays under 9; power: Golf GTI x1.00-1.37
+  (median 1.17), 205 GTI 1.00-1.19, E46 M3 1.00-1.30 (its level 8 is its realistic peak, x1.3),
+  the F1 car none (its ENGINE 9 already). The field (tools/scratch/_aifieldup.mjs, aifieldcheck
+  with the levels, 6 AI, 3 laps, seeded, off -> on): Thruston Golf GTI (4 seeds) fastest lap 66.0 ->
+  64.7 s, the field's best laps spread 1.7 -> 2.1 s, contact 5.3 -> 11.1 s a race, big hits 0 -> 1;
+  Brands E46 M3 (4) 78.6 -> 75.8 s, spread 2.1 -> 2.8 s, contact 10.0 -> 15.7 s, big hits 2 -> 1;
+  Killder 205 GTI (3 / 2 seeds - stopped short, laptop memory) 123.3 -> 120.1 s, spread 6.7 -> 6.4 s,
+  contact 6.3 -> 5.2 s, big hits 0 -> 3.
 - RUST BY QUALITY AND THE PAINT LOCK (owner 12-01): ?rustgrade (with ?upgradelooks) - QUALITY 1
   almost all rust, 2 heavy patches, 3 spots and a dent, 4 faded; ?paintlock - the garage's PAINT
   opens at QUALITY 5+ and BODY 3+ (the car's current levels, TEST too), greyed with what it needs
