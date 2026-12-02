@@ -144,8 +144,9 @@ export const FIX = {
   // block the view), after its reaction time; no field-wide side round a crash (ai/sight.ts)
   aisight: atLoad('aisight'),
   // ?testreset (owner 12-01: "any cars upgraded in test mode should reset after every race back to
-  // their stock setting"): TRY's levels drive the next run, then the car's saved levels go back to
-  // stock when you leave that race or test drive; a restart keeps them (menuflow.ts resetTried)
+  // their stock setting"; 12-02: "everything in the test garage resets"): TRY's levels drive the
+  // next run, then every car's saved levels go back to stock when you leave the race or drive;
+  // a restart keeps them (menuflow.ts resetTried)
   testreset: atLoad('testreset'),
   // ?upgradeprice (owner 12-01: "price should start around £220 and can go up to like 10-20k ...
   // cheaper cars have cheaper parts and upgrades, but expensive or modded cars cost even more"):

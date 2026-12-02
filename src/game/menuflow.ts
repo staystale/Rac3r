@@ -243,18 +243,19 @@ export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   launchSession(carId, opts);
 }
 
-// ?testreset: the car this session's run is on TRY's levels with (null: none, or switch off)
-let triedOn: string | null = null;
+// ?testreset: this session is a test race or drive (its end resets the test garage's levels)
+let isTestRun = false;
 /**
- * ?testreset: the run on TRY's levels has ended (the exit to the menu, from the pause or the
- * results), so the car's saved levels go back to stock for its next launch. A restart keeps them
- * (owner 12-01: resetting on a restart "would be annoying").
+ * ?testreset: the test race or drive has ended (the exit to the menu, from the pause or the
+ * results), so every car in the test garage goes back to its stock levels (owner 12-02: "after
+ * every race, everything in the test garage resets back to its stock level"), not just the one
+ * raced. A restart keeps them (owner 12-01: resetting on a restart "would be annoying").
  */
 function resetTried() {
-  const carId = triedOn, profile = shared.menu?.profile;
-  triedOn = null;
-  if (!carId || !profile) return;
-  if (profile.levels) delete profile.levels[carId];
+  const profile = shared.menu?.profile, wasTestRun = isTestRun;
+  isTestRun = false;
+  if (!wasTestRun || !profile || !profile.levels) return;
+  profile.levels = {};
   saveProfile(profile);
 }
 /**
@@ -285,8 +286,7 @@ function launchSession(carId: string, opts: LaunchOpts) {
     game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
   }
   // (?testreset: this run is on TRY's levels; they go back to stock when it ends)
-  triedOn = FIX.testreset && game.testMode && opts.levels && Object.keys(opts.levels).length
-    ? carId : null;
+  isTestRun = FIX.testreset && game.testMode;
   loadTyreWear(game.car);   // this car's set, as worn as it was
   doRestart();
   const guideSetting = shared.settings.guide;

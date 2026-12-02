@@ -97,7 +97,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   car in the race, the menu's camera car and the garage lift. Phone test.
 - TEST LEVELS RESET (owner 12-01: "any cars upgraded in test mode should reset after every race
   back to their stock setting"): ?testreset - TRY's levels drive the next run and stay through its
-  restarts; leaving the race or test drive puts the car's saved levels back to stock. Phone test.
+  restarts; leaving the race or test drive puts every car in the test garage back to stock (owner
+  12-02). Asked: whether a RESTART resets too (kept, owner 12-01, until confirmed). Phone test.
 - THE COOL-DOWN LAP, PLAIN (owner 11-30: "AI on the celebration lap do some strange things. They
   should just follow their normal behaviour, just slower"): ?cooldownplain - a finished AI car is
   its normal driver under a speed cap easing to ~72 km/h, not held to a 0.35 throttle.

@@ -1,5 +1,6 @@
 // _testresetcheck.mjs (scratch) - ?testreset through the real menus: TRY ENGINE 8 on the Saxo,
-// LAUNCH, read the car's power, RESTART (kept), then MAIN MENU from the pause (stock again), with a
+// LAUNCH, read the car's power, RESTART (kept), then MAIN MENU from the pause (every car - the M3's
+// BODY 5 too - stock again), with a
 // photo of each step at 844x390 and 390x844. SWITCH=0 runs the same with the switch off.
 //   CHECK_PORT=<port> node tools/scratch/_testresetcheck.mjs <outdir>
 import { mkdirSync } from 'node:fs';
@@ -26,7 +27,8 @@ async function runSize(width, height) {
     try {
       const key = 'carsim.profile.v1', saved = JSON.parse(localStorage.getItem(key) || '{}');
       saved.active = carId;
-      saved.levels = {};
+      // (another car upgraded too: leaving clears every car's levels)
+      saved.levels = { 'em3-e46': { body: 5 } };
       localStorage.setItem(key, JSON.stringify(saved));
     } catch { /* no storage */ }
   }, CAR);
@@ -40,14 +42,13 @@ async function runSize(width, height) {
     await page.waitForTimeout(SETTLE_MS);
     await page.screenshot({ path: `${OUT}/${name}-${width}x${height}.png` });
   };
-  const state = (step) => page.evaluate(([label, carId]) => {
+  const state = (step) => page.evaluate((label) => {
     const game = window.__game;
     const stored = JSON.parse(localStorage.getItem('carsim.profile.v1') || '{}');
     return `${label}: mode ${game.mode}, car ${game.car.spec.id}, power x`
-      + `${Number(game.car.mods.power).toFixed(3)}, saved ${JSON.stringify((stored.levels
-        || {})[carId] || null)}, menu ${JSON.stringify((game.menu.profile.levels || {})[carId]
-        || null)}`;
-  }, [step, CAR]);
+      + `${Number(game.car.mods.power).toFixed(3)}, saved ${JSON.stringify(stored.levels || {})}`
+      + `, menu ${JSON.stringify(game.menu.profile.levels || {})}`;
+  }, step);
   const query = SWITCH ? '&testreset=1' : '';
   await gotoGame(page, server.url + '/?touch=1&menu=1&guide=0&rules=0' + query);
   await page.waitForFunction(() => window.__game.mode === 'menu', null, { polling: 250 });

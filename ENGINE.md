@@ -766,9 +766,9 @@ put you in; grid.ts `setAiMods` / `buildAiCar` run the road versions there at th
 `carNameAt` adds the spec tag. tools/classcheck.mjs lists the builds. The garage's DRIVETRAIN rows for a road version
 read it at its levels (menu/statrows.ts `buildRows`: DRIVE and GEARBOX, worded rows with a `rank`
 so FWD -> 4WD and a sequential box count as gains).
-?testreset (`resetTried`): a launch on saved levels notes the car; leaving that race or test
-drive (`enterMenu`, from the pause or the results) deletes its `profile.levels` entry, so the
-next launch is stock. A restart keeps them (owner 12-01).
+?testreset (`resetTried`): a test launch is noted; leaving that race or test drive (`enterMenu`,
+from the pause or the results) clears `profile.levels` for every car (owner 12-02), so the next
+launch of any car is stock. A restart keeps them (owner 12-01).
 `LEVELS=engine:7,drivetrain:6 node tools/carstats.mjs <ids>` measures cars at levels. The garage's top speed and 0-100 for a car away from its stock levels are measured by driving it (`carmeasure.ts` `measureLaunch`, the steps carstats uses, a generator run a slice at a time between frames - menu/upgrades.ts `levelFigures`, cached per car and levels; menu/statrows.ts).
 
 SUSPENSION and BODY (`carchassis.ts` `chassisMods`, folded into `levelMods`): SUSPENSION -> `mods.gripLat`
