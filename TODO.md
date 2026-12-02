@@ -732,7 +732,18 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     community selling forums in real life, and dealerships etc."): a DEALERSHIP (new cars, the new
     price), FLOGGER (general used, swiped), a MOTORSPORT CLASSIFIEDS forum (race-prepped / upgraded
     cars at their spec, with the sellers' write-ups), and maybe an AUCTION - each in the game's
-    parody naming, the names to pick with the owner. Recorded only; not built.
+    parody naming. Recorded only; not built.
+  - THE PLACES' NAMES (owner 12-02): BRAND DEALERS - FJORD MAIN STEALER, VAXHAUL CENTRE, PUGOAT
+    SHOWROOM, CITRONE STEALERSHIP; DEALER GROUPS - ARNOLD CLUNK, EVENS HALFSHORE, MOTOR POINTLESS,
+    SCAR GIANT; MARKETPLACES - FLOGGER (the swipe app), PISSTONHEADS, PINKCAR, RACECARS INDIRECT,
+    CAR & CLAPPED, AUTO TRAITOR, FACEPLANT MARKETPLACE, SCUMTREE; CHEAPER DEALERS - ARTHUR DALLY
+    MOTORS, HONEST RON'S CAR SALES, DODGY DAVE'S DISCOUNT MOTORS, CASH 4 CLUNKERS, PINCH; RESALE -
+    COPOUT (salvage), BODGE CAR AUCTIONS, WE BUY ANY BANGER. Recorded only; not built.
+  - AUCTIONS (owner 12-02): run simply in the background once you list a car - a reserve price, or
+    no reserve; chance decides whether it sells and how far over the reserve. Recorded only.
+  - EACH PLACE ITS OWN FLAVOUR (owner 12-02), spread and balanced: some lie a bit about condition
+    or spec, some are pricey but honest, some now and then turn up a gem, some sell only high
+    quality at a premium - a nice variety to pick from. Recorded only.
   - FIELD TOUGHNESS: NOT shown before entry. Set MOSTLY BY THE DIFFICULTY picked; a SLIGHT tilt by
     Story progress steps (a little easier early, a little harder later - only a little).
   - THE LEAN IS RANDOM EACH TIME, as the AI fields are now (cars, levels, grid differ; a restart
