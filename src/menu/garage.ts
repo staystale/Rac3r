@@ -103,19 +103,21 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
 }
 
 /**
- * The garage's PAINT button: greyed with what it needs while the car's levels are under the
- * paint lock's (?paintlock; menu/paintlock.ts), open once they are reached.
+ * The garage's PAINT (or RIMS) button: greyed with what it needs while the car's levels are under
+ * its lock's (?paintlock; menu/paintlock.ts), open once they are reached.
  * @param menu the menu context
  * @param buttonRow the garage's row of buttons
+ * @param isRims the RIMS button (its lower lock) instead of PAINT
  * @returns shows the lock for the car being viewed
  */
-function addPaintButton(menu: Menu, buttonRow: HTMLElement): () => void {
-  const button = addButton(menu, buttonRow, 'PAINT', () => showPaintShop(menu));
+function addPaintButton(menu: Menu, buttonRow: HTMLElement, isRims = false): () => void {
+  const label = isRims ? 'RIMS' : 'PAINT';
+  const button = addButton(menu, buttonRow, label, () => showPaintShop(menu, isRims));
   return () => {
     const carId = garageCarId(menu);
-    const reason = paintLockReason(carId, (menu.profile.levels || {})[carId]);
+    const reason = paintLockReason(carId, (menu.profile.levels || {})[carId], isRims);
     button.disabled = !!reason;
-    button.innerHTML = 'PAINT' + (reason ? `<span class="tag">${reason}</span>` : '');
+    button.innerHTML = label + (reason ? `<span class="tag">${reason}</span>` : '');
   };
 }
 
@@ -186,7 +188,7 @@ export function showGarage(menu: Menu, back?: () => void) {
   const showPaintLock = addPaintButton(menu, buttonRow);
   addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
   // (the rims beside the tyres - owner 11-07: "rims should be a choice next to tyres")
-  addButton(menu, buttonRow, 'RIMS', () => showPaintShop(menu, true));
+  const showRimsLock = addPaintButton(menu, buttonRow, true);
   addButton(menu, buttonRow, 'BUY CARS', () => {}, '', true, 'SOON');
   addUpgradesButton(menu, buttonRow);
   const showTrailer = addTrailerRow(menu, panel);
@@ -209,6 +211,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     showSelect();
     showTrailer();
     showPaintLock();
+    showRimsLock();
     return car;
   }, {
     get: () => session.viewing, set: (carId) => { session.viewing = carId; } });

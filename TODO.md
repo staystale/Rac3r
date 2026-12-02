@@ -73,8 +73,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 - RUST BY QUALITY AND THE PAINT LOCK (owner 12-01): ?rustgrade (with ?upgradelooks) - QUALITY 1
   almost all rust, 2 heavy patches, 3 spots and a dent, 4 faded; ?paintlock - the garage's PAINT
   opens at QUALITY 5+ and BODY 3+ (the car's current levels, TEST too), greyed with what it needs
-  below (docs/specs/upgrades.md "Visible upgrades"). Phone test. Open: RIMS stays open (only PAINT
-  locks); a livery painted before a downgrade stays on the car.
+  below (docs/specs/upgrades.md "Visible upgrades"); RIMS the same lower, QUALITY 3+ and BODY 2+
+  (owner 12-02); a livery painted before a downgrade stays (owner 12-02). Phone test.
 - THE ROAD VERSIONS (owner 12-01, plan 3 approved): ?roadversions - steps a-c built (the 20 road
   rows from the research, the engine rows, the race parts by level, the road paint, shape, tyres
   and garage numbers; docs/specs/upgrades.md "Rally and RX cars are road cars plus levels").

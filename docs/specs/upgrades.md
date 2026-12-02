@@ -196,7 +196,9 @@ between a series' bottom and top limits (agreed).
   ranges 4-5 and 3-4; one constant each, menu/paintlock.ts), read from the car's current levels -
   in TEST mode too ("unlock as you upgrade in the menu, like the visuals do now"), so TRY opens it
   at once and ?testreset's return to stock locks it again. Below them PAINT is greyed with what it
-  needs ("NEEDS QUALITY 5 · BODY 3"). No banner.
+  needs ("NEEDS QUALITY 5 · BODY 3"). No banner. RIMS (owner 12-02: "locked but easier to
+  unlock") the same at QUALITY 3+ and BODY 2+. A livery painted before a downgrade stays on the car
+  (owner 12-02: you just cannot repaint until back above the limits).
 - Not drawable at the game's scale (17.3 px/m): a quick-release wheel, the diff cover.
 
 ## Rally and RX cars are road cars plus levels

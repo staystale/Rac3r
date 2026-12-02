@@ -53,7 +53,7 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'paintlock',
     added: '2026-12-01',
-    name: 'PAINT unlocks at QUALITY 5 and BODY 3',
+    name: 'PAINT unlocks at QUALITY 5 and BODY 3; RIMS at QUALITY 3 and BODY 2',
     where: 'Test link + &paintlock=1: GARAGE, a car at QUALITY 4 or BODY 2 (TRY it)',
     try: 'PAINT is greyed with what it needs (NEEDS QUALITY 5); TRY QUALITY 5 and it opens at '
       + 'once. With &testreset=1, leaving the race locks it again if the stock is under.',
