@@ -9,6 +9,13 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 
+- [ ] BUG, NEXT (owner 12-02, for Worker A when the weekly limit resets Dec 5): "on races with pit
+  stops, sometimes after the random change some AI take a pit stop before they've even crossed the
+  start line. They should have to cross the start-finish line at least once before taking a pit
+  stop." (Seen in wA153: 2 of 160 cars pitted on their first pass, lap 1's plan decided before the
+  line.) Fix: no pit stop before a car's first crossing of the start-finish line, any race length;
+  the random spread itself stays as passed. Its own switch; measure the same seeded pit runs.
+
 The 11-11 round (14 entries, 11 switches) passed 11-12, and the performance round (carcache,
 carcull, the texture warm-up) and the stadium crossovers passed 11-12 ("mostly pass"), their
 records in `TODO-DONE.md` (PASSED 11-12). ?underskin (the damage look), ?carparts (steps 1-6:
