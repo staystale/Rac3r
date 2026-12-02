@@ -6,9 +6,9 @@
 // bottom and top, seeded by the race; a stat it does not limit stays at the car's stock. The
 // levels drive the car as yours do - its mods (carlevels.ts levelMods: power, gearbox, grip,
 // dampers, weight, toughness), QUALITY's faults, and (?upgradelooks) the looks. Everywhere else -
-// TEST, any race with no spec, and a road version (roadversions.ts) in a rally class alike - the AI
-// are at their stock. NO EVENT HAS A SPEC YET (the series come with Story / ?roadversions' step e):
-// today every AI car is stock everywhere.
+// TEST, any race with no spec - no random variation: the AI at their stock (a road version in a
+// rally / RX class at its rally build, its class's own spec: ?roadversions step e, not this). NO
+// EVENT HAS A SPEC YET (the series come with Story): today no AI car varies.
 import { FIX } from '../core/fixes.ts';
 import { lcg } from '../core/random.ts';
 import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } from
