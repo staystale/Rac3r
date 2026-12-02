@@ -24,8 +24,17 @@ import { endRace, order } from "./ai/hwFlow.ts";
 import { stepFlow } from "./ai/hwFlowStep.ts";
 import type { HwCtx, HwFlow, HwFlowArgs } from "./ai/hwFlowTypes.ts";
 import type { Paint } from "./world/types.ts";
+import { FIX } from "./core/fixes.ts";
 
 export const HW_GREEN = 6, HW_COUNT = 8;
+// ?rollspeed (owner 12-02: "a real rolling start at speed"): the formation's pace builds to
+// HW_ROLL_PACE m/s (90 km/h, about the traffic's own) and the green comes as the pole car crosses
+// a line HW_LINE_M m up the road from its grid place (at the formation's 2.5 m/s2 the pace is
+// reached in 10 s, 125 m; the rest is held at pace) - not at HW_GREEN s, when the field was still
+// at ~54 km/h and the start a standing drag race
+export const HW_ROLL_PACE = 25, HW_LINE_M = 260;
+// m past the line the grid's clear road runs (?rollspeed: the formation drives into it)
+const LINE_CLEAR_M = 150;
 // CATCH THEM is SOFT (requirement: catch them timer should be longer on highway, also it should be
 // a bit soft if you've nearly caught up drop the timer... but let them getaway if the player isnt
 // trying): HW_CATCH s; while you are CLOSING on the leader (gap shrinking faster than
@@ -65,7 +74,8 @@ export function hwSlot(level: HighwayLevel, slot: number) {
 }
 export function hwGridSpan(level: HighwayLevel, count: number) {
   const spawnS = roadFrame(level, level.spawn.x, level.spawn.y, null)!.s;
-  return [spawnS - GRID_BACK - (Math.ceil(count / 2) + 1) * GRID_ROW - 25, spawnS + 60];
+  return [spawnS - GRID_BACK - (Math.ceil(count / 2) + 1) * GRID_ROW - 25,
+    spawnS + (FIX.rollspeed ? HW_LINE_M + LINE_CLEAR_M : 60)];
 }
 // where to put a car back (crashed / stuck / rolled; owner 11-09, passed: "Resetting should start
 // up in the hard shoulder only"): at road distance s on the hard shoulder - from the other

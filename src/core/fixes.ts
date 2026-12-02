@@ -94,4 +94,7 @@ export const FIX = {
   // held up behind a slower car and closing on it slowly, an AI lifts first and brakes only if
   // the gap keeps closing (ai/liftFirst.ts)
   liftfirst: atLoad('liftfirst'),
+  // the highway's rolling start at speed: the pace builds to 90 km/h and the green comes as the
+  // pole crosses a line 260 m up the road (highwayrace.ts HW_ROLL_PACE, HW_LINE_M; order.ts)
+  rollspeed: atLoad('rollspeed'),
 };

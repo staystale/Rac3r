@@ -1376,7 +1376,11 @@ speed (`holdSpeed`, up to 1); the fallback hold (`atPace`) the same (the default
 throttle capped at 0.55 let each car rise to the pace as fast as its car did - headless, 0-16 m/s:
 the RX Supercar 1.8 s, the Lamborghini 2.9, the Mini 7.7 - so the weak car fell out of its slot
 and the strong one behind ran into it). Nothing after the green.
-`tools/scratch/_rollhold.mjs`.
+`tools/scratch/_rollhold.mjs`. ?rollspeed (the highway only; `highwayrace.ts` HW_ROLL_PACE,
+HW_LINE_M; `order.ts stepRoadGreen`): the pace builds to 25 m/s (90 km/h) and the green comes as
+the pole car crosses a line 260 m up the road from its grid place (`game.start.lineS`), as a
+circuit's at its line, not at HW_GREEN; the grid's clear road (`hwGridSpan`, traffic parked
+off it at the launch) runs 150 m past that line. `tools/scratch/_rollspeed.mjs`.
 
 LAP LENGTHS AS DATA (the default since 11-14): the menu's track cards show each level's lap from
 `world/levels/laplengths.ts` (`category.ts menuLapOf`), written by `tools/laplengths.mjs` with

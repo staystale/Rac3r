@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'rollspeed',
+    added: '2026-12-02',
+    name: 'Highway race: a rolling start at speed, green as the pole crosses a line',
+    where: 'Test link + &rollspeed=1: HIGHWAY VS AI (try an upgraded car and a stock one)',
+    try: 'The field rolls up to about 90 km/h in formation, then goes green; the start should '
+      + 'feel like a rolling start, not a drag race from walking pace.',
+    wrong: 'Cars bumping or into traffic before the green, the green never coming, or the '
+      + 'formation falling apart.',
+  },
+  {
     id: 'liftfirst',
     added: '2026-12-02',
     name: 'AI held up behind a slower car lift first, brake only if still closing',

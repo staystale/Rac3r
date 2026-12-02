@@ -2,7 +2,9 @@
 import { finishOf } from '../highway/finish.ts';
 import { reset, PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { createAutoDriver } from '../ai/autodrive.ts';
-import { HW_GREEN, hwSlot } from '../highwayrace.ts';
+import { HW_GREEN, HW_LINE_M, HW_ROLL_PACE, hwSlot } from '../highwayrace.ts';
+import { roadFrame } from '../highway.ts';
+import { FIX } from '../core/fixes.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
 
@@ -43,7 +45,8 @@ const ROLL_ACCEL = 2.5, ROLL_HOLD_THROTTLE = 1;
  * The formation's pace now: rising at ROLL_ACCEL from the start's clock to ROLL_PACE.
  * @returns m/s
  */
-const rollPaceNow = () => Math.min(ROLL_PACE, ROLL_ACCEL * game.start.t);
+const rollPaceNow = () => Math.min(FIX.rollspeed && LEVEL.endless ? HW_ROLL_PACE : ROLL_PACE,
+  ROLL_ACCEL * game.start.t);
 export function armStart() {
   // 4 = top; only where there is a track to drive (the Lab the game boots on has none)
   shared.autoDrv = shared.settings.autopilot && LEVEL.subtrack
@@ -57,7 +60,10 @@ export function armStart() {
     tGreen0: isRolling ? undefined : 4 * START_STEP, rolling: isRolling, green: !active };
   // the HIGHWAY's rolling start has no line to cross: green HW_GREEN s in, everyone already rolling
   // in formation (highwayrace.js)
-  if (isRolling && LEVEL.endless) game.start.tGreen = game.start.tGreen0 = HW_GREEN;
+  // (?rollspeed: at its line, as a circuit's - stepRoadGreen)
+  if (isRolling && LEVEL.endless && !FIX.rollspeed) {
+    game.start.tGreen = game.start.tGreen0 = HW_GREEN;
+  }
 }
 // (no car goes before its green - owner 11-22: "jump starts shouldn't be possible, like all other
 // events"; was START_EARLY 0.12 s, "free to go at green or a split second before")
@@ -116,6 +122,19 @@ function stepRollingGreen(startState: typeof game.start) {
   startState.prevD = dist;
 }
 
+/**
+ * ?rollspeed: the highway's green - when the pole car crosses a line HW_LINE_M m up the road from
+ * where it stood on the grid (the road has no lap to cross).
+ * @param startState the start's state (game.start; lineS, the line's road distance, set here)
+ */
+function stepRoadGreen(startState: typeof game.start) {
+  const pole = game.poleCar || game.car;
+  const frame = roadFrame(hwLevel(), pole.x, pole.y, pole._hwf ? pole._hwf.s : null);
+  if (!frame) return;
+  startState.lineS ??= frame.s + HW_LINE_M;
+  if (frame.s >= startState.lineS) startState.tGreen = startState.t;
+}
+
 // s the gantry's green stays lit after a green (render/eventglows.ts: its glow's)
 const GANTRY_GREEN_S = 3;
 
@@ -157,6 +176,7 @@ export function stepStart(dt: number) {
   startState.t += dt;
   if (startState.green) return;
   if (startState.rolling && !LEVEL.endless) stepRollingGreen(startState);
+  else if (startState.rolling && FIX.rollspeed) stepRoadGreen(startState);
   if (startState.t >= startState.tGreen) startState.green = true;
 }
 // RACE ORDER (requirement: the lap counter area should keep track of what place you are).

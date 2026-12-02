@@ -41,10 +41,16 @@ function tickRoll() {
   };
   const speedOf = (car) => Math.hypot(car.vx, car.vy);
   const green = game.start.green || game.start.t >= game.start.tGreen;
-  // bumps
+  // bumps (a racer hit with another racer within 6 m; with a traffic car within 6 m, apart)
+  const traffic = game.traffic && game.traffic.cars ? game.traffic.cars : [];
   for (const one of cars) {
     const hits = one.car.dmgHits || 0, was = log.hits.get(one.car) ?? hits;
     log.hits.set(one.car, hits);
+    if (hits > was && traffic.some((other) => Math.hypot(other.x - one.car.x,
+      other.y - one.car.y) < 6)) {
+      if (!green) log.trafficBefore++;
+      else if (log.tGreen != null && log.t - log.tGreen < log.afterS) log.trafficAfter++;
+    }
     if (hits > was && cars.some((other) => other !== one && Math.hypot(other.car.x - one.car.x,
       other.car.y - one.car.y) < 6)) {
       if (!green) log.bumpsBefore++;
@@ -78,11 +84,14 @@ function tickRoll() {
     });
     log.outOfPlace = bySlot.filter((one, rank) => byTrack[rank] !== one).length;
     log.myRankGreen = byTrack.indexOf(cars[0]) + 1;
+    log.rankGreen = byTrack;
+    log.fieldOffGreen = Math.max(...cars.map((one) => Math.abs(offSlot(one))));
   }
   if (log.placeAfter == null && log.t - log.tGreen >= log.afterS) {
     const byProg = [...cars].sort((one, two) => (log.hw ? distOf(two.car) - distOf(one.car)
       : (two.car._prog ?? 0) - (one.car._prog ?? 0)));
     log.placeAfter = byProg.indexOf(cars[0]) + 1;
+    log.heldAfter = byProg.filter((one, rank) => log.rankGreen[rank].car === one.car).length;
     log.done = true;
   }
 }
@@ -117,7 +126,7 @@ try {
     window.__rs = { t: 0, sub: world.LEVEL.subtrack, query: wall.querySubtrack, hw: !!hwRace,
       backM: hwRace ? (slot) => hwRace.hwSlot(state.hwLevel(), slot).backM : gridlen.slotBackM,
       step: grid.GRID_STEP, mySlot: shared.gridSlot || 0,
-      hits: new Map(), bumpsBefore: 0, bumpsAfter: 0, myOff: 0, myOver: -Infinity, fieldOff: 0,
+      hits: new Map(), bumpsBefore: 0, bumpsAfter: 0, trafficBefore: 0, trafficAfter: 0, myOff: 0, myOver: -Infinity, fieldOff: 0,
       tGreen: null, placeAfter: null, done: false, afterS };
   }, AFTER_S);
   await page.evaluate(`window.__rsTick = ${tickRoll.toString()};`);
@@ -125,7 +134,8 @@ try {
     if (await page.evaluate(stepRoll, 600)) break;
   }
   const out = await page.evaluate(() => ({ ...window.__rs, sub: undefined, query: undefined,
-    backM: undefined, hits: undefined, mods: { ...window.__game.car.mods } }));
+    backM: undefined, hits: undefined, rankGreen: undefined, cars: window.__game.ai.length + 1,
+    mods: { ...window.__game.car.mods } }));
   const fix = (value, places = 2) => (Number.isFinite(value) ? +value.toFixed(places) : value);
   console.log('RESULT ' + JSON.stringify({ level: LEVEL_ID, car: CAR, levels: process.env
     .CAR_LEVELS || 'stock', seed: SEED, switches: process.env.RAC3R_QUERY || '-',
@@ -134,6 +144,8 @@ try {
   spreadGreen: fix(out.spread), mySpeedGreen: fix(out.mySpeed), poleSpeedGreen: fix(out.poleSpeed),
   myOffGreen: fix(out.myOffGreen), outOfPlace: out.outOfPlace, myRankGreen: out.myRankGreen,
   bumpsBefore: out.bumpsBefore, bumpsAfter: out.bumpsAfter, placeAfter: out.placeAfter,
+  fieldOffGreen: fix(out.fieldOffGreen), heldAfter: out.heldAfter, cars: out.cars,
+  trafficBefore: out.trafficBefore, trafficAfter: out.trafficAfter,
   errors: errors.slice(0, 2).join(' | ') || 'none' }));
 } finally {
   await browser.close();
