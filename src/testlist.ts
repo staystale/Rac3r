@@ -24,6 +24,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'identical on and off, or the toggle not remembered.',
   },
   {
+    id: 'hairpinfollow',
+    added: '2026-12-02',
+    name: 'AI stuck behind a car brake as their own plan does: fewer nudges into hairpins',
+    where: 'Test link + &hairpinfollow=1: a race VS AI at Dongington (the Melbourne and Goddards '
+      + 'hairpins) and Moanaco, wet and dry',
+    try: 'Watch cars queued behind another into a hairpin: they brake a touch earlier and stop '
+      + 'nudging the car ahead.',
+    wrong: 'More nudges, cars dropping well back, or a slow train into every corner.',
+  },
+  {
     id: 'rustgrade',
     added: '2026-12-01',
     name: 'Rust by QUALITY: 1 almost all rust, 2 heavy, 3 spots, 4 faded',

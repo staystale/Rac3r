@@ -866,6 +866,14 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   the pedals hunt (alone: brake / throttle both pressed ~10 % of the time, ~70 flips a minute).
   F ?aisight PASSED 12-01, the default (owner: "cleared those problems, approved it, pass it";
   TODO-DONE, PASSED 12-01, AI SIGHT).
+  THE DONINGTON FOLLOW-UPS (owner 12-01; the ?aisight report at Dongington): ?hairpinfollow BUILT
+  (Worker A), under test - the boxed follow cap brakes at the plan's 0.70, not 0.9 (the rain was
+  already in its grip). MEASURED (tools/scratch/_followdiag.mjs, 20 cars, 180 s, rain seeds 1-4 +
+  dry 1-2, off -> on): Dongington hairpin touches 31 -> 23, contacts 319 -> 271, the same pace;
+  Moanaco touches 44 -> 32, contacts 445 -> 410, ~3 % less distance. DROPPED (owner 12-02, measured
+  no better): ?liftfirst (brake lights in traffic -1 point; most are behind a car braking harder
+  than a lift slows, so must be braked; Moanaco contacts 445 -> 548); the longer gap into tight
+  corners and the close follower's other line in a hairpin (touches 31 -> 31, 44 -> 46).
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 

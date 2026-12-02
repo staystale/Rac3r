@@ -16,6 +16,8 @@ import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
 import { carsInView } from "./sight.ts";
+import { planDecel } from "./hairpinFollow.ts";
+import { FIX } from "../core/fixes.ts";
 import { capRoom, withinCap } from "./driverOncoming.ts";
 import type { SeenCar } from "./gapPick.ts";
 
@@ -394,7 +396,7 @@ function sizedEnv(env: CarsEnv, car: AiCar, other: AiCar, pathH: number): CarsEn
 const GAP_LOOK_WEAK = 2.6, GAP_LOOK_TOP = 3.8;
 // boxed in: the share of full braking planned (late: going round is tried first, braking only
 // once it must - owner 11-04: "avoid it not just brake... it should brake too if it needs to"),
-// and the m kept behind the car
+// and the m kept behind the car (?hairpinfollow: as the speed plan brakes - ai/hairpinFollow.ts)
 const BOXED_BRAKE = 0.9, BOXED_GAP_M = 3;
 // m beside my line a crawling car counts as in my way
 const MARGIN_WAY = 1;
@@ -727,7 +729,8 @@ function gapStep(drv: Drv, car: AiCar, acc: CarsAcc, seen: SeenCar[], mine: { my
   // (the boxed trace, read only - tools/scratch/_boxed.mjs sets __AI_WHY)
   traceBoxed(state, seen, { ...pick, line, myLat }, block);
   if (block && !block.side) {
-    const decel = BOXED_BRAKE * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
+    const decel = FIX.hairpinfollow ? planDecel(drv, car, mine.nearIdx)
+      : BOXED_BRAKE * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
     capFor(acc, Math.sqrt(Math.max(0, block.v) ** 2
       + 2 * decel * Math.max(0, block.gap - BOXED_GAP_M)), 'boxed');
     // and as it slows (ai/dodge.ts matchSpeed)

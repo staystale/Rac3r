@@ -169,4 +169,7 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
+  // following into a hairpin: the boxed follow cap brakes as the speed plan does (the plan's 0.70
+  // x the car's factors x the line's grip, not 0.9) - ai/hairpinFollow.ts
+  hairpinfollow: atLoad('hairpinfollow'),
 };

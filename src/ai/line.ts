@@ -735,7 +735,7 @@ function regripPath(path: Path) {
  * @param paceK the PACE dial's multiplier (ai/tune.ts paceOf), 1 by default
  * @returns the corner and braking factors
  */
-function planGrips(spec: AiCar["spec"], kBo: number | undefined, paceK: number) {
+export function planGrips(spec: AiCar["spec"], kBo: number | undefined, paceK: number) {
   // aiK (cars.js, optional): a per-car confidence on the plan — a front-heavy AWD road car on loose
   // gravel ran 3 m/s hot into Sweaty Lamb corners and slid off 22 s a lap at Real with the roster's
   // numbers (MEASURED, aidrivecheck; the Subaroo WRZ)
