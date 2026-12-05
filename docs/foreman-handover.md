@@ -14,8 +14,13 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 - Dropped 12-05 (measured worse): makeRoom least-life-left pick (patch in the nodrips worktree,
   tools/scratch/_makeroom-least-FULL.patch). Left: the all-cars-smoking worst case still cuts some
   on-screen AI puffs on wide screens (only a bigger pool would fix it; owner not asked yet).
-- PASSED + DEFAULT 12-05: rollgrid (rollspeed and greenrelease deleted), pitafterline. Open: AI held
-  by atPace on the green step (a one-step brake, dvMin -0.25..-0.9 m/s) - owner not asked yet.
+- PASSED + DEFAULT 12-05: rollgrid (rollspeed and greenrelease deleted), pitafterline.
+- Round295 (4fc0e2e1) served; page load clean at both sizes.
+- Owner 12-05 evening: (1) REMOVE the atPace tap brake on the green step, as a default ("they
+  should race as soon as the lights go green") - Worker A, worker/a-gotap, measured before/after.
+  (2) ?crashspill: crashes spill more by severity + what was hit; max 8 cells (was 4); oil full at
+  the engine's end, about half elsewhere; a radiator crack bursts 1-8 water cells OUT OF the car's
+  own water; rolls 1-3 cells - Worker B, worker/b-crashspill. (3) Do NOT change how oil/water look.
 
 ## Where we were (12-05 morning)
 
