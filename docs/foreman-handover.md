@@ -1,10 +1,22 @@
 # Foreman handover
 
 Kept current as the work goes (owner 11-12: "update the handover as we go"). Last updated
-2026-12-05 (morning). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
+2026-12-05 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (12-05 morning)
+## Where we are (12-05 afternoon)
+
+- Served round293 (foreman/round293 = 1931941b; CI running). On the link: nodrips, pitafterline,
+  rollgrid (circuits; stage 2 highway = Worker A running, a967361383880bff0), aipuffs, fadesteps.
+  Defaults 12-05: liftfirst (no Moanaco fix, owner: seed noise is fine), testreset.
+- Owner 12-05: every car released on the same instant on all starts; ROLLING START under the reds;
+  close Signal / DuckDuckGo / Copilot / Teams on the laptop for memory when needed.
+- Dropped 12-05 (measured worse): makeRoom least-life-left pick (patch in the nodrips worktree,
+  tools/scratch/_makeroom-least-FULL.patch). Left: the all-cars-smoking worst case still cuts some
+  on-screen AI puffs on wide screens (only a bigger pool would fix it; owner not asked yet).
+- Worker B (aa40a75693f010a61) idle. rollspeed is superseded by rollgrid (delete on its pass).
+
+## Where we were (12-05 morning)
 
 - Weekly limit reset 12-05. Old session's workers (A, F, P) are not resumable from a new session:
   their worktrees are clean (A worker/a-rollspeed2 f3a998fa, F worker/f-testresetall 28cb1496,
