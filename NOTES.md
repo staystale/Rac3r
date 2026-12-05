@@ -143,6 +143,11 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   of crashes or have no crashes"): a contact or incident difference inside the seed spread (Moanaco:
   36-106 contacts by seed, one setting) is not a fault to fix; judge AI changes on the thing they
   change, over enough seeds.
+- EVERY CAR RELEASED ON THE SAME INSTANT, ON EVERY START (owner 12-05: "every car should be released
+  at the same instant on all starts. Driver skill and stuff only matters after the start"): replaces
+  the 11-21 per-driver reaction at a rolling green (game/greenrelease.ts) once ?rollgrid is the
+  default. The rolling grid is carried as one by the game (no car drives itself before the green);
+  "ROLLING START" stays under the reds until the 3-2-1 (owner 12-05).
 
 ## Decisions (owner)
 

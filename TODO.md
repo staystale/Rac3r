@@ -39,6 +39,13 @@ build's full record (what was built, every number) is in `TODO-DONE.md` under it
   (the field placed already at the pace, the 3-2-1 straight away). Watch the hand-over (no lurch,
   wheelspin or gap at release). Measure: gaps and speeds at the green, places at +10 s, engine 1 /
   stock / 10, circuits and highway. Its own switch.
+  PLAN AGREED 12-05 (?rollgrid, Worker A after ?pitafterline): a formation MARKER (track / road m)
+  moves on a fixed curve (circuits: ROLL_ACCEL to ROLL_PACE from the grid; highway: HW_ROLL_PACE
+  from t 0, a flying start); every car (yours too) PLACED each step at marker - slotBackM(slot),
+  gridColumn(slot) (onTrack / roadPose), heading along the road, velocity = the marker speed, gear
+  and revs by trafficSpawn gearFor; tGreen worked out at armStart (distance to the line / the
+  curve), so the standing-start 3-2-1 lights run (ROLLING START under the reds until then); at the
+  green EVERY car released on the same instant (no greenrelease reaction; owner 12-05).
 - [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (owner 12-02: "they still seem to glitch and
   pop out or reset sometimes ... needs another pass ... careful looking at and logical
   suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);
