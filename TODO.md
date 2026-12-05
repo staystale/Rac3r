@@ -58,7 +58,7 @@ build's full record (what was built, every number) is in `TODO-DONE.md` under it
   Worker A, PC numbers, 5 rolling levels x seeds 1-4 x engine 1 / stock / 10, 11 AI): at the green
   every car's gap to its slot 0.01-0.12 m (off 1.2-9.9 m), speed spread 0.01-0.06 m/s (off
   0.3-3.1), the green at the marker's time (pole crosses 4-12 ms after it, one step), no lurch or
-  wheelspin at the release (wheelspin <= 1.9 m/s as off 0.9-2.8; stock-car off 19), 3-2-1-GO on the
+  wheelspin at the release (wheelspin <= 2.1 m/s as off 0.9-2.8; stock-car off 19-22), 3-2-1-GO on the
   reds. Open: contacts in the 10 s after the green are not lower (Old Wobbly 41 on vs 19 off over
   12 runs); stage 2 (the highway's flying start) waits.
 - [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (owner 12-02: "they still seem to glitch and
