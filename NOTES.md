@@ -873,7 +873,8 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   then a node_modules junction (`cmd //c mklink //J ...rac3r-wt\node_modules ...rac3r\node_modules`).
   Clean up: `cmd //c rmdir` the junction first, then `git worktree remove --force ../rac3r-wt`; the
   clone's node_modules must still have 77 entries.
-- Proofs: `npm run verify`; `node tools/settingscheck.mjs` for switches; `renderhash` (pixels, ~7 min)
+- Proofs: `npm run verify`; `node tools/settingscheck.mjs` for switches; `renderhash` (pixels; the full set is ~2.5 h on the laptop: use `--only <levels>`
+  locally, the full set is CI's 12 shards)
   only for drawing changes, `simhash` / `worldhash` for physics / level changes. Reuse saved
   references (`tools/.renderhash` etc.) between changes instead of re-saving on the base. A change
   meant to alter pixels: prove the old path SAME with `RAC3R_QUERY=<switch>=0`, then save new ones.
