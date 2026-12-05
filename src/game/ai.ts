@@ -220,7 +220,7 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
     // (by your reset's rules, as the stuck put-back)
     if (car.roll && car.roll.phase !== 'rolling' && car.roll.still > 1.5 && !entry.held)
       aiReset(entry, true);
-  } else {
+  } else if (!game.start.placed) {
     // (up on two wheels it eases the steering and lifts, as a driver would: physics/tip.ts)
     // (its use and weight, the engine fading dry - game/fuel.ts)
     const input = fuelStep(car, heldInput(entry, isTipping(car) ? tipSave(want) : want, held), dt);
@@ -323,7 +323,8 @@ export function recoverAI(entry: AiEntry) {
  */
 export function stepAICar(entry: AiEntry, dt: number) {
   const car = entry.car;
-  car._p = { x: car.x, y: car.y, h: car.heading };
+  // (?rollgrid: a placed car's last pose is kept by its placing - game/rollgrid.ts)
+  if (!game.start.placed) car._p = { x: car.x, y: car.y, h: car.heading };
   // DRIVER AIDS follow yours (requirement: in an event if you turn TCS on and off it should also
   // turn off for the AI): the same switch, on the cars that have that aid
   car.absOn = !!game.car.absOn && !!(car.spec.aids && car.spec.aids.abs);
@@ -337,8 +338,8 @@ export function stepAICar(entry: AiEntry, dt: number) {
     // (a finished car at a cruise - game/cooldown.ts)
     const want = entry.held || aiWant(entry, dt);
     // the AI's brake lights show its brakes
-    car.brakeLight = want.brake;
-    car.handbrakeOn = want.handbrake ? 1 : 0;
+    car.brakeLight = game.start.placed ? 0 : want.brake;
+    car.handbrakeOn = want.handbrake && !game.start.placed ? 1 : 0;
     stepAIPhysics(entry, want, dt);
     assertFinite(car);
     if (entry.held) return;

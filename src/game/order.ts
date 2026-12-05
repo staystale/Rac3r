@@ -16,6 +16,7 @@ import { inTrackUnderpass, queryLevelOf } from "../world/trackunder.ts";
 import { onGround } from "../world/crossinggeo.ts";
 import { STAGE_GAP_S, GRID_STEP, gridColumn } from './grid.ts';
 import { slotBackM } from './gridlen.ts';
+import { armRollGrid } from './rollgrid.ts';
 import { stagePosition } from './stagepos.ts';
 import { setStartLights } from '../world/startlights.ts';
 import type { RaceFlow } from '../raceflow.ts';
@@ -58,12 +59,18 @@ export function armStart() {
     isRolling = active && (!!LEVEL.rollingStart || !!LEVEL.endless) && !!LEVEL.subtrack;
   game.start = { on: active, t: 0, tGreen: isRolling ? Infinity : 4 * START_STEP,
     tGreen0: isRolling ? undefined : 4 * START_STEP, rolling: isRolling, green: !active };
-  // the HIGHWAY's rolling start has no line to cross: green HW_GREEN s in, everyone already rolling
-  // in formation (highwayrace.js)
-  // (?rollspeed: at its line, as a circuit's - stepRoadGreen)
-  if (isRolling && LEVEL.endless && !FIX.rollspeed) {
-    game.start.tGreen = game.start.tGreen0 = HW_GREEN;
-  }
+  if (isRolling) setRollingGreen();
+}
+/**
+ * A rolling start's green time, where it is known at the start: the highway's (its line has no lap
+ * to cross: green HW_GREEN s in, everyone already rolling in formation - highwayrace.js;
+ * ?rollspeed: at its line, as a circuit's - stepRoadGreen), or ?rollgrid's (the marker, the
+ * pole, at the line).
+ */
+function setRollingGreen() {
+  const known = LEVEL.endless && !FIX.rollspeed ? HW_GREEN
+    : armRollGrid(game.start, ROLL_BACK, ROLL_PACE, ROLL_ACCEL);
+  if (known !== null) game.start.tGreen = game.start.tGreen0 = known;
 }
 // (no car goes before its green - owner 11-22: "jump starts shouldn't be possible, like all other
 // events"; was START_EARLY 0.12 s, "free to go at green or a split second before")
@@ -92,7 +99,8 @@ export function atPace(out: CarInput, car: GameCar) {
  * @returns the controls, or null (not rolling, or the highway)
  */
 export function formationWant(car: GameCar, slot: number, keeper: FormKeeper) {
-  if (!game.start.rolling) return null;
+  // (?rollgrid places the cars: game/rollgrid.ts)
+  if (!game.start.rolling || game.start.markerS0 !== undefined) return null;
   // (the highway's too - its race driver holds no lane before the green)
   if (LEVEL.endless) {
     const level = hwLevel();
@@ -175,8 +183,10 @@ export function stepStart(dt: number) {
   if (!startState.on) return;
   startState.t += dt;
   if (startState.green) return;
-  if (startState.rolling && !LEVEL.endless) stepRollingGreen(startState);
-  else if (startState.rolling && FIX.rollspeed) stepRoadGreen(startState);
+  // (?rollgrid: the green's time is known from the start - armStart)
+  const timed = startState.markerS0 !== undefined;
+  if (startState.rolling && !LEVEL.endless && !timed) stepRollingGreen(startState);
+  else if (startState.rolling && FIX.rollspeed && !timed) stepRoadGreen(startState);
   if (startState.t >= startState.tGreen) startState.green = true;
 }
 // RACE ORDER (requirement: the lap counter area should keep track of what place you are).

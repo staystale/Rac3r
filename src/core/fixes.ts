@@ -93,6 +93,11 @@ export const FIX = {
   // the highway's rolling start at speed: the pace builds to 90 km/h and the green comes as the
   // pole crosses a line 260 m up the road (highwayrace.ts HW_ROLL_PACE, HW_LINE_M; order.ts)
   rollspeed: atLoad('rollspeed'),
+  // ?rollgrid (owner 12-02/12-05: the rolling grid carried as one; every car released on the same
+  // instant; 3-2-1-GO on a rolling start): a formation MARKER rolls from the pole's grid place on
+  // a fixed curve, every car - yours too - is PLACED on its slot behind it each step (not driven),
+  // the green's time is known from the start, all released on one step (game/rollgrid.ts)
+  rollgrid: atLoad('rollgrid'),
   // ?nodrips (owner 12-02: no blue / purple smoke): a leak no longer drips coloured smoke-pool
   // puffs; the ground's wet and oil patches (engineheat.ts stepLeaks) are the only drips
   nodrips: atLoad('nodrips'),

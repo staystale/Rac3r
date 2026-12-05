@@ -154,6 +154,22 @@ function feedStickSpeed() {
 }
 
 /**
+ * The player's input held on the start grid: driven in the formation (a circuit's rolling start),
+ * or braked. ?rollgrid: the cars are placed, not driven (game/rollgrid.ts), so your input stays
+ * live and counts from the green's own step.
+ * @param inp the sampled input
+ * @returns the input the sim steps with
+ */
+function gridHeldInput(inp: CarInput): CarInput {
+  if (shared.mode === 'menu' || !startHeld()) return inp;
+  const formed = game.start.rolling && formationWant(game.car, shared.gridSlot || 0, game.start);
+  if (formed) return { ...inp, ...formed, reverse: 0, shiftUp: false, shiftDown: false };
+  if (game.start.markerS0 !== undefined) return inp;
+  // held on the grid (a rolling start's formation drives the car, above)
+  return { ...inp, throttle: 0, brake: 1, handbrake: 0, reverse: 0 };
+}
+
+/**
  * Reads this frame's player input: the touch / keyboard sample, overridden by the start-grid
  * hold, the ?autopilot driver or the menu demo driver (each also unsticks its car).
  * @param wallDt the clamped wall-clock frame time, in seconds
@@ -162,18 +178,14 @@ function feedStickSpeed() {
 export function readFrameInput(wallDt: number): CarInput {
   feedStickSpeed();
   let inp: CarInput = shared.input.update(wallDt);
+  inp = gridHeldInput(inp);
+  // ?autopilot=1: the AI drives the player car; the phone judder test (drops) needs no fingers
+  // (?rollgrid: through the held grid too - the cars are placed, so it counts from the green)
+  const free = !startHeld() || game.start.markerS0 !== undefined;
+  if (shared.settings.autopilot && shared.mode !== 'menu' && free && shared.autoDrv)
+    inp = autopilotInput(wallDt);
   // MENU: the demo car drives itself (src/ai/autodrive.ts — the same driver as the lap bench and
   // the AI seed). If it ever stops (stuck off the road), put it back on the track.
-  const formed = shared.mode !== 'menu' && startHeld() && game.start.rolling
-    && formationWant(game.car, shared.gridSlot || 0, game.start);
-  if (formed) inp = { ...inp, ...formed, reverse: 0, shiftUp: false, shiftDown: false };
-  else if (shared.mode !== 'menu' && startHeld()) {
-    // held on the grid (a rolling start's formation drives the car, above)
-    inp = { ...inp, throttle: 0, brake: 1, handbrake: 0, reverse: 0 };
-  }
-  // ?autopilot=1: the AI drives the player car; the phone judder test (drops) needs no fingers
-  if (shared.settings.autopilot && shared.mode !== 'menu' && !startHeld() && shared.autoDrv)
-    inp = autopilotInput(wallDt);
   if (shared.mode === 'menu' && shared.demo) inp = demoInput(wallDt);
   return inp;
 }
@@ -282,11 +294,13 @@ export function stepCarPhysics(inp: CarInput) {
     clampWorld(game.car, PHYSICS_STEP_SECONDS);
     hit(game.car, pv0x, pv0y);
     applyGround(game.car, PHYSICS_STEP_SECONDS);
+    // (?rollgrid: carried on its slot - placed this step, not driven: game/rollgrid.ts)
+    const carried = !!game.start.placed;
     // ROLLOVER (roll.ts): a rolling / overturned car has no tyres to drive on — the body
     // tumbles or slides; RESET rights it
     if (rolling(game.car)) stepRoll(game.car, PHYSICS_STEP_SECONDS,
       (kind, side, weight) => hitRoll(game.car, kind, side, weight));
-    else {
+    else if (!carried) {
       step(game.car, inp, PHYSICS_STEP_SECONDS);
       tripCheck(game.car, PHYSICS_STEP_SECONDS);
       stepTipping(game.car, PHYSICS_STEP_SECONDS);

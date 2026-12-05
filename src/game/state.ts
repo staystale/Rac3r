@@ -119,6 +119,9 @@ export interface GameStart extends FormKeeper {
   tGreen0?: number;   // the green as first set (a stage's later starters count from it)
   prevD?: number | null;   // the pole car's distance last step (the rolling start's line)
   lineS?: number;   // ?rollspeed: the highway's line, its road distance (order.ts stepRoadGreen)
+  // ?rollgrid (game/rollgrid.ts): the formation marker's road distance at t 0, its pace m/s and
+  // build-up m/s2 (Infinity: a flying start), and whether this step's cars are PLACED, not driven
+  markerS0?: number; markerPace?: number; markerAccel?: number; placed?: boolean;
 }
 
 /** The rallycross race (joker rule): laps, time, the joker and its penalty. */

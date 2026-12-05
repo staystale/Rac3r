@@ -56,7 +56,8 @@ export function releaseOf(traits: Traits): Release {
  * @returns held
  */
 export function heldAtGreen(entry: AiEntry, fieldHeld: boolean): boolean {
-  if (!game.start.on || !game.start.rolling) return fieldHeld;
+  // (?rollgrid: every car on the same instant - the field's hold, no reaction)
+  if (!game.start.on || !game.start.rolling || game.start.markerS0 !== undefined) return fieldHeld;
   let release = RELEASES.get(entry);
   if (!release) {
     release = releaseOf(entry.drv.traits as Traits);

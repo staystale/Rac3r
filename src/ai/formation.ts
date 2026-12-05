@@ -9,6 +9,8 @@ import { querySubtrack } from '../world/tyrewall.ts';
 import type { Subtrack } from '../world/types.ts';
 import { roadFrame, roadPose } from '../highway.ts';
 import { steerCap, steerDemand } from './steerLaw.ts';
+import { gearFor } from './trafficSpawn.ts';
+import type { Car } from '../vehicle.ts';
 import type { AiCar, DriveInput, HighwayLevel } from './types.ts';
 
 // the speed to close on the slot: this many m/s per m of gap, at most FORM_SPREAD m/s either side
@@ -127,4 +129,66 @@ export function roadFormationInput(car: AiCar, place: FormationPlace, pole: AiCa
   const steer = Math.max(-cap, Math.min(cap, demand / lock));
   return { steer, ...slotPedals(car, poleAt.s - place.backM - (axle.s - half),
     stationPace(car, pole, paceMps), throttleMax), handbrake: 0 };
+}
+
+// the pose trackPose fills (one object: a placed field costs no allocation)
+const POSE = { x: 0, y: 0, h: 0 };
+
+/**
+ * A pose on the lap at a road distance and a side - onTrack's (world/tyrewall.ts), but BLENDED
+ * between the two centreline points round it: onTrack snaps to the point behind (1.5 m apart), a
+ * car carried along by it would move in 1.5 m jumps.
+ * @param sub the lap
+ * @param dist m along the lap (wrapped)
+ * @param side m to the left (+) of the centreline, along the road's normal
+ * @returns the pose (shared: read it before the next call)
+ */
+export function trackPose(sub: Subtrack, dist: number, side: number) {
+  const pts = sub.pts, total = sub.totalDist, along = ((dist % total) + total) % total;
+  let low = 0, high = pts.length - 1;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (pts[mid].dist <= along) low = mid; else high = mid - 1;
+  }
+  const from = pts[low], next = pts[(low + 1) % pts.length],
+    span = (low + 1 < pts.length ? next.dist : total) - from.dist,
+    blend = span > 0 ? (along - from.dist) / span : 0;
+  let turn = next.heading - from.heading;
+  turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+  POSE.h = from.heading + turn * blend;
+  POSE.x = from.x + (next.x - from.x) * blend + (from.nx + (next.nx - from.nx) * blend) * side;
+  POSE.y = from.y + (next.y - from.y) * blend + (from.ny + (next.ny - from.ny) * blend) * side;
+  return POSE;
+}
+
+/**
+ * THE ROLLING GRID CARRIED AS ONE (?rollgrid): a car PLACED in the formation - at a pose, rolling
+ * straight at a speed, as if the grid were one carried block - not driven. The motion fields are
+ * reset()'s (vehicle.ts) for a car rolling straight: no yaw, no steering, no slip, the wheels at
+ * road speed (wU cleared: the first physics step after sets them rolling with the car), the
+ * clutch in, a gear and revs for the speed (ai/trafficSpawn.ts gearFor). Tyre temperatures, wear
+ * and fuel are left as they were: nothing here runs the tyres or the engine.
+ * @param car the car
+ * @param pose where, and facing which way
+ * @param speedMps its speed along its heading, m/s
+ */
+export function placeInFormation(car: Car, pose: { x: number; y: number; h: number },
+    speedMps: number) {
+  const prev = car._p;
+  if (prev) {
+    prev.x = car.x; prev.y = car.y; prev.h = car.heading;
+  } else car._p = { x: car.x, y: car.y, h: car.heading };
+  car.x = pose.x; car.y = pose.y; car.heading = pose.h;
+  car.vx = Math.cos(pose.h) * speedMps; car.vy = Math.sin(pose.h) * speedMps;
+  car.yawRate = 0; car.delta = 0; car.wheelSpin = 0;
+  car.wU = undefined; car.absP = undefined;
+  car.slipFPrev = 0; car.aPeakFPrev = 0.12; car.align = 1; car.clutch = 1; car.brakeArmed = true;
+  car.gearLock = 0; car.shiftTimer = 0; car.aLongPrev = 0; car.reverseTimer = 0; car.transfer = 0;
+  car.revLatch = false; car.FyFlag = 0; car.FyRlag = 0; car.throttleUsed = 0;
+  const telemetry = car.t;
+  telemetry.slipF = 0; telemetry.slipR = 0; telemetry.spinF = false; telemetry.spinR = false;
+  telemetry.slidingF = false; telemetry.slidingR = false; telemetry.lockedF = false;
+  telemetry.lockedR = false; telemetry.speed = speedMps; telemetry.vLong = speedMps;
+  telemetry.vLat = 0;
+  gearFor(car as Parameters<typeof gearFor>[0], speedMps);
 }

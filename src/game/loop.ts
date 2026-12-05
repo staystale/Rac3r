@@ -12,6 +12,7 @@ import { stepOil } from "../world/oil.ts";
 import { stepCoverField } from "../world/coverfield.ts";
 import { stepStage, stepJoker, stepRace } from './rules.ts';
 import { stepStart } from './order.ts';
+import { placeField } from './rollgrid.ts';
 import { pitInput } from './pitstop.ts';
 import { stepAI } from './ai.ts';
 import { updateRecoveryTracking } from './session.ts';
@@ -113,6 +114,8 @@ export function stepWorld(inp: CarInput) {
   // Before step, so the load is right for the forces computed this step rather than one step
   // stale. remember the pose BEFORE this step, for the render interpolation below
   game.car._p = { x: game.car.x, y: game.car.y, h: game.car.heading };
+  // ?rollgrid: the grid carried as one - every car placed on its slot this step (rollgrid.ts)
+  placeField(PHYSICS_STEP_SECONDS);
   // ?pitstops: the limiter, the box, the hold for the work (game/pitstop.ts)
   // (its use and weight, the engine fading dry - game/fuel.ts)
   if (!stepCarPhysics(fuelStep(game.car, pitInput(inp), PHYSICS_STEP_SECONDS))) return false;
