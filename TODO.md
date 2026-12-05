@@ -266,6 +266,9 @@ the Glen Hellish brief, Crossover Cross = Swapsies, Old Wobbly, all PASSED); 4b 
 100 cars in the roster); 6 upgrades steps 0-3 + 7 PASSED 12-01 (H below: steps 4-6 open). NEW CARS
 (owner 12-05): always the ONE CAR system - check roadversions.ts / carlevels.ts / upgradeparts.ts
 first; every new car gets its levels, upgrade paths and the visuals for them.
+ORDER (owner 12-05): NEXT 5 SOUND + SETTINGS (G); then STORY, built from its start level by level, each
+tested by the owner; more cars and the unbuilt levels alongside. H's race targets (Saxo VTR -> Max)
+not needed now; series gates only once Story is built. Smoke pool by screen size: YES (switch).
 
 - PARKING CONTROLLER (B, LATER - owner 11-30 "Okay A now, B later"; plan it with the owner before
   building): its own module (beside the pit stop and the drive-out, sharing ai/revRoom.ts's room
