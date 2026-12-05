@@ -62,6 +62,7 @@ export interface HudStage { state: string; t: number; last: number; best: number
 /** The start lights (game/order.ts armStart). */
 export interface HudStart {
   on: boolean; t: number; tGreen: number; green: boolean; rolling?: boolean;
+  markerS0?: number;   // ?rollgrid: set when the green's time is known (a counted-in rolling start)
 }
 /** A banner (game/session.ts note). */
 export interface HudNotice { text: string; good: boolean; at: number }

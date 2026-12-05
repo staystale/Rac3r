@@ -43,11 +43,12 @@ function drawHudLightSquares(ctx: CanvasRenderingContext2D,
 }
 
 /**
- * A rolling start whose green has no time yet: it comes as the pole crosses the line.
+ * A rolling start that does not count in: its green comes as the pole crosses the line, or at a
+ * fixed time (the highway's), with ROLLING START shown. ?rollgrid sets a marker and counts 3-2-1.
  * @param start the start state
  * @returns true when open
  */
-const openRolling = (start: HudStart) => !!start.rolling && !Number.isFinite(start.tGreen);
+const openRolling = (start: HudStart) => !!start.rolling && start.markerS0 === undefined;
 
 /**
  * The count-in text under the start lights.

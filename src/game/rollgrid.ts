@@ -10,11 +10,13 @@
 // and at it all are let go on the same physics step.
 import { FIX } from '../core/fixes.ts';
 import { placeInFormation } from '../ai/formation.ts';
+import { roadPose } from '../highway.ts';
+import { HW_LINE_M, HW_ROLL_PACE, hwPoleS, hwSlot } from '../highwayrace.ts';
 import { LEVEL } from '../world/state.ts';
 import { onTrackSmooth, querySubtrack } from '../world/tyrewall.ts';
 import { GRID_STEP, gridColumn } from './grid.ts';
 import { slotBackM } from './gridlen.ts';
-import { shared, game } from './state.ts';
+import { shared, game, hwLevel } from './state.ts';
 import type { GameStart } from './state.ts';
 
 // where the marker is now (one object: no allocation per step)
@@ -72,7 +74,9 @@ function carriesCircuit() {
  * @returns the green's time, s, or null (not carried: the old start)
  */
 export function armRollGrid(start: GameStart, back: number, pace: number, accel: number) {
-  if (!FIX.rollgrid || !carriesCircuit()) return null;
+  if (!FIX.rollgrid) return null;
+  if (LEVEL.endless) return armHighway(start);
+  if (!carriesCircuit()) return null;
   const sub = LEVEL.subtrack!, total = sub.totalDist,
     spawnD = querySubtrack(sub, LEVEL.spawn.x, LEVEL.spawn.y).trackDist,
     poleD = ((spawnD - back - slotBackM(0, GRID_STEP)) % total + total) % total;
@@ -81,6 +85,19 @@ export function armRollGrid(start: GameStart, back: number, pace: number, accel:
   start.markerAccel = accel;
   // (the lap's line is trackDist 0: from the pole's place forward to the wrap)
   return markerTimeTo(total - poleD, pace, accel);
+}
+
+/**
+ * The highway's flying start: the marker runs at HW_ROLL_PACE from t 0 (the field is carried
+ * already at speed), from the pole's grid place to a line HW_LINE_M m up the road (?rollspeed's).
+ * @param start the new start
+ * @returns the green's time, s
+ */
+function armHighway(start: GameStart) {
+  start.markerS0 = hwPoleS(hwLevel());
+  start.markerPace = HW_ROLL_PACE;
+  start.markerAccel = Infinity;
+  return markerTimeTo(HW_LINE_M, HW_ROLL_PACE, Infinity);
 }
 
 /**
@@ -97,9 +114,9 @@ export function placeField(dt: number) {
   const time = start.t + dt;
   if (time >= start.tGreen) return;
   start.placed = true;
-  const mark = markerAt(start, time), sub = LEVEL.subtrack!;
-  placeSlot(game.car, shared.gridSlot || 0, mark.s, mark.speed, sub);
-  for (const entry of game.ai) placeSlot(entry.car, entry.car._slot || 0, mark.s, mark.speed, sub);
+  const mark = markerAt(start, time);
+  placeSlot(game.car, shared.gridSlot || 0, mark.s, mark.speed);
+  for (const entry of game.ai) placeSlot(entry.car, entry.car._slot || 0, mark.s, mark.speed);
 }
 
 /**
@@ -108,10 +125,13 @@ export function placeField(dt: number) {
  * @param slot its grid slot (0 = pole)
  * @param markS the marker's road distance, m
  * @param speed the marker's speed, m/s
- * @param sub the lap
  */
-function placeSlot(car: typeof game.car, slot: number, markS: number, speed: number,
-    sub: NonNullable<typeof LEVEL.subtrack>) {
-  placeInFormation(car, onTrackSmooth(sub, markS - slotBackM(slot, GRID_STEP), gridColumn(slot)),
-    speed);
+function placeSlot(car: typeof game.car, slot: number, markS: number, speed: number) {
+  if (LEVEL.endless) {
+    const level = hwLevel(), place = hwSlot(level, slot);
+    placeInFormation(car, roadPose(level, markS - place.backM, place.columnM), speed);
+    return;
+  }
+  placeInFormation(car, onTrackSmooth(LEVEL.subtrack!, markS - slotBackM(slot, GRID_STEP),
+    gridColumn(slot)), speed);
 }

@@ -68,8 +68,8 @@ export function armStart() {
  * pole, at the line).
  */
 function setRollingGreen() {
-  const known = LEVEL.endless && !FIX.rollspeed ? HW_GREEN
-    : armRollGrid(game.start, ROLL_BACK, ROLL_PACE, ROLL_ACCEL);
+  const known = armRollGrid(game.start, ROLL_BACK, ROLL_PACE, ROLL_ACCEL)
+    ?? (LEVEL.endless && !FIX.rollspeed ? HW_GREEN : null);
   if (known !== null) game.start.tGreen = game.start.tGreen0 = known;
 }
 // (no car goes before its green - owner 11-22: "jump starts shouldn't be possible, like all other

@@ -75,6 +75,9 @@ function tickRoll() {
   if (!log.hw && log.prevPoleD != null && log.prevPoleD > total - 60 && poleD < 60
     && log.poleCross == null) log.poleCross = game.start.t;
   log.prevPoleD = poleD;
+  // (the highway: the pole's road distance past the marker's start + the line, HW_LINE_M)
+  if (log.hw && log.poleCross == null && game.start.markerS0 !== undefined && pole._hwf
+    && pole._hwf.s >= game.start.markerS0 + log.lineM) log.poleCross = game.start.t;
   if (log.lights.reds !== log.lastReds || log.lights.green !== log.lastGreen) {
     log.lightLog.push([log.lights.reds, log.lights.green ? 1 : 0, +game.start.t.toFixed(3)]);
     log.lastReds = log.lights.reds;
@@ -164,7 +167,7 @@ try {
     const lamps = await import('/src/world/startlights.ts');
     const state = await import('/src/game/state.ts'), shared = state.shared;
     const hwRace = world.LEVEL.endless ? await import('/src/highwayrace.ts') : null;
-    window.__rs = { lights: lamps.START_LIGHTS, lightLog: [], lastReds: -1, lastGreen: null,
+    window.__rs = { lineM: hwRace ? hwRace.HW_LINE_M : 0, lights: lamps.START_LIGHTS, lightLog: [], lastReds: -1, lastGreen: null,
       poleCross: null, prevPoleD: null, t: 0, sub: world.LEVEL.subtrack, query: wall.querySubtrack, hw: !!hwRace,
       backM: hwRace ? (slot) => hwRace.hwSlot(state.hwLevel(), slot).backM : gridlen.slotBackM,
       step: grid.GRID_STEP, mySlot: shared.gridSlot || 0,

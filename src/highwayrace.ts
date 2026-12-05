@@ -58,10 +58,17 @@ export function hwFrames(level: HighwayLevel, cars: AiCar[]) {
 // GRID_ROW m apart, the right-hand column GRID_STAG m further back (staggered); GRID_BACK m behind
 // the spawn. hwGridSpan = the road distances it covers (to clear traffic)
 const GRID_ROW = 14, GRID_STAG = 7, GRID_BACK = 12;
+/**
+ * The pole slot's road distance (the grid's front: GRID_BACK m behind the spawn).
+ * @param level the highway
+ * @returns road m
+ */
+export function hwPoleS(level: HighwayLevel) {
+  return roadFrame(level, level.spawn.x, level.spawn.y, null)!.s - GRID_BACK;
+}
 export function hwGrid(level: HighwayLevel, slot: number) {
-  const spawnS = roadFrame(level, level.spawn.x, level.spawn.y, null)!.s;
   const place = hwSlot(level, slot);
-  const pose = roadPose(level, spawnS - GRID_BACK - place.backM, place.columnM);
+  const pose = roadPose(level, hwPoleS(level) - place.backM, place.columnM);
   return { x: pose.x, y: pose.y, h: pose.h };
 }
 // a grid slot's lane (m off the road's base line) and m behind the pole's slot - the formation
@@ -75,7 +82,7 @@ export function hwSlot(level: HighwayLevel, slot: number) {
 export function hwGridSpan(level: HighwayLevel, count: number) {
   const spawnS = roadFrame(level, level.spawn.x, level.spawn.y, null)!.s;
   return [spawnS - GRID_BACK - (Math.ceil(count / 2) + 1) * GRID_ROW - 25,
-    spawnS + (FIX.rollspeed ? HW_LINE_M + LINE_CLEAR_M : 60)];
+    spawnS + (FIX.rollspeed || FIX.rollgrid ? HW_LINE_M + LINE_CLEAR_M : 60)];
 }
 // where to put a car back (crashed / stuck / rolled; owner 11-09, passed: "Resetting should start
 // up in the hard shoulder only"): at road distance s on the hard shoulder - from the other
