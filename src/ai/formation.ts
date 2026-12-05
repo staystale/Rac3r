@@ -131,36 +131,6 @@ export function roadFormationInput(car: AiCar, place: FormationPlace, pole: AiCa
     stationPace(car, pole, paceMps), throttleMax), handbrake: 0 };
 }
 
-// the pose trackPose fills (one object: a placed field costs no allocation)
-const POSE = { x: 0, y: 0, h: 0 };
-
-/**
- * A pose on the lap at a road distance and a side - onTrack's (world/tyrewall.ts), but BLENDED
- * between the two centreline points round it: onTrack snaps to the point behind (1.5 m apart), a
- * car carried along by it would move in 1.5 m jumps.
- * @param sub the lap
- * @param dist m along the lap (wrapped)
- * @param side m to the left (+) of the centreline, along the road's normal
- * @returns the pose (shared: read it before the next call)
- */
-export function trackPose(sub: Subtrack, dist: number, side: number) {
-  const pts = sub.pts, total = sub.totalDist, along = ((dist % total) + total) % total;
-  let low = 0, high = pts.length - 1;
-  while (low < high) {
-    const mid = (low + high + 1) >> 1;
-    if (pts[mid].dist <= along) low = mid; else high = mid - 1;
-  }
-  const from = pts[low], next = pts[(low + 1) % pts.length],
-    span = (low + 1 < pts.length ? next.dist : total) - from.dist,
-    blend = span > 0 ? (along - from.dist) / span : 0;
-  let turn = next.heading - from.heading;
-  turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-  POSE.h = from.heading + turn * blend;
-  POSE.x = from.x + (next.x - from.x) * blend + (from.nx + (next.nx - from.nx) * blend) * side;
-  POSE.y = from.y + (next.y - from.y) * blend + (from.ny + (next.ny - from.ny) * blend) * side;
-  return POSE;
-}
-
 /**
  * THE ROLLING GRID CARRIED AS ONE (?rollgrid): a car PLACED in the formation - at a pose, rolling
  * straight at a speed, as if the grid were one carried block - not driven. The motion fields are

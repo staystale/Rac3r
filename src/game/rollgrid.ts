@@ -9,9 +9,9 @@
 // each step, not driven, the green's time is known from the start (the marker reaching the line),
 // and at it all are let go on the same physics step.
 import { FIX } from '../core/fixes.ts';
-import { placeInFormation, trackPose } from '../ai/formation.ts';
+import { placeInFormation } from '../ai/formation.ts';
 import { LEVEL } from '../world/state.ts';
-import { querySubtrack } from '../world/tyrewall.ts';
+import { onTrackSmooth, querySubtrack } from '../world/tyrewall.ts';
 import { GRID_STEP, gridColumn } from './grid.ts';
 import { slotBackM } from './gridlen.ts';
 import { shared, game } from './state.ts';
@@ -112,6 +112,6 @@ export function placeField(dt: number) {
  */
 function placeSlot(car: typeof game.car, slot: number, markS: number, speed: number,
     sub: NonNullable<typeof LEVEL.subtrack>) {
-  placeInFormation(car, trackPose(sub, markS - slotBackM(slot, GRID_STEP), gridColumn(slot)),
+  placeInFormation(car, onTrackSmooth(sub, markS - slotBackM(slot, GRID_STEP), gridColumn(slot)),
     speed);
 }

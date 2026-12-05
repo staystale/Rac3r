@@ -90,6 +90,38 @@ export function onTrack<T extends object>(
   };
 }
 
+// the pose onTrackSmooth fills (one object: a carried field costs no allocation)
+const SMOOTH_POSE = { x: 0, y: 0, h: 0 };
+
+/**
+ * A pose on the lap at a distance and a side, BLENDED between the two centreline points round it.
+ * onTrack snaps to the point behind (1.5 m apart), which is right for a prop but not for a car
+ * carried along the road (game/rollgrid.ts): that would move in 1.5 m jumps and turn in steps.
+ * @param sub the lap
+ * @param dist m along the lap (wrapped)
+ * @param side m to the left (+) of the centreline, along the road's normal (onTrack's offset)
+ * @returns the pose, heading in h (shared object: read it before the next call)
+ */
+export function onTrackSmooth(sub: Subtrack, dist: number, side: number) {
+  const pts = sub.pts, total = sub.totalDist, along = ((dist % total) + total) % total;
+  let low = 0, high = pts.length - 1;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (pts[mid].dist <= along) low = mid; else high = mid - 1;
+  }
+  const from = pts[low], next = pts[(low + 1) % pts.length],
+    span = (low + 1 < pts.length ? next.dist : total) - from.dist,
+    blend = span > 0 ? (along - from.dist) / span : 0;
+  let turn = next.heading - from.heading;
+  turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+  SMOOTH_POSE.h = from.heading + turn * blend;
+  const normalX = from.nx + (next.nx - from.nx) * blend,
+    normalY = from.ny + (next.ny - from.ny) * blend;
+  SMOOTH_POSE.x = from.x + (next.x - from.x) * blend + normalX * side;
+  SMOOTH_POSE.y = from.y + (next.y - from.y) * blend + normalY * side;
+  return SMOOTH_POSE;
+}
+
 // QUERIES BY LEVEL (a figure of eight, world/trackunder.ts): GROUND, the stretch under the track is
 // not looked at - a car on the ground at the crossover is on the road over it; UNDER, only that
 // stretch - a car in the underpass is on the road below. ALL (as before) for every build-time

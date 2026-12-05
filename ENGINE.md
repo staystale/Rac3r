@@ -1398,7 +1398,7 @@ distance on to the lap's line (`markerTimeTo`) - `tGreen` and `tGreen0` are set 
 is not used), so the standing start's lights run (`hud/overlays.ts`: a rolling start with a finite
 `tGreen` shows ROLLING START, then the reds 3-2-1 and GO!; the gantry as ever, `stepStartLights`).
 Each physics step `placeField` (called first in `loop.ts stepWorld`) PLACES every car, yours too, at
-marker - `slotBackM(slot)`, column `gridColumn(slot)` (`trackPose`: onTrack's pose blended between the
+marker - `slotBackM(slot)`, column `gridColumn(slot)` (`onTrackSmooth`, tyrewall.ts: onTrack's pose blended between the
 centreline points, which snaps in 1.5 m jumps), heading along the road, speed along it, yaw 0,
 steering 0, wheels cleared (`wU` undefined: the first real step sets them rolling), gear and revs by
 `gearFor`, the springs on the ground (`groundInit` false: `applyGround` puts them on it); it sets
