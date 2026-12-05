@@ -60,7 +60,13 @@ build's full record (what was built, every number) is in `TODO-DONE.md` under it
   0.3-3.1), the green at the marker's time (pole crosses 4-12 ms after it, one step), no lurch or
   wheelspin at the release (wheelspin <= 2.1 m/s as off 0.9-2.8; stock-car off 19-22), 3-2-1-GO on the
   reds. Open: contacts in the 10 s after the green are not lower (Old Wobbly 41 on vs 19 off over
-  12 runs); stage 2 (the highway's flying start) waits.
+  12 runs).
+  BUILT STAGE 2 (12-05, the highway's flying start, same switch): the marker runs at HW_ROLL_PACE
+  25 m/s from t 0 from the pole's grid place, the green at HW_LINE_M / pace = 10.4 s, the 3-2-1-GO
+  on the HUD; PC numbers (5 AI + traffic 1.5, 12 runs per mode): gap off slot at the green <= 0.23
+  m (plain off <= 15.9, ?rollspeed <= 240), speed spread <= 0.04 m/s (8.5 / 27), the green 25 ms
+  before the pole's crossing of the line (one step + the road frame), contacts before / after the
+  green 0 / 3 (off 23 / 19, ?rollspeed 35 / 5), no lurch (dv >= -0.19), wheelspin <= 1.8.
 - [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (owner 12-02: "they still seem to glitch and
   pop out or reset sometimes ... needs another pass ... careful looking at and logical
   suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);

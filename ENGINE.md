@@ -1407,7 +1407,11 @@ world clock, walls, ground, trailer and contacts still run; no tyre heat, wear o
 step the green comes (marker time at the END of the step >= tGreen) nothing is placed: every car
 steps freely on the SAME step (`greenrelease.ts heldAtGreen` returns the field's hold: no per-driver
 reaction), your input counts from that step (`sim.ts gridHeldInput`; with ?autopilot too). Not carried:
-a split start, a start line, a rally stage, a spawn off the lap, the highway (stage 2).
+a split start, a start line, a rally stage, a spawn off the lap. THE HIGHWAY: a flying start - the marker
+runs at HW_ROLL_PACE from t 0 (markerAccel Infinity) from `hwPoleS`, cars at roadPose(marker - backM,
+hwSlot columnM), the green at HW_LINE_M / pace; `hwGridSpan` clears the traffic to the line as
+?rollspeed's does. The HUD counts a rolling start in only when `markerS0` is set (the plain
+highway keeps ROLLING START).
 `tools/scratch/_rollspeed.mjs` (gaps, speeds, the green's time vs the pole's crossing, the release's
 speed change, wheelspin, gear and revs), `_rollgridshots.mjs` (the countdown and the grid).
 

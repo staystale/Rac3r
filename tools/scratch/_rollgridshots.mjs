@@ -2,7 +2,7 @@
 // (tools/lib/determinism.mjs), a rolling-start circuit VS AI. Per phone size (844x390, 390x844): the
 // HUD at each step of the count - ROLLING START, 3, 2, 1 (the reds), GO - and the grid 0.05 s before
 // the green and 0.5 s after it; each frame's gap to slot and speeds are printed. LEVEL=dieatona
-// AI=11 SEED=1 OUT=dir ZOOM=0.6 (the camera's debug zoom, to see the whole grid); a switch through
+// AI=11 SEED=1 TRAFFIC=0 OUT=dir ZOOM=0.6 (the camera's debug zoom, to see the whole grid); a switch through
 // RAC3R_QUERY (rollgrid=1). node tools/scratch/_rollgridshots.mjs
 import { startServer, launchBrowser, gotoGame, extraQuery } from '../lib/browser.mjs';
 import { installDeterminism, launchLevel, SETTLE_MS } from '../lib/determinism.mjs';
@@ -48,7 +48,7 @@ try {
     });
     await page.evaluate((seed) => window.__rt.seed(seed), SEED);
     await page.evaluate(launchLevel, [LEVEL_ID, { car: 'saloon-rwd', ai: AI, diff: 2,
-      aiCars: 'class', traffic: 0 }]);
+      aiCars: 'class', traffic: Number(process.env.TRAFFIC || 0) }]);
     await page.waitForTimeout(SETTLE_MS);
     await page.evaluate(() => { window.__rt.step(60); });
     if (ZOOM) await page.evaluate((zoom) => window.__game.renderer.debugZoom(zoom), ZOOM);

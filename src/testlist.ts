@@ -16,10 +16,11 @@ export const TEST_LIST: TestEntry[] = [
     id: 'rollgrid',
     added: '2026-12-05',
     name: 'A rolling start: the grid rolls as one block, 3-2-1-GO, all released together',
-    where: 'Test link + &rollgrid=1: VS AI at Dieatona or Old Wobbly (the highway comes later)',
+    where: 'Test link + &rollgrid=1: VS AI at Dieatona or Old Wobbly, and a HIGHWAY race VS AI',
     try: 'The whole grid, yours too, rolls up behind the pole in its places; ROLLING START, then '
       + 'the reds light 3-2-1 and GO as the front crosses the line; every car is level at the '
-      + 'green and all go together; you take over at once.',
+      + 'green and all go together; you take over at once. On the highway the field is already at '
+      + '90 km/h from the start (a flying start).',
     wrong: 'Any car ahead of or behind its place at the green, a lurch or wheelspin at the '
       + 'release, a car released early or late, or no countdown.',
   },
