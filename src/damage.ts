@@ -13,6 +13,8 @@ import {
 import { levelStingers, tyresOnStinger } from './world/stingers.ts';
 import { LEVEL } from './world/state.ts';
 import { crashOil, rollOil } from './world/oil.ts';
+import { FIX } from './core/fixes.ts';
+import { sumpAt } from './physics/leakplaces.ts';
 import { crashDebris, wheelBits, rollParts, crushedEngine, dragPull } from './world/debris.ts';
 import { mendHanging, stepHanging, type HangCar } from './world/hanging.ts';
 import { stepFaults, type FaultCar } from './physics/faults.ts';
@@ -287,6 +289,20 @@ function sideKick(car: DamageCar, vx0: number, vy0: number, lateral: number, del
 }
 
 /**
+ * The share of a hit that landed at the engine's end (?crashspill): the front corners' for a
+ * front engine, the rear corners' for a mid or rear one.
+ * @param car the car
+ * @param weights the four corner shares of the hit
+ * @returns 0..1
+ */
+function engineShare(car: DamageCar, weights: number[]): number {
+  const total = weights[0] + weights[1] + weights[2] + weights[3] || 1;
+  const carId = (car as unknown as { spec?: { id?: string } }).spec?.id || '';
+  const front = sumpAt(carId) > 0;
+  return (front ? weights[0] + weights[1] : weights[2] + weights[3]) / total;
+}
+
+/**
  * One resolved collision: the velocity change since (vx0, vy0) becomes a scrape or an impact.
  * @param car the car, its velocity already changed by the collision
  * @param vx0 velocity x before, m/s
@@ -331,7 +347,8 @@ export function hit(
   crackOnHit(hurt as DamagedCar & EngineCar, amt * Math.max(weights[0], weights[1]) * radiator,
     rnd);
   // a big crash spills oil (world/oil.ts)
-  crashOil(car, amt, rnd);
+  // (?crashspill: more if the hit was at the engine's end of the car)
+  crashOil(car, amt, rnd, FIX.crashspill ? engineShare(car, weights) : 1);
   car.dmgBill = (car.dmgBill || 0) + amt * REPAIR_PER;
   car.dmgHits = (car.dmgHits || 0) + 1;
   car.dmgFlash = 1;
