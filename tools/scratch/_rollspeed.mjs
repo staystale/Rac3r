@@ -68,6 +68,16 @@ function goStep(log, game, cars, green, speedOf) {
       d: now[i] - log.goPrev[i], thr: one.car.throttleUsed }));
     log.goK++;
   }
+  // (the first 30 frames, 0.5 s: each car's deepest speed loss since before the green, and when)
+  if (green && log.goPrev) {
+    if (!log.goV0) { log.goV0 = log.goPrev; log.goN = 0; log.goMin = now.map(() => 0); log.goAt = now.map(() => 0); }
+    if (log.goN < 30) {
+      log.goN++;
+      now.forEach((speed, i) => {
+        if (speed - log.goV0[i] < log.goMin[i]) { log.goMin[i] = speed - log.goV0[i]; log.goAt[i] = log.goN; }
+      });
+    }
+  }
   log.goPrev = now;
 }
 
@@ -210,6 +220,12 @@ try {
       aiThr: ai.map((row) => fix(row.thr ?? -1, 2)).join(','), meThr: me && fix(me.thr ?? -1, 2),
       v0: ai.map((row) => fix(row.v0, 2)).join(',') }));
   }
+  const mins = out.goMin || [], ats = out.goAt || [];
+  const aiIdx = mins.map((_, i) => i).filter((i) => i > 0);
+  const worst = aiIdx.reduce((best, i) => (mins[i] < mins[best] ? i : best), aiIdx[0]);
+  console.log('GOLOSS ' + JSON.stringify({ level: LEVEL_ID, seed: SEED,
+    aiWorstLoss05s: fix(mins[worst], 3), atFrame: ats[worst], meLoss05s: fix(mins[0], 3),
+    meAtFrame: ats[0], aiLosingCars: aiIdx.filter((i) => mins[i] < mins[0] - 0.02).length }));
   console.log('RESULT ' + JSON.stringify({ level: LEVEL_ID, car: CAR, levels: process.env
     .CAR_LEVELS || 'stock', seed: SEED, switches: process.env.RAC3R_QUERY || '-',
   power: fix(out.mods.power, 3), mySlot: out.mySlot, greenS: fix(out.tGreen, 1),
