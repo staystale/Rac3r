@@ -310,7 +310,7 @@ function drawEffects(ctx: RenderCtx, game: RenderGame, wallDt: number) {
   ].filter(onGround);
   ctx.setAirCars(effectCars);   // the cars stirring the air (render/airflow.ts)
   for (const car of effectCars) {
-    ctx.addEngineSmoke(car, wallDt);
+    ctx.addEngineSmoke(car, wallDt, car !== game.car);   // not yours: AI or traffic (?aipuffs)
     ctx.addChips(car);
     ctx.addSparks(car, wallDt);
   }

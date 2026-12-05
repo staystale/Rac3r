@@ -101,4 +101,11 @@ export const FIX = {
   // ?nodrips (owner 12-02: no blue / purple smoke): a leak no longer drips coloured smoke-pool
   // puffs; the ground's wet and oil patches (engineheat.ts stepLeaks) are the only drips
   nodrips: atLoad('nodrips'),
+  // ?aipuffs (Worker B 12-05, the puff pool popping trails): an AI car's engine smoke only near
+  // the screen, and those puffs marked AI (render.ts drawEffects, render/particles.ts) so a full
+  // pool drops the far AI puffs first, never your own trails
+  aipuffs: atLoad('aipuffs'),
+  // ?fadesteps: the puff fade in 8 steps in place of 4, so the last step is too faint to see
+  // vanish (render/fxroom.ts PUFF_FADE_STEPS)
+  fadesteps: atLoad('fadesteps'),
 };

@@ -1,6 +1,7 @@
 // The PARTICLES layer of the renderer: thrown material - puffs, spray, smoke, paint chips and
 // sparks. createParticles owns the pools and returns the add / draw entry points.
 import { SPRITE_PPM, fxRandom } from "./shared.ts";
+import { FIX } from '../core/fixes.ts';
 import { emitEngineSmoke, type PuffAt, type SmokeCar } from './enginesmoke.ts';
 import type { Spray } from "../world/types.ts";
 import { airOf, windNow, type AirCar } from './airflow.ts';
@@ -68,6 +69,10 @@ export interface ParticleCtx {
 // out / vanish sometimes"; MEASURED _puffwatch, Knobhill 60 s: 5 AI never filled 640, 19 AI sat at
 // 640 and cut 1796 puffs short, 360 of them on your screen)
 const MAX_PUFFS = 1600;
+// ?aipuffs: m past the view an AI car still throws engine smoke. A puff lives up to ~1.4 s
+// (ENGINE_SMOKE life) and a car at ~45 m/s covers ~60 m in that time, so a car entering the view
+// already trails its smoke
+const AI_PUFF_MARGIN_M = 60;
 // 1200 (passed 11-04; MEASURED tools/scratch/_fxpools.mjs, Knobhill 19 AI 60 s: 400 full, 2730
 // crash chips cut short, 830 on the screen)
 const MAX_CHIPS = 1200;
@@ -716,6 +721,19 @@ function withCarDebts(state: ParticleState, car: object, emit: () => void, byAi 
 }
 
 /**
+ * Whether a car is inside the view plus AI_PUFF_MARGIN_M (the same maths as the renderer's
+ * viewBounds).
+ * @param ctx the particle context
+ * @param car the car
+ * @returns true when its engine smoke is worth throwing
+ */
+function nearView(ctx: ParticleCtx, car: { x: number; y: number }): boolean {
+  const halfW = ctx.view.W / 2 / ctx.PPMz() + AI_PUFF_MARGIN_M;
+  const halfH = ctx.view.H / 2 / ctx.PPMz() + AI_PUFF_MARGIN_M;
+  return Math.abs(car.x - ctx.cam.x) <= halfW && Math.abs(car.y - ctx.cam.y) <= halfH;
+}
+
+/**
  * Build the particle layer.
  * @param view the canvas view
  * @param cam the camera
@@ -738,8 +756,13 @@ export function createParticles(view: View, cam: Cam, helpers: ParticleHelpers) 
       withCarDebts(state, car, () => emitSpray(ctx, car, marks, wallDt), byAi),
     addSmoke: (car: ParticleCar, marks: RenderMarks, wallDt: number, byAi = false) =>
       withCarDebts(state, car, () => emitTyreSmoke(ctx, car, marks, wallDt), byAi),
-    addEngineSmoke: (car: SmokeCar, wallDt: number) =>
-      emitEngineSmoke(puffAt, puffOver, car, wallDt),
+    addEngineSmoke: (car: SmokeCar, wallDt: number, theirs = false) => {
+      const byAi = theirs && FIX.aipuffs;   // not yours: only near the view, and marked AI
+      if (byAi && !nearView(ctx, car)) return;
+      state.aiThrowing = byAi;   // the puffs marked AI: makeRoom drops them first
+      emitEngineSmoke(puffAt, puffOver, car, wallDt);
+      state.aiThrowing = false;
+    },
     addChips: (car: ParticleCar) => emitChips(ctx, car),
     addSparks: (car: ParticleCar, wallDt: number) => emitSparks(ctx, car, wallDt),
     drawChips: (wallDt: number) => renderChips(ctx, wallDt),

@@ -1024,6 +1024,12 @@ off / on): racing laps fronts smoke 5-8 % -> 1 % of the time; a held 1.1 g corne
 5 % (gripping ones none); burnouts, donuts, lock-ups and hot slides at -12 to +45 % of the puffs
 (the old rule: heat share from 60 C at any slip over 2 m/s, gripping or not).
 
+Puff pool: `MAX_PUFFS` 1600 each for the under and over pools (render/particles.ts `makeRoom`: off
+screen AI puffs go first, then yours). `?aipuffs=1`: an AI or traffic car throws engine smoke
+(`render.ts drawEffects`) only inside the view plus `AI_PUFF_MARGIN_M` (60 m), and those puffs are
+marked `ai` (`addEngineSmoke byAi`), so a full pool lets them go first. `?fadesteps=1`: the puff
+fade (render/fxroom.ts `PUFF_FADE_STEPS`) in 8 steps in place of 4.
+
 ## Drawing (`render.ts` and `render/`)
 
 - Pixel art: the world is drawn into a low-resolution art-pixel buffer (about 15 art px per metre at

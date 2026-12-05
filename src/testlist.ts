@@ -34,6 +34,25 @@ export const TEST_LIST: TestEntry[] = [
       + 'formation falling apart.',
   },
   {
+    id: 'aipuffs',
+    added: '2026-12-05',
+    name: 'Smoke, exhaust and dust trails no longer cut out: AI smoke only near the screen',
+    where: 'Test link + &aipuffs=1: a race VS AI with a full field, cold weather; also a gravel '
+      + 'run-off',
+    try: 'Smoke, exhaust and dust trails stay whole; AI cars coming into view already trail their '
+      + 'exhaust.',
+    wrong: 'Any trail cutting out or vanishing mid-air, the exhaust of an AI car '
+      + 'starting only once it is on screen.',
+  },
+  {
+    id: 'fadesteps',
+    added: '2026-12-05',
+    name: 'Smoke puffs fade out smoothly at the end, no pop',
+    where: 'Test link + &fadesteps=1: anywhere with smoke (spin the tyres, a damaged engine)',
+    try: 'Puffs fade out smoothly at the end.',
+    wrong: 'A puff popping out, or the smoke looking less like the pixel style than before.',
+  },
+  {
     id: 'nodrips',
     added: '2026-12-05',
     name: 'A leaking car drips only on the ground: no blue or purple puffs',
