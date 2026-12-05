@@ -260,6 +260,12 @@ UPGRADED to that spec, not a second car; the EXISTING PAIRS - Saxo VTR / Saxo Ma
 Fiesta / Fiesta RX and any others - MERGE into one car with upgrade paths when the upgrade system comes); 5 SOUND + SETTINGS (G); 6 UPGRADES + GARAGE + STORY (H, the plan
 discussed with the owner first, any time); 7 the CHAMPIONSHIPS (3c). Then MULTIPLAYER (I).
 Foreman's rough estimate 11-22: 6-8 weeks at the current pace.
+STATUS 12-05: 1, 2 done; 3 the frame-rate pass done (perfpass, spikecap), LOADING HELD (owner 12-05:
+"loading feels okay ... hold off until later", measure first when it comes); 4 done (Nitrous Nook =
+the Glen Hellish brief, Crossover Cross = Swapsies, Old Wobbly, all PASSED); 4b done (car batches 1-5,
+100 cars in the roster); 6 upgrades steps 0-3 + 7 PASSED 12-01 (H below: steps 4-6 open). NEW CARS
+(owner 12-05): always the ONE CAR system - check roadversions.ts / carlevels.ts / upgradeparts.ts
+first; every new car gets its levels, upgrade paths and the visuals for them.
 
 - PARKING CONTROLLER (B, LATER - owner 11-30 "Okay A now, B later"; plan it with the owner before
   building): its own module (beside the pit stop and the drive-out, sharing ai/revRoom.ts's room
@@ -462,7 +468,8 @@ THE 10 NEW CARS (owner-approved names 11-16; one switch and one hand-back each; 
   the HEAD-TO-HEAD SWAP-OVER (two parallel lanes crossing on a bridge, mixed tarmac and gravel).
   NAMES (owner 11-13: "Ok yea names work"): Holjes = HOLY JEEZ (PASSED), Croft RX = CROUGHED RX (PASSED; its own
   full-size level of the Croughed venue; the half-size circuit unchanged), Pembrey = PEMBREEZY, Blyton
-  Park = BLIGHTY PARK, the Nitro-style one (after Glen Helen) = GLEN HELLISH, the swap-over = SWAPSIES. Real (traced, real tarmac / gravel
+  Park = BLIGHTY PARK, the Nitro-style one (after Glen Helen) = GLEN HELLISH (built as NITROUS NOOK, PASSED 11-29), the swap-over = SWAPSIES (built as
+  CROSSOVER CROSS, PASSED 11-29). Real (traced, real tarmac / gravel
   split, real jumps, real joker), at FULL SIZE as the other short courses (NOTES: track scale), not
   stiff or boring, with the props pass and the barrier check in the first hand-over (NOTES: every
   new track). One switch each. PEMBREEZY ALSO AS A ROAD CIRCUIT (owner 11-13: "Pembreezy for an all
