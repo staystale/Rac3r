@@ -23,7 +23,6 @@ import type { createAudio } from '../audio.ts';
 import type { InputState } from '../input.ts';
 import type { createMenu } from '../menu.ts';
 import type { createAIDriver } from '../ai/circuit.ts';
-import type { createAutoDriver } from '../ai/autodrive.ts';
 import type { createMeter } from '../ui/meter.ts';
 import type { createReporter } from '../ui/report.ts';
 import type { createFramePacer } from './pacing.ts';
@@ -64,9 +63,6 @@ export type GameCar = Car & DamageCar & DamageState & {
 /** A track cut in progress (game/order.ts): the progress gained; where it left the road. */
 export interface CutRun { gain: number; prog?: number; q?: number }
 
-/** Keeps a car's scripted formation driver (the start, or an AI entry: order.ts formationWant). */
-export interface FormKeeper { formDrv?: ReturnType<typeof createAutoDriver> }
-
 /** Puts a car down at a spot, facing a heading (a reset). */
 export type PlaceCar = (car: GameCar, x: number, y: number, heading: number) => void;
 
@@ -93,7 +89,7 @@ export interface StuckWatch { x: number; y: number; t: number; from: number; bac
 export type AiDriver = ReturnType<typeof createAIDriver>;
 
 /** One AI racer: its car, its driver, and the game's bookkeeping. */
-export interface AiEntry extends FormKeeper {
+export interface AiEntry {
   car: GameCar; drv: AiDriver;
   inGate: boolean;
   offT?: number;   // seconds off the road
@@ -114,13 +110,11 @@ export interface AiEntry extends FormKeeper {
 export type HurtEntry = Pick<AiEntry, 'car' | 'drv' | 'hurtWait' | 'hurtT'>;
 
 /** The race start: lights on, the clock, green, a rolling (formation) start. */
-export interface GameStart extends FormKeeper {
+export interface GameStart {
   on: boolean; t: number; tGreen: number; green: boolean; rolling?: boolean;
   tGreen0?: number;   // the green as first set (a stage's later starters count from it)
-  prevD?: number | null;   // the pole car's distance last step (the rolling start's line)
-  lineS?: number;   // ?rollspeed: the highway's line, its road distance (order.ts stepRoadGreen)
-  // ?rollgrid (game/rollgrid.ts): the formation marker's road distance at t 0, its pace m/s and
-  // build-up m/s2 (Infinity: a flying start), and whether this step's cars are PLACED, not driven
+  // a rolling start's (game/rollgrid.ts): the formation marker's road distance at t 0, its pace m/s
+  // and build-up m/s2 (Infinity: a flying start), and whether this step's cars are PLACED
   markerS0?: number; markerPace?: number; markerAccel?: number; placed?: boolean;
 }
 

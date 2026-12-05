@@ -11,7 +11,6 @@
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip, nearestIdx } from "./line.ts";
 import { repair } from "../damage.ts";
-import { FIX } from "../core/fixes.ts";
 import { PIT_LIMIT_V, fitFreshTyreTemps, onPitLane, pitWorkTime } from "../world/pitlane.ts";
 import type { PitBox, PitLevel } from "../world/pitlane.ts";
 import type { AiCar, DriveCtx, JokerCtx } from "./types.ts";
@@ -263,8 +262,8 @@ function onTheLap(drv: Drv, car: AiCar, lap: { pit: PitState;
   releaseBox(car as PickCar, pit);
   const count = drv.count;
   const toSwitch = (((branch.switchI! - nearIdx) % count) + count) % count * drv.line.sp;
-  // (?pitafterline: not before its first crossing of the line - decided on the pass after)
-  const early = FIX.pitafterline && where.crossed === false;
+  // (not before its first crossing of the line - decided on the pass after)
+  const early = where.crossed === false;
   if (toSwitch < DECIDE_M && pit.decLap !== where.lap && !early) {
     decidePit(drv, car, pit, { rules, lap: where.lap, laps: where.laps, cars });
   }

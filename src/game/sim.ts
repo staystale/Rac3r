@@ -21,7 +21,7 @@ import { stampCrossingMarks } from "../marks.ts";
 import { takeThrownPlanks } from "../world/marshalbox.ts";
 import { throwParts, stepParts, SPARE_CORNER } from "../world/debris.ts";
 import { trackSpotOf } from "../world/trackunder.ts";
-import { resetCar, startHeld, stepOrder, formationWant } from './order.ts';
+import { resetCar, startHeld, stepOrder } from './order.ts';
 import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
 import { shared, game } from './state.ts';
@@ -155,18 +155,15 @@ function feedStickSpeed() {
 }
 
 /**
- * The player's input held on the start grid: driven in the formation (a circuit's rolling start),
- * or braked. ?rollgrid: the cars are placed, not driven (game/rollgrid.ts), so your input stays
- * live and counts from the green's own step.
+ * The player's input held on the start grid: braked at a standing start; a rolling start's cars
+ * are placed, not driven (game/rollgrid.ts), so your input stays live and counts from the green's
+ * own step.
  * @param inp the sampled input
  * @returns the input the sim steps with
  */
 function gridHeldInput(inp: CarInput): CarInput {
   if (shared.mode === 'menu' || !startHeld()) return inp;
-  const formed = game.start.rolling && formationWant(game.car, shared.gridSlot || 0, game.start);
-  if (formed) return { ...inp, ...formed, reverse: 0, shiftUp: false, shiftDown: false };
-  if (game.start.markerS0 !== undefined) return inp;
-  // held on the grid (a rolling start's formation drives the car, above)
+  if (game.start.rolling) return inp;
   return { ...inp, throttle: 0, brake: 1, handbrake: 0, reverse: 0 };
 }
 
@@ -181,8 +178,8 @@ export function readFrameInput(wallDt: number): CarInput {
   let inp: CarInput = shared.input.update(wallDt);
   inp = gridHeldInput(inp);
   // ?autopilot=1: the AI drives the player car; the phone judder test (drops) needs no fingers
-  // (?rollgrid: through the held grid too - the cars are placed, so it counts from the green)
-  const free = !startHeld() || game.start.markerS0 !== undefined;
+  // (through the held grid too on a rolling start - the cars are placed: counts from the green)
+  const free = !startHeld() || game.start.rolling;
   if (shared.settings.autopilot && shared.mode !== 'menu' && free && shared.autoDrv)
     inp = autopilotInput(wallDt);
   // MENU: the demo car drives itself (src/ai/autodrive.ts — the same driver as the lap bench and

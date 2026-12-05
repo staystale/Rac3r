@@ -9,20 +9,6 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 
-- [ ] BUG, BUILT 12-05 as ?pitafterline (switch off = as before; simhash SAME) - TO TEST (owner 12-02): "on races with pit
-  stops, sometimes after the random change some AI take a pit stop before they've even crossed the
-  start line. They should have to cross the start-finish line at least once before taking a pit
-  stop." (Seen in wA153: 2 of 160 cars pitted on their first pass, lap 1's plan decided before the
-  line.) Fix: no pit stop before a car's first crossing of the start-finish line, any race length;
-  the random spread itself stays as passed. Its own switch; measure the same seeded pit runs.
-  BUILT: ai/driverPits.ts onTheLap does not decide while `ctx.crossed` is false (game/ai.ts: the
-  race's own progress `car._prog` < 0 or unset (the AI steps before the race order), the grid sits at negative progress); it decides on the pass
-  after. MEASURED (the PC, brands-snatch, 20 AI, seeds 1-4, 3 and 5 laps, off vs on): turned into
-  the pits before the first crossing 1 of 160 cars off (3 laps, seed 3, a lap-1 plan: 0 on, its
-  stop moved to lap 3), 0 of 160 on; 5 laps (fuel) identical off and on. Stops by lap, 3 laps: off
-  {0:1, 1:48, 2:31}, on {1:46, 2:33, 3:1}; 5 laps both {1:22, 2:21, 3:33, 4:3}; missed 1 / 1; the
-  other 7 pairs of runs identical, the one that differs (3 laps seed 3): longest queue 7 / 6,
-  contacts entry/lane/exit 5/14/12 / 14/14/22.
 - [ ] NEXT 2, NO COLOURED SMOKE - BUILT 12-05 as ?nodrips (knobhill, 8 leaking cars, 60 s: blue+purple drip puffs 4755+4755 thrown, pool peak 921 -> 275, no early drops either way; renderhash --only knobhill,test-track,highway + simhash SAME off; photos tools/scratch/_nodrips-*.png) (owner 12-02: "blue and maybe even purple smoke sometimes for water
   and oil. That should never happen ... the only smoke or steam should be steam white-grey and smoke
   darker grey to black, depending on what's damaged"; "this should have been caught by our no new
@@ -32,41 +18,6 @@ build's full record (what was built, every number) is in `TODO-DONE.md` under it
   water patches) at the previously agreed rate; a damaged part has a chance to spill in a crash;
   smoke stays steam (white-grey) or smoke (grey to black) only. CHECK FIRST what the ground system
   already does for leaks and crashes. Its own switch.
-- [ ] NEXT 3, THE ROLLING GRID AND THE COUNTDOWN (owner 12-02: "the pole can pull away first and gets
-  a little head start ... all grid positions are fixed and they all roll together as one grid, so
-  no one has an advantage, no matter power of car"; "we've lost the countdown. It should go 3, 2, 1,
-  go at the start of every race, including highways"; "highway races can start rolling as well ...
-  they don't have to start from a stop and roll up to speed"). CAUSE: ai/formation.ts holdSpeed
-  pushes only as hard as the gap, so cars behind settle 1.6-2.8 m short and a little slower; a
-  rolling green comes at a line, so the HUD shows ROLLING START and no 3-2-1 (hud/overlays.ts
-  startLightsText). PLAN (owner's idea, agreed): HOLD THE WHOLE GRID AS ONE - during the formation
-  every car (yours too) is placed on its slot by the game (kinematic: slot position, heading, the
-  pole's speed; gear and revs set to match), not driven by rules; at the green all are released
-  in the same instant at the same speed. 3-2-1-GO on EVERY race: on a rolling start timed to the
-  pole reaching the line (distance / speed), on a standing start as now. The HIGHWAY: a flying start
-  (the field placed already at the pace, the 3-2-1 straight away). Watch the hand-over (no lurch,
-  wheelspin or gap at release). Measure: gaps and speeds at the green, places at +10 s, engine 1 /
-  stock / 10, circuits and highway. Its own switch.
-  PLAN AGREED 12-05 (?rollgrid, Worker A after ?pitafterline): a formation MARKER (track / road m)
-  moves on a fixed curve (circuits: ROLL_ACCEL to ROLL_PACE from the grid; highway: HW_ROLL_PACE
-  from t 0, a flying start); every car (yours too) PLACED each step at marker - slotBackM(slot),
-  gridColumn(slot) (onTrack / roadPose), heading along the road, velocity = the marker speed, gear
-  and revs by trafficSpawn gearFor; tGreen worked out at armStart (distance to the line / the
-  curve), so the standing-start 3-2-1 lights run (ROLLING START under the reds until then); at the
-  green EVERY car released on the same instant (no greenrelease reaction; owner 12-05).
-  BUILT STAGE 1 (12-05, circuits, ?rollgrid; game/rollgrid.ts, ai/formation.ts placeInFormation;
-  Worker A, PC numbers, 5 rolling levels x seeds 1-4 x engine 1 / stock / 10, 11 AI): at the green
-  every car's gap to its slot 0.01-0.12 m (off 1.2-9.9 m), speed spread 0.01-0.06 m/s (off
-  0.3-3.1), the green at the marker's time (pole crosses 4-12 ms after it, one step), no lurch or
-  wheelspin at the release (wheelspin <= 2.1 m/s as off 0.9-2.8; stock-car off 19-22), 3-2-1-GO on the
-  reds. Open: contacts in the 10 s after the green are not lower (Old Wobbly 41 on vs 19 off over
-  12 runs).
-  BUILT STAGE 2 (12-05, the highway's flying start, same switch): the marker runs at HW_ROLL_PACE
-  25 m/s from t 0 from the pole's grid place, the green at HW_LINE_M / pace = 10.4 s, the 3-2-1-GO
-  on the HUD; PC numbers (5 AI + traffic 1.5, 12 runs per mode): gap off slot at the green <= 0.23
-  m (plain off <= 15.9, ?rollspeed <= 240), speed spread <= 0.04 m/s (8.5 / 27), the green 25 ms
-  before the pole's crossing of the line (one step + the road frame), contacts before / after the
-  green 0 / 3 (off 23 / 19, ?rollspeed 35 / 5), no lurch (dv >= -0.19), wheelspin <= 1.8.
 - [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (owner 12-02: "they still seem to glitch and
   pop out or reset sometimes ... needs another pass ... careful looking at and logical
   suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);
@@ -870,19 +821,8 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   THE DONINGTON FOLLOW-UPS (owner 12-01; the ?aisight report at Dongington): ?hairpinfollow PASSED 12-02, the default (TODO-DONE,
   PASSED 12-02). ?liftfirst PASSED 12-02, the default 12-05
   (TODO-DONE, PASSED 12-02, LIFT FIRST).
-  THE HIGHWAY'S ROLLING START (owner 12-02: "upgraded cars on rolling starts can be quicker than
-  their stock counterparts"; on the highway): the formation already held a speed - MEASURED
-  (tools/scratch/_rollspeed.mjs, 8 cars, traffic, seeds 1-3, your car engine 1 / stock / 10): at
-  the green (6 s, ~54 km/h) within 0.1 m/s and 1.2 m of each other, the gain all after it (engine
-  10: 5th -> 1st in 10 s). ?rollspeed BUILT (Worker A; owner's option c), under test: the pace
-  builds to 90 km/h and the green comes as the pole crosses a line 260 m up the road. MEASURED
-  (_rollspeed, highway, 8 cars, traffic, seeds 1-6 x your car engine 1 / stock / 10, off -> on):
-  the green 6.0 -> 15.8 s at 14.4 -> 25.2 m/s; speed spread at the green 0.13-0.17 -> 0.19 m/s
-  (an engine-1 car 1.41: it falls 4.5 m off its slot at 90 km/h); out of place 0 / 0; bumps
-  before the green 0 / 0, with traffic 0 / 0; in the 10 s after it bumps 4 -> 10 and with traffic
-  0 -> 6 (the field meets the traffic at speed); in those 10 s engine 10 gained 1.5 places a
-  start off (stock -0.3), -0.2 on (stock -0.5). A longer clear road after the green (to cut the
-  bumps with traffic) was offered; the owner 12-02: "leave highways as they are for now".
+  THE HIGHWAY'S ROLLING START (?rollspeed): SUPERSEDED by ?rollgrid's flying start, passed 12-05
+  (TODO-DONE, PASSED 12-05, THE ROLLING GRID HELD AS ONE).
 
 ## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
 

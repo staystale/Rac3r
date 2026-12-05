@@ -1,10 +1,6 @@
 // order.ts — The start lights, the rolling start, track cuts and the race order.
 import { finishOf } from '../highway/finish.ts';
 import { reset, PHYSICS_STEP_SECONDS } from '../vehicle.ts';
-import { createAutoDriver } from '../ai/autodrive.ts';
-import { HW_GREEN, HW_LINE_M, HW_ROLL_PACE, hwSlot } from '../highwayrace.ts';
-import { roadFrame } from '../highway.ts';
-import { FIX } from '../core/fixes.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
 
@@ -14,17 +10,16 @@ import { onTrack, queriesAt, querySubtrack } from "../world/tyrewall.ts";
 import { atGradeCrossing } from "../world/gradecross.ts";
 import { inTrackUnderpass, queryLevelOf } from "../world/trackunder.ts";
 import { onGround } from "../world/crossinggeo.ts";
-import { STAGE_GAP_S, GRID_STEP, gridColumn } from './grid.ts';
-import { slotBackM } from './gridlen.ts';
+import { STAGE_GAP_S } from './grid.ts';
 import { armRollGrid } from './rollgrid.ts';
 import { stagePosition } from './stagepos.ts';
 import { setStartLights } from '../world/startlights.ts';
 import type { RaceFlow } from '../raceflow.ts';
-import { formationInput, holdSpeed, roadFormationInput } from '../ai/formation.ts';
-import { shared, game, hwLevel } from './state.ts';
+import { holdSpeed } from '../ai/formation.ts';
+import { shared, game } from './state.ts';
 import { firstFree, lapAhead, lapStepBack } from './resetspot.ts';
 import { noteDriven, restartDriven } from './drivenspot.ts';
-import type { GameCar, CutRun, FormKeeper } from './state.ts';
+import type { GameCar, CutRun } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 
 export const resetCar = reset;
@@ -33,21 +28,19 @@ export const resetCar = reset;
 // start, then releases them"). Any race (VS AI or the RX race): three reds light one per second
 // with 3-2-1, then GREEN + GO!. Every car is held until GREEN (the
 // same for player and AI). Rolling start (LEVEL.rollingStart, the
-// ovals): the grid starts 120 m further back, the game drives every car up to ROLL_PACE
-// in grid order behind red lights, and it goes green as the front car crosses the line. Sim time
+// ovals, the highway): the grid starts 120 m further back and is carried along as one (game/
+// rollgrid.ts) behind red lights, and it goes green as the front car reaches the line. Sim time
 // (rule 5: what the cars do). Solo practice: no lights.
 export const START_STEP = 1.0, ROLL_PACE = 16, ROLL_BACK = 120;
-// m/s2 the formation's pace rises at from the grid (16 m/s in 6.4 s; MEASURED,
-// headless: every car but the tractor reaches 16 m/s in 1.5-4.9 s at its best throttle, the Mini
-// 7.7 s at the old 0.55), and the throttle each car may use to hold it
-const ROLL_ACCEL = 2.5, ROLL_HOLD_THROTTLE = 1;
+// m/s2 the formation marker's pace rises at from the grid (16 m/s in 6.4 s; game/rollgrid.ts)
+const ROLL_ACCEL = 2.5;
 
 /**
- * The formation's pace now: rising at ROLL_ACCEL from the start's clock to ROLL_PACE.
+ * The pace the held cars' last step is capped at (the step the green comes on: game/rollgrid.ts
+ * places no car on it, so a held AI still steps with atPace).
  * @returns m/s
  */
-const rollPaceNow = () => Math.min(FIX.rollspeed && LEVEL.endless ? HW_ROLL_PACE : ROLL_PACE,
-  ROLL_ACCEL * game.start.t);
+const rollPaceNow = () => Math.min(ROLL_PACE, ROLL_ACCEL * game.start.t);
 export function armStart() {
   // 4 = top; only where there is a track to drive (the Lab the game boots on has none)
   shared.autoDrv = shared.settings.autopilot && LEVEL.subtrack
@@ -62,15 +55,12 @@ export function armStart() {
   if (isRolling) setRollingGreen();
 }
 /**
- * A rolling start's green time, where it is known at the start: the highway's (its line has no lap
- * to cross: green HW_GREEN s in, everyone already rolling in formation - highwayrace.js;
- * ?rollspeed: at its line, as a circuit's - stepRoadGreen), or ?rollgrid's (the marker, the
- * pole, at the line).
+ * A rolling start's green time, known from the start: the formation marker (the pole) reaching
+ * the line - a circuit's lap line, the highway's line HW_LINE_M up the road (game/rollgrid.ts).
  */
 function setRollingGreen() {
-  const known = armRollGrid(game.start, ROLL_BACK, ROLL_PACE, ROLL_ACCEL)
-    ?? (LEVEL.endless && !FIX.rollspeed ? HW_GREEN : null);
-  if (known !== null) game.start.tGreen = game.start.tGreen0 = known;
+  game.start.tGreen = game.start.tGreen0 = armRollGrid(game.start, ROLL_BACK, ROLL_PACE,
+    ROLL_ACCEL);
 }
 // (no car goes before its green - owner 11-22: "jump starts shouldn't be possible, like all other
 // events"; was START_EARLY 0.12 s, "free to go at green or a split second before")
@@ -82,65 +72,16 @@ export const startAtOf = (car: GameCar) => (game.start.tGreen0 ?? game.start.tGr
   ? (car._slot || 0) * STAGE_GAP_S : 0);
 export const carHeld = (car: GameCar) => game.start.on && !game.start.rolling
   && game.start.t < startAtOf(car);
-// cap a driver's output at the rolling-start pace (the highway's; a circuit's cars drive in
-// formation, formationWant)
+/**
+ * A held AI car's controls on a rolling start's last held step (the one the green comes on, when
+ * no car is placed any more): the pace held as a speed.
+ * @param out the driver's own controls
+ * @param car the car
+ * @returns the controls
+ */
 export function atPace(out: CarInput, car: GameCar) {
   const speed = Math.hypot(car.vx, car.vy);
-  // (the pace held as a speed, as the formation's)
   return { ...out, ...holdSpeed(speed, rollPaceNow()), handbrake: 0, reverse: 0 };
-}
-/**
- * THE FORMATION (ai/formation.ts): a car's controls in its own grid slot before a circuit's
- * rolling-start green - the player's and every AI's alike (the highway's racers hold their own
- * formation, highwayrace.ts).
- * @param car the car
- * @param slot its grid slot (0 = pole)
- * @param keeper keeps the car's scripted driver (formDrv: the start, or the AI entry)
- * @returns the controls, or null (not rolling, or the highway)
- */
-export function formationWant(car: GameCar, slot: number, keeper: FormKeeper) {
-  // (?rollgrid places the cars: game/rollgrid.ts)
-  if (!game.start.rolling || game.start.markerS0 !== undefined) return null;
-  // (the highway's too - its race driver holds no lane before the green)
-  if (LEVEL.endless) {
-    const level = hwLevel();
-    return roadFormationInput(car, hwSlot(level, slot), game.poleCar || game.car, level,
-      rollPaceNow(), ROLL_HOLD_THROTTLE);
-  }
-  keeper.formDrv ??= createAutoDriver(LEVEL.subtrack!);
-  return formationInput(car, keeper.formDrv,
-    { columnM: gridColumn(slot), backM: slotBackM(slot, GRID_STEP) },
-    game.poleCar || game.car, LEVEL.subtrack!, rollPaceNow(), ROLL_HOLD_THROTTLE);
-}
-/**
- * A rolling start's green: when the FRONT car (the player, pole) crosses the line; reds shown
- * from 1 s.
- * @param startState the start's state (game.start)
- */
-function stepRollingGreen(startState: typeof game.start) {
-  const pole = game.poleCar || game.car, total = LEVEL.subtrack!.totalDist,
-    near = pole === game.car ? null : querySubtrack(LEVEL.subtrack!, pole.x, pole.y),
-    dist = near ? near.trackDist : game.trackD;
-  // an AI pole out of the track's range (dist Infinity, trackDist 0 - the 0 read as the line)
-  // holds its last place, as the race order does; green waits for the real line
-  const isLost = near !== null && !isFinite(near.dist);
-  if (isLost) return;
-  if (startState.prevD != null && dist != null && startState.prevD > total - 60 && dist < 60
-    && startState.t > 2) startState.tGreen = startState.t;
-  startState.prevD = dist;
-}
-
-/**
- * ?rollspeed: the highway's green - when the pole car crosses a line HW_LINE_M m up the road from
- * where it stood on the grid (the road has no lap to cross).
- * @param startState the start's state (game.start; lineS, the line's road distance, set here)
- */
-function stepRoadGreen(startState: typeof game.start) {
-  const pole = game.poleCar || game.car;
-  const frame = roadFrame(hwLevel(), pole.x, pole.y, pole._hwf ? pole._hwf.s : null);
-  if (!frame) return;
-  startState.lineS ??= frame.s + HW_LINE_M;
-  if (frame.s >= startState.lineS) startState.tGreen = startState.t;
 }
 
 // s the gantry's green stays lit after a green (render/eventglows.ts: its glow's)
@@ -183,10 +124,6 @@ export function stepStart(dt: number) {
   if (!startState.on) return;
   startState.t += dt;
   if (startState.green) return;
-  // (?rollgrid: the green's time is known from the start - armStart)
-  const timed = startState.markerS0 !== undefined;
-  if (startState.rolling && !LEVEL.endless && !timed) stepRollingGreen(startState);
-  else if (startState.rolling && FIX.rollspeed && !timed) stepRoadGreen(startState);
   if (startState.t >= startState.tGreen) startState.green = true;
 }
 // RACE ORDER (requirement: the lap counter area should keep track of what place you are).

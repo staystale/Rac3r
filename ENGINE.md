@@ -274,8 +274,7 @@ driver takes the side it is on (`ai/hazards.ts`), its gap picker reading the oth
 
 THE AI'S PIT STOPS (`ai/driverPits.ts`). Once a lap, `DECIDE_M` (220 m) before the pit branch's
 switch point, a driver decides whether this lap is a stop (the compulsory stop on its planned lap,
-damage or tyre wear past its limits, fuel short; with `?pitafterline` not before its first crossing of the line, `ctx.crossed` from the
-race's progress); it turns onto the branch (`ai/line.ts`
+damage or tyre wear past its limits, fuel short; not before its first crossing of the line - `ctx.crossed`, from the race's progress; since 12-05 the rule, no switch); it turns onto the branch (`ai/line.ts`
 branches.pit) at the switch point. ITS ENTRY (the default since 11-28, was `?pitentry`;
 `approachCap`): with the stop wanted, from before the turn in its speed is capped to the one from
 which it stops in its box at `BOX_BRAKE` (0.5) of its plan's braking over the m to the switch point
@@ -1373,47 +1372,36 @@ time you come back to it; before, it ran anywhere - on the verge and up to 16 m 
 off-road countdown never runs) for ever, and further out its 8 s beat the off-road guard's 10 s. A
 race to a line or against the clock is unchanged: off the road still counts there.
 `tools/scratch/_offroadwin.mjs`.
-THE ROLLING START (`game/order.ts`: the ovals - Naffcar Speedway, Stock Car - Dieatona, and the
-highway's grid): the grid ROLL_BACK 120 m behind the line, and until the green the game drives every
-car, yours too, in formation (`formationWant`, `ai/formation.ts`): along its grid column, at the
-pace (ROLL_PACE 16 m/s) for the pole car and the pole car's own speed for the rest, closing on its
-slot behind the pole at up to 4 m/s either side of that; green as the pole crosses the line (the
-highway: HW_GREEN 6 s in). The pace itself rises at ROLL_ACCEL 2.5 m/s2 from the start's clock
-(16 m/s in 6.4 s, within every car but the tractor) and each car's throttle is whatever holds its
-speed (`holdSpeed`, up to 1); the fallback hold (`atPace`) the same (the default since 11-15: a
-throttle capped at 0.55 let each car rise to the pace as fast as its car did - headless, 0-16 m/s:
-the RX Supercar 1.8 s, the Lamborghini 2.9, the Mini 7.7 - so the weak car fell out of its slot
-and the strong one behind ran into it). Nothing after the green.
-`tools/scratch/_rollhold.mjs`. ?rollspeed (the highway only; `highwayrace.ts` HW_ROLL_PACE,
-HW_LINE_M; `order.ts stepRoadGreen`): the pace builds to 25 m/s (90 km/h) and the green comes as
-the pole car crosses a line 260 m up the road from its grid place (`game.start.lineS`), as a
-circuit's at its line, not at HW_GREEN; the grid's clear road (`hwGridSpan`, traffic parked
-off it at the launch) runs 150 m past that line. `tools/scratch/_rollspeed.mjs`.
-
-?rollgrid (circuits' rolling starts; `game/rollgrid.ts`, `ai/formation.ts placeInFormation`): the
-grid is CARRIED AS ONE. `armStart` sets a formation MARKER on the start (`game.start.markerS0`,
-`markerPace`, `markerAccel`): the pole's grid distance, ROLL_ACCEL 2.5 m/s2 up to ROLL_PACE 16 m/s
-(`markerAt(start, t)`, pure) and the green's time is known from then: the time the marker covers the
-distance on to the lap's line (`markerTimeTo`) - `tGreen` and `tGreen0` are set there (`stepRollingGreen`
-is not used), so the standing start's lights run (`hud/overlays.ts`: a rolling start with a finite
-`tGreen` shows ROLLING START, then the reds 3-2-1 and GO!; the gantry as ever, `stepStartLights`).
-Each physics step `placeField` (called first in `loop.ts stepWorld`) PLACES every car, yours too, at
-marker - `slotBackM(slot)`, column `gridColumn(slot)` (`onTrackSmooth`, tyrewall.ts: onTrack's pose blended between the
+THE ROLLING START (the ovals - Naffcar Speedway, Stock Car, Old Wobbly - Dieatona's two layouts, and
+the highway; `game/order.ts armStart`, `game/rollgrid.ts`, `ai/formation.ts placeInFormation`): the
+grid ROLL_BACK 120 m behind the line (the highway: its grid) is CARRIED AS ONE (the default since
+12-05, was `?rollgrid`; owner 12-02/12-05: "all grid positions are fixed and they all roll together
+as one grid, so no one has an advantage"). `armStart` sets a formation MARKER on the start
+(`game.start.markerS0`, `markerPace`, `markerAccel`): the pole's grid distance, ROLL_ACCEL 2.5 m/s2
+up to ROLL_PACE 16 m/s (`markerAt(start, t)`, pure) and the green's time is known from then: the time
+the marker covers the distance on to the lap's line (`markerTimeTo`) - `tGreen` and `tGreen0` are set
+there, so the standing start's lights run (`hud/overlays.ts`: ROLLING START under the lights, then
+the reds 3-2-1 and GO!; the gantry as ever, `stepStartLights`). Each physics step `placeField`
+(called first in `loop.ts stepWorld`) PLACES every car, yours too, at marker - `slotBackM(slot)`,
+column `gridColumn(slot)` (`onTrackSmooth`, tyrewall.ts: onTrack's pose blended between the
 centreline points, which snaps in 1.5 m jumps), heading along the road, speed along it, yaw 0,
 steering 0, wheels cleared (`wU` undefined: the first real step sets them rolling), gear and revs by
 `gearFor`, the springs on the ground (`groundInit` false: `applyGround` puts them on it); it sets
 `game.start.placed`, and `stepCarPhysics` / `stepAIPhysics` then skip `step()` for the car (the
-world clock, walls, ground, trailer and contacts still run; no tyre heat, wear or fuel is used). On the
-step the green comes (marker time at the END of the step >= tGreen) nothing is placed: every car
-steps freely on the SAME step (`greenrelease.ts heldAtGreen` returns the field's hold: no per-driver
-reaction), your input counts from that step (`sim.ts gridHeldInput`; with ?autopilot too). Not carried:
-a split start, a start line, a rally stage, a spawn off the lap. THE HIGHWAY: a flying start - the marker
-runs at HW_ROLL_PACE from t 0 (markerAccel Infinity) from `hwPoleS`, cars at roadPose(marker - backM,
-hwSlot columnM), the green at HW_LINE_M / pace; `hwGridSpan` clears the traffic to the line as
-?rollspeed's does. The HUD counts a rolling start in only when `markerS0` is set (the plain
-highway keeps ROLLING START).
-`tools/scratch/_rollspeed.mjs` (gaps, speeds, the green's time vs the pole's crossing, the release's
-speed change, wheelspin, gear and revs), `_rollgridshots.mjs` (the countdown and the grid).
+world clock, walls, ground, trailer and contacts still run; no tyre heat, wear or fuel is used). On
+the step the green comes (marker time at the END of the step >= tGreen) nothing is placed: every car
+steps freely on the SAME step - every car released on the same instant, no per-driver reaction
+(owner 12-05; `greenrelease.ts` deleted; a held AI's input on that one step is `atPace`, the pace
+held as a speed), your input counts from that step (`sim.ts gridHeldInput`; with ?autopilot too).
+THE HIGHWAY: a flying start - the marker runs at HW_ROLL_PACE 25 m/s from t 0 (markerAccel Infinity)
+from `hwPoleS`, cars at roadPose(marker - backM, hwSlot columnM), the green at HW_LINE_M / pace =
+10.4 s; `hwGridSpan` clears the traffic to the line plus 150 m. Measured (12-05, the PC): at the
+green every car within 0.01-0.12 m of its slot on a circuit, speed spread <= 0.06 m/s, no lurch or
+wheelspin at the release (`tools/scratch/_rollspeed.mjs`: gaps, speeds, the green's time vs the
+pole's crossing, the release's speed change, wheelspin, gear and revs; `_rollgridshots.mjs`: the
+countdown and the grid). Before it (deleted 12-05; the record is TODO-DONE.md): each car was DRIVEN
+to its slot by the scripted driver and the green came as the pole crossed the line, so the cars
+behind settled 1.6-2.8 m short and slower, with a per-driver reaction at the green.
 
 LAP LENGTHS AS DATA (the default since 11-14): the menu's track cards show each level's lap from
 `world/levels/laplengths.ts` (`category.ts menuLapOf`), written by `tools/laplengths.mjs` with

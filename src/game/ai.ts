@@ -17,9 +17,8 @@ import { sameLevel } from "../world/crossinggeo.ts";
 import { crossedJoker } from './rules.ts';
 import { onTrack } from "../world/tyrewall.ts";
 import { clearOfUnder, trackSpotOf } from "../world/trackunder.ts";
-import { startHeld, carHeld, atPace, formationWant } from './order.ts';
+import { startHeld, carHeld, atPace } from './order.ts';
 import { restOnGround } from '../ai/formation.ts';
-import { heldAtGreen } from './greenrelease.ts';
 import { queueInput } from './stagequeue.ts';
 import { RESET_BACK, RESET_ANG } from './session.ts';
 import { shared, game } from './state.ts';
@@ -173,7 +172,7 @@ export function aiWant(entry: AiEntry, dt: number) {
       cars: [game.car, ...game.ai.map((other) => other.car),
         ...(LEVEL.endless ? game.traffic.ourSide : [])].filter((other) => other !== car
           && sameLevel(other, car)),
-          hold: heldAtGreen(entry, startHeld()), lap, road: roadCtx(),
+          hold: startHeld(), lap, road: roadCtx(),
           // (not crossed until the race order has placed it: the AI steps before stepOrder, so
           // on a race's first step _prog is still unset)
           crossed: car._prog !== undefined && car._prog >= 0, ...(vMax ? { vMax } : {}),
@@ -199,9 +198,10 @@ function heldInput(entry: AiEntry, want: CarInput, held: boolean): CarInput {
   // (a stage's queued car creeps up to its place - game/stagequeue.ts)
   const queued = held && LEVEL.stage ? queueInput(entry, want) : null;
   if (queued) return queued;
-  const formed = held && game.start.rolling && formationWant(car, car._slot || 0, entry);
-  return formed || (held ? (game.start.rolling ? atPace(want, car)
-    : { steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 }) : want);
+  // (a rolling start's cars are placed, not driven - game/rollgrid.ts - but on the step the green
+  // comes on, when none is placed, a held one holds the pace)
+  return held ? (game.start.rolling ? atPace(want, car)
+    : { steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 }) : want;
 }
 
 /**
@@ -213,7 +213,7 @@ function heldInput(entry: AiEntry, want: CarInput, held: boolean): CarInput {
 export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
   const car = entry.car;
   // (a held car is off at once: no start lights)
-  const held = !entry.held && (LEVEL.stage ? carHeld(car) : heldAtGreen(entry, startHeld()));
+  const held = !entry.held && (LEVEL.stage ? carHeld(car) : startHeld());
   if (rolling(car)) {
     stepRoll(car, dt, (kind, side, weight) => hitRoll(car, kind, side, weight));
     // an overturned AI, once it has stopped: back on its wheels on the road (as a marshal
@@ -284,7 +284,7 @@ function highwayOffTooLong(entry: AiEntry, dt: number): boolean {
  */
 export function stepAIStuck(entry: AiEntry, dt: number) {
   const car = entry.car;
-  const held = LEVEL.stage ? carHeld(car) : heldAtGreen(entry, startHeld());
+  const held = LEVEL.stage ? carHeld(car) : startHeld();
   // (the highway's off-road put-back clear of every car too, as the stuck one: two racers put back
   // in one step landed on one spot, the first's road frame cleared by its reset)
   // (?pitstops: an AI standing in its box is not stuck)

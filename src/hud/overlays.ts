@@ -43,14 +43,6 @@ function drawHudLightSquares(ctx: CanvasRenderingContext2D,
 }
 
 /**
- * A rolling start that does not count in: its green comes as the pole crosses the line, or at a
- * fixed time (the highway's), with ROLLING START shown. ?rollgrid sets a marker and counts 3-2-1.
- * @param start the start state
- * @returns true when open
- */
-const openRolling = (start: HudStart) => !!start.rolling && start.markerS0 === undefined;
-
-/**
  * The count-in text under the start lights.
  * @param start the start state
  * @param green true once the lights are green
@@ -58,9 +50,8 @@ const openRolling = (start: HudStart) => !!start.rolling && start.markerS0 === u
  * @returns the text, or an empty string
  */
 function startLightsText(start: HudStart, green: boolean, litCount: number) {
-  // (a rolling start whose green has a time (?rollgrid) counts 3-2-1 like a standing one, with
-  // ROLLING START under it until the reds)
-  return green ? 'GO!' : openRolling(start) ? 'ROLLING START' : litCount > 0
+  // (a rolling start counts 3-2-1 like a standing one, with ROLLING START under it until the reds)
+  return green ? 'GO!' : litCount > 0
     ? String(4 - litCount) : start.rolling ? 'ROLLING START' : start.tGreen - start.t > 4
       ? 'START IN ' + Math.ceil(start.tGreen - start.t) : '';
 }
@@ -84,8 +75,8 @@ export function drawHudLights(ctx: CanvasRenderingContext2D, game: HudGame, widt
   if (start.green && sinceGreen > 1.2) return;
   // reds light in the LAST 3 s before the green (a rally stage's later start waits with "START IN
   // n" first)
-  const litCount = openRolling(start) ? (start.t >= 1 ? 3 : 0)
-    : Math.min(3, Math.max(0, Math.floor(start.t - (start.tGreen - 4)))), green = start.green
+  const litCount = Math.min(3, Math.max(0, Math.floor(start.t - (start.tGreen - 4)))),
+    green = start.green
     || start.t >= start.tGreen - 0.12;
   const lightSize = Math.round(Math.min(width, height) * 0.11),
     gap = Math.round(lightSize * 0.35), boxWidth = 3 * lightSize + 2 * gap + 2 * gap,
@@ -96,7 +87,7 @@ export function drawHudLights(ctx: CanvasRenderingContext2D, game: HudGame, widt
   drawHudLightSquares(ctx, { x: boxX, y: boxY, gap, size: lightSize }, green, litCount);
   const txt = startLightsText(start, green, litCount);
   if (txt) drawHudLabel(ctx, txt, width / 2, boxY + boxHeight + Math.round(lightSize * 0.55),
-    { size: green || (!openRolling(start) && litCount > 0) ? Math.round(lightSize * 0.8)
+    { size: green || litCount > 0 ? Math.round(lightSize * 0.8)
     : Math.round(lightSize * 0.35), weight: 800, align: 'center', col: green ? '#3ddc84'
     : '#ffffff' });
 }

@@ -1,86 +1,15 @@
-// THE ROLLING START'S FORMATION (owner: "the cars weave sometimes oddly /
-// crash before the race even starts / start off set including the player"). MEASURED
-// (tools/scratch/_rollstart.mjs, Naffcar, 5 AI): before the green each AI drove its own RACE
-// driver capped at the pace (its racing line, attack and cover moves) - cars left their columns
-// by up to 5 m and closed to 0.26 m - and the player's car was driven to the centreline. Now the
-// game drives every car the same way until the green: the scripted driver (autodrive.ts) along
-// its grid column, at the pace car's speed, closing on its own slot behind the pole car.
-import { querySubtrack } from '../world/tyrewall.ts';
-import type { Subtrack } from '../world/types.ts';
-import { roadFrame, roadPose } from '../highway.ts';
-import { steerCap, steerDemand } from './steerLaw.ts';
+// ai/formation.ts - THE ROLLING START'S FORMATION: a car PLACED in it (placeInFormation) by the
+// game (game/rollgrid.ts) - owner: "the cars weave sometimes oddly / crash before the race even
+// starts / start off set including the player". Until 12-05 the cars were DRIVEN to their slots
+// (a scripted driver along its column, closing on the slot at the pole's speed); MEASURED
+// (tools/scratch/_rollspeed.mjs): the cars behind settled 1.6-2.8 m short and slower, so the
+// whole grid is carried as one instead. holdSpeed is the pedals that hold a speed.
 import { gearFor } from './trafficSpawn.ts';
 import type { Car } from '../vehicle.ts';
-import type { AiCar, DriveInput, HighwayLevel } from './types.ts';
 
-// the speed to close on the slot: this many m/s per m of gap, at most FORM_SPREAD m/s either side
-// of the pace
-const FORM_GAIN = 0.4, FORM_SPREAD = 4;
 // throttle and brake gains, per m/s off the target speed; the throttle stays gentle (a formation
 // lap, as the old pace cap's 0.55)
 const THROTTLE_GAIN = 0.5, THROTTLE_MAX = 0.55, BRAKE_GAIN = 0.4, BRAKE_MAX = 0.6;
-
-/** A scripted driver (autodrive.ts) that can hold a column. */
-interface ColumnDriver {
-  drive: (car: AiCar, dt?: number, opts?: { offsetM?: number }) => DriveInput;
-}
-
-/** One car's place in the formation. */
-export interface FormationPlace {
-  columnM: number;    // its grid column, m across the road (game/grid.ts gridColumn)
-  backM: number;      // how far behind the pole car its slot is, m
-}
-
-/**
- * A car's controls in the formation: along its column, at the pace, closing on its slot.
- * @param car the car
- * @param driver its scripted driver (its own: the driver keeps the car's progress)
- * @param place its column and slot
- * @param pole the pole car (the front of the formation)
- * @param sub the lap
- * @param paceMps the formation's speed, m/s
- * @param throttleMax the most throttle it may use (the game's: whatever holds the pace)
- * @returns the controls
- */
-export function formationInput(car: AiCar, driver: ColumnDriver, place: FormationPlace,
-    pole: AiCar, sub: Subtrack, paceMps: number, throttleMax = THROTTLE_MAX): DriveInput {
-  const steer = driver.drive(car, 0, { offsetM: place.columnM }).steer;
-  const total = sub.totalDist;
-  const myDist = querySubtrack(sub, car.x, car.y).trackDist;
-  const slotDist = querySubtrack(sub, pole.x, pole.y).trackDist - place.backM;
-  let gapM = slotDist - myDist;
-  gapM -= Math.round(gapM / total) * total;
-  return { steer, ...slotPedals(car, gapM, stationPace(car, pole, paceMps), throttleMax),
-    handbrake: 0 };
-}
-
-/**
- * The speed a car keeps station at: the pace for the pole, the POLE'S OWN SPEED for the rest
- * (owner 11-04: the highway's formation was out of step). MEASURED (_rollhw.mjs): every
- * car aimed at the pace from a standstill, so a driver with more power (traits.power) launched
- * harder at the same throttle and ran 4.5 m into the next slot before the gap closing caught it.
- * @param car the car
- * @param pole the pole car
- * @param paceMps the formation's speed, m/s
- * @returns m/s
- */
-function stationPace(car: AiCar, pole: AiCar, paceMps: number) {
-  if (pole === car) return paceMps;
-  return Math.min(paceMps, Math.hypot(pole.vx, pole.vy));
-}
-
-/**
- * The pedals that hold the pace and close on the slot.
- * @param car the car
- * @param gapM m to its slot (> 0: the slot is ahead)
- * @param paceMps the formation's speed, m/s
- * @param throttleMax the most throttle it may use
- * @returns throttle and brake
- */
-function slotPedals(car: AiCar, gapM: number, paceMps: number, throttleMax = THROTTLE_MAX) {
-  const target = paceMps + Math.max(-FORM_SPREAD, Math.min(FORM_SPREAD, gapM * FORM_GAIN));
-  return holdSpeed(Math.hypot(car.vx, car.vy), target, throttleMax);
-}
 
 /**
  * The pedals that hold a speed: throttle and brake by how far off it the car is.
@@ -96,43 +25,7 @@ export function holdSpeed(speed: number, target: number, throttleMax = THROTTLE_
 }
 
 /**
- * The HIGHWAY's formation (owner 11-04: "rolling starts seem not to hold formation on
- * highways"): the same as a circuit's - its grid lane, at the pace, closing on its slot behind the
- * pole car - read along the road (it is built as you go: no lap to measure along), steered by the
- * one steering law (ai/steerLaw.ts). (Was: each racer's own race driver capped at the pace - the
- * circuit driver races for its line and gaps, so the formation broke up before the green.)
- * @param car the car
- * @param place its lane (m off the road's base line) and m behind the pole's slot
- * @param pole the pole car
- * @param level the highway
- * @param paceMps the formation's speed, m/s
- * @param throttleMax the most throttle it may use (the game's: whatever holds the pace)
- * @returns the controls, or null (off the road there is)
- */
-export function roadFormationInput(car: AiCar, place: FormationPlace, pole: AiCar,
-    level: HighwayLevel, paceMps: number, throttleMax = THROTTLE_MAX): DriveInput | null {
-  const half = car.spec.L / 2, cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  const axle = roadFrame(level, car.x + cosH * half, car.y + sinH * half, car._hwf ? car._hwf.s
-    : null);
-  const poleAt = pole === car ? axle : roadFrame(level, pole.x, pole.y, pole._hwf ? pole._hwf.s
-    : null);
-  if (!axle || !poleAt) return null;
-  const speed = Math.hypot(car.vx, car.vy), lock = car.spec.steerMax || 0.56;
-  const ahead = roadPose(level, axle.s + 2 + speed * 0.15, place.columnM);
-  let psi = ahead.h - car.heading;
-  psi = Math.atan2(Math.sin(psi), Math.cos(psi));
-  // (the cross-track error in the world's terms, as psi is: a right-hand road's road frame is the
-  // mirror - highway/road.ts HwState.hand; unturned, the formation steered away from its column)
-  const cross = (level._hw.hand ?? 1) * (axle.off - place.columnM);
-  const demand = steerDemand(psi, cross, speed, car.yawRate, car.delta, car.spec.L);
-  const cap = steerCap(car.spec.L, (car.spec.mu || 1) * (car.surface.mu || 1), speed, lock);
-  const steer = Math.max(-cap, Math.min(cap, demand / lock));
-  return { steer, ...slotPedals(car, poleAt.s - place.backM - (axle.s - half),
-    stationPace(car, pole, paceMps), throttleMax), handbrake: 0 };
-}
-
-/**
- * THE ROLLING GRID CARRIED AS ONE (?rollgrid): a car PLACED in the formation - at a pose, rolling
+ * THE ROLLING GRID CARRIED AS ONE: a car PLACED in the formation - at a pose, rolling
  * straight at a speed, as if the grid were one carried block - not driven. The motion fields are
  * reset()'s (vehicle.ts) for a car rolling straight: no yaw, no steering, no slip, the wheels at
  * road speed (wU cleared: the first physics step after sets them rolling with the car), the

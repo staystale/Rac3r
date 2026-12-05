@@ -13,28 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'rollgrid',
-    added: '2026-12-05',
-    name: 'A rolling start: the grid rolls as one block, 3-2-1-GO, all released together',
-    where: 'Test link + &rollgrid=1: VS AI at Dieatona or Old Wobbly, and a HIGHWAY race VS AI',
-    try: 'The whole grid, yours too, rolls up behind the pole in its places; ROLLING START, then '
-      + 'the reds light 3-2-1 and GO as the front crosses the line; every car is level at the '
-      + 'green and all go together; you take over at once. On the highway the field is already at '
-      + '90 km/h from the start (a flying start).',
-    wrong: 'Any car ahead of or behind its place at the green, a lurch or wheelspin at the '
-      + 'release, a car released early or late, or no countdown.',
-  },
-  {
-    id: 'rollspeed',
-    added: '2026-12-02',
-    name: 'Highway race: a rolling start at speed, green as the pole crosses a line',
-    where: 'Test link + &rollspeed=1: HIGHWAY VS AI (try an upgraded car and a stock one)',
-    try: 'The field rolls up to about 90 km/h in formation, then goes green; the start should '
-      + 'feel like a rolling start, not a drag race from walking pace.',
-    wrong: 'Cars bumping or into traffic before the green, the green never coming, or the '
-      + 'formation falling apart.',
-  },
-  {
     id: 'aipuffs',
     added: '2026-12-05',
     name: 'Smoke, exhaust and dust trails no longer cut out: AI smoke only near the screen',
@@ -61,14 +39,6 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Watch a leaking car: only white-grey steam or grey-black smoke, and the wet and oil '
       + 'patches on the road behind it; a crash into a wall still spills oil.',
     wrong: 'Any blue, purple or other coloured puff, or the wet and oil patches missing.',
-  },
-  {
-    id: 'pitafterline',
-    added: '2026-12-05',
-    name: 'No AI pit stop before the car has crossed the start-finish line once',
-    where: 'Test link + &pitafterline=1: a pit-stop race VS AI (3 laps; and a 5-lap fuel race)',
-    try: 'Watch the first lap from the grid: nobody turns into the pit lane before the line.',
-    wrong: 'Any AI car turning into the pits before it has crossed the line once.',
   },
   {
     id: 'aiupgrades',

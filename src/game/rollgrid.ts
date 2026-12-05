@@ -1,4 +1,4 @@
-// game/rollgrid.ts - THE ROLLING GRID CARRIED AS ONE (?rollgrid; owner 12-02: "the pole position
+// game/rollgrid.ts - THE ROLLING GRID CARRIED AS ONE (owner 12-02: "the pole position
 // can pull away first ... I asked that all grid positions are fixed and they all roll together as
 // one grid, so no one has an advantage, no matter power of car"; "every car should be released at
 // the same instant on all starts", 12-05). MEASURED before (tools/scratch/_rollspeed.mjs): each car
@@ -8,7 +8,6 @@
 // highway: a flying start at the pace), every car - yours too - is PLACED on its slot behind it
 // each step, not driven, the green's time is known from the start (the marker reaching the line),
 // and at it all are let go on the same physics step.
-import { FIX } from '../core/fixes.ts';
 import { placeInFormation } from '../ai/formation.ts';
 import { roadPoseInto } from '../highway.ts';
 import { HW_LINE_M, HW_ROLL_PACE, hwPoleS, hwSlot } from '../highwayrace.ts';
@@ -57,28 +56,15 @@ export function markerTimeTo(distM: number, pace: number, accel: number) {
 }
 
 /**
- * Whether this start is carried as one: ?rollgrid on a circuit's plain rolling start (no split
- * start, start line, rally stage, or a spawn off the lap).
- * @returns true when the marker can carry the grid
- */
-function carriesCircuit() {
-  const sub = LEVEL.subtrack;
-  return !!sub && !LEVEL.endless && !!LEVEL.rollingStart && !LEVEL.stage && !LEVEL.splitStart
-    && !LEVEL.startLine && querySubtrack(sub, LEVEL.spawn.x, LEVEL.spawn.y).dist <= sub.width / 2;
-}
-
-/**
  * Sets the marker up at armStart and returns the green's time (the marker, the pole, at the line).
  * @param start the new start (markerS0 / markerPace / markerAccel set here)
  * @param back m behind the spawn the pole's slot lies (game/order.ts ROLL_BACK)
  * @param pace the formation's pace, m/s
  * @param accel its build-up, m/s2
- * @returns the green's time, s, or null (not carried: the old start)
+ * @returns the green's time, s
  */
 export function armRollGrid(start: GameStart, back: number, pace: number, accel: number) {
-  if (!FIX.rollgrid) return null;
   if (LEVEL.endless) return armHighway(start);
-  if (!carriesCircuit()) return null;
   const sub = LEVEL.subtrack!, total = sub.totalDist,
     spawnD = querySubtrack(sub, LEVEL.spawn.x, LEVEL.spawn.y).trackDist,
     poleD = ((spawnD - back - slotBackM(0, GRID_STEP)) % total + total) % total;
@@ -91,7 +77,7 @@ export function armRollGrid(start: GameStart, back: number, pace: number, accel:
 
 /**
  * The highway's flying start: the marker runs at HW_ROLL_PACE from t 0 (the field is carried
- * already at speed), from the pole's grid place to a line HW_LINE_M m up the road (?rollspeed's).
+ * already at speed), from the pole's grid place to a line HW_LINE_M m up the road.
  * @param start the new start
  * @returns the green's time, s
  */
