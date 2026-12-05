@@ -80,6 +80,9 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?soundmix (owner 12-05): SETTINGS gets a SOUND screen - master, CAR, WORLD and MENU volumes,
+  // each with a MUTE (menu/settingssound.ts, audiogroups.ts)
+  soundmix: atLoad('soundmix'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for

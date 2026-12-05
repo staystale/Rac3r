@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'soundmix',
+    added: '2026-12-05',
+    name: 'SETTINGS has a SOUND screen: master, CAR, WORLD and MENU volumes, each with a MUTE',
+    where: 'Test link + &soundmix=1: SETTINGS > SOUND (main menu or pause menu)',
+    try: 'Move each slider and tap MUTE; the car sounds (engine, tyres) follow CAR; the HUD VOL '
+      + 'button still steps the master; settings are still there after a reload.',
+    wrong: 'A slider that does nothing, a volume that resets, text cut off, a button too small '
+      + 'to hit.',
+  },
+  {
     id: 'aipuffs',
     added: '2026-12-05',
     name: 'Smoke, exhaust and dust trails no longer cut out: AI smoke only near the screen',

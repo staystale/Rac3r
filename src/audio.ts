@@ -3,6 +3,10 @@
 
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
+import { FIX } from './core/fixes.ts';
+import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
+  registerSoundApi } from './audiogroups.ts';
+import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
 // remembered between sessions (the pause menu's SOUND slider / MUTE)
 /** The engine voice: oscillators -> shaper -> filter -> formant -> gain. */
@@ -17,6 +21,8 @@ interface NoiseVoice {
 /** The audio state. The voices' nodes are built by initAudio before any update reads them. */
 interface AudioState {
   ctx: AudioContext | null; masterGain: GainNode | null;
+  // ?soundmix: the group gains under the master (null without the switch) and their settings
+  groups: GroupNodes | null; groupSets: GroupSettings;
   volume: number; muted: boolean;   // remembered between sessions
   engine: EngineVoice; tyre: NoiseVoice; surface: NoiseVoice;
   bump: { filter: BiquadFilterNode; gain: GainNode };
@@ -80,12 +86,23 @@ function makeSaturationCurve(amount: number = 8) {
 }
 
 /**
+ * Where a voice of a group plays into: its group gain (?soundmix), else the master as before.
+ * @param state the audio state
+ * @param group the voice's group
+ * @returns the node to connect to
+ */
+export function outOf(state: LiveAudio, group: GroupId): AudioNode {
+  return state.groups ? state.groups[group] : state.masterGain;
+}
+
+/**
  * Builds the engine voice (oscillators -> shaper -> filter -> formant -> gain -> master).
  * @param state the audio state
  * @returns {void}
  */
 function buildEngineVoice(state: LiveAudio) {
-  const { ctx, masterGain, engine } = state;
+  const { ctx, engine } = state;
+  const masterGain = outOf(state, 'car');
   // --- 1. ENGINE SYNTHESIS (Warm, wave-shaped combustion rumble + dual formants) ---
   engine.gain = ctx.createGain();
   engine.gain.gain.setValueAtTime(0.0, ctx.currentTime);
@@ -155,7 +172,8 @@ function buildNoiseBuffer(state: LiveAudio) {
  * @returns {void}
  */
 function buildTyreNoise(state: LiveAudio, noiseBuf: AudioBuffer) {
-  const { ctx, masterGain, tyre } = state;
+  const { ctx, tyre } = state;
+  const masterGain = outOf(state, 'car');
   // --- 2A. TYRE SCREECH & BRAKING SCRUB ---
   tyre.noiseSource = ctx.createBufferSource();
   tyre.noiseSource.buffer = noiseBuf;
@@ -183,7 +201,8 @@ function buildTyreNoise(state: LiveAudio, noiseBuf: AudioBuffer) {
  * @returns {void}
  */
 function buildSurfaceNoise(state: LiveAudio, noiseBuf: AudioBuffer) {
-  const { ctx, masterGain, surface } = state;
+  const { ctx, surface } = state;
+  const masterGain = outOf(state, 'car');
   // --- 2B. CONTINUOUS SURFACE ROLLING TEXTURE (Gravel crunch / dirt roar / grass swish) ---
   surface.noiseSource = ctx.createBufferSource();
   surface.noiseSource.buffer = noiseBuf;
@@ -211,7 +230,8 @@ function buildSurfaceNoise(state: LiveAudio, noiseBuf: AudioBuffer) {
  * @returns {void}
  */
 function buildBumpVoice(state: LiveAudio, noiseBuf: AudioBuffer) {
-  const { ctx, masterGain, bump } = state;
+  const { ctx, bump } = state;
+  const masterGain = outOf(state, 'car');
   // --- 2C. SURFACE BUMPS & KERB CHATTER ---
   const bumpNoiseSource = ctx.createBufferSource();
   bumpNoiseSource.buffer = noiseBuf;
@@ -253,6 +273,7 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     const masterGain = state.masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(state.muted ? 0 : state.volume, ctx.currentTime);
     masterGain.connect(ctx.destination);
+    if (FIX.soundmix) state.groups = buildGroups(ctx, masterGain, state.groupSets);
 
     // Auto-unlock on any user gesture across the document
     if (typeof window !== 'undefined') {
@@ -464,7 +485,7 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
     let isAnyOn = false;
     for (const spot of spots) isAnyOn ||= spot.isOn;
     if (!isAnyOn) return;
-    state.sirens = buildSirens(ctx, masterGain);
+    state.sirens = buildSirens(ctx, state.groups ? state.groups.world : masterGain);
   }
   updateSirenVoices(state.sirens, spots, ctx.currentTime);
 }
@@ -521,12 +542,18 @@ export function createAudio(enabled: boolean = true) {
       get volume() { return 0; },
       get muted() { return true; },
       get state() { return 'disabled'; },
+      setGroupVolume: () => 0,
+      toggleGroupMute: () => true,
+      groupVolume: () => 0,
+      groupMuted: () => true,
     };
   }
 
   const state = {
     ctx: null,
     masterGain: null,
+    groups: null,
+    groupSets: loadGroupSettings(),
     // remembered between sessions (the pause menu's SOUND slider / MUTE)
     volume: Math.max(0, Math.min(1, +load('rac3r.vol', 0.5) || 0)),
     muted: load('rac3r.mute', '0') === '1',
@@ -542,7 +569,7 @@ export function createAudio(enabled: boolean = true) {
     sirens: null,
   } as unknown as AudioState;   // the voices are built by initAudio
 
-  return {
+  const api = {
     init: () => initAudio(state, AudioCtx),
     update: (car: AudioCar) => updateAudio(state, car),
     sirens: (spots: SirenSpot[]) => updateSirens(state, spots),
@@ -554,5 +581,23 @@ export function createAudio(enabled: boolean = true) {
     get muted() { return state.muted; },
     get state() { return state.ctx ? state.ctx.state : 'uninitialized'; },
     get ctx() { return state.ctx; },
+    // ?soundmix: the CAR / WORLD / MENU groups' volume and MUTE (menu/settingssound.ts)
+    setGroupVolume: (group: GroupId, level: number) =>
+      setGroupVolume(state.groupSets, state.groups, state.ctx, group, level),
+    toggleGroupMute: (group: GroupId) =>
+      toggleGroupMute(state.groupSets, state.groups, state.ctx, group),
+    groupVolume: (group: GroupId) => state.groupSets[group].volume,
+    groupMuted: (group: GroupId) => state.groupSets[group].muted,
+    // the group gains (tools)
+    get groupGains() {
+      const gains: Record<string, number> = {};
+      if (state.groups) for (const [group, node] of Object.entries(state.groups)) {
+        gains[group] = node.gain.value;
+      }
+      return gains;
+    },
+    get masterGainNow() { return state.masterGain ? state.masterGain.gain.value : -1; },
   };
+  registerSoundApi(api);
+  return api;
 }
