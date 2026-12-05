@@ -57,7 +57,9 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   4 crashes - LAYERED (owner: several sounds at once, e.g. thump + crunch + glass + debris, by what
   was hit); 5 VENUE sounds (crowd, PA ...). The engine REVS UP with the revs (pitch), a bit louder too.
   BAKED, NOT LIVE (owner): our own tool generates the sounds into small sample files; the game
-  only plays them back (pitch / crossfade). No horn. Slave FM later. The settings screen (menu/settings.ts) gets SOUND volumes (owner
+  only plays them back (pitch / crossfade). THE VERSION FOLLOWS THE ENGINE LEVEL (owner 12-05): an
+  I4 is the meaty engine, meatier from engine level 6; V8s and diesels / vans meaty, meatier from 8.
+  Gear change: a brief soft grind + a small metal tick; a real gear GRIND event: not for now. No horn. Slave FM later. The settings screen (menu/settings.ts) gets SOUND volumes (owner
   12-05: "we could have a sound setting in the menu"); nothing else new there.
 - Test links may bundle several small changes (quicker for the owner); a big or important one
   (the AI rework) keeps its own switch (10-24).
