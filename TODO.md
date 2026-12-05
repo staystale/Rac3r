@@ -269,7 +269,9 @@ the Glen Hellish brief, Crossover Cross = Swapsies, Old Wobbly, all PASSED); 4b 
 first; every new car gets its levels, upgrade paths and the visuals for them.
 ORDER (owner 12-05): NEXT 5 SOUND + SETTINGS (G); then STORY, built from its start level by level, each
 tested by the owner; more cars and the unbuilt levels alongside. H's race targets (Saxo VTR -> Max)
-not needed now; series gates only once Story is built. Smoke pool by screen size: YES (switch).
+not needed now; series gates only once Story is built. Smoke pool by screen size: BUILT (worker/a-puffscreen b9c0a087, not stacked) and PARKED until the
+owner can test on a computer (on-screen AI cuts 941 -> 0 at 1280x720, but a whiteout and ~2x the puff
+draw time when full; foreman recommends drop). SILENT PHONE = NO SOUND (owner 12-05: keep it so).
 
 - PARKING CONTROLLER (B, LATER - owner 11-30 "Okay A now, B later"; plan it with the owner before
   building): its own module (beside the pit stop and the drive-out, sharing ai/revRoom.ts's room
