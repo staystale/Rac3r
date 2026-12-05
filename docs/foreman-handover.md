@@ -15,6 +15,9 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 - Queue (agreed 12-02): pit stop only after the first line crossing; no coloured smoke; the
   rolling grid held as one + 3-2-1 every race + highway flying start; the trail-pop pass. Also
   defaults: testreset now, liftfirst after the Moanaco fix.
+- Running 12-05 (Sonnet, foreman plans): A ?pitafterline (worktrees/pitline, a2a6ef85d416363be;
+  measures on the PC repo), B ?nodrips (worktrees/nodrips, ae221cd01f82772e2). PC repo2: wA170b
+  (the 5 failed Moanaco pairs). Old worker worktrees removed 12-05 (branches kept).
 
 ## Where we are (12-02 afternoon)
 
