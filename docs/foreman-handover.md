@@ -1,8 +1,20 @@
 # Foreman handover
 
 Kept current as the work goes (owner 11-12: "update the handover as we go"). Last updated
-2026-11-22 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
+2026-12-05 (morning). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
+
+## Where we are (12-05 morning)
+
+- Weekly limit reset 12-05. Old session's workers (A, F, P) are not resumable from a new session:
+  their worktrees are clean (A worker/a-rollspeed2 f3a998fa, F worker/f-testresetall 28cb1496,
+  P worker/p-pass1202 ae82b4ec), all already stacked in round290. New workers = Sonnet + step plans.
+- wA170 (liftfirst at Moanaco, PC) half ran: rain 1-3 off/lift logs good; rain 4 and dry 1-4
+  failed at once (MODULE_NOT_FOUND). Logs in rac3r-proof/wA170-*.log; repo2 clean at e82cac55.
+- Server and tunnel had stopped 12-05 01:29; restarted (PIDs file). Main = 4cee18b7 (round290).
+- Queue (agreed 12-02): pit stop only after the first line crossing; no coloured smoke; the
+  rolling grid held as one + 3-2-1 every race + highway flying start; the trail-pop pass. Also
+  defaults: testreset now, liftfirst after the Moanaco fix.
 
 ## Where we are (12-02 afternoon)
 
@@ -163,7 +175,7 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 
 - Worktrees: `Desktop/G/rac3r-wt` (the foreman's) and the worker's under
   `rac3r/.claude/worktrees/`. The served clone is `Desktop/G/rac3r`.
-- Server and tunnel PIDs are in `GamesStudio/tools/logs/rac3r-pids.txt`. Today: server 7852 on
+- Server and tunnel PIDs are in `GamesStudio/tools/logs/rac3r-pids.txt`. Server on
   port 8080, tunnel 15060. The owner's link is the cloudflared quick tunnel's URL, which is in that
   log folder and in the session, never in the repo. If it stops resolving, restart cloudflared
   (`GamesStudio/tools/cloudflared.exe tunnel --url http://localhost:8080`, stderr to
