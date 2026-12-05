@@ -15,7 +15,7 @@ build's full record (what was built, every number) is in `TODO-DONE.md` under it
   stop." (Seen in wA153: 2 of 160 cars pitted on their first pass, lap 1's plan decided before the
   line.) Fix: no pit stop before a car's first crossing of the start-finish line, any race length;
   the random spread itself stays as passed. Its own switch; measure the same seeded pit runs.
-- [ ] NEXT 2, NO COLOURED SMOKE (owner 12-02: "blue and maybe even purple smoke sometimes for water
+- [ ] NEXT 2, NO COLOURED SMOKE - BUILT 12-05 as ?nodrips (knobhill, 8 leaking cars, 60 s: blue+purple drip puffs 4755+4755 thrown, pool peak 921 -> 275, no early drops either way; renderhash --only knobhill,test-track,highway + simhash SAME off; photos tools/scratch/_nodrips-*.png) (owner 12-02: "blue and maybe even purple smoke sometimes for water
   and oil. That should never happen ... the only smoke or steam should be steam white-grey and smoke
   darker grey to black, depending on what's damaged"; "this should have been caught by our no new
   systems rule"). CAUSE: ?faults' drips (render/enginesmoke.ts dripLeak, WATER_DRIP / OIL_DRIP)

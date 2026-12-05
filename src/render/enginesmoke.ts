@@ -7,6 +7,7 @@
 // Puffs go into the particle layer's pools (render/particles.ts emitPuff): exhaust and backfires
 // at road level under the cars, steam and engine smoke OVER them (they rise off the bonnet). The
 // dice are the drawing's own (fxRandom), never the race's. Wall clock (rule 5).
+import { FIX } from '../core/fixes.ts';
 import { fxRandom } from './shared.ts';
 import { WEATHER } from '../world/weather.ts';
 import { isRadiatorExposed, radiatorAt, sumpAt } from '../physics/leakplaces.ts';
@@ -383,5 +384,5 @@ export function emitEngineSmoke(puffAt: PuffAt, puffOver: PuffAt, car: SmokeCar,
   emitBackfires(puffAt, car, wallDt);
   if (!car.engSeized) emitShiftPops(puffAt, car);
   emitNose(puffOver, car, wallDt);
-  emitDrips(puffAt, car, wallDt);
+  if (!FIX.nodrips) emitDrips(puffAt, car, wallDt);
 }

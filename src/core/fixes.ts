@@ -89,4 +89,7 @@ export const FIX = {
   // the highway's rolling start at speed: the pace builds to 90 km/h and the green comes as the
   // pole crosses a line 260 m up the road (highwayrace.ts HW_ROLL_PACE, HW_LINE_M; order.ts)
   rollspeed: atLoad('rollspeed'),
+  // ?nodrips (owner 12-02: no blue / purple smoke): a leak no longer drips coloured smoke-pool
+  // puffs; the ground's wet and oil patches (engineheat.ts stepLeaks) are the only drips
+  nodrips: atLoad('nodrips'),
 };

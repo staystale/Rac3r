@@ -23,6 +23,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'formation falling apart.',
   },
   {
+    id: 'nodrips',
+    added: '2026-12-05',
+    name: 'A leaking car drips only on the ground: no blue or purple puffs',
+    where: 'Test link + &nodrips=1: a race VS AI; get a leak, or hit a wall',
+    try: 'Watch a leaking car: only white-grey steam or grey-black smoke, and the wet and oil '
+      + 'patches on the road behind it; a crash into a wall still spills oil.',
+    wrong: 'Any blue, purple or other coloured puff, or the wet and oil patches missing.',
+  },
+  {
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',

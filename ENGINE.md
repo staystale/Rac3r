@@ -788,7 +788,8 @@ engine at `faultPowerK` of its power - the backfires a power cut pops, and engin
 slowest crack a hit makes). A power loss's depth is rolled (`powerKept`: a cut-out's chance and how
 mild the rest run, by `mods.faultSeverity`, 1 at QUALITY 1 .. 0 at 10). A leaking engine DRIPS on the
 road (render/enginesmoke.ts `emitDrips`: road-level puffs under the radiator and the
-sump in the covers' looks, render/coverlooks.ts, left where they fall). A RESET mends them all
+sump in the covers' looks, render/coverlooks.ts, left where they fall; `?nodrips=1` switches them off, the ground's own leak
+patches stay). A RESET mends them all
 (damage.ts `repair` -> `damageInit`). The TEST
 garage's UPGRADES shows a QUALITY row (faults a race now and at stock).
 
