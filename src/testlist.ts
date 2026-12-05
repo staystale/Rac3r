@@ -35,8 +35,8 @@ export const TEST_LIST: TestEntry[] = [
     id: 'crashspill',
     added: '2026-12-05',
     name: 'Crashes spill more oil and water, by how hard and what was hit',
-    where: 'Test link + &crashspill=1: a race VS AI; crash hard into a wall nose-first, then lightly; '
-      + 'roll a car',
+    where: 'Test link + &crashspill=1: a race VS AI; crash hard into a wall nose-first, then '
+      + 'lightly; roll a car',
     try: 'A hard nose-first crash leaves more oil and some water on the road; a light tap leaves '
       + 'little or none; a roll leaves a little oil.',
     wrong: 'Big puddles from light taps, or a car overheating far sooner than before.',
