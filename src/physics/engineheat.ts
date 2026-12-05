@@ -16,7 +16,7 @@
 import { WEATHER } from '../world/weather.ts';
 import { SPRAY_WET } from '../world/surfaces.ts';
 import { getCell, wearDirty, WEAR_CELL } from '../world/wear.ts';
-import { spillOil, DRIP_GEN } from '../world/oil.ts';
+import { spillOil, DRIP_GEN, DROP_TRIES } from '../world/oil.ts';
 import { FIX } from '../core/fixes.ts';
 import { deckShiftOf } from '../world/deckwear.ts';
 import { radiatorAt, sumpAt } from './leakplaces.ts';
@@ -156,9 +156,10 @@ function heatPower(state: EngineState): number {
  * @param x world x, m
  * @param y world y, m
  */
-export function wetCellAt(x: number, y: number) {
+export function wetCellAt(x: number, y: number): boolean {
   const cell = getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), true);
-  if (!cell || cell.fixed || cell.cover) return;
+  if (!cell || cell.fixed) return false;
+  if (cell.cover) return cell.cover === 'wet';
   cell.cover = 'wet';
   cell.standing = true;
   cell.dry = 0;
@@ -166,6 +167,7 @@ export function wetCellAt(x: number, y: number) {
   cell.passes = 0;
   cell.current = 'wet';
   wearDirty.push(cell);
+  return true;
 }
 
 /**
@@ -269,14 +271,21 @@ export function crackOnHit(car: EngineCar, frontAdd: number, rnd: () => number):
 function waterBurst(car: EngineCar & EngineState, size: number, rnd: () => number): void {
   const want = Math.max(1, Math.ceil(WATER_BURST_MAX * size * (0.5 + 0.5 * rnd())));
   const count = Math.min(want, Math.floor(car.engWater * WATER_CELLS));
-  car.engWater -= count / WATER_CELLS;
   const reach = WATER_BURST_REACH_M * Math.sqrt(count / 4);
+  let landed = 0;
   for (let i = 0; i < count; i++) {
     const [along, across] = radiatorAt(car.spec.id || '', i % 2 ? 1 : -1);
     const [x, y] = leakPoint(car, along, across);
-    const angle = rnd() * Math.PI * 2, out = rnd() * reach;
-    wetCellAt(x + Math.cos(angle) * out, y + Math.sin(angle) * out);
+    for (let attempt = 0; attempt < DROP_TRIES; attempt++) {
+      const angle = rnd() * Math.PI * 2, out = rnd() * reach;
+      if (wetCellAt(x + Math.cos(angle) * out, y + Math.sin(angle) * out)) {
+        landed++;
+        break;
+      }
+    }
   }
+  // (only the water that showed leaves the radiator now; the slow leak carries on)
+  car.engWater -= landed / WATER_CELLS;
 }
 
 /**

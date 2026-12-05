@@ -33,6 +33,9 @@ const OIL_ROLL_P = 0.25;
 // ?crashspill (owner 12-05): a hit's drops grow with its damage: amt x OIL_PER_AMT, at most
 // OIL_PATCH_MAX wear cells (1.5 m squares), by the engine's end of the car (OIL_FAR_SHARE of it
 // at the far end); a roll's 1-OIL_ROLL_MAX; the drops spread over OIL_REACH_M x sqrt(count / 4) m
+// a drop on a covered cell (the crash's own glass) tries again, DROP_TRIES in all: 4 tries leave
+// a drop lost only about (covered share)^4 of the time, with no long loop
+export const DROP_TRIES = 4;
 const OIL_PATCH_MAX = 8, OIL_PER_AMT = 8, OIL_FAR_SHARE = 0.5, OIL_ROLL_MAX = 3;
 // OIL WEARS AWAY (owner): each time oil would spread (driven through, beside water) it spreads
 // OIL_SPREAD_SHARE of the time and the cell's oil wears away to nothing the rest, so a spill
@@ -70,8 +73,13 @@ function spillPatch(car: SpillCar, count: number, rnd: () => number): void {
   // (on a bridge or in a tunnel, its own ground: world/deckwear.ts)
   const fromX = (car.x || 0) + deckShiftOf(car);
   for (let i = 0; i < count; i++) {
-    const angle = rnd() * Math.PI * 2, reach = rnd() * spread;
-    spillOil(fromX + Math.cos(angle) * reach, (car.y || 0) + Math.sin(angle) * reach, SPILL_GEN);
+    const tries = FIX.crashspill ? DROP_TRIES : 1;
+    for (let attempt = 0; attempt < tries; attempt++) {
+      const angle = rnd() * Math.PI * 2, reach = rnd() * spread;
+      const landed = spillOil(fromX + Math.cos(angle) * reach,
+        (car.y || 0) + Math.sin(angle) * reach, SPILL_GEN);
+      if (landed) break;
+    }
   }
 }
 
