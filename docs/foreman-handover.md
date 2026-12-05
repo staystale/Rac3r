@@ -4,7 +4,20 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-05 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (12-05 afternoon)
+## Where we are (12-05 night)
+
+- Served round298 (foreman/round298 = ef45a6fd): round297 (gotap cleanup, ?crashspill) + sound round 3.
+  Link adds &crashspill=1&newsound=1&soundmix=1. Listening page (untracked, served clone): /_listen/
+  (round 3 WAVs; old rounds in _listen_old, _listen_r1 - delete when the sound passes).
+- Sound (Worker C, worker/c-sound1): baked samples, families i4 / v8 / diesel; the version follows
+  the engine level (MEATIER_FROM_LEVEL i4 6, v8 8, diesel 8); pops + blow-offs OK'd by the owner;
+  gear change = brief soft grind + tick (round 3, awaiting verdict); turbo whoosh raised +11 dB
+  (awaiting). Next families: six, flat-4, three, twins, EV. Then step 2 (other cars, Doppler).
+- crashspill: owner chose "leave it" (the crash's oil covers its own water). puffscreen built and
+  PARKED (owner can't test on a PC yet; foreman recommends drop). A silent phone stays silent.
+- gotap: atPace never ran (stepStart before stepAI); deleted as dead code, simhash SAME.
+
+## Where we were (12-05 afternoon)
 
 - Served round294 (foreman/round294 = cccca751; CI running). On the link: nodrips, pitafterline,
   rollgrid (circuits + highway flying start, both stages done), aipuffs, fadesteps. Workers A, B idle.
