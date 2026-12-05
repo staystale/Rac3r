@@ -14,7 +14,8 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 - Dropped 12-05 (measured worse): makeRoom least-life-left pick (patch in the nodrips worktree,
   tools/scratch/_makeroom-least-FULL.patch). Left: the all-cars-smoking worst case still cuts some
   on-screen AI puffs on wide screens (only a bigger pool would fix it; owner not asked yet).
-- Worker B (aa40a75693f010a61) idle. rollspeed is superseded by rollgrid (delete on its pass).
+- PASSED + DEFAULT 12-05: rollgrid (rollspeed and greenrelease deleted), pitafterline. Open: AI held
+  by atPace on the green step (a one-step brake, dvMin -0.25..-0.9 m/s) - owner not asked yet.
 
 ## Where we were (12-05 morning)
 
