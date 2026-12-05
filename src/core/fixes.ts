@@ -89,6 +89,8 @@ export const FIX = {
   // ?nodrips (owner 12-02: no blue / purple smoke): a leak no longer drips coloured smoke-pool
   // puffs; the ground's wet and oil patches (engineheat.ts stepLeaks) are the only drips
   nodrips: atLoad('nodrips'),
+  // ?crashspill (owner 12-05): crashes spill more oil and water, by severity and the end hit
+  crashspill: atLoad('crashspill'),
   // ?aipuffs (Worker B 12-05, the puff pool popping trails): an AI car's engine smoke only near
   // the screen, and those puffs marked AI (render.ts drawEffects, render/particles.ts) so a full
   // pool drops the far AI puffs first, never your own trails

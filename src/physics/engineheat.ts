@@ -17,6 +17,7 @@ import { WEATHER } from '../world/weather.ts';
 import { SPRAY_WET } from '../world/surfaces.ts';
 import { getCell, wearDirty, WEAR_CELL } from '../world/wear.ts';
 import { spillOil, DRIP_GEN } from '../world/oil.ts';
+import { FIX } from '../core/fixes.ts';
 import { deckShiftOf } from '../world/deckwear.ts';
 import { radiatorAt, sumpAt } from './leakplaces.ts';
 
@@ -76,6 +77,10 @@ export const OIL_LOW = 0.2;
 // a full radiator's water, in wear cells of water on the ground (1.5 m squares; it leaves the car
 // under its radiator: physics/leakplaces.ts)
 const WATER_CELLS = 60;
+// ?crashspill (owner 12-05): a cracked radiator's burst: up to WATER_BURST_MAX wear cells of its
+// own water at once (by the crack's size, never more than is left), landing within
+// WATER_BURST_REACH_M x sqrt(cells / 4) m of the radiator (m)
+const WATER_BURST_MAX = 8, WATER_BURST_REACH_M = 1.5;
 // a full sump's oil, in wear cells of oil on the ground, dripped under the engine
 const OIL_CELLS = 20;
 // the power share moves car.wreck in steps this big (derive is not run every step)
@@ -250,8 +255,28 @@ export function crackOnHit(car: EngineCar, frontAdd: number, rnd: () => number):
   const rate = 1 / SLOW_LEAK_S + size * (1 / FAST_LEAK_S - 1 / SLOW_LEAK_S);
   // (a later crack widens a leaking one by its own rate)
   state.engLeak = Math.min(MAX_LEAK, state.engLeak + rate);
+  if (FIX.crashspill) waterBurst(state as EngineCar & EngineState, size, rnd);
   if (frontAdd >= SUMP_HIT && rnd() < SUMP_P)
     crackSump(state, Math.min(1, (frontAdd - SUMP_HIT) / SUMP_SPAN));
+}
+
+/**
+ * A cracked radiator bursts: some of its water at once on the ground round the radiator.
+ * @param car the car
+ * @param size the crack's size 0..1
+ * @param rnd the random source
+ */
+function waterBurst(car: EngineCar & EngineState, size: number, rnd: () => number): void {
+  const want = Math.max(1, Math.ceil(WATER_BURST_MAX * size * (0.5 + 0.5 * rnd())));
+  const count = Math.min(want, Math.floor(car.engWater * WATER_CELLS));
+  car.engWater -= count / WATER_CELLS;
+  const reach = WATER_BURST_REACH_M * Math.sqrt(count / 4);
+  for (let i = 0; i < count; i++) {
+    const [along, across] = radiatorAt(car.spec.id || '', i % 2 ? 1 : -1);
+    const [x, y] = leakPoint(car, along, across);
+    const angle = rnd() * Math.PI * 2, out = rnd() * reach;
+    wetCellAt(x + Math.cos(angle) * out, y + Math.sin(angle) * out);
+  }
 }
 
 /**
