@@ -185,10 +185,22 @@ export function placeInFormation(car: Car, pose: { x: number; y: number; h: numb
   car.slipFPrev = 0; car.aPeakFPrev = 0.12; car.align = 1; car.clutch = 1; car.brakeArmed = true;
   car.gearLock = 0; car.shiftTimer = 0; car.aLongPrev = 0; car.reverseTimer = 0; car.transfer = 0;
   car.revLatch = false; car.FyFlag = 0; car.FyRlag = 0; car.throttleUsed = 0;
+  // (the body rides the ground it is on: applyGround's first-step branch, wear.ts, sets the
+  // springs' heights to it and their speeds to 0 - a car carried over a banking otherwise kept the
+  // height it was placed at, and its first real step read the whole difference as a bump)
+  car.groundInit = false; car.loadK = 1; car.air = 0;
   const telemetry = car.t;
   telemetry.slipF = 0; telemetry.slipR = 0; telemetry.spinF = false; telemetry.spinR = false;
   telemetry.slidingF = false; telemetry.slidingR = false; telemetry.lockedF = false;
   telemetry.lockedR = false; telemetry.speed = speedMps; telemetry.vLong = speedMps;
   telemetry.vLat = 0;
   gearFor(car as Parameters<typeof gearFor>[0], speedMps);
+}
+
+/**
+ * A placed car's body height on the ground (applyGround set the springs to it).
+ * @param car the car
+ */
+export function restOnGround(car: Car) {
+  car.z = (car.zF + car.zR) / 2;
 }

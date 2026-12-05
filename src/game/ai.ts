@@ -18,6 +18,7 @@ import { crossedJoker } from './rules.ts';
 import { onTrack } from "../world/tyrewall.ts";
 import { clearOfUnder, trackSpotOf } from "../world/trackunder.ts";
 import { startHeld, carHeld, atPace, formationWant } from './order.ts';
+import { restOnGround } from '../ai/formation.ts';
 import { heldAtGreen } from './greenrelease.ts';
 import { queueInput } from './stagequeue.ts';
 import { RESET_BACK, RESET_ANG } from './session.ts';
@@ -220,7 +221,8 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
     // (by your reset's rules, as the stuck put-back)
     if (car.roll && car.roll.phase !== 'rolling' && car.roll.still > 1.5 && !entry.held)
       aiReset(entry, true);
-  } else if (!game.start.placed) {
+  } else if (game.start.placed) restOnGround(car);
+  else {
     // (up on two wheels it eases the steering and lifts, as a driver would: physics/tip.ts)
     // (its use and weight, the engine fading dry - game/fuel.ts)
     const input = fuelStep(car, heldInput(entry, isTipping(car) ? tipSave(want) : want, held), dt);

@@ -22,6 +22,7 @@ import { takeThrownPlanks } from "../world/marshalbox.ts";
 import { throwParts, stepParts, SPARE_CORNER } from "../world/debris.ts";
 import { trackSpotOf } from "../world/trackunder.ts";
 import { resetCar, startHeld, stepOrder, formationWant } from './order.ts';
+import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
 import { shared, game } from './state.ts';
 import { stepAIInjury } from './ai.ts';
@@ -300,7 +301,8 @@ export function stepCarPhysics(inp: CarInput) {
     // tumbles or slides; RESET rights it
     if (rolling(game.car)) stepRoll(game.car, PHYSICS_STEP_SECONDS,
       (kind, side, weight) => hitRoll(game.car, kind, side, weight));
-    else if (!carried) {
+    else if (carried) restOnGround(game.car);
+    else {
       step(game.car, inp, PHYSICS_STEP_SECONDS);
       tripCheck(game.car, PHYSICS_STEP_SECONDS);
       stepTipping(game.car, PHYSICS_STEP_SECONDS);
