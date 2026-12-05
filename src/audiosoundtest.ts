@@ -11,7 +11,8 @@ import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 
 const FAMILY_NAMES: [string, string][] = [['i4', 'I4'], ['v8', 'V8'], ['diesel', 'DIESEL']];
-const VARIANT_NAMES: [string, string][] = [['A', 'A mellow'], ['B', 'B sporty'], ['C', 'C raw']];
+const VARIANT_NAMES: [string, string][] = [['M', 'R2 meaty'], ['X', 'R2 meatier'],
+  ['B', 'R1 sporty']];
 // the sweep: s of full throttle up, s of the fall back to idle
 const SWEEP_UP_S = 4, SWEEP_DOWN_S = 1.6;
 // the voice's update step on the page, ms
@@ -50,7 +51,7 @@ export function demoDrive(time: number, idle: number, redline: number): { rpm: n
   // each gear: its first and last rpm share, when it starts and ends (s); then a 0.2 s shift
   const gears = [{ from: 0, to: 0.9, start: 1, end: 3.2 }, { from: 0.58, to: 0.92, start: 3.4,
     end: 5.4 }, { from: 0.61, to: 0.97, start: 5.6, end: 7.6 }];
-  const backfires = [7.65, 7.8, 7.95].filter((when) => time >= when).length;
+  const backfires = [7.65, 8.6].filter((when) => time >= when).length;
   if (time < gears[0].start) return { rpm: idle, throttle: 0, gear: 1, backfires };
   for (let idx = 0; idx < 3; idx++) {
     const gear = gears[idx], next = gears[idx + 1];
@@ -78,12 +79,13 @@ export function demoDrive(time: number, idle: number, redline: number): { rpm: n
  */
 async function renderDemo(famId: string, varId: string, kind: string): Promise<number[]> {
   const manifest = await fetchManifest(), rate = manifest.sampleRate;
-  const seconds = kind === 'shots' ? 24 : 10.5;
+  const seconds = kind === 'shots' ? 14 : 10.5;
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
   const bank = await loadBank(ctx, manifest, famId, varId, SOUND_BASE);
   if (kind === 'shots') {
     let when = 0.3;
-    for (const list of [bank.gear, bank.blowoff, bank.pops]) {
+    // (the gear changes and the pop sets 1 s apart; the blow-offs after them)
+    for (const list of [bank.gear, bank.pops, bank.blowoff]) {
       for (const buffer of list) {
         const src = ctx.createBufferSource(), gain = ctx.createGain();
         src.buffer = buffer;
@@ -91,7 +93,7 @@ async function renderDemo(famId: string, varId: string, kind: string): Promise<n
         src.connect(gain);
         gain.connect(ctx.destination);
         src.start(when);
-        when += buffer.duration + 0.5;
+        when += Math.max(1, buffer.duration + 0.3);
       }
     }
   } else {
@@ -99,10 +101,12 @@ async function renderDemo(famId: string, varId: string, kind: string): Promise<n
     const triggers = newTriggers(), points = bank.points;
     for (let time = 0; time < seconds; time += 1 / 60) {
       const car = demoDrive(time, points[0], points[points.length - 1]);
-      const input = { rpm: car.rpm, throttle: car.throttle, gear: car.gear,
-        boost: car.throttle > 0 ? Math.min(1, 0.15 + (time - 1) * 0.5) : 0 };
+      // ('engine': no turbo, no blow-off, no pops - the engine alone)
+      const isEngineOnly = kind === 'engine';
+      const boost = car.throttle > 0 && !isEngineOnly ? Math.min(1, 0.15 + (time - 1) * 0.5) : 0;
+      const input = { rpm: car.rpm, throttle: car.throttle, gear: car.gear, boost };
       voice.update(input, time);
-      stepTriggers(triggers, voice, input, car.backfires, time);
+      stepTriggers(triggers, voice, input, isEngineOnly ? 0 : car.backfires, time);
     }
   }
   const done = await ctx.startRendering();
@@ -222,7 +226,7 @@ export function mountSoundTest(): void {
   title.textContent = 'SOUND TEST - tap SOUND ON, pick, listen';
   title.style.cssText = 'font:bold 16px monospace;color:#ff7a1a';
   root.appendChild(title);
-  const page: Page = { ctx: null, manifest: null, fam: 'i4', variant: 'A', bank: null,
+  const page: Page = { ctx: null, manifest: null, fam: 'i4', variant: 'M', bank: null,
     voice: null, rpm: 800, throttleTarget: 0, throttle: 0, boost: 0, hasTurbo: false, gear: 1,
     sweepAt: -1, triggers: newTriggers(), backfires: 0, status: document.createElement('div'),
     slider: document.createElement('input'), rpmText: document.createElement('div') };

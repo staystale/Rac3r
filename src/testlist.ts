@@ -15,15 +15,18 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'newsound',
     added: '2026-12-05',
-    name: 'Baked engine sounds (inline-4, V8, diesel; mellow / sporty / raw), gear, blow-off, '
-      + 'pops, turbo',
+    name: 'Baked engine sounds (inline-4, V8, diesel; R2 meaty / meatier), gear clunk, '
+      + 'blow-off, pop sets, turbo whoosh',
     where: 'Test link + &soundtest=1: pick each family and variant, sweep the revs, try gear / '
-      + 'blow-off / pops / turbo; then a race with &newsound=1 (&soundvar=A or C for the others)',
+      + 'blow-off / pops / turbo; then a race with &newsound=1 (&soundvar=X for meatier, B for the '
+      + 'old sporty one)',
     try: 'SOUND ON, then each family and variant; hold THROTTLE, drag RPM, press SWEEP: the '
       + 'pitch should climb with the revs and get a bit louder; in the race the engine follows '
-      + 'your revs, a thunk on each gear change, a whistle with boost.',
-    wrong: 'Harsh or buzzy, clicking at a loop, too quiet on the phone speaker, a variant '
-      + 'that sounds like the wrong kind of engine, the sound stopping or stuttering.',
+      + 'your revs, a metal clunk on each gear change, a soft whoosh with boost, poofs and '
+      + 'bangs from the exhaust on a lift.',
+    wrong: 'Thin, high or whining, harsh or buzzy, clicking at a loop, too quiet on the phone '
+      + 'speaker, a gear change that is only a click, pops that are not bangs, the sound '
+      + 'stopping or stuttering.',
   },
   {
     id: 'soundmix',

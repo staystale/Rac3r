@@ -26,13 +26,13 @@ const banks = new Map<string, SampleBank | 'loading' | 'failed'>();
 let session: Session | null = null;
 
 /**
- * Which variant of each family plays in the game (the owner's pick; B until chosen).
- * @returns A, B or C
+ * Which variant of each family plays in the game (the owner's pick; M until chosen).
+ * @returns M (R2 meaty), X (R2 meatier) or B (R1 sporty)
  */
 function chosenVariant(): string {
   const where = (globalThis as { location?: { search?: string } }).location;
   const want = new URLSearchParams((where && where.search) || '').get('soundvar');
-  return want === 'A' || want === 'C' ? want : 'B';
+  return want === 'B' || want === 'X' ? want : 'M';
 }
 
 /**

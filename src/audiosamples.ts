@@ -12,14 +12,19 @@
 export interface SoundManifest {
   sampleRate: number;
   families: Record<string, { label: string; cyl: number; points: number[];
-    variants: Record<string, { label: string; files: { on: string[]; off: string[] } }> }>;
-  shots: Record<'gear' | 'blowoff' | 'pops', string[]>;
-  turbo: Record<string, { file: string; hz: number }>;
+    variants: Record<string, { label: string; files: { on: string[]; off: string[] };
+      shots?: Record<ShotKind, string[]> }> }>;
+  shots: Record<ShotKind, string[]>;
+  // the turbo's file, its level at full boost, and its playbackRate at no boost + the span to full
+  turbo: Record<string, { file: string; hz: number; gain: number; rate0: number; span: number }>;
 }
+/** The one-shots. */
+export type ShotKind = 'gear' | 'blowoff' | 'pops';
 /** One family's variant, decoded. */
 export interface SampleBank {
   points: number[]; loopsOn: AudioBuffer[]; loopsOff: AudioBuffer[];
   gear: AudioBuffer[]; blowoff: AudioBuffer[]; pops: AudioBuffer[]; turbo: AudioBuffer;
+  turboCfg: { gain: number; rate0: number; span: number };
 }
 /** What the voice reads of the car each frame. */
 export interface VoiceInput { rpm: number; throttle: number; boost: number; gear: number }
@@ -79,10 +84,13 @@ export async function loadBank(ctx: BaseAudioContext, manifest: SoundManifest, f
     bufferOfWav(ctx, await (await fetch(base + rel)).arrayBuffer());
   const grabAll = (list: string[]) => Promise.all(list.map(grab));
   const files = fam.variants[varId].files;
+  const shots = fam.variants[varId].shots ?? manifest.shots;
   const [loopsOn, loopsOff, gear, blowoff, pops, turbo] = await Promise.all([grabAll(files.on),
-    grabAll(files.off), grabAll(manifest.shots.gear), grabAll(manifest.shots.blowoff),
-    grabAll(manifest.shots.pops), grab(manifest.turbo[varId].file)]);
-  return { points: fam.points, loopsOn, loopsOff, gear, blowoff, pops, turbo };
+    grabAll(files.off), grabAll(shots.gear), grabAll(shots.blowoff), grabAll(shots.pops),
+    grab(manifest.turbo[varId].file)]);
+  const { gain, rate0, span } = manifest.turbo[varId];
+  return { points: fam.points, loopsOn, loopsOff, gear, blowoff, pops, turbo,
+    turboCfg: { gain, rate0, span } };
 }
 
 /**
@@ -103,7 +111,7 @@ export function toneOfCar(carId: string, litres: number): CarTone {
 /** The voice's handle. */
 export interface SampleVoice {
   update(input: VoiceInput, now: number): void;
-  oneShot(kind: 'gear' | 'blowoff' | 'pops', now: number): void;
+  oneShot(kind: ShotKind, now: number): void;
   stop(): void;
   /** looping and one-shot sources alive now */
   sources(): number;
@@ -214,8 +222,10 @@ function updateWhistle(core: Core, boostIn: number, now: number): void {
   const boost = Math.max(0, Math.min(1, Number.isFinite(boostIn) ? boostIn : 0));
   if (boost > 0.02 && !core.whistle) core.whistle = spawn(core, core.bank.turbo, now, true);
   if (!core.whistle) return;
-  core.whistle.gain.gain.setTargetAtTime(boost ** 1.5 * 0.32, now, 0.05);
-  core.whistle.source.playbackRate.setTargetAtTime((0.6 + 1.1 * boost) * core.tone.rate, now, 0.05);
+  const cfg = core.bank.turboCfg;
+  core.whistle.gain.gain.setTargetAtTime(boost ** 1.5 * cfg.gain, now, 0.05);
+  core.whistle.source.playbackRate.setTargetAtTime((cfg.rate0 + cfg.span * boost) * core.tone.rate,
+    now, 0.05);
 }
 
 /**
@@ -307,7 +317,7 @@ export function stepTriggers(state: TriggerState, voice: SampleVoice, input: Voi
     voice.oneShot('blowoff', now);
     state.lastBlowAt = now;
   }
-  if (state.backfires >= 0 && backfires !== state.backfires && now - state.lastPopAt > 0.06) {
+  if (state.backfires >= 0 && backfires !== state.backfires && now - state.lastPopAt > 0.25) {
     voice.oneShot('pops', now);
     state.lastPopAt = now;
   }

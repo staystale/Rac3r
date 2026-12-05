@@ -658,12 +658,17 @@ SETTINGS > SOUND (`menu/settingssound.ts`, over the `addSlider` of `menu/setting
 them. Off: every voice into the master as before.
 
 `?newsound`: `tools/soundbake.mjs` (pure DSP, seeded, no Web Audio) writes `assets/sound/`: per
-family (inline-4, cross-plane V8, diesel) x variant (A mellow, B sporty, C raw) x load (on / off)
+family (inline-4, cross-plane V8, diesel) x variant (round 2: M meaty, X meatier; B is the frozen
+round-1 sporty, kept to compare) x load (on / off)
 x 6 rpm points one seamless loop of a whole number of engine cycles (0.36 s or more; 16-bit mono
-22050 Hz), 4 gear / blow-off / pop one-shots and 3 turbo whistle loops, and `manifest.json` (each
-point's true rpm). Firing pulses at the family's firing angles with timing and strength jitter, a
-comb per exhaust bank, formants, saturation; ON brighter with intake noise, OFF muffled with a
-sparse crackle. `audiosamples.ts` plays them on any BaseAudioContext: 4 looping sources (the
+22050 Hz), 4 gear clunk / blow-off / pop-set one-shots and the turbo whoosh loop, and
+`manifest.json` (each point's true rpm, each variant's shots and turbo level). Round 2 (owner: "weak,
+high-pitched, whining"): long soft firing pulses (8-12 ms), a fixed strength per cylinder (the
+half-order lump), a long-pipe comb with little feedback, broad low formants (body 120-180 Hz,
+350-500 Hz), a low-pass at 2.5-2.8 kHz on load / 1.2 kHz off, warm asymmetric saturation after
+the formants, a gentle compressor; the turbo is band-passed noise (1 -> 2 kHz by boost), no tone;
+the gear change is two metal impacts (inharmonic damped partials) + a body thunk + teeth ticks,
+the pops are sets of bang + thump + poof + crackle. `tools/soundwhine.mjs` lists the tonal lines. `audiosamples.ts` plays them on any BaseAudioContext: 4 looping sources (the
 two rpm points around the rpm x the two loads), playbackRate = rpm / pointRpm, equal-power
 crossfades by rpm and throttle; the buffers are made at 22050 Hz (not decoded) so a loop's ends
 meet; a fixed +-3 % detune by a hash of the car id and a low shelf by displacement

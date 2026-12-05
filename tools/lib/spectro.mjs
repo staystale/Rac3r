@@ -8,8 +8,8 @@ const WINDOW = 512, HOP = 256, TOP_HZ = 8000, DB_RANGE = 60;
 /**
  * The share of a loop's energy per band.
  * @param {Float64Array} sig the loop
- * @returns {{low: number, mid: number, high: number, over6k: number}} shares 0..1 (<250 Hz,
- * 250-4000, 4000-6000, >6000)
+ * @returns {{sub: number, body: number, mid: number, over3k: number}} shares 0..1 (<120 Hz,
+ * 120-1500, 1500-3000, >3000)
  */
 export function bandShares(sig) {
   const sums = [0, 0, 0, 0];
@@ -18,12 +18,12 @@ export function bandShares(sig) {
     const power = windowPower(sig, start, size);
     for (let bin = 1; bin < power.length; bin++) {
       const hz = bin * binHz;
-      sums[hz < 250 ? 0 : hz < 4000 ? 1 : hz < 6000 ? 2 : 3] += power[bin];
+      sums[hz < 120 ? 0 : hz < 1500 ? 1 : hz < 3000 ? 2 : 3] += power[bin];
     }
   }
   const total = sums.reduce((sum, val) => sum + val, 0) || 1;
-  return { low: sums[0] / total, mid: sums[1] / total, high: sums[2] / total,
-    over6k: sums[3] / total };
+  return { sub: sums[0] / total, body: sums[1] / total, mid: sums[2] / total,
+    over3k: sums[3] / total };
 }
 
 /**

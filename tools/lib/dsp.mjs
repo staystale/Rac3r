@@ -221,3 +221,45 @@ export function windowPower(sig, start, size) {
   for (let i = 0; i < size / 2; i++) out[i] = real[i] * real[i] + imag[i] * imag[i];
   return out;
 }
+
+/**
+ * Asymmetric warm saturation: tanh with a bias (even harmonics), the bias's DC taken out and
+ * the loudness kept. Memoryless apart from the DC term (a constant), so a loop's seam is safe.
+ * @param {Float64Array} sig the signal (changed)
+ * @param {number} drive 0.5 gentle .. 4 hard
+ * @param {number} bias 0 symmetric .. 0.5 strongly asymmetric
+ */
+export function saturateWarm(sig, drive, bias) {
+  let peak = 1e-9;
+  for (const val of sig) peak = Math.max(peak, Math.abs(val));
+  const rest = Math.tanh(bias);
+  let sum = 0;
+  for (let i = 0; i < sig.length; i++) {
+    sig[i] = Math.tanh(drive * sig[i] / peak + bias) - rest;
+    sum += sig[i];
+  }
+  const mean = sum / sig.length;
+  for (let i = 0; i < sig.length; i++) sig[i] -= mean;
+}
+
+/**
+ * A gentle feed-forward compressor (an envelope follower with attack and release), so the sound
+ * is full, not spiky. Run it through circular() so the loop's ends meet.
+ * @param {Float64Array} input the signal
+ * @param {number} thresh the level the squeeze starts at
+ * @param {number} ratio 2 gentle .. 6
+ * @param {number} attackS attack, s
+ * @param {number} releaseS release, s
+ * @returns {Float64Array} the compressed signal
+ */
+export function compress(input, thresh, ratio, attackS, releaseS) {
+  const out = new Float64Array(input.length);
+  const atk = Math.exp(-1 / (attackS * SAMPLE_RATE)), rel = Math.exp(-1 / (releaseS * SAMPLE_RATE));
+  let env = 0;
+  for (let i = 0; i < input.length; i++) {
+    const mag = Math.abs(input[i]);
+    env = mag > env ? atk * env + (1 - atk) * mag : rel * env + (1 - rel) * mag;
+    out[i] = input[i] * (env > thresh ? Math.pow(env / thresh, 1 / ratio - 1) : 1);
+  }
+  return out;
+}

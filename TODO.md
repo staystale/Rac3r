@@ -584,10 +584,11 @@ and a test to approve - no running ahead.
   AS BUILT, STEP 1 (12-05, behind switches; owner's sound approach in NOTES.md): ?soundmix = SETTINGS >
   SOUND (MASTER, CAR, WORLD, MENU sliders + MUTE; audiogroups.ts, menu/settingssound.ts; the HUD VOL
   and the stored master unchanged). ?newsound = your car's engine from BAKED samples (tools/soundbake.mjs
-  -> assets/sound/, 3 families inline-4 / V8 / diesel x 3 variants A mellow / B sporty / C raw; audiosamples.ts,
+  -> assets/sound/, 3 families inline-4 / V8 / diesel x variants M R2 meaty / X R2 meatier (B = round-1 sporty, kept to compare); audiosamples.ts,
   audionew.ts, enginefamily.ts; EVs and other engines keep the live voice) with gear thunk, blow-off, pops
   (the enginesmoke backfires), turbo whistle; ?soundtest=1 is the listening page, tools/soundemo.mjs makes
-  pre-mixed demo WAVs. TO DO: the owner picks a variant per family; then the other families (six, flat/boxer,
+  pre-mixed demo WAVs. ROUND 2 (owner: weak, high, whining): meatier engines (variants M / X), a
+  noise-band turbo whoosh, layered pops and metal gear clunks. TO DO: the owner picks a variant per family; then the other families (six, flat/boxer,
   rotary, three, EV), other cars (Doppler), weather, crashes.
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.
