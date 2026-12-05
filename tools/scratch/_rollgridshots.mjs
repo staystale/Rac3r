@@ -11,14 +11,17 @@ const LEVEL_ID = process.env.LEVEL || 'dieatona', AI = Number(process.env.AI || 
 const SEED = Number(process.env.SEED || 1), OUT = process.env.OUT || 'tools/scratch';
 const ZOOM = Number(process.env.ZOOM || 0);
 // [name, s relative to the green] - the shots
-const SHOTS = [['rolling', -3.6], ['red3', -2.5], ['red2', -1.5], ['red1', -0.5],
+// ABS=3,5.8: shots at those times on the start's clock instead (a start whose green has no time)
+const SHOTS = process.env.ABS ? process.env.ABS.split(',').map((sec) => ['t' + sec, Number(sec), true])
+  : [['rolling', -3.6], ['red3', -2.5], ['red2', -1.5], ['red1', -0.5],
   ['before', -0.05], ['go', 0.15], ['after', 0.5]];
 
-/** Page side: frames until the start's clock reaches a time (relative to its green). */
-function runTo(rel) {
+/** Page side: frames until the start's clock reaches a time (relative to its green, or abs). */
+function runTo([rel, abs]) {
   const start = window.__game.start;
   let guard = 0;
-  while (start.t - start.tGreen < rel && guard++ < 4000) window.__rt.step(1);
+  while ((abs ? start.t < rel : start.t - start.tGreen < rel) && guard++ < 4000)
+    window.__rt.step(1);
   return { t: start.t, tGreen: start.tGreen };
 }
 
@@ -52,8 +55,8 @@ try {
     await page.waitForTimeout(SETTLE_MS);
     await page.evaluate(() => { window.__rt.step(60); });
     if (ZOOM) await page.evaluate((zoom) => window.__game.renderer.debugZoom(zoom), ZOOM);
-    for (const [name, rel] of SHOTS) {
-      const at = await page.evaluate(runTo, rel);
+    for (const [name, rel, abs] of SHOTS) {
+      const at = await page.evaluate(runTo, [rel, abs]);
       await page.evaluate(() => { window.__rt.step(1); });
       const grid = await page.evaluate(readGrid);
       const file = `${OUT}/_rgshot-${LEVEL_ID}-${process.env.RAC3R_QUERY ? 'on' : 'off'}-${width}x${

@@ -226,6 +226,11 @@ export function roadFrame(level: HwLevel, x: number, y: number, hintS?: number |
 // a POSE on the road at absolute distance s (clamped into the window) and lateral offset off -> {
 // x, y, h }
 export function roadPose(level: HwLevel, dist: number, off: number) {
+  return roadPoseInto(level, dist, off, { x: 0, y: 0, h: 0 });
+}
+// the same pose written into a given object (no allocation: a field carried every step)
+export function roadPoseInto(level: HwLevel, dist: number, off: number,
+  out: { x: number; y: number; h: number }) {
   const road = level._hw.pts,
     count = road.length,
     fracIdx = (dist - road[0].s) / STEP,
@@ -233,11 +238,10 @@ export function roadPose(level: HwLevel, dist: number, off: number) {
     blend = Math.max(0, Math.min(1, fracIdx - i));
   const prev = road[i], next = road[i + 1], heading = Math.atan2(next.y - prev.y, next.x - prev.x);
   const side = (level._hw.hand ?? 1) * off;
-  return {
-    x: prev.x + (next.x - prev.x) * blend - Math.sin(heading) * side,
-    y: prev.y + (next.y - prev.y) * blend + Math.cos(heading) * side,
-    h: heading,
-  };
+  out.x = prev.x + (next.x - prev.x) * blend - Math.sin(heading) * side;
+  out.y = prev.y + (next.y - prev.y) * blend + Math.cos(heading) * side;
+  out.h = heading;
+  return out;
 }
 // the road that exists right now: [s0, s1] absolute
 export function roadSpan(level: HwLevel) {

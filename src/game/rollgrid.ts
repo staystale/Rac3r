@@ -10,7 +10,7 @@
 // and at it all are let go on the same physics step.
 import { FIX } from '../core/fixes.ts';
 import { placeInFormation } from '../ai/formation.ts';
-import { roadPose } from '../highway.ts';
+import { roadPoseInto } from '../highway.ts';
 import { HW_LINE_M, HW_ROLL_PACE, hwPoleS, hwSlot } from '../highwayrace.ts';
 import { LEVEL } from '../world/state.ts';
 import { onTrackSmooth, querySubtrack } from '../world/tyrewall.ts';
@@ -19,8 +19,10 @@ import { slotBackM } from './gridlen.ts';
 import { shared, game, hwLevel } from './state.ts';
 import type { GameStart } from './state.ts';
 
-// where the marker is now (one object: no allocation per step)
+// where the marker is now, and the highway's pose and slot places (reused: no allocation per step)
 const MARK = { s: 0, speed: 0 };
+const ROAD_POSE = { x: 0, y: 0, h: 0 };
+const HW_PLACES: { columnM: number; backM: number }[] = [];
 
 /**
  * The marker's place at a time on its fixed curve: speed rising at markerAccel to markerPace, then
@@ -97,6 +99,7 @@ function armHighway(start: GameStart) {
   start.markerS0 = hwPoleS(hwLevel());
   start.markerPace = HW_ROLL_PACE;
   start.markerAccel = Infinity;
+  HW_PLACES.length = 0;
   return markerTimeTo(HW_LINE_M, HW_ROLL_PACE, Infinity);
 }
 
@@ -128,8 +131,9 @@ export function placeField(dt: number) {
  */
 function placeSlot(car: typeof game.car, slot: number, markS: number, speed: number) {
   if (LEVEL.endless) {
-    const level = hwLevel(), place = hwSlot(level, slot);
-    placeInFormation(car, roadPose(level, markS - place.backM, place.columnM), speed);
+    const level = hwLevel(), place = HW_PLACES[slot] ??= hwSlot(level, slot);
+    placeInFormation(car, roadPoseInto(level, markS - place.backM, place.columnM, ROAD_POSE),
+      speed);
     return;
   }
   placeInFormation(car, onTrackSmooth(LEVEL.subtrack!, markS - slotBackM(slot, GRID_STEP),

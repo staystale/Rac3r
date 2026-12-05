@@ -44,7 +44,7 @@ import { crossingOf } from './world/crossinggeo.ts';
 import type { RoadLoc } from './highway/road.ts';
 import type { Level } from './world/types.ts';
 export { HW_PRESETS, HW_SCENERY, HW_ROADS } from "./highway/presets.ts";
-export { laneGeo, roadFrame, roadPose, roadSpan } from "./highway/road.ts";
+export { laneGeo, roadFrame, roadPose, roadPoseInto, roadSpan } from "./highway/road.ts";
 // THE GUARD (requirement: go backwards should reset you): rolling BACK down the road faster than
 // BACK_V for BACK_T s, or BACK_M m behind the furthest you have got, or OFF_M m past the road edge
 // (out of
