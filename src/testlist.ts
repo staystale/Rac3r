@@ -32,6 +32,14 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Any blue, purple or other coloured puff, or the wet and oil patches missing.',
   },
   {
+    id: 'pitafterline',
+    added: '2026-12-05',
+    name: 'No AI pit stop before the car has crossed the start-finish line once',
+    where: 'Test link + &pitafterline=1: a pit-stop race VS AI (3 laps; and a 5-lap fuel race)',
+    try: 'Watch the first lap from the grid: nobody turns into the pit lane before the line.',
+    wrong: 'Any AI car turning into the pits before it has crossed the line once.',
+  },
+  {
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',

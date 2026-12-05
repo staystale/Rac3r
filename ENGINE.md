@@ -274,7 +274,8 @@ driver takes the side it is on (`ai/hazards.ts`), its gap picker reading the oth
 
 THE AI'S PIT STOPS (`ai/driverPits.ts`). Once a lap, `DECIDE_M` (220 m) before the pit branch's
 switch point, a driver decides whether this lap is a stop (the compulsory stop on its planned lap,
-damage or tyre wear past its limits, fuel short); it turns onto the branch (`ai/line.ts`
+damage or tyre wear past its limits, fuel short; with `?pitafterline` not before its first crossing of the line, `ctx.crossed` from the
+race's progress); it turns onto the branch (`ai/line.ts`
 branches.pit) at the switch point. ITS ENTRY (the default since 11-28, was `?pitentry`;
 `approachCap`): with the stop wanted, from before the turn in its speed is capped to the one from
 which it stops in its box at `BOX_BRAKE` (0.5) of its plan's braking over the m to the switch point

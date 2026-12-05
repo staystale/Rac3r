@@ -270,7 +270,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- JOKER: decide once per lap ~220 m before the branch; take it at the switch point (and a
   // speeder's most)
   // ---- PIT STOPS (?pitstops): decide at the branch, the limiter, the stop in its box
-  const pitWant = pitStep(drv, car, ctx, { path, nearIdx, lap, laps });
+  const pitWant = pitStep(drv, car, ctx, { path, nearIdx, lap, laps, crossed: ctx.crossed });
   const jCap = Math.min(jokerStep(drv, car, ctx, path, nearIdx, lap, laps), capOf(ctx),
     pitWant.cap);
 

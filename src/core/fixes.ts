@@ -86,6 +86,10 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
+  // ?pitafterline (owner 12-02: "they should have to cross the start-finish line at least once
+  // before taking a pit stop"): no AI turns into the pit lane before its first crossing of the
+  // line, whatever the reason (ai/driverPits.ts; the race's progress, game/ai.ts)
+  pitafterline: atLoad('pitafterline'),
   // the highway's rolling start at speed: the pace builds to 90 km/h and the green comes as the
   // pole crosses a line 260 m up the road (highwayrace.ts HW_ROLL_PACE, HW_LINE_M; order.ts)
   rollspeed: atLoad('rollspeed'),

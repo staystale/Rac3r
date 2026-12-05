@@ -181,7 +181,7 @@ try {
           // PITTRACE: the state the frame before it was put back (which watch fired)
           if (rec.prev) (rec.why ||= []).push(rec.prev);
         }
-        if (onBranch && !rec.wasBranch) (rec.branchLaps ||= []).push(lapNow);
+        if (onBranch && !rec.wasBranch) { (rec.branchLaps ||= []).push(lapNow); if ((car._prog ?? 0) < 0) rec.early = (rec.early || 0) + 1; }
         rec.wasBranch = onBranch;
         // SLOW ON THE PIT LANE (not in its box): once 1.5 s under 2 m/s there, its state recorded
         // and its place kept for a photograph at the end
@@ -253,7 +253,7 @@ try {
       const rec = window.__pits.get(entry.car) || { stops: [], putBacks: 0 };
       return { i: i + 1, box: entry.car._pitBox, skill: entry.drv.traits.skill, stops: rec.stops,
         pen: entry.car._pitPen || 0, putBacks: rec.putBacks, where: rec.where || [],
-        branchLaps: rec.branchLaps || [], why: rec.why || [], plan: entry.drv.state.pit?.plan, stuckAt: rec.stuckAt || null, dryFrames: rec.dry || 0,
+        branchLaps: rec.branchLaps || [], early: rec.early || 0, why: rec.why || [], plan: entry.drv.state.pit?.plan, stuckAt: rec.stuckAt || null, dryFrames: rec.dry || 0,
         fuelNow: entry.car.fuelL, lapNow: Math.floor((entry.car._prog || 0) / game.level.subtrack.totalDist) + 1 };
     });
     const results = (game.flow?.results || []).map((row) => `${row.pos}. #${row.num}${row.player ? ' (you)' : ''}`
@@ -277,6 +277,7 @@ try {
     const extra = await page.evaluate(() => ({ queue: window.__queueMax || 0, at: window.__queueAt || 0,
       dry: window.__dryCars ? window.__dryCars.size : 0, tally: window.__pitTally || {} }));
     console.log(`  PIT SUMMARY: stops by lap ${JSON.stringify(byLap)}; planned laps ${JSON.stringify(out.rows.map((row) => row.plan))}; missed (penalty) ${out.rows.filter((row) => row.pen > 0).length}; longest queue on the lane ${extra.queue} cars (t ${extra.at.toFixed(0)} s); ran dry before the finish ${extra.dry}; contacts at the entry ${extra.tally.entry || 0}, on the lane ${extra.tally.lane || 0}, at the exit ${extra.tally.exit || 0}; held still on the lane ${(extra.tally.stillS || 0).toFixed(0)} car-s (one car at most ${(extra.tally.stillMax || 0).toFixed(1)} s)`);
+    console.log(`  TURNED IN BEFORE FIRST LINE CROSSING: ${out.rows.reduce((all, row) => all + row.early, 0)} of ${out.rows.length} cars`);
     console.log(`  PIT CONTACTS BY WHAT THE TWO CARS WERE DOING: ${JSON.stringify(Object.fromEntries(Object.entries(extra.tally.causes || {}).sort((p, q) => q[1] - p[1])))}`);
   }
   for (const row of out.rows) {

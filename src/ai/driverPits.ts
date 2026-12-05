@@ -11,6 +11,7 @@
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip, nearestIdx } from "./line.ts";
 import { repair } from "../damage.ts";
+import { FIX } from "../core/fixes.ts";
 import { PIT_LIMIT_V, fitFreshTyreTemps, onPitLane, pitWorkTime } from "../world/pitlane.ts";
 import type { PitBox, PitLevel } from "../world/pitlane.ts";
 import type { AiCar, DriveCtx, JokerCtx } from "./types.ts";
@@ -219,7 +220,8 @@ export const plannedStopLap = (drv: Drv, laps: number) => pitStateOf(drv, laps).
  * weave into its box - steered for at once, not as a soft rejoin)
  */
 export function pitStep(drv: Drv, car: AiCar, ctx: DriveCtx & { pits?: PitCtx },
-  where: { path: AiPath; nearIdx: number; lap: number; laps: number }): { cap: number;
+  where: { path: AiPath; nearIdx: number; lap: number; laps: number;
+    crossed?: boolean }): { cap: number;
   lat: number; move?: boolean } {
   const branch = drv.branches.pit, pits = (drv.level as PitLevel).pits, rules = ctx.pits;
   const free = { cap: Infinity, lat: 0 };
@@ -253,7 +255,7 @@ export function pitStep(drv: Drv, car: AiCar, ctx: DriveCtx & { pits?: PitCtx },
  */
 function onTheLap(drv: Drv, car: AiCar, lap: { pit: PitState;
   pits: NonNullable<PitLevel['pits']>; branch: AiPath; nearIdx: number; rules: PitCtx;
-  cars: AiCar[] }, where: { lap: number; laps: number }) {
+  cars: AiCar[] }, where: { lap: number; laps: number; crossed?: boolean }) {
   const { pit, pits, branch, nearIdx, rules, cars } = lap;
   pit.phase = 'race';
   (car as BoxedCar)._inBox = false;
@@ -261,7 +263,9 @@ function onTheLap(drv: Drv, car: AiCar, lap: { pit: PitState;
   releaseBox(car as PickCar, pit);
   const count = drv.count;
   const toSwitch = (((branch.switchI! - nearIdx) % count) + count) % count * drv.line.sp;
-  if (toSwitch < DECIDE_M && pit.decLap !== where.lap) {
+  // (?pitafterline: not before its first crossing of the line - decided on the pass after)
+  const early = FIX.pitafterline && where.crossed === false;
+  if (toSwitch < DECIDE_M && pit.decLap !== where.lap && !early) {
     decidePit(drv, car, pit, { rules, lap: where.lap, laps: where.laps, cars });
   }
   const cap = approachCap(car, pit, { pits, branch }, toSwitch, cars);

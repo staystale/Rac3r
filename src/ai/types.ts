@@ -112,6 +112,7 @@ export interface DriveCtx {
   cars?: AiCar[];
   lap?: number;   // main.ts, circuit driver: the current lap, 1-based
   laps?: number;   // main.ts, circuit driver: the race length
+  crossed?: boolean;   // game/ai.ts: the car's race progress is past the start-finish line
   obstacles?: LooseObstacle[];   // main.ts, circuit driver: loose objects near the car
   vMax?: number;   // the most it drives at, m/s (ai/trafficSpeeder.ts)
   // the endless road (game/ai.ts): cars read by the road; a two-way road's middle line

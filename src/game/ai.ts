@@ -172,7 +172,10 @@ export function aiWant(entry: AiEntry, dt: number) {
       cars: [game.car, ...game.ai.map((other) => other.car),
         ...(LEVEL.endless ? game.traffic.ourSide : [])].filter((other) => other !== car
           && sameLevel(other, car)),
-          hold: heldAtGreen(entry, startHeld()), lap, road: roadCtx(), ...(vMax ? { vMax } : {}),
+          hold: heldAtGreen(entry, startHeld()), lap, road: roadCtx(),
+          // (not crossed until the race order has placed it: the AI steps before stepOrder, so
+          // on a race's first step _prog is still unset)
+          crossed: car._prog !== undefined && car._prog >= 0, ...(vMax ? { vMax } : {}),
           // (?pitstops: the race's stops - ai/driverPits.ts)
           pits: { on: pitsOn(), compulsory: pitRule(), ...(fuelOn() ? { fuel: aiFuel } : {}) },
             laps: game.flow ? game.flow.laps : shared.race.on ? shared.race.laps
