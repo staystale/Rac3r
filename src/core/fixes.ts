@@ -80,6 +80,14 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?newsound (owner 12-05): your car's engine and driving sounds are the BAKED samples of
+  // assets/sound/ (tools/soundbake.mjs) in place of the live oscillators; ?soundtest=1 is the
+  // listening page (audiosamples.ts, audionew.ts, audiosoundtest.ts)
+  newsound: atLoad('newsound') || atLoad('soundtest'),
+  soundtest: atLoad('soundtest'),
+  // ?soundmix (owner 12-05): SETTINGS gets a SOUND screen - master, CAR, WORLD and MENU volumes,
+  // each with a MUTE (menu/settingssound.ts, audiogroups.ts)
+  soundmix: atLoad('soundmix'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for

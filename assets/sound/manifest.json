@@ -1,0 +1,270 @@
+{
+ "sampleRate": 22050,
+ "families": {
+  "i4": {
+   "label": "INLINE-4",
+   "cyl": 4,
+   "points": [
+    800,
+    1600,
+    2800,
+    4200,
+    5799.8,
+    7500.4
+   ],
+   "variants": {
+    "A": {
+     "label": "mellow",
+     "files": {
+      "on": [
+       "engine/i4-A-on-0.wav",
+       "engine/i4-A-on-1.wav",
+       "engine/i4-A-on-2.wav",
+       "engine/i4-A-on-3.wav",
+       "engine/i4-A-on-4.wav",
+       "engine/i4-A-on-5.wav"
+      ],
+      "off": [
+       "engine/i4-A-off-0.wav",
+       "engine/i4-A-off-1.wav",
+       "engine/i4-A-off-2.wav",
+       "engine/i4-A-off-3.wav",
+       "engine/i4-A-off-4.wav",
+       "engine/i4-A-off-5.wav"
+      ]
+     }
+    },
+    "B": {
+     "label": "sporty",
+     "files": {
+      "on": [
+       "engine/i4-B-on-0.wav",
+       "engine/i4-B-on-1.wav",
+       "engine/i4-B-on-2.wav",
+       "engine/i4-B-on-3.wav",
+       "engine/i4-B-on-4.wav",
+       "engine/i4-B-on-5.wav"
+      ],
+      "off": [
+       "engine/i4-B-off-0.wav",
+       "engine/i4-B-off-1.wav",
+       "engine/i4-B-off-2.wav",
+       "engine/i4-B-off-3.wav",
+       "engine/i4-B-off-4.wav",
+       "engine/i4-B-off-5.wav"
+      ]
+     }
+    },
+    "C": {
+     "label": "raw",
+     "files": {
+      "on": [
+       "engine/i4-C-on-0.wav",
+       "engine/i4-C-on-1.wav",
+       "engine/i4-C-on-2.wav",
+       "engine/i4-C-on-3.wav",
+       "engine/i4-C-on-4.wav",
+       "engine/i4-C-on-5.wav"
+      ],
+      "off": [
+       "engine/i4-C-off-0.wav",
+       "engine/i4-C-off-1.wav",
+       "engine/i4-C-off-2.wav",
+       "engine/i4-C-off-3.wav",
+       "engine/i4-C-off-4.wav",
+       "engine/i4-C-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "v8": {
+   "label": "V8 CROSS-PLANE",
+   "cyl": 8,
+   "points": [
+    650,
+    1299.9,
+    2400,
+    3699.8,
+    5000,
+    6499.6
+   ],
+   "variants": {
+    "A": {
+     "label": "mellow",
+     "files": {
+      "on": [
+       "engine/v8-A-on-0.wav",
+       "engine/v8-A-on-1.wav",
+       "engine/v8-A-on-2.wav",
+       "engine/v8-A-on-3.wav",
+       "engine/v8-A-on-4.wav",
+       "engine/v8-A-on-5.wav"
+      ],
+      "off": [
+       "engine/v8-A-off-0.wav",
+       "engine/v8-A-off-1.wav",
+       "engine/v8-A-off-2.wav",
+       "engine/v8-A-off-3.wav",
+       "engine/v8-A-off-4.wav",
+       "engine/v8-A-off-5.wav"
+      ]
+     }
+    },
+    "B": {
+     "label": "sporty",
+     "files": {
+      "on": [
+       "engine/v8-B-on-0.wav",
+       "engine/v8-B-on-1.wav",
+       "engine/v8-B-on-2.wav",
+       "engine/v8-B-on-3.wav",
+       "engine/v8-B-on-4.wav",
+       "engine/v8-B-on-5.wav"
+      ],
+      "off": [
+       "engine/v8-B-off-0.wav",
+       "engine/v8-B-off-1.wav",
+       "engine/v8-B-off-2.wav",
+       "engine/v8-B-off-3.wav",
+       "engine/v8-B-off-4.wav",
+       "engine/v8-B-off-5.wav"
+      ]
+     }
+    },
+    "C": {
+     "label": "raw",
+     "files": {
+      "on": [
+       "engine/v8-C-on-0.wav",
+       "engine/v8-C-on-1.wav",
+       "engine/v8-C-on-2.wav",
+       "engine/v8-C-on-3.wav",
+       "engine/v8-C-on-4.wav",
+       "engine/v8-C-on-5.wav"
+      ],
+      "off": [
+       "engine/v8-C-off-0.wav",
+       "engine/v8-C-off-1.wav",
+       "engine/v8-C-off-2.wav",
+       "engine/v8-C-off-3.wav",
+       "engine/v8-C-off-4.wav",
+       "engine/v8-C-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "diesel": {
+   "label": "DIESEL",
+   "cyl": 4,
+   "points": [
+    700,
+    1100,
+    1800,
+    2599.9,
+    3500,
+    4500
+   ],
+   "variants": {
+    "A": {
+     "label": "mellow",
+     "files": {
+      "on": [
+       "engine/diesel-A-on-0.wav",
+       "engine/diesel-A-on-1.wav",
+       "engine/diesel-A-on-2.wav",
+       "engine/diesel-A-on-3.wav",
+       "engine/diesel-A-on-4.wav",
+       "engine/diesel-A-on-5.wav"
+      ],
+      "off": [
+       "engine/diesel-A-off-0.wav",
+       "engine/diesel-A-off-1.wav",
+       "engine/diesel-A-off-2.wav",
+       "engine/diesel-A-off-3.wav",
+       "engine/diesel-A-off-4.wav",
+       "engine/diesel-A-off-5.wav"
+      ]
+     }
+    },
+    "B": {
+     "label": "sporty",
+     "files": {
+      "on": [
+       "engine/diesel-B-on-0.wav",
+       "engine/diesel-B-on-1.wav",
+       "engine/diesel-B-on-2.wav",
+       "engine/diesel-B-on-3.wav",
+       "engine/diesel-B-on-4.wav",
+       "engine/diesel-B-on-5.wav"
+      ],
+      "off": [
+       "engine/diesel-B-off-0.wav",
+       "engine/diesel-B-off-1.wav",
+       "engine/diesel-B-off-2.wav",
+       "engine/diesel-B-off-3.wav",
+       "engine/diesel-B-off-4.wav",
+       "engine/diesel-B-off-5.wav"
+      ]
+     }
+    },
+    "C": {
+     "label": "raw",
+     "files": {
+      "on": [
+       "engine/diesel-C-on-0.wav",
+       "engine/diesel-C-on-1.wav",
+       "engine/diesel-C-on-2.wav",
+       "engine/diesel-C-on-3.wav",
+       "engine/diesel-C-on-4.wav",
+       "engine/diesel-C-on-5.wav"
+      ],
+      "off": [
+       "engine/diesel-C-off-0.wav",
+       "engine/diesel-C-off-1.wav",
+       "engine/diesel-C-off-2.wav",
+       "engine/diesel-C-off-3.wav",
+       "engine/diesel-C-off-4.wav",
+       "engine/diesel-C-off-5.wav"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "shots": {
+  "gear": [
+   "gear-0.wav",
+   "gear-1.wav",
+   "gear-2.wav",
+   "gear-3.wav"
+  ],
+  "blowoff": [
+   "blowoff-0.wav",
+   "blowoff-1.wav",
+   "blowoff-2.wav",
+   "blowoff-3.wav"
+  ],
+  "pops": [
+   "pops-0.wav",
+   "pops-1.wav",
+   "pops-2.wav",
+   "pops-3.wav"
+  ]
+ },
+ "turbo": {
+  "A": {
+   "file": "turbo-A.wav",
+   "hz": 1600
+  },
+  "B": {
+   "file": "turbo-B.wav",
+   "hz": 2400
+  },
+  "C": {
+   "file": "turbo-C.wav",
+   "hz": 2000
+  }
+ }
+}

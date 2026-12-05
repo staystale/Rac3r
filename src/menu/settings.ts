@@ -6,6 +6,9 @@ import { addPane, addButton, addElement } from './widgets.ts';
 import { STEER_FEEL, setSteerFeel, stickReach, curveSteer } from '../core/steerfeel.ts';
 import { MENU_COL } from './palette.ts';
 import { showAccolades } from './accolades.ts';
+import { showSound } from './settingssound.ts';
+import { getSoundApi } from '../audiogroups.ts';
+import { FIX } from '../core/fixes.ts';
 
 // what one menu context needs here (menu.ts builds it)
 interface Menu { root: HTMLElement; openedAt: number }
@@ -24,39 +27,88 @@ function previewText(): string {
     + `${STICK_PX / 2} px gives ${halfDeg.toFixed(1)}° of the ${LOCK_DEG}°`;
 }
 
+/** One slider's settings: its value 0..1, how to set it, how to show it, and an optional MUTE. */
+export interface SliderSpec {
+  name: string; read: () => number; write: (value: number) => void;
+  step?: number;   // percent a notch (default 10)
+  label?: (pct: number) => string;   // the label text (default: name and the %, OFF at 0)
+  help?: string;   // the line under it
+  onChange?: () => void;   // called after a change (the preview)
+  mute?: { isOn: () => boolean; toggle: () => void };   // a MUTE button at the row's end
+}
+
 /**
- * One setting: its name and value, a 0-100 % slider, and a line on what it does.
+ * One setting: its name and value, a 0-100 % slider (and a MUTE if it has one), and a line on
+ * what it does. The steering settings and the sound volumes share it.
+ * @param menu the menu context (the MUTE button's)
+ * @param panel the pane
+ * @param spec the slider
+ * @returns the slider element
+ */
+export function addSlider(menu: Menu, panel: HTMLElement, spec: SliderSpec): HTMLInputElement {
+  const row = addElement(panel, 'div', '', 'row') as HTMLElement;
+  row.style.alignItems = 'center';
+  // (one line even with a MUTE: the label gives way)
+  if (spec.mute) row.style.flexWrap = 'nowrap';
+  const label = addElement(row, 'div', '') as HTMLElement;
+  const labelPx = spec.mute ? 92 : 132, fontPx = spec.mute ? 11 : 12;
+  label.style.cssText = `width:${labelPx}px;font-size:${fontPx}px;flex:none`;
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.min = '0';
+  slider.max = '100';
+  slider.step = String(spec.step ?? 10);
+  slider.value = String(Math.round(spec.read() * 100));
+  slider.style.cssText = 'flex:1;min-width:0;min-height:34px;accent-color:' + MENU_COL.accent;
+  row.appendChild(slider);
+  const show = () => {
+    const pct = Math.round(spec.read() * 100);
+    label.textContent = spec.label ? spec.label(pct) : `${spec.name} ${pct ? pct + '%' : 'OFF'}`;
+  };
+  slider.addEventListener('input', () => {
+    spec.write(Number(slider.value) / 100);
+    show();
+    if (spec.onChange) spec.onChange();
+  });
+  show();
+  if (spec.mute) {
+    const mute = spec.mute;
+    const button = addButton(menu, row, '', () => {
+      mute.toggle();
+      markMute(button, mute.isOn());
+    });
+    markMute(button, mute.isOn());
+  }
+  if (spec.help) {
+    (addElement(panel, 'div', spec.help, 'sub') as HTMLElement).style.textAlign = 'left';
+  }
+  return slider;
+}
+
+/**
+ * A MUTE button's look: its word, and dimmed while the sound is muted.
+ * @param button the button
+ * @param isMuted whether it is muted now
+ */
+function markMute(button: HTMLElement, isMuted: boolean): void {
+  button.textContent = isMuted ? 'MUTED' : 'MUTE';
+  button.style.cssText = 'flex:none;min-width:58px;min-height:34px;padding:0 4px;font-size:11px;'
+    + (isMuted ? 'opacity:1;color:' + MENU_COL.bad : 'opacity:0.7');
+}
+
+/**
+ * One steering setting (the stick's): its name and value, a slider, and what it does.
+ * @param menu the menu context
  * @param panel the pane
  * @param key the setting
  * @param name its name
  * @param help what it does
  * @param onChange called after a change (the preview)
  */
-function addFeelSlider(panel: HTMLElement, key: FeelKey, name: string, help: string,
+function addFeelSlider(menu: Menu, panel: HTMLElement, key: FeelKey, name: string, help: string,
   onChange: () => void): void {
-  const row = addElement(panel, 'div', '', 'row') as HTMLElement;
-  row.style.alignItems = 'center';
-  const label = addElement(row, 'div', '') as HTMLElement;
-  label.style.cssText = 'width:132px;font-size:12px';
-  const slider = document.createElement('input');
-  slider.type = 'range';
-  slider.min = '0';
-  slider.max = '100';
-  slider.step = '10';
-  slider.value = String(Math.round(STEER_FEEL[key] * 100));
-  slider.style.cssText = 'flex:1;min-height:34px;accent-color:' + MENU_COL.accent;
-  row.appendChild(slider);
-  const show = () => {
-    const pct = Math.round(STEER_FEEL[key] * 100);
-    label.textContent = `${name} ${pct ? pct + '%' : 'OFF'}`;
-  };
-  slider.addEventListener('input', () => {
-    setSteerFeel(key, Number(slider.value) / 100);
-    show();
-    onChange();
-  });
-  show();
-  (addElement(panel, 'div', help, 'sub') as HTMLElement).style.textAlign = 'left';
+  addSlider(menu, panel, { name, help, onChange, read: () => STEER_FEEL[key],
+    write: (value) => setSteerFeel(key, value) });
 }
 
 /**
@@ -66,7 +118,8 @@ function addFeelSlider(panel: HTMLElement, key: FeelKey, name: string, help: str
  * @param back reopens the screen before
  * @param resume closes the menu back to the session
  */
-function addFootRow(menu: Menu, panel: HTMLElement, back: () => void, resume?: () => void): void {
+export function addFootRow(menu: Menu, panel: HTMLElement, back: () => void,
+  resume?: () => void): void {
   const row = addElement(panel, 'div', '', 'row') as HTMLElement;
   if (resume) addButton(menu, row, 'RESUME ▶', resume, 'go');
   addButton(menu, row, 'BACK', back);
@@ -84,6 +137,11 @@ export function showSettings(menu: Menu, back: () => void, resume?: () => void):
   addElement(panel, 'h2', 'SETTINGS');
   addButton(menu, panel, 'STEERING CONTROLS ›',
     () => showSteering(menu, () => showSettings(menu, back, resume), resume));
+  // ?soundmix: the volumes (menu/settingssound.ts)
+  if (FIX.soundmix && getSoundApi()) {
+    addButton(menu, panel, 'SOUND ›',
+      () => showSound(menu, () => showSettings(menu, back, resume), resume));
+  }
   // (the Story's trophies and the test mode's fastest laps - menu/accolades.ts)
   addButton(menu, panel, 'ACCOLADES ›',
     () => showAccolades(menu, () => showSettings(menu, back, resume), resume));
@@ -102,12 +160,12 @@ function showSteering(menu: Menu, back: () => void, resume?: () => void): void {
   addElement(panel, 'div', 'the touch stick', 'sub');
   let preview: HTMLElement | null = null;
   const update = () => { if (preview) preview.textContent = previewText(); };
-  addFeelSlider(panel, 'curve', 'STEER CURVE', 'Small thumb moves steer gently, the end of the '
-    + 'stick is still full lock. The same at every speed.', update);
-  addFeelSlider(panel, 'throw', 'STEER AT SPEED', 'The faster you go, the further you push for '
-    + 'full lock (up to twice as far at 120 km/h). Full lock is always there.', update);
+  addFeelSlider(menu, panel, 'curve', 'STEER CURVE', 'Small thumb moves steer gently, the end of '
+    + 'the stick is still full lock. The same at every speed.', update);
+  addFeelSlider(menu, panel, 'throw', 'STEER AT SPEED', 'The faster you go, the further you push '
+    + 'for full lock (up to twice as far at 120 km/h). Full lock is always there.', update);
   // (the stick's size, the old one the least)
-  addFeelSlider(panel, 'size', 'STICK SIZE', 'A bigger stick: more thumb '
+  addFeelSlider(menu, panel, 'size', 'STICK SIZE', 'A bigger stick: more thumb '
     + 'for full lock, finer steering (up to twice the size). OFF is the smallest.', update);
   preview = addElement(panel, 'div', '', 'sub') as HTMLElement;
   preview.style.cssText = 'text-align:left;color:' + MENU_COL.accent;

@@ -13,6 +13,29 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'newsound',
+    added: '2026-12-05',
+    name: 'Baked engine sounds (inline-4, V8, diesel; mellow / sporty / raw), gear, blow-off, '
+      + 'pops, turbo',
+    where: 'Test link + &soundtest=1: pick each family and variant, sweep the revs, try gear / '
+      + 'blow-off / pops / turbo; then a race with &newsound=1 (&soundvar=A or C for the others)',
+    try: 'SOUND ON, then each family and variant; hold THROTTLE, drag RPM, press SWEEP: the '
+      + 'pitch should climb with the revs and get a bit louder; in the race the engine follows '
+      + 'your revs, a thunk on each gear change, a whistle with boost.',
+    wrong: 'Harsh or buzzy, clicking at a loop, too quiet on the phone speaker, a variant '
+      + 'that sounds like the wrong kind of engine, the sound stopping or stuttering.',
+  },
+  {
+    id: 'soundmix',
+    added: '2026-12-05',
+    name: 'SETTINGS has a SOUND screen: master, CAR, WORLD and MENU volumes, each with a MUTE',
+    where: 'Test link + &soundmix=1: SETTINGS > SOUND (main menu or pause menu)',
+    try: 'Move each slider and tap MUTE; the car sounds (engine, tyres) follow CAR; the HUD VOL '
+      + 'button still steps the master; settings are still there after a reload.',
+    wrong: 'A slider that does nothing, a volume that resets, text cut off, a button too small '
+      + 'to hit.',
+  },
+  {
     id: 'aipuffs',
     added: '2026-12-05',
     name: 'Smoke, exhaust and dust trails no longer cut out: AI smoke only near the screen',

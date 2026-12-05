@@ -25,6 +25,8 @@ export interface SmokeCar {
   spec: { kind?: string; len: number; wid: number; redline?: number; id?: string; looks?: string };
   partLost?: string;
   throttleUsed?: number;
+  // backfires so far (the sound's pops: audionew.ts counts them)
+  backfires?: number;
   engT?: number; engWater?: number; engLeak?: number; engSeized?: boolean; engPowerK?: number;
   faultPowerS?: number;   // s left of a QUALITY fault's power loss (physics/faults.ts)
   engOil?: number; oilLeak?: number;
@@ -216,6 +218,7 @@ function coldShare(): number {
  * @param car the car
  */
 function backfire(puffAt: PuffAt, car: SmokeCar) {
+  car.backfires = (car.backfires || 0) + 1;
   const spot = EXHAUST_SPOTS[car.spec.kind || ''] || DEFAULT_SPOT;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   for (const [along, across] of spot.pipes) {
