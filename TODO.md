@@ -9,12 +9,20 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 
-- [ ] BUG, NEXT (owner 12-02, for Worker A when the weekly limit resets Dec 5): "on races with pit
+- [ ] BUG, BUILT 12-05 as ?pitafterline (switch off = as before; simhash SAME) - TO TEST (owner 12-02): "on races with pit
   stops, sometimes after the random change some AI take a pit stop before they've even crossed the
   start line. They should have to cross the start-finish line at least once before taking a pit
   stop." (Seen in wA153: 2 of 160 cars pitted on their first pass, lap 1's plan decided before the
   line.) Fix: no pit stop before a car's first crossing of the start-finish line, any race length;
   the random spread itself stays as passed. Its own switch; measure the same seeded pit runs.
+  BUILT: ai/driverPits.ts onTheLap does not decide while `ctx.crossed` is false (game/ai.ts: the
+  race's own progress `car._prog` < 0 or unset (the AI steps before the race order), the grid sits at negative progress); it decides on the pass
+  after. MEASURED (the PC, brands-snatch, 20 AI, seeds 1-4, 3 and 5 laps, off vs on): turned into
+  the pits before the first crossing 1 of 160 cars off (3 laps, seed 3, a lap-1 plan: 0 on, its
+  stop moved to lap 3), 0 of 160 on; 5 laps (fuel) identical off and on. Stops by lap, 3 laps: off
+  {0:1, 1:48, 2:31}, on {1:46, 2:33, 3:1}; 5 laps both {1:22, 2:21, 3:33, 4:3}; missed 1 / 1; the
+  other 7 pairs of runs identical, the one that differs (3 laps seed 3): longest queue 7 / 6,
+  contacts entry/lane/exit 5/14/12 / 14/14/22.
 - [ ] NEXT 2, NO COLOURED SMOKE - BUILT 12-05 as ?nodrips (knobhill, 8 leaking cars, 60 s: blue+purple drip puffs 4755+4755 thrown, pool peak 921 -> 275, no early drops either way; renderhash --only knobhill,test-track,highway + simhash SAME off; photos tools/scratch/_nodrips-*.png) (owner 12-02: "blue and maybe even purple smoke sometimes for water
   and oil. That should never happen ... the only smoke or steam should be steam white-grey and smoke
   darker grey to black, depending on what's damaged"; "this should have been caught by our no new
