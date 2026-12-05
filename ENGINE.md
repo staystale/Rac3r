@@ -933,7 +933,7 @@ front for a front engine, rear for a mid / rear one, `leakplaces.ts sumpAt`) x (
 least 1, spread over `2 m x sqrt(count / 4)` (`oil.ts spillPatch`); the chance roll is unchanged; a
 rollover impact 1-3 drops. A radiator crack (`engineheat.ts crackOnHit -> waterBurst`) puts
 `ceil(8 x crack size x (0.5 .. 1))` cells of the car's OWN radiator water on the ground at once,
-taken from `engWater` (never more than is left), within `1.5 m x sqrt(count / 4)` of the radiator
+taken from `engWater` (only the drops that landed; a drop on a covered cell tries again, `DROP_TRIES` 4 in all, as the oil's), within `1.5 m x sqrt(count / 4)` of the radiator
 (`leakPoint` / `radiatorAt`, `wetCellAt`); no new look, no particles. Off: the old calls exactly.
 DEBRIS: `world/debris.ts`. A corner's hit of 0.3+ may knock off a
 part (`damage.ts hardHitCorners -> crashDebris`): a bumper (end-on, one an end), a wing or a door
