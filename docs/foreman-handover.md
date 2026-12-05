@@ -17,7 +17,7 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 - PASSED + DEFAULT 12-05: rollgrid (rollspeed and greenrelease deleted), pitafterline.
 - Round295 (4fc0e2e1) served; page load clean at both sizes.
 - Owner 12-05 evening: (1) REMOVE the atPace tap brake on the green step, as a default ("they
-  should race as soon as the lights go green") - Worker A, worker/a-gotap, measured before/after.
+  should race as soon as the lights go green") - Worker A, worker/a-gotap, measured: atPace NEVER RAN (stepStart sets green before stepAI) - dead code deleted, simhash SAME.
   (2) ?crashspill: crashes spill more by severity + what was hit; max 8 cells (was 4); oil full at
   the engine's end, about half elsewhere; a radiator crack bursts 1-8 water cells OUT OF the car's
   own water; rolls 1-3 cells - Worker B, worker/b-crashspill. (3) Do NOT change how oil/water look.

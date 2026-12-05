@@ -158,6 +158,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   the 11-21 per-driver reaction at a rolling green (game/greenrelease.ts, deleted 12-05): now the rule.
   The rolling grid is carried as one by the game (no car drives itself before the green);
   "ROLLING START" stays under the reds until the 3-2-1 (owner 12-05).
+  The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
 

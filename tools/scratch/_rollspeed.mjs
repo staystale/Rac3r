@@ -54,6 +54,33 @@ function releaseWatch(log, game, cars, green, speedOf) {
   });
 }
 
+/**
+ * Page side: GOSTEP - the speed change of every car over one frame (one window.__rt.step(1)), for
+ * the frame before the first green frame (k -1), the first frame with the green on (k 0: the step
+ * the green comes on) and the next (k 1): v0, d (m/s), throttleUsed after.
+ */
+function goStep(log, game, cars, green, speedOf) {
+  const now = cars.map((one) => speedOf(one.car));
+  if (green && log.goK == null) log.goK = -1;
+  if (log.goK != null && log.goK <= 1 && log.goPrev) {
+    log.go = log.go || {};
+    log.go[log.goK] = cars.map((one, i) => ({ me: one.me, v0: log.goPrev[i], v1: now[i],
+      d: now[i] - log.goPrev[i], thr: one.car.throttleUsed }));
+    log.goK++;
+  }
+  // (the first 30 frames, 0.5 s: each car's deepest speed loss since before the green, and when)
+  if (green && log.goPrev) {
+    if (!log.goV0) { log.goV0 = log.goPrev; log.goN = 0; log.goMin = now.map(() => 0); log.goAt = now.map(() => 0); }
+    if (log.goN < 30) {
+      log.goN++;
+      now.forEach((speed, i) => {
+        if (speed - log.goV0[i] < log.goMin[i]) { log.goMin[i] = speed - log.goV0[i]; log.goAt[i] = log.goN; }
+      });
+    }
+  }
+  log.goPrev = now;
+}
+
 /** Page side: one frame. */
 function tickRoll() {
   const log = window.__rs, game = window.__game, frameS = 1 / 60;
@@ -72,6 +99,7 @@ function tickRoll() {
   };
   const speedOf = (car) => Math.hypot(car.vx, car.vy);
   const green = game.start.green || game.start.t >= game.start.tGreen;
+  window.goStep(log, game, cars, green, speedOf);
   if (!log.hw && log.prevPoleD != null && log.prevPoleD > total - 60 && poleD < 60
     && log.poleCross == null) log.poleCross = game.start.t;
   log.prevPoleD = poleD;
@@ -174,7 +202,7 @@ try {
       hits: new Map(), bumpsBefore: 0, bumpsAfter: 0, trafficBefore: 0, trafficAfter: 0, myOff: 0, myOver: -Infinity, fieldOff: 0,
       tGreen: null, placeAfter: null, done: false, afterS };
   }, AFTER_S);
-  await page.evaluate(`window.__rsTick = ${tickRoll.toString()}; window.releaseWatch = ${releaseWatch.toString()};`);
+  await page.evaluate(`window.__rsTick = ${tickRoll.toString()}; window.releaseWatch = ${releaseWatch.toString()}; window.goStep = ${goStep.toString()};`);
   for (let chunk = 0; chunk < 40; chunk++) {
     if (await page.evaluate(stepRoll, 600)) break;
   }
@@ -182,6 +210,22 @@ try {
     backM: undefined, hits: undefined, rankGreen: undefined, lights: undefined, rel: undefined, cars: window.__game.ai.length + 1,
     mods: { ...window.__game.car.mods } }));
   const fix = (value, places = 2) => (Number.isFinite(value) ? +value.toFixed(places) : value);
+  for (const frame of ['-1', '0', '1']) {
+    const rows = (out.go || {})[frame] || [];
+    const ai = rows.filter((row) => !row.me), me = rows.find((row) => row.me);
+    const ds = ai.map((row) => row.d);
+    console.log('GOSTEP ' + JSON.stringify({ level: LEVEL_ID, seed: SEED, k: Number(frame),
+      aiMin: fix(Math.min(...ds), 3), aiMax: fix(Math.max(...ds), 3), me: me && fix(me.d, 3),
+      aiLosing: ai.filter((row) => row.d < -0.01).length,
+      aiThr: ai.map((row) => fix(row.thr ?? -1, 2)).join(','), meThr: me && fix(me.thr ?? -1, 2),
+      v0: ai.map((row) => fix(row.v0, 2)).join(',') }));
+  }
+  const mins = out.goMin || [], ats = out.goAt || [];
+  const aiIdx = mins.map((_, i) => i).filter((i) => i > 0);
+  const worst = aiIdx.reduce((best, i) => (mins[i] < mins[best] ? i : best), aiIdx[0]);
+  console.log('GOLOSS ' + JSON.stringify({ level: LEVEL_ID, seed: SEED,
+    aiWorstLoss05s: fix(mins[worst], 3), atFrame: ats[worst], meLoss05s: fix(mins[0], 3),
+    meAtFrame: ats[0], aiLosingCars: aiIdx.filter((i) => mins[i] < mins[0] - 0.02).length }));
   console.log('RESULT ' + JSON.stringify({ level: LEVEL_ID, car: CAR, levels: process.env
     .CAR_LEVELS || 'stock', seed: SEED, switches: process.env.RAC3R_QUERY || '-',
   power: fix(out.mods.power, 3), mySlot: out.mySlot, greenS: fix(out.tGreen, 1),

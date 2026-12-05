@@ -17,7 +17,7 @@ import { sameLevel } from "../world/crossinggeo.ts";
 import { crossedJoker } from './rules.ts';
 import { onTrack } from "../world/tyrewall.ts";
 import { clearOfUnder, trackSpotOf } from "../world/trackunder.ts";
-import { startHeld, carHeld, atPace } from './order.ts';
+import { startHeld, carHeld } from './order.ts';
 import { restOnGround } from '../ai/formation.ts';
 import { queueInput } from './stagequeue.ts';
 import { RESET_BACK, RESET_ANG } from './session.ts';
@@ -194,14 +194,13 @@ export function aiWant(entry: AiEntry, dt: number) {
  * @returns the controls
  */
 function heldInput(entry: AiEntry, want: CarInput, held: boolean): CarInput {
-  const car = entry.car;
   // (a stage's queued car creeps up to its place - game/stagequeue.ts)
   const queued = held && LEVEL.stage ? queueInput(entry, want) : null;
   if (queued) return queued;
-  // (a rolling start's cars are placed, not driven - game/rollgrid.ts - but on the step the green
-  // comes on, when none is placed, a held one holds the pace)
-  return held ? (game.start.rolling ? atPace(want, car)
-    : { steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 }) : want;
+  // (a rolling start's cars are placed until the green - game/rollgrid.ts - and on the green step
+  // they drive with their own controls, as yours does; a standing start's are braked)
+  return held && !game.start.rolling
+    ? { steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 } : want;
 }
 
 /**

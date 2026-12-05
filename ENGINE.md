@@ -1391,8 +1391,7 @@ steering 0, wheels cleared (`wU` undefined: the first real step sets them rollin
 world clock, walls, ground, trailer and contacts still run; no tyre heat, wear or fuel is used). On
 the step the green comes (marker time at the END of the step >= tGreen) nothing is placed: every car
 steps freely on the SAME step - every car released on the same instant, no per-driver reaction
-(owner 12-05; `greenrelease.ts` deleted; a held AI's input on that one step is `atPace`, the pace
-held as a speed), your input counts from that step (`sim.ts gridHeldInput`; with ?autopilot too).
+(owner 12-05; `greenrelease.ts` deleted; every car, held AI too, drives that step with its own controls: no pace hold, no tap brake), your input counts from that step (`sim.ts gridHeldInput`; with ?autopilot too).
 THE HIGHWAY: a flying start - the marker runs at HW_ROLL_PACE 25 m/s from t 0 (markerAccel Infinity)
 from `hwPoleS`, cars at roadPose(marker - backM, hwSlot columnM), the green at HW_LINE_M / pace =
 10.4 s; `hwGridSpan` clears the traffic to the line plus 150 m. Measured (12-05, the PC): at the

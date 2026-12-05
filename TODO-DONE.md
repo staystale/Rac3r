@@ -17,6 +17,19 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## DONE 12-05, NO TAP BRAKE ON THE GREEN (owner: "get rid of that tap brake feature. They should race as soon as the lights go green.")
+
+- A held AI car on a rolling start now steps with its own controls (ai.ts heldInput brakes only a
+  standing start's held cars); order.ts atPace and rollPaceNow deleted.
+- MEASURED (_rollspeed.mjs GOSTEP / GOLOSS, the PC, stock car, AI 11, seeds 1 + 2, 5 levels): the
+  numbers are BIT-IDENTICAL before (4fc0e2e1) and after, because the tap never fired: loop.ts
+  stepWorld runs stepStart (t += dt, green) BEFORE stepAI, so on the green step startHeld() is
+  already false for every AI (the placeField comment's "end of the step" is the player's order).
+  Green step (frame 0): AI change min / max -0.014 / +0.054 m/s over all levels, the player -0.063
+  .. +0.025 (the frame before, placed cars: -0.012 noise). First 0.5 s: the dvMin -0.25..-1.1 m/s
+  of the old _rollspeed is the DRIVERS' own braking/lifting (the autopilot player loses as much:
+  -0.64, -1.13), not a pace hold. atPace was dead code on every rolling start.
+
 ## PASSED 12-05, THE ROLLING GRID HELD AS ONE (owner on round294: "pass for rolling start and pit stop"; the default, ?rollgrid and ?rollspeed deleted)
 
 - ?rollgrid PASSED 12-05 (owner), both stages; the old formation (ai/formation.ts driven slots, order.ts formationWant, atPace's old use, stepRollingGreen / stepRoadGreen, greenrelease.ts's per-driver reaction) deleted with it. THE ROLLING GRID AND THE COUNTDOWN (owner 12-02: "the pole can pull away first and gets
