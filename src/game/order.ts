@@ -15,12 +15,10 @@ import { armRollGrid } from './rollgrid.ts';
 import { stagePosition } from './stagepos.ts';
 import { setStartLights } from '../world/startlights.ts';
 import type { RaceFlow } from '../raceflow.ts';
-import { holdSpeed } from '../ai/formation.ts';
 import { shared, game } from './state.ts';
 import { firstFree, lapAhead, lapStepBack } from './resetspot.ts';
 import { noteDriven, restartDriven } from './drivenspot.ts';
 import type { GameCar, CutRun } from './state.ts';
-import type { CarInput } from '../vehicle.ts';
 
 export const resetCar = reset;
 // START LIGHTS (requirement: all races started by lights that clearly go red to green, maybe a
@@ -35,12 +33,6 @@ export const START_STEP = 1.0, ROLL_PACE = 16, ROLL_BACK = 120;
 // m/s2 the formation marker's pace rises at from the grid (16 m/s in 6.4 s; game/rollgrid.ts)
 const ROLL_ACCEL = 2.5;
 
-/**
- * The pace the held cars' last step is capped at (the step the green comes on: game/rollgrid.ts
- * places no car on it, so a held AI still steps with atPace).
- * @returns m/s
- */
-const rollPaceNow = () => Math.min(ROLL_PACE, ROLL_ACCEL * game.start.t);
 export function armStart() {
   // 4 = top; only where there is a track to drive (the Lab the game boots on has none)
   shared.autoDrv = shared.settings.autopilot && LEVEL.subtrack
@@ -72,18 +64,6 @@ export const startAtOf = (car: GameCar) => (game.start.tGreen0 ?? game.start.tGr
   ? (car._slot || 0) * STAGE_GAP_S : 0);
 export const carHeld = (car: GameCar) => game.start.on && !game.start.rolling
   && game.start.t < startAtOf(car);
-/**
- * A held AI car's controls on a rolling start's last held step (the one the green comes on, when
- * no car is placed any more): the pace held as a speed.
- * @param out the driver's own controls
- * @param car the car
- * @returns the controls
- */
-export function atPace(out: CarInput, car: GameCar) {
-  const speed = Math.hypot(car.vx, car.vy);
-  return { ...out, ...holdSpeed(speed, rollPaceNow()), handbrake: 0, reverse: 0 };
-}
-
 // s the gantry's green stays lit after a green (render/eventglows.ts: its glow's)
 const GANTRY_GREEN_S = 3;
 

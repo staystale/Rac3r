@@ -15,7 +15,7 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
   tools/scratch/_makeroom-least-FULL.patch). Left: the all-cars-smoking worst case still cuts some
   on-screen AI puffs on wide screens (only a bigger pool would fix it; owner not asked yet).
 - PASSED + DEFAULT 12-05: rollgrid (rollspeed and greenrelease deleted), pitafterline. Open: AI held
-  by atPace on the green step (a one-step brake, dvMin -0.25..-0.9 m/s) - owner not asked yet.
+  by atPace on the green step: REMOVED 12-05 (owner: "get rid of that tap brake"; branch worker/a-gotap).
 
 ## Where we were (12-05 morning)
 
