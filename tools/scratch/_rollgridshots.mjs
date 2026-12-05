@@ -42,7 +42,10 @@ try {
     await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1`
       + `&level=${LEVEL_ID}${extraQuery()}`, 'window.__rt');
     await page.waitForTimeout(SETTLE_MS);
-    await page.evaluate(() => { window.__rt.step(10); });
+    await page.evaluate(() => {
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
+      window.__rt.step(10);
+    });
     await page.evaluate((seed) => window.__rt.seed(seed), SEED);
     await page.evaluate(launchLevel, [LEVEL_ID, { car: 'saloon-rwd', ai: AI, diff: 2,
       aiCars: 'class', traffic: 0 }]);
