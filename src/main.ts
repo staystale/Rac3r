@@ -25,6 +25,8 @@ import { createFramePacer } from './game/pacing.ts';
 import { createChurn } from './core/churn.ts';
 import { createCones } from './cones.ts';
 import { createAudio } from './audio.ts';
+import { FIX } from './core/fixes.ts';
+import { mountSoundTest } from './audiosoundtest.ts';
 import { createGuide } from './guide.ts';
 import { createMenu } from './menu.ts';
 import { genStage, installStage, addStageLevels } from './stagegen.ts';
@@ -214,6 +216,8 @@ shared.rulesPending = null;
 shared.renderer = createRenderer(shared.canvas, shared.settings);
 shared.audio = createAudio(shared.settings.audio);   // ?noaudio=1: no Web Audio (judder test)
 game.audio = shared.audio;
+// ?soundtest=1: the listening page over the menu (audiosoundtest.ts)
+if (FIX.soundtest) mountSoundTest();
 shared.input = createInput(shared.canvas, {
   mode: shared.settings.inputMode,
   // Asked BEFORE the steering stick or the pedals get a chance to claim the pointer, so a control

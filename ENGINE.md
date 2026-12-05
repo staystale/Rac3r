@@ -649,6 +649,32 @@ and, clear, goes on, indicates right and moves across over `MERGE_M` (40 m) of r
 `tools/scratch/_hwtrips.mjs` counts the passes, takes, joins and holds; `_tripshots.mjs` photographs
 a car leaving, a junction exit and a join; `_tripseeds.mjs` finds where the ways lie.
 
+### Baked sounds and the volume groups (?newsound, ?soundmix, 12-05)
+
+`?soundmix`: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,
+bump), WORLD (sirens) and MENU (nothing yet), each a volume and MUTE in `localStorage`
+`rac3r.vol.car|world|menu` (+ `.mute`); the master's `rac3r.vol` / `rac3r.mute` are unchanged.
+SETTINGS > SOUND (`menu/settingssound.ts`, over the `addSlider` of `menu/settings.ts`) sets
+them. Off: every voice into the master as before.
+
+`?newsound`: `tools/soundbake.mjs` (pure DSP, seeded, no Web Audio) writes `assets/sound/`: per
+family (inline-4, cross-plane V8, diesel) x variant (A mellow, B sporty, C raw) x load (on / off)
+x 6 rpm points one seamless loop of a whole number of engine cycles (0.36 s or more; 16-bit mono
+22050 Hz), 4 gear / blow-off / pop one-shots and 3 turbo whistle loops, and `manifest.json` (each
+point's true rpm). Firing pulses at the family's firing angles with timing and strength jitter, a
+comb per exhaust bank, formants, saturation; ON brighter with intake noise, OFF muffled with a
+sparse crackle. `audiosamples.ts` plays them on any BaseAudioContext: 4 looping sources (the
+two rpm points around the rpm x the two loads), playbackRate = rpm / pointRpm, equal-power
+crossfades by rpm and throttle; the buffers are made at 22050 Hz (not decoded) so a loop's ends
+meet; a fixed +-3 % detune by a hash of the car id and a low shelf by displacement
+(`carlevels.ts engineLitresOf`). `enginefamily.ts` maps car -> family (fuel and cylinders; EVs
+and sixes, threes, tens keep the live voice); `tools/soundfamilycheck.mjs` lists the roster per
+family. `audionew.ts` is the game's glue (your car only): the family loads on first use, one-shots
+from the gear changing, a throttle lift with `car.boost` over 0.5 (blow-off) and
+`car.backfires` (counted in `render/enginesmoke.ts backfire`). `?soundtest=1`
+(`audiosoundtest.ts`) is the listening page; `tools/soundemo.mjs` renders demo WAVs through
+the same voice offline. Checks: `tools/newsoundcheck.mjs`, `tools/soundmixcheck.mjs`.
+
 ## Car classes (`carclass.ts`, default 12-01)
 
 A class is a family (`cars.ts` CLASSES: road, rally, rx ...), a TYPE (the body or the formula:

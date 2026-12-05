@@ -4,6 +4,7 @@
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { FIX } from './core/fixes.ts';
+import { updateNewSound, newSoundDebug } from './audionew.ts';
 import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
   registerSoundApi } from './audiogroups.ts';
 import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
@@ -37,6 +38,7 @@ interface AudioCar {
   brakeLight?: number;   // the reverse throttle while backing up (gear < 0)
   groundVF?: number; groundVR?: number;   // the axles' vertical speed over bumps, m/s
   in?: { throttle: number };
+  throttleUsed?: number; boost?: number; backfires?: number;   // ?newsound (audionew.ts)
   spec: { id: string; redline: number; idleRpm: number; cyl?: number };
   surface?: { id: string };
   t?: { satF?: number; satR?: number; slipSpeedF?: number; slipSpeedR?: number; lockedF?: boolean;
@@ -464,7 +466,10 @@ function updateAudio(state: AudioState, car: AudioCar) {
   const now = ctx.currentTime;
   const speed = Math.hypot(car.vx, car.vy);
   const live = state as LiveAudio;   // initAudio made the context and the master gain together
-  updateEngineVoice(live, car, now);
+  // ?newsound: the baked engine plays this car, the live oscillators go quiet
+  if (FIX.newsound && updateNewSound(live.ctx, outOf(live, 'car'), car, now)) {
+    live.engine.gain.gain.setTargetAtTime(0, now, 0.04);
+  } else updateEngineVoice(live, car, now);
   const surfId = car.surface ? car.surface.id : 'tarmac';
   updateTyreNoise(live, car, now, speed, surfId);
   updateSurfaceNoise(live, now, speed, surfId);
@@ -588,6 +593,8 @@ export function createAudio(enabled: boolean = true) {
       toggleGroupMute(state.groupSets, state.groups, state.ctx, group),
     groupVolume: (group: GroupId) => state.groupSets[group].volume,
     groupMuted: (group: GroupId) => state.groupSets[group].muted,
+    // ?newsound: the baked voice's family, sources and playback rates (tools)
+    get newSound() { return newSoundDebug(); },
     // the group gains (tools)
     get groupGains() {
       const gains: Record<string, number> = {};
