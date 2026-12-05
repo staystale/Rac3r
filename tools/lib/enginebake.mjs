@@ -1,45 +1,47 @@
 // enginebake.mjs - the ENGINE LOOPS of tools/soundbake.mjs: one seamless loop (a whole number of
 // engine cycles, 2 revs each) per family x variant x load x rpm point. Pure DSP, seeded.
-//   firing pulses (a sharp attack, a few ms of decay) at the family's firing angles over the
-//   720-degree cycle, each with timing and strength jitter (that is what makes it mechanical);
-//   per bank a comb filter (the pipe's resonance); a few resonant formants; saturation; ON
-//   load brighter with intake noise, OFF load muffled with a sparse crackle.
-// PHONE SPEAKERS play little under ~250 Hz: the pulses' harmonics carry the engine through the
-// 250-4000 Hz band; a high-pass at 110 Hz and low-passes keep nothing harsh over ~6 kHz.
-import { SAMPLE_RATE, seededRandom, biquad, biquadCoefs, circular, comb, addScaled, saturate,
-  rms, softLimit, noise } from './dsp.mjs';
+// ROUND 2 (owner: "a bit weak and high-pitched, whining noises ... more meaty, less irritating"):
+//   firing pulses LONG and soft (8-15 ms, a soft attack) so the energy sits low; each cylinder a
+//   fixed strength of its own (the half-order lump of a real engine) over a small random jitter;
+//   per bank a comb filter of a LONG pipe with little feedback (no metallic ring); broad low
+//   formants (body ~120-200 Hz, ~350-550 Hz, Q 1-2); a gentle low-pass; warm asymmetric
+//   saturation AFTER the formants (harmonics in 150-800 Hz suggest the bass a phone speaker
+//   cannot play); a gentle compressor. ON load brighter with a little intake noise; OFF muffled
+//   with a sparse soft crackle. The round-1 'B' files (assets/sound/engine/*-B-*) are frozen.
+import { SAMPLE_RATE, seededRandom, biquad, biquadCoefs, circular, comb, addScaled, saturateWarm,
+  rms, softLimit, noise, compress } from './dsp.mjs';
 
 // seconds a loop lasts at least
 const MIN_LOOP_S = 0.36;
 
 // FAMILIES: rpm points (idle..redline), the firing angles of each bank (degrees over 720), the
-// pulse's decay (s) and attack (s), each bank's pipe resonance (Hz), formants [Hz, Q, weight],
-// the clatter of a diesel's knock (0..1)
+// pulse's decay (s) and attack (s), each bank's pipe resonance (Hz; long pipes, low), formants
+// [Hz, Q, weight], the clatter of a diesel's knock (0..1)
 export const FAMILIES = {
   i4: { label: 'INLINE-4', rpm: [800, 1600, 2800, 4200, 5800, 7500],
-    banks: [[0, 180, 360, 540]], tau: 0.0028, atk: 0.0004, pipes: [260], clatter: 0,
-    formants: [[420, 3, 1], [1100, 4, 0.8], [2300, 5, 0.5]] },
+    banks: [[0, 180, 360, 540]], tau: 0.010, atk: 0.0018, pipes: [140], clatter: 0,
+    formants: [[150, 1.4, 1], [420, 1.4, 0.9], [900, 1.1, 0.4]] },
   // CROSS-PLANE V8: each bank fires unevenly (90, 180, 270, 180 / 180, 90, 180, 270 degrees:
   // the lumpy burble), the two banks together evenly; two pipes of different length
   v8: { label: 'V8 CROSS-PLANE', rpm: [650, 1300, 2400, 3700, 5000, 6500],
-    banks: [[0, 90, 270, 540], [180, 360, 450, 630]], tau: 0.0033, atk: 0.0005,
-    pipes: [200, 232], clatter: 0,
-    formants: [[300, 2.5, 1], [800, 3, 0.9], [1700, 4, 0.6], [2800, 5, 0.35]] },
+    banks: [[0, 90, 270, 540], [180, 360, 450, 630]], tau: 0.012, atk: 0.002,
+    pipes: [105, 122], clatter: 0,
+    formants: [[120, 1.3, 1], [360, 1.4, 0.9], [800, 1.1, 0.4]] },
   diesel: { label: 'DIESEL', rpm: [700, 1100, 1800, 2600, 3500, 4500],
-    banks: [[0, 180, 360, 540]], tau: 0.0016, atk: 0.00015, pipes: [300], clatter: 0.9,
-    formants: [[350, 2, 1], [900, 3, 0.7], [1900, 3, 0.5]] },
+    banks: [[0, 180, 360, 540]], tau: 0.008, atk: 0.001, pipes: [165], clatter: 0.45,
+    formants: [[180, 1.4, 1], [500, 1.5, 0.9], [1000, 1.2, 0.5]] },
 };
 
-// VARIANTS: A mellow, B sporty, C raw. jitter: timing +-, strength: +-, drive: saturation,
-// lowPass: the ON load's top (Hz), comb: pipe feedback, tauK: pulse length scale, formK: formants'
-// frequency scale, qualK: their Q scale, hiss: intake noise level
+// VARIANTS: M 'R2 meaty', X 'R2 meatier' (more saturation, more low body). jitter: timing +-,
+// strength: random strength +-, spread: each cylinder's fixed strength +-, drive and bias: the
+// warm saturation, lowPass: the ON load's top (Hz), comb: pipe feedback, formK: formants'
+// frequency scale, bodyK: the first formant's extra weight, ratio: compressor, level: loudness,
+// hiss: intake noise
 export const VARIANTS = {
-  A: { label: 'mellow', jitter: 0.015, strength: 0.08, drive: 1.0, lowPass: 3000, comb: 0.4,
-    tauK: 1.3, formK: 0.85, qualK: 0.9, hiss: 0.1 },
-  B: { label: 'sporty', jitter: 0.02, strength: 0.1, drive: 1.6, lowPass: 4200, comb: 0.55,
-    tauK: 1.0, formK: 1.0, qualK: 1.0, hiss: 0.16 },
-  C: { label: 'raw', jitter: 0.03, strength: 0.12, drive: 3.0, lowPass: 5000, comb: 0.65,
-    tauK: 0.7, formK: 1.15, qualK: 1.3, hiss: 0.22 },
+  M: { label: 'R2 meaty', jitter: 0.02, strength: 0.04, spread: 0.06, drive: 2.2, bias: 0.25,
+    lowPass: 2800, comb: 0.28, formK: 1.0, bodyK: 1.0, ratio: 3, level: 1.0, hiss: 0.06 },
+  X: { label: 'R2 meatier', jitter: 0.02, strength: 0.04, spread: 0.1, drive: 3.6, bias: 0.35,
+    lowPass: 2500, comb: 0.3, formK: 0.92, bodyK: 1.5, ratio: 4, level: 1.1, hiss: 0.05 },
 };
 
 /**
@@ -64,40 +66,12 @@ export function loopSize(rpm) {
  */
 function addPulse(buf, at, amp, tau, atk) {
   const first = Math.floor(at), frac = at - first;
-  const span = Math.ceil(tau * 9 * SAMPLE_RATE);
+  const span = Math.ceil(tau * 7 * SAMPLE_RATE);
   for (let k = 0; k < span; k++) {
     const secs = (k - frac) / SAMPLE_RATE;
     if (secs <= 0) continue;
-    const value = amp * (1 - Math.exp(-secs / atk)) * Math.exp(-secs / tau);
-    buf[(first + k) % buf.length] += value;
+    buf[(first + k) % buf.length] += amp * (1 - Math.exp(-secs / atk)) * Math.exp(-secs / tau);
   }
-}
-
-/**
- * A bank's pulse train over the loop, each firing jittered.
- * @param {object} def the family
- * @param {object} variant the variant
- * @param {number[]} angles the bank's firing angles
- * @param {{cycles: number, length: number}} size the loop
- * @param {() => number} rand the seeded random
- * @returns {Float64Array} the pulses
- */
-function pulseTrain(def, variant, angles, size, rand) {
-  const buf = new Float64Array(size.length);
-  const cylinders = def.banks.reduce((sum, bank) => sum + bank.length, 0);
-  const gap = size.length / (size.cycles * cylinders);
-  const clatter = new Float64Array(size.length);
-  for (let cycle = 0; cycle < size.cycles; cycle++) {
-    for (const angle of angles) {
-      const nominal = (cycle * 720 + angle) / (720 * size.cycles) * size.length;
-      const at = nominal + (rand() * 2 - 1) * variant.jitter * gap;
-      const amp = 1 + (rand() * 2 - 1) * variant.strength;
-      addPulse(buf, at, amp, def.tau * variant.tauK, def.atk);
-      if (def.clatter) addClatter(clatter, at, amp * def.clatter, rand);
-    }
-  }
-  addScaled(buf, circular(clatter, (sig) => biquad(sig, biquadCoefs('bp', 2600, 0.8))), 1);
-  return buf;
 }
 
 /**
@@ -115,37 +89,79 @@ function addClatter(buf, at, amp, rand) {
 }
 
 /**
- * The linear chain after the pipes: formants in parallel with the dry sound, the high-pass and
- * the low-passes (the load's brightness).
+ * Each cylinder's fixed strength for an engine (the same every cycle and every rpm point).
+ * @param {string} famId the family
+ * @param {object} variant the variant
+ * @returns {number[]} one strength per cylinder, in bank order
+ */
+function cylinderStrengths(famId, variant) {
+  const rand = seededRandom('cyl-' + famId);
+  return FAMILIES[famId].banks.flat().map(() => 1 + (rand() * 2 - 1) * variant.spread);
+}
+
+/**
+ * A bank's pulse train over the loop, each firing jittered.
+ * @param {object} def the family
+ * @param {object} variant the variant
+ * @param {{angles: number[], first: number, strengths: number[]}} bank the bank's firing angles,
+ * its first cylinder's index and every cylinder's fixed strength
+ * @param {{cycles: number, length: number}} size the loop
+ * @param {() => number} rand the seeded random
+ * @returns {Float64Array} the pulses
+ */
+function pulseTrain(def, variant, bank, size, rand) {
+  const buf = new Float64Array(size.length);
+  const cylinders = bank.strengths.length;
+  const gap = size.length / (size.cycles * cylinders);
+  // a pulse never longer than its firing gap, or it smears into a hum
+  const tau = Math.min(def.tau, 0.9 * gap / SAMPLE_RATE);
+  const clatter = new Float64Array(size.length);
+  for (let cycle = 0; cycle < size.cycles; cycle++) {
+    bank.angles.forEach((angle, idx) => {
+      const nominal = (cycle * 720 + angle) / (720 * size.cycles) * size.length;
+      const at = nominal + (rand() * 2 - 1) * variant.jitter * gap;
+      const amp = bank.strengths[bank.first + idx] * (1 + (rand() * 2 - 1) * variant.strength);
+      addPulse(buf, at, amp, tau, def.atk);
+      if (def.clatter) addClatter(clatter, at, amp * def.clatter, rand);
+    });
+  }
+  const knock = circular(clatter, (sig) => biquad(biquad(sig, biquadCoefs('bp', 1800, 0.7)),
+    biquadCoefs('lp', 2400, 0.7)));
+  addScaled(buf, knock, 1);
+  return buf;
+}
+
+/**
+ * The linear chain after the pipes: broad low formants in parallel with the dry sound, the
+ * high-pass (below what matters) and the low-pass (the load's brightness).
  * @param {object} def the family
  * @param {object} variant the variant
  * @param {boolean} isOn throttle on
  * @returns {(sig: Float64Array) => Float64Array} the chain
  */
 function formantChain(def, variant, isOn) {
-  const weight = isOn ? 1 : 0.6;
-  const top = isOn ? variant.lowPass : 1400;
+  const top = isOn ? variant.lowPass : 1200;
   return (sig) => {
-    const mix = Float64Array.from(sig, (val) => val * 0.5);
-    for (const [freq, qual, gain] of def.formants) {
-      const band = biquad(sig, biquadCoefs('bp', freq * variant.formK, qual * variant.qualK));
-      addScaled(mix, band, gain * weight * 1.6);
-    }
-    let out = biquad(biquad(mix, biquadCoefs('hp', 110, 0.7)), biquadCoefs('hp', 110, 0.7));
-    out = biquad(out, biquadCoefs('lp', top, 0.7));
-    return biquad(out, biquadCoefs('lp', top * 1.2, 0.6));
+    const mix = Float64Array.from(sig, (val) => val * 0.4);
+    def.formants.forEach(([freq, qual, gain], idx) => {
+      const band = biquad(sig, biquadCoefs('bp', freq * variant.formK, qual));
+      addScaled(mix, band, gain * (idx === 0 ? variant.bodyK : 1) * (isOn ? 1.6 : 1.1));
+    });
+    const low = biquad(biquad(mix, biquadCoefs('hp', 105, 0.8)), biquadCoefs('hp', 105, 0.8));
+    const out = biquad(low, biquadCoefs('lp', top, 0.7));
+    return biquad(out, biquadCoefs('lp', top * 1.3, 0.6));
   };
 }
 
 /**
- * ON load: a little filtered intake noise, more with the revs.
+ * ON load: a little low-band intake noise, more with the revs.
  * @param {Float64Array} sig the engine (changed)
  * @param {object} variant the variant
  * @param {number} frac the rpm point 0..1
  * @param {() => number} rand the seeded random
  */
 function addIntake(sig, variant, frac, rand) {
-  const hiss = circular(noise(sig.length, rand), (src) => biquad(src, biquadCoefs('bp', 1000, 0.9)));
+  const hiss = circular(noise(sig.length, rand), (src) => biquad(src, biquadCoefs('bp', 600, 0.8)));
   const level = rms(sig) * variant.hiss * (0.4 + 0.9 * frac) / Math.max(1e-9, rms(hiss));
   addScaled(sig, hiss, level);
 }
@@ -161,15 +177,15 @@ function addCrackle(sig, frac, rand) {
   const base = rms(sig);
   const clicks = new Float64Array(sig.length);
   for (let n = 0; n < count; n++) {
-    addClatter(clicks, rand() * sig.length, base * (1.8 + rand()), rand);
+    addClatter(clicks, rand() * sig.length, base * (1.4 + rand()), rand);
   }
-  addScaled(sig, circular(clicks, (src) => biquad(src, biquadCoefs('bp', 1500, 0.8))), 1);
+  addScaled(sig, circular(clicks, (src) => biquad(src, biquadCoefs('bp', 700, 0.8))), 1);
 }
 
 /**
  * One engine loop.
  * @param {string} famId i4, v8 or diesel
- * @param {string} varId A, B or C
+ * @param {string} varId M or X
  * @param {'on'|'off'} load the throttle
  * @param {number} point index into the family's rpm points
  * @returns {{samples: Float64Array, rpm: number, cycles: number}} the loop and its true rpm
@@ -179,19 +195,27 @@ export function buildEngineLoop(famId, varId, load, point) {
   const size = loopSize(def.rpm[point]);
   const rand = seededRandom(`${famId}-${varId}-${load}-${point}`);
   const frac = point / (def.rpm.length - 1);
+  const strengths = cylinderStrengths(famId, variant);
   const total = new Float64Array(size.length);
-  def.banks.forEach((angles, bank) => {
-    const train = pulseTrain(def, variant, angles, size, rand);
-    const delay = SAMPLE_RATE / def.pipes[bank];
+  let first = 0;
+  def.banks.forEach((angles, idx) => {
+    const train = pulseTrain(def, variant, { angles, first, strengths }, size, rand);
+    first += angles.length;
     const gain = variant.comb * (isOn ? 1 : 0.7);
-    addScaled(total, circular(train, (sig) => comb(sig, delay, gain)), bank ? 0.9 : 1);
+    addScaled(total, circular(train, (sig) => comb(sig, SAMPLE_RATE / def.pipes[idx], gain)),
+      idx ? 0.9 : 1);
   });
   let sig = circular(total, formantChain(def, variant, isOn));
-  saturate(sig, variant.drive * (isOn ? 1 : 0.7));
+  // WARM saturation after the formants, then its DC and the harmonics above the top removed
+  saturateWarm(sig, variant.drive * (isOn ? 1 : 0.7), variant.bias);
   if (isOn) addIntake(sig, variant, frac, rand); else addCrackle(sig, frac, rand);
-  sig = circular(sig, (src) => biquad(src, biquadCoefs('lp', isOn ? 5200 : 2200, 0.7)));
+  const top = isOn ? variant.lowPass : 1200;
+  sig = circular(sig, (src) => biquad(biquad(src, biquadCoefs('hp', 100, 0.8)),
+    biquadCoefs('lp', top * 1.1, 0.7)));
+  const thresh = rms(sig) * 1.1;
+  sig = circular(sig, (src) => compress(src, thresh, variant.ratio, 0.003, 0.05));
   // levels: louder with the revs, the overrun well under the throttle
-  const target = (isOn ? 0.15 + 0.07 * frac : 0.08 + 0.04 * frac);
+  const target = (isOn ? 0.19 + 0.07 * frac : 0.1 + 0.05 * frac) * variant.level;
   const scale = target / Math.max(1e-9, rms(sig));
   for (let i = 0; i < sig.length; i++) sig[i] *= scale;
   softLimit(sig);

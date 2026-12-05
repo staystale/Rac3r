@@ -6,13 +6,14 @@
 import { createSampleVoice, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
 import type { SampleBank, SampleVoice, SoundManifest, TriggerState } from './audiosamples.ts';
-import { familyOfCar, litresOfCar } from './enginefamily.ts';
+import { familyOfCar, litresOfCar, variantFor } from './enginefamily.ts';
+import { stockLevels } from './carlevels.ts';
 import type { FamilyId } from './enginefamily.ts';
 
 /** What the baked voice reads of the car. */
 export interface NewSoundCar {
   rpm: number; gear: number; throttleUsed?: number; boost?: number; backfires?: number;
-  brakeLight?: number; in?: { throttle: number };
+  brakeLight?: number; in?: { throttle: number }; levels?: { engine?: number } | null;
   spec: { id: string; cyl?: number };
 }
 
@@ -20,29 +21,42 @@ export interface NewSoundCar {
 export const SOUND_BASE = 'assets/sound/';
 
 /** The voice playing now. */
-interface Session { carId: string; voice: SampleVoice; triggers: TriggerState; family: FamilyId }
+interface Session {
+  carId: string; voice: SampleVoice; triggers: TriggerState; family: FamilyId; variant: string;
+  level: number | undefined;
+}
 
 const banks = new Map<string, SampleBank | 'loading' | 'failed'>();
 let session: Session | null = null;
 
 /**
- * Which variant of each family plays in the game (the owner's pick; B until chosen).
- * @returns A, B or C
+ * The test override of the variant (`&soundvar=M|X|B`, for listening); null lets the engine level
+ * decide.
+ * @returns M, X, B or null
  */
-function chosenVariant(): string {
+function variantOverride(): string | null {
   const where = (globalThis as { location?: { search?: string } }).location;
   const want = new URLSearchParams((where && where.search) || '').get('soundvar');
-  return want === 'A' || want === 'C' ? want : 'B';
+  return want === 'B' || want === 'X' || want === 'M' ? want : null;
 }
 
 /**
- * The bank of a family: loaded on first ask (null until it is there).
+ * The car's ENGINE level: its own upgrade levels (game/menuflow.ts), else its stock level.
+ * @param car the car
+ * @returns the level, or undefined when it has none
+ */
+function engineLevelOf(car: NewSoundCar): number | undefined {
+  return car.levels?.engine ?? stockLevels(car.spec.id)?.engine;
+}
+
+/**
+ * The bank of a family and variant: loaded on first ask (null until it is there).
  * @param ctx the audio context
  * @param family the family
+ * @param variant the variant
  * @returns the bank, or null while it loads (or failed)
  */
-function bankOf(ctx: AudioContext, family: FamilyId): SampleBank | null {
-  const variant = chosenVariant();
+function bankOf(ctx: AudioContext, family: FamilyId, variant: string): SampleBank | null {
   const key = family + variant;
   const held = banks.get(key);
   if (held && held !== 'loading' && held !== 'failed') return held;
@@ -60,6 +74,17 @@ function bankOf(ctx: AudioContext, family: FamilyId): SampleBank | null {
 }
 
 /**
+ * What the voice reads of the car: rpm, gear, boost and the throttle (the reverse throttle while
+ * backing up).
+ * @param car the car
+ * @returns the voice's input
+ */
+function voiceInput(car: NewSoundCar) {
+  const throttle = car.gear < 0 ? car.brakeLight || 0 : car.throttleUsed ?? car.in?.throttle ?? 0;
+  return { rpm: car.rpm, gear: car.gear, boost: car.boost || 0, throttle };
+}
+
+/**
  * One frame of the baked engine voice for the player's car.
  * @param ctx the audio context
  * @param out the node to play into (the CAR group)
@@ -70,33 +95,44 @@ function bankOf(ctx: AudioContext, family: FamilyId): SampleBank | null {
 export function updateNewSound(ctx: AudioContext, out: AudioNode, car: NewSoundCar,
   now: number): boolean {
   const carId = car.spec.id, family = familyOfCar(carId, car.spec.cyl);
-  if (session && (session.carId !== carId || session.family !== family)) {
+  // the version follows the ENGINE level (read each frame, a property; a new race or car with
+  // another level swaps the voice)
+  const level = engineLevelOf(car);
+  const variant = family ? variantOverride() ?? variantFor(family, level) : '';
+  if (session && (session.carId !== carId || session.family !== family
+    || session.variant !== variant)) {
     session.voice.stop();
     session = null;
   }
   if (!family) return false;
-  const bank = bankOf(ctx, family);
+  const bank = bankOf(ctx, family, variant);
   if (!bank) return false;
   if (!session) {
-    session = { carId, family, triggers: newTriggers(),
+    session = { carId, family, variant, level, triggers: newTriggers(),
       voice: createSampleVoice(ctx, out, bank, toneOfCar(carId, litresOfCar(carId))) };
   }
-  const reverse = car.gear < 0;
-  const input = { rpm: car.rpm, gear: car.gear, boost: car.boost || 0,
-    throttle: reverse ? (car.brakeLight || 0) : (car.throttleUsed ?? car.in?.throttle ?? 0) };
+  session.level = level;
+  const input = voiceInput(car);
   session.voice.update(input, now);
   stepTriggers(session.triggers, session.voice, input, car.backfires || 0, now);
   return true;
 }
 
+/** What newSoundDebug reports. */
+interface NewSoundDebug {
+  family: string; variant: string; level: number | undefined; sources: number; whooshes: number;
+  shots: Record<string, number>; rates: [string, number, number][]; points: number[];
+}
+
 /**
  * What the baked voice is doing (the tools read it).
- * @returns the family, source count and the loops' playback rates, or null with no voice
+ * @returns the family, variant, counts and the loops' rates, or null with no voice
  */
-export function newSoundDebug(): { family: string; sources: number;
-  rates: [string, number, number][]; points: number[] } | null {
+export function newSoundDebug(): NewSoundDebug | null {
   if (!session) return null;
-  const bank = banks.get(session.family + chosenVariant());
-  return { family: session.family, sources: session.voice.sources(), rates: session.voice.rates(),
+  const bank = banks.get(session.family + session.variant);
+  return { family: session.family, variant: session.variant, level: session.level,
+    sources: session.voice.sources(), whooshes: session.voice.whooshes(),
+    shots: { ...session.triggers.counts }, rates: session.voice.rates(),
     points: bank && typeof bank === 'object' ? bank.points : [] };
 }
