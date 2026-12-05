@@ -17,6 +17,32 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-02, LIFT FIRST (owner: "pass"; the default 12-05, its switch deleted, no Moanaco fix)
+
+- ?liftfirst PASSED 12-02 (owner) - the default after Worker A's Monaco fix (its +32%
+  contacts there) lands; BUILT (Worker A),
+  KEPT for the owner to feel (owner 12-02: "You lift off before braking"), under test: held up and
+  closing slowly on a car not braking, lift first, brake only if the gap keeps closing. MEASURED
+  (same runs): brake lights in traffic -1 point (most are behind a car braking harder than a lift
+  slows, so are braked), hairpin touches the same, contacts Dongington 319 -> 281, Moanaco 445 ->
+  548. A 16-seed proof of both is next. DROPPED (measured no better): the longer gap into tight
+  corners and the close follower's other line in a hairpin (touches 31 -> 31, 44 -> 46).
+- THE MOANACO CHECK (wA170 + wA170b, the PC, tools/scratch/_followdiag.mjs, 180 s, 20 AI, seeds 1-4
+  dry and rain, off / ?liftfirst): contacts 555 -> 649 (dry 234 -> 324, rain 321 -> 325); per minute
+  in traffic 6.1 -> 6.7; touches following the car ahead (what the lift changes) 57 -> 47. The
+  same setting ranged 36-106 contacts by seed: the earlier +32 % (fewer runs) was the seed spread.
+  Owner 12-05: no Moanaco fix ("it is just the noise of our system from its randomness ... no two
+  races will be the same"), make it the default (ai/liftFirst.ts holdBehind, driverPedals.ts
+  liftedBrake: every AI).
+
+## PASSED 12-02, TEST LEVELS RESET (owner on round290: "pass"; the default 12-05, its switch deleted)
+
+- TEST LEVELS RESET (owner 12-01: "any cars upgraded in test mode should reset after every race
+  back to their stock setting"): ?testreset - TRY's levels drive the next run and stay through its
+  restarts; leaving the race or test drive puts every car in the test garage back to stock (owner
+  12-02). A RESTART keeps the levels (owner 12-02, confirmed). PASSED 12-02 (owner: "pass"); the default
+  12-05 (game/menuflow.ts resetTried: every test run).
+
 ## PASSED 12-02 (owner on round286: "visible upgrades, yeah, great"; rust "pretty good ... maybe we can work on that later"; "paint and rims all locked properly"; "spring colours work"; "upgrade prices seem to work"; "road to rally car spec, I think that passed"; "hairpin braking ... passes"; "AI pit stops pass for now"; "any of the new cars I've seen look great and seem fine"; then "cool-down lap pass")
 
 The default 12-02, their switches and old paths deleted: ?upgradelooks (the looks always from the

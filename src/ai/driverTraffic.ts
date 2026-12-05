@@ -180,7 +180,7 @@ function goRound(drv: Drv, acc: CarsAcc, env: CarsEnv, way: { side: number; fwd:
  * @param acc the cars' read so far
  * @param cap m/s
  * @param why the reason
- * @param hold the car held behind (?liftfirst: ai/liftFirst.ts), if a car ahead set it
+ * @param hold the car held behind (the lift first: ai/liftFirst.ts), if a car ahead set it
  */
 function whyFor(acc: CarsAcc, cap: number, why: string, hold?: FollowHold) {
   if (cap < acc.followCap) { acc.why = why; acc.hold = hold; }

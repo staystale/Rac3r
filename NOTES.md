@@ -138,6 +138,11 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 - AI RACECRAFT (owner 11-04): dodge and overtake first, brake when it must ("it should ideally
   avoid it not just brake ... although it should brake too if it needs to"); no queueing, no hard
   shoulder; half a car ahead owns the line; a car on the track has priority over one rejoining.
+- RACE-TO-RACE VARIETY IS WANTED (owner 12-05: "it is just the noise of our system from its
+  randomness. But that's a good thing because it means no two races will be the same, have loads
+  of crashes or have no crashes"): a contact or incident difference inside the seed spread (Moanaco:
+  36-106 contacts by seed, one setting) is not a fault to fix; judge AI changes on the thing they
+  change, over enough seeds.
 
 ## Decisions (owner)
 

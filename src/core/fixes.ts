@@ -82,18 +82,10 @@ export function dialAtLoad(name: string): number {
 export const FIX = {
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
-  // ?testreset (owner 12-01: "any cars upgraded in test mode should reset after every race back to
-  // their stock setting"; 12-02: "everything in the test garage resets"): TRY's levels drive the
-  // next run, then every car's saved levels go back to stock when you leave the race or drive;
-  // a restart keeps them (menuflow.ts resetTried)
-  testreset: atLoad('testreset'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
-  // held up behind a slower car and closing on it slowly, an AI lifts first and brakes only if
-  // the gap keeps closing (ai/liftFirst.ts)
-  liftfirst: atLoad('liftfirst'),
   // the highway's rolling start at speed: the pace builds to 90 km/h and the green comes as the
   // pole crosses a line 260 m up the road (highwayrace.ts HW_ROLL_PACE, HW_LINE_M; order.ts)
   rollspeed: atLoad('rollspeed'),

@@ -1,12 +1,10 @@
-// ai/liftFirst.ts: ?liftfirst - brake lights with no visible reason: held up behind a slower car
+// ai/liftFirst.ts: lift first - brake lights with no visible reason: held up behind a slower car
 // and closing on it slowly, an AI LIFTS first and brakes only if the gap keeps closing. One rule
 // for every AI - it holds its speed where it can.
 // MEASURED before (tools/scratch/_sightdiag.mjs, Dongington, 20 cars): of the braking under what
 // the dry road allows, ~60 % was for traffic ahead, most of it 'boxed' (behind a car on the best
 // line, no way past) - the follow cap is under the speed by a few m/s whenever the gap shrinks a
 // little, and any 0.3 m/s over it was a brake light.
-
-import { FIX } from "../core/fixes.ts";
 
 // m/s/s a lift slows a car by (vehicle.ts ENGINE_BRAKE 0.18 g x the revs, ~0.1 g mid-range, plus
 // drag and rolling: physics/loads.ts "a real car in gear pulls ~0.1-0.15 g"): closing on the car
@@ -38,12 +36,12 @@ export function liftOnly(hold: FollowHold | null | undefined, speed: number): bo
 }
 
 /**
- * The car a follow cap is held behind, for ?liftfirst (undefined with it off: nothing is kept).
+ * The car a follow cap is held behind, for the lift first (ai/driverPedals.ts liftedBrake).
  * @param room m past the gap kept
  * @param speedAlong its m/s along my way
  * @param slowing m/s/s it slows by as I read it, if it does
  * @returns the hold, or undefined
  */
 export function holdBehind(room: number, speedAlong: number, slowing?: number) {
-  return FIX.liftfirst ? { room, v: speedAlong, dec: slowing ?? 0 } : undefined;
+  return { room, v: speedAlong, dec: slowing ?? 0 };
 }

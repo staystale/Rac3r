@@ -36,7 +36,7 @@ const BOXED_GAP_M = 3;
  * @param car my car
  * @param block the car on my line: its gap (m), m/s and slowing (m/s/s)
  * @param nearIdx my point on my path
- * @returns the cap (m/s) and, for ?liftfirst, the car held behind
+ * @returns the cap (m/s) and, for the lift first, the car held behind
  */
 export function boxedCap(drv: Drv, car: AiCar, block: { gap: number; v: number; dec?: number },
   nearIdx: number) {

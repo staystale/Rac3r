@@ -187,7 +187,7 @@ function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx:
       conflict ? 1 : 0.5);
   state.follow = followCap < Infinity;
   state.followWhy = whyHeld(followCap, cars);
-  // (the car ahead held behind, when it alone set the cap - ?liftfirst: ai/liftFirst.ts)
+  // (the car ahead held behind, when it alone set the cap - the lift first: ai/liftFirst.ts)
   state.hold = followCap === cars.followCap ? cars.hold ?? null : null;
   latT += state.dodge;
   // past the usual edge only while going round a car (above)

@@ -31,7 +31,6 @@ import type { HwLevel } from '../highway/hwtypes.ts';
 import type { ResultsFlow } from '../menu/menutypes.ts';
 import type { LaunchOpts } from './state.ts';
 import { MAX_AI } from '../core/settings.ts';
-import { FIX } from '../core/fixes.ts';
 import { levelMods, levelsOf, faultMods, rallyBuildSpec } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { hasLowRange } from '../physics/lowrange.ts';
@@ -129,7 +128,7 @@ function menuLevel(): string {
 
 // ---- MENU WIRING (only with ?menu=1 for now)
 export function enterMenu() {
-  resetTried();   // (?testreset: the test drive or race is over)
+  resetTried();   // (a test drive or race is over)
   saveRecords();
   saveTyreWear();   // the event is over: the set as worn as it is now
   shared.mode = 'menu';
@@ -243,10 +242,10 @@ export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   launchSession(carId, opts);
 }
 
-// ?testreset: this session is a test race or drive (its end resets the test garage's levels)
+// this session is a test race or drive (its end resets the test garage's levels)
 let isTestRun = false;
 /**
- * ?testreset: the test race or drive has ended (the exit to the menu, from the pause or the
+ * The test race or drive has ended (the exit to the menu, from the pause or the
  * results), so every car in the test garage goes back to its stock levels (owner 12-02: "after
  * every race, everything in the test garage resets back to its stock level"), not just the one
  * raced. A restart keeps them (owner 12-01: resetting on a restart "would be annoying").
@@ -283,8 +282,8 @@ function launchSession(carId: string, opts: LaunchOpts) {
   game.car.levels = levelsOf(carId, opts.levels);
   // (the levels shown on the car)
   game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
-  // (?testreset: this run is on TRY's levels; they go back to stock when it ends)
-  isTestRun = FIX.testreset && game.testMode;
+  // (a test run is on TRY's levels; they go back to stock when it ends)
+  isTestRun = !!game.testMode;
   loadTyreWear(game.car);   // this car's set, as worn as it was
   doRestart();
   const guideSetting = shared.settings.guide;

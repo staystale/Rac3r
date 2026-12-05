@@ -23,14 +23,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'formation falling apart.',
   },
   {
-    id: 'liftfirst',
-    added: '2026-12-02',
-    name: 'AI held up behind a slower car lift first, brake only if still closing',
-    where: 'Test link + &liftfirst=1: a race VS AI at Dongington, wet and dry; sit in the pack',
-    try: 'Watch the brake lights of cars stuck behind slower ones: fewer flickers, the same gaps.',
-    wrong: 'Cars running into the car ahead, gaps opening wide, or more brake lights than before.',
-  },
-  {
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',
@@ -39,16 +31,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'without the switch), and the setup has no AI UPGRADES row.',
     wrong: 'An AI car with upgraded parts or a different pace, or an AI UPGRADES row in the '
       + 'setup.',
-  },
-  {
-    id: 'testreset',
-    added: '2026-12-01',
-    name: 'Every test-garage upgrade goes back to stock when you leave the race',
-    where: 'Test link + &testreset=1: GARAGE, TRY levels on two cars, then race one of them',
-    try: 'Drive it: the car has the level. RESTART: still has it. Exit to the menu, open the '
-      + 'GARAGE: both cars are back at their stock levels.',
-    wrong: 'The level is missing in the run, lost on a restart, or any car still upgraded after '
-      + 'you leave.',
   },
 
 

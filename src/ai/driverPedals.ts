@@ -10,7 +10,6 @@ import { oneFoot } from "./onefoot.ts";
 import { spinSteer } from "./driverSlide.ts";
 import { stepWalled } from "./wallMoves.ts";
 import { liftOnly } from "./liftFirst.ts";
-import { FIX } from "../core/fixes.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 // throttle kept through a front slide on loose ground (off road, dirt, gravel)
@@ -156,7 +155,7 @@ export function pedals(drv: Drv, speed: number, targetSpeed: number, thrForce: b
 }
 
 /**
- * ?liftfirst: closing slowly on the car the cap holds me behind - a lift, not the brake; the
+ * Lift first: closing slowly on the car the cap holds me behind - a lift, not the brake; the
  * brake my own plan asks for stays (ai/liftFirst.ts). Only while the car's cap binds (capBinds).
  * @param drv the driver (state.hold, state.vPlan)
  * @param speed m/s
@@ -169,7 +168,7 @@ export function pedals(drv: Drv, speed: number, targetSpeed: number, thrForce: b
 function liftedBrake(drv: Drv, speed: number, brake: number, thrForce: boolean, slide: Slide,
     looseUnder: boolean): number {
   const { state } = drv;
-  if (!FIX.liftfirst || !state.capBinds || !liftOnly(state.hold, speed)) return brake;
+  if (!state.capBinds || !liftOnly(state.hold, speed)) return brake;
   return Math.min(brake, pedals(drv, speed, state.vPlan ?? Infinity, thrForce, slide,
     looseUnder).brake);
 }
