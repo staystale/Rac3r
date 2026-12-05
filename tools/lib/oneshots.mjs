@@ -3,8 +3,8 @@
 // clunking, like a reload sound, not just a click"). Each sound is LAYERED:
 //   POPS    a low BANG body (low-passed noise + a downward thump 120 -> 50 Hz), a "poof" of air
 //           (band-passed noise), a little crackle tail; warmly saturated; sets of 1-4 pops
-//   GEAR    two metal impacts (a noise burst exciting damped INHARMONIC partials: metal, not a
-//           click), a low body thunk under the second, a faint teeth-rattle of tiny ticks
+//   GEAR    a brief grind of the gear teeth (noise at a sliding tooth rate) ending in a small
+//           metal tick
 //   BLOW-OFF a soft breathy "pssh" (three noise bands, the highest dying first), no tone
 //   TURBO   a narrow band of filtered noise, a "whoosh-whistle" (pitched by playbackRate)
 import { SAMPLE_RATE, seededRandom, biquad, biquadCoefs, circular, addScaled, noise, rms,
@@ -135,31 +135,46 @@ export function popSet(variant) {
 }
 
 /**
- * A gear change: a metal "ka-chunk" like a reload, 4 variants from a light hatch selector to a
- * heavy truck box.
- * @param {number} variant 0 light .. 3 heavy
+ * A gear change (owner: "grinding gears" - a brief rub of the gear teeth, short and not harsh):
+ *   1. THE GRIND: band-passed noise (300 Hz - 3 kHz) amplitude-modulated at a tooth rate
+ *      (170-350 Hz by weight, +-15 % jitter a tooth, sliding down 30 % as the gears mesh), a soft
+ *      15 ms attack and a quick fade, 100-180 ms;
+ *   2. THE ENGAGE at its end: a small metal tick (a 1.5 ms transient 1.5-5 kHz + 3 short
+ *      inharmonic partials 1-3 kHz, 40-80 ms) - quiet, it only marks the gear going in.
+ * No low body. Quiet under the engine (the peak is low: the voice plays it at 0.8).
+ * @param {number} variant 0 light hatch (short) .. 3 heavy truck box (longer, lower)
  * @returns {Float64Array} the sound
  */
-export function gearClunk(variant) {
-  const rand = seededRandom('gear2-' + variant);
-  const sig = new Float64Array(toSamples(0.25 + 0.02 * variant));
-  const scale = [1.15, 1.0, 0.88, 0.78][variant], heavy = 0.8 + 0.2 * variant;
-  // not whole-number ratios: metal
-  const partials = [[280, 0.1], [610, 0.07], [1150, 0.045], [1900, 0.03]];
-  const gap = toSamples([0.045, 0.055, 0.07, 0.085][variant]);
-  [[0, 0.6, 1], [gap, 1, 1.03]].forEach(([start, amp, shift]) => {
-    addBurst(sig, start, { low: 300, high: 2500, attackS: 0.0004, decayS: 0.008, amp: amp * 0.8 }, rand);
-    partials.forEach(([freq, decay], idx) => {
-      addPartial(sig, start, freq * scale * shift, decay * heavy, amp * [1, 0.6, 0.4, 0.25][idx]);
-    });
-  });
-  addPartial(sig, gap, [150, 125, 105, 85][variant], 0.05, 0.9);
-  const ticks = 4 + Math.floor(rand() * 5);
-  for (let n = 0; n < ticks; n++) {
-    addBurst(sig, gap + toSamples(0.02 + rand() * 0.14), { low: 1200, high: 3200, attackS: 0.0002,
-      decayS: 0.0008, amp: 0.12 + 0.1 * rand() }, rand);
+export function gearGrind(variant) {
+  const rand = seededRandom('gear3-' + variant);
+  const grindS = [0.1, 0.13, 0.155, 0.18][variant], rate0 = [350, 300, 230, 170][variant];
+  const grindN = toSamples(grindS), sig = new Float64Array(grindN + toSamples(0.12));
+  const env = new Float64Array(grindN);
+  for (let at = 0; at < grindN;) {
+    const frac = at / grindN;
+    const period = Math.round(SAMPLE_RATE / (rate0 * (1 - 0.3 * frac)) * (1 + (rand() * 2 - 1) * 0.15));
+    const amp = 0.8 + 0.4 * rand();
+    for (let k = 0; k < period && at + k < grindN; k++) {
+      // a tooth: a bump over 70 % of the period, a small floor between
+      const shape = k < period * 0.7 ? Math.sin(Math.PI * k / (period * 0.7)) ** 2 : 0;
+      env[at + k] = amp * (0.15 + 0.85 * shape);
+    }
+    at += period;
   }
-  return finish(biquad(sig, biquadCoefs('lp', 3500, 0.7)), 0.6);
+  const rub = band(noise(grindN, rand), 300, 3000);
+  const attack = toSamples(0.015);
+  for (let i = 0; i < grindN; i++) {
+    const rise = Math.min(1, i / attack), fade = Math.min(1, (grindN - i) / (grindN * 0.4));
+    sig[i] = rub[i] * env[i] * rise * rise * (3 - 2 * fade) * fade * fade * 3;
+  }
+  // the engage: a small tick and short inharmonic partials
+  const scale = [1.15, 1, 0.9, 0.8][variant];
+  addBurst(sig, grindN, { low: 1500, high: 5000, attackS: 0.0003, decayS: 0.0015, amp: 0.9 }, rand);
+  [[1100, 0.07, 0.5], [1850, 0.05, 0.4], [2900, 0.04, 0.3]].forEach(([freq, decay, amp]) => {
+    addPartial(sig, grindN, freq * scale, decay, amp);
+  });
+  const out = biquad(biquad(sig, biquadCoefs('hp', 250, 0.7)), biquadCoefs('lp', 5000, 0.7));
+  return finish(out, 0.22);
 }
 
 /**

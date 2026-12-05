@@ -588,7 +588,8 @@ and a test to approve - no running ahead.
   audionew.ts, enginefamily.ts; EVs and other engines keep the live voice) with gear thunk, blow-off, pops
   (the enginesmoke backfires), turbo whistle; ?soundtest=1 is the listening page, tools/soundemo.mjs makes
   pre-mixed demo WAVs. ROUND 2 (owner: weak, high, whining): meatier engines (variants M / X), a
-  noise-band turbo whoosh, layered pops and metal gear clunks. TO DO: the owner picks a variant per family; then the other families (six, flat/boxer,
+  noise-band turbo whoosh, layered pops, a gear-grind. ROUND 3: the version follows the ENGINE
+  level (enginefamily.ts MEATIER_FROM_LEVEL: i4 6, v8 / diesel 8). TO DO: the owner picks a variant per family; then the other families (six, flat/boxer,
   rotary, three, EV), other cars (Doppler), weather, crashes.
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.

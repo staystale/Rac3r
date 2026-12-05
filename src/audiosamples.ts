@@ -115,6 +115,8 @@ export interface SampleVoice {
   stop(): void;
   /** looping and one-shot sources alive now */
   sources(): number;
+  /** how many times the turbo whoosh was started (tools) */
+  whooshes(): number;
   /** the loops playing now: [load, point, playbackRate] */
   rates(): [string, number, number][];
 }
@@ -122,6 +124,7 @@ export interface SampleVoice {
 interface Core {
   ctx: BaseAudioContext; mix: GainNode; shelf: BiquadFilterNode; bank: SampleBank; tone: CarTone;
   slots: Record<Load, Map<number, Slot>>; whistle: Slot | null; alive: number; pick: number;
+  whooshes: number;
 }
 type Load = 'on' | 'off';
 const LOADS: Load[] = ['on', 'off'];
@@ -220,7 +223,10 @@ function updateLoops(core: Core, input: VoiceInput, now: number): void {
  */
 function updateWhistle(core: Core, boostIn: number, now: number): void {
   const boost = Math.max(0, Math.min(1, Number.isFinite(boostIn) ? boostIn : 0));
-  if (boost > 0.02 && !core.whistle) core.whistle = spawn(core, core.bank.turbo, now, true);
+  if (boost > 0.02 && !core.whistle) {
+    core.whistle = spawn(core, core.bank.turbo, now, true);
+    core.whooshes++;
+  }
   if (!core.whistle) return;
   const cfg = core.bank.turboCfg;
   core.whistle.gain.gain.setTargetAtTime(boost ** 1.5 * cfg.gain, now, 0.05);
@@ -246,7 +252,7 @@ export function createSampleVoice(ctx: BaseAudioContext, out: AudioNode, bank: S
   mix.connect(shelf);
   shelf.connect(out);
   const core: Core = { ctx, mix, shelf, bank, tone, slots: { on: new Map(), off: new Map() },
-    whistle: null, alive: 0, pick: 7 };
+    whistle: null, alive: 0, pick: 7, whooshes: 0 };
   return {
     update: (input, now) => updateLoops(core, input, now),
     oneShot: (kind, now) => {
@@ -258,6 +264,7 @@ export function createSampleVoice(ctx: BaseAudioContext, out: AudioNode, bank: S
     },
     stop: () => stopVoice(core),
     sources: () => core.alive,
+    whooshes: () => core.whooshes,
     rates: () => {
       const list: [string, number, number][] = [];
       for (const load of LOADS) {
@@ -289,6 +296,7 @@ function stopVoice(core: Core): void {
 export interface TriggerState {
   gear: number; throttle: number; boost: number; lastBlowAt: number; lastPopAt: number;
   backfires: number;   // -1 until the first frame has seen the car's count
+  counts: Record<ShotKind, number>;   // the one-shots played (tools)
 }
 
 /**
@@ -296,7 +304,8 @@ export interface TriggerState {
  * @returns the state
  */
 export function newTriggers(): TriggerState {
-  return { gear: 0, throttle: 0, boost: 0, lastBlowAt: -9, lastPopAt: -9, backfires: -1 };
+  return { gear: 0, throttle: 0, boost: 0, lastBlowAt: -9, lastPopAt: -9, backfires: -1,
+    counts: { gear: 0, blowoff: 0, pops: 0 } };
 }
 
 /**
@@ -311,14 +320,19 @@ export function newTriggers(): TriggerState {
  */
 export function stepTriggers(state: TriggerState, voice: SampleVoice, input: VoiceInput,
   backfires: number, now: number): void {
-  if (state.gear >= 1 && input.gear >= 1 && input.gear !== state.gear) voice.oneShot('gear', now);
+  if (state.gear >= 1 && input.gear >= 1 && input.gear !== state.gear) {
+    voice.oneShot('gear', now);
+    state.counts.gear++;
+  }
   const lifted = state.throttle > 0.5 && input.throttle < 0.15;
   if (lifted && state.boost > 0.5 && now - state.lastBlowAt > 0.8) {
     voice.oneShot('blowoff', now);
+    state.counts.blowoff++;
     state.lastBlowAt = now;
   }
   if (state.backfires >= 0 && backfires !== state.backfires && now - state.lastPopAt > 0.25) {
     voice.oneShot('pops', now);
+    state.counts.pops++;
     state.lastPopAt = now;
   }
   state.backfires = backfires;

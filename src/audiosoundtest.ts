@@ -9,10 +9,12 @@ import { createSampleVoice, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
 import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
+import { variantFor } from './enginefamily.ts';
+import type { FamilyId } from './enginefamily.ts';
 
 const FAMILY_NAMES: [string, string][] = [['i4', 'I4'], ['v8', 'V8'], ['diesel', 'DIESEL']];
-const VARIANT_NAMES: [string, string][] = [['M', 'R2 meaty'], ['X', 'R2 meatier'],
-  ['B', 'R1 sporty']];
+const VARIANT_NAMES: [string, string][] = [['auto', 'AUTO by level'], ['M', 'R2 meaty'],
+  ['X', 'R2 meatier'], ['B', 'R1 sporty']];
 // the sweep: s of full throttle up, s of the fall back to idle
 const SWEEP_UP_S = 4, SWEEP_DOWN_S = 1.6;
 // the voice's update step on the page, ms
@@ -21,6 +23,7 @@ const STEP_MS = 30;
 /** The test page's state. */
 interface Page {
   ctx: AudioContext | null; manifest: SoundManifest | null; fam: string; variant: string;
+  level: number;
   bank: SampleBank | null; voice: SampleVoice | null; rpm: number; throttleTarget: number;
   throttle: number; boost: number; hasTurbo: boolean; gear: number; sweepAt: number;
   triggers: ReturnType<typeof newTriggers>; backfires: number; status: HTMLElement;
@@ -79,7 +82,9 @@ export function demoDrive(time: number, idle: number, redline: number): { rpm: n
  */
 async function renderDemo(famId: string, varId: string, kind: string): Promise<number[]> {
   const manifest = await fetchManifest(), rate = manifest.sampleRate;
-  const seconds = kind === 'shots' ? 14 : 10.5;
+  // ('turbo': the same drive stretched 1.6 times, so the pull lasts and the whoosh builds)
+  const stretch = kind === 'turbo' ? 1.6 : 1;
+  const seconds = kind === 'shots' ? 14 : 10.5 * stretch;
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
   const bank = await loadBank(ctx, manifest, famId, varId, SOUND_BASE);
   if (kind === 'shots') {
@@ -100,7 +105,7 @@ async function renderDemo(famId: string, varId: string, kind: string): Promise<n
     const voice = createSampleVoice(ctx, ctx.destination, bank, toneOfCar(famId + varId, 2));
     const triggers = newTriggers(), points = bank.points;
     for (let time = 0; time < seconds; time += 1 / 60) {
-      const car = demoDrive(time, points[0], points[points.length - 1]);
+      const car = demoDrive(time / stretch, points[0], points[points.length - 1]);
       // ('engine': no turbo, no blow-off, no pops - the engine alone)
       const isEngineOnly = kind === 'engine';
       const boost = car.throttle > 0 && !isEngineOnly ? Math.min(1, 0.15 + (time - 1) * 0.5) : 0;
@@ -132,6 +137,16 @@ function makeButton(parent: HTMLElement, label: string, onTap: () => void): HTML
 }
 
 /**
+ * The variant that plays: the picked one, or with AUTO the one the engine level gives (as the
+ * game does: enginefamily.ts variantFor).
+ * @param page the page state
+ * @returns M, X or B
+ */
+function playing(page: Page): string {
+  return page.variant === 'auto' ? variantFor(page.fam as FamilyId, page.level) : page.variant;
+}
+
+/**
  * Starts the audio context on the first tap and loads the picked sounds into a voice.
  * @param page the page state
  */
@@ -142,17 +157,18 @@ async function pickSounds(page: Page): Promise<void> {
   }
   if (page.ctx.state === 'suspended') await page.ctx.resume();
   if (!page.manifest) return;
-  page.status.textContent = 'loading ' + page.fam + ' ' + page.variant + ' ...';
-  const bank = await loadBank(page.ctx, page.manifest, page.fam, page.variant, SOUND_BASE);
+  const which = playing(page);
+  page.status.textContent = 'loading ' + page.fam + ' ' + which + ' ...';
+  const bank = await loadBank(page.ctx, page.manifest, page.fam, which, SOUND_BASE);
   if (page.voice) page.voice.stop();
   page.bank = bank;
   page.voice = createSampleVoice(page.ctx, page.ctx.destination, bank,
-    toneOfCar(page.fam + page.variant, 2));
+    toneOfCar(page.fam + which, 2));
   page.slider.min = String(bank.points[0]);
   page.slider.max = String(bank.points[bank.points.length - 1]);
   page.rpm = Math.max(bank.points[0], Math.min(bank.points[bank.points.length - 1], page.rpm));
   page.slider.value = String(page.rpm);
-  page.status.textContent = page.fam + ' ' + page.variant + ' ready';
+  page.status.textContent = page.fam + ' ' + which + ' ready';
 }
 
 /**
@@ -215,6 +231,36 @@ function addChoice(parent: HTMLElement, title: string, names: [string, string][]
 }
 
 /**
+ * The ENGINE LEVEL slider (1-10): with AUTO the version follows it, as in the game.
+ * @param root the page
+ * @param page the page state
+ * @param reload loads the sounds again
+ */
+function addLevel(root: HTMLElement, page: Page, reload: () => void): void {
+  const text = document.createElement('div');
+  text.style.cssText = 'margin-top:8px;font-size:13px;color:#b3a39b';
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.min = '1';
+  slider.max = '10';
+  slider.value = String(page.level);
+  slider.style.cssText = 'width:100%;min-height:44px;accent-color:#ff7a1a';
+  const show = () => {
+    text.textContent = 'ENGINE LEVEL ' + page.level + ' -> ' + (playing(page) === 'X'
+      ? 'R2 meatier' : playing(page) === 'M' ? 'R2 meaty' : 'R1 sporty') + ' (AUTO)';
+  };
+  slider.addEventListener('input', () => {
+    const before = playing(page);
+    page.level = Number(slider.value);
+    show();
+    if (page.variant === 'auto' && playing(page) !== before) reload();
+  });
+  root.appendChild(text);
+  root.appendChild(slider);
+  show();
+}
+
+/**
  * Mounts the test page over the menu.
  */
 export function mountSoundTest(): void {
@@ -226,7 +272,7 @@ export function mountSoundTest(): void {
   title.textContent = 'SOUND TEST - tap SOUND ON, pick, listen';
   title.style.cssText = 'font:bold 16px monospace;color:#ff7a1a';
   root.appendChild(title);
-  const page: Page = { ctx: null, manifest: null, fam: 'i4', variant: 'M', bank: null,
+  const page: Page = { ctx: null, manifest: null, fam: 'i4', variant: 'auto', level: 4, bank: null,
     voice: null, rpm: 800, throttleTarget: 0, throttle: 0, boost: 0, hasTurbo: false, gear: 1,
     sweepAt: -1, triggers: newTriggers(), backfires: 0, status: document.createElement('div'),
     slider: document.createElement('input'), rpmText: document.createElement('div') };
@@ -236,6 +282,7 @@ export function mountSoundTest(): void {
   makeButton(root, 'SOUND ON', reload);
   addChoice(root, 'FAMILY', FAMILY_NAMES, (value) => { page.fam = value; reload(); });
   addChoice(root, 'VARIANT', VARIANT_NAMES, (value) => { page.variant = value; reload(); });
+  addLevel(root, page, reload);
   page.slider.type = 'range';
   page.slider.style.cssText = 'width:100%;min-height:44px;margin-top:10px;accent-color:#ff7a1a';
   page.slider.addEventListener('input', () => { page.rpm = Number(page.slider.value); });

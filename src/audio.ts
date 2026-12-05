@@ -39,6 +39,7 @@ interface AudioCar {
   groundVF?: number; groundVR?: number;   // the axles' vertical speed over bumps, m/s
   in?: { throttle: number };
   throttleUsed?: number; boost?: number; backfires?: number;   // ?newsound (audionew.ts)
+  levels?: { engine?: number } | null;
   spec: { id: string; redline: number; idleRpm: number; cyl?: number };
   surface?: { id: string };
   t?: { satF?: number; satR?: number; slipSpeedF?: number; slipSpeedR?: number; lockedF?: boolean;

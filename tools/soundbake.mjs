@@ -12,7 +12,7 @@ import { mkdirSync, writeFileSync, statSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { wavBytes, readWav, SAMPLE_RATE } from './lib/dsp.mjs';
 import { FAMILIES, VARIANTS, buildEngineLoop } from './lib/enginebake.mjs';
-import { gearClunk, blowOff, popSet, turboWhoosh } from './lib/oneshots.mjs';
+import { gearGrind, blowOff, popSet, turboWhoosh } from './lib/oneshots.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -21,8 +21,9 @@ const wantSpectro = process.argv.includes('--spectro');
 mkdirSync(outDir + 'engine', { recursive: true });
 if (wantSpectro) mkdirSync(specDir, { recursive: true });
 
-// the whoosh's level at full boost (the round-1 whistle's was 0.32: about 12 dB quieter here)
-const WHOOSH_GAIN = 0.08;
+// the whoosh's level at full boost: about -16 to -18 dB vs the engine (round 2's 0.08 sat at -26 to
+// -29 dB and was not noticed; the round-1 whistle's 0.32 was a tone at -13)
+const WHOOSH_GAIN = 0.28;
 const R1_SHOTS = { gear: [0, 1, 2, 3].map((n) => `gear-${n}.wav`),
   blowoff: [0, 1, 2, 3].map((n) => `blowoff-${n}.wav`),
   pops: [0, 1, 2, 3].map((n) => `pops-${n}.wav`) };
@@ -106,11 +107,12 @@ for (const famId of Object.keys(FAMILIES)) {
 }
 
 // the one-shots: 4 variants each
-const shotMakers = { gear: gearClunk, blowoff: blowOff, pops: popSet };
+const shotMakers = { gear: gearGrind, blowoff: blowOff, pops: popSet };
 for (const [kind, make] of Object.entries(shotMakers)) {
   const made = [];
   for (let variant = 0; variant < 4; variant++) {
-    const sig = make(variant), rel = `r2-${kind}-${variant}.wav`;
+    const sig = make(variant);
+    const rel = `${kind === 'gear' ? 'r3' : 'r2'}-${kind}-${variant}.wav`;
     manifest.shots[kind].push(rel);
     rows.push({ name: rel, rpm: 0, len: sig.length, ...writeSound(rel, sig), ...bandShares(sig) });
     made.push(sig);

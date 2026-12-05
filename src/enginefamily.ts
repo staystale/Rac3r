@@ -36,3 +36,19 @@ export function familyOfCar(carId: string, cyl?: number): FamilyId | null {
 export function litresOfCar(carId: string): number {
   return engineLitresOf(String(carId).split('#')[0]);
 }
+
+// THE MEATIER VERSION STARTS at this ENGINE upgrade level (owner 12-05: a standard inline-4 hatch
+// gets the meaty engine, a tuned one (level 6) the meatier; V8s and vans start meaty and go
+// meatier when upgraded "above 7 or 8" - 8 until the owner says: a one-number change)
+export const MEATIER_FROM_LEVEL: Record<FamilyId, number> = { i4: 6, v8: 8, diesel: 8 };
+
+/**
+ * The baked variant a car's engine level plays: M (R2 meaty) below the family's threshold, X (R2
+ * meatier) from it. No level known: M.
+ * @param family the sound family
+ * @param engineLevel the car's ENGINE level 1-10, or undefined
+ * @returns 'M' or 'X'
+ */
+export function variantFor(family: FamilyId, engineLevel: number | undefined): 'M' | 'X' {
+  return engineLevel !== undefined && engineLevel >= MEATIER_FROM_LEVEL[family] ? 'X' : 'M';
+}

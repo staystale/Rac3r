@@ -667,8 +667,12 @@ high-pitched, whining"): long soft firing pulses (8-12 ms), a fixed strength per
 half-order lump), a long-pipe comb with little feedback, broad low formants (body 120-180 Hz,
 350-500 Hz), a low-pass at 2.5-2.8 kHz on load / 1.2 kHz off, warm asymmetric saturation after
 the formants, a gentle compressor; the turbo is band-passed noise (1 -> 2 kHz by boost), no tone;
-the gear change is two metal impacts (inharmonic damped partials) + a body thunk + teeth ticks,
-the pops are sets of bang + thump + poof + crackle. `tools/soundwhine.mjs` lists the tonal lines. `audiosamples.ts` plays them on any BaseAudioContext: 4 looping sources (the
+the gear change is a 100-180 ms grind of the gear teeth (noise at a sliding 350 -> 170 Hz tooth
+rate) ending in a small metal tick; the pops are sets of bang + thump + poof + crackle.
+ROUND 3: the variant is the car's ENGINE level: `enginefamily.ts` `MEATIER_FROM_LEVEL` (inline-4 6,
+V8 and diesel 8; below that M) via `variantFor`, read from `car.levels.engine` else the stock
+level (`carlevels.ts stockLevels`); `&soundvar=M|X|B` only forces one for listening. The whoosh,
+blow-off and pops stay tied to the car's own boost and backfires (a non-turbo car has no whoosh). `tools/soundwhine.mjs` lists the tonal lines. `audiosamples.ts` plays them on any BaseAudioContext: 4 looping sources (the
 two rpm points around the rpm x the two loads), playbackRate = rpm / pointRpm, equal-power
 crossfades by rpm and throttle; the buffers are made at 22050 Hz (not decoded) so a loop's ends
 meet; a fixed +-3 % detune by a hash of the car id and a low shelf by displacement
