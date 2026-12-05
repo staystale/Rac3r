@@ -8,6 +8,10 @@
 // - AT THE GREEN: the field's speed spread (max - min, m/s), your speed and the pole's, your gap
 //   off your slot, the cars out of place (not at their slot's rank along the track), the time;
 // - AFTER: bumps in the first AFTER_S s, your place then (1 = leading).
+// ?rollgrid adds: the pole's real crossing of the line vs game.start.tGreen (poleCross / tGreenSet),
+// the gantry's reds (START_LIGHTS) as [reds, game.start.t], and THE RELEASE: every car's speed change
+// over the first 0.5 s after the green (dvMin / dvMax: a drop is a lurch), the most wheelSpin then,
+// and the gear and revs at the green (gears, rpmMin / rpmMax).
 // After the green your car is on ?autopilot (the AI drives it).
 // [LEVEL=stock-car] [CAR=saloon-rwd] [CAR_LEVELS=engine=10,body=3 | stock] [AI=11] [SEED=1]
 // [AFTER_S=10] [TRAFFIC=0] [CHECK_PORT] [RAC3R_QUERY]   (LEVEL=highway: by the road frames)
@@ -22,6 +26,33 @@ const LEVELS = (process.env.CAR_LEVELS || 'stock') === 'stock' ? null : Object.f
   process.env.CAR_LEVELS.split(',').map((pair) => pair.split('=')).map(([key, value]) => [key,
     Number(value)]));
 const SKIP = '&skip=world,ground,car&autopilot=1' + extraQuery();
+
+/** Page side: the release - speed change per car over the first 0.5 s after the green. */
+function releaseWatch(log, game, cars, green, speedOf) {
+  if (!green) return;
+  if (!log.rel) {
+    log.rel = cars.map((one) => ({ v0: speedOf(one.car) }));
+    log.tGreenSet = game.start.tGreen;
+    log.tGreenReal = game.start.t;
+    log.gears = cars.map((one) => one.car.gear).join('');
+    const revs = cars.map((one) => one.car.rpm);
+    log.rpmMin = Math.min(...revs);
+    log.rpmMax = Math.max(...revs);
+    log.dvMin = 0;
+    log.dvMax = 0;
+    log.spinMax = 0;
+  }
+  if (game.start.t - log.tGreenReal > 0.5) return;
+  cars.forEach((one, i) => {
+    const dv = speedOf(one.car) - log.rel[i].v0;
+    log.dvMin = Math.min(log.dvMin, dv);
+    log.dvMax = Math.max(log.dvMax, dv);
+    if ((one.car.wheelSpin || 0) > log.spinMax) {
+      log.spinMax = one.car.wheelSpin;
+      log.spinWho = `slot${one.slot}:${String(one.car.spec.id).split('#')[0]}:thr${(one.car.throttleUsed ?? -1).toFixed(2)}:gear${one.car.gear}:t+${(game.start.t - log.tGreenReal).toFixed(2)}`;
+    }
+  });
+}
 
 /** Page side: one frame. */
 function tickRoll() {
@@ -41,6 +72,15 @@ function tickRoll() {
   };
   const speedOf = (car) => Math.hypot(car.vx, car.vy);
   const green = game.start.green || game.start.t >= game.start.tGreen;
+  if (!log.hw && log.prevPoleD != null && log.prevPoleD > total - 60 && poleD < 60
+    && log.poleCross == null) log.poleCross = game.start.t;
+  log.prevPoleD = poleD;
+  if (log.lights.reds !== log.lastReds || log.lights.green !== log.lastGreen) {
+    log.lightLog.push([log.lights.reds, log.lights.green ? 1 : 0, +game.start.t.toFixed(3)]);
+    log.lastReds = log.lights.reds;
+    log.lastGreen = log.lights.green;
+  }
+  releaseWatch(log, game, cars, green, speedOf);
   // bumps (a racer hit with another racer within 6 m; with a traffic car within 6 m, apart)
   const traffic = game.traffic && game.traffic.cars ? game.traffic.cars : [];
   for (const one of cars) {
@@ -121,20 +161,22 @@ try {
   await page.evaluate(async (afterS) => {
     const world = await import('/src/world/state.ts'), wall = await import('/src/world/tyrewall.ts');
     const gridlen = await import('/src/game/gridlen.ts'), grid = await import('/src/game/grid.ts');
+    const lamps = await import('/src/world/startlights.ts');
     const state = await import('/src/game/state.ts'), shared = state.shared;
     const hwRace = world.LEVEL.endless ? await import('/src/highwayrace.ts') : null;
-    window.__rs = { t: 0, sub: world.LEVEL.subtrack, query: wall.querySubtrack, hw: !!hwRace,
+    window.__rs = { lights: lamps.START_LIGHTS, lightLog: [], lastReds: -1, lastGreen: null,
+      poleCross: null, prevPoleD: null, t: 0, sub: world.LEVEL.subtrack, query: wall.querySubtrack, hw: !!hwRace,
       backM: hwRace ? (slot) => hwRace.hwSlot(state.hwLevel(), slot).backM : gridlen.slotBackM,
       step: grid.GRID_STEP, mySlot: shared.gridSlot || 0,
       hits: new Map(), bumpsBefore: 0, bumpsAfter: 0, trafficBefore: 0, trafficAfter: 0, myOff: 0, myOver: -Infinity, fieldOff: 0,
       tGreen: null, placeAfter: null, done: false, afterS };
   }, AFTER_S);
-  await page.evaluate(`window.__rsTick = ${tickRoll.toString()};`);
+  await page.evaluate(`window.__rsTick = ${tickRoll.toString()}; window.releaseWatch = ${releaseWatch.toString()};`);
   for (let chunk = 0; chunk < 40; chunk++) {
     if (await page.evaluate(stepRoll, 600)) break;
   }
   const out = await page.evaluate(() => ({ ...window.__rs, sub: undefined, query: undefined,
-    backM: undefined, hits: undefined, rankGreen: undefined, cars: window.__game.ai.length + 1,
+    backM: undefined, hits: undefined, rankGreen: undefined, lights: undefined, rel: undefined, cars: window.__game.ai.length + 1,
     mods: { ...window.__game.car.mods } }));
   const fix = (value, places = 2) => (Number.isFinite(value) ? +value.toFixed(places) : value);
   console.log('RESULT ' + JSON.stringify({ level: LEVEL_ID, car: CAR, levels: process.env
@@ -146,6 +188,10 @@ try {
   bumpsBefore: out.bumpsBefore, bumpsAfter: out.bumpsAfter, placeAfter: out.placeAfter,
   fieldOffGreen: fix(out.fieldOffGreen), heldAfter: out.heldAfter, cars: out.cars,
   trafficBefore: out.trafficBefore, trafficAfter: out.trafficAfter,
+  tGreenSet: fix(out.tGreenSet, 3), tGreenReal: fix(out.tGreenReal, 3),
+  poleCross: fix(out.poleCross, 3), dvMin: fix(out.dvMin), dvMax: fix(out.dvMax),
+  spinMax: fix(out.spinMax), spinWho: out.spinWho, gears: out.gears, rpmMin: fix(out.rpmMin, 0),
+  rpmMax: fix(out.rpmMax, 0), lights: JSON.stringify(out.lightLog),
   errors: errors.slice(0, 2).join(' | ') || 'none' }));
 } finally {
   await browser.close();

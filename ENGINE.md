@@ -1384,6 +1384,27 @@ the pole car crosses a line 260 m up the road from its grid place (`game.start.l
 circuit's at its line, not at HW_GREEN; the grid's clear road (`hwGridSpan`, traffic parked
 off it at the launch) runs 150 m past that line. `tools/scratch/_rollspeed.mjs`.
 
+?rollgrid (circuits' rolling starts; `game/rollgrid.ts`, `ai/formation.ts placeInFormation`): the
+grid is CARRIED AS ONE. `armStart` sets a formation MARKER on the start (`game.start.markerS0`,
+`markerPace`, `markerAccel`): the pole's grid distance, ROLL_ACCEL 2.5 m/s2 up to ROLL_PACE 16 m/s
+(`markerAt(start, t)`, pure) and the green's time is known from then: the time the marker covers the
+distance on to the lap's line (`markerTimeTo`) - `tGreen` and `tGreen0` are set there (`stepRollingGreen`
+is not used), so the standing start's lights run (`hud/overlays.ts`: a rolling start with a finite
+`tGreen` shows ROLLING START, then the reds 3-2-1 and GO!; the gantry as ever, `stepStartLights`).
+Each physics step `placeField` (called first in `loop.ts stepWorld`) PLACES every car, yours too, at
+marker - `slotBackM(slot)`, column `gridColumn(slot)` (`trackPose`: onTrack's pose blended between the
+centreline points, which snaps in 1.5 m jumps), heading along the road, speed along it, yaw 0,
+steering 0, wheels cleared (`wU` undefined: the first real step sets them rolling), gear and revs by
+`gearFor`, the springs on the ground (`groundInit` false: `applyGround` puts them on it); it sets
+`game.start.placed`, and `stepCarPhysics` / `stepAIPhysics` then skip `step()` for the car (the
+world clock, walls, ground, trailer and contacts still run; no tyre heat, wear or fuel is used). On the
+step the green comes (marker time at the END of the step >= tGreen) nothing is placed: every car
+steps freely on the SAME step (`greenrelease.ts heldAtGreen` returns the field's hold: no per-driver
+reaction), your input counts from that step (`sim.ts gridHeldInput`; with ?autopilot too). Not carried:
+a split start, a start line, a rally stage, a spawn off the lap, the highway (stage 2).
+`tools/scratch/_rollspeed.mjs` (gaps, speeds, the green's time vs the pole's crossing, the release's
+speed change, wheelspin, gear and revs), `_rollgridshots.mjs` (the countdown and the grid).
+
 LAP LENGTHS AS DATA (the default since 11-14): the menu's track cards show each level's lap from
 `world/levels/laplengths.ts` (`category.ts menuLapOf`), written by `tools/laplengths.mjs` with
 `lapOf`, which traces a venue's whole road; without it a list's open traced every venue in it
