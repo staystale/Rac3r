@@ -6,8 +6,8 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 
 ## Where we are (12-05 afternoon)
 
-- Served round293 (foreman/round293 = 1931941b; CI running). On the link: nodrips, pitafterline,
-  rollgrid (circuits; stage 2 highway = Worker A running, a967361383880bff0), aipuffs, fadesteps.
+- Served round294 (foreman/round294 = cccca751; CI running). On the link: nodrips, pitafterline,
+  rollgrid (circuits + highway flying start, both stages done), aipuffs, fadesteps. Workers A, B idle.
   Defaults 12-05: liftfirst (no Moanaco fix, owner: seed noise is fine), testreset.
 - Owner 12-05: every car released on the same instant on all starts; ROLLING START under the reds;
   close Signal / DuckDuckGo / Copilot / Teams on the laptop for memory when needed.
