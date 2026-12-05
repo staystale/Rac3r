@@ -927,7 +927,14 @@ but purple). Spilled by a cracked sump (`engineheat.ts`), a big hit or a rollove
 (`damage.ts` -> `crashOil` / `rollOil`); soaked up by loose ground; never dries. A pass
 through it may spread it a cell the way the wheel went (`wear.ts stepWear` notes each wheel's
 motion); oil beside water runs into it 50:50 a second (`stepOil`); each spread a generation
-weaker (`cell.oilGen`).
+weaker (`cell.oilGen`). `?crashspill` (FIX.crashspill, owner 12-05): a hit's oil drops are
+`min(8, amt x 8)` x (0.5 .. 1 by `damage.ts engineShare`: the share of the hit on the engine's end,
+front for a front engine, rear for a mid / rear one, `leakplaces.ts sumpAt`) x (0.5 .. 1 rolled), at
+least 1, spread over `2 m x sqrt(count / 4)` (`oil.ts spillPatch`); the chance roll is unchanged; a
+rollover impact 1-3 drops. A radiator crack (`engineheat.ts crackOnHit -> waterBurst`) puts
+`ceil(8 x crack size x (0.5 .. 1))` cells of the car's OWN radiator water on the ground at once,
+taken from `engWater` (never more than is left), within `1.5 m x sqrt(count / 4)` of the radiator
+(`leakPoint` / `radiatorAt`, `wetCellAt`); no new look, no particles. Off: the old calls exactly.
 DEBRIS: `world/debris.ts`. A corner's hit of 0.3+ may knock off a
 part (`damage.ts hardHitCorners -> crashDebris`): a bumper (end-on, one an end), a wing or a door
 panel, queued on the car (`partSpawn`) and thrown by `game/sim.ts throwParts` into the loose
