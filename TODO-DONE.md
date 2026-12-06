@@ -17,6 +17,28 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## DONE 12-06, SMOKE TRAILS (?aipuffs passed, the default; ?fadesteps dropped)
+
+- [x] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (?aipuffs PASSED 12-06, the default, its switch deleted; ?fadesteps DROPPED 12-06 (owner: drop it - not measurably better), its switch deleted; owner 12-02: "they still seem to glitch and
+  pop out or reset sometimes ... needs another pass ... careful looking at and logical
+  suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);
+  LEAD SUSPECT: NEXT 2's drips fill the same pool (up to ~150 drops a second a leak, every AI with a
+  leak too). Do NEXT 2 first, then MEASURE at MAX CAPACITY: a full AI field on gravel / sand / dirt,
+  COLD weather (more visible exhaust), damage and leaks, tyre smoke; at the screen sizes we cater for
+  (844x390, 390x844, and the PC / desktop size we support); count puffs dropped early per kind.
+  Also check: trails restarting on a RESET, a surface change cutting a trail, puffs dropped off
+  screen then seen again. Report causes and a fix plan first.
+  DIAGNOSED 12-05 (Worker B, tools/scratch/_trailpop.mjs): with 20 AI the puff pool sits at its cap,
+  mostly AI engine puffs from cars over 90 m away (90-93 %), thrown with no AI mark so makeRoom's
+  "AI first" step missed them; the fade was 4 steps (last 0.125 alpha). BUILT 12-05 ?aipuffs (AI
+  engine puffs only near the view +60 m, marked AI) and ?fadesteps (8 steps); measured result:
+  60 s, Knobhill, 20 AI, cold: your smoke only (realistic) pool peaks 1539/894 -> 1176/691, thrown
+  75241 -> 27387, 0 early drops either way; drips on, your smoke only: early drops 25661 -> 1273 (0 on
+  screen); worst case (all 21 cars smoking) makeRoom calls 54148 -> 22692, thrown 118275 -> 49224;
+  YOUR puffs let go early: 0 in every run. NOT 0: AI puffs on screen in the 844x390 and 1280x720
+  worst cases (562 -> 707, 916 -> 941: AI tyre smoke and dust inside AI_DUST_M fill the pool; the
+  least-life-left pick for them was tried and was not better). renderhash SAME with both switches off.
+
 ## PASSED 12-06, CAR BATCH 6 (owner: "All the cars are approved"; the default, its 20 switches deleted)
 
 - [x] CAR BATCH 6, ROAD CARS FOR THE THIN CLASSES - BUILT 12-06 (OWNER 12-06: names OK; GT-R stays Supercar; Showgun stays SUV; FH/Enviro limiters stay, off at the first engine upgrade as built; R8/GT-R/Supra/Atom pace gaps: "look and fix" (worker); dump valve + turbo recordings: none fit, look on other free sites. owner: "more appropriate vehicles that we need to fill in our classes"; each behind its own switch, src/newcars7.ts, render/newcarlooks7.ts; names PROPOSED, owner to approve; specs re-sourced from live pages (URLs in each row; EST marked), the UK counts only partly sourced - Mondeo, 406, Logan, Juke are EST). MEASURED alone (tools/carstats.mjs, top km/h / 0-100 s, real in brackets): ?cavaleer Vaxhaul Cavaleer GSi 218 / 8.4 (217 / 8.5), Saloon 2.0 L; ?mondayo Fjord Mondayo 2.0 203 / 9.5 (203 / 9.6-10.1), Saloon 2.0 L; ?emarrtoo Toyoter Em-Arr-Too 1.6 204 / 8.9 (200 / 8.1), Sports 1.5-1.6 L; ?atomm Aerial Atomm 3 248 / 3.5 (240 / 3.4; pace fixed 12-06: shiftTime 0.12 EST), Lightweight; ?fh460 Volvoh FH 460 90 limited (90), Truck; ?v850 Volvoh 850 T-5 Arr Estate 241 / 6.7 (245 / 6.9), Estate over 2.0 L, turbo; ?p406 Pugoat 406 Estate 2.0 194 / 10.3 (203 / 10.9), Estate 2.0 L; ?loggan Darcia Loggan MCV 1.6 157 / 13.5 (163 / 14.3), Estate 1.5-1.6 L; ?jook Nissun Jook 1.6 178 / 10.9 (170 / 11.5), SUV 1.5-1.6 L, in the traffic (70,000 EST); ?envyro Alexandar Dennys Envyro 400 100 limited, Bus, in the traffic off the Routemonster (0.05 of its 0.07).

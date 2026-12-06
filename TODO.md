@@ -10,25 +10,6 @@ The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 
 - [ ] ROAD SOUNDS (REAL RECORDINGS) - BUILT 12-06 as ?roadsfx (owner picks rec2 / rec3): tyre squeal crossfaded by slide kind (skid-1 corner, -3 brake, -6 slide, -5 spin; hard surfaces only), gravel / grass loops, tarmac roll (roll-1), rain light / heavy by WEATHER.rain (WORLD group), thumps per hit and per kerb stripe (2.0 m); src/audioroad.ts, tools/lib/roadfx.mjs; measured by tools/roadsfxcheck.mjs, coverage tools/roadsurfaces.mjs, demos tools/roadsfxdemo.mjs. Awaits the owner's listen + phone test; then pass the switch and delete the old noise voices.
-- [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (?aipuffs PASSED 12-06, the default, its switch deleted; ?fadesteps: owner to decide keep or drop; owner 12-02: "they still seem to glitch and
-  pop out or reset sometimes ... needs another pass ... careful looking at and logical
-  suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);
-  LEAD SUSPECT: NEXT 2's drips fill the same pool (up to ~150 drops a second a leak, every AI with a
-  leak too). Do NEXT 2 first, then MEASURE at MAX CAPACITY: a full AI field on gravel / sand / dirt,
-  COLD weather (more visible exhaust), damage and leaks, tyre smoke; at the screen sizes we cater for
-  (844x390, 390x844, and the PC / desktop size we support); count puffs dropped early per kind.
-  Also check: trails restarting on a RESET, a surface change cutting a trail, puffs dropped off
-  screen then seen again. Report causes and a fix plan first.
-  DIAGNOSED 12-05 (Worker B, tools/scratch/_trailpop.mjs): with 20 AI the puff pool sits at its cap,
-  mostly AI engine puffs from cars over 90 m away (90-93 %), thrown with no AI mark so makeRoom's
-  "AI first" step missed them; the fade was 4 steps (last 0.125 alpha). BUILT 12-05 ?aipuffs (AI
-  engine puffs only near the view +60 m, marked AI) and ?fadesteps (8 steps); measured result:
-  60 s, Knobhill, 20 AI, cold: your smoke only (realistic) pool peaks 1539/894 -> 1176/691, thrown
-  75241 -> 27387, 0 early drops either way; drips on, your smoke only: early drops 25661 -> 1273 (0 on
-  screen); worst case (all 21 cars smoking) makeRoom calls 54148 -> 22692, thrown 118275 -> 49224;
-  YOUR puffs let go early: 0 in every run. NOT 0: AI puffs on screen in the 844x390 and 1280x720
-  worst cases (562 -> 707, 916 -> 941: AI tyre smoke and dust inside AI_DUST_M fill the pool; the
-  least-life-left pick for them was tried and was not better). renderhash SAME with both switches off.
 
 The 11-11 round (14 entries, 11 switches) passed 11-12, and the performance round (carcache,
 carcull, the texture warm-up) and the stadium crossovers passed 11-12 ("mostly pass"), their

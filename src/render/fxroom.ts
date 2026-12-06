@@ -4,7 +4,6 @@
 // puffs short (360 on your screen), and filled the 400 crash chips (2730 cut short, 97 by you).
 // The pools grow (render/particles.ts: puffs 1600, chips 1200); the puffs are drawn for less, and
 // a full chip pool lets go of the chip farthest from the camera - faded out if you can see it.
-import { FIX } from '../core/fixes.ts';
 import { fxRandom } from './shared.ts';
 import { airMove, windNow } from './airflow.ts';
 import type { Chip, Puff } from './types.ts';
@@ -13,9 +12,8 @@ import type { ParticleCtx } from './particles.ts';
 // chips a full pool may hold over its size while the ones making room fade, and how
 // long that fade is, s (a chip on the screen fades out, never pops)
 const CHIP_SPARE = 200, CHIP_OUT_S = 1;
-// the pixel style fades a puff in steps; 8 (?fadesteps) so the last step, 1/16 of the puff's
-// alpha, is too faint to see vanish
-const PUFF_FADE_STEPS = FIX.fadesteps ? 8 : 4;
+// the pixel style fades a puff in 4 steps
+const PUFF_FADE_STEPS = 4;
 
 /**
  * Make room in a full chip pool: the chip farthest from the camera (the oldest may lie right by

@@ -93,7 +93,4 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
-  // ?fadesteps: the puff fade in 8 steps in place of 4, so the last step is too faint to see
-  // vanish (render/fxroom.ts PUFF_FADE_STEPS)
-  fadesteps: atLoad('fadesteps'),
 };

@@ -51,14 +51,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'or overlapping.',
   },
   {
-    id: 'fadesteps',
-    added: '2026-12-05',
-    name: 'Smoke puffs fade out smoothly at the end, no pop',
-    where: 'Test link + &fadesteps=1: anywhere with smoke (spin the tyres, a damaged engine)',
-    try: 'Puffs fade out smoothly at the end.',
-    wrong: 'A puff popping out, or the smoke looking less like the pixel style than before.',
-  },
-  {
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',
