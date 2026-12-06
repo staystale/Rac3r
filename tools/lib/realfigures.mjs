@@ -226,4 +226,7 @@ export const REAL_FIGURES = {
     note: 'Ariel / en.wikipedia (recalled; top 145-150 mph, midpoint); 0-100 from 0-60 mph ~3.4 s' },
   'volvoh-fh460': { real: 'Volvo FH 460 4x2 tractor (D13K460, I-Shift 12-speed)', topKph: 90,
     zeroTo100: null, note: 'the EU lorry limiter (90 km/h); no 0-100' },
+  'volvoh-850t5r': { real: 'Volvo 850 T-5R estate 240 PS (1995, 5MT, FWD)', topKph: 245,
+    zeroTo100: 7.0,
+    note: 'Volvo / en.wikipedia (recalled; the saloon 250 / 6.7); no baked sound family (five)' },
 };

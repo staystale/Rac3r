@@ -180,6 +180,31 @@ function paintFh(spr: SpriteCtx): void {
 }
 
 
+/**
+ * VOLVOH 850 T-5 ARR ESTATE (Volvo 850 T-5R wagon): the square estate - the roof running on to
+ * the upright tailgate, the glass wrapping the tail's corners, the flat bonnet to the wide
+ * grille with its diagonal bar, the broad tail lamps down the pillars, the roof rails (the
+ * second colour).
+ * @param spr the painting context
+ */
+function paintV850(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * saloonPlan(x / (len - 1), 0.12, 0.03));
+  hatchCabin(spr, { rear: 0.03, roofFrom: 0.1, roofTo: 0.6, screenTo: 0.7, half: 0.74 },
+    spr.roofShade);
+  // the roof rails, the tailgate's shut line, the bonnet's centre crease
+  for (const y of [mid - 6, mid + 6]) block(along(0.12), y, along(0.46), 1, trim);
+  block(along(0.07), 3, 1, wid - 6, INK);
+  block(along(0.72), mid, along(0.18), 1, SHADE_SOFT);
+  // the grille with its diagonal bar, the lamps
+  block(len - 2, mid - 5, 2, 11, MESH);
+  block(len - 1, mid - 3, 1, 7, CHR);
+  for (const y of [1, wid - 6]) block(len - 5, y, 4, 5, HEAD);
+  // the tail lamps down the pillars
+  for (const y of [0, wid - 3]) block(0, y, 2, 3, TAIL);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
@@ -187,4 +212,5 @@ export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['toyoter-emarrtoo', { paint: paintEmarrtoo, bare: true }],
   ['aerial-atomm', { paint: paintAtomm, bare: true }],
   ['volvoh-fh460', { paint: paintFh, bare: true }],
+  ['volvoh-850t5r', { paint: paintV850, bare: true }],
 ];

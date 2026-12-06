@@ -77,6 +77,7 @@ const SIDE_AIR: Record<string, number> = {
   'toyoter-emarrtoo': 0.45,
   'aerial-atomm': 0.25,
   'volvoh-fh460': 1,
+  'volvoh-850t5r': 0.7,
 };
 
 interface WakeCar {

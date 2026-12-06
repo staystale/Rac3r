@@ -64,7 +64,8 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['wrz-awd', 'lanced-evo6', 'tesla-m3'] },
   { family: 'road', type: 'Estate', band: B15_16, cars: ['octayevia-mk3'] },
   { family: 'road', type: 'Estate', band: B20, cars: ['ordi-a4'] },
-  { family: 'road', type: 'Estate', band: OVER_20, cars: ['estate-4x4'] },
+  { family: 'road', type: 'Estate', band: OVER_20,
+    cars: ['estate-4x4', ...whileOn(FIX.v850, 'volvoh-850t5r')] },
   // the kei roadsters (car batch 5)
   { family: 'road', type: 'Sports', band: UP_TO_12,
     cars: ['suzooki-capuchino', 'honder-beet',

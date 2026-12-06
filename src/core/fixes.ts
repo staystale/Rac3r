@@ -113,4 +113,5 @@ export const FIX = {
   emarrtoo: atLoad('emarrtoo'),
   atomm: atLoad('atomm'),
   fh460: atLoad('fh460'),
+  v850: atLoad('v850'),
 };

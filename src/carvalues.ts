@@ -115,6 +115,7 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'toyoter-emarrtoo': { used: 3500 },
   'aerial-atomm': { used: 28000, parts: 'dear' },
   'volvoh-fh460': { used: 30000, parts: 'dear' },
+  'volvoh-850t5r': { used: 4500 },
 };
 
 /** the rally / RX cars as their road cars (roadversions.ts). */

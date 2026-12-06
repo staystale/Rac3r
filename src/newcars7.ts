@@ -149,6 +149,33 @@ const FH460: RosterRow = {
 };
 
 
+// Volvo 850 T-5R estate (1995; Volvo's brochure, en.wikipedia "Volvo 850", period tests -
+// RECALLED published figures, not re-fetched on 12-06): the B5234T5 2,319 cc five-cylinder turbo
+// across the front, 177 kW (240 PS) at 5,200, 330 Nm; FWD, five-speed manual (the M56; the
+// UK car had it - the US car was automatic only); ~1,520 kg (the estate; the saloon ~1,470);
+// 4,710 x 1,760, wheelbase 2,660, tracks ~1,500; 225/45 R17; Cd 0.32; ABS and TRACS; ~245 km/h
+// (the saloon's 250; 0-100 6.7 saloon). EST: the torque's band (2,400-4,800), the 5,900 limit
+// (the peak's rpm / 0.88), the ratios and final drive (set to ~245 km/h near the peak), the
+// frontal area 2.15 m^2, the 61 / 39 split, the springs. Five cylinders: no baked engine sound
+// family (the sounds' i4 / v8 / diesel only), so it keeps today's live voice.
+const V850: RosterRow = {
+  id: 'volvoh-850t5r', name: 'Volvoh 850 T-5 Arr Estate', kind: 'v850', cls: 'road',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.55, rideH: 0.14, cyl: 5,
+  aids: { abs: true, tcs: true },
+  mass: 1520, lf: 1.037, lr: 1.623, len: 4.71, wid: 1.76, trackWidth: 1.5,
+  tyreWidth: 0.225, wheelR: tyreR(225, 45, 17),
+  drive: 1.0, brakeBiasF: 0.68, caF: 105000, caR: 92000, mu: 1.1,
+  curve: realCurve({ idle: 800, low: 0.6, nm: 330, nmFrom: 2400, nmTo: 4800,
+    kw: 177, kwAt: 5200, redline: 5900 }),
+  redline: 5900, upshiftRpm: 5600, downshiftRpm: 2600, idleRpm: 800,
+  gears: [3.38, 1.88, 1.27, 0.94, 0.74], finalDrive: 3.55, dragC: dragOf(0.32, 2.15),
+  susF: 1.5, susZ: 0.4,
+  // Black Stone, the dark grey trim (the second colour)
+  paint: '#16181d', trim: '#2a2d34', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
 interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
 
@@ -159,6 +186,7 @@ const BATCH6: Batch6Car[] = [
   { row: EMARRTOO, isOn: FIX.emarrtoo, licensed: 700, from: 'hatch-rwd' },
   { row: ATOMM, isOn: FIX.atomm, licensed: 350, from: 'hatch-rwd' },
   { row: FH460, isOn: FIX.fh460, licensed: 0, from: 'none' },
+  { row: V850, isOn: FIX.v850, licensed: 250, from: 'estate-4x4' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */

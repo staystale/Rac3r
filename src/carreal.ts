@@ -184,6 +184,7 @@ const REAL_SIZE: Record<string, RealSize> = {
   'toyoter-emarrtoo': { len: 3.955, wid: 1.665, lf: 1.322, lr: 0.998, trackWidth: 1.445 },
   'aerial-atomm': { len: 3.41, wid: 1.83, lf: 1.334, lr: 0.966, trackWidth: 1.55 },
   'volvoh-fh460': { len: 6.0, wid: 2.5, lf: 1.33, lr: 2.47, trackWidth: 2.05 },
+  'volvoh-850t5r': { len: 4.71, wid: 1.76, lf: 1.037, lr: 1.623, trackWidth: 1.5 },
 };
 
 /**
