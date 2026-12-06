@@ -24,14 +24,16 @@ try {
   const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
   const errs = [];
   page.on('pageerror', (err) => errs.push(err.message));
-  await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1', 'window.__soundDemo');
+  await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1' + (process.env.NOLAYERS ? '' : '&crashlayers=1'), 'window.__soundDemo');
   // ROUND 9: the crash sounds as the game plays them (audiocrash.ts): a light tap, a medium and a
   // heavy hit, a tyre wall, a car crashing near and far, a slide along a wall, a rub against
   // another car, a lamppost tap; one scale (peak 0.9), so the levels inside compare as they are
   // (SOUNDEMO=tyre: the tyre thuds instead, into tools/scratch/out/tyre-ingame.wav)
   const which = process.env.SOUNDEMO || 'crash';
   const DEMOS = { crash: ['__crashDemo', 'crash-r6-ingame.wav'], tyre: ['__tyreDemo',
-    'tyre-ingame.wav'], parts: ['__partsDemo', 'parts-ingame.wav'], bits: ['__bitsDemo', 'crash-bits.wav'] };
+    'tyre-ingame.wav'], parts: ['__partsDemo', 'parts-ingame.wav'], bits: ['__bitsDemo', 'crash-bits.wav'],
+    // (SOUNDEMO=layers: the crash layers by material, needs ?crashlayers=1 - added below)
+    layers: ['__layersDemo', 'crashlayers-ingame.wav'] };
   const jobs = [[DEMOS[which][0], 'demo', 'demo', DEMOS[which][1]]];
   for (const [, , , name] of jobs) {
     const samples = await page.evaluate((fn) => window[fn](), DEMOS[which][0]);

@@ -17,7 +17,7 @@ import { getCell, wearDirty, WEAR_CELL } from "./wear.ts";
 import { PASS } from "./pass.ts";
 import { DEBRIS } from "../cones/coneConsts.ts";
 import { takeFenceShreds } from "./armcodent.ts";
-import { notePart } from '../crashqueue.ts';
+import { notePart, noteLayer } from '../crashqueue.ts';
 import { deckShiftOf } from "./deckwear.ts";
 import type { WearCell } from "./types.ts";
 import { halfTrackAt } from './wheels.ts';
@@ -489,6 +489,9 @@ function windowOut(car: DebrisCar, corner: number, add: number, rnd: () => numbe
   if (rnd() >= Math.min(1, GLASS_P_MIN + (add - GLASS_HIT) / GLASS_SPAN)) return;
   car.glassOut = (car.glassOut || 0) | bit;
   shatterGlass(car, corner, rnd);
+  // (?crashlayers: the glass of the window breaking, by the size of the hit that broke it)
+  noteLayer({ at: car as unknown as { x: number; y: number }, material: 'glass',
+    size: 3 + 11 * Math.min(1, (add - GLASS_HIT) / GLASS_SPAN) });
 }
 
 /**

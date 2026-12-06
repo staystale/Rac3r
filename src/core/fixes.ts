@@ -99,4 +99,9 @@ export const FIX = {
   // ?tyreliquid (owner 12-06): real recordings for a tyre bursting, a puncture, a slow puncture,
   // oil spilling in a crash, a radiator bursting and the leaks that follow (audioliquid.ts)
   tyreliquid: atLoad('tyreliquid'),
+  // ?crashlayers (owner 12-06): a crash also plays the OBJECT's own sound by its material (a lamp
+  // post, a car, a tree, a rail, a smashing pallet), the glass of a window breaking and the roll's
+  // crunch
+  // (crashmaterials.ts, audiocrash.ts)
+  crashlayers: atLoad('crashlayers'),
 };

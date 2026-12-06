@@ -25,6 +25,8 @@ export interface SoundManifest {
   tyreliquid?: Record<string, string>;
   // the crash sounds by key (crashtable.ts): light, medium, heavy and the tyre barrier
   crash: Record<string, string>;
+  // ?crashlayers (tools/lib/crashlayersfx.mjs): the object's layers' recordings by key
+  layers?: Record<string, string>;
   // the bits-falling candidates by key: the file and its grains [start s, length s]
   bits: Record<string, { file: string; grains: number[][] }>;
 }

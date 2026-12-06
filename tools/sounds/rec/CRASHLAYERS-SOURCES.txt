@@ -1,5 +1,6 @@
-Real recordings for the next crash layers (impact transients by what was hit, glass, rollover crunch, wood). The
-freesound site's public preview mp3s, downloaded 2026-12-06 (no account). NOT wired into the game. Credits: CREDITS.md.
+Real recordings for the crash layers (?crashlayers): the object's impact sound by material, glass, the rollover crunch and wood.
+The freesound site's public preview mp3s, downloaded 2026-12-06 (no account). Cut/levelled WAVs: layer-*.wav (the baked ones; keys in
+tools/lib/crashlayersfx.mjs). The rail layer is cut from our own scrape recording (tools/railcuts.mjs). Credits: CREDITS.md.
 
 cl-wood-1258.mp3  hit_on_wood2.wav - Anton (freesound.org)  CC BY 4.0
                   https://freesound.org/people/Anton/sounds/1258/
@@ -7,49 +8,15 @@ cl-woodsmash-31625.mp3  heavy_crate_smash.wav - Srehpog (freesound.org)  CC BY 3
                   https://freesound.org/people/Srehpog/sounds/31625/
 cl-pole-178594.mp3  Hitting a lamp post - jorickhoofd (freesound.org)  CC BY 4.0
                   https://freesound.org/people/jorickhoofd/sounds/178594/
-cl-wood-183453.mp3  Wood Crack 1 - utsuru (freesound.org)  CC0 1.0
-                  https://freesound.org/people/utsuru/sounds/183453/
-cl-woodsmash-241601.mp3  Smashing a Wooden Container - Kreastricon62 (freesound.org)  CC0 1.0
-                  https://freesound.org/people/Kreastricon62/sounds/241601/
 cl-pole-336000.mp3  Metal Pole Hit - Ev-Dawg (freesound.org)  CC0 1.0
                   https://freesound.org/people/Ev-Dawg/sounds/336000/
-cl-wood-352203.mp3  Snapping, Wooden Fence, S.wav - InspectorJ (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/InspectorJ/sounds/352203/
-cl-rail-364686.mp3  Metal Rail Strike - alegemaate (freesound.org)  CC0 1.0
-                  https://freesound.org/people/alegemaate/sounds/364686/
-cl-roll-438341.mp3  G26-22-Low rumble and Crash.wav - craigsmith (freesound.org)  CC0 1.0
-                  https://freesound.org/people/craigsmith/sounds/438341/
 cl-woodsmash-500902.mp3  Wood Crate Destory 1 - Bertsz (freesound.org)  CC0 1.0
                   https://freesound.org/people/Bertsz/sounds/500902/
 cl-wood-501302.mp3  Cracking wood - JappeHallunken (freesound.org)  CC0 1.0
                   https://freesound.org/people/JappeHallunken/sounds/501302/
-cl-concrete-529557.mp3  Impact_HitWall.wav - DrMrSir (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/DrMrSir/sounds/529557/
-cl-pole-531378.mp3  Hitting metal pole - colorsCrimsonTears (freesound.org)  CC0 1.0
-                  https://freesound.org/people/colorsCrimsonTears/sounds/531378/
-cl-woodsmash-562189.mp3  snd_box_smash.wav - gristi (freesound.org)  CC0 1.0
-                  https://freesound.org/people/gristi/sounds/562189/
-cl-glass-587928.mp3  BROKEN CAR WINDOW.wav - thecommondanger (freesound.org)  CC0 1.0
-                  https://freesound.org/people/thecommondanger/sounds/587928/
-cl-pole-667282.mp3  Metal Pole Hit - alegemaate (freesound.org)  CC0 1.0
-                  https://freesound.org/people/alegemaate/sounds/667282/
-cl-concrete-669719.mp3  heavy thumps on stone.wav - vestibule-door (freesound.org)  CC0 1.0
-                  https://freesound.org/people/vestibule-door/sounds/669719/
 cl-roll-675260.mp3  S30-07 Jeep pushed over incline; rolling crash.wav - craigsmith (freesound.org)  CC0 1.0
                   https://freesound.org/people/craigsmith/sounds/675260/
-cl-carcrunch-675475.mp3  S36-09 Metal foley for car crash; much crunching.wav - craigsmith (freesound.org)  CC0 1.0
-                  https://freesound.org/people/craigsmith/sounds/675475/
-cl-carcrunch-675910.mp3  S37-04 Car hits three news stands; good crunch.wav - craigsmith (freesound.org)  CC0 1.0
-                  https://freesound.org/people/craigsmith/sounds/675910/
-cl-rail-726486.mp3  Impact on metal - JoMungus (freesound.org)  CC0 1.0
-                  https://freesound.org/people/JoMungus/sounds/726486/
 cl-carcrunch-810174.mp3  car crash - mokasza (freesound.org)  CC BY 4.0
                   https://freesound.org/people/mokasza/sounds/810174/
-cl-glass-847085.mp3  custom_metal_crash_with_glass_debris_03022026 - Artninja (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/Artninja/sounds/847085/
-cl-concrete-862895.mp3  Hand thumps on wall - lreeve (freesound.org)  CC0 1.0
-                  https://freesound.org/people/lreeve/sounds/862895/
 cl-glass-871751.mp3  Glass Shattering on Impact | Breaking Glass Sound Effect - masterchief121 (freesound.org)  CC BY 4.0
                   https://freesound.org/people/masterchief121/sounds/871751/
-cl-rail-877986.mp3  Metal Railing Impact - Huglex (freesound.org)  CC0 1.0
-                  https://freesound.org/people/Huglex/sounds/877986/
