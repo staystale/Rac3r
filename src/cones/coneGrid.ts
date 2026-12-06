@@ -6,6 +6,7 @@ import {
 } from "./coneConsts.ts";
 import { joinAwake, wakeIfStirred } from "./coneSleep.ts";
 import type { ConesCtx, Loose } from './coneTypes.ts';
+import { noteTyreHit } from '../crashqueue.ts';
 
 export const OBJ_CELL = 2.5;              // m; larger than any moving object's diameter
 
@@ -100,6 +101,13 @@ function respond(ctx: ConesCtx, objA: Loose, objB: Loose, rel: number, nx: numbe
   // each stack in the pair rolls its own chance
   if (objB.kind === 'tyrestack' && stackGoes(ctx, rel)) burstStack(objB, ctx.burst);
   if (objA.kind === 'tyrestack' && stackGoes(ctx, rel)) burstStack(objA, ctx.burst);
+  // (the sound of a tyre knocked by another object: crashqueue.ts)
+  if (rel > 2) {
+    if (objA.kind === 'tyre' || objA.kind === 'tyrestack') noteTyreHit(objA, rel, ctx.clock, null);
+    else if (objB.kind === 'tyre' || objB.kind === 'tyrestack') {
+      noteTyreHit(objB, rel, ctx.clock, null);
+    }
+  }
   if (rel > 2 && ctx.hits.length < 24) ctx.hits.push({ x: (objA.x + objB.x) / 2, y: (objA.y
       + objB.y) / 2, speed: rel, kind: objB.kind });
 }

@@ -4,6 +4,8 @@
 // computed; nothing here changes the sim. Capped, oldest dropped, so a run that never takes them
 // (headless tools) cannot grow it.
 
+import { CRASH_TYRE } from './crashtable.ts';
+
 /** One impact: where, how big (the speed change m/s hit() works from), what it hit. */
 export interface CrashNote {
   // the car that was hit (its position is read when the note is taken)
@@ -14,6 +16,10 @@ export interface CrashNote {
   kind: string | null;
   // an exposed open wheel was struck (physics/openwheel.ts)
   isWheelHit: boolean;
+  // who struck it, when `car` is the thing struck (a tyre): its sound is that car's
+  striker?: object;
+  // a tyre knocked by another loose object, not by a car
+  isKnock?: boolean;
 }
 
 // notes held at most
@@ -27,6 +33,27 @@ const NOTES: CrashNote[] = [];
 export function noteCrash(note: CrashNote): void {
   NOTES.push(note);
   if (NOTES.length > MAX_NOTES) NOTES.shift();
+}
+
+// sim time (s) each tyre object last sounded
+const TYRE_LAST = new WeakMap<object, number>();
+
+/**
+ * A loose tyre or tyre stack struck (cones/coneCar.ts hitByCar, cones/coneGrid.ts respond): noted
+ * by its closing speed, at most once per CRASH_TYRE.cooldownS of sim time for each object.
+ * @param obj the tyre object
+ * @param closing the closing speed at it, m/s
+ * @param clockS the cones' sim clock, s
+ * @param striker the car that hit it (null: another loose object knocked it)
+ */
+export function noteTyreHit(obj: { x: number; y: number; kind: string }, closing: number,
+  clockS: number, striker: object | null): void {
+  if (closing < CRASH_TYRE.from) return;
+  const last = TYRE_LAST.get(obj);
+  if (last !== undefined && clockS >= last && clockS - last < CRASH_TYRE.cooldownS) return;
+  TYRE_LAST.set(obj, clockS);
+  noteCrash({ car: obj, size: closing, kind: obj.kind, isWheelHit: false,
+    striker: striker ?? undefined, isKnock: !striker });
 }
 
 /**

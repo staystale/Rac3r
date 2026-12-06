@@ -18,10 +18,15 @@ export const CRASH_TIERS: CrashTier[] = [
   { name: 'heavy', from: 10, to: 16, key: 'heavy', gain: [1.2, 2.2] },
 ];
 
-// a tyre wall or a loose tyre hit (the thing hit is one of these kinds), or an open wheel struck:
-// the tyre barrier sound, from a smaller size (a tap on a tyre wall counts)
-export const CRASH_TYRE = { key: 'tyre', kinds: ['tyre', 'tyrestack'], from: 0.6, to: 10,
-  gain: [0.5, 1.0] as [number, number] };
+// THE TYRE THUD: a car hitting a loose tyre or a tyre stack (a tyre wall is a field of them), or
+// two of them knocking (a burst tyre rolling into another), plays the tyre barrier sound. SIZE is
+// the closing speed (m/s) at the object, from cones/coneCar.ts hitByCar and cones/coneGrid.ts
+// respond - NOT the car's own speed change (a car loses almost none to a 38 kg stack). Gain
+// rises from..to; a tyre-on-tyre knock plays at knockGain times that; one object sounds at most
+// once every cooldownS of sim time (a car pushing a stack does not machine-gun it); an open
+// wheel struck (damage.ts) plays it too.
+export const CRASH_TYRE = { key: 'tyre', kinds: ['tyre', 'tyrestack'], from: 1.0, to: 20,
+  gain: [0.5, 1.0] as [number, number], knockGain: 0.5, cooldownS: 0.25 };
 
 // a bigger hit drops the pitch: playbackRate 1 at the floor down to this at CRASH_PITCH_SIZE (m/s)
 export const CRASH_PITCH_MIN = 0.85, CRASH_PITCH_SIZE = 14;

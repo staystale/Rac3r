@@ -28,9 +28,12 @@ try {
   // ROUND 9: the crash sounds as the game plays them (audiocrash.ts): a light tap, a medium and a
   // heavy hit, a tyre wall, a car crashing near and far, a slide along a wall, a rub against
   // another car, a lamppost tap; one scale (peak 0.9), so the levels inside compare as they are
-  const jobs = [['crash', 'demo', 'crash', 'crash-r6-ingame.wav']];
+  // (SOUNDEMO=tyre: the tyre thuds instead, into tools/scratch/out/tyre-ingame.wav)
+  const isTyre = process.env.SOUNDEMO === 'tyre';
+  const jobs = [isTyre ? ['tyre', 'demo', 'tyre', 'tyre-ingame.wav']
+    : ['crash', 'demo', 'crash', 'crash-r6-ingame.wav']];
   for (const [, , , name] of jobs) {
-    const samples = await page.evaluate(() => window.__crashDemo());
+    const samples = await page.evaluate((tyre) => (tyre ? window.__tyreDemo() : window.__crashDemo()), isTyre);
     let peak = 0;
     for (const val of samples) peak = Math.max(peak, Math.abs(val));
     const norm = 0.9 / peak;

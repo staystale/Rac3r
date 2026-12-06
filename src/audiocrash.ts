@@ -16,7 +16,7 @@ const SOUND_BASE = 'assets/sound/';
 
 /** One crash to play: how big, what it hit, and how far from you (m; 0 for your own car). */
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
-  isOwn: boolean; distanceM: number }
+  isKnock?: boolean; isOwn: boolean; distanceM: number }
 
 /** What a crash plays: the file key, its gain and its playbackRate. */
 export interface CrashPick { key: string; gain: number; rate: number; tier: string }
@@ -54,16 +54,17 @@ export function loadCrashBank(ctx: BaseAudioContext): Promise<void> {
  * @param isWheelHit an open wheel was struck
  * @returns the pick, or null when the hit is too small to sound
  */
-export function pickCrash(size: number, kind: string | null, isWheelHit: boolean):
-    CrashPick | null {
+export function pickCrash(size: number, kind: string | null, isWheelHit: boolean,
+  isKnock = false): CrashPick | null {
   const across = (from: number, upTo: number) =>
     Math.max(0, Math.min(1, (size - from) / (upTo - from)));
   const rate = 1 - (1 - CRASH_PITCH_MIN) * across(CRASH_TIERS[0].from, CRASH_PITCH_SIZE);
   if (isWheelHit || (kind !== null && CRASH_TYRE.kinds.includes(kind))) {
     if (size < CRASH_TYRE.from) return null;
     const [low, high] = CRASH_TYRE.gain;
-    return { key: CRASH_TYRE.key, gain: low + (high - low) * across(CRASH_TYRE.from, CRASH_TYRE.to),
-      rate, tier: 'tyre' };
+    const knock = isKnock ? CRASH_TYRE.knockGain : 1;
+    return { key: CRASH_TYRE.key, gain: knock * (low + (high - low)
+      * across(CRASH_TYRE.from, CRASH_TYRE.to)), rate, tier: isKnock ? 'tyre-knock' : 'tyre' };
   }
   let tier = CRASH_TIERS[0];
   for (const candidate of CRASH_TIERS) if (size >= candidate.from) tier = candidate;
@@ -120,7 +121,7 @@ export function playCrashes(ctx: BaseAudioContext, own: AudioNode, world: AudioN
   if (bankState === 'idle') loadCrashBank(ctx);
   if (bankState !== 'ready') return;
   for (const event of events) {
-    const pick = pickCrash(event.size, event.kind, event.isWheelHit);
+    const pick = pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock);
     if (!pick) continue;
     const level = event.isOwn ? 1 : sirenNearness(event.distanceM);
     if (level <= 0.01) continue;

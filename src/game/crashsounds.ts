@@ -47,7 +47,8 @@ export function stepCrashSounds(): void {
     for (const note of notes) {
       if (isRepeat(nowMs, note.car.x, note.car.y)) continue;
       EVENTS.push({ size: note.size, kind: note.kind, isWheelHit: note.isWheelHit,
-        isOwn: note.car === you, distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y) });
+        isKnock: !!note.isKnock, isOwn: (note.striker ?? note.car) === you,
+        distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y) });
     }
     for (const note of scrapes) {
       if (!note.kind || !SCRAPE_HARD_KINDS.includes(note.kind)) continue;

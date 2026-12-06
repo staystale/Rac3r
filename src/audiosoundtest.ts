@@ -183,7 +183,9 @@ async function renderSirenPass(): Promise<number[]> {
 
 // the crash demo's script: [s, size m/s, what it hit, your car?, distance m] and the scrapes
 // [from s, to s, speed m/s, your car?, distance m]
-const CRASH_SCRIPT: [number, number, string | null, boolean, number][] = [[1, 2.5, 'wall', true, 0],
+/** A demo script's crash: [s, size m/s, what it hit, your car?, distance m, a tyre knock?]. */
+type CrashRow = [number, number, string | null, boolean, number, boolean?];
+const CRASH_SCRIPT: CrashRow[] = [[1, 2.5, 'wall', true, 0],
   [2.5, 7, 'wall', true, 0], [4, 13, 'car', true, 0], [6, 5, 'tyrestack', true, 0],
   [8, 8, 'car', false, 15], [10, 8, 'car', false, 150]];
 const SCRAPE_SCRIPT: [number, number, number, boolean, number][] = [[12, 14, 15, true, 0],
@@ -196,17 +198,43 @@ const SCRAPE_SCRIPT: [number, number, number, boolean, number][] = [[12, 14, 15,
  * @returns the mono samples at 22050 Hz, 19 s
  */
 async function renderCrashDemo(): Promise<number[]> {
-  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate, seconds = 19;
+  return renderScripted(CRASH_SCRIPT, SCRAPE_SCRIPT, 19);
+}
+
+// the tyre demo: a car into a tyre wall at 30, 60 and 100 km/h (closing 8.3, 16.7, 27.8 m/s), a
+// nudge at 15 km/h (4.2), a burst tyre rolling into another (a knock, 4 and 8 m/s)
+const TYRE_SCRIPT: CrashRow[] = [[1, 8.3, 'tyrestack', true, 0], [3, 16.7, 'tyrestack', true, 0],
+  [5, 27.8, 'tyrestack', true, 0], [7.5, 4.2, 'tyrestack', true, 0],
+  [10, 4, 'tyre', false, 3, true], [10.4, 8, 'tyre', false, 3, true]];
+
+/**
+ * Renders the tyre thuds (audiocrash.ts) as the game plays them (see TYRE_SCRIPT).
+ * @returns the mono samples at 22050 Hz, 13 s
+ */
+async function renderTyreDemo(): Promise<number[]> {
+  return renderScripted(TYRE_SCRIPT, [], 13);
+}
+
+/**
+ * Renders a script of crashes and scrapes offline through audiocrash.ts.
+ * @param crashes the crashes
+ * @param scrapeRows the scrapes
+ * @param seconds the length
+ * @returns the mono samples at 22050 Hz
+ */
+async function renderScripted(crashes: CrashRow[], scrapeRows: typeof SCRAPE_SCRIPT,
+  seconds: number): Promise<number[]> {
+  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate;
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
   await loadCrashBank(ctx);
   const step = 0.05;
   for (let moment = step; moment < seconds; moment = Math.round((moment + step) * 1000) / 1000) {
     const when = moment;
     ctx.suspend(when).then(() => {
-      const events: CrashEvent[] = CRASH_SCRIPT.filter((row) => Math.abs(row[0] - when) < step / 2)
-        .map((row) => ({ size: row[1], kind: row[2], isWheelHit: false, isOwn: row[3],
-          distanceM: row[4] }));
-      const scrapes: ScrapeEvent[] = SCRAPE_SCRIPT.filter((row) => when >= row[0] && when < row[1])
+      const events: CrashEvent[] = crashes.filter((row) => Math.abs(row[0] - when) < step / 2)
+        .map((row) => ({ size: row[1], kind: row[2], isWheelHit: false, isKnock: !!row[5],
+          isOwn: row[3], distanceM: row[4] }));
+      const scrapes: ScrapeEvent[] = scrapeRows.filter((row) => when >= row[0] && when < row[1])
         .map((row) => ({ key: row, speed: row[2], isOwn: row[3], distanceM: row[4] }));
       playCrashes(ctx, ctx.destination, ctx.destination, events);
       updateScrapes(ctx, ctx.destination, ctx.destination, scrapes, step);
@@ -412,4 +440,5 @@ export function mountSoundTest(): void {
   (window as unknown as { __soundDemo: typeof renderDemo }).__soundDemo = renderDemo;
   (window as unknown as { __sirenDemo: typeof renderSirenPass }).__sirenDemo = renderSirenPass;
   (window as unknown as { __crashDemo: typeof renderCrashDemo }).__crashDemo = renderCrashDemo;
+  (window as unknown as { __tyreDemo: typeof renderTyreDemo }).__tyreDemo = renderTyreDemo;
 }
