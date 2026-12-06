@@ -10,18 +10,8 @@ The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 
 - [ ] ROAD SOUNDS (REAL RECORDINGS) - BUILT 12-06 as ?roadsfx (owner picks rec2 / rec3): tyre squeal crossfaded by slide kind (skid-1 corner, -3 brake, -6 slide, -5 spin; hard surfaces only), gravel / grass loops, tarmac roll (roll-1), rain light / heavy by WEATHER.rain (WORLD group), thumps per hit and per kerb stripe (2.0 m); src/audioroad.ts, tools/lib/roadfx.mjs; measured by tools/roadsfxcheck.mjs, coverage tools/roadsurfaces.mjs, demos tools/roadsfxdemo.mjs. Awaits the owner's listen + phone test; then pass the switch and delete the old noise voices.
-- [ ] CAR BATCH 6, ROAD CARS FOR THE THIN CLASSES - BUILT 12-06 (OWNER 12-06: names OK; GT-R stays Supercar; Showgun stays SUV; FH/Enviro limiters stay, off at the first engine upgrade as built; R8/GT-R/Supra/Atom pace gaps: "look and fix" (worker); dump valve + turbo recordings: none fit, look on other free sites. owner: "more appropriate vehicles that we need to fill in our classes"; each behind its own switch, src/newcars7.ts, render/newcarlooks7.ts; names PROPOSED, owner to approve; specs re-sourced from live pages (URLs in each row; EST marked), the UK counts only partly sourced - Mondeo, 406, Logan, Juke are EST). MEASURED alone (tools/carstats.mjs, top km/h / 0-100 s, real in brackets): ?cavaleer Vaxhaul Cavaleer GSi 218 / 8.4 (217 / 8.5), Saloon 2.0 L; ?mondayo Fjord Mondayo 2.0 203 / 9.5 (203 / 9.6-10.1), Saloon 2.0 L; ?emarrtoo Toyoter Em-Arr-Too 1.6 204 / 8.9 (200 / 8.1), Sports 1.5-1.6 L; ?atomm Aerial Atomm 3 248 / 3.5 (240 / 3.4; pace fixed 12-06: shiftTime 0.12 EST), Lightweight; ?fh460 Volvoh FH 460 90 limited (90), Truck; ?v850 Volvoh 850 T-5 Arr Estate 241 / 6.7 (245 / 6.9), Estate over 2.0 L, turbo; ?p406 Pugoat 406 Estate 2.0 194 / 10.3 (203 / 10.9), Estate 2.0 L; ?loggan Darcia Loggan MCV 1.6 157 / 13.5 (163 / 14.3), Estate 1.5-1.6 L; ?jook Nissun Jook 1.6 178 / 10.9 (170 / 11.5), SUV 1.5-1.6 L, in the traffic (70,000 EST); ?envyro Alexandar Dennys Envyro 400 100 limited, Bus, in the traffic off the Routemonster (0.05 of its 0.07).
-- [ ] NEXT 3, CRASHES SPILL MORE OIL AND WATER - BUILT 12-05 as ?crashspill (owner 12-05: gently more, by severity and chance, by what is damaged; max 8 wear cells; the burst comes out of the radiator's own water). Oil: `min(8, amt x 8)` x (0.5..1 by the engine's end) x (0.5..1 rolled) drops over `2 m x sqrt(n/4)`; rolls 1-3; radiator crack: up to 8 cells of engWater at once. On clean ground (crashOil direct, 200 seeds): amt 0.2 1-2 drops, 0.5 3-4, 0.75 4-6, 1.0+ 5-8 drops (distinct cells mean 4.7, max 8); far end about half (3-4 drops, cells mean 2.7); water crack size 0.5: 3-4 cells, size 1: 5-8 cells taken (distinct wet mean 4.0). A drop on a covered cell (the crash's glass) tries again, 4 tries (DROP_TRIES), and the burst takes only the water that landed; real hit(), front hatch: oil cells 3.4 (0.8) / 3.8 (1.2) (off 2.1 / 2.2), rear 0.8 / 1.2: 1.2 / 1.8 (off 0.5); the crash's oil then covers some of its water cells (wet 0.3 / 0.8 shown, 0.7 / 2.2 without the oil), overheating to 115 C 0-6 s sooner. Owner 12-05: the oil over the crash's own water stays (oil floats on water, "A leave it"). Real knobhill AI races (3 min, 11 AI, seeds 1-2): only hits under 0.2, no change (0-3 oil cells in total). Switch-off simhash / renderhash SAME. Photos tools/scratch/_crashspill-*.png.
-- [ ] NEXT 2, NO COLOURED SMOKE - BUILT 12-05 as ?nodrips (knobhill, 8 leaking cars, 60 s: blue+purple drip puffs 4755+4755 thrown, pool peak 921 -> 275, no early drops either way; renderhash --only knobhill,test-track,highway + simhash SAME off; photos tools/scratch/_nodrips-*.png) (owner 12-02: "blue and maybe even purple smoke sometimes for water
-  and oil. That should never happen ... the only smoke or steam should be steam white-grey and smoke
-  darker grey to black, depending on what's damaged"; "this should have been caught by our no new
-  systems rule"). CAUSE: ?faults' drips (render/enginesmoke.ts dripLeak, WATER_DRIP / OIL_DRIP)
-  are drawn as SMOKE-POOL particles in the water sheen / oil rim colours. FIX: remove those particle
-  drips; a leak drips through the EXISTING ground water / oil system (world/oil.ts spillOil and the
-  water patches) at the previously agreed rate; a damaged part has a chance to spill in a crash;
-  smoke stays steam (white-grey) or smoke (grey to black) only. CHECK FIRST what the ground system
-  already does for leaks and crashes. Its own switch.
-- [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (owner 12-02: "they still seem to glitch and
+- [ ] REAL SFX: TURBO, DUMP VALVE, SIREN - BUILT 12-06 under ?newsound (owner picks: turbo 3, dump valve 1, siren 6). Real recordings replace the generated whistle, blow-offs and the siren tone (tools/soundbake.mjs, tools/lib/sirenloop.mjs, src/audiosiren.ts); credits in CREDITS.md; test-list entry realsfx. Diesels keep no blow-off.
+- [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (?aipuffs PASSED 12-06, the default, its switch deleted; ?fadesteps: owner to decide keep or drop; owner 12-02: "they still seem to glitch and
   pop out or reset sometimes ... needs another pass ... careful looking at and logical
   suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);
   LEAD SUSPECT: NEXT 2's drips fill the same pool (up to ~150 drops a second a leak, every AI with a
@@ -91,17 +81,6 @@ PASSED 12-02).
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
 
 ## 2. BEING BUILT
-
-- CAR BATCH 6, PART B (owner 12-06, ten road cars for the thin classes; each behind its own switch,
-  newcars8.ts + render/newcarlooks8.ts; names PROPOSED, owner to approve; specs checked against
-  published sources 12-06, each row's comment names them; MEASURED top km/h / 0-100 s vs the real
-  car): ?mustung Fjord Mustung GT 198 / 6.7 (~204 / ~6.9); ?chargah Doge Chargah R/T 204 / 6.9 (~200 /
-  ~7.0); ?zed350 Nissun 350Zed 249 / 6.1 (250 / 5.9); ?soopra Toyoter Soopra Mk4 TT 249 / 5.3 (250 /
-  5.1; pace fixed: quick sequential twins, curve low 0.8); ?showgun Mitsubushy Showgun DI-D 170 / 11.3 (170 / ~12.5 EST); ?arr8 Ordi Arr8 V10 323 / 3.7
-  (316 / 3.9; pace: 0.40 s manual change, still ~5 % quick, cause open); ?gtarr Nissun GT-Arr R35 315 / 3.6 (310 / 3.5; pace fixed: 0.175 s DCT change, boost built by the launch); ?em5 BMV
-  Em5 E39 250 / 5.1 (250 / ~5.0); ?ess2000 Honder Ess2000 250 / 6.3 (240 / 6.2); ?roadstar Smurt
-  Roadstar 174 / 11.1 (175 / 10.9). Traffic: DfT VEH0120 UK 2025 Q4 counts, taken off the generic
-  cars as batch 5 did (newcars8.ts comment). A drift build of the 350Z is its upgrades, later.
 
 - THE RUST LOOK, TO REVISIT (owner 12-02, passing ?rustgrade: "pretty good ... maybe we can work
   on that later"): the graded rust (QUALITY 1-4; render/upgradeparts.ts paintRustCover) is the
@@ -597,9 +576,8 @@ hard, forced OFF on the hardest), changeable without changing difficulty; TEST M
 it for the event. SLAVE FM: the owner's own project on the laptop (read it, NEVER change it);
 stream at slaveFM.duckdns.org. SOUNDS: consult the owner on every sound before building it,
 and a test to approve - no running ahead.
-  AS BUILT, STEP 1 (12-05, behind switches; owner's sound approach in NOTES.md): ?soundmix = SETTINGS >
-  SOUND (MASTER, CAR, WORLD, MENU sliders + MUTE; audiogroups.ts, menu/settingssound.ts; the HUD VOL
-  and the stored master unchanged). ?newsound = your car's engine from BAKED samples (tools/soundbake.mjs
+  AS BUILT, STEP 1 (12-05, behind switches; owner's sound approach in NOTES.md): the SOUND screen
+  (PASSED 12-06, ONE SOUND MENU, TODO-DONE: MASTER, CAR, WORLD, MENU sliders + MUTE). ?newsound = your car's engine from BAKED samples (tools/soundbake.mjs
   -> assets/sound/, 3 families inline-4 / V8 / diesel x variants M R2 meaty / X R2 meatier (B = round-1 sporty, kept to compare); audiosamples.ts,
   audionew.ts, enginefamily.ts; EVs and other engines keep the live voice) with gear thunk, blow-off, pops
   (the enginesmoke backfires), turbo whistle; ?soundtest=1 is the listening page, tools/soundemo.mjs makes
@@ -607,7 +585,7 @@ and a test to approve - no running ahead.
   noise-band turbo whoosh, layered pops, a gear-grind. ROUND 3: the version follows the ENGINE
   level (enginefamily.ts MEATIER_FROM_LEVEL: i4 6, v8 / diesel 8). TO DO: the owner picks a variant per family; then the other families (six, flat/boxer,
   rotary, three, EV), other cars (Doppler), weather, crashes.
-  ?upgradepops (12-06, owner: only upgraded cars pop): the lift-off backfire (and its pop sound) needs ENGINE level 8+; fixed-spec cars none.
+  ?upgradepops (12-06, owner: only upgraded cars pop; PASSED 12-06, the default, its switch deleted): the lift-off backfire (and its pop sound) needs ENGINE level 8+; fixed-spec cars none.
   ROUND 4 (12-06): gear change = the real Mustang gear-stick recording (owner pick; assets/sound/rec-gear-0.wav, CREDITS.md); dump valve / turbo recordings were all rejected, those stay generated.
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.

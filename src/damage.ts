@@ -13,7 +13,6 @@ import {
 import { levelStingers, tyresOnStinger } from './world/stingers.ts';
 import { LEVEL } from './world/state.ts';
 import { crashOil, rollOil } from './world/oil.ts';
-import { FIX } from './core/fixes.ts';
 import { sumpAt } from './physics/leakplaces.ts';
 import { crashDebris, wheelBits, rollParts, crushedEngine, dragPull } from './world/debris.ts';
 import { mendHanging, stepHanging, type HangCar } from './world/hanging.ts';
@@ -348,7 +347,7 @@ export function hit(
     rnd);
   // a big crash spills oil (world/oil.ts)
   // (?crashspill: more if the hit was at the engine's end of the car)
-  crashOil(car, amt, rnd, FIX.crashspill ? engineShare(car, weights) : 1);
+  crashOil(car, amt, rnd, engineShare(car, weights));
   car.dmgBill = (car.dmgBill || 0) + amt * REPAIR_PER;
   car.dmgHits = (car.dmgHits || 0) + 1;
   car.dmgFlash = 1;

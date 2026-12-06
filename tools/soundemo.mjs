@@ -26,10 +26,12 @@ try {
   page.on('pageerror', (err) => errs.push(err.message));
   await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1', 'window.__soundDemo');
   const jobs = [];
-  // ROUND 4: the real gear-stick recording (rec-gear-0) - the standard-variant drive clip per family
-  for (const fam of ['i4', 'v8', 'diesel']) jobs.push([fam, 'M', 'drive', `${fam}-r4-meaty.wav`]);
+  // ROUND 6: a turbo car through four pulls with a lift after each (the dump valve, the pops;
+  // a diesel: the whistle and the pops, no dump valve), the whistle's pitch following the revs
+  for (const fam of ['i4', 'diesel']) jobs.push([fam, 'M', 'turbo', `${fam}-r6-turbo.wav`]);
   for (const [fam, variant, kind, name] of jobs) {
-    const samples = await page.evaluate(([f, v, k]) => window.__soundDemo(f, v, k), [fam, variant, kind]);
+    const samples = await page.evaluate(([f, v, k]) => window.__soundDemo(f, v, k),
+      [fam, variant, kind]);
     let peak = 0;
     for (const val of samples) peak = Math.max(peak, Math.abs(val));
     const norm = peak > 0 ? Math.min(1, 0.7 / peak) : 1;

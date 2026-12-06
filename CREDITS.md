@@ -1,8 +1,37 @@
 # Credits
 
-- Gear change sound: "Gear 1 - Mustang gear stick" by mincedbeats, https://freesound.org/s/630543 , CC0 1.0 (trimmed and level-matched, tools/soundbake.mjs).
-- Tyre squeal: "Car tire squeal skid loop" by audible-edge (Tom Haigh), via OpenGameArt, https://opengameart.org/content/car-tire-squeal-skid-loop , CC BY 3.0 (normalised; tools/lib/roadfx.mjs).
-- Tyre squeal (braking, spin, losing control): "Tires Squealing", "Car Spinning Out" and "Car Loosing Control" by Mike Koenig, SoundBible.com, CC BY 3.0 (the last two high-passed at 500 Hz, all normalised; tools/lib/roadfx.mjs).
-- Gravel and grass rolling, bump thumps (front, rear): gravel.wav, grass.wav, bump_front.wav and bump_rear.wav of the Stunt Rally sounds (the original VDrift sounds, various authors), https://opengameart.org/content/stunt-rally-sounds , CC BY-SA 3.0. These four are share-alike: our trimmed copies (assets/sound/roadfx/gravel-1-loop.wav, grass-1-loop.wav, bump-1.wav, bump-2.wav) are under CC BY-SA 3.0 too.
-- Road roll on tarmac: "sfx100v2_loop_highway" from "100 CC0 SFX #2" by rubberduck, https://opengameart.org/content/100-cc0-sfx-2 , CC0 1.0 (credit optional).
-- Rain (light, heavy): "Light rain on pavement" (Mixkit 1251) and "Heavy rain over metal roof" (Mixkit 1265), https://mixkit.co/free-sound-effects/ , Mixkit Sound Effects Free License (no credit needed).
+Written by `node tools/creditsmd.mjs` from `src/creditsdata.ts` - edit the list there, not here.
+
+## MAP DATA
+
+- Circuit venues: roads, buildings, grandstands, fences, woods - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
+- Circuit venues: the heights of the ground - Produced using Copernicus data and information funded by the European Union - EU-DEM layers - [Copernicus data policy](https://land.copernicus.eu/en/data-policy)
+- Circuit venues outside Europe (Snoozuka, Yass Marina, Bathworst): the heights of the ground - Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological Survey - [public domain](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1)
+- Spikes Peak (the hill climb): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
+- Spikes Peak (the hill climb): the heights of the road - USGS 3D Elevation Program (3DEP) data via Open Topo Data - [public domain](https://www.opentopodata.org/datasets/ned/)
+
+## CIRCUIT MAPS (TRACED)
+
+- Brands Snatch: "Brands Hatch 2003" - John Chapman - [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Brands_Hatch_2003.svg)
+- Knobhill: "Knockhill circuit map" - Desmodromico (Italian Wikipedia) - [CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Knockhill_circuit_map.png)
+- Slidden Hill: "Lydden Hill - Rallycross" - Jorjum - [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Lydden_Hill_-_Rallycross.svg)
+
+## FONTS
+
+- Silkscreen - Jason Kottke - [SIL OFL 1.1](https://openfontlicense.org)
+- Press Start 2P - CodeMan38 - [SIL OFL 1.1](https://openfontlicense.org)
+- VT323 - Peter Hull - [SIL OFL 1.1](https://openfontlicense.org)
+
+## SOUNDS
+
+- Gear change: "Gear 1 - Mustang gear stick" - mincedbeats (freesound.org) - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://freesound.org/s/630543)
+- Turbo whine: "Nissan Skyline GT-R - engine and exhaust sound" (YouTube NpqxDM7pejs) - LowFps (YouTube), via Wikimedia Commons - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://www.youtube.com/watch?v=NpqxDM7pejs)
+- Dump valve: "Mitsubishi Lancer Evolution VI - engine and exhaust sound" (YouTube p2UANOqploM) - prone (YouTube), via Wikimedia Commons - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://www.youtube.com/watch?v=p2UANOqploM)
+- Police siren: "Cop Car Siren" - Mike Koenig - SoundBible.com - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://soundbible.com/mp3/Cop%20Car%20Siren-SoundBible.com-1231381021.mp3)
+- Road sounds, cornering squeal: "Car tire squeal skid loop" - audible-edge (Tom Haigh), via OpenGameArt - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://opengameart.org/content/car-tire-squeal-skid-loop)
+- Road sounds, braking squeal: "Tires Squealing" - Mike Koenig - SoundBible.com - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://soundbible.com/mp3/Tires%20Squealing-SoundBible.com-1814115127.mp3)
+- Road sounds, spin squeal: "Car Spinning Out" (high-passed) - Mike Koenig - SoundBible.com - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://soundbible.com/mp3/Car%20Spinning%20Out-SoundBible.com-737522950.mp3)
+- Road sounds, sliding squeal: "Car Loosing Control" (high-passed) - Mike Koenig - SoundBible.com - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://soundbible.com/mp3/Car%20Loosing%20Control-SoundBible.com-2135869306.mp3)
+- Road sounds, gravel and grass rolling, bump thumps: gravel, grass, bump_front, bump_rear of the Stunt Rally sounds (the original VDrift sounds). Share-alike: our trimmed copies are CC BY-SA 3.0 too - Stunt Rally / VDrift sounds, various authors (via OpenGameArt) - [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [source](https://opengameart.org/content/stunt-rally-sounds)
+- Road sounds, tarmac roll: "sfx100v2_loop_highway" from "100 CC0 SFX #2" - rubberduck (OpenGameArt) - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://opengameart.org/content/100-cc0-sfx-2)
+- Rain: "Light rain on pavement" (Mixkit 1251) and "Heavy rain over metal roof" (Mixkit 1265) - Mixkit - [Mixkit Sound Effects Free License (no credit needed)](https://mixkit.co/license/#sfxFree), [source](https://mixkit.co/free-sound-effects/)

@@ -85,14 +85,9 @@ export const FIX = {
   // listening page (audiosamples.ts, audionew.ts, audiosoundtest.ts)
   newsound: atLoad('newsound') || atLoad('soundtest'),
   soundtest: atLoad('soundtest'),
-  // ?upgradepops (owner 12-06): the lift-off backfire pops only on cars with ENGINE level 8+
-  // (render/enginesmoke.ts); the heat / fault pops and DRIVETRAIN's shift pops stay
-  upgradepops: atLoad('upgradepops'),
-  // ?soundmix (owner 12-05): SETTINGS gets a SOUND screen - master, CAR, WORLD and MENU volumes,
-  // each with a MUTE (menu/settingssound.ts, audiogroups.ts)
-  soundmix: atLoad('soundmix'),
-  // ?roadsfx (owner 12-06): the tyre squeal, gravel / grass rolling and the kerb and bump thumps
-  // are real recordings (audioroad.ts), in place of the filtered noise; off = the old voices
+  // ?roadsfx (owner 12-06): the tyre squeal, gravel / grass rolling, tarmac roll, rain and the kerb
+  // and bump thumps are real recordings (audioroad.ts), in place of the filtered noise; off = the
+  // old voices
   roadsfx: atLoad('roadsfx'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
@@ -100,42 +95,7 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
-  // ?nodrips (owner 12-02: no blue / purple smoke): a leak no longer drips coloured smoke-pool
-  // puffs; the ground's wet and oil patches (engineheat.ts stepLeaks) are the only drips
-  nodrips: atLoad('nodrips'),
-  // ?crashspill (owner 12-05): crashes spill more oil and water, by severity and the end hit
-  crashspill: atLoad('crashspill'),
-  // ?aipuffs (Worker B 12-05, the puff pool popping trails): an AI car's engine smoke only near
-  // the screen, and those puffs marked AI (render.ts drawEffects, render/particles.ts) so a full
-  // pool drops the far AI puffs first, never your own trails
-  aipuffs: atLoad('aipuffs'),
   // ?fadesteps: the puff fade in 8 steps in place of 4, so the last step is too faint to see
   // vanish (render/fxroom.ts PUFF_FADE_STEPS)
   fadesteps: atLoad('fadesteps'),
-  // CAR BATCH 6 (owner 12-06: cars for the thin road classes; newcars7.ts,
-  // render/newcarlooks7.ts), each its own switch
-  cavaleer: atLoad('cavaleer'),
-  mondayo: atLoad('mondayo'),
-  emarrtoo: atLoad('emarrtoo'),
-  atomm: atLoad('atomm'),
-  fh460: atLoad('fh460'),
-  v850: atLoad('v850'),
-  p406: atLoad('p406'),
-  loggan: atLoad('loggan'),
-  jook: atLoad('jook'),
-  envyro: atLoad('envyro'),
-  // CAR BATCH 6, PART B (owner 12-06: more cars for the thin classes; newcars8.ts,
-  // render/newcarlooks8.ts), each its own car and in the traffic at its share: the Fjord Mustung GT
-  // and the Doge Chargah R/T (Muscle), the Nissun 350Zed, Toyoter Soopra, Ordi Arr8 and Nissun
-  // GT-Arr, the BMV Em5 E39, the Honder Ess2000, the Smurt Roadstar, the Mitsubushy Showgun
-  mustung: atLoad('mustung'),
-  chargah: atLoad('chargah'),
-  zed350: atLoad('zed350'),
-  soopra: atLoad('soopra'),
-  showgun: atLoad('showgun'),
-  arr8: atLoad('arr8'),
-  gtarr: atLoad('gtarr'),
-  em5: atLoad('em5'),
-  ess2000: atLoad('ess2000'),
-  roadstar: atLoad('roadstar'),
 };

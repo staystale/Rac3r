@@ -17,7 +17,6 @@ import { WEATHER } from '../world/weather.ts';
 import { SPRAY_WET } from '../world/surfaces.ts';
 import { getCell, wearDirty, WEAR_CELL } from '../world/wear.ts';
 import { spillOil, DRIP_GEN, DROP_TRIES } from '../world/oil.ts';
-import { FIX } from '../core/fixes.ts';
 import { deckShiftOf } from '../world/deckwear.ts';
 import { radiatorAt, sumpAt } from './leakplaces.ts';
 
@@ -257,7 +256,7 @@ export function crackOnHit(car: EngineCar, frontAdd: number, rnd: () => number):
   const rate = 1 / SLOW_LEAK_S + size * (1 / FAST_LEAK_S - 1 / SLOW_LEAK_S);
   // (a later crack widens a leaking one by its own rate)
   state.engLeak = Math.min(MAX_LEAK, state.engLeak + rate);
-  if (FIX.crashspill) waterBurst(state as EngineCar & EngineState, size, rnd);
+  waterBurst(state as EngineCar & EngineState, size, rnd);
   if (frontAdd >= SUMP_HIT && rnd() < SUMP_P)
     crackSump(state, Math.min(1, (frontAdd - SUMP_HIT) / SUMP_SPAN));
 }

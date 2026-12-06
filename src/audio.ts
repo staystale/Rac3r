@@ -4,7 +4,7 @@
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { FIX } from './core/fixes.ts';
-import { updateNewSound, newSoundDebug } from './audionew.ts';
+import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
 import { roadDebug, slipDemandOf, updateRainSound,
   updateRoadSounds } from './audioroad.ts';
 import { WEATHER } from './world/weather.ts';
@@ -25,7 +25,7 @@ interface NoiseVoice {
 /** The audio state. The voices' nodes are built by initAudio before any update reads them. */
 interface AudioState {
   ctx: AudioContext | null; masterGain: GainNode | null;
-  // ?soundmix: the group gains under the master (null without the switch) and their settings
+  // the group gains under the master (null until the context exists) and their settings
   groups: GroupNodes | null; groupSets: GroupSettings;
   volume: number; muted: boolean;   // remembered between sessions
   engine: EngineVoice; tyre: NoiseVoice; surface: NoiseVoice;
@@ -93,7 +93,7 @@ function makeSaturationCurve(amount: number = 8) {
 }
 
 /**
- * Where a voice of a group plays into: its group gain (?soundmix), else the master as before.
+ * Where a voice of a group plays into: its group gain, else the master (before the context exists).
  * @param state the audio state
  * @param group the voice's group
  * @returns the node to connect to
@@ -280,7 +280,7 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     const masterGain = state.masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(state.muted ? 0 : state.volume, ctx.currentTime);
     masterGain.connect(ctx.destination);
-    if (FIX.soundmix) state.groups = buildGroups(ctx, masterGain, state.groupSets);
+    state.groups = buildGroups(ctx, masterGain, state.groupSets);
 
     // Auto-unlock on any user gesture across the document
     if (typeof window !== 'undefined') {
@@ -498,7 +498,11 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
     let isAnyOn = false;
     for (const spot of spots) isAnyOn ||= spot.isOn;
     if (!isAnyOn) return;
-    state.sirens = buildSirens(ctx, state.groups ? state.groups.world : masterGain);
+    // ?newsound: the baked recording's loop (a moment of silence while it loads)
+    const loop = FIX.newsound ? sirenLoopOf(ctx) : null;
+    if (FIX.newsound && !loop) return;
+    state.sirens = buildSirens(ctx, state.groups ? state.groups.world : masterGain, undefined,
+      loop === 'failed' ? null : loop);
   }
   updateSirenVoices(state.sirens, spots, ctx.currentTime);
 }
@@ -604,7 +608,7 @@ export function createAudio(enabled: boolean = true) {
     get muted() { return state.muted; },
     get state() { return state.ctx ? state.ctx.state : 'uninitialized'; },
     get ctx() { return state.ctx; },
-    // ?soundmix: the CAR / WORLD / MENU groups' volume and MUTE (menu/settingssound.ts)
+    // the CAR / WORLD / MENU groups' volume and MUTE (menu/settingssound.ts)
     setGroupVolume: (group: GroupId, level: number) =>
       setGroupVolume(state.groupSets, state.groups, state.ctx, group, level),
     toggleGroupMute: (group: GroupId) =>

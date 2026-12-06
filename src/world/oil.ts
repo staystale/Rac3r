@@ -10,7 +10,6 @@
 // ahead); WATER SPREADS IT - oil next to water has a 50:50 chance a second to run into that wet
 // cell (oil floats on water: the cell becomes oil). Each spread is a generation weaker
 // (cell.oilGen), so a spill grows a few cells and stops.
-import { FIX } from "../core/fixes.ts";
 import { deckShiftOf } from "./deckwear.ts";
 import { getCell, wearDirty, wearKey, wearMap, WEAR_CELL } from "./wear.ts";
 import { fieldCoverAt } from "./coverfield.ts";
@@ -26,11 +25,10 @@ const DRAG_SPREAD = 0.25;
 // oil next to water runs into it WATER_SPREAD of the time, checked every SPREAD_TICK_S
 const WATER_SPREAD = 0.5, SPREAD_TICK_S = 1;
 // a crash's damage OIL_HIT+ spills oil, likelier the bigger (OIL_P_MIN at OIL_HIT, sure at
-// OIL_HIT + OIL_SPAN), 1 .. OIL_PATCH cells within OIL_REACH_M of the car; a rollover impact
-// OIL_ROLL_P of the time, 1-2 cells
-const OIL_HIT = 0.2, OIL_SPAN = 0.6, OIL_P_MIN = 0.15, OIL_PATCH = 4, OIL_REACH_M = 2;
+// OIL_HIT + OIL_SPAN); a rollover impact OIL_ROLL_P of the time
+const OIL_HIT = 0.2, OIL_SPAN = 0.6, OIL_P_MIN = 0.15, OIL_REACH_M = 2;
 const OIL_ROLL_P = 0.25;
-// ?crashspill (owner 12-05): a hit's drops grow with its damage: amt x OIL_PER_AMT, at most
+// a hit's drops grow with its damage: amt x OIL_PER_AMT, at most
 // OIL_PATCH_MAX wear cells (1.5 m squares), by the engine's end of the car (OIL_FAR_SHARE of it
 // at the far end); a roll's 1-OIL_ROLL_MAX; the drops spread over OIL_REACH_M x sqrt(count / 4) m
 // a drop on a covered cell (the crash's own glass) tries again, DROP_TRIES in all: 4 tries leave
@@ -69,12 +67,11 @@ interface SpillCar { x?: number; y?: number; vx: number; vy: number; crossing?: 
  * @param rnd the random source
  */
 function spillPatch(car: SpillCar, count: number, rnd: () => number): void {
-  const spread = FIX.crashspill ? OIL_REACH_M * Math.sqrt(count / 4) : OIL_REACH_M;
+  const spread = OIL_REACH_M * Math.sqrt(count / 4);
   // (on a bridge or in a tunnel, its own ground: world/deckwear.ts)
   const fromX = (car.x || 0) + deckShiftOf(car);
   for (let i = 0; i < count; i++) {
-    const tries = FIX.crashspill ? DROP_TRIES : 1;
-    for (let attempt = 0; attempt < tries; attempt++) {
+    for (let attempt = 0; attempt < DROP_TRIES; attempt++) {
       const angle = rnd() * Math.PI * 2, reach = rnd() * spread;
       const landed = spillOil(fromX + Math.cos(angle) * reach,
         (car.y || 0) + Math.sin(angle) * reach, SPILL_GEN);
@@ -95,13 +92,9 @@ export function crashOil(
 ): void {
   if (amt < OIL_HIT) return;
   if (rnd() >= Math.min(1, OIL_P_MIN + (amt - OIL_HIT) / OIL_SPAN)) return;
-  if (FIX.crashspill) {
-    const most = Math.min(OIL_PATCH_MAX, amt * OIL_PER_AMT)
-      * (OIL_FAR_SHARE + (1 - OIL_FAR_SHARE) * engineShare);
-    spillPatch(car, Math.max(1, Math.ceil(most * (0.5 + 0.5 * rnd()))), rnd);
-    return;
-  }
-  spillPatch(car, 1 + Math.floor(rnd() * Math.min(OIL_PATCH, 1 + amt * 4)), rnd);
+  const most = Math.min(OIL_PATCH_MAX, amt * OIL_PER_AMT)
+    * (OIL_FAR_SHARE + (1 - OIL_FAR_SHARE) * engineShare);
+  spillPatch(car, Math.max(1, Math.ceil(most * (0.5 + 0.5 * rnd()))), rnd);
 }
 
 /**
@@ -110,7 +103,7 @@ export function crashOil(
  */
 export function rollOil(car: SpillCar): void {
   if (Math.random() >= OIL_ROLL_P) return;
-  spillPatch(car, 1 + Math.floor(Math.random() * (FIX.crashspill ? OIL_ROLL_MAX : 2)),
+  spillPatch(car, 1 + Math.floor(Math.random() * OIL_ROLL_MAX),
     Math.random);
 }
 

@@ -17,6 +17,41 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-06, CAR BATCH 6 (owner: "All the cars are approved"; the default, its 20 switches deleted)
+
+- [x] CAR BATCH 6, ROAD CARS FOR THE THIN CLASSES - BUILT 12-06 (OWNER 12-06: names OK; GT-R stays Supercar; Showgun stays SUV; FH/Enviro limiters stay, off at the first engine upgrade as built; R8/GT-R/Supra/Atom pace gaps: "look and fix" (worker); dump valve + turbo recordings: none fit, look on other free sites. owner: "more appropriate vehicles that we need to fill in our classes"; each behind its own switch, src/newcars7.ts, render/newcarlooks7.ts; names PROPOSED, owner to approve; specs re-sourced from live pages (URLs in each row; EST marked), the UK counts only partly sourced - Mondeo, 406, Logan, Juke are EST). MEASURED alone (tools/carstats.mjs, top km/h / 0-100 s, real in brackets): ?cavaleer Vaxhaul Cavaleer GSi 218 / 8.4 (217 / 8.5), Saloon 2.0 L; ?mondayo Fjord Mondayo 2.0 203 / 9.5 (203 / 9.6-10.1), Saloon 2.0 L; ?emarrtoo Toyoter Em-Arr-Too 1.6 204 / 8.9 (200 / 8.1), Sports 1.5-1.6 L; ?atomm Aerial Atomm 3 248 / 3.5 (240 / 3.4; pace fixed 12-06: shiftTime 0.12 EST), Lightweight; ?fh460 Volvoh FH 460 90 limited (90), Truck; ?v850 Volvoh 850 T-5 Arr Estate 241 / 6.7 (245 / 6.9), Estate over 2.0 L, turbo; ?p406 Pugoat 406 Estate 2.0 194 / 10.3 (203 / 10.9), Estate 2.0 L; ?loggan Darcia Loggan MCV 1.6 157 / 13.5 (163 / 14.3), Estate 1.5-1.6 L; ?jook Nissun Jook 1.6 178 / 10.9 (170 / 11.5), SUV 1.5-1.6 L, in the traffic (70,000 EST); ?envyro Alexandar Dennys Envyro 400 100 limited, Bus, in the traffic off the Routemonster (0.05 of its 0.07).
+
+- [x] CAR BATCH 6, PART B (owner 12-06, ten road cars for the thin classes; each behind its own switch,
+  newcars8.ts + render/newcarlooks8.ts; names PROPOSED, owner to approve; specs checked against
+  published sources 12-06, each row's comment names them; MEASURED top km/h / 0-100 s vs the real
+  car): ?mustung Fjord Mustung GT 198 / 6.7 (~204 / ~6.9); ?chargah Doge Chargah R/T 204 / 6.9 (~200 /
+  ~7.0); ?zed350 Nissun 350Zed 249 / 6.1 (250 / 5.9); ?soopra Toyoter Soopra Mk4 TT 249 / 5.3 (250 /
+  5.1; pace fixed: quick sequential twins, curve low 0.8); ?showgun Mitsubushy Showgun DI-D 170 / 11.3 (170 / ~12.5 EST); ?arr8 Ordi Arr8 V10 323 / 3.7
+  (316 / 3.9; pace: 0.40 s manual change, still ~5 % quick, cause open); ?gtarr Nissun GT-Arr R35 315 / 3.6 (310 / 3.5; pace fixed: 0.175 s DCT change, boost built by the launch); ?em5 BMV
+  Em5 E39 250 / 5.1 (250 / ~5.0); ?ess2000 Honder Ess2000 250 / 6.3 (240 / 6.2); ?roadstar Smurt
+  Roadstar 174 / 11.1 (175 / 10.9). Traffic: DfT VEH0120 UK 2025 Q4 counts, taken off the generic
+  cars as batch 5 did (newcars8.ts comment). A drift build of the 350Z is its upgrades, later.
+
+## PASSED 12-06, ONE SOUND MENU (owner approved the ?soundmix sliders; then: "make sure the pause menu for mute and stuff and the main menu sound settings are the same menu and linked together ... It should include the mute button"; ?soundmix deleted, the default)
+
+- [x] SETTINGS > SOUND (MASTER, CAR, WORLD, MENU, each a slider + MUTE; menu/settingssound.ts, audiogroups.ts) is the ONE sound screen: opened from the main menu's SETTINGS, the pause menu's SETTINGS and the pause menu's SOUND button (which replaced the pause menu's own slider + MUTE). One store (localStorage rac3r.vol / rac3r.mute and rac3r.vol.<group>), read live, so the HUD VOL button, the M key and both menus agree. SETTINGS > CREDITS (menu/credits.ts) lists every credit from the one list src/creditsdata.ts; CREDITS.md is written from it (tools/creditsmd.mjs, checked by verify). Checks: tools/soundmixcheck.mjs.
+
+## PASSED 12-06, CRASH SPILLS (owner: "Crash spill, I think, was okay"; the default, ?crashspill deleted)
+
+- [x] NEXT 3, CRASHES SPILL MORE OIL AND WATER - BUILT 12-05 as ?crashspill (owner 12-05: gently more, by severity and chance, by what is damaged; max 8 wear cells; the burst comes out of the radiator's own water). Oil: `min(8, amt x 8)` x (0.5..1 by the engine's end) x (0.5..1 rolled) drops over `2 m x sqrt(n/4)`; rolls 1-3; radiator crack: up to 8 cells of engWater at once. On clean ground (crashOil direct, 200 seeds): amt 0.2 1-2 drops, 0.5 3-4, 0.75 4-6, 1.0+ 5-8 drops (distinct cells mean 4.7, max 8); far end about half (3-4 drops, cells mean 2.7); water crack size 0.5: 3-4 cells, size 1: 5-8 cells taken (distinct wet mean 4.0). A drop on a covered cell (the crash's glass) tries again, 4 tries (DROP_TRIES), and the burst takes only the water that landed; real hit(), front hatch: oil cells 3.4 (0.8) / 3.8 (1.2) (off 2.1 / 2.2), rear 0.8 / 1.2: 1.2 / 1.8 (off 0.5); the crash's oil then covers some of its water cells (wet 0.3 / 0.8 shown, 0.7 / 2.2 without the oil), overheating to 115 C 0-6 s sooner. Owner 12-05: the oil over the crash's own water stays (oil floats on water, "A leave it"). Real knobhill AI races (3 min, 11 AI, seeds 1-2): only hits under 0.2, no change (0-3 oil cells in total). Switch-off simhash / renderhash SAME. Photos tools/scratch/_crashspill-*.png.
+
+## DEFAULT 12-06, NO COLOURED DRIP PUFFS (owner, a screenshot of blue puffs behind a leaking car: "Still seeing blue smoke for leaks? Check and fix"; ?nodrips made the default, its switch and emitDrips deleted)
+
+- [x] NEXT 2, NO COLOURED SMOKE - BUILT 12-05 as ?nodrips (knobhill, 8 leaking cars, 60 s: blue+purple drip puffs 4755+4755 thrown, pool peak 921 -> 275, no early drops either way; renderhash --only knobhill,test-track,highway + simhash SAME off; photos tools/scratch/_nodrips-*.png) (owner 12-02: "blue and maybe even purple smoke sometimes for water
+  and oil. That should never happen ... the only smoke or steam should be steam white-grey and smoke
+  darker grey to black, depending on what's damaged"; "this should have been caught by our no new
+  systems rule"). CAUSE: ?faults' drips (render/enginesmoke.ts dripLeak, WATER_DRIP / OIL_DRIP)
+  are drawn as SMOKE-POOL particles in the water sheen / oil rim colours. FIX: remove those particle
+  drips; a leak drips through the EXISTING ground water / oil system (world/oil.ts spillOil and the
+  water patches) at the previously agreed rate; a damaged part has a chance to spill in a crash;
+  smoke stays steam (white-grey) or smoke (grey to black) only. CHECK FIRST what the ground system
+  already does for leaks and crashes. Its own switch.
+
 ## DONE 12-05, NO TAP BRAKE ON THE GREEN (owner: "get rid of that tap brake feature. They should race as soon as the lights go green.")
 
 - A held AI car on a rolling start now steps with its own controls (ai.ts heldInput brakes only a

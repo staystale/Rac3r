@@ -649,13 +649,15 @@ and, clear, goes on, indicates right and moves across over `MERGE_M` (40 m) of r
 `tools/scratch/_hwtrips.mjs` counts the passes, takes, joins and holds; `_tripshots.mjs` photographs
 a car leaving, a junction exit and a join; `_tripseeds.mjs` finds where the ways lie.
 
-### Baked sounds and the volume groups (?newsound, ?soundmix, 12-05)
+### Baked sounds and the volume groups (?newsound, the sound menu, 12-05)
 
-`?soundmix`: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,
+The sound menu: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,
 bump), WORLD (sirens) and MENU (nothing yet), each a volume and MUTE in `localStorage`
 `rac3r.vol.car|world|menu` (+ `.mute`); the master's `rac3r.vol` / `rac3r.mute` are unchanged.
-SETTINGS > SOUND (`menu/settingssound.ts`, over the `addSlider` of `menu/settings.ts`) sets
-them. Off: every voice into the master as before.
+ONE screen sets them and the master: `menu/settingssound.ts` (over the `addSlider` of
+`menu/settings.ts`), opened from SETTINGS (main and pause menu) and the pause menu's SOUND button;
+it reads the audio live. SETTINGS > CREDITS (`menu/credits.ts`) draws `src/creditsdata.ts`, the
+list `tools/creditsmd.mjs` writes CREDITS.md from.
 
 `?newsound`: `tools/soundbake.mjs` (pure DSP, seeded, no Web Audio) writes `assets/sound/`: per
 family (inline-4, cross-plane V8, diesel) x variant (round 2: M meaty, X meatier; B is the frozen
@@ -821,10 +823,8 @@ engine at `faultPowerK` of its power - the backfires a power cut pops, and engin
 `FAULT_SMOKE_SHARE` of an overheating one's, render/enginesmoke.ts), a fifth a SLOW PUNCTURE
 (tyrepressure.ts `startLeak`), the rest a slow water or oil LEAK (engineheat.ts `startFaultLeak`, the
 slowest crack a hit makes). A power loss's depth is rolled (`powerKept`: a cut-out's chance and how
-mild the rest run, by `mods.faultSeverity`, 1 at QUALITY 1 .. 0 at 10). A leaking engine DRIPS on the
-road (render/enginesmoke.ts `emitDrips`: road-level puffs under the radiator and the
-sump in the covers' looks, render/coverlooks.ts, left where they fall; `?nodrips=1` switches them off, the ground's own leak
-patches stay). A RESET mends them all
+mild the rest run, by `mods.faultSeverity`, 1 at QUALITY 1 .. 0 at 10). A leaking engine leaves only the ground's own wet and oil
+patches (physics/engineheat.ts stepLeaks; no coloured drip puffs). A RESET mends them all
 (damage.ts `repair` -> `damageInit`). The TEST
 garage's UPGRADES shows a QUALITY row (faults a race now and at stock).
 

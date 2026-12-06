@@ -1,8 +1,9 @@
 // audiosiren.ts - THE POLICE SIREN (?siren=1): voices of the sound engine (audio.ts), one for each
-// of the nearest chasing police cars (game/sirens.ts picks them), synthesised as the engine is -
-// no sound files. A square-wave carrier's pitch is swept by a slow oscillator (the sweep) on the
-// audio thread, so the pattern itself costs no per-frame work; per frame only each voice's level,
-// pan and brightness follow its car. Its visual twin is the flashing light bar
+// of the nearest chasing police cars (game/sirens.ts picks them). Two sources: with ?newsound the
+// baked recording's loop (assets/sound/rec-siren.wav, tools/lib/sirenloop.mjs), else synthesised
+// as the engine is - no sound files. A square-wave carrier's pitch is swept by a slow oscillator
+// (the sweep) on the audio thread, so the pattern itself costs no per-frame work; per frame only
+// each voice's level, pan and brightness follow its car. Its visual twin is the flashing light bar
 // (render/lightbar.ts), which shows the same state: a police car chasing.
 
 /** A siren pattern: the two pitches it moves between, how fast, and the sweep's shape. */
@@ -34,6 +35,10 @@ export const SIREN_VOICES = 2;
 // a voice's level right beside you: measured (tools/scratch/_sirenwav.mjs) at 25 m about 10 dB
 // under the engine at a steady 110 km/h; higher in pitch, it reads over it
 const SIREN_GAIN = 0.5;
+// the baked loop's lift to the generated siren's level: measured (tools/scratch/_g2siren.mjs, a
+// car passing at 8 m, rendered offline) the generated voice beside you is -13.6 dB RMS; the loop
+// (baked at -13 dB RMS) came out 11 dB under it at SIREN_GAIN alone; times 3.5 (+10.9 dB) matches
+const SIREN_LOOP_GAIN = 3.5;
 // m at which a siren is at half its level beside you (a gentle fall: a siren carries)
 const NEAR_M = 30;
 // m beyond which a siren is not heard, and the m before that over which it fades to nothing
@@ -52,8 +57,10 @@ const PHASE_S = 0.37;
 
 /** One siren voice: carrier -> tone -> level -> pan -> out; the sweep drives the carrier. */
 export interface SirenVoice {
-  carrier: OscillatorNode;
-  sweep: OscillatorNode;
+  // the oscillator, or the recording's loop
+  carrier: AudioScheduledSourceNode;
+  // the pattern's oscillator (none for the recording)
+  sweep: OscillatorNode | null;
   tone: BiquadFilterNode;
   level: GainNode;
   pan: StereoPannerNode | null;
@@ -90,6 +97,22 @@ export function buildSirenVoice(ctx: BaseAudioContext, out: AudioNode, tone: Sir
   sweep.connect(glide);
   glide.connect(depth);
   depth.connect(carrier.frequency);
+  const voice = chainOf(ctx, out, carrier, sweep);
+  carrier.start(startS);
+  sweep.start(startS);
+  return voice;
+}
+
+/**
+ * The tail every siren voice shares: source -> tone -> level -> pan -> out.
+ * @param ctx the audio context
+ * @param out the node it plays into
+ * @param carrier the sound source
+ * @param sweep the pattern's oscillator, or null
+ * @returns the voice, silent
+ */
+function chainOf(ctx: BaseAudioContext, out: AudioNode, carrier: AudioScheduledSourceNode,
+  sweep: OscillatorNode | null): SirenVoice {
   const voiceTone = ctx.createBiquadFilter();
   voiceTone.type = 'lowpass';
   voiceTone.frequency.value = BRIGHT_FAR_HZ;
@@ -102,9 +125,26 @@ export function buildSirenVoice(ctx: BaseAudioContext, out: AudioNode, tone: Sir
     level.connect(pan);
     pan.connect(out);
   } else level.connect(out);
-  carrier.start(startS);
-  sweep.start(startS);
   return { carrier, sweep, tone: voiceTone, level, pan, isSounding: false };
+}
+
+/**
+ * Builds one siren voice of the baked recording: its loop, started partway in.
+ * @param ctx the audio context
+ * @param out the node it plays into
+ * @param loop the siren loop (assets/sound/rec-siren.wav)
+ * @param startS audio clock time it starts, s
+ * @param offsetS where in the loop it starts, s
+ * @returns the voice
+ */
+export function buildSirenLoopVoice(ctx: BaseAudioContext, out: AudioNode, loop: AudioBuffer,
+  startS: number, offsetS: number): SirenVoice {
+  const source = ctx.createBufferSource();
+  source.buffer = loop;
+  source.loop = true;
+  const voice = chainOf(ctx, out, source, null);
+  source.start(startS, offsetS % loop.duration);
+  return voice;
 }
 
 /**
@@ -113,13 +153,18 @@ export function buildSirenVoice(ctx: BaseAudioContext, out: AudioNode, tone: Sir
  * @param ctx the audio context
  * @param out the node they play into (the master gain)
  * @param tone the pattern (SIREN_TONE's by default)
+ * @param loop the baked recording's loop (?newsound): the voices play it instead of the pattern;
+ *   each starts a third of the loop on from the last, so two are never in step
  * @returns the voices
  */
 export function buildSirens(ctx: BaseAudioContext, out: AudioNode,
-  tone: SirenTone = SIREN_TONES[SIREN_TONE]): SirenVoice[] {
+  tone: SirenTone = SIREN_TONES[SIREN_TONE], loop: AudioBuffer | null = null): SirenVoice[] {
   const voices: SirenVoice[] = [];
-  for (let i = 0; i < SIREN_VOICES; i++)
-    voices.push(buildSirenVoice(ctx, out, tone, ctx.currentTime + i * PHASE_S));
+  for (let i = 0; i < SIREN_VOICES; i++) {
+    voices.push(loop
+      ? buildSirenLoopVoice(ctx, out, loop, ctx.currentTime, i * loop.duration / 3)
+      : buildSirenVoice(ctx, out, tone, ctx.currentTime + i * PHASE_S));
+  }
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) return;
@@ -177,7 +222,8 @@ export function updateSirenVoices(voices: SirenVoice[], spots: SirenSpot[], now:
       continue;
     }
     const nearness = sirenNearness(Math.hypot(spot.dx, spot.dy));
-    voice.level.gain.setTargetAtTime(SIREN_GAIN * nearness, now, FOLLOW_TC_S);
+    const lift = voice.sweep ? 1 : SIREN_LOOP_GAIN;
+    voice.level.gain.setTargetAtTime(SIREN_GAIN * lift * nearness, now, FOLLOW_TC_S);
     voice.isSounding = nearness > 0;
     voice.tone.frequency.setTargetAtTime(
       BRIGHT_FAR_HZ + (BRIGHT_NEAR_HZ - BRIGHT_FAR_HZ) * nearness, now, FOLLOW_TC_S);

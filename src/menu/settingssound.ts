@@ -1,7 +1,10 @@
-// menu/settingssound.ts - SETTINGS > SOUND (?soundmix, owner 12-05: "we could have a sound setting
-// in the menu"): the master volume and the CAR, WORLD and MENU group volumes (audiogroups.ts),
-// each slider with its own MUTE. They are remembered on the device; the HUD's VOL button still
-// steps the master.
+// menu/settingssound.ts - THE ONE SOUND SCREEN (owner 12-05 "we could have a sound setting in the
+// menu"; 12-06 "the pause menu for mute and the main menu sound settings are the same menu"): the
+// master volume with its MUTE and the CAR, WORLD and MENU group volumes (audiogroups.ts), each
+// with its own MUTE. Opened from SETTINGS (main menu and pause menu) and from the pause menu's
+// SOUND button. It reads and writes the audio's own values (localStorage rac3r.vol / rac3r.mute
+// and rac3r.vol.<group>), live, so a change anywhere shows everywhere; the HUD's VOL button and the
+// M key change the same master.
 import { addPane, addElement } from './widgets.ts';
 import { addSlider, addFootRow } from './settings.ts';
 import { getSoundApi } from '../audiogroups.ts';

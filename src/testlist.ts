@@ -13,116 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'mustung',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Fjord Mustung GT (Ford Mustang GT 390 fastback 1968), '
-      + 'ROAD / Muscle',
-    where: 'Test link + &mustung=1: pick it in the garage (ROAD / '
-      + 'Muscle); a race in its class',
-    try: 'Drive it and race it in its class, beside the Shovelle. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Shovelle.',
-  },
-  {
-    id: 'chargah',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Doge Chargah R/T (Dodge Charger R/T 440, 1969), '
-      + 'ROAD / Muscle',
-    where: 'Test link + &chargah=1: pick it in the garage (ROAD / '
-      + 'Muscle); a race in its class',
-    try: 'Drive it and race it in its class, beside the Shovelle. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Shovelle.',
-  },
-  {
-    id: 'zed350',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Nissun 350Zed (Nissan 350Z, 2003-06), '
-      + 'ROAD / Sports over 2.0 L',
-    where: 'Test link + &zed350=1: pick it in the garage (ROAD / '
-      + 'Sports over 2.0 L); a race in its class',
-    try: 'Drive it and race it in its class, beside the Em3. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Em3.',
-  },
-  {
-    id: 'soopra',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Toyoter Soopra Mk4 TT (Toyota Supra, UK 1993-96), '
-      + 'ROAD / Sports over 2.0 L',
-    where: 'Test link + &soopra=1: pick it in the garage (ROAD / '
-      + 'Sports over 2.0 L); a race in its class',
-    try: 'Drive it and race it in its class, beside the Em3. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Em3.',
-  },
-  {
-    id: 'showgun',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Mitsubushy Showgun DI-D (Mitsubishi Shogun Mk3 LWB, 2000-06), '
-      + 'ROAD / SUV over 2.0 L',
-    where: 'Test link + &showgun=1: pick it in the garage (ROAD / '
-      + 'SUV over 2.0 L); a race in its class',
-    try: 'Drive it and race it in its class, beside the Strange Rover. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is not far slower than the Strange Rover (~11 s).',
-  },
-  {
-    id: 'arr8',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Ordi Arr8 V10 (Audi R8 V10, 2009-12), '
-      + 'ROAD / Supercar',
-    where: 'Test link + &arr8=1: pick it in the garage (ROAD / '
-      + 'Supercar); a race in its class',
-    try: 'Drive it and race it in its class, beside the Hurrikan. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Hurrikan.',
-  },
-  {
-    id: 'gtarr',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Nissun GT-Arr R35 (Nissan GT-R, 2009-11), '
-      + 'ROAD / Supercar',
-    where: 'Test link + &gtarr=1: pick it in the garage (ROAD / '
-      + 'Supercar); a race in its class',
-    try: 'Drive it and race it in its class, beside the Hurrikan. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Hurrikan.',
-  },
-  {
-    id: 'em5',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the BMV Em5 E39 (BMW M5 E39, 1998-2003), '
-      + 'ROAD / Saloon over 2.0 L Sport',
-    where: 'Test link + &em5=1: pick it in the garage (ROAD / '
-      + 'Saloon over 2.0 L Sport); a race in its class',
-    try: 'Drive it and race it in its class, beside the WRZ and the Evo. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the WRZ and the Evo.',
-  },
-  {
-    id: 'ess2000',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Honder Ess2000 (Honda S2000 AP1, 1999-2003), '
-      + 'ROAD / Sports 2.0 L',
-    where: 'Test link + &ess2000=1: pick it in the garage (ROAD / '
-      + 'Sports 2.0 L); a race in its class',
-    try: 'Drive it and race it in its class, beside the Silica. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Silica.',
-  },
-  {
-    id: 'roadstar',
-    added: '2026-12-06',
-    name: 'Car batch 6B: the Smurt Roadstar (Smart Roadster 0.7 turbo, 2003-05), '
-      + 'ROAD / Sports up to 1.2 L',
-    where: 'Test link + &roadstar=1: pick it in the garage (ROAD / '
-      + 'Sports up to 1.2 L); a race in its class',
-    try: 'Drive it and race it in its class, beside the kei cars. Crash it: '
-      + 'its own parts come off.',
-    wrong: 'It looks unlike the real car, or is far too fast or slow vs the kei cars.',
-  },
-  {
     id: 'newsound',
     added: '2026-12-05',
     name: 'Baked engine sounds (inline-4, V8, diesel): the version follows the ENGINE level; '
@@ -156,33 +46,29 @@ export const TEST_LIST: TestEntry[] = [
       + 'gravel too loud, thumps that machine-gun on a plain road, no sound at all.',
   },
   {
-    id: 'upgradepops',
+    id: 'realsfx',
     added: '2026-12-06',
-    name: 'Backfire pops on a lift-off only for upgraded engines (level 8 or more)',
-    where: 'Test link + &upgradepops=1&newsound=1: a stock car and one with ENGINE level 8',
-    try: 'Drive at high revs and lift off: the stock car does not pop, the level 8 engine does.',
-    wrong: 'A stock car that still pops on a lift, an upgraded engine that never does.',
+    name: 'Real recordings for the turbo whine, the dump valve and the police siren',
+    where: 'Test link + &newsound=1&siren=1: a turbo petrol car, a turbo diesel, a car with no '
+      + 'turbo; a chase with police cars',
+    try: 'Hold the throttle in a turbo car: a whine rises with the boost (a diesel has it too); '
+      + 'lift off at high boost: one puff on a petrol turbo car, none on a diesel or a car with '
+      + 'no turbo. In a chase the siren is a steady wail that follows the police car by distance '
+      + 'and side (not a pass-by that fades in and out).',
+    wrong: 'A whine that is too loud, bassy or clicks at the loop point, a puff on a diesel, a '
+      + 'siren that swells and fades by itself or jumps at its loop, a siren with no ?newsound '
+      + 'that sounds different from before.',
   },
   {
-    id: 'soundmix',
-    added: '2026-12-05',
-    name: 'SETTINGS has a SOUND screen: master, CAR, WORLD and MENU volumes, each with a MUTE',
-    where: 'Test link + &soundmix=1: SETTINGS > SOUND (main menu or pause menu)',
-    try: 'Move each slider and tap MUTE; the car sounds (engine, tyres) follow CAR; the HUD VOL '
-      + 'button still steps the master; settings are still there after a reload.',
-    wrong: 'A slider that does nothing, a volume that resets, text cut off, a button too small '
-      + 'to hit.',
-  },
-  {
-    id: 'aipuffs',
-    added: '2026-12-05',
-    name: 'Smoke, exhaust and dust trails no longer cut out: AI smoke only near the screen',
-    where: 'Test link + &aipuffs=1: a race VS AI with a full field, cold weather; also a gravel '
-      + 'run-off',
-    try: 'Smoke, exhaust and dust trails stay whole; AI cars coming into view already trail their '
-      + 'exhaust.',
-    wrong: 'Any trail cutting out or vanishing mid-air, the exhaust of an AI car '
-      + 'starting only once it is on screen.',
+    id: 'soundmenu',
+    added: '2026-12-06',
+    name: 'One SOUND screen (master + MUTE, CAR, WORLD, MENU) from SETTINGS and the pause menu; '
+      + 'SETTINGS > CREDITS lists every recording',
+    where: 'Main menu > SETTINGS > SOUND and CREDITS; pause > SOUND (and SETTINGS)',
+    try: 'Change the volume or tap MUTE in the pause menu SOUND, then look at the main menu '
+      + 'SETTINGS > SOUND: the same values. The CREDITS list scrolls and reads clearly.',
+    wrong: 'Two sound screens that disagree, a button too small to hit, credits text cut off '
+      + 'or overlapping.',
   },
   {
     id: 'fadesteps',
@@ -191,25 +77,6 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &fadesteps=1: anywhere with smoke (spin the tyres, a damaged engine)',
     try: 'Puffs fade out smoothly at the end.',
     wrong: 'A puff popping out, or the smoke looking less like the pixel style than before.',
-  },
-  {
-    id: 'crashspill',
-    added: '2026-12-05',
-    name: 'Crashes spill more oil and water, by how hard and what was hit',
-    where: 'Test link + &crashspill=1: a race VS AI; crash hard into a wall nose-first, then '
-      + 'lightly; roll a car',
-    try: 'A hard nose-first crash leaves more oil and some water on the road; a light tap leaves '
-      + 'little or none; a roll leaves a little oil.',
-    wrong: 'Big puddles from light taps, or a car overheating far sooner than before.',
-  },
-  {
-    id: 'nodrips',
-    added: '2026-12-05',
-    name: 'A leaking car drips only on the ground: no blue or purple puffs',
-    where: 'Test link + &nodrips=1: a race VS AI; get a leak, or hit a wall',
-    try: 'Watch a leaking car: only white-grey steam or grey-black smoke, and the wet and oil '
-      + 'patches on the road behind it; a crash into a wall still spills oil.',
-    wrong: 'Any blue, purple or other coloured puff, or the wet and oil patches missing.',
   },
   {
     id: 'aiupgrades',
@@ -222,128 +89,4 @@ export const TEST_LIST: TestEntry[] = [
       + 'setup.',
   },
 
-
-
-
-
-  {
-    id: 'cavaleer',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Vaxhaul Cavaleer GSi (Vauxhall Cavalier Mk3 2.0 16v, 150 PS)',
-    where: 'Test link + &cavaleer=1: pick it in the garage ('
-      + 'Saloon 2.0 L (with the Escourt RS2000)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'mondayo',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Fjord Mondayo 2.0 (Ford Mondeo Mk1 Zetec, 136 PS)',
-    where: 'Test link + &mondayo=1: pick it in the garage ('
-      + 'Saloon 2.0 L (with the Escourt RS2000)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'emarrtoo',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Toyoter Em-Arr-Too 1.6 (Toyota MR2 Mk1, mid-engined, 122 PS)',
-    where: 'Test link + &emarrtoo=1: pick it in the garage ('
-      + 'Sports 1.5-1.6 L (with the MX-5 and AE86)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'atomm',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Aerial Atomm 3 (Ariel Atom 3, 245 PS, 550 kg, bare frame)',
-    where: 'Test link + &atomm=1: pick it in the garage ('
-      + 'Lightweight (with the Seven)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'fh460',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Volvoh FH 460 (Volvo FH 4x2 tractor, limited 90 km/h)',
-    where: 'Test link + &fh460=1: pick it in the garage ('
-      + 'Truck (with the Scanyah)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'v850',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Volvoh 850 T-5 Arr Estate (Volvo 850 T-5R, 240 PS turbo five)',
-    where: 'Test link + &v850=1: pick it in the garage ('
-      + 'Estate over 2.0 L (with the V70 Arr)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'p406',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Pugoat 406 Estate 2.0 (Peugeot 406 Break, 135 PS)',
-    where: 'Test link + &p406=1: pick it in the garage ('
-      + 'Estate 2.0 L (with the A4 Avant)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'loggan',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Darcia Loggan MCV 1.6 (Dacia Logan MCV, 85 PS)',
-    where: 'Test link + &loggan=1: pick it in the garage ('
-      + 'Estate 1.5-1.6 L (with the Octayevia)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'jook',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Nissun Jook 1.6 (Nissan Juke, 117 PS; in the traffic at its UK share)',
-    where: 'Test link + &jook=1: pick it in the garage ('
-      + 'SUV 1.5-1.6 L (with the Cashcow and Sportsage)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'envyro',
-    added: '2026-12-06',
-    name: 'New road car: ' +
-      'Alexandar Dennys Envyro 400 (Alexander Dennis Enviro400 double-decker; in the traffic)',
-    where: 'Test link + &envyro=1: pick it in the garage ('
-      + 'Bus (with the Routemonster and Skool Bus)); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
 ];

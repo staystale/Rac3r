@@ -5,8 +5,9 @@
 // on the phone. Its own audio context, started by the first tap (a phone starts audio only from
 // one). It also renders the listening demos (tools/soundemo.mjs) through the SAME voice code in
 // an OfflineAudioContext: window.__soundDemo.
-import { createSampleVoice, loadBank, newTriggers, stepTriggers,
+import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
+import { buildSirens, updateSirenVoices } from './audiosiren.ts';
 import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { variantFor } from './enginefamily.ts';
@@ -28,14 +29,6 @@ interface Page {
   throttle: number; boost: number; hasTurbo: boolean; gear: number; sweepAt: number;
   triggers: ReturnType<typeof newTriggers>; backfires: number; status: HTMLElement;
   slider: HTMLInputElement; rpmText: HTMLElement;
-}
-
-/**
- * Loads the manifest of the baked sounds.
- * @returns the manifest
- */
-async function fetchManifest(): Promise<SoundManifest> {
-  return await (await fetch(SOUND_BASE + 'manifest.json')).json() as SoundManifest;
 }
 
 /**
@@ -73,6 +66,41 @@ export function demoDrive(time: number, idle: number, redline: number): { rpm: n
   return { rpm: idle + range * fall, throttle: 0, gear: 3, backfires };
 }
 
+// the turbo demo's pulls: [start s, end s, rpm share at the start, at the end, gear] and the lift
+// (s) after each, the revs falling this much share; the backfires (pops) land in the lifts
+const TURBO_PULLS: [number, number, number, number, number][] = [[1, 4, 0.05, 0.55, 1],
+  [4.8, 7.8, 0.35, 0.8, 2], [8.6, 11.6, 0.5, 0.97, 3], [12.4, 14.4, 0.6, 0.97, 3]];
+const TURBO_LIFT_S = 0.8, TURBO_LIFT_DROP = 0.25;
+const TURBO_BACKFIRES = [7.9, 11.7, 11.85, 14.5, 14.65, 14.8];
+
+/**
+ * The turbo demo's drive: four pulls with a lift after each (at mid, then high revs), the dump
+ * valve at every lift and pops in the last three, then the revs fall to idle. About 17 s.
+ * @param time seconds into the demo
+ * @param idle the idle rpm
+ * @param redline the top rpm of the family's points
+ * @returns the car's rpm, throttle, gear and the backfires so far
+ */
+export function turboDrive(time: number, idle: number, redline: number): { rpm: number;
+  throttle: number; gear: number; backfires: number } {
+  const range = redline - idle;
+  const backfires = TURBO_BACKFIRES.filter((when) => time >= when).length;
+  let last = { share: 0, gear: 1, end: 0 };
+  for (const [start, end, from, upTo, gear] of TURBO_PULLS) {
+    if (time >= start && time < end) {
+      return { rpm: idle + range * (from + (upTo - from) * (time - start) / (end - start)),
+        throttle: 1, gear, backfires };
+    }
+    if (time >= end && time < end + TURBO_LIFT_S) {
+      const fall = TURBO_LIFT_DROP * (time - end) / TURBO_LIFT_S;
+      return { rpm: idle + range * (upTo - fall), throttle: 0, gear, backfires };
+    }
+    if (time >= end) last = { share: upTo - TURBO_LIFT_DROP, gear, end: end + TURBO_LIFT_S };
+  }
+  const back = Math.min(1, Math.max(0, (time - last.end) / 2));
+  return { rpm: idle + range * last.share * (1 - back), throttle: 0, gear: last.gear, backfires };
+}
+
 /**
  * Renders one listening demo offline, through the voice of audiosamples.ts.
  * @param famId the family
@@ -81,10 +109,9 @@ export function demoDrive(time: number, idle: number, redline: number): { rpm: n
  * @returns the mono samples at 22050 Hz
  */
 async function renderDemo(famId: string, varId: string, kind: string): Promise<number[]> {
-  const manifest = await fetchManifest(), rate = manifest.sampleRate;
-  // ('turbo': the same drive stretched 1.6 times, so the pull lasts and the whoosh builds)
-  const stretch = kind === 'turbo' ? 1.6 : 1;
-  const seconds = kind === 'shots' ? 14 : 10.5 * stretch;
+  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate;
+  // ('turbo': four pulls with a lift after each, turboDrive)
+  const seconds = kind === 'shots' ? 14 : kind === 'turbo' ? 17.5 : 10.5;
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
   const bank = await loadBank(ctx, manifest, famId, varId, SOUND_BASE);
   if (kind === 'shots') {
@@ -104,16 +131,46 @@ async function renderDemo(famId: string, varId: string, kind: string): Promise<n
   } else {
     const voice = createSampleVoice(ctx, ctx.destination, bank, toneOfCar(famId + varId, 2));
     const triggers = newTriggers(), points = bank.points;
+    let turboBoost = 0;
     for (let time = 0; time < seconds; time += 1 / 60) {
-      const car = demoDrive(time / stretch, points[0], points[points.length - 1]);
+      const isTurbo = kind === 'turbo';
+      const car = isTurbo ? turboDrive(time, points[0], points[points.length - 1])
+        : demoDrive(time, points[0], points[points.length - 1]);
       // ('engine': no turbo, no blow-off, no pops - the engine alone)
       const isEngineOnly = kind === 'engine';
-      const boost = car.throttle > 0 && !isEngineOnly ? Math.min(1, 0.15 + (time - 1) * 0.5) : 0;
+      // (the turbo demo's boost builds on the throttle and falls on a lift, as the car's does)
+      turboBoost += (car.throttle - turboBoost) * (car.throttle > turboBoost ? 0.03 : 0.12);
+      const boost = isTurbo ? turboBoost
+        : car.throttle > 0 && !isEngineOnly ? Math.min(1, 0.15 + (time - 1) * 0.5) : 0;
       const input = { rpm: car.rpm, throttle: car.throttle, gear: car.gear, boost };
       voice.update(input, time);
       stepTriggers(triggers, voice, input, isEngineOnly ? 0 : car.backfires, time,
         famId !== 'diesel');
     }
+  }
+  const done = await ctx.startRendering();
+  return Array.from(done.getChannelData(0));
+}
+
+// the demo police car's speed past the listener, m/s, and the lane's offset, m
+const SIREN_PASS_MPS = 40, SIREN_PASS_LANE_M = 8;
+
+/**
+ * Renders the game's siren voice (audiosiren.ts) for one police car approaching, passing and
+ * leaving, offline.
+ * @param isRecording true: the baked recording's loop (?newsound); false: the generated siren
+ * @returns the mono samples at 22050 Hz, 14 s
+ */
+async function renderSirenPass(isRecording: boolean): Promise<number[]> {
+  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate, seconds = 14;
+  const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
+  const loop = isRecording ? await grabSound(ctx, SOUND_BASE, manifest.siren.file) : null;
+  const voices = buildSirens(ctx, ctx.destination, undefined, loop);
+  const spots = [{ isOn: true, dx: 0, dy: 0 }, { isOn: false, dx: 0, dy: 0 }];
+  for (let time = 0; time < seconds; time += 1 / 60) {
+    spots[0].dx = (time - seconds / 2) * SIREN_PASS_MPS;
+    spots[0].dy = SIREN_PASS_LANE_M;
+    updateSirenVoices(voices, spots, time);
   }
   const done = await ctx.startRendering();
   return Array.from(done.getChannelData(0));
@@ -154,7 +211,7 @@ function playing(page: Page): string {
 async function pickSounds(page: Page): Promise<void> {
   if (!page.ctx) {
     page.ctx = new AudioContext();
-    page.manifest = await fetchManifest();
+    page.manifest = await fetchManifest(SOUND_BASE);
   }
   if (page.ctx.state === 'suspended') await page.ctx.resume();
   if (!page.manifest) return;
@@ -312,4 +369,5 @@ export function mountSoundTest(): void {
   // (the tools read it)
   (window as unknown as { __soundPage: Page }).__soundPage = page;
   (window as unknown as { __soundDemo: typeof renderDemo }).__soundDemo = renderDemo;
+  (window as unknown as { __sirenDemo: typeof renderSirenPass }).__sirenDemo = renderSirenPass;
 }
