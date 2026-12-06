@@ -26,6 +26,10 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
   Nissan Juke 1.6, ADL Enviro400 bus; F: Audi R8 V10, Nissan GT-R R35, BMW M5 E39, Honda S2000,
   Smart Roadster. Sound RESUMED (owner: keep working, they check in the morning): Worker D,
   recordings -> _listen/rec. Hourly foreman check (cron, session-only).
+- RECORDINGS DONE (Worker D, 54752f36 CREDITS.md): 6 gear, 5 dump valve, 6 turbo, all CC0 Freesound
+  PREVIEWS (lossy; originals need a login), on /_listen/ under REAL RECORDINGS. Only dumpvalve-1 and
+  turbo-1 are real turbo recordings (quiet, hissy); 2-5 are air releases; turbo-5 is a jet. Worker
+  D suggests: gear-2 / gear-1 / gear-6; dumpvalve-4 / -2 / -1; turbo-1 / turbo-5. Owner to pick.
 
 ## Where we were (12-05 afternoon)
 
