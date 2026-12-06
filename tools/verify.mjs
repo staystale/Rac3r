@@ -78,11 +78,13 @@ console.log(`encoding: ${textFiles.length} files, ${encHits} bad lines`);
 
 const tscOk = runPart("tsc", "node_modules/typescript/bin/tsc", ["-p", "tsconfig.json"]);
 const lintOk = runPart("lint", "tools/lint.mjs", []);
+const creditsOk = runPart("credits", "tools/creditsmd.mjs", ["--check"]);
 
 const parts = [];
 if (failed) parts.push("syntax");
 if (encHits) parts.push("encoding");
 if (!tscOk) parts.push("tsc");
 if (!lintOk) parts.push("lint");
+if (!creditsOk) parts.push("credits");
 console.log(parts.length ? `verify: FAIL (${parts.join(", ")})` : "verify: OK");
 process.exitCode = parts.length ? 1 : 0;

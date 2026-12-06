@@ -7,8 +7,8 @@ import { STEER_FEEL, setSteerFeel, stickReach, curveSteer } from '../core/steerf
 import { MENU_COL } from './palette.ts';
 import { showAccolades } from './accolades.ts';
 import { showSound } from './settingssound.ts';
+import { showCredits } from './credits.ts';
 import { getSoundApi } from '../audiogroups.ts';
-import { FIX } from '../core/fixes.ts';
 
 // what one menu context needs here (menu.ts builds it)
 interface Menu { root: HTMLElement; openedAt: number }
@@ -59,7 +59,9 @@ export function addSlider(menu: Menu, panel: HTMLElement, spec: SliderSpec): HTM
   slider.max = '100';
   slider.step = String(spec.step ?? 10);
   slider.value = String(Math.round(spec.read() * 100));
-  slider.style.cssText = 'flex:1;min-width:0;min-height:34px;accent-color:' + MENU_COL.accent;
+  // (44 px with a MUTE: the sound screen is used again and again, CLAUDE.md section 5)
+  slider.style.cssText = `flex:1;min-width:0;min-height:${spec.mute ? 44 : 34}px;accent-color:`
+    + MENU_COL.accent;
   row.appendChild(slider);
   const show = () => {
     const pct = Math.round(spec.read() * 100);
@@ -92,7 +94,7 @@ export function addSlider(menu: Menu, panel: HTMLElement, spec: SliderSpec): HTM
  */
 function markMute(button: HTMLElement, isMuted: boolean): void {
   button.textContent = isMuted ? 'MUTED' : 'MUTE';
-  button.style.cssText = 'flex:none;min-width:58px;min-height:34px;padding:0 4px;font-size:11px;'
+  button.style.cssText = 'flex:none;min-width:64px;min-height:44px;padding:0 4px;font-size:11px;'
     + (isMuted ? 'opacity:1;color:' + MENU_COL.bad : 'opacity:0.7');
 }
 
@@ -137,14 +139,17 @@ export function showSettings(menu: Menu, back: () => void, resume?: () => void):
   addElement(panel, 'h2', 'SETTINGS');
   addButton(menu, panel, 'STEERING CONTROLS ›',
     () => showSteering(menu, () => showSettings(menu, back, resume), resume));
-  // ?soundmix: the volumes (menu/settingssound.ts)
-  if (FIX.soundmix && getSoundApi()) {
+  // the volumes: the one SOUND screen, also reached from the pause menu (menu/settingssound.ts)
+  if (getSoundApi()) {
     addButton(menu, panel, 'SOUND ›',
       () => showSound(menu, () => showSettings(menu, back, resume), resume));
   }
   // (the Story's trophies and the test mode's fastest laps - menu/accolades.ts)
   addButton(menu, panel, 'ACCOLADES ›',
     () => showAccolades(menu, () => showSettings(menu, back, resume), resume));
+  // (everything the game uses that is someone else's: src/creditsdata.ts)
+  addButton(menu, panel, 'CREDITS ›',
+    () => showCredits(menu, () => showSettings(menu, back, resume), resume));
   addFootRow(menu, panel, back, resume);
 }
 

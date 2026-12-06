@@ -45,14 +45,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'that sounds different from before.',
   },
   {
-    id: 'soundmix',
-    added: '2026-12-05',
-    name: 'SETTINGS has a SOUND screen: master, CAR, WORLD and MENU volumes, each with a MUTE',
-    where: 'Test link + &soundmix=1: SETTINGS > SOUND (main menu or pause menu)',
-    try: 'Move each slider and tap MUTE; the car sounds (engine, tyres) follow CAR; the HUD VOL '
-      + 'button still steps the master; settings are still there after a reload.',
-    wrong: 'A slider that does nothing, a volume that resets, text cut off, a button too small '
-      + 'to hit.',
+    id: 'soundmenu',
+    added: '2026-12-06',
+    name: 'One SOUND screen (master + MUTE, CAR, WORLD, MENU) from SETTINGS and the pause menu; '
+      + 'SETTINGS > CREDITS lists every recording',
+    where: 'Main menu > SETTINGS > SOUND and CREDITS; pause > SOUND (and SETTINGS)',
+    try: 'Change the volume or tap MUTE in the pause menu SOUND, then look at the main menu '
+      + 'SETTINGS > SOUND: the same values. The CREDITS list scrolls and reads clearly.',
+    wrong: 'Two sound screens that disagree, a button too small to hit, credits text cut off '
+      + 'or overlapping.',
   },
   {
     id: 'fadesteps',

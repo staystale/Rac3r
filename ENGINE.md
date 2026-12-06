@@ -649,13 +649,15 @@ and, clear, goes on, indicates right and moves across over `MERGE_M` (40 m) of r
 `tools/scratch/_hwtrips.mjs` counts the passes, takes, joins and holds; `_tripshots.mjs` photographs
 a car leaving, a junction exit and a join; `_tripseeds.mjs` finds where the ways lie.
 
-### Baked sounds and the volume groups (?newsound, ?soundmix, 12-05)
+### Baked sounds and the volume groups (?newsound, the sound menu, 12-05)
 
-`?soundmix`: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,
+The sound menu: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,
 bump), WORLD (sirens) and MENU (nothing yet), each a volume and MUTE in `localStorage`
 `rac3r.vol.car|world|menu` (+ `.mute`); the master's `rac3r.vol` / `rac3r.mute` are unchanged.
-SETTINGS > SOUND (`menu/settingssound.ts`, over the `addSlider` of `menu/settings.ts`) sets
-them. Off: every voice into the master as before.
+ONE screen sets them and the master: `menu/settingssound.ts` (over the `addSlider` of
+`menu/settings.ts`), opened from SETTINGS (main and pause menu) and the pause menu's SOUND button;
+it reads the audio live. SETTINGS > CREDITS (`menu/credits.ts`) draws `src/creditsdata.ts`, the
+list `tools/creditsmd.mjs` writes CREDITS.md from.
 
 `?newsound`: `tools/soundbake.mjs` (pure DSP, seeded, no Web Audio) writes `assets/sound/`: per
 family (inline-4, cross-plane V8, diesel) x variant (round 2: M meaty, X meatier; B is the frozen

@@ -1,0 +1,89 @@
+// creditsdata.ts - THE CREDITS, as data: the one list. menu/credits.ts draws the CREDITS screen
+// and tools/creditsmd.mjs writes CREDITS.md from it (verify checks the file matches), so nothing is
+// kept by hand twice. ADD a credit for anything taken from someone else: ONE entry in a group
+// below ({ what: title and what it is, who: author (site), licence, link: source page,
+// licenceUrl?: the licence text }), then run `node tools/creditsmd.mjs`. The © sign is plain here.
+
+/**
+ * One credit: what it is (with its title), whose it is (author, and the site it came from), its
+ * licence, and a link to the source page. licenceUrl, when given, is the licence's own text (the
+ * licence name then links there and the source link is shown beside it).
+ */
+export interface Credit {
+  what: string; who: string; licence: string; link: string; licenceUrl?: string;
+}
+
+/** The groups of credits, in the order the screen shows them. */
+export const CREDITS: { heading: string; items: Credit[] }[] = [
+  {
+    heading: 'MAP DATA',
+    items: [
+      { what: 'Circuit venues: roads, buildings, grandstands, fences, woods',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'Circuit venues: the heights of the ground',
+        who: 'Produced using Copernicus data and information funded by the European Union'
+          + ' - EU-DEM layers', licence: 'Copernicus data policy',
+        link: 'https://land.copernicus.eu/en/data-policy' },
+      { what: 'Circuit venues outside Europe (Snoozuka, Yass Marina, Bathworst): the heights of'
+        + ' the ground',
+        who: 'Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological'
+          + ' Survey', licence: 'public domain',
+        link: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-'
+          + 'shuttle-radar-topography-mission-srtm-1' },
+      { what: 'Spikes Peak (the hill climb): the road',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'Spikes Peak (the hill climb): the heights of the road',
+        who: 'USGS 3D Elevation Program (3DEP) data via Open Topo Data', licence: 'public domain',
+        link: 'https://www.opentopodata.org/datasets/ned/' },
+    ],
+  },
+  {
+    heading: 'CIRCUIT MAPS (TRACED)',
+    items: [
+      { what: 'Brands Snatch: "Brands Hatch 2003"', who: 'John Chapman',
+        licence: 'CC BY-SA 4.0',
+        link: 'https://commons.wikimedia.org/wiki/File:Brands_Hatch_2003.svg' },
+      { what: 'Knobhill: "Knockhill circuit map"', who: 'Desmodromico (Italian Wikipedia)',
+        licence: 'CC BY-SA 3.0',
+        link: 'https://commons.wikimedia.org/wiki/File:Knockhill_circuit_map.png' },
+      { what: 'Slidden Hill: "Lydden Hill - Rallycross"', who: 'Jorjum', licence: 'CC BY-SA 4.0',
+        link: 'https://commons.wikimedia.org/wiki/File:Lydden_Hill_-_Rallycross.svg' },
+    ],
+  },
+  {
+    heading: 'FONTS',
+    items: [
+      { what: 'Silkscreen', who: 'Jason Kottke', licence: 'SIL OFL 1.1',
+        link: 'https://openfontlicense.org' },
+      { what: 'Press Start 2P', who: 'CodeMan38', licence: 'SIL OFL 1.1',
+        link: 'https://openfontlicense.org' },
+      { what: 'VT323', who: 'Peter Hull', licence: 'SIL OFL 1.1',
+        link: 'https://openfontlicense.org' },
+    ],
+  },
+  {
+    heading: 'SOUNDS',
+    items: [
+      { what: 'Gear change: "Gear 1 - Mustang gear stick"',
+        who: 'mincedbeats (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/s/630543',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Turbo whine: "Nissan Skyline GT-R - engine and exhaust sound" (YouTube'
+        + ' NpqxDM7pejs)',
+        who: 'LowFps (YouTube), via Wikimedia Commons', licence: 'CC BY 3.0',
+        link: 'https://www.youtube.com/watch?v=NpqxDM7pejs',
+        licenceUrl: 'https://creativecommons.org/licenses/by/3.0/' },
+      { what: 'Dump valve: "Mitsubishi Lancer Evolution VI - engine and exhaust sound" (YouTube'
+        + ' p2UANOqploM)',
+        who: 'prone (YouTube), via Wikimedia Commons', licence: 'CC BY 3.0',
+        link: 'https://www.youtube.com/watch?v=p2UANOqploM',
+        licenceUrl: 'https://creativecommons.org/licenses/by/3.0/' },
+      { what: 'Police siren: "Cop Car Siren"',
+        who: 'Mike Koenig - SoundBible.com', licence: 'CC BY 3.0',
+        link: 'https://soundbible.com/mp3/Cop%20Car%20Siren-SoundBible.com-1231381021.mp3',
+        licenceUrl: 'https://creativecommons.org/licenses/by/3.0/' },
+    ],
+  },
+];

@@ -4,9 +4,10 @@ import { showTrackSelect } from './tracks.ts';
 import { showMenu, hideMenu } from '../menu.ts';
 import { addPauseClock } from './pauseclock.ts';
 import { showSettings } from './settings.ts';
+import { showSound } from './settingssound.ts';
+import { getSoundApi } from '../audiogroups.ts';
 import type { Menu } from '../menu.ts';
 import type { PauseActions, ResultsActions, ResultRow, ResultsFlow } from './menutypes.ts';
-import { MENU_COL } from './palette.ts';
 import { finishLabel } from '../highway/finish.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
@@ -24,43 +25,17 @@ export function showPause(menu: Menu, act: PauseActions) {
     hideMenu(menu);
   act.resume();
   }, 'go');
-  // SOUND (requirement: sound needs a volume control / mute button in pause menu too please - kinda
-  // high priority): a slider 0-100 % and MUTE; audio.ts remembers both (localStorage rac3r.vol /
-  // rac3r.mute)
-  if (act.audio) {
-    const audio = act.audio, row = addElement(panel, 'div', '', 'row');
-    row.style.alignItems = 'center';
-    const label = addElement(row, 'div', '');
-    label.style.cssText = 'width:96px;font-size:12px';
-    const slider = document.createElement('input');
-    slider.type = 'range';
-    slider.min = '0';
-    slider.max = '100';
-    slider.step = '5';
-    slider.value = String(Math.round(audio.volume * 100));
-    slider.style.cssText = 'flex:1;min-height:34px;accent-color:' + MENU_COL.accent;
-    row.appendChild(slider);
-    let muteBtn: HTMLButtonElement | null = null;
-    const showSound = () => {
-      label.textContent = 'SOUND ' + (audio.muted ? 'MUTED' : Math.round(audio.volume * 100)
-        + '%');
-    if (muteBtn) {
-      muteBtn.textContent = audio.muted ? 'UNMUTE' : 'MUTE';
-    muteBtn.classList.toggle('on', audio.muted);
-    }
-    };
-    slider.addEventListener('input', () => {
-      audio.setVolume(+slider.value / 100);
-    if (audio.muted && +slider.value > 0) audio.toggleMute();
-    showSound();
-    });
-    muteBtn = addButton(menu, row, 'MUTE', () => {
-      audio.toggleMute();
-    showSound();
-    });
-    showSound();
-    addPauseClock(row);   // the alarm clock beside MUTE (menu/pauseclock.ts)
-  } else addPauseClock(addElement(panel, 'div', '', 'row'));
+  // SOUND: the one sound screen (menu/settingssound.ts), the same as SETTINGS > SOUND in the main
+  // menu: master volume and MUTE, CAR / WORLD / MENU. The alarm clock sits beside it.
+  const soundRow = addElement(panel, 'div', '', 'row') as HTMLElement;
+  soundRow.style.alignItems = 'center';
+  if (getSoundApi()) {
+    addButton(menu, soundRow, 'SOUND ›', () => showSound(menu, () => showPause(menu, act), () => {
+      hideMenu(menu);
+      act.resume();
+    }));
+  }
+  addPauseClock(soundRow);   // the alarm clock beside it (menu/pauseclock.ts)
   addHudButton(menu, panel, act);
   addButton(menu, panel, 'SETTINGS ›', () => showSettings(menu, () => showPause(menu, act), () => {
     hideMenu(menu);
