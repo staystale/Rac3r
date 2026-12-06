@@ -41,11 +41,10 @@ export const TEST_LIST: TestEntry[] = [
     id: 'snowedge',
     added: '2026-12-06',
     name: 'Snow lies lighter along the road edge, so the edge always reads',
-    where: 'Test link + &snowedge=1 (lighter band), =2 (white, full, opaque) or =3 (wider, cool '
-      + 'tint): a snowy circuit, a gravel or snow rally stage, rallycross',
+    where: 'Test link + &snowedge=1: a snowy circuit, a gravel or snow rally stage, rallycross',
     try: 'Let the snow build until the track is covered: one band runs along each edge of the '
-      + 'track, tarmac, gravel, dirt or snow road alike. Which of the three reads best on every '
-      + 'track?',
+      + 'track, tarmac, gravel, dirt or snow road alike. It is lighter where the snow is thin '
+      + '(tarmac) and a blue-grey where the snow is thick and white (gravel, snow roads).',
     wrong: 'A band that is too bright or too faint, one on grass or on a verge, one that '
       + 'flickers, blocky edges that look wrong at night.',
   },
