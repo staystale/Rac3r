@@ -224,6 +224,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 3. OPEN, IN THE OWNER'S ORDER
 
+- [ ] SOUND POLISH PASS (owner 12-06: "can you do a pass over the sounds after our current work is in ... just volume. Check everything and smooth / quick fade on n outs on all sounds that need it - impacts should have no fade in for example"). AFTER the sound jobs in hand land (bits, rain/menu, distance + other cars' engines, tyre/liquid, crash layers). (1) LEVELS: measure every sound as heard in the game (offline render through the game's playback: engine families at idle / cruise / full, road, rain, wind, crowd, siren, crashes by tier, parts, tyre, liquids) and report one table of dB against the engine; the owner judges by ear, balance changes are proposals. (2) FADES: every one-shot ends with a short fade (no click on a cut tail), every loop starts and stops with a quick fade (no click), voice stealing fades; IMPACTS (crashes, thuds, pops, knocks) keep a hard start - no fade in. A check tool lists each sound's start/end slope so a click is caught.
+
 THE ROAD TO THE FINISHED PRODUCT (owner 11-22: "that's about right"): 1 ghost + accolades (PASSED
 11-22: TODO-DONE, PASSED 11-22, GHOST CARS AND ACCOLADES), the stage fixes, SPIKES PEAK; 2 PIT STOPS; 3 LOADING + PERFORMANCE (a steady 60 fps: the catch-up spike PASSED 11-22, TODO-DONE; the wins 2-6 to
 measure); 4 the new
