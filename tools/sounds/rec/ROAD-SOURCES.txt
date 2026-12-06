@@ -1,0 +1,14 @@
+Real recordings for the road sounds (?roadsfx), cut to 16-bit mono 22050 Hz loops / one-shots by
+the owner's pick of 12-06 (list.json of the listening folder). Baked by tools/lib/roadfx.mjs into
+assets/sound/roadfx/. Credits: CREDITS.md.
+road-skid-1-loop.wav   Car tire squeal skid loop - audible-edge (Tom Haigh), via OpenGameArt
+                       https://opengameart.org/content/car-tire-squeal-skid-loop  CC BY 3.0
+road-skid-3-loop.wav   Tires Squealing - Mike Koenig, SoundBible.com  CC BY 3.0
+road-skid-5-loop.wav   Car Spinning Out - Mike Koenig, SoundBible.com  CC BY 3.0
+road-skid-6-loop.wav   Car Loosing Control - Mike Koenig, SoundBible.com  CC BY 3.0
+road-gravel-1-loop.wav gravel.wav, Stunt Rally / VDrift sounds, various authors
+road-grass-1-loop.wav  grass.wav, same pack
+road-bump-1.wav        bump_front.wav, same pack
+road-bump-2.wav        bump_rear.wav, same pack
+                       (the Stunt Rally pack: https://opengameart.org/content/stunt-rally-sounds,
+                       CC BY-SA 3.0: these trimmed copies stay CC BY-SA 3.0)

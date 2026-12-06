@@ -37,6 +37,8 @@ export const KERB_RIDGE = 0.005;
 // m between ridges. Long enough to survive a 120 Hz sim at 40 m/s without aliasing (5+ samples
 // per ridge); shorter ones beat badly.
 export const KERB_RIDGE_L = 1.8;
+// m: a kerb's red or white stripe (render/kerbs.ts; the road sounds' thump rate, audioroad.ts)
+export const KERB_TOOTH_M = 2.0;
 
 // m of gravel between the kerb and the fence. MEASURED: at 30 m a car entering at
 // 20 m/s still reached the fence at 10 m/s, so the trap never actually caught anyone — it was

@@ -14,6 +14,7 @@ import { wavBytes, readWav, SAMPLE_RATE } from './lib/dsp.mjs';
 import { FAMILIES, VARIANTS, buildEngineLoop } from './lib/enginebake.mjs';
 import { blowOff, popSet, turboWhoosh } from './lib/oneshots.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
+import { bakeRoadfx, HIGHPASS_HZ } from './lib/roadfx.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outDir = root + 'assets/sound/', specDir = root + 'tools/scratch/spectro/';
@@ -140,6 +141,8 @@ manifest.turbo.M = manifest.turbo.X = { file: 'turbo-r2.wav', hz: whoosh.freq, g
   rate0: 1, span: 1 };
 rows.push({ name: 'turbo-r2.wav', rpm: 0, len: whoosh.samples.length,
   ...writeSound('turbo-r2.wav', whoosh.samples), ...bandShares(whoosh.samples) });
+// ?roadsfx: the road sounds (tools/lib/roadfx.mjs)
+const roadRows = bakeRoadfx(root, manifest);
 writeFileSync(outDir + 'manifest.json', JSON.stringify(manifest, null, 1) + '\n');
 
 const pct = (val) => (val * 100).toFixed(1).padStart(6);
@@ -162,3 +165,12 @@ console.log(`new files ${rows.length}, ${(totalBytes / 1024).toFixed(0)} KB, wor
   + `${worstPeak.toFixed(2)} dBFS; engine loops: largest seam jump ${worstSeam.toFixed(4)} (up to `
   + `${(worstRatio * 100).toFixed(0)}% of that loop's largest step), most energy above 3 kHz `
   + `${(worstOver * 100).toFixed(1)}%`);
+
+// the road sounds: RMS dBFS and the band shares (<120 / 120-1.5k / 1.5-3k / >3k, %) before -> after
+const share = (bands) => [bands.sub, bands.body, bands.mid, bands.over3k]
+  .map((val) => Math.round(val * 100)).join('/');
+console.log(`roadfx (skid-5 / skid-6 high-passed at ${HIGHPASS_HZ} Hz):`);
+for (const row of roadRows) {
+  console.log('  ' + row.name.padEnd(16) + row.rms.toFixed(1).padStart(7) + ' dB  '
+    + share(row.before) + ' -> ' + share(row.after));
+}

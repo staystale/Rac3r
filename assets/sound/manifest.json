@@ -332,5 +332,19 @@
    "rate0": 1,
    "span": 1
   }
+ },
+ "roadfx": {
+  "squeal": {
+   "lateral": "roadfx/skid-1-loop.wav",
+   "brake": "roadfx/skid-3-loop.wav",
+   "spin": "roadfx/skid-5-loop.wav",
+   "slide": "roadfx/skid-6-loop.wav"
+  },
+  "gravel": "roadfx/gravel-1-loop.wav",
+  "grass": "roadfx/grass-1-loop.wav",
+  "bump": {
+   "front": "roadfx/bump-1.wav",
+   "rear": "roadfx/bump-2.wav"
+  }
  }
 }

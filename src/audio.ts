@@ -5,6 +5,8 @@ import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { FIX } from './core/fixes.ts';
 import { updateNewSound, newSoundDebug } from './audionew.ts';
+import { roadDebug, slipDemandOf, soundSurfaceId, surfaceSound,
+  updateRoadSounds } from './audioroad.ts';
 import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
   registerSoundApi } from './audiogroups.ts';
 import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
@@ -37,13 +39,14 @@ interface AudioCar {
   vx: number; vy: number; rpm: number; gear: number;
   brakeLight?: number;   // the reverse throttle while backing up (gear < 0)
   groundVF?: number; groundVR?: number;   // the axles' vertical speed over bumps, m/s
-  in?: { throttle: number };
+  yawRate?: number;
+  in?: { throttle: number; brake?: number };
   throttleUsed?: number; boost?: number; backfires?: number;   // ?newsound (audionew.ts)
   levels?: { engine?: number } | null;
   spec: { id: string; redline: number; idleRpm: number; cyl?: number };
-  surface?: { id: string };
+  surface?: { id: string; under?: string };
   t?: { satF?: number; satR?: number; slipSpeedF?: number; slipSpeedR?: number; lockedF?: boolean;
-    lockedR?: boolean };
+    lockedR?: boolean; vLong?: number; vLat?: number };
 }
 
 /**
@@ -359,16 +362,9 @@ function updateTyreNoise(state: LiveAudio, car: AudioCar, now: number, speed: nu
   // --- 2. RESPONSIVE TYRE SCREECH (From Turning, Braking, and Burnouts) ---
   // Reads telemetry `car.t` (rule 10: live physical state)
   const telem: NonNullable<AudioCar['t']> = car.t || {};
-  const latSlip = Math.max(Math.abs(telem.satF || 0), Math.abs(telem.satR || 0));
-  const longSlip = Math.max(Math.abs(telem.slipSpeedF || 0), Math.abs(telem.slipSpeedR || 0));
-  const isLocked = Boolean(telem.lockedF || telem.lockedR);
-
-  // Demand: 1.0 = full friction limit reached
-  const slipDemand = Math.max(
-    latSlip,                         // turning scrub
-    Math.min(2.5, longSlip / 3.5),   // wheelspin / braking slip
-    isLocked ? 1.6 : 0               // locked wheels under hard brake
-  );
+  // Demand: 1.0 = full friction limit reached (turning scrub, wheelspin / braking slip, locked
+  // wheels; audioroad.ts, which ?roadsfx shares)
+  const slipDemand = slipDemandOf(telem);
 
   const isLoose = isLooseSurface(surfId);
 
@@ -472,6 +468,16 @@ function updateAudio(state: AudioState, car: AudioCar) {
     live.engine.gain.gain.setTargetAtTime(0, now, 0.04);
   } else updateEngineVoice(live, car, now);
   const surfId = car.surface ? car.surface.id : 'tarmac';
+  // ?roadsfx: the recordings (audioroad.ts) in place of the three noise voices; plain tarmac and
+  // the kerb keep the old subtle road hiss (no recording yet), nothing else of the old surface
+  // voice. Until the files are loaded the old voices play.
+  if (FIX.roadsfx && updateRoadSounds(live.ctx, outOf(live, 'car'), car, now)) {
+    live.tyre.gain.gain.setTargetAtTime(0, now, 0.04);
+    live.bump.gain.gain.setTargetAtTime(0, now, 0.03);
+    const isHard = surfaceSound(soundSurfaceId(car)) === 'hard';
+    updateSurfaceNoise(live, now, isHard ? speed : 0, 'tarmac');
+    return;
+  }
   updateTyreNoise(live, car, now, speed, surfId);
   updateSurfaceNoise(live, now, speed, surfId);
   updateBumpVoice(live, car, now, speed, surfId);
@@ -525,6 +531,16 @@ function toggleMute(state: AudioState) {
       state.ctx.currentTime, 0.03);
   }
   return state.muted;
+}
+
+/**
+ * The old noise voices' gains now (the tools).
+ * @param state the audio state
+ * @returns the tyre, surface and bump gains (-1: not built)
+ */
+function oldVoiceGains(state: AudioState) {
+  const gainOf = (voice: { gain: GainNode } | null) => voice?.gain ? voice.gain.gain.value : -1;
+  return { tyre: gainOf(state.tyre), surface: gainOf(state.surface), bump: gainOf(state.bump) };
 }
 
 /**
@@ -594,6 +610,9 @@ export function createAudio(enabled: boolean = true) {
       toggleGroupMute(state.groupSets, state.groups, state.ctx, group),
     groupVolume: (group: GroupId) => state.groupSets[group].volume,
     groupMuted: (group: GroupId) => state.groupSets[group].muted,
+    // (tools) the old noise voices' gains; ?roadsfx: the road voices' levels and thump counts
+    get oldVoices() { return oldVoiceGains(state); },
+    get roadLevels() { return roadDebug(); },
     // ?newsound: the baked voice's family, sources and playback rates (tools)
     get newSound() { return newSoundDebug(); },
     // the group gains (tools)

@@ -8,6 +8,7 @@
 // once per subtrack (KerbRun), and a kerb whose box misses the tile is skipped: the same teeth
 // drawn in the same order, so the same pixels (renderhash).
 import { LEVEL } from "../world/state.ts";
+import { KERB_TOOTH_M } from "../world/bounds.ts";
 import { COL } from "../world/colours.ts";
 import type { CurvedKerb } from "../world/types.ts";
 import type { View } from "./types.ts";
@@ -62,7 +63,7 @@ function drawKerbTooth(ctx: KerbCtx, sub: Sub, kerb: CurvedKerb, index: number) 
   const endPt = pts[(index + 1) % count];
 
   // Red and white kerb teeth alternating every 2.0 m along the corner
-  const tooth = Math.floor(startPt.dist / 2.0) % 2;
+  const tooth = Math.floor(startPt.dist / KERB_TOOTH_M) % 2;
   view.ctx.fillStyle = tooth ? COL.kerbB : COL.kerbA;
 
   const iaX = toScreenX(startPt.x + sgn * startPt.nx * halfW), iaY = toScreenY(

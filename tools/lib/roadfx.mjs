@@ -1,0 +1,53 @@
+// roadfx.mjs - THE ROAD SOUNDS' BAKE (?roadsfx): the owner's picked real recordings (tools/sounds/
+// rec/road-*.wav, sources in ROAD-SOURCES.txt) into assets/sound/roadfx/, listed in the manifest's
+// "roadfx" key for src/audioroad.ts. The tyre squeals are scaled to one RMS so they crossfade
+// evenly; skid-5 (spin) and skid-6 (lost control) have an engine under them, so they are high-passed
+// at HIGHPASS_HZ (the bands before / after are printed). The surface loops and the bump one-shots
+// are copied as they are.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { biquad, biquadCoefs, circular, readWav, rms, wavBytes } from './dsp.mjs';
+import { bandShares } from './spectro.mjs';
+
+// Hz: the engine under skid-5 / skid-6 sits below this (their <0.5 kHz shares were 51 % / 34 %)
+export const HIGHPASS_HZ = 500;
+// dBFS: the squeals' common RMS (skid-1 was -14.7, skid-3 -20.2, skid-5 -19.2, skid-6 -18.9)
+const SQUEAL_RMS_DB = -18;
+
+const SQUEALS = { lateral: 'skid-1', brake: 'skid-3', spin: 'skid-5', slide: 'skid-6' };
+const HIGHPASSED = new Set(['skid-5', 'skid-6']);
+
+/**
+ * Bakes every road sound.
+ * @param {string} root the repo root (with a trailing slash)
+ * @param {object} manifest the manifest (gets .roadfx)
+ * @returns {object[]} a row per file: name, before / after band shares
+ */
+export function bakeRoadfx(root, manifest) {
+  const outDir = root + 'assets/sound/roadfx/';
+  mkdirSync(outDir, { recursive: true });
+  const rows = [];
+  const bake = (name, edit) => {
+    const sig = readWav(readFileSync(`${root}tools/sounds/rec/road-${name}.wav`));
+    const made = edit ? edit(sig) : sig;
+    writeFileSync(`${outDir}${name}.wav`, wavBytes(made));
+    rows.push({ name, rms: 20 * Math.log10(rms(made)), before: bandShares(sig),
+      after: bandShares(made) });
+    return `roadfx/${name}.wav`;
+  };
+  const squeal = (id) => bake(id + '-loop', (sig) => {
+    let out = sig;
+    if (HIGHPASSED.has(id)) {
+      const chain = (long) => biquad(biquad(long, biquadCoefs('hp', HIGHPASS_HZ, 0.707)),
+        biquadCoefs('hp', HIGHPASS_HZ, 0.707));
+      out = circular(sig, chain);
+    }
+    const gain = 10 ** (SQUEAL_RMS_DB / 20) / rms(out);
+    return out.map((val) => val * gain);
+  });
+  manifest.roadfx = {
+    squeal: Object.fromEntries(Object.entries(SQUEALS).map(([kind, id]) => [kind, squeal(id)])),
+    gravel: bake('gravel-1-loop'), grass: bake('grass-1-loop'),
+    bump: { front: bake('bump-1'), rear: bake('bump-2') },
+  };
+  return rows;
+}
