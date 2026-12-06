@@ -12,6 +12,7 @@
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
 import { GLASS_LOOK, OIL_LOOK, WATER_LOOK, glslList } from "./coverlooks.ts";
 import { LEVEL } from "../world/state.ts";
+import { FIX } from "../core/fixes.ts";
 import {
   wearMap, wearEpoch, wearKey, WEAR_CELL, groundSurfaceAt, layersAt,
 } from "../world/wear.ts";
@@ -63,6 +64,8 @@ uniform vec2 frost;            // the frost on mud and on thick mud
 uniform highp sampler2D catchTex;
 uniform highp sampler2D maskTex;
 out vec4 colour;
+uniform vec4 edgeTint;         // the road-edge band's snow: rgb and strength (?snowedge)
+float edgeFlag = 0.0;
 const int GRID = ${GRID_SQ};
 const float SQ = ${FIELD_SQ.toFixed(2)};
 // a square this far under its level has no bare neighbour (the catch moves less per square)
@@ -97,7 +100,9 @@ int kindOf(ivec2 square, out float depth) {
     if (code == ${GLASS_CODE}) return 6;
     return code == 7 ? 1 : code == 8 ? 2 : code == 9 ? 3 : code == 10 ? 4 : 2;
   }
-  vec2 catchValue = texelFetch(catchTex, slot, 0).rg;
+  vec3 catchRgb = texelFetch(catchTex, slot, 0).rgb;
+  vec2 catchValue = catchRgb.rg;
+  edgeFlag = catchRgb.b;
   int kind = code > 0 && code < 5 ? kindIn(areaLevels[code - 1], catchValue, depth) : 0;
   // the area's cover and the weather's stack by the one order (coverfield.ts stackCovers)
   float weatherDepth;
@@ -140,7 +145,9 @@ vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
     return rim ? vec4(0.55, 0.55, 0.57, 0.7)
       : vec4(vec3(0.80, 0.80, 0.81) + (grain - 0.5) * 0.035, 0.86 + 0.12 * thick);
   }
-  return rim ? vec4(0.63, 0.71, 0.80, 0.6) : vec4(0.94, 0.95, 0.98, 0.72 + 0.26 * thick);
+  if (rim) return vec4(0.63, 0.71, 0.80, 0.6);
+  vec3 snow = vec3(0.94, 0.95, 0.98);
+  return vec4(mix(snow, edgeTint.rgb, edgeTint.a * edgeFlag), 0.72 + 0.26 * thick);
 }
 // GLASS (world/debris.ts): tiny pale specks, GLASS_PX a square side (about the art pixel), on
 // GLASS_SHARE of them; each glints by its own phase against where the CAMERA is, so as the view
@@ -204,6 +211,7 @@ void main() {
   ivec2 square = camSq + ivec2(floor((fromCamera + camInSq) / SQ));
   float depth, other;
   int kind = kindOf(square, depth);
+  float edgeHere = edgeFlag;
   if (kind <= 0) discard;
   if (kind == 6) {
     vec4 speck = glassLook(square, (fromCamera + camInSq) / SQ - vec2(square - camSq));
@@ -220,6 +228,7 @@ void main() {
   float thick = clamp(depth * 8.0, 0.0, 1.0);
   // a faint diagonal sheen across water and ice, square by square
   float sheen = fract(float(square.x + square.y) * 0.083) < 0.12 ? 1.0 : 0.0;
+  edgeFlag = edgeHere;
   vec4 look = lookOf(kind, rim, thick, sheen, square);
   float crack = crackOf(square);
   if (crack > 0.0 && !rim) {
@@ -231,7 +240,7 @@ void main() {
 
 const UNIFORMS = [
   'canvasHeight', 'cameraPx', 'devPerMetre', 'camInSq', 'camSq', 'levels', 'areaLevels', 'catchTex',
-  'maskTex', 'frost',
+  'maskTex', 'frost', 'edgeTint',
 ] as const;
 type Uniforms = Record<typeof UNIFORMS[number], WebGLUniformLocation | null>;
 
@@ -296,9 +305,10 @@ const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
  * @param fill the starting value of every byte
  * @returns the texture
  */
-function gridTexture(webgl: WebGL2RenderingContext, channels: 1 | 2, fill: number) {
+function gridTexture(webgl: WebGL2RenderingContext, channels: 1 | 2 | 3, fill: number) {
   const tex = webgl.createTexture()!;
-  const [internal, format] = channels === 1 ? [webgl.R8, webgl.RED] : [webgl.RG8, webgl.RG];
+  const [internal, format] = channels === 1 ? [webgl.R8, webgl.RED]
+    : channels === 2 ? [webgl.RG8, webgl.RG] : [webgl.RGB8, webgl.RGB];
   webgl.bindTexture(webgl.TEXTURE_2D, tex);
   webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 1);
   webgl.texImage2D(webgl.TEXTURE_2D, 0, internal, GRID_SQ, GRID_SQ, 0, format, webgl.UNSIGNED_BYTE,
@@ -409,6 +419,36 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
   }
 }
 
+// SNOW AT THE ROAD'S EDGE (?snowedge): snow lying over the road's edge band is drawn
+// SNOW_EDGE_STRENGTH of the way to SNOW_EDGE_COLOUR (the owner 12-06 picked the lighter band, so
+// the edge of a snowed road always reads). The band: a square of road ground (ROAD_IDS) with
+// non-road ground within SNOW_EDGE_WIDTH_M of it. Computed once when a chunk is made (edgeOf) and
+// carried in the catch texture's third channel; only road ground, so snow roads, mud and
+// off-road are left as they are.
+const SNOW_EDGE_WIDTH_M = 0.8, SNOW_EDGE_STRENGTH = 0.6;
+const SNOW_EDGE_COLOUR = [1.0, 1.0, 1.0];
+// the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too)
+const ROAD_IDS = new Set(['racetarmac', 'tarmac', 'broken', 'kerb']);
+// directions probed around a square
+const PROBES = 8;
+/**
+ * Whether a square lies in the road's edge band: on road ground with non-road ground within
+ * SNOW_EDGE_WIDTH_M metres of it, in any of 8 directions. Run once per square when its chunk is
+ * made.
+ * @param x the square's centre x, m
+ * @param y its centre y, m
+ * @returns 255 in the band, else 0
+ */
+function edgeOf(x: number, y: number): number {
+  if (!ROAD_IDS.has(groundSurfaceAt(x, y).id)) return 0;
+  for (let probe = 0; probe < PROBES; probe++) {
+    const angle = probe * Math.PI * 2 / PROBES;
+    if (!ROAD_IDS.has(groundSurfaceAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
+      y + Math.sin(angle) * SNOW_EDGE_WIDTH_M).id)) return 255;
+  }
+  return 0;
+}
+
 /**
  * Computes one chunk's catch and mask and uploads them into its slot.
  * @param webgl the WebGL2 context
@@ -427,15 +467,16 @@ function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTextu
     for (let col = 0; col < CHUNK_SQ; col++) {
       const x = minX + (col + 0.5) * FIELD_SQ, y = minY + (row + 0.5) * FIELD_SQ;
       const index = row * CHUNK_SQ + col;
-      grid.catchPixels[index * 2] = Math.round(catchAt(x, y, WATER_SEED) * 255);
-      grid.catchPixels[index * 2 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
+      grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
+      grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
+      grid.catchPixels[index * 3 + 2] = FIX.snowedge ? edgeOf(x, y) : 0;
       const code = levelCovers ? squareCode(x, y) : 0;
       grid.maskPixels[index] = code || !grid.frosty ? code : mudCode(groundSurfaceAt(x, y).id);
     }
   }
   maskWornCells(grid, chunkX, chunkY);
   const slotX = wrapIndex(chunkX, GRID_CHUNKS), slotY = wrapIndex(chunkY, GRID_CHUNKS);
-  upload(webgl, tex.catchTex, webgl.RG, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
+  upload(webgl, tex.catchTex, webgl.RGB, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
     grid.catchPixels);
   upload(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
     grid.maskPixels);
@@ -562,11 +603,11 @@ export function createGlField(webgl: WebGL2RenderingContext) {
   const uniforms = {} as Uniforms;
   for (const name of UNIFORMS) uniforms[name] = webgl.getUniformLocation(program, name);
   const vao = webgl.createVertexArray();
-  const tex = { catchTex: gridTexture(webgl, 2, 255), maskTex: gridTexture(webgl, 1, 255) };
+  const tex = { catchTex: gridTexture(webgl, 3, 0), maskTex: gridTexture(webgl, 1, 255) };
   const grid: FieldGrid = {
     owner: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
     blank: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
-    catchPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ * 2),
+    catchPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ * 3),
     maskPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ), level: null, layout: 0, epoch: -1,
     everywhere: false, anyArea: false, frosty: false, owned: false,
   };
@@ -622,6 +663,8 @@ export function createGlField(webgl: WebGL2RenderingContext) {
       const sqX = Math.floor(camera.x / FIELD_SQ), sqY = Math.floor(camera.y / FIELD_SQ);
       webgl.uniform2f(uniforms.camInSq, camera.x - sqX * FIELD_SQ, camera.y - sqY * FIELD_SQ);
       webgl.uniform2i(uniforms.camSq, sqX, sqY);
+      webgl.uniform4f(uniforms.edgeTint, SNOW_EDGE_COLOUR[0], SNOW_EDGE_COLOUR[1],
+        SNOW_EDGE_COLOUR[2], FIX.snowedge ? SNOW_EDGE_STRENGTH : 0);
       webgl.uniform4f(uniforms.levels, FIELD.water, FIELD.snow, FIELD.ice, FIELD.packed);
       AREA_KINDS.forEach((kind, index) => {
         const area = AREAS[kind];

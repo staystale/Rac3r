@@ -94,4 +94,7 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
+  // ?snowedge (owner 12-06, the lighter band): snow over the road's edge band is lighter, so the
+  // edge always reads (render/glfield.ts)
+  snowedge: atLoad('snowedge'),
 };
