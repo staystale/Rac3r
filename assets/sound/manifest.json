@@ -610,6 +610,15 @@
    "light": "roadfx/rain-1-loop.wav",
    "heavy": "roadfx/rain-2-loop.wav"
   },
+  "snow": [
+   "roadfx/snow-r1-loop.wav",
+   "roadfx/snow-r2-loop.wav",
+   "roadfx/snow-r3-loop.wav"
+  ],
+  "ice": [
+   "roadfx/ice-h1-loop.wav",
+   "roadfx/ice-h2-loop.wav"
+  ],
   "bump": {
    "front": "roadfx/bump-1.wav",
    "rear": "roadfx/bump-2.wav"

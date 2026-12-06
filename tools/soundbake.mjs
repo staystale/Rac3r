@@ -169,7 +169,7 @@ const sirenSig = siren.loop.map((val) => val * sirenRms);
 manifest.siren = { file: 'rec-siren.wav', loopS: sirenSig.length / SAMPLE_RATE };
 rows.push({ name: 'rec-siren.wav', rpm: 0, len: sirenSig.length,
   ...writeSound('rec-siren.wav', sirenSig), ...bandShares(sirenSig) });
-// ?roadsfx: the road sounds (tools/lib/roadfx.mjs)
+// the road sounds (tools/lib/roadfx.mjs)
 const roadRows = bakeRoadfx(root, manifest);
 // ?crowdwind: the crowd and the wind (tools/lib/crowdwindfx.mjs)
 const crowdRows = bakeCrowdwind(root, manifest);

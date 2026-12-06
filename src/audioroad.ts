@@ -1,4 +1,4 @@
-// audioroad.ts - THE ROAD SOUNDS, REAL RECORDINGS (?roadsfx, owner 12-06): the tyre squeal, the
+// audioroad.ts - THE ROAD SOUNDS, REAL RECORDINGS (owner 12-06): the tyre squeal, the
 // gravel and grass rolling and the kerb / bump thumps of the player's car, in place of audio.ts's
 // filtered white noise. The files are tools/lib/roadfx.mjs's bake (assets/sound/roadfx/, listed in
 // the manifest's "roadfx"), loaded once on first use; until they are there audio.ts plays the old
@@ -25,17 +25,19 @@ export interface RoadCar {
     ax?: number };
 }
 
-/** How a surface sounds: squealing tarmac, a loop, or nothing (ice). */
-export type SurfaceSound = 'hard' | 'gravel' | 'grass' | 'none';
+/** How a surface sounds: squealing tarmac, a rolling loop, snow's crunch, ice's hiss. */
+export type SurfaceSound = 'hard' | 'gravel' | 'grass' | 'snow' | 'ice' | 'none';
 
 // THE SURFACE CLASSES, as data (rule 12: tools/roadsurfaces.mjs walks every SURFACES id and prints
-// its class). HARD: the tyres squeal, the old road hiss stays. The loops: how rolling on it sounds.
-// ICE: nothing - no squeal, no loop (owner: never on soft surfaces, none on ice and snow).
+// its class). HARD: the tyres squeal and the road rolls. The loops: how rolling on it sounds. SNOW:
+// three crunch loops by speed. ICE: its slide hiss only. Never a squeal off the hard ground.
 // 'rally' is the old voices' name for gravel (no surface of that id exists today); 'trap' is the
 // gravel trap (world/surfaces.ts SURFACE_TRAP); an oil patch or a puddle (world/wet.ts) sounds as
 // the ground under it (its `under`).
 const HARD_SURFACES = ['lab', 'racetarmac', 'tarmac', 'wet', 'broken', 'concrete', 'kerb'];
-const GRAVEL_SURFACES = ['gravel', 'rally', 'dirt', 'sand', 'snow', 'packedSnow', 'trap'];
+const GRAVEL_SURFACES = ['gravel', 'rally', 'dirt', 'sand', 'trap'];
+const SNOW_SURFACES = ['snow', 'packedSnow'];
+const ICE_SURFACES = ['ice'];
 const GRASS_SURFACES = ['grass', 'grassShort', 'grassLong', 'bush', 'mud', 'thickMud'];
 
 /**
@@ -56,6 +58,8 @@ export function surfaceSound(surfId: string): SurfaceSound {
   if (HARD_SURFACES.includes(surfId)) return 'hard';
   if (GRAVEL_SURFACES.includes(surfId)) return 'gravel';
   if (GRASS_SURFACES.includes(surfId)) return 'grass';
+  if (SNOW_SURFACES.includes(surfId)) return 'snow';
+  if (ICE_SURFACES.includes(surfId)) return 'ice';
   return 'none';
 }
 
@@ -89,6 +93,7 @@ const BUMP_MIN_SPEED_MS = 2.0, BUMP_GAIN = 0.9;
 interface RoadBank {
   squeal: AudioBuffer[]; gravel: AudioBuffer; grass: AudioBuffer; bumpFront: AudioBuffer;
   bumpRear: AudioBuffer; roll: AudioBuffer; rainLight: AudioBuffer; rainHeavy: AudioBuffer;
+  snow: AudioBuffer[]; ice: AudioBuffer[];
 }
 /** The squeal kinds, in the order of the files: lateral, brake, slide, spin. */
 const KINDS = ['lateral', 'brake', 'slide', 'spin'] as const;
@@ -98,11 +103,12 @@ interface LoopVoice { source: AudioBufferSourceNode; gain: GainNode }
 export interface RoadDebug {
   squeal: number[]; level: number; gravel: number; grass: number; thumps: number;
   kerbThumps: number; weights: number[]; roll: number; rate: number; rainLight: number;
-  rainHeavy: number;
+  rainHeavy: number; snow: number; snowWeights: number[]; ice: number;
 }
 /** The session: the voices, once loaded. */
 interface Road {
   bank: RoadBank; squeal: LoopVoice[]; gravel: LoopVoice; grass: LoopVoice; roll: LoopVoice;
+  snow: LoopVoice[]; ice: LoopVoice[];
   out: AudioNode;
   ctx: AudioContext; lastNow: number; wasF: boolean; wasR: boolean; lastF: number; lastR: number;
   kerbMetres: number; kerbFront: boolean; debug: RoadDebug;
@@ -133,15 +139,16 @@ function loadRoad(ctx: AudioContext): void {
     bufferOfWav(ctx, await (await fetch(SOUND_BASE + rel)).arrayBuffer());
   fetch(SOUND_BASE + 'manifest.json').then((res) => res.json()).then(async (man) => {
     const files = man.roadfx as { squeal: Record<string, string>; gravel: string; grass: string;
-      roll: string; rain: { light: string; heavy: string };
+      roll: string; rain: { light: string; heavy: string }; snow: string[]; ice: string[];
       bump: { front: string; rear: string } };
-    const [squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy] =
+    const [squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy, snow, ice] =
       await Promise.all([
       Promise.all(KINDS.map((kind) => grab(files.squeal[kind]))), grab(files.gravel),
       grab(files.grass),
       grab(files.bump.front), grab(files.bump.rear), grab(files.roll), grab(files.rain.light),
-      grab(files.rain.heavy)]);
-    bankLoaded = { squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy };
+      grab(files.rain.heavy), Promise.all(files.snow.map(grab)), Promise.all(files.ice.map(grab))]);
+    bankLoaded = { squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy, snow,
+      ice };
     state = 'ready';
   }).catch(() => { state = 'failed'; });
 }
@@ -261,6 +268,67 @@ function stepLoops(voices: Road, car: RoadCar, surfId: string, speed: number, no
   voices.grass.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
 }
 
+// SNOW: three crunch loops (slow, medium, fast footsteps) crossfaded by speed - each at its own
+// speed (m/s: 11 km/h, 40 km/h, 80 km/h), linear between neighbours, equal-power - at the gravel's
+// level shape (speed ramp, a rise when sliding); the files are quiet, so SNOW_GAIN
+const SNOW_AT_MS = [3, 11, 22], SNOW_RAMP = { k: 0.010, cap: 0.20 }, SNOW_GAIN = 4.0;
+// ICE: its slide hiss (generated from the old slide recipe), slow then medium by speed (m/s); the
+// level is the SQUEAL's trigger (it is the ice's slide sound), and a faint hiss while rolling
+const ICE_AT_MS = [5, 15], ICE_GAIN = 0.7, ICE_ROLL_K = 0.004, ICE_ROLL_CAP = 0.05;
+
+/**
+ * Equal-power weights of loops that sit at speeds, linear between neighbours.
+ * @param speed m/s
+ * @param points the speeds each loop is at, rising
+ * @returns the gain share of each (the squares sum to 1)
+ */
+export function crossfadeBySpeed(speed: number, points: number[]): number[] {
+  const share = points.map(() => 0);
+  if (speed <= points[0]) share[0] = 1;
+  else if (speed >= points[points.length - 1]) share[points.length - 1] = 1;
+  else {
+    const next = points.findIndex((point) => point >= speed);
+    const unit = (speed - points[next - 1]) / (points[next] - points[next - 1]);
+    share[next - 1] = 1 - unit;
+    share[next] = unit;
+  }
+  return share.map((value) => Math.sqrt(value));
+}
+
+/**
+ * The snow crunch and the ice hiss for a frame.
+ * @param voices the voices
+ * @param car the car
+ * @param kind the surface's class
+ * @param speed m/s
+ * @param now audio clock time
+ */
+function stepSnowIce(voices: Road, car: RoadCar, kind: SurfaceSound, speed: number,
+  now: number): void {
+  const demand = slipDemandOf(car.t || {});
+  let snow = 0, ice = 0;
+  if (kind === 'snow' && speed > 1) {
+    const slide = Math.max(0, demand - 0.5);
+    const boost = 1 + LOOP_SLIDE_BOOST * Math.min(1, slide);
+    snow = Math.min(SNOW_RAMP.cap, speed * SNOW_RAMP.k) * boost * SNOW_GAIN;
+  }
+  if (kind === 'ice' && speed > 1) {
+    const slides = speed > SQUEAL_MIN_MS && demand > SQUEAL_THRESH
+      ? Math.min(SQUEAL_CAP, (demand - SQUEAL_THRESH) * SQUEAL_SLOPE
+        * Math.min(1, speed / SQUEAL_RAMP_MS)) : 0;
+    ice = (Math.min(ICE_ROLL_CAP, speed * ICE_ROLL_K) + slides) * ICE_GAIN;
+  }
+  const snowShare = crossfadeBySpeed(speed, SNOW_AT_MS);
+  const iceShare = crossfadeBySpeed(speed, ICE_AT_MS);
+  voices.debug.snow = snow;
+  voices.debug.snowWeights = snowShare;
+  voices.debug.ice = ice;
+  voices.snow.forEach((voice, i) =>
+    voice.gain.gain.setTargetAtTime(snow * snowShare[i], now, GLIDE_S));
+  voices.ice.forEach((voice, i) =>
+    voice.gain.gain.setTargetAtTime(ice * iceShare[i], now, GLIDE_S));
+}
+
 // THE ROAD'S ROLL on hard ground: the old hiss's speed ramp (0.003 a m/s) a little steeper and
 // with a higher cap, so a motorway speed is present (0.18 at 40 m/s = 144 km/h; the old cap was
 // 0.08); the file is quiet (-27 dBFS RMS), so LOOP gain; its pitch rises 0.9 -> 1.1 over 42 m/s
@@ -357,13 +425,17 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
       squeal: bankLoaded.squeal.map((buffer) => startLoop(ctx, out, buffer)),
       gravel: startLoop(ctx, out, bankLoaded.gravel), grass: startLoop(ctx, out, bankLoaded.grass),
       roll: startLoop(ctx, out, bankLoaded.roll),
+      snow: bankLoaded.snow.map((buffer) => startLoop(ctx, out, buffer)),
+      ice: bankLoaded.ice.map((buffer) => startLoop(ctx, out, buffer)),
       debug: { squeal: [0, 0, 0, 0], level: 0, gravel: 0, grass: 0, thumps: 0, kerbThumps: 0,
-        weights: [0, 0, 0, 0], roll: 0, rate: 1, rainLight: 0, rainHeavy: 0 } };
+        weights: [0, 0, 0, 0], roll: 0, rate: 1, rainLight: 0, rainHeavy: 0, snow: 0,
+        snowWeights: [0, 0, 0], ice: 0 } };
   }
   const surfId = soundSurfaceId(car);
   const speed = Math.hypot(car.vx, car.vy);
   stepSqueal(road, car, surfaceSound(surfId) === 'hard', speed, now);
   stepLoops(road, car, surfId, speed, now);
+  stepSnowIce(road, car, surfaceSound(surfId), speed, now);
   stepRoll(road, surfaceSound(surfId) === 'hard', speed, now);
   stepBumps(road, car, surfId, speed, now);
   road.lastNow = now;

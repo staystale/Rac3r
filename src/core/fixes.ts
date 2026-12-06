@@ -83,10 +83,6 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?roadsfx (owner 12-06): the tyre squeal, gravel / grass rolling, tarmac roll, rain and the kerb
-  // and bump thumps are real recordings (audioroad.ts), in place of the filtered noise; off = the
-  // old voices
-  roadsfx: atLoad('roadsfx'),
   // ?crowdwind (owner 12-06): a crowd's cheering at the start of a race at a venue with grandstands
   // (the fly-in to the green, fading out) and, quieter, near spectators on rally stages; the wind
   // above 100 mph (audiocrowdwind.ts, game/crowdscene.ts)

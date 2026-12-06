@@ -649,6 +649,20 @@ and, clear, goes on, indicates right and moves across over `MERGE_M` (40 m) of r
 `tools/scratch/_hwtrips.mjs` counts the passes, takes, joins and holds; `_tripshots.mjs` photographs
 a car leaving, a junction exit and a join; `_tripseeds.mjs` finds where the ways lie.
 
+### The road sounds (`audioroad.ts`, PASSED 12-06)
+
+Real recordings (`tools/lib/roadfx.mjs` bakes `tools/sounds/rec/road-*.wav` into `assets/sound/roadfx/`, listed in
+the manifest's "roadfx"; loaded once on first use; silent until then). `audio.ts updateAudio` calls
+`updateRoadSounds` (CAR group) and `updateRainSound` (WORLD group, by `WEATHER.rain`). SURFACE CLASSES are data in
+`audioroad.ts` (hard, gravel, grass, snow, ice; an oil patch or puddle takes its `under`);
+`node tools/roadsurfaces.mjs` walks every surface id and fails on an unclassed one. HARD: the tyre squeal (four
+loops crossfaded equal-power by slide kind - lateral skid-1, brake skid-3, slide skid-6, spin skid-5 - at the old
+trigger: slipDemand over 0.62, speed ramp 5.5 m/s, cap 0.42) and the road roll (roll-1, by speed). GRAVEL / GRASS:
+a loop, level by speed and a rise when sliding. SNOW: three crunch loops by speed (3 / 11 / 22 m/s), the gravel's
+level shape. ICE: the slide hiss h1 -> h2 (5 / 15 m/s), the squeal's trigger plus a faint roll. BUMPS: a thump per
+hit (axle vertical speed past 0.35 m/s, 0.2 s per axle, front bump-1 / rear bump-2), on a kerb one per stripe
+(`KERB_TOOTH_M` 2.0 m). Tools: `tools/roadsfxcheck.mjs` (levels per case), `tools/roadsfxdemo.mjs` (offline demos).
+
 ### Baked sounds and the volume groups (the sound menu, 12-05)
 
 The sound menu: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,

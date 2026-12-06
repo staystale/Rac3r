@@ -115,6 +115,12 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'Mixkit', licence: 'Mixkit Sound Effects Free License (no credit needed)',
         link: 'https://mixkit.co/free-sound-effects/',
         licenceUrl: 'https://mixkit.co/license/#sfxFree' },
+      { what: 'Road sounds, snow crunch (footsteps in snow, cut and looped):'
+        + ' "Footsteps on the snow" (Mixkit 539), "Walking In Snow", "Walking on snow sound"',
+        who: 'Mixkit; Mike Koenig - SoundBible.com (CC BY 3.0); IgnasD (OpenGameArt, CC0)',
+        licence: 'CC BY 3.0 / CC0 / Mixkit Sound Effects Free License',
+        link: 'https://soundbible.com/mp3/Walking%20In%20Snow-SoundBible.com-1924542120.mp3',
+        licenceUrl: 'https://creativecommons.org/licenses/by/3.0/' },
       { what: 'Crowd cheering at a race start and beside rally spectators: "Free Crowd'
         + ' Cheering Sounds" (track 02, strong cheering and soft rhythmic cheering)',
         who: 'Gregor Quendel (OpenGameArt)', licence: 'CC BY 4.0',

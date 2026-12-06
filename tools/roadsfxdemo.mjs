@@ -1,9 +1,9 @@
 // roadsfxdemo.mjs - THE ROAD SOUNDS' LISTENING DEMOS (owner 12-05: easy to play, pre-mixed): drives
-// the REAL game (the test track, ?roadsfx=1) and records every frame's telemetry, then renders it
+// the REAL game (the test track) and records every frame's telemetry, then renders it
 // OFFLINE through the game's own code - src/audioroad.ts's updateRoadSounds (the squeal, the
 // surface loops, the thumps) and src/audiosamples.ts's baked engine voice under it - in an
 // OfflineAudioContext. 16-bit mono 22050 Hz WAV, peak-normalised to 0.7.
-//   CHECK_PORT=8091 node tools/roadsfxdemo.mjs [outdir ...]   (default the owner's listening folder)
+//   CHECK_PORT=8091 [ONLY=name,name] node tools/roadsfxdemo.mjs [outdir ...]   (default: the owner's listening folder)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from './lib/browser.mjs';
 import { placeCar } from './lib/roadplace.mjs';
@@ -16,7 +16,13 @@ const MAIN = [-60, -95, 0];
 const PULL = [{ at: MAIN, speed: 15, keys: ['w'], ms: 4500 }, { at: MAIN, speed: 25, keys: ['w'], ms: 3500 }];
 const RAIN_DRIVE = [{ at: MAIN, speed: 10, keys: ['w'], ms: 3500 },
   { at: MAIN, speed: 22, keys: ['w', 'd'], ms: 1500 }, { at: MAIN, speed: 30, keys: ['s'], ms: 2500 }];
+const SNOW = [{ at: [37, -30, 0], speed: 4, keys: ['w'], ms: 1500 }, { at: [37, -30, 0], speed: 11, keys: ['w'], ms: 1500 },
+  { at: [37, -30, 0], speed: 18, keys: ['w'], ms: 1500 }, { at: [37, -30, 0], speed: 16, keys: ['w', 'd', ' '], ms: 1800 }];
+const ICE = [{ at: [-79, -30, 0], speed: 4, keys: ['w'], ms: 1500 }, { at: [-79, -30, 0], speed: 11, keys: ['w'], ms: 1500 },
+  { at: [-79, -30, 0], speed: 18, keys: ['w'], ms: 1500 }, { at: [-79, -30, 0], speed: 16, keys: ['w', 'd', ' '], ms: 1800 }];
 const DEMOS = {
+  'road-r3-snow': { car: 'hatch-rwd', runs: SNOW },
+  'road-r3-ice': { car: 'hatch-rwd', runs: ICE },
   'road-r2-motorway': { car: 'lambo-awd', runs: PULL },
   'rain-r1-light': { car: 'hatch-rwd', weather: 'rain', runs: RAIN_DRIVE },
   'rain-r1-heavy': { car: 'hatch-rwd', weather: 'heavy', runs: RAIN_DRIVE },
@@ -80,10 +86,11 @@ const srv = await startServer();
 const browser = await launchBrowser({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   for (const [name, demo] of Object.entries(DEMOS)) {
+    if (process.env.ONLY && !process.env.ONLY.split(',').includes(name)) continue;
     const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
     const errs = [];
     page.on('pageerror', (err) => errs.push(err.message));
-    await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&noai=1&roadsfx=1&newsound=1`);
+    await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&noai=1&newsound=1`);
     await page.mouse.click(400, 200);
     await page.evaluate(async ([id, weather]) => {
       window.__game.launch('test-track', id, weather ? { ai: 0, weather: { mode: weather, season: 2 } } : { ai: 0 });
