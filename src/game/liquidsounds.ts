@@ -2,7 +2,8 @@
 // moments the sim noted this frame (liquidqueue.ts) and reads the leaks running on your car, and
 // hands them to the sound (audioliquid.ts). Tyre bursts, punctures and every leak are YOURS only:
 // other cars' are not heard; their oil spills and radiator bursts in a crash are, by distance.
-// Silent on the menu, at pause, behind the loading screen and in a walkthrough. Read only: nothing here changes the sim.
+// Silent on the menu, at pause, behind the loading screen and in a walkthrough. Read only:
+// nothing here changes the sim.
 //  - a SLOW tyre leak (tyreLeak under the burst's 1 a second) plays while the tyre has air, by
 //    how much is left; a burst or a puncture plays its one-shot instead;
 //  - a WATER leak (engLeak with water left) and an OIL leak (oilLeak with oil left) play the same

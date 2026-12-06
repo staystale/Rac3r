@@ -192,7 +192,7 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
 }
 
 /**
- * The other cars' engines per frame (?aiengines: game/aiengines.ts), into the WORLD group; silent
+ * The other cars' engines per frame (game/aiengines.ts), into the WORLD group; silent
  * while the master or the WORLD group is muted or at zero.
  * @param state the audio state
  * @param frame you and the cars within hearing
@@ -345,7 +345,7 @@ export function createAudio(enabled: boolean = true) {
     setMenuRace: (behindMenu: boolean) => setMenuRace(state, behindMenu),
     update: (car: AudioCar) => updateAudio(state, car),
     sirens: (spots: SirenSpot[]) => updateSirens(state, spots),
-    // ?aiengines: the other cars' engines (game/aiengines.ts), and what they are doing (tools)
+    // the other cars' engines (game/aiengines.ts), and what they are doing (tools)
     aiEngines: (frame: EngineFrame) => updateAiEngineVoices(state, frame),
     get aiEngineLevels() { return aiEngineDebug(); },
     crashes: (list: CrashEvent[], scrapes: ScrapeEvent[], dt: number) =>

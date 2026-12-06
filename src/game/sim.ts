@@ -437,7 +437,7 @@ export function updateAudio() {
     setCrowdScene(crowdSceneNow());
     shared.audio.update(game.car);
     if (FIX.siren) stepSirens();
-    if (FIX.aiengines) stepAiEngines();
+    stepAiEngines();
     stepCrashSounds();
     stepLiquidSounds();
   } catch (err) {

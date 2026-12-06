@@ -40,29 +40,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'heard across the track, a sound lost too near.',
   },
   {
-    id: 'aiengines',
-    added: '2026-12-06',
-    name: 'Engines of other cars: heard by distance, hard on the throttle, pitch changing as they '
-      + 'pass',
-    where: 'Test link + &aiengines=1 (&sounddist=1 for the new distance law elsewhere); a race '
-      + 'with AI on the grid, or the highway',
-    try: 'On the grid the cars around you idle. Let a car overtake you and pass one: its pitch '
-      + 'rises as it comes and drops once it has gone. A car accelerating hard sounds fuller and '
-      + 'rises in revs, then thins on a lift. Cars far off are silent (65 m); a parked car by the '
-      + 'road idles quietly as you pass.',
-    wrong: 'No sound, an engine cutting in or out with a click, a pitch that jumps at the pass, '
-      + 'engines too loud over yours, a stutter or crackle on a crowded start.',
-  },
-  {
-    id: 'wheels',
-    added: '2026-12-06',
-    name: 'Both sides of every car: the tyres stick out the same on the left and the right',
-    where: 'Any race, any car, zoomed in',
-    try: 'Look at your car and others from every angle: the tyres on the right of the car sit as '
-      + 'far out as those on its left.',
-    wrong: 'Tyres further out on one side, a wheel off its arm or shaft, a gap between them.',
-  },
-  {
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',
