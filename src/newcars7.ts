@@ -228,6 +228,31 @@ const LOGGAN: RosterRow = {
 };
 
 
+// Nissan Juke F15 1.6 117 PS (2010-19; Nissan UK's sheets, en.wikipedia "Nissan Juke", auto-data
+// - RECALLED published figures, not re-fetched on 12-06): the HR16DE 1,598 cc four across the
+// front, 86 kW (117 PS) at 6,000, 158 Nm at 4,000; FWD, five-speed manual; ~1,170 kg (the sheets
+// give 1,163-1,190); 4,135 x 1,765, wheelbase 2,530, tracks ~1,535; 205/60 R16; ABS and ESP; Cd
+// ~0.35; 171 km/h, 0-62 mph 11.0 s (0-100 ~11.1 s). EST: the torque's band, the 6,500 limit, the
+// ratios and final drive (a placeholder family, set toward 171 km/h), the frontal area 2.4 m^2,
+// the 62 / 38 split, the springs.
+const JOOK: RosterRow = {
+  id: 'nissun-jook', name: 'Nissun Jook 1.6', kind: 'jook', cls: 'road',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.58, rideH: 0.18, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1170, lf: 0.961, lr: 1.569, len: 4.135, wid: 1.765, trackWidth: 1.535,
+  tyreWidth: 0.205, wheelR: tyreR(205, 60, 16),
+  drive: 1.0, brakeBiasF: 0.68, caF: 92000, caR: 80000, mu: 1.02,
+  curve: realCurve({ idle: 750, low: 0.62, nm: 158, nmFrom: 3600, nmTo: 4800,
+    kw: 86, kwAt: 6000, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 2700, idleRpm: 750,
+  gears: [3.727, 2.0, 1.36, 1.03, 0.82], finalDrive: 4.07, dragC: dragOf(0.35, 2.4),
+  susF: 1.5, susZ: 0.42,
+  // Fire Orange, the black arch cladding and sills (the second colour)
+  paint: '#d9731a', trim: '#1c1d22', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
 interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
 
@@ -241,6 +266,7 @@ const BATCH6: Batch6Car[] = [
   { row: V850, isOn: FIX.v850, licensed: 250, from: 'estate-4x4' },
   { row: P406, isOn: FIX.p406, licensed: 2200, from: 'estate-4x4' },
   { row: LOGGAN, isOn: FIX.loggan, licensed: 3500, from: 'estate-4x4' },
+  { row: JOOK, isOn: FIX.jook, licensed: 70000, from: 'estate-4x4' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */

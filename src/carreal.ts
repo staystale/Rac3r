@@ -187,6 +187,7 @@ const REAL_SIZE: Record<string, RealSize> = {
   'volvoh-850t5r': { len: 4.71, wid: 1.76, lf: 1.037, lr: 1.623, trackWidth: 1.5 },
   'pugoat-406est': { len: 4.685, wid: 1.765, lf: 1.053, lr: 1.647, trackWidth: 1.51 },
   'darcia-loggan': { len: 4.492, wid: 1.735, lf: 1.162, lr: 1.743, trackWidth: 1.49 },
+  'nissun-jook': { len: 4.135, wid: 1.765, lf: 0.961, lr: 1.569, trackWidth: 1.535 },
 };
 
 /**

@@ -80,6 +80,7 @@ const SIDE_AIR: Record<string, number> = {
   'volvoh-850t5r': 0.7,
   'pugoat-406est': 0.7,
   'darcia-loggan': 0.7,
+  'nissun-jook': 0.65,
 };
 
 interface WakeCar {

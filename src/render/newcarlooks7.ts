@@ -249,6 +249,36 @@ function paintLoggan(spr: SpriteCtx): void {
 }
 
 
+/**
+ * NISSUN JOOK 1.6 (Nissan Juke F15): the bulbous crossover - the fat wings humped over the
+ * wheels with their black arch cladding (the second colour), the small coupe-like glasshouse
+ * pulled in tight, the bonnet's round driving lamps on the wings' crowns beside the slim
+ * headlamps, the short tail with the boomerang lamps.
+ * @param spr the painting context
+ */
+function paintJook(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * saloonPlan(x / (len - 1), 0.1, 0.07));
+  for (const [from, until] of [[0.07, 0.3], [0.68, 0.92]]) {
+    block(along(from), 0, along(until - from), 2, trim);
+    block(along(from), wid - 2, along(until - from), 2, trim);
+  }
+  hatchCabin(spr, { rear: 0.07, roofFrom: 0.16, roofTo: 0.5, screenTo: 0.64, half: 0.62 },
+    spr.roofShade);
+  // the wings' crowns with the round lamps, the bonnet's centre crease
+  for (const y of [3, wid - 6]) {
+    block(along(0.72), y, 3, 3, SHINE);
+    block(len - 5, y, 3, 3, HEAD);
+  }
+  block(along(0.66), mid, along(0.22), 1, SHADE_SOFT);
+  block(len - 2, mid - 4, 2, 9, MESH);
+  block(len - 1, mid - 1, 1, 3, CHR);
+  // the boomerang tail lamps, the hatch's shut line
+  for (const y of [1, wid - 5]) block(0, y, 3, 4, TAIL);
+  block(along(0.08), 3, 1, wid - 6, INK);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
@@ -259,4 +289,5 @@ export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['volvoh-850t5r', { paint: paintV850, bare: true }],
   ['pugoat-406est', { paint: paintP406, bare: true }],
   ['darcia-loggan', { paint: paintLoggan, bare: true }],
+  ['nissun-jook', { paint: paintJook, bare: true }],
 ];

@@ -233,4 +233,6 @@ export const REAL_FIGURES = {
     topKph: 200, zeroTo100: 10.9, note: 'Peugeot UK / en.wikipedia (recalled)' },
   'darcia-loggan': { real: 'Dacia Logan MCV 1.6 85 PS (2007-12, 5MT, FWD)', topKph: 170,
     zeroTo100: 12.0, note: 'Dacia UK / auto-data (recalled)' },
+  'nissun-jook': { real: 'Nissan Juke F15 1.6 117 PS (2010-19, 5MT, FWD)', topKph: 171,
+    zeroTo100: 11.1, note: 'Nissan UK / auto-data (recalled); 0-62 mph 11.0 s' },
 };
