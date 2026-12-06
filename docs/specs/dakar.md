@@ -88,3 +88,15 @@ Big world (marks layer, ground cost, AI line cache at 5 km: spikes.ts proves 10 
    sand is slow: make the saving bigger (a real detour round a dune lake), or leave it a gamble? 5. Time of
    day only shows with the day / night clock on; per-stage hours 6.2 / 10 / 16.5. 6. Any car allowed (the
    stages are tuned on the rally 4x4's pace). 7. How many stages and how long: three seeds of 5-6 km.
+
+## v2 (12-06, owner after playing it)
+Owner: the direction was hard to tell, the map unclear; wanted the player on the map (subtly), more varied
+and unpredictable terrain. Done behind ?dakar=1: the map shows YOU as a faint blinking arrow (red, 35-70 %
+alpha, redrawn while the page is open), bolder landmarks, labelled START / FINISH, faint contour rings for
+hills, a dotted wadi, cliff ticks for drops, a pool for oases; gates are two tall banner poles at the ends
+and a red pair at the door (render/props/gatepole.ts); ?dakarhint=1 adds a gold compass tick toward the next
+gate (an option to judge, not default). Terrain (src/dakarterrain.ts, seeded, engine heights only: hump,
+dip, bowl, ramp bumps + patches + a water cover): 9 steep hills + 3 dune ridges + 22 sharp bits, 4 bowls,
+20 hidden pits (shallow dips shown only by the hill-shading), 3 wadis across the route (shallow, wide, sand
+floor) + 2 ditches off it, 6 drops (ramp lip, boulders either side), 2 oases, 34 ground patches (gravel
+plains, salt = 'broken' look, sand ripples). Everything but the wadis keeps off the AI's line.

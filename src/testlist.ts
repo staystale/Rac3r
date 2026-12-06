@@ -19,10 +19,13 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &dakar=1: TRACK SELECT > RALLY, Pairs-Dakkar 1, 2, 3 (a dawn, a noon and '
       + 'an evening start with the day clock on)',
     try: 'There is no road: steer by the compass (top left) and the pause menu MAP (landmarks '
-      + 'only, no route, no you-are-here). A gate is a line of orange and white flags across the '
-      + 'way; a missed one costs 60 s. Dunes (pale sand) bog you; cutting across the dune field '
+      + 'only, no route; you are a faint blinking red arrow on it). A gate is two tall orange '
+      + 'banner poles at its ends and a red pair where the route runs; a missed one costs 60 s. Dunes (pale sand) bog you; cutting across the dune field '
       + 'inside a bend is shorter, if you do not stick. Other racers follow the route through '
-      + 'the gates.',
+      + 'the gates. v2 terrain: steep hills and dune ridges, big pits, hidden shallow pits (only '
+      + 'a dark far wall shows), a dry wadi across the way, steep drops with two boulders at the '
+      + 'lip, oases (water, grass, palms), patches of salt, gravel and sand ripples. Add '
+      + '&dakarhint=1 for a gold tick on the compass toward the next gate.',
     wrong: 'Gates you cannot see, a gate that counts when you missed it or not when you passed, '
       + 'a bog you cannot get out of, the map showing the route or you, racers lost, a stage far '
       + 'under 3 or over 6 minutes, the compass pointing the wrong way.',
