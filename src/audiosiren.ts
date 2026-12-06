@@ -6,10 +6,11 @@
 
 /** Sirens heard at once at most: the nearest chasers (more would be a wall of noise). */
 export const SIREN_VOICES = 2;
-// a voice's level right beside you: the loop (baked at -13 dB RMS) at this gain is -13.7 dB RMS
-// for a car passing at 8 m (tools/scratch/_g2siren.mjs, offline), about 10 dB under the engine at
-// a steady 110 km/h at 25 m; higher in pitch, it reads over it
-const SIREN_GAIN = 1.75;
+// a voice's level right beside you, the one number to tune by ear: the loop is baked at -13 dB
+// RMS; at 1.75 a siren 8 m off played at about -10 dB RMS, some 8-10 dB over a running engine
+// voice (about -18 to -21 dB RMS) and over a medium crash (-17 dB), and was heard as far
+// louder than both. At 0.6 (-9.3 dB on 1.75) it sits level with them
+const SIREN_GAIN = 0.6;
 // m at which a siren is at half its level beside you (a gentle fall: a siren carries)
 const NEAR_M = 30;
 // m beyond which a siren is not heard, and the m before that over which it fades to nothing
