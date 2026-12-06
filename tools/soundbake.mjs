@@ -13,6 +13,7 @@ import { wavBytes, readWav, SAMPLE_RATE } from './lib/dsp.mjs';
 import { FAMILIES, VARIANTS, buildEngineLoop } from './lib/enginebake.mjs';
 import { popSet } from './lib/oneshots.mjs';
 import { sirenLoop } from './lib/sirenloop.mjs';
+import { rimLoops } from './lib/rimbake.mjs';
 import { findGrains } from './lib/bitsgrains.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
 import { bakeRoadfx, HIGHPASS_HZ } from './lib/roadfx.mjs';
@@ -211,6 +212,13 @@ for (const [key, file] of [['a', 'bits-debris-koenig.wav'], ['b', 'bits-coin-hun
   for (const val of raw) top = Math.max(top, Math.abs(val));
   const sig = raw.map((val) => val * 0.5 / top), rel = `rec-bits-${key}.wav`;
   manifest.bits[key] = { file: rel, grains: findGrains(sig) };
+  rows.push({ name: rel, rpm: 0, len: sig.length, ...writeSound(rel, sig), ...bandShares(sig) });
+}
+// the rim and axle loops (?rimdrag), from the approved scrape (tools/lib/rimbake.mjs)
+manifest.rim = {};
+for (const [key, sig] of Object.entries(rimLoops(recording('scrape-v8-loop.wav')))) {
+  const rel = `rec-rim-${key}.wav`;
+  manifest.rim[key] = rel;
   rows.push({ name: rel, rpm: 0, len: sig.length, ...writeSound(rel, sig), ...bandShares(sig) });
 }
 // the road sounds (tools/lib/roadfx.mjs)

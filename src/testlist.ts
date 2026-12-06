@@ -24,6 +24,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'bends (nothing under half strength, a visible kink at full).',
     wrong: 'A thrown arm or shaft still drawn, the top view and the underside disagreeing, a rail '
       + 'that bends on a small hit, a corner that changes shape every frame.',
+    id: 'rimdrag',
+    added: '2026-12-06',
+    name: 'Rim and stub-axle sounds: a rim rolling, locked or sliding, a torn-off wheel '
+      + 'dragging',
+    where: 'Test link + &rimdrag=1: puncture a tyre and drive on until it is on the rim; crash '
+      + 'until a wheel comes off; try tarmac, gravel and ice',
+    try: 'On the rim at 30, 60 and 90 km/h: a metal grind that speeds up with you; brake hard on '
+      + 'the rim: a harsher scrape. With a wheel off: a lower, heavier grind. On gravel or grass '
+      + 'it is duller and quieter; on ice there is nothing.',
+    wrong: 'A click when it starts or stops, a rim sound on a good tyre, a grind with the car '
+      + 'standing still, a sound from the other cars, too loud over the engine.',
   },
   {
     id: 'snowedge',

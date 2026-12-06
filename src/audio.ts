@@ -11,6 +11,8 @@ import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { updateAiEngines, silenceAiEngines, aiEngineDebug } from './audioaiengines.ts';
 import type { EngineFrame } from './audioaiengines.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
+import { updateRimSounds, rimDebug } from './audiorim.ts';
+import { FIX } from './core/fixes.ts';
 import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
@@ -42,7 +44,8 @@ interface AudioCar {
   in?: { throttle: number };
   throttleUsed?: number; boost?: number; backfires?: number;   // the baked voice (audionew.ts)
   levels?: { engine?: number } | null;
-  spec: { id: string; redline: number; idleRpm: number; cyl?: number };
+  spec: { id: string; redline: number; idleRpm: number; cyl?: number; wheelR?: number };
+  onRim?: boolean[]; wheelOff?: boolean[];   // the metal on the ground (?rimdrag, audiorim.ts)
   surface?: { id: string; under?: string };
   t?: { satF?: number; satR?: number; slipSpeedF?: number; slipSpeedR?: number; lockedF?: boolean;
     lockedR?: boolean; vLong?: number; vLat?: number; ax?: number };
@@ -165,6 +168,8 @@ function updateAudio(state: AudioState, car: AudioCar) {
   updateCrowdWind(live.ctx, outOf(live, 'car'), outOf(live, 'world'), car, now);
   // the road: squeal, surface loops, thumps (CAR group), the rain (WORLD group)
   updateRoadSounds(live.ctx, outOf(live, 'car'), car, now);
+  // ?rimdrag: a rim or a stub axle on the ground (YOUR car only)
+  if (FIX.rimdrag) updateRimSounds(live.ctx, outOf(live, 'car'), car, now);
   // (the rain has its own two files, loaded first: it does not wait for the road bank)
   updateRainSound(live.ctx, outOf(live, 'world'), WEATHER.rain, now);
 }
@@ -371,6 +376,7 @@ export function createAudio(enabled: boolean = true) {
     groupMuted: (group: GroupId) => state.groupSets[group].muted,
     // (tools) the road voices' levels and thump counts
     get roadLevels() { return roadDebug(); },
+    get rimLevels() { return rimDebug(); },
     get newSound() { return newSoundDebug(); },
     // the group gains (tools)
     get groupGains() {

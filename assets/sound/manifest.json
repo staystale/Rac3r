@@ -692,6 +692,11 @@
    ]
   }
  },
+ "rim": {
+  "roll": "rec-rim-roll.wav",
+  "slide": "rec-rim-slide.wav",
+  "axle": "rec-rim-axle.wav"
+ },
  "roadfx": {
   "squeal": {
    "lateral": "roadfx/skid-1-loop.wav",

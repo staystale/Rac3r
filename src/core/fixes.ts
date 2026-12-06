@@ -94,6 +94,10 @@ export const FIX = {
   // suspension that was NOT thrown with its wheel (car.suspOff), top view and underside alike, and
   // its frame rail bent by the tearing hit's size (car.tearSize); off = today's snapped stubs
   armsgone: atLoad('armsgone'),
+  // ?rimdrag (owner 12-06): your car's rim rolling, a rim locked or sliding and a torn-off wheel's
+  // stub axle or frame dragging make metal-on-ground sounds, full on hard ground, dull on soft,
+  // none on ice (audiorim.ts)
+  rimdrag: atLoad('rimdrag'),
   // ?snowedge (owner 12-06, the lighter band): snow over the road's edge band is lighter, so the
   // edge always reads (render/glfield.ts)
   snowedge: atLoad('snowedge'),
