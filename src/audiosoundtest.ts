@@ -18,6 +18,7 @@ import { SOUND_BASE } from './audionew.ts';
 import { renderRimDemo, rimDemoList } from './audiorimdemo.ts';
 import { variantFor } from './enginefamily.ts';
 import type { FamilyId } from './enginefamily.ts';
+import { installLevels } from './audiolevels.ts';
 
 const FAMILY_NAMES: [string, string][] = [['i4', 'I4'], ['v8', 'V8'], ['diesel', 'DIESEL'],
   ['six', 'SIX'], ['ten', 'V10'], ['five', 'FIVE'], ['three', 'THREE'], ['twin', 'TWIN'],
@@ -188,12 +189,12 @@ async function renderSirenPass(): Promise<number[]> {
 // the crash demo's script: [s, size m/s, what it hit, your car?, distance m] and the scrapes
 // [from s, to s, speed m/s, your car?, distance m]
 /** A demo script's crash: [s, size m/s, what it hit, your car?, distance m, a tyre knock?]. */
-type CrashRow = [number, number, string | null, boolean, number, boolean?, PartCause?, MaterialId?,
+export type CrashRow = [number, number, string | null, boolean, number, boolean?, PartCause?, MaterialId?,
   string?, boolean?];
 const CRASH_SCRIPT: CrashRow[] = [[1, 2.5, 'wall', true, 0],
   [2.5, 7, 'wall', true, 0], [4, 13, 'car', true, 0], [6, 5, 'tyrestack', true, 0],
   [8, 8, 'car', false, 15], [10, 8, 'car', false, 150]];
-type ScrapeRow = [number, number, number, boolean, number, boolean?];
+export type ScrapeRow = [number, number, number, boolean, number, boolean?];
 const SCRAPE_SCRIPT: ScrapeRow[] = [[12, 14, 15, true, 0],
   [15, 16.5, 8, false, 12], [17.5, 17.9, 10, true, 0]];
 
@@ -321,7 +322,7 @@ async function renderTyreDemo(): Promise<number[]> {
  * @param seconds the length
  * @returns the mono samples at 22050 Hz
  */
-async function renderScripted(crashes: CrashRow[], scrapeRows: ScrapeRow[],
+export async function renderScripted(crashes: CrashRow[], scrapeRows: ScrapeRow[],
   seconds: number, extraKeys: string[] = []): Promise<number[]> {
   const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate;
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
@@ -548,4 +549,5 @@ export function mountSoundTest(): void {
   (window as unknown as { __bitsDemo: typeof renderBitsDemo }).__bitsDemo = renderBitsDemo;
   (window as unknown as { __rimDemo: typeof renderRimDemo }).__rimDemo = renderRimDemo;
   (window as unknown as { __rimList: typeof rimDemoList }).__rimList = rimDemoList;
+  installLevels();
 }
