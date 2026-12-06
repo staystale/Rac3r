@@ -1,0 +1,100 @@
+level table: K-weighted loudness over the active part, dB against engine i4 cruise (0 dB = -18.4 dB)
+name                                      rel dB  moment peak dBFS  start/stop click ratio
+engine i4 idle                              -6.1    -5.9     -13.4  0.88 / 0.46
+engine i4 cruise                             0.0     0.0     -11.3  0.78 / 0.86
+engine i4 full                               5.6     5.7      -7.3  0.50 / 0.91
+engine v8 idle                              -6.2    -6.2     -16.0  0.96 / 1.00
+engine v8 cruise                             0.2     0.2     -11.3  0.79 / 0.82
+engine v8 full                               5.5     5.6      -6.9  0.74 / 0.79
+engine diesel idle                          -5.9    -5.7     -11.8  0.77 / 0.35
+engine diesel cruise                        -0.3    -0.3     -11.2  0.73 / 0.54
+engine diesel full                           5.3     5.4      -6.4  0.69 / 0.63
+engine six idle                             -6.0    -6.0     -16.0  1.00 / 0.99
+engine six cruise                           -0.1    -0.1     -13.2  0.82 / 0.95
+engine six full                              7.1     7.1      -6.0  0.73 / 0.90
+engine ten idle                             -5.9    -5.9     -16.8  0.90 / 0.90
+engine ten cruise                            0.2     0.2     -12.0  0.78 / 0.91
+engine ten full                              6.1     6.1      -6.4  0.71 / 0.93
+engine ev idle                             -17.7   -17.5     -23.4  0.96 / 0.74
+engine ev cruise                            -9.8    -9.6     -19.0  0.71 / 0.88
+engine ev full                              -1.0    -0.8      -8.7  0.61 / 0.76
+engine five idle                            -6.1    -6.0     -14.5  0.96 / 0.95
+engine five cruise                          -0.1    -0.0     -10.3  0.93 / 0.89
+engine five full                             4.6     4.8      -5.0  0.62 / 0.87
+engine three idle                           -6.0    -6.0     -11.5  1.00 / 0.22
+engine three cruise                          1.2     1.2     -10.4  1.06 / 0.77
+engine three full                            6.1     6.1      -6.2  0.71 / 0.72
+engine twin idle                            -5.9    -5.4      -9.2  1.00 / 0.20
+engine twin cruise                           0.5     0.5      -9.2  0.62 / 0.61
+engine twin full                             5.0     5.0      -5.1  0.93 / 0.78
+engine twostroke idle                       -5.8    -5.7     -10.6  0.73 / 0.71
+engine twostroke cruise                      0.1     0.2      -8.1  0.55 / 0.91
+engine twostroke full                        6.1     6.1      -5.4  0.52 / 0.73
+engine i4 full + turbo boost                 5.7     5.7      -6.6  0.73 / 0.72
+engine v8 full + turbo boost                 5.6     5.7      -5.7  0.53 / 0.70
+gear (i4)                                   -8.7    -8.7      -8.3
+blowoff (i4)                                -6.9    -5.3     -14.0
+pops (i4)                                   -1.1    -1.1      -8.0
+pops (v8)                                   -1.1    -1.1      -8.0
+blowoff (diesel)                            -6.9    -5.3     -14.0
+road squeal lateral                         -3.6    -2.7     -11.8  0.25 / 0.39
+road squeal brake                          -10.3     0.9      -7.5  0.06 / 0.41
+road squeal slide                           -7.0    -3.0      -8.7  0.64 / 0.47
+road squeal spin                            -5.4    -3.6     -10.5  0.38 / 0.95
+road roll tarmac (90 km/h)                 -16.6    -7.9     -15.6  0.64 / 0.39
+road gravel (90 km/h)                       -9.0    -8.0     -10.3  0.30 / 0.33
+road grass (90 km/h)                        -6.1    -5.6     -12.3  0.38 / 0.44
+road snow (90 km/h)                        -12.5   -10.1      -7.8  0.12 / 0.29
+road snow (40 km/h)                        -17.6   -15.7     -17.0  0.19 / 0.35
+road ice slide (50 km/h)                    -5.5    -5.2     -14.0  0.46 / 0.92
+road kerb thumps (90 km/h)                  -0.3     0.8      -3.0
+rain light                                  -8.7    -8.2     -11.2  0.07 / 0.47
+rain heavy                                  -6.6    -5.7     -12.6  0.12 / 0.44
+wind (180 km/h)                            -20.1   -18.7     -25.5  0.36 / 0.72
+wind (full, 250 km/h)                       -1.7    -0.0      -6.9  0.31 / 0.53
+crowd stadium start                          0.2     0.9      -9.8  0.24 / 0.58
+crowd pass-by (5 m)                         -2.3    -1.6     -12.3  0.24 / 0.58
+siren near (10 m)                           -0.4     0.8      -9.3  0.34 / 0.62
+crash light (own, wall, 9 km/h)             -2.8    -1.8      -9.5
+crash medium (own, wall, 25 km/h)           -1.6     0.4      -6.6
+crash heavy (own, wall, 47 km/h)            -0.4     2.0      -3.8
+crash heavy (own, car)                      -0.2     2.7      -1.7
+crash medium (other car at 15 m)            -7.2    -4.9     -11.1
+crash medium (other car at 60 m)           -26.5   -24.2     -30.4
+tyre thud 30 km/h                           -4.3    -5.5      -9.2
+tyre thud 100 km/h                          -2.1    -2.1      -6.3
+tyre knock (loose tyre)                    -11.1   -12.4     -16.2
+scrape loop on a wall (50 km/h)             -5.7    -4.4      -9.9  0.33 / 0.43
+scrape car rub (30 km/h)                   -21.9   -20.8     -26.0  0.35 / 0.51
+parts bumper comes off                      -9.6    -8.6     -16.4
+parts bumper hit by car                     -4.1    -2.3      -9.4
+parts bumper driven over                   -15.4   -14.3     -22.1
+parts mirror driven over                   -15.4   -14.3     -22.1
+parts slide (bumper pushed)                -16.2   -15.2     -20.2  0.34 / 0.39
+layer rail-a                                -0.9     1.0      -5.4
+layer rail-b                                -0.8     1.3      -4.6
+layer rail-c                                -0.4     1.9      -5.0
+layer pole-2                                -2.0     0.3      -6.2
+layer pole-4                                -2.1     0.0      -6.4
+layer smash-1                               -7.8    -5.9      -9.0
+layer smash-3                               -3.3    -2.3     -11.1
+layer wood-2                                -3.0    -1.0      -8.0
+layer wood-4                                -2.9    -0.6      -7.2
+layer glass-2                               -9.4    -8.5     -10.8
+layer roll-1                                -8.1    -6.0     -11.9
+layer car-2                                 -0.5     1.8      -4.4
+layer lone window (glass)                   -9.4    -8.5     -10.8
+liquid tyre leak loop                       -1.6    -1.1      -9.4  0.30 / 0.66
+liquid fluid leak loop                      -6.8    -6.5     -11.9  0.15 / 0.42
+bits falling (default pick)                -17.9   -16.9     -22.7
+liquid blowout                               1.6     2.5      -9.3
+liquid puncture                             -2.3    -0.6      -3.0
+liquid slowpunct                            -5.5    -6.7      -9.0
+liquid oilspill                             -3.4    -1.2      -4.0
+liquid burst                                 2.4     3.8      -9.0
+rim rolling (60 km/h)                       -8.5    -7.7     -12.4  0.30 / 0.35
+rim locked (60 km/h)                        -5.9    -3.2      -8.4  0.57 / 1.05
+axle dragging (60 km/h)                     -6.5    -5.7      -9.9  0.47 / 0.44
+other car i4 at 10 m                        -6.8    -6.8     -18.6  0.68 / 0.91
+other car v8 at 10 m                        -4.5    -4.5     -17.2  0.58 / 0.78
+other car i4 voice swap (steal)             -6.3    -5.5     -17.5  0.94 / 1.03

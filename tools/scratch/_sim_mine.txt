@@ -1,0 +1,16 @@
+thruston  a6fd0d91ff6f4cae  50 s fake  17.2 s
+castle-cum  473a3e31447f75ec  50 s fake  16.8 s
+brands-snatch  ed8a4de0c003dcce  50 s fake  18.0 s
+naffcar  8d014b1fddde8670  50 s fake  14.3 s
+knobhill  9ce6dc92879ac33b  50 s fake  17.5 s
+grass-track  ce0ff74387ce3a70  50 s fake  15.7 s
+knobhill-rx  df1076b86002425f  50 s fake  20.1 s
+gen-forest-medium-mixed-1001  7e591f7a094908dc  50 s fake  20.5 s
+stage-sahara-sandpants  8d1be94912a2eae8  50 s fake  18.9 s
+highway-ai  307903bf6072510f  50 s fake  17.0 s
+highway-traffic  21318223e05e9135  50 s fake  20.3 s
+crash-thruston  9f217ae77075d270  20 s fake  8.9 s
+cones-lab  ea1040ebe36fb286  20 s fake  5.8 s
+simhash: 9c93bbb663fde94970abb8d16da7228a4da291aed3666883f5854495112ffe08
+simhash: SAME
+done

@@ -21,7 +21,9 @@ const SOUND_BASE = 'assets/sound/';
 // peak 0.6-0.7, the loops 0.35)
 export const LIQUID = {
   // one-shots: the blow-out, the puncture, the slow puncture's blast (quieter), the splash, steam
-  blowout: 1.0, puncture: 1.0, slowstart: 0.5, splash: 1.0, steam: 1.0,
+  // (blowout and steam x 0.56 = -5 dB, sound polish pass: they measured +6.6 and +7.4 dB against
+  // the i4 at cruise, louder than a heavy crash; now +1.6 and +2.4)
+  blowout: 0.56, puncture: 1.0, slowstart: 0.5, splash: 1.0, steam: 0.56,
   // s the oil's splash comes after the crash that spilled it
   spillDelayS: 0.12,
   // loops: a slow tyre leak at full air, a water leak at its fastest rate (the trickle file is

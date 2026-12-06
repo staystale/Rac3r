@@ -2,7 +2,8 @@
 // (audioroad.ts: squeal, surfaces, thumps, rain), the sirens and the group volumes.
 // Runs purely client-side; safely no-ops in Node or headless test runners (CLAUDE.md §5).
 
-import { playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG } from './audiocrash.ts';
+import { crashNearness, playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG }
+  from './audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
 import { playLiquid, updateLeaks, LIQUID_LOG, LEAK_LEVELS } from './audioliquid.ts';
 import type { LeakEvent, LiquidEvent } from './audioliquid.ts';
@@ -15,9 +16,9 @@ import { updateRimSounds, rimDebug } from './audiorim.ts';
 import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
-import { buildGroups, MENU_RACE_LEVEL, loadGroupSettings, setGroupVolume, toggleGroupMute,
-  registerSoundApi } from './audiogroups.ts';
-import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
+import { buildDuck, buildGroups, duckBeds, MENU_RACE_LEVEL, loadGroupSettings,
+  setGroupVolume, toggleGroupMute, registerSoundApi } from './audiogroups.ts';
+import type { DuckNodes, GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
 // the race bus glides to its new level in about this many seconds (x2.3 to 90%)
 const RACE_GLIDE_S = 0.15;
@@ -31,6 +32,8 @@ interface AudioState {
   volume: number; muted: boolean;   // remembered between sessions
   // the police sirens (audiosiren.ts), built on the first chase heard
   sirens: SirenVoice[] | null;
+  // the duck under the crash impacts (null until the context exists)
+  duck: DuckNodes | null;
 }
 /** The audio state once its context and master gain exist. */
 type LiveAudio = AudioState & { ctx: AudioContext; masterGain: GainNode };
@@ -79,9 +82,12 @@ function save(state: AudioState) {
  * Where a voice of a group plays into: its group gain, else the master (before the context exists).
  * @param state the audio state
  * @param group the voice's group
+ * @param isImpact true for a crash or a tyre burst: it is not ducked by the crash it is
  * @returns the node to connect to
  */
-export function outOf(state: LiveAudio, group: GroupId): AudioNode {
+export function outOf(state: LiveAudio, group: GroupId, isImpact = false): AudioNode {
+  // (a bed plays through the duck, when there is one; an impact never does)
+  if (!isImpact && state.duck && group !== 'menu') return state.duck[group];
   return state.groups ? state.groups[group] : state.masterGain;
 }
 
@@ -124,6 +130,8 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     raceBus.gain.setValueAtTime(state.menuRace ? MENU_RACE_LEVEL : 1, ctx.currentTime);
     raceBus.connect(masterGain);
     state.groups = buildGroups(ctx, masterGain, state.groupSets, raceBus);
+    // (the beds play through the duck gains, under the crash impacts)
+    state.duck = buildDuck(ctx, state.groups);
 
     // the road and rain recordings load now (in the tap that starts the game, before its level
     // appears), not on the first frame of the race
@@ -190,7 +198,9 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
     // the recording's loop: silent while it loads, and silent if it fails to load
     const loop = sirenLoopOf(ctx);
     if (!loop || loop === 'failed') return;
-    state.sirens = buildSirens(ctx, state.groups ? state.groups.world : masterGain, loop);
+    // (the siren is a bed too: it ducks under a crash)
+    const sirenOut = state.duck ? state.duck.world : state.groups ? state.groups.world : masterGain;
+    state.sirens = buildSirens(ctx, sirenOut, loop);
   }
   updateSirenVoices(state.sirens, spots, ctx.currentTime);
 }
@@ -258,6 +268,20 @@ function toggleMute(state: AudioState) {
 }
 
 /**
+ * Ducks the beds for this frame's crashes that are heard as a crash: your own at full depth, an
+ * other car's by its nearness; a tyre knock, a part, a layer alone do not duck.
+ * @param duck the duck gains
+ * @param ctx the audio context
+ * @param events this frame's impacts
+ */
+function duckForCrashes(duck: DuckNodes, ctx: AudioContext, events: CrashEvent[]): void {
+  for (const event of events) {
+    if (event.isKnock || event.part || event.layer) continue;
+    duckBeds(duck, ctx, event.size, event.isOwn ? 1 : crashNearness(event.distanceM));
+  }
+}
+
+/**
  * The crash sounds per frame (game/crashsounds.ts): yours into the CAR group, others'
  * into the WORLD group.
  * @param state the audio state
@@ -270,8 +294,11 @@ function updateCrashes(state: AudioState, events: CrashEvent[], scrapes: ScrapeE
   const { ctx, masterGain } = state;
   if (!ctx || !masterGain || ctx.state !== 'running' || state.muted) return;
   const live = state as LiveAudio;
-  playCrashes(ctx, outOf(live, 'car'), outOf(live, 'world'), events);
-  updateScrapes(ctx, outOf(live, 'car'), outOf(live, 'world'), scrapes, frameS);
+  // (the impacts and the scrapes play past the duck; each impact ducks the beds)
+  const own = outOf(live, 'car', true), world = outOf(live, 'world', true);
+  playCrashes(ctx, own, world, events);
+  updateScrapes(ctx, own, world, scrapes, frameS);
+  if (live.duck) duckForCrashes(live.duck, ctx, events);
 }
 
 /**
@@ -287,7 +314,7 @@ function updateLiquids(state: AudioState, events: LiquidEvent[], leaks: LeakEven
   const { ctx, masterGain } = state;
   if (!ctx || !masterGain || ctx.state !== 'running' || state.muted) return;
   const live = state as LiveAudio;
-  playLiquid(ctx, outOf(live, 'car'), outOf(live, 'world'), events);
+  playLiquid(ctx, outOf(live, 'car', true), outOf(live, 'world', true), events);
   updateLeaks(ctx, outOf(live, 'car'), outOf(live, 'world'), leaks, frameS);
 }
 
@@ -341,6 +368,7 @@ export function createAudio(enabled: boolean = true) {
     volume: Math.max(0, Math.min(1, +load('rac3r.vol', 0.5) || 0)),
     muted: load('rac3r.mute', '0') === '1',
     sirens: null,
+    duck: null,
   } as unknown as AudioState;   // the voices are built by initAudio
 
   const api = {
