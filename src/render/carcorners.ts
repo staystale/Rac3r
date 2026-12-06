@@ -18,6 +18,7 @@ import { bitsOf } from "../carbits.ts";
 import type { CarSprite, RenderCar } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_STRUT, SUSP_WISHBONE }
   from "../world/debris.ts";
+import { FIX } from "../core/fixes.ts";
 import { springColourOf } from './springcolours.ts';
 
 // the strut's spring, its top mount, its nut
@@ -210,6 +211,28 @@ export const ROD_STUB_SHARE = 0.3;
 const SNAP_HUB = { x: 0, y: 0 };
 const SNAP_SHIFT: CornerShift = { x: 0, y: 0, exposed: true };
 
+// THE FRAME RAIL BENDS in a big tear (?armsgone): none under BEND_FROM of the tearing hit's size
+// (0..1, car.tearSize), then up to its max angle (BEND_DEG) at 1, the rail's ends bowing out toward
+// the hub. Options offered: 25 and 40 degrees
+export const BEND_FROM = 0.5;
+let bendDeg = 25;
+
+/**
+ * TOOLS ONLY (tools/scratch/_armsgone.mjs): the rail's bend at full size, to render the options.
+ * @param deg degrees
+ */
+export function tuneRailBend(deg: number): void { bendDeg = deg; }
+
+/**
+ * The frame rail's bend for a tearing hit's size.
+ * @param size 0..1
+ * @returns radians (0 under BEND_FROM)
+ */
+export function railBendRad(size: number): number {
+  return size <= BEND_FROM ? 0 : bendDeg * Math.PI / 180 * Math.min(1, (size - BEND_FROM)
+    / (1 - BEND_FROM));
+}
+
 /**
  * a closed car's SUBFRAME rail at one corner, where its arms bolt on (drawn before the
  * arms and the body: it shows only through the corner's opening).
@@ -217,13 +240,61 @@ const SNAP_SHIFT: CornerShift = { x: 0, y: 0, exposed: true };
  * @param axleX the axle, m
  * @param innerY px across, the arms' inner ends
  * @param side -1 / 1
+ * @param bendRad the rail's bend (railBendRad), its ends bowing out toward the hub; 0 straight
  */
 export function drawSubframe(ctx: CanvasRenderingContext2D, axleX: number, innerY: number,
-  side: number): void {
+  side: number, bendRad = 0): void {
   const half = SUBFRAME_HALF_M * SPRITE_PPM;
   ctx.fillStyle = SUBFRAME;
+  if (bendRad > 0) {
+    const centre = Math.round(axleX * SPRITE_PPM), slope = Math.tan(bendRad);
+    for (let across = -Math.round(half); across < Math.round(half); across++) {
+      const bow = Math.round(Math.abs(across + 0.5) * slope) * side;
+      ctx.fillRect(centre + across, Math.round(innerY - (side > 0 ? 1 : 0)) + bow, 1, SUBFRAME_PX);
+    }
+    return;
+  }
   ctx.fillRect(Math.round(axleX * SPRITE_PPM - half), Math.round(innerY - (side > 0 ? 1 : 0)),
     Math.round(half * 2), SUBFRAME_PX);
+}
+
+/**
+ * What ?armsgone does at a torn corner: the SUSP_* bits not drawn (what was thrown) and the
+ * rail's bend; nothing with the switch off.
+ * @param car the car
+ * @param corner the damage corner
+ * @returns whether it is on, the bits thrown, the bend in radians
+ */
+function armsGone(car: RenderCar, corner: number): { on: boolean; thrown: number; bend: number } {
+  if (!FIX.armsgone) return { on: false, thrown: 0, bend: 0 };
+  return { on: true, thrown: car.suspOff?.[corner] ?? 0,
+    bend: railBendRad(car.tearSize?.[corner] ?? 0) };
+}
+
+/**
+ * A dragging snapped arm's glowing end.
+ * @param ctx the canvas (the car's frame, sprite px)
+ * @param axleX the axle, m
+ * @param endY px across, where the snapped end is
+ */
+function drawHotEnd(ctx: CanvasRenderingContext2D, axleX: number, endY: number): void {
+  ctx.fillStyle = HOT_END;
+  ctx.fillRect(Math.round(axleX * SPRITE_PPM) - 1, Math.round(endY) - 1, HOT_END_PX, HOT_END_PX);
+}
+
+/**
+ * A front's track rod stub at the rack, in line with where the steering arm was, behind the hub.
+ * @param ctx the canvas (the car's frame, sprite px)
+ * @param axleX the axle, m
+ * @param across the arms' inner end and the hub, px across
+ * @param colour its colour
+ */
+function drawRodStub(ctx: CanvasRenderingContext2D, axleX: number, across: number[],
+  colour: string): void {
+  const rodX = (axleX - STEER_ARM_M) * SPRITE_PPM;
+  ctx.fillStyle = colour;
+  steerRod(ctx, [rodX, across[0]], [rodX, across[0] + (across[1] - across[0]) * ROD_STUB_SHARE],
+    1);
 }
 
 /**
@@ -234,31 +305,25 @@ export function drawSubframe(ctx: CanvasRenderingContext2D, axleX: number, inner
  * @param car the car
  * @param sprite its sprite
  * @param wheel the corner: its axle (m), side, half the track and the tyre (px), damage corner
- * @param arms paints the fixed arms to a hub (offset px) from innerY (render/cars.ts)
+ * @param arms paints the fixed arms to a hub (offset px) from innerY (render/cars.ts); with
+ *   ?armsgone it is told what was thrown (SUSP_* bits), and paints only what was not
  * @param rodColour the track rod's colour (a front's stub, SUSP_ROD)
  */
 export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
   sprite: CarSprite, wheel: { axleX: number; side: number; halfWidth: number; corner: number;
     tyreLen: number; tyreWid: number },
-  arms: (hub: { x: number; y: number }, innerY: number) => void, rodColour = SUBFRAME): void {
+  arms: (hub: { x: number; y: number }, innerY: number, thrown: number) => void,
+  rodColour = SUBFRAME): void {
   const { axleX, side, halfWidth, corner } = wheel, off = car.suspOff?.[corner] ?? 0;
   const innerY = side * (sprite.Wp / 2 - SUBFRAME_M * SPRITE_PPM), hubY = side * halfWidth;
   const share = off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE;
   SNAP_HUB.y = innerY + (hubY - innerY) * share - hubY;
-  drawSubframe(ctx, axleX, innerY, side);
-  arms(SNAP_HUB, innerY);
+  const gone = armsGone(car, corner);
+  drawSubframe(ctx, axleX, innerY, side, gone.bend);
+  arms(SNAP_HUB, innerY, gone.thrown);
   // (dragging on hard ground - its sparks fly - the snapped end glows)
-  if (car.rimSparks?.[corner]) {
-    ctx.fillStyle = HOT_END;
-    ctx.fillRect(Math.round(axleX * SPRITE_PPM) - 1, Math.round(hubY + SNAP_HUB.y) - 1, HOT_END_PX,
-      HOT_END_PX);
-  }
-  if (off & SUSP_ROD) {
-    // (the track rod's stub at the rack, in line with where the steering arm was, behind the hub)
-    const rodX = (axleX - STEER_ARM_M) * SPRITE_PPM;
-    ctx.fillStyle = rodColour;
-    steerRod(ctx, [rodX, innerY], [rodX, innerY + (hubY - innerY) * ROD_STUB_SHARE], 1);
-  }
+  if (car.rimSparks?.[corner]) drawHotEnd(ctx, axleX, hubY + SNAP_HUB.y);
+  if (off & SUSP_ROD && !gone.on) drawRodStub(ctx, axleX, [innerY, hubY], rodColour);
   if (off & SUSP_STRUT || bitsOf(car.spec.id).inboardSprings) return;
   drawExposedStrut(ctx, { axleX, side, halfWidth, tyreLen: wheel.tyreLen, tyreWid: wheel.tyreWid,
     bodyHalf: sprite.Wp / 2, damage: car.dmg ? car.dmg[corner] : 0,

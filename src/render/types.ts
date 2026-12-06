@@ -104,6 +104,7 @@ export interface ParticleCar extends CamCar {
   // corner dragging on soft ground throws (world/metalscrape.ts)
   wheelOff?: boolean[];
   suspOff?: number[];
+  tearSize?: number[];
   dragSpray?: (Spray | null)[];
   _rimDebt?: number;
   _dragDebt?: number;
@@ -231,8 +232,9 @@ export interface RenderCar extends CamCar, Pick<Car, 'heading' | 'delta' | 'cros
   crushS: number[];
   roofDmg: number;
   wheelOff: boolean[];
-  // the suspension thrown with a lost wheel (world/debris.ts SUSP_*)
+  // the suspension thrown with a lost wheel (world/debris.ts SUSP_*), the size of its tearing hit
   suspOff?: number[];
+  tearSize?: number[];
   partLost?: string;   // the parts gone (world/debris.ts)
   // a hanging exhaust's metres left (drawn: render/hanging.ts) and its sparking, a
   // hanging bumper piece shedding chips (world/hanging.ts)

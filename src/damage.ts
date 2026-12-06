@@ -98,7 +98,7 @@ export interface DamageCar extends Partial<DamageState>, PressureCar, Partial<En
   burstTyre?: number; burstSlow?: boolean; _hitKind?: string | null; _post?: PostNote | null;
   _wheelHit?: WheelHit | null;
   // crash debris (world/debris.ts): a bit per corner whose part / window is gone
-  partsOff?: number; glassOut?: number; suspOff?: number[];
+  partsOff?: number; glassOut?: number; suspOff?: number[]; tearSize?: number[];
   _dsp?: RenderCar['_dsp'];   // the damaged sprite (render/cardamage.ts)
   _scrapeT?: number; _sideKick?: { dir: number; dv: number; carry?: number };
 }
@@ -129,6 +129,7 @@ export function damageInit(car: DamageCar): asserts car is DamagedCar {
   car.partLost = '';
   car.glassOut = 0;
   car.suspOff = [0, 0, 0, 0];
+  car.tearSize = [0, 0, 0, 0];
   mendHanging(car as DamageCar & HangCar);
   pressureInit(car);
   engineInit(car as DamageCar & EngineCar);
