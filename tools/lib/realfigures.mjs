@@ -221,4 +221,7 @@ export const REAL_FIGURES = {
   'toyoter-emarrtoo': { real: 'Toyota MR2 Mk1 AW11 1.6 4A-GE 122 PS (UK 1984-89, 5MT, mid RWD)',
     topKph: 195, zeroTo100: 9.2,
     note: 'Toyota UK / en.wikipedia (recalled); 0-100 derived from 0-60 mph ~8.1 s' },
+  'aerial-atomm': { real: 'Ariel Atom 3 245 (2007-09, K20A, 6MT, mid RWD)',
+    topKph: 237, zeroTo100: 3.7,
+    note: 'Ariel / en.wikipedia (recalled; top 145-150 mph, midpoint); 0-100 from 0-60 mph ~3.4 s' },
 };

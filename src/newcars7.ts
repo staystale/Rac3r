@@ -90,6 +90,35 @@ const EMARRTOO: RosterRow = {
 };
 
 
+// Ariel Atom 3 (2007-09, the 245: the K20A; Ariel's figures, en.wikipedia "Ariel Atom", period
+// tests - RECALLED published figures, not re-fetched on 12-06; they disagree, EST marks the
+// pick): the Honda K20A 1,998 cc four across the car behind the seats, 180 kW (245 PS) at 8,200,
+// 208 Nm at 5,500; RWD, six-speed (the Civic Type R's box); ~550 kg; 3,410 mm long on a steel
+// tube spaceframe with no body panels, wheelbase ~2,300, tracks ~1,550; 205/45 R16 front, 225/45
+// R16 rear; 0-60 mph ~3.4 s (0-100 ~3.7 s); the top 145-150 mph (~233-241 km/h). EST: the 1.83 m
+// width, the 42 / 58 split, the 8,600 limit, the final drive (the Type R's 4.76 with its top
+// gear), Cd 0.75 x 1.0 m^2 (the open frame's: no source; it reaches 243), the springs; no
+// ABS, no driver aids.
+const ATOMM: RosterRow = {
+  id: 'aerial-atomm', name: 'Aerial Atomm 3', kind: 'atomm', cls: 'road',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.35, rideH: 0.1, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 550, lf: 1.334, lr: 0.966, len: 3.41, wid: 1.83, trackWidth: 1.55,
+  // the rear 225/45 R16 drives it: 0.225 wide, 0.61 m across
+  tyreWidth: 0.225, wheelR: tyreR(225, 45, 16),
+  drive: 0.0, brakeBiasF: 0.6, caF: 62000, caR: 78000, mu: 1.35,
+  curve: realCurve({ idle: 1000, low: 0.55, nm: 208, nmFrom: 5500, nmTo: 7000,
+    kw: 180, kwAt: 8200, redline: 8600 }),
+  redline: 8600, upshiftRpm: 8300, downshiftRpm: 4300, idleRpm: 1000,
+  gears: [3.267, 2.13, 1.517, 1.147, 0.921, 0.738], finalDrive: 4.764,
+  dragC: dragOf(0.75, 1.0),
+  susF: 1.8, susZ: 0.34,
+  // the frame's red, silver wheels, black seats and engine
+  paint: '#c8261e', trim: '#2a2d34', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
 interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
 
@@ -98,6 +127,7 @@ const BATCH6: Batch6Car[] = [
   { row: CAVALEER, isOn: FIX.cavaleer, licensed: 300, from: 'saloon-rwd' },
   { row: MONDAYO, isOn: FIX.mondayo, licensed: 600, from: 'saloon-rwd' },
   { row: EMARRTOO, isOn: FIX.emarrtoo, licensed: 700, from: 'hatch-rwd' },
+  { row: ATOMM, isOn: FIX.atomm, licensed: 350, from: 'hatch-rwd' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */

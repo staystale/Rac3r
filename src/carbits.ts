@@ -293,6 +293,7 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'vaxhaul-cavaleer': { doors: FOUR_DOORS, mirrors: edgePaint(0.625) },
   'fjord-mondayo': { doors: FOUR_DOORS, mirrors: { at: 0.62, rim: true, col: 'black' } },
   'toyoter-emarrtoo': { doors: TWO_DOORS, mirrors: { at: 0.605, rim: true, col: 'black' } },
+  'aerial-atomm': { doors: [], bumper: 'none', mirrors: 'none' },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -308,7 +309,9 @@ const BOLTED_REAR_WINGS = new Set(['scanyah-trailer', 'porch-gt3r', 'bmv-m4gt3',
   'adumb-r2', 'pugoat-208r4', 'swiff-s1600',
   // car batch 4's (the RX cars' composite panels and flares; the folkrace cars' are steel)
   'ordi-s1rx', 'citrone-ds3rx', 'volvoh-c30rx', 'olsbugs-rxlite', 'citrone-c2s16', 'larder-kalina',
-  'fyat-puntos16']);
+  'fyat-puntos16',
+  // car batch 6's: the Atom's frame has no panels
+  'aerial-atomm']);
 
 /**
  * whether a car's rear wing is a welded quarter panel (not thrown: it crushes).
@@ -703,6 +706,8 @@ export const CAR_BITS: Record<string, CarBits> = {
   'toyoter-emarrtoo': { pipes: 1, pipesAt: 'right', front: 'bonnet',
     rear: 'boot', engine: 'mid', cyl: 4, layout: 'inline', mount: 'trans',
     radiator: 'front' },
+  'aerial-atomm': { pipes: 1, pipesAt: 'right', front: 'none', rear: 'none', engine: 'mid',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
 };
 
 /**

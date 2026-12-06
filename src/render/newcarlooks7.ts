@@ -5,6 +5,7 @@ import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { GLASS_HI, INK, MESH, STEEL, inside, planBody } from "./newcarlooks.ts";
 import { SHADE, SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { hatchCabin } from "./rxcarlooks.ts";
+import { SPRITE_PPM } from "./shared.ts";
 
 /**
  * A saloon's plan, a half width at a share of its length (0 tail, 1 nose), as a share of the
@@ -105,9 +106,63 @@ function paintEmarrtoo(spr: SpriteCtx): void {
 }
 
 
+/**
+ * AERIAL ATOMM 3 (Ariel Atom 3): no body at all - the red steel tube spaceframe seen from above:
+ * the two side rails and the cross tubes, the flat floor between them, the two bucket seats and
+ * the driver, the roll hoop over them, the K20A engine bare behind them with its intake and the
+ * exhaust running back, the radiator ducts and the bare lamps on the nose; the wishbones reach out
+ * to the wheels.
+ * @param spr the painting context
+ */
+function paintAtomm(spr: SpriteCtx): void {
+  const { spec, lengthPx: len, widthPx: wid, mid, paint, outline, light, third, block,
+    along } = spr;
+  const axF = Math.round(len / 2 + spec.lf * SPRITE_PPM),
+    axR = Math.round(len / 2 - spec.lr * SPRITE_PPM);
+  const rail = Math.round(mid * 0.5), nose = Math.round(mid * 0.3);
+  // the floor between the rails, the side rails (tapering to the nose), the cross tubes
+  block(2, mid - rail, along(0.78), rail * 2 + 1, '#1c1e24');
+  for (let x = 1; x < len - 2; x++) {
+    const share = x / (len - 1);
+    const half = share < 0.72 ? rail : Math.round(rail - (rail - nose) * (share - 0.72) / 0.28);
+    for (const y of [mid - half, mid + half]) {
+      block(x, y, 1, 2, outline);
+      block(x, y, 1, 1, paint);
+    }
+  }
+  for (const share of [0.04, 0.3, 0.52, 0.72]) {
+    const half = share < 0.72 ? rail : nose;
+    block(along(share), mid - half, 1, half * 2 + 2, paint);
+  }
+  // the wishbones out to the wheels
+  for (const axle of [axF, axR]) {
+    block(axle - 3, 1, 1, mid - rail - 1, STEEL);
+    block(axle + 3, 1, 1, mid - rail - 1, STEEL);
+    block(axle - 3, mid + rail + 1, 1, mid - rail - 1, STEEL);
+    block(axle + 3, mid + rail + 1, 1, mid - rail - 1, STEEL);
+  }
+  // the engine and its intake bare behind the seats, the exhaust down the right to the tail
+  block(along(0.1), mid - 5, along(0.2), 11, STEEL);
+  block(along(0.12), mid - 4, along(0.12), 4, MESH);
+  block(along(0.13), mid + 1, along(0.1), 4, third);
+  block(0, mid + 4, along(0.3), 2, CHR);
+  // the seats and the driver's helmet, the roll hoop behind them
+  for (const y of [mid - rail + 1, mid + 1]) block(along(0.36), y, along(0.16), rail - 1, INK);
+  block(along(0.42), mid + 2, 3, 3, '#e4c23a');
+  block(along(0.31), mid - rail - 1, 2, rail * 2 + 3, STEEL);
+  block(along(0.31), mid - rail - 1, 1, rail * 2 + 3, light);
+  // the little screen and wheel, the radiator ducts and the bare lamps on the nose
+  block(along(0.58), mid - rail, 2, rail * 2 + 1, GLASS_HI);
+  block(along(0.8), mid - nose + 1, along(0.12), nose * 2 - 1, MESH);
+  for (const y of [mid - nose - 2, mid + nose + 1]) block(len - 3, y, 3, 3, HEAD);
+  block(0, mid - 2, 1, 5, TAIL);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
   ['fjord-mondayo', { paint: paintMondayo, bare: true }],
   ['toyoter-emarrtoo', { paint: paintEmarrtoo, bare: true }],
+  ['aerial-atomm', { paint: paintAtomm, bare: true }],
 ];

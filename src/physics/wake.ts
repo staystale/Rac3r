@@ -75,6 +75,7 @@ const SIDE_AIR: Record<string, number> = {
   'vaxhaul-cavaleer': 0.6,
   'fjord-mondayo': 0.6,
   'toyoter-emarrtoo': 0.45,
+  'aerial-atomm': 0.25,
 };
 
 interface WakeCar {

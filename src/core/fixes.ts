@@ -111,4 +111,5 @@ export const FIX = {
   cavaleer: atLoad('cavaleer'),
   mondayo: atLoad('mondayo'),
   emarrtoo: atLoad('emarrtoo'),
+  atomm: atLoad('atomm'),
 };

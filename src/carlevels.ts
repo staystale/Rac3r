@@ -79,6 +79,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'vaxhaul-cavaleer': [4, 3, 3, 3, 7],
   'fjord-mondayo': [3, 3, 3, 3, 7],
   'toyoter-emarrtoo': [4, 3, 4, 4, 7],
+  'aerial-atomm': [7, 4, 5, 5, 8],
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -129,6 +130,7 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'vaxhaul-cavaleer': [2, 'na'],
   'fjord-mondayo': [2, 'na'],
   'toyoter-emarrtoo': [1.6, 'na'],
+  'aerial-atomm': [2, 'na'],
 };
 
 // ENGINE: LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its engine well tuned: its power x the tuner's

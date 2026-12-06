@@ -626,7 +626,7 @@ function paintSchoolBus(spr: SpriteCtx): void {
  * @param share along the tractor, 0..1
  * @returns the half width, 0..1
  */
-function scanyahPlan(share: number): number {
+export function scanyahPlan(share: number): number {
   if (share >= 0.6) return share > 0.985 ? 0.94 : 1;
   const guard = inside(share, 0.1, 0.38, 0.02);
   return 0.62 + 0.36 * guard;
@@ -638,7 +638,7 @@ function scanyahPlan(share: number): number {
  * the flanks, the catwalk behind the cab.
  * @param spr the painting context
  */
-function scanyahChassis(spr: SpriteCtx): void {
+export function scanyahChassis(spr: SpriteCtx): void {
   const { widthPx: wid, mid, block, along } = spr;
   // the frame's shadowed deck between the rails (no body there: the chassis)
   const frame = Math.round(mid * 0.62) - 1;
@@ -663,7 +663,7 @@ function scanyahChassis(spr: SpriteCtx): void {
  * the corner lamps, the grille's top under the windscreen.
  * @param spr the painting context
  */
-function scanyahCab(spr: SpriteCtx): void {
+export function scanyahCab(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, roof2, third, block, along } = spr;
   const half = mid - 2;
   block(along(0.62), mid - half, len - along(0.62) - 5, half * 2 + 1, roof2);
