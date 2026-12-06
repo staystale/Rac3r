@@ -11,7 +11,7 @@
 //  - RAIN: two loops (light, heavy) crossfaded by WEATHER.rain into the WORLD group.
 //  - BUMPS: a thump per hit (front / rear) where a wheel's vertical speed spikes; on a striped
 //    kerb one per stripe passed, alternating front and rear.
-import { bufferOfWav } from './audiosamples.ts';
+import { fetchManifest, grabSound } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { KERB_TOOTH_M as KERB_STRIPE_M } from './world/bounds.ts';
 
@@ -132,18 +132,37 @@ function randomUnit(): number {
   return seed / 0x7fffffff;
 }
 
+/** The road files by the manifest's roadfx. */
+interface RoadFiles {
+  squeal: Record<string, string>; gravel: string; grass: string; roll: string;
+  rain: { light: string; heavy: string }; snow: string[]; ice: string[];
+  bump: { front: string; rear: string };
+}
+
+/**
+ * The road files in the order they are wanted before the first tap (audioprefetch.ts): the rain
+ * first (it plays alone, as soon as it is in), then the tarmac the menu race drives on, then the
+ * rest.
+ * @param man the manifest
+ * @returns the files under assets/sound/
+ */
+export function roadFilesInOrder(man: { roadfx?: unknown }): string[] {
+  const files = man.roadfx as RoadFiles;
+  return [files.rain.light, files.rain.heavy, files.roll,
+    ...KINDS.map((kind) => files.squeal[kind]),
+    files.bump.front, files.bump.rear, files.gravel, files.grass, ...files.snow, ...files.ice];
+}
+
 /**
  * Loads the files once (the manifest's roadfx).
  * @param ctx the context
  */
 function loadRoad(ctx: AudioContext): void {
   state = 'loading';
-  const grab = async (rel: string) =>
-    bufferOfWav(ctx, await (await fetch(SOUND_BASE + rel)).arrayBuffer());
-  fetch(SOUND_BASE + 'manifest.json').then((res) => res.json()).then(async (man) => {
-    const files = man.roadfx as { squeal: Record<string, string>; gravel: string; grass: string;
-      roll: string; rain: { light: string; heavy: string }; snow: string[]; ice: string[];
-      bump: { front: string; rear: string } };
+  // (the one loader, audiosamples.ts: the bytes may be in already, fetched before the first tap)
+  const grab = (rel: string) => grabSound(ctx, SOUND_BASE, rel);
+  fetchManifest(SOUND_BASE).then(async (man) => {
+    const files = man.roadfx as RoadFiles;
     const [rainLoopLight, rainLoopHeavy] =
       await Promise.all([grab(files.rain.light), grab(files.rain.heavy)]);
     rainBank = { light: rainLoopLight, heavy: rainLoopHeavy };
