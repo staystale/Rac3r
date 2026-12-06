@@ -1,4 +1,4 @@
-// crashtable.ts - WHICH CRASH SOUND A HIT PLAYS (?crashsfx), as data: change a number or a file
+// crashtable.ts - WHICH CRASH SOUND A HIT PLAYS, as data: change a number or a file
 // key here, not the code. A hit's SIZE is damage.ts hit()'s speed change in m/s (DMG_FLOOR 1.5 is
 // where damage starts: head-on, 20 km/h is about 5.6, 50 km/h about 14). The files are the keys of
 // the manifest's `crash` (tools/soundbake.mjs bakes them from tools/sounds/rec/), so pointing a
@@ -18,16 +18,28 @@ export const CRASH_TIERS: CrashTier[] = [
   { name: 'heavy', from: 10, to: 16, key: 'heavy', gain: [1.2, 2.2] },
 ];
 
-// a tyre wall or a loose tyre hit (the thing hit is one of these kinds), or an open wheel struck:
-// the tyre barrier sound, from a smaller size (a tap on a tyre wall counts)
-export const CRASH_TYRE = { key: 'tyre', kinds: ['tyre', 'tyrestack'], from: 0.6, to: 10,
-  gain: [0.5, 1.0] as [number, number] };
+// THE TYRE THUD: a car hitting a loose tyre or a tyre stack (a tyre wall is a field of them), or
+// two of them knocking (a burst tyre rolling into another), plays the tyre barrier sound. SIZE is
+// the closing speed (m/s) at the object, from cones/coneCar.ts hitByCar and cones/coneGrid.ts
+// respond - NOT the car's own speed change (a car loses almost none to a 38 kg stack). Gain
+// rises from..to; a tyre-on-tyre knock plays at knockGain times that; one object sounds at most
+// once every cooldownS of sim time (a car pushing a stack does not machine-gun it); an open
+// wheel struck (damage.ts) plays it too.
+export const CRASH_TYRE = { key: 'tyre', kinds: ['tyre', 'tyrestack'], from: 1.0, to: 20,
+  gain: [0.5, 1.0] as [number, number], knockGain: 0.5, cooldownS: 0.25 };
 
 // a bigger hit drops the pitch: playbackRate 1 at the floor down to this at CRASH_PITCH_SIZE (m/s)
 export const CRASH_PITCH_MIN = 0.85, CRASH_PITCH_SIZE = 14;
 
 // crash voices at once at most (the oldest is faded out for a new one)
 export const MAX_CRASH_VOICES = 4;
+
+// every crash sound's level: 0.8 is 2 dB under the tiers' own gains (the owner 12-06: "ever so
+// slightly too loud"); the one number to tune all crash tiers and the tyre thud together
+export const CRASH_MASTER = 0.8;
+// s: every crash ends with a quick fade, a voice that finishes or one taken for a new crash, so
+// none ever cuts out
+export const CRASH_FADE_S = 0.15;
 
 // THE SCRAPE (owner 12-06: a loop only while scraping a HARD thing - a wall, a rail, another car,
 // a lamppost; a tyre wall only thumps): sliding contact (damage.ts: a touch under the impact
@@ -48,3 +60,43 @@ export const SCRAPE_SOFT_KINDS = ['tyre', 'tyrestack', 'bale', 'straw', 'tarp', 
   'cow', 'fence', 'catchfence', 'woodfence', 'line', 'board', 'flag', 'tapepost', 'windsock',
   'pallet', 'crate', 'splinters', 'exhaust', 'bumper', 'wing', 'panel', 'bonnet', 'boot',
   'spoiler', 'mirror', 'wishbone', 'strut', 'engine', 'cactus', 'barrelcactus', 'skull'];
+
+// CAR PARTS (owner 12-06: "each car part that comes off / is emitted makes one of the light to
+// medium impact sounds if coming off or hitting something or another car"; "driving over should
+// make a small light impact"; "parts sliding can use a quiet version of the scrape sounds"). A
+// loose part (a cones.ts object with part set) sounds when it COMES OFF (world/debris.ts
+// throwParts), when it HITS a wall, a car or another loose object above hitFloor m/s of closing
+// speed, when a car DRIVES OVER it, and while it SLIDES above slideFrom m/s (the scrape loop,
+// quiet). By kind: a light part plays the light crash file, a medium part the medium file, a
+// heavy one (the engine, a shaft, a wheel) the medium file lower. Part gains stay under the
+// medium tier's low gain (0.7: a part never sounds like the hit that threw it).
+export interface PartTier { key: string; rate: number; gain: [number, number] }
+export const PART_TIERS: Record<string, PartTier> = {
+  light: { key: 'light', rate: 1, gain: [0.3, 0.5] },
+  medium: { key: 'medium', rate: 1, gain: [0.5, 0.7] },
+  heavy: { key: 'medium', rate: 0.85, gain: [0.5, 0.7] },
+};
+export const PART_KINDS: Record<string, string> = { mesh: 'light', mirror: 'light',
+  panel: 'light', wing: 'light', spoiler: 'light', strut: 'light', rod: 'light',
+  wishbone: 'light', fencepost: 'light', exhaust: 'light', bumper: 'medium', bonnet: 'medium',
+  boot: 'medium', door: 'medium', engine: 'heavy', shaft: 'heavy', wheel: 'heavy' };
+// loose debris kinds that are not car parts (cones/coneConsts.ts DEBRIS): they have no part sound
+export const NON_PART_KINDS = ['pallet', 'box', 'crate', 'bin', 'sandbag', 'barrel', 'stone',
+  'stonemid', 'stonebig', 'tarp', 'woodrail', 'woodpost', 'woodchip', 'cactus', 'barrelcactus',
+  'tumbleweed', 'skull', 'cushion'];
+export const CRASH_PARTS = {
+  // m/s of closing speed under which a part hitting something is silent; the gain's top at topAt
+  hitFloor: 2, topAt: 12,
+  // a part coming off: the light file at this gain; a part driven over: the light file's low
+  // gain x overK (0.4 x 0.5 = 0.2)
+  offGain: 0.35, overK: 0.4,
+  // s of sim time a part is silent after sounding (a car driving over it: per car)
+  cooldownS: 0.3,
+  // the part scrape: sliding from this speed (m/s), at this share of a car's scrape at the same
+  // speed, from at most this many voices (the car scrapes have their own)
+  slideFrom: 3, slideK: 0.3, slideVoices: 2,
+  // part sounds at most perSecond a second on average (a pile-up of parts is not a drum roll),
+  // in bursts of at most burst; when there are more, a part coming off or hitting something goes
+  // before one driven over, then the nearest
+  perSecond: 8, burst: 4,
+};

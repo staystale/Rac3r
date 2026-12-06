@@ -17,6 +17,7 @@ import { getCell, wearDirty, WEAR_CELL } from "./wear.ts";
 import { PASS } from "./pass.ts";
 import { DEBRIS } from "../cones/coneConsts.ts";
 import { takeFenceShreds } from "./armcodent.ts";
+import { notePart } from '../crashqueue.ts';
 import { deckShiftOf } from "./deckwear.ts";
 import type { WearCell } from "./types.ts";
 import { halfTrackAt } from './wheels.ts';
@@ -619,6 +620,7 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
     loose.add({ ...bit, mode: bit.kind, part: true, mass: table.mass, r: table.r, fade: 1,
       overChance: DRIVE_OVER_CHANCE[bit.kind] ?? 0 });
     parts.push(loose.list[loose.list.length - 1]);
+    noteThrown(loose);
   }
   for (const car of cars) {
     while (car.partSpawn && car.partSpawn.length) {
@@ -632,6 +634,7 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
         spin: (Math.random() - 0.5) * 8, col: car.spec?.paint, trim: car.spec?.trim, fade: 1,
         ...partLook(car, corner, kind) });
       parts.push(loose.list[loose.list.length - 1]);
+      noteThrown(loose);
     }
   }
   for (let i = 0; i < parts.length - PART_CAP; i++) parts[i].fading = true;
@@ -654,4 +657,13 @@ export function stepParts(loose: LooseObjects, dt: number): void {
   parts = parts.filter((obj) => obj.fade !== 0);
   loose.cull((obj) => !obj.part || obj.fade !== 0);
   partsList = loose.list;
+}
+
+/**
+ * The part just added to the loose objects sounds as it comes off (crashqueue.ts).
+ * @param loose the loose objects (cones.ts)
+ */
+function noteThrown(loose: LooseObjects): void {
+  notePart(loose.list[loose.list.length - 1] as unknown as { x: number; y: number; kind: string },
+    'off');
 }

@@ -208,7 +208,7 @@ function toggleMute(state: AudioState) {
 }
 
 /**
- * The crash sounds per frame (?crashsfx, game/crashsounds.ts): yours into the CAR group, others'
+ * The crash sounds per frame (game/crashsounds.ts): yours into the CAR group, others'
  * into the WORLD group.
  * @param state the audio state
  * @param events this frame's impacts
