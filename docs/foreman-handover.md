@@ -30,6 +30,13 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
   PREVIEWS (lossy; originals need a login), on /_listen/ under REAL RECORDINGS. Only dumpvalve-1 and
   turbo-1 are real turbo recordings (quiet, hissy); 2-5 are air releases; turbo-5 is a jet. Worker
   D suggests: gear-2 / gear-1 / gear-6; dumpvalve-4 / -2 / -1; turbo-1 / turbo-5. Owner to pick.
+- CAR BATCH 6 DONE (20 cars, each behind its own switch; E: worker/e-batch6a 5d46ba7c, F:
+  worker/f-batch6b cff39243), merged as foreman/round299 e9dcbb7b (union of rows; trafficCtx takes
+  both batches' shares). verify OK. The laptop simhash was killed for low memory (0.2 GB free), so
+  CI round299 proves it. NOT yet served. Open: names (all proposed except Doge / Aerial), EST
+  traffic counts in E's batch (Mondeo, 406, Logan, Juke), R8 ~10 % quick, GT-R 14 % slow, Supra
+  10 % slow, Atom 12 % slow; GT-R class, Showgun class, Enviro weight from the Routemonster,
+  FH / Enviro limiters.
 
 ## Where we were (12-05 afternoon)
 
