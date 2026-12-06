@@ -98,6 +98,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'dyehatsu-copenn': { third: '#2f5d3a' }, 'suzooki-jimminy': { third: '#16181d' },
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { third: '#16181d' },
+  'fjord-mondayo': { third: '#16181d' },
 };
 
 /**
@@ -225,4 +226,5 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'suzooki-jimminy': { wF: 0.205, wR: 0.205, dia: 0.668, rim: 0.381 },   // 205/70 R15
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // EST 195/50 R15
+  'fjord-mondayo': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
 };

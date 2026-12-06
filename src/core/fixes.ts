@@ -109,4 +109,5 @@ export const FIX = {
   // CAR BATCH 6 (owner 12-06: cars for the thin road classes; newcars7.ts,
   // render/newcarlooks7.ts), each its own switch
   cavaleer: atLoad('cavaleer'),
+  mondayo: atLoad('mondayo'),
 };

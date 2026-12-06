@@ -52,7 +52,33 @@ function paintCavaleer(spr: SpriteCtx): void {
 }
 
 
+/**
+ * FJORD MONDAYO 2.0 (Ford Mondeo Mk1): the rounded four-door saloon - the soft sloping bonnet
+ * with the oval grille between the swept-back lamps, the grey bumper strips at both ends (the
+ * second colour), the high short boot with its black lamp panel.
+ * @param spr the painting context
+ */
+function paintMondayo(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * saloonPlan(x / (len - 1), 0.3, 0.09));
+  hatchCabin(spr, { rear: 0.18, roofFrom: 0.26, roofTo: 0.54, screenTo: 0.66, half: 0.72 },
+    spr.roofShade);
+  block(along(0.17), 3, 1, wid - 6, INK);
+  // the bonnet's creases over the wings, the oval grille, the swept lamps
+  for (const y of [5, wid - 6]) block(along(0.68), y, along(0.2), 1, SHINE);
+  block(len - 2, mid - 4, 2, 9, INK);
+  block(len - 2, mid - 2, 1, 5, CHR);
+  for (const y of [1, wid - 6]) block(len - 5, y, 5, 5, HEAD);
+  // the bumper strips, the tail lamps wrapping the corners
+  block(len - 1, 3, 1, wid - 6, trim);
+  block(0, 3, 1, wid - 6, trim);
+  for (const y of [1, wid - 5]) block(1, y, 3, 4, TAIL);
+  block(1, 6, 1, wid - 12, INK);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
+  ['fjord-mondayo', { paint: paintMondayo, bare: true }],
 ];

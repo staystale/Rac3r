@@ -73,6 +73,7 @@ const SIDE_AIR: Record<string, number> = {
   'suzooki-capuchino': 0.4, 'honder-beet': 0.4, 'dyehatsu-copenn': 0.4, 'suzooki-jimminy': 0.6,
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': 0.6,
+  'fjord-mondayo': 0.6,
 };
 
 interface WakeCar {

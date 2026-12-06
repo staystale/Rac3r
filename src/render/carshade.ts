@@ -122,6 +122,7 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'suzooki-jimminy': null,
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': null,
+  'fjord-mondayo': null,
 };
 
 /** The sprite's pixels and what the step reads of them. */

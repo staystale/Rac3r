@@ -180,6 +180,7 @@ const REAL_SIZE: Record<string, RealSize> = {
   'suzooki-jimminy': { len: 3.665, wid: 1.6, lf: 1.08, lr: 1.17, trackWidth: 1.36 },
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { len: 4.52, wid: 1.69, lf: 1.014, lr: 1.586, trackWidth: 1.43 },
+  'fjord-mondayo': { len: 4.481, wid: 1.748, lf: 1.055, lr: 1.65, trackWidth: 1.49 },
 };
 
 /**

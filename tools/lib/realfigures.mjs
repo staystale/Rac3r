@@ -215,4 +215,7 @@ export const REAL_FIGURES = {
   'vaxhaul-cavaleer': { real: 'Vauxhall Cavalier Mk3 2.0 GSi 16v 150 PS (1989-95, 5MT, FWD)',
     topKph: 215, zeroTo100: 8.4,
     note: 'Vauxhall / en.wikipedia (top; recalled); 0-100 derived from 0-60 mph ~7.9 s' },
+  'fjord-mondayo': { real: 'Ford Mondeo Mk1 2.0 Zetec 16v 136 PS (1993-96, 5MT, FWD)',
+    topKph: 203, zeroTo100: 10.6,
+    note: 'Ford / en.wikipedia (top; recalled); 0-100 derived from 0-60 mph ~10.2 s' },
 };

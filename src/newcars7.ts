@@ -37,12 +37,39 @@ const CAVALEER: RosterRow = {
 };
 
 
+// Ford Mondeo Mk1 2.0 Zetec 16v (1993-96; Ford's brochure, en.wikipedia "Ford Mondeo (first
+// generation)", period tests - RECALLED published figures, not re-fetched on 12-06): the 1,988 cc
+// Zetec four across the front, 100 kW (136 PS) at 5,600, 178 Nm at 4,000; FWD, five-speed MTX-75;
+// ~1,240 kg (the sheets give 1,215-1,260); 4,481 x 1,748, wheelbase 2,705, tracks ~1,490;
+// 195/60 R15; Cd 0.31; 203 km/h (126 mph), 0-60 mph ~10.2 s (0-100 ~10.6 s). EST: the 61 / 39
+// split, the 6,400 limit (at most the peak's rpm / 0.88 = 6,360), the ratios and final drive,
+// the frontal area (2.0 m^2; set toward the 203 km/h if the sourced figure holds it too fast),
+// the springs; no ABS (an option on the early cars).
+const MONDAYO: RosterRow = {
+  id: 'fjord-mondayo', name: 'Fjord Mondayo 2.0', kind: 'mondayo', cls: 'road',
+  rimIn: 15,   // its real rim, inches (what tyres fit)
+  cg: 0.52, rideH: 0.15, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 1240, lf: 1.055, lr: 1.65, len: 4.481, wid: 1.748, trackWidth: 1.49,
+  tyreWidth: 0.195, wheelR: tyreR(195, 60, 15),
+  drive: 1.0, brakeBiasF: 0.68, caF: 94000, caR: 82000, mu: 1.04,
+  curve: realCurve({ idle: 800, low: 0.65, nm: 178, nmFrom: 3600, nmTo: 4600,
+    kw: 100, kwAt: 5600, redline: 6350 }),
+  redline: 6350, upshiftRpm: 6000, downshiftRpm: 2700, idleRpm: 800,
+  gears: [3.58, 2.05, 1.37, 1.03, 0.82], finalDrive: 4.06, dragC: dragOf(0.31, 2.0),
+  susF: 1.5, susZ: 0.4,
+  // Radiant Red, the grey bumper strips (the second colour)
+  paint: '#b3262e', trim: '#4a4d54', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
 interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
 
 // the cars, in the order they were built; each its switch (core/fixes.ts)
 const BATCH6: Batch6Car[] = [
   { row: CAVALEER, isOn: FIX.cavaleer, licensed: 300, from: 'saloon-rwd' },
+  { row: MONDAYO, isOn: FIX.mondayo, licensed: 600, from: 'saloon-rwd' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */

@@ -77,6 +77,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'olsbugs-rxlite': [7, 8, 8, 8, 8],
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': [4, 3, 3, 3, 7],
+  'fjord-mondayo': [3, 3, 3, 3, 7],
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -125,6 +126,7 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'olsbugs-rxlite': [2.4, 'na'],
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': [2, 'na'],
+  'fjord-mondayo': [2, 'na'],
 };
 
 // ENGINE: LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its engine well tuned: its power x the tuner's
