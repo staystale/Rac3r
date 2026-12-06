@@ -297,6 +297,7 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'volvoh-fh460': { doors: [[0.68, 0.86]], bumper: 'steel',
     mirrors: { at: 0.87, col: 'black', big: true } },
   'volvoh-850t5r': { doors: FOUR_DOORS, mirrors: edgePaint(0.62) },
+  'pugoat-406est': { doors: FOUR_DOORS, mirrors: edgePaint(0.63) },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -715,6 +716,9 @@ export const CAR_BITS: Record<string, CarBits> = {
     cyl: 6, layout: 'inline', mount: 'long', radiator: 'front' },
   'volvoh-850t5r': { pipes: 1, pipesAt: 'right', front: 'bonnet',
     rear: 'boot', engine: 'front', cyl: 5, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'pugoat-406est': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
     radiator: 'front' },
 };
 

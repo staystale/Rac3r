@@ -185,6 +185,7 @@ const REAL_SIZE: Record<string, RealSize> = {
   'aerial-atomm': { len: 3.41, wid: 1.83, lf: 1.334, lr: 0.966, trackWidth: 1.55 },
   'volvoh-fh460': { len: 6.0, wid: 2.5, lf: 1.33, lr: 2.47, trackWidth: 2.05 },
   'volvoh-850t5r': { len: 4.71, wid: 1.76, lf: 1.037, lr: 1.623, trackWidth: 1.5 },
+  'pugoat-406est': { len: 4.685, wid: 1.765, lf: 1.053, lr: 1.647, trackWidth: 1.51 },
 };
 
 /**

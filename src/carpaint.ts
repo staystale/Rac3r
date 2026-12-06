@@ -103,6 +103,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'aerial-atomm': { third: '#f2a900' },
   'volvoh-fh460': { third: '#16181d' },
   'volvoh-850t5r': { third: '#c9ccd4' },
+  'pugoat-406est': { third: '#16181d' },
 };
 
 /**
@@ -235,4 +236,5 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'aerial-atomm': { wF: 0.205, wR: 0.225, dia: 0.61, rim: 0.406 },   // 205/45 R16 front, 225/45 R16 rear (EST)
   'volvoh-fh460': { wF: 0.315, wR: 0.63, dia: 1.01, rim: 0.572 },   // 315/70 R22.5, twins
   'volvoh-850t5r': { wF: 0.225, wR: 0.225, dia: 0.635, rim: 0.432 },   // 225/45 R17
+  'pugoat-406est': { wF: 0.195, wR: 0.195, dia: 0.636, rim: 0.381 },   // 195/65 R15
 };

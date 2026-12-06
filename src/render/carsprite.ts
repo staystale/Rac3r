@@ -602,6 +602,7 @@ function paintRaceNumber(spr: SpriteCtx): void {
     atomm: [0.68, 1],
     fh460: [0.8, 2],
     v850: [0.36, 2],
+    p406: [0.34, 2],
     proto: [0.24, 2], lmp1: [0.24, 2],
   }[kind] || [0.365, 2];
   numPanel(spr, along(numSpot[0]), numSpot[1]);

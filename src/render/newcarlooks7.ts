@@ -205,6 +205,30 @@ function paintV850(spr: SpriteCtx): void {
 }
 
 
+/**
+ * PUGOAT 406 ESTATE 2.0 (Peugeot 406 Break): the long smooth estate - the nose's swept-back
+ * lamps running into the wings with the slim grille and its badge between, the long roof with
+ * its rails (the second colour) down to the near-upright tailgate, the rear glass wrapping into
+ * the tall tail lamps.
+ * @param spr the painting context
+ */
+function paintP406(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * saloonPlan(x / (len - 1), 0.28, 0.04));
+  hatchCabin(spr, { rear: 0.04, roofFrom: 0.11, roofTo: 0.58, screenTo: 0.69, half: 0.72 },
+    spr.roofShade);
+  for (const y of [mid - 6, mid + 6]) block(along(0.13), y, along(0.43), 1, trim);
+  block(along(0.08), 3, 1, wid - 6, INK);
+  // the swept lamps into the wings, the slim grille and its badge
+  for (const y of [1, wid - 6]) block(len - 6, y, 6, 5, HEAD);
+  block(len - 2, mid - 4, 2, 9, trim);
+  block(len - 1, mid, 1, 1, CHR);
+  block(along(0.7), mid, along(0.2), 1, SHADE_SOFT);
+  // the tall tail lamps
+  for (const y of [0, wid - 4]) block(0, y, 2, 4, TAIL);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
@@ -213,4 +237,5 @@ export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['aerial-atomm', { paint: paintAtomm, bare: true }],
   ['volvoh-fh460', { paint: paintFh, bare: true }],
   ['volvoh-850t5r', { paint: paintV850, bare: true }],
+  ['pugoat-406est', { paint: paintP406, bare: true }],
 ];

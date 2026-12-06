@@ -176,6 +176,32 @@ const V850: RosterRow = {
 };
 
 
+// Peugeot 406 Estate 2.0 16v (1996-2004; Peugeot's UK sheets, en.wikipedia "Peugeot 406" -
+// RECALLED published figures, not re-fetched on 12-06): the EW10J4 1,997 cc DOHC 16v four across
+// the front, 99 kW (135 PS) at 5,500, 190 Nm at 4,100; FWD, five-speed; ~1,350 kg (the estate;
+// the sheets give 1,300-1,380); 4,685 x 1,765, wheelbase 2,700, tracks ~1,510; 195/65 R15; Cd
+// 0.32; ABS; ~200 km/h (124 mph), 0-100 ~10.9 s. EST: the torque's band, the 6,200 limit (the
+// peak's rpm / 0.88), the ratios and final drive (set to ~200 km/h near the peak), the frontal
+// area 2.1 m^2, the 61 / 39 split, the springs. The 2.0 8v (110 PS) is the same car's slower
+// engine: not built (one car, one engine; a swap is an upgrade).
+const P406: RosterRow = {
+  id: 'pugoat-406est', name: 'Pugoat 406 Estate 2.0', kind: 'p406', cls: 'road',
+  rimIn: 15,   // its real rim, inches (what tyres fit)
+  cg: 0.54, rideH: 0.15, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1350, lf: 1.053, lr: 1.647, len: 4.685, wid: 1.765, trackWidth: 1.51,
+  tyreWidth: 0.195, wheelR: tyreR(195, 65, 15),
+  drive: 1.0, brakeBiasF: 0.68, caF: 95000, caR: 84000, mu: 1.03,
+  curve: realCurve({ idle: 800, low: 0.62, nm: 190, nmFrom: 3600, nmTo: 4600,
+    kw: 99, kwAt: 5500, redline: 6200 }),
+  redline: 6200, upshiftRpm: 5900, downshiftRpm: 2700, idleRpm: 800,
+  gears: [3.42, 1.87, 1.28, 0.97, 0.76], finalDrive: 4.25, dragC: dragOf(0.32, 2.1),
+  susF: 1.5, susZ: 0.4,
+  // Pugoat's Dark Grey metallic, the black grille and trim (the second colour)
+  paint: '#6b7078', trim: '#1c1d22', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
 interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
 
@@ -187,6 +213,7 @@ const BATCH6: Batch6Car[] = [
   { row: ATOMM, isOn: FIX.atomm, licensed: 350, from: 'hatch-rwd' },
   { row: FH460, isOn: FIX.fh460, licensed: 0, from: 'none' },
   { row: V850, isOn: FIX.v850, licensed: 250, from: 'estate-4x4' },
+  { row: P406, isOn: FIX.p406, licensed: 2200, from: 'estate-4x4' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */
