@@ -234,16 +234,21 @@ function updateLoops(core: Core, input: VoiceInput, now: number): void {
       core.slots[load].delete(point);
     }
   }
-  updateWhistle(core, input.boost, now);
+  updateWhistle(core, input.boost, rpm, now);
 }
 
+// the turbo's pitch follows the revs as well as the boost (a turbo spins with the exhaust flow:
+// revs x load): its rate is scaled by rpm / the family's middle rpm point, held inside this range
+const WHISTLE_REV_MIN = 0.75, WHISTLE_REV_MAX = 1.25;
+
 /**
- * The turbo whistle: up in level and pitch with the boost.
+ * The turbo whistle: up in level with the boost, up in pitch with the boost and the revs.
  * @param core the voice
  * @param boostIn the boost 0..1
+ * @param rpm the engine rpm (already kept inside the family's range)
  * @param now audio clock s
  */
-function updateWhistle(core: Core, boostIn: number, now: number): void {
+function updateWhistle(core: Core, boostIn: number, rpm: number, now: number): void {
   const boost = Math.max(0, Math.min(1, Number.isFinite(boostIn) ? boostIn : 0));
   if (boost > 0.02 && !core.whistle) {
     core.whistle = spawn(core, core.bank.turbo, now, true);
@@ -252,8 +257,11 @@ function updateWhistle(core: Core, boostIn: number, now: number): void {
   if (!core.whistle) return;
   const cfg = core.bank.turboCfg;
   core.whistle.gain.gain.setTargetAtTime(boost ** 1.5 * cfg.gain, now, 0.05);
-  core.whistle.source.playbackRate.setTargetAtTime((cfg.rate0 + cfg.span * boost) * core.tone.rate,
-    now, 0.05);
+  const points = core.bank.points;
+  const revs = Math.max(WHISTLE_REV_MIN, Math.min(WHISTLE_REV_MAX,
+    rpm / points[points.length >> 1]));
+  core.whistle.source.playbackRate.setTargetAtTime(
+    (cfg.rate0 + cfg.span * boost) * revs * core.tone.rate, now, 0.05);
 }
 
 /**

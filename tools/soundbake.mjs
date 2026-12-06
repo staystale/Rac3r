@@ -24,9 +24,9 @@ if (wantSpectro) mkdirSync(specDir, { recursive: true });
 
 // the turbo loop's level at full boost. The recording is baked at -3 dBFS peak (-22.2 dB RMS) and
 // played at this gain: measured (tools/scratch/_g2drive.mjs) it sits at -21.6 dB against the engine
-// at full boost in the i4 drive demo, as in the rec2 drive clip the owner approved (12-06); 0.28
-// sat 1.6 dB under it at the new pitch (the clip played at 0.7 + 0.6 x boost, this at 0.85 + 0.15)
-const WHOOSH_GAIN = 0.34;
+// at full boost in the i4 drive demo, as in the rec2 drive clip the owner approved (12-06), then
+// 1.4 dB lower (0.34 -> 0.29: "a tiny bit loud")
+const WHOOSH_GAIN = 0.29;
 // the turbo recording's strongest frequency, Hz (measured on the loop's mean spectrum)
 const TURBO_HZ = 1800;
 // the turbo plays at its own pitch at full boost and a little lower at low boost

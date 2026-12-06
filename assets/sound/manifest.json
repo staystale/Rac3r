@@ -318,14 +318,14 @@
   "X": {
    "file": "rec-turbo.wav",
    "hz": 1800,
-   "gain": 0.34,
+   "gain": 0.29,
    "rate0": 0.85,
    "span": 0.15
   },
   "M": {
    "file": "rec-turbo.wav",
    "hz": 1800,
-   "gain": 0.34,
+   "gain": 0.29,
    "rate0": 0.85,
    "span": 0.15
   }
