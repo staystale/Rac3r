@@ -1,7 +1,6 @@
 // audionew.ts - THE BAKED ENGINE IN THE GAME: the player's car plays the voice of
-// audiosamples.ts for its engine family (enginefamily.ts); the other cars and the EVs keep
-// today's sound. Loads a family's sounds once, on first use (the live voice plays until they are
-// there), follows rpm / throttle / boost / gear from the car, and plays the one-shots from what
+// audiosamples.ts for its engine family (enginefamily.ts: every car has one). Loads a family's
+// sounds once, on first use (silent until they are there), follows rpm / throttle / boost / gear from the car, and plays the one-shots from what
 // the sim already computes (gear change, a lift with boost, the backfires enginesmoke.ts counts).
 import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
@@ -75,23 +74,21 @@ function voiceInput(car: NewSoundCar) {
  * @param out the node to play into (the CAR group)
  * @param car the car
  * @param now audio clock time, s
- * @returns true when the baked voice plays this car (the live engine voice stays quiet)
  */
 export function updateNewSound(ctx: AudioContext, out: AudioNode, car: NewSoundCar,
-  now: number): boolean {
+  now: number): void {
   const carId = car.spec.id, family = familyOfCar(carId, car.spec.cyl);
   // the version follows the ENGINE level (read each frame, a property; a new race or car with
   // another level swaps the voice)
   const level = engineLevelOf(car);
-  const variant = family ? variantFor(family, level) : '';
+  const variant = variantFor(family, level);
   if (session && (session.carId !== carId || session.family !== family
     || session.variant !== variant)) {
     session.voice.stop();
     session = null;
   }
-  if (!family) return false;
   const bank = bankOf(ctx, family, variant);
-  if (!bank) return false;
+  if (!bank) return;
   if (!session) {
     session = { carId, family, variant, level, triggers: newTriggers(),
       voice: createSampleVoice(ctx, out, bank, toneOfCar(carId, litresOfCar(carId))) };
@@ -101,7 +98,6 @@ export function updateNewSound(ctx: AudioContext, out: AudioNode, car: NewSoundC
   session.voice.update(input, now);
   stepTriggers(session.triggers, session.voice, input, car.backfires || 0, now,
     family !== 'diesel');
-  return true;
 }
 
 /** What newSoundDebug reports. */

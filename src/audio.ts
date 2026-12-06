@@ -1,4 +1,4 @@
-// audio.ts — procedural Web Audio API engine synthesis, tyre screech, and surface textures.
+// audio.ts — the sound engine: the baked engine voice (audionew.ts), tyre, surface and bump noise.
 // Runs purely client-side; safely no-ops in Node or headless test runners (CLAUDE.md §5).
 
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
@@ -13,11 +13,6 @@ import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
 import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
 // remembered between sessions (the pause menu's SOUND slider / MUTE)
-/** The engine voice: oscillators -> shaper -> filter -> formant -> gain. */
-interface EngineVoice {
-  gain: GainNode; filter: BiquadFilterNode; formant: BiquadFilterNode; shaper: WaveShaperNode;
-  oscCore: OscillatorNode; oscSub: OscillatorNode; oscHarmonic: OscillatorNode;
-}
 /** A noise voice: looping noise -> filter -> gain. */
 interface NoiseVoice {
   noiseSource: AudioBufferSourceNode; filter: BiquadFilterNode; gain: GainNode;
@@ -28,7 +23,7 @@ interface AudioState {
   // the group gains under the master (null until the context exists) and their settings
   groups: GroupNodes | null; groupSets: GroupSettings;
   volume: number; muted: boolean;   // remembered between sessions
-  engine: EngineVoice; tyre: NoiseVoice; surface: NoiseVoice;
+  tyre: NoiseVoice; surface: NoiseVoice;
   bump: { filter: BiquadFilterNode; gain: GainNode };
   // the police sirens (?siren=1: audiosiren.ts), built on the first chase heard
   sirens: SirenVoice[] | null;
@@ -75,23 +70,6 @@ function save(state: AudioState) {
   } catch { /* private mode */ }
 }
 
-// Sigmoid soft-clipping saturation curve for warm combustion rumble (eliminates harsh buzz)
-/**
- * Builds the wave-shaper curve.
- * @param amount sharpness
- * @returns the curve
- */
-function makeSaturationCurve(amount: number = 8) {
-  const sharpness = amount;
-  const samples = 1024;
-  const curve = new Float32Array(samples);
-  for (let i = 0; i < samples; ++i) {
-    const x = (i * 2) / samples - 1;
-    curve[i] = ((1 + sharpness) * x) / (1 + sharpness * Math.abs(x));
-  }
-  return curve;
-}
-
 /**
  * Where a voice of a group plays into: its group gain, else the master (before the context exists).
  * @param state the audio state
@@ -100,59 +78,6 @@ function makeSaturationCurve(amount: number = 8) {
  */
 export function outOf(state: LiveAudio, group: GroupId): AudioNode {
   return state.groups ? state.groups[group] : state.masterGain;
-}
-
-/**
- * Builds the engine voice (oscillators -> shaper -> filter -> formant -> gain -> master).
- * @param state the audio state
- * @returns {void}
- */
-function buildEngineVoice(state: LiveAudio) {
-  const { ctx, engine } = state;
-  const masterGain = outOf(state, 'car');
-  // --- 1. ENGINE SYNTHESIS (Warm, wave-shaped combustion rumble + dual formants) ---
-  engine.gain = ctx.createGain();
-  engine.gain.gain.setValueAtTime(0.0, ctx.currentTime);
-
-  engine.shaper = ctx.createWaveShaper();
-  engine.shaper.curve = makeSaturationCurve(10);
-  engine.shaper.oversample = '2x';
-
-  engine.filter = ctx.createBiquadFilter();
-  engine.filter.type = 'lowpass';
-  engine.filter.frequency.setValueAtTime(320, ctx.currentTime);
-  engine.filter.Q.setValueAtTime(1.8, ctx.currentTime);
-
-  engine.formant = ctx.createBiquadFilter();
-  engine.formant.type = 'peaking';
-  engine.formant.frequency.setValueAtTime(360, ctx.currentTime);
-  engine.formant.Q.setValueAtTime(1.4, ctx.currentTime);
-  engine.formant.gain.setValueAtTime(4.0, ctx.currentTime);
-
-  engine.oscCore = ctx.createOscillator();
-  engine.oscCore.type = 'triangle';
-  engine.oscCore.frequency.setValueAtTime(50, ctx.currentTime);
-
-  engine.oscHarmonic = ctx.createOscillator();
-  engine.oscHarmonic.type = 'sine';
-  engine.oscHarmonic.frequency.setValueAtTime(100, ctx.currentTime);
-
-  engine.oscSub = ctx.createOscillator();
-  engine.oscSub.type = 'sine';
-  engine.oscSub.frequency.setValueAtTime(25, ctx.currentTime);
-
-  engine.oscCore.connect(engine.shaper);
-  engine.oscHarmonic.connect(engine.shaper);
-  engine.oscSub.connect(engine.filter);
-
-  engine.shaper.connect(engine.filter);
-  engine.filter.connect(engine.formant);
-  engine.formant.connect(engine.gain);
-  engine.gain.connect(masterGain);
-
-  engine.oscCore.start();
-  engine.oscHarmonic.start();
-  engine.oscSub.start();
 }
 
 /**
@@ -293,7 +218,6 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     }
 
     const live = state as LiveAudio;   // ctx and masterGain set just above
-    buildEngineVoice(live);
     const noiseBuf = buildNoiseBuffer(live);
     buildTyreNoise(live, noiseBuf);
     buildSurfaceNoise(live, noiseBuf);
@@ -301,39 +225,6 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
   } catch {
     // AudioContext policy blocked or unsupported
   }
-}
-
-/**
- * Engine voice per frame: pitch glide, intake filter and gain from rpm and throttle.
- * @param state the audio state
- * @param car the car being heard
- * @param now audio clock time
- * @returns {void}
- */
-function updateEngineVoice(state: LiveAudio, car: AudioCar, now: number) {
-  const { engine } = state;
-  const spec = car.spec;
-  const rpm = Math.max(spec.idleRpm * 0.9, car.rpm || spec.idleRpm);
-
-  // Firing frequency from cylinders
-  const cyl = spec.cyl
-    || (spec.id === 'muscle-rwd' ? 8
-      : spec.id === 'tractor' ? 6 : spec.id === 'track-rwd' ? 6 : 4);
-  const baseFreq = (rpm / 60) * (cyl / 2);
-
-  // Smooth engine pitch glide
-  engine.oscCore.frequency.setTargetAtTime(baseFreq, now, 0.04);
-  engine.oscHarmonic.frequency.setTargetAtTime(baseFreq * 1.5, now, 0.04);
-  engine.oscSub.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.05);
-
-  // Throttle load opens acoustic intake filter
-  const throttle = Math.max(0, Math.min(1,
-    car.gear < 0 ? (car.brakeLight || 0) : (car.in ? car.in.throttle : 0)));
-  const filterTarget = 240 + (rpm / spec.redline) * 1100 + throttle * 1200;
-  engine.filter.frequency.setTargetAtTime(filterTarget, now, 0.06);
-
-  const targetGain = 0.22 + (rpm / spec.redline) * 0.18 + throttle * 0.24;
-  engine.gain.gain.setTargetAtTime(targetGain, now, 0.04);
 }
 
 /**
@@ -464,11 +355,8 @@ function updateAudio(state: AudioState, car: AudioCar) {
   const now = ctx.currentTime;
   const speed = Math.hypot(car.vx, car.vy);
   const live = state as LiveAudio;   // initAudio made the context and the master gain together
-  // the baked engine plays this car (the live oscillators go quiet); a car with no baked family
-  // (an electric car, a six, a twelve, a three: enginefamily.ts) keeps the live voice
-  if (updateNewSound(live.ctx, outOf(live, 'car'), car, now)) {
-    live.engine.gain.gain.setTargetAtTime(0, now, 0.04);
-  } else updateEngineVoice(live, car, now);
+  // the baked engine (every car has a family: enginefamily.ts)
+  updateNewSound(live.ctx, outOf(live, 'car'), car, now);
   const surfId = car.surface ? car.surface.id : 'tarmac';
   // ?roadsfx: the recordings (audioroad.ts: squeal, surface loops, the tarmac roll, thumps) in
   // place of the three noise voices, and the rain into the WORLD group. Until the files are
@@ -584,9 +472,6 @@ export function createAudio(enabled: boolean = true) {
     // remembered between sessions (the pause menu's SOUND slider / MUTE)
     volume: Math.max(0, Math.min(1, +load('rac3r.vol', 0.5) || 0)),
     muted: load('rac3r.mute', '0') === '1',
-    // Engine audio nodes
-    engine: { gain: null, filter: null, formant: null, shaper: null, oscCore: null,
-      oscSub: null, oscHarmonic: null },
     // Tyre screech & scrub nodes
     tyre: { noiseSource: null, filter: null, gain: null },
     // Continuous surface rolling texture nodes (gravel / dirt / grass / tarmac)

@@ -30,6 +30,38 @@ export const FAMILIES = {
   diesel: { label: 'DIESEL', rpm: [700, 1100, 1800, 2600, 3500, 4500],
     banks: [[0, 180, 360, 540]], tau: 0.008, atk: 0.001, pipes: [165], clatter: 0.45,
     formants: [[180, 1.4, 1], [500, 1.5, 0.9], [1000, 1.2, 0.5]] },
+  // INLINE-6 / V6 / FLAT-6: six firings 120 degrees apart, the smoothest: short pulses (a silky
+  // overlap), a longer pipe and the formants raised for a creamier rasp than the four's
+  six: { label: 'SIX', rpm: [850, 1800, 3200, 5000, 7000, 9500],
+    banks: [[0, 120, 240, 360, 480, 600]], tau: 0.007, atk: 0.0012, pipes: [150], clatter: 0,
+    formants: [[170, 1.4, 1], [520, 1.4, 1], [1150, 1.1, 0.6]] },
+  // V10: two banks of five (72 degrees between firings), short hard pulses, two short pipes and
+  // bright formants: a high, hard-edged wail, more urgent than the V8
+  ten: { label: 'V10', rpm: [900, 2200, 4200, 6500, 9000, 12000],
+    banks: [[0, 144, 288, 432, 576], [72, 216, 360, 504, 648]], tau: 0.0055, atk: 0.0008,
+    pipes: [95, 108], clatter: 0,
+    formants: [[190, 1.4, 1], [600, 1.6, 1], [1400, 1.2, 0.8]] },
+  // INLINE-5: five firings 144 degrees apart, a little uneven (the cylinders' exhaust runs differ:
+  // the warble), pipe lengths unequal
+  five: { label: 'INLINE-5', rpm: [800, 1600, 2800, 4200, 5400, 6600],
+    banks: [[0, 138, 292, 430, 584]], tau: 0.009, atk: 0.0015, pipes: [135], clatter: 0,
+    formants: [[160, 1.4, 1], [450, 1.4, 1], [980, 1.1, 0.5]] },
+  // THREE: three firings 240 degrees apart, long soft pulses that barely part (the lumpy thrum)
+  three: { label: 'THREE', rpm: [800, 1600, 2800, 4200, 5800, 8500],
+    banks: [[0, 240, 480]], tau: 0.016, atk: 0.0025, pipes: [160], clatter: 0,
+    formants: [[140, 1.3, 1], [400, 1.4, 0.9], [850, 1.1, 0.4]] },
+  // TWIN (a four-stroke twin: the 2CV's boxer, the 126's inline): two firings 360 degrees apart,
+  // one a revolution, a light putt-putt with a buzzy upper formant
+  twin: { label: 'TWIN', rpm: [800, 1400, 2200, 3200, 4500, 6500],
+    banks: [[0, 360]], tau: 0.011, atk: 0.0015, pipes: [150], clatter: 0,
+    formants: [[190, 1.3, 1], [520, 1.5, 1], [1250, 1.3, 0.8]] },
+  // TWO-STROKE TWIN (the Trabant): each cylinder fires every revolution, so four firings in two
+  // revs (the pulse rate of a four) but very short, a ring-ding buzz with little body
+  twostroke: { label: 'TWO-STROKE TWIN', rpm: [800, 1400, 2200, 3200, 4000, 5000],
+    banks: [[0, 180, 360, 540]], tau: 0.0045, atk: 0.0006, pipes: [120], clatter: 0.1,
+    formants: [[240, 1.4, 0.8], [700, 1.6, 1], [1600, 1.3, 1]] },
+  // ELECTRIC: no combustion, a motor whine (see buildEvLoop); the rpm is the motor's
+  ev: { label: 'ELECTRIC', rpm: [800, 3000, 6000, 9500, 13000, 16600], banks: [], ev: true },
 };
 
 // VARIANTS: M 'R2 meaty', X 'R2 meatier' (more saturation, more low body). jitter: timing +-,
@@ -182,6 +214,49 @@ function addCrackle(sig, frac, rand) {
   addScaled(sig, circular(clicks, (src) => biquad(src, biquadCoefs('bp', 700, 0.8))), 1);
 }
 
+// an electric motor's whine: its orders of the motor's turning [order, weight], and the loop's top
+const EV_ORDERS = [[4, 0.6], [8, 1], [12, 0.45], [16, 0.2]];
+const EV_TOP_HZ = 3000;
+
+/**
+ * An electric motor's loop: a few orders of the motor's turning (a whole number of cycles in the
+ * loop, so it is seamless; the game's playbackRate raises the whine with the rpm), a slow beat at
+ * the shaft's turning and a soft band of inverter noise. Lifting off (the 'off' load) is the quiet
+ * regen: the lowest orders only, well under the throttle.
+ * @param {string} famId the family (ev)
+ * @param {string} varId M or X (X: a fuller low order)
+ * @param {'on'|'off'} load the throttle
+ * @param {number} point index into the family's rpm points
+ * @returns {{samples: Float64Array, rpm: number, cycles: number}} the loop and its true rpm
+ */
+function buildEvLoop(famId, varId, load, point) {
+  const def = FAMILIES[famId], variant = VARIANTS[varId], isOn = load === 'on';
+  const size = loopSize(def.rpm[point]);
+  const rand = seededRandom(`${famId}-${varId}-${load}-${point}`);
+  const frac = point / (def.rpm.length - 1);
+  const revs = size.cycles * 2;
+  const sig = new Float64Array(size.length);
+  EV_ORDERS.forEach(([order, weight], idx) => {
+    if (!isOn && order > 8) return;
+    const phase = rand() * 2 * Math.PI;
+    const gain = weight * (idx === 0 ? variant.bodyK : 1);
+    for (let i = 0; i < sig.length; i++) {
+      const turn = i / sig.length;
+      const beat = 1 + 0.06 * Math.sin(2 * Math.PI * revs * turn);
+      sig[i] += gain * beat * Math.sin(2 * Math.PI * revs * order * turn + phase);
+    }
+  });
+  const hum = circular(noise(sig.length, rand), (src) => biquad(src, biquadCoefs('bp', 1400, 0.8)));
+  addScaled(sig, hum, rms(sig) * 0.05 / Math.max(1e-9, rms(hum)));
+  const shaped = circular(sig, (src) => biquad(biquad(src, biquadCoefs('hp', 100, 0.8)),
+    biquadCoefs('lp', EV_TOP_HZ, 0.7)));
+  const target = (isOn ? 0.13 + 0.05 * frac : 0.04 + 0.02 * frac) * variant.level;
+  const scale = target / Math.max(1e-9, rms(shaped));
+  for (let i = 0; i < shaped.length; i++) shaped[i] *= scale;
+  softLimit(shaped);
+  return { samples: shaped, rpm: size.rpm, cycles: size.cycles };
+}
+
 /**
  * One engine loop.
  * @param {string} famId i4, v8 or diesel
@@ -192,6 +267,7 @@ function addCrackle(sig, frac, rand) {
  */
 export function buildEngineLoop(famId, varId, load, point) {
   const def = FAMILIES[famId], variant = VARIANTS[varId], isOn = load === 'on';
+  if (def.ev) return buildEvLoop(famId, varId, load, point);
   const size = loopSize(def.rpm[point]);
   const rand = seededRandom(`${famId}-${varId}-${load}-${point}`);
   const frac = point / (def.rpm.length - 1);

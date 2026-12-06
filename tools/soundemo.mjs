@@ -25,16 +25,26 @@ try {
   const errs = [];
   page.on('pageerror', (err) => errs.push(err.message));
   await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1', 'window.__soundDemo');
-  const jobs = [];
-  // ROUND 6: a turbo car through four pulls with a lift after each (the dump valve, the pops;
-  // a diesel: the whistle and the pops, no dump valve), the whistle's pitch following the revs
-  for (const fam of ['i4', 'diesel']) jobs.push([fam, 'M', 'turbo', `${fam}-r6-turbo.wav`]);
+  // ROUND 7: every new engine family, M and X, through the game's voice: idle, a pull through 3
+  // gears (the Mustang gear change), a lift, idle (engine only: no turbo, dump valve or pops).
+  // All clips share ONE scale, the i4 M clip's (the first job, not written), so their levels
+  // compare as they are.
+  const jobs = [['i4', 'M', 'engine', '']];
+  for (const fam of ['six', 'ten', 'five', 'three', 'twin', 'twostroke', 'ev']) {
+    for (const variant of ['M', 'X']) jobs.push([fam, variant, 'engine', `fam-${fam}-${variant}.wav`]);
+  }
+  let scale = 1;
   for (const [fam, variant, kind, name] of jobs) {
     const samples = await page.evaluate(([f, v, k]) => window.__soundDemo(f, v, k),
       [fam, variant, kind]);
     let peak = 0;
     for (const val of samples) peak = Math.max(peak, Math.abs(val));
-    const norm = peak > 0 ? Math.min(1, 0.7 / peak) : 1;
+    if (!name) {
+      scale = 0.7 / peak;
+      console.log('reference i4 M: peak', (20 * Math.log10(peak)).toFixed(1), 'dBFS, scale', scale.toFixed(3));
+      continue;
+    }
+    const norm = Math.min(scale, 0.98 / peak);
     for (const dir of dirs) {
       writeFileSync(dir + '/' + name, wavBytes(Float64Array.from(samples, (val) => val * norm)));
     }

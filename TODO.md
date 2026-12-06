@@ -575,7 +575,7 @@ hard, forced OFF on the hardest), changeable without changing difficulty; TEST M
 it for the event. SLAVE FM: the owner's own project on the laptop (read it, NEVER change it);
 stream at slaveFM.duckdns.org. SOUNDS: consult the owner on every sound before building it,
 and a test to approve - no running ahead.
-  AS BUILT: the baked sounds are the only engine sound (PASSED 12-06, NEW ENGINE SOUNDS, TODO-DONE). OPEN: the other families (six, flat/boxer, rotary, three, EV: today a car with no baked family keeps the old live voice), other cars (Doppler), weather, crashes.
+  AS BUILT: the baked sounds are the only engine sound (PASSED 12-06, NEW ENGINE SOUNDS, TODO-DONE). Every car has a baked family now (BUILT 12-06, owner to listen: the six, ten, five, three, twin, two-stroke and EV; the old live voice is deleted). OPEN: other cars (Doppler), weather, crashes.
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.
 

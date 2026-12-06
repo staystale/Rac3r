@@ -168,6 +168,398 @@
      }
     }
    }
+  },
+  "six": {
+   "label": "SIX",
+   "cyl": 6,
+   "points": [
+    850,
+    1800,
+    3199.9,
+    5000,
+    7000,
+    9500.3
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/six-M-on-0.wav",
+       "engine/six-M-on-1.wav",
+       "engine/six-M-on-2.wav",
+       "engine/six-M-on-3.wav",
+       "engine/six-M-on-4.wav",
+       "engine/six-M-on-5.wav"
+      ],
+      "off": [
+       "engine/six-M-off-0.wav",
+       "engine/six-M-off-1.wav",
+       "engine/six-M-off-2.wav",
+       "engine/six-M-off-3.wav",
+       "engine/six-M-off-4.wav",
+       "engine/six-M-off-5.wav"
+      ]
+     }
+    },
+    "X": {
+     "label": "R2 meatier",
+     "files": {
+      "on": [
+       "engine/six-X-on-0.wav",
+       "engine/six-X-on-1.wav",
+       "engine/six-X-on-2.wav",
+       "engine/six-X-on-3.wav",
+       "engine/six-X-on-4.wav",
+       "engine/six-X-on-5.wav"
+      ],
+      "off": [
+       "engine/six-X-off-0.wav",
+       "engine/six-X-off-1.wav",
+       "engine/six-X-off-2.wav",
+       "engine/six-X-off-3.wav",
+       "engine/six-X-off-4.wav",
+       "engine/six-X-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "ten": {
+   "label": "V10",
+   "cyl": 10,
+   "points": [
+    900,
+    2200,
+    4200,
+    6499.6,
+    9000,
+    12000
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/ten-M-on-0.wav",
+       "engine/ten-M-on-1.wav",
+       "engine/ten-M-on-2.wav",
+       "engine/ten-M-on-3.wav",
+       "engine/ten-M-on-4.wav",
+       "engine/ten-M-on-5.wav"
+      ],
+      "off": [
+       "engine/ten-M-off-0.wav",
+       "engine/ten-M-off-1.wav",
+       "engine/ten-M-off-2.wav",
+       "engine/ten-M-off-3.wav",
+       "engine/ten-M-off-4.wav",
+       "engine/ten-M-off-5.wav"
+      ]
+     }
+    },
+    "X": {
+     "label": "R2 meatier",
+     "files": {
+      "on": [
+       "engine/ten-X-on-0.wav",
+       "engine/ten-X-on-1.wav",
+       "engine/ten-X-on-2.wav",
+       "engine/ten-X-on-3.wav",
+       "engine/ten-X-on-4.wav",
+       "engine/ten-X-on-5.wav"
+      ],
+      "off": [
+       "engine/ten-X-off-0.wav",
+       "engine/ten-X-off-1.wav",
+       "engine/ten-X-off-2.wav",
+       "engine/ten-X-off-3.wav",
+       "engine/ten-X-off-4.wav",
+       "engine/ten-X-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "five": {
+   "label": "INLINE-5",
+   "cyl": 5,
+   "points": [
+    800,
+    1600,
+    2800,
+    4200,
+    5400,
+    6600.1
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/five-M-on-0.wav",
+       "engine/five-M-on-1.wav",
+       "engine/five-M-on-2.wav",
+       "engine/five-M-on-3.wav",
+       "engine/five-M-on-4.wav",
+       "engine/five-M-on-5.wav"
+      ],
+      "off": [
+       "engine/five-M-off-0.wav",
+       "engine/five-M-off-1.wav",
+       "engine/five-M-off-2.wav",
+       "engine/five-M-off-3.wav",
+       "engine/five-M-off-4.wav",
+       "engine/five-M-off-5.wav"
+      ]
+     }
+    },
+    "X": {
+     "label": "R2 meatier",
+     "files": {
+      "on": [
+       "engine/five-X-on-0.wav",
+       "engine/five-X-on-1.wav",
+       "engine/five-X-on-2.wav",
+       "engine/five-X-on-3.wav",
+       "engine/five-X-on-4.wav",
+       "engine/five-X-on-5.wav"
+      ],
+      "off": [
+       "engine/five-X-off-0.wav",
+       "engine/five-X-off-1.wav",
+       "engine/five-X-off-2.wav",
+       "engine/five-X-off-3.wav",
+       "engine/five-X-off-4.wav",
+       "engine/five-X-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "three": {
+   "label": "THREE",
+   "cyl": 3,
+   "points": [
+    800,
+    1600,
+    2800,
+    4200,
+    5799.8,
+    8499.6
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/three-M-on-0.wav",
+       "engine/three-M-on-1.wav",
+       "engine/three-M-on-2.wav",
+       "engine/three-M-on-3.wav",
+       "engine/three-M-on-4.wav",
+       "engine/three-M-on-5.wav"
+      ],
+      "off": [
+       "engine/three-M-off-0.wav",
+       "engine/three-M-off-1.wav",
+       "engine/three-M-off-2.wav",
+       "engine/three-M-off-3.wav",
+       "engine/three-M-off-4.wav",
+       "engine/three-M-off-5.wav"
+      ]
+     }
+    },
+    "X": {
+     "label": "R2 meatier",
+     "files": {
+      "on": [
+       "engine/three-X-on-0.wav",
+       "engine/three-X-on-1.wav",
+       "engine/three-X-on-2.wav",
+       "engine/three-X-on-3.wav",
+       "engine/three-X-on-4.wav",
+       "engine/three-X-on-5.wav"
+      ],
+      "off": [
+       "engine/three-X-off-0.wav",
+       "engine/three-X-off-1.wav",
+       "engine/three-X-off-2.wav",
+       "engine/three-X-off-3.wav",
+       "engine/three-X-off-4.wav",
+       "engine/three-X-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "twin": {
+   "label": "TWIN",
+   "cyl": 2,
+   "points": [
+    800,
+    1400,
+    2200,
+    3199.9,
+    4500,
+    6499.6
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/twin-M-on-0.wav",
+       "engine/twin-M-on-1.wav",
+       "engine/twin-M-on-2.wav",
+       "engine/twin-M-on-3.wav",
+       "engine/twin-M-on-4.wav",
+       "engine/twin-M-on-5.wav"
+      ],
+      "off": [
+       "engine/twin-M-off-0.wav",
+       "engine/twin-M-off-1.wav",
+       "engine/twin-M-off-2.wav",
+       "engine/twin-M-off-3.wav",
+       "engine/twin-M-off-4.wav",
+       "engine/twin-M-off-5.wav"
+      ]
+     }
+    },
+    "X": {
+     "label": "R2 meatier",
+     "files": {
+      "on": [
+       "engine/twin-X-on-0.wav",
+       "engine/twin-X-on-1.wav",
+       "engine/twin-X-on-2.wav",
+       "engine/twin-X-on-3.wav",
+       "engine/twin-X-on-4.wav",
+       "engine/twin-X-on-5.wav"
+      ],
+      "off": [
+       "engine/twin-X-off-0.wav",
+       "engine/twin-X-off-1.wav",
+       "engine/twin-X-off-2.wav",
+       "engine/twin-X-off-3.wav",
+       "engine/twin-X-off-4.wav",
+       "engine/twin-X-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "twostroke": {
+   "label": "TWO-STROKE TWIN",
+   "cyl": 4,
+   "points": [
+    800,
+    1400,
+    2200,
+    3199.9,
+    4000,
+    5000
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/twostroke-M-on-0.wav",
+       "engine/twostroke-M-on-1.wav",
+       "engine/twostroke-M-on-2.wav",
+       "engine/twostroke-M-on-3.wav",
+       "engine/twostroke-M-on-4.wav",
+       "engine/twostroke-M-on-5.wav"
+      ],
+      "off": [
+       "engine/twostroke-M-off-0.wav",
+       "engine/twostroke-M-off-1.wav",
+       "engine/twostroke-M-off-2.wav",
+       "engine/twostroke-M-off-3.wav",
+       "engine/twostroke-M-off-4.wav",
+       "engine/twostroke-M-off-5.wav"
+      ]
+     }
+    },
+    "X": {
+     "label": "R2 meatier",
+     "files": {
+      "on": [
+       "engine/twostroke-X-on-0.wav",
+       "engine/twostroke-X-on-1.wav",
+       "engine/twostroke-X-on-2.wav",
+       "engine/twostroke-X-on-3.wav",
+       "engine/twostroke-X-on-4.wav",
+       "engine/twostroke-X-on-5.wav"
+      ],
+      "off": [
+       "engine/twostroke-X-off-0.wav",
+       "engine/twostroke-X-off-1.wav",
+       "engine/twostroke-X-off-2.wav",
+       "engine/twostroke-X-off-3.wav",
+       "engine/twostroke-X-off-4.wav",
+       "engine/twostroke-X-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "ev": {
+   "label": "ELECTRIC",
+   "cyl": 0,
+   "points": [
+    800,
+    3000,
+    6000,
+    9500.3,
+    13000,
+    16599.7
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/ev-M-on-0.wav",
+       "engine/ev-M-on-1.wav",
+       "engine/ev-M-on-2.wav",
+       "engine/ev-M-on-3.wav",
+       "engine/ev-M-on-4.wav",
+       "engine/ev-M-on-5.wav"
+      ],
+      "off": [
+       "engine/ev-M-off-0.wav",
+       "engine/ev-M-off-1.wav",
+       "engine/ev-M-off-2.wav",
+       "engine/ev-M-off-3.wav",
+       "engine/ev-M-off-4.wav",
+       "engine/ev-M-off-5.wav"
+      ]
+     }
+    },
+    "X": {
+     "label": "R2 meatier",
+     "files": {
+      "on": [
+       "engine/ev-X-on-0.wav",
+       "engine/ev-X-on-1.wav",
+       "engine/ev-X-on-2.wav",
+       "engine/ev-X-on-3.wav",
+       "engine/ev-X-on-4.wav",
+       "engine/ev-X-on-5.wav"
+      ],
+      "off": [
+       "engine/ev-X-off-0.wav",
+       "engine/ev-X-off-1.wav",
+       "engine/ev-X-off-2.wav",
+       "engine/ev-X-off-3.wav",
+       "engine/ev-X-off-4.wav",
+       "engine/ev-X-off-5.wav"
+      ]
+     }
+    }
+   }
   }
  },
  "shots": {

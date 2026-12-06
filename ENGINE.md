@@ -677,9 +677,13 @@ blow-off and pops stay tied to the car's own boost and backfires (a non-turbo ca
 two rpm points around the rpm x the two loads), playbackRate = rpm / pointRpm, equal-power
 crossfades by rpm and throttle; the buffers are made at 22050 Hz (not decoded) so a loop's ends
 meet; a fixed +-3 % detune by a hash of the car id and a low shelf by displacement
-(`carlevels.ts engineLitresOf`). `enginefamily.ts` maps car -> family (fuel and cylinders; EVs
-and sixes, threes, tens keep the live voice); `tools/soundfamilycheck.mjs` lists the roster per
-family. `audionew.ts` is the game's glue (your car only): the family loads on first use, one-shots
+(`carlevels.ts engineLitresOf`). `enginefamily.ts` maps car -> family (fuel, cylinders, the
+electric flag, the Trabant's two-stroke): i4, v8, diesel, six (6 cylinders, F1 too), ten, five,
+three, twin (4-stroke twins), twostroke (the Trabant: four firings in two revs, very short), ev
+(`enginebake.mjs buildEvLoop`: orders 4/8/12/16 of the motor's turning, a slow beat, a soft
+inverter band; lift-off is the quiet regen); `MEATIER_FROM_LEVEL` six, ten, ev 8, five, three,
+twin, twostroke 6. Every car has a family: `tools/soundfamilycheck.mjs` walks the roster and fails
+on a gap. The old live oscillator engine voice is deleted. `audionew.ts` is the game's glue (your car only): the family loads on first use, one-shots
 from the gear changing, a throttle lift with `car.boost` over 0.5 (blow-off) and
 `car.backfires` (counted in `render/enginesmoke.ts backfire`). `?soundtest=1`
 (`audiosoundtest.ts`, the one remaining switch: a dev page and the demo renderer) is the listening page; `tools/soundemo.mjs` renders demo WAVs through

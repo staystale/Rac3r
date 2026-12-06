@@ -158,8 +158,7 @@ const FH460: RosterRow = {
 // (auto-data; cars-data 7.0; parkers' 250 bhp / 0-60 6.5 s disagrees). EST (no source found): the
 // torque's band (2,500-4,500), the 6,300 limit (the peak's rpm / 0.88), the ratios and final drive
 // (set to ~245 km/h), Cd 0.32 x 2.15 m^2, the 61 / 39 split, the springs, ABS and traction control
-// (TRACS) on. Five cylinders: no baked engine sound family (i4 / v8 / diesel only), so it keeps
-// today's live voice.
+// (TRACS) on. Five cylinders: the baked 'five' engine sound.
 const V850: RosterRow = {
   id: 'volvoh-850t5r', name: 'Volvoh 850 T-5 Arr Estate', kind: 'v850', cls: 'road',
   rimIn: 17,   // its real rim, inches (what tyres fit)

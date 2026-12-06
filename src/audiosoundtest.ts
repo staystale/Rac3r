@@ -13,7 +13,9 @@ import { SOUND_BASE } from './audionew.ts';
 import { variantFor } from './enginefamily.ts';
 import type { FamilyId } from './enginefamily.ts';
 
-const FAMILY_NAMES: [string, string][] = [['i4', 'I4'], ['v8', 'V8'], ['diesel', 'DIESEL']];
+const FAMILY_NAMES: [string, string][] = [['i4', 'I4'], ['v8', 'V8'], ['diesel', 'DIESEL'],
+  ['six', 'SIX'], ['ten', 'V10'], ['five', 'FIVE'], ['three', 'THREE'], ['twin', 'TWIN'],
+  ['twostroke', '2-STROKE'], ['ev', 'EV']];
 const VARIANT_NAMES: [string, string][] = [['auto', 'AUTO by level'], ['M', 'R2 meaty'],
   ['X', 'R2 meatier']];
 // the sweep: s of full throttle up, s of the fall back to idle
@@ -142,7 +144,9 @@ async function renderDemo(famId: string, varId: string, kind: string): Promise<n
       turboBoost += (car.throttle - turboBoost) * (car.throttle > turboBoost ? 0.03 : 0.12);
       const boost = isTurbo ? turboBoost
         : car.throttle > 0 && !isEngineOnly ? Math.min(1, 0.15 + (time - 1) * 0.5) : 0;
-      const input = { rpm: car.rpm, throttle: car.throttle, gear: car.gear, boost };
+      // (the electric car has one gear: no gear change to hear)
+      const gear = famId === 'ev' ? 1 : car.gear;
+      const input = { rpm: car.rpm, throttle: car.throttle, gear, boost };
       voice.update(input, time);
       stepTriggers(triggers, voice, input, isEngineOnly ? 0 : car.backfires, time,
         famId !== 'diesel');
