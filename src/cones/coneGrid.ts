@@ -6,7 +6,7 @@ import {
 } from "./coneConsts.ts";
 import { joinAwake, wakeIfStirred } from "./coneSleep.ts";
 import type { ConesCtx, Loose } from './coneTypes.ts';
-import { noteTyreHit } from '../crashqueue.ts';
+import { noteTyreHit, notePart } from '../crashqueue.ts';
 
 export const OBJ_CELL = 2.5;              // m; larger than any moving object's diameter
 
@@ -81,6 +81,24 @@ const stackGoes = (ctx: ConesCtx, rel: number) => stackBursts(rel)
   && mayBurst(ctx.prevMovers.length);
 
 /**
+ * What a pair's knock gives the sound (crashqueue.ts): a tyre knocked by another object, and a
+ * loose part hitting something.
+ * @param ctx the cones context
+ * @param objA first object
+ * @param objB second object
+ * @param rel closing speed along the normal
+ */
+function noteKnockSounds(ctx: ConesCtx, objA: Loose, objB: Loose, rel: number) {
+  if (rel > 2) {
+    const isTyreA = objA.kind === 'tyre' || objA.kind === 'tyrestack';
+    const isTyreB = objB.kind === 'tyre' || objB.kind === 'tyrestack';
+    if (isTyreA || isTyreB) noteTyreHit(isTyreA ? objA : objB, rel, ctx.clock, null);
+  }
+  if (objA.part) notePart(objA, 'hit', rel);
+  if (objB.part) notePart(objB, 'hit', rel);
+}
+
+/**
  * Impulse and consequences for a touching pair: velocity change, spin, bursts and dust.
  * @param ctx the cones context
  * @param objA first object
@@ -101,13 +119,7 @@ function respond(ctx: ConesCtx, objA: Loose, objB: Loose, rel: number, nx: numbe
   // each stack in the pair rolls its own chance
   if (objB.kind === 'tyrestack' && stackGoes(ctx, rel)) burstStack(objB, ctx.burst);
   if (objA.kind === 'tyrestack' && stackGoes(ctx, rel)) burstStack(objA, ctx.burst);
-  // (the sound of a tyre knocked by another object: crashqueue.ts)
-  if (rel > 2) {
-    if (objA.kind === 'tyre' || objA.kind === 'tyrestack') noteTyreHit(objA, rel, ctx.clock, null);
-    else if (objB.kind === 'tyre' || objB.kind === 'tyrestack') {
-      noteTyreHit(objB, rel, ctx.clock, null);
-    }
-  }
+  noteKnockSounds(ctx, objA, objB, rel);
   if (rel > 2 && ctx.hits.length < 24) ctx.hits.push({ x: (objA.x + objB.x) / 2, y: (objA.y
       + objB.y) / 2, speed: rel, kind: objB.kind });
 }

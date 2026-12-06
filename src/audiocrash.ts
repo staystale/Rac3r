@@ -9,14 +9,28 @@
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
-  MAX_CRASH_VOICES } from './crashtable.ts';
+  CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES } from './crashtable.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
 
+/**
+ * How near a sound is: 1 beside you, fading with distance. THE ONE PLACE the crash, part and scrape
+ * sounds' distance is decided (another car's crash, a part, another car's scrape): swap this to
+ * change how far they carry.
+ * @param distanceM the distance from you, m
+ * @returns 0..1
+ */
+export function crashNearness(distanceM: number): number {
+  return sirenNearness(distanceM);
+}
+
+/** What made a part sound: its kind, and whether it came off, hit something or was driven over. */
+export interface PartCause { kind: string; why: 'off' | 'hit' | 'over'; closing: number }
+
 /** One crash to play: how big, what it hit, and how far from you (m; 0 for your own car). */
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
-  isKnock?: boolean; isOwn: boolean; distanceM: number }
+  isKnock?: boolean; isOwn: boolean; distanceM: number; part?: PartCause }
 
 /** What a crash plays: the file key, its gain and its playbackRate. */
 export interface CrashPick { key: string; gain: number; rate: number; tier: string }
@@ -27,7 +41,7 @@ export interface CrashLogEntry extends CrashPick { size: number; kind: string | 
 
 const BANK: Record<string, AudioBuffer> = {};
 let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
-const VOICES: { source: AudioBufferSourceNode; gain: GainNode }[] = [];
+const VOICES: { source: AudioBufferSourceNode; gain: GainNode; isPart: boolean }[] = [];
 export const CRASH_LOG: CrashLogEntry[] = [];
 
 /**
@@ -75,21 +89,46 @@ export function pickCrash(size: number, kind: string | null, isWheelHit: boolean
 }
 
 /**
- * Plays one crash into a node, dropping the oldest voice when too many play.
+ * Which sound a part makes: by its kind's tier (crashtable.ts PART_KINDS), a hit's gain rising with
+ * its closing speed; coming off plays the light file; being driven over a small light impact.
+ * @param part the cause
+ * @returns the pick, or null for a kind that is no part
+ */
+export function pickPart(part: PartCause): CrashPick | null {
+  const tier = PART_TIERS[PART_KINDS[part.kind]];
+  if (!tier) return null;
+  const light = PART_TIERS.light;
+  if (part.why === 'off') {
+    return { key: light.key, gain: CRASH_PARTS.offGain, rate: 1, tier: 'part-off' };
+  }
+  if (part.why === 'over') {
+    return { key: light.key, gain: light.gain[0] * CRASH_PARTS.overK, rate: 1, tier: 'part-over' };
+  }
+  const across = Math.max(0, Math.min(1, (part.closing - CRASH_PARTS.hitFloor)
+    / (CRASH_PARTS.topAt - CRASH_PARTS.hitFloor)));
+  return { key: tier.key, gain: tier.gain[0] + (tier.gain[1] - tier.gain[0]) * across,
+    rate: tier.rate, tier: 'part-hit' };
+}
+
+/**
+ * Plays one crash into a node. When the voices are full a part sound never steals a car crash's
+ * voice (it is dropped), and a car crash takes the oldest part's voice first.
+ * @param isPart whether it is a part's sound
  * @param ctx the audio context
  * @param out the node it plays into
  * @param pick what to play
  * @param level 0..1 on top of the gain (distance)
  */
-function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: number): void {
+function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: number,
+  isPart = false): void {
   const buffer = BANK[pick.key];
   if (!buffer) return;
   while (VOICES.length >= MAX_CRASH_VOICES) {
-    const oldest = VOICES.shift();
-    if (oldest) {
-      oldest.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
-      oldest.source.stop(ctx.currentTime + 0.1);
-    }
+    const firstPart = VOICES.findIndex((voice) => voice.isPart);
+    if (isPart && firstPart < 0) return;
+    const oldest = VOICES.splice(firstPart >= 0 ? firstPart : 0, 1)[0];
+    oldest.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+    oldest.source.stop(ctx.currentTime + 0.1);
   }
   const source = ctx.createBufferSource(), gain = ctx.createGain();
   source.buffer = buffer;
@@ -97,7 +136,7 @@ function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: 
   gain.gain.value = pick.gain * level;
   source.connect(gain);
   gain.connect(out);
-  const voice = { source, gain };
+  const voice = { source, gain, isPart };
   VOICES.push(voice);
   source.addEventListener('ended', () => {
     const index = VOICES.indexOf(voice);
@@ -121,11 +160,12 @@ export function playCrashes(ctx: BaseAudioContext, own: AudioNode, world: AudioN
   if (bankState === 'idle') loadCrashBank(ctx);
   if (bankState !== 'ready') return;
   for (const event of events) {
-    const pick = pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock);
+    const pick = event.part ? pickPart(event.part)
+      : pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock);
     if (!pick) continue;
-    const level = event.isOwn ? 1 : sirenNearness(event.distanceM);
+    const level = event.isOwn ? 1 : crashNearness(event.distanceM);
     if (level <= 0.01) continue;
-    playOne(ctx, event.isOwn ? own : world, pick, level);
+    playOne(ctx, event.isOwn ? own : world, pick, level, !!event.part);
     CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
       level: pick.gain * level });
     if (CRASH_LOG.length > 64) CRASH_LOG.shift();
@@ -139,6 +179,8 @@ export interface ScrapeEvent {
   speed: number;
   isOwn: boolean;
   distanceM: number;
+  // a loose part sliding: the quiet part scrape (crashtable.ts CRASH_PARTS), its own voices
+  isPart?: boolean;
 }
 
 /** The scrape's log: its level over time (tools read it). */
@@ -197,9 +239,11 @@ export function updateScrapes(ctx: BaseAudioContext, own: AudioNode, world: Audi
   if (bankState !== 'ready') return;
   const now = ctx.currentTime, seen = new Set<object>();
   const span = CRASH_SCRAPE.speedTo - CRASH_SCRAPE.speedFrom;
-  for (const scrape of scrapes.slice(0, CRASH_SCRAPE.maxVoices)) {
+  const cars = scrapes.filter((scrape) => !scrape.isPart).slice(0, CRASH_SCRAPE.maxVoices);
+  const bits = scrapes.filter((scrape) => scrape.isPart).slice(0, CRASH_PARTS.slideVoices);
+  for (const scrape of [...cars, ...bits]) {
     const across = Math.max(0, Math.min(1, (scrape.speed - CRASH_SCRAPE.speedFrom) / span));
-    const near = scrape.isOwn ? 1 : sirenNearness(scrape.distanceM);
+    const near = scrape.isOwn ? 1 : crashNearness(scrape.distanceM);
     if (near <= 0.01) continue;
     let voice = SCRAPE_VOICES.get(scrape.key);
     if (!voice) {
@@ -208,7 +252,7 @@ export function updateScrapes(ctx: BaseAudioContext, own: AudioNode, world: Audi
       SCRAPE_VOICES.set(scrape.key, voice);
     }
     const [low, high] = CRASH_SCRAPE.gain;
-    const level = (low + (high - low) * across) * near;
+    const level = (low + (high - low) * across) * near * (scrape.isPart ? CRASH_PARTS.slideK : 1);
     const rate = 1 + (CRASH_SCRAPE.rateMax - 1) * across;
     voice.idleS = 0;
     // (a time constant of a third of the fade: it is 95 % there at the fade's length)

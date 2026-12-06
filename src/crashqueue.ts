@@ -4,7 +4,7 @@
 // computed; nothing here changes the sim. Capped, oldest dropped, so a run that never takes them
 // (headless tools) cannot grow it.
 
-import { CRASH_TYRE } from './crashtable.ts';
+import { CRASH_TYRE, CRASH_PARTS } from './crashtable.ts';
 
 /** One impact: where, how big (the speed change m/s hit() works from), what it hit. */
 export interface CrashNote {
@@ -111,6 +111,113 @@ export function activeScrapes(): ScrapeNote[] {
   for (const [key, note] of SCRAPES) {
     if (nowMs - note.atMs > SCRAPE_GRACE_MS) SCRAPES.delete(key);
     else out.push(note);
+  }
+  return out;
+}
+
+// CAR PARTS (crashtable.ts CRASH_PARTS): their own queues, so a pile-up's parts never push a car
+// crash out of its queue.
+
+/** A loose part's sound: it came off, hit something, or was driven over. */
+export interface PartNote {
+  part: { x: number; y: number; kind: string };
+  why: 'off' | 'hit' | 'over';
+  // m/s: the closing speed of a hit (0 for off and over)
+  closing: number;
+  // the car that hit or drove over it
+  striker?: object;
+}
+const MAX_PART_NOTES = 24;
+const PART_NOTES: PartNote[] = [];
+// the cones' sim time, s (set each step: cones/coneStep.ts), for the cooldowns
+let soundClockS = 0;
+// sim time each part last sounded, and each (part, car) pair's for a drive-over
+const PART_LAST = new WeakMap<object, number>();
+const OVER_LAST = new WeakMap<object, WeakMap<object, number>>();
+
+/**
+ * The cones' sim clock, for the part cooldowns.
+ * @param clockS sim time, s
+ */
+export function setSoundClock(clockS: number): void { soundClockS = clockS; }
+
+/**
+ * Whether a cooldown from `last` is still running.
+ * @param last sim time it last sounded, or undefined
+ * @returns true when too soon
+ */
+function isCooling(last: number | undefined): boolean {
+  return last !== undefined && soundClockS >= last && soundClockS - last < CRASH_PARTS.cooldownS;
+}
+
+/**
+ * A part sounds: it came off, hit a wall / a car / another object above the closing-speed floor,
+ * or a car drove over it. At most once per cooldown for each part (a drive-over: for each
+ * part and car).
+ * @param part the part (a cones.ts object)
+ * @param why off, hit or over
+ * @param closing the closing speed of a hit, m/s
+ * @param striker the car that hit it or drove over it
+ */
+export function notePart(part: { x: number; y: number; kind: string },
+  why: 'off' | 'hit' | 'over', closing = 0, striker?: object): void {
+  if (why === 'hit' && closing < CRASH_PARTS.hitFloor) return;
+  if (why === 'over' && striker) {
+    let cars = OVER_LAST.get(part);
+    if (!cars) OVER_LAST.set(part, cars = new WeakMap());
+    if (isCooling(cars.get(striker))) return;
+    cars.set(striker, soundClockS);
+  } else {
+    if (isCooling(PART_LAST.get(part))) return;
+    PART_LAST.set(part, soundClockS);
+  }
+  PART_NOTES.push({ part, why, closing, striker });
+  if (PART_NOTES.length > MAX_PART_NOTES) PART_NOTES.shift();
+}
+
+/**
+ * Takes every part note since the last call.
+ * @returns the notes (a new array; empty when none)
+ */
+export function takePartNotes(): PartNote[] {
+  return PART_NOTES.length ? PART_NOTES.splice(0, PART_NOTES.length) : [];
+}
+
+/** A part sliding (or pushed along): its speed, m/s, and when its latest step was. */
+export interface PartSlide { part: { x: number; y: number }; speed: number; atMs: number }
+const MAX_SLIDES = 12;
+const SLIDES = new Map<object, PartSlide>();
+
+/**
+ * A part moving along the ground this step at slideFrom m/s or more (sliding, or pushed along by
+ * a car): the quiet part scrape.
+ * @param part the part
+ * @param speed its speed, m/s
+ */
+export function notePartSlide(part: { x: number; y: number }, speed: number): void {
+  if (speed < CRASH_PARTS.slideFrom) return;
+  const nowMs = performance.now(), held = SLIDES.get(part);
+  if (held) {
+    held.speed = speed;
+    held.atMs = nowMs;
+    return;
+  }
+  if (SLIDES.size >= MAX_SLIDES) {
+    const first = SLIDES.keys().next().value;
+    if (first !== undefined) SLIDES.delete(first);
+  }
+  SLIDES.set(part, { part, speed, atMs: nowMs });
+}
+
+/**
+ * The parts still sliding (a step within SCRAPE_GRACE_MS); older ones are forgotten.
+ * @returns the slides (live objects: read, do not keep)
+ */
+export function activePartSlides(): PartSlide[] {
+  const nowMs = performance.now(), out: PartSlide[] = [];
+  for (const [key, slide] of SLIDES) {
+    if (nowMs - slide.atMs > SCRAPE_GRACE_MS) SLIDES.delete(key);
+    else out.push(slide);
   }
   return out;
 }

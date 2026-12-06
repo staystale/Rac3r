@@ -53,3 +53,43 @@ export const SCRAPE_SOFT_KINDS = ['tyre', 'tyrestack', 'bale', 'straw', 'tarp', 
   'cow', 'fence', 'catchfence', 'woodfence', 'line', 'board', 'flag', 'tapepost', 'windsock',
   'pallet', 'crate', 'splinters', 'exhaust', 'bumper', 'wing', 'panel', 'bonnet', 'boot',
   'spoiler', 'mirror', 'wishbone', 'strut', 'engine', 'cactus', 'barrelcactus', 'skull'];
+
+// CAR PARTS (owner 12-06: "each car part that comes off / is emitted makes one of the light to
+// medium impact sounds if coming off or hitting something or another car"; "driving over should
+// make a small light impact"; "parts sliding can use a quiet version of the scrape sounds"). A
+// loose part (a cones.ts object with part set) sounds when it COMES OFF (world/debris.ts
+// throwParts), when it HITS a wall, a car or another loose object above hitFloor m/s of closing
+// speed, when a car DRIVES OVER it, and while it SLIDES above slideFrom m/s (the scrape loop,
+// quiet). By kind: a light part plays the light crash file, a medium part the medium file, a
+// heavy one (the engine, a shaft, a wheel) the medium file lower. Part gains stay under the
+// medium tier's low gain (0.7: a part never sounds like the hit that threw it).
+export interface PartTier { key: string; rate: number; gain: [number, number] }
+export const PART_TIERS: Record<string, PartTier> = {
+  light: { key: 'light', rate: 1, gain: [0.3, 0.5] },
+  medium: { key: 'medium', rate: 1, gain: [0.5, 0.7] },
+  heavy: { key: 'medium', rate: 0.85, gain: [0.5, 0.7] },
+};
+export const PART_KINDS: Record<string, string> = { mesh: 'light', mirror: 'light',
+  panel: 'light', wing: 'light', spoiler: 'light', strut: 'light', rod: 'light',
+  wishbone: 'light', fencepost: 'light', exhaust: 'light', bumper: 'medium', bonnet: 'medium',
+  boot: 'medium', door: 'medium', engine: 'heavy', shaft: 'heavy', wheel: 'heavy' };
+// loose debris kinds that are not car parts (cones/coneConsts.ts DEBRIS): they have no part sound
+export const NON_PART_KINDS = ['pallet', 'box', 'crate', 'bin', 'sandbag', 'barrel', 'stone',
+  'stonemid', 'stonebig', 'tarp', 'woodrail', 'woodpost', 'woodchip', 'cactus', 'barrelcactus',
+  'tumbleweed', 'skull', 'cushion'];
+export const CRASH_PARTS = {
+  // m/s of closing speed under which a part hitting something is silent; the gain's top at topAt
+  hitFloor: 2, topAt: 12,
+  // a part coming off: the light file at this gain; a part driven over: the light file's low
+  // gain x overK (0.4 x 0.5 = 0.2)
+  offGain: 0.35, overK: 0.4,
+  // s of sim time a part is silent after sounding (a car driving over it: per car)
+  cooldownS: 0.3,
+  // the part scrape: sliding from this speed (m/s), at this share of a car's scrape at the same
+  // speed, from at most this many voices (the car scrapes have their own)
+  slideFrom: 3, slideK: 0.3, slideVoices: 2,
+  // part sounds at most perSecond a second on average (a pile-up of parts is not a drum roll),
+  // in bursts of at most burst; when there are more, a part coming off or hitting something goes
+  // before one driven over, then the nearest
+  perSecond: 8, burst: 4,
+};

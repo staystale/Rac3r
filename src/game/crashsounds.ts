@@ -3,9 +3,10 @@
 // (yours, or another car's by its distance) and hands them to the sound (audiocrash.ts). An impact
 // is heard once even when both cars of a collision noted it. Silent on the menu, at pause, behind
 // the loading screen and in a walkthrough. Read only: nothing here changes the sim.
-import { takeCrashes, activeScrapes } from '../crashqueue.ts';
-import { SCRAPE_HARD_KINDS } from '../crashtable.ts';
+import { takeCrashes, activeScrapes, takePartNotes, activePartSlides } from '../crashqueue.ts';
+import { SCRAPE_HARD_KINDS, CRASH_PARTS } from '../crashtable.ts';
 import type { CrashEvent, ScrapeEvent } from '../audiocrash.ts';
+import type { PartNote, PartSlide } from '../crashqueue.ts';
 import { game, shared } from './state.ts';
 import { isSirenQuiet } from './sirens.ts';
 
@@ -33,11 +34,42 @@ function isRepeat(nowMs: number, x: number, y: number): boolean {
   return false;
 }
 
+// the part sounds still to spend (a token bucket: CRASH_PARTS.perSecond refilled, burst deep)
+let partBudget: number = CRASH_PARTS.burst;
+
+/**
+ * The loose parts' sounds this frame (crashtable.ts CRASH_PARTS): as many as the budget allows,
+ * a part coming off or hitting something before one driven over, then the nearest; and the
+ * sliding ones (the nearest slideVoices play).
+ * @param you your car
+ * @param partNotes the parts that came off, hit something or were driven over
+ * @param slides the parts sliding along the ground
+ * @param frameS the frame's length, s
+ */
+function addPartSounds(you: { x: number; y: number }, partNotes: PartNote[],
+  slides: PartSlide[], frameS: number): void {
+  partBudget = Math.min(CRASH_PARTS.burst, partBudget + frameS * CRASH_PARTS.perSecond);
+  const heard = partNotes.map((note) => ({ note, distanceM: Math.hypot(note.part.x - you.x,
+    note.part.y - you.y) })).sort((one, two) => Number(one.note.why === 'over')
+    - Number(two.note.why === 'over') || one.distanceM - two.distanceM);
+  const count = Math.min(heard.length, Math.floor(partBudget));
+  partBudget -= count;
+  for (const { note, distanceM } of heard.slice(0, count)) {
+    EVENTS.push({ size: note.closing, kind: note.part.kind, isWheelHit: false, isOwn: false,
+      distanceM, part: { kind: note.part.kind, why: note.why, closing: note.closing } });
+  }
+  for (const slide of slides) {
+    SCRAPES.push({ key: slide.part, speed: slide.speed, isOwn: false, isPart: true,
+      distanceM: Math.hypot(slide.part.x - you.x, slide.part.y - you.y) });
+  }
+}
+
 /**
  * One frame: this frame's impacts and the cars sliding on a hard thing, to the sound.
  */
 export function stepCrashSounds(): void {
   const notes = takeCrashes(), scrapes = activeScrapes();
+  const partNotes = takePartNotes(), slides = activePartSlides();
   const nowMs = performance.now(), frameS = Math.min(0.1, (nowMs - lastMs) / 1000);
   lastMs = nowMs;
   EVENTS.length = 0;
@@ -56,6 +88,7 @@ export function stepCrashSounds(): void {
         distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y) });
     }
     SCRAPES.sort((one, two) => one.distanceM - two.distanceM);
+    addPartSounds(you, partNotes, slides, frameS);
   }
   shared.audio.crashes(EVENTS, SCRAPES, frameS);
 }
