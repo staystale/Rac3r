@@ -11,7 +11,7 @@
 //  - RAIN: two loops (light, heavy) crossfaded by WEATHER.rain into the WORLD group.
 //  - BUMPS: a thump per hit (front / rear) where a wheel's vertical speed spikes; on a striped
 //    kerb one per stripe passed, alternating front and rear.
-import { bufferOfWav } from './audiosamples.ts';
+import { fetchManifest, grabSound } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { KERB_TOOTH_M as KERB_STRIPE_M } from './world/bounds.ts';
 
@@ -89,10 +89,16 @@ const LOOP_SLIDE_BOOST = 0.8;
 const BUMP_FROM_MS = 0.35, BUMP_BASE = 0.2, BUMP_SLOPE = 0.35, BUMP_REFRACT_S = 0.2;
 const BUMP_MIN_SPEED_MS = 2.0, BUMP_GAIN = 0.9;
 
-/** The loaded files. */
+/**
+ * The loaded files, in GROUPS that arrive in this order and each play as soon as it is in (the
+ * menu race's tarmac sounds do not wait for snow and ice): the squeals and the roll, then the
+ * bumps, gravel and grass, then snow and ice. Until a group is in its surface is silent (no
+ * placeholder): its fields are null or empty.
+ */
 interface RoadBank {
-  squeal: AudioBuffer[]; gravel: AudioBuffer; grass: AudioBuffer; bumpFront: AudioBuffer;
-  bumpRear: AudioBuffer; roll: AudioBuffer; rainLight: AudioBuffer; rainHeavy: AudioBuffer;
+  squeal: AudioBuffer[]; roll: AudioBuffer | null;
+  bumpFront: AudioBuffer | null; bumpRear: AudioBuffer | null;
+  gravel: AudioBuffer | null; grass: AudioBuffer | null;
   snow: AudioBuffer[]; ice: AudioBuffer[];
 }
 /** The squeal kinds, in the order of the files: lateral, brake, slide, spin. */
@@ -107,8 +113,8 @@ export interface RoadDebug {
 }
 /** The session: the voices, once loaded. */
 interface Road {
-  bank: RoadBank; squeal: LoopVoice[]; gravel: LoopVoice; grass: LoopVoice; roll: LoopVoice;
-  snow: LoopVoice[]; ice: LoopVoice[];
+  bank: RoadBank; squeal: LoopVoice[]; gravel: LoopVoice | null; grass: LoopVoice | null;
+  roll: LoopVoice; snow: LoopVoice[]; ice: LoopVoice[];
   out: AudioNode;
   ctx: AudioContext; lastNow: number; wasF: boolean; wasR: boolean; lastF: number; lastR: number;
   kerbMetres: number; kerbFront: boolean; debug: RoadDebug;
@@ -132,31 +138,54 @@ function randomUnit(): number {
   return seed / 0x7fffffff;
 }
 
+/** The road files by the manifest's roadfx. */
+interface RoadFiles {
+  squeal: Record<string, string>; gravel: string; grass: string; roll: string;
+  rain: { light: string; heavy: string }; snow: string[]; ice: string[];
+  bump: { front: string; rear: string };
+}
+
+/**
+ * The road files in the order they are wanted before the first tap (audioprefetch.ts): the rain
+ * first (it plays alone, as soon as it is in), then the tarmac the menu race drives on, then the
+ * rest.
+ * @param man the manifest
+ * @returns the files under assets/sound/
+ */
+export function roadFilesInOrder(man: { roadfx?: unknown }): string[] {
+  const files = man.roadfx as RoadFiles;
+  return [files.rain.light, files.rain.heavy, files.roll,
+    ...KINDS.map((kind) => files.squeal[kind]),
+    files.bump.front, files.bump.rear, files.gravel, files.grass, ...files.snow, ...files.ice];
+}
+
 /**
  * Loads the files once (the manifest's roadfx).
  * @param ctx the context
  */
 function loadRoad(ctx: AudioContext): void {
   state = 'loading';
-  const grab = async (rel: string) =>
-    bufferOfWav(ctx, await (await fetch(SOUND_BASE + rel)).arrayBuffer());
-  fetch(SOUND_BASE + 'manifest.json').then((res) => res.json()).then(async (man) => {
-    const files = man.roadfx as { squeal: Record<string, string>; gravel: string; grass: string;
-      roll: string; rain: { light: string; heavy: string }; snow: string[]; ice: string[];
-      bump: { front: string; rear: string } };
+  // (the one loader, audiosamples.ts: the bytes may be in already, fetched before the first tap)
+  const grab = (rel: string) => grabSound(ctx, SOUND_BASE, rel);
+  fetchManifest(SOUND_BASE).then(async (man) => {
+    const files = man.roadfx as RoadFiles;
     const [rainLoopLight, rainLoopHeavy] =
       await Promise.all([grab(files.rain.light), grab(files.rain.heavy)]);
     rainBank = { light: rainLoopLight, heavy: rainLoopHeavy };
-    const { light: rainLight, heavy: rainHeavy } = rainBank;
-    const [squeal, gravel, grass, bumpFront, bumpRear, roll, snow, ice] =
-      await Promise.all([
-      Promise.all(KINDS.map((kind) => grab(files.squeal[kind]))), grab(files.gravel),
-      grab(files.grass),
-      grab(files.bump.front), grab(files.bump.rear), grab(files.roll),
-      Promise.all(files.snow.map(grab)), Promise.all(files.ice.map(grab))]);
-    bankLoaded = { squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy, snow,
-      ice };
+    // (the rain is in; every other fetch starts now, in the order wanted; each group is decoded and
+    // played as soon as ITS files are in)
+    const core = Promise.all([Promise.all(KINDS.map((kind) => grab(files.squeal[kind]))),
+      grab(files.roll)]);
+    const ground = Promise.all([grab(files.bump.front), grab(files.bump.rear), grab(files.gravel),
+      grab(files.grass)]);
+    const cold = Promise.all([Promise.all(files.snow.map(grab)), Promise.all(files.ice.map(grab))]);
+    const bank: RoadBank = { squeal: [], roll: null, bumpFront: null, bumpRear: null, gravel: null,
+      grass: null, snow: [], ice: [] };
+    bankLoaded = bank;
+    [bank.squeal, bank.roll] = await core;
     state = 'ready';
+    [bank.bumpFront, bank.bumpRear, bank.gravel, bank.grass] = await ground;
+    [bank.snow, bank.ice] = await cold;
   }).catch(() => { state = 'failed'; });
 }
 
@@ -268,6 +297,8 @@ function stepLoops(voices: Road, car: RoadCar, surfId: string, speed: number, no
   const grass = kind === 'grass' ? level * LOOP_GAIN : 0;
   voices.debug.gravel = gravel;
   voices.debug.grass = grass;
+  // (its file is in a little after the squeals and the roll: silent until then)
+  if (!voices.gravel || !voices.grass) return;
   voices.gravel.gain.gain.setTargetAtTime(gravel, now, GLIDE_S);
   voices.grass.gain.gain.setTargetAtTime(grass, now, GLIDE_S);
   const rate = 0.85 + Math.min(0.35, speed * 0.012);
@@ -366,8 +397,10 @@ function stepRoll(voices: Road, hard: boolean, speed: number, now: number): void
  * @param now audio clock time
  */
 function thump(voices: Road, front: boolean, level: number, now: number): void {
+  const buffer = front ? voices.bank.bumpFront : voices.bank.bumpRear;
+  if (!buffer) return;
   const source = voices.ctx.createBufferSource();
-  source.buffer = front ? voices.bank.bumpFront : voices.bank.bumpRear;
+  source.buffer = buffer;
   const gain = voices.ctx.createGain();
   gain.gain.value = Math.min(1, level) * BUMP_GAIN;
   source.connect(gain);
@@ -440,14 +473,12 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
     road = { bank: bankLoaded, ctx, out, lastNow: now, wasF: false, wasR: false, lastF: -9,
       lastR: -9, kerbMetres: 0, kerbFront: true,
       squeal: bankLoaded.squeal.map((buffer) => startLoop(ctx, out, buffer)),
-      gravel: startLoop(ctx, out, bankLoaded.gravel), grass: startLoop(ctx, out, bankLoaded.grass),
-      roll: startLoop(ctx, out, bankLoaded.roll),
-      snow: bankLoaded.snow.map((buffer) => startLoop(ctx, out, buffer)),
-      ice: bankLoaded.ice.map((buffer) => startLoop(ctx, out, buffer)),
+      gravel: null, grass: null, roll: startLoop(ctx, out, bankLoaded.roll!), snow: [], ice: [],
       debug: { squeal: [0, 0, 0, 0], level: 0, gravel: 0, grass: 0, thumps: 0, kerbThumps: 0,
         weights: [0, 0, 0, 0], roll: 0, rate: 1, rainLight: 0, rainHeavy: 0, snow: 0,
         snowWeights: [0, 0, 0], ice: 0 } };
   }
+  growVoices(road);
   const surfId = soundSurfaceId(car);
   const speed = Math.hypot(car.vx, car.vy);
   stepSqueal(road, car, surfaceSound(surfId) === 'hard', speed, now);
@@ -457,6 +488,25 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
   stepBumps(road, car, surfId, speed, now);
   road.lastNow = now;
   return true;
+}
+
+/**
+ * Starts the voices of the groups that have arrived since the last frame (gravel and grass, snow,
+ * ice): each plays from the frame its files are in.
+ * @param voices the road voices
+ */
+function growVoices(voices: Road): void {
+  const { bank, ctx, out } = voices;
+  if (!voices.gravel && bank.gravel && bank.grass) {
+    voices.gravel = startLoop(ctx, out, bank.gravel);
+    voices.grass = startLoop(ctx, out, bank.grass);
+  }
+  if (!voices.snow.length && bank.snow.length) {
+    voices.snow = bank.snow.map((buffer) => startLoop(ctx, out, buffer));
+  }
+  if (!voices.ice.length && bank.ice.length) {
+    voices.ice = bank.ice.map((buffer) => startLoop(ctx, out, buffer));
+  }
 }
 
 /**

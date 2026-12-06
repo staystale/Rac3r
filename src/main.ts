@@ -55,6 +55,7 @@ import { hudDown, onKey, selectLevel, selectCar } from './game/controls.ts';
 import {
   start, enterMenu, launch, paintThumbs, paintThumbsNow, prepareThumbs, refreshMinimap,
 } from './game/menuflow.ts';
+import { prefetchMenuSounds } from './audioprefetch.ts';
 import { loop } from './game/loop.ts';
 import { endBootBar } from './game/bootbar.ts';
 import { MAX_AI } from './core/settings.ts';
@@ -301,6 +302,10 @@ if (shared.MENU) {
   prepareThumbs();
   enterMenu();
   shared.menu!.show();
+  // the sounds of the race behind the menu start coming in now, before any tap (audioprefetch.ts)
+  if (shared.audio.state !== 'disabled') {
+    void prefetchMenuSounds(game.car, game.ai.map((entry) => entry.car));
+  }
   // the phone report's load time: ms from the page opening to the menu shown (ui/report.ts)
   shared.loadMs = Math.round(performance.now());
 }
