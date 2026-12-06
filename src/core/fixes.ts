@@ -80,10 +80,8 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?newsound (owner 12-05): your car's engine and driving sounds are the BAKED samples of
-  // assets/sound/ (tools/soundbake.mjs) in place of the live oscillators; ?soundtest=1 is the
-  // listening page (audiosamples.ts, audionew.ts, audiosoundtest.ts)
-  newsound: atLoad('newsound') || atLoad('soundtest'),
+  // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
+  // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),

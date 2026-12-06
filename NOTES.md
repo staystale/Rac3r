@@ -49,8 +49,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   it was. If asked to "fix it or undo it" and the cause is not found, undo.
 - Bring mockups before building new UI or a new look (the car mockup: `tools/scratch/carmock.html`).
 - Sounds: ask the owner about each sound before building it, then a test to approve (10-24).
-- Turbo, dump valve, police siren (?newsound; owner picks 12-06): real recordings, not generated - turbo 3 (Skyline GT-R whine, every turbo car), dump valve 1 (Evo VI puff, petrol turbos only; diesels none), siren 6 (Mike Koenig "Cop Car Siren", cut into a level-flattened ping-pong loop, tools/lib/sirenloop.mjs; ?siren=1 uses it under ?newsound, the generated siren stays without it). Sources in tools/sounds/rec/, credits in CREDITS.md.
-- Gear change (?newsound): the real Mustang gear-stick recording (freesound 630543, CC0; owner pick 12-06), not generated; tools/soundbake.mjs copies it from tools/sounds/rec/.
+- Engine sounds IN THE GAME (owner 12-06: the approved ones are the only ones): the baked engine loops (families i4 / V8 / diesel, M meaty or X meatier by engine level; a car with no family - EV, six, ten, three - still has the old live voice), gear change = the real Mustang recording, turbo = turbo 3 (Skyline GT-R whine, rising with boost and revs), dump valve = dump valve 1 (Evo VI puff; petrol turbos only, diesels none), pops = the generated r2 pop sets, police siren = siren 6 (Mike Koenig "Cop Car Siren", a level-flattened ping-pong loop, tools/lib/sirenloop.mjs; no siren if the file fails to load). Sources and licences: tools/sounds/rec/, src/creditsdata.ts.
   THE SOUND APPROACH (owner 12-05): realistic but clever - non-offensive, nice, pleasing, subtly
   gamified. Not a different sound for every car, but each APPROPRIATE to its car (families, subtle
   pitch / tone shifts to suggest the car); simplified is fine as long as it sounds right. GENERATED

@@ -3,7 +3,6 @@
 
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
-import { FIX } from './core/fixes.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
 import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
   registerSoundApi } from './audiogroups.ts';
@@ -38,7 +37,7 @@ interface AudioCar {
   brakeLight?: number;   // the reverse throttle while backing up (gear < 0)
   groundVF?: number; groundVR?: number;   // the axles' vertical speed over bumps, m/s
   in?: { throttle: number };
-  throttleUsed?: number; boost?: number; backfires?: number;   // ?newsound (audionew.ts)
+  throttleUsed?: number; boost?: number; backfires?: number;   // the baked voice (audionew.ts)
   levels?: { engine?: number } | null;
   spec: { id: string; redline: number; idleRpm: number; cyl?: number };
   surface?: { id: string };
@@ -467,8 +466,9 @@ function updateAudio(state: AudioState, car: AudioCar) {
   const now = ctx.currentTime;
   const speed = Math.hypot(car.vx, car.vy);
   const live = state as LiveAudio;   // initAudio made the context and the master gain together
-  // ?newsound: the baked engine plays this car, the live oscillators go quiet
-  if (FIX.newsound && updateNewSound(live.ctx, outOf(live, 'car'), car, now)) {
+  // the baked engine plays this car (the live oscillators go quiet); a car with no baked family
+  // (an electric car, a six, a twelve, a three: enginefamily.ts) keeps the live voice
+  if (updateNewSound(live.ctx, outOf(live, 'car'), car, now)) {
     live.engine.gain.gain.setTargetAtTime(0, now, 0.04);
   } else updateEngineVoice(live, car, now);
   const surfId = car.surface ? car.surface.id : 'tarmac';
@@ -491,11 +491,10 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
     let isAnyOn = false;
     for (const spot of spots) isAnyOn ||= spot.isOn;
     if (!isAnyOn) return;
-    // ?newsound: the baked recording's loop (a moment of silence while it loads)
-    const loop = FIX.newsound ? sirenLoopOf(ctx) : null;
-    if (FIX.newsound && !loop) return;
-    state.sirens = buildSirens(ctx, state.groups ? state.groups.world : masterGain, undefined,
-      loop === 'failed' ? null : loop);
+    // the recording's loop: silent while it loads, and silent if it fails to load
+    const loop = sirenLoopOf(ctx);
+    if (!loop || loop === 'failed') return;
+    state.sirens = buildSirens(ctx, state.groups ? state.groups.world : masterGain, loop);
   }
   updateSirenVoices(state.sirens, spots, ctx.currentTime);
 }
@@ -598,7 +597,7 @@ export function createAudio(enabled: boolean = true) {
       toggleGroupMute(state.groupSets, state.groups, state.ctx, group),
     groupVolume: (group: GroupId) => state.groupSets[group].volume,
     groupMuted: (group: GroupId) => state.groupSets[group].muted,
-    // ?newsound: the baked voice's family, sources and playback rates (tools)
+    // the baked voice's family, sources and playback rates (tools)
     get newSound() { return newSoundDebug(); },
     // the group gains (tools)
     get groupGains() {

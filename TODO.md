@@ -9,7 +9,6 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 
-- [ ] REAL SFX: TURBO, DUMP VALVE, SIREN - BUILT 12-06 under ?newsound (owner picks: turbo 3, dump valve 1, siren 6). Real recordings replace the generated whistle, blow-offs and the siren tone (tools/soundbake.mjs, tools/lib/sirenloop.mjs, src/audiosiren.ts); credits in CREDITS.md; test-list entry realsfx. Diesels keep no blow-off.
 - [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (?aipuffs PASSED 12-06, the default, its switch deleted; ?fadesteps: owner to decide keep or drop; owner 12-02: "they still seem to glitch and
   pop out or reset sometimes ... needs another pass ... careful looking at and logical
   suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);
@@ -575,17 +574,7 @@ hard, forced OFF on the hardest), changeable without changing difficulty; TEST M
 it for the event. SLAVE FM: the owner's own project on the laptop (read it, NEVER change it);
 stream at slaveFM.duckdns.org. SOUNDS: consult the owner on every sound before building it,
 and a test to approve - no running ahead.
-  AS BUILT, STEP 1 (12-05, behind switches; owner's sound approach in NOTES.md): the SOUND screen
-  (PASSED 12-06, ONE SOUND MENU, TODO-DONE: MASTER, CAR, WORLD, MENU sliders + MUTE). ?newsound = your car's engine from BAKED samples (tools/soundbake.mjs
-  -> assets/sound/, 3 families inline-4 / V8 / diesel x variants M R2 meaty / X R2 meatier (B = round-1 sporty, kept to compare); audiosamples.ts,
-  audionew.ts, enginefamily.ts; EVs and other engines keep the live voice) with gear thunk, blow-off, pops
-  (the enginesmoke backfires), turbo whistle; ?soundtest=1 is the listening page, tools/soundemo.mjs makes
-  pre-mixed demo WAVs. ROUND 2 (owner: weak, high, whining): meatier engines (variants M / X), a
-  noise-band turbo whoosh, layered pops, a gear-grind. ROUND 3: the version follows the ENGINE
-  level (enginefamily.ts MEATIER_FROM_LEVEL: i4 6, v8 / diesel 8). TO DO: the owner picks a variant per family; then the other families (six, flat/boxer,
-  rotary, three, EV), other cars (Doppler), weather, crashes.
-  ?upgradepops (12-06, owner: only upgraded cars pop; PASSED 12-06, the default, its switch deleted): the lift-off backfire (and its pop sound) needs ENGINE level 8+; fixed-spec cars none.
-  ROUND 4 (12-06): gear change = the real Mustang gear-stick recording (owner pick; assets/sound/rec-gear-0.wav, CREDITS.md); dump valve / turbo recordings were all rejected, those stay generated.
+  AS BUILT: the baked sounds are the only engine sound (PASSED 12-06, NEW ENGINE SOUNDS, TODO-DONE). OPEN: the other families (six, flat/boxer, rotary, three, EV: today a car with no baked family keeps the old live voice), other cars (Doppler), weather, crashes.
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.
 

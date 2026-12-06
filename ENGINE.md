@@ -649,7 +649,7 @@ and, clear, goes on, indicates right and moves across over `MERGE_M` (40 m) of r
 `tools/scratch/_hwtrips.mjs` counts the passes, takes, joins and holds; `_tripshots.mjs` photographs
 a car leaving, a junction exit and a join; `_tripseeds.mjs` finds where the ways lie.
 
-### Baked sounds and the volume groups (?newsound, the sound menu, 12-05)
+### Baked sounds and the volume groups (the sound menu, 12-05)
 
 The sound menu: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,
 bump), WORLD (sirens) and MENU (nothing yet), each a volume and MUTE in `localStorage`
@@ -659,11 +659,10 @@ ONE screen sets them and the master: `menu/settingssound.ts` (over the `addSlide
 it reads the audio live. SETTINGS > CREDITS (`menu/credits.ts`) draws `src/creditsdata.ts`, the
 list `tools/creditsmd.mjs` writes CREDITS.md from.
 
-`?newsound`: `tools/soundbake.mjs` (pure DSP, seeded, no Web Audio) writes `assets/sound/`: per
-family (inline-4, cross-plane V8, diesel) x variant (round 2: M meaty, X meatier; B is the frozen
-round-1 sporty, kept to compare) x load (on / off)
+The baked sounds (the only engine sound; no switch): `tools/soundbake.mjs` (pure DSP, seeded, no Web Audio) writes `assets/sound/`: per
+family (inline-4, cross-plane V8, diesel) x variant (M meaty, X meatier) x load (on / off)
 x 6 rpm points one seamless loop of a whole number of engine cycles (0.36 s or more; 16-bit mono
-22050 Hz), 4 gear clunk / blow-off / pop-set one-shots and the turbo whoosh loop, and
+22050 Hz), 4 pop-set one-shots, the real recordings copied from `tools/sounds/rec/` (gear change `rec-gear-0`, dump valve `rec-blowoff-0`, turbo loop `rec-turbo`, siren loop `rec-siren`) and
 `manifest.json` (each point's true rpm, each variant's shots and turbo level). Round 2 (owner: "weak,
 high-pitched, whining"): long soft firing pulses (8-12 ms), a fixed strength per cylinder (the
 half-order lump), a long-pipe comb with little feedback, broad low formants (body 120-180 Hz,
@@ -673,7 +672,7 @@ the gear change is a 100-180 ms grind of the gear teeth (noise at a sliding 350 
 rate) ending in a small metal tick; the pops are sets of bang + thump + poof + crackle.
 ROUND 3: the variant is the car's ENGINE level: `enginefamily.ts` `MEATIER_FROM_LEVEL` (inline-4 6,
 V8 and diesel 8; below that M) via `variantFor`, read from `car.levels.engine` else the stock
-level (`carlevels.ts stockLevels`); `&soundvar=M|X|B` only forces one for listening. The whoosh,
+level (`carlevels.ts stockLevels`); the whistle's pitch follows boost and revs (rpm / the family's middle point, 0.75-1.25). The whoosh,
 blow-off and pops stay tied to the car's own boost and backfires (a non-turbo car has no whoosh). `tools/soundwhine.mjs` lists the tonal lines. `audiosamples.ts` plays them on any BaseAudioContext: 4 looping sources (the
 two rpm points around the rpm x the two loads), playbackRate = rpm / pointRpm, equal-power
 crossfades by rpm and throttle; the buffers are made at 22050 Hz (not decoded) so a loop's ends
@@ -683,7 +682,7 @@ and sixes, threes, tens keep the live voice); `tools/soundfamilycheck.mjs` lists
 family. `audionew.ts` is the game's glue (your car only): the family loads on first use, one-shots
 from the gear changing, a throttle lift with `car.boost` over 0.5 (blow-off) and
 `car.backfires` (counted in `render/enginesmoke.ts backfire`). `?soundtest=1`
-(`audiosoundtest.ts`) is the listening page; `tools/soundemo.mjs` renders demo WAVs through
+(`audiosoundtest.ts`, the one remaining switch: a dev page and the demo renderer) is the listening page; `tools/soundemo.mjs` renders demo WAVs through
 the same voice offline. Checks: `tools/newsoundcheck.mjs`, `tools/soundmixcheck.mjs`.
 
 ## Car classes (`carclass.ts`, default 12-01)

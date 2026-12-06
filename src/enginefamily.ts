@@ -1,4 +1,4 @@
-// enginefamily.ts - WHICH ENGINE SOUND A CAR GETS (?newsound): its family of the baked sounds
+// enginefamily.ts - WHICH ENGINE SOUND A CAR GETS: its family of the baked sounds
 // (audiosamples.ts, tools/soundbake.mjs), from its fuel and cylinders. One table, here. A car with
 // no family (an electric car, a six, a twelve, a three: the families come later) keeps today's
 // live engine voice (audio.ts). tools/soundfamilycheck.mjs walks the whole roster.

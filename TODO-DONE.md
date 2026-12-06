@@ -32,6 +32,22 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
   Roadstar 174 / 11.1 (175 / 10.9). Traffic: DfT VEH0120 UK 2025 Q4 counts, taken off the generic
   cars as batch 5 did (newcars8.ts comment). A drift build of the 350Z is its upgrades, later.
 
+## PASSED 12-06, NEW ENGINE SOUNDS (owner: "we approved most of the engine sounds, but we need to make sure that my approved gear change sound is the only one used, and same for turbos and blow-offs and stuff"; ?newsound and the round-1 'B' sounds deleted, the baked sounds are the only engine sound)
+
+- [x] REAL SFX: TURBO, DUMP VALVE, SIREN - BUILT 12-06 under ?newsound (owner picks: turbo 3, dump valve 1, siren 6). Real recordings replace the generated whistle, blow-offs and the siren tone (tools/soundbake.mjs, tools/lib/sirenloop.mjs, src/audiosiren.ts); credits in CREDITS.md; test-list entry realsfx. Diesels keep no blow-off.
+  AS BUILT, STEP 1 (12-05, behind switches; owner's sound approach in NOTES.md): the SOUND screen
+  (PASSED 12-06, ONE SOUND MENU, TODO-DONE: MASTER, CAR, WORLD, MENU sliders + MUTE). ?newsound = your car's engine from BAKED samples (tools/soundbake.mjs
+  -> assets/sound/, 3 families inline-4 / V8 / diesel x variants M R2 meaty / X R2 meatier (B = round-1 sporty, kept to compare); audiosamples.ts,
+  audionew.ts, enginefamily.ts; EVs and other engines keep the live voice) with gear thunk, blow-off, pops
+  (the enginesmoke backfires), turbo whistle; ?soundtest=1 is the listening page, tools/soundemo.mjs makes
+  pre-mixed demo WAVs. ROUND 2 (owner: weak, high, whining): meatier engines (variants M / X), a
+  noise-band turbo whoosh, layered pops, a gear-grind. ROUND 3: the version follows the ENGINE
+  level (enginefamily.ts MEATIER_FROM_LEVEL: i4 6, v8 / diesel 8). TO DO: the owner picks a variant per family; then the other families (six, flat/boxer,
+  rotary, three, EV), other cars (Doppler), weather, crashes.
+  ?upgradepops (12-06, owner: only upgraded cars pop; PASSED 12-06, the default, its switch deleted): the lift-off backfire (and its pop sound) needs ENGINE level 8+; fixed-spec cars none.
+  ROUND 4 (12-06): gear change = the real Mustang gear-stick recording (owner pick; assets/sound/rec-gear-0.wav, CREDITS.md); dump valve / turbo recordings were all rejected, those stay generated.
+  PASSED 12-06: ?newsound is the default and its switch is gone (only the listening page keeps ?soundtest=1); the frozen round-1 variant B (engine files, gear / blow-off / pops-N, turbo-B), &soundvar and the generated siren are deleted. In the game: M (meaty) and X (meatier) by engine level, gear = rec-gear-0, blow-off = rec-blowoff-0, turbo = rec-turbo, siren = rec-siren, pops = the r2 pops.
+
 ## PASSED 12-06, ONE SOUND MENU (owner approved the ?soundmix sliders; then: "make sure the pause menu for mute and stuff and the main menu sound settings are the same menu and linked together ... It should include the mute button"; ?soundmix deleted, the default)
 
 - [x] SETTINGS > SOUND (MASTER, CAR, WORLD, MENU, each a slider + MUTE; menu/settingssound.ts, audiogroups.ts) is the ONE sound screen: opened from the main menu's SETTINGS, the pause menu's SETTINGS and the pause menu's SOUND button (which replaced the pause menu's own slider + MUTE). One store (localStorage rac3r.vol / rac3r.mute and rac3r.vol.<group>), read live, so the HUD VOL button, the M key and both menus agree. SETTINGS > CREDITS (menu/credits.ts) lists every credit from the one list src/creditsdata.ts; CREDITS.md is written from it (tools/creditsmd.mjs, checked by verify). Checks: tools/soundmixcheck.mjs.

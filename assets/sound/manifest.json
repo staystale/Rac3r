@@ -54,47 +54,6 @@
        "engine/i4-X-off-5.wav"
       ]
      }
-    },
-    "B": {
-     "label": "R1 sporty",
-     "files": {
-      "on": [
-       "engine/i4-B-on-0.wav",
-       "engine/i4-B-on-1.wav",
-       "engine/i4-B-on-2.wav",
-       "engine/i4-B-on-3.wav",
-       "engine/i4-B-on-4.wav",
-       "engine/i4-B-on-5.wav"
-      ],
-      "off": [
-       "engine/i4-B-off-0.wav",
-       "engine/i4-B-off-1.wav",
-       "engine/i4-B-off-2.wav",
-       "engine/i4-B-off-3.wav",
-       "engine/i4-B-off-4.wav",
-       "engine/i4-B-off-5.wav"
-      ]
-     },
-     "shots": {
-      "gear": [
-       "gear-0.wav",
-       "gear-1.wav",
-       "gear-2.wav",
-       "gear-3.wav"
-      ],
-      "blowoff": [
-       "blowoff-0.wav",
-       "blowoff-1.wav",
-       "blowoff-2.wav",
-       "blowoff-3.wav"
-      ],
-      "pops": [
-       "pops-0.wav",
-       "pops-1.wav",
-       "pops-2.wav",
-       "pops-3.wav"
-      ]
-     }
     }
    }
   },
@@ -149,47 +108,6 @@
        "engine/v8-X-off-3.wav",
        "engine/v8-X-off-4.wav",
        "engine/v8-X-off-5.wav"
-      ]
-     }
-    },
-    "B": {
-     "label": "R1 sporty",
-     "files": {
-      "on": [
-       "engine/v8-B-on-0.wav",
-       "engine/v8-B-on-1.wav",
-       "engine/v8-B-on-2.wav",
-       "engine/v8-B-on-3.wav",
-       "engine/v8-B-on-4.wav",
-       "engine/v8-B-on-5.wav"
-      ],
-      "off": [
-       "engine/v8-B-off-0.wav",
-       "engine/v8-B-off-1.wav",
-       "engine/v8-B-off-2.wav",
-       "engine/v8-B-off-3.wav",
-       "engine/v8-B-off-4.wav",
-       "engine/v8-B-off-5.wav"
-      ]
-     },
-     "shots": {
-      "gear": [
-       "gear-0.wav",
-       "gear-1.wav",
-       "gear-2.wav",
-       "gear-3.wav"
-      ],
-      "blowoff": [
-       "blowoff-0.wav",
-       "blowoff-1.wav",
-       "blowoff-2.wav",
-       "blowoff-3.wav"
-      ],
-      "pops": [
-       "pops-0.wav",
-       "pops-1.wav",
-       "pops-2.wav",
-       "pops-3.wav"
       ]
      }
     }
@@ -248,47 +166,6 @@
        "engine/diesel-X-off-5.wav"
       ]
      }
-    },
-    "B": {
-     "label": "R1 sporty",
-     "files": {
-      "on": [
-       "engine/diesel-B-on-0.wav",
-       "engine/diesel-B-on-1.wav",
-       "engine/diesel-B-on-2.wav",
-       "engine/diesel-B-on-3.wav",
-       "engine/diesel-B-on-4.wav",
-       "engine/diesel-B-on-5.wav"
-      ],
-      "off": [
-       "engine/diesel-B-off-0.wav",
-       "engine/diesel-B-off-1.wav",
-       "engine/diesel-B-off-2.wav",
-       "engine/diesel-B-off-3.wav",
-       "engine/diesel-B-off-4.wav",
-       "engine/diesel-B-off-5.wav"
-      ]
-     },
-     "shots": {
-      "gear": [
-       "gear-0.wav",
-       "gear-1.wav",
-       "gear-2.wav",
-       "gear-3.wav"
-      ],
-      "blowoff": [
-       "blowoff-0.wav",
-       "blowoff-1.wav",
-       "blowoff-2.wav",
-       "blowoff-3.wav"
-      ],
-      "pops": [
-       "pops-0.wav",
-       "pops-1.wav",
-       "pops-2.wav",
-       "pops-3.wav"
-      ]
-     }
     }
    }
   }
@@ -308,13 +185,6 @@
   ]
  },
  "turbo": {
-  "B": {
-   "file": "turbo-B.wav",
-   "hz": 2400,
-   "gain": 0.32,
-   "rate0": 0.6,
-   "span": 1.1
-  },
   "X": {
    "file": "rec-turbo.wav",
    "hz": 1800,

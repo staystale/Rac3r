@@ -3,9 +3,8 @@
 // the one-shots (gear clunk, blow-off, pops) and the turbo whoosh, into assets/sound/ as 16-bit
 // mono WAV at 22050 Hz, plus assets/sound/manifest.json (what the game's src/audiosamples.ts
 // reads). Pure DSP, seeded: the same files every run.
-// ROUND 2 variants: M 'R2 meaty', X 'R2 meatier'. The round-1 'B' sporty files (engine/*-B-*,
-// gear / blowoff / pops-N, turbo-B) were baked by commit 35ea1ad8 and are kept as they are, for
-// comparison; this tool only lists them in the manifest.
+// VARIANTS: M 'R2 meaty' (the standard engine) and X 'R2 meatier' (upgraded), both approved. The
+// round-1 'B' sporty files were deleted when the baked sounds became the only engine sound.
 //   node tools/soundbake.mjs            bake, print the table (peak, seam, bands, size)
 //   node tools/soundbake.mjs --spectro  also the spectrogram PNGs into tools/scratch/spectro/
 import { mkdirSync, writeFileSync, statSync, readFileSync } from 'node:fs';
@@ -34,11 +33,8 @@ const TURBO_RATE0 = 0.85, TURBO_SPAN = 0.15;
 // dBFS RMS of the siren loop (about -1 dBFS peak: the wail loop has a 12 dB crest factor); the
 // game lifts it to the old siren's level (SIREN_LOOP_GAIN in src/audiosiren.ts)
 const SIREN_RMS_DB = -13;
-const R1_SHOTS = { gear: [0, 1, 2, 3].map((n) => `gear-${n}.wav`),
-  blowoff: [0, 1, 2, 3].map((n) => `blowoff-${n}.wav`),
-  pops: [0, 1, 2, 3].map((n) => `pops-${n}.wav`) };
 const manifest = { sampleRate: SAMPLE_RATE, families: {}, shots: { gear: [], blowoff: [], pops: [] },
-  turbo: { B: { file: 'turbo-B.wav', hz: 2400, gain: 0.32, rate0: 0.6, span: 1.1 } } };
+  turbo: {} };
 let totalBytes = 0;
 const rows = [];
 
@@ -108,12 +104,6 @@ function writeSpectro(name, sounds, minS) {
 
 for (const famId of Object.keys(FAMILIES)) {
   for (const varId of Object.keys(VARIANTS)) bakeVariant(famId, varId);
-  // the frozen round-1 variant
-  const entry = manifest.families[famId], files = { on: [], off: [] };
-  for (const load of ['on', 'off']) {
-    FAMILIES[famId].rpm.forEach((_, point) => files[load].push(`engine/${famId}-B-${load}-${point}.wav`));
-  }
-  entry.variants.B = { label: 'R1 sporty', files, shots: R1_SHOTS };
 }
 
 /**
