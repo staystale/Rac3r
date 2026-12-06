@@ -110,6 +110,16 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'ts010': { used: 2000000 },
   'rebelion-r13': { used: 1000000 },
   'track-rwd': { used: 10000000 },
+  'vaxhaul-cavaleer': { used: 1500 },
+  'fjord-mondayo': { used: 1000 },
+  'toyoter-emarrtoo': { used: 3500 },
+  'aerial-atomm': { used: 28000, parts: 'dear' },
+  'volvoh-fh460': { used: 30000, parts: 'dear' },
+  'volvoh-850t5r': { used: 4500 },
+  'pugoat-406est': { used: 1000, parts: 'cheap' },
+  'darcia-loggan': { used: 1200, parts: 'cheap' },
+  'nissun-jook': { used: 4500 },
+  'adl-enviro400': { used: 40000, parts: 'dear' },
 };
 
 /** the rally / RX cars as their road cars (roadversions.ts). */

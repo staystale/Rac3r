@@ -101,6 +101,12 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   037); Adam = Adumb (the Vaxhaul Adumb R2), Puma = Pumah (the Fjord Pumah S1600), Megane = Meggarn
   (the Renolt Meggarn Maxi), Coupe = Coupay, Fabia = Flabia (the Skode Flabia R5), Seicento =
   Sixcento, Charade = Sharade, Swift = Swiff; the Pugoat 208 Rally4.
+  BATCH 6 (12-06): Ariel = Aerial (owner 12-06: "like a car aerial"; the Aerial Atomm 3). PROPOSED
+  12-06, owner to approve: Cavalier = Cavaleer (the Vaxhaul Cavaleer GSi), Mondeo = Mondayo (the
+  Fjord Mondayo 2.0), MR2 = Em-Arr-Too (the Toyoter Em-Arr-Too 1.6), Atom = Atomm, FH = FH (the
+  Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
+  (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
+  Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
   IN THE ROSTER, RECORDED AS THEY ARE (no renames): Citroen = Citrone (the Citrone Saxo VTR, the
   Citrone Saxo Max), Tesla = Teslur (the Teslur Model Why), Seat = Seat (the Seat Ibeefa), Range
   Rover = Strange Rover, AEC Routemaster = AEC Routemonster, Scania = Scanyah (the Scanyah R-Series,

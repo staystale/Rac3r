@@ -596,6 +596,16 @@ function paintRaceNumber(spr: SpriteCtx): void {
     twocv: [0.38, 2], fyat126: [0.44, 2], trabunt: [0.44, 2], kar: [0.36, 2], jass: [0.36, 2],
     sandyro: [0.36, 2], kiyaseed: [0.37, 2], madzafree: [0.37, 2], capuchino: [0.7, 1],
     beet: [0.2, 1], copenn: [0.42, 2], jimminy: [0.35, 2],
+    cavaleer: [0.42, 2],
+    mondayo: [0.42, 2],
+    emarrtoo: [0.4, 2],
+    atomm: [0.68, 1],
+    fh460: [0.8, 2],
+    v850: [0.36, 2],
+    p406: [0.34, 2],
+    loggan: [0.34, 2],
+    jook: [0.38, 2],
+    envyro: [0.5, 2],
     proto: [0.24, 2], lmp1: [0.24, 2],
   }[kind] || [0.365, 2];
   numPanel(spr, along(numSpot[0]), numSpot[1]);

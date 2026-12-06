@@ -5,6 +5,7 @@ import type { HighwayLevel, TrafficCar, TrafficVehicle } from "./types.ts";
 import type { PoliceOrders } from "./trafficPolice.ts";
 import { CLOCK, calendarAt } from '../world/clock.ts';
 import { BATCH5_TRAFFIC, batch5Share } from '../newcars6.ts';
+import { BATCH6_TRAFFIC, batch6Share } from '../newcars7.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -122,7 +123,7 @@ const SCHOOL_BUSES = 0.02;
 const SCHOOL_RUNS: [number, number][] = [[7.5, 9], [14.75, 16.5]], WEEKEND_DAYS = [5, 6];
 // vehicles that keep their own paint in the traffic (a school bus is yellow; the Routemonster
 // always London red - owner)
-export const OWN_PAINT = new Set(['skool-bus', 'routemonster']);
+export const OWN_PAINT = new Set(['skool-bus', 'routemonster', 'adl-enviro400']);
 
 /**
  * Whether a vehicle may be picked for the traffic now: the school bus only on the school runs of
@@ -147,14 +148,17 @@ const vanWeight = (part: number) => (VANS - SPRINTAHS) * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
     - NOVICES - GULFMK2S - PUGOAT205S - CINQS - batch5Share('hatch-fwd')],
-  ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS],
-  ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS - batch5Share('estate-4x4')],
+  ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS - batch6Share('saloon-rwd')],
+  ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS - batch5Share('estate-4x4')
+    - batch6Share('estate-4x4')],
   ['mini-fwd', 1.5],
-  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS - SIERRAHS - batch5Share('hatch-rwd')],
+  ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS - SIERRAHS - batch5Share('hatch-rwd')
+    - batch6Share('hatch-rwd')],
   ['muscle-rwd', 0.4],
   ['lambo-awd', 0.12],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
-  ['defunder-110', DEFUNDERS], ['focust-st', 0.37], ['routemonster', 0.07],
+  ['defunder-110', DEFUNDERS], ['focust-st', 0.37],
+  ['routemonster', 0.07 - batch6Share('routemonster')],
   ['transfit-lwb', vanWeight(VAN_PART.lwb)], ['transfit-swb', vanWeight(VAN_PART.swb)],
   ['transfit-custom', vanWeight(VAN_PART.custom)],
   ['strange-l322', STRANGE_ROVERS],
@@ -184,6 +188,8 @@ export const VEH: [string, number][] = [
   ['skool-bus', SCHOOL_BUSES],
   // car batch 5's, each at its real share while its switch is on (newcars6.ts)
   ...BATCH5_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 6's, each at its share while its switch is on (newcars7.ts)
+  ...BATCH6_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
 // id + paint)

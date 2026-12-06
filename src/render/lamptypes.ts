@@ -21,6 +21,9 @@ const BY_KIND: Record<string, LampType> = {
   custom: { across: 0.76, reachM: 34, halfM: 10 },
   tractor: { across: 0.6, reachM: 20, halfM: 8 },
   seven: { across: 0.7, reachM: 26, halfM: 7 },
+  atomm: { across: 0.7, reachM: 26, halfM: 7 },
+  fh460: { across: 0.8, reachM: 40, halfM: 11 },
+  envyro: { across: 0.78, reachM: 36, halfM: 10 },
 };
 
 /**

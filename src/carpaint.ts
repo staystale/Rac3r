@@ -96,6 +96,17 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'kiya-seed': { third: '#22252b' }, 'madza-free': { third: '#9c2a2a' },
   'suzooki-capuchino': { third: '#16181d' }, 'honder-beet': { third: '#16181d' },
   'dyehatsu-copenn': { third: '#2f5d3a' }, 'suzooki-jimminy': { third: '#16181d' },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { third: '#16181d' },
+  'fjord-mondayo': { third: '#16181d' },
+  'toyoter-emarrtoo': { third: '#c8102e' },
+  'aerial-atomm': { third: '#f2a900' },
+  'volvoh-fh460': { third: '#16181d' },
+  'volvoh-850t5r': { third: '#c9ccd4' },
+  'pugoat-406est': { third: '#16181d' },
+  'darcia-loggan': { third: '#16181d' },
+  'nissun-jook': { third: '#16181d' },
+  'adl-enviro400': { third: '#f2a900' },
 };
 
 /**
@@ -221,4 +232,15 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'honder-beet': { wF: 0.155, wR: 0.165, dia: 0.553, rim: 0.356 },   // 155/65 R13, 165/60 R14
   'dyehatsu-copenn': { wF: 0.165, wR: 0.165, dia: 0.546, rim: 0.381 },   // 165/50 R15
   'suzooki-jimminy': { wF: 0.205, wR: 0.205, dia: 0.668, rim: 0.381 },   // 205/70 R15
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
+  'fjord-mondayo': { wF: 0.185, wR: 0.185, dia: 0.597, rim: 0.356 },   // 185/65 R14
+  'toyoter-emarrtoo': { wF: 0.185, wR: 0.185, dia: 0.578, rim: 0.356 },   // 185/60 R14
+  'aerial-atomm': { wF: 0.195, wR: 0.225, dia: 0.586, rim: 0.406 },   // 195/50 R15 / 225/40 R16
+  'volvoh-fh460': { wF: 0.315, wR: 0.63, dia: 1.01, rim: 0.572 },   // 315/70 R22.5, twins
+  'volvoh-850t5r': { wF: 0.205, wR: 0.205, dia: 0.617, rim: 0.432 },   // 205/45 R17
+  'pugoat-406est': { wF: 0.195, wR: 0.195, dia: 0.636, rim: 0.381 },   // 195/65 R15
+  'darcia-loggan': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },   // 185/65 R15
+  'nissun-jook': { wF: 0.205, wR: 0.205, dia: 0.652, rim: 0.406 },   // 205/60 R16
+  'adl-enviro400': { wF: 0.275, wR: 0.55, dia: 0.957, rim: 0.572 },   // 275/70 R22.5, twins
 };

@@ -75,6 +75,17 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'grass-special': [8, 7, 7, 7, 8], 'effing-tt': [8, 8, 9, 8, 8], 'bmv-e36peak': [9, 8, 9, 9, 8],
   // the RX Lite (owner 11-30: levels, "make a sensible choice" - headroom on every stat)
   'olsbugs-rxlite': [7, 8, 8, 8, 8],
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': [4, 3, 3, 3, 7],
+  'fjord-mondayo': [3, 3, 3, 3, 7],
+  'toyoter-emarrtoo': [4, 3, 4, 4, 7],
+  'aerial-atomm': [7, 4, 5, 5, 8],
+  'volvoh-fh460': [3, 3, 3, 3, 8],
+  'volvoh-850t5r': [5, 3, 3, 3, 7],
+  'pugoat-406est': [3, 3, 3, 3, 7],
+  'darcia-loggan': [3, 3, 3, 3, 8],
+  'nissun-jook': [3, 3, 3, 3, 8],
+  'adl-enviro400': [3, 3, 3, 3, 8],
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -121,6 +132,17 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'], 'banger-f2': [2, 'na'],
   'grass-special': [1.6, 'na'], 'effing-tt': [7.2, 'na'], 'bmv-e36peak': [4.4, 'turbo'],
   'olsbugs-rxlite': [2.4, 'na'],
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': [2, 'na'],
+  'fjord-mondayo': [2, 'na'],
+  'toyoter-emarrtoo': [1.6, 'na'],
+  'aerial-atomm': [2, 'na'],
+  'volvoh-fh460': [12.8, 'diesel'],
+  'volvoh-850t5r': [2.3, 'turbo'],
+  'pugoat-406est': [2, 'na'],
+  'darcia-loggan': [1.6, 'na'],
+  'nissun-jook': [1.6, 'na'],
+  'adl-enviro400': [6.7, 'diesel'],
 };
 
 // ENGINE: LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its engine well tuned: its power x the tuner's

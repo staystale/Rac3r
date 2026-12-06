@@ -178,6 +178,17 @@ const REAL_SIZE: Record<string, RealSize> = {
   'honder-beet': { len: 3.295, wid: 1.395, lf: 1.3, lr: 0.98, trackWidth: 1.21 },
   'dyehatsu-copenn': { len: 3.395, wid: 1.475, lf: 0.825, lr: 1.405, trackWidth: 1.295 },
   'suzooki-jimminy': { len: 3.665, wid: 1.6, lf: 1.08, lr: 1.17, trackWidth: 1.36 },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { len: 4.432, wid: 1.706, lf: 1.014, lr: 1.586, trackWidth: 1.435 },
+  'fjord-mondayo': { len: 4.481, wid: 1.749, lf: 1.055, lr: 1.65, trackWidth: 1.495 },
+  'toyoter-emarrtoo': { len: 3.925, wid: 1.665, lf: 1.322, lr: 0.998, trackWidth: 1.44 },
+  'aerial-atomm': { len: 3.41, wid: 1.89, lf: 1.36, lr: 0.985, trackWidth: 1.55 },
+  'volvoh-fh460': { len: 6.0, wid: 2.5, lf: 1.33, lr: 2.47, trackWidth: 2.05 },
+  'volvoh-850t5r': { len: 4.709, wid: 1.761, lf: 1.041, lr: 1.629, trackWidth: 1.495 },
+  'pugoat-406est': { len: 4.736, wid: 1.76, lf: 1.053, lr: 1.647, trackWidth: 1.49 },
+  'darcia-loggan': { len: 4.473, wid: 1.74, lf: 1.162, lr: 1.743, trackWidth: 1.468 },
+  'nissun-jook': { len: 4.135, wid: 1.765, lf: 0.961, lr: 1.569, trackWidth: 1.535 },
+  'adl-enviro400': { len: 10.5, wid: 2.55, lf: 3.596, lr: 2.204, trackWidth: 2.1 },
 };
 
 /**

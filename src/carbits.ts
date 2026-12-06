@@ -289,6 +289,21 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'honder-beet': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
   'dyehatsu-copenn': { doors: TWO_DOORS, mirrors: edgePaint(0.575) },
   'suzooki-jimminy': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { doors: FOUR_DOORS, mirrors: edgePaint(0.625) },
+  'fjord-mondayo': { doors: FOUR_DOORS, mirrors: { at: 0.62, rim: true, col: 'black' } },
+  'toyoter-emarrtoo': { doors: TWO_DOORS, mirrors: { at: 0.605, rim: true, col: 'black' } },
+  'aerial-atomm': { doors: [], bumper: 'none', mirrors: 'none' },
+  'volvoh-fh460': { doors: [[0.68, 0.86]], bumper: 'steel',
+    mirrors: { at: 0.87, col: 'black', big: true } },
+  'volvoh-850t5r': { doors: FOUR_DOORS, mirrors: edgePaint(0.62) },
+  'pugoat-406est': { doors: FOUR_DOORS, mirrors: edgePaint(0.63) },
+  'darcia-loggan': { doors: FOUR_DOORS, mirrors: { at: 0.64, rim: true, col: 'black' } },
+  'nissun-jook': { doors: FOUR_DOORS, mirrors: edgePaint(0.62) },
+  'adl-enviro400': { doors: [], corners: [{ at: [0.8, 0.9], shape: 'door' },
+    { at: [0.55, 0.8], shape: 'skirt' }, { at: [0.25, 0.5], shape: 'skirt' },
+    { at: [0.25, 0.5], shape: 'skirt' }], bumper: 'black', rearLid: [0.002, 0.03],
+    mirrors: { at: 0.9, col: 'black', big: true }, glass: 8 },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -304,7 +319,9 @@ const BOLTED_REAR_WINGS = new Set(['scanyah-trailer', 'porch-gt3r', 'bmv-m4gt3',
   'adumb-r2', 'pugoat-208r4', 'swiff-s1600',
   // car batch 4's (the RX cars' composite panels and flares; the folkrace cars' are steel)
   'ordi-s1rx', 'citrone-ds3rx', 'volvoh-c30rx', 'olsbugs-rxlite', 'citrone-c2s16', 'larder-kalina',
-  'fyat-puntos16']);
+  'fyat-puntos16',
+  // car batch 6's: the Atom's frame has no panels
+  'aerial-atomm']);
 
 /**
  * whether a car's rear wing is a welded quarter panel (not thrown: it crushes).
@@ -689,6 +706,35 @@ export const CAR_BITS: Record<string, CarBits> = {
   'suzooki-jimminy': { pipes: 1, pipesAt: 'right', front: 'bonnet',
     rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'long',
     radiator: 'front' },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'fjord-mondayo': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'toyoter-emarrtoo': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'mid', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'aerial-atomm': { pipes: 1, pipesAt: 'right', front: 'none', rear: 'none', engine: 'mid',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'volvoh-fh460': { pipes: 1, pipesAt: 'stack', front: 'bonnet', rear: 'none', engine: 'front',
+    cyl: 6, layout: 'inline', mount: 'long', radiator: 'front' },
+  'volvoh-850t5r': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 5, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'pugoat-406est': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'darcia-loggan': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'nissun-jook': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'adl-enviro400': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'rear',
+    cyl: 6, layout: 'inline', mount: 'trans', radiator: 'rear', glass: 5,
+    mirror: { from: 0.9, until: 0.97, px: [8, 4] } },
 };
 
 /**

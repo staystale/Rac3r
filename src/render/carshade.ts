@@ -120,6 +120,17 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'honder-jass': null, 'darcia-sandyro': null, 'kiya-seed': null, 'madza-free': null,
   'suzooki-capuchino': null, 'honder-beet': null, 'dyehatsu-copenn': null,
   'suzooki-jimminy': null,
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': null,
+  'fjord-mondayo': null,
+  'toyoter-emarrtoo': null,
+  'aerial-atomm': null,
+  'volvoh-fh460': null,
+  'volvoh-850t5r': null,
+  'pugoat-406est': null,
+  'darcia-loggan': null,
+  'nissun-jook': null,
+  'adl-enviro400': null,
 };
 
 /** The sprite's pixels and what the step reads of them. */

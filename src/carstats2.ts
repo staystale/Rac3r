@@ -84,7 +84,28 @@ const BATCH_ROWS: Record<string, CarStat> = {
   "dyehatsu-copenn": { "topKph": 166, "zeroTo100": 12.5, "brake100": 46.3,
     "gripG": 0.94, "massKg": 830, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
   "suzooki-jimminy": { "topKph": 137, "zeroTo100": 14.5, "brake100": 46.8,
-    "gripG": 0.88, "massKg": 1060, "drive": "4WD", "aids": { "abs": true, "tcs": false } }
+    "gripG": 0.88, "massKg": 1060, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
+  // CAR BATCH 6 (measured alone: tools/carstats.mjs <id> with its switch, e.g. CAVALEER=1)
+  "vaxhaul-cavaleer": { "topKph": 218, "zeroTo100": 8.4, "brake100": 47.6,
+    "gripG": 0.96, "massKg": 1215, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "fjord-mondayo": { "topKph": 203, "zeroTo100": 9.5, "brake100": 47.3,
+    "gripG": 0.95, "massKg": 1277, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "toyoter-emarrtoo": { "topKph": 204, "zeroTo100": 8.9, "brake100": 49.9,
+    "gripG": 0.94, "massKg": 1003, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "aerial-atomm": { "topKph": 248, "zeroTo100": 3.8, "brake100": 43.9,
+    "gripG": 1.24, "massKg": 520, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "volvoh-fh460": { "topKph": 90, "zeroTo100": null, "brake100": 53.9,
+    "gripG": 0.81, "massKg": 8170, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
+  "volvoh-850t5r": { "topKph": 241, "zeroTo100": 6.7, "brake100": 43,
+    "gripG": 1.01, "massKg": 1451, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "pugoat-406est": { "topKph": 194, "zeroTo100": 10.3, "brake100": 45.3,
+    "gripG": 0.94, "massKg": 1420, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "darcia-loggan": { "topKph": 157, "zeroTo100": 13.5, "brake100": 46.7,
+    "gripG": 0.91, "massKg": 1165, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "nissun-jook": { "topKph": 178, "zeroTo100": 10.9, "brake100": 45.6,
+    "gripG": 0.98, "massKg": 1213, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  "adl-enviro400": { "topKph": 100, "zeroTo100": null, "brake100": 54.7,
+    "gripG": 0.72, "massKg": 11000, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
 };
 
 // The road versions' numbers, each measured as its road version

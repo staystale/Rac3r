@@ -93,4 +93,124 @@ export const TEST_LIST: TestEntry[] = [
 
 
 
+  {
+    id: 'cavaleer',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Vaxhaul Cavaleer GSi (Vauxhall Cavalier Mk3 2.0 16v, 150 PS)',
+    where: 'Test link + &cavaleer=1: pick it in the garage ('
+      + 'Saloon 2.0 L (with the Escourt RS2000)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'mondayo',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Fjord Mondayo 2.0 (Ford Mondeo Mk1 Zetec, 136 PS)',
+    where: 'Test link + &mondayo=1: pick it in the garage ('
+      + 'Saloon 2.0 L (with the Escourt RS2000)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'emarrtoo',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Toyoter Em-Arr-Too 1.6 (Toyota MR2 Mk1, mid-engined, 122 PS)',
+    where: 'Test link + &emarrtoo=1: pick it in the garage ('
+      + 'Sports 1.5-1.6 L (with the MX-5 and AE86)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'atomm',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Aerial Atomm 3 (Ariel Atom 3, 245 PS, 550 kg, bare frame)',
+    where: 'Test link + &atomm=1: pick it in the garage ('
+      + 'Lightweight (with the Seven)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'fh460',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Volvoh FH 460 (Volvo FH 4x2 tractor, limited 90 km/h)',
+    where: 'Test link + &fh460=1: pick it in the garage ('
+      + 'Truck (with the Scanyah)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'v850',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Volvoh 850 T-5 Arr Estate (Volvo 850 T-5R, 240 PS turbo five)',
+    where: 'Test link + &v850=1: pick it in the garage ('
+      + 'Estate over 2.0 L (with the V70 Arr)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'p406',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Pugoat 406 Estate 2.0 (Peugeot 406 Break, 135 PS)',
+    where: 'Test link + &p406=1: pick it in the garage ('
+      + 'Estate 2.0 L (with the A4 Avant)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'loggan',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Darcia Loggan MCV 1.6 (Dacia Logan MCV, 85 PS)',
+    where: 'Test link + &loggan=1: pick it in the garage ('
+      + 'Estate 1.5-1.6 L (with the Octayevia)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'jook',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Nissun Jook 1.6 (Nissan Juke, 117 PS; in the traffic at its UK share)',
+    where: 'Test link + &jook=1: pick it in the garage ('
+      + 'SUV 1.5-1.6 L (with the Cashcow and Sportsage)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'envyro',
+    added: '2026-12-06',
+    name: 'New road car: ' +
+      'Alexandar Dennys Envyro 400 (Alexander Dennis Enviro400 double-decker; in the traffic)',
+    where: 'Test link + &envyro=1: pick it in the garage ('
+      + 'Bus (with the Routemonster and Skool Bus)); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
 ];

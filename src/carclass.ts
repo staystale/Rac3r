@@ -14,6 +14,7 @@
 import { classOf, type RosterRow } from './cars.ts';
 import { rallyLevels, stockLevels, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
+import { FIX } from './core/fixes.ts';
 
 /** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars; with
  * its BUILDS too - the road versions that join it at their rally levels. */
@@ -25,6 +26,14 @@ const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_
   B20 = '2.0 L', OVER_20 = 'over 2.0 L', SPORT = ' Sport',
   // the city tier: the old minimal cars (2CV, 126, Trabant) far slower than the modern 1.0-1.2s
   CITY = ' City';
+
+/**
+ * A car under test in its class only while its switch is on (car batch 6: newcars7.ts).
+ * @param isOn the car's switch
+ * @param carId the car's roster id
+ * @returns the car's id in a list, or none
+ */
+const whileOn = (isOn: boolean, carId: string): string[] => (isOn ? [carId] : []);
 
 /** Every class, in the order the garage lists them; each roster car in exactly one (a class with
  * no car - all moved out as road versions - left out). */
@@ -47,29 +56,39 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['hatch-fwd', 'cleo-rs200', 'sierrah-cossie'] },
   { family: 'road', type: 'Hatch', band: OVER_20,
     cars: ['focust-st', 'hatch-rwd', 'civvic-fk8'] },
-  { family: 'road', type: 'Saloon', band: B20, cars: ['escourt-rs2000'] },
+  { family: 'road', type: 'Saloon', band: B20,
+    cars: ['escourt-rs2000', ...whileOn(FIX.cavaleer, 'vaxhaul-cavaleer'),
+      ...whileOn(FIX.mondayo, 'fjord-mondayo')] },
   { family: 'road', type: 'Saloon', band: OVER_20, cars: ['saloon-rwd'] },
   { family: 'road', type: 'Saloon', band: OVER_20 + SPORT,
     cars: ['wrz-awd', 'lanced-evo6', 'tesla-m3'] },
-  { family: 'road', type: 'Estate', band: B15_16, cars: ['octayevia-mk3'] },
-  { family: 'road', type: 'Estate', band: B20, cars: ['ordi-a4'] },
-  { family: 'road', type: 'Estate', band: OVER_20, cars: ['estate-4x4'] },
+  { family: 'road', type: 'Estate', band: B15_16,
+    cars: ['octayevia-mk3', ...whileOn(FIX.loggan, 'darcia-loggan')] },
+  { family: 'road', type: 'Estate', band: B20,
+    cars: ['ordi-a4', ...whileOn(FIX.p406, 'pugoat-406est')] },
+  { family: 'road', type: 'Estate', band: OVER_20,
+    cars: ['estate-4x4', ...whileOn(FIX.v850, 'volvoh-850t5r')] },
   // the kei roadsters (car batch 5)
   { family: 'road', type: 'Sports', band: UP_TO_12,
     cars: ['suzooki-capuchino', 'honder-beet',
       'dyehatsu-copenn'] },
-  { family: 'road', type: 'Sports', band: B15_16, cars: ['mxfiver-na', 'truenoh-ae86'] },
+  { family: 'road', type: 'Sports', band: B15_16,
+    cars: ['mxfiver-na', 'truenoh-ae86', ...whileOn(FIX.emarrtoo, 'toyoter-emarrtoo')] },
   { family: 'road', type: 'Sports', band: B20, cars: ['silica-st205'] },
   { family: 'road', type: 'Sports', band: OVER_20, cars: ['em3-e46'] },
-  { family: 'road', type: 'Lightweight', band: '', cars: ['seven-420r'] },
+  { family: 'road', type: 'Lightweight', band: '',
+    cars: ['seven-420r', ...whileOn(FIX.atomm, 'aerial-atomm')] },
   { family: 'road', type: 'Supercar', band: '', cars: ['lambo-awd'] },
   { family: 'road', type: 'Muscle', band: '', cars: ['muscle-rwd'] },
-  { family: 'road', type: 'SUV', band: B15_16, cars: ['cashcow-j11', 'sportsage-ql'] },
+  { family: 'road', type: 'SUV', band: B15_16,
+    cars: ['cashcow-j11', 'sportsage-ql', ...whileOn(FIX.jook, 'nissun-jook')] },
   { family: 'road', type: 'SUV', band: OVER_20, cars: ['strange-l322'] },
   { family: 'road', type: 'Van', band: '',
     cars: ['transfit-custom', 'transfit-van', 'transfit-swb', 'transfit-lwb', 'sprintah-w906'] },
-  { family: 'road', type: 'Bus', band: '', cars: ['routemonster', 'skool-bus'] },
-  { family: 'road', type: 'Truck', band: '', cars: ['scanyah-r450'] },
+  { family: 'road', type: 'Bus', band: '',
+    cars: ['routemonster', 'skool-bus', ...whileOn(FIX.envyro, 'adl-enviro400')] },
+  { family: 'road', type: 'Truck', band: '',
+    cars: ['scanyah-r450', ...whileOn(FIX.fh460, 'volvoh-fh460')] },
   { family: 'rally', type: 'Rally', band: UP_TO_12,
     cars: ['mikra-r1', 'sixcento-kit',
       'sharade-gtti'] },

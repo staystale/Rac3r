@@ -71,6 +71,17 @@ const SIDE_AIR: Record<string, number> = {
   'citrone-2cv': 0.5, 'fyat-126': 0.45, 'trabunt-601': 0.5, 'fjord-kar': 0.5,
   'honder-jass': 0.55, 'darcia-sandyro': 0.55, 'kiya-seed': 0.55, 'madza-free': 0.55,
   'suzooki-capuchino': 0.4, 'honder-beet': 0.4, 'dyehatsu-copenn': 0.4, 'suzooki-jimminy': 0.6,
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': 0.6,
+  'fjord-mondayo': 0.6,
+  'toyoter-emarrtoo': 0.45,
+  'aerial-atomm': 0.25,
+  'volvoh-fh460': 1,
+  'volvoh-850t5r': 0.7,
+  'pugoat-406est': 0.7,
+  'darcia-loggan': 0.7,
+  'nissun-jook': 0.65,
+  'adl-enviro400': 1,
 };
 
 interface WakeCar {
