@@ -4,7 +4,30 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (12-06 midday)
+## Where we are (12-06 evening)
+
+- Served foreman/round300 (8faad079), pushed; main not yet moved. Owner link: plain / (NO switches
+  left under test). Listening page /_listen/ shows only what waits (now: nothing pending).
+- PASSED + DEFAULT 12-06 (all in TODO-DONE): crash sounds (option A tiers, tyre thud from the
+  object, 0.15 s tail fade, CRASH_MASTER 0.8), car part sounds, bits after heavy crashes (a), crash
+  layers by material (crashmaterials.ts: rail = scrape slice, car-2, wood-2, pole-2/4, smash-3/1,
+  glass-2, roll-1; concrete/plastic silent), tyre and liquid sounds (player ONLY - other cars only
+  engines + crashes/impacts), rim/stub-axle sounds (set 1, player only), crowd and wind (V2, W3),
+  the distance law (audiodistance.ts gainAt), other cars' engines (6 voices, 65 m, Doppler),
+  siren (gain 0.6), menu-race sound at 0.5 + sounds prefetched before the first tap, rain loads
+  first, sound after leaving the page (wakeAudio), even wheels (half-pixel), torn-off corners
+  (thrown parts not drawn, rail bend 40 deg), snow edge (one band, shade by contrast), bare-tree
+  shadows. Blow-off -6 dB with fades, pops and squeal -2 dB.
+- Running: G2 sound polish pass (part 2 click fixes merged, soundclicks in verify; part 1 level
+  table and part 3 ducking ?duck=1 to come, proposals only); J car batch 7 (Dakar/off-road road
+  cars, newcars9.ts, switches); H the Dakar level (docs/specs/dakar.md then ?dakar=1). I idle.
+- Infra: PC jobs via C:/Users/Admin/Desktop/G/pc-run.sh NAME BRANCH "cmd" (two slots, own ports
+  8191/8192); laptop browser slots via browser-slot.sh NAME [timing] (slot 2 non-timing only).
+  startServer refuses a port already serving. Workers must use their own worktrees only.
+- Owner's work order for idle time: levels (Dakar, WRC stages, SST) on one worker and cars
+  (batches 7-9) on another, in parallel.
+
+## Where we were (12-06 midday)
 
 - Served foreman/round300 (4eb34f46), pushed; main not yet moved (renderhash differs BY DESIGN on the
   passes: no drip puffs, crash spills, car batch 6 in traffic/grids - simhash/worldhash SAME where
