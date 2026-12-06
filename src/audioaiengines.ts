@@ -144,7 +144,17 @@ function dopplerOf(voice: Voice, car: EngineCar, listener: EngineFrame['listener
   // m/s: the source's speed toward you, your speed toward it
   const towardYou = car.vx * voice.unitX + car.vy * voice.unitY;
   const youToward = -(listener.vx * voice.unitX + listener.vy * voice.unitY);
-  const factor = (SOUND_MS + youToward) / (SOUND_MS - towardYou);
+  return dopplerFactor(towardYou, youToward);
+}
+
+/**
+ * The pitch factor of a moving source for a moving listener, clamped.
+ * @param sourceTowardMs the source's speed toward the listener, m/s (negative: away)
+ * @param listenerTowardMs the listener's speed toward the source, m/s
+ * @returns (c + listener) / (c - source), DOPPLER_MIN..DOPPLER_MAX
+ */
+export function dopplerFactor(sourceTowardMs: number, listenerTowardMs: number): number {
+  const factor = (SOUND_MS + listenerTowardMs) / (SOUND_MS - sourceTowardMs);
   return Math.max(DOPPLER_MIN, Math.min(DOPPLER_MAX, Number.isFinite(factor) ? factor : 1));
 }
 
