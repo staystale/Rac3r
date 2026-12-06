@@ -1,13 +1,12 @@
-// oneshots.mjs - the ONE-SHOTS and the TURBO loop of tools/soundbake.mjs, ROUND 2 (owner: "the pops
+// oneshots.mjs - the generated ONE-SHOTS (the pops) of tools/soundbake.mjs, ROUND 2 (owner: "the pops
 // should be like poof, like bangs and actual pops; the gear changes like chains or mechanical
 // clunking, like a reload sound, not just a click"). Each sound is LAYERED:
 //   POPS    a low BANG body (low-passed noise + a downward thump 120 -> 50 Hz), a "poof" of air
 //           (band-passed noise), a little crackle tail; warmly saturated; sets of 1-4 pops
 //   GEAR    (now a real recording, see soundbake.mjs; the generated grind was removed)
-//   BLOW-OFF a soft breathy "pssh" (three noise bands, the highest dying first), no tone
-//   TURBO   a narrow band of filtered noise, a "whoosh-whistle" (pitched by playbackRate)
-import { SAMPLE_RATE, seededRandom, biquad, biquadCoefs, circular, addScaled, noise, rms,
-  softLimit, saturateWarm } from './dsp.mjs';
+//   BLOW-OFF, TURBO (now real recordings, see soundbake.mjs; the generated ones were removed)
+import { SAMPLE_RATE, seededRandom, biquad, biquadCoefs, noise, softLimit,
+  saturateWarm } from './dsp.mjs';
 
 const toSamples = (secs) => Math.round(secs * SAMPLE_RATE);
 
@@ -131,33 +130,4 @@ export function popSet(variant) {
   const out = biquad(biquad(sig, biquadCoefs('lp', 2200, 0.7)), biquadCoefs('hp', 45, 0.7));
   const used = out.slice(0, toSamples(0.25 + 0.2 * variant + 0.45));
   return finish(used, 0.62);
-}
-
-/**
- * The blow-off: a soft breathy "pssh" of noise in three bands, the brightest dying first.
- * @param {number} variant 0..3
- * @returns {Float64Array} the sound
- */
-export function blowOff(variant) {
-  const rand = seededRandom('blow2-' + variant);
-  const sig = new Float64Array(toSamples([0.32, 0.4, 0.46, 0.5][variant]));
-  const bands = [[600, 1200, 0.2, 1], [1200, 2000, 0.13, 0.8], [2000, 3000, 0.07, 0.5]];
-  for (const [low, high, decayS, amp] of bands) {
-    addBurst(sig, 0, { low, high, attackS: 0.015, decayS: decayS * (0.8 + 0.15 * variant), amp }, rand);
-  }
-  return finish(biquad(sig, biquadCoefs('lp', 3000, 0.7)), 0.5);
-}
-
-/**
- * The turbo "whoosh-whistle": a narrow band of noise (Q about 5) at 1 kHz in a seamless loop; the
- * game's playbackRate lifts it to about 2 kHz at full boost. No tone, no harmonics.
- * @returns {{samples: Float64Array, freq: number}} the loop, its centre
- */
-export function turboWhoosh() {
-  const rand = seededRandom('turbo2');
-  const length = toSamples(0.4);
-  const raw = circular(noise(length, rand), (src) => biquad(biquad(src,
-    biquadCoefs('bp', 1000, 5)), biquadCoefs('bp', 1000, 5)));
-  const out = Float64Array.from(raw, (val) => val * 0.14 / Math.max(1e-9, rms(raw)));
-  return { samples: out, freq: 1000 };
 }

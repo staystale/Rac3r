@@ -3,9 +3,9 @@
 // today's sound. Loads a family's sounds once, on first use (the live voice plays until they are
 // there), follows rpm / throttle / boost / gear from the car, and plays the one-shots from what
 // the sim already computes (gear change, a lift with boost, the backfires enginesmoke.ts counts).
-import { createSampleVoice, loadBank, newTriggers, stepTriggers,
+import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
-import type { SampleBank, SampleVoice, SoundManifest, TriggerState } from './audiosamples.ts';
+import type { SampleBank, SampleVoice, TriggerState } from './audiosamples.ts';
 import { familyOfCar, litresOfCar, variantFor } from './enginefamily.ts';
 import { stockLevels } from './carlevels.ts';
 import type { FamilyId } from './enginefamily.ts';
@@ -62,11 +62,7 @@ function bankOf(ctx: AudioContext, family: FamilyId, variant: string): SampleBan
   if (held && held !== 'loading' && held !== 'failed') return held;
   if (held) return null;
   banks.set(key, 'loading');
-  const getManifest = async (): Promise<SoundManifest> => {
-    const res = await fetch(SOUND_BASE + 'manifest.json');
-    return await res.json() as SoundManifest;
-  };
-  getManifest()
+  fetchManifest(SOUND_BASE)
     .then((man) => loadBank(ctx, man, family, variant, SOUND_BASE))
     .then((bank) => { banks.set(key, bank); })
     .catch(() => { banks.set(key, 'failed'); });
@@ -136,4 +132,22 @@ export function newSoundDebug(): NewSoundDebug | null {
     sources: session.voice.sources(), whooshes: session.voice.whooshes(),
     shots: { ...session.triggers.counts }, rates: session.voice.rates(),
     points: bank && typeof bank === 'object' ? bank.points : [] };
+}
+
+let sirenLoop: AudioBuffer | 'loading' | 'failed' | null = null;
+
+/**
+ * The police siren's baked loop (?newsound): loaded on first ask.
+ * @param ctx the audio context
+ * @returns the loop, or null while it loads (or if it failed: the siren then stays generated)
+ */
+export function sirenLoopOf(ctx: AudioContext): AudioBuffer | 'failed' | null {
+  if (sirenLoop === 'loading') return null;
+  if (sirenLoop) return sirenLoop;
+  sirenLoop = 'loading';
+  fetchManifest(SOUND_BASE)
+    .then((man) => grabSound(ctx, SOUND_BASE, man.siren.file))
+    .then((buffer) => { sirenLoop = buffer; })
+    .catch(() => { sirenLoop = 'failed'; });
+  return null;
 }

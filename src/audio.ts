@@ -4,7 +4,7 @@
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { FIX } from './core/fixes.ts';
-import { updateNewSound, newSoundDebug } from './audionew.ts';
+import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
 import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
   registerSoundApi } from './audiogroups.ts';
 import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
@@ -491,7 +491,11 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
     let isAnyOn = false;
     for (const spot of spots) isAnyOn ||= spot.isOn;
     if (!isAnyOn) return;
-    state.sirens = buildSirens(ctx, state.groups ? state.groups.world : masterGain);
+    // ?newsound: the baked recording's loop (a moment of silence while it loads)
+    const loop = FIX.newsound ? sirenLoopOf(ctx) : null;
+    if (FIX.newsound && !loop) return;
+    state.sirens = buildSirens(ctx, state.groups ? state.groups.world : masterGain, undefined,
+      loop === 'failed' ? null : loop);
   }
   updateSirenVoices(state.sirens, spots, ctx.currentTime);
 }

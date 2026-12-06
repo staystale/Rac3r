@@ -5,8 +5,9 @@
 // on the phone. Its own audio context, started by the first tap (a phone starts audio only from
 // one). It also renders the listening demos (tools/soundemo.mjs) through the SAME voice code in
 // an OfflineAudioContext: window.__soundDemo.
-import { createSampleVoice, loadBank, newTriggers, stepTriggers,
+import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
+import { buildSirens, updateSirenVoices } from './audiosiren.ts';
 import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { variantFor } from './enginefamily.ts';
@@ -28,14 +29,6 @@ interface Page {
   throttle: number; boost: number; hasTurbo: boolean; gear: number; sweepAt: number;
   triggers: ReturnType<typeof newTriggers>; backfires: number; status: HTMLElement;
   slider: HTMLInputElement; rpmText: HTMLElement;
-}
-
-/**
- * Loads the manifest of the baked sounds.
- * @returns the manifest
- */
-async function fetchManifest(): Promise<SoundManifest> {
-  return await (await fetch(SOUND_BASE + 'manifest.json')).json() as SoundManifest;
 }
 
 /**
@@ -81,7 +74,7 @@ export function demoDrive(time: number, idle: number, redline: number): { rpm: n
  * @returns the mono samples at 22050 Hz
  */
 async function renderDemo(famId: string, varId: string, kind: string): Promise<number[]> {
-  const manifest = await fetchManifest(), rate = manifest.sampleRate;
+  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate;
   // ('turbo': the same drive stretched 1.6 times, so the pull lasts and the whoosh builds)
   const stretch = kind === 'turbo' ? 1.6 : 1;
   const seconds = kind === 'shots' ? 14 : 10.5 * stretch;
@@ -114,6 +107,30 @@ async function renderDemo(famId: string, varId: string, kind: string): Promise<n
       stepTriggers(triggers, voice, input, isEngineOnly ? 0 : car.backfires, time,
         famId !== 'diesel');
     }
+  }
+  const done = await ctx.startRendering();
+  return Array.from(done.getChannelData(0));
+}
+
+// the demo police car's speed past the listener, m/s, and the lane's offset, m
+const SIREN_PASS_MPS = 40, SIREN_PASS_LANE_M = 8;
+
+/**
+ * Renders the game's siren voice (audiosiren.ts) for one police car approaching, passing and
+ * leaving, offline.
+ * @param isRecording true: the baked recording's loop (?newsound); false: the generated siren
+ * @returns the mono samples at 22050 Hz, 14 s
+ */
+async function renderSirenPass(isRecording: boolean): Promise<number[]> {
+  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate, seconds = 14;
+  const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
+  const loop = isRecording ? await grabSound(ctx, SOUND_BASE, manifest.siren.file) : null;
+  const voices = buildSirens(ctx, ctx.destination, undefined, loop);
+  const spots = [{ isOn: true, dx: 0, dy: 0 }, { isOn: false, dx: 0, dy: 0 }];
+  for (let time = 0; time < seconds; time += 1 / 60) {
+    spots[0].dx = (time - seconds / 2) * SIREN_PASS_MPS;
+    spots[0].dy = SIREN_PASS_LANE_M;
+    updateSirenVoices(voices, spots, time);
   }
   const done = await ctx.startRendering();
   return Array.from(done.getChannelData(0));
@@ -154,7 +171,7 @@ function playing(page: Page): string {
 async function pickSounds(page: Page): Promise<void> {
   if (!page.ctx) {
     page.ctx = new AudioContext();
-    page.manifest = await fetchManifest();
+    page.manifest = await fetchManifest(SOUND_BASE);
   }
   if (page.ctx.state === 'suspended') await page.ctx.resume();
   if (!page.manifest) return;
@@ -312,4 +329,5 @@ export function mountSoundTest(): void {
   // (the tools read it)
   (window as unknown as { __soundPage: Page }).__soundPage = page;
   (window as unknown as { __soundDemo: typeof renderDemo }).__soundDemo = renderDemo;
+  (window as unknown as { __sirenDemo: typeof renderSirenPass }).__sirenDemo = renderSirenPass;
 }
