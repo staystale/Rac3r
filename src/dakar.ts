@@ -16,12 +16,15 @@ import { solidsFromProps } from './world/barriers.ts';
 import { SURFACES } from './world/surfaces.ts';
 import { prepBumps } from './world/terrain.ts';
 import { onTrack, querySubtrack } from './world/tyrewall.ts';
-import type { Bump, Cone, Level, Point, Prop, Zone } from './world/types.ts';
-import type { DakarGate, DakarLandmark } from './world/dakartypes.ts';
+import type { Cone, Level, Point, Prop } from './world/types.ts';
+import { STEP_M, Taken, beside } from './dakarlib.ts';
+import type { Build, RoutePt } from './dakarlib.ts';
+import { layTerrain } from './dakarterrain.ts';
+import type { DakarGate } from './world/dakartypes.ts';
 
 // ---- the numbers (ASSUMED where the owner has not said: docs/specs/dakar.md) ----
-/** m: the route's point spacing, and the lookup reach round the route (the ground, the order). */
-const STEP_M = 6, REACH_M = 100;
+/** m: the lookup reach round the route (the ground, the order). */
+const REACH_M = 100;
 /** m: the route's width (the engine's, never drawn) and the run-up and the stop zone. */
 const ROUTE_W = 12, RUNUP_M = 60, STOP_M = 80;
 /** m: a stage's length range (3-6 minutes at 55-80 km/h in dirt and sand), by seed. */
@@ -46,9 +49,6 @@ export const DAKAR_STAGES = [
   { id: 'dakar-2', name: 'Pairs-Dakkar 2: Wadi Wobble', seed: 2207, hour: 10 },
   { id: 'dakar-3', name: 'Pairs-Dakkar 3: Dune Dither', seed: 3313, hour: 16.5 },
 ];
-
-/** One point of the route: where, the way it runs, the distance along it. */
-interface RoutePt { x: number; y: number; h: number; s: number }
 
 /**
  * The route: a smooth heading walk, curvature easing between targets, kept within WANDER_RAD of
@@ -75,50 +75,6 @@ function layRoute(rand: () => number, lengthM: number): RoutePt[] {
     y += Math.sin(heading) * STEP_M;
   }
   return pts;
-}
-
-/**
- * A spot beside the route.
- * @param route the route
- * @param dist m along it
- * @param off m to its left (negative: right)
- * @returns the spot and the route's heading there
- */
-function beside(route: RoutePt[], dist: number, off: number) {
-  const point = route[Math.max(0, Math.min(route.length - 1, Math.round(dist / STEP_M)))];
-  return { x: point.x - Math.sin(point.h) * off, y: point.y + Math.cos(point.h) * off, h: point.h };
-}
-
-/** Where things have been put, so nothing lands on another (a hash of 20 m cells). */
-class Taken {
-  private cells = new Map<number, { x: number; y: number; radius: number }[]>();
-  /**
-   * Whether a spot is free of what was put, then puts it.
-   * @param x m
-   * @param y m
-   * @param radius m the thing takes
-   * @returns true when put
-   */
-  put(x: number, y: number, radius: number): boolean {
-    const cellX = Math.floor(x / 20), cellY = Math.floor(y / 20);
-    for (let gridX = cellX - 2; gridX <= cellX + 2; gridX++) {
-      for (let gridY = cellY - 2; gridY <= cellY + 2; gridY++) {
-        for (const other of this.cells.get(gridX * 100003 + gridY) || []) {
-          if (Math.hypot(other.x - x, other.y - y) < other.radius + radius) return false;
-        }
-      }
-    }
-    const key = cellX * 100003 + cellY;
-    if (!this.cells.has(key)) this.cells.set(key, []);
-    this.cells.get(key)!.push({ x, y, radius });
-    return true;
-  }
-}
-
-/** What the generator builds as it goes. */
-interface Build {
-  rand: () => number; route: RoutePt[]; taken: Taken; props: Prop[]; cones: Cone[]; zones: Zone[];
-  bumps: Bump[]; landmarks: DakarLandmark[]; lengthM: number;
 }
 
 /**
@@ -344,12 +300,13 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
   const rand = lcg((seed >>> 0) || 1);
   const lengthM = LENGTH_MIN_M + rand() * LENGTH_SPAN_M, route = layRoute(rand, lengthM);
   const build: Build = { rand, route, taken: new Taken(), props: [], cones: [], zones: [],
-    bumps: [], landmarks: [], lengthM };
+    bumps: [], landmarks: [], lengthM, covers: [], patches: [] };
   const gates = layGates(build);
   layDunes(build);
   layLandmarks(build);
   layScatter(build);
   layCamps(build);
+  layTerrain(build);
   const road = route.map((point): Point => [point.x, point.y]), count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], STOP_M);
   const runUp = straightOn(road[0], road[1], RUNUP_M).reverse();
@@ -371,7 +328,8 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
     id, name, base: SURFACES.dirt, subtrack: sub, bounds, hour,
     floor: Math.ceil(Math.max(-bounds.x0, bounds.x1, -bounds.y0, bounds.y1)),
     camber: { maxDeg: 0, refR: 60, crown: 0, edge: 5, sections: [] },
-    zones: build.zones, bumps: prepBumps(build.bumps), covers: [], seams: false,
+    zones: build.zones, bumps: prepBumps(build.bumps), covers: build.covers,
+    patches: build.patches, seams: false,
     paint: [line(road[0][0], road[0][1], route[0].h),
       line(road[count - 1][0], road[count - 1][1], route[count - 1].h)],
     boards: [], cones: build.cones, props, solids: solidsFromProps(props), barriers: [], lanes: [],
