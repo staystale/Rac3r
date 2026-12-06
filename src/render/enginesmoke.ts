@@ -13,6 +13,7 @@ import { WEATHER } from '../world/weather.ts';
 import { isRadiatorExposed, radiatorAt, sumpAt } from '../physics/leakplaces.ts';
 import { OIL_LOOK, WATER_LOOK } from './coverlooks.ts';
 import { hasLook } from '../upgradelooks.ts';
+import { stockLevels } from '../carlevels.ts';
 
 /** A puff's look, as render/particles.ts emitPuff takes it (size / lift m, life s). */
 interface PuffLook { rgb: string; size: number; lift: number; life: number; grow: number }
@@ -33,6 +34,7 @@ export interface SmokeCar {
   _drDebt?: number; _doDebt?: number;
   _exDebt?: number; _stDebt?: number; _esDebt?: number; _exThr?: number; _popGear?: number;
   _wasSeized?: boolean; _seizeAge?: number;
+  levels?: { engine?: number } | null;   // its upgrade levels (none on a fixed-spec car)
 }
 
 // EXHAUST SPOTS by car kind: along the car (share of its length from the centre, + forward) and
@@ -175,6 +177,8 @@ const POP_SMOKE = { rgb: '24,24,30', size: 0.22, lift: 0.6, life: 1.0, grow: 0.7
 const FADE_POPS = 3, LIFT_FROM = 0.4, LIFT_REVS = 0.85, LIFT_POP = 0.35;
 // DRIVETRAIN's bigger pops (level 9+): a lift at revs pops this share of the time
 const BIG_LIFT_POP = 0.8;
+// ?upgradepops (owner 12-06): the lift-off backfire needs an ENGINE level of this or more
+const POPS_FROM_ENGINE = 8;
 // steam from a cracked radiator: puffs a second for a leak, white, over STEAM_FROM_C
 const STEAM_BASE = 6, STEAM_PER_LEAK = 400, STEAM_FROM_C = 60;
 const STEAM = { rgb: '246,248,252', size: 0.18, lift: 1.4, life: 0.7, grow: 0.6 };
@@ -272,6 +276,18 @@ function emitExhaust(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
 }
 
 /**
+ * Whether the car may pop on a lift-off: always, or with ?upgradepops only on ENGINE level 8+
+ * (the level as the sound reads it: its own levels, else its stock level; none = none).
+ * @param car the car
+ * @returns true when it may
+ */
+function canLiftPop(car: SmokeCar): boolean {
+  if (!FIX.upgradepops) return true;
+  const level = car.levels?.engine ?? stockLevels(car.spec.id ?? '')?.engine ?? 0;
+  return level >= POPS_FROM_ENGINE;
+}
+
+/**
  * The backfires of this frame: the seizing moment, the heat's power cuts, a lift-off at revs.
  * @param puffAt the particle layer's emitter
  * @param car the car
@@ -285,6 +301,7 @@ function emitBackfires(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
   if (lost > 0 && fxRandom() < FADE_POPS * lost * wallDt) backfire(puffAt, car);
   const revs = (car.rpm || 0) / (car.spec.redline || 1);
   const liftPop = hasLook(car.spec, ',bigpops,') ? BIG_LIFT_POP : LIFT_POP;
+  if (!canLiftPop(car)) return;
   if (lastThrottle >= LIFT_FROM && throttle < 0.05 && revs >= LIFT_REVS
       && fxRandom() < liftPop) backfire(puffAt, car);
 }
