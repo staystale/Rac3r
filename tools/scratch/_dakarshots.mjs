@@ -39,6 +39,40 @@ try {
       await page.waitForTimeout(1200);
       await page.screenshot({ path: `${OUT}/${STAGE}-${name}-${width}x${height}.png` });
     }
+    // the pause menu's MAP page, and the whole stage from above (the route, gates and landmarks
+    // drawn by the tool, for the eye: the game shows none of it)
+    await page.keyboard.press('p');
+    await page.waitForTimeout(600);
+    const mapButton = page.locator('button', { hasText: 'MAP' });
+    console.log(width + 'x' + height, 'MAP button', await mapButton.count());
+    if (await mapButton.count()) {
+      await mapButton.first().click();
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${OUT}/${STAGE}-map-${width}x${height}.png` });
+    }
+    if (width === 844) {
+      const url = await page.evaluate(() => {
+        const level = window.__game.level, data = level.dakar, sub = level.subtrack;
+        const canvas = document.createElement('canvas');
+        canvas.width = 900; canvas.height = 700;
+        const ctx = canvas.getContext('2d'), b = data.bounds;
+        const scale = Math.min(880 / (b.x1 - b.x0), 680 / (b.y1 - b.y0));
+        const px = (x) => 10 + (x - b.x0) * scale, py = (y) => 10 + (y - b.y0) * scale;
+        ctx.fillStyle = '#9a7a52'; ctx.fillRect(0, 0, 900, 700);
+        for (const zone of level.zones) { ctx.fillStyle = '#e7d3a0'; ctx.fillRect(px(zone.x - zone.w / 2), py(zone.y - zone.h / 2), zone.w * scale, zone.h * scale); }
+        ctx.strokeStyle = '#222'; ctx.lineWidth = 1; ctx.beginPath();
+        sub.pts.forEach((pt, i) => { if (i < sub.pts.length - 12) (i ? ctx.lineTo : ctx.moveTo).call(ctx, px(pt.x), py(pt.y)); });
+        ctx.stroke();
+        for (const gate of data.gates) { ctx.strokeStyle = '#e0701c'; ctx.lineWidth = 2; ctx.beginPath();
+          ctx.moveTo(px(gate.x + Math.sin(gate.heading) * gate.half), py(gate.y - Math.cos(gate.heading) * gate.half));
+          ctx.lineTo(px(gate.x - Math.sin(gate.heading) * gate.half), py(gate.y + Math.cos(gate.heading) * gate.half)); ctx.stroke(); }
+        for (const mark of data.landmarks) { ctx.fillStyle = { village: '#a33', well: '#33a', camp: '#0a0', finish: '#000', rocks: '#555' }[mark.kind] || '#664'; ctx.fillRect(px(mark.x) - 3, py(mark.y) - 3, 6, 6); }
+        for (const prop of level.props) if (prop.kind === 'rock') { ctx.fillStyle = '#633'; ctx.fillRect(px(prop.x), py(prop.y), 2, 2); }
+        return canvas.toDataURL('image/png');
+      });
+      const { writeFileSync } = await import('node:fs');
+      writeFileSync(`${OUT}/${STAGE}-overview.png`, Buffer.from(url.split(',')[1], 'base64'));
+    }
     if (errs.length) console.log('PAGE ERRORS', errs.slice(0, 5).join(' | '));
     await ctx.close();
   }
