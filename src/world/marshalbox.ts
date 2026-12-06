@@ -4,6 +4,7 @@
 // to bounce off), the hut is drawn wrecked, its beacon goes out (render/eventglows.ts) and its
 // planks are thrown out as loose wooden pallets (cones.ts: knockable, nails and all). RESTART
 // stands every hut up again (world/lamps.ts resetLamps).
+import { noteLayer } from '../crashqueue.ts';
 import type { CarBody, Prop, Solid } from './types.ts';
 
 // closing speed that smashes a hut, m/s (~29 km/h), and the share of it the car loses
@@ -57,6 +58,8 @@ export function smashHut(solid: Solid, car: CarBody, into: number, pushX: number
   const prop = propOfSolid.get(solid);
   if (!prop || into < BREAK_V) return false;
   wrecked.add(prop);
+  // (?crashlayers: the planks smashing, by the closing speed)
+  noteLayer({ at: prop, material: 'hut', size: into, striker: car });
   car.vx += pushX * into * BREAK_LOSS;
   car.vy += pushY * into * BREAK_LOSS;
   car.shake = Math.min(1, (car.shake || 0) + 0.7);

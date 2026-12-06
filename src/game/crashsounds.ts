@@ -4,7 +4,8 @@
 // is heard once even when both cars of a collision noted it. Heard in the race behind the menu
 // too (owner 12-06; quieter: audio.ts MENU_RACE_LEVEL), silent at pause, behind
 // the loading screen and in a walkthrough. Read only: nothing here changes the sim.
-import { takeCrashes, activeScrapes, takePartNotes, activePartSlides } from '../crashqueue.ts';
+import { takeCrashes, activeScrapes, takePartNotes, activePartSlides,
+  takeLayerNotes } from '../crashqueue.ts';
 import { SCRAPE_HARD_KINDS, CRASH_PARTS } from '../crashtable.ts';
 import type { CrashEvent, ScrapeEvent } from '../audiocrash.ts';
 import type { PartNote, PartSlide } from '../crashqueue.ts';
@@ -71,6 +72,9 @@ function addPartSounds(you: { x: number; y: number }, partNotes: PartNote[],
 export function stepCrashSounds(): void {
   const notes = takeCrashes(), scrapes = activeScrapes();
   const partNotes = takePartNotes(), slides = activePartSlides();
+  // (?crashlayers: the object's own sounds: glass, the roll's crunch, a loose object's hit, a fence
+  // broken, a hut smashed)
+  const layerNotes = takeLayerNotes();
   // (a crash that threw parts has no bits falling: the parts' sounds carry it)
   const threwParts = partNotes.some((note) => note.why === 'off');
   const nowMs = performance.now(), frameS = Math.min(0.1, (nowMs - lastMs) / 1000);
@@ -79,11 +83,20 @@ export function stepCrashSounds(): void {
   SCRAPES.length = 0;
   if (!isSirenQuiet()) {
     const you = game.car;
+    // (a fence broken or a hut smashed this frame: that car crash plays no knock layer too)
+    const smashes = layerNotes.filter((note) => note.material === 'hut');
     for (const note of notes) {
       if (isRepeat(nowMs, note.car.x, note.car.y)) continue;
       EVENTS.push({ size: note.size, kind: note.kind, isWheelHit: note.isWheelHit,
         isKnock: !!note.isKnock, noBits: threwParts, isOwn: (note.striker ?? note.car) === you,
-        distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y) });
+        distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y),
+        noLayer: smashes.some((smash) => Math.hypot(smash.at.x - note.car.x,
+          smash.at.y - note.car.y) < SAME_HIT_M) });
+    }
+    for (const note of layerNotes) {
+      EVENTS.push({ size: note.size, kind: null, isWheelHit: false, layer: note.material,
+        isOwn: (note.striker ?? note.at) === you,
+        distanceM: Math.hypot(note.at.x - you.x, note.at.y - you.y) });
     }
     for (const note of scrapes) {
       if (!note.kind || !SCRAPE_HARD_KINDS.includes(note.kind)) continue;

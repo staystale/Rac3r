@@ -93,4 +93,8 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
+  // ?crashlayers (owner 12-06): a crash also plays the OBJECT's own sound by its material (a lamp
+  // post, a car, a tree, a rail, a smashing pallet), the glass of a window breaking and the roll's
+  // crunch (crashmaterials.ts, audiocrash.ts)
+  crashlayers: atLoad('crashlayers'),
 };

@@ -732,5 +732,19 @@
   "splash": "tyreliquid/splash.wav",
   "steam": "tyreliquid/steam.wav",
   "trickle": "tyreliquid/trickle.wav"
+ },
+ "layers": {
+  "rail-a": "crashlayers/rail-a.wav",
+  "rail-b": "crashlayers/rail-b.wav",
+  "rail-c": "crashlayers/rail-c.wav",
+  "car-2": "crashlayers/car-2.wav",
+  "wood-2": "crashlayers/wood-2.wav",
+  "wood-4": "crashlayers/wood-4.wav",
+  "pole-2": "crashlayers/pole-2.wav",
+  "pole-4": "crashlayers/pole-4.wav",
+  "smash-1": "crashlayers/smash-1.wav",
+  "smash-3": "crashlayers/smash-3.wav",
+  "glass-2": "crashlayers/glass-2.wav",
+  "roll-1": "crashlayers/roll-1.wav"
  }
 }

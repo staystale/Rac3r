@@ -5,6 +5,9 @@
 // (headless tools) cannot grow it.
 
 import { CRASH_TYRE, CRASH_PARTS } from './crashtable.ts';
+import { CRASH_MATERIAL, LAYER_FROM } from './crashmaterials.ts';
+import type { MaterialId } from './crashmaterials.ts';
+import { FIX } from './core/fixes.ts';
 
 /** One impact: where, how big (the speed change m/s hit() works from), what it hit. */
 export interface CrashNote {
@@ -54,6 +57,61 @@ export function noteTyreHit(obj: { x: number; y: number; kind: string }, closing
   TYRE_LAST.set(obj, clockS);
   noteCrash({ car: obj, size: closing, kind: obj.kind, isWheelHit: false,
     striker: striker ?? undefined, isKnock: !striker });
+}
+
+/** One object's layer: where, by what material, how big (m/s, as a hit's size), who struck it. */
+export interface LayerNote {
+  at: { x: number; y: number };
+  material: MaterialId;
+  size: number;
+  // who struck it (a loose object's hit): its sound is that car's
+  striker?: object;
+}
+
+// layer notes held at most
+const LAYER_NOTES: LayerNote[] = [];
+
+/**
+ * Notes a layer to play at a place (?crashlayers): the glass of a window breaking, the roll's
+ * crunch, a wooden fence broken, a marshal hut smashed, a loose object hit.
+ * @param note the layer
+ */
+export function noteLayer(note: LayerNote): void {
+  if (!FIX.crashlayers || note.size < LAYER_FROM) return;
+  LAYER_NOTES.push(note);
+  if (LAYER_NOTES.length > 16) LAYER_NOTES.shift();
+}
+
+// sim time (s) each loose object last sounded its layer
+const LAYER_LAST = new WeakMap<object, number>();
+// s: one loose object's layer sounds at most this often (a car pushing a pallet is not a drum roll)
+const LAYER_COOLDOWN_S = 0.3;
+
+/**
+ * A loose object struck (cones/coneCar.ts hitByCar): its layer by its material and the closing
+ * speed at it - not the car's speed change, so a car that barely slows still sounds a smashed
+ * pallet.
+ * @param obj the object
+ * @param closing the closing speed at it, m/s
+ * @param clockS the cones' sim clock, s
+ * @param striker the car that hit it
+ */
+export function noteObjectHit(obj: { x: number; y: number; kind: string }, closing: number,
+  clockS: number, striker: object): void {
+  const material = CRASH_MATERIAL[obj.kind];
+  if (!material || material === 'none') return;
+  const last = LAYER_LAST.get(obj);
+  if (last !== undefined && clockS >= last && clockS - last < LAYER_COOLDOWN_S) return;
+  LAYER_LAST.set(obj, clockS);
+  noteLayer({ at: obj, material, size: closing, striker });
+}
+
+/**
+ * Takes every layer noted since the last call.
+ * @returns the notes, oldest first (a new array; empty when none)
+ */
+export function takeLayerNotes(): LayerNote[] {
+  return LAYER_NOTES.length ? LAYER_NOTES.splice(0, LAYER_NOTES.length) : [];
 }
 
 /**

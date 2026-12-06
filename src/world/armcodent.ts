@@ -11,6 +11,7 @@
 // points move, so the drawing (render/props/fence.ts) and the collision segments
 // (world/barriers.ts prepBarriers) follow them. RESTART puts every rail back straight.
 // Only the level's armco barriers: the arena's edge fence is left out (owner).
+import { noteLayer } from '../crashqueue.ts';
 import type { Barrier, BarrierSeg, Point } from './types.ts';
 
 /** How a rail gives: when it dents, how deep, when it tears, its bounce, how much of a hit's
@@ -216,10 +217,12 @@ function keepStraight(barrier: Barrier): void {
  * @param car.vx velocity x
  * @param car.vy velocity y
  * @param car.tangleT s a torn catch fence drags it (set when it tears one)
+ * @param car.x where it is, m (a broken wooden fence sounds there: crashmaterials.ts)
+ * @param car.y y
  * @returns true when it tore (the car goes on through: no bounce)
  */
 export function railContact(barrier: Barrier, seg: BarrierSeg, frac: number, nx: number, ny: number,
-    car: { vx: number; vy: number; tangleT?: number }): boolean {
+    car: { vx: number; vy: number; tangleT?: number; x?: number; y?: number }): boolean {
   const into = -(car.vx * nx + car.vy * ny), feel = RAIL_FEEL[barrier.kind];
   if (!(into > feel.from)) return false;
   if (depthAt(barrier, seg, frac) + feel.perV * (into - feel.from) >= feel.tear) {
@@ -228,6 +231,10 @@ export function railContact(barrier: Barrier, seg: BarrierSeg, frac: number, nx:
     car.vx += nx * into * feel.tearLoss;
     car.vy += ny * into * feel.tearLoss;
     if (mesh) car.tangleT = TANGLE_S;
+    // (?crashlayers: a wooden fence BROKEN smashes - the marshal hut's wood smash; a knock not)
+    if (barrier.kind === 'woodfence' && car.x !== undefined && car.y !== undefined) {
+      noteLayer({ at: { x: car.x, y: car.y }, material: 'hut', size: into, striker: car });
+    }
     return true;
   }
   if (!pending || into > pending.into) pending = { seg, frac, into, nx, ny };

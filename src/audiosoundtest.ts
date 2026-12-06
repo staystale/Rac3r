@@ -8,7 +8,9 @@
 import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
 import { buildSirens, updateSirenVoices } from './audiosiren.ts';
-import { loadCrashBank, playCrashes, scatterBits, updateScrapes } from './audiocrash.ts';
+import { loadCrashBank, loadLayerKeys, playCrashes, scatterBits, updateScrapes }
+  from './audiocrash.ts';
+import type { MaterialId } from './crashmaterials.ts';
 import { CRASH_BITS } from './crashtable.ts';
 import type { CrashEvent, PartCause, ScrapeEvent } from './audiocrash.ts';
 import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
@@ -185,13 +187,55 @@ async function renderSirenPass(): Promise<number[]> {
 // the crash demo's script: [s, size m/s, what it hit, your car?, distance m] and the scrapes
 // [from s, to s, speed m/s, your car?, distance m]
 /** A demo script's crash: [s, size m/s, what it hit, your car?, distance m, a tyre knock?]. */
-type CrashRow = [number, number, string | null, boolean, number, boolean?, PartCause?];
+type CrashRow = [number, number, string | null, boolean, number, boolean?, PartCause?, MaterialId?,
+  string?, boolean?];
 const CRASH_SCRIPT: CrashRow[] = [[1, 2.5, 'wall', true, 0],
   [2.5, 7, 'wall', true, 0], [4, 13, 'car', true, 0], [6, 5, 'tyrestack', true, 0],
   [8, 8, 'car', false, 15], [10, 8, 'car', false, 150]];
 type ScrapeRow = [number, number, number, boolean, number, boolean?];
 const SCRAPE_SCRIPT: ScrapeRow[] = [[12, 14, 15, true, 0],
   [15, 16.5, 8, false, 12], [17.5, 17.9, 10, true, 0]];
+
+// ?crashlayers: the object's own sound by material, as the game plays it (audiocrash.ts): [s,
+// size m/s, what it hit, yours?, distance m, knock?, part?, a layer ALONE, the layer's recording
+// key, no layer from this crash's hit]
+const LAYERS_SCRIPT: CrashRow[] = [
+  // a wall (the material is silent: only the car's crash), a rail with each scrape cut a, b, c
+  [1, 8, 'wall', true, 0], [2.5, 8, 'armco', true, 0, false, undefined, undefined, 'rail-a'],
+  [4, 8, 'armco', true, 0, false, undefined, undefined, 'rail-b'],
+  [5.5, 8, 'armco', true, 0, false, undefined, undefined, 'rail-c'],
+  // another car, a tree, three lamp posts (pole 2, pole 4, then the random pick)
+  [7, 8, 'car', true, 0], [8.5, 8, 'tree', true, 0],
+  [10, 6, 'lamp', true, 0, false, undefined, undefined, 'pole-2'],
+  [11.2, 6, 'lamp', true, 0, false, undefined, undefined, 'pole-4'], [12.4, 6, 'lamp', true, 0],
+  // a pallet smashed at 40 km/h (the layer alone: the car barely slows): smash 3, smash 1, random
+  [13.8, 11, null, true, 0, false, undefined, 'smash', 'smash-3'],
+  [14.8, 11, null, true, 0, false, undefined, 'smash', 'smash-1'],
+  [15.8, 11, null, true, 0, false, undefined, 'smash'],
+  // a wooden fence knocked at 60 km/h (wood 2, wood 4), then broken (the smash and the car's crash)
+  [17.3, 5, 'woodfence', true, 0, false, undefined, undefined, 'wood-2'],
+  [18.6, 5, 'woodfence', true, 0, false, undefined, undefined, 'wood-4'],
+  [20, 5, 'woodfence', true, 0, false, undefined, undefined, undefined, true],
+  [20, 14, null, true, 0, false, undefined, 'hut'],
+  // a marshal box at 30 km/h: smashed (the smash and a light car crash), then a knock at 10 km/h
+  [22, 3.7, 'marshal', true, 0, false, undefined, undefined, undefined, true],
+  [22, 8.3, null, true, 0, false, undefined, 'hut'], [23.8, 2.5, 'marshal', true, 0],
+  // a big crash with a window breaking 60 ms behind, then a roll: the roof and a side meet it
+  [25, 13, 'car', true, 0], [25.06, 12, null, true, 0, false, undefined, 'glass'],
+  [27, 9, null, true, 0, false, undefined, 'roll'],
+  [28.3, 7, null, true, 0, false, undefined, 'roll'],
+];
+
+/**
+ * Renders the crash layers (audiocrash.ts) offline as the game plays them: a wall, a rail with each
+ * scrape cut, a car, a tree, three lamp posts, a pallet, a wooden fence knocked and broken, a
+ * marshal box smashed and knocked, glass, a roll. (Needs ?crashlayers=1.)
+ * @returns the mono samples at 22050 Hz, 30 s
+ */
+async function renderLayersDemo(): Promise<number[]> {
+  return renderScripted(LAYERS_SCRIPT, [], 30, ['rail-a', 'rail-b', 'rail-c', 'pole-2', 'pole-4',
+    'smash-1', 'smash-3', 'wood-2', 'wood-4', 'glass-2', 'roll-1', 'car-2']);
+}
 
 /**
  * Renders the crash sounds (audiocrash.ts) offline as the game plays them: a light tap, a medium
@@ -277,17 +321,19 @@ async function renderTyreDemo(): Promise<number[]> {
  * @returns the mono samples at 22050 Hz
  */
 async function renderScripted(crashes: CrashRow[], scrapeRows: ScrapeRow[],
-  seconds: number): Promise<number[]> {
+  seconds: number, extraKeys: string[] = []): Promise<number[]> {
   const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate;
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
   await loadCrashBank(ctx);
+  await loadLayerKeys(ctx, extraKeys);
   const step = 0.05;
   for (let moment = step; moment < seconds; moment = Math.round((moment + step) * 1000) / 1000) {
     const when = moment;
     ctx.suspend(when).then(() => {
       const events: CrashEvent[] = crashes.filter((row) => Math.abs(row[0] - when) < step / 2)
         .map((row) => ({ size: row[1], kind: row[2], isWheelHit: false, isKnock: !!row[5],
-          isOwn: row[3], distanceM: row[4], part: row[6] }));
+          isOwn: row[3], distanceM: row[4], part: row[6], layer: row[7], layerKey: row[8],
+          noLayer: !!row[9] }));
       const scrapes: ScrapeEvent[] = scrapeRows.filter((row) => when >= row[0] && when < row[1])
         .map((row) => ({ key: row, speed: row[2], isOwn: row[3], distanceM: row[4],
           isPart: !!row[5] }));
@@ -495,6 +541,7 @@ export function mountSoundTest(): void {
   (window as unknown as { __soundDemo: typeof renderDemo }).__soundDemo = renderDemo;
   (window as unknown as { __sirenDemo: typeof renderSirenPass }).__sirenDemo = renderSirenPass;
   (window as unknown as { __crashDemo: typeof renderCrashDemo }).__crashDemo = renderCrashDemo;
+  (window as unknown as { __layersDemo: typeof renderLayersDemo }).__layersDemo = renderLayersDemo;
   (window as unknown as { __tyreDemo: typeof renderTyreDemo }).__tyreDemo = renderTyreDemo;
   (window as unknown as { __partsDemo: typeof renderPartsDemo }).__partsDemo = renderPartsDemo;
   (window as unknown as { __bitsDemo: typeof renderBitsDemo }).__bitsDemo = renderBitsDemo;
