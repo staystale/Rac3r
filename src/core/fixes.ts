@@ -49,7 +49,8 @@
 // batches' switches - batch 3 (sixcento, sharade, adumb, pugoat208, swiff, pumah, meggarn,
 // coupay, flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina,
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
-// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx passed 12-06.)
+// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
+// crowdwind passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
@@ -83,10 +84,6 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?crowdwind (owner 12-06): a crowd's cheering at the start of a race at a venue with grandstands
-  // (the fly-in to the green, fading out) and, quieter, near spectators on rally stages; the wind
-  // above 100 mph (audiocrowdwind.ts, game/crowdscene.ts)
-  crowdwind: atLoad('crowdwind'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for

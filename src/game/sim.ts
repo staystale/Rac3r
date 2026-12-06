@@ -432,7 +432,7 @@ export function updateAudio() {
   // above, so the car stayed broken forever. Sound is cosmetic; it must never be able to stop the
   // game.
   try {
-    if (FIX.crowdwind) setCrowdScene(crowdSceneNow());
+    setCrowdScene(crowdSceneNow());
     shared.audio.update(game.car);
     if (FIX.siren) stepSirens();
     stepCrashSounds();
