@@ -1,13 +1,13 @@
 // roadsfxcheck.mjs - THE ROAD SOUNDS, MEASURED (rule 11): drives the real game on the test track
-// and logs every road voice's level each 50 ms (window.__game.audio.roadLevels, audioroad.ts; the
-// old noise voices' gains: audio.oldVoices), then prints the PEAK of each voice per case: hard
+// and logs every road voice's level each 50 ms (window.__game.audio.roadLevels, audioroad.ts;
+// the rain too), then prints the PEAK of each voice per case: hard
 // cornering, a hard stop (a car without ABS: locked wheels), a handbrake drift, a spin, the same
-// slide on gravel and on grass, a striped kerb, a table jump. With or without ?roadsfx.
-//   CHECK_PORT=8091 node tools/roadsfxcheck.mjs [roadsfx=1|roadsfx=0]
+// slide on gravel and on grass, a striped kerb, a table jump.
+//   CHECK_PORT=8091 node tools/roadsfxcheck.mjs
 import { startServer, launchBrowser, gotoGame } from './lib/browser.mjs';
 import { placeCar } from './lib/roadplace.mjs';
 
-const MODE = process.argv[2] || 'roadsfx=1';
+const MODE = process.argv[2] || 'pc=1';
 const MS = 50;
 // each case: where (x, y, heading rad), the speed m/s, the keys held for how long (ms); the car
 const CASES = [
@@ -24,13 +24,21 @@ const CASES = [
   { name: 'table jump', car: 'hatch-rwd', at: [0, -95, 0], speed: 28, keys: ['w'], ms: 3000 },
 ];
 
+// the infield pads: snow at x 35..81, ice at x -81..-35 (y -30), three speeds, rolling and sliding
+for (const [pad, x0] of [['SNOW', 37], ['ICE', -79]]) {
+  for (const speed of [5, 12, 20]) {
+    CASES.push({ name: `${pad} ${speed} m/s coast`, car: 'hatch-rwd', at: [x0, -30, 0], speed, keys: [], ms: 700 });
+    CASES.push({ name: `${pad} ${speed} m/s slide`, car: 'hatch-rwd', at: [x0, -30, 0], speed, keys: ['w', 'd', ' '], ms: 700 });
+  }
+}
+
 const srv = await startServer();
 const browser = await launchBrowser({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
   const errs = [];
   page.on('pageerror', (err) => errs.push(err.message));
-  await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&noai=1&${MODE}&newsound=1`);
+  await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&noai=1&${MODE}`);
   await page.mouse.click(400, 200);
   let carNow = '';
   for (const test of CASES) {
@@ -45,10 +53,10 @@ try {
       const game = window.__game;
       window.__samp = [];
       window.__sampler = setInterval(() => {
-        const car = game.car, t = car.t || {}, road = game.audio.roadLevels, old = game.audio.oldVoices;
-        window.__samp.push({ sp: Math.hypot(car.vx, car.vy), id: car.surface ? car.surface.id : '?',
+        const car = game.car, t = car.t || {}, road = game.audio.roadLevels;
+        window.__samp.push({ sp: Math.hypot(car.vx, car.vy), id: car.surface ? (car.surface.under ?? car.surface.id) : '?',
           beta: Math.abs(Math.atan2(t.vLat || 0, Math.abs(t.vLong || 0) + 0.5)),
-          yaw: Math.abs(car.yawRate), locked: !!(t.lockedF || t.lockedR), road: road && JSON.parse(JSON.stringify(road)), old });
+          yaw: Math.abs(car.yawRate), locked: !!(t.lockedF || t.lockedR), road: road && JSON.parse(JSON.stringify(road)) });
       }, step);
     }, [MS]);
     for (const key of test.keys) await page.keyboard.down(key);
@@ -71,13 +79,13 @@ try {
         squeal: [0, 1, 2, 3].map((i) => +peak((s) => s.road ? s.road.squeal[i] : 0).toFixed(2)).join(' '),
         level: +peak((s) => s.road ? s.road.level : 0).toFixed(2),
         gravel: +peak((s) => s.road ? s.road.gravel : 0).toFixed(2), grass: +peak((s) => s.road ? s.road.grass : 0).toFixed(2),
+        snow: +peak((s) => s.road ? s.road.snow : 0).toFixed(2), ice: +peak((s) => s.road ? s.road.ice : 0).toFixed(2),
+        snowW: last.road.snowWeights.map((v) => +v.toFixed(2)).join(' '),
         roll: +peak((s) => s.road ? s.road.roll : 0).toFixed(2), rate: +(last.road.rate).toFixed(3),
         thumps: (last.road.thumps - (samples[0].road ? samples[0].road.thumps : 0)),
         kerbThumps: (last.road.kerbThumps - (samples[0].road ? samples[0].road.kerbThumps : 0)),
       });
     }
-    Object.assign(line, { oldTyre: +peak((s) => s.old.tyre).toFixed(2), oldSurface: +peak((s) => s.old.surface).toFixed(2),
-      oldBump: +peak((s) => s.old.bump).toFixed(2) });
     const dist = samples.reduce((sum, s) => sum + s.sp * MS / 1000, 0);
     line.distM = +dist.toFixed(1);
     console.log(JSON.stringify(line));

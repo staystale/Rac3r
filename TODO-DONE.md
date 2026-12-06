@@ -17,6 +17,11 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-06, ROAD SOUNDS (owner: "all sounds up until G seem to pass"; ?roadsfx and the old filtered-noise tyre, surface and bump voices deleted - the real recordings are the only road sounds)
+
+  ROAD SOUNDS (REAL RECORDINGS) - BUILT 12-06 as ?roadsfx (owner picks rec2 / rec3): tyre squeal crossfaded by slide kind (skid-1 corner, -3 brake, -6 slide, -5 spin; hard surfaces only), gravel / grass loops, tarmac roll (roll-1), rain light / heavy by WEATHER.rain (WORLD group), thumps per hit and per kerb stripe (2.0 m); src/audioroad.ts, tools/lib/roadfx.mjs; measured by tools/roadsfxcheck.mjs, coverage tools/roadsurfaces.mjs, demos tools/roadsfxdemo.mjs. Awaits the owner's listen + phone test; then pass the switch and delete the old noise voices.
+  PASSED 12-06: the switch is gone; src/audio.ts no longer has buildTyreNoise / updateTyreNoise, buildSurfaceNoise / updateSurfaceNoise, buildBumpVoice / updateBumpVoice, the shared noise buffer or the oldVoices readout. Then added (owner: "all of the snow sounds are acceptable ... blend and use them", "J1 or 2" for ice): SNOW = three crunch loops crossfaded by speed (3 / 11 / 22 m/s), ICE = its slide hiss h1 -> h2 by speed (5 / 15 m/s) with the squeal's trigger.
+
 ## DONE 12-06, SMOKE TRAILS (?aipuffs passed, the default; ?fadesteps dropped)
 
 - [x] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (?aipuffs PASSED 12-06, the default, its switch deleted; ?fadesteps DROPPED 12-06 (owner: drop it - not measurably better), its switch deleted; owner 12-02: "they still seem to glitch and
