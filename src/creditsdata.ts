@@ -115,6 +115,15 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'Mixkit', licence: 'Mixkit Sound Effects Free License (no credit needed)',
         link: 'https://mixkit.co/free-sound-effects/',
         licenceUrl: 'https://mixkit.co/license/#sfxFree' },
+      { what: 'Crowd cheering at a race start and beside rally spectators: "Free Crowd'
+        + ' Cheering Sounds" (track 02, strong cheering and soft rhythmic cheering)',
+        who: 'Gregor Quendel (OpenGameArt)', licence: 'CC BY 4.0',
+        link: 'https://opengameart.org/content/free-crowd-cheering-sounds',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'Wind at speed: "Wind"',
+        who: 'Stilgar (SoundBible)', licence: 'Public Domain (declared by SoundBible)',
+        link: 'https://soundbible.com/mp3/Wind-SoundBible.com-950807958.mp3',
+        licenceUrl: 'https://soundbible.com/royalty-free-licenses.php#publicdomain' },
     ],
   },
 ];

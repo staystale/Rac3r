@@ -16,3 +16,12 @@ road-roll-1-loop.wav   sfxav100v2 highway loop (sfx100v2_loop_highway.ogg) - "10
                        https://opengameart.org/content/100-cc0-sfx-2  CC0 1.0
 road-rain-1-loop.wav   Light rain on pavement - Mixkit (id 1251), Mixkit Sound Effects Free License
 road-rain-2-loop.wav   Heavy rain over metal roof - Mixkit (id 1265), Mixkit Sound Effects Free License
+
+?crowdwind (owner picks of 12-06, rec3 of the listening folder), baked by tools/lib/crowdwindfx.mjs
+into assets/sound/crowdwind/:
+crowd-venue-1-loop.wav "Free Crowd Cheering Sounds", track 02 (strong cheering and soft rhythmic
+                       cheering) - Gregor Quendel, via OpenGameArt
+                       https://opengameart.org/content/free-crowd-cheering-sounds  CC BY 4.0
+                       (credit: "Gregor Quendel, CC BY 4.0, via OpenGameArt")
+wind-2-loop.wav        "Wind" - Stilgar, SoundBible (declared Public Domain, no credit needed)
+                       https://soundbible.com/mp3/Wind-SoundBible.com-950807958.mp3

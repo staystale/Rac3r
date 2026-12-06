@@ -614,5 +614,9 @@
    "front": "roadfx/bump-1.wav",
    "rear": "roadfx/bump-2.wav"
   }
+ },
+ "crowdwind": {
+  "crowd": "crowdwind/crowd.wav",
+  "wind": "crowdwind/wind.wav"
  }
 }

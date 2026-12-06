@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'crowdwind',
+    added: '2026-12-06',
+    name: 'Crowd at a stadium start and beside rally spectators; wind above 100 mph',
+    where: 'Test link + &crowdwind=1: a circuit with grandstands (Thruston, Spa) from the menu; '
+      + 'a rally stage; a fast car on a long straight',
+    try: 'Start a race at a circuit: cheering from the zoom-in through the lights, fading out '
+      + 'over 2 s after green. On a rally stage drive past a crowd at a corner or jump: a quiet '
+      + 'cheer that rises as you near it and fades by 40 m. Above 161 km/h (100 mph) a wind '
+      + 'rises, full by 250 km/h, its pitch a little up with speed.',
+    wrong: 'Crowd anywhere else (mid-race on a circuit, in the menu), too loud, a loop that '
+      + 'clicks, wind below 100 mph, wind that jumps in, no sound at all.',
+  },
+  {
     id: 'roadsfx',
     added: '2026-12-06',
     name: 'Real road sounds: tyre squeal by kind of slide, gravel / grass rolling, tarmac '

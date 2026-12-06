@@ -15,6 +15,7 @@ import { popSet } from './lib/oneshots.mjs';
 import { sirenLoop } from './lib/sirenloop.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
 import { bakeRoadfx, HIGHPASS_HZ } from './lib/roadfx.mjs';
+import { bakeCrowdwind } from './lib/crowdwindfx.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outDir = root + 'assets/sound/', specDir = root + 'tools/scratch/spectro/';
@@ -170,6 +171,8 @@ rows.push({ name: 'rec-siren.wav', rpm: 0, len: sirenSig.length,
   ...writeSound('rec-siren.wav', sirenSig), ...bandShares(sirenSig) });
 // ?roadsfx: the road sounds (tools/lib/roadfx.mjs)
 const roadRows = bakeRoadfx(root, manifest);
+// ?crowdwind: the crowd and the wind (tools/lib/crowdwindfx.mjs)
+const crowdRows = bakeCrowdwind(root, manifest);
 writeFileSync(outDir + 'manifest.json', JSON.stringify(manifest, null, 1) + '\n');
 
 const pct = (val) => (val * 100).toFixed(1).padStart(6);
@@ -200,4 +203,8 @@ console.log(`roadfx (skid-5 / skid-6 high-passed at ${HIGHPASS_HZ} Hz):`);
 for (const row of roadRows) {
   console.log('  ' + row.name.padEnd(16) + row.rms.toFixed(1).padStart(7) + ' dB  '
     + share(row.before) + ' -> ' + share(row.after));
+}
+console.log('crowdwind (scaled to one RMS):');
+for (const row of crowdRows) {
+  console.log('  ' + row.name.padEnd(16) + row.before.toFixed(1).padStart(7) + ' -> ' + row.after.toFixed(1) + ' dB');
 }

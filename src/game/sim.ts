@@ -25,6 +25,8 @@ import { resetCar, startHeld, stepOrder } from './order.ts';
 import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
 import { shared, game } from './state.ts';
+import { setCrowdScene } from '../audiocrowdwind.ts';
+import { crowdSceneNow } from './crowdscene.ts';
 import { stepAIInjury } from './ai.ts';
 import { wakeStep } from '../physics/wake.ts';
 import { roofFlapStep } from '../physics/roofflaps.ts';
@@ -429,6 +431,7 @@ export function updateAudio() {
   // above, so the car stayed broken forever. Sound is cosmetic; it must never be able to stop the
   // game.
   try {
+    if (FIX.crowdwind) setCrowdScene(crowdSceneNow());
     shared.audio.update(game.car);
     if (FIX.siren) stepSirens();
   } catch (err) {

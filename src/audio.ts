@@ -6,6 +6,7 @@ import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
 import { roadDebug, slipDemandOf, updateRainSound,
   updateRoadSounds } from './audioroad.ts';
+import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
 import { FIX } from './core/fixes.ts';
 import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
@@ -357,6 +358,8 @@ function updateAudio(state: AudioState, car: AudioCar) {
   const live = state as LiveAudio;   // initAudio made the context and the master gain together
   // the baked engine (every car has a family: enginefamily.ts)
   updateNewSound(live.ctx, outOf(live, 'car'), car, now);
+  // ?crowdwind: the crowd (stadium start, rally spectators) and the wind above 100 mph
+  if (FIX.crowdwind) updateCrowdWind(live.ctx, outOf(live, 'car'), outOf(live, 'world'), car, now);
   const surfId = car.surface ? car.surface.id : 'tarmac';
   // ?roadsfx: the recordings (audioroad.ts: squeal, surface loops, the tarmac roll, thumps) in
   // place of the three noise voices, and the rain into the WORLD group. Until the files are
