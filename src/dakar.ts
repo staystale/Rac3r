@@ -325,6 +325,15 @@ function straightOn(from: Point, toward: Point, lengthM: number): Point[] {
 }
 
 /**
+ * A stage's length from its seed alone (the menu shows it before the stage is built).
+ * @param seed the stage's seed
+ * @returns m
+ */
+export function dakarLengthM(seed: number): number {
+  return LENGTH_MIN_M + lcg((seed >>> 0) || 1)() * LENGTH_SPAN_M;
+}
+
+/**
  * Builds a Dakar stage.
  * @param stage its id, name, seed (its route, dunes, landmarks) and the hour its event starts at
  *   (the setup's own wins)
