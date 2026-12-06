@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'soundback',
+    added: '2026-12-06',
+    name: 'Sound comes back after you leave the page and return',
+    where: 'Any race, on the phone',
+    try: 'Mid-race switch to another app or tab (or lock the phone), come back, tap the screen '
+      + 'once: the engine and the rest are heard again.',
+    wrong: 'Silence after coming back, even after a tap, with nothing muted.',
+  },
+  {
     id: 'crowdwind',
     added: '2026-12-06',
     name: 'Crowd at a stadium start and near any crowd or grandstand; wind above 100 mph',
