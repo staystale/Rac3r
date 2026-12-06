@@ -68,8 +68,8 @@ export function surfaceSound(surfId: string): SurfaceSound {
 const SQUEAL_THRESH = 0.62, SQUEAL_SLOPE = 0.48, SQUEAL_RAMP_MS = 5.5, SQUEAL_CAP = 0.42;
 // m/s: below this speed nothing squeals
 const SQUEAL_MIN_MS = 1.8;
-// the squeal files at their cap: 1 = the baked RMS (-18 dBFS)
-const SQUEAL_GAIN = 1.4;
+// the squeal files at their cap: 1 = the baked RMS (-18 dBFS); 1.1 is 2 dB under the first 1.4
+const SQUEAL_GAIN = 1.1;
 // the time constant of every level, s
 const GLIDE_S = 0.05;
 // the slide's kinds (see slideWeights): beta rad and yaw rad/s
