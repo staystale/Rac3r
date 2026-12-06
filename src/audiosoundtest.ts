@@ -189,8 +189,8 @@ async function renderSirenPass(): Promise<number[]> {
 // the crash demo's script: [s, size m/s, what it hit, your car?, distance m] and the scrapes
 // [from s, to s, speed m/s, your car?, distance m]
 /** A demo script's crash: [s, size m/s, what it hit, your car?, distance m, a tyre knock?]. */
-export type CrashRow = [number, number, string | null, boolean, number, boolean?, PartCause?, MaterialId?,
-  string?, boolean?];
+export type CrashRow = [number, number, string | null, boolean, number, boolean?, PartCause?,
+  MaterialId?, string?, boolean?];
 const CRASH_SCRIPT: CrashRow[] = [[1, 2.5, 'wall', true, 0],
   [2.5, 7, 'wall', true, 0], [4, 13, 'car', true, 0], [6, 5, 'tyrestack', true, 0],
   [8, 8, 'car', false, 15], [10, 8, 'car', false, 150]];

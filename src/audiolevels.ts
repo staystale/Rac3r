@@ -9,7 +9,9 @@ import { createSampleVoice, fetchManifest, grabSound, loadBank, toneOfCar }
   from './audiosamples.ts';
 import type { ShotKind } from './audiosamples.ts';
 import { buildSirens, updateSirenVoices } from './audiosiren.ts';
-import { loadCrashBank, scatterBits } from './audiocrash.ts';
+import { crashNearness, loadCrashBank, playCrashes, scatterBits } from './audiocrash.ts';
+import { buildDuck, buildGroups, duckBeds } from './audiogroups.ts';
+import type { CrashEvent } from './audiocrash.ts';
 import { CRASH_BITS } from './crashtable.ts';
 import { updateRoadSounds, updateRainSound } from './audioroad.ts';
 import type { RoadCar } from './audioroad.ts';
@@ -366,6 +368,50 @@ function layerRow(key: string): CrashRow {
   return [0.5, size, kind, true, 0, false, undefined, mat as never, key];
 }
 
+// the duck demo's crashes: [s, closing speed m/s, what it hit, your car?, distance m]
+const DUCK_CRASHES: [number, number, string, boolean, number][] = [[2, 2.5, 'wall', true, 0],
+  [5, 7, 'wall', true, 0], [8, 13, 'wall', true, 0], [11, 8, 'car', false, 15],
+  [12.8, 13, 'car', true, 0]];
+
+/**
+ * The duck demo: a car at full throttle on gravel in heavy rain (the beds), then a light, a medium
+ * and a heavy crash of yours, one of another car 15 m away, and a heavy one again; the beds play
+ * through the duck gains, the crashes past them, as in the game (audio.ts outOf).
+ * @param maxDb the deepest duck, dB; null for no duck
+ * @param isBedOnly true: the crashes duck but are not played (to measure the duck itself)
+ * @returns the mono samples
+ */
+async function renderDuckDemo(maxDb: number | null, isBedOnly = false): Promise<number[]> {
+  return render(14, async (ctx) => {
+    const live = ctx as unknown as AudioContext, sets = { volume: 1, muted: false };
+    const groups = buildGroups(ctx, ctx.destination, { car: sets, world: { ...sets },
+      menu: { ...sets } });
+    const duck = buildDuck(ctx, groups), bed = maxDb === null ? groups : duck;
+    const bank = await loadBank(ctx, await fetchManifest(SOUND_BASE), 'i4', 'M', SOUND_BASE);
+    const voice = createSampleVoice(ctx, bed.car, bank, toneOfCar('i4M', 2));
+    const car = roadCar(25, 'gravel', { satF: 0.9, satR: 0.9 });
+    await until(() => updateRoadSounds(live, bed.car, car, 0));
+    // (the gravel, grass, snow and ice files arrive after the squeals: give them a moment)
+    await sleep(1500);
+    updateRoadSounds(live, bed.car, car, 0);
+    await loadCrashBank(ctx);
+    for (let time = 0; time < 14; time += STEP_S) {
+      voice.update({ rpm: bank.points[0] + 0.85 * (bank.points[bank.points.length - 1]
+        - bank.points[0]), throttle: 1, boost: 0, gear: 3 }, time);
+      updateRoadSounds(live, bed.car, car, time);
+      updateRainSound(live, bed.world, 1, time);
+    }
+    for (const [when, size, kind, isOwn, distanceM] of DUCK_CRASHES) {
+      ctx.suspend(when).then(() => {
+        const event: CrashEvent = { size, kind, isWheelHit: false, isOwn, distanceM };
+        if (!isBedOnly) playCrashes(ctx, groups.car, groups.world, [event]);
+        if (maxDb !== null) duckBeds(duck, ctx, size, isOwn ? 1 : crashNearness(distanceM), maxDb);
+        return ctx.resume();
+      }).catch(() => {});
+    }
+  });
+}
+
 /** Puts the level renders on the page for tools/soundlevels.mjs. */
 export function installLevels(): void {
   const cases = levelCases();
@@ -373,5 +419,6 @@ export function installLevels(): void {
   win.__levelList = () => cases.map((one) => ({ name: one.name, group: one.group,
     isLoop: one.isLoop }));
   win.__levelRun = (index: number) => cases[index].run();
+  win.__duckRun = renderDuckDemo;
   win.__levelTimes = { on: LEVEL_ON_S, off: LEVEL_OFF_S };
 }
