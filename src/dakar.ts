@@ -31,6 +31,8 @@ const ROUTE_W = 12, RUNUP_M = 60, STOP_M = 80;
 const LENGTH_MIN_M = 5200, LENGTH_SPAN_M = 1600;
 /** m between gates (the first one this far from the start), half a gate's width, s a miss costs. */
 const GATE_EVERY_M = 400, GATE_HALF_M = 36, MISS_PENALTY_S = 60;
+/** m: half the width of a gate's red door (the poles that stand where the route runs). */
+const DOOR_HALF_M = 9;
 /** m between the flags along a gate's line. */
 const FLAG_EVERY_M = 6;
 /** rad: the heading may wander this far from the stage's bearing; the farthest it is let go. */
@@ -90,6 +92,14 @@ function layGates(build: Build): DakarGate[] {
   for (let dist = GATE_EVERY_M; dist < lengthM - 120; dist += GATE_EVERY_M) {
     const mid = beside(route, dist, 0);
     gates.push({ x: mid.x, y: mid.y, heading: mid.h, dist, half: GATE_HALF_M });
+    // (the tall poles: the two ends in orange, the door - where the route runs - in red)
+    for (const [off, scale, col] of [[-GATE_HALF_M, 2.4, '#e0701c'], [GATE_HALF_M, 2.4, '#e0701c'],
+      [-DOOR_HALF_M, 1.9, '#c8302c'], [DOOR_HALF_M, 1.9, '#c8302c']] as [number, number, string][]) {
+      const pole = beside(route, dist, off);
+      taken.put(pole.x, pole.y, 3);
+      props.push({ kind: 'gatepole', x: pole.x, y: pole.y, rot: pole.h + Math.PI / 2, s: scale,
+        col } as Prop);
+    }
     for (const side of [-1, 1]) {
       let count = 0;
       for (let off = FLAG_EVERY_M / 2; off <= GATE_HALF_M; off += FLAG_EVERY_M, count++) {
@@ -322,7 +332,7 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
   const line = (x: number, y: number, rot: number) => ({ kind: 'chequered', x, y, len: 1.6,
     wid: GATE_HALF_M * 2, rot });
   const pose = onTrack(sub, sub.totalDist - 6, 0, {}), props = build.props.filter((prop) => {
-    return querySubtrack(sub, prop.x, prop.y).dist > ROUTE_W / 2 + (prop.kind === 'flag' ? 0 : 4);
+    return querySubtrack(sub, prop.x, prop.y).dist > ROUTE_W / 2 + (prop.kind === 'flag' || prop.kind === 'gatepole' ? 0 : 4);
   });
   return {
     id, name, base: SURFACES.dirt, subtrack: sub, bounds, hour,

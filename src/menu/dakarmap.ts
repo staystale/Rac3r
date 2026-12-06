@@ -1,16 +1,18 @@
 // menu/dakarmap.ts - THE DAKAR MAP (?dakar, owner 11-10: "a MAP in the pause menu - pixel art, like
 // a real map but not exact, looking like a BOOK (its surface in our terrain look), unclear as a
-// real one: NO 'you are here', only landmarks and rock features; a procedural stage's map from the
+// real one: only landmarks and rock features; a procedural stage's map from the
 // SAME SEED as the stage"). An open book of desert paper: the dune fields, rock fields, villages,
 // wells, buttes, hoodoos and arches of Level.dakar.landmarks (the generator's own list - the same
 // seed), the stage's camp and its finish (ASSUMED landmarks: a map with neither could not be
-// followed), each drawn a little askew. No route, no gates, no marker for you. North is up, as on
+// followed), each drawn a little askew. No route, no gates. YOU are a small faint
+// blinking arrow (owner 12-06 v2: shown on the map, but only subtly). North is up, as on
 // the screen and the compass (hud/compass.ts).
 import { addPane, addElement } from './widgets.ts';
 import { addFootRow } from './settings.ts';
 import { LEVEL } from '../world/state.ts';
 import { lcg } from '../core/random.ts';
 import type { DakarLandmark, DakarStage } from '../world/dakartypes.ts';
+import { game } from '../game/state.ts';
 import type { Menu } from '../menu.ts';
 
 /** The art's size in art pixels (drawn small, shown large, pixelated). */
@@ -19,6 +21,8 @@ export const MAP_W = 220, MAP_H = 150;
 const PAPER_M = 8, FOLD_W = 2;
 const PAPER = '#dcc592', PAPER_DARK = '#c9ad78', INK = '#3a2c1c', SAND = '#e7d3a0';
 const ROCK = '#7a5a3c', RED = '#b8442c', EDGE = '#8a6a3a';
+// faint contours, the pool's blue, a palm's green, the 'you' arrow
+const CONTOUR = '#cdb27e', CONTOUR_DARK = '#a98a52', WATER = '#4f86a6', PALM = '#4d7a3a';
 
 /** One art pixel of an icon: its offset and its colour. */
 type Pixel = [number, number, string];
@@ -73,6 +77,58 @@ function drawDunes(ctx: CanvasRenderingContext2D, x: number, y: number, span: nu
   }
 }
 
+/** A ring of dots, round a middle. */
+function ring(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, colour: string,
+  step = 0.35): void {
+  for (let turn = 0; turn < Math.PI * 2; turn += step) {
+    dot(ctx, x + Math.cos(turn) * radius, y + Math.sin(turn) * radius * 0.8, colour);
+  }
+}
+
+/** A dotted line through a middle, along an angle (a wadi, a ridge). */
+function stroke(ctx: CanvasRenderingContext2D, x: number, y: number, span: number, angle: number,
+  colour: string, wave: number): void {
+  for (let at = -span / 2; at <= span / 2; at += 1.5) {
+    dot(ctx, x + Math.cos(angle) * at - Math.sin(angle) * Math.sin(at * 0.7) * wave,
+      y + Math.sin(angle) * at + Math.cos(angle) * Math.sin(at * 0.7) * wave, colour);
+  }
+}
+
+type Feature = (ctx: CanvasRenderingContext2D, mark: DakarLandmark, x: number, y: number,
+  span: number) => void;
+// the terrain's landmarks (dakarterrain.ts): faint contour rings, a dotted wadi, cliff ticks, a
+// pool with palms
+const FEATURES: Record<string, Feature> = {
+  hills: (ctx, _mark, x, y, span) => {
+    ring(ctx, x, y, Math.max(3, span * 0.5), CONTOUR);
+    ring(ctx, x, y, Math.max(2, span * 0.28), CONTOUR_DARK, 0.5);
+    dot(ctx, x, y, INK);
+  },
+  ridge: (ctx, mark, x, y, span) => {
+    stroke(ctx, x, y, Math.max(8, span), mark.rot || 0, CONTOUR_DARK, 0.6);
+    stroke(ctx, x + 2, y + 2, Math.max(8, span) * 0.8, mark.rot || 0, CONTOUR, 0.6);
+  },
+  bowl: (ctx, _mark, x, y, span) => {
+    ring(ctx, x, y, Math.max(3, span * 0.5), INK, 0.45);
+    ring(ctx, x, y, Math.max(2, span * 0.25), CONTOUR_DARK, 0.6);
+  },
+  wadi: (ctx, mark, x, y, span) => stroke(ctx, x, y, Math.max(10, span), mark.rot || 0, WATER, 1.6),
+  drop: (ctx, mark, x, y) => {
+    const angle = (mark.rot || 0) + Math.PI / 2;
+    for (let tick = -3; tick <= 3; tick++) {
+      dot(ctx, x + Math.cos(angle) * tick * 1.4, y + Math.sin(angle) * tick * 1.4, INK, 2);
+    }
+  },
+  oasis: (ctx, _mark, x, y) => {
+    for (let dx = -3; dx <= 3; dx++) for (let dy = -2; dy <= 2; dy++) {
+      if ((dx * dx) / 9 + (dy * dy) / 4 <= 1) dot(ctx, x + dx, y + dy, WATER);
+    }
+    for (const [dx, dy] of [[-5, -3], [5, -3], [-5, 3], [5, 3], [0, -5], [0, 5]]) {
+      dot(ctx, x + dx, y + dy, PALM, 2);
+    }
+  },
+};
+
 /**
  * One landmark's little picture, centred.
  * @param ctx the art's context
@@ -87,7 +143,20 @@ function drawMark(ctx: CanvasRenderingContext2D, mark: DakarLandmark, x: number,
     drawDunes(ctx, x, y, span);
     return;
   }
-  for (const [dx, dy, colour] of ICONS[mark.kind] || []) dot(ctx, x + dx, y + dy, colour);
+  const extra = FEATURES[mark.kind];
+  if (extra) {
+    extra(ctx, mark, x, y, span);
+    return;
+  }
+  // (twice the size, a dark edge to the paper: bolder glyphs, owner 12-06 v2)
+  for (const [dx, dy, colour] of ICONS[mark.kind] || []) dot(ctx, x + dx * 2, y + dy * 2, colour, 2);
+  if (mark.label) {
+    ctx.font = 'bold 7px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = RED;
+    ctx.fillText(mark.label, Math.round(x), Math.round(y) + 12);
+    ctx.textAlign = 'start';
+  }
 }
 
 /**
@@ -112,6 +181,45 @@ function drawPaper(ctx: CanvasRenderingContext2D, rand: () => number): void {
   }
 }
 
+/** Where the stage's world sits on the map's art. */
+interface MapFit { west: number; north: number; scale: number; left: number; top: number }
+
+/**
+ * The map's fit: the landmarks' extent centred on the paper.
+ * @param marks the landmarks
+ * @returns the fit
+ */
+function mapFit(marks: DakarLandmark[]): MapFit {
+  const allX = marks.map((mark) => mark.x), allY = marks.map((mark) => mark.y);
+  const west = Math.min(...allX), east = Math.max(...allX);
+  const north = Math.min(...allY), south = Math.max(...allY);
+  const scale = Math.min((MAP_W - PAPER_M * 2) / Math.max(1, east - west),
+    (MAP_H - PAPER_M * 2) / Math.max(1, south - north));
+  return { west, north, scale, left: (MAP_W - (east - west) * scale) / 2,
+    top: (MAP_H - (south - north) * scale) / 2 };
+}
+
+/**
+ * The player's faint blinking arrow (owner 12-06 v2): a few paper-dark pixels pointing the way
+ * the car points, fading in and out about once a second and a half; never a bright dot.
+ * @param ctx the art's context
+ * @param stage the stage's data
+ * @param nowMs the clock, ms
+ */
+export function drawYou(ctx: CanvasRenderingContext2D, stage: DakarStage, nowMs: number): void {
+  if (!stage.landmarks.length) return;
+  const fit = mapFit(stage.landmarks), car = game.car;
+  const px = Math.max(5, Math.min(MAP_W - 5, fit.left + (car.x - fit.west) * fit.scale));
+  const py = Math.max(5, Math.min(MAP_H - 5, fit.top + (car.y - fit.north) * fit.scale));
+  const pulse = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(nowMs / 240));
+  ctx.globalAlpha = pulse;
+  const dirX = Math.cos(car.heading), dirY = Math.sin(car.heading);
+  for (let step = -1; step <= 3; step++) {
+    dot(ctx, px + dirX * step, py + dirY * step, RED, 2 - (step < 0 ? 1 : 0));
+  }
+  ctx.globalAlpha = 1;
+}
+
 /**
  * Draws the map of a stage.
  * @param ctx the art's context (MAP_W x MAP_H)
@@ -122,12 +230,7 @@ export function drawDakarMap(ctx: CanvasRenderingContext2D, stage: DakarStage): 
   drawPaper(ctx, rand);
   const marks = stage.landmarks;
   if (!marks.length) return;
-  const allX = marks.map((mark) => mark.x), allY = marks.map((mark) => mark.y);
-  const west = Math.min(...allX), east = Math.max(...allX);
-  const north = Math.min(...allY), south = Math.max(...allY);
-  const scale = Math.min((MAP_W - PAPER_M * 2) / Math.max(1, east - west),
-    (MAP_H - PAPER_M * 2) / Math.max(1, south - north));
-  const left = (MAP_W - (east - west) * scale) / 2, top = (MAP_H - (south - north) * scale) / 2;
+  const { west, north, scale, left, top } = mapFit(marks);
   for (const mark of marks) {
     // (a little off where it is: "like a real map but not exact")
     const wobble = () => (rand() - 0.5) * 3.2;
@@ -158,7 +261,20 @@ export function showDakarMap(menu: Menu, back: () => void, resume: () => void): 
     canvas.height = MAP_H;
     canvas.style.cssText = 'width:100%;image-rendering:pixelated;display:block;margin:4px 0';
     const ctx = canvas.getContext('2d');
-    if (ctx) drawDakarMap(ctx, stage);
+    if (ctx) {
+      const art = document.createElement('canvas');
+      art.width = MAP_W;
+      art.height = MAP_H;
+      const artCtx = art.getContext('2d');
+      if (artCtx) drawDakarMap(artCtx, stage);
+      // (the art once; only the faint arrow is drawn again, while the page is open)
+      const redraw = () => {
+        ctx.drawImage(art, 0, 0);
+        drawYou(ctx, stage, performance.now());
+        if (canvas.isConnected) setTimeout(redraw, 120);
+      };
+      redraw();
+    }
   }
   addFootRow(menu, panel, back, resume);
 }
