@@ -6,15 +6,10 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 1. UNDER TEST (on the phone now)
 
-- [ ] RIM AND STUB-AXLE SOUNDS - BUILT 12-06 as ?rimdrag (owner picked set 1, all from our scrape: a rim rolling, a rim locked or sliding, a torn-off wheel's axle or frame; YOUR car only; hard ground full, gravel / grass / mud / snow dull at 0.45, ice none). src/audiorim.ts reads car.onRim / car.wheelOff / the lock and slip; tools/lib/rimbake.mjs bakes the loops. Test-list entry rimdrag.
-
-- [ ] SNOW LIES LIGHTER AT THE ROAD EDGE - BUILT 12-06 as ?snowedge (owner picked the lighter band, 0.8 m, strength 0.6: SNOW_EDGE_WIDTH_M / SNOW_EDGE_STRENGTH / SNOW_EDGE_COLOUR in render/glfield.ts; the band of road ground with non-road within 0.8 m, in the catch texture's third channel, computed once per chunk). Test-list entry snowedge.
-
 - [x] DISTANCE LAW + OTHER CARS' ENGINES - BUILT 12-06 as ?sounddist and ?aiengines (?sounddist PASSED 12-06, owner: "distance sounds seem to work properly and fade nicely" - the default, its switch and the old per-sound laws deleted; ?aiengines PASSED 12-06 on the phone, owner: "other cars' engines, yes ... it doesn't seem to be a problem" - the default at 6 voices, its switch deleted; ?sounddist still under test) (owner 12-06: "all sounds should be volume scaled by proximity ... louder sounds travel further"; other cars' engines with Doppler, ~10 cars, parked idling, reach 65 m). src/audiodistance.ts gainAt(distM, loudDb, nearM?) -> { gain, cutoffHz } (reach 20 m x 10^(dB/20), full to a tenth of it, inverse distance, a fade over the last 30 %, low-pass 4200 -> 1400 Hz): siren 22 dB, crashes 0-24 dB by size, scrapes 0-12 dB by speed, a crowd 6 dB near 20 m (off = each sound's old law). src/audioaiengines.ts + game/aiengines.ts: the nearest AI_ENGINE_VOICES cars, a car's own rpm / throttle / gear (carried traffic: from its speed), idle when parked, Doppler. Measured by tools/aiengcheck.mjs; the owner picks the voice cap N on the phone. Switches stay until the owner passes them.
 
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
-
 
 The 11-11 round (14 entries, 11 switches) passed 11-12, and the performance round (carcache,
 carcull, the texture warm-up) and the stadium crossovers passed 11-12 ("mostly pass"), their

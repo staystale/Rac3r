@@ -25,30 +25,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'shadow that flickers.',
   },
   {
-    id: 'rimdrag',
-    added: '2026-12-06',
-    name: 'Rim and stub-axle sounds: a rim rolling, locked or sliding, a torn-off wheel '
-      + 'dragging',
-    where: 'Test link + &rimdrag=1: puncture a tyre and drive on until it is on the rim; crash '
-      + 'until a wheel comes off; try tarmac, gravel and ice',
-    try: 'On the rim at 30, 60 and 90 km/h: a metal grind that speeds up with you; brake hard on '
-      + 'the rim: a harsher scrape. With a wheel off: a lower, heavier grind. On gravel or grass '
-      + 'it is duller and quieter; on ice there is nothing.',
-    wrong: 'A click when it starts or stops, a rim sound on a good tyre, a grind with the car '
-      + 'standing still, a sound from the other cars, too loud over the engine.',
-  },
-  {
-    id: 'snowedge',
-    added: '2026-12-06',
-    name: 'Snow lies lighter along the road edge, so the edge always reads',
-    where: 'Test link + &snowedge=1: a snowy circuit, a gravel or snow rally stage, rallycross',
-    try: 'Let the snow build until the track is covered: one band runs along each edge of the '
-      + 'track, tarmac, gravel, dirt or snow road alike. It is lighter where the snow is thin '
-      + '(tarmac) and a blue-grey where the snow is thick and white (gravel, snow roads).',
-    wrong: 'A band that is too bright or too faint, one on grass or on a verge, one that '
-      + 'flickers, blocky edges that look wrong at night.',
-  },
-  {
     id: 'menusound',
     added: '2026-12-06',
     name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '

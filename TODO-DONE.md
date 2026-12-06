@@ -17,6 +17,12 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-06, RIMS AND STUB AXLES, SNOW EDGE, TORN-OFF CORNERS, SIREN, DISTANCE LAW (owner: "Rims and stub axles are okay in the game. And that's great for snow edges"; armsgone "pass"; siren and sounddist "all works")
+
+- [x] RIM AND STUB-AXLE SOUNDS - BUILT 12-06 as ?rimdrag (owner picked set 1, all from our scrape: a rim rolling, a rim locked or sliding, a torn-off wheel's axle or frame; YOUR car only; hard ground full, gravel / grass / mud / snow dull at 0.45, ice none). src/audiorim.ts reads car.onRim / car.wheelOff / the lock and slip; tools/lib/rimbake.mjs bakes the loops. Test-list entry rimdrag. PASSED 12-06 in the game, the default; its switch is gone.
+- [x] SNOW LIES LIGHTER AT THE ROAD EDGE - BUILT 12-06 as ?snowedge (owner picked the lighter band, 0.8 m, strength 0.6: SNOW_EDGE_WIDTH_M / SNOW_EDGE_STRENGTH / SNOW_EDGE_COLOUR in render/glfield.ts; the band of road ground with non-road within 0.8 m, in the catch texture's third channel, computed once per chunk). Test-list entry snowedge. PASSED 12-06 in the game, the default; its switch is gone.
+- [x] SNOW EDGE: one band, its shade by contrast (owner: "pick by contrast is fine"): light over thin snow, blue-grey over full cover, on every track (render/glfield.ts).
+
 ## PASSED 12-06, CRASH LAYERS BY MATERIAL (owner: "ok" on the in-game demo; ?crashlayers deleted, the default)
 
 - [x] A hit also plays the OBJECT's sound by its material (src/crashmaterials.ts, coverage-checked): Armco = a slice of our scrape recording (rail-a), another car = car-2, tree = wood-2, lampposts = pole-2 / pole-4 at random, wooden fence knock = wood-2 / wood-4, pallets and crates = smash-3 / smash-1 (+2.1 dB), marshal hut and a broken wooden fence = smash-3, glass = glass-2 on a window breaking, rollover = roll-1 when the roof or a side meets the ground; walls (concrete) and plastic silent. Loose objects sound from their own hit by closing speed. Layers ~5.5 dB under the crash, hard start, 0.08 s fade. PASSED 12-06.

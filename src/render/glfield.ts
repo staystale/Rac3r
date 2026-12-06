@@ -14,7 +14,6 @@ import { GLASS_LOOK, OIL_LOOK, WATER_LOOK, glslList } from "./coverlooks.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
-import { FIX } from "../core/fixes.ts";
 import {
   wearMap, wearEpoch, wearKey, WEAR_CELL, groundSurfaceAt, layersAt,
 } from "../world/wear.ts";
@@ -66,7 +65,7 @@ uniform vec2 frost;            // the frost on mud and on thick mud
 uniform highp sampler2D catchTex;
 uniform highp sampler2D maskTex;
 out vec4 colour;
-uniform vec4 edgeLight;        // the road-edge band's lighter end: rgb and strength (?snowedge)
+uniform vec4 edgeLight;        // the road-edge band's lighter end: rgb and strength
 uniform vec4 edgeDark;         // its darker end: rgb, and the snow thickness it switches at
 float edgeFlag = 0.0;
 const int GRID = ${GRID_SQ};
@@ -430,7 +429,7 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
   }
 }
 
-// SNOW AT THE ROAD'S EDGE (?snowedge): snow lying over the road's edge band is drawn toward a
+// SNOW AT THE ROAD'S EDGE: snow lying over the road's edge band is drawn toward a
 // shade, so the edge of a snowed road always reads. ONE band on every track (tarmac, gravel,
 // dirt, a snow road) and one rule for its shade, by contrast with the snow around it: where the
 // snow is thin (a thickness below SNOW_EDGE_SWITCH: the road shows through it, grey) the band is
@@ -452,13 +451,13 @@ const RIBBON_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, se
 // directions probed around a square
 const PROBES = 8;
 /**
- * Uploads the road-edge band's two shades, strength and switch point (zero with ?snowedge off).
+ * Uploads the road-edge band's two shades, strength and switch point.
  * @param webgl the WebGL2 context
  * @param uniforms the program's uniforms
  */
 function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): void {
   webgl.uniform4f(uniforms.edgeLight, SNOW_EDGE_LIGHT[0], SNOW_EDGE_LIGHT[1], SNOW_EDGE_LIGHT[2],
-    FIX.snowedge ? SNOW_EDGE_STRENGTH : 0);
+    SNOW_EDGE_STRENGTH);
   webgl.uniform4f(uniforms.edgeDark, SNOW_EDGE_DARK[0], SNOW_EDGE_DARK[1], SNOW_EDGE_DARK[2],
     SNOW_EDGE_SWITCH);
 }
@@ -516,7 +515,7 @@ function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTextu
       const index = row * CHUNK_SQ + col;
       grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
       grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
-      grid.catchPixels[index * 3 + 2] = FIX.snowedge ? edgeOf(x, y) : 0;
+      grid.catchPixels[index * 3 + 2] = edgeOf(x, y);
       const code = levelCovers ? squareCode(x, y) : 0;
       grid.maskPixels[index] = code || !grid.frosty ? code : mudCode(groundSurfaceAt(x, y).id);
     }

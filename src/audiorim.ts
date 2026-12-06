@@ -1,4 +1,4 @@
-// audiorim.ts - THE RIM AND STUB-AXLE SOUNDS (?rimdrag, owner 12-06: "sounds for rims, metal on
+// audiorim.ts - THE RIM AND STUB-AXLE SOUNDS (owner 12-06: "sounds for rims, metal on
 // concrete, rolling, dragging, and frames or stub axles, dragging and grinding on hard surfaces"):
 // YOUR car only (other cars make only their crash sounds). Three loops derived from our approved
 // scrape (tools/lib/rimbake.mjs): a rim ROLLING (a tremolo at the wheel's turning rate), a rim
@@ -163,7 +163,7 @@ let voices: RimVoices | null = null;
 let voicesCtx: BaseAudioContext | null = null;
 
 /**
- * One frame of the rim sounds for your car (audio.ts, ?rimdrag).
+ * One frame of the rim sounds for your car (audio.ts).
  * @param ctx the audio context
  * @param out the CAR group
  * @param car your car
