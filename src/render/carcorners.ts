@@ -213,9 +213,9 @@ const SNAP_SHIFT: CornerShift = { x: 0, y: 0, exposed: true };
 
 // THE FRAME RAIL BENDS in a big tear (?armsgone): none under BEND_FROM of the tearing hit's size
 // (0..1, car.tearSize), then up to its max angle (BEND_DEG) at 1, the rail's ends bowing out toward
-// the hub. Options offered: 25 and 40 degrees
+// the hub. 40 degrees: at 25 the bow was hardly visible at game zoom
 export const BEND_FROM = 0.5;
-let bendDeg = 25;
+let bendDeg = 40;
 
 /**
  * TOOLS ONLY (tools/scratch/_armsgone.mjs): the rail's bend at full size, to render the options.
