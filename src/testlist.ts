@@ -24,6 +24,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'bends (nothing under half strength, a visible kink at full).',
     wrong: 'A thrown arm or shaft still drawn, the top view and the underside disagreeing, a rail '
       + 'that bends on a small hit, a corner that changes shape every frame.',
+  },
+  {
     id: 'rimdrag',
     added: '2026-12-06',
     name: 'Rim and stub-axle sounds: a rim rolling, locked or sliding, a torn-off wheel '
