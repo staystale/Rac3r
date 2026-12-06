@@ -117,6 +117,9 @@ interface Road {
 let road: Road | null = null;
 let state: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 let bankLoaded: RoadBank | null = null;
+// the rain's two loops, loaded FIRST and on their own (about 0.9 MB of the road bank's 4 MB):
+// the rain plays as soon as they are in, not when every road file is (owner 12-06: it came in late)
+let rainBank: { light: AudioBuffer; heavy: AudioBuffer } | null = null;
 // a small generator (Math.random is the sim's stream)
 let seed = 20240607;
 
@@ -141,12 +144,16 @@ function loadRoad(ctx: AudioContext): void {
     const files = man.roadfx as { squeal: Record<string, string>; gravel: string; grass: string;
       roll: string; rain: { light: string; heavy: string }; snow: string[]; ice: string[];
       bump: { front: string; rear: string } };
-    const [squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy, snow, ice] =
+    const [rainLoopLight, rainLoopHeavy] =
+      await Promise.all([grab(files.rain.light), grab(files.rain.heavy)]);
+    rainBank = { light: rainLoopLight, heavy: rainLoopHeavy };
+    const { light: rainLight, heavy: rainHeavy } = rainBank;
+    const [squeal, gravel, grass, bumpFront, bumpRear, roll, snow, ice] =
       await Promise.all([
       Promise.all(KINDS.map((kind) => grab(files.squeal[kind]))), grab(files.gravel),
       grab(files.grass),
-      grab(files.bump.front), grab(files.bump.rear), grab(files.roll), grab(files.rain.light),
-      grab(files.rain.heavy), Promise.all(files.snow.map(grab)), Promise.all(files.ice.map(grab))]);
+      grab(files.bump.front), grab(files.bump.rear), grab(files.roll),
+      Promise.all(files.snow.map(grab)), Promise.all(files.ice.map(grab))]);
     bankLoaded = { squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy, snow,
       ice };
     state = 'ready';
@@ -408,6 +415,16 @@ function stepBumps(voices: Road, car: RoadCar, surfId: string, speed: number, no
 }
 
 /**
+ * Starts loading the road recordings (the rain loops with them) as soon as the audio context
+ * exists, so they are ready by the time a level appears - not on the first frame of a race (owner
+ * 12-06: the rain came in late). Harmless to call again.
+ * @param ctx the context
+ */
+export function preloadRoad(ctx: AudioContext): void {
+  if (state === 'idle') loadRoad(ctx);
+}
+
+/**
  * One frame of the road voices for the player's car.
  * @param ctx the audio context
  * @param out the node to play into (the CAR group)
@@ -453,8 +470,11 @@ export function roadDebug(): RoadDebug | null {
 // RAIN (owner 12-06): WEATHER.rain 0..1 (0.45 a rain, 1 a heavy rain; world/weather.ts) crossfades
 // the light and the heavy loop equal-power; the level rises over the light rain's range
 const RAIN_LIGHT_AT = 0.45, RAIN_GAIN = 0.7;
+// the glide of the rain's level: s (90% in 2.3 x this); quicker for the first RAIN_FIRST_S after
+// the loops start, so a level that begins wet has its rain at once (owner 12-06)
+const RAIN_GLIDE_S = 0.3, RAIN_FIRST_GLIDE_S = 0.12, RAIN_FIRST_S = 1.5;
 /** The rain voices. */
-interface Rain { ctx: AudioContext; light: LoopVoice; heavy: LoopVoice }
+interface Rain { ctx: AudioContext; light: LoopVoice; heavy: LoopVoice; born: number }
 let rain: Rain | null = null;
 
 /**
@@ -466,15 +486,16 @@ let rain: Rain | null = null;
  */
 export function updateRainSound(ctx: AudioContext, out: AudioNode, intensity: number,
   now: number): void {
-  if (state !== 'ready' || !bankLoaded) return;
+  if (!rainBank) return;
   if (!rain || rain.ctx !== ctx) {
-    rain = { ctx, light: startLoop(ctx, out, bankLoaded.rainLight),
-      heavy: startLoop(ctx, out, bankLoaded.rainHeavy) };
+    rain = { ctx, light: startLoop(ctx, out, rainBank.light),
+      heavy: startLoop(ctx, out, rainBank.heavy), born: now };
   }
   const level = Math.min(1, intensity / RAIN_LIGHT_AT) * RAIN_GAIN;
   const heavy = smooth(intensity, RAIN_LIGHT_AT, 1);
   const light = level * Math.sqrt(1 - heavy), full = level * Math.sqrt(heavy);
-  rain.light.gain.gain.setTargetAtTime(light, now, 0.3);
-  rain.heavy.gain.gain.setTargetAtTime(full, now, 0.3);
+  const glide = now - rain.born < RAIN_FIRST_S ? RAIN_FIRST_GLIDE_S : RAIN_GLIDE_S;
+  rain.light.gain.gain.setTargetAtTime(light, now, glide);
+  rain.heavy.gain.gain.setTargetAtTime(full, now, glide);
   if (road) { road.debug.rainLight = light; road.debug.rainHeavy = full; }
 }

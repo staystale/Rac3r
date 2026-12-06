@@ -7,7 +7,7 @@ import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
-import { roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
+import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
 import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
@@ -112,6 +112,10 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     masterGain.connect(ctx.destination);
     state.groups = buildGroups(ctx, masterGain, state.groupSets);
 
+    // the road and rain recordings load now (in the tap that starts the game, before its level
+    // appears), not on the first frame of the race
+    preloadRoad(ctx);
+
     // Auto-unlock on any user gesture across the document, and wake again on coming back to
     // the page (left for another app or tab, the context is suspended or interrupted)
     if (typeof window !== 'undefined') {
@@ -149,9 +153,9 @@ function updateAudio(state: AudioState, car: AudioCar) {
   // the crowd (stadium start, near grandstands and spectators) and the wind above 100 mph
   updateCrowdWind(live.ctx, outOf(live, 'car'), outOf(live, 'world'), car, now);
   // the road: squeal, surface loops, thumps (CAR group), the rain (WORLD group)
-  if (updateRoadSounds(live.ctx, outOf(live, 'car'), car, now)) {
-    updateRainSound(live.ctx, outOf(live, 'world'), WEATHER.rain, now);
-  }
+  updateRoadSounds(live.ctx, outOf(live, 'car'), car, now);
+  // (the rain has its own two files, loaded first: it does not wait for the road bank)
+  updateRainSound(live.ctx, outOf(live, 'world'), WEATHER.rain, now);
 }
 
 /**
