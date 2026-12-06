@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'dakar',
+    added: '2026-12-06',
+    name: 'Paris-Dakar stages: open desert, checkpoint gates, a map and a compass',
+    where: 'Test link + &dakar=1: TRACK SELECT > RALLY, Pairs-Dakkar 1, 2, 3 (a dawn, a noon and '
+      + 'an evening start with the day clock on)',
+    try: 'There is no road: steer by the compass (top left) and the pause menu MAP (landmarks '
+      + 'only, no route, no you-are-here). A gate is a line of orange and white flags across the '
+      + 'way; a missed one costs 60 s. Dunes (pale sand) bog you; cutting across the dune field '
+      + 'inside a bend is shorter, if you do not stick. Other racers follow the route through '
+      + 'the gates.',
+    wrong: 'Gates you cannot see, a gate that counts when you missed it or not when you passed, '
+      + 'a bog you cannot get out of, the map showing the route or you, racers lost, a stage far '
+      + 'under 3 or over 6 minutes, the compass pointing the wrong way.',
+  },
+  {
     id: 'menusound',
     added: '2026-12-06',
     name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '

@@ -25,13 +25,15 @@ const STEP_M = 6, REACH_M = 100;
 /** m: the route's width (the engine's, never drawn) and the run-up and the stop zone. */
 const ROUTE_W = 12, RUNUP_M = 60, STOP_M = 80;
 /** m: a stage's length range (3-6 minutes at 55-80 km/h in dirt and sand), by seed. */
-const LENGTH_MIN_M = 3800, LENGTH_SPAN_M = 1500;
+const LENGTH_MIN_M = 5200, LENGTH_SPAN_M = 1600;
 /** m between gates (the first one this far from the start), half a gate's width, s a miss costs. */
 const GATE_EVERY_M = 400, GATE_HALF_M = 36, MISS_PENALTY_S = 60;
 /** m between the flags along a gate's line. */
 const FLAG_EVERY_M = 6;
 /** rad: the heading may wander this far from the stage's bearing; the farthest it is let go. */
-const WANDER_RAD = 0.9;
+const WANDER_RAD = 1.0;
+/** m: the tightest bend the route wanders into (a quick car holds ~70 km/h round it on dirt). */
+const CURVE_RADIUS_M = 85;
 /** m: the world's margin round the route (the desert goes on a way past the last gate). */
 const MARGIN_M = 260;
 
@@ -58,8 +60,8 @@ function layRoute(rand: () => number, lengthM: number): RoutePt[] {
   for (let dist = 0; dist <= lengthM; dist += STEP_M) {
     pts.push({ x, y, h: heading, s: dist });
     if (dist >= until) {
-      until = dist + 160 + rand() * 280;
-      target = rand() < 0.3 ? 0 : (rand() * 2 - 1) / 170;
+      until = dist + 110 + rand() * 220;
+      target = rand() < 0.2 ? 0 : (rand() * 2 - 1) / CURVE_RADIUS_M;
       const away = heading - bearing;
       const strayed = Math.abs(away) > WANDER_RAD * 0.6;
       if (strayed && Math.sign(target) === Math.sign(away)) target = -target;
