@@ -11,7 +11,7 @@ import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { updateAiEngines, silenceAiEngines, aiEngineDebug } from './audioaiengines.ts';
 import type { EngineFrame } from './audioaiengines.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
-import { updateRimSounds } from './audiorim.ts';
+import { updateRimSounds, rimDebug } from './audiorim.ts';
 import { FIX } from './core/fixes.ts';
 import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
@@ -376,6 +376,7 @@ export function createAudio(enabled: boolean = true) {
     groupMuted: (group: GroupId) => state.groupSets[group].muted,
     // (tools) the road voices' levels and thump counts
     get roadLevels() { return roadDebug(); },
+    get rimLevels() { return rimDebug(); },
     get newSound() { return newSoundDebug(); },
     // the group gains (tools)
     get groupGains() {
