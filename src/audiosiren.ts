@@ -4,7 +4,6 @@
 // voice's level, pan and brightness follow its car. Its visual twin is the flashing light bar
 // (render/lightbar.ts), which shows the same state: a police car chasing.
 
-import { FIX } from './core/fixes.ts';
 import { gainAt, SIREN_DB } from './audiodistance.ts';
 import type { Heard } from './audiodistance.ts';
 
@@ -25,9 +24,8 @@ const HEAR_M = 260, FADE_M = 80;
 // m across (east-west: the view is north-up) at which a siren is panned fully to its side, and
 // how far that side goes (never all in one ear)
 const PAN_M = 40, PAN_MAX = 0.8;
-// Hz, the tone's low-pass beside you and far off: a distant siren is duller (the air takes the
-// highs), a near one bright
-const BRIGHT_NEAR_HZ = 4200, BRIGHT_FAR_HZ = 1400;
+// Hz, the tone's low-pass as a voice starts (far off: dull); then audiodistance.ts gainAt sets it
+const BRIGHT_FAR_HZ = 1400;
 // s, the time constant of the level, pan and brightness following the car: a chase's start or
 // end is heard within ~0.2 s, a car's move glides
 const FOLLOW_TC_S = 0.06;
@@ -145,14 +143,12 @@ export function updateSirenVoices(voices: SirenVoice[], spots: SirenSpot[], now:
       silenceSiren(voice, now);
       continue;
     }
-    // (?sounddist: the shared law, the siren at SIREN_DB; off: sirenNearness above)
-    const distM = Math.hypot(spot.dx, spot.dy);
-    const heard = FIX.sounddist ? gainAt(distM, SIREN_DB, undefined, HEARD) : null;
-    const nearness = heard ? heard.gain : sirenNearness(distM);
+    // (the shared law, the siren at SIREN_DB)
+    const heard = gainAt(Math.hypot(spot.dx, spot.dy), SIREN_DB, undefined, HEARD);
+    const nearness = heard.gain;
     voice.level.gain.setTargetAtTime(SIREN_GAIN * nearness, now, FOLLOW_TC_S);
     voice.isSounding = nearness > 0;
-    voice.tone.frequency.setTargetAtTime(heard ? heard.cutoffHz
-      : BRIGHT_FAR_HZ + (BRIGHT_NEAR_HZ - BRIGHT_FAR_HZ) * nearness, now, FOLLOW_TC_S);
+    voice.tone.frequency.setTargetAtTime(heard.cutoffHz, now, FOLLOW_TC_S);
     if (voice.pan) {
       const across = Math.min(1, Math.max(-1, spot.dx / PAN_M));
       voice.pan.pan.setTargetAtTime(across * PAN_MAX, now, FOLLOW_TC_S);

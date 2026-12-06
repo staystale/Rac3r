@@ -1,7 +1,7 @@
 // game/liquidsounds.ts - THE GAME'S SIDE OF THE TYRE AND LIQUID SOUNDS: takes the
 // moments the sim noted this frame (liquidqueue.ts) and reads the leaks running on your car, and
-// hands them to the sound (audioliquid.ts). Tyre bursts, punctures and every leak are YOURS only:
-// other cars' are not heard; their oil spills and radiator bursts in a crash are, by distance.
+// hands them to the sound (audioliquid.ts). Every tyre and liquid sound is YOURS only: other
+// cars' bursts, punctures, leaks, oil spills and radiator bursts are never heard.
 // Silent on the menu, at pause, behind the loading screen and in a walkthrough. Read only:
 // nothing here changes the sim.
 //  - a SLOW tyre leak (tyreLeak under the burst's 1 a second) plays while the tyre has air, by
@@ -17,8 +17,6 @@ import { isSirenQuiet } from './sirens.ts';
 // the leak rates that scale the loops: the radiator's and sump's fastest (physics/engineheat.ts
 // MAX_LEAK, 1 / 30 s), a tyre's slow leaks never reach the burst's 1 a second
 const FASTEST_ENGINE_LEAK = 1 / 30, SLOW_TYRE_LEAK_MAX = 1;
-// the moments heard from other cars too (a crash's spill and burst); tyre moments are yours only
-const HEARD_FROM_OTHERS: ReadonlySet<string> = new Set(['oilspill', 'burst']);
 
 const EVENTS: LiquidEvent[] = [];
 const LEAKS: LeakEvent[] = [];
@@ -97,9 +95,8 @@ export function stepLiquidSounds(): void {
   if (!isSirenQuiet()) {
     const you = game.car;
     for (const note of notes) {
-      const isOwn = note.car === you;
-      if (!isOwn && !HEARD_FROM_OTHERS.has(note.kind)) continue;
-      EVENTS.push({ kind: note.kind, isOwn,
+      if (note.car !== you) continue;
+      EVENTS.push({ kind: note.kind, isOwn: true,
         distanceM: Math.hypot(note.x - you.x, note.y - you.y) });
     }
     addLeaks(you as LeakyCar, true, 0, LEAKS);

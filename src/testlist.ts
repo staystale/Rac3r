@@ -37,19 +37,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'race.',
   },
   {
-    id: 'sounddist',
-    added: '2026-12-06',
-    name: 'One distance law for the sounds: louder sounds travel further (siren, crashes and '
-      + 'scrapes of other cars, the crowd)',
-    where: 'Test link + &sounddist=1 (&siren=1 to hear the siren); a race '
-      + 'with AI, or the highway with police',
-    try: 'A heavy crash by another car carries far (a few hundred metres), a light tap only a '
-      + 'few; the siren fades with distance and gets duller; a rally crowd is full close in and '
-      + 'gone by 40 m. Compare with the link without &sounddist=1.',
-    wrong: 'A far crash as loud as a near one, a sound that cuts off with a click, a light tap '
-      + 'heard across the track, a sound lost too near.',
-  },
-  {
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',

@@ -51,7 +51,7 @@
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
 // crowdwind, tyreliquid, aiengines,
-// crashlayers passed 12-06.)
+// crashlayers, sounddist passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
@@ -85,9 +85,6 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?sounddist (owner 12-06): one distance law for the positional sounds (audiodistance.ts: louder
-  // sounds travel further) in the siren, crashes and scrapes, and the crowd; off = their own laws
-  sounddist: atLoad('sounddist'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for
