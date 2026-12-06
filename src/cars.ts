@@ -64,8 +64,8 @@ export interface RosterRow {
   izzK?: number; rim?: string; aiK?: number; aeroK?: number; downforceF?: number;
   downforceR?: number;
   susF?: number; susZ?: number; trackWidth?: number; trackR?: number; tyreWidth?: number;
-  idleRpm?: number; wheelR?: number; cyl?: number; steerMax?: number; regenG?: number;
-  tyreOpt?: [number, number]; tyrePeak?: number; tyreColdGrip?: number;
+  shiftTime?: number; idleRpm?: number; wheelR?: number; cyl?: number; steerMax?: number;
+  regenG?: number; tyreOpt?: [number, number]; tyrePeak?: number; tyreColdGrip?: number;
   rimIn?: number; stockTyre?: string;   // its rim, inches; its own factory set
 }
 

@@ -98,12 +98,16 @@ const EMARRTOO: RosterRow = {
 // manufacturer figure, lapmeta 241), 0-60 mph 3.2 s (lapmeta; 0-100 ~3.4 s). EST (no source found):
 // the tracks (1.55), the 42 / 58 split, the 8,600 limit, the ratios (the Type R's) and final drive,
 // Cd 0.75 x 1.0 m^2 (the open frame's: no source), the springs; no ABS, no driver aids.
+// PACE (measured 3.8 s against the real 3.4): the Type R's close-ratio box with the Atom's modified
+// ratios and a short, flat-shifted change, 0.12 s (EST: no source gives a shift time; the shared
+// 0.25 cost it two slow changes in 0-100 where it is traction-limited, not power-limited).
 const ATOMM: RosterRow = {
   id: 'aerial-atomm', name: 'Aerial Atomm 3', kind: 'atomm', cls: 'road',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.35, rideH: 0.1, cyl: 4,
   aids: { abs: false, tcs: false },
   mass: 520, lf: 1.36, lr: 0.985, len: 3.41, wid: 1.89, trackWidth: 1.55,
+  shiftTime: 0.12,
   // the rear 225/40 R16 drives it: 0.225 wide, 0.586 m across
   tyreWidth: 0.225, wheelR: tyreR(225, 40, 16),
   drive: 0.0, brakeBiasF: 0.6, caF: 62000, caR: 78000, mu: 1.35,

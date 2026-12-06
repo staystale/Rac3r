@@ -97,6 +97,9 @@ const ZED350: RosterRow = {
 // 2,550; 235/45 ZR17 front, 255/40 ZR17 rear; 250 km/h, 0-100 5.1 s. EST: the 3.133 final (a
 // clublexus post only), the torque's band, the 6,800 limit, Cd 0.32 x 2.0 m^2, the track (1.54),
 // the CG, the springs; ABS, no stability control. Its turbo in physics/turbo.ts.
+// PACE (measured 5.6 s against the real 5.1): boost starts as low as 1,800 rpm where it already
+// makes 407 Nm (en.wikipedia.org Toyota_Supra_(A80): the sequential twins), so the curve's idle
+// share is 0.8 (was 0.5) and its turbo is quick (physics/turbo.ts).
 const SOOPRA: RosterRow = {
   id: 'toyoter-soopra', name: 'Toyoter Soopra Mk4 TT', kind: 'soopra', cls: 'road',
   rimIn: 17,   // its real rim, inches (what tyres fit)
@@ -105,7 +108,7 @@ const SOOPRA: RosterRow = {
   mass: 1570, lf: 1.1985, lr: 1.3515, len: 4.52, wid: 1.81, trackWidth: 1.54,
   tyreWidth: 0.245, wheelR: tyreR(245, 42, 17),
   drive: 0.0, brakeBiasF: 0.64, caF: 108000, caR: 112000, mu: 1.24,
-  curve: realCurve({ idle: 800, low: 0.5, nm: 440, nmFrom: 3600, nmTo: 4800,
+  curve: realCurve({ idle: 800, low: 0.8, nm: 440, nmFrom: 3600, nmTo: 4800,
     kw: 243, kwAt: 5600, redline: 6800 }),
   redline: 6800, upshiftRpm: 6500, downshiftRpm: 3000, idleRpm: 800,
   gears: [3.827, 2.36, 1.685, 1.312, 1.0, 0.793], finalDrive: 3.133, dragC: dragOf(0.32, 2.0),
@@ -147,12 +150,16 @@ const SHOWGUN: RosterRow = {
 // 0-100 3.9 s (Wikipedia; Audi's manual figure recalled as 4.1). EST: 44 / 56, the 20 % front
 // drive, the torque's band (5,500-6,800), the 8,700 limit, Cd 0.35 x 1.97 m^2, the CG, the
 // springs; ABS and stability control. Its V10 is unmapped: today's sound.
+// PACE (measured 3.5 s against the real 3.9): mass 1,695 = Audi's 1,620 kg DIN + the 75 kg driver
+// the quoted 0-100 is run with (audi-mediacenter 2009 R8 5.2 FSI release: 3.9 s, 1,620 kg); the
+// manual's metal gate is a driver's change, 0.40 s (EST: the shared 0.25 is a quick one).
 const ARR8: RosterRow = {
   id: 'ordi-arr8', name: 'Ordi Arr8 V10', kind: 'arr8', cls: 'road',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.11, cyl: 10,
   aids: { abs: true, tcs: true },
-  mass: 1620, lf: 1.484, lr: 1.166, len: 4.435, wid: 1.904, trackWidth: 1.61,
+  mass: 1695, lf: 1.484, lr: 1.166, len: 4.435, wid: 1.904, trackWidth: 1.61,
+  shiftTime: 0.4,
   tyreWidth: 0.295, wheelR: tyreR(295, 30, 19),
   drive: 0.2, brakeBiasF: 0.65, caF: 130000, caR: 148000, mu: 1.4,
   curve: realCurve({ idle: 1000, low: 0.6, nm: 530, nmFrom: 5500, nmTo: 6800,
@@ -172,12 +179,16 @@ const ARR8: RosterRow = {
 // 4.056 / 2.301 / 1.595 / 1.248 / 1.001 / 0.796 and final 3.7 (none found), the track, top speed
 // 310 km/h (recalled), the 7,000 limit, the box driven as a fast manual, area 2.1 m^2, the CG,
 // the springs; ABS and VDC. Its turbo in physics/turbo.ts. Its V6 is unmapped: today's sound.
+// PACE (measured 4.0 s against the real 3.5): the GR6 dual-clutch changes gear in 150-200 ms
+// (en.wikipedia.org Nissan_GT-R: 0.175 here, not the shared 0.25 of a manual); its boost is built
+// by the launch (physics/turbo.ts: the launch-control hold) and its torque is full from 3,200 rpm.
 const GTARR: RosterRow = {
   id: 'nissun-gtarr', name: 'Nissun GT-Arr R35', kind: 'gtarr', cls: 'road',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.12, cyl: 6,
   aids: { abs: true, tcs: true },
   mass: 1740, lf: 1.279, lr: 1.501, len: 4.656, wid: 1.895, trackWidth: 1.595,
+  shiftTime: 0.175,
   tyreWidth: 0.285, wheelR: tyreR(285, 35, 20),
   drive: 0.2, brakeBiasF: 0.65, caF: 132000, caR: 142000, mu: 1.38,
   curve: realCurve({ idle: 800, low: 0.5, nm: 588, nmFrom: 3200, nmTo: 5200,

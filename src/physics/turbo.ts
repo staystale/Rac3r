@@ -74,8 +74,10 @@ export const TURBO: Record<string, TurboSpec> = {
   'adl-enviro400': DIESEL_BIG,
   // CAR BATCH 6 PART B (EST): the Supra's sequential twins, the GT-R's twin turbos, the
   // Roadster's little single
-  'toyoter-soopra': { spoolS: 0.7, naShare: 0.55 },
-  'nissun-gtarr': { spoolS: 0.5, naShare: 0.55 },
+  // PACE: the Supra's sequential twins give boost from 1,800 rpm (Wikipedia A80); the GT-R's
+  // launch control holds the revs with the throttle open so the boost is built at the start
+  'toyoter-soopra': { spoolS: 0.4, naShare: 0.8 },
+  'nissun-gtarr': { spoolS: 0.3, naShare: 0.8 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 
