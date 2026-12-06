@@ -41,6 +41,10 @@ const HOLD_SHARE = 1.15;
 const FADE_IN_S = 0.1, FADE_OUT_S = 0.15;
 // s after which a faded-out voice is stopped and freed (its level is 6 time constants down)
 const FREE_AFTER_S = 0.3;
+// the fade of a voice that is stolen or swapped, s; its nodes go after STEAL_FREE_MS (the voice's
+// own retire is 80 ms and its mix goes at 300 ms)
+const STEAL_FADE_S = 0.03;
+const STEAL_FREE_MS = 400;
 /** m/s: the speed of sound; the Doppler factor's limits, the smoothing and the change allowed. */
 const SOUND_MS = 343, DOPPLER_MIN = 0.8, DOPPLER_MAX = 1.25;
 const DOPPLER_TC_S = 0.08, DOPPLER_SLEW_PER_S = 0.5;
@@ -222,13 +226,15 @@ function startVoice(ctx: AudioContext, out: AudioNode, car: EngineCar, bank: Sam
 }
 
 /**
- * Frees a voice.
+ * Frees a voice: it fades out first (a stolen or swapped voice never cuts), its nodes are
+ * disconnected when the fade is done.
+ * @param now audio clock time, s
  * @param voice the voice
  */
-function freeVoice(voice: Voice): void {
+function freeVoice(now: number, voice: Voice): void {
+  voice.fade.gain.setTargetAtTime(0, now, STEAL_FADE_S / 3);
   voice.voice.stop();
-  voice.tone.disconnect();
-  voice.fade.disconnect();
+  setTimeout(() => { voice.tone.disconnect(); voice.fade.disconnect(); }, STEAL_FREE_MS);
 }
 
 // this frame's best cars and their scores (reused: no allocation per frame)
@@ -284,9 +290,9 @@ export function updateAiEngines(ctx: AudioContext, out: AudioNode, frame: Engine
     if (isPicked(car, picked)) { voice.leavingS = 0; continue; }
     if (voice.leavingS === 0) voice.fade.gain.setTargetAtTime(0, now, FADE_OUT_S / 3);
     voice.leavingS += frameS || 0.016;
-    if (voice.leavingS > FREE_AFTER_S) { freeVoice(voice); VOICES.delete(car); }
+    if (voice.leavingS > FREE_AFTER_S) { freeVoice(now, voice); VOICES.delete(car); }
   }
-  trimLeavers();
+  trimLeavers(ctx);
   for (let i = 0; i < picked; i++) stepVoice(ctx, out, BEST[i], frame, now, frameS);
 }
 
@@ -296,14 +302,14 @@ const LEAVERS_MAX = 2;
 /**
  * Frees the longest-fading voices once more than AI_ENGINE_VOICES + LEAVERS_MAX are alive.
  */
-function trimLeavers(): void {
+function trimLeavers(ctx: BaseAudioContext): void {
   while (VOICES.size > AI_ENGINE_VOICES + LEAVERS_MAX) {
     let oldest: Voice | null = null;
     for (const voice of VOICES.values()) {
       if (voice.leavingS > 0 && (!oldest || voice.leavingS > oldest.leavingS)) oldest = voice;
     }
     if (!oldest) return;
-    freeVoice(oldest);
+    freeVoice(ctx.currentTime, oldest);
     VOICES.delete(oldest.car);
   }
 }
@@ -336,7 +342,7 @@ function stepVoice(ctx: AudioContext, out: AudioNode, candidate: EngineCandidate
   const variant = variantFor(family, engineLevelOf(car));
   let voice = VOICES.get(car);
   if (voice && (voice.family !== family || voice.variant !== variant)) {
-    freeVoice(voice);
+    freeVoice(ctx.currentTime, voice);
     VOICES.delete(car);
     voice = undefined;
   }
@@ -371,7 +377,7 @@ export function silenceAiEngines(now: number): void {
   for (const [car, voice] of VOICES) {
     voice.fade.gain.setTargetAtTime(0, now, FADE_OUT_S / 3);
     voice.leavingS += 0.1;
-    if (voice.leavingS > FREE_AFTER_S) { freeVoice(voice); VOICES.delete(car); }
+    if (voice.leavingS > FREE_AFTER_S) { freeVoice(now, voice); VOICES.delete(car); }
   }
 }
 

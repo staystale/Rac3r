@@ -91,8 +91,12 @@ const SHOTS: Shot[] = [];
  * @param shot the voice
  */
 function fadeShot(ctx: BaseAudioContext, shot: Shot): void {
-  shot.gain.gain.setTargetAtTime(0, ctx.currentTime, LIQUID.fadeS / 3);
-  shot.source.stop(ctx.currentTime + LIQUID.fadeS);
+  // (a straight ramp to nothing: a time constant would leave 5 % to be cut)
+  const now = ctx.currentTime;
+  shot.gain.gain.cancelScheduledValues(now);
+  shot.gain.gain.setValueAtTime(shot.gain.gain.value, now);
+  shot.gain.gain.linearRampToValueAtTime(0, now + LIQUID.fadeS);
+  shot.source.stop(now + LIQUID.fadeS + 0.02);
 }
 
 /**
