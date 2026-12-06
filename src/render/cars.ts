@@ -76,6 +76,11 @@ interface CarsContext extends CarsHelpers {
   view: View;
 }
 
+// A half track in whole px, the same on both sides: Math.round(side * half) sends -(k + 0.5) to -k
+// but +(k + 0.5) to k + 1 (a body's Wp is odd, its wheels at Wp / 2), so the right tyres stuck out
+// a pixel more. Half a pixel rounds toward the middle.
+const wholeHalf = (half: number): number => Math.ceil(half - 0.5);
+
 /**
  * The half track an axle's wheels sit at, px: at the body's EDGE so they poke out at the sides
  * like the reference sprites; a car with a rear track of its own (trackR: the bus) at its REAL
@@ -86,9 +91,9 @@ interface CarsContext extends CarsHelpers {
  * @returns the half width (the tyre sizes: tyreBox)
  */
 function wheelMetrics(spec: RenderCarSpec, sprite: CarSprite, rear = false) {
-  if (spec.trackR) return { halfWidth: halfTrackAt(spec, rear) * SPRITE_PPM };
-  const halfWidth = Math.max((spec.trackWidth || 1.5) / 2 * SPRITE_PPM, sprite.Wp / 2)
-    + (spec.kind === 'track' ? 1 : 0) + (hasLook(spec, ',track,') ? 1 : 0);
+  if (spec.trackR) return { halfWidth: wholeHalf(halfTrackAt(spec, rear) * SPRITE_PPM) };
+  const halfWidth = wholeHalf(Math.max((spec.trackWidth || 1.5) / 2 * SPRITE_PPM, sprite.Wp / 2)
+    + (spec.kind === 'track' ? 1 : 0) + (hasLook(spec, ',track,') ? 1 : 0));
   return { halfWidth };
 }
 
