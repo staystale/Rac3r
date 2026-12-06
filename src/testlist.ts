@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'turini',
+    added: '2026-12-06',
+    name: 'Col de Turini (WRC stage 1): the Monte-Carlo climb, traced from the map',
+    where: 'Test link + &turini=1: TRACK SELECT > RALLY, Col de Turnip (the weather in the setup: snow, '
+      + 'ice, night)',
+    try: 'Drive the stage Moulinet to the col (about 6 km, 21 hairpins, a climb); try the snow '
+      + 'weather and a night start. Look at the hairpins against the real road shape, the drops '
+      + 'at the outsides, the firs, the rock cut, the village at the start and the crowds.',
+    wrong: 'A hairpin too tight to turn or folded on itself, the road floating or cut by the '
+      + 'ground, a drop with no ground under it, props on the road, a stage far over 7 minutes, '
+      + 'snow drawn that the weather did not lay.',
+  },
+  {
     id: 'dakar',
     added: '2026-12-06',
     name: 'Paris-Dakar stages: open desert, checkpoint gates, a map and a compass',

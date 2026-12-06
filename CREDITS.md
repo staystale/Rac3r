@@ -7,6 +7,8 @@ Written by `node tools/creditsmd.mjs` from `src/creditsdata.ts` - edit the list 
 - Circuit venues: roads, buildings, grandstands, fences, woods - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
 - Circuit venues: the heights of the ground - Produced using Copernicus data and information funded by the European Union - EU-DEM layers - [Copernicus data policy](https://land.copernicus.eu/en/data-policy)
 - Circuit venues outside Europe (Snoozuka, Yass Marina, Bathworst): the heights of the ground - Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological Survey - [public domain](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1)
+- Col de Turini (the Monte-Carlo stage): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
+- Col de Turini (the Monte-Carlo stage): the heights of the road - Produced using Copernicus data and information funded by the European Union - EU-DEM layers, via Open Topo Data - [Copernicus data policy](https://land.copernicus.eu/en/data-policy)
 - Spikes Peak (the hill climb): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
 - Spikes Peak (the hill climb): the heights of the road - USGS 3D Elevation Program (3DEP) data via Open Topo Data - [public domain](https://www.opentopodata.org/datasets/ned/)
 
