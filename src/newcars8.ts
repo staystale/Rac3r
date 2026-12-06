@@ -150,15 +150,14 @@ const SHOWGUN: RosterRow = {
 // 0-100 3.9 s (Wikipedia; Audi's manual figure recalled as 4.1). EST: 44 / 56, the 20 % front
 // drive, the torque's band (5,500-6,800), the 8,700 limit, Cd 0.35 x 1.97 m^2, the CG, the
 // springs; ABS and stability control. Its V10 is unmapped: today's sound.
-// PACE (measured 3.5 s against the real 3.9): mass 1,695 = Audi's 1,620 kg DIN + the 75 kg driver
-// the quoted 0-100 is run with (audi-mediacenter 2009 R8 5.2 FSI release: 3.9 s, 1,620 kg); the
-// manual's metal gate is a driver's change, 0.40 s (EST: the shared 0.25 is a quick one).
+// PACE (measured 3.5 s against the real 3.9; audi-mediacenter 2009 R8 5.2 FSI release: 3.9 s,
+// 1,620 kg): the manual's metal gate is a driver's change, 0.40 s (EST: the shared 0.25 is a quick one).
 const ARR8: RosterRow = {
   id: 'ordi-arr8', name: 'Ordi Arr8 V10', kind: 'arr8', cls: 'road',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.11, cyl: 10,
   aids: { abs: true, tcs: true },
-  mass: 1695, lf: 1.484, lr: 1.166, len: 4.435, wid: 1.904, trackWidth: 1.61,
+  mass: 1620, lf: 1.484, lr: 1.166, len: 4.435, wid: 1.904, trackWidth: 1.61,
   shiftTime: 0.4,
   tyreWidth: 0.295, wheelR: tyreR(295, 30, 19),
   drive: 0.2, brakeBiasF: 0.65, caF: 130000, caR: 148000, mu: 1.4,

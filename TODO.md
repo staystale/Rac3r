@@ -96,8 +96,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   published sources 12-06, each row's comment names them; MEASURED top km/h / 0-100 s vs the real
   car): ?mustung Fjord Mustung GT 198 / 6.7 (~204 / ~6.9); ?chargah Doge Chargah R/T 204 / 6.9 (~200 /
   ~7.0); ?zed350 Nissun 350Zed 249 / 6.1 (250 / 5.9); ?soopra Toyoter Soopra Mk4 TT 249 / 5.3 (250 /
-  5.1; pace fixed: quick sequential twins, curve low 0.8); ?showgun Mitsubushy Showgun DI-D 170 / 11.3 (170 / ~12.5 EST); ?arr8 Ordi Arr8 V10 322 / 3.8
-  (316 / 3.9; pace fixed: 1,695 kg with driver, 0.40 s manual change); ?gtarr Nissun GT-Arr R35 315 / 3.6 (310 / 3.5; pace fixed: 0.175 s DCT change, boost built by the launch); ?em5 BMV
+  5.1; pace fixed: quick sequential twins, curve low 0.8); ?showgun Mitsubushy Showgun DI-D 170 / 11.3 (170 / ~12.5 EST); ?arr8 Ordi Arr8 V10 323 / 3.7
+  (316 / 3.9; pace: 0.40 s manual change, still ~5 % quick, cause open); ?gtarr Nissun GT-Arr R35 315 / 3.6 (310 / 3.5; pace fixed: 0.175 s DCT change, boost built by the launch); ?em5 BMV
   Em5 E39 250 / 5.1 (250 / ~5.0); ?ess2000 Honder Ess2000 250 / 6.3 (240 / 6.2); ?roadstar Smurt
   Roadstar 174 / 11.1 (175 / 10.9). Traffic: DfT VEH0120 UK 2025 Q4 counts, taken off the generic
   cars as batch 5 did (newcars8.ts comment). A drift build of the 350Z is its upgrades, later.
