@@ -11,6 +11,7 @@ import { stepPuddles } from "../world/puddles.ts";
 import { stepOil } from "../world/oil.ts";
 import { stepCoverField } from "../world/coverfield.ts";
 import { stepStage, stepJoker, stepRace } from './rules.ts';
+import { stepGates } from './gates.ts';
 import { stepStart } from './order.ts';
 import { placeField } from './rollgrid.ts';
 import { pitInput } from './pitstop.ts';
@@ -126,6 +127,7 @@ export function stepWorld(inp: CarInput) {
   updateRecoveryTracking(game.car, PHYSICS_STEP_SECONDS);
   stepJoker(game, game.car);
   stepStage(game, PHYSICS_STEP_SECONDS);
+  if (LEVEL.dakar) stepGates();   // ?dakar: the checkpoint gates (game/gates.ts)
   // GHOST CARS: record the lap / run, place the best's ghost (game/ghostrun.ts)
   stepGhost();
   // THE ENDLESS HIGHWAY: build ahead / drop behind; when the window moves, everything

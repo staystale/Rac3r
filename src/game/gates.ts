@@ -1,0 +1,108 @@
+// game/gates.ts - THE DAKAR STAGE'S CHECKPOINT GATES (?dakar, dakar.ts): each gate is a line
+// across the route, a flag at each end; your car must cross it, in order. Crossing one that is
+// ahead of the next owed gate means the gates between were missed; a gate still owed at the
+// finish was missed too. Each miss is a time penalty on the stage (game.stage.pen, the same sum a
+// track cut adds), told on the notice card as a cut is. Only your car is judged: the AI follow the
+// route's line, which runs through the middle of every gate. Read the gates, never changes them.
+import { LEVEL } from '../world/state.ts';
+import { game } from './state.ts';
+
+// a step longer than this is a reset or a put-back, not driving through a gate
+const MAX_STEP_M = 30;
+// the gates ahead of the next owed one that are looked at each step
+const LOOK_AHEAD = 3;
+
+/** This run's gate book. */
+interface GateBook { level: unknown; next: number; prevX: number; prevY: number; hasPrev: boolean;
+  missed: number; settled: boolean }
+const BOOK: GateBook = { level: null, next: 0, prevX: 0, prevY: 0, hasPrev: false, missed: 0,
+  settled: false };
+
+/** A point of a crossing test, m. */
+interface Spot { x: number; y: number }
+
+/**
+ * Which side of the line from one point to another a third lies (its sign).
+ * @param lineStart the line's start
+ * @param lineEnd the line's end
+ * @param spot the third point
+ * @returns the cross product's z
+ */
+function sideOf(lineStart: Spot, lineEnd: Spot, spot: Spot): number {
+  return (lineEnd.x - lineStart.x) * (spot.y - lineStart.y)
+    - (lineEnd.y - lineStart.y) * (spot.x - lineStart.x);
+}
+
+/**
+ * Whether the step from one point to another crosses a gate's line.
+ * @param stepFrom the step's start
+ * @param stepTo the step's end
+ * @param gateFrom one end of the gate
+ * @param gateTo the other end
+ * @returns true when they cross
+ */
+export function segmentsCross(stepFrom: Spot, stepTo: Spot, gateFrom: Spot, gateTo: Spot): boolean {
+  return sideOf(stepFrom, stepTo, gateFrom) * sideOf(stepFrom, stepTo, gateTo) < 0
+    && sideOf(gateFrom, gateTo, stepFrom) * sideOf(gateFrom, gateTo, stepTo) < 0;
+}
+
+/**
+ * Charges missed gates: seconds on the stage and a line on the notice card.
+ * @param count how many were missed
+ */
+function charge(count: number): void {
+  if (count <= 0 || !LEVEL.dakar) return;
+  const penalty = count * LEVEL.dakar.penaltyS;
+  BOOK.missed += count;
+  game.stage.pen += penalty;
+  game.notice = { text: (count > 1 ? count + ' GATES MISSED +' : 'GATE MISSED +') + penalty + ' s',
+    at: performance.now() };
+}
+
+/**
+ * The gates, once per sim step (after the stage timer): crossings, misses, and the finish.
+ */
+export function stepGates(): void {
+  const data = LEVEL.dakar;
+  if (!data) return;
+  const stage = game.stage, car = game.car;
+  if (BOOK.level !== LEVEL || stage.state === 'ready') {
+    Object.assign(BOOK, { level: LEVEL, next: 0, hasPrev: false, missed: 0, settled: false });
+  }
+  if (stage.state === 'done') {
+    if (!BOOK.settled) {
+      BOOK.settled = true;
+      const owed = data.gates.length - BOOK.next;
+      charge(owed);
+      if (owed > 0 && stage.last != null) stage.last += owed * data.penaltyS;
+    }
+    return;
+  }
+  if (stage.state !== 'running') {
+    BOOK.hasPrev = false;
+    return;
+  }
+  if (BOOK.hasPrev && Math.hypot(car.x - BOOK.prevX, car.y - BOOK.prevY) < MAX_STEP_M) {
+    for (let idx = BOOK.next; idx < Math.min(data.gates.length, BOOK.next + LOOK_AHEAD); idx++) {
+      const gate = data.gates[idx], nx = -Math.sin(gate.heading), ny = Math.cos(gate.heading);
+      const gateFrom = { x: gate.x - nx * gate.half, y: gate.y - ny * gate.half };
+      const gateTo = { x: gate.x + nx * gate.half, y: gate.y + ny * gate.half };
+      if (!segmentsCross({ x: BOOK.prevX, y: BOOK.prevY }, car, gateFrom, gateTo)) continue;
+      charge(idx - BOOK.next);
+      BOOK.next = idx + 1;
+      break;
+    }
+  }
+  BOOK.prevX = car.x;
+  BOOK.prevY = car.y;
+  BOOK.hasPrev = true;
+}
+
+/**
+ * What the tools read: gates passed, gates missed.
+ * @returns the counts
+ */
+export function gateBook(): { passed: number; missed: number; total: number } {
+  return { passed: BOOK.next - BOOK.missed, missed: BOOK.missed,
+    total: LEVEL.dakar ? LEVEL.dakar.gates.length : 0 };
+}
