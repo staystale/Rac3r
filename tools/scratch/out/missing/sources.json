@@ -83,6 +83,18 @@
   "fetched": "2026-12-06",
   "bytes": 76416
  },
+ "163727": {
+  "kind": "cw",
+  "file": "cw-163727.mp3",
+  "page": "https://freesound.org/people/felix.blume/sounds/163727/",
+  "direct": "https://cdn.freesound.org/previews/163/163727_1661766-hq.mp3",
+  "title": "Cow mooing in south of France (Limousin)",
+  "author": "felix.blume",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 356400
+ },
  "185745": {
   "kind": "hb",
   "file": "hb-185745.mp3",
@@ -119,6 +131,18 @@
   "fetched": "2026-12-06",
   "bytes": 32256
  },
+ "208111": {
+  "kind": "pf",
+  "file": "pf-208111.mp3",
+  "page": "https://freesound.org/people/Planman/sounds/208111/",
+  "direct": "https://cdn.freesound.org/previews/208/208111_2661585-hq.mp3",
+  "title": "Poof of Smoke",
+  "author": "Planman",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 24192
+ },
  "250517": {
   "kind": "flag",
   "file": "flag-250517.mp3",
@@ -131,6 +155,18 @@
   "fetched": "2026-12-06",
   "bytes": 1654656
  },
+ "321967": {
+  "kind": "sh",
+  "file": "sh-321967.mp3",
+  "page": "https://freesound.org/people/n_audioman/sounds/321967/",
+  "direct": "https://cdn.freesound.org/previews/321/321967_3554699-hq.mp3",
+  "title": "Sheep_Bleat.wav",
+  "author": "n_audioman",
+  "licence": "CC BY/4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "fetched": "2026-12-06",
+  "bytes": 31488
+ },
  "330638": {
   "kind": "flag",
   "file": "flag-330638.mp3",
@@ -142,6 +178,30 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "fetched": "2026-12-06",
   "bytes": 734697
+ },
+ "332602": {
+  "kind": "pf",
+  "file": "pf-332602.mp3",
+  "page": "https://freesound.org/people/vckhaze/sounds/332602/",
+  "direct": "https://cdn.freesound.org/previews/332/332602_167075-hq.mp3",
+  "title": "Smoke Bomb",
+  "author": "vckhaze",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 33888
+ },
+ "336495": {
+  "kind": "td",
+  "file": "td-336495.mp3",
+  "page": "https://freesound.org/people/Faulkin/sounds/336495/",
+  "direct": "https://cdn.freesound.org/previews/336/336495_5866833-hq.mp3",
+  "title": "LowHit_01.wav",
+  "author": "Faulkin",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 6575
  },
  "348224": {
   "kind": "sw",
@@ -166,6 +226,18 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "fetched": "2026-12-06",
   "bytes": 180307
+ },
+ "383144": {
+  "kind": "sh",
+  "file": "sh-383144.mp3",
+  "page": "https://freesound.org/people/zachrau/sounds/383144/",
+  "direct": "https://cdn.freesound.org/previews/383/383144_676927-hq.mp3",
+  "title": "Sheep bleating",
+  "author": "zachrau",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 1052064
  },
  "383887": {
   "kind": "wg",
@@ -299,6 +371,18 @@
   "fetched": "2026-12-06",
   "bytes": 65745
  },
+ "474605": {
+  "kind": "th",
+  "file": "th-474605.mp3",
+  "page": "https://freesound.org/people/mycompasstv/sounds/474605/",
+  "direct": "https://cdn.freesound.org/previews/474/474605_3902754-hq.mp3",
+  "title": "Rain storm thunder rumble traffic in city",
+  "author": "mycompasstv",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 2375424
+ },
  "478647": {
   "kind": "coin",
   "file": "coin-478647.mp3",
@@ -311,6 +395,42 @@
   "fetched": "2026-12-06",
   "bytes": 37226
  },
+ "482206": {
+  "kind": "tr",
+  "file": "tr-482206.mp3",
+  "page": "https://freesound.org/people/jakobhandersen/sounds/482206/",
+  "direct": "https://cdn.freesound.org/previews/482/482206_1068580-hq.mp3",
+  "title": "Trains passing in Helsinki - xy -7.wav",
+  "author": "jakobhandersen",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 578736
+ },
+ "486557": {
+  "kind": "th",
+  "file": "th-486557.mp3",
+  "page": "https://freesound.org/people/xUMR/sounds/486557/",
+  "direct": "https://cdn.freesound.org/previews/486/486557_5953161-hq.mp3",
+  "title": "thunder.rumble.ogg",
+  "author": "xUMR",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 433323
+ },
+ "486558": {
+  "kind": "th",
+  "file": "th-486558.mp3",
+  "page": "https://freesound.org/people/xUMR/sounds/486558/",
+  "direct": "https://cdn.freesound.org/previews/486/486558_5953161-hq.mp3",
+  "title": "thunder.rumble.loop.ogg",
+  "author": "xUMR",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 88240
+ },
  "495238": {
   "kind": "hb",
   "file": "hb-495238.mp3",
@@ -322,6 +442,90 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "fetched": "2026-12-06",
   "bytes": 7239
+ },
+ "496187": {
+  "kind": "td",
+  "file": "td-496187.mp3",
+  "page": "https://freesound.org/people/JonasTisell/sounds/496187/",
+  "direct": "https://cdn.freesound.org/previews/496/496187_3910073-hq.mp3",
+  "title": "Light Body thud (on clothing)",
+  "author": "JonasTisell",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 9446
+ },
+ "504626": {
+  "kind": "td",
+  "file": "td-504626.mp3",
+  "page": "https://freesound.org/people/leonelmail/sounds/504626/",
+  "direct": "https://cdn.freesound.org/previews/504/504626_4437257-hq.mp3",
+  "title": "BODY FALL - V HVY - DIRT",
+  "author": "leonelmail",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 41172
+ },
+ "513565": {
+  "kind": "cw",
+  "file": "cw-513565.mp3",
+  "page": "https://freesound.org/people/spurioustransients/sounds/513565/",
+  "direct": "https://cdn.freesound.org/previews/513/513565_2898771-hq.mp3",
+  "title": "Cow moo #8",
+  "author": "spurioustransients",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 254521
+ },
+ "515881": {
+  "kind": "sh",
+  "file": "sh-515881.mp3",
+  "page": "https://freesound.org/people/klankbeeld/sounds/515881/",
+  "direct": "https://cdn.freesound.org/previews/515/515881_1648170-hq.mp3",
+  "title": "sheep bleats 009.wav",
+  "author": "klankbeeld",
+  "licence": "CC BY/4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "fetched": "2026-12-06",
+  "bytes": 54336
+ },
+ "520163": {
+  "kind": "tr",
+  "file": "tr-520163.mp3",
+  "page": "https://freesound.org/people/Profispiesser/sounds/520163/",
+  "direct": "https://cdn.freesound.org/previews/520/520163_6667441-hq.mp3",
+  "title": "BGSaSc Berlin Train Bridge Background Atmosphere Trains Passing",
+  "author": "Profispiesser",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 3734832
+ },
+ "530296": {
+  "kind": "tr",
+  "file": "tr-530296.mp3",
+  "page": "https://freesound.org/people/Sandermotions/sounds/530296/",
+  "direct": "https://cdn.freesound.org/previews/530/530296_1402315-hq.mp3",
+  "title": "Train passing at high speed",
+  "author": "Sandermotions",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 282048
+ },
+ "532234": {
+  "kind": "pf",
+  "file": "pf-532234.mp3",
+  "page": "https://freesound.org/people/valeofhearts/sounds/532234/",
+  "direct": "https://cdn.freesound.org/previews/532/532234_5285794-hq.mp3",
+  "title": "Dry Puff.wav",
+  "author": "valeofhearts",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 21396
  },
  "538146": {
   "kind": "coin",
@@ -359,6 +563,30 @@
   "fetched": "2026-12-06",
   "bytes": 89171
  },
+ "546479": {
+  "kind": "cw",
+  "file": "cw-546479.mp3",
+  "page": "https://freesound.org/people/invertedturtle/sounds/546479/",
+  "direct": "https://cdn.freesound.org/previews/546/546479_11588763-hq.mp3",
+  "title": "Cow Moo 2",
+  "author": "invertedturtle",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 51817
+ },
+ "546481": {
+  "kind": "cw",
+  "file": "cw-546481.mp3",
+  "page": "https://freesound.org/people/invertedturtle/sounds/546481/",
+  "direct": "https://cdn.freesound.org/previews/546/546481_11588763-hq.mp3",
+  "title": "Cow Moo",
+  "author": "invertedturtle",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 28385
+ },
  "555112": {
   "kind": "spray",
   "file": "spray-555112.mp3",
@@ -383,6 +611,18 @@
   "fetched": "2026-12-06",
   "bytes": 17328
  },
+ "580540": {
+  "kind": "th",
+  "file": "th-580540.mp3",
+  "page": "https://freesound.org/people/exuberate/sounds/580540/",
+  "direct": "https://cdn.freesound.org/previews/580/580540_1810340-hq.mp3",
+  "title": "Rain on Interior windows with rumbling thunder",
+  "author": "exuberate",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 1818528
+ },
  "584168": {
   "kind": "till",
   "file": "till-584168.mp3",
@@ -394,6 +634,18 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "fetched": "2026-12-06",
   "bytes": 300240
+ },
+ "593096": {
+  "kind": "tr",
+  "file": "tr-593096.mp3",
+  "page": "https://freesound.org/people/FunWithSound/sounds/593096/",
+  "direct": "https://cdn.freesound.org/previews/593/593096_6456158-hq.mp3",
+  "title": "Train Passing By 151 with Track Noises, Whooshing.mp3",
+  "author": "FunWithSound",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 183096
  },
  "608433": {
   "kind": "coin",
@@ -431,6 +683,18 @@
   "fetched": "2026-12-06",
   "bytes": 34548
  },
+ "653910": {
+  "kind": "td",
+  "file": "td-653910.mp3",
+  "page": "https://freesound.org/people/Krokulator/sounds/653910/",
+  "direct": "https://cdn.freesound.org/previews/653/653910_13579627-hq.mp3",
+  "title": "soft-hit.wav",
+  "author": "Krokulator",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 7411
+ },
  "657793": {
   "kind": "spray",
   "file": "spray-657793.mp3",
@@ -466,6 +730,18 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
   "fetched": "2026-12-06",
   "bytes": 44016
+ },
+ "739070": {
+  "kind": "pf",
+  "file": "pf-739070.mp3",
+  "page": "https://freesound.org/people/marokki/sounds/739070/",
+  "direct": "https://cdn.freesound.org/previews/739/739070_6663872-hq.mp3",
+  "title": "Poof Smoke Bomb",
+  "author": "marokki",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 78111
  },
  "766499": {
   "kind": "flag",
@@ -515,6 +791,30 @@
   "fetched": "2026-12-06",
   "bytes": 36214
  },
+ "798831": {
+  "kind": "tr",
+  "file": "tr-798831.mp3",
+  "page": "https://freesound.org/people/rthijs/sounds/798831/",
+  "direct": "https://cdn.freesound.org/previews/798/798831_6803900-hq.mp3",
+  "title": "passing train",
+  "author": "rthijs",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 774816
+ },
+ "817695": {
+  "kind": "pf",
+  "file": "pf-817695.mp3",
+  "page": "https://freesound.org/people/waymonds/sounds/817695/",
+  "direct": "https://cdn.freesound.org/previews/817/817695_2981397-hq.mp3",
+  "title": "Air Puff",
+  "author": "waymonds",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 16704
+ },
  "835173": {
   "kind": "wg",
   "file": "wg-835173.mp3",
@@ -563,6 +863,54 @@
   "fetched": "2026-12-06",
   "bytes": 153600
  },
+ "867420": {
+  "kind": "th",
+  "file": "th-867420.mp3",
+  "page": "https://freesound.org/people/wrinkledsack/sounds/867420/",
+  "direct": "https://cdn.freesound.org/previews/867/867420_2040107-hq.mp3",
+  "title": "Distance rumbling thunder",
+  "author": "wrinkledsack",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 11188128
+ },
+ "867553": {
+  "kind": "cw",
+  "file": "cw-867553.mp3",
+  "page": "https://freesound.org/people/calebmills99/sounds/867553/",
+  "direct": "https://cdn.freesound.org/previews/867/867553_13780674-hq.mp3",
+  "title": "COW_MOO",
+  "author": "calebmills99",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 118800
+ },
+ "867852": {
+  "kind": "sh",
+  "file": "sh-867852.mp3",
+  "page": "https://freesound.org/people/yazwang/sounds/867852/",
+  "direct": "https://cdn.freesound.org/previews/867/867852_19185802-hq.mp3",
+  "title": "Sheep Bleat Imitation",
+  "author": "yazwang",
+  "licence": "CC BY/4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "fetched": "2026-12-06",
+  "bytes": 379766
+ },
+ "872227": {
+  "kind": "td",
+  "file": "td-872227.mp3",
+  "page": "https://freesound.org/people/KoimeMatsuchiya/sounds/872227/",
+  "direct": "https://cdn.freesound.org/previews/872/872227_19256798-hq.mp3",
+  "title": "Soft Impact - Pillow Hit",
+  "author": "KoimeMatsuchiya",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 11472
+ },
  "877387": {
   "kind": "jack",
   "file": "jack-877387.mp3",
@@ -586,5 +934,17 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "fetched": "2026-12-06",
   "bytes": 7536
+ },
+ "881590": {
+  "kind": "sh",
+  "file": "sh-881590.mp3",
+  "page": "https://freesound.org/people/randoooooog/sounds/881590/",
+  "direct": "https://cdn.freesound.org/previews/881/881590_19620121-hq.mp3",
+  "title": "sheep baaing / bleating",
+  "author": "randoooooog",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 580155
  }
 }

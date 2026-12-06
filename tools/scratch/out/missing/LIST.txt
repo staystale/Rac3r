@@ -122,3 +122,45 @@ d04-indicator.wav  -  04 INDICATOR tick-tock: 3 options (over a driving engine)
   2.7 s  option 2: indicator 2  [629304 greatsoundstube CC0]
   4.8 s  option 3: indicator 3  [544640 jeneveev CC0]
 
+d18-thunder.wav  -  18 THUNDER (rare, heavy rain only): 5 options (on its own)
+  0.6 s  option 1: thunder 1  [Freesound 486557 xUMR CC0]
+  9.6 s  option 2: thunder 2  [474605 mycompasstv CC0]
+  19.6 s  option 3: thunder 3  [580540 exuberate CC0]
+  29.6 s  option 4: thunder 4  [867420 wrinkledsack CC0 (a)]
+  39.6 s  option 5: thunder 5  [867420 wrinkledsack CC0 (b)]
+
+d20a-sheep.wav  -  20a SHEEP: faint ambient baa, faint, then LOUD (hit): 5 options (on its own)
+  0.6 s  option 1: sheep 1  [Freesound 881590 randoooooog CC0]
+  11.6 s  option 2: sheep 2  [383144 zachrau CC0]
+  22.1 s  option 3: sheep 3  [867852 yazwang CC BY]
+  32.6 s  option 4: sheep 4  [321967 n_audioman CC BY]
+  42.4 s  option 5: sheep 5  [515881 klankbeeld CC BY]
+
+d20b-cow.wav  -  20b COW: faint ambient moo, faint, then LOUD (hit): 5 options (on its own)
+  0.6 s  option 1: cow 1  [Freesound 163727 felix.blume CC0]
+  12.1 s  option 2: cow 2  [546481 invertedturtle CC0]
+  22.0 s  option 3: cow 3  [546479 invertedturtle CC0]
+  32.6 s  option 4: cow 4  [867553 calebmills99 CC0]
+  44.1 s  option 5: cow 5  [513565 spurioustransients CC0]
+
+d20c-hit-thud.wav  -  20c ANIMAL HIT soft thud: 5 options (x2 each) (over a driving engine)
+  0.6 s  option 1: thud 1  [Freesound 872227 KoimeMatsuchiya CC0]
+  3.1 s  option 2: thud 2  [653910 Krokulator CC0]
+  5.5 s  option 3: thud 3  [496187 JonasTisell CC0]
+  7.9 s  option 4: thud 4  [504626 leonelmail CC0]
+  10.6 s  option 5: thud 5  [336495 Faulkin CC0]
+
+d20d-sheep-poof.wav  -  20d SHEEP POOF: 5 options (over a driving engine)
+  0.6 s  option 1: poof 1  [Freesound 817695 waymonds CC0]
+  2.6 s  option 2: poof 2  [208111 Planman CC0]
+  4.7 s  option 3: poof 3  [739070 marokki CC0]
+  7.3 s  option 4: poof 4  [532234 valeofhearts CC0]
+  9.3 s  option 5: poof 5  [332602 vckhaze CC0]
+
+d19-train.wav  -  19 TRAIN passing (the game has NO train sound today): 5 options (on its own)
+  0.6 s  option 1: train 1  [Freesound 482206 jakobhandersen CC0 (a)]
+  11.1 s  option 2: train 2  [798831 rthijs CC0]
+  22.6 s  option 3: train 3  [530296 Sandermotions CC0]
+  32.1 s  option 4: train 4  [593096 FunWithSound CC0]
+  40.6 s  option 5: train 5  [482206 jakobhandersen CC0 (b)]
+
