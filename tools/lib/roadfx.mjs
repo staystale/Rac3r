@@ -5,7 +5,7 @@
 // at HIGHPASS_HZ (the bands before / after are printed). The surface loops and the bump one-shots
 // are copied as they are, as are the tarmac's roll (roll-1) and the two rain loops.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { biquad, biquadCoefs, circular, readWav, rms, wavBytes } from './dsp.mjs';
+import { SAMPLE_RATE, biquad, biquadCoefs, circular, readWav, rms, wavBytes } from './dsp.mjs';
 import { bandShares } from './spectro.mjs';
 
 // Hz: the engine under skid-5 / skid-6 sits below this (their <0.5 kHz shares were 51 % / 34 %)
@@ -18,6 +18,8 @@ const SNOW_RMS_DB = -29;
 
 const SQUEALS = { lateral: 'skid-1', brake: 'skid-3', spin: 'skid-5', slide: 'skid-6' };
 const HIGHPASSED = new Set(['skid-5', 'skid-6']);
+// s: the fade at the end of a one-shot (a bump)
+const FADE_END_S = 0.015;
 
 /**
  * Bakes every road sound.
@@ -41,6 +43,13 @@ export function bakeRoadfx(root, manifest) {
     const gain = 10 ** (rmsDb / 20) / rms(sig);
     return sig.map((val) => val * gain);
   };
+  // a one-shot's last FADE_END_S fades to nothing, so a cut tail never clicks (a bump keeps its hard
+  // start: it is an impact)
+  const fadedEnd = (sig) => {
+    const out = Float64Array.from(sig), count = Math.round(FADE_END_S * SAMPLE_RATE);
+    for (let i = 0; i < count && i < out.length; i++) out[out.length - 1 - i] *= i / count;
+    return out;
+  };
   const squeal = (id) => bake(id + '-loop', (sig) => {
     let out = sig;
     if (HIGHPASSED.has(id)) {
@@ -57,7 +66,7 @@ export function bakeRoadfx(root, manifest) {
     rain: { light: bake('rain-1-loop'), heavy: bake('rain-2-loop') },
     snow: ['snow-r1-loop', 'snow-r2-loop', 'snow-r3-loop'].map((id) => bake(id, levelled(SNOW_RMS_DB))),
     ice: ['ice-h1-loop', 'ice-h2-loop'].map((id) => bake(id)),
-    bump: { front: bake('bump-1'), rear: bake('bump-2') },
+    bump: { front: bake('bump-1', fadedEnd), rear: bake('bump-2', fadedEnd) },
   };
   return rows;
 }
