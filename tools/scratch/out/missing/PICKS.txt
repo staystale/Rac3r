@@ -31,3 +31,8 @@ Chequered flag ... d32-flag-2, played 2-3 times in quick succession (slightly va
 Finish cheer ..... d33-cheer-1 and -2 for circuits (random), -4 for stadium venues, -5 for rallies. NEVER -3
 Money won ........ d34-money-4 for now; once the menu family is chosen, a synth flourish from that family is layered in
 Trains ........... d35-train-1, -3 and -5, a random one per train
+MENU FAMILY (final, owner 12-06): "crushed" variation of the jblips confirm. CREDIT: Juhani Junkala, "The Essential Retro Video Game Sound Effects Collection [512 sounds]" (OpenGameArt), CC0 (no credit required).
+  tap = opt/d38-menu-tap.wav (d37-tap-crushed); back = opt/d38-menu-back.wav (d37-back-crushed); confirm = opt/d38-menu-confirm.wav (d37-confirm-crushed)
+  toggle = opt/d38-menu-toggle.wav (the OLD crushed reset sound, d37-reset-crushed); reset = opt/d38-menu-reset.wav (first hit only of the old crushed toggle, 75 ms with a 20 ms fade)
+  sequence for listening: opt/d38-menu-seq.wav (tap, tap, back, toggle, confirm, reset)
+Money won (final): opt/d38-money.wav = d34-money-4 (clubmydia till CC0 + plasterbrain coins CC0) with the family confirm layered at 1.15 s, just after the coins
