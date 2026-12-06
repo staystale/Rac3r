@@ -141,6 +141,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'stopping or stuttering.',
   },
   {
+    id: 'realsfx',
+    added: '2026-12-06',
+    name: 'Real recordings for the turbo whine, the dump valve and the police siren',
+    where: 'Test link + &newsound=1&siren=1: a turbo petrol car, a turbo diesel, a car with no '
+      + 'turbo; a chase with police cars',
+    try: 'Hold the throttle in a turbo car: a whine rises with the boost (a diesel has it too); '
+      + 'lift off at high boost: one puff on a petrol turbo car, none on a diesel or a car with '
+      + 'no turbo. In a chase the siren is a steady wail that follows the police car by distance '
+      + 'and side (not a pass-by that fades in and out).',
+    wrong: 'A whine that is too loud, bassy or clicks at the loop point, a puff on a diesel, a '
+      + 'siren that swells and fades by itself or jumps at its loop, a siren with no ?newsound '
+      + 'that sounds different from before.',
+  },
+  {
     id: 'upgradepops',
     added: '2026-12-06',
     name: 'Backfire pops on a lift-off only for upgraded engines (level 8 or more)',

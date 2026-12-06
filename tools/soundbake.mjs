@@ -12,7 +12,8 @@ import { mkdirSync, writeFileSync, statSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { wavBytes, readWav, SAMPLE_RATE } from './lib/dsp.mjs';
 import { FAMILIES, VARIANTS, buildEngineLoop } from './lib/enginebake.mjs';
-import { blowOff, popSet, turboWhoosh } from './lib/oneshots.mjs';
+import { popSet } from './lib/oneshots.mjs';
+import { sirenLoop } from './lib/sirenloop.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -21,9 +22,18 @@ const wantSpectro = process.argv.includes('--spectro');
 mkdirSync(outDir + 'engine', { recursive: true });
 if (wantSpectro) mkdirSync(specDir, { recursive: true });
 
-// the whoosh's level at full boost: about -16 to -18 dB vs the engine (round 2's 0.08 sat at -26 to
-// -29 dB and was not noticed; the round-1 whistle's 0.32 was a tone at -13)
-const WHOOSH_GAIN = 0.28;
+// the turbo loop's level at full boost. The recording is baked at -3 dBFS peak (-22.2 dB RMS) and
+// played at this gain: measured (tools/scratch/_g2drive.mjs) it sits at -21.6 dB against the engine
+// at full boost in the i4 drive demo, as in the rec2 drive clip the owner approved (12-06); 0.28
+// sat 1.6 dB under it at the new pitch (the clip played at 0.7 + 0.6 x boost, this at 0.85 + 0.15)
+const WHOOSH_GAIN = 0.34;
+// the turbo recording's strongest frequency, Hz (measured on the loop's mean spectrum)
+const TURBO_HZ = 1800;
+// the turbo plays at its own pitch at full boost and a little lower at low boost
+const TURBO_RATE0 = 0.85, TURBO_SPAN = 0.15;
+// dBFS RMS of the siren loop (about -1 dBFS peak: the wail loop has a 12 dB crest factor); the
+// game lifts it to the old siren's level (SIREN_LOOP_GAIN in src/audiosiren.ts)
+const SIREN_RMS_DB = -13;
 const R1_SHOTS = { gear: [0, 1, 2, 3].map((n) => `gear-${n}.wav`),
   blowoff: [0, 1, 2, 3].map((n) => `blowoff-${n}.wav`),
   pops: [0, 1, 2, 3].map((n) => `pops-${n}.wav`) };
@@ -106,12 +116,21 @@ for (const famId of Object.keys(FAMILIES)) {
   entry.variants.B = { label: 'R1 sporty', files, shots: R1_SHOTS };
 }
 
-// the one-shots: 4 variants each
+/**
+ * A committed recording (16-bit mono 22050 Hz) from tools/sounds/rec/.
+ * @param {string} name the file
+ * @returns {Float64Array} the samples -1..1
+ */
+function recording(name) {
+  return readWav(readFileSync(root + 'tools/sounds/rec/' + name));
+}
+
+// the one-shots: 4 variants each (the gear and the blow-off: one real recording)
 // GEAR is a real recording (owner pick 12-06): "Gear 1 - Mustang gear stick" by mincedbeats,
 // https://freesound.org/s/630543 , CC0 1.0. Copied from tools/sounds/rec/ (16-bit mono 22050 Hz
 // already), leading silence over 20 ms trimmed, scaled to the RMS of the old generated gear shot.
 function gearRecording() {
-  const sig = readWav(readFileSync(root + 'tools/sounds/rec/gear-mustang-630543.wav'));
+  const sig = recording('gear-mustang-630543.wav');
   let peak = 0;
   for (const v of sig) peak = Math.max(peak, Math.abs(v));
   let lead = 0;
@@ -123,23 +142,41 @@ function gearRecording() {
   return out.map((v) => v * scale);
 }
 const GEAR_TARGET_RMS_DB = -30.5;
-const shotMakers = { gear: () => gearRecording(), blowoff: blowOff, pops: popSet };
+// BLOW-OFF is a real recording (owner pick 12-06): the Evo VI lift-off puff, "Mitsubishi Lancer
+// Evolution VI - engine and exhaust sound" (YouTube p2UANOqploM) by prone, Wikimedia Commons, CC BY
+// 3.0, high-passed 1.5 kHz, tools/sounds/rec/dumpvalve-evo6.wav, 16-bit mono 22050 Hz at -3 dBFS
+// peak; copied as it is (played at the one-shot gain 0.7, as in the approved drive clip).
+const shotMakers = { gear: () => gearRecording(), blowoff: () => recording('dumpvalve-evo6.wav'),
+  pops: popSet };
+const RECORDED = ['gear', 'blowoff'];
 for (const [kind, make] of Object.entries(shotMakers)) {
   const made = [];
-  for (let variant = 0; variant < (kind === 'gear' ? 1 : 4); variant++) {
+  for (let variant = 0; variant < (RECORDED.includes(kind) ? 1 : 4); variant++) {
     const sig = make(variant);
-    const rel = kind === 'gear' ? 'rec-gear-0.wav' : `r2-${kind}-${variant}.wav`;
+    const rel = RECORDED.includes(kind) ? `rec-${kind}-0.wav` : `r2-${kind}-${variant}.wav`;
     manifest.shots[kind].push(rel);
     rows.push({ name: rel, rpm: 0, len: sig.length, ...writeSound(rel, sig), ...bandShares(sig) });
     made.push(sig);
   }
   if (wantSpectro) writeSpectro('shots-' + kind, made, 0);
 }
-const whoosh = turboWhoosh();
-manifest.turbo.M = manifest.turbo.X = { file: 'turbo-r2.wav', hz: whoosh.freq, gain: WHOOSH_GAIN,
-  rate0: 1, span: 1 };
-rows.push({ name: 'turbo-r2.wav', rpm: 0, len: whoosh.samples.length,
-  ...writeSound('turbo-r2.wav', whoosh.samples), ...bandShares(whoosh.samples) });
+// TURBO is a real recording (owner pick 12-06): the Skyline GT-R R34 whine, "Nissan Skyline GT-R -
+// engine and exhaust sound" (YouTube NpqxDM7pejs) by LowFps, Wikimedia Commons, CC BY 3.0, band-
+// passed 1.2-6 kHz and cut into a 2.7 s loop with a 0.3 s crossfade (no fade to silence at its
+// ends), tools/sounds/rec/turbo-skyline-r34-loop.wav; copied as it is
+const turboLoop = recording('turbo-skyline-r34-loop.wav');
+manifest.turbo.M = manifest.turbo.X = { file: 'rec-turbo.wav', hz: TURBO_HZ, gain: WHOOSH_GAIN,
+  rate0: TURBO_RATE0, span: TURBO_SPAN };
+rows.push({ name: 'rec-turbo.wav', rpm: 0, len: turboLoop.length,
+  ...writeSound('rec-turbo.wav', turboLoop), ...bandShares(turboLoop) });
+// the POLICE SIREN: "Cop Car Siren" by Mike Koenig, SoundBible.com, CC BY 3.0 (tools/sounds/rec/
+// siren-koenig.wav), cut into a steady loop by tools/lib/sirenloop.mjs
+const siren = sirenLoop(recording('siren-koenig.wav'));
+const sirenRms = 10 ** (SIREN_RMS_DB / 20);
+const sirenSig = siren.loop.map((val) => val * sirenRms);
+manifest.siren = { file: 'rec-siren.wav', loopS: sirenSig.length / SAMPLE_RATE };
+rows.push({ name: 'rec-siren.wav', rpm: 0, len: sirenSig.length,
+  ...writeSound('rec-siren.wav', sirenSig), ...bandShares(sirenSig) });
 writeFileSync(outDir + 'manifest.json', JSON.stringify(manifest, null, 1) + '\n');
 
 const pct = (val) => (val * 100).toFixed(1).padStart(6);

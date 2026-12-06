@@ -17,6 +17,8 @@ export interface SoundManifest {
   shots: Record<ShotKind, string[]>;
   // the turbo's file, its level at full boost, and its playbackRate at no boost + the span to full
   turbo: Record<string, { file: string; hz: number; gain: number; rate0: number; span: number }>;
+  // the police siren's loop (tools/lib/sirenloop.mjs) and its length, s
+  siren: { file: string; loopS: number };
 }
 /** The one-shots. */
 export type ShotKind = 'gear' | 'blowoff' | 'pops';
@@ -68,6 +70,27 @@ export function bufferOfWav(ctx: BaseAudioContext, bytes: ArrayBuffer): AudioBuf
 }
 
 /**
+ * Fetches and decodes one baked sound file.
+ * @param ctx the context
+ * @param base where assets/sound/ is (a url prefix)
+ * @param rel the file under base
+ * @returns the buffer
+ */
+export async function grabSound(ctx: BaseAudioContext, base: string, rel: string):
+  Promise<AudioBuffer> {
+  return bufferOfWav(ctx, await (await fetch(base + rel)).arrayBuffer());
+}
+
+/**
+ * Fetches the manifest of the baked sounds.
+ * @param base where assets/sound/ is (a url prefix)
+ * @returns the manifest
+ */
+export async function fetchManifest(base: string): Promise<SoundManifest> {
+  return await (await fetch(base + 'manifest.json')).json() as SoundManifest;
+}
+
+/**
  * Loads one family's variant: every loop, one-shot and the turbo whistle.
  * @param ctx the context
  * @param manifest the manifest
@@ -80,8 +103,7 @@ export async function loadBank(ctx: BaseAudioContext, manifest: SoundManifest, f
   varId: string, base: string): Promise<SampleBank> {
   const fam = manifest.families[famId];
   if (!fam || !fam.variants[varId]) throw new Error('no such sound: ' + famId + ' ' + varId);
-  const grab = async (rel: string) =>
-    bufferOfWav(ctx, await (await fetch(base + rel)).arrayBuffer());
+  const grab = (rel: string) => grabSound(ctx, base, rel);
   const grabAll = (list: string[]) => Promise.all(list.map(grab));
   const files = fam.variants[varId].files;
   const shots = fam.variants[varId].shots ?? manifest.shots;
