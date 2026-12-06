@@ -87,7 +87,7 @@ try {
   const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
   const errs = [];
   page.on('pageerror', (err) => errs.push(err.message));
-  await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1&crashlayers=1', 'window.__levelRun');
+  await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1&crashlayers=1&moresounds=1', 'window.__levelRun');
   const list = await page.evaluate(() => window.__levelList());
   const times = await page.evaluate(() => window.__levelTimes);
   for (let index = 0; index < list.length; index++) {

@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'moresounds',
+    added: '2026-12-06',
+    name: 'More sounds (the owner picks): controls, pit stop, garage, animals, thunder, finish',
+    where: 'Add ?moresounds=1 to the address; then play a race, a pit stop, the garage',
+    try: 'Handbrake ratchet and click (sportier cars sound sharper); lights, ABS, TCS, low range '
+      + 'and speed-unit taps; indicator ticks; a beep on each start light and the GO; a beep at '
+      + 'the halfway mark; the finish flag and cheer; a pit stop (jack, wheel gun, fuel, repair); '
+      + 'garage paint select, upgrade confirm; sheep and cows near you, hit thud and the sheep '
+      + 'poof, a hay bale; thunder now and then in heavy rain; a train on a rail bridge; hard '
+      + 'braking with ABS gives short squeal bursts.',
+    wrong: 'A click or pop at the start or end of any of them, a sound with no cause, a missing '
+      + 'one, one far too loud or quiet, ABS braking with a continuous screech, thunder too '
+      + 'often, sounds with the page not asking for ?moresounds=1.',
+  },
+  {
     id: 'soundpolish',
     added: '2026-12-06',
     name: 'Sound polish: crashes duck the engine and loops; levels rebalanced; no clicks',

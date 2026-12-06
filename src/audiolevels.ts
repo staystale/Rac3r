@@ -24,6 +24,7 @@ import { familyOfCar, variantFor } from './enginefamily.ts';
 import type { EngineCandidate, EngineCar } from './audioaiengines.ts';
 import { SOUND_BASE, bankOf } from './audionew.ts';
 import { renderScripted } from './audiosoundtest.ts';
+import { FUEL_GAIN_DB, SFX_DEFS, loadSfxBank, playSfxOn } from './audiosfx.ts';
 import type { CrashRow, ScrapeRow } from './audiosoundtest.ts';
 
 /** When a loop case turns on and off, s, and how long it renders. */
@@ -145,6 +146,21 @@ function roadCase(name: string, car: RoadCar, group = 'road'): LevelCase {
     frames((time, isOn) => updateRoadSounds(live, ctx.destination,
       isOn ? car : { ...car, vx: 0, t: {}, yawRate: 0 }, time));
   }) };
+}
+
+/** ABS cycling (?moresounds): the brake squeal in bursts at the valve's pulse rate, 12 a second. */
+function absCase(): LevelCase {
+  return { name: 'road squeal ABS bursts (12 pulses/s)', group: 'road', isLoop: true, run: () =>
+    render(LEVEL_SECONDS, async (ctx) => {
+      const live = ctx as unknown as AudioContext;
+      const still = roadCar(25, 'tarmac', { vLong: 25 });
+      await until(() => updateRoadSounds(live, ctx.destination, still, 0));
+      frames((time, isOn) => {
+        const car = roadCar(isOn ? 25 : 0, 'tarmac', { vLong: 25, ax: -9, absWorking: isOn });
+        car.absPulses = isOn ? Math.floor(time * 12) : 0;
+        updateRoadSounds(live, ctx.destination, car, time);
+      });
+    }) };
 }
 
 /** The kerb: thumps while the car runs along it (one-shots, so on for the whole case). */
@@ -276,6 +292,42 @@ function otherCarCase(famCyl: number, name: string, isSwap = false): LevelCase {
 }
 
 /**
+ * The ?moresounds cases: each event once (a 'one' event once for each of its files, so the
+ * recordings can be made equally loud), played through playSfxOn into the destination.
+ * @returns the cases
+ */
+function sfxCases(): LevelCase[] {
+  const cases: LevelCase[] = [];
+  const add = (name: string, group: string, seconds: number,
+    play: (ctx: OfflineAudioContext, bank: Map<string, AudioBuffer>) => void): void => {
+    cases.push({ name, group, isLoop: false, run: () => render(seconds, async (ctx) => {
+      play(ctx, await loadSfxBank(ctx));
+    }) });
+  };
+  for (const [event, def] of Object.entries(SFX_DEFS)) {
+    const seconds = Math.min(14, 1.5 + (event === 'thunder' ? 8 : event === 'train' ? 13
+      : event === 'cheer' ? 11 : 3));
+    const distM = def.reachM !== undefined ? 2 : undefined;
+    if (def.mode === 'one') {
+      def.files.forEach((file, variant) => add(`sfx ${event} ${file}`, 'sfx ' + def.group, seconds,
+        (ctx, bank) => playSfxOn(ctx, ctx.destination, bank, event, { variant, distM }, 0.3)));
+    } else {
+      add(`sfx ${event}`, 'sfx ' + def.group, seconds,
+        (ctx, bank) => playSfxOn(ctx, ctx.destination, bank, event, { distM }, 0.3));
+    }
+  }
+  add('sfx fuel (one pass of the flow)', 'sfx car', 4, (ctx, bank) => {
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = bank.get('fuel') ?? null;
+    gain.gain.value = 10 ** (FUEL_GAIN_DB / 20);
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.start(0.3);
+  });
+  return cases;
+}
+
+/**
  * Every case, in the order of the table.
  * @returns the cases
  */
@@ -301,7 +353,7 @@ export function levelCases(): LevelCase[] {
     roadCase('road grass (90 km/h)', roadCar(25, 'grass')),
     roadCase('road snow (90 km/h)', roadCar(25, 'snow')),
     roadCase('road snow (40 km/h)', roadCar(11, 'snow')),
-    roadCase('road ice slide (50 km/h)', roadCar(14, 'ice', slip)), kerbCase(),
+    roadCase('road ice slide (50 km/h)', roadCar(14, 'ice', slip)), kerbCase(), absCase(),
     rainCase('rain light', 0.45), rainCase('rain heavy', 1),
     windCrowdCase('wind (180 km/h)', 50, 0, Infinity),
     windCrowdCase('wind (full, 250 km/h)', 70, 0, Infinity),
@@ -317,6 +369,7 @@ export function levelCases(): LevelCase[] {
     rimCase('axle dragging (60 km/h)', { wheelOff: [false, false, true, false] }),
     otherCarCase(4, 'other car i4 at 10 m'), otherCarCase(8, 'other car v8 at 10 m'),
     otherCarCase(4, 'other car i4 voice swap (steal)', true));
+  cases.push(...sfxCases());
   return cases;
 }
 
@@ -412,6 +465,67 @@ async function renderDuckDemo(maxDb: number | null, isBedOnly = false): Promise<
   });
 }
 
+// THE DEMOS OF THE MORE SOUNDS, one per group, as they play in the game: [s, event, options],
+// over the i4 engine at cruise (the menu and garage ones have no engine under them: they are heard
+// in a menu). Played through playSfxOn, the one player the game uses.
+type DemoRow = [number, string, Record<string, number>?];
+const HANDBRAKE_ROWS: DemoRow[] = [[1, 'handbrake-pull', { variant: 0 }],
+  [2, 'handbrake-release', { variant: 0 }], [3.5, 'handbrake-pull', { variant: 1 }],
+  [4.5, 'handbrake-release', { variant: 1 }], [6, 'handbrake-pull', { variant: 2 }],
+  [7, 'handbrake-release', { variant: 2 }]];
+const DEMO_ROWS: Record<string, DemoRow[]> = {
+  controls: [...HANDBRAKE_ROWS, [8.5, 'lights-on'], [9.5, 'lights-off'], [10.5, 'abs-toggle'],
+    [11.5, 'tcs-toggle'], [12.5, 'lowrange'], [13.5, 'speedo-tap'],
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((tick): DemoRow => [15 + tick / 3, 'indicator']),
+    [18.5, 'checkpoint'], [20, 'countdown-beep'], [21, 'countdown-beep'], [22, 'countdown-beep'],
+    [23, 'countdown-go'], [26, 'flag'], [26.4, 'cheer', { variant: 0 }]],
+  pit: [[1, 'jack'], [4.5, 'wheelgun'], [5.2, 'wheelgun'], [7.5, 'wheelgun'], [10, 'repair'],
+    [12, 'jack']],
+  garage: [[0.5, 'buy'], [3, 'accolade'], [5, 'paint'], [7.5, 'paint'], [10, 'upgrade'],
+    [13, 'money']],
+  world: [[1, 'thunder'], [10, 'sheep', { variant: 0, distM: 10, gainDb: -12 }],
+    [12, 'sheep', { variant: 3, distM: 25, gainDb: -12 }],
+    [14, 'cow', { variant: 0, distM: 15, gainDb: -12 }],
+    [17, 'animal-hit', { distM: 2 }], [17.02, 'sheep', { variant: 1, distM: 2 }],
+    [20, 'sheep-poof', { distM: 2 }], [20.02, 'animal-hit', { distM: 2 }],
+    [23, 'cow', { variant: 1, distM: 2 }], [23.02, 'animal-hit', { distM: 2 }],
+    [26, 'bale-hit', { distM: 2 }], [29, 'train', { variant: 0, distM: 30 }],
+    [42, 'cheer', { variant: 0 }], [53, 'cheer', { variant: 2 }], [63, 'cheer', { variant: 3 }]],
+};
+
+/**
+ * Renders one group's demo of the more sounds.
+ * @param which controls, pit, garage or world
+ * @returns the mono samples
+ */
+async function renderSfxDemo(which: string): Promise<number[]> {
+  const rows = DEMO_ROWS[which], seconds = Math.ceil(rows[rows.length - 1][0] + 12);
+  return render(seconds, async (ctx) => {
+    const bank = await loadSfxBank(ctx);
+    if (which !== 'garage') {
+      const engine = await loadBank(ctx, await fetchManifest(SOUND_BASE), 'i4', 'M', SOUND_BASE);
+      const voice = createSampleVoice(ctx, ctx.destination, engine, toneOfCar('i4M', 2));
+      for (let time = 0; time < seconds; time += STEP_S) {
+        voice.update({ rpm: engine.points[0] + 0.3 * (engine.points[engine.points.length - 1]
+          - engine.points[0]), throttle: 0.25, boost: 0, gear: 3 }, time);
+      }
+    }
+    for (const [when, event, opts] of rows) {
+      playSfxOn(ctx, ctx.destination, bank, event, opts ?? {}, when);
+    }
+    // (the pit's fuel flow: its file, once, under the wheel guns)
+    if (which === 'pit') {
+      const source = ctx.createBufferSource();
+      const level = ctx.createGain();
+      source.buffer = bank.get('fuel') ?? null;
+      level.gain.value = 10 ** (FUEL_GAIN_DB / 20);
+      source.connect(level);
+      level.connect(ctx.destination);
+      source.start(6);
+    }
+  });
+}
+
 /** Puts the level renders on the page for tools/soundlevels.mjs. */
 export function installLevels(): void {
   const cases = levelCases();
@@ -420,5 +534,6 @@ export function installLevels(): void {
     isLoop: one.isLoop }));
   win.__levelRun = (index: number) => cases[index].run();
   win.__duckRun = renderDuckDemo;
+  win.__sfxDemo = renderSfxDemo;
   win.__levelTimes = { on: LEVEL_ON_S, off: LEVEL_OFF_S };
 }

@@ -29,6 +29,9 @@ export interface SfxDef {
   mode: 'one' | 'all' | 'seq';
   /** dB, applied to the files (the baked files all peak at -6 dBFS) */
   gainDb: number;
+  /** dB trimmed from each file (same order as files) so the recordings of one event are equally
+   * loud (measured by tools/soundlevels.mjs); none: all 0 */
+  trimDb?: number[];
   group: SfxGroup;
   /** m the sound carries (a positional sound: the one distance law), else heard everywhere */
   reachM?: number;
@@ -45,53 +48,62 @@ export interface SfxDef {
 // next to the i4 engine at cruise (the target is in the comment: dB against that engine).
 export const SFX_DEFS: Record<string, SfxDef> = {
   // YOUR CAR'S CONTROLS (CAR). The handbrake's pull and release: one of three recordings per car.
-  'handbrake-pull': { files: ['hb1-pull', 'hb3-pull', 'hb4-pull'], mode: 'one', gainDb: 0,
+  'handbrake-pull': { files: ['hb1-pull', 'hb3-pull', 'hb4-pull'], mode: 'one', gainDb: -1.6,
+    trimDb: [5, -2.6, -2.3],
     group: 'car' },
   'handbrake-release': { files: ['hb1-release', 'hb3-release', 'hb4-release'], mode: 'one',
-    gainDb: 0, group: 'car' },
-  'lights-on': { files: ['lights-on'], mode: 'one', gainDb: 0, group: 'car' },
-  'lights-off': { files: ['lights-off'], mode: 'one', gainDb: 0, group: 'car' },
-  'abs-toggle': { files: ['abs-toggle'], mode: 'one', gainDb: 0, group: 'car' },
-  'tcs-toggle': { files: ['tcs-toggle'], mode: 'one', gainDb: 0, group: 'car' },
-  'lowrange': { files: ['lowrange-4', 'lowrange-5'], mode: 'one', gainDb: 0, group: 'car' },
-  'indicator': { files: ['indicator'], mode: 'one', gainDb: 0, group: 'car' },
-  'checkpoint': { files: ['checkpoint'], mode: 'one', gainDb: 0, group: 'car' },
-  // THE PIT STOP (CAR): the jack is two recordings together, the wheel gun one of three
-  'jack': { files: ['jack-a', 'jack-b'], mode: 'all', gainDb: 0, group: 'car' },
-  'wheelgun': { files: ['wheelgun-1', 'wheelgun-4', 'wheelgun-5'], mode: 'one', gainDb: 0,
+    gainDb: -2.9, trimDb: [2.8, 1, -3.8], group: 'car' },
+  'lights-on': { files: ['lights-on'], mode: 'one', gainDb: -7.4, group: 'car' },
+  'lights-off': { files: ['lights-off'], mode: 'one', gainDb: -2.8, group: 'car' },
+  'abs-toggle': { files: ['abs-toggle'], mode: 'one', gainDb: -1.8, group: 'car' },
+  'tcs-toggle': { files: ['tcs-toggle'], mode: 'one', gainDb: -2.7, group: 'car' },
+  'lowrange': { files: ['lowrange-4', 'lowrange-5'], mode: 'one', gainDb: 2.8, trimDb: [0, 0],
     group: 'car' },
-  'repair': { files: ['repair'], mode: 'one', gainDb: 0, group: 'car' },
+  'indicator': { files: ['indicator'], mode: 'one', gainDb: -3.3, group: 'car' },
+  'checkpoint': { files: ['checkpoint'], mode: 'one', gainDb: -11.5, group: 'car' },
+  // THE PIT STOP (CAR): the jack is two recordings together, the wheel gun one of three
+  'jack': { files: ['jack-a', 'jack-b'], mode: 'all', gainDb: -2.1, group: 'car' },
+  'wheelgun': { files: ['wheelgun-1', 'wheelgun-4', 'wheelgun-5'], mode: 'one', gainDb: -3,
+    trimDb: [-2.4, -0.5, 2.8],
+    group: 'car' },
+  'repair': { files: ['repair'], mode: 'one', gainDb: -6, group: 'car' },
   // THE SPEEDO TAP and THE GARAGE (MENU)
-  'speedo-tap': { files: ['speedo-tap'], mode: 'one', gainDb: 0, group: 'menu' },
-  'buy': { files: ['buy'], mode: 'one', gainDb: 0, group: 'menu' },
-  'accolade': { files: ['accolade'], mode: 'one', gainDb: 0, group: 'menu' },
-  'paint': { files: ['paint-a', 'paint-b'], mode: 'seq', gainDb: 0, group: 'menu', overlapS: 0.05 },
-  'upgrade': { files: ['upgrade'], mode: 'one', gainDb: 0, group: 'menu' },
+  'speedo-tap': { files: ['speedo-tap'], mode: 'one', gainDb: -8.3, group: 'menu' },
+  'buy': { files: ['buy'], mode: 'one', gainDb: -2.8, group: 'menu' },
+  'accolade': { files: ['accolade'], mode: 'one', gainDb: -5.7, group: 'menu' },
+  'paint': { files: ['paint-a', 'paint-b'], mode: 'seq', gainDb: -4.7, group: 'menu',
+    overlapS: 0.05 },
+  'upgrade': { files: ['upgrade'], mode: 'one', gainDb: -6.1, group: 'menu' },
   // THE WORLD (WORLD): thunder, the animals (a fixed recording per animal: the variant), the hits
   // THE RACE: the countdown (a beep on each red light, the held GO on the green), the flag as you
   // cross the line (2 or 3 whooshes, varied timing and pitch), the crowd at the finish, the money
-  'countdown-beep': { files: ['countdown-beep'], mode: 'one', gainDb: 0, group: 'car' },
-  'countdown-go': { files: ['countdown-go'], mode: 'one', gainDb: 0, group: 'car' },
-  'flag': { files: ['flag'], mode: 'one', gainDb: 0, group: 'car', rate: [0.9, 1.15],
+  'countdown-beep': { files: ['countdown-beep'], mode: 'one', gainDb: 0.9, group: 'car' },
+  'countdown-go': { files: ['countdown-go'], mode: 'one', gainDb: -10.6, group: 'car' },
+  'flag': { files: ['flag'], mode: 'one', gainDb: 5, group: 'car', rate: [0.9, 1.15],
     repeat: { count: [2, 3], gapS: [0.12, 0.3] } },
-  'cheer': { files: ['cheer-1', 'cheer-2', 'cheer-4', 'cheer-5'], mode: 'one', gainDb: 0,
+  'cheer': { files: ['cheer-1', 'cheer-2', 'cheer-4', 'cheer-5'], mode: 'one', gainDb: -3.3,
+    trimDb: [-1.1, 0.4, 1, -0.3],
     group: 'world' },
-  'money': { files: ['money'], mode: 'one', gainDb: 0, group: 'menu' },
-  'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: 0, group: 'world',
+  'money': { files: ['money'], mode: 'one', gainDb: -5.4, group: 'menu' },
+  'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: -1.1, trimDb: [-0.2,
+    0.4, -0.2], group: 'world',
     reachM: 150 },
-  'thunder': { files: ['thunder'], mode: 'one', gainDb: 0, group: 'world' },
+  'thunder': { files: ['thunder'], mode: 'one', gainDb: -0.1, group: 'world' },
   'sheep': { files: ['sheep-1', 'sheep-2', 'sheep-3', 'sheep-4', 'sheep-5'], mode: 'one',
-    gainDb: 0, group: 'world', reachM: 45 },
-  'cow': { files: ['cow-1', 'cow-5'], mode: 'one', gainDb: 0, group: 'world', reachM: 60 },
-  'animal-hit': { files: ['thud'], mode: 'one', gainDb: 0, group: 'world', reachM: 60 },
-  'sheep-poof': { files: ['poof-3', 'poof-5'], mode: 'all', gainDb: 0, group: 'world',
+    gainDb: -7.2, trimDb: [-0.6, -1.4, 4.7, -2.7, -0.1], group: 'world', reachM: 45 },
+  'cow': { files: ['cow-1', 'cow-5'], mode: 'one', gainDb: -7.8, trimDb: [-2.2, 2.2],
+    group: 'world', reachM: 60 },
+  'animal-hit': { files: ['thud'], mode: 'one', gainDb: -4.7, group: 'world', reachM: 60 },
+  'sheep-poof': { files: ['poof-3', 'poof-5'], mode: 'all', gainDb: -9, group: 'world',
     reachM: 60 },
-  'bale-hit': { files: ['poof-5'], mode: 'one', gainDb: 0, group: 'world', reachM: 60 },
+  'bale-hit': { files: ['poof-5'], mode: 'one', gainDb: -8.9, group: 'world', reachM: 60 },
 };
 
 // the loop: the fuel flowing while a car refuels (the file has its own fades; it is started again
 // before it ends, so each start crossfades into the last)
-const FUEL_FILE = 'fuel', FUEL_GAIN_DB = 0, FUEL_OVERLAP_S = 0.4, LOOP_OUT_S = 0.06;
+// the fuel flow's level: -11.4 dB puts it at -12 dB against the i4 at cruise (it measured -0.6)
+export const FUEL_GAIN_DB = -11.4;
+const FUEL_FILE = 'fuel', FUEL_OVERLAP_S = 0.4, LOOP_OUT_S = 0.06;
 
 /** What a call may add. */
 export interface SfxOpts {
@@ -220,7 +232,8 @@ export function playSfxOn(ctx: BaseAudioContext, out: AudioNode, bank: SfxBank, 
     for (const name of names) {
       const buffer = bank.get(name);
       if (!buffer) continue;
-      playBuffer(ctx, out, buffer, endS, gain, rate);
+      const trim = 10 ** ((def.trimDb?.[def.files.indexOf(name)] ?? 0) / 20);
+      playBuffer(ctx, out, buffer, endS, gain * trim, rate);
       if (def.mode === 'seq') endS += buffer.duration / rate - (def.overlapS ?? 0);
     }
     if (def.repeat) startS += between(def.repeat.gapS, false);

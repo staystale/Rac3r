@@ -51,7 +51,8 @@ interface AudioCar {
   onRim?: boolean[]; wheelOff?: boolean[];   // the metal on the ground (audiorim.ts)
   surface?: { id: string; under?: string };
   t?: { satF?: number; satR?: number; slipSpeedF?: number; slipSpeedR?: number; lockedF?: boolean;
-    lockedR?: boolean; vLong?: number; vLat?: number; ax?: number };
+    lockedR?: boolean; vLong?: number; vLat?: number; ax?: number; absWorking?: boolean };
+  absPulses?: number;   // the ABS valve's release count (the squeal's bursts, audioroad.ts)
 }
 
 /**
