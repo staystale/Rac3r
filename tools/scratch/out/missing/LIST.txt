@@ -1,0 +1,70 @@
+d12-button-tap.wav  -  12 BUTTON TAP: 5 synth families, two taps each (on its own)
+  0.6 s  option 1: A soft pings  [GENERATED (tools/synth.mjs)]
+  2.8 s  option 2: B chip square  [GENERATED (tools/synth.mjs)]
+  5.0 s  option 3: C FM bell  [GENERATED (tools/synth.mjs)]
+  7.2 s  option 4: D triangle pluck  [GENERATED (tools/synth.mjs)]
+  9.4 s  option 5: E saw blip  [GENERATED (tools/synth.mjs)]
+
+d13-back-close.wav  -  13 BACK / CLOSE: the same 5 families (on its own)
+  0.6 s  option 1: A soft pings  [GENERATED (tools/synth.mjs)]
+  2.9 s  option 2: B chip square  [GENERATED (tools/synth.mjs)]
+  5.2 s  option 3: C FM bell  [GENERATED (tools/synth.mjs)]
+  7.4 s  option 4: D triangle pluck  [GENERATED (tools/synth.mjs)]
+  9.7 s  option 5: E saw blip  [GENERATED (tools/synth.mjs)]
+
+d14-slider-tick.wav  -  14 SLIDER TICK (optional): the same 5 families, six ticks (on its own)
+  0.6 s  option 1: A soft pings  [GENERATED]
+  2.6 s  option 2: B chip square  [GENERATED]
+  4.7 s  option 3: C FM bell  [GENERATED]
+  6.7 s  option 4: D triangle pluck  [GENERATED]
+  8.7 s  option 5: E saw blip  [GENERATED]
+
+d12b-toggle-on-off.wav  -  12b TOGGLE on then off (menu switches): the same 5 families (on its own)
+  0.6 s  option 1: A soft pings  [GENERATED]
+  3.0 s  option 2: B chip square  [GENERATED]
+  5.3 s  option 3: C FM bell  [GENERATED]
+  7.7 s  option 4: D triangle pluck  [GENERATED]
+  10.0 s  option 5: E saw blip  [GENERATED]
+
+d01-handbrake.wav  -  01 HANDBRAKE: 5 options (over a driving engine)
+  0.6 s  option 1: handbrake 1: pull then release  [Freesound 200974 NHumphrey CC0 + 435844 dersuperanton CC BY]
+  3.7 s  option 2: handbrake 2: pull then release  [Freesound 185745 enric592 CC BY + 725189 felinorama CC BY]
+  7.0 s  option 3: handbrake 3: pull then release  [Freesound 629323 greatsoundstube CC0 + 126043 mhtaylor67 CC0]
+  10.4 s  option 4: handbrake 4: pull then release  [Freesound 405416 Mrthenoronha CC0 + 126043 mhtaylor67 CC0]
+  13.6 s  option 5: handbrake 5: pull then release  [Freesound 495238 CallFlan CC0 ratchet x4 rising + 842480 Moulaythami CC0 click]
+
+d02-lights.wav  -  02 LIGHTS on/off: 5 options (over a driving engine)
+  0.6 s  option 1: lights 1: on, then off  [Freesound SomeoneCool15 CC0]
+  3.0 s  option 2: lights 2: on, then off  [Freesound Philip_Berger + tbrook CC0]
+  5.2 s  option 3: lights 3: on, then off  [Freesound Qvantor + Moulaythami CC0]
+  7.7 s  option 4: lights 4: on, then off  [Freesound cookies+policy CC0]
+  10.0 s  option 5: lights 5: on, then off  [Freesound Dave_Girtsman CC BY]
+
+d03-abs-tcs.wav  -  03 ABS/TCS toggle: 5 options (over a driving engine)
+  0.6 s  option 1: ABS/TCS switch 1  [Kenney switch5 CC0]
+  2.9 s  option 2: ABS/TCS switch 2  [Kenney switch12 CC0]
+  5.0 s  option 3: ABS/TCS switch 3  [Kenney switch22 CC0]
+  7.3 s  option 4: ABS/TCS switch 4  [Mixkit 2857 Gear fast lock tap]
+  9.8 s  option 5: ABS/TCS switch 5  [Mixkit 2585 On or off light switch tap]
+
+d05-speedo-tap.wav  -  05 SPEEDO TAP km/h to mph: 5 options (over a driving engine)
+  0.6 s  option 1: speedo tap 1 (slower, deeper)  [Mixkit 1124 Plastic bubble click]
+  2.8 s  option 2: speedo tap 2 (slower, deeper)  [Mixkit 1109 Select click]
+  5.2 s  option 3: speedo tap 3 (slower, deeper)  [Mixkit 1117 Classic click]
+  7.6 s  option 4: speedo tap 4 (slower, deeper)  [Kenney click3 CC0]
+  9.7 s  option 5: speedo tap 5 (slower, deeper)  [OpenGameArt UI sounds button2 CC0 StumpyStrust]
+
+d15-buy.wav  -  15 BUY (menu): 5 options (on its own)
+  0.6 s  option 1: buy 1  [Freesound 608433 plasterbrain CC0]
+  2.3 s  option 2: buy 2  [Freesound 538146 Fupicat CC0]
+  4.4 s  option 3: buy 3  [Freesound 478647 Phenala CC0]
+  6.6 s  option 4: buy 4  [Freesound 794903 modusmogulus CC0 till]
+  9.2 s  option 5: buy 5  [Freesound 584168 clubmydia CC0 old till bing]
+
+d16-paint.wav  -  16 PAINT spray (menu): 5 options (on its own)
+  0.6 s  option 1: spray 1  [Freesound 555112 wolfdoctor CC0]
+  3.4 s  option 2: spray 2  [Freesound 415207 Yin_Yang_Jake007 CC0]
+  6.2 s  option 3: spray 3  [Freesound 657793 theplax CC BY]
+  8.8 s  option 4: spray 4  [Freesound 90187 therentcollector CC BY]
+  11.6 s  option 5: spray 5  [Freesound 200377 cbakos CC0]
+
