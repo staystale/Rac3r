@@ -1,4 +1,40 @@
 {
+ "57280": {
+  "kind": "flag",
+  "file": "flag-57280.mp3",
+  "page": "https://freesound.org/people/_earthbound_/sounds/57280/",
+  "direct": "https://cdn.freesound.org/previews/57/57280_271153-hq.mp3",
+  "title": "RAH_Flapping_Fabric_3.flac",
+  "author": "_earthbound_",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 913411
+ },
+ "73691": {
+  "kind": "fuel",
+  "file": "fuel-73691.mp3",
+  "page": "https://freesound.org/people/digifishmusic/sounds/73691/",
+  "direct": "https://cdn.freesound.org/previews/73/73691_29541-hq.mp3",
+  "title": "Filling_Car.wav",
+  "author": "digifishmusic",
+  "licence": "CC BY/4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "fetched": "2026-12-06",
+  "bytes": 2264698
+ },
+ "84694": {
+  "kind": "wg",
+  "file": "wg-84694.mp3",
+  "page": "https://freesound.org/people/cmusounddesign/sounds/84694/",
+  "direct": "https://cdn.freesound.org/previews/84/84694_1059930-hq.mp3",
+  "title": "airraatchet.wav",
+  "author": "cmusounddesign",
+  "licence": "CC BY/4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "fetched": "2026-12-06",
+  "bytes": 264425
+ },
  "88659": {
   "kind": "sw",
   "file": "sw-88659.mp3",
@@ -22,6 +58,18 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
   "fetched": "2026-12-06",
   "bytes": 315558
+ },
+ "117419": {
+  "kind": "fuel",
+  "file": "fuel-117419.mp3",
+  "page": "https://freesound.org/people/joedeshon/sounds/117419/",
+  "direct": "https://cdn.freesound.org/previews/117/117419_1218676-hq.mp3",
+  "title": "gasoline_nozzle.wav",
+  "author": "joedeshon",
+  "licence": "CC BY/4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "fetched": "2026-12-06",
+  "bytes": 916964
  },
  "126043": {
   "kind": "hb",
@@ -71,6 +119,30 @@
   "fetched": "2026-12-06",
   "bytes": 32256
  },
+ "250517": {
+  "kind": "flag",
+  "file": "flag-250517.mp3",
+  "page": "https://freesound.org/people/launemax/sounds/250517/",
+  "direct": "https://cdn.freesound.org/previews/250/250517_389377-hq.mp3",
+  "title": "a flag is waving at the pole",
+  "author": "launemax",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 1654656
+ },
+ "330638": {
+  "kind": "flag",
+  "file": "flag-330638.mp3",
+  "page": "https://freesound.org/people/leonelmail/sounds/330638/",
+  "direct": "https://cdn.freesound.org/previews/330/330638_4437257-hq.mp3",
+  "title": "Cloth Flapping On A Clothesline Thickly",
+  "author": "leonelmail",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 734697
+ },
  "348224": {
   "kind": "sw",
   "file": "sw-348224.mp3",
@@ -83,6 +155,30 @@
   "fetched": "2026-12-06",
   "bytes": 3360
  },
+ "349398": {
+  "kind": "wg",
+  "file": "wg-349398.mp3",
+  "page": "https://freesound.org/people/sevenbsb/sounds/349398/",
+  "direct": "https://cdn.freesound.org/previews/349/349398_6242013-hq.mp3",
+  "title": "Air Impact Wrench",
+  "author": "sevenbsb",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 180307
+ },
+ "383887": {
+  "kind": "wg",
+  "file": "wg-383887.mp3",
+  "page": "https://freesound.org/people/deleted_user_7146007/sounds/383887/",
+  "direct": "https://cdn.freesound.org/previews/383/383887_7146007-hq.mp3",
+  "title": "Ratcheting Air Wrench Gun",
+  "author": "deleted_user_7146007",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 165312
+ },
  "384405": {
   "kind": "ind",
   "file": "ind-384405.mp3",
@@ -94,6 +190,42 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "fetched": "2026-12-06",
   "bytes": 149664
+ },
+ "391945": {
+  "kind": "flag",
+  "file": "flag-391945.mp3",
+  "page": "https://freesound.org/people/ssierra1202/sounds/391945/",
+  "direct": "https://cdn.freesound.org/previews/391/391945_6450069-hq.mp3",
+  "title": "cloth flap",
+  "author": "ssierra1202",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 20455
+ },
+ "396492": {
+  "kind": "fuel",
+  "file": "fuel-396492.mp3",
+  "page": "https://freesound.org/people/crockerg/sounds/396492/",
+  "direct": "https://cdn.freesound.org/previews/396/396492_2421494-hq.mp3",
+  "title": "Gas station pump and nozzle sounds",
+  "author": "crockerg",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 898456
+ },
+ "397932": {
+  "kind": "wg",
+  "file": "wg-397932.mp3",
+  "page": "https://freesound.org/people/jacekksiazek/sounds/397932/",
+  "direct": "https://cdn.freesound.org/previews/397/397932_449907-hq.mp3",
+  "title": "Impact wrench in the open air",
+  "author": "jacekksiazek",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 323808
  },
  "405416": {
   "kind": "hb",
@@ -143,6 +275,30 @@
   "fetched": "2026-12-06",
   "bytes": 28320
  },
+ "451551": {
+  "kind": "fuel",
+  "file": "fuel-451551.mp3",
+  "page": "https://freesound.org/people/WryFighter/sounds/451551/",
+  "direct": "https://cdn.freesound.org/previews/451/451551_2863569-hq.mp3",
+  "title": "Gas Pump.wav",
+  "author": "WryFighter",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 985536
+ },
+ "466716": {
+  "kind": "wg",
+  "file": "wg-466716.mp3",
+  "page": "https://freesound.org/people/dudebrobrodude/sounds/466716/",
+  "direct": "https://cdn.freesound.org/previews/466/466716_9835095-hq.mp3",
+  "title": "1 Inch Impact Gun.wav",
+  "author": "dudebrobrodude",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 65745
+ },
  "478647": {
   "kind": "coin",
   "file": "coin-478647.mp3",
@@ -178,6 +334,18 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "fetched": "2026-12-06",
   "bytes": 8913
+ },
+ "541088": {
+  "kind": "flag",
+  "file": "flag-541088.mp3",
+  "page": "https://freesound.org/people/Chelly01/sounds/541088/",
+  "direct": "https://cdn.freesound.org/previews/541/541088_10965611-hq.mp3",
+  "title": "Waving Flag.wav",
+  "author": "Chelly01",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 968712
  },
  "544640": {
   "kind": "ind",
@@ -275,6 +443,18 @@
   "fetched": "2026-12-06",
   "bytes": 104496
  },
+ "679984": {
+  "kind": "flag",
+  "file": "flag-679984.mp3",
+  "page": "https://freesound.org/people/imnotdubMass/sounds/679984/",
+  "direct": "https://cdn.freesound.org/previews/679/679984_12524018-hq.mp3",
+  "title": "Cloth Shuffling and Waving",
+  "author": "imnotdubMass",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 289575
+ },
  "725189": {
   "kind": "hb",
   "file": "hb-725189.mp3",
@@ -286,6 +466,30 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
   "fetched": "2026-12-06",
   "bytes": 44016
+ },
+ "766499": {
+  "kind": "flag",
+  "file": "flag-766499.mp3",
+  "page": "https://freesound.org/people/thikhomunyai/sounds/766499/",
+  "direct": "https://cdn.freesound.org/previews/766/766499_15680676-hq.mp3",
+  "title": "CLOTH-FLAP _Towel Flaps_Thikho_OwSfx",
+  "author": "thikhomunyai",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 278400
+ },
+ "787479": {
+  "kind": "fuel",
+  "file": "fuel-787479.mp3",
+  "page": "https://freesound.org/people/itinerantmonk108/sounds/787479/",
+  "direct": "https://cdn.freesound.org/previews/787/787479_2397507-hq.mp3",
+  "title": "filling the tank",
+  "author": "itinerantmonk108",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 1882176
  },
  "788643": {
   "kind": "sw",
@@ -311,6 +515,18 @@
   "fetched": "2026-12-06",
   "bytes": 36214
  },
+ "835173": {
+  "kind": "wg",
+  "file": "wg-835173.mp3",
+  "page": "https://freesound.org/people/Mihacappy/sounds/835173/",
+  "direct": "https://cdn.freesound.org/previews/835/835173_10594370-hq.mp3",
+  "title": "wrench_impact.wav",
+  "author": "Mihacappy",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 10272
+ },
  "840876": {
   "kind": "sw",
   "file": "sw-840876.mp3",
@@ -334,6 +550,30 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "fetched": "2026-12-06",
   "bytes": 4704
+ },
+ "844390": {
+  "kind": "flag",
+  "file": "flag-844390.mp3",
+  "page": "https://freesound.org/people/Maraboop/sounds/844390/",
+  "direct": "https://cdn.freesound.org/previews/844/844390_12265799-hq.mp3",
+  "title": "Cloth flaps",
+  "author": "Maraboop",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 153600
+ },
+ "877387": {
+  "kind": "jack",
+  "file": "jack-877387.mp3",
+  "page": "https://freesound.org/people/Nox_Sound/sounds/877387/",
+  "direct": "https://cdn.freesound.org/previews/877/877387_9250976-hq.mp3",
+  "title": "Machine_Manual_Pallet_Jack_Lift_Mechanism_Sequence_Stereo",
+  "author": "Nox_Sound",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-06",
+  "bytes": 172560
  },
  "878244": {
   "kind": "sw",
