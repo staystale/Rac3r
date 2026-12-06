@@ -1,4 +1,0 @@
-mode no #menu
-Escape []
-p []
-done
