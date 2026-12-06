@@ -66,8 +66,8 @@ uniform vec2 frost;            // the frost on mud and on thick mud
 uniform highp sampler2D catchTex;
 uniform highp sampler2D maskTex;
 out vec4 colour;
-uniform vec4 edgeTint;         // the tarmac road-edge band's snow: rgb and strength (?snowedge)
-uniform vec4 edgeTrackTint;    // the same for a gravel / dirt / snow track's edge
+uniform vec4 edgeTint;         // the road-edge band's snow: rgb and strength (?snowedge)
+uniform float edgeOpaque;      // how far the band's snow is made opaque, 0..1
 float edgeFlag = 0.0;
 const int GRID = ${GRID_SQ};
 const float SQ = ${FIELD_SQ.toFixed(2)};
@@ -150,9 +150,9 @@ vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
   }
   if (rim) return vec4(0.63, 0.71, 0.80, 0.6);
   vec3 snow = vec3(0.94, 0.95, 0.98);
-  vec4 band = edgeFlag > 0.75 ? edgeTint : edgeTrackTint;
-  float amount = edgeFlag > 0.25 ? band.a : 0.0;
-  return vec4(mix(snow, band.rgb, amount), 0.72 + 0.26 * thick);
+  float inBand = edgeFlag > 0.5 ? 1.0 : 0.0;
+  return vec4(mix(snow, edgeTint.rgb, edgeTint.a * inBand),
+    mix(0.72 + 0.26 * thick, 1.0, edgeOpaque * inBand));
 }
 // GLASS (world/debris.ts): tiny pale specks, GLASS_PX a square side (about the art pixel), on
 // GLASS_SHARE of them; each glints by its own phase against where the CAMERA is, so as the view
@@ -245,7 +245,7 @@ void main() {
 
 const UNIFORMS = [
   'canvasHeight', 'cameraPx', 'devPerMetre', 'camInSq', 'camSq', 'levels', 'areaLevels', 'catchTex',
-  'maskTex', 'frost', 'edgeTint', 'edgeTrackTint',
+  'maskTex', 'frost', 'edgeTint', 'edgeOpaque',
 ] as const;
 type Uniforms = Record<typeof UNIFORMS[number], WebGLUniformLocation | null>;
 
@@ -424,17 +424,27 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
   }
 }
 
-// SNOW AT THE ROAD'S EDGE (?snowedge): snow lying over the road's edge band is drawn
-// SNOW_EDGE_STRENGTH of the way to SNOW_EDGE_COLOUR (the owner 12-06 picked the lighter band, so
-// the edge of a snowed road always reads). The band: a square of road ground (ROAD_IDS) with
-// non-road ground within SNOW_EDGE_WIDTH_M of it. Computed once when a chunk is made (edgeOf) and
-// carried in the catch texture's third channel; only road ground, so snow roads, mud and
-// off-road are left as they are.
-const SNOW_EDGE_WIDTH_M = 0.8, SNOW_EDGE_STRENGTH = 0.6;
-const SNOW_EDGE_COLOUR = [1.0, 1.0, 1.0];
-// a gravel, dirt or snow track's edge (not tarmac: the snow over it is already near white, so a
-// lighter band would not show): a slightly DARKER blue-grey
-const SNOW_EDGE_TRACK_COLOUR = [0.78, 0.84, 0.93], SNOW_EDGE_TRACK_STRENGTH = 0.6;
+// SNOW AT THE ROAD'S EDGE (?snowedge): snow lying over the road's edge band is drawn toward a
+// colour (the owner 12-06 picked the lighter band, so the edge of a snowed road always reads).
+// The band: a square on the road (isRoadAt) with non-road ground within the look's width of it.
+// Computed once when a chunk is made (edgeOf) and carried in the catch texture's third channel.
+// ONE band on every track, tarmac or gravel, dirt or snow road. The look is picked by the page's
+// ?snowedge=N (1 the first option; the pick will become the constants): width m, how far the snow
+// there goes to the colour, the colour, and how far its snow is made opaque (a lighter band reads
+// on tarmac because the road shows through the thin snow around it; over a gravel or snow road
+// the snow is near white everywhere, so the band also hides what shows through)
+interface EdgeLook { width: number; strength: number; colour: number[]; opaque: number }
+const EDGE_LOOKS: EdgeLook[] = [
+  { width: 0.8, strength: 0.6, colour: [1, 1, 1], opaque: 0 },
+  { width: 0.8, strength: 1.0, colour: [1, 1, 1], opaque: 1 },
+  { width: 1.2, strength: 0.8, colour: [0.88, 0.94, 1.0], opaque: 1 },
+];
+const EDGE_PICK = (() => {
+  const raw = typeof location !== 'undefined'
+    ? new URLSearchParams(location.search).get('snowedge') : null;
+  return Math.max(0, Math.min(EDGE_LOOKS.length - 1, (Number(raw) || 1) - 1));
+})();
+const SNOW_EDGE_WIDTH_M = EDGE_LOOKS[EDGE_PICK].width;
 // the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too);
 // a track's own ribbon (any surface: a gravel or dirt stage, a rallycross track, a packed snow
 // road) is road wherever the level has a subtrack (isRoadAt)
@@ -444,16 +454,16 @@ const RIBBON_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, se
 // directions probed around a square
 const PROBES = 8;
 /**
- * Uploads the road-edge band's colours and strengths (zero strength with ?snowedge off).
+ * Uploads the road-edge band's colour, strength and opacity (zero with ?snowedge off).
  * @param webgl the WebGL2 context
  * @param uniforms the program's uniforms
  */
 function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): void {
   const enabled = FIX.snowedge ? 1 : 0;
-  webgl.uniform4f(uniforms.edgeTint, SNOW_EDGE_COLOUR[0], SNOW_EDGE_COLOUR[1],
-    SNOW_EDGE_COLOUR[2], SNOW_EDGE_STRENGTH * enabled);
-  webgl.uniform4f(uniforms.edgeTrackTint, SNOW_EDGE_TRACK_COLOUR[0], SNOW_EDGE_TRACK_COLOUR[1],
-    SNOW_EDGE_TRACK_COLOUR[2], SNOW_EDGE_TRACK_STRENGTH * enabled);
+  const look = EDGE_LOOKS[EDGE_PICK];
+  webgl.uniform4f(uniforms.edgeTint, look.colour[0], look.colour[1], look.colour[2],
+    look.strength * enabled);
+  webgl.uniform1f(uniforms.edgeOpaque, look.opaque * enabled);
 }
 
 /**
@@ -475,7 +485,7 @@ function isRoadAt(x: number, y: number): boolean {
  * made.
  * @param x the square's centre x, m
  * @param y its centre y, m
- * @returns 255 in a tarmac road's band, 128 in another track's, else 0
+ * @returns 255 in the band, else 0
  */
 function edgeOf(x: number, y: number): number {
   if (!isRoadAt(x, y)) return 0;
@@ -483,7 +493,7 @@ function edgeOf(x: number, y: number): number {
     const angle = probe * Math.PI * 2 / PROBES;
     if (!isRoadAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
       y + Math.sin(angle) * SNOW_EDGE_WIDTH_M)) {
-      return ROAD_IDS.has(groundSurfaceAt(x, y).id) ? 255 : 128;
+      return 255;
     }
   }
   return 0;
