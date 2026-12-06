@@ -20,7 +20,7 @@ const rows = await p.evaluate(async ([id, secs]) => {
     await new Promise(r => setTimeout(r, 200));
     const c = st.game.car, d = sc.crowdDistance(c.x, c.y);
     out.push({ t: ((performance.now() - t0) / 1000).toFixed(1), kmh: (Math.hypot(c.vx, c.vy) * 3.6).toFixed(0), crowdM: isFinite(d) ? d.toFixed(1) : 'none',
-      level: cw.rallyCrowdLevel(d).toFixed(3), live: cw.crowdWindDebug().crowd.toFixed(3), wind: cw.crowdWindDebug().wind.toFixed(2) });
+      level: cw.crowdPassLevel(d).toFixed(3), live: cw.crowdWindDebug().crowd.toFixed(3), wind: cw.crowdWindDebug().wind.toFixed(2) });
   }
   return out;
 }, [id, secs]);

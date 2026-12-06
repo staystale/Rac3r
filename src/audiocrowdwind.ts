@@ -1,12 +1,12 @@
 // audiocrowdwind.ts - THE CROWD AND THE WIND (?crowdwind, owner 12-06). Two real loops (tools/lib/
 // crowdwindfx.mjs's bake, assets/sound/crowdwind/, the manifest's "crowdwind"; both scaled to one
 // RMS, -24 dBFS), loaded once on first use with audiosamples.ts's fetchManifest / grabSound.
-//  - THE CROWD (WORLD group; Gregor Quendel's cheering): only (1) at the START of a race at a venue
-//    with grandstands - from the level fly-in (the zoom in) through the countdown to the green,
-//    then faded out over STADIUM_FADE_S - at STADIUM_GAIN; and (2) QUIETER, RALLY_GAIN, near a
-//    crowd of spectators beside the road (the stages' corners and jumps, the rallycross venues'),
-//    by distance: full within RALLY_NEAR_M, none past RALLY_FAR_M. Both levels come from the
-//    game's state (game/crowdscene.ts), the loop is one voice at the louder of the two.
+//  - THE CROWD (WORLD group; Gregor Quendel's cheering): one voice, the louder of two levels, both
+//    from the game's state (game/crowdscene.ts): (1) the START of a race at a venue with
+//    grandstands - from the level fly-in (the zoom in) through the countdown to the green, then
+//    faded out over STADIUM_FADE_S - at STADIUM_GAIN; (2) the PASS-BY (owner 12-06: "fade in n out
+//    with distance from a crowd"): through the race, near any crowd source (a rally crowd, a
+//    grandstand's nearest edge), at PASS_GAIN, full within PASS_NEAR_M, none past PASS_FAR_M.
 //  - THE WIND (CAR group; Stilgar's "Wind"): your car only, silent below WIND_FROM_MS (161 km/h =
 //    100 mph), rising smoothly to WIND_GAIN by WIND_FULL_MS (250 km/h), its pitch up a little with
 //    speed.
@@ -16,15 +16,21 @@ import { SOUND_BASE } from './audionew.ts';
 // ---- the owner's numbers and the levels (gain on the baked -24 dBFS loops) ----
 /** s: how long the stadium crowd takes to go once the race has started (the green). */
 export const STADIUM_FADE_S = 2;
-/** The crowd's level at a stadium start, and beside a rally crowd (quieter: owner "a bit loud"). */
-export const STADIUM_GAIN = 0.8, RALLY_GAIN = 0.3;
-/** m from a crowd: full inside NEAR (a stage's crowds stand ~18 m off the road's middle), none
- * beyond FAR. */
-export const RALLY_NEAR_M = 20, RALLY_FAR_M = 40;
+/** The crowd's level at a stadium start (passed: owner "U ok"). */
+export const STADIUM_GAIN = 0.8;
+/** THE PASS-BY CROWD'S LEVEL, the one number the owner picks by ear (12-06, "V is too quiet"): the
+ * options offered were 0.45 (V1), 0.6 (V2, this), 0.8 (V3, the stadium start's); it was 0.3. */
+export const PASS_GAIN = 0.6;
+/** m from a crowd source: full inside NEAR (a stage's crowds stand ~18 m off the road's middle),
+ * none beyond FAR. */
+export const PASS_NEAR_M = 20, PASS_FAR_M = 40;
 /** m/s: the wind starts at 100 mph (161 km/h) and is full at 250 km/h. */
 export const WIND_FROM_MS = 161 / 3.6, WIND_FULL_MS = 250 / 3.6;
-/** The wind's level at full, and its pitch (playbackRate) at its start / at WIND_RATE_MS. */
-export const WIND_GAIN = 0.7, WIND_RATE_LOW = 0.95, WIND_RATE_HIGH = 1.1;
+/** THE WIND'S LEVEL AT FULL, the one number the owner picks by ear (12-06, "W is too quiet"): the
+ * options offered were 1.0 (W1), 1.3 (W2, this), 1.6 (W3); it was 0.7. */
+export const WIND_GAIN = 1.3;
+/** The wind's pitch (playbackRate) at its start / at WIND_RATE_MS. */
+export const WIND_RATE_LOW = 0.95, WIND_RATE_HIGH = 1.1;
 /** m/s (280 km/h): where the pitch has risen to its high. */
 export const WIND_RATE_MS = 280 / 3.6;
 // s: the time constant of every level
@@ -36,12 +42,25 @@ export interface CrowdScene {
   crowdM: number;    // m from the nearest spectator crowd (Infinity: none)
 }
 /** What the voices are doing (the tools read it). */
-export interface CrowdWindDebug { crowd: number; stadium: number; rally: number; wind: number;
+export interface CrowdWindDebug { crowd: number; stadium: number; pass: number; wind: number;
   rate: number; loaded: boolean }
 
 let scene: CrowdScene = { stadium: 0, crowdM: Infinity };
-const debug: CrowdWindDebug = { crowd: 0, stadium: 0, rally: 0, wind: 0, rate: WIND_RATE_LOW,
+const debug: CrowdWindDebug = { crowd: 0, stadium: 0, pass: 0, wind: 0, rate: WIND_RATE_LOW,
   loaded: false };
+
+// the levels in use (the tools try the owner's options: tuneGains)
+let passGain = PASS_GAIN, windGain = WIND_GAIN;
+
+/**
+ * TOOLS ONLY (tools/scratch/_cwdemo.mjs): plays the pass-by crowd and the wind at other levels, to
+ * render the options for the owner's ear. The game never calls it.
+ * @param gains the levels (the ones left out stay)
+ */
+export function tuneGains(gains: { pass?: number; wind?: number }): void {
+  passGain = gains.pass ?? passGain;
+  windGain = gains.wind ?? windGain;
+}
 
 /**
  * The game's word of this frame.
@@ -50,23 +69,25 @@ const debug: CrowdWindDebug = { crowd: 0, stadium: 0, rally: 0, wind: 0, rate: W
 export function setCrowdScene(next: CrowdScene): void { scene = next; }
 
 /**
- * The crowd's level beside a spectator crowd.
- * @param distM m from the nearest crowd
- * @returns the gain: RALLY_GAIN near, 0 from RALLY_FAR_M
+ * The pass-by crowd's level near a crowd source.
+ * @param distM m from the nearest crowd source
+ * @param gain the full level (PASS_GAIN)
+ * @returns the gain: full within PASS_NEAR_M, smoothly 0 from PASS_FAR_M
  */
-export function rallyCrowdLevel(distM: number): number {
-  const unit = Math.max(0, Math.min(1, (RALLY_FAR_M - distM) / (RALLY_FAR_M - RALLY_NEAR_M)));
-  return RALLY_GAIN * unit * unit * (3 - 2 * unit);
+export function crowdPassLevel(distM: number, gain: number = PASS_GAIN): number {
+  const unit = Math.max(0, Math.min(1, (PASS_FAR_M - distM) / (PASS_FAR_M - PASS_NEAR_M)));
+  return gain * unit * unit * (3 - 2 * unit);
 }
 
 /**
  * The wind's level.
  * @param speed m/s
- * @returns the gain: 0 up to WIND_FROM_MS, smoothly up to WIND_GAIN at WIND_FULL_MS
+ * @param gain the full level (WIND_GAIN)
+ * @returns the gain: 0 up to WIND_FROM_MS, smoothly up to the full level at WIND_FULL_MS
  */
-export function windLevel(speed: number): number {
+export function windLevel(speed: number, gain: number = WIND_GAIN): number {
   const unit = Math.max(0, Math.min(1, (speed - WIND_FROM_MS) / (WIND_FULL_MS - WIND_FROM_MS)));
-  return WIND_GAIN * unit * unit * (3 - 2 * unit);
+  return gain * unit * unit * (3 - 2 * unit);
 }
 
 /**
@@ -140,9 +161,9 @@ export function updateCrowdWind(ctx: BaseAudioContext, carOut: AudioNode, worldO
     debug.loaded = true;
   }
   const speed = Math.hypot(car.vx, car.vy);
-  const stadium = STADIUM_GAIN * scene.stadium, rally = rallyCrowdLevel(scene.crowdM);
-  const wind = windLevel(speed), rate = windRate(speed);
-  Object.assign(debug, { crowd: Math.max(stadium, rally), stadium, rally, wind, rate });
+  const stadium = STADIUM_GAIN * scene.stadium, pass = crowdPassLevel(scene.crowdM, passGain);
+  const wind = windLevel(speed, windGain), rate = windRate(speed);
+  Object.assign(debug, { crowd: Math.max(stadium, pass), stadium, pass, wind, rate });
   voices.crowd.gain.gain.setTargetAtTime(debug.crowd, now, GLIDE_S);
   voices.wind.gain.gain.setTargetAtTime(wind, now, GLIDE_S);
   voices.wind.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
