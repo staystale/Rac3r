@@ -6,7 +6,6 @@
 // 5), each behind its own switch (core/fixes.ts) until the owner passes it. NO REPEATS: none is
 // a second copy of a roster model. EST marks a figure no source gave; the names are PROPOSED.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
@@ -285,12 +284,12 @@ const ENVIRO: RosterRow = {
 };
 
 
-/** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
-interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string;
+/** One batch-6 car: its row, its UK licensed count and the generic car it comes off. */
+interface Batch6Car { row: RosterRow; licensed: number; from: string;
   // a traffic weight set outright (the bus: a share of the Routemonster's, no licensed count)
   weight?: number }
 
-// the cars, in the order they were built; each its switch (core/fixes.ts). The licensed counts:
+// the cars, in the order they were built. The licensed counts:
 // Cavalier GSi - howmanyleft.co.uk/vehicle/vauxhall_cavalier_gsi, 2026 Q2: 0 licensed, 1 SORN (5
 // used so it can appear); MR2 - howmanyleft.co.uk/vehicle/toyota_mr2, 2026 Q2: 1,881 licensed,
 // every generation (the Mk1's 280 is ~15 % EST); Atom - howrareismycar.co.uk/ariel/atom: 202 with
@@ -301,24 +300,24 @@ interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: str
 // the traffic as the Scanyah is not; the bus takes 0.05 of the Routemonster's 0.07 (EST: the
 // buses' share is the Routemonster's)
 const BATCH6: Batch6Car[] = [
-  { row: CAVALEER, isOn: FIX.cavaleer, licensed: 5, from: 'saloon-rwd' },
-  { row: MONDAYO, isOn: FIX.mondayo, licensed: 600, from: 'saloon-rwd' },
-  { row: EMARRTOO, isOn: FIX.emarrtoo, licensed: 280, from: 'hatch-rwd' },
-  { row: ATOMM, isOn: FIX.atomm, licensed: 100, from: 'hatch-rwd' },
-  { row: FH460, isOn: FIX.fh460, licensed: 0, from: 'none' },
-  { row: V850, isOn: FIX.v850, licensed: 52, from: 'estate-4x4' },
-  { row: P406, isOn: FIX.p406, licensed: 2200, from: 'estate-4x4' },
-  { row: LOGGAN, isOn: FIX.loggan, licensed: 3500, from: 'estate-4x4' },
-  { row: JOOK, isOn: FIX.jook, licensed: 70000, from: 'estate-4x4' },
-  { row: ENVIRO, isOn: FIX.envyro, licensed: 0, weight: 0.05, from: 'routemonster' },
+  { row: CAVALEER, licensed: 5, from: 'saloon-rwd' },
+  { row: MONDAYO, licensed: 600, from: 'saloon-rwd' },
+  { row: EMARRTOO, licensed: 280, from: 'hatch-rwd' },
+  { row: ATOMM, licensed: 100, from: 'hatch-rwd' },
+  { row: FH460, licensed: 0, from: 'none' },
+  { row: V850, licensed: 52, from: 'estate-4x4' },
+  { row: P406, licensed: 2200, from: 'estate-4x4' },
+  { row: LOGGAN, licensed: 3500, from: 'estate-4x4' },
+  { row: JOOK, licensed: 70000, from: 'estate-4x4' },
+  { row: ENVIRO, licensed: 0, weight: 0.05, from: 'routemonster' },
 ];
 
-/** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH6_CARS: RosterRow[] = BATCH6.filter((car) => car.isOn).map((car) => car.row);
+/** Car batch 6's rows (newcars.ts NEW_CARS takes them). */
+export const BATCH6_CARS: RosterRow[] = BATCH6.map((car) => car.row);
 
 /** Batch 6's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH6_TRAFFIC: { carId: string; weight: number; from: string }[] = BATCH6
-  .filter((car) => car.isOn && (car.licensed > 0 || car.weight))
+  .filter((car) => car.licensed > 0 || car.weight)
   .map((car) => ({ carId: car.row.id, weight: car.weight ?? car.licensed * SHARE_PER_CAR,
     from: car.from }));
 

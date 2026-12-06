@@ -9,7 +9,6 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 
-- [ ] CAR BATCH 6, ROAD CARS FOR THE THIN CLASSES - BUILT 12-06 (OWNER 12-06: names OK; GT-R stays Supercar; Showgun stays SUV; FH/Enviro limiters stay, off at the first engine upgrade as built; R8/GT-R/Supra/Atom pace gaps: "look and fix" (worker); dump valve + turbo recordings: none fit, look on other free sites. owner: "more appropriate vehicles that we need to fill in our classes"; each behind its own switch, src/newcars7.ts, render/newcarlooks7.ts; names PROPOSED, owner to approve; specs re-sourced from live pages (URLs in each row; EST marked), the UK counts only partly sourced - Mondeo, 406, Logan, Juke are EST). MEASURED alone (tools/carstats.mjs, top km/h / 0-100 s, real in brackets): ?cavaleer Vaxhaul Cavaleer GSi 218 / 8.4 (217 / 8.5), Saloon 2.0 L; ?mondayo Fjord Mondayo 2.0 203 / 9.5 (203 / 9.6-10.1), Saloon 2.0 L; ?emarrtoo Toyoter Em-Arr-Too 1.6 204 / 8.9 (200 / 8.1), Sports 1.5-1.6 L; ?atomm Aerial Atomm 3 248 / 3.5 (240 / 3.4; pace fixed 12-06: shiftTime 0.12 EST), Lightweight; ?fh460 Volvoh FH 460 90 limited (90), Truck; ?v850 Volvoh 850 T-5 Arr Estate 241 / 6.7 (245 / 6.9), Estate over 2.0 L, turbo; ?p406 Pugoat 406 Estate 2.0 194 / 10.3 (203 / 10.9), Estate 2.0 L; ?loggan Darcia Loggan MCV 1.6 157 / 13.5 (163 / 14.3), Estate 1.5-1.6 L; ?jook Nissun Jook 1.6 178 / 10.9 (170 / 11.5), SUV 1.5-1.6 L, in the traffic (70,000 EST); ?envyro Alexandar Dennys Envyro 400 100 limited, Bus, in the traffic off the Routemonster (0.05 of its 0.07).
 - [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (?aipuffs PASSED 12-06, the default, its switch deleted; ?fadesteps: owner to decide keep or drop; owner 12-02: "they still seem to glitch and
   pop out or reset sometimes ... needs another pass ... careful looking at and logical
   suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);
@@ -80,17 +79,6 @@ PASSED 12-02).
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
 
 ## 2. BEING BUILT
-
-- CAR BATCH 6, PART B (owner 12-06, ten road cars for the thin classes; each behind its own switch,
-  newcars8.ts + render/newcarlooks8.ts; names PROPOSED, owner to approve; specs checked against
-  published sources 12-06, each row's comment names them; MEASURED top km/h / 0-100 s vs the real
-  car): ?mustung Fjord Mustung GT 198 / 6.7 (~204 / ~6.9); ?chargah Doge Chargah R/T 204 / 6.9 (~200 /
-  ~7.0); ?zed350 Nissun 350Zed 249 / 6.1 (250 / 5.9); ?soopra Toyoter Soopra Mk4 TT 249 / 5.3 (250 /
-  5.1; pace fixed: quick sequential twins, curve low 0.8); ?showgun Mitsubushy Showgun DI-D 170 / 11.3 (170 / ~12.5 EST); ?arr8 Ordi Arr8 V10 323 / 3.7
-  (316 / 3.9; pace: 0.40 s manual change, still ~5 % quick, cause open); ?gtarr Nissun GT-Arr R35 315 / 3.6 (310 / 3.5; pace fixed: 0.175 s DCT change, boost built by the launch); ?em5 BMV
-  Em5 E39 250 / 5.1 (250 / ~5.0); ?ess2000 Honder Ess2000 250 / 6.3 (240 / 6.2); ?roadstar Smurt
-  Roadstar 174 / 11.1 (175 / 10.9). Traffic: DfT VEH0120 UK 2025 Q4 counts, taken off the generic
-  cars as batch 5 did (newcars8.ts comment). A drift build of the 350Z is its upgrades, later.
 
 - THE RUST LOOK, TO REVISIT (owner 12-02, passing ?rustgrade: "pretty good ... maybe we can work
   on that later"): the graded rust (QUALITY 1-4; render/upgradeparts.ts paintRustCover) is the
