@@ -35,7 +35,6 @@ import { advanceWorldClock } from '../world/worldclock.ts';
 import type { TrafficVehicle } from '../ai/types.ts';
 import { noteTouches, notePoliceCamera, stepPoliceGame } from './police.ts';
 import { isWallFlashing, stepAllLamps, stepFlashes } from './flashes.ts';
-import { FIX } from '../core/fixes.ts';
 import { hitchTrailer, mirrorLamps, stepTrailer, type Tractor } from '../physics/trailer.ts';
 import { stepRigRoll } from '../physics/trailroll.ts';
 import { ROLL_CLEAR_S, respawnBehind } from './resetspot.ts';
@@ -436,7 +435,7 @@ export function updateAudio() {
   try {
     setCrowdScene(crowdSceneNow());
     shared.audio.update(game.car);
-    if (FIX.siren) stepSirens();
+    stepSirens();
     stepAiEngines();
     stepCrashSounds();
     stepLiquidSounds();

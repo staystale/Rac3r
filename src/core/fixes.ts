@@ -51,7 +51,7 @@
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
 // crowdwind, tyreliquid, aiengines,
-// crashlayers, sounddist passed 12-06.)
+// crashlayers, sounddist, siren passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
@@ -85,8 +85,6 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
-  siren: atLoad('siren'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)

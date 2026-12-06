@@ -28,7 +28,7 @@ interface AudioState {
   // the race bus under the master (CAR and WORLD play into it) and whether the menu race plays
   raceBus: GainNode | null; menuRace: boolean;
   volume: number; muted: boolean;   // remembered between sessions
-  // the police sirens (?siren=1: audiosiren.ts), built on the first chase heard
+  // the police sirens (audiosiren.ts), built on the first chase heard
   sirens: SirenVoice[] | null;
 }
 /** The audio state once its context and master gain exist. */
@@ -170,7 +170,7 @@ function updateAudio(state: AudioState, car: AudioCar) {
 }
 
 /**
- * The police sirens per frame (?siren=1: game/sirens.ts): built on the first frame a chase is
+ * The police sirens per frame (game/sirens.ts): built on the first frame a chase is
  * heard, into the master gain (so the volume and MUTE hold); each voice follows its car.
  * @param state the audio state
  * @param spots each voice's car this frame

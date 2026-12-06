@@ -1,4 +1,4 @@
-// audiosiren.ts - THE POLICE SIREN (?siren=1): voices of the sound engine (audio.ts), one for each
+// audiosiren.ts - THE POLICE SIREN: voices of the sound engine (audio.ts), one for each
 // of the nearest chasing police cars (game/sirens.ts picks them), each playing the baked
 // recording's loop (assets/sound/rec-siren.wav, tools/lib/sirenloop.mjs); per frame only each
 // voice's level, pan and brightness follow its car. Its visual twin is the flashing light bar
