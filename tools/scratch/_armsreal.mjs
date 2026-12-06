@@ -25,11 +25,20 @@ for (const [W, H] of [[844, 390], [390, 844]]) {
         dm.hit(car, 9, 14, 1 / 120, rnd);
         tries.push(i);
       }
-      window.__game.renderer.debugZoom(3);
+      window.__game.renderer.debugZoom(9);
       return JSON.stringify({ hits: tries.length, wheelOff: car.wheelOff, suspOff: car.suspOff, dmg: car.dmg && car.dmg.map(v => +v.toFixed(2)) });
     }, carId);
     await p.waitForTimeout(700);
-    await p.screenshot({ path: `tools/scratch/out/${tag}-real-${carId}-${W}x${H}.png` });
+    // the front right corner (+y, the screen's bottom at heading 0), clipped round
+    const at = await p.evaluate(async () => {
+      const st = await import('/src/game/state.ts'), rc = await import('/src/render/cars.ts');
+      const bounds = window.__game.renderer.viewBounds, ppm = window.innerWidth / (bounds[2] - bounds[0]);
+      const spec = rc.drawnSpec(st.game.car.spec);
+      return { x: window.innerWidth / 2 + spec.lf * ppm, y: window.innerHeight / 2 + (spec.trackWidth || 1.5) / 2 * ppm };
+    });
+    const clip = { x: Math.max(0, Math.round(at.x - 140)), y: Math.max(0, Math.round(at.y - 110)), width: 280, height: 220 };
+    clip.width = Math.min(clip.width, W - clip.x); clip.height = Math.min(clip.height, H - clip.y);
+    await p.screenshot({ path: `tools/scratch/out/${tag}-real-${carId}-${W}x${H}.png`, clip });
     console.log(W + 'x' + H, carId, info);
   }
   await p.context().close();
