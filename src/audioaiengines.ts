@@ -286,7 +286,26 @@ export function updateAiEngines(ctx: AudioContext, out: AudioNode, frame: Engine
     voice.leavingS += frameS || 0.016;
     if (voice.leavingS > FREE_AFTER_S) { freeVoice(voice); VOICES.delete(car); }
   }
+  trimLeavers();
   for (let i = 0; i < picked; i++) stepVoice(ctx, out, BEST[i], frame, now, frameS);
+}
+
+// the fading voices kept beyond the cap at most (a churning crowd of equals would pile them up)
+const LEAVERS_MAX = 2;
+
+/**
+ * Frees the longest-fading voices once more than AI_ENGINE_VOICES + LEAVERS_MAX are alive.
+ */
+function trimLeavers(): void {
+  while (VOICES.size > AI_ENGINE_VOICES + LEAVERS_MAX) {
+    let oldest: Voice | null = null;
+    for (const voice of VOICES.values()) {
+      if (voice.leavingS > 0 && (!oldest || voice.leavingS > oldest.leavingS)) oldest = voice;
+    }
+    if (!oldest) return;
+    freeVoice(oldest);
+    VOICES.delete(oldest.car);
+  }
 }
 
 /**
