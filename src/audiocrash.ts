@@ -8,11 +8,26 @@
 // over 150 ms, its level and pitch by the sliding speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { sirenNearness } from './audiosiren.ts';
+import { FIX } from './core/fixes.ts';
+import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
   MAX_CRASH_VOICES } from './crashtable.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
+
+/**
+ * How much of another car's crash or scrape is heard (?sounddist: the shared law by its size or
+ * its sliding speed; off: the siren's law).
+ * @param distM m from you
+ * @param amount the crash's size or the scrape's speed, m/s
+ * @param isScrape whether it is a scrape
+ * @returns 0..1
+ */
+function heardAt(distM: number, amount: number, isScrape: boolean): number {
+  if (!FIX.sounddist) return sirenNearness(distM);
+  return gainAt(distM, isScrape ? scrapeDb(amount) : crashDb(amount)).gain;
+}
 
 /** One crash to play: how big, what it hit, and how far from you (m; 0 for your own car). */
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
@@ -122,7 +137,7 @@ export function playCrashes(ctx: BaseAudioContext, own: AudioNode, world: AudioN
   for (const event of events) {
     const pick = pickCrash(event.size, event.kind, event.isWheelHit);
     if (!pick) continue;
-    const level = event.isOwn ? 1 : sirenNearness(event.distanceM);
+    const level = event.isOwn ? 1 : heardAt(event.distanceM, event.size, false);
     if (level <= 0.01) continue;
     playOne(ctx, event.isOwn ? own : world, pick, level);
     CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
@@ -198,7 +213,7 @@ export function updateScrapes(ctx: BaseAudioContext, own: AudioNode, world: Audi
   const span = CRASH_SCRAPE.speedTo - CRASH_SCRAPE.speedFrom;
   for (const scrape of scrapes.slice(0, CRASH_SCRAPE.maxVoices)) {
     const across = Math.max(0, Math.min(1, (scrape.speed - CRASH_SCRAPE.speedFrom) / span));
-    const near = scrape.isOwn ? 1 : sirenNearness(scrape.distanceM);
+    const near = scrape.isOwn ? 1 : heardAt(scrape.distanceM, scrape.speed, true);
     if (near <= 0.01) continue;
     let voice = SCRAPE_VOICES.get(scrape.key);
     if (!voice) {
