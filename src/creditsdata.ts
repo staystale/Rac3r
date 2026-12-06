@@ -330,6 +330,11 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
           + '(freesound.org)', licence: 'CC0 1.0',
         link: 'https://freesound.org/s/495390',
         licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, the menu family (tap, back, toggle, confirm, reset; the money '
+        + 'flourish): "512 Sound Effects (8-bit style)", reshaped',
+        who: 'Juhani Junkala (OpenGameArt)', licence: 'CC0 1.0',
+        link: 'https://opengameart.org/content/512-sound-effects-8-bit-style',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
     ],
   },
 ];

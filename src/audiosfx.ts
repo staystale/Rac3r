@@ -7,11 +7,11 @@
 // animals) take their distance from the one distance law (audiodistance.ts gainAt). Impacts and
 // clicks start hard; the one loop (the fuel flow) fades in and out.
 //
-// HOOKS FOR THE SOUNDS NOT PICKED YET (the owner is still choosing): sfx('menu-tap'), 'menu-back',
-// 'menu-toggle', 'menu-confirm', 'menu-reset' (menu/widgets.ts, menu/pixelstyle.ts press),
-// 'countdown-beep', 'countdown-go' (game/order.ts), 'flag' and 'cheer' (game/rules.ts finish),
-// 'money' (the results screen), 'train' (world/trains.ts). Each is an id with no SFX_DEFS entry:
-// sfx() ignores an id without one, so adding the sound is one table row and one call.
+// HOOKS FOR SOUNDS NOT PICKED YET: an id with no SFX_DEFS row is ignored by sfx(), so adding a
+// sound is one table row and, where nothing calls it yet, one call. Waiting: a win fanfare, and
+// 'money' / 'buy' / the story trophy where the results screen, the shop and the trophies get code.
+// The MENU family (tap, back, toggle, confirm, reset) plays from menu/widgets.ts addButton by the
+// button's label (menuSoundOf), as the press flashes; sliders have no sound.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import type { SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
@@ -84,7 +84,13 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   'cheer': { files: ['cheer-1', 'cheer-2', 'cheer-4', 'cheer-5'], mode: 'one', gainDb: -3.3,
     trimDb: [-1.1, 0.4, 1, -0.3],
     group: 'world' },
-  'money': { files: ['money'], mode: 'one', gainDb: -5.4, group: 'menu' },
+  'money': { files: ['money'], mode: 'one', gainDb: -6.4, group: 'menu' },
+  // THE MENU FAMILY (menu/widgets.ts addButton): one sound per kind of button
+  'menu-tap': { files: ['menu-tap'], mode: 'one', gainDb: -7.2, group: 'menu' },
+  'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -8.1, group: 'menu' },
+  'menu-toggle': { files: ['menu-toggle'], mode: 'one', gainDb: -9.4, group: 'menu' },
+  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -7.5, group: 'menu' },
+  'menu-reset': { files: ['menu-reset'], mode: 'one', gainDb: -10.8, group: 'menu' },
   'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: -1.1, trimDb: [-0.2,
     0.4, -0.2], group: 'world',
     reachM: 150 },

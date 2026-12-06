@@ -1,6 +1,7 @@
 import { GHOST_MS } from './style.ts';
 import { MENU_COL } from './palette.ts';
 import { PRESS_BLINK_MS } from './pixelstyle.ts';
+import { sfx } from '../audiosfx.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 // MENU TAPS for the phone report (?report=1, game/loop.ts): taps a new screen ignored (inside its
@@ -38,6 +39,25 @@ export function addPane(menu: MenuCtx, wide: boolean): HTMLElement {
 }
 
 /**
+ * Which menu sound a button makes, by its label: back / close (a leading arrow or BACK, CLOSE,
+ * CANCEL, EXIT), reset (RESET, RESTART), confirm (a trailing arrow or tick, RESUME, LAUNCH,
+ * CONFIRM, START, SAVE), toggle (ON, OFF); anything else a tap. A lone arrow is a stepper's: a tap.
+ * @param label the button's HTML
+ * @returns the sound event (audiosfx.ts)
+ */
+export function menuSoundOf(label: string): string {
+  const text = label.replace(/<[^>]*>/g, '').trim().toUpperCase();
+  if (/(RESET|RESTART)/.test(text)) return 'menu-reset';
+  if (text.length > 1 && (text.startsWith('◀') || /(BACK|CLOSE|CANCEL|EXIT)/.test(text))) {
+    return 'menu-back';
+  }
+  if (/(ON|OFF)/.test(text)) return 'menu-toggle';
+  const isConfirm = /[▶✓]$/.test(text) || /(RESUME|LAUNCH|CONFIRM|START|SAVE)/.test(text);
+  if (text.length > 1 && isConfirm) return 'menu-confirm';
+  return 'menu-tap';
+}
+
+/**
  * Adds a menu button; its click is ignored while disabled or inside the ghost-click window.
  * @param menu the menu context
  * @param parent element to append to
@@ -71,6 +91,8 @@ export function addButton(menu: MenuCtx, parent: HTMLElement, label: string, onC
     // the press shows - electric blue, two blinks - then the button acts (owner 11-03)
     if (button.classList.contains('hit')) return;
     button.classList.add('hit');
+    // (the sound lines up with the flash: it plays as the press shows)
+    sfx(menuSoundOf(label));
     setTimeout(() => {
       button.classList.remove('hit');
       // only if its screen is still up (a race may finish, or a tool open results, mid-blink)
