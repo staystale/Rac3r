@@ -172,6 +172,8 @@ export function onLane(x: number, y: number) {
  * @returns true when a cut would be judged
  */
 export function cutsLive(car: GameCar) {
+  // (a Dakar stage is open desert: there is no road to cut, the gates are judged - game/gates.ts)
+  if (LEVEL.dakar) return false;
   return game.flow ? game.flow.state !== 'done'
     && game.start.t >= (game.start.tGreen0 ?? game.start.tGreen) : LEVEL.stage && car === game.car
       && shared.stage.state === 'running';

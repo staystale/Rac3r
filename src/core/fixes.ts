@@ -90,4 +90,7 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
+  // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
+  // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
+  dakar: atLoad('dakar'),
 };

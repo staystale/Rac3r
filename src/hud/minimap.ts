@@ -17,6 +17,7 @@
 
 import { LEVEL } from '../world/state.ts';
 import { MARGIN } from './widgets.ts';
+import { COMPASS_PX, drawCompass } from './compass.ts';
 import { jokerLane } from '../world/joker.ts';
 import { COL } from '../world/colours.ts';
 import type { PitLevel } from '../world/pitlane.ts';
@@ -364,6 +365,13 @@ function drawProgress(ctx: CanvasRenderingContext2D, x: number, y: number, dist:
 export function drawHudMinimap(ctx: CanvasRenderingContext2D, hud: HudState, rects: HudRects,
   game: HudGame, wallDt: number) {
   const sub = LEVEL.subtrack;
+  // (a Dakar stage: the compass in the minimap's place, no map and no bar - they would show the
+  // route: hud/compass.ts)
+  if (LEVEL.dakar) {
+    const spot = minimapAt(rects);
+    drawCompass(ctx, spot.x, spot.y, game.car.heading);
+    return;
+  }
   const mapShown = shownNow(), barShown = progressNow ? progressNow() : mapShown;
   if (!mapShown && !barShown) return;
   if (!sub || !sub.pts || sub.pts.length < 2) return;
@@ -381,6 +389,10 @@ export function drawHudMinimap(ctx: CanvasRenderingContext2D, hud: HudState, rec
  * @returns the box, css px, or null
  */
 export function minimapBox(rects: HudRects): HudRect | null {
+  if (LEVEL.dakar) {
+    const spot = minimapAt(rects);
+    return { x: spot.x, y: spot.y, w: COMPASS_PX, h: COMPASS_PX + 14 };
+  }
   const sub = LEVEL.subtrack;
   const mapShown = shownNow(), barShown = progressNow ? progressNow() : mapShown;
   if ((!mapShown && !barShown) || !sub || !sub.pts || sub.pts.length < 2) return null;

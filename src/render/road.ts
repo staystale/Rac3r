@@ -317,7 +317,7 @@ function drawTrackRibbon(ctx: RoadCtx) {
   if (!LEVEL.subtrack || !LEVEL.subtrack.pts) return;
   const sub = LEVEL.subtrack;
   const count = sub.pts.length;
-  if (count < 3) return;
+  if (count < 3 || sub.hidden) return;
   // (an askew crossover: the road but its underpass, then the underpass outside its underground
   // stretch as the portals are drawn, cut to the crossing)
   const unders = skewedUnders();

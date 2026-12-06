@@ -70,6 +70,8 @@ import { SH_TYREWALL, SH_STARTWALL } from "./slidden-hill.ts";
 import { buildSpikes } from "./spikes.ts";
 import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
+import { buildDakar, dakarLengthM, DAKAR_STAGES } from "../../dakar.ts";
+import { FIX } from "../../core/fixes.ts";
 // =============================================================================================
 // THE LEVELS. `base` is what you are on where no zone covers you; `zones` are first-hit-wins.
 
@@ -404,3 +406,11 @@ export const LEVELS: Level[] = [
     obstacles: [{ x: -20, y: 222, w: 60, h: 8 }],   // the grandstand is solid
   },
 ];
+
+// THE DAKAR STAGES (?dakar, dakar.ts): open-desert stages from a seed, built on first use
+if (FIX.dakar) {
+  for (const stage of DAKAR_STAGES) {
+    LEVELS.push({ id: stage.id, name: stage.name, _lap: () => dakarLengthM(stage.seed),
+      _build: () => buildDakar(stage) } as Level);
+  }
+}

@@ -10,6 +10,8 @@ import type { Menu } from '../menu.ts';
 import type { PauseActions, ResultsActions, ResultRow, ResultsFlow } from './menutypes.ts';
 import { finishLabel } from '../highway/finish.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { LEVEL } from '../world/state.ts';
+import { showDakarMap } from './dakarmap.ts';
 
 /**
  * IN-SESSION PAUSE (spec §4 step 3): the track and car stay loaded until you leave. Car swap
@@ -37,6 +39,13 @@ export function showPause(menu: Menu, act: PauseActions) {
   }
   addPauseClock(soundRow);   // the alarm clock beside it (menu/pauseclock.ts)
   addHudButton(menu, panel, act);
+  // a Dakar stage: its map (menu/dakarmap.ts)
+  if (LEVEL.dakar) {
+    addButton(menu, panel, 'MAP ›', () => showDakarMap(menu, () => showPause(menu, act), () => {
+      hideMenu(menu);
+      act.resume();
+    }));
+  }
   addButton(menu, panel, 'SETTINGS ›', () => showSettings(menu, () => showPause(menu, act), () => {
     hideMenu(menu);
     act.resume();

@@ -219,7 +219,8 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   // replays the same weather; none = the dry 18 C game
   // the game clock: the global time, or (TEST MODE) the hour the setup picked, or the level's own
   // the setup's hour (TEST MODE's START HOUR), else the global clock: no level fixes its own
-  startEventClock(opts.time ?? null);
+  // (a Dakar stage starts at its own hour - the dawn start - unless the setup picked one)
+  startEventClock(opts.time ?? LEVELS.find((item) => item.id === levelId)?.hour ?? null);
   shared.weatherPlan = opts.weather ? { mode: opts.weather.mode, season: opts.weather.season,
     seed: Math.floor(Math.random() * 2147483646) + 1 } : null;
   if (opts.traffic != null) shared.trafficDensity = Math.max(0, Math.min(1.5, +opts.traffic));
