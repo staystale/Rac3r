@@ -34,6 +34,9 @@ const FLAG_EVERY_M = 6;
 const WANDER_RAD = 1.0;
 /** m: the tightest bend the route wanders into (a quick car holds ~70 km/h round it on dirt). */
 const CURVE_RADIUS_M = 85;
+/** m: the shortcut's bend is looked for over this stretch; the dune field on its inside starts this
+ * far off the route and is this big. */
+const BEND_WINDOW_M = 450, BEND_GAP_M = 25, BEND_FIELD_M = 120;
 /** m: the world's margin round the route (the desert goes on a way past the last gate). */
 const MARGIN_M = 260;
 
@@ -146,33 +149,59 @@ function layGates(build: Build): DakarGate[] {
 }
 
 /**
- * Dune fields: a cluster of overlapping sand zones with humps for ridges. One lies on the
- * inside of a bend, between two gates (the shortcut); the rest beside the route.
+ * One dune field: three overlapping sand zones and a few humps for its ridges.
+ * @param build the stage so far
+ * @param spot its middle
+ * @param size m across
+ */
+function duneField(build: Build, spot: { x: number; y: number }, size: number): void {
+  const { rand, zones, bumps, landmarks } = build;
+  landmarks.push({ kind: 'dunes', x: spot.x, y: spot.y, size });
+  for (let blob = 0; blob < 3; blob++) {
+    const blobX = spot.x + (rand() - 0.5) * size * 0.5;
+    const blobY = spot.y + (rand() - 0.5) * size * 0.4;
+    zones.push({ x: blobX, y: blobY, w: size * (0.55 + rand() * 0.3),
+      h: size * (0.4 + rand() * 0.25), surface: SURFACES.sand });
+  }
+  for (let ridge = 0; ridge < 16; ridge++) {
+    const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * size * 0.4;
+    bumps.push({ kind: 'hump', x: spot.x + Math.cos(angle) * radius,
+      y: spot.y + Math.sin(angle) * radius, r: 8 + rand() * 7, h: 0.35 + rand() * 0.3 });
+  }
+}
+
+/**
+ * The risky shortcut: a dune field on the inside of the route's sharpest bend, its near edge
+ * BEND_GAP_M off the route, so straight across the bend is shorter than the route - if the car
+ * does not stick in the sand.
+ * @param build the stage so far
+ */
+function layShortcut(build: Build): void {
+  const { route, taken } = build, span = BEND_WINDOW_M / STEP_M;
+  let best = 0, bestTurn = 0;
+  for (let index = 10; index + span < route.length - 10; index += 5) {
+    const turn = route[index + span].h - route[index].h;
+    if (Math.abs(turn) > Math.abs(bestTurn)) { best = index; bestTurn = turn; }
+  }
+  const middle = route[best + Math.round(span / 2)].s, inside = Math.sign(bestTurn) || 1;
+  const spot = beside(route, middle, inside * (BEND_GAP_M + BEND_FIELD_M / 2));
+  if (taken.put(spot.x, spot.y, BEND_FIELD_M * 0.45)) duneField(build, spot, BEND_FIELD_M);
+}
+
+/**
+ * Dune fields beside the route, and the shortcut's.
  * @param build the stage so far
  */
 function layDunes(build: Build): void {
-  const { rand, route, taken, zones, bumps, landmarks, lengthM } = build;
-  const count = 4 + Math.floor(rand() * 3);
+  const { rand, route, taken, lengthM } = build;
+  const count = 3 + Math.floor(rand() * 3);
   for (let index = 0; index < count; index++) {
     const dist = 250 + (index + rand() * 0.8) * ((lengthM - 500) / count);
     const side = rand() < 0.5 ? -1 : 1, off = side * (95 + rand() * 90);
     const spot = beside(route, dist, off), size = 150 + rand() * 120;
-    if (!taken.put(spot.x, spot.y, size * 0.45)) continue;
-    landmarks.push({ kind: 'dunes', x: spot.x, y: spot.y, size });
-    for (let blob = 0; blob < 3; blob++) {
-      const blobX = spot.x + (rand() - 0.5) * size * 0.5;
-      const blobY = spot.y + (rand() - 0.5) * size * 0.4;
-      zones.push({ x: blobX, y: blobY, w: size * (0.55 + rand() * 0.3),
-        h: size * (0.4 + rand() * 0.25),
-        surface: SURFACES.sand });
-    }
-    for (let ridge = 0; ridge < 16; ridge++) {
-      const angle = rand() * Math.PI * 2, dist2 = Math.sqrt(rand()) * size * 0.4;
-      bumps.push({ kind: 'hump', x: spot.x + Math.cos(angle) * dist2,
-        y: spot.y + Math.sin(angle) * dist2,
-        r: 8 + rand() * 7, h: 0.35 + rand() * 0.3 });
-    }
+    if (taken.put(spot.x, spot.y, size * 0.45)) duneField(build, spot, size);
   }
+  layShortcut(build);
 }
 
 /**
