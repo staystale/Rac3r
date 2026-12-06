@@ -85,6 +85,9 @@ export const FIX = {
   // listening page (audiosamples.ts, audionew.ts, audiosoundtest.ts)
   newsound: atLoad('newsound') || atLoad('soundtest'),
   soundtest: atLoad('soundtest'),
+  // ?upgradepops (owner 12-06): the lift-off backfire pops only on cars with ENGINE level 8+
+  // (render/enginesmoke.ts); the heat / fault pops and DRIVETRAIN's shift pops stay
+  upgradepops: atLoad('upgradepops'),
   // ?soundmix (owner 12-05): SETTINGS gets a SOUND screen - master, CAR, WORLD and MENU volumes,
   // each with a MUTE (menu/settingssound.ts, audiogroups.ts)
   soundmix: atLoad('soundmix'),

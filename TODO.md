@@ -606,6 +606,7 @@ and a test to approve - no running ahead.
   noise-band turbo whoosh, layered pops, a gear-grind. ROUND 3: the version follows the ENGINE
   level (enginefamily.ts MEATIER_FROM_LEVEL: i4 6, v8 / diesel 8). TO DO: the owner picks a variant per family; then the other families (six, flat/boxer,
   rotary, three, EV), other cars (Doppler), weather, crashes.
+  ?upgradepops (12-06, owner: only upgraded cars pop): the lift-off backfire (and its pop sound) needs ENGINE level 8+; fixed-spec cars none.
   ROUND 4 (12-06): gear change = the real Mustang gear-stick recording (owner pick; assets/sound/rec-gear-0.wav, CREDITS.md); dump valve / turbo recordings were all rejected, those stay generated.
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.

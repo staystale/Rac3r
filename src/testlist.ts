@@ -141,6 +141,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'stopping or stuttering.',
   },
   {
+    id: 'upgradepops',
+    added: '2026-12-06',
+    name: 'Backfire pops on a lift-off only for upgraded engines (level 8 or more)',
+    where: 'Test link + &upgradepops=1&newsound=1: a stock car and one with ENGINE level 8',
+    try: 'Drive at high revs and lift off: the stock car does not pop, the level 8 engine does.',
+    wrong: 'A stock car that still pops on a lift, an upgraded engine that never does.',
+  },
+  {
     id: 'soundmix',
     added: '2026-12-05',
     name: 'SETTINGS has a SOUND screen: master, CAR, WORLD and MENU volumes, each with a MUTE',
