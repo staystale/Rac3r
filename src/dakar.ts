@@ -27,7 +27,9 @@ const ROUTE_W = 12, RUNUP_M = 60, STOP_M = 80;
 /** m: a stage's length range (3-6 minutes at 55-80 km/h in dirt and sand), by seed. */
 const LENGTH_MIN_M = 3800, LENGTH_SPAN_M = 1500;
 /** m between gates (the first one this far from the start), half a gate's width, s a miss costs. */
-const GATE_EVERY_M = 400, GATE_HALF_M = 35, MISS_PENALTY_S = 60;
+const GATE_EVERY_M = 400, GATE_HALF_M = 36, MISS_PENALTY_S = 60;
+/** m between the flags along a gate's line. */
+const FLAG_EVERY_M = 6;
 /** rad: the heading may wander this far from the stage's bearing; the farthest it is let go. */
 const WANDER_RAD = 0.9;
 /** m: the world's margin round the route (the desert goes on a way past the last gate). */
@@ -115,8 +117,10 @@ interface Build {
 }
 
 /**
- * The gates: one every GATE_EVERY_M from the first, none in the last 120 m; two flag poles at
- * each end of the line and a pair of them for the eye at each end.
+ * The gates: one every GATE_EVERY_M from the first, none in the last 120 m; each a line of flags
+ * across its width every FLAG_EVERY_M (the middle left open: the racers drive through it), the
+ * two ends in orange, so a gate shows from the middle of it, where the view is only ~20 m either
+ * way.
  * @param build the stage so far
  * @returns the gates
  */
@@ -125,11 +129,15 @@ function layGates(build: Build): DakarGate[] {
   for (let dist = GATE_EVERY_M; dist < lengthM - 120; dist += GATE_EVERY_M) {
     const mid = beside(route, dist, 0);
     gates.push({ x: mid.x, y: mid.y, heading: mid.h, dist, half: GATE_HALF_M });
-    for (const side of [-1, 1]) for (const inner of [0, 3]) {
-      const post = beside(route, dist, side * (GATE_HALF_M - inner));
-      taken.put(post.x, post.y, 2);
-      props.push({ kind: 'flag', x: post.x, y: post.y, rot: post.h + Math.PI / 2,
-        col: inner ? '#f2f2f2' : '#e0701c' });
+    for (const side of [-1, 1]) {
+      let count = 0;
+      for (let off = FLAG_EVERY_M / 2; off <= GATE_HALF_M; off += FLAG_EVERY_M, count++) {
+        const post = beside(route, dist, side * off);
+        taken.put(post.x, post.y, 2);
+        const isEnd = off + FLAG_EVERY_M > GATE_HALF_M;
+        props.push({ kind: 'flag', x: post.x, y: post.y, rot: post.h + Math.PI / 2,
+          col: isEnd || count % 2 ? '#e0701c' : '#f2f2f2' });
+      }
     }
   }
   return gates;
