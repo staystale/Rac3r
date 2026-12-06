@@ -2,13 +2,8 @@
 // The rain loops' real gain is a setTargetAtTime glide, so the audio calls are logged (init script)
 // and the glide worked out: gain(t) = target * (1 - exp(-(t - tCall) / tc)) from 0.
 //   CHECK_PORT=8099 node tools/scratch/_rainstart.mjs [weather=heavy] [cold|warm]
-import { openSync, closeSync, writeFileSync, readFileSync, unlinkSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
-const LOCK = 'C:/Users/Admin/Desktop/G/.browser-busy';
-let fd = -1;
-for (let t = 0; t < 1800 && fd < 0; t++) { try { fd = openSync(LOCK, 'wx'); } catch { await new Promise((r) => setTimeout(r, 1000)); } }
-if (fd < 0) throw new Error('lock busy');
-writeFileSync(LOCK, 'I'); closeSync(fd);
+// (take a browser slot first: sh C:/Users/Admin/Desktop/G/browser-slot.sh I, and remove the lock it prints after)
 const mode = process.argv[2] || 'heavy';
 let srv, browser;
 try {
@@ -57,4 +52,4 @@ try {
   await page.waitForTimeout(3000);
   console.log(JSON.stringify(sum(await measure('warm: next level, ' + mode))));
   console.log(errs.length ? 'ERRS ' + errs.join('|') : 'no page errors');
-} finally { if (browser) await browser.close(); if (srv) srv.stop(); try { if (readFileSync(LOCK, 'utf8').trim() === 'I') unlinkSync(LOCK); } catch {} }
+} finally { if (browser) await browser.close(); if (srv) srv.stop(); }
