@@ -13,7 +13,7 @@ const STATES = [['on', 0, false], ['tornkeep', 0, true], ['tornall', 1 | 2 | 4 |
 for (const [W, H] of [[844, 390], [390, 844]]) {
   const p = await (await b.newContext({ viewport: { width: W, height: H } })).newPage();
   p.on('pageerror', e => console.log('ERR', e.message));
-  await gotoGame(p, srv.url + '/?touch=1&menu=0&guide=0&noaudio=1&skip=world,ground');
+  await gotoGame(p, srv.url + '/?pc=1&menu=0&guide=0&noaudio=1&skip=world,ground');
   await p.mouse.click(W / 2, H / 2); await p.waitForTimeout(500);
   for (const carId of CARS) {
     await p.evaluate(async (carId) => {

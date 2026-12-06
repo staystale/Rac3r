@@ -9,7 +9,7 @@ const srv = await startServer(); const b = await launchBrowser();
 for (const [W, H] of [[844, 390], [390, 844]]) {
   const p = await (await b.newContext({ viewport: { width: W, height: H } })).newPage();
   p.on('pageerror', e => console.log('ERR', e.message));
-  await gotoGame(p, srv.url + '/?touch=1&menu=0&guide=0&noaudio=1&skip=world,ground');
+  await gotoGame(p, srv.url + '/?pc=1&menu=0&guide=0&noaudio=1&skip=world,ground');
   await p.mouse.click(W / 2, H / 2); await p.waitForTimeout(500);
   for (const carId of CARS) {
     const info = await p.evaluate(async (carId) => {
@@ -25,7 +25,7 @@ for (const [W, H] of [[844, 390], [390, 844]]) {
         dm.hit(car, 9, 14, 1 / 120, rnd);
         tries.push(i);
       }
-      window.__game.renderer.debugZoom(9);
+      window.__game.renderer.debugZoom(6);
       return JSON.stringify({ hits: tries.length, wheelOff: car.wheelOff, suspOff: car.suspOff, dmg: car.dmg && car.dmg.map(v => +v.toFixed(2)) });
     }, carId);
     await p.waitForTimeout(700);
