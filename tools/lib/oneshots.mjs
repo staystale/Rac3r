@@ -13,8 +13,8 @@ const toSamples = (secs) => Math.round(secs * SAMPLE_RATE);
 const POP_LOW_PASS_HZ = 6500;
 // the pops' drive into the soft limiter (0.62 before): the crack's edge rounds off a little there
 const POP_DRIVE = 1.2;
-// the pops' final peak, 0..1: -1 dBFS (it was -4.5 dBFS)
-const POP_PEAK = 0.89;
+// the pops' final peak, 0..1: -3 dBFS, 2 dB under the brighter -1 dBFS round
+const POP_PEAK = 0.71;
 
 /**
  * Noise through a high-pass and a low-pass.

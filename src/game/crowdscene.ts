@@ -1,4 +1,4 @@
-// game/crowdscene.ts - WHAT THE CROWD SOUND NEEDS OF THE GAME (?crowdwind, audiocrowdwind.ts):
+// game/crowdscene.ts - WHAT THE CROWD SOUND NEEDS OF THE GAME (audiocrowdwind.ts):
 //  - STADIUM START: a level with a grandstand prop ('grandstand' / 'stadium_grandstand'). At the
 //    START of a race there the share is 1 from the level fly-in (the zoom in; game.start is on
 //    while it plays) through the countdown to the green, then falls to 0 over STADIUM_FADE_S of

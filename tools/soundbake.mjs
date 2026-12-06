@@ -137,8 +137,22 @@ const GEAR_TARGET_RMS_DB = -30.5;
 // BLOW-OFF is a real recording (owner pick 12-06): the Evo VI lift-off puff, "Mitsubishi Lancer
 // Evolution VI - engine and exhaust sound" (YouTube p2UANOqploM) by prone, Wikimedia Commons, CC BY
 // 3.0, high-passed 1.5 kHz, tools/sounds/rec/dumpvalve-evo6.wav, 16-bit mono 22050 Hz at -3 dBFS
-// peak; copied as it is (played at the one-shot gain 0.7, as in the approved drive clip).
-const shotMakers = { gear: () => gearRecording(), blowoff: () => recording('dumpvalve-evo6.wav'),
+// peak; played at the one-shot gain 0.7. Baked BLOWOFF_GAIN_DB quieter, with a short raised-cosine
+// fade in (BLOWOFF_FADE_IN_S) and out (BLOWOFF_FADE_OUT_S) so it neither clicks on nor cuts off.
+const BLOWOFF_GAIN_DB = -6, BLOWOFF_FADE_IN_S = 0.015, BLOWOFF_FADE_OUT_S = 0.08;
+function blowoffRecording() {
+  const sig = recording('dumpvalve-evo6.wav');
+  const gain = 10 ** (BLOWOFF_GAIN_DB / 20);
+  const fadeIn = Math.round(BLOWOFF_FADE_IN_S * SAMPLE_RATE);
+  const fadeOut = Math.round(BLOWOFF_FADE_OUT_S * SAMPLE_RATE);
+  return sig.map((value, i) => {
+    const fromEnd = sig.length - 1 - i;
+    const rise = i < fadeIn ? 0.5 - 0.5 * Math.cos(Math.PI * i / fadeIn) : 1;
+    const fall = fromEnd < fadeOut ? 0.5 - 0.5 * Math.cos(Math.PI * fromEnd / fadeOut) : 1;
+    return value * gain * rise * fall;
+  });
+}
+const shotMakers = { gear: () => gearRecording(), blowoff: () => blowoffRecording(),
   pops: popSet };
 const RECORDED = ['gear', 'blowoff'];
 for (const [kind, make] of Object.entries(shotMakers)) {

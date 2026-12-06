@@ -1,4 +1,4 @@
-// audiocrowdwind.ts - THE CROWD AND THE WIND (?crowdwind, owner 12-06). Two real loops (tools/lib/
+// audiocrowdwind.ts - THE CROWD AND THE WIND. Two real loops (tools/lib/
 // crowdwindfx.mjs's bake, assets/sound/crowdwind/, the manifest's "crowdwind"; both scaled to one
 // RMS, -24 dBFS), loaded once on first use with audiosamples.ts's fetchManifest / grabSound.
 //  - THE CROWD (WORLD group; Gregor Quendel's cheering): one voice, the louder of two levels, both

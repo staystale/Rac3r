@@ -49,7 +49,7 @@
 // batches' switches - batch 3 (sixcento, sharade, adumb, pugoat208, swiff, pumah, meggarn,
 // coupay, flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina,
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
-// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02.)
+// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crowdwind passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
@@ -83,10 +83,6 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?crowdwind (owner 12-06): a crowd's cheering at the start of a race at a venue with grandstands
-  // (the fly-in to the green, fading out) and, quieter, near spectators on rally stages; the wind
-  // above 100 mph (audiocrowdwind.ts, game/crowdscene.ts)
-  crowdwind: atLoad('crowdwind'),
   // ?crashsfx (owner 12-06): every impact plays a recorded crash sound by its size (light, medium,
   // heavy; a tyre wall the tyre barrier sound), yours in the CAR group, other cars' by distance
   // in the WORLD group (crashtable.ts, audiocrash.ts, game/crashsounds.ts)
