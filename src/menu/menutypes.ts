@@ -6,18 +6,11 @@ import type { AiTune } from '../ai/tune.ts';
 /** One row of the pause menu's HUD list (game/menuflow.ts hudActions). */
 export interface HudItem { id: string; label: string; on: boolean; locked: boolean; value?: string }
 
-/** What the pause menu's SOUND row reads and sets (audio.ts). */
-export interface MenuAudio {
-  volume: number; muted: boolean;
-  setVolume: (value: number) => void; toggleMute: () => void;
-}
-
 /** The session's actions for the pause menu (game/menuflow.ts openPause). */
 export interface PauseActions {
   resume: () => void; restart: () => void; guide: () => void; exit: () => void;
   rules: (() => void) | null;   // this event's walkthrough, when it has one
   tests?: boolean;   // the TESTING list (test mode only)
-  audio?: MenuAudio | null;
   hud?: { items: () => HudItem[]; set: (pieceId: string, shown: boolean) => void };
 }
 
