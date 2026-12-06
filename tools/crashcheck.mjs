@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { BIG_HIT_CHANCE } from '../src/physics/punctures.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_SCRAPE, SCRAPE_HARD_KINDS, SCRAPE_SOFT_KINDS, PART_KINDS,
-  PART_TIERS, NON_PART_KINDS } from '../src/crashtable.ts';
+  PART_TIERS, NON_PART_KINDS, CRASH_BITS } from '../src/crashtable.ts';
 import { DEBRIS } from '../src/cones/coneConsts.ts';
 
 const types = readFileSync(new URL('../src/world/types.ts', import.meta.url), 'utf8');
@@ -42,6 +42,7 @@ for (const [name, tier] of Object.entries(PART_TIERS)) {
   if (!manifest.crash?.[tier.key]) fail('part tier ' + name + ' has no baked file ' + tier.key);
   if (Math.max(...tier.gain) > mediumLow) fail('part tier ' + name + ' is louder than the medium tier');
 }
+if (!manifest.bits?.[CRASH_BITS.key]?.grains?.length) fail('no baked bits grains for key ' + CRASH_BITS.key);
 console.log(`crash data: ${universe.size} kinds (${SCRAPE_HARD_KINDS.length} hard), `
   + `${CRASH_TIERS.length} tiers, ${Object.keys(manifest.crash ?? {}).length} files`);
 console.log(bad ? bad + ' FAILED' : 'all ok');
