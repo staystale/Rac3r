@@ -17,6 +17,18 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## DEFAULT 12-06, NO COLOURED DRIP PUFFS (owner, a screenshot of blue puffs behind a leaking car: "Still seeing blue smoke for leaks? Check and fix"; ?nodrips made the default, its switch and emitDrips deleted)
+
+- [x] NEXT 2, NO COLOURED SMOKE - BUILT 12-05 as ?nodrips (knobhill, 8 leaking cars, 60 s: blue+purple drip puffs 4755+4755 thrown, pool peak 921 -> 275, no early drops either way; renderhash --only knobhill,test-track,highway + simhash SAME off; photos tools/scratch/_nodrips-*.png) (owner 12-02: "blue and maybe even purple smoke sometimes for water
+  and oil. That should never happen ... the only smoke or steam should be steam white-grey and smoke
+  darker grey to black, depending on what's damaged"; "this should have been caught by our no new
+  systems rule"). CAUSE: ?faults' drips (render/enginesmoke.ts dripLeak, WATER_DRIP / OIL_DRIP)
+  are drawn as SMOKE-POOL particles in the water sheen / oil rim colours. FIX: remove those particle
+  drips; a leak drips through the EXISTING ground water / oil system (world/oil.ts spillOil and the
+  water patches) at the previously agreed rate; a damaged part has a chance to spill in a crash;
+  smoke stays steam (white-grey) or smoke (grey to black) only. CHECK FIRST what the ground system
+  already does for leaks and crashes. Its own switch.
+
 ## DONE 12-05, NO TAP BRAKE ON THE GREEN (owner: "get rid of that tap brake feature. They should race as soon as the lights go green.")
 
 - A held AI car on a rolling start now steps with its own controls (ai.ts heldInput brakes only a

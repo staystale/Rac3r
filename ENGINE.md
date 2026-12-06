@@ -821,10 +821,8 @@ engine at `faultPowerK` of its power - the backfires a power cut pops, and engin
 `FAULT_SMOKE_SHARE` of an overheating one's, render/enginesmoke.ts), a fifth a SLOW PUNCTURE
 (tyrepressure.ts `startLeak`), the rest a slow water or oil LEAK (engineheat.ts `startFaultLeak`, the
 slowest crack a hit makes). A power loss's depth is rolled (`powerKept`: a cut-out's chance and how
-mild the rest run, by `mods.faultSeverity`, 1 at QUALITY 1 .. 0 at 10). A leaking engine DRIPS on the
-road (render/enginesmoke.ts `emitDrips`: road-level puffs under the radiator and the
-sump in the covers' looks, render/coverlooks.ts, left where they fall; `?nodrips=1` switches them off, the ground's own leak
-patches stay). A RESET mends them all
+mild the rest run, by `mods.faultSeverity`, 1 at QUALITY 1 .. 0 at 10). A leaking engine leaves only the ground's own wet and oil
+patches (physics/engineheat.ts stepLeaks; no coloured drip puffs). A RESET mends them all
 (damage.ts `repair` -> `damageInit`). The TEST
 garage's UPGRADES shows a QUALITY row (faults a race now and at stock).
 

@@ -97,9 +97,6 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
-  // ?nodrips (owner 12-02: no blue / purple smoke): a leak no longer drips coloured smoke-pool
-  // puffs; the ground's wet and oil patches (engineheat.ts stepLeaks) are the only drips
-  nodrips: atLoad('nodrips'),
   // ?crashspill (owner 12-05): crashes spill more oil and water, by severity and the end hit
   crashspill: atLoad('crashspill'),
   // ?aipuffs (Worker B 12-05, the puff pool popping trails): an AI car's engine smoke only near
