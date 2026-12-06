@@ -59,3 +59,32 @@ the intended failure.
 ## Risks
 Big world (marks layer, ground cost, AI line cache at 5 km: spikes.ts proves 10 km works); zones count
 (measure frame time); gates need `_prog` order with a hidden subtrack; the pause-menu page is new UI.
+
+## As built (first playable, 12-06)
+- `src/dakar.ts` (generator, `buildDakar`, `dakarLengthM`), registered behind `FIX.dakar` in
+  `world/levels/index.ts` as `dakar-1..3` (dawn 6.2 h, noon 10 h, evening 16.5 h: used when the setup picks
+  no hour). Types in `world/dakartypes.ts` (module-augments Level / Subtrack: types.ts is at its line limit).
+- Route 5.3-6.3 km (a heading walk, bends R >= 85 m); a gate every 400 m, 72 m wide, a line of orange and white
+  flags every 6 m (`flag` props are knockable); `game/gates.ts` judges the player (in order, a step < 30 m, a
+  crossing of the gate line); a miss = +60 s on `shared.stage.pen`, told on the notice card (as a cut is).
+  Gates still owed at the finish are charged then (added to `stage.last`).
+- Dunes: sand zones with humps; one lies on the inside of the sharpest bend (the shortcut). Rock fields,
+  2 villages (shacks), 2 wells, buttes / hoodoos / arches, loose cactus and barrel cactus, red boulders.
+- No road drawn (`Subtrack.hidden`), track cuts off (`cutsLive`), minimap and progress bar replaced by the
+  compass (`hud/compass.ts`), the pause menu's MAP (`menu/dakarmap.ts`).
+- Measured (rally-4x4, the game's demo driver, 3 AI, tools/dakarcheck.mjs on the PC): stage 1 221.7 s (3.7 min,
+  6.26 km), stage 2 191.9 s (3.2 min, 5.35 km), stage 3 263.3 s (4.4 min, 6.03 km); all gates passed (15 / 13 /
+  14), the gate rule test (skip one gate = 60 s) passes. The driver is a good line driver, a person takes longer.
+  `lineRun` predicts 194 / 176 / 219 s. Frame time at CPU x4 with 5 AI (tools/framecheck.mjs, laptop): work
+  median 28.6 / 28.0 ms for dakar-1 / -3 against 25.7 ms for the existing Sahara Sandpants stage.
+- AI: the stage engine times the AI that start before you by `lineRun` (game/grid.ts:269); those that start
+  after drive the route line (the racing line runs through every gate's middle). They are not judged on gates.
+
+## Owner's questions (the morning)
+1. Gate penalty 60 s and gate width 72 m: right? (a missed gate is judged only by crossing order, never by
+   your position.) 2. Map: show the camp and the finish as landmarks? (assumed yes; without them the stage
+   cannot be followed.) Show the gates' direction as a roadbook line instead? 3. Names: "Pairs-Dakkar" and
+   the three stage names for the parody register. 4. The dune shortcut saves ~8 % of the bend's length but
+   sand is slow: make the saving bigger (a real detour round a dune lake), or leave it a gamble? 5. Time of
+   day only shows with the day / night clock on; per-stage hours 6.2 / 10 / 16.5. 6. Any car allowed (the
+   stages are tuned on the rally 4x4's pace). 7. How many stages and how long: three seeds of 5-6 km.
