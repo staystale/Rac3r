@@ -2,6 +2,7 @@
 // a dune field, a village, the pause map), a gate test by teleport (passed / missed), page errors.
 // STAGE=dakar-1 OUT=tools/scratch/dakar node tools/scratch/_dakarshots.mjs
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
+const MAP = process.env.MAP === '1';   // MAP=1: the menu on, only the pause menu's MAP page
 const STAGE = process.env.STAGE || 'dakar-1', OUT = process.env.OUT || 'tools/scratch/dakar';
 const srv = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
@@ -12,7 +13,13 @@ try {
     const errs = [];
     page.on('pageerror', (err) => errs.push(err.message));
     page.on('console', (msg) => { if (msg.type() === 'error') errs.push('console: ' + msg.text()); });
-    await gotoGame(page, `${srv.url}/?touch=1&guide=0&menu=0&dakar=1&noaudio=1&level=${STAGE}&car=rally-4x4`);
+    await gotoGame(page, MAP ? `${srv.url}/?touch=1&guide=0&menu=1&dakar=1&noaudio=1`
+      : `${srv.url}/?touch=1&guide=0&menu=0&dakar=1&noaudio=1&level=${STAGE}&car=rally-4x4&ai=2`);
+    if (MAP) {
+      await page.waitForTimeout(1500);
+      await page.evaluate((stage) => window.__game.launch(stage, 'rally-4x4', { ai: 2 }), STAGE);
+      await page.waitForTimeout(2500);
+    }
     await page.touchscreen.tap(width / 2, height / 2);
     await page.waitForTimeout(3500);
     const info = await page.evaluate(() => {
@@ -26,10 +33,10 @@ try {
     const spots = await page.evaluate(() => {
       const level = window.__game.level, lm = level.dakar.landmarks, gate = level.dakar.gates[0];
       const find = (kind) => lm.find((mark) => mark.kind === kind);
-      return { gate: { x: gate.x - Math.cos(gate.heading) * 25, y: gate.y - Math.sin(gate.heading) * 25, h: gate.heading },
+      return { gate: { x: gate.x - Math.cos(gate.heading) * 2, y: gate.y - Math.sin(gate.heading) * 2, h: gate.heading },
         dunes: find('dunes'), village: find('village'), butte: find('butte') };
     });
-    for (const [name, spot] of [['gate', spots.gate], ['dunes', spots.dunes], ['village', spots.village], ['butte', spots.butte]]) {
+    if (!MAP) for (const [name, spot] of [['gate', spots.gate], ['dunes', spots.dunes], ['village', spots.village], ['butte', spots.butte]]) {
       if (!spot) continue;
       await page.evaluate((target) => {
         const car = window.__game.car;
@@ -41,6 +48,7 @@ try {
     }
     // the pause menu's MAP page, and the whole stage from above (the route, gates and landmarks
     // drawn by the tool, for the eye: the game shows none of it)
+    if (!MAP) { if (errs.length) console.log('PAGE ERRORS', errs.slice(0, 5).join(' | ')); await ctx.close(); continue; }
     await page.keyboard.press('p');
     await page.waitForTimeout(600);
     const mapButton = page.locator('button', { hasText: 'MAP' });
