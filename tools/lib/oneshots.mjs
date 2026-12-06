@@ -9,6 +9,12 @@ import { SAMPLE_RATE, seededRandom, biquad, biquadCoefs, noise, softLimit,
   saturateWarm } from './dsp.mjs';
 
 const toSamples = (secs) => Math.round(secs * SAMPLE_RATE);
+// Hz, the pops' final low-pass: 6.5 kHz keeps the 2-6 kHz crack (2.2 kHz made them dull)
+const POP_LOW_PASS_HZ = 6500;
+// the pops' drive into the soft limiter (0.62 before): the crack's edge rounds off a little there
+const POP_DRIVE = 1.2;
+// the pops' final peak, 0..1: -1 dBFS (it was -4.5 dBFS)
+const POP_PEAK = 0.89;
 
 /**
  * Noise through a high-pass and a low-pass.
@@ -101,8 +107,11 @@ function finish(sig, peak) {
  * @param {() => number} rand the seeded random
  */
 function addPop(buf, start, size, rand) {
-  addBurst(buf, start, { low: 0, high: 300 + 300 * size, attackS: 0.0015, decayS: 0.04 + 0.05 * size,
+  addBurst(buf, start, { low: 0, high: 300 + 300 * size, attackS: 0.0008, decayS: 0.04 + 0.05 * size,
     amp: size * 1.2 }, rand);
+  // the CRACK: a very short burst of 2-6 kHz noise on the front of the bang, the sharp edge
+  addBurst(buf, start, { low: 2000, high: 6000, attackS: 0.0003, decayS: 0.012,
+    amp: size * 0.9 }, rand);
   addSweep(buf, start, 120, 50, size * 1.1);
   addBurst(buf, start, { low: 400, high: 1500, attackS: 0.012, decayS: 0.05 + 0.04 * size,
     amp: size * 0.55 }, rand);
@@ -127,7 +136,10 @@ export function popSet(variant) {
     start += toSamples(0.06 + rand() * 0.19);
   }
   saturateWarm(sig, 1.8, 0.2);
-  const out = biquad(biquad(sig, biquadCoefs('lp', 2200, 0.7)), biquadCoefs('hp', 45, 0.7));
+  const out = biquad(biquad(sig, biquadCoefs('lp', POP_LOW_PASS_HZ, 0.7)), biquadCoefs('hp', 45, 0.7));
   const used = out.slice(0, toSamples(0.25 + 0.2 * variant + 0.45));
-  return finish(used, 0.62);
+  const done = finish(used, POP_DRIVE);
+  let top = 1e-9;
+  for (const val of done) top = Math.max(top, Math.abs(val));
+  return done.map((val) => val * POP_PEAK / top);
 }
