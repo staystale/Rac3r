@@ -181,6 +181,7 @@ const REAL_SIZE: Record<string, RealSize> = {
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { len: 4.52, wid: 1.69, lf: 1.014, lr: 1.586, trackWidth: 1.43 },
   'fjord-mondayo': { len: 4.481, wid: 1.748, lf: 1.055, lr: 1.65, trackWidth: 1.49 },
+  'toyoter-emarrtoo': { len: 3.955, wid: 1.665, lf: 1.322, lr: 0.998, trackWidth: 1.445 },
 };
 
 /**

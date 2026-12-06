@@ -110,4 +110,5 @@ export const FIX = {
   // render/newcarlooks7.ts), each its own switch
   cavaleer: atLoad('cavaleer'),
   mondayo: atLoad('mondayo'),
+  emarrtoo: atLoad('emarrtoo'),
 };

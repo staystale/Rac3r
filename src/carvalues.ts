@@ -112,6 +112,7 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'track-rwd': { used: 10000000 },
   'vaxhaul-cavaleer': { used: 1500 },
   'fjord-mondayo': { used: 1000 },
+  'toyoter-emarrtoo': { used: 3500 },
 };
 
 /** the rally / RX cars as their road cars (roadversions.ts). */

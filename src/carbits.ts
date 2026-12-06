@@ -292,6 +292,7 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { doors: FOUR_DOORS, mirrors: edgePaint(0.625) },
   'fjord-mondayo': { doors: FOUR_DOORS, mirrors: { at: 0.62, rim: true, col: 'black' } },
+  'toyoter-emarrtoo': { doors: TWO_DOORS, mirrors: { at: 0.605, rim: true, col: 'black' } },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -698,6 +699,9 @@ export const CAR_BITS: Record<string, CarBits> = {
     radiator: 'front' },
   'fjord-mondayo': { pipes: 1, pipesAt: 'right', front: 'bonnet',
     rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
+    radiator: 'front' },
+  'toyoter-emarrtoo': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'mid', cyl: 4, layout: 'inline', mount: 'trans',
     radiator: 'front' },
 };
 

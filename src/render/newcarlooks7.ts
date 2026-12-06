@@ -77,8 +77,37 @@ function paintMondayo(spr: SpriteCtx): void {
 }
 
 
+/**
+ * TOYOTER EM-ARR-TOO 1.6 (Toyota MR2 Mk1): the little mid-engined wedge - the low pointed nose
+ * with its two pop-up lamps (shown lit and raised), the cabin forward, the long engine cover
+ * behind the seats with its louvres and the rear glass over it, the sharp tail with the thin
+ * lamp bar; the black sill band (the second colour).
+ * @param spr the painting context
+ */
+function paintEmarrtoo(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * saloonPlan(x / (len - 1), 0.34, 0.05));
+  hatchCabin(spr, { rear: 0.2, roofFrom: 0.3, roofTo: 0.52, screenTo: 0.66, half: 0.7 },
+    spr.roofShade);
+  // the engine cover's louvres behind the glass, the sills
+  for (let x = 2; x < along(0.17); x += 2) block(x, mid - 5, 1, 11, SHADE_SOFT);
+  for (const y of [0, wid - 1]) block(along(0.3), y, along(0.34), 1, trim);
+  // the pop-up lamps up, the slim grille, the bonnet's centre crease
+  for (const y of [2, wid - 6]) {
+    block(len - 6, y, 3, 4, INK);
+    block(len - 5, y + 1, 1, 2, HEAD);
+  }
+  block(len - 1, mid - 4, 1, 9, MESH);
+  block(along(0.68), mid, along(0.2), 1, SHADE_SOFT);
+  // the tail's lamp bar
+  block(0, 2, 2, wid - 4, TAIL);
+  block(0, mid - 4, 2, 9, INK);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
   ['fjord-mondayo', { paint: paintMondayo, bare: true }],
+  ['toyoter-emarrtoo', { paint: paintEmarrtoo, bare: true }],
 ];

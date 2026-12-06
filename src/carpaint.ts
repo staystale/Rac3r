@@ -99,6 +99,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { third: '#16181d' },
   'fjord-mondayo': { third: '#16181d' },
+  'toyoter-emarrtoo': { third: '#c8102e' },
 };
 
 /**
@@ -227,4 +228,5 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // EST 195/50 R15
   'fjord-mondayo': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
+  'toyoter-emarrtoo': { wF: 0.185, wR: 0.205, dia: 0.578, rim: 0.356 },   // 185/60 R14 front, 205/60 R14 rear (EST: the sheets differ)
 };

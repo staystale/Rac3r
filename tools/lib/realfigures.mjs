@@ -218,4 +218,7 @@ export const REAL_FIGURES = {
   'fjord-mondayo': { real: 'Ford Mondeo Mk1 2.0 Zetec 16v 136 PS (1993-96, 5MT, FWD)',
     topKph: 203, zeroTo100: 10.6,
     note: 'Ford / en.wikipedia (top; recalled); 0-100 derived from 0-60 mph ~10.2 s' },
+  'toyoter-emarrtoo': { real: 'Toyota MR2 Mk1 AW11 1.6 4A-GE 122 PS (UK 1984-89, 5MT, mid RWD)',
+    topKph: 195, zeroTo100: 9.2,
+    note: 'Toyota UK / en.wikipedia (recalled); 0-100 derived from 0-60 mph ~8.1 s' },
 };

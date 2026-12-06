@@ -63,6 +63,33 @@ const MONDAYO: RosterRow = {
 };
 
 
+// Toyota MR2 Mk1 1.6 (AW11, UK 1984-89; Toyota's UK sheets, en.wikipedia "Toyota MR2", Autocar
+// 1985 - RECALLED published figures, not re-fetched on 12-06): the 4A-GE 1,587 cc DOHC 16v four
+// across the car behind the seats, 91 kW (122 PS) at 6,600, 142 Nm at 5,000; RWD, five-speed
+// (C52); ~1,010 kg (the sheets give 950-1,060); 3,955 x 1,665, wheelbase 2,320, tracks 1,435 /
+// 1,460; 185/60 R14 front, 205/60 R14 rear; Cd 0.34; ~195 km/h (121 mph), 0-60 mph ~8.1 s
+// (0-100 ~9.2 s). EST: the 43 / 57 split, the 7,500 limit (the peak's rpm / 0.88), the ratios and
+// final drive (the AE86's gearing: the same engine), the frontal area 1.78 m^2, the springs; no
+// ABS, no driver aids.
+const EMARRTOO: RosterRow = {
+  id: 'toyoter-emarrtoo', name: 'Toyoter Em-Arr-Too 1.6', kind: 'emarrtoo', cls: 'road',
+  rimIn: 14,   // its real rim, inches (what tyres fit; both axles' 14)
+  cg: 0.45, rideH: 0.12, cyl: 4,
+  aids: { abs: false, tcs: false },
+  mass: 1010, lf: 1.322, lr: 0.998, len: 3.955, wid: 1.665, trackWidth: 1.445,
+  // the rear 205/60 R14 drives it: 0.205 wide, 0.58 m across
+  tyreWidth: 0.205, wheelR: tyreR(205, 60, 14),
+  drive: 0.0, brakeBiasF: 0.6, caF: 70000, caR: 85000, mu: 1.05,
+  curve: realCurve({ idle: 900, low: 0.6, nm: 142, nmFrom: 4400, nmTo: 5600,
+    kw: 91, kwAt: 6600, redline: 7500 }),
+  redline: 7500, upshiftRpm: 7200, downshiftRpm: 3300, idleRpm: 900,
+  gears: [3.587, 2.022, 1.384, 1.0, 0.861], finalDrive: 4.312, dragC: dragOf(0.34, 1.78),
+  susF: 1.55, susZ: 0.38,
+  // white, the black sills and lower flanks (the second colour)
+  paint: '#ecebe4', trim: '#1c1d22', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
 interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
 
@@ -70,6 +97,7 @@ interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: str
 const BATCH6: Batch6Car[] = [
   { row: CAVALEER, isOn: FIX.cavaleer, licensed: 300, from: 'saloon-rwd' },
   { row: MONDAYO, isOn: FIX.mondayo, licensed: 600, from: 'saloon-rwd' },
+  { row: EMARRTOO, isOn: FIX.emarrtoo, licensed: 700, from: 'hatch-rwd' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */
