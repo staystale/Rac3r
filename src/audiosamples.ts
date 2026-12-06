@@ -21,6 +21,8 @@ export interface SoundManifest {
   siren: { file: string; loopS: number };
   // ?crowdwind (tools/lib/crowdwindfx.mjs): the crowd's and the wind's loops
   crowdwind?: { crowd: string; wind: string };
+  // the crash sounds by key (crashtable.ts): light, medium, heavy and the tyre barrier
+  crash: Record<string, string>;
 }
 /** The one-shots. */
 export type ShotKind = 'gear' | 'blowoff' | 'pops';

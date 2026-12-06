@@ -596,6 +596,13 @@
   "file": "rec-siren.wav",
   "loopS": 5.574784580498866
  },
+ "crash": {
+  "light": "rec-crash-light.wav",
+  "medium": "rec-crash-medium.wav",
+  "heavy": "rec-crash-heavy.wav",
+  "tyre": "rec-crash-tyre.wav",
+  "scrape": "rec-crash-scrape.wav"
+ },
  "roadfx": {
   "squeal": {
    "lateral": "roadfx/skid-1-loop.wav",

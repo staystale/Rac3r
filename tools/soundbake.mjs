@@ -169,6 +169,18 @@ const sirenSig = siren.loop.map((val) => val * sirenRms);
 manifest.siren = { file: 'rec-siren.wav', loopS: sirenSig.length / SAMPLE_RATE };
 rows.push({ name: 'rec-siren.wav', rpm: 0, len: sirenSig.length,
   ...writeSound('rec-siren.wav', sirenSig), ...bandShares(sirenSig) });
+// ?crashsfx: the crash sounds, the owner's option A of each weight (rec5: light, medium, heavy -
+// pre-mixed layered events, layers credited in src/creditsdata.ts) and the tyre barrier hit
+// (rec3, CC0) and the SCRAPE loop (rec6; the file is a data entry here, swap it to change the
+// sound), copied as they are
+manifest.crash = {};
+for (const [key, file] of [['light', 'crash-light-A.wav'], ['medium', 'crash-medium-A.wav'],
+  ['heavy', 'crash-heavy-A.wav'], ['tyre', 'crash-tyrebarrier-2.wav'],
+  ['scrape', 'scrape-v8-loop.wav']]) {
+  const sig = recording(file), rel = `rec-crash-${key}.wav`;
+  manifest.crash[key] = rel;
+  rows.push({ name: rel, rpm: 0, len: sig.length, ...writeSound(rel, sig), ...bandShares(sig) });
+}
 // the road sounds (tools/lib/roadfx.mjs)
 const roadRows = bakeRoadfx(root, manifest);
 // ?crowdwind: the crowd and the wind (tools/lib/crowdwindfx.mjs)

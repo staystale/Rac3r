@@ -87,6 +87,10 @@ export const FIX = {
   // (the fly-in to the green, fading out) and, quieter, near spectators on rally stages; the wind
   // above 100 mph (audiocrowdwind.ts, game/crowdscene.ts)
   crowdwind: atLoad('crowdwind'),
+  // ?crashsfx (owner 12-06): every impact plays a recorded crash sound by its size (light, medium,
+  // heavy; a tyre wall the tyre barrier sound), yours in the CAR group, other cars' by distance
+  // in the WORLD group (crashtable.ts, audiocrash.ts, game/crashsounds.ts)
+  crashsfx: atLoad('crashsfx'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for

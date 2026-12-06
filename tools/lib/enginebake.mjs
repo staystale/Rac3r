@@ -214,14 +214,19 @@ function addCrackle(sig, frac, rand) {
   addScaled(sig, circular(clicks, (src) => biquad(src, biquadCoefs('bp', 700, 0.8))), 1);
 }
 
-// an electric motor's whine: its orders of the motor's turning [order, weight], and the loop's top
-const EV_ORDERS = [[4, 0.6], [8, 1], [12, 0.45], [16, 0.2]];
-const EV_TOP_HZ = 3000;
+// an electric motor's whirr: its orders of the motor's turning [order, weight] (the main one is
+// order 4, an octave under the first version's 8), the depth of the slow beat at the shaft's turning,
+// the rotor's low band of noise (Hz, share of the tone's level) and the loop's top (Hz)
+const EV_ORDERS = [[2, 0.55], [4, 1], [6, 0.35], [8, 0.1]];
+const EV_BEAT = 0.28;
+const EV_ROTOR_HZ = 200, EV_ROTOR_SHARE = 0.35;
+const EV_TOP_HZ = 1500;
 
 /**
- * An electric motor's loop: a few orders of the motor's turning (a whole number of cycles in the
- * loop, so it is seamless; the game's playbackRate raises the whine with the rpm), a slow beat at
- * the shaft's turning and a soft band of inverter noise. Lifting off (the 'off' load) is the quiet
+ * An electric motor's loop: a few low orders of the motor's turning (a whole number of cycles in
+ * the loop, so it is seamless; the game's playbackRate raises the whirr with the rpm), a deep slow
+ * beat at the shaft's turning, a soft low band of rotor noise riding the same beat, and a faint
+ * band of inverter noise. Lifting off (the 'off' load) is the quiet
  * regen: the lowest orders only, well under the throttle.
  * @param {string} famId the family (ev)
  * @param {string} varId M or X (X: a fuller low order)
@@ -242,15 +247,22 @@ function buildEvLoop(famId, varId, load, point) {
     const gain = weight * (idx === 0 ? variant.bodyK : 1);
     for (let i = 0; i < sig.length; i++) {
       const turn = i / sig.length;
-      const beat = 1 + 0.06 * Math.sin(2 * Math.PI * revs * turn);
+      const beat = 1 + EV_BEAT * Math.sin(2 * Math.PI * revs * turn);
       sig[i] += gain * beat * Math.sin(2 * Math.PI * revs * order * turn + phase);
     }
   });
+  const rotor = circular(noise(sig.length, rand), (src) => biquad(src,
+    biquadCoefs('bp', EV_ROTOR_HZ, 0.7)));
+  for (let i = 0; i < rotor.length; i++) {
+    rotor[i] *= 1 + Math.sin(2 * Math.PI * revs * 3 * i / rotor.length);
+  }
+  addScaled(sig, rotor, rms(sig) * EV_ROTOR_SHARE / Math.max(1e-9, rms(rotor)));
   const hum = circular(noise(sig.length, rand), (src) => biquad(src, biquadCoefs('bp', 1400, 0.8)));
-  addScaled(sig, hum, rms(sig) * 0.05 / Math.max(1e-9, rms(hum)));
+  addScaled(sig, hum, rms(sig) * 0.03 / Math.max(1e-9, rms(hum)));
   const shaped = circular(sig, (src) => biquad(biquad(src, biquadCoefs('hp', 100, 0.8)),
     biquadCoefs('lp', EV_TOP_HZ, 0.7)));
-  const target = (isOn ? 0.13 + 0.05 * frac : 0.04 + 0.02 * frac) * variant.level;
+  // (3 dB under the first version: 0.13 + 0.05 x frac and 0.04 + 0.02 x frac, x 0.708)
+  const target = (isOn ? 0.092 + 0.035 * frac : 0.028 + 0.014 * frac) * variant.level;
   const scale = target / Math.max(1e-9, rms(shaped));
   for (let i = 0; i < shaped.length; i++) shaped[i] *= scale;
   softLimit(shaped);

@@ -6,6 +6,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 1. UNDER TEST (on the phone now)
 
+- [ ] CRASH SOUNDS - BUILT 12-06 as ?crashsfx (owner: option A of each weight, light / medium / heavy, the tyre barrier sound for a tyre hit, a scrape loop only while sliding on something hard). src/crashtable.ts is the data (size tiers, files, gains, the hard / soft kinds), audiocrash.ts plays, game/crashsounds.ts decides, damage.ts hit() notes (crashqueue.ts); tools/crashcheck.mjs is the coverage check. Test-list entry crashsfx.
+
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 

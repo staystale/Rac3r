@@ -1,4 +1,5 @@
 import { hitIsMetal, takeHitFactor } from './physics/punctures.ts';
+import { noteCrash, noteScrape } from './crashqueue.ts';
 import type { CarWreck, Streamer } from './vehicle.ts';
 import type { RenderCar } from './render/types.ts';
 import {
@@ -61,6 +62,8 @@ import { ripWheel, rollRipWheels, takeWheelHit, wheelShares, type WheelHit }
 export const DMG_FLOOR = 1.5;
 // m/s: a contact this small in one step is a car sliding along something
 const SCRAPE_DV = 0.12;
+// m/s: a touch of a tyre wall this big is heard (crashtable.ts CRASH_TYRE.from)
+const TYRE_TOUCH_DV = 0.6;
 // head-on: 20 km/h ~0.15 / front corner, 35 ~0.4, 50 ~0.8, 70+ wrecked (v1 0.026: ~half that)
 const DMG_K = 0.035, DMG_EXP = 1.4;
 // damage per (m/s x s) of scraping on the side touching: 20 m/s along a wall ~0.16 / s
@@ -302,6 +305,26 @@ function engineShare(car: DamageCar, weights: number[]): number {
 }
 
 /**
+ * What this contact gives the sound (crashqueue.ts): an impact (or a smaller touch of a tyre or a
+ * struck wheel) is noted as a crash; a touch under the impact floor, car speed 3 m/s or more, is
+ * sliding contact (the scrape).
+ * @param car the car
+ * @param size the impact's speed change, m/s
+ * @param kind what it hit
+ * @param isWheelHit an open wheel was struck
+ */
+function noteContactSounds(car: DamageCar, size: number, kind: string | null,
+  isWheelHit: boolean): void {
+  const where = car as unknown as { x: number; y: number };
+  const isTyre = kind === 'tyre' || kind === 'tyrestack';
+  if (size >= DMG_FLOOR || isWheelHit || (isTyre && size >= TYRE_TOUCH_DV)) {
+    noteCrash({ car: where, size, kind, isWheelHit });
+  }
+  const slide = Math.hypot(car.vx, car.vy);
+  if (size < DMG_FLOOR && slide >= 3) noteScrape(where, slide, kind);
+}
+
+/**
  * One resolved collision: the velocity change since (vx0, vy0) becomes a scrape or an impact.
  * @param car the car, its velocity already changed by the collision
  * @param vx0 velocity x before, m/s
@@ -318,6 +341,8 @@ export function hit(
   const metal = hitIsMetal(car);
   // an armco rail gives a little (world/armcodent.ts)
   const give = railGive(car._hitKind);
+  // (what it hit, for the crash sound: takeHitFactor clears it)
+  const hitKind = car._hitKind ?? null;
   const punctureK = takeHitFactor(car);
   // a street light's post or a tree's trunk (physics/posthit.ts): by the closing speed, in the
   // spot it struck
@@ -334,9 +359,8 @@ export function hit(
   const endW = Math.abs(fore) / (Math.abs(fore) + Math.abs(lateral) + 1e-6);
   let top = 0;
   for (let corner = 1; corner < 4; corner++) if (weights[corner] > weights[top]) top = corner;
-  if (size < DMG_FLOOR) {
-    return scrape(hurt, dt, weights, endW, top);
-  }
+  noteContactSounds(car, size, hitKind, !!wheelHit);
+  if (size < DMG_FLOOR) return scrape(hurt, dt, weights, endW, top);
   const amt = DMG_K * (size - DMG_FLOOR) ** DMG_EXP * give * bodyK(car, 'damageTaken');
   // a hard hit from the SIDE may trip the car over (roll.ts tripCheck): it is pushed, and rolls,
   // away from the impact - or over toward it when it slid into it

@@ -8,6 +8,8 @@
 import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
 import { buildSirens, updateSirenVoices } from './audiosiren.ts';
+import { loadCrashBank, playCrashes, updateScrapes } from './audiocrash.ts';
+import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
 import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { variantFor } from './enginefamily.ts';
@@ -174,6 +176,42 @@ async function renderSirenPass(): Promise<number[]> {
     spots[0].dx = (time - seconds / 2) * SIREN_PASS_MPS;
     spots[0].dy = SIREN_PASS_LANE_M;
     updateSirenVoices(voices, spots, time);
+  }
+  const done = await ctx.startRendering();
+  return Array.from(done.getChannelData(0));
+}
+
+// the crash demo's script: [s, size m/s, what it hit, your car?, distance m] and the scrapes
+// [from s, to s, speed m/s, your car?, distance m]
+const CRASH_SCRIPT: [number, number, string | null, boolean, number][] = [[1, 2.5, 'wall', true, 0],
+  [2.5, 7, 'wall', true, 0], [4, 13, 'car', true, 0], [6, 5, 'tyrestack', true, 0],
+  [8, 8, 'car', false, 15], [10, 8, 'car', false, 150]];
+const SCRAPE_SCRIPT: [number, number, number, boolean, number][] = [[12, 14, 15, true, 0],
+  [15, 16.5, 8, false, 12], [17.5, 17.9, 10, true, 0]];
+
+/**
+ * Renders the crash sounds (audiocrash.ts) offline as the game plays them: a light tap, a medium
+ * and a heavy hit, a tyre wall, a car crashing near and far, a slide along a wall, a rub against
+ * another car, a tap on a lamppost.
+ * @returns the mono samples at 22050 Hz, 19 s
+ */
+async function renderCrashDemo(): Promise<number[]> {
+  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate, seconds = 19;
+  const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
+  await loadCrashBank(ctx);
+  const step = 0.05;
+  for (let moment = step; moment < seconds; moment = Math.round((moment + step) * 1000) / 1000) {
+    const when = moment;
+    ctx.suspend(when).then(() => {
+      const events: CrashEvent[] = CRASH_SCRIPT.filter((row) => Math.abs(row[0] - when) < step / 2)
+        .map((row) => ({ size: row[1], kind: row[2], isWheelHit: false, isOwn: row[3],
+          distanceM: row[4] }));
+      const scrapes: ScrapeEvent[] = SCRAPE_SCRIPT.filter((row) => when >= row[0] && when < row[1])
+        .map((row) => ({ key: row, speed: row[2], isOwn: row[3], distanceM: row[4] }));
+      playCrashes(ctx, ctx.destination, ctx.destination, events);
+      updateScrapes(ctx, ctx.destination, ctx.destination, scrapes, step);
+      return ctx.resume();
+    }).catch(() => {});
   }
   const done = await ctx.startRendering();
   return Array.from(done.getChannelData(0));
@@ -373,4 +411,5 @@ export function mountSoundTest(): void {
   (window as unknown as { __soundPage: Page }).__soundPage = page;
   (window as unknown as { __soundDemo: typeof renderDemo }).__soundDemo = renderDemo;
   (window as unknown as { __sirenDemo: typeof renderSirenPass }).__sirenDemo = renderSirenPass;
+  (window as unknown as { __crashDemo: typeof renderCrashDemo }).__crashDemo = renderCrashDemo;
 }
