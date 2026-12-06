@@ -49,7 +49,8 @@
 // batches' switches - batch 3 (sixcento, sharade, adumb, pugoat208, swiff, pumah, meggarn,
 // coupay, flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina,
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
-// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and crowdwind passed 12-06.)
+// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
+// crowdwind passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
