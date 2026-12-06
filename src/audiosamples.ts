@@ -19,6 +19,8 @@ export interface SoundManifest {
   turbo: Record<string, { file: string; hz: number; gain: number; rate0: number; span: number }>;
   // the police siren's loop (tools/lib/sirenloop.mjs) and its length, s
   siren: { file: string; loopS: number };
+  // the crash sounds by key (crashtable.ts): light, medium, heavy and the tyre barrier
+  crash: Record<string, string>;
 }
 /** The one-shots. */
 export type ShotKind = 'gear' | 'blowoff' | 'pops';

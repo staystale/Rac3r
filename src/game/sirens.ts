@@ -24,7 +24,7 @@ const NEAREST_M: number[] = new Array(SIREN_VOICES).fill(Infinity);
  * Whether every siren is silent this frame: not racing, paused, held or in a walkthrough.
  * @returns true when silent
  */
-function isSirenQuiet(): boolean {
+export function isSirenQuiet(): boolean {
   return shared.mode !== 'session' || !shared.started || shared.paused || !!game.raceHeld
     || shared.guide.active;
 }

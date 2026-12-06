@@ -28,6 +28,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'gravel too loud, thumps that machine-gun on a plain road, no sound at all.',
   },
   {
+    id: 'crashsfx',
+    added: '2026-12-06',
+    name: 'Crash sounds: light, medium and heavy hits, the tyre wall thump, a scrape while sliding '
+      + 'on something hard',
+    where: 'Test link + &crashsfx=1: any race with other cars; a tyre wall; a wall or a rail',
+    try: 'Tap a wall, hit it harder, hit it hard: three different crashes, bigger = louder and a '
+      + 'little lower. Hit a tyre wall: a thump only. Slide along a wall, a rail, a lamppost or '
+      + 'another car: a grinding scrape while you slide, gone a moment after. Watch another '
+      + 'car crash: you hear it from near, hardly from far.',
+    wrong: 'A scrape on a tyre wall or a hay bale, a scrape that carries on after you stop '
+      + 'touching, no sound for a hit, a crash far away as loud as one beside you, a crash '
+      + 'that is too quiet or too loud.',
+  },
+  {
     id: 'families',
     added: '2026-12-06',
     name: 'Engine sounds for every car: six, V10, five, three, twin, two-stroke (Trabant) and the '

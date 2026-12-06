@@ -1022,3 +1022,4 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   dynamic import, so the page's load event comes before `window.__game`; and Edge 155 never runs
   Playwright's default animation-frame poll under the determinism script (use a timed poll).
   Tools not yet moved to it may read the game too early.
+- Crash sounds (?crashsfx, owner 12-06): option A of each weight - crash-light-A / medium-A / heavy-A by the hit's size (src/crashtable.ts: m/s tiers 1.5-5 / 5-10 / 10+, level within a tier by size, pitch down to 0.85), the tyre barrier sound for a tyre wall or a struck wheel, and a scrape loop (rec6 scrape-v8) only while sliding on something HARD (walls, rails, cars, lampposts: SCRAPE_HARD_KINDS; tyre walls, bales, cones, breakable fences make no scrape). Credits in src/creditsdata.ts.

@@ -78,7 +78,8 @@ console.log(`encoding: ${textFiles.length} files, ${encHits} bad lines`);
 
 const tscOk = runPart("tsc", "node_modules/typescript/bin/tsc", ["-p", "tsconfig.json"]);
 const lintOk = runPart("lint", "tools/lint.mjs", []);
-const creditsOk = runPart("credits", "tools/creditsmd.mjs", ["--check"]);
+const creditsOk = runPart("credits", "tools/creditsmd.mjs", ["--check"])
+  && runPart("crash data", "tools/crashcheck.mjs", []);
 
 const parts = [];
 if (failed) parts.push("syntax");

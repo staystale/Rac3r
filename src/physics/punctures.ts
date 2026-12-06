@@ -14,7 +14,7 @@ export interface HitNoter { _hitKind?: string | null }
 const BIG_HIT_FLAT = 0.5;
 // the chance a big hit punctures a tyre, by how sharp or hard the thing is
 const SOFT = 0.05, MEDIUM = 0.25, HARD = 0.35, SHARP = 0.5;
-const BIG_HIT_CHANCE: Record<string, number> = {
+export const BIG_HIT_CHANCE: Record<string, number> = {
   tyre: SOFT, tyrestack: SOFT, bale: SOFT, straw: SOFT, tarp: SOFT, cone: SOFT, box: SOFT,
   cardboard: SOFT, sheep: SOFT, fluff: SOFT,
   // a crash-cushion barrel's smooth plastic, and its split shell
