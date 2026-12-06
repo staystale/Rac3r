@@ -22,7 +22,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'the halfway mark; the finish flag and cheer; a pit stop (jack, wheel gun, fuel, repair); '
       + 'garage paint select, upgrade confirm; sheep and cows near you, hit thud and the sheep '
       + 'poof, a hay bale; thunder now and then in heavy rain; a train on a rail bridge; hard '
-      + 'braking with ABS gives short squeal bursts.',
+      + 'braking with ABS gives short squeal bursts. Menus: a sound on every button '
+      + '(tap, back, toggle, confirm, reset), none on sliders; money won.',
     wrong: 'A click or pop at the start or end of any of them, a sound with no cause, a missing '
       + 'one, one far too loud or quiet, ABS braking with a continuous screech, thunder too '
       + 'often, sounds with the page not asking for ?moresounds=1.',
