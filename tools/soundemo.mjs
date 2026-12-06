@@ -25,14 +25,12 @@ try {
   const errs = [];
   page.on('pageerror', (err) => errs.push(err.message));
   await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1', 'window.__soundDemo');
-  // ROUND 7: every new engine family, M and X, through the game's voice: idle, a pull through 3
+  // ROUND 8: the electric car retuned (a lower, softer whirr), M and X, through the game's voice: idle, a pull through 3
   // gears (the Mustang gear change), a lift, idle (engine only: no turbo, dump valve or pops).
   // All clips share ONE scale, the i4 M clip's (the first job, not written), so their levels
   // compare as they are.
   const jobs = [['i4', 'M', 'engine', '']];
-  for (const fam of ['six', 'ten', 'five', 'three', 'twin', 'twostroke', 'ev']) {
-    for (const variant of ['M', 'X']) jobs.push([fam, variant, 'engine', `fam-${fam}-${variant}.wav`]);
-  }
+  for (const variant of ['M', 'X']) jobs.push(['ev', variant, 'engine', `fam-ev-${variant}2.wav`]);
   let scale = 1;
   for (const [fam, variant, kind, name] of jobs) {
     const samples = await page.evaluate(([f, v, k]) => window.__soundDemo(f, v, k),
