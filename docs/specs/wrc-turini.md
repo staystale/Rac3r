@@ -50,3 +50,11 @@ weather: tarmac on a grass mountainside.
 ## Risks / owner questions (the end of the report)
 Length (6 km at half scale is long for a stage: Spikes Peak's owner trimmed to 5 km); the narrow real road
 vs the game's 8.2 m (road 7 m, ASSUMED); the DEM's grades near hairpins are noisy (smoothed as Spikes').
+
+## STATE (12-06, paused for Dakar v2): WIP
+Built and pushed: the trace (tools/turinitrace.mjs, venues/turini.ts), the level (world/levels/turini.ts,
+turinidress.ts), registration behind ?turini=1, testlist, credits, notes. Headless: builds in 0.34 s, 5.98 km,
+832 props, 3,460 loose objects, the AI line predicts 6.85 min (rally-4x4, avg 52 km/h). NOT YET RUN: propcheck /
+barriercheck / solidcheck (a PC job was queued: tools/scratch/_turinishots.mjs also takes the photos), framecheck,
+screenshots, simhash / worldhash, _fmload with &turini=1. The stage is long (6.85 min on the AI line): trim like
+Spikes Peak's short course if the owner finds it so.
