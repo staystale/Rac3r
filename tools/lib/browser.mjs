@@ -17,6 +17,9 @@ async function answers(url) {
 export async function startServer() {
   const port = process.env.CHECK_PORT || "8090";
   const url = `http://localhost:${port}`;
+  // a server already on the port (a stale one left by another run) would be tested instead of this
+  // checkout: refuse it
+  if (await answers(url + "/")) throw new Error(`port ${port} is already serving: stop that server first`);
   const child = spawn(process.execPath, ["serve.mjs"], {
     cwd: root,
     env: { ...process.env, PORT: port },
