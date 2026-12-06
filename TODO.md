@@ -9,7 +9,6 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
 
-- [ ] ROAD SOUNDS (REAL RECORDINGS) - BUILT 12-06 as ?roadsfx (owner picks rec2 / rec3): tyre squeal crossfaded by slide kind (skid-1 corner, -3 brake, -6 slide, -5 spin; hard surfaces only), gravel / grass loops, tarmac roll (roll-1), rain light / heavy by WEATHER.rain (WORLD group), thumps per hit and per kerb stripe (2.0 m); src/audioroad.ts, tools/lib/roadfx.mjs; measured by tools/roadsfxcheck.mjs, coverage tools/roadsurfaces.mjs, demos tools/roadsfxdemo.mjs. Awaits the owner's listen + phone test; then pass the switch and delete the old noise voices.
 - [ ] NEXT 4, SMOKE / EXHAUST / DUST TRAILS POP OR RESET (?aipuffs PASSED 12-06, the default, its switch deleted; ?fadesteps: owner to decide keep or drop; owner 12-02: "they still seem to glitch and
   pop out or reset sometimes ... needs another pass ... careful looking at and logical
   suggestions"). Fixed 11-03 (particles.ts makeRoom: the shared, capped puff pool, MAX_PUFFS 1600);

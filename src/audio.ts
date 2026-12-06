@@ -1,30 +1,23 @@
-// audio.ts — the sound engine: the baked engine voice (audionew.ts), tyre, surface and bump noise.
+// audio.ts — the sound engine: the baked engine voice (audionew.ts) and the road voices
+// (audioroad.ts: squeal, surfaces, thumps, rain), the sirens and the group volumes.
 // Runs purely client-side; safely no-ops in Node or headless test runners (CLAUDE.md §5).
 
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
-import { roadDebug, slipDemandOf, updateRainSound,
-  updateRoadSounds } from './audioroad.ts';
+import { roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { WEATHER } from './world/weather.ts';
-import { FIX } from './core/fixes.ts';
 import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
   registerSoundApi } from './audiogroups.ts';
 import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
 // remembered between sessions (the pause menu's SOUND slider / MUTE)
-/** A noise voice: looping noise -> filter -> gain. */
-interface NoiseVoice {
-  noiseSource: AudioBufferSourceNode; filter: BiquadFilterNode; gain: GainNode;
-}
 /** The audio state. The voices' nodes are built by initAudio before any update reads them. */
 interface AudioState {
   ctx: AudioContext | null; masterGain: GainNode | null;
   // the group gains under the master (null until the context exists) and their settings
   groups: GroupNodes | null; groupSets: GroupSettings;
   volume: number; muted: boolean;   // remembered between sessions
-  tyre: NoiseVoice; surface: NoiseVoice;
-  bump: { filter: BiquadFilterNode; gain: GainNode };
   // the police sirens (?siren=1: audiosiren.ts), built on the first chase heard
   sirens: SirenVoice[] | null;
 }
@@ -81,109 +74,6 @@ export function outOf(state: LiveAudio, group: GroupId): AudioNode {
 }
 
 /**
- * Builds the shared 2 s looping white-noise buffer.
- * @param state the audio state
- * @returns the noise buffer
- */
-function buildNoiseBuffer(state: LiveAudio) {
-  const { ctx } = state;
-  // --- 2. NOISE BUFFER (Used for tyre screech, surface textures, and bumps) ---
-  const bufSize = ctx.sampleRate * 2; // 2s looping white noise
-  const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-  const output = noiseBuf.getChannelData(0);
-  for (let i = 0; i < bufSize; i++) {
-    output[i] = Math.random() * 2 - 1;
-  }
-  return noiseBuf;
-}
-
-/**
- * Builds the tyre screech and braking scrub voice.
- * @param state the audio state
- * @param noiseBuf the noise buffer
- * @returns {void}
- */
-function buildTyreNoise(state: LiveAudio, noiseBuf: AudioBuffer) {
-  const { ctx, tyre } = state;
-  const masterGain = outOf(state, 'car');
-  // --- 2A. TYRE SCREECH & BRAKING SCRUB ---
-  tyre.noiseSource = ctx.createBufferSource();
-  tyre.noiseSource.buffer = noiseBuf;
-  tyre.noiseSource.loop = true;
-
-  tyre.filter = ctx.createBiquadFilter();
-  tyre.filter.type = 'bandpass';
-  tyre.filter.frequency.setValueAtTime(950, ctx.currentTime);
-  tyre.filter.Q.setValueAtTime(3.2, ctx.currentTime);
-
-  tyre.gain = ctx.createGain();
-  tyre.gain.gain.setValueAtTime(0.0, ctx.currentTime);
-
-  tyre.noiseSource.connect(tyre.filter);
-  tyre.filter.connect(tyre.gain);
-  tyre.gain.connect(masterGain);
-
-  tyre.noiseSource.start();
-}
-
-/**
- * Builds the continuous surface rolling texture voice.
- * @param state the audio state
- * @param noiseBuf the noise buffer
- * @returns {void}
- */
-function buildSurfaceNoise(state: LiveAudio, noiseBuf: AudioBuffer) {
-  const { ctx, surface } = state;
-  const masterGain = outOf(state, 'car');
-  // --- 2B. CONTINUOUS SURFACE ROLLING TEXTURE (Gravel crunch / dirt roar / grass swish) ---
-  surface.noiseSource = ctx.createBufferSource();
-  surface.noiseSource.buffer = noiseBuf;
-  surface.noiseSource.loop = true;
-
-  surface.filter = ctx.createBiquadFilter();
-  surface.filter.type = 'bandpass';
-  surface.filter.frequency.setValueAtTime(600, ctx.currentTime);
-  surface.filter.Q.setValueAtTime(1.5, ctx.currentTime);
-
-  surface.gain = ctx.createGain();
-  surface.gain.gain.setValueAtTime(0.0, ctx.currentTime);
-
-  surface.noiseSource.connect(surface.filter);
-  surface.filter.connect(surface.gain);
-  surface.gain.connect(masterGain);
-
-  surface.noiseSource.start();
-}
-
-/**
- * Builds the surface bump and kerb chatter voice.
- * @param state the audio state
- * @param noiseBuf the noise buffer
- * @returns {void}
- */
-function buildBumpVoice(state: LiveAudio, noiseBuf: AudioBuffer) {
-  const { ctx, bump } = state;
-  const masterGain = outOf(state, 'car');
-  // --- 2C. SURFACE BUMPS & KERB CHATTER ---
-  const bumpNoiseSource = ctx.createBufferSource();
-  bumpNoiseSource.buffer = noiseBuf;
-  bumpNoiseSource.loop = true;
-
-  bump.filter = ctx.createBiquadFilter();
-  bump.filter.type = 'lowpass';
-  bump.filter.frequency.setValueAtTime(260, ctx.currentTime);
-
-  bump.gain = ctx.createGain();
-  bump.gain.gain.setValueAtTime(0.0, ctx.currentTime);
-
-  bumpNoiseSource.connect(bump.filter);
-  bump.filter.connect(bump.gain);
-  bump.gain.connect(masterGain);
-
-  bumpNoiseSource.start();
-}
-
-/**
  * Creates the context on first call (later calls just resume it) and builds every voice.
  * @param state the audio state
  * @param AudioCtx the AudioContext constructor
@@ -217,127 +107,9 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
       }
     }
 
-    const live = state as LiveAudio;   // ctx and masterGain set just above
-    const noiseBuf = buildNoiseBuffer(live);
-    buildTyreNoise(live, noiseBuf);
-    buildSurfaceNoise(live, noiseBuf);
-    buildBumpVoice(live, noiseBuf);
   } catch {
     // AudioContext policy blocked or unsupported
   }
-}
-
-/**
- * Whether a surface is loose (gravel, dirt, grass, snow ...) for tyre noise.
- * @param surfId surface id under the car
- * @returns true on a loose surface
- */
-function isLooseSurface(surfId: string) {
-  return surfId === 'gravel' || surfId === 'rally' || surfId === 'dirt'
-    || surfId === 'mud' || surfId === 'grass' || surfId === 'grassShort'
-    || surfId === 'grassLong' || surfId === 'snow' || surfId === 'sand'
-    || surfId === 'thickMud' || surfId === 'bush';
-}
-
-/**
- * Tyre screech per frame: level and pitch from slip demand and surface looseness.
- * @param state the audio state
- * @param car the car being heard
- * @param now audio clock time
- * @param speed car speed
- * @param surfId surface id under the car
- * @returns {void}
- */
-function updateTyreNoise(state: LiveAudio, car: AudioCar, now: number, speed: number,
-  surfId: string) {
-  const { tyre } = state;
-  // --- 2. RESPONSIVE TYRE SCREECH (From Turning, Braking, and Burnouts) ---
-  // Reads telemetry `car.t` (rule 10: live physical state)
-  const telem: NonNullable<AudioCar['t']> = car.t || {};
-  // Demand: 1.0 = full friction limit reached (turning scrub, wheelspin / braking slip, locked
-  // wheels; audioroad.ts, which ?roadsfx shares)
-  const slipDemand = slipDemandOf(telem);
-
-  const isLoose = isLooseSurface(surfId);
-
-  // Screech activates when cornering hard (>0.62) or braking (>0.50)
-  const squealThresh = isLoose ? 0.70 : 0.62;
-  let targetSqueal = 0;
-  if (speed > 1.8 && slipDemand > squealThresh) {
-    targetSqueal = Math.min(0.42, (slipDemand - squealThresh) * 0.48 * Math.min(1, speed / 5.5));
-  }
-  tyre.gain.gain.setTargetAtTime(targetSqueal, now, 0.04);
-
-  // Screech pitch: high asphalt whine on tarmac, lower gritty churn on loose dirt/gravel
-  if (isLoose) {
-    tyre.filter.frequency.setTargetAtTime(450 + Math.min(300, speed * 10), now, 0.05);
-    tyre.filter.Q.setTargetAtTime(1.8, now, 0.05);
-  } else {
-    tyre.filter.frequency.setTargetAtTime(950 + Math.min(650, speed * 22), now, 0.05);
-    tyre.filter.Q.setTargetAtTime(3.2, now, 0.05);
-  }
-}
-
-/**
- * Continuous surface rolling texture per frame: level and pitch from surface and speed.
- * @param state the audio state
- * @param now audio clock time
- * @param speed car speed
- * @param surfId surface id under the car
- * @returns {void}
- */
-function updateSurfaceNoise(state: LiveAudio, now: number, speed: number, surfId: string) {
-  const { surface } = state;
-  // --- 3. CONTINUOUS SURFACE ROLLING TEXTURES ---
-  if (surface.gain && surface.filter) {
-    let surfTarget = 0;
-    let surfFreq = 600;
-
-    if (speed > 1.0) {
-      if (surfId === 'gravel' || surfId === 'rally') {
-        surfTarget = Math.min(0.28, speed * 0.014);
-        surfFreq = 580;
-      } else if (surfId === 'dirt' || surfId === 'mud') {
-        surfTarget = Math.min(0.24, speed * 0.012);
-        surfFreq = 420;
-      } else if (surfId === 'grass' || surfId === 'grassShort' || surfId === 'grassLong'
-        || surfId === 'bush') {
-        surfTarget = Math.min(0.18, speed * 0.009);
-        surfFreq = 750;
-      } else if (surfId === 'kerb') {
-        surfTarget = Math.min(0.32, speed * 0.016);
-        surfFreq = 320;
-      } else {
-        // Subtle high-speed road hiss on tarmac
-        surfTarget = Math.min(0.08, speed * 0.003);
-        surfFreq = 1200;
-      }
-    }
-    surface.gain.gain.setTargetAtTime(surfTarget, now, 0.05);
-    surface.filter.frequency.setTargetAtTime(surfFreq, now, 0.05);
-  }
-}
-
-/**
- * Bump and kerb vertical impacts per frame.
- * @param state the audio state
- * @param car the car being heard
- * @param now audio clock time
- * @param speed car speed
- * @param surfId surface id under the car
- * @returns {void}
- */
-function updateBumpVoice(state: LiveAudio, car: AudioCar, now: number, speed: number,
-  surfId: string) {
-  const { bump } = state;
-  // --- 4. BUMP & KERB VERTICAL IMPACTS ---
-  const vertSpeed = Math.abs(car.groundVF || 0) + Math.abs(car.groundVR || 0);
-  const onKerb = surfId === 'kerb';
-  let targetBump = 0;
-  if (speed > 2.0 && (vertSpeed > 0.35 || onKerb)) {
-    targetBump = Math.min(0.24, (vertSpeed * 0.10) + (onKerb ? 0.14 : 0));
-  }
-  bump.gain.gain.setTargetAtTime(targetBump, now, 0.03);
 }
 
 /**
@@ -353,24 +125,13 @@ function updateAudio(state: AudioState, car: AudioCar) {
   if (ctx.state !== 'running' || state.muted || state.volume <= 0.001) return;
 
   const now = ctx.currentTime;
-  const speed = Math.hypot(car.vx, car.vy);
   const live = state as LiveAudio;   // initAudio made the context and the master gain together
   // the baked engine (every car has a family: enginefamily.ts)
   updateNewSound(live.ctx, outOf(live, 'car'), car, now);
-  const surfId = car.surface ? car.surface.id : 'tarmac';
-  // ?roadsfx: the recordings (audioroad.ts: squeal, surface loops, the tarmac roll, thumps) in
-  // place of the three noise voices, and the rain into the WORLD group. Until the files are
-  // loaded the old voices play.
-  if (FIX.roadsfx && updateRoadSounds(live.ctx, outOf(live, 'car'), car, now)) {
-    live.tyre.gain.gain.setTargetAtTime(0, now, 0.04);
-    live.bump.gain.gain.setTargetAtTime(0, now, 0.03);
-    updateSurfaceNoise(live, now, 0, 'tarmac');
+  // the road: squeal, surface loops, thumps (CAR group), the rain (WORLD group)
+  if (updateRoadSounds(live.ctx, outOf(live, 'car'), car, now)) {
     updateRainSound(live.ctx, outOf(live, 'world'), WEATHER.rain, now);
-    return;
   }
-  updateTyreNoise(live, car, now, speed, surfId);
-  updateSurfaceNoise(live, now, speed, surfId);
-  updateBumpVoice(live, car, now, speed, surfId);
 }
 
 /**
@@ -427,16 +188,6 @@ function toggleMute(state: AudioState) {
 }
 
 /**
- * The old noise voices' gains now (the tools).
- * @param state the audio state
- * @returns the tyre, surface and bump gains (-1: not built)
- */
-function oldVoiceGains(state: AudioState) {
-  const gainOf = (voice: { gain: GainNode } | null) => voice?.gain ? voice.gain.gain.value : -1;
-  return { tyre: gainOf(state.tyre), surface: gainOf(state.surface), bump: gainOf(state.bump) };
-}
-
-/**
  * Creates the audio engine.
  * @param enabled false (?noaudio=1, a judder test): never start Web Audio at all
  * @returns the engine: init, update, volume and mute
@@ -472,12 +223,6 @@ export function createAudio(enabled: boolean = true) {
     // remembered between sessions (the pause menu's SOUND slider / MUTE)
     volume: Math.max(0, Math.min(1, +load('rac3r.vol', 0.5) || 0)),
     muted: load('rac3r.mute', '0') === '1',
-    // Tyre screech & scrub nodes
-    tyre: { noiseSource: null, filter: null, gain: null },
-    // Continuous surface rolling texture nodes (gravel / dirt / grass / tarmac)
-    surface: { noiseSource: null, filter: null, gain: null },
-    // Surface bump & kerb chatter nodes
-    bump: { filter: null, gain: null },
     sirens: null,
   } as unknown as AudioState;   // the voices are built by initAudio
 
@@ -500,8 +245,7 @@ export function createAudio(enabled: boolean = true) {
       toggleGroupMute(state.groupSets, state.groups, state.ctx, group),
     groupVolume: (group: GroupId) => state.groupSets[group].volume,
     groupMuted: (group: GroupId) => state.groupSets[group].muted,
-    // (tools) the old noise voices' gains; ?roadsfx: the road voices' levels and thump counts
-    get oldVoices() { return oldVoiceGains(state); },
+    // (tools) the road voices' levels and thump counts
     get roadLevels() { return roadDebug(); },
     get newSound() { return newSoundDebug(); },
     // the group gains (tools)

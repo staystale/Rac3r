@@ -83,10 +83,6 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?roadsfx (owner 12-06): the tyre squeal, gravel / grass rolling, tarmac roll, rain and the kerb
-  // and bump thumps are real recordings (audioroad.ts), in place of the filtered noise; off = the
-  // old voices
-  roadsfx: atLoad('roadsfx'),
   // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
   siren: atLoad('siren'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for

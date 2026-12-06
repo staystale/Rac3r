@@ -1,4 +1,4 @@
-// roadfx.mjs - THE ROAD SOUNDS' BAKE (?roadsfx): the owner's picked real recordings (tools/sounds/
+// roadfx.mjs - THE ROAD SOUNDS' BAKE : the owner's picked real recordings (tools/sounds/
 // rec/road-*.wav, sources in ROAD-SOURCES.txt) into assets/sound/roadfx/, listed in the manifest's
 // "roadfx" key for src/audioroad.ts. The tyre squeals are scaled to one RMS so they crossfade
 // evenly; skid-5 (spin) and skid-6 (lost control) have an engine under them, so they are high-passed
@@ -12,6 +12,9 @@ import { bandShares } from './spectro.mjs';
 export const HIGHPASS_HZ = 500;
 // dBFS: the squeals' common RMS (skid-1 was -14.7, skid-3 -20.2, skid-5 -19.2, skid-6 -18.9)
 const SQUEAL_RMS_DB = -18;
+
+// dBFS: the snow loops' common RMS (slow -32.6, medium -27.8, fast -29.1: they crossfade evenly)
+const SNOW_RMS_DB = -29;
 
 const SQUEALS = { lateral: 'skid-1', brake: 'skid-3', spin: 'skid-5', slide: 'skid-6' };
 const HIGHPASSED = new Set(['skid-5', 'skid-6']);
@@ -34,6 +37,10 @@ export function bakeRoadfx(root, manifest) {
       after: bandShares(made) });
     return `roadfx/${name}.wav`;
   };
+  const levelled = (rmsDb) => (sig) => {
+    const gain = 10 ** (rmsDb / 20) / rms(sig);
+    return sig.map((val) => val * gain);
+  };
   const squeal = (id) => bake(id + '-loop', (sig) => {
     let out = sig;
     if (HIGHPASSED.has(id)) {
@@ -48,6 +55,8 @@ export function bakeRoadfx(root, manifest) {
     squeal: Object.fromEntries(Object.entries(SQUEALS).map(([kind, id]) => [kind, squeal(id)])),
     gravel: bake('gravel-1-loop'), grass: bake('grass-1-loop'), roll: bake('roll-1-loop'),
     rain: { light: bake('rain-1-loop'), heavy: bake('rain-2-loop') },
+    snow: ['snow-r1-loop', 'snow-r2-loop', 'snow-r3-loop'].map((id) => bake(id, levelled(SNOW_RMS_DB))),
+    ice: ['ice-h1-loop', 'ice-h2-loop'].map((id) => bake(id)),
     bump: { front: bake('bump-1'), rear: bake('bump-2') },
   };
   return rows;
