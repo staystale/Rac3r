@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'soundpolish',
+    added: '2026-12-06',
+    name: 'Sound polish: crashes duck the engine and loops; levels rebalanced; no clicks',
+    where: 'Any race; crash into a wall at low, medium and high speed; drive on a kerb, in rain, '
+      + 'shift gears at full throttle',
+    try: 'A medium or heavy crash dips the engine, road and rain for a moment (about 6 dB, a '
+      + 'quarter second) so the crash cuts through. Heavy is louder than medium, medium than '
+      + 'light. A tyre burst, the kerb thumps and the rain are quieter than before; the gear '
+      + 'thunk, a bumper pushed along and the five-cylinder at high revs are louder.',
+    wrong: 'A click when a sound starts or stops, a crash that is not louder than the engine, '
+      + 'the engine staying ducked after a crash, a crash that is itself ducked.',
+  },
+  {
     id: 'menusound',
     added: '2026-12-06',
     name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '

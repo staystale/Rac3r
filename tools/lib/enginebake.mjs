@@ -43,7 +43,7 @@ export const FAMILIES = {
     formants: [[190, 1.4, 1], [600, 1.6, 1], [1400, 1.2, 0.8]] },
   // INLINE-5: five firings 144 degrees apart, a little uneven (the cylinders' exhaust runs differ:
   // the warble), pipe lengths unequal
-  five: { label: 'INLINE-5', rpm: [800, 1600, 2800, 4200, 5400, 6600],
+  five: { label: 'INLINE-5', topBoostDb: 7.5, rpm: [800, 1600, 2800, 4200, 5400, 6600],
     banks: [[0, 138, 292, 430, 584]], tau: 0.009, atk: 0.0015, pipes: [135], clatter: 0,
     formants: [[160, 1.4, 1], [450, 1.4, 1], [980, 1.1, 0.5]] },
   // THREE: three firings 240 degrees apart, long soft pulses that barely part (the lumpy thrum)
@@ -75,6 +75,20 @@ export const VARIANTS = {
   X: { label: 'R2 meatier', jitter: 0.02, strength: 0.04, spread: 0.1, drive: 3.6, bias: 0.35,
     lowPass: 2500, comb: 0.3, formK: 0.92, bodyK: 1.5, ratio: 4, level: 1.1, hiss: 0.05 },
 };
+
+/**
+ * A family's gain at the top of its range, dB (sound polish pass: the inline-5 measured -0.2 dB at
+ * 85% revs against +5.6 for the i4, K-weighted, though its cruise matched). It ramps from 0.4 of
+ * its range to 0.85 of it, the cruise untouched; 7.5 dB at the top measured +5 dB at 85% revs (the
+ * loops crossfade and the compressor take a share).
+ * @param {object} def the family
+ * @param {number} frac the rpm point 0..1
+ * @returns {number} the extra gain, dB
+ */
+function topBoostDb(def, frac) {
+  if (!def.topBoostDb) return 0;
+  return def.topBoostDb * Math.max(0, Math.min(1, (frac - 0.4) / 0.45));
+}
 
 /**
  * The loop's size: a whole number of engine cycles near MIN_LOOP_S.
@@ -303,7 +317,8 @@ export function buildEngineLoop(famId, varId, load, point) {
   const thresh = rms(sig) * 1.1;
   sig = circular(sig, (src) => compress(src, thresh, variant.ratio, 0.003, 0.05));
   // levels: louder with the revs, the overrun well under the throttle
-  const target = (isOn ? 0.19 + 0.07 * frac : 0.1 + 0.05 * frac) * variant.level;
+  const target = (isOn ? 0.19 + 0.07 * frac : 0.1 + 0.05 * frac) * variant.level
+    * 10 ** (topBoostDb(def, frac) / 20);
   const scale = target / Math.max(1e-9, rms(sig));
   for (let i = 0; i < sig.length; i++) sig[i] *= scale;
   softLimit(sig);

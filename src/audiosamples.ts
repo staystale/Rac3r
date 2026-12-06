@@ -223,6 +223,9 @@ interface Core {
   slots: Record<Load, Map<number, Slot>>; whistle: Slot | null; alive: number; pick: number;
   whooshes: number;
 }
+// the gear thunk's gain: 1.6 is +6 dB over the old 0.8 (sound polish pass: it measured -14.7 dB
+// against the i4 at cruise, 20 dB under the engine at full throttle; now -8.7)
+const GEAR_GAIN = 1.6;
 type Load = 'on' | 'off';
 const LOADS: Load[] = ['on', 'off'];
 
@@ -366,7 +369,7 @@ export function createSampleVoice(ctx: BaseAudioContext, out: AudioNode, bank: S
       core.pick = (core.pick * 1103515245 + 12345) & 0x7fffffff;
       const list = bank[kind];
       spawn(core, list[(core.pick >> 8) % list.length], now, false)
-        .gain.gain.value = kind === 'gear' ? 0.8 : 0.7;
+        .gain.gain.value = kind === 'gear' ? GEAR_GAIN : 0.7;
     },
     stop: () => stopVoice(core),
     sources: () => core.alive,

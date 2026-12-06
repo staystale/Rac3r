@@ -2,7 +2,7 @@
 // throttle on gravel in heavy rain, then your light, medium and heavy crash, another car's at
 // 15 m, and a heavy one again - rendered through the game's own duck (src/audiogroups.ts duckBeds)
 // four ways: WITHOUT, and with the deepest duck at 4, 6 (the proposal) and 9 dB. One scale for all
-// four (peak 0.9 of the loudest), so the levels compare as they are. The duck is behind ?duck=1.
+// four (peak 0.9 of the loudest), so the levels compare as they are..
 //   node tools/soundduck.mjs [outdir ...]
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, writeFileSync } from 'node:fs';

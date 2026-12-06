@@ -113,15 +113,13 @@ export function toggleGroupMute(sets: GroupSettings, nodes: GroupNodes | null,
   return set.muted;
 }
 
-// THE DUCK (sound polish pass, owner 12-06: 'sidechain some things so the impact in crashes cuts
-// through the other sounds'; ?duck=1): a crash briefly pulls the BED down - everything the CAR and
+// THE DUCK: a crash briefly pulls the BED down so the impact cuts through - everything the CAR and
 // WORLD groups play but the impacts themselves (the engine, the road, the loops, the weather, the
 // other cars). Each group has a duck gain between the beds and the group gain; impacts connect to
-// the group gain directly, so they are never ducked. Depth by the impact's size (m/s closing
-// speed): nothing under DUCK_FROM_MS, the full DUCK_MAX_DB at DUCK_FULL_MS, the square root between
-// so a medium hit already dips; 10 ms down, a short hold, then a release that is longer for a
-// bigger hit.
-/** The depth of the deepest duck, dB (the owner tunes it; the A/B demos try 4, 6 and 9). */
+// the group gain directly, so they are never ducked. Depth by the impact size (m/s closing speed):
+// nothing under DUCK_FROM_MS, the full DUCK_MAX_DB at DUCK_FULL_MS, the square root between so a
+// medium hit already dips; 10 ms down, a short hold, a release that is longer for a bigger hit.
+/** The depth of the deepest duck, dB (the owner chose 6 of the A/B demos 4, 6 and 9). */
 export const DUCK_MAX_DB = 6;
 /** m/s of closing speed: no duck at and below this, the full duck at DUCK_FULL_MS. */
 export const DUCK_FROM_MS = 3, DUCK_FULL_MS = 13;
@@ -131,15 +129,6 @@ const DUCK_RELEASE_MIN_S = 0.25, DUCK_RELEASE_MAX_S = 0.4;
 
 /** The two duck gains: the CAR group's beds and the WORLD group's beds. */
 export type DuckNodes = Record<'car' | 'world', GainNode>;
-
-/**
- * Whether the page asked for the duck (?duck=1).
- * @returns true to build the duck
- */
-export function isDuckWanted(): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get('duck') === '1';
-}
 
 /**
  * Builds the duck gains: each plays into its group gain; the beds connect to them.

@@ -16,7 +16,7 @@ import { updateRimSounds, rimDebug } from './audiorim.ts';
 import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
-import { buildDuck, buildGroups, duckBeds, isDuckWanted, MENU_RACE_LEVEL, loadGroupSettings,
+import { buildDuck, buildGroups, duckBeds, MENU_RACE_LEVEL, loadGroupSettings,
   setGroupVolume, toggleGroupMute, registerSoundApi } from './audiogroups.ts';
 import type { DuckNodes, GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
@@ -32,7 +32,7 @@ interface AudioState {
   volume: number; muted: boolean;   // remembered between sessions
   // the police sirens (audiosiren.ts), built on the first chase heard
   sirens: SirenVoice[] | null;
-  // the duck under the crash impacts (?duck=1), else null
+  // the duck under the crash impacts (null until the context exists)
   duck: DuckNodes | null;
 }
 /** The audio state once its context and master gain exist. */
@@ -130,8 +130,8 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     raceBus.gain.setValueAtTime(state.menuRace ? MENU_RACE_LEVEL : 1, ctx.currentTime);
     raceBus.connect(masterGain);
     state.groups = buildGroups(ctx, masterGain, state.groupSets, raceBus);
-    // (?duck=1: the beds play through the duck gains, under the crash impacts)
-    if (isDuckWanted()) state.duck = buildDuck(ctx, state.groups);
+    // (the beds play through the duck gains, under the crash impacts)
+    state.duck = buildDuck(ctx, state.groups);
 
     // the road and rain recordings load now (in the tap that starts the game, before its level
     // appears), not on the first frame of the race
