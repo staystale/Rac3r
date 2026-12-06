@@ -8,11 +8,13 @@
 // over 150 ms, its level and pitch by the sliding speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { sirenNearness } from './audiosiren.ts';
-import { FIX } from './core/fixes.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
   CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER,
   CRASH_FADE_S, CRASH_BITS } from './crashtable.ts';
+import { CRASH_LOOSE_KINDS, LAYER_FADE_S, LAYER_FROM, LAYER_TO, LAYER_TRIM, MATERIAL_LAYER,
+  materialOf } from './crashmaterials.ts';
+import type { MaterialId } from './crashmaterials.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
@@ -22,13 +24,13 @@ const SOUND_BASE = 'assets/sound/';
  * sounds' distance is decided (another car's crash, a part, another car's scrape): swap this to
  * change how far they carry.
  * @param distanceM the distance from you, m
- * @param amount the crash's size or the scrape's speed, m/s (?sounddist's loudness)
+ * @param amount the crash's size or the scrape's speed, m/s (its loudness)
  * @param isScrape whether it is a scrape
  * @returns 0..1
  */
 export function crashNearness(distanceM: number, amount?: number, isScrape = false): number {
-  // (?sounddist: the shared law by the crash's size or the scrape's sliding speed, when known)
-  if (FIX.sounddist && amount !== undefined) {
+  // (the shared law by the crash's size or the scrape's sliding speed, when known)
+  if (amount !== undefined) {
     return gainAt(distanceM, isScrape ? scrapeDb(amount) : crashDb(amount)).gain;
   }
   return sirenNearness(distanceM);
@@ -41,7 +43,15 @@ export interface PartCause { kind: string; why: 'off' | 'hit' | 'over'; closing:
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
   isKnock?: boolean; isOwn: boolean; distanceM: number; part?: PartCause;
   // a crash that threw parts has no bits falling (their own sounds carry it)
-  noBits?: boolean }
+  noBits?: boolean;
+  // a LAYER ALONE (no car crash): the glass of a window, the roll's crunch, a loose
+  // object's hit, a broken fence; `size` is its size in m/s (crashmaterials.ts)
+  layer?: MaterialId;
+  // (tools) play this layer recording, not a random pick of the material's
+  layerKey?: string;
+  // the object's layer is played by another note of the same hit (a fence broken or a hut smashed:
+  // its knock is not played too)
+  noLayer?: boolean }
 
 /** What a crash plays: the file key, its gain and its playbackRate. */
 export interface CrashPick { key: string; gain: number; rate: number; tier: string }
@@ -53,6 +63,8 @@ export interface CrashLogEntry extends CrashPick { size: number; kind: string | 
 const BANK: Record<string, AudioBuffer> = {};
 // the bits-falling candidates: the recording and its grains
 const BITS_BANK: Record<string, { buffer: AudioBuffer; grains: number[][] }> = {};
+// the layers' recordings, by their key in the manifest's `layers`
+const LAYER_BANK: Record<string, AudioBuffer> = {};
 let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 const VOICES: { source: AudioBufferSourceNode; gain: GainNode; isPart: boolean }[] = [];
 export const CRASH_LOG: CrashLogEntry[] = [];
@@ -72,8 +84,49 @@ export function loadCrashBank(ctx: BaseAudioContext): Promise<void> {
     await Promise.all(Object.entries(man.bits ?? {}).map(async ([key, bits]) => {
       BITS_BANK[key] = { buffer: await grabSound(ctx, SOUND_BASE, bits.file), grains: bits.grains };
     }));
+    // (the layers: the recordings the material table names; the others are never fetched)
+    await loadLayerKeys(ctx, Object.values(MATERIAL_LAYER).flatMap((layer) => layer.keys));
     bankState = 'ready';
   }).catch(() => { bankState = 'failed'; });
+}
+
+/**
+ * Loads layer recordings by their manifest keys (the ones the material table names; a tool loads
+ * the candidates it plays).
+ * @param ctx the audio context
+ * @param keys the keys of the manifest's `layers`
+ * @returns when they are loaded
+ */
+export async function loadLayerKeys(ctx: BaseAudioContext, keys: string[]): Promise<void> {
+  const man = await fetchManifest(SOUND_BASE);
+  const files = (man.layers ?? {}) as Record<string, string>;
+  await Promise.all([...new Set(keys)].filter((key) => files[key] && !LAYER_BANK[key])
+    .map(async (key) => { LAYER_BANK[key] = await grabSound(ctx, SOUND_BASE, files[key]); }));
+}
+
+// a small generator for the layers' random picks (not the sim's Math.random)
+let layerSeed = 16807;
+const layerRandom = (): number => {
+  layerSeed = (layerSeed * 1103515245 + 12345) & 0x7fffffff;
+  return layerSeed / 0x7fffffff;
+};
+
+/**
+ * Which recording a material's layer plays at a size, and how loud: a random one of the material's
+ * keys, the gain rising from LAYER_FROM to LAYER_TO.
+ * @param material the material
+ * @param size the size, m/s
+ * @param forceKey (tools) the key to play
+ * @returns the pick, or null for a silent material or a size too small
+ */
+export function pickLayer(material: MaterialId, size: number, forceKey?: string):
+  { key: string; gain: number } | null {
+  const spec = MATERIAL_LAYER[material];
+  if (!spec || size < LAYER_FROM || (!forceKey && !spec.keys.length)) return null;
+  const key = forceKey ?? spec.keys[Math.floor(layerRandom() * spec.keys.length)];
+  const across = Math.max(0, Math.min(1, (size - LAYER_FROM) / (LAYER_TO - LAYER_FROM)));
+  const [low, high] = spec.gain;
+  return { key, gain: (low + (high - low) * across) * (LAYER_TRIM[key] ?? 1) };
 }
 
 /**
@@ -150,8 +203,8 @@ function fadeOut(ctx: BaseAudioContext, voice: { source: AudioBufferSourceNode; 
  * @param level 0..1 on top of the gain (distance)
  */
 function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: number,
-  isPart = false): void {
-  const buffer = BANK[pick.key];
+  isPart = false, fadeS = CRASH_FADE_S): void {
+  const buffer = pick.tier === 'layer' ? LAYER_BANK[pick.key] : BANK[pick.key];
   if (!buffer) return;
   while (VOICES.length >= MAX_CRASH_VOICES) {
     const firstPart = VOICES.findIndex((voice) => voice.isPart);
@@ -165,7 +218,7 @@ function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: 
   const endAt = ctx.currentTime + buffer.duration / pick.rate;
   gain.gain.setValueAtTime(heard, ctx.currentTime);
   // (the file rings out, then fades over its last CRASH_FADE_S: no crash cuts out)
-  gain.gain.setValueAtTime(heard, Math.max(ctx.currentTime, endAt - CRASH_FADE_S));
+  gain.gain.setValueAtTime(heard, Math.max(ctx.currentTime, endAt - fadeS));
   gain.gain.linearRampToValueAtTime(0, endAt);
   source.connect(gain);
   gain.connect(out);
@@ -192,20 +245,82 @@ export function playCrashes(ctx: BaseAudioContext, own: AudioNode, world: AudioN
   events: CrashEvent[]): void {
   if (bankState === 'idle') loadCrashBank(ctx);
   if (bankState !== 'ready') return;
-  for (const event of events) {
-    const pick = event.part ? pickPart(event.part)
-      : pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock);
-    if (!pick) continue;
-    const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
-    if (level <= 0.01) continue;
-    playOne(ctx, event.isOwn ? own : world, pick, level, !!event.part);
-    if (!event.part && !event.noBits && event.size >= CRASH_BITS.from) {
-      scatterBits(ctx, event.isOwn ? own : world, level, CRASH_BITS.key);
-    }
-    CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
-      level: pick.gain * level * CRASH_MASTER });
-    if (CRASH_LOG.length > 64) CRASH_LOG.shift();
+  for (const event of events) playEvent(ctx, event.isOwn ? own : world, event);
+}
+
+/**
+ * Plays one event: a layer alone, or a crash (the car's own sound by its size, the object's layer
+ * with it, the bits falling after a big one).
+ * @param ctx the audio context
+ * @param out the node it plays into
+ * @param event the event
+ */
+function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): void {
+  // (a layer is never a crash)
+  if (event.layer) {
+    playLayerAlone(ctx, out, event);
+    return;
   }
+  const pick = event.part ? pickPart(event.part)
+    : pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock);
+  if (!pick) return;
+  const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
+  if (level <= 0.01) return;
+  playOne(ctx, out, pick, level, !!event.part);
+  playHitLayer(ctx, out, event);
+  if (!event.part && !event.noBits && event.size >= CRASH_BITS.from) {
+    scatterBits(ctx, out, level, CRASH_BITS.key);
+  }
+  CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
+    level: pick.gain * level * CRASH_MASTER });
+  if (CRASH_LOG.length > 64) CRASH_LOG.shift();
+}
+
+/**
+ * Plays one object's layer: its material's recording at the crash's own distance
+ * level, a hard start and a quick fade-out, through the same voice cap as the crashes (a layer
+ * never takes a car crash's voice).
+ * @param ctx the audio context
+ * @param out the node it plays into
+ * @param event the crash or the layer
+ * @param material the material
+ */
+function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
+  material: MaterialId): void {
+  const pick = pickLayer(material, event.size, event.layerKey);
+  if (!pick || !LAYER_BANK[pick.key]) return;
+  const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
+  if (level <= 0.01) return;
+  playOne(ctx, out, { key: pick.key, gain: pick.gain, rate: 1, tier: 'layer' }, level, true,
+    LAYER_FADE_S);
+  CRASH_LOG.push({ key: 'layer:' + pick.key, gain: pick.gain, rate: 1, tier: 'layer:' + material,
+    size: event.size, kind: event.kind, isOwn: event.isOwn,
+    level: pick.gain * level * CRASH_MASTER });
+  if (CRASH_LOG.length > 64) CRASH_LOG.shift();
+}
+
+/**
+ * A layer that is its own event (the glass, the roll's crunch, a loose object's hit, a fence).
+ * @param ctx the audio context
+ * @param out the node it plays into
+ * @param event the event
+ */
+function playLayerAlone(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): void {
+  if (event.layer) playLayer(ctx, out, event, event.layer);
+}
+
+/**
+ * The object's own sound for a car's hit: by the kind it struck; a loose object's
+ * comes from its own hit instead (crashqueue.ts noteObjectHit).
+ * @param ctx the audio context
+ * @param out the node it plays into
+ * @param event the crash
+ */
+function playHitLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): void {
+  if (event.part || event.isWheelHit || !event.kind || event.noLayer
+    || CRASH_LOOSE_KINDS.has(event.kind)) return;
+  const material = materialOf(event.kind, event.size);
+  if (material !== 'none') playLayer(ctx, out, event, material);
 }
 
 /** One car sliding on a hard thing this frame. */

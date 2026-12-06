@@ -50,7 +50,8 @@
 // coupay, flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina,
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
-// crowdwind, tyreliquid passed 12-06.)
+// crowdwind, tyreliquid, aiengines,
+// crashlayers, sounddist, siren passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
@@ -84,14 +85,6 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?sounddist (owner 12-06): one distance law for the positional sounds (audiodistance.ts: louder
-  // sounds travel further) in the siren, crashes and scrapes, and the crowd; off = their own laws
-  sounddist: atLoad('sounddist'),
-  // ?aiengines (owner 12-06): the other cars' engines are heard - the nearest few by distance, with
-  // Doppler (audioaiengines.ts, game/aiengines.ts)
-  aiengines: atLoad('aiengines'),
-  // a chasing police car sounds a siren, the light bar's twin (game/sirens.ts, audiosiren.ts)
-  siren: atLoad('siren'),
   // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
@@ -101,4 +94,7 @@ export const FIX = {
   // suspension that was NOT thrown with its wheel (car.suspOff), top view and underside alike, and
   // its frame rail bent by the tearing hit's size (car.tearSize); off = today's snapped stubs
   armsgone: atLoad('armsgone'),
+  // ?snowedge (owner 12-06, the lighter band): snow over the road's edge band is lighter, so the
+  // edge always reads (render/glfield.ts)
+  snowedge: atLoad('snowedge'),
 };

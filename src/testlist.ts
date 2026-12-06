@@ -26,6 +26,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'that bends on a small hit, a corner that changes shape every frame.',
   },
   {
+    id: 'snowedge',
+    added: '2026-12-06',
+    name: 'Snow lies lighter along the road edge, so the edge always reads',
+    where: 'Test link + &snowedge=1: any snowy race (a circuit in snow, a long snowfall)',
+    try: 'Let the snow build until the track is covered: a lighter band 0.8 m wide runs along '
+      + 'each edge of the road. Snow roads, off-road and mud have no band.',
+    wrong: 'A band that is too bright or too faint, one on a snow road or on grass, one that '
+      + 'flickers, blocky edges that look wrong at night.',
+  },
+  {
     id: 'menusound',
     added: '2026-12-06',
     name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '
@@ -38,42 +48,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Silence after a tap, sound before any tap (impossible on a phone), a click or a stuck '
       + 'engine when switching, the stadium start cheer in the menu, a menu race as loud as a '
       + 'race.',
-  },
-  {
-    id: 'sounddist',
-    added: '2026-12-06',
-    name: 'One distance law for the sounds: louder sounds travel further (siren, crashes and '
-      + 'scrapes of other cars, the crowd)',
-    where: 'Test link + &sounddist=1 (&siren=1 to hear the siren); a race '
-      + 'with AI, or the highway with police',
-    try: 'A heavy crash by another car carries far (a few hundred metres), a light tap only a '
-      + 'few; the siren fades with distance and gets duller; a rally crowd is full close in and '
-      + 'gone by 40 m. Compare with the link without &sounddist=1.',
-    wrong: 'A far crash as loud as a near one, a sound that cuts off with a click, a light tap '
-      + 'heard across the track, a sound lost too near.',
-  },
-  {
-    id: 'aiengines',
-    added: '2026-12-06',
-    name: 'Engines of other cars: heard by distance, hard on the throttle, pitch changing as they '
-      + 'pass',
-    where: 'Test link + &aiengines=1 (&sounddist=1 for the new distance law elsewhere); a race '
-      + 'with AI on the grid, or the highway',
-    try: 'On the grid the cars around you idle. Let a car overtake you and pass one: its pitch '
-      + 'rises as it comes and drops once it has gone. A car accelerating hard sounds fuller and '
-      + 'rises in revs, then thins on a lift. Cars far off are silent (65 m); a parked car by the '
-      + 'road idles quietly as you pass.',
-    wrong: 'No sound, an engine cutting in or out with a click, a pitch that jumps at the pass, '
-      + 'engines too loud over yours, a stutter or crackle on a crowded start.',
-  },
-  {
-    id: 'wheels',
-    added: '2026-12-06',
-    name: 'Both sides of every car: the tyres stick out the same on the left and the right',
-    where: 'Any race, any car, zoomed in',
-    try: 'Look at your car and others from every angle: the tyres on the right of the car sit as '
-      + 'far out as those on its left.',
-    wrong: 'Tyres further out on one side, a wheel off its arm or shaft, a gap between them.',
   },
   {
     id: 'aiupgrades',

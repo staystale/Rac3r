@@ -6,13 +6,13 @@
 //    grandstands - from the level fly-in (the zoom in) through the countdown to the green, then
 //    faded out over STADIUM_FADE_S - at STADIUM_GAIN; (2) the PASS-BY (owner 12-06: "fade in n out
 //    with distance from a crowd"): through the race, near any crowd source (a rally crowd, a
-//    grandstand's nearest edge), at PASS_GAIN, full within PASS_NEAR_M, none past PASS_FAR_M.
+//    grandstand's nearest edge), at PASS_GAIN, by the shared distance law (audiodistance.ts
+//    CROWD_DB: full within CROWD_NEAR_M, none past 40 m).
 //  - THE WIND (CAR group; Stilgar's "Wind"): your car only, silent below WIND_FROM_MS (161 km/h =
 //    100 mph), rising smoothly to WIND_GAIN by WIND_FULL_MS (250 km/h), its pitch up a little with
 //    speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
-import { FIX } from './core/fixes.ts';
 import { CROWD_DB, CROWD_NEAR_M, gainAt } from './audiodistance.ts';
 
 // ---- the owner's numbers and the levels (gain on the baked -24 dBFS loops) ----
@@ -23,9 +23,6 @@ export const STADIUM_GAIN = 0.8;
 /** THE PASS-BY CROWD'S LEVEL, the one number the owner picks by ear (12-06, "V is too quiet"): the
  * options offered were 0.45 (V1), 0.6 (V2, picked), 0.8 (V3, the stadium start's); it was 0.3. */
 export const PASS_GAIN = 0.6;
-/** m from a crowd source: full inside NEAR (a stage's crowds stand ~18 m off the road's middle),
- * none beyond FAR. */
-export const PASS_NEAR_M = 20, PASS_FAR_M = 40;
 /** m/s: the wind starts at 100 mph (161 km/h) and is full at 250 km/h. */
 export const WIND_FROM_MS = 161 / 3.6, WIND_FULL_MS = 250 / 3.6;
 /** THE WIND'S LEVEL AT FULL, the one number the owner picks by ear (12-06, "W is too quiet"): the
@@ -69,17 +66,6 @@ export function tuneGains(gains: { pass?: number; wind?: number }): void {
  * @param next the crowd scene
  */
 export function setCrowdScene(next: CrowdScene): void { scene = next; }
-
-/**
- * The pass-by crowd's level near a crowd source.
- * @param distM m from the nearest crowd source
- * @param gain the full level (PASS_GAIN)
- * @returns the gain: full within PASS_NEAR_M, smoothly 0 from PASS_FAR_M
- */
-export function crowdPassLevel(distM: number, gain: number = PASS_GAIN): number {
-  const unit = Math.max(0, Math.min(1, (PASS_FAR_M - distM) / (PASS_FAR_M - PASS_NEAR_M)));
-  return gain * unit * unit * (3 - 2 * unit);
-}
 
 /**
  * The wind's level.
@@ -164,9 +150,8 @@ export function updateCrowdWind(ctx: BaseAudioContext, carOut: AudioNode, worldO
   }
   const speed = Math.hypot(car.vx, car.vy);
   const stadium = STADIUM_GAIN * scene.stadium;
-  // (?sounddist: the shared law at CROWD_DB, full to CROWD_NEAR_M; off: crowdPassLevel)
-  const pass = FIX.sounddist ? passGain * gainAt(scene.crowdM, CROWD_DB, CROWD_NEAR_M).gain
-    : crowdPassLevel(scene.crowdM, passGain);
+  // (the shared law at CROWD_DB, full to CROWD_NEAR_M)
+  const pass = passGain * gainAt(scene.crowdM, CROWD_DB, CROWD_NEAR_M).gain;
   const wind = windLevel(speed, windGain), rate = windRate(speed);
   Object.assign(debug, { crowd: Math.max(stadium, pass), stadium, pass, wind, rate });
   voices.crowd.gain.gain.setTargetAtTime(debug.crowd, now, GLIDE_S);

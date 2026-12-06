@@ -53,13 +53,19 @@ export const CRASH_SCRAPE = { key: 'scrape', speedFrom: 3, speedTo: 30, gain: [0
 // tools/crashcheck.mjs walks every known kind and fails on one in neither list.
 export const SCRAPE_HARD_KINDS = ['car', 'banger', 'truck', 'caravan', 'armco', 'wall', 'pitwall',
   'building', 'grandstand', 'rock', 'tree', 'block', 'tower', 'sculpture', 'gantry', 'pylon',
-  'lamp', 'chevron', 'jersey'];
+  'lamp', 'chevron', 'jersey',
+  // (the rest of the solid things, crashmaterials.ts)
+  'streetlight', 'floodlight', 'parkedcar', 'plane', 'hangar', 'garagerow', 'bridge', 'tunnel'];
 // the soft or breakable kinds (listed so the coverage check can tell "soft" from "forgotten")
 export const SCRAPE_SOFT_KINDS = ['tyre', 'tyrestack', 'bale', 'straw', 'tarp', 'cone', 'box',
   'cardboard', 'sheep', 'fluff', 'cushion', 'cushionpop', 'barrel', 'bin', 'sandbag', 'sand',
   'cow', 'fence', 'catchfence', 'woodfence', 'line', 'board', 'flag', 'tapepost', 'windsock',
   'pallet', 'crate', 'splinters', 'exhaust', 'bumper', 'wing', 'panel', 'bonnet', 'boot',
-  'spoiler', 'mirror', 'wishbone', 'strut', 'engine', 'cactus', 'barrelcactus', 'skull'];
+  'spoiler', 'mirror', 'wishbone', 'strut', 'engine', 'cactus', 'barrelcactus', 'skull',
+  // (a wooden hut that smashes, a fence slat, bits of a broken fence and the loose
+  // parts and stones the loose-object tables name)
+  'marshal', 'slat', 'pulp', 'bones', 'woodrail', 'woodpost', 'woodchip', 'fencepost', 'mesh',
+  'shaft', 'rod', 'stone', 'stonemid', 'stonebig', 'tumbleweed'];
 
 // CAR PARTS (owner 12-06: "each car part that comes off / is emitted makes one of the light to
 // medium impact sounds if coming off or hitting something or another car"; "driving over should

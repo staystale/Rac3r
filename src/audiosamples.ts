@@ -25,6 +25,10 @@ export interface SoundManifest {
   tyreliquid?: Record<string, string>;
   // the crash sounds by key (crashtable.ts): light, medium, heavy and the tyre barrier
   crash: Record<string, string>;
+  // the road sounds' files by kind (tools/lib/roadfx.mjs; audioroad.ts reads them)
+  roadfx?: unknown;
+  // ?crashlayers (tools/lib/crashlayersfx.mjs): the object's layers' recordings by key
+  layers?: Record<string, string>;
   // the bits-falling candidates by key: the file and its grains [start s, length s]
   bits: Record<string, { file: string; grains: number[][] }>;
 }
@@ -81,6 +85,52 @@ export function bufferOfWav(ctx: BaseAudioContext, bytes: ArrayBuffer): AudioBuf
   return buffer;
 }
 
+// THE BYTE CACHE: every sound file is fetched once. Fetching needs no gesture (only playing does),
+// so the menu race's files are fetched as the page loads (audioprefetch.ts) and kept here as bytes;
+// the first tap makes the context and decodes them from here, not from the network.
+const BYTES = new Map<string, Promise<ArrayBuffer>>();
+// bytes fetched ahead of any use (prefetchSound), for the tools
+let prefetchedBytes = 0;
+
+/**
+ * The bytes of a url, fetched once (a failed fetch is forgotten, so a later ask tries again).
+ * @param url the file
+ * @param ahead true for a fetch ahead of its use: low priority, counted in prefetchedByteCount
+ * @returns the bytes (shared: do not change them; parseWav only reads)
+ */
+export function fetchBytes(url: string, ahead = false): Promise<ArrayBuffer> {
+  let held = BYTES.get(url);
+  if (!held) {
+    const init = ahead ? { priority: 'low' } as Parameters<typeof fetch>[1] : undefined;
+    held = fetch(url, init).then((res) => {
+      if (!res.ok) throw new Error('fetch ' + url + ' ' + res.status);
+      return res.arrayBuffer();
+    }).then((bytes) => {
+      if (ahead) prefetchedBytes += bytes.byteLength;
+      return bytes;
+    });
+    held.catch(() => { BYTES.delete(url); });
+    BYTES.set(url, held);
+  }
+  return held;
+}
+
+/**
+ * Fetches baked sound files ahead of the first tap (no decoding: there is no context yet).
+ * @param base where assets/sound/ is (a url prefix)
+ * @param rels the files under base, in the order they are wanted
+ * @returns when they are all in (never rejects)
+ */
+export async function prefetchSound(base: string, rels: string[]): Promise<void> {
+  await Promise.all(rels.map((rel) => fetchBytes(base + rel, true).catch(() => undefined)));
+}
+
+/**
+ * How many bytes were fetched ahead of use (the tools).
+ * @returns bytes
+ */
+export const prefetchedByteCount = (): number => prefetchedBytes;
+
 /**
  * Fetches and decodes one baked sound file.
  * @param ctx the context
@@ -90,16 +140,27 @@ export function bufferOfWav(ctx: BaseAudioContext, bytes: ArrayBuffer): AudioBuf
  */
 export async function grabSound(ctx: BaseAudioContext, base: string, rel: string):
   Promise<AudioBuffer> {
-  return bufferOfWav(ctx, await (await fetch(base + rel)).arrayBuffer());
+  return bufferOfWav(ctx, await fetchBytes(base + rel));
 }
 
+// the manifest, fetched once per base (the same file whoever asks)
+const MANIFESTS = new Map<string, Promise<SoundManifest>>();
+
 /**
- * Fetches the manifest of the baked sounds.
+ * Fetches the manifest of the baked sounds (once).
  * @param base where assets/sound/ is (a url prefix)
+ * @param ahead true when it is fetched ahead of its use (audioprefetch.ts)
  * @returns the manifest
  */
-export async function fetchManifest(base: string): Promise<SoundManifest> {
-  return await (await fetch(base + 'manifest.json')).json() as SoundManifest;
+export function fetchManifest(base: string, ahead = false): Promise<SoundManifest> {
+  let held = MANIFESTS.get(base);
+  if (!held) {
+    held = fetchBytes(base + 'manifest.json', ahead)
+      .then((bytes) => JSON.parse(new TextDecoder().decode(bytes)) as SoundManifest);
+    held.catch(() => { MANIFESTS.delete(base); });
+    MANIFESTS.set(base, held);
+  }
+  return held;
 }
 
 /**

@@ -1,5 +1,7 @@
 import { hitIsMetal, takeHitFactor } from './physics/punctures.ts';
-import { noteCrash, noteScrape } from './crashqueue.ts';
+import { noteCrash, noteLayer, noteScrape } from './crashqueue.ts';
+import { LAYER_TO } from './crashmaterials.ts';
+
 import type { CarWreck, Streamer } from './vehicle.ts';
 import type { RenderCar } from './render/types.ts';
 import {
@@ -25,6 +27,8 @@ import { CORNER_OF_WHEEL } from './world/wheels.ts';
 import { railGive } from './world/armcodent.ts';
 import { ripWheel, rollRipWheels, takeWheelHit, wheelShares, type WheelHit }
   from './physics/openwheel.ts';
+// the roll's crunch: a body hit's size as a crash's m/s is this base plus this per rad/s of spin
+const ROLL_SIZE_BASE = 3, ROLL_SIZE_PER_W = 1.2;
 // damage.ts — CAR DAMAGE. Bookkeeping on the sim step; vehicle.ts reads only
 // car.wreck (multipliers, no-op by default — CLAUDE.md §2 rule 6), render.ts draws the crush /
 // dents / chips / loose wheels, hud.ts the tyre diagram, the results the repair bill.
@@ -482,6 +486,7 @@ export function hitRoll(car: DamageCar, kind: string, side: number, weight: numb
   car.dmgBill = (car.dmgBill || 0) + amt * REPAIR_PER * (kind === 'wheels' ? 0.5 : 1.5);
   car.dmgHits = (car.dmgHits || 0) + 1;
   pushEvent(car, { c: kind === 'side' ? corners[0] : 0, amt: amt * 1.5 });
+  noteRollCrunch(car, kind, weight);
   // metal meeting hard ground may break it (world/metalscrape.ts); the sump may crack
   gougeImpact(car as DamageCar & ScrapeCar);
   // (a roll is a hectic crash - the face that hit sheds the bits it carries)
@@ -494,6 +499,17 @@ export function hitRoll(car: DamageCar, kind: string, side: number, weight: numb
     rollOil(car);
   }
   derive(hurt);
+}
+/**
+ * The body meeting the ground crunches: its roof or a side, not a tip or the wheels.
+ * @param car the car
+ * @param kind what met the ground: roof, side or wheels
+ * @param weight the spin it did so at, rad/s
+ */
+function noteRollCrunch(car: DamageCar, kind: string, weight: number): void {
+  if (kind !== 'roof' && kind !== 'side') return;
+  noteLayer({ at: car as unknown as { x: number; y: number }, material: 'roll',
+    size: Math.min(LAYER_TO, ROLL_SIZE_BASE + ROLL_SIZE_PER_W * weight) });
 }
 /**
  * A tyre that burst this step (physics/tyrewear.ts: heat or wear; cones: debris) becomes a puncture

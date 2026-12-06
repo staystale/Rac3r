@@ -1,4 +1,4 @@
-// game/sirens.ts - WHICH POLICE CARS SOUND THEIR SIREN (?siren=1), the game's side of the siren
+// game/sirens.ts - WHICH POLICE CARS SOUND THEIR SIREN, the game's side of the siren
 // (audiosiren.ts the sound): a police car chasing - its light bar flashing (ai/trafficPolice.ts
 // sets car.blues, render/lightbar.ts draws it) - sounds; a cruising, waiting or angry one does
 // not. The nearest SIREN_VOICES of them, heard from your car; each voice keeps its car while that
@@ -93,7 +93,7 @@ function assignVoices(you: SirenCar, count: number) {
 }
 
 /**
- * One frame of the police sirens (?siren=1): which chasers sound, where, into the sound engine.
+ * One frame of the police sirens: which chasers sound, where, into the sound engine.
  */
 export function stepSirens() {
   const count = isSirenQuiet() ? 0 : findNearestChasers(game.car);

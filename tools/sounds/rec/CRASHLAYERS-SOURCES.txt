@@ -1,0 +1,22 @@
+Real recordings for the crash layers (?crashlayers): the object's impact sound by material, glass, the rollover crunch and wood.
+The freesound site's public preview mp3s, downloaded 2026-12-06 (no account). Cut/levelled WAVs: layer-*.wav (the baked ones; keys in
+tools/lib/crashlayersfx.mjs). The rail layer is cut from our own scrape recording (tools/railcuts.mjs). Credits: CREDITS.md.
+
+cl-wood-1258.mp3  hit_on_wood2.wav - Anton (freesound.org)  CC BY 4.0
+                  https://freesound.org/people/Anton/sounds/1258/
+cl-woodsmash-31625.mp3  heavy_crate_smash.wav - Srehpog (freesound.org)  CC BY 3.0
+                  https://freesound.org/people/Srehpog/sounds/31625/
+cl-pole-178594.mp3  Hitting a lamp post - jorickhoofd (freesound.org)  CC BY 4.0
+                  https://freesound.org/people/jorickhoofd/sounds/178594/
+cl-pole-336000.mp3  Metal Pole Hit - Ev-Dawg (freesound.org)  CC0 1.0
+                  https://freesound.org/people/Ev-Dawg/sounds/336000/
+cl-woodsmash-500902.mp3  Wood Crate Destory 1 - Bertsz (freesound.org)  CC0 1.0
+                  https://freesound.org/people/Bertsz/sounds/500902/
+cl-wood-501302.mp3  Cracking wood - JappeHallunken (freesound.org)  CC0 1.0
+                  https://freesound.org/people/JappeHallunken/sounds/501302/
+cl-roll-675260.mp3  S30-07 Jeep pushed over incline; rolling crash.wav - craigsmith (freesound.org)  CC0 1.0
+                  https://freesound.org/people/craigsmith/sounds/675260/
+cl-carcrunch-810174.mp3  car crash - mokasza (freesound.org)  CC BY 4.0
+                  https://freesound.org/people/mokasza/sounds/810174/
+cl-glass-871751.mp3  Glass Shattering on Impact | Breaking Glass Sound Effect - masterchief121 (freesound.org)  CC BY 4.0
+                  https://freesound.org/people/masterchief121/sounds/871751/

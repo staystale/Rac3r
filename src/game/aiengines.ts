@@ -1,4 +1,4 @@
-// game/aiengines.ts - WHICH OTHER CARS ARE HEARD (?aiengines), the game's side of
+// game/aiengines.ts - WHICH OTHER CARS ARE HEARD, the game's side of
 // audioaiengines.ts: every AI racer and every highway traffic car (police, trucks, the bus ...)
 // within the engines' reach of your car, with what each voice reads - its rpm, gear and
 // throttle as the sim has them (a driven car), or marked carried (a kinematic traffic car: its

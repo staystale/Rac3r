@@ -6,12 +6,20 @@ import { readFileSync } from 'node:fs';
 import { BIG_HIT_CHANCE } from '../src/physics/punctures.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_SCRAPE, SCRAPE_HARD_KINDS, SCRAPE_SOFT_KINDS, PART_KINDS,
   PART_TIERS, NON_PART_KINDS, CRASH_BITS } from '../src/crashtable.ts';
-import { DEBRIS } from '../src/cones/coneConsts.ts';
+import { DEBRIS, OBJ_REST } from '../src/cones/coneConsts.ts';
+import { CRASH_MATERIAL, CRASH_LOOSE_KINDS, CRASH_SMASH_AT, MATERIAL_LAYER, LAYER_TRIM }
+  from '../src/crashmaterials.ts';
 
 const types = readFileSync(new URL('../src/world/types.ts', import.meta.url), 'utf8');
 const barrierKinds = [...(/export type BarrierKind = ([^;]*);/.exec(types)?.[1] ?? '')
   .matchAll(/'([a-z]+)'/g)].map((match) => match[1]);
-const universe = new Set([...Object.keys(BIG_HIT_CHANCE), ...barrierKinds, 'lamp']);
+// (the solids and props noteHit sees that no table lists: world/barriers.ts solidsFromProps, the marshal hut,
+// the street and flood lamps, parked cars, planes, hangars, bridges, tunnels; the debris a fence or a
+// bone sheds; and every loose object of cones/)
+const EXTRA_KINDS = ['marshal', 'streetlight', 'floodlight', 'parkedcar', 'plane', 'hangar', 'garagerow',
+  'slat', 'bridge', 'tunnel', 'pulp', 'bones'];
+const universe = new Set([...Object.keys(BIG_HIT_CHANCE), ...barrierKinds, 'lamp', ...EXTRA_KINDS,
+  ...Object.keys(DEBRIS), ...Object.keys(OBJ_REST)]);
 const manifest = JSON.parse(readFileSync(new URL('../assets/sound/manifest.json',
   import.meta.url), 'utf8'));
 let bad = 0;
@@ -43,6 +51,25 @@ for (const [name, tier] of Object.entries(PART_TIERS)) {
   if (Math.max(...tier.gain) > mediumLow) fail('part tier ' + name + ' is louder than the medium tier');
 }
 if (!manifest.bits?.[CRASH_BITS.key]?.grains?.length) fail('no baked bits grains for key ' + CRASH_BITS.key);
+// THE OBJECT'S LAYER (?crashlayers, crashmaterials.ts): every kind has a material or 'none', every material a layer,
+// every layer key a baked file, and every kind of a hard / soft scrape class
+for (const kind of universe) {
+  if (!(kind in CRASH_MATERIAL)) fail('kind with no material (crashmaterials.ts): ' + kind);
+}
+for (const [kind, material] of Object.entries(CRASH_MATERIAL)) {
+  if (material !== 'none' && !MATERIAL_LAYER[material]) fail('kind ' + kind + ' has an unknown material ' + material);
+  if (!universe.has(kind)) fail('material for a kind nothing hits: ' + kind);
+}
+for (const kind of Object.keys(CRASH_SMASH_AT)) if (!(kind in CRASH_MATERIAL)) fail('smash kind not a kind: ' + kind);
+for (const kind of CRASH_LOOSE_KINDS) if (!(kind in CRASH_MATERIAL)) fail('loose kind with no material: ' + kind);
+for (const [material, layer] of Object.entries(MATERIAL_LAYER)) {
+  for (const key of layer.keys) {
+    if (!manifest.layers?.[key]) fail('material ' + material + ' names a layer key that is not baked: ' + key);
+  }
+}
+for (const key of Object.keys(LAYER_TRIM)) if (!manifest.layers?.[key]) fail('trim for an unbaked key ' + key);
+const silent = Object.entries(MATERIAL_LAYER).filter(([, layer]) => !layer.keys.length).map(([name]) => name);
+console.log('layers: ' + Object.keys(MATERIAL_LAYER).length + ' materials, silent (no pick yet): ' + silent.join(', '));
 console.log(`crash data: ${universe.size} kinds (${SCRAPE_HARD_KINDS.length} hard), `
   + `${CRASH_TIERS.length} tiers, ${Object.keys(manifest.crash ?? {}).length} files`);
 console.log(bad ? bad + ' FAILED' : 'all ok');

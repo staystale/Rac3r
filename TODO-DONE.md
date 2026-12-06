@@ -17,6 +17,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-06, CRASH LAYERS BY MATERIAL (owner: "ok" on the in-game demo; ?crashlayers deleted, the default)
+
+- [x] A hit also plays the OBJECT's sound by its material (src/crashmaterials.ts, coverage-checked): Armco = a slice of our scrape recording (rail-a), another car = car-2, tree = wood-2, lampposts = pole-2 / pole-4 at random, wooden fence knock = wood-2 / wood-4, pallets and crates = smash-3 / smash-1 (+2.1 dB), marshal hut and a broken wooden fence = smash-3, glass = glass-2 on a window breaking, rollover = roll-1 when the roof or a side meets the ground; walls (concrete) and plastic silent. Loose objects sound from their own hit by closing speed. Layers ~5.5 dB under the crash, hard start, 0.08 s fade. PASSED 12-06.
+
 ## PASSED 12-06, TYRE AND LIQUID SOUNDS (owner: "N yes"; ?tyreliquid deleted, the default)
 
 - [x] TYRE AND LIQUID SOUNDS - BUILT 12-06 as ?tyreliquid (owner picks by ear from worker I's demos): BLOW-OUT (a burst, flat in 0.5 s) = puncture-1's start + slowleak-2 as the deflation, one 0.6 s file; PUNCTURE (a hit's fast leak) = the bead-seater air blast + its short hiss (1.6 s); SLOW PUNCTURE = that blast alone (0.5 s) at half level, then slowleak-1 as a quiet loop while tyreLeak > 0 and the tyre has air, fading as it empties; OIL SPILL (crash or roll, when a patch lands) = splash-2 120 ms after the hit; RADIATOR BURST (water shows) = steam-2, then the trickle-3 loop as the water leak while engLeak and water remain, by leak rate; OIL LEAK (oilLeak with oil left) = the same trickle at 0.6 of the water's (owner 12-06: "quiet version of a normal leak"); water and oil together: one voice, the louder. Own car CAR group, others WORLD by crashNearness (audiocrash.ts). Caps: 3 one-shots, 2 leak loops. src/audioliquid.ts, game/liquidsounds.ts, liquidqueue.ts, tools/lib/tyreliquidfx.mjs. Levels untuned: the owner judges by ear. PASSED 12-06 on the in-game demo tyreliquid-ingame; the switch is gone.

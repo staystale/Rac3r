@@ -1,7 +1,9 @@
 // game/liquidsounds.ts - THE GAME'S SIDE OF THE TYRE AND LIQUID SOUNDS: takes the
-// moments the sim noted this frame (liquidqueue.ts) and reads the leaks running on your car and
-// the AI cars, and hands them to the sound (audioliquid.ts). Silent on the menu, at pause, behind
-// the loading screen and in a walkthrough. Read only: nothing here changes the sim.
+// moments the sim noted this frame (liquidqueue.ts) and reads the leaks running on your car, and
+// hands them to the sound (audioliquid.ts). Every tyre and liquid sound is YOURS only: other
+// cars' bursts, punctures, leaks, oil spills and radiator bursts are never heard.
+// Silent on the menu, at pause, behind the loading screen and in a walkthrough. Read only:
+// nothing here changes the sim.
 //  - a SLOW tyre leak (tyreLeak under the burst's 1 a second) plays while the tyre has air, by
 //    how much is left; a burst or a puncture plays its one-shot instead;
 //  - a WATER leak (engLeak with water left) and an OIL leak (oilLeak with oil left) play the same
@@ -15,8 +17,6 @@ import { isSirenQuiet } from './sirens.ts';
 // the leak rates that scale the loops: the radiator's and sump's fastest (physics/engineheat.ts
 // MAX_LEAK, 1 / 30 s), a tyre's slow leaks never reach the burst's 1 a second
 const FASTEST_ENGINE_LEAK = 1 / 30, SLOW_TYRE_LEAK_MAX = 1;
-// m: cars farther than this are not looked at for leaks (far past where a leak is heard)
-const LEAK_LOOK_M = 400;
 
 const EVENTS: LiquidEvent[] = [];
 const LEAKS: LeakEvent[] = [];
@@ -95,16 +95,11 @@ export function stepLiquidSounds(): void {
   if (!isSirenQuiet()) {
     const you = game.car;
     for (const note of notes) {
-      EVENTS.push({ kind: note.kind, isOwn: note.car === you,
+      if (note.car !== you) continue;
+      EVENTS.push({ kind: note.kind, isOwn: true,
         distanceM: Math.hypot(note.x - you.x, note.y - you.y) });
     }
     addLeaks(you as LeakyCar, true, 0, LEAKS);
-    for (const entry of game.ai) {
-      const car = entry.car as LeakyCar;
-      const distanceM = Math.hypot(car.x - you.x, car.y - you.y);
-      if (distanceM < LEAK_LOOK_M) addLeaks(car, false, distanceM, LEAKS);
-    }
-    LEAKS.sort((one, two) => one.distanceM - two.distanceM);
   }
   shared.audio.liquids(EVENTS, LEAKS, frameS);
 }
