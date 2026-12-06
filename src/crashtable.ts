@@ -12,10 +12,14 @@ export interface CrashTier {
 // light, medium and heavy hits (the owner's picks, option A of each: crash-light-A, -medium-A,
 // -heavy-A). The heavy file is mixed 9 dB quieter than the light one, so its gain is above 1
 // (peaks stay under -2 dBFS: light 0.9 x -1.8, medium 1.0 x -2.7, heavy 2.2 x -9.3 dB)
+// LEVEL TRIMS (sound polish pass, owner 12-06): the tiers now step up by size. Measured offline
+// (K-weighted, own car, wall, against the i4 engine at cruise): light -1.3 dB, medium -1.6, heavy
+// -3.4 before (the heavy was the quietest); light -2.8, medium -1.6, heavy -0.4 after
+const LIGHT_TRIM = 10 ** (-1.5 / 20), HEAVY_TRIM = 10 ** (3 / 20);
 export const CRASH_TIERS: CrashTier[] = [
-  { name: 'light', from: 1.5, to: 5, key: 'light', gain: [0.5, 0.9] },
+  { name: 'light', from: 1.5, to: 5, key: 'light', gain: [0.5 * LIGHT_TRIM, 0.9 * LIGHT_TRIM] },
   { name: 'medium', from: 5, to: 10, key: 'medium', gain: [0.7, 1.0] },
-  { name: 'heavy', from: 10, to: 16, key: 'heavy', gain: [1.2, 2.2] },
+  { name: 'heavy', from: 10, to: 16, key: 'heavy', gain: [1.2 * HEAVY_TRIM, 2.2 * HEAVY_TRIM] },
 ];
 
 // THE TYRE THUD: a car hitting a loose tyre or a tyre stack (a tyre wall is a field of them), or
@@ -100,7 +104,9 @@ export const CRASH_PARTS = {
   cooldownS: 0.3,
   // the part scrape: sliding from this speed (m/s), at this share of a car's scrape at the same
   // speed, from at most this many voices (the car scrapes have their own)
-  slideFrom: 3, slideK: 0.3, slideVoices: 2,
+  // (slideK: 0.3 x 2 = +6 dB, sound polish pass: a bumper pushed along measured -22.2 dB against
+  // the i4 at cruise, a wall scrape -5.7)
+  slideFrom: 3, slideK: 0.6, slideVoices: 2,
   // part sounds at most perSecond a second on average (a pile-up of parts is not a drum roll),
   // in bursts of at most burst; when there are more, a part coming off or hitting something goes
   // before one driven over, then the nearest

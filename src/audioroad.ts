@@ -87,7 +87,9 @@ const LOOP_SLIDE_BOOST = 0.8;
 // the bump thump: the old voice's 0.35 m/s vertical speed starts it; level 0.2 there, rising
 // 0.35 a m/s to 1; the same axle again no sooner than this, s (rough ground rattles on)
 const BUMP_FROM_MS = 0.35, BUMP_BASE = 0.2, BUMP_SLOPE = 0.35, BUMP_REFRACT_S = 0.2;
-const BUMP_MIN_SPEED_MS = 2.0, BUMP_GAIN = 0.9;
+// (BUMP_GAIN 0.9 x 0.56 = -5 dB, sound polish pass: the kerb's thumps measured +4.4 dB against
+// the i4 at cruise, the loudest road sound by 9 dB; now -0.3)
+const BUMP_MIN_SPEED_MS = 2.0, BUMP_GAIN = 0.5;
 
 /**
  * The loaded files, in GROUPS that arrive in this order and each play as soon as it is in (the
@@ -519,7 +521,9 @@ export function roadDebug(): RoadDebug | null {
 
 // RAIN (owner 12-06): WEATHER.rain 0..1 (0.45 a rain, 1 a heavy rain; world/weather.ts) crossfades
 // the light and the heavy loop equal-power; the level rises over the light rain's range
-const RAIN_LIGHT_AT = 0.45, RAIN_GAIN = 0.7;
+// (RAIN_GAIN 0.7 x 0.63 = -4 dB, sound polish pass: light rain measured -4.6 dB and heavy -2.5 dB
+// against the i4 at cruise, over the gravel loop; now -8.7 and -6.6)
+const RAIN_LIGHT_AT = 0.45, RAIN_GAIN = 0.44;
 // the glide of the rain's level: s (90% in 2.3 x this); quicker for the first RAIN_FIRST_S after
 // the loops start, so a level that begins wet has its rain at once (owner 12-06)
 const RAIN_GLIDE_S = 0.3, RAIN_FIRST_GLIDE_S = 0.12, RAIN_FIRST_S = 1.5;
