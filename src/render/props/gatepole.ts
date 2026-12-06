@@ -1,6 +1,6 @@
-// render/props/gatepole.ts - A DAKAR GATE'S POLE (?dakar, dakar.ts, owner 12-06 v2: "which direction
-// to go" - gates readable from far): a tall pole seen from above is a long shadow and a big
-// striped banner, three times the size of the small flags between. `s` scales it.
+// render/props/gatepole.ts - A DAKAR GATE'S POLE (?dakar, dakar.ts: gates must read from far): a
+// tall pole seen from above is a long shadow and a big striped banner, much bigger than the small
+// flags between. `s` scales it.
 import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 

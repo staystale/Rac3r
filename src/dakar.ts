@@ -33,6 +33,9 @@ const LENGTH_MIN_M = 5200, LENGTH_SPAN_M = 1600;
 const GATE_EVERY_M = 400, GATE_HALF_M = 36, MISS_PENALTY_S = 60;
 /** m: half the width of a gate's red door (the poles that stand where the route runs). */
 const DOOR_HALF_M = 9;
+// the props that may stand on the route's own line (the gates')
+const NEAR_ROUTE_KINDS = new Set(['flag', 'gatepole']);
+type POLES = [number, number, string][];
 /** m between the flags along a gate's line. */
 const FLAG_EVERY_M = 6;
 /** rad: the heading may wander this far from the stage's bearing; the farthest it is let go. */
@@ -94,7 +97,7 @@ function layGates(build: Build): DakarGate[] {
     gates.push({ x: mid.x, y: mid.y, heading: mid.h, dist, half: GATE_HALF_M });
     // (the tall poles: the two ends in orange, the door - where the route runs - in red)
     for (const [off, scale, col] of [[-GATE_HALF_M, 2.4, '#e0701c'], [GATE_HALF_M, 2.4, '#e0701c'],
-      [-DOOR_HALF_M, 1.9, '#c8302c'], [DOOR_HALF_M, 1.9, '#c8302c']] as [number, number, string][]) {
+      [-DOOR_HALF_M, 1.9, '#c8302c'], [DOOR_HALF_M, 1.9, '#c8302c']] as POLES) {
       const pole = beside(route, dist, off);
       taken.put(pole.x, pole.y, 3);
       props.push({ kind: 'gatepole', x: pole.x, y: pole.y, rot: pole.h + Math.PI / 2, s: scale,
@@ -332,7 +335,8 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
   const line = (x: number, y: number, rot: number) => ({ kind: 'chequered', x, y, len: 1.6,
     wid: GATE_HALF_M * 2, rot });
   const pose = onTrack(sub, sub.totalDist - 6, 0, {}), props = build.props.filter((prop) => {
-    return querySubtrack(sub, prop.x, prop.y).dist > ROUTE_W / 2 + (prop.kind === 'flag' || prop.kind === 'gatepole' ? 0 : 4);
+    const gap = ROUTE_W / 2 + (NEAR_ROUTE_KINDS.has(prop.kind) ? 0 : 4);
+    return querySubtrack(sub, prop.x, prop.y).dist > gap;
   });
   return {
     id, name, base: SURFACES.dirt, subtrack: sub, bounds, hour,

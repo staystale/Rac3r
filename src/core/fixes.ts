@@ -93,4 +93,7 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
+  // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
+  // toward the next gate
+  dakarhint: atLoad('dakarhint'),
 };

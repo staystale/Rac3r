@@ -5,8 +5,8 @@
 // hill-shading draws), Level.patches (a spot of another ground look), Level.covers (water) and
 // props - no second terrain system. Seeded: the stage's stream, so a stage is the same every time
 // and the three differ. NOTHING IS INVISIBLE AND UNAVOIDABLE: every feature is off the route's
-// line except the wadis (shallow and wide), the hidden pits are a metre-deep ring shaded by the
-// hill-shading and ringed by darker gravel, the drops are marked by two boulders at their lip.
+// line except the wadis (shallow and wide), the hidden pits are shallow hollows shown only by the
+// hill-shading's darker far wall, the drops are marked by two boulders at their lip.
 import { beside } from './dakarlib.ts';
 import type { Build } from './dakarlib.ts';
 import { SURFACES } from './world/surfaces.ts';
@@ -130,7 +130,7 @@ function layBowls(build: Build): void {
 
 /**
  * Hidden pits: small, shallow hollows beside the route. The hill-shading darkens one's far wall,
- * and a ring of dark gravel round it shows from a few metres: subtle, never invisible.
+ * a patch of darker ground was tried and read as an obvious hole: subtle, never invisible.
  * @param build the stage so far
  */
 function layPits(build: Build): void {
@@ -139,7 +139,6 @@ function layPits(build: Build): void {
     const radius = 3.6 + rand() * 3, spot = findSpot(build, radius + 2, 10 + radius, 55);
     if (!spot) continue;
     bumps.push({ kind: 'dip', x: spot.x, y: spot.y, r: radius, d: 0.45 + rand() * 0.35 });
-    patch(build, spot, [radius * 2.7, radius * 2.7], { surface: SURFACES.gravel });
   }
 }
 
@@ -154,16 +153,16 @@ function layWadis(build: Build): void {
     const spot = findSpot(build, 20, 0, 0, true);
     if (!spot) continue;
     const across = spot.h + Math.PI / 2 + (rand() - 0.5) * 0.7, half = 70;
-    for (let at = -half; at <= half; at += 8) {
-      bumps.push({ kind: 'dip', x: spot.x + Math.cos(across) * at, y: spot.y + Math.sin(across)
-        * at, r: 9, d: 0.38 });
+    for (let along = -half; along <= half; along += 8) {
+      bumps.push({ kind: 'dip', x: spot.x + Math.cos(across) * along, y: spot.y + Math.sin(across)
+        * along, r: 9, d: 0.38 });
     }
     patch(build, spot, [half * 2.1, 16], { surface: SURFACES.dirt, art: 'sand' }, across);
     landmarks.push({ kind: 'wadi', x: spot.x, y: spot.y, size: half * 2, rot: across });
     for (let stone = 0; stone < 6; stone++) {
-      const at = (rand() - 0.5) * half * 1.6, drift = (rand() - 0.5) * 10;
-      props.push({ kind: 'rock', x: spot.x + Math.cos(across) * at + Math.cos(spot.h) * drift,
-        y: spot.y + Math.sin(across) * at + Math.sin(spot.h) * drift, s: 0.8 + rand() * 0.8,
+      const along = (rand() - 0.5) * half * 1.6, drift = (rand() - 0.5) * 10;
+      props.push({ kind: 'rock', x: spot.x + Math.cos(across) * along + Math.cos(spot.h) * drift,
+        y: spot.y + Math.sin(across) * along + Math.sin(spot.h) * drift, s: 0.8 + rand() * 0.8,
         pal: 'red', seed: 300 + stone } as never);
     }
   }
@@ -171,8 +170,9 @@ function layWadis(build: Build): void {
     const spot = findSpot(build, 45, 40, 130);
     if (!spot) continue;
     const angle = rand() * Math.PI;
-    for (let at = -28; at <= 28; at += 4) {
-      bumps.push({ kind: 'dip', x: spot.x + Math.cos(angle) * at, y: spot.y + Math.sin(angle) * at,
+    for (let along = -28; along <= 28; along += 4) {
+      bumps.push({ kind: 'dip', x: spot.x + Math.cos(angle) * along,
+        y: spot.y + Math.sin(angle) * along,
         r: 5, d: 0.5 });
     }
     patch(build, spot, [72, 10], { surface: SURFACES.gravel }, angle);

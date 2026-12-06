@@ -88,9 +88,9 @@ function ring(ctx: CanvasRenderingContext2D, x: number, y: number, radius: numbe
 /** A dotted line through a middle, along an angle (a wadi, a ridge). */
 function stroke(ctx: CanvasRenderingContext2D, x: number, y: number, span: number, angle: number,
   colour: string, wave: number): void {
-  for (let at = -span / 2; at <= span / 2; at += 1.5) {
-    dot(ctx, x + Math.cos(angle) * at - Math.sin(angle) * Math.sin(at * 0.7) * wave,
-      y + Math.sin(angle) * at + Math.cos(angle) * Math.sin(at * 0.7) * wave, colour);
+  for (let along = -span / 2; along <= span / 2; along += 1.5) {
+    dot(ctx, x + Math.cos(angle) * along - Math.sin(angle) * Math.sin(along * 0.7) * wave,
+      y + Math.sin(angle) * along + Math.cos(angle) * Math.sin(along * 0.7) * wave, colour);
   }
 }
 
@@ -149,7 +149,9 @@ function drawMark(ctx: CanvasRenderingContext2D, mark: DakarLandmark, x: number,
     return;
   }
   // (twice the size, a dark edge to the paper: bolder glyphs, owner 12-06 v2)
-  for (const [dx, dy, colour] of ICONS[mark.kind] || []) dot(ctx, x + dx * 2, y + dy * 2, colour, 2);
+  for (const [dx, dy, colour] of ICONS[mark.kind] || []) {
+    dot(ctx, x + dx * 2, y + dy * 2, colour, 2);
+  }
   if (mark.label) {
     ctx.font = 'bold 7px monospace';
     ctx.textAlign = 'center';
@@ -209,13 +211,13 @@ function mapFit(marks: DakarLandmark[]): MapFit {
 export function drawYou(ctx: CanvasRenderingContext2D, stage: DakarStage, nowMs: number): void {
   if (!stage.landmarks.length) return;
   const fit = mapFit(stage.landmarks), car = game.car;
-  const px = Math.max(5, Math.min(MAP_W - 5, fit.left + (car.x - fit.west) * fit.scale));
-  const py = Math.max(5, Math.min(MAP_H - 5, fit.top + (car.y - fit.north) * fit.scale));
+  const youX = Math.max(5, Math.min(MAP_W - 5, fit.left + (car.x - fit.west) * fit.scale));
+  const youY = Math.max(5, Math.min(MAP_H - 5, fit.top + (car.y - fit.north) * fit.scale));
   const pulse = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(nowMs / 240));
   ctx.globalAlpha = pulse;
   const dirX = Math.cos(car.heading), dirY = Math.sin(car.heading);
   for (let step = -1; step <= 3; step++) {
-    dot(ctx, px + dirX * step, py + dirY * step, RED, 2 - (step < 0 ? 1 : 0));
+    dot(ctx, youX + dirX * step, youY + dirY * step, RED, 2 - (step < 0 ? 1 : 0));
   }
   ctx.globalAlpha = 1;
 }
