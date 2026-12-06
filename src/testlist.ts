@@ -15,8 +15,8 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'sounddist',
     added: '2026-12-06',
-    name: 'One distance law for the sounds: louder sounds travel further (siren, other cars' '
-      + 'crashes and scrapes, the crowd)',
+    name: 'One distance law for the sounds: louder sounds travel further (siren, crashes and '
+      + 'scrapes of other cars, the crowd)',
     where: 'Test link + &sounddist=1 (&crashsfx=1 &siren=1 &crowdwind=1 to hear each); a race '
       + 'with AI, or the highway with police',
     try: 'A heavy crash by another car carries far (a few hundred metres), a light tap only a '
@@ -28,7 +28,7 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'aiengines',
     added: '2026-12-06',
-    name: 'Other cars' engines: heard by distance, hard on the throttle, pitch changing as they '
+    name: 'Engines of other cars: heard by distance, hard on the throttle, pitch changing as they '
       + 'pass',
     where: 'Test link + &aiengines=1 (&sounddist=1 for the new distance law elsewhere); a race '
       + 'with AI on the grid, or the highway',
