@@ -19,7 +19,7 @@ export interface SoundManifest {
   turbo: Record<string, { file: string; hz: number; gain: number; rate0: number; span: number }>;
   // the police siren's loop (tools/lib/sirenloop.mjs) and its length, s
   siren: { file: string; loopS: number };
-  // ?crowdwind (tools/lib/crowdwindfx.mjs): the crowd's and the wind's loops
+  // the crowd and wind (tools/lib/crowdwindfx.mjs): the crowd's and the wind's loops
   crowdwind?: { crowd: string; wind: string };
   // the crash sounds by key (crashtable.ts): light, medium, heavy and the tyre barrier
   crash: Record<string, string>;
