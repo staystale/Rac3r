@@ -32,6 +32,8 @@ try {
   const which = process.env.SOUNDEMO || 'crash';
   const DEMOS = { crash: ['__crashDemo', 'crash-r6-ingame.wav'], tyre: ['__tyreDemo',
     'tyre-ingame.wav'], parts: ['__partsDemo', 'parts-ingame.wav'], bits: ['__bitsDemo', 'crash-bits.wav'],
+    // (SOUNDEMO=rim: the rim and axle sounds, ?rimdrag's voices; its list of what plays is printed)
+    rim: ['__rimDemo', 'rimwire-ingame.wav'],
     // (SOUNDEMO=layers: the crash layers by material, needs ?crashlayers=1 - added below)
     layers: ['__layersDemo', 'crashlayers-ingame.wav'] };
   const jobs = [[DEMOS[which][0], 'demo', 'demo', DEMOS[which][1]]];
@@ -46,5 +48,6 @@ try {
     console.log(name.padEnd(28), (statSync(dirs[0] + '/' + name).size / 1024).toFixed(0).padStart(5), 'KB',
       (samples.length / 22050).toFixed(1) + ' s', 'peak', (20 * Math.log10(peak)).toFixed(1), 'dBFS');
   }
+  if (which === 'rim') console.log((await page.evaluate(() => window.__rimList())).join('\n'));
   if (errs.length) console.log('PAGE ERRORS', errs.join(' | '));
 } finally { await browser.close(); srv.stop(); }

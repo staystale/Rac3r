@@ -25,6 +25,8 @@ export interface SoundManifest {
   tyreliquid?: Record<string, string>;
   // the crash sounds by key (crashtable.ts): light, medium, heavy and the tyre barrier
   crash: Record<string, string>;
+  // the rim and axle loops by voice (audiorim.ts): roll, slide, axle
+  rim: Record<string, string>;
   // the road sounds' files by kind (tools/lib/roadfx.mjs; audioroad.ts reads them)
   roadfx?: unknown;
   // ?crashlayers (tools/lib/crashlayersfx.mjs): the object's layers' recordings by key

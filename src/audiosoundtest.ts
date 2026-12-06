@@ -15,6 +15,7 @@ import { CRASH_BITS } from './crashtable.ts';
 import type { CrashEvent, PartCause, ScrapeEvent } from './audiocrash.ts';
 import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
+import { renderRimDemo, rimDemoList } from './audiorimdemo.ts';
 import { variantFor } from './enginefamily.ts';
 import type { FamilyId } from './enginefamily.ts';
 
@@ -545,4 +546,6 @@ export function mountSoundTest(): void {
   (window as unknown as { __tyreDemo: typeof renderTyreDemo }).__tyreDemo = renderTyreDemo;
   (window as unknown as { __partsDemo: typeof renderPartsDemo }).__partsDemo = renderPartsDemo;
   (window as unknown as { __bitsDemo: typeof renderBitsDemo }).__bitsDemo = renderBitsDemo;
+  (window as unknown as { __rimDemo: typeof renderRimDemo }).__rimDemo = renderRimDemo;
+  (window as unknown as { __rimList: typeof rimDemoList }).__rimList = rimDemoList;
 }

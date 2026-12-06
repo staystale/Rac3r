@@ -91,6 +91,10 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
+  // ?rimdrag (owner 12-06): your car's rim rolling, a rim locked or sliding and a torn-off wheel's
+  // stub axle or frame dragging make metal-on-ground sounds, full on hard ground, dull on soft,
+  // none on ice (audiorim.ts)
+  rimdrag: atLoad('rimdrag'),
   // ?snowedge (owner 12-06, the lighter band): snow over the road's edge band is lighter, so the
   // edge always reads (render/glfield.ts)
   snowedge: atLoad('snowedge'),
