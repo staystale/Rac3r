@@ -13,15 +13,25 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'soundmenu',
+    id: 'wheels',
     added: '2026-12-06',
-    name: 'One SOUND screen (master + MUTE, CAR, WORLD, MENU) from SETTINGS and the pause menu; '
-      + 'SETTINGS > CREDITS lists every recording',
-    where: 'Main menu > SETTINGS > SOUND and CREDITS; pause > SOUND (and SETTINGS)',
-    try: 'Change the volume or tap MUTE in the pause menu SOUND, then look at the main menu '
-      + 'SETTINGS > SOUND: the same values. The CREDITS list scrolls and reads clearly.',
-    wrong: 'Two sound screens that disagree, a button too small to hit, credits text cut off '
-      + 'or overlapping.',
+    name: 'Both sides of every car: the tyres stick out the same on the left and the right',
+    where: 'Any race, any car, zoomed in',
+    try: 'Look at your car and others from every angle: the tyres on the right of the car sit as '
+      + 'far out as those on its left.',
+    wrong: 'Tyres further out on one side, a wheel off its arm or shaft, a gap between them.',
+  },
+  {
+    id: 'crashparts',
+    added: '2026-12-06',
+    name: 'Crash sounds fade out; tyre walls thud; parts knock as they come off, hit and are '
+      + 'driven over, and scrape quietly as they slide',
+    where: 'Any race: a tyre wall, a hard crash that throws parts, then drive over them',
+    try: 'Hit a tyre wall at different speeds: a thud each time. Crash hard: the crash rings '
+      + 'out and fades. Parts that fly off knock, scrape quietly as they slide, and knock '
+      + 'softly when you drive over them.',
+    wrong: 'A silent tyre wall, a crash that cuts off, a machine-gun of knocks, parts loud '
+      + 'over the crash.',
   },
   {
     id: 'aiupgrades',
