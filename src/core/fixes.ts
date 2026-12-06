@@ -96,4 +96,9 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
+  // ?armsgone (owner 12-06: "anything that can snap off and is emitted should go down to the
+  // frame ... the frame rails can bend more in a big impact"): a torn corner draws only the
+  // suspension that was NOT thrown with its wheel (car.suspOff), top view and underside alike, and
+  // its frame rail bent by the tearing hit's size (car.tearSize); off = today's snapped stubs
+  armsgone: atLoad('armsgone'),
 };

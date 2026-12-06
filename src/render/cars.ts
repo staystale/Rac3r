@@ -16,7 +16,7 @@ import { drawRolledBody, prepareBody } from "./rollbody.ts";
 import { drawUnderSkin } from "./underskin.ts";
 import { cornerShift, drawExposedCorner, drawExposedStrut, isWingTorn, drawSubframe,
   drawSnappedCorner } from "./carcorners.ts";
-import { SUBFRAME_M } from "../world/debris.ts";
+import { SUBFRAME_M, SUSP_SHAFT, SUSP_WISHBONE } from "../world/debris.ts";
 import { drawHangingExhaust } from "./hanging.ts";
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
@@ -270,10 +270,11 @@ function drawWishbones(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axleX
  */
 function drawFixedArms(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axleX: number,
   side: number, halfWidth: number, look: ArmsLook = OPEN_ARMS,
-  hub: { x: number; y: number } = NO_PUSH, innerY?: number): void {
+  hub: { x: number; y: number } = NO_PUSH, innerY?: number, thrown = 0): void {
   // (the lighter edge first, every line's: the dark lines go over it)
-  if (look.edge) armLines(ctx, spec, { axleX, side, halfWidth, hub, innerY }, look, 3);
-  armLines(ctx, spec, { axleX, side, halfWidth, hub, innerY }, look, 1);
+  const wheel = { axleX, side, halfWidth, hub, innerY, thrown };
+  if (look.edge) armLines(ctx, spec, wheel, look, 3);
+  armLines(ctx, spec, wheel, look, 1);
 }
 
 /**
@@ -288,7 +289,7 @@ function drawFixedArms(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axleX
  */
 function armLines(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
   wheel: { axleX: number; side: number; halfWidth: number; hub: { x: number; y: number };
-    innerY?: number },
+    innerY?: number; thrown?: number },
   look: ArmsLook, sizePx: number): void {
   const { axleX, side, halfWidth, hub } = wheel, edge = sizePx > 1;
   const innerX = axleX * SPRITE_PPM, hubX = innerX + hub.x, hubY = side * halfWidth + hub.y;
@@ -299,7 +300,8 @@ function armLines(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
   const body = wheel.innerY ?? side * (front ? 2 : 3);
   // a DRIVE SHAFT to a driven wheel ("no drive shafts either"): straight across, its two joints
   const drive = spec.drive ?? 0;
-  if (front ? drive > 0 : drive < 1) {
+  const thrown = wheel.thrown ?? 0;
+  if ((front ? drive > 0 : drive < 1) && !(thrown & SUSP_SHAFT)) {
     ctx.fillStyle = edge ? look.edge! : look.shaft;
     // (as thick as the arms, two lines at the least)
     for (let line = 0; line < Math.max(2, look.widePx); line++)
@@ -310,12 +312,12 @@ function armLines(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
       ctx.fillRect(Math.round(hubX) - 1, Math.round(hubY - side * 3) - 1, 3, 2);
     }
   }
+  if (thrown & SUSP_WISHBONE) return;
   ctx.fillStyle = edge ? look.edge! : look.wishbone;
   for (const spread of [-0.2, 0.2]) for (let line = 0; line < look.widePx; line++) {
     const shift = line * Math.sign(spread);
     pixelLine(ctx, [innerX + spread * SPRITE_PPM + shift, body], [hubX + shift, hubY], sizePx);
   }
-
 }
 
 // no push: a wheel drawn at its place
@@ -394,8 +396,8 @@ function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: Rend
   if (!isBare(spec)) {
     const tyre = tyreBox(spec, wheel.axleX < 0);
     drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid },
-      (hub, innerY) => drawFixedArms(ctx, spec, wheel.axleX, wheel.side, wheel.halfWidth,
-        wellArms(spec), hub, innerY), WELL_ARMS.wishbone);
+      (hub, innerY, thrown) => drawFixedArms(ctx, spec, wheel.axleX, wheel.side,
+        wheel.halfWidth, wellArms(spec), hub, innerY, thrown), WELL_ARMS.wishbone);
     return;
   }
   // DAMAGE: wheel gone, a hub stub

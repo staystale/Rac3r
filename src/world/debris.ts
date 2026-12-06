@@ -67,6 +67,8 @@ export interface DebrisCar extends Pick<HangCar, 'exhaustHang' | 'bumperHang' | 
   glassOut?: number;     // a bit per damage corner whose window is gone (until a repair)
   // per corner, the suspension thrown with its wheel (SUSP_* bits; until a repair)
   suspOff?: number[];
+  // per corner, the size 0..1 of the hit that tore its wheel off (wheelBits; the frame rail's bend)
+  tearSize?: number[];
 }
 /** A loose part on the ground (a cones.ts object). */
 interface PartObject { part?: boolean; fade?: number; fading?: boolean }
@@ -393,7 +395,8 @@ export function dragPull(car: { suspOff?: number[] }, corner: number): number {
  * @param corner the wheel's corner
  * @param size the tearing hit's size, 0..1
  */
-export function wheelBits(car: Pick<DebrisCar, 'spec' | 'partSpawn' | 'suspOff'>, corner: number,
+export function wheelBits(car: Pick<DebrisCar, 'spec' | 'partSpawn' | 'suspOff' | 'tearSize'>,
+  corner: number,
   size = 0.5): void {
   const open = car.spec?.kind === 'track' || car.spec?.kind === 'grass';
   const spawn = (kind: string) => (car.partSpawn || (car.partSpawn = [])).push({ corner, kind });
@@ -401,6 +404,8 @@ export function wheelBits(car: Pick<DebrisCar, 'spec' | 'partSpawn' | 'suspOff'>
   // takes its trailing arm and its shock absorber, the wishbone's and strut's pictures)
   const towed = !!bitsOf(car.spec?.id || '').towed;
   if (towed && corner < 2) return;
+  // (recorded, never rolled: the frame rail's bend, render/carcorners.ts railBendRad)
+  (car.tearSize || (car.tearSize = [0, 0, 0, 0]))[corner] = size;
   // a DRIVEN wheel's drive shaft may come with it (owner 11-07: "can drive shafts also be an
   // object that can come out")
   const driven = !towed && isDrivenCorner(car.spec?.drive, corner);

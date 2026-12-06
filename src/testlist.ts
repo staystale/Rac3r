@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'armsgone',
+    added: '2026-12-06',
+    name: 'A torn-off wheel leaves only the suspension not thrown; the rail bends in a big tear',
+    where: 'Test link + &armsgone=1: crash a closed car hard into a wall until a wheel tears off '
+      + '(a closed road car, an SUV; look at the corner, and a roll to see the underside)',
+    try: 'A wheel torn off by a small hit: the rail and the snapped arms stay as before. A hard '
+      + 'hit that also throws the wishbone, the drive shaft, the track rod: those are not drawn '
+      + 'at all, only the frame rail (and what stayed); the harder the hit, the more the rail '
+      + 'bends (nothing under half strength, a visible kink at full).',
+    wrong: 'A thrown arm or shaft still drawn, the top view and the underside disagreeing, a rail '
+      + 'that bends on a small hit, a corner that changes shape every frame.',
+  },
+  {
     id: 'menusound',
     added: '2026-12-06',
     name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '

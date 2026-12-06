@@ -10,9 +10,8 @@ import { SPRITE_PPM } from "./shared.ts";
 import { shade } from "../render.ts";   // hoisted, only called at draw time (no cycle)
 import { tyreBox } from "./cars.ts";
 import type { RenderCarSpec } from "./types.ts";
-import { ROD_STUB_SHARE, SUBFRAME, SUBFRAME_HALF_M, SUBFRAME_PX } from "./carcorners.ts";
-import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_SHAFT, SUSP_STRUT,
-  SUSP_WISHBONE } from "../world/debris.ts";
+import { underCorner } from "./carunder.ts";
+import type { UnderPlace, UnderState } from "./carunder.ts";
 
 /** A wing of an open car: from / to share of the length (tail 0, nose 1), low / high m, span. */
 type Wing = [number, number, number, number, number];
@@ -647,66 +646,6 @@ function sideWheels(spec: RenderCarSpec, rect: (x: number, y: number, wide: numb
   }
 }
 
-// the arms seen from below: light steel (on the dark floor), each line 1 px; a strut gone leaves
-// its tower's hole in the floor
-const UNDER_ARM = '#8a8f98', STRUT_HOLE = '#0e0f12';
-
-/** A car's corners as the underside reads them: its wheels gone, what each took (SUSP_* bits). */
-export interface UnderState { wheelOff?: boolean[]; suspOff?: number[] }
-/** Where the underside's corners sit, px: the axles along, the middle, the track, the width. */
-interface UnderPlace { frontAxle: number; rearAxle: number; mid: number; track: number;
-  widthPx: number }
-
-/**
- * Paints a line of 1 px squares (sizePx wide).
- * @param rect the picture's block painter
- * @param from [x, y] px
- * @param dest [x, y] px
- * @param col its colour
- * @param sizePx its width
- */
-function underLine(rect: (x: number, y: number, w: number, h: number, col: string) => void,
-  from: number[], dest: number[], col: string, sizePx = 1): void {
-  const steps = Math.max(1, Math.round(Math.max(Math.abs(dest[0] - from[0]),
-    Math.abs(dest[1] - from[1]))));
-  for (let step = 0; step <= steps; step++) rect(from[0] + (dest[0] - from[0]) * step / steps,
-    from[1] + (dest[1] - from[1]) * step / steps, sizePx, sizePx, col);
-}
-
-/**
- * One corner seen from below, as the upright car draws it (render/carcorners.ts): the
- * SUBFRAME rail; the wishbone's two arms from it to the hub; a driven wheel's DRIVE SHAFT from the
- * middle; a front's TRACK ROD. A wheel torn off (state.wheelOff) leaves them snapped - the arms
- * SNAP_SHARE of the way out (less with the wishbone gone), the shaft and rod stubs when they went
- * too (SUSP_SHAFT, SUSP_ROD) - and a strut gone its tower's hole.
- * @param rect the picture's block painter
- * @param spec the car as drawn (its drive)
- * @param place where the corners sit
- * @param corner the damage corner (0, 1 front; odd +y)
- * @param snap its wheel torn off, and what it took (SUSP_* bits)
- */
-function underCorner(rect: (x: number, y: number, w: number, h: number, col: string) => void,
-  spec: RenderCarSpec, place: UnderPlace, corner: number,
-  snap: { gone: boolean; off: number }): void {
-  const { mid, track, widthPx } = place, front = corner < 2, side = corner % 2 ? 1 : -1;
-  const axle = front ? place.frontAxle : place.rearAxle, spread = 0.2 * SPRITE_PPM;
-  const { gone, off } = snap;
-  const innerY = mid + side * (widthPx / 2 - SUBFRAME_M * SPRITE_PPM);
-  const hubY = mid + side * track / 2;
-  const out = (share: number) => innerY + (hubY - innerY) * share;
-  const half = SUBFRAME_HALF_M * SPRITE_PPM;
-  rect(axle - half, innerY - SUBFRAME_PX / 2, half * 2, SUBFRAME_PX, SUBFRAME);
-  const armEnd = !gone ? hubY : out(off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE);
-  underLine(rect, [axle - spread, innerY], [axle, armEnd], UNDER_ARM);
-  underLine(rect, [axle + spread, innerY], [axle, armEnd], UNDER_ARM);
-  const drive = spec.drive ?? 0, driven = front ? drive > 0 : drive < 1;
-  const shaftEnd = !gone ? hubY : off & SUSP_SHAFT ? out(SNAP_SHARE_NO_WISHBONE) : armEnd;
-  if (driven) underLine(rect, [axle - 1, mid], [axle - 1, shaftEnd], '#5a5d66', 2);
-  const rodX = axle - spread * 0.7, rodEnd = off & SUSP_ROD ? out(ROD_STUB_SHARE) : hubY - side;
-  if (front) underLine(rect, [rodX, innerY], [rodX, rodEnd], UNDER_ARM);
-  if (gone && off & SUSP_STRUT) rect(axle - 1.5, hubY - side * 2 - 1.5, 3, 3, STRUT_HOLE);
-}
-
 /**
  * The car seen from below (tail left, nose right, as the top sprite): the floor or an open car's
  * plank and pods, the axles, a prop shaft to a driven rear axle, the exhaust, the sump at the
@@ -761,7 +700,8 @@ export function paintUnderProfile(spec: RenderCarSpec, widthPx: number,
 function underCorners(rect: (x: number, y: number, w: number, h: number, col: string) => void,
   spec: RenderCarSpec, place: UnderPlace, state?: UnderState): void {
   for (let corner = 0; corner < 4; corner++) underCorner(rect, spec, place, corner,
-    { gone: !!state?.wheelOff?.[corner], off: state?.suspOff?.[corner] ?? 0 });
+    { gone: !!state?.wheelOff?.[corner], off: state?.suspOff?.[corner] ?? 0,
+      tear: state?.tearSize?.[corner] ?? 0 });
 }
 
 /**
