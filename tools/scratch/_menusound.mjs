@@ -1,13 +1,8 @@
 // _menusound.mjs: the race behind the menu has sound. Fresh page (menu race), before any tap: no context; after one tap
 // anywhere: context running, the engine and road voices alive, the race bus at MENU_RACE_LEVEL; launching a race: bus 1;
 // back to the menu: bus back to MENU_RACE_LEVEL. CHECK_PORT=8099 node tools/scratch/_menusound.mjs
-import { openSync, closeSync, writeFileSync, readFileSync, unlinkSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
-const LOCK = 'C:/Users/Admin/Desktop/G/.browser-busy';
-let fd = -1;
-for (let t = 0; t < 3600 && fd < 0; t++) { try { fd = openSync(LOCK, 'wx'); } catch { await new Promise((r) => setTimeout(r, 1000)); } }
-if (fd < 0) throw new Error('lock busy');
-writeFileSync(LOCK, 'I'); closeSync(fd);
+// (take a browser slot first: sh C:/Users/Admin/Desktop/G/browser-slot.sh I, and remove the lock it prints after)
 let srv, browser;
 try {
   srv = await startServer();
@@ -32,4 +27,4 @@ try {
   await page.waitForTimeout(2500);
   console.log(JSON.stringify(await snap('back in the menu race')));
   console.log(errs.length ? 'ERRS ' + errs.join('|') : 'no page errors');
-} finally { if (browser) await browser.close(); if (srv) srv.stop(); try { if (readFileSync(LOCK, 'utf8').trim() === 'I') unlinkSync(LOCK); } catch {} }
+} finally { if (browser) await browser.close(); if (srv) srv.stop(); }
