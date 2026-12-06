@@ -91,6 +91,17 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 2. BEING BUILT
 
+- CAR BATCH 6, PART B (owner 12-06, ten road cars for the thin classes; each behind its own switch,
+  newcars8.ts + render/newcarlooks8.ts; names PROPOSED, owner to approve; specs checked against
+  published sources 12-06, each row's comment names them; MEASURED top km/h / 0-100 s vs the real
+  car): ?mustung Fjord Mustung GT 198 / 6.7 (~204 / ~6.9); ?chargah Doge Chargah R/T 204 / 6.9 (~200 /
+  ~7.0); ?zed350 Nissun 350Zed 249 / 6.1 (250 / 5.9); ?soopra Toyoter Soopra Mk4 TT 249 / 5.6 (250 /
+  5.1); ?showgun Mitsubushy Showgun DI-D 170 / 11.3 (170 / ~12.5 EST); ?arr8 Ordi Arr8 V10 323 / 3.5
+  (316 / 3.9); ?gtarr Nissun GT-Arr R35 315 / 4.0 (310 / 3.5: 14 % slow, no launch control); ?em5 BMV
+  Em5 E39 250 / 5.1 (250 / ~5.0); ?ess2000 Honder Ess2000 250 / 6.3 (240 / 6.2); ?roadstar Smurt
+  Roadstar 174 / 11.1 (175 / 10.9). Traffic: DfT VEH0120 UK 2025 Q4 counts, taken off the generic
+  cars as batch 5 did (newcars8.ts comment). A drift build of the 350Z is its upgrades, later.
+
 - THE RUST LOOK, TO REVISIT (owner 12-02, passing ?rustgrade: "pretty good ... maybe we can work
   on that later"): the graded rust (QUALITY 1-4; render/upgradeparts.ts paintRustCover) is the
   default; its look to be worked on later, with the owner.

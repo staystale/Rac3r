@@ -606,6 +606,9 @@ function paintRaceNumber(spr: SpriteCtx): void {
     loggan: [0.34, 2],
     jook: [0.38, 2],
     envyro: [0.5, 2],
+    mustung: [0.4, 2], chargah: [0.4, 2], zed350: [0.4, 2], soopra: [0.4, 2],
+    showgun: [0.34, 2], arr8: [0.5, 2], gtarr: [0.4, 2], em5: [0.42, 2], ess2000: [0.68, 1],
+    roadstar: [0.66, 1],
     proto: [0.24, 2], lmp1: [0.24, 2],
   }[kind] || [0.365, 2];
   numPanel(spr, along(numSpot[0]), numSpot[1]);

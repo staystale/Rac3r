@@ -17,6 +17,10 @@ export const LIMITERS: Record<string, number> = {
   'honder-beet': 135,   // Honda Beat: 135 km/h limited (the kei cars' agreement)
   'volvoh-fh460': 90,   // Volvo FH: the EU 90 km/h lorry limiter (Directive 92/6/EEC)
   'adl-enviro400': 100,   // the UK coach limiter; the bus operators set their own (EST)
+  'nissun-350zed': 250,   // Nissan 350Z (UK): 250 km/h limited
+  'toyoter-soopra': 250,   // Toyota Supra Mk4 TT (UK): 250 km/h limited
+  'bmv-em5': 250,   // BMW M5 E39: 250 km/h limited
+  'smurt-roadstar': 175,   // Smart Roadster: 175 km/h limited
 };
 
 // the share of the limit over which the torque fades to nothing (centred on the limit: a car held

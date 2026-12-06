@@ -118,4 +118,18 @@ export const FIX = {
   loggan: atLoad('loggan'),
   jook: atLoad('jook'),
   envyro: atLoad('envyro'),
+  // CAR BATCH 6, PART B (owner 12-06: more cars for the thin classes; newcars8.ts,
+  // render/newcarlooks8.ts), each its own car and in the traffic at its share: the Fjord Mustung GT
+  // and the Doge Chargah R/T (Muscle), the Nissun 350Zed, Toyoter Soopra, Ordi Arr8 and Nissun
+  // GT-Arr, the BMV Em5 E39, the Honder Ess2000, the Smurt Roadstar, the Mitsubushy Showgun
+  mustung: atLoad('mustung'),
+  chargah: atLoad('chargah'),
+  zed350: atLoad('zed350'),
+  soopra: atLoad('soopra'),
+  showgun: atLoad('showgun'),
+  arr8: atLoad('arr8'),
+  gtarr: atLoad('gtarr'),
+  em5: atLoad('em5'),
+  ess2000: atLoad('ess2000'),
+  roadstar: atLoad('roadstar'),
 };

@@ -106,6 +106,27 @@ const BATCH_ROWS: Record<string, CarStat> = {
     "gripG": 0.98, "massKg": 1213, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
   "adl-enviro400": { "topKph": 100, "zeroTo100": null, "brake100": 54.7,
     "gripG": 0.72, "massKg": 11000, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
+  // CAR BATCH 6 PART B (measured alone: tools/carstats.mjs <id> with its switch, e.g. MUSTUNG=1)
+  "fjord-mustung": { "topKph": 198, "zeroTo100": 6.7, "brake100": 45.5,
+    "gripG": 0.94, "massKg": 1345, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "doge-chargah": { "topKph": 204, "zeroTo100": 6.9, "brake100": 45.2,
+    "gripG": 0.92, "massKg": 1670, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "nissun-350zed": { "topKph": 249, "zeroTo100": 6.1, "brake100": 39.7,
+    "gripG": 1.09, "massKg": 1545, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  "toyoter-soopra": { "topKph": 249, "zeroTo100": 5.6, "brake100": 39.2,
+    "gripG": 1.07, "massKg": 1570, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  "mitsubushy-showgun": { "topKph": 170, "zeroTo100": 11.3, "brake100": 48.5,
+    "gripG": 0.9, "massKg": 2155, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
+  "ordi-arr8": { "topKph": 323, "zeroTo100": 3.5, "brake100": 34.4,
+    "gripG": 1.28, "massKg": 1620, "drive": "4WD", "aids": { "abs": true, "tcs": true } },
+  "nissun-gtarr": { "topKph": 315, "zeroTo100": 4, "brake100": 34.7,
+    "gripG": 1.28, "massKg": 1740, "drive": "4WD", "aids": { "abs": true, "tcs": true } },
+  "bmv-em5": { "topKph": 250, "zeroTo100": 5.1, "brake100": 38.7,
+    "gripG": 1.12, "massKg": 1795, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
+  "honder-ess2000": { "topKph": 250, "zeroTo100": 6.3, "brake100": 40.5,
+    "gripG": 1.06, "massKg": 1274, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  "smurt-roadstar": { "topKph": 174, "zeroTo100": 11.1, "brake100": 44.9,
+    "gripG": 0.96, "massKg": 790, "drive": "RWD", "aids": { "abs": true, "tcs": false } }
 };
 
 // The road versions' numbers, each measured as its road version

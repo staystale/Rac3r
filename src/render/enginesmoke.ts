@@ -149,6 +149,14 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   loggan: { pipes: [[-0.5, 0.3]] },
   jook: { pipes: [[-0.5, 0.3]] },
   envyro: { pipes: [[-0.5, -0.3]] },
+  // CAR BATCH 6 PART B (EST: the muscle cars' pair, the M5's quad, the GT-R's four)
+  mustung: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] }, chargah: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  zed350: { pipes: [[-0.5, -0.25], [-0.5, 0.25]] },
+  soopra: { pipes: [[-0.5, -0.25], [-0.5, 0.25]] },
+  showgun: { pipes: [[-0.5, 0.3]] }, arr8: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
+  gtarr: { pipes: [[-0.5, -0.15], [-0.5, -0.05], [-0.5, 0.05], [-0.5, 0.15]] },
+  em5: { pipes: [[-0.5, -0.33], [-0.5, -0.25], [-0.5, 0.25], [-0.5, 0.33]] },
+  ess2000: { pipes: [[-0.5, 0.3]] }, roadstar: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;
 

@@ -72,6 +72,11 @@ export const TURBO: Record<string, TurboSpec> = {
   'volvoh-fh460': DIESEL_BIG,
   'volvoh-850t5r': { spoolS: 0.6, naShare: 0.6 },
   'adl-enviro400': DIESEL_BIG,
+  // CAR BATCH 6 PART B (EST): the Supra's sequential twins, the GT-R's twin turbos, the
+  // Roadster's little single
+  'toyoter-soopra': { spoolS: 0.7, naShare: 0.55 },
+  'nissun-gtarr': { spoolS: 0.5, naShare: 0.55 },
+  'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 
 /** A car as the turbo reads it: its spec's id, its boost level (written). */

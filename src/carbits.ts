@@ -304,6 +304,18 @@ export const CAR_DOORS: Record<string, CarDoors> = {
     { at: [0.55, 0.8], shape: 'skirt' }, { at: [0.25, 0.5], shape: 'skirt' },
     { at: [0.25, 0.5], shape: 'skirt' }], bumper: 'black', rearLid: [0.002, 0.03],
     mirrors: { at: 0.9, col: 'black', big: true }, glass: 8 },
+  // CAR BATCH 6 PART B (newcars8.ts): the coupes' one long door, the saloons' and the Showgun's
+  // four, the mirrors at the screen's foot
+  'fjord-mustung': { doors: [[0.38, 0.66]], mirrors: { at: 0.58, rim: true, col: 'black' } },
+  'doge-chargah': { doors: [[0.38, 0.66]], mirrors: { at: 0.62, rim: true, col: 'black' } },
+  'nissun-350zed': { doors: TWO_DOORS, mirrors: edgePaint(0.6) },
+  'toyoter-soopra': { doors: TWO_DOORS, mirrors: edgePaint(0.62) },
+  'mitsubushy-showgun': { doors: FOUR_DOORS, mirrors: { at: 0.7, rim: true, col: 'black' } },
+  'ordi-arr8': { doors: [[0.44, 0.68]], mirrors: edgePaint(0.62), rearLid: [0.06, 0.4] },
+  'nissun-gtarr': { doors: TWO_DOORS, mirrors: edgePaint(0.62) },
+  'bmv-em5': { doors: FOUR_DOORS, mirrors: edgePaint(0.64) },
+  'honder-ess2000': { doors: [[0.4, 0.66]], mirrors: edgePaint(0.56) },
+  'smurt-roadstar': { doors: [[0.4, 0.66]], mirrors: edgePaint(0.56) },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -735,6 +747,29 @@ export const CAR_BITS: Record<string, CarBits> = {
   'adl-enviro400': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'rear',
     cyl: 6, layout: 'inline', mount: 'trans', radiator: 'rear', glass: 5,
     mirror: { from: 0.9, until: 0.97, px: [8, 4] } },
+  // CAR BATCH 6 PART B (newcars8.ts; the exhaust's side EST): the muscle cars' dual exhausts and
+  // big-blocks, the fast sixes (the Supra's wing on its lid), the R8's V10 behind the seats, the
+  // M5's quad pipes, the S2000's four, the Roadster's three behind the seats
+  'fjord-mustung': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot',
+    engine: 'front', cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
+  'doge-chargah': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot',
+    engine: 'front', cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
+  'nissun-350zed': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'boot',
+    engine: 'front', cyl: 6, layout: 'v', mount: 'long', radiator: 'front' },
+  'toyoter-soopra': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'spoiler',
+    engine: 'front', cyl: 6, layout: 'inline', mount: 'long', radiator: 'front' },
+  'mitsubushy-showgun': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
+  'ordi-arr8': { pipes: 2, pipesAt: 'centre', front: 'bonnet', rear: 'none', engine: 'mid',
+    cyl: 10, layout: 'v', mount: 'long', radiator: 'front' },
+  'nissun-gtarr': { pipes: 4, pipesAt: 'centre', front: 'bonnet', rear: 'boot',
+    engine: 'front', cyl: 6, layout: 'v', mount: 'long', radiator: 'front' },
+  'bmv-em5': { pipes: 4, pipesAt: 'sides', front: 'bonnet', rear: 'boot', engine: 'front',
+    cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
+  'honder-ess2000': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot',
+    engine: 'front', cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
+  'smurt-roadstar': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot',
+    engine: 'mid', cyl: 3, layout: 'inline', mount: 'trans', radiator: 'sides' },
 };
 
 /**

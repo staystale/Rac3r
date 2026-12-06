@@ -107,6 +107,12 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'darcia-loggan': { third: '#16181d' },
   'nissun-jook': { third: '#16181d' },
   'adl-enviro400': { third: '#f2a900' },
+  // CAR BATCH 6 PART B
+  'fjord-mustung': { third: '#16181d' }, 'doge-chargah': { third: '#16181d' },
+  'nissun-350zed': { third: '#16181d' }, 'toyoter-soopra': { third: '#16181d' },
+  'mitsubushy-showgun': { third: '#16181d' }, 'ordi-arr8': { third: '#16181d' },
+  'nissun-gtarr': { third: '#16181d' }, 'bmv-em5': { third: '#16181d' },
+  'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
 /**
@@ -243,4 +249,15 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'darcia-loggan': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },   // 185/65 R15
   'nissun-jook': { wF: 0.205, wR: 0.205, dia: 0.652, rim: 0.406 },   // 205/60 R16
   'adl-enviro400': { wF: 0.275, wR: 0.55, dia: 0.957, rim: 0.572 },   // 275/70 R22.5, twins
+  // CAR BATCH 6 PART B
+  'fjord-mustung': { wF: 0.205, wR: 0.205, dia: 0.643, rim: 0.356 },   // EST 205/70 R14 (E70)
+  'doge-chargah': { wF: 0.215, wR: 0.215, dia: 0.657, rim: 0.356 },   // F70-14 ~ 215/70 R14
+  'nissun-350zed': { wF: 0.225, wR: 0.245, dia: 0.678, rim: 0.457 },   // 225/50 + 245/45 R18
+  'toyoter-soopra': { wF: 0.235, wR: 0.255, dia: 0.638, rim: 0.432 },   // 235/45 + 255/40 ZR17
+  'mitsubushy-showgun': { wF: 0.235, wR: 0.235, dia: 0.782, rim: 0.406 },   // 235/80 R16
+  'ordi-arr8': { wF: 0.235, wR: 0.295, dia: 0.66, rim: 0.483 },   // 235/35 + 295/30 R19
+  'nissun-gtarr': { wF: 0.255, wR: 0.285, dia: 0.708, rim: 0.508 },   // 255/40 + 285/35 R20
+  'bmv-em5': { wF: 0.245, wR: 0.275, dia: 0.661, rim: 0.457 },   // 245/40 + 275/35 ZR18
+  'honder-ess2000': { wF: 0.205, wR: 0.225, dia: 0.63, rim: 0.406 },   // 205/55 + 225/50 R16
+  'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };

@@ -38,6 +38,12 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'suzooki-capuchino': { used: 8000 },
   'honder-beet': { used: 7000 },
   'dyehatsu-copenn': { used: 4000 },
+  // CAR BATCH 6 PART B (EST, the UK used market)
+  'fjord-mustung': { used: 60000, parts: 'dear' }, 'doge-chargah': { used: 75000, parts: 'dear' },
+  'nissun-350zed': { used: 9000 }, 'toyoter-soopra': { used: 50000, parts: 'dear' },
+  'mitsubushy-showgun': { used: 4000 }, 'ordi-arr8': { used: 55000, parts: 'dear' },
+  'nissun-gtarr': { used: 40000, parts: 'dear' }, 'bmv-em5': { used: 14000, parts: 'dear' },
+  'honder-ess2000': { used: 15000 }, 'smurt-roadstar': { used: 4000 },
   'mxfiver-na': { used: 5000, parts: 'cheap' },
   'saxo-vtr': { used: 3000, parts: 'cheap' },
   'cleo-rs200': { used: 7000 },

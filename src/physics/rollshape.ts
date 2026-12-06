@@ -120,6 +120,12 @@ const SHAPES: Record<string, RollShape> = {
   'darcia-loggan': { round: 0.5, side: 0.85 },
   'nissun-jook': { round: 0.45, side: 0.8 },
   'adl-enviro400': { round: 0.2, side: 0.95 },
+  // CAR BATCH 6 PART B: the long flat muscle cars and coupes, the tall Showgun, the low supercars
+  'fjord-mustung': { round: 0.3, side: 0.35 }, 'doge-chargah': { round: 0.3, side: 0.35 },
+  'nissun-350zed': { round: 0.45, side: 0.6 }, 'toyoter-soopra': { round: 0.45, side: 0.6 },
+  'mitsubushy-showgun': { round: 0.35, side: 1.0 }, 'ordi-arr8': { round: 0.65, side: 0.1 },
+  'nissun-gtarr': { round: 0.5, side: 0.5 }, 'bmv-em5': { round: 0.45, side: 0.7 },
+  'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
 };
 
 // the dig: its chance at round 0, and the share of the spin it leaves

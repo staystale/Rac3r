@@ -13,6 +13,116 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'mustung',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Fjord Mustung GT (Ford Mustang GT 390 fastback 1968), '
+      + 'ROAD / Muscle',
+    where: 'Test link + &mustung=1: pick it in the garage (ROAD / '
+      + 'Muscle); a race in its class',
+    try: 'Drive it and race it in its class, beside the Shovelle. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Shovelle.',
+  },
+  {
+    id: 'chargah',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Doge Chargah R/T (Dodge Charger R/T 440, 1969), '
+      + 'ROAD / Muscle',
+    where: 'Test link + &chargah=1: pick it in the garage (ROAD / '
+      + 'Muscle); a race in its class',
+    try: 'Drive it and race it in its class, beside the Shovelle. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Shovelle.',
+  },
+  {
+    id: 'zed350',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Nissun 350Zed (Nissan 350Z, 2003-06), '
+      + 'ROAD / Sports over 2.0 L',
+    where: 'Test link + &zed350=1: pick it in the garage (ROAD / '
+      + 'Sports over 2.0 L); a race in its class',
+    try: 'Drive it and race it in its class, beside the Em3. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Em3.',
+  },
+  {
+    id: 'soopra',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Toyoter Soopra Mk4 TT (Toyota Supra, UK 1993-96), '
+      + 'ROAD / Sports over 2.0 L',
+    where: 'Test link + &soopra=1: pick it in the garage (ROAD / '
+      + 'Sports over 2.0 L); a race in its class',
+    try: 'Drive it and race it in its class, beside the Em3. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Em3.',
+  },
+  {
+    id: 'showgun',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Mitsubushy Showgun DI-D (Mitsubishi Shogun Mk3 LWB, 2000-06), '
+      + 'ROAD / SUV over 2.0 L',
+    where: 'Test link + &showgun=1: pick it in the garage (ROAD / '
+      + 'SUV over 2.0 L); a race in its class',
+    try: 'Drive it and race it in its class, beside the Strange Rover. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is not far slower than the Strange Rover (~11 s).',
+  },
+  {
+    id: 'arr8',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Ordi Arr8 V10 (Audi R8 V10, 2009-12), '
+      + 'ROAD / Supercar',
+    where: 'Test link + &arr8=1: pick it in the garage (ROAD / '
+      + 'Supercar); a race in its class',
+    try: 'Drive it and race it in its class, beside the Hurrikan. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Hurrikan.',
+  },
+  {
+    id: 'gtarr',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Nissun GT-Arr R35 (Nissan GT-R, 2009-11), '
+      + 'ROAD / Supercar',
+    where: 'Test link + &gtarr=1: pick it in the garage (ROAD / '
+      + 'Supercar); a race in its class',
+    try: 'Drive it and race it in its class, beside the Hurrikan. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Hurrikan.',
+  },
+  {
+    id: 'em5',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the BMV Em5 E39 (BMW M5 E39, 1998-2003), '
+      + 'ROAD / Saloon over 2.0 L Sport',
+    where: 'Test link + &em5=1: pick it in the garage (ROAD / '
+      + 'Saloon over 2.0 L Sport); a race in its class',
+    try: 'Drive it and race it in its class, beside the WRZ and the Evo. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the WRZ and the Evo.',
+  },
+  {
+    id: 'ess2000',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Honder Ess2000 (Honda S2000 AP1, 1999-2003), '
+      + 'ROAD / Sports 2.0 L',
+    where: 'Test link + &ess2000=1: pick it in the garage (ROAD / '
+      + 'Sports 2.0 L); a race in its class',
+    try: 'Drive it and race it in its class, beside the Silica. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the Silica.',
+  },
+  {
+    id: 'roadstar',
+    added: '2026-12-06',
+    name: 'Car batch 6B: the Smurt Roadstar (Smart Roadster 0.7 turbo, 2003-05), '
+      + 'ROAD / Sports up to 1.2 L',
+    where: 'Test link + &roadstar=1: pick it in the garage (ROAD / '
+      + 'Sports up to 1.2 L); a race in its class',
+    try: 'Drive it and race it in its class, beside the kei cars. Crash it: '
+      + 'its own parts come off.',
+    wrong: 'It looks unlike the real car, or is far too fast or slow vs the kei cars.',
+  },
+  {
     id: 'newsound',
     added: '2026-12-05',
     name: 'Baked engine sounds (inline-4, V8, diesel): the version follows the ENGINE level; '

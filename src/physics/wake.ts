@@ -82,6 +82,10 @@ const SIDE_AIR: Record<string, number> = {
   'darcia-loggan': 0.7,
   'nissun-jook': 0.65,
   'adl-enviro400': 1,
+  // CAR BATCH 6 PART B
+  'fjord-mustung': 0.7, 'doge-chargah': 0.85, 'nissun-350zed': 0.55, 'toyoter-soopra': 0.55,
+  'mitsubushy-showgun': 0.8, 'ordi-arr8': 0.45, 'nissun-gtarr': 0.55, 'bmv-em5': 0.65,
+  'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 
 interface WakeCar {
