@@ -40,6 +40,7 @@ import { hitchTrailer, mirrorLamps, stepTrailer, type Tractor } from '../physics
 import { stepRigRoll } from '../physics/trailroll.ts';
 import { ROLL_CLEAR_S, respawnBehind } from './resetspot.ts';
 import { stepSirens } from './sirens.ts';
+import { stepAiEngines } from './aiengines.ts';
 import { stepCrashSounds } from './crashsounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 
@@ -435,6 +436,7 @@ export function updateAudio() {
     setCrowdScene(crowdSceneNow());
     shared.audio.update(game.car);
     if (FIX.siren) stepSirens();
+    if (FIX.aiengines) stepAiEngines();
     stepCrashSounds();
   } catch (err) {
     if (shared.nanReports++ < 5) console.error('[car sim] audio.update threw:',

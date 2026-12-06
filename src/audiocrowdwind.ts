@@ -12,6 +12,8 @@
 //    speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
+import { FIX } from './core/fixes.ts';
+import { CROWD_DB, CROWD_NEAR_M, gainAt } from './audiodistance.ts';
 
 // ---- the owner's numbers and the levels (gain on the baked -24 dBFS loops) ----
 /** s: how long the stadium crowd takes to go once the race has started (the green). */
@@ -161,7 +163,10 @@ export function updateCrowdWind(ctx: BaseAudioContext, carOut: AudioNode, worldO
     debug.loaded = true;
   }
   const speed = Math.hypot(car.vx, car.vy);
-  const stadium = STADIUM_GAIN * scene.stadium, pass = crowdPassLevel(scene.crowdM, passGain);
+  const stadium = STADIUM_GAIN * scene.stadium;
+  // (?sounddist: the shared law at CROWD_DB, full to CROWD_NEAR_M; off: crowdPassLevel)
+  const pass = FIX.sounddist ? passGain * gainAt(scene.crowdM, CROWD_DB, CROWD_NEAR_M).gain
+    : crowdPassLevel(scene.crowdM, passGain);
   const wind = windLevel(speed, windGain), rate = windRate(speed);
   Object.assign(debug, { crowd: Math.max(stadium, pass), stadium, pass, wind, rate });
   voices.crowd.gain.gain.setTargetAtTime(debug.crowd, now, GLIDE_S);

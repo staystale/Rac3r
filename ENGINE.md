@@ -663,6 +663,24 @@ level shape. ICE: the slide hiss h1 -> h2 (5 / 15 m/s), the squeal's trigger plu
 hit (axle vertical speed past 0.35 m/s, 0.2 s per axle, front bump-1 / rear bump-2), on a kerb one per stripe
 (`KERB_TOOTH_M` 2.0 m). Tools: `tools/roadsfxcheck.mjs` (levels per case), `tools/roadsfxdemo.mjs` (offline demos).
 
+### The distance law and the other cars' engines (`audiodistance.ts`, `audioaiengines.ts`; ?sounddist, ?aiengines, under test)
+
+`gainAt(distM, loudDb, nearM?)` -> `{ gain, cutoffHz }`: reach R = 20 m x 10^(dB/20); gain 1 inside the near radius (R / 10, or a
+source's own `nearM`), then near / distance (inverse distance), a fade to 0 over the last 30 % of R, nothing from R;
+the low-pass 4200 Hz beside you down to 1400 Hz at R. A sound's own level (a crash's pick gain, SIREN_GAIN) stays on top.
+Behind `?sounddist` (off = each sound's own old law, unchanged): the siren (`SIREN_DB` 22), another car's crashes (0-24 dB by
+size 1.5-16 m/s) and scrapes (0-12 dB by sliding speed 3-30 m/s) in `audiocrash.ts` (two call sites), the pass-by crowd (6 dB,
+`nearM` 20). Not positional, so not in it: your own car, the road sounds, wind, rain, the stadium start's crowd.
+`?aiengines`: `game/aiengines.ts stepAiEngines` (each frame, from `game/sim.ts` beside the sirens) lists every AI racer and
+traffic car within `AI_ENGINE_REACH_M` (65 m) of you; `audioaiengines.ts` gives the best `AI_ENGINE_VOICES` (a car keeps its
+voice, a newcomer must beat it by 15 %; parked cars idle at 0.6 of a running car's level and rank below; wrecks, a thrown engine
+and a parked electric car are silent) the baked engine of their family (`audionew.ts bankOf`, shared with your car) into the
+WORLD group through a dulling low-pass and a fade. A driven car's `rpm`, `throttleUsed` and `gear` are the sim's (the same
+mapping as yours: throttle crossfades the on / off loops, revs set the pitch); a carried (kinematic) traffic car's come from
+its speed (`rpmFromSpeed`, `ai/trafficSpawn.ts gearFor`'s rule) and its smoothed speed change. DOPPLER: pitch x (c + you
+toward it) / (c - it toward you), c 343 m/s, smoothed 0.08 s, slew-limited, clamped 0.8-1.25 (`VoiceInput.pitch`). No gear shots,
+turbo or pops for them. Tools: `tools/aiengcheck.mjs` (the law, Doppler, the cost for N = 4..10), `tools/aiengdemo.mjs`.
+
 ### Baked sounds and the volume groups (the sound menu, 12-05)
 
 The sound menu: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,

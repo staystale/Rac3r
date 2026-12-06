@@ -33,7 +33,11 @@ export interface SampleBank {
   turboCfg: { gain: number; rate0: number; span: number };
 }
 /** What the voice reads of the car each frame. */
-export interface VoiceInput { rpm: number; throttle: number; boost: number; gear: number }
+export interface VoiceInput {
+  rpm: number; throttle: number; boost: number; gear: number;
+  /** a pitch factor on the loops' rate (another car's Doppler); 1 / none: unchanged */
+  pitch?: number;
+}
 /** What a car adds to the sound: a pitch factor and a low-shelf gain. */
 export interface CarTone { rate: number; shelfDb: number }
 /** One looping source of the voice. */
@@ -227,7 +231,8 @@ function updateLoops(core: Core, input: VoiceInput, now: number): void {
       : Math.cos(throttle * Math.PI / 2);
     for (const [point, share] of [[low, Math.cos(frac * Math.PI / 2)],
       [low + 1, Math.sin(frac * Math.PI / 2)]]) {
-      const rate = Math.max(RATE_MIN, Math.min(RATE_MAX, rpm / points[point] * tone.rate));
+      const rate = Math.max(RATE_MIN, Math.min(RATE_MAX,
+        rpm / points[point] * tone.rate * (input.pitch ?? 1)));
       const slot = ensure(core, load, point, now);
       slot.gain.gain.setTargetAtTime(loadGain * share * level, now, GLIDE_S);
       slot.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);

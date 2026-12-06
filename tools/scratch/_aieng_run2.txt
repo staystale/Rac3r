@@ -1,0 +1,58 @@
+(1) the distance law (gainAt)
+sound                       dB reach m  full to  half at  10 %   silent
+light tap                  0.0      20      2.0      4.0     16      20
+medium crash              10.8      69      6.9     14.0     54      70
+heavy crash               24.0     317     31.7     63.5    244     317
+scrape 3 m/s               0.0      20      2.0      4.0     16      20
+scrape 30 m/s             12.0      80      8.0     16.0     62      80
+siren                     22.0     252     25.2     50.5    194     252
+AI engine (65 m)          10.2      65      6.5     13.0     50      65
+rally crowd (near 20)      6.0      40     20.0     31.0     38      40
+ok   full at 0 m, zero far off and for a bad distance
+ok   the AI engines' loudness is the 65 m reach (10.24 dB)
+ok   AI engines: full to 6.5 m, silent at 65 m
+ok   the gain only falls with distance (no step up)
+ok   a crowd: full to its near 20 m, none past 40 m
+ok   duller with distance: 4200 Hz beside you
+
+(2) Doppler (c = 343 m/s), you at 100 km/h
+AI +50 km/h: approaching x1.046, receding x0.964
+ok   AI +50 km/h as planned
+AI +150 km/h: approaching x1.152, receding x0.899
+ok   AI +150 km/h as planned
+ok   clamped to 0.8 .. 1.25
+
+(3) revs from speed for a carried traffic car, and a dead engine
+ok   hatch-fwd: gear never drops as speed rises, rpm idle..redline (30 m/s: gear 5, 3255 rpm)
+ok   muscle-rwd: gear never drops as speed rises, rpm idle..redline (30 m/s: gear 4, 2831 rpm)
+ok   dead engine: thrown engine or power gone
+
+(4) the cost in the game and offline
+
+grid, 20 cars (a fresh launch for each N)
+N    voices(max) sources(max) nodes(max)  update ms mean / p95 / max   frame ms p95  frames>33ms
+4            4          16          48          0.083 / 0.300 / 1.40          23.0           5
+6            6          24          72          0.117 / 0.300 / 1.90          20.1           1
+8            8          32          96          0.138 / 0.400 / 1.30          21.3           0
+10          10          40         120          0.156 / 0.400 / 1.90          20.2           0
+
+race, 20 cars, autopilot
+N    voices(max) sources(max) nodes(max)  update ms mean / p95 / max   frame ms p95  frames>33ms
+4            6          26          76          0.229 / 0.500 / 1.40          43.4          45
+6            7          28          84          0.262 / 0.500 / 1.00          41.8          64
+8            9          40         116          0.313 / 0.500 / 0.90          36.3          25
+10          11          50         144          0.386 / 0.700 / 1.10          31.5          11
+
+busy highway
+N    voices(max) sources(max) nodes(max)  update ms mean / p95 / max   frame ms p95  frames>33ms
+4            7          28          84          0.357 / 0.800 / 2.20          31.8          14
+6            8          32          96          0.257 / 0.500 / 1.40          24.6           2
+8           11          44         132          0.287 / 0.500 / 1.30          27.3           2
+10          12          48         144          0.363 / 0.600 / 2.30          28.5          14
+
+offline render (48 kHz mono, i4 voices, 3 runs, the best): ms of render per second of audio
+0 voices: 0.45 ms/s
+4 voices: 25.35 ms/s  (+24.90 over none)
+6 voices: 42.06 ms/s  (+41.61 over none)
+8 voices: 50.83 ms/s  (+50.38 over none)
+10 voices: 80.81 ms/s  (+80.36 over none)

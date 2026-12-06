@@ -13,6 +13,33 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'sounddist',
+    added: '2026-12-06',
+    name: 'One distance law for the sounds: louder sounds travel further (siren, crashes and '
+      + 'scrapes of other cars, the crowd)',
+    where: 'Test link + &sounddist=1 (&crashsfx=1 &siren=1 &crowdwind=1 to hear each); a race '
+      + 'with AI, or the highway with police',
+    try: 'A heavy crash by another car carries far (a few hundred metres), a light tap only a '
+      + 'few; the siren fades with distance and gets duller; a rally crowd is full close in and '
+      + 'gone by 40 m. Compare with the link without &sounddist=1.',
+    wrong: 'A far crash as loud as a near one, a sound that cuts off with a click, a light tap '
+      + 'heard across the track, a sound lost too near.',
+  },
+  {
+    id: 'aiengines',
+    added: '2026-12-06',
+    name: 'Engines of other cars: heard by distance, hard on the throttle, pitch changing as they '
+      + 'pass',
+    where: 'Test link + &aiengines=1 (&sounddist=1 for the new distance law elsewhere); a race '
+      + 'with AI on the grid, or the highway',
+    try: 'On the grid the cars around you idle. Let a car overtake you and pass one: its pitch '
+      + 'rises as it comes and drops once it has gone. A car accelerating hard sounds fuller and '
+      + 'rises in revs, then thins on a lift. Cars far off are silent (65 m); a parked car by the '
+      + 'road idles quietly as you pass.',
+    wrong: 'No sound, an engine cutting in or out with a click, a pitch that jumps at the pass, '
+      + 'engines too loud over yours, a stutter or crackle on a crowded start.',
+  },
+  {
     id: 'wheels',
     added: '2026-12-06',
     name: 'Both sides of every car: the tyres stick out the same on the left and the right',

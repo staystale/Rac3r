@@ -4,6 +4,13 @@
 // voice's level, pan and brightness follow its car. Its visual twin is the flashing light bar
 // (render/lightbar.ts), which shows the same state: a police car chasing.
 
+import { FIX } from './core/fixes.ts';
+import { gainAt, SIREN_DB } from './audiodistance.ts';
+import type { Heard } from './audiodistance.ts';
+
+// (reused: no allocation per frame)
+const HEARD: Heard = { gain: 0, cutoffHz: 0 };
+
 /** Sirens heard at once at most: the nearest chasers (more would be a wall of noise). */
 export const SIREN_VOICES = 2;
 // a voice's level right beside you, the one number to tune by ear: the loop is baked at -13 dB
@@ -138,11 +145,14 @@ export function updateSirenVoices(voices: SirenVoice[], spots: SirenSpot[], now:
       silenceSiren(voice, now);
       continue;
     }
-    const nearness = sirenNearness(Math.hypot(spot.dx, spot.dy));
+    // (?sounddist: the shared law, the siren at SIREN_DB; off: sirenNearness above)
+    const distM = Math.hypot(spot.dx, spot.dy);
+    const heard = FIX.sounddist ? gainAt(distM, SIREN_DB, undefined, HEARD) : null;
+    const nearness = heard ? heard.gain : sirenNearness(distM);
     voice.level.gain.setTargetAtTime(SIREN_GAIN * nearness, now, FOLLOW_TC_S);
     voice.isSounding = nearness > 0;
-    voice.tone.frequency.setTargetAtTime(
-      BRIGHT_FAR_HZ + (BRIGHT_NEAR_HZ - BRIGHT_FAR_HZ) * nearness, now, FOLLOW_TC_S);
+    voice.tone.frequency.setTargetAtTime(heard ? heard.cutoffHz
+      : BRIGHT_FAR_HZ + (BRIGHT_NEAR_HZ - BRIGHT_FAR_HZ) * nearness, now, FOLLOW_TC_S);
     if (voice.pan) {
       const across = Math.min(1, Math.max(-1, spot.dx / PAN_M));
       voice.pan.pan.setTargetAtTime(across * PAN_MAX, now, FOLLOW_TC_S);

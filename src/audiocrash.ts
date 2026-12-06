@@ -8,6 +8,8 @@
 // over 150 ms, its level and pitch by the sliding speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { sirenNearness } from './audiosiren.ts';
+import { FIX } from './core/fixes.ts';
+import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
   CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER,
   CRASH_FADE_S } from './crashtable.ts';
@@ -20,9 +22,15 @@ const SOUND_BASE = 'assets/sound/';
  * sounds' distance is decided (another car's crash, a part, another car's scrape): swap this to
  * change how far they carry.
  * @param distanceM the distance from you, m
+ * @param amount the crash's size or the scrape's speed, m/s (?sounddist's loudness)
+ * @param isScrape whether it is a scrape
  * @returns 0..1
  */
-export function crashNearness(distanceM: number): number {
+export function crashNearness(distanceM: number, amount?: number, isScrape = false): number {
+  // (?sounddist: the shared law by the crash's size or the scrape's sliding speed, when known)
+  if (FIX.sounddist && amount !== undefined) {
+    return gainAt(distanceM, isScrape ? scrapeDb(amount) : crashDb(amount)).gain;
+  }
   return sirenNearness(distanceM);
 }
 
@@ -181,7 +189,7 @@ export function playCrashes(ctx: BaseAudioContext, own: AudioNode, world: AudioN
     const pick = event.part ? pickPart(event.part)
       : pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock);
     if (!pick) continue;
-    const level = event.isOwn ? 1 : crashNearness(event.distanceM);
+    const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
     if (level <= 0.01) continue;
     playOne(ctx, event.isOwn ? own : world, pick, level, !!event.part);
     CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
@@ -261,7 +269,7 @@ export function updateScrapes(ctx: BaseAudioContext, own: AudioNode, world: Audi
   const bits = scrapes.filter((scrape) => scrape.isPart).slice(0, CRASH_PARTS.slideVoices);
   for (const scrape of [...cars, ...bits]) {
     const across = Math.max(0, Math.min(1, (scrape.speed - CRASH_SCRAPE.speedFrom) / span));
-    const near = scrape.isOwn ? 1 : crashNearness(scrape.distanceM);
+    const near = scrape.isOwn ? 1 : crashNearness(scrape.distanceM, scrape.speed, true);
     if (near <= 0.01) continue;
     let voice = SCRAPE_VOICES.get(scrape.key);
     if (!voice) {
