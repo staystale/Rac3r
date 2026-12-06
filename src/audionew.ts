@@ -1,4 +1,4 @@
-// audionew.ts - THE BAKED ENGINE IN THE GAME (?newsound): the player's car plays the voice of
+// audionew.ts - THE BAKED ENGINE IN THE GAME: the player's car plays the voice of
 // audiosamples.ts for its engine family (enginefamily.ts); the other cars and the EVs keep
 // today's sound. Loads a family's sounds once, on first use (the live voice plays until they are
 // there), follows rpm / throttle / boost / gear from the car, and plays the one-shots from what
@@ -28,17 +28,6 @@ interface Session {
 
 const banks = new Map<string, SampleBank | 'loading' | 'failed'>();
 let session: Session | null = null;
-
-/**
- * The test override of the variant (`&soundvar=M|X|B`, for listening); null lets the engine level
- * decide.
- * @returns M, X, B or null
- */
-function variantOverride(): string | null {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const want = new URLSearchParams((where && where.search) || '').get('soundvar');
-  return want === 'B' || want === 'X' || want === 'M' ? want : null;
-}
 
 /**
  * The car's ENGINE level: its own upgrade levels (game/menuflow.ts), else its stock level.
@@ -94,7 +83,7 @@ export function updateNewSound(ctx: AudioContext, out: AudioNode, car: NewSoundC
   // the version follows the ENGINE level (read each frame, a property; a new race or car with
   // another level swaps the voice)
   const level = engineLevelOf(car);
-  const variant = family ? variantOverride() ?? variantFor(family, level) : '';
+  const variant = family ? variantFor(family, level) : '';
   if (session && (session.carId !== carId || session.family !== family
     || session.variant !== variant)) {
     session.voice.stop();
@@ -137,7 +126,7 @@ export function newSoundDebug(): NewSoundDebug | null {
 let sirenLoop: AudioBuffer | 'loading' | 'failed' | null = null;
 
 /**
- * The police siren's baked loop (?newsound): loaded on first ask.
+ * The police siren's baked loop: loaded on first ask.
  * @param ctx the audio context
  * @returns the loop, or null while it loads (or if it failed: the siren then stays generated)
  */

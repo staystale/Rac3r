@@ -7,7 +7,7 @@
 //   formants (body ~120-200 Hz, ~350-550 Hz, Q 1-2); a gentle low-pass; warm asymmetric
 //   saturation AFTER the formants (harmonics in 150-800 Hz suggest the bass a phone speaker
 //   cannot play); a gentle compressor. ON load brighter with a little intake noise; OFF muffled
-//   with a sparse soft crackle. The round-1 'B' files (assets/sound/engine/*-B-*) are frozen.
+//   with a sparse soft crackle.
 import { SAMPLE_RATE, seededRandom, biquad, biquadCoefs, circular, comb, addScaled, saturateWarm,
   rms, softLimit, noise, compress } from './dsp.mjs';
 

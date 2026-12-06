@@ -1,4 +1,4 @@
-// newsoundlevels.mjs - ?newsound follows the car's ENGINE level: sets the engine level 5..8 on a
+// newsoundlevels.mjs - the baked sound follows the car's ENGINE level: sets the engine level 5..8 on a
 // hatch (inline-4, meatier from 6), a muscle car (V8, from 8) and a diesel van (from 8), starts
 // the session and reads which family and variant the voice picked; then 20 s of autopilot on a
 // stock NON-turbo hatch and on a turbo car, with the whoosh / blow-off / pop / gear counts.
@@ -14,7 +14,7 @@ async function open(extra) {
     isMobile: true, hasTouch: true })).newPage();
   page.errs = [];
   page.on('pageerror', (err) => page.errs.push(err.message));
-  await gotoGame(page, srv.url + '/?touch=1&menu=0&guide=0&newsound=1' + extra);
+  await gotoGame(page, srv.url + '/?touch=1&menu=0&guide=0' + extra);
   await page.touchscreen.tap(422, 195);
   await page.waitForTimeout(1500);
   return page;

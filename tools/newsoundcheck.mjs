@@ -1,8 +1,8 @@
-// newsoundcheck.mjs - ?newsound and ?soundtest=1: (1) the game, the game with ?newsound=1 and the
+// newsoundcheck.mjs - the baked sounds and ?soundtest=1: (1) the game and the
 // test page load at 844x390 and 390x844 with no page errors (photos of the test page into argv[2]);
-// (2) 20 s of driving with ?newsound=1: the voice's playbackRate against rpm, no NaN into any
+// (2) 20 s of driving: the voice's playbackRate against rpm, no NaN into any
 // AudioParam, the AudioBufferSourceNodes alive stay flat; (3) the test page's one-shots spammed:
-// the sources return to the loops; (4) the frame time with and without, back to back.
+// the sources return to the loops; (4) the frame time of two runs.
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from './lib/browser.mjs';
 
@@ -45,8 +45,7 @@ async function phone(width, height) {
 
 // (1) loads
 for (const [width, height] of [[844, 390], [390, 844]]) {
-  for (const query of ['?touch=1&menu=1&guide=0', '?touch=1&menu=1&guide=0&newsound=1',
-    '?touch=1&menu=1&guide=0&soundtest=1']) {
+  for (const query of ['?touch=1&menu=1&guide=0', '?touch=1&menu=1&guide=0&soundtest=1']) {
     const page = await phone(width, height);
     await gotoGame(page, srv.url + '/' + query);
     await page.waitForTimeout(1500);
@@ -135,12 +134,10 @@ async function drive(extra) {
   await page.context().close();
   return { samples, errs, ...result };
 }
-const off1 = await drive('');
-const on1 = await drive('&newsound=1');
-const off2 = await drive('');
-const on2 = await drive('&newsound=1');
+const on1 = await drive('');
+const on2 = await drive('');
 
-console.log('\n20 s drive with ?newsound=1 (every 0.5 s: rpm, gear, speed m/s, thr, family, sources, loops [load,point,rate]):');
+console.log('\n20 s drive (every 0.5 s: rpm, gear, speed m/s, thr, family, sources, loops [load,point,rate]):');
 let maxSources = 0, minSources = 99, tracked = 0, withVoice = 0;
 for (const sample of on1.samples) {
   const ns = sample.ns;
@@ -165,10 +162,10 @@ ok(tracked >= totalRates * 0.9, `playbackRate tracks rpm / pointRpm in ${tracked
 console.log(`sources alive: min ${minSources}, max ${maxSources}`);
 ok(maxSources <= 8, 'sources stay flat (<= 8: 4 loops + whistle + a few fading one-shots)');
 ok(on1.trap.bad === 0 && on2.trap.bad === 0, `no NaN into any AudioParam (${on1.trap.calls} calls this run)`);
-ok(on1.errs.length === 0 && off1.errs.length === 0, 'no page errors in the drives ' + on1.errs.join('|'));
-console.log(`audio.update calls: off ${(off1.upd.ms / off1.upd.n).toFixed(3)} ms avg (max ${off1.upd.max.toFixed(2)}), on ${(on1.upd.ms / on1.upd.n).toFixed(3)} ms avg (max ${on1.upd.max.toFixed(2)})`);
+ok(on1.errs.length === 0, 'no page errors in the drives ' + on1.errs.join('|'));
+console.log(`audio.update calls: ${(on1.upd.ms / on1.upd.n).toFixed(3)} ms avg (max ${on1.upd.max.toFixed(2)})`);
 const show = (name, run) => console.log(`${name}: frames ${run.frame.n}, median ${run.frame.median.toFixed(2)} ms, p95 ${run.frame.p95.toFixed(2)}, mean ${run.frame.mean.toFixed(2)}`);
-show('frame OFF run1', off1); show('frame ON  run1', on1); show('frame OFF run2', off2); show('frame ON  run2', on2);
+show('frame run1', on1); show('frame run2', on2);
 await browser.close();
 srv.stop();
 console.log(bad ? bad + ' FAILED' : 'all ok');

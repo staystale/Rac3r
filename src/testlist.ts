@@ -13,29 +13,11 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'newsound',
-    added: '2026-12-05',
-    name: 'Baked engine sounds (inline-4, V8, diesel): the version follows the ENGINE level; '
-      + 'gear grind, blow-off, pop sets, turbo whoosh',
-    where: 'Test link + &soundtest=1: pick each family and variant, sweep the revs, try gear / '
-      + 'blow-off / pops / turbo; then a race with &newsound=1 (&soundvar=M, X or B forces a '
-      + 'version)',
-    try: 'The version follows the engine level: inline-4 meatier from engine 6, V8 and diesel '
-      + 'from 8 (the test page: AUTO + the ENGINE LEVEL slider). '
-      + 'SOUND ON, then each family; hold THROTTLE, drag RPM, press SWEEP: the '
-      + 'pitch should climb with the revs and get a bit louder; in the race the engine follows '
-      + 'your revs, a short grind-and-tick on each gear change, a whoosh with boost (turbo cars '
-      + 'only), poofs and bangs from the exhaust on a lift.',
-    wrong: 'Thin, high or whining, harsh or buzzy, clicking at a loop, too quiet on the phone '
-      + 'speaker, a gear change that is harsh or wooden, pops that are not bangs, the sound '
-      + 'stopping or stuttering.',
-  },
-  {
     id: 'roadsfx',
     added: '2026-12-06',
     name: 'Real road sounds: tyre squeal by kind of slide, gravel / grass rolling, tarmac '
       + 'roll, rain, kerb and bump thumps',
-    where: 'Test link + &roadsfx=1&newsound=1 (off: the old noise voices); any circuit with kerbs, '
+    where: 'Test link + &roadsfx=1 (off: the old noise voices); any circuit with kerbs, '
       + 'a gravel trap and grass',
     try: 'Corner hard, brake hard (a car without ABS), pull the handbrake in a drift, spin it: '
       + 'the squeal should change with the slide, only on tarmac / concrete / kerb. Drive on '
@@ -44,20 +26,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'On tarmac a soft roll that rises with speed; in rain (and heavy rain) a rain bed.',
     wrong: 'Squeal on gravel / grass / snow / ice, a loop that clicks or repeats audibly, the '
       + 'gravel too loud, thumps that machine-gun on a plain road, no sound at all.',
-  },
-  {
-    id: 'realsfx',
-    added: '2026-12-06',
-    name: 'Real recordings for the turbo whine, the dump valve and the police siren',
-    where: 'Test link + &newsound=1&siren=1: a turbo petrol car, a turbo diesel, a car with no '
-      + 'turbo; a chase with police cars',
-    try: 'Hold the throttle in a turbo car: a whine rises with the boost (a diesel has it too); '
-      + 'lift off at high boost: one puff on a petrol turbo car, none on a diesel or a car with '
-      + 'no turbo. In a chase the siren is a steady wail that follows the police car by distance '
-      + 'and side (not a pass-by that fades in and out).',
-    wrong: 'A whine that is too loud, bassy or clicks at the loop point, a puff on a diesel, a '
-      + 'siren that swells and fades by itself or jumps at its loop, a siren with no ?newsound '
-      + 'that sounds different from before.',
   },
   {
     id: 'soundmenu',

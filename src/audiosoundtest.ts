@@ -15,7 +15,7 @@ import type { FamilyId } from './enginefamily.ts';
 
 const FAMILY_NAMES: [string, string][] = [['i4', 'I4'], ['v8', 'V8'], ['diesel', 'DIESEL']];
 const VARIANT_NAMES: [string, string][] = [['auto', 'AUTO by level'], ['M', 'R2 meaty'],
-  ['X', 'R2 meatier'], ['B', 'R1 sporty']];
+  ['X', 'R2 meatier']];
 // the sweep: s of full throttle up, s of the fall back to idle
 const SWEEP_UP_S = 4, SWEEP_DOWN_S = 1.6;
 // the voice's update step on the page, ms
@@ -158,14 +158,13 @@ const SIREN_PASS_MPS = 40, SIREN_PASS_LANE_M = 8;
 /**
  * Renders the game's siren voice (audiosiren.ts) for one police car approaching, passing and
  * leaving, offline.
- * @param isRecording true: the baked recording's loop (?newsound); false: the generated siren
  * @returns the mono samples at 22050 Hz, 14 s
  */
-async function renderSirenPass(isRecording: boolean): Promise<number[]> {
+async function renderSirenPass(): Promise<number[]> {
   const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate, seconds = 14;
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
-  const loop = isRecording ? await grabSound(ctx, SOUND_BASE, manifest.siren.file) : null;
-  const voices = buildSirens(ctx, ctx.destination, undefined, loop);
+  const loop = await grabSound(ctx, SOUND_BASE, manifest.siren.file);
+  const voices = buildSirens(ctx, ctx.destination, loop);
   const spots = [{ isOn: true, dx: 0, dy: 0 }, { isOn: false, dx: 0, dy: 0 }];
   for (let time = 0; time < seconds; time += 1 / 60) {
     spots[0].dx = (time - seconds / 2) * SIREN_PASS_MPS;
@@ -198,7 +197,7 @@ function makeButton(parent: HTMLElement, label: string, onTap: () => void): HTML
  * The variant that plays: the picked one, or with AUTO the one the engine level gives (as the
  * game does: enginefamily.ts variantFor).
  * @param page the page state
- * @returns M, X or B
+ * @returns M or X
  */
 function playing(page: Page): string {
   return page.variant === 'auto' ? variantFor(page.fam as FamilyId, page.level) : page.variant;
@@ -305,7 +304,7 @@ function addLevel(root: HTMLElement, page: Page, reload: () => void): void {
   slider.style.cssText = 'width:100%;min-height:44px;accent-color:#ff7a1a';
   const show = () => {
     text.textContent = 'ENGINE LEVEL ' + page.level + ' -> ' + (playing(page) === 'X'
-      ? 'R2 meatier' : playing(page) === 'M' ? 'R2 meaty' : 'R1 sporty') + ' (AUTO)';
+      ? 'R2 meatier' : 'R2 meaty') + ' (AUTO)';
   };
   slider.addEventListener('input', () => {
     const before = playing(page);
