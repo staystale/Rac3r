@@ -66,13 +66,15 @@ uniform vec2 frost;            // the frost on mud and on thick mud
 uniform highp sampler2D catchTex;
 uniform highp sampler2D maskTex;
 out vec4 colour;
-uniform vec4 edgeTint;         // the road-edge band's snow: rgb and strength (?snowedge)
-uniform float edgeOpaque;      // how far the band's snow is made opaque, 0..1
+uniform vec4 edgeLight;        // the road-edge band's lighter end: rgb and strength (?snowedge)
+uniform vec4 edgeDark;         // its darker end: rgb, and the snow thickness it switches at
 float edgeFlag = 0.0;
 const int GRID = ${GRID_SQ};
 const float SQ = ${FIELD_SQ.toFixed(2)};
 // a square this far under its level has no bare neighbour (the catch moves less per square)
 const float RIM_DEPTH = 0.2;
+// the snow thickness range over which the road-edge band changes from its light shade to its dark
+const float EDGE_BLEND = 0.3;
 ivec2 slotOf(ivec2 square) { return ((square % GRID) + GRID) % GRID; }
 // 0 nothing, 1 water, 2 ice, 3 snow, 4 packed snow, by the one order (coverfield.ts
 // coverOfLevels): water, then snow / packed snow, then ice, water and ice each from the lowest
@@ -150,9 +152,13 @@ vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
   }
   if (rim) return vec4(0.63, 0.71, 0.80, 0.6);
   vec3 snow = vec3(0.94, 0.95, 0.98);
+  // ONE band, its shade chosen by contrast: where the snow is thin (the road shows through, grey)
+  // it is lighter, where the snow is thick (near white) it is darker; the change takes EDGE_BLEND
+  // of thickness
   float inBand = edgeFlag > 0.5 ? 1.0 : 0.0;
-  return vec4(mix(snow, edgeTint.rgb, edgeTint.a * inBand),
-    mix(0.72 + 0.26 * thick, 1.0, edgeOpaque * inBand));
+  float toDark = smoothstep(edgeDark.a - EDGE_BLEND, edgeDark.a, thick);
+  vec3 band = mix(edgeLight.rgb, edgeDark.rgb, toDark);
+  return vec4(mix(snow, band, edgeLight.a * inBand), 0.72 + 0.26 * thick);
 }
 // GLASS (world/debris.ts): tiny pale specks, GLASS_PX a square side (about the art pixel), on
 // GLASS_SHARE of them; each glints by its own phase against where the CAMERA is, so as the view
@@ -245,7 +251,7 @@ void main() {
 
 const UNIFORMS = [
   'canvasHeight', 'cameraPx', 'devPerMetre', 'camInSq', 'camSq', 'levels', 'areaLevels', 'catchTex',
-  'maskTex', 'frost', 'edgeTint', 'edgeOpaque',
+  'maskTex', 'frost', 'edgeLight', 'edgeDark',
 ] as const;
 type Uniforms = Record<typeof UNIFORMS[number], WebGLUniformLocation | null>;
 
@@ -425,26 +431,18 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
 }
 
 // SNOW AT THE ROAD'S EDGE (?snowedge): snow lying over the road's edge band is drawn toward a
-// colour (the owner 12-06 picked the lighter band, so the edge of a snowed road always reads).
-// The band: a square on the road (isRoadAt) with non-road ground within the look's width of it.
-// Computed once when a chunk is made (edgeOf) and carried in the catch texture's third channel.
-// ONE band on every track, tarmac or gravel, dirt or snow road. The look is picked by the page's
-// ?snowedge=N (1 the first option; the pick will become the constants): width m, how far the snow
-// there goes to the colour, the colour, and how far its snow is made opaque (a lighter band reads
-// on tarmac because the road shows through the thin snow around it; over a gravel or snow road
-// the snow is near white everywhere, so the band also hides what shows through)
-interface EdgeLook { width: number; strength: number; colour: number[]; opaque: number }
-const EDGE_LOOKS: EdgeLook[] = [
-  { width: 0.8, strength: 0.6, colour: [1, 1, 1], opaque: 0 },
-  { width: 0.8, strength: 1.0, colour: [1, 1, 1], opaque: 1 },
-  { width: 1.2, strength: 0.8, colour: [0.88, 0.94, 1.0], opaque: 1 },
-];
-const EDGE_PICK = (() => {
-  const raw = typeof location !== 'undefined'
-    ? new URLSearchParams(location.search).get('snowedge') : null;
-  return Math.max(0, Math.min(EDGE_LOOKS.length - 1, (Number(raw) || 1) - 1));
-})();
-const SNOW_EDGE_WIDTH_M = EDGE_LOOKS[EDGE_PICK].width;
+// shade, so the edge of a snowed road always reads. ONE band on every track (tarmac, gravel,
+// dirt, a snow road) and one rule for its shade, by contrast with the snow around it: where the
+// snow is thin (a thickness below SNOW_EDGE_SWITCH: the road shows through it, grey) the band is
+// LIGHTER (the owner's pick for tarmac), where it is thick (near white) the band is DARKER, a
+// blue-grey. The band: a square on the road (isRoadAt) with non-road ground within
+// SNOW_EDGE_WIDTH_M of it. Computed once when a chunk is made (edgeOf) and carried in the catch
+// texture's third channel.
+const SNOW_EDGE_WIDTH_M = 0.8, SNOW_EDGE_STRENGTH = 0.6;
+const SNOW_EDGE_LIGHT = [1.0, 1.0, 1.0], SNOW_EDGE_DARK = [0.78, 0.84, 0.93];
+// the snow thickness (0 thin .. 1 opaque, `thick` in lookOf) at which the band is fully dark, and
+// the range under it over which it changes from the light shade
+const SNOW_EDGE_SWITCH = 0.9;
 // the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too);
 // a track's own ribbon (any surface: a gravel or dirt stage, a rallycross track, a packed snow
 // road) is road wherever the level has a subtrack (isRoadAt)
@@ -454,16 +452,15 @@ const RIBBON_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, se
 // directions probed around a square
 const PROBES = 8;
 /**
- * Uploads the road-edge band's colour, strength and opacity (zero with ?snowedge off).
+ * Uploads the road-edge band's two shades, strength and switch point (zero with ?snowedge off).
  * @param webgl the WebGL2 context
  * @param uniforms the program's uniforms
  */
 function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): void {
-  const enabled = FIX.snowedge ? 1 : 0;
-  const look = EDGE_LOOKS[EDGE_PICK];
-  webgl.uniform4f(uniforms.edgeTint, look.colour[0], look.colour[1], look.colour[2],
-    look.strength * enabled);
-  webgl.uniform1f(uniforms.edgeOpaque, look.opaque * enabled);
+  webgl.uniform4f(uniforms.edgeLight, SNOW_EDGE_LIGHT[0], SNOW_EDGE_LIGHT[1], SNOW_EDGE_LIGHT[2],
+    FIX.snowedge ? SNOW_EDGE_STRENGTH : 0);
+  webgl.uniform4f(uniforms.edgeDark, SNOW_EDGE_DARK[0], SNOW_EDGE_DARK[1], SNOW_EDGE_DARK[2],
+    SNOW_EDGE_SWITCH);
 }
 
 /**
