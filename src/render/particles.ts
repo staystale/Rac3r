@@ -1,7 +1,6 @@
 // The PARTICLES layer of the renderer: thrown material - puffs, spray, smoke, paint chips and
 // sparks. createParticles owns the pools and returns the add / draw entry points.
 import { SPRITE_PPM, fxRandom } from "./shared.ts";
-import { FIX } from '../core/fixes.ts';
 import { emitEngineSmoke, type PuffAt, type SmokeCar } from './enginesmoke.ts';
 import type { Spray } from "../world/types.ts";
 import { airOf, windNow, type AirCar } from './airflow.ts';
@@ -757,7 +756,7 @@ export function createParticles(view: View, cam: Cam, helpers: ParticleHelpers) 
     addSmoke: (car: ParticleCar, marks: RenderMarks, wallDt: number, byAi = false) =>
       withCarDebts(state, car, () => emitTyreSmoke(ctx, car, marks, wallDt), byAi),
     addEngineSmoke: (car: SmokeCar, wallDt: number, theirs = false) => {
-      const byAi = theirs && FIX.aipuffs;   // not yours: only near the view, and marked AI
+      const byAi = theirs;   // not yours: only near the view, and marked AI
       if (byAi && !nearView(ctx, car)) return;
       state.aiThrowing = byAi;   // the puffs marked AI: makeRoom drops them first
       emitEngineSmoke(puffAt, puffOver, car, wallDt);

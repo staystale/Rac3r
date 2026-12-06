@@ -141,14 +141,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'stopping or stuttering.',
   },
   {
-    id: 'upgradepops',
-    added: '2026-12-06',
-    name: 'Backfire pops on a lift-off only for upgraded engines (level 8 or more)',
-    where: 'Test link + &upgradepops=1&newsound=1: a stock car and one with ENGINE level 8',
-    try: 'Drive at high revs and lift off: the stock car does not pop, the level 8 engine does.',
-    wrong: 'A stock car that still pops on a lift, an upgraded engine that never does.',
-  },
-  {
     id: 'soundmix',
     added: '2026-12-05',
     name: 'SETTINGS has a SOUND screen: master, CAR, WORLD and MENU volumes, each with a MUTE',
@@ -159,33 +151,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'to hit.',
   },
   {
-    id: 'aipuffs',
-    added: '2026-12-05',
-    name: 'Smoke, exhaust and dust trails no longer cut out: AI smoke only near the screen',
-    where: 'Test link + &aipuffs=1: a race VS AI with a full field, cold weather; also a gravel '
-      + 'run-off',
-    try: 'Smoke, exhaust and dust trails stay whole; AI cars coming into view already trail their '
-      + 'exhaust.',
-    wrong: 'Any trail cutting out or vanishing mid-air, the exhaust of an AI car '
-      + 'starting only once it is on screen.',
-  },
-  {
     id: 'fadesteps',
     added: '2026-12-05',
     name: 'Smoke puffs fade out smoothly at the end, no pop',
     where: 'Test link + &fadesteps=1: anywhere with smoke (spin the tyres, a damaged engine)',
     try: 'Puffs fade out smoothly at the end.',
     wrong: 'A puff popping out, or the smoke looking less like the pixel style than before.',
-  },
-  {
-    id: 'crashspill',
-    added: '2026-12-05',
-    name: 'Crashes spill more oil and water, by how hard and what was hit',
-    where: 'Test link + &crashspill=1: a race VS AI; crash hard into a wall nose-first, then '
-      + 'lightly; roll a car',
-    try: 'A hard nose-first crash leaves more oil and some water on the road; a light tap leaves '
-      + 'little or none; a roll leaves a little oil.',
-    wrong: 'Big puddles from light taps, or a car overheating far sooner than before.',
   },
   {
     id: 'aiupgrades',

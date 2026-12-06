@@ -7,7 +7,6 @@
 // Puffs go into the particle layer's pools (render/particles.ts emitPuff): exhaust and backfires
 // at road level under the cars, steam and engine smoke OVER them (they rise off the bonnet). The
 // dice are the drawing's own (fxRandom), never the race's. Wall clock (rule 5).
-import { FIX } from '../core/fixes.ts';
 import { fxRandom } from './shared.ts';
 import { WEATHER } from '../world/weather.ts';
 import { isRadiatorExposed, radiatorAt, sumpAt } from '../physics/leakplaces.ts';
@@ -271,7 +270,6 @@ function emitExhaust(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
  * @returns true when it may
  */
 function canLiftPop(car: SmokeCar): boolean {
-  if (!FIX.upgradepops) return true;
   const level = car.levels?.engine ?? stockLevels(car.spec.id ?? '')?.engine ?? 0;
   return level >= POPS_FROM_ENGINE;
 }

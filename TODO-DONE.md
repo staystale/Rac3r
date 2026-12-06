@@ -17,6 +17,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-06, CRASH SPILLS (owner: "Crash spill, I think, was okay"; the default, ?crashspill deleted)
+
+- [x] NEXT 3, CRASHES SPILL MORE OIL AND WATER - BUILT 12-05 as ?crashspill (owner 12-05: gently more, by severity and chance, by what is damaged; max 8 wear cells; the burst comes out of the radiator's own water). Oil: `min(8, amt x 8)` x (0.5..1 by the engine's end) x (0.5..1 rolled) drops over `2 m x sqrt(n/4)`; rolls 1-3; radiator crack: up to 8 cells of engWater at once. On clean ground (crashOil direct, 200 seeds): amt 0.2 1-2 drops, 0.5 3-4, 0.75 4-6, 1.0+ 5-8 drops (distinct cells mean 4.7, max 8); far end about half (3-4 drops, cells mean 2.7); water crack size 0.5: 3-4 cells, size 1: 5-8 cells taken (distinct wet mean 4.0). A drop on a covered cell (the crash's glass) tries again, 4 tries (DROP_TRIES), and the burst takes only the water that landed; real hit(), front hatch: oil cells 3.4 (0.8) / 3.8 (1.2) (off 2.1 / 2.2), rear 0.8 / 1.2: 1.2 / 1.8 (off 0.5); the crash's oil then covers some of its water cells (wet 0.3 / 0.8 shown, 0.7 / 2.2 without the oil), overheating to 115 C 0-6 s sooner. Owner 12-05: the oil over the crash's own water stays (oil floats on water, "A leave it"). Real knobhill AI races (3 min, 11 AI, seeds 1-2): only hits under 0.2, no change (0-3 oil cells in total). Switch-off simhash / renderhash SAME. Photos tools/scratch/_crashspill-*.png.
+
 ## DEFAULT 12-06, NO COLOURED DRIP PUFFS (owner, a screenshot of blue puffs behind a leaking car: "Still seeing blue smoke for leaks? Check and fix"; ?nodrips made the default, its switch and emitDrips deleted)
 
 - [x] NEXT 2, NO COLOURED SMOKE - BUILT 12-05 as ?nodrips (knobhill, 8 leaking cars, 60 s: blue+purple drip puffs 4755+4755 thrown, pool peak 921 -> 275, no early drops either way; renderhash --only knobhill,test-track,highway + simhash SAME off; photos tools/scratch/_nodrips-*.png) (owner 12-02: "blue and maybe even purple smoke sometimes for water
