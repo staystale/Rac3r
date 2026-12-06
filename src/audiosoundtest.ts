@@ -9,7 +9,7 @@ import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, ste
   toneOfCar } from './audiosamples.ts';
 import { buildSirens, updateSirenVoices } from './audiosiren.ts';
 import { loadCrashBank, playCrashes, updateScrapes } from './audiocrash.ts';
-import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
+import type { CrashEvent, PartCause, ScrapeEvent } from './audiocrash.ts';
 import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { variantFor } from './enginefamily.ts';
@@ -183,10 +183,13 @@ async function renderSirenPass(): Promise<number[]> {
 
 // the crash demo's script: [s, size m/s, what it hit, your car?, distance m] and the scrapes
 // [from s, to s, speed m/s, your car?, distance m]
-const CRASH_SCRIPT: [number, number, string | null, boolean, number][] = [[1, 2.5, 'wall', true, 0],
+/** A demo script's crash: [s, size m/s, what it hit, your car?, distance m, a tyre knock?]. */
+type CrashRow = [number, number, string | null, boolean, number, boolean?, PartCause?];
+const CRASH_SCRIPT: CrashRow[] = [[1, 2.5, 'wall', true, 0],
   [2.5, 7, 'wall', true, 0], [4, 13, 'car', true, 0], [6, 5, 'tyrestack', true, 0],
   [8, 8, 'car', false, 15], [10, 8, 'car', false, 150]];
-const SCRAPE_SCRIPT: [number, number, number, boolean, number][] = [[12, 14, 15, true, 0],
+type ScrapeRow = [number, number, number, boolean, number, boolean?];
+const SCRAPE_SCRIPT: ScrapeRow[] = [[12, 14, 15, true, 0],
   [15, 16.5, 8, false, 12], [17.5, 17.9, 10, true, 0]];
 
 /**
@@ -196,18 +199,70 @@ const SCRAPE_SCRIPT: [number, number, number, boolean, number][] = [[12, 14, 15,
  * @returns the mono samples at 22050 Hz, 19 s
  */
 async function renderCrashDemo(): Promise<number[]> {
-  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate, seconds = 19;
+  return renderScripted(CRASH_SCRIPT, SCRAPE_SCRIPT, 19);
+}
+
+// the tyre demo: a car into a tyre wall at 30, 60 and 100 km/h (closing 8.3, 16.7, 27.8 m/s), a
+// nudge at 15 km/h (4.2), a burst tyre rolling into another (a knock, 4 and 8 m/s)
+const TYRE_SCRIPT: CrashRow[] = [[1, 8.3, 'tyrestack', true, 0], [3, 16.7, 'tyrestack', true, 0],
+  [5, 27.8, 'tyrestack', true, 0], [7.5, 4.2, 'tyrestack', true, 0],
+  [10, 4, 'tyre', false, 3, true], [10.4, 8, 'tyre', false, 3, true]];
+
+// the parts demo: a hard crash throwing a bumper and a mirror (they come off, hit the wall, tumble
+// and slide), a car hitting a lying bumper, a car rolling over a lying bumper and a mirror, a
+// car pushing a bumper along
+const part = (kind: string, why: 'off' | 'hit' | 'over', closing = 0): PartCause =>
+  ({ kind, why, closing });
+const PARTS_SCRIPT: CrashRow[] = [[1, 13, 'wall', true, 0],
+  [1.05, 0, 'bumper', false, 3, false, part('bumper', 'off')],
+  [1.1, 0, 'mirror', false, 3, false, part('mirror', 'off')],
+  [1.4, 6, 'bumper', false, 4, false, part('bumper', 'hit', 6)],
+  [1.7, 3, 'mirror', false, 5, false, part('mirror', 'hit', 3)],
+  [2.9, 2.5, 'mirror', false, 7, false, part('mirror', 'hit', 2.5)],
+  [4.5, 7, 'bumper', true, 2, false, part('bumper', 'hit', 7)],
+  [6.5, 0, 'bumper', true, 1, false, part('bumper', 'over')],
+  [7.2, 0, 'mirror', true, 1, false, part('mirror', 'over')]];
+const PARTS_SLIDES: ScrapeRow[] = [[1.3, 2.6, 9, false, 4, true], [1.3, 2.0, 6, false, 6, true],
+  [4.55, 5.2, 5, false, 3, true], [9, 11.2, 6, false, 2, true]];
+
+/**
+ * Renders the car part sounds (audiocrash.ts) as the game plays them (see PARTS_SCRIPT).
+ * @returns the mono samples at 22050 Hz, 13 s
+ */
+async function renderPartsDemo(): Promise<number[]> {
+  return renderScripted(PARTS_SCRIPT, PARTS_SLIDES, 13);
+}
+
+/**
+ * Renders the tyre thuds (audiocrash.ts) as the game plays them (see TYRE_SCRIPT).
+ * @returns the mono samples at 22050 Hz, 13 s
+ */
+async function renderTyreDemo(): Promise<number[]> {
+  return renderScripted(TYRE_SCRIPT, [], 13);
+}
+
+/**
+ * Renders a script of crashes and scrapes offline through audiocrash.ts.
+ * @param crashes the crashes
+ * @param scrapeRows the scrapes
+ * @param seconds the length
+ * @returns the mono samples at 22050 Hz
+ */
+async function renderScripted(crashes: CrashRow[], scrapeRows: ScrapeRow[],
+  seconds: number): Promise<number[]> {
+  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate;
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
   await loadCrashBank(ctx);
   const step = 0.05;
   for (let moment = step; moment < seconds; moment = Math.round((moment + step) * 1000) / 1000) {
     const when = moment;
     ctx.suspend(when).then(() => {
-      const events: CrashEvent[] = CRASH_SCRIPT.filter((row) => Math.abs(row[0] - when) < step / 2)
-        .map((row) => ({ size: row[1], kind: row[2], isWheelHit: false, isOwn: row[3],
-          distanceM: row[4] }));
-      const scrapes: ScrapeEvent[] = SCRAPE_SCRIPT.filter((row) => when >= row[0] && when < row[1])
-        .map((row) => ({ key: row, speed: row[2], isOwn: row[3], distanceM: row[4] }));
+      const events: CrashEvent[] = crashes.filter((row) => Math.abs(row[0] - when) < step / 2)
+        .map((row) => ({ size: row[1], kind: row[2], isWheelHit: false, isKnock: !!row[5],
+          isOwn: row[3], distanceM: row[4], part: row[6] }));
+      const scrapes: ScrapeEvent[] = scrapeRows.filter((row) => when >= row[0] && when < row[1])
+        .map((row) => ({ key: row, speed: row[2], isOwn: row[3], distanceM: row[4],
+          isPart: !!row[5] }));
       playCrashes(ctx, ctx.destination, ctx.destination, events);
       updateScrapes(ctx, ctx.destination, ctx.destination, scrapes, step);
       return ctx.resume();
@@ -412,4 +467,6 @@ export function mountSoundTest(): void {
   (window as unknown as { __soundDemo: typeof renderDemo }).__soundDemo = renderDemo;
   (window as unknown as { __sirenDemo: typeof renderSirenPass }).__sirenDemo = renderSirenPass;
   (window as unknown as { __crashDemo: typeof renderCrashDemo }).__crashDemo = renderCrashDemo;
+  (window as unknown as { __tyreDemo: typeof renderTyreDemo }).__tyreDemo = renderTyreDemo;
+  (window as unknown as { __partsDemo: typeof renderPartsDemo }).__partsDemo = renderPartsDemo;
 }

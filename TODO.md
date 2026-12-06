@@ -7,7 +7,6 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 1. UNDER TEST (on the phone now)
 
 - [ ] DISTANCE LAW + OTHER CARS' ENGINES - BUILT 12-06 as ?sounddist and ?aiengines (owner 12-06: "all sounds should be volume scaled by proximity ... louder sounds travel further"; other cars' engines with Doppler, ~10 cars, parked idling, reach 65 m). src/audiodistance.ts gainAt(distM, loudDb, nearM?) -> { gain, cutoffHz } (reach 20 m x 10^(dB/20), full to a tenth of it, inverse distance, a fade over the last 30 %, low-pass 4200 -> 1400 Hz): siren 22 dB, crashes 0-24 dB by size, scrapes 0-12 dB by speed, a crowd 6 dB near 20 m (off = each sound's old law). src/audioaiengines.ts + game/aiengines.ts: the nearest AI_ENGINE_VOICES cars, a car's own rpm / throttle / gear (carried traffic: from its speed), idle when parked, Doppler. Measured by tools/aiengcheck.mjs; the owner picks the voice cap N on the phone. Switches stay until the owner passes them.
-- [ ] CRASH SOUNDS - BUILT 12-06 as ?crashsfx (owner: option A of each weight, light / medium / heavy, the tyre barrier sound for a tyre hit, a scrape loop only while sliding on something hard). src/crashtable.ts is the data (size tiers, files, gains, the hard / soft kinds), audiocrash.ts plays, game/crashsounds.ts decides, damage.ts hit() notes (crashqueue.ts); tools/crashcheck.mjs is the coverage check. Test-list entry crashsfx.
 
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
@@ -225,6 +224,8 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
   (TODO-DONE). The phone's numbers decide what next; nothing is changed yet.
 
 ## 3. OPEN, IN THE OWNER'S ORDER
+
+- [ ] SOUND POLISH PASS (owner 12-06: "can you do a pass over the sounds after our current work is in ... just volume. Check everything and smooth / quick fade on n outs on all sounds that need it - impacts should have no fade in for example"). AFTER the sound jobs in hand land (bits, rain/menu, distance + other cars' engines, tyre/liquid, crash layers). (1) LEVELS: measure every sound as heard in the game (offline render through the game's playback: engine families at idle / cruise / full, road, rain, wind, crowd, siren, crashes by tier, parts, tyre, liquids) and report one table of dB against the engine; the owner judges by ear, balance changes are proposals. (2) FADES: every one-shot ends with a short fade (no click on a cut tail), every loop starts and stops with a quick fade (no click), voice stealing fades; IMPACTS (crashes, thuds, pops, knocks) keep a hard start - no fade in. A check tool lists each sound's start/end slope so a click is caught.
 
 THE ROAD TO THE FINISHED PRODUCT (owner 11-22: "that's about right"): 1 ghost + accolades (PASSED
 11-22: TODO-DONE, PASSED 11-22, GHOST CARS AND ACCOLADES), the stage fixes, SPIKES PEAK; 2 PIT STOPS; 3 LOADING + PERFORMANCE (a steady 60 fps: the catch-up spike PASSED 11-22, TODO-DONE; the wins 2-6 to
@@ -558,7 +559,7 @@ hard, forced OFF on the hardest), changeable without changing difficulty; TEST M
 it for the event. SLAVE FM: the owner's own project on the laptop (read it, NEVER change it);
 stream at slaveFM.duckdns.org. SOUNDS: consult the owner on every sound before building it,
 and a test to approve - no running ahead.
-  AS BUILT: the baked sounds are the only engine sound (PASSED 12-06, NEW ENGINE SOUNDS, TODO-DONE). Every car has a baked family now (BUILT 12-06, owner to listen: the six, ten, five, three, twin, two-stroke and EV; the old live voice is deleted). OPEN: other cars (Doppler), weather, crashes.
+  AS BUILT: the baked sounds are the only engine sound (PASSED 12-06, NEW ENGINE SOUNDS and ENGINE FAMILIES, TODO-DONE); crash sounds PASSED 12-06 (TODO-DONE). OPEN: other cars (Doppler), weather, sounds for flying car parts (to plan with the owner).
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.
 

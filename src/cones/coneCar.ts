@@ -4,6 +4,7 @@
 import { STONE_KINDS, hitStone, stonePush } from './stones.ts';
 import { debrisPunctures } from '../physics/tyrewear.ts';
 import { noteHit, PRICKLY } from '../physics/punctures.ts';
+import { noteTyreHit, notePart } from '../crashqueue.ts';
 import { tumblesOverObject } from '../physics/tumble.ts';
 import { hasOpenWheels, wheelHalf } from '../physics/openwheel.ts';
 import { CORNER_OF_WHEEL } from '../world/wheels.ts';
@@ -368,11 +369,19 @@ function afterHit(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loose[], re
  */
 export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loose[]) {
   const relX = obj.x - car.x, relY = obj.y - car.y;
-  if (relX * relX + relY * relY > 16 || drivenOver(ctx, obj, car, relX, relY)) return;
+  const distSq = relX * relX + relY * relY;
+  if (distSq > 16) return;
+  if (drivenOver(ctx, obj, car, relX, relY)) {
+    // (a car rolling over a loose part: a small light impact, crashqueue.ts)
+    if (obj.part && distSq < 4) notePart(obj, 'over', 0, car);
+    return;
+  }
   const contact = bodyContact(obj, car, relX, relY) || wheelsContact(obj, car, relX, relY);
   if (!contact) return;
   noteHit(car, obj.kind);
   const rel = contact.rel;
+  if (obj.part) notePart(obj, 'hit', rel, car);
+  if (obj.kind === 'tyrestack' || obj.kind === 'tyre') noteTyreHit(obj, rel, ctx.clock, car);
   const speed = transferMomentum(obj, car, contact);
   countChevronImpacts(ctx, obj);
   breakDebris(ctx, obj, rel);

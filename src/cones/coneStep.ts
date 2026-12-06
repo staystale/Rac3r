@@ -7,6 +7,7 @@ import { BROKEN, DRAG, REST_V, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M, TUMBLE_EASE,
 import { hitWalls } from "./coneWalls.ts";
 import { hitByCar } from "./coneCar.ts";
 import { stepTape } from "./coneTape.ts";
+import { notePartSlide, setSoundClock } from '../crashqueue.ts';
 import { OBJ_CELL, cellKey, collideObjects } from "./coneGrid.ts";
 import { joinAwake, sleepRested, stillAtRest, wakeIfStirred } from "./coneSleep.ts";
 import type { ConesCtx, Loose, ConeCar } from './coneTypes.ts';
@@ -148,6 +149,8 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
   if (obj.kind === 'tumbleweed') blowTumbleweed(obj, cars, dt, ctx.clock);
   if (stillAtRest(obj)) return;
   const speed = Math.hypot(obj.vx, obj.vy);
+  // (a part sliding along the ground, or pushed by a car: the quiet part scrape, crashqueue.ts)
+  if (obj.part) notePartSlide(obj, speed);
 
   if (obj.vx || obj.vy) integrate(ctx, obj, dt, speed);
 
@@ -218,6 +221,7 @@ const GROUND_CARS: ConeCar[] = [];
  */
 export function stepCones(ctx: ConesCtx, carOrCars: ConeCar | ConeCar[], dt: number) {
   ctx.clock += dt;   // sim time: distinct-impact counting (chevrons / flags)
+  setSoundClock(ctx.clock);
   // the cars on the ground only: one over a bridge (or in a tunnel) never meets what lies on the
   // ground beneath it (world/crossings.ts) - into a reused list, no allocation a step
   const given = Array.isArray(carOrCars) ? carOrCars : [carOrCars], cars = GROUND_CARS;

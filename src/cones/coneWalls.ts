@@ -9,6 +9,7 @@ import { isSolidWrecked } from "../world/marshalbox.ts";
 import { solidBox } from "../world/treetrunks.ts";
 import type { Barrier, BarrierSeg, Solid } from '../world/types.ts';
 import type { Loose } from './coneTypes.ts';
+import { notePart } from '../crashqueue.ts';
 import { outOfWallReach } from "../world/reachfield.ts";
 import { barrierCellOf, barriersNear } from "../world/barriergrid.ts";
 const WALL_E = 0.3, WALL_SCRAPE = 0.8, OVER_V = 9, OVER_CHANCE = 0.3;
@@ -41,6 +42,8 @@ function bounce(cone: Loose, speed: number, nx: number, ny: number, push: number
   }
   cone.x += nx * push; cone.y += ny * push;
   const normalSpeed = cone.vx * nx + cone.vy * ny;
+  // (a loose part hitting a wall sounds: crashqueue.ts)
+  if (cone.part && normalSpeed < 0) notePart(cone, 'hit', -normalSpeed);
   if (normalSpeed < 0) {
     const tangentX = -ny, tangentY = nx, tangentSpeed = cone.vx * tangentX + cone.vy * tangentY;
     cone.vx = nx * -normalSpeed * WALL_E + tangentX * tangentSpeed * WALL_SCRAPE;

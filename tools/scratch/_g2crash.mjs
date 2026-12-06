@@ -1,4 +1,4 @@
-// _g2crash.mjs: a scripted crash drive with ?crashsfx=1 - calls the game's own damage.hit() on your
+// _g2crash.mjs: a scripted crash drive - calls the game's own damage.hit() on your
 // car and on an AI car with chosen speed changes and things hit, and logs which sound fired at
 // what level (audio.crashDebug): a light tap, medium, big hit, a tyre wall, an AI crash near and
 // far, a slide along a wall, a rub against an AI car, a lamppost tap, a slide on a tyre wall.
@@ -8,7 +8,7 @@ const browser = await launchBrowser({ args: ['--autoplay-policy=no-user-gesture-
 try {
   const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  await gotoGame(page, srv.url + '/?menu=0&guide=0&crashsfx=1');
+  await gotoGame(page, srv.url + '/?menu=0&guide=0');
   await page.mouse.click(422, 195);
   await page.waitForFunction(() => window.__game.audio.state === 'running' && !window.__game.raceHeld,
     null, { timeout: 30000 });
