@@ -202,6 +202,32 @@ const P406: RosterRow = {
 };
 
 
+// Dacia Logan MCV 1.6 (2007-12, the UK car; Dacia UK's sheets, en.wikipedia "Dacia Logan",
+// auto-data - RECALLED published figures, not re-fetched on 12-06): the K7M 1,598 cc 8-valve four
+// across the front, 63 kW (85 PS) at 5,500, 128 Nm at 3,000; FWD, five-speed (JH); ~1,105 kg (the
+// sheets give 1,090-1,150); 4,492 x 1,735, wheelbase 2,905, tracks ~1,490; 185/65 R15; ABS (the
+// UK cars); ~170 km/h, 0-100 ~12.0 s. EST: the torque's band, the 6,000 limit, the ratios and
+// final drive (the Sandero Mk1's gearbox family: a placeholder, set to ~170 km/h), Cd 0.36 x
+// 2.35 m^2, the 60 / 40 split, the springs. The 1.4 and the 1.5 dCi are the same car's other
+// engines: not built.
+const LOGGAN: RosterRow = {
+  id: 'darcia-loggan', name: 'Darcia Loggan MCV 1.6', kind: 'loggan', cls: 'road',
+  rimIn: 15,   // its real rim, inches (what tyres fit)
+  cg: 0.56, rideH: 0.16, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1105, lf: 1.162, lr: 1.743, len: 4.492, wid: 1.735, trackWidth: 1.49,
+  tyreWidth: 0.185, wheelR: tyreR(185, 65, 15),
+  drive: 1.0, brakeBiasF: 0.68, caF: 78000, caR: 66000, mu: 1.0,
+  curve: realCurve({ idle: 750, low: 0.65, nm: 128, nmFrom: 2800, nmTo: 4000,
+    kw: 63, kwAt: 5500, redline: 6000 }),
+  redline: 6000, upshiftRpm: 5700, downshiftRpm: 2500, idleRpm: 750,
+  gears: [3.727, 2.048, 1.393, 1.029, 0.795], finalDrive: 4.0, dragC: dragOf(0.36, 2.35),
+  susF: 1.45, susZ: 0.4,
+  // Glacier White, the black grille and trim (the second colour)
+  paint: '#e8e8e4', trim: '#22252b', glass: '#2a2f38', rim: '#9aa0a8',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
 interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
 
@@ -214,6 +240,7 @@ const BATCH6: Batch6Car[] = [
   { row: FH460, isOn: FIX.fh460, licensed: 0, from: 'none' },
   { row: V850, isOn: FIX.v850, licensed: 250, from: 'estate-4x4' },
   { row: P406, isOn: FIX.p406, licensed: 2200, from: 'estate-4x4' },
+  { row: LOGGAN, isOn: FIX.loggan, licensed: 3500, from: 'estate-4x4' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */

@@ -146,6 +146,7 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   fh460: { pipes: [[0.08, 0.42]], up: true },
   v850: { pipes: [[-0.5, -0.3]] },
   p406: { pipes: [[-0.5, -0.3]] },
+  loggan: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;
 

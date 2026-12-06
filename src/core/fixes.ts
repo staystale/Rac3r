@@ -115,4 +115,5 @@ export const FIX = {
   fh460: atLoad('fh460'),
   v850: atLoad('v850'),
   p406: atLoad('p406'),
+  loggan: atLoad('loggan'),
 };

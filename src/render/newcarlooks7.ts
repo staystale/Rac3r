@@ -229,6 +229,26 @@ function paintP406(spr: SpriteCtx): void {
 }
 
 
+/**
+ * DARCIA LOGGAN MCV 1.6 (Dacia Logan MCV): the plain tall estate - the long, flat roof (with its
+ * rails, the second colour) running back over the near-vertical tailgate, the two-bar grille and
+ * the squarish lamps, the plain flat bonnet, the small tail lamps in the corners.
+ * @param spr the painting context
+ */
+function paintLoggan(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * saloonPlan(x / (len - 1), 0.1, 0.03));
+  hatchCabin(spr, { rear: 0.03, roofFrom: 0.1, roofTo: 0.6, screenTo: 0.7, half: 0.76 },
+    spr.roofShade);
+  for (const y of [mid - 6, mid + 6]) block(along(0.12), y, along(0.46), 1, trim);
+  block(along(0.07), 3, 1, wid - 6, INK);
+  block(len - 2, mid - 5, 2, 11, trim);
+  block(len - 1, mid - 3, 1, 7, CHR);
+  for (const y of [1, wid - 6]) block(len - 4, y, 4, 5, HEAD);
+  for (const y of [0, wid - 3]) block(0, y, 2, 3, TAIL);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
@@ -238,4 +258,5 @@ export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['volvoh-fh460', { paint: paintFh, bare: true }],
   ['volvoh-850t5r', { paint: paintV850, bare: true }],
   ['pugoat-406est', { paint: paintP406, bare: true }],
+  ['darcia-loggan', { paint: paintLoggan, bare: true }],
 ];

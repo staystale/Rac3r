@@ -83,6 +83,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'volvoh-fh460': [3, 3, 3, 3, 8],
   'volvoh-850t5r': [5, 3, 3, 3, 7],
   'pugoat-406est': [3, 3, 3, 3, 7],
+  'darcia-loggan': [3, 3, 3, 3, 8],
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -137,6 +138,7 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'volvoh-fh460': [12.8, 'diesel'],
   'volvoh-850t5r': [2.3, 'turbo'],
   'pugoat-406est': [2, 'na'],
+  'darcia-loggan': [1.6, 'na'],
 };
 
 // ENGINE: LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its engine well tuned: its power x the tuner's

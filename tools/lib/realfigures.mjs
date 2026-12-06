@@ -231,4 +231,6 @@ export const REAL_FIGURES = {
     note: 'Volvo / en.wikipedia (recalled; the saloon 250 / 6.7); no baked sound family (five)' },
   'pugoat-406est': { real: 'Peugeot 406 Estate 2.0 16v 135 PS (1996-2004, 5MT, FWD)',
     topKph: 200, zeroTo100: 10.9, note: 'Peugeot UK / en.wikipedia (recalled)' },
+  'darcia-loggan': { real: 'Dacia Logan MCV 1.6 85 PS (2007-12, 5MT, FWD)', topKph: 170,
+    zeroTo100: 12.0, note: 'Dacia UK / auto-data (recalled)' },
 };

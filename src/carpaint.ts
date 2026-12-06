@@ -104,6 +104,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'volvoh-fh460': { third: '#16181d' },
   'volvoh-850t5r': { third: '#c9ccd4' },
   'pugoat-406est': { third: '#16181d' },
+  'darcia-loggan': { third: '#16181d' },
 };
 
 /**
@@ -237,4 +238,5 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'volvoh-fh460': { wF: 0.315, wR: 0.63, dia: 1.01, rim: 0.572 },   // 315/70 R22.5, twins
   'volvoh-850t5r': { wF: 0.225, wR: 0.225, dia: 0.635, rim: 0.432 },   // 225/45 R17
   'pugoat-406est': { wF: 0.195, wR: 0.195, dia: 0.636, rim: 0.381 },   // 195/65 R15
+  'darcia-loggan': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },   // 185/65 R15
 };
