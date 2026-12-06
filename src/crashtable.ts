@@ -34,6 +34,13 @@ export const CRASH_PITCH_MIN = 0.85, CRASH_PITCH_SIZE = 14;
 // crash voices at once at most (the oldest is faded out for a new one)
 export const MAX_CRASH_VOICES = 4;
 
+// every crash sound's level: 0.8 is 2 dB under the tiers' own gains (the owner 12-06: "ever so
+// slightly too loud"); the one number to tune all crash tiers and the tyre thud together
+export const CRASH_MASTER = 0.8;
+// s: every crash ends with a quick fade, a voice that finishes or one taken for a new crash, so
+// none ever cuts out
+export const CRASH_FADE_S = 0.15;
+
 // THE SCRAPE (owner 12-06: a loop only while scraping a HARD thing - a wall, a rail, another car,
 // a lamppost; a tyre wall only thumps): sliding contact (damage.ts: a touch under the impact
 // floor, car speed at least 3 m/s) plays the file `key`; gain and a slight pitch rise by the
