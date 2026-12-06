@@ -3,7 +3,7 @@
 // "roadfx" key for src/audioroad.ts. The tyre squeals are scaled to one RMS so they crossfade
 // evenly; skid-5 (spin) and skid-6 (lost control) have an engine under them, so they are high-passed
 // at HIGHPASS_HZ (the bands before / after are printed). The surface loops and the bump one-shots
-// are copied as they are.
+// are copied as they are, as are the tarmac's roll (roll-1) and the two rain loops.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { biquad, biquadCoefs, circular, readWav, rms, wavBytes } from './dsp.mjs';
 import { bandShares } from './spectro.mjs';
@@ -46,7 +46,8 @@ export function bakeRoadfx(root, manifest) {
   });
   manifest.roadfx = {
     squeal: Object.fromEntries(Object.entries(SQUEALS).map(([kind, id]) => [kind, squeal(id)])),
-    gravel: bake('gravel-1-loop'), grass: bake('grass-1-loop'),
+    gravel: bake('gravel-1-loop'), grass: bake('grass-1-loop'), roll: bake('roll-1-loop'),
+    rain: { light: bake('rain-1-loop'), heavy: bake('rain-2-loop') },
     bump: { front: bake('bump-1'), rear: bake('bump-2') },
   };
   return rows;

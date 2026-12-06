@@ -342,6 +342,11 @@
   },
   "gravel": "roadfx/gravel-1-loop.wav",
   "grass": "roadfx/grass-1-loop.wav",
+  "roll": "roadfx/roll-1-loop.wav",
+  "rain": {
+   "light": "roadfx/rain-1-loop.wav",
+   "heavy": "roadfx/rain-2-loop.wav"
+  },
   "bump": {
    "front": "roadfx/bump-1.wav",
    "rear": "roadfx/bump-2.wav"

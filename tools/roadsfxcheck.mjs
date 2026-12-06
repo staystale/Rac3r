@@ -18,6 +18,9 @@ const CASES = [
   { name: 'drift on GRAVEL', car: 'hatch-rwd', at: [8, 25, 0], speed: 24, keys: ['w', 'd', ' '], ms: 1400 },
   { name: 'drift on GRASS', car: 'hatch-rwd', at: 'grass', speed: 24, keys: ['w', 'd', ' '], ms: 1400 },
   { name: 'striped kerb', car: 'hatch-rwd', at: 'kerb', speed: 18, keys: ['w'], ms: 1500 },
+  { name: 'roll 50 km/h', car: 'hatch-rwd', at: [-60, -95, 0], speed: 13.9, keys: ['w'], ms: 500 },
+  { name: 'roll 100 km/h', car: 'hatch-rwd', at: [-60, -95, 0], speed: 27.8, keys: ['w'], ms: 500 },
+  { name: 'roll 150 km/h', car: 'hatch-rwd', at: [-60, -95, 0], speed: 41.7, keys: ['w'], ms: 500 },
   { name: 'table jump', car: 'hatch-rwd', at: [0, -95, 0], speed: 28, keys: ['w'], ms: 3000 },
 ];
 
@@ -68,6 +71,7 @@ try {
         squeal: [0, 1, 2, 3].map((i) => +peak((s) => s.road ? s.road.squeal[i] : 0).toFixed(2)).join(' '),
         level: +peak((s) => s.road ? s.road.level : 0).toFixed(2),
         gravel: +peak((s) => s.road ? s.road.gravel : 0).toFixed(2), grass: +peak((s) => s.road ? s.road.grass : 0).toFixed(2),
+        roll: +peak((s) => s.road ? s.road.roll : 0).toFixed(2), rate: +(last.road.rate).toFixed(3),
         thumps: (last.road.thumps - (samples[0].road ? samples[0].road.thumps : 0)),
         kerbThumps: (last.road.kerbThumps - (samples[0].road ? samples[0].road.kerbThumps : 0)),
       });
@@ -77,6 +81,17 @@ try {
     const dist = samples.reduce((sum, s) => sum + s.sp * MS / 1000, 0);
     line.distM = +dist.toFixed(1);
     console.log(JSON.stringify(line));
+  }
+  // the rain: each weather's WEATHER.rain and the two loops' levels once it has built
+  for (const mode of ['dry', 'rain', 'heavy']) {
+    const rain = await page.evaluate(async (weatherMode) => {
+      window.__game.launch('test-track', 'hatch-rwd', { ai: 0, weather: { mode: weatherMode, season: 2 } });
+      await new Promise((done) => setTimeout(done, 9000));
+      const { WEATHER } = await import('/src/world/weather.ts');
+      const road = window.__game.audio.roadLevels;
+      return { rain: +WEATHER.rain.toFixed(2), light: +road.rainLight.toFixed(2), heavy: +road.rainHeavy.toFixed(2) };
+    }, mode);
+    console.log(JSON.stringify({ weather: mode, ...rain }));
   }
   console.log(errs.length ? 'PAGE ERRORS ' + errs.join(' | ') : 'page errors: none');
 } finally { await browser.close(); srv.stop(); }

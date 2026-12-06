@@ -7,8 +7,8 @@
 //    started at a random offset; the level is the old voice's own (slipDemand, its threshold and
 //    speed ramp), so it fires exactly when the old one did - on HARD surfaces only.
 //  - SURFACE LOOPS: gravel and grass, their level rising with speed (the old voice's ramps and
-//    caps as the shape) and with sliding. Plain tarmac keeps audio.ts's old subtle road hiss for
-//    now (no recording yet).
+//    caps as the shape) and with sliding. TARMAC: the road's roll (roll-1), not the old hiss.
+//  - RAIN: two loops (light, heavy) crossfaded by WEATHER.rain into the WORLD group.
 //  - BUMPS: a thump per hit (front / rear) where a wheel's vertical speed spikes; on a striped
 //    kerb one per stripe passed, alternating front and rear.
 import { bufferOfWav } from './audiosamples.ts';
@@ -88,7 +88,7 @@ const BUMP_MIN_SPEED_MS = 2.0, BUMP_GAIN = 0.9;
 /** The loaded files. */
 interface RoadBank {
   squeal: AudioBuffer[]; gravel: AudioBuffer; grass: AudioBuffer; bumpFront: AudioBuffer;
-  bumpRear: AudioBuffer;
+  bumpRear: AudioBuffer; roll: AudioBuffer; rainLight: AudioBuffer; rainHeavy: AudioBuffer;
 }
 /** The squeal kinds, in the order of the files: lateral, brake, slide, spin. */
 const KINDS = ['lateral', 'brake', 'slide', 'spin'] as const;
@@ -97,11 +97,13 @@ interface LoopVoice { source: AudioBufferSourceNode; gain: GainNode }
 /** What the tools read: the levels last set, and the counts. */
 export interface RoadDebug {
   squeal: number[]; level: number; gravel: number; grass: number; thumps: number;
-  kerbThumps: number; weights: number[];
+  kerbThumps: number; weights: number[]; roll: number; rate: number; rainLight: number;
+  rainHeavy: number;
 }
 /** The session: the voices, once loaded. */
 interface Road {
-  bank: RoadBank; squeal: LoopVoice[]; gravel: LoopVoice; grass: LoopVoice; out: AudioNode;
+  bank: RoadBank; squeal: LoopVoice[]; gravel: LoopVoice; grass: LoopVoice; roll: LoopVoice;
+  out: AudioNode;
   ctx: AudioContext; lastNow: number; wasF: boolean; wasR: boolean; lastF: number; lastR: number;
   kerbMetres: number; kerbFront: boolean; debug: RoadDebug;
 }
@@ -131,12 +133,15 @@ function loadRoad(ctx: AudioContext): void {
     bufferOfWav(ctx, await (await fetch(SOUND_BASE + rel)).arrayBuffer());
   fetch(SOUND_BASE + 'manifest.json').then((res) => res.json()).then(async (man) => {
     const files = man.roadfx as { squeal: Record<string, string>; gravel: string; grass: string;
+      roll: string; rain: { light: string; heavy: string };
       bump: { front: string; rear: string } };
-    const [squeal, gravel, grass, bumpFront, bumpRear] = await Promise.all([
+    const [squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy] =
+      await Promise.all([
       Promise.all(KINDS.map((kind) => grab(files.squeal[kind]))), grab(files.gravel),
       grab(files.grass),
-      grab(files.bump.front), grab(files.bump.rear)]);
-    bankLoaded = { squeal, gravel, grass, bumpFront, bumpRear };
+      grab(files.bump.front), grab(files.bump.rear), grab(files.roll), grab(files.rain.light),
+      grab(files.rain.heavy)]);
+    bankLoaded = { squeal, gravel, grass, bumpFront, bumpRear, roll, rainLight, rainHeavy };
     state = 'ready';
   }).catch(() => { state = 'failed'; });
 }
@@ -256,6 +261,28 @@ function stepLoops(voices: Road, car: RoadCar, surfId: string, speed: number, no
   voices.grass.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
 }
 
+// THE ROAD'S ROLL on hard ground: the old hiss's speed ramp (0.003 a m/s) a little steeper and
+// with a higher cap, so a motorway speed is present (0.18 at 40 m/s = 144 km/h; the old cap was
+// 0.08); the file is quiet (-27 dBFS RMS), so LOOP gain; its pitch rises 0.9 -> 1.1 over 42 m/s
+const ROLL_K = 0.0045, ROLL_CAP = 0.18, ROLL_GAIN = 3.5;
+const ROLL_RATE_LOW = 0.9, ROLL_RATE_SPAN = 0.2, ROLL_RATE_MS = 42;
+
+/**
+ * The tarmac roll for a frame (hard surfaces only).
+ * @param voices the voices
+ * @param hard whether the surface is hard
+ * @param speed m/s
+ * @param now audio clock time
+ */
+function stepRoll(voices: Road, hard: boolean, speed: number, now: number): void {
+  const level = hard && speed > 1 ? Math.min(ROLL_CAP, speed * ROLL_K) * ROLL_GAIN : 0;
+  const rate = ROLL_RATE_LOW + ROLL_RATE_SPAN * Math.min(1, speed / ROLL_RATE_MS);
+  voices.debug.roll = level;
+  voices.debug.rate = rate;
+  voices.roll.gain.gain.setTargetAtTime(level, now, GLIDE_S);
+  voices.roll.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
+}
+
 /**
  * One thump.
  * @param voices the voices
@@ -329,13 +356,15 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
       lastR: -9, kerbMetres: 0, kerbFront: true,
       squeal: bankLoaded.squeal.map((buffer) => startLoop(ctx, out, buffer)),
       gravel: startLoop(ctx, out, bankLoaded.gravel), grass: startLoop(ctx, out, bankLoaded.grass),
+      roll: startLoop(ctx, out, bankLoaded.roll),
       debug: { squeal: [0, 0, 0, 0], level: 0, gravel: 0, grass: 0, thumps: 0, kerbThumps: 0,
-        weights: [0, 0, 0, 0] } };
+        weights: [0, 0, 0, 0], roll: 0, rate: 1, rainLight: 0, rainHeavy: 0 } };
   }
   const surfId = soundSurfaceId(car);
   const speed = Math.hypot(car.vx, car.vy);
   stepSqueal(road, car, surfaceSound(surfId) === 'hard', speed, now);
   stepLoops(road, car, surfId, speed, now);
+  stepRoll(road, surfaceSound(surfId) === 'hard', speed, now);
   stepBumps(road, car, surfId, speed, now);
   road.lastNow = now;
   return true;
@@ -347,4 +376,33 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
  */
 export function roadDebug(): RoadDebug | null {
   return road ? road.debug : null;
+}
+
+// RAIN (owner 12-06): WEATHER.rain 0..1 (0.45 a rain, 1 a heavy rain; world/weather.ts) crossfades
+// the light and the heavy loop equal-power; the level rises over the light rain's range
+const RAIN_LIGHT_AT = 0.45, RAIN_GAIN = 0.7;
+/** The rain voices. */
+interface Rain { ctx: AudioContext; light: LoopVoice; heavy: LoopVoice }
+let rain: Rain | null = null;
+
+/**
+ * The rain loops for a frame, into the WORLD group.
+ * @param ctx the audio context
+ * @param out the node to play into (the WORLD group)
+ * @param intensity WEATHER.rain, 0..1
+ * @param now audio clock time, s
+ */
+export function updateRainSound(ctx: AudioContext, out: AudioNode, intensity: number,
+  now: number): void {
+  if (state !== 'ready' || !bankLoaded) return;
+  if (!rain || rain.ctx !== ctx) {
+    rain = { ctx, light: startLoop(ctx, out, bankLoaded.rainLight),
+      heavy: startLoop(ctx, out, bankLoaded.rainHeavy) };
+  }
+  const level = Math.min(1, intensity / RAIN_LIGHT_AT) * RAIN_GAIN;
+  const heavy = smooth(intensity, RAIN_LIGHT_AT, 1);
+  const light = level * Math.sqrt(1 - heavy), full = level * Math.sqrt(heavy);
+  rain.light.gain.gain.setTargetAtTime(light, now, 0.3);
+  rain.heavy.gain.gain.setTargetAtTime(full, now, 0.3);
+  if (road) { road.debug.rainLight = light; road.debug.rainHeavy = full; }
 }

@@ -5,8 +5,9 @@ import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { FIX } from './core/fixes.ts';
 import { updateNewSound, newSoundDebug } from './audionew.ts';
-import { roadDebug, slipDemandOf, soundSurfaceId, surfaceSound,
+import { roadDebug, slipDemandOf, updateRainSound,
   updateRoadSounds } from './audioroad.ts';
+import { WEATHER } from './world/weather.ts';
 import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
   registerSoundApi } from './audiogroups.ts';
 import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
@@ -468,14 +469,14 @@ function updateAudio(state: AudioState, car: AudioCar) {
     live.engine.gain.gain.setTargetAtTime(0, now, 0.04);
   } else updateEngineVoice(live, car, now);
   const surfId = car.surface ? car.surface.id : 'tarmac';
-  // ?roadsfx: the recordings (audioroad.ts) in place of the three noise voices; plain tarmac and
-  // the kerb keep the old subtle road hiss (no recording yet), nothing else of the old surface
-  // voice. Until the files are loaded the old voices play.
+  // ?roadsfx: the recordings (audioroad.ts: squeal, surface loops, the tarmac roll, thumps) in
+  // place of the three noise voices, and the rain into the WORLD group. Until the files are
+  // loaded the old voices play.
   if (FIX.roadsfx && updateRoadSounds(live.ctx, outOf(live, 'car'), car, now)) {
     live.tyre.gain.gain.setTargetAtTime(0, now, 0.04);
     live.bump.gain.gain.setTargetAtTime(0, now, 0.03);
-    const isHard = surfaceSound(soundSurfaceId(car)) === 'hard';
-    updateSurfaceNoise(live, now, isHard ? speed : 0, 'tarmac');
+    updateSurfaceNoise(live, now, 0, 'tarmac');
+    updateRainSound(live.ctx, outOf(live, 'world'), WEATHER.rain, now);
     return;
   }
   updateTyreNoise(live, car, now, speed, surfId);

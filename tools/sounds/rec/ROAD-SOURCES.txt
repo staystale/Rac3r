@@ -12,3 +12,7 @@ road-bump-1.wav        bump_front.wav, same pack
 road-bump-2.wav        bump_rear.wav, same pack
                        (the Stunt Rally pack: https://opengameart.org/content/stunt-rally-sounds,
                        CC BY-SA 3.0: these trimmed copies stay CC BY-SA 3.0)
+road-roll-1-loop.wav   sfxav100v2 highway loop (sfx100v2_loop_highway.ogg) - "100 CC0 SFX #2" by rubberduck,
+                       https://opengameart.org/content/100-cc0-sfx-2  CC0 1.0
+road-rain-1-loop.wav   Light rain on pavement - Mixkit (id 1251), Mixkit Sound Effects Free License
+road-rain-2-loop.wav   Heavy rain over metal roof - Mixkit (id 1265), Mixkit Sound Effects Free License

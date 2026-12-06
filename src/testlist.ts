@@ -143,14 +143,15 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'roadsfx',
     added: '2026-12-06',
-    name: 'Real road sounds: tyre squeal by kind of slide, gravel / grass rolling, kerb and '
-      + 'bump thumps',
+    name: 'Real road sounds: tyre squeal by kind of slide, gravel / grass rolling, tarmac '
+      + 'roll, rain, kerb and bump thumps',
     where: 'Test link + &roadsfx=1&newsound=1 (off: the old noise voices); any circuit with kerbs, '
       + 'a gravel trap and grass',
     try: 'Corner hard, brake hard (a car without ABS), pull the handbrake in a drift, spin it: '
       + 'the squeal should change with the slide, only on tarmac / concrete / kerb. Drive on '
       + 'gravel and on grass: a rolling loop that rises with speed, no squeal. Run along a '
-      + 'striped kerb: a thump a stripe, front and rear in turn; a thump on a bump or a landing.',
+      + 'striped kerb: a thump a stripe, front and rear in turn; a thump on a bump or a landing. '
+      + 'On tarmac a soft roll that rises with speed; in rain (and heavy rain) a rain bed.',
     wrong: 'Squeal on gravel / grass / snow / ice, a loop that clicks or repeats audibly, the '
       + 'gravel too loud, thumps that machine-gun on a plain road, no sound at all.',
   },

@@ -13,7 +13,13 @@ const dirs = process.argv.length > 2 ? process.argv.slice(2) : ['C:/Users/Admin/
 for (const dir of dirs) mkdirSync(dir, { recursive: true });
 const MAIN = [-60, -95, 0];
 // a run: where, the speed, the keys held (for ms), a pause after
+const PULL = [{ at: MAIN, speed: 15, keys: ['w'], ms: 4500 }, { at: MAIN, speed: 25, keys: ['w'], ms: 3500 }];
+const RAIN_DRIVE = [{ at: MAIN, speed: 10, keys: ['w'], ms: 3500 },
+  { at: MAIN, speed: 22, keys: ['w', 'd'], ms: 1500 }, { at: MAIN, speed: 30, keys: ['s'], ms: 2500 }];
 const DEMOS = {
+  'road-r2-motorway': { car: 'lambo-awd', runs: PULL },
+  'rain-r1-light': { car: 'hatch-rwd', weather: 'rain', runs: RAIN_DRIVE },
+  'rain-r1-heavy': { car: 'hatch-rwd', weather: 'heavy', runs: RAIN_DRIVE },
   'road-r1-tarmac': { car: 'seven-420r', runs: [
     { at: MAIN, speed: 20, keys: ['w', 'd'], ms: 1300 }, { at: MAIN, speed: 22, keys: ['w', 'a'], ms: 1300 },
     { at: MAIN, speed: 33, keys: ['s'], ms: 2500 }, { at: MAIN, speed: 26, keys: ['w', 'd', ' '], ms: 1800 },
@@ -30,13 +36,14 @@ const DEMOS = {
 };
 
 /** Page side: the recorder (every frame while on). */
-function startRecorder() {
+async function startRecorder() {
   const game = window.__game, frames = [];
+  const { WEATHER } = await import('/src/world/weather.ts');
   window.__rec = { frames, on: true };
   const tick = () => {
     if (!window.__rec.on) return;
     const car = game.car, t = car.t || {};
-    frames.push({ time: performance.now() / 1000, vx: car.vx, vy: car.vy, yawRate: car.yawRate,
+    frames.push({ time: performance.now() / 1000, rain: WEATHER.rain, vx: car.vx, vy: car.vy, yawRate: car.yawRate,
       groundVF: car.groundVF, groundVR: car.groundVR, rpm: car.rpm, gear: car.gear, boost: car.boost || 0,
       throttle: car.throttleUsed ?? (car.in ? car.in.throttle : 0),       surface: car.surface ? { id: car.surface.id, under: car.surface.under } : undefined,
       t: { ax: t.ax, satF: t.satF, satR: t.satR, slipSpeedF: t.slipSpeedF, slipSpeedR: t.slipSpeedR,
@@ -62,6 +69,7 @@ async function render([frames, carId]) {
   for (const frame of frames) {
     const now = frame.time - start;
     road.updateRoadSounds(ctx, out, frame, now);
+    road.updateRainSound(ctx, out, frame.rain, now);
     voice.update({ rpm: frame.rpm, gear: frame.gear, boost: frame.boost, throttle: frame.throttle || 0 }, now);
   }
   const buffer = await ctx.startRendering();
@@ -77,8 +85,9 @@ try {
     page.on('pageerror', (err) => errs.push(err.message));
     await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&noai=1&roadsfx=1&newsound=1`);
     await page.mouse.click(400, 200);
-    await page.evaluate(async (id) => { window.__game.launch('test-track', id, { ai: 0 });
-      await new Promise((done) => setTimeout(done, 2500)); }, demo.car);
+    await page.evaluate(async ([id, weather]) => {
+      window.__game.launch('test-track', id, weather ? { ai: 0, weather: { mode: weather, season: 2 } } : { ai: 0 });
+      await new Promise((done) => setTimeout(done, weather ? 9000 : 2500)); }, [demo.car, demo.weather]);
     await page.evaluate(startRecorder);
     for (const run of demo.runs) {
       await placeCar(page, run.at, run.speed);
