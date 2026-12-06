@@ -15,15 +15,17 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'crowdwind',
     added: '2026-12-06',
-    name: 'Crowd at a stadium start and beside rally spectators; wind above 100 mph',
+    name: 'Crowd at a stadium start and near any crowd or grandstand; wind above 100 mph',
     where: 'Test link + &crowdwind=1: a circuit with grandstands (Thruston, Spa) from the menu; '
       + 'a rally stage; a fast car on a long straight',
     try: 'Start a race at a circuit: cheering from the zoom-in through the lights, fading out '
-      + 'over 2 s after green. On a rally stage drive past a crowd at a corner or jump: a quiet '
-      + 'cheer that rises as you near it and fades by 40 m. Above 161 km/h (100 mph) a wind '
-      + 'rises, full by 250 km/h, its pitch a little up with speed.',
-    wrong: 'Crowd anywhere else (mid-race on a circuit, in the menu), too loud, a loop that '
-      + 'clicks, wind below 100 mph, wind that jumps in, no sound at all.',
+      + 'over 2 s after green. Then, in the race, drive past a grandstand and past a rally '
+      + 'crowd (a corner or a jump): the cheer fades in as you near it (full within 20 m) and '
+      + 'out by 40 m. Above 161 km/h (100 mph) a wind rises, full by 250 km/h, its pitch a '
+      + 'little up with speed. The pass-by crowd and the wind levels are picked by ear '
+      + '(PASS_GAIN, WIND_GAIN in audiocrowdwind.ts).',
+    wrong: 'Crowd far from any crowd or stand (mid-race), in the menu, too loud or too quiet, '
+      + 'a loop that clicks, wind below 100 mph, wind that jumps in, no sound at all.',
   },
   {
     id: 'crashsfx',
