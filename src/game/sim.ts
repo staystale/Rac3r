@@ -42,6 +42,7 @@ import { stepSirens } from './sirens.ts';
 import { stepAiEngines } from './aiengines.ts';
 import { stepCrashSounds } from './crashsounds.ts';
 import { stepLiquidSounds } from './liquidsounds.ts';
+import { stepMoreSounds } from './moresounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 
 export function recoverCar(why: unknown) {
@@ -439,6 +440,7 @@ export function updateAudio() {
     stepAiEngines();
     stepCrashSounds();
     stepLiquidSounds();
+    stepMoreSounds();
   } catch (err) {
     if (shared.nanReports++ < 5) console.error('[car sim] audio.update threw:',
       (err as Error).message);

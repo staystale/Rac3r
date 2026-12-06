@@ -1,0 +1,27 @@
+OWNER PICKS (12-06) for the wiring job. Letters = the owner's demo list; single files are in opt/ (file = dNN-name-N.wav).
+Letter -> demo mapping used here (inferred from the demo order, check against the page): J d01-handbrake, K d02-lights, L d03-abs-tcs, M d05-speedo-tap,
+N d15-buy, O d16-paint, T d04-indicator, W d10-checkpoint, X d11a-pit-jack, Y d11b-pit-wheelgun, Z d11c-pit-fuel, AA d17-upgrade, AB d18-thunder,
+AC d20a-sheep, AD d20b-cow, AE d20c-hit-thud, AF d20d-sheep-poof, AH d21-lowrange, AJ d23-repair.
+
+Handbrake ........ J1 (normal cars); J3 / J4 (sporty cars); varied across the field: d01-handbrake-1/3/4 (pull + release halves are in cand/c01-handbrake-N-pull|release.wav)
+Lights ........... K1  d02-lights-1 (on + off halves: cand/c02-lights-1-on|off)
+ABS toggle ....... L3  d03-abs-tcs-3     TCS toggle: L5  d03-abs-tcs-5
+Speedo tap ....... M3  d05-speedo-tap-3
+Buying ........... N5  d15-buy-5        Accolade unlocked: N1  d15-buy-1
+Painting ......... O3 then O4 straight after, both on every colour select (rattle, then spray): d16-paint-3 then d16-paint-4
+Indicator ........ T3  d04-indicator-3
+Checkpoint ....... W5  d10-checkpoint-5 (saw family)
+Pit jack ......... X5 and X1 played together: d11a-pit-jack-5 + d11a-pit-jack-1
+Wheel gun ........ Y1, Y4 or Y5 at random, once or twice, may overlap slightly: d11b-pit-wheelgun-1/4/5
+Fuel ............. Z3  d11c-pit-fuel-3
+Upgrade .......... AA2 (d17-upgrade-2 = wheel gun 1 + confirm) with the final confirm REPLACED by an upgrade-success synth in the CHECKPOINT W5 family (saw)
+Thunder .......... AB1 d18-thunder-1
+Sheep ............ all five AC options, one per sheep at random: d20a-sheep-1..5
+Cows ............. AD1 and AD5, one per cow: d20b-cow-1, d20b-cow-5
+Animal hit thud .. AE2 d20c-hit-thud-2 (NO chime: clean recut in opt/d20c-hit-thud-2-clean.wav)
+Hay bale hit ..... AF5 d20d-sheep-poof-5
+Sheep poof ....... AF3 + AF5 together: d20d-sheep-poof-3 + d20d-sheep-poof-5
+Low-range lever .. AH4 or AH5 at random, one at a time: d21-lowrange-4 / -5
+ABS pulse ........ NONE (no dedicated sound). WIRING NOTE: while ABS is cycling, the existing brake squeal comes in short bursts with the ABS rhythm, not continuous
+Repair ........... AJ2 d23-repair-2
+Reset/restart .... no AK; use d30-menu-reset-N of the chosen menu family (menu v2)

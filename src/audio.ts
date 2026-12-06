@@ -2,6 +2,7 @@
 // (audioroad.ts: squeal, surfaces, thumps, rain), the sirens and the group volumes.
 // Runs purely client-side; safely no-ops in Node or headless test runners (CLAUDE.md §5).
 
+import { createSfxPlayer, isMoreSounds, registerSfx } from './audiosfx.ts';
 import { crashNearness, playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG }
   from './audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
@@ -132,6 +133,12 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     state.groups = buildGroups(ctx, masterGain, state.groupSets, raceBus);
     // (the beds play through the duck gains, under the crash impacts)
     state.duck = buildDuck(ctx, state.groups);
+    // (?moresounds=1: the controls, pit stop, garage, animal and thunder sounds; they are clicks
+    // and impacts, so they play past the duck)
+    if (isMoreSounds()) {
+      const live = state as LiveAudio;
+      registerSfx(createSfxPlayer(ctx, (group) => outOf(live, group, true)));
+    }
 
     // the road and rain recordings load now (in the tap that starts the game, before its level
     // appears), not on the first frame of the race
