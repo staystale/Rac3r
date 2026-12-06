@@ -113,6 +113,75 @@ export function toggleGroupMute(sets: GroupSettings, nodes: GroupNodes | null,
   return set.muted;
 }
 
+// THE DUCK (sound polish pass, owner 12-06: 'sidechain some things so the impact in crashes cuts
+// through the other sounds'; ?duck=1): a crash briefly pulls the BED down - everything the CAR and
+// WORLD groups play but the impacts themselves (the engine, the road, the loops, the weather, the
+// other cars). Each group has a duck gain between the beds and the group gain; impacts connect to
+// the group gain directly, so they are never ducked. Depth by the impact's size (m/s closing
+// speed): nothing under DUCK_FROM_MS, the full DUCK_MAX_DB at DUCK_FULL_MS, the square root between
+// so a medium hit already dips; 10 ms down, a short hold, then a release that is longer for a
+// bigger hit.
+/** The depth of the deepest duck, dB (the owner tunes it; the A/B demos try 4, 6 and 9). */
+export const DUCK_MAX_DB = 6;
+/** m/s of closing speed: no duck at and below this, the full duck at DUCK_FULL_MS. */
+export const DUCK_FROM_MS = 3, DUCK_FULL_MS = 13;
+/** s: the way down, the hold at the bottom, the release of a small and of the biggest duck. */
+const DUCK_ATTACK_S = 0.01, DUCK_HOLD_S = 0.03;
+const DUCK_RELEASE_MIN_S = 0.25, DUCK_RELEASE_MAX_S = 0.4;
+
+/** The two duck gains: the CAR group's beds and the WORLD group's beds. */
+export type DuckNodes = Record<'car' | 'world', GainNode>;
+
+/**
+ * Whether the page asked for the duck (?duck=1).
+ * @returns true to build the duck
+ */
+export function isDuckWanted(): boolean {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  return new URLSearchParams((where && where.search) || '').get('duck') === '1';
+}
+
+/**
+ * Builds the duck gains: each plays into its group gain; the beds connect to them.
+ * @param ctx the audio context
+ * @param groups the group gains
+ * @returns the duck gains
+ */
+export function buildDuck(ctx: BaseAudioContext, groups: GroupNodes): DuckNodes {
+  const nodes = {} as DuckNodes;
+  for (const group of ['car', 'world'] as const) {
+    nodes[group] = ctx.createGain();
+    nodes[group].connect(groups[group]);
+  }
+  return nodes;
+}
+
+/**
+ * Ducks the beds for an impact. A duck already deeper than this one is left to finish.
+ * @param duck the duck gains
+ * @param ctx the audio context
+ * @param sizeMs the impact's closing speed, m/s
+ * @param nearness 1 for your own car, less with distance (crashNearness)
+ * @param maxDb the deepest duck, dB (the demos try others)
+ */
+export function duckBeds(duck: DuckNodes, ctx: BaseAudioContext, sizeMs: number, nearness: number,
+  maxDb: number = DUCK_MAX_DB): void {
+  const unit = Math.max(0, Math.min(1, (sizeMs - DUCK_FROM_MS) / (DUCK_FULL_MS - DUCK_FROM_MS)));
+  const depth = Math.sqrt(unit) * Math.max(0, Math.min(1, nearness));
+  if (depth <= 0.02) return;
+  const floor = 10 ** (-maxDb * depth / 20), now = ctx.currentTime;
+  const release = DUCK_RELEASE_MIN_S + (DUCK_RELEASE_MAX_S - DUCK_RELEASE_MIN_S) * unit;
+  for (const group of ['car', 'world'] as const) {
+    const param = duck[group].gain;
+    if (param.value <= floor) continue;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(floor, now + DUCK_ATTACK_S);
+    param.setValueAtTime(floor, now + DUCK_ATTACK_S + DUCK_HOLD_S);
+    param.setTargetAtTime(1, now + DUCK_ATTACK_S + DUCK_HOLD_S, release / 3);
+  }
+}
+
 /** What the SOUND screen (menu/settingssound.ts) needs of the audio: the master and the groups. */
 export interface SoundApi {
   volume: number; muted: boolean;

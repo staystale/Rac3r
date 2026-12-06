@@ -1,0 +1,128 @@
+[
+ {
+  "name": "engine i4 cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -18.371944301575542,
+  "momentDb": -18.323222930575195,
+  "peakDb": -11.252587205823001,
+  "onClick": 0.7819756283490937,
+  "offClick": 0.8573802110873662
+ },
+ {
+  "name": "engine i4 full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.729709609094131,
+  "momentDb": -12.700479617204007,
+  "peakDb": -7.32321787923599,
+  "onClick": 0.5008334220695299,
+  "offClick": 0.9103066236480792
+ },
+ {
+  "name": "engine five full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -18.617044121325716,
+  "momentDb": -18.590077126564264,
+  "peakDb": -9.710324507665856,
+  "onClick": 0.5640300821787614,
+  "offClick": 0.8482768980238012
+ },
+ {
+  "name": "engine i4 full + turbo boost",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.69308142363284,
+  "momentDb": -12.659367299246966,
+  "peakDb": -6.572954959160234,
+  "onClick": 0.7251650379054803,
+  "offClick": 0.7246811525743977
+ },
+ {
+  "name": "gear (i4)",
+  "group": "engine shots",
+  "isLoop": false,
+  "loudDb": -33.088774648503005,
+  "momentDb": -33.088774648503005,
+  "peakDb": -14.310504115319151
+ },
+ {
+  "name": "road kerb thumps (90 km/h)",
+  "group": "road",
+  "isLoop": false,
+  "loudDb": -14.012875182480752,
+  "momentDb": -13.27597276193063,
+  "peakDb": -1.1845500416266859
+ },
+ {
+  "name": "rain light",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -23.013212700965372,
+  "momentDb": -22.741812213074894,
+  "peakDb": -9.199138565637446,
+  "onClick": 0.1315188828637082,
+  "offClick": 0.29514046657230636
+ },
+ {
+  "name": "rain heavy",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -20.533926660651282,
+  "momentDb": -20.107723607431566,
+  "peakDb": -6.099013488178082,
+  "onClick": 0.055765837394158635,
+  "offClick": 0.22497754569054446
+ },
+ {
+  "name": "crash light (own, wall, 9 km/h)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -19.70028164265097,
+  "momentDb": -18.69520018636696,
+  "peakDb": -7.992550942434851
+ },
+ {
+  "name": "crash heavy (own, wall, 47 km/h)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -21.731689878124335,
+  "momentDb": -19.366538083877867,
+  "peakDb": -6.841100920858699
+ },
+ {
+  "name": "crash heavy (own, car)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -21.325495499804813,
+  "momentDb": -18.0283619553895,
+  "peakDb": -3.9414051934335053
+ },
+ {
+  "name": "parts slide (bumper pushed)",
+  "group": "parts",
+  "isLoop": true,
+  "loudDb": -40.58662656011723,
+  "momentDb": -39.59419311994793,
+  "peakDb": -26.267203482961087,
+  "onClick": 0.3428641145637607,
+  "offClick": 0.3907168967287779
+ },
+ {
+  "name": "liquid blowout",
+  "group": "liquid",
+  "isLoop": false,
+  "loudDb": -11.72753836962263,
+  "momentDb": -10.800255308072277,
+  "peakDb": -4.279717236328362
+ },
+ {
+  "name": "liquid burst",
+  "group": "liquid",
+  "isLoop": false,
+  "loudDb": -10.966313259213969,
+  "momentDb": -9.489604800812598,
+  "peakDb": -4.0000883347026726
+ }
+]
