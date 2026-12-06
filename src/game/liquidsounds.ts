@@ -1,4 +1,4 @@
-// game/liquidsounds.ts - THE GAME'S SIDE OF THE TYRE AND LIQUID SOUNDS (?tyreliquid): takes the
+// game/liquidsounds.ts - THE GAME'S SIDE OF THE TYRE AND LIQUID SOUNDS: takes the
 // moments the sim noted this frame (liquidqueue.ts) and reads the leaks running on your car and
 // the AI cars, and hands them to the sound (audioliquid.ts). Silent on the menu, at pause, behind
 // the loading screen and in a walkthrough. Read only: nothing here changes the sim.

@@ -17,6 +17,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-06, TYRE AND LIQUID SOUNDS (owner: "N yes"; ?tyreliquid deleted, the default)
+
+- [x] TYRE AND LIQUID SOUNDS - BUILT 12-06 as ?tyreliquid (owner picks by ear from worker I's demos): BLOW-OUT (a burst, flat in 0.5 s) = puncture-1's start + slowleak-2 as the deflation, one 0.6 s file; PUNCTURE (a hit's fast leak) = the bead-seater air blast + its short hiss (1.6 s); SLOW PUNCTURE = that blast alone (0.5 s) at half level, then slowleak-1 as a quiet loop while tyreLeak > 0 and the tyre has air, fading as it empties; OIL SPILL (crash or roll, when a patch lands) = splash-2 120 ms after the hit; RADIATOR BURST (water shows) = steam-2, then the trickle-3 loop as the water leak while engLeak and water remain, by leak rate; OIL LEAK (oilLeak with oil left) = the same trickle at 0.6 of the water's (owner 12-06: "quiet version of a normal leak"); water and oil together: one voice, the louder. Own car CAR group, others WORLD by crashNearness (audiocrash.ts). Caps: 3 one-shots, 2 leak loops. src/audioliquid.ts, game/liquidsounds.ts, liquidqueue.ts, tools/lib/tyreliquidfx.mjs. Levels untuned: the owner judges by ear. PASSED 12-06 on the in-game demo tyreliquid-ingame; the switch is gone.
+
 ## PASSED 12-06, TYRE THUDS, CRASH TAILS, CAR PART SOUNDS (owner: "A and B pass")
 
 - [x] Tyre walls and loose tyres thud, noted from the object hit by closing speed (cones/coneCar.ts, coneGrid.ts; CRASH_TYRE 1-20 m/s -> 0.5-1.0, 0.25 s per object; tyre-vs-tyre knocks above 2 m/s at half gain). Every crash rings out with a 0.15 s fade (CRASH_FADE_S), the light file tail rebuilt; CRASH_MASTER 0.8 (-2 dB). Car parts: off, hit (wall / car / object above 2 m/s), driven over, slide or pushed (the scrape loop at 0.3), light / medium / heavy by kind (crashtable.ts CRASH_PARTS), 0.3 s per part, at most 8 a second nearest first, never stealing a car crash voice. PASSED 12-06 on the demos tyre-ingame / parts-ingame.

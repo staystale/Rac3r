@@ -1,4 +1,4 @@
-// audioliquid.ts - THE TYRE AND LIQUID SOUNDS (?tyreliquid, owner picks 12-06). Real recordings
+// audioliquid.ts - THE TYRE AND LIQUID SOUNDS (owner picks 12-06). Real recordings
 // (tools/lib/tyreliquidfx.mjs's bake, assets/sound/tyreliquid/, the manifest's "tyreliquid"),
 // loaded once on first use with audiosamples.ts's fetchManifest / grabSound. Your own car's go
 // into the CAR group, another car's into the WORLD group by its distance (audiocrash.ts

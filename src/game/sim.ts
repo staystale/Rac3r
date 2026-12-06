@@ -439,7 +439,7 @@ export function updateAudio() {
     if (FIX.siren) stepSirens();
     if (FIX.aiengines) stepAiEngines();
     stepCrashSounds();
-    if (FIX.tyreliquid) stepLiquidSounds();
+    stepLiquidSounds();
   } catch (err) {
     if (shared.nanReports++ < 5) console.error('[car sim] audio.update threw:',
       (err as Error).message);
