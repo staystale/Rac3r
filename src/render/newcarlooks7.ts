@@ -4,6 +4,7 @@
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { GLASS_HI, INK, MESH, STEEL, inside, planBody } from "./newcarlooks.ts";
 import { SHADE, SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
+import { scanyahCab, scanyahChassis, scanyahPlan } from "./newcarlooks3.ts";
 import { hatchCabin } from "./rxcarlooks.ts";
 import { SPRITE_PPM } from "./shared.ts";
 
@@ -159,10 +160,31 @@ function paintAtomm(spr: SpriteCtx): void {
 }
 
 
+/**
+ * VOLVOH FH 460 (a Volvo FH 4x2 tractor unit): the Globetrotter cab-over cab with its roof
+ * spoiler and sun visor, the chassis behind with the fifth wheel waiting for a trailer, the twin
+ * rear wheels' mudguards, the tanks - the Scanyah's chassis and cab drawing in Volvo's blue with
+ * the FH's own broad lamp clusters and the lit iron-mark grille.
+ * @param spr the painting context
+ */
+function paintFh(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * scanyahPlan(x / (len - 1)));
+  scanyahChassis(spr);
+  scanyahCab(spr);
+  // the FH's lamp clusters at the cab's corners, the grille's bar
+  for (const y of [1, wid - 5]) block(len - 2, y, 2, 4, HEAD);
+  block(len - 1, mid - 3, 1, 7, CHR);
+  for (const y of [mid - 5, mid + 3]) block(0, y, 1, 2, TAIL);
+  block(-1, 2, 1, wid - 4, INK);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
   ['fjord-mondayo', { paint: paintMondayo, bare: true }],
   ['toyoter-emarrtoo', { paint: paintEmarrtoo, bare: true }],
   ['aerial-atomm', { paint: paintAtomm, bare: true }],
+  ['volvoh-fh460', { paint: paintFh, bare: true }],
 ];

@@ -114,6 +114,7 @@ const SHAPES: Record<string, RollShape> = {
   'fjord-mondayo': { round: 0.5, side: 0.8 },
   'toyoter-emarrtoo': { round: 0.5, side: 0.65 },
   'aerial-atomm': { round: 0.2, side: 0.15 },
+  'volvoh-fh460': { round: 0.2, side: 0.9 },
 };
 
 // the dig: its chance at round 0, and the share of the spin it leaves

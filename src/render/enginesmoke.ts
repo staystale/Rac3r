@@ -143,6 +143,7 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   mondayo: { pipes: [[-0.5, 0.3]] },
   emarrtoo: { pipes: [[-0.5, 0.3]] },
   atomm: { pipes: [[-0.5, 0.3]] },
+  fh460: { pipes: [[0.08, 0.42]], up: true },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;
 

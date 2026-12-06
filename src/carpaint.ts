@@ -101,6 +101,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'fjord-mondayo': { third: '#16181d' },
   'toyoter-emarrtoo': { third: '#c8102e' },
   'aerial-atomm': { third: '#f2a900' },
+  'volvoh-fh460': { third: '#16181d' },
 };
 
 /**
@@ -231,4 +232,5 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'fjord-mondayo': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
   'toyoter-emarrtoo': { wF: 0.185, wR: 0.205, dia: 0.578, rim: 0.356 },   // 185/60 R14 front, 205/60 R14 rear (EST: the sheets differ)
   'aerial-atomm': { wF: 0.205, wR: 0.225, dia: 0.61, rim: 0.406 },   // 205/45 R16 front, 225/45 R16 rear (EST)
+  'volvoh-fh460': { wF: 0.315, wR: 0.63, dia: 1.01, rim: 0.572 },   // 315/70 R22.5, twins
 };

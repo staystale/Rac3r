@@ -183,6 +183,7 @@ const REAL_SIZE: Record<string, RealSize> = {
   'fjord-mondayo': { len: 4.481, wid: 1.748, lf: 1.055, lr: 1.65, trackWidth: 1.49 },
   'toyoter-emarrtoo': { len: 3.955, wid: 1.665, lf: 1.322, lr: 0.998, trackWidth: 1.445 },
   'aerial-atomm': { len: 3.41, wid: 1.83, lf: 1.334, lr: 0.966, trackWidth: 1.55 },
+  'volvoh-fh460': { len: 6.0, wid: 2.5, lf: 1.33, lr: 2.47, trackWidth: 2.05 },
 };
 
 /**

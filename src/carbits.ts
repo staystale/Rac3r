@@ -294,6 +294,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'fjord-mondayo': { doors: FOUR_DOORS, mirrors: { at: 0.62, rim: true, col: 'black' } },
   'toyoter-emarrtoo': { doors: TWO_DOORS, mirrors: { at: 0.605, rim: true, col: 'black' } },
   'aerial-atomm': { doors: [], bumper: 'none', mirrors: 'none' },
+  'volvoh-fh460': { doors: [[0.68, 0.86]], bumper: 'steel',
+    mirrors: { at: 0.87, col: 'black', big: true } },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -708,6 +710,8 @@ export const CAR_BITS: Record<string, CarBits> = {
     radiator: 'front' },
   'aerial-atomm': { pipes: 1, pipesAt: 'right', front: 'none', rear: 'none', engine: 'mid',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'volvoh-fh460': { pipes: 1, pipesAt: 'stack', front: 'bonnet', rear: 'none', engine: 'front',
+    cyl: 6, layout: 'inline', mount: 'long', radiator: 'front' },
 };
 
 /**

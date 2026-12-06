@@ -125,6 +125,7 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'fjord-mondayo': null,
   'toyoter-emarrtoo': null,
   'aerial-atomm': null,
+  'volvoh-fh460': null,
 };
 
 /** The sprite's pixels and what the step reads of them. */

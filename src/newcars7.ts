@@ -119,6 +119,36 @@ const ATOMM: RosterRow = {
 };
 
 
+// Volvo FH 460 4x2 tractor unit (2nd generation, 2012-; Volvo Trucks' brochure, en.wikipedia
+// "Volvo FH" - RECALLED published figures, not re-fetched on 12-06): the D13K460 12.8 L six at
+// the front under the cab, 338 kW (460 hp) at 1,400-1,800, 2,300 Nm at 1,000-1,400; the 12-speed
+// I-Shift (AT2412C: 14.94 .. 1.00, treated as a manual here as the Scanyah's Opticruise); RWD
+// on twin rear wheels, the 4x2 (the Scanyah's layout: one drive axle); 4x2 Globetrotter ~7,600 kg
+// empty (the sheets give 7,300-8,000); 315/70 R22.5; ABS, EBS and traction control; the UK / EU
+// lorry limiter 90 km/h (physics/limiter.ts). EST: ~6.0 x 2.5 m (the cab and chassis as the
+// Scanyah's), the wheelbase 3,800, 35 / 65 with no trailer, the 2,100 limit, the final drive
+// (2.85: ~1,350 rpm at 90 in top), Cd 0.6 x 9.5 m^2, the CG 1.1 m, the springs. 4x2, not the 6x2:
+// the Scanyah's own layout, no steering rear axle to model.
+const FH460: RosterRow = {
+  id: 'volvoh-fh460', name: 'Volvoh FH 460', kind: 'fh460', cls: 'road',
+  rimIn: 22,   // its real rim, inches (what tyres fit)
+  cg: 1.1, rideH: 0.3, cyl: 6,
+  aids: { abs: true, tcs: true },
+  mass: 7600, lf: 1.33, lr: 2.47, len: 6.0, wid: 2.5, trackWidth: 2.05, trackR: 1.83,
+  // 315/70 R22.5: 1.01 m across, 0.315 m wide
+  tyreWidth: 0.315, wheelR: tyreR(315, 70, 22.5),
+  drive: 0.0, brakeBiasF: 0.45, caF: 260000, caR: 420000, mu: 0.85,
+  curve: realCurve({ idle: 600, low: 0.75, nm: 2300, nmFrom: 1000, nmTo: 1400,
+    kw: 338, kwAt: 1800, redline: 2100 }),
+  redline: 2100, upshiftRpm: 1900, downshiftRpm: 1100, idleRpm: 600,
+  gears: [14.94, 11.73, 9.04, 7.09, 5.54, 4.35, 3.44, 2.7, 2.08, 1.63, 1.28, 1.0],
+  finalDrive: 2.85, dragC: dragOf(0.6, 9.5),
+  susF: 1.3, susZ: 0.35,
+  // Volvo's blue cab, the roof the second colour, black details
+  paint: '#1f4e8c', trim: '#dfe1dc', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
 interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
 
@@ -128,6 +158,7 @@ const BATCH6: Batch6Car[] = [
   { row: MONDAYO, isOn: FIX.mondayo, licensed: 600, from: 'saloon-rwd' },
   { row: EMARRTOO, isOn: FIX.emarrtoo, licensed: 700, from: 'hatch-rwd' },
   { row: ATOMM, isOn: FIX.atomm, licensed: 350, from: 'hatch-rwd' },
+  { row: FH460, isOn: FIX.fh460, licensed: 0, from: 'none' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */

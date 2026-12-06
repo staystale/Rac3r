@@ -224,4 +224,6 @@ export const REAL_FIGURES = {
   'aerial-atomm': { real: 'Ariel Atom 3 245 (2007-09, K20A, 6MT, mid RWD)',
     topKph: 237, zeroTo100: 3.7,
     note: 'Ariel / en.wikipedia (recalled; top 145-150 mph, midpoint); 0-100 from 0-60 mph ~3.4 s' },
+  'volvoh-fh460': { real: 'Volvo FH 460 4x2 tractor (D13K460, I-Shift 12-speed)', topKph: 90,
+    zeroTo100: null, note: 'the EU lorry limiter (90 km/h); no 0-100' },
 };
