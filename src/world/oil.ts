@@ -14,6 +14,7 @@ import { deckShiftOf } from "./deckwear.ts";
 import { getCell, wearDirty, wearKey, wearMap, WEAR_CELL } from "./wear.ts";
 import { fieldCoverAt } from "./coverfield.ts";
 import { PASS } from "./pass.ts";
+import { noteLiquid } from "../liquidqueue.ts";
 import type { WearCell } from "./types.ts";
 
 // the ground that soaks oil up (no cover, no grip lost)
@@ -70,14 +71,20 @@ function spillPatch(car: SpillCar, count: number, rnd: () => number): void {
   const spread = OIL_REACH_M * Math.sqrt(count / 4);
   // (on a bridge or in a tunnel, its own ground: world/deckwear.ts)
   const fromX = (car.x || 0) + deckShiftOf(car);
+  let isLanded = false;
   for (let i = 0; i < count; i++) {
     for (let attempt = 0; attempt < DROP_TRIES; attempt++) {
       const angle = rnd() * Math.PI * 2, reach = rnd() * spread;
       const landed = spillOil(fromX + Math.cos(angle) * reach,
         (car.y || 0) + Math.sin(angle) * reach, SPILL_GEN);
-      if (landed) break;
+      if (landed) {
+        isLanded = true;
+        break;
+      }
     }
   }
+  // (for the sound, only when a patch landed: audioliquid.ts)
+  if (isLanded) noteLiquid({ kind: 'oilspill', car, x: car.x || 0, y: car.y || 0 });
 }
 
 /**

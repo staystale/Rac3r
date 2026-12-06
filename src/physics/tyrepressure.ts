@@ -11,6 +11,7 @@
 // (0 front -y, 1 front +y, 2 rear -y, 3 rear +y). A wheel that has come off (world/wheels.ts
 // wheelGone) has no tyre: no new leak, no air lost, no run to the rim, nothing in car.wreck.
 import { wheelGone } from '../world/wheels.ts';
+import { noteLiquid } from '../liquidqueue.ts';
 
 /** The tyre-pressure state on a car (all four arrays by damage corner). */
 export interface PressureState {
@@ -75,11 +76,15 @@ export function pressureInit(car: PressureCar): void {
  * @param corner the damage corner
  * @param fast true for a burst
  * @param rnd the random source (a slow leak's pace)
+ * @param isHit true when a hit's puncture (not a heat burst): its sound is the puncture's
  */
 export function startLeak(car: PressureCar, corner: number, fast: boolean,
-  rnd: () => number = Math.random): void {
+  rnd: () => number = Math.random, isHit = false): void {
   if (!car.tyreLeak || !car.tyreP || car.tyreLeak[corner] > 0 || wheelGone(car, corner)) return;
   car.tyreLeak[corner] = fast ? FAST_LEAK : 1 / (SLOW_MIN_S + SLOW_SPREAD_S * rnd());
+  // (for the sound: audioliquid.ts)
+  noteLiquid({ kind: !fast ? 'slowpunct' : isHit ? 'puncture' : 'blowout', car,
+    x: (car as { x?: number }).x ?? 0, y: (car as { y?: number }).y ?? 0 });
   if (fast) {
     // the car pulls hard toward the side that went (+y corners 1 and 3 pull +y)
     car.tyreKick = KICK_TOE * (corner % 2 ? 1 : -1) * (corner < 2 ? 1 : 0.5);

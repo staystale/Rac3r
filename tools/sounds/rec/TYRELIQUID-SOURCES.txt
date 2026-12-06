@@ -1,0 +1,19 @@
+Real recordings for the tyre and liquid sounds (?tyreliquid), the owner's picks of 12-06, cut and
+levelled for the listening folder (22050 Hz mono) and baked by tools/lib/tyreliquidfx.mjs into
+assets/sound/tyreliquid/. The other candidates were dropped. Credits: CREDITS.md.
+
+tl-blowout-1.wav       "Tire Bead Seater Air Blast" - j_soundeffects (freesound.org/s/863981)  CC BY 4.0
+                       (the puncture: the blast and its short hiss; its first 0.5 s, the slow puncture's blast)
+tl-puncture-1.wav      "knifeintyre2.wav" - vumseplutten1709 (freesound.org/s/206116)  CC0 1.0
+                       (the start of the blow-out)
+tl-slowleak-2.wav      "Air Leaking Out Sound" - Mike Koenig, SoundBible.com  CC BY 3.0
+                       https://soundbible.com/mp3/Air%20Leaking%20Out%20Sound-SoundBible.com-714635080.mp3
+                       (the blow-out's deflation under its end)
+tl-slowleak-1-loop.wav "FuiteDeGaz.wav" - davidou (freesound.org/s/88461)  CC0 1.0
+                       (the slow puncture's hiss loop)
+tl-splash-2.wav        "Ooze, Flowing, Gushing, Slimy" - NoahBangs (freesound.org/s/695484)  CC BY 4.0
+                       (the oil spill)
+tl-steam-2.wav         "S41-18 Large burst of steam.wav" - craigsmith (freesound.org/s/675574)  CC0 1.0
+                       (the radiator burst)
+tl-trickle-3-loop.wav  "Water Spigget onto Mud 2.wav" - JustinBW (freesound.org/s/70207)  CC BY 4.0
+                       (the water and oil leak loop)

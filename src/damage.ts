@@ -211,7 +211,7 @@ function hardHitCorners(
     car.crushL[corner] = Math.min(1, car.crushL[corner] + add * endW);
     car.crushS[corner] = Math.min(1, car.crushS[corner] + add * (1 - endW));
     if (add >= PUNCT_HIT && !isPunctured(car, corner) && rnd() < PUNCT_P * punctureK) {
-      startLeak(car, corner, true, rnd);
+      startLeak(car, corner, true, rnd, true);
     }
     // a part off, a window broken (world/debris.ts)
     crashDebris(car, corner, add, endW, rnd);

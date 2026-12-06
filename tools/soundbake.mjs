@@ -17,6 +17,7 @@ import { findGrains } from './lib/bitsgrains.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
 import { bakeRoadfx, HIGHPASS_HZ } from './lib/roadfx.mjs';
 import { bakeCrowdwind } from './lib/crowdwindfx.mjs';
+import { bakeTyreliquid } from './lib/tyreliquidfx.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outDir = root + 'assets/sound/', specDir = root + 'tools/scratch/spectro/';
@@ -215,6 +216,8 @@ for (const [key, file] of [['a', 'bits-debris-koenig.wav'], ['b', 'bits-coin-hun
 const roadRows = bakeRoadfx(root, manifest);
 // ?crowdwind: the crowd and the wind (tools/lib/crowdwindfx.mjs)
 const crowdRows = bakeCrowdwind(root, manifest);
+// ?tyreliquid: the tyre and liquid sounds (tools/lib/tyreliquidfx.mjs)
+const liquidRows = bakeTyreliquid(root, manifest);
 writeFileSync(outDir + 'manifest.json', JSON.stringify(manifest, null, 1) + '\n');
 
 const pct = (val) => (val * 100).toFixed(1).padStart(6);
@@ -249,4 +252,8 @@ for (const row of roadRows) {
 console.log('crowdwind (scaled to one RMS):');
 for (const row of crowdRows) {
   console.log('  ' + row.name.padEnd(16) + row.before.toFixed(1).padStart(7) + ' -> ' + row.after.toFixed(1) + ' dB');
+}
+console.log('tyreliquid:');
+for (const row of liquidRows) {
+  console.log('  ' + row.name.padEnd(12) + row.seconds.toFixed(2).padStart(6) + ' s' + row.rmsDb.toFixed(1).padStart(8) + ' dB');
 }

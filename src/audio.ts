@@ -4,6 +4,8 @@
 
 import { playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG } from './audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
+import { playLiquid, updateLeaks, LIQUID_LOG, LEAK_LEVELS } from './audioliquid.ts';
+import type { LeakEvent, LiquidEvent } from './audioliquid.ts';
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { updateAiEngines, silenceAiEngines, aiEngineDebug } from './audioaiengines.ts';
@@ -269,6 +271,23 @@ function updateCrashes(state: AudioState, events: CrashEvent[], scrapes: ScrapeE
 }
 
 /**
+ * The tyre and liquid sounds per frame (game/liquidsounds.ts): yours into the CAR group, others'
+ * into the WORLD group.
+ * @param state the audio state
+ * @param events this frame's moments
+ * @param leaks the leaks running
+ * @param frameS the frame's length, s
+ */
+function updateLiquids(state: AudioState, events: LiquidEvent[], leaks: LeakEvent[],
+  frameS: number): void {
+  const { ctx, masterGain } = state;
+  if (!ctx || !masterGain || ctx.state !== 'running' || state.muted) return;
+  const live = state as LiveAudio;
+  playLiquid(ctx, outOf(live, 'car'), outOf(live, 'world'), events);
+  updateLeaks(ctx, outOf(live, 'car'), outOf(live, 'world'), leaks, frameS);
+}
+
+/**
  * The sound API with no sound (no Web Audio, or sound turned off): every call does nothing.
  * @returns the silent API
  */
@@ -281,6 +300,7 @@ function silentAudio() {
     aiEngines: () => {},
     get aiEngineLevels() { return null; },
     crashes: () => {},
+    liquids: () => {},
     get sirensOn() { return 0; },
     toggleMute: () => false,
     setVolume: () => {},
@@ -330,6 +350,9 @@ export function createAudio(enabled: boolean = true) {
     get aiEngineLevels() { return aiEngineDebug(); },
     crashes: (list: CrashEvent[], scrapes: ScrapeEvent[], dt: number) =>
       updateCrashes(state, list, scrapes, dt),
+    liquids: (events: LiquidEvent[], leaks: LeakEvent[], dt: number) =>
+      updateLiquids(state, events, leaks, dt),
+    get liquidDebug() { return { log: LIQUID_LOG, leaks: LEAK_LEVELS }; },
     get crashDebug() { return { crashes: CRASH_LOG, scrapes: SCRAPE_LOG }; },
     // the siren voices sounding now (tools)
     get sirensOn() { return state.sirens ? countSounding(state.sirens) : 0; },

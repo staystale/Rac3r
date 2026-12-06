@@ -21,6 +21,8 @@ export interface SoundManifest {
   siren: { file: string; loopS: number };
   // the crowd and wind (tools/lib/crowdwindfx.mjs): the crowd's and the wind's loops
   crowdwind?: { crowd: string; wind: string };
+  // ?tyreliquid (tools/lib/tyreliquidfx.mjs): the tyre and liquid sounds by name
+  tyreliquid?: Record<string, string>;
   // the crash sounds by key (crashtable.ts): light, medium, heavy and the tyre barrier
   crash: Record<string, string>;
   // the bits-falling candidates by key: the file and its grains [start s, length s]

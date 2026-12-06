@@ -17,6 +17,7 @@ import { WEATHER } from '../world/weather.ts';
 import { SPRAY_WET } from '../world/surfaces.ts';
 import { getCell, wearDirty, WEAR_CELL } from '../world/wear.ts';
 import { spillOil, DRIP_GEN, DROP_TRIES } from '../world/oil.ts';
+import { noteLiquid } from '../liquidqueue.ts';
 import { deckShiftOf } from '../world/deckwear.ts';
 import { radiatorAt, sumpAt } from './leakplaces.ts';
 
@@ -285,6 +286,8 @@ function waterBurst(car: EngineCar & EngineState, size: number, rnd: () => numbe
   }
   // (only the water that showed leaves the radiator now; the slow leak carries on)
   car.engWater -= landed / WATER_CELLS;
+  // (for the sound, only when water showed: audioliquid.ts)
+  if (landed > 0) noteLiquid({ kind: 'burst', car, x: car.x, y: car.y });
 }
 
 /**

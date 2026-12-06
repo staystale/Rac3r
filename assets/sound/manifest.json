@@ -723,5 +723,14 @@
  "crowdwind": {
   "crowd": "crowdwind/crowd.wav",
   "wind": "crowdwind/wind.wav"
+ },
+ "tyreliquid": {
+  "blowout": "tyreliquid/blowout.wav",
+  "puncture": "tyreliquid/puncture.wav",
+  "slowstart": "tyreliquid/slowstart.wav",
+  "slowleak": "tyreliquid/slowleak.wav",
+  "splash": "tyreliquid/splash.wav",
+  "steam": "tyreliquid/steam.wav",
+  "trickle": "tyreliquid/trickle.wav"
  }
 }
