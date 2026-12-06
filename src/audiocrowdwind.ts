@@ -21,7 +21,7 @@ export const STADIUM_FADE_S = 2;
 /** The crowd's level at a stadium start (passed: owner "U ok"). */
 export const STADIUM_GAIN = 0.8;
 /** THE PASS-BY CROWD'S LEVEL, the one number the owner picks by ear (12-06, "V is too quiet"): the
- * options offered were 0.45 (V1), 0.6 (V2, this), 0.8 (V3, the stadium start's); it was 0.3. */
+ * options offered were 0.45 (V1), 0.6 (V2, picked), 0.8 (V3, the stadium start's); it was 0.3. */
 export const PASS_GAIN = 0.6;
 /** m from a crowd source: full inside NEAR (a stage's crowds stand ~18 m off the road's middle),
  * none beyond FAR. */
@@ -29,8 +29,8 @@ export const PASS_NEAR_M = 20, PASS_FAR_M = 40;
 /** m/s: the wind starts at 100 mph (161 km/h) and is full at 250 km/h. */
 export const WIND_FROM_MS = 161 / 3.6, WIND_FULL_MS = 250 / 3.6;
 /** THE WIND'S LEVEL AT FULL, the one number the owner picks by ear (12-06, "W is too quiet"): the
- * options offered were 1.0 (W1), 1.3 (W2, this), 1.6 (W3); it was 0.7. */
-export const WIND_GAIN = 1.3;
+ * options offered were 1.0 (W1), 1.3 (W2), 1.6 (W3, picked); it was 0.7. */
+export const WIND_GAIN = 1.6;
 /** The wind's pitch (playbackRate) at its start / at WIND_RATE_MS. */
 export const WIND_RATE_LOW = 0.95, WIND_RATE_HIGH = 1.1;
 /** m/s (280 km/h): where the pitch has risen to its high. */

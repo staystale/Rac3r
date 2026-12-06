@@ -80,6 +80,18 @@ export function outOf(state: LiveAudio, group: GroupId): AudioNode {
 }
 
 /**
+ * Wakes the context when it is not running: 'suspended' (autoplay, a browser's own pause) or
+ * iOS Safari's 'interrupted' (the page was left, a call, the lock screen), which never comes
+ * back on its own and which resume() only lifts from a user gesture or once visible again.
+ * @param state the audio state
+ */
+function wakeAudio(state: AudioState): void {
+  const ctx = state.ctx;
+  if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+  ctx.resume().catch(() => {});
+}
+
+/**
  * Creates the context on first call (later calls just resume it) and builds every voice.
  * @param state the audio state
  * @param AudioCtx the AudioContext constructor
@@ -87,7 +99,7 @@ export function outOf(state: LiveAudio, group: GroupId): AudioNode {
  */
 function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
   if (state.ctx) {
-    if (state.ctx.state === 'suspended') state.ctx.resume().catch(() => {});
+    wakeAudio(state);
     return;
   }
 
@@ -103,14 +115,17 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     masterGain.connect(ctx.destination);
     state.groups = buildGroups(ctx, masterGain, state.groupSets);
 
-    // Auto-unlock on any user gesture across the document
+    // Auto-unlock on any user gesture across the document, and wake again on coming back to
+    // the page (left for another app or tab, the context is suspended or interrupted)
     if (typeof window !== 'undefined') {
-      const unlock = () => {
-        if (state.ctx && state.ctx.state === 'suspended') state.ctx.resume().catch(() => {});
-      };
-      for (const evName of ['click', 'touchstart', 'touchend', 'pointerdown', 'keydown']) {
+      const unlock = () => wakeAudio(state);
+      for (const evName of ['click', 'touchstart', 'touchend', 'pointerdown', 'keydown',
+        'pageshow', 'focus']) {
         window.addEventListener(evName, unlock, { passive: true });
       }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) unlock();
+      });
     }
 
   } catch {
@@ -127,7 +142,7 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
 function updateAudio(state: AudioState, car: AudioCar) {
   const { ctx } = state;
   if (!ctx) return;
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  if (ctx.state !== 'running') wakeAudio(state);
   if (ctx.state !== 'running' || state.muted || state.volume <= 0.001) return;
 
   const now = ctx.currentTime;
