@@ -16,7 +16,8 @@ import { folkPlan, hatchCabin } from "./rxcarlooks.ts";
  * @param noseRound the share of the length the nose rounds over
  * @returns the half width, 0..1
  */
-function roundPlan(share: number, waist: number, tailRound: number, noseRound: number): number {
+export function roundPlan(share: number, waist: number, tailRound: number,
+  noseRound: number): number {
   const arch = Math.max(inside(share, 0.08, 0.3, 0.05), inside(share, 0.68, 0.9, 0.05));
   const tail = share < tailRound ? 0.75 + 0.25 * Math.sqrt(share / tailRound) : 1;
   const nose = share > 1 - noseRound ? 0.75 + 0.25 * Math.sqrt((1 - share) / noseRound) : 1;
@@ -29,7 +30,7 @@ function roundPlan(share: number, waist: number, tailRound: number, noseRound: n
  * @param inset px in from each side
  * @param sizePx the lamp's size, px
  */
-function roundLamps(spr: SpriteCtx, inset: number, sizePx: number): void {
+export function roundLamps(spr: SpriteCtx, inset: number, sizePx: number): void {
   const { lengthPx: len, widthPx: wid, block } = spr;
   for (const y of [inset, wid - inset - sizePx]) {
     block(len - sizePx, y, sizePx, sizePx, HEAD);
@@ -204,7 +205,7 @@ function paintMadzaFree(spr: SpriteCtx): void {
  * @param until the screen's top, a share of the length
  * @param topCol the top's colour, or '' when open
  */
-function keiCockpit(spr: SpriteCtx, from: number, until: number, topCol: string): void {
+export function keiCockpit(spr: SpriteCtx, from: number, until: number, topCol: string): void {
   const { mid, third, block, along } = spr;
   const back = along(from), screen = along(until), cabinHalf = Math.round(mid * 0.68);
   block(back, mid - cabinHalf, screen - back, cabinHalf * 2 + 1, topCol || INK);

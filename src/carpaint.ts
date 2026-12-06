@@ -96,6 +96,12 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'kiya-seed': { third: '#22252b' }, 'madza-free': { third: '#9c2a2a' },
   'suzooki-capuchino': { third: '#16181d' }, 'honder-beet': { third: '#16181d' },
   'dyehatsu-copenn': { third: '#2f5d3a' }, 'suzooki-jimminy': { third: '#16181d' },
+  // CAR BATCH 6 PART B
+  'fjord-mustung': { third: '#16181d' }, 'doge-chargah': { third: '#16181d' },
+  'nissun-350zed': { third: '#16181d' }, 'toyoter-soopra': { third: '#16181d' },
+  'mitsubushy-showgun': { third: '#16181d' }, 'ordi-arr8': { third: '#16181d' },
+  'nissun-gtarr': { third: '#16181d' }, 'bmv-em5': { third: '#16181d' },
+  'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
 /**
@@ -221,4 +227,15 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'honder-beet': { wF: 0.155, wR: 0.165, dia: 0.553, rim: 0.356 },   // 155/65 R13, 165/60 R14
   'dyehatsu-copenn': { wF: 0.165, wR: 0.165, dia: 0.546, rim: 0.381 },   // 165/50 R15
   'suzooki-jimminy': { wF: 0.205, wR: 0.205, dia: 0.668, rim: 0.381 },   // 205/70 R15
+  // CAR BATCH 6 PART B
+  'fjord-mustung': { wF: 0.205, wR: 0.205, dia: 0.643, rim: 0.356 },   // EST 205/70 R14 (E70)
+  'doge-chargah': { wF: 0.215, wR: 0.215, dia: 0.657, rim: 0.356 },   // F70-14 ~ 215/70 R14
+  'nissun-350zed': { wF: 0.225, wR: 0.235, dia: 0.667, rim: 0.432 },   // 225/50 + 235/50 R17
+  'toyoter-soopra': { wF: 0.235, wR: 0.255, dia: 0.638, rim: 0.432 },   // 235/45 + 255/40 ZR17
+  'mitsubushy-showgun': { wF: 0.265, wR: 0.265, dia: 0.776, rim: 0.432 },   // 265/65 R17
+  'ordi-arr8': { wF: 0.235, wR: 0.295, dia: 0.66, rim: 0.483 },   // 235/35 + 295/30 R19
+  'nissun-gtarr': { wF: 0.255, wR: 0.285, dia: 0.708, rim: 0.508 },   // 255/40 + 285/35 R20
+  'bmv-em5': { wF: 0.245, wR: 0.275, dia: 0.661, rim: 0.457 },   // 245/40 + 275/35 ZR18
+  'honder-ess2000': { wF: 0.205, wR: 0.225, dia: 0.63, rim: 0.406 },   // 205/55 + 225/50 R16
+  'smurt-roadstar': { wF: 0.165, wR: 0.205, dia: 0.576, rim: 0.381 },   // 165/55 + 205/50 R15
 };

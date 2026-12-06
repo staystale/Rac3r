@@ -5,6 +5,7 @@ import type { HighwayLevel, TrafficCar, TrafficVehicle } from "./types.ts";
 import type { PoliceOrders } from "./trafficPolice.ts";
 import { CLOCK, calendarAt } from '../world/clock.ts';
 import { BATCH5_TRAFFIC, batch5Share } from '../newcars6.ts';
+import { BATCH6B_TRAFFIC } from '../newcars8.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -184,6 +185,8 @@ export const VEH: [string, number][] = [
   ['skool-bus', SCHOOL_BUSES],
   // car batch 5's, each at its real share while its switch is on (newcars6.ts)
   ...BATCH5_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 6 part B, each at its share while its switch is on (newcars8.ts)
+  ...BATCH6B_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
 // id + paint)

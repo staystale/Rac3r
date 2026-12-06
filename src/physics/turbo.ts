@@ -68,6 +68,11 @@ export const TURBO: Record<string, TurboSpec> = {
   // CAR BATCH 5: the Cappuccino's and the Copen's little turbos (a small petrol turbo's)
   'suzooki-capuchino': { spoolS: 0.35, naShare: 0.6 },
   'dyehatsu-copenn': { spoolS: 0.35, naShare: 0.6 },
+  // CAR BATCH 6 PART B (EST): the Supra's sequential twins, the GT-R's twin turbos, the
+  // Roadster's little single
+  'toyoter-soopra': { spoolS: 0.7, naShare: 0.55 },
+  'nissun-gtarr': { spoolS: 0.5, naShare: 0.55 },
+  'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 
 /** A car as the turbo reads it: its spec's id, its boost level (written). */
