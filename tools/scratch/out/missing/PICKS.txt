@@ -25,3 +25,4 @@ Low-range lever .. AH4 or AH5 at random, one at a time: d21-lowrange-4 / -5
 ABS pulse ........ NONE (no dedicated sound). WIRING NOTE: while ABS is cycling, the existing brake squeal comes in short bursts with the ABS rhythm, not continuous
 Repair ........... AJ2 d23-repair-2
 Reset/restart .... no AK; use d30-menu-reset-N of the chosen menu family (menu v2)
+Countdown ........ F5 d31-countdown-5 (chip and saw family; 3 low beeps 1 s apart, then GO held 0.7 s)
