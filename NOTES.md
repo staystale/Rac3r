@@ -111,6 +111,12 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Cooper = Cooped (the Minnie Cooped S), Micra = Mikra (the Nissun Mikra R1), Silvia = Sylvya (the
   Nissun Sylvya S13 D), Fastrac = Fastrack (the JCBee Fastrack 8330), the Naffcar V8, the BriSKA F2
   Stocker, the Autograss Special.
+  BATCH 6 PART B (12-06): Dodge = Doge (OWNER-APPROVED 12-06: the Doge Chargah R/T). PROPOSED 12-06,
+  owner to approve: Mustang = Mustung (the Fjord Mustung GT), Charger = Chargah, 350Z = 350Zed (the
+  Nissun 350Zed), Supra = Soopra (the Toyoter Soopra Mk4 TT), Shogun = Showgun (the Mitsubushy
+  Showgun DI-D), R8 = Arr8 (the Ordi Arr8 V10), GT-R = GT-Arr (the Nissun GT-Arr R35), M5 = Em5 (the
+  BMV Em5 E39), S2000 = Ess2000 (the Honder Ess2000), Smart = Smurt and Roadster = Roadstar (the
+  Smurt Roadstar).
   TRACKS: Thruxton = Thruston, Castle Combe = Castle Kum (renamed from Castle Cum, owner 11-08),
   Brands Hatch = Brands Snatch,
   Knockhill = Knobhill, Lydden Hill = Slidden Hill, Kielder = Killder, Daytona = Dieatona,
