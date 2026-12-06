@@ -58,7 +58,7 @@ export function smashHut(solid: Solid, car: CarBody, into: number, pushX: number
   const prop = propOfSolid.get(solid);
   if (!prop || into < BREAK_V) return false;
   wrecked.add(prop);
-  // (?crashlayers: the planks smashing, by the closing speed)
+  // (the planks smashing, by the closing speed)
   noteLayer({ at: prop, material: 'hut', size: into, striker: car });
   car.vx += pushX * into * BREAK_LOSS;
   car.vy += pushY * into * BREAK_LOSS;

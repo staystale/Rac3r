@@ -72,7 +72,7 @@ function addPartSounds(you: { x: number; y: number }, partNotes: PartNote[],
 export function stepCrashSounds(): void {
   const notes = takeCrashes(), scrapes = activeScrapes();
   const partNotes = takePartNotes(), slides = activePartSlides();
-  // (?crashlayers: the object's own sounds: glass, the roll's crunch, a loose object's hit, a fence
+  // (the object's own sounds: glass, the roll's crunch, a loose object's hit, a fence
   // broken, a hut smashed)
   const layerNotes = takeLayerNotes();
   // (a crash that threw parts has no bits falling: the parts' sounds carry it)

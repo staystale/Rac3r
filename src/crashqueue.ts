@@ -7,7 +7,6 @@
 import { CRASH_TYRE, CRASH_PARTS } from './crashtable.ts';
 import { CRASH_MATERIAL, LAYER_FROM } from './crashmaterials.ts';
 import type { MaterialId } from './crashmaterials.ts';
-import { FIX } from './core/fixes.ts';
 
 /** One impact: where, how big (the speed change m/s hit() works from), what it hit. */
 export interface CrashNote {
@@ -72,12 +71,12 @@ export interface LayerNote {
 const LAYER_NOTES: LayerNote[] = [];
 
 /**
- * Notes a layer to play at a place (?crashlayers): the glass of a window breaking, the roll's
+ * Notes a layer to play at a place: the glass of a window breaking, the roll's
  * crunch, a wooden fence broken, a marshal hut smashed, a loose object hit.
  * @param note the layer
  */
 export function noteLayer(note: LayerNote): void {
-  if (!FIX.crashlayers || note.size < LAYER_FROM) return;
+  if (note.size < LAYER_FROM) return;
   LAYER_NOTES.push(note);
   if (LAYER_NOTES.length > 16) LAYER_NOTES.shift();
 }

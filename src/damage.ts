@@ -500,7 +500,7 @@ export function hitRoll(car: DamageCar, kind: string, side: number, weight: numb
   derive(hurt);
 }
 /**
- * The body meeting the ground crunches (?crashlayers): its roof or a side, not a tip or the wheels.
+ * The body meeting the ground crunches: its roof or a side, not a tip or the wheels.
  * @param car the car
  * @param kind what met the ground: roof, side or wheels
  * @param weight the spin it did so at, rad/s

@@ -196,7 +196,7 @@ type ScrapeRow = [number, number, number, boolean, number, boolean?];
 const SCRAPE_SCRIPT: ScrapeRow[] = [[12, 14, 15, true, 0],
   [15, 16.5, 8, false, 12], [17.5, 17.9, 10, true, 0]];
 
-// ?crashlayers: the object's own sound by material, as the game plays it (audiocrash.ts): [s,
+// the object's own sound by material, as the game plays it (audiocrash.ts): [s,
 // size m/s, what it hit, yours?, distance m, knock?, part?, a layer ALONE, the layer's recording
 // key, no layer from this crash's hit]
 const LAYERS_SCRIPT: CrashRow[] = [
@@ -229,7 +229,7 @@ const LAYERS_SCRIPT: CrashRow[] = [
 /**
  * Renders the crash layers (audiocrash.ts) offline as the game plays them: a wall, a rail with each
  * scrape cut, a car, a tree, three lamp posts, a pallet, a wooden fence knocked and broken, a
- * marshal box smashed and knocked, glass, a roll. (Needs ?crashlayers=1.)
+ * marshal box smashed and knocked, glass, a roll.
  * @returns the mono samples at 22050 Hz, 30 s
  */
 async function renderLayersDemo(): Promise<number[]> {

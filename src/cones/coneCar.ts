@@ -382,7 +382,7 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   const rel = contact.rel;
   if (obj.part) notePart(obj, 'hit', rel, car);
   if (obj.kind === 'tyrestack' || obj.kind === 'tyre') noteTyreHit(obj, rel, ctx.clock, car);
-  // (?crashlayers: the object's own sound by its material, by the closing speed at it)
+  // (the object's own sound by its material, by the closing speed at it)
   else if (!obj.part) noteObjectHit(obj, rel, ctx.clock, car);
   const speed = transferMomentum(obj, car, contact);
   countChevronImpacts(ctx, obj);

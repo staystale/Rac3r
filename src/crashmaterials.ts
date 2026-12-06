@@ -1,4 +1,4 @@
-// crashmaterials.ts - THE OBJECT'S SOUND IN A CRASH, by its material (?crashlayers; owner 12-06:
+// crashmaterials.ts - THE OBJECT'S SOUND IN A CRASH, by its material (owner 12-06:
 // "the light crash sound should come from the car, and the wood sound should come from hitting a
 // wooden object"). Every hit plays TWO layers: the car's own crash (crashtable.ts: light, medium,
 // heavy, by the car's speed change), and the OBJECT's layer here - the material of what was hit -

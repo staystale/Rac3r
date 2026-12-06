@@ -50,7 +50,8 @@
 // coupay, flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina,
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
-// crowdwind, tyreliquid, aiengines passed 12-06.)
+// crowdwind, tyreliquid, aiengines,
+// crashlayers passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
@@ -93,8 +94,4 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
-  // ?crashlayers (owner 12-06): a crash also plays the OBJECT's own sound by its material (a lamp
-  // post, a car, a tree, a rail, a smashing pallet), the glass of a window breaking and the roll's
-  // crunch (crashmaterials.ts, audiocrash.ts)
-  crashlayers: atLoad('crashlayers'),
 };

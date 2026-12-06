@@ -489,7 +489,7 @@ function windowOut(car: DebrisCar, corner: number, add: number, rnd: () => numbe
   if (rnd() >= Math.min(1, GLASS_P_MIN + (add - GLASS_HIT) / GLASS_SPAN)) return;
   car.glassOut = (car.glassOut || 0) | bit;
   shatterGlass(car, corner, rnd);
-  // (?crashlayers: the glass of the window breaking, by the size of the hit that broke it)
+  // (the glass of the window breaking, by the size of the hit that broke it)
   noteLayer({ at: car as unknown as { x: number; y: number }, material: 'glass',
     size: 3 + 11 * Math.min(1, (add - GLASS_HIT) / GLASS_SPAN) });
 }

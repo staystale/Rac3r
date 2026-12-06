@@ -231,7 +231,7 @@ export function railContact(barrier: Barrier, seg: BarrierSeg, frac: number, nx:
     car.vx += nx * into * feel.tearLoss;
     car.vy += ny * into * feel.tearLoss;
     if (mesh) car.tangleT = TANGLE_S;
-    // (?crashlayers: a wooden fence BROKEN smashes - the marshal hut's wood smash; a knock not)
+    // (a wooden fence BROKEN smashes - the marshal hut's wood smash; a knock not)
     if (barrier.kind === 'woodfence' && car.x !== undefined && car.y !== undefined) {
       noteLayer({ at: { x: car.x, y: car.y }, material: 'hut', size: into, striker: car });
     }

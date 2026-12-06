@@ -54,7 +54,7 @@ export const CRASH_SCRAPE = { key: 'scrape', speedFrom: 3, speedTo: 30, gain: [0
 export const SCRAPE_HARD_KINDS = ['car', 'banger', 'truck', 'caravan', 'armco', 'wall', 'pitwall',
   'building', 'grandstand', 'rock', 'tree', 'block', 'tower', 'sculpture', 'gantry', 'pylon',
   'lamp', 'chevron', 'jersey',
-  // (?crashlayers: the rest of the solid things, crashmaterials.ts)
+  // (the rest of the solid things, crashmaterials.ts)
   'streetlight', 'floodlight', 'parkedcar', 'plane', 'hangar', 'garagerow', 'bridge', 'tunnel'];
 // the soft or breakable kinds (listed so the coverage check can tell "soft" from "forgotten")
 export const SCRAPE_SOFT_KINDS = ['tyre', 'tyrestack', 'bale', 'straw', 'tarp', 'cone', 'box',
@@ -62,7 +62,7 @@ export const SCRAPE_SOFT_KINDS = ['tyre', 'tyrestack', 'bale', 'straw', 'tarp', 
   'cow', 'fence', 'catchfence', 'woodfence', 'line', 'board', 'flag', 'tapepost', 'windsock',
   'pallet', 'crate', 'splinters', 'exhaust', 'bumper', 'wing', 'panel', 'bonnet', 'boot',
   'spoiler', 'mirror', 'wishbone', 'strut', 'engine', 'cactus', 'barrelcactus', 'skull',
-  // (?crashlayers: a wooden hut that smashes, a fence slat, bits of a broken fence and the loose
+  // (a wooden hut that smashes, a fence slat, bits of a broken fence and the loose
   // parts and stones the loose-object tables name)
   'marshal', 'slat', 'pulp', 'bones', 'woodrail', 'woodpost', 'woodchip', 'fencepost', 'mesh',
   'shaft', 'rod', 'stone', 'stonemid', 'stonebig', 'tumbleweed'];

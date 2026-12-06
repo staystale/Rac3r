@@ -13,24 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'crashlayers',
-    added: '2026-12-06',
-    name: 'Crash layers: a hit also plays the sound of what it hit (a lamp post, a car, a tree, '
-      + 'a rail, a wooden fence, a smashing pallet), a window breaking, the crunch of a roll',
-    where: 'Test link + &crashlayers=1: any race with a barrier, a lamp post, a tree, pallets, a '
-      + 'wooden fence or a marshal box; a big crash; a roll',
-    try: 'Hit an armco rail: the crash plus a short scrape-like clang. Hit a lamp post: a metal '
-      + 'pole clang (two different ones, at random). A tree: a wooden crack. Another car: a '
-      + 'crunch. Smash a pallet at speed: a wood smash even if the car hardly slows. A wooden '
-      + 'fence: a knock, and a smash when it breaks. A marshal box: a smash when you go through '
-      + 'it. A big hit that breaks a window: glass. Roll the car: a crunch each time the roof '
-      + 'or a side meets the ground, not for tipping. A wall: nothing extra.',
-    wrong: 'An extra sound on a wall or a tyre wall, the layer louder than the crash, a layer with '
-      + 'no crash when the car really hit (it must play even when the car barely slows only for '
-      + 'loose things), a crunch while the car just tips, the same sound every time, a click or '
-      + 'a late start.',
-  },
-  {
     id: 'menusound',
     added: '2026-12-06',
     name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '
