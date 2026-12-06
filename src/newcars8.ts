@@ -151,7 +151,8 @@ const SHOWGUN: RosterRow = {
 // drive, the torque's band (5,500-6,800), the 8,700 limit, Cd 0.35 x 1.97 m^2, the CG, the
 // springs; ABS and stability control. Its V10 is unmapped: today's sound.
 // PACE (measured 3.5 s against the real 3.9; audi-mediacenter 2009 R8 5.2 FSI release: 3.9 s,
-// 1,620 kg): the manual's metal gate is a driver's change, 0.40 s (EST: the shared 0.25 is a quick one).
+// 1,620 kg): the manual's metal gate is a driver's change, 0.40 s (EST: the shared 0.25 is a
+// quick one).
 const ARR8: RosterRow = {
   id: 'ordi-arr8', name: 'Ordi Arr8 V10', kind: 'arr8', cls: 'road',
   rimIn: 19,   // its real rim, inches (what tyres fit)
