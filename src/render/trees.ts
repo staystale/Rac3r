@@ -12,7 +12,6 @@ import { calendarAt, CLOCK } from '../world/clock.ts';
 import { FIELD } from '../world/coverfield.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER, weatherSeason } from '../world/weather.ts';
-import { FIX } from '../core/fixes.ts';
 import { propsNear, screenBox } from './propgrid.ts';
 import type { Prop } from '../world/types.ts';
 import type { View } from './types.ts';
@@ -102,7 +101,7 @@ function canopyColours(prop: Prop): string[] {
 const BARE_BRANCHES = [[0.15, 0.2], [0.6, 0.18], [0.2, 0.62], [0.62, 0.6]];
 
 /**
- * A bare tree's shadow (?treeshadow): only its trunk and branches cast one - the same squares the
+ * A bare tree's shadow: only its trunk and branches cast one - the same squares the
  * tree is drawn with, thrown to the canopy shadow's side (0.25, 0.35 of the canopy side) - not the
  * whole canopy's. It follows the season with the leaves: no leaves, no canopy shadow.
  * @param ctx the canvas (origin at the tree)
@@ -133,7 +132,7 @@ export function drawSeasonTree(ctx: CanvasRenderingContext2D, prop: Prop, size: 
     ctx.fillRect(-half + size * offX, -half + size * offY, size * side, size * side);
   };
   const bare = isBare(prop);
-  if (FIX.treeshadow && bare) drawBareShadow(ctx, size);
+  if (bare) drawBareShadow(ctx, size);
   else {
     ctx.fillStyle = 'rgba(10,12,16,0.32)';
     ctx.fillRect(-half + 0.25 * size, -half + 0.35 * size, size, size);

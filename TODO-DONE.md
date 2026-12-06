@@ -17,6 +17,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-06, BARE TREE SHADOWS (owner: "bare trees ... fixed")
+
+- [x] BARE TREES CAST ONLY THEIR TRUNK'S SHADOW - BUILT 12-06 as ?treeshadow (owner 12-06: "trees that have lost their leaves still have shadows. They shouldn't."): the only way a tree loses its leaves in the game is winter (render/trees.ts isBare: a leafy tree when the season is 0); a crash does not strip a tree (the leaf pop, render/leafpop.ts, is for bushes). The bare tree drew its full canopy-sized shadow (0.32 dark, 1 x 1 canopy side) under its branches; now it casts only the trunk and the four branch squares, thrown the same way. Firs, scrub and leafy trees in leaf are unchanged. PASSED 12-06; the switch is gone.
+
 ## PASSED 12-06, RIMS AND STUB AXLES, SNOW EDGE, TORN-OFF CORNERS, SIREN, DISTANCE LAW (owner: "Rims and stub axles are okay in the game. And that's great for snow edges"; armsgone "pass"; siren and sounddist "all works")
 
 - [x] RIM AND STUB-AXLE SOUNDS - BUILT 12-06 as ?rimdrag (owner picked set 1, all from our scrape: a rim rolling, a rim locked or sliding, a torn-off wheel's axle or frame; YOUR car only; hard ground full, gravel / grass / mud / snow dull at 0.45, ice none). src/audiorim.ts reads car.onRim / car.wheelOff / the lock and slip; tools/lib/rimbake.mjs bakes the loops. Test-list entry rimdrag. PASSED 12-06 in the game, the default; its switch is gone.

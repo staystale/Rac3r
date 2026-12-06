@@ -51,7 +51,8 @@
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
 // crowdwind, tyreliquid, aiengines,
-// crashlayers, sounddist, siren, armsgone, rimdrag, snowedge passed 12-06.)
+// crashlayers, sounddist, siren, armsgone, rimdrag, snowedge,
+// treeshadow passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
@@ -89,7 +90,4 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
-  // ?treeshadow (owner 12-06: "trees that have lost their leaves still have shadows"): a bare
-  // winter tree casts only its trunk's and branches' shadow, not its canopy's (render/trees.ts)
-  treeshadow: atLoad('treeshadow'),
 };

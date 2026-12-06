@@ -13,18 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'treeshadow',
-    added: '2026-12-06',
-    name: 'A tree without leaves casts only its trunk and branches shadow',
-    where: 'Test link + &treeshadow=1: a level with trees in winter (a winter test or event, '
-      + 'TEST MODE weather: Season > Winter; Killder, Holy Jeez, Knobhill)',
-    try: 'Look at the bare winter trees: a thin shadow of trunk and branches, not a canopy-sized '
-      + 'dark square. Leafy trees in spring / summer / autumn, firs and desert scrub keep '
-      + 'their shadow as before.',
-    wrong: 'A big dark square under a bare tree, a missing shadow under a leafy tree or a fir, a '
-      + 'shadow that flickers.',
-  },
-  {
     id: 'menusound',
     added: '2026-12-06',
     name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '
