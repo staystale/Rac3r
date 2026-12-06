@@ -397,7 +397,7 @@ function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: Rend
     const tyre = tyreBox(spec, wheel.axleX < 0);
     drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid },
       (hub, innerY, thrown) => drawFixedArms(ctx, spec, wheel.axleX, wheel.side,
-        wheel.halfWidth, wellArms(spec), hub, innerY, thrown), WELL_ARMS.wishbone);
+        wheel.halfWidth, wellArms(spec), hub, innerY, thrown));
     return;
   }
   // DAMAGE: wheel gone, a hub stub

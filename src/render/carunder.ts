@@ -1,12 +1,11 @@
 // render/carunder.ts - A CAR'S CORNERS SEEN FROM BELOW (the roll's underside picture,
 // render/carprofile.ts paintUnderProfile): the subframe rail, the wishbone's two arms, a driven
 // wheel's drive shaft, a front's track rod; a wheel torn off leaves them snapped (render/
-// carcorners.ts draws the upright car's), and with ?armsgone what was thrown is not drawn.
+// carcorners.ts draws the upright car's), and what was thrown is not drawn.
 import { SPRITE_PPM } from "./shared.ts";
 import { ROD_STUB_SHARE, SUBFRAME, SUBFRAME_HALF_M, SUBFRAME_PX, railBendRad }
   from "./carcorners.ts";
 import type { RenderCarSpec } from "./types.ts";
-import { FIX } from "../core/fixes.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_SHAFT, SUSP_STRUT,
   SUSP_WISHBONE } from "../world/debris.ts";
 
@@ -92,7 +91,7 @@ function underArms(rect: (x: number, y: number, w: number, h: number, col: strin
  * rail; the wishbone's two arms from it to the hub; a driven wheel's DRIVE SHAFT from the middle;
  * a front's TRACK ROD. A wheel torn off (state.wheelOff) leaves them snapped - the arms SNAP_SHARE
  * of the way out (less with the wishbone gone), the shaft and rod stubs when they went too - and
- * a strut gone its tower's hole. With ?armsgone what was thrown is not drawn at all, and the
+ * a strut gone its tower's hole. What was thrown is not drawn at all, and the
  * rail is bent by the tearing hit's size.
  * @param rect the picture's block painter
  * @param spec the car as drawn (its drive)
@@ -106,7 +105,7 @@ export function underCorner(
   snap: { gone: boolean; off: number; tear: number }): void {
   const { mid, track, widthPx } = place, front = corner < 2, side = corner % 2 ? 1 : -1;
   const axle = front ? place.frontAxle : place.rearAxle;
-  const { gone, off } = snap, thrown = gone && FIX.armsgone ? off : 0;
+  const { gone, off } = snap, thrown = gone ? off : 0;
   const innerY = mid + side * (widthPx / 2 - SUBFRAME_M * SPRITE_PPM);
   const hubY = mid + side * track / 2, half = SUBFRAME_HALF_M * SPRITE_PPM;
   underRail(rect, { axle, innerY, half, side }, thrown ? railBendRad(snap.tear) : 0);

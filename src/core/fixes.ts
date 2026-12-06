@@ -51,7 +51,7 @@
 // puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
 // crowdwind, tyreliquid, aiengines,
-// crashlayers, sounddist, siren passed 12-06.)
+// crashlayers, sounddist, siren, armsgone passed 12-06.)
 import { envValue } from './debug.ts';
 
 /**
@@ -89,11 +89,6 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
-  // ?armsgone (owner 12-06: "anything that can snap off and is emitted should go down to the
-  // frame ... the frame rails can bend more in a big impact"): a torn corner draws only the
-  // suspension that was NOT thrown with its wheel (car.suspOff), top view and underside alike, and
-  // its frame rail bent by the tearing hit's size (car.tearSize); off = today's snapped stubs
-  armsgone: atLoad('armsgone'),
   // ?rimdrag (owner 12-06): your car's rim rolling, a rim locked or sliding and a torn-off wheel's
   // stub axle or frame dragging make metal-on-ground sounds, full on hard ground, dull on soft,
   // none on ice (audiorim.ts)
