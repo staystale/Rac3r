@@ -71,6 +71,8 @@ function addPartSounds(you: { x: number; y: number }, partNotes: PartNote[],
 export function stepCrashSounds(): void {
   const notes = takeCrashes(), scrapes = activeScrapes();
   const partNotes = takePartNotes(), slides = activePartSlides();
+  // (a crash that threw parts has no bits falling: the parts' sounds carry it)
+  const threwParts = partNotes.some((note) => note.why === 'off');
   const nowMs = performance.now(), frameS = Math.min(0.1, (nowMs - lastMs) / 1000);
   lastMs = nowMs;
   EVENTS.length = 0;
@@ -80,7 +82,7 @@ export function stepCrashSounds(): void {
     for (const note of notes) {
       if (isRepeat(nowMs, note.car.x, note.car.y)) continue;
       EVENTS.push({ size: note.size, kind: note.kind, isWheelHit: note.isWheelHit,
-        isKnock: !!note.isKnock, isOwn: (note.striker ?? note.car) === you,
+        isKnock: !!note.isKnock, noBits: threwParts, isOwn: (note.striker ?? note.car) === you,
         distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y) });
     }
     for (const note of scrapes) {

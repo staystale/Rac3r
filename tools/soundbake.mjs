@@ -13,6 +13,7 @@ import { wavBytes, readWav, SAMPLE_RATE } from './lib/dsp.mjs';
 import { FAMILIES, VARIANTS, buildEngineLoop } from './lib/enginebake.mjs';
 import { popSet } from './lib/oneshots.mjs';
 import { sirenLoop } from './lib/sirenloop.mjs';
+import { findGrains } from './lib/bitsgrains.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
 import { bakeRoadfx, HIGHPASS_HZ } from './lib/roadfx.mjs';
 import { bakeCrowdwind } from './lib/crowdwindfx.mjs';
@@ -32,6 +33,8 @@ const WHOOSH_GAIN = 0.29;
 const TURBO_HZ = 1800;
 // the turbo plays at its own pitch at full boost and a little lower at low boost
 const TURBO_RATE0 = 0.85, TURBO_SPAN = 0.15;
+// s of a bits recording kept
+const BITS_MAX_S = 5;
 // dBFS RMS of the siren loop (about -1 dBFS peak: the wail loop has a 12 dB crest factor); the
 // game lifts it to the old siren's level (SIREN_LOOP_GAIN in src/audiosiren.ts)
 const SIREN_RMS_DB = -13;
@@ -193,6 +196,19 @@ for (const [key, file] of [['light', 'crash-light-A.wav'], ['medium', 'crash-med
   ['scrape', 'scrape-v8-loop.wav']]) {
   const sig = recording(file), rel = `rec-crash-${key}.wav`;
   manifest.crash[key] = rel;
+  rows.push({ name: rel, rpm: 0, len: sig.length, ...writeSound(rel, sig), ...bandShares(sig) });
+}
+// THE BITS (a few small tinkles of metal falling, scattered after a big crash): candidate
+// recordings of bits falling, trimmed to their first BITS_MAX_S seconds, peak -6 dBFS (so they
+// compare), and the grains found in each (tools/lib/bitsgrains.mjs); the manifest's bits key
+manifest.bits = {};
+for (const [key, file] of [['a', 'bits-debris-koenig.wav'], ['b', 'bits-coin-hunt.wav'],
+  ['c', 'bits-tool-mixkit820.wav']]) {
+  const raw = recording(file).slice(0, Math.round(BITS_MAX_S * SAMPLE_RATE));
+  let top = 1e-9;
+  for (const val of raw) top = Math.max(top, Math.abs(val));
+  const sig = raw.map((val) => val * 0.5 / top), rel = `rec-bits-${key}.wav`;
+  manifest.bits[key] = { file: rel, grains: findGrains(sig) };
   rows.push({ name: rel, rpm: 0, len: sig.length, ...writeSound(rel, sig), ...bandShares(sig) });
 }
 // the road sounds (tools/lib/roadfx.mjs)
