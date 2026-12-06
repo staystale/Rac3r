@@ -317,15 +317,16 @@ export function newTriggers(): TriggerState {
  * @param input this frame's car
  * @param backfires the car's backfire count so far (render/enginesmoke.ts)
  * @param now audio clock time, s
+ * @param dumpValve false for a car with no dump valve (the diesels: turbo whistle, no blow-off)
  */
 export function stepTriggers(state: TriggerState, voice: SampleVoice, input: VoiceInput,
-  backfires: number, now: number): void {
+  backfires: number, now: number, dumpValve = true): void {
   if (state.gear >= 1 && input.gear >= 1 && input.gear !== state.gear) {
     voice.oneShot('gear', now);
     state.counts.gear++;
   }
   const lifted = state.throttle > 0.5 && input.throttle < 0.15;
-  if (lifted && state.boost > 0.5 && now - state.lastBlowAt > 0.8) {
+  if (dumpValve && lifted && state.boost > 0.5 && now - state.lastBlowAt > 0.8) {
     voice.oneShot('blowoff', now);
     state.counts.blowoff++;
     state.lastBlowAt = now;

@@ -111,7 +111,8 @@ async function renderDemo(famId: string, varId: string, kind: string): Promise<n
       const boost = car.throttle > 0 && !isEngineOnly ? Math.min(1, 0.15 + (time - 1) * 0.5) : 0;
       const input = { rpm: car.rpm, throttle: car.throttle, gear: car.gear, boost };
       voice.update(input, time);
-      stepTriggers(triggers, voice, input, isEngineOnly ? 0 : car.backfires, time);
+      stepTriggers(triggers, voice, input, isEngineOnly ? 0 : car.backfires, time,
+        famId !== 'diesel');
     }
   }
   const done = await ctx.startRendering();

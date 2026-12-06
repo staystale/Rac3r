@@ -114,7 +114,8 @@ export function updateNewSound(ctx: AudioContext, out: AudioNode, car: NewSoundC
   session.level = level;
   const input = voiceInput(car);
   session.voice.update(input, now);
-  stepTriggers(session.triggers, session.voice, input, car.backfires || 0, now);
+  stepTriggers(session.triggers, session.voice, input, car.backfires || 0, now,
+    family !== 'diesel');
   return true;
 }
 
