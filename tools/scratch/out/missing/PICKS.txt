@@ -26,3 +26,8 @@ ABS pulse ........ NONE (no dedicated sound). WIRING NOTE: while ABS is cycling,
 Repair ........... AJ2 d23-repair-2
 Reset/restart .... no AK; use d30-menu-reset-N of the chosen menu family (menu v2)
 Countdown ........ F5 d31-countdown-5 (chip and saw family; 3 low beeps 1 s apart, then GO held 0.7 s)
+Animal hit thud .. clean AE2 recut approved: opt/d20c-hit-thud-2-clean.wav
+Chequered flag ... d32-flag-2, played 2-3 times in quick succession (slightly varied timing and pitch) so it sounds like a flag waving
+Finish cheer ..... d33-cheer-1 and -2 for circuits (random), -4 for stadium venues, -5 for rallies. NEVER -3
+Money won ........ d34-money-4 for now; once the menu family is chosen, a synth flourish from that family is layered in
+Trains ........... d35-train-1, -3 and -5, a random one per train
