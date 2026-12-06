@@ -6,6 +6,8 @@ import { playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG } from './audiocrash.
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
 import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
+import { updateAiEngines, silenceAiEngines, aiEngineDebug } from './audioaiengines.ts';
+import type { EngineFrame } from './audioaiengines.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
 import { roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
@@ -163,6 +165,23 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
 }
 
 /**
+ * The other cars' engines per frame (?aiengines: game/aiengines.ts), into the WORLD group; silent
+ * while the master or the WORLD group is muted or at zero.
+ * @param state the audio state
+ * @param frame you and the cars within hearing
+ */
+function updateAiEngineVoices(state: AudioState, frame: EngineFrame) {
+  const { ctx } = state;
+  if (!ctx || ctx.state !== 'running') return;
+  const world = state.groupSets.world;
+  if (state.muted || state.volume <= 0.001 || world.muted || world.volume <= 0.001) {
+    silenceAiEngines(ctx.currentTime);
+    return;
+  }
+  updateAiEngines(ctx, outOf(state as LiveAudio, 'world'), frame, ctx.currentTime);
+}
+
+/**
  * Sets and stores the master volume.
  * @param state the audio state
  * @param level 0..1
@@ -225,6 +244,8 @@ export function createAudio(enabled: boolean = true) {
       init: () => {},
       update: () => {},
       sirens: () => {},
+      aiEngines: () => {},
+      get aiEngineLevels() { return null; },
       crashes: () => {},
       get sirensOn() { return 0; },
       toggleMute: () => false,
@@ -254,6 +275,9 @@ export function createAudio(enabled: boolean = true) {
     init: () => initAudio(state, AudioCtx),
     update: (car: AudioCar) => updateAudio(state, car),
     sirens: (spots: SirenSpot[]) => updateSirens(state, spots),
+    // ?aiengines: the other cars' engines (game/aiengines.ts), and what they are doing (tools)
+    aiEngines: (frame: EngineFrame) => updateAiEngineVoices(state, frame),
+    get aiEngineLevels() { return aiEngineDebug(); },
     crashes: (list: CrashEvent[], scrapes: ScrapeEvent[], dt: number) =>
       updateCrashes(state, list, scrapes, dt),
     get crashDebug() { return { crashes: CRASH_LOG, scrapes: SCRAPE_LOG }; },

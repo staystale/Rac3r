@@ -34,7 +34,7 @@ let session: Session | null = null;
  * @param car the car
  * @returns the level, or undefined when it has none
  */
-function engineLevelOf(car: NewSoundCar): number | undefined {
+export function engineLevelOf(car: Pick<NewSoundCar, 'levels' | 'spec'>): number | undefined {
   return car.levels?.engine ?? stockLevels(car.spec.id)?.engine;
 }
 
@@ -45,7 +45,7 @@ function engineLevelOf(car: NewSoundCar): number | undefined {
  * @param variant the variant
  * @returns the bank, or null while it loads (or failed)
  */
-function bankOf(ctx: AudioContext, family: FamilyId, variant: string): SampleBank | null {
+export function bankOf(ctx: AudioContext, family: FamilyId, variant: string): SampleBank | null {
   const key = family + variant;
   const held = banks.get(key);
   if (held && held !== 'loading' && held !== 'failed') return held;
