@@ -179,16 +179,16 @@ const REAL_SIZE: Record<string, RealSize> = {
   'dyehatsu-copenn': { len: 3.395, wid: 1.475, lf: 0.825, lr: 1.405, trackWidth: 1.295 },
   'suzooki-jimminy': { len: 3.665, wid: 1.6, lf: 1.08, lr: 1.17, trackWidth: 1.36 },
   // CAR BATCH 6 PART B (newcars8.ts; the splits EST)
-  'fjord-mustung': { len: 4.663, wid: 1.732, lf: 1.179, lr: 1.564, trackWidth: 1.476 },
-  'doge-chargah': { len: 5.283, wid: 1.946, lf: 1.278, lr: 1.694, trackWidth: 1.5 },
-  'nissun-350zed': { len: 4.31, wid: 1.815, lf: 1.2455, lr: 1.4045, trackWidth: 1.54 },
-  'toyoter-soopra': { len: 4.515, wid: 1.81, lf: 1.224, lr: 1.326, trackWidth: 1.54 },
-  'mitsubushy-showgun': { len: 4.9, wid: 1.895, lf: 1.281, lr: 1.444, trackWidth: 1.57 },
-  'ordi-arr8': { len: 4.431, wid: 1.904, lf: 1.484, lr: 1.166, trackWidth: 1.61 },
-  'nissun-gtarr': { len: 4.65, wid: 1.895, lf: 1.279, lr: 1.501, trackWidth: 1.595 },
-  'bmv-em5': { len: 4.775, wid: 1.8, lf: 1.415, lr: 1.415, trackWidth: 1.525 },
-  'honder-ess2000': { len: 4.135, wid: 1.75, lf: 1.2, lr: 1.2, trackWidth: 1.49 },
-  'smurt-roadstar': { len: 3.427, wid: 1.62, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
+  'fjord-mustung': { len: 4.663, wid: 1.801, lf: 1.179, lr: 1.564, trackWidth: 1.476 },
+  'doge-chargah': { len: 5.283, wid: 1.948, lf: 1.278, lr: 1.694, trackWidth: 1.5 },
+  'nissun-350zed': { len: 4.31, wid: 1.816, lf: 1.2455, lr: 1.4045, trackWidth: 1.54 },
+  'toyoter-soopra': { len: 4.52, wid: 1.81, lf: 1.1985, lr: 1.3515, trackWidth: 1.54 },
+  'mitsubushy-showgun': { len: 4.775, wid: 1.845, lf: 1.307, lr: 1.473, trackWidth: 1.56 },
+  'ordi-arr8': { len: 4.435, wid: 1.904, lf: 1.484, lr: 1.166, trackWidth: 1.61 },
+  'nissun-gtarr': { len: 4.656, wid: 1.895, lf: 1.279, lr: 1.501, trackWidth: 1.595 },
+  'bmv-em5': { len: 4.783, wid: 1.801, lf: 1.415, lr: 1.415, trackWidth: 1.525 },
+  'honder-ess2000': { len: 4.12, wid: 1.75, lf: 1.224, lr: 1.176, trackWidth: 1.49 },
+  'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 
 /**

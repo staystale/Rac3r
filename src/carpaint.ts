@@ -230,12 +230,12 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   // CAR BATCH 6 PART B
   'fjord-mustung': { wF: 0.205, wR: 0.205, dia: 0.643, rim: 0.356 },   // EST 205/70 R14 (E70)
   'doge-chargah': { wF: 0.215, wR: 0.215, dia: 0.657, rim: 0.356 },   // F70-14 ~ 215/70 R14
-  'nissun-350zed': { wF: 0.225, wR: 0.235, dia: 0.667, rim: 0.432 },   // 225/50 + 235/50 R17
+  'nissun-350zed': { wF: 0.225, wR: 0.245, dia: 0.678, rim: 0.457 },   // 225/50 + 245/45 R18
   'toyoter-soopra': { wF: 0.235, wR: 0.255, dia: 0.638, rim: 0.432 },   // 235/45 + 255/40 ZR17
-  'mitsubushy-showgun': { wF: 0.265, wR: 0.265, dia: 0.776, rim: 0.432 },   // 265/65 R17
+  'mitsubushy-showgun': { wF: 0.235, wR: 0.235, dia: 0.782, rim: 0.406 },   // 235/80 R16
   'ordi-arr8': { wF: 0.235, wR: 0.295, dia: 0.66, rim: 0.483 },   // 235/35 + 295/30 R19
   'nissun-gtarr': { wF: 0.255, wR: 0.285, dia: 0.708, rim: 0.508 },   // 255/40 + 285/35 R20
   'bmv-em5': { wF: 0.245, wR: 0.275, dia: 0.661, rim: 0.457 },   // 245/40 + 275/35 ZR18
   'honder-ess2000': { wF: 0.205, wR: 0.225, dia: 0.63, rim: 0.406 },   // 205/55 + 225/50 R16
-  'smurt-roadstar': { wF: 0.165, wR: 0.205, dia: 0.576, rim: 0.381 },   // 165/55 + 205/50 R15
+  'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };
