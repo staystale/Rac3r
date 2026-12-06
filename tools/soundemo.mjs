@@ -26,11 +26,8 @@ try {
   page.on('pageerror', (err) => errs.push(err.message));
   await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1', 'window.__soundDemo');
   const jobs = [];
-  for (const fam of ['i4', 'v8', 'diesel']) {
-    jobs.push([fam, 'M', 'drive', `${fam}-r3-meaty.wav`], [fam, 'X', 'drive', `${fam}-r3-meatier.wav`],
-      [fam, 'M', 'engine', `${fam}-engine-r3-meaty.wav`], [fam, 'M', 'turbo', `${fam}-r3-turbo.wav`]);
-  }
-  jobs.push(['i4', 'M', 'shots', 'one-shots-r3.wav']);
+  // ROUND 4: the real gear-stick recording (rec-gear-0) - the standard-variant drive clip per family
+  for (const fam of ['i4', 'v8', 'diesel']) jobs.push([fam, 'M', 'drive', `${fam}-r4-meaty.wav`]);
   for (const [fam, variant, kind, name] of jobs) {
     const samples = await page.evaluate(([f, v, k]) => window.__soundDemo(f, v, k), [fam, variant, kind]);
     let peak = 0;

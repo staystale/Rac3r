@@ -12,7 +12,7 @@ import { mkdirSync, writeFileSync, statSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { wavBytes, readWav, SAMPLE_RATE } from './lib/dsp.mjs';
 import { FAMILIES, VARIANTS, buildEngineLoop } from './lib/enginebake.mjs';
-import { gearGrind, blowOff, popSet, turboWhoosh } from './lib/oneshots.mjs';
+import { blowOff, popSet, turboWhoosh } from './lib/oneshots.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -107,12 +107,28 @@ for (const famId of Object.keys(FAMILIES)) {
 }
 
 // the one-shots: 4 variants each
-const shotMakers = { gear: gearGrind, blowoff: blowOff, pops: popSet };
+// GEAR is a real recording (owner pick 12-06): "Gear 1 - Mustang gear stick" by mincedbeats,
+// https://freesound.org/s/630543 , CC0 1.0. Copied from tools/sounds/rec/ (16-bit mono 22050 Hz
+// already), leading silence over 20 ms trimmed, scaled to the RMS of the old generated gear shot.
+function gearRecording() {
+  const sig = readWav(readFileSync(root + 'tools/sounds/rec/gear-mustang-630543.wav'));
+  let peak = 0;
+  for (const v of sig) peak = Math.max(peak, Math.abs(v));
+  let lead = 0;
+  while (lead < sig.length && Math.abs(sig[lead]) < 0.01 * peak) lead++;
+  const out = lead > 0.02 * SAMPLE_RATE ? sig.slice(Math.max(0, lead - Math.round(0.001 * SAMPLE_RATE))) : sig;
+  let energy = 0;
+  for (const v of out) energy += v * v;
+  const scale = 10 ** (GEAR_TARGET_RMS_DB / 20) / Math.sqrt(energy / out.length);
+  return out.map((v) => v * scale);
+}
+const GEAR_TARGET_RMS_DB = -30.5;
+const shotMakers = { gear: () => gearRecording(), blowoff: blowOff, pops: popSet };
 for (const [kind, make] of Object.entries(shotMakers)) {
   const made = [];
-  for (let variant = 0; variant < 4; variant++) {
+  for (let variant = 0; variant < (kind === 'gear' ? 1 : 4); variant++) {
     const sig = make(variant);
-    const rel = `${kind === 'gear' ? 'r3' : 'r2'}-${kind}-${variant}.wav`;
+    const rel = kind === 'gear' ? 'rec-gear-0.wav' : `r2-${kind}-${variant}.wav`;
     manifest.shots[kind].push(rel);
     rows.push({ name: rel, rpm: 0, len: sig.length, ...writeSound(rel, sig), ...bandShares(sig) });
     made.push(sig);

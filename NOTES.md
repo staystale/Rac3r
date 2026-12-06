@@ -49,6 +49,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   it was. If asked to "fix it or undo it" and the cause is not found, undo.
 - Bring mockups before building new UI or a new look (the car mockup: `tools/scratch/carmock.html`).
 - Sounds: ask the owner about each sound before building it, then a test to approve (10-24).
+- Gear change (?newsound): the real Mustang gear-stick recording (freesound 630543, CC0; owner pick 12-06), not generated; tools/soundbake.mjs copies it from tools/sounds/rec/.
   THE SOUND APPROACH (owner 12-05): realistic but clever - non-offensive, nice, pleasing, subtly
   gamified. Not a different sound for every car, but each APPROPRIATE to its car (families, subtle
   pitch / tone shifts to suggest the car); simplified is fine as long as it sounds right. GENERATED

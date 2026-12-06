@@ -295,10 +295,7 @@
  },
  "shots": {
   "gear": [
-   "r3-gear-0.wav",
-   "r3-gear-1.wav",
-   "r3-gear-2.wav",
-   "r3-gear-3.wav"
+   "rec-gear-0.wav"
   ],
   "blowoff": [
    "r2-blowoff-0.wav",
