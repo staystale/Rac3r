@@ -19,6 +19,7 @@ import { RX_LOOKS } from "./rxcarlooks.ts";
 import { BEGINNER_LOOKS } from "./beginnerlooks.ts";
 import { NEW_LOOKS_7 } from "./newcarlooks7.ts";
 import { BATCH6B_LOOKS } from "./newcarlooks8.ts";
+import { BATCH7_LOOKS } from "./newcarlooks9.ts";
 
 const INK = '#16181d', STEEL = '#2a2d34', MESH = '#3a3d45';
 
@@ -300,5 +301,5 @@ export const LOOKS = new Map<string, { paint: (spr: SpriteCtx) => void; bare?: b
   // (the new cars: render/newcarlooks.ts)
   ...NEW_LOOKS, ...NEW_LOOKS_2, ...NEW_LOOKS_3, ...NEW_LOOKS_4, ...NEW_LOOKS_5, ...NEW_LOOKS_6,
   ...RX_LOOKS, ...BEGINNER_LOOKS, ...NEW_LOOKS_7,
-  ...RX_LOOKS, ...BEGINNER_LOOKS, ...BATCH6B_LOOKS,
+  ...RX_LOOKS, ...BEGINNER_LOOKS, ...BATCH6B_LOOKS, ...BATCH7_LOOKS,
 ]);

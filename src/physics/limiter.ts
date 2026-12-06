@@ -20,6 +20,9 @@ export const LIMITERS: Record<string, number> = {
   'nissun-350zed': 250,   // Nissan 350Z (UK): 250 km/h limited
   'toyoter-soopra': 250,   // Toyota Supra Mk4 TT (UK): 250 km/h limited
   'bmv-em5': 250,   // BMW M5 E39: 250 km/h limited
+  'kamass-4326': 90,   // kamass-4326: governed (EST)
+  // Toyota Hilux 2.8 D-4D: 175 km/h (109 mph, auto-data; EST that it is a limiter)
+  'toyoter-hylux': 175,
   'smurt-roadstar': 175,   // Smart Roadster: 175 km/h limited
 };
 

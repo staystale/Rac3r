@@ -125,6 +125,15 @@ const SHAPES: Record<string, RollShape> = {
   'nissun-350zed': { round: 0.45, side: 0.6 }, 'toyoter-soopra': { round: 0.45, side: 0.6 },
   'mitsubushy-showgun': { round: 0.35, side: 1.0 }, 'ordi-arr8': { round: 0.65, side: 0.1 },
   'nissun-gtarr': { round: 0.5, side: 0.5 }, 'bmv-em5': { round: 0.45, side: 0.7 },
+  'toyoter-hylux': { round: 0.3, side: 0.8 },
+  'strange-classic': { round: 0.3, side: 0.85 },
+  'lend-discoverer': { round: 0.25, side: 0.9 },
+  'nissun-patroll': { round: 0.3, side: 0.85 },
+  'pugoat-405mi16': { round: 0.5, side: 0.5 },
+  'citrone-zx16v': { round: 0.55, side: 0.5 },
+  'minnie-countryman': { round: 0.45, side: 0.6 },
+  'kamass-4326': { round: 0.2, side: 0.9 },
+  'mershady-unimug': { round: 0.2, side: 0.9 },
   'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
 };
 

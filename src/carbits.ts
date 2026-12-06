@@ -5,6 +5,8 @@
 // what it is - so what a bad crash throws out is that car's. world/debris.ts throws them,
 // render/carparts.ts draws them.
 
+import { BATCH7_BITS, BATCH7_DOORS } from './carbits7.ts';
+
 /** What a car has to lose. */
 export interface CarBits {
   // the exhaust: how many tailpipes and where (sides = one each side, left = all on the left,
@@ -319,6 +321,7 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'bmv-em5': { doors: FOUR_DOORS, mirrors: edgePaint(0.64) },
   'honder-ess2000': { doors: [[0.4, 0.66]], mirrors: edgePaint(0.56) },
   'smurt-roadstar': { doors: [[0.4, 0.66]], mirrors: edgePaint(0.56) },
+  ...BATCH7_DOORS,
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -773,6 +776,7 @@ export const CAR_BITS: Record<string, CarBits> = {
     engine: 'front', cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
   'smurt-roadstar': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot',
     engine: 'mid', cyl: 3, layout: 'inline', mount: 'trans', radiator: 'sides' },
+  ...BATCH7_BITS,
 };
 
 /**

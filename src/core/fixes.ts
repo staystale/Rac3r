@@ -93,4 +93,15 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
+  // CAR BATCH 7 (owner 12-06: the Dakar and off-road road vehicles; newcars9.ts,
+  // render/newcarlooks9.ts), each its own switch
+  hylux: atLoad('hylux'),
+  rrclassic: atLoad('rrclassic'),
+  discoverer: atLoad('discoverer'),
+  patroll: atLoad('patroll'),
+  p405: atLoad('p405'),
+  zx16v: atLoad('zx16v'),
+  countryman: atLoad('countryman'),
+  kamass: atLoad('kamass'),
+  unimug: atLoad('unimug'),
 };
