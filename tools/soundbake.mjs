@@ -139,7 +139,7 @@ const GEAR_TARGET_RMS_DB = -30.5;
 // 3.0, high-passed 1.5 kHz, tools/sounds/rec/dumpvalve-evo6.wav, 16-bit mono 22050 Hz at -3 dBFS
 // peak; played at the one-shot gain 0.7. Baked BLOWOFF_GAIN_DB quieter, with a short raised-cosine
 // fade in (BLOWOFF_FADE_IN_S) and out (BLOWOFF_FADE_OUT_S) so it neither clicks on nor cuts off.
-const BLOWOFF_GAIN_DB = -4, BLOWOFF_FADE_IN_S = 0.015, BLOWOFF_FADE_OUT_S = 0.08;
+const BLOWOFF_GAIN_DB = -6, BLOWOFF_FADE_IN_S = 0.015, BLOWOFF_FADE_OUT_S = 0.08;
 function blowoffRecording() {
   const sig = recording('dumpvalve-evo6.wav');
   const gain = 10 ** (BLOWOFF_GAIN_DB / 20);
