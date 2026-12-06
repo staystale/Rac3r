@@ -134,6 +134,15 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   // CAR BATCH 6 PART B
   'fjord-mustung': null, 'doge-chargah': null, 'nissun-350zed': null, 'toyoter-soopra': null,
   'mitsubushy-showgun': null, 'ordi-arr8': null, 'nissun-gtarr': null, 'bmv-em5': null,
+  'toyoter-hylux': null,
+  'strange-classic': null,
+  'lend-discoverer': null,
+  'nissun-patroll': null,
+  'pugoat-405mi16': null,
+  'citrone-zx16v': null,
+  'minnie-countryman': null,
+  'kamass-4326': null,
+  'mershady-unimug': null,
   'honder-ess2000': null, 'smurt-roadstar': null,
 };
 

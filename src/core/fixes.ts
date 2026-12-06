@@ -90,4 +90,15 @@ export const FIX = {
   // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
   // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
   aiupgrades: atLoad('aiupgrades'),
+  // CAR BATCH 7 (owner 12-06: the Dakar and off-road road vehicles; newcars9.ts,
+  // render/newcarlooks9.ts), each its own switch
+  hylux: atLoad('hylux'),
+  rrclassic: atLoad('rrclassic'),
+  discoverer: atLoad('discoverer'),
+  patroll: atLoad('patroll'),
+  p405: atLoad('p405'),
+  zx16v: atLoad('zx16v'),
+  countryman: atLoad('countryman'),
+  kamass: atLoad('kamass'),
+  unimug: atLoad('unimug'),
 };

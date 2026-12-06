@@ -7,6 +7,7 @@ import { CLOCK, calendarAt } from '../world/clock.ts';
 import { BATCH5_TRAFFIC, batch5Share } from '../newcars6.ts';
 import { BATCH6_TRAFFIC, batch6Share } from '../newcars7.ts';
 import { BATCH6B_TRAFFIC, batch6bShare } from '../newcars8.ts';
+import { BATCH7_TRAFFIC, batch7Share } from '../newcars9.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -150,12 +151,12 @@ export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
     - NOVICES - GULFMK2S - PUGOAT205S - CINQS - batch5Share('hatch-fwd')],
   ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS - batch6Share('saloon-rwd')
-    - batch6bShare('saloon-rwd')],
+    - batch6bShare('saloon-rwd') - batch7Share('saloon-rwd')],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS - batch5Share('estate-4x4')
-    - batch6Share('estate-4x4') - batch6bShare('estate-4x4')],
+    - batch6Share('estate-4x4') - batch6bShare('estate-4x4') - batch7Share('estate-4x4')],
   ['mini-fwd', 1.5],
   ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS - SIERRAHS - batch5Share('hatch-rwd')
-    - batch6Share('hatch-rwd') - batch6bShare('hatch-rwd')],
+    - batch6Share('hatch-rwd') - batch6bShare('hatch-rwd') - batch7Share('hatch-rwd')],
   ['muscle-rwd', 0.4 - batch6Share('muscle-rwd') - batch6bShare('muscle-rwd')],
   ['lambo-awd', 0.12 - batch6Share('lambo-awd') - batch6bShare('lambo-awd')],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
@@ -194,6 +195,8 @@ export const VEH: [string, number][] = [
   ...BATCH6_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 6 part B, each at its share while its switch is on (newcars8.ts)
   ...BATCH6B_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 7, each at its share while its switch is on (newcars9.ts)
+  ...BATCH7_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
 // id + paint)

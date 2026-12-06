@@ -199,6 +199,15 @@ const REAL_SIZE: Record<string, RealSize> = {
   'nissun-gtarr': { len: 4.656, wid: 1.895, lf: 1.279, lr: 1.501, trackWidth: 1.595 },
   'bmv-em5': { len: 4.783, wid: 1.801, lf: 1.415, lr: 1.415, trackWidth: 1.525 },
   'honder-ess2000': { len: 4.12, wid: 1.75, lf: 1.224, lr: 1.176, trackWidth: 1.49 },
+  'toyoter-hylux': { len: 5.325, wid: 1.855, lf: 1.419, lr: 1.666, trackWidth: 1.545 },
+  'strange-classic': { len: 4.447, wid: 1.781, lf: 1.321, lr: 1.219, trackWidth: 1.486 },
+  'lend-discoverer': { len: 4.54, wid: 1.79, lf: 1.283, lr: 1.257, trackWidth: 1.486 },
+  'nissun-patroll': { len: 5.08, wid: 1.94, lf: 1.366, lr: 1.604, trackWidth: 1.605 },
+  'pugoat-405mi16': { len: 4.408, wid: 1.714, lf: 1.014, lr: 1.655, trackWidth: 1.447 },
+  'citrone-zx16v': { len: 4.085, wid: 1.718, lf: 0.965, lr: 1.575, trackWidth: 1.45 },
+  'minnie-countryman': { len: 4.11, wid: 1.789, lf: 1.038, lr: 1.557, trackWidth: 1.5 },
+  'kamass-4326': { len: 7.935, wid: 2.5, lf: 2.2, lr: 2.0, trackWidth: 2.0 },
+  'mershady-unimug': { len: 5.9, wid: 2.3, lf: 1.85, lr: 2.0, trackWidth: 1.65 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 
