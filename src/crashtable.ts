@@ -1,4 +1,4 @@
-// crashtable.ts - WHICH CRASH SOUND A HIT PLAYS (?crashsfx), as data: change a number or a file
+// crashtable.ts - WHICH CRASH SOUND A HIT PLAYS, as data: change a number or a file
 // key here, not the code. A hit's SIZE is damage.ts hit()'s speed change in m/s (DMG_FLOOR 1.5 is
 // where damage starts: head-on, 20 km/h is about 5.6, 50 km/h about 14). The files are the keys of
 // the manifest's `crash` (tools/soundbake.mjs bakes them from tools/sounds/rec/), so pointing a

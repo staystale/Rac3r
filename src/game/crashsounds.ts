@@ -1,4 +1,4 @@
-// game/crashsounds.ts - THE GAME'S SIDE OF THE CRASH SOUNDS (?crashsfx): takes what damage.ts
+// game/crashsounds.ts - THE GAME'S SIDE OF THE CRASH SOUNDS: takes what damage.ts
 // hit() noted this frame (crashqueue.ts) - impacts and sliding contacts - decides which are heard
 // (yours, or another car's by its distance) and hands them to the sound (audiocrash.ts). An impact
 // is heard once even when both cars of a collision noted it. Silent on the menu, at pause, behind
@@ -6,7 +6,6 @@
 import { takeCrashes, activeScrapes } from '../crashqueue.ts';
 import { SCRAPE_HARD_KINDS } from '../crashtable.ts';
 import type { CrashEvent, ScrapeEvent } from '../audiocrash.ts';
-import { FIX } from '../core/fixes.ts';
 import { game, shared } from './state.ts';
 import { isSirenQuiet } from './sirens.ts';
 
@@ -41,7 +40,6 @@ export function stepCrashSounds(): void {
   const notes = takeCrashes(), scrapes = activeScrapes();
   const nowMs = performance.now(), frameS = Math.min(0.1, (nowMs - lastMs) / 1000);
   lastMs = nowMs;
-  if (!FIX.crashsfx) return;
   EVENTS.length = 0;
   SCRAPES.length = 0;
   if (!isSirenQuiet()) {

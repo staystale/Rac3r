@@ -17,6 +17,14 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-06, CRASH SOUNDS (owner: "X ok"; ?crashsfx the default, its switch deleted)
+
+- [x] CRASH SOUNDS - BUILT 12-06 as ?crashsfx, PASSED 12-06 ("X ok"), now always on (owner: option A of each weight, light / medium / heavy, the tyre barrier sound for a tyre hit, a scrape loop only while sliding on something hard). src/crashtable.ts is the data (size tiers, files, gains, the hard / soft kinds), audiocrash.ts plays, game/crashsounds.ts decides, damage.ts hit() notes (crashqueue.ts); tools/crashcheck.mjs is the coverage check. Test-list entry crashsfx.
+
+## PASSED 12-06, ENGINE FAMILIES (owner: K "all good apart from the electric sound", then the retuned electric sound "Y is ok"; no switch)
+
+- [x] Every roster car has a baked engine voice: six, ten (V10), five, three, twin, two-stroke (the Trabant), electric, beside i4 / V8 / diesel (tools/lib/enginebake.mjs, src/enginefamily.ts; tools/soundfamilycheck.mjs walks the roster and fails on a gap; the old live voice deleted). The electric car retuned 12-06 (an octave lower, a soft rotor whirr, 3 dB quieter): all OK.
+
 ## PASSED 12-06, ROAD SOUNDS (owner: "all sounds up until G seem to pass"; ?roadsfx and the old filtered-noise tyre, surface and bump voices deleted - the real recordings are the only road sounds)
 
   ROAD SOUNDS (REAL RECORDINGS) - BUILT 12-06 as ?roadsfx (owner picks rec2 / rec3): tyre squeal crossfaded by slide kind (skid-1 corner, -3 brake, -6 slide, -5 spin; hard surfaces only), gravel / grass loops, tarmac roll (roll-1), rain light / heavy by WEATHER.rain (WORLD group), thumps per hit and per kerb stripe (2.0 m); src/audioroad.ts, tools/lib/roadfx.mjs; measured by tools/roadsfxcheck.mjs, coverage tools/roadsurfaces.mjs, demos tools/roadsfxdemo.mjs. Awaits the owner's listen + phone test; then pass the switch and delete the old noise voices.

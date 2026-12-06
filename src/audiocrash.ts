@@ -1,4 +1,4 @@
-// audiocrash.ts - THE CRASH SOUNDS (?crashsfx, owner 12-06): each impact damage.ts hit() noted
+// audiocrash.ts - THE CRASH SOUNDS (owner 12-06): each impact damage.ts hit() noted
 // (crashqueue.ts) plays a recording picked by its size (crashtable.ts): light, medium or heavy,
 // quieter and higher for a small hit, louder and a little lower for a big one; a tyre wall or a
 // struck wheel plays the tyre barrier sound. Your own car's crashes go into the CAR group; another

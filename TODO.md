@@ -6,7 +6,6 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 1. UNDER TEST (on the phone now)
 
-- [ ] CRASH SOUNDS - BUILT 12-06 as ?crashsfx (owner: option A of each weight, light / medium / heavy, the tyre barrier sound for a tyre hit, a scrape loop only while sliding on something hard). src/crashtable.ts is the data (size tiers, files, gains, the hard / soft kinds), audiocrash.ts plays, game/crashsounds.ts decides, damage.ts hit() notes (crashqueue.ts); tools/crashcheck.mjs is the coverage check. Test-list entry crashsfx.
 
 The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
 build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
@@ -558,7 +557,7 @@ hard, forced OFF on the hardest), changeable without changing difficulty; TEST M
 it for the event. SLAVE FM: the owner's own project on the laptop (read it, NEVER change it);
 stream at slaveFM.duckdns.org. SOUNDS: consult the owner on every sound before building it,
 and a test to approve - no running ahead.
-  AS BUILT: the baked sounds are the only engine sound (PASSED 12-06, NEW ENGINE SOUNDS, TODO-DONE). Every car has a baked family now (BUILT 12-06, owner to listen: the six, ten, five, three, twin, two-stroke and EV; the old live voice is deleted). OPEN: other cars (Doppler), weather, crashes.
+  AS BUILT: the baked sounds are the only engine sound (PASSED 12-06, NEW ENGINE SOUNDS and ENGINE FAMILIES, TODO-DONE); crash sounds PASSED 12-06 (TODO-DONE). OPEN: other cars (Doppler), weather, sounds for flying car parts (to plan with the owner).
 - ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
   antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.
 

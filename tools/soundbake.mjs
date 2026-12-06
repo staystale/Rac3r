@@ -169,7 +169,7 @@ const sirenSig = siren.loop.map((val) => val * sirenRms);
 manifest.siren = { file: 'rec-siren.wav', loopS: sirenSig.length / SAMPLE_RATE };
 rows.push({ name: 'rec-siren.wav', rpm: 0, len: sirenSig.length,
   ...writeSound('rec-siren.wav', sirenSig), ...bandShares(sirenSig) });
-// ?crashsfx: the crash sounds, the owner's option A of each weight (rec5: light, medium, heavy -
+// the crash sounds, the owner's option A of each weight (rec5: light, medium, heavy -
 // pre-mixed layered events, layers credited in src/creditsdata.ts) and the tyre barrier hit
 // (rec3, CC0) and the SCRAPE loop (rec6; the file is a data entry here, swap it to change the
 // sound), copied as they are

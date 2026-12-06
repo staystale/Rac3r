@@ -26,32 +26,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'clicks, wind below 100 mph, wind that jumps in, no sound at all.',
   },
   {
-    id: 'crashsfx',
-    added: '2026-12-06',
-    name: 'Crash sounds: light, medium and heavy hits, the tyre wall thump, a scrape while sliding '
-      + 'on something hard',
-    where: 'Test link + &crashsfx=1: any race with other cars; a tyre wall; a wall or a rail',
-    try: 'Tap a wall, hit it harder, hit it hard: three different crashes, bigger = louder and a '
-      + 'little lower. Hit a tyre wall: a thump only. Slide along a wall, a rail, a lamppost or '
-      + 'another car: a grinding scrape while you slide, gone a moment after. Watch another '
-      + 'car crash: you hear it from near, hardly from far.',
-    wrong: 'A scrape on a tyre wall or a hay bale, a scrape that carries on after you stop '
-      + 'touching, no sound for a hit, a crash far away as loud as one beside you, a crash '
-      + 'that is too quiet or too loud.',
-  },
-  {
-    id: 'families',
-    added: '2026-12-06',
-    name: 'Engine sounds for every car: six, V10, five, three, twin, two-stroke (Trabant) and the '
-      + 'electric car',
-    where: 'Any race: a 6-cylinder car (E46, GT-R), the V10 cars, a Volvo 850, a 3-cylinder car, '
-      + 'the 2CV, the Trabant, the Teslur',
-    try: 'Drive each and listen: smooth six, hard V10 wail, the warble of the five, the thrum of '
-      + 'the three, a light putt-putt, the Trabant buzz, the electric whine rising with speed.',
-    wrong: 'A car with no engine sound, a thin or whiny or irritating one, an electric car with '
-      + 'gear clunks or pops, a loop that clicks.',
-  },
-  {
     id: 'soundmenu',
     added: '2026-12-06',
     name: 'One SOUND screen (master + MUTE, CAR, WORLD, MENU) from SETTINGS and the pause menu; '

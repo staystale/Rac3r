@@ -1,4 +1,4 @@
-// crashqueue.ts - THE CRASHES THE SIM NOTED, for the sound (?crashsfx, audiocrash.ts): damage.ts
+// crashqueue.ts - THE CRASHES THE SIM NOTED, for the sound (audiocrash.ts): damage.ts
 // hit() adds one note for each impact it resolves (a car, yours or an AI's), the game's sound
 // code (game/crashsounds.ts) takes them every frame. A note only reads what hit() already
 // computed; nothing here changes the sim. Capped, oldest dropped, so a run that never takes them
