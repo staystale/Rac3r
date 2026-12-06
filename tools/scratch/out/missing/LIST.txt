@@ -207,3 +207,11 @@ ROUND 4: MENU SOUNDS v3 (dirty / digital / arcade). opt/d36-menu-<kind>-<family>
    jblips (Blip1-11, pause1, powerup3, interaction1); jbuttons (button3/10/11, pause2, powerup5, interaction19); jmoves (menu_move1-4, pause3, powerup6, interaction26).
    NOTE: the library cuts were picked from file names and lengths, I have not heard them.
   Kenney's interface pack (OpenGameArt, CC0) was left out: it is clean/soft, the opposite of the brief.
+
+ROUND 5: MENU v4, variations of the owner's pick (jblips confirm = Juhani Junkala "powerup3", CC0, no credit). The clip is processed (no re-synth); loudness matched to the original (-17.7 dB RMS).
+  opt/d37-confirm-0-original.wav = the reference. Each variation also has opt/d37-{tap,back,toggle,reset}-<name>.wav and opt/d37-seq-<name>.wav (tap, tap, back, toggle, confirm, reset).
+  tap/back/toggle/reset keep the 160 ms double-flash timing (no stretching); only confirm gets longer.
+  bassy: the clip plus an octave-down layer (trimmed to 0.6 s) | bassy2: the whole clip down a minor third (0.75x) and softened | long: the clip, then a fifth-ish rising copy, then the original again (0.97 s);
+  tap etc get a light 2-tap echo | scifi: a rising sweep (0.9x to 1.35x) with ring-mod shimmer (440 Hz) | trill: the clip with fast alternating notes (28 ms, a fifth apart)
+  retro: hard-limited to a square-ish pulse with a chip arpeggio copy | crushed: 3-bit, sample rate / 4 | bassy_trill: trill with an octave-down layer | crushed_long: long, 3-bit, sr/3
+  scifi_long: long with the sweep and ring-mod | retro_bassy: retro with an octave-down layer.
