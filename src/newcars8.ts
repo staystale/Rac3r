@@ -10,7 +10,6 @@
 // NO REPEATS: a race / drift / rally version of these is the road car upgraded, later.
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
-import { FIX } from './core/fixes.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
 const SHARE_PER_CAR = 0.46 / 1270805;
@@ -273,8 +272,8 @@ const ROADSTAR: RosterRow = {
   paint: '#2f6fb0', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
-/** One batch-6B car: its row, its switch, its UK licensed count, the generic car it comes off. */
-interface Part { row: RosterRow; isOn: boolean; licensed: number; from: string }
+/** One batch-6B car: its row, its UK licensed count, the generic car it comes off. */
+interface Part { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts: DfT / DVLA VEH0120 (df_VEH0120_UK.csv from gov.uk, 2025 Q4, licensed; its
 // Fiesta is 1,322,273 in this release, the 1,270,805 above is batch 5's earlier one: kept so the
@@ -288,28 +287,27 @@ interface Part { row: RosterRow; isOn: boolean; licensed: number; from: string }
 // 2025 Q4 licensed by year of manufacture: M5 1998-2003, S2000 1999-2003: DfT has no year); and
 // the 1968 Mustang (10) and 1969 Charger (5): DfT / DVLA list pre-1972 cars under no model.
 const PARTS: Part[] = [
-  { row: MUSTUNG, isOn: FIX.mustung, licensed: 10, from: 'muscle-rwd' },
-  { row: CHARGAH, isOn: FIX.chargah, licensed: 5, from: 'muscle-rwd' },
-  { row: ZED350, isOn: FIX.zed350, licensed: 3244, from: 'saloon-rwd' },
-  { row: SOOPRA, isOn: FIX.soopra, licensed: 145, from: 'saloon-rwd' },
-  { row: SHOWGUN, isOn: FIX.showgun, licensed: 3409, from: 'estate-4x4' },
-  { row: ARR8, isOn: FIX.arr8, licensed: 240, from: 'lambo-awd' },
-  { row: GTARR, isOn: FIX.gtarr, licensed: 262, from: 'lambo-awd' },
-  { row: EM5, isOn: FIX.em5, licensed: 493, from: 'saloon-rwd' },
-  { row: ESS2000, isOn: FIX.ess2000, licensed: 1048, from: 'hatch-rwd' },
-  { row: ROADSTAR, isOn: FIX.roadstar, licensed: 1472, from: 'hatch-rwd' },
+  { row: MUSTUNG, licensed: 10, from: 'muscle-rwd' },
+  { row: CHARGAH, licensed: 5, from: 'muscle-rwd' },
+  { row: ZED350, licensed: 3244, from: 'saloon-rwd' },
+  { row: SOOPRA, licensed: 145, from: 'saloon-rwd' },
+  { row: SHOWGUN, licensed: 3409, from: 'estate-4x4' },
+  { row: ARR8, licensed: 240, from: 'lambo-awd' },
+  { row: GTARR, licensed: 262, from: 'lambo-awd' },
+  { row: EM5, licensed: 493, from: 'saloon-rwd' },
+  { row: ESS2000, licensed: 1048, from: 'hatch-rwd' },
+  { row: ROADSTAR, licensed: 1472, from: 'hatch-rwd' },
 ];
 
-/** Car batch 6B's rows switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH6B_CARS: RosterRow[] = PARTS.filter((car) => car.isOn).map((car) => car.row);
+/** Car batch 6B's rows (newcars.ts NEW_CARS takes them). */
+export const BATCH6B_CARS: RosterRow[] = PARTS.map((car) => car.row);
 
-/** Batch 6B's traffic weights (ai/trafficCtx.ts VEH) while its switches are on. */
+/** Batch 6B's traffic weights (ai/trafficCtx.ts VEH). */
 export const BATCH6B_TRAFFIC: { carId: string; weight: number; from: string }[] = PARTS
-  .filter((car) => car.isOn)
   .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**
- * The traffic weight batch 6B takes off a generic car (0 with its switches off).
+ * The traffic weight batch 6B takes off a generic car.
  * @param genericId the generic car's roster id
  * @returns the weight
  */
