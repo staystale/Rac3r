@@ -106,4 +106,7 @@ export const FIX = {
   // ?fadesteps: the puff fade in 8 steps in place of 4, so the last step is too faint to see
   // vanish (render/fxroom.ts PUFF_FADE_STEPS)
   fadesteps: atLoad('fadesteps'),
+  // CAR BATCH 6 (owner 12-06: cars for the thin road classes; newcars7.ts,
+  // render/newcarlooks7.ts), each its own switch
+  cavaleer: atLoad('cavaleer'),
 };

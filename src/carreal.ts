@@ -178,6 +178,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'honder-beet': { len: 3.295, wid: 1.395, lf: 1.3, lr: 0.98, trackWidth: 1.21 },
   'dyehatsu-copenn': { len: 3.395, wid: 1.475, lf: 0.825, lr: 1.405, trackWidth: 1.295 },
   'suzooki-jimminy': { len: 3.665, wid: 1.6, lf: 1.08, lr: 1.17, trackWidth: 1.36 },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { len: 4.52, wid: 1.69, lf: 1.014, lr: 1.586, trackWidth: 1.43 },
 };
 
 /**

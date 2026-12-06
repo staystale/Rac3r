@@ -1,0 +1,58 @@
+// render/newcarlooks7.ts - CAR BATCH 6's bodies from above (newcars7.ts), each its own painter,
+// shaded the TS010's way (the planBody plan) as render/beginnerlooks.ts: the saloons' and the
+// estates' glasshouses, the sports cars, the Atom's bare frame, the lorry's cab and the bus.
+import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
+import { GLASS_HI, INK, MESH, STEEL, inside, planBody } from "./newcarlooks.ts";
+import { SHADE, SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
+import { hatchCabin } from "./rxcarlooks.ts";
+
+/**
+ * A saloon's plan, a half width at a share of its length (0 tail, 1 nose), as a share of the
+ * sprite's half: the tail rounding off, the body full between the arches, the nose narrowing to
+ * its corners by `nose` (0 square .. 1 pointed).
+ * @param share along the car, 0..1
+ * @param nose how much the nose narrows over its last tenth, 0..1
+ * @param tail the share of the length the tail rounds over
+ * @returns the half width, 0..1
+ */
+function saloonPlan(share: number, nose: number, tail: number): number {
+  const tailed = share < tail ? 0.78 + 0.22 * Math.sqrt(share / tail) : 1;
+  const noseAt = (share - 0.88) / 0.12;
+  const nosed = noseAt > 0 ? 1 - nose * noseAt * noseAt : 1;
+  const arch = Math.max(inside(share, 0.08, 0.3, 0.06), inside(share, 0.66, 0.9, 0.06));
+  const waist = 0.97 + 0.03 * arch;
+  return tailed * nosed * waist;
+}
+
+/**
+ * VAXHAUL CAVALEER GSi (Vauxhall Cavalier Mk3): the wedge saloon - the long boot, the glasshouse
+ * set back, the long flat bonnet to the narrow nose with its slim black grille (the second
+ * colour) and flush lamps, the GSi's small boot-lid lip, the wide tail lamps with the black
+ * panel between.
+ * @param spr the painting context
+ */
+function paintCavaleer(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
+  planBody(spr, (x) => mid * saloonPlan(x / (len - 1), 0.2, 0.05));
+  hatchCabin(spr, { rear: 0.2, roofFrom: 0.28, roofTo: 0.55, screenTo: 0.67, half: 0.72 },
+    spr.roofShade);
+  // the boot lid's shut line and its lip, the bonnet's centre crease
+  block(along(0.19), 3, 1, wid - 6, INK);
+  block(1, 3, 2, wid - 6, SHINE);
+  block(along(0.68), mid, along(0.2), 1, SHADE_SOFT);
+  // the slim grille, the flush lamps, the sills
+  block(len - 2, mid - 5, 2, 11, trim);
+  block(len - 1, mid - 1, 1, 3, CHR);
+  for (const y of [1, wid - 5]) block(len - 5, y, 4, 4, HEAD);
+  block(along(0.3), 0, along(0.34), 1, trim);
+  block(along(0.3), wid - 1, along(0.34), 1, trim);
+  // the tail lamps and the black panel between them
+  for (const y of [1, wid - 5]) block(0, y, 3, 4, TAIL);
+  block(0, 6, 1, wid - 12, INK);
+}
+
+
+/** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
+export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
+  ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
+];

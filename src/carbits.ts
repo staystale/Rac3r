@@ -289,6 +289,8 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'honder-beet': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
   'dyehatsu-copenn': { doors: TWO_DOORS, mirrors: edgePaint(0.575) },
   'suzooki-jimminy': { doors: TWO_DOORS, mirrors: { at: 0.655, rim: true, col: 'black' } },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { doors: FOUR_DOORS, mirrors: edgePaint(0.625) },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -688,6 +690,10 @@ export const CAR_BITS: Record<string, CarBits> = {
     radiator: 'front' },
   'suzooki-jimminy': { pipes: 1, pipesAt: 'right', front: 'bonnet',
     rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'long',
+    radiator: 'front' },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { pipes: 1, pipesAt: 'right', front: 'bonnet',
+    rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
     radiator: 'front' },
 };
 

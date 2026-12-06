@@ -109,6 +109,8 @@ const SHAPES: Record<string, RollShape> = {
   'kiya-seed': { round: 0.55, side: 0.8 }, 'madza-free': { round: 0.55, side: 0.8 },
   'suzooki-capuchino': { round: 0.5, side: 0.6 }, 'honder-beet': { round: 0.5, side: 0.6 },
   'dyehatsu-copenn': { round: 0.65, side: 0.6 }, 'suzooki-jimminy': { round: 0.4, side: 0.95 },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { round: 0.5, side: 0.8 },
 };
 
 // the dig: its chance at round 0, and the share of the spin it leaves

@@ -110,6 +110,7 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'ts010': { used: 2000000 },
   'rebelion-r13': { used: 1000000 },
   'track-rwd': { used: 10000000 },
+  'vaxhaul-cavaleer': { used: 1500 },
 };
 
 /** the rally / RX cars as their road cars (roadversions.ts). */

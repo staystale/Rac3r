@@ -211,4 +211,8 @@ export const REAL_FIGURES = {
     topKph: 170, zeroTo100: 12.3, note: 'en.wikipedia (top); 0-100 derived from 0-60 11.7 s' },
   'suzooki-jimminy': { real: 'Suzuki Jimny JB43 1.3 VVT 85 PS (2005-18, 5MT, part-time 4WD)',
     topKph: 140, zeroTo100: 14.1, note: 'auto-data' },
+  // CAR BATCH 6 (newcars7.ts)
+  'vaxhaul-cavaleer': { real: 'Vauxhall Cavalier Mk3 2.0 GSi 16v 150 PS (1989-95, 5MT, FWD)',
+    topKph: 215, zeroTo100: 8.4,
+    note: 'Vauxhall / en.wikipedia (top; recalled); 0-100 derived from 0-60 mph ~7.9 s' },
 };

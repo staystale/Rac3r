@@ -138,6 +138,8 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   madzafree: { pipes: [[-0.5, 0.3]] }, capuchino: { pipes: [[-0.5, 0.3]] },
   beet: { pipes: [[-0.5, 0.3]] }, copenn: { pipes: [[-0.5, 0.3]] },
   jimminy: { pipes: [[-0.5, 0.3]] },
+  // CAR BATCH 6 (newcars7.ts)
+  cavaleer: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;
 
