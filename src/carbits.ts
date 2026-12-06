@@ -32,6 +32,9 @@ export interface CarBits {
   // a TOWED body (the Scanyah's trailer): no engine, exhaust or radiator to lose; under a lost
   // panel its load or its floor (render/underskin.ts)
   towed?: boolean;
+  // the springs sit inboard (the Atom's coil-overs by the cockpit): none drawn at a crushed
+  // corner, and a torn wheel throws its strut only from the top tier (world/debris.ts)
+  inboardSprings?: boolean;
 }
 
 /** A side panel's drawing: a car's door, the bus's cab door or lower-deck skirt panel, a van's
@@ -729,7 +732,7 @@ export const CAR_BITS: Record<string, CarBits> = {
     rear: 'boot', engine: 'mid', cyl: 4, layout: 'inline', mount: 'trans',
     radiator: 'front' },
   'aerial-atomm': { pipes: 1, pipesAt: 'right', front: 'none', rear: 'none', engine: 'mid',
-    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front', inboardSprings: true },
   'volvoh-fh460': { pipes: 1, pipesAt: 'stack', front: 'bonnet', rear: 'none', engine: 'front',
     cyl: 6, layout: 'inline', mount: 'long', radiator: 'front' },
   'volvoh-850t5r': { pipes: 1, pipesAt: 'right', front: 'bonnet',

@@ -403,7 +403,8 @@ export function wheelBits(car: Pick<DebrisCar, 'spec' | 'partSpawn' | 'suspOff'>
   // a DRIVEN wheel's drive shaft may come with it (owner 11-07: "can drive shafts also be an
   // object that can come out")
   const driven = !towed && isDrivenCorner(car.spec?.drive, corner);
-  suspensionOff(car, corner, { open, driven, size }, spawn);
+  const inboard = !!bitsOf(car.spec?.id || '').inboardSprings;
+  suspensionOff(car, corner, { open, driven, size, inboard }, spawn);
 }
 
 // (owner 11-16: "if the car crumples so much the engine is exposed and the bumpers are
@@ -455,7 +456,8 @@ function isDrivenCorner(drive = 0, corner: number): boolean {
  * @param spawn throws a part of that kind
  */
 function suspensionOff(car: Pick<DebrisCar, 'suspOff'>, corner: number,
-  wheel: { open: boolean; driven: boolean; size: number }, spawn: (kind: string) => void) {
+  wheel: { open: boolean; driven: boolean; size: number; inboard: boolean },
+  spawn: (kind: string) => void) {
   const gone = (bit: number, kind: string) => {
     spawn(kind);
     const off = car.suspOff || (car.suspOff = [0, 0, 0, 0]);
@@ -468,7 +470,8 @@ function suspensionOff(car: Pick<DebrisCar, 'suspOff'>, corner: number,
     if (wheel.size >= OPEN_SECOND) spawn('wishbone');
     return;
   }
-  if (wheel.size >= STRUT_FROM) gone(SUSP_STRUT, 'strut');
+  // (inboard springs: the strut goes only with the wishbone, the top tier)
+  if (wheel.size >= (wheel.inboard ? WISHBONE_FROM : STRUT_FROM)) gone(SUSP_STRUT, 'strut');
   if (wheel.size >= WISHBONE_FROM) gone(SUSP_WISHBONE, 'wishbone');
 }
 

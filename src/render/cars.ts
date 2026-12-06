@@ -466,7 +466,7 @@ function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, 
       pressure: car.tyreP[corner], isOnRim: !!car.onRim?.[corner], turn,
     } : null, shift);
     // (the strut over the tyre, at the top of the arch: the arms are under it)
-    if (shift.exposed && !isBare(spec)) {
+    if (shift.exposed && !isBare(spec) && !bitsOf(spec.id).inboardSprings) {
       const tyre = tyreBox(spec, axleX < 0);
       drawExposedStrut(view.ctx, { axleX, side, halfWidth, tyreLen: tyre.len, tyreWid: tyre.wid,
         bodyHalf: sprite.Wp / 2, damage: car.dmg ? car.dmg[corner] : 0,

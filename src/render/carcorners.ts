@@ -14,6 +14,7 @@
 // over the wheel is gone. Nothing is allocated per frame.
 import { END_CRUSH_SHARE, REAR_CRUSH_SHARE, SIDE_CRUSH_SHARE } from "./cardamage.ts";
 import { SPRITE_PPM } from "./shared.ts";
+import { bitsOf } from "../carbits.ts";
 import type { CarSprite, RenderCar } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_STRUT, SUSP_WISHBONE }
   from "../world/debris.ts";
@@ -258,7 +259,7 @@ export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
     ctx.fillStyle = rodColour;
     steerRod(ctx, [rodX, innerY], [rodX, innerY + (hubY - innerY) * ROD_STUB_SHARE], 1);
   }
-  if (off & SUSP_STRUT) return;
+  if (off & SUSP_STRUT || bitsOf(car.spec.id).inboardSprings) return;
   drawExposedStrut(ctx, { axleX, side, halfWidth, tyreLen: wheel.tyreLen, tyreWid: wheel.tyreWid,
     bodyHalf: sprite.Wp / 2, damage: car.dmg ? car.dmg[corner] : 0,
     spring: springColourOf(car.spec) }, SNAP_SHIFT);
