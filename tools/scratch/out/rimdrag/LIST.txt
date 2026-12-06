@@ -1,0 +1,29 @@
+RIM AND AXLE SOUND CANDIDATES (investigation, not in the game). Three demo files, each the same 46 s with the
+i4 engine playing; set N uses candidates aN (rim rolling), bN (rim locked/dragging), cN (stub axle/frame).
+
+SET 1 (derived from our approved scrape, scrape-v8-loop)
+  a1 rolling : the scrape pitched up 1.5x, high-passed 300 Hz, + a tremolo at the wheel's turning rate
+  b1 dragging: another stretch of the scrape, pitch 1.15x, high-passed 200 Hz, no tremolo
+  c1 axle    : the scrape pitched DOWN to 0.65x, low-passed 2.5 kHz (lower and heavier)
+SET 2 (real recordings, Mike Koenig, SoundBible, CC BY 3.0)
+  a2 rolling : "Metal Grinder", high-passed 250 Hz / low-passed 6 kHz, tremolo at the wheel rate
+  b2 dragging: "Metal Grinder" at 0.9x pitch, unfiltered
+  c2 axle    : "Large Chains" (banged and dragged), low-passed 4 kHz
+SET 3 (mix)
+  a3 rolling : "Sharpening Knife" 1.2x, high-passed 300 Hz, tremolo at the wheel rate
+  b3 dragging: the scrape at 0.85x + the knife at -6 dB
+  c3 axle    : "Metal Grinder" at 0.6x pitch, low-passed 3 kHz
+
+WHAT PLAYS WHEN (the same in every file; speed sets the loop's pitch and level, the rolling rim's tremolo
+runs at the wheel's turning rate speed / (2 pi 0.33 m); on gravel the sound is low-passed 600-900 Hz and
+takes 0.4-0.5 of its level):
+  0.5-4.5 s    RIM ROLLING                   30 km/h  tarmac
+  5.3-9.3 s    RIM ROLLING                   60 km/h  tarmac
+  10.1-14.1 s  RIM ROLLING                   90 km/h  tarmac
+  14.9-18.4 s  RIM LOCKED / DRAGGING         90 -> 0 km/h  tarmac (braking, engine off the throttle)
+  19.2-22.7 s  STUB AXLE / FRAME DRAGGING    20 km/h  tarmac
+  23.5-27.0 s  STUB AXLE / FRAME DRAGGING    50 km/h  tarmac
+  27.8-31.8 s  RIM ROLLING                   60 km/h  gravel (dull)
+  32.6-35.6 s  RIM LOCKED / DRAGGING         60 -> 5 km/h  gravel (dull)
+  36.4-39.9 s  STUB AXLE / FRAME DRAGGING    20 km/h  gravel (dull)
+  40.7-44.2 s  STUB AXLE / FRAME DRAGGING    50 km/h  gravel (dull)
