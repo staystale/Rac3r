@@ -10,16 +10,19 @@ import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
 import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
-import { buildGroups, loadGroupSettings, setGroupVolume, toggleGroupMute,
+import { buildGroups, MENU_RACE_LEVEL, loadGroupSettings, setGroupVolume, toggleGroupMute,
   registerSoundApi } from './audiogroups.ts';
 import type { GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
-// remembered between sessions (the pause menu's SOUND slider / MUTE)
+// the race bus glides to its new level in about this many seconds (x2.3 to 90%)
+const RACE_GLIDE_S = 0.15;
 /** The audio state. The voices' nodes are built by initAudio before any update reads them. */
 interface AudioState {
   ctx: AudioContext | null; masterGain: GainNode | null;
   // the group gains under the master (null until the context exists) and their settings
   groups: GroupNodes | null; groupSets: GroupSettings;
+  // the race bus under the master (CAR and WORLD play into it) and whether the menu race plays
+  raceBus: GainNode | null; menuRace: boolean;
   volume: number; muted: boolean;   // remembered between sessions
   // the police sirens (?siren=1: audiosiren.ts), built on the first chase heard
   sirens: SirenVoice[] | null;
@@ -110,7 +113,11 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     const masterGain = state.masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(state.muted ? 0 : state.volume, ctx.currentTime);
     masterGain.connect(ctx.destination);
-    state.groups = buildGroups(ctx, masterGain, state.groupSets);
+    // (the menu race plays quieter: setMenuRace)
+    const raceBus = state.raceBus = ctx.createGain();
+    raceBus.gain.setValueAtTime(state.menuRace ? MENU_RACE_LEVEL : 1, ctx.currentTime);
+    raceBus.connect(masterGain);
+    state.groups = buildGroups(ctx, masterGain, state.groupSets, raceBus);
 
     // the road and rain recordings load now (in the tap that starts the game, before its level
     // appears), not on the first frame of the race
@@ -181,6 +188,20 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
 }
 
 /**
+ * The race behind the menu plays quieter: the race bus glides to MENU_RACE_LEVEL, and back to 1
+ * for a race (before the context exists, the bus starts at the right level).
+ * @param state the audio state
+ * @param behindMenu true behind the menu
+ */
+function setMenuRace(state: AudioState, behindMenu: boolean): void {
+  state.menuRace = behindMenu;
+  if (state.raceBus && state.ctx) {
+    state.raceBus.gain.setTargetAtTime(behindMenu ? MENU_RACE_LEVEL : 1, state.ctx.currentTime,
+      RACE_GLIDE_S);
+  }
+}
+
+/**
  * Sets and stores the master volume.
  * @param state the audio state
  * @param level 0..1
@@ -241,6 +262,7 @@ export function createAudio(enabled: boolean = true) {
   if (!AudioCtx || !enabled) {
     return {
       init: () => {},
+      setMenuRace: () => {},
       update: () => {},
       sirens: () => {},
       crashes: () => {},
@@ -261,6 +283,8 @@ export function createAudio(enabled: boolean = true) {
     ctx: null,
     masterGain: null,
     groups: null,
+    raceBus: null,
+    menuRace: false,
     groupSets: loadGroupSettings(),
     // remembered between sessions (the pause menu's SOUND slider / MUTE)
     volume: Math.max(0, Math.min(1, +load('rac3r.vol', 0.5) || 0)),
@@ -270,6 +294,8 @@ export function createAudio(enabled: boolean = true) {
 
   const api = {
     init: () => initAudio(state, AudioCtx),
+    // the race behind the menu plays at MENU_RACE_LEVEL (a short glide: no click in or out)
+    setMenuRace: (behindMenu: boolean) => setMenuRace(state, behindMenu),
     update: (car: AudioCar) => updateAudio(state, car),
     sirens: (spots: SirenSpot[]) => updateSirens(state, spots),
     crashes: (list: CrashEvent[], scrapes: ScrapeEvent[], dt: number) =>
@@ -299,6 +325,7 @@ export function createAudio(enabled: boolean = true) {
       if (state.groups) for (const [group, node] of Object.entries(state.groups)) {
         gains[group] = node.gain.value;
       }
+      if (state.raceBus) gains.raceBus = state.raceBus.gain.value;
       return gains;
     },
     get masterGainNow() { return state.masterGain ? state.masterGain.gain.value : -1; },

@@ -89,10 +89,30 @@ function hudActions() {
   };
 }
 
+// the gestures a browser counts as the first tap (it lets no sound start before one)
+const UNLOCK_EVENTS = ['pointerdown', 'click', 'touchend', 'keydown'];
+let menuAudioArmed = false;
+/**
+ * The menu's first tap (or key) anywhere wakes the audio, so the race behind the menu has sound
+ * from then on. Taps after the context runs do nothing here.
+ */
+function armMenuAudio(): void {
+  if (menuAudioArmed || typeof window === 'undefined') return;
+  menuAudioArmed = true;
+  const unlock = () => {
+    shared.audio.init();
+    if (shared.audio.state === 'running') {
+      for (const name of UNLOCK_EVENTS) window.removeEventListener(name, unlock);
+    }
+  };
+  for (const name of UNLOCK_EVENTS) window.addEventListener(name, unlock, { passive: true });
+}
+
 export function start() {
   if (shared.started || shared.MENU) return;
   shared.started = true;
   shared.boot.classList.add('gone');
+  shared.audio.setMenuRace(false);
   shared.audio.init();
   doRestart();
   const guideSetting = shared.settings.guide;
@@ -132,6 +152,9 @@ export function enterMenu() {
   saveRecords();
   saveTyreWear();   // the event is over: the set as worn as it is now
   shared.mode = 'menu';
+  // the race behind the menu has sound too, quieter (audio.ts MENU_RACE_LEVEL), from the first tap
+  shared.audio.setMenuRace(true);
+  armMenuAudio();
   shared.renderer.setMenuView(true);
   shared.paused = false;
   shared.started = true;
@@ -218,7 +241,8 @@ export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   shared.demo = null;
   shared.paused = false;
   applyLaunchOptions(levelId, opts);
-  // (in the tap itself: a phone's audio starts only from one)
+  // (in the tap itself: a phone's audio starts only from one; a race plays at full level)
+  shared.audio.setMenuRace(false);
   shared.audio.init();
   const isNewLevel = LEVEL.id !== levelId;
   // the level switch's own restart is left to launchSession's (the one that counts: the car, its

@@ -4,6 +4,14 @@
 // volume 0..1 and MUTE, remembered on the device (localStorage 'rac3r.vol.car' / '.world' /
 // '.menu' and the '.mute' twins). The master's own 'rac3r.vol' / 'rac3r.mute' stay as they were
 // (audio.ts), so no player's setting resets.
+//
+// THE MENU RACE (owner 12-06: "the whole sound in the menu race should play quieter"): the CAR and
+// WORLD groups play into one RACE BUS gain under the master; behind the menu the bus is
+// MENU_RACE_LEVEL, in a race it is 1 (audio.ts setMenuRace glides it). The MENU group (the menu's
+// own sounds) does not go through it. The master, MUTE and the group sliders still apply on top.
+
+/** The menu race's whole mix, a gain above the groups (0.5 = -6 dB; the owner tunes it). */
+export const MENU_RACE_LEVEL = 0.5;
 
 export type GroupId = 'car' | 'world' | 'menu';
 export const GROUP_IDS: GroupId[] = ['car', 'world', 'menu'];
@@ -49,19 +57,20 @@ function saveGroup(group: GroupId, set: GroupSetting): void {
 }
 
 /**
- * Builds the three group gains, each into the master.
+ * Builds the three group gains: CAR and WORLD into the race bus, MENU into the master.
  * @param ctx the audio context
  * @param master the master gain
  * @param sets the settings
+ * @param raceBus the race bus gain (CAR and WORLD play into it; else straight into the master)
  * @returns the nodes
  */
 export function buildGroups(ctx: BaseAudioContext, master: AudioNode,
-  sets: GroupSettings): GroupNodes {
+  sets: GroupSettings, raceBus: AudioNode = master): GroupNodes {
   const nodes = {} as GroupNodes;
   for (const group of GROUP_IDS) {
     const node = ctx.createGain();
     node.gain.setValueAtTime(sets[group].muted ? 0 : sets[group].volume, ctx.currentTime);
-    node.connect(master);
+    node.connect(group === 'menu' ? master : raceBus);
     nodes[group] = node;
   }
   return nodes;
