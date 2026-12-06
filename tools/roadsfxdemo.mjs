@@ -38,9 +38,8 @@ function startRecorder() {
     const car = game.car, t = car.t || {};
     frames.push({ time: performance.now() / 1000, vx: car.vx, vy: car.vy, yawRate: car.yawRate,
       groundVF: car.groundVF, groundVR: car.groundVR, rpm: car.rpm, gear: car.gear, boost: car.boost || 0,
-      throttle: car.throttleUsed ?? (car.in ? car.in.throttle : 0), brake: car.in ? car.in.brake : 0,
-      surface: car.surface ? { id: car.surface.id, under: car.surface.under } : undefined,
-      t: { satF: t.satF, satR: t.satR, slipSpeedF: t.slipSpeedF, slipSpeedR: t.slipSpeedR,
+      throttle: car.throttleUsed ?? (car.in ? car.in.throttle : 0),       surface: car.surface ? { id: car.surface.id, under: car.surface.under } : undefined,
+      t: { ax: t.ax, satF: t.satF, satR: t.satR, slipSpeedF: t.slipSpeedF, slipSpeedR: t.slipSpeedR,
         lockedF: t.lockedF, lockedR: t.lockedR, vLong: t.vLong, vLat: t.vLat } });
     requestAnimationFrame(tick);
   };
@@ -62,7 +61,7 @@ async function render([frames, carId]) {
   const voice = samples.createSampleVoice(ctx, out, bank, samples.toneOfCar(carId, family.litresOfCar(carId)));
   for (const frame of frames) {
     const now = frame.time - start;
-    road.updateRoadSounds(ctx, out, { ...frame, in: { brake: frame.brake } }, now);
+    road.updateRoadSounds(ctx, out, frame, now);
     voice.update({ rpm: frame.rpm, gear: frame.gear, boost: frame.boost, throttle: frame.throttle || 0 }, now);
   }
   const buffer = await ctx.startRendering();

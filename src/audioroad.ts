@@ -17,11 +17,12 @@ import { KERB_TOOTH_M as KERB_STRIPE_M } from './world/bounds.ts';
 
 /** What the road voices read of the car. */
 export interface RoadCar {
-  vx: number; vy: number; yawRate?: number; in?: { brake?: number };
+  vx: number; vy: number; yawRate?: number;
   groundVF?: number; groundVR?: number;
   surface?: { id: string; under?: string };
   t?: { satF?: number; satR?: number; slipSpeedF?: number; slipSpeedR?: number;
-    lockedF?: boolean; lockedR?: boolean; vLong?: number; vLat?: number };
+    lockedF?: boolean; lockedR?: boolean; vLong?: number; vLat?: number;
+    ax?: number };
 }
 
 /** How a surface sounds: squealing tarmac, a loop, or nothing (ice). */
@@ -69,7 +70,9 @@ const SQUEAL_GAIN = 1.4;
 const GLIDE_S = 0.05;
 // the slide's kinds (see slideWeights): beta rad and yaw rad/s
 const SLIDE_BETA_FROM = 0.2, SLIDE_BETA_TO = 0.5, SPIN_BETA_FROM = 0.6, SPIN_BETA_TO = 1.0;
-const SPIN_YAW_FROM = 2.0, SPIN_YAW_TO = 4.0;
+const SPIN_YAW_FROM = 0.8, SPIN_YAW_TO = 1.5;
+// m/s^2 (0.3 g) of deceleration that makes the squeal a braking one
+const BRAKING_MS2 = 3;
 // the surface loops: per surface the speed ramp and cap of the old voice, the loop's share of it.
 // GRAVEL: the old cap was 0.28 (owner: "might be slightly loud"): 0.70 of that, 0.20
 const LOOP_GAIN = 2.2;
@@ -189,8 +192,9 @@ export function slideWeights(car: RoadCar): number[] {
   const spin = smooth(yaw, SPIN_YAW_FROM, SPIN_YAW_TO) * smooth(beta, SPIN_BETA_FROM, SPIN_BETA_TO);
   const slide = (1 - spin) * smooth(beta, SLIDE_BETA_FROM, SLIDE_BETA_TO);
   const longSlip = Math.max(Math.abs(telem.slipSpeedF || 0), Math.abs(telem.slipSpeedR || 0));
-  // (the brake PEDAL: wheelspin under power and a locked handbrake wheel are not the brake scrub)
-  const braking = (car.in?.brake || 0) > 0.3;
+  // (decelerating past BRAKING_MS2: wheelspin under power and a locked handbrake wheel are not
+  // the brake scrub)
+  const braking = (telem.ax ?? 0) < -BRAKING_MS2;
   const lockedUp = Boolean(telem.lockedF || telem.lockedR);
   const brakeShare = !braking ? 0 : lockedUp ? 1 : smooth(longSlip, 1.0, 3.5);
   const brake = (1 - spin - slide) * brakeShare;
