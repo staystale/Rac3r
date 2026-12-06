@@ -12,6 +12,8 @@
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
 import { GLASS_LOOK, OIL_LOOK, WATER_LOOK, glslList } from "./coverlooks.ts";
 import { LEVEL } from "../world/state.ts";
+import { querySubtrackInto } from "../world/tyrewall.ts";
+import type { SubtrackHit } from "../world/types.ts";
 import { FIX } from "../core/fixes.ts";
 import {
   wearMap, wearEpoch, wearKey, WEAR_CELL, groundSurfaceAt, layersAt,
@@ -64,7 +66,8 @@ uniform vec2 frost;            // the frost on mud and on thick mud
 uniform highp sampler2D catchTex;
 uniform highp sampler2D maskTex;
 out vec4 colour;
-uniform vec4 edgeTint;         // the road-edge band's snow: rgb and strength (?snowedge)
+uniform vec4 edgeTint;         // the tarmac road-edge band's snow: rgb and strength (?snowedge)
+uniform vec4 edgeTrackTint;    // the same for a gravel / dirt / snow track's edge
 float edgeFlag = 0.0;
 const int GRID = ${GRID_SQ};
 const float SQ = ${FIELD_SQ.toFixed(2)};
@@ -147,7 +150,9 @@ vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
   }
   if (rim) return vec4(0.63, 0.71, 0.80, 0.6);
   vec3 snow = vec3(0.94, 0.95, 0.98);
-  return vec4(mix(snow, edgeTint.rgb, edgeTint.a * edgeFlag), 0.72 + 0.26 * thick);
+  vec4 band = edgeFlag > 0.75 ? edgeTint : edgeTrackTint;
+  float amount = edgeFlag > 0.25 ? band.a : 0.0;
+  return vec4(mix(snow, band.rgb, amount), 0.72 + 0.26 * thick);
 }
 // GLASS (world/debris.ts): tiny pale specks, GLASS_PX a square side (about the art pixel), on
 // GLASS_SHARE of them; each glints by its own phase against where the CAMERA is, so as the view
@@ -240,7 +245,7 @@ void main() {
 
 const UNIFORMS = [
   'canvasHeight', 'cameraPx', 'devPerMetre', 'camInSq', 'camSq', 'levels', 'areaLevels', 'catchTex',
-  'maskTex', 'frost', 'edgeTint',
+  'maskTex', 'frost', 'edgeTint', 'edgeTrackTint',
 ] as const;
 type Uniforms = Record<typeof UNIFORMS[number], WebGLUniformLocation | null>;
 
@@ -427,24 +432,59 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
 // off-road are left as they are.
 const SNOW_EDGE_WIDTH_M = 0.8, SNOW_EDGE_STRENGTH = 0.6;
 const SNOW_EDGE_COLOUR = [1.0, 1.0, 1.0];
-// the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too)
+// a gravel, dirt or snow track's edge (not tarmac: the snow over it is already near white, so a
+// lighter band would not show): a slightly DARKER blue-grey
+const SNOW_EDGE_TRACK_COLOUR = [0.78, 0.84, 0.93], SNOW_EDGE_TRACK_STRENGTH = 0.6;
+// the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too);
+// a track's own ribbon (any surface: a gravel or dirt stage, a rallycross track, a packed snow
+// road) is road wherever the level has a subtrack (isRoadAt)
 const ROAD_IDS = new Set(['racetarmac', 'tarmac', 'broken', 'kerb']);
+// the ribbon query's hit, reused (no allocation per square)
+const RIBBON_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, seg: null };
 // directions probed around a square
 const PROBES = 8;
+/**
+ * Uploads the road-edge band's colours and strengths (zero strength with ?snowedge off).
+ * @param webgl the WebGL2 context
+ * @param uniforms the program's uniforms
+ */
+function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): void {
+  const enabled = FIX.snowedge ? 1 : 0;
+  webgl.uniform4f(uniforms.edgeTint, SNOW_EDGE_COLOUR[0], SNOW_EDGE_COLOUR[1],
+    SNOW_EDGE_COLOUR[2], SNOW_EDGE_STRENGTH * enabled);
+  webgl.uniform4f(uniforms.edgeTrackTint, SNOW_EDGE_TRACK_COLOUR[0], SNOW_EDGE_TRACK_COLOUR[1],
+    SNOW_EDGE_TRACK_COLOUR[2], SNOW_EDGE_TRACK_STRENGTH * enabled);
+}
+
+/**
+ * Whether a point is on a driven road: inside the level's track ribbon (whatever its surface), or
+ * on a road ground (a pit lane, a bridge deck, a kerb).
+ * @param x world x, m
+ * @param y world y, m
+ * @returns true on the road
+ */
+function isRoadAt(x: number, y: number): boolean {
+  const track = LEVEL.subtrack;
+  if (track && querySubtrackInto(track, x, y, RIBBON_HIT).dist <= track.width / 2) return true;
+  return ROAD_IDS.has(groundSurfaceAt(x, y).id);
+}
+
 /**
  * Whether a square lies in the road's edge band: on road ground with non-road ground within
  * SNOW_EDGE_WIDTH_M metres of it, in any of 8 directions. Run once per square when its chunk is
  * made.
  * @param x the square's centre x, m
  * @param y its centre y, m
- * @returns 255 in the band, else 0
+ * @returns 255 in a tarmac road's band, 128 in another track's, else 0
  */
 function edgeOf(x: number, y: number): number {
-  if (!ROAD_IDS.has(groundSurfaceAt(x, y).id)) return 0;
+  if (!isRoadAt(x, y)) return 0;
   for (let probe = 0; probe < PROBES; probe++) {
     const angle = probe * Math.PI * 2 / PROBES;
-    if (!ROAD_IDS.has(groundSurfaceAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
-      y + Math.sin(angle) * SNOW_EDGE_WIDTH_M).id)) return 255;
+    if (!isRoadAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
+      y + Math.sin(angle) * SNOW_EDGE_WIDTH_M)) {
+      return ROAD_IDS.has(groundSurfaceAt(x, y).id) ? 255 : 128;
+    }
   }
   return 0;
 }
@@ -663,8 +703,7 @@ export function createGlField(webgl: WebGL2RenderingContext) {
       const sqX = Math.floor(camera.x / FIELD_SQ), sqY = Math.floor(camera.y / FIELD_SQ);
       webgl.uniform2f(uniforms.camInSq, camera.x - sqX * FIELD_SQ, camera.y - sqY * FIELD_SQ);
       webgl.uniform2i(uniforms.camSq, sqX, sqY);
-      webgl.uniform4f(uniforms.edgeTint, SNOW_EDGE_COLOUR[0], SNOW_EDGE_COLOUR[1],
-        SNOW_EDGE_COLOUR[2], FIX.snowedge ? SNOW_EDGE_STRENGTH : 0);
+      setEdgeUniforms(webgl, uniforms);
       webgl.uniform4f(uniforms.levels, FIELD.water, FIELD.snow, FIELD.ice, FIELD.packed);
       AREA_KINDS.forEach((kind, index) => {
         const area = AREAS[kind];

@@ -5,7 +5,7 @@ import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 const srv = await startServer();
 const browser = await launchBrowser();
 try {
-  for (const round of [1, 2]) for (const level of ['thruston', 'highway']) for (const on of [false, true]) {
+  for (const round of [1]) for (const level of ['thruston', 'highway', 'stage-llanfairsheepdip']) for (const on of [false, true]) {
     const page = await (await browser.newContext({ viewport: { width: 844, height: 390 },
       deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
