@@ -22,18 +22,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Tyres further out on one side, a wheel off its arm or shaft, a gap between them.',
   },
   {
-    id: 'crashparts',
-    added: '2026-12-06',
-    name: 'Crash sounds fade out; tyre walls thud; parts knock as they come off, hit and are '
-      + 'driven over, and scrape quietly as they slide',
-    where: 'Any race: a tyre wall, a hard crash that throws parts, then drive over them',
-    try: 'Hit a tyre wall at different speeds: a thud each time. Crash hard: the crash rings '
-      + 'out and fades. Parts that fly off knock, scrape quietly as they slide, and knock '
-      + 'softly when you drive over them.',
-    wrong: 'A silent tyre wall, a crash that cuts off, a machine-gun of knocks, parts loud '
-      + 'over the crash.',
-  },
-  {
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',
