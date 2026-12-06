@@ -12,6 +12,8 @@
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
 import { GLASS_LOOK, OIL_LOOK, WATER_LOOK, glslList } from "./coverlooks.ts";
 import { LEVEL } from "../world/state.ts";
+import { querySubtrackInto } from "../world/tyrewall.ts";
+import type { SubtrackHit } from "../world/types.ts";
 import { FIX } from "../core/fixes.ts";
 import {
   wearMap, wearEpoch, wearKey, WEAR_CELL, groundSurfaceAt, layersAt,
@@ -427,10 +429,27 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
 // off-road are left as they are.
 const SNOW_EDGE_WIDTH_M = 0.8, SNOW_EDGE_STRENGTH = 0.6;
 const SNOW_EDGE_COLOUR = [1.0, 1.0, 1.0];
-// the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too)
+// the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too);
+// a track's own ribbon (any surface: a gravel or dirt stage, a rallycross track, a packed snow
+// road) is road wherever the level has a subtrack (isRoadAt)
 const ROAD_IDS = new Set(['racetarmac', 'tarmac', 'broken', 'kerb']);
+// the ribbon query's hit, reused (no allocation per square)
+const RIBBON_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, seg: null };
 // directions probed around a square
 const PROBES = 8;
+/**
+ * Whether a point is on a driven road: inside the level's track ribbon (whatever its surface), or
+ * on a road ground (a pit lane, a bridge deck, a kerb).
+ * @param x world x, m
+ * @param y world y, m
+ * @returns true on the road
+ */
+function isRoadAt(x: number, y: number): boolean {
+  const track = LEVEL.subtrack;
+  if (track && querySubtrackInto(track, x, y, RIBBON_HIT).dist <= track.width / 2) return true;
+  return ROAD_IDS.has(groundSurfaceAt(x, y).id);
+}
+
 /**
  * Whether a square lies in the road's edge band: on road ground with non-road ground within
  * SNOW_EDGE_WIDTH_M metres of it, in any of 8 directions. Run once per square when its chunk is
@@ -440,11 +459,11 @@ const PROBES = 8;
  * @returns 255 in the band, else 0
  */
 function edgeOf(x: number, y: number): number {
-  if (!ROAD_IDS.has(groundSurfaceAt(x, y).id)) return 0;
+  if (!isRoadAt(x, y)) return 0;
   for (let probe = 0; probe < PROBES; probe++) {
     const angle = probe * Math.PI * 2 / PROBES;
-    if (!ROAD_IDS.has(groundSurfaceAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
-      y + Math.sin(angle) * SNOW_EDGE_WIDTH_M).id)) return 255;
+    if (!isRoadAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
+      y + Math.sin(angle) * SNOW_EDGE_WIDTH_M)) return 255;
   }
   return 0;
 }
