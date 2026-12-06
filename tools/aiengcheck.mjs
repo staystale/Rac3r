@@ -84,7 +84,8 @@ console.log('\n(4) the cost in the game and offline');
 const { startServer, launchBrowser, gotoGame } = await import('./lib/browser.mjs');
 const CAPS = [4, 6, 8, 10];
 const SCENES = [
-  { name: 'grid, 20 cars, standing', level: 'thruston', opts: { ai: 19 }, query: '', settleMs: 3000 },
+  { name: 'grid, 20 cars (a fresh launch for each N)', level: 'thruston', opts: { ai: 19 }, query: '',
+    settleMs: 1200, fresh: true, windowMs: 4000 },
   { name: 'race, 20 cars, autopilot', level: 'thruston', opts: { ai: 19 }, query: '&autopilot=1', settleMs: 14000 },
   { name: 'busy highway', level: 'highway', opts: { ai: 3, traffic: 1.5 }, query: '&autopilot=1', settleMs: 6000 },
 ];
@@ -97,14 +98,16 @@ try {
     page.on('pageerror', (err) => errs.push(err.message));
     await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&aiengines=1&sounddist=1${scene.query}`);
     await page.mouse.click(400, 200);
-    await page.evaluate(async ([level, opts, wait]) => {
+    const launch = () => page.evaluate(async ([level, opts, wait]) => {
       window.__game.launch(level, 'hatch-rwd', opts);
       await new Promise((done) => setTimeout(done, wait));
     }, [scene.level, scene.opts, scene.settleMs]);
+    if (!scene.fresh) await launch();
     console.log(`\n${scene.name}`);
     console.log('N    voices(max) sources(max) nodes(max)  update ms mean / p95 / max   frame ms p95  frames>33ms');
     for (const cap of CAPS) {
-      const row = await page.evaluate(async (count) => {
+      if (scene.fresh) await launch();
+      const row = await page.evaluate(async ([count, windowMs]) => {
         const engines = await import('/src/audioaiengines.ts');
         engines.setAiEngineVoices(count);
         const audio = window.__game.audio, orig = audio.aiEngines.bind(audio);
@@ -120,7 +123,7 @@ try {
         };
         const tick = () => { const now = performance.now(); frames.push(now - last); last = now; if (window.__rafOn) requestAnimationFrame(tick); };
         window.__rafOn = true; requestAnimationFrame(tick);
-        await new Promise((done) => setTimeout(done, 7000));
+        await new Promise((done) => setTimeout(done, windowMs));
         window.__rafOn = false; audio.aiEngines = orig;
         const sorted = (list) => list.slice().sort((one, two) => one - two);
         const pct = (list, share) => sorted(list)[Math.floor(list.length * share)] ?? 0;
@@ -128,7 +131,7 @@ try {
           mean: took.reduce((sum, val) => sum + val, 0) / Math.max(1, took.length), p95: pct(took, 0.95),
           max: Math.max(0, ...took), frameP95: pct(frames.slice(5), 0.95),
           long: frames.filter((val) => val > 33).length };
-      }, cap);
+      }, [cap, scene.windowMs || 7000]);
       console.log(String(cap).padEnd(5) + `${row.voices}`.padStart(9) + `${row.sources}`.padStart(12) + `${row.nodes}`.padStart(12)
         + `${row.mean.toFixed(3)} / ${row.p95.toFixed(3)} / ${row.max.toFixed(2)}`.padStart(30)
         + row.frameP95.toFixed(1).padStart(14) + String(row.long).padStart(12));

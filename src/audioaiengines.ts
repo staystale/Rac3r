@@ -26,8 +26,11 @@ import type { Heard } from './audiodistance.ts';
 export const AI_ENGINE_REACH_M = 65;
 /** dB: the loudness that reaches AI_ENGINE_REACH_M under the distance law. */
 export const AI_ENGINE_DB = loudnessFor(AI_ENGINE_REACH_M);
-/** The most voices at once (measured, tools/aiengcheck.mjs; the owner picks by phone). */
-export let AI_ENGINE_VOICES = 6;
+/**
+ * The most voices at once: 6 unless the link says `?aivoices=N` (the owner tries 4 to 10 on the
+ * phone; measured in tools/aiengcheck.mjs).
+ */
+export let AI_ENGINE_VOICES = voicesAtLoad(6);
 /** The ceiling of another car's engine against your own (0.8 voice level): beside you ~ -6 dB. */
 const CEILING = 0.5;
 /** A parked, idling car's share of a running car's ceiling. */
@@ -36,8 +39,8 @@ const PARKED_SHARE = 0.6;
 const HOLD_SHARE = 1.15;
 // s: a voice's fade in and out (a time constant is a third of it: 95 % there by then)
 const FADE_IN_S = 0.1, FADE_OUT_S = 0.15;
-// s after which a faded-out voice is stopped and freed
-const FREE_AFTER_S = 0.5;
+// s after which a faded-out voice is stopped and freed (its level is 6 time constants down)
+const FREE_AFTER_S = 0.3;
 /** m/s: the speed of sound; the Doppler factor's limits, the smoothing and the change allowed. */
 const SOUND_MS = 343, DOPPLER_MIN = 0.8, DOPPLER_MAX = 1.25;
 const DOPPLER_TC_S = 0.08, DOPPLER_SLEW_PER_S = 0.5;
@@ -50,6 +53,19 @@ const ACCEL_TC_S = 0.3, CRUISE_THROTTLE = 0.25, THROTTLE_PER_MS2 = 0.2;
 const DEAD_POWER = 0.05;
 // the dulling low-pass's glide (s)
 const GLIDE_S = 0.05;
+
+/**
+ * The voice cap from the page's `?aivoices=N`, 0..16 (a test dial), else the default.
+ * @param fallback the default
+ * @returns the cap
+ */
+function voicesAtLoad(fallback: number): number {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const raw = new URLSearchParams((where && where.search) || '').get('aivoices');
+  const count = Number(raw);
+  return raw !== null && Number.isFinite(count) ? Math.max(0, Math.min(16, Math.floor(count)))
+    : fallback;
+}
 
 /** What the voices read of a car (the sim's own fields; read only). */
 export interface EngineCar {
