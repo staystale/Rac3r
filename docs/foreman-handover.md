@@ -1,10 +1,37 @@
 # Foreman handover
 
 Kept current as the work goes (owner 11-12: "update the handover as we go"). Last updated
-2026-12-05 (afternoon). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
+2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (12-05 night)
+## Where we are (12-06 midday)
+
+- Served foreman/round300 (4eb34f46), pushed; main not yet moved (renderhash differs BY DESIGN on the
+  passes: no drip puffs, crash spills, car batch 6 in traffic/grids - simhash/worldhash SAME where
+  the change is render-only). Owner link: /?roadsfx=1&siren=1 (everything else passed is default).
+- PASSED + DEFAULT 12-06: car batch 6 (20 cars; pace fixes R8/GT-R/Supra/Atom; Atom springs inboard),
+  aipuffs, crashspill, upgradepops (lift-off pops only ENGINE 8+), nodrips (no coloured drip puffs),
+  soundmix -> ONE SOUND MENU (pause SOUND + SETTINGS > SOUND, same store), CREDITS page (one data
+  list src/creditsdata.ts -> tools/creditsmd.mjs -> CREDITS.md; verify checks it), newsound (baked
+  engines are the only engine sound; old live voice + generated gear/blow-off/whoosh/siren deleted).
+- Sounds in the game: engine families i4/v8/diesel + NEW six/ten/five/three/twin/twostroke/ev
+  (G2 12-06, every roster car covered, tools/soundfamilycheck.mjs fails on a gap; owner to approve
+  box K); gear = Mustang recording; turbo = turbo 3 (pitch follows revs, gain 0.29); dump valve 1
+  (petrol turbo only, never diesel); pops = generated r2 pops (louder/sharper 12-06); siren = siren 6
+  ping-pong loop. ?roadsfx (H, owner picks): squeal by slide kind (skid 1/3/6/5), hard surfaces
+  only; gravel/grass loops; kerb thumps per 2 m stripe; tarmac roll (roll-1); rain 1/2 by WEATHER.rain.
+- Listening page /_listen/ (untracked, served clone): ONLY what is waiting, lettered boxes (memory
+  sound-tests-to-owner). Now A-F (roadsfx + turbo retune, owner not answered yet), G-J round 5
+  (crash layered like G1 heavy, scrapes from H4/H5, snow from real crunches, ice = original slide
+  hiss + soft high notes), K new engine families. Candidate sets in _listen/rec2..rec5 (list.json
+  each, licences + credit text). Owner rules: free + legal, credits fine, no payment.
+- Open owner questions: fadesteps drop?; crash layering plan (by what hit what) OK?; crowd plan
+  (venue 1, stadium intro zoom only, quieter at rally spectator corners) OK?; wind 2: air rush at
+  speed or future weather?; A-K answers.
+- Workers idle: G2 (sound code), H (roadsfx), I (sound search/generation, rec2-5), J (carpass).
+  Lock rule: the browser lock is written by name; only remove your own.
+
+## Where we were (12-05 night)
 
 - Served round298 (foreman/round298 = ef45a6fd): round297 (gotap cleanup, ?crashspill) + sound round 3.
   Link adds &crashspill=1&newsound=1&soundmix=1. Listening page (untracked, served clone): /_listen/
