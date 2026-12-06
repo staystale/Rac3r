@@ -300,6 +300,10 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'pugoat-406est': { doors: FOUR_DOORS, mirrors: edgePaint(0.63) },
   'darcia-loggan': { doors: FOUR_DOORS, mirrors: { at: 0.64, rim: true, col: 'black' } },
   'nissun-jook': { doors: FOUR_DOORS, mirrors: edgePaint(0.62) },
+  'adl-enviro400': { doors: [], corners: [{ at: [0.8, 0.9], shape: 'door' },
+    { at: [0.55, 0.8], shape: 'skirt' }, { at: [0.25, 0.5], shape: 'skirt' },
+    { at: [0.25, 0.5], shape: 'skirt' }], bumper: 'black', rearLid: [0.002, 0.03],
+    mirrors: { at: 0.9, col: 'black', big: true }, glass: 8 },
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -728,6 +732,9 @@ export const CAR_BITS: Record<string, CarBits> = {
   'nissun-jook': { pipes: 1, pipesAt: 'right', front: 'bonnet',
     rear: 'boot', engine: 'front', cyl: 4, layout: 'inline', mount: 'trans',
     radiator: 'front' },
+  'adl-enviro400': { pipes: 1, pipesAt: 'left', front: 'bonnet', rear: 'boot', engine: 'rear',
+    cyl: 6, layout: 'inline', mount: 'trans', radiator: 'rear', glass: 5,
+    mirror: { from: 0.9, until: 0.97, px: [8, 4] } },
 };
 
 /**

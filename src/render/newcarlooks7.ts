@@ -3,7 +3,7 @@
 // estates' glasshouses, the sports cars, the Atom's bare frame, the lorry's cab and the bus.
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { GLASS_HI, INK, MESH, STEEL, inside, planBody } from "./newcarlooks.ts";
-import { SHADE, SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
+import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { scanyahCab, scanyahChassis, scanyahPlan } from "./newcarlooks3.ts";
 import { hatchCabin } from "./rxcarlooks.ts";
 import { SPRITE_PPM } from "./shared.ts";
@@ -116,7 +116,7 @@ function paintEmarrtoo(spr: SpriteCtx): void {
  * @param spr the painting context
  */
 function paintAtomm(spr: SpriteCtx): void {
-  const { spec, lengthPx: len, widthPx: wid, mid, paint, outline, light, third, block,
+  const { spec, lengthPx: len, mid, paint, outline, light, third, block,
     along } = spr;
   const axF = Math.round(len / 2 + spec.lf * SPRITE_PPM),
     axR = Math.round(len / 2 - spec.lr * SPRITE_PPM);
@@ -168,7 +168,7 @@ function paintAtomm(spr: SpriteCtx): void {
  * @param spr the painting context
  */
 function paintFh(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  const { lengthPx: len, widthPx: wid, mid, block } = spr;
   planBody(spr, (x) => mid * scanyahPlan(x / (len - 1)));
   scanyahChassis(spr);
   scanyahCab(spr);
@@ -279,6 +279,42 @@ function paintJook(spr: SpriteCtx): void {
 }
 
 
+/**
+ * ALEXANDAR DENNYS ENVYRO 400 (Alexander Dennis Enviro400): the modern double-decker's upper
+ * deck from above - the blue body, the pale roof panel (the second colour) with its
+ * air-conditioning pods and hatches, the gold band (the third colour) along both flanks, the
+ * big raked screen across the front, the mirror arms, the rear engine's cover and the lamp
+ * clusters.
+ * @param spr the painting context
+ */
+function paintEnvyro(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, outline, light, dark, third, roof2, block,
+    along } = spr;
+  planBody(spr, (x) => mid * (x < 2 || x > len - 3 ? 0.9 : 1));
+  block(along(0.03), 1, along(0.94), 1, third);
+  block(along(0.03), wid - 2, along(0.94), 1, third);
+  // the roof panel, its seams, the air-conditioning pods and the hatches
+  const half = mid - 3;
+  block(along(0.04), mid - half, along(0.86), half * 2 + 1, roof2);
+  block(along(0.04), mid - half, along(0.86), 1, light);
+  block(along(0.04), mid + half, along(0.86), 1, dark);
+  for (let x = along(0.14); x < along(0.88); x += Math.max(5, along(0.12))) {
+    block(x, mid - half + 1, 1, half * 2 - 1, outline);
+  }
+  for (const share of [0.3, 0.55]) block(along(share), mid - 4, 5, 9, STEEL);
+  block(along(0.1), mid - 3, 4, 7, MESH);
+  // the raked screen across the front, the mirror arms and heads
+  block(along(0.9), 2, along(0.1) - 1, wid - 4, GLASS);
+  block(along(0.92), 4, 1, wid - 8, GLASS_HI);
+  for (const y of [-1, wid]) block(along(0.9), y, along(0.04), 1, STEEL);
+  for (const y of [-2, wid]) block(along(0.94), y, 3, 2, INK);
+  // the lamp clusters, the tail lamps and the engine cover's grille
+  for (const y of [1, wid - 3]) block(len - 2, y, 2, 2, HEAD);
+  for (const y of [1, wid - 3]) block(0, y, 1, 3, TAIL);
+  block(1, mid - 4, 2, 9, MESH);
+}
+
+
 /** Batch 6's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['vaxhaul-cavaleer', { paint: paintCavaleer, bare: true }],
@@ -290,4 +326,5 @@ export const NEW_LOOKS_7: [string, { paint: (spr: SpriteCtx) => void; bare?: boo
   ['pugoat-406est', { paint: paintP406, bare: true }],
   ['darcia-loggan', { paint: paintLoggan, bare: true }],
   ['nissun-jook', { paint: paintJook, bare: true }],
+  ['adl-enviro400', { paint: paintEnvyro, bare: true }],
 ];

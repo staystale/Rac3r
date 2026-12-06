@@ -235,4 +235,6 @@ export const REAL_FIGURES = {
     zeroTo100: 12.0, note: 'Dacia UK / auto-data (recalled)' },
   'nissun-jook': { real: 'Nissan Juke F15 1.6 117 PS (2010-19, 5MT, FWD)', topKph: 171,
     zeroTo100: 11.1, note: 'Nissan UK / auto-data (recalled); 0-62 mph 11.0 s' },
+  'adl-enviro400': { real: 'Alexander Dennis Enviro400 10.5 m (Trident, Cummins ISBe 6.7, ZF automatic)',
+    topKph: 100, zeroTo100: null, note: 'a limited ~100 km/h (EST: an operator setting); no 0-100' },
 };

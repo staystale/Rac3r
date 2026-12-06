@@ -106,6 +106,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'pugoat-406est': { third: '#16181d' },
   'darcia-loggan': { third: '#16181d' },
   'nissun-jook': { third: '#16181d' },
+  'adl-enviro400': { third: '#f2a900' },
 };
 
 /**
@@ -234,11 +235,12 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // EST 195/50 R15
   'fjord-mondayo': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
-  'toyoter-emarrtoo': { wF: 0.185, wR: 0.205, dia: 0.578, rim: 0.356 },   // 185/60 R14 front, 205/60 R14 rear (EST: the sheets differ)
-  'aerial-atomm': { wF: 0.205, wR: 0.225, dia: 0.61, rim: 0.406 },   // 205/45 R16 front, 225/45 R16 rear (EST)
+  'toyoter-emarrtoo': { wF: 0.185, wR: 0.205, dia: 0.578, rim: 0.356 },   // 185 / 205/60 R14 (EST)
+  'aerial-atomm': { wF: 0.205, wR: 0.225, dia: 0.61, rim: 0.406 },   // 205 / 225/45 R16 (EST)
   'volvoh-fh460': { wF: 0.315, wR: 0.63, dia: 1.01, rim: 0.572 },   // 315/70 R22.5, twins
   'volvoh-850t5r': { wF: 0.225, wR: 0.225, dia: 0.635, rim: 0.432 },   // 225/45 R17
   'pugoat-406est': { wF: 0.195, wR: 0.195, dia: 0.636, rim: 0.381 },   // 195/65 R15
   'darcia-loggan': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },   // 185/65 R15
   'nissun-jook': { wF: 0.205, wR: 0.205, dia: 0.652, rim: 0.406 },   // 205/60 R16
+  'adl-enviro400': { wF: 0.275, wR: 0.55, dia: 0.957, rim: 0.572 },   // 275/70 R22.5, twins
 };

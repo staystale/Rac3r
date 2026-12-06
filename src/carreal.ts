@@ -188,6 +188,7 @@ const REAL_SIZE: Record<string, RealSize> = {
   'pugoat-406est': { len: 4.685, wid: 1.765, lf: 1.053, lr: 1.647, trackWidth: 1.51 },
   'darcia-loggan': { len: 4.492, wid: 1.735, lf: 1.162, lr: 1.743, trackWidth: 1.49 },
   'nissun-jook': { len: 4.135, wid: 1.765, lf: 0.961, lr: 1.569, trackWidth: 1.535 },
+  'adl-enviro400': { len: 10.5, wid: 2.55, lf: 3.66, lr: 2.24, trackWidth: 2.1 },
 };
 
 /**

@@ -16,6 +16,7 @@ export const LIMITERS: Record<string, number> = {
   'suzooki-capuchino': 137,   // Suzuki Cappuccino (UK): 85 mph governed (What Car 1994)
   'honder-beet': 135,   // Honda Beat: 135 km/h limited (the kei cars' agreement)
   'volvoh-fh460': 90,   // Volvo FH: the EU 90 km/h lorry limiter (Directive 92/6/EEC)
+  'adl-enviro400': 100,   // the UK coach limiter; the bus operators set their own (EST)
 };
 
 // the share of the limit over which the torque fades to nothing (centred on the limit: a car held

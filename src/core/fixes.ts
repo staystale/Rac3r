@@ -117,4 +117,5 @@ export const FIX = {
   p406: atLoad('p406'),
   loggan: atLoad('loggan'),
   jook: atLoad('jook'),
+  envyro: atLoad('envyro'),
 };

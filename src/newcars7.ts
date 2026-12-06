@@ -253,8 +253,38 @@ const JOOK: RosterRow = {
 };
 
 
+// Alexander Dennis Enviro400 (2005-; Alexander Dennis' brochures, en.wikipedia "Alexander Dennis
+// Enviro400" - RECALLED published figures, not re-fetched on 12-06; buses publish no 0-100): the
+// 10.5 m two-axle double-deck on a Dennis Trident chassis with the Cummins ISBe 6.7 six (Euro 5)
+// at the REAR, ~186 kW (250 hp) at 2,300, ~1,000 Nm at 1,300-1,700, a ZF Ecolife six-speed
+// automatic (driven here as a manual), RWD on twin rear wheels; 10.5 x 2.55 x ~4.3 m, 275/70
+// R22.5. EST: the 11,200 kg empty weight (the sheets give ~10,500-11,500), the wheelbase 5,900
+// and the 38 / 62 empty bus split (rear engine), the tracks, the 2,600 limit, the ratios and
+// final drive (to ~100 km/h in top), the 100 km/h limiter (UK coaches are limited to 100; the
+// buses' own is an operator setting), Cd 0.7 x 8.5 m^2, the CG 1.4 m, the springs; ABS and ESC.
+const ENVIRO: RosterRow = {
+  id: 'adl-enviro400', name: 'Alexandar Dennys Envyro 400', kind: 'envyro', cls: 'road',
+  rimIn: 22,   // its real rim, inches (what tyres fit)
+  cg: 1.4, rideH: 0.25, cyl: 6,
+  aids: { abs: true, tcs: true },
+  mass: 11200, lf: 3.66, lr: 2.24, len: 10.5, wid: 2.55, trackWidth: 2.1, trackR: 1.85,
+  // 275/70 R22.5: 0.96 m across, 0.275 m wide
+  tyreWidth: 0.275, wheelR: tyreR(275, 70, 22.5),
+  drive: 0.0, brakeBiasF: 0.5, caF: 270000, caR: 430000, mu: 0.85,
+  curve: realCurve({ idle: 650, low: 0.7, nm: 1000, nmFrom: 1300, nmTo: 1700,
+    kw: 186, kwAt: 2300, redline: 2600 }),
+  redline: 2600, upshiftRpm: 2300, downshiftRpm: 1200, idleRpm: 650,
+  gears: [3.49, 1.86, 1.41, 1.0, 0.75, 0.65], finalDrive: 5.0, dragC: dragOf(0.7, 8.5),
+  susF: 1.2, susZ: 0.35,
+  // a regional blue, the roof the second colour, a gold band (the third)
+  paint: '#2d5ea3', trim: '#e8e8e4', glass: '#2a2f38', rim: '#16181d',
+};
+
+
 /** One batch-6 car: its row, its switch, its UK licensed count and the generic car it comes off. */
-interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
+interface Batch6Car { row: RosterRow; isOn: boolean; licensed: number; from: string;
+  // a traffic weight set outright (the bus: a share of the Routemonster's, no licensed count)
+  weight?: number }
 
 // the cars, in the order they were built; each its switch (core/fixes.ts)
 const BATCH6: Batch6Car[] = [
@@ -267,6 +297,7 @@ const BATCH6: Batch6Car[] = [
   { row: P406, isOn: FIX.p406, licensed: 2200, from: 'estate-4x4' },
   { row: LOGGAN, isOn: FIX.loggan, licensed: 3500, from: 'estate-4x4' },
   { row: JOOK, isOn: FIX.jook, licensed: 70000, from: 'estate-4x4' },
+  { row: ENVIRO, isOn: FIX.envyro, licensed: 0, weight: 0.05, from: 'routemonster' },
 ];
 
 /** Car batch 6's rows that are switched on (newcars.ts NEW_CARS takes them). */
@@ -274,8 +305,9 @@ export const BATCH6_CARS: RosterRow[] = BATCH6.filter((car) => car.isOn).map((ca
 
 /** Batch 6's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH6_TRAFFIC: { carId: string; weight: number; from: string }[] = BATCH6
-  .filter((car) => car.isOn && car.licensed > 0)
-  .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
+  .filter((car) => car.isOn && (car.licensed > 0 || car.weight))
+  .map((car) => ({ carId: car.row.id, weight: car.weight ?? car.licensed * SHARE_PER_CAR,
+    from: car.from }));
 
 /**
  * The traffic weight batch 6 takes off a generic car.
