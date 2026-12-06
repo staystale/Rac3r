@@ -313,7 +313,8 @@ const bitsRandom = (): number => {
   bitsSeed = (bitsSeed * 1103515245 + 12345) & 0x7fffffff;
   return bitsSeed / 0x7fffffff;
 };
-const between = (range: [number, number]): number => range[0] + (range[1] - range[0]) * bitsRandom();
+const between = (range: [number, number]): number =>
+  range[0] + (range[1] - range[0]) * bitsRandom();
 
 /**
  * Scatters a few grains of small metal bits falling after a big crash (crashtable.ts CRASH_BITS):
@@ -328,7 +329,7 @@ export function scatterBits(ctx: BaseAudioContext, out: AudioNode, level: number
   const bits = BITS_BANK[key];
   if (!bits || !bits.grains.length) return;
   const count = Math.round(between(CRASH_BITS.count));
-  for (let n = 0; n < count; n++) {
+  for (let grain = 0; grain < count; grain++) {
     const [start, length] = bits.grains[Math.floor(bitsRandom() * bits.grains.length)];
     const rate = between(CRASH_BITS.rate), heard = between(CRASH_BITS.gain) * level * CRASH_MASTER;
     const when = ctx.currentTime + between(CRASH_BITS.delayS), fade = CRASH_BITS.fadeS;
