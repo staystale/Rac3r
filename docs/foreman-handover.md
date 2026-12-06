@@ -16,6 +16,12 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 - crashspill: owner chose "leave it" (the crash's oil covers its own water). puffscreen built and
   PARKED (owner can't test on a PC yet; foreman recommends drop). A silent phone stays silent.
 - gotap: atPace never ran (stepStart before stepAI); deleted as dead code, simhash SAME.
+- OVERNIGHT 12-06 (owner asleep; "carry on with sound when I wake up"): SOUND PAUSED - the recordings
+  worker (gear change, dump valve, turbo candidates, owner chose real recordings) was stopped by
+  the app; restart it when the owner is up. CAR BATCH 6 (owner: fill the thin classes): Worker E
+  (pitline, worker/e-batch6a, newcars7.ts): Cavalier GSi, Mondeo 2.0, MR2 Mk1, Ariel Atom 3,
+  Volvo FH; Worker F (nodrips, worker/f-batch6b, newcars8.ts): Mustang GT 1968, Charger R/T 1969,
+  350Z, Supra Mk4 TT, Shogun 3.2 DI-D. Road cars, one switch each; names PROPOSED (owner approves).
 
 ## Where we were (12-05 afternoon)
 
