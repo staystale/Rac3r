@@ -9,7 +9,8 @@
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
-  CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES } from './crashtable.ts';
+  CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER,
+  CRASH_FADE_S } from './crashtable.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
@@ -111,6 +112,20 @@ export function pickPart(part: PartCause): CrashPick | null {
 }
 
 /**
+ * Fades a voice out over CRASH_FADE_S and stops it (a voice taken for a new crash).
+ * @param ctx the audio context
+ * @param voice the voice
+ * @param now audio clock time, s
+ */
+function fadeOut(ctx: BaseAudioContext, voice: { source: AudioBufferSourceNode; gain: GainNode },
+  now: number): void {
+  voice.gain.gain.cancelScheduledValues(now);
+  voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+  voice.gain.gain.linearRampToValueAtTime(0, now + CRASH_FADE_S);
+  voice.source.stop(now + CRASH_FADE_S + 0.02);
+}
+
+/**
  * Plays one crash into a node. When the voices are full a part sound never steals a car crash's
  * voice (it is dropped), and a car crash takes the oldest part's voice first.
  * @param isPart whether it is a part's sound
@@ -126,14 +141,17 @@ function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: 
   while (VOICES.length >= MAX_CRASH_VOICES) {
     const firstPart = VOICES.findIndex((voice) => voice.isPart);
     if (isPart && firstPart < 0) return;
-    const oldest = VOICES.splice(firstPart >= 0 ? firstPart : 0, 1)[0];
-    oldest.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
-    oldest.source.stop(ctx.currentTime + 0.1);
+    fadeOut(ctx, VOICES.splice(firstPart >= 0 ? firstPart : 0, 1)[0], ctx.currentTime);
   }
   const source = ctx.createBufferSource(), gain = ctx.createGain();
   source.buffer = buffer;
   source.playbackRate.value = pick.rate;
-  gain.gain.value = pick.gain * level;
+  const heard = pick.gain * level * CRASH_MASTER;
+  const endAt = ctx.currentTime + buffer.duration / pick.rate;
+  gain.gain.setValueAtTime(heard, ctx.currentTime);
+  // (the file rings out, then fades over its last CRASH_FADE_S: no crash cuts out)
+  gain.gain.setValueAtTime(heard, Math.max(ctx.currentTime, endAt - CRASH_FADE_S));
+  gain.gain.linearRampToValueAtTime(0, endAt);
   source.connect(gain);
   gain.connect(out);
   const voice = { source, gain, isPart };
@@ -167,7 +185,7 @@ export function playCrashes(ctx: BaseAudioContext, own: AudioNode, world: AudioN
     if (level <= 0.01) continue;
     playOne(ctx, event.isOwn ? own : world, pick, level, !!event.part);
     CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
-      level: pick.gain * level });
+      level: pick.gain * level * CRASH_MASTER });
     if (CRASH_LOG.length > 64) CRASH_LOG.shift();
   }
 }

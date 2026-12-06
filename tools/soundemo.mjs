@@ -29,11 +29,12 @@ try {
   // heavy hit, a tyre wall, a car crashing near and far, a slide along a wall, a rub against
   // another car, a lamppost tap; one scale (peak 0.9), so the levels inside compare as they are
   // (SOUNDEMO=tyre: the tyre thuds instead, into tools/scratch/out/tyre-ingame.wav)
-  const isTyre = process.env.SOUNDEMO === 'tyre';
-  const jobs = [isTyre ? ['tyre', 'demo', 'tyre', 'tyre-ingame.wav']
-    : ['crash', 'demo', 'crash', 'crash-r6-ingame.wav']];
+  const which = process.env.SOUNDEMO || 'crash';
+  const DEMOS = { crash: ['__crashDemo', 'crash-r6-ingame.wav'], tyre: ['__tyreDemo',
+    'tyre-ingame.wav'], parts: ['__partsDemo', 'parts-ingame.wav'] };
+  const jobs = [[DEMOS[which][0], 'demo', 'demo', DEMOS[which][1]]];
   for (const [, , , name] of jobs) {
-    const samples = await page.evaluate((tyre) => (tyre ? window.__tyreDemo() : window.__crashDemo()), isTyre);
+    const samples = await page.evaluate((fn) => window[fn](), DEMOS[which][0]);
     let peak = 0;
     for (const val of samples) peak = Math.max(peak, Math.abs(val));
     const norm = 0.9 / peak;
