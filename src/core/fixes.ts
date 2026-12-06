@@ -96,4 +96,7 @@ export const FIX = {
   // ?snowedge (owner 12-06, the lighter band): snow over the road's edge band is lighter, so the
   // edge always reads (render/glfield.ts)
   snowedge: atLoad('snowedge'),
+  // ?treeshadow (owner 12-06: "trees that have lost their leaves still have shadows"): a bare
+  // winter tree casts only its trunk's and branches' shadow, not its canopy's (render/trees.ts)
+  treeshadow: atLoad('treeshadow'),
 };

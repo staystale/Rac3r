@@ -12,6 +12,7 @@ import { calendarAt, CLOCK } from '../world/clock.ts';
 import { FIELD } from '../world/coverfield.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER, weatherSeason } from '../world/weather.ts';
+import { FIX } from '../core/fixes.ts';
 import { propsNear, screenBox } from './propgrid.ts';
 import type { Prop } from '../world/types.ts';
 import type { View } from './types.ts';
@@ -97,6 +98,27 @@ function canopyColours(prop: Prop): string[] {
   return LEAFY_SUMMER;
 }
 
+// a bare tree's trunk and branches, as shares of its canopy side: [x, y] of each branch square
+const BARE_BRANCHES = [[0.15, 0.2], [0.6, 0.18], [0.2, 0.62], [0.62, 0.6]];
+
+/**
+ * A bare tree's shadow (?treeshadow): only its trunk and branches cast one - the same squares the
+ * tree is drawn with, thrown to the canopy shadow's side (0.25, 0.35 of the canopy side) - not the
+ * whole canopy's. It follows the season with the leaves: no leaves, no canopy shadow.
+ * @param ctx the canvas (origin at the tree)
+ * @param size its canopy's side, px
+ */
+function drawBareShadow(ctx: CanvasRenderingContext2D, size: number): void {
+  const half = size / 2, shiftX = 0.25 * size, shiftY = 0.35 * size;
+  ctx.fillStyle = 'rgba(10,12,16,0.32)';
+  ctx.fillRect(-half + size * 0.42 + shiftX, -half + size * 0.42 + shiftY, size * 0.16,
+    size * 0.16);
+  for (const [offX, offY] of BARE_BRANCHES) {
+    ctx.fillRect(-half + size * offX + shiftX, -half + size * offY + shiftY, size * 0.12,
+      size * 0.12);
+  }
+}
+
 /**
  * Draws a tree from overlapping squares (the pixel rule), centred on the context's origin: its
  * shadow, then its canopy (or, bare, its branches), snow on top when it lies.
@@ -110,11 +132,15 @@ export function drawSeasonTree(ctx: CanvasRenderingContext2D, prop: Prop, size: 
     ctx.fillStyle = colour;
     ctx.fillRect(-half + size * offX, -half + size * offY, size * side, size * side);
   };
-  ctx.fillStyle = 'rgba(10,12,16,0.32)';
-  ctx.fillRect(-half + 0.25 * size, -half + 0.35 * size, size, size);
-  if (isBare(prop)) {
+  const bare = isBare(prop);
+  if (FIX.treeshadow && bare) drawBareShadow(ctx, size);
+  else {
+    ctx.fillStyle = 'rgba(10,12,16,0.32)';
+    ctx.fillRect(-half + 0.25 * size, -half + 0.35 * size, size, size);
+  }
+  if (bare) {
     square(0.42, 0.42, 0.16, BARK);
-    for (const [offX, offY] of [[0.15, 0.2], [0.6, 0.18], [0.2, 0.62], [0.62, 0.6]]) {
+    for (const [offX, offY] of BARE_BRANCHES) {
       square(offX, offY, 0.12, snowy ? SNOW : BARK);
     }
     return;
