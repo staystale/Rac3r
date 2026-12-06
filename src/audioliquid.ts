@@ -1,0 +1,219 @@
+// audioliquid.ts - THE TYRE AND LIQUID SOUNDS (?tyreliquid, owner picks 12-06). Real recordings
+// (tools/lib/tyreliquidfx.mjs's bake, assets/sound/tyreliquid/, the manifest's "tyreliquid"),
+// loaded once on first use with audiosamples.ts's fetchManifest / grabSound. Your own car's go
+// into the CAR group, another car's into the WORLD group by its distance (audiocrash.ts
+// crashNearness: the one place that is decided).
+//  - ONE-SHOTS (liquidqueue.ts notes): a BLOW-OUT (a tyre bursting, flat in half a second), a
+//    PUNCTURE (a hit's fast leak: the air blast and its short hiss), a SLOW PUNCTURE's first moment
+//    (the blast, quieter), OIL landing from a crash (the splash, LIQUID.spillDelayS after the
+//    crash), a RADIATOR BURST (steam). At most LIQUID.maxShots at once; a new one fades the oldest.
+//  - LEAK LOOPS (game/liquidsounds.ts reads the cars): a slow tyre leak while it holds air, fading
+//    as the tyre empties; a water leak, and an oil leak at LIQUID.oilLeakShare of it, scaled by
+//    the leak's rate (one liquid voice a car, the louder of the two). At most LIQUID.maxLeakLoops.
+import { fetchManifest, grabSound } from './audiosamples.ts';
+import { crashNearness } from './audiocrash.ts';
+import type { LiquidKind } from './liquidqueue.ts';
+
+// where the baked files are (relative to the page)
+const SOUND_BASE = 'assets/sound/';
+
+// THE LEVELS, one table (gain on the baked files, which keep the picked clips' own levels: bursts
+// peak 0.6-0.7, the loops 0.35)
+export const LIQUID = {
+  // one-shots: the blow-out, the puncture, the slow puncture's blast (quieter), the splash, steam
+  blowout: 1.0, puncture: 1.0, slowstart: 0.5, splash: 1.0, steam: 1.0,
+  // s the oil's splash comes after the crash that spilled it
+  spillDelayS: 0.12,
+  // loops: a slow tyre leak at full air, a water leak at its fastest rate (the trickle file is
+  // quiet: -28 dBFS), an oil leak's share of the water's
+  tyreLeak: 0.6, waterLeak: 1.5, oilLeakShare: 0.6,
+  // a leak's level runs from this share (the slowest leak) up to 1 (the fastest), by its rate
+  rateFloor: 0.3,
+  // a tyre leak fades out as the tyre's air falls below this (1 = full)
+  airFadeBelow: 0.4,
+  // voices at most: one-shots, leak loops
+  maxShots: 3, maxLeakLoops: 2,
+  // s: a one-shot taken for a new one fades out over this; a loop fades in / out over these
+  fadeS: 0.15, loopInS: 0.3, loopOutS: 0.5,
+  // s of silence after which a faded-out loop is stopped and freed
+  freeS: 1.0,
+} as const;
+
+/** One moment to play. */
+export interface LiquidEvent { kind: LiquidKind; isOwn: boolean; distanceM: number }
+/** One leak to hold a loop for: a car's tyre or liquid, its level 0..1 before the distance. */
+export interface LeakEvent { key: object; isTyre: boolean; level: number; isOwn: boolean;
+  distanceM: number }
+/** What was played (tools read it). */
+export interface LiquidLogEntry { kind: string; level: number; isOwn: boolean }
+export const LIQUID_LOG: LiquidLogEntry[] = [];
+
+const BANK: Record<string, AudioBuffer> = {};
+let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+
+/**
+ * Loads the files once.
+ * @param ctx the context
+ */
+function loadBank(ctx: BaseAudioContext): void {
+  bankState = 'loading';
+  fetchManifest(SOUND_BASE).then(async (man) => {
+    const files = man.tyreliquid;
+    if (!files) throw new Error('no tyreliquid in the manifest');
+    await Promise.all(Object.entries(files).map(async ([key, rel]) => {
+      BANK[key] = await grabSound(ctx, SOUND_BASE, rel);
+    }));
+    bankState = 'ready';
+  }).catch(() => { bankState = 'failed'; });
+}
+
+/**
+ * Whether the files are loaded (the tools wait for it).
+ * @returns true when they are
+ */
+export function liquidReady(): boolean { return bankState === 'ready'; }
+
+// the baked file and gain of each moment
+const SHOT_OF: Record<LiquidKind, { key: string; gain: number }> = {
+  blowout: { key: 'blowout', gain: LIQUID.blowout },
+  puncture: { key: 'puncture', gain: LIQUID.puncture },
+  slowpunct: { key: 'slowstart', gain: LIQUID.slowstart },
+  oilspill: { key: 'splash', gain: LIQUID.splash },
+  burst: { key: 'steam', gain: LIQUID.steam },
+};
+
+interface Shot { gain: GainNode; source: AudioBufferSourceNode }
+const SHOTS: Shot[] = [];
+
+/**
+ * Fades a one-shot out and stops it.
+ * @param ctx the context
+ * @param shot the voice
+ */
+function fadeShot(ctx: BaseAudioContext, shot: Shot): void {
+  shot.gain.gain.setTargetAtTime(0, ctx.currentTime, LIQUID.fadeS / 3);
+  shot.source.stop(ctx.currentTime + LIQUID.fadeS);
+}
+
+/**
+ * Plays this frame's moments: yours into `own`, another car's into `world` by its distance.
+ * @param ctx the audio context
+ * @param own the CAR group's node
+ * @param world the WORLD group's node
+ * @param events the moments
+ */
+export function playLiquid(ctx: BaseAudioContext, own: AudioNode, world: AudioNode,
+  events: LiquidEvent[]): void {
+  if (bankState === 'idle') loadBank(ctx);
+  if (bankState !== 'ready') return;
+  for (const event of events) {
+    const pick = SHOT_OF[event.kind], buffer = BANK[pick.key];
+    const near = event.isOwn ? 1 : crashNearness(event.distanceM);
+    if (!buffer || near <= 0.01) continue;
+    if (SHOTS.length >= LIQUID.maxShots) fadeShot(ctx, SHOTS.shift()!);
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = buffer;
+    gain.gain.value = pick.gain * near;
+    source.connect(gain);
+    gain.connect(event.isOwn ? own : world);
+    source.start(ctx.currentTime + (event.kind === 'oilspill' ? LIQUID.spillDelayS : 0));
+    const shot = { gain, source };
+    SHOTS.push(shot);
+    source.addEventListener('ended', () => {
+      const index = SHOTS.indexOf(shot);
+      if (index >= 0) SHOTS.splice(index, 1);
+      source.disconnect();
+      gain.disconnect();
+    });
+    LIQUID_LOG.push({ kind: event.kind, level: pick.gain * near, isOwn: event.isOwn });
+    if (LIQUID_LOG.length > 64) LIQUID_LOG.shift();
+  }
+}
+
+interface LeakVoice { source: AudioBufferSourceNode; gain: GainNode; idleS: number }
+// a voice for each car's tyre leak, and each car's liquid leak
+const TYRE_VOICES = new Map<object, LeakVoice>();
+const LIQUID_VOICES = new Map<object, LeakVoice>();
+/** The leak loops' levels last set (tools read it). */
+export const LEAK_LEVELS = { tyre: 0, liquid: 0, voices: 0 };
+
+/**
+ * Starts a leak loop (silent), at a random point of the file.
+ * @param ctx the audio context
+ * @param out where it plays
+ * @param buffer the loop
+ * @returns the voice
+ */
+function startLeakLoop(ctx: BaseAudioContext, out: AudioNode, buffer: AudioBuffer): LeakVoice {
+  const source = ctx.createBufferSource(), gain = ctx.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  gain.gain.value = 0;
+  source.connect(gain);
+  gain.connect(out);
+  source.start(ctx.currentTime, (ctx.currentTime * 7.31) % buffer.duration);
+  return { source, gain, idleS: 0 };
+}
+
+/**
+ * Holds one leak's loop: its voice started if new, its level set (by the leak, its distance).
+ * @param ctx the audio context
+ * @param out where a new voice plays
+ * @param leak the leak
+ * @param now audio clock time, s
+ * @returns true when the leak is heard
+ */
+function holdLeak(ctx: BaseAudioContext, out: AudioNode, leak: LeakEvent, now: number): boolean {
+  const voices = leak.isTyre ? TYRE_VOICES : LIQUID_VOICES;
+  const buffer = BANK[leak.isTyre ? 'slowleak' : 'trickle'];
+  const near = leak.isOwn ? 1 : crashNearness(leak.distanceM);
+  if (!buffer || near <= 0.01 || leak.level <= 0) return false;
+  let voice = voices.get(leak.key);
+  if (!voice) {
+    voice = startLeakLoop(ctx, out, buffer);
+    voices.set(leak.key, voice);
+  }
+  const level = leak.level * near;
+  voice.idleS = 0;
+  voice.gain.gain.setTargetAtTime(level, now, LIQUID.loopInS / 3);
+  if (leak.isTyre) LEAK_LEVELS.tyre = Math.max(LEAK_LEVELS.tyre, level);
+  else LEAK_LEVELS.liquid = Math.max(LEAK_LEVELS.liquid, level);
+  return true;
+}
+
+/**
+ * One frame of the leak loops: each leak heard has a voice, fading in to its level (by its rate,
+ * its air, its distance); one that is gone fades out and is freed. At most maxLeakLoops of the
+ * leaks given (the caller sorts them, nearest first).
+ * @param ctx the audio context
+ * @param own the CAR group's node
+ * @param world the WORLD group's node
+ * @param leaks the leaks running now
+ * @param frameS the frame's length, s
+ */
+export function updateLeaks(ctx: BaseAudioContext, own: AudioNode, world: AudioNode,
+  leaks: LeakEvent[], frameS: number): void {
+  if (bankState === 'idle') loadBank(ctx);
+  if (bankState !== 'ready') return;
+  const now = ctx.currentTime, seenTyre = new Set<object>(), seenLiquid = new Set<object>();
+  LEAK_LEVELS.tyre = LEAK_LEVELS.liquid = 0;
+  for (const leak of leaks.slice(0, LIQUID.maxLeakLoops)) {
+    if (holdLeak(ctx, leak.isOwn ? own : world, leak, now)) {
+      (leak.isTyre ? seenTyre : seenLiquid).add(leak.key);
+    }
+  }
+  LEAK_LEVELS.voices = seenTyre.size + seenLiquid.size;
+  for (const [voices, seen] of [[TYRE_VOICES, seenTyre], [LIQUID_VOICES, seenLiquid]] as const) {
+    for (const [key, voice] of voices) {
+      if (seen.has(key)) continue;
+      voice.gain.gain.setTargetAtTime(0, now, LIQUID.loopOutS / 3);
+      voice.idleS += frameS;
+      if (voice.idleS > LIQUID.freeS) {
+        voice.source.stop();
+        voice.source.disconnect();
+        voice.gain.disconnect();
+        voices.delete(key);
+      }
+    }
+  }
+}

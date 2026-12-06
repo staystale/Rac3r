@@ -1,44 +1,19 @@
-Real recordings for the tyre and liquid sounds (the NEXT BATCH: blow-out, puncture, slow leak, splash, trickle,
-steam). The site's public preview mp3s, as downloaded 2026-12-06 (no account). NOT wired into the game yet.
-Credits: CREDITS.md (src/creditsdata.ts).
+Real recordings for the tyre and liquid sounds (?tyreliquid), the owner's picks of 12-06, cut and
+levelled for the listening folder (22050 Hz mono) and baked by tools/lib/tyreliquidfx.mjs into
+assets/sound/tyreliquid/. The other candidates were dropped. Credits: CREDITS.md.
 
-tl-blowout-863981.mp3  Tire Bead Seater Air Blast - j_soundeffects (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/j_soundeffects/sounds/863981/
-tl-blowout-178475.mp3  Balloon Popping - DigitalDominic (freesound.org)  CC0 1.0
-                  https://freesound.org/people/DigitalDominic/sounds/178475/
-tl-punct-457443.mp3  DEFLATING TYRE - SamuelGremaud (freesound.org)  CC0 1.0
-                  https://freesound.org/people/SamuelGremaud/sounds/457443/
-tl-punct-206116.mp3  knifeintyre2.wav - vumseplutten1709 (freesound.org)  CC0 1.0
-                  https://freesound.org/people/vumseplutten1709/sounds/206116/
-tl-punct-707032.mp3  Stabbing bike tire.wav - MioMeg (freesound.org)  CC0 1.0
-                  https://freesound.org/people/MioMeg/sounds/707032/
-tl-punct-661705.mp3  15. Tire Deflation SFX.wav - RAMON850 (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/RAMON850/sounds/661705/
-tl-leak-88461.mp3  FuiteDeGaz.wav - davidou (freesound.org)  CC0 1.0
-                  https://freesound.org/people/davidou/sounds/88461/
-tl-leak-55092.mp3  airtire2.wav - NoiseCollector (freesound.org)  CC BY 3.0
-                  https://freesound.org/people/NoiseCollector/sounds/55092/
-tl-splash-458894.mp3  splash.flac - drummy (freesound.org)  CC0 1.0
-                  https://freesound.org/people/drummy/sounds/458894/
-tl-splash-695484.mp3  Ooze, Flowing, Gushing, Slimy - NoahBangs (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/NoahBangs/sounds/695484/
-tl-splash-215342.mp3  splashes splats.wav - Reitanna (freesound.org)  CC0 1.0
-                  https://freesound.org/people/Reitanna/sounds/215342/
-tl-trickle-107112.mp3  Water_dripping.wav - tec_studio (freesound.org)  CC0 1.0
-                  https://freesound.org/people/tec_studio/sounds/107112/
-tl-trickle-672240.mp3  water drip .WAV - JustineOu (freesound.org)  CC0 1.0
-                  https://freesound.org/people/JustineOu/sounds/672240/
-tl-trickle-70207.mp3  Water Spigget onto Mud 2.wav - JustinBW (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/JustinBW/sounds/70207/
-tl-trickle-50846.mp3  Trickle - Gush.wav - scriptique (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/scriptique/sounds/50846/
-tl-steam-90143.mp3  steam_burst.wav - pengo_au (freesound.org)  CC0 1.0
-                  https://freesound.org/people/pengo_au/sounds/90143/
-tl-steam-675574.mp3  S41-18 Large burst of steam.wav - craigsmith (freesound.org)  CC0 1.0
-                  https://freesound.org/people/craigsmith/sounds/675574/
-tl-steam-803050.mp3  AIRBrst-Blue Snowball Microphone, CU_Steam Chuffs, Poofs, Dragon Puffs, Acme Windmaster_Nicholas Judy_TDC - designerschoice (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/designerschoice/sounds/803050/
-tl-steam-213083.mp3  Steam Leaking - PatrickLieberkind (freesound.org)  CC BY 4.0
-                  https://freesound.org/people/PatrickLieberkind/sounds/213083/
-tl-leak-sb-air-leaking-out.mp3  Air Leaking Out Sound - Mike Koenig, SoundBible.com  CC BY 3.0
-                  https://soundbible.com/mp3/Air%20Leaking%20Out%20Sound-SoundBible.com-714635080.mp3
+tl-blowout-1.wav       "Tire Bead Seater Air Blast" - j_soundeffects (freesound.org/s/863981)  CC BY 4.0
+                       (the puncture: the blast and its short hiss; its first 0.5 s, the slow puncture's blast)
+tl-puncture-1.wav      "knifeintyre2.wav" - vumseplutten1709 (freesound.org/s/206116)  CC0 1.0
+                       (the start of the blow-out)
+tl-slowleak-2.wav      "Air Leaking Out Sound" - Mike Koenig, SoundBible.com  CC BY 3.0
+                       https://soundbible.com/mp3/Air%20Leaking%20Out%20Sound-SoundBible.com-714635080.mp3
+                       (the blow-out's deflation under its end)
+tl-slowleak-1-loop.wav "FuiteDeGaz.wav" - davidou (freesound.org/s/88461)  CC0 1.0
+                       (the slow puncture's hiss loop)
+tl-splash-2.wav        "Ooze, Flowing, Gushing, Slimy" - NoahBangs (freesound.org/s/695484)  CC BY 4.0
+                       (the oil spill)
+tl-steam-2.wav         "S41-18 Large burst of steam.wav" - craigsmith (freesound.org/s/675574)  CC0 1.0
+                       (the radiator burst)
+tl-trickle-3-loop.wav  "Water Spigget onto Mud 2.wav" - JustinBW (freesound.org/s/70207)  CC BY 4.0
+                       (the water and oil leak loop)

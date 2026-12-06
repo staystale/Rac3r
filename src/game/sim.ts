@@ -41,6 +41,7 @@ import { stepRigRoll } from '../physics/trailroll.ts';
 import { ROLL_CLEAR_S, respawnBehind } from './resetspot.ts';
 import { stepSirens } from './sirens.ts';
 import { stepCrashSounds } from './crashsounds.ts';
+import { stepLiquidSounds } from './liquidsounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 
 export function recoverCar(why: unknown) {
@@ -436,6 +437,7 @@ export function updateAudio() {
     shared.audio.update(game.car);
     if (FIX.siren) stepSirens();
     stepCrashSounds();
+    if (FIX.tyreliquid) stepLiquidSounds();
   } catch (err) {
     if (shared.nanReports++ < 5) console.error('[car sim] audio.update threw:',
       (err as Error).message);

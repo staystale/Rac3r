@@ -13,6 +13,24 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'tyreliquid',
+    added: '2026-12-06',
+    name: 'Tyre and liquid sounds: blow-out, puncture, slow puncture, oil spill, radiator, leaks',
+    where: 'Test link + &tyreliquid=1: a car with upgrades / faults on (slow punctures, leaks), a '
+      + 'hard crash into a wall, a stinger or a big hit for a tyre; AI cars crashing near you',
+    try: 'A tyre bursting from heat or a stinger: a short bang-and-hiss, flat in half a second. '
+      + 'A hard hit that punctures a tyre: an air blast and a short hiss. A slow puncture '
+      + '(debris, nails, a fault): a quiet blast, then a quiet hiss while the tyre has air, '
+      + 'fading as it empties. A hard crash that spills oil: a splash a moment after the hit. '
+      + 'A front hit that cracks the radiator: a steam burst, then a quiet trickle while it '
+      + 'leaks (louder for a faster leak); a cracked sump: the same trickle, quieter. Other '
+      + 'cars: the same, softer with distance (as their crashes). Nothing when no oil lands '
+      + 'or no leak runs.',
+    wrong: 'A sound with nothing leaking, a loop that carries on after the leak is mended '
+      + '(RESET) or the tyre / radiator is empty, too loud or too quiet, a click at a loop, more '
+      + 'than two hisses at once, no sound at all.',
+  },
+  {
     id: 'soundmenu',
     added: '2026-12-06',
     name: 'One SOUND screen (master + MUTE, CAR, WORLD, MENU) from SETTINGS and the pause menu; '
