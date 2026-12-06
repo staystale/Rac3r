@@ -100,3 +100,13 @@ export const CRASH_PARTS = {
   // before one driven over, then the nearest
   perSecond: 8, burst: 4,
 };
+
+// BITS FALLING (owner 12-06: "small bolt or small bits of metal washer dropping sort of sounds
+// in with the big crashes"): after a BIG crash (size from `from` m/s: the heavy tier's floor),
+// count grains of a recording of small metal bits falling are scattered over delayS after the
+// impact, each a random grain (tools/lib/bitsgrains.mjs) at a random pitch and level, quieter
+// than the crash and fading with distance like it. A crash that threw parts has none: the parts'
+// own sounds (CRASH_PARTS) carry it. `key` is the candidate in the manifest's bits.
+export const CRASH_BITS = { key: 'a', from: 10, count: [3, 5] as [number, number],
+  delayS: [0.2, 1.2] as [number, number], rate: [0.9, 1.25] as [number, number],
+  gain: [0.1, 0.25] as [number, number], fadeS: 0.04 };

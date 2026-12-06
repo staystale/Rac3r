@@ -31,7 +31,7 @@ try {
   // (SOUNDEMO=tyre: the tyre thuds instead, into tools/scratch/out/tyre-ingame.wav)
   const which = process.env.SOUNDEMO || 'crash';
   const DEMOS = { crash: ['__crashDemo', 'crash-r6-ingame.wav'], tyre: ['__tyreDemo',
-    'tyre-ingame.wav'], parts: ['__partsDemo', 'parts-ingame.wav'] };
+    'tyre-ingame.wav'], parts: ['__partsDemo', 'parts-ingame.wav'], bits: ['__bitsDemo', 'crash-bits.wav'] };
   const jobs = [[DEMOS[which][0], 'demo', 'demo', DEMOS[which][1]]];
   for (const [, , , name] of jobs) {
     const samples = await page.evaluate((fn) => window[fn](), DEMOS[which][0]);

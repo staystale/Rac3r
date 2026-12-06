@@ -10,7 +10,7 @@ import { fetchManifest, grabSound } from './audiosamples.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
   CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER,
-  CRASH_FADE_S } from './crashtable.ts';
+  CRASH_FADE_S, CRASH_BITS } from './crashtable.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
@@ -31,7 +31,9 @@ export interface PartCause { kind: string; why: 'off' | 'hit' | 'over'; closing:
 
 /** One crash to play: how big, what it hit, and how far from you (m; 0 for your own car). */
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
-  isKnock?: boolean; isOwn: boolean; distanceM: number; part?: PartCause }
+  isKnock?: boolean; isOwn: boolean; distanceM: number; part?: PartCause;
+  // a crash that threw parts has no bits falling (their own sounds carry it)
+  noBits?: boolean }
 
 /** What a crash plays: the file key, its gain and its playbackRate. */
 export interface CrashPick { key: string; gain: number; rate: number; tier: string }
@@ -41,6 +43,8 @@ export interface CrashLogEntry extends CrashPick { size: number; kind: string | 
   isOwn: boolean; level: number }
 
 const BANK: Record<string, AudioBuffer> = {};
+// the bits-falling candidates: the recording and its grains
+const BITS_BANK: Record<string, { buffer: AudioBuffer; grains: number[][] }> = {};
 let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 const VOICES: { source: AudioBufferSourceNode; gain: GainNode; isPart: boolean }[] = [];
 export const CRASH_LOG: CrashLogEntry[] = [];
@@ -56,6 +60,9 @@ export function loadCrashBank(ctx: BaseAudioContext): Promise<void> {
     const files = man.crash as Record<string, string>;
     await Promise.all(Object.entries(files).map(async ([key, rel]) => {
       BANK[key] = await grabSound(ctx, SOUND_BASE, rel);
+    }));
+    await Promise.all(Object.entries(man.bits ?? {}).map(async ([key, bits]) => {
+      BITS_BANK[key] = { buffer: await grabSound(ctx, SOUND_BASE, bits.file), grains: bits.grains };
     }));
     bankState = 'ready';
   }).catch(() => { bankState = 'failed'; });
@@ -184,6 +191,9 @@ export function playCrashes(ctx: BaseAudioContext, own: AudioNode, world: AudioN
     const level = event.isOwn ? 1 : crashNearness(event.distanceM);
     if (level <= 0.01) continue;
     playOne(ctx, event.isOwn ? own : world, pick, level, !!event.part);
+    if (!event.part && !event.noBits && event.size >= CRASH_BITS.from) {
+      scatterBits(ctx, event.isOwn ? own : world, level, CRASH_BITS.key);
+    }
     CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
       level: pick.gain * level * CRASH_MASTER });
     if (CRASH_LOG.length > 64) CRASH_LOG.shift();
@@ -294,5 +304,44 @@ export function updateScrapes(ctx: BaseAudioContext, own: AudioNode, world: Audi
       voice.gain.disconnect();
       SCRAPE_VOICES.delete(key);
     }
+  }
+}
+
+// a small generator for the bits (not the sim's Math.random)
+let bitsSeed = 48271;
+const bitsRandom = (): number => {
+  bitsSeed = (bitsSeed * 1103515245 + 12345) & 0x7fffffff;
+  return bitsSeed / 0x7fffffff;
+};
+const between = (range: [number, number]): number => range[0] + (range[1] - range[0]) * bitsRandom();
+
+/**
+ * Scatters a few grains of small metal bits falling after a big crash (crashtable.ts CRASH_BITS):
+ * random grains, delays, pitches and levels, each with a quick fade in and out.
+ * @param ctx the audio context
+ * @param out the node they play into
+ * @param level 0..1 on top of the grain's gain (the crash's distance)
+ * @param key the recording (the manifest's bits key)
+ */
+export function scatterBits(ctx: BaseAudioContext, out: AudioNode, level: number,
+  key: string): void {
+  const bits = BITS_BANK[key];
+  if (!bits || !bits.grains.length) return;
+  const count = Math.round(between(CRASH_BITS.count));
+  for (let n = 0; n < count; n++) {
+    const [start, length] = bits.grains[Math.floor(bitsRandom() * bits.grains.length)];
+    const rate = between(CRASH_BITS.rate), heard = between(CRASH_BITS.gain) * level * CRASH_MASTER;
+    const when = ctx.currentTime + between(CRASH_BITS.delayS), fade = CRASH_BITS.fadeS;
+    const lasts = length / rate, source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = bits.buffer;
+    source.playbackRate.value = rate;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(heard, when + 0.004);
+    gain.gain.setValueAtTime(heard, when + Math.max(0.004, lasts - fade));
+    gain.gain.linearRampToValueAtTime(0, when + lasts);
+    source.connect(gain);
+    gain.connect(out);
+    source.addEventListener('ended', () => { source.disconnect(); gain.disconnect(); });
+    source.start(when, start, length);
   }
 }
