@@ -1,7 +1,8 @@
 // game/crashsounds.ts - THE GAME'S SIDE OF THE CRASH SOUNDS: takes what damage.ts
 // hit() noted this frame (crashqueue.ts) - impacts and sliding contacts - decides which are heard
 // (yours, or another car's by its distance) and hands them to the sound (audiocrash.ts). An impact
-// is heard once even when both cars of a collision noted it. Silent on the menu, at pause, behind
+// is heard once even when both cars of a collision noted it. Heard in the race behind the menu
+// too (owner 12-06; quieter: audio.ts MENU_RACE_LEVEL), silent at pause, behind
 // the loading screen and in a walkthrough. Read only: nothing here changes the sim.
 import { takeCrashes, activeScrapes, takePartNotes, activePartSlides } from '../crashqueue.ts';
 import { SCRAPE_HARD_KINDS, CRASH_PARTS } from '../crashtable.ts';

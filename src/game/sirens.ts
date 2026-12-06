@@ -21,11 +21,13 @@ const NEAREST: (SirenCar | null)[] = new Array(SIREN_VOICES).fill(null);
 const NEAREST_M: number[] = new Array(SIREN_VOICES).fill(Infinity);
 
 /**
- * Whether every siren is silent this frame: not racing, paused, held or in a walkthrough.
+ * Whether every siren and crash is silent this frame: not racing (the race behind the menu counts:
+ * owner 12-06), paused, held or in a walkthrough.
  * @returns true when silent
  */
 export function isSirenQuiet(): boolean {
-  return shared.mode !== 'session' || !shared.started || shared.paused || !!game.raceHeld
+  const raceMode = shared.mode === 'session' || shared.mode === 'menu';
+  return !raceMode || !shared.started || shared.paused || !!game.raceHeld
     || shared.guide.active;
 }
 

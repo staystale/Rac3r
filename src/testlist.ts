@@ -13,11 +13,25 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'menusound',
+    added: '2026-12-06',
+    name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '
+      + 'crashes and rain, quieter than a race',
+    where: 'Open the game to the main menu, then tap anywhere once',
+    try: 'After your first tap in the menu the race behind it has sound: the engine of the car the '
+      + 'camera follows, tyres, a crash if one happens, rain on a wet track. It is clearly quieter '
+      + 'than in a race. Start a race: it comes up to full level with no click. Go back to the '
+      + 'menu: it goes quiet again. The SOUND screen volume and MUTE still work.',
+    wrong: 'Silence after a tap, sound before any tap (impossible on a phone), a click or a stuck '
+      + 'engine when switching, the stadium start cheer in the menu, a menu race as loud as a '
+      + 'race.',
+  },
+  {
     id: 'sounddist',
     added: '2026-12-06',
     name: 'One distance law for the sounds: louder sounds travel further (siren, crashes and '
       + 'scrapes of other cars, the crowd)',
-    where: 'Test link + &sounddist=1 (&crashsfx=1 &siren=1 &crowdwind=1 to hear each); a race '
+    where: 'Test link + &sounddist=1 (&siren=1 to hear the siren); a race '
       + 'with AI, or the highway with police',
     try: 'A heavy crash by another car carries far (a few hundred metres), a light tap only a '
       + 'few; the siren fades with distance and gets duller; a rally crowd is full close in and '
