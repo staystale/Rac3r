@@ -34,8 +34,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'electric car',
     where: 'Any race: a 6-cylinder car (E46, GT-R), the V10 cars, a Volvo 850, a 3-cylinder car, '
       + 'the 2CV, the Trabant, the Teslur',
-    try: 'Drive each and listen: smooth six, hard V10 wail, the warble of the five, the thrum of the '
-      + 'three, a light putt-putt, the Trabant buzz, the electric whine rising with speed.',
+    try: 'Drive each and listen: smooth six, hard V10 wail, the warble of the five, the thrum of '
+      + 'the three, a light putt-putt, the Trabant buzz, the electric whine rising with speed.',
     wrong: 'A car with no engine sound, a thin or whiny or irritating one, an electric car with '
       + 'gear clunks or pops, a loop that clicks.',
   },

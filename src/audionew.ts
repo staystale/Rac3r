@@ -1,7 +1,8 @@
 // audionew.ts - THE BAKED ENGINE IN THE GAME: the player's car plays the voice of
 // audiosamples.ts for its engine family (enginefamily.ts: every car has one). Loads a family's
-// sounds once, on first use (silent until they are there), follows rpm / throttle / boost / gear from the car, and plays the one-shots from what
-// the sim already computes (gear change, a lift with boost, the backfires enginesmoke.ts counts).
+// sounds once, on first use (silent until they are there), follows rpm / throttle / boost / gear
+// from the car, and plays the one-shots from what the sim already computes (gear change, a lift
+// with boost, the backfires enginesmoke.ts counts).
 import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
 import type { SampleBank, SampleVoice, TriggerState } from './audiosamples.ts';
