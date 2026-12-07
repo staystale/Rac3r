@@ -20,7 +20,8 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   bathurst: 'circuits', moanaco: 'circuits',
   'sweaty-lamb': 'rally', killder: 'rally',
   // (the hill climb: point to point as a stage - its own category with its menu, a later round)
-  'spikes-peak': 'rally', turini: 'rally', 'dakar-1': 'rally', 'dakar-2': 'rally',
+  'spikes-peak': 'rally', turini: 'rally', ouninpohja: 'rally', 'dakar-1': 'rally',
+  'dakar-2': 'rally',
   'dakar-3': 'rally',
   'shelsley-squalls': 'rally', 'prescot-free': 'rally', knobhill: 'rx',
   'slidden-hill': 'rx',

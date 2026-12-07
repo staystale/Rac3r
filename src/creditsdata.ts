@@ -38,6 +38,13 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'Produced using Copernicus data and information funded by the European Union'
           + ' - EU-DEM layers, via Open Topo Data', licence: 'Copernicus data policy',
         link: 'https://land.copernicus.eu/en/data-policy' },
+      { what: 'Ouninpohja (the Rally Finland stage): the road',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'Ouninpohja (the Rally Finland stage): the heights of the road',
+        who: 'Produced using Copernicus data and information funded by the European Union'
+          + ' - EU-DEM layers, via Open Topo Data', licence: 'Copernicus data policy',
+        link: 'https://land.copernicus.eu/en/data-policy' },
       { what: 'Spikes Peak (the hill climb): the road',
         who: `© OpenStreetMap contributors`, licence: 'ODbL',
         link: 'https://www.openstreetmap.org/copyright' },

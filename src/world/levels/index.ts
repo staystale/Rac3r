@@ -74,6 +74,7 @@ import { buildPrescot } from "./prescot.ts";
 import { buildDakar, dakarLengthM, DAKAR_STAGES } from "../../dakar.ts";
 import { FIX } from "../../core/fixes.ts";
 import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
+import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 // =============================================================================================
 // THE LEVELS. `base` is what you are on where no zone covers you; `zones` are first-hit-wins.
 
@@ -423,4 +424,10 @@ if (FIX.dakar) {
 if (FIX.turini) {
   LEVELS.push({ id: 'turini', name: TURINI_NAME, _lap: () => TURINI_KM_M,
     _build: buildTurini } as Level);
+}
+
+// OUNINPOHJA (?ouninpohja, ouninpohja.ts): the Rally Finland gravel stage, built on first use
+if (FIX.ouninpohja) {
+  LEVELS.push({ id: 'ouninpohja', name: OUNIN_NAME, _lap: () => OUNIN_KM_M,
+    _build: buildOuninpohja } as Level);
 }

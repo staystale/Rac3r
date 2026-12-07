@@ -1,0 +1,23 @@
+t 0 v 0 x -5 y 4 hits 0
+t 0 v 0 x -5 y 4 hits 0
+t 0 v 0 x -5 y 4 hits 0
+t 0 v 0 x -5 y 4 hits 0
+t 1 v 31 x -2 y 1 hits 0
+t 6 v 68 x 76 y -41 hits 0
+t 11 v 39 x 121 y -82 hits 0
+t 16 v 49 x 163 y -137 hits 0
+t 21 v 40 x 121 y -176 hits 0
+t 26 v 54 x 107 y -236 hits 0
+t 31 v 46 x 63 y -289 hits 0
+t 36 v 58 x 45 y -378 hits 0
+t 41 v 59 x 70 y -469 hits 0
+t 46 v 65 x 22 y -486 hits 0
+t 51 v 47 x -34 y -483 hits 0
+t 56 v 52 x -53 y -545 hits 0
+t 61 v 63 x -44 y -619 hits 0
+t 66 v 52 x -91 y -685 hits 0
+turini HIT {"t":69,"prog":1047,"kmh":6,"solids":[],"cones":["stonemid@-2,5","tapepost@0,-4"]}
+t 71 v 0 x -93 y -712 hits 1
+t 75 v 0 x -93 y -712 hits 1
+turini {"finished":false,"stageS":76,"stageTimeS":null,"hits":1,"damageBill":1031,"longestStandStillS":7,"aiProgress":"8s:611/-6/-15 20s:704/-6/-15 32s:936/8/-11 44s:1065/249/-6 56s:1071/333/-6 68s:1077/369/133"}
+done

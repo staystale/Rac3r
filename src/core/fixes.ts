@@ -96,6 +96,9 @@ export const FIX = {
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   turini: atLoad('turini'),
+  // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
+  // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
+  ouninpohja: atLoad('ouninpohja'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),

@@ -1,21 +1,71 @@
-// stagecheck.mjs — STAGE TIME per car on a point-to-point level (LEVEL.stage): the autodriver from the spawn, start line -> finish.
-// node tools/stagecheck.mjs [level]. Built 2026-10-04 for Sweaty Lamb (user: "~1 minute").
-import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
-import * as L from '../src/lab.ts';
-import { createAutoDriver } from '../src/ai/autodrive.ts';
-import { CAR_IDS } from '../src/cars.ts';
-const lv = process.argv[2] || 'sweaty-lamb';
-L.setLevel(lv);
-const st = L.LEVEL.subtrack, F = L.LEVEL.stage.finish, hw = st.width / 2;
-for (const id of CAR_IDS) {
-  const car = makeCar(id); reset(car, L.LEVEL.spawn.x, L.LEVEL.spawn.y, L.LEVEL.spawn.heading);
-  const drv = createAutoDriver(st); let t = 0, t0 = null, t1 = null, prev = null, off = 0, air = 0, vmax = 0;
-  while (t < 300 && t1 === null) {
-    L.applyGround(car, PHYSICS_STEP_SECONDS); step(car, drv.drive(car), PHYSICS_STEP_SECONDS); t += PHYSICS_STEP_SECONDS;
-    const q = L.querySubtrack(st, car.x, car.y), d = q.trackDist;
-    if (prev !== null) { if (t0 === null && prev > st.totalDist - 60 && d < 60) t0 = t; else if (t0 !== null && prev < F && d >= F && d - prev < 30) t1 = t; }
-    if (t0 !== null) { if (q.dist > hw) off += PHYSICS_STEP_SECONDS; if (car.air > 0) air += PHYSICS_STEP_SECONDS; vmax = Math.max(vmax, Math.hypot(car.vx, car.vy) * 3.6); }
-    prev = d;
+// stagecheck.mjs - A STAGE, DRIVEN: per level, the game's own demo driver takes the player car
+// (rally-4x4) along the stage with 3 AI racers (deterministic, nothing drawn): the stage's time, the
+// AI's progress, hits and damage taken, the longest stand-still, page errors.
+//   QUERY="&turini=1" STAGES=turini FRAMES=30000 CHECK_PORT=8091 node tools/stagecheck.mjs
+import { startServer, launchBrowser } from './lib/browser.mjs';
+import { openPage, installDriver } from './lib/determinism.mjs';
+
+const STAGES = (process.env.STAGES || 'turini').split(',');
+const FRAMES = Number(process.env.FRAMES || 30000), CHUNK = 60, QUERY = process.env.QUERY || '';
+const srv = await startServer();
+let bad = 0;
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+try {
+  for (const id of STAGES) {
+    const errors = [];
+    const page = await openPage(browser, srv.url, id, errors, `${QUERY}&noaudio=1&skip=world,ground,car`);
+    await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
+    await page.evaluate(([level, ai]) => window.__game.launch(level, 'rally-4x4', { ai }), [id, Number(process.env.AI || 3)]);
+    await page.waitForTimeout(400);
+    await page.evaluate(installDriver);
+    let prevHits = 0, hitLog = 0, done = false, dumped = false, still = 0, worstStill = 0, last = null;
+    const log = [];
+    for (let frame = 0; frame < FRAMES && !done; frame += CHUNK) {
+      const sample = await page.evaluate((chunk) => {
+        window.__rt.step(chunk);
+        const game = window.__game, car = game.car;
+        return { state: game.stage.state, t: game.stage.t, last: game.stage.last, pen: game.stage.pen,
+          v: Math.hypot(car.vx, car.vy) * 3.6, hits: car.dmgHits, bill: Math.round(car.dmgBill || 0),
+          x: Math.round(car.x), y: Math.round(car.y),
+          ai: game.ai.map((entry) => Math.round(entry.car._prog || 0)) };
+      }, CHUNK);
+      still = sample.v < 3 && sample.state === 'running' ? still + CHUNK / 60 : 0;
+      worstStill = Math.max(worstStill, still);
+      if (still >= 20 && !dumped) {
+        dumped = true;
+        console.log(id, 'STUCK', JSON.stringify(await page.evaluate(() => {
+          const game = window.__game, car = game.car, lv = game.level;
+          const near = (list, range) => list.filter((o) => Math.hypot(o.x - car.x, o.y - car.y) < range)
+            .map((o) => `${o.kind}@${Math.round(o.x - car.x)},${Math.round(o.y - car.y)}`);
+          return { x: Math.round(car.x), y: Math.round(car.y), heading: +car.heading.toFixed(2),
+            surface: car.surface && car.surface.id, engPowerK: car.engPowerK, partsOff: car.partsOff,
+            solids: near(lv.solids, 14), cones: near(lv.cones, 6), bumps: near(lv.bumps, 30),
+            ai: game.ai.map((entry) => Math.round(Math.hypot(entry.car.x - car.x, entry.car.y - car.y))) };
+        })));
+      }
+      if (sample.hits !== prevHits && hitLog < 8) {
+        hitLog++;
+        console.log(id, 'HIT', JSON.stringify(await page.evaluate(() => {
+          const game = window.__game, car = game.car, lv = game.level;
+          const near = (list, range) => list.filter((o) => Math.hypot(o.x - car.x, o.y - car.y) < range)
+            .map((o) => `${o.kind}@${Math.round(o.x - car.x)},${Math.round(o.y - car.y)}`);
+          return { t: +game.stage.t.toFixed(0), prog: Math.round(car._prog || 0), kmh: Math.round(Math.hypot(car.vx, car.vy) * 3.6),
+            solids: near(lv.solids, 9), cones: near(lv.cones, 5) };
+        })));
+      }
+      prevHits = sample.hits;
+      if (process.env.TRACE && Math.round(sample.t * 60) % 300 < CHUNK) console.log('t', Math.round(sample.t), 'v', Math.round(sample.v), 'x', sample.x, 'y', sample.y, 'hits', sample.hits);
+      log.push(sample); last = sample;
+      if (sample.last != null) done = true;
+    }
+    const series = log.filter((item, idx) => idx % 12 === 11).map((item) =>
+      `${Math.round(item.t)}s:${item.ai.join('/')}`).join(' ');
+    console.log(id, JSON.stringify({ finished: done, stageS: +last.t.toFixed(1), stageTimeS: last.last,
+      hits: last.hits, damageBill: last.bill, longestStandStillS: +worstStill.toFixed(1),
+      aiProgress: series }));
+    if (errors.length) { bad++; console.log('PAGE ERRORS', errors.slice(0, 3).join(' | ')); }
+    if (!done) bad++;
+    await page.context().close();
   }
-  console.log(id.padEnd(11), t1 ? `STAGE ${(t1 - t0).toFixed(1)} s` : 'DID NOT FINISH', `| top ${vmax.toFixed(0)} km/h | off the road ${off.toFixed(1)} s | airborne ${air.toFixed(2)} s`);
-}
+} finally { await browser.close(); srv.stop(); }
+process.exit(bad ? 1 : 0);
