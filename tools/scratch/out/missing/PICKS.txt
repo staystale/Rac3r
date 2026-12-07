@@ -25,3 +25,11 @@ Low-range lever .. AH4 or AH5 at random, one at a time: d21-lowrange-4 / -5
 ABS pulse ........ NONE (no dedicated sound). WIRING NOTE: while ABS is cycling, the existing brake squeal comes in short bursts with the ABS rhythm, not continuous
 Repair ........... AJ2 d23-repair-2
 Reset/restart .... no AK; use d30-menu-reset-N of the chosen menu family (menu v2)
+
+IMPACTS (owner 12-07; sources in tools/scratch/out/impacts, impacts2; all CC0, no credit). The owner's names map to files: heavyrock-N = impact-rock-heavy-N, tree = impact-treeleaves.
+  HEAVY ROCK (solid): impact-rock-heavy-1 AND -3 played TOGETHER as one hit = impact-rock-heavy-1plus3.wav (balanced, peak -3 dBFS)
+  impact-rock-heavy-4 (very bassy dull thud): a GRAVEL / DIRT under-layer for the surface variations: occasional quiet thumps blended underneath (G2's surface variation engine)
+  LIGHT ROCK (loose): impact-rock-heavy-1 on its own
+  BUSH: a random mix of impact-bush-1, -2 and -4 (one picked per hit); these can also serve as the leafy part of a tree hit
+  TREE LEAVES: only impact-treeleaves-4, shorter: short cuts 0.3 / 0.4 / 0.5 s in impacts2 (pick pending)
+  WOOD: crash-layer wood needs better sounds or variations: 7 more options in impacts2 (impact-wood-1..7; pick pending)

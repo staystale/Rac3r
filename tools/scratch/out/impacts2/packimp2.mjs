@@ -1,0 +1,16 @@
+// packimp2.mjs: impacts2 page (standard template, CARDS only): short tree cuts, the combined heavy rock, wood options
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
+const T = readFileSync('../../index.html', 'utf8'), src = JSON.parse(readFileSync('../raw/sources.json', 'utf8')), [dir, repoDir, assets] = process.argv.slice(2);
+const B = (f) => [[f, 'Play']];
+const W = { 1: ['675847', 'a rattly car crashing through a wooden fence'], 2: ['675463', 'a diesel truck crashing through a fence'], 3: ['845997', 'a solid kick on a tree trunk (dull knock)'], 4: ['550918', 'a tree trunk impact on the ground (heavy thud)'], 5: ['669457', 'wood cracking (crack and snap)'], 6: ['610008', 'a wooden log hit (short thud)'], 7: ['506665', 'a single wood creak (high squeak)'] };
+const cards = [
+  { code: 'A', title: 'TREE LEAVES: short cuts of the shake (your pick 4)', what: 'Just the initial shake with a quick fade, about the poof\'s loudness. The first button is the full length, for reference.', ask: 'Which length?', options: [['full (1.5 s, as before)', B('impact-treeleaves-4.wav')], ['0.3 s', B('impact-treeleaves-4-short-300ms.wav')], ['0.4 s', B('impact-treeleaves-4-short-400ms.wav')], ['0.5 s', B('impact-treeleaves-4-short-500ms.wav')]] },
+  { code: 'B', title: 'HEAVY ROCK: your two picks as one hit', what: 'Heavy rock 1 and 3 together, balanced, peak -3 dBFS. The other two are the separate sounds.', ask: 'Does the combined one work?', options: [['1 + 3 together', B('impact-rock-heavy-1plus3.wav')], ['heavy 1 alone', B('impact-rock-heavy-1.wav')], ['heavy 3 alone', B('impact-rock-heavy-3.wav')]] },
+  { code: 'C', title: 'WOOD hits: more options', what: 'Real recordings of wood impacts, cars or trucks through fences and trunk hits. Peak -3 dBFS like the crash layers. The last two are today\'s wood layers.', ask: 'Which are better than today\'s?', options: [...Object.entries(W).map(([n, [, d]]) => [`${n}: ${d}`, B(`impact-wood-${n}.wav`)]), ['today wood-2', B('ref-wood-2.wav')], ['today wood-4', B('ref-wood-4.wav')]] },
+];
+const s = T.indexOf('const CARDS = ['), e = T.indexOf('\n];', s) + 3, page = T.slice(0, s) + 'const CARDS = ' + JSON.stringify(cards, null, 1) + ';' + T.slice(e);
+let list = 'IMPACTS 2 (worker/i-impacts). Tree-leaves short cuts of impact-treeleaves-4 (399246 shaking a small tree, CC0, from 0.4 s; 0.3/0.4/0.5 s, 120 ms fade, RMS -24.4 dB like the poof, high-passed 250 Hz).\nimpact-rock-heavy-1plus3 = impact-rock-heavy-1 + 3 at equal RMS, peak -3 dBFS.\nWood options (Freesound previews, default client header, all CC0 so no credit needed), peak -3 dBFS:\n';
+for (const [n, [id]] of Object.entries(W)) { const r = src[id]; list += `impact-wood-${n}.wav  <- ${r.title} by ${r.author}, ${r.licence}, ${r.page}\n`; }
+for (const d of [dir, repoDir]) { mkdirSync(d, { recursive: true }); for (const f of readdirSync('../imp2')) copyFileSync(`../imp2/${f}`, `${d}/${f}`);
+  for (const f of ['impact-treeleaves-4', 'impact-rock-heavy-1', 'impact-rock-heavy-3']) copyFileSync(`../imp/${f}.wav`, `${d}/${f}.wav`);
+  copyFileSync(`${assets}/crashlayers/wood-2.wav`, `${d}/ref-wood-2.wav`); copyFileSync(`${assets}/crashlayers/wood-4.wav`, `${d}/ref-wood-4.wav`); writeFileSync(`${d}/index.html`, page); writeFileSync(`${d}/LIST.txt`, list); }

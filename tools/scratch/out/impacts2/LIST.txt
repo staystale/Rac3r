@@ -1,0 +1,10 @@
+IMPACTS 2 (worker/i-impacts). Tree-leaves short cuts of impact-treeleaves-4 (399246 shaking a small tree, CC0, from 0.4 s; 0.3/0.4/0.5 s, 120 ms fade, RMS -24.4 dB like the poof, high-passed 250 Hz).
+impact-rock-heavy-1plus3 = impact-rock-heavy-1 + 3 at equal RMS, peak -3 dBFS.
+Wood options (Freesound previews, default client header, all CC0 so no credit needed), peak -3 dBFS:
+impact-wood-1.wav  <- S36-10 Old rattling car crashes through wooden fence.wav by craigsmith, CC0 1.0, https://freesound.org/people/craigsmith/sounds/675847/
+impact-wood-2.wav  <- S34-25 Loud diesel small truck enters and crashes through fence.wav by craigsmith, CC0 1.0, https://freesound.org/people/craigsmith/sounds/675463/
+impact-wood-3.wav  <- WOODHit_Kick-Tree-Trunk-Solid-Impact_Dakenber_H1e-32b by Dakenber, CC0 1.0, https://freesound.org/people/Dakenber/sounds/845997/
+impact-wood-4.wav  <- FXSaSc Wood Tree Trunk Impact Ground Forest 5 Variants by Profispiesser, CC0 1.0, https://freesound.org/people/Profispiesser/sounds/550918/
+impact-wood-5.wav  <- SFX_wood_cracking.wav by EricsSoundschmiede, CC0 1.0, https://freesound.org/people/EricsSoundschmiede/sounds/669457/
+impact-wood-6.wav  <- Wooden Log Hit 8 by deadrobotmusic, CC0 1.0, https://freesound.org/people/deadrobotmusic/sounds/610008/
+impact-wood-7.wav  <- Wood Creak Single V10 by Rudmer_Rotteveel, CC0 1.0, https://freesound.org/people/Rudmer_Rotteveel/sounds/506665/

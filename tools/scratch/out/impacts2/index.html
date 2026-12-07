@@ -1,0 +1,235 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC3R sounds to test</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#17141a;color:#eee;margin:14px;max-width:760px}
+h1{font-size:21px;color:#ff7a1a;margin:0 0 6px}
+.intro{color:#bbb;font-size:15px;margin:0 0 14px}
+.card{border:2px solid #3a2a40;border-radius:10px;padding:12px;margin:0 0 16px;background:#1e1a22}
+.code{display:inline-block;background:#ff7a1a;color:#17141a;font-weight:800;border-radius:6px;padding:2px 8px;margin-right:6px}
+.title{font-size:18px;font-weight:700}
+.what{color:#ccc;font-size:14px;margin:6px 0}
+.ask{color:#9cf;font-size:14px;margin:6px 0 10px}
+.opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opt b{min-width:54px;font-size:16px}
+button{font-size:15px;padding:12px 14px;border-radius:8px;border:2px solid #6b3a1f;background:#2a2230;color:#eee}
+button.on{border-color:#ff7a1a;background:#3a2a20}
+#bar{position:sticky;bottom:0;background:#17141a;padding:8px 0}
+#stop{background:#402020;border-color:#a33}#status{color:#9c9;font-size:14px;margin-top:6px}
+</style></head><body>
+<h1>Sounds to test</h1>
+<p class="intro">Each box is one question. Tap a button to hear it. Reply with the box letter and your answer, e.g. <b>"A ok, B pick B2, C louder"</b>.</p>
+<div id="list"></div>
+<div id="bar"><button id="stop">STOP</button><div id="status">tap a sound</div></div>
+<script>
+const CARDS = [
+ {
+  "code": "A",
+  "title": "TREE LEAVES: short cuts of the shake (your pick 4)",
+  "what": "Just the initial shake with a quick fade, about the poof's loudness. The first button is the full length, for reference.",
+  "ask": "Which length?",
+  "options": [
+   [
+    "full (1.5 s, as before)",
+    [
+     [
+      "impact-treeleaves-4.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "0.3 s",
+    [
+     [
+      "impact-treeleaves-4-short-300ms.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "0.4 s",
+    [
+     [
+      "impact-treeleaves-4-short-400ms.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "0.5 s",
+    [
+     [
+      "impact-treeleaves-4-short-500ms.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "code": "B",
+  "title": "HEAVY ROCK: your two picks as one hit",
+  "what": "Heavy rock 1 and 3 together, balanced, peak -3 dBFS. The other two are the separate sounds.",
+  "ask": "Does the combined one work?",
+  "options": [
+   [
+    "1 + 3 together",
+    [
+     [
+      "impact-rock-heavy-1plus3.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "heavy 1 alone",
+    [
+     [
+      "impact-rock-heavy-1.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "heavy 3 alone",
+    [
+     [
+      "impact-rock-heavy-3.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "code": "C",
+  "title": "WOOD hits: more options",
+  "what": "Real recordings of wood impacts, cars or trucks through fences and trunk hits. Peak -3 dBFS like the crash layers. The last two are today's wood layers.",
+  "ask": "Which are better than today's?",
+  "options": [
+   [
+    "1: a rattly car crashing through a wooden fence",
+    [
+     [
+      "impact-wood-1.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "2: a diesel truck crashing through a fence",
+    [
+     [
+      "impact-wood-2.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "3: a solid kick on a tree trunk (dull knock)",
+    [
+     [
+      "impact-wood-3.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "4: a tree trunk impact on the ground (heavy thud)",
+    [
+     [
+      "impact-wood-4.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "5: wood cracking (crack and snap)",
+    [
+     [
+      "impact-wood-5.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "6: a wooden log hit (short thud)",
+    [
+     [
+      "impact-wood-6.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "7: a single wood creak (high squeak)",
+    [
+     [
+      "impact-wood-7.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "today wood-2",
+    [
+     [
+      "ref-wood-2.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "today wood-4",
+    [
+     [
+      "ref-wood-4.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ }
+];
+const list = document.getElementById('list'), status = document.getElementById('status');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+for (const card of CARDS) {
+  const box = el('div', 'card');
+  const top = el('div'); top.appendChild(el('span', 'code', card.code)); top.appendChild(el('span', 'title', card.title));
+  box.appendChild(top); box.appendChild(el('div', 'what', card.what)); box.appendChild(el('div', 'ask', card.ask));
+  for (const [name, files] of card.options) {
+    const row = el('div', 'opt');
+    if (card.options.length > 1) row.appendChild(el('b', '', name));
+    for (const [file, label] of files) {
+      const b = el('button', '', label);
+      b.onclick = () => play(file, b, name + ' ' + label); row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+  list.appendChild(box);
+}
+let current = null, lit = null;
+const urls = {};
+if (navigator.audioSession) navigator.audioSession.type = 'playback';
+function stop() {
+  if (current) { current.pause(); current.currentTime = 0; current = null; }
+  if (lit) lit.classList.remove('on');
+}
+async function play(file, button, label) {
+  stop();
+  status.textContent = 'loading ' + label + ' ...';
+  try {
+    if (!urls[file]) {
+      const data = await (await fetch(file)).arrayBuffer();
+      urls[file] = URL.createObjectURL(new Blob([data], { type: 'audio/wav' }));
+    }
+    const player = new Audio(urls[file]);
+    current = player; lit = button; button.classList.add('on');
+    player.onended = () => { if (current === player) { stop(); status.textContent = 'done: ' + label; } };
+    await player.play();
+    status.textContent = 'playing: ' + label;
+  } catch (err) { status.textContent = 'could not play: ' + err; }
+}
+document.getElementById('stop').onclick = () => { stop(); status.textContent = 'stopped'; };
+</script></body></html>
