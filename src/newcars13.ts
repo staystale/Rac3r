@@ -242,8 +242,8 @@ const CREX: RosterRow = {
 // 0.740 and the 4.125 final drive; 232 km/h (the maker's claim), 0-100 5.4 s (Wikipedia; the
 // registry says "5 seconds"). The Group A rally homologation base. The 7,500 limit is the cluster's
 // redline forum posters quote (no manual found). EST (no source): a 50 / 50 drive split (ATTESA's
-// split not stated), the 62 / 38 weight split, Cd 0.34 x 2.05 m^2, the CG, the springs; ABS, no traction control. Its turbo in physics/turbo.ts (a
-// small single, EST). Its rally version is the upgrade target, later.
+// split not stated), the 62 / 38 weight split, Cd 0.34 x 2.05 m^2, the CG, the springs; ABS,
+// no traction control. Its turbo in physics/turbo.ts (a small single, EST). Its rally version is the upgrade target, later.
 const PULSAH: RosterRow = {
   id: 'nissun-pulsah', name: 'Nissun Pulsah GTi-Arr', kind: 'pulsah', cls: 'road',
   rimIn: 14,   // its real rim, inches (what tyres fit)
