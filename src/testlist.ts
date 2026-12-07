@@ -14,6 +14,13 @@ export interface TestEntry {
 export const TEST_LIST: TestEntry[] = [
   {
     id: 'looserocks',
+    added: '2026-12-08',
+    name: 'The little rocks move: every small scenery rock is a loose stone',
+    where: 'Test link + &looserocks=1: any level with rocks (Sardinia, Ouninpohja, Dakar, stages)',
+    try: 'Drive into the small rocks beside the road: they shove away (the bigger ones barely), '
+      + 'like the stones on Spikes Peak; the big boulders (over 1.2 m) stay solid.',
+    wrong: 'A small rock that stops the car dead, a stone that floats, jumps or flies off, a big '
+      + 'boulder that moves, frame drops on a rocky stage.',
   },
   {
     id: 'nextgen1',
@@ -44,16 +51,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
     wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
       + 'part that is missing or wrong in a crash.',
-  },
-  {
-    id: 'break306',
-    added: '2026-12-08',
-    name: 'The little rocks move: every small scenery rock is a loose stone',
-    where: 'Test link + &looserocks=1: any level with rocks (Sardinia, Ouninpohja, Dakar, stages)',
-    try: 'Drive into the small rocks beside the road: they shove away (the bigger ones barely), '
-      + 'like the stones on Spikes Peak; the big boulders (over 1.2 m) stay solid.',
-    wrong: 'A small rock that stops the car dead, a stone that floats, jumps or flies off, a big '
-      + 'boulder that moves, frame drops on a rocky stage.',
   },
   {
     id: 'dakarground',
@@ -106,130 +103,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'the first tap after a page load silent, a held pedal that clicks.',
   },
   {
-    id: 'beetel',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Folksvagon Beetel 1200',
-    where: 'Test link + &beetel=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'uno',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Fyat Uno 1.1',
-    where: 'Test link + &uno=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'cleo12',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Renolt Cleo 1.2 RN',
-    where: 'Test link + &cleo12=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'pandah',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Fyat Pandah 4x4',
-    where: 'Test link + &pandah=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'aygoh',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Toyoter Aygoh 1.0',
-    where: 'Test link + &aygoh=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'mikra13',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Nissun Mikra 1.3 (K11)',
-    where: 'Test link + &mikra13=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'fiestah',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Fjord Fiestah 1.25 Zetec',
-    where: 'Test link + &fiestah=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'fokuss',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Fjord Fokuss 1.6 Zetec',
-    where: 'Test link + &fokuss=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'crex',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Honder CRX 1.6 VTi',
-    where: 'Test link + &crex=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'pulsah',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Nissun Pulsah GTi-Arr',
-    where: 'Test link + &pulsah=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
     id: 'fairstages',
-  },
-  {
-    id: 'stoneclear',
     added: '2026-12-07',
     name: 'Fair hairpins: stones, posts, tape and ground on every stage with tape (now default)',
     where: 'Spikes Peak, the rally stages and the rallycross levels (no switch: always on)',
