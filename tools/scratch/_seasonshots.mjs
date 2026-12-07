@@ -36,3 +36,4 @@ for (const [level, season, name] of SHOTS) {
 }
 await browser.close();
 console.log(errors.length ? 'ERRORS ' + errors.join(' | ') : 'no page errors');
+process.exit(0);
