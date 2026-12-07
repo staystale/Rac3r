@@ -14,7 +14,8 @@
 // a restart replays it). Rain soaks the track over about a minute (heavy) to a few (light); a dry
 // spell dries it by the track temperature (minutes in summer, a long time in winter).
 
-import { levelClimate, localSeason, sunShareNow } from "./clock.ts";
+import { calendarAt, CLOCK, levelClimate, localSeason, sunShareNow } from "./clock.ts";
+import { FIX } from "../core/fixes.ts";
 import type { Climate } from "./clock.ts";
 import { lcg } from "../core/random.ts";
 
@@ -438,4 +439,30 @@ export function seasonForecast(season: number, isSnowy = false, climate: Climate
   if (chance.hot || chance.superhot) parts.push(`HOT ${pct(['hot', 'superhot'])}%`);
   const head = climate === 'north' ? '' : localSeasonName(climate, season) + ' · ';
   return head + parts.join(' · ') + ` · ${airC[0]}-${airC[1]} °C`;
+}
+
+// GRASS COLOUR BY SEASON (?seasongrass, owner 12-07, to judge): the grass ground's colours shift a
+// little toward a tint by the local season: a UK winter paler, a spring fresher, an autumn browner;
+// the tropics' dry season browner, its wet seasons greener; warm: a straw summer, a fresh winter;
+// desert: none. [r, g, b, share] - share is how far toward the tint (render/tilesPalette.ts).
+export type GrassTint = [number, number, number, number];
+const GRASS_TINT_COLD: (GrassTint | null)[] = [[176, 186, 152, 0.22], [112, 172, 84, 0.10], null,
+  [152, 140, 82, 0.12]];
+const GRASS_TINT_WARM: (GrassTint | null)[] = [[112, 166, 86, 0.08], null, [168, 152, 96, 0.12],
+  null];
+const TINT_DRY: GrassTint = [172, 150, 92, 0.22], TINT_WET: GrassTint = [96, 164, 72, 0.14];
+
+/**
+ * The grass tint of the running event's local season, or null (none, or the flag is off).
+ * @returns [r, g, b, share] or null
+ */
+export function grassTint(): GrassTint | null {
+  if (!FIX.seasongrass) return null;
+  const ukSeason = weatherSeason() ?? (CLOCK.isOn ? calendarAt(CLOCK.globalS).season : null);
+  if (ukSeason === null) return null;
+  const climate = levelClimate();
+  if (climate === 'desert') return null;
+  if (climate === 'tropical') return ukSeason === 1 || ukSeason === 3 ? TINT_WET : TINT_DRY;
+  if (climate === 'warm') return GRASS_TINT_WARM[ukSeason];
+  return GRASS_TINT_COLD[localSeason(ukSeason, climate)];
 }
