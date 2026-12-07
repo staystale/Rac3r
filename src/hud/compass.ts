@@ -12,6 +12,7 @@ const CELL = 4;
 // cells: the ring's radius (the box is 21 cells)
 const RING_R = 9.4;
 const INK = '#2a2118', PAPER = 'rgba(232,214,170,0.9)', NEEDLE = '#c8302c', TAIL = '#f2ead8';
+const HINT = '#e0a010';
 const WINDS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 /**
@@ -56,7 +57,7 @@ function cell(ctx: CanvasRenderingContext2D, x: number, y: number, cellX: number
  * @param heading the car's heading, rad
  */
 export function drawCompass(ctx: CanvasRenderingContext2D, x: number, y: number,
-  heading: number): void {
+  heading: number, hint: number | null = null): void {
   const mid = 10;
   for (let row = 0; row < 21; row++) for (let col = 0; col < 21; col++) {
     const dist = Math.hypot(col - mid, row - mid);
@@ -77,6 +78,13 @@ export function drawCompass(ctx: CanvasRenderingContext2D, x: number, y: number,
       step >= 0 ? NEEDLE : TAIL);
   }
   cell(ctx, x, y, mid, mid, INK);
+  // (?dakarhint: a gold tick on the ring toward the next gate)
+  if (hint != null) {
+    for (const radius of [7.5, 8.5]) {
+      cell(ctx, x, y, Math.round(mid + Math.cos(hint) * radius),
+        Math.round(mid + Math.sin(hint) * radius), HINT);
+    }
+  }
   const bearing = bearingOf(heading);
   ctx.font = 'bold 11px monospace';
   ctx.textAlign = 'center';

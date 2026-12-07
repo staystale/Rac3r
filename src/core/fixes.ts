@@ -103,4 +103,7 @@ export const FIX = {
   countryman: atLoad('countryman'),
   kamass: atLoad('kamass'),
   unimug: atLoad('unimug'),
+  // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
+  // toward the next gate
+  dakarhint: atLoad('dakarhint'),
 };

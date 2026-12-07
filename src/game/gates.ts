@@ -99,6 +99,16 @@ export function stepGates(): void {
 }
 
 /**
+ * The bearing to the next gate still owed (?dakarhint): the heading from the car to it.
+ * @returns rad in the compass's convention (0 east, y down), or null when none is owed
+ */
+export function nextGateHeading(): number | null {
+  const data = LEVEL.dakar, gate = data && data.gates[BOOK.next];
+  if (!gate || BOOK.level !== LEVEL) return null;
+  return Math.atan2(gate.y - game.car.y, gate.x - game.car.x);
+}
+
+/**
  * What the tools read: gates passed, gates missed.
  * @returns the counts
  */

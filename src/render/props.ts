@@ -1,5 +1,6 @@
 // The PROPS layer of the renderer: the fence, the barriers and the trackside props, each prop
 // kind dispatched to its painter in render/props/, with the overhead ones drawn above the cars.
+import { drawGatePole } from './props/gatepole.ts';
 import { LEVEL, PROPS } from '../world/state.ts';
 import type { Prop } from '../world/types.ts';
 import type { Cam, View } from './types.ts';
@@ -71,6 +72,7 @@ const PROP_DRAWERS: Record<string, PropDrawer> = {
   chevron: drawChevron,
   bale: drawBale,
   flag: drawFlag,
+  gatepole: drawGatePole,
   slipcount: drawSlipCount,
   gate: drawGate,
   solarfarm: drawSolarFarm,

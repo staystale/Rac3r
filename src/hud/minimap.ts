@@ -18,6 +18,8 @@
 import { LEVEL } from '../world/state.ts';
 import { MARGIN } from './widgets.ts';
 import { COMPASS_PX, drawCompass } from './compass.ts';
+import { nextGateHeading } from '../game/gates.ts';
+import { FIX } from '../core/fixes.ts';
 import { jokerLane } from '../world/joker.ts';
 import { COL } from '../world/colours.ts';
 import type { PitLevel } from '../world/pitlane.ts';
@@ -369,7 +371,7 @@ export function drawHudMinimap(ctx: CanvasRenderingContext2D, hud: HudState, rec
   // route: hud/compass.ts)
   if (LEVEL.dakar) {
     const spot = minimapAt(rects);
-    drawCompass(ctx, spot.x, spot.y, game.car.heading);
+    drawCompass(ctx, spot.x, spot.y, game.car.heading, FIX.dakarhint ? nextGateHeading() : null);
     return;
   }
   const mapShown = shownNow(), barShown = progressNow ? progressNow() : mapShown;
