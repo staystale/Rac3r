@@ -16,9 +16,9 @@ for (const [level, season, name] of SHOTS) {
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   await page.goto(`${srv.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=${level}${FLAGS}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__game, null, { timeout: 30000 }); await page.waitForTimeout(1500); await page.mouse.click(422, 195); await page.waitForTimeout(600);
-  const info = await page.evaluate(async ([lv, se, WMODE]) => {
-    const g = window.__game, car = 'hatch-rwd'; window.__WMODE = WMODE;
-    g.launch(lv, car, { weather: { mode: window.__WMODE || 'season', season: se }, ai: 0 });
+  const info = await page.evaluate(async ([lv, se, WMODE, LX]) => {
+    const g = window.__game, car = 'hatch-rwd'; window.__WMODE = WMODE; window.__LX = LX;
+    g.launch(lv, car, { weather: { mode: window.__WMODE || 'season', season: se }, ai: 0, ...(window.__LX || {}) });
     await new Promise((r) => setTimeout(r, 6000));
     // a spot with trees: the nearest tree to the start, the car beside it
     const trees = (g.level.props || []).filter((p) => p.kind === 'tree'), sx = g.car.x, sy = g.car.y;
@@ -29,7 +29,7 @@ for (const [level, season, name] of SHOTS) {
     const WEATHER = w.WEATHER;
     return { trees: trees.length, level: g.level.id, climate: c.levelClimate(), weatherSeason: WEATHER.season, kind: WEATHER.kind, airC: Math.round(WEATHER.tempC),
       treeSeason: c.treeSeason(w.weatherSeason() ?? 0), forecast: w.seasonForecast(se, !!g.level.snowy, c.climateOf(g.level)), sun: c.sunTimes(0.125).sunrise.toFixed(2) + '-' + c.sunTimes(0.125).sunset.toFixed(2) + ' (midwinter) ' + c.sunTimes(0.625).sunrise.toFixed(2) + '-' + c.sunTimes(0.625).sunset.toFixed(2) + ' (midsummer)' };
-  }, [level, season, process.env.WMODE || 'season']).catch((e) => ({ err: String(e).slice(0, 120) }));
+  }, [level, season, process.env.WMODE || 'season', JSON.parse(process.env.LX || '{}')]).catch((e) => ({ err: String(e).slice(0, 120) }));
   await page.screenshot({ path: `${OUT}/${name}-${GRASS ? 'grass' : 'plain'}.png` });
   console.log(name.padEnd(14), JSON.stringify(info));
   await ctx.close();
