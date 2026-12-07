@@ -28,6 +28,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   'slidden-hill': 'rx',
   wobbly: 'rx',
   'sst-lalively': 'rx', 'sst-nitrousnook': 'rx', 'sst-wobbly': 'rx', 'sst-birdsmess': 'rx',
+  'sst-brands-indy': 'circuits',
   stadeprance: 'rx', birdsmess: 'rx', crossovercross: 'rx', xgayms: 'rx', holyjeez: 'rx',
   nitrousnook: 'rx',
   croughedrx: 'rx', pembreezyrx: 'rx', blightyrx: 'rx', blighty: 'circuits',
@@ -55,7 +56,7 @@ const LISTED_UNDER: Record<string, string> = { 'test-track': 'test', spa: 'world
   bathurst: 'world', moanaco: 'world', 'spikes-peak': 'hillclimb',
   'shelsley-squalls': 'hillclimb', 'prescot-free': 'hillclimb',
   'sst-lalively': 'sst', 'sst-nitrousnook': 'sst', 'sst-wobbly': 'sst',
-  'sst-birdsmess': 'sst' };
+  'sst-birdsmess': 'sst', 'sst-brands-indy': 'sst' };
 
 // the circuits on the current Formula One calendar (2026 and 2027) listed under F1
 // CIRCUITS; the GP layout only (Sillystone National stays a UK circuit); Spa, on the F1 and GT

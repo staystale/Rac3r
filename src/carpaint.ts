@@ -154,6 +154,9 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'freeari-f355': { third: '#16181d' },
   'doge-challenga383': { third: '#16181d' },
   'bmv-eks5d': { third: '#c9ccd4' },
+  'naffcar-chevvy': { third: '#16181d' },
+  'naffcar-fjord': { third: '#f0f0f0' },
+  'naffcar-toyoter': { third: '#16181d' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -346,5 +349,8 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'freeari-f355': { wF: 0.265, wR: 0.265, dia: 0.6692, rim: 0.457 },   // 265/40 R18
   'doge-challenga383': { wF: 0.225, wR: 0.225, dia: 0.6706, rim: 0.356 },   // 225/70 R14
   'bmv-eks5d': { wF: 0.235, wR: 0.235, dia: 0.7373, rim: 0.432 },   // 235/65 R17
+  'naffcar-chevvy': { wF: 0.33, wR: 0.33, dia: 0.712, rim: 0.457 },   // EST Next Gen 18-inch
+  'naffcar-fjord': { wF: 0.33, wR: 0.33, dia: 0.712, rim: 0.457 },   // EST Next Gen 18-inch
+  'naffcar-toyoter': { wF: 0.33, wR: 0.33, dia: 0.712, rim: 0.457 },   // EST Next Gen 18-inch
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };

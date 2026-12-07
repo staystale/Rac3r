@@ -167,6 +167,9 @@ const SHAPES: Record<string, RollShape> = {
   'freeari-f355': { round: 0.6, side: 0.4 },
   'doge-challenga383': { round: 0.5, side: 0.5 },
   'bmv-eks5d': { round: 0.5, side: 0.7 },
+  'naffcar-chevvy': { round: 0.35, side: 0.35 },
+  'naffcar-fjord': { round: 0.35, side: 0.35 },
+  'naffcar-toyoter': { round: 0.35, side: 0.35 },
   'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
 };
 

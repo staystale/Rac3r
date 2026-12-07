@@ -165,3 +165,17 @@ Both in world/levels/sst-venues.ts (`withRamps`: a venue's level, ramps, and dre
   only one switch on); in any other car it is that car's class. Choosing a SUPER TRUCKS track now selects the first
   Super truck when yours is not one and a truck exists (menu/tracks.ts `adoptSuperTruck`); with neither switch on
   your own car stays.
+
+## Built: Brands Snatch Indy SST; the Wobbly east-corner jam measured (?sst=1), 12-08
+- **Brands Snatch Indy SST** (974 m, the real venue's Indy loop at half size, kerbs, a pit lane): ramps at lap 226 (the
+  Cooper Straight after the first corners), 487 and 548 (the back straight), 6 m x 8 m x 1.4 m. MEASURED with the
+  trophy truck, hatch-rwd and both SST trucks, held to 60-140 km/h: 0.7-1.45 s in the air, down 13-54.5 m past the lip,
+  landing load 2.3-2.6. Not built: the start straight (the grid), a ramp at lap 196 (the landing sits in the next
+  corner's approach), one at 500 (it lands on the next ramp's foot at 120 km/h).
+- The placement check (`fits` in sst-venues.ts) now also keeps boards and crowds off the venue's kerb strips and
+  rows of garages (this venue has both).
+- **The Wobbly Stadium SST east hairpin (17 m radius), 10 trucks (`tools/scratch/_sstjam.mjs`: the seconds cars stand
+  still under 1.5 m/s in a box round the corner, 5 s after the green):** jams happen on the BASE Wobbly venue with the
+  same field too (a 17 car-second pile of 3 trucks locked mid-road at t = 28 s), so the corner is not made worse by
+  the SST level or its ramps (a no-ramp copy jams as well; the east ramp stands on the OTHER lane and the inner lane's
+  ramp is past the corner). Left as it is.

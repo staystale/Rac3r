@@ -244,6 +244,9 @@ const REAL_SIZE: Record<string, RealSize> = {
   'freeari-f355': { len: 4.249, wid: 1.9, lf: 1.4216, lr: 1.0294, trackWidth: 1.55 },
   'doge-challenga383': { len: 4.859, wid: 1.933, lf: 1.229, lr: 1.565, trackWidth: 1.59 },
   'bmv-eks5d': { len: 4.666, wid: 1.872, lf: 1.41, lr: 1.41, trackWidth: 1.6 },
+  'naffcar-chevvy': { len: 4.912, wid: 1.996, lf: 1.35, lr: 1.444, trackWidth: 1.85 },
+  'naffcar-fjord': { len: 4.912, wid: 1.996, lf: 1.35, lr: 1.444, trackWidth: 1.85 },
+  'naffcar-toyoter': { len: 4.912, wid: 1.996, lf: 1.35, lr: 1.444, trackWidth: 1.85 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 

@@ -7,12 +7,11 @@
 // and the Nissun Pulsah GTi-Arr (Hatch over 2.0 L: a Group A rally base). Not repeated: the roster
 // already has the Seat Ibeefa, the Fjord Kar, the Honder Jass, the Darcia Sandyro, the Pugoat 106
 // and 205, the Citrone Saxo, the Toyoter Yawris, the Vaxhaul Coarsa, the Fiester, the Pollo and the
-// Minnie. Each behind its own switch (core/fixes.ts) until the owner passes it, and in the UK
+// Minnie. All passed 12-07 (their switches are deleted), and in the UK
 // traffic at its share (SHARE_PER_CAR). The figures are published ones where a page gave them (each
 // row's comment names it); every number marked EST is a guess and says why. The names are PROPOSED
 // 12-08 (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
@@ -65,7 +64,7 @@ const UNO: RosterRow = {
   gears: [3.909, 2.056, 1.28, 0.935, 0.76], finalDrive: 4.05,
   dragC: dragOf(0.34, 1.8),
   susF: 1.4, susZ: 0.38,
-  paint: '#b52a2a', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
+  paint: '#e0c46a', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
 };
 // Renault Clio I 1.2 (1990-97, five-speed manual, FWD; en.wikipedia.org/wiki/Renault_Clio): the E7F
 // 1,171 cc four across the nose, 40 kW (54 PS) at 6,000 and 83 Nm at 3,500; kerb weight 930 kg,
@@ -87,7 +86,7 @@ const CLEO12: RosterRow = {
   gears: [3.727, 2.048, 1.321, 0.97, 0.76], finalDrive: 4.31,
   dragC: dragOf(0.35, 1.8),
   susF: 1.4, susZ: 0.38,
-  paint: '#2e5da8', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
+  paint: '#2f7a6a', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
 };
 // Fiat Panda 4x4 (first generation facelift, 1992-95, five-speed manual, 4WD;
 // auto-data.net/en/fiat-panda-zaf-141-facelift-1991-1.1-ie-4x4-50hp-6916): the 1.1 ie four across
@@ -207,7 +206,7 @@ const FOKUSS: RosterRow = {
   gears: [3.58, 2.05, 1.39, 1.04, 0.81], finalDrive: 3.81,
   dragC: dragOf(0.33, 2),
   susF: 1.5, susZ: 0.36,
-  paint: '#3a5d94', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+  paint: '#b9bdc4', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 // Honda CR-X 1.6i-VT (1992-97, five-speed manual, FWD; en.wikipedia.org/wiki/Honda_CR-X): the B16A
 // VTEC 1.6 four across the nose, the European 1.6i-VT's 110 kW (150 PS; the Japanese SiR 118 kW).
@@ -264,31 +263,31 @@ const PULSAH: RosterRow = {
 };
 
 /** One batch-10 car: its row, its switch, its UK licensed count, the generic car it comes off. */
-interface Batch10Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
+interface Batch10Car { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts (GB; no model-level DfT VEH0120 was available offline, so ALL are EST by
 // each model's UK sales and age): Beetle ~15,000 (many SORN), Uno ~1,500, Clio I ~12,000, Panda 4x4
 // I ~2,000, Aygo (all) ~330,000, Micra K11 ~20,000, Fiesta Mk4 ~15,000, Focus Mk1 ~100,000, CRX
 // ~400, Pulsar GTI-R ~150.
 const CARS: Batch10Car[] = [
-  { row: BEETEL, isOn: FIX.beetel, licensed: 15000, from: 'hatch-fwd' },
-  { row: UNO, isOn: FIX.uno, licensed: 1500, from: 'hatch-fwd' },
-  { row: CLEO12, isOn: FIX.cleo12, licensed: 12000, from: 'hatch-fwd' },
-  { row: PANDAH, isOn: FIX.pandah, licensed: 2000, from: 'hatch-fwd' },
-  { row: AYGOH, isOn: FIX.aygoh, licensed: 330000, from: 'hatch-fwd' },
-  { row: MIKRA13, isOn: FIX.mikra13, licensed: 20000, from: 'hatch-fwd' },
-  { row: FIESTAH, isOn: FIX.fiestah, licensed: 15000, from: 'hatch-fwd' },
-  { row: FOKUSS, isOn: FIX.fokuss, licensed: 100000, from: 'hatch-fwd' },
-  { row: CREX, isOn: FIX.crex, licensed: 400, from: 'hatch-fwd' },
-  { row: PULSAH, isOn: FIX.pulsah, licensed: 150, from: 'hatch-fwd' },
+  { row: BEETEL, licensed: 15000, from: 'hatch-fwd' },
+  { row: UNO, licensed: 1500, from: 'hatch-fwd' },
+  { row: CLEO12, licensed: 12000, from: 'hatch-fwd' },
+  { row: PANDAH, licensed: 2000, from: 'hatch-fwd' },
+  { row: AYGOH, licensed: 330000, from: 'hatch-fwd' },
+  { row: MIKRA13, licensed: 20000, from: 'hatch-fwd' },
+  { row: FIESTAH, licensed: 15000, from: 'hatch-fwd' },
+  { row: FOKUSS, licensed: 100000, from: 'hatch-fwd' },
+  { row: CREX, licensed: 400, from: 'hatch-fwd' },
+  { row: PULSAH, licensed: 150, from: 'hatch-fwd' },
 ];
 
-/** Car batch 10's rows that are switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH10_CARS: RosterRow[] = CARS.filter((car) => car.isOn).map((car) => car.row);
+/** Car batch 10's rows (newcars.ts NEW_CARS takes them). */
+export const BATCH10_CARS: RosterRow[] = CARS.map((car) => car.row);
 
 /** Batch 10's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH10_TRAFFIC: { carId: string; weight: number; from: string }[] = CARS
-  .filter((car) => car.isOn && car.licensed > 0)
+  .filter((car) => car.licensed > 0)
   .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**
