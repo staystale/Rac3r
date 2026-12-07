@@ -90,6 +90,7 @@ export const TURBO: Record<string, TurboSpec> = {
   'ordi-kwattro': { spoolS: 0.9, naShare: 0.45 },
   'emgee-metro': { spoolS: 0.7, naShare: 0.5 },
   'fjord-rs200': { spoolS: 1.0, naShare: 0.4 },
+  'nissun-pulsah': { spoolS: 0.7, naShare: 0.5 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 
