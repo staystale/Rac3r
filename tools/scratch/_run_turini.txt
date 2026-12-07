@@ -1,0 +1,10 @@
+turini HIT {"t":75,"prog":1093,"kmh":21,"solids":[],"cones":["stonebig@-2,-1","tapepost@-4,2"]}
+turini HIT {"t":80,"prog":1153,"kmh":26,"solids":[],"cones":[]}
+turini HIT {"t":81,"prog":1160,"kmh":20,"solids":[],"cones":[]}
+turini HIT {"t":84,"prog":1168,"kmh":7,"solids":["tree@-2,6","tree@1,-9"],"cones":[]}
+turini HIT {"t":109,"prog":1453,"kmh":13,"solids":[],"cones":["tapepost@3,0","tapepost@1,-3","tapepost@0,1","tapepost@-2,-2"]}
+turini HIT {"t":169,"prog":2232,"kmh":26,"solids":["rock@-4,-1"],"cones":["stone@3,0","stonemid@2,-2"]}
+turini HIT {"t":170,"prog":2238,"kmh":20,"solids":["tree@-1,-2","rock@-4,6","rock@-2,-8"],"cones":[]}
+turini HIT {"t":171,"prog":2242,"kmh":20,"solids":["tree@-4,1","rock@-5,-5"],"cones":[]}
+turini STUCK {"x":-43,"y":-2111,"heading":-7.55,"surface":"trap","engPowerK":0.5869528224331632,"partsOff":19,"z":0,"groundF":0,"groundR":0,"slopeLong":-1181.4,"slopeLat":1995.1,"riseHere":null,"solids":[],"cones":[],"bumps":[],"ai":[592,486,486]}
+turini {"finished":false,"stageS":596,"stageTimeS":null,"hits":10,"damageBill":6552,"longestStandStillS":298,"aiProgress":"8s:596/-6/-15 20s:754/-6/-15 32s:844/7/-12 44s:1082/239/-6 56s:1330/294/-6 68s:1349/343/125 80s:1529/628/337 92s:1671/755/331 104s:1825/844/612 116s:2060/728/757 128s:2292/733/773 140s:2512/891/733 152s:2611/1129/823 164s:2836/1244/1294 176s:3034/1309/1180 188s:3225/1373/1284 200s:3336/1514/1219 212s:3504/1676/1289 224s:3743/1755/1453 236s:3954/1972/1550 248s:4148/2167/1649 260s:4323/2356/1788 272s:4529/2521/2029 284s:4806/2748/2228 296s:5019/3003/2481 308s:5262/3199/2673 320s:5415/3335/2882 332s:5607/3486/3118 344s:5847/3731/3329 356s:3952/3434 368s:4148/3666 380s:4323/3848 392s:4532/4083 404s:4782/4267 416s:4975/4449 428s:5170/4733 440s:5397/4877 452s:5602/5105 464s:5843/5309 476s:5529 488s:5783 500s:5998 512s: 524s: 536s: 548s: 560s: 572s: 584s: 596s:"}

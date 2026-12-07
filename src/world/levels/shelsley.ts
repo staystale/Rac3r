@@ -12,7 +12,6 @@
 // outside, spectators at the S (world/levels/shelsleydress.ts); grass off the road. What the
 // player is meant to fail at: carrying speed up a steep, narrow, tree-lined lane, and braking for
 // the S. North up.
-import { FIX } from '../../core/fixes.ts';
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
 import { onTrack, querySubtrack } from '../tyrewall.ts';
 import { SURFACES } from '../surfaces.ts';
@@ -95,7 +94,7 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
   };
   const spawn = onTrack(sub, sub.totalDist - 6, 0, {});
   const hill = hillClimbOf(hillRoadOf(sub, stopEnd), riseAlong(courseDists, stopEnd, rises),
-    SHELSLEY_LAY_AHEAD_M, FIX.stoneclear);
+    SHELSLEY_LAY_AHEAD_M);
   const rise = riseAlong(courseDists, stopEnd, rises);
   const trees = [...shelsleyTrees(sub, stopEnd), ...shelsleyWoodsOut(sub, ghostIdx, bounds)];
   const { bales, crowds } = shelsleyEdges(sub, finish, climb.crowds);

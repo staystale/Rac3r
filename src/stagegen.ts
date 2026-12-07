@@ -490,7 +490,7 @@ function dressSharpCorner(dress: Dress, turn: number, mid: number, out: number) 
  * @param dress dressing state
  * @param corners the corners
  */
-function dressStageCorners(dress: Dress, corners: CurvedKerb[]) {
+export function dressStageCorners(dress: Dress, corners: CurvedKerb[]) {
   const { kit, halfWidth, props, cones } = dress;
   for (const corner of corners) {
     const turn = stageTurnOf(kit, corner), dir = turn > 0 ? 1 : -1, out = -dir,
@@ -528,7 +528,7 @@ function dressStageMarks(dress: Dress, marks: [number, string][]) {
  * stop zone + the run-up.
  * @param dress dressing state
  */
-function dressStageStartFinish(dress: Dress) {
+export function dressStageStartFinish(dress: Dress) {
   const { kit, width, halfWidth, FIN, endD, runD, props, cones } = dress;
   props.push(kit.prop(2, 0, { kind: 'gantry', wid: width + 8, rot: Math.PI / 2 }),
       kit.prop(FIN, 0, { kind: 'gantry', wid: width + 8, rot: Math.PI / 2 }),
@@ -551,7 +551,7 @@ function dressStageStartFinish(dress: Dress) {
  * Sponsor boards and marshals along the stage.
  * @param dress dressing state
  */
-function dressStageSigns(dress: Dress) {
+export function dressStageSigns(dress: Dress) {
   const { kit, seed, halfWidth, FIN, props } = dress;
   const sponsors = ['KUM TYRES', 'DUNFLOP', 'SPUM', 'SLIPPY PISTONS', 'PIRRELLY', 'MUDDY BANK',
       'RAC3R'];
@@ -566,7 +566,7 @@ function dressStageSigns(dress: Dress) {
  * The SERVICE PARK beside the run-up: marquees + team trucks (where they fit).
  * @param dress dressing state
  */
-function dressStageServicePark(dress: Dress) {
+export function dressStageServicePark(dress: Dress) {
   const { kit, halfWidth, runD, props } = dress;
   for (const [dist, off,
       propSpec] of [[runD + 12, -(halfWidth + 16), { kind: 'block', w: 12, h: 6, roof: '#eef0f2' }],

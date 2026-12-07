@@ -20,7 +20,7 @@ try {
       car.x = mark.x; car.y = mark.y; car.heading = 0;
       mod.drawDakarMap(ctx, lv.dakar);
       const before = ctx.getImageData(0, 0, mod.MAP_W, mod.MAP_H).data;
-      mod.drawYou(ctx, lv.dakar, 600);
+      mod.drawYou(ctx, lv.dakar);
       const after = ctx.getImageData(0, 0, mod.MAP_W, mod.MAP_H).data;
       let sx = 0, sy = 0, n = 0;
       for (let i = 0; i < after.length; i += 4) if (after[i] !== before[i] || after[i + 1] !== before[i + 1]) { const p = i / 4; sx += p % mod.MAP_W; sy += Math.floor(p / mod.MAP_W); n++; }
@@ -28,7 +28,7 @@ try {
       const wantY = Math.max(5, Math.min(mod.MAP_H - 5, fit.top + (mark.y - fit.north) * fit.scale));
       out.push({ kind: mark.kind, changed: n, gotX: +(sx / n).toFixed(1), gotY: +(sy / n).toFixed(1), wantX: +wantX.toFixed(1), wantY: +wantY.toFixed(1) });
     }
-    mod.drawDakarMap(ctx, lv.dakar); mod.drawYou(ctx, lv.dakar, 600);
+    mod.drawDakarMap(ctx, lv.dakar); mod.drawYou(ctx, lv.dakar);
     return { out, png: canvas.toDataURL('image/png') };
   });
   for (const row of rows.out) {

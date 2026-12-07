@@ -19,6 +19,8 @@ import { hillClimbOf } from '../../highway/hillground.ts';
 import { REACH } from '../../highway/gorge.ts';
 import { TURINI_ROAD, TURINI_RISE } from './venues/turini.ts';
 import { fitClimbRoad } from './climbcurves.ts';
+import { RALLY_BUSHES } from './bushes.ts';
+import { wrcStageDressing } from './wrcdress.ts';
 import { flattenHairpinRise } from './hairpinrise.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { looseStones, spikeRocks, spikeStones } from './spikesdress.ts';
@@ -87,34 +89,32 @@ export function buildTurini(): Level {
   const spawn = onTrack(sub, sub.totalDist - 6, 0, {});
   const rise = riseAlong(courseDists, stopEnd, rises);
   const hillRoad = hillRoadOf(sub, stopEnd);
-  const hill = hillClimbOf(hillRoad, rise, TURINI_LAY_AHEAD_M, true);
+  const hill = hillClimbOf(hillRoad, rise, TURINI_LAY_AHEAD_M);
   // (the two-way road's centre line, as the highway's twisty road: render/road.ts)
-  sub.laneDash = [0];
     // (no Spikes Peak cliff dressing - roadside drops, scree, drop posts, roadRiseAt - on a WRC
   // stage: plain verges, trees and rocks; owner 12-07)
   const stones = spikeStones(sub, stopEnd);
   const cut = turiniCut(sub, finish), houses = turiniVillage(sub);
   const trees = turiniFirs(sub, stopEnd, [...cut, ...houses]);
-  const gantry = (dist: number) => {
-    const pose = onTrack(sub, dist, 0, {});
-    return { kind: 'gantry', x: pose.x, y: pose.y, wid: TURINI_ROAD_M + 8, rot: pose.rot
-      + Math.PI / 2 } as Prop;
-  };
+  // (the generated rally stages' own dressing: corners, start and finish, boards, service park)
+  const dressing = wrcStageDressing(sub, 1047, finish, ghostIdx, 'alpine');
   const props: Prop[] = [...trees, ...cut, ...houses, ...turiniCrowds(sub, finish),
-    gantry(2), gantry(finish)];
+    ...dressing.props];
   return {
-    id: 'turini', name: TURINI_NAME, ghostDir: 'up', base: SURFACES.grass, subtrack: sub, bounds,
-    snowy: true, hour: TURINI_HOUR, firShare: 1,
+    id: 'turini', name: TURINI_NAME, base: SURFACES.grass, subtrack: sub, bounds,
+    snowy: true, hour: TURINI_HOUR, firShare: 1, bushes: RALLY_BUSHES,
     floor: Math.ceil(Math.max(-bounds.x0, bounds.x1, -bounds.y0, bounds.y1)),
     camber: { maxDeg: 0, refR: 60, crown: 0.03, edge: 5, sections: [] },
     climb: (dist: number, x: number, y: number, outM: number) => hill(dist > stopEnd
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
-    cones: awayFromProps([...spikeRocks(sub, finish, true),
-      ...looseStones(stones, sub, true)], props, sub),
+    cones: [...awayFromProps([...spikeRocks(sub, finish),
+      ...looseStones(stones, sub)], props, sub), ...dressing.cones],
     props,
     barriers: [], solids: solidsFromProps(props), lanes: [],
     stage: { finish },
+    // (soft climb shading, no cliff looks: no road is ever "near" for droplooks.ts)
+    roadRiseAt: () => null,
     spawn: { x: spawn.x, y: spawn.y, heading: spawn.rot },
   } as Level;
 }

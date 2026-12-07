@@ -9,6 +9,7 @@ import type {
 } from "../../world/types.ts";
 import type { GroundCtx, ViewRect } from "./types.ts";
 import { paintLayers, artBase } from "./art.ts";
+import { drawGroundField } from "./fieldpaint.ts";
 import { castBushShadow, lightBushTop, shadeBushSide } from "./bushes.ts";
 
 // COVERS — snow, ice and puddles lying ON any surface (LEVEL.covers, lab.ts).
@@ -139,6 +140,8 @@ function patchesInView(groundCtx: GroundCtx, list: Patch[]): Patch[] {
  * @param groundCtx the shared ground painter context
  */
 export function drawPatches(groundCtx: GroundCtx) {
+  // (the level's ground field first: the patches lie over it)
+  drawGroundField(groundCtx);
   const { view, PPMz, toScreenX, toScreenY } = groundCtx;
   // random spots + blend patches (lab.ts prepareLevel)
   const all = LEVEL.allPatches || LEVEL.patches;

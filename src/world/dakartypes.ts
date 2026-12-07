@@ -19,6 +19,9 @@ declare module './types.ts' {
     dakar?: DakarStage;
     /** the hour its event starts at when the setup picks none (a Dakar dawn) */
     hour?: number;
+    /** a RESET puts the car back on its own driven trail (the breadcrumbs), never on a road: a
+     * level with no known road (game/session.ts doReset) */
+    resetToTrail?: boolean;
   }
   interface Subtrack {
     /** the route is only the engine's line: no road is drawn (dakar.ts) */

@@ -19,6 +19,9 @@ import { onTrack, querySubtrack } from './world/tyrewall.ts';
 import type { Cone, Level, Point, Prop } from './world/types.ts';
 import { STEP_M, Taken, beside } from './dakarlib.ts';
 import type { Build, RoutePt } from './dakarlib.ts';
+import { dakarField } from './dakarfield.ts';
+import { layJunk } from './dakarjunk.ts';
+import { makeGroundField } from './world/groundfield.ts';
 import { clearOfRoute, layTerrain } from './dakarterrain.ts';
 import type { DakarGate } from './world/dakartypes.ts';
 
@@ -118,19 +121,19 @@ function layGates(build: Build): DakarGate[] {
 }
 
 /**
- * One dune field: three overlapping sand zones and a few humps for its ridges.
+ * One dune field: three overlapping sand anchors of the ground field and a few humps for its
+ * ridges.
  * @param build the stage so far
  * @param spot its middle
  * @param size m across
  */
 function duneField(build: Build, spot: { x: number; y: number }, size: number): void {
-  const { rand, zones, bumps, landmarks } = build;
+  const { rand, anchors, bumps, landmarks } = build;
   landmarks.push({ kind: 'dunes', x: spot.x, y: spot.y, size });
   for (let blob = 0; blob < 3; blob++) {
     const blobX = spot.x + (rand() - 0.5) * size * 0.5;
     const blobY = spot.y + (rand() - 0.5) * size * 0.4;
-    zones.push({ x: blobX, y: blobY, w: size * (0.55 + rand() * 0.3),
-      h: size * (0.4 + rand() * 0.25), surface: SURFACES.sand });
+    anchors.push({ x: blobX, y: blobY, r: size * (0.3 + rand() * 0.12) });
   }
   for (let ridge = 0; ridge < 16; ridge++) {
     const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * size * 0.4;
@@ -313,13 +316,14 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
   const rand = lcg((seed >>> 0) || 1);
   const lengthM = LENGTH_MIN_M + rand() * LENGTH_SPAN_M, route = layRoute(rand, lengthM);
   const build: Build = { rand, route, taken: new Taken(), props: [], cones: [], zones: [],
-    bumps: [], landmarks: [], lengthM, covers: [], patches: [] };
+    bumps: [], landmarks: [], lengthM, covers: [], patches: [], anchors: [] };
   const gates = layGates(build);
   layDunes(build);
   layLandmarks(build);
   layScatter(build);
   layCamps(build);
   layTerrain(build);
+  layJunk(build, gates);
   const road = route.map((point): Point => [point.x, point.y]), count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], STOP_M);
   const runUp = straightOn(road[0], road[1], RUNUP_M).reverse();
@@ -343,7 +347,9 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
     floor: Math.ceil(Math.max(-bounds.x0, bounds.x1, -bounds.y0, bounds.y1)),
     camber: { maxDeg: 0, refR: 60, crown: 0, edge: 5, sections: [] },
     zones: build.zones, bumps: prepBumps(build.bumps), covers: build.covers,
-    patches: build.patches, seams: false,
+    patches: build.patches, resetToTrail: true,
+    groundField: makeGroundField(dakarField(seed, build.anchors)),
+    seams: false,
     paint: [line(road[0][0], road[0][1], route[0].h),
       line(road[count - 1][0], road[count - 1][1], route[count - 1].h)],
     boards: [], cones: build.cones, props, solids: solidsFromProps(props), barriers: [], lanes: [],

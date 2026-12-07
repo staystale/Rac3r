@@ -14,6 +14,7 @@ import { hillClimbOf } from '../../highway/hillground.ts';
 import { REACH } from '../../highway/gorge.ts';
 import { SARDINIA_ROAD, SARDINIA_RISE } from './venues/sardinia.ts';
 import { fitClimbRoad } from './climbcurves.ts';
+import { wrcStageDressing } from './wrcdress.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { spikeStones } from './spikesdress.ts';
 import { scrubOf } from './sardiniadress.ts';
@@ -57,20 +58,18 @@ export function buildSardinia(): Level {
   // left the road after the second one and wedged in the scrub 27 m off)
   const rise = baseRise;
   const hillRoad = hillRoadOf(sub, stopEnd);
-  const hill = hillClimbOf(hillRoad, rise, SARDINIA_LAY_AHEAD_M, true);
+  const hill = hillClimbOf(hillRoad, rise, SARDINIA_LAY_AHEAD_M);
   // (no drops beside the road: scrub on a hillside - a drop beside the narrow road threw the demo
   // car 25 m down a cliff it could not climb back)
-  sub.laneDash = [0];
-  const gantry = (dist: number) => {
-    const pose = onTrack(sub, dist, 0, {});
-    return { kind: 'gantry', x: pose.x, y: pose.y, wid: SARDINIA_ROAD_M + 8, rot: pose.rot
-      + Math.PI / 2 } as Prop;
-  };
+  // (a gravel or dirt stage: no painted lines, like the generated rally stages - stagegen.ts)
+  sub.noLines = true;
   const stones = spikeStones(sub, stopEnd).filter((stone) => (stone.s || 0) < 0.9);
+  // (the generated rally stages' own dressing: corners, start and finish, boards, service park)
+  const dressing = wrcStageDressing(sub, 3301, finish, ghostIdx, 'desert');
   const props: Prop[] = [...scrubOf(sub, stopEnd),
-    ...stones, gantry(2), gantry(finish)];
+    ...stones, ...dressing.props];
   return {
-    id: 'sardinia', name: SARDINIA_NAME, ghostDir: 'up', base: SURFACES.dirt, subtrack: sub,
+    id: 'sardinia', name: SARDINIA_NAME, base: SURFACES.dirt, subtrack: sub,
     bounds,
     firShare: 0, hour: 12,
     floor: Math.ceil(Math.max(-bounds.x0, bounds.x1, -bounds.y0, bounds.y1)),
@@ -78,8 +77,10 @@ export function buildSardinia(): Level {
     climb: (dist: number, x: number, y: number, outM: number) => hill(dist > stopEnd
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
-    cones: [], props, barriers: [], solids: solidsFromProps(props), lanes: [],
+    cones: dressing.cones, props, barriers: [], solids: solidsFromProps(props), lanes: [],
     stage: { finish },
+    // (soft climb shading, no cliff looks: no road is ever "near" for droplooks.ts)
+    roadRiseAt: () => null,
     spawn: { x: spawn.x, y: spawn.y, heading: spawn.rot },
   } as Level;
 }

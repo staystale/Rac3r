@@ -13,6 +13,27 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'looserocks',
+    added: '2026-12-08',
+    name: 'The little rocks move: every small scenery rock is a loose stone',
+    where: 'Test link + &looserocks=1: any level with rocks (Sardinia, Ouninpohja, Dakar, stages)',
+    try: 'Drive into the small rocks beside the road: they shove away (the bigger ones barely), '
+      + 'like the stones on Spikes Peak; the big boulders (over 1.2 m) stay solid.',
+    wrong: 'A small rock that stops the car dead, a stone that floats, jumps or flies off, a big '
+      + 'boulder that moves, frame drops on a rocky stage.',
+  },
+  {
+    id: 'dakarground',
+    added: '2026-12-08',
+    name: 'Dakar ground: soft noise patches of sand, gravel, hardpan, rock and salt',
+    where: 'Test link + &dakar=1: TRACK SELECT > RALLY, any Pairs-Dakkar stage',
+    try: 'Drive off the route across the desert: the ground changes in soft ragged patches (pale '
+      + 'sand slows you, grey gravel and pale salt grip differently, rock is firm) with no hard '
+      + 'shapes or straight edges.',
+    wrong: 'A straight or hard-edged patch, a seam or grid across the ground, a patch whose '
+      + 'look does not match its grip, sand where a dune field should be and is not.',
+  },
+  {
     id: 'surfacevar',
     added: '2026-12-07',
     name: 'Surface sounds that do not repeat (gravel, grass, snow), quieter tyre hisses',
@@ -282,10 +303,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
   },
   {
-    id: 'stoneclear',
+    id: 'fairstages',
     added: '2026-12-07',
-    name: 'Fair hairpins: stones, posts, tape and ground (?stoneclear: Spikes Peak and the stages)',
-    where: 'Test link + &stoneclear=1: Spikes Peak and the rally stages (new stages always)',
+    name: 'Fair hairpins: stones, posts, tape and ground on every stage with tape (now default)',
+    where: 'Spikes Peak, the rally stages and the rallycross levels (no switch: always on)',
     try: 'Drive Spikes Peak and the hairpins of other stages: no boulder-size loose stone within '
       + '1.2 m of the road edge, drop posts 1.6 m out and none through a tight bend, and no tape '
       + 'on bends tighter than 12 m radius, and no climb inside a hairpin (the two legs meet at '
@@ -541,7 +562,7 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &dakar=1: TRACK SELECT > RALLY, Pairs-Dakkar 1, 2, 3 (a dawn, a noon and '
       + 'an evening start with the day clock on)',
     try: 'There is no road: steer by the compass (top left) and the pause menu MAP (landmarks '
-      + 'only, no route; you are a faint blinking red arrow on it). A gate is two tall orange '
+      + 'only, no route; you are a red X on it). A gate is two tall orange '
       + 'banner poles at its ends and a red pair where the route runs; a missed one costs 60 s. '
       + 'Dunes (pale sand) bog you; cutting across the dune field '
       + 'inside a bend is shorter, if you do not stick. Other racers follow the route through '
