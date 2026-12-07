@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'surfacevar',
+    added: '2026-12-07',
+    name: 'Surface sounds that do not repeat (gravel, grass, snow), quieter tyre hisses',
+    where: 'Test link + &surfacevar=1',
+    try: 'Drive on gravel, then grass, dirt, sand and snow at a steady speed for a minute: the '
+      + 'rolling sound should drift and change slowly, never sound like the same loop going '
+      + 'round. Puncture a tyre (hit something hard), let one leak: the hiss should sit just '
+      + 'audible under the engine.',
+    wrong: 'A click or jump when the sound changes, a level that pumps up and down, a sound '
+      + 'that still loops obviously, a surface that goes silent, a hiss you cannot hear at all.',
+  },
+  {
     id: 'aisqueal',
     added: '2026-12-07',
     name: 'Other cars squeal, quieter menu race, silence when the page is left',
