@@ -258,6 +258,29 @@ export function slideWeights(car: RoadCar): number[] {
 }
 
 /**
+ * The squeal level of a car (the old trigger): 0 off the hard ground, under SQUEAL_MIN_MS or
+ * under the slip threshold, else up to SQUEAL_CAP. Your car and the AI cars' squeals use it.
+ * @param car the car
+ * @param hard whether the surface is hard
+ * @param speed m/s
+ * @returns the level, 0..SQUEAL_CAP
+ */
+export function squealLevelOf(car: RoadCar, hard: boolean, speed: number): number {
+  const demand = slipDemandOf(car.t || {});
+  if (!hard || speed <= SQUEAL_MIN_MS || demand <= SQUEAL_THRESH) return 0;
+  return Math.min(SQUEAL_CAP, (demand - SQUEAL_THRESH) * SQUEAL_SLOPE
+    * Math.min(1, speed / SQUEAL_RAMP_MS));
+}
+
+/**
+ * The four squeal loops once the road files are in (the AI cars' squeal plays the same ones).
+ * @returns the loops (lateral, brake, slide, spin), or null while they load
+ */
+export function squealBuffers(): AudioBuffer[] | null {
+  return state === 'ready' && bankLoaded ? bankLoaded.squeal : null;
+}
+
+/**
  * The squeal voices for a frame: the level (the old trigger, hard surfaces only) split over the
  * kinds equal-power.
  * @param voices the voices
@@ -267,12 +290,7 @@ export function slideWeights(car: RoadCar): number[] {
  * @param now audio clock time
  */
 function stepSqueal(voices: Road, car: RoadCar, hard: boolean, speed: number, now: number): void {
-  const demand = slipDemandOf(car.t || {});
-  let level = 0;
-  if (hard && speed > SQUEAL_MIN_MS && demand > SQUEAL_THRESH) {
-    level = Math.min(SQUEAL_CAP, (demand - SQUEAL_THRESH) * SQUEAL_SLOPE
-      * Math.min(1, speed / SQUEAL_RAMP_MS));
-  }
+  let level = squealLevelOf(car, hard, speed);
   const weights = slideWeights(car);
   // ABS CYCLING (?moresounds): no sound of its own - the brake squeal comes in short bursts with
   // the ABS rhythm (a burst at each valve release, dying away before the next), not a screech

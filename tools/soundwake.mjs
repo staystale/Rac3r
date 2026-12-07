@@ -42,10 +42,10 @@ try {
       const heard = await page.evaluate(() => window.__starts) - starts;
       say(heard > 0, `menu: a button tap started ${heard} sounds`);
     }
-    // away: the context suspended, the page hidden
+    // away: the page is hidden; the game itself must silence (suspend) the context, and the frames
+    // that keep running must not wake it
     await page.evaluate(async () => {
       const ctx = window.__game.audio.ctx;
-      await ctx.suspend();
       // like iOS: resume() does nothing until a tap (a stub that lifts itself on the first gesture)
       const realResume = ctx.resume.bind(ctx);
       ctx.resume = () => (window.__tapped ? realResume() : Promise.resolve());
@@ -59,7 +59,7 @@ try {
     });
     await page.waitForTimeout(800);
     const away = await read();
-    say(away.state === 'suspended', `${mode}: away, the context is ${away.state} (suspended expected)`);
+    say(away.state === 'suspended', `${mode}: hidden, the context is ${away.state} (suspended expected)`);
     // back: shown again, no tap yet (the frame loop and the visibility event may wake it)
     await page.evaluate(() => {
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });

@@ -83,16 +83,14 @@ const PROPOSALS = SET === 'final' ? FINAL_PROPOSALS : POLISH_PROPOSALS;
 for (const dir of dirs) mkdirSync(dir, { recursive: true });
 for (const proposal of PROPOSALS) {
   const seconds = 5.4;
-  const parts = [beeps(1), half(proposal, false, seconds), new Float64Array(RATE / 2), beeps(2),
-    half(proposal, true, seconds)];
-  const all = new Float64Array(parts.reduce((sum, part) => sum + part.length, 0));
-  let at = 0;
-  for (const part of parts) { all.set(part, at); at += part.length; }
+  // (LISTENING-PAGE RULE: one button per sound - NOW and PROPOSED are two files, one scale)
+  const now = half(proposal, false, seconds), proposed = half(proposal, true, seconds);
   let peak = 0;
-  for (const val of all) peak = Math.max(peak, Math.abs(val));
+  for (const val of [...now, ...proposed]) peak = Math.max(peak, Math.abs(val));
   const norm = peak > 0.9 ? 0.9 / peak : 1;
   for (const dir of dirs) {
-    writeFileSync(`${dir}/${proposal.id}.wav`, wavBytes(all.map((val) => val * norm)));
+    writeFileSync(`${dir}/${proposal.id}-1-now.wav`, wavBytes(now.map((val) => val * norm)));
+    writeFileSync(`${dir}/${proposal.id}-2-proposed.wav`, wavBytes(proposed.map((val) => val * norm)));
   }
-  console.log(proposal.id.padEnd(24), `${(all.length / RATE).toFixed(1)} s`, proposal.title);
+  console.log(proposal.id.padEnd(24), `${seconds} s each`, proposal.title);
 }

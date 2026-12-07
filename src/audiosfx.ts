@@ -46,6 +46,10 @@ export interface SfxDef {
 
 // THE TABLE. gainDb is set from tools/soundlevels.mjs: the dB that puts each sound at its target
 // next to the i4 engine at cruise (the target is in the comment: dB against that engine).
+// dB added to the five menu-family sounds, so they stay clear of the race behind the menu
+// (owner 12-07: the menu race was a bit too loud beside them)
+export const MENU_UI_BOOST_DB = 2;
+
 export const SFX_DEFS: Record<string, SfxDef> = {
   // YOUR CAR'S CONTROLS (CAR). The handbrake's pull and release: one of three recordings per car.
   'handbrake-pull': { files: ['hb1-pull', 'hb3-pull', 'hb4-pull'], mode: 'one', gainDb: -1.6,
@@ -86,11 +90,15 @@ export const SFX_DEFS: Record<string, SfxDef> = {
     group: 'world' },
   'money': { files: ['money'], mode: 'one', gainDb: -6.4, group: 'menu' },
   // THE MENU FAMILY (menu/widgets.ts addButton): one sound per kind of button
-  'menu-tap': { files: ['menu-tap'], mode: 'one', gainDb: -7.2, group: 'menu' },
-  'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -8.1, group: 'menu' },
-  'menu-toggle': { files: ['menu-toggle'], mode: 'one', gainDb: -9.4, group: 'menu' },
-  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -7.5, group: 'menu' },
-  'menu-reset': { files: ['menu-reset'], mode: 'one', gainDb: -10.8, group: 'menu' },
+  'menu-tap': { files: ['menu-tap'], mode: 'one', gainDb: -7.2 + MENU_UI_BOOST_DB, group: 'menu' },
+  'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -8.1 + MENU_UI_BOOST_DB,
+    group: 'menu' },
+  'menu-toggle': { files: ['menu-toggle'], mode: 'one', gainDb: -9.4 + MENU_UI_BOOST_DB,
+    group: 'menu' },
+  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -7.5 + MENU_UI_BOOST_DB,
+    group: 'menu' },
+  'menu-reset': { files: ['menu-reset'], mode: 'one', gainDb: -10.8 + MENU_UI_BOOST_DB,
+    group: 'menu' },
   'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: -1.1, trimDb: [-0.2,
     0.4, -0.2], group: 'world',
     reachM: 150 },
@@ -348,7 +356,7 @@ SfxPlayer {
       // at once; a click later than that is better missed than heard late)
       if (ctx.state !== 'running') {
         const askedAt = performance.now();
-        if (ctx.state !== 'closed') {
+        if (ctx.state !== 'closed' && !(typeof document !== 'undefined' && document.hidden)) {
           ctx.resume().then(() => {
             if (performance.now() - askedAt < ASLEEP_PLAY_MS) live.play(soundId, opts);
           }).catch(() => {});

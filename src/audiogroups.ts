@@ -10,8 +10,8 @@
 // MENU_RACE_LEVEL, in a race it is 1 (audio.ts setMenuRace glides it). The MENU group (the menu's
 // own sounds) does not go through it. The master, MUTE and the group sliders still apply on top.
 
-/** The menu race's whole mix, a gain above the groups (0.5 = -6 dB; the owner tunes it). */
-export const MENU_RACE_LEVEL = 0.5;
+/** The menu race's whole mix, a gain above the groups (0.32 = -9.9 dB; the owner tunes it). */
+export const MENU_RACE_LEVEL = 0.32;
 
 export type GroupId = 'car' | 'world' | 'menu';
 export const GROUP_IDS: GroupId[] = ['car', 'world', 'menu'];

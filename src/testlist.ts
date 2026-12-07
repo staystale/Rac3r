@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'aisqueal',
+    added: '2026-12-07',
+    name: 'The tyre squeal of other cars (proximity), quieter menu race, silence when the page is left',
+    where: 'Test link + &moresounds=1&aisqueal=1',
+    try: 'In a race, drive close to other cars through a corner or at the start: the nearest two '
+      + 'or three that squeal should be heard, louder as you get near, gone beyond about 40 m. '
+      + 'Behind the menu: the race should sit clearly under the menu clicks. Switch to another tab '
+      + 'or app: all sound should stop; come back and tap: it returns.',
+    wrong: 'A squeal from a far car or from a car that is not sliding, one that cuts in and out '
+      + 'while the car keeps sliding, the menu race still too loud, sound from the game while '
+      + 'its tab is hidden, no sound after coming back and tapping.',
+  },
+  {
     id: 'break306',
     added: '2026-12-08',
     name: 'Car batch 11: the Pugoat 306 Break 1.6',

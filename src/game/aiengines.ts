@@ -47,4 +47,6 @@ export function stepAiEngines(): void {
     }
   }
   shared.audio.aiEngines(FRAME);
+  // (?aisqueal=1: the squealing cars among them)
+  shared.audio.aiSqueals(FRAME);
 }
