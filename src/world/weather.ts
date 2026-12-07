@@ -446,11 +446,11 @@ export function seasonForecast(season: number, isSnowy = false, climate: Climate
 // the tropics' dry season browner, its wet seasons greener; warm: a straw summer, a fresh winter;
 // desert: none. [r, g, b, share] - share is how far toward the tint (render/tilesPalette.ts).
 export type GrassTint = [number, number, number, number];
-const GRASS_TINT_COLD: (GrassTint | null)[] = [[176, 186, 152, 0.22], [112, 172, 84, 0.10], null,
-  [152, 140, 82, 0.12]];
-const GRASS_TINT_WARM: (GrassTint | null)[] = [[112, 166, 86, 0.08], null, [168, 152, 96, 0.12],
+const GRASS_TINT_COLD: (GrassTint | null)[] = [[190, 196, 160, 0.34], [112, 176, 84, 0.18], null,
+  [156, 140, 78, 0.22]];
+const GRASS_TINT_WARM: (GrassTint | null)[] = [[110, 172, 84, 0.16], null, [172, 152, 92, 0.22],
   null];
-const TINT_DRY: GrassTint = [172, 150, 92, 0.22], TINT_WET: GrassTint = [96, 164, 72, 0.14];
+const TINT_DRY: GrassTint = [176, 150, 88, 0.34], TINT_WET: GrassTint = [92, 168, 70, 0.22];
 
 /**
  * The grass tint of the running event's local season, or null (none, or the flag is off).

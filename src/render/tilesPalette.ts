@@ -70,7 +70,7 @@ const GRASS_ART = ['grass', 'grassShort', 'grassLong'];
  */
 function tintGrass(lut: Uint32Array, helpers: PaletteHelpers, tint: number[]) {
   const grass = new Set<number>();
-  const pack = (rgb: number[]) => (255 << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0];
+  const pack = (rgb: number[]) => ((255 << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0]) >>> 0;
   const only: Record<string, typeof helpers.SURFACE_ART[string]> = {};
   for (const artId of GRASS_ART) only[artId] = helpers.SURFACE_ART[artId];
   const grassPal = collectPalette({ SURFACE_ART: only, PUDDLE_TINT: helpers.PUDDLE_TINT });
