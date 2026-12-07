@@ -28,6 +28,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'picture that jumps or flickers, a trailer left over after you choose WITHOUT.',
   },
   {
+    id: 'cargomore',
+    added: '2026-12-08',
+    name: 'More lorry cargo: timber, a military flatbed, a car transporter (needs ?cargo=1)',
+    where: 'Add ?cargo=1&cargomore=1; the TRAILER row of the Scanyah: timber · logs, military · '
+      + 'tarpaulin, car transporter · loaded and empty',
+    try: 'Pick each and look from above: a log stack on bolsters, an olive tarpaulin over crates, '
+      + 'a two-deck transporter with eight cars, and the same empty. Drive them: the loaded '
+      + 'transporter is the tallest load and lifts a wheel earliest (about 0.30 g).',
+    wrong: 'A body that looks like another, a trailer that behaves like the curtainsider, '
+      + 'cars drawn on the empty transporter.',
+  },
+  {
     id: 'cargospill',
     added: '2026-12-08',
     name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
