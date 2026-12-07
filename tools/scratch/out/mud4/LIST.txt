@@ -1,0 +1,10 @@
+MUD 4 (worker/i-surfaces). Foley squish / squeeze / squelch single events (22050 Hz mono, 4 ms fade-in, short tail, peak -3 dBFS) from real recordings (Freesound previews, default client header), all CC0 (no credit needed).
+mud-foley-221089-N <- squishy oobleck goo by AlaskaRobotics, CC0 1.0, https://freesound.org/people/AlaskaRobotics/sounds/221089/
+mud-foley-441526-N <- Water Gloops &amp; Glops.wav by joe_anderson22, CC0 1.0, https://freesound.org/people/joe_anderson22/sounds/441526/
+mud-foley-516866-N <- Wet Sponge Squeezed 04.wav by LilMati, CC0 1.0, https://freesound.org/people/LilMati/sounds/516866/
+mud-foley-547446-N <- squelching.mp3 by tiddles451, CC0 1.0, https://freesound.org/people/tiddles451/sounds/547446/
+mud-foley-571471-N <- 20180429_Squeezing a big, wet sponge.wav by cabled_mess, CC0 1.0, https://freesound.org/people/cabled_mess/sounds/571471/
+mud-foley-575332-N <- squishing and squeezing a wet sponge in a bowl by breadparticles, CC0 1.0, https://freesound.org/people/breadparticles/sounds/575332/
+mud-foley-575333-N <- squishing gel between hands by breadparticles, CC0 1.0, https://freesound.org/people/breadparticles/sounds/575333/
+mud-foley-649982-N <- Squelching SFX [6] by SoundDesignForYou, CC0 1.0, https://freesound.org/people/SoundDesignForYou/sounds/649982/
+mud-foley-802616-N <- Squishes for Mud, Fruit, and Blood by JelloApocalypse, CC0 1.0, https://freesound.org/people/JelloApocalypse/sounds/802616/
