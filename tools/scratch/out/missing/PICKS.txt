@@ -33,3 +33,4 @@ IMPACTS (owner 12-07; sources in tools/scratch/out/impacts, impacts2; all CC0, n
   BUSH: a random mix of impact-bush-1, -2 and -4 (one picked per hit); these can also serve as the leafy part of a tree hit
   TREE LEAVES: only impact-treeleaves-4, shorter: short cuts 0.3 / 0.4 / 0.5 s in impacts2 (pick pending)
   WOOD: crash-layer wood needs better sounds or variations: 7 more options in impacts2 (impact-wood-1..7; pick pending)
+IMPACTS 2 PICKS (owner 12-07): HEAVY ROCK impact-rock-heavy-1plus3 APPROVED. TREE LEAVES: the full length of impact-treeleaves-4 but a few dB quieter (-3 dB) with a slow fade, nearly silent before the end (options in impacts3: fade from 30/40/50 %; pick pending). WOOD: none of the 7 in impacts2 ("too much other noise"); new clean ones in impacts3 (impact-wood-new-1..6; pick pending)

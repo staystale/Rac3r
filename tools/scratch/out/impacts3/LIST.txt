@@ -1,0 +1,8 @@
+IMPACTS 3 (worker/i-impacts). impact-treeleaves-4-fade30/40/50.wav = impact-treeleaves-4 (399246 shaking a small tree, CC0) at full length, x0.708 (-3 dB), cosine fade from 30/40/50 % to silence at 88 %.
+Wood breaks (Freesound previews, default client header; all CC0, no credit needed), peak -3 dBFS:
+impact-wood-new-1.wav  <- snapped wood by markdalderup, CC0 1.0, https://freesound.org/people/markdalderup/sounds/624150/
+impact-wood-new-2.wav  <- Wood Break Planks Multiple 9 by Sheyvan, CC0 1.0, https://freesound.org/people/Sheyvan/sounds/569694/
+impact-wood-new-3.wav  <- WOODBrk_Layered Cracking Thin Plywood Board Splinters x 7 by harrisonlace, CC0 1.0, https://freesound.org/people/harrisonlace/sounds/873248/
+impact-wood-new-4.wav  <- branch break snap crunch nice.wav by kyles, CC0 1.0, https://freesound.org/people/kyles/sounds/452109/
+impact-wood-new-5.wav  <- Wooden Door breaks by Saladsounds, CC0 1.0, https://freesound.org/people/Saladsounds/sounds/723974/
+impact-wood-new-6.wav  <- wood breaking.aiff by SoundCollectah, CC0 1.0, https://freesound.org/people/SoundCollectah/sounds/109359/
