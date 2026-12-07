@@ -313,6 +313,13 @@ const { solidsFromProps: tapeSolids } = await imp('/src/world/barriers.ts');
     }
   }
 }
+// the little rocks must be loose stones (?looserocks, world/looserocks.ts: the switch's coverage)
+{
+  const { SMALL_ROCK_S } = await imp('/src/world/looserocks.ts');
+  for (const rock of level.props || []) {
+    if (rock.kind === 'rock' && (rock.s || 1) <= SMALL_ROCK_S) note('small static rock', name(rock));
+  }
+}
 const kinds = Object.keys(problems);
 console.log(`${levelId}: ${props.length} props, ${level.cones.length} tyres, ${rails.length} barriers, ${level.lanes.length} roads`);
 if (!kinds.length) console.log('venueaudit: nothing overlaps');

@@ -166,6 +166,15 @@ export function spikeDropPosts(sub: Subtrack, endDist: number,
 const LOOSE_MID_S = 0.5, LOOSE_BIG_S = 0.9;
 
 /**
+ * The loose stone kind of a rock of a size (the one size rule: world/looserocks.ts too).
+ * @param size the rock's size, m
+ * @returns stone, stonemid or stonebig
+ */
+export function stoneKindOf(size: number): string {
+  return size >= LOOSE_BIG_S ? 'stonebig' : size >= LOOSE_MID_S ? 'stonemid' : 'stone';
+}
+
+/**
  * (?stonesolid) The rock props as loose stones (cones/stones.ts): each by its size the small, the
  * middle or the boulder kind, where it lay - shoved when hit (the heavier barely), asleep when
  * untouched.
@@ -175,9 +184,8 @@ const LOOSE_MID_S = 0.5, LOOSE_BIG_S = 0.9;
  */
 export function looseStones(props: Prop[], sub: Subtrack): Cone[] {
   const stones = props.filter((prop) => prop.kind === 'rock').map((rock) => {
-    const size = rock.s || 0;
-    const kind = size >= LOOSE_BIG_S ? 'stonebig' : size >= LOOSE_MID_S ? 'stonemid' : 'stone';
-    return { kind, x: rock.x, y: rock.y, rot: ((rock.seed || 0) % 628) / 100 };
+    return { kind: stoneKindOf(rock.s || 0), x: rock.x, y: rock.y,
+      rot: ((rock.seed || 0) % 628) / 100 };
   });
   return keepBigStonesOff(stones, sub);
 }
