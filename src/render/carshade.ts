@@ -135,7 +135,6 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'fjord-mustung': null, 'doge-chargah': null, 'nissun-350zed': null, 'toyoter-soopra': null,
   'mitsubushy-showgun': null, 'ordi-arr8': null, 'nissun-gtarr': null, 'bmv-em5': null,
   'toyoter-hylux': null,
-  'strange-classic': null,
   'lend-discoverer': null,
   'nissun-patroll': null,
   'pugoat-405mi16': null,

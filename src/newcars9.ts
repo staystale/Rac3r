@@ -1,7 +1,7 @@
 // newcars9.ts - CAR BATCH 7, DAKAR AND OFF-ROAD ROAD VEHICLES (owner 12-06: "we still need more
 // vehicles"; the agreed order puts the Dakar vehicles first, the Dakar level being built in
-// parallel): nine real ROAD vehicles whose race / raid versions are their upgrade targets, never
-// second cars (NOTES.md ONE CAR, MANY SPECS): the Toyoter Hylux, the Strange Rover Classic, the
+// parallel): eight real ROAD vehicles whose race / raid versions are their upgrade targets, never
+// second cars (NOTES.md ONE CAR, MANY SPECS): the Toyoter Hylux, the
 // Lend Rover Discoverer, the Nissun Patroll Y61 (the SUVs), the Pugoat 405 Mi16 (a saloon), the
 // Citrone Zee-Ex 16V (a hatch), the Minnie Countryman Cooped S ALL4 (an SUV), the Kamass 4326 and
 // the Mershady Unimug U1300 L (the trucks). The Fjord Effing-150 Trophy Truck (purpose built, no
@@ -9,7 +9,7 @@
 // Each behind its own switch (core/fixes.ts) until the owner passes it; the cars in the UK
 // traffic at their share of the licensed cars as batch 5 and 6 (SHARE_PER_CAR). The figures are
 // published ones where a page gave them (each row's comment names it); every number marked EST is
-// a guess and says why. The names are PROPOSED 12-06: the owner approves them (NOTES.md register).
+// a guess and says why. The names are owner-approved 12-07 (NOTES.md register).
 import type { RosterRow } from './cars.ts';
 import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
@@ -44,33 +44,6 @@ const HYLUX: RosterRow = {
   paint: '#e6e7ea', trim: '#16181d', glass: '#2a2f38', rim: '#9aa0a8',
 };
 
-// Range Rover Classic 3.9 V8 EFi (1989-94, R380 five-speed manual, permanent 4WD; auto-data.net
-// Range Rover I 3.9 V8 188hp page 5215, workshop-manuals.com Range Rover Classic general
-// specification (the R380's ratios, the LT230T's 1.206 high, the weights and the 205/80 R16)):
-// the 3,950 cc V8 along the front, 134 kW (188 hp) at 4,750, 319 Nm at 3,100; 3.321 / 2.132 / 1.397
-// / 1.0 / 0.731; 2,000 kg (the manual's 2,070 with a driver; auto-data 1,980), 4,447 x 1,781,
-// wheelbase 2,540; 179 km/h, 0-100 10.7 s (auto-data). EST: the axle 3.54 (derived from the
-// manual's overall 4.267 over the 1.206 high range), 48 / 52, the track 1.486 (the Discovery's),
-// the 5,200 limit, Cd 0.40 x 2.7 m^2, the springs; no ABS on the manual. Its raid version is the
-// 1981 Paris-Dakar winner's (a Range Rover V8, René Metge: recalled, not sourced): the upgrade
-// target, later.
-const RRCLASSIC: RosterRow = {
-  id: 'strange-classic', name: 'Strange Rover Classic V8', kind: 'rrclassic', cls: 'road',
-  rimIn: 16,   // its real rim, inches (what tyres fit)
-  cg: 0.7, rideH: 0.2, cyl: 8,
-  aids: { abs: false, tcs: false },
-  mass: 2000, lf: 1.321, lr: 1.219, len: 4.447, wid: 1.781, trackWidth: 1.486,
-  tyreWidth: 0.205, wheelR: tyreR(205, 80, 16),
-  drive: 0.5, brakeBiasF: 0.62, caF: 116000, caR: 120000, mu: 0.98,
-  curve: realCurve({ idle: 800, low: 0.6, nm: 319, nmFrom: 2400, nmTo: 3600,
-    kw: 134, kwAt: 4750, redline: 5200 }),
-  redline: 5200, upshiftRpm: 4900, downshiftRpm: 2200, idleRpm: 800,
-  gears: [3.321, 2.132, 1.397, 1.0, 0.731], finalDrive: 4.269, dragC: dragOf(0.4, 2.7),
-  susF: 1.2, susZ: 0.4,
-  // Sahara sand, the dark grey bumpers and lower panels (the second colour)
-  paint: '#c2b07a', trim: '#4a4d52', glass: '#2a2f38', rim: '#9aa0a8',
-};
-
 // Land Rover Discovery 1 300Tdi 5-door (1994-98, R380 five-speed manual, permanent 4WD;
 // ultimatespecs.com Land Rover Discovery Series I 300 Tdi page 7342, workshop-manuals.com
 // Discovery 300Tdi dimensions / weights / engine pages, syncrogearboxes.com ratio table): the 2,495
@@ -99,27 +72,28 @@ const DISCOVERER: RosterRow = {
   paint: '#d9b52e', trim: '#4a4d52', glass: '#2a2f38', rim: '#9aa0a8',
 };
 
-// Nissan Patrol GR Y61 5-door 4.8 (1997-2013, five-speed manual, part-time 4WD; auto-data.net
-// Nissan Patrol V 5-door Y61 facelift 2004 4.8 251hp 4x4 page 43038 - the only Y61 5-door page
-// with a full set; the UK sold the 2.8 and 3.0 diesels, so this is the export TB48DE: EST that no
-// UK Y61 is one): the TB48DE 4,759 cc inline six along the front, 185 kW (251 hp) at 4,800, 420 Nm
-// at 3,600; rear-biased part-time 4WD with a front clutch (30 % front here); 2,410 kg, 5,080 x
-// 1,940, wheelbase 2,970; track 1,595 / 1,615 (carsales.com.au, a DX5 wagon); 275/70 R16.
-// EST (no page gave them): the ratios 4.262 / 2.455 (one snippet) / 1.5 / 1.0 / 0.855, the 4.1
-// final (a forum post, the TD42's), 54 / 46, the 5,600 limit, Cd 0.50 x 3.3 m^2, top speed
-// (not found; the 4.2 TD's is 150 km/h), the springs; ABS. Its Dakar ancestor is the 1987
-// Fanta Limon Patrol (Nissan news, 9th overall): the upgrade target, later.
+// Nissan Patrol GR Y61 5-door 3.0 Di (UK 2000-04, five-speed manual, part-time 4WD; auto-data.net
+// Nissan Patrol V 5-door Y61 3.0 Di 16V 158hp page 290; the owner 12-07 chose the UK-sold diesel
+// over the export 4.8 petrol): the ZD30DDTi 2,953 cc intercooled turbo diesel four along the
+// front, 118 kW (158 hp; the other page lists 170 hp / 363 Nm) at 3,600, 323 Nm at 2,000; rear-
+// biased part-time 4WD with a front clutch (30 % front here); low range 2.02 (an ExplorOZ forum
+// post for a 3.0 turbo diesel manual, high 1.0 EST); 2,410 kg, 4,965 x 1,840, wheelbase 2,968,
+// track 1,555 / 1,575; 235/80 R16; 160 km/h, 0-100 15.4 s. EST (no page gave them): the ratios
+// 4.262 / 2.455 (one snippet, a Patrol) / 1.5 / 1.0 / 0.855, the 4.1 final (a forum post, the
+// TD42's), 54 / 46, the 4,300 limit, Cd 0.50 x 3.3 m^2, the springs; ABS. Its turbo in
+// physics/turbo.ts. Its Dakar ancestor is the 1987 Fanta Limon Patrol (Nissan news, 9th
+// overall): the upgrade target, later.
 const PATROLL: RosterRow = {
-  id: 'nissun-patroll', name: 'Nissun Patroll Y61', kind: 'patroll', cls: 'road',
+  id: 'nissun-patroll', name: 'Nissun Patroll Y61 3.0 Di', kind: 'patroll', cls: 'road',
   rimIn: 16,   // its real rim, inches (what tyres fit)
-  cg: 0.8, rideH: 0.24, cyl: 6,
+  cg: 0.8, rideH: 0.24, cyl: 4,
   aids: { abs: true, tcs: false },
-  mass: 2410, lf: 1.366, lr: 1.604, len: 5.08, wid: 1.94, trackWidth: 1.605,
-  tyreWidth: 0.275, wheelR: tyreR(275, 70, 16),
+  mass: 2410, lf: 1.366, lr: 1.602, len: 4.965, wid: 1.84, trackWidth: 1.565,
+  tyreWidth: 0.235, wheelR: tyreR(235, 80, 16),
   drive: 0.3, brakeBiasF: 0.64, caF: 150000, caR: 158000, mu: 0.98,
-  curve: realCurve({ idle: 750, low: 0.6, nm: 420, nmFrom: 2800, nmTo: 4200,
-    kw: 185, kwAt: 4800, redline: 5600 }),
-  redline: 5600, upshiftRpm: 5200, downshiftRpm: 2400, idleRpm: 750,
+  curve: realCurve({ idle: 750, low: 0.55, nm: 323, nmFrom: 2000, nmTo: 3000,
+    kw: 118, kwAt: 3600, redline: 4300 }),
+  redline: 4300, upshiftRpm: 3900, downshiftRpm: 1900, idleRpm: 750,
   gears: [4.262, 2.455, 1.5, 1.0, 0.855], finalDrive: 4.1, dragC: dragOf(0.5, 3.3),
   susF: 1.2, susZ: 0.42,
   // Patrol silver-green, the grey bumpers and arch flares (the second colour)
@@ -276,7 +250,6 @@ interface Batch7Car { row: RosterRow; isOn: boolean; licensed: number; from: str
 // 120 (whole-model 217 and 230 still on the road: the sporting versions a small share).
 const CARS: Batch7Car[] = [
   { row: HYLUX, isOn: FIX.hylux, licensed: 20000, from: 'estate-4x4' },
-  { row: RRCLASSIC, isOn: FIX.rrclassic, licensed: 1683, from: 'estate-4x4' },
   { row: DISCOVERER, isOn: FIX.discoverer, licensed: 3000, from: 'estate-4x4' },
   { row: PATROLL, isOn: FIX.patroll, licensed: 400, from: 'estate-4x4' },
   { row: P405MI16, isOn: FIX.p405, licensed: 150, from: 'saloon-rwd' },
