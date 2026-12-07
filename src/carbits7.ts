@@ -9,7 +9,6 @@ const BLACK = { rim: true, col: 'black' } as const;
 /** The doors, bumpers and mirrors of batch 7's cars. */
 export const BATCH7_DOORS: Record<string, CarDoors> = {
   'toyoter-hylux': { doors: FOUR, bumper: 'steel', mirrors: { at: 0.6, ...BLACK } },
-  'strange-classic': { doors: FOUR, mirrors: { at: 0.7, ...BLACK } },
   'lend-discoverer': { doors: FOUR, mirrors: { at: 0.7, ...BLACK } },
   'nissun-patroll': { doors: FOUR, mirrors: { at: 0.7, ...BLACK } },
   'pugoat-405mi16': { doors: FOUR, mirrors: { at: 0.62, col: 'paint' } },
@@ -28,9 +27,8 @@ const FRONT = { pipes: 1, pipesAt: 'right', front: 'bonnet', engine: 'front',
 /** The crash parts of batch 7's cars. */
 export const BATCH7_BITS: Record<string, CarBits> = {
   'toyoter-hylux': { ...FRONT, rear: 'none', cyl: 4, layout: 'inline', mount: 'long' },
-  'strange-classic': { ...FRONT, rear: 'boot', cyl: 8, layout: 'v', mount: 'long' },
   'lend-discoverer': { ...FRONT, rear: 'boot', cyl: 4, layout: 'inline', mount: 'long' },
-  'nissun-patroll': { ...FRONT, rear: 'boot', cyl: 6, layout: 'inline', mount: 'long' },
+  'nissun-patroll': { ...FRONT, rear: 'boot', cyl: 4, layout: 'inline', mount: 'long' },
   'pugoat-405mi16': { ...FRONT, rear: 'boot', cyl: 4, layout: 'inline', mount: 'trans' },
   'citrone-zx16v': { ...FRONT, rear: 'boot', cyl: 4, layout: 'inline', mount: 'trans' },
   'minnie-countryman': { ...FRONT, rear: 'boot', cyl: 4, layout: 'inline', mount: 'trans' },

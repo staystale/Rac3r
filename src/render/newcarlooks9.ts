@@ -34,27 +34,6 @@ function paintHylux(spr: SpriteCtx): void {
 }
 
 /**
- * STRANGE ROVER CLASSIC (Range Rover Classic): the upright box with its two-piece tailgate's shut
- * line, the long flat bonnet and its centre crease, the square lamps either side of the
- * eggcrate grille, the dark lower panels (the second colour) along the flanks.
- * @param spr the painting context
- */
-function paintRrClassic(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
-  planBody(spr, (x) => mid * folkPlan(x / (len - 1), 0.02));
-  hatchCabin(spr, { rear: 0.03, roofFrom: 0.06, roofTo: 0.62, screenTo: 0.72, half: 0.76 },
-    spr.roofShade);
-  for (const y of [0, wid - 1]) block(along(0.1), y, along(0.5), 1, trim);
-  block(along(0.045), 3, 1, wid - 6, INK);
-  block(along(0.045), mid, 2, 1, SHADE_SOFT);
-  block(along(0.76), mid, along(0.2), 1, SHADE_SOFT);
-  for (const y of [2, wid - 6]) block(len - 4, y, 3, 4, HEAD);
-  block(len - 2, mid - 5, 2, 11, MESH);
-  block(len - 1, mid - 5, 1, 11, CHR);
-  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
-}
-
-/**
  * LEND ROVER DISCOVERER (Land Rover Discovery 1): the stepped roof with its alpine lights (the
  * glass strips either side of the rear roof), the roof rails, the spare wheel on the tailgate,
  * the bonnet's wide crease, the lamps and the grille.
@@ -207,7 +186,6 @@ function paintUnimug(spr: SpriteCtx): void {
 /** Batch 7's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH7_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['toyoter-hylux', { paint: paintHylux, bare: true }],
-  ['strange-classic', { paint: paintRrClassic, bare: true }],
   ['lend-discoverer', { paint: paintDiscoverer, bare: true }],
   ['nissun-patroll', { paint: paintPatroll, bare: true }],
   ['pugoat-405mi16', { paint: paint405, bare: true }],

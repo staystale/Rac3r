@@ -8,8 +8,15 @@
 // the low range against the high, by car (the transfer box's own ratios)
 // Defunder 110 (Land Rover Defender Td5): the LT230 box, high 1.211, low 3.320 - 2.742
 // Strange Rover (Range Rover L322 2002-05): its two-speed box, high 1.0, low 2.69
+// CAR BATCH 7 (owner 12-07: every vehicle with a low range in life gets one):
+// Toyoter Hylux: the RC61F's part-time case, low EST 2.57 (a secondary page), high 1.0
+// Lend Rover Discoverer: the LT230, high 1.222, low 3.32 (Ashcroft, Land Rover Monthly)
+// Nissun Patroll: low 2.02 (an ExplorOZ post, a 3.0 turbo diesel manual), high 1.0 EST
+// Kamass 4326: the two-speed case 1.692 (low) / 0.917 (high) (trucksreview.ru, the 43118's)
+// Mershady Unimug: the crawler gear (Kriechgang): no ratio found, EST 3.0
 export const LOW_RANGE: Record<string, number> = { 'defunder-110': 3.32 / 1.211,
-  'strange-l322': 2.69 };
+  'strange-l322': 2.69, 'toyoter-hylux': 2.57, 'lend-discoverer': 3.32 / 1.222,
+  'nissun-patroll': 2.02, 'kamass-4326': 1.692 / 0.917, 'mershady-unimug': 3.0 };
 // LOW's traction: the driven wheels' longitudinal grip x this in low (owner: "turn grip up
 // slightly when it's in low range ... to simulate the effect" - the low gearing's finer control of
 // wheelspin, which this engine model, never stalling or lugging, does not give by itself). The
