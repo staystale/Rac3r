@@ -46,7 +46,6 @@ import {
 } from './loading.ts';
 import type { GameCar, PlaceCar } from './state.ts';
 import type { TrackPoint } from '../world/types.ts';
-import { sfx } from '../audiosfx.ts';
 
 /**
  * Updates the furthest point reached along the circuit, from the car's nearest track point.
@@ -84,8 +83,8 @@ export function stepLapTiming(curDist: number, total: number, speed: number) {
 
   if (shared.lapState.started) {
     if (shared.trackProgress > total * 0.45) {
-      // (the lap's one checkpoint: a beep as the halfway mark is passed)
-      if (!shared.lapState.halfway) sfx('checkpoint');
+      // (the halfway mark: no beep - owner 12-07, the checkpoint beep is for real checkpoints only,
+      // the Dakar gates: game/gates.ts)
       shared.lapState.halfway = true;
     }
     // Crossing start/finish line: car completed circuit (> 75%) and wraps back across line (<
