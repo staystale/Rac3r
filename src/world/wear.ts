@@ -185,7 +185,11 @@ export function groundSurfaceAt(x: number, y: number): Surface {
   // a bridge's or tunnel's own ground is tarmac (world/deckwear.ts)
   if (isDeckX(x)) return SURFACES.tarmac;
   const zoneSurface = zoneAt(x, y);
-  return zoneSurface.id === 'kerb' ? zoneSurface : (patchAt(x, y) || zoneSurface);
+  if (zoneSurface.id === 'kerb') return zoneSurface;
+  // (the level's ground field: where the zone is its plain base, the material the noise gives)
+  const field = zoneSurface === LEVEL.base && LEVEL.groundField
+    ? LEVEL.groundField.surfaceAt(x, y) : null;
+  return patchAt(x, y) || field || zoneSurface;
 }
 function patchAt(x: number, y: number): Surface | null {
   if (!PATCH_GRID.size) return null;

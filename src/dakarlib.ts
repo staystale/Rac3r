@@ -2,6 +2,7 @@
 // points, the spot beside the route, the taken-spots hash and the build's state.
 import type { Bump, Cone, Cover, Patch, Prop, Zone } from './world/types.ts';
 import type { DakarLandmark } from './world/dakartypes.ts';
+import type { FieldAnchor } from './world/groundfield.ts';
 
 /** m: the route's point spacing. */
 export const STEP_M = 6;
@@ -51,6 +52,6 @@ export class Taken {
 export interface Build {
   rand: () => number; route: RoutePt[]; taken: Taken; props: Prop[]; cones: Cone[]; zones: Zone[];
   bumps: Bump[]; landmarks: DakarLandmark[]; lengthM: number; covers: Cover[];
-  patches: Patch[];
+  patches: Patch[]; anchors: FieldAnchor[];
 }
 
