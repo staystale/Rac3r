@@ -129,6 +129,16 @@ const SIDE_AIR: Record<string, number> = {
   'naffcar-chevvy': 1,
   'naffcar-fjord': 1,
   'naffcar-toyoter': 1,
+  'f1t-freeari': 0.15,
+  'f1t-maclaren': 0.15,
+  'f1t-sowber': 0.15,
+  'f1t-renolt': 0.15,
+  'f1t-toyoter': 0.15,
+  'f1t-rossa': 0.15,
+  'f1t-bullock': 0.15,
+  'f1t-willums': 0.15,
+  'f1t-honder': 0.15,
+  'f1t-indya': 0.15,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 

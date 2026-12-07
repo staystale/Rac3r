@@ -170,4 +170,6 @@ export const FIX = {
   nextgen1: atLoad('nextgen1'),
   nextgen2: atLoad('nextgen2'),
   nextgen3: atLoad('nextgen3'),
+  // the F1 team cars of 2008, pre-KERS (src/newcars16.ts, docs: owner 12-07)
+  f1teams: atLoad('f1teams'),
 };

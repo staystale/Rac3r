@@ -247,6 +247,16 @@ const REAL_SIZE: Record<string, RealSize> = {
   'naffcar-chevvy': { len: 4.912, wid: 1.996, lf: 1.35, lr: 1.444, trackWidth: 1.85 },
   'naffcar-fjord': { len: 4.912, wid: 1.996, lf: 1.35, lr: 1.444, trackWidth: 1.85 },
   'naffcar-toyoter': { len: 4.912, wid: 1.996, lf: 1.35, lr: 1.444, trackWidth: 1.85 },
+  'f1t-freeari': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-maclaren': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-sowber': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-renolt': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-toyoter': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-rossa': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-bullock': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-willums': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-honder': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'f1t-indya': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 
@@ -285,4 +295,17 @@ export const realScale = (carId: string, len: number) =>
 export const F1_AERO: Record<string, Record<string, number>> = {
   'track-rwd': { downforceF: 2.24, downforceR: 3.36, brakeMaxDecel: 6.0, wheelMass: 27 },
   'f2-rwd': { downforceF: 1.44, downforceR: 2.16, brakeMaxDecel: 5.0, wheelMass: 24 },
+  // the 2008 teams' cars: 85 % of the Formula Won's downforce, brakes ~5.5 g, a 13-inch wheel's
+  // weight (EST)
+  'f1t-freeari': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-maclaren': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-sowber': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-renolt': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-toyoter': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-rossa': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-bullock': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-willums': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-honder': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+  'f1t-indya': { downforceF: 1.9, downforceR: 2.86, brakeMaxDecel: 5.5, wheelMass: 20 },
+
 };

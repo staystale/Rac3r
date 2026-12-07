@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'f1teams',
+    added: '2026-12-08',
+    name: 'F1 team cars of 2008 (pre-KERS): ten generic major teams',
+    where: 'Add ?f1teams=1 to the address; garage: SINGLE-SEATER / F1: Freeari, MacLaren, '
+      + 'BMV Sowber, Renolt, Toyoter, Toro Rossa, Red Bullock, Willums, Honder, Force Indya',
+    try: 'Race them together (the F1 class deals the whole field): ten liveries on one shape; '
+      + 'the Freeari (Ferrari) a touch quicker and the Force Indya a touch slower, about 1 % of a '
+      + 'lap between them (the 2008 constructors order); a 2.4 L V8 shriek, no KERS.',
+    wrong: 'Ten cars that all look and sound the same, a gap you can see on one lap that is '
+      + 'bigger than a few tenths, a car that is not in the 2008 order.',
+  },
+  {
     id: 'firsttap',
     added: '2026-12-07',
     name: 'The first tap does not lag; the sound returns after leaving the page',
