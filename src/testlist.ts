@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'safari',
+    added: '2026-12-08',
+    name: 'Safari (WRC stage 4): fast red-earth road across the Kenyan savannah, with water',
+    where: 'Test link + &safari=1: TRACK SELECT > RALLY, Safari Sapphire',
+    try: 'Drive the 4.4 km wide earth road past acacias and termite mounds: two shallow water '
+      + 'splashes cross it (slower, less grip). Small rocks move when hit; boulders do not.',
+    wrong: 'A boulder or tree you cannot avoid on the road, a splash you cannot see coming, '
+      + 'painted lines on the earth, a stage far under 3 or over 6 minutes.',
+  },
+  {
     id: 'looserocks',
     added: '2026-12-08',
     name: 'The little rocks move: every small scenery rock is a loose stone',

@@ -44,6 +44,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   'sweaty-lamb': 'RALLY STAGE', 'spikes-peak': 'HILL CLIMB', 'shelsley-squalls': 'HILL CLIMB',
   'prescot-free': 'HILL CLIMB', turini: 'RALLY STAGE · MONTE', 'dakar-1': 'DAKAR STAGE',
   ouninpohja: 'RALLY STAGE · FINLAND', sardinia: 'RALLY STAGE · SARDINIA',
+  safari: 'RALLY STAGE · KENYA',
   'dakar-2': 'DAKAR STAGE',
   'dakar-3': 'DAKAR STAGE',
   killder: 'RALLY STAGE · FOREST', 'slidden-hill': 'RALLYCROSS', 'grass-track': 'AUTOGRASS',

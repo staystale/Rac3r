@@ -105,6 +105,9 @@ export const FIX = {
   // ?sardinia (TODO 3c item 2): Sardinia, the Rally Italia Sardegna rough gravel stage
   // (world/levels/sardinia.ts, docs/specs/wrc-sardinia.md)
   sardinia: atLoad('sardinia'),
+  // ?safari (TODO 3c item 2): Safari, the Kenya red-earth stage (world/levels/safari.ts,
+  // docs/specs/wrc-safari.md)
+  safari: atLoad('safari'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
