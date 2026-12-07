@@ -11,11 +11,11 @@ import type { RenderWheel } from './types.ts';
 // m/s: under this (about 20 km/h) a crossing makes only the bow wave; the speed that gives the
 // full spray and the car speed past which more adds nothing
 const SLOW_MPS = 5.5, FULL_MPS = 28;
-// a wheel's droplets a second, its ripple rings a second and the bow wave's puffs a second, at
-// full speed
-const DROPS_PER_S = 110, RINGS_PER_S = 14, BOW_PER_S = 90;
-// the V's half-angle share: how much of the bow puffs' speed goes sideways against backwards
-const BOW_SIDE = 0.55, BOW_BACK = 0.8;
+// a wheel's droplets a second and its ripple rings a second, at full speed
+const DROPS_PER_S = 110, RINGS_PER_S = 14;
+// the bow wave: m of travel between pairs, how fast each drifts out (m/s at half speed), the nose
+// ahead of the front axle and the half width of the V's start, m
+const BOW_GAP_M = 0.35, BOW_OUT_MPS = 2.2, BOW_NOSE_M = 0.9, BOW_HALF_M = 1.1;
 const OIL_RGB = '34,28,40', WHITE = 255;
 
 /** Emits one puff and returns it (render/particles.ts). */
@@ -26,6 +26,15 @@ export type WaterPuff = (x: number, y: number, look: {
 
 /** The wheels' leftover emissions between frames, per car. */
 const DEBTS = new WeakMap<object, number[]>();
+
+/**
+ * How many puffs a car has thrown into liquid so far (for the tools).
+ * @param car the car
+ * @returns the count
+ */
+export function waterPuffsOf(car: object): number {
+  return DEBTS.get(car)?.[6] ?? 0;
+}
 
 /**
  * The 'r,g,b' of an 'rgba(r,g,b,a)' colour, mixed toward white.
@@ -67,7 +76,7 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
   if (speed < 1) return;
   const full = Math.min(1, speed / FULL_MPS), fast = speed >= SLOW_MPS;
   let debts = DEBTS.get(car);
-  if (!debts) { debts = [0, 0, 0, 0, 0]; DEBTS.set(car, debts); }
+  if (!debts) { debts = [0, 0, 0, 0, 0, 0, 0]; DEBTS.set(car, debts); }
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   let bow: RenderWheel | null = null;
   wheels.forEach((wheel, index) => {
@@ -85,6 +94,7 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
         lift: 0, life: 0.5, grow: 0.04, air: 0.15 }, 0, 0, 0);
       if (!puff) continue;
       puff.alpha = 2;
+      debts[6]++;
       const fling = (2.5 + Math.random() * 4.5) * (0.4 + full);
       puff.vx = outX * fling + car.vx * 0.15; puff.vy = outY * fling + car.vy * 0.15;
     }
@@ -94,14 +104,22 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
       const ring = put(wheel.x + outX * (0.4 + Math.random() * 1.6), wheel.y + outY
         * (0.4 + Math.random() * 1.6), { rgb: mixWhite(`rgb(${rgb})`, 0.35), size: 0.2,
         lift: 0, life: 0.8, grow: 0.9, air: 0.15 }, 0, 0, 0);
-      if (ring) { ring.vx = 0; ring.vy = 0; ring.ring = true; }
+      if (ring) { ring.vx = 0; ring.vy = 0; ring.ring = true; debts[6]++; }
     }
   });
-  if (bow) emitBow(put, car, bow, speed, wallDt, debts, cosH, sinH);
+  if (bow) {
+    // the V starts from the middle of the front axle
+    const axle = wheels.filter((wheel) => wheel.front), count = axle.length || 1;
+    const centre = { ...(bow as RenderWheel), x: axle.reduce((sum, wheel) => sum + wheel.x, 0)
+      / count, y: axle.reduce((sum, wheel) => sum + wheel.y, 0) / count };
+    emitBow(put, car, centre, speed, wallDt, debts, cosH, sinH);
+  }
 }
 
 /**
- * The V bow wave: puffs from the nose flung back and out, a pair a time.
+ * The V bow wave: pairs of puffs left where the nose corners passed, each drifting straight out
+ * across the car's line, so the pairs trail back as two spreading lines of white (a V). One pair
+ * each BOW_GAP_M of travel, spaced along the path so a slow frame still draws an unbroken line.
  * @param put emits a puff
  * @param car the car
  * @param car.x world x
@@ -111,7 +129,7 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
  * @param front a front wheel in the liquid (its colour)
  * @param speed the car's speed, m/s
  * @param wallDt wall-clock frame time, s
- * @param debts the car's leftovers (the fifth is the ring's; bow keeps its own in [5])
+ * @param debts the car's leftovers (the sixth is the bow's, in metres travelled)
  * @param cosH cos of the heading
  * @param sinH sin of the heading
  */
@@ -120,17 +138,20 @@ function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: nu
   sinH: number): void {
   const rgb = liquidOf(front);
   if (!rgb) return;
-  debts[5] = (debts[5] || 0) + BOW_PER_S * Math.min(1, speed / FULL_MPS) * wallDt;
-  while (debts[5] >= 1) {
-    debts[5]--;
+  const share = Math.min(1, speed / FULL_MPS), out = BOW_OUT_MPS * (0.5 + share);
+  debts[5] = (debts[5] || 0) + speed * wallDt;
+  for (let behind = 0; debts[5] >= BOW_GAP_M; behind += BOW_GAP_M) {
+    debts[5] -= BOW_GAP_M;
     for (const side of [-1, 1]) {
-      const puff = put(front.x, front.y, { rgb: mixWhite(`rgb(${rgb})`, 0.75), size: 0.2,
-        lift: 0, life: 0.7, grow: 0.3, air: 0.15 }, 0, 0, 0);
+      // the nose's corner now, then back along the path by how long ago it was passed
+      const noseX = front.x + cosH * BOW_NOSE_M - cosH * behind - sinH * side * BOW_HALF_M;
+      const noseY = front.y + sinH * BOW_NOSE_M - sinH * behind + cosH * side * BOW_HALF_M;
+      const puff = put(noseX, noseY, { rgb: mixWhite(`rgb(${rgb})`, 0.8), size: 0.14,
+        lift: 0, life: 0.9, grow: 0.12, air: 0.15 }, 0, 0, 0);
       if (!puff) continue;
       puff.alpha = 2;
-      const along = -BOW_BACK * speed * 0.45, across = side * BOW_SIDE * speed * 0.3;
-      puff.vx = cosH * along - sinH * across + car.vx * 0.5;
-      puff.vy = sinH * along + cosH * across + car.vy * 0.5;
+      debts[6]++;
+      puff.vx = -sinH * side * out; puff.vy = cosH * side * out;
     }
   }
 }
