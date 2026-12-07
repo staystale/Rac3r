@@ -15,10 +15,11 @@ import { createSubtrack, ghostSegment } from '../subtrack.ts';
 import { onTrack, querySubtrack } from '../tyrewall.ts';
 import { SURFACES } from '../surfaces.ts';
 import { solidsFromProps } from '../barriers.ts';
-import { hillClimbOf, hillRoadsideOf } from '../../highway/hillground.ts';
+import { hillClimbOf } from '../../highway/hillground.ts';
 import { REACH } from '../../highway/gorge.ts';
 import { TURINI_ROAD, TURINI_RISE } from './venues/turini.ts';
 import { fitClimbRoad } from './climbcurves.ts';
+import { flattenHairpinRise } from './hairpinrise.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { looseStones, spikeDropPosts, spikeRocks, spikeStones } from './spikesdress.ts';
 import { turiniCrowds, turiniCut, turiniFirs, turiniVillage } from './turinidress.ts';
@@ -29,8 +30,6 @@ import type { Cone, Level, Prop, Subtrack } from '../types.ts';
 const TURINI_ROAD_M = 7, TURINI_RUNUP_M = 60, TURINI_STOP_M = 60, TURINI_MARGIN_M = 150;
 // m the hillside is laid ahead of the furthest road distance asked about (Spikes Peak's)
 const TURINI_LAY_AHEAD_M = 300;
-// m: no drop where another part of the road comes this near (Spikes Peak's)
-const TURINI_DROP_CLEAR_M = 60;
 // the hour a Turini run starts at: night
 const TURINI_HOUR = 20.5;
 /** The stage's name (a parody; the owner's register decides). */
@@ -65,7 +64,9 @@ function awayFromProps(cones: Cone[], props: Prop[], sub: Subtrack): Cone[] {
  * @returns the level
  */
 export function buildTurini(): Level {
-  const { road, rises } = fitClimbRoad(TURINI_ROAD, TURINI_RISE);
+  const fitted = fitClimbRoad(TURINI_ROAD, TURINI_RISE), road = fitted.road;
+  // (no climb inside a hairpin: its two legs meet at one height - hairpinrise.ts)
+  const rises = flattenHairpinRise(road, fitted.rises);
   const count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], TURINI_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)
@@ -87,13 +88,13 @@ export function buildTurini(): Level {
   const rise = riseAlong(courseDists, stopEnd, rises);
   const hillRoad = hillRoadOf(sub, stopEnd);
   const hill = hillClimbOf(hillRoad, rise, TURINI_LAY_AHEAD_M);
-  const drop = hillRoadsideOf(hillRoad, TURINI_DROP_CLEAR_M);
-  const dropAt = (dist: number, offset: number) => drop(dist > stopEnd ? dist - sub.totalDist
-    : dist, offset, sub.width / 2);
+  // (no drops beside the road: the Spikes Peak drop on a bend's outside held the demo car that ran
+  // wide - a cliff it could not climb back out of; the owner's rule is nothing unavoidable)
+  const dropAt = () => 0;
   // (the two-way road's centre line, as the highway's twisty road: render/road.ts)
   sub.laneDash = [0];
   const stones = spikeStones(sub, stopEnd);
-  const marks = spikeDropPosts(sub, finish, dropAt);
+  const marks = spikeDropPosts(sub, finish, dropAt, true);
   const cut = turiniCut(sub, finish), houses = turiniVillage(sub);
   const trees = turiniFirs(sub, stopEnd, [...cut, ...houses]);
   const gantry = (dist: number) => {
@@ -119,8 +120,8 @@ export function buildTurini(): Level {
     climb: (dist: number, x: number, y: number, outM: number) => hill(dist > stopEnd
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
-    cones: awayFromProps([...spikeRocks(sub, finish), ...marks.posts, ...looseStones(stones, sub)],
-      props, sub),
+    cones: awayFromProps([...spikeRocks(sub, finish, true), ...marks.posts,
+      ...looseStones(stones, sub, true)], props, sub),
     props,
     barriers: [], solids: solidsFromProps(props), lanes: [],
     stage: { finish }, roadRiseAt, roadside: dropAt,

@@ -26,7 +26,8 @@ try {
         const game = window.__game, car = game.car;
         return { state: game.stage.state, t: game.stage.t, last: game.stage.last, pen: game.stage.pen,
           v: Math.hypot(car.vx, car.vy) * 3.6, hits: car.dmgHits, bill: Math.round(car.dmgBill || 0),
-          x: Math.round(car.x), y: Math.round(car.y),
+          x: Math.round(car.x), y: Math.round(car.y), prog: Math.round(car._prog || 0),
+          outM: game.level.roadRiseAt ? +(game.level.roadRiseAt(car.x, car.y) || { outM: 0 }).outM.toFixed(1) : 0,
           ai: game.ai.map((entry) => Math.round(entry.car._prog || 0)) };
       }, CHUNK);
       still = sample.v < 3 && sample.state === 'running' ? still + CHUNK / 60 : 0;
@@ -58,7 +59,7 @@ try {
         })));
       }
       prevHits = sample.hits;
-      if (process.env.TRACE && Math.round(sample.t * 60) % 300 < CHUNK) console.log('t', Math.round(sample.t), 'v', Math.round(sample.v), 'x', sample.x, 'y', sample.y, 'hits', sample.hits);
+      if (process.env.TRACE && Math.round(sample.t * 60) % Number(process.env.TRACE_EVERY || 300) < CHUNK) console.log('t', Math.round(sample.t), 'prog', sample.prog, 'v', Math.round(sample.v), 'x', sample.x, 'y', sample.y, 'hits', sample.hits, 'outM', sample.outM, 'xy', sample.x, sample.y);
       log.push(sample); last = sample;
       if (sample.last != null) done = true;
     }

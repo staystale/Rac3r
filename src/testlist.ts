@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'stoneclear',
+    added: '2026-12-07',
+    name: 'Fair hairpins: stones, posts, tape and ground (?stoneclear: Spikes Peak and the stages)',
+    where: 'Test link + &stoneclear=1: Spikes Peak and the rally stages (new stages always)',
+    try: 'Drive Spikes Peak and the hairpins of other stages: no boulder-size loose stone within '
+      + '1.2 m of the road edge, drop posts 1.6 m out and none through a tight bend, and no tape '
+      + 'on bends tighter than 12 m radius, and no climb inside a hairpin (the two legs meet at '
+      + 'one height: a 10-20 m cliff across the apex stopped the demo driver at Spikes Peak and '
+      + 'Turini).',
+    wrong: 'A heavy stone or a cluster of posts or tape a car stops dead in on a hairpin; a '
+      + 'corner that looks bare because its tape is gone.',
+  },
+  {
     id: 'sardinia',
     added: '2026-12-07',
     name: 'Sardinia (WRC stage 3): narrow rough rocky gravel through scrub',
