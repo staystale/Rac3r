@@ -8,6 +8,7 @@
 // MODE an event may start at an hour of its own (the setup's TIME slider) and runs from there.
 
 import { setSky } from './daylight.ts';
+import { FIX } from '../core/fixes.ts';
 
 // game seconds per real second: 1 game day = 1 real hour
 export const GAME_PER_REAL = 24;
@@ -29,6 +30,78 @@ const NIGHT_RGB = [4, 8, 22];
 // real seconds between saves while racing, and between updates of the sky
 const SAVE_EVERY_S = 10, SKY_EVERY_S = 0.25;
 const STORE_KEY = 'carsim.clock.v1';
+
+// LOCAL SEASON (?localseason, owner 12-07): the game clock stays the UK's; each level has a
+// CLIMATE from where it is, and the season it shows (trees, weather odds, air, the sun's day
+// length) is derived from the UK date and the climate: ONE table (CLIMATE_OF) and these functions.
+export type Climate = 'north' | 'south' | 'tropical' | 'desert' | 'warm' | 'alpine';
+// the climate of a level by its id or its venue (everything not listed: north, the UK's own)
+const CLIMATE_OF: Record<string, Climate> = {
+  bathurst: 'south',
+  safari: 'tropical',
+  yasmarina: 'desert', 'dakar-1': 'desert', 'dakar-2': 'desert', 'dakar-3': 'desert',
+  lalively: 'warm', xgayms: 'warm', 'sst-lalively': 'warm', sstlalively: 'warm', dieatona: 'warm',
+  sardinia: 'warm', moanaco: 'warm', nitrousnook: 'warm', 'sst-nitrousnook': 'warm',
+  sstnitrous: 'warm',
+  turini: 'alpine', 'spikes-peak': 'alpine',
+};
+// a generated stage's theme and a highway's scenery
+const CLIMATE_OF_THEME: Record<string, Climate> = { desert: 'desert', alpine: 'alpine' };
+const CLIMATE_OF_SCENERY: Record<string, Climate> = { canyon: 'desert' };
+// the daylight swing, hours either side of 12 (the UK's 4.25: ~52 N), by climate; the south's year
+// is the north's turned over
+const DAYLIGHT_SWING: Record<Climate, number> = {
+  north: DAYLIGHT_SWING_H, south: 2.6, tropical: 0.35, desert: 1.8, warm: 2.6, alpine: 3,
+};
+let levelClimateNow: Climate = 'north';
+
+/**
+ * The climate of a level (north without ?localseason).
+ * @param level the level
+ * @returns the climate
+ */
+export function climateOf(level: { id: string; venue?: string; scenery?: string;
+  gen?: { theme: string } }): Climate {
+  if (!FIX.localseason) return 'north';
+  return CLIMATE_OF[level.id] ?? CLIMATE_OF[level.venue ?? '']
+    ?? CLIMATE_OF_THEME[level.gen?.theme ?? '']
+    ?? CLIMATE_OF_SCENERY[level.scenery ?? ''] ?? 'north';
+}
+
+/**
+ * Sets the running level's climate (a restart); the sun and the trees read it.
+ * @param climate the climate
+ */
+export function setLevelClimate(climate: Climate): void {
+  levelClimateNow = FIX.localseason ? climate : 'north';
+}
+
+/** The running level's climate. */
+export function levelClimate(): Climate { return levelClimateNow; }
+
+/**
+ * The local season for the weather's temperature: the UK's, or in the south turned over.
+ * @param ukSeason the UK clock's season 0 winter .. 3 autumn
+ * @param climate the climate (the running level's)
+ * @returns 0 winter .. 3 autumn
+ */
+export function localSeason(ukSeason: number, climate: Climate = levelClimateNow): number {
+  return climate === 'south' ? (ukSeason + 2) % 4 : ukSeason;
+}
+
+/**
+ * The season the trees show: never bare where it is warm; the tropics' wet seasons fresh green.
+ * @param ukSeason the UK clock's season 0 winter .. 3 autumn
+ * @returns 0 winter (bare) .. 3 autumn
+ */
+export function treeSeason(ukSeason: number): number {
+  switch (levelClimateNow) {
+    case 'south': return (ukSeason + 2) % 4;
+    case 'tropical': return ukSeason === 1 || ukSeason === 3 ? 1 : 2;
+    case 'desert': case 'warm': return 2;
+    default: return ukSeason;
+  }
+}
 
 /** The clock: game seconds since the first day of the year (global), and this event's own. */
 export const CLOCK = { globalS: 0, eventS: 0, isOn: false, sinceSaveS: 0, sinceSkyS: 0 };
@@ -135,7 +208,10 @@ export function calendarAt(timeS: number) {
  * @returns sunrise and sunset, hours
  */
 export function sunTimes(yearFraction: number) {
-  const daylight = 12 - DAYLIGHT_SWING_H * Math.cos(2 * Math.PI * (yearFraction - 0.125));
+  // the south's year is turned over (midwinter at 0.625); the tropics barely swing
+  const turn = levelClimateNow === 'south' ? 0.5 : 0;
+  const daylight = 12 - DAYLIGHT_SWING[levelClimateNow]
+    * Math.cos(2 * Math.PI * (yearFraction - 0.125 - turn));
   return { sunrise: 12 - daylight / 2, sunset: 12 + daylight / 2 };
 }
 

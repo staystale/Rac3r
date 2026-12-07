@@ -14,7 +14,8 @@
 // a restart replays it). Rain soaks the track over about a minute (heavy) to a few (light); a dry
 // spell dries it by the track temperature (minutes in summer, a long time in winter).
 
-import { sunShareNow } from "./clock.ts";
+import { levelClimate, localSeason, sunShareNow } from "./clock.ts";
+import type { Climate } from "./clock.ts";
 import { lcg } from "../core/random.ts";
 
 /** the steps wetness is read in: 0 = dry .. WET_BANDS = soaked */
@@ -65,6 +66,32 @@ const SEASONS: { chance: Record<WeatherKind, number>; airC: [number, number] }[]
     airC: [8, 15] },
 ];
 
+// LOCAL CLIMATES (?localseason, owner 12-07): the weather odds and air range of the places that
+// are not the UK, by the UK clock's season (0 winter .. 3 autumn); the south uses the UK rows
+// turned over by six months (clock.ts localSeason). The tropics: wet seasons in the UK's spring
+// and autumn (Mar-May, Oct-Nov), dry otherwise, never snow; the desert: dry and hot, rare rain;
+// warm (Mediterranean,
+// California, Florida): mild wet winters, hot dry summers; alpine: the north's, colder, with snow
+// (a June day at Pikes Peak: mostly dry and mild, snow rare at the top).
+type Row = { chance: Record<WeatherKind, number>; airC: [number, number] };
+const row = (dry: number, rain: number, heavy: number, snow: number, hot: number, superhot: number,
+  airC: [number, number]): Row => ({ chance: { dry, rain, heavy, snow, hot, superhot }, airC });
+const CLIMATE_ROWS: Partial<Record<Climate, Row[]>> = {
+  tropical: [row(0.62, 0.12, 0.03, 0, 0.18, 0.05, [22, 30]),
+    row(0.30, 0.30, 0.22, 0, 0.15, 0.03, [20, 28]),
+    row(0.62, 0.10, 0.03, 0, 0.20, 0.05, [18, 27]), row(0.30, 0.30, 0.22, 0, 0.15, 0.03, [20, 28])],
+  desert: [row(0.72, 0.06, 0.02, 0, 0.20, 0, [8, 22]),
+    row(0.55, 0.03, 0.01, 0, 0.31, 0.10, [16, 32]),
+    row(0.30, 0.02, 0, 0, 0.40, 0.28, [28, 42]), row(0.55, 0.03, 0, 0, 0.30, 0.12, [18, 34])],
+  warm: [row(0.55, 0.27, 0.08, 0, 0.10, 0, [6, 16]), row(0.55, 0.20, 0.05, 0, 0.20, 0, [12, 22]),
+    row(0.50, 0.05, 0.02, 0, 0.30, 0.13, [22, 32]), row(0.52, 0.22, 0.08, 0, 0.18, 0, [12, 24])],
+  alpine: [row(0.28, 0.08, 0.04, 0.60, 0, 0, [-10, 2]), row(0.40, 0.22, 0.08, 0.30, 0, 0, [-3, 9]),
+    row(0.76, 0.16, 0.06, 0.02, 0, 0, [5, 18]), row(0.42, 0.20, 0.08, 0.30, 0, 0, [-2, 9])],
+};
+// where the low winter sun cools the track: the places with a real winter
+const hasWinter = (climate: Climate) =>
+  climate === 'north' || climate === 'south' || climate === 'alpine';
+
 // Each kind: how hard it rains / snows, what it does to the air (C), and what the sun adds to the
 // track surface (C; a sunny summer track runs 10-20 C above the air, a wet one near it).
 const KINDS: Record<WeatherKind, { rain: number; snow: number; airC: number; sunC: number }> = {
@@ -107,8 +134,11 @@ const SNOWY_SNOW_K = 4, SNOWY_AIR_C = -5;
  * @param isSnowy true at a snowy level
  * @returns the chances (summing to 1) and the air range, C
  */
-function seasonOdds(season: number, isSnowy: boolean) {
-  const chance = SEASONS[season].chance, airC = airRange(season);
+function seasonOdds(season: number, isSnowy: boolean, climate: Climate = levelClimate()) {
+  // a local climate's own row (?localseason); the south uses the UK's, turned over; north = the UK
+  const rows = CLIMATE_ROWS[climate], local = localSeason(season, climate);
+  const chance = rows ? rows[season].chance : SEASONS[local].chance;
+  const airC = rows ? rows[season].airC : airRange(local);
   if (!isSnowy) return { chance, airC };
   const biased = { ...chance, snow: chance.snow * SNOWY_SNOW_K };
   const total = Object.values(biased).reduce((sum, share) => sum + share, 0);
@@ -260,7 +290,7 @@ function aimAt(kind: WeatherKind): void {
   // snow needs freezing air; a hot day is hot whatever the season (chosen in winter too)
   RUN.airAimC = kind === 'snow' ? Math.min(0, RUN.baseAirC + spec.airC)
     : Math.max(HOT_AIR_MIN_C[kind] ?? -50, RUN.baseAirC + spec.airC);
-  const lowSun = WEATHER.season === 0 && !HOT_AIR_MIN_C[kind];
+  const lowSun = WEATHER.season === 0 && hasWinter(levelClimate()) && !HOT_AIR_MIN_C[kind];
   RUN.sunTrackC = spec.sunC * (lowSun ? WINTER_SUN : 1);
   aimTemps();
 }
@@ -291,7 +321,7 @@ export function startWeather(plan: WeatherPlan | null): void {
   // same first weather)
   RUN.random = lcg(Math.imul(plan.seed, 2654435761) >>> 0);
   RUN.random();
-  WEATHER.season = plan.season;
+  WEATHER.season = localSeason(plan.season);
   const [lowC, highC] = seasonOdds(plan.season, !!plan.snowy).airC;
   RUN.baseAirC = lowC + (highC - lowC) * RUN.random();
   aimAt(fixedKind(plan.mode) || dealKind(plan.season));
@@ -373,17 +403,32 @@ export function stepWeather(dt: number): { text: string; good: boolean } | null 
 }
 
 /**
+ * What a UK season is called where the level is (the setup's forecast line).
+ * @param climate the level's climate (not north)
+ * @param season the UK clock's season 0 winter .. 3 autumn
+ * @returns the name
+ */
+function localSeasonName(climate: Climate, season: number): string {
+  if (climate === 'tropical') return season === 1 || season === 3 ? 'WET SEASON' : 'DRY SEASON';
+  if (climate === 'desert') return ['COOL', 'WARM', 'HOT', 'WARM'][season] + ' SEASON';
+  if (climate === 'south') return SEASON_NAMES[(season + 2) % 4];
+  return SEASON_NAMES[season];
+}
+
+/**
  * A one-line forecast of a season, for the event setup.
  * @param season 0 winter .. 3 autumn
  * @param isSnowy true at a snowy level (its theme biases the odds)
  * @returns the line
  */
-export function seasonForecast(season: number, isSnowy = false): string {
-  const { chance, airC } = seasonOdds(season, isSnowy);
+export function seasonForecast(season: number, isSnowy = false, climate: Climate = levelClimate()):
+  string {
+  const { chance, airC } = seasonOdds(season, isSnowy, climate);
   const pct = (kinds: WeatherKind[]) =>
     Math.round(100 * kinds.reduce((sum, kind) => sum + chance[kind], 0));
   const parts = [`DRY ${pct(['dry'])}%`, `RAIN ${pct(['rain', 'heavy'])}%`];
   if (chance.snow) parts.push(`SNOW ${pct(['snow'])}%`);
   if (chance.hot || chance.superhot) parts.push(`HOT ${pct(['hot', 'superhot'])}%`);
-  return parts.join(' · ') + ` · ${airC[0]}-${airC[1]} °C`;
+  const head = climate === 'north' ? '' : localSeasonName(climate, season) + ' · ';
+  return head + parts.join(' · ') + ` · ${airC[0]}-${airC[1]} °C`;
 }
