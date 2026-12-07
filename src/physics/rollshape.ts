@@ -134,6 +134,16 @@ const SHAPES: Record<string, RollShape> = {
   'minnie-countryman': { round: 0.45, side: 0.6 },
   'kamass-4326': { round: 0.2, side: 0.9 },
   'mershady-unimug': { round: 0.2, side: 0.9 },
+  'ordi-kwattro': { round: 0.45, side: 0.55 },
+  'emgee-metro': { round: 0.55, side: 0.5 },
+  'fjord-rs200': { round: 0.6, side: 0.4 },
+  'bmv-em3e30': { round: 0.5, side: 0.5 },
+  'alpha-155ts': { round: 0.5, side: 0.5 },
+  'honder-accord': { round: 0.5, side: 0.5 },
+  'nissun-primerah': { round: 0.5, side: 0.5 },
+  'vaxhaul-vectrah': { round: 0.5, side: 0.5 },
+  'renolt-lagoona': { round: 0.5, side: 0.5 },
+  'citrone-xsarah': { round: 0.55, side: 0.5 },
   'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
 };
 

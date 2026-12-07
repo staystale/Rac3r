@@ -190,7 +190,28 @@ const ROAD_ROWS: Record<string, CarStat> = {
   "kamass-4326": { "topKph": 90, "zeroTo100": null, "brake100": 56.3,
     "gripG": 0.77, "massKg": 8300, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
   "mershady-unimug": { "topKph": 91, "zeroTo100": null, "brake100": 55.6,
-    "gripG": 0.82, "massKg": 5000, "drive": "4WD", "aids": { "abs": false, "tcs": false } }
+    "gripG": 0.82, "massKg": 5000, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  // CAR BATCH 9 (newcars10.ts; measured alone: tools/carstats.mjs <id> with its switch on)
+  "ordi-kwattro": { "topKph": 227, "zeroTo100": 7.3, "brake100": 45,
+    "gripG": 1, "massKg": 1290, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "emgee-metro": { "topKph": 181, "zeroTo100": 10.8, "brake100": 47.5,
+    "gripG": 0.98, "massKg": 840, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "fjord-rs200": { "topKph": 239, "zeroTo100": 6.2, "brake100": 39.4,
+    "gripG": 1.15, "massKg": 1180, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "bmv-em3e30": { "topKph": 238, "zeroTo100": 6.7, "brake100": 42.1,
+    "gripG": 1.08, "massKg": 1200, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "alpha-155ts": { "topKph": 215, "zeroTo100": 9.1, "brake100": 44.7,
+    "gripG": 1, "massKg": 1300, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "honder-accord": { "topKph": 204, "zeroTo100": 9.6, "brake100": 43.6,
+    "gripG": 0.98, "massKg": 1400, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "nissun-primerah": { "topKph": 216, "zeroTo100": 8.9, "brake100": 46.3,
+    "gripG": 0.99, "massKg": 1249, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "vaxhaul-vectrah": { "topKph": 202, "zeroTo100": 9.8, "brake100": 46.4,
+    "gripG": 0.97, "massKg": 1345, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "renolt-lagoona": { "topKph": 208, "zeroTo100": 9.4, "brake100": 47.1,
+    "gripG": 0.97, "massKg": 1280, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "citrone-xsarah": { "topKph": 222, "zeroTo100": 7.8, "brake100": 42.1,
+    "gripG": 1.03, "massKg": 1165, "drive": "FWD", "aids": { "abs": true, "tcs": false } }
 };
 
 /** The batches' numbers (the road versions' over their rally rows). */

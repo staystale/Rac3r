@@ -143,6 +143,16 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'minnie-countryman': null,
   'kamass-4326': null,
   'mershady-unimug': null,
+  'ordi-kwattro': null,
+  'emgee-metro': null,
+  'fjord-rs200': null,
+  'bmv-em3e30': null,
+  'alpha-155ts': null,
+  'honder-accord': null,
+  'nissun-primerah': null,
+  'vaxhaul-vectrah': null,
+  'renolt-lagoona': null,
+  'citrone-xsarah': null,
   'honder-ess2000': null, 'smurt-roadstar': null,
 };
 

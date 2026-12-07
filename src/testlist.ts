@@ -13,6 +13,116 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'kwattro',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Ordi Kwattro 2.1 Turbo (Audi Quattro)',
+    where: 'Test link + &kwattro=1: pick it in the garage '
+      + '(ROAD / Sports over 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'metro',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Em-Gee Metrow Turbo (MG Metro Turbo)',
+    where: 'Test link + &metro=1: pick it in the garage '
+      + '(ROAD / Hatch 1.3-1.4 L Sport); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'rs200',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Fjord Arr-Ess 200 (Ford RS200, road car)',
+    where: 'Test link + &rs200=1: pick it in the garage '
+      + '(ROAD / Sports over 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'em3e30',
+    added: '2026-12-07',
+    name: 'Car batch 9: the BMV Em3 E30 (BMW M3 E30)',
+    where: 'Test link + &em3e30=1: pick it in the garage '
+      + '(ROAD / Saloon over 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'alfa155',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Alpha Romero 155 Twin Spark (Alfa Romeo 155)',
+    where: 'Test link + &alfa155=1: pick it in the garage '
+      + '(ROAD / Saloon 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'accord',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Honder Accorde 2.0i (Honda Accord 6th gen)',
+    where: 'Test link + &accord=1: pick it in the garage '
+      + '(ROAD / Saloon 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'primerah',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Nissun Primerah 2.0 GT (Nissan Primera P10)',
+    where: 'Test link + &primerah=1: pick it in the garage '
+      + '(ROAD / Saloon 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'vectrah',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Vaxhaul Vectrah 2.0 (Vauxhall Vectra B)',
+    where: 'Test link + &vectrah=1: pick it in the garage '
+      + '(ROAD / Saloon 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'lagoona',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Renolt Lagoona 2.0 16V (Renault Laguna I)',
+    where: 'Test link + &lagoona=1: pick it in the garage '
+      + '(ROAD / Hatch 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'xsarah',
+    added: '2026-12-07',
+    name: 'Car batch 9: the Citrone Xsarah VTS (Citroen Xsara VTS)',
+    where: 'Test link + &xsarah=1: pick it in the garage '
+      + '(ROAD / Hatch 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
     id: 'dakar',
     added: '2026-12-06',
     name: 'Paris-Dakar stages: open desert, checkpoint gates, a map and a compass',

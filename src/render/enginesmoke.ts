@@ -164,6 +164,16 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   countryman: { pipes: [[-0.5, 0.3]] },
   kamass: { pipes: [[0.08, 0.42]], up: true },
   unimug: { pipes: [[0.08, 0.42]], up: true },
+  kwattro: { pipes: [[-0.5, 0.3]] },
+  metro: { pipes: [[-0.5, 0.3]] },
+  rs200: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
+  em3e30: { pipes: [[-0.5, 0.3]] },
+  alfa155: { pipes: [[-0.5, 0.3]] },
+  accord: { pipes: [[-0.5, 0.3]] },
+  primerah: { pipes: [[-0.5, 0.3]] },
+  vectrah: { pipes: [[-0.5, 0.3]] },
+  lagoona: { pipes: [[-0.5, 0.3]] },
+  xsarah: { pipes: [[-0.5, 0.3]] },
   ess2000: { pipes: [[-0.5, 0.3]] }, roadstar: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;

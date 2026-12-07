@@ -121,6 +121,12 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Mi16 (the Pugoat 405 Mi16), ZX = Zee-Ex (the Citrone Zee-Ex 16V), Mini Countryman = Minnie Countryman
   (the Minnie Countryman Cooped S ALL4), KamAZ = Kamass (the Kamass 4326), Unimog = Unimug, Mercedes =
   Mershady (the Mershady Unimug U1300 L).
+  BATCH 9 (12-07), PROPOSED, owner to approve: Quattro = Kwattro (as the Ordi Sport Kwattro S1: the
+  Ordi Kwattro 2.1 Turbo), MG Metro = Em-Gee Metrow (the Em-Gee Metrow Turbo), RS200 = Arr-Ess 200 (the
+  Fjord Arr-Ess 200), BMW M3 E30 = BMV Em3 E30 (the E46 is the BMV Em3), Alfa Romeo = Alpha Romero
+  (the Alpha Romero 155 Twin Spark), Honda Accord = Honder Accorde (the Honder Accorde 2.0i), Primera
+  = Primerah (the Nissun Primerah 2.0 GT), Vectra = Vectrah (the Vaxhaul Vectrah 2.0), Laguna =
+  Lagoona (the Renolt Lagoona 2.0 16V), Xsara = Xsarah (the Citrone Xsarah VTS).
   IN THE ROSTER, RECORDED AS THEY ARE (no renames): Citroen = Citrone (the Citrone Saxo VTR, the
   Citrone Saxo Max), Tesla = Teslur (the Teslur Model Why), Seat = Seat (the Seat Ibeefa), Range
   Rover = Strange Rover, AEC Routemaster = AEC Routemonster, Scania = Scanyah (the Scanyah R-Series,

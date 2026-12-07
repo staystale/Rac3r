@@ -104,4 +104,16 @@ export const FIX = {
   countryman: atLoad('countryman'),
   kamass: atLoad('kamass'),
   unimug: atLoad('unimug'),
+  // CAR BATCH 9 (owner 12-07: the road base cars of the touring, rally, RX and Group B cars;
+  // newcars10.ts, render/newcarlooks10.ts), each its own switch
+  kwattro: atLoad('kwattro'),
+  metro: atLoad('metro'),
+  rs200: atLoad('rs200'),
+  em3e30: atLoad('em3e30'),
+  alfa155: atLoad('alfa155'),
+  accord: atLoad('accord'),
+  primerah: atLoad('primerah'),
+  vectrah: atLoad('vectrah'),
+  lagoona: atLoad('lagoona'),
+  xsarah: atLoad('xsarah'),
 };

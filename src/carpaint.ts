@@ -121,6 +121,16 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'minnie-countryman': { third: '#e8e8ea' },
   'kamass-4326': { third: '#7f8a55' },
   'mershady-unimug': { third: '#7f8a55' },
+  'ordi-kwattro': { third: '#16181d' },
+  'emgee-metro': { third: '#c9ccd4' },
+  'fjord-rs200': { third: '#1f4e8c' },
+  'bmv-em3e30': { third: '#16181d' },
+  'alpha-155ts': { third: '#16181d' },
+  'honder-accord': { third: '#16181d' },
+  'nissun-primerah': { third: '#16181d' },
+  'vaxhaul-vectrah': { third: '#16181d' },
+  'renolt-lagoona': { third: '#16181d' },
+  'citrone-xsarah': { third: '#16181d' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -277,5 +287,15 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'minnie-countryman': { wF: 0.205, wR: 0.205, dia: 0.657, rim: 0.432 },   // 205/55 R17
   'kamass-4326': { wF: 0.425, wR: 0.425, dia: 1.256, rim: 0.533 },   // 425/85 R21
   'mershady-unimug': { wF: 0.318, wR: 0.318, dia: 1.112, rim: 0.508 },   // EST 12.5 R20
+  'ordi-kwattro': { wF: 0.205, wR: 0.205, dia: 0.627, rim: 0.381 },   // 205/60 R15
+  'emgee-metro': { wF: 0.165, wR: 0.165, dia: 0.528, rim: 0.33 },   // 165/60 R13
+  'fjord-rs200': { wF: 0.225, wR: 0.225, dia: 0.631, rim: 0.406 },   // 225/50 R16
+  'bmv-em3e30': { wF: 0.205, wR: 0.205, dia: 0.6065, rim: 0.381 },   // 205/55 R15
+  'alpha-155ts': { wF: 0.205, wR: 0.205, dia: 0.586, rim: 0.381 },   // 205/50 R15
+  'honder-accord': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
+  'nissun-primerah': { wF: 0.195, wR: 0.195, dia: 0.59, rim: 0.356 },   // 195/60 R14
+  'vaxhaul-vectrah': { wF: 0.195, wR: 0.195, dia: 0.6345, rim: 0.381 },   // 195/65 R15
+  'renolt-lagoona': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
+  'citrone-xsarah': { wF: 0.195, wR: 0.195, dia: 0.5955, rim: 0.381 },   // 195/55 R15
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };
