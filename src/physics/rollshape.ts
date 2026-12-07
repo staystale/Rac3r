@@ -39,6 +39,9 @@ const SHAPES: Record<string, RollShape> = {
   'transfit-lwb': { round: 0.15, side: 0.9 },   // the long one: the same tall box
   'transfit-custom': { round: 0.2, side: 0.9 },   // Transit Custom: a smaller, rounder box
   'transfit-swb': { round: 0.15, side: 0.9 },   // the Mk7 short one: a tall box too
+  'vee-dub-transporta': { round: 0.15, side: 0.9 }, 'citrone-berlingoh': { round: 0.15, side: 0.9 },
+  'vaxhaul-vivarro': { round: 0.15, side: 0.9 }, 'fjord-connectt': { round: 0.15, side: 0.9 },
+  'gravedigga-monsta': { round: 0.3, side: 0.6 },
   'stadyum-sst1': { round: 0.3, side: 0.5 }, 'stadyum-sst2': { round: 0.3, side: 0.5 },
   'effing-tt': { round: 0.25, side: 0.5 },   // trophy truck: tall, a cage, wheels out wide
   'bmv-e36peak': { round: 0.5, side: 0.5 },   // E36 Peak: a low coupe, flares and a big wing

@@ -213,6 +213,17 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 1.07, "massKg": 1315, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
   "stadyum-sst2": { "topKph": 202, "zeroTo100": 6.3, "brake100": 41.2,
     "gripG": 1.14, "massKg": 1200, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs, TRANSPORTA=1 BERLINGOH=1 VIVARRO=1 CONNECTT=1 MONSTA=1)
+  "vee-dub-transporta": { "topKph": 164, "zeroTo100": 13.1, "brake100": 51.7,
+    "gripG": 0.81, "massKg": 1850, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "citrone-berlingoh": { "topKph": 158, "zeroTo100": 13.1, "brake100": 52.3,
+    "gripG": 0.83, "massKg": 1230, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "vaxhaul-vivarro": { "topKph": 155, "zeroTo100": 15.1, "brake100": 51.5,
+    "gripG": 0.82, "massKg": 1800, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "fjord-connectt": { "topKph": 153, "zeroTo100": 14.6, "brake100": 51.7,
+    "gripG": 0.82, "massKg": 1330, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  "gravedigga-monsta": { "topKph": 124, "zeroTo100": 4.1, "brake100": 48,
+    "gripG": 0.92, "massKg": 4536, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
   "citrone-xsarah": { "topKph": 222, "zeroTo100": 7.8, "brake100": 42.1,
     "gripG": 1.03, "massKg": 1165, "drive": "FWD", "aids": { "abs": true, "tcs": false } }
 };

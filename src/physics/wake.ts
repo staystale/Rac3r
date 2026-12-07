@@ -40,6 +40,8 @@ const SIDE_AIR: Record<string, number> = {
   tractor: 0.3, 'grass-special': 0.2, 'track-rwd': 0.15, 'f2-rwd': 0.15,
   'porch-gt3r': 0.5, 'bmv-m4gt3': 0.55, 'seven-420r': 0.3, 'transfit-van': 1,
   'transfit-lwb': 1, 'transfit-swb': 1, 'transfit-custom': 1,
+  'vee-dub-transporta': 1, 'citrone-berlingoh': 0.9, 'vaxhaul-vivarro': 1, 'fjord-connectt': 0.9,
+  'gravedigga-monsta': 1,
   'stadyum-sst1': 0.7, 'stadyum-sst2': 0.65,
   'effing-tt': 0.85, 'civvic-btcc': 0.55, 'toyoter-corolla': 0.55,
   'bmv-e36peak': 0.6, 'skool-bus': 1, 'scanyah-r450': 1, 'defunder-110': 0.95,

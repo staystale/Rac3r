@@ -117,6 +117,10 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
   (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
   Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
+  BATCH 8 PART A (12-08), PROPOSED, owner to approve: VW Transporter = Volkswagon Transporta (the
+  Volkswagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
+  Vauxhall Vivaro = Vivarro (the Vaxhaul Vivarro 2.0 CDTi), Transit Connect = Connectt (the Fjord
+  Transfit Connectt 1.8 TDCi), Grave Digger = Gravedigga (the Gravedigga Monsta Truck).
   STADIUM SUPER TRUCKS (12-07), PROPOSED, owner to approve: Stadium Super Truck = Stadyum Supa Truck
   (the Stadyum Supa Truck SST-1, the series spec; the SST-2 Lite, the lighter build).
   BATCH 9 (12-07), PROPOSED, owner to approve: Quattro = Kwattro (as the Ordi Sport Kwattro S1: the

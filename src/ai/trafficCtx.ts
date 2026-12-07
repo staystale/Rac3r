@@ -9,6 +9,7 @@ import { BATCH6_TRAFFIC, batch6Share } from '../newcars7.ts';
 import { BATCH6B_TRAFFIC, batch6bShare } from '../newcars8.ts';
 import { BATCH7_TRAFFIC, batch7Share } from '../newcars9.ts';
 import { BATCH9_TRAFFIC, batch9Share } from '../newcars10.ts';
+import { BATCH8_TRAFFIC, batch8VanShare } from '../newcars12.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -146,8 +147,8 @@ const VANS = 2.4;
 // 2013-23), the L2 MWB 25, the Mk7 SWB 20, the L3 LWB 15 (EST: no registration split by
 // wheelbase found).
 const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
-/** One Transit's weight: its part (of 100) of the vans' VANS less the Sprintah's. */
-const vanWeight = (part: number) => (VANS - SPRINTAHS) * part / 100;
+/** One Transit's weight: its part (of 100) of the vans' VANS less the Sprintah's and batch 8's. */
+const vanWeight = (part: number) => (VANS - SPRINTAHS - batch8VanShare()) * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
     - NOVICES - GULFMK2S - PUGOAT205S - CINQS - batch5Share('hatch-fwd')],
@@ -202,6 +203,8 @@ export const VEH: [string, number][] = [
   ...BATCH7_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 9, each at its share while its switch is on (newcars10.ts)
   ...BATCH9_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 8 part A's vans, each at its share while its switch is on (newcars12.ts)
+  ...BATCH8_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
 // id + paint)

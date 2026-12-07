@@ -36,6 +36,9 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'transfit-swb': { third: '#1d3f9a' },
   'transfit-custom': { third: '#1d3f9a' },
   'effing-tt': { third: '#e0603a' },
+  'vee-dub-transporta': { third: '#c9ccd4' }, 'citrone-berlingoh': { third: '#c42a22' },
+  'vaxhaul-vivarro': { third: '#c42a22' }, 'fjord-connectt': { third: '#1d3f9a' },
+  'gravedigga-monsta': { third: '#16181d' },
   'stadyum-sst1': { third: '#16181d' }, 'stadyum-sst2': { third: '#16181d' },
   'civvic-btcc': { third: '#16181d' },
   'toyoter-corolla': { third: '#16181d' },
@@ -181,6 +184,11 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'transfit-lwb': { wF: 0.235, wR: 0.235, dia: 0.712, rim: 0.406 },   // EST 235/65 R16
   'transfit-swb': { wF: 0.195, wR: 0.195, dia: 0.654, rim: 0.381 },   // EST 195/70 R15
   'transfit-custom': { wF: 0.215, wR: 0.215, dia: 0.686, rim: 0.406 },   // EST 215/65 R16
+  'vee-dub-transporta': { wF: 0.205, wR: 0.205, dia: 0.6955, rim: 0.406 },   // 205/65 R16
+  'citrone-berlingoh': { wF: 0.175, wR: 0.175, dia: 0.5685, rim: 0.356 },   // 175/65 R14
+  'vaxhaul-vivarro': { wF: 0.205, wR: 0.205, dia: 0.6955, rim: 0.406 },   // EST 205/65 R16
+  'fjord-connectt': { wF: 0.195, wR: 0.195, dia: 0.6325, rim: 0.381 },   // EST 195/65 R15
+  'gravedigga-monsta': { wF: 1.09, wR: 1.09, dia: 1.676, rim: 0.635 },   // 66 x 43 R25
   'stadyum-sst1': { wF: 0.318, wR: 0.318, dia: 0.838, rim: 0.381 },   // EST 33 x 12.5 R15
   'stadyum-sst2': { wF: 0.318, wR: 0.318, dia: 0.838, rim: 0.381 },
   'effing-tt': { wF: 0.343, wR: 0.343, dia: 0.991, rim: 0.432 },   // EST 39 x 13.5 R17
