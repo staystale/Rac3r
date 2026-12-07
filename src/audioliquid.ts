@@ -11,6 +11,7 @@
 //    as the tyre empties; a water leak, and an oil leak at LIQUID.oilLeakShare of it, scaled by
 //    the leak's rate (one liquid voice a car, the louder of the two). At most LIQUID.maxLeakLoops.
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { onAudioReset } from './audioreset.ts';
 import { crashNearness } from './audiocrash.ts';
 import type { LiquidKind } from './liquidqueue.ts';
 
@@ -239,3 +240,11 @@ export function updateLeaks(ctx: BaseAudioContext, own: AudioNode, world: AudioN
     }
   }
 }
+
+onAudioReset(() => {
+  SHOTS.length = 0;
+  TYRE_VOICES.clear();
+  LIQUID_VOICES.clear();
+  for (const key of Object.keys(BANK)) delete BANK[key];
+  bankState = 'idle';
+});

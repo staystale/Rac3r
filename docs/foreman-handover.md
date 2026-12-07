@@ -4,6 +4,28 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-07 late)
+
+Served: round300 897a35fc (tunnel: quick tunnel, see scratchpad tunnel.log; restart if the laptop slept).
+Merged today: Brands Indy SST (5 SST tracks done); batches 8-11 standard; J's look-alikes; Next Gen NASCAR
+(?nextgen1/2/3); soundfix3 (first-tap parse in slices, a context that won't resume rebuilt); checkpoint
+beep only at Dakar gates.
+
+Workers:
+- G2: URGENT first-button (test mode) lag: bisect round300 heads, fix the cause; rebuild the audio
+  context on show. Then the queue: surface variation with the owner's picks (gravel-1/3 low speed +
+  quiet high, grass-2 also in gravel, dirt-2, snow-2/3 random, rare stone pings, heavy-4 under-thump;
+  mud/sand pending), hisses -10, six -1.5 / brake squeal +4 / tyre knock +4, pass limiter and
+  aisqueal, menu v5 GRITTY family, finish jingles (PICKS.txt on worker/i-finish), impacts wiring
+  (PICKS.txt on worker/i-impacts), then smokefade2 (WIP on worker/g2-smokefade2).
+- H: worker/h-safari (Safari + ?barelimbs) finishing checks; then Acropolis. Owner questions on Safari:
+  road section, width 7.5 m, the name, splashes.
+- I: holding on the mud/sand verdict (_listen/surfaces2/).
+- J: cargo phase A (no fire).
+
+Owner open: mud/sand page; F1 team-car season (2022 / 2024-25 / 2026); Safari questions; Turini cut
+and name; batch 7 standard?; the lag and the sound return to retest after G2's fix.
+
 ## Where we are (12-07 night)
 
 - Served foreman/round300 (cd10ebd8). Under test (switches): ?moresounds (every picked missing

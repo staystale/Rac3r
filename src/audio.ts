@@ -3,6 +3,7 @@
 // Runs purely client-side; safely no-ops in Node or headless test runners (CLAUDE.md §5).
 
 import { createSfxPlayer, registerSfx } from './audiosfx.ts';
+import { resetAudioModules } from './audioreset.ts';
 import { crashNearness, playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG }
   from './audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
@@ -37,6 +38,11 @@ interface AudioState {
   sirens: SirenVoice[] | null;
   // the duck under the crash impacts (null until the context exists)
   duck: DuckNodes | null;
+  // a tap or key has been seen (a context may be resumed only after one), the context that would
+  // not resume (to be replaced in the next tap), how many were replaced, the last wake's time (ms)
+  hasGesture: boolean; needsRebuild: boolean; rebuilds: number; lastWakeMs: number;
+  // the AudioContext constructor
+  AudioCtx: typeof AudioContext;
 }
 /** The audio state once its context and master gain exist. */
 type LiveAudio = AudioState & { ctx: AudioContext; masterGain: GainNode };
@@ -101,12 +107,18 @@ export function outOf(state: LiveAudio, group: GroupId, isImpact = false): Audio
  * back on its own and which resume() only lifts from a user gesture or once visible again.
  * @param state the audio state
  */
-function wakeAudio(state: AudioState): void {
+function wakeAudio(state: AudioState, isGesture = false): void {
   const ctx = state.ctx;
   if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
-  // (a page that is hidden stays silent: coming back wakes it)
+  // (a page that is hidden stays silent: coming back wakes it; before any tap a context cannot
+  // be resumed: the frames do not keep asking)
   if (typeof document !== 'undefined' && document.hidden) return;
+  if (!state.hasGesture) return;
+  const nowMs = performance.now();
+  if (!isGesture && nowMs - state.lastWakeMs < WAKE_EVERY_MS) return;
+  state.lastWakeMs = nowMs;
   ctx.resume().catch(() => {});
+  if (isGesture) watchWake(state, ctx);
   // (older iOS Safari only unlocks a context that STARTS a sound inside the gesture: a one-frame
   // silent buffer does it and costs nothing elsewhere)
   try {
@@ -117,6 +129,23 @@ function wakeAudio(state: AudioState): void {
   } catch {
     // a context that refuses even this is woken by the next gesture
   }
+}
+
+// ms between the frames' own tries to wake the context; ms a context has after a tap to run
+// before it is given up on (iOS: resume() after leaving the page can stay 'interrupted')
+const WAKE_EVERY_MS = 250, WAKE_GRACE_MS = 300;
+
+/**
+ * After a tap's resume(): if the context is still not running a moment later, it is marked to be
+ * replaced by a fresh one in the next tap (the known iOS workaround: close it, build again).
+ * @param state the audio state
+ * @param ctx the context that was asked to run
+ */
+function watchWake(state: AudioState, ctx: AudioContext): void {
+  setTimeout(() => {
+    const isStuck = state.ctx === ctx && ctx.state !== 'running' && ctx.state !== 'closed';
+    if (isStuck && !(typeof document !== 'undefined' && document.hidden)) state.needsRebuild = true;
+  }, WAKE_GRACE_MS);
 }
 
 /**
@@ -156,37 +185,36 @@ const WAKE_EVENTS = ['click', 'touchstart', 'touchend', 'pointerdown', 'pointeru
  */
 function armWake(state: AudioState): void {
   if (typeof window === 'undefined') return;
-  const unlock = () => wakeAudio(state);
+  // a tap or key (the context may be resumed from now on; one that would not run is replaced here,
+  // inside the gesture), and a return to the page (only a context that has been allowed before)
+  const onGesture = () => {
+    state.hasGesture = true;
+    if (state.needsRebuild && state.ctx && state.ctx.state !== 'running') rebuildAudio(state);
+    wakeAudio(state, true);
+  };
+  const onReturn = () => wakeAudio(state);
   // (capture: a button that stops a tap's bubbling must not leave the context asleep)
   for (const evName of WAKE_EVENTS) {
-    window.addEventListener(evName, unlock, { passive: true, capture: true });
+    const isReturn = evName === 'pageshow' || evName === 'focus';
+    window.addEventListener(evName, isReturn ? onReturn : onGesture,
+      { passive: true, capture: true });
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) sleepAudio(state);
-    else unlock();
+    else onReturn();
   });
   window.addEventListener('pagehide', () => sleepAudio(state));
 }
 
 /**
- * Creates the context on first call (later calls just resume it) and builds every voice.
+ * Builds the context (suspended: nothing sounds until a tap) and every voice's graph. Done during
+ * the page's loading (prepareAudio) so the first tap only resumes it.
  * @param state the audio state
- * @param AudioCtx the AudioContext constructor
- * @returns {void}
  */
-function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
-  if (state.ctx) {
-    wakeAudio(state);
-    return;
-  }
-
+function buildAudio(state: AudioState): void {
   try {
     askForPlayback();
-    const ctx = state.ctx = new AudioCtx();
-    armWake(state);
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
+    const ctx = state.ctx = new state.AudioCtx();
 
     // the mix: the master gain (and the limiter before the speakers), the race
     // bus (the menu race plays quieter: setMenuRace), the groups, the duck gains the beds play
@@ -202,13 +230,57 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     const live = state as LiveAudio;
     registerSfx(createSfxPlayer(ctx, (group) => outOf(live, group, true)));
 
-    // the road and rain recordings load now (in the tap that starts the game, before its level
-    // appears), not on the first frame of the race
+    // the road and rain recordings load now (with the page), not on the first frame of the race
     preloadRoad(ctx);
-
   } catch {
     // AudioContext policy blocked or unsupported
   }
+}
+
+/**
+ * Prepares the audio before any tap: the context (it stays suspended) and its graph, the banks
+ * loading from the parsed samples. A later tap only resumes.
+ * @param state the audio state
+ */
+function prepareAudio(state: AudioState): void {
+  if (state.ctx) return;
+  armWake(state);
+  buildAudio(state);
+}
+
+/**
+ * Replaces a context that will not run (iOS 'interrupted' after leaving the page, a suspended one
+ * that resume() cannot lift): the old one is closed, every module lets go of what it made on it,
+ * and a fresh context and graph are built (inside the tap that calls this).
+ * @param state the audio state
+ */
+function rebuildAudio(state: AudioState): void {
+  const old = state.ctx;
+  state.needsRebuild = false;
+  state.rebuilds++;
+  state.sirens = null;
+  state.ctx = null;
+  try {
+    if (old && old.state !== 'closed') old.close().catch(() => {});
+  } catch {
+    // already gone
+  }
+  resetAudioModules();
+  buildAudio(state);
+}
+
+/**
+ * The first tap's call (and any later one): makes the context if it was not prepared, then
+ * wakes it.
+ * @param state the audio state
+ */
+function initAudio(state: AudioState): void {
+  state.hasGesture = true;
+  if (!state.ctx) {
+    armWake(state);
+    buildAudio(state);
+  }
+  wakeAudio(state, true);
 }
 
 /**
@@ -397,6 +469,8 @@ function updateLiquids(state: AudioState, events: LiquidEvent[], leaks: LeakEven
 function silentAudio() {
   return {
     init: () => {},
+    prepare: () => {},
+    get rebuilds() { return 0; },
     setMenuRace: () => {},
     update: () => {},
     sirens: () => {},
@@ -442,10 +516,14 @@ export function createAudio(enabled: boolean = true) {
     muted: load('rac3r.mute', '0') === '1',
     sirens: null,
     duck: null,
+    hasGesture: false, needsRebuild: false, rebuilds: 0, lastWakeMs: 0, AudioCtx,
   } as unknown as AudioState;   // the voices are built by initAudio
 
   const api = {
-    init: () => initAudio(state, AudioCtx),
+    init: () => initAudio(state),
+    // before any tap: the context (suspended) and its graph, so the first tap only resumes
+    prepare: () => prepareAudio(state),
+    get rebuilds() { return state.rebuilds; },
     // the race behind the menu plays at MENU_RACE_LEVEL (a short glide: no click in or out)
     setMenuRace: (behindMenu: boolean) => setMenuRace(state, behindMenu),
     update: (car: AudioCar) => updateAudio(state, car),

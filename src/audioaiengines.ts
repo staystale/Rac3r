@@ -19,6 +19,7 @@ import type { SampleBank, SampleVoice, VoiceInput } from './audiosamples.ts';
 import { bankOf, engineLevelOf } from './audionew.ts';
 import { familyOfCar, litresOfCar, variantFor } from './enginefamily.ts';
 import { gainAt, loudnessFor } from './audiodistance.ts';
+import { onAudioReset } from './audioreset.ts';
 import type { Heard } from './audiodistance.ts';
 
 // ---- the numbers (the owner tunes by ear) ----
@@ -397,3 +398,5 @@ export function aiEngineDebug(): AiEngineDebug {
   // (per voice: its sources and their gains, the mix, the shelf, the low-pass and the fade)
   return { voices, sources, nodes: sources * 2 + VOICES.size * 4, cap: AI_ENGINE_VOICES };
 }
+
+onAudioReset(() => { VOICES.clear(); });
