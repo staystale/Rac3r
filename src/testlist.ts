@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'dakarground',
+    added: '2026-12-08',
+    name: 'Dakar ground: soft noise patches of sand, gravel, hardpan, rock and salt',
+    where: 'Test link + &dakar=1: TRACK SELECT > RALLY, any Pairs-Dakkar stage',
+    try: 'Drive off the route across the desert: the ground changes in soft ragged patches (pale '
+      + 'sand slows you, grey gravel and pale salt grip differently, rock is firm) with no hard '
+      + 'shapes or straight edges.',
+    wrong: 'A straight or hard-edged patch, a pattern seam or grid across the ground, a patch whose '
+      + 'look does not match its grip, sand where a dune field should be and is not.',
+  },
+  {
     id: 'beetel',
     added: '2026-12-08',
     name: 'Car batch 10: the Folksvagon Beetel 1200',
