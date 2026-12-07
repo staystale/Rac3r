@@ -1,4 +1,5 @@
 import { BASE_FLOOR, inStandardFloor, setFloor, setRect } from "./bounds.ts";
+import { fairTapeOn, tooTightForTape } from './tapefair.ts';
 import { menuCatOf } from './levels/category.ts';
 import { LEVEL, setActiveLevel } from "./state.ts";
 import { SURFACES, SURFACE_TRAP } from "./surfaces.ts";
@@ -201,6 +202,7 @@ function collectTapeRuns(level: Level, subtrack: Subtrack): Point[][] {
   for (const corner of autoKerbs(subtrack,
     { maxR: 70, exitR: 0, minTurn: 18, mergeGap: 10 })) {
     if (level.stage && corner.startDist > level.stage.finish) continue;
+    if (fairTapeOn(level) && tooTightForTape(subtrack, corner.startDist, corner.endDist)) continue;
     const rotIn = onTrack(subtrack, corner.startDist, 0, {}).rot,
       rotOut = onTrack(subtrack, corner.endDist, 0, {}).rot;
     let turn = rotOut - rotIn;

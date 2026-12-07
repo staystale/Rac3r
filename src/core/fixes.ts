@@ -95,10 +95,17 @@ export const FIX = {
   dakar: atLoad('dakar'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
+  // ?stoneclear: the fair hairpin rules on Spikes Peak and the rally stages (no stone bigger than
+  // a pebble within 1.2 m of the road edge, no drop post or tape on a tight bend, no climb inside a
+  // hairpin); the new WRC stages always have them (spikesdress.ts, tapefair.ts, hairpinrise.ts)
+  stoneclear: atLoad('stoneclear'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
   ouninpohja: atLoad('ouninpohja'),
+  // ?sardinia (TODO 3c item 2): Sardinia, the Rally Italia Sardegna rough gravel stage
+  // (world/levels/sardinia.ts, docs/specs/wrc-sardinia.md)
+  sardinia: atLoad('sardinia'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),

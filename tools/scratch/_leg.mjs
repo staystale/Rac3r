@@ -1,0 +1,11 @@
+process.env.SARDINIA = '1';
+const { setLevel } = await import('../../src/world/load.ts');
+const world = await import('../../src/world/state.ts');
+setLevel('sardinia');
+const lv = world.LEVEL, pts = lv.subtrack.pts, X = 1706, Y = -567;
+const near = pts.map((p) => ({ d: Math.hypot(p.x - X, p.y - Y), dist: p.dist })).filter((p) => p.d < 80).sort((a, b) => a.d - b.d);
+const seen = [];
+for (const p of near) if (!seen.some((s) => Math.abs(s.dist - p.dist) < 60)) seen.push(p);
+console.log('road legs within 80 m of the stall (offset m, road m):', seen.map((s) => `${s.d.toFixed(0)}@${s.dist.toFixed(0)}`).join(' '));
+const rise = (dist) => { const p = pts.find((q) => q.dist >= dist); return lv.roadRiseAt(p.x, p.y).rise; };
+for (const s of seen) console.log('rise at', s.dist.toFixed(0), rise(s.dist).toFixed(1));
