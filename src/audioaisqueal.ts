@@ -7,6 +7,7 @@
 // A car keeps its voice while it stays among the best (no swapping back and forth), a car that
 // stops squealing or leaves fades out, a new one fades in. Nothing here reads or changes the sim.
 import { gainAt, loudnessFor } from './audiodistance.ts';
+import { onAudioReset } from './audioreset.ts';
 import type { Heard } from './audiodistance.ts';
 import { slideWeights, squealBuffers, squealLevelOf, soundSurfaceId, surfaceSound }
   from './audioroad.ts';
@@ -217,3 +218,5 @@ export function aiSquealDebug(): AiSquealDebug {
     leaving: slot.leavingS > 0 }));
   return { voices, cap: AI_SQUEAL_VOICES };
 }
+
+onAudioReset(() => { slots = null; slotsCtx = null; });

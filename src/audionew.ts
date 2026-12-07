@@ -3,6 +3,7 @@
 // sounds once, on first use (silent until they are there), follows rpm / throttle / boost / gear
 // from the car, and plays the one-shots from what the sim already computes (gear change, a lift
 // with boost, the backfires enginesmoke.ts counts).
+import { onAudioReset } from './audioreset.ts';
 import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
 import type { SampleBank, SampleVoice, TriggerState } from './audiosamples.ts';
@@ -137,3 +138,5 @@ export function sirenLoopOf(ctx: AudioContext): AudioBuffer | 'failed' | null {
     .catch(() => { sirenLoop = 'failed'; });
   return null;
 }
+
+onAudioReset(() => { banks.clear(); session = null; sirenLoop = null; });

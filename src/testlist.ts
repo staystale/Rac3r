@@ -26,10 +26,21 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-08',
     name: 'Safari (WRC stage 4): fast red-earth road across the Kenyan savannah, with water',
     where: 'Test link + &safari=1: TRACK SELECT > RALLY, Safari Sapphire',
-    try: 'Drive the 4.4 km wide earth road past acacias and termite mounds: two shallow water '
+    try: 'Drive the 3.9 km wide earth road past acacias and termite mounds: two shallow water '
       + 'splashes cross it (slower, less grip). Small rocks move when hit; boulders do not.',
     wrong: 'A boulder or tree you cannot avoid on the road, a splash you cannot see coming, '
       + 'painted lines on the earth, a stage far under 3 or over 6 minutes.',
+  },
+  {
+    id: 'firsttap',
+    added: '2026-12-07',
+    name: 'The first tap does not lag; the sound returns after leaving the page',
+    where: 'Any link; on the iPhone',
+    try: 'Open the game and tap the first button (TEST MODE): it should answer at once. Then '
+      + 'leave for another app for a minute, come back and tap anything: the sound should be back '
+      + '(a second tap if the first did not bring it).',
+    wrong: 'A long freeze on the first tap, no sound after coming back even after two or three '
+      + 'taps, sound that comes back only after a reload.',
   },
   {
     id: 'looserocks',
