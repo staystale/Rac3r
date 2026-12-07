@@ -95,25 +95,47 @@ export function puddleSurface(base: Surface): Surface {
   return PUDDLE.get(base) || makePuddle(base);
 }
 
-// OIL (oil.ts; owner: about a third of the dry grip): the base's own tyre numbers, its grip x
-// OIL_GRIP, the tyre's longitudinal bite less, no water
-const OIL_GRIP = 0.33;
-const OIL = new Map<Surface, Surface>();
+// LIQUIDS ON THE GROUND (oil.ts; owner: oil about a third of the dry grip; the tankers' fuel and
+// milk - docs/specs/cargo.md, owner 12-07 "any fluid should work with our existing fluid systems"
+// - are two more liquids on the same system, EST: diesel as slippery as oil, milk less so): the
+// base's own tyre numbers, its grip x the liquid's, the tyre's longitudinal bite less, no water
+const LIQUID_GRIP: Record<string, number> = { oil: 0.33, fuel: 0.3, milk: 0.55 };
+const LIQUID_LABEL: Record<string, string> = { oil: 'OIL', fuel: 'FUEL', milk: 'MILK' };
+const LIQUIDS = new Map<string, Map<Surface, Surface>>();
+
+/**
+ * Whether a cover id is a liquid spilled on the ground (oil, fuel, milk).
+ * @param cover a wear cell's cover
+ * @returns true for a liquid
+ */
+export const isLiquidCover = (cover: string | null | undefined): boolean =>
+  cover === 'oil' || cover === 'fuel' || cover === 'milk';
+
+/**
+ * A liquid on a base: its share of the base's grip. Cached per liquid and base.
+ * @param base the dry surface under the liquid
+ * @param kind 'oil', 'fuel' or 'milk'
+ * @returns the liquid's surface
+ */
+export function liquidSurface(base: Surface, kind: string): Surface {
+  let byBase = LIQUIDS.get(kind);
+  if (!byBase) LIQUIDS.set(kind, byBase = new Map<Surface, Surface>());
+  const cached = byBase.get(base);
+  if (cached) return cached;
+  const liquid: Surface = {
+    ...base, id: kind, under: base.id, label: LIQUID_LABEL[kind] + ' (' + base.label + ')',
+    mu: base.mu * LIQUID_GRIP[kind], longK: (base.longK || 1) * 0.9, wetK: 0, gripWetK: 0,
+  };
+  byBase.set(base, liquid);
+  return liquid;
+}
+
 /**
  * Oil on a base: a third of its grip. Cached per base.
  * @param base the dry surface under the oil
  * @returns the oil surface
  */
-export function oilSurface(base: Surface): Surface {
-  const cached = OIL.get(base);
-  if (cached) return cached;
-  const oil: Surface = {
-    ...base, id: 'oil', under: base.id, label: 'OIL (' + base.label + ')',
-    mu: base.mu * OIL_GRIP, longK: (base.longK || 1) * 0.9, wetK: 0, gripWetK: 0,
-  };
-  OIL.set(base, oil);
-  return oil;
-}
+export const oilSurface = (base: Surface): Surface => liquidSurface(base, 'oil');
 
 /**
  * Builds and caches a puddle surface (puddleSurface).

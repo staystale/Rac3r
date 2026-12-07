@@ -5,7 +5,7 @@
 // deck over the track needs its own painting of the same look.
 import { FIELD_SQ } from "../../world/coverfield.ts";
 import { WEAR_CELL } from "../../world/wear.ts";
-import { GLASS_LOOK, OIL_LOOK, WATER_LOOK } from "../coverlooks.ts";
+import { FUEL_LOOK, GLASS_LOOK, MILK_LOOK, OIL_LOOK, WATER_LOOK } from "../coverlooks.ts";
 import type { WearCell } from "../../world/types.ts";
 import type { GroundCtx } from "./types.ts";
 
@@ -55,8 +55,9 @@ export function paintDeckCovers(groundCtx: GroundCtx, cells: WearCell[]) {
         squareCover(squareX + dx, squareY + dy) !== cell.cover);
       const streak = ((squareX + squareY) * 0.027) % 1 < 0.1 ? 1 : 0;
       const sheen = ((squareX + squareY) * 0.083) % 1 < 0.12 ? 1 : 0;
-      view.ctx.fillStyle = cell.cover === 'oil'
-        ? squareColour(OIL_LOOK, rim, Math.max(sheen, streak))
+      const liquid = cell.cover === 'oil' ? OIL_LOOK : cell.cover === 'fuel' ? FUEL_LOOK
+        : cell.cover === 'milk' ? MILK_LOOK : null;
+      view.ctx.fillStyle = liquid ? squareColour(liquid, rim, Math.max(sheen, streak))
         : squareColour(WATER_LOOK, rim, sheen);
       view.ctx.fillRect(left, top, size, size);
     }

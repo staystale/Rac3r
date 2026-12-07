@@ -15,6 +15,7 @@ import { getCell, wearDirty, wearKey, wearMap, WEAR_CELL } from "./wear.ts";
 import { fieldCoverAt } from "./coverfield.ts";
 import { PASS } from "./pass.ts";
 import { noteLiquid } from "../liquidqueue.ts";
+import { isLiquidCover } from "./wet.ts";
 import type { WearCell } from "./types.ts";
 
 // the ground that soaks oil up (no cover, no grip lost)
@@ -52,10 +53,11 @@ const oilCells = new Set<WearCell>();
  * @param x world x, m
  * @param y world y, m
  * @param gen how many more times it can spread, + 1
+ * @param kind the liquid: oil, or a tanker's fuel or milk (physics/cargo.ts)
  * @returns true when the cell is oil now
  */
-export function spillOil(x: number, y: number, gen: number): boolean {
-  return oilCell(getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), true), gen);
+export function spillOil(x: number, y: number, gen: number, kind = 'oil'): boolean {
+  return oilCell(getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), true), gen, kind);
 }
 
 /** A car as the spills read it. */
@@ -118,22 +120,23 @@ export function rollOil(car: SpillCar): void {
  * Makes a wear cell oil (see spillOil).
  * @param cell the wear cell, or null
  * @param gen its generation
+ * @param kind the liquid (oil, fuel, milk)
  * @returns true when the cell is oil now
  */
-function oilCell(cell: WearCell | null, gen: number): boolean {
+function oilCell(cell: WearCell | null, gen: number, kind = 'oil'): boolean {
   if (!cell || cell.fixed || SOAKS.has(cell.base)) return false;
-  if (cell.cover === 'oil') {
+  if (isLiquidCover(cell.cover)) {
     cell.oilGen = Math.max(cell.oilGen || 0, gen);
     return true;
   }
   if (cell.cover && cell.cover !== 'wet') return false;
-  cell.cover = 'oil';
+  cell.cover = kind;
   cell.oilGen = gen;
   cell.standing = true;
   cell.dry = 0;
   cell.scrub = 0;
   cell.passes = 0;
-  cell.current = 'oil';
+  cell.current = kind;
   wearDirty.push(cell);
   oilCells.add(cell);
   return true;
@@ -150,7 +153,7 @@ export function passOilCell(cell: WearCell): void {
   if (length < 1e-6) return;
   const aheadX = (cell.cx + 0.5) * WEAR_CELL + (PASS.dx / length) * WEAR_CELL;
   const aheadY = (cell.cy + 0.5) * WEAR_CELL + (PASS.dy / length) * WEAR_CELL;
-  spillOil(aheadX, aheadY, cell.oilGen! - 1);
+  spillOil(aheadX, aheadY, cell.oilGen! - 1, cell.cover!);
 }
 
 /**
@@ -179,7 +182,7 @@ function spreadIntoWater(cell: WearCell): void {
   }
   if (!wet.length || Math.random() >= WATER_SPREAD) return;
   if (wearsAway(cell) || (cell.oilGen || 0) <= 1) return;
-  oilCell(wet[Math.floor(Math.random() * wet.length)], cell.oilGen! - 1);
+  oilCell(wet[Math.floor(Math.random() * wet.length)], cell.oilGen! - 1, cell.cover!);
 }
 
 /**
@@ -207,7 +210,7 @@ export function stepOil(dt: number): void {
   if (tickS < SPREAD_TICK_S) return;
   tickS = 0;
   for (const cell of [...oilCells]) {
-    if (cell.cover !== 'oil' || wearMap.get(wearKey(cell.cx, cell.cy)) !== cell) {
+    if (!isLiquidCover(cell.cover) || wearMap.get(wearKey(cell.cx, cell.cy)) !== cell) {
       oilCells.delete(cell);
       continue;
     }

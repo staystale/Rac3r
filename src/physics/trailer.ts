@@ -25,6 +25,8 @@ import { FIX } from '../core/fixes.ts';
  * its tractor was after the last step (a jump from there is a reset).
  */
 export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
+  // a tanker's litres left and its leak's rate (world/tankspill.ts)
+  litres?: number; leakLps?: number; dropS?: number;
   towedBy?: { x: number; y: number; heading: number };
   // (where a reset puts it - game/rigreset.ts; taken once by lineUpTrailer)
   resetPose?: { x: number; y: number; heading: number } | null };
@@ -224,6 +226,7 @@ export function attachTrailer(car: Tractor): Trailer | null {
   if (String(car.spec.id).split('#')[0] !== TRACTOR_ID) return null;
   const trailer = makeCar(TRACTOR_ID) as Trailer;
   trailer.spec = trailerSpec(car.trailerChoice);
+  trailer.litres = cargoOf(car.trailerChoice)?.litres;
   car.trailer = trailer;
   lineUpTrailer(car, trailer);
   return trailer;
