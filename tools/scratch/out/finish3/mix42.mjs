@@ -25,3 +25,6 @@ const rep = [];
 // LAST: last-3 (the whole sound) into low-2, overlapped by 0.2 / 0.3 / 0.4 s at last-3's tail
 [0.2, 0.3, 0.4].forEach((ov, i) => rep.push(finish(join(last3, last3.length / R, low2, 0, low2.length / R, ov, 0.08), `last-${i + 1}`)));
 console.log(rep.join('\n'));
+// d44: the owner's mid pick: 3rd-1's long rise (turn at 0.45 s) blended into low-1's short fall (the last 0.55 s), overlapped 100 ms (and 150 ms)
+{ const wr = (x, n) => { const y = x.map((v) => Math.tanh(v / 0.7) * 0.7), k = 10 ** (-18 / 20) / rmsOf(y); writeFileSync(`../fin3/${n}.wav`, wav16(y.map((v) => Math.max(-0.7, Math.min(0.7, v * Math.min(k, 1.3)))))); return `${n} ${(x.length / R).toFixed(2)}s`; };
+  console.log(wr(join(third, 0.45, low1, 0.35, 0.55, 0.10, 0.10), 'd44-finish-mid'), wr(join(third, 0.45, low1, 0.35, 0.55, 0.15, 0.15), 'd44-finish-mid-long')); }

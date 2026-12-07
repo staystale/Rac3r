@@ -136,6 +136,94 @@ const CARDS = [
     ]
    ]
   ]
+ },
+ {
+  "code": "D",
+  "title": "FINAL SET (your picks)",
+  "what": "The six picks: 1st, 2nd, 3rd, 4th to 10th (the long rise of 3 blended into the short fall of 1), 11th and below, and LAST (the sad sound alone, no second death sound).",
+  "ask": "Anything to change?",
+  "options": [
+   [
+    "1st",
+    [
+     [
+      "d41-finish-1st-3.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "2nd",
+    [
+     [
+      "d41-finish-2nd-3.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "3rd",
+    [
+     [
+      "d41-finish-3rd-1.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "4th to 10th",
+    [
+     [
+      "d44-finish-mid.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "11th and below",
+    [
+     [
+      "d41-finish-low-1.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "LAST",
+    [
+     [
+      "d41-finish-last-3.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "code": "E",
+  "title": "MID: two blend lengths",
+  "what": "The long rise of 3 into the short fall of 1, blended over 100 ms (the one in the set above) or 150 ms.",
+  "ask": "Which blend?",
+  "options": [
+   [
+    "blend 100 ms",
+    [
+     [
+      "d44-finish-mid.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "blend 150 ms",
+    [
+     [
+      "d44-finish-mid-long.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
  }
 ];
 const list = document.getElementById('list'), status = document.getElementById('status');
