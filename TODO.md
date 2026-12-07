@@ -224,7 +224,6 @@ PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A d
 
 ## 3. OPEN, IN THE OWNER'S ORDER
 
-- [ ] STORY MARKETPLACES - RACE CARS (owner 12-07): some race classes are entered only by buying a race car; race cars are always on the marketplaces but unaffordable until later in the story. Their condition and spec vary: a bit beaten up, nearly good, mostly just below or at their stock upgrade levels, sometimes ABOVE stock - and then expensive. Pricing by condition and levels (docs/specs/car-values.md, the parody marketplaces recorded in TODO).
 - [ ] BEFORE STORY MODE - UPGRADE PATHS AND EVENT RULES (owner 12-07: "when we're done with the cars and we think we're getting close to starting story mode ... check that upgraded cars, road cars, there's enough that you can pick ... 5 at least, that you could upgrade and fit most of the race classes. So story mode can work. You can buy cars and upgrade and bring your car up to a few different race specs, or buy a new car and do the same ... make sure that when we do story mode and have races and events in there, that it's clear what a car requires for it. Before entering, and it won't let you race if you don't have a suitable car selected, i.e. in your garage chosen."): (1) a coverage tool: for every race class, the road cars whose upgrade ladder (carlevels / series gates) can reach it - at least 5 road cars per race class where real life allows; report the gaps and pad them in car batches; (2) story events show their car requirement (class / spec / gates) BEFORE entry, and entry is refused with the reason unless the garage's chosen car qualifies. Thin rally and RX classes are expected to fill this way (road cars upgraded), not by more race cars.
 
 - [ ] WRC STAGE 1: COL DE TURINI (3c item 2) - BUILT 12-06 as ?turini: the Route de Turini (D 2566) Moulinet -> the col, traced from OSM + EU-DEM at half scale (tools/turinitrace.mjs -> world/levels/venues/turini.ts; world/levels/turini.ts, turinidress.ts; docs/specs/wrc-turini.md): ~6 km, 21 hairpins, 390 m of climb, drops, firs, rock cut, a village, crowds; snow and ice from the weather (Level.snowy), a night start (Level.hour 20.5). Awaits the owner's questions (docs/specs/wrc-turini.md), then the next WRC stage.
@@ -721,6 +720,14 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     CAR & CLAPPED, AUTO TRAITOR, FACEPLANT MARKETPLACE, SCUMTREE; CHEAPER DEALERS - ARTHUR DALLY
     MOTORS, HONEST RON'S CAR SALES, DODGY DAVE'S DISCOUNT MOTORS, CASH 4 CLUNKERS, PINCH; RESALE -
     COPOUT (salvage), BODGE CAR AUCTIONS, WE BUY ANY BANGER. Recorded only; not built.
+  - WHO SELLS WHAT, AND RACE CARS (owner 12-07; built WITH story mode, not before): the general
+    marketplaces (FLOGGER, SCUMTREE, FACEPLANT MARKETPLACE: eBay / Gumtree-like) sell normal road
+    cars and the odd tired race car; the PISSTONHEADS-like ones (PISSTONHEADS, RACECARS INDIRECT,
+    PINKCAR, CAR & CLAPPED) are mostly race cars - a few of each place; the dealerships sell better
+    road cars. Some race classes are entered only with a bought race car: race cars are ALWAYS
+    listed but unaffordable until later in the story; their condition and spec vary (a bit beaten
+    up, nearly good, mostly just below or at their stock upgrade levels, sometimes ABOVE stock - and
+    then expensive). Recorded only; not built.
   - AUCTIONS (owner 12-02): run simply in the background once you list a car - a reserve price, or
     no reserve; chance decides whether it sells and how far over the reserve. Recorded only.
   - EACH PLACE ITS OWN FLAVOUR (owner 12-02), spread and balanced: some lie a bit about condition
