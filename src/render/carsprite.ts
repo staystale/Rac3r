@@ -616,6 +616,7 @@ function paintRaceNumber(spr: SpriteCtx): void {
     countryman: [0.38, 2],
     kamass: [0.5, 2],
     unimug: [0.45, 2],
+    sst1: [0.5, 2], sst2: [0.5, 2],
     kwattro: [0.34, 2],
     metro: [0.4, 2],
     rs200: [0.5, 2],

@@ -1,5 +1,6 @@
-// carbits8.ts - CAR BATCH 9's doors, mirrors and crash parts (newcars10.ts): carbits.ts spreads
-// them into CAR_DOORS and CAR_BITS (a file of its own: carbits.ts is at its line cap).
+// carbits8.ts - CAR BATCH 9's (newcars10.ts) and the super trucks' (newcars11.ts) doors, mirrors
+// and crash parts: carbits.ts spreads them into CAR_DOORS and CAR_BITS (a file of its own:
+// carbits.ts is at its line cap).
 import type { CarBits, CarDoors } from './carbits.ts';
 
 // a four-door body's doors (carbits.ts FOUR_DOORS) and a two-door one's (TWO_DOORS)
@@ -19,6 +20,9 @@ export const BATCH9_DOORS: Record<string, CarDoors> = {
   'vaxhaul-vectrah': { doors: FOUR, mirrors: PAINT },
   'renolt-lagoona': { doors: FOUR, mirrors: PAINT },
   'citrone-xsarah': { doors: TWO, mirrors: PAINT },
+  // the super trucks (newcars11.ts), as the trophy truck: a door each side, a tube bumper
+  'stadyum-sst1': { doors: [[0.42, 0.62]], bumper: 'tube', mirrors: 'none' },
+  'stadyum-sst2': { doors: [[0.42, 0.62]], bumper: 'tube', mirrors: 'none' },
 };
 
 // the common front-engined body: bonnet, a pipe on the right, the engine under it
@@ -38,4 +42,10 @@ export const BATCH9_BITS: Record<string, CarBits> = {
   'vaxhaul-vectrah': { ...FRONT, rear: 'boot', cyl: 4, layout: 'inline', mount: 'trans' },
   'renolt-lagoona': { ...FRONT, rear: 'boot', cyl: 4, layout: 'inline', mount: 'trans' },
   'citrone-xsarah': { ...FRONT, rear: 'boot', cyl: 4, layout: 'inline', mount: 'trans' },
+  // the super trucks: a pipe out each side of the bed, the bonnet, an open bed, the LS V8 set
+  // back behind the front axle, the radiator in the nose
+  'stadyum-sst1': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'none', engine: 'front',
+    cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
+  'stadyum-sst2': { pipes: 2, pipesAt: 'sides', front: 'bonnet', rear: 'none', engine: 'front',
+    cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
 };
