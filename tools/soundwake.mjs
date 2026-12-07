@@ -15,7 +15,15 @@ try {
     const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
     const errs = [];
     page.on('pageerror', (err) => errs.push(err.message));
-    await gotoGame(page, `${srv.url}/?moresounds=1&limiter=1&touch=1&guide=0${mode === 'race' ? '&menu=0' : ''}`);
+    await gotoGame(page, `${srv.url}/?moresounds=1&limiter=1&touch=1&guide=0&menu=${mode === 'race' ? '0' : '1'}`);
+    // every sound the page starts is counted
+    await page.addInitScript(() => {
+      window.__starts = 0;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) { window.__starts++; return start.apply(this, args); };
+    });
+    await page.reload();
+    await page.waitForFunction('window.__game', null, { timeout: 30000 });
     await page.mouse.click(420, 200);
     await page.waitForFunction(() => window.__game.audio.state === 'running', null, { timeout: 15000 });
     await page.waitForTimeout(1500);
@@ -24,6 +32,16 @@ try {
       return { state: audio.state, gains: audio.groupGains, master: audio.masterGain ?? null };
     });
     const before = await read();
+    if (mode === 'menu') {
+      // a menu button, soon after the first tap: it must sound
+      await page.waitForTimeout(1500);
+      const starts = await page.evaluate(() => window.__starts);
+      const button = page.locator('button:visible').first();
+      await button.click({ force: true });
+      await page.waitForTimeout(700);
+      const heard = await page.evaluate(() => window.__starts) - starts;
+      say(heard > 0, `menu: a button tap started ${heard} sounds`);
+    }
     // away: the context suspended, the page hidden
     await page.evaluate(async () => {
       const ctx = window.__game.audio.ctx;

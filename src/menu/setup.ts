@@ -4,6 +4,7 @@ import { THEMES } from '../stagegen.ts';
 const THEME_NAMES = THEMES as Record<string, { name: string }>;
 import { saveProfile } from './profile.ts';
 import { addPane, addButton, addElement } from './widgets.ts';
+import { sfx } from '../audiosfx.ts';
 import { KIND, backToTracks, addGenRows } from './tracks.ts';
 import { showGarage } from './garage.ts';
 import { hideMenu } from '../menu.ts';
@@ -60,6 +61,7 @@ function addSetupSlider(menu: Menu, panel: HTMLElement, label: string, min: numb
   const showLabel = () => {
     labelEl.textContent = label + ' ' + fmt(+input.value);
   };
+  input.addEventListener('change', () => sfx('menu-tap'));
   input.addEventListener('input', () => {
     set(+input.value);
     showLabel();
