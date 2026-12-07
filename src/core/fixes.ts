@@ -102,6 +102,9 @@ export const FIX = {
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
   // 1.2 m becomes a loose stone (world/looserocks.ts)
   looserocks: atLoad('looserocks'),
+  // ?barelimbs (owner 12-07: a bare tree's branches did not connect): the leafless winter tree
+  // is drawn as a trunk with limbs that fork out from it (render/trees.ts)
+  barelimbs: atLoad('barelimbs'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
@@ -109,6 +112,9 @@ export const FIX = {
   // ?sardinia (TODO 3c item 2): Sardinia, the Rally Italia Sardegna rough gravel stage
   // (world/levels/sardinia.ts, docs/specs/wrc-sardinia.md)
   sardinia: atLoad('sardinia'),
+  // ?safari (TODO 3c item 2): Safari, the Kenya red-earth stage (world/levels/safari.ts,
+  // docs/specs/wrc-safari.md)
+  safari: atLoad('safari'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
