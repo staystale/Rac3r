@@ -25,3 +25,7 @@ Low-range lever .. AH4 or AH5 at random, one at a time: d21-lowrange-4 / -5
 ABS pulse ........ NONE (no dedicated sound). WIRING NOTE: while ABS is cycling, the existing brake squeal comes in short bursts with the ABS rhythm, not continuous
 Repair ........... AJ2 d23-repair-2
 Reset/restart .... no AK; use d30-menu-reset-N of the chosen menu family (menu v2)
+
+SURFACES 2 VERDICT (owner 12-07): MUD 4 is OK but split into its events and played randomly as one-shots: tools/scratch/out/mud3/mud-evt-4-1..10.wav (CC0, Ultra-Edward 840086), plus 14 more sloppy wet single events tools/scratch/out/mud3/mud-new-*.wav (pick pending).
+  SAND 2 (small stones and sand hitting a window, tools/scratch/out/surfaces2/roadfx-sand-2.wav, kyles 452499, CC0) = "great for gravel and sand surfaces, and maybe blended in quietly with dirt and grass". Sand 1, 3, 4, 5 not picked.
+  Earlier surface picks (surfaces page 1): dirt-2; grass-2 (also for the gravel blend); gravel-1 and -3; snow-2 and -3 (mixed with the originals): tools/scratch/out/surfaces/roadfx-<surface>-<n>.wav

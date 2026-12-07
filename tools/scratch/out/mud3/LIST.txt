@@ -1,0 +1,10 @@
+MUD 3 (worker/i-surfaces). Single events (4 ms fade-in, short tail, peak -3 dBFS), 22050 Hz mono, from real recordings (Freesound previews, default client header), all CC0 (no credit needed).
+mud-evt-4-N = events of the mud footsteps 840086 (Ultra-Edward), the owner's mud 4.
+mud-new-194456-N <- wet slop plop.wav by Eneasz, CC0 1.0, https://freesound.org/people/Eneasz/sounds/194456/
+mud-new-445109-N <- Mud Splat by Breviceps, CC0 1.0, https://freesound.org/people/Breviceps/sounds/445109/
+mud-new-445968-N <- So slimy! by Breviceps, CC0 1.0, https://freesound.org/people/Breviceps/sounds/445968/
+mud-new-508179-N <- Walking through Mud by Breviceps, CC0 1.0, https://freesound.org/people/Breviceps/sounds/508179/
+mud-new-519456-N <- Sloppy Water Sounds by IDLauncher, CC0 1.0, https://freesound.org/people/IDLauncher/sounds/519456/
+mud-new-573937-N <- Foot squish wet mud puddle Stratford.flac by TRP, CC0 1.0, https://freesound.org/people/TRP/sounds/573937/
+mud-new-617590-N <- Flarp Handling.wav by sweet_niche, CC0 1.0, https://freesound.org/people/sweet_niche/sounds/617590/
+mud-new-627006-N <- Walking in mud by rosenberg3, CC0 1.0, https://freesound.org/people/rosenberg3/sounds/627006/
