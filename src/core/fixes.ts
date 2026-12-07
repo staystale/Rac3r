@@ -95,10 +95,17 @@ export const FIX = {
   dakar: atLoad('dakar'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
+  // ?stoneclear: the fair hairpin rules on Spikes Peak and the rally stages (no stone bigger than
+  // a pebble within 1.2 m of the road edge, no drop post or tape on a tight bend, no climb inside a
+  // hairpin); the new WRC stages always have them (spikesdress.ts, tapefair.ts, hairpinrise.ts)
+  stoneclear: atLoad('stoneclear'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
   ouninpohja: atLoad('ouninpohja'),
+  // ?sardinia (TODO 3c item 2): Sardinia, the Rally Italia Sardegna rough gravel stage
+  // (world/levels/sardinia.ts, docs/specs/wrc-sardinia.md)
+  sardinia: atLoad('sardinia'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
@@ -136,4 +143,28 @@ export const FIX = {
   vivarro: atLoad('vivarro'),
   connectt: atLoad('connectt'),
   monsta: atLoad('monsta'),
+  // CAR BATCH 10 (padding the thin classes; newcars13.ts, render/newcarlooks13.ts), each its own
+  // switch
+  beetel: atLoad('beetel'),
+  uno: atLoad('uno'),
+  cleo12: atLoad('cleo12'),
+  pandah: atLoad('pandah'),
+  aygoh: atLoad('aygoh'),
+  mikra13: atLoad('mikra13'),
+  fiestah: atLoad('fiestah'),
+  fokuss: atLoad('fokuss'),
+  crex: atLoad('crex'),
+  pulsah: atLoad('pulsah'),
+  // CAR BATCH 11 (the thin road classes; newcars14.ts, render/newcarlooks14.ts), each its own
+  // switch
+  break306: atLoad('break306'),
+  passatt: atLoad('passatt'),
+  mondayoest: atLoad('mondayoest'),
+  rs4: atLoad('rs4'),
+  eleven: atLoad('eleven'),
+  monno: atLoad('monno'),
+  diabolo: atLoad('diabolo'),
+  f355: atLoad('f355'),
+  challenga: atLoad('challenga'),
+  eks5: atLoad('eks5'),
 };

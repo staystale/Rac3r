@@ -15,8 +15,10 @@ import { hillClimbOf, hillRoadsideOf } from '../../highway/hillground.ts';
 import { REACH } from '../../highway/gorge.ts';
 import { STEP } from '../../highway/presets.ts';
 import { SPIKES5_ROAD, SPIKES5_RISE } from './venues/spikes5.ts';
+import { FIX } from '../../core/fixes.ts';
 import { looseStones, spikeDropPosts, spikeStones, spikeRocks } from './spikesdress.ts';
 import { fitClimbRoad } from './climbcurves.ts';
+import { flattenHairpinRise } from './hairpinrise.ts';
 import type { Level, Point } from '../types.ts';
 
 // m: the road's width (the twisty road's two 3.5 m lanes and 0.6 m shoulders:
@@ -97,7 +99,9 @@ export function hillRoadOf(sub: ReturnType<typeof createSubtrack>, stopEnd: numb
 export function buildSpikes(): Level {
   // (the ~5 km course - three real stretches joined by sweepers: venues/spikes5.ts - fitted as
   // curves from the trace: world/levels/climbcurves.ts)
-  const { road, rises } = fitClimbRoad(SPIKES5_ROAD, SPIKES5_RISE);
+  const fitted = fitClimbRoad(SPIKES5_ROAD, SPIKES5_RISE), road = fitted.road;
+  // (?stoneclear: no climb inside a hairpin - its legs meet at one height, no cliff there)
+  const rises = FIX.stoneclear ? flattenHairpinRise(road, fitted.rises) : fitted.rises;
   const count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], SPIKES_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)
@@ -123,7 +127,8 @@ export function buildSpikes(): Level {
   // (the run-up's road distances run on past the ghost to the loop's end: read as before the
   // start - its rise none, and the hillside not laid out to them)
   const hillRoad = hillRoadOf(sub, stopEnd);
-  const hill = hillClimbOf(hillRoad, riseAlong(courseDists, stopEnd, rises), SPIKES_LAY_AHEAD_M);
+  const hill = hillClimbOf(hillRoad, riseAlong(courseDists, stopEnd, rises), SPIKES_LAY_AHEAD_M,
+    FIX.stoneclear);
   // (the kept drop code - past the verge on a bend's outside the ground falls away DROP_M, where
   // no other part of the road comes near: highway/hillground.ts)
   const drop = hillRoadsideOf(hillRoad, SPIKES_DROP_CLEAR_M);
@@ -132,7 +137,7 @@ export function buildSpikes(): Level {
   const props = spikeStones(sub, stopEnd);
   // (posts and boulders along the drops' edges - spikesdress.ts)
   const marks = spikeDropPosts(sub, finish, (dist, offset) => drop(dist > stopEnd
-    ? dist - sub.totalDist : dist, offset, sub.width / 2));
+    ? dist - sub.totalDist : dist, offset, sub.width / 2), FIX.stoneclear);
   props.push(...marks.boulders);
   const rise = riseAlong(courseDists, stopEnd, rises);
   // (the drops' looks: the nearest road's height and how far past its edge - render/droplooks.ts)
@@ -155,8 +160,8 @@ export function buildSpikes(): Level {
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
     // (the scenery stones and the drops' boulders loose stones - shoved when hit, as
     // the movable stones - in place of rock props a car drove through)
-    cones: [...spikeRocks(sub, finish), ...marks.posts,
-      ...looseStones(props)],
+    cones: [...spikeRocks(sub, finish, FIX.stoneclear), ...marks.posts,
+      ...looseStones(props, sub, FIX.stoneclear)],
     props: props.filter((prop) => prop.kind !== 'rock'),
     barriers: [], solids: [],
     lanes: [],

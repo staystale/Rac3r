@@ -107,10 +107,13 @@ function armMenuAudio(): void {
   const unlock = () => {
     shared.audio.init();
     if (shared.audio.state === 'running') {
-      for (const name of UNLOCK_EVENTS) window.removeEventListener(name, unlock);
+      for (const name of UNLOCK_EVENTS) window.removeEventListener(name, unlock, true);
     }
   };
-  for (const name of UNLOCK_EVENTS) window.addEventListener(name, unlock, { passive: true });
+  // (capture: a menu button stops its click, which must not leave the first tap unheard)
+  for (const name of UNLOCK_EVENTS) {
+    window.addEventListener(name, unlock, { passive: true, capture: true });
+  }
 }
 
 export function start() {
@@ -350,6 +353,8 @@ export function eventKind() {
   return null;
 }
 export function openPause() {
+  // (the pause button's tap; its RESUME and the other buttons sound as menu buttons)
+  sfx('menu-tap');
   saveRecords();
   shared.paused = true;
   const kind = eventKind();

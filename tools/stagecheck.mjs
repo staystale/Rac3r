@@ -26,7 +26,8 @@ try {
         const game = window.__game, car = game.car;
         return { state: game.stage.state, t: game.stage.t, last: game.stage.last, pen: game.stage.pen,
           v: Math.hypot(car.vx, car.vy) * 3.6, hits: car.dmgHits, bill: Math.round(car.dmgBill || 0),
-          x: Math.round(car.x), y: Math.round(car.y),
+          x: Math.round(car.x), y: Math.round(car.y), prog: Math.round(car._prog || 0),
+          outM: game.level.roadRiseAt ? +(game.level.roadRiseAt(car.x, car.y) || { outM: 0 }).outM.toFixed(1) : 0,
           ai: game.ai.map((entry) => Math.round(entry.car._prog || 0)) };
       }, CHUNK);
       still = sample.v < 3 && sample.state === 'running' ? still + CHUNK / 60 : 0;
@@ -39,12 +40,16 @@ try {
             .map((o) => `${o.kind}@${Math.round(o.x - car.x)},${Math.round(o.y - car.y)}`);
           return { x: Math.round(car.x), y: Math.round(car.y), heading: +car.heading.toFixed(2),
             surface: car.surface && car.surface.id, engPowerK: car.engPowerK, partsOff: car.partsOff,
+            z: +(car.z || 0).toFixed(2), groundF: +(car.groundF || 0).toFixed(2), groundR: +(car.groundR || 0).toFixed(2),
+            slopeLong: +(car.slopeLong || 0).toFixed(1), slopeLat: +(car.slopeLat || 0).toFixed(1),
+            riseHere: lv.roadRiseAt ? lv.roadRiseAt(car.x, car.y) : null,
             solids: near(lv.solids, 14), cones: near(lv.cones, 6), bumps: near(lv.bumps, 30),
             ai: game.ai.map((entry) => Math.round(Math.hypot(entry.car.x - car.x, entry.car.y - car.y))) };
         })));
       }
       if (sample.hits !== prevHits && hitLog < 8) {
         hitLog++;
+        if (process.env.SHOT) await page.screenshot({ path: `tools/scratch/hit-${id}-${hitLog}.png` });
         console.log(id, 'HIT', JSON.stringify(await page.evaluate(() => {
           const game = window.__game, car = game.car, lv = game.level;
           const near = (list, range) => list.filter((o) => Math.hypot(o.x - car.x, o.y - car.y) < range)
@@ -54,7 +59,7 @@ try {
         })));
       }
       prevHits = sample.hits;
-      if (process.env.TRACE && Math.round(sample.t * 60) % 300 < CHUNK) console.log('t', Math.round(sample.t), 'v', Math.round(sample.v), 'x', sample.x, 'y', sample.y, 'hits', sample.hits);
+      if (process.env.TRACE && Math.round(sample.t * 60) % Number(process.env.TRACE_EVERY || 300) < CHUNK) console.log('t', Math.round(sample.t), 'prog', sample.prog, 'v', Math.round(sample.v), 'x', sample.x, 'y', sample.y, 'hits', sample.hits, 'outM', sample.outM, 'xy', sample.x, sample.y);
       log.push(sample); last = sample;
       if (sample.last != null) done = true;
     }

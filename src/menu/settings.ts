@@ -3,6 +3,7 @@
 // difficulty and the rest join it later). Opened from the main menu and the pause menu; each
 // setting is remembered on the device. STEERING: the two stick settings of core/steerfeel.ts.
 import { addPane, addButton, addElement } from './widgets.ts';
+import { sfx } from '../audiosfx.ts';
 import { STEER_FEEL, setSteerFeel, stickReach, curveSteer } from '../core/steerfeel.ts';
 import { MENU_COL } from './palette.ts';
 import { showAccolades } from './accolades.ts';
@@ -67,6 +68,8 @@ export function addSlider(menu: Menu, panel: HTMLElement, spec: SliderSpec): HTM
     const pct = Math.round(spec.read() * 100);
     label.textContent = spec.label ? spec.label(pct) : `${spec.name} ${pct ? pct + '%' : 'OFF'}`;
   };
+  // (a slider ticks once when it is let go, not on every step it passes)
+  slider.addEventListener('change', () => sfx('menu-tap'));
   slider.addEventListener('input', () => {
     spec.write(Number(slider.value) / 100);
     show();

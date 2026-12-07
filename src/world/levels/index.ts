@@ -75,6 +75,7 @@ import { buildDakar, dakarLengthM, DAKAR_STAGES } from "../../dakar.ts";
 import { FIX } from "../../core/fixes.ts";
 import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
 import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
+import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
 // =============================================================================================
 // THE LEVELS. `base` is what you are on where no zone covers you; `zones` are first-hit-wins.
 
@@ -430,4 +431,10 @@ if (FIX.turini) {
 if (FIX.ouninpohja) {
   LEVELS.push({ id: 'ouninpohja', name: OUNIN_NAME, _lap: () => OUNIN_KM_M,
     _build: buildOuninpohja } as Level);
+}
+
+// SARDINIA (?sardinia, sardinia.ts): the Rally Italia Sardegna gravel stage, built on first use
+if (FIX.sardinia) {
+  LEVELS.push({ id: 'sardinia', name: SARDINIA_NAME, _lap: () => SARDINIA_KM_M,
+    _build: buildSardinia } as Level);
 }

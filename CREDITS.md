@@ -11,6 +11,8 @@ Written by `node tools/creditsmd.mjs` from `src/creditsdata.ts` - edit the list 
 - Col de Turini (the Monte-Carlo stage): the heights of the road - Produced using Copernicus data and information funded by the European Union - EU-DEM layers, via Open Topo Data - [Copernicus data policy](https://land.copernicus.eu/en/data-policy)
 - Ouninpohja (the Rally Finland stage): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
 - Ouninpohja (the Rally Finland stage): the heights of the road - Produced using Copernicus data and information funded by the European Union - EU-DEM layers, via Open Topo Data - [Copernicus data policy](https://land.copernicus.eu/en/data-policy)
+- Sardinia (the Rally Italia Sardegna stage): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
+- Sardinia (the Rally Italia Sardegna stage): the heights of the road - Produced using Copernicus data and information funded by the European Union - EU-DEM layers, via Open Topo Data - [Copernicus data policy](https://land.copernicus.eu/en/data-policy)
 - Spikes Peak (the hill climb): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
 - Spikes Peak (the hill climb): the heights of the road - USGS 3D Elevation Program (3DEP) data via Open Topo Data - [public domain](https://www.opentopodata.org/datasets/ned/)
 

@@ -82,6 +82,11 @@ export function hudToggles(action: HudAction) {
  * @param action the action from hud.hit
  */
 export function applyHudAction(action: HudAction) {
+  // (the HUD's tap buttons make the menu family's sounds; the pedals are held controls: silent;
+  // the lights, ABS, TCS and low range have their own click)
+  if (action.restart || action.reset) sfx('menu-reset');
+  if (action.volumeCycle || action.indicate) sfx('menu-tap');
+  if (action.consumed) sfx('speedo-tap');
   if (action.restart) doRestart();
   if (action.reset) doReset();
   if (action.help) {

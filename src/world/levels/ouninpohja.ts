@@ -9,10 +9,10 @@
 // landing; the biggest has the yellow house by it. WHAT IT IS MEANT TO FAIL YOU AT: carrying
 // speed over blind crests and landing late for the corner.
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
-import { onTrack, querySubtrack } from '../tyrewall.ts';
+import { onTrack } from '../tyrewall.ts';
 import { SURFACES } from '../surfaces.ts';
 import { solidsFromProps } from '../barriers.ts';
-import { hillClimbOf, hillRoadsideOf } from '../../highway/hillground.ts';
+import { hillClimbOf } from '../../highway/hillground.ts';
 import { REACH } from '../../highway/gorge.ts';
 import { OUNINPOHJA_ROAD, OUNINPOHJA_RISE } from './venues/ouninpohja.ts';
 import { fitClimbRoad } from './climbcurves.ts';
@@ -24,9 +24,9 @@ import type { Level, Prop } from '../types.ts';
 // m: the road's width (a Finnish gravel road, ASSUMED); the run-up and the stop zone; the margin
 const OUNIN_ROAD_M = 7, OUNIN_RUNUP_M = 60, OUNIN_STOP_M = 100, OUNIN_MARGIN_M = 150;
 // m of the traced road (game m, from its start) the stage runs between, and the traced points'
-// spacing; m the hillside is laid ahead; m no drop where another part of the road comes this near
+// spacing; m the hillside is laid ahead of the furthest road distance asked about
 const CUT_FROM_M = 1550, CUT_TO_M = 5550, POINT_M = 2;
-const OUNIN_LAY_AHEAD_M = 300, OUNIN_DROP_CLEAR_M = 60;
+const OUNIN_LAY_AHEAD_M = 300;
 /** The stage's name (a parody; the owner's register decides). */
 export const OUNIN_NAME = 'Ouninpoohja';
 /** The stage's length at half scale, m (the menu shows it before the stage is built). */
@@ -63,25 +63,18 @@ export function buildOuninpohja(): Level {
   const baseRise = riseAlong(courseDists, stopEnd, rises);
   const rise = (dist: number) => baseRise(dist) + jumpRise(jumps, dist);
   const hillRoad = hillRoadOf(sub, stopEnd);
-  const hill = hillClimbOf(hillRoad, rise, OUNIN_LAY_AHEAD_M);
-  const drop = hillRoadsideOf(hillRoad, OUNIN_DROP_CLEAR_M);
-  const dropAt = (dist: number, offset: number) => drop(dist > stopEnd ? dist - sub.totalDist
-    : dist, offset, sub.width / 2);
+  const hill = hillClimbOf(hillRoad, rise, OUNIN_LAY_AHEAD_M, true);
   sub.laneDash = [0];
   const gantry = (dist: number) => {
     const pose = onTrack(sub, dist, 0, {});
     return { kind: 'gantry', x: pose.x, y: pose.y, wid: OUNIN_ROAD_M + 8, rot: pose.rot
       + Math.PI / 2 } as Prop;
   };
+    // (no Spikes Peak cliff dressing - roadside drops, scree, drop posts, roadRiseAt - on a WRC
+  // stage: plain verges, trees and rocks; owner 12-07)
   const stones = spikeStones(sub, stopEnd).filter((stone) => (stone.s || 0) < 0.9);
   const props: Prop[] = [...forestOf(sub, stopEnd, jumps), ...jumpFans(sub, jumps),
     ...stones, gantry(2), gantry(finish)];
-  const roadRiseAt = (x: number, y: number) => {
-    const hit = querySubtrack(sub, x, y);
-    if (!Number.isFinite(hit.dist)) return null;
-    const dist = hit.trackDist > stopEnd ? hit.trackDist - sub.totalDist : hit.trackDist;
-    return { rise: rise(dist), outM: hit.dist - OUNIN_ROAD_M / 2 };
-  };
   return {
     id: 'ouninpohja', name: OUNIN_NAME, ghostDir: 'up', base: SURFACES.grass, subtrack: sub, bounds,
     firShare: 0.55, hour: 13,
@@ -91,7 +84,7 @@ export function buildOuninpohja(): Level {
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
     cones: [], props, barriers: [], solids: solidsFromProps(props), lanes: [],
-    stage: { finish }, roadRiseAt, roadside: dropAt,
+    stage: { finish },
     spawn: { x: spawn.x, y: spawn.y, heading: spawn.rot },
   } as Level;
 }

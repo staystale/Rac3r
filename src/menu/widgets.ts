@@ -47,12 +47,12 @@ export function addPane(menu: MenuCtx, wide: boolean): HTMLElement {
  */
 export function menuSoundOf(label: string): string {
   const text = label.replace(/<[^>]*>/g, '').trim().toUpperCase();
-  if (/(RESET|RESTART)/.test(text)) return 'menu-reset';
-  if (text.length > 1 && (text.startsWith('◀') || /(BACK|CLOSE|CANCEL|EXIT)/.test(text))) {
+  if (/\b(RESET|RESTART)\b/.test(text)) return 'menu-reset';
+  if (text.length > 1 && (text.startsWith('◀') || /\b(BACK|CLOSE|CANCEL|EXIT)\b/.test(text))) {
     return 'menu-back';
   }
-  if (/(ON|OFF)/.test(text)) return 'menu-toggle';
-  const isConfirm = /[▶✓]$/.test(text) || /(RESUME|LAUNCH|CONFIRM|START|SAVE)/.test(text);
+  if (/\b(ON|OFF)\b/.test(text)) return 'menu-toggle';
+  const isConfirm = /[▶✓]$/.test(text) || /\b(RESUME|LAUNCH|CONFIRM|START|SAVE)\b/.test(text);
   if (text.length > 1 && isConfirm) return 'menu-confirm';
   return 'menu-tap';
 }

@@ -69,11 +69,12 @@ function leastRadius(sub: Subtrack, from: number, until: number): number {
  * and after the crest.
  * @param sub the road
  * @param finish the course's end, road m
+ * @param wanted the crests wanted (default: Ouninpohja's)
  * @returns the jumps
  */
-export function placeJumps(sub: Subtrack, finish: number): Jump[] {
+export function placeJumps(sub: Subtrack, finish: number, wanted: Jump[] = WANTED): Jump[] {
   const out: Jump[] = [];
-  for (const want of WANTED) {
+  for (const want of wanted) {
     let best: number | null = null;
     for (let shift = 0; shift <= SEARCH_M && best === null; shift += 10) {
       for (const sign of [1, -1]) {

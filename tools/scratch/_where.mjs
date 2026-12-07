@@ -1,0 +1,10 @@
+process.env.OUNINPOHJA = '1';
+const { setLevel } = await import('../../src/world/load.ts');
+const world = await import('../../src/world/state.ts');
+const { placeJumps } = await import('../../src/world/levels/ouninpohjadress.ts');
+setLevel('ouninpohja');
+const lv = world.LEVEL, pts = lv.subtrack.pts, jumps = placeJumps(lv.subtrack, lv.stage.finish);
+const at = (d) => pts.find((q) => q.dist >= d);
+const j = jumps[jumps.length - 1], p = at(j.at + j.half * 1.8);
+console.log(JSON.stringify({ x: +p.x.toFixed(1), y: +p.y.toFixed(1), h: +p.heading.toFixed(2) }));
+const q = at(lv.stage.finish * 0.3); console.log(JSON.stringify({ x: +q.x.toFixed(1), y: +q.y.toFixed(1), h: +q.heading.toFixed(2) }));

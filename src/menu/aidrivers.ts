@@ -3,6 +3,7 @@
 // (CUSTOM once a dial moves), the six field dials (ai/tune.ts), a strip of the field's skill (a
 // mark a driver: red a rookie, blue a pro), RESET to the difficulty, BACK to the setup.
 import { addPane, addButton, addElement } from './widgets.ts';
+import { sfx } from '../audiosfx.ts';
 import { MENU_COL } from './palette.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { tuneOf, TUNE_DIALS, dialWords } from '../ai/tune.ts';
@@ -104,6 +105,7 @@ function addDialRows(panel: HTMLElement, onMove: (key: DialKey, value: number) =
     const input = document.createElement('input');
     input.type = 'range'; input.min = '0'; input.max = '1'; input.step = '0.01';
     input.style.cssText = 'flex:1;min-height:34px;accent-color:' + MENU_COL.accent;
+    input.addEventListener('change', () => sfx('menu-tap'));
     input.addEventListener('input', () => onMove(key, +input.value));
     row.appendChild(input);
     inputs.push(input); labels.push(label);

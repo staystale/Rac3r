@@ -43,11 +43,18 @@ interface Hillside { cells: Map<number, Cell>; rows: Map<number, { sum: number; 
   // road laid at once is seconds of work: it is laid as it is driven)
   askedS: number; aheadM: number;
   // the index of the first road point not yet laid
-  cursor?: number }
+  cursor?: number;
+  // the FAIR far ground: the road's mean rise on a coarse grid (FAR_CELL_M cells), or null
+  coarse: Map<number, { sum: number; count: number }> | null }
 
 // m: a far row's depth up the screen (FAR GROUND: past the hillside, the road's average rise
 // along each row - the hill rising as the road climbs up the screen)
 const FAR_ROW_M = 20;
+// m: a coarse far-ground cell's side (the FAIR far ground: the road's mean rise in the cells round
+// a point, so far from every part of the road the ground keeps the height of the nearest road, not
+// the mean of whatever lies on its world-y row - a cliff of tens of m beside a zigzag road), and
+// how many rings of cells are searched for the nearest laid one
+const FAR_CELL_M = 100, FAR_RINGS = 40;
 
 const KEY_ROW = 1 << 16, KEY_MID = 1 << 15;
 const keyOf = (cellX: number, cellY: number) => (cellX + KEY_MID) * KEY_ROW + cellY + KEY_MID;
@@ -115,7 +122,7 @@ function hillsideAt(side: Hillside, x: number, y: number): number {
   const gridX = x / CELL_M, gridY = y / CELL_M, cellX = Math.floor(gridX),
     cellY = Math.floor(gridY), fracX = gridX - cellX, fracY = gridY - cellY;
   const corner = (offX: number, offY: number) => side.cells.get(keyOf(cellX + offX, cellY + offY));
-  const far = farAt(side, y);
+  const far = side.coarse ? farFair(side.coarse, x, y) : farAt(side, y);
   const heightOf = (cell: Cell | undefined) => (cell ? cellHeight(cell, far) : far);
   return (heightOf(corner(0, 0)) * (1 - fracX) + heightOf(corner(1, 0)) * fracX) * (1 - fracY)
     + (heightOf(corner(0, 1)) * (1 - fracX) + heightOf(corner(1, 1)) * fracX) * fracY;
@@ -168,6 +175,57 @@ function cursorOf(pts: { s: number }[], side: Hillside): number {
 }
 
 /**
+ * Adds a road point's rise to the coarse far-ground grid.
+ * @param coarse the grid
+ * @param x world x, m
+ * @param y world y, m
+ * @param rise the road's rise there, m
+ */
+function addCoarse(coarse: Map<number, { sum: number; count: number }>, x: number, y: number,
+  rise: number): void {
+  const key = keyOf(Math.floor(x / FAR_CELL_M), Math.floor(y / FAR_CELL_M));
+  const known = coarse.get(key);
+  if (known) {
+    known.sum += rise;
+    known.count++;
+  } else coarse.set(key, { sum: rise, count: 1 });
+}
+
+/**
+ * The fair far ground at a point: bilinear between the coarse cells round it; a cell with no road
+ * takes the nearest laid cell's mean.
+ * @param coarse the grid
+ * @param x world x, m
+ * @param y world y, m
+ * @returns m
+ */
+function farFair(coarse: Map<number, { sum: number; count: number }>, x: number,
+  y: number): number {
+  const gridX = x / FAR_CELL_M - 0.5, gridY = y / FAR_CELL_M - 0.5;
+  const cellX = Math.floor(gridX), cellY = Math.floor(gridY);
+  const fracX = gridX - cellX, fracY = gridY - cellY;
+  const meanAt = (colX: number, colY: number): number | null => {
+    const known = coarse.get(keyOf(colX, colY));
+    return known ? known.sum / known.count : null;
+  };
+  const nearest = (colX: number, colY: number): number => {
+    for (let ring = 1; ring <= FAR_RINGS; ring++) {
+      let sum = 0, count = 0;
+      for (let offX = -ring; offX <= ring; offX++) for (let offY = -ring; offY <= ring; offY++) {
+        if (Math.max(Math.abs(offX), Math.abs(offY)) !== ring) continue;
+        const mean = meanAt(colX + offX, colY + offY);
+        if (mean !== null) { sum += mean; count++; }
+      }
+      if (count) return sum / count;
+    }
+    return 0;
+  };
+  const cell = (colX: number, colY: number) => meanAt(colX, colY) ?? nearest(colX, colY);
+  return (cell(cellX, cellY) * (1 - fracX) + cell(cellX + 1, cellY) * fracX) * (1 - fracY)
+    + (cell(cellX, cellY + 1) * (1 - fracX) + cell(cellX + 1, cellY + 1) * fracX) * fracY;
+}
+
+/**
  * Lays the road points grown since the last call onto the hillside (up to its lay-ahead).
  * @param level the road
  * @param side the hillside
@@ -188,6 +246,7 @@ function layNewRoad(level: HillRoad, side: Hillside) {
       known.sum += rise;
       known.count++;
     } else side.rows.set(row, { sum: rise, count: 1 });
+    if (side.coarse) addCoarse(side.coarse, pts[i].x, pts[i].y, rise);
   }
   if (last > first) side.laidS = Math.max(side.laidS, pts[last - 1].s);
 }
@@ -199,16 +258,18 @@ function layNewRoad(level: HillRoad, side: Hillside) {
  * @param riseAt the road's rise at a road distance, m (the track's own profile)
  * @param aheadM how far past the furthest road distance asked about the road is laid, m (the
  * endless road: all of it, as it grows)
+ * @param fair the FAIR far ground (?stoneclear; always on the new WRC stages)
  * @returns the climb
  */
 export function hillClimbOf(level: HillRoad, riseAt: (dist: number) => number,
-  aheadM = Infinity) {
+  aheadM = Infinity, fair = false) {
   const side: Hillside = { cells: new Map(), rows: new Map(), laidS: -Infinity, riseAt,
-    road: null, askedS: -Infinity, aheadM };
+    road: null, askedS: -Infinity, aheadM, coarse: fair ? new Map() : null };
   return (dist: number, x: number, y: number, outM: number): number => {
     // (a new road - a reset, another seed: laid afresh)
     if (side.road !== level._hw) Object.assign(side, { cells: new Map(), rows: new Map(),
-      laidS: -Infinity, road: level._hw, askedS: -Infinity, cursor: undefined });
+      laidS: -Infinity, road: level._hw, askedS: -Infinity, cursor: undefined,
+      coarse: fair ? new Map() : null });
     if (dist > side.askedS) side.askedS = dist;
     const pts = level._hw.pts;
     if (pts.length && pts[pts.length - 1].s > side.laidS && side.laidS < layLimit(side))

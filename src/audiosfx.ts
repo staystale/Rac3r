@@ -174,20 +174,35 @@ export function sfxRandom(): number {
   return seed / 0x7fffffff;
 }
 
+// ms a sound waits for a sleeping context to run (it plays if it wakes within this)
+const ASLEEP_PLAY_MS = 400;
+
 /** The decoded files by id. */
 export type SfxBank = Map<string, AudioBuffer>;
 
-/**
- * Loads every sfx file (a few seconds of sound, decoded once).
- * @param ctx the context
- * @returns the bank (empty when the manifest has no sfx list)
- */
-export async function loadSfxBank(ctx: BaseAudioContext): Promise<SfxBank> {
+/** The sfx files by event file name, from the manifest. */
+export async function sfxFilesOf(): Promise<Record<string, string>> {
   const manifest = await fetchManifest(SOUND_BASE) as SoundManifest & {
     sfx?: Record<string, string> };
-  const bank: SfxBank = new Map();
-  await Promise.all(Object.entries(manifest.sfx ?? {}).map(async ([name, rel]) => {
-    bank.set(name, await grabSound(ctx, SOUND_BASE, rel));
+  return manifest.sfx ?? {};
+}
+
+/**
+ * Loads every sfx file (a few seconds of sound, decoded once). The menu family's files go first
+ * and each file joins the bank as it is decoded (the first taps are heard), and one file that
+ * fails does not take the others with it.
+ * @param ctx the context
+ * @param bank the bank to fill (a new one by default)
+ * @returns the bank (empty when the manifest has no sfx list)
+ */
+export async function loadSfxBank(ctx: BaseAudioContext, bank: SfxBank = new Map()):
+  Promise<SfxBank> {
+  const files = Object.entries(await sfxFilesOf())
+    .sort(([one], [two]) => Number(two.startsWith('menu-')) - Number(one.startsWith('menu-')));
+  await Promise.all(files.map(async ([name, rel]) => {
+    try {
+      bank.set(name, await grabSound(ctx, SOUND_BASE, rel));
+    } catch { /* this one stays silent */ }
   }));
   return bank;
 }
@@ -325,17 +340,28 @@ export function startFuelOn(ctx: BaseAudioContext, out: AudioNode, bank: SfxBank
  */
 export function createSfxPlayer(ctx: AudioContext, groupOut: (group: SfxGroup) => AudioNode):
 SfxPlayer {
-  let bank: SfxBank | null = null;
-  loadSfxBank(ctx).then((loaded) => { bank = loaded; }).catch(() => {});
-  return {
+  const bank: SfxBank = new Map();
+  loadSfxBank(ctx, bank).catch(() => {});
+  const live: SfxPlayer = {
     play(soundId, opts) {
-      if (!bank || ctx.state !== 'running') return;
+      // (a tap that wakes a sleeping context: it plays the moment the context runs, if that is
+      // at once; a click later than that is better missed than heard late)
+      if (ctx.state !== 'running') {
+        const askedAt = performance.now();
+        if (ctx.state !== 'closed') {
+          ctx.resume().then(() => {
+            if (performance.now() - askedAt < ASLEEP_PLAY_MS) live.play(soundId, opts);
+          }).catch(() => {});
+        }
+        return;
+      }
       const def = SFX_DEFS[soundId];
       if (def) playSfxOn(ctx, groupOut(def.group), bank, soundId, opts);
     },
     startFuel() {
-      if (!bank || ctx.state !== 'running') return () => {};
+      if (ctx.state !== 'running') return () => {};
       return startFuelOn(ctx, groupOut('car'), bank);
     },
   };
+  return live;
 }

@@ -10,6 +10,8 @@ import { BATCH6B_TRAFFIC, batch6bShare } from '../newcars8.ts';
 import { BATCH7_TRAFFIC, batch7Share } from '../newcars9.ts';
 import { BATCH9_TRAFFIC, batch9Share } from '../newcars10.ts';
 import { BATCH8_TRAFFIC, batch8VanShare } from '../newcars12.ts';
+import { BATCH10_TRAFFIC, batch10Share } from '../newcars13.ts';
+import { BATCH11_TRAFFIC, batch11Share } from '../newcars14.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -151,12 +153,14 @@ const VAN_PART = { custom: 40, mwb: 25, lwb: 15, swb: 20 };
 const vanWeight = (part: number) => (VANS - SPRINTAHS - batch8VanShare()) * part / 100;
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
-    - NOVICES - GULFMK2S - PUGOAT205S - CINQS - batch5Share('hatch-fwd')],
+    - NOVICES - GULFMK2S - PUGOAT205S - CINQS - batch5Share('hatch-fwd')
+    - batch10Share('hatch-fwd')],
   ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS - batch6Share('saloon-rwd')
     - batch6bShare('saloon-rwd') - batch7Share('saloon-rwd')
     - batch9Share('saloon-rwd')],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS - batch5Share('estate-4x4')
-    - batch6Share('estate-4x4') - batch6bShare('estate-4x4') - batch7Share('estate-4x4')],
+    - batch6Share('estate-4x4') - batch6bShare('estate-4x4') - batch7Share('estate-4x4')
+    - batch11Share('estate-4x4')],
   ['mini-fwd', 1.5],
   ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS - SIERRAHS - batch5Share('hatch-rwd')
     - batch6Share('hatch-rwd') - batch6bShare('hatch-rwd') - batch7Share('hatch-rwd')
@@ -203,6 +207,10 @@ export const VEH: [string, number][] = [
   ...BATCH7_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 9, each at its share while its switch is on (newcars10.ts)
   ...BATCH9_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 11, each at its share while its switch is on (newcars14.ts)
+  ...BATCH11_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 10, each at its share while its switch is on (newcars13.ts)
+  ...BATCH10_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 8 part A's vans, each at its share while its switch is on (newcars12.ts)
   ...BATCH8_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
 ];

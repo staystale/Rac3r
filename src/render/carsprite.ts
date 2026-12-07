@@ -562,6 +562,31 @@ function paintCarBody(spr: SpriteCtx): void {
   if (!OWN_LAMPS.includes(spr.kind)) drawLights(spr);
 }
 
+// where the race number panel sits on car batch 10's and 11's bodies (share of the length, side
+// count): a map of its own, so paintRaceNumber stays short
+const BATCH_NUM_SPOTS: Record<string, number[]> = {
+    beetel: [0.38, 2],
+    uno: [0.38, 2],
+    cleo12: [0.38, 2],
+    pandah: [0.38, 2],
+    aygoh: [0.36, 2],
+    mikra13: [0.38, 2],
+    fiestah: [0.38, 2],
+    fokuss: [0.38, 2],
+    crex: [0.4, 2],
+    pulsah: [0.4, 2],
+    break306: [0.36, 2],
+    passatt: [0.36, 2],
+    mondayoest: [0.36, 2],
+    rs4: [0.36, 2],
+    eleven: [0.68, 1],
+    monno: [0.68, 1],
+    diabolo: [0.5, 2],
+    f355: [0.5, 2],
+    challenga: [0.4, 2],
+    eks5: [0.38, 2],
+};
+
 /**
  * Paints the race number panel where each body has room, when the livery has a number.
  * @param spr the painting context
@@ -570,6 +595,7 @@ function paintRaceNumber(spr: SpriteCtx): void {
   const { NUM, kind, along } = spr;
   if (!NUM) return;
   const numSpot = {
+    ...BATCH_NUM_SPOTS,
     mini: [0.43, 2], lambo: [0.84, 1], mikra: [0.37, 2], kit: [0.385, 2], rxcar: [0.36, 2],
     banger: [0.44, 2], grass: [0.84, 1], drift: [0.405, 2], track: [0.76, 1],
     tractor: [0.78, 2], estate: [0.34, 2], muscle: [0.37, 2], stock: [0.41, 2],
