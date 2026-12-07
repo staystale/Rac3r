@@ -13,6 +13,116 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'break306',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Pugoat 306 Break 1.6',
+    where: 'Test link + &break306=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'passatt',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Folksvagon Passatt Variant 2.0 20v',
+    where: 'Test link + &passatt=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'mondayoest',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Fjord Mondayo Estate 2.0',
+    where: 'Test link + &mondayoest=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'rs4',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Ordi Arr-Ess4 Avant',
+    where: 'Test link + &rs4=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'eleven',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Lotuss Too-Eleven',
+    where: 'Test link + &eleven=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'monno',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Bak Monno',
+    where: 'Test link + &monno=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'diabolo',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Lamburghini Diabolo VT',
+    where: 'Test link + &diabolo=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'f355',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Freeari F355 Berlinetta',
+    where: 'Test link + &f355=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'challenga',
+    added: '2026-12-08',
+    name: 'Car batch 11: the Doge Challenga R/T 383',
+    where: 'Test link + &challenga=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'eks5',
+    added: '2026-12-08',
+    name: 'Car batch 11: the BMV Eks5 3.0d',
+    where: 'Test link + &eks5=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
     id: 'beetel',
     added: '2026-12-08',
     name: 'Car batch 10: the Folksvagon Beetel 1200',

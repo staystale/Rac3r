@@ -185,6 +185,16 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   fokuss: { pipes: [[-0.5, 0.3]] },
   crex: { pipes: [[-0.5, 0.3]] },
   pulsah: { pipes: [[-0.5, 0.3]] },
+  break306: { pipes: [[-0.5, 0.3]] },
+  passatt: { pipes: [[-0.5, 0.3]] },
+  mondayoest: { pipes: [[-0.5, 0.3]] },
+  rs4: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  eleven: { pipes: [[-0.5, 0.3]] },
+  monno: { pipes: [[-0.5, 0.3]] },
+  diabolo: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
+  f355: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
+  challenga: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  eks5: { pipes: [[-0.5, 0.3]] },
   ess2000: { pipes: [[-0.5, 0.3]] }, roadstar: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;

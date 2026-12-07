@@ -9,6 +9,7 @@ import { BATCH7_BITS, BATCH7_DOORS } from './carbits7.ts';
 import { BATCH9_BITS, BATCH9_DOORS } from './carbits8.ts';
 import { BATCH8_BITS, BATCH8_DOORS } from './carbits9.ts';
 import { BATCH10_BITS, BATCH10_DOORS } from './carbits10.ts';
+import { BATCH11_BITS, BATCH11_DOORS } from './carbits11.ts';
 
 /** What a car has to lose. */
 export interface CarBits {
@@ -325,7 +326,7 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'honder-ess2000': { doors: [[0.4, 0.66]], mirrors: edgePaint(0.56) },
   'smurt-roadstar': { doors: [[0.4, 0.66]], mirrors: edgePaint(0.56) },
   ...BATCH7_DOORS,
-  ...BATCH9_DOORS, ...BATCH8_DOORS, ...BATCH10_DOORS,
+  ...BATCH9_DOORS, ...BATCH8_DOORS, ...BATCH10_DOORS, ...BATCH11_DOORS,
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -781,7 +782,7 @@ export const CAR_BITS: Record<string, CarBits> = {
   'smurt-roadstar': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot',
     engine: 'mid', cyl: 3, layout: 'inline', mount: 'trans', radiator: 'sides' },
   ...BATCH7_BITS,
-  ...BATCH9_BITS, ...BATCH8_BITS, ...BATCH10_BITS,
+  ...BATCH9_BITS, ...BATCH8_BITS, ...BATCH10_BITS, ...BATCH11_BITS,
 };
 
 /**

@@ -89,28 +89,29 @@ const CLEO12: RosterRow = {
   susF: 1.4, susZ: 0.38,
   paint: '#2e5da8', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
 };
-// Fiat Panda 4x4 (first generation, 1983-2003, five-speed manual, selectable four-wheel drive;
-// en.wikipedia.org/wiki/Fiat_Panda): the 1,108 cc four across the nose (from 1992), 37 kW (50 PS;
-// the 965 cc of 1983 gave 36 kW); 3,380 x 1,460 mm, wheelbase 2,160 mm, height 1,445 mm; the box
-// has an ultra-low first gear. The drive is taken as 4WD with the system engaged (50 / 50, EST: the
-// game has no selector). EST (the page gave none): the 5,500 rpm and the torque (79 Nm), the 6,000
-// limit, a kerb weight of 830 kg with 62 / 38, the ratios (4.0 / 2.06 / 1.3 / 0.95 / 0.77) and the
-// final drive (set for ~130 km/h), 145/80 R13 tyres, the 1.26 track, Cd 0.42 x 1.7 m^2, the long
-// springs; no ABS.
+// Fiat Panda 4x4 (first generation facelift, 1992-95, five-speed manual, 4WD;
+// auto-data.net/en/fiat-panda-zaf-141-facelift-1991-1.1-ie-4x4-50hp-6916): the 1.1 ie four across
+// the nose, 50 hp (36.8 kW) at 5,250 and 84 Nm at 3,000; kerb weight 800 kg; 3,435 x 1,500 mm,
+// wheelbase 2,170 mm, height 1,485 mm, tracks 1,254 / 1,258 mm, 145/70 R13; top speed 130 km/h,
+// 0-100 km/h 19.5 s (the same page; 19 s for the 55 hp of 1995-96). The box has an ultra-low first
+// gear (en.wikipedia.org/wiki/Fiat_Panda). The drive is taken as 4WD with the system engaged
+// (50 / 50, EST: the game has no selector). EST (the page gave none): the 6,000 limit, the ratios
+// (a crawler first, then 3.0 / 1.9 / 1.3 / 0.95) and the final drive (set for the 130 km/h), the
+// 62 / 38 weight split, Cd 0.42 x 1.7 m^2, the long springs; no ABS.
 const PANDAH: RosterRow = {
   id: 'fyat-pandah4x4', name: 'Fyat Pandah 4x4', kind: 'pandah', cls: 'road',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.19, cyl: 4,
   aids: { abs: false, tcs: false },
-  mass: 830, lf: 0.82, lr: 1.34, len: 3.38, wid: 1.46, trackWidth: 1.26,
-  tyreWidth: 0.145, wheelR: tyreR(145, 80, 13),
+  mass: 800, lf: 0.825, lr: 1.345, len: 3.435, wid: 1.5, trackWidth: 1.256,
+  tyreWidth: 0.145, wheelR: tyreR(145, 70, 13),
   drive: 0.5, brakeBiasF: 0.64, caF: 63000,
   caR: 52000, mu: 1.05,
-  curve: realCurve({ idle: 900, low: 0.55, nm: 79, nmFrom: 2500, nmTo: 3500,
-    kw: 37, kwAt: 5500, redline: 6000 }),
+  curve: realCurve({ idle: 900, low: 0.55, nm: 84, nmFrom: 2500, nmTo: 3500,
+    kw: 36.8, kwAt: 5250, redline: 6000 }),
   redline: 6000, upshiftRpm: 5700, downshiftRpm: 3000, idleRpm: 900,
-  gears: [4, 2.06, 1.3, 0.95, 0.77], finalDrive: 4.9,
-  dragC: dragOf(0.42, 1.7),
+  gears: [5.4, 3.0, 1.9, 1.3, 0.95], finalDrive: 4.1,
+  dragC: dragOf(0.42, 1.78),
   susF: 1.3, susZ: 0.42,
   paint: '#e8e2d0', trim: '#2a2d34', glass: '#2a2f38', rim: '#8a9099',
 };
@@ -234,27 +235,29 @@ const CREX: RosterRow = {
   paint: '#c42a22', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 // Nissan Pulsar GTI-R (N14, 1990-94, five-speed manual, ATTESA four-wheel drive;
-// en.wikipedia.org/wiki/Nissan_Pulsar): the SR20DET 2.0 turbo four across the nose, 169 kW (230 PS)
-// at 6,400 and 284 Nm at 4,800; kerb weight 1,220 kg; 232 km/h (the maker's claim), 0-100 5.4 s;
-// the N14's 4,146 x 1,660 mm, wheelbase 2,430 mm, height 1,400 mm. The Group A rally homologation
-// base. EST (the page gave none): the 7,000 limit, a 50 / 50 drive split (ATTESA's split not
-// stated), the 62 / 38 weight split, the ratios (3.214 / 1.909 / 1.392 / 1.0 / 0.743) and the
-// final drive (set for 232 km/h), 205/55 R15 tyres, the 1.43 track, Cd 0.34 x 2.05 m^2, the CG,
-// the springs; ABS, no traction control. Its turbo in physics/turbo.ts (a small single, EST). Its
-// rally version is the upgrade target, later.
+// gtir-registry.com/threads/nissan-gti-r-specifications.372, en.wikipedia.org/wiki/Nissan_Pulsar):
+// the SR20DET 2.0 turbo four across the nose (a Garrett TB2804, 0.73 bar), 169 kW (230 PS) at 6,400
+// and 284 Nm at 4,800; kerb weight 1,220 kg (RA); 3,975 x 1,690 mm, wheelbase 2,430 mm, height
+// 1,410 mm, tracks 1,446 / 1,421 mm; 195/55 R14 tyres; the RA box 3.285 / 1.850 / 1.272 / 0.954 /
+// 0.740 and the 4.125 final drive; 232 km/h (the maker's claim), 0-100 5.4 s (Wikipedia; the
+// registry says "5 seconds"). The Group A rally homologation base. The 7,500 limit is the cluster's
+// redline forum posters quote (no manual found). EST (no source): a 50 / 50 drive split (ATTESA's
+// split not stated), the 62 / 38 weight split, Cd 0.34 x 2.05 m^2, the CG, the springs; ABS,
+// no traction control. Its turbo in physics/turbo.ts (a small single, EST). Its rally version is
+// the upgrade target, later.
 const PULSAH: RosterRow = {
   id: 'nissun-pulsah', name: 'Nissun Pulsah GTi-Arr', kind: 'pulsah', cls: 'road',
-  rimIn: 15,   // its real rim, inches (what tyres fit)
+  rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: false },
-  mass: 1220, lf: 0.97, lr: 1.46, len: 4.146, wid: 1.66, trackWidth: 1.43,
-  tyreWidth: 0.205, wheelR: tyreR(205, 55, 15),
+  mass: 1220, lf: 0.923, lr: 1.507, len: 3.975, wid: 1.69, trackWidth: 1.434,
+  tyreWidth: 0.195, wheelR: tyreR(195, 55, 14),
   drive: 0.5, brakeBiasF: 0.64, caF: 98000,
   caR: 81000, mu: 1.15,
   curve: realCurve({ idle: 900, low: 0.5, nm: 284, nmFrom: 3800, nmTo: 5000,
-    kw: 169, kwAt: 6400, redline: 7000 }),
-  redline: 7000, upshiftRpm: 6700, downshiftRpm: 3800, idleRpm: 900,
-  gears: [3.214, 1.909, 1.392, 1, 0.743], finalDrive: 3.7,
+    kw: 169, kwAt: 6400, redline: 7500 }),
+  redline: 7500, upshiftRpm: 7200, downshiftRpm: 3800, idleRpm: 900,
+  gears: [3.285, 1.85, 1.272, 0.954, 0.74], finalDrive: 4.125,
   dragC: dragOf(0.34, 2.05),
   susF: 1.8, susZ: 0.34,
   paint: '#e4e5e8', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
