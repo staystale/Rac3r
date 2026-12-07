@@ -109,6 +109,10 @@ const KINDS: Record<WeatherKind, { rain: number; snow: number; airC: number; sun
 // melts at ICE_MELT_SHARE of snow's rate (a level's ice was half gone in 8 s at 12 C, snow in 7
 // min)
 const WINTER_COLD_AIR_C: [number, number] = [-4, 7], WINTER_SUN = 0.25;
+// the south: the UK's rows turned over (clock.ts localSeason), with a winter that rarely snows
+// (Bathurst: frosts, snow now and then, not a quarter of the days)
+const SOUTH_WINTER: Row = { chance: { ...SEASONS[0].chance, snow: 0.05, dry: 0.60 },
+  airC: WINTER_COLD_AIR_C };
 export const ICE_MELT_SHARE = 0.5;
 // ONE COLD-SURFACE ORDER: coverfield.ts (the order), snowwear.ts (driven ice), puddles.ts (rain on
 // tyre-made ice)
@@ -137,8 +141,9 @@ const SNOWY_SNOW_K = 4, SNOWY_AIR_C = -5;
 function seasonOdds(season: number, isSnowy: boolean, climate: Climate = levelClimate()) {
   // a local climate's own row (?localseason); the south uses the UK's, turned over; north = the UK
   const rows = CLIMATE_ROWS[climate], local = localSeason(season, climate);
-  const chance = rows ? rows[season].chance : SEASONS[local].chance;
-  const airC = rows ? rows[season].airC : airRange(local);
+  const south = climate === 'south' && local === 0 ? SOUTH_WINTER : null;
+  const chance = rows ? rows[season].chance : (south ?? SEASONS[local]).chance;
+  const airC = rows ? rows[season].airC : (south ? south.airC : airRange(local));
   if (!isSnowy) return { chance, airC };
   const biased = { ...chance, snow: chance.snow * SNOWY_SNOW_K };
   const total = Object.values(biased).reduce((sum, share) => sum + share, 0);
