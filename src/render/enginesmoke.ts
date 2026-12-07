@@ -175,6 +175,16 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   vectrah: { pipes: [[-0.5, 0.3]] },
   lagoona: { pipes: [[-0.5, 0.3]] },
   xsarah: { pipes: [[-0.5, 0.3]] },
+  beetel: { pipes: [[-0.5, 0.2]] },
+  uno: { pipes: [[-0.5, 0.3]] },
+  cleo12: { pipes: [[-0.5, 0.3]] },
+  pandah: { pipes: [[-0.5, 0.3]] },
+  aygoh: { pipes: [[-0.5, 0.3]] },
+  mikra13: { pipes: [[-0.5, 0.3]] },
+  fiestah: { pipes: [[-0.5, 0.3]] },
+  fokuss: { pipes: [[-0.5, 0.3]] },
+  crex: { pipes: [[-0.5, 0.3]] },
+  pulsah: { pipes: [[-0.5, 0.3]] },
   ess2000: { pipes: [[-0.5, 0.3]] }, roadstar: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;
