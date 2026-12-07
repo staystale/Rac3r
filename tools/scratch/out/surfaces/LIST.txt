@@ -1,0 +1,32 @@
+SURFACE LOOPS (worker/i-surfaces). 6.5 s steady loops, seam crossfaded 0.5 s, 22050 Hz mono 16-bit, RMS matched to the loop the surface uses now:
+  gravel: gravel-1-loop (-22.3 dB RMS)
+  dirt: gravel-1-loop (-22.3 dB RMS; dirt uses the gravel loop today)
+  sand: gravel-1-loop (-22.3 dB RMS; sand uses the gravel loop today)
+  mud: grass-1-loop (-15.9 dB RMS; mud uses the grass loop today)
+  grass: grass-1-loop (-15.9 dB RMS)
+  snow: snow-r1..r3 (-29.0 dB RMS)
+Peak at most -3 dBFS (a soft limiter was used on a few peaky sources). Real recordings, Freesound previews fetched with the default client header.
+Engine-heavy sources were high-passed to take the engine out (cutoffs in tools/scratch/out/surfaces/surf-spec3.json).
+
+roadfx-gravel-1.wav  <- Driving On Gravel by adamdavidsmith, CC0, https://freesound.org/people/adamdavidsmith/sounds/877159/
+roadfx-gravel-2.wav  <- Tires on Gravel Road 1 by OBXJohn, CC0, https://freesound.org/people/OBXJohn/sounds/251661/
+roadfx-gravel-3.wav  <- Tires on Gravel Road 2 by OBXJohn, CC0, https://freesound.org/people/OBXJohn/sounds/251662/
+roadfx-gravel-4.wav  <- car tire on gravel rear cu blyth 21 6 12.flac by TRP, CC0, https://freesound.org/people/TRP/sounds/577504/
+roadfx-dirt-1.wav  <- Car driving at fast speed on dirt road, recorded with microphone through the window by felix.blume, CC0, https://freesound.org/people/felix.blume/sounds/685233/
+roadfx-dirt-2.wav  <- auto truck int driving on dirt road +small rocks hitting bottom of car.flac by kyles, CC0, https://freesound.org/people/kyles/sounds/637192/
+roadfx-dirt-3.wav  <- SUV_DIRT ROAD_POV.WAV by peqdavid5, CC0, https://freesound.org/people/peqdavid5/sounds/403669/
+roadfx-dirt-4.wav  <- camion pesado avanzando sobre tierra / heavy truck advancing on land by jusebago, CC0, https://freesound.org/people/jusebago/sounds/515042/
+roadfx-mud-1.wav  <- Land Rover Muddy road water.mp3 by vandenbempt, CC BY 3.0, https://freesound.org/people/vandenbempt/sounds/240202/  [CREDIT NEEDED]
+roadfx-mud-2.wav  <- Cars running over puddles. [ Close traffic, cars, wet road, puddle sounds, after rain ] by Milkybread, CC0, https://freesound.org/people/Milkybread/sounds/830376/
+roadfx-mud-3.wav  <- Cars_driving_slush_road.wav by Zabuhailo, CC BY 4.0, https://freesound.org/people/Zabuhailo/sounds/190997/  [CREDIT NEEDED]
+roadfx-mud-4.wav  <- car-slush.wav by ilmari_freesound, CC0, https://freesound.org/people/ilmari_freesound/sounds/577826/
+roadfx-sand-1.wav  <- desert near oasis dune nearby buggy drive out into dunes and group of tourists laughing having good time up on dune to right Huacachina, Peru, South America.wav by kyles, CC0, https://freesound.org/people/kyles/sounds/413901/
+roadfx-sand-2.wav  <- quad along coast 170505.wav by klankbeeld, CC BY 4.0, https://freesound.org/people/klankbeeld/sounds/551117/  [CREDIT NEEDED]
+roadfx-sand-3.wav  <- VEH_bike_driveBy_Sand_wind_distantWaves_IrmH by Irmsch, CC0, https://freesound.org/people/Irmsch/sounds/750595/
+roadfx-sand-4.wav  <- S07-14 VW dune buggy starts & drives around.wav by craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/675200/
+roadfx-grass-1.wav  <- Tractor driving in the fields from far away.wav by BonnyOrbit, CC0, https://freesound.org/people/BonnyOrbit/sounds/645861/
+roadfx-grass-2.wav  <- JizdaAbrzdeniPolniCesta.WAV by Dr. Macak, CC0, https://freesound.org/people/Dr.%20Macak/sounds/484419/
+roadfx-grass-3.wav  <- Quad motorcycle driving in the forest - starts - turns off by felix.blume, CC0, https://freesound.org/people/felix.blume/sounds/414164/
+roadfx-snow-1.wav  <- tires_snow_ice_slow.wav by dunebuggy, CC0, https://freesound.org/people/dunebuggy/sounds/71099/
+roadfx-snow-2.wav  <- cars drive slow wet snow.mp3 by Bidone, CC0, https://freesound.org/people/Bidone/sounds/66048/
+roadfx-snow-3.wav  <- car over frozen snow ice 005 141228_0475 MS.wav by klankbeeld, CC BY 4.0, https://freesound.org/people/klankbeeld/sounds/262704/  [CREDIT NEEDED]
