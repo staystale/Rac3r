@@ -107,6 +107,30 @@ function wakeAudio(state: AudioState): void {
   // (a page that is hidden stays silent: coming back wakes it)
   if (typeof document !== 'undefined' && document.hidden) return;
   ctx.resume().catch(() => {});
+  // (older iOS Safari only unlocks a context that STARTS a sound inside the gesture: a one-frame
+  // silent buffer does it and costs nothing elsewhere)
+  try {
+    const blip = ctx.createBufferSource();
+    blip.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    blip.connect(ctx.destination);
+    blip.start(0);
+  } catch {
+    // a context that refuses even this is woken by the next gesture
+  }
+}
+
+/**
+ * Asks iOS Safari (17+) to treat the game's sound as playback, so the phone's silent switch does
+ * not mute it, as a game's sound is not a ringtone. Ignored where the page cannot ask.
+ */
+function askForPlayback(): void {
+  const nav = (typeof navigator !== 'undefined' ? navigator : null) as
+    (Navigator & { audioSession?: { type: string } }) | null;
+  try {
+    if (nav && nav.audioSession) nav.audioSession.type = 'playback';
+  } catch {
+    // older browsers: nothing to ask
+  }
 }
 
 /**
@@ -157,6 +181,7 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
   }
 
   try {
+    askForPlayback();
     const ctx = state.ctx = new AudioCtx();
     armWake(state);
     if (ctx.state === 'suspended') {
