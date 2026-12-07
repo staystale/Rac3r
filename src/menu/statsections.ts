@@ -10,6 +10,7 @@ import { ROSTER, TYRE_BRANDS, fittedTyre } from '../cars.ts';
 import { CAR_STATS } from '../carstats.ts';
 import { levelsOf, stockLevels, LEVEL_MIN, LEVEL_MAX, type StatName } from '../carlevels.ts';
 import { addButton, addElement } from './widgets.ts';
+import { sfx } from '../audiosfx.ts';
 import { addIconRow, paintPipBar, type Pip } from './panelrow.ts';
 import {
   STATS, SCORE_OUT_OF, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
@@ -102,7 +103,10 @@ function addStatSection(ctx: SectionCtx, parent: HTMLElement, info: StatInfo) {
   now.forEach((row, i) => {
     const line = addElement(text, 'div', rowMarkup(row, ref[i]), 'sub');
     line.style.cursor = 'pointer';
-    line.addEventListener('click', () => ctx.open(info.stat));
+    line.addEventListener('click', () => {
+      sfx('menu-tap');
+      ctx.open(info.stat);
+    });
   });
   if (!levels) return;
   addButton(menu, control, info.isBuilt ? 'UPGRADE ▸' : 'COMING ▸', () => ctx.open(info.stat),

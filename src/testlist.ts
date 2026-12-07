@@ -123,6 +123,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'missing or wrong in a crash, a wrong size beside other cars.',
   },
   {
+    id: 'soundwake',
+    added: '2026-12-07',
+    name: 'Sound after leaving the game, and the button sounds (menus and in-race HUD)',
+    where: 'Test link + &moresounds=1&limiter=1',
+    try: 'Leave the game for another app (or lock the phone) and come back, with the menu up and '
+      + 'in a race: tap once, the sound should be back. Then tap every kind of button: menu '
+      + 'buttons, tabs, arrows, sliders (a tick when you let go), the stat rows, the walkthrough '
+      + 'NEXT / SKIP, and in a race RESTART, RESET, the pause II, the volume chip, LIGHTS and '
+      + 'the steer arrows, the speed readout (units). BACK and CLOSE should sound different '
+      + 'from RESUME and LAUNCH.',
+    wrong: 'No sound after coming back (even after a tap), a button or slider that is silent, '
+      + 'the first tap after a page load silent, a held pedal that clicks.',
+  },
+  {
     id: 'beetel',
     added: '2026-12-08',
     name: 'Car batch 10: the Folksvagon Beetel 1200',

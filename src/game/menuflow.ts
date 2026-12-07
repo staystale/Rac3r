@@ -353,6 +353,8 @@ export function eventKind() {
   return null;
 }
 export function openPause() {
+  // (the pause button's tap; its RESUME and the other buttons sound as menu buttons)
+  sfx('menu-tap');
   saveRecords();
   shared.paused = true;
   const kind = eventKind();
