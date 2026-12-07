@@ -1,9 +1,9 @@
-// world/tapefair.ts - THE FAIR TAPE RULE (?stoneclear, and always on the new WRC stages): the rally
+// world/tapefair.ts - THE FAIR TAPE RULE (on every level with tape, owner 12-07): the rally
 // tape of world/load.ts (a run of light posts, 2.5 m past the edge on a corner's inside and 5.5 m
 // on its outside, with a chance to STICK to a car) is left out of a bend too tight to take at
 // speed: a car that takes a 7 m-radius kink wide at 50 km/h drives through both runs and stops
 // dead in the tape (the demo driver stalled in it at Col de Turini's m 1040, and the AI with it).
-import type { Cone, Level, Solid, Subtrack } from './types.ts';
+import type { Cone, Solid, Subtrack } from './types.ts';
 
 // m: a bend whose least radius is under this carries no tape (half the road + the inside run's
 // 2.5 m + the room a car needs to swing through the corner)

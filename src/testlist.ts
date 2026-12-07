@@ -293,10 +293,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
   },
   {
-    id: 'stoneclear',
+    id: 'fairstages',
     added: '2026-12-07',
-    name: 'Fair hairpins: stones, posts, tape and ground (?stoneclear: Spikes Peak and the stages)',
-    where: 'Test link + &stoneclear=1: Spikes Peak and the rally stages (new stages always)',
+    name: 'Fair hairpins: stones, posts, tape and ground on every stage with tape (now default)',
+    where: 'Spikes Peak, the rally stages and the rallycross levels (no switch: always on)',
     try: 'Drive Spikes Peak and the hairpins of other stages: no boulder-size loose stone within '
       + '1.2 m of the road edge, drop posts 1.6 m out and none through a tight bend, and no tape '
       + 'on bends tighter than 12 m radius, and no climb inside a hairpin (the two legs meet at '

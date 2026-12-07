@@ -15,7 +15,6 @@ import { hillClimbOf, hillRoadsideOf } from '../../highway/hillground.ts';
 import { REACH } from '../../highway/gorge.ts';
 import { STEP } from '../../highway/presets.ts';
 import { SPIKES5_ROAD, SPIKES5_RISE } from './venues/spikes5.ts';
-import { FIX } from '../../core/fixes.ts';
 import { looseStones, spikeDropPosts, spikeStones, spikeRocks } from './spikesdress.ts';
 import { fitClimbRoad } from './climbcurves.ts';
 import { flattenHairpinRise } from './hairpinrise.ts';

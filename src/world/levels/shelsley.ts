@@ -12,7 +12,6 @@
 // outside, spectators at the S (world/levels/shelsleydress.ts); grass off the road. What the
 // player is meant to fail at: carrying speed up a steep, narrow, tree-lined lane, and braking for
 // the S. North up.
-import { FIX } from '../../core/fixes.ts';
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
 import { onTrack, querySubtrack } from '../tyrewall.ts';
 import { SURFACES } from '../surfaces.ts';

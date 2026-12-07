@@ -16,7 +16,7 @@ const STONES_EVERY_M = 6, STONES_CHANCE = 0.5, STONES_FROM_M = 1.2, STONES_BAND_
 const SPIKE_ROCKS_MAX = 160, ROCKS_EVERY_M = 2, ROCKS_TIGHT_DEG = 35, ROCKS_SPAN_M = 12,
   ROCKS_TIGHT_CHANCE = 0.22, ROCKS_EDGE_CHANCE = 0.006;
 // m: a movable stone lies this far either side of the road's edge (inside it to just past it);
-// with the FAIR rule (?stoneclear, and always on a new stage: Turini, Sardinia) a stone bigger than
+// with the FAIR rule (owner 12-07: on wherever there are loose stones) a stone bigger than
 // a pebble lies at least ROCKS_BIG_GAP_M past the edge (a car that takes a hairpin wide at 6-13
 // km/h stops dead on a heavy stone: the demo driver stalled on one at Turini's m 1049 and Spikes
 // Peak's m 3588), and so does every drop post (POSTS_FAIR_OUT_M)
@@ -185,7 +185,7 @@ export function looseStones(props: Prop[], sub: Subtrack): Cone[] {
 /**
  * The loose stones without any bigger than a pebble nearer than ROCKS_BIG_GAP_M to the edge of any
  * part of the road (a hairpin's other leg included): the one rule for every stage with loose
- * stones (Col de Turini always; Spikes Peak with ?stoneclear).
+ * stones (Col de Turini, Spikes Peak).
  * @param stones the loose stones
  * @param sub the road
  * @returns the fair ones

@@ -90,8 +90,9 @@ export function drawGroundField(groundCtx: GroundCtx) {
           }
           ctx.imageSmoothingEnabled = false;
         } else ctx.fillStyle = artBase(groundCtx, material, '#8a7a5a');
-        const north = chunkY * FIELD_CHUNK_M, rowFrom = Math.max(0, Math.floor((minY - north)
-          / FIELD_CELL_M)), rowTo = Math.min(rows.length - 1, Math.floor((maxY - north) / FIELD_CELL_M));
+        const north = chunkY * FIELD_CHUNK_M;
+        const rowFrom = Math.max(0, Math.floor((minY - north) / FIELD_CELL_M));
+        const rowTo = Math.min(rows.length - 1, Math.floor((maxY - north) / FIELD_CELL_M));
         for (let row = rowFrom; row <= rowTo; row++) {
           const runs = rows[row], top = Math.round((north + row * FIELD_CELL_M) * ppm);
           const high = Math.round((north + (row + 1) * FIELD_CELL_M) * ppm) - top;
