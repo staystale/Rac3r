@@ -1,21 +1,22 @@
 // render/ground/fieldpaint.ts - THE GROUND FIELD PAINTED (Level.groundField, world/groundfield.ts):
 // the base ground's materials in soft ragged patches. The world is cut into FIELD_CHUNK_M chunks; a
 // chunk's cells (the field's own 0.5 m grid, sampled at each cell's centre as the tyres' lookup
-// does) are run-length merged per material into one Path2D in world metres, cached (at most
-// MAX_CHUNKS). A tile paint clips each material's path in its chunks, fills the material's base
-// colour and paints its pattern layers over - a handful of clip+fill+layer passes a tile, not one
-// per cell.
+// does) are run-length merged per material into rects in world metres, cached (at most
+// MAX_CHUNKS). A tile paint fills each material's runs with its own texture pattern (or its base
+// colour), the rects' edges snapped to whole pixels so neighbours meet with no seam: a few
+// patterns a tile, not one per cell.
 import { LEVEL } from "../../world/state.ts";
 import { FIELD_CELL_M } from "../../world/groundfield.ts";
 import type { GroundField } from "../../world/groundfield.ts";
 import type { GroundCtx } from "./types.ts";
-import { paintLayers, artBase } from "./art.ts";
+import { artBase, surfaceTexture } from "./art.ts";
+import { TEX_PPM } from "../textures.ts";
 
-// m: a chunk's side; how many chunks are kept; m the runs overlap by (no hairline seams)
-const FIELD_CHUNK_M = 32, MAX_CHUNKS = 160, SEAM_M = 0.03;
+// m: a chunk's side; how many chunks are kept
+const FIELD_CHUNK_M = 32, MAX_CHUNKS = 160;
 
-/** One chunk: a path per material (in world metres). */
-type Chunk = Map<string, Path2D>;
+/** One chunk: per material its runs as [x, y, width, height] in world metres, flattened. */
+type Chunk = Map<string, number[]>;
 const CHUNKS = new Map<string, Chunk>();
 let chunksOf: GroundField | null = null;
 
@@ -24,7 +25,7 @@ let chunksOf: GroundField | null = null;
  * @param field the field
  * @param chunkX the chunk's column
  * @param chunkY the chunk's row
- * @returns the paths by material (a chunk of only base ground has none)
+ * @returns the runs by material (a chunk of only base ground has none)
  */
 function chunkAt(field: GroundField, chunkX: number, chunkY: number): Chunk {
   if (chunksOf !== field) {
@@ -45,10 +46,9 @@ function chunkAt(field: GroundField, chunkX: number, chunkY: number): Chunk {
         : null;
       if (col > 0 && found === runId && col < cells) continue;
       if (runId) {
-        let path = paths.get(runId);
-        if (!path) paths.set(runId, (path = new Path2D()));
-        path.rect(west + runFrom * FIELD_CELL_M - SEAM_M, y - SEAM_M,
-          (col - runFrom) * FIELD_CELL_M + 2 * SEAM_M, FIELD_CELL_M + 2 * SEAM_M);
+        let runs = paths.get(runId);
+        if (!runs) paths.set(runId, (runs = []));
+        runs.push(west + runFrom * FIELD_CELL_M, y, (col - runFrom) * FIELD_CELL_M, FIELD_CELL_M);
       }
       runFrom = col;
       runId = found;
@@ -76,16 +76,25 @@ export function drawGroundField(groundCtx: GroundCtx) {
     chunkX++) {
     for (let chunkY = Math.floor(minY / FIELD_CHUNK_M); chunkY <= Math.floor(maxY / FIELD_CHUNK_M);
       chunkY++) {
-      for (const [material, path] of chunkAt(field, chunkX, chunkY)) {
-        const left = chunkX * FIELD_CHUNK_M, top = chunkY * FIELD_CHUNK_M;
+      for (const [material, runs] of chunkAt(field, chunkX, chunkY)) {
+        const art = groundCtx.SURFACE_ART[material];
+        const tex = art && !view.noPatterns ? surfaceTexture(groundCtx, material, art) : null;
         ctx.save();
         ctx.translate(originX, originY);
-        ctx.scale(ppm, ppm);
-        ctx.clip(path);
-        ctx.scale(1 / ppm, 1 / ppm);
-        ctx.fillStyle = artBase(groundCtx, material, '#8a7a5a');
-        ctx.fillRect(left * ppm, top * ppm, FIELD_CHUNK_M * ppm, FIELD_CHUNK_M * ppm);
-        paintLayers(groundCtx, material, left, top, left + FIELD_CHUNK_M, top + FIELD_CHUNK_M);
+        if (tex) {
+          const pattern = ctx.createPattern(tex, 'repeat');
+          if (pattern) {
+            const unit = ppm / TEX_PPM;
+            pattern.setTransform(new DOMMatrix().scale(unit, unit));
+            ctx.fillStyle = pattern;
+          }
+          ctx.imageSmoothingEnabled = false;
+        } else ctx.fillStyle = artBase(groundCtx, material, '#8a7a5a');
+        for (let at = 0; at < runs.length; at += 4) {
+          const left = Math.round(runs[at] * ppm), top = Math.round(runs[at + 1] * ppm);
+          ctx.fillRect(left, top, Math.round((runs[at] + runs[at + 2]) * ppm) - left,
+            Math.round((runs[at + 1] + runs[at + 3]) * ppm) - top);
+        }
         ctx.restore();
       }
     }

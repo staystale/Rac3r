@@ -316,8 +316,10 @@ export function doReset() {
     resetCar(car, x, y, heading);
     if (keepT) car.tyreT = keepT.slice();
   };
-  if (resetOnJoker(resetKeepingTyres) || resetOnShoulder(resetKeepingTyres)
-    || resetOnCircuit(resetKeepingTyres)) {
+  // (a level with no known road - the Dakar desert - skips the circuit and shoulder snaps: the
+  // car goes back on its own trail, below)
+  if (!LEVEL.resetToTrail && (resetOnJoker(resetKeepingTyres)
+    || resetOnShoulder(resetKeepingTyres) || resetOnCircuit(resetKeepingTyres))) {
     // (the camera jumps to the car here too, as on the crumb and spawn paths)
     if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
     return;

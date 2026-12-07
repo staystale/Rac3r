@@ -20,6 +20,7 @@ import type { Cone, Level, Point, Prop } from './world/types.ts';
 import { STEP_M, Taken, beside } from './dakarlib.ts';
 import type { Build, RoutePt } from './dakarlib.ts';
 import { dakarField } from './dakarfield.ts';
+import { layJunk } from './dakarjunk.ts';
 import { makeGroundField } from './world/groundfield.ts';
 import { clearOfRoute, layTerrain } from './dakarterrain.ts';
 import type { DakarGate } from './world/dakartypes.ts';
@@ -322,6 +323,7 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
   layScatter(build);
   layCamps(build);
   layTerrain(build);
+  layJunk(build, gates);
   const road = route.map((point): Point => [point.x, point.y]), count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], STOP_M);
   const runUp = straightOn(road[0], road[1], RUNUP_M).reverse();
@@ -345,7 +347,7 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
     floor: Math.ceil(Math.max(-bounds.x0, bounds.x1, -bounds.y0, bounds.y1)),
     camber: { maxDeg: 0, refR: 60, crown: 0, edge: 5, sections: [] },
     zones: build.zones, bumps: prepBumps(build.bumps), covers: build.covers,
-    patches: build.patches, groundField: makeGroundField(dakarField(seed, build.anchors)),
+    patches: build.patches, resetToTrail: true, groundField: makeGroundField(dakarField(seed, build.anchors)),
     seams: false,
     paint: [line(road[0][0], road[0][1], route[0].h),
       line(road[count - 1][0], road[count - 1][1], route[count - 1].h)],
