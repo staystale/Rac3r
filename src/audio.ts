@@ -2,6 +2,7 @@
 // (audioroad.ts: squeal, surfaces, thumps, rain), the sirens and the group volumes.
 // Runs purely client-side; safely no-ops in Node or headless test runners (CLAUDE.md §5).
 
+import { createSfxPlayer, isMoreSounds, registerSfx } from './audiosfx.ts';
 import { crashNearness, playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG }
   from './audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
@@ -16,7 +17,7 @@ import { updateRimSounds, rimDebug } from './audiorim.ts';
 import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
-import { buildDuck, buildGroups, duckBeds, MENU_RACE_LEVEL, loadGroupSettings,
+import { buildMixPath, duckBeds, isLimiterWanted, MENU_RACE_LEVEL, loadGroupSettings,
   setGroupVolume, toggleGroupMute, registerSoundApi } from './audiogroups.ts';
 import type { DuckNodes, GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
@@ -50,7 +51,8 @@ interface AudioCar {
   onRim?: boolean[]; wheelOff?: boolean[];   // the metal on the ground (audiorim.ts)
   surface?: { id: string; under?: string };
   t?: { satF?: number; satR?: number; slipSpeedF?: number; slipSpeedR?: number; lockedF?: boolean;
-    lockedR?: boolean; vLong?: number; vLat?: number; ax?: number };
+    lockedR?: boolean; vLong?: number; vLat?: number; ax?: number; absWorking?: boolean };
+  absPulses?: number;   // the ABS valve's release count (the squeal's bursts, audioroad.ts)
 }
 
 /**
@@ -121,17 +123,21 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
       ctx.resume().catch(() => {});
     }
 
-    // Master output gain
-    const masterGain = state.masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(state.muted ? 0 : state.volume, ctx.currentTime);
-    masterGain.connect(ctx.destination);
-    // (the menu race plays quieter: setMenuRace)
-    const raceBus = state.raceBus = ctx.createGain();
-    raceBus.gain.setValueAtTime(state.menuRace ? MENU_RACE_LEVEL : 1, ctx.currentTime);
-    raceBus.connect(masterGain);
-    state.groups = buildGroups(ctx, masterGain, state.groupSets, raceBus);
-    // (the beds play through the duck gains, under the crash impacts)
-    state.duck = buildDuck(ctx, state.groups);
+    // the mix: the master gain (and, with ?limiter=1, the limiter before the speakers), the race
+    // bus (the menu race plays quieter: setMenuRace), the groups, the duck gains the beds play
+    // through under the crash impacts
+    const mix = buildMixPath(ctx, state.groupSets, state.muted ? 0 : state.volume,
+      state.menuRace ? MENU_RACE_LEVEL : 1, isLimiterWanted());
+    state.masterGain = mix.master;
+    state.raceBus = mix.raceBus;
+    state.groups = mix.groups;
+    state.duck = mix.duck;
+    // (?moresounds=1: the controls, pit stop, garage, animal and thunder sounds; they are clicks
+    // and impacts, so they play past the duck)
+    if (isMoreSounds()) {
+      const live = state as LiveAudio;
+      registerSfx(createSfxPlayer(ctx, (group) => outOf(live, group, true)));
+    }
 
     // the road and rain recordings load now (in the tap that starts the game, before its level
     // appears), not on the first frame of the race

@@ -156,7 +156,6 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   gtarr: { pipes: [[-0.5, -0.15], [-0.5, -0.05], [-0.5, 0.05], [-0.5, 0.15]] },
   em5: { pipes: [[-0.5, -0.33], [-0.5, -0.25], [-0.5, 0.25], [-0.5, 0.33]] },
   hylux: { pipes: [[-0.5, 0.3]] },
-  rrclassic: { pipes: [[-0.5, 0.3]] },
   discoverer: { pipes: [[-0.5, 0.3]] },
   patroll: { pipes: [[-0.5, 0.3]] },
   p405: { pipes: [[-0.5, 0.3]] },

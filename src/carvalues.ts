@@ -44,7 +44,6 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'mitsubushy-showgun': { used: 4000 }, 'ordi-arr8': { used: 55000, parts: 'dear' },
   'nissun-gtarr': { used: 40000, parts: 'dear' }, 'bmv-em5': { used: 14000, parts: 'dear' },
   'toyoter-hylux': { used: 28000 },
-  'strange-classic': { used: 9000 },
   'lend-discoverer': { used: 4500 },
   'nissun-patroll': { used: 7000 },
   'pugoat-405mi16': { used: 1500 },

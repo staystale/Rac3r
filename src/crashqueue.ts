@@ -278,3 +278,49 @@ export function activePartSlides(): PartSlide[] {
   }
   return out;
 }
+
+// THE WORLD'S HITS (?moresounds): an animal or a hay bale struck (cones/coneCar.ts), noted for
+// game/moresounds.ts, which plays its sounds by the distance. Each object at most once per
+// WORLD_HIT_COOLDOWN_S of sim time (a car pushing a sheep along is one hit, not fifty), and not
+// below WORLD_HIT_MIN_MS of closing speed (a brush).
+const WORLD_HIT_COOLDOWN_S = 0.5, WORLD_HIT_MIN_MS = 1.0, MAX_WORLD_NOTES = 16;
+
+/** An animal or bale hit: what struck what, where, how hard. */
+export interface WorldNote {
+  /** 'sheep' | 'sheep-pop' | 'cow' | 'bale' */
+  what: string;
+  x: number; y: number;
+  /** a number fixed by the object (its home), to pick its own recording */
+  seed: number;
+  closing: number;
+}
+const WORLD_NOTES: WorldNote[] = [];
+const WORLD_LAST = new WeakMap<object, number>();
+
+/**
+ * Notes an animal or bale hit.
+ * @param what 'sheep', 'sheep-pop' (it burst), 'cow' or 'bale'
+ * @param obj the object (its home hx, hy fix its recording)
+ * @param closing the closing speed at it, m/s
+ * @param clockS the cones' sim clock, s
+ */
+export function noteWorldHit(what: string, obj: { x: number; y: number; hx?: number; hy?: number },
+  closing: number, clockS: number): void {
+  if (closing < WORLD_HIT_MIN_MS) return;
+  const last = WORLD_LAST.get(obj);
+  if (last !== undefined && clockS >= last && clockS - last < WORLD_HIT_COOLDOWN_S
+    && what !== 'sheep-pop') return;
+  WORLD_LAST.set(obj, clockS);
+  const seed = Math.abs(Math.floor(Math.sin((obj.hx ?? obj.x) * 12.9898
+    + (obj.hy ?? obj.y) * 78.233) * 43758));
+  WORLD_NOTES.push({ what, x: obj.x, y: obj.y, seed, closing });
+  if (WORLD_NOTES.length > MAX_WORLD_NOTES) WORLD_NOTES.shift();
+}
+
+/**
+ * Takes this frame's animal and bale hits.
+ * @returns the hits (the queue is emptied)
+ */
+export function takeWorldHits(): WorldNote[] {
+  return WORLD_NOTES.splice(0, WORLD_NOTES.length);
+}

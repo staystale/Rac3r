@@ -115,18 +115,18 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
   (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
   Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
-  BATCH 7 (12-06), PROPOSED, owner to approve: Hilux = Hylux (the Toyoter Hylux 2.8 D-4D), Range Rover
-  Classic = Strange Rover Classic (Range Rover = Strange Rover, as the L322), Land Rover = Lend Rover
-  (as the Defunder), Discovery = Discoverer, Patrol = Patroll (the Nissun Patroll Y61), 405 Mi16 = 405
-  Mi16 (the Pugoat 405 Mi16), ZX = Zee-Ex (the Citrone Zee-Ex 16V), Mini Countryman = Minnie Countryman
-  (the Minnie Countryman Cooped S ALL4), KamAZ = Kamass (the Kamass 4326), Unimog = Unimug, Mercedes =
-  Mershady (the Mershady Unimug U1300 L).
   BATCH 9 (12-07), PROPOSED, owner to approve: Quattro = Kwattro (as the Ordi Sport Kwattro S1: the
   Ordi Kwattro 2.1 Turbo), MG Metro = Em-Gee Metrow (the Em-Gee Metrow Turbo), RS200 = Arr-Ess 200 (the
   Fjord Arr-Ess 200), BMW M3 E30 = BMV Em3 E30 (the E46 is the BMV Em3), Alfa Romeo = Alpha Romero
   (the Alpha Romero 155 Twin Spark), Honda Accord = Honder Accorde (the Honder Accorde 2.0i), Primera
   = Primerah (the Nissun Primerah 2.0 GT), Vectra = Vectrah (the Vaxhaul Vectrah 2.0), Laguna =
   Lagoona (the Renolt Lagoona 2.0 16V), Xsara = Xsarah (the Citrone Xsarah VTS).
+  BATCH 7 (12-06, owner-approved 12-07): Hilux = Hylux (the Toyoter Hylux 2.8 D-4D), Land Rover = Lend
+  Rover (as the Defunder), Discovery = Discoverer, Patrol = Patroll (the Nissun Patroll Y61 3.0 Di),
+  405 Mi16 = 405 Mi16 (the Pugoat 405 Mi16), ZX = Zee-Ex (the Citrone Zee-Ex 16V), Mini Countryman =
+  Minnie Countryman (the Minnie Countryman Cooped S ALL4), KamAZ = Kamass (the Kamass 4326), Unimog =
+  Unimug, Mercedes = Mershady (the Mershady Unimug U1300 L). (The Strange Rover Classic was dropped:
+  owner 12-07 "I don't want to repeat" the Range Rover.)
   IN THE ROSTER, RECORDED AS THEY ARE (no renames): Citroen = Citrone (the Citrone Saxo VTR, the
   Citrone Saxo Max), Tesla = Teslur (the Teslur Model Why), Seat = Seat (the Seat Ibeefa), Range
   Rover = Strange Rover, AEC Routemaster = AEC Routemonster, Scania = Scanyah (the Scanyah R-Series,

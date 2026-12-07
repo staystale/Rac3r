@@ -22,6 +22,7 @@ import { applyTyre, ROSTER, TYRES, tyreFits } from '../cars.ts';
 import { repair } from '../damage.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { game, shared } from './state.ts';
+import { sfx, sfxRandom, startFuelSfx } from '../audiosfx.ts';
 import type { GameCar } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 
@@ -179,9 +180,57 @@ export function pitChosen(choice: PitChoice | null): void {
     tyresAt = performance.now();
   }
   if (choice.repair) repair(car);
-  if (choice.fuel) addFuel(car, refuelLitres(car, choice.fuel));
+  const litres = choice.fuel ? refuelLitres(car, choice.fuel) : 0;
+  if (choice.fuel) addFuel(car, litres);
   pit.phase = 'work';
+  planStopSounds(choice, litres);
   pit.until = pit.clock + work;
+}
+
+// THE STOP'S SOUNDS (?moresounds): a timeline of what plays when, in the stop's own clock (sim s,
+// so a pause holds it): the jack as the work starts, the repair, the wheel gun once or twice at
+// random moments of the tyre job (it may overlap itself slightly), the fuel flowing for as long as
+// the litres take
+const WHEELGUN_FROM_S = 0.8, WHEELGUN_WINDOW_S = 2.7, REPAIR_AT_S = 0.3;
+// s after the work starts that the fuel starts to flow (the stop's hold, world/pitlane.ts STOP_S)
+const STOP_START_S = 0.5;
+const SOUNDS: { at: number; run: () => void }[] = [];
+let stopFuel: (() => void) | null = null;
+
+/**
+ * Lays out the sounds of a stop that has just begun.
+ * @param choice what the menu chose
+ * @param litres the fuel added, L
+ */
+function planStopSounds(choice: PitChoice, litres: number): void {
+  const start = pit.clock;
+  SOUNDS.length = 0;
+  SOUNDS.push({ at: start, run: () => sfx('jack') });
+  if (choice.repair) SOUNDS.push({ at: start + REPAIR_AT_S, run: () => sfx('repair') });
+  if (choice.tyre) {
+    const shots = sfxRandom() < 0.5 ? 1 : 2;
+    for (let shot = 0; shot < shots; shot++) {
+      SOUNDS.push({ at: start + WHEELGUN_FROM_S + sfxRandom() * WHEELGUN_WINDOW_S,
+        run: () => sfx('wheelgun') });
+    }
+  }
+  if (litres > 0) {
+    SOUNDS.push({ at: start + STOP_START_S, run: () => { stopFuel = startFuelSfx(); } });
+    SOUNDS.push({ at: start + STOP_START_S + litres / REFUEL_L_PER_S, run: endFuelSound });
+  }
+}
+
+/** Stops the fuel flow (the litres are in, or the stop ended). */
+function endFuelSound(): void {
+  if (stopFuel) stopFuel();
+  stopFuel = null;
+}
+
+/** Plays the sounds that are due now. */
+function stepStopSounds(): void {
+  for (let i = SOUNDS.length - 1; i >= 0; i--) {
+    if (pit.clock >= SOUNDS[i].at) SOUNDS.splice(i, 1)[0].run();
+  }
 }
 
 /** The menu opens (game/menuflow.ts: the menu's own screen), the race running on. */
@@ -197,7 +246,9 @@ function stepPitClock(): void {
   pit.clock += PHYSICS_STEP_SECONDS;
   const car = game.car as GameCar & { _pitPen?: number };
   car._pitPen = pitRule() && !pit.tyresDone ? MISSED_STOP_S : 0;
+  stepStopSounds();
   if (pit.phase === 'work' && pit.clock >= pit.until) {
+    endFuelSound();
     if (freshOnGo) fitFreshTyreTemps(game.car);
     freshOnGo = false;
     pit.phase = 'go';

@@ -4,19 +4,29 @@
 //   DUMP=1 node tools/soundlevels.mjs "<names>"
 // keeps (tools/scratch/out/polish/raw-*.json); one scale for both halves, peak 0.9. Levels are
 // PROPOSALS: the owner decides by ear.
-//   node tools/soundproposals.mjs [outdir ...]
+//   node tools/soundproposals.mjs [polish|final] [outdir ...]   (final: the final sound pass's)
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { wavBytes } from './lib/dsp.mjs';
 
 const RATE = 22050, RAW = fileURLToPath(new URL('./scratch/out/polish/', import.meta.url));
-const dirs = process.argv.length > 2 ? process.argv.slice(2) : [
-  fileURLToPath(new URL('./scratch/demos/polish/', import.meta.url)),
-  'C:/Users/Admin/Desktop/G/rac3r/_listen/polish'];
+const SET = ['polish', 'final'].includes(process.argv[2]) ? process.argv[2] : 'polish';
+const args = process.argv.slice(['polish', 'final'].includes(process.argv[2]) ? 3 : 2);
+const dirs = args.length ? args : [
+  fileURLToPath(new URL('./scratch/demos/' + SET + '/', import.meta.url)),
+  'C:/Users/Admin/Desktop/G/rac3r/_listen/' + SET];
 
 // the proposals: file, what, the cases changed (raw names) with the gain change each, dB, and the
 // engine bed (a raw name; its steady 1 s is looped)
-const PROPOSALS = [
+const FINAL_PROPOSALS = [
+  { id: 'six-full-minus1.5', title: 'six-cylinder at full revs -1.5 dB', bed: null,
+    change: [['engine-six-full', -1.5]] },
+  { id: 'abs-brake-squeal-plus4', title: 'brake squeal and the ABS bursts +4 dB', bed: 'engine-i4-cruise',
+    change: [['road-squeal-abs-bursts-12-pulses-s', 4]] },
+  { id: 'tyre-knock-plus4', title: 'loose tyre knock +4 dB', bed: 'engine-i4-cruise',
+    change: [['tyre-knock-loose-tyre', 4]] },
+];
+const POLISH_PROPOSALS = [
   { id: 'crash-heavy-plus3', title: 'heavy crash +3 dB', bed: 'engine-i4-full',
     change: [['crash-heavy-own-wall-47-km-h', 3]] },
   { id: 'crash-light-minus1.5', title: 'light crash -1.5 dB', bed: 'engine-i4-full',
@@ -69,6 +79,7 @@ function beeps(count) {
   return out;
 }
 
+const PROPOSALS = SET === 'final' ? FINAL_PROPOSALS : POLISH_PROPOSALS;
 for (const dir of dirs) mkdirSync(dir, { recursive: true });
 for (const proposal of PROPOSALS) {
   const seconds = 5.4;

@@ -609,7 +609,6 @@ function paintRaceNumber(spr: SpriteCtx): void {
     mustung: [0.4, 2], chargah: [0.4, 2], zed350: [0.4, 2], soopra: [0.4, 2],
     showgun: [0.34, 2], arr8: [0.5, 2], gtarr: [0.4, 2], em5: [0.42, 2], ess2000: [0.68, 1],
     hylux: [0.5, 2],
-    rrclassic: [0.34, 2],
     discoverer: [0.34, 2],
     patroll: [0.34, 2],
     p405: [0.4, 2],

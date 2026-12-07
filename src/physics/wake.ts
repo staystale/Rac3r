@@ -86,7 +86,6 @@ const SIDE_AIR: Record<string, number> = {
   'fjord-mustung': 0.7, 'doge-chargah': 0.85, 'nissun-350zed': 0.55, 'toyoter-soopra': 0.55,
   'mitsubushy-showgun': 0.8, 'ordi-arr8': 0.45, 'nissun-gtarr': 0.55, 'bmv-em5': 0.65,
   'toyoter-hylux': 0.8,
-  'strange-classic': 0.8,
   'lend-discoverer': 0.85,
   'nissun-patroll': 0.85,
   'pugoat-405mi16': 0.5,

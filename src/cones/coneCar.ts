@@ -4,7 +4,7 @@
 import { STONE_KINDS, hitStone, stonePush } from './stones.ts';
 import { debrisPunctures } from '../physics/tyrewear.ts';
 import { noteHit, PRICKLY } from '../physics/punctures.ts';
-import { noteTyreHit, notePart, noteObjectHit } from '../crashqueue.ts';
+import { noteTyreHit, notePart, noteObjectHit, noteWorldHit } from '../crashqueue.ts';
 import { tumblesOverObject } from '../physics/tumble.ts';
 import { hasOpenWheels, wheelHalf } from '../physics/openwheel.ts';
 import { CORNER_OF_WHEEL } from '../world/wheels.ts';
@@ -276,6 +276,11 @@ function breakDebris(ctx: ConesCtx, obj: Loose, rel: number) {
  * @param rel closing speed
  */
 function hitAnimal(ctx: ConesCtx, obj: Loose, rel: number) {
+  // (the sound's notes: a sheep nudged or burst, a cow struck)
+  if (obj.kind === 'sheep') {
+    noteWorldHit(rel > SHEEP_POP_V ? 'sheep-pop' : 'sheep', obj, rel, ctx.clock);
+  }
+  if (obj.kind === 'cow') noteWorldHit('cow', obj, rel, ctx.clock);
   if (obj.kind === 'sheep' && rel > SHEEP_POP_V) {
     obj.kind = 'fluff';
     obj.mode = 'flat';
@@ -384,6 +389,7 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   if (obj.kind === 'tyrestack' || obj.kind === 'tyre') noteTyreHit(obj, rel, ctx.clock, car);
   // (the object's own sound by its material, by the closing speed at it)
   else if (!obj.part) noteObjectHit(obj, rel, ctx.clock, car);
+  if (obj.kind === 'bale') noteWorldHit('bale', obj, rel, ctx.clock);
   const speed = transferMomentum(obj, car, contact);
   countChevronImpacts(ctx, obj);
   breakDebris(ctx, obj, rel);

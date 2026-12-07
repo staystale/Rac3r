@@ -126,7 +126,6 @@ const SHAPES: Record<string, RollShape> = {
   'mitsubushy-showgun': { round: 0.35, side: 1.0 }, 'ordi-arr8': { round: 0.65, side: 0.1 },
   'nissun-gtarr': { round: 0.5, side: 0.5 }, 'bmv-em5': { round: 0.45, side: 0.7 },
   'toyoter-hylux': { round: 0.3, side: 0.8 },
-  'strange-classic': { round: 0.3, side: 0.85 },
   'lend-discoverer': { round: 0.25, side: 0.9 },
   'nissun-patroll': { round: 0.3, side: 0.85 },
   'pugoat-405mi16': { round: 0.5, side: 0.5 },
