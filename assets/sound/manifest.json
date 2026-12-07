@@ -714,6 +714,16 @@
     "roadfx/snow-var-2.wav",
     "roadfx/snow-var-3.wav"
    ],
+   "sand": [
+    "roadfx/sand-var-2.wav"
+   ],
+   "mud": [
+    "roadfx/mud-foley-1.wav",
+    "roadfx/mud-foley-2.wav",
+    "roadfx/mud-foley-3.wav",
+    "roadfx/mud-foley-4.wav",
+    "roadfx/mud-foley-5.wav"
+   ],
    "stone": {
     "ping": "roadfx/stone-ping.wav",
     "thud": "roadfx/stone-thud.wav"

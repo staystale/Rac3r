@@ -68,6 +68,11 @@ export function bakeRoadfx(root, manifest) {
     gravel: [bake('gravel-var-1'), bake('gravel-var-3'), grassVar],
     dirt: [bake('dirt-var-2')], grass: [grassVar],
     snow: ['snow-var-2', 'snow-var-3'].map((id) => bake(id, levelled(SNOW_RMS_DB))),
+    // sand-2 (small stones and sand on a window): a source on gravel and sand, quiet in dirt and
+    // grass; five squelch / squish foley events (the owner's picks), played one at a time over
+    // the mud bed
+    sand: [bake('sand-var-2')],
+    mud: Array.from({ length: 5 }, (_, i) => bake(`mud-foley-${i + 1}`, fadedEnd)),
     stone: { ping: bake('stone-ping', fadedEnd), thud: bake('stone-thud', fadedEnd) },
   };
   manifest.roadfx = {

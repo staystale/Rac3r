@@ -192,7 +192,18 @@ function armWake(state: AudioState): void {
     if (state.needsRebuild && state.ctx && state.ctx.state !== 'running') rebuildAudio(state);
     wakeAudio(state, true);
   };
-  const onReturn = () => wakeAudio(state);
+  // coming back to the page: a context that is not running (we suspended it when the page was
+  // left, or iOS 'interrupted' it) is replaced AT ONCE by a fresh suspended one, built from the
+  // parsed samples, so the first tap only has to resume a clean context
+  const onReturn = () => {
+    if (state.hasGesture && state.ctx && state.ctx.state !== 'running'
+      && !(typeof document !== 'undefined' && document.hidden)) {
+      rebuildAudio(state);
+      state.hasGesture = false;
+      return;
+    }
+    wakeAudio(state);
+  };
   // (capture: a button that stops a tap's bubbling must not leave the context asleep)
   for (const evName of WAKE_EVENTS) {
     const isReturn = evName === 'pageshow' || evName === 'focus';
