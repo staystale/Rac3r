@@ -105,6 +105,28 @@ function wakeAudio(state: AudioState): void {
   ctx.resume().catch(() => {});
 }
 
+// the gestures and returns that wake a context that is not running
+const WAKE_EVENTS = ['click', 'touchstart', 'touchend', 'pointerdown', 'pointerup', 'keydown',
+  'pageshow', 'focus'];
+
+/**
+ * Wakes the context on any gesture across the document, and on coming back to the page (left for
+ * another app or tab, the context is suspended or interrupted). Called before the mix is built,
+ * so a step after it that throws cannot leave a context that nothing wakes.
+ * @param state the audio state
+ */
+function armWake(state: AudioState): void {
+  if (typeof window === 'undefined') return;
+  const unlock = () => wakeAudio(state);
+  // (capture: a button that stops a tap's bubbling must not leave the context asleep)
+  for (const evName of WAKE_EVENTS) {
+    window.addEventListener(evName, unlock, { passive: true, capture: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) unlock();
+  });
+}
+
 /**
  * Creates the context on first call (later calls just resume it) and builds every voice.
  * @param state the audio state
@@ -119,6 +141,7 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
 
   try {
     const ctx = state.ctx = new AudioCtx();
+    armWake(state);
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
@@ -142,19 +165,6 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     // the road and rain recordings load now (in the tap that starts the game, before its level
     // appears), not on the first frame of the race
     preloadRoad(ctx);
-
-    // Auto-unlock on any user gesture across the document, and wake again on coming back to
-    // the page (left for another app or tab, the context is suspended or interrupted)
-    if (typeof window !== 'undefined') {
-      const unlock = () => wakeAudio(state);
-      for (const evName of ['click', 'touchstart', 'touchend', 'pointerdown', 'keydown',
-        'pageshow', 'focus']) {
-        window.addEventListener(evName, unlock, { passive: true });
-      }
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) unlock();
-      });
-    }
 
   } catch {
     // AudioContext policy blocked or unsupported
