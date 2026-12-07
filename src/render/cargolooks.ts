@@ -144,6 +144,92 @@ function tanker(spr: SpriteCtx, liquid: 'fuel' | 'milk'): void {
 }
 
 /**
+ * The timber trailer: a skeletal frame with two bolsters, a stack of logs lengthways (brown
+ * rounds, pale cut ends), chained down.
+ * @param spr the painting context
+ */
+function timberTrailer(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * (x < 1 || x > len - 2 ? 0.96 : 1));
+  block(1, 3, len - 2, wid - 6, '#3a3d45');
+  block(len - 3, 1, 3, wid - 2, '#9aa0a8');
+  for (let y = 3; y < wid - 4; y += 3) {
+    block(along(0.05), y, along(0.82), 2, '#6a4a2c');
+    block(along(0.05), y, along(0.82), 1, '#8a6a42');
+    block(along(0.05), y, 1, 2, '#c9a46a');
+    block(along(0.87), y, 1, 2, '#c9a46a');
+  }
+  for (const share of [0.12, 0.35, 0.58, 0.8]) block(along(share), 2, 1, wid - 4, '#2a2d34');
+  block(along(0.88), mid - 2, 3, 5, INK);
+}
+
+/**
+ * The military flatbed: an olive deck, the tarpaulin's long panel over the load with its hoops and
+ * lashing, two crates showing at the open rear, the headboard.
+ * @param spr the painting context
+ */
+function militaryFlatbed(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * (x < 1 || x > len - 2 ? 0.96 : 1));
+  block(1, 3, len - 2, wid - 6, '#4a5238');
+  block(len - 3, 1, 3, wid - 2, '#5a6446');
+  block(along(0.14), 3, along(0.76), wid - 6, '#59653f');
+  block(along(0.14), 3, along(0.76), 2, '#6b7a4c');
+  for (let x = along(0.16); x < along(0.88); x += along(0.07)) block(x, 3, 1, wid - 6, '#3e472d');
+  block(along(0.14), mid, along(0.76), 1, '#3e472d');
+  for (const y of [4, wid - 6]) block(along(0.02), y, along(0.11), 3, '#8a7a52');
+  block(along(0.88), mid - 2, 3, 5, INK);
+}
+
+/**
+ * One car on a transporter's deck, from above: its body, the windscreen and rear glass, the lamps.
+ * @param spr the painting context
+ * @param start the car's rear edge, px
+ * @param top the car's top edge, px
+ * @param colour its paint
+ */
+function deckCar(spr: SpriteCtx, start: number, top: number, colour: string): void {
+  const { block, along } = spr;
+  const length = along(0.2), width = 7;
+  block(start, top, length, width, colour);
+  block(start + 1, top + 1, length - 2, 1, SHINE);
+  block(start + Math.round(length * 0.32), top + 1, Math.round(length * 0.3), width - 2, '#1c1e24');
+  block(start + length - 1, top, 1, 2, '#f2e8c0');
+  block(start + length - 1, top + width - 2, 1, 2, '#f2e8c0');
+}
+
+/**
+ * The car transporter: the two decks' frame with its rails and the ramps up at the rear and nose,
+ * and when loaded four cars along the deck in two rows (the upper deck's seen, the lower's under
+ * them showing at the edges).
+ * @param spr the painting context
+ * @param loaded whether the cars are on it
+ */
+function carTransporter(spr: SpriteCtx, loaded: boolean): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * (x < 1 || x > len - 2 ? 0.96 : 1));
+  block(1, 2, len - 2, wid - 4, '#5a5f69');
+  block(1, 3, len - 2, wid - 6, '#7a808a');
+  for (let x = along(0.03); x < len - 3; x += along(0.05)) block(x, 3, 1, wid - 6, '#6a707a');
+  for (const y of [1, wid - 3]) block(1, y, len - 2, 2, STEEL);
+  for (const share of [0.04, 0.3, 0.55, 0.8]) block(along(share), 1, 1, wid - 2, INK);
+  block(len - 3, 1, 3, wid - 2, '#9aa0a8');
+  block(0, 3, 4, wid - 6, '#9aa0a8');
+  block(0, 3, 4, 1, SHINE);
+  if (loaded) {
+    const colours = ['#b52a2a', '#2e5da8', '#e6e8ea', '#22252b', '#9c9fa6', '#2f7a6a', '#e0c46a',
+      '#b9bdc4'];
+    for (let index = 0; index < 4; index++) {
+      const start = along(0.07) + index * along(0.215);
+      deckCar(spr, start, 3, colours[index * 2]);
+      deckCar(spr, start, wid - 10, colours[index * 2 + 1]);
+    }
+    block(along(0.06), mid, along(0.88), 1, '#2a2d34');
+  }
+  block(along(0.88), mid - 2, 3, 5, INK);
+}
+
+/**
  * Paints a cargo trailer: its body, its load, its tail.
  * @param spr the painting context
  * @param cargoId the physics/cargo.ts choice
@@ -159,6 +245,12 @@ export function paintCargoTrailer(spr: SpriteCtx, cargoId: string | undefined): 
     else loadContainer(spr);
   } else if (choice.body === 'box') {
     freightBox(spr);
+  } else if (choice.body === 'haulage') {
+    timberTrailer(spr);
+  } else if (choice.body === 'military') {
+    militaryFlatbed(spr);
+  } else if (choice.body === 'transporter') {
+    carTransporter(spr, choice.load === 'cars');
   } else {
     tanker(spr, choice.liquid ?? 'fuel');
   }

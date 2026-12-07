@@ -133,6 +133,9 @@ export const FIX = {
   // TRAILER row, their loads' mass and height, their pictures; and, apart, the tankers' spills
   cargo: atLoad('cargo'),
   cargospill: atLoad('cargospill'),
+  // more of them (needs ?cargo): the timber trailer with logs, a military flatbed with a tarpaulin,
+  // and a car transporter, loaded and empty
+  cargomore: atLoad('cargomore'),
   // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
   transporta: atLoad('transporta'),
   berlingoh: atLoad('berlingoh'),

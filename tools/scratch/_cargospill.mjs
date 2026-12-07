@@ -16,7 +16,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2 });
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1&cargo=1`
+    await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1&cargo=1&cargomore=1`
       + '&cargospill=1');
     await page.mouse.click(422, 195);
     await page.waitForTimeout(1200);

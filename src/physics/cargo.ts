@@ -12,7 +12,9 @@ import { FIX } from '../core/fixes.ts';
 export interface CargoChoice {
   id: string; name: string;
   // the body's picture (render/cargolooks.ts) and what rides on it
-  body: 'flatbed' | 'box' | 'tanker'; load: string;
+  body: 'flatbed' | 'box' | 'tanker' | 'haulage' | 'military' | 'transporter'; load: string;
+  // behind ?cargomore (core/fixes.ts)
+  more?: boolean;
   // kg: the empty trailer and its load; m: the height of the whole's centre of gravity
   emptyKg: number; loadKg: number; cgM: number;
   // a tanker's liquid (a leak spills it: world/oil.ts) and its litres
@@ -34,6 +36,17 @@ export const CARGO_CHOICES: CargoChoice[] = [
     emptyKg: 6200, loadKg: 18000, cgM: 2.16 },
   { id: 'box', name: 'BOX · FREIGHT', body: 'box', load: 'freight',
     emptyKg: 7800, loadKg: 12000, cgM: 1.58 },
+  // the second wave (?cargomore): a timber trailer with logs (22 t on bolsters 1.2 m up, the stack
+  // 1.6 m high), a military flatbed with a tarpaulin over crates (12 t), a two-deck car transporter
+  // with eight cars (1.3 t each; the upper deck 3.6 m up) or empty (9 t, the decks and ramps)
+  { id: 'haulage-logs', name: 'TIMBER · LOGS', body: 'haulage', load: 'logs', more: true,
+    emptyKg: 6000, loadKg: 22000, cgM: 1.76 },
+  { id: 'military-tarp', name: 'MILITARY · TARPAULIN', body: 'military', load: 'crates',
+    more: true, emptyKg: 6000, loadKg: 12000, cgM: 1.77 },
+  { id: 'transporter-loaded', name: 'CAR TRANSPORTER · LOADED', body: 'transporter',
+    load: 'cars', more: true, emptyKg: 9000, loadKg: 10400, cgM: 2.28 },
+  { id: 'transporter-empty', name: 'CAR TRANSPORTER · EMPTY', body: 'transporter',
+    load: 'none', more: true, emptyKg: 9000, loadKg: 0, cgM: 1.8 },
   { id: 'tanker-fuel', name: 'TANKER · FUEL', body: 'tanker', load: 'fuel', liquid: 'fuel',
     litres: 25000, emptyKg: 6500, loadKg: 21000, cgM: 1.61 },
   { id: 'tanker-milk', name: 'TANKER · MILK', body: 'tanker', load: 'milk', liquid: 'milk',
@@ -47,7 +60,8 @@ export const CARGO_CHOICES: CargoChoice[] = [
  */
 export function cargoOf(choiceId: string | undefined): CargoChoice | undefined {
   if (!FIX.cargo || !choiceId) return undefined;
-  return CARGO_CHOICES.find((choice) => choice.id === choiceId);
+  const choice = CARGO_CHOICES.find((entry) => entry.id === choiceId);
+  return choice && (!choice.more || FIX.cargomore) ? choice : undefined;
 }
 
 // the springs' and tyres' give of the half-loaded curtainsider, which lifts at 0.45 g with its

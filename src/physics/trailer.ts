@@ -41,7 +41,8 @@ export const TRACTOR_ID = 'scanyah-r450';
 // the half-loaded curtainsider - hitched unless the player chose none
 export const TRAILER_CHOICES = [{ id: 'curtain', name: 'CURTAINSIDER · HALF-FULL' },
   // (?cargo: the flatbeds, the box and the tankers with their loads - physics/cargo.ts)
-  ...(FIX.cargo ? CARGO_CHOICES.map((choice) => ({ id: choice.id, name: choice.name })) : []),
+  ...(FIX.cargo ? CARGO_CHOICES.filter((choice) => !choice.more || FIX.cargomore)
+    .map((choice) => ({ id: choice.id, name: choice.name })) : []),
   { id: 'none', name: 'WITHOUT' }];
 
 /**
