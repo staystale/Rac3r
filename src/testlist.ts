@@ -25,6 +25,61 @@ export const TEST_LIST: TestEntry[] = [
       + 'under 3 or over 6 minutes.',
   },
   {
+    id: 'transporta',
+    added: '2026-12-08',
+    name: 'Car batch 8: the Volkswagon Transporta T5 2.5 TDI (VW Transporter T5)',
+    where: 'Test link + &transporta=1: pick it in the garage '
+      + '(ROAD / Van); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real one; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'berlingoh',
+    added: '2026-12-08',
+    name: 'Car batch 8: the Citrone Berlingoh 1.6 HDi (Citroen Berlingo)',
+    where: 'Test link + &berlingoh=1: pick it in the garage '
+      + '(ROAD / Van); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real one; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'vivarro',
+    added: '2026-12-08',
+    name: 'Car batch 8: the Vaxhaul Vivarro 2.0 CDTi (Vauxhall Vivaro)',
+    where: 'Test link + &vivarro=1: pick it in the garage '
+      + '(ROAD / Van); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real one; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'connectt',
+    added: '2026-12-08',
+    name: 'Car batch 8: the Fjord Transfit Connectt 1.8 TDCi (Ford Transit Connect)',
+    where: 'Test link + &connectt=1: pick it in the garage '
+      + '(ROAD / Van); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real one; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'monsta',
+    added: '2026-12-08',
+    name: 'Car batch 8: the Gravedigga Monsta Truck (a Grave Digger-class monster truck)',
+    where: 'Test link + &monsta=1: pick it in the garage '
+      + '(OFF-ROAD / Monster truck); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real one; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
     id: 'turini',
     added: '2026-12-06',
     name: 'Col de Turini (WRC stage 1): the Monte-Carlo climb, traced from the map',

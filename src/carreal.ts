@@ -55,6 +55,11 @@ const REAL_SIZE: Record<string, RealSize> = {
   'transfit-custom': { len: 4.973, wid: 1.986, lf: 1.232, lr: 1.701, trackWidth: 1.72 },
   'transfit-lwb': { len: 5.981, wid: 2.059, lf: 1.688, lr: 2.062, trackWidth: 1.72 },
   // F-150 Trophy Truck: wheelbase 3.15; the size, 50 / 50 and track 2.0 EST
+  'vee-dub-transporta': { len: 4.892, wid: 1.904, lf: 1.26, lr: 1.74, trackWidth: 1.62 },
+  'citrone-berlingoh': { len: 4.135, wid: 1.82, lf: 1.132, lr: 1.563, trackWidth: 1.5 },
+  'vaxhaul-vivarro': { len: 4.782, wid: 1.904, lf: 1.301, lr: 1.797, trackWidth: 1.62 },
+  'fjord-connectt': { len: 4.278, wid: 1.795, lf: 1.119, lr: 1.545, trackWidth: 1.54 },
+  'gravedigga-monsta': { len: 5.2, wid: 3.5, lf: 1.65, lr: 1.65, trackWidth: 2.4 },
   'stadyum-sst1': { len: 4.09, wid: 2.0, lf: 1.2, lr: 1.5, trackWidth: 1.75 },
   'stadyum-sst2': { len: 3.9, wid: 1.95, lf: 1.15, lr: 1.45, trackWidth: 1.7 },
   'effing-tt': { len: 5.6, wid: 2.35, lf: 1.575, lr: 1.575, trackWidth: 2.0 },

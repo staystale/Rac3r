@@ -130,4 +130,10 @@ export const FIX = {
   // the two Stadium Super Trucks (docs/specs/sst.md; src/newcars11.ts), apart from ?sst, the tracks
   sst1: atLoad('sst1'),
   sst2: atLoad('sst2'),
+  // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
+  transporta: atLoad('transporta'),
+  berlingoh: atLoad('berlingoh'),
+  vivarro: atLoad('vivarro'),
+  connectt: atLoad('connectt'),
+  monsta: atLoad('monsta'),
 };

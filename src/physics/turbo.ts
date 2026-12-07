@@ -32,6 +32,8 @@ export const TURBO: Record<string, TurboSpec> = {
   // the diesels: the Transits' EcoBlue and TDCi, the Defender's TDCi, the A4's TDI, the batch-1
   // diesels; the big diesels of the tractor, the truck and the school bus
   'transfit-van': DIESEL_MODERN, 'transfit-lwb': DIESEL_MODERN, 'transfit-custom': DIESEL_MODERN,
+  'vee-dub-transporta': DIESEL_OLDER, 'citrone-berlingoh': DIESEL_MODERN,
+  'vaxhaul-vivarro': DIESEL_MODERN, 'fjord-connectt': DIESEL_OLDER,
   'transfit-swb': DIESEL_OLDER, 'defunder-110': DIESEL_OLDER, 'ordi-a4': DIESEL_MODERN,
   'cashcow-j11': DIESEL_MODERN, 'octayevia-mk3': DIESEL_MODERN, 'sprintah-w906': DIESEL_OLDER,
   tractor: DIESEL_BIG, 'scanyah-r450': DIESEL_BIG, 'skool-bus': DIESEL_BIG,

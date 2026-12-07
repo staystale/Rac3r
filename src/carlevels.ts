@@ -101,6 +101,11 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'grass-special': [8, 7, 7, 7, 8], 'effing-tt': [8, 8, 9, 8, 8],
   // the super trucks (EST, the ladder: 340 kW/t 8; a three-speed sequential 7; the long-travel
   // suspension 8, the lighter truck's 7; a steel tube frame 7, the lighter 6)
+  // the vans as the Transits' [3,3,3,3,8]; the monster truck: 247 kW/t 7, a two-speed 6, the
+  // four-link and nitrogen shocks 8, a tube frame under a fibreglass body 7
+  'vee-dub-transporta': [3, 3, 3, 3, 8], 'citrone-berlingoh': [2, 3, 3, 3, 8],
+  'vaxhaul-vivarro': [3, 3, 3, 3, 8], 'fjord-connectt': [2, 3, 3, 3, 8],
+  'gravedigga-monsta': [7, 6, 8, 7, 8],
   'stadyum-sst1': [8, 7, 8, 7, 8], 'stadyum-sst2': [8, 7, 7, 6, 8], 'bmv-e36peak': [9, 8, 9, 9, 8],
   // the RX Lite (owner 11-30: levels, "make a sensible choice" - headroom on every stat)
   'olsbugs-rxlite': [7, 8, 8, 8, 8],
@@ -183,6 +188,9 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'track-rwd': [1.6, 'turbo'], 'f2-rwd': [3.4, 'turbo'], 'ts010': [3.5, 'na'],
   'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'], 'banger-f2': [2, 'na'],
   'grass-special': [1.6, 'na'], 'effing-tt': [7.2, 'na'],
+  'vee-dub-transporta': [2.5, 'diesel'], 'citrone-berlingoh': [1.6, 'diesel'],
+  'vaxhaul-vivarro': [2.0, 'diesel'], 'fjord-connectt': [1.8, 'diesel'],
+  'gravedigga-monsta': [9.4, 'turbo'],
   'stadyum-sst1': [6.2, 'na'], 'stadyum-sst2': [6.2, 'na'], 'bmv-e36peak': [4.4, 'turbo'],
   'olsbugs-rxlite': [2.4, 'na'],
   // CAR BATCH 6 (newcars7.ts)
