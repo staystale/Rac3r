@@ -52,7 +52,11 @@
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
 // crowdwind, tyreliquid, aiengines,
 // crashlayers, sounddist, siren, armsgone, rimdrag, snowedge,
-// treeshadow passed 12-06; moresounds passed 12-07.)
+// treeshadow passed 12-06; moresounds passed 12-07; the car batches' switches - batch 8
+// (transporta, berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30,
+// alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
+// aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
+// rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07.)
 import { envValue } from './debug.ts';
 
 /**
@@ -121,49 +125,7 @@ export const FIX = {
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),
-  // CAR BATCH 9 (owner 12-07: the road base cars of the touring, rally, RX and Group B cars;
-  // newcars10.ts, render/newcarlooks10.ts), each its own switch
-  kwattro: atLoad('kwattro'),
-  metro: atLoad('metro'),
-  rs200: atLoad('rs200'),
-  em3e30: atLoad('em3e30'),
-  alfa155: atLoad('alfa155'),
-  accord: atLoad('accord'),
-  primerah: atLoad('primerah'),
-  vectrah: atLoad('vectrah'),
-  lagoona: atLoad('lagoona'),
-  xsarah: atLoad('xsarah'),
   // the two Stadium Super Trucks (docs/specs/sst.md; src/newcars11.ts), apart from ?sst, the tracks
   sst1: atLoad('sst1'),
   sst2: atLoad('sst2'),
-  // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
-  transporta: atLoad('transporta'),
-  berlingoh: atLoad('berlingoh'),
-  vivarro: atLoad('vivarro'),
-  connectt: atLoad('connectt'),
-  monsta: atLoad('monsta'),
-  // CAR BATCH 10 (padding the thin classes; newcars13.ts, render/newcarlooks13.ts), each its own
-  // switch
-  beetel: atLoad('beetel'),
-  uno: atLoad('uno'),
-  cleo12: atLoad('cleo12'),
-  pandah: atLoad('pandah'),
-  aygoh: atLoad('aygoh'),
-  mikra13: atLoad('mikra13'),
-  fiestah: atLoad('fiestah'),
-  fokuss: atLoad('fokuss'),
-  crex: atLoad('crex'),
-  pulsah: atLoad('pulsah'),
-  // CAR BATCH 11 (the thin road classes; newcars14.ts, render/newcarlooks14.ts), each its own
-  // switch
-  break306: atLoad('break306'),
-  passatt: atLoad('passatt'),
-  mondayoest: atLoad('mondayoest'),
-  rs4: atLoad('rs4'),
-  eleven: atLoad('eleven'),
-  monno: atLoad('monno'),
-  diabolo: atLoad('diabolo'),
-  f355: atLoad('f355'),
-  challenga: atLoad('challenga'),
-  eks5: atLoad('eks5'),
 };
