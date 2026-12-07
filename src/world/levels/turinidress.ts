@@ -8,7 +8,7 @@ import type { Prop, Subtrack } from '../types.ts';
 
 // m along the road between two tries at a fir on each side; the chance a try plants one; the band
 // past the road's edge they stand in (the first metres bare: the verge); a fir's size (s, m)
-const FIR_EVERY_M = 9, FIR_CHANCE = 0.62, FIR_FROM_M = 3.2, FIR_BAND_M = 34, FIR_MIN_S = 4,
+const FIR_EVERY_M = 9, FIR_CHANCE = 0.62, FIR_FROM_M = 7, FIR_BAND_M = 34, FIR_MIN_S = 4,
   FIR_MORE_S = 3.2;
 // the rock cut: m along between two tries, the chance on a side, the band past the edge, the size
 const CUT_EVERY_M = 14, CUT_CHANCE = 0.16, CUT_FROM_M = 2.4, CUT_BAND_M = 5, CUT_MIN_S = 3.5,
@@ -84,10 +84,11 @@ export function turiniCut(sub: Subtrack, endDist: number): Prop[] {
     const spot = pointAt(sub, dist);
     for (const side of [-1, 1]) {
       if (rand() >= CUT_CHANCE) continue;
-      const off = side * (half + CUT_FROM_M + rand() * CUT_BAND_M);
+      const size = CUT_MIN_S + rand() * CUT_MORE_S;
+      const off = side * (half + CUT_FROM_M + size * 0.5 + rand() * CUT_BAND_M);
       const x = spot.x + spot.nx * off, y = spot.y + spot.ny * off;
-      if (!offRoad(sub, x, y, CUT_FROM_M - 0.4)) continue;
-      out.push({ kind: 'rock', x, y, s: CUT_MIN_S + rand() * CUT_MORE_S,
+      if (!offRoad(sub, x, y, CUT_FROM_M + size * 0.5 - 0.4)) continue;
+      out.push({ kind: 'rock', x, y, s: size,
         seed: 1 + Math.floor(rand() * 99999), pal: 'grey' } as Prop);
     }
   }
