@@ -167,4 +167,8 @@ export const FIX = {
   f355: atLoad('f355'),
   challenga: atLoad('challenga'),
   eks5: atLoad('eks5'),
+  // the three Next Gen Cup cars (newcars15.ts, render/newcarlooks15.ts)
+  nextgen1: atLoad('nextgen1'),
+  nextgen2: atLoad('nextgen2'),
+  nextgen3: atLoad('nextgen3'),
 };

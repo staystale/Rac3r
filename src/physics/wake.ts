@@ -126,6 +126,9 @@ const SIDE_AIR: Record<string, number> = {
   'freeari-f355': 0.4,
   'doge-challenga383': 0.5,
   'bmv-eks5d': 0.6,
+  'naffcar-chevvy': 1,
+  'naffcar-fjord': 1,
+  'naffcar-toyoter': 1,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 
