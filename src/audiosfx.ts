@@ -97,7 +97,9 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   // (toggle and reset swapped by the owner after hearing them: each file keeps its measured gain)
   'menu-toggle': { files: ['menu-reset'], mode: 'one', gainDb: -10.8 + MENU_UI_BOOST_DB,
     group: 'menu' },
-  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -7.5 + MENU_UI_BOOST_DB,
+  // (confirm: LAUNCH, RESUME, START...; +3 dB over its measured -7.5, as its lower pitch read
+  // quieter than the high taps)
+  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -4.5 + MENU_UI_BOOST_DB,
     group: 'menu' },
   'menu-reset': { files: ['menu-toggle'], mode: 'one', gainDb: -9.4 + MENU_UI_BOOST_DB,
     group: 'menu' },

@@ -28,9 +28,10 @@ interface VoiceTune {
   gain: [number, number]; rate: [number, number]; depth: number; softHz: number; softShare: number;
 }
 const TUNE: Record<keyof RimBank, VoiceTune> = {
-  roll: { gain: [0.35, 0.8], rate: [0.7, 1.4], depth: 0.5, softHz: 900, softShare: 0.45 },
-  slide: { gain: [0.6, 1.0], rate: [0.9, 1.3], depth: 0, softHz: 900, softShare: 0.45 },
-  axle: { gain: [0.5, 1.0], rate: [0.8, 1.2], depth: 0, softHz: 600, softShare: 0.45 },
+  // (owner 12-07: the rim voices +3 dB, the stub axle / frame +6 dB: both were hard to hear)
+  roll: { gain: [0.5, 1.13], rate: [0.7, 1.4], depth: 0.5, softHz: 900, softShare: 0.45 },
+  slide: { gain: [0.85, 1.41], rate: [0.9, 1.3], depth: 0, softHz: 900, softShare: 0.45 },
+  axle: { gain: [1.0, 2.0], rate: [0.8, 1.2], depth: 0, softHz: 600, softShare: 0.45 },
 };
 // the whole sound's level next to the engine (the loops are -18 dB RMS)
 const MASTER = 0.6;
