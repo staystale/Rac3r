@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'seasongrass',
+    added: '2026-12-08',
+    name: 'The grass shade follows the local season (slightly)',
+    where: 'Test link + &seasongrass=1 (+ &localseason=1, &safari=1): a race on grass',
+    try: 'UK winter: the grass a little paler and yellower; spring fresher; autumn browner; summer '
+      + 'as before. Safari: the dry season a little browner, the wet season (Mar-May, Oct-Nov) a '
+      + 'little greener. Desert levels unchanged. Side by side: ?seasongrass=1 off and on.',
+    wrong: 'A grass patch that changes colour mid-race, a grass tint that is strong rather than '
+      + 'slight, the road, kerbs or trees changing colour, frame drops.',
+  },
+  {
     id: 'localseason',
     added: '2026-12-08',
     name: 'The season and the day length follow where the level is (not one global UK season)',
