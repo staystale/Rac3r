@@ -112,6 +112,14 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'nissun-350zed': { third: '#16181d' }, 'toyoter-soopra': { third: '#16181d' },
   'mitsubushy-showgun': { third: '#16181d' }, 'ordi-arr8': { third: '#16181d' },
   'nissun-gtarr': { third: '#16181d' }, 'bmv-em5': { third: '#16181d' },
+  'toyoter-hylux': { third: '#16181d' },
+  'lend-discoverer': { third: '#16181d' },
+  'nissun-patroll': { third: '#4a4d52' },
+  'pugoat-405mi16': { third: '#16181d' },
+  'citrone-zx16v': { third: '#16181d' },
+  'minnie-countryman': { third: '#e8e8ea' },
+  'kamass-4326': { third: '#7f8a55' },
+  'mershady-unimug': { third: '#7f8a55' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -259,5 +267,13 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'nissun-gtarr': { wF: 0.255, wR: 0.285, dia: 0.708, rim: 0.508 },   // 255/40 + 285/35 R20
   'bmv-em5': { wF: 0.245, wR: 0.275, dia: 0.661, rim: 0.457 },   // 245/40 + 275/35 ZR18
   'honder-ess2000': { wF: 0.205, wR: 0.225, dia: 0.63, rim: 0.406 },   // 205/55 + 225/50 R16
+  'toyoter-hylux': { wF: 0.265, wR: 0.265, dia: 0.776, rim: 0.432 },   // 265/65 R17
+  'lend-discoverer': { wF: 0.205, wR: 0.205, dia: 0.734, rim: 0.406 },   // 205/80 R16
+  'nissun-patroll': { wF: 0.235, wR: 0.235, dia: 0.782, rim: 0.406 },   // 235/80 R16
+  'pugoat-405mi16': { wF: 0.195, wR: 0.195, dia: 0.596, rim: 0.381 },   // 195/55 R15
+  'citrone-zx16v': { wF: 0.195, wR: 0.195, dia: 0.596, rim: 0.381 },   // 195/55 R15
+  'minnie-countryman': { wF: 0.205, wR: 0.205, dia: 0.657, rim: 0.432 },   // 205/55 R17
+  'kamass-4326': { wF: 0.425, wR: 0.425, dia: 1.256, rim: 0.533 },   // 425/85 R21
+  'mershady-unimug': { wF: 0.318, wR: 0.318, dia: 1.112, rim: 0.508 },   // EST 12.5 R20
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };

@@ -171,7 +171,24 @@ const ROAD_ROWS: Record<string, CarStat> = {
   "sarb-900folk": { "topKph": 186, "zeroTo100": 10, "brake100": 48.1,
     "gripG": 0.91, "massKg": 1200, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   "volvoh-740folk": { "topKph": 174, "zeroTo100": 11, "brake100": 47.1,
-    "gripG": 0.94, "massKg": 1260, "drive": "RWD", "aids": { "abs": false, "tcs": false } }
+    "gripG": 0.94, "massKg": 1260, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // CAR BATCH 7 (newcars9.ts; measured alone: tools/carstats.mjs <id> with its switch on)
+  "toyoter-hylux": { "topKph": 175, "zeroTo100": 10.4, "brake100": 48.5,
+    "gripG": 0.91, "massKg": 2200, "drive": "4WD", "aids": { "abs": true, "tcs": true } },
+  "lend-discoverer": { "topKph": 147, "zeroTo100": 17.7, "brake100": 47.6,
+    "gripG": 0.87, "massKg": 2100, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "nissun-patroll": { "topKph": 154, "zeroTo100": 16.1, "brake100": 47.8,
+    "gripG": 0.92, "massKg": 2410, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
+  "pugoat-405mi16": { "topKph": 214, "zeroTo100": 8.7, "brake100": 46.1,
+    "gripG": 0.99, "massKg": 1085, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "citrone-zx16v": { "topKph": 218, "zeroTo100": 8.1, "brake100": 45,
+    "gripG": 1.01, "massKg": 1150, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  "minnie-countryman": { "topKph": 209, "zeroTo100": 8.6, "brake100": 42,
+    "gripG": 1.07, "massKg": 1455, "drive": "4WD", "aids": { "abs": true, "tcs": true } },
+  "kamass-4326": { "topKph": 90, "zeroTo100": null, "brake100": 56.3,
+    "gripG": 0.77, "massKg": 8300, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "mershady-unimug": { "topKph": 91, "zeroTo100": null, "brake100": 55.6,
+    "gripG": 0.82, "massKg": 5000, "drive": "4WD", "aids": { "abs": false, "tcs": false } }
 };
 
 /** The batches' numbers (the road versions' over their rally rows). */

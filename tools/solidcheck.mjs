@@ -9,7 +9,7 @@ try {
 b = await launchBrowser();
 const p = await (await b.newContext({ viewport: { width: 844, height: 390 } })).newPage();
 const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-await p.goto(srv.url + '/?pc=1&guide=0&menu=0&level=' + lv + extraQuery()); await p.mouse.click(400, 200); await p.waitForTimeout(2000);
+await p.goto(srv.url + '/?pc=1&guide=0&menu=0&level=' + lv + extraQuery()); await p.mouse.click(400, 200); await p.waitForFunction(() => window.__game, null, { timeout: 30000 }); await p.waitForTimeout(2000);
 const fails = [];
 for (const [kind, mode] of [['tree', 'head'], ['tree', 'side'], ['plane', 'head'], ['truck', 'head'], ['hangar', 'head'], ['marshal', 'head'], ['board', 'head']]) {
   const r = await p.evaluate(([kind, mode]) => new Promise((res) => {

@@ -96,4 +96,20 @@ export const FIX = {
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   turini: atLoad('turini'),
+  // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
+  // (world/levels/sst-venues.ts, docs/specs/sst.md)
+  sst: atLoad('sst'),
+  // CAR BATCH 7 (owner 12-06: the Dakar and off-road road vehicles; newcars9.ts,
+  // render/newcarlooks9.ts), each its own switch
+  hylux: atLoad('hylux'),
+  discoverer: atLoad('discoverer'),
+  patroll: atLoad('patroll'),
+  p405: atLoad('p405'),
+  zx16v: atLoad('zx16v'),
+  countryman: atLoad('countryman'),
+  kamass: atLoad('kamass'),
+  unimug: atLoad('unimug'),
+  // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
+  // toward the next gate
+  dakarhint: atLoad('dakarhint'),
 };

@@ -78,6 +78,12 @@ export const TURBO: Record<string, TurboSpec> = {
   // launch control holds the revs with the throttle open so the boost is built at the start
   'toyoter-soopra': { spoolS: 0.4, naShare: 0.8 },
   'nissun-gtarr': { spoolS: 0.3, naShare: 0.8 },
+  // CAR BATCH 7 (EST: the diesels, the Countryman's small turbo)
+  'nissun-patroll': DIESEL_MODERN,
+  'toyoter-hylux': DIESEL_MODERN,
+  'lend-discoverer': DIESEL_OLDER,
+  'minnie-countryman': { spoolS: 0.35, naShare: 0.6 },
+  'kamass-4326': DIESEL_BIG,
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 

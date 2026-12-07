@@ -13,6 +13,25 @@ import { shared, game } from './state.ts';
 import type { GameCar } from './state.ts';
 import type { HudAction } from '../hud/hudtypes.ts';
 import { requestRange, type RangeCar } from '../physics/lowrange.ts';
+import { sfx } from '../audiosfx.ts';
+
+/** Switches the headlights (a click on, a click off). */
+function toggleLights(): void {
+  game.car.lightsOn = !game.car.lightsOn;
+  sfx(game.car.lightsOn ? 'lights-on' : 'lights-off');
+}
+
+/** Switches the ABS (a click). */
+function toggleAbs(): void {
+  game.car.absOn = !game.car.absOn;
+  sfx('abs-toggle');
+}
+
+/** Switches the traction control (a click). */
+function toggleTcs(): void {
+  game.car.tcsOn = !game.car.tcsOn;
+  sfx('tcs-toggle');
+}
 
 /**
  * Steps the master volume round: 100% -> 50% -> 20% -> muted -> 100%.
@@ -45,13 +64,17 @@ export function toggleIndicator(side: number) {
  * @param action the HUD action
  */
 export function hudToggles(action: HudAction) {
-  if (action.toggleAbs) game.car.absOn = !game.car.absOn;
-  if (action.toggleTcs) game.car.tcsOn = !game.car.tcsOn;
-  if (action.toggleLights) game.car.lightsOn = !game.car.lightsOn;
+  if (action.toggleAbs) toggleAbs();
+  if (action.toggleTcs) toggleTcs();
+  if (action.toggleLights) toggleLights();
   if (action.indicate) toggleIndicator(action.indicate);
   // (the lever - refused above 10 km/h, which the lever shows)
-  if (action.lowRange && !requestRange(game.car, action.lowRange === 'lo'))
-    (game.car as RangeCar).rangeRefusedAt = performance.now();
+  if (action.lowRange) {
+    const wasLow = !!(game.car as RangeCar).lowRange;
+    if (!requestRange(game.car, action.lowRange === 'lo')) {
+      (game.car as RangeCar).rangeRefusedAt = performance.now();
+    } else if (wasLow !== !!(game.car as RangeCar).lowRange) sfx('lowrange');
+  }
 }
 
 /**
@@ -93,12 +116,12 @@ export function hudDown(tapX: number, tapY: number) {
 export function carToggleKey(key: string) {
   // driver aids, on cars that have them
   if (key === 't' && game.car.spec.aids
-    && game.car.spec.aids.tcs) game.car.tcsOn = !game.car.tcsOn;
+    && game.car.spec.aids.tcs) toggleTcs();
   // headliGhts
-  if (key === 'g') game.car.lightsOn = !game.car.lightsOn;
+  if (key === 'g') toggleLights();
   if (key === 'q' || key === 'e') toggleIndicator(key === 'q' ? -1 : 1);
   if (key === 'b' && game.car.spec.aids
-    && game.car.spec.aids.abs) game.car.absOn = !game.car.absOn;
+    && game.car.spec.aids.abs) toggleAbs();
 }
 
 /**

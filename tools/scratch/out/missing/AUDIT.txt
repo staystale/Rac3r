@@ -1,0 +1,32 @@
+AUDIT of sounds (worker/i-missing, from round300 1c46e777). HAS = sound today; MISSING = needs one; NONE = not needed/no feature.
+CONTROLS
+ handbrake on/off ........ MISSING  state only: game/loop.ts:208-209; pit stop forces it game/pitstop.ts:240
+ lights switch ........... MISSING  game/controls.ts:50 (HUD), :98 (key g)
+ ABS / TCS toggles ....... MISSING  controls.ts:48-49, keys t :95, b :100
+ indicators .............. MISSING  exist: controls.ts:35-41, blink render/cars.ts:518 (1.5 Hz)
+ speed units km/h-mph .... MISSING  menuflow.ts:64,83 (hud.setMph)
+ low-range lever ......... MISSING  controls.ts:51-53 (nice to have)
+ reverse engage .......... MISSING  gear clunk only forward-forward: audiosamples.ts ~418-431
+ gear change / blow-off / pops / turbo ... HAS  audionew.ts, audiosamples.ts
+ horn, ignition, stall ... NONE     no such feature in the code
+ ABS pulse under braking . MISSING  physics/wheelspin.ts:225 (nice to have)
+RACE
+ countdown lights/green .. MISSING  HUD text only hud/overlays.ts:52-88, game/order.ts:54-59
+ lap / best lap .......... NONE     owner: no sound (rules.ts:190-200)
+ finish / chequered flag . MISSING  rules.ts:190-200
+ checkpoint / missed ..... MISSING  game/order.ts:189,213 (TRACK CUT notice, silent)
+ position change ......... NONE     visual only
+ pit stop jack/gun/fuel .. MISSING  game/pitstop.ts:234
+ repair, reset, restart .. MISSING  damage.ts:143, game/session.ts:299,489 (not on the owner list)
+MENUS / UI
+ button tap, back, toggles, sliders, buy, paint, upgrade, pause open/close, errors: MISSING (no UI sound module; menu/widgets.ts:17,51,112;
+   garage.ts, upgrades.ts, paintlock.ts, settingssound.ts, menuflow.ts:346)
+ volume button ........... MISSING  controls.ts:20
+WORLD
+ rain, wind, crowd, siren, road surfaces, bumps ... HAS  audioroad.ts, audiocrowdwind.ts, audiosiren.ts
+ crashes, scrape, parts, tyre/liquid, rim, AI engines ... HAS  audiocrash.ts, audioliquid.ts, audiorim.ts, audioaiengines.ts
+ gates ................... NONE      no gate sound system found
+ trains .................. MISSING   rail-bridge train world/trains.ts, render/props/bridges.ts, crossings.ts: no sound code at all
+ sheep / cows ............ MISSING   cones/coneCar.ts:278 hitAnimal, :398; no animal sound
+ thunder ................. MISSING   weather has 'heavy' rain (world/weather) but no lightning in the code
+ damage warnings ......... NONE      owner: no sounds (hud/enginelights.ts)

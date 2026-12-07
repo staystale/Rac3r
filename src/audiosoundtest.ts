@@ -19,6 +19,7 @@ import { renderRimDemo, rimDemoList } from './audiorimdemo.ts';
 import { variantFor } from './enginefamily.ts';
 import type { FamilyId } from './enginefamily.ts';
 import { installLevels } from './audiolevels.ts';
+import { installWorst } from './audioworst.ts';
 
 const FAMILY_NAMES: [string, string][] = [['i4', 'I4'], ['v8', 'V8'], ['diesel', 'DIESEL'],
   ['six', 'SIX'], ['ten', 'V10'], ['five', 'FIVE'], ['three', 'THREE'], ['twin', 'TWIN'],
@@ -550,4 +551,5 @@ export function mountSoundTest(): void {
   (window as unknown as { __rimDemo: typeof renderRimDemo }).__rimDemo = renderRimDemo;
   (window as unknown as { __rimList: typeof rimDemoList }).__rimList = rimDemoList;
   installLevels();
+  installWorst();
 }

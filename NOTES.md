@@ -50,6 +50,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 - Bring mockups before building new UI or a new look (the car mockup: `tools/scratch/carmock.html`).
 - Sounds: ask the owner about each sound before building it, then a test to approve (10-24).
 - Col de Turini (?turini, 12-06; docs/specs/wrc-turini.md): a WRC stage traced from the map like Spikes Peak (tools/turinitrace.mjs: OSM ways + EU-DEM heights, half scale, hairpins pushed apart only where they would fold), laid as a point-to-point stage with the hill ground (highway/hillground.ts). No snow is drawn: the weather lays it (Level.snowy). Night by default (Level.hour).
+- Dakar v2 (?dakar, 12-07; docs/specs/dakar.md): terrain from src/dakarterrain.ts (hills, bowls, hidden pits shown only by the hill-shading, wadis, raised-table drops, oases, ground patches) on the engine's own bumps / patches / water cover; gates are tall banner poles (render/props/gatepole.ts); the map shows you as a faint blinking arrow (menu/dakarmap.ts, tools/mapcheck.mjs); ?dakarhint=1 is a compass tick to judge. Lessons: a `ramp` bump is a wall from its low side (stalled the demo car) - use `table`; a ring of gravel or mud round a pit read as an obvious hole - shading only; every scatter object stays 9 m off the route line (clearOfRoute). tools/framecheck.mjs reads its extra query from argv[3], not RAC3R_QUERY (an ignored query looks like a hang).
 - Dakar (?dakar, 12-06; docs/specs/dakar.md): open-desert stages from a seed (src/dakar.ts), laid as a point-to-point stage like Spikes Peak with the route HIDDEN (Subtrack.hidden); gates are flag lines judged by game/gates.ts (miss = 60 s on shared.stage.pen); track cuts are off there (game/order.ts cutsLive); the compass takes the minimap's corner; the pause MAP is landmarks only. ASSUMED values are marked in the doc.
 - Distance (?sounddist, 12-06): ONE law for positional sounds, src/audiodistance.ts gainAt(distM, loudDb, nearM?): reach 20 m x 10^(dB/20), 1 inside a tenth of it, then near / distance, faded over the last 30 %, duller with distance (4200 -> 1400 Hz). The sound's own level stays on top. Other cars' engines (?aiengines): reach 65 m (AI_ENGINE_REACH_M), N voices (AI_ENGINE_VOICES, measured), Doppler (c + v_you) / (c - v_it), 0.8-1.25; not positional (unchanged): your own car, road sounds, wind, rain, the stadium crowd.
 - Road sounds (PASSED 12-06, the only road sounds; snow = three crunch loops by speed, ice = its slide hiss by speed): real recordings (src/audioroad.ts, tools/lib/roadfx.mjs, assets/sound/roadfx/): squeal crossfaded by slide kind (skid-1 corner, -3 brake, -6 slide, -5 spin), hard surfaces only; gravel / grass loops; a thump per hit, per kerb stripe (2.0 m). Tarmac: the road's roll (roll-1, CC0) in place of the old hiss; rain: two loops crossfaded by WEATHER.rain into the WORLD group. Credits in CREDITS.md (gravel / grass / bumps are CC BY-SA).
@@ -116,6 +117,12 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
   (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
   Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
+  BATCH 7 (12-06, owner-approved 12-07): Hilux = Hylux (the Toyoter Hylux 2.8 D-4D), Land Rover = Lend
+  Rover (as the Defunder), Discovery = Discoverer, Patrol = Patroll (the Nissun Patroll Y61 3.0 Di),
+  405 Mi16 = 405 Mi16 (the Pugoat 405 Mi16), ZX = Zee-Ex (the Citrone Zee-Ex 16V), Mini Countryman =
+  Minnie Countryman (the Minnie Countryman Cooped S ALL4), KamAZ = Kamass (the Kamass 4326), Unimog =
+  Unimug, Mercedes = Mershady (the Mershady Unimug U1300 L). (The Strange Rover Classic was dropped:
+  owner 12-07 "I don't want to repeat" the Range Rover.)
   IN THE ROSTER, RECORDED AS THEY ARE (no renames): Citroen = Citrone (the Citrone Saxo VTR, the
   Citrone Saxo Max), Tesla = Teslur (the Teslur Model Why), Seat = Seat (the Seat Ibeefa), Range
   Rover = Strange Rover, AEC Routemaster = AEC Routemonster, Scania = Scanyah (the Scanyah R-Series,

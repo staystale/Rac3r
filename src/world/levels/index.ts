@@ -50,6 +50,7 @@ import { BIRDSMESS_LEVELS } from "./birdsmess-venue.ts";
 import { CROSSOVERCROSS_LEVELS } from "./crossovercross-venue.ts";
 import { NITROUS_LEVELS } from "./nitrousnook-venue.ts";
 import { LALIVELY_LEVELS } from "./lalively-venue.ts";
+import { SST_LEVELS } from "./sst-venues.ts";
 import { HOLJES_LEVELS } from "./holjes-venue.ts";
 import { CROUGHEDRX_LEVELS } from "./croughedrx-venue.ts";
 import { PEMBREEZY_LEVELS } from "./pembreezy-venue.ts";
@@ -408,6 +409,8 @@ export const LEVELS: Level[] = [
   },
 ];
 
+// THE STADIUM SUPER TRUCKS TRACKS (?sst, sst-venues.ts), built on first use
+if (FIX.sst) LEVELS.push(...SST_LEVELS);
 // THE DAKAR STAGES (?dakar, dakar.ts): open-desert stages from a seed, built on first use
 if (FIX.dakar) {
   for (const stage of DAKAR_STAGES) {

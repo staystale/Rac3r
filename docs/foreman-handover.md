@@ -4,7 +4,25 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
-## Where we are (12-06 evening)
+## Where we are (12-07 night)
+
+- Served foreman/round300 (cd10ebd8). Under test (switches): ?moresounds (every picked missing
+  sound), ?limiter (master clipping guard, recommended), ?dakar (v2) + ?dakarhint, ?sst (L.A.
+  Lively SST), car batch 7 (hylux discoverer patroll p405 zx16v countryman kamass unimug; names
+  approved, RR Classic dropped, low range added), aiupgrades (old).
+- Passed 12-06/07 (defaults): ducking 6 dB + level changes (sound polish), all crash/part/layer
+  sounds, tyre/liquid (player only), rims, snow edge (contrast), torn corners, bare-tree shadows,
+  siren, distance law, AI engines.
+- Owner's listening page /_listen/: moresounds group demos (A-D), final-pass proposals (E six -1.5,
+  F brake squeal +4, G tyre knock +4), H the limiter A/B.
+- Running: H Dakar v3 gaps (dakar-2 stall, boulders off the line, map placeability, checks) then
+  Turini (paused, worker/h-turini WIP); G2 SST tracks 2-3 (Nitrous Nook, Wobbly); J batch 9 finish
+  (proofs, Quattro sheet, look-alike saloons) - not merged yet.
+- Morning questions: batch 9 names/classes; Dakar (drops/pits shading, gates from afar vs hint,
+  dakar-2); SST (track list, two trucks, ramps, format); sound (E-H, win fanfare, menu UI level in
+  the menu race); itch only when ALL sound is in + batches passed + wide check, then ASK.
+
+## Where we were (12-06 evening)
 
 - Served foreman/round300 (8faad079), pushed; main not yet moved. Owner link: plain / (NO switches
   left under test). Listening page /_listen/ shows only what waits (now: nothing pending).

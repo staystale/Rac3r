@@ -1,5 +1,6 @@
 // menuflow.ts — Menu, launch, pause and the results screen flow.
 import { needsRefuel } from './fuel.ts';
+import { sfx } from '../audiosfx.ts';
 import { isFpsShown, setFpsShown } from '../hud/fpstoggle.ts';
 import { applyLivery, applyTyre } from '../cars.ts';
 import { pitsOn } from './pitstop.ts';
@@ -80,7 +81,11 @@ function hudActions() {
       else if (pieceId === 'progress') setProgressSetting(mode, shown);
       else if (pieceId === 'tyres') hud.setTyreHud(shown);
       else if (pieceId === 'trackTemp') setTrackTempSetting(mode, shown);
-      else if (pieceId === 'speedUnits') hud.setMph(!hud.mph);
+      else if (pieceId === 'speedUnits') {
+        hud.setMph(!hud.mph);
+        // (the km/h to mph tap's click)
+        sfx('speedo-tap');
+      }
       else if (pieceId === 'tempUnits') hud.setTempF(!hud.tempF);
       else if (pieceId === 'fps') setFpsShown(shown);
       else hud.setPieceShown(pieceId, shown);

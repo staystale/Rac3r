@@ -29,6 +29,7 @@ import {
   carNameAt,
 } from '../carclass.ts';
 import { levelsOf } from '../carlevels.ts';
+import { sfx } from '../audiosfx.ts';
 
 
 /**
@@ -326,6 +327,8 @@ function showPaintShop(menu: Menu, rimsMode = false) {
   const row = (label: string, field: 'paint' | 'trim' | 'third' | 'rims', picks: string[]) => {
     rows.push([field, swatchRow(menu, right, label, picks, (choice) => {
       cur[field] = choice;
+      // (the rattle, then the spray, on every colour select)
+      sfx('paint');
       showLivery();
     })]);
   };

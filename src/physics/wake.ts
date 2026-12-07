@@ -85,6 +85,14 @@ const SIDE_AIR: Record<string, number> = {
   // CAR BATCH 6 PART B
   'fjord-mustung': 0.7, 'doge-chargah': 0.85, 'nissun-350zed': 0.55, 'toyoter-soopra': 0.55,
   'mitsubushy-showgun': 0.8, 'ordi-arr8': 0.45, 'nissun-gtarr': 0.55, 'bmv-em5': 0.65,
+  'toyoter-hylux': 0.8,
+  'lend-discoverer': 0.85,
+  'nissun-patroll': 0.85,
+  'pugoat-405mi16': 0.5,
+  'citrone-zx16v': 0.45,
+  'minnie-countryman': 0.6,
+  'kamass-4326': 1,
+  'mershady-unimug': 0.95,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 

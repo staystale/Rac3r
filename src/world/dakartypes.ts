@@ -5,7 +5,8 @@
 /** One checkpoint gate of a Dakar stage: where its middle is, the way the route runs through it. */
 export interface DakarGate { x: number; y: number; heading: number; dist: number; half: number }
 /** What the stage's map draws: a landmark by kind (never the route, the gates or the player). */
-export interface DakarLandmark { kind: string; x: number; y: number; size: number; label?: string }
+export interface DakarLandmark { kind: string; x: number; y: number; size: number; label?: string;
+  rot?: number }
 /** A Dakar stage's data (dakar.ts): its gates, its landmarks, the penalty of a missed gate. */
 export interface DakarStage {
   seed: number; gates: DakarGate[]; landmarks: DakarLandmark[]; penaltyS: number;

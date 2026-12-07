@@ -24,6 +24,29 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A hairpin too tight to turn or folded on itself, the road floating or cut by the '
       + 'ground, a drop with no ground under it, props on the road, a stage far over 7 minutes, '
       + 'snow drawn that the weather did not lay.',
+    id: 'sst',
+    added: '2026-12-07',
+    name: 'Stadium Super Trucks, first track: L.A. Lively SST (jump ramps on a street course)',
+    where: 'Add ?sst=1 to the address; TEST MODE > SUPER TRUCKS > L.A. Lively SST; any car '
+      + '(the trophy truck suits)',
+    try: 'Three ramps with a red lip: the south street after the first corner, the avenue past the '
+      + 'bridge, the dirt straight in the north lot; a JUMP board and a crowd before each. Take '
+      + 'each at slow and at full speed: you fly 7-26 m and land on clear road. Drive past one '
+      + 'beside it. Race it with the AI: they take the jumps too.',
+    wrong: 'A ramp you cannot see coming, one you cannot avoid, a landing short of or into a '
+      + 'wall or the underpass, a truck stuck on a ramp, the AI wrecked by one, a lap that '
+      + 'feels flat and boxy.',
+  },
+  {
+    id: 'limiter',
+    added: '2026-12-07',
+    name: 'Master limiter (final sound pass): no clipping in the loudest moments',
+    where: 'Add ?limiter=1 to the address, set the SOUND volume to 100%',
+    try: 'A 20-car grid start, a heavy crash at full throttle in heavy rain, the finish, a '
+      + 'police chase, a pit stop. Everyday driving should sound the same as without it.',
+    wrong: 'Crackle or harsh distortion in the loudest moments (that is clipping: without '
+      + '?limiter=1 it happens at 100% volume), the whole mix dipping or pumping, '
+      + 'everyday sound louder or quieter than without it.',
   },
   {
     id: 'dakar',
@@ -32,13 +55,34 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &dakar=1: TRACK SELECT > RALLY, Pairs-Dakkar 1, 2, 3 (a dawn, a noon and '
       + 'an evening start with the day clock on)',
     try: 'There is no road: steer by the compass (top left) and the pause menu MAP (landmarks '
-      + 'only, no route, no you-are-here). A gate is a line of orange and white flags across the '
-      + 'way; a missed one costs 60 s. Dunes (pale sand) bog you; cutting across the dune field '
+      + 'only, no route; you are a faint blinking red arrow on it). A gate is two tall orange '
+      + 'banner poles at its ends and a red pair where the route runs; a missed one costs 60 s. '
+      + 'Dunes (pale sand) bog you; cutting across the dune field '
       + 'inside a bend is shorter, if you do not stick. Other racers follow the route through '
-      + 'the gates.',
+      + 'the gates. v2 terrain: steep hills and dune ridges, big pits, hidden shallow pits (only '
+      + 'a dark far wall shows), a dry wadi across the way, raised tables with steep edges and '
+      + 'two boulders at the '
+      + 'lip, oases (water, grass, palms), patches of salt, gravel and sand ripples. Add '
+      + '&dakarhint=1 for a gold tick on the compass toward the next gate.',
     wrong: 'Gates you cannot see, a gate that counts when you missed it or not when you passed, '
       + 'a bog you cannot get out of, the map showing the route or you, racers lost, a stage far '
       + 'under 3 or over 6 minutes, the compass pointing the wrong way.',
+  },
+  {
+    id: 'moresounds',
+    added: '2026-12-06',
+    name: 'More sounds (the owner picks): controls, pit stop, garage, animals, thunder, finish',
+    where: 'Add ?moresounds=1 to the address; then play a race, a pit stop, the garage',
+    try: 'Handbrake ratchet and click (sportier cars sound sharper); lights, ABS, TCS, low range '
+      + 'and speed-unit taps; indicator ticks; a beep on each start light and the GO; a beep at '
+      + 'the halfway mark; the finish flag and cheer; a pit stop (jack, wheel gun, fuel, repair); '
+      + 'garage paint select, upgrade confirm; sheep and cows near you, hit thud and the sheep '
+      + 'poof, a hay bale; thunder now and then in heavy rain; a train on a rail bridge; hard '
+      + 'braking with ABS gives short squeal bursts. Menus: a sound on every button '
+      + '(tap, back, toggle, confirm, reset), none on sliders; money won.',
+    wrong: 'A click or pop at the start or end of any of them, a sound with no cause, a missing '
+      + 'one, one far too loud or quiet, ABS braking with a continuous screech, thunder too '
+      + 'often, sounds with the page not asking for ?moresounds=1.',
   },
   {
     id: 'soundpolish',
@@ -52,6 +96,94 @@ export const TEST_LIST: TestEntry[] = [
       + 'thunk, a bumper pushed along and the five-cylinder at high revs are louder.',
     wrong: 'A click when a sound starts or stops, a crash that is not louder than the engine, '
       + 'the engine staying ducked after a crash, a crash that is itself ducked.',
+  },
+  {
+    id: 'hylux',
+    added: '2026-12-06',
+    name: 'Car batch 7: the Toyoter Hylux 2.8 D-4D (Toyota Hilux, a 4x4 diesel pickup)',
+    where: 'Test link + &hylux=1: pick it in the garage '
+      + '(ROAD / SUV over 2.0 L); its low-range lever; a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real vehicle; a crash for its parts.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'discoverer',
+    added: '2026-12-06',
+    name: 'Car batch 7: the Lend Rover Discoverer 300Tdi (Land Rover Discovery 1)',
+    where: 'Test link + &discoverer=1: pick it in the garage '
+      + '(OFF-ROAD / 4x4); its low-range lever; a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real vehicle; a crash for its parts.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'patroll',
+    added: '2026-12-06',
+    name: 'Car batch 7: the Nissun Patroll Y61 3.0 Di (Nissan Patrol GR)',
+    where: 'Test link + &patroll=1: pick it in the garage '
+      + '(OFF-ROAD / 4x4); its low-range lever; a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real vehicle; a crash for its parts.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'p405',
+    added: '2026-12-06',
+    name: 'Car batch 7: the Pugoat 405 Mi16 (Peugeot 405 Mi16)',
+    where: 'Test link + &p405=1: pick it in the garage '
+      + '(ROAD / Saloon 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real vehicle; a crash for its parts.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'zx16v',
+    added: '2026-12-06',
+    name: 'Car batch 7: the Citrone Zee-Ex 16V (Citroen ZX 16V)',
+    where: 'Test link + &zx16v=1: pick it in the garage '
+      + '(ROAD / Hatch 2.0 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real vehicle; a crash for its parts.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'countryman',
+    added: '2026-12-06',
+    name: 'Car batch 7: the Minnie Countryman Cooped S ALL4 (Mini Countryman)',
+    where: 'Test link + &countryman=1: pick it in the garage '
+      + '(ROAD / SUV 1.5-1.6 L); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real vehicle; a crash for its parts.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'kamass',
+    added: '2026-12-06',
+    name: 'Car batch 7: the Kamass 4326 (KamAZ-4326 4x4 truck)',
+    where: 'Test link + &kamass=1: pick it in the garage '
+      + '(ROAD / Truck); its low-range lever; a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real vehicle; a crash for its parts.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'unimug',
+    added: '2026-12-06',
+    name: 'Car batch 7: the Mershady Unimug U1300 L (Mercedes Unimog)',
+    where: 'Test link + &unimug=1: pick it in the garage '
+      + '(ROAD / Truck); its low-range lever; a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real vehicle; a crash for its parts.',
+    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
   },
   {
     id: 'menusound',
