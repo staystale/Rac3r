@@ -131,13 +131,14 @@ function paintAlfa155(spr: SpriteCtx): void {
  */
 function paintAccord(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
-  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.07, 0.1));
-  hatchCabin(spr, { rear: 0.14, roofFrom: 0.26, roofTo: 0.5, screenTo: 0.64, half: 0.7 },
+  // the long low nose: the nose rounds off over a sixth of the length, the bonnet runs far forward
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.07, 0.17));
+  hatchCabin(spr, { rear: 0.15, roofFrom: 0.3, roofTo: 0.52, screenTo: 0.7, half: 0.7 },
     spr.roofShade);
-  for (const y of [mid - 5, mid + 4]) block(along(0.67), y, along(0.27), 1, SHINE);
-  block(along(0.13), 4, 1, wid - 8, INK);
+  for (const y of [mid - 5, mid + 4]) block(along(0.72), y, along(0.24), 1, SHINE);
+  block(along(0.14), 4, 1, wid - 8, INK);
   block(len - 2, mid - 4, 1, 9, CHR);
-  for (const y of [1, wid - 5]) block(len - 5, y, 4, 4, HEAD);
+  for (const y of [1, wid - 5]) block(len - 6, y, 5, 3, HEAD);
   block(0, 2, 2, wid - 4, TAIL);
 }
 
@@ -148,10 +149,11 @@ function paintAccord(spr: SpriteCtx): void {
  */
 function paintPrimerah(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  // the short tail: the glass runs almost to the end, the boot a stub behind it
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.05, 0.09));
-  hatchCabin(spr, { rear: 0.1, roofFrom: 0.22, roofTo: 0.5, screenTo: 0.66, half: 0.7 },
+  hatchCabin(spr, { rear: 0.07, roofFrom: 0.2, roofTo: 0.5, screenTo: 0.66, half: 0.7 },
     spr.roofShade);
-  block(along(0.1), 4, 1, wid - 8, INK);
+  block(along(0.05), 4, 1, wid - 8, INK);
   block(0, 4, 2, wid - 8, INK);
   for (const y of [mid - 5, mid + 4]) block(along(0.7), y, along(0.24), 1, SHINE);
   for (const y of [1, wid - 5]) block(len - 5, y, 4, 4, HEAD);
@@ -165,16 +167,19 @@ function paintPrimerah(spr: SpriteCtx): void {
  * @param spr the painting context
  */
 function paintVectrah(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.08, 0.11));
-  hatchCabin(spr, { rear: 0.14, roofFrom: 0.25, roofTo: 0.52, screenTo: 0.66, half: 0.7 },
+  // the swept roof: the cabin narrows to the rear, the glass tapering with it
+  hatchCabin(spr, { rear: 0.2, roofFrom: 0.32, roofTo: 0.52, screenTo: 0.66, half: 0.62 },
     spr.roofShade);
   block(along(0.7), mid, along(0.22), 1, SHADE_SOFT);
-  block(0, 5, 2, wid - 10, INK);
+  // the rear spoiler on the boot lid: a blade across the tail
+  block(0, 2, 3, wid - 4, INK);
+  block(2, 2, 1, wid - 4, trim);
   for (const y of [1, wid - 5]) block(len - 5, y, 4, 4, HEAD);
   block(len - 2, mid - 3, 1, 7, MESH);
   block(len - 1, mid - 2, 1, 5, CHR);
-  for (const y of [1, wid - 6]) block(0, y, 2, 5, TAIL);
+  for (const y of [1, wid - 6]) block(3, y, 2, 5, TAIL);
 }
 
 /**
@@ -183,12 +188,14 @@ function paintVectrah(spr: SpriteCtx): void {
  * @param spr the painting context
  */
 function paintLagoona(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.07, 0.1));
-  hatchCabin(spr, { rear: 0.03, roofFrom: 0.1, roofTo: 0.56, screenTo: 0.7, half: 0.72 },
+  // the liftback: the roof runs on over the sloping hatch glass to the shut line at the tail
+  hatchCabin(spr, { rear: 0.0, roofFrom: 0.12, roofTo: 0.58, screenTo: 0.72, half: 0.72 },
     spr.roofShade);
-  block(along(0.07), 3, 1, wid - 6, INK);
-  block(along(0.74), mid, along(0.18), 1, SHADE_SOFT);
+  block(along(0.015), 3, 1, wid - 6, INK);
+  for (const y of [mid - 7, mid + 7]) block(along(0.13), y, along(0.44), 1, third);
+  block(along(0.76), mid, along(0.18), 1, SHADE_SOFT);
   block(len - 2, mid - 1, 2, 3, CHR);
   block(len - 3, mid - 4, 1, 9, MESH);
   for (const y of [1, wid - 5]) block(len - 5, y, 4, 4, HEAD);
