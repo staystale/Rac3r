@@ -90,7 +90,7 @@ function layHills(build: Build): void {
     if (!spot) continue;
     const high = 1.5 + rand() * 1.3;
     bumps.push({ kind: 'hump', x: spot.x, y: spot.y, r: radius, h: high });
-    build.anchors.push({ x: spot.x, y: spot.y, r: radius * 1.1, surface: 'sand' });
+    build.anchors.push({ x: spot.x, y: spot.y, r: radius * 1.1 });
     landmarks.push({ kind: 'hills', x: spot.x, y: spot.y, size: radius * 2.6 });
   }
   for (let index = 0; index < 3; index++) {
@@ -103,12 +103,21 @@ function layHills(build: Build): void {
     }
     for (let link = -2; link <= 2; link++) {
       build.anchors.push({ x: spot.x + Math.cos(angle) * link * step,
-        y: spot.y + Math.sin(angle) * link * step, r: 17, surface: 'sand' });
+        y: spot.y + Math.sin(angle) * link * step, r: 17 });
     }
     landmarks.push({ kind: 'ridge', x: spot.x, y: spot.y, size: 80, rot: angle });
   }
+  // LARGE dunes: far bigger than the humps above (owner 12-07), a long slope to climb and a face
+  // to come down, off the route's line
+  for (let index = 0; index < 5; index++) {
+    const radius = 32 + rand() * 28, spot = findSpot(build, radius + 8, 22 + radius, 190);
+    if (!spot) continue;
+    bumps.push({ kind: 'hump', x: spot.x, y: spot.y, r: radius, h: 3 + rand() * 3.2 });
+    build.anchors.push({ x: spot.x, y: spot.y, r: radius * 1.2 });
+    landmarks.push({ kind: 'dunes', x: spot.x, y: spot.y, size: radius * 2.4 });
+  }
   // random steep bits: short and sharp
-  for (let index = 0; index < 22; index++) {
+  for (let index = 0; index < 44; index++) {
     const radius = 5 + rand() * 4, spot = findSpot(build, radius + 3, 11 + radius, 120);
     if (spot) bumps.push({ kind: 'hump', x: spot.x, y: spot.y, r: radius, h: 0.9 + rand() * 0.8 });
   }
@@ -120,12 +129,12 @@ function layHills(build: Build): void {
  */
 function layBowls(build: Build): void {
   const { rand, bumps, landmarks } = build;
-  for (let index = 0; index < 4; index++) {
-    const floor = 6 + rand() * 5, rim = floor + 14 + rand() * 9;
+  for (let index = 0; index < 6; index++) {
+    const floor = 6 + rand() * 7, rim = floor + 14 + rand() * 18;
     const spot = findSpot(build, rim + 4, 24 + rim, 150);
     if (!spot) continue;
     bumps.push({ kind: 'bowl', x: spot.x, y: spot.y, r0: floor, R: rim, h: 1.8 + rand() * 1.0 });
-    build.anchors.push({ x: spot.x, y: spot.y, r: floor * 1.2, surface: 'sand' });
+    build.anchors.push({ x: spot.x, y: spot.y, r: floor * 1.2 });
     landmarks.push({ kind: 'bowl', x: spot.x, y: spot.y, size: rim * 2 });
   }
 }
@@ -137,10 +146,15 @@ function layBowls(build: Build): void {
  */
 function layPits(build: Build): void {
   const { rand, bumps } = build;
-  for (let index = 0; index < 20; index++) {
+  for (let index = 0; index < 34; index++) {
     const radius = 3.6 + rand() * 3, spot = findSpot(build, radius + 2, 10 + radius, 55);
     if (!spot) continue;
     bumps.push({ kind: 'dip', x: spot.x, y: spot.y, r: radius, d: 0.45 + rand() * 0.35 });
+  }
+  // little potholes: many, small, shallow, scattered either side of the corridor
+  for (let index = 0; index < 70; index++) {
+    const radius = 1.4 + rand() * 1.8, spot = findSpot(build, radius + 1, 7 + radius, 80);
+    if (spot) bumps.push({ kind: 'dip', x: spot.x, y: spot.y, r: radius, d: 0.28 + rand() * 0.3 });
   }
 }
 
@@ -161,7 +175,7 @@ function layWadis(build: Build): void {
     }
     for (let along = -half; along <= half; along += 14) {
       build.anchors.push({ x: spot.x + Math.cos(across) * along,
-        y: spot.y + Math.sin(across) * along, r: 11, surface: 'sand' });
+        y: spot.y + Math.sin(across) * along, r: 11 });
     }
     landmarks.push({ kind: 'wadi', x: spot.x, y: spot.y, size: half * 2, rot: across });
     for (let stone = 0; stone < 6; stone++) {
@@ -179,10 +193,6 @@ function layWadis(build: Build): void {
       bumps.push({ kind: 'dip', x: spot.x + Math.cos(angle) * along,
         y: spot.y + Math.sin(angle) * along,
         r: 5, d: 0.5 });
-    }
-    for (let along = -28; along <= 28; along += 10) {
-      build.anchors.push({ x: spot.x + Math.cos(angle) * along,
-        y: spot.y + Math.sin(angle) * along, r: 7, surface: 'gravel' });
     }
   }
 }

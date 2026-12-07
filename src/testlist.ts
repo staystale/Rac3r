@@ -403,7 +403,7 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &dakar=1: TRACK SELECT > RALLY, Pairs-Dakkar 1, 2, 3 (a dawn, a noon and '
       + 'an evening start with the day clock on)',
     try: 'There is no road: steer by the compass (top left) and the pause menu MAP (landmarks '
-      + 'only, no route; you are a faint blinking red arrow on it). A gate is two tall orange '
+      + 'only, no route; you are a red X on it). A gate is two tall orange '
       + 'banner poles at its ends and a red pair where the route runs; a missed one costs 60 s. '
       + 'Dunes (pale sand) bog you; cutting across the dune field '
       + 'inside a bend is shorter, if you do not stick. Other racers follow the route through '

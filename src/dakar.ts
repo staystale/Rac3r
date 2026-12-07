@@ -132,7 +132,7 @@ function duneField(build: Build, spot: { x: number; y: number }, size: number): 
   for (let blob = 0; blob < 3; blob++) {
     const blobX = spot.x + (rand() - 0.5) * size * 0.5;
     const blobY = spot.y + (rand() - 0.5) * size * 0.4;
-    anchors.push({ x: blobX, y: blobY, r: size * (0.3 + rand() * 0.12), surface: 'sand' });
+    anchors.push({ x: blobX, y: blobY, r: size * (0.3 + rand() * 0.12) });
   }
   for (let ridge = 0; ridge < 16; ridge++) {
     const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * size * 0.4;

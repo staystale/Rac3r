@@ -4,8 +4,8 @@
 // SAME SEED as the stage"). An open book of desert paper: the dune fields, rock fields, villages,
 // wells, buttes, hoodoos and arches of Level.dakar.landmarks (the generator's own list - the same
 // seed), the stage's camp and its finish (ASSUMED landmarks: a map with neither could not be
-// followed), each drawn a little askew. No route, no gates. YOU are a small faint
-// blinking arrow (owner 12-06 v2: shown on the map, but only subtly). North is up, as on
+// followed), each drawn a little askew. No route, no gates. YOU are a red X (owner 12-07; it
+// was a faint blinking arrow, which read unclear). North is up, as on
 // the screen and the compass (hud/compass.ts).
 import { addPane, addElement } from './widgets.ts';
 import { addFootRow } from './settings.ts';
@@ -21,7 +21,7 @@ export const MAP_W = 220, MAP_H = 150;
 const PAPER_M = 8, FOLD_W = 2;
 const PAPER = '#dcc592', PAPER_DARK = '#c9ad78', INK = '#3a2c1c', SAND = '#e7d3a0';
 const ROCK = '#7a5a3c', RED = '#b8442c', EDGE = '#8a6a3a';
-// faint contours, the pool's blue, a palm's green, the 'you' arrow
+// faint contours, the pool's blue, a palm's green, the 'you' X
 const CONTOUR = '#cdb27e', CONTOUR_DARK = '#a98a52', WATER = '#4f86a6', PALM = '#4d7a3a';
 
 /** One art pixel of an icon: its offset and its colour. */
@@ -229,24 +229,24 @@ export function mapFit(marks: DakarLandmark[]): MapFit {
 }
 
 /**
- * The player's faint blinking arrow (owner 12-06 v2): a few paper-dark pixels pointing the way
- * the car points, fading in and out about once a second and a half; never a bright dot.
+ * The player's red X (owner 12-07): at the car's place on the map, redrawn while the page is open.
  * @param ctx the art's context
  * @param stage the stage's data
- * @param nowMs the clock, ms
  */
-export function drawYou(ctx: CanvasRenderingContext2D, stage: DakarStage, nowMs: number): void {
+export function drawYou(ctx: CanvasRenderingContext2D, stage: DakarStage): void {
   if (!stage.landmarks.length) return;
   const fit = mapFit(stage.landmarks), car = game.car;
   const youX = Math.max(5, Math.min(MAP_W - 5, fit.left + (car.x - fit.west) * fit.scale));
   const youY = Math.max(5, Math.min(MAP_H - 5, fit.top + (car.y - fit.north) * fit.scale));
-  const pulse = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(nowMs / 240));
-  ctx.globalAlpha = pulse;
-  const dirX = Math.cos(car.heading), dirY = Math.sin(car.heading);
-  for (let step = -1; step <= 3; step++) {
-    dot(ctx, youX + dirX * step, youY + dirY * step, RED, 2 - (step < 0 ? 1 : 0));
+  // (a red X, a pale halo under it so it reads on any ground: owner 12-07, "just a red X for you
+  // are here" - the arrow was unclear)
+  const arm = 3;
+  for (const [color, size] of [[PAPER, 3], [RED, 2]] as [string, number][]) {
+    for (let step = -arm; step <= arm; step++) {
+      dot(ctx, youX + step - (size - 1) / 2, youY + step - (size - 1) / 2, color, size);
+      dot(ctx, youX + step - (size - 1) / 2, youY - step - (size - 1) / 2, color, size);
+    }
   }
-  ctx.globalAlpha = 1;
 }
 
 /**
@@ -296,10 +296,10 @@ export function showDakarMap(menu: Menu, back: () => void, resume: () => void): 
       art.height = MAP_H;
       const artCtx = art.getContext('2d');
       if (artCtx) drawDakarMap(artCtx, stage);
-      // (the art once; only the faint arrow is drawn again, while the page is open)
+      // (the art once; only the red X is drawn again, while the page is open)
       const redraw = () => {
         ctx.drawImage(art, 0, 0);
-        drawYou(ctx, stage, performance.now());
+        drawYou(ctx, stage);
         if (canvas.isConnected) setTimeout(redraw, 120);
       };
       redraw();

@@ -11,6 +11,8 @@
 import { SURFACES } from './surfaces.ts';
 import type { Surface } from './types.ts';
 
+/** noise units: how far an anchor pulls the first layer's value down at its middle. */
+const ANCHOR_PULL = 0.5;
 /** m: the grid the field is cut into (the world's half-metre grid, as the blend squares). */
 export const FIELD_CELL_M = 0.5;
 
@@ -20,8 +22,9 @@ export interface FieldBand { below: number; surface: string | null }
 export interface FieldLayer { scaleM: number; octaves: number; seedShift: number;
   bands: FieldBand[];
   edge: number }
-/** A place a material is pulled round: inside 0.7 r it holds, to r it thins out. */
-export interface FieldAnchor { x: number; y: number; r: number; surface: string }
+/** A place the first layer's lowest band (sand) is pulled round: the noise value falls by up to
+ * ANCHOR_PULL within r, the reach wobbled by noise so it is never a circle. */
+export interface FieldAnchor { x: number; y: number; r: number }
 /** What a level asks of the field. */
 export interface FieldSpec { seed: number; layers: FieldLayer[]; anchors?: FieldAnchor[] }
 /** The field: the material at a point (null: the level's base) and the cell's surface id. */
@@ -85,16 +88,21 @@ export function makeGroundField(spec: FieldSpec): GroundField {
     const cellX = Math.floor(x / FIELD_CELL_M), cellY = Math.floor(y / FIELD_CELL_M);
     const midX = (cellX + 0.5) * FIELD_CELL_M, midY = (cellY + 0.5) * FIELD_CELL_M;
     const roll = hash3(cellX, cellY, spec.seed);
+    let pull = 0;
     for (const anchor of spec.anchors || []) {
-      const dist = Math.hypot(midX - anchor.x, midY - anchor.y) / anchor.r;
-      if (dist < 0.7 || (dist < 1 && roll < 1 - (dist - 0.7) / 0.3)) return anchor.surface;
+      const gap = Math.abs(midX - anchor.x) + Math.abs(midY - anchor.y);
+      if (gap > anchor.r * 2.4) continue;
+      const wobble = valueNoise(midX / (anchor.r * 0.45), midY / (anchor.r * 0.45), spec.seed + 5);
+      const dist = Math.hypot(midX - anchor.x, midY - anchor.y) / anchor.r + (wobble - 0.5) * 0.9;
+      if (dist < 1) pull = Math.max(pull, (1 - Math.max(0, dist)) ** 1.5);
     }
     let found: string | null = null;
-    for (const layer of spec.layers) {
-      const value = fractal(midX, midY, layer.scaleM, layer.octaves, spec.seed + layer.seedShift);
+    spec.layers.forEach((layer, index) => {
+      let value = fractal(midX, midY, layer.scaleM, layer.octaves, spec.seed + layer.seedShift);
+      if (index === 0) value -= pull * ANCHOR_PULL;
       const here = bandOf(layer, value, roll);
       if (here) found = here;
-    }
+    });
     return found;
   };
   return {
