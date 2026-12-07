@@ -12,15 +12,18 @@ import { LALIVELY_SPEC, LA_LIVELY } from './lalively-venue.ts';
 import { NITROUS_NOOK, NITROUS_SPEC, nitrousLevelOf } from './nitrousnook-venue.ts';
 import { WOBBLY_SPEC, WOBBLY_STADIUM } from './wobbly-venue.ts';
 import { BIRDSMESS_SPEC, THE_BIRDS_MESS } from './birdsmess-venue.ts';
+import { BRANDS_SPEC } from './brands-venue.ts';
 import { SST_LALIVELY_JUMPS, SST_LALIVELY_LIPS } from './venues/sst-lalively.ts';
 import { SST_NITROUS_JUMPS, SST_NITROUS_LIPS } from './venues/sst-nitrous.ts';
 import { SST_WOBBLY_JUMPS, SST_WOBBLY_LIPS } from './venues/sst-wobbly.ts';
 import { SST_BIRDSMESS_JUMPS, SST_BIRDSMESS_LIPS } from './venues/sst-birdsmess.ts';
+import { SST_BRANDS_JUMPS, SST_BRANDS_LIPS } from './venues/sst-brandsindy.ts';
 import { venueLap, venueLevel } from '../venue.ts';
 import { prepBumps } from '../terrain.ts';
 import { rallycrossLevel } from './rallycross-venue.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { trackKit } from './kit.ts';
+import { querySubtrack } from '../tyrewall.ts';
 import type { VenueSpec } from '../venue.ts';
 import type { Bump, Level, Prop } from '../types.ts';
 
@@ -51,6 +54,52 @@ const SMALL_CROWD = { size: [9, 3] as [number, number], people: 12 };
 
 /** The track kit, the level and what is placed so far, for placing. */
 interface Placer { kit: ReturnType<typeof trackKit>; level: Level; placed: Prop[] }
+
+/**
+ * Whether a point is on a kerb: the strip past the road's edge that the venue's curved kerbs
+ * cover (the venue audit's own test).
+ * @param level the level
+ * @param point the point
+ * @returns true on a kerb
+ */
+function onKerb(level: Level, point: number[]): boolean {
+  const sub = level.subtrack!, hit = querySubtrack(sub, point[0], point[1]);
+  if (!Number.isFinite(hit.dist) || hit.dist < sub.width / 2) return false;
+  let width = 0;
+  for (const kerb of sub.curvedKerbs || []) {
+    if (kerb.side !== hit.side) continue;
+    const isInside = kerb.startDist <= kerb.endDist
+      ? hit.trackDist >= kerb.startDist && hit.trackDist <= kerb.endDist
+      : hit.trackDist >= kerb.startDist || hit.trackDist <= kerb.endDist;
+    if (isInside) width = Math.max(width, kerb.width || 0);
+  }
+  return width > 0 && hit.dist < sub.width / 2 + width + KERB_PAD_M;
+}
+
+// m of room kept past a kerb's edge
+const KERB_PAD_M = 0.3;
+
+/**
+ * Whether a point is inside a row of garages (a prop drawn as a polygon from its front and back).
+ * @param level the level
+ * @param point the point
+ * @returns true inside one
+ */
+function inGarages(level: Level, point: number[]): boolean {
+  return (level.props || []).some((prop) => {
+    if (!prop.front || !prop.back) return false;
+    const poly = [...prop.front, ...prop.back.slice().reverse()];
+    let isInside = false;
+    for (let next = 0, prev = poly.length - 1; next < poly.length; prev = next++) {
+      const [nextX, nextY] = poly[next], [prevX, prevY] = poly[prev];
+      if ((nextY > point[1]) !== (prevY > point[1])
+        && point[0] < (prevX - nextX) * (point[1] - nextY) / (prevY - nextY) + nextX) {
+        isInside = !isInside;
+      }
+    }
+    return isInside;
+  });
+}
 
 /**
  * Whether a rectangle stands clear of the road, the barriers and the loose objects (the venue
@@ -88,6 +137,8 @@ function fits(placer: Placer, spot: { x: number; y: number }, rot: number,
   if ((level.props || []).some((prop) => prop.kind === 'pylon' && inside(prop.x, prop.y, 1.6))) {
     return false;
   }
+  // (a kerb strip and a row of garages are no solids but are on the audit's list)
+  if (samples.some((sample) => onKerb(level, sample) || inGarages(level, sample))) return false;
   // (no prop on a prop: the venue's solids, and what is placed already)
   const rects = [...(level.solids || []), ...placer.placed.map((prop) => ({ x: prop.x, y: prop.y,
     w: prop.kind === 'board' ? prop.signW ?? BOARD_SIZE[0] : prop.w ?? CROWD_SIZE[0],
@@ -221,6 +272,12 @@ function sstNitrousLevel(): Level {
     SST_NITROUS_JUMPS, SST_NITROUS_LIPS);
 }
 
+/** Brands Snatch Indy SST: the real venue's Indy loop, ramps added (the series raced circuits). */
+function sstBrandsLevel(): Level {
+  return withRamps(venueLevel(BRANDS_SPEC, 'indy', 'sst-brands-indy', SST_BRANDS),
+    SST_BRANDS_JUMPS, SST_BRANDS_LIPS);
+}
+
 /** The Bird's Mess SST: the stadium's lap as one file of trucks (no split start), ramps added. */
 function sstBirdsmessLevel(): Level {
   return withRamps(venueLevel(SST_BIRDSMESS_SPEC, 'roc', 'sst-birdsmess', SST_BIRDSMESS),
@@ -233,6 +290,8 @@ function sstWobblyLevel(): Level {
     SST_WOBBLY_JUMPS, SST_WOBBLY_LIPS);
 }
 
+/** Brands Snatch Indy SST's name. */
+export const SST_BRANDS = 'Brands Snatch Indy SST';
 /** The Bird's Mess SST's name. */
 export const SST_BIRDSMESS = `${THE_BIRDS_MESS} SST`;
 /** Nitrous Nook SST's name. */
@@ -255,6 +314,8 @@ export const SST_LEVELS: Level[] = [
     _lap: () => venueLap(SST_LALIVELY_SPEC, 'rx'), _build: sstLalivelyLevel } as Level,
   { id: 'sst-nitrousnook', name: SST_NITROUS, venue: NITROUS_NOOK,
     _lap: () => venueLap(SST_NITROUS_SPEC, 'rx'), _build: sstNitrousLevel } as Level,
+  { id: 'sst-brands-indy', name: SST_BRANDS, venue: 'Brands Snatch',
+    _lap: () => venueLap(BRANDS_SPEC, 'indy'), _build: sstBrandsLevel } as Level,
   { id: 'sst-birdsmess', name: SST_BIRDSMESS, venue: THE_BIRDS_MESS,
     _lap: () => venueLap(SST_BIRDSMESS_SPEC, 'roc'), _build: sstBirdsmessLevel } as Level,
   { id: 'sst-wobbly', name: SST_WOBBLY, venue: WOBBLY_STADIUM,

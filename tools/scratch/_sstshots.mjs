@@ -16,9 +16,9 @@ try {
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${OUT}${level}-grid-${name}.png` });
     const lips = await page.evaluate(async () => {
-      const file = { 'sst-lalively': 'lalively', 'sst-nitrousnook': 'nitrous', 'sst-wobbly': 'wobbly', 'sst-birdsmess': 'birdsmess' }[window.__game.level.id];
+      const file = { 'sst-lalively': 'lalively', 'sst-nitrousnook': 'nitrous', 'sst-wobbly': 'wobbly', 'sst-birdsmess': 'birdsmess', 'sst-brands-indy': 'brandsindy' }[window.__game.level.id];
       const mod = await import('/src/world/levels/venues/sst-' + file + '.ts');
-      return mod['SST_' + file.toUpperCase() + '_LIPS'];
+      return mod['SST_' + (file === 'brandsindy' ? 'BRANDS' : file.toUpperCase()) + '_LIPS'];
     });
     for (const [idx, lip] of lips.entries()) {
       await page.evaluate(async ([dist, speed]) => {
