@@ -1,11 +1,11 @@
-// world/levels/sardinia.ts - SARDINIA (?sardinia, TODO 3c item 2: the third WRC stage, after the Col de
-// Turini and Ouninpohja): Rally Italia Sardegna - narrow rough rocky gravel through scrub. The road is a
-// grade-2 track near Pattada / Monte Lerno (OSM way 143209038), traced by tools/sardiniatrace.mjs with
-// its real heights (venues/sardinia.ts), half scale, ~4.1 km, 6.5 m wide; laid like ouninpohja.ts (a
-// run-up, the start line, the finish, a stop zone, one ghost segment) but with no drops beside it. The
-// crests are the real heights' (59 m of rise in all). The rock is granite boulders kept 5 m off the
-// road's edge, the scrub small cork oaks.
-// WHAT IT IS MEANT TO FAIL YOU AT: a rough narrow road with rock close, over the real rises.
+// world/levels/sardinia.ts - SARDINIA (?sardinia, TODO 3c item 2: the third WRC stage, after the
+// Col de Turini and Ouninpohja): Rally Italia Sardegna - narrow rough rocky gravel through scrub.
+// The road is a grade-2 track near Pattada / Monte Lerno (OSM way 143209038), traced by
+// tools/sardiniatrace.mjs with its real heights (venues/sardinia.ts), half scale, ~4.1 km, 6.5 m
+// wide; laid like ouninpohja.ts (a run-up, the start line, the finish, a stop zone, one ghost
+// segment) but with no drops beside it. The crests are the real heights' (59 m of rise in all).
+// The rock is granite boulders kept 5 m off the road's edge, the scrub small cork oaks. WHAT IT
+// IS MEANT TO FAIL YOU AT: a rough narrow road with rock close, over the real rises.
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
 import { onTrack, querySubtrack } from '../tyrewall.ts';
 import { SURFACES } from '../surfaces.ts';
@@ -48,7 +48,8 @@ export function buildSardinia(): Level {
     + SARDINIA_MARGIN_M };
   const line = (dist: number) => {
     const pose = onTrack(sub, dist, 0, {});
-    return { kind: 'chequered', x: pose.x, y: pose.y, len: 1.6, wid: SARDINIA_ROAD_M, rot: pose.rot };
+    return { kind: 'chequered', x: pose.x, y: pose.y, len: 1.6, wid: SARDINIA_ROAD_M,
+      rot: pose.rot };
   };
   const spawn = onTrack(sub, sub.totalDist - 6, 0, {});
   const baseRise = riseAlong(courseDists, stopEnd, rises);
@@ -75,7 +76,8 @@ export function buildSardinia(): Level {
     return { rise: rise(dist), outM: hit.dist - SARDINIA_ROAD_M / 2 };
   };
   return {
-    id: 'sardinia', name: SARDINIA_NAME, ghostDir: 'up', base: SURFACES.grass, subtrack: sub, bounds,
+    id: 'sardinia', name: SARDINIA_NAME, ghostDir: 'up', base: SURFACES.grass, subtrack: sub,
+    bounds,
     firShare: 0, hour: 12,
     floor: Math.ceil(Math.max(-bounds.x0, bounds.x1, -bounds.y0, bounds.y1)),
     camber: { maxDeg: 0, refR: 60, crown: 0.03, edge: 5, sections: [] },

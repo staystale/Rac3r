@@ -5,8 +5,8 @@ import { lcg } from '../../core/random.ts';
 import { querySubtrack } from '../tyrewall.ts';
 import type { Prop, Subtrack } from '../types.ts';
 
-// m along between two tries each side; the chance a try puts a boulder / a scrub tree; the band past
-// the road's edge (the first EDGE_GAP_M bare); sizes (s, m)
+// m along between two tries each side; the chance a try puts a boulder / a scrub tree; the band
+// past the road's edge (the first EDGE_GAP_M bare); sizes (s, m)
 const EVERY_M = 9, BOULDER_CHANCE = 0.22, TREE_CHANCE = 0.4, EDGE_GAP_M = 5, BAND_M = 26;
 const BOULDER_MIN_S = 1.6, BOULDER_MORE_S = 2.2, TREE_MIN_S = 2.4, TREE_MORE_S = 1.8;
 
