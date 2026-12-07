@@ -86,7 +86,18 @@ export const NITROUS_SPEC: VenueSpec = {
  * @returns the level
  */
 function nitrousLevel(): Level {
-  const level = rallycrossLevel(NITROUS_SPEC, 'rx', 'nitrousnook', NITROUS_NOOK);
+  return nitrousLevelOf(NITROUS_SPEC, 'nitrousnook', NITROUS_NOOK);
+}
+
+/**
+ * The venue's level under a spec (the Stadium Super Trucks' own: no joker) with the gap jump.
+ * @param spec the venue
+ * @param levelId the level id
+ * @param name the level's name
+ * @returns the level
+ */
+export function nitrousLevelOf(spec: VenueSpec, levelId: string, name: string): Level {
+  const level = rallycrossLevel(spec, 'rx', levelId, name);
   // (where the jump's straight crosses the lap below on the ground: the lap progress held there -
   // world/gradecross.ts)
   // (its barriers tidied - world/levels/nitrousarmco.ts)

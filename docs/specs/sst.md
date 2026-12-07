@@ -128,3 +128,22 @@ family; they should not appear in the road / offroad grids), so a field is both 
   ramps (0-10.5 s against 0-9.8 s), no page errors. barriercheck, propcheck, venueaudit as the venue's own.
 - A ramp that is NOT built: the west lot diagonal (a bend: the driver left the line), the start straight (the
   grid stands on it).
+
+## Built: Nitrous Nook SST and Wobbly Stadium SST (?sst=1), 12-07
+Both in world/levels/sst-venues.ts (`withRamps`: a venue's level, ramps, and dressing), TEST MODE > SUPER TRUCKS.
+- **Nitrous Nook SST** (1,349 m, half dirt, banked turns, the crossover bridge): no joker; the venue's own gap
+  jump on its north straight is kept (it is part of the lap). Four ramps at lap 262 (east lot dirt straight),
+  690 and 745 (the long dirt straight up the east side) and 945 (the tarmac diagonal before the crossover
+  under-pass; 1.1 m high). 6 m long, 1.4 m high, 8 m across.
+- **Wobbly Stadium SST** (779 m, two lanes over the crossover bridge): the one path as a file of trucks (the venue's
+  two-lane head-to-head `splitStart` is off); two ramps at lap 392 (the inner lane's gravel straight) and 676
+  (the east side), 1.2 m high. Tried and not built: the west side (its straight is 25 m) and the start straight.
+- MEASURED with `_sstjump.mjs` for the trophy truck AND the hatch-rwd (held to 30-100 km/h): 0.3-1.1 s in the air,
+  down 4-32 m past the lip (the hatchback flies about a third further), landing load 2.0-2.6. A ramp's landing is
+  at least 25 m short of the next corner or the under-pass portal at the speeds a truck reaches there (the
+  hatchback at 100 km/h on Nitrous Nook's 945 ramp lands 17 m short of the portal).
+- DRESSING: a JUMP board before a ramp where one fits (26-110 m back, either side of the road; it is an 18 m solid,
+  so a bend or a barrier can leave no room) and a crowd by the take-off where one fits (sst-venues.ts `fits`, the
+  venue audit's own rules). 8 of the 9 ramps have a board (L.A. Lively's corner-exit ramp, lap 680, has its board
+  90 m back, up the north lot; Wobbly's east-side ramp, 676, has none) and 8 have a crowd (Nitrous Nook's 262 has
+  none). Every ramp has the terrain's red lip and its hill-shading.

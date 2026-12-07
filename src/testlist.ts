@@ -28,13 +28,13 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'sst',
     added: '2026-12-07',
-    name: 'Stadium Super Trucks, first track: L.A. Lively SST (jump ramps on a street course)',
-    where: 'Add ?sst=1 to the address; TEST MODE > SUPER TRUCKS > L.A. Lively SST; any car '
-      + '(the trophy truck suits)',
-    try: 'Three ramps with a red lip: the south street after the first corner, the avenue past the '
-      + 'bridge, the dirt straight in the north lot; a JUMP board and a crowd before each. Take '
-      + 'each at slow and at full speed: you fly 7-26 m and land on clear road. Drive past one '
-      + 'beside it. Race it with the AI: they take the jumps too.',
+    name: 'Stadium Super Trucks, three tracks: L.A. Lively SST, Nitrous Nook SST, Wobbly Stadium '
+      + 'SST (jump ramps, no joker)',
+    where: 'Add ?sst=1 to the address; TEST MODE > SUPER TRUCKS; any car (the trophy truck suits)',
+    try: 'Ramps with a red lip (L.A. Lively 3, Nitrous Nook 4 beside its own gap jump, Wobbly 2): '
+      + 'a JUMP board and a crowd before most. Take each at slow and at full speed: you fly '
+      + '4-32 m and land on clear road. Drive past one beside it. Race with the AI: they take '
+      + 'the jumps too. Wobbly is one file of trucks on one path, not two lanes head to head.',
     wrong: 'A ramp you cannot see coming, one you cannot avoid, a landing short of or into a '
       + 'wall or the underpass, a truck stuck on a ramp, the AI wrecked by one, a lap that '
       + 'feels flat and boxy.',
