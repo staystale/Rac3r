@@ -91,6 +91,9 @@ export const TURBO: Record<string, TurboSpec> = {
   'emgee-metro': { spoolS: 0.7, naShare: 0.5 },
   'fjord-rs200': { spoolS: 1.0, naShare: 0.4 },
   'nissun-pulsah': { spoolS: 0.7, naShare: 0.5 },
+  'ordi-arrs4avant': { spoolS: 0.5, naShare: 0.55 },
+  'lotuss-eleven': { spoolS: 0.15, naShare: 0.7 },
+  'bmv-eks5d': DIESEL_MODERN,
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 

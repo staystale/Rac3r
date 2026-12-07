@@ -2,7 +2,7 @@
 // "Check volume levels and stuff. Clipping."): five scenes where the most sound plays at once, each
 // rendered offline at 44.1 kHz through the game's own mix path (audiogroups.ts buildMixPath: the
 // groups, the duck, the race bus, the master gain and, with the limiter on, the limiter), with the
-// game's own voices, and ?moresounds on. A render's samples are NOT clipped (an offline context
+// game's own voices. A render's samples are NOT clipped (an offline context
 // keeps values over 1), so its peak is the true level the speakers are asked for. Measured by
 // tools/soundmaster.mjs. Page only (?soundtest=1).
 import { createSampleVoice, fetchManifest, grabSound, loadBank, toneOfCar }

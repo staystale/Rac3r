@@ -144,6 +144,16 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'fjord-fokuss': { third: '#16181d' },
   'honder-crex': { third: '#16181d' },
   'nissun-pulsah': { third: '#16181d' },
+  'pugoat-306est': { third: '#c9ccd4' },
+  'folks-passatt20': { third: '#c9ccd4' },
+  'fjord-mondayoest': { third: '#c9ccd4' },
+  'ordi-arrs4avant': { third: '#16181d' },
+  'lotuss-eleven': { third: '#f2a900' },
+  'bak-monno': { third: '#16181d' },
+  'lamburghini-diabolo': { third: '#16181d' },
+  'freeari-f355': { third: '#16181d' },
+  'doge-challenga383': { third: '#16181d' },
+  'bmv-eks5d': { third: '#c9ccd4' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -319,12 +329,22 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'folks-beetel1200': { wF: 0.165, wR: 0.165, dia: 0.645, rim: 0.381 },   // 165/80 R15
   'fyat-uno11': { wF: 0.145, wR: 0.145, dia: 0.5332, rim: 0.33 },   // 145/70 R13
   'renolt-cleo12': { wF: 0.155, wR: 0.155, dia: 0.5472, rim: 0.33 },   // 155/70 R13
-  'fyat-pandah4x4': { wF: 0.145, wR: 0.145, dia: 0.5622, rim: 0.33 },   // 145/80 R13
+  'fyat-pandah4x4': { wF: 0.145, wR: 0.145, dia: 0.5332, rim: 0.33 },   // 145/70 R13
   'toyoter-aygoh': { wF: 0.155, wR: 0.155, dia: 0.5571, rim: 0.356 },   // 155/65 R14
   'nissun-mikra13': { wF: 0.155, wR: 0.155, dia: 0.5317, rim: 0.33 },   // 155/65 R13
   'fjord-fiestah': { wF: 0.165, wR: 0.165, dia: 0.5447, rim: 0.33 },   // 165/65 R13
   'fjord-fokuss': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
   'honder-crex': { wF: 0.195, wR: 0.195, dia: 0.5955, rim: 0.381 },   // 195/55 R15
-  'nissun-pulsah': { wF: 0.205, wR: 0.205, dia: 0.6065, rim: 0.381 },   // 205/55 R15
+  'nissun-pulsah': { wF: 0.195, wR: 0.195, dia: 0.5701, rim: 0.356 },   // 195/55 R14
+  'pugoat-306est': { wF: 0.185, wR: 0.185, dia: 0.5961, rim: 0.356 },   // 185/65 R14
+  'folks-passatt20': { wF: 0.195, wR: 0.195, dia: 0.6345, rim: 0.381 },   // 195/65 R15
+  'fjord-mondayoest': { wF: 0.205, wR: 0.205, dia: 0.6319, rim: 0.406 },   // 205/55 R16
+  'ordi-arrs4avant': { wF: 0.255, wR: 0.255, dia: 0.6357, rim: 0.457 },   // 255/35 R18
+  'lotuss-eleven': { wF: 0.215, wR: 0.215, dia: 0.5999, rim: 0.406 },   // 215/45 R16
+  'bak-monno': { wF: 0.265, wR: 0.265, dia: 0.6438, rim: 0.432 },   // 265/40 R17
+  'lamburghini-diabolo': { wF: 0.335, wR: 0.335, dia: 0.6663, rim: 0.432 },   // 335/35 R17
+  'freeari-f355': { wF: 0.265, wR: 0.265, dia: 0.6692, rim: 0.457 },   // 265/40 R18
+  'doge-challenga383': { wF: 0.225, wR: 0.225, dia: 0.6706, rim: 0.356 },   // 225/70 R14
+  'bmv-eks5d': { wF: 0.235, wR: 0.235, dia: 0.7373, rim: 0.432 },   // 235/65 R17
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };

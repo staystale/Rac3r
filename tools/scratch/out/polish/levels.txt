@@ -1,6 +1,10 @@
 level table: K-weighted loudness over the active part, dB against engine i4 cruise (0 dB = -18.4 dB)
 name                                      rel dB  moment peak dBFS  start/stop click ratio
 engine i4 cruise                             0.0     0.0     -11.3  0.78 / 0.86
-engine six full                              7.1     7.1      -6.0  0.73 / 0.90
-road squeal ABS bursts (12 pulses/s)       -10.2    -7.3     -11.7  0.14 / 0.26
-tyre knock (loose tyre)                    -11.1   -12.4     -16.2
+liquid tyre leak loop                       -1.6    -1.1      -9.4  0.30 / 0.66
+liquid fluid leak loop                      -6.8    -6.5     -11.9  0.15 / 0.42
+liquid blowout                               2.0     2.0      -9.5
+liquid puncture                              0.4    -0.8      -3.0
+liquid slowpunct                            -5.7    -6.9      -9.0
+liquid oilspill                             -3.4    -1.2      -4.0
+liquid burst                                 2.4     3.8      -9.0

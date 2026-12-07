@@ -169,6 +169,16 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'fjord-fokuss': null,
   'honder-crex': null,
   'nissun-pulsah': null,
+  'pugoat-306est': null,
+  'folks-passatt20': null,
+  'fjord-mondayoest': null,
+  'ordi-arrs4avant': null,
+  'lotuss-eleven': null,
+  'bak-monno': null,
+  'lamburghini-diabolo': null,
+  'freeari-f355': null,
+  'doge-challenga383': null,
+  'bmv-eks5d': null,
   'honder-ess2000': null, 'smurt-roadstar': null,
 };
 

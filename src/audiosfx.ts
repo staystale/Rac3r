@@ -1,9 +1,9 @@
-// audiosfx.ts - THE "MORE SOUNDS" (?moresounds=1): the owner's picked controls, pit stop, garage,
+// audiosfx.ts - THE "MORE SOUNDS": the owner's picked controls, pit stop, garage,
 // animal and thunder sounds, baked by tools/lib/sfxbake.mjs into assets/sound/sfx/. ONE table
 // (SFX_DEFS) says for each event which files play, how loud, and in which GROUP (CAR: your car's
 // controls and in-race sounds; WORLD: animals and thunder; MENU: the garage and the menus), and
-// ONE entry point, sfx(id), that any game code calls: it does nothing unless the page asked for
-// ?moresounds=1 and the audio is running, so a call is safe anywhere. Positional world sounds (the
+// ONE entry point, sfx(id), that any game code calls: it does nothing until the audio is running,
+// so a call is safe anywhere. Positional world sounds (the
 // animals) take their distance from the one distance law (audiodistance.ts gainAt). Impacts and
 // clicks start hard; the one loop (the fuel flow) fades in and out.
 //
@@ -46,13 +46,18 @@ export interface SfxDef {
 
 // THE TABLE. gainDb is set from tools/soundlevels.mjs: the dB that puts each sound at its target
 // next to the i4 engine at cruise (the target is in the comment: dB against that engine).
+// dB added to the five menu-family sounds, so they stay clear of the race behind the menu
+// (owner 12-07: the menu race was a bit too loud beside them)
+export const MENU_UI_BOOST_DB = 2;
+
 export const SFX_DEFS: Record<string, SfxDef> = {
   // YOUR CAR'S CONTROLS (CAR). The handbrake's pull and release: one of three recordings per car.
   'handbrake-pull': { files: ['hb1-pull', 'hb3-pull', 'hb4-pull'], mode: 'one', gainDb: -1.6,
     trimDb: [5, -2.6, -2.3],
     group: 'car' },
-  'handbrake-release': { files: ['hb1-release', 'hb3-release', 'hb4-release'], mode: 'one',
-    gainDb: -2.9, trimDb: [2.8, 1, -3.8], group: 'car' },
+  // (the third, sporty, release uses the first release: hb4's own release sounded like a pull)
+  'handbrake-release': { files: ['hb1-release', 'hb3-release', 'hb1-release'], mode: 'one',
+    gainDb: -2.9, trimDb: [2.8, 1, 2.8], group: 'car' },
   'lights-on': { files: ['lights-on'], mode: 'one', gainDb: -7.4, group: 'car' },
   'lights-off': { files: ['lights-off'], mode: 'one', gainDb: -2.8, group: 'car' },
   'abs-toggle': { files: ['abs-toggle'], mode: 'one', gainDb: -1.8, group: 'car' },
@@ -86,21 +91,26 @@ export const SFX_DEFS: Record<string, SfxDef> = {
     group: 'world' },
   'money': { files: ['money'], mode: 'one', gainDb: -6.4, group: 'menu' },
   // THE MENU FAMILY (menu/widgets.ts addButton): one sound per kind of button
-  'menu-tap': { files: ['menu-tap'], mode: 'one', gainDb: -7.2, group: 'menu' },
-  'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -8.1, group: 'menu' },
-  'menu-toggle': { files: ['menu-toggle'], mode: 'one', gainDb: -9.4, group: 'menu' },
-  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -7.5, group: 'menu' },
-  'menu-reset': { files: ['menu-reset'], mode: 'one', gainDb: -10.8, group: 'menu' },
+  'menu-tap': { files: ['menu-tap'], mode: 'one', gainDb: -7.2 + MENU_UI_BOOST_DB, group: 'menu' },
+  'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -8.1 + MENU_UI_BOOST_DB,
+    group: 'menu' },
+  // (toggle and reset swapped by the owner after hearing them: each file keeps its measured gain)
+  'menu-toggle': { files: ['menu-reset'], mode: 'one', gainDb: -10.8 + MENU_UI_BOOST_DB,
+    group: 'menu' },
+  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -7.5 + MENU_UI_BOOST_DB,
+    group: 'menu' },
+  'menu-reset': { files: ['menu-toggle'], mode: 'one', gainDb: -9.4 + MENU_UI_BOOST_DB,
+    group: 'menu' },
   'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: -1.1, trimDb: [-0.2,
     0.4, -0.2], group: 'world',
     reachM: 150 },
   'thunder': { files: ['thunder'], mode: 'one', gainDb: -0.1, group: 'world' },
-  'sheep': { files: ['sheep-1', 'sheep-2', 'sheep-3', 'sheep-4', 'sheep-5'], mode: 'one',
-    gainDb: -7.2, trimDb: [-0.6, -1.4, 4.7, -2.7, -0.1], group: 'world', reachM: 45 },
+  'sheep': { files: ['sheep-1', 'sheep-2', 'sheep-4', 'sheep-5'], mode: 'one',
+    gainDb: -7.2, trimDb: [-0.6, -1.4, -2.7, -0.1], group: 'world', reachM: 45 },
   'cow': { files: ['cow-1', 'cow-5'], mode: 'one', gainDb: -7.8, trimDb: [-2.2, 2.2],
     group: 'world', reachM: 60 },
   'animal-hit': { files: ['thud'], mode: 'one', gainDb: -4.7, group: 'world', reachM: 60 },
-  'sheep-poof': { files: ['poof-3', 'poof-5'], mode: 'all', gainDb: -9, group: 'world',
+  'sheep-poof': { files: ['poof-5'], mode: 'one', gainDb: -8.9, group: 'world',
     reachM: 60 },
   'bale-hit': { files: ['poof-5'], mode: 'one', gainDb: -8.9, group: 'world', reachM: 60 },
 };
@@ -131,22 +141,13 @@ export interface SfxPlayer {
 let player: SfxPlayer | null = null;
 
 /**
- * Whether the page asked for the more sounds.
- * @returns true for ?moresounds=1
- */
-export function isMoreSounds(): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get('moresounds') === '1';
-}
-
-/**
- * The audio registers its player here, once its context exists (only with ?moresounds=1).
+ * The audio registers its player here, once its context exists.
  * @param next the player
  */
 export function registerSfx(next: SfxPlayer | null): void { player = next; }
 
 /**
- * Plays a sound by event id. Safe anywhere: nothing happens without ?moresounds=1, before the
+ * Plays a sound by event id. Safe anywhere: nothing happens before the
  * audio runs, or for an id with no table row (the sounds not picked yet).
  * @param event the event
  * @param opts the variant, distance and extra gain
@@ -157,7 +158,7 @@ export function sfx(event: string, opts?: SfxOpts): void {
 
 /**
  * Starts the fuel flow (the pit stop's refuelling).
- * @returns a function that stops it, a no-op without ?moresounds=1
+ * @returns a function that stops it, a no-op before the audio runs
  */
 export function startFuelSfx(): () => void {
   return player ? player.startFuel() : () => {};
@@ -174,20 +175,35 @@ export function sfxRandom(): number {
   return seed / 0x7fffffff;
 }
 
+// ms a sound waits for a sleeping context to run (it plays if it wakes within this)
+const ASLEEP_PLAY_MS = 400;
+
 /** The decoded files by id. */
 export type SfxBank = Map<string, AudioBuffer>;
 
-/**
- * Loads every sfx file (a few seconds of sound, decoded once).
- * @param ctx the context
- * @returns the bank (empty when the manifest has no sfx list)
- */
-export async function loadSfxBank(ctx: BaseAudioContext): Promise<SfxBank> {
+/** The sfx files by event file name, from the manifest. */
+export async function sfxFilesOf(): Promise<Record<string, string>> {
   const manifest = await fetchManifest(SOUND_BASE) as SoundManifest & {
     sfx?: Record<string, string> };
-  const bank: SfxBank = new Map();
-  await Promise.all(Object.entries(manifest.sfx ?? {}).map(async ([name, rel]) => {
-    bank.set(name, await grabSound(ctx, SOUND_BASE, rel));
+  return manifest.sfx ?? {};
+}
+
+/**
+ * Loads every sfx file (a few seconds of sound, decoded once). The menu family's files go first
+ * and each file joins the bank as it is decoded (the first taps are heard), and one file that
+ * fails does not take the others with it.
+ * @param ctx the context
+ * @param bank the bank to fill (a new one by default)
+ * @returns the bank (empty when the manifest has no sfx list)
+ */
+export async function loadSfxBank(ctx: BaseAudioContext, bank: SfxBank = new Map()):
+  Promise<SfxBank> {
+  const files = Object.entries(await sfxFilesOf())
+    .sort(([one], [two]) => Number(two.startsWith('menu-')) - Number(one.startsWith('menu-')));
+  await Promise.all(files.map(async ([name, rel]) => {
+    try {
+      bank.set(name, await grabSound(ctx, SOUND_BASE, rel));
+    } catch { /* this one stays silent */ }
   }));
   return bank;
 }
@@ -325,17 +341,28 @@ export function startFuelOn(ctx: BaseAudioContext, out: AudioNode, bank: SfxBank
  */
 export function createSfxPlayer(ctx: AudioContext, groupOut: (group: SfxGroup) => AudioNode):
 SfxPlayer {
-  let bank: SfxBank | null = null;
-  loadSfxBank(ctx).then((loaded) => { bank = loaded; }).catch(() => {});
-  return {
+  const bank: SfxBank = new Map();
+  loadSfxBank(ctx, bank).catch(() => {});
+  const live: SfxPlayer = {
     play(soundId, opts) {
-      if (!bank || ctx.state !== 'running') return;
+      // (a tap that wakes a sleeping context: it plays the moment the context runs, if that is
+      // at once; a click later than that is better missed than heard late)
+      if (ctx.state !== 'running') {
+        const askedAt = performance.now();
+        if (ctx.state !== 'closed' && !(typeof document !== 'undefined' && document.hidden)) {
+          ctx.resume().then(() => {
+            if (performance.now() - askedAt < ASLEEP_PLAY_MS) live.play(soundId, opts);
+          }).catch(() => {});
+        }
+        return;
+      }
       const def = SFX_DEFS[soundId];
       if (def) playSfxOn(ctx, groupOut(def.group), bank, soundId, opts);
     },
     startFuel() {
-      if (!bank || ctx.state !== 'running') return () => {};
+      if (ctx.state !== 'running') return () => {};
       return startFuelOn(ctx, groupOut('car'), bank);
     },
   };
+  return live;
 }

@@ -9,6 +9,7 @@ import { fetchManifest, prefetchSound } from './audiosamples.ts';
 import type { SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE, engineLevelOf } from './audionew.ts';
 import { roadFilesInOrder } from './audioroad.ts';
+import { sfxFilesOf } from './audiosfx.ts';
 import { familyOfCar, variantFor } from './enginefamily.ts';
 
 // at most this many other engine banks (each about 0.54 MB): the commonest in the field first; the
@@ -60,6 +61,9 @@ function fieldBanks(cars: SoundCar[], skip: string): [string, string][] {
 export async function prefetchMenuSounds(player: SoundCar, field: SoundCar[]): Promise<void> {
   try {
     const man = await fetchManifest(SOUND_BASE, true);
+    // the menu family's clicks come first: the very first taps are heard
+    const sfx = Object.entries(await sfxFilesOf()).filter(([name]) => name.startsWith('menu-'));
+    await prefetchSound(SOUND_BASE, sfx.map(([, rel]) => rel));
     const family = familyOfCar(player.spec.id, player.spec.cyl);
     const variant = variantFor(family, engineLevelOf(player));
     await prefetchSound(SOUND_BASE, bankFiles(man, family, variant));

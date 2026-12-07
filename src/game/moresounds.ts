@@ -1,4 +1,4 @@
-// game/moresounds.ts - THE GAME'S SIDE OF THE "MORE SOUNDS" (?moresounds=1, audiosfx.ts): what
+// game/moresounds.ts - THE GAME'S SIDE OF THE "MORE SOUNDS" (audiosfx.ts): what
 // needs watching each frame rather than a call at one place - YOUR handbrake's pull and release,
 // the indicator's ticks, the start lights' beeps and GO, the chequered flag and the crowd at the
 // finish, the animals near you and the ones you hit, a hay bale hit, thunder in heavy rain, a train
@@ -14,7 +14,7 @@ import { worldSeconds } from '../world/worldclock.ts';
 import { carClassOf } from '../carclass.ts';
 import { hazardsOn, indicatorBlinkOn } from '../render/cars.ts';
 import { takeWorldHits } from '../crashqueue.ts';
-import { isMoreSounds, sfx, sfxRandom } from '../audiosfx.ts';
+import { sfx, sfxRandom } from '../audiosfx.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { Prop } from '../world/types.ts';
@@ -237,7 +237,7 @@ function resetEdges(): void {
 /** One frame: everything the more sounds watch. */
 export function stepMoreSounds(): void {
   const hits = takeWorldHits();
-  if (!isMoreSounds() || isSirenQuiet() || shared.mode === 'menu') {
+  if (isSirenQuiet() || shared.mode === 'menu') {
     resetEdges();
     return;
   }

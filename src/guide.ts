@@ -19,6 +19,7 @@
 import { COL } from "./world/colours.ts";
 import { LEVEL } from "./world/state.ts";
 import type { HudRects } from './hud/layout.ts';
+import { sfx } from './audiosfx.ts';
 
 /** A screen rectangle, css px. */
 interface Rect { x: number; y: number; w: number; h: number }
@@ -707,8 +708,14 @@ function drawGuide(state: GuideState, ctx: CanvasRenderingContext2D, game: Guide
  */
 function hitGuide(state: GuideState, point: { x: number; y: number }) {
   if (state.idx < 0) return false;
-  if (state.last && inRect(point, state.last.nextB)) nextGuideCard(state);
-  else if (state.last && inRect(point, state.last.skipB)) closeGuide(state);
+  // (the buttons make the menu family's sounds: NEXT a tap, DONE a confirm, SKIP a back)
+  if (state.last && inRect(point, state.last.nextB)) {
+    sfx(state.idx >= state.deck.length - 1 ? 'menu-confirm' : 'menu-tap');
+    nextGuideCard(state);
+  } else if (state.last && inRect(point, state.last.skipB)) {
+    sfx('menu-back');
+    closeGuide(state);
+  }
   return true;
 }
 
