@@ -3,13 +3,12 @@
 // a monster truck"; the cargo lorries wait for the cargo system, docs/specs/cargo.md). The roster
 // has the Transit Custom, MWB, SWB and LWB and the Sprinter, so the vans here are the other UK
 // best sellers: the Volkswagen Transporter T5, the Citroen Berlingo, the Vauxhall Vivaro and the
-// Ford Transit Connect; the monster truck is its own vehicle in Offroad / Monster truck. Each
-// behind its own switch (core/fixes.ts) until the owner passes it; the vans in the UK traffic at
+// Ford Transit Connect; the monster truck is its own vehicle in Offroad / Monster truck. 
+// All passed 12-07 (their switches are deleted); the vans in the UK traffic at
 // their share of the vans (VAN_SHARE), the monster truck in none. The figures are published ones
 // where a page gave them (each row's comment names it); every number marked EST is a guess and
 // says why. The names are PROPOSED 12-08 (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a van's share of the traffic per licensed vehicle: the Sprintah's 0.14 for ~267,000 licensed
@@ -140,25 +139,24 @@ const MONSTA: RosterRow = {
 };
 
 /** One batch-8 van: its row, its switch and its UK licensed count. */
-interface Batch8Van { row: RosterRow; isOn: boolean; licensed: number }
+interface Batch8Van { row: RosterRow; licensed: number }
 
 // the licensed counts (GB; no model-level DfT VEH0120 was available offline, so ALL are EST by the
 // models' sales: the T5 and T6 together ~250,000, the Vivaro A ~160,000, the Berlingo ~100,000, the
 // Transit Connect ~110,000)
 const VANS: Batch8Van[] = [
-  { row: TRANSPORTA, isOn: FIX.transporta, licensed: 250000 },
-  { row: BERLINGOH, isOn: FIX.berlingoh, licensed: 100000 },
-  { row: VIVARRO, isOn: FIX.vivarro, licensed: 160000 },
-  { row: CONNECTT, isOn: FIX.connectt, licensed: 110000 },
+  { row: TRANSPORTA, licensed: 250000 },
+  { row: BERLINGOH, licensed: 100000 },
+  { row: VIVARRO, licensed: 160000 },
+  { row: CONNECTT, licensed: 110000 },
 ];
 
-/** Car batch 8 part A's rows that are switched on (newcars.ts NEW_CARS takes them). */
+/** Car batch 8 part A's rows (newcars.ts NEW_CARS takes them). */
 export const BATCH8_CARS: RosterRow[] = [
-  ...VANS.filter((van) => van.isOn).map((van) => van.row), ...(FIX.monsta ? [MONSTA] : [])];
+  ...VANS.map((van) => van.row), MONSTA];
 
 /** Batch 8's traffic weights (ai/trafficCtx.ts VEH), each off the vans' pool. */
 export const BATCH8_TRAFFIC: { carId: string; weight: number }[] = VANS
-  .filter((van) => van.isOn)
   .map((van) => ({ carId: van.row.id, weight: van.licensed * VAN_SHARE }));
 
 /** The weight batch 8 takes off the vans' pool (the Transits keep their parts of the rest). */
