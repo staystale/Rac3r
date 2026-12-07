@@ -14,7 +14,7 @@ const browser = await launchBrowser();
 try {
   for (const choice of IDS) {
     const page = await browser.newPage({ viewport: { width: 844, height: 390 },
-      deviceScaleFactor: 2 });
+      deviceScaleFactor: 4 });
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
     await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1&cargo=1`
@@ -30,7 +30,7 @@ try {
       car.x += 80; car.y += 20;
       await new Promise((done) => setTimeout(done, 400));
     }, choice);
-    await page.screenshot({ path: `${OUT}/${choice}.png` });
+    await page.screenshot({ path: `${OUT}/${choice}.png`, clip: { x: 160, y: 185, width: 360, height: 100 } });
     const info = await page.evaluate(() => {
       const trailer = window.__game.car.trailer;
       return trailer ? { kg: trailer.spec.mass, cg: trailer.spec.cg, cargo: trailer.spec.cargo } : null;
