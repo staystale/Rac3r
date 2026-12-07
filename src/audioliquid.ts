@@ -17,6 +17,15 @@ import type { LiquidKind } from './liquidqueue.ts';
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
 
+// dB the hisses sit lower (owner 12-07: "nearly hard to hear and not completely obvious"): the
+// slow-leak loop, and the tail of a puncture, a slow puncture and a blow-out after their blast
+export const HISS_TRIM_DB = -7;
+const HISS_TRIM = 10 ** (HISS_TRIM_DB / 20);
+// s into each one-shot where its blast ends and the hiss tail begins, and how fast it settles
+const HISS_FROM_S: Partial<Record<string, number>> = { blowout: 0.38, puncture: 0.3,
+  slowpunct: 0.28 };
+const HISS_SETTLE_S = 0.05;
+
 // THE LEVELS, one table (gain on the baked files, which keep the picked clips' own levels: bursts
 // peak 0.6-0.7, the loops 0.35)
 export const LIQUID = {
@@ -28,7 +37,7 @@ export const LIQUID = {
   spillDelayS: 0.12,
   // loops: a slow tyre leak at full air, a water leak at its fastest rate (the trickle file is
   // quiet: -28 dBFS), an oil leak's share of the water's
-  tyreLeak: 0.6, waterLeak: 1.5, oilLeakShare: 0.6,
+  tyreLeak: 0.6 * HISS_TRIM, waterLeak: 1.5, oilLeakShare: 0.6,
   // a leak's level runs from this share (the slowest leak) up to 1 (the fastest), by its rate
   rateFloor: 0.3,
   // a tyre leak fades out as the tyre's air falls below this (1 = full)
@@ -120,6 +129,13 @@ export function playLiquid(ctx: BaseAudioContext, own: AudioNode, world: AudioNo
     const source = ctx.createBufferSource(), gain = ctx.createGain();
     source.buffer = buffer;
     gain.gain.value = pick.gain * near;
+    const tailFrom = HISS_FROM_S[event.kind];
+    if (tailFrom !== undefined) {
+      const tailAtS = ctx.currentTime + tailFrom;
+      gain.gain.setValueAtTime(pick.gain * near, tailAtS);
+      gain.gain.setTargetAtTime(pick.gain * near * HISS_TRIM, tailAtS,
+        HISS_SETTLE_S);
+    }
     source.connect(gain);
     gain.connect(event.isOwn ? own : world);
     source.start(ctx.currentTime + (event.kind === 'oilspill' ? LIQUID.spillDelayS : 0));
