@@ -9,6 +9,11 @@ export const OIL_LOOK = { body: [0.04, 0.02, 0.06], sheen: [0.27, 0.10, 0.40],
   rim: [0.32, 0.14, 0.48, 0.9], sheenShare: 0.75, alpha: 0.86, thickAlpha: 0.1 };
 export const WATER_LOOK = { body: [0.16, 0.26, 0.44], sheen: [0.40, 0.54, 0.72],
   rim: [0.08, 0.12, 0.20, 0.45], sheenShare: 0.3, alpha: 0.28, thickAlpha: 0.22 };
+// a tanker's diesel (dark with a faint rainbow sheen) and its milk (white, thin): cargo.md
+export const FUEL_LOOK = { body: [0.05, 0.04, 0.02], sheen: [0.34, 0.26, 0.10],
+  rim: [0.40, 0.30, 0.12, 0.9], sheenShare: 0.8, alpha: 0.84, thickAlpha: 0.1 };
+export const MILK_LOOK = { body: [0.92, 0.92, 0.89], sheen: [1.0, 1.0, 0.98],
+  rim: [0.86, 0.86, 0.82, 0.8], sheenShare: 0.4, alpha: 0.6, thickAlpha: 0.14 };
 // glass: pale specks GLASS_PX to a square's side, on `share` of them
 export const GLASS_LOOK = { pale: [0.80, 0.87, 0.93], share: 0.05, px: 8 };
 
