@@ -16,6 +16,7 @@ import { fieldCoverAt } from "./coverfield.ts";
 import { PASS } from "./pass.ts";
 import { noteLiquid } from "../liquidqueue.ts";
 import { isLiquidCover } from "./wet.ts";
+import { WEATHER } from "./weather.ts";
 import type { WearCell } from "./types.ts";
 
 // the ground that soaks oil up (no cover, no grip lost)
@@ -41,6 +42,8 @@ const OIL_PATCH_MAX = 8, OIL_PER_AMT = 8, OIL_FAR_SHARE = 0.5, OIL_ROLL_MAX = 3;
 // OIL_SPREAD_SHARE of the time and the cell's oil wears away to nothing the rest, so a spill
 // thins out and goes in the end
 const OIL_SPREAD_SHARE = 0.75;
+// rain above MILK_RAIN (0..1) washes a milk cell away MILK_WASH of the time each SPREAD_TICK_S
+const MILK_RAIN = 0.05, MILK_WASH = 0.35;
 
 let tickS = 0;
 // the oil cells, for the water spreading (checked against the wear map: a reset drops them)
@@ -211,6 +214,15 @@ export function stepOil(dt: number): void {
   tickS = 0;
   for (const cell of [...oilCells]) {
     if (!isLiquidCover(cell.cover) || wearMap.get(wearKey(cell.cx, cell.cy)) !== cell) {
+      oilCells.delete(cell);
+      continue;
+    }
+    // (milk, unlike oil and fuel, is rain's: a share of its cells washes off each tick)
+    if (cell.cover === 'milk' && WEATHER.rain > MILK_RAIN && Math.random() < MILK_WASH) {
+      cell.cover = null;
+      cell.oilGen = 0;
+      cell.current = cell.base;
+      wearDirty.push(cell);
       oilCells.delete(cell);
       continue;
     }

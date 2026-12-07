@@ -13,6 +13,33 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'cargo',
+    added: '2026-12-08',
+    name: 'Lorry cargo, phase A (your own rig): flatbed, box and tanker trailers with loads',
+    where: 'Add ?cargo=1 to the address; garage: the Scanyah R-Series, the TRAILER row cycles '
+      + 'curtainsider, flatbed (pipes / pallets / container), box, fuel tanker, milk tanker, without',
+    try: 'Pick each trailer and drive: a flatbed with steel pipes (26 t), pallets (20 t) or a '
+      + 'container (24 t, the tallest: it lifts a wheel at about 0.32 g), the box (20 t), a fuel '
+      + 'tanker (27.5 t) and a milk tanker (32.8 t): heavier ones accelerate slower (0-60 km/h 20 s '
+      + 'for the curtainsider, 28 s for the milk tanker) and weigh more on the cab. Look at each '
+      + 'one from above.',
+    wrong: 'A load that does not look like its name, a trailer that lifts too soon or never, a '
+      + 'picture that jumps or flickers, a trailer left over after you choose WITHOUT.',
+  },
+  {
+    id: 'cargospill',
+    added: '2026-12-08',
+    name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
+    where: 'Add ?cargo=1&cargospill=1; the fuel or milk tanker behind the Scanyah; hit a wall or '
+      + 'roll it',
+    try: 'A hard hit on the tanker, or rolling it, opens its tank: the litres run out behind it as '
+      + 'dark fuel or pale milk on the road (as oil does: slippery, about 0.3 of the grip for '
+      + 'fuel, 0.55 for milk; sand, gravel and grass soak it up; rain washes milk away) and the '
+      + 'trailer weighs less as it empties. Drive through it. No fire.',
+    wrong: 'A tank that leaks from a nudge, one that never leaks in a crash, a spill that stays '
+      + 'forever on grass, the truck still the same weight when empty, any fire.',
+  },
+  {
     id: 'looserocks',
     added: '2026-12-08',
     name: 'The little rocks move: every small scenery rock is a loose stone',
