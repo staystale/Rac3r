@@ -135,7 +135,7 @@ function paintFiestah(spr: SpriteCtx): void {
     block(len - 6, y, 1, 5, SHADE_SOFT);
   }
   for (const y of [0, wid - 3]) block(0, y, 2, 6, TAIL);
-  block(along(0.8), mid - 3, along(0.1), 7, INK);
+  block(along(0.8), mid, along(0.1), 1, SHINE);
 }
 
 /**
@@ -199,8 +199,7 @@ function paintPulsah(spr: SpriteCtx): void {
   block(0, 1, 4, wid - 2, outline);
   block(1, 2, 2, wid - 4, paint);
   for (const y of [1, wid - 2]) block(0, y, 5, 1, INK);
-  block(along(0.74), mid - 4, along(0.12), 9, INK);
-  block(along(0.74), mid - 4, along(0.12), 1, SHINE);
+  for (const y of [mid - 5, mid + 3]) block(along(0.74), y, along(0.12), 2, INK);
   for (const y of [1, wid - 2]) block(along(0.3), y, along(0.36), 1, INK);
   for (const y of [1, wid - 5]) {
     block(len - 5, y, 4, 4, HEAD);
