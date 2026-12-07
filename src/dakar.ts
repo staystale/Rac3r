@@ -19,7 +19,7 @@ import { onTrack, querySubtrack } from './world/tyrewall.ts';
 import type { Cone, Level, Point, Prop } from './world/types.ts';
 import { STEP_M, Taken, beside } from './dakarlib.ts';
 import type { Build, RoutePt } from './dakarlib.ts';
-import { layTerrain } from './dakarterrain.ts';
+import { clearOfRoute, layTerrain } from './dakarterrain.ts';
 import type { DakarGate } from './world/dakartypes.ts';
 
 // ---- the numbers (ASSUMED where the owner has not said: docs/specs/dakar.md) ----
@@ -235,11 +235,11 @@ function layScatter(build: Build): void {
     const spot = beside(route, dist, off), pick = rand();
     if (pick < 0.3) {
       const size = 1.6 + rand() * 3.4;
-      if (taken.put(spot.x, spot.y, size)) {
+      if (clearOfRoute(build, spot.x, spot.y, size) && taken.put(spot.x, spot.y, size)) {
         props.push({ kind: 'rock', x: spot.x, y: spot.y, s: size, pal: 'red',
           seed: tries } as Prop);
       }
-    } else if (taken.put(spot.x, spot.y, 1.5)) {
+    } else if (clearOfRoute(build, spot.x, spot.y, 0.5) && taken.put(spot.x, spot.y, 1.5)) {
       cones.push({ kind: pick < 0.65 ? 'cactus' : 'barrelcactus', x: spot.x, y: spot.y,
         rot: rand() * 6 } as Cone);
     }
@@ -253,8 +253,8 @@ function layScatter(build: Build): void {
     for (let rock = 0; rock < 14; rock++) {
       const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * 24, size = 1.4 + rand() * 3;
       const rockX = spot.x + Math.cos(angle) * radius, rockY = spot.y + Math.sin(angle) * radius;
-      if (taken.put(rockX, rockY, size)) props.push({ kind: 'rock', x: rockX, y: rockY, s: size,
-        pal: 'red',
+      if (!clearOfRoute(build, rockX, rockY, size) || !taken.put(rockX, rockY, size)) continue;
+      props.push({ kind: 'rock', x: rockX, y: rockY, s: size, pal: 'red',
         seed: rock + field * 20 } as Prop);
     }
   }
@@ -272,7 +272,7 @@ function layCamps(build: Build): void {
     props.push({ kind: 'shack', x: camp.x + index * 9 - 9, y: camp.y + index * 4,
       rot: camp.h + 0.2 * index, s: 4.4, seed: index + 90 } as Prop);
   }
-  landmarks.push({ kind: 'camp', x: camp.x, y: camp.y, size: 40, label: 'CAMP' });
+  landmarks.push({ kind: 'camp', x: camp.x, y: camp.y, size: 40, label: 'START' });
   const end = beside(route, lengthM, 0);
   landmarks.push({ kind: 'finish', x: end.x, y: end.y, size: 30, label: 'FINISH' });
 }

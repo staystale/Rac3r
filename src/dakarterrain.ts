@@ -30,7 +30,7 @@ interface Place { x: number; y: number; dist: number; side: number; h: number }
  * @param radius m the feature reaches
  * @returns true when clear
  */
-function clearOfRoute(build: Build, x: number, y: number, radius: number): boolean {
+export function clearOfRoute(build: Build, x: number, y: number, radius: number): boolean {
   const limit = radius + ROUTE_CLEAR_M;
   for (const point of build.route) {
     if (Math.abs(point.x - x) < limit && Math.abs(point.y - y) < limit
@@ -122,7 +122,7 @@ function layBowls(build: Build): void {
     const floor = 6 + rand() * 5, rim = floor + 14 + rand() * 9;
     const spot = findSpot(build, rim + 4, 24 + rim, 150);
     if (!spot) continue;
-    bumps.push({ kind: 'bowl', x: spot.x, y: spot.y, r0: floor, R: rim, h: 1.3 + rand() * 1.1 });
+    bumps.push({ kind: 'bowl', x: spot.x, y: spot.y, r0: floor, R: rim, h: 1.8 + rand() * 1.0 });
     patch(build, spot, [floor * 2.2, floor * 2.2], { surface: SURFACES.sand });
     landmarks.push({ kind: 'bowl', x: spot.x, y: spot.y, size: rim * 2 });
   }

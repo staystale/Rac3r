@@ -162,6 +162,32 @@ function drawMark(ctx: CanvasRenderingContext2D, mark: DakarLandmark, x: number,
 }
 
 /**
+ * The land's faint shape behind the landmarks: wavy dune rows across the page and a few big
+ * contour rings, so the marker can be placed against them (owner 12-06).
+ * @param ctx the art's context
+ * @param rand the seed's stream
+ */
+function drawLand(ctx: CanvasRenderingContext2D, rand: () => number): void {
+  for (let row = 10; row < MAP_H - 6; row += 11) {
+    const phase = rand() * 6, amp = 1.5 + rand() * 1.5;
+    for (let col = 6; col < MAP_W - 6; col += 2) {
+      dot(ctx, col, row + Math.sin(col * 0.11 + phase) * amp, CONTOUR);
+    }
+  }
+  for (let blob = 0; blob < 3; blob++) {
+    const mid = { x: 20 + rand() * (MAP_W - 40), y: 20 + rand() * (MAP_H - 40) };
+    for (let radius = 8; radius <= 26; radius += 6) drawRing(ctx, mid.x, mid.y, radius);
+  }
+}
+
+/** One faint contour ring. */
+function drawRing(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number): void {
+  for (let turn = 0; turn < Math.PI * 2; turn += 0.22) {
+    dot(ctx, x + Math.cos(turn) * radius * 1.3, y + Math.sin(turn) * radius, CONTOUR);
+  }
+}
+
+/**
  * The paper: a double page, speckled like the desert's ground, a fold down the middle and a dark
  * edge.
  * @param ctx the art's context
@@ -176,6 +202,7 @@ function drawPaper(ctx: CanvasRenderingContext2D, rand: () => number): void {
     dot(ctx, 3 + rand() * (MAP_W - 6), 3 + rand() * (MAP_H - 6),
       rand() < 0.5 ? PAPER_DARK : SAND);
   }
+  drawLand(ctx, rand);
   ctx.fillStyle = PAPER_DARK;
   ctx.fillRect(MAP_W / 2 - FOLD_W / 2, 2, FOLD_W, MAP_H - 4);
   for (let row = 3; row < MAP_H - 3; row += 6) {
@@ -191,7 +218,7 @@ interface MapFit { west: number; north: number; scale: number; left: number; top
  * @param marks the landmarks
  * @returns the fit
  */
-function mapFit(marks: DakarLandmark[]): MapFit {
+export function mapFit(marks: DakarLandmark[]): MapFit {
   const allX = marks.map((mark) => mark.x), allY = marks.map((mark) => mark.y);
   const west = Math.min(...allX), east = Math.max(...allX);
   const north = Math.min(...allY), south = Math.max(...allY);

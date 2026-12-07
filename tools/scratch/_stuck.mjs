@@ -11,13 +11,13 @@ try {
   await page.waitForTimeout(400);
   await page.evaluate(installDriver);
   let prevHits = 0;
-  for (let n = 0; n < 400; n++) {
-    const s = await page.evaluate(() => { window.__rt.step(120); const g = window.__game, c = g.car;
+  for (let n = 0; n < 3000; n++) {
+    const s = await page.evaluate(() => { window.__rt.step(20); const g = window.__game, c = g.car;
       const near = g.level.bumps.filter((b) => Math.hypot(b.x - c.x, b.y - c.y) < 40).map((b) => `${b.kind}@${Math.round(b.x - c.x)},${Math.round(b.y - c.y)}`).slice(0, 4);
       const cov = g.level.covers.filter((v) => Math.hypot(v.x - c.x, v.y - c.y) < 40).length;
       return { t: +g.stage.t.toFixed(0), st: g.stage.state, x: Math.round(c.x), y: Math.round(c.y), v: Math.round(Math.hypot(c.vx, c.vy) * 3.6), surf: c.surface && c.surface.id, near, water: cov, last: g.stage.last, hits: c.dmgHits, bill: Math.round(c.dmgBill || 0), eng: Math.round(c.engT || 0) }; });
-    if (s.hits !== prevHits || n % 10 === 0) console.log(JSON.stringify(s));
-    if (s.hits !== prevHits) console.log(JSON.stringify(await page.evaluate(() => { const g = window.__game, c = g.car, d = (o) => Math.round(Math.hypot(o.x - c.x, o.y - c.y)); return { solids: g.level.props.filter((p) => d(p) < 14).map((p) => `${p.kind}@${Math.round(p.x - c.x)},${Math.round(p.y - c.y)} s${p.s || ''}`), cones: g.level.cones.filter((p) => d(p) < 10).map((p) => `${p.kind}@${Math.round(p.x - c.x)},${Math.round(p.y - c.y)}`), bumps: g.level.bumps.filter((b) => Math.hypot(b.x - c.x, b.y - c.y) < 40).map((b) => `${b.kind} r${b.r || b.R || b.len} h${b.h || b.d} @${Math.round(b.x - c.x)},${Math.round(b.y - c.y)}`) }; })));
+    if (s.hits !== prevHits || n % 60 === 0) console.log(JSON.stringify(s));
+    if (s.hits !== prevHits) console.log(JSON.stringify(await page.evaluate(() => { const g = window.__game, c = g.car, d = (o) => Math.round(Math.hypot(o.x - c.x, o.y - c.y)); return { solids: g.level.props.filter((p) => d(p) < 14).map((p) => `${p.kind}@${Math.round(p.x - c.x)},${Math.round(p.y - c.y)} s${p.s || ''}`), ai: g.ai.map((a) => d(a.car) + 'm v' + Math.round(Math.hypot(a.car.vx, a.car.vy))), cones: g.level.cones.filter((p) => d(p) < 10).map((p) => `${p.kind}@${Math.round(p.x - c.x)},${Math.round(p.y - c.y)}`), bumps: g.level.bumps.filter((b) => Math.hypot(b.x - c.x, b.y - c.y) < 40).map((b) => `${b.kind} r${b.r || b.R || b.len} h${b.h || b.d} @${Math.round(b.x - c.x)},${Math.round(b.y - c.y)}`) }; })));
     prevHits = s.hits;
     if (s.v === 0 && s.t > 400) {
       console.log(JSON.stringify(await page.evaluate(() => { const g = window.__game, c = g.car, d = (o) => Math.round(Math.hypot(o.x - c.x, o.y - c.y));

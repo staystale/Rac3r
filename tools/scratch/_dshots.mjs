@@ -21,10 +21,10 @@ try {
       const out = {};
       if (pit) { out.pitNear = back(pit, 0, 9); out.pitFar = back(pit, 0, 30); }
       if (drop) out.drop = back(drop, drop.rot, 22);
-      if (bowl) out.bowl = back(bowl, 0, bowl.R + 8);
+      if (bowl) { out.bowlIn = { x: bowl.x - bowl.r0 - 3, y: bowl.y, h: 0 }; out.bowlWall = { x: bowl.x - (bowl.r0 + bowl.R) / 2, y: bowl.y, h: 0 }; }
       if (hill) out.hill = back(hill, 0, hill.r + 12);
       if (wadi) out.wadi = { x: wadi.x, y: wadi.y, h: wadi.rot + Math.PI / 2 };
-      if (oasis) out.oasis = back(oasis, 0, 35);
+      if (oasis) { out.oasisIn = { x: oasis.x - 14, y: oasis.y + 4, h: 0 }; out.oasisEdge = { x: oasis.x - 24, y: oasis.y, h: 0 }; }
       out.gateNear = back(gate, gate.heading, 14);
       out.gateFar = back(gate, gate.heading, 70);
       return out;
