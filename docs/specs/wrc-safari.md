@@ -7,9 +7,9 @@ across the road. Behind `?safari=1`.
 ## The real stage and the section used (ASSUMED: the owner may pick another)
 The rally's stages lie round Naivasha (Kedong, Loldia, Sleeping Warrior, Hell's Gate, Elmenteita).
 Overpass over -1.05..-0.80 N, 36.20..36.50 E gave the longest connected unpaved ways; the one used is the
-track "Sandharvest kedong" (OSM way 815172853, highway=track, no surface tag), 8.9 km real, from
+track "Sandharvest kedong" (OSM way 815172853, highway=track, no surface tag), 7.8 km real, from
 -0.8989 N 36.4250 E to -0.9578 N 36.4054 E, north to south, in Kedong Valley. I do not know that the rally
-uses it: the section and direction are ASSUMED. At HALF SCALE: 4.44 km, a descent of 92 m (the SRTM
+uses it: the section and direction are ASSUMED. At HALF SCALE: 3.9 km, a descent of 92 m (the SRTM
 grades halved). The AI line predicts 4.8 min.
 
 ## Map data (the venues' way)

@@ -13,6 +13,23 @@ const EVERY_M = 11, ACACIA_CHANCE = 0.22, BOULDER_CHANCE = 0.05, MOUND_CHANCE = 
 const EDGE_GAP_M = 5, BAND_M = 55, ACACIA_MIN_S = 4, ACACIA_MORE_S = 3, BOULDER_MIN_S = 1.8,
   BOULDER_MORE_S = 2, MOUND_MIN_S = 0.5, MOUND_MORE_S = 0.9;
 
+// a corner (a turn past CORNER_RAD over 30 m of road) keeps the savannah CORNER_GAP_M off its road
+const CORNER_RAD = 0.35, CORNER_GAP_M = 16, TURN_SPAN_M = 30;
+
+/**
+ * The road's turn over TURN_SPAN_M centred on a road distance.
+ * @param sub the road
+ * @param dist road distance, m
+ * @returns rad, unsigned
+ */
+function turnAt(sub: Subtrack, dist: number): number {
+  const before = sub.pts.find((point) => point.dist >= dist - TURN_SPAN_M / 2);
+  const after = sub.pts.find((point) => point.dist >= dist + TURN_SPAN_M / 2);
+  if (!before || !after) return 0;
+  return Math.abs(Math.atan2(Math.sin(after.heading - before.heading),
+    Math.cos(after.heading - before.heading)));
+}
+
 /**
  * Acacias, a few boulders and the termite mounds and stones both sides of the road.
  * @param sub the road
@@ -25,10 +42,12 @@ export function savannahOf(sub: Subtrack, endDist: number, avoid: Prop[]): Prop[
   for (let dist = 0; dist < endDist; dist += EVERY_M) {
     const spot = sub.pts.find((point) => point.dist >= dist);
     if (!spot) break;
+    // (round a corner the dressing stands there and a car runs wide: the savannah keeps off)
+    const gapAt = turnAt(sub, dist) > CORNER_RAD ? CORNER_GAP_M : EDGE_GAP_M;
     for (const side of [-1, 1]) {
-      const pick = rand(), off = side * (half + EDGE_GAP_M + rand() * BAND_M);
+      const pick = rand(), off = side * (half + gapAt + rand() * BAND_M);
       const x = spot.x + spot.nx * off, y = spot.y + spot.ny * off;
-      if (querySubtrack(sub, x, y).dist - half < EDGE_GAP_M - 0.5) continue;
+      if (querySubtrack(sub, x, y).dist - half < gapAt - 0.5) continue;
       const size = 6;
       const crowded = (other: Prop) => Math.hypot(other.x - x, other.y - y)
         < ((other.s || other.w || 1) + size) * 0.5;

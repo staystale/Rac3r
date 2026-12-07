@@ -8,6 +8,7 @@
 // / gold in autumn, bare branches in winter (light passes through them); firs and scrub keep
 // theirs. Snow settles on them from the weather (it snows, or the weather's snow lies), never
 // from level art.
+import { FIX } from '../core/fixes.ts';
 import { calendarAt, CLOCK } from '../world/clock.ts';
 import { FIELD } from '../world/coverfield.ts';
 import { LEVEL } from '../world/state.ts';
@@ -100,6 +101,34 @@ function canopyColours(prop: Prop): string[] {
 // a bare tree's trunk and branches, as shares of its canopy side: [x, y] of each branch square
 const BARE_BRANCHES = [[0.15, 0.2], [0.6, 0.18], [0.2, 0.62], [0.62, 0.6]];
 
+// ?barelimbs: a trunk and four limbs out to the canopy's corners, each a chain of touching squares
+// (centre share x, y, side share) that thins to the tip, and forks twice - one twig at the
+// middle, two at the end - so it reads as a tree from above
+const LIMB_STEP = 0.075, LIMB_REACH = 5, TWIG_STEP = 0.06;
+
+/**
+ * The squares of the connected bare tree, as shares of the canopy side.
+ * @returns [centre x, centre y, side] of each
+ */
+function buildBareLimbs(): number[][] {
+  const out: number[][] = [[0.5, 0.5, 0.16]];
+  for (const [dirX, dirY] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    for (let step = 1; step <= LIMB_REACH; step++) {
+      const lenX = 0.5 + dirX * step * LIMB_STEP, lenY = 0.5 + dirY * step * LIMB_STEP;
+      out.push([lenX, lenY, step < 3 ? 0.11 : 0.09]);
+      if (step === 3 || step === LIMB_REACH) {
+        for (const [twigX, twigY] of [[dirX, 0.15 * dirY], [0.15 * dirX, dirY]]) {
+          for (let twig = 1; twig <= (step === 3 ? 2 : 3); twig++) {
+            out.push([lenX + twigX * twig * TWIG_STEP, lenY + twigY * twig * TWIG_STEP, 0.07]);
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+const BARE_LIMBS = buildBareLimbs();
+
 /**
  * A bare tree's shadow: only its trunk and branches cast one - the same squares the
  * tree is drawn with, thrown to the canopy shadow's side (0.25, 0.35 of the canopy side) - not the
@@ -110,6 +139,13 @@ const BARE_BRANCHES = [[0.15, 0.2], [0.6, 0.18], [0.2, 0.62], [0.62, 0.6]];
 function drawBareShadow(ctx: CanvasRenderingContext2D, size: number): void {
   const half = size / 2, shiftX = 0.25 * size, shiftY = 0.35 * size;
   ctx.fillStyle = 'rgba(10,12,16,0.32)';
+  if (FIX.barelimbs) {
+    for (const [limbX, limbY, side] of BARE_LIMBS) {
+      ctx.fillRect(-half + size * (limbX - side / 2) + shiftX,
+        -half + size * (limbY - side / 2) + shiftY, size * side, size * side);
+    }
+    return;
+  }
   ctx.fillRect(-half + size * 0.42 + shiftX, -half + size * 0.42 + shiftY, size * 0.16,
     size * 0.16);
   for (const [offX, offY] of BARE_BRANCHES) {
@@ -136,6 +172,12 @@ export function drawSeasonTree(ctx: CanvasRenderingContext2D, prop: Prop, size: 
   else {
     ctx.fillStyle = 'rgba(10,12,16,0.32)';
     ctx.fillRect(-half + 0.25 * size, -half + 0.35 * size, size, size);
+  }
+  if (bare && FIX.barelimbs) {
+    for (const [limbX, limbY, side] of BARE_LIMBS) {
+      square(limbX - side / 2, limbY - side / 2, side, snowy && side < 0.1 ? SNOW : BARK);
+    }
+    return;
   }
   if (bare) {
     square(0.42, 0.42, 0.16, BARK);

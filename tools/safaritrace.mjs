@@ -29,7 +29,7 @@ const OUT = 'src/world/levels/venues/safari.ts';
 const SUMMIT = [-0.8988947, 36.4249617];
 // real m: the heights' sample spacing; the race course (12.42 miles, the event's own figure); the
 // fine resample the geometry is worked on
-const STEP_M = 20, COURSE_M = 8900, FINE_M = 2;
+const STEP_M = 20, COURSE_M = 7800, FINE_M = 2;
 // game m per real m (owner 11-22: half scale)
 const SCALE = 0.5;
 // game m: the road's width (the twisty road's two 3.5 m lanes and 0.6 m shoulders:

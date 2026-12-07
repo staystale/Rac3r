@@ -3,7 +3,7 @@
 // open savannah, dust, flat-topped acacias, a water splash or two. The road is the track
 // "Sandharvest kedong" near Naivasha (OSM way 815172853, ASSUMED to be near the rally's Kedong
 // stage), traced by tools/safaritrace.mjs with its SRTM heights (venues/safari.ts), half scale,
-// 4.4 km, 7.5 m wide; laid like sardinia.ts (a run-up, the start, the finish, a stop zone, one
+// 3.9 km, 7.5 m wide; laid like sardinia.ts (a run-up, the start, the finish, a stop zone, one
 // ghost segment), dressed as the generated rally stages are (world/levels/wrcdress.ts), no
 // painted lines on the earth, no drops, the fair rules on. WHAT IT IS MEANT TO FAIL YOU AT: a
 // fast loose road with dust, rocks and water across it.
@@ -28,7 +28,7 @@ const SAFARI_LAY_AHEAD_M = 300;
 /** The stage's name (a parody; the owner's register decides). */
 export const SAFARI_NAME = 'Safari Sapphire';
 /** The stage's length at half scale, m (the menu shows it before the stage is built). */
-export const SAFARI_KM_M = 4440;
+export const SAFARI_KM_M = 3900;
 
 /**
  * Builds SAFARI (on first use: world/load.ts buildLevel).
@@ -41,7 +41,7 @@ export function buildSafari(): Level {
   const runUp = straightOn(road[0], road[1], SAFARI_RUNUP_M).reverse();
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
   const sub = ghostSegment(createSubtrack(pts, SAFARI_ROAD_M,
-    [{ startDist: 0, endDist: 1e9, surface: SURFACES.dirt }], [], true, REACH), ghostIdx);
+    [{ startDist: 0, endDist: 1e9, surface: SURFACES.gravel }], [], true, REACH), ghostIdx);
   const courseDists = sub.pts.slice(0, count).map((point) => point.dist);
   const finish = courseDists[count - 1], stopEnd = sub.pts[ghostIdx].dist;
   const roadX = pts.map((point) => point[0]), roadY = pts.map((point) => point[1]);
