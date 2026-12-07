@@ -13,29 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'stoneclear',
-    added: '2026-12-07',
-    name: 'Fair hairpins: stones, posts, tape and ground (?stoneclear: Spikes Peak and the stages)',
-    where: 'Test link + &stoneclear=1: Spikes Peak and the rally stages (new stages always)',
-    try: 'Drive Spikes Peak and the hairpins of other stages: no boulder-size loose stone within '
-      + '1.2 m of the road edge, drop posts 1.6 m out and none through a tight bend, and no tape '
-      + 'on bends tighter than 12 m radius, and no climb inside a hairpin (the two legs meet at '
-      + 'one height: a 10-20 m cliff across the apex stopped the demo driver at Spikes Peak and '
-      + 'Turini).',
-    wrong: 'A heavy stone or a cluster of posts or tape a car stops dead in on a hairpin; a '
-      + 'corner that looks bare because its tape is gone.',
-  },
-  {
-    id: 'sardinia',
-    added: '2026-12-07',
-    name: 'Sardinia (WRC stage 3): narrow rough rocky gravel through scrub',
-    where: 'Test link + &sardinia=1: TRACK SELECT > RALLY, Sardinia Sardine',
-    try: 'Drive the 4 km narrow gravel road through the rocky scrub: the real rises of the '
-      + 'track, granite boulders and cork oaks kept 5 m off the road.',
-    wrong: 'A boulder or tree you cannot avoid on the road, a crest that throws the car, a road '
-      + 'too narrow to pass a rival, a stage far under 3 or over 6 minutes.',
-  },
-  {
     id: 'beetel',
     added: '2026-12-08',
     name: 'Car batch 10: the Folksvagon Beetel 1200',
@@ -154,6 +131,29 @@ export const TEST_LIST: TestEntry[] = [
       + 'the real car; a crash for its parts; a roll.',
     wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
       + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'stoneclear',
+    added: '2026-12-07',
+    name: 'Fair hairpins: stones, posts, tape and ground (?stoneclear: Spikes Peak and the stages)',
+    where: 'Test link + &stoneclear=1: Spikes Peak and the rally stages (new stages always)',
+    try: 'Drive Spikes Peak and the hairpins of other stages: no boulder-size loose stone within '
+      + '1.2 m of the road edge, drop posts 1.6 m out and none through a tight bend, and no tape '
+      + 'on bends tighter than 12 m radius, and no climb inside a hairpin (the two legs meet at '
+      + 'one height: a 10-20 m cliff across the apex stopped the demo driver at Spikes Peak and '
+      + 'Turini).',
+    wrong: 'A heavy stone or a cluster of posts or tape a car stops dead in on a hairpin; a '
+      + 'corner that looks bare because its tape is gone.',
+  },
+  {
+    id: 'sardinia',
+    added: '2026-12-07',
+    name: 'Sardinia (WRC stage 3): narrow rough rocky gravel through scrub',
+    where: 'Test link + &sardinia=1: TRACK SELECT > RALLY, Sardinia Sardine',
+    try: 'Drive the 4 km narrow gravel road through the rocky scrub: the real rises of the '
+      + 'track, granite boulders and cork oaks kept 5 m off the road.',
+    wrong: 'A boulder or tree you cannot avoid on the road, a crest that throws the car, a road '
+      + 'too narrow to pass a rival, a stage far under 3 or over 6 minutes.',
   },
   {
     id: 'ouninpohja',

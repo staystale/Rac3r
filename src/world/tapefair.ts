@@ -4,7 +4,7 @@
 // speed: a car that takes a 7 m-radius kink wide at 50 km/h drives through both runs and stops
 // dead in the tape (the demo driver stalled in it at Col de Turini's m 1040, and the AI with it).
 import { FIX } from '../core/fixes.ts';
-import type { Level, Subtrack } from './types.ts';
+import type { Cone, Level, Solid, Subtrack } from './types.ts';
 
 // the stages that always have the fair rule (the existing levels only with ?stoneclear)
 const FAIR_STAGES = new Set(['turini', 'ouninpohja', 'sardinia']);
@@ -58,4 +58,64 @@ function leastRadius(sub: Subtrack, from: number, until: number): number {
  */
 export function tooTightForTape(sub: Subtrack, startDist: number, endDist: number): boolean {
   return leastRadius(sub, startDist, endDist) < TAPE_MIN_R_M;
+}
+
+// m: the tape keeps this far from a solid prop (it is routed round it: the run is cut there)
+const TAPE_PROP_GAP_M = 0.4;
+
+/**
+ * Whether the segment between two tape posts passes through (or within TAPE_PROP_GAP_M of) a solid
+ * box: the segment taken into the box's own frame and clipped to the box grown by the gap.
+ * @param solid the solid box
+ * @param ax post a, world x
+ * @param ay post a, world y
+ * @param bx post b, world x
+ * @param by post b, world y
+ * @returns true when the tape would cross it
+ */
+export function segmentHitsSolid(solid: Solid, ax: number, ay: number, bx: number,
+  by: number): boolean {
+  const cosRot = Math.cos(-solid.rot), sinRot = Math.sin(-solid.rot);
+  const toLocal = (x: number, y: number): [number, number] => [
+    (x - solid.x) * cosRot - (y - solid.y) * sinRot, (x - solid.x) * sinRot + (y - solid.y) * cosRot];
+  const [x0, y0] = toLocal(ax, ay), [x1, y1] = toLocal(bx, by);
+  const halfW = solid.w / 2 + TAPE_PROP_GAP_M, halfH = solid.h / 2 + TAPE_PROP_GAP_M;
+  let enter = 0, leave = 1;
+  for (const [from, delta, half] of [[x0, x1 - x0, halfW], [y0, y1 - y0, halfH]]) {
+    if (Math.abs(delta) < 1e-9) {
+      if (Math.abs(from) > half) return false;
+      continue;
+    }
+    const near = (-half - from) / delta, far = (half - from) / delta;
+    enter = Math.max(enter, Math.min(near, far));
+    leave = Math.min(leave, Math.max(near, far));
+    if (enter > leave) return false;
+  }
+  return true;
+}
+
+/**
+ * One tape run's posts under the fair rule: a post inside a solid prop is left out, and where a
+ * stretch of tape would cross a solid prop the run is cut (the posts' idx gap leaves that section
+ * open: cones.ts strings only consecutive idx).
+ * @param posts the run's posts in order, each with its idx
+ * @param solids the solid boxes
+ * @returns the posts, the later ones re-indexed past each cut
+ */
+export function cutTapeAtSolids(posts: Cone[], solids: Solid[]): Cone[] {
+  const out: Cone[] = [];
+  let shift = 0;
+  for (const post of posts) {
+    if (solids.some((solid) => segmentHitsSolid(solid, post.x, post.y, post.x, post.y))) {
+      shift++;
+      continue;
+    }
+    const prev = out[out.length - 1];
+    if (prev && post.idx === prev.idx! - shift + 1 && solids.some((solid) =>
+      solid.kind !== 'tapepost' && segmentHitsSolid(solid, prev.x, prev.y, post.x, post.y))) {
+      shift++;
+    }
+    out.push({ ...post, idx: post.idx! + shift });
+  }
+  return out;
 }
