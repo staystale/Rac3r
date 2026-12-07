@@ -17,12 +17,13 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-08',
     name: 'Lorry cargo, phase A (your own rig): flatbed, box and tanker trailers with loads',
     where: 'Add ?cargo=1 to the address; garage: the Scanyah R-Series, the TRAILER row cycles '
-      + 'curtainsider, flatbed (pipes / pallets / container), box, fuel tanker, milk tanker, without',
+      + 'curtainsider, flatbed (pipes / pallets / container), box, fuel tanker, milk tanker, '
+      + 'without',
     try: 'Pick each trailer and drive: a flatbed with steel pipes (26 t), pallets (20 t) or a '
       + 'container (24 t, the tallest: it lifts a wheel at about 0.32 g), the box (20 t), a fuel '
-      + 'tanker (27.5 t) and a milk tanker (32.8 t): heavier ones accelerate slower (0-60 km/h 20 s '
-      + 'for the curtainsider, 28 s for the milk tanker) and weigh more on the cab. Look at each '
-      + 'one from above.',
+      + 'tanker (27.5 t) and a milk tanker (32.8 t): heavier ones accelerate slower (0-60 km/h '
+      + '20 s for the curtainsider, 28 s for the milk tanker) and weigh more on the cab. Look at '
+      + 'each one from above.',
     wrong: 'A load that does not look like its name, a trailer that lifts too soon or never, a '
       + 'picture that jumps or flickers, a trailer left over after you choose WITHOUT.',
   },
