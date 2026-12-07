@@ -51,3 +51,12 @@ speed over blind crests then landing straight and braking late for the corner af
 1. The section and direction (the whole of Ouninpohjantie, east to west, ASSUMED) and the length (6.6 km
 at half scale, ~4 minutes). 2. Where are the jumps (authored, since I do not know the real ones)? 3. The
 name (a parody: "Ouninpoohja"?). 4. Day only. 5. Road width (gravel 7 m, ASSUMED).
+
+## STATE (12-07): built and checked; the CUT chosen
+The full 6.56 km ran 6.7 min under the demo driver (rally-4x4, 3 AI, 0 hits), over the 3-6 min norm, so
+the stage is the MIDDLE 4.0 km (game m 1550-5550 of the traced road): demo driver 242.4 s (4.0 min), 0 hits,
+no damage, no stall; AI line predicts 3.4 min. Three jump crests (640 / 2100 / 3200 m of the cut): careful
+autodrive airtime 0 / 0.12 / 0.93 s at 91 / 90 / 99 km/h (lowest load 0.33 / 0.00 / 0.00); the radii are 106,
+45 and 31 m (weightless above 116, 76 and 62 km/h). propcheck, barriercheck, solidcheck, _fmload OK; worldhash
+and simhash SAME with the switch off; framecheck (CPU x4, noisy machine) work median 69-80 ms against Spikes
+Peak 89 ms. OWNER: the full road is one change away (CUT_FROM_M / CUT_TO_M in ouninpohja.ts).
