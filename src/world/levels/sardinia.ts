@@ -76,7 +76,7 @@ export function buildSardinia(): Level {
     return { rise: rise(dist), outM: hit.dist - SARDINIA_ROAD_M / 2 };
   };
   return {
-    id: 'sardinia', name: SARDINIA_NAME, ghostDir: 'up', base: SURFACES.grass, subtrack: sub,
+    id: 'sardinia', name: SARDINIA_NAME, ghostDir: 'up', base: SURFACES.dirt, subtrack: sub,
     bounds,
     firShare: 0, hour: 12,
     floor: Math.ceil(Math.max(-bounds.x0, bounds.x1, -bounds.y0, bounds.y1)),
