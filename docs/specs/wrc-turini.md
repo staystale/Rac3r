@@ -51,10 +51,11 @@ weather: tarmac on a grass mountainside.
 Length (6 km at half scale is long for a stage: Spikes Peak's owner trimmed to 5 km); the narrow real road
 vs the game's 8.2 m (road 7 m, ASSUMED); the DEM's grades near hairpins are noisy (smoothed as Spikes').
 
-## STATE (12-06, paused for Dakar v2): WIP
-Built and pushed: the trace (tools/turinitrace.mjs, venues/turini.ts), the level (world/levels/turini.ts,
-turinidress.ts), registration behind ?turini=1, testlist, credits, notes. Headless: builds in 0.34 s, 5.98 km,
-832 props, 3,460 loose objects, the AI line predicts 6.85 min (rally-4x4, avg 52 km/h). NOT YET RUN: propcheck /
-barriercheck / solidcheck (a PC job was queued: tools/scratch/_turinishots.mjs also takes the photos), framecheck,
-screenshots, simhash / worldhash, _fmload with &turini=1. The stage is long (6.85 min on the AI line): trim like
-Spikes Peak's short course if the owner finds it so.
+## STATE (12-07): built and checked
+Headless: builds in 0.3 s, 5.98 km, 763 props, 3,325 loose objects, AI line predicts 6.85 min (rally-4x4, avg 52 km/h). Checks: propcheck OK, barriercheck OK, solidcheck OK, _fmload (both sizes) no page errors, simhash and worldhash SAME with the switch off, framecheck at CPU x4 about equal to Spikes Peak (work median 58 vs 60 ms).
+
+## OPTION: A SHORTER CUT (not applied, for the owner)
+The stage is 6.85 min on the AI line, over the 3-6 min norm. The famous top of the climb, from game m 2230 to the col: 3.75 km, 10 of the 15 hairpins, about 4.3 min (estimate by length). From 1500 m: 4.48 km, 13 hairpins, about 5.1 min. Spikes Peak did the same (a short course from the full road). Needs only the start index and a new run-up.
+
+## OWNER QUESTIONS
+1. Which face and direction (Moulinet up, ASSUMED) and which length (full, 4.5 km, or 3.75 km)? 2. Night start and weather-laid snow (ASSUMED). 3. The name Col de Turnip. 4. Road width 7 m against the real 5.5 m. 5. Hairpin count: 15 by the game geometry (21 real before spreading).
