@@ -35,7 +35,7 @@ export interface LevelCase {
 }
 
 const STEP_S = 1 / 60;
-const sleep = (millis: number) => new Promise<void>((done) => setTimeout(done, millis));
+export const sleep = (millis: number) => new Promise<void>((done) => setTimeout(done, millis));
 
 /**
  * Makes an offline context and renders it.
@@ -108,7 +108,7 @@ function shotCase(famId: string, kind: ShotKind): LevelCase {
  * Waits until a function says yes (a bank that loads in the background).
  * @param test the question
  */
-async function until(test: () => boolean): Promise<void> {
+export async function until(test: () => boolean): Promise<void> {
   for (let tries = 0; tries < 100 && !test(); tries++) await sleep(50);
 }
 
@@ -117,10 +117,12 @@ async function until(test: () => boolean): Promise<void> {
  * that read the clock or free their nodes on a real-time timer.
  * @param ctx the offline context
  * @param each what to do at a time, with whether the case is on
+ * @param seconds how long the render is, s
  */
-function onClock(ctx: OfflineAudioContext, each: (time: number, isOn: boolean) => void): void {
+export function onClock(ctx: OfflineAudioContext, each: (time: number, isOn: boolean) => void,
+  seconds: number = LEVEL_SECONDS): void {
   const stepS = 4 * 128 / ctx.sampleRate;
-  for (let time = stepS; time < LEVEL_SECONDS - stepS; time += stepS) {
+  for (let time = stepS; time < seconds - stepS; time += stepS) {
     ctx.suspend(time).then(() => {
       each(ctx.currentTime, time >= LEVEL_ON_S && time < LEVEL_OFF_S);
       return ctx.resume();
@@ -129,7 +131,7 @@ function onClock(ctx: OfflineAudioContext, each: (time: number, isOn: boolean) =
 }
 
 /** A road car at a speed, with telemetry. */
-function roadCar(speed: number, ground: string, tele: RoadCar['t'] = {}, yaw = 0): RoadCar {
+export function roadCar(speed: number, ground: string, tele: RoadCar['t'] = {}, yaw = 0): RoadCar {
   return { vx: speed, vy: 0, yawRate: yaw, surface: { id: ground }, t: tele };
 }
 

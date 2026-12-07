@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'limiter',
+    added: '2026-12-07',
+    name: 'Master limiter (final sound pass): no clipping in the loudest moments',
+    where: 'Add ?limiter=1 to the address, set the SOUND volume to 100%',
+    try: 'A 20-car grid start, a heavy crash at full throttle in heavy rain, the finish, a '
+      + 'police chase, a pit stop. Everyday driving should sound the same as without it.',
+    wrong: 'Crackle or harsh distortion in the loudest moments (that is clipping: without '
+      + '?limiter=1 it happens at 100% volume), the whole mix dipping or pumping, '
+      + 'everyday sound louder or quieter than without it.',
+  },
+  {
     id: 'dakar',
     added: '2026-12-06',
     name: 'Paris-Dakar stages: open desert, checkpoint gates, a map and a compass',
