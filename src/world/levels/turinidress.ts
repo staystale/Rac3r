@@ -10,6 +10,8 @@ import type { Prop, Subtrack } from '../types.ts';
 // past the road's edge they stand in (the first metres bare: the verge); a fir's size (s, m)
 const FIR_EVERY_M = 9, FIR_CHANCE = 0.62, FIR_FROM_M = 7, FIR_BAND_M = 34, FIR_MIN_S = 4,
   FIR_MORE_S = 3.2;
+// firs and rocks keep this share of their two sizes apart (no prop inside another)
+const FIR_APART = 0.5;
 // the rock cut: m along between two tries, the chance on a side, the band past the edge, the size
 const CUT_EVERY_M = 14, CUT_CHANCE = 0.16, CUT_FROM_M = 2.4, CUT_BAND_M = 5, CUT_MIN_S = 3.5,
   CUT_MORE_S = 5;
@@ -53,9 +55,10 @@ const offRoad = (sub: Subtrack, x: number, y: number, gap: number) =>
  * stop zone's end.
  * @param sub the road
  * @param endDist the road distance they run to, m
+ * @param avoid props they keep clear of (the rock cut)
  * @returns the props
  */
-export function turiniFirs(sub: Subtrack, endDist: number): Prop[] {
+export function turiniFirs(sub: Subtrack, endDist: number, avoid: Prop[]): Prop[] {
   const rand = lcg(0x7f12), out: Prop[] = [], half = sub.width / 2;
   for (let dist = 0; dist < endDist; dist += FIR_EVERY_M) {
     const spot = pointAt(sub, dist);
@@ -64,8 +67,11 @@ export function turiniFirs(sub: Subtrack, endDist: number): Prop[] {
       const off = side * (half + FIR_FROM_M + rand() * FIR_BAND_M);
       const x = spot.x + spot.nx * off, y = spot.y + spot.ny * off;
       if (!offRoad(sub, x, y, FIR_FROM_M - 0.4)) continue;
-      out.push({ kind: 'tree', x, y, s: FIR_MIN_S + rand() * FIR_MORE_S,
-        seed: 1 + Math.floor(rand() * 99999) });
+      const size = FIR_MIN_S + rand() * FIR_MORE_S;
+      const crowded = (other: Prop) => Math.hypot(other.x - x, other.y - y)
+        < (size + (other.s || other.w || 0)) * FIR_APART;
+      if (avoid.some(crowded) || out.some(crowded)) continue;
+      out.push({ kind: 'tree', x, y, s: size, seed: 1 + Math.floor(rand() * 99999) });
     }
   }
   return out;

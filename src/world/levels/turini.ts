@@ -22,7 +22,7 @@ import { fitClimbRoad } from './climbcurves.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { looseStones, spikeDropPosts, spikeRocks, spikeStones } from './spikesdress.ts';
 import { turiniCrowds, turiniCut, turiniFirs, turiniVillage } from './turinidress.ts';
-import type { Cone, Level, Prop } from '../types.ts';
+import type { Cone, Level, Prop, Subtrack } from '../types.ts';
 
 // m: the road's width (the real road is ~5.5 m; the game's narrowest road width is kept, the
 // owner judges it on the phone); the run-up and the stop zone; the ground's margin round the road
@@ -44,10 +44,20 @@ export const TURINI_KM_M = 5970;
  * @param props the props
  * @returns the ones clear of every solid prop
  */
-function awayFromProps(cones: Cone[], props: Prop[]): Cone[] {
+function awayFromProps(cones: Cone[], props: Prop[], sub: Subtrack): Cone[] {
   const solid = props.filter((prop) => ['tree', 'rock', 'block'].includes(prop.kind));
-  return cones.filter((cone) => !solid.some((prop) => Math.hypot(prop.x - cone.x, prop.y - cone.y)
-    < Math.max(prop.s || 0, (prop.w || 0) / 2, (prop.h || 0) / 2) * 0.9 + 0.6));
+  // (no boulder-size stone on the road, and none in its middle: a stone you cannot see coming on a
+  // hairpin's inside is unfair)
+  const onRoad = (cone: Cone) => querySubtrack(sub, cone.x, cone.y).dist < sub.width / 2;
+  const middle = (cone: Cone) => querySubtrack(sub, cone.x, cone.y).dist < sub.width * 0.3;
+  const inside = (cone: Cone, prop: Prop) => Math.hypot(prop.x - cone.x, prop.y - cone.y)
+    < Math.max(prop.s || 0, (prop.w || 0) / 2, (prop.h || 0) / 2) * 0.9 + 0.6;
+  return cones.filter((cone) => {
+    const kind = cone.kind || '';
+    if (kind.startsWith('stone') && middle(cone)) return false;
+    if (kind === 'stonebig' && onRoad(cone)) return false;
+    return !solid.some((prop) => inside(cone, prop));
+  });
 }
 
 /**
@@ -84,13 +94,14 @@ export function buildTurini(): Level {
   sub.laneDash = [0];
   const stones = spikeStones(sub, stopEnd);
   const marks = spikeDropPosts(sub, finish, dropAt);
-  const trees = turiniFirs(sub, stopEnd), cut = turiniCut(sub, finish);
+  const cut = turiniCut(sub, finish), houses = turiniVillage(sub);
+  const trees = turiniFirs(sub, stopEnd, [...cut, ...houses]);
   const gantry = (dist: number) => {
     const pose = onTrack(sub, dist, 0, {});
     return { kind: 'gantry', x: pose.x, y: pose.y, wid: TURINI_ROAD_M + 8, rot: pose.rot
       + Math.PI / 2 } as Prop;
   };
-  const props: Prop[] = [...trees, ...cut, ...turiniVillage(sub), ...turiniCrowds(sub, finish),
+  const props: Prop[] = [...trees, ...cut, ...houses, ...turiniCrowds(sub, finish),
     ...marks.boulders.map((boulder) => ({ ...boulder, s: Math.min(boulder.s || 1, 1) })),
     gantry(2), gantry(finish)];
   // (the climb's shade and the drop looks read the nearest road's height: render/glshade.ts)
@@ -109,7 +120,7 @@ export function buildTurini(): Level {
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
     cones: awayFromProps([...spikeRocks(sub, finish), ...marks.posts, ...looseStones(stones)],
-      props),
+      props, sub),
     props,
     barriers: [], solids: solidsFromProps(props), lanes: [],
     stage: { finish }, roadRiseAt, roadside: dropAt,
