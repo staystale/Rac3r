@@ -408,14 +408,15 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'sst',
     added: '2026-12-07',
-    name: 'Stadium Super Trucks, four tracks: L.A. Lively SST, Nitrous Nook SST, Wobbly Stadium '
-      + 'SST, The Birds Mess SST (jump ramps, no joker)',
+    name: 'Stadium Super Trucks, five tracks: L.A. Lively SST, Nitrous Nook SST, Wobbly Stadium '
+      + 'SST, The Birds Mess SST, Brands Snatch Indy SST (jump ramps, no joker)',
     where: 'Add ?sst=1 to the address (and &sst1=1&sst2=1 for the two trucks); TEST MODE > SUPER '
       + 'TRUCKS: choosing a track there selects a Super truck when you have one, and the AI '
       + 'field is the trucks',
     try: 'Ramps with a red lip (L.A. Lively 3, Nitrous Nook 4 beside its own gap jump, Wobbly 2, '
-      + 'Birds Mess 3 on its sweepers): a JUMP board and a crowd by each. '
-      + 'Take each at slow and at full speed: you fly 4-32 m and land on clear road. '
+      + 'Birds Mess 3 on its sweepers, Brands Indy 3 on its two straights): a JUMP board and a '
+      + 'crowd by each. '
+      + 'Take each at slow and at full speed: you fly 4-54 m and land on clear road. '
       + 'Drive past one beside it. Race with the AI: they take '
       + 'the jumps too. Wobbly is one file of trucks on one path, not two lanes head to head.',
     wrong: 'A ramp you cannot see coming, one you cannot avoid, a landing short of or into a '
