@@ -12,14 +12,14 @@ import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { updateAiEngines, silenceAiEngines, aiEngineDebug } from './audioaiengines.ts';
 import type { EngineFrame } from './audioaiengines.ts';
-import { aiSquealDebug, isAiSquealWanted, silenceAiSqueals, updateAiSqueals }
+import { aiSquealDebug, silenceAiSqueals, updateAiSqueals }
   from './audioaisqueal.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
 import { updateRimSounds, rimDebug } from './audiorim.ts';
 import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
 import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
-import { buildMixPath, duckBeds, isLimiterWanted, MENU_RACE_LEVEL, loadGroupSettings,
+import { buildMixPath, duckBeds, MENU_RACE_LEVEL, loadGroupSettings,
   setGroupVolume, toggleGroupMute, registerSoundApi } from './audiogroups.ts';
 import type { DuckNodes, GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
@@ -188,11 +188,11 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
       ctx.resume().catch(() => {});
     }
 
-    // the mix: the master gain (and, with ?limiter=1, the limiter before the speakers), the race
+    // the mix: the master gain (and the limiter before the speakers), the race
     // bus (the menu race plays quieter: setMenuRace), the groups, the duck gains the beds play
     // through under the crash impacts
     const mix = buildMixPath(ctx, state.groupSets, state.muted ? 0 : state.volume,
-      state.menuRace ? MENU_RACE_LEVEL : 1, isLimiterWanted());
+      state.menuRace ? MENU_RACE_LEVEL : 1);
     state.masterGain = mix.master;
     state.raceBus = mix.raceBus;
     state.groups = mix.groups;
@@ -279,13 +279,13 @@ function updateAiEngineVoices(state: AudioState, frame: EngineFrame) {
 }
 
 /**
- * The other cars' tyre squeal per frame (?aisqueal=1), into the WORLD group.
+ * The other cars' tyre squeal per frame, into the WORLD group.
  * @param state the audio state
  * @param frame you and the cars within hearing
  */
 function updateAiSquealVoices(state: AudioState, frame: EngineFrame) {
   const { ctx } = state;
-  if (!ctx || ctx.state !== 'running' || !isAiSquealWanted()) return;
+  if (!ctx || ctx.state !== 'running') return;
   const world = state.groupSets.world;
   if (state.muted || state.volume <= 0.001 || world.muted || world.volume <= 0.001) {
     silenceAiSqueals(ctx.currentTime);
@@ -453,7 +453,7 @@ export function createAudio(enabled: boolean = true) {
     // the other cars' engines (game/aiengines.ts), and what they are doing (tools)
     aiEngines: (frame: EngineFrame) => updateAiEngineVoices(state, frame),
     aiSqueals: (frame: EngineFrame) => updateAiSquealVoices(state, frame),
-    get aiSquealLevels() { return isAiSquealWanted() ? aiSquealDebug() : null; },
+    get aiSquealLevels() { return aiSquealDebug(); },
     get aiEngineLevels() { return aiEngineDebug(); },
     crashes: (list: CrashEvent[], scrapes: ScrapeEvent[], dt: number) =>
       updateCrashes(state, list, scrapes, dt),

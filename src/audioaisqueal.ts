@@ -1,4 +1,4 @@
-// audioaisqueal.ts - OTHER CARS' TYRE SQUEAL (?aisqueal=1; owner 12-07: "I can't hear opponent
+// audioaisqueal.ts - OTHER CARS' TYRE SQUEAL (owner 12-07: "I can't hear opponent
 // racers' ... tyre squeals very clearly ... proximity controlled, only nearby cars heard"). The
 // nearest AI_SQUEAL_VOICES cars within AI_SQUEAL_REACH_M that are actually squealing play the same
 // four squeal recordings as your car (audioroad.ts), by their own slip and the same kind logic
@@ -46,15 +46,6 @@ const HEARD: Heard = { gain: 0, cutoffHz: 0 };
 let slots: SquealSlot[] | null = null;
 let slotsCtx: AudioContext | null = null;
 let seed = 4421;
-
-/**
- * Whether the link asks for it.
- * @returns true for ?aisqueal=1
- */
-export function isAiSquealWanted(): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get('aisqueal') === '1';
-}
 
 /**
  * Builds the voices (silent loops at random offsets) once the squeal files are in.

@@ -29,8 +29,11 @@ export const CRASH_TIERS: CrashTier[] = [
 // rises from..to; a tyre-on-tyre knock plays at knockGain times that; one object sounds at most
 // once every cooldownS of sim time (a car pushing a stack does not machine-gun it); an open
 // wheel struck (damage.ts) plays it too.
+// dB added to the tyre-on-tyre knock (owner 12-07: +4)
+const KNOCK_BOOST_DB = 4;
 export const CRASH_TYRE = { key: 'tyre', kinds: ['tyre', 'tyrestack'], from: 1.0, to: 20,
-  gain: [0.5, 1.0] as [number, number], knockGain: 0.5, cooldownS: 0.25 };
+  gain: [0.5, 1.0] as [number, number], knockGain: 0.5 * 10 ** (KNOCK_BOOST_DB / 20),
+  cooldownS: 0.25 };
 
 // a bigger hit drops the pitch: playbackRate 1 at the floor down to this at CRASH_PITCH_SIZE (m/s)
 export const CRASH_PITCH_MIN = 0.85, CRASH_PITCH_SIZE = 14;

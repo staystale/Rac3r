@@ -353,7 +353,10 @@ function stepSqueal(voices: Road, car: RoadCar, hard: boolean, speed: number, no
 // the ABS squeal's bursts: the level at a burst's start (the brake squeal's loop at this share of
 // its cap), how fast a burst dies (time constant, s) and the quicker glide that lets a 30 ms burst
 // through (the usual GLIDE_S would blur 10-18 pulses a second into a hum)
-const ABS_SQUEAL_LEVEL = 0.3, ABS_BURST_TC_S = 0.03, ABS_GLIDE_S = 0.008;
+// (+4 dB, owner 12-07: the brake squeal and the ABS bursts)
+const ABS_SQUEAL_BOOST_DB = 4;
+const ABS_SQUEAL_LEVEL = 0.3 * 10 ** (ABS_SQUEAL_BOOST_DB / 20);
+const ABS_BURST_TC_S = 0.03, ABS_GLIDE_S = 0.008;
 
 /**
  * The gate of the ABS squeal: 1 as a pulse of the valve is seen, falling away after it; -1 when
