@@ -698,6 +698,27 @@
   "axle": "rec-rim-axle.wav"
  },
  "roadfx": {
+  "variants": {
+   "gravel": [
+    "roadfx/gravel-var-1.wav",
+    "roadfx/gravel-var-3.wav",
+    "roadfx/grass-var-2.wav"
+   ],
+   "dirt": [
+    "roadfx/dirt-var-2.wav"
+   ],
+   "grass": [
+    "roadfx/grass-var-2.wav"
+   ],
+   "snow": [
+    "roadfx/snow-var-2.wav",
+    "roadfx/snow-var-3.wav"
+   ],
+   "stone": {
+    "ping": "roadfx/stone-ping.wav",
+    "thud": "roadfx/stone-thud.wav"
+   }
+  },
   "squeal": {
    "lateral": "roadfx/skid-1-loop.wav",
    "brake": "roadfx/skid-3-loop.wav",

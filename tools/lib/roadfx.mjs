@@ -60,7 +60,18 @@ export function bakeRoadfx(root, manifest) {
     const gain = 10 ** (SQUEAL_RMS_DB / 20) / rms(out);
     return out.map((val) => val * gain);
   });
+  // THE SURFACE VARIATIONS (owner picks 12-07 from worker I's recordings, src/audiosurfacevar.ts):
+  // more sources for the varied loops - gravel (and grass-2 as a gravel source), dirt, grass, snow
+  // (with the originals) - and the two stone one-shots (rock-heavy-1 pinged up, -4 the thud)
+  const grassVar = bake('grass-var-2');
+  const variants = {
+    gravel: [bake('gravel-var-1'), bake('gravel-var-3'), grassVar],
+    dirt: [bake('dirt-var-2')], grass: [grassVar],
+    snow: ['snow-var-2', 'snow-var-3'].map((id) => bake(id, levelled(SNOW_RMS_DB))),
+    stone: { ping: bake('stone-ping', fadedEnd), thud: bake('stone-thud', fadedEnd) },
+  };
   manifest.roadfx = {
+    variants,
     squeal: Object.fromEntries(Object.entries(SQUEALS).map(([kind, id]) => [kind, squeal(id)])),
     gravel: bake('gravel-1-loop'), grass: bake('grass-1-loop'), roll: bake('roll-1-loop'),
     rain: { light: bake('rain-1-loop'), heavy: bake('rain-2-loop') },

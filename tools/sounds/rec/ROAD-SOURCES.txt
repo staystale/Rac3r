@@ -29,3 +29,12 @@ crowd-venue-1-loop.wav "Free Crowd Cheering Sounds", track 02 (strong cheering a
                        (credit: "Gregor Quendel, CC BY 4.0, via OpenGameArt")
 wind-2-loop.wav        "Wind" - Stilgar, SoundBible (declared Public Domain, no credit needed)
                        https://soundbible.com/mp3/Wind-SoundBible.com-950807958.mp3
+road-gravel-var-1.wav  Driving On Gravel - adamdavidsmith, freesound.org/people/adamdavidsmith/sounds/877159  CC0
+road-gravel-var-3.wav  Tires on Gravel Road 2 - OBXJohn, freesound.org/people/OBXJohn/sounds/251662  CC0
+road-grass-var-2.wav   JizdaAbrzdeniPolniCesta - Dr. Macak, freesound.org/people/Dr.%20Macak/sounds/484419  CC0
+road-dirt-var-2.wav    auto truck int driving on dirt road + small rocks - kyles, freesound.org/people/kyles/sounds/637192  CC0
+road-snow-var-2.wav    cars drive slow wet snow - Bidone, freesound.org/people/Bidone/sounds/66048  CC0
+road-snow-var-3.wav    car over frozen snow ice 005 - klankbeeld, freesound.org/people/klankbeeld/sounds/262704  CC BY 4.0
+road-stone-ping.wav    impact-rock-heavy-1 (the owner's light-rock pick), pitched up when played
+road-stone-thud.wav    impact-rock-heavy-4 (the bassy thud), played quietly under gravel and dirt
+(The six surface loops are worker I's steady 6.5 s cuts, RMS-matched to the loop each surface uses.)
