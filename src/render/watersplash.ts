@@ -5,7 +5,8 @@
 // wave behind the nose. Slow (under SLOW_MPS) only the bow wave. Everything goes in the existing
 // puff pool (render/particles.ts emitPuff); the colour comes from the liquid (puddleWater by the
 // ground under it, covers.ts; oil dark). A frozen puddle (ice under it) throws nothing.
-import { puddleWater } from './ground/covers.ts';
+import { PUDDLE_TINT, puddleWater } from './ground/covers.ts';
+import { SURFACES } from '../world/surfaces.ts';
 import type { RenderWheel } from './types.ts';
 
 // m/s: under this (about 20 km/h) a crossing makes only the bow wave; the speed that gives the
@@ -15,7 +16,9 @@ const SLOW_MPS = 5.5, FULL_MPS = 28;
 const DROPS_PER_S = 110, RINGS_PER_S = 14;
 // the bow wave: m of travel between pairs, how fast each drifts out (m/s at half speed), the nose
 // ahead of the front axle and the half width of the V's start, m
-const BOW_GAP_M = 0.35, BOW_OUT_MPS = 2.2, BOW_NOSE_M = 0.9, BOW_HALF_M = 1.1;
+const BOW_GAP_M = 0.35, BOW_OPEN = 0.55, BOW_FADE_M = 7, BOW_NOSE_M = 0.9, BOW_HALF_M = 1.1;
+// how much of the white mix muddy water keeps: its crests are only slightly lighter
+const CREST_MUDDY = 0.22, CREST_CLEAR = 1;
 const OIL_RGB = '34,28,40', WHITE = 255;
 
 /** Emits one puff and returns it (render/particles.ts). */
@@ -48,14 +51,22 @@ function mixWhite(css: string, white: number): string {
 }
 
 /**
- * Whether a wheel is in standing liquid that splashes, and what colour it is.
+ * Whether a wheel is in standing liquid that splashes, and what colour it is: clear water over
+ * hard ground or grass (the puddle's own pale blue-grey), MUDDY water over earth - the puddle's
+ * tint half-way to the dust the earth throws (surfaces.ts), so Safari's pool throws earth.
  * @param wheel the wheel
- * @returns 'r,g,b' of the liquid, or null (dry, or frozen)
+ * @returns 'r,g,b' of the liquid and whether it is muddy, or null (dry, or frozen)
  */
-export function liquidOf(wheel: RenderWheel): string | null {
-  if (!wheel.liquid || wheel.under === 'ice') return null;
-  if (wheel.liquid === 'oil') return OIL_RGB;
-  return mixWhite(puddleWater(wheel.under || ''), 0);
+export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | null {
+  const under = wheel.under || '';
+  if (!wheel.liquid || under === 'ice') return null;
+  if (wheel.liquid === 'oil') return { rgb: OIL_RGB, muddy: true };
+  const dust = (SURFACES as Record<string, { spray?: { rgb: string } | null }>)[under]?.spray;
+  const earth = !!PUDDLE_TINT[under] && !!dust && !under.startsWith('grass');
+  if (!earth) return { rgb: mixWhite(puddleWater(under), 0), muddy: false };
+  const tint = mixWhite(puddleWater(under), 0).split(',').map(Number);
+  const dusty = dust!.rgb.split(',').map(Number);
+  return { rgb: tint.map((part, i) => Math.round((part + dusty[i]) / 2)).join(','), muddy: true };
 }
 
 /**
@@ -80,8 +91,9 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   let bow: RenderWheel | null = null;
   wheels.forEach((wheel, index) => {
-    const rgb = liquidOf(wheel);
-    if (!rgb) return;
+    const liquid = liquidOf(wheel);
+    if (!liquid) return;
+    const rgb = liquid.rgb, crest = liquid.muddy ? CREST_MUDDY : CREST_CLEAR;
     if (wheel.front) bow = wheel;
     if (!fast) return;
     // outward across the car: the wheel's side of the car's middle line
@@ -90,7 +102,7 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
     debts[index] += (DROPS_PER_S * full) * wallDt;
     while (debts[index] >= 1) {
       debts[index]--;
-      const puff = put(wheel.x, wheel.y, { rgb: mixWhite(`rgb(${rgb})`, 0.55), size: 0.13,
+      const puff = put(wheel.x, wheel.y, { rgb: mixWhite(`rgb(${rgb})`, 0.55 * crest), size: 0.13,
         lift: 0, life: 0.5, grow: 0.04, air: 0.15 }, 0, 0, 0);
       if (!puff) continue;
       puff.alpha = 2;
@@ -102,7 +114,7 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
     while (debts[4] >= 1) {
       debts[4]--;
       const ring = put(wheel.x + outX * (0.4 + Math.random() * 1.6), wheel.y + outY
-        * (0.4 + Math.random() * 1.6), { rgb: mixWhite(`rgb(${rgb})`, 0.35), size: 0.2,
+        * (0.4 + Math.random() * 1.6), { rgb: mixWhite(`rgb(${rgb})`, 0.35 * crest), size: 0.2,
         lift: 0, life: 0.8, grow: 0.9, air: 0.15 }, 0, 0, 0);
       if (ring) { ring.vx = 0; ring.vy = 0; ring.ring = true; debts[6]++; }
     }
@@ -136,9 +148,11 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
 function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: number },
   front: RenderWheel, speed: number, wallDt: number, debts: number[], cosH: number,
   sinH: number): void {
-  const rgb = liquidOf(front);
-  if (!rgb) return;
-  const share = Math.min(1, speed / FULL_MPS), out = BOW_OUT_MPS * (0.5 + share);
+  const liquid = liquidOf(front);
+  if (!liquid) return;
+  const rgb = liquid.rgb, crest = liquid.muddy ? CREST_MUDDY : CREST_CLEAR;
+  // the arms open at about atan(BOW_OPEN) to the car's line and fade BOW_FADE_M back
+  const out = BOW_OPEN * speed, life = Math.max(0.25, Math.min(0.9, BOW_FADE_M / speed));
   debts[5] = (debts[5] || 0) + speed * wallDt;
   for (let behind = 0; debts[5] >= BOW_GAP_M; behind += BOW_GAP_M) {
     debts[5] -= BOW_GAP_M;
@@ -146,8 +160,8 @@ function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: nu
       // the nose's corner now, then back along the path by how long ago it was passed
       const noseX = front.x + cosH * BOW_NOSE_M - cosH * behind - sinH * side * BOW_HALF_M;
       const noseY = front.y + sinH * BOW_NOSE_M - sinH * behind + cosH * side * BOW_HALF_M;
-      const puff = put(noseX, noseY, { rgb: mixWhite(`rgb(${rgb})`, 0.8), size: 0.14,
-        lift: 0, life: 0.9, grow: 0.12, air: 0.15 }, 0, 0, 0);
+      const puff = put(noseX, noseY, { rgb: mixWhite(`rgb(${rgb})`, 0.8 * crest), size: 0.14,
+        lift: 0, life: life, grow: 0.12, air: 0.15 }, 0, 0, 0);
       if (!puff) continue;
       puff.alpha = 2;
       debts[6]++;

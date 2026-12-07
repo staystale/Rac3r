@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'safariford',
+    added: '2026-12-08',
+    name: 'Safari splashes as a ford band across the road',
+    where: 'Test link + &safari=1&safariford=1',
+    try: 'Drive Safari: the two water crossings are a shallow band 10 m long that runs off into '
+      + 'the scrub on both sides, instead of round pools wider than the road.',
+    wrong: 'A band that stops short of the scrub so you can drive round it, or one that looks '
+      + 'different from a puddle.',
+  },
+  {
     id: 'watersplash',
     added: '2026-12-08',
     name: 'Splashes from wheels in puddles, fords and oil',

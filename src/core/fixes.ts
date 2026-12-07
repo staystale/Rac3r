@@ -108,6 +108,8 @@ export const FIX = {
   // ?watersplash (owner 12-07): ripples, spray and a bow wave from wheels in standing liquid
   // (render/watersplash.ts)
   watersplash: atLoad('watersplash'),
+  // ?safariford: Safari's two splashes as a shallow stream band across the road, not round pools
+  safariford: atLoad('safariford'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
