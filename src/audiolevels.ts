@@ -150,7 +150,7 @@ function roadCase(name: string, car: RoadCar, group = 'road'): LevelCase {
   }) };
 }
 
-/** ABS cycling (?moresounds): the brake squeal in bursts at the valve's pulse rate, 12 a second. */
+/** ABS cycling: the brake squeal in bursts at the valve's pulse rate, 12 a second. */
 function absCase(): LevelCase {
   return { name: 'road squeal ABS bursts (12 pulses/s)', group: 'road', isLoop: true, run: () =>
     render(LEVEL_SECONDS, async (ctx) => {
@@ -294,7 +294,7 @@ function otherCarCase(famCyl: number, name: string, isSwap = false): LevelCase {
 }
 
 /**
- * The ?moresounds cases: each event once (a 'one' event once for each of its files, so the
+ * The more-sounds cases: each event once (a 'one' event once for each of its files, so the
  * recordings can be made equally loud), played through playSfxOn into the destination.
  * @returns the cases
  */

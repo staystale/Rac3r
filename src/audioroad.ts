@@ -13,7 +13,6 @@
 //    kerb one per stripe passed, alternating front and rear.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
-import { isMoreSounds } from './audiosfx.ts';
 import { KERB_TOOTH_M as KERB_STRIPE_M } from './world/bounds.ts';
 
 /** What the road voices read of the car. */
@@ -292,7 +291,7 @@ export function squealBuffers(): AudioBuffer[] | null {
 function stepSqueal(voices: Road, car: RoadCar, hard: boolean, speed: number, now: number): void {
   let level = squealLevelOf(car, hard, speed);
   const weights = slideWeights(car);
-  // ABS CYCLING (?moresounds): no sound of its own - the brake squeal comes in short bursts with
+  // ABS CYCLING: no sound of its own - the brake squeal comes in short bursts with
   // the ABS rhythm (a burst at each valve release, dying away before the next), not a screech
   const absGate = hard && speed > SQUEAL_MIN_MS ? absBurstGate(voices, car, now) : -1;
   if (absGate >= 0) {
@@ -314,18 +313,17 @@ function stepSqueal(voices: Road, car: RoadCar, hard: boolean, speed: number, no
 // its cap), how fast a burst dies (time constant, s) and the quicker glide that lets a 30 ms burst
 // through (the usual GLIDE_S would blur 10-18 pulses a second into a hum)
 const ABS_SQUEAL_LEVEL = 0.3, ABS_BURST_TC_S = 0.03, ABS_GLIDE_S = 0.008;
-const MORE_SOUNDS = isMoreSounds();
 
 /**
  * The gate of the ABS squeal: 1 as a pulse of the valve is seen, falling away after it; -1 when
- * the ABS is not cycling (or the page did not ask for ?moresounds=1).
+ * the ABS is not cycling.
  * @param voices the road voices (they keep the last pulse count)
  * @param car the car
  * @param now audio clock time, s
  * @returns 0..1, or -1 for no ABS squeal
  */
 function absBurstGate(voices: Road, car: RoadCar, now: number): number {
-  if (!MORE_SOUNDS || !car.t || !car.t.absWorking) return -1;
+  if (!car.t || !car.t.absWorking) return -1;
   const pulses = car.absPulses ?? 0;
   if (pulses !== voices.absSeen) {
     voices.absSeen = pulses;

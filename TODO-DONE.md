@@ -17,6 +17,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-07, MORE SOUNDS (owner: "Ok pass", after the one-button listening page; ?moresounds deleted, the default)
+- [x] MORE SOUNDS (?moresounds=1, in the test list: moresounds; src/audiosfx.ts is the table and player, game/moresounds.ts the per-frame side, tools/lib/sfxbake.mjs the bake, tools/soundsfx.mjs the demos, tools/soundlevels.mjs the levels). WIRED (owner 12-06 picks): handbrake, lights, ABS / TCS / low-range, speedo tap, indicator ticks, checkpoint (the halfway mark), start-light beeps and GO, flag and cheer, pit stop (jack, wheel gun, fuel, repair), garage paint and upgrade, accolade (a new fastest lap), animals (ambient + hits), sheep poof, hay bale, thunder (heavy rain, 40-120 s apart), trains, ABS squeal bursts. The MENU family (menu/widgets.ts addButton, chosen by the button label: menuSoundOf; sliders have none) is wired. HOOKS WAITING (no table row or no caller): a win fanfare, money (the results screen), buy (no purchase code yet), a story trophy (nothing awards one yet). When the owner passes it: delete ?moresounds (default on) and the flag in audiosfx.ts / audioroad.ts.
+
 ## PASSED 12-06, BARE TREE SHADOWS (owner: "bare trees ... fixed")
 
 - [x] BARE TREES CAST ONLY THEIR TRUNK'S SHADOW - BUILT 12-06 as ?treeshadow (owner 12-06: "trees that have lost their leaves still have shadows. They shouldn't."): the only way a tree loses its leaves in the game is winter (render/trees.ts isBare: a leafy tree when the season is 0); a crash does not strip a tree (the leaf pop, render/leafpop.ts, is for bushes). The bare tree drew its full canopy-sized shadow (0.32 dark, 1 x 1 canopy side) under its branches; now it casts only the trunk and the four branch squares, thrown the same way. Firs, scrub and leafy trees in leaf are unchanged. PASSED 12-06; the switch is gone.

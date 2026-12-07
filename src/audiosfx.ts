@@ -1,9 +1,9 @@
-// audiosfx.ts - THE "MORE SOUNDS" (?moresounds=1): the owner's picked controls, pit stop, garage,
+// audiosfx.ts - THE "MORE SOUNDS": the owner's picked controls, pit stop, garage,
 // animal and thunder sounds, baked by tools/lib/sfxbake.mjs into assets/sound/sfx/. ONE table
 // (SFX_DEFS) says for each event which files play, how loud, and in which GROUP (CAR: your car's
 // controls and in-race sounds; WORLD: animals and thunder; MENU: the garage and the menus), and
-// ONE entry point, sfx(id), that any game code calls: it does nothing unless the page asked for
-// ?moresounds=1 and the audio is running, so a call is safe anywhere. Positional world sounds (the
+// ONE entry point, sfx(id), that any game code calls: it does nothing until the audio is running,
+// so a call is safe anywhere. Positional world sounds (the
 // animals) take their distance from the one distance law (audiodistance.ts gainAt). Impacts and
 // clicks start hard; the one loop (the fuel flow) fades in and out.
 //
@@ -141,22 +141,13 @@ export interface SfxPlayer {
 let player: SfxPlayer | null = null;
 
 /**
- * Whether the page asked for the more sounds.
- * @returns true for ?moresounds=1
- */
-export function isMoreSounds(): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get('moresounds') === '1';
-}
-
-/**
- * The audio registers its player here, once its context exists (only with ?moresounds=1).
+ * The audio registers its player here, once its context exists.
  * @param next the player
  */
 export function registerSfx(next: SfxPlayer | null): void { player = next; }
 
 /**
- * Plays a sound by event id. Safe anywhere: nothing happens without ?moresounds=1, before the
+ * Plays a sound by event id. Safe anywhere: nothing happens before the
  * audio runs, or for an id with no table row (the sounds not picked yet).
  * @param event the event
  * @param opts the variant, distance and extra gain
@@ -167,7 +158,7 @@ export function sfx(event: string, opts?: SfxOpts): void {
 
 /**
  * Starts the fuel flow (the pit stop's refuelling).
- * @returns a function that stops it, a no-op without ?moresounds=1
+ * @returns a function that stops it, a no-op before the audio runs
  */
 export function startFuelSfx(): () => void {
   return player ? player.startFuel() : () => {};
