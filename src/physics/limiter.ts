@@ -24,6 +24,7 @@ export const LIMITERS: Record<string, number> = {
   // Toyota Hilux 2.8 D-4D: 175 km/h (109 mph, auto-data; EST that it is a limiter)
   'toyoter-hylux': 175,
   'smurt-roadstar': 175,   // Smart Roadster: 175 km/h limited
+  'ordi-arrs4avant': 250,   // Audi RS 4 Avant B5: 250 km/h electronically limited (Wikipedia)
 };
 
 // the share of the limit over which the torque fades to nothing (centred on the limit: a car held

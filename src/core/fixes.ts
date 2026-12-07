@@ -148,4 +148,16 @@ export const FIX = {
   fokuss: atLoad('fokuss'),
   crex: atLoad('crex'),
   pulsah: atLoad('pulsah'),
+  // CAR BATCH 11 (the thin road classes; newcars14.ts, render/newcarlooks14.ts), each its own
+  // switch
+  break306: atLoad('break306'),
+  passatt: atLoad('passatt'),
+  mondayoest: atLoad('mondayoest'),
+  rs4: atLoad('rs4'),
+  eleven: atLoad('eleven'),
+  monno: atLoad('monno'),
+  diabolo: atLoad('diabolo'),
+  f355: atLoad('f355'),
+  challenga: atLoad('challenga'),
+  eks5: atLoad('eks5'),
 };

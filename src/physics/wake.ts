@@ -116,6 +116,16 @@ const SIDE_AIR: Record<string, number> = {
   'fjord-fokuss': 0.5,
   'honder-crex': 0.45,
   'nissun-pulsah': 0.5,
+  'pugoat-306est': 0.5,
+  'folks-passatt20': 0.5,
+  'fjord-mondayoest': 0.5,
+  'ordi-arrs4avant': 0.5,
+  'lotuss-eleven': 0.25,
+  'bak-monno': 0.2,
+  'lamburghini-diabolo': 0.4,
+  'freeari-f355': 0.4,
+  'doge-challenga383': 0.5,
+  'bmv-eks5d': 0.6,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 

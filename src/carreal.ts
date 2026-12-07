@@ -234,6 +234,16 @@ const REAL_SIZE: Record<string, RealSize> = {
   'fjord-fokuss': { len: 4.175, wid: 1.7, lf: 1, lr: 1.615, trackWidth: 1.48 },
   'honder-crex': { len: 3.99, wid: 1.695, lf: 0.95, lr: 1.42, trackWidth: 1.46 },
   'nissun-pulsah': { len: 3.975, wid: 1.69, lf: 0.923, lr: 1.507, trackWidth: 1.434 },
+  'pugoat-306est': { len: 4.338, wid: 1.68, lf: 0.98, lr: 1.6, trackWidth: 1.43 },
+  'folks-passatt20': { len: 4.681, wid: 1.74, lf: 1.027, lr: 1.676, trackWidth: 1.5 },
+  'fjord-mondayoest': { len: 4.83, wid: 1.886, lf: 1.083, lr: 1.767, trackWidth: 1.59 },
+  'ordi-arrs4avant': { len: 4.525, wid: 1.799, lf: 0.99, lr: 1.617, trackWidth: 1.52 },
+  'lotuss-eleven': { len: 3.822, wid: 1.735, lf: 1.38, lr: 0.92, trackWidth: 1.46 },
+  'bak-monno': { len: 3.952, wid: 1.8, lf: 1.539, lr: 1.026, trackWidth: 1.5 },
+  'lamburghini-diabolo': { len: 4.46, wid: 2.04, lf: 1.5105, lr: 1.1395, trackWidth: 1.54 },
+  'freeari-f355': { len: 4.249, wid: 1.9, lf: 1.4216, lr: 1.0294, trackWidth: 1.55 },
+  'doge-challenga383': { len: 4.859, wid: 1.933, lf: 1.229, lr: 1.565, trackWidth: 1.59 },
+  'bmv-eks5d': { len: 4.666, wid: 1.872, lf: 1.41, lr: 1.41, trackWidth: 1.6 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 

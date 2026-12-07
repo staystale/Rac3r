@@ -118,6 +118,11 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
   (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
   Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
+  BATCH 11 (12-08), PROPOSED, owner to approve: Peugeot 306 Break = Pugoat 306 Break, VW Passat =
+  Folksvagon Passatt (the Passatt Variant), Ford Mondeo = Mondayo (the Mondayo Estate), Audi RS4 =
+  Ordi Arr-Ess4 (the Arr-Ess4 Avant), Lotus 2-Eleven = Lotuss Too-Eleven, BAC Mono = Bak Monno,
+  Lamborghini Diablo = Lamburghini Diabolo, Ferrari F355 = Freeari F355, Dodge Challenger = Doge
+  Challenga, BMW X5 = BMV Eks5.
   BATCH 10 (12-08), PROPOSED, owner to approve: VW Beetle = Folksvagon Beetel (the Folksvagon Beetel
   1200), Fiat Uno = Fyat Uno (the Fyat Uno 1.1), Renault Clio = Cleo (the Renolt Cleo 1.2 RN), Fiat
   Panda = Pandah (the Fyat Pandah 4x4), Toyota Aygo = Aygoh (the Toyoter Aygoh 1.0), Nissan Micra =
