@@ -85,6 +85,8 @@ export function buildOuninpohja(): Level {
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
     cones: [], props, barriers: [], solids: solidsFromProps(props), lanes: [],
     stage: { finish },
+    // (soft climb shading, no cliff looks: no road is ever "near" for droplooks.ts)
+    roadRiseAt: () => null,
     spawn: { x: spawn.x, y: spawn.y, heading: spawn.rot },
   } as Level;
 }
