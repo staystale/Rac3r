@@ -127,7 +127,8 @@ export function buildSpikes(): Level {
   // (the run-up's road distances run on past the ghost to the loop's end: read as before the
   // start - its rise none, and the hillside not laid out to them)
   const hillRoad = hillRoadOf(sub, stopEnd);
-  const hill = hillClimbOf(hillRoad, riseAlong(courseDists, stopEnd, rises), SPIKES_LAY_AHEAD_M);
+  const hill = hillClimbOf(hillRoad, riseAlong(courseDists, stopEnd, rises), SPIKES_LAY_AHEAD_M,
+    FIX.stoneclear);
   // (the kept drop code - past the verge on a bend's outside the ground falls away DROP_M, where
   // no other part of the road comes near: highway/hillground.ts)
   const drop = hillRoadsideOf(hillRoad, SPIKES_DROP_CLEAR_M);

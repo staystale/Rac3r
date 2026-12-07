@@ -293,6 +293,26 @@ for (const [i, road] of roadsOnly.entries())
         const nearEnd = [road.pts[0], road.pts[road.pts.length - 1], other.pts[0], other.pts[other.pts.length - 1]].some((e) => Math.hypot(e[0] - at[0], e[1] - at[1]) < 6);
         if (!nearEnd) note('roads cross', `at ${at.map((v) => v.toFixed(0))}`);
       }
+// the rally TAPE over a solid prop (owner 12-07: "tape going over a boulder ... looks awful"): a stretch
+// of tape (two posts of one run with consecutive idx, cones.ts) that crosses a solid prop's box
+const { segmentHitsSolid } = await imp('/src/world/tapefair.ts');
+const { solidsFromProps: tapeSolids } = await imp('/src/world/barriers.ts');
+{
+  const solidBoxes = [...(level.solids || []), ...tapeSolids(level.props || [])];
+  const runs = new Map();
+  for (const cone of level.cones) if (cone.kind === 'tapepost') {
+    if (!runs.has(cone.tape)) runs.set(cone.tape, []);
+    runs.get(cone.tape).push(cone);
+  }
+  for (const posts of runs.values()) {
+    posts.sort((one, two) => one.idx - two.idx);
+    for (let i = 0; i + 1 < posts.length; i++) {
+      if (posts[i + 1].idx !== posts[i].idx + 1) continue;
+      const hit = solidBoxes.find((box) => segmentHitsSolid(box, posts[i].x, posts[i].y, posts[i + 1].x, posts[i + 1].y));
+      if (hit) note('tape over a prop', `${hit.kind}@${hit.x.toFixed(0)},${hit.y.toFixed(0)}`);
+    }
+  }
+}
 const kinds = Object.keys(problems);
 console.log(`${levelId}: ${props.length} props, ${level.cones.length} tyres, ${rails.length} barriers, ${level.lanes.length} roads`);
 if (!kinds.length) console.log('venueaudit: nothing overlaps');

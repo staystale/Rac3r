@@ -7,7 +7,7 @@
 // The rock is granite boulders kept 5 m off the road's edge, the scrub small cork oaks. WHAT IT
 // IS MEANT TO FAIL YOU AT: a rough narrow road with rock close, over the real rises.
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
-import { onTrack, querySubtrack } from '../tyrewall.ts';
+import { onTrack } from '../tyrewall.ts';
 import { SURFACES } from '../surfaces.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { hillClimbOf } from '../../highway/hillground.ts';
@@ -57,7 +57,7 @@ export function buildSardinia(): Level {
   // left the road after the second one and wedged in the scrub 27 m off)
   const rise = baseRise;
   const hillRoad = hillRoadOf(sub, stopEnd);
-  const hill = hillClimbOf(hillRoad, rise, SARDINIA_LAY_AHEAD_M);
+  const hill = hillClimbOf(hillRoad, rise, SARDINIA_LAY_AHEAD_M, true);
   // (no drops beside the road: scrub on a hillside - a drop beside the narrow road threw the demo
   // car 25 m down a cliff it could not climb back)
   sub.laneDash = [0];
@@ -69,12 +69,6 @@ export function buildSardinia(): Level {
   const stones = spikeStones(sub, stopEnd).filter((stone) => (stone.s || 0) < 0.9);
   const props: Prop[] = [...scrubOf(sub, stopEnd),
     ...stones, gantry(2), gantry(finish)];
-  const roadRiseAt = (x: number, y: number) => {
-    const hit = querySubtrack(sub, x, y);
-    if (!Number.isFinite(hit.dist)) return null;
-    const dist = hit.trackDist > stopEnd ? hit.trackDist - sub.totalDist : hit.trackDist;
-    return { rise: rise(dist), outM: hit.dist - SARDINIA_ROAD_M / 2 };
-  };
   return {
     id: 'sardinia', name: SARDINIA_NAME, ghostDir: 'up', base: SURFACES.dirt, subtrack: sub,
     bounds,
@@ -85,7 +79,7 @@ export function buildSardinia(): Level {
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
     cones: [], props, barriers: [], solids: solidsFromProps(props), lanes: [],
-    stage: { finish }, roadRiseAt,
+    stage: { finish },
     spawn: { x: spawn.x, y: spawn.y, heading: spawn.rot },
   } as Level;
 }
