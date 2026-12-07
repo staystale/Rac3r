@@ -13,6 +13,7 @@
 //    kerb one per stripe passed, alternating front and rear.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
+import { isMoreSounds } from './audiosfx.ts';
 import { KERB_TOOTH_M as KERB_STRIPE_M } from './world/bounds.ts';
 
 /** What the road voices read of the car. */
@@ -22,7 +23,9 @@ export interface RoadCar {
   surface?: { id: string; under?: string };
   t?: { satF?: number; satR?: number; slipSpeedF?: number; slipSpeedR?: number;
     lockedF?: boolean; lockedR?: boolean; vLong?: number; vLat?: number;
-    ax?: number };
+    ax?: number; absWorking?: boolean };
+  /** the ABS valve's release count, rising with each pulse (vehicle.ts absPulses) */
+  absPulses?: number;
 }
 
 /** How a surface sounds: squealing tarmac, a rolling loop, snow's crunch, ice's hiss. */
@@ -120,6 +123,8 @@ interface Road {
   out: AudioNode;
   ctx: AudioContext; lastNow: number; wasF: boolean; wasR: boolean; lastF: number; lastR: number;
   kerbMetres: number; kerbFront: boolean; debug: RoadDebug;
+  // the last ABS pulse count seen and when it rose (the squeal's bursts)
+  absSeen: number; absAt: number;
 }
 
 let road: Road | null = null;
@@ -269,14 +274,46 @@ function stepSqueal(voices: Road, car: RoadCar, hard: boolean, speed: number, no
       * Math.min(1, speed / SQUEAL_RAMP_MS));
   }
   const weights = slideWeights(car);
+  // ABS CYCLING (?moresounds): no sound of its own - the brake squeal comes in short bursts with
+  // the ABS rhythm (a burst at each valve release, dying away before the next), not a screech
+  const absGate = hard && speed > SQUEAL_MIN_MS ? absBurstGate(voices, car, now) : -1;
+  if (absGate >= 0) {
+    level = ABS_SQUEAL_LEVEL * absGate;
+    weights.fill(0);
+    weights[1] = 1;
+  }
   const total = weights.reduce((sum, val) => sum + val, 0) || 1;
   voices.debug.level = level;
   voices.debug.weights = weights;
   voices.squeal.forEach((voice, i) => {
     const target = level * SQUEAL_GAIN * Math.sqrt(weights[i] / total);
     voices.debug.squeal[i] = target;
-    voice.gain.gain.setTargetAtTime(target, now, GLIDE_S);
+    voice.gain.gain.setTargetAtTime(target, now, absGate >= 0 ? ABS_GLIDE_S : GLIDE_S);
   });
+}
+
+// the ABS squeal's bursts: the level at a burst's start (the brake squeal's loop at this share of
+// its cap), how fast a burst dies (time constant, s) and the quicker glide that lets a 30 ms burst
+// through (the usual GLIDE_S would blur 10-18 pulses a second into a hum)
+const ABS_SQUEAL_LEVEL = 0.3, ABS_BURST_TC_S = 0.03, ABS_GLIDE_S = 0.008;
+const MORE_SOUNDS = isMoreSounds();
+
+/**
+ * The gate of the ABS squeal: 1 as a pulse of the valve is seen, falling away after it; -1 when
+ * the ABS is not cycling (or the page did not ask for ?moresounds=1).
+ * @param voices the road voices (they keep the last pulse count)
+ * @param car the car
+ * @param now audio clock time, s
+ * @returns 0..1, or -1 for no ABS squeal
+ */
+function absBurstGate(voices: Road, car: RoadCar, now: number): number {
+  if (!MORE_SOUNDS || !car.t || !car.t.absWorking) return -1;
+  const pulses = car.absPulses ?? 0;
+  if (pulses !== voices.absSeen) {
+    voices.absSeen = pulses;
+    voices.absAt = now;
+  }
+  return Math.exp(-(now - voices.absAt) / ABS_BURST_TC_S);
 }
 
 /**
@@ -473,7 +510,7 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
   if (state !== 'ready' || !bankLoaded) return false;
   if (!road || road.ctx !== ctx) {
     road = { bank: bankLoaded, ctx, out, lastNow: now, wasF: false, wasR: false, lastF: -9,
-      lastR: -9, kerbMetres: 0, kerbFront: true,
+      lastR: -9, kerbMetres: 0, kerbFront: true, absSeen: 0, absAt: -9,
       squeal: bankLoaded.squeal.map((buffer) => startLoop(ctx, out, buffer)),
       gravel: null, grass: null, roll: startLoop(ctx, out, bankLoaded.roll!), snow: [], ice: [],
       debug: { squeal: [0, 0, 0, 0], level: 0, gravel: 0, grass: 0, thumps: 0, kerbThumps: 0,

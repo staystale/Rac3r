@@ -251,6 +251,90 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'masterchief121 (freesound.org)', licence: 'CC BY 4.0',
         link: 'https://freesound.org/s/871751',
         licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'More sounds, handbrake: "Handbrake Release"',
+        who: 'dersuperanton (freesound.org)', licence: 'CC BY 4.0',
+        link: 'https://freesound.org/s/435844',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'More sounds, handbrake: "Handbrake On", "handbrake on.wav", "Hand Brake" and '
+        + '"Pulling Hand Brake Single"',
+        who: 'NHumphrey, greatsoundstube, mhtaylor67 and Mrthenoronha (freesound.org)',
+        licence: 'CC0 1.0',
+        link: 'https://freesound.org/s/200974',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, headlight switch: "Light Switch Click On and Off"; indicator tick: '
+        + '"indicator.wav"',
+        who: 'SomeoneCool15 and jeneveev (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/s/423512',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, ABS switch (a Kenney UI sound), TCS switch (Mixkit 2585), speed '
+        + 'units tap (Mixkit 1117), low-range lever (Mixkit 2858 and 2857, "Box with Metal '
+        + 'Latches Hit 2" by suspensiondigital)',
+        who: 'Kenney (kenney.nl, CC0); Mixkit (Mixkit Sound Effects Free License); '
+          + 'suspensiondigital (freesound.org, CC0)',
+        licence: 'CC0 / Mixkit Sound Effects Free License',
+        link: 'https://mixkit.co/free-sound-effects/',
+        licenceUrl: 'https://mixkit.co/license/#sfxFree' },
+      { what: 'More sounds, buying: "old cash register open and close" and the coin pickup: '
+        + '"Nintendo Coin Pickup"',
+        who: 'clubmydia+ and plasterbrain (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/s/584168',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, painting: "Spray Can Shake and Spray 3.wav"',
+        who: 'theplax (freesound.org)', licence: 'CC BY 4.0',
+        link: 'https://freesound.org/s/657793',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'More sounds, painting: "Spray Paint.wav"',
+        who: 'therentcollector (freesound.org)', licence: 'CC BY 4.0',
+        link: 'https://freesound.org/s/90187',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'More sounds, pit stop: the jack ("Machine_Manual_Pallet_Jack_Lift_Mechanism", '
+        + 'Mixkit 1131), the wheel gun ("Ratcheting Air Wrench Gun", "Air Impact Wrench", '
+        + '"Impact wrench in the open air"), the fuel ("filling the tank"), the repair ("Wrench '
+        + 'Clanking")',
+        who: 'Nox_Sound, Mixkit, deleted_user_7146007, sevenbsb, jacekksiazek, '
+          + 'itinerantmonk108 and magnuswaker (freesound.org)',
+        licence: 'CC0 1.0 / Mixkit Sound Effects Free License',
+        link: 'https://freesound.org/s/877387',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, thunder: "thunder.rumble.ogg"',
+        who: 'xUMR (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/s/486557',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, sheep: "sheep baaing / bleating" and "Sheep bleating"',
+        who: 'randoooooog and zachrau (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/s/881590',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, sheep: "Sheep Bleat Imitation"',
+        who: 'yazwang (freesound.org)', licence: 'CC BY 4.0',
+        link: 'https://freesound.org/s/867852',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'More sounds, sheep: "Sheep_Bleat.wav"',
+        who: 'n_audioman (freesound.org)', licence: 'CC BY 4.0',
+        link: 'https://freesound.org/s/321967',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'More sounds, sheep: "sheep bleats 009.wav"',
+        who: 'klankbeeld (freesound.org)', licence: 'CC BY 4.0',
+        link: 'https://freesound.org/s/515881',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'More sounds, cows: "Cow mooing in south of France (Limousin)" and "Cow moo #8"; '
+        + 'animal hit: "soft-hit.wav"; sheep poof: "Poof Smoke Bomb" and "Smoke Bomb"',
+        who: 'felix.blume, spurioustransients, Krokulator, marokki and vckhaze '
+          + '(freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/s/163727',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, chequered flag: "Foley_Clothes_Jacket_Whoosh_Sequence"; finish '
+        + 'cheers: "crowd large cheer arena stadium", "concert crowd cheering", "Milan Derby at '
+        + 'San Siro", "Crowd Cheer"; trains: "train runs over metal bridge", "Train Acela.", '
+        + '"freight train pass over small bridge"',
+        who: 'Nox_Sound, kyles, fxcv, neilraouf, FoolBoyMedia, Garuda1982 and Tom_Kaszuba '
+          + '(freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/s/495390',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'More sounds, the menu family (tap, back, toggle, confirm, reset; the money '
+        + 'flourish): "512 Sound Effects (8-bit style)", reshaped',
+        who: 'Juhani Junkala (OpenGameArt)', licence: 'CC0 1.0',
+        link: 'https://opengameart.org/content/512-sound-effects-8-bit-style',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
     ],
   },
 ];

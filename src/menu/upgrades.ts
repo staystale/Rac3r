@@ -17,6 +17,7 @@ import {
 } from './statrows.ts';
 import { MENU_COL } from './palette.ts';
 import { upgradePrice } from '../upgradeprice.ts';
+import { sfx } from '../audiosfx.ts';
 import type { Menu } from '../menu.ts';
 
 // px: the title's size (the pit menu's PIT STOP), and on a short screen; the icon beside it
@@ -174,6 +175,8 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
     menu.profile.levels = menu.profile.levels || {};
     menu.profile.levels[carId] = { ...(menu.profile.levels[carId] || {}), [stat]: chosen };
     saveProfile(menu.profile);
+    // (the wheel gun, then the success beeps)
+    sfx('upgrade');
     back();
   }, '◀ GARAGE', back);
   const paint = () => {

@@ -85,3 +85,12 @@ export function crowdSceneNow(): CrowdScene {
     crowdM: shared.mode === 'session' && !loadingNow() ? crowdDistance(game.car.x, game.car.y)
       : Infinity };
 }
+
+/**
+ * Whether the level has a grandstand (a stadium venue: its finish cheer is the stadium's).
+ * @returns true with a stand
+ */
+export function levelHasStands(): boolean {
+  readProps();
+  return hasStands;
+}
