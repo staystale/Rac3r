@@ -2,7 +2,8 @@
 // stuff like pallets or broken bits of fence, things that could cause puncture, change how you
 // drive, pull you around"; "small stones like Pikes Peak that you can hit and they'll move, as well
 // as big stones that won't"): the cones system's own loose objects - pallets, crates, torn fence,
-// tumbleweed, skulls, barrels, tyres, the movable stones of Spikes Peak (cones/stones.ts) - scattered
+// tumbleweed, skulls, barrels, tyres, the movable stones of Spikes Peak (cones/stones.ts) -
+// scattered
 // by the stage's seed, sparse, and never on a gate's line or on the route's corridor. (The big
 // solid stones are the rock props of dakar.ts layScatter; the cactus is its too.)
 import { beside } from './dakarlib.ts';

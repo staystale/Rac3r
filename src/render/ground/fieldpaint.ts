@@ -90,10 +90,10 @@ export function drawGroundField(groundCtx: GroundCtx) {
           }
           ctx.imageSmoothingEnabled = false;
         } else ctx.fillStyle = artBase(groundCtx, material, '#8a7a5a');
-        for (let at = 0; at < runs.length; at += 4) {
-          const left = Math.round(runs[at] * ppm), top = Math.round(runs[at + 1] * ppm);
-          ctx.fillRect(left, top, Math.round((runs[at] + runs[at + 2]) * ppm) - left,
-            Math.round((runs[at + 1] + runs[at + 3]) * ppm) - top);
+        for (let run = 0; run < runs.length; run += 4) {
+          const left = Math.round(runs[run] * ppm), top = Math.round(runs[run + 1] * ppm);
+          ctx.fillRect(left, top, Math.round((runs[run] + runs[run + 2]) * ppm) - left,
+            Math.round((runs[run + 1] + runs[run + 3]) * ppm) - top);
         }
         ctx.restore();
       }
