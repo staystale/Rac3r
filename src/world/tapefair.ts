@@ -67,21 +67,22 @@ const TAPE_PROP_GAP_M = 0.4;
  * Whether the segment between two tape posts passes through (or within TAPE_PROP_GAP_M of) a solid
  * box: the segment taken into the box's own frame and clipped to the box grown by the gap.
  * @param solid the solid box
- * @param ax post a, world x
- * @param ay post a, world y
- * @param bx post b, world x
- * @param by post b, world y
+ * @param startX post a, world x
+ * @param startY post a, world y
+ * @param endX post b, world x
+ * @param endY post b, world y
  * @returns true when the tape would cross it
  */
-export function segmentHitsSolid(solid: Solid, ax: number, ay: number, bx: number,
-  by: number): boolean {
+export function segmentHitsSolid(solid: Solid, startX: number, startY: number, endX: number,
+  endY: number): boolean {
   const cosRot = Math.cos(-solid.rot), sinRot = Math.sin(-solid.rot);
   const toLocal = (x: number, y: number): [number, number] => [
-    (x - solid.x) * cosRot - (y - solid.y) * sinRot, (x - solid.x) * sinRot + (y - solid.y) * cosRot];
-  const [x0, y0] = toLocal(ax, ay), [x1, y1] = toLocal(bx, by);
+    (x - solid.x) * cosRot - (y - solid.y) * sinRot,
+    (x - solid.x) * sinRot + (y - solid.y) * cosRot];
+  const [fromX, fromY] = toLocal(startX, startY), [toX, toY] = toLocal(endX, endY);
   const halfW = solid.w / 2 + TAPE_PROP_GAP_M, halfH = solid.h / 2 + TAPE_PROP_GAP_M;
   let enter = 0, leave = 1;
-  for (const [from, delta, half] of [[x0, x1 - x0, halfW], [y0, y1 - y0, halfH]]) {
+  for (const [from, delta, half] of [[fromX, toX - fromX, halfW], [fromY, toY - fromY, halfH]]) {
     if (Math.abs(delta) < 1e-9) {
       if (Math.abs(from) > half) return false;
       continue;

@@ -6,10 +6,10 @@
 // the start line, the finish at the col, a stop zone, the loop closed by one ghost segment), the
 // ground rising with the road and falling away beside it (highway/hillground.ts), the road fitted
 // as curves (climbcurves.ts). Dressed as the Alpes-Maritimes: firs, the rock cut, a village at
-// the start, spectators at the hairpins, stones, posts on the drops. NO snow or ice is drawn -
+// the start, spectators at the hairpins, stones. NO snow or ice is drawn -
 // the weather lays it (Level.snowy biases the plan to snow, as the snow stages; the owner's
 // rule). A NIGHT stage (Level.hour 20.5, when the setup picks no hour and the day clock is on).
-// WHAT IT IS MEANT TO FAIL YOU AT: the hairpins on a narrow road with a drop beside it, and ice
+// WHAT IT IS MEANT TO FAIL YOU AT: the hairpins on a narrow road, and ice
 // and snow in the shade (the weather).
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
 import { onTrack, querySubtrack } from '../tyrewall.ts';
@@ -21,7 +21,7 @@ import { TURINI_ROAD, TURINI_RISE } from './venues/turini.ts';
 import { fitClimbRoad } from './climbcurves.ts';
 import { flattenHairpinRise } from './hairpinrise.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
-import { looseStones, spikeDropPosts, spikeRocks, spikeStones } from './spikesdress.ts';
+import { looseStones, spikeRocks, spikeStones } from './spikesdress.ts';
 import { turiniCrowds, turiniCut, turiniFirs, turiniVillage } from './turinidress.ts';
 import type { Cone, Level, Prop, Subtrack } from '../types.ts';
 
@@ -87,14 +87,12 @@ export function buildTurini(): Level {
   const spawn = onTrack(sub, sub.totalDist - 6, 0, {});
   const rise = riseAlong(courseDists, stopEnd, rises);
   const hillRoad = hillRoadOf(sub, stopEnd);
-  const hill = hillClimbOf(hillRoad, rise, TURINI_LAY_AHEAD_M);
-  // (no drops beside the road: the Spikes Peak drop on a bend's outside held the demo car that ran
-  // wide - a cliff it could not climb back out of; the owner's rule is nothing unavoidable)
-  const dropAt = () => 0;
+  const hill = hillClimbOf(hillRoad, rise, TURINI_LAY_AHEAD_M, true);
   // (the two-way road's centre line, as the highway's twisty road: render/road.ts)
   sub.laneDash = [0];
+    // (no Spikes Peak cliff dressing - roadside drops, scree, drop posts, roadRiseAt - on a WRC
+  // stage: plain verges, trees and rocks; owner 12-07)
   const stones = spikeStones(sub, stopEnd);
-  const marks = spikeDropPosts(sub, finish, dropAt, true);
   const cut = turiniCut(sub, finish), houses = turiniVillage(sub);
   const trees = turiniFirs(sub, stopEnd, [...cut, ...houses]);
   const gantry = (dist: number) => {
@@ -103,15 +101,7 @@ export function buildTurini(): Level {
       + Math.PI / 2 } as Prop;
   };
   const props: Prop[] = [...trees, ...cut, ...houses, ...turiniCrowds(sub, finish),
-    ...marks.boulders.map((boulder) => ({ ...boulder, s: Math.min(boulder.s || 1, 1) })),
     gantry(2), gantry(finish)];
-  // (the climb's shade and the drop looks read the nearest road's height: render/glshade.ts)
-  const roadRiseAt = (x: number, y: number) => {
-    const hit = querySubtrack(sub, x, y);
-    if (!Number.isFinite(hit.dist)) return null;
-    const dist = hit.trackDist > stopEnd ? hit.trackDist - sub.totalDist : hit.trackDist;
-    return { rise: rise(dist), outM: hit.dist - TURINI_ROAD_M / 2 };
-  };
   return {
     id: 'turini', name: TURINI_NAME, ghostDir: 'up', base: SURFACES.grass, subtrack: sub, bounds,
     snowy: true, hour: TURINI_HOUR, firShare: 1,
@@ -120,11 +110,11 @@ export function buildTurini(): Level {
     climb: (dist: number, x: number, y: number, outM: number) => hill(dist > stopEnd
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
-    cones: awayFromProps([...spikeRocks(sub, finish, true), ...marks.posts,
+    cones: awayFromProps([...spikeRocks(sub, finish, true),
       ...looseStones(stones, sub, true)], props, sub),
     props,
     barriers: [], solids: solidsFromProps(props), lanes: [],
-    stage: { finish }, roadRiseAt, roadside: dropAt,
+    stage: { finish },
     spawn: { x: spawn.x, y: spawn.y, heading: spawn.rot },
   } as Level;
 }

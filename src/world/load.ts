@@ -1,9 +1,9 @@
 import { BASE_FLOOR, inStandardFloor, setFloor, setRect } from "./bounds.ts";
-import { fairTapeOn, tooTightForTape } from './tapefair.ts';
+import { cutTapeAtSolids, fairTapeOn, tooTightForTape } from './tapefair.ts';
 import { menuCatOf } from './levels/category.ts';
 import { LEVEL, setActiveLevel } from "./state.ts";
 import { SURFACES, SURFACE_TRAP } from "./surfaces.ts";
-import { alongTrack, prepBarriers } from "./barriers.ts";
+import { alongTrack, prepBarriers, solidsFromProps } from "./barriers.ts";
 import { autoKerbs } from "./subtrack.ts";
 import { laneAt } from "./zones.ts";
 import { resetNatLevel } from "./terrain.ts";
@@ -230,14 +230,18 @@ function tapePass(level: Level): void {
   // road: tape may cross them.
   const roads = (level.lanes || []).filter((lane: Lane) => lane.out == null);
   const posts: Cone[] = [];
+  const solids = fairTapeOn(level)
+    ? [...(level.solids || []), ...solidsFromProps(level.props || [])] : null;
   // (this level's runs from 0, not on from every level's taped before it)
   tapeId = 0;
   for (const pts of runs) {
-    const runId = tapeId++;
+    const runId = tapeId++, run: Cone[] = [];
     pts.forEach(([x, y]: Point, i: number) => {
       if (querySubtrack(level.subtrack!, x, y).dist > halfWidth + 1.5 && !isOnRoadLane(roads, x, y)
-        && isOnFloor(level, x, y)) posts.push({ x, y, kind: 'tapepost', tape: runId, idx: i });
+        && isOnFloor(level, x, y)) run.push({ x, y, kind: 'tapepost', tape: runId, idx: i });
     });
+    // (the fair rule: the tape never runs through or over a solid prop - the run is cut there)
+    posts.push(...(solids ? cutTapeAtSolids(run, solids) : run));
   }
   level.cones = [...(level.cones || []), ...posts];
 }
