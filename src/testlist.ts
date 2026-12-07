@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'localseason',
+    added: '2026-12-08',
+    name: 'The season and the day length follow where the level is (not one global UK season)',
+    where: 'Test link + &localseason=1 (+ &safari=1 &dakar=1): SETUP > SEASON slider, then a race',
+    try: 'Safari, Dakar or Yass Marina with SEASON on WINTER: green trees (never bare), no '
+      + 'snow, the forecast line reads DRY SEASON / COOL SEASON. Bathworst on WINTER: green and '
+      + 'warm (it is summer there); on SUMMER: bare trees, cold. Spikes Peak / Turini on SUMMER: '
+      + 'mostly dry and mild, snow rare. A UK track: as before. Safari days stay about 12 h long.',
+    wrong: 'Bare trees or snow at Safari, Dakar or Yass Marina, a snowy Spikes Peak in June, '
+      + 'Bathurst bare in December, a UK track changed, a forecast line that reads oddly.',
+  },
+  {
     id: 'firsttap',
     added: '2026-12-07',
     name: 'The first tap does not lag; the sound returns after leaving the page',
