@@ -86,7 +86,7 @@ family; they should not appear in the road / offroad grids), so a field is both 
   km/h, quicker off the line), the same three speeds; ASSUMED: it needs the owner's "different specs"
   as speed against launch, light against heavy.
 - Parody names for the register (ASSUMED, to be approved): "Stadium Super Trucks" -> "Stadium Supa
-  Trux"; the truck "Robbie Gordan" style: leave to the owner. Needed rows (copy `effing-tt`): cars.ts
+  Trux"; the trucks' own names are the owner's call. Needed rows (copy `effing-tt`): cars.ts
   roster (name, kind, cls), carreal.ts (len, wid, wheelbase lf / lr, trackWidth), carpaint.ts (wheels),
   carbits.ts (doors / bumpers / pipes), carlevels.ts (stock levels, engine litres), carvalues.ts (used
   price), carclass.ts (the class), the render looks. Until they exist the stand-in is `effing-tt`.
@@ -113,3 +113,18 @@ family; they should not appear in the road / offroad grids), so a field is both 
 3. Ramp height: the real 0.81 m or the smaller Adelaide-2020 kind; may a player drive AROUND a ramp?
 4. Damage and contact as the real series (ramming allowed), or soft contact?
 5. Is a 5-lap, 8-10-truck race the round, with a points season later?
+
+## Built: L.A. Lively SST (?sst=1), 12-07
+- world/levels/sst-venues.ts (the level), venues/sst-lalively.ts (the ramps), category 'sst' (TEST MODE >
+  SUPER TRUCKS). The venue with its joker lane and gap jump dropped (one lane, 347 tyres against 585), 922.7 m;
+  three ramps (6 m long, 1.4 m high, 8 m across: the real 5.3 m x 0.81 m hangs too little in this model, measured)
+  at lap 680 m (south street), 325 m (avenue past the bridge), 548 m (north lot dirt), each a red lip, a JUMP
+  board 34 m before it and a crowd by it.
+- MEASURED (tools/scratch/_sstjump.mjs, the trophy truck held to a speed): 40-85 km/h: 0.5-0.8 s in the air, down
+  7-21 m past the lip, landing load 2.1-2.6, no drift; up to 110 km/h on the avenue 28 m (it ends 36 m on).
+  The underpass portal stands 25 m beyond the south street landing.
+- Drivable lap (lapdriver): effing-tt 70.4 s, rally-4x4 59.8 s, hatch-rwd 64.6 s, 0.0 s off the road. AI race
+  (_sstrace.mjs, 7 AI + you, both seeds, 150 s): every truck jumps, none stuck longer than the level without
+  ramps (0-10.5 s against 0-9.8 s), no page errors. barriercheck, propcheck, venueaudit as the venue's own.
+- A ramp that is NOT built: the west lot diagonal (a bend: the driver left the line), the start straight (the
+  grid stands on it).

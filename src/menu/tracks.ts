@@ -59,6 +59,8 @@ const CATS = [
   // (shown only with a hill climb in it)
   { id: 'hillclimb', name: 'HILL CLIMBS', sub: 'one run up · against the clock' },
   { id: 'rx', name: 'RALLYCROSS', sub: 'mixed surface' },
+  // (shown only with a level listed under it: ?sst, world/levels/sst-venues.ts)
+  { id: 'sst', name: 'SUPER TRUCKS', sub: 'stadium trucks · jump ramps' },
   { id: 'ovals', name: 'OVALS', sub: 'stock car · speedway · autograss' },
   { id: 'roads', name: 'ENDLESS ROADS', sub: 'how far can you get?' },
   { id: 'test', name: 'TEST GROUNDS', sub: 'surfaces · physics · free play' },
