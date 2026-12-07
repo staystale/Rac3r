@@ -34,6 +34,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'track, granite boulders and cork oaks kept 5 m off the road.',
     wrong: 'A boulder or tree you cannot avoid on the road, a crest that throws the car, a road '
       + 'too narrow to pass a rival, a stage far under 3 or over 6 minutes.',
+  },
+  {
     id: 'beetel',
     added: '2026-12-08',
     name: 'Car batch 10: the Folksvagon Beetel 1200',
