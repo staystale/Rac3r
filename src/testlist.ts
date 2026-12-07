@@ -24,6 +24,8 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A hairpin too tight to turn or folded on itself, the road floating or cut by the '
       + 'ground, a drop with no ground under it, props on the road, a stage far over 7 minutes, '
       + 'snow drawn that the weather did not lay.',
+  },
+  {
     id: 'sst',
     added: '2026-12-07',
     name: 'Stadium Super Trucks, first track: L.A. Lively SST (jump ramps on a street course)',
