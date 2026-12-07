@@ -13,6 +13,7 @@
 // The MENU family (tap, back, toggle, confirm, reset) plays from menu/widgets.ts addButton by the
 // button's label (menuSoundOf), as the press flashes; sliders have no sound.
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { DECODE_PRIORITY } from './audiodecode.ts';
 import type { SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { gainAt, loudnessFor } from './audiodistance.ts';
@@ -204,7 +205,8 @@ export async function loadSfxBank(ctx: BaseAudioContext, bank: SfxBank = new Map
     .sort(([one], [two]) => Number(two.startsWith('menu-')) - Number(one.startsWith('menu-')));
   await Promise.all(files.map(async ([name, rel]) => {
     try {
-      bank.set(name, await grabSound(ctx, SOUND_BASE, rel));
+      const priority = name.startsWith('menu-') ? DECODE_PRIORITY.menu : DECODE_PRIORITY.rest;
+      bank.set(name, await grabSound(ctx, SOUND_BASE, rel, priority));
     } catch { /* this one stays silent */ }
   }));
   return bank;

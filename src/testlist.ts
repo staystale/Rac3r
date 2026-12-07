@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'firsttap',
+    added: '2026-12-07',
+    name: 'The first tap does not lag; the sound returns after leaving the page',
+    where: 'Any link; on the iPhone',
+    try: 'Open the game and tap the first button (TEST MODE): it should answer at once. Then '
+      + 'leave for another app for a minute, come back and tap anything: the sound should be back '
+      + '(a second tap if the first did not bring it).',
+    wrong: 'A long freeze on the first tap, no sound after coming back even after two or three '
+      + 'taps, sound that comes back only after a reload.',
+  },
+  {
     id: 'looserocks',
     added: '2026-12-08',
     name: 'The little rocks move: every small scenery rock is a loose stone',

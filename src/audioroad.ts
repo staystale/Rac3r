@@ -12,6 +12,8 @@
 //  - BUMPS: a thump per hit (front / rear) where a wheel's vertical speed spikes; on a striped
 //    kerb one per stripe passed, alternating front and rear.
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { onAudioReset } from './audioreset.ts';
+import { DECODE_PRIORITY } from './audiodecode.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { makeVaried, stepVaried, variedVoiceCount, SURFACE_VOICES } from './audiosurfacevar.ts';
 import type { VariedLoop } from './audiosurfacevar.ts';
@@ -213,16 +215,18 @@ export function roadFilesInOrder(man: { roadfx?: unknown }): string[] {
 function loadRoad(ctx: AudioContext): void {
   state = 'loading';
   // (the one loader, audiosamples.ts: the bytes may be in already, fetched before the first tap)
-  const grab = (rel: string) => grabSound(ctx, SOUND_BASE, rel);
+  const grab = (rel: string, priority: number = DECODE_PRIORITY.rest) =>
+    grabSound(ctx, SOUND_BASE, rel, priority);
+  const grabNow = (rel: string) => grab(rel, DECODE_PRIORITY.road);
   fetchManifest(SOUND_BASE).then(async (man) => {
     const files = man.roadfx as RoadFiles;
     const [rainLoopLight, rainLoopHeavy] =
-      await Promise.all([grab(files.rain.light), grab(files.rain.heavy)]);
+      await Promise.all([grabNow(files.rain.light), grabNow(files.rain.heavy)]);
     rainBank = { light: rainLoopLight, heavy: rainLoopHeavy };
     // (the rain is in; every other fetch starts now, in the order wanted; each group is decoded and
     // played as soon as ITS files are in)
-    const core = Promise.all([Promise.all(KINDS.map((kind) => grab(files.squeal[kind]))),
-      grab(files.roll)]);
+    const core = Promise.all([Promise.all(KINDS.map((kind) => grabNow(files.squeal[kind]))),
+      grabNow(files.roll)]);
     const ground = Promise.all([grab(files.bump.front), grab(files.bump.rear), grab(files.gravel),
       grab(files.grass)]);
     const cold = Promise.all([Promise.all(files.snow.map(grab)), Promise.all(files.ice.map(grab))]);
@@ -647,3 +651,11 @@ export function updateRainSound(ctx: AudioContext, out: AudioNode, intensity: nu
   rain.heavy.gain.gain.setTargetAtTime(full, now, glide);
   if (road) { road.debug.rainLight = light; road.debug.rainHeavy = full; }
 }
+
+onAudioReset(() => {
+  road = null;
+  state = 'idle';
+  bankLoaded = null;
+  rainBank = null;
+  rain = null;
+});
