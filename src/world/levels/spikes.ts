@@ -156,7 +156,7 @@ export function buildSpikes(): Level {
     // (the scenery stones and the drops' boulders loose stones - shoved when hit, as
     // the movable stones - in place of rock props a car drove through)
     cones: [...spikeRocks(sub, finish), ...marks.posts,
-      ...looseStones(props)],
+      ...looseStones(props, sub)],
     props: props.filter((prop) => prop.kind !== 'rock'),
     barriers: [], solids: [],
     lanes: [],

@@ -119,7 +119,7 @@ export function buildTurini(): Level {
     climb: (dist: number, x: number, y: number, outM: number) => hill(dist > stopEnd
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
-    cones: awayFromProps([...spikeRocks(sub, finish), ...marks.posts, ...looseStones(stones)],
+    cones: awayFromProps([...spikeRocks(sub, finish), ...marks.posts, ...looseStones(stones, sub)],
       props, sub),
     props,
     barriers: [], solids: solidsFromProps(props), lanes: [],

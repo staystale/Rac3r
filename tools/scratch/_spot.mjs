@@ -2,7 +2,7 @@
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 const srv = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
-  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: Number(process.env.W || 844), height: Number(process.env.HT || 390) }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await gotoGame(page, `${srv.url}/?touch=1&guide=0&menu=0${process.env.QUERY}&noaudio=1&level=${process.env.LV}&car=rally-4x4&ai=0`);
   await page.touchscreen.tap(400, 200);

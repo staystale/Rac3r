@@ -15,8 +15,11 @@ const STONES_EVERY_M = 6, STONES_CHANCE = 0.5, STONES_FROM_M = 1.2, STONES_BAND_
 // corner's inside (turning past ROCKS_TIGHT_DEG in ROCKS_SPAN_M) and anywhere else
 const SPIKE_ROCKS_MAX = 160, ROCKS_EVERY_M = 2, ROCKS_TIGHT_DEG = 35, ROCKS_SPAN_M = 12,
   ROCKS_TIGHT_CHANCE = 0.22, ROCKS_EDGE_CHANCE = 0.006;
-// m: a movable stone lies this far either side of the road's edge (inside it to just past it)
-const ROCKS_IN_M = 0.6, ROCKS_OUT_M = 1.4;
+// m: a movable stone lies this far either side of the road's edge (inside it to just past it);
+// a stone bigger than a pebble lies at least ROCKS_BIG_GAP_M past the edge (a car that takes a
+// hairpin wide at 6-13 km/h stops dead on a heavy stone: the demo driver stalled on one at
+// Turini's m 1049 and Spikes Peak's m 3588), and so does every tape post (POSTS_OUT_M)
+const ROCKS_IN_M = 0.6, ROCKS_OUT_M = 1.4, ROCKS_BIG_GAP_M = 1.2;
 // a movable stone's size by chance: a pebble, a rock, a small boulder (cones/stones.ts)
 const ROCK_SIZES: [string, number][] = [['stone', 0.6], ['stonemid', 0.3], ['stonebig', 0.1]];
 
@@ -77,9 +80,15 @@ export function spikeRocks(sub: Subtrack, endDist: number): Cone[] {
       kind = size;
       if ((pick -= share) <= 0) break;
     }
-    out.push({ kind, x, y, rot: rand() * Math.PI * 2 });
+    if (kind === 'stone') out.push({ kind, x, y, rot: rand() * Math.PI * 2 });
+    else {
+      // (a stone bigger than a pebble is moved out to ROCKS_BIG_GAP_M past the edge)
+      const outOff = side * (half + ROCKS_BIG_GAP_M + rand() * 0.6);
+      out.push({ kind, x: spot.x + spot.nx * outOff, y: spot.y + spot.ny * outOff,
+        rot: rand() * Math.PI * 2 });
+    }
   }
-  return out;
+  return keepBigStonesOff(out, sub);
 }
 
 /**
@@ -115,7 +124,7 @@ function turnAt(sub: Subtrack, dist: number): number {
 // (?dropposts) m along the road between two posts on a drop's edge; m past the road's edge they
 // stand; a drop must fall this far, m, POSTS_TEST_M past the edge, to be marked; every how many
 // posts a boulder sits beside one instead; a boulder's size (s, m), the least and the most more
-const POSTS_EVERY_M = 14, POSTS_OUT_M = 0.9, POSTS_TEST_M = 5, POSTS_DROP_M = 5,
+const POSTS_EVERY_M = 14, POSTS_OUT_M = 1.6, POSTS_TEST_M = 5, POSTS_DROP_M = 5,
   BOULDER_EVERY = 4, BOULDER_MIN_S = 0.9, BOULDER_MORE_S = 0.8;
 
 /**
@@ -134,6 +143,9 @@ export function spikeDropPosts(sub: Subtrack, endDist: number,
   let count = 0;
   for (let dist = POSTS_EVERY_M; dist < endDist; dist += POSTS_EVERY_M) {
     const spot = pointAtDist(sub, dist);
+    // (none through a tight bend: a car that takes it wide drives into a cluster of posts and
+    // stops dead - the demo driver stalled there at Turini's m 1045 and Spikes Peak's m 3588)
+    if (Math.abs(turnAt(sub, dist)) > ROCKS_TIGHT_DEG * Math.PI / 180) continue;
     for (const side of [-1, 1]) {
       if (dropAt(spot.dist, side * (half + POSTS_TEST_M)) > -POSTS_DROP_M) continue;
       const off = side * (half + POSTS_OUT_M);
@@ -156,12 +168,28 @@ const LOOSE_MID_S = 0.5, LOOSE_BIG_S = 0.9;
  * middle or the boulder kind, where it lay - shoved when hit (the heavier barely), asleep when
  * untouched.
  * @param props the props (only the rocks are taken)
+ * @param sub the road: a stone bigger than a pebble nearer than ROCKS_BIG_GAP_M to any part of its
+ *   edge is left out
  * @returns the loose stones
  */
-export function looseStones(props: Prop[]): Cone[] {
-  return props.filter((prop) => prop.kind === 'rock').map((rock) => {
+export function looseStones(props: Prop[], sub: Subtrack): Cone[] {
+  const stones = props.filter((prop) => prop.kind === 'rock').map((rock) => {
     const size = rock.s || 0;
     const kind = size >= LOOSE_BIG_S ? 'stonebig' : size >= LOOSE_MID_S ? 'stonemid' : 'stone';
     return { kind, x: rock.x, y: rock.y, rot: ((rock.seed || 0) % 628) / 100 };
   });
+  return keepBigStonesOff(stones, sub);
+}
+
+/**
+ * The loose stones without any bigger than a pebble nearer than ROCKS_BIG_GAP_M to the edge of any
+ * part of the road (a hairpin's other leg included): the one rule for every stage with loose
+ * stones (Spikes Peak, Col de Turini).
+ * @param stones the loose stones
+ * @param sub the road
+ * @returns the fair ones
+ */
+export function keepBigStonesOff(stones: Cone[], sub: Subtrack): Cone[] {
+  return stones.filter((stone) => stone.kind === 'stone' || querySubtrack(sub, stone.x,
+    stone.y).dist - sub.width / 2 >= ROCKS_BIG_GAP_M);
 }

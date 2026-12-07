@@ -39,12 +39,16 @@ try {
             .map((o) => `${o.kind}@${Math.round(o.x - car.x)},${Math.round(o.y - car.y)}`);
           return { x: Math.round(car.x), y: Math.round(car.y), heading: +car.heading.toFixed(2),
             surface: car.surface && car.surface.id, engPowerK: car.engPowerK, partsOff: car.partsOff,
+            z: +(car.z || 0).toFixed(2), groundF: +(car.groundF || 0).toFixed(2), groundR: +(car.groundR || 0).toFixed(2),
+            slopeLong: +(car.slopeLong || 0).toFixed(1), slopeLat: +(car.slopeLat || 0).toFixed(1),
+            riseHere: lv.roadRiseAt ? lv.roadRiseAt(car.x, car.y) : null,
             solids: near(lv.solids, 14), cones: near(lv.cones, 6), bumps: near(lv.bumps, 30),
             ai: game.ai.map((entry) => Math.round(Math.hypot(entry.car.x - car.x, entry.car.y - car.y))) };
         })));
       }
       if (sample.hits !== prevHits && hitLog < 8) {
         hitLog++;
+        if (process.env.SHOT) await page.screenshot({ path: `tools/scratch/hit-${id}-${hitLog}.png` });
         console.log(id, 'HIT', JSON.stringify(await page.evaluate(() => {
           const game = window.__game, car = game.car, lv = game.level;
           const near = (list, range) => list.filter((o) => Math.hypot(o.x - car.x, o.y - car.y) < range)

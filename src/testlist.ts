@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'sardinia',
+    added: '2026-12-07',
+    name: 'Sardinia (WRC stage 3): narrow rough rocky gravel through scrub',
+    where: 'Test link + &sardinia=1: TRACK SELECT > RALLY, Sardinia Sardine',
+    try: 'Drive the 4 km narrow gravel road through the rocky scrub: the real rises of the track, granite '
+      + 'boulders and cork oaks kept 5 m off the road.',
+    wrong: 'A boulder or tree you cannot avoid on the road, a crest that throws the car, a road '
+      + 'too narrow to pass a rival, a stage far under 3 or over 6 minutes.',
+  },
+  {
     id: 'ouninpohja',
     added: '2026-12-07',
     name: 'Ouninpohja (WRC stage 2): Rally Finland gravel with jump crests',

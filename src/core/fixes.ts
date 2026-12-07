@@ -99,6 +99,9 @@ export const FIX = {
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
   ouninpohja: atLoad('ouninpohja'),
+  // ?sardinia (TODO 3c item 2): Sardinia, the Rally Italia Sardegna rough gravel stage
+  // (world/levels/sardinia.ts, docs/specs/wrc-sardinia.md)
+  sardinia: atLoad('sardinia'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
