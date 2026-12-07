@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'tapstart',
+    added: '2026-12-07',
+    name: 'TAP TO START after the first load; the menu and its race then start',
+    where: 'Any link that opens the menu (the plain link); on the iPhone',
+    try: 'Open the game: after the loading bar a screen with the logo and one button, TAP TO '
+      + 'START, in the menu style. Tap it: a menu confirm sound, then the main menu with the race '
+      + 'behind it. Then TEST MODE and the other buttons should answer at once. Leave the game '
+      + 'for another app and come back: the menu and its sound are still there after a tap.',
+    wrong: 'No sound after the start tap, a delay after it before the menu shows, a laggy '
+      + 'TEST MODE button, the start screen looking unlike the menu, the race running behind '
+      + 'the start screen.',
+  },
+  {
     id: 'firsttap',
     added: '2026-12-07',
     name: 'The first tap does not lag; the sound returns after leaving the page',
