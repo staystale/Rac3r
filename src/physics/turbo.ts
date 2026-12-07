@@ -84,6 +84,10 @@ export const TURBO: Record<string, TurboSpec> = {
   'lend-discoverer': DIESEL_OLDER,
   'minnie-countryman': { spoolS: 0.35, naShare: 0.6 },
   'kamass-4326': DIESEL_BIG,
+  // CAR BATCH 9 (EST: the Quattro's and the RS200's big laggy turbos, the Metro's T3)
+  'ordi-kwattro': { spoolS: 0.9, naShare: 0.45 },
+  'emgee-metro': { spoolS: 0.7, naShare: 0.5 },
+  'fjord-rs200': { spoolS: 1.0, naShare: 0.4 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 

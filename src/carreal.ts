@@ -207,6 +207,16 @@ const REAL_SIZE: Record<string, RealSize> = {
   'minnie-countryman': { len: 4.11, wid: 1.789, lf: 1.038, lr: 1.557, trackWidth: 1.5 },
   'kamass-4326': { len: 7.935, wid: 2.5, lf: 2.2, lr: 2.0, trackWidth: 2.0 },
   'mershady-unimug': { len: 5.9, wid: 2.3, lf: 1.85, lr: 2.0, trackWidth: 1.65 },
+  'ordi-kwattro': { len: 4.404, wid: 1.723, lf: 1.01, lr: 1.514, trackWidth: 1.455 },
+  'emgee-metro': { len: 3.403, wid: 1.546, lf: 0.855, lr: 1.395, trackWidth: 1.33 },
+  'fjord-rs200': { len: 4.0, wid: 1.753, lf: 1.29, lr: 1.24, trackWidth: 1.5 },
+  'bmv-em3e30': { len: 4.345, wid: 1.68, lf: 1.281, lr: 1.281, trackWidth: 1.418 },
+  'alpha-155ts': { len: 4.443, wid: 1.7, lf: 0.965, lr: 1.575, trackWidth: 1.444 },
+  'honder-accord': { len: 4.595, wid: 1.75, lf: 1.015, lr: 1.655, trackWidth: 1.5 },
+  'nissun-primerah': { len: 4.4, wid: 1.7, lf: 1.02, lr: 1.53, trackWidth: 1.465 },
+  'vaxhaul-vectrah': { len: 4.495, wid: 1.71, lf: 1.055, lr: 1.582, trackWidth: 1.466 },
+  'renolt-lagoona': { len: 4.508, wid: 1.752, lf: 1.041, lr: 1.629, trackWidth: 1.476 },
+  'citrone-xsarah': { len: 4.188, wid: 1.705, lf: 0.965, lr: 1.575, trackWidth: 1.44 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 

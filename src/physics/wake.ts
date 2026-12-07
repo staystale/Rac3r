@@ -93,6 +93,16 @@ const SIDE_AIR: Record<string, number> = {
   'minnie-countryman': 0.6,
   'kamass-4326': 1,
   'mershady-unimug': 0.95,
+  'ordi-kwattro': 0.5,
+  'emgee-metro': 0.4,
+  'fjord-rs200': 0.45,
+  'bmv-em3e30': 0.5,
+  'alpha-155ts': 0.5,
+  'honder-accord': 0.5,
+  'nissun-primerah': 0.5,
+  'vaxhaul-vectrah': 0.5,
+  'renolt-lagoona': 0.5,
+  'citrone-xsarah': 0.45,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 
