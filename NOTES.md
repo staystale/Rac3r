@@ -121,6 +121,12 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
   (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
   Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
+  BATCH 10 (12-08), PROPOSED, owner to approve: VW Beetle = Folksvagon Beetel (the Folksvagon Beetel
+  1200), Fiat Uno = Fyat Uno (the Fyat Uno 1.1), Renault Clio = Cleo (the Renolt Cleo 1.2 RN), Fiat
+  Panda = Pandah (the Fyat Pandah 4x4), Toyota Aygo = Aygoh (the Toyoter Aygoh 1.0), Nissan Micra =
+  Mikra (the Nissun Mikra 1.3), Ford Fiesta = Fiestah (the Fjord Fiestah 1.25 Zetec), Ford Focus =
+  Fokuss (the Fjord Fokuss 1.6 Zetec), Honda CRX = CRX (the Honder CRX 1.6 VTi), Nissan Pulsar =
+  Pulsah (the Nissun Pulsah GTi-Arr).
   BATCH 8 PART A (12-08), PROPOSED, owner to approve: VW Transporter = Volkswagon Transporta (the
   Volkswagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
   Vauxhall Vivaro = Vivarro (the Vaxhaul Vivarro 2.0 CDTi), Transit Connect = Connectt (the Fjord

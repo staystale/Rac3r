@@ -171,7 +171,7 @@ function addStructureSolids(out: Solid[], prop: Prop): boolean {
       // the hut's box knows its hut (world/marshalbox.ts: smashed, it stops being solid)
       noteMarshalSolid(out[out.length - 1], prop);
       return true;
-    case 'board': box(0, 0, 18, 1.2); return true;
+    case 'board': box(0, 0, prop.signW ?? 18, 1.2); return true;
     case 'windsock': box(0, 0, 0.5, 0.5); return true;
     default: return false;
   }

@@ -21,8 +21,8 @@ const bumps = RAMPS.map(([lip, rise]) => {
   return { kind: 'ramp', x: +centre.x.toFixed(2), y: +centre.y.toFixed(2),
     rot: +Math.atan2(ahead.y - back.y, ahead.x - back.x).toFixed(3), len: LEN, wid: WID, h: rise };
 });
-// OWN=1: the level's own SST ramps (6 m x 1.4 m) are dropped, so the ramps laid here stand alone
-const kept = (L.LEVEL.bumps || []).filter((bump) => !(process.env.OWN && bump.kind === 'ramp' && bump.h === 1.4 && bump.len === 6));
+// OWN=1: the level's own SST ramps (any ramp 6 m long and 8 m across) are dropped, so the ramps laid here stand alone
+const kept = (L.LEVEL.bumps || []).filter((bump) => !(process.env.OWN && bump.kind === 'ramp' && bump.len === 6 && bump.wid === 8));
 L.LEVEL.bumps = prepBumps([...kept, ...bumps]);
 if (process.env.PRINT) console.log(JSON.stringify(bumps));
 for (const [index, [lip, rise]] of RAMPS.entries()) {

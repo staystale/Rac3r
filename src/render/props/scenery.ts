@@ -519,7 +519,7 @@ export function boardAccent(prop: Prop): string {
 export function drawBoard(propCtx: PropCtx, prop: Prop, ppm: number) {
   const { view } = propCtx;
   // Heavy timber support posts
-  const boardW = BOARD_W_M * ppm,
+  const boardW = (prop.signW ?? BOARD_W_M) * ppm,
     boardH = BOARD_H_M * ppm;
   view.ctx.fillStyle = 'rgba(10,12,16,0.38)';
   view.ctx.fillRect(-boardW / 2 + 2, -boardH / 2 + 3, boardW, boardH);

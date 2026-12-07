@@ -11,9 +11,11 @@
 import { LALIVELY_SPEC, LA_LIVELY } from './lalively-venue.ts';
 import { NITROUS_NOOK, NITROUS_SPEC, nitrousLevelOf } from './nitrousnook-venue.ts';
 import { WOBBLY_SPEC, WOBBLY_STADIUM } from './wobbly-venue.ts';
+import { BIRDSMESS_SPEC, THE_BIRDS_MESS } from './birdsmess-venue.ts';
 import { SST_LALIVELY_JUMPS, SST_LALIVELY_LIPS } from './venues/sst-lalively.ts';
 import { SST_NITROUS_JUMPS, SST_NITROUS_LIPS } from './venues/sst-nitrous.ts';
 import { SST_WOBBLY_JUMPS, SST_WOBBLY_LIPS } from './venues/sst-wobbly.ts';
+import { SST_BIRDSMESS_JUMPS, SST_BIRDSMESS_LIPS } from './venues/sst-birdsmess.ts';
 import { venueLap, venueLevel } from '../venue.ts';
 import { prepBumps } from '../terrain.ts';
 import { rallycrossLevel } from './rallycross-venue.ts';
@@ -37,11 +39,15 @@ const SST_LALIVELY_SPEC: VenueSpec = { ...LALIVELY_SPEC, id: 'sstlalively', joke
 // (then further back, up to BOARD_LAST_BEFORE_M, where a bend or a barrier is in the way) and the
 // crowd tries; m off the road's middle: the board (between the road's edge, 6.5 m, and the
 // barrier, 10.7 m) and the crowd (behind the barrier, either side). A board is an 18 m solid
-// (world/barriers.ts), a crowd 16 x 4.
+// (world/barriers.ts) - a SHORT_BOARD_M one where that fits nowhere - a crowd 16 x 4.
 const BOARD_BEFORE_M = 26, BOARD_LAST_BEFORE_M = 110, BOARD_OFF_M = 8.5;
 const BOARD_SIZE: [number, number] = [18, 1.2];
-const CROWD_BEFORE_M = [8, 14, 20, 26], CROWD_OFFS_M = [15, -15, 17, -17, 13, -13];
+// the short board tried where the 18 m one fits nowhere (its width: Prop.signW)
+const SHORT_BOARD_M = 7;
+const CROWD_BEFORE_M = [8, 14, 20, 26, 34, 42], CROWD_OFFS_M = [15, -15, 17, -17, 13, -13, 20, -20];
 const CROWD_SIZE: [number, number] = [16, 4];
+// the small crowd tried where the full one fits nowhere: its size and its people
+const SMALL_CROWD = { size: [9, 3] as [number, number], people: 12 };
 
 /** The track kit, the level and what is placed so far, for placing. */
 interface Placer { kit: ReturnType<typeof trackKit>; level: Level; placed: Prop[] }
@@ -78,10 +84,14 @@ function fits(placer: Placer, spot: { x: number; y: number }, rot: number,
     if (rail.kind !== 'building' && isHit) return false;
   }
   if ((level.cones || []).some((cone) => inside(cone.x, cone.y, 0.4))) return false;
+  // (a floodlight pylon is no solid but is a prop: the audit counts a crowd over one)
+  if ((level.props || []).some((prop) => prop.kind === 'pylon' && inside(prop.x, prop.y, 1.6))) {
+    return false;
+  }
   // (no prop on a prop: the venue's solids, and what is placed already)
   const rects = [...(level.solids || []), ...placer.placed.map((prop) => ({ x: prop.x, y: prop.y,
-    w: prop.kind === 'board' ? BOARD_SIZE[0] : CROWD_SIZE[0],
-    h: prop.kind === 'board' ? BOARD_SIZE[1] : CROWD_SIZE[1], rot: prop.rot || 0 }))];
+    w: prop.kind === 'board' ? prop.signW ?? BOARD_SIZE[0] : prop.w ?? CROWD_SIZE[0],
+    h: prop.kind === 'board' ? BOARD_SIZE[1] : prop.h ?? CROWD_SIZE[1], rot: prop.rot || 0 }))];
   return !rects.some((rect) => samples.some((sample) => {
     const deltaX = sample[0] - rect.x, deltaY = sample[1] - rect.y;
     const rectCos = Math.cos(rect.rot), rectSin = Math.sin(rect.rot);
@@ -101,12 +111,13 @@ const ROAD_PAD_M = 0.5;
  * @returns the board, or null when no place before the ramp is clear
  */
 function boardBefore(placer: Placer, lip: number): Prop | null {
-  for (let back = BOARD_BEFORE_M; back <= BOARD_LAST_BEFORE_M; back += 4) {
-    for (const side of [1, -1]) {
-      const spot = placer.kit.at(lip - back, side * BOARD_OFF_M);
-      if (fits(placer, spot, placer.kit.rot(lip - back), BOARD_SIZE, 0.2)) {
+  for (const width of [BOARD_SIZE[0], SHORT_BOARD_M]) {
+    for (let back = BOARD_BEFORE_M; back <= BOARD_LAST_BEFORE_M; back += 4) {
+      for (const side of [1, -1]) {
+        const spot = placer.kit.at(lip - back, side * BOARD_OFF_M);
+        if (!fits(placer, spot, placer.kit.rot(lip - back), [width, BOARD_SIZE[1]], 0.2)) continue;
         const board = placer.kit.prop(lip - back, side * BOARD_OFF_M,
-          { kind: 'board', label: 'JUMP' });
+          { kind: 'board', label: 'JUMP', ...(width === BOARD_SIZE[0] ? {} : { signW: width }) });
         placer.placed.push(board);
         return board;
       }
@@ -146,12 +157,15 @@ function flagsBefore(placer: Placer, lip: number): Prop[] {
  * @returns the crowd, or null when no place is clear
  */
 function crowdBy(placer: Placer, lip: number, seed: number): Prop | null {
-  for (const before of CROWD_BEFORE_M) {
-    for (const off of CROWD_OFFS_M) {
-      const spot = placer.kit.at(lip - before, off), rot = placer.kit.rot(lip - before);
-      if (fits(placer, spot, rot, CROWD_SIZE)) {
+  const sizes: { size: [number, number]; people: number }[] = [{ size: CROWD_SIZE, people: 22 },
+    SMALL_CROWD];
+  for (const { size, people } of sizes) {
+    for (const before of CROWD_BEFORE_M) {
+      for (const off of CROWD_OFFS_M) {
+        const spot = placer.kit.at(lip - before, off), rot = placer.kit.rot(lip - before);
+        if (!fits(placer, spot, rot, size)) continue;
         const crowd = placer.kit.prop(lip - before, off,
-          { kind: 'crowd', w: CROWD_SIZE[0], h: CROWD_SIZE[1], n: 22, seed });
+          { kind: 'crowd', w: size[0], h: size[1], n: people, seed });
         placer.placed.push(crowd);
         return crowd;
       }
@@ -207,12 +221,20 @@ function sstNitrousLevel(): Level {
     SST_NITROUS_JUMPS, SST_NITROUS_LIPS);
 }
 
+/** The Bird's Mess SST: the stadium's lap as one file of trucks (no split start), ramps added. */
+function sstBirdsmessLevel(): Level {
+  return withRamps(venueLevel(SST_BIRDSMESS_SPEC, 'roc', 'sst-birdsmess', SST_BIRDSMESS),
+    SST_BIRDSMESS_JUMPS, SST_BIRDSMESS_LIPS);
+}
+
 /** Wobbly Stadium SST: the stadium's lap as one file of trucks (no split start), ramps added. */
 function sstWobblyLevel(): Level {
   return withRamps(venueLevel(SST_WOBBLY_SPEC, 'roc', 'sst-wobbly', SST_WOBBLY),
     SST_WOBBLY_JUMPS, SST_WOBBLY_LIPS);
 }
 
+/** The Bird's Mess SST's name. */
+export const SST_BIRDSMESS = `${THE_BIRDS_MESS} SST`;
 /** Nitrous Nook SST's name. */
 export const SST_NITROUS = `${NITROUS_NOOK} SST`;
 /** Wobbly Stadium SST's name. */
@@ -223,12 +245,18 @@ const SST_NITROUS_SPEC: VenueSpec = { ...NITROUS_SPEC, id: 'sstnitrous', joker: 
 // Wobbly Stadium as a single file of trucks on the one path: not the two-lane head-to-head start
 const SST_WOBBLY_SPEC: VenueSpec = { ...WOBBLY_SPEC, id: 'sstwobbly', splitStart: undefined };
 
+// The Bird's Mess as a single file of trucks on the one path, as Wobbly's
+const SST_BIRDSMESS_SPEC: VenueSpec = { ...BIRDSMESS_SPEC, id: 'sstbirdsmess',
+  splitStart: undefined };
+
 // built on first use (world/load.ts buildLevel)
 export const SST_LEVELS: Level[] = [
   { id: 'sst-lalively', name: SST_LALIVELY, venue: LA_LIVELY,
     _lap: () => venueLap(SST_LALIVELY_SPEC, 'rx'), _build: sstLalivelyLevel } as Level,
   { id: 'sst-nitrousnook', name: SST_NITROUS, venue: NITROUS_NOOK,
     _lap: () => venueLap(SST_NITROUS_SPEC, 'rx'), _build: sstNitrousLevel } as Level,
+  { id: 'sst-birdsmess', name: SST_BIRDSMESS, venue: THE_BIRDS_MESS,
+    _lap: () => venueLap(SST_BIRDSMESS_SPEC, 'roc'), _build: sstBirdsmessLevel } as Level,
   { id: 'sst-wobbly', name: SST_WOBBLY, venue: WOBBLY_STADIUM,
     _lap: () => venueLap(SST_WOBBLY_SPEC, 'roc'), _build: sstWobblyLevel } as Level,
 ];
