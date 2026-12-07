@@ -121,4 +121,7 @@ export const FIX = {
   vectrah: atLoad('vectrah'),
   lagoona: atLoad('lagoona'),
   xsarah: atLoad('xsarah'),
+  // the two Stadium Super Trucks (docs/specs/sst.md; src/newcars11.ts), apart from ?sst, the tracks
+  sst1: atLoad('sst1'),
+  sst2: atLoad('sst2'),
 };

@@ -142,6 +142,8 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'drift', type: 'Pro', band: '', cars: ['drift-s13'] },
   { family: 'offroad', type: 'Tractor', band: '', cars: ['tractor'] },
   { family: 'offroad', type: 'Trophy truck', band: '', cars: ['effing-tt'] },
+  { family: 'offroad', type: 'Super truck', band: '',
+    cars: [...whileOn(FIX.sst1, 'stadyum-sst1'), ...whileOn(FIX.sst2, 'stadyum-sst2')] },
   { family: 'offroad', type: '4x4', band: '',
     cars: ['defunder-110', 'suzooki-jimminy', ...whileOn(FIX.discoverer, 'lend-discoverer'),
       ...whileOn(FIX.patroll, 'nissun-patroll')] },

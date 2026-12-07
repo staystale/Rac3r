@@ -27,6 +27,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'feels flat and boxy.',
   },
   {
+    id: 'sst1',
+    added: '2026-12-07',
+    name: 'The Stadium Super Trucks: the Stadyum Supa Truck SST-1 and SST-2 Lite',
+    where: 'Test link + &sst1=1 and/or &sst2=1 (and &sst=1 for the tracks): pick it in the '
+      + 'garage (OFF-ROAD / Super truck); L.A. Lively SST with the three ramps',
+    try: 'Look at both in the garage and in a race (top view); drive them over the ramps: the '
+      + 'SST-1 is the series spec (225 km/h, 1,315 kg), the SST-2 lighter and twitchier (202 '
+      + 'km/h, 1,200 kg); a crash for its parts; a roll.',
+    wrong: 'Looks unlike a stadium truck, a ramp landing that bounces or rolls it, too fast or '
+      + 'too slow for the series, a part that is missing or wrong in a crash.',
+  },
+  {
     id: 'kwattro',
     added: '2026-12-07',
     name: 'Car batch 9: the Ordi Kwattro 2.1 Turbo (Audi Quattro)',

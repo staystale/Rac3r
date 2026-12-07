@@ -141,6 +141,12 @@ export const PROFILES: Record<string, CarProfile> = {
     waist: 1.55, glass: [0.38, 0.58], roof: [[0, 1.0], [0.02, 1.4],
     [0.3, 1.42], [0.34, 1.55], [0.38, 2.05], [0.58, 2.1], [0.66, 1.6], [0.95, 1.42],
     [1, 1.05]] },
+  // super trucks (EST from photos): a low open bed, a tall short cab with a raked screen, a short
+  // steep bonnet; the SST-1 is 1.57 m high (Wikipedia)
+  'stadyum-sst1': { len: 4.09, waist: 1.0, glass: [0.4, 0.62], roof: [[0, 0.65], [0.02, 0.95],
+    [0.32, 0.97], [0.36, 1.2], [0.4, 1.55], [0.6, 1.57], [0.68, 1.1], [0.95, 1.0], [1, 0.7]] },
+  'stadyum-sst2': { len: 3.9, waist: 0.98, glass: [0.4, 0.62], roof: [[0, 0.62], [0.02, 0.92],
+    [0.32, 0.95], [0.36, 1.18], [0.4, 1.5], [0.6, 1.52], [0.68, 1.08], [0.95, 0.98], [1, 0.68]] },
   // E36 Peak: the big wing on its necks over the boot, the coupe's roof, the long bonnet (EST)
   'bmv-e36peak': { len: 4.433, waist: 0.82, glass: [0.2, 0.62], roof: [[0, 0.6], [0.01, 1.3],
     [0.07, 1.32], [0.09, 0.88], [0.18, 0.92], [0.28, 1.28], [0.5, 1.3], [0.62, 0.86],

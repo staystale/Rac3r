@@ -55,6 +55,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'transfit-custom': { len: 4.973, wid: 1.986, lf: 1.232, lr: 1.701, trackWidth: 1.72 },
   'transfit-lwb': { len: 5.981, wid: 2.059, lf: 1.688, lr: 2.062, trackWidth: 1.72 },
   // F-150 Trophy Truck: wheelbase 3.15; the size, 50 / 50 and track 2.0 EST
+  'stadyum-sst1': { len: 4.09, wid: 2.0, lf: 1.2, lr: 1.5, trackWidth: 1.75 },
+  'stadyum-sst2': { len: 3.9, wid: 1.95, lf: 1.15, lr: 1.45, trackWidth: 1.7 },
   'effing-tt': { len: 5.6, wid: 2.35, lf: 1.575, lr: 1.575, trackWidth: 2.0 },
   // Civic Type R BTCC (FK8): 4.557 long, 1.875 wide (NGTC), wheelbase 2.70; 58 / 42, track 1.68 EST
   'civvic-btcc': { len: 4.557, wid: 1.875, lf: 1.134, lr: 1.566, trackWidth: 1.68 },

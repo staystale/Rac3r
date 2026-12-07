@@ -98,7 +98,10 @@ const STOCK_LEVELS: Record<string, number[]> = {
   // playable")
   'track-rwd': [9, 9, 9, 9, 8], 'f2-rwd': [9, 9, 9, 9, 8], 'ts010': [9, 9, 9, 9, 8],
   'rebelion-r13': [9, 9, 9, 9, 8], 'naffcar': [8, 8, 8, 8, 8], 'banger-f2': [5, 8, 6, 6, 8],
-  'grass-special': [8, 7, 7, 7, 8], 'effing-tt': [8, 8, 9, 8, 8], 'bmv-e36peak': [9, 8, 9, 9, 8],
+  'grass-special': [8, 7, 7, 7, 8], 'effing-tt': [8, 8, 9, 8, 8],
+  // the super trucks (EST, the ladder: 340 kW/t 8; a three-speed sequential 7; the long-travel
+  // suspension 8, the lighter truck's 7; a steel tube frame 7, the lighter 6)
+  'stadyum-sst1': [8, 7, 8, 7, 8], 'stadyum-sst2': [8, 7, 7, 6, 8], 'bmv-e36peak': [9, 8, 9, 9, 8],
   // the RX Lite (owner 11-30: levels, "make a sensible choice" - headroom on every stat)
   'olsbugs-rxlite': [7, 8, 8, 8, 8],
   // CAR BATCH 6 (newcars7.ts)
@@ -179,7 +182,8 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'honder-ess2000': [2.0, 'na'], 'smurt-roadstar': [0.7, 'turbo'],
   'track-rwd': [1.6, 'turbo'], 'f2-rwd': [3.4, 'turbo'], 'ts010': [3.5, 'na'],
   'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'], 'banger-f2': [2, 'na'],
-  'grass-special': [1.6, 'na'], 'effing-tt': [7.2, 'na'], 'bmv-e36peak': [4.4, 'turbo'],
+  'grass-special': [1.6, 'na'], 'effing-tt': [7.2, 'na'],
+  'stadyum-sst1': [6.2, 'na'], 'stadyum-sst2': [6.2, 'na'], 'bmv-e36peak': [4.4, 'turbo'],
   'olsbugs-rxlite': [2.4, 'na'],
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': [2, 'na'],

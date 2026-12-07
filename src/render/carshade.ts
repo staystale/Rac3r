@@ -65,6 +65,8 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'porch-gt3r': crests([0.04, 0.2], [0.38, 0.55], [0.68, 0.95]),
   'civvic-btcc': crests([0.04, 0.14], [0.31, 0.54], [0.68, 0.95]),
   'effing-tt': crests([0.05, 0.34], [0.4, 0.55], [0.63, 0.95]),
+  'stadyum-sst1': crests([0.05, 0.3], [0.38, 0.56], [0.64, 0.95]),
+  'stadyum-sst2': crests([0.05, 0.3], [0.38, 0.56], [0.64, 0.95]),
   'transfit-van': crests(null, [0.05, 0.7], [0.82, 0.96]),
   'transfit-lwb': crests(null, [0.05, 0.72], [0.83, 0.96]),
   'transfit-swb': crests(null, [0.05, 0.68], [0.8, 0.96]),

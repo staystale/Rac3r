@@ -208,6 +208,11 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 0.97, "massKg": 1345, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   "renolt-lagoona": { "topKph": 208, "zeroTo100": 9.4, "brake100": 47.1,
     "gripG": 0.97, "massKg": 1280, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs stadyum-sst1,stadyum-sst2 with SST1=1 SST2=1)
+  "stadyum-sst1": { "topKph": 225, "zeroTo100": 6, "brake100": 41.7,
+    "gripG": 1.07, "massKg": 1315, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "stadyum-sst2": { "topKph": 202, "zeroTo100": 6.3, "brake100": 41.2,
+    "gripG": 1.14, "massKg": 1200, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
   "citrone-xsarah": { "topKph": 222, "zeroTo100": 7.8, "brake100": 42.1,
     "gripG": 1.03, "massKg": 1165, "drive": "FWD", "aids": { "abs": true, "tcs": false } }
 };

@@ -124,6 +124,7 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'drift-s13': { used: 35000 },
   'naffcar': { used: 200000 },
   'effing-tt': { used: 400000 },
+  'stadyum-sst1': { used: 150000 }, 'stadyum-sst2': { used: 120000 },
   'bmv-e36peak': { used: 300000 },
   'cleo-cup': { used: 15000, parts: 'cheap' },
   'toyoter-corolla': { used: 150000 },
