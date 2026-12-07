@@ -279,7 +279,7 @@ export function activePartSlides(): PartSlide[] {
   return out;
 }
 
-// THE WORLD'S HITS (?moresounds): an animal or a hay bale struck (cones/coneCar.ts), noted for
+// THE WORLD'S HITS : an animal or a hay bale struck (cones/coneCar.ts), noted for
 // game/moresounds.ts, which plays its sounds by the distance. Each object at most once per
 // WORLD_HIT_COOLDOWN_S of sim time (a car pushing a sheep along is one hit, not fifty), and not
 // below WORLD_HIT_MIN_MS of closing speed (a brush).

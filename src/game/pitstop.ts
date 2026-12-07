@@ -187,7 +187,7 @@ export function pitChosen(choice: PitChoice | null): void {
   pit.until = pit.clock + work;
 }
 
-// THE STOP'S SOUNDS (?moresounds): a timeline of what plays when, in the stop's own clock (sim s,
+// THE STOP'S SOUNDS : a timeline of what plays when, in the stop's own clock (sim s,
 // so a pause holds it): the jack as the work starts, the repair, the wheel gun once or twice at
 // random moments of the tyre job (it may overlap itself slightly), the fuel flowing for as long as
 // the litres take

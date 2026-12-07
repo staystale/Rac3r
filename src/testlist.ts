@@ -13,6 +13,31 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'surfacevar',
+    added: '2026-12-07',
+    name: 'Surface sounds that do not repeat (gravel, grass, snow), quieter tyre hisses',
+    where: 'Test link + &surfacevar=1',
+    try: 'Drive on gravel, then grass, dirt, sand and snow at a steady speed for a minute: the '
+      + 'rolling sound should drift and change slowly, never sound like the same loop going '
+      + 'round. Puncture a tyre (hit something hard), let one leak: the hiss should sit just '
+      + 'audible under the engine.',
+    wrong: 'A click or jump when the sound changes, a level that pumps up and down, a sound '
+      + 'that still loops obviously, a surface that goes silent, a hiss you cannot hear at all.',
+  },
+  {
+    id: 'aisqueal',
+    added: '2026-12-07',
+    name: 'Other cars squeal, quieter menu race, silence when the page is left',
+    where: 'Test link + &aisqueal=1',
+    try: 'In a race, drive close to other cars through a corner or at the start: the nearest two '
+      + 'or three that squeal should be heard, louder as you get near, gone beyond about 40 m. '
+      + 'Behind the menu: the race should sit clearly under the menu clicks. Switch to another tab '
+      + 'or app: all sound should stop; come back and tap: it returns.',
+    wrong: 'A squeal from a far car or from a car that is not sliding, one that cuts in and out '
+      + 'while the car keeps sliding, the menu race still too loud, sound from the game while '
+      + 'its tab is hidden, no sound after coming back and tapping.',
+  },
+  {
     id: 'break306',
     added: '2026-12-08',
     name: 'Car batch 11: the Pugoat 306 Break 1.6',
@@ -126,7 +151,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'soundwake',
     added: '2026-12-07',
     name: 'Sound after leaving the game, and the button sounds (menus and in-race HUD)',
-    where: 'Test link + &moresounds=1&limiter=1',
+    where: 'Test link + &limiter=1',
     try: 'Leave the game for another app (or lock the phone) and come back, with the menu up and '
       + 'in a race: tap once, the sound should be back. Then tap every kind of button: menu '
       + 'buttons, tabs, arrows, sliders (a tick when you let go), the stat rows, the walkthrough '
@@ -528,22 +553,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Gates you cannot see, a gate that counts when you missed it or not when you passed, '
       + 'a bog you cannot get out of, the map showing the route or you, racers lost, a stage far '
       + 'under 3 or over 6 minutes, the compass pointing the wrong way.',
-  },
-  {
-    id: 'moresounds',
-    added: '2026-12-06',
-    name: 'More sounds (the owner picks): controls, pit stop, garage, animals, thunder, finish',
-    where: 'Add ?moresounds=1 to the address; then play a race, a pit stop, the garage',
-    try: 'Handbrake ratchet and click (sportier cars sound sharper); lights, ABS, TCS, low range '
-      + 'and speed-unit taps; indicator ticks; a beep on each start light and the GO; a beep at '
-      + 'the halfway mark; the finish flag and cheer; a pit stop (jack, wheel gun, fuel, repair); '
-      + 'garage paint select, upgrade confirm; sheep and cows near you, hit thud and the sheep '
-      + 'poof, a hay bale; thunder now and then in heavy rain; a train on a rail bridge; hard '
-      + 'braking with ABS gives short squeal bursts. Menus: a sound on every button '
-      + '(tap, back, toggle, confirm, reset), none on sliders; money won.',
-    wrong: 'A click or pop at the start or end of any of them, a sound with no cause, a missing '
-      + 'one, one far too loud or quiet, ABS braking with a continuous screech, thunder too '
-      + 'often, sounds with the page not asking for ?moresounds=1.',
   },
   {
     id: 'soundpolish',

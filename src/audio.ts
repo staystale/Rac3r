@@ -2,7 +2,7 @@
 // (audioroad.ts: squeal, surfaces, thumps, rain), the sirens and the group volumes.
 // Runs purely client-side; safely no-ops in Node or headless test runners (CLAUDE.md §5).
 
-import { createSfxPlayer, isMoreSounds, registerSfx } from './audiosfx.ts';
+import { createSfxPlayer, registerSfx } from './audiosfx.ts';
 import { crashNearness, playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG }
   from './audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
@@ -12,6 +12,8 @@ import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
 import { updateAiEngines, silenceAiEngines, aiEngineDebug } from './audioaiengines.ts';
 import type { EngineFrame } from './audioaiengines.ts';
+import { aiSquealDebug, isAiSquealWanted, silenceAiSqueals, updateAiSqueals }
+  from './audioaisqueal.ts';
 import { updateNewSound, newSoundDebug, sirenLoopOf } from './audionew.ts';
 import { updateRimSounds, rimDebug } from './audiorim.ts';
 import { preloadRoad, roadDebug, updateRainSound, updateRoadSounds } from './audioroad.ts';
@@ -102,7 +104,20 @@ export function outOf(state: LiveAudio, group: GroupId, isImpact = false): Audio
 function wakeAudio(state: AudioState): void {
   const ctx = state.ctx;
   if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+  // (a page that is hidden stays silent: coming back wakes it)
+  if (typeof document !== 'undefined' && document.hidden) return;
   ctx.resume().catch(() => {});
+}
+
+/**
+ * Silences the game when its page is left (another tab or app): the context is suspended, so no
+ * voice plays in the background. Nothing else is paused.
+ * @param state the audio state
+ */
+function sleepAudio(state: AudioState): void {
+  const ctx = state.ctx;
+  if (!ctx || ctx.state === 'closed' || ctx.state === 'suspended') return;
+  ctx.suspend().catch(() => {});
 }
 
 // the gestures and returns that wake a context that is not running
@@ -123,8 +138,10 @@ function armWake(state: AudioState): void {
     window.addEventListener(evName, unlock, { passive: true, capture: true });
   }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) unlock();
+    if (document.hidden) sleepAudio(state);
+    else unlock();
   });
+  window.addEventListener('pagehide', () => sleepAudio(state));
 }
 
 /**
@@ -155,12 +172,10 @@ function initAudio(state: AudioState, AudioCtx: typeof AudioContext) {
     state.raceBus = mix.raceBus;
     state.groups = mix.groups;
     state.duck = mix.duck;
-    // (?moresounds=1: the controls, pit stop, garage, animal and thunder sounds; they are clicks
-    // and impacts, so they play past the duck)
-    if (isMoreSounds()) {
-      const live = state as LiveAudio;
-      registerSfx(createSfxPlayer(ctx, (group) => outOf(live, group, true)));
-    }
+    // (the controls, pit stop, garage, animal and thunder sounds; they are clicks and impacts,
+    // so they play past the duck)
+    const live = state as LiveAudio;
+    registerSfx(createSfxPlayer(ctx, (group) => outOf(live, group, true)));
 
     // the road and rain recordings load now (in the tap that starts the game, before its level
     // appears), not on the first frame of the race
@@ -236,6 +251,22 @@ function updateAiEngineVoices(state: AudioState, frame: EngineFrame) {
     return;
   }
   updateAiEngines(ctx, outOf(state as LiveAudio, 'world'), frame, ctx.currentTime);
+}
+
+/**
+ * The other cars' tyre squeal per frame (?aisqueal=1), into the WORLD group.
+ * @param state the audio state
+ * @param frame you and the cars within hearing
+ */
+function updateAiSquealVoices(state: AudioState, frame: EngineFrame) {
+  const { ctx } = state;
+  if (!ctx || ctx.state !== 'running' || !isAiSquealWanted()) return;
+  const world = state.groupSets.world;
+  if (state.muted || state.volume <= 0.001 || world.muted || world.volume <= 0.001) {
+    silenceAiSqueals(ctx.currentTime);
+    return;
+  }
+  updateAiSqueals(ctx, outOf(state as LiveAudio, 'world'), frame, ctx.currentTime);
 }
 
 /**
@@ -345,6 +376,7 @@ function silentAudio() {
     update: () => {},
     sirens: () => {},
     aiEngines: () => {},
+    aiSqueals: () => {},
     get aiEngineLevels() { return null; },
     crashes: () => {},
     liquids: () => {},
@@ -395,6 +427,8 @@ export function createAudio(enabled: boolean = true) {
     sirens: (spots: SirenSpot[]) => updateSirens(state, spots),
     // the other cars' engines (game/aiengines.ts), and what they are doing (tools)
     aiEngines: (frame: EngineFrame) => updateAiEngineVoices(state, frame),
+    aiSqueals: (frame: EngineFrame) => updateAiSquealVoices(state, frame),
+    get aiSquealLevels() { return isAiSquealWanted() ? aiSquealDebug() : null; },
     get aiEngineLevels() { return aiEngineDebug(); },
     crashes: (list: CrashEvent[], scrapes: ScrapeEvent[], dt: number) =>
       updateCrashes(state, list, scrapes, dt),

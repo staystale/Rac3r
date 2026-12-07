@@ -52,7 +52,7 @@
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
 // crowdwind, tyreliquid, aiengines,
 // crashlayers, sounddist, siren, armsgone, rimdrag, snowedge,
-// treeshadow passed 12-06.)
+// treeshadow passed 12-06; moresounds passed 12-07.)
 import { envValue } from './debug.ts';
 
 /**

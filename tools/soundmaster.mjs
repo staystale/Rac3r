@@ -3,7 +3,7 @@
 // start with the countdown; the finish; a police chase; a pit stop) through the game's own mix path
 // (src/audioworst.ts) at the default master volume (0.5) and the loudest (1.0), without and with the
 // master limiter (?limiter=1), and prints each one's peak, TRUE peak (4 x oversampled) and how
-// often it goes over 0 dBFS. With the limiter, also the A/B WAVs of every moment (without, one beep;
+// often it goes over 0 dBFS. With the limiter, also the A/B WAVs of every moment (two files each: without and with;
 // with, two beeps) and the limiter's effect on an everyday moment's loudness (RMS, dB).
 //   node tools/soundmaster.mjs [outdir ...]
 import { fileURLToPath } from 'node:url';
@@ -63,11 +63,11 @@ try {
     let peak = 0;
     for (const val of [...off, ...on]) peak = Math.max(peak, Math.abs(val));
     const scale = 0.9 / Math.max(peak, 0.9);
-    const parts = [beeps(1), off, new Float64Array(RATE / 2), beeps(2), on];
-    const all = new Float64Array(parts.reduce((sum, part) => sum + part.length, 0));
-    let at = 0;
-    for (const part of parts) { all.set(part.map((val) => val * (part === parts[0] || part === parts[3] ? 1 : scale)), at); at += part.length; }
-    for (const dir of dirs) writeFileSync(`${dir}/worst-${scene}-ab.wav`, wavBytes(all));
+    // (LISTENING-PAGE RULE: one button per sound - without and with are two files, one scale)
+    for (const dir of dirs) {
+      writeFileSync(`${dir}/worst-${scene}-1-without-limiter.wav`, wavBytes(off.map((val) => val * scale)));
+      writeFileSync(`${dir}/worst-${scene}-2-with-limiter.wav`, wavBytes(on.map((val) => val * scale)));
+    }
   }
   if (errs.length) lines.push('PAGE ERRORS ' + errs.join(' | '));
 } finally { await browser.close(); srv.stop(); }
