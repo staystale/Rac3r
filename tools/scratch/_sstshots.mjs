@@ -16,17 +16,17 @@ try {
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${OUT}${level}-grid-${name}.png` });
     const lips = await page.evaluate(async () => {
-      const file = { 'sst-lalively': 'lalively', 'sst-nitrousnook': 'nitrous', 'sst-wobbly': 'wobbly' }[window.__game.level.id];
+      const file = { 'sst-lalively': 'lalively', 'sst-nitrousnook': 'nitrous', 'sst-wobbly': 'wobbly', 'sst-birdsmess': 'birdsmess' }[window.__game.level.id];
       const mod = await import('/src/world/levels/venues/sst-' + file + '.ts');
       return mod['SST_' + file.toUpperCase() + '_LIPS'];
     });
     for (const [idx, lip] of lips.entries()) {
-      await page.evaluate(async ([dist]) => {
+      await page.evaluate(async ([dist, speed]) => {
         const g = window.__game, { smoothOnTrack } = await import('/src/world/trackalong.ts');
         const sub = g.level.subtrack, a = smoothOnTrack(sub, dist - 30, 0), b = smoothOnTrack(sub, dist - 29, 0);
         const car = g.car; car.x = a.x; car.y = a.y; car.heading = Math.atan2(b.y - a.y, b.x - a.x);
-        car.vx = Math.cos(car.heading) * 22; car.vy = Math.sin(car.heading) * 22;
-      }, [lip]);
+        car.vx = Math.cos(car.heading) * speed; car.vy = Math.sin(car.heading) * speed;
+      }, [lip, Number(process.env.SPEED || 22)]);
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${OUT}${level}-ramp${idx}-approach-${name}.png` });
       await page.waitForTimeout(1050);

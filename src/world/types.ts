@@ -154,7 +154,7 @@ export interface Prop {
   w?: number;
   h?: number;
   size?: number;
-  label?: string;
+  label?: string; signW?: number;   // signW: a board's width, m, if not BOARD_W_M (SST ramps)
   col?: string;
   flip?: boolean;   // highway/canyon.ts: a wreck on its roof
   twin?: boolean;   // a street light with two arms, the second the other way

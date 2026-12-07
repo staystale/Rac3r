@@ -1,6 +1,8 @@
 import { LEVELS } from '../world/levels/index.ts';
 import { catOf, menuCatOf, menuLapOf } from '../world/levels/category.ts';
 import { buildLevel } from '../world/load.ts';
+import { CAR_CLASSES, carClassOf } from '../carclass.ts';
+import { ROSTER } from '../cars.ts';
 import { THEMES, LENGTHS } from '../stagegen.ts';
 
 // the stage themes by key (stagegen.ts is JavaScript)
@@ -260,6 +262,22 @@ export function showTrackSelect(menu: Menu) {
 }
 
 /**
+ * A SUPER TRUCKS track (?sst) is raced in a Super truck (?sst1 / ?sst2: the Stadyum Supa Trucks):
+ * choosing one with another car selected selects the first Super truck, as the class the AI grid
+ * deals from is yours (game/grid.ts aiCarIds: classMates), so the field is the trucks. With neither
+ * truck switched on there is no such car and your own stays.
+ * @param menu the menu context
+ * @param level the level chosen
+ */
+function adoptSuperTruck(menu: Menu, level: Level): void {
+  if (menuCatOf(level) !== 'sst') return;
+  const own = carClassOf(menu.profile.active);
+  if (own && own.type === 'Super truck') return;
+  const truck = CAR_CLASSES.find((entry) => entry.type === 'Super truck')?.cars[0];
+  if (truck && ROSTER.some((row) => row.id === truck)) menu.profile.active = truck;
+}
+
+/**
  * Adds one level's card to the track grid.
  * @param menu the menu context
  * @param grid the card grid
@@ -269,6 +287,7 @@ function addTrackCard(menu: Menu, grid: HTMLElement, level: Level) {
   const profile = menu.profile;
   const button = addButton(menu, grid, '', () => {
     profile.lastLevel = level.id;
+    adoptSuperTruck(menu, level);
     saveProfile(profile);
     // (the endless road's scenery and road first)
     if (level.endless) showSceneryList(menu);
