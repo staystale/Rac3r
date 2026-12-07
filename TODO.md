@@ -539,9 +539,10 @@ Names agreed with the owner before they ship (the register: NOTES.md ONE PARODY 
    COMPASS on screen for those events. ("ask any questions when we come to do it".)
 4. SST (Stadium Super Trucks): "keep it simple 5-10 tracks and a couple different trucks with
    different specs"; street circuits, our circuits and stadiums, with jump ramps. PLAN: docs/specs/sst.md
-   (12-07). FIRST TRACK BUILT behind ?sst=1: L.A. Lively SST (world/levels/sst-venues.ts: no joker,
-   three ramps; in the test list: sst). TO DO: the owner's answers to the plan's questions, the
-   other tracks (Nitrous Nook, Wobbly, Bird's Mess, Brands Snatch Indy, two new street layouts),
+   (12-07). BUILT behind ?sst=1 (world/levels/sst-venues.ts: no joker, measured ramps; in the test list: sst):
+   L.A. Lively SST (3 ramps), Nitrous Nook SST (4 ramps + its gap jump), Wobbly Stadium SST (2 ramps).
+   TO DO: the owner's answers to the plan's questions, the other tracks (Bird's Mess, Brands Snatch
+   Indy, two new street layouts),
    the two trucks (a note for J).
 5. RALLYCROSS: the RX tracks and cars we have (Knobhill RX, Slidden Hill; the Fjord Fiester RX) plus
    the new tracks above. The event HEAD-TO-HEADBUTT (the ROC format): 1v1 heats (best of three, a
