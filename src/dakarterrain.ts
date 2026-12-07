@@ -1,7 +1,7 @@
 // dakarterrain.ts - THE DAKAR DESERT'S TERRAIN (?dakar, owner 12-06 v2: "really mix it up, make
 // sure it's unpredictable desert terrain: steeper hills, bigger pits, oases, hidden pits, ditches,
 // strange terrain, steep drops in places"). All of it is the engine's own ground: Bump heights
-// (world/terrain.ts: hump, dip, bowl, ramp - the same heights the physics drives on and the
+// (world/terrain.ts: hump, dip, bowl, table - the same heights the physics drives on and the
 // hill-shading draws), Level.patches (a spot of another ground look), Level.covers (water) and
 // props - no second terrain system. Seeded: the stage's stream, so a stage is the same every time
 // and the three differ. NOTHING IS INVISIBLE AND UNAVOIDABLE: every feature is off the route's
@@ -180,16 +180,17 @@ function layWadis(build: Build): void {
 }
 
 /**
- * Steep drops: a ramp rising to a lip where the ground falls away, two boulders marking the lip.
+ * Steep drops: a raised table (flat top, steep edges all round - never a wall to hit from the low
+ * side), two boulders at its end.
  * @param build the stage so far
  */
 function layDrops(build: Build): void {
   const { rand, bumps, props, landmarks } = build;
   for (let index = 0; index < 6; index++) {
-    const spot = findSpot(build, 26, 30, 120);
+    const spot = findSpot(build, 30, 34, 120);
     if (!spot) continue;
-    const angle = rand() * Math.PI * 2, len = 26, wide = 16, high = 0.9 + rand() * 0.7;
-    bumps.push({ kind: 'ramp', x: spot.x, y: spot.y, rot: angle, len, wid: wide, h: high });
+    const angle = rand() * Math.PI * 2, len = 44, wide = 24, high = 1 + rand() * 0.7;
+    bumps.push({ kind: 'table', x: spot.x, y: spot.y, rot: angle, len, wid: wide, h: high });
     const lipX = spot.x + Math.cos(angle) * len / 2, lipY = spot.y + Math.sin(angle) * len / 2;
     for (const side of [-1, 1]) {
       props.push({ kind: 'rock', x: lipX - Math.sin(angle) * side * wide * 0.42,

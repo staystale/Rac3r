@@ -14,7 +14,7 @@ try {
     const spots = await page.evaluate(() => {
       const lv = window.__game.level, bumps = lv.bumps, sub = lv.subtrack;
       const pit = bumps.find((b) => b.kind === 'dip' && b.r < 7 && b.r > 3);
-      const drop = bumps.find((b) => b.kind === 'ramp'), bowl = bumps.find((b) => b.kind === 'bowl');
+      const drop = bumps.find((b) => b.kind === 'table'), bowl = bumps.find((b) => b.kind === 'bowl');
       const hill = bumps.find((b) => b.kind === 'hump' && b.r > 18), wadi = lv.dakar.landmarks.find((m) => m.kind === 'wadi');
       const oasis = lv.covers[0], gate = lv.dakar.gates[1];
       const back = (s, ang, d) => ({ x: s.x - Math.cos(ang) * d, y: s.y - Math.sin(ang) * d, h: ang });
