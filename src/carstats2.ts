@@ -231,8 +231,8 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 0.95, "massKg": 780, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   "renolt-cleo12": { "topKph": 147, "zeroTo100": 17.3, "brake100": 47.7,
     "gripG": 0.94, "massKg": 930, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
-  "fyat-pandah4x4": { "topKph": 138, "zeroTo100": 17.9, "brake100": 52.1,
-    "gripG": 0.94, "massKg": 830, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  "fyat-pandah4x4": { "topKph": 140, "zeroTo100": 16.5, "brake100": 55.5,
+    "gripG": 0.91, "massKg": 800, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
   "toyoter-aygoh": { "topKph": 158, "zeroTo100": 13.5, "brake100": 44.2,
     "gripG": 0.96, "massKg": 840, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
   "nissun-mikra13": { "topKph": 168, "zeroTo100": 11.6, "brake100": 48.2,
@@ -243,8 +243,8 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 1.01, "massKg": 1180, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
   "honder-crex": { "topKph": 219, "zeroTo100": 7.9, "brake100": 42.9,
     "gripG": 1.12, "massKg": 1000, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
-  "nissun-pulsah": { "topKph": 238, "zeroTo100": 6.1, "brake100": 41,
-    "gripG": 1.04, "massKg": 1220, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
+  "nissun-pulsah": { "topKph": 245, "zeroTo100": 5.7, "brake100": 40.8,
+    "gripG": 1.05, "massKg": 1220, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
   "citrone-xsarah": { "topKph": 222, "zeroTo100": 7.8, "brake100": 42.1,
     "gripG": 1.03, "massKg": 1165, "drive": "FWD", "aids": { "abs": true, "tcs": false } }
 };

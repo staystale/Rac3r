@@ -227,13 +227,13 @@ const REAL_SIZE: Record<string, RealSize> = {
   'folks-beetel1200': { len: 4.07, wid: 1.54, lf: 1.44, lr: 0.96, trackWidth: 1.31 },
   'fyat-uno11': { len: 3.645, wid: 1.549, lf: 0.898, lr: 1.464, trackWidth: 1.33 },
   'renolt-cleo12': { len: 3.709, wid: 1.616, lf: 0.939, lr: 1.533, trackWidth: 1.4 },
-  'fyat-pandah4x4': { len: 3.38, wid: 1.46, lf: 0.82, lr: 1.34, trackWidth: 1.26 },
+  'fyat-pandah4x4': { len: 3.435, wid: 1.5, lf: 0.825, lr: 1.345, trackWidth: 1.256 },
   'toyoter-aygoh': { len: 3.405, wid: 1.615, lf: 0.9, lr: 1.44, trackWidth: 1.4 },
   'nissun-mikra13': { len: 3.745, wid: 1.585, lf: 0.9, lr: 1.46, trackWidth: 1.38 },
   'fjord-fiestah': { len: 3.832, wid: 1.634, lf: 0.93, lr: 1.516, trackWidth: 1.42 },
   'fjord-fokuss': { len: 4.175, wid: 1.7, lf: 1, lr: 1.615, trackWidth: 1.48 },
   'honder-crex': { len: 3.99, wid: 1.695, lf: 0.95, lr: 1.42, trackWidth: 1.46 },
-  'nissun-pulsah': { len: 4.146, wid: 1.66, lf: 0.97, lr: 1.46, trackWidth: 1.43 },
+  'nissun-pulsah': { len: 3.975, wid: 1.69, lf: 0.923, lr: 1.507, trackWidth: 1.434 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 
