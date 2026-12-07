@@ -5,7 +5,7 @@ import { emitEngineSmoke, type PuffAt, type SmokeCar } from './enginesmoke.ts';
 import type { Spray } from "../world/types.ts";
 import { airOf, windNow, type AirCar } from './airflow.ts';
 import type { Cam, Chip, ParticleCar, Puff, PuffHit, RenderMarks, View } from "./types.ts";
-import { dropChip, drawPuffsCheap } from './fxroom.ts';
+import { dropChip, drawPuffsCheap, fadeFaintest, SMOKE_FADE2 } from './fxroom.ts';
 import { tyreSmokeStrength } from './tyresmoke.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { dragReach } from '../world/debris.ts';
@@ -67,7 +67,19 @@ export interface ParticleCtx {
 // passed 11-03); 1600 (passed 11-04; owner: "smoke dust and other things still seem to pop
 // out / vanish sometimes"; MEASURED _puffwatch, Knobhill 60 s: 5 AI never filled 640, 19 AI sat at
 // 640 and cut 1796 puffs short, 360 of them on your screen)
-const MAX_PUFFS = 1600;
+const MAX_PUFFS = puffMaxAtLoad(1600);
+
+/**
+ * The pool size from the page's `?puffmax=N` (a test dial: a small pool forces the cap), else the
+ * default.
+ * @param fallback the default
+ * @returns the size
+ */
+function puffMaxAtLoad(fallback: number): number {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const count = Number(new URLSearchParams((where && where.search) || '').get('puffmax'));
+  return Number.isFinite(count) && count >= 50 ? Math.floor(count) : fallback;
+}
 // ?aipuffs: m past the view an AI car still throws engine smoke. A puff lives up to ~1.4 s
 // (ENGINE_SMOKE life) and a car at ~45 m/s covers ~60 m in that time, so a car entering the view
 // already trails its smoke
@@ -156,8 +168,10 @@ function makeRoom(ctx: ParticleCtx, puffs: Puff[], rgb: string): void {
       if (far > offFar) { offFar = far; offAt = i; }
     } else if (puff.ai && far > aiFar) { aiFar = far; aiAt = i; }
   }
-  const drop = offAt >= 0 ? offAt : aiAt;
-  if (drop >= 0) puffs.splice(drop, 1);
+  // (?smokefade2: one that is on the screen fades out, the faintest, instead of going at once)
+  if (offAt >= 0) { puffs.splice(offAt, 1); return; }
+  if (SMOKE_FADE2 && fadeFaintest(puffs)) return;
+  if (aiAt >= 0) puffs.splice(aiAt, 1);
   else dropOldest(puffs, rgb);
 }
 
