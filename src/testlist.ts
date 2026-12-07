@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'watersplash',
+    added: '2026-12-08',
+    name: 'Splashes from wheels in puddles, fords and oil',
+    where: 'Test link + &watersplash=1 (+ &safari=1 for the two big splashes): any puddle',
+    try: 'Drive through a puddle fast: ripple rings round each wheel in the water, droplets '
+      + 'flung sideways, a white V behind the nose. Under about 20 km/h only the V. Put one '
+      + 'wheel in a puddle: only that wheel throws. Oil is dark; a puddle takes the ground colour.',
+    wrong: 'Spray from a wheel that is on dry ground, a splash on a frozen puddle, a car that '
+      + 'slows or stutters in a ford, the puddle itself looking different.',
+  },
+  {
     id: 'barelimbs',
     added: '2026-12-08',
     name: 'Bare winter trees with connected branches',

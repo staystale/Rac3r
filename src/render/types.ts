@@ -82,6 +82,8 @@ export interface RenderWheel {
   slip: number;
   front?: boolean;   // on the front axle
   spray?: Spray | null;   // what the ground under this wheel throws (marks.ts)
+  liquid?: string | null;   // 'puddle' or 'oil': standing liquid under it (render/watersplash.ts)
+  under?: string;   // the dry ground under that liquid
 }
 
 // What the particles read of a car.
@@ -186,6 +188,7 @@ export interface Puff {
   vy: number;
   alpha?: number;   // opacity share (1 when absent): tyre smoke
   air?: number;   // how airborne, 0.15..1 (render/airflow.ts)
+  ring?: boolean;   // drawn as a square ring (a ripple: render/watersplash.ts)
   ai?: boolean;   // thrown by an AI car (let go of before yours: render/particles.ts makeRoom)
 }
 

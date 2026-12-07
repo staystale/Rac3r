@@ -105,6 +105,9 @@ export const FIX = {
   // ?barelimbs (owner 12-07: a bare tree's branches did not connect): the leafless winter tree
   // is drawn as a trunk with limbs that fork out from it (render/trees.ts)
   barelimbs: atLoad('barelimbs'),
+  // ?watersplash (owner 12-07): ripples, spray and a bow wave from wheels in standing liquid
+  // (render/watersplash.ts)
+  watersplash: atLoad('watersplash'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
