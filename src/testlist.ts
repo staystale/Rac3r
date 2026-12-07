@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'ouninpohja',
+    added: '2026-12-07',
+    name: 'Ouninpohja (WRC stage 2): Rally Finland gravel with jump crests',
+    where: 'Test link + &ouninpohja=1: TRACK SELECT > RALLY, Ouninpoohja',
+    try: 'Drive the 4 km stage on loose gravel through the forest. Three jump crests: a gentle '
+      + 'one first, then bigger; spectators stand at each and the forest is cleared round the '
+      + 'landings. Try them at your own pace and flat out; the big one by the yellow house.',
+    wrong: 'A crest you cannot see or read, a landing that is a wall or has a tree or rock in '
+      + 'it, a jump that flips the car at a sensible speed, trees on the road, a stage far '
+      + 'under 3 or over 6 minutes.',
+  },
+  {
     id: 'turini',
     added: '2026-12-06',
     name: 'Col de Turini (WRC stage 1): the Monte-Carlo climb, traced from the map',

@@ -1,7 +1,7 @@
 // world/levels/ouninpohja.ts - OUNINPOHJA (?ouninpohja, TODO 3c item 2: the second famous WRC stage,
 // after the Col de Turini): the Rally Finland classic - fast flowing gravel through forest and blind
 // crests that launch the cars. The road is Ouninpohjantie (OSM), traced by tools/ouninpohjatrace.mjs
-// with its real heights (venues/ouninpohja.ts), half scale, ~6.6 km; laid like turini.ts / spikes.ts
+// with its real heights (venues/ouninpohja.ts), half scale, the middle 4.0 km of its 6.6 km (CUT_FROM_M); laid like turini.ts / spikes.ts
 // (a run-up, the start line, the finish, a stop zone, the loop closed by one ghost segment). The
 // jumps are AUTHORED crests added to the rise (ouninpohjadress.ts): symmetric humps on straight
 // stretches, a gentle one first, the landing slope the take-off slope, spectators at each, the clear
@@ -22,19 +22,25 @@ import type { Level, Prop } from '../types.ts';
 
 // m: the road's width (a Finnish gravel road, ASSUMED); the run-up and the stop zone; the margin
 const OUNIN_ROAD_M = 7, OUNIN_RUNUP_M = 60, OUNIN_STOP_M = 100, OUNIN_MARGIN_M = 150;
+// m of the traced road (game m, from its start) the stage runs between, and the traced points' spacing;
 // m the hillside is laid ahead; m no drop where another part of the road comes this near
+const CUT_FROM_M = 1550, CUT_TO_M = 5550, POINT_M = 2;
 const OUNIN_LAY_AHEAD_M = 300, OUNIN_DROP_CLEAR_M = 60;
 /** The stage's name (a parody; the owner's register decides). */
 export const OUNIN_NAME = 'Ouninpoohja';
 /** The stage's length at half scale, m (the menu shows it before the stage is built). */
-export const OUNIN_KM_M = 6560;
+export const OUNIN_KM_M = 4000;
 
 /**
  * Builds OUNINPOHJA (on first use: world/load.ts buildLevel).
  * @returns the level
  */
 export function buildOuninpohja(): Level {
-  const { road, rises } = fitClimbRoad(OUNINPOHJA_ROAD, OUNINPOHJA_RISE);
+  // (the CUT: the famous middle of the road, the full 6.6 km ran 6.7 min under the demo driver)
+  const first = CUT_FROM_M / POINT_M, last = CUT_TO_M / POINT_M;
+  const lift = OUNINPOHJA_RISE[first];
+  const { road, rises } = fitClimbRoad(OUNINPOHJA_ROAD.slice(first, last + 1),
+    OUNINPOHJA_RISE.slice(first, last + 1).map((rise) => rise - lift));
   const count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], OUNIN_STOP_M);
   const runUp = straightOn(road[0], road[1], OUNIN_RUNUP_M).reverse();

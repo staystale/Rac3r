@@ -12,8 +12,8 @@ export interface Jump { at: number; height: number; half: number }
 // the jumps wanted: a gentle one first (it teaches the next), then bigger; the road distance each
 // is looked for near (m), its height and half length (m). The crest's radius is 2 L^2 / (H pi^2)
 const WANTED: Jump[] = [
-  { at: 900, height: 1.1, half: 30 }, { at: 2300, height: 1.8, half: 26 },
-  { at: 3800, height: 2.6, half: 24 }, { at: 5300, height: 3.2, half: 22 }];
+  { at: 640, height: 1.5, half: 28 }, { at: 2110, height: 2.6, half: 24 },
+  { at: 3200, height: 3.2, half: 22 }];
 // m: the road must stay straighter than this for BEFORE_M before a crest and AFTER_M past it
 // m: the span a radius is measured over (shorter reads the smoothing's noise)
 const RADIUS_SPAN_M = 40;
