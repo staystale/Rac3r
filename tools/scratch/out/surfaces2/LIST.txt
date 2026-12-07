@@ -1,0 +1,12 @@
+SURFACES 2 (worker/i-surfaces): mud and sand loops, 6.5 s, crossfaded seam 0.5 s, 22050 Hz mono, real recordings (Freesound previews, default client header).
+mud matched to grass-1-loop (-15.9 dB RMS); sand matched to gravel-1-loop (-22.3 dB RMS); peak under -3 dBFS (soft-limited where peaky).
+
+roadfx-mud-1.wav  <- walking through thick wet mud.wav by walthamstow_walker, CC0 1.0, https://freesound.org/people/walthamstow_walker/sounds/543775/
+roadfx-mud-2.wav  <- walking through thick wet mud 2.wav by walthamstow_walker, CC0 1.0, https://freesound.org/people/walthamstow_walker/sounds/543930/
+roadfx-mud-3.wav  <- Walking in mud by markosbeebe3456, CC0 1.0, https://freesound.org/people/markosbeebe3456/sounds/718121/
+roadfx-mud-4.wav  <- Mud Footsteps by Ultra-Edward, CC0 1.0, https://freesound.org/people/Ultra-Edward/sounds/840086/
+roadfx-sand-1.wav  <- swirling winter wind gusty grains sand.flac by kyles, CC0 1.0, https://freesound.org/people/kyles/sounds/454213/
+roadfx-sand-2.wav  <- hail small stones hit window or sand maybe +wind outside, passing vehicles.flac by kyles, CC0 1.0, https://freesound.org/people/kyles/sounds/452499/
+roadfx-sand-3.wav  <- G56-22-Sandstorm.wav by craigsmith, CC0 1.0, https://freesound.org/people/craigsmith/sounds/438877/
+roadfx-sand-4.wav  <- buckwheat, grains falling (rain) by StarSoundzzz, CC0 1.0, https://freesound.org/people/StarSoundzzz/sounds/877991/
+roadfx-sand-5.wav  <- Sand and Wind Atmo by szegvari, CC0 1.0, https://freesound.org/people/szegvari/sounds/574537/
