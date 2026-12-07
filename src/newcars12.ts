@@ -37,7 +37,7 @@ const TRANSPORTA: RosterRow = {
   gears: [3.78, 2.12, 1.36, 0.97, 0.76], finalDrive: 3.7, dragC: dragOf(0.36, 3.2),
   susF: 1.3, susZ: 0.4,
   // the white van, black bumpers and trim, a silver badge
-  paint: '#f0f0ea', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
+  paint: '#a9b4c0', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
 };
 
 // Citroen Berlingo first generation 1.6 HDi 90 (1996-2008, five-speed manual, FWD;
@@ -84,7 +84,7 @@ const VIVARRO: RosterRow = {
   gears: [3.73, 2.19, 1.4, 1.0, 0.8, 0.67], finalDrive: 3.94, dragC: dragOf(0.37, 3.3),
   susF: 1.3, susZ: 0.4,
   // the white van, black bumpers, the red badge's strip
-  paint: '#f0f0ea', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
+  paint: '#2a3f6a', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
 };
 
 // Ford Transit Connect Mk1 1.8 TDCi 90 (2002-13, five-speed manual, FWD; en.wikipedia.org/wiki/
@@ -107,7 +107,7 @@ const CONNECTT: RosterRow = {
   gears: [3.58, 1.93, 1.28, 0.95, 0.76], finalDrive: 3.74, dragC: dragOf(0.36, 2.6),
   susF: 1.4, susZ: 0.38,
   // the white van, grey bumpers, the blue oval
-  paint: '#f0f0ea', trim: '#5a5f69', glass: '#2a2f38', rim: '#5a5f69',
+  paint: '#d6dade', trim: '#5a5f69', glass: '#2a2f38', rim: '#5a5f69',
 };
 
 // Monster truck, a Grave Digger-class Monster Jam truck (en.wikipedia.org/wiki/Monster_truck):
