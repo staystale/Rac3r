@@ -31,6 +31,13 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
           + ' Survey', licence: 'public domain',
         link: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-'
           + 'shuttle-radar-topography-mission-srtm-1' },
+      { what: 'Col de Turini (the Monte-Carlo stage): the road',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'Col de Turini (the Monte-Carlo stage): the heights of the road',
+        who: 'Produced using Copernicus data and information funded by the European Union'
+          + ' - EU-DEM layers, via Open Topo Data', licence: 'Copernicus data policy',
+        link: 'https://land.copernicus.eu/en/data-policy' },
       { what: 'Spikes Peak (the hill climb): the road',
         who: `© OpenStreetMap contributors`, licence: 'ODbL',
         link: 'https://www.openstreetmap.org/copyright' },

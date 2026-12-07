@@ -73,6 +73,7 @@ import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
 import { buildDakar, dakarLengthM, DAKAR_STAGES } from "../../dakar.ts";
 import { FIX } from "../../core/fixes.ts";
+import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
 // =============================================================================================
 // THE LEVELS. `base` is what you are on where no zone covers you; `zones` are first-hit-wins.
 
@@ -416,4 +417,10 @@ if (FIX.dakar) {
     LEVELS.push({ id: stage.id, name: stage.name, _lap: () => dakarLengthM(stage.seed),
       _build: () => buildDakar(stage) } as Level);
   }
+}
+
+// COL DE TURINI (?turini, turini.ts): the Monte-Carlo night stage, built on first use
+if (FIX.turini) {
+  LEVELS.push({ id: 'turini', name: TURINI_NAME, _lap: () => TURINI_KM_M,
+    _build: buildTurini } as Level);
 }
