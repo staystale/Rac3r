@@ -128,6 +128,11 @@ export const FIX = {
   // the two Stadium Super Trucks (docs/specs/sst.md; src/newcars11.ts), apart from ?sst, the tracks
   sst1: atLoad('sst1'),
   sst2: atLoad('sst2'),
+  // lorry CARGO (docs/specs/cargo.md, owner 12-07; phase A, your own rig): the trailers as data
+  // (a flatbed with pipes, pallets or a container, a box, a fuel and a milk tanker) in the garage's
+  // TRAILER row, their loads' mass and height, their pictures; and, apart, the tankers' spills
+  cargo: atLoad('cargo'),
+  cargospill: atLoad('cargospill'),
   // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
   transporta: atLoad('transporta'),
   berlingoh: atLoad('berlingoh'),
