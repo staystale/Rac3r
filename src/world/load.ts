@@ -1,5 +1,5 @@
 import { BASE_FLOOR, inStandardFloor, setFloor, setRect } from "./bounds.ts";
-import { cutTapeAtSolids, fairTapeOn, tooTightForTape } from './tapefair.ts';
+import { cutTapeAtSolids, tooTightForTape } from './tapefair.ts';
 import { menuCatOf } from './levels/category.ts';
 import { LEVEL, setActiveLevel } from "./state.ts";
 import { SURFACES, SURFACE_TRAP } from "./surfaces.ts";
@@ -202,7 +202,7 @@ function collectTapeRuns(level: Level, subtrack: Subtrack): Point[][] {
   for (const corner of autoKerbs(subtrack,
     { maxR: 70, exitR: 0, minTurn: 18, mergeGap: 10 })) {
     if (level.stage && corner.startDist > level.stage.finish) continue;
-    if (fairTapeOn(level) && tooTightForTape(subtrack, corner.startDist, corner.endDist)) continue;
+    if (tooTightForTape(subtrack, corner.startDist, corner.endDist)) continue;
     const rotIn = onTrack(subtrack, corner.startDist, 0, {}).rot,
       rotOut = onTrack(subtrack, corner.endDist, 0, {}).rot;
     let turn = rotOut - rotIn;
@@ -230,8 +230,7 @@ function tapePass(level: Level): void {
   // road: tape may cross them.
   const roads = (level.lanes || []).filter((lane: Lane) => lane.out == null);
   const posts: Cone[] = [];
-  const solids = fairTapeOn(level)
-    ? [...(level.solids || []), ...solidsFromProps(level.props || [])] : null;
+  const solids = [...(level.solids || []), ...solidsFromProps(level.props || [])];
   // (this level's runs from 0, not on from every level's taped before it)
   tapeId = 0;
   for (const pts of runs) {
@@ -241,7 +240,7 @@ function tapePass(level: Level): void {
         && isOnFloor(level, x, y)) run.push({ x, y, kind: 'tapepost', tape: runId, idx: i });
     });
     // (the fair rule: the tape never runs through or over a solid prop - the run is cut there)
-    posts.push(...(solids ? cutTapeAtSolids(run, solids) : run));
+    posts.push(...cutTapeAtSolids(run, solids));
   }
   level.cones = [...(level.cones || []), ...posts];
 }

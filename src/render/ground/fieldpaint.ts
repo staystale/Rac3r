@@ -15,8 +15,8 @@ import { TEX_PPM } from "../textures.ts";
 // m: a chunk's side; how many chunks are kept
 const FIELD_CHUNK_M = 32, MAX_CHUNKS = 160;
 
-/** One chunk: per material its runs as [x, y, width, height] in world metres, flattened. */
-type Chunk = Map<string, number[]>;
+/** One chunk: per material, per cell row, its runs as [x, width] pairs in world metres. */
+type Chunk = Map<string, number[][]>;
 const CHUNKS = new Map<string, Chunk>();
 let chunksOf: GroundField | null = null;
 
@@ -25,7 +25,7 @@ let chunksOf: GroundField | null = null;
  * @param field the field
  * @param chunkX the chunk's column
  * @param chunkY the chunk's row
- * @returns the runs by material (a chunk of only base ground has none)
+ * @returns the runs by material and row (a chunk of only base ground has none)
  */
 function chunkAt(field: GroundField, chunkX: number, chunkY: number): Chunk {
   if (chunksOf !== field) {
@@ -46,9 +46,9 @@ function chunkAt(field: GroundField, chunkX: number, chunkY: number): Chunk {
         : null;
       if (col > 0 && found === runId && col < cells) continue;
       if (runId) {
-        let runs = paths.get(runId);
-        if (!runs) paths.set(runId, (runs = []));
-        runs.push(west + runFrom * FIELD_CELL_M, y, (col - runFrom) * FIELD_CELL_M, FIELD_CELL_M);
+        let rows = paths.get(runId);
+        if (!rows) paths.set(runId, (rows = Array.from({ length: cells }, () => [])));
+        rows[row].push(west + runFrom * FIELD_CELL_M, (col - runFrom) * FIELD_CELL_M);
       }
       runFrom = col;
       runId = found;
@@ -76,7 +76,7 @@ export function drawGroundField(groundCtx: GroundCtx) {
     chunkX++) {
     for (let chunkY = Math.floor(minY / FIELD_CHUNK_M); chunkY <= Math.floor(maxY / FIELD_CHUNK_M);
       chunkY++) {
-      for (const [material, runs] of chunkAt(field, chunkX, chunkY)) {
+      for (const [material, rows] of chunkAt(field, chunkX, chunkY)) {
         const art = groundCtx.SURFACE_ART[material];
         const tex = art && !view.noPatterns ? surfaceTexture(groundCtx, material, art) : null;
         ctx.save();
@@ -90,10 +90,16 @@ export function drawGroundField(groundCtx: GroundCtx) {
           }
           ctx.imageSmoothingEnabled = false;
         } else ctx.fillStyle = artBase(groundCtx, material, '#8a7a5a');
-        for (let run = 0; run < runs.length; run += 4) {
-          const left = Math.round(runs[run] * ppm), top = Math.round(runs[run + 1] * ppm);
-          ctx.fillRect(left, top, Math.round((runs[run] + runs[run + 2]) * ppm) - left,
-            Math.round((runs[run + 1] + runs[run + 3]) * ppm) - top);
+        const north = chunkY * FIELD_CHUNK_M, rowFrom = Math.max(0, Math.floor((minY - north)
+          / FIELD_CELL_M)), rowTo = Math.min(rows.length - 1, Math.floor((maxY - north) / FIELD_CELL_M));
+        for (let row = rowFrom; row <= rowTo; row++) {
+          const runs = rows[row], top = Math.round((north + row * FIELD_CELL_M) * ppm);
+          const high = Math.round((north + (row + 1) * FIELD_CELL_M) * ppm) - top;
+          for (let run = 0; run < runs.length; run += 2) {
+            if (runs[run] > maxX || runs[run] + runs[run + 1] < minX) continue;
+            const left = Math.round(runs[run] * ppm);
+            ctx.fillRect(left, top, Math.round((runs[run] + runs[run + 1]) * ppm) - left, high);
+          }
         }
         ctx.restore();
       }

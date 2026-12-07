@@ -32,7 +32,7 @@ try {
   });
   console.log(id, JSON.stringify(result));
   const headingErr = Math.abs(Math.atan2(Math.sin(result.after.heading - result.routeHeading), Math.cos(result.after.heading - result.routeHeading)));
-  const ok = result.awayFromCrashM > 10 && result.awayFromCrashM < 80 && result.fromRouteM > 60 && headingErr < 0.5;
+  const ok = Math.abs(result.awayFromCrashM - 2 * result.before.speed) < result.before.speed && result.fromRouteM > 60 && headingErr < 0.5;
   if (!ok) bad++;
   console.log(ok ? 'OK ' : 'BAD', 'back on its own trail', result.awayFromCrashM.toFixed(0), 'm behind the crash, ', result.fromRouteM.toFixed(0), 'm off the route, heading error', headingErr.toFixed(2), 'rad');
   if (errors.length) { bad++; console.log('PAGE ERRORS', errors.slice(0, 3).join(' | ')); }

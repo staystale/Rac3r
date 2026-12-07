@@ -1,0 +1,2 @@
+sardinia HIT {"t":72,"prog":1140,"kmh":53,"solids":["rock@1,-6"],"cones":[]}
+sardinia HIT {"t":102,"prog":1600,"kmh":43,"solids":[],"cones":[]}

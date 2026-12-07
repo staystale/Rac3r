@@ -11,6 +11,8 @@
 import { SURFACES } from './surfaces.ts';
 import type { Surface } from './types.ts';
 
+/** m: the cell the anchors are filed in. */
+const ANCHOR_CELL_M = 64;
 /** noise units: how far an anchor pulls the first layer's value down at its middle. */
 const ANCHOR_PULL = 0.5;
 /** m: the grid the field is cut into (the world's half-metre grid, as the blend squares). */
@@ -84,12 +86,26 @@ function bandOf(layer: FieldLayer, value: number, roll: number): string | null {
  * @returns the field
  */
 export function makeGroundField(spec: FieldSpec): GroundField {
+  // the anchors by 64 m cell (an anchor's reach, 2.4 r, may span cells: it is filed in each)
+  const nearby = new Map<number, FieldAnchor[]>();
+  for (const anchor of spec.anchors || []) {
+    const reach = anchor.r * 2.4;
+    for (let col = Math.floor((anchor.x - reach) / ANCHOR_CELL_M);
+      col <= Math.floor((anchor.x + reach) / ANCHOR_CELL_M); col++) {
+      for (let row = Math.floor((anchor.y - reach) / ANCHOR_CELL_M);
+        row <= Math.floor((anchor.y + reach) / ANCHOR_CELL_M); row++) {
+        const key = col * 100003 + row, list = nearby.get(key);
+        if (list) list.push(anchor); else nearby.set(key, [anchor]);
+      }
+    }
+  }
   const materialAt = (x: number, y: number): string | null => {
     const cellX = Math.floor(x / FIELD_CELL_M), cellY = Math.floor(y / FIELD_CELL_M);
     const midX = (cellX + 0.5) * FIELD_CELL_M, midY = (cellY + 0.5) * FIELD_CELL_M;
     const roll = hash3(cellX, cellY, spec.seed);
     let pull = 0;
-    for (const anchor of spec.anchors || []) {
+    for (const anchor of nearby.get(Math.floor(midX / ANCHOR_CELL_M) * 100003
+      + Math.floor(midY / ANCHOR_CELL_M)) || []) {
       const gap = Math.abs(midX - anchor.x) + Math.abs(midY - anchor.y);
       if (gap > anchor.r * 2.4) continue;
       const wobble = valueNoise(midX / (anchor.r * 0.45), midY / (anchor.r * 0.45), spec.seed + 5);

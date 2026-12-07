@@ -11,10 +11,12 @@ try {
     const raf = window.requestAnimationFrame.bind(window); window.__work = [];
     window.requestAnimationFrame = (cb) => raf((t) => { const t0 = performance.now(); try { cb(t); } finally { window.__work.push(performance.now() - t0); } });
   });
-  await page.goto(`${srv.url}/?touch=1&guide=0&menu=0&dakar=1&noaudio=1&level=${id}&car=rally-4x4&ai=4`);
-  await page.waitForTimeout(1500);
+  await page.goto(`${srv.url}/?touch=1&guide=0&menu=0&dakar=1&noaudio=1&level=${id}&car=rally-4x4&ai=0`);
+  await page.waitForFunction(() => window.__game && window.__game.level, null, { timeout: 30000 });
+  await page.waitForTimeout(500);
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
   await page.waitForTimeout(4000);
+  if (process.env.OFF === 'field') await page.evaluate(() => { window.__game.level.groundField = undefined; });
   const spots = await page.evaluate(() => {
     const lv = window.__game.level, pts = lv.subtrack.pts, n = lv.stage.finish;
     const at = (f) => { const p = pts.find((q) => q.dist >= n * f); return { x: p.x, y: p.y, h: p.heading }; };

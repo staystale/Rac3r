@@ -95,7 +95,7 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
   };
   const spawn = onTrack(sub, sub.totalDist - 6, 0, {});
   const hill = hillClimbOf(hillRoadOf(sub, stopEnd), riseAlong(courseDists, stopEnd, rises),
-    SHELSLEY_LAY_AHEAD_M, FIX.stoneclear);
+    SHELSLEY_LAY_AHEAD_M);
   const rise = riseAlong(courseDists, stopEnd, rises);
   const trees = [...shelsleyTrees(sub, stopEnd), ...shelsleyWoodsOut(sub, ghostIdx, bounds)];
   const { bales, crowds } = shelsleyEdges(sub, finish, climb.crowds);

@@ -24,10 +24,9 @@ export const HILL_NAME = 'SPIKES PEAK';
 // hillside past its edge
 const CELL_M = 4, BLEND_M = 100, PART_M = 60, EASE_M = 8;
 // the far ground's weight in a cell (tiny: only where no part reaches)
-const FAR_WEIGHT = 1e-7;
-// the FAIR far ground's weight in a cell: a cell leans on it more and more over the last half of
+// the far ground's weight in a cell: a cell leans on it more and more over the last half of
 // BLEND_M (to all of it at BLEND_M), so the hillside meets the far ground with no step
-const FAIR_FAR_WEIGHT = 0.003;
+const FAR_WEIGHT = 0.003;
 // m: the drop's depth, the verge before it, the width it falls over; the bends that have one
 // (their radius under this, m)
 const DROP_M = 25, DROP_VERGE_M = 1.5, DROP_FALL_M = 3, DROP_R_M = 150;
@@ -38,24 +37,22 @@ const DROP_APART_M = 150, DROP_CLEAR_M = 120, DROP_EASE_M = 40, DROP_BACK_M = 12
 /** A grid cell: per part of the road its nearest point's distance and rise; its blended height. */
 interface Cell { parts: number[]; dists: number[]; rises: number[]; height: number | null }
 
-/** One road's hillside: its cells, its far rows, the road distance laid up to, the road's rise
+/** One road's hillside: its cells, its far grid, the road distance laid up to, the road's rise
  * (m at a road distance) and the road it was laid for. */
-interface Hillside { cells: Map<number, Cell>; rows: Map<number, { sum: number; count: number }>;
+interface Hillside { cells: Map<number, Cell>;
   laidS: number; riseAt: (dist: number) => number; road: object | null;
   // the furthest road distance asked about, and how far past it the road is laid (a whole set
   // road laid at once is seconds of work: it is laid as it is driven)
   askedS: number; aheadM: number;
   // the index of the first road point not yet laid
   cursor?: number;
-  // the FAIR far ground: the road's mean rise on a coarse grid (FAR_CELL_M cells), or null
-  coarse: Map<number, { sum: number; count: number }> | null }
+  // the far ground: the road's mean rise on a coarse grid (FAR_CELL_M cells)
+  coarse: Map<number, { sum: number; count: number }> }
 
-// m: a far row's depth up the screen (FAR GROUND: past the hillside, the road's average rise
-// along each row - the hill rising as the road climbs up the screen)
-const FAR_ROW_M = 20;
-// m: a coarse far-ground cell's side (the FAIR far ground: the road's mean rise in the cells round
+// m: a coarse far-ground cell's side (the far ground: the road's mean rise in the cells round
 // a point, so far from every part of the road the ground keeps the height of the nearest road, not
-// the mean of whatever lies on its world-y row - a cliff of tens of m beside a zigzag road), and
+// the mean of whatever lies on its world-y row, as it once was: a cliff of tens of m beside a
+// zigzag road), and
 // how many rings of cells are searched for the nearest laid one
 const FAR_CELL_M = 100, FAR_RINGS = 40;
 
@@ -125,42 +122,15 @@ function hillsideAt(side: Hillside, x: number, y: number): number {
   const gridX = x / CELL_M, gridY = y / CELL_M, cellX = Math.floor(gridX),
     cellY = Math.floor(gridY), fracX = gridX - cellX, fracY = gridY - cellY;
   const corner = (offX: number, offY: number) => side.cells.get(keyOf(cellX + offX, cellY + offY));
-  const coarse = side.coarse, row = farAt.bind(null, side);
-  // (the fair far ground is read at the cell's own place, since the cell's height is kept)
+  const coarse = side.coarse;
+  // (the far ground is read at the cell's own place, since the cell's height is kept)
   const heightAt = (offX: number, offY: number) => {
     const cell = corner(offX, offY);
-    const far = coarse ? farFair(coarse, (cellX + offX) * CELL_M, (cellY + offY) * CELL_M)
-      : row(y);
-    return cell ? cellHeight(cell, far, coarse ? FAIR_FAR_WEIGHT : FAR_WEIGHT) : far;
+    const far = farFair(coarse, (cellX + offX) * CELL_M, (cellY + offY) * CELL_M);
+    return cell ? cellHeight(cell, far) : far;
   };
   return (heightAt(0, 0) * (1 - fracX) + heightAt(1, 0) * fracX) * (1 - fracY)
     + (heightAt(0, 1) * (1 - fracX) + heightAt(1, 1) * fracX) * fracY;
-}
-
-/**
- * The far ground at a world y: the road's average rise on that row up the screen, between rows
- * linear, past the laid ones the nearest.
- * @param side the hillside
- * @param y world y, m
- * @returns m
- */
-function farAt(side: Hillside, y: number): number {
-  const rowF = y / FAR_ROW_M, row = Math.floor(rowF), frac = rowF - row;
-  const mean = (key: number): number | null => {
-    const known = side.rows.get(key);
-    return known ? known.sum / known.count : null;
-  };
-  const low = mean(row), high = mean(row + 1);
-  if (low !== null && high !== null) return low + (high - low) * frac;
-  if (low !== null || high !== null) return (low ?? high)!;
-  // (off the laid rows: the nearest laid row's)
-  let best = 0, bestGap = Infinity;
-  for (const [key, known] of side.rows) {
-    if (Math.abs(key - rowF) >= bestGap) continue;
-    bestGap = Math.abs(key - rowF);
-    best = known.sum / known.count;
-  }
-  return best;
 }
 
 /** The road distance the hillside is laid up to: all, or its lay-ahead past the furthest asked. */
@@ -250,12 +220,7 @@ function layNewRoad(level: HillRoad, side: Hillside) {
   for (let i = first; i < last; i++) {
     const rise = side.riseAt(pts[i].s);
     layPoint(side, pts[i], rise);
-    const row = Math.round(pts[i].y / FAR_ROW_M), known = side.rows.get(row);
-    if (known) {
-      known.sum += rise;
-      known.count++;
-    } else side.rows.set(row, { sum: rise, count: 1 });
-    if (side.coarse) addCoarse(side.coarse, pts[i].x, pts[i].y, rise);
+    addCoarse(side.coarse, pts[i].x, pts[i].y, rise);
   }
   if (last > first) side.laidS = Math.max(side.laidS, pts[last - 1].s);
 }
@@ -267,18 +232,17 @@ function layNewRoad(level: HillRoad, side: Hillside) {
  * @param riseAt the road's rise at a road distance, m (the track's own profile)
  * @param aheadM how far past the furthest road distance asked about the road is laid, m (the
  * endless road: all of it, as it grows)
- * @param fair the FAIR far ground (?stoneclear; always on the new WRC stages)
  * @returns the climb
  */
 export function hillClimbOf(level: HillRoad, riseAt: (dist: number) => number,
-  aheadM = Infinity, fair = false) {
-  const side: Hillside = { cells: new Map(), rows: new Map(), laidS: -Infinity, riseAt,
-    road: null, askedS: -Infinity, aheadM, coarse: fair ? new Map() : null };
+  aheadM = Infinity) {
+  const side: Hillside = { cells: new Map(), laidS: -Infinity, riseAt,
+    road: null, askedS: -Infinity, aheadM, coarse: new Map() };
   return (dist: number, x: number, y: number, outM: number): number => {
     // (a new road - a reset, another seed: laid afresh)
-    if (side.road !== level._hw) Object.assign(side, { cells: new Map(), rows: new Map(),
+    if (side.road !== level._hw) Object.assign(side, { cells: new Map(),
       laidS: -Infinity, road: level._hw, askedS: -Infinity, cursor: undefined,
-      coarse: fair ? new Map() : null });
+      coarse: new Map() });
     if (dist > side.askedS) side.askedS = dist;
     const pts = level._hw.pts;
     if (pts.length && pts[pts.length - 1].s > side.laidS && side.laidS < layLimit(side))
