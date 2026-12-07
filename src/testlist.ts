@@ -20,7 +20,7 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Drive off the route across the desert: the ground changes in soft ragged patches (pale '
       + 'sand slows you, grey gravel and pale salt grip differently, rock is firm) with no hard '
       + 'shapes or straight edges.',
-    wrong: 'A straight or hard-edged patch, a pattern seam or grid across the ground, a patch whose '
+    wrong: 'A straight or hard-edged patch, a seam or grid across the ground, a patch whose '
       + 'look does not match its grip, sand where a dune field should be and is not.',
   },
   {

@@ -25,6 +25,9 @@ export const HILL_NAME = 'SPIKES PEAK';
 const CELL_M = 4, BLEND_M = 100, PART_M = 60, EASE_M = 8;
 // the far ground's weight in a cell (tiny: only where no part reaches)
 const FAR_WEIGHT = 1e-7;
+// the FAIR far ground's weight in a cell: a cell leans on it more and more over the last half of
+// BLEND_M (to all of it at BLEND_M), so the hillside meets the far ground with no step
+const FAIR_FAR_WEIGHT = 0.003;
 // m: the drop's depth, the verge before it, the width it falls over; the bends that have one
 // (their radius under this, m)
 const DROP_M = 25, DROP_VERGE_M = 1.5, DROP_FALL_M = 3, DROP_R_M = 150;
@@ -98,10 +101,10 @@ function layPoint(side: Hillside, point: { x: number; y: number; s: number }, ri
  * @param far the far ground there, m
  * @returns m
  */
-function cellHeight(cell: Cell, far: number): number {
+function cellHeight(cell: Cell, far: number, farWeight = FAR_WEIGHT): number {
   if (cell.height !== null) return cell.height;
   // (each part's weight falls to none at BLEND_M, where the far ground takes over: no step)
-  let sum = FAR_WEIGHT * far, weights = FAR_WEIGHT;
+  let sum = farWeight * far, weights = farWeight;
   for (let i = 0; i < cell.parts.length; i++) {
     const weight = Math.max(0, 1 / Math.max(1, cell.dists[i]) - 1 / BLEND_M);
     sum += weight * cell.rises[i];
@@ -122,10 +125,16 @@ function hillsideAt(side: Hillside, x: number, y: number): number {
   const gridX = x / CELL_M, gridY = y / CELL_M, cellX = Math.floor(gridX),
     cellY = Math.floor(gridY), fracX = gridX - cellX, fracY = gridY - cellY;
   const corner = (offX: number, offY: number) => side.cells.get(keyOf(cellX + offX, cellY + offY));
-  const far = side.coarse ? farFair(side.coarse, x, y) : farAt(side, y);
-  const heightOf = (cell: Cell | undefined) => (cell ? cellHeight(cell, far) : far);
-  return (heightOf(corner(0, 0)) * (1 - fracX) + heightOf(corner(1, 0)) * fracX) * (1 - fracY)
-    + (heightOf(corner(0, 1)) * (1 - fracX) + heightOf(corner(1, 1)) * fracX) * fracY;
+  const coarse = side.coarse, row = farAt.bind(null, side);
+  // (the fair far ground is read at the cell's own place, since the cell's height is kept)
+  const heightAt = (offX: number, offY: number) => {
+    const cell = corner(offX, offY);
+    const far = coarse ? farFair(coarse, (cellX + offX) * CELL_M, (cellY + offY) * CELL_M)
+      : row(y);
+    return cell ? cellHeight(cell, far, coarse ? FAIR_FAR_WEIGHT : FAR_WEIGHT) : far;
+  };
+  return (heightAt(0, 0) * (1 - fracX) + heightAt(1, 0) * fracX) * (1 - fracY)
+    + (heightAt(0, 1) * (1 - fracX) + heightAt(1, 1) * fracX) * fracY;
 }
 
 /**
