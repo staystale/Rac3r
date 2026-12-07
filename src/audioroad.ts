@@ -13,6 +13,8 @@
 //    kerb one per stripe passed, alternating front and rear.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
+import { makeVaried, stepVaried, variedVoiceCount, SURFACE_VOICES } from './audiosurfacevar.ts';
+import type { VariedLoop } from './audiosurfacevar.ts';
 import { KERB_TOOTH_M as KERB_STRIPE_M } from './world/bounds.ts';
 
 /** What the road voices read of the car. */
@@ -109,6 +111,45 @@ interface RoadBank {
 const KINDS = ['lateral', 'brake', 'slide', 'spin'] as const;
 /** One looping voice. */
 interface LoopVoice { source: AudioBufferSourceNode; gain: GainNode }
+/** A surface's loop: one looping voice, or with ?surfacevar=1 the varied loop of several. */
+type SurfaceLoop = LoopVoice | VariedLoop;
+
+/**
+ * Whether the link asks for the surface variation engine.
+ * @returns true for ?surfacevar=1
+ */
+function isSurfaceVarWanted(): boolean {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  return new URLSearchParams((where && where.search) || '').get('surfacevar') === '1';
+}
+const SURFACE_VAR = isSurfaceVarWanted();
+
+/**
+ * Sets a surface loop's level (and pitch, when it follows speed).
+ * @param loop the loop
+ * @param level its level
+ * @param rate the playback rate (1 for a loop that does not follow speed)
+ * @param now audio clock time
+ */
+function driveLoop(loop: SurfaceLoop, level: number, rate: number, now: number): void {
+  if ('voices' in loop) {
+    stepVaried(loop, level, rate, now, GLIDE_S, randomUnit);
+    return;
+  }
+  loop.gain.gain.setTargetAtTime(level, now, GLIDE_S);
+  if (rate !== 1) loop.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
+}
+
+/**
+ * How many surface voices play now (the cost: tools read it).
+ * @returns the count over the varied loops, 0 without ?surfacevar=1
+ */
+export function surfaceVoiceCount(): number {
+  if (!road) return 0;
+  const loops = [road.gravel, road.grass, ...road.snow, ...road.ice];
+  return loops.reduce((sum, loop) =>
+    sum + (loop && 'voices' in loop ? variedVoiceCount(loop) : 0), 0);
+}
 /** What the tools read: the levels last set, and the counts. */
 export interface RoadDebug {
   squeal: number[]; level: number; gravel: number; grass: number; thumps: number;
@@ -117,8 +158,8 @@ export interface RoadDebug {
 }
 /** The session: the voices, once loaded. */
 interface Road {
-  bank: RoadBank; squeal: LoopVoice[]; gravel: LoopVoice | null; grass: LoopVoice | null;
-  roll: LoopVoice; snow: LoopVoice[]; ice: LoopVoice[];
+  bank: RoadBank; squeal: LoopVoice[]; gravel: SurfaceLoop | null; grass: SurfaceLoop | null;
+  roll: LoopVoice; snow: SurfaceLoop[]; ice: SurfaceLoop[];
   out: AudioNode;
   ctx: AudioContext; lastNow: number; wasF: boolean; wasR: boolean; lastF: number; lastR: number;
   kerbMetres: number; kerbFront: boolean; debug: RoadDebug;
@@ -354,11 +395,9 @@ function stepLoops(voices: Road, car: RoadCar, surfId: string, speed: number, no
   voices.debug.grass = grass;
   // (its file is in a little after the squeals and the roll: silent until then)
   if (!voices.gravel || !voices.grass) return;
-  voices.gravel.gain.gain.setTargetAtTime(gravel, now, GLIDE_S);
-  voices.grass.gain.gain.setTargetAtTime(grass, now, GLIDE_S);
   const rate = 0.85 + Math.min(0.35, speed * 0.012);
-  voices.gravel.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
-  voices.grass.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
+  driveLoop(voices.gravel, gravel, rate, now);
+  driveLoop(voices.grass, grass, rate, now);
 }
 
 // SNOW: three crunch loops (slow, medium, fast footsteps) crossfaded by speed - each at its own
@@ -416,10 +455,8 @@ function stepSnowIce(voices: Road, car: RoadCar, kind: SurfaceSound, speed: numb
   voices.debug.snow = snow;
   voices.debug.snowWeights = snowShare;
   voices.debug.ice = ice;
-  voices.snow.forEach((voice, i) =>
-    voice.gain.gain.setTargetAtTime(snow * snowShare[i], now, GLIDE_S));
-  voices.ice.forEach((voice, i) =>
-    voice.gain.gain.setTargetAtTime(ice * iceShare[i], now, GLIDE_S));
+  voices.snow.forEach((voice, i) => driveLoop(voice, snow * snowShare[i], 1, now));
+  voices.ice.forEach((voice, i) => driveLoop(voice, ice * iceShare[i], 1, now));
 }
 
 // THE ROAD'S ROLL on hard ground: the old hiss's speed ramp (0.003 a m/s) a little steeper and
@@ -552,15 +589,19 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
  */
 function growVoices(voices: Road): void {
   const { bank, ctx, out } = voices;
+  // (with ?surfacevar=1 each surface's loop is a varied loop, its recordings in a list that grows
+  // as more are sourced; a speed band of snow or ice has two voices, gravel and grass three)
+  const make = (buffer: AudioBuffer, cap: number): SurfaceLoop => SURFACE_VAR
+    ? makeVaried(ctx, out, [buffer], cap) : startLoop(ctx, out, buffer);
   if (!voices.gravel && bank.gravel && bank.grass) {
-    voices.gravel = startLoop(ctx, out, bank.gravel);
-    voices.grass = startLoop(ctx, out, bank.grass);
+    voices.gravel = make(bank.gravel, SURFACE_VOICES);
+    voices.grass = make(bank.grass, SURFACE_VOICES);
   }
   if (!voices.snow.length && bank.snow.length) {
-    voices.snow = bank.snow.map((buffer) => startLoop(ctx, out, buffer));
+    voices.snow = bank.snow.map((buffer) => make(buffer, 2));
   }
   if (!voices.ice.length && bank.ice.length) {
-    voices.ice = bank.ice.map((buffer) => startLoop(ctx, out, buffer));
+    voices.ice = bank.ice.map((buffer) => make(buffer, 2));
   }
 }
 
