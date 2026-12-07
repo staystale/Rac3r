@@ -86,7 +86,7 @@ const CLIMATE_ROWS: Partial<Record<Climate, Row[]>> = {
   warm: [row(0.55, 0.27, 0.08, 0, 0.10, 0, [6, 16]), row(0.55, 0.20, 0.05, 0, 0.20, 0, [12, 22]),
     row(0.50, 0.05, 0.02, 0, 0.30, 0.13, [22, 32]), row(0.52, 0.22, 0.08, 0, 0.18, 0, [12, 24])],
   alpine: [row(0.28, 0.08, 0.04, 0.60, 0, 0, [-10, 2]), row(0.40, 0.22, 0.08, 0.30, 0, 0, [-3, 9]),
-    row(0.76, 0.16, 0.06, 0.02, 0, 0, [5, 18]), row(0.42, 0.20, 0.08, 0.30, 0, 0, [-2, 9])],
+    row(0.77, 0.16, 0.06, 0.01, 0, 0, [5, 18]), row(0.42, 0.20, 0.08, 0.30, 0, 0, [-2, 9])],
 };
 // where the low winter sun cools the track: the places with a real winter
 const hasWinter = (climate: Climate) =>
@@ -145,7 +145,9 @@ function seasonOdds(season: number, isSnowy: boolean, climate: Climate = levelCl
   const chance = rows ? rows[season].chance : (south ?? SEASONS[local]).chance;
   const airC = rows ? rows[season].airC : (south ? south.airC : airRange(local));
   if (!isSnowy) return { chance, airC };
-  const biased = { ...chance, snow: chance.snow * SNOWY_SNOW_K };
+  // (an alpine summer's rare snow stays rare: the stage's theme does not multiply it)
+  const snowK = climate === 'alpine' && local === 2 ? 1 : SNOWY_SNOW_K;
+  const biased = { ...chance, snow: chance.snow * snowK };
   const total = Object.values(biased).reduce((sum, share) => sum + share, 0);
   for (const kind of Object.keys(biased) as WeatherKind[]) biased[kind] /= total;
   const coldAirC: [number, number] = [airC[0] + SNOWY_AIR_C, airC[1] + SNOWY_AIR_C];
