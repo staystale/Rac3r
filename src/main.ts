@@ -305,6 +305,8 @@ if (shared.MENU) {
   // the sounds of the race behind the menu start coming in now, before any tap (audioprefetch.ts)
   if (shared.audio.state !== 'disabled') {
     void prefetchMenuSounds(game.car, game.ai.map((entry) => entry.car));
+    // (the context is made now, suspended, with the page's loading: the first tap only resumes it)
+    shared.audio.prepare();
   }
   // the phone report's load time: ms from the page opening to the menu shown (ui/report.ts)
   shared.loadMs = Math.round(performance.now());

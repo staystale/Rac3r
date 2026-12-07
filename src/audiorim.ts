@@ -8,6 +8,7 @@
 // in full, gravel, grass, mud and snow play dull (low-passed, about 0.45 of the level), ice
 // nothing. A voice's level follows speed with a quick fade in and out, so a loop never clicks.
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { onAudioReset } from './audioreset.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { slipDemandOf, soundSurfaceId, surfaceSound } from './audioroad.ts';
 import type { RoadCar } from './audioroad.ts';
@@ -191,3 +192,5 @@ export function updateRimSounds(ctx: AudioContext, out: AudioNode, car: RimCar,
 export function rimDebug(): Record<string, number> | null {
   return voices ? voices.levels() : null;
 }
+
+onAudioReset(() => { bank = null; voices = null; voicesCtx = null; });

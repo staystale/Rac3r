@@ -12,6 +12,7 @@
 //    100 mph), rising smoothly to WIND_GAIN by WIND_FULL_MS (250 km/h), its pitch up a little with
 //    speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { onAudioReset } from './audioreset.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { CROWD_DB, CROWD_NEAR_M, gainAt } from './audiodistance.ts';
 
@@ -164,3 +165,5 @@ export function updateCrowdWind(ctx: BaseAudioContext, carOut: AudioNode, worldO
  * @returns the levels last set
  */
 export function crowdWindDebug(): CrowdWindDebug { return debug; }
+
+onAudioReset(() => { voices = null; bank = null; loadState = 'idle'; });

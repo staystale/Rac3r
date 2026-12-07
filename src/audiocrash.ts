@@ -7,6 +7,7 @@
 // hard thing (game/crashsounds.ts decides) has a looping scrape voice, faded in over 50 ms and out
 // over 150 ms, its level and pitch by the sliding speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { onAudioReset } from './audioreset.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
@@ -469,3 +470,12 @@ export function scatterBits(ctx: BaseAudioContext, out: AudioNode, level: number
     source.start(when, start, length);
   }
 }
+
+onAudioReset(() => {
+  VOICES.length = 0;
+  SCRAPE_VOICES.clear();
+  for (const key of Object.keys(BANK)) delete BANK[key];
+  for (const key of Object.keys(BITS_BANK)) delete BITS_BANK[key];
+  for (const key of Object.keys(LAYER_BANK)) delete LAYER_BANK[key];
+  bankState = 'idle';
+});
