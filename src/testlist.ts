@@ -16,9 +16,9 @@ export const TEST_LIST: TestEntry[] = [
     id: 'looserocks',
     added: '2026-12-08',
     name: 'The little rocks move: every small scenery rock is a loose stone',
-    where: 'Test link + &looserocks=1: any level with rocks (Sardinia, Ouninpohja, Dakar, the rally stages)',
-    try: 'Drive into the small rocks beside the road: they shove away (the bigger ones barely) like '
-      + 'the stones on Spikes Peak; the big boulders (over 1.2 m) stay solid.',
+    where: 'Test link + &looserocks=1: any level with rocks (Sardinia, Ouninpohja, Dakar, stages)',
+    try: 'Drive into the small rocks beside the road: they shove away (the bigger ones barely), '
+      + 'like the stones on Spikes Peak; the big boulders (over 1.2 m) stay solid.',
     wrong: 'A small rock that stops the car dead, a stone that floats, jumps or flies off, a big '
       + 'boulder that moves, frame drops on a rocky stage.',
   },
