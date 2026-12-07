@@ -89,17 +89,18 @@ function paintMondayoest(spr: SpriteCtx): void {
  * @param spr the painting context
  */
 function paintRs4(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, paint, outline, block } = spr;
+  const { lengthPx: len, widthPx: wid, mid, paint, outline, block, along } = spr;
   planBody(spr, (x) => {
     const share = x / (len - 1);
     const arch = Math.max(inside(share, 0.06, 0.3, 0.03), inside(share, 0.68, 0.94, 0.03));
-    return mid * (0.9 + 0.1 * arch) * (share < 0.02 ? 0.92 : 1);
+    return mid * (0.82 + 0.18 * arch) * (share < 0.02 ? 0.92 : 1);
   });
   hatchCabin(spr, { rear: 0.03, roofFrom: 0.1, roofTo: 0.6, screenTo: 0.72, half: 0.66 },
     spr.roofShade);
   roofRails(spr, 0.12, 0.58, 4);
   block(len - 3, mid - 7, 3, 15, MESH);
   block(len - 3, mid - 7, 3, 1, CHR);
+  for (const y of [2, wid - 3]) block(along(0.3), y, along(0.36), 1, INK);
   for (const y of [1, wid - 5]) block(len - 7, y, 6, 4, HEAD);
   block(0, 2, 2, wid - 4, outline);
   block(1, 3, 1, wid - 6, paint);
@@ -220,7 +221,7 @@ function paintChallenga(spr: SpriteCtx): void {
   hatchCabin(spr, { rear: 0.1, roofFrom: 0.2, roofTo: 0.44, screenTo: 0.58, half: 0.62 },
     spr.roofShade);
   for (const y of [mid - 6, mid + 5]) block(along(0.6), y, along(0.38), 2, INK);
-  block(along(0.74), mid - 3, along(0.1), 7, INK);
+  block(along(0.78), mid - 1, along(0.06), 3, INK);
   for (const y of [mid - 8, mid - 3, mid + 2, mid + 7]) block(len - 4, y, 3, 3, HEAD);
   block(len - 1, 3, 1, wid - 6, CHR);
   block(0, 2, 2, wid - 4, TAIL);
@@ -234,7 +235,7 @@ function paintChallenga(spr: SpriteCtx): void {
  * @param spr the painting context
  */
 function paintEks5(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  const { lengthPx: len, widthPx: wid, mid, block } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.06, 0.1));
   hatchCabin(spr, { rear: 0.03, roofFrom: 0.1, roofTo: 0.62, screenTo: 0.74, half: 0.8 },
     spr.roofShade);
@@ -250,7 +251,7 @@ function paintEks5(spr: SpriteCtx): void {
   block(len - 1, 3, 1, wid - 6, INK);
   block(0, 3, 1, wid - 6, INK);
   for (const y of [0, wid - 3]) block(0, y, 2, 3, TAIL);
-  block(along(0.14), mid - 3, along(0.1), 7, GLASS);
+  block(0, mid - 5, 1, 11, GLASS);
 }
 
 /** Batch 11's bodies by id (render/carlooks.ts LOOKS takes them). */

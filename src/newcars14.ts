@@ -87,7 +87,7 @@ const MONDAYOEST: RosterRow = {
   gears: [3.58, 2.05, 1.39, 1.03, 0.81], finalDrive: 3.57,
   dragC: dragOf(0.31, 2.2),
   susF: 1.4, susZ: 0.36,
-  paint: '#2a3a6a', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+  paint: '#7a2a2a', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 // Audi RS 4 Avant B5 (2000-01, six-speed manual, quattro; en.wikipedia.org/wiki/Audi_RS_4): the 2.7
 // V6 biturbo along the nose, 280 kW (380 PS; the page prints 7,000 rpm for the peak, taken from the
