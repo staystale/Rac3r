@@ -1,9 +1,6 @@
 level table: K-weighted loudness over the active part, dB against engine i4 cruise (0 dB = -18.4 dB)
 name                                      rel dB  moment peak dBFS  start/stop click ratio
 engine i4 cruise                             0.0     0.0     -11.3  0.78 / 0.86
-sfx money money                             -8.0    -6.2     -13.3
-sfx menu-tap menu-tap                       -6.0    -9.0     -12.0
-sfx menu-back menu-back                     -6.0    -9.0     -12.2
-sfx menu-toggle menu-toggle                 -6.0    -9.0     -15.1
-sfx menu-confirm menu-confirm               -6.0    -6.0     -14.8
-sfx menu-reset menu-reset                   -6.0   -12.0     -17.5
+engine six full                              7.1     7.1      -6.0  0.73 / 0.90
+road squeal ABS bursts (12 pulses/s)       -10.2    -7.3     -11.7  0.14 / 0.26
+tyre knock (loose tyre)                    -11.1   -12.4     -16.2

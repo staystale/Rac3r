@@ -3,58 +3,38 @@
   "name": "engine i4 cruise",
   "group": "engine",
   "isLoop": true,
-  "loudDb": -18.371944304430986,
-  "momentDb": -18.32322293198913,
+  "loudDb": -18.371944301575564,
+  "momentDb": -18.32322293057518,
   "peakDb": -11.252587205823001,
-  "onClick": 0.7819753045523432,
-  "offClick": 0.8573798560674446
+  "onClick": 0.7819754213113851,
+  "offClick": 0.8573802110873662
  },
  {
-  "name": "sfx money money",
-  "group": "sfx menu",
-  "isLoop": false,
-  "loudDb": -26.394576476688208,
-  "momentDb": -24.539299992054687,
-  "peakDb": -13.316097493051105
+  "name": "engine six full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -11.299502349531993,
+  "momentDb": -11.291691955330787,
+  "peakDb": -5.983677099002087,
+  "onClick": 0.7312856876895818,
+  "offClick": 0.8952257475175813
  },
  {
-  "name": "sfx menu-tap menu-tap",
-  "group": "sfx menu",
-  "isLoop": false,
-  "loudDb": -24.35397130943541,
-  "momentDb": -27.36427126607522,
-  "peakDb": -11.95818902745581
+  "name": "road squeal ABS bursts (12 pulses/s)",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -28.544442968996727,
+  "momentDb": -25.63174926381243,
+  "peakDb": -11.720248966859412,
+  "onClick": 0.14004375276567246,
+  "offClick": 0.256480372715215
  },
  {
-  "name": "sfx menu-back menu-back",
-  "group": "sfx menu",
+  "name": "tyre knock (loose tyre)",
+  "group": "tyre",
   "isLoop": false,
-  "loudDb": -24.363027342372327,
-  "momentDb": -27.373327299012136,
-  "peakDb": -12.173921671499562
- },
- {
-  "name": "sfx menu-toggle menu-toggle",
-  "group": "sfx menu",
-  "isLoop": false,
-  "loudDb": -24.363399651890198,
-  "momentDb": -27.373699608526657,
-  "peakDb": -15.092870482777663
- },
- {
-  "name": "sfx menu-confirm menu-confirm",
-  "group": "sfx menu",
-  "isLoop": false,
-  "loudDb": -24.327195669547844,
-  "momentDb": -24.327195669547844,
-  "peakDb": -14.825848090399935
- },
- {
-  "name": "sfx menu-reset menu-reset",
-  "group": "sfx menu",
-  "isLoop": false,
-  "loudDb": -24.34196593905085,
-  "momentDb": -30.36256585232758,
-  "peakDb": -17.542123383689436
+  "loudDb": -29.519953416808352,
+  "momentDb": -30.75218942601436,
+  "peakDb": -16.165341652754293
  }
 ]

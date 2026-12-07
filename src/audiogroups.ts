@@ -193,3 +193,62 @@ export function registerSoundApi(api: SoundApi): void { soundApi = api; }
  * @returns the audio, or null when there is none (?noaudio=1)
  */
 export function getSoundApi(): SoundApi | null { return soundApi; }
+
+// THE MASTER LIMITER (?limiter=1, final sound pass): a DynamicsCompressor between the master gain
+// and the speakers, so the worst moments (a heavy crash on a full-throttle engine in heavy rain)
+// cannot clip. Chrome's compressor adds an automatic make-up gain (its output at 0 dBFS in is
+// brought back toward 0 dBFS), which would lift everything: TRIM_DB takes it off again, so the
+// everyday loudness is as without it (measured: tools/soundmaster.mjs).
+/** The limiter's numbers: dB, dB, ratio, s, s; and the trim after it, dB. */
+export const LIMITER = { thresholdDb: -6, kneeDb: 6, ratio: 12, attackS: 0.003, releaseS: 0.12,
+  trimDb: -2.1 };
+
+/**
+ * Whether the page asked for the limiter (?limiter=1).
+ * @returns true to build it
+ */
+export function isLimiterWanted(): boolean {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  return new URLSearchParams((where && where.search) || '').get('limiter') === '1';
+}
+
+/** The nodes of the mix: master gain, race bus, the groups and the duck gains. */
+export interface MixPath {
+  master: GainNode; raceBus: GainNode; groups: GroupNodes; duck: DuckNodes;
+}
+
+/**
+ * Builds the whole mix path to the speakers (the game's, and the offline renders': one wiring):
+ * the groups into the race bus into the master gain into the limiter (when wanted) into the
+ * destination; the beds through the duck gains.
+ * @param ctx the audio context
+ * @param sets the groups' settings
+ * @param masterLevel the master gain, 0..1
+ * @param raceLevel the race bus gain, 0..1 (the menu race plays quieter)
+ * @param wantLimiter true to put the limiter in
+ * @returns the nodes
+ */
+export function buildMixPath(ctx: BaseAudioContext, sets: GroupSettings, masterLevel: number,
+  raceLevel: number, wantLimiter: boolean): MixPath {
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(masterLevel, ctx.currentTime);
+  let out: AudioNode = ctx.destination;
+  if (wantLimiter) {
+    const trim = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = LIMITER.thresholdDb;
+    comp.knee.value = LIMITER.kneeDb;
+    comp.ratio.value = LIMITER.ratio;
+    comp.attack.value = LIMITER.attackS;
+    comp.release.value = LIMITER.releaseS;
+    trim.gain.value = 10 ** (LIMITER.trimDb / 20);
+    comp.connect(trim);
+    trim.connect(ctx.destination);
+    out = comp;
+  }
+  master.connect(out);
+  const raceBus = ctx.createGain();
+  raceBus.gain.setValueAtTime(raceLevel, ctx.currentTime);
+  raceBus.connect(master);
+  const groups = buildGroups(ctx, master, sets, raceBus);
+  return { master, raceBus, groups, duck: buildDuck(ctx, groups) };
+}
