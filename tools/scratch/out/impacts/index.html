@@ -1,0 +1,269 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC3R sounds to test</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#17141a;color:#eee;margin:14px;max-width:760px}
+h1{font-size:21px;color:#ff7a1a;margin:0 0 6px}
+.intro{color:#bbb;font-size:15px;margin:0 0 14px}
+.card{border:2px solid #3a2a40;border-radius:10px;padding:12px;margin:0 0 16px;background:#1e1a22}
+.code{display:inline-block;background:#ff7a1a;color:#17141a;font-weight:800;border-radius:6px;padding:2px 8px;margin-right:6px}
+.title{font-size:18px;font-weight:700}
+.what{color:#ccc;font-size:14px;margin:6px 0}
+.ask{color:#9cf;font-size:14px;margin:6px 0 10px}
+.opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opt b{min-width:54px;font-size:16px}
+button{font-size:15px;padding:12px 14px;border-radius:8px;border:2px solid #6b3a1f;background:#2a2230;color:#eee}
+button.on{border-color:#ff7a1a;background:#3a2a20}
+#bar{position:sticky;bottom:0;background:#17141a;padding:8px 0}
+#stop{background:#402020;border-color:#a33}#status{color:#9c9;font-size:14px;margin-top:6px}
+</style></head><body>
+<h1>Sounds to test</h1>
+<p class="intro">Each box is one question. Tap a button to hear it. Reply with the box letter and your answer, e.g. <b>"A ok, B pick B2, C louder"</b>.</p>
+<div id="list"></div>
+<div id="bar"><button id="stop">STOP</button><div id="status">tap a sound</div></div>
+<script>
+const CARDS = [
+ {
+  "code": "A",
+  "title": "HEAVY ROCK (solid, does not move)",
+  "what": "A dull stone thud or crack, peak -3 dBFS like the crash layers. Meant to play with the car's own crash.",
+  "ask": "Which ones sound right?",
+  "options": [
+   [
+    "1: stone impact, mid/low crack",
+    [
+     [
+      "impact-rock-heavy-1.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "2: a dropped rock (the first hit)",
+    [
+     [
+      "impact-rock-heavy-2.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "3: a rock hitting dirt, a very dull thud",
+    [
+     [
+      "impact-rock-heavy-3.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "4: a dull low thud (nearly all bass)",
+    [
+     [
+      "impact-rock-heavy-4.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "code": "B",
+  "title": "LIGHT ROCK (loose, knocked away)",
+  "what": "A stone clack and skitter, lighter and brighter, peak -3 dBFS.",
+  "ask": "Which ones sound right?",
+  "options": [
+   [
+    "1: a rock tumbling: clack then rattle",
+    [
+     [
+      "impact-rock-light-1.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "2: a pebble tumble",
+    [
+     [
+      "impact-rock-light-2.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "3: a single short rock hit",
+    [
+     [
+      "impact-rock-light-3.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "4: rocks falling: clacks and a long skitter",
+    [
+     [
+      "impact-rock-light-4.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "code": "C",
+  "title": "BUSH",
+  "what": "A leafy scrunch and swish, longer than the hay-bale poof (1.6 s); about the poof's loudness.",
+  "ask": "Which ones sound right?",
+  "options": [
+   [
+    "1: a rustle with a strong swish",
+    [
+     [
+      "impact-bush-1.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "2: looking through bushes: brushing and crackle",
+    [
+     [
+      "impact-bush-2.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "3: rustling foliage",
+    [
+     [
+      "impact-bush-3.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "4: a rock landing in bush and leaves",
+    [
+     [
+      "impact-bush-4.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "code": "D",
+  "title": "TREE LEAVES (layer with the tree wood knock)",
+  "what": "A leafy rustle and shake, about the poof's loudness, to play with the wood knock.",
+  "ask": "Which ones sound right?",
+  "options": [
+   [
+    "1: a tree shake",
+    [
+     [
+      "impact-treeleaves-1.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "2: shaking a tree with a stick",
+    [
+     [
+      "impact-treeleaves-2.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "3: leaves rustling in a tree",
+    [
+     [
+      "impact-treeleaves-3.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "4: shaking a small tree: a long leafy shake",
+    [
+     [
+      "impact-treeleaves-4.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "code": "E",
+  "title": "For comparison",
+  "what": "The hay-bale poof and a wood crash layer that these sit with.",
+  "ask": "",
+  "options": [
+   [
+    "hay-bale poof-5",
+    [
+     [
+      "ref-poof-5.wav",
+      "Play"
+     ]
+    ]
+   ],
+   [
+    "crash layer wood-2",
+    [
+     [
+      "ref-wood-2.wav",
+      "Play"
+     ]
+    ]
+   ]
+  ]
+ }
+];
+const list = document.getElementById('list'), status = document.getElementById('status');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+for (const card of CARDS) {
+  const box = el('div', 'card');
+  const top = el('div'); top.appendChild(el('span', 'code', card.code)); top.appendChild(el('span', 'title', card.title));
+  box.appendChild(top); box.appendChild(el('div', 'what', card.what)); box.appendChild(el('div', 'ask', card.ask));
+  for (const [name, files] of card.options) {
+    const row = el('div', 'opt');
+    if (card.options.length > 1) row.appendChild(el('b', '', name));
+    for (const [file, label] of files) {
+      const b = el('button', '', label);
+      b.onclick = () => play(file, b, name + ' ' + label); row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+  list.appendChild(box);
+}
+let current = null, lit = null;
+const urls = {};
+if (navigator.audioSession) navigator.audioSession.type = 'playback';
+function stop() {
+  if (current) { current.pause(); current.currentTime = 0; current = null; }
+  if (lit) lit.classList.remove('on');
+}
+async function play(file, button, label) {
+  stop();
+  status.textContent = 'loading ' + label + ' ...';
+  try {
+    if (!urls[file]) {
+      const data = await (await fetch(file)).arrayBuffer();
+      urls[file] = URL.createObjectURL(new Blob([data], { type: 'audio/wav' }));
+    }
+    const player = new Audio(urls[file]);
+    current = player; lit = button; button.classList.add('on');
+    player.onended = () => { if (current === player) { stop(); status.textContent = 'done: ' + label; } };
+    await player.play();
+    status.textContent = 'playing: ' + label;
+  } catch (err) { status.textContent = 'could not play: ' + err; }
+}
+document.getElementById('stop').onclick = () => { stop(); status.textContent = 'stopped'; };
+</script></body></html>

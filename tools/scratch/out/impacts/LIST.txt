@@ -1,0 +1,19 @@
+IMPACTS (worker/i-impacts). Real recordings (Freesound previews, default client header), all CC0 (no credit needed). 22050 Hz mono 16-bit one-shots.
+Rocks: peak -3 dBFS (like the crash layers). Bush and tree leaves: RMS -24.4 dB (the hay-bale poof-5), peaks about -6 to -8 dBFS, high-passed at 250 Hz, soft-limited.
+
+impact-rock-heavy-1.wav  <- impact-stone-heavy.wav by kasparsj, CC0 1.0, https://freesound.org/people/kasparsj/sounds/513694/
+impact-rock-heavy-2.wav  <- Rock drop, rock foley by SoundGuy1billione, CC0 1.0, https://freesound.org/people/SoundGuy1billione/sounds/666673/
+impact-rock-heavy-3.wav  <- Single Rock hit Dirt.wav by worthahep88, CC0 1.0, https://freesound.org/people/worthahep88/sounds/319222/
+impact-rock-heavy-4.wav  <- rock falling 010.wav by yottasounds, CC0 1.0, https://freesound.org/people/yottasounds/sounds/232137/
+impact-rock-light-1.wav  <- Rock Tumble 2.wav by _stubb, CC0 1.0, https://freesound.org/people/_stubb/sounds/389618/
+impact-rock-light-2.wav  <- Slow Pebble Tumble.wav by bbrocer, CC0 1.0, https://freesound.org/people/bbrocer/sounds/398698/
+impact-rock-light-3.wav  <- rock hit.mp3 by Link-Boy, CC0 1.0, https://freesound.org/people/Link-Boy/sounds/414853/
+impact-rock-light-4.wav  <- Rocks Falling.wav by MTJohnson, CC0 1.0, https://freesound.org/people/MTJohnson/sounds/426318/
+impact-bush-1.wav  <- VEGEMisc-Ext._Bush Rustle_JvZ_OwSFX by Joshua_van_Zyl, CC0 1.0, https://freesound.org/people/Joshua_van_Zyl/sounds/764900/
+impact-bush-2.wav  <- looking_in_bushes.wav by vibe_crc, CC0 1.0, https://freesound.org/people/vibe_crc/sounds/59315/
+impact-bush-3.wav  <- Rustling Foliage in Forest by sillygrizzlies, CC0 1.0, https://freesound.org/people/sillygrizzlies/sounds/635053/
+impact-bush-4.wav  <- rock hit bushes brush land in leaves.flac by kyles, CC0 1.0, https://freesound.org/people/kyles/sounds/637791/
+impact-treeleaves-1.wav  <- treeshake.wav by BranndyBottle, CC0 1.0, https://freesound.org/people/BranndyBottle/sounds/464693/
+impact-treeleaves-2.wav  <- shaking a tree with a stick by Imp_sounds, CC0 1.0, https://freesound.org/people/Imp_sounds/sounds/840568/
+impact-treeleaves-3.wav  <- Ext-amb_Leaves-Rustle-in-tree.aif by nmscher, CC0 1.0, https://freesound.org/people/nmscher/sounds/85570/
+impact-treeleaves-4.wav  <- plant - quince tree - shaking a small quince tree 01.wav by Anthousai, CC0 1.0, https://freesound.org/people/Anthousai/sounds/399246/
