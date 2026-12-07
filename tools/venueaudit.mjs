@@ -34,7 +34,7 @@ const half = level.subtrack.width / 2;
 /** a prop's footprint sample points */
 function footprint(prop) {
   if (prop.front && prop.back) return [...prop.front, ...prop.back];
-  const [width, height] = SIZE[prop.kind] || [prop.w || 0, prop.h || 0];
+  const [width, height] = prop.signW ? [prop.signW, 1.2] : SIZE[prop.kind] || [prop.w || 0, prop.h || 0];
   if (!width || !height) return [[prop.x, prop.y]];
   const cosR = Math.cos(prop.rot || 0), sinR = Math.sin(prop.rot || 0), pts = [];
   for (let along = -width / 2; along <= width / 2 + 1e-6; along += STEP_M)
@@ -54,7 +54,7 @@ function inProp(prop, x, y, pad = 0) {
     // (within pad of its front or back counts: a paddock road ending behind the garages)
     return inside || (pad > 0 && (distToLine(prop.front, x, y) < pad || distToLine(prop.back, x, y) < pad));
   }
-  const [width, height] = SIZE[prop.kind] || [prop.w || 0, prop.h || 0];
+  const [width, height] = prop.signW ? [prop.signW, 1.2] : SIZE[prop.kind] || [prop.w || 0, prop.h || 0];
   if (!width || !height) return false;
   const cosR = Math.cos(prop.rot || 0), sinR = Math.sin(prop.rot || 0);
   const along = (x - prop.x) * cosR + (y - prop.y) * sinR;
@@ -182,7 +182,7 @@ const reachOf = (prop) => {
   return Math.max(...pts.map(([x, y]) => Math.hypot(x - prop.x, y - prop.y)));
 };
 for (const prop of solidProps) {
-  const [width, height] = SIZE[prop.kind] || [prop.w || 0, prop.h || 0];
+  const [width, height] = prop.signW ? [prop.signW, 1.2] : SIZE[prop.kind] || [prop.w || 0, prop.h || 0];
   const reach = prop.front ? reachOf(prop) : Math.hypot(width, height) / 2;
   if (querySubtrack(level.subtrack, prop.x, prop.y).dist - reach > half + widest) continue;
   if (footprint(prop).some(([x, y]) => onKerb(x, y, 0))) note('prop on a kerb', name(prop));

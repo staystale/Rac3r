@@ -147,3 +147,21 @@ Both in world/levels/sst-venues.ts (`withRamps`: a venue's level, ramps, and dre
   venue audit's own rules). 8 of the 9 ramps have a board (L.A. Lively's corner-exit ramp, lap 680, has its board
   90 m back, up the north lot; Wobbly's east-side ramp, 676, has none) and 8 have a crowd (Nitrous Nook's 262 has
   none). Every ramp has the terrain's red lip and its hill-shading.
+
+## Built: The Bird's Mess SST, the trucks, the class (?sst=1), 12-07
+- **The Bird's Mess SST** (1,015 m): the Nest as one file of trucks (no split start), ramps at lap 262 (the west
+  side after the north-west hairpin), 372 (the south side's sweeper) and 526 (the gravel straight on the east,
+  0.8 m high). A nest has no straights (the longest, 20 m, is a corner's exit), so the ramps stand in sweepers and
+  are low; speeds there are 35-65 km/h. Not built: the bridge deck and the under-pass, the start straight, a ramp at
+  lap 474 (its landing reaches the hairpin).
+- **Dressing gaps closed:** `Prop.signW` (a board's width; the usual is 18 m) lets a SHORT 7 m JUMP board stand where
+  the 18 m one fits nowhere (Wobbly's east ramp), and a small crowd (9 x 3 m, 12 people) where the full one does not
+  (Nitrous Nook's 262). Every one of the 12 ramps on the four tracks now has a board and a crowd.
+- **The two trucks** (J's, `?sst1` / `?sst2`: Stadyum Supa Truck SST-1 and SST-2 Lite) measured over the real ramps
+  (`_sstjump.mjs`, held to 30-100 km/h): 0.3-1.1 s in the air, down 4-32 m past the lip, landing load 1.9-2.6, line
+  drift under 3 m except at the bend after a ramp where the held-speed driver does not brake (at most 9 m).
+- **The class:** the trucks are one class, Offroad / Super truck (carclass.ts). The AI grid deals from YOUR class
+  (game/grid.ts `aiCarIds`: `classMates`), so in a Super truck the field is both trucks (one truck's one-make with
+  only one switch on); in any other car it is that car's class. Choosing a SUPER TRUCKS track now selects the first
+  Super truck when yours is not one and a truck exists (menu/tracks.ts `adoptSuperTruck`); with neither switch on
+  your own car stays.

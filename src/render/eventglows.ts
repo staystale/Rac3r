@@ -139,18 +139,18 @@ function glow(painter: EventPainter, isTint: boolean, x: number, y: number, radi
  * @param prop the board
  */
 function boardLight(painter: EventPainter, isTint: boolean, prop: Prop): void {
-  const rot = prop.rot || 0;
-  glow(painter, isTint, prop.x, prop.y, BOARD_W_M / 2 + BOARD_SPILL_M, WHITE, BOARD_SPILL,
+  const rot = prop.rot || 0, boardW = prop.signW ?? BOARD_W_M;
+  glow(painter, isTint, prop.x, prop.y, boardW / 2 + BOARD_SPILL_M, WHITE, BOARD_SPILL,
     { wideM: BOARD_H_M / 2 + BOARD_SPILL_M, rot });
   // (the halo's reach holds the board's face)
   if (isTint || painter.note) return;
   const { lightCtx, artPerMetre } = painter, scale = artPerMetre();
   const artPx = painter.artX(prop.x), artPy = painter.artY(prop.y);
-  if (!painter.isNear(artPx, artPy, BOARD_W_M * scale)) return;
+  if (!painter.isNear(artPx, artPy, boardW * scale)) return;
   lightCtx.globalAlpha = BOARD_LIT;
   lightCtx.setTransform(Math.cos(rot), Math.sin(rot), -Math.sin(rot), Math.cos(rot), artPx, artPy);
   lightCtx.fillStyle = '#fff';
-  lightCtx.fillRect(-BOARD_W_M * scale / 2, -BOARD_H_M * scale / 2, BOARD_W_M * scale,
+  lightCtx.fillRect(-boardW * scale / 2, -BOARD_H_M * scale / 2, boardW * scale,
     BOARD_H_M * scale);
   lightCtx.setTransform(1, 0, 0, 1, 0, 0);
 }

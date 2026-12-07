@@ -2,15 +2,15 @@
 // (under 1 m/s past the first 15 s), seconds airborne, ramp jumps (air starts), the damage bill. Your car drives itself (autopilot).
 //   CHECK_PORT=8095 node tools/scratch/_sstrace.mjs [level] [ai=7] [seconds=170]
 import { startServer, launchBrowser } from '../lib/browser.mjs';
-const level = process.argv[2] || 'sst-lalively', AI = Number(process.argv[3] || 7), SECONDS = Number(process.argv[4] || 170);
+const CAR = process.env.CAR || 'effing-tt', level = process.argv[2] || 'sst-lalively', AI = Number(process.argv[3] || 7), SECONDS = Number(process.argv[4] || 170);
 const srv = await startServer(); const browser = await launchBrowser({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   for (const seed of [1, 2]) {
     const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto(`${srv.url}/?touch=1&guide=0&menu=0&sst=1&seed=${seed}&level=${level}&car=effing-tt`);
+    await page.goto(`${srv.url}/?touch=1&guide=0&menu=0&sst=1${process.env.EXTRA || ''}&seed=${seed}&level=${level}&car=${CAR}`);
     await page.waitForFunction(() => window.__game && window.__game.car, null, { timeout: 60000 });
-    await page.evaluate(([id, ai]) => { window.__game.launch(id, 'effing-tt', { ai, laps: 3, diff: 3 }); window.__game.setAutopilot && window.__game.setAutopilot(true); }, [level, AI]);
+    await page.evaluate(([id, ai, car]) => { window.__game.launch(id, car, { ai, laps: 3, diff: 3 }); window.__game.setAutopilot && window.__game.setAutopilot(true); }, [level, AI, CAR]);
     await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
     await page.evaluate(() => {
       const state = window.__sstStat = { t: 0, rows: [] };
