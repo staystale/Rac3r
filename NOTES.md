@@ -126,24 +126,26 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
   (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
   Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
-  BATCH 11 (12-08), PROPOSED, owner to approve: Peugeot 306 Break = Pugoat 306 Break, VW Passat =
+  THE NEXT GEN CUP CARS (12-08), PROPOSED, owner to approve: NASCAR = Naffcar (the Naffcar Chevvy Camarro ZL1,
+  the Naffcar Fjord Mustung Dark Hoarse, the Naffcar Toyoter Camree XSE).
+  BATCH 11 (12-08, owner-approved 12-07 "pass it for now"): Peugeot 306 Break = Pugoat 306 Break, VW Passat =
   Folksvagon Passatt (the Passatt Variant), Ford Mondeo = Mondayo (the Mondayo Estate), Audi RS4 =
   Ordi Arr-Ess4 (the Arr-Ess4 Avant), Lotus 2-Eleven = Lotuss Too-Eleven, BAC Mono = Bak Monno,
   Lamborghini Diablo = Lamburghini Diabolo, Ferrari F355 = Freeari F355, Dodge Challenger = Doge
   Challenga, BMW X5 = BMV Eks5.
-  BATCH 10 (12-08), PROPOSED, owner to approve: VW Beetle = Folksvagon Beetel (the Folksvagon Beetel
+  BATCH 10 (12-08, owner-approved "pass it for now"): VW Beetle = Folksvagon Beetel (the Folksvagon Beetel
   1200), Fiat Uno = Fyat Uno (the Fyat Uno 1.1), Renault Clio = Cleo (the Renolt Cleo 1.2 RN), Fiat
   Panda = Pandah (the Fyat Pandah 4x4), Toyota Aygo = Aygoh (the Toyoter Aygoh 1.0), Nissan Micra =
   Mikra (the Nissun Mikra 1.3), Ford Fiesta = Fiestah (the Fjord Fiestah 1.25 Zetec), Ford Focus =
   Fokuss (the Fjord Fokuss 1.6 Zetec), Honda CRX = CRX (the Honder CRX 1.6 VTi), Nissan Pulsar =
   Pulsah (the Nissun Pulsah GTi-Arr).
-  BATCH 8 PART A (12-08), PROPOSED, owner to approve: VW Transporter = Volkswagon Transporta (the
+  BATCH 8 PART A (12-08, owner-approved "pass it for now"): VW Transporter = Volkswagon Transporta (the
   Volkswagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
   Vauxhall Vivaro = Vivarro (the Vaxhaul Vivarro 2.0 CDTi), Transit Connect = Connectt (the Fjord
   Transfit Connectt 1.8 TDCi), Grave Digger = Gravedigga (the Gravedigga Monsta Truck).
   STADIUM SUPER TRUCKS (12-07), PROPOSED, owner to approve: Stadium Super Truck = Stadyum Supa Truck
   (the Stadyum Supa Truck SST-1, the series spec; the SST-2 Lite, the lighter build).
-  BATCH 9 (12-07), PROPOSED, owner to approve: Quattro = Kwattro (as the Ordi Sport Kwattro S1: the
+  BATCH 9 (12-07, owner-approved "pass it for now"): Quattro = Kwattro (as the Ordi Sport Kwattro S1: the
   Ordi Kwattro 2.1 Turbo), MG Metro = Em-Gee Metrow (the Em-Gee Metrow Turbo), RS200 = Arr-Ess 200 (the
   Fjord Arr-Ess 200), BMW M3 E30 = BMV Em3 E30 (the E46 is the BMV Em3), Alfa Romeo = Alpha Romero
   (the Alpha Romero 155 Twin Spark), Honda Accord = Honder Accorde (the Honder Accorde 2.0i), Primera

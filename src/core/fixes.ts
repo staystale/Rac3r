@@ -128,4 +128,38 @@ export const FIX = {
   // the two Stadium Super Trucks (docs/specs/sst.md; src/newcars11.ts), apart from ?sst, the tracks
   sst1: atLoad('sst1'),
   sst2: atLoad('sst2'),
+  // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
+  transporta: atLoad('transporta'),
+  berlingoh: atLoad('berlingoh'),
+  vivarro: atLoad('vivarro'),
+  connectt: atLoad('connectt'),
+  monsta: atLoad('monsta'),
+  // CAR BATCH 10 (padding the thin classes; newcars13.ts, render/newcarlooks13.ts), each its own
+  // switch
+  beetel: atLoad('beetel'),
+  uno: atLoad('uno'),
+  cleo12: atLoad('cleo12'),
+  pandah: atLoad('pandah'),
+  aygoh: atLoad('aygoh'),
+  mikra13: atLoad('mikra13'),
+  fiestah: atLoad('fiestah'),
+  fokuss: atLoad('fokuss'),
+  crex: atLoad('crex'),
+  pulsah: atLoad('pulsah'),
+  // CAR BATCH 11 (the thin road classes; newcars14.ts, render/newcarlooks14.ts), each its own
+  // switch
+  break306: atLoad('break306'),
+  passatt: atLoad('passatt'),
+  mondayoest: atLoad('mondayoest'),
+  rs4: atLoad('rs4'),
+  eleven: atLoad('eleven'),
+  monno: atLoad('monno'),
+  diabolo: atLoad('diabolo'),
+  f355: atLoad('f355'),
+  challenga: atLoad('challenga'),
+  eks5: atLoad('eks5'),
+  // the three Next Gen Cup cars (newcars15.ts, render/newcarlooks15.ts)
+  nextgen1: atLoad('nextgen1'),
+  nextgen2: atLoad('nextgen2'),
+  nextgen3: atLoad('nextgen3'),
 };

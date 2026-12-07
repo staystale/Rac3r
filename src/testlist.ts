@@ -14,6 +14,39 @@ export interface TestEntry {
 export const TEST_LIST: TestEntry[] = [
   {
     id: 'looserocks',
+  },
+  {
+    id: 'nextgen1',
+    added: '2026-12-08',
+    name: 'Next Gen Cup car: the Naffcar Chevvy Camarro ZL1 (Chevrolet Camaro ZL1)',
+    where: 'Test link + &nextgen1=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
+    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
+      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
+    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
+      + 'part that is missing or wrong in a crash.',
+  },
+  {
+    id: 'nextgen2',
+    added: '2026-12-08',
+    name: 'Next Gen Cup car: the Naffcar Fjord Mustung Dark Hoarse (Ford Mustang Dark Horse)',
+    where: 'Test link + &nextgen2=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
+    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
+      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
+    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
+      + 'part that is missing or wrong in a crash.',
+  },
+  {
+    id: 'nextgen3',
+    added: '2026-12-08',
+    name: 'Next Gen Cup car: the Naffcar Toyoter Camree XSE (Toyota Camry XSE)',
+    where: 'Test link + &nextgen3=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
+    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
+      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
+    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
+      + 'part that is missing or wrong in a crash.',
+  },
+  {
+    id: 'break306',
     added: '2026-12-08',
     name: 'The little rocks move: every small scenery rock is a loose stone',
     where: 'Test link + &looserocks=1: any level with rocks (Sardinia, Ouninpohja, Dakar, stages)',

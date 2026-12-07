@@ -349,6 +349,12 @@ export const REAL_FIGURES = {
     zeroTo100: 7.1, note: 'ultimatespecs.com: 250 kW (335 hp gross) at 5,200, 576 Nm at 3,400, 1,655 kg; top speed 135 mph and 0-60 mph ~6.8 s (encycarpedia.com, unlabelled)' },
   'bmv-eks5d': { real: 'BMW X5 E53 3.0d M57 218 PS (2003-06, 6MT, xDrive)', topKph: 210,
     zeroTo100: 8.3, note: 'Wikipedia: 160 kW (218 PS), 0-100 8.3 s (manual), 4,666 x 1,872 mm, wheelbase 2,819 mm; torque, weight and top speed EST (from memory)' },
+  'naffcar-chevvy': { real: 'NASCAR Cup Next Gen: Chevrolet Camaro ZL1 (670 hp 5.86 V8, 5-speed sequential, 1,542 kg)',
+    topKph: 320, zeroTo100: 3.5, note: 'Wikipedia Next Gen (NASCAR): 670 hp, 3,400 lb, 5-speed sequential; top speed and 0-100 EST as the Naffcar V8' },
+  'naffcar-fjord': { real: 'NASCAR Cup Next Gen: Ford Mustang Dark Horse (670 hp 5.86 V8, 5-speed sequential, 1,542 kg)',
+    topKph: 320, zeroTo100: 3.5, note: 'Wikipedia Next Gen (NASCAR): 670 hp, 3,400 lb, 5-speed sequential; top speed and 0-100 EST as the Naffcar V8' },
+  'naffcar-toyoter': { real: 'NASCAR Cup Next Gen: Toyota Camry XSE (670 hp 5.86 V8, 5-speed sequential, 1,542 kg)',
+    topKph: 320, zeroTo100: 3.5, note: 'Wikipedia Next Gen (NASCAR): 670 hp, 3,400 lb, 5-speed sequential; top speed and 0-100 EST as the Naffcar V8' },
   'smurt-roadstar': { real: 'Smart Roadster 0.7 turbo 82 PS (2003-05, 6-speed AMT, RWD)',
     topKph: 175, zeroTo100: 10.9, note: 'limited 175; auto-data / Auto Express' },
 };

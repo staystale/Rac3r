@@ -10,7 +10,7 @@
 // car.flaps 0..1 (up in OPEN_S, down in SHUT_S) for render/cars.ts. The Naffcar (passed 11-10).
 import { dragOf } from '../realcars.ts';
 
-const ROOF_CARS = new Set(['naffcar']);
+const ROOF_CARS = new Set(['naffcar', 'naffcar-chevvy', 'naffcar-fjord', 'naffcar-toyoter']);
 // (owner 11-08 "not seeing ... flaps": 140 deg at 25 m/s was rarely met in a spin - the car slows
 // as it comes round - and they fell at once; now from 130 deg at 20 m/s, held up at least HOLD_S)
 const ROOF_OPEN = (130 * Math.PI) / 180, ROOF_SHUT = (100 * Math.PI) / 180, ROOF_V = 20,
