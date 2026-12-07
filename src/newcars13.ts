@@ -64,7 +64,7 @@ const UNO: RosterRow = {
   gears: [3.909, 2.056, 1.28, 0.935, 0.76], finalDrive: 4.05,
   dragC: dragOf(0.34, 1.8),
   susF: 1.4, susZ: 0.38,
-  paint: '#b52a2a', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
+  paint: '#e0c46a', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
 };
 // Renault Clio I 1.2 (1990-97, five-speed manual, FWD; en.wikipedia.org/wiki/Renault_Clio): the E7F
 // 1,171 cc four across the nose, 40 kW (54 PS) at 6,000 and 83 Nm at 3,500; kerb weight 930 kg,
@@ -86,7 +86,7 @@ const CLEO12: RosterRow = {
   gears: [3.727, 2.048, 1.321, 0.97, 0.76], finalDrive: 4.31,
   dragC: dragOf(0.35, 1.8),
   susF: 1.4, susZ: 0.38,
-  paint: '#2e5da8', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
+  paint: '#2f7a6a', trim: '#16181d', glass: '#2a2f38', rim: '#8a9099',
 };
 // Fiat Panda 4x4 (first generation facelift, 1992-95, five-speed manual, 4WD;
 // auto-data.net/en/fiat-panda-zaf-141-facelift-1991-1.1-ie-4x4-50hp-6916): the 1.1 ie four across
@@ -206,7 +206,7 @@ const FOKUSS: RosterRow = {
   gears: [3.58, 2.05, 1.39, 1.04, 0.81], finalDrive: 3.81,
   dragC: dragOf(0.33, 2),
   susF: 1.5, susZ: 0.36,
-  paint: '#3a5d94', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+  paint: '#b9bdc4', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 // Honda CR-X 1.6i-VT (1992-97, five-speed manual, FWD; en.wikipedia.org/wiki/Honda_CR-X): the B16A
 // VTEC 1.6 four across the nose, the European 1.6i-VT's 110 kW (150 PS; the Japanese SiR 118 kW).

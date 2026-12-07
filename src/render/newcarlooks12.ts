@@ -5,9 +5,12 @@
 import { shade } from "../render.ts";
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { GLASS_HI, INK, MESH, planBody } from "./newcarlooks.ts";
+import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 
 /** A van's proportions: where the screen starts and ends (shares of the length from the tail). */
-interface VanShape { screenFrom: number; screenTo: number; nose: number }
+interface VanShape { screenFrom: number; screenTo: number; nose: number;
+  // how much the tail's corners round off (a share of the length) and how far the nose narrows
+  tail?: number; drop?: number }
 
 /**
  * A van's plan, a half width at a share of its length (0 tail, 1 nose), as a share of the
@@ -17,13 +20,15 @@ interface VanShape { screenFrom: number; screenTo: number; nose: number }
  * @returns the half width, 0..1
  */
 function vanPlan(share: number, shape: VanShape): number {
-  if (share < 0.01) return 0.95;
+  const drop = shape.drop ?? 0.05;
+  const tail = shape.tail ?? 0.01;
+  if (share < tail) return 0.78 + 0.22 * Math.sqrt(share / tail);
   if (share < shape.screenTo) return 1;
   if (share < shape.nose) {
-    return 1 - 0.05 * (share - shape.screenTo) / (shape.nose - shape.screenTo);
+    return 1 - drop * (share - shape.screenTo) / (shape.nose - shape.screenTo);
   }
   const round = (share - shape.nose) / (1 - shape.nose);
-  return 0.95 * Math.sqrt(1 - 0.4 * round * round);
+  return (1 - drop) * Math.sqrt(1 - 0.4 * round * round);
 }
 
 /**
@@ -55,25 +60,78 @@ function vanBody(spr: SpriteCtx, shape: VanShape): void {
 }
 
 /**
- * A van's nose and tail: the grille with its badge (the third colour), the lamps, the bumpers
- * (the second colour), the tall rear lamps and the high brake light.
+ * VOLKSWAGON TRANSPORTA T5: the squared-off box, a short blunt nose with the big square lamps,
+ * the wide black bumpers, the round badge (the third colour) on a dark grille, the big black
+ * mirrors, a spoiler lip at the roof's rear and the two tall rear lamps.
  * @param spr the painting context
- * @param wide the grille's half width, px
  */
-function vanEnds(spr: SpriteCtx, wide: number): void {
-  const { lengthPx: len, widthPx: wid, mid, trim, third, block } = spr;
-  block(len - 2, mid - wide, 2, wide * 2 + 1, INK);
-  for (let y = mid - wide + 1; y < mid + wide; y += 3) block(len - 2, y, 1, 1, CHR);
-  block(len - 3, mid - 1, 2, 3, third);
+function paintTransporta(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  vanBody(spr, { screenFrom: 0.74, screenTo: 0.8, nose: 0.96, tail: 0.01, drop: 0.03 });
+  block(along(0.03), 3, 2, wid - 6, INK);
+  block(len - 3, 2, 3, wid - 4, INK);
+  block(len - 2, mid - 2, 2, 5, third);
+  for (const y of [1, wid - 6]) block(len - 7, y, 5, 5, HEAD);
+  block(len, 2, 1, wid - 4, trim);
+  block(-1, 2, 1, wid - 4, trim);
+  for (const y of [0, wid - 3]) block(0, y, 1, 3, TAIL);
+  block(along(0.02), mid, 1, 1, INK);
+}
+
+/**
+ * CITRONE BERLINGOH: the tall bubble of a roof, the tail's corners well rounded, a roof seen as
+ * one domed panel (light and shade along it), the short snub nose with the tall oval lamps and the
+ * red chevron (the third colour).
+ * @param spr the painting context
+ */
+function paintBerlingoh(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  vanBody(spr, { screenFrom: 0.63, screenTo: 0.73, nose: 0.9, tail: 0.2, drop: 0.08 });
+  block(along(0.1), 4, along(0.5), 1, SHINE);
+  block(along(0.1), wid - 5, along(0.5), 1, SHADE_SOFT);
+  block(along(0.3), mid - 1, along(0.3), 3, SHINE);
+  for (const y of [1, wid - 5]) block(len - 5, y, 4, 4, HEAD);
+  block(len - 3, mid - 3, 2, 7, INK);
+  block(len - 2, mid - 2, 1, 5, third);
+  for (const y of [1, wid - 3]) block(0, y, 2, 2, TAIL);
+}
+
+/**
+ * VAXHAUL VIVARRO: the long sloped nose - the windscreen set well back, the bonnet narrowing a
+ * long way to the front - with the wide black grille and its red bar (the third colour), wide
+ * wraparound lamps, and a plain square tail.
+ * @param spr the painting context
+ */
+function paintVivarro(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  vanBody(spr, { screenFrom: 0.6, screenTo: 0.72, nose: 0.78, tail: 0.01, drop: 0.14 });
+  for (const y of [mid - 6, mid + 5]) block(along(0.74), y, along(0.22), 1, SHINE);
+  block(len - 3, mid - 7, 3, 15, INK);
+  block(len - 3, mid - 1, 3, 3, third);
   for (const y of [2, wid - 6]) {
-    block(len - 5, y, 3, 4, HEAD);
-    block(len - 7, y + (y < mid ? 1 : 0), 2, 3, HEAD);
+    block(len - 7, y, 5, 3, HEAD);
+    block(len - 3, y + (y < mid ? 2 : 0), 3, 2, HEAD);
   }
   block(len, 3, 1, wid - 6, trim);
-  block(-1, 2, 1, wid - 4, trim);
-  block(0, 1, 1, 4, TAIL);
-  block(0, wid - 5, 1, 4, TAIL);
-  block(1, mid - 2, 1, 5, TAIL);
+  for (const y of [0, wid - 3]) block(0, y, 1, 3, TAIL);
+  block(along(0.03), 3, 2, wid - 6, SHADE_SOFT);
+}
+
+/**
+ * FJORD TRANSFIT CONNECTT: the small car-like van - a longer bonnet than the rest and a short box,
+ * the roof's rear edge rounded, the blue oval (the third colour) on a slim grille, tall tail
+ * lamps up the rear pillars, grey bumpers.
+ * @param spr the painting context
+ */
+function paintConnectt(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, trim, third, block, along } = spr;
+  vanBody(spr, { screenFrom: 0.62, screenTo: 0.74, nose: 0.88, tail: 0.1, drop: 0.07 });
+  block(len - 3, mid - 5, 3, 11, INK);
+  block(len - 3, mid - 1, 3, 3, third);
+  for (const y of [1, wid - 4]) block(len - 8, y, 7, 3, HEAD);
+  block(len, 3, 1, wid - 6, trim);
+  for (const y of [0, wid - 4]) block(0, y, 2, 4, TAIL);
+  block(along(0.4), 1, along(0.18), 1, INK);
 }
 
 /**
@@ -108,21 +166,9 @@ function paintMonsta(spr: SpriteCtx): void {
 
 /** Batch 8 part A's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH8_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
-  ['vee-dub-transporta', { paint: (spr) => {
-    vanBody(spr, { screenFrom: 0.72, screenTo: 0.79, nose: 0.94 });
-    vanEnds(spr, 6);
-  }, bare: true }],
-  ['citrone-berlingoh', { paint: (spr) => {
-    vanBody(spr, { screenFrom: 0.63, screenTo: 0.73, nose: 0.9 });
-    vanEnds(spr, 5);
-  }, bare: true }],
-  ['vaxhaul-vivarro', { paint: (spr) => {
-    vanBody(spr, { screenFrom: 0.7, screenTo: 0.78, nose: 0.94 });
-    vanEnds(spr, 7);
-  }, bare: true }],
-  ['fjord-connectt', { paint: (spr) => {
-    vanBody(spr, { screenFrom: 0.64, screenTo: 0.74, nose: 0.91 });
-    vanEnds(spr, 6);
-  }, bare: true }],
+  ['vee-dub-transporta', { paint: paintTransporta, bare: true }],
+  ['citrone-berlingoh', { paint: paintBerlingoh, bare: true }],
+  ['vaxhaul-vivarro', { paint: paintVivarro, bare: true }],
+  ['fjord-connectt', { paint: paintConnectt, bare: true }],
   ['gravedigga-monsta', { paint: paintMonsta, bare: true }],
 ];

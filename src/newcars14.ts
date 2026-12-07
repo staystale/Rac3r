@@ -62,7 +62,7 @@ const PASSATT: RosterRow = {
   gears: [3.78, 2.12, 1.36, 0.97, 0.76], finalDrive: 3.74,
   dragC: dragOf(0.3, 2.1),
   susF: 1.4, susZ: 0.36,
-  paint: '#7a7f87', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+  paint: '#c7b98f', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 // Ford Mondeo Estate 2.0 (the 2007-10 car, five-speed manual, FWD;
 // auto-data.net/en/ford-mondeo-iii- wagon-2.0-i-16v-145hp-7669): the 2.0 Duratec four across the
