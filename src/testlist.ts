@@ -20,10 +20,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'an evening start with the day clock on)',
     try: 'There is no road: steer by the compass (top left) and the pause menu MAP (landmarks '
       + 'only, no route; you are a faint blinking red arrow on it). A gate is two tall orange '
-      + 'banner poles at its ends and a red pair where the route runs; a missed one costs 60 s. Dunes (pale sand) bog you; cutting across the dune field '
+      + 'banner poles at its ends and a red pair where the route runs; a missed one costs 60 s. '
+      + 'Dunes (pale sand) bog you; cutting across the dune field '
       + 'inside a bend is shorter, if you do not stick. Other racers follow the route through '
       + 'the gates. v2 terrain: steep hills and dune ridges, big pits, hidden shallow pits (only '
-      + 'a dark far wall shows), a dry wadi across the way, steep drops with two boulders at the '
+      + 'a dark far wall shows), a dry wadi across the way, raised tables with steep edges and '
+      + 'two boulders at the '
       + 'lip, oases (water, grass, palms), patches of salt, gravel and sand ripples. Add '
       + '&dakarhint=1 for a gold tick on the compass toward the next gate.',
     wrong: 'Gates you cannot see, a gate that counts when you missed it or not when you passed, '

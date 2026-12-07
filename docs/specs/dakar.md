@@ -98,5 +98,5 @@ and a red pair at the door (render/props/gatepole.ts); ?dakarhint=1 adds a gold 
 gate (an option to judge, not default). Terrain (src/dakarterrain.ts, seeded, engine heights only: hump,
 dip, bowl, ramp bumps + patches + a water cover): 9 steep hills + 3 dune ridges + 22 sharp bits, 4 bowls,
 20 hidden pits (shallow dips shown only by the hill-shading), 3 wadis across the route (shallow, wide, sand
-floor) + 2 ditches off it, 6 drops (ramp lip, boulders either side), 2 oases, 34 ground patches (gravel
+floor) + 2 ditches off it, 6 drops (raised tables, steep edges, two boulders), 2 oases, 34 ground patches (gravel
 plains, salt = 'broken' look, sand ripples). Everything but the wadis keeps off the AI's line.
