@@ -53,7 +53,7 @@ export function tankerHit(body: TankBody, amt: number, rnd: () => number): boole
   const chance = Math.min(1, 0.3 + 0.7 * (amt - TANK_HIT) / (TANK_SURE - TANK_HIT));
   if (rnd() >= chance) return true;
   body.leakLps = Math.max(body.leakLps || 0, amt * LEAK_L_PER_AMT);
-  noteLiquid({ kind: 'oilspill', car: body as never, x: body.x, y: body.y });
+  noteLiquid({ kind: 'tankgush', car: body as never, x: body.x, y: body.y });
   return true;
 }
 
@@ -67,7 +67,7 @@ export function tankerRoll(body: TankBody): boolean {
   if (!liquid) return false;
   if (body.litres) {
     body.leakLps = Math.max(body.leakLps || 0, ROLL_LEAK_LPS);
-    noteLiquid({ kind: 'oilspill', car: body as never, x: body.x, y: body.y });
+    noteLiquid({ kind: 'tankgush', car: body as never, x: body.x, y: body.y });
   }
   return true;
 }
@@ -93,7 +93,7 @@ function openByState(body: TankBody, dt: number): void {
     body.leakLps = Math.max(body.leakLps || 0, rate);
   }
   if (!wasLeaking && body.leakLps) {
-    noteLiquid({ kind: 'oilspill', car: body as never, x: body.x, y: body.y });
+    noteLiquid({ kind: 'tankgush', car: body as never, x: body.x, y: body.y });
   }
 }
 

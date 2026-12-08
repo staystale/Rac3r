@@ -8,7 +8,8 @@
 
 /** What happened: a tyre burst (flat in half a second), a hit's puncture (fast leak), a slow
  * puncture, oil landing from a crash or roll, a radiator bursting. */
-export type LiquidKind = 'blowout' | 'puncture' | 'slowpunct' | 'oilspill' | 'burst';
+// (and a tanker's tank splitting: its gush, world/tankspill.ts)
+export type LiquidKind = 'blowout' | 'puncture' | 'slowpunct' | 'oilspill' | 'burst' | 'tankgush';
 
 /** One moment: where (the car's, when it happened), and the car it happened to. */
 export interface LiquidNote { kind: LiquidKind; car: object; x: number; y: number }

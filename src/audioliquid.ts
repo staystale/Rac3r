@@ -49,13 +49,21 @@ export const LIQUID = {
   fadeS: 0.15, loopInS: 0.3, loopOutS: 0.5,
   // s of silence after which a faded-out loop is stopped and freed
   freeS: 1.0,
+  // a tanker's spill (?cargospill, owner picks 12-08): the glug loop's level at full flow (a bottle
+  // emptying: -30 dB RMS in the file, about 10 dB under an engine at cruise at 1.2), and the gush
+  // when the tank splits: 10 dB under the glug (the file is 12.5 dB louder: 1.2 x 0.075), fading
+  // over its whole length
+  glug: 1.2, tankGush: 0.09,
 } as const;
 
 /** One moment to play. */
 export interface LiquidEvent { kind: LiquidKind; isOwn: boolean; distanceM: number }
 /** One leak to hold a loop for: a car's tyre or liquid, its level 0..1 before the distance. */
 export interface LeakEvent { key: object; isTyre: boolean; level: number; isOwn: boolean;
-  distanceM: number }
+  distanceM: number;
+  // a tanker's glug (the bottle emptying): its own recording, played at this rate (slower as the
+  // tank empties) - game/liquidsounds.ts
+  isGlug?: boolean; rate?: number }
 /** What was played (tools read it). */
 export interface LiquidLogEntry { kind: string; level: number; isOwn: boolean }
 export const LIQUID_LOG: LiquidLogEntry[] = [];
@@ -92,6 +100,7 @@ const SHOT_OF: Record<LiquidKind, { key: string; gain: number }> = {
   slowpunct: { key: 'slowstart', gain: LIQUID.slowstart },
   oilspill: { key: 'splash', gain: LIQUID.splash },
   burst: { key: 'steam', gain: LIQUID.steam },
+  tankgush: { key: 'spillgush', gain: LIQUID.tankGush },
 };
 
 interface Shot { gain: GainNode; source: AudioBufferSourceNode }
@@ -140,6 +149,11 @@ export function playLiquid(ctx: BaseAudioContext, own: AudioNode, world: AudioNo
     source.connect(gain);
     gain.connect(event.isOwn ? own : world);
     source.start(ctx.currentTime + (event.kind === 'oilspill' ? LIQUID.spillDelayS : 0));
+    if (event.kind === 'tankgush') {
+      // (it fades out smoothly over its length: never stops dead)
+      gain.gain.setValueAtTime(pick.gain * near, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + buffer.duration);
+    }
     const shot = { gain, source };
     SHOTS.push(shot);
     source.addEventListener('ended', () => {
@@ -188,7 +202,7 @@ function startLeakLoop(ctx: BaseAudioContext, out: AudioNode, buffer: AudioBuffe
  */
 function holdLeak(ctx: BaseAudioContext, out: AudioNode, leak: LeakEvent, now: number): boolean {
   const voices = leak.isTyre ? TYRE_VOICES : LIQUID_VOICES;
-  const buffer = BANK[leak.isTyre ? 'slowleak' : 'trickle'];
+  const buffer = BANK[leak.isTyre ? 'slowleak' : leak.isGlug ? 'spillglug' : 'trickle'];
   const near = leak.isOwn ? 1 : crashNearness(leak.distanceM);
   if (!buffer || near <= 0.01 || leak.level <= 0) return false;
   let voice = voices.get(leak.key);
@@ -199,6 +213,7 @@ function holdLeak(ctx: BaseAudioContext, out: AudioNode, leak: LeakEvent, now: n
   const level = leak.level * near;
   voice.idleS = 0;
   voice.gain.gain.setTargetAtTime(level, now, LIQUID.loopInS / 3);
+  if (leak.rate) voice.source.playbackRate.setTargetAtTime(leak.rate, now, LIQUID.loopInS / 3);
   if (leak.isTyre) LEAK_LEVELS.tyre = Math.max(LEAK_LEVELS.tyre, level);
   else LEAK_LEVELS.liquid = Math.max(LEAK_LEVELS.liquid, level);
   return true;

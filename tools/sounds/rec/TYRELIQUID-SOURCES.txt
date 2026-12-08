@@ -17,3 +17,5 @@ tl-steam-2.wav         "S41-18 Large burst of steam.wav" - craigsmith (freesound
                        (the radiator burst)
 tl-trickle-3-loop.wav  "Water Spigget onto Mud 2.wav" - JustinBW (freesound.org/s/70207)  CC BY 4.0
                        (the water and oil leak loop)
+tl-spillglug.wav       Gallon Bottle Pouring into Sink 170504_1506.wav - megashroom, freesound.org/people/megashroom/sounds/391489  CC0 (the tanker's glug loop: its seam crossfaded by the bake)
+tl-spillgush.wav       WATRFlow_ Fire Hydrant Flushing to street MS RAW - jdr3productions, freesound.org/people/jdr3productions/sounds/637125  CC0 (the tanker's gush when the tank splits)

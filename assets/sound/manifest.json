@@ -767,7 +767,9 @@
   "slowleak": "tyreliquid/slowleak.wav",
   "splash": "tyreliquid/splash.wav",
   "steam": "tyreliquid/steam.wav",
-  "trickle": "tyreliquid/trickle.wav"
+  "trickle": "tyreliquid/trickle.wav",
+  "spillgush": "tyreliquid/spillgush.wav",
+  "spillglug": "tyreliquid/spillglug.wav"
  },
  "layers": {
   "rail-a": "crashlayers/rail-a.wav",

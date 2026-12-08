@@ -13,6 +13,7 @@ import { LIQUID } from '../audioliquid.ts';
 import type { LeakEvent, LiquidEvent } from '../audioliquid.ts';
 import { game, shared } from './state.ts';
 import { isSirenQuiet } from './sirens.ts';
+import { cargoOf } from '../physics/cargo.ts';
 
 // the leak rates that scale the loops: the radiator's and sump's fastest (physics/engineheat.ts
 // MAX_LEAK, 1 / 30 s), a tyre's slow leaks never reach the burst's 1 a second
@@ -80,6 +81,36 @@ export function addLeaks(car: LeakyCar, isOwn: boolean, distanceM: number,
   if (level > 0) leaks.push({ key: car, isTyre: false, level, isOwn, distanceM });
 }
 
+/** A tanker trailer as the glug reads it. */
+interface Tanker { x: number; y: number; litres?: number; leakLps?: number;
+  spec: { cargo?: string } }
+
+// the flow (L/s) that is the glug at full level (a rolled tanker's leak: world/tankspill.ts), the
+// glug's share of its level at an empty tank and its playback rate there (it slows, and so thins,
+// as the tank empties)
+const FULL_FLOW_LPS = 900, EMPTY_LEVEL = 0.35, EMPTY_RATE = 0.8;
+
+/**
+ * Adds a leaking tanker's glug: its level follows the flow and how full the tank is (quieter and
+ * slower, so sparser, as it empties); it ends when the litres do (the loop fades out).
+ * @param tanker the trailer (the tank's litres and leak)
+ * @param you your car (the distance)
+ * @param leaks the list to add to
+ */
+export function addTankerGlug(tanker: Tanker, you: { x: number; y: number }, leaks: LeakEvent[]):
+void {
+  const litres = tanker.litres ?? 0, flow = tanker.leakLps ?? 0;
+  const full = cargoOf(tanker.spec.cargo)?.litres;
+  if (litres <= 0 || flow <= 0 || !full) return;
+  const filled = Math.min(1, litres / full);
+  // (a world sound: from the tank, it follows the trailer, quieter as it falls behind)
+  leaks.push({ key: tanker, isTyre: false, isGlug: true, isOwn: false,
+    level: LIQUID.glug * Math.min(1, flow / FULL_FLOW_LPS) *
+      (EMPTY_LEVEL + (1 - EMPTY_LEVEL) * filled),
+    rate: EMPTY_RATE + (1 - EMPTY_RATE) * filled,
+    distanceM: Math.hypot(tanker.x - you.x, tanker.y - you.y) });
+}
+
 // ms of the previous frame (the voices' idle time)
 let lastMs = 0;
 
@@ -94,12 +125,16 @@ export function stepLiquidSounds(): void {
   LEAKS.length = 0;
   if (!isSirenQuiet()) {
     const you = game.car;
+    const trailer = (you as { trailer?: Tanker }).trailer;
     for (const note of notes) {
-      if (note.car !== you) continue;
-      EVENTS.push({ kind: note.kind, isOwn: true,
+      // (a tanker's split tank is YOUR trailer's: its gush, from where the tank is)
+      const isTank = note.kind === 'tankgush' && note.car === trailer;
+      if (note.car !== you && !isTank) continue;
+      EVENTS.push({ kind: note.kind, isOwn: !isTank,
         distanceM: Math.hypot(note.x - you.x, note.y - you.y) });
     }
     addLeaks(you as LeakyCar, true, 0, LEAKS);
+    if (trailer) addTankerGlug(trailer, you, LEAKS);
   }
   shared.audio.liquids(EVENTS, LEAKS, frameS);
 }

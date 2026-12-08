@@ -16,6 +16,26 @@ const BLOWOUT_HEAD_S = 0.4, BLOWOUT_FADE_S = 0.15, BLOWOUT_LEN_S = 0.6;
 // s: the slow puncture's blast kept, and its fade out
 const SLOWSTART_LEN_S = 0.5, SLOWSTART_FADE_S = 0.15;
 
+// s: the seam of the glug loop, a crossfade of its end into its start (equal power)
+const SPILLGLUG_SEAM_S = 0.4;
+
+/**
+ * A loop from a clip: the last seamS fade into the first seamS (equal power), the clip shortened by it.
+ * @param {Float64Array} sig the clip
+ * @param {number} seamS the seam, s
+ * @returns {Float64Array} the loop
+ */
+function crossLoop(sig, seamS) {
+  const seam = Math.round(seamS * SAMPLE_RATE), len = sig.length - seam;
+  const out = new Float64Array(len);
+  for (let i = 0; i < len; i++) out[i] = sig[i];
+  for (let i = 0; i < seam; i++) {
+    const unit = i / seam;
+    out[i] = sig[i] * Math.sin(unit * Math.PI / 2) + sig[len + i] * Math.cos(unit * Math.PI / 2);
+  }
+  return out;
+}
+
 /**
  * Bakes every tyre and liquid sound.
  * @param {string} root the repo root (with a trailing slash)
@@ -60,6 +80,10 @@ export function bakeTyreliquid(root, manifest) {
     splash: save('splash', load('splash-2')),
     steam: save('steam', load('steam-2')),
     trickle: save('trickle', load('trickle-3-loop')),
+    // a tanker's spill (?cargospill, owner picks 12-08): the gush when the tank splits (played with a
+    // fade in the game) and the glug loop (the bottle emptying, its seam crossfaded)
+    spillgush: save('spillgush', load('spillgush')),
+    spillglug: save('spillglug', crossLoop(load('spillglug'), SPILLGLUG_SEAM_S)),
   };
   return rows;
 }
