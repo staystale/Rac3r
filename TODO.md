@@ -805,6 +805,8 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   or racism; a filter that catches spaced / leetspeak spellings). Proposal / mockup first. S-M.
 - THE STUDIO NAME in the credits (menu/credits.ts says "made by G"): a parody pun, to be picked; a
   line there for anything else the game takes.
+- MILITARY TRAILERS: FUEL LEAKS / EXPLOSIONS (owner 12-08 idea, "discuss at the time, later"): a chance
+  of fuel leaking from a crashed military load, or an explosion. Not now; talk it through first.
 - CARS IN THE WEATHER (Q9 ideas, approved 10-24): mud and dust building up on the car body; a wet
   sheen on cars in rain.
   OWNER 12-08: getting wet (puddles, fords, rain) washes dirt and dust off; a recently wet car
