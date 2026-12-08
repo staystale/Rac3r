@@ -182,17 +182,19 @@ export const TEST_LIST: TestEntry[] = [
     name: "A trailer's load comes off: pallets, pipes, logs, a container, transporter cars",
     where: 'Add ?cargo=1&cargomore=1&cargoloose=1 (with ?dev=1 for the load line); the TRAILER '
       + 'row of the Scanyah',
-    try: 'Crash the trailer hard, roll it, or drive really roughly (landings, a long hard corner, '
-      + 'rough ground at over 40 km/h wears the straps; normal driving does not). Pieces come off '
-      + 'where they lay and stay on the ground as real objects: pallets and crates break, logs and '
-      + 'pipes roll, a container is a heavy block; cars hit them and are pushed, slowed, hurt and '
-      + 'may puncture a tyre. The trailer weighs less and sits lower; once the load is all off it '
-      + 'draws bare. The curtainsider and the box lose their freight only in a major crash. The '
-      + 'loaded transporter drops real road cars, driverless, damaged by the fall and the hit. On '
-      + 'the highway the pieces go with the road behind you.',
-    wrong: 'A load that comes off in ordinary driving, pieces that cannot be pushed or that '
-      + 'hurt nothing, a trailer still drawn loaded when its load is gone, a driverless car that '
-      + 'drives off, a hitch in the frame rate with a full release.',
+    try: 'Roll the trailer (steer hard at speed): the straps break and the load goes in about a '
+      + 'second (a container stays on about a third of the time); a heavy load leaning far (about '
+      + 'two thirds of the way to the tip point for half a second) snaps its straps before it '
+      + 'goes over. A hard hit or really rough driving loosens pieces too. Pieces stay on the '
+      + 'ground as real objects: pallets and crates break, logs and pipes roll, a container is a '
+      + 'heavy block; cars hit them and are pushed, slowed, hurt and may puncture a tyre. The '
+      + 'trailer weighs less and sits lower; once the load is all off it draws bare. The loaded '
+      + 'transporter carries six real cars of the roster (three on each deck, nose to tail) and '
+      + 'drops them driverless, damaged by the fall; each leaves the deck as it falls. On the '
+      + 'highway the pieces go with the road behind you.',
+    wrong: 'A load that stays on a rolled trailer, a load that comes off in ordinary driving, '
+      + 'pieces that cannot be pushed, a trailer still drawn loaded when its load is gone, cars '
+      + "on the transporter that are not the game's own cars, a driverless car that drives off.",
   },
   {
     id: 'safari',

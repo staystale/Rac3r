@@ -18,7 +18,7 @@ const KEEP_SPEED = 0.9;
 
 /** The traffic's way of putting a driverless car on the road (traffic.ts dropWreck). */
 interface CarDropper { dropWreck(pose: { x: number; y: number; heading: number; vx: number;
-  vy: number }): { vx: number; vy: number } }
+  vy: number }, carId?: string): { vx: number; vy: number } }
 
 // m/s of speed change a car takes in coming off the deck and landing (hard: about a fall of 2 m to
 // 10 m/s), at most; its damage and debris are then the traffic's own
@@ -31,13 +31,16 @@ const FALL_DV_MPS = 6;
  * @param piece the car's place on it
  * @param traffic the traffic
  */
-function dropCar(body: LoadBody, piece: { along: number; across: number; vx?: number; vy?: number },
-  traffic: CarDropper): void {
+function dropCar(body: LoadBody, piece: { along: number; across: number; vx?: number; vy?: number;
+  carId?: string }, traffic: CarDropper): void {
   const cosH = Math.cos(body.heading), sinH = Math.sin(body.heading);
-  const car = traffic.dropWreck({ x: body.x - cosH * (body.spec.len / 2 + 2) - sinH * piece.across,
-    y: body.y - sinH * (body.spec.len / 2 + 2) + cosH * piece.across,
+  // (out the back, the nose-end cars further back, a little aside: they do not pile on a spot)
+  const back = body.spec.len / 2 + 2.5 + (body.spec.len / 2 - piece.along) * 0.5;
+  const side = (Math.random() - 0.5) * 3;
+  const car = traffic.dropWreck({ x: body.x - cosH * back - sinH * side,
+    y: body.y - sinH * back + cosH * side,
     heading: body.heading + (Math.random() - 0.5) * 0.8,
-    vx: (piece.vx ?? body.vx) * 0.7, vy: (piece.vy ?? body.vy) * 0.7 });
+    vx: (piece.vx ?? body.vx) * 0.7, vy: (piece.vy ?? body.vy) * 0.7 }, piece.carId);
   const knock = FALL_DV_MPS * (0.6 + Math.random() * 0.8);
   hit(car as never, car.vx + knock * cosH, car.vy + knock * sinH);
 }

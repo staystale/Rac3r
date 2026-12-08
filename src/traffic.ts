@@ -49,7 +49,8 @@ export function createTraffic({ rnd = Math.random } = {}) {
       x, y, radius, keepPolice),
     clearSpan: (fromS: number, toS: number) => clearSpan(ctx, fromS, toS),
     // a driverless car put on the road (a transporter's: ai/trafficDrop.ts)
-    dropWreck: (pose: Parameters<typeof dropWreck>[1]) => dropWreck(ctx, pose),
+    dropWreck: (pose: Parameters<typeof dropWreck>[1], carId?: string) =>
+      dropWreck(ctx, pose, carId),
     get list() { return ctx.list; }, get want() { return ctx.want; },
     // the police's orders (the heats, the suspects), the police chasing a driver gone
     // (its bust; none given: every police car), a traffic driver busted put away

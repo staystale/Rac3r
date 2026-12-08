@@ -9,6 +9,8 @@
 // pipes, wrapped pallets, a barrel's rings and shading, bark and bunks, a tarpaulin's ribs, the
 // cars of a transporter. Without the switch nothing here is read.
 import { FIX } from '../core/fixes.ts';
+import { TRANSPORTER_CARS } from '../physics/loadcars.ts';
+import { makeCar } from '../vehicle.ts';
 import type { CarProfile } from './carprofile.ts';
 import type { RenderCarSpec } from './types.ts';
 
@@ -205,32 +207,37 @@ function tarp(paint: Paint, frame: Frame): void {
   deckBand(paint, frame, 0x4a5238);
 }
 
-/** One car on a deck: a colour, its window band, two wheels. */
+/** One car on a deck, from the side: its paint, a window band, two wheels. */
 function carOn(paint: Paint, frame: Frame,
-      spot: { share: number; base: number; colour: number }): void {
-  const wide = colOf(frame, 0.2), tall = frame.scale * 1.3;
-  const top = rowOf(frame, spot.base) - tall, left = colOf(frame, spot.share);
-  paint(left, top + tall * 0.35, wide, tall * 0.65, spot.colour);
-  paint(left + wide * 0.22, top, wide * 0.5, tall * 0.4, spot.colour);
-  paint(left + wide * 0.27, top + 1, wide * 0.4, tall * 0.3, 0x15171d);
-  for (const wheel of [0.15, 0.7]) paint(left + wide * wheel, top + tall - 3, 3, 3, 0x16171c);
+  spot: { left: number; wide: number; base: number; colour: number }): void {
+  const tall = frame.scale * 1.3, top = rowOf(frame, spot.base) - tall;
+  paint(spot.left, top + tall * 0.35, spot.wide, tall * 0.65, spot.colour);
+  paint(spot.left + spot.wide * 0.22, top, spot.wide * 0.5, tall * 0.4, spot.colour);
+  paint(spot.left + spot.wide * 0.27, top + 1, spot.wide * 0.4, tall * 0.3, 0x15171d);
+  for (const wheel of [0.15, 0.7]) {
+    paint(spot.left + spot.wide * wheel, top + tall - 3, 3, 3, 0x16171c);
+  }
 }
 
-/** A car transporter: two decks of frame, with or without their cars. */
+/** A roster car's paint as 0xRRGGBB. */
+const paintOf = (carId: string): number =>
+  parseInt(String(makeCar(carId).spec.paint || '#888888').slice(1, 7), 16);
+
+/** A car transporter: two decks of frame, with or without the roster's cars in one line. */
 function transporter(paint: Paint, frame: Frame, withCars: boolean): void {
   const high = withCars ? 4.0 : 3.0, top = rowOf(frame, high), tall = rowOf(frame, DECK_M) - top;
   paint(colOf(frame, 0.02), top, colOf(frame, 0.95), tall, 0x23252b);
   for (const metres of [DECK_M + 0.1, 2.7]) paint(colOf(frame, 0.02), rowOf(frame, metres),
-      colOf(frame, 0.95), 2, 0x7a808a);
+    colOf(frame, 0.95), 2, 0x7a808a);
   for (const share of [0.02, 0.33, 0.66, 0.96]) paint(colOf(frame, share), top, 2, tall, 0x5a5f69);
   paint(colOf(frame, 0.02), top, colOf(frame, 0.95), 1, 0x7a808a);
   if (withCars) {
-    const colours = [0xb02a2a, 0x2a4f9c, 0xc9ccd4, 0x2f7a46, 0xd8b030, 0x6a4a8a];
-    [0.04, 0.3, 0.55, 0.78].forEach((share, idx) => {
-      carOn(paint, frame, { share, base: 2.8, colour: colours[idx % colours.length] });
-      carOn(paint, frame, { share: share + 0.01, base: DECK_M + 0.2,
-      colour: colours[(idx + 2) % colours.length] });
-    });
+    for (const entry of TRANSPORTER_CARS) {
+      const length = makeCar(entry.id).spec.len, metres = 13.6;
+      carOn(paint, frame, { left: colOf(frame, (entry.along + metres / 2 - length / 2) / metres),
+        wide: colOf(frame, length / metres), base: entry.deck === 'upper' ? 2.8 : DECK_M + 0.2,
+        colour: paintOf(entry.id) });
+    }
   }
   deckBand(paint, frame, 0x5a5f69);
 }

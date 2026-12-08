@@ -7,7 +7,7 @@
 // body step. At most MAX_WRECKS stay (the oldest goes); on a highway one more than WRECK_BEHIND_M
 // behind you goes.
 import { roadFrame } from "../highway.ts";
-import { reset } from "../vehicle.ts";
+import { makeCar, reset } from "../vehicle.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
 import { stepTrafficBody } from "./trafficPhys.ts";
 import { gearFor, newTrafficVehicle, rebuildCars } from "./trafficSpawn.ts";
@@ -22,13 +22,27 @@ const WRECK_INPUT: DriveInput = { steer: 0, throttle: 0, brake: 0.7, handbrake: 
 export interface DropPose { x: number; y: number; heading: number; vx: number; vy: number }
 
 /**
+ * A roster car as a traffic car, in its own paint (what was drawn on the transporter's deck).
+ * @param carId the roster id
+ * @returns the car
+ */
+function roadCar(carId: string): TrafficVehicle {
+  const car: TrafficVehicle = makeCar(carId);
+  car.traffic = true;
+  car.absOn = !!(car.spec.aids && car.spec.aids.abs);
+  car.tcsOn = !!(car.spec.aids && car.spec.aids.tcs);
+  return car;
+}
+
+/**
  * Puts a driverless road car on the ground.
  * @param ctx the traffic
  * @param pose where, which way it faces (rad) and how it moves (m/s)
+ * @param carId the roster car (none: a traffic car of the dice's choosing)
  * @returns the car
  */
-export function dropWreck(ctx: TrafficCtx, pose: DropPose): TrafficVehicle {
-  const car = newTrafficVehicle(ctx);
+export function dropWreck(ctx: TrafficCtx, pose: DropPose, carId?: string): TrafficVehicle {
+  const car = carId ? roadCar(carId) : newTrafficVehicle(ctx);
   reset(car, pose.x, pose.y, pose.heading);
   car.vx = pose.vx;
   car.vy = pose.vy;

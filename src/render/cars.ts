@@ -1,5 +1,6 @@
 // The CARS layer of the renderer: drawPixelCar and the garage lift sprite.
 import { TYRE_LOOK } from "../carpaint.ts";
+import { drawDeckCars } from './deckcars.ts';
 import { realScale, realShape } from "../carreal.ts";
 import {
   partRegion, cutPart, flatPart, withoutParts, isBare, drawnBit,
@@ -75,9 +76,8 @@ interface CarsContext extends CarsHelpers {
   view: View;
 }
 
-// A half track in whole px, the same on both sides: Math.round(side * half) sends -(k + 0.5) to -k
-// but +(k + 0.5) to k + 1 (a body's Wp is odd, its wheels at Wp / 2), so the right tyres stuck out
-// a pixel more. Half a pixel rounds toward the middle.
+// A half track in whole px, the same on both sides: Math.round(side * half) sends -(k + 0.5) to
+// -k but +(k + 0.5) to k + 1 (a body's Wp is odd), so the right tyres stuck out a pixel more.
 const wholeHalf = (half: number): number => Math.ceil(half - 0.5);
 
 /**
@@ -627,8 +627,7 @@ function drawRoofFlaps(ctx: CanvasRenderingContext2D, raised: number, sprite: Ca
  */
 function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.heading) {
   const { view, PPMz, toScreenX, toScreenY, pixelCar, damagedSprite, silhouette } = carsCtx;
-  // (a car whose wing / spoiler is off is painted without it - with its boot lid, where the
-  // wing stands on the lid: carbits.ts wingOnLid)
+  // (a car whose wing / spoiler is off is painted without it, and its boot lid: wingOnLid)
   const partLost = car.partLost || '', wingGone = partLost.includes('spoiler')
     || (partLost.includes('boot') && bitsOf(String(car.spec.id)).wingOnLid === true);
   const shown = drawnSpec(car.spec), spec = wingGone ? { ...shown, noWing: true } : shown,
@@ -638,7 +637,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   // (a wing the crush reached is torn off with the lost parts - carcorners.ts)
   const lost = lostWithTorn(car, spec, hurt);
   const sprite = lost ? lostSprite(car, spec, hurt, lost) : hurt;
-  // its clean sprite read on a quiet frame: a roll paints its sides from it (render/rollbody.ts)
+  // its clean sprite read on a quiet frame, for a roll's sides (rollbody.ts)
   if (!car._bodyMade) {
     car._bodyMade = true;
     prepareBody(sp0);
@@ -666,6 +665,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   // (a hanging exhaust under the body, its end on the road - render/hanging.ts)
   if (car.exhaustHang) drawHangingExhaust(view.ctx, spec, sprite);
   view.ctx.drawImage(sprite.c, -sprite.Lp / 2 - 2, -sprite.Wp / 2 - 2);
+  drawDeckCars(carsCtx, car);   // a loaded transporter's cars
   if (car.flaps) drawRoofFlaps(view.ctx, car.flaps, sprite);
   drawCarLamps(carsCtx, car, sprite);
   view.ctx.restore();
