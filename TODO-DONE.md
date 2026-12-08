@@ -19,6 +19,11 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+
+## PASSED 12-08, THE F1 TEAMS' SPREAD (owner: "I trust that it will be accurate ... different cars having slightly different tuning, that's a natural spread ... pass for now"; ?f1spread deleted, the default)
+
+- The ten F1 team cars' levels table (F1_SPREAD_LEVELS, src/newcars16.ts, none at 10) and their pace from the levels (power from the engine, grip and downforce from the body and suspension, the gear change from the drivetrain) are always on; the old uniform rows path is gone. SPREAD_SCALE stays 1 (owner: "leave it"): about a second first to last on Thruston, solo (tools/f1pace.mjs). The F1 laps of any tool that races them change from the old uniform ones.
+
 ## PASSED 12-08, THE NEW CARS (owner: "most of the new cars are good though, so yeah, we can pass them."; ?nextgen1, ?nextgen2, ?nextgen3, ?sst1, ?sst2 and car batch 7's ?hylux, ?discoverer, ?patroll, ?p405, ?zx16v, ?countryman, ?kamass, ?unimug deleted, the cars in the roster and their classes)
 
 - The three Next Gen Cup cars (Naffcar Chevvy Camarro ZL1, Naffcar Fjord Mustung Dark Hoarse, Naffcar Toyoter Camree XSE; Naffcar class), the two Stadium Super Trucks (Stadyum Supa Truck SST-1 and SST-2 Lite; Off-road / Super truck) and car batch 7 (Toyoter Hylux, Lend Discoverer, Nissun Patroll, Pugoat 405 Mi16, Citrone Zee-Ex 16V, Minnie Countryman, Kamass 4326, Mershady Unimug) are always in the roster. ?sst, the Super Truck TRACKS, is a separate switch and stays under test. Their built notes (specs, measured numbers, names) are in the sections below and in docs/specs/sst.md.

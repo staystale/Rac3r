@@ -1,7 +1,7 @@
 // f1pace.mjs - THE F1 TEAM CARS' LAPS, SOLO, SAME DRIVER (the lap-time benchmark: tools/lapdriver.mjs's
 // driver, a lap each to the millisecond), first to last and in order. The pace of the cars follows
-// their levels with ?f1spread=1 (src/newcars16.ts), the old rows without.
-//   [F1SPREAD=1] node tools/f1pace.mjs [level]      level default thruston
+// their levels (src/newcars16.ts F1_SPREAD_LEVELS).
+//   node tools/f1pace.mjs [level]      level default thruston
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
 import { createAutoDriver } from '../src/ai/autodrive.ts';
