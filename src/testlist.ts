@@ -24,6 +24,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'wrong way, something floating over the other leg of a hairpin.',
   },
   {
+    id: 'smokefade2',
+    added: '2026-12-08',
+    name: 'Smoke and dust trails fade out and never pop',
+    where: 'Test link + &smokefade2=1',
+    try: 'Burn out, drift, drive on gravel and sand with other cars around, and with smoke from a '
+      + 'damaged engine: the trails should thin and fade out to nothing, never vanish in one '
+      + 'step.',
+    wrong: 'A trail or a cloud that disappears at once, a puff that blinks out at the end, smoke '
+      + 'that looks different from before in any other way.',
+  },
+  {
     id: 'gritty',
     added: '2026-12-08',
     name: 'Gritty menu sounds, finish jingles by place, rock, bush and tree hits',
