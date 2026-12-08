@@ -10,7 +10,7 @@
 // carries each square's LEVEL AREA (1..4, coverfield.ts AREA_KINDS: the level's own snow, ice,
 // water, packed snow), whose own levels are tried before the weather's; a bare
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
-import { GLASS_LOOK, OIL_LOOK, WATER_LOOK, glslList } from "./coverlooks.ts";
+import { FUEL_LOOK, GLASS_LOOK, MILK_LOOK, OIL_LOOK, WATER_LOOK, glslList } from "./coverlooks.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
@@ -40,6 +40,8 @@ const CELL_SQ = Math.round(WEAR_CELL / FIELD_SQ);
 // a cell's cracked ice (world/icecrack.ts): CRACK_CODE + its crack step - 1 (11..14); a cell's
 // oil (world/oil.ts): OIL_CODE, drawn as kind 5; its glass (world/debris.ts): GLASS_CODE, kind 6
 const CRACK_CODE = 11, OIL_CODE = CRACK_CODE + CRACK_STEPS, GLASS_CODE = OIL_CODE + 1;
+// a tanker's fuel (kind 7) and milk (kind 8), drawn as the oil is (render/coverlooks.ts)
+const FUEL_CODE = GLASS_CODE + 1, MILK_CODE = FUEL_CODE + 1;
 
 // a full-screen quad without vertex data
 const VERTEX = `#version 300 es
@@ -102,6 +104,8 @@ int kindOf(ivec2 square, out float depth) {
     depth = RIM_DEPTH * 0.5;
     if (code == ${OIL_CODE}) return 5;
     if (code == ${GLASS_CODE}) return 6;
+    if (code == ${FUEL_CODE}) return 7;
+    if (code == ${MILK_CODE}) return 8;
     return code == 7 ? 1 : code == 8 ? 2 : code == 9 ? 3 : code == 10 ? 4 : 2;
   }
   vec3 catchRgb = texelFetch(catchTex, slot, 0).rgb;
@@ -130,6 +134,20 @@ vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
       : vec4(mix(vec3(${glslList(OIL_LOOK.body)}), vec3(${glslList(OIL_LOOK.sheen)}),
         max(sheen, streak) * ${glslList([OIL_LOOK.sheenShare])}),
         ${glslList([OIL_LOOK.alpha])} + ${glslList([OIL_LOOK.thickAlpha])} * thick);
+  }
+  if (kind == 7) {
+    float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
+    return rim ? vec4(${glslList(FUEL_LOOK.rim)})
+      : vec4(mix(vec3(${glslList(FUEL_LOOK.body)}), vec3(${glslList(FUEL_LOOK.sheen)}),
+        max(sheen, streak) * ${glslList([FUEL_LOOK.sheenShare])}),
+        ${glslList([FUEL_LOOK.alpha])} + ${glslList([FUEL_LOOK.thickAlpha])} * thick);
+  }
+  if (kind == 8) {
+    float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
+    return rim ? vec4(${glslList(MILK_LOOK.rim)})
+      : vec4(mix(vec3(${glslList(MILK_LOOK.body)}), vec3(${glslList(MILK_LOOK.sheen)}),
+        max(sheen, streak) * ${glslList([MILK_LOOK.sheenShare])}),
+        ${glslList([MILK_LOOK.alpha])} + ${glslList([MILK_LOOK.thickAlpha])} * thick);
   }
   if (kind == 1) {
     return rim ? vec4(${glslList(WATER_LOOK.rim)})
@@ -285,6 +303,8 @@ function ownedCode(cell: WearCell): number {
   if (step) return CRACK_CODE + step - 1;
   const cover = cellCoverOnGpu(cell);
   if (cover === 'oil') return OIL_CODE;
+  if (cover === 'fuel') return FUEL_CODE;
+  if (cover === 'milk') return MILK_CODE;
   if (cover === 'glass') return GLASS_CODE;
   return cover ? FORCED_CODE + FORCED_COVERS.indexOf(cover) : 255;
 }

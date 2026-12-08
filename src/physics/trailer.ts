@@ -17,23 +17,32 @@ import { spec as rowSpec, type Spec } from '../cars.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
 import { PAINT_STOCK } from '../carpaint.ts';
 import { trailerTipGive } from './trailroll.ts';
+import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
+import { FIX } from '../core/fixes.ts';
 
 /**
  * A trailer: a car body stepped here, whether its pin still holds, the pin's gap (m), and where
  * its tractor was after the last step (a jump from there is a reset).
  */
 export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
+  // a tanker's litres left and its leak's rate (world/tankspill.ts)
+  litres?: number; leakLps?: number; dropS?: number;
   towedBy?: { x: number; y: number; heading: number };
   // (where a reset puts it - game/rigreset.ts; taken once by lineUpTrailer)
   resetPose?: { x: number; y: number; heading: number } | null };
 /** A tractor that may tow one. */
-export type Tractor = Car & { trailer?: Trailer | null; hitchLoad?: number };
+export type Tractor = Car & { trailer?: Trailer | null; hitchLoad?: number;
+  // the garage's TRAILER row (TRAILER_CHOICES id) the next trailer is built from
+  trailerChoice?: string };
 
 // the tractor that tows a trailer
 export const TRACTOR_ID = 'scanyah-r450';
 // the garage's TRAILER row for a tractor unit (menu/garage.ts; owner: no load chooser): none, or
 // the half-loaded curtainsider - hitched unless the player chose none
 export const TRAILER_CHOICES = [{ id: 'curtain', name: 'CURTAINSIDER · HALF-FULL' },
+  // (?cargo: the flatbeds, the box and the tankers with their loads - physics/cargo.ts)
+  ...(FIX.cargo ? CARGO_CHOICES.filter((choice) => !choice.more || FIX.cargomore)
+    .map((choice) => ({ id: choice.id, name: choice.name })) : []),
   { id: 'none', name: 'WITHOUT' }];
 
 /**
@@ -44,6 +53,7 @@ export const TRAILER_CHOICES = [{ id: 'curtain', name: 'CURTAINSIDER · HALF-FUL
  */
 export function chooseTrailer(car: Tractor, choice: string | undefined): void {
   if (String(car.spec.id).split('#')[0] !== TRACTOR_ID) return;
+  car.trailerChoice = choice;
   if (choice === 'none') car.trailer = null;
   else if (car.trailer === null) car.trailer = undefined;
 }
@@ -67,16 +77,24 @@ const ROLL_RES = 0.006, BRAKE_SHARE = 0.9;
 /**
  * The trailer's full spec: its row (newcars.ts SCANYAH_TRAILER) and its paint parts over a spec's
  * shared defaults (the tractor's), its wheelbase (the pin to its axle group) and its yaw inertia
- * (a box's: no izzK, a car's feel).
+ * (a box's: no izzK, a car's feel); with ?cargo a garage choice's body and load set its mass and
+ * the height of its centre of gravity (physics/cargo.ts).
+ * @param choiceId the garage's TRAILER choice (none: the half-loaded curtainsider)
  * @returns the spec
  */
-function trailerSpec(): Spec {
+function trailerSpec(choiceId?: string): Spec {
   const out = { ...rowSpec(TRACTOR_ID), ...SCANYAH_TRAILER,
     ...PAINT_STOCK[SCANYAH_TRAILER.id] } as Spec;
+  const cargo = cargoOf(choiceId);
+  if (cargo) {
+    out.mass = cargo.emptyKg + cargo.loadKg;
+    out.cg = cargo.cgM;
+    out.cargo = cargo.id;
+  }
   out.L = out.lf + out.lr;
   out.Izz = out.mass * (out.len * out.len + out.wid * out.wid) / 12;
   // (its springs, tyres and load lift it at physics/trailroll.ts TRAILER_TIP_G)
-  (out as Spec & { tipGive?: number }).tipGive = trailerTipGive(out);
+  (out as Spec & { tipGive?: number }).tipGive = cargo ? REFERENCE_TIP_GIVE : trailerTipGive(out);
   return out;
 }
 
@@ -172,7 +190,7 @@ export function rigExtents(car: Tractor, towing: boolean): { front: number; rear
   const half = car.spec.len / 2;
   if (!towing || car.trailer === null || String(car.spec.id).split('#')[0] !== TRACTOR_ID)
     return { front: half, rear: half };
-  const trailer = trailerSpec();
+  const trailer = trailerSpec((car as Tractor).trailerChoice);
   const pinBack = car.spec.lr - FIFTH_WHEEL_AHEAD;
   return { front: half, rear: Math.max(half, pinBack + trailer.lf + trailer.len / 2) };
 }
@@ -184,7 +202,7 @@ export function rigExtents(car: Tractor, towing: boolean): { front: number; rear
  * @returns the lengths
  */
 export function rigGeometry(car: Car) {
-  const trailer = trailerSpec();
+  const trailer = trailerSpec((car as Tractor).trailerChoice);
   return { pinBack: car.spec.lr - FIFTH_WHEEL_AHEAD, lf: trailer.lf, wheelbase: trailer.L!,
     len: trailer.len, wid: trailer.wid };
 }
@@ -195,7 +213,7 @@ export function rigGeometry(car: Car) {
  * @returns m behind its middle, its length and width
  */
 export function trailerBehind(car: Car): { back: number; len: number; wid: number } {
-  const trailer = trailerSpec();
+  const trailer = trailerSpec((car as Tractor).trailerChoice);
   return { back: car.spec.lr - FIFTH_WHEEL_AHEAD + trailer.lf, len: trailer.len,
     wid: trailer.wid };
 }
@@ -208,7 +226,8 @@ export function trailerBehind(car: Car): { back: number; len: number; wid: numbe
 export function attachTrailer(car: Tractor): Trailer | null {
   if (String(car.spec.id).split('#')[0] !== TRACTOR_ID) return null;
   const trailer = makeCar(TRACTOR_ID) as Trailer;
-  trailer.spec = trailerSpec();
+  trailer.spec = trailerSpec(car.trailerChoice);
+  trailer.litres = cargoOf(car.trailerChoice)?.litres;
   car.trailer = trailer;
   lineUpTrailer(car, trailer);
   return trailer;
