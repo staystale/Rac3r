@@ -66,6 +66,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'the start screen.',
   },
   {
+    id: 'acropolis',
+    added: '2026-12-08',
+    name: 'Acropolis (WRC stage 5): narrow rocky mountain gravel climb in Greece',
+    where: 'Test link + &acropolis=1: TRACK SELECT > RALLY, Acropolis Anchovy',
+    try: 'Drive the 2.3 km climb past olive trees and dry-stone walls: hairpins, boulders close to '
+      + 'the road, a long stage of loose gravel. Small rocks move when hit; boulders and walls '
+      + 'do not.',
+    wrong: 'A boulder, wall or tree you cannot avoid on the road, painted lines on the gravel, a '
+      + 'stage far under 3 or over 6 minutes.',
+  },
+  {
     id: 'seasongrass',
     added: '2026-12-08',
     name: 'The grass shade follows the local season (slightly)',
