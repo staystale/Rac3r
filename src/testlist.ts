@@ -129,8 +129,10 @@ export const TEST_LIST: TestEntry[] = [
     name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
     where: 'Add ?cargo=1&cargospill=1; the fuel or milk tanker behind the Scanyah; hit a wall or '
       + 'roll it',
-    try: 'A hard hit on the tanker, or rolling it, opens its tank: the litres run out behind it as '
-      + 'dark fuel or pale milk on the road (as oil does: slippery, about 0.3 of the grip for '
+    try: 'A hard hit on the tanker, rolling it, or lying on its side opens its tank: the litres '
+      + 'run out under, behind and beside it, the pool growing the longer it runs (beside the '
+      + 'trailer, where you can see it), as brown fuel with a sheen or pale milk on the road '
+      + '(as oil does: slippery, about 0.3 of the grip for '
       + 'fuel, 0.55 for milk; sand, gravel and grass soak it up; rain washes milk away) and the '
       + 'trailer weighs less as it empties. Drive through it. No fire. Sound: a quiet gush fading '
       + 'out as the tank splits, then a glug that gets quieter as it empties (the same pitch) and '
@@ -139,6 +141,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'forever on grass, the truck still the same weight when empty, any fire. A gush from a '
       + 'nudge that does not leak, a glug that goes on after the tank is empty or cuts off with '
       + 'a click, the sound staying at your car when the trailer is left behind.',
+  },
+  {
+    id: 'cargoroll',
+    added: '2026-12-08',
+    name: 'Each trailer rolls as itself: tanker, container, pipes, logs, tarpaulin, transporter',
+    where: 'Add ?cargo=1&cargomore=1&cargospill=1&cargoroll=1; the TRAILER row of the Scanyah; '
+      + 'tip a trailer over on a bend',
+    try: 'Roll each trailer and look at it on its side and on its roof: a tanker is a round barrel '
+      + 'with its rings, a container is orange corrugated steel on the deck, pipes are strapped '
+      + 'tubes, logs are bark between bunks, the tarpaulin is a ribbed olive dome, a transporter '
+      + 'shows its cars (or the empty frame). Each is different at every stage of the roll.',
+    wrong: 'Any trailer that lies down as the plain grey curtainsider, a side that does not match '
+      + 'its top view, a trailer that flickers at a roll angle, a tanker with a square body.',
   },
   {
     id: 'safari',

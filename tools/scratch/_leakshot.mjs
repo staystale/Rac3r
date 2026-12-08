@@ -1,40 +1,70 @@
-// _leakshot.mjs - are leaked water and spilled oil DRAWN? (owner 11-03: "oil wasn't showing ...
-// nor were radiator drips"). Puts a line of oil cells and a line of wet cells (as the sump drip and
-// the radiator drip make them) on the road ahead of the player's car, then shoots the phone-size
-// screen by day and at night (?night=0.94, the owner's Knobhill run). node tools/scratch/_leakshot.mjs [level]
-import { startServer, launchBrowser } from '../lib/browser.mjs';
-const level = process.argv[2] || 'knobhill';
-const srv = await startServer();
+// _leakshot.mjs - A SPLIT TANKER'S LEAK IN THE REAL GAME (scratch; ?cargo ?cargomore ?cargospill):
+// the Scanyah with a tanker, the trailer set on its side (or hit hard), the game's own stepWorld run;
+// every second: litres, leakLps, the cells written (count of oil-kind cover cells within 6 m of the
+// trailer) and whether the cover draws; a shot at 390x844 and 844x390. node
+// tools/scratch/_leakshot.mjs <level> <choice> <how: side|wall> <out-prefix> [extra query]
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
+
+const [LEVEL = 'lab', CHOICE = 'tanker-fuel', HOW = 'side', PREFIX = 'shots/leak/x', EXTRA = ''] =
+  process.argv.slice(2);
+const dir = PREFIX.replace(/[^/]*$/, '');
+mkdirSync(dir || '.', { recursive: true });
+const server = await startServer();
 const browser = await launchBrowser();
 try {
-  for (const night of (process.env.SHOTQ ? [process.env.SHOTQ] : ['', '&night=0.94'])) {
-    const ctx = await browser.newContext({ viewport: { width: 440, height: 751 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    const page = await ctx.newPage(); const errs = [];
-    page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto(srv.url + `/?touch=1&guide=0&menu=0&rules=0&level=${level}${night}`);
-    await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 60000 });
-    await page.evaluate((lv) => window.__game.launch(lv, 'hatch-fwd', { ai: 0, laps: 9 }), level);
-    await page.waitForTimeout(1500); await page.touchscreen.tap(220, 375); await page.waitForTimeout(1500);
-    const info = await page.evaluate(async () => {
-      const game = window.__game, car = game.car;
-      const oil = await import('/src/world/oil.ts'), wear = await import('/src/world/wear.ts');
-      const fx = Math.cos(car.heading), fy = Math.sin(car.heading), sx = -fy, sy = fx;
-      let oilN = 0, wetN = 0;
-      for (let d = 6; d <= 30; d += 1.5) {
-        // oil 2 m to the right of the car's line, water 2 m to the left
-        if (oil.spillOil(car.x + fx * d + sx * 2, car.y + fy * d + sy * 2, 2)) oilN++;
-        const cell = wear.getCell(Math.floor((car.x + fx * d - sx * 2) / wear.WEAR_CELL), Math.floor((car.y + fy * d - sy * 2) / wear.WEAR_CELL), true);
-        if (cell && !cell.fixed && !cell.cover) {
-          Object.assign(cell, { cover: 'wet', standing: true, dry: 0, scrub: 0, passes: 0, current: 'wet' });
-          wear.wearDirty.push(cell); wetN++;
-        }
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (msg) => { if (/^LEAK/.test(msg.text())) console.log(msg.text()); });
+  await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1`
+    + `&cargo=1&cargomore=1&cargospill=1&watersplash=1${EXTRA}`);
+  await page.waitForTimeout(1200);
+  await page.mouse.click(195, 422);
+  await page.waitForTimeout(800);
+  await page.evaluate(async ([level, choice, how]) => {
+    const game = window.__game;
+    game.launch(level, 'scanyah-r450', { ai: 0, trailer: choice,
+      weather: { mode: 'dry', season: 2, seed: 4 } });
+    await new Promise((done) => setTimeout(done, 7000));
+    const car = game.car, trailer = car.trailer;
+    if (level === 'lab') { car.x += 80; car.y += 20; }
+    await new Promise((done) => setTimeout(done, 2500));
+    const lab = await import('/src/lab.ts');
+    const wear = await import('/src/world/wear.ts');
+    const tank = await import('/src/world/tankspill.ts');
+    window.__leak = { lab, wear, tank };
+    if (how === 'side') {
+      Object.assign(trailer, { vx: 0, vy: 0, yawRate: 0, pinFree: true,
+        roll: { phase: 'side', phi: Math.PI / 2, w: 0, still: 0 } });
+    }
+    window.__t0 = trailer.litres;
+  }, [LEVEL, CHOICE, HOW]);
+  for (let sec = 0; sec <= 6; sec++) {
+    const row = await page.evaluate(async (how) => {
+      const game = window.__game, loop = await import('/src/game/loop.ts');
+      const car = game.car, trailer = car.trailer, { wear } = window.__leak;
+      for (let n = 0; n < 120; n++) {
+        Object.assign(car, { vx: 0, vy: 0, yawRate: 0 });
+        loop.stepWorld({ steer: 0, throttle: 0, brake: 1, handbrake: 1 });
       }
-      return { oilN, wetN, base: wear.groundSurfaceAt(car.x + fx * 10, car.y + fy * 10).id };
-    });
-    await page.waitForTimeout(1500);
-    const name = `tools/scratch/_leakshot-${level}${night ? (night.includes('night') ? '-night' : '-q') : '-day'}.png`;
-    await page.screenshot({ path: name });
-    console.log(`${name}: oil cells ${info.oilN}, wet cells ${info.wetN}, ground ahead ${info.base}`, errs[0] || '');
-    await ctx.close();
+      let cells = 0;
+      const hx = trailer.x - Math.cos(trailer.heading) * trailer.spec.lr,
+        hy = trailer.y - Math.sin(trailer.heading) * trailer.spec.lr;
+      for (let dx = -6; dx <= 6; dx += 1) for (let dy = -6; dy <= 6; dy += 1) {
+        const cell = wear.getCell(Math.floor((hx + dx) / wear.WEAR_CELL),
+          Math.floor((hy + dy) / wear.WEAR_CELL), false);
+        if (cell && /fuel|milk|oil/.test(String(cell.cover))) cells++;
+      }
+      return { litres: Math.round(trailer.litres), lps: Math.round(trailer.leakLps || 0), cells,
+        phase: trailer.roll?.phase || null, z: trailer.z, x: Math.round(trailer.x),
+        y: Math.round(trailer.y), lr: trailer.spec.lr };
+    }, HOW);
+    console.log('LEAK t=' + sec, JSON.stringify(row));
+    if (sec === 3) await page.screenshot({ path: `${PREFIX}-390x844.png` });
   }
-} finally { await browser.close(); srv.stop(); }
+  console.log(errors.length ? 'ERRORS ' + errors.join('|') : 'no page errors');
+} finally {
+  await browser.close();
+  server.stop();
+}

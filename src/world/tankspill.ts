@@ -9,12 +9,13 @@ import { FIX } from '../core/fixes.ts';
 import { cargoOf } from '../physics/cargo.ts';
 import { crashOil, rollOil, spillOil, SPILL_GEN, DROP_TRIES } from './oil.ts';
 import { noteLiquid } from '../liquidqueue.ts';
+import { deckShiftOf } from './deckwear.ts';
 
 /** A tanker trailer's liquid state (set where it is hitched: physics/trailer.ts). */
 export interface TankBody {
   x: number; y: number; heading: number; spec: { id: string; mass: number; lr: number;
-    cargo?: string };
-  litres?: number; leakLps?: number; dropS?: number;
+    len?: number; wid?: number; cargo?: string };
+  litres?: number; leakLps?: number; dropS?: number; litresOut?: number; crossing?: number;
 }
 
 // a hit of this damage (damage.ts) or more may open the tank, surely at TANK_SURE; the leak runs
@@ -25,9 +26,13 @@ const TANK_HIT = 0.25, TANK_SURE = 0.7, LEAK_L_PER_AMT = 600, ROLL_LEAK_LPS = 90
 // lean (a hair-raising lean is likelier than a lift), a tanker rolling or lying on its roof at
 // ROLL_LEAK_LPS, on its side SIDE_LEAK_LPS (it keeps running out while it lies there); EST
 const TIP_OPEN_PER_S = 0.8, TIP_LEAK_LPS = 150, SIDE_LEAK_LPS = 500, FULL_LEAN_RAD = 0.3;
-// a leak lays its drops every DROP_S, 1 to 3 cells a tick by its rate (one more per 100 L a
-// tick), over REACH_M m round the hole (behind the axles: the tank's rear third), EST
-const DROP_S = 0.2, REACH_M = 1.5;
+// a leak lays its drops every DROP_S, 3 cells a tick and one more per 40 L a tick (to 10), over a
+// disc round the hole at the tank's back end: REACH_M m at first, growing with the litres out
+// (REACH_PER_ROOT_L m per root litre, to REACH_MAX_M): the pool runs out from under the lying
+// trailer, behind and round it, not as a 3 m patch beneath it (which was all there was); EST
+const DROP_S = 0.2, REACH_M = 1.5, REACH_PER_ROOT_L = 0.06, REACH_MAX_M = 9;
+const ALONGSIDE_SHARE = 0.5, ALONGSIDE_REACH = 0.5;
+const DROP_BASE = 3, DROP_MAX = 10, DROP_L_PER_CELL = 40;
 
 /**
  * Whether a trailer is a tanker this feature handles.
@@ -111,20 +116,38 @@ export function stepTankerLeak(body: TankBody, dt: number): void {
   const cargo = cargoOf(body.spec.cargo)!;
   const out = Math.min(body.litres, body.leakLps * dt);
   body.litres -= out;
+  body.litresOut = (body.litresOut || 0) + out;
   body.spec.mass = cargo.emptyKg + body.litres * cargo.loadKg / cargo.litres!;
   body.dropS = (body.dropS || 0) - dt;
   if (body.litres <= 0) body.leakLps = 0;
   if (body.dropS > 0) return;
   body.dropS = DROP_S;
-  // the hole: the tank's rear, behind its axle group
-  const holeX = body.x - Math.cos(body.heading) * body.spec.lr;
-  const holeY = body.y - Math.sin(body.heading) * body.spec.lr;
-  const cells = 3 + Math.min(4, Math.floor(body.leakLps * DROP_S / 60));
+  // the hole: the tank's back end (on a bridge or in a tunnel, its own ground)
+  const half = body.spec.len ? body.spec.len / 2 : body.spec.lr;
+  const holeX = body.x - Math.cos(body.heading) * half + deckShiftOf(body);
+  const holeY = body.y - Math.sin(body.heading) * half;
+  const reachM = Math.min(REACH_MAX_M, REACH_M + REACH_PER_ROOT_L * Math.sqrt(body.litresOut));
+  const cells = DROP_BASE + Math.min(DROP_MAX - DROP_BASE,
+    Math.floor(body.leakLps * DROP_S / DROP_L_PER_CELL));
+  const cosH = Math.cos(body.heading), sinH = Math.sin(body.heading);
+  const shift = deckShiftOf(body), wide = body.spec.wid || 2.5;
   for (let drop = 0; drop < cells; drop++) {
     for (let attempt = 0; attempt < DROP_TRIES; attempt++) {
-      const angle = Math.random() * Math.PI * 2, reach = Math.random() * REACH_M;
-      if (spillOil(holeX + Math.cos(angle) * reach, holeY + Math.sin(angle) * reach, SPILL_GEN,
-        liquid)) break;
+      // (half the drops at the hole's end; half run out along the tank's length, beside it - the
+      // side it lies on - where a camera on the cab sees them)
+      let spotX = holeX, spotY = holeY;
+      if (Math.random() < ALONGSIDE_SHARE) {
+        const along = (Math.random() - 0.5) * half * 2 * 0.9;
+        const lateral = (Math.random() < 0.5 ? 1 : -1)
+          * (wide / 2 + Math.sqrt(Math.random()) * reachM * ALONGSIDE_REACH);
+        spotX = body.x + shift + cosH * along - sinH * lateral;
+        spotY = body.y + sinH * along + cosH * lateral;
+      } else {
+        const angle = Math.random() * Math.PI * 2, reach = Math.sqrt(Math.random()) * reachM;
+        spotX += Math.cos(angle) * reach;
+        spotY += Math.sin(angle) * reach;
+      }
+      if (spillOil(spotX, spotY, SPILL_GEN, liquid)) break;
     }
   }
 }

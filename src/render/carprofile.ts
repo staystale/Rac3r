@@ -7,6 +7,7 @@
 // paintUnderProfile paint them in the car's colours at its drawn length; heightsPx gives the body's
 // height along its length for the rolled body (render/rollbody.ts).
 import { SPRITE_PPM } from "./shared.ts";
+import { cargoProfile, hasCargoRoll, paintCargoSide } from './cargoroll.ts';
 import { shade } from "../render.ts";   // hoisted, only called at draw time (no cycle)
 import { tyreBox } from "./cars.ts";
 import type { RenderCarSpec } from "./types.ts";
@@ -503,7 +504,8 @@ export const PROFILES: Record<string, CarProfile> = {
  * @returns its profile
  */
 export const profileOf = (spec: RenderCarSpec): CarProfile =>
-  PROFILES[String(spec.id).split('#')[0]] || PROFILES['hatch-fwd'];
+  (hasCargoRoll(spec) && cargoProfile(spec.cargo!))
+  || PROFILES[String(spec.id).split('#')[0]] || PROFILES['hatch-fwd'];
 
 /**
  * px per real metre for a car: its drawn length over its real one.
@@ -615,6 +617,8 @@ export function paintSideProfile(spec: RenderCarSpec, accents?: SideAccents): Pr
       shade(paint, 0.6));
   rect(lengthPx - 2, heightPx - waist - 3, 2, 2, '#fff3c4');
   rect(0, heightPx - waist - 3, 2, 2, '#c8342a');
+  // (?cargoroll: a cargo trailer's own side over the plain one, its wheels after)
+  if (hasCargoRoll(spec)) paintCargoSide(spec, img, lengthPx, heightPx, scale);
   sideWheels(spec, rect, lengthPx, heightPx);
   return { img, Lp: lengthPx, Hp: heightPx };
 }
