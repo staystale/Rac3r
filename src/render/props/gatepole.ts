@@ -3,6 +3,8 @@
 // flags between. `s` scales it.
 import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
+import { gatePoleBlink } from '../../game/gates.ts';
+import { COL } from '../../world/colours.ts';
 
 /**
  * Draws a gate pole: its long shadow, the pole's foot and a banner of orange and white stripes.
@@ -18,7 +20,9 @@ export function drawGatePole(propCtx: PropCtx, prop: Prop, ppm: number): void {
   };
   paint(0.3, 0.2, 5.2, 1.6, 'rgba(10,12,16,0.30)');
   paint(-0.3, -0.3, 0.6, 0.6, '#2a2d33');
-  const stripes = 5, main = prop.col || '#e0701c';
+  // (?soundtwins: the crossed gate's two end poles blink green and white)
+  const blink = gatePoleBlink(prop.x, prop.y);
+  const stripes = 5, main = blink === null ? prop.col || '#e0701c' : blink ? '#ffffff' : COL.live;
   for (let stripe = 0; stripe < stripes; stripe++) {
     paint(0.3 + stripe * 0.9, -1.5, 0.9, 2.6, stripe % 2 ? '#f6f2e6' : main);
   }

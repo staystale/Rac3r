@@ -23,6 +23,7 @@ import { repair } from '../damage.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { game, shared } from './state.ts';
 import { sfx, sfxRandom, startFuelSfx } from '../audiosfx.ts';
+import { FIX } from '../core/fixes.ts';
 import type { GameCar } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 
@@ -89,6 +90,9 @@ export function resetPitStop(): void {
   game.pitBox = null;
   game.pitParked = false;
   tyresAt = 0;
+  Object.assign(later, { tyre: null, repair: false, fuelLeft: 0, fuelFrom: 0, lift: 0 });
+  game.pitWheels = null;
+  (game.car as GameCar).pitLift = 0;
   (game.car as GameCar & { _pitPen?: number })._pitPen = 0;
   // (no box held)
   (game.car as GameCar & BoxCar)._pitPick = -1;
@@ -173,15 +177,23 @@ export function pitChosen(choice: PitChoice | null): void {
   }
   const car = game.car, work = workTime(choice, pitView().damage);
   if (choice.tyre) {
-    applyTyre(car.spec, choice.tyre);
-    car.tyreWear = [0, 0, 0, 0];
+    // (?soundtwins: the tyres go on at the last wheel-gun shot, not at the confirm)
+    if (FIX.soundtwins) later.tyre = choice.tyre;
+    else fitChosenTyre(choice.tyre);
     freshOnGo = true;
     pit.tyresDone = true;
     tyresAt = performance.now();
   }
-  if (choice.repair) repair(car);
+  // (?soundtwins: the repair at the repair sound, the fuel as it flows)
+  if (choice.repair) {
+    if (FIX.soundtwins) later.repair = true;
+    else repair(car);
+  }
   const litres = choice.fuel ? refuelLitres(car, choice.fuel) : 0;
-  if (choice.fuel) addFuel(car, litres);
+  if (choice.fuel) {
+    if (FIX.soundtwins) later.fuelLeft = litres;
+    else addFuel(car, litres);
+  }
   pit.phase = 'work';
   planStopSounds(choice, litres);
   pit.until = pit.clock + work;
@@ -206,15 +218,21 @@ function planStopSounds(choice: PitChoice, litres: number): void {
   const start = pit.clock;
   SOUNDS.length = 0;
   SOUNDS.push({ at: start, run: () => sfx('jack') });
-  if (choice.repair) SOUNDS.push({ at: start + REPAIR_AT_S, run: () => sfx('repair') });
+  if (choice.repair) {
+    SOUNDS.push({ at: start + REPAIR_AT_S, run: () => { sfx('repair'); doLaterRepair(); } });
+  }
   if (choice.tyre) {
-    const shots = sfxRandom() < 0.5 ? 1 : 2;
+    const shots = sfxRandom() < 0.5 ? 1 : 2, times: number[] = [];
     for (let shot = 0; shot < shots; shot++) {
-      SOUNDS.push({ at: start + WHEELGUN_FROM_S + sfxRandom() * WHEELGUN_WINDOW_S,
-        run: () => sfx('wheelgun') });
+      times.push(start + WHEELGUN_FROM_S + sfxRandom() * WHEELGUN_WINDOW_S);
     }
+    // (?soundtwins: the shots in the order they sound: the first one the front wheels)
+    if (FIX.soundtwins) times.sort((first, second) => first - second);
+    times.forEach((when, shot) => SOUNDS.push({ at: when,
+      run: () => { sfx('wheelgun'); if (FIX.soundtwins) wheelGunShot(shot, times.length); } }));
   }
   if (litres > 0) {
+    later.fuelFrom = start + STOP_START_S;
     SOUNDS.push({ at: start + STOP_START_S, run: () => { stopFuel = startFuelSfx(); } });
     SOUNDS.push({ at: start + STOP_START_S + litres / REFUEL_L_PER_S, run: endFuelSound });
   }
@@ -233,6 +251,68 @@ function stepStopSounds(): void {
   }
 }
 
+// ?soundtwins: THE STOP'S RESULTS ON ITS SOUNDS' CLOCK. What the stop does to the car waits for the
+// sound that goes with it (the total time is unchanged: pit.until): the repair at the repair sound,
+// the tyres at the last wheel-gun shot (each shot flashes its wheels on the HUD's tyre diagram:
+// the first shot the front pair, the second the rear; a single one all four), the fuel as it flows,
+// and the car lifts (its shadow slides) while it is on the jack. Whatever has not come by the GO is
+// done then.
+const later = { tyre: null as string | null, repair: false, fuelLeft: 0, fuelFrom: 0, lift: 0 };
+// how fast the car rises onto the jack and drops off it, 1/s
+const LIFT_RATE = 8;
+
+/**
+ * Fits the chosen tyre now: the set, and wear back to nothing.
+ * @param tyreId the tyre
+ */
+function fitChosenTyre(tyreId: string): void {
+  applyTyre(game.car.spec, tyreId);
+  game.car.tyreWear = [0, 0, 0, 0];
+}
+
+/** The repair, when its sound plays (?soundtwins). */
+function doLaterRepair(): void {
+  if (!later.repair) return;
+  later.repair = false;
+  repair(game.car);
+}
+
+/**
+ * One shot of the wheel gun: the wheels it works flash on the tyre diagram; the last shot fits the
+ * tyres.
+ * @param shot which shot, 0 first
+ * @param shots how many there are
+ */
+function wheelGunShot(shot: number, shots: number): void {
+  const front = shots === 1 || shot === 0, rear = shots === 1 || shot === 1;
+  game.pitWheels = { at: performance.now(), wheels: [front, front, rear, rear] };
+  if (shot === shots - 1 && later.tyre) {
+    fitChosenTyre(later.tyre);
+    later.tyre = null;
+  }
+}
+
+/** Each step of the stop: the fuel flowing in, the car's lift easing on or off the jack. */
+function stepStopTwins(): void {
+  if (later.fuelLeft > 0 && pit.clock >= later.fuelFrom) {
+    const litres = Math.min(later.fuelLeft, REFUEL_L_PER_S * PHYSICS_STEP_SECONDS);
+    addFuel(game.car, litres);
+    later.fuelLeft -= litres;
+  }
+  const aim = pit.phase === 'work' ? 1 : 0;
+  later.lift += (aim - later.lift) * Math.min(1, LIFT_RATE * PHYSICS_STEP_SECONDS);
+  game.car.pitLift = later.lift;
+}
+
+/** The work is over: whatever the sounds have not done yet is done. */
+function finishStopResults(): void {
+  if (later.tyre) fitChosenTyre(later.tyre);
+  later.tyre = null;
+  doLaterRepair();
+  if (later.fuelLeft > 0) addFuel(game.car, later.fuelLeft);
+  later.fuelLeft = 0;
+}
+
 /** The menu opens (game/menuflow.ts: the menu's own screen), the race running on. */
 function openMenu(): void {
   pit.phase = 'menu';
@@ -247,7 +327,9 @@ function stepPitClock(): void {
   const car = game.car as GameCar & { _pitPen?: number };
   car._pitPen = pitRule() && !pit.tyresDone ? MISSED_STOP_S : 0;
   stepStopSounds();
+  if (FIX.soundtwins) stepStopTwins();
   if (pit.phase === 'work' && pit.clock >= pit.until) {
+    if (FIX.soundtwins) finishStopResults();
     endFuelSound();
     if (freshOnGo) fitFreshTyreTemps(game.car);
     freshOnGo = false;

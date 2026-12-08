@@ -98,6 +98,11 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
+  // ?soundtwins (owner 12-08: "every audio cue has a visual twin"): lightning with the thunder, the
+  // BEST lap blinking gold with the accolade, the pit stop's results on its sounds' clock (a wheel
+  // flash per wheel-gun shot, the jack's lift, the repair and the fuel as they sound), a Dakar
+  // gate's two poles blinking as you cross it
+  soundtwins: atLoad('soundtwins'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to

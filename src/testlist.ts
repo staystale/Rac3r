@@ -13,6 +13,22 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'soundtwins',
+    added: '2026-12-08',
+    name: 'Sound twins: lightning, a blinking BEST, the pit stop as it sounds, the gate poles',
+    where: 'Test link + &soundtwins=1: heavy rain; a TEST MODE race with GHOST on; PIT STOPS on an F1 '
+      + 'venue; &dakar=1 stages',
+    try: 'Heavy rain: a thunder roll comes with the sky lifting in two steps (a light wash by day). '
+      + 'A new fastest lap with the ghost: the BEST time blinks gold and white for 1.5 s with the '
+      + 'accolade. A pit stop: the damage clears at the repair sound, the wheel gun flashes the '
+      + 'front then the rear wheels on the tyre diagram (the tyres change at the last shot), the '
+      + 'fuel climbs while it flows, the shadow of the car slides while on the jack; the stop takes as '
+      + 'long as before. Dakar: crossing a gate blinks its two end poles green and white.',
+    wrong: 'A flash with no thunder or the reverse, a lightning that stays on, a BEST that blinks '
+      + 'without the accolade, a pit stop that is longer, results long before or after their '
+      + 'sounds, poles that blink on a gate you did not cross.',
+  },
+  {
     id: 'tapstart',
     added: '2026-12-07',
     name: 'TAP TO START after the first load; the menu and its race then start',

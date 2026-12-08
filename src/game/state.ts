@@ -48,6 +48,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   indT?: number; indTurned?: boolean;   // the indicator's blink clock; cancelled by the turn
   hazardUntil?: number;   // a reset's hazard lights, until (wall-clock ms; game/resethazard.ts)
   brakeLight?: number; handbrakeOn?: number; rainLight?: boolean;   // the lamps
+  pitLift?: number;   // ?soundtwins: the jack's lift 0..1 (the shadow slides)
   num?: number;
   _slot?: number;   // its grid slot (a stage: relative to yours)
   _origin?: number;   // a split start's car: its own line, road m (its laps count from it)
@@ -169,6 +170,10 @@ export interface Game {
   fuelGauge?: { share: number; lapsLeft: number; reachesEnd: boolean } | null;
   pitBox?: PitBox | null;   // ?pitstops: your box, marked (render/pitbox.ts)
   pitParked?: boolean;   // ?pitstops: you are stopped in it (its menu open, or the work)
+  // ?soundtwins: when a new best was made (performance.now: the BEST time blinks), and the
+  // wheels the pit stop's wheel gun last fired at (the tyre diagram flashes them)
+  bestFlashAt?: number;
+  pitWheels?: { at: number; wheels: boolean[] } | null;
   ghostCar?: GameCar | null;   // the ghost: the best's car, only drawn (game/ghostrun.ts)
   notice?: { text: string; good?: boolean; at: number } | null;
   position?: number;   // your place in a race

@@ -93,6 +93,9 @@ export interface HudGame {
   // the gauge (a race that needs refuelling): the tank's share, laps it lasts, to the end
   fuelGauge?: { share: number; lapsLeft: number; reachesEnd: boolean } | null;
   pitBox?: { x: number; y: number } | null;   // ?pitstops: your box (the minimap's dot)
+  // ?soundtwins: the BEST time's blink (performance.now), the wheel gun's wheels
+  bestFlashAt?: number;
+  pitWheels?: { at: number; wheels: boolean[] } | null;
   lap: { lap: number; lapTime: number; bestTime: number | null };
   notice?: HudNotice | null;
   camCount?: number; camFines?: number;   // highway speed cameras: caught, fined
