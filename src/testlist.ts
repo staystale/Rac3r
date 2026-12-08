@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'f1spread',
+    added: '2026-12-08',
+    name: 'F1 teams: wider gaps, each team follows its levels',
+    where: 'Add &f1spread=1 to the link; garage: SINGLE-SEATER / F1, any of the ten teams',
+    try: 'The garage levels now read, engine / body / suspension / gearbox / quality: Freeari '
+      + '10 9 9 9 7, MacLaren 10 9 9 9 8, BMV Sowber 9 9 9 9 9, down to Force Indya 8 7 8 7 7. '
+      + 'Race a Freeari against a Force Indya on Thruston with the same driving: the gap is '
+      + 'about a second a lap (it was about 0.8). Mid-field teams sit between them.',
+    wrong: 'A top team that is slower round a lap than a bottom team, a team whose levels do not '
+      + 'match the table, a car that feels different with the switch off than before, a lower '
+      + 'team that breaks down less than a higher one.',
+  },
+  {
     id: 'rollstart2',
     added: '2026-12-08',
     name: 'Rolling starts: already rolling when you arrive, trailers stay on, 3-2-1 at once',

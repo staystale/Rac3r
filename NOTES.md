@@ -477,6 +477,11 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Measured lessons
 
+- THE F1 TEAMS' SPREAD (?f1spread, 12-08, src/newcars16.ts, tools/f1pace.mjs): the lap driver (tools/
+  lapdriver.mjs, Thruston) takes its corner speeds from the grip alone: power and downforce do not show
+  in its laps (+5 % power 0.017 s, +15 % downforce 0.000 s; +1 % grip 0.40 s, a gear change 0.25 -> 0.44 s
+  0.22 s), top speed and 0-100 hardly move with 2-4 % of power (328 against 325 km/h). So the laps follow
+  body, suspension and the gearbox; the engine is real but only shows in a race on the straights.
 - A ROLLING START'S WAIT AND ITS TRAILERS (12-08, ?rollstart2, game/rollpreroll.ts; MEASURED
   tools/scratch/_rollprobe.mjs, tools/rollstart2check.mjs): shown to GO was 13 s on an oval (the
   fly-in 1.9 s, then 8 s of ROLLING START while the formation marker climbs 0 to 16 m/s, then the

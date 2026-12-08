@@ -16,6 +16,7 @@
 // switch deleted; the names approved with it (NOTES.md register).
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve } from './realcars.ts';
+import { FIX } from './core/fixes.ts';
 
 /** Freeari F1-08: +2 % power, +1.2 % grip on the shared spec. */
 const F1TFREEARI: RosterRow = {
@@ -178,8 +179,59 @@ const F1TINDYA: RosterRow = {
   paint: '#e8731a', trim: '#2a7a3a', glass: '#9aa0ae',
 };
 
+// THE WIDER SPREAD (?f1spread; owner 12-08: "can the cars upgrade levels vary a bit more across
+// the teams", the table OK'd the same day): each team's levels, [engine, body, suspension,
+// drivetrain, quality], and its row's pace from them: power from the engine's level, downforce
+// and grip from the body's, grip too from the suspension's, the gear change from the
+// drivetrain's; quality's fault chance comes through the levels' own seam (carlevels.ts
+// qualityFaultRate reads the stock level). The base is level 8 on engine, body and suspension.
+// MEASURED (tools/f1pace.mjs, Thruston, solo, one driver): the lap driver reads grip and the gear
+// change, not power or downforce, so the laps follow body, suspension and drivetrain.
+export const F1_SPREAD_LEVELS: Record<string, number[]> = {
+  'f1t-freeari': [10, 9, 9, 9, 7], 'f1t-maclaren': [10, 9, 9, 9, 8],
+  'f1t-sowber': [9, 9, 9, 9, 9], 'f1t-renolt': [9, 8, 9, 9, 8],
+  'f1t-toyoter': [8, 9, 9, 8, 8], 'f1t-rossa': [9, 8, 8, 8, 8],
+  'f1t-bullock': [8, 9, 8, 8, 7], 'f1t-willums': [8, 8, 8, 8, 8],
+  'f1t-honder': [7, 8, 8, 8, 8], 'f1t-indya': [8, 7, 8, 7, 7],
+};
+// the level the shared spec's base is at on engine, body and suspension
+const BASE_LEVEL = 8;
+// the base: the shared spec's kW at the redline, tyre grip, and the default gear change (cars.ts)
+const BASE_KW = 585, BASE_MU = 1.92, BASE_SHIFT_S = 0.25;
+// per level above the base: power, the tyres' grip from the body and from the suspension, the
+// downforce from the body (shares of the base)
+// (SPREAD_SCALE: all four together - 1 gives about a second first to last on Thruston, solo,
+// tools/f1pace.mjs)
+const SPREAD_SCALE = 1;
+const POWER_STEP = 0.010 * SPREAD_SCALE, MU_BODY_STEP = 0.0070 * SPREAD_SCALE;
+const MU_SUSPENSION_STEP = 0.0050 * SPREAD_SCALE, DOWNFORCE_STEP = 0.02 * SPREAD_SCALE;
+// the gear change's time by drivetrain level, against level 9 (carlevels.ts SHIFT_BY_LEVEL, 1-10)
+const SHIFT_BY_LEVEL = [1.3, 1.15, 1, 0.85, 0.7, 0.55, 0.42, 0.3, 0.24, 0.2];
+
+/**
+ * A team's row at its levels (?f1spread): the old row's shared spec, its pace from the levels.
+ * @param row the old row
+ * @returns the row with the power, grip, downforce and gear change its levels give
+ */
+function atLevels(row: RosterRow): RosterRow {
+  const [engine, body, suspension, drivetrain] = F1_SPREAD_LEVELS[row.id];
+  const grip = 1 + MU_BODY_STEP * (body - BASE_LEVEL)
+    + MU_SUSPENSION_STEP * (suspension - BASE_LEVEL);
+  const downforce = 1 + DOWNFORCE_STEP * (body - BASE_LEVEL);
+  return { ...row,
+    mu: Math.round(BASE_MU * grip * 1000) / 1000,
+    curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
+      kw: Math.round(BASE_KW * (1 + POWER_STEP * (engine - BASE_LEVEL)) * 10) / 10, kwAt: 19000,
+      redline: 19000 }),
+    downforceF: Math.round(row.downforceF! * downforce * 1000) / 1000,
+    downforceR: Math.round(row.downforceR! * downforce * 1000) / 1000,
+    shiftTime: Math.round(BASE_SHIFT_S * SHIFT_BY_LEVEL[drivetrain - 1] / SHIFT_BY_LEVEL[8]
+      * 1000) / 1000,
+  };
+}
+
 /** The team cars (newcars.ts NEW_CARS takes them). */
-export const F1TEAM_CARS: RosterRow[] = [
+const F1TEAM_ROWS: RosterRow[] = [
   F1TFREEARI,
   F1TMACLAREN,
   F1TSOWBER,
@@ -191,3 +243,5 @@ export const F1TEAM_CARS: RosterRow[] = [
   F1THONDER,
   F1TINDYA,
 ];
+/** The team cars; ?f1spread: their pace follows their levels. */
+export const F1TEAM_CARS: RosterRow[] = FIX.f1spread ? F1TEAM_ROWS.map(atLevels) : F1TEAM_ROWS;

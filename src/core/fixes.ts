@@ -90,6 +90,9 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?f1spread (owner 12-08: "F1 table looked okay"): the F1 team cars' pace follows their
+  // levels, about a second first to last (src/newcars16.ts F1_SPREAD_LEVELS)
+  f1spread: atLoad('f1spread'),
   // ?rollstart2 (owner 12-08): a rolling start's formation run ahead under the loading cover, the
   // trailer carried with its cab, the sim running through the fly-in, the reds as it lands
   // (game/rollpreroll.ts)
