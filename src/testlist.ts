@@ -17,8 +17,8 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',
     where: 'Any link: roll any car or lorry',
-    try: 'Roll it: the body turns over as before (with its slight blur when it spins fast), with no '
-      + 'pale lines drawn across it.',
+    try: 'Roll it: the body turns over as before (with its slight blur when it spins fast), '
+      + 'with no pale lines drawn across it.',
     wrong: 'Any thin pale lines over a rolling car or truck.',
   },
   {
