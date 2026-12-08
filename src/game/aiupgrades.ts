@@ -9,7 +9,6 @@
 // TEST, any race with no spec - no random variation: the AI at their stock (a road version in a
 // rally / RX class at its rally build, its class's own spec: the road versions' step e, not this).
 // NO EVENT HAS A SPEC YET (the series come with Story): today no AI car varies.
-import { FIX } from '../core/fixes.ts';
 import { lcg } from '../core/random.ts';
 import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } from
   '../carlevels.ts';
@@ -74,7 +73,7 @@ function applyAiLevels(car: GameCar, carId: string, levels: CarLevels): void {
  */
 export function aiBuildFor(car: GameCar, carId: string, seed: number, index: number):
   CarLevels | null {
-  const spec = FIX.aiupgrades ? raceSpec() : null;
+  const spec = raceSpec();
   const levels = spec ? aiLevelsFor(carId, spec, seed, index) : null;
   if (levels) applyAiLevels(car, carId, levels);
   return levels;

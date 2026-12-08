@@ -62,7 +62,7 @@
 // soundtwins, surfacevar, rollstart2, watersplash, smokefade2 passed 12-08; car batch 7 (hylux,
 // discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super Trucks
 // (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
-// (nextgen1-3) passed 12-08.)
+// (nextgen1-3), aiupgrades passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
@@ -99,10 +99,6 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?aiupgrades (owner 12-02: "AI should have random upgrades applied for a race, within spec for
-  // that race; same for test"): each AI car its own seeded levels over its anchor, its mods, faults
-  // and looks; TEST's setup has an AI UPGRADES toggle (game/aiupgrades.ts, menu/setup.ts)
-  aiupgrades: atLoad('aiupgrades'),
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),

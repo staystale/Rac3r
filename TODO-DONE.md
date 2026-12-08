@@ -19,6 +19,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-08, AI UPGRADES AND FAIR HAIRPINS (owner: "1. Yes", "2. Yeah")
+- [x] AI upgrades (?aiupgrades deleted, the default): an AI car's levels vary only in a race whose event has a spec; no event has one yet (they come with Story), so every AI races at its stock build.
+- [x] Fair hairpins on every taped stage (Spikes Peak, the rally stages, rallycross): no boulder near the road edge, posts 1.6 m out, no tape on bends under 12 m radius, no climb inside a hairpin. No switch (it was default); testlist entry removed.
+
 ## PASSED 12-08, THE OLDER SOUND CHECKS (owner: "the older sound checks pass ... Most of the sounds I've heard seem good now"; no switches, testlist entries removed)
 - [x] aisqueal, soundwake, soundpolish, menusound, firsttap: the AI squeal and quieter menu race, sound returning after leaving the page and the button sounds, the sound polish (crash ducking, rebalanced levels, no clicks), the menu race's own sound, and the first tap without lag.
 

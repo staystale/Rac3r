@@ -215,19 +215,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'look does not match its grip, sand where a dune field should be and is not.',
   },
   {
-    id: 'fairstages',
-    added: '2026-12-07',
-    name: 'Fair hairpins: stones, posts, tape and ground on every stage with tape (now default)',
-    where: 'Spikes Peak, the rally stages and the rallycross levels (no switch: always on)',
-    try: 'Drive Spikes Peak and the hairpins of other stages: no boulder-size loose stone within '
-      + '1.2 m of the road edge, drop posts 1.6 m out and none through a tight bend, and no tape '
-      + 'on bends tighter than 12 m radius, and no climb inside a hairpin (the two legs meet at '
-      + 'one height: a 10-20 m cliff across the apex stopped the demo driver at Spikes Peak and '
-      + 'Turini).',
-    wrong: 'A heavy stone or a cluster of posts or tape a car stops dead in on a hairpin; a '
-      + 'corner that looks bare because its tape is gone.',
-  },
-  {
     id: 'sardinia',
     added: '2026-12-07',
     name: 'Sardinia (WRC stage 3): narrow rough rocky gravel through scrub',
@@ -299,16 +286,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Gates you cannot see, a gate that counts when you missed it or not when you passed, '
       + 'a bog you cannot get out of, the map showing the route or you, racers lost, a stage far '
       + 'under 3 or over 6 minutes, the compass pointing the wrong way.',
-  },
-  {
-    id: 'aiupgrades',
-    added: '2026-12-02',
-    name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',
-    where: 'Test link + &aiupgrades=1: TEST MODE > a track > VS AI',
-    try: 'Race VS AI: every AI car is at its stock (no upgraded parts on them, the pace as '
-      + 'without the switch), and the setup has no AI UPGRADES row.',
-    wrong: 'An AI car with upgraded parts or a different pace, or an AI UPGRADES row in the '
-      + 'setup.',
   },
 
 ];

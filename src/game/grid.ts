@@ -300,7 +300,7 @@ function placeStageCar(car: GameCar, pace: number, rel: number): 'home' | 'road'
  * An AI car at its stock build (none when it races upgraded): QUALITY's faults and its toughness.
  * @param car the AI car
  * @param carId its roster id
- * @param levels its race levels (?aiupgrades), or null at stock
+ * @param levels its race levels, or null at stock
  */
 function stockBuild(car: GameCar, carId: string, levels: CarLevels | null) {
   if (levels) return;
@@ -312,13 +312,13 @@ function stockBuild(car: GameCar, carId: string, levels: CarLevels | null) {
 
 /**
  * An AI road version in a rally class (your levels put you there) runs its rally
- * build - at its race levels when the event has a spec (?aiupgrades), else the build itself, with
+ * build - at its race levels when the event has a spec, else the build itself, with
  * its mods and QUALITY's faults - with the rally box, its looks and its spec-tagged name. Before
  * its fuel is filled (BODY's weight is the fuel's base).
  * @param car the AI car
  * @param carId its roster id
  * @param isRallyField whether this field is a rally class you race in at your rally levels
- * @param raced its race levels (?aiupgrades), or null
+ * @param raced its race levels, or null
  * @returns the levels it races at (null: its stock)
  */
 function rallyBuild(car: GameCar, carId: string, isRallyField: boolean,
@@ -366,7 +366,7 @@ export function spawnAI(count: number = shared.aiCount) {
     const tune = shared.aiTune || tuneOf(shared.aiDiff);
     const drv = createAIDriver(LEVEL, aiTraits(shared.aiDiff, i, count, seed, tune)),
       slot = i < shared.gridSlot ? i : i + 1;
-    // (?aiupgrades: its own levels when the race's event has a spec, before its fuel -
+    // (its own levels when the race's event has a spec, before its fuel -
     // game/aiupgrades.ts; a road version in a rally class at its rally build)
     const levels = rallyBuild(car, ids[i], rallyField, aiBuildFor(car, ids[i], seed, i));
     // (filled for the race - game/fuel.ts)
