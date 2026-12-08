@@ -4,6 +4,7 @@
 // owner passes it. They are not road cars, so no traffic share. The names are PROPOSED 12-07
 // (NOTES.md register). Every number marked EST is a guess and says why.
 import type { RosterRow } from './cars.ts';
+import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve } from './realcars.ts';
 
 // Stadium Super Truck SST-1, the series spec (Wikipedia Stadium Super Trucks, read 12-07, via
@@ -58,5 +59,45 @@ const SST2: RosterRow = {
   paint: '#1a1c20', trim: '#e8c21a', glass: '#2a2f38', rim: '#16181d',
 };
 
+// ?sstlook (owner 12-08: "I don't really like how they look, and they feel a bit too slippy and
+// slidey ... based on real images of Super Trucks"): the same two trucks from the series' own
+// numbers. SOURCES: Wikipedia "Stadium Super Trucks" (en.wikipedia.org/wiki/Stadium_Super_Trucks,
+// read 12-08): Chevrolet LS V8, 600 hp, 2,900 lb (1,300 kg), 13 ft 5 in (4.09 m) long, 5 ft 2 in
+// (1.57 m) high, a three-speed gearbox, 140 mph, a steel tube frame, a fibreglass body, Toyo or
+// Continental tyres; The Checkered Flag, "Introducing Stadium Super Trucks"
+// (thecheckeredflag.co.uk, 2015-03): 5 ft 9 in (1.75 m) wide, 26 in (660 mm) of suspension travel,
+// independent
+// double-wishbone front, an 18 in dual A-arm, dual coil-over, 4-link rear, Toyo DOT 35 in tyres,
+// four-wheel discs with adjustable bias. REAL: the mass, length, height, WIDTH 1.75 m (overall: the
+// track is that less a tyre, EST 1.45 m), the 35 in tyres (0.889 m across, wheelR 0.4445), the 660
+// mm of travel (soft, well-damped springs: ride 0.9 Hz, damping 0.45, as the trophy truck's), the
+// rear wing (downforce EST). NOT PUBLISHED, so EST: the 2.7 m wheelbase, 52 / 48 front, the CG
+// height (0.7 m), the tyre width (12.5 in) and the cornering stiffness (about 18 x the axle load,
+// as the rally car's and the hatchback's). Left out on purpose: the rear turning brake. The old
+// trucks (without ?sstlook) were 2.0 m wide on 33 in tyres with a stiff rear (23.5 x its load
+// against 17.4 at the front), no wing and a light yaw: a step of the wheel at 80 km/h spun them.
+const SST1L: RosterRow = {
+  ...SST1,
+  cg: 0.7, rideH: 0.36,
+  mass: 1300, lf: 1.3, lr: 1.4, len: 4.09, wid: 1.75, trackWidth: 1.45,
+  // 35 in: 0.889 m across, a 15 in rim, 12.5 in wide
+  tyreWidth: 0.318, wheelR: 0.4445,
+  caF: 112000, caR: 134000,
+  downforceF: 0.12, downforceR: 0.8, aeroK: 1.3, izzK: 3.4,
+  susF: 0.9, susZ: 0.45,
+  // (the 35 in tyre is 6 % taller: the final drive keeps the top speed at 225 km/h)
+  finalDrive: 5.1,
+};
+const SST2L: RosterRow = {
+  ...SST2,
+  cg: 0.67, rideH: 0.34,
+  mass: 1200, lf: 1.25, lr: 1.35, len: 3.9, wid: 1.7, trackWidth: 1.4,
+  tyreWidth: 0.318, wheelR: 0.4445,
+  caF: 102000, caR: 124000,
+  downforceF: 0.1, downforceR: 0.7, aeroK: 1.3, izzK: 3.4,
+  susF: 1.0, susZ: 0.45,
+  finalDrive: 5.7,
+};
+
 /** The two super trucks (newcars.ts NEW_CARS takes them). */
-export const SST_CARS: RosterRow[] = [SST1, SST2];
+export const SST_CARS: RosterRow[] = FIX.sstlook ? [SST1L, SST2L] : [SST1, SST2];
