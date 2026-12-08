@@ -10,7 +10,6 @@
 import { createLoadScreen } from '../menu/loadscreen.ts';
 import { PRESS_BLINK_MS } from '../menu/pixelstyle.ts';
 import { shared, game } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { prerollLeft, prerollSlice } from './rollpreroll.ts';
 import type { LoadScreen } from '../menu/loadscreen.ts';
 import type { RenderGame } from '../render/types.ts';
@@ -96,10 +95,10 @@ export function noteFieldDone(): void {
  */
 export function readyStages(): LoadStage[] {
   return [
-    // (?rollstart2: a rolling start's formation run ahead under the cover - game/rollpreroll.ts)
-    ...(FIX.rollstart2 ? [{ key: 'preroll', weight: 0.2, work: () => {
+    // (a rolling start's formation run ahead under the cover - game/rollpreroll.ts)
+    { key: 'preroll', weight: 0.2, work: () => {
       if (state.fieldsQueued === 0) prerollSlice();
-    }, more: () => state.fieldsQueued > 0 || prerollLeft() }] : []),
+    }, more: () => state.fieldsQueued > 0 || prerollLeft() },
     { key: 'picture', weight: 0.08, work: () => {
       if (state.fieldsQueued > 0 || state.flyReady) return;
       shared.renderer.readyFlyIn(game as unknown as RenderGame);

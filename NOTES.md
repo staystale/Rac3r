@@ -477,7 +477,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Measured lessons
 
-- A ROLLING START'S WAIT AND ITS TRAILERS (12-08, ?rollstart2, game/rollpreroll.ts; MEASURED
+- A ROLLING START'S WAIT AND ITS TRAILERS (passed 12-08, game/rollpreroll.ts, game/rollbend.ts; MEASURED
   tools/scratch/_rollprobe.mjs, tools/rollstart2check.mjs): shown to GO was 13 s on an oval (the
   fly-in 1.9 s, then 8 s of ROLLING START while the formation marker climbs 0 to 16 m/s, then the
   3-2-1) and 12.5 s on the highway. The highway's flying start put the tractor at 25 m/s beside a

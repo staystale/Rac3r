@@ -1,4 +1,4 @@
-// game/rollpreroll.ts - THE ROLLING START RUN AHEAD UNDER THE LOADING COVER (?rollstart2; owner
+// game/rollpreroll.ts - THE ROLLING START RUN AHEAD UNDER THE LOADING COVER (owner
 // 12-08: "the very beginning of it is aggressive and jerks trailers off of trucks ... 10-15
 // seconds of nothing happening ... start that event before we show it ... load straight in, the
 // vehicle's rolling, no aggressive jerks, up to speed, and then 3, 2, 1, go almost immediately").
@@ -9,7 +9,6 @@
 // wheels, the AI, all as in a frame) a slice a task, until the clock is FLY_IN_S + REDS_GAP s short
 // of the reds; the sim then keeps running through the fly-in (game/loop.ts), so the camera flies
 // onto a car already rolling at the pace, in formation, and the 3-2-1 starts as it lands.
-import { FIX } from '../core/fixes.ts';
 import { FLY_IN_S } from '../render/camera.ts';
 import { loadingNow } from './loading.ts';
 import { START_STEP } from './order.ts';
@@ -54,7 +53,7 @@ export function prerollTarget(): number {
  * @returns true to step the sim in the fly-in
  */
 export function rollsOnThroughFlyIn(): boolean {
-  return FIX.rollstart2 && !!game.start.prerolled && !loadingNow();
+  return !!game.start.prerolled && !loadingNow();
 }
 
 /**
