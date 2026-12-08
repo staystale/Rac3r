@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'turiniclear',
+    added: '2026-12-08',
+    name: 'Turini: the corner dressing off the road',
+    where: 'Test link + &turini=1&turiniclear=1',
+    try: 'Drive the hairpins in the middle of the stage: the chevron boards, flags, cones, crowds '
+      + 'and blocks stand past the road, on the OUTSIDE of each bend, not across it. The start '
+      + 'and finish areas are as before.',
+    wrong: 'A board, flag, crowd or block still on the road in a hairpin, a chevron facing the '
+      + 'wrong way, something floating over the other leg of a hairpin.',
+  },
+  {
     id: 'gritty',
     added: '2026-12-08',
     name: 'Gritty menu sounds, finish jingles by place, rock, bush and tree hits',
