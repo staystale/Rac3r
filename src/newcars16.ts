@@ -188,7 +188,7 @@ const F1TINDYA: RosterRow = {
 // MEASURED (tools/f1pace.mjs, Thruston, solo, one driver): the lap driver reads grip and the gear
 // change, not power or downforce, so the laps follow body, suspension and drivetrain.
 export const F1_SPREAD_LEVELS: Record<string, number[]> = {
-  'f1t-freeari': [10, 9, 9, 9, 7], 'f1t-maclaren': [10, 9, 9, 9, 8],
+  'f1t-freeari': [9, 9, 9, 9, 7], 'f1t-maclaren': [9, 9, 9, 9, 8],
   'f1t-sowber': [9, 9, 9, 9, 9], 'f1t-renolt': [9, 8, 9, 9, 8],
   'f1t-toyoter': [8, 9, 9, 8, 8], 'f1t-rossa': [9, 8, 8, 8, 8],
   'f1t-bullock': [8, 9, 8, 8, 7], 'f1t-willums': [8, 8, 8, 8, 8],
