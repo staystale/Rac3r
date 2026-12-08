@@ -1,5 +1,5 @@
 // tools/acropolistrace.mjs - ACROPOLIS' ROAD AS GAME DATA (the Acropolis Rally's rough rocky mountain
-// gravel: the dirt road Perachora - Megara above Loutraki, 5.4 km real from Perachora, ASSUMED to be
+// gravel: the dirt road Perachora - Megara above Loutraki, 4.6 km real from Perachora, ASSUMED to be
 // near the rally's Loutraki stages; road stages at half scale). The Sardinia trace (tools/sardiniatrace.mjs): OSM way 630236299 in
 // tools/venues/acropolis.osm.json ((c) OpenStreetMap contributors, ODbL), heights in
 // tools/venues/acropolis.elev.json (EU-DEM 25 m, Copernicus, via Open Topo Data, 20 m samples; --fetch):
@@ -29,7 +29,7 @@ const OUT = 'src/world/levels/venues/acropolis.ts';
 const SUMMIT = [37.9873434, 23.1014681];
 // real m: the heights' sample spacing; the race course (12.42 miles, the event's own figure); the
 // fine resample the geometry is worked on
-const STEP_M = 20, COURSE_M = 5400, FINE_M = 2;
+const STEP_M = 20, COURSE_M = 4600, FINE_M = 2;
 // game m per real m (owner 11-22: half scale)
 const SCALE = 0.5;
 // game m: the road's width (the twisty road's two 3.5 m lanes and 0.6 m shoulders:

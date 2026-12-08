@@ -3,7 +3,7 @@
 // rocky mountain gravel, hot, dusty, stone walls, olive trees. The road is the dirt road
 // Perachora - Megara above Loutraki (OSM way 630236299, ASSUMED to be near the rally's Loutraki
 // stages), traced by tools/acropolistrace.mjs with its EU-DEM heights (venues/acropolis.ts), half
-// scale, 3.2 km, 6 m wide, 182 m of climb; laid like sardinia.ts (a run-up, the start, the
+// scale, 2.3 km, 6 m wide, 184 m of climb; laid like sardinia.ts (a run-up, the start, the
 // finish, a stop zone, one ghost segment), dressed as the generated rally stages are
 // (world/levels/wrcdress.ts), no painted lines, no drops, the fair rules on, no climb inside a
 // hairpin. WHAT IT IS MEANT TO FAIL YOU AT: a narrow rocky climb with walls and boulders close.
@@ -33,7 +33,7 @@ const ACROPOLIS_LAY_AHEAD_M = 300;
 /** The stage's name (a parody; the owner's register decides). */
 export const ACROPOLIS_NAME = 'Acropolis Anchovy';
 /** The stage's length at half scale, m (the menu shows it before the stage is built). */
-export const ACROPOLIS_KM_M = 3200;
+export const ACROPOLIS_KM_M = 2300;
 
 /**
  * Builds ACROPOLIS (on first use: world/load.ts buildLevel).

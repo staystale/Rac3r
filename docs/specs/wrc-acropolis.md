@@ -7,9 +7,9 @@ walls, olive trees. Behind `?acropolis=1`.
 The rally's classic stages lie round Loutraki, Pisia and the Gulf of Corinth (Tarzan, Bauxites near
 Delphi, Pyrgos). Overpass over 38.00..38.12 N, 22.85..23.10 E gave the longest connected unpaved ways;
 the one used is OSM way 630236299 (highway=unclassified, surface=dirt, "Perachora - Megara", 16.4 km). The
-first 5.4 km from the Perachora end (37.9873 N 23.1015 E) are used, east to west: 3.2 km at HALF SCALE
-(hairpins pushed apart as in the other traces), 182 m of climb (mean 5.7 %). I do not know that the rally
-runs it: the section and direction are ASSUMED. The AI line predicts 3.7 min.
+first 4.6 km from the Perachora end (37.9873 N 23.1015 E) are used, east to west: 2.3 km at HALF SCALE
+(hairpins pushed apart as in the other traces), 184 m of climb (mean 8 %). I do not know that the rally
+runs it: the section and direction are ASSUMED. The AI line predicts 2.5 min.
 
 ## Map data
 `tools/acropolistrace.mjs` (from `tools/sardiniatrace.mjs`): OSM way in `tools/venues/acropolis.osm.json`
