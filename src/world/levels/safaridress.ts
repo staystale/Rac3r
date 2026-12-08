@@ -3,6 +3,7 @@
 // granite boulders (solid, off the road's edge), termite mounds and small stones (small rocks: the
 // loose stones), and the water splashes across the road (scenery water: puddles.ts). Seeded, the
 // same every build, never on the road.
+import { FIX } from '../../core/fixes.ts';
 import { lcg } from '../../core/random.ts';
 import { querySubtrack } from '../tyrewall.ts';
 import type { Cover, Prop, Subtrack } from '../types.ts';
@@ -70,6 +71,8 @@ export function savannahOf(sub: Subtrack, endDist: number, avoid: Prop[]): Prop[
 // the splashes: where along the course (share of its length), how long a pool is along the road and
 // how far it reaches across (m beyond the road's width each side)
 const SPLASH_AT = [0.38, 0.72], SPLASH_LONG_M = 16, SPLASH_BEYOND_M = 6;
+// the ford band: m along the road, and m it runs on past the road's edge each side
+const FORD_LONG_M = 10, FORD_BEYOND_M = 16;
 
 /**
  * The water splashes across the road (scenery water: it stays in any weather).
@@ -80,6 +83,11 @@ const SPLASH_AT = [0.38, 0.72], SPLASH_LONG_M = 16, SPLASH_BEYOND_M = 6;
 export function splashesOf(sub: Subtrack, finish: number): Cover[] {
   return SPLASH_AT.map((share) => {
     const spot = sub.pts.find((point) => point.dist >= finish * share)!;
+    // (?safariford: a band across the road, running off into the scrub both sides)
+    if (FIX.safariford) {
+      return { x: spot.x, y: spot.y, w: FORD_LONG_M, h: sub.width + 2 * FORD_BEYOND_M,
+        cover: 'wet', water: true, shape: 'rect', rot: spot.heading } as Cover;
+    }
     return { x: spot.x, y: spot.y, w: SPLASH_LONG_M, h: sub.width + 2 * SPLASH_BEYOND_M,
       cover: 'wet', water: true, shape: 'ellipse', rot: spot.heading } as Cover;
   });

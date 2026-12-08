@@ -48,6 +48,24 @@ export function dropChip(ctx: ParticleCtx, chips: Chip[], maxChips: number): voi
  * @param puffs the pool
  * @param air the wind this frame (airflow.ts windNow)
  */
+/**
+ * A ripple: a square ring one pixel thick.
+ * @param target the canvas (device px)
+ * @param pixelX centre x
+ * @param pixelY centre y
+ * @param radius half side, px
+ * @param alpha opacity
+ */
+function drawRing(target: CanvasRenderingContext2D, pixelX: number, pixelY: number,
+  radius: number, alpha: number): void {
+  const thick = Math.max(1, Math.round(radius / 5));
+  target.globalAlpha = alpha;
+  target.fillRect(pixelX - radius, pixelY - radius, radius * 2, thick);
+  target.fillRect(pixelX - radius, pixelY + radius - thick, radius * 2, thick);
+  target.fillRect(pixelX - radius, pixelY - radius, thick, radius * 2);
+  target.fillRect(pixelX + radius - thick, pixelY - radius, thick, radius * 2);
+}
+
 export function drawPuffsCheap(ctx: ParticleCtx, wallDt: number, puffs: Puff[],
   air: ReturnType<typeof windNow>) {
   const { view, PPMz, toScreenX, toScreenY } = ctx, ppm = PPMz(), dpr = view.dpr;
@@ -67,6 +85,10 @@ export function drawPuffsCheap(ctx: ParticleCtx, wallDt: number, puffs: Puff[],
     if (pixelX + radius < 0 || pixelY + radius < 0 || pixelX - radius > wide
       || pixelY - radius > high) continue;
     if (puff.rgb !== style) { style = puff.rgb; target.fillStyle = `rgb(${style})`; }
+    if (puff.ring) {
+      drawRing(target, pixelX, pixelY, radius, Math.min(1, (1 - fade) * 1.1));
+      continue;
+    }
     const steps = Math.ceil((1 - fade) * PUFF_FADE_STEPS) / PUFF_FADE_STEPS;
     target.globalAlpha = steps * 0.5 * (puff.alpha ?? 1);
     target.fillRect(pixelX - radius, pixelY - radius, radius * 2, radius * 2);

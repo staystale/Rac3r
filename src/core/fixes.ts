@@ -110,6 +110,14 @@ export const FIX = {
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
   // 1.2 m becomes a loose stone (world/looserocks.ts)
   looserocks: atLoad('looserocks'),
+  // ?barelimbs (owner 12-07: a bare tree's branches did not connect): the leafless winter tree
+  // is drawn as a trunk with limbs that fork out from it (render/trees.ts)
+  barelimbs: atLoad('barelimbs'),
+  // ?watersplash (owner 12-07): ripples, spray and a bow wave from wheels in standing liquid
+  // (render/watersplash.ts)
+  watersplash: atLoad('watersplash'),
+  // ?safariford: Safari's two splashes as a shallow stream band across the road, not round pools
+  safariford: atLoad('safariford'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)

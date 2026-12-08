@@ -49,6 +49,27 @@ export const TEST_LIST: TestEntry[] = [
       + 'Bathurst bare in December, a UK track changed, a forecast line that reads oddly.',
   },
   {
+    id: 'safariford',
+    added: '2026-12-08',
+    name: 'Safari splashes as a ford band across the road',
+    where: 'Test link + &safari=1&safariford=1',
+    try: 'Drive Safari: the two water crossings are a shallow band 10 m long that runs off into '
+      + 'the scrub on both sides, instead of round pools wider than the road.',
+    wrong: 'A band that stops short of the scrub so you can drive round it, or one that looks '
+      + 'different from a puddle.',
+  },
+  {
+    id: 'watersplash',
+    added: '2026-12-08',
+    name: 'Splashes from wheels in puddles, fords and oil',
+    where: 'Test link + &watersplash=1 (+ &safari=1 for the two big splashes): any puddle',
+    try: 'Drive through a puddle fast: ripple rings round each wheel in the water, droplets '
+      + 'flung sideways, a white V behind the nose. Under about 20 km/h only the V. Put one '
+      + 'wheel in a puddle: only that wheel throws. Oil is dark; a puddle takes the ground colour.',
+    wrong: 'Spray from a wheel that is on dry ground, a splash on a frozen puddle, a car that '
+      + 'slows or stutters in a ford, the puddle itself looking different.',
+  },
+  {
     id: 'firsttap',
     added: '2026-12-07',
     name: 'The first tap does not lag; the sound returns after leaving the page',
