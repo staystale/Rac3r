@@ -3,6 +3,8 @@
 // low open bed with a tailgate wing - built from render/newcarlooks.ts helpers.
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { GLASS_HI, INK, MESH, inside, planBody } from "./newcarlooks.ts";
+import { FIX } from "../core/fixes.ts";
+import { SST_REAL_LOOKS } from "./sstlooks.ts";
 
 /**
  * A super truck's plan, a half width at a share of its length (0 tail, 1 nose), as a share of
@@ -61,7 +63,8 @@ function paintSst(spr: SpriteCtx, bedTo: number): void {
 }
 
 /** The super trucks' bodies by id (render/carlooks.ts LOOKS takes them). */
-export const SST_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
-  ['stadyum-sst1', { paint: (spr) => paintSst(spr, 0.4), bare: true }],
-  ['stadyum-sst2', { paint: (spr) => paintSst(spr, 0.38), bare: true }],
-];
+export const SST_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] =
+  FIX.sstlook ? SST_REAL_LOOKS : [
+    ['stadyum-sst1', { paint: (spr) => paintSst(spr, 0.4), bare: true }],
+    ['stadyum-sst2', { paint: (spr) => paintSst(spr, 0.38), bare: true }],
+  ];

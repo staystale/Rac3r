@@ -132,6 +132,11 @@ export const FIX = {
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
+  // ?sstlook (owner 12-08: the Stadium Super Trucks "don't look right and feel too slippy and
+  // slidey"): the two trucks from the series' real numbers - the body, the track, the 35 in tyres,
+  // the long-travel springs, the rear wing's downforce and a heavier, steadier yaw
+  // (newcars11.ts, render/newcarlooks11.ts)
+  sstlook: atLoad('sstlook'),
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),
