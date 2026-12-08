@@ -263,6 +263,8 @@ export interface TrafficCtx {
   gone?: number;
   // cars removed for standing stuck, and of them those on screen (tools measure it)
   stuckOut?: number; stuckSeen?: number;
+  // ?hwlorries: rigs put on the road, and those a spot's room refused (ai/trafficRig.ts)
+  rigsMade?: number; rigsRefused?: number;
   visHits: number;
   // the LIVE cars (drawn + collided); a parked slot (waiting for a free off-screen spot)
   // is not in it

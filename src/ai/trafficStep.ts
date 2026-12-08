@@ -4,6 +4,8 @@ import { roadFrame, roadSpan } from "../highway.ts";
 import { stepBridgeCars } from "./trafficBridge.ts";
 import { rolling } from "../roll.ts";
 import { tooInjured } from "../damage.ts";
+import type { Tractor } from "../physics/trailer.ts";
+import { stepRigs } from "./trafficRig.ts";
 import { FIX } from "../core/fixes.ts";
 import type { AiCar, TrafficCar, TrafficEnt } from "./types.ts";
 import {
@@ -31,6 +33,8 @@ export interface StepArgs {
   others?: AiCar[];
   visible?: VisFn;
   held?: boolean;   // the race not started yet (a single carriageway's other way waits)
+  // ?hwlorries: a rig's trailer's real step (game/rigstep.ts, as the player's)
+  stepRig?: (car: Tractor, brake: number, dt: number) => void;
 }
 
 /** Everyone in road coordinates: s along, off sideways (+ = right), v along the road. */
@@ -432,6 +436,8 @@ export function stepTraffic(ctx: TrafficCtx, dt: number, args: StepArgs) {
   const [env, otherEnv] = driveEnvs(ctx, dt, ents);
   for (const slot of ctx.list)
     if (!slot.parked) driveOne(ctx, slot, dirOf(slot) < 0 ? otherEnv : env);
+  // (?hwlorries: the rigs' trailers)
+  if (FIX.hwlorries) stepRigs(ctx, dt, args.stepRig);
   if (parkBrokenCars(ctx)) rebuildCars(ctx);
   // (the bridges' own cars)
   stepBridgeCars(ctx, dt, args.player);

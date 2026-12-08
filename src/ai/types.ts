@@ -420,6 +420,8 @@ export interface TrafficCar {
   wreck: boolean;
   deadT: number;
   stuckGoT?: number;   // s standing stuck, not on purpose and not queued
+  // ?hwlorries: a rig (ai/trafficRig.ts): its car's trailer is stepped and drawn with it
+  rig?: boolean;
   parked: boolean;
   kOff: number | null;
   kin: boolean;

@@ -488,6 +488,17 @@ export function stepRaceFlow() {
 }
 
 /**
+ * A traffic rig's trailer for one step (?hwlorries: ai/trafficRig.ts): the player's step
+ * (game/rigstep.ts).
+ * @param car the rig's tractor
+ * @param brake its brake pedal
+ * @param dt the step, s
+ */
+function stepTrafficRig(car: Tractor, brake: number, dt: number) {
+  stepRigTrailer(car, brake, dt, { cones: game.cones, traffic: game.traffic, rnd: Math.random });
+}
+
+/**
  * TRAFFIC for one sim step, then the contact pass shared by you, the AI and the traffic.
  * @param tcars the traffic cars
  */
@@ -496,7 +507,7 @@ export function stepTrafficContacts(tcars: TrafficVehicle[]) {
   // you and the AI — full contact, damage
   if (tcars.length || game.traffic.want) game.traffic.step(PHYSICS_STEP_SECONDS,
     { player: game.car, others: realCars(), visible: onScreen,
-      held: startHeld() });
+      held: startHeld(), stepRig: stepTrafficRig });
   // the wake (physics/wake.ts) on the racers on the ground; a car in the air, or alone, has none
   for (const racer of [game.car, ...game.ai.map((entry) => entry.car)])
     racer.dragMul = racer.wakeDown = 1;

@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'hwlorries',
+    added: '2026-12-08',
+    name: 'Highway traffic: articulated lorries with real trailers',
+    where: 'Add &hwlorries=1&cargo=1&cargomore=1&cargospill=1&cargoloose=1 to the link; a highway '
+      + 'drive with traffic (motorway, interstate, dual, walled, twisty)',
+    try: 'Now and then a lorry (a Scanyah or a Volvoh) with a trailer is among the traffic, about '
+      + 'one vehicle in twenty on the motorway, fewer on walled and single-lane roads. It keeps '
+      + 'the inside lane at 90 km/h and pulls out only to pass something slower. Curtainsiders '
+      + 'are the most, then boxes, flatbeds, tankers, timber and car transporters. Bump one hard '
+      + 'or tip it: a tanker spills, a load comes off.',
+    wrong: 'A lorry that blocks a lane and stays, a trailer that is not behind its cab, a '
+      + 'lorry in the fast lane for no reason, a trailer that flies off when nothing hit it, a '
+      + 'frame stutter when lorries are near.',
+  },
+  {
     id: 'trafficgone',
     added: '2026-12-08',
     name: 'Highway traffic: a stopped or wrecked car vanishes out of sight, never in view',
