@@ -17,6 +17,7 @@ import { spec as rowSpec, type Spec } from '../cars.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
 import { PAINT_STOCK } from '../carpaint.ts';
 import { trailerTipGive } from './trailroll.ts';
+import { tipPoint } from './tip.ts';
 import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
 import { FIX } from '../core/fixes.ts';
 
@@ -73,6 +74,18 @@ export function chooseTrailer(car: Tractor, choice: string | undefined): void {
     car.trailer = undefined;
   }
 }
+/**
+ * The tip point (m/s2) of the trailer a tractor tows or will tow, null for a car without one.
+ * @param car the car
+ * @returns the sideways acceleration that lifts the trailer's inside wheels, or null
+ */
+export function towTipPoint(car: Car): number | null {
+  const tractor = car as Tractor;
+  if (tractor.trailer === null || !isTractorId(car.spec.id)) return null;
+  const body = tractor.trailer ?? { spec: trailerSpec(tractor.trailerChoice) };
+  return tipPoint(body as Car);
+}
+
 /**
  * The bodies a car tows (its trailer, hitched or loose), none for a car without one.
  * @param car the car

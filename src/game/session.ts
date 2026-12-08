@@ -35,6 +35,7 @@ import { resetGhost, saveGhostBest } from './ghostrun.ts';
 import { circuitTrailer, followedTrailer, placeTrailer, rigInset } from './rigreset.ts';
 import type { RigPose } from './rigreset.ts';
 import { resetCar, armStart, startHeld, startAtOf } from './order.ts';
+import { fitRollGreen } from './rollgrid.ts';
 import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
 import { clearRigSpot, isTowing } from './gridlen.ts';
@@ -459,6 +460,7 @@ function showGridPlace() {
 function startField() {
   armStart();
   spawnAI();
+  fitRollGreen();
   // any race grid puts YOU on your slot too — pole included (was gridSlot > 0: on pole you stayed
   // on the centreline spawn, out of formation)
   if (game.start.rolling || (game.ai.length && !LEVEL.stage)) {

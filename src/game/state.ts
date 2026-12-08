@@ -111,6 +111,9 @@ export interface AiEntry {
 export type HurtEntry = Pick<AiEntry, 'car' | 'drv' | 'hurtWait' | 'hurtT'>;
 
 /** The race start: lights on, the clock, green, a rolling (formation) start. */
+/** The formation marker's rows: time (s), distance (m along the lap) and speed (m/s). */
+export interface MarkerTable { t: Float64Array; s: Float64Array; v: Float64Array }
+
 export interface GameStart {
   on: boolean; t: number; tGreen: number; green: boolean; rolling?: boolean;
   tGreen0?: number;   // the green as first set (a stage's later starters count from it)
@@ -119,6 +122,9 @@ export interface GameStart {
   markerS0?: number; markerPace?: number; markerAccel?: number; placed?: boolean;
   // ?rollstart2: the formation has been stepped ahead under the loading cover (game/rollpreroll.ts)
   prerolled?: boolean;
+  // ?rollstart2: the marker's speed table when a bend holds the pace down (game/rollbend.ts)
+  // and the row last read
+  markerTable?: MarkerTable; markerRow?: number;
 }
 
 /** The rallycross race (joker rule): laps, time, the joker and its penalty. */
