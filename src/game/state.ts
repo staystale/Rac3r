@@ -213,6 +213,8 @@ export interface Shared {
   // frames the race behind the menu still runs under the loading screen before the gate holds it
   // (its first frames paint the ground, the sprites and the textures: that is the loading)
   tapWarmFrames: number;
+  // ?tapstart2: race frames drawn since the loading page's TAP TO START tap (-1 or unset: none)
+  tapStartFrames: number;
   acc: number; last: number;   // the fixed-step accumulator; the last frame's time
   race: RxRace; stage: StageTimer; lapState: LapState;
   aiCount: number; aiDiff: number; aiCarMode: string; raceLaps: number; gridSlot: number;

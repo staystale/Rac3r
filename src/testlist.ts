@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'tapstart2',
+    added: '2026-12-08',
+    name: 'TAP TO START on the loading page, then a fade into the menu',
+    where: 'Open the game link + &tapstart2=1 (a fresh page load, not the test tools)',
+    try: 'The bar fills and flashes blue, then the TAP TO START button replaces the bar on the '
+      + 'same page, the logo unmoved. Tap it: the page stays up a moment, then fades away '
+      + 'over the menu and its race. Try it with the phone held both ways. Tap a menu button '
+      + 'during the fade: it should answer only once the page is half gone.',
+    wrong: 'A second TAP TO START screen after the first, the page flashing black or showing a '
+      + 'half-built menu, a button that does not answer after the fade, the logo jumping when '
+      + 'the button appears, no menu sound on the tap.',
+  },
+  {
     id: 'turiniclear',
     added: '2026-12-08',
     name: 'Turini: the corner dressing off the road',

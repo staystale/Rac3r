@@ -25,7 +25,7 @@ export interface LoadStage {
 // like a fault; this long it reads as a loading screen
 const MIN_SCREEN_MS = 300;
 // ms the bar takes to fill its last share when the work is done (then it flashes blue)
-const FILL_LAST_MS = 120;
+export const FILL_LAST_MS = 120;
 // ms a stage is thought to take before it has been timed (the bar's ease through it)
 const FIRST_GUESS_MS = 1500;
 // the share of its stage the bar eases to while the stage runs (the rest when it ends)
