@@ -4,16 +4,16 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 // [id, name, paint, trim, third, power %, grip %, levels, 2008 constructors' points]
 const TEAMS = [
-  ['f1t-freeari', 'Freeari F1-08', '#c4161c', '#f0f0f0', '#16181d', 0.5, 0.3, '[9, 9, 9, 9, 8]', 172],
-  ['f1t-maclaren', 'MacLaren MP-08', '#c0c4c9', '#c4161c', '#16181d', 0.4, 0.25, '[9, 9, 9, 9, 8]', 151],
-  ['f1t-sowber', 'BMV Sowber F-08', '#f0f0f0', '#1f4e9c', '#1f4e9c', 0.3, 0.15, '[9, 9, 9, 9, 8]', 135],
-  ['f1t-renolt', 'Renolt R-08', '#f2c500', '#1f4e9c', '#16181d', 0.15, 0.05, '[9, 8, 9, 9, 8]', 80],
-  ['f1t-toyoter', 'Toyoter TF-08', '#f0f0f0', '#c4161c', '#16181d', 0.0, 0.0, '[9, 8, 9, 9, 8]', 56],
-  ['f1t-rossa', 'Toro Rossa STR-08', '#2a4fa0', '#c4161c', '#f0f0f0', -0.1, -0.05, '[9, 8, 9, 9, 8]', 39],
-  ['f1t-bullock', 'Red Bullock RB-08', '#1c2a5a', '#c4161c', '#f2c500', -0.2, -0.1, '[8, 8, 9, 8, 8]', 29],
-  ['f1t-willums', 'Willums FW-08', '#1f3a8f', '#f0f0f0', '#e0a000', -0.3, -0.15, '[8, 8, 9, 8, 8]', 26],
-  ['f1t-honder', 'Honder RA-08', '#4a8a52', '#2a6aa8', '#f0f0f0', -0.4, -0.2, '[8, 8, 9, 8, 8]', 14],
-  ['f1t-indya', 'Force Indya VJM-08', '#e8731a', '#2a7a3a', '#f0f0f0', -0.5, -0.3, '[8, 8, 9, 8, 8]', 0],
+  ['f1t-freeari', 'Freeari F1-08', '#c4161c', '#f0f0f0', '#16181d', 2, 1.2, '[9, 9, 9, 9, 8]', 172],
+  ['f1t-maclaren', 'MacLaren MP-08', '#c0c4c9', '#c4161c', '#16181d', 1.6, 1, '[9, 9, 9, 9, 8]', 151],
+  ['f1t-sowber', 'BMV Sowber F-08', '#f0f0f0', '#1f4e9c', '#1f4e9c', 1.2, 0.6, '[9, 9, 9, 9, 8]', 135],
+  ['f1t-renolt', 'Renolt R-08', '#f2c500', '#1f4e9c', '#16181d', 0.6, 0.2, '[9, 8, 9, 9, 8]', 80],
+  ['f1t-toyoter', 'Toyoter TF-08', '#f0f0f0', '#c4161c', '#16181d', 0, 0, '[9, 8, 9, 9, 8]', 56],
+  ['f1t-rossa', 'Toro Rossa STR-08', '#2a4fa0', '#c4161c', '#f0f0f0', -0.4, -0.2, '[9, 8, 9, 9, 8]', 39],
+  ['f1t-bullock', 'Red Bullock RB-08', '#1c2a5a', '#c4161c', '#f2c500', -0.8, -0.4, '[8, 8, 9, 8, 8]', 29],
+  ['f1t-willums', 'Willums FW-08', '#1f3a8f', '#f0f0f0', '#e0a000', -1.2, -0.6, '[8, 8, 9, 8, 8]', 26],
+  ['f1t-honder', 'Honder RA-08', '#4a8a52', '#2a6aa8', '#f0f0f0', -1.6, -0.8, '[8, 8, 9, 8, 8]', 14],
+  ['f1t-indya', 'Force Indya VJM-08', '#e8731a', '#2a7a3a', '#f0f0f0', -2, -1.2, '[8, 8, 9, 8, 8]', 0],
 ];
 const KW = 585, MU = 1.92;
 const edit = (file, fn) => writeFileSync(file, fn(readFileSync(file, 'utf8')));

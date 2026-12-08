@@ -18,64 +18,64 @@ import type { RosterRow } from './cars.ts';
 import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve } from './realcars.ts';
 
-/** Freeari F1-08: +0.5 % power, +0.3 % grip on the shared spec. */
+/** Freeari F1-08: +2 % power, +1.2 % grip on the shared spec. */
 const F1TFREEARI: RosterRow = {
   id: 'f1t-freeari', name: 'Freeari F1-08', kind: 'track', cls: 'single',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
   mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
-  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.926,
+  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.943,
   curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
-    kw: 587.9, kwAt: 19000, redline: 19000 }),
+    kw: 596.7, kwAt: 19000, redline: 19000 }),
   redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
   gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
   aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
   susF: 2.3, susZ: 0.3,
   paint: '#c4161c', trim: '#f0f0f0', glass: '#9aa0ae',
 };
-/** MacLaren MP-08: +0.4 % power, +0.25 % grip on the shared spec. */
+/** MacLaren MP-08: +1.6 % power, +1 % grip on the shared spec. */
 const F1TMACLAREN: RosterRow = {
   id: 'f1t-maclaren', name: 'MacLaren MP-08', kind: 'track', cls: 'single',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
   mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
-  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.925,
+  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.939,
   curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
-    kw: 587.3, kwAt: 19000, redline: 19000 }),
+    kw: 594.4, kwAt: 19000, redline: 19000 }),
   redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
   gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
   aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
   susF: 2.3, susZ: 0.3,
   paint: '#c0c4c9', trim: '#c4161c', glass: '#9aa0ae',
 };
-/** BMV Sowber F-08: +0.3 % power, +0.15 % grip on the shared spec. */
+/** BMV Sowber F-08: +1.2 % power, +0.6 % grip on the shared spec. */
 const F1TSOWBER: RosterRow = {
   id: 'f1t-sowber', name: 'BMV Sowber F-08', kind: 'track', cls: 'single',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
   mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
-  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.923,
+  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.932,
   curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
-    kw: 586.8, kwAt: 19000, redline: 19000 }),
+    kw: 592, kwAt: 19000, redline: 19000 }),
   redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
   gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
   aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
   susF: 2.3, susZ: 0.3,
   paint: '#f0f0f0', trim: '#1f4e9c', glass: '#9aa0ae',
 };
-/** Renolt R-08: +0.15 % power, +0.05 % grip on the shared spec. */
+/** Renolt R-08: +0.6 % power, +0.2 % grip on the shared spec. */
 const F1TRENOLT: RosterRow = {
   id: 'f1t-renolt', name: 'Renolt R-08', kind: 'track', cls: 'single',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
   mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
-  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.921,
+  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.924,
   curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
-    kw: 585.9, kwAt: 19000, redline: 19000 }),
+    kw: 588.5, kwAt: 19000, redline: 19000 }),
   redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
   gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
   aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
@@ -98,57 +98,9 @@ const F1TTOYOTER: RosterRow = {
   susF: 2.3, susZ: 0.3,
   paint: '#f0f0f0', trim: '#c4161c', glass: '#9aa0ae',
 };
-/** Toro Rossa STR-08: -0.1 % power, -0.05 % grip on the shared spec. */
+/** Toro Rossa STR-08: -0.4 % power, -0.2 % grip on the shared spec. */
 const F1TROSSA: RosterRow = {
   id: 'f1t-rossa', name: 'Toro Rossa STR-08', kind: 'track', cls: 'single',
-  rimIn: 13,   // its real rim, inches (what tyres fit)
-  cg: 0.36, rideH: 0.07, cyl: 8,
-  aids: { abs: false, tcs: false },
-  mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
-  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.919,
-  curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
-    kw: 584.4, kwAt: 19000, redline: 19000 }),
-  redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
-  gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
-  aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
-  susF: 2.3, susZ: 0.3,
-  paint: '#2a4fa0', trim: '#c4161c', glass: '#9aa0ae',
-};
-/** Red Bullock RB-08: -0.2 % power, -0.1 % grip on the shared spec. */
-const F1TBULLOCK: RosterRow = {
-  id: 'f1t-bullock', name: 'Red Bullock RB-08', kind: 'track', cls: 'single',
-  rimIn: 13,   // its real rim, inches (what tyres fit)
-  cg: 0.36, rideH: 0.07, cyl: 8,
-  aids: { abs: false, tcs: false },
-  mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
-  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.918,
-  curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
-    kw: 583.8, kwAt: 19000, redline: 19000 }),
-  redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
-  gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
-  aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
-  susF: 2.3, susZ: 0.3,
-  paint: '#1c2a5a', trim: '#c4161c', glass: '#9aa0ae',
-};
-/** Willums FW-08: -0.3 % power, -0.15 % grip on the shared spec. */
-const F1TWILLUMS: RosterRow = {
-  id: 'f1t-willums', name: 'Willums FW-08', kind: 'track', cls: 'single',
-  rimIn: 13,   // its real rim, inches (what tyres fit)
-  cg: 0.36, rideH: 0.07, cyl: 8,
-  aids: { abs: false, tcs: false },
-  mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
-  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.917,
-  curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
-    kw: 583.2, kwAt: 19000, redline: 19000 }),
-  redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
-  gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
-  aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
-  susF: 2.3, susZ: 0.3,
-  paint: '#1f3a8f', trim: '#f0f0f0', glass: '#9aa0ae',
-};
-/** Honder RA-08: -0.4 % power, -0.2 % grip on the shared spec. */
-const F1THONDER: RosterRow = {
-  id: 'f1t-honder', name: 'Honder RA-08', kind: 'track', cls: 'single',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -160,18 +112,66 @@ const F1THONDER: RosterRow = {
   gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
   aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
   susF: 2.3, susZ: 0.3,
+  paint: '#2a4fa0', trim: '#c4161c', glass: '#9aa0ae',
+};
+/** Red Bullock RB-08: -0.8 % power, -0.4 % grip on the shared spec. */
+const F1TBULLOCK: RosterRow = {
+  id: 'f1t-bullock', name: 'Red Bullock RB-08', kind: 'track', cls: 'single',
+  rimIn: 13,   // its real rim, inches (what tyres fit)
+  cg: 0.36, rideH: 0.07, cyl: 8,
+  aids: { abs: false, tcs: false },
+  mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
+  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.912,
+  curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
+    kw: 580.3, kwAt: 19000, redline: 19000 }),
+  redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
+  gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
+  aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
+  susF: 2.3, susZ: 0.3,
+  paint: '#1c2a5a', trim: '#c4161c', glass: '#9aa0ae',
+};
+/** Willums FW-08: -1.2 % power, -0.6 % grip on the shared spec. */
+const F1TWILLUMS: RosterRow = {
+  id: 'f1t-willums', name: 'Willums FW-08', kind: 'track', cls: 'single',
+  rimIn: 13,   // its real rim, inches (what tyres fit)
+  cg: 0.36, rideH: 0.07, cyl: 8,
+  aids: { abs: false, tcs: false },
+  mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
+  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.908,
+  curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
+    kw: 578, kwAt: 19000, redline: 19000 }),
+  redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
+  gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
+  aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
+  susF: 2.3, susZ: 0.3,
+  paint: '#1f3a8f', trim: '#f0f0f0', glass: '#9aa0ae',
+};
+/** Honder RA-08: -1.6 % power, -0.8 % grip on the shared spec. */
+const F1THONDER: RosterRow = {
+  id: 'f1t-honder', name: 'Honder RA-08', kind: 'track', cls: 'single',
+  rimIn: 13,   // its real rim, inches (what tyres fit)
+  cg: 0.36, rideH: 0.07, cyl: 8,
+  aids: { abs: false, tcs: false },
+  mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
+  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.905,
+  curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
+    kw: 575.6, kwAt: 19000, redline: 19000 }),
+  redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
+  gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
+  aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,
+  susF: 2.3, susZ: 0.3,
   paint: '#4a8a52', trim: '#2a6aa8', glass: '#9aa0ae',
 };
-/** Force Indya VJM-08: -0.5 % power, -0.3 % grip on the shared spec. */
+/** Force Indya VJM-08: -2 % power, -1.2 % grip on the shared spec. */
 const F1TINDYA: RosterRow = {
   id: 'f1t-indya', name: 'Force Indya VJM-08', kind: 'track', cls: 'single',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
   mass: 605, lf: 1.67, lr: 1.43, len: 4.7, wid: 1.4, trackWidth: 1.48, tyreWidth: 0.36,
-  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.914,
+  drive: 0.0, brakeBiasF: 0.6, caF: 150000, caR: 160000, mu: 1.897,
   curve: realCurve({ idle: 4000, low: 0.6, nm: 300, nmFrom: 14000, nmTo: 17500,
-    kw: 582.1, kwAt: 19000, redline: 19000 }),
+    kw: 573.3, kwAt: 19000, redline: 19000 }),
   redline: 19000, upshiftRpm: 18500, downshiftRpm: 11500, idleRpm: 4000,
   gears: [2.83, 2.17, 1.75, 1.46, 1.25, 1.09, 0.96], finalDrive: 7.4, dragC: dragOf(1.0, 1.1),
   aeroK: 1.4, wheelR: 0.33, downforceF: 1.47, downforceR: 2.12,

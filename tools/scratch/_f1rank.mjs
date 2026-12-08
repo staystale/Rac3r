@@ -20,10 +20,12 @@ const flat = Object.values(all).flat().sort((a, b) => a - b);
 const median = flat[Math.floor(flat.length / 2)];
 const rows = Object.entries(all).map(([team, times]) => {
   const clean = times.filter((time) => time < median * 1.15);
-  return { team, laps: clean.length, mean: clean.reduce((sum, time) => sum + time, 0) / clean.length };
+  const mean = clean.reduce((sum, time) => sum + time, 0) / clean.length;
+  const sd = Math.sqrt(clean.reduce((sum, time) => sum + (time - mean) ** 2, 0) / (clean.length - 1));
+  return { team, laps: clean.length, mean, ci: 1.96 * sd / Math.sqrt(clean.length) };
 }).sort((a, b) => a.mean - b.mean);
 const best = rows[0].mean;
 for (const row of rows) {
-  console.log(`${level} ${row.team.padEnd(14)} ${row.mean.toFixed(3)} s  +${((row.mean / best - 1) * 100).toFixed(2)} %  (${row.laps} clean laps)`);
+  console.log(`${level} ${row.team.padEnd(14)} ${row.mean.toFixed(3)} s  +${((row.mean / best - 1) * 100).toFixed(2)} %  (${row.laps} clean laps, 95% CI +-${row.ci.toFixed(3)} s = +-${(row.ci / best * 100).toFixed(2)} %)`);
 }
 console.log(`${level} spread first to last ${((rows[rows.length - 1].mean / best - 1) * 100).toFixed(2)} %`);
