@@ -124,6 +124,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'cars drawn on the empty transporter.',
   },
   {
+    id: 'rollsound',
+    added: '2026-12-08',
+    name: 'A lorry or trailer that rolls sounds as big as it is',
+    where: 'Add ?rollsound=1 (with ?cargo=1 for the trailers); roll the Scanyah or the Volvoh, '
+      + 'with and without a trailer, and tip a trailer over on a bend',
+    try: 'The roll: each time the body lands there is a heavy crash (the medium crash, not the '
+      + 'light thud) and the roll crunch at full strength, and the landing of the trailer is as '
+      + 'loud as the cab. A roll in a car sounds as before.',
+    wrong: 'A lorry or trailer that rolls with no crash sound, a light thud for a 30 t rig, the '
+      + 'trailer landing faint, a car roll that changed, a sound that sticks or repeats.',
+  },
+  {
     id: 'cargospill',
     added: '2026-12-08',
     name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',

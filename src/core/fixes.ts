@@ -111,6 +111,10 @@ export const FIX = {
   // ?watersplash (owner 12-07): ripples, spray and a bow wave from wheels in standing liquid
   // (render/watersplash.ts)
   watersplash: atLoad('watersplash'),
+  // ?rollsound (owner 12-08: "there wasn't any crash sounds when it rolled over"): a rolled lorry
+  // or trailer sounds as big as it is - its impacts and roll crunch scaled by its mass, its own
+  // trailer heard as yours (audiorollheft.ts, game/crashsounds.ts)
+  rollsound: atLoad('rollsound'),
   // ?safariford: Safari's two splashes as a shallow stream band across the road, not round pools
   safariford: atLoad('safariford'),
   turini: atLoad('turini'),
