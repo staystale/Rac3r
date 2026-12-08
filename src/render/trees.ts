@@ -8,8 +8,6 @@
 // / gold in autumn, bare branches in winter (light passes through them); firs and scrub keep
 // theirs. Snow settles on them from the weather (it snows, or the weather's snow lies), never
 // from level art.
-import { calendarAt, CLOCK } from '../world/clock.ts';
-import { FIX } from '../core/fixes.ts';
 import { calendarAt, CLOCK, treeSeason } from '../world/clock.ts';
 import { FIELD } from '../world/coverfield.ts';
 import { LEVEL } from '../world/state.ts';
