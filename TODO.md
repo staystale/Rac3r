@@ -803,7 +803,7 @@ inputs and get the cars back. A SPIKE (two phones on the tunnel) before committi
   line there for anything else the game takes.
 - CARS IN THE WEATHER (Q9 ideas, approved 10-24): mud and dust building up on the car body; a wet
   sheen on cars in rain.
-- TECH DEBT: (objcheck passes since 12-08: Killder is clean; its failures were Pembreezy and Pembreezy RX, tyre walls outside the venue bounds, fixed in venuescenery.ts boundsHolding);
+- TECH DEBT: objcheck fails on main (Killder: 6 of 1118 objects at rest move at load);
   JokerRule.estCost is read but never set (an unfinished car's joker always costs 5 s); thick mud
   road stretches keep their white edge lines (road.ts strokeRibbonEdge omits dirt / mud / grass, not
   thick mud); two Surface types (cars.ts, world/types.ts) and the renderer's / HUD's car shapes
