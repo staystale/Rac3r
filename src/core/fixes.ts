@@ -104,6 +104,12 @@ export const FIX = {
   // its switch the same day: the tint drew black ground tiles (glpaint) and moved non-grass
   // colours (tilesPalette tintGrass collects the UI colours too). Off until both are fixed.
   seasongrass: atLoad('seasongrass'),
+  // ?hwyshade: a level with a climb (Level.climb: the highways) takes the climb's hill shade -
+  // no height term, 12 bands, road cells unshaded - not the circuits' (render/glshade.ts)
+  hwyshade: atLoad('hwyshade'),
+  // ?circuitshade: the same climb shade on every level that is not a rally stage - the circuits,
+  // the Lab, the test grounds (their tarmac shows the height term's stepped bands today)
+  circuitshade: atLoad('circuitshade'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to

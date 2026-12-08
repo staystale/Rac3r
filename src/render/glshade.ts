@@ -7,7 +7,8 @@
 // margin), and drawn over the ground every frame. A zoom change never needs a cell that is not
 // there yet.
 import { LEVEL } from "../world/state.ts";
-import { bushAt, wearEpoch } from "../world/wear.ts";
+import { bushAt, groundAt, wearEpoch } from "../world/wear.ts";
+import { FIX } from "../core/fixes.ts";
 import { TEX_PPM } from "./textures.ts";
 import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShade.ts";
 import { wrapTexels } from "./glpaint.ts";
@@ -146,6 +147,8 @@ const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
  * @returns true on the road
  */
 function onClimbRoad(x: number, y: number) {
+  // (a level with a climb but no drop looks - the highway: a hard surface is its road)
+  if (!LEVEL.roadRiseAt) return !!groundAt(x, y).surface.hard;
   const road = roadNearSmooth(x, y);
   return !!road && road.outM < 0;
 }
@@ -226,7 +229,10 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   const cells = CHUNK_CELLS, cell = SHADE_CELL_M, pixels = grid.pixels;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
   // (a climbing level's own shade - tilesShade.ts cellShade)
-  const climb = !!LEVEL.roadRiseAt;
+  // (?hwyshade: a level with a climb of its own ground - the highway - shades like one too)
+  // (?circuitshade: the circuits and the test grounds too - not a rally stage)
+  const climb = !!LEVEL.roadRiseAt || (FIX.hwyshade && !!LEVEL.climb)
+    || (FIX.circuitshade && !LEVEL.stage);
   // (a climbing level: the cells computed BLEND_BORDER wider, their thresholds wobbled, then
   // blurred - render/shadeblend.ts)
   const blend = climb, border = blend ? BLEND_BORDER : 0;
