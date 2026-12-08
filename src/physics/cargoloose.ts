@@ -8,6 +8,7 @@
 // nothing here is built or read.
 import { FIX } from '../core/fixes.ts';
 import { CARGO_CHOICES } from './cargo.ts';
+import { TRANSPORTER_CARS } from './loadcars.ts';
 
 // a trailer whose load has all come off is drawn bare: its cargo id gets this suffix
 export const BARE_SUFFIX = ':bare';
@@ -15,8 +16,12 @@ export const BARE_SUFFIX = ':bare';
 /** One piece of a load: its kind (a cones DEBRIS kind or 'car'), its place, mass, damage. */
 export interface LoadPiece {
   kind: string; along: number; across: number; kg: number; damage: number; aboard: boolean;
+  // a transporter's car: its roster id and deck (physics/loadcars.ts)
+  carId?: string; deck?: 'upper' | 'lower';
   // the speed it leaves with, m/s (the trailer's before the hit; none: the trailer's now)
   vx?: number; vy?: number;
+  // s until it goes (the straps broke: pieces leave over the next second or so), none: held
+  releaseIn?: number;
 }
 
 /** A trailer's load state (trailer.load). */
@@ -29,6 +34,9 @@ export interface CargoLoad {
   // the cars of a transporter can come off only where a driverless car can be put (the highway's
   // traffic: game/sim.ts says each step)
   carsOk: boolean;
+  // the straps are broken (a roll, or a heavy load leaning far): the pieces go; s the lean has
+  // been past TIP_SNAP
+  broken: boolean; leanS: number;
   latS: number; roughS: number; airFall: number; wasAir: boolean;
 }
 
@@ -53,6 +61,13 @@ const STRAP_LOOSE = 0.3;
 // a hit's speed change (m/s) that starts loosening pieces, and the span to sure: a flatbed's loads
 // from IMPACT_V0, a curtainsider's or box's freight only in a MAJOR crash
 const IMPACT_V0 = 6, MAJOR_V0 = 16, IMPACT_SPAN = 10;
+// A ROLL BREAKS THE STRAPS (the rig's roll takes the trailer with the cab's and calls no hitRoll on
+// it: the state is what is read): the pieces go over the next ROLL_RELEASE_S, ROLL_SHARE of them (a
+// container ROLL_SHARE_BOX, a twistlocked box that may stay); the held rest go on later impacts.
+// A load of HEAVY_KG or more leaning past TIP_SNAP of the way to its balance point (atan2 of its
+// half track and CG height, physics/tip.ts) for TIP_SNAP_S s snaps them before it goes over.
+const ROLL_RELEASE_S = 1.5, ROLL_SHARE = 0.92, ROLL_SHARE_BOX = 0.65;
+const HEAVY_KG = 10000, TIP_SNAP = 0.65, TIP_SNAP_S = 0.5;
 // a roll's impact (damage.ts hitRoll weight, rad/s): the share of pieces it throws is
 // ROLL_BASE + ROLL_PER_W a unit of weight (a wheels thump a third); freight only from MAJOR_ROLL_W
 const ROLL_BASE = 0.25, ROLL_PER_W = 0.15, MAJOR_ROLL_W = 6;
@@ -97,6 +112,22 @@ function bareCargo(cargo: string | undefined): string | undefined {
 }
 
 /**
+ * A load's state from its pieces.
+ * @param spec the trailer's spec
+ * @param pieces the pieces
+ * @param loadKg the load's mass
+ * @param cgM the loaded centre of gravity's height
+ * @returns the state
+ */
+function stateOf(spec: LoadBody['spec'], pieces: LoadPiece[], loadKg: number,
+  cgM?: number): CargoLoad {
+  return { strap: 1, pieces, lost: 0, damage: 0, out: [], emptyKg: spec.mass - loadKg,
+    emptyCgM: EMPTY_CG_M, loadCgM: cgM ?? spec.cg ?? 1.5, fullKg: spec.mass,
+    wear: { landing: 0, lateral: 0, rough: 0 }, carsOk: false, broken: false, leanS: 0,
+    latS: 0, roughS: 0, airFall: 0, wasAir: false };
+}
+
+/**
  * The load of a freshly hitched trailer.
  * @param spec the trailer's spec (len, wid, mass, cargo)
  * @returns the state
@@ -106,6 +137,11 @@ export function buildLoad(spec: LoadBody['spec']): CargoLoad {
   const choice = CARGO_CHOICES.find((entry) => entry.id === spec.cargo);
   const columns = Math.ceil(layout.count / layout.rows);
   const pieces: LoadPiece[] = [];
+  if (spec.cargo === 'transporter-loaded') {
+    return stateOf(spec, TRANSPORTER_CARS.map((entry) => ({ kind: 'car', along: entry.along,
+      across: 0, kg: layout.loadKg / TRANSPORTER_CARS.length, damage: 0, aboard: true,
+      carId: entry.id, deck: entry.deck })), layout.loadKg, choice?.cgM);
+  }
   for (let index = 0; index < layout.count; index++) {
     const column = Math.floor(index / layout.rows), row = index % layout.rows;
     pieces.push({ kind: layout.kind,
@@ -113,10 +149,8 @@ export function buildLoad(spec: LoadBody['spec']): CargoLoad {
       across: layout.rows === 1 ? 0 : ((row / (layout.rows - 1)) - 0.5) * spec.wid * 0.6,
       kg: layout.loadKg / layout.count, damage: 0, aboard: true });
   }
-  return { strap: 1, pieces, lost: 0, damage: 0, out: [], emptyKg: spec.mass - layout.loadKg,
-    emptyCgM: EMPTY_CG_M, loadCgM: choice?.cgM ?? spec.cg ?? 1.5, fullKg: spec.mass,
-    wear: { landing: 0, lateral: 0, rough: 0 }, carsOk: false, latS: 0, roughS: 0, airFall: 0,
-    wasAir: false };
+  return stateOf(spec, pieces, layout.loadKg, choice?.cgM);
+
 }
 
 /**
@@ -237,6 +271,53 @@ function landing(tractor: { air?: number; zvF?: number; zvR?: number }, body: Lo
 }
 
 /**
+ * The straps break: pieces are given their time to go.
+ * @param body the trailer
+ * @param rnd the random source
+ */
+function breakStraps(body: LoadBody, rnd: () => number): void {
+  const load = body.load!;
+  if (load.broken) return;
+  load.broken = true;
+  load.strap = 0;
+  for (const piece of load.pieces) {
+    if (!piece.aboard) continue;
+    const share = piece.kind === 'container' ? ROLL_SHARE_BOX : ROLL_SHARE;
+    if (rnd() < share) piece.releaseIn = rnd() * ROLL_RELEASE_S;
+  }
+}
+
+/**
+ * The trailer's state breaks the straps: it is rolling or lying over, or a heavy load leans far;
+ * then the pieces whose time has come go.
+ * @param body the trailer
+ * @param dt the step, s
+ * @param rnd the random source
+ */
+function readState(body: LoadBody & { roll?: { phase?: string; phi?: number } | null }, dt: number,
+  rnd: () => number): void {
+  const load = body.load!, roll = body.roll;
+  if (roll && roll.phase) {
+    if (roll.phase !== 'tipping') breakStraps(body, rnd);
+    else if (load.fullKg - load.emptyKg >= HEAVY_KG) {
+      const track = (body.spec as { trackWidth?: number }).trackWidth || 1.5;
+      const balance = Math.atan2(track / 2, body.spec.cg || 1.5);
+      load.leanS = Math.abs(roll.phi || 0) >= TIP_SNAP * balance ? load.leanS + dt : 0;
+      if (load.leanS >= TIP_SNAP_S) breakStraps(body, rnd);
+    }
+  } else load.leanS = 0;
+  if (!load.broken) return;
+  for (const piece of load.pieces) {
+    if (!piece.aboard || piece.releaseIn === undefined) continue;
+    piece.releaseIn -= dt;
+    if (piece.releaseIn <= 0) {
+      Object.assign(piece, { vx: body.vx, vy: body.vy });
+      release(body, piece);
+    }
+  }
+}
+
+/**
  * Strap wear from really rough driving: one physics step.
  * @param tractor the tractor (its air time and fall speed)
  * @param body the trailer
@@ -247,6 +328,7 @@ export function stepLoad(tractor: { air?: number; zvF?: number; zvR?: number },
   body: LoadBody, dt: number, rnd: () => number): void {
   const load = body.load;
   if (!load) return;
+  readState(body, dt, rnd);
   landing(tractor, body, rnd);
   // a corner held hard
   const lateralG = Math.abs(body.yawRate) * Math.hypot(body.vx, body.vy) / GRAVITY;

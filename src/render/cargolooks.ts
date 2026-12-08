@@ -183,50 +183,37 @@ function militaryFlatbed(spr: SpriteCtx): void {
 }
 
 /**
- * One car on a transporter's deck, from above: its body, the windscreen and rear glass, the lamps.
+ * The car transporter from above: a long open frame - two steel side rails, the upper deck's two
+ * wheel runs with their cross ribs and the gap between them, the cross members and the four
+ * hydraulic pillars, the ramp folded up at the tail, the headboard at the nose. The cars are not in
+ * it: they are the roster's own, drawn on it (render/deckcars.ts) so one that falls off leaves.
  * @param spr the painting context
- * @param start the car's rear edge, px
- * @param top the car's top edge, px
- * @param colour its paint
- */
-function deckCar(spr: SpriteCtx, start: number, top: number, colour: string): void {
-  const { block, along } = spr;
-  const length = along(0.2), width = 7;
-  block(start, top, length, width, colour);
-  block(start + 1, top + 1, length - 2, 1, SHINE);
-  block(start + Math.round(length * 0.32), top + 1, Math.round(length * 0.3), width - 2, '#1c1e24');
-  block(start + length - 1, top, 1, 2, '#f2e8c0');
-  block(start + length - 1, top + width - 2, 1, 2, '#f2e8c0');
-}
-
-/**
- * The car transporter: the two decks' frame with its rails and the ramps up at the rear and nose,
- * and when loaded four cars along the deck in two rows (the upper deck's seen, the lower's under
- * them showing at the edges).
- * @param spr the painting context
- * @param loaded whether the cars are on it
+ * @param loaded whether it carries cars (its sprite is the same: the cars are drawn over it)
  */
 function carTransporter(spr: SpriteCtx, loaded: boolean): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  void loaded;
   planBody(spr, (x) => mid * (x < 1 || x > len - 2 ? 0.96 : 1));
-  block(1, 2, len - 2, wid - 4, '#5a5f69');
-  block(1, 3, len - 2, wid - 6, '#7a808a');
-  for (let x = along(0.03); x < len - 3; x += along(0.05)) block(x, 3, 1, wid - 6, '#6a707a');
-  for (const y of [1, wid - 3]) block(1, y, len - 2, 2, STEEL);
-  for (const share of [0.04, 0.3, 0.55, 0.8]) block(along(share), 1, 1, wid - 2, INK);
-  block(len - 3, 1, 3, wid - 2, '#9aa0a8');
-  block(0, 3, 4, wid - 6, '#9aa0a8');
-  block(0, 3, 4, 1, SHINE);
-  if (loaded) {
-    const colours = ['#b52a2a', '#2e5da8', '#e6e8ea', '#22252b', '#9c9fa6', '#2f7a6a', '#e0c46a',
-      '#b9bdc4'];
-    for (let index = 0; index < 4; index++) {
-      const start = along(0.07) + index * along(0.215);
-      deckCar(spr, start, 3, colours[index * 2]);
-      deckCar(spr, start, wid - 10, colours[index * 2 + 1]);
+  block(1, 1, len - 2, wid - 2, '#23252b');
+  // the two wheel runs (each a third of the width) and their ribs
+  for (const top of [3, wid - 3 - Math.round(wid / 3)]) {
+    block(1, top, len - 4, Math.round(wid / 3), '#7a808a');
+    for (let x = along(0.03); x < len - 5; x += along(0.045)) {
+      block(x, top, 1, Math.round(wid / 3), '#5a5f69');
     }
-    block(along(0.06), mid, along(0.88), 1, '#2a2d34');
   }
+  // the side rails, the cross members, the pillars
+  for (const y of [1, wid - 3]) block(1, y, len - 2, 2, STEEL);
+  for (const share of [0.06, 0.28, 0.5, 0.72, 0.9]) block(along(share), 1, 2, wid - 2, '#5a5f69');
+  for (const share of [0.04, 0.34, 0.66, 0.92]) {
+    for (const y of [0, wid - 3]) block(along(share), y, 3, 3, INK);
+  }
+  // the tail: the ramp folded up (a lighter plate with its hinge), the nose: the headboard
+  block(0, 3, 5, wid - 6, '#9aa0a8');
+  block(0, 3, 5, 1, SHINE);
+  block(5, 3, 1, wid - 6, INK);
+  block(len - 4, 1, 4, wid - 2, '#9aa0a8');
+  block(len - 4, 1, 1, wid - 2, SHINE);
   block(along(0.88), mid - 2, 3, 5, INK);
 }
 
