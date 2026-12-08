@@ -146,9 +146,13 @@ export const TEST_LIST: TestEntry[] = [
     try: 'A hard hit on the tanker, or rolling it, opens its tank: the litres run out behind it as '
       + 'dark fuel or pale milk on the road (as oil does: slippery, about 0.3 of the grip for '
       + 'fuel, 0.55 for milk; sand, gravel and grass soak it up; rain washes milk away) and the '
-      + 'trailer weighs less as it empties. Drive through it. No fire.',
+      + 'trailer weighs less as it empties. Drive through it. No fire. Sound: a quiet gush fading '
+      + 'out as the tank splits, then a glug that gets quieter and slower as it empties and stops '
+      + 'when it is empty (the same for milk), from the trailer behind you.',
     wrong: 'A tank that leaks from a nudge, one that never leaks in a crash, a spill that stays '
-      + 'forever on grass, the truck still the same weight when empty, any fire.',
+      + 'forever on grass, the truck still the same weight when empty, any fire. A gush from a '
+      + 'nudge that does not leak, a glug that goes on after the tank is empty or cuts off with '
+      + 'a click, the sound staying at your car when the trailer is left behind.',
   },
   {
     id: 'safari',
