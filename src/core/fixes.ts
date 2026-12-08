@@ -161,6 +161,7 @@ export const FIX = {
   // more of them (needs ?cargo): the timber trailer with logs, a military flatbed with a tarpaulin,
   // and a car transporter, loaded and empty
   cargomore: atLoad('cargomore'),
+  cargoroll: atLoad('cargoroll'),
   // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
   transporta: atLoad('transporta'),
   berlingoh: atLoad('berlingoh'),

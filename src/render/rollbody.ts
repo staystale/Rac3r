@@ -20,6 +20,7 @@
 // pictures once from it as the roll needs it.
 import { hash2d } from '../core/random.ts';
 import { rollShapeOf } from '../physics/rollshape.ts';
+import { cargoRound, hasCargoRoll } from './cargoroll.ts';
 import { carveSide, crushPixels } from './cardamage.ts';
 import { heightsPx, paintSideProfile, paintUnderProfile, profileOf } from './carprofile.ts';
 import type { CarProfile, ProfilePicture, SideAccents } from './carprofile.ts';
@@ -125,7 +126,7 @@ function accentsOf(top: ImageData, length: number, plus: boolean): SideAccents {
  */
 function picturesOf(spec: RenderCarSpec, clean: CarSprite): Pictures {
   const key = `${spec.id}|${spec.paint}|${spec.trim}|${spec.third}|${spec.rim}|${spec.num}|${
-    clean.Wp}`;
+    clean.Wp}${hasCargoRoll(spec) ? '|' + spec.cargo : ''}`;
   let pictures = PICTURES.get(key);
   if (!pictures) {
     const top = spritePixels(clean.c);
@@ -485,7 +486,8 @@ function bodyOf(car: RenderCar, spec: RenderCarSpec, top: CarSprite, clean: CarS
   builtIn = frameNo;
   const paints = paintsOf(car, spec, top, clean), heightMax = picturesOf(spec, clean).sides[0].Hp,
     cols = columnsOf(car, spec, paints, heightMax), profile = profileOf(spec),
-    scale = cols.length / profile.len, round = rollShapeOf(spec.id).round;
+    scale = cols.length / profile.len, round = hasCargoRoll(spec) ? cargoRound(spec.cargo!)
+      : rollShapeOf(spec.id).round;
   const form = { paints, power: 2 / (2 + 6 * (1 - round)), floor: -heightMax / 2,
     waist: -heightMax / 2 + (profile.waist ? profile.waist * scale : Infinity) };
   const samples = new Samples();
