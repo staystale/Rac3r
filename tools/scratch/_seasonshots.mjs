@@ -21,7 +21,10 @@ for (const [level, season, name] of SHOTS) {
     g.launch(lv, car, { weather: { mode: window.__WMODE || 'season', season: se }, ai: 0, ...(window.__LX || {}) });
     await new Promise((r) => setTimeout(r, 6000));
     // a spot with trees: the nearest tree to the start, the car beside it
-    const trees = (g.level.props || []).filter((p) => p.kind === 'tree'), sx = g.car.x, sy = g.car.y;
+    const tr = await import('/src/render/trees.ts'), sx = g.car.x, sy = g.car.y;
+    let trees = (g.level.props || []).filter((p) => p.kind === 'tree');
+    const bare = trees.filter((p) => tr.isBare(p));   // a bare season: stand by a bare tree
+    if (bare.length) trees = bare;
     trees.sort((a, b) => Math.hypot(a.x - sx, a.y - sy) - Math.hypot(b.x - sx, b.y - sy));
     if (window.__TREE !== false && trees.length) { g.car.x = trees[0].x + 7; g.car.y = trees[0].y; }
     await new Promise((r) => setTimeout(r, 1200));
