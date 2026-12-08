@@ -2,6 +2,26 @@
 // (render/carprofile.ts spreads them into PROFILES: a file of its own, carprofile.ts being at
 // its line cap).
 import type { CarProfile } from "./carprofile.ts";
+import { FIX } from "../core/fixes.ts";
+
+// ?carredo1: the side views of the early cars that were drawn at a stale length (the profile's
+// len is what the roll look scales by): the Mini 3.05 m and 1.35 m high (a short sloping boot, a
+// high flat roof, the steep screen), the Chevelle 4.8 m with its cowl bulge, the Fastrac 4.2 m with
+// the tall cab (about 3 m to the roof), the 306 Maxi 4.03 m, the Huracan 1.165 m
+const REDO_SIDE: Record<string, CarProfile> = {
+  'mini-fwd': { len: 3.05, waist: 0.82, glass: [0.18, 0.68], roof: [[0, 0.5], [0.02, 0.8],
+    [0.12, 1.1], [0.2, 1.32], [0.58, 1.34], [0.68, 1.0], [0.95, 0.78], [1, 0.55]] },
+  'muscle-rwd': { len: 4.8, waist: 0.98, glass: [0.3, 0.58], roof: [[0, 0.62], [0.02, 0.95],
+    [0.16, 0.98], [0.3, 1.25], [0.34, 1.33], [0.5, 1.33], [0.6, 0.98], [0.72, 1.04],
+    [0.9, 1.0], [0.97, 0.92], [1, 0.7]] },
+  tractor: { len: 4.2, windows: [[0.25, 0.4, 1.7, 2.9], [0.41, 0.56, 1.6, 2.9]], waist: 1.7,
+    glass: [0.24, 0.57], roof: [[0, 1.0], [0.2, 1.0], [0.24, 2.95], [0.57, 2.95], [0.6, 1.6],
+    [1, 1.5]] },
+  'kit-2l': { len: 4.03, waist: 0.95, glass: [0.1, 0.64], roof: [[0, 0.6], [0.02, 1.2],
+    [0.08, 1.2], [0.1, 1.0], [0.16, 1.32], [0.5, 1.35], [0.66, 0.95], [0.95, 0.8], [1, 0.5]] },
+  'lambo-awd': { len: 4.46, waist: 0.82, glass: [0.38, 0.7], roof: [[0, 0.7], [0.1, 0.95],
+    [0.3, 1.05], [0.5, 1.165], [0.62, 1.12], [0.78, 0.85], [1, 0.5]] },
+};
 
 /** The extra cars' profiles by roster id. */
 export const EXTRA_PROFILES: Record<string, CarProfile> = {
@@ -130,3 +150,6 @@ export const EXTRA_PROFILES: Record<string, CarProfile> = {
     [0.46, 0.95], [0.52, 0.62], [0.62, 0.55], [0.78, 0.42], [0.95, 0.25], [1, 0.18]],
     open: { tub: 0.36, wings: [[0, 0.07, 0.42, 0.95, 0.75], [0.94, 1, 0.08, 0.2, 1]] } },
 };
+
+/** What ?carredo1 puts over the roster profiles (carprofile.ts spreads it last). */
+export const REDO_PROFILES: Record<string, CarProfile> = FIX.carredo1 ? REDO_SIDE : {};

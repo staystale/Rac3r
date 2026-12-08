@@ -13,7 +13,7 @@ import { tyreBox } from "./cars.ts";
 import type { RenderCarSpec } from "./types.ts";
 import { underCorner } from "./carunder.ts";
 import type { UnderPlace, UnderState } from "./carunder.ts";
-import { EXTRA_PROFILES } from "./carprofile2.ts";
+import { EXTRA_PROFILES, REDO_PROFILES } from "./carprofile2.ts";
 
 /** A wing of an open car: from / to share of the length (tail 0, nose 1), low / high m, span. */
 type Wing = [number, number, number, number, number];
@@ -496,6 +496,7 @@ export const PROFILES: Record<string, CarProfile> = {
     [0.5, 1.37], [0.66, 1.0], [0.95, 0.8], [1, 0.55]] },
   'smurt-roadstar': { len: 3.427, waist: 0.8, glass: [0.32, 0.58], roof: [[0, 0.55],
     [0.05, 0.8], [0.3, 0.85], [0.34, 1.08], [0.5, 1.1], [0.6, 0.8], [0.95, 0.68], [1, 0.5]] },
+  ...REDO_PROFILES,
 };
 
 /**

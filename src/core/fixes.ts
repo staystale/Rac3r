@@ -138,6 +138,10 @@ export const FIX = {
   // ?ttfeel (owner 12-08: "maybe check them too", after the Super Trucks that spun): the trophy
   // truck's weight, tyres and axle stiffness from its real numbers (ttfeel.ts)
   ttfeel: atLoad('ttfeel'),
+  // ?carredo1 (owner 12-08, on the vehicle audit: "redo them the same way"): the eleven early cars
+  // that were still drawn by the generic shell get a body of their own from their real car
+  // (render/carredo.ts)
+  carredo1: atLoad('carredo1'),
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),
