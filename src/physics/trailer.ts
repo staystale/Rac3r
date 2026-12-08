@@ -37,6 +37,17 @@ export type Tractor = Car & { trailer?: Trailer | null; hitchLoad?: number;
 
 // the tractor that tows a trailer
 export const TRACTOR_ID = 'scanyah-r450';
+// every tractor unit that can pull a trailer on its fifth wheel (the roster's two: the Scanyah and
+// the Volvoh; the Kamass 4326 and the buses are rigid), the garage's TRAILER
+// row for each.
+export const TRACTOR_IDS = [TRACTOR_ID, 'volvoh-fh460'];
+/**
+ * Whether a roster id (an AI's '#n' too) is a tractor unit that tows.
+ * @param carId the id
+ * @returns true for a tractor unit
+ */
+export const isTractorId = (carId: unknown): boolean =>
+  TRACTOR_IDS.includes(String(carId).split('#')[0]);
 // the garage's TRAILER row for a tractor unit (menu/garage.ts; owner: no load chooser): none, or
 // the half-loaded curtainsider - hitched unless the player chose none
 export const TRAILER_CHOICES = [{ id: 'curtain', name: 'CURTAINSIDER · HALF-FULL' },
@@ -52,10 +63,15 @@ export const TRAILER_CHOICES = [{ id: 'curtain', name: 'CURTAINSIDER · HALF-FUL
  * @param choice the garage's choice (TRAILER_CHOICES id; none set: the curtainsider)
  */
 export function chooseTrailer(car: Tractor, choice: string | undefined): void {
-  if (String(car.spec.id).split('#')[0] !== TRACTOR_ID) return;
+  if (!isTractorId(car.spec.id)) return;
   car.trailerChoice = choice;
   if (choice === 'none') car.trailer = null;
-  else if (car.trailer === null) car.trailer = undefined;
+  // (a trailer hitched before the choice - the menus' own steps - is built again, if it is not
+  // the chosen one; ?cargo off, both are the curtainsider and it stays)
+  else if (car.trailer === null
+    || (car.trailer && car.trailer.spec.cargo !== cargoOf(choice)?.id)) {
+    car.trailer = undefined;
+  }
 }
 // m the fifth wheel sits ahead of the tractor's rear axle
 const FIFTH_WHEEL_AHEAD = 0.5;
@@ -83,7 +99,7 @@ const ROLL_RES = 0.006, BRAKE_SHARE = 0.9;
  * @returns the spec
  */
 function trailerSpec(choiceId?: string): Spec {
-  const out = { ...rowSpec(TRACTOR_ID), ...SCANYAH_TRAILER,
+  const out = { ...rowSpec(TRACTOR_ID), ...SCANYAH_TRAILER, fullBox: true,
     ...PAINT_STOCK[SCANYAH_TRAILER.id] } as Spec;
   const cargo = cargoOf(choiceId);
   if (cargo) {
@@ -188,7 +204,7 @@ export function lineUpTrailer(car: Car, trailer: Trailer): void {
  */
 export function rigExtents(car: Tractor, towing: boolean): { front: number; rear: number } {
   const half = car.spec.len / 2;
-  if (!towing || car.trailer === null || String(car.spec.id).split('#')[0] !== TRACTOR_ID)
+  if (!towing || car.trailer === null || !isTractorId(car.spec.id))
     return { front: half, rear: half };
   const trailer = trailerSpec((car as Tractor).trailerChoice);
   const pinBack = car.spec.lr - FIFTH_WHEEL_AHEAD;
@@ -224,7 +240,7 @@ export function trailerBehind(car: Car): { back: number; len: number; wid: numbe
  * @returns its trailer, or null
  */
 export function attachTrailer(car: Tractor): Trailer | null {
-  if (String(car.spec.id).split('#')[0] !== TRACTOR_ID) return null;
+  if (!isTractorId(car.spec.id)) return null;
   const trailer = makeCar(TRACTOR_ID) as Trailer;
   trailer.spec = trailerSpec(car.trailerChoice);
   trailer.litres = cargoOf(car.trailerChoice)?.litres;

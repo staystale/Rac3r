@@ -8,7 +8,7 @@
 // (the Lab's start posts) slides back along the road, a metre at a time, to a clear spot.
 import { makeCar, type Car } from '../vehicle.ts';
 import { ROSTER } from '../cars.ts';
-import { TRACTOR_ID, trailerBehind, type Tractor } from '../physics/trailer.ts';
+import { TRACTOR_ID, isTractorId, trailerBehind, type Tractor } from '../physics/trailer.ts';
 import { barrierClamp, solidClamp } from '../world/barriers.ts';
 import { LEVEL } from '../world/state.ts';
 import { onTrack, querySubtrack } from '../world/tyrewall.ts';
@@ -33,8 +33,7 @@ let slotBacks: number[] | null = null;
  * @returns towing
  */
 export function isTowing(car: Car): boolean {
-  return String(car.spec.id).split('#')[0] === TRACTOR_ID
-    && (car as Tractor).trailer !== null;
+  return isTractorId(car.spec.id) && (car as Tractor).trailer !== null;
 }
 
 /**
