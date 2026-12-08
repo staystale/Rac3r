@@ -10,6 +10,10 @@ import { SCRAPE_HARD_KINDS, CRASH_PARTS } from '../crashtable.ts';
 import type { CrashEvent, ScrapeEvent } from '../audiocrash.ts';
 import type { PartNote, PartSlide } from '../crashqueue.ts';
 import { game, shared } from './state.ts';
+import { FIX } from '../core/fixes.ts';
+import { rolling } from '../roll.ts';
+import { rollHeft } from '../audiorollheft.ts';
+import type { HeftBody } from '../audiorollheft.ts';
 import { isSirenQuiet } from './sirens.ts';
 
 // ms and m within which two notes are one collision (both cars note it): the louder is heard
@@ -83,19 +87,26 @@ export function stepCrashSounds(): void {
   SCRAPES.length = 0;
   if (!isSirenQuiet()) {
     const you = game.car;
+    // (?rollsound: your own trailer is yours too; a rolling body sounds as heavy as it is)
+    const mine = (FIX.rollsound ? (you as HeftBody).trailer : null) ?? null;
+    const isMine = (who: object) => who === you || (!!mine && who === mine);
+    const heft = (who: object, size: number) => !FIX.rollsound || !rolling(who as never) ? size
+      : size * rollHeft(who as HeftBody, who === you && mine && rolling(mine as never) ? mine
+        : null);
     // (a fence broken or a hut smashed this frame: that car crash plays no knock layer too)
     const smashes = layerNotes.filter((note) => note.material === 'hut');
     for (const note of notes) {
       if (isRepeat(nowMs, note.car.x, note.car.y)) continue;
-      EVENTS.push({ size: note.size, kind: note.kind, isWheelHit: note.isWheelHit,
-        isKnock: !!note.isKnock, noBits: threwParts, isOwn: (note.striker ?? note.car) === you,
+      EVENTS.push({ size: heft(note.car, note.size), kind: note.kind, isWheelHit: note.isWheelHit,
+        isKnock: !!note.isKnock, noBits: threwParts, isOwn: isMine(note.striker ?? note.car),
         distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y),
         noLayer: smashes.some((smash) => Math.hypot(smash.at.x - note.car.x,
           smash.at.y - note.car.y) < SAME_HIT_M) });
     }
     for (const note of layerNotes) {
-      EVENTS.push({ size: note.size, kind: null, isWheelHit: false, layer: note.material,
-        isOwn: (note.striker ?? note.at) === you,
+      EVENTS.push({ size: note.material === 'roll' ? heft(note.at, note.size) : note.size,
+        kind: null, isWheelHit: false, layer: note.material,
+        isOwn: isMine(note.striker ?? note.at),
         distanceM: Math.hypot(note.at.x - you.x, note.at.y - you.y) });
     }
     for (const note of scrapes) {
