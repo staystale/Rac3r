@@ -10,6 +10,7 @@ import { SURFACES } from '../world/surfaces.ts';
 import { FUEL_LOOK, MILK_LOOK } from './coverlooks.ts';
 import { groundAt } from '../world/wear.ts';
 import type { Puff, RenderWheel } from './types.ts';
+import { fxRandom } from './shared.ts';
 
 // m/s: under this (about 20 km/h) a crossing makes only the bow wave; the speed that gives the
 // full spray and the car speed past which more adds nothing
@@ -215,13 +216,13 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
       puff.water = true;
       puff.span = puff.life;
       debts[6]++;
-      const fling = (2.5 + Math.random() * 4.5) * (0.4 + full);
+      const fling = (2.5 + fxRandom() * 4.5) * (0.4 + full);
       puff.vx = outX * fling + car.vx * 0.15; puff.vy = outY * fling + car.vy * 0.15;
     }
     debts[4] += (RINGS_PER_S * full) * wallDt;
     while (debts[4] >= 1) {
       debts[4]--;
-      const reach = 0.4 + Math.random() * 1.6;
+      const reach = 0.4 + fxRandom() * 1.6;
       if (wheel.liquid && throwRing(put, wheel.x + outX * reach, wheel.y + outY * reach,
         mixWhite(`rgb(${rgb})`, 0.35 * crest), wheel.liquid)) debts[6]++;
     }
@@ -314,7 +315,7 @@ export function emitTankSpray(put: WaterPuff, body: { x: number; y: number; vx: 
     if (!puff) continue;
     puff.water = true;
     puff.span = puff.life;
-    const angle = away + (Math.random() - 0.5) * 2.4, fling = SPRAY_FLING_MPS * (1 + Math.random());
+    const angle = away + (fxRandom() - 0.5) * 2.4, fling = SPRAY_FLING_MPS * (1 + fxRandom());
     puff.vx = Math.cos(angle) * fling + body.vx * 0.3;
     puff.vy = Math.sin(angle) * fling + body.vy * 0.3;
   }
