@@ -4,6 +4,32 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-08 night)
+
+Served: round300 77bb002d. Since the afternoon: PASSED + default: gritty/older sound checks, aiupgrades,
+fairstages, f1spread (engines capped 9; verify checks no stock 10), Pembreezy C (objects outside the
+floor dropped; only Pembreezy/RX), SST trucks rebuilt (sstlook), tapstart2, rollstart2 (bend cap),
+watersplash + ford B4, smokefade2. FIXED: car vanish (h-vanishfix: a NaN water puff made groundAt
+throw inside drawPuffsCheap -> the frame aborted; guards + render/framesafe.ts per-stage try/catch);
+?report=1 now carries carDraw (missed frames, sprite rebuilds, canvas memory); audio and render fx
+draw their own randoms (sim stream no longer shifted by sound/fps). Seasongrass black-ground bug
+fixed (glpaint palette upload in place). REJECTED: hwyshade/circuitshade (stepped shading is the
+wanted look), carredo1 car redraws (awful; memory car-art-style).
+UNDER TEST: cargo set (cargoloose with real-flow roll release, transporter of 6 roster cars,
+resetload, truckdebris, rollsound, cargoroll), longcam, trafficgone, ttfeel, safari/safariford,
+WRC 5, dakar, looserocks, carredo removed.
+OVERNIGHT: J camslide (props slide + jerky start; longcam must feed the EXISTING camera) then
+cargodeck (per-piece straps, deck slots, one at a time, chains; plan reviewed vs owner words).
+I: hwlorries walled-road contact spike, frame time, cargoreal re-proof, PC proofs; then aitrailers
+(same trailer type as player). G2: paint/damage support for the 11 generic cars (looks unchanged),
+Beetle fix in ORIGINAL style (before/after for owner, no merge), g2-cull (banger-f2 + Stock car
+class + grass-special + Grass track class/family), pass ?sst tracks. H: 150 s rain drive, NaN
+producer hunt, wide regression sweep (all levels, both sizes, car-draw), PC hash refs at 77bb002d.
+MORNING FOR OWNER: remind kei-three cull (held; Roadstar left alone), WRC + Dakar tests, Beetle
+before/after, links for everything merged overnight.
+STORY: owner answers in TODO (save code, 3-5 rounds, real-time clock, rep-based loan, rival = a
+blacked-out car with jeers, hub = pixel-art garage scene + drive to events, licences: driving + ARDS).
+
 ## Where we are (12-08 afternoon)
 
 Served: round300 cb001310 (+ 90f67bdf TODO only). PASSED today, now default: f1teams (names approved),
