@@ -1,7 +1,5 @@
 level table: K-weighted loudness over the active part, dB against engine i4 cruise (0 dB = -18.4 dB)
 name                                      rel dB  moment peak dBFS  start/stop click ratio
 engine i4 cruise                             0.0     0.0     -11.3  0.78 / 0.86
-liquid tyre leak loop                       -1.6    -1.1      -9.4  0.30 / 0.66
-sfx menu-tap menu-tap                       -4.1    -7.1     -13.5
-sfx puddle splash-puddle-1                  -0.8     1.6      -9.0
-sfx puddle splash-puddle-2                 -12.1    -9.9      -9.0
+sfx puddle splash-puddle-1                  -6.4    -4.1     -14.7
+sfx puddle splash-puddle-2                  -6.4    -4.3      -3.4

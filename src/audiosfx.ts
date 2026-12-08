@@ -115,8 +115,10 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   // THE WATER SPLASHES (?watersplash, owner picks 12-08: A puddle-1 and -2 at random): one per
   // wheel entering standing liquid, louder the faster (render/watersound.ts), by distance for
   // another car's. The crawl and ford beds are loops: audiowaterbed.ts.
+  // (the two recordings were 11.3 dB apart K-weighted, puddle-1 -0.8 and puddle-2 -12.1 against the
+  // i4: each is moved half way, so every splash is the same loudness and their mean is as it was)
   'puddle': { files: ['splash-puddle-1', 'splash-puddle-2'], mode: 'one', gainDb: -6,
-    group: 'world', reachM: 45 },
+    trimDb: [-5.65, 5.65], group: 'world', reachM: 45 },
   'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: -1.1, trimDb: [-0.2,
     0.4, -0.2], group: 'world',
     reachM: 150 },
