@@ -9,7 +9,8 @@ import type {
 } from "./types.ts";
 import { dropChip, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, SMOKE_FADE2 } from './fxroom.ts';
 import { FIX } from '../core/fixes.ts';
-import { emitWater, liquidOf, type WaterPuff } from './watersplash.ts';
+import { liquidOf, type WaterPuff } from './watersplash.ts';
+import { emitWaterAndSound } from './watersound.ts';
 import { tyreSmokeStrength } from './tyresmoke.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { dragReach } from '../world/debris.ts';
@@ -245,7 +246,8 @@ function emitSpray(ctx: ParticleCtx, car: ParticleCar, marks: RenderMarks, wallD
   const sprayOf = (wheel: RenderWheel) => (FIX.watersplash && liquidOf(wheel) ? null
     : wheel.spray);
   for (const wheel of wheels) rate += (sprayOf(wheel)?.rate ?? 0) / 4;
-  if (FIX.watersplash) emitWater(waterPuffOf(ctx), car, wheels, wallDt);
+  // (the water's sounds with it: render/watersound.ts)
+  if (FIX.watersplash) emitWaterAndSound(waterPuffOf(ctx), ctx, car, wheels, wallDt);
   if (!rate) { state.sprayDebt = 0; return; }
   const speed = Math.hypot(car.vx, car.vy);
   if (speed < 1.5) { state.sprayDebt = 0; return; }

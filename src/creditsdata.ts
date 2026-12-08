@@ -155,6 +155,12 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'klankbeeld (Freesound)', licence: 'CC BY 4.0',
         link: 'https://freesound.org/people/klankbeeld/sounds/262704/',
         licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'Water splash sounds: "Water Puddle Splash" (cookies+policy) and "Splash" '
+        + '(swordofkings128) for a wheel entering a puddle, and the wading loop from "WATRMvmt_Outdoor, '
+        + 'Small River, Wading Through water" (JW_Audio)',
+        who: 'Freesound users cookies+policy, swordofkings128 and JW_Audio', licence: 'CC0 1.0',
+        link: 'https://freesound.org/people/JW_Audio/sounds/803665/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
       { what: 'Rain: "Light rain on pavement" (Mixkit 1251) and "Heavy rain over metal roof"'
         + ' (Mixkit 1265)',
         who: 'Mixkit', licence: 'Mixkit Sound Effects Free License (no credit needed)',
