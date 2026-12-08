@@ -470,6 +470,11 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Measured lessons
 
+- THE LOADING PAGE ASKS FOR THE TAP (?tapstart2, 12-08, game/tapstart.ts): TAP TO START is the menu's
+  own button in the boot bar's place (no layout shift: tools/tapstart2check.mjs), the page stays up
+  as the cover until 2 race frames are drawn after the tap, then fades 450 ms on the compositor
+  (frames, not wall time). Its first long task is hidden; at CPU x4 the race keeps running 100-300 ms
+  frames for ~2 s and a few show under the fade, so waiting for "smooth" frames only added 3 s.
 - A CACHE MUST HOLD WHAT ITS WARM-UP FILLS (11-12): the texture cache kept 24, the idle warm-up
   painted all 27 surfaces, so each one it painted evicted one it had painted and it never ended -
   a texture repainted (and uploaded to the GPU again) every 60 ms all session, on every level and

@@ -12,6 +12,7 @@
 import { CSS } from './menu/style.ts';
 import { MENU_PIXEL_CSS } from './menu/pixelstyle.ts';
 import { loadProfile } from './menu/profile.ts';
+import { addTapButton } from './menu/tapbutton.ts';
 import { showMainMenu, showStartMenu } from './menu/tracks.ts';
 import { showPause, showResults } from './menu/race.ts';
 import type { Profile, Livery } from './menu/profile.ts';
@@ -90,6 +91,8 @@ export function createMenu(api: MenuApi) {
     show: () => showMenu(menu),
     // the first screen when the loading screen asked for a tap (game/bootbar.ts)
     start: (onTap: () => void) => showStartMenu(menu, onTap),
+    // ?tapstart2: the same button on the loading page itself (menu/tapbutton.ts)
+    tapButton: (parent: HTMLElement, onTap: () => void) => addTapButton(menu, parent, onTap),
     hide: () => hideMenu(menu),
     pause: (act: PauseActions) => showPause(menu, act),
     results: (flow: ResultsFlow, act: ResultsActions) => showResults(menu, flow, act),
