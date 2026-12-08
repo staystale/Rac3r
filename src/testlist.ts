@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'seasongrass',
+    added: '2026-12-08',
+    name: 'Grass shade by season: back OFF (it drew black floor strips)',
+    where: 'The plain link: the Lab floor, the highway, any level',
+    try: 'No black strips or blocks in the floor, the car never vanishes, the Lab floor and the '
+      + 'road their old colours. (The seasonal grass comes back once its fault is fixed.)',
+    wrong: 'Any black floor tile or strip, a vanishing car, a greenish Lab floor or road.',
+  },
+  {
     id: 'nowhoosh',
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',

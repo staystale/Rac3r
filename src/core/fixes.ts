@@ -58,7 +58,7 @@
 // alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
 // rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
-// barelimbs, f1teams, localseason, seasongrass, tapstart2,
+// barelimbs, f1teams, localseason, tapstart2,
 // soundtwins, surfacevar passed 12-08.)
 import { envValue } from './debug.ts';
 
@@ -100,6 +100,10 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
+  // ?seasongrass: the grass shade follows the local season. Passed 12-08, then put back behind
+  // its switch the same day: the tint drew black ground tiles (glpaint) and moved non-grass
+  // colours (tilesPalette tintGrass collects the UI colours too). Off until both are fixed.
+  seasongrass: atLoad('seasongrass'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
