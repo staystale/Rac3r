@@ -17,7 +17,6 @@
 import { calendarAt, CLOCK, levelClimate, localSeason, sunShareNow } from "./clock.ts";
 import type { Climate } from "./clock.ts";
 import { lcg } from "../core/random.ts";
-import { FIX } from "../core/fixes.ts";
 
 /** the steps wetness is read in: 0 = dry .. WET_BANDS = soaked */
 export const WET_BANDS = 10;
@@ -441,9 +440,9 @@ export function seasonForecast(season: number, isSnowy = false, climate: Climate
   return head + parts.join(' · ') + ` · ${airC[0]}-${airC[1]} °C`;
 }
 
-// GRASS COLOUR BY SEASON (owner 12-07; back behind ?seasongrass 12-08: black ground tiles):
-// the grass ground's colours shift a
-// little toward a tint by the local season: a UK winter paler, a spring fresher, an autumn browner;
+// GRASS COLOUR BY SEASON (owner 12-07, passed 12-08 after the black-ground fix): the grass
+// ground's colours shift a little toward a tint by the local season: a UK winter paler, a
+// spring fresher, an autumn browner;
 // the tropics' dry season browner, its wet seasons greener; warm: a straw summer, a fresh winter;
 // desert: none. [r, g, b, share] - share is how far toward the tint (render/tilesPalette.ts).
 export type GrassTint = [number, number, number, number];
@@ -458,8 +457,6 @@ const TINT_DRY: GrassTint = [176, 150, 88, 0.34], TINT_WET: GrassTint = [92, 168
  * @returns [r, g, b, share] or null
  */
 export function grassTint(): GrassTint | null {
-  // off unless ?seasongrass=1: the tint turned parts of the ground black on the GPU path (12-08)
-  if (!FIX.seasongrass) return null;
   const ukSeason = weatherSeason() ?? (CLOCK.isOn ? calendarAt(CLOCK.globalS).season : null);
   if (ukSeason === null) return null;
   const climate = levelClimate();
