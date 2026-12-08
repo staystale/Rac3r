@@ -61,7 +61,7 @@
 // barelimbs, f1teams, localseason, seasongrass, tapstart2,
 // soundtwins, surfacevar, rollstart2 passed 12-08; car batch 7 (hylux, discoverer, patroll,
 // p405, zx16v, countryman, kamass, unimug), the two Stadium Super Trucks (sst1, sst2: the cars;
-// ?sst, the tracks, is still under test) and the three Next Gen Cup cars (nextgen1-3) passed 12-08.)
+// ?sst, the tracks, is still under test) and the Next Gen Cup cars (nextgen1-3) passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
