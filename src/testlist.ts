@@ -13,19 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'tapstart2',
-    added: '2026-12-08',
-    name: 'TAP TO START on the loading page, then a fade into the menu',
-    where: 'Open the game link + &tapstart2=1 (a fresh page load, not the test tools)',
-    try: 'The bar fills and flashes blue, then the TAP TO START button replaces the bar on the '
-      + 'same page, the logo unmoved. Tap it: the page stays up a moment, then fades away '
-      + 'over the menu and its race. Try it with the phone held both ways. Tap a menu button '
-      + 'during the fade: it should answer only once the page is half gone.',
-    wrong: 'A second TAP TO START screen after the first, the page flashing black or showing a '
-      + 'half-built menu, a button that does not answer after the fade, the logo jumping when '
-      + 'the button appears, no menu sound on the tap.',
-  },
-  {
     id: 'turiniclear',
     added: '2026-12-08',
     name: 'Turini: the corner dressing off the road',
@@ -62,19 +49,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A flash with no thunder or the reverse, a lightning that stays on, a BEST that '
       + 'blinks without the accolade, a longer pit stop, results long before or after their '
       + 'sounds, poles that blink on a gate you did not cross.',
-  },
-  {
-    id: 'tapstart',
-    added: '2026-12-07',
-    name: 'TAP TO START after the first load; the menu and its race then start',
-    where: 'Any link that opens the menu (the plain link); on the iPhone',
-    try: 'Open the game: after the loading bar a screen with the logo and one button, TAP TO '
-      + 'START, in the menu style. Tap it: a menu confirm sound, then the main menu with the race '
-      + 'behind it. Then TEST MODE and the other buttons should answer at once. Leave the game '
-      + 'for another app and come back: the menu and its sound are still there after a tap.',
-    wrong: 'No sound after the start tap, a delay after it before the menu shows, a laggy '
-      + 'TEST MODE button, the start screen looking unlike the menu, the race running behind '
-      + 'the start screen.',
   },
   {
     id: 'acropolis',

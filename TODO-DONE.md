@@ -17,6 +17,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-08, TAP TO START ON THE LOADING SCREEN (owner: "the tap to start after the loading screen at the initial load passed"; ?tapstart2 deleted, the default; the menu's START pane and the fade-away-over-the-pane branch deleted)
+
+The menu's own TAP TO START button takes the boot bar's place on the same page (logo and pane unmoved: logo y 113.1 / 351.1 before and after at 844x390 / 390x844); the tap lets the menu and its race go under the page, which stays fully up until 2 race frames are drawn after it, then fades out over 450 ms (ease-out, compositor), and buttons answer once it is under 50 %. Measured (tools/tapstart2check.mjs, laptop, noisy): tap to cover 0 % 1.0-1.1 s at x1 and 1.5-1.6 s at x4; first answering button 0.8 s at x1, 1.4-1.8 s at x4 (old pane 0.2 s); the first long task (400-780 ms) hidden under the cover; at x4 two to four 100-380 ms race frames still show under the fade (the race itself is slow there; waiting for smooth frames never settled and was dropped). worker/g2-tapfade (?tapfade) superseded.
+
 ## PASSED 12-08, GRITTY MENU SOUNDS, LOCAL SEASONS, GRASS BY SEASON (owner: "Gritty menu sounds pass", "Local season And grass pass"; ?localseason and ?seasongrass deleted, the default)
 - [x] Gritty menu family (C, heavily crushed), finish jingles by place (set D), rock, bush, tree and plywood hits (worker G2, soundfix5). No switch: default since its merge.
 - [x] Local seasons: a climate per level (world/clock.ts CLIMATE_OF: north, warm, desert, south, tropical, alpine) reading the UK game clock; trees, weather odds, temperatures, sun times and day length follow it (worker I, i-season).

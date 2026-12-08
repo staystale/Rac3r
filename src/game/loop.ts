@@ -346,7 +346,7 @@ export function loop(now: number) {
 
   const drawT0 = renderFrame({ now, wallDt, frameMs, meterSim });
   game.drawMs = (game.drawMs || 0) * 0.9 + (performance.now() - drawT0) * 0.1;
-  if (shared.tapStartFrames >= 0) shared.tapStartFrames++;   // (?tapstart2: game/tapstart.ts)
+  if (shared.tapStartFrames >= 0) shared.tapStartFrames++;   // (game/tapstart.ts)
   const view = shared.renderer;
   shared.guide.draw(view.ctx, game, shared.hud.layout(view.W, view.H), view.W, view.H, wallDt,
     view);

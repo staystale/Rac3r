@@ -1,6 +1,7 @@
-// tapstart2check.mjs - THE LOADING PAGE'S TAP TO START (?tapstart2=1) AGAINST THE OLD START PANE, AS A
+// tapstart2check.mjs - THE LOADING PAGE'S TAP TO START (the plain link; it passed 12-08, the old START pane
+// it was measured against is deleted: its "off" rows are gone), AS A
 // REAL VISITOR SEES IT (the automation flag hidden, so the page's own boot bar and tap gate are up).
-// Per size (844x390, 390x844) and CPU throttle (x1, x4), once without and once with the switch:
+// Per size (844x390, 390x844; SIZE=390x844 for one) and CPU throttle (x1, x4):
 //   longest   the longest task (ms; 0 = none over 50 ms) from the tap to 2.5 s after it
 //   clear     ms from the tap to the page's cover at 0 % (with the switch off there is no cover over
 //             the menu: the first frame its TEST MODE button is the top element, the same as answers)
@@ -59,7 +60,7 @@ async function oneRun(width, height, rate, on, wantStrip) {
     };
     document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(watch));
   }, on);
-  await page.goto(`http://localhost:${process.env.CHECK_PORT || 8099}/?touch=1&guide=0${on ? '&tapstart2=1' : ''}`);
+  await page.goto(`http://localhost:${process.env.CHECK_PORT || 8099}/?touch=1&guide=0`);
   await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
   const startButton = page.locator('button', { hasText: 'TAP TO START' });
   await startButton.waitFor({ timeout: 60000 });
@@ -122,9 +123,10 @@ function pickStrip(frames, tapEpoch, result) {
 
 try {
   console.log('size      rate sw   longest  clear  answers fadeStart  visible-stalls(ms)  whole-cover-stalls');
-  for (const [name, width, height] of [['844x390', 844, 390], ['390x844', 390, 844]]) {
+  for (const [name, width, height] of [['844x390', 844, 390], ['390x844', 390, 844]]
+    .filter(([label]) => !process.env.SIZE || label === process.env.SIZE)) {
     for (const rate of RATES) {
-      for (const on of [false, true]) {
+      for (const on of [true]) {   // (the old START pane is gone: the plain link is the one path)
         const strip = process.env.SHOTS === '1' && on && rate === 4 && height === 844;
         const row = await oneRun(width, height, rate, on, strip);
         console.log(`${name}  x${rate}   ${on ? 'on ' : 'off'}  ${String(row.longest).padStart(6)}  ${String(row.clear).padStart(6)}  `

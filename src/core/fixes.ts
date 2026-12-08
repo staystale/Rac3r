@@ -58,7 +58,7 @@
 // alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
 // rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
-// barelimbs, f1teams, localseason, seasongrass passed 12-08.)
+// barelimbs, f1teams, localseason, seasongrass, tapstart2 passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
@@ -89,10 +89,6 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?tapstart2 (owner 12-08: "the tap to start button where the loading bar is, on the same page"):
-  // the boot bar's own page asks for the tap (one TAP TO START button in the bar's place) and fades
-  // out over the menu once its first frame after the tap is drawn (game/tapstart.ts)
-  tapstart2: atLoad('tapstart2'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),

@@ -70,7 +70,7 @@ function addScreenStyle(): void {
  * @param event the event
  */
 function swallow(event: Event): void {
-  // (?tapstart2: the TAP TO START button on the boot screen takes its own touch, or its click
+  // (the TAP TO START button on the boot screen takes its own touch, or its click
   // would never come; it still reaches nothing under the screen)
   const target = event.target as Element | null;
   if (target?.closest?.('.tapbtn')) {

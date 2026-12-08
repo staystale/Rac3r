@@ -5,14 +5,15 @@
 // and while main.ts builds the world and the menu. When main.ts is done this takes the screen
 // over (menu/loadscreen.ts takeBootScreen) and eases on through the rest of the menu's wait -
 // its first frame drawn, then the fonts its text asked for - then the bar fills, flashes blue (two
-// blinks) and fades into the menu, as the loading screen does (loading.ts flashThenHide). The logo
+// blinks) and, with the tap gate (the default), is replaced by ONE TAP TO START button and fades
+// into the menu after the tap (game/tapstart.ts); without it the bar fades into the menu as the
+// loading screen does (loading.ts flashThenHide). The logo
 // and the track thumbnails are not waited for (the menu never has: MEASURED, holding for them made
 // the menu later - tools/scratch/_bootbar.mjs, TODO.md). The menu race behind it runs as it would
 // without it. Both stages' times are kept for the next load's pacing.
 import { takeBootScreen } from '../menu/loadscreen.ts';
 import { CREEP_SHARE, flashThenHide } from './loading.ts';
 import { shared } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { askForTap } from './tapstart.ts';
 
 // where the stages' times are kept between loads (index.html reads it before the code runs)
@@ -103,19 +104,11 @@ export function endBootBar(hasMenu: boolean): void {
   Promise.race([hasMenu ? menuReady() : Promise.resolve(), cap]).then(() => warmed(cap))
     .then(() => {
       if (hasMenu) keepTimes(codeMs, performance.now() - codeMs);
-      // (?tapstart2: the page itself asks for the tap, the button in the bar's place)
-      if (FIX.tapstart2 && shared.tapGate) {
+      // (with the gate the page itself asks for the tap: the menu's button in the bar's place,
+      // then the page fades over the menu - game/tapstart.ts)
+      if (shared.tapGate) {
         askForTap(screen, root);
         return;
-      }
-      // (the screen fades as ever; with the gate the menu's START pane is under it: one button,
-      // the menu's own - TAP TO START)
-      if (shared.tapGate) {
-        shared.menu!.start(() => {
-          shared.tapGate = false;
-          shared.last = performance.now();
-          shared.menu!.show();
-        });
       }
       flashThenHide(screen, 0, () => true, () => undefined);
     });

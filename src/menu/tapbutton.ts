@@ -1,4 +1,4 @@
-// menu/tapbutton.ts - THE TAP TO START BUTTON OF THE LOADING PAGE (?tapstart2; game/tapstart.ts):
+// menu/tapbutton.ts - THE TAP TO START BUTTON OF THE LOADING PAGE (game/tapstart.ts):
 // the menu's own button (its look, its press blink and its confirm sound), put in the boot bar's
 // place. Its style is the menu's: the rules of the two sheets that are about a bare menu button
 // (#menu button, .go, :active, .hit) copied here for #bootbar .tapbtn, so a change to the menu's
