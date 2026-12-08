@@ -7,7 +7,7 @@ import { tooInjured } from "../damage.ts";
 import type { Tractor } from "../physics/trailer.ts";
 import { stepRigs } from "./trafficRig.ts";
 import { FIX } from "../core/fixes.ts";
-import type { AiCar, TrafficCar, TrafficEnt } from "./types.ts";
+import type { AiCar, TrafficCar, TrafficEnt, TrafficVehicle } from "./types.ts";
 import {
   HARD_BEHIND, PHYS_NEAR, RECYCLE_AHEAD, RECYCLE_BEHIND, geo,
 } from "./trafficCtx.ts";
@@ -51,6 +51,13 @@ function collectEnts(ctx: TrafficCtx, args: StepArgs) {
     const dir = dirOf(slot);
     slot.vAl = dir * (slot.car.vx * frame.dx + slot.car.vy * frame.dy);
     ents.push({ car: slot.car, s: slot.s, off: slot.off, v: dir * slot.vAl, t: slot });
+    // (?hwlorries: a rig's trailer is in the road too - cars behind see its tail, not its cab)
+    const trailer = FIX.hwlorries && slot.rig
+      ? (slot.car as { trailer?: TrafficVehicle }).trailer : null;
+    const tFrame = trailer ? roadFrame(level, trailer.x, trailer.y, slot.s) : null;
+    if (trailer && tFrame) {
+      ents.push({ car: trailer, s: tFrame.s, off: tFrame.off, v: dir * slot.vAl, t: slot });
+    }
   }
   ents.push({
     car: player, s: playerQ.s, off: playerQ.off,
@@ -272,7 +279,7 @@ function goneStuck(ctx: TrafficCtx, slot: TrafficCar, seen: boolean): boolean {
  */
 function whyLeaves(ctx: TrafficCtx, slot: TrafficCar, playerS: number, vis: VisFn,
   span: { s0: number; s1: number }, youV: number): 'away' | 'forced' | 'stuck' | 'deleted' | null {
-  const relS = slot.s - playerS, seen = vis(slot.car.x, slot.car.y, slot.s);
+  const relS = slot.s - playerS, seen = isSeen(slot, vis);
   const { away, forced } = leaving(slot, relS, seen, span, youV);
   const deleted = goneStuck(ctx, slot, seen);
   if (!away && !forced && !stoodStuck(slot) && !deleted) return null;
@@ -284,6 +291,23 @@ function whyLeaves(ctx: TrafficCtx, slot: TrafficCar, playerS: number, vis: VisF
   return away ? 'away' : forced ? 'forced' : deleted ? 'deleted' : 'stuck';
 }
 
+// m behind its cab a rig's trailer's middle is (for its road distance)
+const TAIL_M = 12;
+
+/**
+ * Whether a car is on screen: its own place, and (?hwlorries) a rig's trailer's - a rig goes
+ * with its tail out of view too.
+ * @param slot the car
+ * @param vis the screen test
+ * @returns true when seen
+ */
+function isSeen(slot: TrafficCar, vis: VisFn): boolean {
+  if (vis(slot.car.x, slot.car.y, slot.s)) return true;
+  const trailer = FIX.hwlorries && slot.rig
+    ? (slot.car as { trailer?: TrafficVehicle }).trailer : null;
+  return !!trailer && vis(trailer.x, trailer.y, slot.s - dirOf(slot) * TAIL_M);
+}
+
 /** RECYCLE (out of view only) + place the parked slots; true if the live cars changed. */
 function recycle(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number, vis: VisFn,
   held = false, youV = 0) {
@@ -292,8 +316,7 @@ function recycle(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number, vis: VisF
   const waits = (dir: number) => dir < 0 && held && holdsOncoming(ctx);
   let changed = false;
   const drop = (slot: TrafficCar) => {
-    const i = ents.findIndex((ent) => ent.t === slot);
-    if (i >= 0) ents.splice(i, 1);
+    for (let i = ents.length - 1; i >= 0; i--) if (ents[i].t === slot) ents.splice(i, 1);
   };
   const join = (slot: TrafficCar, place: { s: number; lane: number }, dir: number) => {
     fresh(ctx, slot, place.s, place.lane, cruise(ctx, place.lane, lanesOf(ctx, dir).length), dir);
