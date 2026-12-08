@@ -5,6 +5,7 @@
 // big entry splash, a quicker run of lower splashes with the bed swelling, an exit splash) is
 // played live by render/watersound.ts over it. Each bed is one looping voice that fades in and out
 // with its level, started on the first need and let go after IDLE_FREE_S of silence.
+import { audioRandom } from './audiorandom.ts';
 /** The beds: the sound file (an sfx id) and its level in dB at level 1. */
 export const WATER_BEDS: Record<string, { file: string; gainDb: number }> = {
   crawl: { file: 'splash-crawl', gainDb: -3 },
@@ -49,7 +50,7 @@ export function createWaterBeds(ctx: BaseAudioContext, out: AudioNode,
         gain.gain.value = 0;
         source.connect(gain);
         gain.connect(out);
-        source.start(0, Math.random() * buffer.duration);
+        source.start(0, audioRandom() * buffer.duration);
         voice = { source, gain, lastLoudAt: now };
         voices.set(kind, voice);
       }
