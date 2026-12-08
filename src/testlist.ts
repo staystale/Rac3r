@@ -13,30 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'rollstart2',
-    added: '2026-12-08',
-    name: 'Rolling starts: already rolling when you arrive, trailers stay on, 3-2-1 at once',
-    where: 'Add &rollstart2=1 to the link. Stock Car (or any oval) with the Scanyah and a '
-      + 'trailer, and the highway race the same way (&cargo=1&cargomore=1 for the load choices)',
-    try: 'After the loading screen the field is already rolling at the pace, in formation, and '
-      + 'the camera lands on you moving; the 3-2-1 starts a moment after it lands and GO '
-      + 'comes on the line as before. Look at the trailer: it follows the cab without a snatch, '
-      + 'and on the highway it stays on at the start. On an oval the field slows into the bend '
-      + 'with a lorry in it (a car-only field keeps its pace), and no lorry rolls over.',
-    wrong: 'A trailer that comes off or snatches at the start, a lorry that rolls over in the '
-      + 'formation, a jerk as the screen lifts, a long wait before the 3-2-1, the field standing '
-      + 'still when the loading screen goes, a car out of its place in the formation at GO.',
-    id: 'hwyshade',
-    added: '2026-12-08',
-    name: 'No stepped shade bands on tarmac (?hwyshade, ?circuitshade)',
-    where: 'Test link + &hwyshade=1 (a highway) or &circuitshade=1 (Test Track, Thruston, '
-      + 'Knobhill, Monza, the Lab). Compare with the plain link.',
-    try: 'Drive a minute. The tarmac is one even dark grey with its speckle, the grass keeps its '
-      + 'grain and a soft light/dark by the slope. Rally stages and Spikes Peak look as before.',
-    wrong: 'A two-shade tarmac patch or a stepped band, flat or smeared tarmac or grass, the '
-      + 'speckle gone, a stage that looks different.',
-  },
-  {
     id: 'nowhoosh',
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',
