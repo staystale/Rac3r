@@ -1,13 +1,685 @@
 [
  {
+  "name": "engine i4 idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -24.43926052120878,
+  "momentDb": -24.268815499259,
+  "peakDb": -13.434964718227082,
+  "onClick": 0.8772189715604343,
+  "offClick": 0.4555792773686431
+ },
+ {
   "name": "engine i4 cruise",
   "group": "engine",
   "isLoop": true,
-  "loudDb": -18.371944309571862,
-  "momentDb": -18.3232229286024,
+  "loudDb": -18.371944303611556,
+  "momentDb": -18.323222928352795,
   "peakDb": -11.252587205823001,
-  "onClick": 0.7819755115899661,
-  "offClick": 0.8573798560674446
+  "onClick": 0.7819754213113851,
+  "offClick": 0.8573802110873662
+ },
+ {
+  "name": "engine i4 full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.729709609094131,
+  "momentDb": -12.700479617204008,
+  "peakDb": -7.32321787923599,
+  "onClick": 0.5008334220695299,
+  "offClick": 0.9103066236480792
+ },
+ {
+  "name": "engine v8 idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -24.61437975279368,
+  "momentDb": -24.575439300812143,
+  "peakDb": -16.00589915087702,
+  "onClick": 0.9636209615897635,
+  "offClick": 0.9971471378359784
+ },
+ {
+  "name": "engine v8 cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -18.162938486597316,
+  "momentDb": -18.125802578725228,
+  "peakDb": -11.312321454103508,
+  "onClick": 0.7934831564773511,
+  "offClick": 0.8238953548687721
+ },
+ {
+  "name": "engine v8 full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.849742895245782,
+  "momentDb": -12.770955769289216,
+  "peakDb": -6.944838381889334,
+  "onClick": 0.743098970808967,
+  "offClick": 0.7930469808894235
+ },
+ {
+  "name": "engine diesel idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -24.244707490673107,
+  "momentDb": -24.09583454172866,
+  "peakDb": -11.819024489224441,
+  "onClick": 0.768610941597706,
+  "offClick": 0.35164803842313197
+ },
+ {
+  "name": "engine diesel cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -18.69134333840211,
+  "momentDb": -18.679333264796945,
+  "peakDb": -11.199299805942575,
+  "onClick": 0.7286831039364119,
+  "offClick": 0.5443644535312195
+ },
+ {
+  "name": "engine diesel full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -13.029064069498764,
+  "momentDb": -13.012067142652285,
+  "peakDb": -6.432036871391294,
+  "onClick": 0.6909030916612419,
+  "offClick": 0.6282206277886418
+ },
+ {
+  "name": "engine six idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -25.899210896871438,
+  "momentDb": -25.824729143169094,
+  "peakDb": -17.52117861715841,
+  "onClick": 0.998888577169074,
+  "offClick": 0.9863588575185402
+ },
+ {
+  "name": "engine six cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -20.01116167707362,
+  "momentDb": -19.997155210643186,
+  "peakDb": -14.651958839416492,
+  "onClick": 0.8205109597222486,
+  "offClick": 0.9453095404340487
+ },
+ {
+  "name": "engine six full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.799502823417274,
+  "momentDb": -12.791692431212633,
+  "peakDb": -7.483678044708756,
+  "onClick": 0.7312856570546232,
+  "offClick": 0.8952258340131619
+ },
+ {
+  "name": "engine ten idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -24.283189302546532,
+  "momentDb": -24.247664870863407,
+  "peakDb": -16.7626700127143,
+  "onClick": 0.9009363704722205,
+  "offClick": 0.9009583682123666
+ },
+ {
+  "name": "engine ten cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -18.217013018691787,
+  "momentDb": -18.190404050063815,
+  "peakDb": -12.033056812836147,
+  "onClick": 0.776961876295266,
+  "offClick": 0.9122650620209527
+ },
+ {
+  "name": "engine ten full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.257710230171778,
+  "momentDb": -12.247627933105399,
+  "peakDb": -6.4213084339333815,
+  "onClick": 0.7105668419373085,
+  "offClick": 0.9280962400183096
+ },
+ {
+  "name": "engine ev idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -36.028721185392975,
+  "momentDb": -35.90642124863524,
+  "peakDb": -23.371891380401376,
+  "onClick": 0.9567733704659821,
+  "offClick": 0.739264724203163
+ },
+ {
+  "name": "engine ev cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -28.167661151916334,
+  "momentDb": -27.945372702126722,
+  "peakDb": -19.041792237262303,
+  "onClick": 0.7078324258457463,
+  "offClick": 0.8762404143671904
+ },
+ {
+  "name": "engine ev full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -19.326676611823153,
+  "momentDb": -19.21347620347262,
+  "peakDb": -8.68832158920895,
+  "onClick": 0.6075691904285826,
+  "offClick": 0.7639643456685831
+ },
+ {
+  "name": "engine five idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -24.452881596109172,
+  "momentDb": -24.334914960059095,
+  "peakDb": -14.473831257765795,
+  "onClick": 0.9566058752920604,
+  "offClick": 0.9488595854265358
+ },
+ {
+  "name": "engine five cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -18.44940541334537,
+  "momentDb": -18.387533626852576,
+  "peakDb": -10.347682635944679,
+  "onClick": 0.9268527325914372,
+  "offClick": 0.8861749180310102
+ },
+ {
+  "name": "engine five full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -13.756824627358348,
+  "momentDb": -13.620688652392843,
+  "peakDb": -4.97030543376823,
+  "onClick": 0.624751817193347,
+  "offClick": 0.8696455161850086
+ },
+ {
+  "name": "engine three idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -24.394823262509405,
+  "momentDb": -24.375975721496232,
+  "peakDb": -11.512708259230779,
+  "onClick": 0.997758875413233,
+  "offClick": 0.21831039954261958
+ },
+ {
+  "name": "engine three cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -17.20870089639499,
+  "momentDb": -17.182557325415093,
+  "peakDb": -10.435698289719324,
+  "onClick": 1.0550069367640136,
+  "offClick": 0.7748602200263541
+ },
+ {
+  "name": "engine three full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.29866874896397,
+  "momentDb": -12.28102974333001,
+  "peakDb": -6.175520591504431,
+  "onClick": 0.7063554123535675,
+  "offClick": 0.7228680694250263
+ },
+ {
+  "name": "engine twin idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -24.247435124532135,
+  "momentDb": -23.816113694792445,
+  "peakDb": -9.191016124050645,
+  "onClick": 1.0011229438109532,
+  "offClick": 0.20121143991533075
+ },
+ {
+  "name": "engine twin cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -17.915405412372426,
+  "momentDb": -17.852777474690807,
+  "peakDb": -9.163939293264008,
+  "onClick": 0.6174725857195813,
+  "offClick": 0.6064498599653266
+ },
+ {
+  "name": "engine twin full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -13.393526640858191,
+  "momentDb": -13.371533718256654,
+  "peakDb": -5.121547236182583,
+  "onClick": 0.9345401644955573,
+  "offClick": 0.782484121095358
+ },
+ {
+  "name": "engine twostroke idle",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -24.218404091710212,
+  "momentDb": -24.096113515869888,
+  "peakDb": -10.5525733714313,
+  "onClick": 0.733097228957401,
+  "offClick": 0.7073506221911238
+ },
+ {
+  "name": "engine twostroke cruise",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -18.22709941082677,
+  "momentDb": -18.15294193287652,
+  "peakDb": -8.050645867528234,
+  "onClick": 0.5497125684761337,
+  "offClick": 0.914956023690584
+ },
+ {
+  "name": "engine twostroke full",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.269472011221197,
+  "momentDb": -12.249436118119698,
+  "peakDb": -5.419748056126039,
+  "onClick": 0.5249527423069315,
+  "offClick": 0.7272877689857802
+ },
+ {
+  "name": "engine i4 full + turbo boost",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.69308142363283,
+  "momentDb": -12.659367299246966,
+  "peakDb": -6.572954959160234,
+  "onClick": 0.725165086303693,
+  "offClick": 0.7246811525743977
+ },
+ {
+  "name": "engine v8 full + turbo boost",
+  "group": "engine",
+  "isLoop": true,
+  "loudDb": -12.812165608522761,
+  "momentDb": -12.706606788678247,
+  "peakDb": -5.666633267703376,
+  "onClick": 0.5332007313485472,
+  "offClick": 0.6956050790635435
+ },
+ {
+  "name": "gear (i4)",
+  "group": "engine shots",
+  "isLoop": false,
+  "loudDb": -27.068174735223387,
+  "momentDb": -27.068174735223387,
+  "peakDb": -8.289904202039528
+ },
+ {
+  "name": "blowoff (i4)",
+  "group": "engine shots",
+  "isLoop": false,
+  "loudDb": -25.24903253457909,
+  "momentDb": -23.654426729717546,
+  "peakDb": -14.036631708491678
+ },
+ {
+  "name": "pops (i4)",
+  "group": "engine shots",
+  "isLoop": false,
+  "loudDb": -19.447820702894745,
+  "momentDb": -19.447820702894745,
+  "peakDb": -8.01117676125928
+ },
+ {
+  "name": "pops (v8)",
+  "group": "engine shots",
+  "isLoop": false,
+  "loudDb": -19.447820702894745,
+  "momentDb": -19.447820702894745,
+  "peakDb": -8.01117676125928
+ },
+ {
+  "name": "blowoff (diesel)",
+  "group": "engine shots",
+  "isLoop": false,
+  "loudDb": -25.24903253457909,
+  "momentDb": -23.654426729717546,
+  "peakDb": -14.036631708491678
+ },
+ {
+  "name": "road squeal lateral",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -22.529896767092158,
+  "momentDb": -22.281107745396827,
+  "peakDb": -13.099312369876708,
+  "onClick": 0.3347763075714157,
+  "offClick": 0.582579015974586
+ },
+ {
+  "name": "road squeal brake",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -20.71647107576377,
+  "momentDb": -17.195800526466197,
+  "peakDb": -7.354272095119896,
+  "onClick": 0.21603266583067499,
+  "offClick": 0.11404920984551006
+ },
+ {
+  "name": "road squeal slide",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -25.128522030174572,
+  "momentDb": -21.30394997888672,
+  "peakDb": -8.828957911311619,
+  "onClick": 0.40105410650952256,
+  "offClick": 0.8066897090952547
+ },
+ {
+  "name": "road squeal spin",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -24.394439555983887,
+  "momentDb": -20.80166495904804,
+  "peakDb": -8.386222794429518,
+  "onClick": 0.5221825227647792,
+  "offClick": 0.8113857962654193
+ },
+ {
+  "name": "road roll tarmac (90 km/h)",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -35.08644604758772,
+  "momentDb": -32.92446920343225,
+  "peakDb": -23.15146815568605,
+  "onClick": 0.18144954128648744,
+  "offClick": 0.36966356466461403
+ },
+ {
+  "name": "road gravel (90 km/h)",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -27.66990263720985,
+  "momentDb": -26.30451044445142,
+  "peakDb": -10.23663637206235,
+  "onClick": 0.19523540438156467,
+  "offClick": 0.5325158411689134
+ },
+ {
+  "name": "road grass (90 km/h)",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -24.515882247111925,
+  "momentDb": -23.71611840815963,
+  "peakDb": -11.052702264653078,
+  "onClick": 0.44600568666383655,
+  "offClick": 0.46639279581623083
+ },
+ {
+  "name": "road snow (90 km/h)",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -30.04001696521413,
+  "momentDb": -27.89880593140027,
+  "peakDb": -10.257039084796187,
+  "onClick": 0.26469183576875255,
+  "offClick": 0.415867245137087
+ },
+ {
+  "name": "road snow (40 km/h)",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -36.01098509946227,
+  "momentDb": -34.033372439266415,
+  "peakDb": -16.987190507345836,
+  "onClick": 0.1930203724604907,
+  "offClick": 0.3469079883878874
+ },
+ {
+  "name": "road ice slide (50 km/h)",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -24.072273786318412,
+  "momentDb": -23.86925423799252,
+  "peakDb": -12.985173633886848,
+  "onClick": 0.5925697909149039,
+  "offClick": 0.9576708828986171
+ },
+ {
+  "name": "road kerb thumps (90 km/h)",
+  "group": "road",
+  "isLoop": false,
+  "loudDb": -19.161616639901258,
+  "momentDb": -18.52886795706776,
+  "peakDb": -6.765159861610521
+ },
+ {
+  "name": "road squeal ABS bursts (12 pulses/s)",
+  "group": "road",
+  "isLoop": true,
+  "loudDb": -36.203832068575466,
+  "momentDb": -22.001301486740044,
+  "peakDb": -8.804265181762968,
+  "onClick": 0.305751817134251,
+  "offClick": 1.2480797789721312
+ },
+ {
+  "name": "rain light",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -26.808844037610037,
+  "momentDb": -26.52568709349516,
+  "peakDb": -10.153532382237845,
+  "onClick": 0.1223674474989946,
+  "offClick": 0.44447191337274233
+ },
+ {
+  "name": "rain heavy",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -24.508100325242506,
+  "momentDb": -23.960483979303312,
+  "peakDb": -11.614117239451202,
+  "onClick": 0.32364556028119684,
+  "offClick": 0.5234870599624973
+ },
+ {
+  "name": "wind (180 km/h)",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -38.490756417409486,
+  "momentDb": -37.02430245455747,
+  "peakDb": -25.493058599594587,
+  "onClick": 0.36347526100138167,
+  "offClick": 0.7156260698039647
+ },
+ {
+  "name": "wind (full, 250 km/h)",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -20.098476169095257,
+  "momentDb": -18.40962811994032,
+  "peakDb": -6.9378164759720375,
+  "onClick": 0.3137389640215372,
+  "offClick": 0.5298930418125457
+ },
+ {
+  "name": "crowd stadium start",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -18.213329251987602,
+  "momentDb": -17.440023554576666,
+  "peakDb": -9.818390659482306,
+  "onClick": 0.23892208707113488,
+  "offClick": 0.5764109321959209
+ },
+ {
+  "name": "crowd pass-by (5 m)",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -20.712096479574505,
+  "momentDb": -19.938797504620972,
+  "peakDb": -12.317166460512949,
+  "onClick": 0.2389220941638581,
+  "offClick": 0.57641084571933
+ },
+ {
+  "name": "siren near (10 m)",
+  "group": "weather",
+  "isLoop": true,
+  "loudDb": -18.743064811776097,
+  "momentDb": -17.544356404025766,
+  "peakDb": -9.284321306286557,
+  "onClick": 0.3390088587819154,
+  "offClick": 0.6242816764102029
+ },
+ {
+  "name": "crash light (own, wall, 9 km/h)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -21.200281757230165,
+  "momentDb": -20.195200311363195,
+  "peakDb": -9.492551169867893
+ },
+ {
+  "name": "crash medium (own, wall, 25 km/h)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -19.993390473481885,
+  "momentDb": -18.00790025072646,
+  "peakDb": -6.6324801527406585
+ },
+ {
+  "name": "crash heavy (own, wall, 47 km/h)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -18.744408921044005,
+  "momentDb": -16.372240265034765,
+  "peakDb": -3.8411009827232903
+ },
+ {
+  "name": "crash heavy (own, car)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -18.566535088102928,
+  "momentDb": -15.643303388205098,
+  "peakDb": -1.6954983013306748
+ },
+ {
+  "name": "crash medium (other car at 15 m)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -25.60173938260665,
+  "momentDb": -23.315262867820657,
+  "peakDb": -11.11348742866387
+ },
+ {
+  "name": "crash medium (other car at 60 m)",
+  "group": "crash",
+  "isLoop": false,
+  "loudDb": -44.86258535139164,
+  "momentDb": -42.57610881147858,
+  "peakDb": -30.37433390728446
+ },
+ {
+  "name": "tyre thud 30 km/h",
+  "group": "tyre",
+  "isLoop": false,
+  "loudDb": -22.622550239448174,
+  "momentDb": -23.853722988862785,
+  "peakDb": -9.180323637602815
+ },
+ {
+  "name": "tyre thud 100 km/h",
+  "group": "tyre",
+  "isLoop": false,
+  "loudDb": -22.738184193925726,
+  "momentDb": -20.455313905305836,
+  "peakDb": -6.287579907799998
+ },
+ {
+  "name": "tyre knock (loose tyre)",
+  "group": "tyre",
+  "isLoop": false,
+  "loudDb": -25.519953013193284,
+  "momentDb": -26.75218903011872,
+  "peakDb": -12.165341377618216
+ },
+ {
+  "name": "scrape loop on a wall (50 km/h)",
+  "group": "scrape",
+  "isLoop": true,
+  "loudDb": -24.09194417134941,
+  "momentDb": -22.789904914494276,
+  "peakDb": -9.850065357379275,
+  "onClick": 0.3317141098580437,
+  "offClick": 0.4251843371969197
+ },
+ {
+  "name": "scrape car rub (30 km/h)",
+  "group": "scrape",
+  "isLoop": true,
+  "loudDb": -40.24712695635971,
+  "momentDb": -39.133257451414266,
+  "peakDb": -25.95852752580306,
+  "onClick": 0.3547904794170167,
+  "offClick": 0.5092333931809789
+ },
+ {
+  "name": "parts bumper comes off",
+  "group": "parts",
+  "isLoop": false,
+  "loudDb": -27.96673267437416,
+  "momentDb": -26.928467551785722,
+  "peakDb": -16.358739233008
+ },
+ {
+  "name": "parts bumper hit by car",
+  "group": "parts",
+  "isLoop": false,
+  "loudDb": -22.482962236842674,
+  "momentDb": -20.680199635214187,
+  "peakDb": -9.415770908349273
+ },
+ {
+  "name": "parts bumper driven over",
+  "group": "parts",
+  "isLoop": false,
+  "loudDb": -33.7426434322134,
+  "momentDb": -32.70437829627145,
+  "peakDb": -22.134650443488376
+ },
+ {
+  "name": "parts mirror driven over",
+  "group": "parts",
+  "isLoop": false,
+  "loudDb": -33.7426434322134,
+  "momentDb": -32.70437829627145,
+  "peakDb": -22.134650443488376
+ },
+ {
+  "name": "parts slide (bumper pushed)",
+  "group": "parts",
+  "isLoop": true,
+  "loudDb": -34.56602664683761,
+  "momentDb": -33.573593206668306,
+  "peakDb": -20.24660356968146,
+  "onClick": 0.3428641145637607,
+  "offClick": 0.3907168967287779
  },
  {
   "name": "layer rail-a",
@@ -157,9 +829,9 @@
   "name": "layer plywood",
   "group": "layer",
   "isLoop": false,
-  "loudDb": -120,
-  "momentDb": -120,
-  "peakDb": -120
+  "loudDb": -28.78309859130487,
+  "momentDb": -26.490088092524523,
+  "peakDb": -8.747368676048035
  },
  {
   "name": "layer lone window (glass)",
@@ -168,5 +840,605 @@
   "loudDb": -27.77417489282225,
   "momentDb": -26.883371561971355,
   "peakDb": -10.78715900909802
+ },
+ {
+  "name": "liquid tyre leak loop",
+  "group": "liquid",
+  "isLoop": true,
+  "loudDb": -19.924739416116736,
+  "momentDb": -19.50375097396448,
+  "peakDb": -9.414284750184219,
+  "onClick": 0.3026186106351884,
+  "offClick": 0.6649956049410949
+ },
+ {
+  "name": "liquid fluid leak loop",
+  "group": "liquid",
+  "isLoop": true,
+  "loudDb": -25.21462276918994,
+  "momentDb": -24.901259926198094,
+  "peakDb": -11.900270568179188,
+  "onClick": 0.1495761413505758,
+  "offClick": 0.4188363410358091
+ },
+ {
+  "name": "bits falling (default pick)",
+  "group": "bits",
+  "isLoop": false,
+  "loudDb": -39.312344222101366,
+  "momentDb": -38.11708356208629,
+  "peakDb": -26.405183896674576
+ },
+ {
+  "name": "liquid blowout",
+  "group": "liquid",
+  "isLoop": false,
+  "loudDb": -16.430195012880013,
+  "momentDb": -16.430195012880013,
+  "peakDb": -9.466060354262627
+ },
+ {
+  "name": "liquid puncture",
+  "group": "liquid",
+  "isLoop": false,
+  "loudDb": -17.9821865556733,
+  "momentDb": -19.219091871678742,
+  "peakDb": -3.0003622493859567
+ },
+ {
+  "name": "liquid slowpunct",
+  "group": "liquid",
+  "isLoop": false,
+  "loudDb": -24.106233044346375,
+  "momentDb": -25.351505674342327,
+  "peakDb": -9.02096216266558
+ },
+ {
+  "name": "liquid oilspill",
+  "group": "liquid",
+  "isLoop": false,
+  "loudDb": -21.77264450640722,
+  "momentDb": -19.59470630912613,
+  "peakDb": -4.0000883347026726
+ },
+ {
+  "name": "liquid burst",
+  "group": "liquid",
+  "isLoop": false,
+  "loudDb": -16.002552681167572,
+  "momentDb": -14.525844219570324,
+  "peakDb": -9.036327794578664
+ },
+ {
+  "name": "rim rolling (60 km/h)",
+  "group": "rim",
+  "isLoop": true,
+  "loudDb": -23.88300387958396,
+  "momentDb": -23.014200095730395,
+  "peakDb": -9.40387882106209,
+  "onClick": 0.300097647940269,
+  "offClick": 0.3528514781743569
+ },
+ {
+  "name": "rim locked (60 km/h)",
+  "group": "rim",
+  "isLoop": true,
+  "loudDb": -21.267539468533634,
+  "momentDb": -18.547455483358895,
+  "peakDb": -5.371140766024782,
+  "onClick": 0.5740511994679015,
+  "offClick": 1.0453283467147727
+ },
+ {
+  "name": "axle dragging (60 km/h)",
+  "group": "rim",
+  "isLoop": true,
+  "loudDb": -18.89904542752965,
+  "momentDb": -18.09967985014858,
+  "peakDb": -3.9126982016851786,
+  "onClick": 0.46629785682896085,
+  "offClick": 0.4373206840229095
+ },
+ {
+  "name": "other car i4 at 10 m",
+  "group": "other cars",
+  "isLoop": true,
+  "loudDb": -25.129581025101388,
+  "momentDb": -25.08685902514025,
+  "peakDb": -18.61308894418756,
+  "onClick": 0.6488340486380196,
+  "offClick": 0.9498284037970189
+ },
+ {
+  "name": "other car v8 at 10 m",
+  "group": "other cars",
+  "isLoop": true,
+  "loudDb": -22.845420150456857,
+  "momentDb": -22.827956953250983,
+  "peakDb": -17.20101832156958,
+  "onClick": 0.5388214945788378,
+  "offClick": 0.9377220580624113
+ },
+ {
+  "name": "other car i4 voice swap (steal)",
+  "group": "other cars",
+  "isLoop": true,
+  "loudDb": -24.63139175552712,
+  "momentDb": -23.768695525696945,
+  "peakDb": -17.47844077365322,
+  "onClick": 0.9311438267673616,
+  "offClick": 0.9755190989033834
+ },
+ {
+  "name": "sfx handbrake-pull hb1-pull",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -24.340086695866923,
+  "momentDb": -23.606276184399736,
+  "peakDb": -2.600477736792345
+ },
+ {
+  "name": "sfx handbrake-pull hb3-pull",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -24.320595918048525,
+  "momentDb": -25.54638102768305,
+  "peakDb": -10.20047730391453
+ },
+ {
+  "name": "sfx handbrake-pull hb4-pull",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -24.340345231254616,
+  "momentDb": -24.340345231254616,
+  "peakDb": -9.900478132983176
+ },
+ {
+  "name": "sfx handbrake-release hb1-release",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -27.305182340677632,
+  "momentDb": -30.287003234636344,
+  "peakDb": -6.10047741651842
+ },
+ {
+  "name": "sfx handbrake-release hb3-release",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -27.388026500568714,
+  "momentDb": -30.801184838944828,
+  "peakDb": -7.900477821753773
+ },
+ {
+  "name": "sfx handbrake-release hb1-release",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -27.305182340677632,
+  "momentDb": -30.287003234636344,
+  "peakDb": -6.10047741651842
+ },
+ {
+  "name": "sfx lights-on lights-on",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -28.419646048429637,
+  "momentDb": -34.39855583402078,
+  "peakDb": -13.400478094882807
+ },
+ {
+  "name": "sfx lights-off lights-off",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -28.39905228577245,
+  "momentDb": -34.40822797654321,
+  "peakDb": -8.800477623837608
+ },
+ {
+  "name": "sfx abs-toggle abs-toggle",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -28.41541976247087,
+  "momentDb": -31.424357305952807,
+  "peakDb": -7.800477744667181
+ },
+ {
+  "name": "sfx tcs-toggle tcs-toggle",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -28.36433078688578,
+  "momentDb": -34.3847556681353,
+  "peakDb": -8.700477849611195
+ },
+ {
+  "name": "sfx lowrange lowrange-4",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -22.370761438969737,
+  "momentDb": -22.370761438969737,
+  "peakDb": -3.2004779239568704
+ },
+ {
+  "name": "sfx lowrange lowrange-5",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -22.307297908370458,
+  "momentDb": -23.54753778493766,
+  "peakDb": -3.2004779239568704
+ },
+ {
+  "name": "sfx indicator indicator",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -30.41732142997635,
+  "momentDb": -31.666708779760057,
+  "peakDb": -9.753191005033678
+ },
+ {
+  "name": "sfx checkpoint checkpoint",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -24.413279563479247,
+  "momentDb": -27.404214364149183,
+  "peakDb": -17.500477389692335
+ },
+ {
+  "name": "sfx jack",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -26.39478068335079,
+  "momentDb": -24.801027962805165,
+  "peakDb": -8.100477705011993
+ },
+ {
+  "name": "sfx wheelgun wheelgun-1",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -23.37302433151473,
+  "momentDb": -22.09861241950354,
+  "peakDb": -11.400478154811285
+ },
+ {
+  "name": "sfx wheelgun wheelgun-4",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -23.34440386304186,
+  "momentDb": -23.98343647967169,
+  "peakDb": -9.50047763964691
+ },
+ {
+  "name": "sfx wheelgun wheelgun-5",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -23.358448273560693,
+  "momentDb": -20.011585138697473,
+  "peakDb": -6.200477845835614
+ },
+ {
+  "name": "sfx repair repair",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -24.341381408924917,
+  "momentDb": -22.69861248040129,
+  "peakDb": -12.000478436541076
+ },
+ {
+  "name": "sfx speedo-tap speedo-tap",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -28.329572824396475,
+  "momentDb": -34.312029115542366,
+  "peakDb": -14.300477924122507
+ },
+ {
+  "name": "sfx buy buy",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -26.347237681876017,
+  "momentDb": -24.64925751605549,
+  "peakDb": -8.800477623837608
+ },
+ {
+  "name": "sfx accolade accolade",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -26.4076825365072,
+  "momentDb": -29.37723391170218,
+  "peakDb": -11.700477604963769
+ },
+ {
+  "name": "sfx paint",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -28.341394957975318,
+  "momentDb": -25.122393339217805,
+  "peakDb": -10.700477937864727
+ },
+ {
+  "name": "sfx upgrade upgrade",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -24.416222755392813,
+  "momentDb": -21.51807386076169,
+  "peakDb": -12.10047756212509
+ },
+ {
+  "name": "sfx countdown-beep countdown-beep",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -22.374048442212846,
+  "momentDb": -25.38072871482468,
+  "peakDb": -9.40031719422063
+ },
+ {
+  "name": "sfx countdown-go countdown-go",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -22.4029498931721,
+  "momentDb": -21.579283828257893,
+  "peakDb": -16.600478112682275
+ },
+ {
+  "name": "sfx flag flag",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -26.036151714521996,
+  "momentDb": -23.70789593593287,
+  "peakDb": -1.0074702703355138
+ },
+ {
+  "name": "sfx cheer cheer-1",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.3880174790625,
+  "momentDb": -18.12920397403117,
+  "peakDb": -10.400477852230743
+ },
+ {
+  "name": "sfx cheer cheer-2",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.38121707149923,
+  "momentDb": -16.467709381687477,
+  "peakDb": -8.900477204179179
+ },
+ {
+  "name": "sfx cheer cheer-4",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.32562498455978,
+  "momentDb": -21.925978656785972,
+  "peakDb": -8.300477761748178
+ },
+ {
+  "name": "sfx cheer cheer-5",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.385839186988832,
+  "momentDb": -21.403330247012583,
+  "peakDb": -9.600477423143792
+ },
+ {
+  "name": "sfx money money",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -26.394576476688208,
+  "momentDb": -24.539299992054687,
+  "peakDb": -13.316097493051105
+ },
+ {
+  "name": "sfx menu-tap menu-tap",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -22.464099658342,
+  "momentDb": -25.474399614981813,
+  "peakDb": -13.47474458737481
+ },
+ {
+  "name": "sfx menu-back menu-back",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -21.787550040171176,
+  "momentDb": -24.79784999681098,
+  "peakDb": -14.439031036830315
+ },
+ {
+  "name": "sfx menu-toggle menu-toggle",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -23.055390285058106,
+  "momentDb": -26.06569024169792,
+  "peakDb": -13.51440199383402
+ },
+ {
+  "name": "sfx menu-confirm menu-confirm",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -18.953375576056263,
+  "momentDb": -20.20276294198289,
+  "peakDb": -9.857915944859288
+ },
+ {
+  "name": "sfx menu-reset menu-reset",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -22.932648993018724,
+  "momentDb": -25.942948949658472,
+  "peakDb": -12.81012391585664
+ },
+ {
+  "name": "sfx finish-1st finish-1st",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -21.79799408619764,
+  "momentDb": -18.37916522018799,
+  "peakDb": -9.791962079466321
+ },
+ {
+  "name": "sfx finish-2nd finish-2nd",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -21.782560891967307,
+  "momentDb": -18.0583644657904,
+  "peakDb": -10.211953826944058
+ },
+ {
+  "name": "sfx finish-3rd finish-3rd",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -22.050321547976942,
+  "momentDb": -19.556767546584616,
+  "peakDb": -10.770396760184857
+ },
+ {
+  "name": "sfx finish-mid finish-mid",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -22.426644984649144,
+  "momentDb": -21.0419639273154,
+  "peakDb": -13.076179664074134
+ },
+ {
+  "name": "sfx finish-low finish-low",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -22.29219466427951,
+  "momentDb": -21.922936120031565,
+  "peakDb": -16.355356840903966
+ },
+ {
+  "name": "sfx finish-last finish-last",
+  "group": "sfx menu",
+  "isLoop": false,
+  "loudDb": -22.488800382716928,
+  "momentDb": -20.464273461634956,
+  "peakDb": -12.300898085663775
+ },
+ {
+  "name": "sfx puddle splash-puddle-1",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.80967946638616,
+  "momentDb": -22.424476082310694,
+  "peakDb": -14.650361899644675
+ },
+ {
+  "name": "sfx puddle splash-puddle-2",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.799069250277697,
+  "momentDb": -22.658936678129834,
+  "peakDb": -3.3503622312554375
+ },
+ {
+  "name": "sfx train train-1",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.329821724048553,
+  "momentDb": -20.850768453874466,
+  "peakDb": -7.300477829668411
+ },
+ {
+  "name": "sfx train train-3",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.396217526454222,
+  "momentDb": -17.386059307133035,
+  "peakDb": -6.700477859871464
+ },
+ {
+  "name": "sfx train train-5",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.345097490457,
+  "momentDb": -19.706887572198028,
+  "peakDb": -7.300477829668411
+ },
+ {
+  "name": "sfx thunder thunder",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -21.40600489490838,
+  "momentDb": -17.18677533997039,
+  "peakDb": -6.10047741651842
+ },
+ {
+  "name": "sfx sheep sheep-1",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -26.373708757113064,
+  "momentDb": -24.08145626406657,
+  "peakDb": -13.800477611747421
+ },
+ {
+  "name": "sfx sheep sheep-2",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -26.3684629301798,
+  "momentDb": -24.55150820136895,
+  "peakDb": -14.600477700231977
+ },
+ {
+  "name": "sfx sheep sheep-4",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -26.39958743202392,
+  "momentDb": -24.80839698633856,
+  "peakDb": -15.900477682468669
+ },
+ {
+  "name": "sfx sheep sheep-5",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -26.393297026085914,
+  "momentDb": -25.01286346934901,
+  "peakDb": -13.300477181188509
+ },
+ {
+  "name": "sfx cow cow-1",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -26.372237781330643,
+  "momentDb": -25.383467436043556,
+  "peakDb": -16.000477891129155
+ },
+ {
+  "name": "sfx cow cow-5",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -26.40687176813084,
+  "momentDb": -23.621570671796498,
+  "peakDb": -11.600478163493634
+ },
+ {
+  "name": "sfx animal-hit thud",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -24.361742613560885,
+  "momentDb": -27.372024952100773,
+  "peakDb": -10.700477937864727
+ },
+ {
+  "name": "sfx sheep-poof poof-5",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -26.378207251084014,
+  "momentDb": -29.34899229156377,
+  "peakDb": -14.900477304393407
+ },
+ {
+  "name": "sfx bale-hit poof-5",
+  "group": "sfx world",
+  "isLoop": false,
+  "loudDb": -26.378207251084014,
+  "momentDb": -29.34899229156377,
+  "peakDb": -14.900477304393407
+ },
+ {
+  "name": "sfx fuel (one pass of the flow)",
+  "group": "sfx car",
+  "isLoop": false,
+  "loudDb": -30.33482671400965,
+  "momentDb": -28.642265321852566,
+  "peakDb": -17.400477509057563
  }
 ]
