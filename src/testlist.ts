@@ -177,6 +177,24 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the mess, the terrain looking flat or repainted where the pieces lie.',
   },
   {
+    id: 'cargoloose',
+    added: '2026-12-08',
+    name: "A trailer's load comes off: pallets, pipes, logs, a container, transporter cars",
+    where: 'Add ?cargo=1&cargomore=1&cargoloose=1 (with ?dev=1 for the load line); the TRAILER '
+      + 'row of the Scanyah',
+    try: 'Crash the trailer hard, roll it, or drive really roughly (landings, a long hard corner, '
+      + 'rough ground at over 40 km/h wears the straps; normal driving does not). Pieces come off '
+      + 'where they lay and stay on the ground as real objects: pallets and crates break, logs and '
+      + 'pipes roll, a container is a heavy block; cars hit them and are pushed, slowed, hurt and '
+      + 'may puncture a tyre. The trailer weighs less and sits lower; once the load is all off it '
+      + 'draws bare. The curtainsider and the box lose their freight only in a major crash. The '
+      + 'loaded transporter drops real road cars, driverless, damaged by the fall and the hit. On '
+      + 'the highway the pieces go with the road behind you.',
+    wrong: 'A load that comes off in ordinary driving, pieces that cannot be pushed or that '
+      + 'hurt nothing, a trailer still drawn loaded when its load is gone, a driverless car that '
+      + 'drives off, a hitch in the frame rate with a full release.',
+  },
+  {
     id: 'safari',
     added: '2026-12-08',
     name: 'Safari (WRC stage 4): fast red-earth road across the Kenyan savannah, with water',

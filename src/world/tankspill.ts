@@ -232,15 +232,25 @@ function dripCell(body: TankBody, liquid: 'fuel' | 'milk'): void {
 interface SpilledCar extends TankBody { vx: number; vy: number; crossing?: number }
 
 /**
+ * A towed trailer has no engine and no sump: it spills no engine oil (with ?cargospill; a rolled
+ * trailer was leaving oil, black with a violet rim, that a car's engine would).
+ * @param car the car or trailer
+ * @returns true for a trailer
+ */
+const isTrailer = (car: TankBody): boolean =>
+  FIX.cargospill && String(car.spec.id).split('#')[0] === 'scanyah-trailer';
+
+/**
  * A hard hit's spill (damage.ts hit): a tanker's tank, else the engine's oil (world/oil.ts).
  * @param car the car hit
  * @param amt the hit's damage
  * @param rnd the random source
  * @param engineShare 0..1: how much of the hit landed at the engine's end of the car
+ * @param from the hit's way, car frame
  */
 export function crashSpill(car: SpilledCar, amt: number, rnd: () => number,
   engineShare: number, from?: HitFrom): void {
-  if (!tankerHit(car, amt, rnd, from)) crashOil(car, amt, rnd, engineShare);
+  if (!tankerHit(car, amt, rnd, from) && !isTrailer(car)) crashOil(car, amt, rnd, engineShare);
 }
 
 /**
@@ -248,5 +258,5 @@ export function crashSpill(car: SpilledCar, amt: number, rnd: () => number,
  * @param car the car
  */
 export function rollSpill(car: SpilledCar, kind = 'wheels', side = 1): void {
-  if (!tankerRoll(car, kind, side)) rollOil(car);
+  if (!tankerRoll(car, kind, side) && !isTrailer(car)) rollOil(car);
 }

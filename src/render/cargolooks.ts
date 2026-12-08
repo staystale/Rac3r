@@ -6,6 +6,7 @@ import { CHR, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { INK, STEEL, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { CARGO_CHOICES } from "../physics/cargo.ts";
+import { BARE_SUFFIX } from "../physics/cargoloose.ts";
 
 /**
  * The trailer's rear: the twin rear lamps, the under-run bar, the number plate.
@@ -236,9 +237,14 @@ function carTransporter(spr: SpriteCtx, loaded: boolean): void {
  * @returns true when it is one of them (the caller paints the curtainsider otherwise)
  */
 export function paintCargoTrailer(spr: SpriteCtx, cargoId: string | undefined): boolean {
-  const choice = CARGO_CHOICES.find((entry) => entry.id === cargoId);
+  // (?cargoloose: a load all come off - "id:bare" - leaves the deck)
+  const bare = !!cargoId && cargoId.endsWith(BARE_SUFFIX);
+  const baseId = bare ? cargoId!.slice(0, -BARE_SUFFIX.length) : cargoId;
+  const choice = CARGO_CHOICES.find((entry) => entry.id === baseId);
   if (!choice) return false;
-  if (choice.body === 'flatbed') {
+  if (bare) {
+    flatbedDeck(spr);
+  } else if (choice.body === 'flatbed') {
     flatbedDeck(spr);
     if (choice.load === 'pipes') loadPipes(spr);
     else if (choice.load === 'pallets') loadPallets(spr);

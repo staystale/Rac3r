@@ -269,6 +269,8 @@ export interface TrafficCtx {
   ourSide: TrafficVehicle[];
   // what the heat tells the police (ai/trafficPolice.ts ordersOf)
   police?: PoliceOrders;
+  // the driverless cars a transporter dropped where no spare slot took them (ai/trafficDrop.ts)
+  wrecks?: TrafficVehicle[];
 }
 
 /** Is (x, y) at road distance dist on screen right now? */

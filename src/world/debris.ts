@@ -44,7 +44,9 @@ const PART_CAP = 24, FADE_S = 2.5;
 // may then reach LORRY_PART_CAP (EST: 2 rigs rolling at once)
 const LORRY_IDS = new Set(['scanyah-r450', 'scanyah-trailer', 'volvoh-fh460', 'kamass-4326']);
 const LORRY_K = 2.2, LORRY_EXTRA_PER_AMT = 4, LORRY_EXTRA_MAX = 3, LORRY_PART_CAP = 40;
-const LORRY_EXTRA_FROM = 0.25;   // the least damage on a corner that throws extra pieces
+const LORRY_EXTRA_FROM = 0.25;
+// ?cargoloose: a trailer's load thrown off needs room (a rolled log trailer: 12 logs)
+const LOAD_PART_CAP = 48;   // the least damage on a corner that throws extra pieces
 
 /**
  * How many times a car's debris chances a lorry's are (1 for every other car, or with the switch
@@ -691,7 +693,7 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
       noteThrown(loose);
     }
   }
-  const cap = FIX.truckdebris ? LORRY_PART_CAP : PART_CAP;
+  const cap = FIX.truckdebris ? LORRY_PART_CAP : FIX.cargoloose ? LOAD_PART_CAP : PART_CAP;
   for (let i = 0; i < parts.length - cap; i++) parts[i].fading = true;
 }
 
@@ -712,6 +714,20 @@ export function stepParts(loose: LooseObjects, dt: number): void {
   parts = parts.filter((obj) => obj.fade !== 0);
   loose.cull((obj) => !obj.part || obj.fade !== 0);
   partsList = loose.list;
+}
+
+/**
+ * A thrown thing that counts among the parts on the ground (its cap, its fade).
+ * @param loose the loose objects
+ * @param object the thing just added to them
+ */
+export function adoptPart(loose: LooseObjects, object: PartObject): void {
+  if (partsList !== loose.list) {
+    parts = loose.list.filter((obj) => obj.part);
+    partsList = loose.list;
+  }
+  parts.push(object);
+  noteThrown(loose);
 }
 
 /**

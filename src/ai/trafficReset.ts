@@ -51,6 +51,7 @@ export function resetTraffic(ctx: TrafficCtx, nextLevel: HighwayLevel | null, de
   resetBridgeCars(ctx);
   // (a new road forgets the police's orders and the heat)
   ctx.police = undefined;
+  ctx.wrecks = [];
   ctx.level = nextLevel;
   ctx.list = [];
   ctx.placed = 0;

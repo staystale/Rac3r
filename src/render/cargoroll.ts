@@ -46,6 +46,10 @@ const PROFILES: Record<string, CarProfile> = {
   'transporter-empty': loaded(0.02, 0.97, 3.0),
 };
 
+// a flatbed, timber or military trailer with its load all off: the deck alone
+const BARE_DECK: CarProfile = { len: 13.6, waist: DECK_M, glass: [0, 0], windows: [],
+  roof: [[0, DECK_M], [1, DECK_M]] };
+
 /** How round each section is, 0 a box .. 1 a barrel (what rollbody rounds the cross-section by). */
 const ROUND: Record<string, number> = {
   'flatbed-pipes': 0.35, 'flatbed-pallets': 0.08, 'flatbed-container': 0.04, box: 0.05,
@@ -59,14 +63,15 @@ const ROUND: Record<string, number> = {
  * @returns true for a cargo trailer with ?cargoroll
  */
 export const hasCargoRoll = (spec: { cargo?: string }): boolean =>
-  !!FIX.cargoroll && !!spec.cargo && !!PROFILES[spec.cargo];
+  !!FIX.cargoroll && !!spec.cargo && (!!PROFILES[spec.cargo] || spec.cargo.endsWith(':bare'));
 
 /**
  * A cargo trailer's own profile.
  * @param cargo the cargo id
  * @returns the profile, or undefined
  */
-export const cargoProfile = (cargo: string): CarProfile | undefined => PROFILES[cargo];
+export const cargoProfile = (cargo: string): CarProfile | undefined =>
+  PROFILES[cargo] ?? (cargo.endsWith(':bare') ? BARE_DECK : undefined);
 
 /**
  * How round a cargo trailer's section is.
