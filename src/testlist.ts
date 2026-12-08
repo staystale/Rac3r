@@ -13,6 +13,28 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'hwyshade',
+    added: '2026-12-08',
+    name: 'No stepped shade bands on tarmac (?hwyshade, ?circuitshade)',
+    where: 'Test link + &hwyshade=1 (a highway) or &circuitshade=1 (Test Track, Thruston, '
+      + 'Knobhill, Monza, the Lab). Compare with the plain link.',
+    try: 'Drive a minute. The tarmac is one even dark grey with its speckle, the grass keeps its '
+      + 'grain and a soft light/dark by the slope. Rally stages and Spikes Peak look as before.',
+    wrong: 'A two-shade tarmac patch or a stepped band, flat or smeared tarmac or grass, the '
+      + 'speckle gone, a stage that looks different.',
+  },
+  {
+    id: 'seasongrass',
+    added: '2026-12-08',
+    name: 'Grass shade by season, fixed: no black floor, only the grass changes',
+    where: 'Test link + &seasongrass=1: the Lab, the test track, Thruston, Spikes Peak, highways',
+    try: 'Drive for a minute on each: the grass is a little paler in winter, fresher in spring, '
+      + 'browner in autumn (SETUP > SEASON). The floor, the tarmac and the white lines keep their '
+      + 'colours. Also on the plain link (no flag): no black anywhere.',
+    wrong: 'Any black floor tile, strip or block, a vanishing car, a greenish Lab floor or road, '
+      + 'white lines that are not white.',
+  },
+  {
     id: 'nowhoosh',
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',
