@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'trafficgone',
+    added: '2026-12-08',
+    name: 'Highway traffic: a stopped or wrecked car vanishes out of sight, never in view',
+    where: 'Add &trafficgone=1 to the link; a highway drive with traffic (any road)',
+    try: 'Hit a car so that it goes off the road, or watch one that has: a slightly damaged '
+      + 'car on the verge just sits there or drives on, it is not taken away after a few '
+      + 'seconds. A badly crashed car standing in the lanes, or any car stood still for ten '
+      + 'seconds, is gone once you have driven on and it is off screen. Other cars keep '
+      + 'coming, the road does not thin out.',
+    wrong: 'A car that vanishes or jumps while you can see it, a slightly damaged car taken '
+      + 'off the road after a few seconds, a wreck that is still there a long way back, '
+      + 'the road emptier than before.',
+  },
+  {
     id: 'f1spread',
     added: '2026-12-08',
     name: 'F1 teams: wider gaps, each team follows its levels',

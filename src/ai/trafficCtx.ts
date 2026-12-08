@@ -259,6 +259,10 @@ export interface TrafficCtx {
   want: number;
   placed: number;
   recycled: number;
+  // ?trafficgone: cars deleted (stopped or wrecked out of view)
+  gone?: number;
+  // cars removed for standing stuck, and of them those on screen (tools measure it)
+  stuckOut?: number; stuckSeen?: number;
   visHits: number;
   // the LIVE cars (drawn + collided); a parked slot (waiting for a free off-screen spot)
   // is not in it
