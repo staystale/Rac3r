@@ -5,6 +5,7 @@
 // wave behind the nose. Slow (under SLOW_MPS) only the bow wave. Everything goes in the existing
 // puff pool (render/particles.ts emitPuff); the colour comes from the liquid (puddleWater by the
 // ground under it, covers.ts; oil dark). A frozen puddle (ice under it) throws nothing.
+import { allFinite, noteNan } from './nancatch.ts';
 import { PUDDLE_TINT, puddleWater } from './ground/covers.ts';
 import { SURFACES } from '../world/surfaces.ts';
 import { FUEL_LOOK, MILK_LOOK } from './coverlooks.ts';
@@ -166,6 +167,25 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
 }
 
 /**
+ * Catches (nancatch.ts) a car or wheel handed to the water that has no place.
+ * @param car the car
+ * @param wheels its wheels
+ * @param speed its speed, m/s
+ */
+function watchWaterInputs(car: { x: number; y: number; vx: number; vy: number; heading: number;
+  spec?: { id?: unknown } }, wheels: RenderWheel[], speed: number) {
+  if (!allFinite(car.x, car.y, car.heading, speed)) {
+    noteNan('car', { id: car.spec?.id, x: car.x, y: car.y, vx: car.vx, vy: car.vy,
+      heading: car.heading });
+  }
+  for (const wheel of wheels) {
+    if (allFinite(wheel.x, wheel.y)) continue;
+    noteNan('wheel', { id: car.spec?.id, key: (wheel as { key?: string }).key, x: wheel.x,
+      y: wheel.y, liquid: wheel.liquid, carX: car.x, carY: car.y, heading: car.heading });
+  }
+}
+
+/**
  * This frame's ripples, droplets and bow wave for one car.
  * @param put emits a puff into the pool
  * @param car the car (position, velocity, heading, key for debts)
@@ -182,6 +202,7 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
 export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: number; vy: number;
   heading: number }, wheels: RenderWheel[], wallDt: number, sound?: WaterSound): number {
   const speed = Math.hypot(car.vx, car.vy);
+  watchWaterInputs(car, wheels, speed);
   // (a car-like thing with no heading or place - a number gone missing - makes puffs with a
   // place that is not a number: none are made)
   if (speed < 1 || !Number.isFinite(speed + car.heading + car.x + car.y)) return 0;

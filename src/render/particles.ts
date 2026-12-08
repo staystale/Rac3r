@@ -1,5 +1,6 @@
 // The PARTICLES layer of the renderer: thrown material - puffs, spray, smoke, paint chips and
 // sparks. createParticles owns the pools and returns the add / draw entry points.
+import { allFinite, noteNan } from './nancatch.ts';
 import { SPRITE_PPM, fxRandom } from "./shared.ts";
 import { emitEngineSmoke, type PuffAt, type SmokeCar } from './enginesmoke.ts';
 import type { Spray } from "../world/types.ts";
@@ -219,6 +220,7 @@ function waterPuffOf(ctx: ParticleCtx): WaterPuff {
   return (x, y, look, scale) => {
     const pool = ctx.state.puffs;
     emitPuff(ctx, x, y, 0, 0, look, scale);
+    if (!allFinite(x, y)) noteNan('puff place', { x, y, rgb: look.rgb, life: look.life });
     return pool[pool.length - 1] || null;
   };
 }
