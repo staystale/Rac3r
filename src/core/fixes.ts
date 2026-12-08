@@ -110,6 +110,9 @@ export const FIX = {
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
   // 1.2 m becomes a loose stone (world/looserocks.ts)
   looserocks: atLoad('looserocks'),
+  // ?turiniclear: Turini's mid-stage dressing on the racing line moves to the outside of its bend
+  // (world/levels/turiniclear.ts)
+  turiniclear: atLoad('turiniclear'),
   // ?watersplash (owner 12-07): ripples, spray and a bow wave from wheels in standing liquid
   // (render/watersplash.ts)
   watersplash: atLoad('watersplash'),
