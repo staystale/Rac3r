@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'tapstart',
+    added: '2026-12-07',
+    name: 'TAP TO START after the first load; the menu and its race then start',
+    where: 'Any link that opens the menu (the plain link); on the iPhone',
+    try: 'Open the game: after the loading bar a screen with the logo and one button, TAP TO '
+      + 'START, in the menu style. Tap it: a menu confirm sound, then the main menu with the race '
+      + 'behind it. Then TEST MODE and the other buttons should answer at once. Leave the game '
+      + 'for another app and come back: the menu and its sound are still there after a tap.',
+    wrong: 'No sound after the start tap, a delay after it before the menu shows, a laggy '
+      + 'TEST MODE button, the start screen looking unlike the menu, the race running behind '
+      + 'the start screen.',
+  },
+  {
     id: 'firsttap',
     added: '2026-12-07',
     name: 'The first tap does not lag; the sound returns after leaving the page',
@@ -140,7 +153,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'aisqueal',
     added: '2026-12-07',
     name: 'Other cars squeal, quieter menu race, silence when the page is left',
-    where: 'Test link + &aisqueal=1',
+    where: 'Any race; the menu',
     try: 'In a race, drive close to other cars through a corner or at the start: the nearest two '
       + 'or three that squeal should be heard, louder as you get near, gone beyond about 40 m. '
       + 'Behind the menu: the race should sit clearly under the menu clicks. Switch to another tab '
@@ -153,7 +166,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'soundwake',
     added: '2026-12-07',
     name: 'Sound after leaving the game, and the button sounds (menus and in-race HUD)',
-    where: 'Test link + &limiter=1',
+    where: 'Any link',
     try: 'Leave the game for another app (or lock the phone) and come back, with the menu up and '
       + 'in a race: tap once, the sound should be back. Then tap every kind of button: menu '
       + 'buttons, tabs, arrows, sliders (a tick when you let go), the stat rows, the walkthrough '
@@ -240,17 +253,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'km/h, 1,200 kg); a crash for its parts; a roll.',
     wrong: 'Looks unlike a stadium truck, a ramp landing that bounces or rolls it, too fast or '
       + 'too slow for the series, a part that is missing or wrong in a crash.',
-  },
-  {
-    id: 'limiter',
-    added: '2026-12-07',
-    name: 'Master limiter (final sound pass): no clipping in the loudest moments',
-    where: 'Add ?limiter=1 to the address, set the SOUND volume to 100%',
-    try: 'A 20-car grid start, a heavy crash at full throttle in heavy rain, the finish, a '
-      + 'police chase, a pit stop. Everyday driving should sound the same as without it.',
-    wrong: 'Crackle or harsh distortion in the loudest moments (that is clipping: without '
-      + '?limiter=1 it happens at 100% volume), the whole mix dipping or pumping, '
-      + 'everyday sound louder or quieter than without it.',
   },
   {
     id: 'dakar',

@@ -52,7 +52,8 @@
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
 // crowdwind, tyreliquid, aiengines,
 // crashlayers, sounddist, siren, armsgone, rimdrag, snowedge,
-// treeshadow passed 12-06; moresounds passed 12-07; the car batches' switches - batch 8
+// treeshadow passed 12-06; moresounds, limiter and aisqueal passed 12-07; the car batches'
+// switches - batch 8
 // (transporta, berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30,
 // alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,

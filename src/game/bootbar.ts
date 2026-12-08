@@ -11,6 +11,7 @@
 // without it. Both stages' times are kept for the next load's pacing.
 import { takeBootScreen } from '../menu/loadscreen.ts';
 import { CREEP_SHARE, flashThenHide } from './loading.ts';
+import { shared } from './state.ts';
 
 // where the stages' times are kept between loads (index.html reads it before the code runs)
 const STORE_KEY = 'rac3r.bootbar';
@@ -67,8 +68,21 @@ export function endBootBar(hasMenu: boolean): void {
   const readyGuessMs = Number(root.dataset.readyMs) || READY_FALLBACK_MS;
   screen.progress(codeShare + (1 - codeShare) * CREEP_SHARE, readyGuessMs);
   const cap = new Promise((resolve) => setTimeout(resolve, READY_MAX_MS));
+  // (the owner's design 12-07: the first load done, the screen asks for ONE tap before the menu and
+  // its race start - the sound's first gesture, with nothing else running: a tap that lags was
+  // the first button of the menu doing the audio's start-up on top of the race)
+  if (hasMenu && shared.settings.tapGate !== '0') shared.tapGate = true;
   Promise.race([hasMenu ? menuReady() : Promise.resolve(), cap]).then(() => {
     if (hasMenu) keepTimes(codeMs, performance.now() - codeMs);
+    // (the screen fades as ever; with the gate the menu's START pane is under it: one button,
+    // the menu's own - TAP TO START)
+    if (shared.tapGate) {
+      shared.menu!.start(() => {
+        shared.tapGate = false;
+        shared.last = performance.now();
+        shared.menu!.show();
+      });
+    }
     flashThenHide(screen, 0, () => true, () => undefined);
   });
 }

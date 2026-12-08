@@ -16,6 +16,7 @@ export interface Settings {
   trafficDensity: number;        // ?traffic=X: highway traffic density, 0-1.5 (default 0.6)
   litter: number | null;         // ?litter=N: litter on endless levels, 0-3 (null = level's own)
   menu: string | null;           // ?menu=1|0: raw; 1 forces the menu, 0 skips it
+  tapGate: string | null;        // ?tapgate=0: no TAP TO START on the loading screen (tools)
   menuAi: number;                // ?menuai=N: AI cars behind the menu, 0-5 (default 4)
   guide: string | null;          // ?guide=1|0: raw; 1 forces HOW TO PLAY, 0 skips it
   rules: string | null;          // ?rules=1|0: raw; 1 forces the event rules, 0 skips them
@@ -87,6 +88,7 @@ export function readSettings(search: string): Settings {
       params.has('traffic') ? Math.max(0, Math.min(1.5, +params.get('traffic')!)) : 0.6,
     litter: params.has('litter') ? Math.max(0, Math.min(3, +params.get('litter')!)) : null,
     menu: params.get('menu'),
+    tapGate: params.get('tapgate'),
     menuAi: params.has('menuai') ? Math.max(0, Math.min(5, +params.get('menuai')!)) : 4,
     guide: params.get('guide'),
     rules: params.get('rules'),

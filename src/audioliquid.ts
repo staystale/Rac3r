@@ -20,7 +20,7 @@ const SOUND_BASE = 'assets/sound/';
 
 // dB the hisses sit lower (owner 12-07: "nearly hard to hear and not completely obvious"): the
 // slow-leak loop, and the tail of a puncture, a slow puncture and a blow-out after their blast
-export const HISS_TRIM_DB = -7;
+export const HISS_TRIM_DB = -10;
 const HISS_TRIM = 10 ** (HISS_TRIM_DB / 20);
 // s into each one-shot where its blast ends and the hiss tail begins, and how fast it settles
 const HISS_FROM_S: Partial<Record<string, number>> = { blowout: 0.38, puncture: 0.3,
