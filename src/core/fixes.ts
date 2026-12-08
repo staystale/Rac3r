@@ -100,10 +100,6 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
-  // ?seasongrass: the grass shade follows the local season. Passed 12-08, then put back behind
-  // its switch the same day: the tint drew black ground tiles (glpaint) and moved non-grass
-  // colours (tilesPalette tintGrass collects the UI colours too). Off until both are fixed.
-  seasongrass: atLoad('seasongrass'),
   // ?hwyshade: a level with a climb (Level.climb: the highways) takes the climb's hill shade -
   // no height term, 12 bands, road cells unshaded - not the circuits' (render/glshade.ts)
   hwyshade: atLoad('hwyshade'),
