@@ -1,5 +1,6 @@
 // Shared render-layer shapes; the CARS / AI / GAME ones list only the fields the render code reads.
 import type { PitBox } from '../world/pitlane.ts';
+import type { LongState } from './longcam.ts';
 import type { Level, Spray } from "../world/types.ts";
 import type { Spec } from "../cars.ts";
 import type { Car } from "../vehicle.ts";
@@ -64,6 +65,8 @@ export interface CamState {
   // zoom hold: the spring move under way (its speed in halvings per s, its way: +1 in / -1 out,
   // caught: near enough, now easing to a stop; the zoom it set last), or null while it holds
   zoomSpring: { rate: number; way: number; caught: boolean; last: number } | null;
+  // ?longcam: the long vehicle camera's state (render/longcam.ts), while a long vehicle is followed
+  long?: LongState;
 }
 
 // What the camera reads of a car.

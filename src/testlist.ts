@@ -180,6 +180,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the mess, the terrain looking flat or repainted where the pieces lie.',
   },
   {
+    id: 'longcam',
+    added: '2026-12-08',
+    name: 'The camera for long vehicles keeps a trailer rig whole on screen',
+    where: 'Add ?longcam=1 (with ?trailer=1&cargo=1); the TRAILER row of the Scanyah; or the buses',
+    try: 'Drive the Scanyah with a trailer: the zoom holds out far enough to show the cab and '
+      + 'the whole trailer with a margin, on a straight, in a tight turn (trailer swung) and in a '
+      + 'jackknife, in both portrait and landscape; the zoom eases, it does not jump. Reverse (Z) '
+      + 'and the view eases toward the trailer end and the ground behind. Cars, vans and short '
+      + 'trucks (under 7 m, no trailer) keep the old camera.',
+    wrong: 'A corner of the cab or trailer off the screen, the zoom jumping, the view not '
+      + 'coming back when you drive forward, a car or short truck framed differently.',
+  },
+  {
     id: 'cargoloose',
     added: '2026-12-08',
     name: "A trailer's load comes off: pallets, pipes, logs, a container, transporter cars",

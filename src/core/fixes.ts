@@ -150,6 +150,7 @@ export const FIX = {
   // and a car transporter, loaded and empty
   cargomore: atLoad('cargomore'),
   cargoloose: atLoad('cargoloose'),
+  longcam: atLoad('longcam'),
   cargoroll: atLoad('cargoroll'),
   truckdebris: atLoad('truckdebris'),
   // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
