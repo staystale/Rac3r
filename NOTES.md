@@ -471,7 +471,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Measured lessons
 
-- THE LOADING PAGE ASKS FOR THE TAP (?tapstart2, 12-08, game/tapstart.ts): TAP TO START is the menu's
+- THE LOADING PAGE ASKS FOR THE TAP (passed 12-08, game/tapstart.ts): TAP TO START is the menu's
   own button in the boot bar's place (no layout shift: tools/tapstart2check.mjs), the page stays up
   as the cover until 2 race frames are drawn after the tap, then fades 450 ms on the compositor
   (frames, not wall time). Its first long task is hidden; at CPU x4 the race keeps running 100-300 ms

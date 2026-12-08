@@ -1,4 +1,4 @@
-// game/tapstart.ts - THE LOADING PAGE ASKS FOR THE TAP (?tapstart2; owner 12-08: "can the tap to
+// game/tapstart.ts - THE LOADING PAGE ASKS FOR THE TAP (owner 12-08: "can the tap to
 // start button appear where the loading bar is on the same page - still showing the logo and only
 // go thru to the menu / race once tapped", and the fade that hides the first frame's stall).
 // The boot bar fills and flashes as ever; then, in the bar's own place on the same page, ONE button
