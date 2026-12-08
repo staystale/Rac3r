@@ -20,6 +20,7 @@ import { trailerTipGive } from './trailroll.ts';
 import { tipPoint } from './tip.ts';
 import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
 import { FIX } from '../core/fixes.ts';
+import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
 
 /**
  * A trailer: a car body stepped here, whether its pin still holds, the pin's gap (m), and where
@@ -28,6 +29,8 @@ import { FIX } from '../core/fixes.ts';
 export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
   // a tanker's litres left and its leak's rate (world/tankspill.ts)
   litres?: number; leakLps?: number; dropS?: number;
+  // the load's pieces, straps and wear (physics/cargoloose.ts)
+  load?: CargoLoad;
   towedBy?: { x: number; y: number; heading: number };
   // (where a reset puts it - game/rigreset.ts; taken once by lineUpTrailer)
   resetPose?: { x: number; y: number; heading: number } | null };
@@ -266,6 +269,7 @@ export function attachTrailer(car: Tractor): Trailer | null {
   const trailer = makeCar(TRACTOR_ID) as Trailer;
   trailer.spec = trailerSpec(car.trailerChoice);
   trailer.litres = cargoOf(car.trailerChoice)?.litres;
+  if (hasLoad(trailer.spec.cargo)) trailer.load = buildLoad(trailer.spec);
   car.trailer = trailer;
   lineUpTrailer(car, trailer);
   return trailer;

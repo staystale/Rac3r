@@ -2,6 +2,7 @@
 // Pure moves out of hud.ts.
 
 import { isFpsShown } from './fpstoggle.ts';
+import { loadLine, type CargoLoad } from '../physics/cargoloose.ts';
 import { COL } from '../world/colours.ts';
 import { MARGIN, drawHudPanel, drawHudLabel } from './widgets.ts';
 import type { HudState, HudCar, HudGame } from './hudtypes.ts';
@@ -119,6 +120,9 @@ export function drawHudDevReadout(ctx: CanvasRenderingContext2D, state: HudState
         + `oil ${Math.round(car.engOil! * 100)} seize ${car.seizeT!.toFixed(1)}`
         + (car.engSeized ? ' S' : '') + ` pow ${car.engPowerK!.toFixed(2)}`);
     }
+    // a trailer's load: strap, pieces aboard and lost (physics/cargoloose.ts)
+    const loadText = loadLine((car as { trailer?: { load?: CargoLoad } }).trailer);
+    if (loadText) lines.push(loadText);
     const readoutH = lines.length * 11 + 12;
     const readoutRect = { x: MARGIN, y: height - MARGIN - readoutH - 22, w: 232, h: readoutH };
     drawHudPanel(ctx, readoutRect, { fill: 'rgba(10,11,14,0.82)' });

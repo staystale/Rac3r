@@ -16,6 +16,7 @@ import {
 import { levelStingers, tyresOnStinger } from './world/stingers.ts';
 import { LEVEL } from './world/state.ts';
 import { crashSpill, rollSpill } from './world/tankspill.ts';
+import { loadHit, loadRoll } from './physics/cargoloose.ts';
 import { sumpAt } from './physics/leakplaces.ts';
 import { crashDebris, wheelBits, rollParts, crushedEngine, dragPull } from './world/debris.ts';
 import { mendHanging, stepHanging, type HangCar } from './world/hanging.ts';
@@ -377,6 +378,8 @@ export function hit(
   // a big crash spills oil (world/oil.ts)
   // (?crashspill: more if the hit was at the engine's end of the car)
   crashSpill(car as never, amt, rnd, engineShare(car, weights), { fore, lateral });
+  // (a trailer's load may come off: physics/cargoloose.ts)
+  loadHit(car as never, deltaV, fore, rnd);
   car.dmgBill = (car.dmgBill || 0) + amt * REPAIR_PER;
   car.dmgHits = (car.dmgHits || 0) + 1;
   car.dmgFlash = 1;
@@ -497,6 +500,7 @@ export function hitRoll(car: DamageCar, kind: string, side: number, weight: numb
   if (kind !== 'wheels') {
     crackOnRoll(hurt as DamagedCar & EngineCar, Math.random);
     rollSpill(car as never, kind, side);
+    loadRoll(car as never, kind, weight, Math.random);
   }
   derive(hurt);
 }
