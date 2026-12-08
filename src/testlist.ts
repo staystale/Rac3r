@@ -152,14 +152,16 @@ export const TEST_LIST: TestEntry[] = [
     name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
     where: 'Add ?cargo=1&cargospill=1; the fuel or milk tanker behind the Scanyah; hit a wall or '
       + 'roll it',
-    try: 'A hard hit on the tanker, rolling it, or lying on its side opens its tank: the litres '
-      + 'run out under, behind and beside it, the pool growing the longer it runs (beside the '
-      + 'trailer, where you can see it), as brown fuel with a sheen or pale milk on the road '
-      + '(as oil does: slippery, about 0.3 of the grip for '
-      + 'fuel, 0.55 for milk; sand, gravel and grass soak it up; rain washes milk away) and the '
-      + 'trailer weighs less as it empties. Drive through it. No fire. Sound: a quiet gush fading '
-      + 'out as the tank splits, then a glug that gets quieter as it empties (the same pitch) and '
-      + 'stops when it is empty (the same for milk), from the trailer behind you.',
+    try: 'A hard hit on the tanker, or rolling it, splits its tank at one place: where the hit '
+      + 'struck the shell, or the lowest edge as it lands (else the rear valve). The liquid drips '
+      + 'from THAT spot, which moves and turns with the tanker, and a pool grows outward from it '
+      + '(brown fuel with a sheen, pale milk), spreading downhill on a slope; it is slippery '
+      + '(about 0.3 of the grip for fuel, 0.55 for milk; sand, gravel and grass soak it up; '
+      + 'rain washes '
+      + 'milk away) and the trailer weighs less as it empties. A short burst of spray from the '
+      + 'hole at each impact, then plain dripping. Drive through it. No fire. Sound: a quiet gush '
+      + 'fading out as the tank splits, then a glug that gets quieter as it empties and stops when '
+      + 'it is empty, from the trailer behind you.',
     wrong: 'A tank that leaks from a nudge, one that never leaks in a crash, a spill that stays '
       + 'forever on grass, the truck still the same weight when empty, any fire. A gush from a '
       + 'nudge that does not leak, a glug that goes on after the tank is empty or cuts off with '
@@ -177,6 +179,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'shows its cars (or the empty frame). Each is different at every stage of the roll.',
     wrong: 'Any trailer that lies down as the plain grey curtainsider, a side that does not match '
       + 'its top view, a trailer that flickers at a roll angle, a tanker with a square body.',
+  },
+  {
+    id: 'truckdebris',
+    added: '2026-12-08',
+    name: 'A lorry crash leaves a mess: cab and trailer shed like a car, and more',
+    where: 'Add ?cargo=1&cargomore=1&cargospill=1&truckdebris=1; the Scanyah with any trailer; '
+      + 'hit a wall hard or roll the rig',
+    try: 'Crash the rig or roll it: the cab throws panels, wings, mirrors and glass, the trailer '
+      + 'its curtain or box panels, and both leave paint chips and sparks (the trailer used to '
+      + 'leave none); a rolled rig leaves many pieces along its slide (about 17 a hit or roll, a '
+      + 'car about 4), up to 40 parts on the ground before the oldest fade.',
+    wrong: 'A lorry that sheds nothing, pieces that vanish at once, a hitch in the frame rate '
+      + 'with the mess, the terrain looking flat or repainted where the pieces lie.',
   },
   {
     id: 'safari',

@@ -44,6 +44,7 @@ import { trackCanvas } from './core/memorybudget.ts';
 import { createFlyLayers, NO_FLY_LAYERS, FLY_STATS } from './render/flylayers.ts';
 import type { FlyLayers } from './render/flylayers.ts';
 import { timeLayers } from './render/layerclock.ts';
+import { effectTrailers, sprayTanker } from './render/tankdraw.ts';
 
 // PPM is derived from the SHORT side of the viewport, so the car is a consistent fraction of the
 // screen everywhere (a flat PPM of 16 put a 4 m car at 64 px on a 1280 px desktop, too small
@@ -53,13 +54,10 @@ import { timeLayers } from './render/layerclock.ts';
 // orientations.
 export const PPM_MIN = 18, PPM_MAX = 26, PPM_DIV = 17;
 export const ZOOM_MIN = 0.30;   // how far out the camera pulls at high speed
-// m of hill shading kept beyond the widest view (glshade.ts), so driving never shows an unshaded
-// edge
-const SHADE_MARGIN_M = 16;
+const SHADE_MARGIN_M = 16;   // m of hill shading kept beyond the widest view (glshade.ts)
 export const LOOKAHEAD = 2.6;   // seconds of road kept in view at any speed
-// device px per CSS px at most (?dpr=2: the old cap). MEASURED on the owner's iPhone (3x screen),
-// Castle Kum autopilot back to back: 1.5 vs 2 dropped about half the frames (4.5 vs 8.4 a minute)
-// and halved our slow frames; the owner saw no blur
+// device px per CSS px at most (?dpr=2: the old cap). MEASURED on an iPhone (3x screen), Castle
+// Kum autopilot: 1.5 vs 2 dropped about half the frames (4.5 vs 8.4 a minute), no blur seen
 export const MAX_DPR = 1.5;
 
 // =============================================================================================
@@ -292,7 +290,7 @@ function drawEffects(ctx: RenderCtx, game: RenderGame, wallDt: number) {
   }
   // a car's body ploughing into a bush throws leaves (render/leafpop.ts)
   noteBodies([game.car, ...(game.ai || []).map((rival) => rival.car)].filter(onGround));
-  // the AI cars near you too (owner 11-03: AI cars threw no smoke or dust)
+  // the AI cars near you too
   for (const rival of game.ai || []) {
     const car = rival.car;
     if (!onGround(car) || Math.abs(car.x - game.car.x) > AI_DUST_M
@@ -300,8 +298,10 @@ function drawEffects(ctx: RenderCtx, game: RenderGame, wallDt: number) {
     ctx.addSpray(car, game.marks, wallDt, true);
     ctx.addSmoke(car, game.marks, wallDt, true);
   }
+  sprayTanker(ctx.addTankSpray, game.car, wallDt);
   const effectCars = [
     game.car,
+    ...effectTrailers(game.car),
     ...(game.ai || []).map((rival) => rival.car),
     ...(game.traffic
       ? game.traffic.cars.filter((vehicle) => vehicle.dmg

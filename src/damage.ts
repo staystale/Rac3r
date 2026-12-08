@@ -376,7 +376,7 @@ export function hit(
     rnd);
   // a big crash spills oil (world/oil.ts)
   // (?crashspill: more if the hit was at the engine's end of the car)
-  crashSpill(car as never, amt, rnd, engineShare(car, weights));
+  crashSpill(car as never, amt, rnd, engineShare(car, weights), { fore, lateral });
   car.dmgBill = (car.dmgBill || 0) + amt * REPAIR_PER;
   car.dmgHits = (car.dmgHits || 0) + 1;
   car.dmgFlash = 1;
@@ -496,7 +496,7 @@ export function hitRoll(car: DamageCar, kind: string, side: number, weight: numb
   // ... and a rolling car sprays some oil (world/oil.ts)
   if (kind !== 'wheels') {
     crackOnRoll(hurt as DamagedCar & EngineCar, Math.random);
-    rollSpill(car as never);
+    rollSpill(car as never, kind, side);
   }
   derive(hurt);
 }
