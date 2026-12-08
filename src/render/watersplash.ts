@@ -7,7 +7,8 @@
 // ground under it, covers.ts; oil dark). A frozen puddle (ice under it) throws nothing.
 import { PUDDLE_TINT, puddleWater } from './ground/covers.ts';
 import { SURFACES } from '../world/surfaces.ts';
-import type { RenderWheel } from './types.ts';
+import { groundAt } from '../world/wear.ts';
+import type { Puff, RenderWheel } from './types.ts';
 
 // m/s: under this (about 20 km/h) a crossing makes only the bow wave; the speed that gives the
 // full spray and the car speed past which more adds nothing
@@ -20,12 +21,16 @@ const BOW_GAP_M = 0.35, BOW_OPEN = 0.55, BOW_FADE_M = 7, BOW_NOSE_M = 0.9, BOW_H
 // how much of the white mix muddy water keeps: its crests are only slightly lighter
 const CREST_MUDDY = 0.22, CREST_CLEAR = 1;
 const OIL_RGB = '34,28,40', WHITE = 255;
+// a ripple ring: its start radius and growth, m, and the shares of the growth it may be cut to so
+// it ends inside the liquid (none fits: it is not made); the bow puffs' half size for that test, m,
+// and the shares of their life they may be cut to
+const RING_R0_M = 0.2, RING_GROW_M = 0.9, RING_FITS = [1, 0.65, 0.4, 0.2];
+const BOW_R_M = 0.3, BOW_FITS = [1, 0.6, 0.35], BOW_LIFE_MAX_K = 1.3;
 
 /** Emits one puff and returns it (render/particles.ts). */
 export type WaterPuff = (x: number, y: number, look: {
   rgb: string; size: number; lift: number; life: number; grow: number; air: number },
-  scale: number, vx: number, vy: number) => {
-  vx: number; vy: number; ring?: boolean; alpha?: number } | null;
+  scale: number, vx: number, vy: number) => Puff | null;
 
 /** What the wheels' splash tells the sound: a wheel entered liquid, at this share of full speed. */
 export type WaterSound = (full: number) => void;
@@ -51,6 +56,57 @@ export function waterPuffsOf(car: object): number {
 function mixWhite(css: string, white: number): string {
   const parts = (css.match(/[\d.]+/g) || ['78', '100', '140']).slice(0, 3).map(Number);
   return parts.map((part) => Math.round(part + (WHITE - part) * white)).join(',');
+}
+
+/**
+ * Whether a point is the same liquid (a ripple lives only on the water it was made on).
+ * @param x world x, m
+ * @param y world y, m
+ * @param liquid the liquid's surface id ('puddle', 'oil')
+ * @returns true when it is
+ */
+function isLiquidAt(x: number, y: number, liquid: string): boolean {
+  return groundAt(x, y).surface.id === liquid;
+}
+
+/**
+ * Whether a square of this half side round a point lies wholly on the liquid (its centre, corners
+ * and edge middles: nine lookups, the centre first so a miss costs one).
+ * @param x world x, m
+ * @param y world y, m
+ * @param radius half side, m
+ * @param liquid the liquid's surface id
+ * @returns true when every sample is the liquid
+ */
+function fitsInLiquid(x: number, y: number, radius: number, liquid: string): boolean {
+  if (!isLiquidAt(x, y, liquid)) return false;
+  for (const [across, along] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [1, 0], [0, 1],
+    [-1, 0]]) {
+    if (!isLiquidAt(x + across * radius, y + along * radius, liquid)) return false;
+  }
+  return true;
+}
+
+/**
+ * Throws one ripple ring if it can end inside the liquid: where it would start, then cut shorter
+ * until its whole final size is on the liquid; none fits, none is made.
+ * @param put emits a puff
+ * @param x its centre, world x, m
+ * @param y its centre, world y, m
+ * @param rgb its colour
+ * @param liquid the liquid's surface id
+ * @returns true when one was made
+ */
+function throwRing(put: WaterPuff, x: number, y: number, rgb: string, liquid: string): boolean {
+  const share = RING_FITS.find((fit) => fitsInLiquid(x, y, RING_R0_M + RING_GROW_M * fit, liquid));
+  if (share === undefined) return false;
+  // (air 0: a ripple does not drift with the wind or a car's wake: it stays where it fitted)
+  const ring = put(x, y, { rgb, size: RING_R0_M, lift: 0, life: 0.8, grow: RING_GROW_M * share,
+    air: 0 }, 0, 0, 0);
+  if (!ring) return false;
+  ring.r0 = RING_R0_M; ring.vx = 0; ring.vy = 0; ring.ring = true; ring.water = true;
+  ring.span = ring.life;
+  return true;
 }
 
 /**
@@ -116,7 +172,8 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
       const puff = put(wheel.x, wheel.y, { rgb: mixWhite(`rgb(${rgb})`, 0.55 * crest), size: 0.13,
         lift: 0, life: 0.5, grow: 0.04, air: 0.15 }, 0, 0, 0);
       if (!puff) continue;
-      puff.alpha = 2;
+      puff.water = true;
+      puff.span = puff.life;
       debts[6]++;
       const fling = (2.5 + Math.random() * 4.5) * (0.4 + full);
       puff.vx = outX * fling + car.vx * 0.15; puff.vy = outY * fling + car.vy * 0.15;
@@ -124,10 +181,9 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
     debts[4] += (RINGS_PER_S * full) * wallDt;
     while (debts[4] >= 1) {
       debts[4]--;
-      const ring = put(wheel.x + outX * (0.4 + Math.random() * 1.6), wheel.y + outY
-        * (0.4 + Math.random() * 1.6), { rgb: mixWhite(`rgb(${rgb})`, 0.35 * crest), size: 0.2,
-        lift: 0, life: 0.8, grow: 0.9, air: 0.15 }, 0, 0, 0);
-      if (ring) { ring.vx = 0; ring.vy = 0; ring.ring = true; debts[6]++; }
+      const reach = 0.4 + Math.random() * 1.6;
+      if (wheel.liquid && throwRing(put, wheel.x + outX * reach, wheel.y + outY * reach,
+        mixWhite(`rgb(${rgb})`, 0.35 * crest), wheel.liquid)) debts[6]++;
     }
   });
   if (bow) {
@@ -172,12 +228,20 @@ function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: nu
       // the nose's corner now, then back along the path by how long ago it was passed
       const noseX = front.x + cosH * BOW_NOSE_M - cosH * behind - sinH * side * BOW_HALF_M;
       const noseY = front.y + sinH * BOW_NOSE_M - sinH * behind + cosH * side * BOW_HALF_M;
+      const driftX = -sinH * side * out, driftY = cosH * side * out;
+      // (a bow puff stays on the liquid too: its life is cut until its last place is on it, else
+      // it is not made)
+      if (!front.liquid || !isLiquidAt(noseX, noseY, front.liquid)) continue;
+      const share = BOW_FITS.find((fit) => fitsInLiquid(noseX + driftX * life * BOW_LIFE_MAX_K
+        * fit, noseY + driftY * life * BOW_LIFE_MAX_K * fit, BOW_R_M, front.liquid!));
+      if (share === undefined) continue;
       const puff = put(noseX, noseY, { rgb: mixWhite(`rgb(${rgb})`, 0.8 * crest), size: 0.14,
-        lift: 0, life: life, grow: 0.12, air: 0.15 }, 0, 0, 0);
+        lift: 0, life: life * share, grow: 0.12, air: 0.15 }, 0, 0, 0);
       if (!puff) continue;
-      puff.alpha = 2;
+      puff.water = true;
+      puff.span = puff.life;
       debts[6]++;
-      puff.vx = -sinH * side * out; puff.vy = cosH * side * out;
+      puff.vx = driftX; puff.vy = driftY;
     }
   }
 }
