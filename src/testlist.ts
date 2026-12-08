@@ -180,6 +180,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the mess, the terrain looking flat or repainted where the pieces lie.',
   },
   {
+    id: 'resetload',
+    added: '2026-12-08',
+    name: 'RESET and RESTART put the trailer and its load back',
+    where: 'Add ?cargo=1&cargomore=1&cargoloose=1; any trailer row of the Scanyah (the transporter '
+      + 'first)',
+    try: 'Roll the rig or lose the load, then press RESET (R, in place) or RESTART: the trailer '
+      + 'is hitched again with every piece aboard (the transporter has its six cars on the '
+      + 'decks), the '
+      + 'tanker is full, no roll or damage on it, and the pieces and cars it let off are gone.',
+    wrong: 'An empty transporter or bare trailer after a reset or restart, pieces left lying where '
+      + 'the old load fell, a tanker still low, the trailer still damaged or on its side.',
+  },
+  {
     id: 'cargoloose',
     added: '2026-12-08',
     name: "A trailer's load comes off: pallets, pipes, logs, a container, transporter cars",
