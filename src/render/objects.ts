@@ -1,6 +1,7 @@
 // The OBJECTS layer of the renderer: pixel objects (cones, tyres), rally tape, roadside debris,
 // animals, knockable boards and flags, and the banger, caravan and podium props.
 import { drawWheelFace, realWheel, faceSize, OLD_WHEEL } from "./wheelface.ts";
+import { drawLoadPiece } from './loadlooks.ts';
 import { hash2d, parkMiller } from "../core/random.ts";
 import { SPRITE_PPM, fxRandom } from "./shared.ts";
 import type { Cam, Chip, RenderCone, RenderTape, TapeCar, TapeGame, View } from "./types.ts";
@@ -334,7 +335,8 @@ function drawTape(env: ObjectsCtx, game: TapeGame) {
 
 // ROADSIDE DEBRIS (cones.ts DEBRIS): top-down squares, rotated with the object; broken ones are
 // a scatter of bits (seeded by home)
-const DEBRIS_KINDS = new Set(['pallet', 'box', 'crate', 'bin', 'sandbag', 'barrel', 'exhaust',
+const DEBRIS_KINDS = new Set(['pallet', 'box', 'crate', 'pipe', 'log', 'container',
+  'bin', 'sandbag', 'barrel', 'exhaust',
   'bumper', 'wing', 'panel', 'tarp', 'splinters', 'cardboard', 'sand', 'fluff', 'mesh', 'twigs',
   'fencepost',
   // a bad crash's bits (render/carparts.ts draws them)
@@ -462,7 +464,7 @@ function drawDebrisParts(
     rect(-0.9, -0.2, 1.8, 0.12, 'rgba(255,255,255,0.18)');
     rect(0.2, -0.7, 0.12, 1.4, 'rgba(0,0,0,0.15)');
     return true;
-    default: return drawFenceShred(cone, rect, shadow);
+    default: return drawLoadPiece(cone, rect, shadow) || drawFenceShred(cone, rect, shadow);
   }
 }
 

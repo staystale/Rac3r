@@ -12,6 +12,8 @@ import { CARGO_CHOICES } from './cargo.ts';
 /** One piece of a load: its kind (a cones DEBRIS kind or 'car'), its place, mass, damage. */
 export interface LoadPiece {
   kind: string; along: number; across: number; kg: number; damage: number; aboard: boolean;
+  // the speed it leaves with, m/s (the trailer's before the hit; none: the trailer's now)
+  vx?: number; vy?: number;
 }
 
 /** A trailer's load state (trailer.load). */
@@ -36,10 +38,10 @@ export interface LoadBody {
 // after that; the ground under the axles moving faster than ROUGH_MPS (kerbs, ruts, rough
 // ground) wears ROUGH_WEAR a m/s over, at most once every ROUGH_GAP_S
 const LAND_MPS = 4, LAND_WEAR = 0.02, LAT_G = 0.7, LAT_S = 2, LAT_WEAR = 0.004;
-const ROUGH_MPS = 2.5, ROUGH_WEAR = 0.01, ROUGH_GAP_S = 0.25, GRAVITY = 9.81;
+const ROUGH_MPS = 2.5, ROUGH_WEAR = 0.02, ROUGH_GAP_S = 0.25, GRAVITY = 9.81;
 // a ground that moves faster than this is the world shifting under the trailer (the endless
 // highway's window, a reset), not rough driving: measured 50 to 250 m/s there
-const ROUGH_MAX_MPS = 12;
+const ROUGH_MAX_MPS = 12, ROUGH_FROM_MPS = 12;   // rough ground counts only at 43 km/h and over
 // below this strap health a rough event may loosen a piece
 const STRAP_LOOSE = 0.3;
 // a hit's speed change (m/s) that starts loosening pieces, and the span to sure: a flatbed's loads
@@ -133,7 +135,8 @@ function release(body: LoadBody, piece: LoadPiece): void {
  * @param along where it came from, m ahead of the middle (null: anywhere)
  * @param rnd the random source
  */
-function loosen(body: LoadBody, share: number, along: number | null, rnd: () => number): void {
+function loosen(body: LoadBody, share: number, along: number | null, rnd: () => number,
+  speed?: { vx: number; vy: number }): void {
   const load = body.load!;
   for (const piece of load.pieces) {
     if (!piece.aboard) continue;
@@ -141,7 +144,10 @@ function loosen(body: LoadBody, share: number, along: number | null, rnd: () => 
       : 1 - Math.min(1, Math.abs(piece.along - along) / body.spec.len);
     const chance = share * (0.6 + 0.4 * near) * (1.25 - 0.5 * load.strap);
     piece.damage = Math.min(1, piece.damage + share * 0.5);
-    if (rnd() < chance) release(body, piece);
+    if (rnd() < chance) {
+      if (speed) Object.assign(piece, speed);
+      release(body, piece);
+    }
   }
   load.damage = load.pieces.reduce((sum, piece) => sum + piece.damage, 0) / load.pieces.length;
 }
@@ -152,14 +158,16 @@ function loosen(body: LoadBody, share: number, along: number | null, rnd: () => 
  * @param deltaV the speed change, m/s
  * @param fore where it came from along the trailer, unit (+ ahead)
  * @param rnd the random source
+ * @param speed the trailer's velocity before the hit (the pieces keep going with it)
  */
-export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () => number): void {
+export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () => number,
+  speed?: { vx: number; vy: number }): void {
   const load = body.load;
   if (!load) return;
   const major = LAYOUTS[body.spec.cargo || 'curtain'].major;
   const from = major ? MAJOR_V0 : IMPACT_V0;
   if (deltaV <= from) return;
-  loosen(body, Math.min(1, (deltaV - from) / IMPACT_SPAN), fore * body.spec.len / 2, rnd);
+  loosen(body, Math.min(1, (deltaV - from) / IMPACT_SPAN), fore * body.spec.len / 2, rnd, speed);
 }
 
 /**
@@ -227,7 +235,7 @@ export function stepLoad(tractor: { air?: number; zvF?: number; zvR?: number },
   load.roughS = Math.max(0, load.roughS - dt);
   const ground = Math.max(Math.abs(body.groundVF || 0), Math.abs(body.groundVR || 0));
   if (ground > ROUGH_MPS && ground < ROUGH_MAX_MPS && load.roughS <= 0
-    && Math.hypot(body.vx, body.vy) > 8) {
+    && Math.hypot(body.vx, body.vy) > ROUGH_FROM_MPS) {
     load.roughS = ROUGH_GAP_S;
     wearStrap(body, 'rough', (ground - ROUGH_MPS) * ROUGH_WEAR, rnd);
   }

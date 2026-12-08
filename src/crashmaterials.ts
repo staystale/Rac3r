@@ -43,7 +43,7 @@ export const CRASH_MATERIAL: Record<string, MaterialOf> = {
   car: 'car', banger: 'car', truck: 'car', caravan: 'car', parkedcar: 'car', plane: 'car',
   exhaust: 'car', bumper: 'car', wing: 'car', panel: 'car', bonnet: 'car', boot: 'car',
   spoiler: 'car', wishbone: 'car', strut: 'car', engine: 'car', shaft: 'car', rod: 'car',
-  tree: 'wood',
+  tree: 'wood', log: 'wood', pipe: 'car', container: 'car',
   woodfence: 'fence', slat: 'fence', marshal: 'fence', fencepost: 'fence', woodrail: 'fence',
   woodpost: 'fence',
   board: 'smash', pallet: 'smash', crate: 'smash', splinters: 'smash', woodchip: 'smash',

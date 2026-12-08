@@ -19,6 +19,7 @@ const K = Number(process.env.K || 0.55), ROUGH = process.env.ROUGH === '1', LAPS
 L.setLevel(levelId);
 const STRAIGHT = Number(process.env.STRAIGHT || 0);   // m/s: held on a straight line, 40 s, on any level
 const st = L.LEVEL.subtrack || { totalDist: 1e9, width: 8, pts: [] }, total = st.totalDist;
+const HIST = {};
 for (const choice of cargoArg.split(',')) {
   const car = makeCar('scanyah-r450');
   reset(car, L.LEVEL.spawn.x, L.LEVEL.spawn.y, L.LEVEL.spawn.heading);
@@ -39,15 +40,17 @@ for (const choice of cargoArg.split(',')) {
     stepRigRoll(car, trailer, { vx: v0x, vy: v0y }, () => stepTrailer(car, input.brake, dt),
       (body) => stepRoll(body, dt, (kind, side, weight) => hitRoll(body, kind, side, weight)), dt);
     stepLoad(car, trailer, dt, Math.random);
+    { const gnd = Math.max(Math.abs(trailer.groundVF || 0), Math.abs(trailer.groundVR || 0)), spd = Math.hypot(trailer.vx, trailer.vy);
+      if (gnd > 2.5 && gnd < 12 && spd > 8) { const key = (spd < 12 ? '8-12' : spd < 18 ? '12-18' : spd < 24 ? '18-24' : '24+') + ' m/s, ground ' + (gnd < 4 ? '2.5-4' : gnd < 6 ? '4-6' : '6-12'); HIST[key] = (HIST[key] || 0) + 1; } }
     time += dt;
     if (!globalThis.__rolledAt && (trailer.roll || car.roll)) { globalThis.__rolledAt = time.toFixed(1) + ' s at ' + drv.state.travelled.toFixed(0) + ' m, v ' + Math.hypot(car.vx, car.vy).toFixed(1); }
     if (!globalThis.__logged && time > 20) { globalThis.__logged = 1; console.log('t20 v', Math.hypot(car.vx, car.vy).toFixed(1), 'travelled', drv.state.travelled.toFixed(0)); }
     if (drv.state.lastDist - st.width / 2 > 0) offT += dt;
   }
   const load = trailer.load;
-  console.log(`${levelId} ${choice}${ROUGH ? ' ROUGH' : ''}: ${drv.state.travelled >= total * LAPS ? 'LAP' : 'DNF'} `
+console.log(`${levelId} ${choice}${ROUGH ? ' ROUGH' : ''}: ${drv.state.travelled >= total * LAPS ? 'LAP' : 'DNF'} `
     + `${time.toFixed(0)} s, off road ${offT.toFixed(1)} s | strap ${(load.strap * 100).toFixed(1)}% `
     + `wear landing ${load.wear.landing.toFixed(3)} lateral ${load.wear.lateral.toFixed(3)} `
     + `rough ${load.wear.rough.toFixed(3)} | lost ${load.lost}/${load.pieces.length}`
-    + (trailer.roll || car.roll ? ' ROLLED ' + globalThis.__rolledAt : ''));
+    + (process.env.HIST ? ' HIST ' + JSON.stringify(HIST) : '') + (trailer.roll || car.roll ? ' ROLLED ' + globalThis.__rolledAt : ''));
 }

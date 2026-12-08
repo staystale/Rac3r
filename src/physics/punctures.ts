@@ -26,6 +26,8 @@ export const BIG_HIT_CHANCE: Record<string, number> = {
   board: SHARP, chevron: SHARP, flag: SHARP, gantry: SHARP, pylon: SHARP, lamp: SHARP,
   tapepost: SHARP, windsock: SHARP, pallet: SHARP, crate: SHARP, splinters: SHARP,
   exhaust: SHARP, bumper: SHARP, wing: SHARP, panel: SHARP,
+  // a trailer's load come off: a pipe's cut end, a log's stubs, a container's corners
+  pipe: MEDIUM, log: MEDIUM, container: MEDIUM,
   // a flat panel medium, steel arms and springs sharp, the engine hard, a mirror soft
   bonnet: MEDIUM, boot: MEDIUM, spoiler: SHARP, mirror: SOFT, wishbone: SHARP, strut: SHARP,
   engine: HARD,
@@ -36,6 +38,7 @@ export const BIG_HIT_CHANCE: Record<string, number> = {
 const UNKNOWN = HARD;
 // running into a piece of roadside debris (over DEBRIS_HIT_V, physics/tyrewear.ts): its chance
 const DEBRIS_CHANCE: Record<string, number> = {
+  pipe: 0.06, log: 0.04, container: 0.03,
   pallet: 0.15, crate: 0.15, exhaust: 0.08, bumper: 0.08, wing: 0.08, panel: 0.08, box: 0.01,
   bin: 0.01, barrel: 0.01, sandbag: 0.01, tarp: 0, cushion: 0,
   // (owner 11-07: "size / their sharpness ... how likely they are to cause punctures"):

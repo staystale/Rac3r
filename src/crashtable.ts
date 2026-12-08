@@ -61,6 +61,8 @@ export const CRASH_SCRAPE = { key: 'scrape', speedFrom: 3, speedTo: 30, gain: [0
 export const SCRAPE_HARD_KINDS = ['car', 'banger', 'truck', 'caravan', 'armco', 'wall', 'pitwall',
   'building', 'grandstand', 'rock', 'tree', 'block', 'tower', 'sculpture', 'gantry', 'pylon',
   'lamp', 'chevron', 'jersey',
+  // (a trailer's load come off, ?cargoloose: steel pipes, logs, a container)
+  'pipe', 'log', 'container',
   // (the rest of the solid things, crashmaterials.ts)
   'streetlight', 'floodlight', 'parkedcar', 'plane', 'hangar', 'garagerow', 'bridge', 'tunnel'];
 // the soft or breakable kinds (listed so the coverage check can tell "soft" from "forgotten")
@@ -96,7 +98,7 @@ export const PART_KINDS: Record<string, string> = { mesh: 'light', mirror: 'ligh
 // loose debris kinds that are not car parts (cones/coneConsts.ts DEBRIS): they have no part sound
 export const NON_PART_KINDS = ['pallet', 'box', 'crate', 'bin', 'sandbag', 'barrel', 'stone',
   'stonemid', 'stonebig', 'tarp', 'woodrail', 'woodpost', 'woodchip', 'cactus', 'barrelcactus',
-  'tumbleweed', 'skull', 'cushion'];
+  'tumbleweed', 'skull', 'cushion', 'pipe', 'log', 'container'];
 export const CRASH_PARTS = {
   // m/s of closing speed under which a part hitting something is silent; the gain's top at topAt
   hitFloor: 2, topAt: 12,

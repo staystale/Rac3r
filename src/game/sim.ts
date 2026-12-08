@@ -47,6 +47,7 @@ import { stepMoreSounds } from './moresounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { FIX } from '../core/fixes.ts';
 import { stepLoad } from '../physics/cargoloose.ts';
+import { throwLoad } from '../world/loadthrow.ts';
 import { towedBodies } from '../physics/trailer.ts';
 
 export function recoverCar(why: unknown) {
@@ -280,6 +281,7 @@ function stepPlayerTrailer(inp: CarInput) {
   stepTankerLeak(trailer as never, PHYSICS_STEP_SECONDS);
   applyGround(trailer, PHYSICS_STEP_SECONDS);
   stepLoad(car as never, trailer as never, PHYSICS_STEP_SECONDS, Math.random);
+  throwLoad(trailer as never, game.cones as never);
   // (?cargo: it rides the ground's height - on a hill or an elevated road its z stayed 0, and a car
   // 1.4 m or more above that passed over it: contact.ts apartInAir)
   if (FIX.cargo) {

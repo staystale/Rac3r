@@ -379,7 +379,7 @@ export function hit(
   // (?crashspill: more if the hit was at the engine's end of the car)
   crashSpill(car as never, amt, rnd, engineShare(car, weights), { fore, lateral });
   // (a trailer's load may come off: physics/cargoloose.ts)
-  loadHit(car as never, deltaV, fore, rnd);
+  loadHit(car as never, deltaV, fore, rnd, { vx: vx0, vy: vy0 });
   car.dmgBill = (car.dmgBill || 0) + amt * REPAIR_PER;
   car.dmgHits = (car.dmgHits || 0) + 1;
   car.dmgFlash = 1;

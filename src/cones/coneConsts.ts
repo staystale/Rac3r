@@ -136,6 +136,11 @@ export const TOPPLES = new Set(['cone', 'chevron', 'flag', 'tapepost']);
 export const DEBRIS: Record<string, DebrisKind> = {
   pallet:   { mass: 20, r: 0.6, breaks: 1, into: 'splinters' },   // snaps first hit
   box:      { mass: 4,  r: 0.4, breaks: 1, into: 'cardboard' },   // flattened
+  // a trailer's load come off (?cargoloose, physics/cargoloose.ts): a steel pipe and a log roll
+  // away, a container is a heavy block (drawn 5 m long, its circle smaller)
+  pipe:     { mass: 120, r: 0.5, breaks: 0 },
+  log:      { mass: 90, r: 0.45, breaks: 0 },
+  container: { mass: 2200, r: 1.5, breaks: 0 },
   crate:    { mass: 30, r: 0.55, breaks: 2, into: 'splinters' },
   bin:      { mass: 15, r: 0.4, breaks: 0 },                       // a wheelie bin just tumbles
   sandbag:  { mass: 25, r: 0.45, breaks: 2, into: 'sand' },        // splits on the second
