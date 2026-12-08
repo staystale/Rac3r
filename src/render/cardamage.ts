@@ -1,5 +1,6 @@
 // Car DAMAGE: dented sprites, the shadow silhouette, the crush and the side carve the rolled body
 // takes too (render/rollbody.ts).
+import { isSpriteLost } from './spriteguard.ts';
 import { hash2d } from "../core/random.ts";
 import { SPRITE_PPM } from "./shared.ts";
 import { notePutPixels, spriteToWork } from "./spritepixels.ts";
@@ -257,7 +258,9 @@ function damagedSprite(car: RenderCar, sprite: CarSprite) {
   const quantise = (values: number[]) => values.map((x) => Math.round(x * 12)).join(',');
   const key = quantise(car.crushL) + '|' + quantise(car.crushS) + '|'
       + car.wheelOff.map(Number).join('') + '|' + Math.round((car.roofDmg || 0) * 8);
-  if (car._dsp && car._dsp.key === key && car._dsp.base === sprite) return car._dsp.sp;
+  const kept = car._dsp;
+  if (kept && kept.key === key && kept.base === sprite
+    && (kept.sp === sprite || !isSpriteLost(kept.sp.c, performance.now()))) return kept.sp;
   let out = sprite;
   if (car.dmg!.some((x) => x >= 0.02) || car.roofDmg > 0.05) {   // ! : only called
     // when car.dmg is set
@@ -277,7 +280,7 @@ function damagedSprite(car: RenderCar, sprite: CarSprite) {
  * @returns the dark copy
  */
 function silhouette(source: SilCanvas) {
-  if (source._sil) return source._sil;
+  if (source._sil && !isSpriteLost(source._sil, performance.now())) return source._sil;
   const copy = trackCanvas(document.createElement('canvas'));
   copy.width = source.width;
   copy.height = source.height;

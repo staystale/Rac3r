@@ -18,6 +18,7 @@ import { cornerShift, drawExposedCorner, drawExposedStrut, isWingTorn, drawSubfr
   drawSnappedCorner } from "./carcorners.ts";
 import { SUBFRAME_M, SUSP_SHAFT, SUSP_WISHBONE } from "../world/debris.ts";
 import { drawHangingExhaust } from "./hanging.ts";
+import { isSpriteLost } from './spriteguard.ts';
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { halfTrackAt } from '../world/wheels.ts';
@@ -37,8 +38,7 @@ const WISHBONE = '#2a2d34', DRIVE_SHAFT = '#4a4f57', CV_JOINT = '#16181d';
  * How a wheel's fixed arms are drawn: their colours, how many px wide each line is, and a lighter
  * edge round each line (none on an open car).
  */
-interface ArmsLook { wishbone: string; shaft: string; joint: string; widePx: number;
-  edge?: string }
+interface ArmsLook { wishbone: string; shaft: string; joint: string; widePx: number; edge?: string }
 // an open car's arms, in the air (dark against the ground)
 const OPEN_ARMS: ArmsLook = { wishbone: WISHBONE, shaft: DRIVE_SHAFT, joint: CV_JOINT, widePx: 1 };
 // a closed car's arms seen through a lost wing's opening or past its crushed end -
@@ -58,7 +58,6 @@ const HEAVY_KG = 2000;
  */
 const wellArms = (spec: RenderCarSpec): ArmsLook => ((spec.mass ?? 0) >= HEAVY_KG ? HEAVY_ARMS
   : WELL_ARMS);
-
 
 // what createCars destructures from the renderer and the sprite layers
 interface CarsHelpers {
@@ -143,7 +142,8 @@ const LOST = new WeakMap<RenderCar, { base: CarSprite; lost: string; sprite: Car
 function lostSprite(car: RenderCar, spec: RenderCarSpec, base: CarSprite,
   lost: string): CarSprite {
   const kept = LOST.get(car);
-  if (kept && kept.base === base && kept.lost === lost) return kept.sprite;
+  if (kept && kept.base === base && kept.lost === lost
+    && !isSpriteLost(kept.sprite.c, performance.now())) return kept.sprite;
   const sprite = withoutParts(spec, base, lost);
   // UNDER THE SKIN: what each hole shows, painted once with the sprite
   drawUnderSkin(sprite, spec, lost, base.c, car.crushL && { ends: car.crushL, sides: car.crushS });

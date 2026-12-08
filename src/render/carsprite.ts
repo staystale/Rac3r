@@ -1,4 +1,5 @@
 // The clean PIXEL CAR sprite: one cached sprite per livery, generated on an integer grid.
+import { isSpriteLost } from './spriteguard.ts';
 import { shade } from "../render.ts";   // hoisted, only called at draw time (no cycle)
 import { SPRITE_PPM } from "./shared.ts";
 import { LOOKS } from "./carlooks.ts";
@@ -750,7 +751,9 @@ export function createCarSprite() {
     const key = spec.id + '|' + spec.paint + '|' + spec.trim + '|' + (spec.third || '') + '|'
       + (spec.num || 0) + (spec.noWing ? '|nowing' : '') + (spec.looks || '')
       + (spec.cargo ? '|' + spec.cargo : '');
-    if (spriteCache.has(key)) return spriteCache.get(key)!;   // has(key) was just true
+    const kept = spriteCache.get(key);
+    // (one gone blank is painted again: render/spriteguard.ts)
+    if (kept && !isSpriteLost(kept.c, performance.now())) return kept;
     const out = paintCarSprite(spec);
     spriteCache.set(key, out);
     // its pixels, for the dents it may take, read on a quiet frame (render/spritepixels.ts)

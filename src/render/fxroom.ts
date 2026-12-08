@@ -66,7 +66,8 @@ export function puffAlpha(puff: Puff): number {
  * @returns the alpha 0..1
  */
 export function waterAlpha(puff: Puff): number {
-  const span = puff.span ?? puff.life;
+  // (a span of 0 would make NaN, which the canvas ignores: the last alpha stayed)
+  const span = Math.max(1e-3, puff.span ?? puff.life);
   const own = Math.max(0, 1 - puff.age / span);
   if (!puff.out) return own;
   return Math.min(own, Math.max(0, (puff.life - puff.age) / PUFF_OUT_S));
@@ -78,7 +79,7 @@ export function waterAlpha(puff: Puff): number {
  * @returns 0..1
  */
 export function puffGrowth(puff: Puff): number {
-  return Math.min(1, puff.age / (puff.span ?? puff.life));
+  return Math.min(1, puff.age / Math.max(1e-3, puff.span ?? puff.life));
 }
 
 /**
