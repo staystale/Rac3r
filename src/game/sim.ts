@@ -258,7 +258,7 @@ export function openGuideOnLanding() {
 }
 
 /** Hitches the player's trailer, or lines it up after a reset (physics/trailer.ts). */
-function hitchPlayerTrailer() {
+export function hitchPlayerTrailer() {
   hitchTrailer(game.car as Tractor);
 }
 

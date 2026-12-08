@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'rollstart2',
+    added: '2026-12-08',
+    name: 'Rolling starts: already rolling when you arrive, trailers stay on, 3-2-1 at once',
+    where: 'Add &rollstart2=1 to the link. Stock Car (or any oval) with the Scanyah and a '
+      + 'trailer, and the highway race the same way (&cargo=1&cargomore=1 for the load choices)',
+    try: 'After the loading screen the field is already rolling at the pace, in formation, and '
+      + 'the camera lands on you moving; the 3-2-1 starts a moment after it lands and GO '
+      + 'comes on the line as before. Look at the trailer: it follows the cab without a snatch, '
+      + 'and on the highway it stays on at the start.',
+    wrong: 'A trailer that comes off or snatches at the start, a jerk as the screen lifts, a long '
+      + 'wait before the 3-2-1, the field standing still when the loading screen goes, a '
+      + 'car that is out of its place in the formation at GO. (A tall load rolling in the '
+      + 'last oval bend is known - not new.)',
+  },
+  {
     id: 'seasongrass',
     added: '2026-12-08',
     name: 'Grass shade by season, fixed: no black floor, only the grass changes',

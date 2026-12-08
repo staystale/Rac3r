@@ -9,6 +9,8 @@
 // each step, not driven, the green's time is known from the start (the marker reaching the line),
 // and at it all are let go on the same physics step.
 import { placeInFormation } from '../ai/formation.ts';
+import { FIX } from '../core/fixes.ts';
+import { lineUpTrailer, type Tractor } from '../physics/trailer.ts';
 import { roadPoseInto } from '../highway.ts';
 import { HW_LINE_M, HW_ROLL_PACE, hwPoleS, hwSlot } from '../highwayrace.ts';
 import { LEVEL } from '../world/state.ts';
@@ -106,6 +108,15 @@ export function placeField(dt: number) {
   const mark = markerAt(start, time);
   placeSlot(game.car, shared.gridSlot || 0, mark.s, mark.speed);
   for (const entry of game.ai) placeSlot(entry.car, entry.car._slot || 0, mark.s, mark.speed);
+  // ?rollstart2: the first placement carries every rig's trailer with its cab, lined up behind
+  // it at the cab's speed (a flying start's cab at pace beside a trailer at rest tore the pin:
+  // MEASURED)
+  if (FIX.rollstart2 && start.t === 0) {
+    for (const car of [game.car, ...game.ai.map((entry) => entry.car)]) {
+      const trailer = (car as Tractor).trailer;
+      if (trailer) lineUpTrailer(car, trailer);
+    }
+  }
 }
 
 /**

@@ -90,6 +90,10 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?rollstart2 (owner 12-08): a rolling start's formation run ahead under the loading cover, the
+  // trailer carried with its cab, the sim running through the fly-in, the reds as it lands
+  // (game/rollpreroll.ts)
+  rollstart2: atLoad('rollstart2'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
