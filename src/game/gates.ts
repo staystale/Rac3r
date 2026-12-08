@@ -4,6 +4,7 @@
 // finish was missed too. Each miss is a time penalty on the stage (game.stage.pen, the same sum a
 // track cut adds), told on the notice card as a cut is. Only your car is judged: the AI follow the
 // route's line, which runs through the middle of every gate. Read the gates, never changes them.
+import { sfx } from '../audiosfx.ts';
 import { LEVEL } from '../world/state.ts';
 import { game } from './state.ts';
 
@@ -90,6 +91,7 @@ export function stepGates(): void {
       if (!segmentsCross({ x: BOOK.prevX, y: BOOK.prevY }, car, gateFrom, gateTo)) continue;
       charge(idx - BOOK.next);
       BOOK.next = idx + 1;
+      sfx('checkpoint');   // (owner 12-07: the checkpoint beep is for real checkpoints only)
       break;
     }
   }

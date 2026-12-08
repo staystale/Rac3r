@@ -179,6 +179,9 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'freeari-f355': null,
   'doge-challenga383': null,
   'bmv-eks5d': null,
+  'naffcar-chevvy': crests([0.04, 0.18], [0.32, 0.54], [0.69, 0.95]),
+  'naffcar-fjord': crests([0.04, 0.18], [0.32, 0.54], [0.69, 0.95]),
+  'naffcar-toyoter': crests([0.04, 0.18], [0.32, 0.54], [0.69, 0.95]),
   'honder-ess2000': null, 'smurt-roadstar': null,
 };
 

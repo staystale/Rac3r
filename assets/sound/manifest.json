@@ -698,6 +698,37 @@
   "axle": "rec-rim-axle.wav"
  },
  "roadfx": {
+  "variants": {
+   "gravel": [
+    "roadfx/gravel-var-1.wav",
+    "roadfx/gravel-var-3.wav",
+    "roadfx/grass-var-2.wav"
+   ],
+   "dirt": [
+    "roadfx/dirt-var-2.wav"
+   ],
+   "grass": [
+    "roadfx/grass-var-2.wav"
+   ],
+   "snow": [
+    "roadfx/snow-var-2.wav",
+    "roadfx/snow-var-3.wav"
+   ],
+   "sand": [
+    "roadfx/sand-var-2.wav"
+   ],
+   "mud": [
+    "roadfx/mud-foley-1.wav",
+    "roadfx/mud-foley-2.wav",
+    "roadfx/mud-foley-3.wav",
+    "roadfx/mud-foley-4.wav",
+    "roadfx/mud-foley-5.wav"
+   ],
+   "stone": {
+    "ping": "roadfx/stone-ping.wav",
+    "thud": "roadfx/stone-thud.wav"
+   }
+  },
   "squeal": {
    "lateral": "roadfx/skid-1-loop.wav",
    "brake": "roadfx/skid-3-loop.wav",
@@ -750,7 +781,14 @@
   "smash-1": "crashlayers/smash-1.wav",
   "smash-3": "crashlayers/smash-3.wav",
   "glass-2": "crashlayers/glass-2.wav",
-  "roll-1": "crashlayers/roll-1.wav"
+  "roll-1": "crashlayers/roll-1.wav",
+  "rock-heavy": "crashlayers/rock-heavy.wav",
+  "rock-light": "crashlayers/rock-light.wav",
+  "bush-1": "crashlayers/bush-1.wav",
+  "bush-2": "crashlayers/bush-2.wav",
+  "bush-4": "crashlayers/bush-4.wav",
+  "leaves": "crashlayers/leaves.wav",
+  "plywood": "crashlayers/plywood.wav"
  },
  "sfx": {
   "abs-toggle": "sfx/abs-toggle.wav",
@@ -763,6 +801,12 @@
   "cheer-5": "sfx/cheer-5.wav",
   "cow-1": "sfx/cow-1.wav",
   "cow-5": "sfx/cow-5.wav",
+  "finish-1st": "sfx/finish-1st.wav",
+  "finish-2nd": "sfx/finish-2nd.wav",
+  "finish-3rd": "sfx/finish-3rd.wav",
+  "finish-last": "sfx/finish-last.wav",
+  "finish-low": "sfx/finish-low.wav",
+  "finish-mid": "sfx/finish-mid.wav",
   "flag": "sfx/flag.wav",
   "fuel": "sfx/fuel.wav",
   "hb1-pull": "sfx/hb1-pull.wav",

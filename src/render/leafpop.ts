@@ -6,6 +6,7 @@
 // lit and base: the tufts' colours). A leaf flies up and out, drawn OVER the
 // cars while it is above roof height, then flutters down UNDER them, lies a moment and fades.
 // Render only: the sim never reads a leaf; their randomness is the render's own.
+import { noteLayer } from '../crashqueue.ts';
 import { LEVEL } from '../world/state.ts';
 import { groundSurfaceAt } from '../world/wear.ts';
 import { BUSH_LOOKS } from './ground/bushes.ts';
@@ -85,6 +86,9 @@ function bodyInBush(car: LeafCar): { x: number; y: number } | null {
   return null;
 }
 
+// the size a bush hit sounds at, per m/s of the car's speed (the layers: 1.5 silent, 14 full)
+const BUSH_SIZE_PER_MS = 0.4;
+
 /**
  * Notes the cars' bodies ploughing into bushes this frame: a pop on contact and every POP_EVERY m
  * on (render.ts, each frame, for the player and the AI).
@@ -103,6 +107,9 @@ export function noteBodies(cars: LeafCar[]): void {
     if (track.inBush && track.dist < POP_EVERY) continue;
     if (pops.length < POPS_MAX) pops.push({ ...spot, vx: car.vx, vy: car.vy, speed,
       first: !track.inBush });
+    // (its sound: one of the bush impacts, by the speed it is ploughed at)
+    const size = speed * BUSH_SIZE_PER_MS;
+    noteLayer({ at: spot, material: 'bush', size, striker: car });
     track.inBush = true; track.dist = 0;
   }
 }

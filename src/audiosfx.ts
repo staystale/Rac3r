@@ -13,6 +13,7 @@
 // The MENU family (tap, back, toggle, confirm, reset) plays from menu/widgets.ts addButton by the
 // button's label (menuSoundOf), as the press flashes; sliders have no sound.
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { DECODE_PRIORITY } from './audiodecode.ts';
 import type { SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { gainAt, loudnessFor } from './audiodistance.ts';
@@ -91,18 +92,25 @@ export const SFX_DEFS: Record<string, SfxDef> = {
     group: 'world' },
   'money': { files: ['money'], mode: 'one', gainDb: -6.4, group: 'menu' },
   // THE MENU FAMILY (menu/widgets.ts addButton): one sound per kind of button
+  // (the gritty family, owner 12-07: five new files matched to the old loudness - the gain is the
+  // old file's effective level minus the new file's RMS; confirm is 2 dB over the tap)
   'menu-tap': { files: ['menu-tap'], mode: 'one', gainDb: -7.2 + MENU_UI_BOOST_DB, group: 'menu' },
-  'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -8.1 + MENU_UI_BOOST_DB,
+  'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -7.6 + MENU_UI_BOOST_DB,
     group: 'menu' },
-  // (toggle and reset swapped by the owner after hearing them: each file keeps its measured gain)
-  'menu-toggle': { files: ['menu-reset'], mode: 'one', gainDb: -10.8 + MENU_UI_BOOST_DB,
+  'menu-toggle': { files: ['menu-toggle'], mode: 'one', gainDb: -8.1 + MENU_UI_BOOST_DB,
     group: 'menu' },
-  // (confirm: LAUNCH, RESUME, START...; +3 dB over its measured -7.5, as its lower pitch read
-  // quieter than the high taps)
-  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -4.5 + MENU_UI_BOOST_DB,
+  'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -7.2 + MENU_UI_BOOST_DB,
     group: 'menu' },
-  'menu-reset': { files: ['menu-toggle'], mode: 'one', gainDb: -9.4 + MENU_UI_BOOST_DB,
+  'menu-reset': { files: ['menu-reset'], mode: 'one', gainDb: -8.7 + MENU_UI_BOOST_DB,
     group: 'menu' },
+  // THE FINISH JINGLES (owner picks 12-07), one by the player's place, played once as the results
+  // show: all baked to -18 dB RMS, -4 dB here (about the menu confirm's level), in the MENU group
+  'finish-1st': { files: ['finish-1st'], mode: 'one', gainDb: -4, group: 'menu' },
+  'finish-2nd': { files: ['finish-2nd'], mode: 'one', gainDb: -4, group: 'menu' },
+  'finish-3rd': { files: ['finish-3rd'], mode: 'one', gainDb: -4, group: 'menu' },
+  'finish-mid': { files: ['finish-mid'], mode: 'one', gainDb: -4, group: 'menu' },
+  'finish-low': { files: ['finish-low'], mode: 'one', gainDb: -4, group: 'menu' },
+  'finish-last': { files: ['finish-last'], mode: 'one', gainDb: -4, group: 'menu' },
   'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: -1.1, trimDb: [-0.2,
     0.4, -0.2], group: 'world',
     reachM: 150 },
@@ -204,7 +212,8 @@ export async function loadSfxBank(ctx: BaseAudioContext, bank: SfxBank = new Map
     .sort(([one], [two]) => Number(two.startsWith('menu-')) - Number(one.startsWith('menu-')));
   await Promise.all(files.map(async ([name, rel]) => {
     try {
-      bank.set(name, await grabSound(ctx, SOUND_BASE, rel));
+      const priority = name.startsWith('menu-') ? DECODE_PRIORITY.menu : DECODE_PRIORITY.rest;
+      bank.set(name, await grabSound(ctx, SOUND_BASE, rel, priority));
     } catch { /* this one stays silent */ }
   }));
   return bank;

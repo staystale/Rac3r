@@ -4,7 +4,7 @@ import { bellyDepth } from "./belly.ts";
 import type { SurfaceId } from "./surfaces.ts";
 import { SURFACES, VERGE_W, TRAP_STEPS, SURFACE_TRAP } from "./surfaces.ts";
 import {
-  dampSurface, puddleSurface, oilSurface, cellDamp, dryCellLine, surfaceById,
+  dampSurface, puddleSurface, liquidSurface, isLiquidCover, cellDamp, dryCellLine, surfaceById,
 } from "./wet.ts";
 import { passOilCell } from "./oil.ts";
 import { dragWater } from "./waterdrag.ts";
@@ -254,7 +254,7 @@ export { COVER_SQ, coverAt, coverCut } from "./coverlookup.ts";
 export function surfaceOf(base: string, cover: string | null, standing = true, damp = 0): Surface {
   // glass specks change no grip (debris.ts)
   if (!cover || cover === 'glass') return dampSurface(surfaceById(base), damp);
-  if (cover === 'oil') return oilSurface(surfaceById(base));
+  if (isLiquidCover(cover)) return liquidSurface(surfaceById(base), cover!);
   if (cover !== 'wet') return dampSurface(SURFACES[cover as SurfaceId], damp);
   return standing ? puddleSurface(surfaceById(base)) : dampSurface(surfaceById(base), 1);
 }
@@ -346,7 +346,7 @@ export function passCell(cell: WearCell, tyreTemp = 18): void {
   if (cell.cover === 'snow') {
     passWinterSnow(cell, wet, SNOW_TO_ICE);
   } else if (cell.cover === 'wet') { if (!dragWater(cell)) passWetCell(cell, tyreTemp); }
-  else if (cell.cover === 'oil') passOilCell(cell);
+  else if (isLiquidCover(cell.cover)) passOilCell(cell);
   else if (cell.cover === 'glass') passGlassCell(cell);
   else if (packedSnowWears(cell.cover || cell.base)) passPackedSnowCell(cell, wet);
   else if (cell.cover === 'ice') {

@@ -3,13 +3,12 @@
 // a monster truck"; the cargo lorries wait for the cargo system, docs/specs/cargo.md). The roster
 // has the Transit Custom, MWB, SWB and LWB and the Sprinter, so the vans here are the other UK
 // best sellers: the Volkswagen Transporter T5, the Citroen Berlingo, the Vauxhall Vivaro and the
-// Ford Transit Connect; the monster truck is its own vehicle in Offroad / Monster truck. Each
-// behind its own switch (core/fixes.ts) until the owner passes it; the vans in the UK traffic at
+// Ford Transit Connect; the monster truck is its own vehicle in Offroad / Monster truck. 
+// All passed 12-07 (their switches are deleted); the vans in the UK traffic at
 // their share of the vans (VAN_SHARE), the monster truck in none. The figures are published ones
 // where a page gave them (each row's comment names it); every number marked EST is a guess and
 // says why. The names are PROPOSED 12-08 (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a van's share of the traffic per licensed vehicle: the Sprintah's 0.14 for ~267,000 licensed
@@ -37,7 +36,7 @@ const TRANSPORTA: RosterRow = {
   gears: [3.78, 2.12, 1.36, 0.97, 0.76], finalDrive: 3.7, dragC: dragOf(0.36, 3.2),
   susF: 1.3, susZ: 0.4,
   // the white van, black bumpers and trim, a silver badge
-  paint: '#f0f0ea', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
+  paint: '#a9b4c0', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
 };
 
 // Citroen Berlingo first generation 1.6 HDi 90 (1996-2008, five-speed manual, FWD;
@@ -84,7 +83,7 @@ const VIVARRO: RosterRow = {
   gears: [3.73, 2.19, 1.4, 1.0, 0.8, 0.67], finalDrive: 3.94, dragC: dragOf(0.37, 3.3),
   susF: 1.3, susZ: 0.4,
   // the white van, black bumpers, the red badge's strip
-  paint: '#f0f0ea', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
+  paint: '#2a3f6a', trim: '#2a2d34', glass: '#2a2f38', rim: '#5a5f69',
 };
 
 // Ford Transit Connect Mk1 1.8 TDCi 90 (2002-13, five-speed manual, FWD; en.wikipedia.org/wiki/
@@ -107,7 +106,7 @@ const CONNECTT: RosterRow = {
   gears: [3.58, 1.93, 1.28, 0.95, 0.76], finalDrive: 3.74, dragC: dragOf(0.36, 2.6),
   susF: 1.4, susZ: 0.38,
   // the white van, grey bumpers, the blue oval
-  paint: '#f0f0ea', trim: '#5a5f69', glass: '#2a2f38', rim: '#5a5f69',
+  paint: '#d6dade', trim: '#5a5f69', glass: '#2a2f38', rim: '#5a5f69',
 };
 
 // Monster truck, a Grave Digger-class Monster Jam truck (en.wikipedia.org/wiki/Monster_truck):
@@ -140,25 +139,24 @@ const MONSTA: RosterRow = {
 };
 
 /** One batch-8 van: its row, its switch and its UK licensed count. */
-interface Batch8Van { row: RosterRow; isOn: boolean; licensed: number }
+interface Batch8Van { row: RosterRow; licensed: number }
 
 // the licensed counts (GB; no model-level DfT VEH0120 was available offline, so ALL are EST by the
 // models' sales: the T5 and T6 together ~250,000, the Vivaro A ~160,000, the Berlingo ~100,000, the
 // Transit Connect ~110,000)
 const VANS: Batch8Van[] = [
-  { row: TRANSPORTA, isOn: FIX.transporta, licensed: 250000 },
-  { row: BERLINGOH, isOn: FIX.berlingoh, licensed: 100000 },
-  { row: VIVARRO, isOn: FIX.vivarro, licensed: 160000 },
-  { row: CONNECTT, isOn: FIX.connectt, licensed: 110000 },
+  { row: TRANSPORTA, licensed: 250000 },
+  { row: BERLINGOH, licensed: 100000 },
+  { row: VIVARRO, licensed: 160000 },
+  { row: CONNECTT, licensed: 110000 },
 ];
 
-/** Car batch 8 part A's rows that are switched on (newcars.ts NEW_CARS takes them). */
+/** Car batch 8 part A's rows (newcars.ts NEW_CARS takes them). */
 export const BATCH8_CARS: RosterRow[] = [
-  ...VANS.filter((van) => van.isOn).map((van) => van.row), ...(FIX.monsta ? [MONSTA] : [])];
+  ...VANS.map((van) => van.row), MONSTA];
 
 /** Batch 8's traffic weights (ai/trafficCtx.ts VEH), each off the vans' pool. */
 export const BATCH8_TRAFFIC: { carId: string; weight: number }[] = VANS
-  .filter((van) => van.isOn)
   .map((van) => ({ carId: van.row.id, weight: van.licensed * VAN_SHARE }));
 
 /** The weight batch 8 takes off the vans' pool (the Transits keep their parts of the rest). */

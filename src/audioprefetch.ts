@@ -10,6 +10,7 @@ import type { SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE, engineLevelOf } from './audionew.ts';
 import { roadFilesInOrder } from './audioroad.ts';
 import { sfxFilesOf } from './audiosfx.ts';
+import { DECODE_PRIORITY } from './audiodecode.ts';
 import { familyOfCar, variantFor } from './enginefamily.ts';
 
 // at most this many other engine banks (each about 0.54 MB): the commonest in the field first; the
@@ -52,8 +53,10 @@ function fieldBanks(cars: SoundCar[], skip: string): [string, string][] {
 }
 
 /**
- * Starts fetching the menu race's sounds, in order: the manifest, the demo car's engine, the road
- * (the rain first), then the field's engines. Nothing is decoded here (there is no context yet).
+ * Starts fetching and parsing the menu race's sounds, in order: the manifest, the menu clicks, the
+ * demo car's engine, the road (the rain first), then the field's engines and the other effects.
+ * Each file is parsed into samples in slices as it comes in (audiodecode.ts: no context needed);
+ * the first tap only copies them into buffers.
  * @param player the camera car of the menu race
  * @param field the other cars of the race
  * @returns when the last file is in (never rejects)
@@ -63,13 +66,15 @@ export async function prefetchMenuSounds(player: SoundCar, field: SoundCar[]): P
     const man = await fetchManifest(SOUND_BASE, true);
     // the menu family's clicks come first: the very first taps are heard
     const sfx = Object.entries(await sfxFilesOf()).filter(([name]) => name.startsWith('menu-'));
-    await prefetchSound(SOUND_BASE, sfx.map(([, rel]) => rel));
+    await prefetchSound(SOUND_BASE, sfx.map(([, rel]) => rel), DECODE_PRIORITY.menu);
     const family = familyOfCar(player.spec.id, player.spec.cyl);
     const variant = variantFor(family, engineLevelOf(player));
-    await prefetchSound(SOUND_BASE, bankFiles(man, family, variant));
-    await prefetchSound(SOUND_BASE, roadFilesInOrder(man));
+    await prefetchSound(SOUND_BASE, bankFiles(man, family, variant), DECODE_PRIORITY.player);
+    await prefetchSound(SOUND_BASE, roadFilesInOrder(man), DECODE_PRIORITY.road);
     for (const [fam, vari] of fieldBanks(field, family + ' ' + variant)) {
       await prefetchSound(SOUND_BASE, bankFiles(man, fam, vari));
     }
+    const others = Object.entries(await sfxFilesOf()).filter(([name]) => !name.startsWith('menu-'));
+    await prefetchSound(SOUND_BASE, others.map(([, rel]) => rel));
   } catch { /* the sounds load at the first tap, as before */ }
 }

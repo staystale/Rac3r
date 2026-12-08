@@ -6,13 +6,12 @@
 // Diabolo VT and the Freeari F355 (the supercars), the Doge Challenga R/T 383 (the muscle car) and
 // the BMV Eks5 3.0d. Not repeated: the roster has the Volvoh 240 / 740 / 850 / V70 estates, the
 // Pugoat 406 Estate, the Octayevia and Loggan estates, the Caterpillar Seven, the Aerial Atomm, the
-// Fjord Mustung, the Doge Chargah, the Strange Rover and the Showgun. Each behind its own switch
-// (core/fixes.ts) until the owner passes it; the estates and the X5 in the UK traffic at their
-// share (SHARE_PER_CAR), the rest in none. The figures are published ones where a page gave them
-// (each row's comment names it); every number marked EST is a guess and says why. The names are
-// PROPOSED 12-08 (NOTES.md register).
+// Fjord Mustung, the Doge Chargah, the Strange Rover and the Showgun. All passed 12-07 (their
+// switches are deleted); the estates and the X5 in the UK traffic at their share (SHARE_PER_CAR),
+// the rest in none. The figures are published ones where a page gave them (each row's comment
+// names it); every number marked EST is a guess and says why. The names are PROPOSED 12-08
+// (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
@@ -63,7 +62,7 @@ const PASSATT: RosterRow = {
   gears: [3.78, 2.12, 1.36, 0.97, 0.76], finalDrive: 3.74,
   dragC: dragOf(0.3, 2.1),
   susF: 1.4, susZ: 0.36,
-  paint: '#7a7f87', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+  paint: '#c7b98f', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 // Ford Mondeo Estate 2.0 (the 2007-10 car, five-speed manual, FWD;
 // auto-data.net/en/ford-mondeo-iii- wagon-2.0-i-16v-145hp-7669): the 2.0 Duratec four across the
@@ -264,30 +263,30 @@ const EKS5: RosterRow = {
 };
 
 /** One batch-11 car: its row, its switch, its UK licensed count, the generic car it comes off. */
-interface Batch11Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
+interface Batch11Car { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts (GB; no model-level DfT VEH0120 was available offline, so ALL are EST by
 // each model's UK sales and age): 306 Break ~6,000, Passat B5.5 estate ~15,000, Mondeo Mk4 estate
 // ~60,000, RS4 B5 ~300, X5 E53 ~30,000; the supercars, lightweights and the Challenger none.
 const CARS: Batch11Car[] = [
-  { row: BREAK306, isOn: FIX.break306, licensed: 6000, from: 'estate-4x4' },
-  { row: PASSATT, isOn: FIX.passatt, licensed: 15000, from: 'estate-4x4' },
-  { row: MONDAYOEST, isOn: FIX.mondayoest, licensed: 60000, from: 'estate-4x4' },
-  { row: RS4, isOn: FIX.rs4, licensed: 300, from: 'estate-4x4' },
-  { row: ELEVEN, isOn: FIX.eleven, licensed: 0, from: 'none' },
-  { row: MONNO, isOn: FIX.monno, licensed: 0, from: 'none' },
-  { row: DIABOLO, isOn: FIX.diabolo, licensed: 0, from: 'none' },
-  { row: F355, isOn: FIX.f355, licensed: 0, from: 'none' },
-  { row: CHALLENGA, isOn: FIX.challenga, licensed: 0, from: 'none' },
-  { row: EKS5, isOn: FIX.eks5, licensed: 30000, from: 'estate-4x4' },
+  { row: BREAK306, licensed: 6000, from: 'estate-4x4' },
+  { row: PASSATT, licensed: 15000, from: 'estate-4x4' },
+  { row: MONDAYOEST, licensed: 60000, from: 'estate-4x4' },
+  { row: RS4, licensed: 300, from: 'estate-4x4' },
+  { row: ELEVEN, licensed: 0, from: 'none' },
+  { row: MONNO, licensed: 0, from: 'none' },
+  { row: DIABOLO, licensed: 0, from: 'none' },
+  { row: F355, licensed: 0, from: 'none' },
+  { row: CHALLENGA, licensed: 0, from: 'none' },
+  { row: EKS5, licensed: 30000, from: 'estate-4x4' },
 ];
 
-/** Car batch 11's rows that are switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH11_CARS: RosterRow[] = CARS.filter((car) => car.isOn).map((car) => car.row);
+/** Car batch 11's rows (newcars.ts NEW_CARS takes them). */
+export const BATCH11_CARS: RosterRow[] = CARS.map((car) => car.row);
 
 /** Batch 11's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH11_TRAFFIC: { carId: string; weight: number; from: string }[] = CARS
-  .filter((car) => car.isOn && car.licensed > 0)
+  .filter((car) => car.licensed > 0)
   .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**

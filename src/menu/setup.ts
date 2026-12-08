@@ -10,7 +10,7 @@ import { showGarage } from './garage.ts';
 import { hideMenu } from '../menu.ts';
 import { buildLevel } from '../world/load.ts';
 import { SEASON_NAMES, seasonForecast } from '../world/weather.ts';
-import { CLOCK, clockLine } from '../world/clock.ts';
+import { CLOCK, climateOf, clockLine } from '../world/clock.ts';
 import type { Menu } from '../menu.ts';
 import type { Level } from '../world/types.ts';
 import type { SetupState, SetupUi } from './menutypes.ts';
@@ -329,7 +329,7 @@ function addWeatherRows(menu: Menu, panel: HTMLElement, state: SetupState, level
   const paint = () => {
     buttons.forEach((button, i) => button.classList.toggle('on',
       WEATHER_MODES[i][0] === weather.mode));
-    forecast.textContent = seasonForecast(weather.season, !!level.snowy)
+    forecast.textContent = seasonForecast(weather.season, !!level.snowy, climateOf(level))
       + (weather.mode === 'season' ? ' · CAN CHANGE IN THE RACE' : '');
   };
   const buttons = WEATHER_MODES.map(([mode, label]) => addButton(menu, row, label, () => {

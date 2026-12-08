@@ -52,7 +52,12 @@
 // kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
 // crowdwind, tyreliquid, aiengines,
 // crashlayers, sounddist, siren, armsgone, rimdrag, snowedge,
-// treeshadow passed 12-06; moresounds passed 12-07.)
+// treeshadow passed 12-06; moresounds, limiter and aisqueal passed 12-07; the car batches'
+// switches - batch 8
+// (transporta, berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30,
+// alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
+// aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
+// rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07; barelimbs passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
@@ -93,11 +98,23 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
+  // ?localseason (owner 12-07): the season (and the sun's day length) follows where the level is: a
+  // CLIMATE per level (world/clock.ts climateOf), the local season from the UK game clock; trees,
+  // weather odds, temperatures and sun times read it. Off: the one global UK season as before.
+  localseason: atLoad('localseason'),
+  // ?seasongrass (owner 12-07, to judge): the grass ground's shade shifts a little with the local
+  // season (UK winter paler, a dry season browner, a wet one greener; desert unchanged)
+  seasongrass: atLoad('seasongrass'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
   // 1.2 m becomes a loose stone (world/looserocks.ts)
   looserocks: atLoad('looserocks'),
+  // ?watersplash (owner 12-07): ripples, spray and a bow wave from wheels in standing liquid
+  // (render/watersplash.ts)
+  watersplash: atLoad('watersplash'),
+  // ?safariford: Safari's two splashes as a shallow stream band across the road, not round pools
+  safariford: atLoad('safariford'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
@@ -105,6 +122,9 @@ export const FIX = {
   // ?sardinia (TODO 3c item 2): Sardinia, the Rally Italia Sardegna rough gravel stage
   // (world/levels/sardinia.ts, docs/specs/wrc-sardinia.md)
   sardinia: atLoad('sardinia'),
+  // ?safari (TODO 3c item 2): Safari, the Kenya red-earth stage (world/levels/safari.ts,
+  // docs/specs/wrc-safari.md)
+  safari: atLoad('safari'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
@@ -121,21 +141,17 @@ export const FIX = {
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),
-  // CAR BATCH 9 (owner 12-07: the road base cars of the touring, rally, RX and Group B cars;
-  // newcars10.ts, render/newcarlooks10.ts), each its own switch
-  kwattro: atLoad('kwattro'),
-  metro: atLoad('metro'),
-  rs200: atLoad('rs200'),
-  em3e30: atLoad('em3e30'),
-  alfa155: atLoad('alfa155'),
-  accord: atLoad('accord'),
-  primerah: atLoad('primerah'),
-  vectrah: atLoad('vectrah'),
-  lagoona: atLoad('lagoona'),
-  xsarah: atLoad('xsarah'),
   // the two Stadium Super Trucks (docs/specs/sst.md; src/newcars11.ts), apart from ?sst, the tracks
   sst1: atLoad('sst1'),
   sst2: atLoad('sst2'),
+  // lorry CARGO (docs/specs/cargo.md, owner 12-07; phase A, your own rig): the trailers as data
+  // (a flatbed with pipes, pallets or a container, a box, a fuel and a milk tanker) in the garage's
+  // TRAILER row, their loads' mass and height, their pictures; and, apart, the tankers' spills
+  cargo: atLoad('cargo'),
+  cargospill: atLoad('cargospill'),
+  // more of them (needs ?cargo): the timber trailer with logs, a military flatbed with a tarpaulin,
+  // and a car transporter, loaded and empty
+  cargomore: atLoad('cargomore'),
   // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
   transporta: atLoad('transporta'),
   berlingoh: atLoad('berlingoh'),
@@ -166,4 +182,8 @@ export const FIX = {
   f355: atLoad('f355'),
   challenga: atLoad('challenga'),
   eks5: atLoad('eks5'),
+  // the three Next Gen Cup cars (newcars15.ts, render/newcarlooks15.ts)
+  nextgen1: atLoad('nextgen1'),
+  nextgen2: atLoad('nextgen2'),
+  nextgen3: atLoad('nextgen3'),
 };

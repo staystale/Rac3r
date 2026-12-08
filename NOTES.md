@@ -50,6 +50,9 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 - Bring mockups before building new UI or a new look (the car mockup: `tools/scratch/carmock.html`).
 - Sounds: ask the owner about each sound before building it, then a test to approve (10-24).
 - FAIR STONES, TAPE, HAIRPIN CLIMB AND FAR GROUND ARE THE DEFAULT (owner 12-07: "probably a good idea, not normally an issue, only on stages that use tape ... rally stages, rallycross, hill stages, maybe super trucks"): the ?stoneclear switch is deleted; the rules apply wherever the code runs (levels with tape or loose stones: the generated rally stages, the rallycross levels, Spikes Peak, Shelsley's far ground, the WRC stages). worldhash changed exactly: sweaty-lamb, killder, the eight set stages and the generator's, spikes-peak, pembreezyrx; no circuit or the highway. Ouninpohja: the 4 km cut and the name "Ouninpoohja" APPROVED (owner 12-07); Turini: the owner tests it more before the cut and name are decided.
+- Bare trees (passed 12-08): leafy trees go bare in WINTER only (render/trees.ts isBare); firs and scrub keep leaves, so a winter stage shows bare and green trees together on purpose. The bare tree is a trunk with forking limbs.
+- Water splash (?watersplash, 12-08): render/watersplash.ts adds ripple rings, sideways droplets and a bow wave for wheels in standing liquid (a puddle or oil, per wheel, speed-scaled; slow = bow only), into the same puff pool; the ground's own spray is not touched (a liquid wheel's wet spray is replaced). Colour: puddleWater by the ground under it, oil dark; ice under = no splash.
+- Safari (?safari, 12-08; docs/specs/wrc-safari.md): the fourth WRC stage, the Kedong track near Naivasha traced like Sardinia with SRTM heights (Kenya is outside EU-DEM: tools/safaritrace.mjs), 7.5 m red earth, acacias, termite mounds, two scenery-water splashes across the road (Level.covers water:true), dressed by wrcdress.ts, no painted lines.
 - THE LITTLE ROCKS MOVE (12-07, ?looserocks; world/looserocks.ts, tools/rockcheck.mjs): every static 'rock' prop up to SMALL_ROCK_S = 1.2 m across becomes a loose stone of the cones system (kind by stoneKindOf: stone under 0.5 m, stonemid under 0.9, stonebig above - Spikes Peak's rule) in one finishLevel pass, its solid box removed; bigger rocks stay solid. Audit (rule off): static small rocks 1,207 on 80 levels - Ouninpohja 580, Sardinia 599 (+208 big), Dakar 8-18 each (+ ~280 big); the generated rally stages' rocks are all over 2 m (211 on Col de Fromage ...), Turini's cut rocks are big. With the switch on: 0 small static rocks on every level.
 - WRC STAGES AS THE GENERATED STAGES ARE (12-07, owner: "painted lines on the gravel is not what we do"): gravel and dirt stages set sub.noLines (stagegen.ts: painted edge lines only on the tarmac theme), no centre dashes (laneDash is the highway's); the dressing is stagegen's own (world/levels/wrcdress.ts: chevrons, flags and cones at corners, start and finish gantries with flags and tyre stacks, FINISH and STOP boards, sponsor boards, marshals, service park); Level.bushes as the theme; no ghostDir (the hill climbs' up/down).
 - THE GROUND FIELD (12-07, owner: the Dakar ground "too harsh in the transitions and too specific"): Level.groundField (world/groundfield.ts, render/ground/fieldpaint.ts) - the base ground's material by seeded multi-octave value noise cut into bands per layer, dithered at the edges (a cell takes the next band's material by chance near an edge), anchors that pull a material round a place; evaluated on the 0.5 m grid at each cell's centre so wear.ts groundSurfaceAt (grip) and the painter (chunks of 32 m, run-length rect Path2D per material, cached) agree. Only Dakar uses it (src/dakarfield.ts, owner 12-07: mostly sand and gravel, hardpan = the base dirt a few %, mud bits ~5 %, salt pans ~2 %; anchors pull sand round dunes, hills, bowls and wadis by a noise-wobbled reach, never a circle; edges dithered 0.07 noise units wide; painted as snapped-pixel pattern runs per 32 m chunk, rows culled to the view). Dakar also: Level.resetToTrail (RESET puts you on your own breadcrumb trail ~2 s back, never the hidden route; tools/resetcheck.mjs), loose junk and movable stones by seed (src/dakarjunk.ts), large dunes, many potholes, the map's you is a red X; its hard patches and zones are gone (the oasis' grass patch stays). There was no ground-material noise system before: coverfield.ts is weather covers only, blend.ts squares at change points only. The flyover picture (render/flypicture.ts) does not draw it.
@@ -126,24 +129,26 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
   (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
   Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
-  BATCH 11 (12-08), PROPOSED, owner to approve: Peugeot 306 Break = Pugoat 306 Break, VW Passat =
+  THE NEXT GEN CUP CARS (12-08), PROPOSED, owner to approve: NASCAR = Naffcar (the Naffcar Chevvy Camarro ZL1,
+  the Naffcar Fjord Mustung Dark Hoarse, the Naffcar Toyoter Camree XSE).
+  BATCH 11 (12-08, owner-approved 12-07 "pass it for now"): Peugeot 306 Break = Pugoat 306 Break, VW Passat =
   Folksvagon Passatt (the Passatt Variant), Ford Mondeo = Mondayo (the Mondayo Estate), Audi RS4 =
   Ordi Arr-Ess4 (the Arr-Ess4 Avant), Lotus 2-Eleven = Lotuss Too-Eleven, BAC Mono = Bak Monno,
   Lamborghini Diablo = Lamburghini Diabolo, Ferrari F355 = Freeari F355, Dodge Challenger = Doge
   Challenga, BMW X5 = BMV Eks5.
-  BATCH 10 (12-08), PROPOSED, owner to approve: VW Beetle = Folksvagon Beetel (the Folksvagon Beetel
+  BATCH 10 (12-08, owner-approved "pass it for now"): VW Beetle = Folksvagon Beetel (the Folksvagon Beetel
   1200), Fiat Uno = Fyat Uno (the Fyat Uno 1.1), Renault Clio = Cleo (the Renolt Cleo 1.2 RN), Fiat
   Panda = Pandah (the Fyat Pandah 4x4), Toyota Aygo = Aygoh (the Toyoter Aygoh 1.0), Nissan Micra =
   Mikra (the Nissun Mikra 1.3), Ford Fiesta = Fiestah (the Fjord Fiestah 1.25 Zetec), Ford Focus =
   Fokuss (the Fjord Fokuss 1.6 Zetec), Honda CRX = CRX (the Honder CRX 1.6 VTi), Nissan Pulsar =
   Pulsah (the Nissun Pulsah GTi-Arr).
-  BATCH 8 PART A (12-08), PROPOSED, owner to approve: VW Transporter = Volkswagon Transporta (the
+  BATCH 8 PART A (12-08, owner-approved "pass it for now"): VW Transporter = Volkswagon Transporta (the
   Volkswagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
   Vauxhall Vivaro = Vivarro (the Vaxhaul Vivarro 2.0 CDTi), Transit Connect = Connectt (the Fjord
   Transfit Connectt 1.8 TDCi), Grave Digger = Gravedigga (the Gravedigga Monsta Truck).
   STADIUM SUPER TRUCKS (12-07), PROPOSED, owner to approve: Stadium Super Truck = Stadyum Supa Truck
   (the Stadyum Supa Truck SST-1, the series spec; the SST-2 Lite, the lighter build).
-  BATCH 9 (12-07), PROPOSED, owner to approve: Quattro = Kwattro (as the Ordi Sport Kwattro S1: the
+  BATCH 9 (12-07, owner-approved "pass it for now"): Quattro = Kwattro (as the Ordi Sport Kwattro S1: the
   Ordi Kwattro 2.1 Turbo), MG Metro = Em-Gee Metrow (the Em-Gee Metrow Turbo), RS200 = Arr-Ess 200 (the
   Fjord Arr-Ess 200), BMW M3 E30 = BMV Em3 E30 (the E46 is the BMV Em3), Alfa Romeo = Alpha Romero
   (the Alpha Romero 155 Twin Spark), Honda Accord = Honder Accorde (the Honder Accorde 2.0i), Primera

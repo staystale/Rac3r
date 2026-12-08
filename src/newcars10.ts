@@ -7,13 +7,11 @@
 // Citrone Xsarah VTS (two 2.0 hatches). Already in the roster, so not repeated: the Subaroo WRZ
 // (Impreza WRX), the Mitsubushy Lanced Evo VI, the Lunchia Delta Intergrill, the Toyoter Silica
 // GT-Fore (the Celica GT-Four), the Fjord Sierrah and Escourt, the Pugoat 205, 306 Maxxi and the
-// Pumah (a pair with its road version). Each behind its own switch (core/fixes.ts) until the
-// owner passes it, and in the UK traffic at its share of the licensed cars as batch 5 to 7
-// (SHARE_PER_CAR). The figures are published ones where a page gave them (each row's comment names
-// it); every number marked EST is a guess and says why. The names are PROPOSED 12-07 (NOTES.md
-// register).
+// Pumah (a pair with its road version). All passed 12-07 (their switches are deleted), and in the
+// UK traffic at its share of the licensed cars as batch 5 to 7 (SHARE_PER_CAR). The figures are
+// published ones where a page gave them (each row's comment names it); every number marked EST is
+// a guess and says why. The names are PROPOSED 12-07 (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
@@ -285,7 +283,7 @@ const XSARA: RosterRow = {
 };
 
 /** One batch-9 car: its row, its switch, its UK licensed count and the generic car it comes off. */
-interface Batch9Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
+interface Batch9Car { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts (UK; no model-level DfT VEH0120 was available offline, so each is a
 // DVLA-derived aggregator's or EST): the Quattro 374 licensed (rarityradar.pages.dev, the whole
@@ -297,24 +295,24 @@ interface Batch9Car { row: RosterRow; isOn: boolean; licensed: number; from: str
 // year not generation), the Vectra B 2.0 16V 300 and the Laguna I 2.0 16V 150 (only whole-model
 // or trim counts of other trims).
 const CARS: Batch9Car[] = [
-  { row: KWATTRO, isOn: FIX.kwattro, licensed: 374, from: 'saloon-rwd' },
-  { row: METRO, isOn: FIX.metro, licensed: 29, from: 'hatch-rwd' },
-  { row: RS200, isOn: FIX.rs200, licensed: 9, from: 'hatch-rwd' },
-  { row: EM3E30, isOn: FIX.em3e30, licensed: 88, from: 'saloon-rwd' },
-  { row: ALFA155, isOn: FIX.alfa155, licensed: 39, from: 'saloon-rwd' },
-  { row: ACCORD, isOn: FIX.accord, licensed: 120, from: 'saloon-rwd' },
-  { row: PRIMERA, isOn: FIX.primerah, licensed: 82, from: 'saloon-rwd' },
-  { row: VECTRA, isOn: FIX.vectrah, licensed: 300, from: 'saloon-rwd' },
-  { row: LAGUNA, isOn: FIX.lagoona, licensed: 150, from: 'hatch-rwd' },
-  { row: XSARA, isOn: FIX.xsarah, licensed: 16, from: 'hatch-rwd' },
+  { row: KWATTRO, licensed: 374, from: 'saloon-rwd' },
+  { row: METRO, licensed: 29, from: 'hatch-rwd' },
+  { row: RS200, licensed: 9, from: 'hatch-rwd' },
+  { row: EM3E30, licensed: 88, from: 'saloon-rwd' },
+  { row: ALFA155, licensed: 39, from: 'saloon-rwd' },
+  { row: ACCORD, licensed: 120, from: 'saloon-rwd' },
+  { row: PRIMERA, licensed: 82, from: 'saloon-rwd' },
+  { row: VECTRA, licensed: 300, from: 'saloon-rwd' },
+  { row: LAGUNA, licensed: 150, from: 'hatch-rwd' },
+  { row: XSARA, licensed: 16, from: 'hatch-rwd' },
 ];
 
-/** Car batch 9's rows that are switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH9_CARS: RosterRow[] = CARS.filter((car) => car.isOn).map((car) => car.row);
+/** Car batch 9's rows (newcars.ts NEW_CARS takes them). */
+export const BATCH9_CARS: RosterRow[] = CARS.map((car) => car.row);
 
 /** Batch 9's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH9_TRAFFIC: { carId: string; weight: number; from: string }[] = CARS
-  .filter((car) => car.isOn && car.licensed > 0)
+  .filter((car) => car.licensed > 0)
   .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**

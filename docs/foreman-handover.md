@@ -4,6 +4,53 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-08 early)
+
+Served: round300 00bbd891. Merged overnight: soundfix3-5 (no first-tap parse lag, TAP TO START gate in
+the menu style, audio rebuilt on return, hisses -10, approved levels, limiter + aisqueal default,
+surface variation with the owner's picks + mud foley behind ?surfacevar, gritty menu, finish jingles,
+rock/bush/tree/fence impacts), checkpoint beep only at Dakar gates, cargo phase A (?cargo,
+?cargomore, ?cargospill), Safari (?safari) + barelimbs (PASSED, default), watersplash +
+safariford, local seasons (?localseason, ?seasongrass), Next Gen NASCAR, batches 8-11 standard.
+Story plan page (owner answers there, db "answers"): https://claude.ai/artifact/3kcpcQke6JeUk4JBDR5P54
+Deep check: runall --full on the PC: 20 pass, 4 known-fail, worldhash DIFFERENT only vs a stale
+reference (stages changed on purpose); a "sillystone finish drop meets no road" warning to look at.
+All test flags together load with no page errors.
+
+Workers:
+- G2: surfacevar demos (sand/grass/mud), soundlevels report on impacts + gritty menu, smokefade2.
+- H: Acropolis checks (worker/h-acropolis c3a0cfae), recount stage dressing on the racing line.
+- I: ?soundtwins (G1 lightning, G2 accolade at lap + gold best, G3 pit jobs on the sound clock,
+  G4 gate flag blink).
+- J: cargofix (worker/j-cargofix b5c6f09b: checks + real-game trailer pass-through), spill look
+  (worker/j-spilllook), F1 teams (worker/j-f1teams; order upside down, spread 2.4 %: fixing).
+
+Morning questions: Story page answers; splash sound picks (_listen/splash-sfx/); START-tap first
+draw (fade-in?); WRC dressing on the road (Turini etc., counts from H); Safari tint, width, name;
+grass tint strength; F1 team names; tropical/desert trees OK.
+
+## Where we are (12-07 late)
+
+Served: round300 897a35fc (tunnel: quick tunnel, see scratchpad tunnel.log; restart if the laptop slept).
+Merged today: Brands Indy SST (5 SST tracks done); batches 8-11 standard; J's look-alikes; Next Gen NASCAR
+(?nextgen1/2/3); soundfix3 (first-tap parse in slices, a context that won't resume rebuilt); checkpoint
+beep only at Dakar gates.
+
+Workers:
+- G2: URGENT first-button (test mode) lag: bisect round300 heads, fix the cause; rebuild the audio
+  context on show. Then the queue: surface variation with the owner's picks (gravel-1/3 low speed +
+  quiet high, grass-2 also in gravel, dirt-2, snow-2/3 random, rare stone pings, heavy-4 under-thump;
+  mud/sand pending), hisses -10, six -1.5 / brake squeal +4 / tyre knock +4, pass limiter and
+  aisqueal, menu v5 GRITTY family, finish jingles (PICKS.txt on worker/i-finish), impacts wiring
+  (PICKS.txt on worker/i-impacts), then smokefade2 (WIP on worker/g2-smokefade2).
+- H: worker/h-safari (Safari + ?barelimbs) finishing checks; then Acropolis. Owner questions on Safari:
+  road section, width 7.5 m, the name, splashes.
+- I: holding on the mud/sand verdict (_listen/surfaces2/).
+- J: cargo phase A (no fire).
+
+Owner open: mud/sand page; F1 team-car season (2022 / 2024-25 / 2026); Safari questions; Turini cut
+and name; batch 7 standard?; the lag and the sound return to retest after G2's fix.
+
 ## Where we are (12-07 night)
 
 - Served foreman/round300 (cd10ebd8). Under test (switches): ?moresounds (every picked missing

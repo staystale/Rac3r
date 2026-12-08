@@ -1,6 +1,7 @@
 // menuflow.ts — Menu, launch, pause and the results screen flow.
 import { needsRefuel } from './fuel.ts';
 import { sfx } from '../audiosfx.ts';
+import { finishJingleOf } from './moresounds.ts';
 import { isFpsShown, setFpsShown } from '../hud/fpstoggle.ts';
 import { applyLivery, applyTyre } from '../cars.ts';
 import { pitsOn } from './pitstop.ts';
@@ -450,6 +451,9 @@ export function stepResults() {
   // the race is over: its tyre wear is kept, and a restart from here starts on that set
   saveTyreWear();
   if (game.car.tyreWear) game.car.tyreWearStart = [...game.car.tyreWear];
+  // (the jingle of the player's place, once, with the results)
+  const jingle = finishJingleOf(flow.myPlace, flow.entries ? flow.entries.length : 0);
+  if (jingle) sfx(jingle);
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),
       menu: () => enterMenu() });

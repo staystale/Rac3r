@@ -112,6 +112,11 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'freeari-f355': [7, 6, 6, 6, 8],
   'doge-challenga383': [6, 3, 3, 5, 6],
   'bmv-eks5d': [4, 5, 4, 5, 8],
+  // the Next Gen Cup cars (owner 12-07: not maxed - room to upgrade; ENGINE 7: a spec 670 hp
+  // engine under a restrictor, 324 kW/t, the ladder's 8 by power but a series that equalises it)
+  'naffcar-chevvy': [7, 7, 7, 7, 8],
+  'naffcar-fjord': [7, 7, 7, 7, 8],
+  'naffcar-toyoter': [7, 7, 7, 7, 8],
   'smurt-roadstar': [3, 3, 4, 4, 7],
   // the purpose-built cars (EST, the ladder: ENGINE by power to weight - 370+ kW/t 9; BODY by the
   // shell - a carbon tub 9, a steel chassis or spaceframe 7-8; SUSPENSION and DRIVETRAIN by the
@@ -226,6 +231,9 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'freeari-f355': [3.5, 'na'],
   'doge-challenga383': [6.3, 'na'],
   'bmv-eks5d': [3.0, 'diesel'],
+  'naffcar-chevvy': [5.9, 'na'],
+  'naffcar-fjord': [5.9, 'na'],
+  'naffcar-toyoter': [5.9, 'na'],
   'honder-ess2000': [2.0, 'na'], 'smurt-roadstar': [0.7, 'turbo'],
   'track-rwd': [1.6, 'turbo'], 'f2-rwd': [3.4, 'turbo'], 'ts010': [3.5, 'na'],
   'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'], 'banger-f2': [2, 'na'],

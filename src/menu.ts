@@ -12,7 +12,7 @@
 import { CSS } from './menu/style.ts';
 import { MENU_PIXEL_CSS } from './menu/pixelstyle.ts';
 import { loadProfile } from './menu/profile.ts';
-import { showMainMenu } from './menu/tracks.ts';
+import { showMainMenu, showStartMenu } from './menu/tracks.ts';
 import { showPause, showResults } from './menu/race.ts';
 import type { Profile, Livery } from './menu/profile.ts';
 import type { Spec } from './cars.ts';
@@ -88,6 +88,8 @@ export function createMenu(api: MenuApi) {
   };
   return {
     show: () => showMenu(menu),
+    // the first screen when the loading screen asked for a tap (game/bootbar.ts)
+    start: (onTap: () => void) => showStartMenu(menu, onTap),
     hide: () => hideMenu(menu),
     pause: (act: PauseActions) => showPause(menu, act),
     results: (flow: ResultsFlow, act: ResultsActions) => showResults(menu, flow, act),

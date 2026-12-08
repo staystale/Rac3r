@@ -3,6 +3,7 @@
 // paint with a light band on the top flank and a dark one on the bottom, black glass, the SECOND
 // colour (trim) big, the THIRD a detail - and shaded the TS010's way (render/newcarlooks2.ts
 // SHINE / SHADE / SHADE_SOFT: a light line along each crest, a soft one down its slope).
+import { paintCargoTrailer } from "./cargolooks.ts";
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { GLASS_HI, INK, MESH, STEEL, inside, planBody } from "./newcarlooks.ts";
 import { SHADE, SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
@@ -705,6 +706,8 @@ function paintScanyah(spr: SpriteCtx): void {
  * @param spr the painting context
  */
 function paintScanyahTrailer(spr: SpriteCtx): void {
+  // (?cargo: a flatbed, a box or a tanker with its load - render/cargolooks.ts)
+  if (paintCargoTrailer(spr, spr.spec.cargo)) return;
   const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
   planBody(spr, (x) => mid * (x < 1 || x > len - 2 ? 0.96 : 1));
   for (const y of [1, wid - 3]) block(1, y, len - 2, 2, trim);

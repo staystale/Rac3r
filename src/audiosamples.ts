@@ -41,6 +41,8 @@ export interface SampleBank {
   points: number[]; loopsOn: AudioBuffer[]; loopsOff: AudioBuffer[];
   gear: AudioBuffer[]; blowoff: AudioBuffer[]; pops: AudioBuffer[]; turbo: AudioBuffer;
   turboCfg: { gain: number; rate0: number; span: number };
+  /** dB off the whole voice (FAMILY_TRIM_DB) */
+  trimDb?: number;
 }
 /** What the voice reads of the car each frame. */
 export interface VoiceInput {
@@ -59,6 +61,8 @@ const RATE_MIN = 0.35, RATE_MAX = 3;
 const GLIDE_S = 0.03;
 // the whole voice's level (the files are normalised to a common loudness)
 const VOICE_LEVEL = 0.8;
+// dB off a family's whole voice (owner 12-07: the six-cylinder at full revs -1.5 dB)
+const FAMILY_TRIM_DB: Record<string, number> = { six: -1.5 };
 
 /**
  * Reads a 16-bit mono WAV file (the bake's: a 44-byte header).
@@ -123,8 +127,32 @@ export function fetchBytes(url: string, ahead = false): Promise<ArrayBuffer> {
  * @param rels the files under base, in the order they are wanted
  * @returns when they are all in (never rejects)
  */
-export async function prefetchSound(base: string, rels: string[]): Promise<void> {
-  await Promise.all(rels.map((rel) => fetchBytes(base + rel, true).catch(() => undefined)));
+export async function prefetchSound(base: string, rels: string[],
+  priority: number = DECODE_PRIORITY.rest): Promise<void> {
+  await Promise.all(rels.map((rel) => parsedOf(base + rel, priority, true)
+    .catch(() => undefined)));
+}
+
+// THE PARSED SOUNDS: each file's samples, made as the file comes in (the page's loading), in
+// slices (audiodecode.ts); the bytes are let go once parsed (the samples are what is used)
+const PARSED = new Map<string, Promise<ParsedSound>>();
+
+/**
+ * A file's parsed samples, parsed once (at the first ask, ahead of use or at use).
+ * @param url the file
+ * @param priority DECODE_PRIORITY
+ * @param ahead true for an ask ahead of use (a low-priority fetch)
+ * @returns the samples and rate
+ */
+function parsedOf(url: string, priority: number, ahead = false): Promise<ParsedSound> {
+  let held = PARSED.get(url);
+  if (!held) {
+    held = fetchBytes(url, ahead).then((bytes) => parseWavSliced(bytes, priority))
+      .then((sound) => { BYTES.delete(url); return sound; });
+    held.catch(() => { PARSED.delete(url); });
+    PARSED.set(url, held);
+  }
+  return held;
 }
 
 /**
@@ -138,11 +166,12 @@ export const prefetchedByteCount = (): number => prefetchedBytes;
  * @param ctx the context
  * @param base where assets/sound/ is (a url prefix)
  * @param rel the file under base
- * @returns the buffer
+ * @param priority DECODE_PRIORITY: the menu clicks first, your engine, the road, the rest
+ * @returns the buffer (decoded in slices: audiodecode.ts)
  */
-export async function grabSound(ctx: BaseAudioContext, base: string, rel: string):
-  Promise<AudioBuffer> {
-  return bufferOfWav(ctx, await fetchBytes(base + rel));
+export async function grabSound(ctx: BaseAudioContext, base: string, rel: string,
+  priority: number = DECODE_PRIORITY.rest): Promise<AudioBuffer> {
+  return bufferOfParsed(ctx, await parsedOf(base + rel, priority));
 }
 
 // the manifest, fetched once per base (the same file whoever asks)
@@ -175,10 +204,10 @@ export function fetchManifest(base: string, ahead = false): Promise<SoundManifes
  * @returns the bank
  */
 export async function loadBank(ctx: BaseAudioContext, manifest: SoundManifest, famId: string,
-  varId: string, base: string): Promise<SampleBank> {
+  varId: string, base: string, priority: number = DECODE_PRIORITY.player): Promise<SampleBank> {
   const fam = manifest.families[famId];
   if (!fam || !fam.variants[varId]) throw new Error('no such sound: ' + famId + ' ' + varId);
-  const grab = (rel: string) => grabSound(ctx, base, rel);
+  const grab = (rel: string) => grabSound(ctx, base, rel, priority);
   const grabAll = (list: string[]) => Promise.all(list.map(grab));
   const files = fam.variants[varId].files;
   const shots = fam.variants[varId].shots ?? manifest.shots;
@@ -187,7 +216,7 @@ export async function loadBank(ctx: BaseAudioContext, manifest: SoundManifest, f
     grab(manifest.turbo[varId].file)]);
   const { gain, rate0, span } = manifest.turbo[varId];
   return { points: fam.points, loopsOn, loopsOff, gear, blowoff, pops, turbo,
-    turboCfg: { gain, rate0, span } };
+    turboCfg: { gain, rate0, span }, trimDb: FAMILY_TRIM_DB[famId] };
 }
 
 /**
@@ -354,7 +383,7 @@ function updateWhistle(core: Core, boostIn: number, rpm: number, now: number): v
 export function createSampleVoice(ctx: BaseAudioContext, out: AudioNode, bank: SampleBank,
   tone: CarTone): SampleVoice {
   const mix = ctx.createGain(), shelf = ctx.createBiquadFilter();
-  mix.gain.value = VOICE_LEVEL;
+  mix.gain.value = VOICE_LEVEL * 10 ** ((bank.trimDb ?? 0) / 20);
   shelf.type = 'lowshelf';
   shelf.frequency.value = 300;
   shelf.gain.value = tone.shelfDb;
@@ -450,3 +479,5 @@ export function stepTriggers(state: TriggerState, voice: SampleVoice, input: Voi
   state.throttle = input.throttle;
   state.boost = input.boost;
 }
+import { DECODE_PRIORITY, bufferOfParsed, parseWavSliced } from './audiodecode.ts';
+import type { ParsedSound } from './audiodecode.ts';

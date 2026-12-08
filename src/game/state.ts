@@ -203,6 +203,11 @@ export interface Shared {
   churn: ReturnType<typeof createChurn> | null;
   mode: string;   // 'menu' | 'session'
   started: boolean; paused: boolean;
+  // the loading screen waits for the first tap (game/bootbar.ts): nothing runs until it comes
+  tapGate: boolean;
+  // frames the race behind the menu still runs under the loading screen before the gate holds it
+  // (its first frames paint the ground, the sprites and the textures: that is the loading)
+  tapWarmFrames: number;
   acc: number; last: number;   // the fixed-step accumulator; the last frame's time
   race: RxRace; stage: StageTimer; lapState: LapState;
   aiCount: number; aiDiff: number; aiCarMode: string; raceLaps: number; gridSlot: number;

@@ -4,8 +4,12 @@ import { SPRITE_PPM, fxRandom } from "./shared.ts";
 import { emitEngineSmoke, type PuffAt, type SmokeCar } from './enginesmoke.ts';
 import type { Spray } from "../world/types.ts";
 import { airOf, windNow, type AirCar } from './airflow.ts';
-import type { Cam, Chip, ParticleCar, Puff, PuffHit, RenderMarks, View } from "./types.ts";
-import { dropChip, drawPuffsCheap, fadeFaintest, SMOKE_FADE2 } from './fxroom.ts';
+import type {
+  Cam, Chip, ParticleCar, Puff, PuffHit, RenderMarks, RenderWheel, View,
+} from "./types.ts";
+import { dropChip, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, SMOKE_FADE2 } from './fxroom.ts';
+import { FIX } from '../core/fixes.ts';
+import { emitWater, liquidOf, type WaterPuff } from './watersplash.ts';
 import { tyreSmokeStrength } from './tyresmoke.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { dragReach } from '../world/debris.ts';
@@ -69,17 +73,6 @@ export interface ParticleCtx {
 // 640 and cut 1796 puffs short, 360 of them on your screen)
 const MAX_PUFFS = puffMaxAtLoad(1600);
 
-/**
- * The pool size from the page's `?puffmax=N` (a test dial: a small pool forces the cap), else the
- * default.
- * @param fallback the default
- * @returns the size
- */
-function puffMaxAtLoad(fallback: number): number {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const count = Number(new URLSearchParams((where && where.search) || '').get('puffmax'));
-  return Number.isFinite(count) && count >= 50 ? Math.floor(count) : fallback;
-}
 // ?aipuffs: m past the view an AI car still throws engine smoke. A puff lives up to ~1.4 s
 // (ENGINE_SMOKE life) and a car at ~45 m/s covers ~60 m in that time, so a car entering the view
 // already trails its smoke
@@ -224,6 +217,19 @@ function addPuffsTo(ctx: ParticleCtx, hits: PuffHit[]) {
 }
 
 /**
+ * The water effects' way into the pool: a puff with its own fling (render/watersplash.ts).
+ * @param ctx particle context
+ * @returns the emitter
+ */
+function waterPuffOf(ctx: ParticleCtx): WaterPuff {
+  return (x, y, look, scale) => {
+    const pool = ctx.state.puffs;
+    emitPuff(ctx, x, y, 0, 0, look, scale);
+    return pool[pool.length - 1] || null;
+  };
+}
+
+/**
  * WHEEL SPRAY. The rate rises with how hard the wheels are actually WORKING - rolling speed plus
  * any slipping - so cruising over gravel ticks along quietly and a slide throws a rooster tail.
  * @param ctx particle context
@@ -236,7 +242,10 @@ function emitSpray(ctx: ParticleCtx, car: ParticleCar, marks: RenderMarks, wallD
   // each wheel throws what is under IT (marks.ts wheelsOf: world/wear.ts stepWear's sample)
   const wheels = marks.wheelsOf(car);
   let rate = 0;
-  for (const wheel of wheels) rate += wheel.spray ? wheel.spray.rate / 4 : 0;
+  const sprayOf = (wheel: RenderWheel) => (FIX.watersplash && liquidOf(wheel) ? null
+    : wheel.spray);
+  for (const wheel of wheels) rate += (sprayOf(wheel)?.rate ?? 0) / 4;
+  if (FIX.watersplash) emitWater(waterPuffOf(ctx), car, wheels, wallDt);
   if (!rate) { state.sprayDebt = 0; return; }
   const speed = Math.hypot(car.vx, car.vy);
   if (speed < 1.5) { state.sprayDebt = 0; return; }
@@ -252,9 +261,10 @@ function emitSpray(ctx: ParticleCtx, car: ParticleCar, marks: RenderMarks, wallD
   for (let i = 0; i < count; i++) {
     // (fewer than four once a wheel has come off: marks.ts lists no lost wheel)
     const wheel = wheels[(fxRandom() * wheels.length) | 0];
-    if (wheel.spray) {
-      emitPuff(ctx, wheel.x, wheel.y, car.vx, car.vy, wheel.spray, 0.4 + work,
-        overShare(state, wheel.spray.over));
+    const spray = sprayOf(wheel);
+    if (spray) {
+      emitPuff(ctx, wheel.x, wheel.y, car.vx, car.vy, spray, 0.4 + work,
+        overShare(state, spray.over));
     }
   }
 }

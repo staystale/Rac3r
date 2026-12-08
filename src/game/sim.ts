@@ -36,6 +36,7 @@ import type { TrafficVehicle } from '../ai/types.ts';
 import { noteTouches, notePoliceCamera, stepPoliceGame } from './police.ts';
 import { isWallFlashing, stepAllLamps, stepFlashes } from './flashes.ts';
 import { hitchTrailer, mirrorLamps, stepTrailer, type Tractor } from '../physics/trailer.ts';
+import { stepTankerLeak } from '../world/tankspill.ts';
 import { stepRigRoll } from '../physics/trailroll.ts';
 import { ROLL_CLEAR_S, respawnBehind } from './resetspot.ts';
 import { stepSirens } from './sirens.ts';
@@ -272,6 +273,8 @@ function stepPlayerTrailer(inp: CarInput) {
   const vx0 = trailer.vx, vy0 = trailer.vy;
   clampWorld(trailer, PHYSICS_STEP_SECONDS);
   hit(trailer, vx0, vy0);
+  // (a tanker's leak: its litres out on the ground - world/tankspill.ts)
+  stepTankerLeak(trailer as never, PHYSICS_STEP_SECONDS);
   applyGround(trailer, PHYSICS_STEP_SECONDS);
   // (the trailer tips and rolls, with its cab or alone - physics/trailroll.ts)
   stepRigRoll(car, trailer, { vx: vx0, vy: vy0 },

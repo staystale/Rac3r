@@ -262,7 +262,7 @@ function measure(samples: Float32Array, scene: string, masterLevel: number,
  * Renders one worst moment through the real mix path.
  * @param name crash, grid, finish, police or pit
  * @param masterLevel the master gain (0.5 is the game's default volume, 1 the loudest)
- * @param isLimited true to put the limiter (?limiter=1) in
+ * @param isLimited true to put the limiter in
  * @returns the numbers and the samples
  */
 async function renderWorst(name: string, masterLevel: number, isLimited: boolean):

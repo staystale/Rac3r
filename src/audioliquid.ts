@@ -11,6 +11,7 @@
 //    as the tyre empties; a water leak, and an oil leak at LIQUID.oilLeakShare of it, scaled by
 //    the leak's rate (one liquid voice a car, the louder of the two). At most LIQUID.maxLeakLoops.
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { onAudioReset } from './audioreset.ts';
 import { crashNearness } from './audiocrash.ts';
 import type { LiquidKind } from './liquidqueue.ts';
 
@@ -19,7 +20,7 @@ const SOUND_BASE = 'assets/sound/';
 
 // dB the hisses sit lower (owner 12-07: "nearly hard to hear and not completely obvious"): the
 // slow-leak loop, and the tail of a puncture, a slow puncture and a blow-out after their blast
-export const HISS_TRIM_DB = -7;
+export const HISS_TRIM_DB = -10;
 const HISS_TRIM = 10 ** (HISS_TRIM_DB / 20);
 // s into each one-shot where its blast ends and the hiss tail begins, and how fast it settles
 const HISS_FROM_S: Partial<Record<string, number>> = { blowout: 0.38, puncture: 0.3,
@@ -239,3 +240,11 @@ export function updateLeaks(ctx: BaseAudioContext, own: AudioNode, world: AudioN
     }
   }
 }
+
+onAudioReset(() => {
+  SHOTS.length = 0;
+  TYRE_VOICES.clear();
+  LIQUID_VOICES.clear();
+  for (const key of Object.keys(BANK)) delete BANK[key];
+  bankState = 'idle';
+});

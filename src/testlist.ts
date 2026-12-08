@@ -13,6 +13,148 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'smokefade2',
+    added: '2026-12-08',
+    name: 'Smoke and dust trails fade out and never pop',
+    where: 'Test link + &smokefade2=1',
+    try: 'Burn out, drift, drive on gravel and sand with other cars around, and with smoke from a '
+      + 'damaged engine: the trails should thin and fade out to nothing, never vanish in one '
+      + 'step.',
+    wrong: 'A trail or a cloud that disappears at once, a puff that blinks out at the end, smoke '
+      + 'that looks different from before in any other way.',
+  },
+  {
+    id: 'gritty',
+    added: '2026-12-08',
+    name: 'Gritty menu sounds, finish jingles by place, rock, bush and tree hits',
+    where: 'Any link: the menus, a race to the finish, drives into rocks, bushes, trees',
+    try: 'Tap menu buttons (tap, back, toggle, confirm, reset: gritty). Finish a race: a '
+      + 'jingle with the results by your place (1st, 2nd, 3rd their own, 4th to 10th one, 11th '
+      + 'and below one, LAST its own whatever the field). Drive into a big rock, a small '
+      + 'loose stone, a bush (now and then a wood crack on a hard hit), a tree (knock and '
+      + 'leaves), a wooden fence or a pallet (some plywood cracks).',
+    wrong: 'A sound that is much too loud or quiet beside its neighbours, the wrong jingle for the '
+      + 'place, a hit with no sound, a click or pop at the start or end of any of them.',
+  },
+  {
+    id: 'tapstart',
+    added: '2026-12-07',
+    name: 'TAP TO START after the first load; the menu and its race then start',
+    where: 'Any link that opens the menu (the plain link); on the iPhone',
+    try: 'Open the game: after the loading bar a screen with the logo and one button, TAP TO '
+      + 'START, in the menu style. Tap it: a menu confirm sound, then the main menu with the race '
+      + 'behind it. Then TEST MODE and the other buttons should answer at once. Leave the game '
+      + 'for another app and come back: the menu and its sound are still there after a tap.',
+    wrong: 'No sound after the start tap, a delay after it before the menu shows, a laggy '
+      + 'TEST MODE button, the start screen looking unlike the menu, the race running behind '
+      + 'the start screen.',
+  },
+  {
+    id: 'seasongrass',
+    added: '2026-12-08',
+    name: 'The grass shade follows the local season (slightly)',
+    where: 'Test link + &seasongrass=1 (+ &localseason=1, &safari=1): a race on grass',
+    try: 'UK winter: the grass a little paler and yellower; spring fresher; autumn browner; summer '
+      + 'as before. Safari: the dry season a little browner, the wet season (Mar-May, Oct-Nov) a '
+      + 'little greener. Desert levels unchanged. Side by side: ?seasongrass=1 off and on.',
+    wrong: 'A grass patch that changes colour mid-race, a grass tint that is strong rather than '
+      + 'slight, the road, kerbs or trees changing colour, frame drops.',
+  },
+  {
+    id: 'localseason',
+    added: '2026-12-08',
+    name: 'The season and the day length follow where the level is (not one global UK season)',
+    where: 'Test link + &localseason=1 (+ &safari=1 &dakar=1): SETUP > SEASON slider, then a race',
+    try: 'Safari, Dakar or Yass Marina with SEASON on WINTER: green trees (never bare), no '
+      + 'snow, the forecast line reads DRY SEASON / COOL SEASON. Bathworst on WINTER: green and '
+      + 'warm (it is summer there); on SUMMER: bare trees, cold. Spikes Peak / Turini on SUMMER: '
+      + 'mostly dry and mild, snow rare. A UK track: as before. Safari days stay about 12 h long.',
+    wrong: 'Bare trees or snow at Safari, Dakar or Yass Marina, a snowy Spikes Peak in June, '
+      + 'Bathurst bare in December, a UK track changed, a forecast line that reads oddly.',
+  },
+  {
+    id: 'safariford',
+    added: '2026-12-08',
+    name: 'Safari splashes as a ford band across the road',
+    where: 'Test link + &safari=1&safariford=1',
+    try: 'Drive Safari: the two water crossings are a shallow band 10 m long that runs off into '
+      + 'the scrub on both sides, instead of round pools wider than the road.',
+    wrong: 'A band that stops short of the scrub so you can drive round it, or one that looks '
+      + 'different from a puddle.',
+  },
+  {
+    id: 'watersplash',
+    added: '2026-12-08',
+    name: 'Splashes from wheels in puddles, fords and oil',
+    where: 'Test link + &watersplash=1 (+ &safari=1 for the two big splashes): any puddle',
+    try: 'Drive through a puddle fast: ripple rings round each wheel in the water, droplets '
+      + 'flung sideways, a white V behind the nose. Under about 20 km/h only the V. Put one '
+      + 'wheel in a puddle: only that wheel throws. Oil is dark; a puddle takes the ground colour.',
+    wrong: 'Spray from a wheel that is on dry ground, a splash on a frozen puddle, a car that '
+      + 'slows or stutters in a ford, the puddle itself looking different.',
+  },
+  {
+    id: 'firsttap',
+    added: '2026-12-07',
+    name: 'The first tap does not lag; the sound returns after leaving the page',
+    where: 'Any link; on the iPhone',
+    try: 'Open the game and tap the first button (TEST MODE): it should answer at once. Then '
+      + 'leave for another app for a minute, come back and tap anything: the sound should be back '
+      + '(a second tap if the first did not bring it).',
+    wrong: 'A long freeze on the first tap, no sound after coming back even after two or three '
+      + 'taps, sound that comes back only after a reload.',
+  },
+  {
+    id: 'cargo',
+    added: '2026-12-08',
+    name: 'Lorry cargo, phase A (your own rig): flatbed, box and tanker trailers with loads',
+    where: 'Add ?cargo=1 to the address; garage: the Scanyah R-Series, the TRAILER row cycles '
+      + 'curtainsider, flatbed (pipes / pallets / container), box, fuel tanker, milk tanker, '
+      + 'without',
+    try: 'Pick each trailer and drive: a flatbed with steel pipes (26 t), pallets (20 t) or a '
+      + 'container (24 t, the tallest: it lifts a wheel at about 0.32 g), the box (20 t), a fuel '
+      + 'tanker (27.5 t) and a milk tanker (32.8 t): heavier ones accelerate slower (0-60 km/h '
+      + '20 s for the curtainsider, 28 s for the milk tanker) and weigh more on the cab. Look at '
+      + 'each one from above.',
+    wrong: 'A load that does not look like its name, a trailer that lifts too soon or never, a '
+      + 'picture that jumps or flickers, a trailer left over after you choose WITHOUT.',
+  },
+  {
+    id: 'cargomore',
+    added: '2026-12-08',
+    name: 'More lorry cargo: timber, a military flatbed, a car transporter (needs ?cargo=1)',
+    where: 'Add ?cargo=1&cargomore=1; the TRAILER row of the Scanyah: timber · logs, military · '
+      + 'tarpaulin, car transporter · loaded and empty',
+    try: 'Pick each and look from above: a log stack on bolsters, an olive tarpaulin over crates, '
+      + 'a two-deck transporter with eight cars, and the same empty. Drive them: the loaded '
+      + 'transporter is the tallest load and lifts a wheel earliest (about 0.30 g).',
+    wrong: 'A body that looks like another, a trailer that behaves like the curtainsider, '
+      + 'cars drawn on the empty transporter.',
+  },
+  {
+    id: 'cargospill',
+    added: '2026-12-08',
+    name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
+    where: 'Add ?cargo=1&cargospill=1; the fuel or milk tanker behind the Scanyah; hit a wall or '
+      + 'roll it',
+    try: 'A hard hit on the tanker, or rolling it, opens its tank: the litres run out behind it as '
+      + 'dark fuel or pale milk on the road (as oil does: slippery, about 0.3 of the grip for '
+      + 'fuel, 0.55 for milk; sand, gravel and grass soak it up; rain washes milk away) and the '
+      + 'trailer weighs less as it empties. Drive through it. No fire.',
+    wrong: 'A tank that leaks from a nudge, one that never leaks in a crash, a spill that stays '
+      + 'forever on grass, the truck still the same weight when empty, any fire.',
+  },
+  {
+    id: 'safari',
+    added: '2026-12-08',
+    name: 'Safari (WRC stage 4): fast red-earth road across the Kenyan savannah, with water',
+    where: 'Test link + &safari=1: TRACK SELECT > RALLY, Safari Sapphire',
+    try: 'Drive the 4.4 km wide earth road past acacias and termite mounds: two shallow water '
+      + 'splashes cross it (slower, less grip). Small rocks move when hit; boulders do not.',
+    wrong: 'A boulder or tree you cannot avoid on the road, a splash you cannot see coming, '
+      + 'painted lines on the earth, a stage far under 3 or over 6 minutes.',
+  },
+  {
     id: 'looserocks',
     added: '2026-12-08',
     name: 'The little rocks move: every small scenery rock is a loose stone',
@@ -21,6 +163,36 @@ export const TEST_LIST: TestEntry[] = [
       + 'like the stones on Spikes Peak; the big boulders (over 1.2 m) stay solid.',
     wrong: 'A small rock that stops the car dead, a stone that floats, jumps or flies off, a big '
       + 'boulder that moves, frame drops on a rocky stage.',
+  },
+  {
+    id: 'nextgen1',
+    added: '2026-12-08',
+    name: 'Next Gen Cup car: the Naffcar Chevvy Camarro ZL1 (Chevrolet Camaro ZL1)',
+    where: 'Test link + &nextgen1=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
+    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
+      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
+    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
+      + 'part that is missing or wrong in a crash.',
+  },
+  {
+    id: 'nextgen2',
+    added: '2026-12-08',
+    name: 'Next Gen Cup car: the Naffcar Fjord Mustung Dark Hoarse (Ford Mustang Dark Horse)',
+    where: 'Test link + &nextgen2=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
+    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
+      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
+    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
+      + 'part that is missing or wrong in a crash.',
+  },
+  {
+    id: 'nextgen3',
+    added: '2026-12-08',
+    name: 'Next Gen Cup car: the Naffcar Toyoter Camree XSE (Toyota Camry XSE)',
+    where: 'Test link + &nextgen3=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
+    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
+      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
+    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
+      + 'part that is missing or wrong in a crash.',
   },
   {
     id: 'dakarground',
@@ -49,7 +221,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'aisqueal',
     added: '2026-12-07',
     name: 'Other cars squeal, quieter menu race, silence when the page is left',
-    where: 'Test link + &aisqueal=1',
+    where: 'Any race; the menu',
     try: 'In a race, drive close to other cars through a corner or at the start: the nearest two '
       + 'or three that squeal should be heard, louder as you get near, gone beyond about 40 m. '
       + 'Behind the menu: the race should sit clearly under the menu clicks. Switch to another tab '
@@ -59,120 +231,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'its tab is hidden, no sound after coming back and tapping.',
   },
   {
-    id: 'break306',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Pugoat 306 Break 1.6',
-    where: 'Test link + &break306=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'passatt',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Folksvagon Passatt Variant 2.0 20v',
-    where: 'Test link + &passatt=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'mondayoest',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Fjord Mondayo Estate 2.0',
-    where: 'Test link + &mondayoest=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'rs4',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Ordi Arr-Ess4 Avant',
-    where: 'Test link + &rs4=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'eleven',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Lotuss Too-Eleven',
-    where: 'Test link + &eleven=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'monno',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Bak Monno',
-    where: 'Test link + &monno=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'diabolo',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Lamburghini Diabolo VT',
-    where: 'Test link + &diabolo=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'f355',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Freeari F355 Berlinetta',
-    where: 'Test link + &f355=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'challenga',
-    added: '2026-12-08',
-    name: 'Car batch 11: the Doge Challenga R/T 383',
-    where: 'Test link + &challenga=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'eks5',
-    added: '2026-12-08',
-    name: 'Car batch 11: the BMV Eks5 3.0d',
-    where: 'Test link + &eks5=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
     id: 'soundwake',
     added: '2026-12-07',
     name: 'Sound after leaving the game, and the button sounds (menus and in-race HUD)',
-    where: 'Test link + &limiter=1',
+    where: 'Any link',
     try: 'Leave the game for another app (or lock the phone) and come back, with the menu up and '
       + 'in a race: tap once, the sound should be back. Then tap every kind of button: menu '
       + 'buttons, tabs, arrows, sliders (a tick when you let go), the stat rows, the walkthrough '
@@ -181,126 +243,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'from RESUME and LAUNCH.',
     wrong: 'No sound after coming back (even after a tap), a button or slider that is silent, '
       + 'the first tap after a page load silent, a held pedal that clicks.',
-  },
-  {
-    id: 'beetel',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Folksvagon Beetel 1200',
-    where: 'Test link + &beetel=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'uno',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Fyat Uno 1.1',
-    where: 'Test link + &uno=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'cleo12',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Renolt Cleo 1.2 RN',
-    where: 'Test link + &cleo12=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'pandah',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Fyat Pandah 4x4',
-    where: 'Test link + &pandah=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'aygoh',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Toyoter Aygoh 1.0',
-    where: 'Test link + &aygoh=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'mikra13',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Nissun Mikra 1.3 (K11)',
-    where: 'Test link + &mikra13=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'fiestah',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Fjord Fiestah 1.25 Zetec',
-    where: 'Test link + &fiestah=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'fokuss',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Fjord Fokuss 1.6 Zetec',
-    where: 'Test link + &fokuss=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'crex',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Honder CRX 1.6 VTi',
-    where: 'Test link + &crex=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'pulsah',
-    added: '2026-12-08',
-    name: 'Car batch 10: the Nissun Pulsah GTi-Arr',
-    where: 'Test link + &pulsah=1: pick it in the garage '
-      + '(see its class in the garage); a race in its class',
-    try: 'Look at it in the garage and in a race (top view): does it read as its own car '
-      + 'beside the other small hatches; drive it; its size, weight, power and sound against '
-      + 'the real car; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real car or like another small hatch, too fast or too slow for its '
-      + 'class, a part that is missing or wrong in a crash, a wrong size beside other cars.',
   },
   {
     id: 'fairstages',
@@ -336,61 +278,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A crest you cannot see or read, a landing that is a wall or has a tree or rock in '
       + 'it, a jump that flips the car at a sensible speed, trees on the road, a stage far '
       + 'under 3 or over 6 minutes.',
-  },
-  {
-    id: 'transporta',
-    added: '2026-12-08',
-    name: 'Car batch 8: the Volkswagon Transporta T5 2.5 TDI (VW Transporter T5)',
-    where: 'Test link + &transporta=1: pick it in the garage '
-      + '(ROAD / Van); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real one; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'berlingoh',
-    added: '2026-12-08',
-    name: 'Car batch 8: the Citrone Berlingoh 1.6 HDi (Citroen Berlingo)',
-    where: 'Test link + &berlingoh=1: pick it in the garage '
-      + '(ROAD / Van); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real one; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'vivarro',
-    added: '2026-12-08',
-    name: 'Car batch 8: the Vaxhaul Vivarro 2.0 CDTi (Vauxhall Vivaro)',
-    where: 'Test link + &vivarro=1: pick it in the garage '
-      + '(ROAD / Van); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real one; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'connectt',
-    added: '2026-12-08',
-    name: 'Car batch 8: the Fjord Transfit Connectt 1.8 TDCi (Ford Transit Connect)',
-    where: 'Test link + &connectt=1: pick it in the garage '
-      + '(ROAD / Van); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real one; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'monsta',
-    added: '2026-12-08',
-    name: 'Car batch 8: the Gravedigga Monsta Truck (a Grave Digger-class monster truck)',
-    where: 'Test link + &monsta=1: pick it in the garage '
-      + '(OFF-ROAD / Monster truck); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real one; a crash for its parts; a roll.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
   },
   {
     id: 'turini',
@@ -434,127 +321,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'km/h, 1,200 kg); a crash for its parts; a roll.',
     wrong: 'Looks unlike a stadium truck, a ramp landing that bounces or rolls it, too fast or '
       + 'too slow for the series, a part that is missing or wrong in a crash.',
-  },
-  {
-    id: 'kwattro',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Ordi Kwattro 2.1 Turbo (Audi Quattro)',
-    where: 'Test link + &kwattro=1: pick it in the garage '
-      + '(ROAD / Sports over 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'metro',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Em-Gee Metrow Turbo (MG Metro Turbo)',
-    where: 'Test link + &metro=1: pick it in the garage '
-      + '(ROAD / Hatch 1.3-1.4 L Sport); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'rs200',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Fjord Arr-Ess 200 (Ford RS200, road car)',
-    where: 'Test link + &rs200=1: pick it in the garage '
-      + '(ROAD / Sports over 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'em3e30',
-    added: '2026-12-07',
-    name: 'Car batch 9: the BMV Em3 E30 (BMW M3 E30)',
-    where: 'Test link + &em3e30=1: pick it in the garage '
-      + '(ROAD / Saloon over 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'alfa155',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Alpha Romero 155 Twin Spark (Alfa Romeo 155)',
-    where: 'Test link + &alfa155=1: pick it in the garage '
-      + '(ROAD / Saloon 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'accord',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Honder Accorde 2.0i (Honda Accord 6th gen)',
-    where: 'Test link + &accord=1: pick it in the garage '
-      + '(ROAD / Saloon 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'primerah',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Nissun Primerah 2.0 GT (Nissan Primera P10)',
-    where: 'Test link + &primerah=1: pick it in the garage '
-      + '(ROAD / Saloon 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'vectrah',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Vaxhaul Vectrah 2.0 (Vauxhall Vectra B)',
-    where: 'Test link + &vectrah=1: pick it in the garage '
-      + '(ROAD / Saloon 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'lagoona',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Renolt Lagoona 2.0 16V (Renault Laguna I)',
-    where: 'Test link + &lagoona=1: pick it in the garage '
-      + '(ROAD / Hatch 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'xsarah',
-    added: '2026-12-07',
-    name: 'Car batch 9: the Citrone Xsarah VTS (Citroen Xsara VTS)',
-    where: 'Test link + &xsarah=1: pick it in the garage '
-      + '(ROAD / Hatch 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real car; a crash for its parts.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'limiter',
-    added: '2026-12-07',
-    name: 'Master limiter (final sound pass): no clipping in the loudest moments',
-    where: 'Add ?limiter=1 to the address, set the SOUND volume to 100%',
-    try: 'A 20-car grid start, a heavy crash at full throttle in heavy rain, the finish, a '
-      + 'police chase, a pit stop. Everyday driving should sound the same as without it.',
-    wrong: 'Crackle or harsh distortion in the loudest moments (that is clipping: without '
-      + '?limiter=1 it happens at 100% volume), the whole mix dipping or pumping, '
-      + 'everyday sound louder or quieter than without it.',
   },
   {
     id: 'dakar',
@@ -695,7 +461,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',
-    where: 'Test link + &aiupgrades=1&upgradelooks=1: TEST MODE > a track > VS AI',
+    where: 'Test link + &aiupgrades=1: TEST MODE > a track > VS AI',
     try: 'Race VS AI: every AI car is at its stock (no upgraded parts on them, the pace as '
       + 'without the switch), and the setup has no AI UPGRADES row.',
     wrong: 'An AI car with upgraded parts or a different pace, or an AI UPGRADES row in the '

@@ -76,6 +76,7 @@ import { FIX } from "../../core/fixes.ts";
 import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
 import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
+import { buildSafari, SAFARI_KM_M, SAFARI_NAME } from "./safari.ts";
 // =============================================================================================
 // THE LEVELS. `base` is what you are on where no zone covers you; `zones` are first-hit-wins.
 
@@ -437,4 +438,10 @@ if (FIX.ouninpohja) {
 if (FIX.sardinia) {
   LEVELS.push({ id: 'sardinia', name: SARDINIA_NAME, _lap: () => SARDINIA_KM_M,
     _build: buildSardinia } as Level);
+}
+
+// SAFARI (?safari, safari.ts): the Kenya red-earth stage, built on first use
+if (FIX.safari) {
+  LEVELS.push({ id: 'safari', name: SAFARI_NAME, _lap: () => SAFARI_KM_M,
+    _build: buildSafari } as Level);
 }

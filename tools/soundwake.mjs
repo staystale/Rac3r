@@ -32,9 +32,10 @@ try {
       return { state: audio.state, gains: audio.groupGains, master: audio.masterGain ?? null };
     });
     const before = await read();
+    before.rebuilds = await page.evaluate(() => window.__game.audio.rebuilds);
     if (mode === 'menu') {
-      // a menu button, soon after the first tap: it must sound
-      await page.waitForTimeout(1500);
+      // a menu button, once the menu clicks are in (they load first): it must sound
+      await page.waitForTimeout(4000);
       const starts = await page.evaluate(() => window.__starts);
       const button = page.locator('button:visible').first();
       await button.click({ force: true });
@@ -46,6 +47,7 @@ try {
     // that keep running must not wake it
     await page.evaluate(async () => {
       const ctx = window.__game.audio.ctx;
+      window.__hiddenCtx = ctx;
       // like iOS: resume() does nothing until a tap (a stub that lifts itself on the first gesture)
       const realResume = ctx.resume.bind(ctx);
       ctx.resume = () => (window.__tapped ? realResume() : Promise.resolve());
@@ -67,6 +69,12 @@ try {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await page.waitForTimeout(500);
+    // (a context that we suspended, or iOS interrupted, is replaced on coming back: a fresh one
+    // waits suspended for the tap)
+    const shown = await page.evaluate(() => ({ same: window.__game.audio.ctx === window.__hiddenCtx,
+      state: window.__game.audio.state, rebuilds: window.__game.audio.rebuilds }));
+    say(!shown.same && shown.state !== 'closed' && shown.rebuilds === before.rebuilds + 1,
+      `${mode}: rebuilt on show (rebuilds ${shown.rebuilds}), the fresh context is ${shown.state} (suspended on iOS, running where autoplay is allowed)`);
     // the tap
     await page.mouse.click(420, 200);
     await page.waitForTimeout(1500);
@@ -77,6 +85,22 @@ try {
       const delta = Math.abs(after.gains[key] - before.gains[key]);
       say(delta < GAIN_TOL, `${mode}: gain ${key} ${before.gains[key].toFixed(3)} -> ${after.gains[key].toFixed(3)}`);
     }
+    // a context that refuses to resume (iOS 'interrupted'): it must be replaced in the next tap
+    const rebuildsBefore = await page.evaluate(() => window.__game.audio.rebuilds);
+    await page.evaluate(() => {
+      const ctx = window.__game.audio.ctx;
+      window.__oldCtx = ctx;
+      ctx.suspend().then(() => { ctx.resume = () => Promise.resolve(); });
+    });
+    await page.waitForTimeout(600);
+    await page.mouse.click(420, 200);   // a tap: resume() does nothing, so it is marked to be replaced
+    await page.waitForTimeout(700);
+    await page.mouse.click(420, 200);   // the next tap: the fresh context is built inside it
+    await page.waitForTimeout(1500);
+    const rebuilt = await page.evaluate(() => ({ same: window.__game.audio.ctx === window.__oldCtx,
+      state: window.__game.audio.state, rebuilds: window.__game.audio.rebuilds }));
+    say(!rebuilt.same && rebuilt.state === 'running' && rebuilt.rebuilds === rebuildsBefore + 1,
+      `${mode}: a context that will not resume was replaced (rebuilds ${rebuilt.rebuilds}) and is ${rebuilt.state}`);
     say(errs.length === 0, `${mode}: page errors ${errs.length} ${errs[0] || ''}`);
     await page.context().close();
   }

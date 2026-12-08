@@ -41,7 +41,7 @@ const B_MAX = 1.2;
 // the nearest earlier or later apex that misses them - decided once a corner, on a line that stays
 // on the road. A good driver always sees it; a weak one may not (NOTICE_WEAK at skill 0). Cheap: a
 // few dozen map reads once a corner. The covers checked, the b steps tried, the wheels read (m).
-const HAZARD_COVERS = new Set(["oil", "glass"]), B_STEP = 0.3, B_TRIES = 2;
+const HAZARD_COVERS = new Set(["oil", "fuel", "milk", "glass"]), B_STEP = 0.3, B_TRIES = 2;
 const WHEELS = [0, -0.9, 0.9], NOTICE_WEAK = 0.5;
 
 /** Each line point's corner window: the corner (-1 none) and its place (-1 .. 0 apex .. 1). */
