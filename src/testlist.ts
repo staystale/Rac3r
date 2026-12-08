@@ -393,7 +393,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'aiupgrades',
     added: '2026-12-02',
     name: 'The AI vary their upgrades only in an event with a spec: none yet, so all stock',
-    where: 'Test link + &aiupgrades=1&upgradelooks=1: TEST MODE > a track > VS AI',
+    where: 'Test link + &aiupgrades=1: TEST MODE > a track > VS AI',
     try: 'Race VS AI: every AI car is at its stock (no upgraded parts on them, the pace as '
       + 'without the switch), and the setup has no AI UPGRADES row.',
     wrong: 'An AI car with upgraded parts or a different pace, or an AI UPGRADES row in the '
