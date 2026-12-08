@@ -27,7 +27,7 @@ const TANK_HIT = 0.25, TANK_SURE = 0.7, LEAK_L_PER_AMT = 600, ROLL_LEAK_LPS = 90
 const TIP_OPEN_PER_S = 0.8, TIP_LEAK_LPS = 150, SIDE_LEAK_LPS = 500, FULL_LEAN_RAD = 0.3;
 // a leak lays its drops every DROP_S, 1 to 3 cells a tick by its rate (one more per 100 L a
 // tick), over REACH_M m round the hole (behind the axles: the tank's rear third), EST
-const DROP_S = 0.25, REACH_M = 2.2;
+const DROP_S = 0.2, REACH_M = 1.5;
 
 /**
  * Whether a trailer is a tanker this feature handles.
@@ -119,7 +119,7 @@ export function stepTankerLeak(body: TankBody, dt: number): void {
   // the hole: the tank's rear, behind its axle group
   const holeX = body.x - Math.cos(body.heading) * body.spec.lr;
   const holeY = body.y - Math.sin(body.heading) * body.spec.lr;
-  const cells = 1 + Math.min(2, Math.floor(body.leakLps * DROP_S / 100));
+  const cells = 3 + Math.min(4, Math.floor(body.leakLps * DROP_S / 60));
   for (let drop = 0; drop < cells; drop++) {
     for (let attempt = 0; attempt < DROP_TRIES; attempt++) {
       const angle = Math.random() * Math.PI * 2, reach = Math.random() * REACH_M;
