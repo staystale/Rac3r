@@ -55,11 +55,11 @@ interface TilesState extends TileState {
   tileDpr: number;
   tilePPM: number;
   tileLayout: number;
-  /** the grass tint the cached tiles were painted under (?seasongrass; null = none) */
+  /** the grass tint the cached tiles were painted under (null = none) */
   tileTint: GrassTint | null;
   /** the pixel-mode palette lookup, built on first use */
   paletteLUT: Uint32Array | null;
-  /** the grass tint the lookup was built for (?seasongrass; a table row, null = none) */
+  /** the grass tint the lookup was built for (a table row, null = none) */
   grassRef: GrassTint | null;
   wearDrainT: number;
   seenEpoch: number;

@@ -17,6 +17,11 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-08, GRITTY MENU SOUNDS, LOCAL SEASONS, GRASS BY SEASON (owner: "Gritty menu sounds pass", "Local season And grass pass"; ?localseason and ?seasongrass deleted, the default)
+- [x] Gritty menu family (C, heavily crushed), finish jingles by place (set D), rock, bush, tree and plywood hits (worker G2, soundfix5). No switch: default since its merge.
+- [x] Local seasons: a climate per level (world/clock.ts CLIMATE_OF: north, warm, desert, south, tropical, alpine) reading the UK game clock; trees, weather odds, temperatures, sun times and day length follow it (worker I, i-season).
+- [x] Grass by season: the grass ground shifts a little toward a tint by the local season (world/weather.ts grassTint, render/tilesPalette.ts; desert none).
+
 ## PASSED 12-08, THE F1 TEAM CARS (owner: "f1 teams pass although can the cars upgrade levels vary a bit more across the teams"; ?f1teams deleted, the default; the names approved; the wider spread is a new TODO)
 - [x] THE F1 TEAM CARS (2008, PRE-KERS) - BUILT 12-08 (worker J; names PROPOSED; src/newcars16.ts, carlooks.ts, carbits12.ts, carreal.ts F1_AERO): ?f1teams adds ten generic major teams to the single-seater class on one shared spec (2.4 L V8, 785 hp, 605 kg, no KERS): Freeari F1-08, MacLaren MP-08, BMV Sowber F-08, Renolt R-08, Toyoter TF-08, Toro Rossa STR-08, Red Bullock RB-08, Willums FW-08, Honder RA-08, Force Indya VJM-08. Pecking order is the 2008 constructors' points, as power +2.0 % to -2.0 % and grip +1.2 % to -1.2 % (solo, same driver, thruston: 1.15 % of a lap, 0.57 s, exactly in that order; AI field races are noisy: 95 % CI about +-0.7 % per team, neighbours not separable). Measured alone: 325-328 km/h, 0-100 in 2.5 s.
 

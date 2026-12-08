@@ -57,7 +57,7 @@ function collectPalette(helpers: PaletteHelpers) {
   return pal;
 }
 
-// the surfaces whose colours are the grass the season tints (?seasongrass)
+// the surfaces whose colours are the grass the season tints
 const GRASS_ART = ['grass', 'grassShort', 'grassLong'];
 
 /**

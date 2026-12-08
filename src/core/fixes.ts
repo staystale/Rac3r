@@ -58,7 +58,7 @@
 // alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
 // rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
-// barelimbs, f1teams passed 12-08.)
+// barelimbs, f1teams, localseason, seasongrass passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
@@ -99,13 +99,6 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
-  // ?localseason (owner 12-07): the season (and the sun's day length) follows where the level is: a
-  // CLIMATE per level (world/clock.ts climateOf), the local season from the UK game clock; trees,
-  // weather odds, temperatures and sun times read it. Off: the one global UK season as before.
-  localseason: atLoad('localseason'),
-  // ?seasongrass (owner 12-07, to judge): the grass ground's shade shifts a little with the local
-  // season (UK winter paler, a dry season browner, a wet one greener; desert unchanged)
-  seasongrass: atLoad('seasongrass'),
   // ?soundtwins (owner 12-08: "every audio cue has a visual twin"): lightning with the thunder, the
   // BEST lap blinking gold with the accolade, the pit stop's results on its sounds' clock (a wheel
   // flash per wheel-gun shot, the jack's lift, the repair and the fuel as they sound), a Dakar

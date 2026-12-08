@@ -8,7 +8,6 @@
 // MODE an event may start at an hour of its own (the setup's TIME slider) and runs from there.
 
 import { setSky } from './daylight.ts';
-import { FIX } from '../core/fixes.ts';
 
 // game seconds per real second: 1 game day = 1 real hour
 export const GAME_PER_REAL = 24;
@@ -31,7 +30,7 @@ const NIGHT_RGB = [4, 8, 22];
 const SAVE_EVERY_S = 10, SKY_EVERY_S = 0.25;
 const STORE_KEY = 'carsim.clock.v1';
 
-// LOCAL SEASON (?localseason, owner 12-07): the game clock stays the UK's; each level has a
+// LOCAL SEASON (owner 12-07, passed 12-08): the game clock stays the UK's; each level has a
 // CLIMATE from where it is, and the season it shows (trees, weather odds, air, the sun's day
 // length) is derived from the UK date and the climate: ONE table (CLIMATE_OF) and these functions.
 export type Climate = 'north' | 'south' | 'tropical' | 'desert' | 'warm' | 'alpine';
@@ -57,13 +56,12 @@ const DAYLIGHT_SWING: Record<Climate, number> = {
 let levelClimateNow: Climate = 'north';
 
 /**
- * The climate of a level (north without ?localseason).
+ * The climate of a level.
  * @param level the level
  * @returns the climate
  */
 export function climateOf(level: { id: string; venue?: string; scenery?: string;
   gen?: { theme: string } }): Climate {
-  if (!FIX.localseason) return 'north';
   return CLIMATE_OF[level.id] ?? CLIMATE_OF[level.venue ?? '']
     ?? CLIMATE_OF_THEME[level.gen?.theme ?? '']
     ?? CLIMATE_OF_SCENERY[level.scenery ?? ''] ?? 'north';
@@ -74,7 +72,7 @@ export function climateOf(level: { id: string; venue?: string; scenery?: string;
  * @param climate the climate
  */
 export function setLevelClimate(climate: Climate): void {
-  levelClimateNow = FIX.localseason ? climate : 'north';
+  levelClimateNow = climate;
 }
 
 /** The running level's climate. */
