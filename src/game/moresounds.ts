@@ -15,6 +15,8 @@ import { carClassOf } from '../carclass.ts';
 import { hazardsOn, indicatorBlinkOn } from '../render/cars.ts';
 import { takeWorldHits } from '../crashqueue.ts';
 import { sfx, sfxRandom } from '../audiosfx.ts';
+import { FIX } from '../core/fixes.ts';
+import { startLightning } from '../world/daylight.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { Prop } from '../world/types.ts';
@@ -203,6 +205,8 @@ function stepThunder(nowS: number): void {
   thunderAt = nowS + THUNDER_GAP_S[0] + sfxRandom() * (THUNDER_GAP_S[1] - THUNDER_GAP_S[0]);
   // (each roll a little different: -3 to 0 dB)
   sfx('thunder', { gainDb: -3 * sfxRandom() });
+  // (?soundtwins: its visual twin, the sky lifting in two steps)
+  if (FIX.soundtwins) startLightning(performance.now());
 }
 
 // TRAINS: a rail bridge's train as it starts its run, played by the one distance law from the

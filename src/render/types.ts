@@ -265,6 +265,7 @@ export interface RenderCar extends CamCar, Pick<Car, 'heading' | 'delta' | 'cros
   // its lamps on the sim clock (physics/lampsim.ts), when the sim steps them
   lampSim?: import('../physics/lampsim.ts').LampSim;
   handbrakeOn?: number;   // the handbrake is on, 1 (game/loop.ts, game/ai.ts): rear brake heat
+  pitLift?: number;   // ?soundtwins: the jack's lift, 0..1 (game/pitstop.ts): the shadow slides
   tyreT?: number[];   // the tyre temperatures (vehicle.ts; a reset makes a new array)
   gear?: number;   // the gear, -1 in reverse (vehicle.ts): its reversing lights
   // caches the car layers set on the car itself

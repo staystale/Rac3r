@@ -8,6 +8,34 @@ export const HEADLIGHTS_ON_DARKNESS = 0.35;
 /** The light level: darkness 0..1 and the colour of the dark, 'r,g,b'. */
 export const DAYLIGHT = { darkness: 0, rgb: '4,8,22' };
 
+// LIGHTNING (?soundtwins, the thunder's twin): two pixel steps of the sky lifting, wall time: a
+// strong one, a gap, a weaker one. [from s, until s, level]; the night layer (render/light.ts)
+// lets the dark through by the level at night and washes the day white by a little.
+const BOLT_STEPS = [[0, 0.09, 1], [0.21, 0.32, 0.7]];
+let boltAtMs = -1e9;
+
+/**
+ * Starts a lightning flash now.
+ * @param nowMs wall clock, ms
+ */
+export function startLightning(nowMs: number): void {
+  boltAtMs = nowMs;
+}
+
+/**
+ * How strong the lightning is now.
+ * @param nowMs wall clock, ms
+ * @returns 0 (none) .. 1
+ */
+export function lightningLevel(nowMs: number): number {
+  const since = (nowMs - boltAtMs) / 1000;
+  if (since < 0 || since > BOLT_STEPS[BOLT_STEPS.length - 1][1]) return 0;
+  for (const [from, until, level] of BOLT_STEPS) {
+    if (since >= from && since < until) return level;
+  }
+  return 0;
+}
+
 /**
  * Sets how dark the world is.
  * @param level darkness, 0 (day) to 1 (the darkest night)

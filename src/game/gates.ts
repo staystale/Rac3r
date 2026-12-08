@@ -5,6 +5,7 @@
 // track cut adds), told on the notice card as a cut is. Only your car is judged: the AI follow the
 // route's line, which runs through the middle of every gate. Read the gates, never changes them.
 import { sfx } from '../audiosfx.ts';
+import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { game } from './state.ts';
 
@@ -45,6 +46,37 @@ function sideOf(lineStart: Spot, lineEnd: Spot, spot: Spot): number {
 export function segmentsCross(stepFrom: Spot, stepTo: Spot, gateFrom: Spot, gateTo: Spot): boolean {
   return sideOf(stepFrom, stepTo, gateFrom) * sideOf(stepFrom, stepTo, gateTo) < 0
     && sideOf(gateFrom, gateTo, stepFrom) * sideOf(gateFrom, gateTo, stepTo) < 0;
+}
+
+// stand (m), when the car crossed (performance.now), how long it blinks, ms, and each step, ms
+// (m), when the car crossed (performance.now), how long it blinks, ms, and each step of it, ms
+const POLES = { from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, at: -1e9 };
+const POLE_BLINK_MS = 600, POLE_BLINK_STEP_MS = 100, POLE_REACH_M = 1.5;
+
+/**
+ * Starts a gate's two end poles blinking (the crossing's twin).
+ * @param gateFrom one end of the gate
+ * @param gateTo the other end
+ */
+function lightGatePoles(gateFrom: Spot, gateTo: Spot): void {
+  POLES.from = gateFrom;
+  POLES.to = gateTo;
+  POLES.at = performance.now();
+}
+
+/**
+ * Whether a gate pole is one of the just-crossed gate's two end poles, blinking now - and which
+ * step of the blink it is on.
+ * @param x the pole's place, m
+ * @param y the pole's place, m
+ * @returns null (not blinking), or 0 / 1 for the step
+ */
+export function gatePoleBlink(x: number, y: number): 0 | 1 | null {
+  const since = performance.now() - POLES.at;
+  if (since < 0 || since > POLE_BLINK_MS) return null;
+  const isEnd = Math.hypot(x - POLES.from.x, y - POLES.from.y) < POLE_REACH_M
+    || Math.hypot(x - POLES.to.x, y - POLES.to.y) < POLE_REACH_M;
+  return isEnd ? (Math.floor(since / POLE_BLINK_STEP_MS) % 2 ? 1 : 0) : null;
 }
 
 /**
@@ -92,6 +124,7 @@ export function stepGates(): void {
       charge(idx - BOOK.next);
       BOOK.next = idx + 1;
       sfx('checkpoint');   // (owner 12-07: the checkpoint beep is for real checkpoints only)
+      if (FIX.soundtwins) lightGatePoles(gateFrom, gateTo);
       break;
     }
   }

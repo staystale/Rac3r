@@ -185,7 +185,7 @@ export function createHud() {
     // (the lever, a control - never hidden)
     if (state.lowLever) drawLowLever(ctx, rects.lowLever, !!(car as RangeCar).lowRange,
       performance.now() - ((car as RangeCar).rangeRefusedAt ?? -Infinity));
-    drawHudTyreDiagram(ctx, state, rects, car, spec);
+    drawHudTyreDiagram(ctx, state, rects, car, spec, game.pitWheels);
     if (!state.hidden.has('lapTimer')) drawHudLapTimer(ctx, game, rects);
     drawHudTrackTemp(ctx, state, rects);
     drawHudMinimap(ctx, state, rects, game, wallDt);

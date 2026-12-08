@@ -105,6 +105,11 @@ export const FIX = {
   // ?seasongrass (owner 12-07, to judge): the grass ground's shade shifts a little with the local
   // season (UK winter paler, a dry season browner, a wet one greener; desert unchanged)
   seasongrass: atLoad('seasongrass'),
+  // ?soundtwins (owner 12-08: "every audio cue has a visual twin"): lightning with the thunder, the
+  // BEST lap blinking gold with the accolade, the pit stop's results on its sounds' clock (a wheel
+  // flash per wheel-gun shot, the jack's lift, the repair and the fuel as they sound), a Dakar
+  // gate's two poles blinking as you cross it
+  soundtwins: atLoad('soundtwins'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to

@@ -73,6 +73,23 @@ function finishLine(game: HudGame): { label: string; value: string } | null {
     '0') };
 }
 
+// ?soundtwins: how long a new best blinks gold and white, ms, and each step of it (the menu's
+// pixel step)
+const BEST_BLINK_MS = 1500, BEST_BLINK_STEP_MS = 160;
+
+/**
+ * The colour of a BEST time that has just been beaten: gold and white in steps, or null when it is
+ * not blinking.
+ * @param flashedAtMs when the new best was made (performance.now), if it was
+ * @returns the colour, or null
+ */
+function bestBlink(flashedAtMs?: number): string | null {
+  if (flashedAtMs === undefined) return null;
+  const since = performance.now() - flashedAtMs;
+  if (since < 0 || since > BEST_BLINK_MS) return null;
+  return Math.floor(since / BEST_BLINK_STEP_MS) % 2 ? '#ffffff' : '#f2c21b';
+}
+
 /**
  * RALLY STAGE lap panel: READY -> STAGE (running clock) -> FINISH; BEST under.
  * @param ctx
@@ -80,7 +97,8 @@ function finishLine(game: HudGame): { label: string; value: string } | null {
  * @param lapRect the lap panel rectangle
  * @returns {void}
  */
-export function drawHudLapStage(ctx: CanvasRenderingContext2D, stage: HudStage, lapRect: HudRect) {
+export function drawHudLapStage(ctx: CanvasRenderingContext2D, stage: HudStage, lapRect: HudRect,
+  bestFlashAt?: number) {
   const run = stage.state === 'running', done = stage.state === 'done';
   drawHudLabel(ctx, done ? 'FINISH' : 'STAGE', lapRect.x + 8, lapRect.y + 13,
     { size: 11, weight: 700, col: COL.live });
@@ -89,7 +107,8 @@ export function drawHudLapStage(ctx: CanvasRenderingContext2D, stage: HudStage, 
   const newBest = done && stage.best === stage.last;
   drawHudLabel(ctx, newBest ? 'NEW BEST' : stage.best != null ? `BEST ${fmtTime(stage.best)}`
     : stage.state === 'ready' ? 'CROSS THE LINE' : 'BEST --:--.--', lapRect.x + 8, lapRect.y
-    + 26, { size: 9, weight: newBest ? 700 : 600, col: newBest ? COL.live : COL.inkSoft });
+    + 26, { size: 9, weight: newBest ? 700 : 600,
+    col: bestBlink(bestFlashAt) ?? (newBest ? COL.live : COL.inkSoft) });
 }
 
 /**
@@ -276,7 +295,7 @@ export function drawHudLapRace(ctx: CanvasRenderingContext2D, game: HudGame, lap
     { size: 11, weight: 600, align: 'right', col: COL.hudText });
   const bestTxt = game.lap.bestTime ? `BEST ${fmtTime(game.lap.bestTime)}` : 'BEST --:--.--';
   drawHudLabel(ctx, bestTxt, lapRect.x + 8, lapRect.y + 26,
-    { size: 9, weight: 600, col: COL.inkSoft });
+    { size: 9, weight: 600, col: bestBlink(game.bestFlashAt) ?? COL.inkSoft });
   // (?pitstops: the compulsory stop's line - the joker's, PIT for JOKER)
   if (game.pitCue) drawPitCue(ctx, game, lapRect, !!player && player.finish != null);
 }
@@ -335,7 +354,7 @@ export function drawHudLapTimer(ctx: CanvasRenderingContext2D, game: HudGame, re
     const lapNum = Math.max(1, game.lap.lap || 1);
     const race = game.race, stage = game.stage;
     if (LEVEL.endless) drawHudLapEndless(ctx, game, lapRect);
-    else if (LEVEL.stage && stage) drawHudLapStage(ctx, stage, lapRect);
+    else if (LEVEL.stage && stage) drawHudLapStage(ctx, stage, lapRect, game.bestFlashAt);
     else if (race && race.on && LEVEL.joker) {
       drawHudLapJoker(ctx, game, race, lapRect, lapNum);
     } else drawHudLapRace(ctx, game, lapRect, lapNum);
