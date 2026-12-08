@@ -783,7 +783,7 @@ export type Spec = typeof SHARED & RosterRow
     // a police car's roof number: its livery (ai/trafficPolice.ts, render/carsprite.ts)
     police?: number;
     // its visible upgrades (upgradelooks.ts looksOf: ',cage,flares,'; none: '')
-    looks?: string };
+    looks?: string; cargo?: string };
 // Resolve a roster row into a full spec: SHARED defaults + computed wheelbase and yaw inertia.
 
 export function spec(carId: string): Spec {

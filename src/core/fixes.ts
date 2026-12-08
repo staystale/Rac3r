@@ -109,6 +109,9 @@ export const FIX = {
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
   // 1.2 m becomes a loose stone (world/looserocks.ts)
   looserocks: atLoad('looserocks'),
+  // ?barelimbs (owner 12-07: a bare tree's branches did not connect): the leafless winter tree
+  // is drawn as a trunk with limbs that fork out from it (render/trees.ts)
+  barelimbs: atLoad('barelimbs'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
@@ -116,6 +119,9 @@ export const FIX = {
   // ?sardinia (TODO 3c item 2): Sardinia, the Rally Italia Sardegna rough gravel stage
   // (world/levels/sardinia.ts, docs/specs/wrc-sardinia.md)
   sardinia: atLoad('sardinia'),
+  // ?safari (TODO 3c item 2): Safari, the Kenya red-earth stage (world/levels/safari.ts,
+  // docs/specs/wrc-safari.md)
+  safari: atLoad('safari'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
@@ -135,6 +141,14 @@ export const FIX = {
   // the two Stadium Super Trucks (docs/specs/sst.md; src/newcars11.ts), apart from ?sst, the tracks
   sst1: atLoad('sst1'),
   sst2: atLoad('sst2'),
+  // lorry CARGO (docs/specs/cargo.md, owner 12-07; phase A, your own rig): the trailers as data
+  // (a flatbed with pipes, pallets or a container, a box, a fuel and a milk tanker) in the garage's
+  // TRAILER row, their loads' mass and height, their pictures; and, apart, the tankers' spills
+  cargo: atLoad('cargo'),
+  cargospill: atLoad('cargospill'),
+  // more of them (needs ?cargo): the timber trailer with logs, a military flatbed with a tarpaulin,
+  // and a car transporter, loaded and empty
+  cargomore: atLoad('cargomore'),
   // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
   transporta: atLoad('transporta'),
   berlingoh: atLoad('berlingoh'),

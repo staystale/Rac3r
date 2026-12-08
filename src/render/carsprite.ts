@@ -748,7 +748,8 @@ export function createCarSprite() {
   function pixelCar(spec: RenderCarSpec): CarSprite {
     // one sprite per LIVERY (paint, trim, number)
     const key = spec.id + '|' + spec.paint + '|' + spec.trim + '|' + (spec.third || '') + '|'
-      + (spec.num || 0) + (spec.noWing ? '|nowing' : '') + (spec.looks || '');
+      + (spec.num || 0) + (spec.noWing ? '|nowing' : '') + (spec.looks || '')
+      + (spec.cargo ? '|' + spec.cargo : '');
     if (spriteCache.has(key)) return spriteCache.get(key)!;   // has(key) was just true
     const out = paintCarSprite(spec);
     spriteCache.set(key, out);

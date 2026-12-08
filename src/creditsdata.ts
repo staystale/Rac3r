@@ -52,6 +52,14 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'Produced using Copernicus data and information funded by the European Union'
           + ' - EU-DEM layers, via Open Topo Data', licence: 'Copernicus data policy',
         link: 'https://land.copernicus.eu/en/data-policy' },
+      { what: 'Safari (the Kenya Safari Rally stage): the road',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'Safari (the Kenya Safari Rally stage): the heights of the road',
+        who: 'Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological'
+          + ' Survey, via Open Topo Data', licence: 'public domain',
+        link: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-'
+          + 'shuttle-radar-topography-mission-srtm-1' },
       { what: 'Spikes Peak (the hill climb): the road',
         who: `© OpenStreetMap contributors`, licence: 'ODbL',
         link: 'https://www.openstreetmap.org/copyright' },

@@ -47,6 +47,65 @@ export const TEST_LIST: TestEntry[] = [
       + 'taps, sound that comes back only after a reload.',
   },
   {
+    id: 'cargo',
+    added: '2026-12-08',
+    name: 'Lorry cargo, phase A (your own rig): flatbed, box and tanker trailers with loads',
+    where: 'Add ?cargo=1 to the address; garage: the Scanyah R-Series, the TRAILER row cycles '
+      + 'curtainsider, flatbed (pipes / pallets / container), box, fuel tanker, milk tanker, '
+      + 'without',
+    try: 'Pick each trailer and drive: a flatbed with steel pipes (26 t), pallets (20 t) or a '
+      + 'container (24 t, the tallest: it lifts a wheel at about 0.32 g), the box (20 t), a fuel '
+      + 'tanker (27.5 t) and a milk tanker (32.8 t): heavier ones accelerate slower (0-60 km/h '
+      + '20 s for the curtainsider, 28 s for the milk tanker) and weigh more on the cab. Look at '
+      + 'each one from above.',
+    wrong: 'A load that does not look like its name, a trailer that lifts too soon or never, a '
+      + 'picture that jumps or flickers, a trailer left over after you choose WITHOUT.',
+  },
+  {
+    id: 'cargomore',
+    added: '2026-12-08',
+    name: 'More lorry cargo: timber, a military flatbed, a car transporter (needs ?cargo=1)',
+    where: 'Add ?cargo=1&cargomore=1; the TRAILER row of the Scanyah: timber · logs, military · '
+      + 'tarpaulin, car transporter · loaded and empty',
+    try: 'Pick each and look from above: a log stack on bolsters, an olive tarpaulin over crates, '
+      + 'a two-deck transporter with eight cars, and the same empty. Drive them: the loaded '
+      + 'transporter is the tallest load and lifts a wheel earliest (about 0.30 g).',
+    wrong: 'A body that looks like another, a trailer that behaves like the curtainsider, '
+      + 'cars drawn on the empty transporter.',
+  },
+  {
+    id: 'cargospill',
+    added: '2026-12-08',
+    name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
+    where: 'Add ?cargo=1&cargospill=1; the fuel or milk tanker behind the Scanyah; hit a wall or '
+      + 'roll it',
+    try: 'A hard hit on the tanker, or rolling it, opens its tank: the litres run out behind it as '
+      + 'dark fuel or pale milk on the road (as oil does: slippery, about 0.3 of the grip for '
+      + 'fuel, 0.55 for milk; sand, gravel and grass soak it up; rain washes milk away) and the '
+      + 'trailer weighs less as it empties. Drive through it. No fire.',
+    wrong: 'A tank that leaks from a nudge, one that never leaks in a crash, a spill that stays '
+      + 'forever on grass, the truck still the same weight when empty, any fire.',
+  },
+  {
+    id: 'barelimbs',
+    added: '2026-12-08',
+    name: 'Bare winter trees with connected branches',
+    where: 'Test link + &barelimbs=1: any stage with trees, in winter weather',
+    try: 'Look at the leafless trees: a trunk with limbs that fork out from it, and a shadow '
+      + 'that follows them. Firs keep their needles in winter, so a mix is normal.',
+    wrong: 'Limbs that float apart, a tree that does not read as a tree, a bare tree in summer.',
+  },
+  {
+    id: 'safari',
+    added: '2026-12-08',
+    name: 'Safari (WRC stage 4): fast red-earth road across the Kenyan savannah, with water',
+    where: 'Test link + &safari=1: TRACK SELECT > RALLY, Safari Sapphire',
+    try: 'Drive the 4.4 km wide earth road past acacias and termite mounds: two shallow water '
+      + 'splashes cross it (slower, less grip). Small rocks move when hit; boulders do not.',
+    wrong: 'A boulder or tree you cannot avoid on the road, a splash you cannot see coming, '
+      + 'painted lines on the earth, a stage far under 3 or over 6 minutes.',
+  },
+  {
     id: 'looserocks',
     added: '2026-12-08',
     name: 'The little rocks move: every small scenery rock is a loose stone',
