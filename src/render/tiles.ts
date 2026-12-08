@@ -8,6 +8,8 @@ import type { Settings } from "../core/settings.ts";
 import { COL } from "../world/colours.ts";
 import type { Level } from "../world/types.ts";
 import { buildPalette } from "./tilesPalette.ts";
+import { grassTint } from "../world/weather.ts";
+import type { GrassTint } from "../world/weather.ts";
 import { tileBudget, takeTile } from "./tilesBudget.ts";
 import { drainWear } from "./tilesWear.ts";
 import type { GroundSink } from "./glground.ts";
@@ -53,8 +55,12 @@ interface TilesState extends TileState {
   tileDpr: number;
   tilePPM: number;
   tileLayout: number;
+  /** the grass tint the cached tiles were painted under (?seasongrass; null = none) */
+  tileTint: GrassTint | null;
   /** the pixel-mode palette lookup, built on first use */
   paletteLUT: Uint32Array | null;
+  /** the grass tint the lookup was built for (?seasongrass; a table row, null = none) */
+  grassRef: GrassTint | null;
   wearDrainT: number;
   seenEpoch: number;
 }
@@ -365,8 +371,10 @@ function resetOnChange(tcx: TilesCtx) {
   const { view, tiles, state } = tcx;
   // a re-randomised track (Grass Track)
   const layout = LEVEL.subtrack ? LEVEL.subtrack.layoutId || 0 : 0;
+  const tint = grassTint();
   if (state.tileLevel !== LEVEL || state.tileDpr !== view.dpr || state.tilePPM !== view.PPM
-      || state.tileLayout !== layout) {
+      || state.tileLayout !== layout || state.tileTint !== tint) {
+    state.tileTint = tint;
     tiles.clear();
     state.tileLevel = LEVEL;
     state.tileDpr = view.dpr;
@@ -484,8 +492,9 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
     lastStep: null,
     drawnN: 0,                  // art px per tile the last frame was DRAWN at (tools/hwwobble.mjs)
     standIn: false,             // this frame had tiles in view still to paint (tools: pop-in)
-    tileLevel: null, tileDpr: 0, tilePPM: 0, tileLayout: 0,
+    tileLevel: null, tileDpr: 0, tilePPM: 0, tileLayout: 0, tileTint: null,
     paletteLUT: null,           // the pixel-mode palette lookup, built on first use
+    grassRef: null,
     wearDrainT: 0, seenEpoch: -1,
   };
   const ops: DensityOps = {
@@ -501,7 +510,15 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
   return {
     tileState, tiles, TILE_PX, zOfStep,
     /** the pixel-mode palette lookup (the GPU painter snaps to it) */
-    paletteLUT: () => (tileState.paletteLUT ??= buildPalette(helpers)),
+    paletteLUT: () => {
+      // (a new season's grass tint: a new lookup; the GPU painter re-bakes on a new one)
+      const tint = grassTint();
+      if (!tileState.paletteLUT || tileState.grassRef !== tint) {
+        tileState.paletteLUT = buildPalette(helpers, tint);
+        tileState.grassRef = tint;
+      }
+      return tileState.paletteLUT;
+    },
     paintTile: (step: number, i: number, j: number) => paintTile(tcx, step, i, j),
     startTile: (step: number, i: number, j: number) => startTile(tcx, step, i, j),
     stepTile: (job: TileJob) => stepTile(tcx, job),

@@ -98,6 +98,13 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
+  // ?localseason (owner 12-07): the season (and the sun's day length) follows where the level is: a
+  // CLIMATE per level (world/clock.ts climateOf), the local season from the UK game clock; trees,
+  // weather odds, temperatures and sun times read it. Off: the one global UK season as before.
+  localseason: atLoad('localseason'),
+  // ?seasongrass (owner 12-07, to judge): the grass ground's shade shifts a little with the local
+  // season (UK winter paler, a dry season browner, a wet one greener; desert unchanged)
+  seasongrass: atLoad('seasongrass'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
