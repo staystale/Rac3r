@@ -119,6 +119,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'trailer landing faint, a car roll that changed, a sound that sticks or repeats.',
   },
   {
+    id: 'ttfeel',
+    added: '2026-12-08',
+    name: 'The trophy truck from its real numbers: a quick turn no longer swings its tail',
+    where: 'Test link + &ttfeel=1: the garage, OFF-ROAD / ODD, Fjord Effing-150 Trophy Truck; '
+      + 'drive it on dirt and gravel, and turn the wheel quickly at speed on tarmac',
+    try: 'A truck of 2.8 t (it was 2.5): a quick turn of the wheel at 80 km/h settles in about '
+      + 'a second instead of the tail carrying on round (on dirt it ended 37 degrees sideways), '
+      + 'and it still steps out under full power in a corner, as an 850 PS rear-drive truck does.',
+    wrong: 'A trophy truck that grips like a road car, one that spins on a quick turn of the '
+      + 'wheel, one that cannot be caught with a lift and counter-steer, a top speed far from '
+      + '240 km/h.',
+  },
+  {
     id: 'cargospill',
     added: '2026-12-08',
     name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',

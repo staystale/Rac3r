@@ -15,6 +15,8 @@ import { BATCH6B_CARS } from './newcars8.ts';
 import { BATCH7_CARS } from './newcars9.ts';
 import { BATCH9_CARS } from './newcars10.ts';
 import { SST_CARS } from './newcars11.ts';
+import { FIX } from './core/fixes.ts';
+import { TROPHY_FEEL } from './ttfeel.ts';
 import { BATCH8_CARS } from './newcars12.ts';
 import { BATCH10_CARS } from './newcars13.ts';
 import { BATCH11_CARS } from './newcars14.ts';
@@ -703,7 +705,8 @@ export const SCANYAH_TRAILER: RosterRow = {
 };
 
 /** The new cars: their roster rows, in the list's order. */
-export const NEW_CARS: RosterRow[] = [PORCH, SEVEN, TRANSFIT, TROPHY, CIVVIC, DEFUNDER, FOCUST,
+export const NEW_CARS: RosterRow[] = [PORCH, SEVEN, TRANSFIT,
+  FIX.ttfeel ? { ...TROPHY, ...TROPHY_FEEL } : TROPHY, CIVVIC, DEFUNDER, FOCUST,
   CLEO, CLEO_RS, TRANSFIT_LWB, TRANSFIT_SWB, TS010, ROUTEMONSTER, SAXO, STRANGE, SAXO_VTR, TESLA,
   M4GT3, COROLLA, R13, IBIZA, A4AVANT, TRANSFIT_CUSTOM, E36PEAK, SCHOOLBUS,
   SCANYAH, ...BATCH1_CARS, ...BATCH2_CARS, ...BATCH3_CARS, ...BATCH4_CARS,
