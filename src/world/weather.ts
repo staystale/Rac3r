@@ -15,7 +15,6 @@
 // spell dries it by the track temperature (minutes in summer, a long time in winter).
 
 import { calendarAt, CLOCK, levelClimate, localSeason, sunShareNow } from "./clock.ts";
-import { FIX } from "../core/fixes.ts";
 import type { Climate } from "./clock.ts";
 import { lcg } from "../core/random.ts";
 
@@ -67,7 +66,7 @@ const SEASONS: { chance: Record<WeatherKind, number>; airC: [number, number] }[]
     airC: [8, 15] },
 ];
 
-// LOCAL CLIMATES (?localseason, owner 12-07): the weather odds and air range of the places that
+// LOCAL CLIMATES (owner 12-07, passed 12-08): the weather odds and air range of the places that
 // are not the UK, by the UK clock's season (0 winter .. 3 autumn); the south uses the UK rows
 // turned over by six months (clock.ts localSeason). The tropics: wet seasons in the UK's spring
 // and autumn (Mar-May, Oct-Nov), dry otherwise, never snow; the desert: dry and hot, rare rain;
@@ -140,7 +139,7 @@ const SNOWY_SNOW_K = 4, SNOWY_AIR_C = -5;
  * @returns the chances (summing to 1) and the air range, C
  */
 function seasonOdds(season: number, isSnowy: boolean, climate: Climate = levelClimate()) {
-  // a local climate's own row (?localseason); the south uses the UK's, turned over; north = the UK
+  // a local climate's own row; the south uses the UK's, turned over; north = the UK
   const rows = CLIMATE_ROWS[climate], local = localSeason(season, climate);
   const south = climate === 'south' && local === 0 ? SOUTH_WINTER : null;
   const chance = rows ? rows[season].chance : (south ?? SEASONS[local]).chance;
@@ -441,7 +440,7 @@ export function seasonForecast(season: number, isSnowy = false, climate: Climate
   return head + parts.join(' · ') + ` · ${airC[0]}-${airC[1]} °C`;
 }
 
-// GRASS COLOUR BY SEASON (?seasongrass, owner 12-07, to judge): the grass ground's colours shift a
+// GRASS COLOUR BY SEASON (owner 12-07, passed 12-08): the grass ground's colours shift a
 // little toward a tint by the local season: a UK winter paler, a spring fresher, an autumn browner;
 // the tropics' dry season browner, its wet seasons greener; warm: a straw summer, a fresh winter;
 // desert: none. [r, g, b, share] - share is how far toward the tint (render/tilesPalette.ts).
@@ -453,11 +452,10 @@ const GRASS_TINT_WARM: (GrassTint | null)[] = [[110, 172, 84, 0.16], null, [172,
 const TINT_DRY: GrassTint = [176, 150, 88, 0.34], TINT_WET: GrassTint = [92, 168, 70, 0.22];
 
 /**
- * The grass tint of the running event's local season, or null (none, or the flag is off).
+ * The grass tint of the running event's local season, or null (none).
  * @returns [r, g, b, share] or null
  */
 export function grassTint(): GrassTint | null {
-  if (!FIX.seasongrass) return null;
   const ukSeason = weatherSeason() ?? (CLOCK.isOn ? calendarAt(CLOCK.globalS).season : null);
   if (ukSeason === null) return null;
   const climate = levelClimate();

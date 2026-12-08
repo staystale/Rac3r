@@ -505,7 +505,7 @@ function restartNow() {
   // the event's weather from its start (before the cars' tyres take the track temperature and the
   // AI plans its speeds for the wetness)
   // a snowy level's theme biases its weather (weather only: world/weather.ts)
-  // the level's climate first (?localseason: the local season, the sun's day length, the trees)
+  // the level's climate first (the local season, the sun's day length, the trees)
   setLevelClimate(climateOf(LEVEL));
   startWeather(shared.weatherPlan && LEVEL.snowy ? { ...shared.weatherPlan, snowy: true }
     : shared.weatherPlan || null);
