@@ -59,7 +59,7 @@
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
 // rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
 // barelimbs, f1teams, localseason, seasongrass, tapstart2,
-// soundtwins, surfacevar, rollstart2 passed 12-08.)
+// soundtwins, surfacevar, rollstart2, watersplash, smokefade2 passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
@@ -108,9 +108,6 @@ export const FIX = {
   // ?turiniclear: Turini's mid-stage dressing on the racing line moves to the outside of its bend
   // (world/levels/turiniclear.ts)
   turiniclear: atLoad('turiniclear'),
-  // ?watersplash (owner 12-07): ripples, spray and a bow wave from wheels in standing liquid
-  // (render/watersplash.ts)
-  watersplash: atLoad('watersplash'),
   // ?rollsound (owner 12-08: "there wasn't any crash sounds when it rolled over"): a rolled lorry
   // or trailer sounds as big as it is - its impacts and roll crunch scaled by its mass, its own
   // trailer heard as yours (audiorollheft.ts, game/crashsounds.ts)

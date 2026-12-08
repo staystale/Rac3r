@@ -1,4 +1,4 @@
-// watersoundcheck.mjs - THE WATER SOUNDS IN THE GAME (?watersplash): in the real game with sound
+// watersoundcheck.mjs - THE WATER SOUNDS IN THE GAME: in the real game with sound
 // running, the player's wheels are made to stand in a puddle (marks.wheelsOf wrapped) while the demo
 // driver runs. Measures
 //  - start: ms between the first droplet puff of a wheel and its puddle splash starting (both the
@@ -54,7 +54,7 @@ try {
       return push.apply(this, items);
     };
   });
-  await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&watersplash=1&level=${level}`);
+  await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&level=${level}`);
   await page.mouse.click(400, 200);
   await page.evaluate((lv) => window.__game.launch(lv, 'hatch-rwd', { ai: 3, laps: 3 }), level);
   await page.waitForFunction(() => window.__game.audio.state === 'running', null, { timeout: 15000 });
@@ -95,7 +95,7 @@ try {
     const before = sfx.SFX_LOG.length;
     await wait(1500);
     const dryEvents = sfx.SFX_LOG.length - before;
-    // the ford (?watersplash, owner 12-08: B4): the wheels in water for 4 s at speed, then out. The entry
+    // the ford (owner 12-08: B4): the wheels in water for 4 s at speed, then out. The entry
     // splashes, the run's lower splashes and the exit splash by time against the first and last puff
     sfx.SFX_LOG.length = 0;
     window.__puffAt.length = 0;

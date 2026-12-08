@@ -1,4 +1,4 @@
-// render/watersplash.ts - WHEELS IN STANDING LIQUID (?watersplash): a puddle, a ford, a splash
+// render/watersplash.ts - WHEELS IN STANDING LIQUID: a puddle, a ford, a splash
 // cover or spilled oil. The ground's own spray (dust, mud, snow: world/surfaces.ts) is untouched;
 // this adds, per wheel actually in the liquid, scaled by the car's speed: ripple rings spreading
 // from the wheel, a spray of droplets flung sideways, and - when a front wheel is in it - a V bow

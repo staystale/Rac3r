@@ -5,7 +5,7 @@
 // cap). The alpha is the LAST DRAWN one (an ended puff: a frame before it went). A puff gone while
 // drawn at an alpha over 0.05 is a POP, either way (the stepped fade used to end at 0.125 x its
 // opacity and then cut); the goal is 0. ?puffmax=N makes the pool small, to force the cap.
-//   CHECK_PORT=8095 node tools/puffcount.mjs [extra query, e.g. &smokefade2=1] [seconds=60]
+//   CHECK_PORT=8095 node tools/puffcount.mjs [extra query, e.g. &puffmax=200] [seconds=60]
 //   AIN=19 (AI cars) LEVEL=knobhill SEEDS=1,2
 import { startServer, launchBrowser } from './lib/browser.mjs';
 
@@ -13,7 +13,7 @@ const extra = process.argv[2] ?? '', SECONDS = Number(process.argv[3] || 60);
 const level = process.env.LEVEL || 'knobhill', ai = Number(process.env.AIN || 19);
 const seeds = (process.env.SEEDS || '1,2').split(',');
 const FADE_STEPS = 4, POP_ALPHA = 0.05, FRAME_S = 1 / 60, TAIL_S = 0.25, OUT_S = 0.2;
-const fade2 = /smokefade2=1/.test(extra);
+const fade2 = true;   // (the fade is the default since 12-08)
 const srv = await startServer();
 const browser = await launchBrowser();
 try {

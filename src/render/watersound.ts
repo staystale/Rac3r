@@ -1,4 +1,4 @@
-// render/watersound.ts - THE SOUND OF WATER SPLASHES (?watersplash; owner picks 12-08). The visual
+// render/watersound.ts - THE SOUND OF WATER SPLASHES (owner picks 12-08). The visual
 // is render/watersplash.ts; this puts its sounds on the same frames:
 //  - PUDDLE: one splash (puddle-1 or -2 at random) per wheel the moment it enters standing liquid
 //    at a speed that throws spray, louder the faster (SPEED_DB down at the spray's slowest), by the

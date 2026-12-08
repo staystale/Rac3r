@@ -8,9 +8,8 @@ import type {
   Cam, Chip, ParticleCar, Puff, PuffHit, RenderMarks, RenderWheel, View,
 } from "./types.ts";
 import {
-  dropChip, dropOldest, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, retirePuff, SMOKE_FADE2,
+  dropChip, dropOldest, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, retirePuff,
 } from './fxroom.ts';
-import { FIX } from '../core/fixes.ts';
 import { emitTankSpray, liquidOf, type WaterPuff } from './watersplash.ts';
 import { emitWaterAndSound } from './watersound.ts';
 import { tyreSmokeStrength } from './tyresmoke.ts';
@@ -155,9 +154,10 @@ function makeRoom(ctx: ParticleCtx, puffs: Puff[], rgb: string): void {
     } else if (puff.ai && !puff.out && far > aiFar) { aiFar = far; aiAt = i; }
     if (puff.out) fading++;
   }
-  // (?smokefade2: one that is on the screen fades out, the faintest, instead of going at once)
+  // (one that is on the screen fades out, the faintest, instead of going at once; the oldest or an
+  // AI's goes only when every puff is already fading)
   if (offAt >= 0) { puffs.splice(offAt, 1); return; }
-  if (SMOKE_FADE2 && fadeFaintest(puffs)) return;
+  if (fadeFaintest(puffs)) return;
   if (aiAt >= 0) retirePuff(puffs, aiAt, fading);
   else dropOldest(puffs, rgb, fading);
 }
@@ -236,11 +236,10 @@ function emitSpray(ctx: ParticleCtx, car: ParticleCar, marks: RenderMarks, wallD
   // each wheel throws what is under IT (marks.ts wheelsOf: world/wear.ts stepWear's sample)
   const wheels = marks.wheelsOf(car);
   let rate = 0;
-  const sprayOf = (wheel: RenderWheel) => (FIX.watersplash && liquidOf(wheel) ? null
-    : wheel.spray);
+  const sprayOf = (wheel: RenderWheel) => (liquidOf(wheel) ? null : wheel.spray);
   for (const wheel of wheels) rate += (sprayOf(wheel)?.rate ?? 0) / 4;
   // (the water's sounds with it: render/watersound.ts)
-  if (FIX.watersplash) emitWaterAndSound(waterPuffOf(ctx), ctx, car, wheels, wallDt);
+  emitWaterAndSound(waterPuffOf(ctx), ctx, car, wheels, wallDt);
   if (!rate) { state.sprayDebt = 0; return; }
   const speed = Math.hypot(car.vx, car.vy);
   if (speed < 1.5) { state.sprayDebt = 0; return; }
