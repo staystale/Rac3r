@@ -361,8 +361,9 @@ function bindPalette(webgl: WebGL2RenderingContext, palette: PaletteTex, lookup:
     webgl.activeTexture(webgl.TEXTURE0);
     return;
   }
-  if (palette.tex) webgl.deleteTexture(palette.tex);
-  const tex = webgl.createTexture()!;
+  // a new lookup is uploaded INTO the same texture: deleting it and creating another turned the
+  // ground black on the next palette change (a season's grass tint), measured
+  const tex = palette.tex ?? webgl.createTexture()!;
   Object.assign(palette, { tex, lookup });
   webgl.bindTexture(webgl.TEXTURE_3D, tex);
   webgl.texImage3D(webgl.TEXTURE_3D, 0, webgl.R32UI, 32, 32, 32, 0, webgl.RED_INTEGER,
