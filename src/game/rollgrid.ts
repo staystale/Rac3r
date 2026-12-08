@@ -16,6 +16,7 @@ import { HW_LINE_M, HW_ROLL_PACE, hwPoleS, hwSlot } from '../highwayrace.ts';
 import { LEVEL } from '../world/state.ts';
 import { onTrackSmooth, querySubtrack } from '../world/tyrewall.ts';
 import { GRID_STEP, gridColumn } from './grid.ts';
+import { bendTable, tableMarkerAt } from './rollbend.ts';
 import { slotBackM } from './gridlen.ts';
 import { shared, game, hwLevel } from './state.ts';
 import type { GameStart } from './state.ts';
@@ -33,6 +34,10 @@ const HW_PLACES: { columnM: number; backM: number }[] = [];
  * @returns road m and m/s (shared: read before the next call)
  */
 export function markerAt(start: GameStart, time: number) {
+  if (start.markerTable) {
+    start.markerRow = tableMarkerAt(start.markerTable, time, MARK, start.markerRow ?? 0);
+    return MARK;
+  }
   const pace = start.markerPace!, accel = start.markerAccel!,
     rise = Number.isFinite(accel) ? pace / accel : 0;
   if (time < rise) {
@@ -75,6 +80,23 @@ export function armRollGrid(start: GameStart, back: number, pace: number, accel:
   start.markerAccel = accel;
   // (the lap's line is trackDist 0: from the pole's place forward to the wrap)
   return markerTimeTo(total - poleD, pace, accel);
+}
+
+/**
+ * ?rollstart2, once the field is spawned (every body's slot and tip point known): the marker's
+ * speed held down through the bends the field's most tip-prone body could not take at the pace
+ * (game/rollbend.ts); the green's time is the later one that gives. Nothing when no bend holds
+ * the pace down.
+ */
+export function fitRollGreen(): void {
+  const start = game.start;
+  if (!FIX.rollstart2 || !start.on || !start.rolling || LEVEL.endless
+    || start.markerS0 === undefined) return;
+  const sub = LEVEL.subtrack!, lineM = sub.totalDist - start.markerS0;
+  const table = bendTable(sub, start.markerS0, lineM, start.markerPace!, start.markerAccel!);
+  if (!table) return;
+  start.markerTable = table;
+  start.tGreen = start.tGreen0 = table.t[table.t.length - 1];
 }
 
 /**

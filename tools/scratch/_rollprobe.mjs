@@ -22,7 +22,7 @@ function tick() {
   log.prevT = start.t;
   if (!(dt > 0 && dt < 0.1)) return;
   const row = { t: start.t, reds: log.lights.reds, green: !!start.green || start.t >= start.tGreen,
-    on: start.on, speed, pre: !!log.inPre, placed: !!start.placed, x: car.x, y: car.y, hd: car.heading, gap: trailer ? trailer.pinGap : 0, free: trailer ? !!trailer.pinFree : 0, roll: car.roll ? car.roll.phase : 0, hit: car.dmgHits || 0, thd: trailer ? trailer.heading : 0, tyaw: trailer ? trailer.yawRate : 0, tx: trailer ? trailer.x : 0, ty: trailer ? trailer.y : 0 };
+    on: start.on, speed, pre: !!log.inPre, placed: !!start.placed, x: car.x, y: car.y, hd: car.heading, gap: trailer ? trailer.pinGap : 0, free: trailer ? !!trailer.pinFree : 0, roll: car.roll ? car.roll.phase : 0, hit: car.dmgHits || 0, latG: trailer && trailer.t && trailer.t.ay ? Math.abs(trailer.t.ay) / 9.81 : 0, pullShare: trailer && trailer._tipPull && log.tipPoint ? Math.abs(trailer._tipPull) / log.tipPoint(trailer) : 0, cabLatG: car.t && car.t.ay ? Math.abs(car.t.ay) / 9.81 : 0, thd: trailer ? trailer.heading : 0, tyaw: trailer ? trailer.yawRate : 0, tx: trailer ? trailer.x : 0, ty: trailer ? trailer.y : 0 };
   if (trailer) {
     const tspeed = Math.hypot(trailer.vx, trailer.vy);
     if (log.prev) {
@@ -59,7 +59,8 @@ try {
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(async () => {
     const lamps = await import('/src/world/startlights.ts');
-    window.__rp = { lights: lamps.START_LIGHTS, rows: [] };
+    const tip = await import('/src/physics/tip.ts');
+    window.__rp = { lights: lamps.START_LIGHTS, rows: [], tipPoint: tip.tipPoint };
   });
   await page.evaluate(`window.__rpTick = ${tick.toString()};`);
   if (PREROLL) await page.evaluate(async () => {
@@ -101,7 +102,7 @@ try {
     redsToGreenS: f(rows[greenAt]?.t - rows[firstRed]?.t, 2), speedAtGreen: f(speedAtGreen),
     peakTrailerAccel: f(peak('accel')), peakHitchForceN: f(peak('force'), 0), peakJerk: f(peak('jerk'), 0),
     biggestTractorDvFrame: f(peak('dvTractor'), 3), prerolledRows: preRows.length, prerollEndS: f(preRows[preRows.length - 1]?.t, 2), preSpeedEnd: f(preRows[preRows.length - 1]?.speed), prePeakForceN: f(peak('force', preRows), 0), prePeakJerk: f(peak('jerk', preRows), 0), prePinFree: preRows.some((row) => row.pinFree),
-    rolledAtS: f(rows.find((row) => row.roll && row.roll !== 0)?.t, 2),
+    peakTipShare: f(Math.max(0, ...rows.map((row) => row.pullShare ?? 0)), 3), peakLatG: f(Math.max(0, ...rows.map((row) => row.latG ?? 0)), 3), rolledAtS: f(rows.find((row) => row.roll && row.roll !== 0)?.t, 2),
     pinFreeEver: rows.some((row) => row.pinFree), pinFreeAtS: f(rows.find((row) => row.pinFree)?.t, 2),
     pinGapMax: f(Math.max(0, ...rows.map((row) => row.pinGap)), 3), errors: errors.slice(0, 2).join(' | ') || 'none' }));
   if (process.env.WIN) { const [a, b] = process.env.WIN.split(',').map(Number); for (let i = a; i < b; i++) { const r = rows[i]; console.log('WIN ' + i + ' t' + r.t.toFixed(3) + ' pl' + (r.placed ? 1 : 0) + ' v' + r.speed.toFixed(2) + ' tv' + (r.tspeed ?? 0).toFixed(2) + ' gap' + (r.gap ?? 0).toFixed(3) + ' x' + r.x.toFixed(1) + ' y' + r.y.toFixed(1) + ' h' + r.hd.toFixed(3) + ' roll' + r.roll + ' hits' + r.hit + ' free' + (r.free ? 1 : 0) + ' thd' + r.thd.toFixed(4) + ' tyaw' + r.tyaw.toFixed(4) + ' tx' + r.tx.toFixed(2) + ' ty' + r.ty.toFixed(2)); } }

@@ -21,11 +21,11 @@ export const TEST_LIST: TestEntry[] = [
     try: 'After the loading screen the field is already rolling at the pace, in formation, and '
       + 'the camera lands on you moving; the 3-2-1 starts a moment after it lands and GO '
       + 'comes on the line as before. Look at the trailer: it follows the cab without a snatch, '
-      + 'and on the highway it stays on at the start.',
-    wrong: 'A trailer that comes off or snatches at the start, a jerk as the screen lifts, a long '
-      + 'wait before the 3-2-1, the field standing still when the loading screen goes, a '
-      + 'car that is out of its place in the formation at GO. (A tall load rolling in the '
-      + 'last oval bend is known - not new.)',
+      + 'and on the highway it stays on at the start. On an oval the field slows into the bend '
+      + 'with a lorry in it (a car-only field keeps its pace), and no lorry rolls over.',
+    wrong: 'A trailer that comes off or snatches at the start, a lorry that rolls over in the '
+      + 'formation, a jerk as the screen lifts, a long wait before the 3-2-1, the field standing '
+      + 'still when the loading screen goes, a car out of its place in the formation at GO.',
   },
   {
     id: 'hwyshade',

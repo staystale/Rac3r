@@ -483,9 +483,14 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   in one frame). Now the formation is stepped ahead under the loading cover by the sim's own step
   (+0.4-1.0 s of cover at x1, +5.9 s at x4: the steps cost 4x), the trailer lined up at the cab's speed
   on the first placement, the sim runs on through the fly-in and the 3-2-1 begins 0.2 s after it
-  lands: shown to GO 5.2-5.4 s. The oval bend is not cured: lorries roll over in the formation's last
-  bend at 16 m/s (0.6 g across; curtain 7.6 s, tanker 7.4, logs 7.1, box 7.4, container 9.8 with its pin
-  free at 6.7), today and with the switch alike.
+  lands: shown to GO 5.2-5.4 s. THE BEND (game/rollbend.ts): the formation carried lorries round the
+  oval's last bend at 16 m/s (0.8 g across at the trailer, 1.3-1.9x its tip point) and every trailer
+  type rolled over (7-10 s in, switch or no switch). The marker's speed is now capped through each
+  bend so no body in the field passes 60 % of its tip point (physics/tip.ts tipPoint; the trailer's
+  0.45 g), eased in and out at the 2.5 m/s2 build-up; the green stays on the line and is later
+  (the pre-roll starts that much earlier under the cover, shown to GO still 5.2 s). Peak share of the tip
+  point reached 0.15-0.71 over five levels and five trailer types, 0 rollovers, 0 broken pins; a car-only
+  field has no table and keeps its curve.
 - THE LOADING PAGE ASKS FOR THE TAP (passed 12-08, game/tapstart.ts): TAP TO START is the menu's
   own button in the boot bar's place (no layout shift: tools/tapstart2check.mjs), the page stays up
   as the cover until 2 race frames are drawn after the tap, then fades 450 ms on the compositor
