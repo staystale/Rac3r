@@ -90,6 +90,9 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?f1spread (owner 12-08: "F1 table looked okay"): the F1 team cars' pace follows their
+  // levels, about a second first to last (src/newcars16.ts F1_SPREAD_LEVELS)
+  f1spread: atLoad('f1spread'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
