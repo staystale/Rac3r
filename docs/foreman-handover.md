@@ -4,6 +4,31 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-08 afternoon)
+
+Served: round300 cb001310 (+ 90f67bdf TODO only). PASSED today, now default: f1teams (names approved),
+gritty menu sounds, localseason, seasongrass (after the black-ground fix), soundtwins, surfacevar,
+tapstart2 (TAP TO START on the loading page; old START pane deleted), rollstart2 (rolling starts
+pre-rolled under the cover, trailers lined up, formation slows in bends for rigs), watersplash
+(+ ford sound B4, live), smokefade2, new cars (nextgen1-3, sst1/sst2, batch 7). No whoosh lines on
+rolls (owner: never). REJECTED: ?hwyshade/?circuitshade - the stepped height/slope shading IS the
+wanted terrain look (memory terrain-shading-look).
+FIXED: black ground tiles (glpaint bindPalette deleted/re-made the palette texture; now uploads in
+place; grass tint moves only grass colours). Truck rolls had light thuds (?rollsound, mass-scaled).
+UNDER TEST (switches): cargo, cargomore, cargospill (leak from one hole, impact spray), cargoroll
+(per-type roll looks), truckdebris, rollsound, cargoloose (straps, loose pieces, transporter throws
+real driverless cars via game.traffic.wrecks), f1spread (owner: keep the 1 s gap; engines capped 9;
+verify now checks no stock level 10), safari/safariford, WRC 5, dakar, looserocks, sst tracks,
+aiupgrades, older sound entries, fordsound (confirm B4 in game).
+IN PROGRESS: H - car invisible for a while after the Safari ford (still drivable, comes back;
+cars have NO wet/dirt look, so not a rebuild); then the small fixed grey/black tile (bottom-left of
+the screen, world-fixed per J). G2 - audio used the sim's seeded Math.random (sound timing changed
+random outcomes): moving all audio to its own generator + simhash/renderhash proof.
+OWNER TO ANSWER: Pembreezy C (page _listen/pembreezy, worker/h-killder 6b0ec4d7 held), WRC/Dakar
+tests, AI upgrades and old sound entries pass?, which unfinished level next (H's list given).
+LESSON: never use the keep-both merge helper on testlist/fixes/NOTES when entries were deleted on
+either side (it resurrected passed switches 3 times today).
+
 ## Where we are (12-08 morning)
 
 Served: round300 f1a6b987. Merged since 12-08 early: cargofix (garage trailer choice reaches the race;
