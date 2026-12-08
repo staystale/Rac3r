@@ -6,6 +6,7 @@
 
 import { CONES, LEVEL } from "./world/state.ts";
 import { cornerTyres } from "./world/lampplan.ts";
+import { FX0, FX1, FY0, FY1 } from "./world/bounds.ts";
 import { fileAtRest, rebuildRestGrid } from "./cones/coneGrid.ts";
 import { stepCones } from "./cones/coneStep.ts";
 import { joinAwake, wakeAll } from "./cones/coneSleep.ts";
@@ -110,12 +111,21 @@ function tapeSections(list: Loose[]): TapeSection[] {
 }
 
 /**
+ * Whether an object stands on the floor the loose objects live on.
+ * @param obj the object
+ * @returns true when it does
+ */
+const onFloor = (obj: LevelObj) => obj.x >= FX0 && obj.x <= FX1 && obj.y >= FY0 && obj.y <= FY1;
+
+/**
  * Rebuild the list, tape sections and rest grid for the level.
  * @param ctx the cones context
  */
 function resetCones(ctx: ConesCtx) {
-  // the level's objects, and the tyre rings round its corner floodlights
-  ctx.list = [...CONES, ...cornerTyres(LEVEL)].map(live);
+  // the level's objects, and the tyre rings round its corner floodlights; one the map stood
+  // outside the floor (a mapped tyre wall can: Pembreezy) is not placed - it would slide to the
+  // floor's edge when woken
+  ctx.list = [...CONES, ...cornerTyres(LEVEL)].filter(onFloor).map(live);
   ctx.hits.length = 0;
   ctx.list.forEach((obj, i) => { obj._n = i; }); ctx.nextN = ctx.list.length;
   // the tape SECTIONS: consecutive posts of the same tape
