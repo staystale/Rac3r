@@ -1,4 +1,4 @@
-// audiowaterbed.ts - THE WATER BEDS (?watersplash; owner picks 12-08): the CRAWL loop (crawl-5, a
+// audiowaterbed.ts - THE WATER BEDS (owner picks 12-08): the CRAWL loop (crawl-5, a
 // wade through a small river) that plays while your wheels are in water at a walking pace, the
 // speed where only the bow wave shows; and the FORD slot, the bed of a long wade at speed. The
 // FORD bed is the crawl loop at the ford level; the owner's pick (12-08, "sounds probably B4": a

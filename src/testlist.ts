@@ -47,17 +47,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'wrong way, something floating over the other leg of a hairpin.',
   },
   {
-    id: 'smokefade2',
-    added: '2026-12-08',
-    name: 'Smoke and dust trails fade out and never pop',
-    where: 'Test link + &smokefade2=1',
-    try: 'Burn out, drift, drive on gravel and sand with other cars around, and with smoke from a '
-      + 'damaged engine: the trails should thin and fade out to nothing, never vanish in one '
-      + 'step.',
-    wrong: 'A trail or a cloud that disappears at once, a puff that blinks out at the end, smoke '
-      + 'that looks different from before in any other way.',
-  },
-  {
     id: 'acropolis',
     added: '2026-12-08',
     name: 'Acropolis (WRC stage 5): narrow rocky mountain gravel climb in Greece',
@@ -79,32 +68,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'different from a puddle.',
   },
   {
-    id: 'watersplash',
-    added: '2026-12-08',
-    name: 'Splashes from wheels in puddles, fords, oil, fuel and milk',
-    where: 'Test link + &watersplash=1 (+ &safari=1 for the two big splashes): any puddle',
-    try: 'Drive through a puddle fast: ripple rings round each wheel in the water, droplets '
-      + 'flung sideways, a white V behind the nose, and a splash sound from each wheel as it '
-      + 'enters (louder the faster; two kinds at random). Under about 20 km/h only the V, and a '
-      + 'wading sound (a river crawl). Put one wheel in a puddle: only that wheel throws and '
-      + 'splashes. Drive along the edge of a puddle, over a white line: the ripples stay on the '
-      + 'water and fade out, none pops; a ripple that loses its water (a tyre wiped it away) '
-      + 'fades out. Oil is dark; a puddle takes the ground colour. Drive through a tanker spill '
-      + '(&cargo=1&cargospill=1): milk throws off-white, fuel a faint violet; same ripples, '
-      + 'droplets, V and sounds.',
-    wrong: 'Spray from a wheel that is on dry ground, a ripple ring on the kerb line or the dry '
-      + 'ground beside the water, a ring or droplet that jumps in size or vanishes while you can '
-      + 'see it, a splash on a frozen puddle, a splash sound that comes after or before the '
-      + 'droplets, a wading sound on dry ground or that does not fade out, a milk or fuel spill '
-      + 'that throws nothing, a car that slows or '
-      + 'stutters in a ford, the puddle itself looking different.',
-  },
-  {
     id: 'fordsound',
     added: '2026-12-08',
     name: 'The ford sound (the owner picked B4): entry splash, run, exit splash',
-    where: 'Test link + &watersplash=1&safari=1&safariford=1: drive through the Safari ford at '
-      + 'speed',
+    where: 'Test link + &safari=1&safariford=1: drive through the Safari ford at 40 to 80 km/h',
     try: 'As the front wheels go in: the entry splashes and a river bed that swells. While you '
       + 'cross: a lower splash about every half second, louder the faster you go. As the last '
       + 'wheel comes out: one exit splash, and the river fades away. A short puddle has no exit '

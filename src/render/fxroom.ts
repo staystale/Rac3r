@@ -19,25 +19,16 @@ const PUFF_FADE_STEPS = 4;
 // every third frame, each at its own moment): one that has lost its liquid fades out
 const LIQUID_RECHECK_S = 0.05;
 
-// ?smokefade2=1 (owner 12-07: "smoke / exhaust trail still seems to pop / completely vanish
-// sometimes"): a puff never goes from visible to gone in one frame. Its last PUFF_TAIL_S fade to
-// nothing (the 4 steps ended at 0.125 of its opacity and then cut), and a full pool lets the
+// THE SMOKE FADE (passed 12-08; owner 12-07: "smoke / exhaust trail still seems to pop /
+// completely vanish sometimes"): a puff never goes from visible to gone in one frame. Its last
+// PUFF_TAIL_S fade to nothing (the 4 steps ended at 0.125 of its opacity and then cut), and a full
+// pool lets the
 // FAINTEST puff go - fading out over PUFF_OUT_S - instead of deleting one outright (a pool may hold
 // PUFF_SPARE over its size while they fade).
 const PUFF_TAIL_S = 0.25, PUFF_OUT_S = 0.2, PUFF_SPARE = 200;
 // water puffs (ripples, droplets, the bow wave) are many and short: a full pool may hold this many
 // over its size while they fade out
 const WATER_SPARE = 800;
-
-/**
- * Whether the link asks for the smoke fade (?smokefade2=1).
- * @returns true when it does
- */
-function isSmokeFade2(): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get('smokefade2') === '1';
-}
-export const SMOKE_FADE2 = isSmokeFade2();
 
 /**
  * The pool size from the page's `?puffmax=N` (a test dial: a small pool forces the cap), else the
@@ -53,7 +44,7 @@ export function puffMaxAtLoad(fallback: number): number {
 
 /**
  * How visible a puff is now, as drawn: its fade step, half, its own opacity (and with
- * ?smokefade2=1 the tail's fade to nothing).
+ * the tail's fade to nothing).
  * @param puff the puff
  * @returns the alpha 0..0.5
  */
@@ -61,10 +52,8 @@ export function puffAlpha(puff: Puff): number {
   const fade = Math.min(puff.age / puff.life, 0.999);
   const steps = Math.ceil((1 - fade) * PUFF_FADE_STEPS) / PUFF_FADE_STEPS;
   let alpha = steps * 0.5 * (puff.alpha ?? 1);
-  if (SMOKE_FADE2) {
-    const left = Math.max(0, puff.life - puff.age);
-    alpha *= puff.out ? left / PUFF_OUT_S : Math.min(1, left / PUFF_TAIL_S);
-  }
+  const left = Math.max(0, puff.life - puff.age);
+  alpha *= puff.out ? left / PUFF_OUT_S : Math.min(1, left / PUFF_TAIL_S);
   return alpha;
 }
 
@@ -94,7 +83,7 @@ export function puffGrowth(puff: Puff): number {
 
 /**
  * Let a puff go from a full pool: a water puff on the screen fades out over PUFF_OUT_S (always,
- * with or without ?smokefade2), up to PUFF_SPARE of them at a time; any other, or past the spare,
+ * as every puff now), up to PUFF_SPARE of them at a time; any other, or past the spare,
  * is removed.
  * @param puffs the pool
  * @param index the puff's index
@@ -124,7 +113,7 @@ export function dropOldest(puffs: Puff[], rgb: string, fading: number): void {
 }
 
 /**
- * ?smokefade2=1: make room in a full pool by fading the faintest puff out (it stays PUFF_OUT_S);
+ * Make room in a full pool by fading the faintest puff out (it stays PUFF_OUT_S);
  * past the spare the faintest goes at once.
  * @param puffs the pool
  * @returns true when a puff is fading or gone (room is made), false when none could be let go

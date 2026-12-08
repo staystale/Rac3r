@@ -177,7 +177,7 @@ export interface PuffHit {
 
 // One puff of thrown material.
 export interface Puff {
-  /** ?smokefade2: let go of by a full pool and fading out over its last PUFF_OUT_S */
+  /** let go of by a full pool and fading out over its last PUFF_OUT_S */
   out?: boolean;
   x: number;
   y: number;
