@@ -21,7 +21,7 @@ import { NEW_LOOKS_7 } from "./newcarlooks7.ts";
 import { BATCH6B_LOOKS } from "./newcarlooks8.ts";
 import { BATCH7_LOOKS } from "./newcarlooks9.ts";
 import { BATCH9_LOOKS } from "./newcarlooks10.ts";
-import { SST_LOOKS } from "./newcarlooks11.ts";
+import { SST_LOOKS } from "./sstlooks.ts";
 import { BATCH8_LOOKS } from "./newcarlooks12.ts";
 import { BATCH10_LOOKS } from "./newcarlooks13.ts";
 import { BATCH11_LOOKS } from "./newcarlooks14.ts";

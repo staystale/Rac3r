@@ -119,23 +119,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'trailer landing faint, a car roll that changed, a sound that sticks or repeats.',
   },
   {
-    id: 'sstlook',
-    added: '2026-12-08',
-    name: 'The Super Trucks from real numbers: their look and how they slide',
-    where: 'Test link + &sstlook=1 (add &sst=1 for the SST tracks): the garage, OFF-ROAD / ODD, '
-      + 'Stadyum Supa Truck SST-1 and SST-2 Lite; drive them on gravel, dirt and tarmac',
-    try: 'From above: a pickup shell with a short tall cab, a scooped bonnet, an open bed and a '
-      + 'big flat wing on endplates across the back, the big tyres standing outside the narrow '
-      + 'body at all four corners; the SST-1 white with red and blue, the SST-2 black with a '
-      + 'yellow and orange flame. Rolled, the wing shows against the low bed. Driving: still '
-      + 'a 600 hp rear-drive truck that steps out under power, but a corner entered fast on '
-      + 'tarmac no longer spins it, and a slide past the limit can be caught with a lift and '
-      + 'counter-steer.',
-    wrong: 'A truck that still spins on a quick turn of the wheel at speed, one that grips like a '
-      + 'road car and never steps out under power, a body that looks like another car, a wing '
-      + 'or tyre drawn through the shell, the old look with the switch on.',
-  },
-  {
     id: 'cargospill',
     added: '2026-12-08',
     name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
