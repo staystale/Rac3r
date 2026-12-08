@@ -44,6 +44,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   'sweaty-lamb': 'RALLY STAGE', 'spikes-peak': 'HILL CLIMB', 'shelsley-squalls': 'HILL CLIMB',
   'prescot-free': 'HILL CLIMB', turini: 'RALLY STAGE · MONTE', 'dakar-1': 'DAKAR STAGE',
   ouninpohja: 'RALLY STAGE · FINLAND', sardinia: 'RALLY STAGE · SARDINIA',
+  safari: 'RALLY STAGE · KENYA',
   'dakar-2': 'DAKAR STAGE',
   'dakar-3': 'DAKAR STAGE',
   killder: 'RALLY STAGE · FOREST', 'slidden-hill': 'RALLYCROSS', 'grass-track': 'AUTOGRASS',
@@ -143,6 +144,28 @@ function drawRoadMap(canvas: HTMLCanvasElement, level: Level) {
     ctx.fillStyle = i % 2 ? '#111' : '#fff';
   ctx.fillRect(mapX(finish.x) - 5 + (i % 2) * 5, mapY(finish.y) - 5 + (i >> 1) * 5, 5, 5);
   }
+}
+
+/**
+ * THE START SCREEN (the owner's design 12-07): the logo and ONE button, TAP TO START, in the menu's
+ * own pane and button (so its look, press flash and sound are the menu's); shown when the loading
+ * screen has asked for the first tap. The tap is the sound's first gesture.
+ * @param menu the menu context
+ * @param onTap what the tap does (the main menu and its race start)
+ */
+export function showStartMenu(menu: Menu, onTap: () => void): void {
+  menu.root.className = '';
+  const panel = addPane(menu, false);
+  panel.classList.add('mainmenu');
+  panel.style.width = '';
+  const logoBox = addElement(panel, 'div', '', 'logobox');
+  const logo = addElement(logoBox, 'img', '', 'logo') as HTMLImageElement;
+  logo.src = 'assets/logo.jpg';
+  logo.alt = 'RAC3R - a driving sandbox';
+  const buttons = addElement(panel, 'div', '', 'btns');
+  // (no ghost-click wait: this is the tap the page has been waiting for)
+  menu.openedAt = 0;
+  addButton(menu, buttons, 'TAP TO START', onTap, 'go');
 }
 
 /**

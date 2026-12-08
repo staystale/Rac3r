@@ -77,12 +77,13 @@ export interface MarkWheel {
   key: string; x: number; y: number; slip: number; width: number;
   mark?: Mark | null;   // set only by loose surfaces (undefined = ordinary skid marks), or a rim
   spray?: Spray | null; heat: number;
+  liquid?: string | null; under?: string;   // standing liquid under it (render/watersplash.ts)
   front: boolean;   // on the front axle (render/tyresmoke.ts)
 }
 
 /** What the marks read of a car. */
 /** The ground as the marks read it (the car's, cars.ts, or a level's). */
-type MarkSurface = WheelGround & { id?: string };
+type MarkSurface = WheelGround & { id?: string; under?: string };
 
 interface MarkCar {
   x: number; y: number; heading: number;
@@ -673,6 +674,15 @@ function markAcross(car: MarkCar, corner: number, side: number, gone: boolean): 
   return gone ? Math.sign(side) * dragReach(car, corner) : side;
 }
 
+/**
+ * The standing liquid under a wheel: puddle or oil (render/watersplash.ts).
+ * @param ground the ground under the wheel
+ * @returns its id, or null
+ */
+function liquidIdOf(ground: MarkSurface): string | null {
+  return ground.id === 'puddle' || ground.id === 'oil' ? ground.id : null;
+}
+
 function listWheels(car: MarkCar): MarkWheel[] {
   if (car._markId === undefined) car._markId = nextMarkId++;
   const spec = car.spec, telem = car.t;
@@ -704,6 +714,8 @@ function listWheels(car: MarkCar): MarkWheel[] {
       // set only by loose surfaces (undefined = ordinary skid marks), or a rim's score
       mark: gouge ? MARK_GOUGE : bare ? null : markOf(ground),
       spray: gone ? undefined : ground.spray,
+      liquid: gone ? null : liquidIdOf(ground),
+      under: ground.under,
       heat: car.tyreT ? car.tyreT[(along > 0 ? 0 : 2) + (side > 0 ? 0 : 1)] : 60,
       front: along > 0,
     });

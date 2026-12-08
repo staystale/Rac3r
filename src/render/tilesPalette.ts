@@ -57,12 +57,50 @@ function collectPalette(helpers: PaletteHelpers) {
   return pal;
 }
 
+// the surfaces whose colours are the grass the season tints (?seasongrass)
+const GRASS_ART = ['grass', 'grassShort', 'grassLong'];
+
+/**
+ * The lookup with the grass entries moved toward the season's tint (the palette's own grass
+ * colours, so nothing else shifts).
+ * @param lut the lookup, ABGR
+ * @param helpers the renderer helpers
+ * @param tint [r, g, b, share]
+ * @returns the lookup (a new one)
+ */
+function tintGrass(lut: Uint32Array, helpers: PaletteHelpers, tint: number[]) {
+  const grass = new Set<number>();
+  const pack = (rgb: number[]) => ((255 << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0]) >>> 0;
+  const only: Record<string, typeof helpers.SURFACE_ART[string]> = {};
+  for (const artId of GRASS_ART) only[artId] = helpers.SURFACE_ART[artId];
+  const grassPal = collectPalette({ SURFACE_ART: only, PUDDLE_TINT: helpers.PUDDLE_TINT });
+  for (const colour of grassPal) grass.add(pack(colour));
+  const shifted = new Map<number, number>();
+  const out = new Uint32Array(lut.length), share = tint[3];
+  for (let i = 0; i < lut.length; i++) {
+    const colour = lut[i];
+    let moved = shifted.get(colour);
+    if (moved === undefined) {
+      moved = colour;
+      if (grass.has(colour)) {
+        const channel = (shift: number, toward: number) =>
+          Math.round(((colour >> shift) & 255) * (1 - share) + toward * share);
+        moved = (255 << 24) | (channel(16, tint[2]) << 16) | (channel(8, tint[1]) << 8)
+          | channel(0, tint[0]);
+      }
+      shifted.set(colour, moved);
+    }
+    out[i] = moved;
+  }
+  return out;
+}
+
 /**
  * The 32768-entry lookup (5 bits a channel) from a colour to its nearest palette entry.
  * @param helpers the renderer helpers (SURFACE_ART, PUDDLE_TINT)
  * @returns the lookup, ABGR pixels
  */
-export function buildPalette(helpers: PaletteHelpers) {
+export function buildPalette(helpers: PaletteHelpers, grassTint: number[] | null = null) {
   const pal = collectPalette(helpers);
   const lut = new Uint32Array(32768);
   for (let index = 0; index < 32768; index++) {
@@ -77,5 +115,5 @@ export function buildPalette(helpers: PaletteHelpers) {
     const chosen = pal[best];
     lut[index] = (255 << 24) | (chosen[2] << 16) | (chosen[1] << 8) | chosen[0];
   }
-  return lut;
+  return grassTint ? tintGrass(lut, helpers, grassTint) : lut;
 }
