@@ -41,6 +41,8 @@ export interface SampleBank {
   points: number[]; loopsOn: AudioBuffer[]; loopsOff: AudioBuffer[];
   gear: AudioBuffer[]; blowoff: AudioBuffer[]; pops: AudioBuffer[]; turbo: AudioBuffer;
   turboCfg: { gain: number; rate0: number; span: number };
+  /** dB off the whole voice (FAMILY_TRIM_DB) */
+  trimDb?: number;
 }
 /** What the voice reads of the car each frame. */
 export interface VoiceInput {
@@ -59,6 +61,8 @@ const RATE_MIN = 0.35, RATE_MAX = 3;
 const GLIDE_S = 0.03;
 // the whole voice's level (the files are normalised to a common loudness)
 const VOICE_LEVEL = 0.8;
+// dB off a family's whole voice (owner 12-07: the six-cylinder at full revs -1.5 dB)
+const FAMILY_TRIM_DB: Record<string, number> = { six: -1.5 };
 
 /**
  * Reads a 16-bit mono WAV file (the bake's: a 44-byte header).
@@ -212,7 +216,7 @@ export async function loadBank(ctx: BaseAudioContext, manifest: SoundManifest, f
     grab(manifest.turbo[varId].file)]);
   const { gain, rate0, span } = manifest.turbo[varId];
   return { points: fam.points, loopsOn, loopsOff, gear, blowoff, pops, turbo,
-    turboCfg: { gain, rate0, span } };
+    turboCfg: { gain, rate0, span }, trimDb: FAMILY_TRIM_DB[famId] };
 }
 
 /**
@@ -379,7 +383,7 @@ function updateWhistle(core: Core, boostIn: number, rpm: number, now: number): v
 export function createSampleVoice(ctx: BaseAudioContext, out: AudioNode, bank: SampleBank,
   tone: CarTone): SampleVoice {
   const mix = ctx.createGain(), shelf = ctx.createBiquadFilter();
-  mix.gain.value = VOICE_LEVEL;
+  mix.gain.value = VOICE_LEVEL * 10 ** ((bank.trimDb ?? 0) / 20);
   shelf.type = 'lowshelf';
   shelf.frequency.value = 300;
   shelf.gain.value = tone.shelfDb;
