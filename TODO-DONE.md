@@ -19,6 +19,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-08, THE OLDER SOUND CHECKS (owner: "the older sound checks pass ... Most of the sounds I've heard seem good now"; no switches, testlist entries removed)
+- [x] aisqueal, soundwake, soundpolish, menusound, firsttap: the AI squeal and quieter menu race, sound returning after leaving the page and the button sounds, the sound polish (crash ducking, rebalanced levels, no clicks), the menu race's own sound, and the first tap without lag.
+
 ## PASSED 12-08, THE NEW CARS (owner: "most of the new cars are good though, so yeah, we can pass them."; ?nextgen1, ?nextgen2, ?nextgen3, ?sst1, ?sst2 and car batch 7's ?hylux, ?discoverer, ?patroll, ?p405, ?zx16v, ?countryman, ?kamass, ?unimug deleted, the cars in the roster and their classes)
 
 - The three Next Gen Cup cars (Naffcar Chevvy Camarro ZL1, Naffcar Fjord Mustung Dark Hoarse, Naffcar Toyoter Camree XSE; Naffcar class), the two Stadium Super Trucks (Stadyum Supa Truck SST-1 and SST-2 Lite; Off-road / Super truck) and car batch 7 (Toyoter Hylux, Lend Discoverer, Nissun Patroll, Pugoat 405 Mi16, Citrone Zee-Ex 16V, Minnie Countryman, Kamass 4326, Mershady Unimug) are always in the roster. ?sst, the Super Truck TRACKS, is a separate switch and stays under test. Their built notes (specs, measured numbers, names) are in the sections below and in docs/specs/sst.md.

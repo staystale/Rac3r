@@ -80,17 +80,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'of the ford, a click where the river starts or stops, the bed louder than the engine.',
   },
   {
-    id: 'firsttap',
-    added: '2026-12-07',
-    name: 'The first tap does not lag; the sound returns after leaving the page',
-    where: 'Any link; on the iPhone',
-    try: 'Open the game and tap the first button (TEST MODE): it should answer at once. Then '
-      + 'leave for another app for a minute, come back and tap anything: the sound should be back '
-      + '(a second tap if the first did not bring it).',
-    wrong: 'A long freeze on the first tap, no sound after coming back even after two or three '
-      + 'taps, sound that comes back only after a reload.',
-  },
-  {
     id: 'cargo',
     added: '2026-12-08',
     name: 'Lorry cargo, phase A (your own rig): flatbed, box and tanker trailers with loads',
@@ -226,33 +215,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'look does not match its grip, sand where a dune field should be and is not.',
   },
   {
-    id: 'aisqueal',
-    added: '2026-12-07',
-    name: 'Other cars squeal, quieter menu race, silence when the page is left',
-    where: 'Any race; the menu',
-    try: 'In a race, drive close to other cars through a corner or at the start: the nearest two '
-      + 'or three that squeal should be heard, louder as you get near, gone beyond about 40 m. '
-      + 'Behind the menu: the race should sit clearly under the menu clicks. Switch to another tab '
-      + 'or app: all sound should stop; come back and tap: it returns.',
-    wrong: 'A squeal from a far car or from a car that is not sliding, one that cuts in and out '
-      + 'while the car keeps sliding, the menu race still too loud, sound from the game while '
-      + 'its tab is hidden, no sound after coming back and tapping.',
-  },
-  {
-    id: 'soundwake',
-    added: '2026-12-07',
-    name: 'Sound after leaving the game, and the button sounds (menus and in-race HUD)',
-    where: 'Any link',
-    try: 'Leave the game for another app (or lock the phone) and come back, with the menu up and '
-      + 'in a race: tap once, the sound should be back. Then tap every kind of button: menu '
-      + 'buttons, tabs, arrows, sliders (a tick when you let go), the stat rows, the walkthrough '
-      + 'NEXT / SKIP, and in a race RESTART, RESET, the pause II, the volume chip, LIGHTS and '
-      + 'the steer arrows, the speed readout (units). BACK and CLOSE should sound different '
-      + 'from RESUME and LAUNCH.',
-    wrong: 'No sound after coming back (even after a tap), a button or slider that is silent, '
-      + 'the first tap after a page load silent, a held pedal that clicks.',
-  },
-  {
     id: 'fairstages',
     added: '2026-12-07',
     name: 'Fair hairpins: stones, posts, tape and ground on every stage with tape (now default)',
@@ -337,33 +299,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Gates you cannot see, a gate that counts when you missed it or not when you passed, '
       + 'a bog you cannot get out of, the map showing the route or you, racers lost, a stage far '
       + 'under 3 or over 6 minutes, the compass pointing the wrong way.',
-  },
-  {
-    id: 'soundpolish',
-    added: '2026-12-06',
-    name: 'Sound polish: crashes duck the engine and loops; levels rebalanced; no clicks',
-    where: 'Any race; crash into a wall at low, medium and high speed; drive on a kerb, in rain, '
-      + 'shift gears at full throttle',
-    try: 'A medium or heavy crash dips the engine, road and rain for a moment (about 6 dB, a '
-      + 'quarter second) so the crash cuts through. Heavy is louder than medium, medium than '
-      + 'light. A tyre burst, the kerb thumps and the rain are quieter than before; the gear '
-      + 'thunk, a bumper pushed along and the five-cylinder at high revs are louder.',
-    wrong: 'A click when a sound starts or stops, a crash that is not louder than the engine, '
-      + 'the engine staying ducked after a crash, a crash that is itself ducked.',
-  },
-  {
-    id: 'menusound',
-    added: '2026-12-06',
-    name: 'Sound in the menu race: the car behind the menu has its engine, road sounds, '
-      + 'crashes and rain, quieter than a race',
-    where: 'Open the game to the main menu, then tap anywhere once',
-    try: 'After your first tap in the menu the race behind it has sound: the engine of the car the '
-      + 'camera follows, tyres, a crash if one happens, rain on a wet track. It is clearly quieter '
-      + 'than in a race. Start a race: it comes up to full level with no click. Go back to the '
-      + 'menu: it goes quiet again. The SOUND screen volume and MUTE still work.',
-    wrong: 'Silence after a tap, sound before any tap (impossible on a phone), a click or a stuck '
-      + 'engine when switching, the stadium start cheer in the menu, a menu race as loud as a '
-      + 'race.',
   },
   {
     id: 'aiupgrades',
