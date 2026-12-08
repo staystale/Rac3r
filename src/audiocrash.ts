@@ -86,7 +86,9 @@ export function loadCrashBank(ctx: BaseAudioContext): Promise<void> {
       BITS_BANK[key] = { buffer: await grabSound(ctx, SOUND_BASE, bits.file), grains: bits.grains };
     }));
     // (the layers: the recordings the material table names; the others are never fetched)
-    await loadLayerKeys(ctx, Object.values(MATERIAL_LAYER).flatMap((layer) => layer.keys));
+    // (a material's companions and its rare extra too: a tree's leaves, a bush's plywood)
+    await loadLayerKeys(ctx, Object.values(MATERIAL_LAYER).flatMap((layer) =>
+      [...layer.keys, ...(layer.plus ?? []), ...(layer.rare ? [layer.rare.key] : [])]));
     bankState = 'ready';
   }).catch(() => { bankState = 'failed'; });
 }
@@ -303,6 +305,12 @@ function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
   for (const key of extras) {
     const gain = pick.gain * (LAYER_TRIM[key] ?? 1) / (LAYER_TRIM[pick.key] ?? 1);
     playOne(ctx, out, { key, gain, rate: 1, tier: 'layer' }, level, true, LAYER_FADE_S);
+    // (logged only when its recording is loaded: the log counts the sounds that start)
+    if (LAYER_BANK[key]) {
+      CRASH_LOG.push({ key: 'layer:' + key, gain, rate: 1, tier: 'layer+' + material,
+        size: event.size, kind: event.kind, isOwn: event.isOwn,
+        level: gain * level * CRASH_MASTER });
+    }
   }
   CRASH_LOG.push({ key: 'layer:' + pick.key, gain: pick.gain, rate: 1, tier: 'layer:' + material,
     size: event.size, kind: event.kind, isOwn: event.isOwn,
