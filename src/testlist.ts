@@ -24,6 +24,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'leaves), a wooden fence or a pallet (some plywood cracks).',
     wrong: 'A sound that is much too loud or quiet beside its neighbours, the wrong jingle for the '
       + 'place, a hit with no sound, a click or pop at the start or end of any of them.',
+  },
+  {
     id: 'tapstart',
     added: '2026-12-07',
     name: 'TAP TO START after the first load; the menu and its race then start',
