@@ -73,6 +73,15 @@ export function chooseTrailer(car: Tractor, choice: string | undefined): void {
     car.trailer = undefined;
   }
 }
+/**
+ * The bodies a car tows (its trailer, hitched or loose), none for a car without one.
+ * @param car the car
+ * @returns the trailers
+ */
+export function towedBodies(car: unknown): Trailer[] {
+  const trailer = (car as Tractor).trailer;
+  return trailer ? [trailer] : [];
+}
 // m the fifth wheel sits ahead of the tractor's rear axle
 const FIFTH_WHEEL_AHEAD = 0.5;
 const GRAVITY = 9.81;
