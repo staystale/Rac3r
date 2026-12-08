@@ -15,11 +15,13 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'seasongrass',
     added: '2026-12-08',
-    name: 'Grass shade by season: back OFF (it drew black floor strips)',
-    where: 'The plain link: the Lab floor, the highway, any level',
-    try: 'No black strips or blocks in the floor, the car never vanishes, the Lab floor and the '
-      + 'road their old colours. (The seasonal grass comes back once its fault is fixed.)',
-    wrong: 'Any black floor tile or strip, a vanishing car, a greenish Lab floor or road.',
+    name: 'Grass shade by season, fixed: no black floor, only the grass changes',
+    where: 'Test link + &seasongrass=1: the Lab, the test track, Thruston, Spikes Peak, highways',
+    try: 'Drive for a minute on each: the grass is a little paler in winter, fresher in spring, '
+      + 'browner in autumn (SETUP > SEASON). The floor, the tarmac and the white lines keep their '
+      + 'colours. Also on the plain link (no flag): no black anywhere.',
+    wrong: 'Any black floor tile, strip or block, a vanishing car, a greenish Lab floor or road, '
+      + 'white lines that are not white.',
   },
   {
     id: 'nowhoosh',
