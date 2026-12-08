@@ -4,6 +4,7 @@
 // The simulation lives in src/cones/ (coneConsts, coneWalls, coneCar, coneTape, coneGrid,
 // coneStep); this file builds the one context they share and returns the cones object.
 
+import { FX0, FX1, FY0, FY1 } from "./world/bounds.ts";
 import { CONES, LEVEL } from "./world/state.ts";
 import { cornerTyres } from "./world/lampplan.ts";
 import { fileAtRest, rebuildRestGrid } from "./cones/coneGrid.ts";
@@ -109,6 +110,27 @@ function tapeSections(list: Loose[]): TapeSection[] {
   return sections;
 }
 
+// m past the farthest loose object a level placed that the objects' floor reaches
+const PLACED_REACH_M = 2;
+
+/**
+ * The floor the loose objects live on: the world's, widened to hold every object the level
+ * placed (a mapped tyre wall can stand outside it; it slid to the floor's edge when woken). The
+ * world's edge itself - kerb, run-off, fence - is not touched.
+ * @param list the level's loose objects at load
+ * @returns the rectangle, m
+ */
+function floorHolding(list: Loose[]): ConesCtx['floor'] {
+  const floor = { x0: FX0, x1: FX1, y0: FY0, y1: FY1 };
+  for (const obj of list) {
+    if (obj.x < floor.x0) floor.x0 = obj.x - PLACED_REACH_M;
+    if (obj.x > floor.x1) floor.x1 = obj.x + PLACED_REACH_M;
+    if (obj.y < floor.y0) floor.y0 = obj.y - PLACED_REACH_M;
+    if (obj.y > floor.y1) floor.y1 = obj.y + PLACED_REACH_M;
+  }
+  return floor;
+}
+
 /**
  * Rebuild the list, tape sections and rest grid for the level.
  * @param ctx the cones context
@@ -121,6 +143,7 @@ function resetCones(ctx: ConesCtx) {
   // the tape SECTIONS: consecutive posts of the same tape
   ctx.sections = tapeSections(ctx.list); ctx.puffs = [];
   rebuildRestGrid(ctx);
+  ctx.floor = floorHolding(ctx.list);
 }
 
 // A PERSISTENT GRID of the objects AT REST (cones/coneGrid.ts), built once per level (reset) —
@@ -140,6 +163,7 @@ export function createCones({ objectHits = true }: { objectHits?: boolean } = {}
     restGrid: new Map(),        // cell key -> objects at rest in it
     movers: [], prevMovers: [], awake: [],
     burst: [],                  // reused every step
+    floor: { x0: FX0, x1: FX1, y0: FY0, y1: FY1 },
   };
   const { hits } = ctx;
   const reset = () => {

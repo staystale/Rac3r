@@ -90,4 +90,7 @@ export interface ConesCtx {
   movers: Loose[]; prevMovers: Loose[];
   awake: Loose[];   // the objects a step walks, in list order (cones/coneSleep.ts)
   burst: Loose[];   // reused every step
+  // the rectangle loose objects are kept in: the world's floor, widened to hold every object the
+  // level placed (cones/coneStep.ts)
+  floor: { x0: number; x1: number; y0: number; y1: number };
 }

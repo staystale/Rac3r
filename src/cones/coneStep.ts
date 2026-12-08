@@ -1,7 +1,6 @@
 // cones/coneStep.ts: one simulation step of the loose objects: motion by mode (roll, flip,
 // wobble, flat slide), spin, the floor, the cars' hits, then the object-object collisions.
 import { STONE_KINDS } from './stones.ts';
-import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
 import { BROKEN, DRAG, REST_V, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M, TUMBLE_EASE,
   TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
@@ -162,8 +161,8 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
 
   if (obj.down > 0 && obj.down < 1) obj.down = Math.min(1, obj.down + dt * 6);
   // the floor rectangle (S-B: the lab is 520 x 1000)
-  obj.x = Math.max(FX0, Math.min(FX1, obj.x));
-  obj.y = Math.max(FY0, Math.min(FY1, obj.y));
+  obj.x = Math.max(ctx.floor.x0, Math.min(ctx.floor.x1, obj.x));
+  obj.y = Math.max(ctx.floor.y0, Math.min(ctx.floor.y1, obj.y));
 
   // MOVING (or not yet re-filed) objects test every car here; RESTING ones are found per car
   // from the grid below (MEASURED, 5 AI on
