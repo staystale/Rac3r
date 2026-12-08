@@ -1,0 +1,17 @@
+SPLASH SOUNDS (for ?watersplash). Real recordings (Freesound previews, default client header), 22050 Hz mono. A = one-shots peak -3 dBFS; B and C = steady loops with a 0.5 s crossfaded seam.
+
+splash-puddle-1.wav <- Water Puddle Splash by cookies+policy, CC0 1.0, https://freesound.org/people/cookies+policy/sounds/563021/
+splash-puddle-2.wav <- Splash by swordofkings128, CC0 1.0, https://freesound.org/people/swordofkings128/sounds/398032/
+splash-puddle-3.wav <- Car_Drive_Splash_02.wav by BenDrain, CC0 1.0, https://freesound.org/people/BenDrain/sounds/487826/
+splash-puddle-4.wav <- 16_Car driving through burst water main on Wilton Way.MP3 by bengomori, CC0 1.0, https://freesound.org/people/bengomori/sounds/381698/
+splash-puddle-5.wav <- Car_Drive_Splash_01.wav by BenDrain, CC0 1.0, https://freesound.org/people/BenDrain/sounds/487825/
+splash-ford-1.wav <- Car driving through a ford.Wav by NeilSeggar, CC BY/4.0, https://freesound.org/people/NeilSeggar/sounds/335622/  [CREDIT NEEDED]
+splash-ford-2.wav <- car going through ford.mp3 by soundmary, CC BY/4.0, https://freesound.org/people/soundmary/sounds/194969/  [CREDIT NEEDED]
+splash-ford-3.wav <- 15_Car driving through burst water main on Wilton Way.MP3 by bengomori, CC0 1.0, https://freesound.org/people/bengomori/sounds/381699/
+splash-ford-4.wav <- Buttsbury Wash by naturenotesuk, CC0 1.0, https://freesound.org/people/naturenotesuk/sounds/424930/
+splash-ford-5.wav <- 180716 Car passes, wet splashy rain street TORONTO.flac by TRP, CC0 1.0, https://freesound.org/people/TRP/sounds/572425/
+splash-crawl-1.wav <- Water Sloshing by vmgraw, CC0 1.0, https://freesound.org/people/vmgraw/sounds/235625/
+splash-crawl-2.wav <- water slosh.wav by pawsound, CC0 1.0, https://freesound.org/people/pawsound/sounds/154879/
+splash-crawl-3.wav <- Wading in Shallow Water.wav by ryansitz, CC0 1.0, https://freesound.org/people/ryansitz/sounds/342932/
+splash-crawl-4.wav <- Walking through water by rosenberg3, CC0 1.0, https://freesound.org/people/rosenberg3/sounds/627004/
+splash-crawl-5.wav <- WATRMvmt_Outdoor, Small River, Wading Through water, Distant Traffic Hum, Recording 1, Tascam DR-05X, Mono, 48Khs, 24 bit_JW Audio by JW_Audio, CC0 1.0, https://freesound.org/people/JW_Audio/sounds/803665/
