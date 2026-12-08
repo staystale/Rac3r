@@ -19,6 +19,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-08, THE SUPER TRUCKS FROM REAL NUMBERS (owner: "Super trucks pass."; ?sstlook deleted, the default; the five SST tracks stay behind ?sst)
+- [x] Both Stadium Super Trucks rebuilt from the series' real numbers (worker G2): 1,300 kg, 4.09 m by 1.75 m, 35 in tyres, 660 mm of travel, the big rear wing; a new top-down look (an open bed, a tall cab, a scooped bonnet, the wing on endplates, tyres outboard; two liveries) and side profile (render/sstlooks.ts, render/carprofile2.ts). Handling: a step of the wheel at 80 km/h on tarmac used to spin the SST-1 (overshoot 1.29, 58 deg of slip, never settled); now 1.01, 3 deg, settled in 0.7 s; coasting past the limit 2 to 7 deg; peak grip unchanged (1.06 to 1.12 g tarmac, 0.73 dirt). The held full-throttle slide stays. Laps: Thruston 89.3 s to 87.9 s, sst-lalively 66.8 s to 66.0 s. Garage numbers 226 km/h, 0-100 5.6 s. The simhash changes wherever an SST races.
+
 ## PASSED 12-08, AI UPGRADES AND FAIR HAIRPINS (owner: "1. Yes", "2. Yeah")
 - [x] AI upgrades (?aiupgrades deleted, the default): an AI car's levels vary only in a race whose event has a spec; no event has one yet (they come with Story), so every AI races at its stock build.
 - [x] Fair hairpins on every taped stage (Spikes Peak, the rally stages, rallycross): no boulder near the road edge, posts 1.6 m out, no tape on bends under 12 m radius, no climb inside a hairpin. No switch (it was default); testlist entry removed.

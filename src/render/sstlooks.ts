@@ -1,5 +1,5 @@
-// render/sstlooks.ts - THE STADIUM SUPER TRUCKS FROM ABOVE, built from the real trucks (?sstlook,
-// owner 12-08: "I don't really like how they look ... based on real images of Super Trucks").
+// render/sstlooks.ts - THE STADIUM SUPER TRUCKS FROM ABOVE, built from the real trucks (owner
+// 12-08: "I don't really like how they look ... based on real images of Super Trucks"; passed).
 // Nose +x. What the real trucks show from above (Wikipedia "Stadium Super Trucks"; The Checkered
 // Flag, "Introducing Stadium Super Trucks", 2015; the series' photographs): a pickup-style
 // fibreglass shell 4.09 m long and 1.75 m wide over a steel tube frame - a short tall cab, a short
@@ -184,8 +184,8 @@ function paintSst(spr: SpriteCtx, liv: Livery): void {
   paintEnds(spr, shell);
 }
 
-/** The super trucks' bodies by id (render/newcarlooks11.ts takes them with ?sstlook). */
-export const SST_REAL_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
+/** The super trucks' bodies by id (render/carlooks.ts LOOKS takes them). */
+export const SST_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['stadyum-sst1', { paint: (spr) => paintSst(spr, SST1_LIVERY), bare: true }],
   ['stadyum-sst2', { paint: (spr) => paintSst(spr, SST2_LIVERY), bare: true }],
 ];

@@ -238,11 +238,11 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 0.97, "massKg": 1345, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   "renolt-lagoona": { "topKph": 208, "zeroTo100": 9.4, "brake100": 47.1,
     "gripG": 0.97, "massKg": 1280, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
-  // (measured alone: tools/carstats.mjs stadyum-sst1,stadyum-sst2 with SST1=1 SST2=1)
-  "stadyum-sst1": { "topKph": 225, "zeroTo100": 6, "brake100": 41.7,
-    "gripG": 1.07, "massKg": 1315, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
-  "stadyum-sst2": { "topKph": 202, "zeroTo100": 6.3, "brake100": 41.2,
-    "gripG": 1.14, "massKg": 1200, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs stadyum-sst1,stadyum-sst2)
+  "stadyum-sst1": { "topKph": 226, "zeroTo100": 5.6, "brake100": 40.4,
+    "gripG": 1.13, "massKg": 1300, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "stadyum-sst2": { "topKph": 204, "zeroTo100": 5.6, "brake100": 40.6,
+    "gripG": 1.18, "massKg": 1200, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs, TRANSPORTA=1 BERLINGOH=1 VIVARRO=1 CONNECTT=1 MONSTA=1)
   "vee-dub-transporta": { "topKph": 164, "zeroTo100": 13.1, "brake100": 51.7,
     "gripG": 0.81, "massKg": 1850, "drive": "FWD", "aids": { "abs": true, "tcs": false } },

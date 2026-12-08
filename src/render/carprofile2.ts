@@ -2,28 +2,18 @@
 // (render/carprofile.ts spreads them into PROFILES: a file of its own, carprofile.ts being at
 // its line cap).
 import type { CarProfile } from "./carprofile.ts";
-import { FIX } from "../core/fixes.ts";
 
-// ?sstlook: the real trucks from the side (Wikipedia: 1.57 m high; photographs): the big flat wing
-// over the tail (about 1.3 m up, over the low open bed), the tall short cab, the raked screen and
-// the short bonnet sloping to the nose
-const SST_SIDE: Record<string, CarProfile> = {
+/** The extra cars' profiles by roster id. */
+export const EXTRA_PROFILES: Record<string, CarProfile> = {
+  // the super trucks from the side (Wikipedia: 1.57 m high; photographs): the big flat wing over
+  // the tail (about 1.3 m up, over the low open bed), the tall short cab, the raked screen and the
+  // short bonnet sloping to the nose
   'stadyum-sst1': { len: 4.09, waist: 0.96, glass: [0.43, 0.63], roof: [[0, 0.55], [0.01, 1.28],
     [0.11, 1.3], [0.12, 0.98], [0.4, 1.0], [0.43, 1.35], [0.47, 1.57], [0.6, 1.57], [0.68, 1.08],
     [0.95, 0.93], [1, 0.62]] },
   'stadyum-sst2': { len: 3.9, waist: 0.94, glass: [0.42, 0.62], roof: [[0, 0.52], [0.01, 1.24],
     [0.11, 1.26], [0.12, 0.95], [0.38, 0.97], [0.42, 1.32], [0.46, 1.52], [0.6, 1.52], [0.68, 1.05],
     [0.95, 0.9], [1, 0.6]] },
-};
-
-/** The extra cars' profiles by roster id. */
-export const EXTRA_PROFILES: Record<string, CarProfile> = {
-  // super trucks (EST from photos): a low open bed, a tall short cab with a raked screen, a short
-  // steep bonnet; the SST-1 is 1.57 m high (Wikipedia)
-  'stadyum-sst1': { len: 4.09, waist: 1.0, glass: [0.4, 0.62], roof: [[0, 0.65], [0.02, 0.95],
-    [0.32, 0.97], [0.36, 1.2], [0.4, 1.55], [0.6, 1.57], [0.68, 1.1], [0.95, 1.0], [1, 0.7]] },
-  'stadyum-sst2': { len: 3.9, waist: 0.98, glass: [0.4, 0.62], roof: [[0, 0.62], [0.02, 0.92],
-    [0.32, 0.95], [0.36, 1.18], [0.4, 1.5], [0.6, 1.52], [0.68, 1.08], [0.95, 0.98], [1, 0.68]] },
   // batch 8 part A's vans: the box to the cab, the raked screen, the short bonnet (EST from photos)
   'vee-dub-transporta': { len: 4.892,
     windows: [[0.57, 0.725, 1.2, 1.8], [0.735, 0.8, 1.2, 1.9]],
@@ -139,5 +129,4 @@ export const EXTRA_PROFILES: Record<string, CarProfile> = {
   'f1t-indya': { len: 4.7, roof: [[0, 0.42], [0.07, 0.42], [0.09, 0.45], [0.4, 0.86],
     [0.46, 0.95], [0.52, 0.62], [0.62, 0.55], [0.78, 0.42], [0.95, 0.25], [1, 0.18]],
     open: { tub: 0.36, wings: [[0, 0.07, 0.42, 0.95, 0.75], [0.94, 1, 0.08, 0.2, 1]] } },
-  ...(FIX.sstlook ? SST_SIDE : {}),
 };
