@@ -138,6 +138,9 @@ export const FIX = {
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
+  // ?ttfeel (owner 12-08: "maybe check them too", after the Super Trucks that spun): the trophy
+  // truck's weight, tyres and axle stiffness from its real numbers (ttfeel.ts)
+  ttfeel: atLoad('ttfeel'),
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),
