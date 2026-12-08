@@ -16,7 +16,6 @@
 // switch deleted; the names approved with it (NOTES.md register).
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve } from './realcars.ts';
-import { FIX } from './core/fixes.ts';
 
 /** Freeari F1-08: +2 % power, +1.2 % grip on the shared spec. */
 const F1TFREEARI: RosterRow = {
@@ -179,7 +178,7 @@ const F1TINDYA: RosterRow = {
   paint: '#e8731a', trim: '#2a7a3a', glass: '#9aa0ae',
 };
 
-// THE WIDER SPREAD (?f1spread; owner 12-08: "can the cars upgrade levels vary a bit more across
+// THE WIDER SPREAD (owner 12-08: "can the cars upgrade levels vary a bit more across
 // the teams", the table OK'd the same day): each team's levels, [engine, body, suspension,
 // drivetrain, quality], and its row's pace from them: power from the engine's level, downforce
 // and grip from the body's, grip too from the suspension's, the gear change from the
@@ -209,7 +208,7 @@ const MU_SUSPENSION_STEP = 0.0050 * SPREAD_SCALE, DOWNFORCE_STEP = 0.02 * SPREAD
 const SHIFT_BY_LEVEL = [1.3, 1.15, 1, 0.85, 0.7, 0.55, 0.42, 0.3, 0.24, 0.2];
 
 /**
- * A team's row at its levels (?f1spread): the old row's shared spec, its pace from the levels.
+ * A team's row at its levels: the shared spec, its pace from the levels.
  * @param row the old row
  * @returns the row with the power, grip, downforce and gear change its levels give
  */
@@ -243,5 +242,5 @@ const F1TEAM_ROWS: RosterRow[] = [
   F1THONDER,
   F1TINDYA,
 ];
-/** The team cars; ?f1spread: their pace follows their levels. */
-export const F1TEAM_CARS: RosterRow[] = FIX.f1spread ? F1TEAM_ROWS.map(atLevels) : F1TEAM_ROWS;
+/** The team cars: their pace follows their levels. */
+export const F1TEAM_CARS: RosterRow[] = F1TEAM_ROWS.map(atLevels);

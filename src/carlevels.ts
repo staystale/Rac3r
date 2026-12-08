@@ -15,7 +15,6 @@ import { roadStockRow } from './roadversions.ts';
 import { BATCH3_RALLY } from './newcars4.ts';
 import { BATCH4_RALLY } from './newcars5.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
-import { FIX } from './core/fixes.ts';
 
 /** The five agreed stats. */
 export type StatName = 'engine' | 'body' | 'suspension' | 'drivetrain' | 'quality';
@@ -160,8 +159,8 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'darcia-loggan': [3, 3, 3, 3, 8],
   'nissun-jook': [3, 3, 3, 3, 8],
   'adl-enviro400': [3, 3, 3, 3, 8],
-  // ?f1spread: the F1 teams' own levels (owner 12-08), over the rows above (newcars16.ts)
-  ...(FIX.f1spread ? F1_SPREAD_LEVELS : {}),
+  // the F1 teams' own levels (owner 12-08), over the rows above (newcars16.ts)
+  ...F1_SPREAD_LEVELS,
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):

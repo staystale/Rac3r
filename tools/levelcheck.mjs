@@ -1,6 +1,6 @@
 // levelcheck.mjs - NO STOCK LEVEL IS 10 (src/carlevels.ts; owner 12-01: "every stat has a little bit of
 // room for upgrade"; owner 12-08 for the F1 teams: "Everything needs room to upgrade"). Every roster
-// car's stock levels, and the F1 teams' spread table (?f1spread, which is merged over them when the
+// car's stock levels, and the F1 teams' spread table (which is merged over them when the
 // switch is on), must be 1-9 on all five stats; the check fails on any 10 or any value out of range.
 import { ROSTER } from '../src/cars.ts';
 import { stockLevels, STAT_NAMES } from '../src/carlevels.ts';
@@ -17,7 +17,7 @@ for (const row of ROSTER) {
 }
 for (const [id, levels] of Object.entries(F1_SPREAD_LEVELS)) {
   levels.forEach((level, at) => {
-    if (!(level >= 1 && level <= 9)) bad.push(`${id} (the ?f1spread table) ${STAT_NAMES[at]} ${level}`);
+    if (!(level >= 1 && level <= 9)) bad.push(`${id} (the F1 spread table) ${STAT_NAMES[at]} ${level}`);
   });
 }
 if (bad.length) {

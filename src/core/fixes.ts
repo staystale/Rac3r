@@ -59,9 +59,9 @@
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
 // rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
 // barelimbs, f1teams, localseason, seasongrass, tapstart2,
-// soundtwins, surfacevar, rollstart2, watersplash, smokefade2 passed 12-08; car batch 7 (hylux,
-// discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super Trucks
-// (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
+// soundtwins, surfacevar, rollstart2, watersplash, smokefade2, f1spread passed 12-08; car batch 7
+// (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super
+// Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
 // (nextgen1-3), aiupgrades passed 12-08.)
 import { envValue } from './debug.ts';
 
@@ -99,9 +99,6 @@ export const FIX = {
   // ?hwlorries (owner 12-08): articulated lorries with real trailers in the highway traffic
   // (ai/trafficRig.ts)
   hwlorries: atLoad('hwlorries'),
-  // ?f1spread (owner 12-08: "F1 table looked okay"): the F1 team cars' pace follows their
-  // levels, about a second first to last (src/newcars16.ts F1_SPREAD_LEVELS)
-  f1spread: atLoad('f1spread'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),

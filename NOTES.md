@@ -483,8 +483,8 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 ## Measured lessons
 
 - TRAFFIC THAT STANDS STUCK (?trafficgone, 12-08, ai/trafficStep.ts goneStuck, tools/scratch/_trafficgone.mjs): the old rule took a car off the road after 6 s under 1 m/s, in view or not (a slightly damaged car that ran onto the verge was put back, visibly: 5 of 5 natural removals in 120 s were on screen). Now a car is deleted (its slot parked; the spawner places a new one off screen) only out of view, and only if stopped 10 s or badly damaged (damage.ts tooInjured, or a wreck) and stopped 3 s inside the carriageway: 0 of 5 on screen, the live count unchanged (30.1 against 30.3).
-- NO STOCK LEVEL IS 10 (owner 12-01, again 12-08 for the F1 teams): tools/levelcheck.mjs, a part of `npm run verify`, fails on any roster car's stock level, or any row of the ?f1spread table, outside 1-9 (shown to fail on a reintroduced 10).
-- THE F1 TEAMS' SPREAD (?f1spread, 12-08, src/newcars16.ts, tools/f1pace.mjs): the lap driver (tools/
+- NO STOCK LEVEL IS 10 (owner 12-01, again 12-08 for the F1 teams): tools/levelcheck.mjs, a part of `npm run verify`, fails on any roster car's stock level, or any row of the F1 spread table, outside 1-9 (shown to fail on a reintroduced 10).
+- THE F1 TEAMS' SPREAD (passed 12-08, owner: "I trust that it will be accurate ... different cars having slightly different tuning, that's a natural spread ... pass for now"; SPREAD_SCALE stays 1, "leave it"; src/newcars16.ts, tools/f1pace.mjs): the lap driver (tools/
   lapdriver.mjs, Thruston) takes its corner speeds from the grip alone: power and downforce do not show
   in its laps (+5 % power 0.017 s, +15 % downforce 0.000 s; +1 % grip 0.40 s, a gear change 0.25 -> 0.44 s
   0.22 s), top speed and 0-100 hardly move with 2-4 % of power (328 against 325 km/h). So the laps follow
