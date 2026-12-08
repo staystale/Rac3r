@@ -22,8 +22,6 @@ import { BATCH6B_LOOKS } from "./newcarlooks8.ts";
 import { BATCH7_LOOKS } from "./newcarlooks9.ts";
 import { BATCH9_LOOKS } from "./newcarlooks10.ts";
 import { SST_LOOKS } from "./sstlooks.ts";
-import { CARREDO_LOOKS } from "./carredo.ts";
-import { FIX } from "../core/fixes.ts";
 import { BATCH8_LOOKS } from "./newcarlooks12.ts";
 import { BATCH10_LOOKS } from "./newcarlooks13.ts";
 import { BATCH11_LOOKS } from "./newcarlooks14.ts";
@@ -321,5 +319,4 @@ export const LOOKS = new Map<string, { paint: (spr: SpriteCtx) => void; bare?: b
   ...RX_LOOKS, ...BEGINNER_LOOKS, ...NEW_LOOKS_7,
   ...RX_LOOKS, ...BEGINNER_LOOKS, ...BATCH6B_LOOKS, ...BATCH7_LOOKS, ...BATCH9_LOOKS,
   ...SST_LOOKS, ...BATCH8_LOOKS, ...BATCH10_LOOKS, ...BATCH11_LOOKS, ...NEXTGEN_LOOKS,
-  ...(FIX.carredo1 ? CARREDO_LOOKS : []),
 ]);
