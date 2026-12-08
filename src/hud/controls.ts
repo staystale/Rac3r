@@ -1,6 +1,7 @@
 // hud/controls.ts — touch pedals, the ?dev=1 readout and the fps counter.
 // Pure moves out of hud.ts.
 
+import { SPRITE_GUARD } from '../render/spriteguard.ts';
 import { isFpsShown } from './fpstoggle.ts';
 import { loadLine, type CargoLoad } from '../physics/cargoloose.ts';
 import { COL } from '../world/colours.ts';
@@ -105,7 +106,7 @@ export function drawHudDevReadout(ctx: CanvasRenderingContext2D, state: HudState
         + `load F ${tyreState.loadKF.toFixed(2)} R ${tyreState.loadKR.toFixed(2)}`,
       `rpm ${car.rpm.toFixed(0)}  gear ${car.gear}  T ${tyreState.torque.toFixed(0)}Nm  `
         + `steps/f ${game.stepsLastFrame}`,
-      `fps ${game.fps.toFixed(0)}   `
+      `fps ${game.fps.toFixed(0)}   sprite rebuilt ${SPRITE_GUARD.rebuilt}   `
         + `in  st ${game.in!.steer.toFixed(2)} th ${game.in!.throttle.toFixed(2)} `
         + `br ${game.in!.brake.toFixed(2)} hb ${game.in!.handbrake ? 1 : 0}`,
     ];

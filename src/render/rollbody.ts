@@ -18,6 +18,7 @@
 // the GPU); the body's surface is made once per damage step (a new top sprite), at most one a
 // frame (newBodyFrame) - a car waiting shows its last body a frame longer - and each of the 12
 // pictures once from it as the roll needs it.
+import { isSpriteLost } from './spriteguard.ts';
 import { rollShapeOf } from '../physics/rollshape.ts';
 import { cargoRound, hasCargoRoll } from './cargoroll.ts';
 import { carveSide, crushPixels } from './cardamage.ts';
@@ -516,7 +517,7 @@ function bodyOf(car: RenderCar, spec: RenderCarSpec, top: CarSprite, clean: CarS
 function frameAt(body: Body, phi: number): BodyFrame {
   const bucket = ((Math.round(phi / (2 * Math.PI / FRAMES)) % FRAMES) + FRAMES) % FRAMES;
   const kept = body.frames[bucket];
-  if (kept) return kept;
+  if (kept && !isSpriteLost(kept.canvas, performance.now())) return kept;
   const angle = bucket * 2 * Math.PI / FRAMES, cos = Math.cos(angle), sin = Math.sin(angle),
     height = body.reach * 2 + 4, out = new ImageData(body.length + 4, height),
     best = new Float32Array(height), data = out.data;
