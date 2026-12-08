@@ -142,7 +142,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   MacLaren (MP-08), BMW Sauber = BMV Sowber (F-08), Renault = Renolt (R-08), Toyota = Toyoter (TF-08), Toro
   Rosso = Toro Rossa (STR-08), Red Bull = Red Bullock (RB-08), Williams = Willums (FW-08), Honda = Honder
   (RA-08), Force India = Force Indya (VJM-08).
-  THE NEXT GEN CUP CARS (12-08), PROPOSED, owner to approve: NASCAR = Naffcar (the Naffcar Chevvy Camarro ZL1,
+  THE NEXT GEN CUP CARS (12-08, owner-approved 12-08 "we can pass them"): NASCAR = Naffcar (the Naffcar Chevvy Camarro ZL1,
   the Naffcar Fjord Mustung Dark Hoarse, the Naffcar Toyoter Camree XSE).
   BATCH 11 (12-08, owner-approved 12-07 "pass it for now"): Peugeot 306 Break = Pugoat 306 Break, VW Passat =
   Folksvagon Passatt (the Passatt Variant), Ford Mondeo = Mondayo (the Mondayo Estate), Audi RS4 =
@@ -159,7 +159,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volkswagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
   Vauxhall Vivaro = Vivarro (the Vaxhaul Vivarro 2.0 CDTi), Transit Connect = Connectt (the Fjord
   Transfit Connectt 1.8 TDCi), Grave Digger = Gravedigga (the Gravedigga Monsta Truck).
-  STADIUM SUPER TRUCKS (12-07), PROPOSED, owner to approve: Stadium Super Truck = Stadyum Supa Truck
+  STADIUM SUPER TRUCKS (12-07, owner-approved 12-08 "we can pass them"): Stadium Super Truck = Stadyum Supa Truck
   (the Stadyum Supa Truck SST-1, the series spec; the SST-2 Lite, the lighter build).
   BATCH 9 (12-07, owner-approved "pass it for now"): Quattro = Kwattro (as the Ordi Sport Kwattro S1: the
   Ordi Kwattro 2.1 Turbo), MG Metro = Em-Gee Metrow (the Em-Gee Metrow Turbo), RS200 = Arr-Ess 200 (the

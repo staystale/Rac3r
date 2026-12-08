@@ -18,6 +18,11 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+
+## PASSED 12-08, THE NEW CARS (owner: "most of the new cars are good though, so yeah, we can pass them."; ?nextgen1, ?nextgen2, ?nextgen3, ?sst1, ?sst2 and car batch 7's ?hylux, ?discoverer, ?patroll, ?p405, ?zx16v, ?countryman, ?kamass, ?unimug deleted, the cars in the roster and their classes)
+
+- The three Next Gen Cup cars (Naffcar Chevvy Camarro ZL1, Naffcar Fjord Mustung Dark Hoarse, Naffcar Toyoter Camree XSE; Naffcar class), the two Stadium Super Trucks (Stadyum Supa Truck SST-1 and SST-2 Lite; Off-road / Super truck) and car batch 7 (Toyoter Hylux, Lend Discoverer, Nissun Patroll, Pugoat 405 Mi16, Citrone Zee-Ex 16V, Minnie Countryman, Kamass 4326, Mershady Unimug) are always in the roster. ?sst, the Super Truck TRACKS, is a separate switch and stays under test. Their built notes (specs, measured numbers, names) are in the sections below and in docs/specs/sst.md.
+
 ## DROPPED 12-08: ?hwyshade and ?circuitshade (stepped hill shading on tarmac)
 
 - Built as two switches to remove the height term's two-shade tarmac patches and bands (highways, circuits). The owner rejected both: "for road/terrain shading, it should look like this image, with shade and highlights for the different textures and terrain, even if it's on the road or off the road. All terrain should generally be textured like this... I don't know why we changed how roads are shaded. I never asked for that." The stepped light/dark shading is the wanted look. Both switches and their code are deleted; glshade.ts is as before.

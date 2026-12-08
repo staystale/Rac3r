@@ -4,7 +4,6 @@
 // owner passes it. They are not road cars, so no traffic share. The names are PROPOSED 12-07
 // (NOTES.md register). Every number marked EST is a guess and says why.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve } from './realcars.ts';
 
 // Stadium Super Truck SST-1, the series spec (Wikipedia Stadium Super Trucks, read 12-07, via
@@ -59,6 +58,5 @@ const SST2: RosterRow = {
   paint: '#1a1c20', trim: '#e8c21a', glass: '#2a2f38', rim: '#16181d',
 };
 
-/** The super trucks that are switched on (newcars.ts NEW_CARS takes them). */
-export const SST_CARS: RosterRow[] = [
-  ...(FIX.sst1 ? [SST1] : []), ...(FIX.sst2 ? [SST2] : [])];
+/** The two super trucks (newcars.ts NEW_CARS takes them). */
+export const SST_CARS: RosterRow[] = [SST1, SST2];
