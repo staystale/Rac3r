@@ -48,22 +48,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'that looks different from before in any other way.',
   },
   {
-    id: 'soundtwins',
-    added: '2026-12-08',
-    name: 'Sound twins: lightning, a blinking BEST, the pit stop as it sounds, the gate poles',
-    where: 'Test link + &soundtwins=1: heavy rain; a TEST MODE race with GHOST on; PIT STOPS on '
-      + 'an F1 venue; &dakar=1 stages',
-    try: 'Heavy rain: the thunder comes with the sky lifting in two steps (a light wash by day). '
-      + 'A new fastest lap with the ghost: the BEST time blinks gold and white for 1.5 s with '
-      + 'the accolade. A pit stop: the damage clears at the repair sound, the wheel gun flashes '
-      + 'the front then the rear wheels on the tyre diagram (the tyres change at the last '
-      + 'shot), the fuel climbs while it flows, the car sits on the jack (its shadow slides); '
-      + 'the stop takes as long as before. Dakar: crossing a gate blinks its end poles.',
-    wrong: 'A flash with no thunder or the reverse, a lightning that stays on, a BEST that '
-      + 'blinks without the accolade, a longer pit stop, results long before or after their '
-      + 'sounds, poles that blink on a gate you did not cross.',
-  },
-  {
     id: 'tapstart',
     added: '2026-12-07',
     name: 'TAP TO START after the first load; the menu and its race then start',
@@ -233,18 +217,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'shapes or straight edges.',
     wrong: 'A straight or hard-edged patch, a seam or grid across the ground, a patch whose '
       + 'look does not match its grip, sand where a dune field should be and is not.',
-  },
-  {
-    id: 'surfacevar',
-    added: '2026-12-07',
-    name: 'Surface sounds that do not repeat (gravel, grass, snow), quieter tyre hisses',
-    where: 'Test link + &surfacevar=1',
-    try: 'Drive on gravel, then grass, dirt, sand and snow at a steady speed for a minute: the '
-      + 'rolling sound should drift and change slowly, never sound like the same loop going '
-      + 'round. Puncture a tyre (hit something hard), let one leak: the hiss should sit just '
-      + 'audible under the engine.',
-    wrong: 'A click or jump when the sound changes, a level that pumps up and down, a sound '
-      + 'that still loops obviously, a surface that goes silent, a hiss you cannot hear at all.',
   },
   {
     id: 'aisqueal',

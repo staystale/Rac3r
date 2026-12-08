@@ -1,4 +1,4 @@
-// surfacevardemo.mjs - THE SURFACE VARIATION ENGINE (?surfacevar=1), 20 s on one ground at a steady
+// surfacevardemo.mjs - THE SURFACE VARIATION ENGINE, 20 s on one ground at a steady
 // speed, NOW (the game's one looping recording) and WITH the engine (src/audiosurfaceset.ts: that
 // ground's own recordings in src/audiosurfacevar.ts's voices - random offsets, drifts and slow
 // crossfades - and, on gravel and dirt, the rare stones), one WAV each (the listening-page rule).

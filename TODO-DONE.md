@@ -17,6 +17,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-08, SOUND TWINS AND SURFACE SOUND VARIETY (owner: "Sound twins seem right. Surface sound variety and quieter hitters seems fine."; ?soundtwins and ?surfacevar deleted, the default)
+- [x] Sound twins: every audio cue has a visual twin. Lightning with the thunder (two steps of the sky lifting: level 1 at 40 ms, 0 in the gap at 160 ms, 0.7 at 250 ms), the BEST lap time blinking gold and white with the accolade (now played at the lap, not at the later save), the pit stop's results on its sounds' clock (the repair clears the damage at its sound, a wheel flash per wheel-gun shot, the jack's lift, the fuel as it flows; the stop still takes 6.1 s), and a Dakar gate's two end poles blinking as you cross it (worker I: i-soundtwins, G2).
+- [x] Surface sound variety: gravel, dirt, sand, grass, mud and snow each play a varied loop (audiosurfacevar.ts: 2 to 6 voices over the ground's own recordings, random offsets, drifts and slow crossfades; rare stones on gravel and dirt), and the tyre hisses are quieter. Same voices and levels as the old switch (gravel 2 voices at level 0.44, grass 3 at 0.40, snow 2 at 0.80, ice 6 at 0.035) (worker G2, worker I).
+
 ## PASSED 12-08, GRITTY MENU SOUNDS, LOCAL SEASONS, GRASS BY SEASON (owner: "Gritty menu sounds pass", "Local season And grass pass"; ?localseason and ?seasongrass deleted, the default)
 - [x] Gritty menu family (C, heavily crushed), finish jingles by place (set D), rock, bush, tree and plywood hits (worker G2, soundfix5). No switch: default since its merge.
 - [x] Local seasons: a climate per level (world/clock.ts CLIMATE_OF: north, warm, desert, south, tropical, alpine) reading the UK game clock; trees, weather odds, temperatures, sun times and day length follow it (worker I, i-season).

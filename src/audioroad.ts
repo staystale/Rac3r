@@ -110,7 +110,7 @@ interface RoadBank {
   bumpFront: AudioBuffer | null; bumpRear: AudioBuffer | null;
   gravel: AudioBuffer | null; grass: AudioBuffer | null;
   snow: AudioBuffer[]; ice: AudioBuffer[];
-  // the owner's picked variations and the stones (?surfacevar=1), loaded last
+  // the owner's picked variations and the stones, loaded last
   more: { gravel: AudioBuffer[]; dirt: AudioBuffer[]; grass: AudioBuffer[]; snow: AudioBuffer[];
     sand: AudioBuffer[]; mud: AudioBuffer[]; ping: AudioBuffer | null; thud: AudioBuffer | null
   } | null;
@@ -119,19 +119,6 @@ interface RoadBank {
 const KINDS = ['lateral', 'brake', 'slide', 'spin'] as const;
 /** One looping voice. */
 interface LoopVoice { source: AudioBufferSourceNode; gain: GainNode }
-/** A surface's loop: one looping voice, or with ?surfacevar=1 the varied loop of several. */
-type SurfaceLoop = LoopVoice | VariedLoop;
-
-/**
- * Whether the link asks for the surface variation engine.
- * @returns true for ?surfacevar=1
- */
-function isSurfaceVarWanted(): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get('surfacevar') === '1';
-}
-const SURFACE_VAR = isSurfaceVarWanted();
-
 /**
  * Sets a surface loop's level (and pitch, when it follows speed).
  * @param loop the loop
@@ -139,26 +126,19 @@ const SURFACE_VAR = isSurfaceVarWanted();
  * @param rate the playback rate (1 for a loop that does not follow speed)
  * @param now audio clock time
  */
-function driveLoop(loop: SurfaceLoop, level: number, rate: number, now: number,
+function driveLoop(loop: VariedLoop, level: number, rate: number, now: number,
   speed = 0): void {
-  if ('voices' in loop) {
-    stepVaried(loop, level, rate, now, GLIDE_S, randomUnit, speed);
-    return;
-  }
-  loop.gain.gain.setTargetAtTime(level, now, GLIDE_S);
-  if (rate !== 1) loop.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
+  stepVaried(loop, level, rate, now, GLIDE_S, randomUnit, speed);
 }
 
 /**
  * How many surface voices play now (the cost: tools read it).
- * @returns the count over the varied loops, 0 without ?surfacevar=1
+ * @returns the count over the varied loops, 0 until they are made
  */
 export function surfaceVoiceCount(): number {
-  if (!road) return 0;
-  const loops = [road.gravel, road.grass, ...road.snow, ...road.ice,
-    ...(road.sets ? Object.values(road.sets.loops) : [])];
-  return loops.reduce((sum, loop) =>
-    sum + (loop && 'voices' in loop ? variedVoiceCount(loop) : 0), 0);
+  if (!road || !road.sets) return 0;
+  const loops = [...road.snow, ...road.ice, ...Object.values(road.sets.loops)];
+  return loops.reduce((sum, loop) => sum + variedVoiceCount(loop), 0);
 }
 /** What the tools read: the levels last set, and the counts. */
 export interface RoadDebug {
@@ -168,9 +148,8 @@ export interface RoadDebug {
 }
 /** The session: the voices, once loaded. */
 interface Road {
-  bank: RoadBank; squeal: LoopVoice[]; gravel: SurfaceLoop | null; grass: SurfaceLoop | null;
-  roll: LoopVoice; snow: SurfaceLoop[]; ice: SurfaceLoop[];
-  // ?surfacevar=1: each ground's own varied loop (gravel, dirt, sand, grass, mud), the stones
+  bank: RoadBank; squeal: LoopVoice[]; roll: LoopVoice; snow: VariedLoop[]; ice: VariedLoop[];
+  // each ground's own varied loop (gravel, dirt, sand, grass, mud), the stones
   sets: SurfaceSets | null;
   out: AudioNode;
   ctx: AudioContext; lastNow: number; wasF: boolean; wasR: boolean; lastF: number; lastR: number;
@@ -414,7 +393,7 @@ function absBurstGate(voices: Road, car: RoadCar, now: number): number {
 }
 
 /**
- * Which ground loop a surface plays on (the varied loops: ?surfacevar=1).
+ * Which ground loop a surface plays on (the varied loops).
  * @param kind the surface's class
  * @param surfId the surface id
  * @returns the key, or null for no ground loop
@@ -444,16 +423,11 @@ function stepLoops(voices: Road, car: RoadCar, surfId: string, speed: number, no
   voices.debug.gravel = gravel;
   voices.debug.grass = grass;
   const rate = 0.85 + Math.min(0.35, speed * 0.012);
-  if (voices.sets) {
-    // (?surfacevar=1: the ground under the wheels has its own varied loop, the others none)
-    stepSurfaceSets(voices.sets, groundKeyOf(kind, surfId), gravel + grass, rate, speed, now,
-      GLIDE_S, randomUnit, Math.min(1, slide));
-    return;
-  }
-  // (its file is in a little after the squeals and the roll: silent until then)
-  if (!voices.gravel || !voices.grass) return;
-  driveLoop(voices.gravel, gravel, rate, now);
-  driveLoop(voices.grass, grass, rate, now);
+  // (the ground under the wheels has its own varied loop, the others none; the files are in a
+  // little after the squeals and the roll: silent until then)
+  if (!voices.sets) return;
+  stepSurfaceSets(voices.sets, groundKeyOf(kind, surfId), gravel + grass, rate, speed, now,
+    GLIDE_S, randomUnit, Math.min(1, slide));
 }
 
 // SNOW: three crunch loops (slow, medium, fast footsteps) crossfaded by speed - each at its own
@@ -621,8 +595,7 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
     road = { bank: bankLoaded, ctx, out, lastNow: now, wasF: false, wasR: false, lastF: -9,
       lastR: -9, kerbMetres: 0, kerbFront: true, absSeen: 0, absAt: -9,
       squeal: bankLoaded.squeal.map((buffer) => startLoop(ctx, out, buffer)),
-      gravel: null, grass: null, roll: startLoop(ctx, out, bankLoaded.roll!), snow: [], ice: [],
-      sets: null,
+      roll: startLoop(ctx, out, bankLoaded.roll!), snow: [], ice: [], sets: null,
       debug: { squeal: [0, 0, 0, 0], level: 0, gravel: 0, grass: 0, thumps: 0, kerbThumps: 0,
         weights: [0, 0, 0, 0], roll: 0, rate: 1, rainLight: 0, rainHeavy: 0, snow: 0,
         snowWeights: [0, 0, 0], ice: 0 } };
@@ -646,27 +619,14 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
  */
 function growVoices(voices: Road): void {
   const { bank, ctx, out } = voices;
-  // (with ?surfacevar=1 every ground has its own varied loop over its own recordings
-  // (audiosurfaceset.ts), made once all the files are in; else the one looping source each)
-  if (SURFACE_VAR) {
-    if (voices.sets || !bank.gravel || !bank.grass || !bank.more || !bank.snow.length
-      || !bank.ice.length) return;
-    voices.sets = makeSurfaceSets(ctx, out, { gravel: bank.gravel, grass: bank.grass,
-      snow: bank.snow, ice: bank.ice, more: bank.more });
-    voices.snow = voices.sets.snow;
-    voices.ice = voices.sets.ice;
-    return;
-  }
-  if (!voices.gravel && bank.gravel && bank.grass) {
-    voices.gravel = startLoop(ctx, out, bank.gravel);
-    voices.grass = startLoop(ctx, out, bank.grass);
-  }
-  if (!voices.snow.length && bank.snow.length) {
-    voices.snow = bank.snow.map((buffer) => startLoop(ctx, out, buffer));
-  }
-  if (!voices.ice.length && bank.ice.length) {
-    voices.ice = bank.ice.map((buffer) => startLoop(ctx, out, buffer));
-  }
+  // (every ground has its own varied loop over its own recordings (audiosurfaceset.ts), made
+  // once all the files are in)
+  if (voices.sets || !bank.gravel || !bank.grass || !bank.more || !bank.snow.length
+    || !bank.ice.length) return;
+  voices.sets = makeSurfaceSets(ctx, out, { gravel: bank.gravel, grass: bank.grass,
+    snow: bank.snow, ice: bank.ice, more: bank.more });
+  voices.snow = voices.sets.snow;
+  voices.ice = voices.sets.ice;
 }
 
 /**

@@ -1,4 +1,4 @@
-// audiosurfacevar.ts - THE VARIATION ENGINE for the road surface loops (?surfacevar=1; owner
+// audiosurfacevar.ts - THE VARIATION ENGINE for the road surface loops (passed 12-08; owner
 // 12-07: "gravel sounds very repetitive ... you hear that it's the same sound ... some variation
 // and randomness"). A surface's loop is no longer one source playing round and round: it is a
 // VariedLoop of up to SURFACE_VOICES voices, each a looping source of one of the surface's

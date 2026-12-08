@@ -13,7 +13,7 @@ import { crashNearness, loadCrashBank, playCrashes, scatterBits } from './audioc
 import { buildDuck, buildGroups, duckBeds } from './audiogroups.ts';
 import type { CrashEvent } from './audiocrash.ts';
 import { CRASH_BITS } from './crashtable.ts';
-import { updateRoadSounds, updateRainSound } from './audioroad.ts';
+import { updateRoadSounds, updateRainSound, surfaceVoiceCount } from './audioroad.ts';
 import type { RoadCar } from './audioroad.ts';
 import { setCrowdScene, updateCrowdWind } from './audiocrowdwind.ts';
 import { createRimVoices, loadRimBank } from './audiorim.ts';
@@ -139,14 +139,24 @@ export function roadCar(speed: number, ground: string, tele: RoadCar['t'] = {}, 
  * A road case: the road voices (squeal, loops, bumps) for a car state, on and off.
  * @param name its name
  * @param car the car while on (the car while off is the same, stopped)
+ * @param isGround a ground loop (the varied ones: they wait for their files, read the audio clock)
  * @returns the case
  */
-function roadCase(name: string, car: RoadCar, group = 'road'): LevelCase {
+function roadCase(name: string, car: RoadCar, isGround = false, group = 'road'): LevelCase {
   return { name, group, isLoop: true, run: () => render(LEVEL_SECONDS, async (ctx) => {
     const live = ctx as unknown as AudioContext;
+    if (isGround) {
+      // (the ground loops are the varied ones: made once every road file is in, so a throwaway
+      // context waits for them first; they read the audio clock, so the frames run on it)
+      const spare = new OfflineAudioContext(1, 128, ctx.sampleRate) as unknown as AudioContext;
+      await until(() => updateRoadSounds(spare, spare.destination, car, 0)
+        && surfaceVoiceCount() > 0);
+    }
     await until(() => updateRoadSounds(live, ctx.destination, car, 0));
-    frames((time, isOn) => updateRoadSounds(live, ctx.destination,
-      isOn ? car : { ...car, vx: 0, t: {}, yawRate: 0 }, time));
+    const step = (time: number, isOn: boolean) => updateRoadSounds(live, ctx.destination,
+      isOn ? car : { ...car, vx: 0, t: {}, yawRate: 0 }, time);
+    if (isGround) onClock(ctx, step);
+    else frames(step);
   }) };
 }
 
@@ -358,11 +368,11 @@ export function levelCases(): LevelCase[] {
     roadCase('road squeal slide', roadCar(25, 'tarmac', { ...slip, vLat: 14 }, 0.5)),
     roadCase('road squeal spin', roadCar(25, 'tarmac', { ...slip, vLat: 25 }, 1.8)),
     roadCase('road roll tarmac (90 km/h)', roadCar(25, 'tarmac')),
-    roadCase('road gravel (90 km/h)', roadCar(25, 'gravel')),
-    roadCase('road grass (90 km/h)', roadCar(25, 'grass')),
-    roadCase('road snow (90 km/h)', roadCar(25, 'snow')),
-    roadCase('road snow (40 km/h)', roadCar(11, 'snow')),
-    roadCase('road ice slide (50 km/h)', roadCar(14, 'ice', slip)), kerbCase(), absCase(),
+    roadCase('road gravel (90 km/h)', roadCar(25, 'gravel'), true),
+    roadCase('road grass (90 km/h)', roadCar(25, 'grass'), true),
+    roadCase('road snow (90 km/h)', roadCar(25, 'snow'), true),
+    roadCase('road snow (40 km/h)', roadCar(11, 'snow'), true),
+    roadCase('road ice slide (50 km/h)', roadCar(14, 'ice', slip), true), kerbCase(), absCase(),
     rainCase('rain light', 0.45), rainCase('rain heavy', 1),
     windCrowdCase('wind (180 km/h)', 50, 0, Infinity),
     windCrowdCase('wind (full, 250 km/h)', 70, 0, Infinity),

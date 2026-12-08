@@ -13,7 +13,6 @@ import type { GameCar } from './state.ts';
 import { ghostKey, loadGhost, newTape, poseAt, recordTape, saveGhost } from './ghostcar.ts';
 import type { GhostTape } from './ghostcar.ts';
 import { sfx } from '../audiosfx.ts';
-import { FIX } from '../core/fixes.ts';
 
 // this session's ghost: its key, the tape being recorded and its lap, the best (played), whether
 // that best is new since the last save, and the car drawn for it
@@ -69,11 +68,9 @@ function finishTape(tape: GhostTape, time: number): void {
   run.best = tape;
   run.dirty = true;
   run.car = ghostCarOf(tape);
-  // (?soundtwins: the accolade at the lap, with the BEST time blinking - not at the later save)
-  if (FIX.soundtwins) {
-    sfx('accolade');
-    game.bestFlashAt = performance.now();
-  }
+  // (the accolade at the lap, with the BEST time blinking - not at the later save)
+  sfx('accolade');
+  game.bestFlashAt = performance.now();
 }
 
 /**
@@ -137,6 +134,4 @@ export function saveGhostBest(): void {
   const saved = loadGhost(run.key);
   if (saved && saved.time <= run.best.time) return;
   saveGhost(run.key, run.best, String(LEVEL.name || LEVEL.id));
-  // (the accolade: a new fastest lap kept; ?soundtwins plays it at the lap instead)
-  if (!FIX.soundtwins) sfx('accolade');
 }
