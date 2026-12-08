@@ -4,6 +4,20 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-08 morning)
+
+Served: round300 f1a6b987. Merged since 12-08 early: cargofix (garage trailer choice reaches the race;
+trailer solid to AI/traffic; roll leak; Volvoh FH tows), soundtwins (?soundtwins), turiniclear,
+Acropolis (?acropolis; all 5 WRC built), smokefade2, tree leaves load fix, F1 teams (?f1teams, 2008,
+names PROPOSED), spill look (oil/fuel/milk colours). worldhash reference refreshed on the PC (all 13
+changes traced to the fair-stage rules merge).
+HELD for the owner: worker/h-killder d0957694 (Pembreezy RX mapped tyre walls outside the world:
+today snap into a row / fix leaves them diagonal past the edge / suggest trimming them).
+All workers idle or waiting on owner picks: splash sfx (_listen/splash-sfx), spill sfx
+(_listen/spill-sfx), Story page answers, START-tap fade-in, WRC names/widths, Safari splash tint,
+grass tint, F1 names, the unfinished-levels list (H's report), Pembreezy still roughest for AI.
+PC note: under load the PC's page loads time out at 30 s (gotoGame); rerun checks when it's quiet.
+
 ## Where we are (12-08 early)
 
 Served: round300 00bbd891. Merged overnight: soundfix3-5 (no first-tap parse lag, TAP TO START gate in
