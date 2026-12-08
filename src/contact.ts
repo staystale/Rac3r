@@ -27,7 +27,7 @@ const pinned = (first: object, second: object) => {
 /** What a car-to-car contact reads and moves. */
 export interface ContactCar {
   x: number; y: number; vx: number; vy: number; heading: number; yawRate: number;
-  spec: { len: number; wid: number; mass: number };
+  spec: { len: number; wid: number; mass: number; fullBox?: boolean };
   shake?: number;   // the camera shake a hit adds to
   crossing?: number;   // the bridge / tunnel it is on (world/crossings.ts)
   z?: number;   // the body's height, m (physics/loads.ts: what the renderer lifts it by)
@@ -57,6 +57,10 @@ const apartInAir = (first: ContactCar, second: ContactCar) =>
 const isSound = (car: ContactCar) =>
   Number.isFinite(car.x + car.y + car.vx + car.vy + car.heading + car.yawRate);
 
+// a trailer's box is its whole length and width (its axles and wheels sit at its very tail; a car's
+// box is 4 % inside its sprite for its mirrors and bumper curves)
+const boxK = (car: ContactCar) => (car.spec.fullBox ? 0.5 : 0.48);
+
 /**
  * One pair of cars: pushed apart and given the jolt of a hit if they overlap.
  * @param firstCar one car
@@ -66,9 +70,9 @@ const isSound = (car: ContactCar) =>
 export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean {
   // no allocation per call (memory diet: plain locals, no axes objects)
   const aCos = Math.cos(firstCar.heading), aSin = Math.sin(firstCar.heading),
-    aHl = firstCar.spec.len * 0.48, aHw = firstCar.spec.wid * 0.48;
+    aHl = firstCar.spec.len * boxK(firstCar), aHw = firstCar.spec.wid * boxK(firstCar);
   const bCos = Math.cos(secondCar.heading), bSin = Math.sin(secondCar.heading),
-    bHl = secondCar.spec.len * 0.48, bHw = secondCar.spec.wid * 0.48;
+    bHl = secondCar.spec.len * boxK(secondCar), bHw = secondCar.spec.wid * boxK(secondCar);
   const dx = secondCar.x - firstCar.x, dy = secondCar.y - firstCar.y;
   const radiusA = Math.hypot(aHl, aHw), radiusB = Math.hypot(bHl, bHw);
   if (dx * dx + dy * dy > (radiusA + radiusB) ** 2) return false;
