@@ -112,6 +112,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'stutters in a ford, the puddle itself looking different.',
   },
   {
+    id: 'fordsound',
+    added: '2026-12-08',
+    name: 'The ford sound (the owner picked B4): entry splash, run, exit splash',
+    where: 'Test link + &watersplash=1&safari=1&safariford=1: drive through the Safari ford at '
+      + 'speed',
+    try: 'As the front wheels go in: the entry splashes and a river bed that swells. While you '
+      + 'cross: a lower splash about every half second, louder the faster you go. As the last '
+      + 'wheel comes out: one exit splash, and the river fades away. A short puddle has no exit '
+      + 'splash. Is this the B4 you picked?',
+    wrong: 'A splash on dry ground, an exit splash from a puddle, splashes that stop in the middle '
+      + 'of the ford, a click where the river starts or stops, the bed louder than the engine.',
+  },
+  {
     id: 'firsttap',
     added: '2026-12-07',
     name: 'The first tap does not lag; the sound returns after leaving the page',

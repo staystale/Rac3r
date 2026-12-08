@@ -119,6 +119,12 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   // i4: each is moved half way, so every splash is the same loudness and their mean is as it was)
   'puddle': { files: ['splash-puddle-1', 'splash-puddle-2'], mode: 'one', gainDb: -6,
     trimDb: [-5.65, 5.65], group: 'world', reachM: 45 },
+  // THE FORD (owner 12-08: "sounds probably B4"): the lower splashes of the run through it (the
+  // same recordings played 6-10 % lower) and the exit splash as the last wheel leaves
+  'fordrun': { files: ['splash-puddle-1', 'splash-puddle-2'], mode: 'one', gainDb: -6,
+    trimDb: [-5.65, 5.65], rate: [0.9, 0.94], group: 'world', reachM: 45 },
+  'fordexit': { files: ['splash-puddle-1', 'splash-puddle-2'], mode: 'one', gainDb: -6,
+    trimDb: [-5.65, 5.65], group: 'world', reachM: 45 },
   'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: -1.1, trimDb: [-0.2,
     0.4, -0.2], group: 'world',
     reachM: 150 },

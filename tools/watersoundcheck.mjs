@@ -95,6 +95,28 @@ try {
     const before = sfx.SFX_LOG.length;
     await wait(1500);
     const dryEvents = sfx.SFX_LOG.length - before;
+    // the ford (?watersplash, owner 12-08: B4): the wheels in water for 4 s at speed, then out. The entry
+    // splashes, the run's lower splashes and the exit splash by time against the first and last puff
+    sfx.SFX_LOG.length = 0;
+    window.__puffAt.length = 0;
+    stats.label = 'ford-in';
+    window.__wet = true;
+    const fordAt = performance.now();
+    await wait(1500);
+    stats.label = 'ford-mid';
+    await wait(2500);
+    window.__wet = false;
+    const outAt = performance.now();
+    stats.label = 'ford-out';
+    const fordSfx = sfx.SFX_LOG.filter((entry) => /puddle|fordrun|fordexit/.test(entry.event))
+      .map((entry) => [entry.event, Math.round(entry.at - fordAt)]);
+    await wait(1500);
+    const afterOut = sfx.SFX_LOG.filter((entry) => entry.event === 'fordexit').map((entry) => Math.round(entry.at - outAt));
+    const puffs = window.__puffAt.map((at) => Math.round(at - fordAt));
+    const fordBed = stats.starts.filter((entry) => entry.loop && entry.seconds > 4.9 && entry.seconds < 5.1).length;
+    stats.label = 'after-ford';
+    await wait(1500);
+    const fordResult = { fordSfx, exitAfterLeaving: afterOut, firstPuff: puffs[0], lastPuff: puffs[puffs.length - 1], leftAt: Math.round(outAt - fordAt), fordBed };
     // the crawl: the same wheels in water with the car at a walking pace (the real function, a
     // frame at a time, at 3 m/s)
     const water = await import('/src/render/watersound.ts');
@@ -115,7 +137,7 @@ try {
       water.emitWaterAndSound(() => null, ctx, car, [], 1 / 60);
       await wait(16);
     }
-    return { engineSpeed, wetAt, puddles: puddles.map((entry) => Math.round(entry.at - wetAt)),
+    return { fordResult, engineSpeed, wetAt, puddles: puddles.map((entry) => Math.round(entry.at - wetAt)),
       firstPuff: firstPuff === undefined ? null : Math.round(firstPuff - wetAt), dryEvents, loopsStarted,
       latency: { base: game.audio.ctx.baseLatency, output: game.audio.ctx.outputLatency } };
   });
@@ -128,6 +150,7 @@ try {
   console.log(`  first droplet puff at +${data.firstPuff} ms; puddle splashes started at +${data.puddles.join(', +')} ms (${data.puddles.length} of 4 wheels)`);
   console.log(`  sound against the visual: ${data.puddles.length ? data.puddles[0] - data.firstPuff : 'none'} ms (output latency ${(1000 * (data.latency.base + (data.latency.output || 0))).toFixed(0)} ms on top)`);
   console.log(`  sfx asked on dry ground: ${data.dryEvents}; crawl loop sources started: ${data.loopsStarted}`);
-  for (const label of ['engine', 'puddle', 'crawl', 'crawl-off']) console.log(`  ${label.padEnd(10)} ${db(label)}`);
+  console.log('ford:', JSON.stringify(data.fordResult));
+  for (const label of ['engine', 'puddle', 'ford-in', 'ford-mid', 'ford-out', 'after-ford', 'crawl', 'crawl-off']) console.log(`  ${label.padEnd(10)} ${db(label)}`);
   if (errs.length) console.log('PAGE ERRORS', errs.join(' | '));
 } finally { await browser.close(); srv.stop(); }
