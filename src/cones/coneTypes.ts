@@ -41,6 +41,7 @@ export interface Loose {
   // whether a gust has taken it yet
   wind?: [number, number]; lead?: number; blowing?: boolean;
   part?: boolean; trim?: string; fade?: number;   // a crashed car's part (world/debris.ts)
+  fromLoad?: boolean;   // thrown off a trailer (world/loadthrow.ts): reset / restart clears it
   // its chance a car meeting it drives over it (at the hatch's ground clearance); this meeting's
   // roll and when a car was last near (cones/coneCar.ts rollsOver)
   overChance?: number; _roll?: number; _meetT?: number;

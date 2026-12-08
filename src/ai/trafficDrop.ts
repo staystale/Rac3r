@@ -43,6 +43,8 @@ function roadCar(carId: string): TrafficVehicle {
  */
 export function dropWreck(ctx: TrafficCtx, pose: DropPose, carId?: string): TrafficVehicle {
   const car = carId ? roadCar(carId) : newTrafficVehicle(ctx);
+  // (a trailer's own: a reset or restart takes it away again - clearLoadCars)
+  (car as { fromLoad?: boolean }).fromLoad = true;
   reset(car, pose.x, pose.y, pose.heading);
   car.vx = pose.vx;
   car.vy = pose.vy;
@@ -85,4 +87,22 @@ export function stepWrecks(ctx: TrafficCtx, dt: number, playerS?: number): void 
   if (!behind.length) return;
   ctx.wrecks = list.filter((car) => !behind.includes(car));
   rebuildCars(ctx);
+}
+
+/**
+ * The cars a trailer let off its deck go (a RESET or RESTART puts the transporter's cars back on
+ * it): the ones with no slot, and the slots the highway gave them.
+ * @param ctx the traffic
+ * @returns how many went
+ */
+export function clearLoadCars(ctx: TrafficCtx): number {
+  const isLoad = (car: unknown) => !!(car as { fromLoad?: boolean }).fromLoad;
+  const before = (ctx.wrecks || []).length;
+  if (ctx.wrecks) ctx.wrecks = ctx.wrecks.filter((car) => !isLoad(car));
+  let count = before - (ctx.wrecks || []).length;
+  for (const slot of ctx.list) {
+    if (!slot.parked && isLoad(slot.car)) { slot.parked = true; count++; }
+  }
+  if (count) rebuildCars(ctx);
+  return count;
 }

@@ -49,6 +49,19 @@ function dropCar(body: LoadBody, piece: { along: number; across: number; vx?: nu
 interface Loose { list: { part?: boolean }[]; add(extra: object): void }
 
 /**
+ * A RESET or RESTART puts the load back on its trailer, so what it threw goes: the pieces on the
+ * ground and the cars it let off (?cargoloose).
+ * @param loose the loose objects (game.cones)
+ * @param traffic the traffic
+ */
+export function clearThrownLoad(
+  loose: { cull(keep: (obj: { fromLoad?: boolean }) => boolean): number },
+  traffic: { clearLoadCars(): number }): void {
+  loose.cull((obj) => !obj.fromLoad);
+  traffic.clearLoadCars();
+}
+
+/**
  * Throws what has come loose.
  * @param body the trailer (its load.out is emptied)
  * @param loose the loose objects (game.cones)
@@ -69,7 +82,8 @@ export function throwLoad(body: LoadBody & { _hwS?: number; crossing?: number },
     const side = Math.sign(piece.across) || (Math.random() < 0.5 ? 1 : -1);
     const push = side * (PUSH_MPS + Math.random() * PUSH_SPREAD_MPS);
     const mode = piece.kind === 'pipe' || piece.kind === 'log' ? 'roll' : piece.kind;
-    loose.add({ kind: piece.kind, mode, part: true, mass: table.mass, r: table.r, fade: 1,
+    loose.add({ kind: piece.kind, mode, part: true, fromLoad: true, mass: table.mass, r: table.r,
+      fade: 1,
       x: body.x + shift + cosH * piece.along - sinH * piece.across,
       y: body.y + sinH * piece.along + cosH * piece.across,
       vx: (piece.vx ?? body.vx) * KEEP_SPEED - sinH * push + (Math.random() - 0.5),

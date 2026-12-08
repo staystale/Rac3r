@@ -20,6 +20,7 @@ import { trailerTipGive } from './trailroll.ts';
 import { tipPoint } from './tip.ts';
 import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
 import { FIX } from '../core/fixes.ts';
+import type { DamageCar } from '../damage.ts';
 import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
 
 /**
@@ -273,6 +274,24 @@ export function attachTrailer(car: Tractor): Trailer | null {
   car.trailer = trailer;
   lineUpTrailer(car, trailer);
   return trailer;
+}
+
+/**
+ * A RESET or RESTART gives the rig its trailer as the race began (?cargoloose; owner 12-08): a
+ * new trailer, hitched, with its full load (every piece aboard, straps 1, no wear), its tank full,
+ * no roll or damage; the repair bill it had carries over (a reset keeps it, a restart clears it
+ * after). A tractor with no trailer, or driven WITHOUT one, is left alone.
+ * @param car the player's car
+ * @returns true when the trailer was made again
+ */
+export function refitTrailer(car: Tractor): boolean {
+  if (!FIX.cargoloose || !isTractorId(car.spec.id) || car.trailerChoice === 'none'
+    || car.trailer === null) return false;
+  const old = car.trailer;
+  const fresh = attachTrailer(car);
+  if (fresh && old) Object.assign(fresh, { dmgBill: (old as DamageCar).dmgBill,
+    dmgHits: (old as DamageCar).dmgHits });
+  return !!fresh;
 }
 
 /**

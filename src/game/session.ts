@@ -40,7 +40,8 @@ import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
 import { clearRigSpot, isTowing } from './gridlen.ts';
 import { shared, game } from './state.ts';
-import type { Tractor } from '../physics/trailer.ts';
+import { refitTrailer, type Tractor } from '../physics/trailer.ts';
+import { clearThrownLoad } from '../world/loadthrow.ts';
 import { saveProfile } from '../menu/profile.ts';
 import { restartPoliceGame } from './police.ts';
 import {
@@ -307,6 +308,8 @@ export function doReset() {
   repair(game.car);   // DAMAGE: RESET mends the car (user); the repair bill keeps counting
   // (its trailer too, the same way - it is lined up behind the car again by
   // physics/trailer.ts hitchTrailer)
+  // (?cargoloose: the trailer as the race began - full load, full tank - and what it threw gone)
+  if (refitTrailer(game.car as Tractor)) clearThrownLoad(game.cones, game.traffic);
   const trailer = (game.car as Tractor).trailer;
   if (trailer) repair(trailer);
   // RESET KEEPS TYRE HEAT (step 2): vehicle.js reset starts the tyres cold, which is
@@ -532,6 +535,7 @@ function restartNow() {
   repair(game.car);
   resetBill(game.car);   // DAMAGE: a fresh car and a clean bill
   // (its trailer too, as every vehicle - owner 11-21)
+  if (refitTrailer(game.car as Tractor)) clearThrownLoad(game.cones, game.traffic);
   const restartTrailer = (game.car as Tractor).trailer;
   if (restartTrailer) {
     repair(restartTrailer);
