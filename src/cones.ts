@@ -4,6 +4,7 @@
 // The simulation lives in src/cones/ (coneConsts, coneWalls, coneCar, coneTape, coneGrid,
 // coneStep); this file builds the one context they share and returns the cones object.
 
+import { atLoad } from "./core/fixes.ts";
 import { FX0, FX1, FY0, FY1 } from "./world/bounds.ts";
 import { CONES, LEVEL } from "./world/state.ts";
 import { cornerTyres } from "./world/lampplan.ts";
@@ -110,6 +111,11 @@ function tapeSections(list: Loose[]): TapeSection[] {
   return sections;
 }
 
+// THE TYRE WALL'S THREE LOOKS (for the owner's pick; local switches, shots only): ?pewalla = the
+// wall clamped onto the floor's edge as the base does; none = it stands where the map put it (this
+// branch); ?pewallc = the objects outside the floor are not placed
+const WALL_AS_BASE = atLoad('pewalla'), WALL_TRIMMED = atLoad('pewallc');
+
 // m past the farthest loose object a level placed that the objects' floor reaches
 const PLACED_REACH_M = 2;
 
@@ -137,13 +143,14 @@ function floorHolding(list: Loose[]): ConesCtx['floor'] {
  */
 function resetCones(ctx: ConesCtx) {
   // the level's objects, and the tyre rings round its corner floodlights
-  ctx.list = [...CONES, ...cornerTyres(LEVEL)].map(live);
+  ctx.list = [...CONES, ...cornerTyres(LEVEL)].filter((obj) => !WALL_TRIMMED
+    || (obj.x >= FX0 && obj.x <= FX1 && obj.y >= FY0 && obj.y <= FY1)).map(live);
   ctx.hits.length = 0;
   ctx.list.forEach((obj, i) => { obj._n = i; }); ctx.nextN = ctx.list.length;
   // the tape SECTIONS: consecutive posts of the same tape
   ctx.sections = tapeSections(ctx.list); ctx.puffs = [];
   rebuildRestGrid(ctx);
-  ctx.floor = floorHolding(ctx.list);
+  ctx.floor = WALL_AS_BASE ? { x0: FX0, x1: FX1, y0: FY0, y1: FY1 } : floorHolding(ctx.list);
 }
 
 // A PERSISTENT GRID of the objects AT REST (cones/coneGrid.ts), built once per level (reset) —
