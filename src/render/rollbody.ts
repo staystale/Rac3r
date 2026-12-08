@@ -18,7 +18,6 @@
 // the GPU); the body's surface is made once per damage step (a new top sprite), at most one a
 // frame (newBodyFrame) - a car waiting shows its last body a frame longer - and each of the 12
 // pictures once from it as the roll needs it.
-import { hash2d } from '../core/random.ts';
 import { rollShapeOf } from '../physics/rollshape.ts';
 import { carveSide, crushPixels } from './cardamage.ts';
 import { heightsPx, paintSideProfile, paintUnderProfile, profileOf } from './carprofile.ts';
@@ -34,10 +33,9 @@ import { trackCanvas } from '../core/memorybudget.ts';
 // the rear screen shade apart from the roof); above the waist the cabin leans in, CABIN_IN of its
 // width gone at the roof (the side glass is angled too)
 const FRAMES = 12, BANDS = 3, AHEAD = 0.3, CABIN_IN = 0.3;
-// the blur: pictures a moment back [s, alpha] from BLUR_W rad/s of spin; whoosh lines from
-// WHOOSH_W rad/s, full at WHOOSH_W + WHOOSH_SPAN
-const BLUR: [number, number][] = [[0.07, 0.12], [0.035, 0.25]], BLUR_W = 4, WHOOSH_W = 3,
-  WHOOSH_SPAN = 8;
+// the blur: pictures a moment back [s, alpha] from BLUR_W rad/s of spin (no whoosh lines over a
+// rolling car: the owner does not want them)
+const BLUR: [number, number][] = [[0.07, 0.12], [0.035, 0.25]], BLUR_W = 4;
 // m: an open car's sidepods' top
 const POD_M = 0.55;
 const TYRE_RGB = 0x16171c, OPENING = [29, 30, 35], GREY = 0x8a8d96;
@@ -552,9 +550,8 @@ function frameAt(body: Body, phi: number): BodyFrame {
 }
 
 /**
- * The spin the screen shows: the roll angle's change between a car's drawings, eased (owner 11-08:
- * the whoosh "should fade when a car is still even if on its side or roof" - the roll's own rate
- * stays as it was while the game is paused or the car held, and the lines kept flickering).
+ * The spin the screen shows: the roll angle's change between a car's drawings, eased (the roll's
+ * own rate stays as it was while the game is paused or the car held, so the blur would linger).
  * @param car the car
  * @param phi its roll angle now
  * @returns rad/s
@@ -575,41 +572,9 @@ function seenSpin(car: RenderCar, phi: number): number {
 }
 
 /**
- * Whoosh lines OVER the car as it rolls (owner 11-08: "should go over the car as it rolls and be
- * random and fade quick as momentum does"): a few thin pale arcs across the body the way its
- * surface sweeps, at random places along it each moment, as strong as its spin - gone fast as the
- * spin dies (car frame, sprite px).
- * @param ctx the canvas
- * @param body the body
- * @param car the car (its number seeds the places)
- * @param spinRate the spin the screen shows, rad/s
- */
-function whoosh(ctx: CanvasRenderingContext2D, body: Body, car: RenderCar, spinRate: number) {
-  const strength = Math.min(1, (Math.abs(spinRate) - WHOOSH_W) / WHOOSH_SPAN) ** 2;
-  if (!(strength > 0.01)) return;
-  const phi = car.roll!.phi, extent = 0.5 * (body.heightMax * Math.abs(Math.sin(phi))
-      + body.reach * Math.abs(Math.cos(phi))),
-    tick = Math.floor(performance.now() / 45), hsh = hash2d((car.num || 1) * 7919 + 13),
-    count = 2 + Math.round(4 * strength), turn = Math.sign(spinRate) * 3;
-  ctx.strokeStyle = '#eef2f8';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < count; i++) {
-    const spot = (hsh(i * 4, tick) - 0.5) * body.length * 0.9,
-      from = -extent * (0.4 + 0.8 * hsh(i * 4 + 1, tick)),
-      upto = extent * (0.4 + 0.8 * hsh(i * 4 + 2, tick));
-    ctx.globalAlpha = (0.25 + 0.4 * hsh(i * 4 + 3, tick)) * strength;
-    ctx.beginPath();
-    ctx.moveTo(spot, from);
-    ctx.quadraticCurveTo(spot + turn, (from + upto) / 2, spot, upto);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-}
-
-/**
  * Draw a rolling car as its body (the context at the car, its heading, sprite px): its shadow
  * further off as it stands on an edge, a slight blur of where it was a moment ago when it spins
- * fast, the body, whoosh lines over it. A car whose first body waits a frame shows flat.
+ * fast, the body. A car whose first body waits a frame shows flat.
  * @param ctx the canvas
  * @param car the car
  * @param spec the car as drawn
@@ -639,5 +604,4 @@ export function drawRolledBody(ctx: CanvasRenderingContext2D, car: RenderCar, sp
   }
   ctx.globalAlpha = 1;
   ctx.drawImage(frame.canvas, left, -frame.half);
-  whoosh(ctx, body, car, spinRate);
 }

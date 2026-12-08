@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'nowhoosh',
+    added: '2026-12-08',
+    name: 'No whoosh lines over a rolling car',
+    where: 'Any link: roll any car or lorry',
+    try: 'Roll it: the body turns over as before (with its slight blur when it spins fast), with no '
+      + 'pale lines drawn across it.',
+    wrong: 'Any thin pale lines over a rolling car or truck.',
+  },
+  {
     id: 'tapstart2',
     added: '2026-12-08',
     name: 'TAP TO START on the loading page, then a fade into the menu',
