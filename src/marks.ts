@@ -680,7 +680,8 @@ function markAcross(car: MarkCar, corner: number, side: number, gone: boolean): 
  * @returns its id, or null
  */
 function liquidIdOf(ground: MarkSurface): string | null {
-  return ground.id === 'puddle' || ground.id === 'oil' ? ground.id : null;
+  return ground.id === 'puddle' || ground.id === 'oil' || ground.id === 'fuel'
+    || ground.id === 'milk' ? ground.id : null;
 }
 
 function listWheels(car: MarkCar): MarkWheel[] {

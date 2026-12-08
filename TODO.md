@@ -62,7 +62,7 @@ PASSED 12-02).
 PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
 
 ## 2. BEING BUILT
-- [ ] WATER RIPPLES STAY ON THE WATER, NOTHING POPS (owner 12-08, ?watersplash; worker/h-ripplefix): a ripple ring is made only where its whole final size is on the same liquid; water puffs grow and fade on their own span and a full pool fades them out instead of cutting them (render/watersplash.ts, render/fxroom.ts). Numbers in the report; the owner tests it on the phone with ?watersplash=1.
+- [ ] WATER RIPPLES STAY ON THE WATER, NOTHING POPS (owner 12-08, ?watersplash; worker/h-ripplefix): a ripple ring is made only where its whole final size is on the same liquid; water puffs grow and fade on their own span and a full pool fades them out instead of cutting them (render/watersplash.ts, render/fxroom.ts). Numbers in the report; the owner tests it on the phone with ?watersplash=1. Follow-up (worker/h-ripplefix2): a live ripple that loses its liquid fades out; fuel and milk spills splash too.
 
 - THE RUST LOOK, TO REVISIT (owner 12-02, passing ?rustgrade: "pretty good ... maybe we can work
   on that later"): the graded rust (QUALITY 1-4; render/upgradeparts.ts paintRustCover) is the
