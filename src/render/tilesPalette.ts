@@ -30,9 +30,10 @@ function parseCol(text: unknown) {
  * The palette of PIXEL MODE: the surfaces' own colours (SURFACE_ART + COL), plus every
  * translucent layer blended over its own surface's base.
  * @param helpers the renderer helpers (SURFACE_ART, PUDDLE_TINT)
+ * @param withUi false for the surfaces alone (no COL values, no fixed UI colours)
  * @returns the palette as [r, g, b] entries
  */
-function collectPalette(helpers: PaletteHelpers) {
+function collectPalette(helpers: PaletteHelpers, withUi = true) {
   const pal: number[][] = [];
   const over = (under: number[], overlay: number[]) =>
     [0, 1, 2].map((i) => Math.round(under[i] * (1 - overlay[3]) + overlay[i] * overlay[3]));
@@ -48,6 +49,8 @@ function collectPalette(helpers: PaletteHelpers) {
     }
     const tint = parseCol(helpers.PUDDLE_TINT[surfaceId]); if (tint) pal.push(over(base, tint));
   }
+  if (!withUi) return pal;
+  if (!withUi) return pal;
   for (const value of Object.values(COL)) {
     const colour = parseCol(value);
     if (colour && colour[3] >= 0.999) pal.push(colour.slice(0, 3));
@@ -73,7 +76,8 @@ function tintGrass(lut: Uint32Array, helpers: PaletteHelpers, tint: number[]) {
   const pack = (rgb: number[]) => ((255 << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0]) >>> 0;
   const only: Record<string, typeof helpers.SURFACE_ART[string]> = {};
   for (const artId of GRASS_ART) only[artId] = helpers.SURFACE_ART[artId];
-  const grassPal = collectPalette({ SURFACE_ART: only, PUDDLE_TINT: helpers.PUDDLE_TINT });
+  const grassPal = collectPalette({ SURFACE_ART: only, PUDDLE_TINT: helpers.PUDDLE_TINT },
+    false);
   for (const colour of grassPal) grass.add(pack(colour));
   const shifted = new Map<number, number>();
   const out = new Uint32Array(lut.length), share = tint[3];
