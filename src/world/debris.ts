@@ -21,6 +21,7 @@ import { notePart, noteLayer } from '../crashqueue.ts';
 import { deckShiftOf } from "./deckwear.ts";
 import type { WearCell } from "./types.ts";
 import { halfTrackAt } from './wheels.ts';
+import { FIX } from '../core/fixes.ts';
 
 // a corner's hit of PART_HIT+ knocks its part off PART_P_MIN of the time, surely at
 // PART_HIT + PART_SPAN; an end-on hit (endW over END_ON) is a bumper, side-on (under SIDE_ON) a
@@ -36,6 +37,39 @@ const MIRROR_P = 0.12;
 const SMALL_FROM = 0.08, SMALL_P = 0.06;
 // parts on the ground before the oldest fades; how long a fade takes, s
 const PART_CAP = 24, FADE_S = 2.5;
+// ?truckdebris: a lorry's cab and trailer (the Scanyah's, the Volvoh's, the Kamass) shed LORRY_K
+// times a car's chances for the same hit - a lorry's size takes the hit's damage down, its mess
+// should not - and throw up to LORRY_EXTRA_MAX more pieces of their own panels a hit (a curtain
+// section, a skirt, a cab panel), LORRY_EXTRA_PER_AMT a unit of damage; the parts on the ground
+// may then reach LORRY_PART_CAP (EST: 2 rigs rolling at once)
+const LORRY_IDS = new Set(['scanyah-r450', 'scanyah-trailer', 'volvoh-fh460', 'kamass-4326']);
+const LORRY_K = 2.2, LORRY_EXTRA_PER_AMT = 4, LORRY_EXTRA_MAX = 3, LORRY_PART_CAP = 40;
+const LORRY_EXTRA_FROM = 0.25;   // the least damage on a corner that throws extra pieces
+
+/**
+ * How many times a car's debris chances a lorry's are (1 for every other car, or with the switch
+ * off).
+ * @param car the car
+ * @returns the scale
+ */
+const lorryK = (car: DebrisCar): number =>
+  FIX.truckdebris && LORRY_IDS.has(String(car.spec?.id || '').split('#')[0]) ? LORRY_K : 1;
+
+/**
+ * A lorry's extra pieces for a hit or a roll's impact: its own panels, from its corners.
+ * @param car the lorry body
+ * @param corner the damage corner hit
+ * @param amount the impact's size, 0..1
+ * @param rnd the random source
+ */
+function lorryExtras(car: DebrisCar, corner: number, amount: number, rnd: () => number): void {
+  const count = Math.min(LORRY_EXTRA_MAX, Math.floor(amount * LORRY_EXTRA_PER_AMT + rnd()));
+  const cab = String(car.spec?.id || '').split('#')[0] !== 'scanyah-trailer';
+  for (let piece = 0; piece < count; piece++) {
+    (car.partSpawn || (car.partSpawn = [])).push({ corner,
+      kind: cab && piece % 2 ? 'wing' : 'panel', extra: true });
+  }
+}
 // a car's parts as bits: a wing or panel per damage corner (1 << corner), and ONE bumper an end
 // (a front hit reaches both front corners: one bumper, not two)
 const FRONT_BUMPER = 1 << 4, REAR_BUMPER = 1 << 5;
@@ -57,7 +91,7 @@ export interface DebrisCar extends Pick<HangCar, 'exhaustHang' | 'bumperHang' | 
   x?: number; y?: number; vx: number; vy: number; heading: number; crossing?: number;
   spec?: { id?: string; kind?: string; paint?: string; trim?: string; lf?: number; lr?: number;
     trackWidth?: number; trackR?: number; drive?: number; len?: number };
-  partSpawn?: { corner: number; kind: string }[];
+  partSpawn?: { corner: number; kind: string; extra?: boolean }[];
   // loose wheels to throw (game/sim.ts; SPARE_CORNER the spare off the rear door)
   wheelSpawn?: number[];
   partsOff?: number;     // a bit per part gone (until a repair): PART_BIT
@@ -94,6 +128,11 @@ let partsList: unknown = null;
  */
 export function crashDebris(car: DebrisCar, corner: number, add: number, endW: number,
     rnd: () => number): void {
+  const lorry = lorryK(car);
+  if (lorry > 1) {
+    add *= lorry;
+    if (add >= LORRY_EXTRA_FROM) lorryExtras(car, corner, add, rnd);
+  }
   partOff(car, corner, add, endW, rnd);
   bigParts(car, corner, add, endW, rnd);
   windowOut(car, corner, add, rnd);
@@ -314,6 +353,10 @@ function openRollParts(shed: (part: string, corner: number, chance: number) => v
  * @param scale the impact's share, 0..1
  */
 export function rollParts(car: DebrisCar, kind: string, side: number, scale: number): void {
+  if (lorryK(car) > 1) {
+    scale = Math.min(1, scale * lorryK(car));
+    lorryExtras(car, side > 0 ? 1 : 0, scale, Math.random);
+  }
   const bits = bitsOf(car.spec?.id || ''), front = side > 0 ? 1 : 0, rear = side > 0 ? 3 : 2;
   const shed = (part: string, corner: number, chance: number) => {
     if (!hasNo(bits, part) && !hasNoDoor(car, part, corner))
@@ -632,20 +675,24 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
   }
   for (const car of cars) {
     while (car.partSpawn && car.partSpawn.length) {
-      const { corner, kind } = car.partSpawn.shift()!;
+      const { corner, kind, extra } = car.partSpawn.shift()!;
+      // (an extra piece goes its own way: the Math.random draw only for those)
+      const jitter = extra ? 0.4 + Math.random() * 1.6 : 1;
       const spot = cornerAt(car, corner, kind), table = DEBRIS[kind as keyof typeof DEBRIS];
       const outX = -Math.sin(car.heading) * spot.side * THROW_OUT;
       const outY = Math.cos(car.heading) * spot.side * THROW_OUT;
       loose.add({ kind, mode: kind, part: true, mass: table.mass, r: table.r, x: spot.x,
         y: spot.y, overChance: DRIVE_OVER_CHANCE[kind] ?? 0,
-        vx: car.vx * KEEP_SPEED + outX, vy: car.vy * KEEP_SPEED + outY, ang: car.heading,
-        spin: (Math.random() - 0.5) * 8, col: car.spec?.paint, trim: car.spec?.trim, fade: 1,
+        vx: car.vx * KEEP_SPEED + outX * jitter, vy: car.vy * KEEP_SPEED + outY * jitter,
+        ang: car.heading, spin: (Math.random() - 0.5) * 8, col: car.spec?.paint,
+        trim: car.spec?.trim, fade: 1,
         ...partLook(car, corner, kind) });
       parts.push(loose.list[loose.list.length - 1]);
       noteThrown(loose);
     }
   }
-  for (let i = 0; i < parts.length - PART_CAP; i++) parts[i].fading = true;
+  const cap = FIX.truckdebris ? LORRY_PART_CAP : PART_CAP;
+  for (let i = 0; i < parts.length - cap; i++) parts[i].fading = true;
 }
 
 /**

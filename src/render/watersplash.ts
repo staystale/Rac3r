@@ -278,3 +278,36 @@ function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: nu
     }
   }
 }
+
+// a split tank's spray at an impact: SPRAY_PER_S droplets a second from the hole, flung out from
+// the tank's middle at SPRAY_FLING_MPS (+ up to as much again), in the liquid's colour
+const SPRAY_PER_S = 160, SPRAY_FLING_MPS = 3;
+const SPRAY_DEBT = new WeakMap<object, number>();
+
+/**
+ * A split tank's spray for one frame (an impact's burst, world/tankspill.ts sprayS): droplets from
+ * the hole in the liquid's colour, flung away from the tank's middle.
+ * @param put emits a puff into the pool
+ * @param body the tanker (its hole: world/tankspill.ts holeWorld)
+ * @param spot the hole in the world, [x, y]
+ * @param liquid fuel or milk
+ * @param wallDt wall-clock frame time, s
+ */
+export function emitTankSpray(put: WaterPuff, body: { x: number; y: number; vx: number;
+  vy: number }, spot: [number, number], liquid: 'fuel' | 'milk', wallDt: number): void {
+  const debt = (SPRAY_DEBT.get(body) || 0) + SPRAY_PER_S * wallDt;
+  const count = Math.min(12, Math.floor(debt));
+  SPRAY_DEBT.set(body, debt - count);
+  const rgb = liquid === 'fuel' ? FUEL_RGB : MILK_RGB;
+  const away = Math.atan2(spot[1] - body.y, spot[0] - body.x);
+  for (let drop = 0; drop < count; drop++) {
+    const puff = put(spot[0], spot[1], { rgb: mixWhite(`rgb(${rgb})`, 0.1), size: 0.14, lift: 0,
+      life: 0.55, grow: 0.04, air: 0.15 }, 0, 0, 0);
+    if (!puff) continue;
+    puff.water = true;
+    puff.span = puff.life;
+    const angle = away + (Math.random() - 0.5) * 2.4, fling = SPRAY_FLING_MPS * (1 + Math.random());
+    puff.vx = Math.cos(angle) * fling + body.vx * 0.3;
+    puff.vy = Math.sin(angle) * fling + body.vy * 0.3;
+  }
+}

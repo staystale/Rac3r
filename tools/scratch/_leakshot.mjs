@@ -38,9 +38,21 @@ try {
       Object.assign(trailer, { vx: 0, vy: 0, yawRate: 0, pinFree: true,
         roll: { phase: 'side', phi: Math.PI / 2, w: 0, still: 0 } });
     }
+    if (how === 'wall') {
+      const dmg = await import('/src/damage.ts');
+      trailer.vx = 0; trailer.vy = 0;
+      dmg.hit(trailer, 22, 6);
+    }
+    if (how === 'roll') {
+      const roll = await import('/src/roll.ts'), dmg = await import('/src/damage.ts');
+      trailer.pinFree = true; trailer.vx = 0; trailer.vy = 9;
+      window.__rollHit = (kind, side, weight) => dmg.hitRoll(trailer, kind, side, weight);
+      roll.startRoll(trailer, 1, 8);
+    }
     window.__t0 = trailer.litres;
   }, [LEVEL, CHOICE, HOW]);
-  for (let sec = 0; sec <= 6; sec++) {
+  const SHOTS = [1, 2, 3, 5, 8];
+  for (let sec = 0; sec <= 8; sec++) {
     const row = await page.evaluate(async (how) => {
       const game = window.__game, loop = await import('/src/game/loop.ts');
       const car = game.car, trailer = car.trailer, { wear } = window.__leak;
@@ -48,20 +60,27 @@ try {
         Object.assign(car, { vx: 0, vy: 0, yawRate: 0 });
         loop.stepWorld({ steer: 0, throttle: 0, brake: 1, handbrake: 1 });
       }
-      let cells = 0;
+      let cells = 0, nearest = 99;
+      const hw = window.__leak.tank.holeWorld(trailer);
       const hx = trailer.x - Math.cos(trailer.heading) * trailer.spec.lr,
         hy = trailer.y - Math.sin(trailer.heading) * trailer.spec.lr;
       for (let dx = -6; dx <= 6; dx += 1) for (let dy = -6; dy <= 6; dy += 1) {
         const cell = wear.getCell(Math.floor((hx + dx) / wear.WEAR_CELL),
           Math.floor((hy + dy) / wear.WEAR_CELL), false);
-        if (cell && /fuel|milk|oil/.test(String(cell.cover))) cells++;
+        if (cell && /fuel|milk|oil/.test(String(cell.cover))) {
+          cells++;
+          if (hw) nearest = Math.min(nearest, Math.hypot((cell.cx + 0.5) * wear.WEAR_CELL - hw[0],
+            (cell.cy + 0.5) * wear.WEAR_CELL - hw[1]));
+        }
       }
       return { litres: Math.round(trailer.litres), lps: Math.round(trailer.leakLps || 0), cells,
+        nearestCellM: +nearest.toFixed(2), hole: trailer.hole && { along: +trailer.hole.along.toFixed(2),
+          across: +trailer.hole.across.toFixed(2) }, sprayS: +(trailer.sprayS || 0).toFixed(2),
         phase: trailer.roll?.phase || null, z: trailer.z, x: Math.round(trailer.x),
         y: Math.round(trailer.y), lr: trailer.spec.lr };
     }, HOW);
     console.log('LEAK t=' + sec, JSON.stringify(row));
-    if (sec === 3) await page.screenshot({ path: `${PREFIX}-390x844.png` });
+    if (SHOTS.includes(sec)) await page.screenshot({ path: `${PREFIX}-t${sec}.png` });
   }
   console.log(errors.length ? 'ERRORS ' + errors.join('|') : 'no page errors');
 } finally {

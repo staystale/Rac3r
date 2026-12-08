@@ -11,7 +11,7 @@ import {
   dropChip, dropOldest, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, retirePuff, SMOKE_FADE2,
 } from './fxroom.ts';
 import { FIX } from '../core/fixes.ts';
-import { liquidOf, type WaterPuff } from './watersplash.ts';
+import { emitTankSpray, liquidOf, type WaterPuff } from './watersplash.ts';
 import { emitWaterAndSound } from './watersound.ts';
 import { tyreSmokeStrength } from './tyresmoke.ts';
 import { halfTrackAt } from '../world/wheels.ts';
@@ -782,6 +782,9 @@ export function createParticles(view: View, cam: Cam, helpers: ParticleHelpers) 
       state.aiThrowing = false;
     },
     addChips: (car: ParticleCar) => emitChips(ctx, car),
+    addTankSpray: (body: Parameters<typeof emitTankSpray>[1], spot: [number, number],
+      liquid: 'fuel' | 'milk', wallDt: number) =>
+      emitTankSpray(waterPuffOf(ctx), body, spot, liquid, wallDt),
     addSparks: (car: ParticleCar, wallDt: number) => emitSparks(ctx, car, wallDt),
     drawChips: (wallDt: number) => renderChips(ctx, wallDt),
     drawSparks: (wallDt: number, target: CanvasRenderingContext2D) =>
