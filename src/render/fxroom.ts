@@ -6,6 +6,7 @@
 // a full chip pool lets go of the chip farthest from the camera - faded out if you can see it.
 import { fxRandom } from './shared.ts';
 import { airMove, windNow } from './airflow.ts';
+import { isStillOnLiquid } from './watersplash.ts';
 import type { Chip, Puff } from './types.ts';
 import type { ParticleCtx } from './particles.ts';
 
@@ -14,6 +15,9 @@ import type { ParticleCtx } from './particles.ts';
 const CHIP_SPARE = 200, CHIP_OUT_S = 1;
 // the pixel style fades a puff in 4 steps
 const PUFF_FADE_STEPS = 4;
+// a live ripple or bow puff's ground is looked at every this many seconds of its life (so at 60 fps
+// every third frame, each at its own moment): one that has lost its liquid fades out
+const LIQUID_RECHECK_S = 0.05;
 
 // ?smokefade2=1 (owner 12-07: "smoke / exhaust trail still seems to pop / completely vanish
 // sometimes"): a puff never goes from visible to gone in one frame. Its last PUFF_TAIL_S fade to
@@ -203,6 +207,12 @@ export function drawPuffsCheap(ctx: ParticleCtx, wallDt: number, puffs: Puff[],
     if (puff.age >= puff.life) { puffs.splice(i, 1); continue; }
     const fade = puffGrowth(puff);
     puff.x += puff.vx * wallDt; puff.y += puff.vy * wallDt;
+    if (puff.liq && !puff.out && puff.age - (puff.chk ?? 0) >= LIQUID_RECHECK_S) {
+      puff.chk = puff.age;
+      if (!isStillOnLiquid(puff.x, puff.y, puff.r0 + fade * puff.grow, puff.liq)) {
+        retirePuff(puffs, i, 0);
+      }
+    }
     airMove(puff, wallDt, air, ctx.state.airCars, fxRandom);
     const radius = Math.max(1, Math.round((puff.r0 + fade * puff.grow) * ppm * dpr));
     const pixelX = Math.round(toScreenX(puff.x) * dpr);

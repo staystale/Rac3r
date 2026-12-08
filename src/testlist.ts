@@ -87,18 +87,22 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'watersplash',
     added: '2026-12-08',
-    name: 'Splashes from wheels in puddles, fords and oil',
+    name: 'Splashes from wheels in puddles, fords, oil, fuel and milk',
     where: 'Test link + &watersplash=1 (+ &safari=1 for the two big splashes): any puddle',
     try: 'Drive through a puddle fast: ripple rings round each wheel in the water, droplets '
       + 'flung sideways, a white V behind the nose, and a splash sound from each wheel as it '
       + 'enters (louder the faster; two kinds at random). Under about 20 km/h only the V, and a '
       + 'wading sound (a river crawl). Put one wheel in a puddle: only that wheel throws and '
       + 'splashes. Drive along the edge of a puddle, over a white line: the ripples stay on the '
-      + 'water and fade out, none pops. Oil is dark; a puddle takes the ground colour.',
+      + 'water and fade out, none pops; a ripple that loses its water (a tyre wiped it away) '
+      + 'fades out. Oil is dark; a puddle takes the ground colour. Drive through a tanker spill '
+      + '(&cargo=1&cargospill=1): milk throws off-white, fuel a faint violet; same ripples, '
+      + 'droplets, V and sounds.',
     wrong: 'Spray from a wheel that is on dry ground, a ripple ring on the kerb line or the dry '
       + 'ground beside the water, a ring or droplet that jumps in size or vanishes while you can '
       + 'see it, a splash on a frozen puddle, a splash sound that comes after or before the '
-      + 'droplets, a wading sound on dry ground or that does not fade out, a car that slows or '
+      + 'droplets, a wading sound on dry ground or that does not fade out, a milk or fuel spill '
+      + 'that throws nothing, a car that slows or '
       + 'stutters in a ford, the puddle itself looking different.',
   },
   {

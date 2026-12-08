@@ -7,6 +7,7 @@
 // ground under it, covers.ts; oil dark). A frozen puddle (ice under it) throws nothing.
 import { PUDDLE_TINT, puddleWater } from './ground/covers.ts';
 import { SURFACES } from '../world/surfaces.ts';
+import { FUEL_LOOK, MILK_LOOK } from './coverlooks.ts';
 import { groundAt } from '../world/wear.ts';
 import type { Puff, RenderWheel } from './types.ts';
 
@@ -21,6 +22,17 @@ const BOW_GAP_M = 0.35, BOW_OPEN = 0.55, BOW_FADE_M = 7, BOW_NOSE_M = 0.9, BOW_H
 // how much of the white mix muddy water keeps: its crests are only slightly lighter
 const CREST_MUDDY = 0.22, CREST_CLEAR = 1;
 const OIL_RGB = '34,28,40', WHITE = 255;
+
+/**
+ * A cover look's colour as 'r,g,b'.
+ * @param look the look's 0..1 colour
+ * @returns 'r,g,b' 0..255
+ */
+const lookRgb = (look: number[]): string => look.slice(0, 3).map((part) =>
+  Math.round(part * WHITE)).join(',');
+// a tanker's diesel throws its sheen colour (nearly clear, a violet-green tint) and its milk its
+// body (off-white): the covers' own looks (coverlooks.ts)
+const FUEL_RGB = lookRgb(FUEL_LOOK.sheen), MILK_RGB = lookRgb(MILK_LOOK.body);
 // a ripple ring: its start radius and growth, m, and the shares of the growth it may be cut to so
 // it ends inside the liquid (none fits: it is not made); the bow puffs' half size for that test, m,
 // and the shares of their life they may be cut to
@@ -65,8 +77,25 @@ function mixWhite(css: string, white: number): string {
  * @param liquid the liquid's surface id ('puddle', 'oil')
  * @returns true when it is
  */
-function isLiquidAt(x: number, y: number, liquid: string): boolean {
+export function isLiquidAt(x: number, y: number, liquid: string): boolean {
   return groundAt(x, y).surface.id === liquid;
+}
+
+/**
+ * Whether a live ripple or bow puff still lies on its liquid: its centre and four corners at its
+ * size now (a tyre wipes water or oil aside, a spill dries).
+ * @param x its centre, world x, m
+ * @param y its centre, world y, m
+ * @param radius its half side now, m
+ * @param liquid the liquid's surface id
+ * @returns true while all five are the liquid
+ */
+export function isStillOnLiquid(x: number, y: number, radius: number, liquid: string): boolean {
+  if (!isLiquidAt(x, y, liquid)) return false;
+  for (const [across, along] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    if (!isLiquidAt(x + across * radius, y + along * radius, liquid)) return false;
+  }
+  return true;
 }
 
 /**
@@ -106,6 +135,7 @@ function throwRing(put: WaterPuff, x: number, y: number, rgb: string, liquid: st
   if (!ring) return false;
   ring.r0 = RING_R0_M; ring.vx = 0; ring.vy = 0; ring.ring = true; ring.water = true;
   ring.span = ring.life;
+  ring.liq = liquid;
   return true;
 }
 
@@ -120,6 +150,8 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
   const under = wheel.under || '';
   if (!wheel.liquid || under === 'ice') return null;
   if (wheel.liquid === 'oil') return { rgb: OIL_RGB, muddy: true };
+  if (wheel.liquid === 'fuel') return { rgb: FUEL_RGB, muddy: true };
+  if (wheel.liquid === 'milk') return { rgb: MILK_RGB, muddy: true };
   const dust = (SURFACES as Record<string, { spray?: { rgb: string } | null }>)[under]?.spray;
   const earth = !!PUDDLE_TINT[under] && !!dust && !under.startsWith('grass');
   if (!earth) return { rgb: mixWhite(puddleWater(under), 0), muddy: false };
@@ -240,6 +272,7 @@ function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: nu
       if (!puff) continue;
       puff.water = true;
       puff.span = puff.life;
+      puff.liq = front.liquid;
       debts[6]++;
       puff.vx = driftX; puff.vy = driftY;
     }

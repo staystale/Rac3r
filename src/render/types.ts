@@ -192,6 +192,8 @@ export interface Puff {
   air?: number;   // how airborne, 0.15..1 (render/airflow.ts)
   ring?: boolean;   // drawn as a square ring (a ripple: render/watersplash.ts)
   water?: boolean;   // a ripple, droplet or bow-wave puff: a smooth fade (fxroom.ts waterAlpha)
+  liq?: string;   // the liquid it lives on (a ripple, a bow puff): re-checked as it lives
+  chk?: number;   // its age, s, when its ground was last looked at
   span?: number;   // its own life, s: the clock its growth and fade run on (cuts leave it)
   ai?: boolean;   // thrown by an AI car (let go of before yours: render/particles.ts makeRoom)
 }
