@@ -57,7 +57,8 @@
 // (transporta, berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30,
 // alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
-// rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07; barelimbs passed 12-08.)
+// rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
+// barelimbs, f1teams passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
@@ -197,6 +198,4 @@ export const FIX = {
   nextgen1: atLoad('nextgen1'),
   nextgen2: atLoad('nextgen2'),
   nextgen3: atLoad('nextgen3'),
-  // the F1 team cars of 2008, pre-KERS (src/newcars16.ts, docs: owner 12-07)
-  f1teams: atLoad('f1teams'),
 };

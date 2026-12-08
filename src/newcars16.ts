@@ -12,10 +12,9 @@
 // pages): the torque (300 Nm over 14,000-17,500 rpm), the ratios and the final drive, the 3.1 m
 // wheelbase and the 45 / 55 weight split, the size (4.7 m, tracks 1.48 m), the tyres' widths, Cd
 // x A and the downforce (85 % of the Formula Won's, a 2008 car having less), the brakes. The
-// Formula Won (the 2022 car) is untouched. All behind ?f1teams (core/fixes.ts). The names are
-// PROPOSED 12-08 (NOTES.md register).
+// Formula Won (the 2022 car) is untouched. Passed 12-08 (owner: "f1 teams pass"), the
+// switch deleted; the names approved with it (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve } from './realcars.ts';
 
 /** Freeari F1-08: +2 % power, +1.2 % grip on the shared spec. */
@@ -179,8 +178,8 @@ const F1TINDYA: RosterRow = {
   paint: '#e8731a', trim: '#2a7a3a', glass: '#9aa0ae',
 };
 
-/** The team cars (newcars.ts NEW_CARS takes them) while ?f1teams is on. */
-export const F1TEAM_CARS: RosterRow[] = FIX.f1teams ? [
+/** The team cars (newcars.ts NEW_CARS takes them). */
+export const F1TEAM_CARS: RosterRow[] = [
   F1TFREEARI,
   F1TMACLAREN,
   F1TSOWBER,
@@ -191,4 +190,4 @@ export const F1TEAM_CARS: RosterRow[] = FIX.f1teams ? [
   F1TWILLUMS,
   F1THONDER,
   F1TINDYA,
-] : [];
+];

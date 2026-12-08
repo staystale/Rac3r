@@ -151,7 +151,7 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['naffcar', ...whileOn(FIX.nextgen1, 'naffcar-chevvy'),
       ...whileOn(FIX.nextgen2, 'naffcar-fjord'), ...whileOn(FIX.nextgen3, 'naffcar-toyoter')] },
   { family: 'single', type: 'F1', band: '',
-    cars: ['track-rwd', ...(FIX.f1teams ? [
+    cars: ['track-rwd',
       'f1t-freeari',
       'f1t-maclaren',
       'f1t-sowber',
@@ -161,7 +161,7 @@ const ALL_CLASSES: CarClass[] = [
       'f1t-bullock',
       'f1t-willums',
       'f1t-honder',
-      'f1t-indya'] : [])] },
+      'f1t-indya'] },
   { family: 'single', type: 'F2', band: '', cars: ['f2-rwd'] },
   { family: 'drift', type: 'Pro', band: '', cars: ['drift-s13'] },
   { family: 'offroad', type: 'Tractor', band: '', cars: ['tractor'] },

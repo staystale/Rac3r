@@ -130,6 +130,10 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Volvoh FH 460, unchanged), 850 T-5R = 850 T-5 Arr (the Volvoh 850 T-5 Arr Estate), 406 = 406
   (the Pugoat 406 Estate, unchanged), Logan = Loggan (the Darcia Loggan MCV), Juke = Jook (the
   Nissun Jook), Alexander Dennis = Alexandar Dennys, Enviro400 = Envyro 400.
+  THE F1 TEAM CARS (12-08, owner-approved 12-08 "f1 teams pass"): Ferrari = Freeari (F1-08), McLaren =
+  MacLaren (MP-08), BMW Sauber = BMV Sowber (F-08), Renault = Renolt (R-08), Toyota = Toyoter (TF-08), Toro
+  Rosso = Toro Rossa (STR-08), Red Bull = Red Bullock (RB-08), Williams = Willums (FW-08), Honda = Honder
+  (RA-08), Force India = Force Indya (VJM-08).
   THE NEXT GEN CUP CARS (12-08), PROPOSED, owner to approve: NASCAR = Naffcar (the Naffcar Chevvy Camarro ZL1,
   the Naffcar Fjord Mustung Dark Hoarse, the Naffcar Toyoter Camree XSE).
   BATCH 11 (12-08, owner-approved 12-07 "pass it for now"): Peugeot 306 Break = Pugoat 306 Break, VW Passat =
