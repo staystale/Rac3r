@@ -360,5 +360,5 @@ export function loop(now: number) {
   newBodyFrame();
 }
 
-// (?rollstart2: game/rollpreroll.ts steps the world with it under the loading cover)
+// (game/rollpreroll.ts steps the world with it under the loading cover)
 registerWorldStep(stepWorld, hitchPlayerTrailer);

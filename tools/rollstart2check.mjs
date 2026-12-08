@@ -1,5 +1,5 @@
-// rollstart2check.mjs - A ROLLING START AS A PLAYER SEES IT (?rollstart2=1 against the plain link): the
-// real loading cover, the fly-in and the countdown in real time, a lorry on an oval and on the
+// rollstart2check.mjs - A ROLLING START AS A PLAYER SEES IT (the plain link; it passed 12-08, its old
+// off rows are gone): the real loading cover, the fly-in and the countdown in real time, a lorry on an oval and on the
 // highway. Per run: ms from the launch to the cover's end ("shown"), from shown to the first red and
 // to GO, the fly-in's length, the longest frame and long task while the cover is up, the speed at
 // shown, and whether the trailer's pin broke. With SHOTS=1 a strip at 390x844 (first shown frame,
@@ -44,7 +44,7 @@ async function oneRun(level, trailer, rate, on, wantShots) {
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&cargo=1&cargomore=1`
-    + `${on ? '&rollstart2=1' : ''}`);
+    + '');
   await page.waitForTimeout(1200);
   await page.mouse.click(195, 422);
   await page.waitForTimeout(800);
@@ -99,7 +99,7 @@ async function oneRun(level, trailer, rate, on, wantShots) {
 }
 
 try {
-  for (const level of LEVELS) for (const trailer of TRAILERS) for (const rate of RATES) for (const on of [false, true]) {
+  for (const level of LEVELS) for (const trailer of TRAILERS) for (const rate of RATES) for (const on of [true]) {   // (the plain link is the one path since the pass)
     const row = await oneRun(level, trailer, rate, on, process.env.SHOTS === '1' && rate === 1);
     console.log('RUN ' + JSON.stringify(row));
   }

@@ -9,7 +9,6 @@
 // each step, not driven, the green's time is known from the start (the marker reaching the line),
 // and at it all are let go on the same physics step.
 import { placeInFormation } from '../ai/formation.ts';
-import { FIX } from '../core/fixes.ts';
 import { lineUpTrailer, type Tractor } from '../physics/trailer.ts';
 import { roadPoseInto } from '../highway.ts';
 import { HW_LINE_M, HW_ROLL_PACE, hwPoleS, hwSlot } from '../highwayrace.ts';
@@ -83,15 +82,14 @@ export function armRollGrid(start: GameStart, back: number, pace: number, accel:
 }
 
 /**
- * ?rollstart2, once the field is spawned (every body's slot and tip point known): the marker's
+ * Once the field is spawned (every body's slot and tip point known): the marker's
  * speed held down through the bends the field's most tip-prone body could not take at the pace
  * (game/rollbend.ts); the green's time is the later one that gives. Nothing when no bend holds
  * the pace down.
  */
 export function fitRollGreen(): void {
   const start = game.start;
-  if (!FIX.rollstart2 || !start.on || !start.rolling || LEVEL.endless
-    || start.markerS0 === undefined) return;
+  if (!start.on || !start.rolling || LEVEL.endless || start.markerS0 === undefined) return;
   const sub = LEVEL.subtrack!, lineM = sub.totalDist - start.markerS0;
   const table = bendTable(sub, start.markerS0, lineM, start.markerPace!, start.markerAccel!);
   if (!table) return;
@@ -130,10 +128,9 @@ export function placeField(dt: number) {
   const mark = markerAt(start, time);
   placeSlot(game.car, shared.gridSlot || 0, mark.s, mark.speed);
   for (const entry of game.ai) placeSlot(entry.car, entry.car._slot || 0, mark.s, mark.speed);
-  // ?rollstart2: the first placement carries every rig's trailer with its cab, lined up behind
-  // it at the cab's speed (a flying start's cab at pace beside a trailer at rest tore the pin:
-  // MEASURED)
-  if (FIX.rollstart2 && start.t === 0) {
+  // the first placement carries every rig's trailer with its cab, lined up behind it at the
+  // cab's speed (a flying start's cab at pace beside a trailer at rest tore the pin: MEASURED)
+  if (start.t === 0) {
     for (const car of [game.car, ...game.ai.map((entry) => entry.car)]) {
       const trailer = (car as Tractor).trailer;
       if (trailer) lineUpTrailer(car, trailer);

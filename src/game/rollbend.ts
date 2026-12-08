@@ -1,4 +1,4 @@
-// game/rollbend.ts - THE FORMATION'S PACE THROUGH THE BENDS (?rollstart2; owner 12-08: lorries
+// game/rollbend.ts - THE FORMATION'S PACE THROUGH THE BENDS (owner 12-08: lorries
 // "roll over" in the formation). MEASURED (tools/scratch/_rollprobe.mjs): the oval's marker carried
 // the field round its last bend at the full 16 m/s, about 0.65 g across, and every trailer type
 // went over in it (7-10 s in, with the switch off or on) - a loaded semi-trailer lifts at 0.45 g
