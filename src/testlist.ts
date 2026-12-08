@@ -64,15 +64,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'forever on grass, the truck still the same weight when empty, any fire.',
   },
   {
-    id: 'barelimbs',
-    added: '2026-12-08',
-    name: 'Bare winter trees with connected branches',
-    where: 'Test link + &barelimbs=1: any stage with trees, in winter weather',
-    try: 'Look at the leafless trees: a trunk with limbs that fork out from it, and a shadow '
-      + 'that follows them. Firs keep their needles in winter, so a mix is normal.',
-    wrong: 'Limbs that float apart, a tree that does not read as a tree, a bare tree in summer.',
-  },
-  {
     id: 'safari',
     added: '2026-12-08',
     name: 'Safari (WRC stage 4): fast red-earth road across the Kenyan savannah, with water',

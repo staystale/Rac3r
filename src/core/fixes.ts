@@ -56,7 +56,7 @@
 // (transporta, berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30,
 // alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
-// rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07.)
+// rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07; barelimbs passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
@@ -102,9 +102,6 @@ export const FIX = {
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
   // 1.2 m becomes a loose stone (world/looserocks.ts)
   looserocks: atLoad('looserocks'),
-  // ?barelimbs (owner 12-07: a bare tree's branches did not connect): the leafless winter tree
-  // is drawn as a trunk with limbs that fork out from it (render/trees.ts)
-  barelimbs: atLoad('barelimbs'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
