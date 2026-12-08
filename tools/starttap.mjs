@@ -40,11 +40,25 @@ try {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
     await page.waitForTimeout(600);
     const tapAt = await page.evaluate(() => performance.now());
+    const profile = process.env.PROFILE === '1' && GATE;
+    if (profile) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.start'); }
     if (GATE) {
       await startButton.click({ force: true, noWaitAfter: true });
       await page.locator('button', { hasText: 'TEST MODE' }).waitFor({ timeout: 30000 });
       const shown = await page.evaluate(() => performance.now());
       await page.waitForTimeout(1200);
+      if (profile) {
+        const { profile: prof } = await cdp.send('Profiler.stop');
+        const self = new Map();
+        const byId = new Map(prof.nodes.map((node) => [node.id, node]));
+        prof.samples.forEach((id, i) => {
+          const node = byId.get(id);
+          const key = node.callFrame.functionName + ' ' + node.callFrame.url.split('/').slice(-2).join('/') + ':' + node.callFrame.lineNumber;
+          self.set(key, (self.get(key) || 0) + (prof.timeDeltas[i] || 0) / 1000);
+        });
+        console.log('START tap profile, top self ms:');
+        for (const [key, ms] of [...self.entries()].sort((one, two) => two[1] - one[1]).slice(0, 14)) console.log('  ' + Math.round(ms) + ' ' + key);
+      }
       const tasks = await page.evaluate((at) => window.__tasks.filter((task) => task.at >= at - 20).map((task) => Math.round(task.ms)), tapAt);
       console.log(`${name} START tap (CPU x${RATE}): main menu up after ${Math.round(shown - tapAt)} ms; long tasks in the next 1.2 s: ${tasks.length}, worst ${Math.max(0, ...tasks)} ms, total ${tasks.reduce((sum, ms) => sum + ms, 0)} ms`);
     }

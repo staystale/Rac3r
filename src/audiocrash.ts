@@ -294,6 +294,16 @@ function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
   if (level <= 0.01) return;
   playOne(ctx, out, { key: pick.key, gain: pick.gain, rate: 1, tier: 'layer' }, level, true,
     LAYER_FADE_S);
+  // (what comes with it: a tree's leaves; and now and then a big hit's extra: a bush's plywood)
+  const spec = MATERIAL_LAYER[material];
+  const extras = [...(spec.plus ?? [])];
+  if (spec.rare && event.size >= spec.rare.from && layerRandom() < spec.rare.chance) {
+    extras.push(spec.rare.key);
+  }
+  for (const key of extras) {
+    const gain = pick.gain * (LAYER_TRIM[key] ?? 1) / (LAYER_TRIM[pick.key] ?? 1);
+    playOne(ctx, out, { key, gain, rate: 1, tier: 'layer' }, level, true, LAYER_FADE_S);
+  }
   CRASH_LOG.push({ key: 'layer:' + pick.key, gain: pick.gain, rate: 1, tier: 'layer:' + material,
     size: event.size, kind: event.kind, isOwn: event.isOwn,
     level: pick.gain * level * CRASH_MASTER });

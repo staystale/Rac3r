@@ -311,11 +311,13 @@ export function renderFrame(frame: Frame) {
 export function loop(now: number) {
   // Rescheduled FIRST, so a throw anywhere below can never stop the game loop again.
   requestAnimationFrame(loop);
-  // (the loading screen asks for the first tap: the menu and its race wait behind it, nothing
-  // steps or draws, so the page is light and the tap that comes is the only thing happening)
+  // (the loading screen asks for the first tap: once the race behind the menu has run its warm-up
+  // frames under the loading bar, it waits - nothing steps or draws, the page is light and the
+  // tap that comes is the only thing happening)
   if (shared.tapGate) {
     shared.last = now;
-    return;
+    if (shared.tapWarmFrames <= 0) return;
+    shared.tapWarmFrames--;
   }
   // (the report's frame start and how late it began - ui/gpustat.ts)
   statFrameStart(now);
