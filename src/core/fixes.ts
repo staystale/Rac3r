@@ -59,7 +59,9 @@
 // aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
 // rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
 // barelimbs, f1teams, localseason, seasongrass, tapstart2,
-// soundtwins, surfacevar passed 12-08.)
+// soundtwins, surfacevar passed 12-08; car batch 7 (hylux, discoverer, patroll, p405, zx16v,
+// countryman, kamass, unimug), the two Stadium Super Trucks (sst1, sst2: the cars; ?sst, the
+// tracks, is still under test) and the three Next Gen Cup cars (nextgen1-3) passed 12-08.)
 import { envValue } from './debug.ts';
 
 /**
@@ -137,22 +139,9 @@ export const FIX = {
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
-  // CAR BATCH 7 (owner 12-06: the Dakar and off-road road vehicles; newcars9.ts,
-  // render/newcarlooks9.ts), each its own switch
-  hylux: atLoad('hylux'),
-  discoverer: atLoad('discoverer'),
-  patroll: atLoad('patroll'),
-  p405: atLoad('p405'),
-  zx16v: atLoad('zx16v'),
-  countryman: atLoad('countryman'),
-  kamass: atLoad('kamass'),
-  unimug: atLoad('unimug'),
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),
-  // the two Stadium Super Trucks (docs/specs/sst.md; src/newcars11.ts), apart from ?sst, the tracks
-  sst1: atLoad('sst1'),
-  sst2: atLoad('sst2'),
   // lorry CARGO (docs/specs/cargo.md, owner 12-07; phase A, your own rig): the trailers as data
   // (a flatbed with pipes, pallets or a container, a box, a fuel and a milk tanker) in the garage's
   // TRAILER row, their loads' mass and height, their pictures; and, apart, the tankers' spills
@@ -193,8 +182,4 @@ export const FIX = {
   f355: atLoad('f355'),
   challenga: atLoad('challenga'),
   eks5: atLoad('eks5'),
-  // the three Next Gen Cup cars (newcars15.ts, render/newcarlooks15.ts)
-  nextgen1: atLoad('nextgen1'),
-  nextgen2: atLoad('nextgen2'),
-  nextgen3: atLoad('nextgen3'),
 };

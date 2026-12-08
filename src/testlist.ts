@@ -218,36 +218,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'boulder that moves, frame drops on a rocky stage.',
   },
   {
-    id: 'nextgen1',
-    added: '2026-12-08',
-    name: 'Next Gen Cup car: the Naffcar Chevvy Camarro ZL1 (Chevrolet Camaro ZL1)',
-    where: 'Test link + &nextgen1=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
-    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
-      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
-    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
-      + 'part that is missing or wrong in a crash.',
-  },
-  {
-    id: 'nextgen2',
-    added: '2026-12-08',
-    name: 'Next Gen Cup car: the Naffcar Fjord Mustung Dark Hoarse (Ford Mustang Dark Horse)',
-    where: 'Test link + &nextgen2=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
-    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
-      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
-    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
-      + 'part that is missing or wrong in a crash.',
-  },
-  {
-    id: 'nextgen3',
-    added: '2026-12-08',
-    name: 'Next Gen Cup car: the Naffcar Toyoter Camree XSE (Toyota Camry XSE)',
-    where: 'Test link + &nextgen3=1: pick it in the garage (OVAL / Naffcar); a race on Dieatona',
-    try: 'Look at it in the garage and in a race (top view): its nose, grille and tail against the '
-      + 'other Naffcars; a mixed Naffcar field on the oval; drive it; a crash for its parts.',
-    wrong: 'Looks like the other Naffcars, a different speed from them (they share one spec), a '
-      + 'part that is missing or wrong in a crash.',
-  },
-  {
     id: 'dakarground',
     added: '2026-12-08',
     name: 'Dakar ground: soft noise patches of sand, gravel, hardpan, rock and salt',
@@ -338,7 +308,7 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-07',
     name: 'Stadium Super Trucks, five tracks: L.A. Lively SST, Nitrous Nook SST, Wobbly Stadium '
       + 'SST, The Birds Mess SST, Brands Snatch Indy SST (jump ramps, no joker)',
-    where: 'Add ?sst=1 to the address (and &sst1=1&sst2=1 for the two trucks); TEST MODE > SUPER '
+    where: 'Add ?sst=1 to the address (the two trucks are in the garage); TEST MODE > SUPER '
       + 'TRUCKS: choosing a track there selects a Super truck when you have one, and the AI '
       + 'field is the trucks',
     try: 'Ramps with a red lip (L.A. Lively 3, Nitrous Nook 4 beside its own gap jump, Wobbly 2, '
@@ -350,18 +320,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A ramp you cannot see coming, one you cannot avoid, a landing short of or into a '
       + 'wall or the underpass, a truck stuck on a ramp, the AI wrecked by one, a lap that '
       + 'feels flat and boxy.',
-  },
-  {
-    id: 'sst1',
-    added: '2026-12-07',
-    name: 'The Stadium Super Trucks: the Stadyum Supa Truck SST-1 and SST-2 Lite',
-    where: 'Test link + &sst1=1 and/or &sst2=1 (and &sst=1 for the tracks): pick it in the '
-      + 'garage (OFF-ROAD / Super truck); L.A. Lively SST with the three ramps',
-    try: 'Look at both in the garage and in a race (top view); drive them over the ramps: the '
-      + 'SST-1 is the series spec (225 km/h, 1,315 kg), the SST-2 lighter and twitchier (202 '
-      + 'km/h, 1,200 kg); a crash for its parts; a roll.',
-    wrong: 'Looks unlike a stadium truck, a ramp landing that bounces or rolls it, too fast or '
-      + 'too slow for the series, a part that is missing or wrong in a crash.',
   },
   {
     id: 'dakar',
@@ -395,94 +353,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'thunk, a bumper pushed along and the five-cylinder at high revs are louder.',
     wrong: 'A click when a sound starts or stops, a crash that is not louder than the engine, '
       + 'the engine staying ducked after a crash, a crash that is itself ducked.',
-  },
-  {
-    id: 'hylux',
-    added: '2026-12-06',
-    name: 'Car batch 7: the Toyoter Hylux 2.8 D-4D (Toyota Hilux, a 4x4 diesel pickup)',
-    where: 'Test link + &hylux=1: pick it in the garage '
-      + '(ROAD / SUV over 2.0 L); its low-range lever; a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real vehicle; a crash for its parts.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'discoverer',
-    added: '2026-12-06',
-    name: 'Car batch 7: the Lend Rover Discoverer 300Tdi (Land Rover Discovery 1)',
-    where: 'Test link + &discoverer=1: pick it in the garage '
-      + '(OFF-ROAD / 4x4); its low-range lever; a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real vehicle; a crash for its parts.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'patroll',
-    added: '2026-12-06',
-    name: 'Car batch 7: the Nissun Patroll Y61 3.0 Di (Nissan Patrol GR)',
-    where: 'Test link + &patroll=1: pick it in the garage '
-      + '(OFF-ROAD / 4x4); its low-range lever; a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real vehicle; a crash for its parts.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'p405',
-    added: '2026-12-06',
-    name: 'Car batch 7: the Pugoat 405 Mi16 (Peugeot 405 Mi16)',
-    where: 'Test link + &p405=1: pick it in the garage '
-      + '(ROAD / Saloon 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real vehicle; a crash for its parts.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'zx16v',
-    added: '2026-12-06',
-    name: 'Car batch 7: the Citrone Zee-Ex 16V (Citroen ZX 16V)',
-    where: 'Test link + &zx16v=1: pick it in the garage '
-      + '(ROAD / Hatch 2.0 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real vehicle; a crash for its parts.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'countryman',
-    added: '2026-12-06',
-    name: 'Car batch 7: the Minnie Countryman Cooped S ALL4 (Mini Countryman)',
-    where: 'Test link + &countryman=1: pick it in the garage '
-      + '(ROAD / SUV 1.5-1.6 L); a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real vehicle; a crash for its parts.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'kamass',
-    added: '2026-12-06',
-    name: 'Car batch 7: the Kamass 4326 (KamAZ-4326 4x4 truck)',
-    where: 'Test link + &kamass=1: pick it in the garage '
-      + '(ROAD / Truck); its low-range lever; a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real vehicle; a crash for its parts.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
-  },
-  {
-    id: 'unimug',
-    added: '2026-12-06',
-    name: 'Car batch 7: the Mershady Unimug U1300 L (Mercedes Unimog)',
-    where: 'Test link + &unimug=1: pick it in the garage '
-      + '(ROAD / Truck); its low-range lever; a race in its class',
-    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
-      + 'and sound against the real vehicle; a crash for its parts.',
-    wrong: 'Looks unlike the real vehicle, too fast or too slow for its class, a part that is '
-      + 'missing or wrong in a crash, a wrong size beside other cars.',
   },
   {
     id: 'menusound',

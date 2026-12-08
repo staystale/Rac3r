@@ -17,7 +17,6 @@
 // 51, Mustang 38; 2024: Chevrolet 15 wins and the manufacturers title, Ford 10, Toyota 9).
 // The names are PROPOSED 12-08 (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve } from './realcars.ts';
 
 /** Chevrolet Camaro ZL1: the Next Gen body, the one spec. */
@@ -72,9 +71,5 @@ const NAFFCARTOYOTER: RosterRow = {
   paint: '#c42a22', trim: '#f0f0f0', glass: '#2a2f38', rim: '#16181d',
 };
 
-/** The Next Gen cars that are switched on (newcars.ts NEW_CARS takes them). */
-export const NEXTGEN_CARS: RosterRow[] = [
-  ...(FIX.nextgen1 ? [NAFFCARCHEVVY] : []),
-  ...(FIX.nextgen2 ? [NAFFCARFJORD] : []),
-  ...(FIX.nextgen3 ? [NAFFCARTOYOTER] : []),
-];
+/** The three Next Gen cars (newcars.ts NEW_CARS takes them). */
+export const NEXTGEN_CARS: RosterRow[] = [NAFFCARCHEVVY, NAFFCARFJORD, NAFFCARTOYOTER];
