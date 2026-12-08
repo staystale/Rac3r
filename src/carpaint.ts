@@ -157,6 +157,16 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'naffcar-chevvy': { third: '#16181d' },
   'naffcar-fjord': { third: '#f0f0f0' },
   'naffcar-toyoter': { third: '#16181d' },
+  'f1t-freeari': { third: '#16181d' },
+  'f1t-maclaren': { third: '#16181d' },
+  'f1t-sowber': { third: '#1f4e9c' },
+  'f1t-renolt': { third: '#16181d' },
+  'f1t-toyoter': { third: '#16181d' },
+  'f1t-rossa': { third: '#f0f0f0' },
+  'f1t-bullock': { third: '#f2c500' },
+  'f1t-willums': { third: '#e0a000' },
+  'f1t-honder': { third: '#f0f0f0' },
+  'f1t-indya': { third: '#f0f0f0' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -352,5 +362,15 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'naffcar-chevvy': { wF: 0.33, wR: 0.33, dia: 0.712, rim: 0.457 },   // EST Next Gen 18-inch
   'naffcar-fjord': { wF: 0.33, wR: 0.33, dia: 0.712, rim: 0.457 },   // EST Next Gen 18-inch
   'naffcar-toyoter': { wF: 0.33, wR: 0.33, dia: 0.712, rim: 0.457 },   // EST Next Gen 18-inch
+  'f1t-freeari': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-maclaren': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-sowber': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-renolt': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-toyoter': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-rossa': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-bullock': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-willums': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-honder': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'f1t-indya': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };

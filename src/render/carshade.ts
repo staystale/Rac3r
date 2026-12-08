@@ -182,6 +182,16 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'naffcar-chevvy': crests([0.04, 0.18], [0.32, 0.54], [0.69, 0.95]),
   'naffcar-fjord': crests([0.04, 0.18], [0.32, 0.54], [0.69, 0.95]),
   'naffcar-toyoter': crests([0.04, 0.18], [0.32, 0.54], [0.69, 0.95]),
+  'f1t-freeari': null,
+  'f1t-maclaren': null,
+  'f1t-sowber': null,
+  'f1t-renolt': null,
+  'f1t-toyoter': null,
+  'f1t-rossa': null,
+  'f1t-bullock': null,
+  'f1t-willums': null,
+  'f1t-honder': null,
+  'f1t-indya': null,
   'honder-ess2000': null, 'smurt-roadstar': null,
 };
 

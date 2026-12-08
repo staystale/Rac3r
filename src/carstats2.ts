@@ -126,7 +126,37 @@ const BATCH_ROWS: Record<string, CarStat> = {
   "honder-ess2000": { "topKph": 250, "zeroTo100": 6.3, "brake100": 40.5,
     "gripG": 1.06, "massKg": 1274, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
   "smurt-roadstar": { "topKph": 174, "zeroTo100": 11.1, "brake100": 44.9,
-    "gripG": 0.96, "massKg": 790, "drive": "RWD", "aids": { "abs": true, "tcs": false } }
+    "gripG": 0.96, "massKg": 790, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-freeari with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-freeari": { "topKph": 328, "zeroTo100": 2.5, "brake100": 31,
+    "gripG": 1.91, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-maclaren with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-maclaren": { "topKph": 328, "zeroTo100": 2.5, "brake100": 31.1,
+    "gripG": 1.91, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-sowber with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-sowber": { "topKph": 327, "zeroTo100": 2.5, "brake100": 31.2,
+    "gripG": 1.9, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-renolt with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-renolt": { "topKph": 327, "zeroTo100": 2.5, "brake100": 31.4,
+    "gripG": 1.89, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-toyoter with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-toyoter": { "topKph": 327, "zeroTo100": 2.5, "brake100": 31.5,
+    "gripG": 1.89, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-rossa with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-rossa": { "topKph": 327, "zeroTo100": 2.5, "brake100": 31.6,
+    "gripG": 1.88, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-bullock with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-bullock": { "topKph": 327, "zeroTo100": 2.5, "brake100": 31.7,
+    "gripG": 1.88, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-willums with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-willums": { "topKph": 326, "zeroTo100": 2.5, "brake100": 31.8,
+    "gripG": 1.87, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-honder with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-honder": { "topKph": 326, "zeroTo100": 2.5, "brake100": 31.8,
+    "gripG": 1.87, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs f1t-indya with F1TEAMS=1; 2008 pre-KERS team car)
+  "f1t-indya": { "topKph": 325, "zeroTo100": 2.5, "brake100": 32,
+    "gripG": 1.86, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
 };
 
 // The road versions' numbers, each measured as its road version

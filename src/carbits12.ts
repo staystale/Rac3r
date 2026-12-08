@@ -10,8 +10,29 @@ export const NEXTGEN_DOORS: Record<string, CarDoors> = {
   'naffcar-toyoter': { doors: [[0.36, 0.64]], sheet: true, mirrors: { at: 0.565, col: 'paint' } },
 };
 
-/** The crash parts: side pipes on the right, the spoiler, the V8 along the car. */
+/** The crash parts: side pipes on the right, the spoiler, the V8 along the car (and the F1 team
+ * cars': the one central pipe, no bonnet, the V8 behind the driver). */
 export const NEXTGEN_BITS: Record<string, CarBits> = {
+  'f1t-freeari': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-maclaren': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-sowber': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-renolt': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-toyoter': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-rossa': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-bullock': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-willums': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-honder': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
+  'f1t-indya': { pipes: 1, pipesAt: 'centre', front: 'none', rear: 'none', engine: 'mid', cyl: 8,
+    layout: 'v', mount: 'long', radiator: 'sides' },
   'naffcar-chevvy': { pipes: 2, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
     engine: 'front', cyl: 8, layout: 'v', mount: 'long', radiator: 'front' },
   'naffcar-fjord': { pipes: 2, pipesAt: 'right', front: 'bonnet', rear: 'spoiler',
