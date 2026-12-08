@@ -9,6 +9,7 @@ import { FIELD } from "../world/coverfield.ts";
 import { DAYLIGHT } from "../world/daylight.ts";
 import { CLOCK, calendarAt } from "../world/clock.ts";
 import { takePostStats, watchDeviceHints } from "./gpustat.ts";
+import { takeCarDrawStats } from "../render/cardrawstat.ts";
 import { hasPageErrors, takePageErrors, watchPageErrors } from "./pageerrors.ts";
 
 const REPORT_FRAMES = 300;   // frames per post (~5 s)
@@ -62,6 +63,8 @@ export function createReporter(query: string, level: () => string,
       homeScreen: matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches
         || (navigator as Navigator & { standalone?: boolean }).standalone === true,
       weather: weatherNow(), flySets: flySets(),
+      // (was the player's car drawn: render/cardrawstat.ts)
+      carDraw: takeCarDrawStats(level()),
       // (the frames' extra numbers' names, the device's hints - ui/gpustat.ts)
       stat: takePostStats(),
       // (the page's errors since the last post, each counted - ui/pageerrors.ts)

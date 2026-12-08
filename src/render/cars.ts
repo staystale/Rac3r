@@ -20,6 +20,7 @@ import { cornerShift, drawExposedCorner, drawExposedStrut, isWingTorn, drawSubfr
 import { SUBFRAME_M, SUSP_SHAFT, SUSP_WISHBONE } from "../world/debris.ts";
 import { drawHangingExhaust } from "./hanging.ts";
 import { isSpriteLost } from './spriteguard.ts';
+import { notePlayerDraw } from './cardrawstat.ts';
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { halfTrackAt } from '../world/wheels.ts';
@@ -586,8 +587,7 @@ function drawCarLamps(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite) {
     if (lampLevel(car, 2)) view.ctx.fillRect(-sprite.Lp / 2, -sprite.Wp / 2 + 5, 2, 2);
     if (lampLevel(car, 3)) view.ctx.fillRect(-sprite.Lp / 2, sprite.Wp / 2 - 7, 2, 2);
   }
-  // a police car's roof light bar (render/lightbar.ts); an angry driver's flashed
-  // headlights' halo
+  // a police car's roof light bar (render/lightbar.ts); an angry driver's flashed headlights' halo
   drawLightBar(view.ctx, car, sprite);
   drawAngryFlash(view.ctx, car, sprite);
 }
@@ -633,8 +633,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   const shown = drawnSpec(car.spec), spec = wingGone ? { ...shown, noWing: true } : shown,
     sp0 = pixelCar(spec),
     hurt = car.dmg ? damagedSprite(car, sp0) : sp0, scale = PPMz() / SPRITE_PPM;
-  // (without the parts it has lost - render/carparts.ts)
-  // (a wing the crush reached is torn off with the lost parts - carcorners.ts)
+  // (without the parts it has lost - render/carparts.ts, and a wing the crush tore - carcorners.ts)
   const lost = lostWithTorn(car, spec, hurt);
   const sprite = lost ? lostSprite(car, spec, hurt, lost) : hurt;
   // its clean sprite read on a quiet frame, for a roll's sides (rollbody.ts)
@@ -649,6 +648,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   // shadow: a darker copy of the sprite, offset down-right by the car's ride height
   // (cars.js rideH; SUSPENSION: a tighter one - upgradeparts.ts; ?soundtwins: the jack slides it)
   const shadow = shadowLook(spec), shOff = shadow.offsetPx + (car.pitLift || 0) * 2;
+  notePlayerDraw(car, sprite.c, toScreenX(car.x), toScreenY(car.y), heading, PPMz(), shadow.alpha);
   if (car.roll && car.roll.phi) {
     // rolled: as a body in its real shape (render/rollbody.ts)
     drawRolledBody(view.ctx, car, spec, [sprite, sp0], shOff);

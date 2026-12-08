@@ -62,6 +62,15 @@ export function canvasBytes(): number {
 }
 
 /**
+ * How many canvases and bitmaps the game made are still alive.
+ * @returns the count
+ */
+export function canvasCount(): number {
+  canvasBytes();
+  return canvases.length;
+}
+
+/**
  * The game's count now: the canvases and the built levels, MB.
  * @returns MB
  */

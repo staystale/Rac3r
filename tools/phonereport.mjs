@@ -74,6 +74,47 @@ function printErrors() {
   }
 }
 
+// the player's car draw per session: the post's numbers added up (noteCarDraw)
+const CAR_DRAW = new Map();
+
+/**
+ * Keeps a post's car-draw numbers (src/render/cardrawstat.ts): the counts add up per session, the
+ * worst missed frame and the memory numbers are the latest / largest.
+ * @param {object} report the post
+ */
+function noteCarDraw(report) {
+  const draw = report.carDraw;
+  if (!draw) return;
+  if (!CAR_DRAW.has(report.session)) {
+    CAR_DRAW.set(report.session, { report, frames: 0, missed: 0, rebuilt: 0, worst: null,
+      worstPost: null, last: null, heldMb: 0, canvases: 0, levels: new Set() });
+  }
+  const session = CAR_DRAW.get(report.session);
+  session.frames += draw.frames;
+  session.missed += draw.missed;
+  session.rebuilt = Math.max(session.rebuilt, draw.rebuilt);
+  if (draw.worst) { session.worst = draw.worst; session.worstPost = report.part; }
+  session.last = draw.last;
+  session.heldMb = Math.max(session.heldMb, draw.heldMb);
+  session.canvases = Math.max(session.canvases, draw.canvases);
+  session.levels.add(draw.level);
+}
+
+/** Prints, per session, whether the player's car was drawn every frame. */
+function printCarDraw() {
+  for (const [id, session] of CAR_DRAW) {
+    const { report } = session;
+    console.log(`CAR DRAWN session ${id} (${report.query} | ${report.width}x${report.height}): `
+      + `${session.frames} frames, ${session.missed} NOT drawn or drawn blank`
+      + `, sprite rebuilt ${session.rebuilt}, canvas memory up to ${session.heldMb} MB in up to `
+      + `${session.canvases} canvases, levels ${[...session.levels].join(' ')}`);
+    if (session.worst) {
+      console.log(`  missed frame (post ${session.worstPost}): ${JSON.stringify(session.worst)}`);
+    }
+    if (session.last) console.log(`  latest frame: ${JSON.stringify(session.last)}`);
+  }
+}
+
 function readRuns() {
   const runs = new Map();
   const addTo = (report, menu, frames) => {
@@ -87,6 +128,7 @@ function readRuns() {
     const report = JSON.parse(line);
     if (report.at < since) continue;
     noteErrors(report);
+    noteCarDraw(report);
     addTo(report, true, report.frames.filter((frame) => frame[9] === 1));
     addTo(report, false, report.frames.filter((frame) => frame[9] !== 1));
   }
@@ -264,3 +306,4 @@ for (const run of readRuns()) {
   if (run.stat) printStats(run, frames);
 }
 printErrors();
+printCarDraw();
