@@ -475,6 +475,17 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Measured lessons
 
+- A ROLLING START'S WAIT AND ITS TRAILERS (12-08, ?rollstart2, game/rollpreroll.ts; MEASURED
+  tools/scratch/_rollprobe.mjs, tools/rollstart2check.mjs): shown to GO was 13 s on an oval (the
+  fly-in 1.9 s, then 8 s of ROLLING START while the formation marker climbs 0 to 16 m/s, then the
+  3-2-1) and 12.5 s on the highway. The highway's flying start put the tractor at 25 m/s beside a
+  trailer at rest: the pin broke on step 1 for every trailer type (11-24 MN, a 2-3 m/s jump in the cab
+  in one frame). Now the formation is stepped ahead under the loading cover by the sim's own step
+  (+0.4-1.0 s of cover at x1, +5.9 s at x4: the steps cost 4x), the trailer lined up at the cab's speed
+  on the first placement, the sim runs on through the fly-in and the 3-2-1 begins 0.2 s after it
+  lands: shown to GO 5.2-5.4 s. The oval bend is not cured: lorries roll over in the formation's last
+  bend at 16 m/s (0.6 g across; curtain 7.6 s, tanker 7.4, logs 7.1, box 7.4, container 9.8 with its pin
+  free at 6.7), today and with the switch alike.
 - THE LOADING PAGE ASKS FOR THE TAP (passed 12-08, game/tapstart.ts): TAP TO START is the menu's
   own button in the boot bar's place (no layout shift: tools/tapstart2check.mjs), the page stays up
   as the cover until 2 race frames are drawn after the tap, then fades 450 ms on the compositor

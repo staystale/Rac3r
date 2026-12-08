@@ -20,12 +20,14 @@ import { updateRecoveryTracking } from './session.ts';
 import { stepGhost } from './ghostrun.ts';
 import { stepResults } from './menuflow.ts';
 import { holdRace, loadingNow } from './loading.ts';
+import { registerWorldStep, rollsOnThroughFlyIn } from './rollpreroll.ts';
 import { takeMenuTaps } from '../menu/widgets.ts';
 import { readNextSprite } from '../render/spritepixels.ts';
 import { newBodyFrame } from '../render/rollbody.ts';
 import { addLayerMs, statFrameStart, statNow, takeFrameStats } from '../ui/gpustat.ts';
 import {
   updateFpsMeter, readFrameInput, stepCarSignals, openGuideOnLanding, stepCarPhysics,
+  hitchPlayerTrailer,
   stepEndlessHighway, updateAudio, dropBreadcrumb, stepRaceFlow, stepTrafficContacts,
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
@@ -186,7 +188,7 @@ export function runSimSteps(inp: CarInput, wallDt: number) {
   const held = holdRace();
   game.raceHeld = held;
   if (!held) openGuideOnLanding();
-  const stopped = shared.guide.active || shared.paused || held;
+  const stopped = shared.guide.active || shared.paused || (held && !rollsOnThroughFlyIn());
   if (stopped) shared.acc = 0;
   if (shared.started && !stopped) {
     shared.acc += wallDt;
@@ -357,3 +359,6 @@ export function loop(now: number) {
   // one rolled car's body may be made in the next frame (render/rollbody.ts)
   newBodyFrame();
 }
+
+// (?rollstart2: game/rollpreroll.ts steps the world with it under the loading cover)
+registerWorldStep(stepWorld, hitchPlayerTrailer);

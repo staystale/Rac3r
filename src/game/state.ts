@@ -117,6 +117,8 @@ export interface GameStart {
   // a rolling start's (game/rollgrid.ts): the formation marker's road distance at t 0, its pace m/s
   // and build-up m/s2 (Infinity: a flying start), and whether this step's cars are PLACED
   markerS0?: number; markerPace?: number; markerAccel?: number; placed?: boolean;
+  // ?rollstart2: the formation has been stepped ahead under the loading cover (game/rollpreroll.ts)
+  prerolled?: boolean;
 }
 
 /** The rallycross race (joker rule): laps, time, the joker and its penalty. */

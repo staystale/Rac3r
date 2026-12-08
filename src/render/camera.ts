@@ -64,6 +64,8 @@ export interface ClearCar extends CamCar {
 // player watches it). The player can drive during it.
 const FLY_HOLD = 0.45;          // s held on the whole-level view before moving
 const FLY_TIME = 1.5;           // s of the move itself (ease-in-out, in log zoom)
+// s a fly-in takes in all (game/rollpreroll.ts counts the rolling start's clock by it)
+export const FLY_IN_S = FLY_HOLD + FLY_TIME;
 
 // the whole level painted flat once (the fly-in's picture), kept per level: the stand-in while
 // new ground tiles are painted THE ENDLESS ROAD MOVES ON: the overview was painted once over the
