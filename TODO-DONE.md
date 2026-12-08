@@ -19,6 +19,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## REJECTED 12-08, THE ELEVEN REDRAWN EARLY CARS (owner: "The redrawn cars are awful. Keep the original looks, but maybe make any fixes needed to those cars so they can be painted / damaged the same as the rest."; ?carredo1 and render/carredo.ts deleted)
+- [x] The eleven cars drawn by the generic shell (the Mini Cooper S, Chevelle SS 454, BMW E46, Volvo V70 R, Impreza WRX STI, Huracan, Fiesta RX, 306 Maxi, Silvia S13, the F2 stock car and the Fastrac) were redrawn behind ?carredo1 (worker G2) and the owner rejected the redraws. Switch, painters and the corrected side profiles are gone; the original looks are exactly as before (renderhash SAME). The paint and damage fixes the owner asked for are the next job.
+
 ## PASSED 12-08, THE SUPER TRUCKS FROM REAL NUMBERS (owner: "Super trucks pass."; ?sstlook deleted, the default; the five SST tracks stay behind ?sst)
 - [x] Both Stadium Super Trucks rebuilt from the series' real numbers (worker G2): 1,300 kg, 4.09 m by 1.75 m, 35 in tyres, 660 mm of travel, the big rear wing; a new top-down look (an open bed, a tall cab, a scooped bonnet, the wing on endplates, tyres outboard; two liveries) and side profile (render/sstlooks.ts, render/carprofile2.ts). Handling: a step of the wheel at 80 km/h on tarmac used to spin the SST-1 (overshoot 1.29, 58 deg of slip, never settled); now 1.01, 3 deg, settled in 0.7 s; coasting past the limit 2 to 7 deg; peak grip unchanged (1.06 to 1.12 g tarmac, 0.73 dirt). The held full-throttle slide stays. Laps: Thruston 89.3 s to 87.9 s, sst-lalively 66.8 s to 66.0 s. Garage numbers 226 km/h, 0-100 5.6 s. The simhash changes wherever an SST races.
 
