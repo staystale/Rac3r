@@ -12,6 +12,7 @@ import { groundSurfaceAt } from '../world/wear.ts';
 import { BUSH_LOOKS } from './ground/bushes.ts';
 import type { Patch } from '../world/types.ts';
 import type { PropCtx } from './props/types.ts';
+import { fxRandom } from './shared.ts';
 
 /** One leaf: where (z = height, m), how it moves, its side (m) and colour, its age (s). */
 interface Leaf { x: number; y: number; z: number; vx: number; vy: number; vz: number;
@@ -125,14 +126,14 @@ function burst(): void {
       * (pop.first ? FIRST_K : 1));
     for (let i = 0; i < count; i++) {
       if (leaves.length >= POOL_MAX) leaves.shift();
-      const angle = Math.random() * Math.PI * 2, out = OUT_MIN + Math.random() * OUT_SPAN;
+      const angle = fxRandom() * Math.PI * 2, out = OUT_MIN + fxRandom() * OUT_SPAN;
       leaves.push({
-        x: pop.x + (Math.random() - 0.5) * 0.6, y: pop.y + (Math.random() - 0.5) * 0.6, z: 0.3,
+        x: pop.x + (fxRandom() - 0.5) * 0.6, y: pop.y + (fxRandom() - 0.5) * 0.6, z: 0.3,
         vx: pop.vx * CAR_SHARE + Math.cos(angle) * out,
         vy: pop.vy * CAR_SHARE + Math.sin(angle) * out,
-        vz: UP_MIN + Math.random() * UP_SPAN,
-        side: SIDE_MIN + Math.random() * SIDE_SPAN, colour: colours[i % colours.length],
-        age: 0, rest: REST_MIN + Math.random() * REST_SPAN, phase: Math.random() * 6.28,
+        vz: UP_MIN + fxRandom() * UP_SPAN,
+        side: SIDE_MIN + fxRandom() * SIDE_SPAN, colour: colours[i % colours.length],
+        age: 0, rest: REST_MIN + fxRandom() * REST_SPAN, phase: fxRandom() * 6.28,
       });
     }
   }

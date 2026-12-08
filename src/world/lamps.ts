@@ -10,6 +10,7 @@ import { DAYLIGHT } from './daylight.ts';
 import { planLamps } from './lampplan.ts';
 import { resetMarshalHuts } from './marshalbox.ts';
 import type { CarBody, Level, Prop, Solid } from './types.ts';
+import { fxRandom } from '../render/shared.ts';
 
 // darkness at and above which the lamps are on (a light sensor: a little before the cars' lights)
 export const LAMPS_ON_DARKNESS = 0.3;
@@ -201,7 +202,7 @@ export function updateLampLight(): void {
       continue;
     }
     if (lamp.flicker > 0) settleLamp(lamp, now);
-    const dips = lamp.flicker > 0 && Math.random() < FLICKER_DIP_CHANCE * lamp.flicker;
+    const dips = lamp.flicker > 0 && fxRandom() < FLICKER_DIP_CHANCE * lamp.flicker;
     lamp.shown = dips ? lamp.level * FLICKER_DIP : lamp.level;
   }
 }
@@ -214,11 +215,11 @@ export function updateLampLight(): void {
  */
 function settleLamp(lamp: Lamp, now: number): void {
   if (!lamp.settleAt) {
-    lamp.settleAt = now + SETTLE_MIN_MS + Math.random() * (SETTLE_MAX_MS - SETTLE_MIN_MS);
+    lamp.settleAt = now + SETTLE_MIN_MS + fxRandom() * (SETTLE_MAX_MS - SETTLE_MIN_MS);
     return;
   }
   if (now < lamp.settleAt) return;
   lamp.flicker = 0;
   lamp.settleAt = 0;
-  if (Math.random() < DIE_BASE + DIE_PER_LOSS * (1 - lamp.level)) lamp.level = 0;
+  if (fxRandom() < DIE_BASE + DIE_PER_LOSS * (1 - lamp.level)) lamp.level = 0;
 }
