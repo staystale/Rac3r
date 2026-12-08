@@ -86,13 +86,12 @@ interface Tanker { x: number; y: number; litres?: number; leakLps?: number;
   spec: { cargo?: string } }
 
 // the flow (L/s) that is the glug at full level (a rolled tanker's leak: world/tankspill.ts), the
-// glug's share of its level at an empty tank and its playback rate there (it slows, and so thins,
-// as the tank empties)
-const FULL_FLOW_LPS = 900, EMPTY_LEVEL = 0.35, EMPTY_RATE = 0.8;
+// glug's share of its level at an empty tank (no pitch change: the owner asked for none)
+const FULL_FLOW_LPS = 900, EMPTY_LEVEL = 0.35;
 
 /**
- * Adds a leaking tanker's glug: its level follows the flow and how full the tank is (quieter and
- * slower, so sparser, as it empties); it ends when the litres do (the loop fades out).
+ * Adds a leaking tanker's glug: its level follows the flow and how full the tank is (quieter as it
+ * empties); it ends when the litres do (the loop fades out).
  * @param tanker the trailer (the tank's litres and leak)
  * @param you your car (the distance)
  * @param leaks the list to add to
@@ -107,7 +106,6 @@ void {
   leaks.push({ key: tanker, isTyre: false, isGlug: true, isOwn: false,
     level: LIQUID.glug * Math.min(1, flow / FULL_FLOW_LPS) *
       (EMPTY_LEVEL + (1 - EMPTY_LEVEL) * filled),
-    rate: EMPTY_RATE + (1 - EMPTY_RATE) * filled,
     distanceM: Math.hypot(tanker.x - you.x, tanker.y - you.y) });
 }
 

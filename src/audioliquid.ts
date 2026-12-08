@@ -61,9 +61,8 @@ export interface LiquidEvent { kind: LiquidKind; isOwn: boolean; distanceM: numb
 /** One leak to hold a loop for: a car's tyre or liquid, its level 0..1 before the distance. */
 export interface LeakEvent { key: object; isTyre: boolean; level: number; isOwn: boolean;
   distanceM: number;
-  // a tanker's glug (the bottle emptying): its own recording, played at this rate (slower as the
-  // tank empties) - game/liquidsounds.ts
-  isGlug?: boolean; rate?: number }
+  // a tanker's glug (the bottle emptying): its own recording - game/liquidsounds.ts
+  isGlug?: boolean }
 /** What was played (tools read it). */
 export interface LiquidLogEntry { kind: string; level: number; isOwn: boolean }
 export const LIQUID_LOG: LiquidLogEntry[] = [];
@@ -213,7 +212,6 @@ function holdLeak(ctx: BaseAudioContext, out: AudioNode, leak: LeakEvent, now: n
   const level = leak.level * near;
   voice.idleS = 0;
   voice.gain.gain.setTargetAtTime(level, now, LIQUID.loopInS / 3);
-  if (leak.rate) voice.source.playbackRate.setTargetAtTime(leak.rate, now, LIQUID.loopInS / 3);
   if (leak.isTyre) LEAK_LEVELS.tyre = Math.max(LEAK_LEVELS.tyre, level);
   else LEAK_LEVELS.liquid = Math.max(LEAK_LEVELS.liquid, level);
   return true;

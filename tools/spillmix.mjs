@@ -1,9 +1,9 @@
 // spillmix.mjs - THE TANKER SPILL, AS THE GAME WILL PLAY IT (owner picks 12-08: A glug-4, B gush-5):
 // one "in game" file of 8 s built with the game's own laws (src/audioliquid.ts LIQUID.glug /
 // tankGush, game/liquidsounds.ts): the tank splits and the GUSH (-10 dB under the glug at full
-// flow, fading out linearly over its 4 s) comes in with the GLUG loop (level and playback rate
-// follow the flow and the litres: 1.2 x flow share x (0.35 + 0.65 x filled), rate 0.8 .. 1, the
-// gain following in 0.1 s), the tank emptying at a constant rate over 5.5 s, then the glug fading
+// flow, fading out linearly over its 4 s) comes in with the GLUG loop (its level follows the flow
+// and the litres: 1.2 x flow share x (0.35 + 0.65 x filled), no pitch change, the gain following
+// in 0.1 s), the tank emptying at a constant rate over 5.5 s, then the glug fading
 // out in 0.17 s time constant. Both at the trailer's distance (x 0.75 at 10 m). One WAV, peak -3 dBFS
 // (the whole scaled together, the balance kept); the page (index.html) is the standard template.
 //   node tools/spillmix.mjs [outdir]   (default C:/Users/Admin/Desktop/G/rac3r/_listen/spill-b/)
@@ -15,7 +15,7 @@ const OUT = process.argv[2] || 'C:/Users/Admin/Desktop/G/rac3r/_listen/spill-b/'
 mkdirSync(OUT, { recursive: true });
 const SRC = 'C:/Users/Admin/Desktop/G/rac3r/_listen/spill-sfx/';
 // the game's numbers (src/audioliquid.ts, game/liquidsounds.ts)
-const GLUG = 1.2, GUSH = 0.09, NEAR = 0.75, EMPTY_LEVEL = 0.35, EMPTY_RATE = 0.8;
+const GLUG = 1.2, GUSH = 0.09, NEAR = 0.75, EMPTY_LEVEL = 0.35;
 const IN_TC = 0.3 / 3, OUT_TC = 0.5 / 3;
 const db = (gain) => 10 ** (gain / 20);
 
@@ -31,19 +31,17 @@ for (let i = 0; i < seam; i++) {
 const gush = readWav(readFileSync(SRC + 'spill-gush-5.wav'));
 
 const out = new Float64Array(SECONDS * RATE), glugOut = new Float64Array(out.length);
-let phase = 0, level = 0, rate = 1;
+let phase = 0, level = 0;
 for (let i = 0; i < out.length; i++) {
   const t = i / RATE;
   const filled = Math.max(0, 1 - t / EMPTY_AT_S);
   const on = filled > 0;
   const targetLevel = on ? GLUG * (EMPTY_LEVEL + (1 - EMPTY_LEVEL) * filled) * NEAR : 0;
-  const targetRate = EMPTY_RATE + (1 - EMPTY_RATE) * filled;
   level += (targetLevel - level) * (1 - Math.exp(-1 / RATE / (on ? IN_TC : OUT_TC)));
-  rate += (targetRate - rate) * (1 - Math.exp(-1 / RATE / IN_TC));
   const base = Math.floor(phase), frac = phase - base;
   const sample = glug[base % len] * (1 - frac) + glug[(base + 1) % len] * frac;
   glugOut[i] = sample * level;
-  phase = (phase + rate) % len;
+  phase = (phase + 1) % len;
   const gushGain = i < gush.length ? GUSH * NEAR * Math.max(0, 1 - t / (gush.length / RATE)) : 0;
   out[i] = glugOut[i] + (i < gush.length ? gush[i] * gushGain : 0);
 }
@@ -64,7 +62,7 @@ console.log('ingame', (done.length / RATE).toFixed(1), 's, peak -3 dBFS; RMS dBF
 
 const CARDS = [{ code: 'G', title: 'IN GAME: a tanker spill as it will sound wired',
   what: 'About 8 s: the tank splits (the gush, quiet and fading out over 4 s), the glug loop runs as '
-    + 'the litres go (quieter and slower as the tank empties), then silence. Heard from the trailer '
+    + 'the litres go (quieter as the tank empties), then silence. Heard from the trailer '
     + '10 m behind you; the milk tanker uses the same sound.',
   ask: 'Is the balance right? (gush level, glug thinning, the end)',
   options: [['split, gush, glug, empty', [['ingame.wav', 'Play']]]] }];
