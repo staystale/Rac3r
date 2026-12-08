@@ -132,6 +132,24 @@ export const TEST_LIST: TestEntry[] = [
       + '240 km/h.',
   },
   {
+    id: 'carredo1',
+    added: '2026-12-08',
+    name: 'Eleven early cars with bodies of their own, not the generic shell',
+    where: 'Test link + &carredo1=1: the garage, one car at a time (ROAD: Minnie Cooped S, '
+      + 'Chevvy Shovelle SS 454, BMV 3 Serious, Volvoh V70 Arr, Lamburghini Hurrikan; RALLY: '
+      + 'Subaroo WRZ, Pugoat 306 Maxxi; RALLYCROSS: Fjord Fiester RX; DRIFT; STOCK: BriSKA F2 '
+      + 'Stocker; OFF-ROAD: JCBee Fastrack), then a race with one',
+    try: 'Each should look like its real car from above and when it rolls, not a generic box: '
+      + 'the Mini a tiny box with a white roof and two stripes, the Chevelle a long hood with its '
+      + 'stripes, the Impreza a big wing and a bonnet scoop, the Huracan a wedge with its engine '
+      + 'slats, the Fiesta and the Maxi a huge rear wing, the Silvia a high GT wing, the F2 stock '
+      + 'car open with its driver and cage, the Fastrac a tractor on four wheels. Driving is '
+      + 'unchanged.',
+    wrong: 'A car that is still the plain generic box, a body that does not match its name, a '
+      + 'wing or wheel drawn through the body, a roll picture that is the wrong length, the '
+      + 'old look with the switch on.',
+  },
+  {
     id: 'cargospill',
     added: '2026-12-08',
     name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
