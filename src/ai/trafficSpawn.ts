@@ -146,6 +146,7 @@ export function rebuildCars(ctx: TrafficCtx) {
   }
   // (the bridges' cars live too - drawn and collided, ai/trafficBridge.ts)
   ctx.cars.push(...bridgeCarBodies(ctx));
+  if (ctx.wrecks) ctx.cars.push(...ctx.wrecks);
 }
 
 /**

@@ -11,7 +11,7 @@ import { clampWorld } from "../world/crossings.ts";
 import { hit, tooInjured } from "../damage.ts";
 import { rolling, tripCheck, stepRoll } from "../roll.ts";
 import { isTipping, stepTipping, tipSave } from '../physics/tip.ts';
-import type { DriveInput, TrafficCar } from "./types.ts";
+import type { DriveInput, TrafficCar, TrafficVehicle } from "./types.ts";
 
 // HANDOVER EASE (owner: traffic "changes lane / shuffles into lane", traffic
 // only). MEASURED (tools/scratch/_laneshuffle.mjs, highway, traffic 1.5, 180 s, undamaged cars):
@@ -165,20 +165,30 @@ export function drivePhysics(
   car.hazard = slot.wreck;
   car.brakeLight = input.brake;
   slot.deadT = speed < 1 ? slot.deadT + dt : 0;
-  // ---- the same physics as every car: clamps (+ the damage they do), ground, then the
-  // tyres or the tumble
+  if (stepTrafficBody(car, input, dt)) slot.wreck = true;
+}
+
+/**
+ * One physics step of a traffic car's body: the same physics as every car - the clamps (and the
+ * damage they do), the ground, then the tyres or the tumble. Shared with the driverless cars a
+ * transporter drops (ai/trafficDrop.ts).
+ * @param car the car
+ * @param input its pedals and wheel
+ * @param dt the step, s
+ * @returns true when it is rolling (a wreck from now)
+ */
+export function stepTrafficBody(car: TrafficVehicle, input: DriveInput, dt: number): boolean {
   const v0x = car.vx, v0y = car.vy;
   clampWorld(car, dt);
   hit(car, v0x, v0y);
   applyGround(car, dt);
   if (rolling(car)) {
     stepRoll(car, dt, () => {});
-    slot.wreck = true;
+    return true;
   }
-  else {
-    // (up on two wheels the driver eases the steering and lifts: physics/tip.ts)
-    step(car, isTipping(car) ? tipSave(input) : input, dt);
-    tripCheck(car, dt);
-    stepTipping(car, dt);
-  }
+  // (up on two wheels the driver eases the steering and lifts: physics/tip.ts)
+  step(car, isTipping(car) ? tipSave(input) : input, dt);
+  tripCheck(car, dt);
+  stepTipping(car, dt);
+  return false;
 }

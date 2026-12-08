@@ -19,7 +19,7 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1`
-      + '&cargo=1&cargomore=1' + (process.env.NOLOOSE ? '' : '&cargoloose=1'));
+      + '&cargo=1&cargomore=1&cargospill=1' + (process.env.NOLOOSE ? '' : '&cargoloose=1'));
     await page.waitForTimeout(1200);
     await page.mouse.click(195, 422);
     await page.waitForTimeout(800);
@@ -54,7 +54,7 @@ try {
       for (const obj of game.cones.list) if (obj.part) { kinds[obj.kind] = (kinds[obj.kind] || 0) + 1; if (obj._s != null) roadS.push(Math.round(obj._s)); }
       const load = trailer.load || { lost: 0, pieces: [] };
       return { phase: trailer.roll?.phase || null, lost: load.lost, of: load.pieces.length, mass: Math.round(trailer.spec.mass), cg: +trailer.spec.cg.toFixed(2),
-        onGround: kinds, roadS: roadS.slice(0, 4), trailerS: Math.round(trailer._hwS ?? -1), medianMs: +frames[Math.floor(frames.length / 2)].toFixed(1),
+        onGround: kinds, roadS: roadS.slice(0, 4), trailerS: Math.round(trailer._hwS ?? -1), wrecks: game.traffic.cars.map((car) => `${car.spec.id} dmg ${car.dmg ? car.dmg.reduce((a, b) => a + b, 0).toFixed(2) : 0} v ${Math.hypot(car.vx, car.vy).toFixed(1)}`),
         p95Ms: +frames[Math.floor(frames.length * 0.95)].toFixed(1) };
     });
     console.log(HOW, id, 'cpu x' + THROTTLE, JSON.stringify(stats), errors.length ? 'ERRORS ' + errors.join('|') : 'no page errors');

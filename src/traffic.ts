@@ -19,6 +19,7 @@ import { PER_LANE } from "./ai/trafficCtx.ts";
 import type { TrafficCtx } from "./ai/trafficCtx.ts";
 import { clearAround, clearSpan, resetTraffic } from "./ai/trafficReset.ts";
 import { stepTraffic } from "./ai/trafficStep.ts";
+import { dropWreck, stepWrecks } from "./ai/trafficDrop.ts";
 import type { StepArgs } from "./ai/trafficStep.ts";
 import type { HighwayLevel } from "./ai/types.ts";
 import { clearPolice, ordersOf, putAway } from "./ai/trafficPolice.ts";
@@ -40,10 +41,15 @@ export function createTraffic({ rnd = Math.random } = {}) {
     reset: (nextLevel: HighwayLevel | null, density: number) => (
       resetTraffic(ctx, nextLevel, density)
     ),
-    step: (dt: number, args: StepArgs) => stepTraffic(ctx, dt, args),
+    step: (dt: number, args: StepArgs) => {
+      stepWrecks(ctx, dt, ctx.level?._hw?.q?.s);
+      stepTraffic(ctx, dt, args);
+    },
     clearAround: (x: number, y: number, radius: number, keepPolice = false) => clearAround(ctx,
       x, y, radius, keepPolice),
     clearSpan: (fromS: number, toS: number) => clearSpan(ctx, fromS, toS),
+    // a driverless car put on the road (a transporter's: ai/trafficDrop.ts)
+    dropWreck: (pose: Parameters<typeof dropWreck>[1]) => dropWreck(ctx, pose),
     get list() { return ctx.list; }, get want() { return ctx.want; },
     // the police's orders (the heats, the suspects), the police chasing a driver gone
     // (its bust; none given: every police car), a traffic driver busted put away

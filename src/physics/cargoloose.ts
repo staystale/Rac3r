@@ -9,6 +9,9 @@
 import { FIX } from '../core/fixes.ts';
 import { CARGO_CHOICES } from './cargo.ts';
 
+// a trailer whose load has all come off is drawn bare: its cargo id gets this suffix
+export const BARE_SUFFIX = ':bare';
+
 /** One piece of a load: its kind (a cones DEBRIS kind or 'car'), its place, mass, damage. */
 export interface LoadPiece {
   kind: string; along: number; across: number; kg: number; damage: number; aboard: boolean;
@@ -23,6 +26,9 @@ export interface CargoLoad {
   out: LoadPiece[];         // released, not yet thrown (game/sim.ts)
   emptyKg: number; emptyCgM: number; loadCgM: number; fullKg: number;
   wear: { landing: number; lateral: number; rough: number };   // strap taken by each signal
+  // the cars of a transporter can come off only where a driverless car can be put (the highway's
+  // traffic: game/sim.ts says each step)
+  carsOk: boolean;
   latS: number; roughS: number; airFall: number; wasAir: boolean;
 }
 
@@ -78,6 +84,19 @@ export const hasLoad = (cargo: string | undefined): boolean =>
   !!FIX.cargoloose && !!FIX.cargo && !!LAYOUTS[cargo || 'curtain'];
 
 /**
+ * The cargo id a trailer takes when its load has all come off: a car transporter its empty self, a
+ * flatbed, timber or military trailer its bare deck; the box and the curtainsider (their load never
+ * showed) and the tankers stay as they are.
+ * @param cargo the spec's cargo id
+ * @returns the id to draw
+ */
+function bareCargo(cargo: string | undefined): string | undefined {
+  if (!cargo || cargo.endsWith(BARE_SUFFIX)) return cargo;
+  if (cargo === 'transporter-loaded') return 'transporter-empty';
+  return /^(flatbed|haulage|military)/.test(cargo) ? cargo + BARE_SUFFIX : cargo;
+}
+
+/**
  * The load of a freshly hitched trailer.
  * @param spec the trailer's spec (len, wid, mass, cargo)
  * @returns the state
@@ -96,7 +115,8 @@ export function buildLoad(spec: LoadBody['spec']): CargoLoad {
   }
   return { strap: 1, pieces, lost: 0, damage: 0, out: [], emptyKg: spec.mass - layout.loadKg,
     emptyCgM: EMPTY_CG_M, loadCgM: choice?.cgM ?? spec.cg ?? 1.5, fullKg: spec.mass,
-    wear: { landing: 0, lateral: 0, rough: 0 }, latS: 0, roughS: 0, airFall: 0, wasAir: false };
+    wear: { landing: 0, lateral: 0, rough: 0 }, carsOk: false, latS: 0, roughS: 0, airFall: 0,
+    wasAir: false };
 }
 
 /**
@@ -126,6 +146,7 @@ function release(body: LoadBody, piece: LoadPiece): void {
   const left = aboard.reduce((sum, entry) => sum + entry.kg, 0), full = load.fullKg - load.emptyKg;
   body.spec.mass = load.emptyKg + left;
   body.spec.cg = load.emptyCgM + (load.loadCgM - load.emptyCgM) * (full ? left / full : 0);
+  if (!aboard.length) body.spec.cargo = bareCargo(body.spec.cargo);
 }
 
 /**
@@ -139,7 +160,7 @@ function loosen(body: LoadBody, share: number, along: number | null, rnd: () => 
   speed?: { vx: number; vy: number }): void {
   const load = body.load!;
   for (const piece of load.pieces) {
-    if (!piece.aboard) continue;
+    if (!piece.aboard || (piece.kind === 'car' && !load.carsOk)) continue;
     const near = along === null ? 1
       : 1 - Math.min(1, Math.abs(piece.along - along) / body.spec.len);
     const chance = share * (0.6 + 0.4 * near) * (1.25 - 0.5 * load.strap);
@@ -164,7 +185,7 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
   speed?: { vx: number; vy: number }): void {
   const load = body.load;
   if (!load) return;
-  const major = LAYOUTS[body.spec.cargo || 'curtain'].major;
+  const major = LAYOUTS[body.spec.cargo || 'curtain']?.major;
   const from = major ? MAJOR_V0 : IMPACT_V0;
   if (deltaV <= from) return;
   loosen(body, Math.min(1, (deltaV - from) / IMPACT_SPAN), fore * body.spec.len / 2, rnd, speed);
@@ -180,7 +201,7 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
 export function loadRoll(body: LoadBody, kind: string, weight: number, rnd: () => number): void {
   const load = body.load;
   if (!load) return;
-  if (LAYOUTS[body.spec.cargo || 'curtain'].major && weight < MAJOR_ROLL_W) return;
+  if (LAYOUTS[body.spec.cargo || 'curtain']?.major && weight < MAJOR_ROLL_W) return;
   const share = Math.min(1, ROLL_BASE + ROLL_PER_W * weight) * (kind === 'wheels' ? 0.33 : 1);
   loosen(body, share, null, rnd);
 }

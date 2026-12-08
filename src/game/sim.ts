@@ -281,7 +281,8 @@ function stepPlayerTrailer(inp: CarInput) {
   stepTankerLeak(trailer as never, PHYSICS_STEP_SECONDS);
   applyGround(trailer, PHYSICS_STEP_SECONDS);
   stepLoad(car as never, trailer as never, PHYSICS_STEP_SECONDS, Math.random);
-  throwLoad(trailer as never, game.cones as never);
+  if (trailer.load) trailer.load.carsOk = true;
+  throwLoad(trailer as never, game.cones as never, game.traffic);
   // (?cargo: it rides the ground's height - on a hill or an elevated road its z stayed 0, and a car
   // 1.4 m or more above that passed over it: contact.ts apartInAir)
   if (FIX.cargo) {
