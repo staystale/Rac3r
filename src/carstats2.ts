@@ -301,5 +301,14 @@ const ROAD_ROWS: Record<string, CarStat> = {
 };
 
 /** The batches' numbers (the road versions' over their rally rows). */
+// ?sstlook: the two super trucks as measured with their real numbers (tools/carstats.mjs
+// stadyum-sst1,stadyum-sst2 with SSTLOOK=1)
+export const SST_LOOK_STATS: Record<string, CarStat> = {
+  "stadyum-sst1": { "topKph": 226, "zeroTo100": 5.6, "brake100": 40.4,
+    "gripG": 1.13, "massKg": 1300, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  "stadyum-sst2": { "topKph": 204, "zeroTo100": 5.6, "brake100": 40.6,
+    "gripG": 1.18, "massKg": 1200, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+};
+
 export const BATCH_CAR_STATS: Record<string, CarStat> = { ...BATCH_ROWS,
   ...ROAD_ROWS };
