@@ -2,6 +2,7 @@
 // sub-pixel camera remainder), and what is drawn on the full-resolution screen between blits - the
 // sharp cars (the default) and,, the skid marks. Everything here is the 2D
 // canvas: never copy pixels between it and WebGL per frame (NOTES.md).
+import { beginPlayerDraw, endPlayerDraw } from './cardrawstat.ts';
 import { SPRITE_PPM } from "./shared.ts";
 import { drawWetTrails } from "../wettrail.ts";
 import { drawStingers } from "./stingers.ts";
@@ -67,7 +68,10 @@ export function forEachDrawnCar(ctx: ScreenCtx, game: RenderGame,
   if (!skip('ai')) {
     for (const rival of game.ai || []) if (isNearView(ctx, rival.car)) draw(rival.car);
   }
-  if (!skip('car')) draw(game.car);
+  if (!skip('car')) {
+    beginPlayerDraw(game.car);
+    try { draw(game.car); } finally { endPlayerDraw(game.car); }
+  }
   // (the tractor's trailer over its chassis - it sits on the fifth wheel, its nose behind
   // the cab: physics/trailer.ts)
   const trailer = (game.car as { trailer?: RenderCar | null }).trailer;
