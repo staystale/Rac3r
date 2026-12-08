@@ -14,6 +14,7 @@
 // button's label (menuSoundOf), as the press flashes; sliders have no sound.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
+import { createWaterBeds } from './audiowaterbed.ts';
 import type { SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { gainAt, loudnessFor } from './audiodistance.ts';
@@ -111,6 +112,13 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   'finish-mid': { files: ['finish-mid'], mode: 'one', gainDb: -4, group: 'menu' },
   'finish-low': { files: ['finish-low'], mode: 'one', gainDb: -4, group: 'menu' },
   'finish-last': { files: ['finish-last'], mode: 'one', gainDb: -4, group: 'menu' },
+  // THE WATER SPLASHES (?watersplash, owner picks 12-08: A puddle-1 and -2 at random): one per
+  // wheel entering standing liquid, louder the faster (render/watersound.ts), by distance for
+  // another car's. The crawl and ford beds are loops: audiowaterbed.ts.
+  // (the two recordings were 11.3 dB apart K-weighted, puddle-1 -0.8 and puddle-2 -12.1 against the
+  // i4: each is moved half way, so every splash is the same loudness and their mean is as it was)
+  'puddle': { files: ['splash-puddle-1', 'splash-puddle-2'], mode: 'one', gainDb: -6,
+    trimDb: [-5.65, 5.65], group: 'world', reachM: 45 },
   'train': { files: ['train-1', 'train-3', 'train-5'], mode: 'one', gainDb: -1.1, trimDb: [-0.2,
     0.4, -0.2], group: 'world',
     reachM: 150 },
@@ -144,6 +152,8 @@ export interface SfxOpts {
 /** What the audio gives game code. */
 export interface SfxPlayer {
   play(event: string, opts?: SfxOpts): void;
+  /** sets a water bed's level 0..1 (audiowaterbed.ts) */
+  bed(kind: string, level: number): void;
   /** starts the fuel flow; the returned function stops it (a quick fade) */
   startFuel(): () => void;
 }
@@ -163,7 +173,22 @@ export function registerSfx(next: SfxPlayer | null): void { player = next; }
  * @param opts the variant, distance and extra gain
  */
 export function sfx(event: string, opts?: SfxOpts): void {
-  if (player) player.play(event, opts);
+  if (!player) return;
+  SFX_LOG.push({ event, at: performance.now() });
+  if (SFX_LOG.length > 64) SFX_LOG.shift();
+  player.play(event, opts);
+}
+
+/** The events asked of the player and when (performance.now, ms): the tools read it. */
+export const SFX_LOG: { event: string; at: number }[] = [];
+
+/**
+ * Sets a water bed's level (the crawl or ford loop under a wading car).
+ * @param kind the bed
+ * @param level 0..1
+ */
+export function setWaterBed(kind: string, level: number): void {
+  if (player) player.bed(kind, level);
 }
 
 /**
@@ -354,7 +379,11 @@ export function createSfxPlayer(ctx: AudioContext, groupOut: (group: SfxGroup) =
 SfxPlayer {
   const bank: SfxBank = new Map();
   loadSfxBank(ctx, bank).catch(() => {});
+  const beds = createWaterBeds(ctx, groupOut('car'), (name) => bank.get(name));
   const live: SfxPlayer = {
+    bed(kind, level) {
+      if (ctx.state === 'running') beds.set(kind, level);
+    },
     play(soundId, opts) {
       // (a tap that wakes a sleeping context: it plays the moment the context runs, if that is
       // at once; a click later than that is better missed than heard late)

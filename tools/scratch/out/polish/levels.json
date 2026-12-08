@@ -3,170 +3,26 @@
   "name": "engine i4 cruise",
   "group": "engine",
   "isLoop": true,
-  "loudDb": -18.371944309571862,
-  "momentDb": -18.3232229286024,
+  "loudDb": -18.371944304430986,
+  "momentDb": -18.32322293198916,
   "peakDb": -11.252587205823001,
-  "onClick": 0.7819755115899661,
+  "onClick": 0.7819753045523432,
   "offClick": 0.8573798560674446
  },
  {
-  "name": "layer rail-a",
-  "group": "layer",
+  "name": "sfx puddle splash-puddle-1",
+  "group": "sfx world",
   "isLoop": false,
-  "loudDb": -19.314151396890768,
-  "momentDb": -17.376856842049833,
-  "peakDb": -5.391449761952492
+  "loudDb": -24.80967946638616,
+  "momentDb": -22.424476082310694,
+  "peakDb": -14.650361899644675
  },
  {
-  "name": "layer rail-b",
-  "group": "layer",
+  "name": "sfx puddle splash-puddle-2",
+  "group": "sfx world",
   "isLoop": false,
-  "loudDb": -19.138610540338007,
-  "momentDb": -17.045796860829356,
-  "peakDb": -4.637555970085319
- },
- {
-  "name": "layer rail-c",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -18.79701722008204,
-  "momentDb": -16.43270139995678,
-  "peakDb": -5.034809340886218
- },
- {
-  "name": "layer pole-2",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -20.39294674178104,
-  "momentDb": -18.117779571093365,
-  "peakDb": -6.24999984551704
- },
- {
-  "name": "layer pole-4",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -20.51200625004579,
-  "momentDb": -18.339743041111426,
-  "peakDb": -6.43945079101384
- },
- {
-  "name": "layer smash-1",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -26.13529569124404,
-  "momentDb": -24.22238120490613,
-  "peakDb": -9.034640726664922
- },
- {
-  "name": "layer smash-3",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -21.638193046312534,
-  "momentDb": -20.719645856037793,
-  "peakDb": -11.134641259716018
- },
- {
-  "name": "layer wood-2",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -21.407382718544433,
-  "momentDb": -19.330431192985404,
-  "peakDb": -8.001748623033683
- },
- {
-  "name": "layer wood-4",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -21.22296117726934,
-  "momentDb": -18.979737268706973,
-  "peakDb": -7.180510446320801
- },
- {
-  "name": "layer glass-2",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -27.77417489282225,
-  "momentDb": -26.883371561971355,
-  "peakDb": -10.78715900909802
- },
- {
-  "name": "layer roll-1",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -26.507752215270195,
-  "momentDb": -24.34063527309723,
-  "peakDb": -11.874312315298939
- },
- {
-  "name": "layer car-2",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -18.85913453222249,
-  "momentDb": -16.572658014810308,
-  "peakDb": -4.370882728178826
- },
- {
-  "name": "layer rock-heavy",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -26.328398412387198,
-  "momentDb": -27.570292892591212,
-  "peakDb": -8.186793672554387
- },
- {
-  "name": "layer rock-light",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -27.222214922717917,
-  "momentDb": -28.464474200609786,
-  "peakDb": -7.1637435188783005
- },
- {
-  "name": "layer bush-1",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -21.938854606150713,
-  "momentDb": -19.981379592184325,
-  "peakDb": -11.259475578702567
- },
- {
-  "name": "layer bush-2",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -23.175522681470284,
-  "momentDb": -21.05842477705584,
-  "peakDb": -10.738934032298236
- },
- {
-  "name": "layer bush-4",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -21.25202566336238,
-  "momentDb": -18.621991320730448,
-  "peakDb": -9.885143243881767
- },
- {
-  "name": "layer leaves",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -28.690898532924148,
-  "momentDb": -27.062254449819513,
-  "peakDb": -15.853399321486055
- },
- {
-  "name": "layer plywood",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -120,
-  "momentDb": -120,
-  "peakDb": -120
- },
- {
-  "name": "layer lone window (glass)",
-  "group": "layer",
-  "isLoop": false,
-  "loudDb": -27.77417489282225,
-  "momentDb": -26.883371561971355,
-  "peakDb": -10.78715900909802
+  "loudDb": -24.799069250277697,
+  "momentDb": -22.658936678129834,
+  "peakDb": -3.3503622312554375
  }
 ]

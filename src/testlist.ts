@@ -90,10 +90,14 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Splashes from wheels in puddles, fords and oil',
     where: 'Test link + &watersplash=1 (+ &safari=1 for the two big splashes): any puddle',
     try: 'Drive through a puddle fast: ripple rings round each wheel in the water, droplets '
-      + 'flung sideways, a white V behind the nose. Under about 20 km/h only the V. Put one '
-      + 'wheel in a puddle: only that wheel throws. Oil is dark; a puddle takes the ground colour.',
-    wrong: 'Spray from a wheel that is on dry ground, a splash on a frozen puddle, a car that '
-      + 'slows or stutters in a ford, the puddle itself looking different.',
+      + 'flung sideways, a white V behind the nose, and a splash sound from each wheel as it '
+      + 'enters (louder the faster; two kinds at random). Under about 20 km/h only the V, and a '
+      + 'wading sound (a river crawl). Put one wheel in a puddle: only that wheel throws and '
+      + 'splashes. Oil is dark; a puddle takes the ground colour.',
+    wrong: 'Spray from a wheel that is on dry ground, a splash on a frozen puddle, a splash '
+      + 'sound that comes after or before the droplets, a wading sound on dry ground or that '
+      + 'does not fade out, a car that slows or stutters in a ford, the puddle itself looking '
+      + 'different.',
   },
   {
     id: 'firsttap',

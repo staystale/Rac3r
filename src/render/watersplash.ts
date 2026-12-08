@@ -27,6 +27,9 @@ export type WaterPuff = (x: number, y: number, look: {
   scale: number, vx: number, vy: number) => {
   vx: number; vy: number; ring?: boolean; alpha?: number } | null;
 
+/** What the wheels' splash tells the sound: a wheel entered liquid, at this share of full speed. */
+export type WaterSound = (full: number) => void;
+
 /** The wheels' leftover emissions between frames, per car. */
 const DEBTS = new WeakMap<object, number[]>();
 
@@ -80,22 +83,30 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
  * @param car.heading rad
  * @param wheels its four wheels (render/particles.ts wheelsOf)
  * @param wallDt wall-clock frame time, s
+ * @param sound told when a wheel enters liquid at a speed that throws spray (the splash's sound)
+ * @returns how many wheels are in liquid
  */
 export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: number; vy: number;
-  heading: number }, wheels: RenderWheel[], wallDt: number): void {
+  heading: number }, wheels: RenderWheel[], wallDt: number, sound?: WaterSound): number {
   const speed = Math.hypot(car.vx, car.vy);
-  if (speed < 1) return;
+  if (speed < 1) return 0;
   const full = Math.min(1, speed / FULL_MPS), fast = speed >= SLOW_MPS;
   let debts = DEBTS.get(car);
-  if (!debts) { debts = [0, 0, 0, 0, 0, 0, 0]; DEBTS.set(car, debts); }
+  if (!debts) { debts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; DEBTS.set(car, debts); }
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  let bow: RenderWheel | null = null;
+  let bow: RenderWheel | null = null, wheelsIn = 0;
   wheels.forEach((wheel, index) => {
     const liquid = liquidOf(wheel);
-    if (!liquid) return;
+    // (debts 7..10: the wheel was in liquid last frame)
+    if (!liquid) { debts[7 + index] = 0; return; }
+    wheelsIn++;
     const rgb = liquid.rgb, crest = liquid.muddy ? CREST_MUDDY : CREST_CLEAR;
     if (wheel.front) bow = wheel;
+    // the splash's sound starts on the frame its first droplets do
+    const entered = !debts[7 + index];
+    debts[7 + index] = 1;
     if (!fast) return;
+    if (entered && sound) sound(full);
     // outward across the car: the wheel's side of the car's middle line
     const side = Math.sign((wheel.x - car.x) * -sinH + (wheel.y - car.y) * cosH) || 1;
     const outX = -sinH * side, outY = cosH * side;
@@ -126,6 +137,7 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
       / count, y: axle.reduce((sum, wheel) => sum + wheel.y, 0) / count };
     emitBow(put, car, centre, speed, wallDt, debts, cosH, sinH);
   }
+  return wheelsIn;
 }
 
 /**
