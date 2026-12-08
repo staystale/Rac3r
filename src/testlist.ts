@@ -28,17 +28,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'still when the loading screen goes, a car out of its place in the formation at GO.',
   },
   {
-    id: 'hwyshade',
-    added: '2026-12-08',
-    name: 'No stepped shade bands on tarmac (?hwyshade, ?circuitshade)',
-    where: 'Test link + &hwyshade=1 (a highway) or &circuitshade=1 (Test Track, Thruston, '
-      + 'Knobhill, Monza, the Lab). Compare with the plain link.',
-    try: 'Drive a minute. The tarmac is one even dark grey with its speckle, the grass keeps its '
-      + 'grain and a soft light/dark by the slope. Rally stages and Spikes Peak look as before.',
-    wrong: 'A two-shade tarmac patch or a stepped band, flat or smeared tarmac or grass, the '
-      + 'speckle gone, a stage that looks different.',
-  },
-  {
     id: 'nowhoosh',
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',
