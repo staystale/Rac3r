@@ -88,6 +88,9 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?tapfade (owner 12-08: "fade it and hide it"): the START tap puts a full cover over the first
+  // frames of the menu race and fades it out once they have been drawn (game/tapfade.ts)
+  tapfade: atLoad('tapfade'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),

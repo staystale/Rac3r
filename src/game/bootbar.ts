@@ -12,6 +12,8 @@
 import { takeBootScreen } from '../menu/loadscreen.ts';
 import { CREEP_SHARE, flashThenHide } from './loading.ts';
 import { shared } from './state.ts';
+import { FIX } from '../core/fixes.ts';
+import { startTapFade } from './tapfade.ts';
 
 // where the stages' times are kept between loads (index.html reads it before the code runs)
 const STORE_KEY = 'rac3r.bootbar';
@@ -105,6 +107,7 @@ export function endBootBar(hasMenu: boolean): void {
       // the menu's own - TAP TO START)
       if (shared.tapGate) {
         shared.menu!.start(() => {
+          if (FIX.tapfade) startTapFade();
           shared.tapGate = false;
           shared.last = performance.now();
           shared.menu!.show();
