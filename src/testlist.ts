@@ -26,6 +26,29 @@ export const TEST_LIST: TestEntry[] = [
       + 'the start screen.',
   },
   {
+    id: 'seasongrass',
+    added: '2026-12-08',
+    name: 'The grass shade follows the local season (slightly)',
+    where: 'Test link + &seasongrass=1 (+ &localseason=1, &safari=1): a race on grass',
+    try: 'UK winter: the grass a little paler and yellower; spring fresher; autumn browner; summer '
+      + 'as before. Safari: the dry season a little browner, the wet season (Mar-May, Oct-Nov) a '
+      + 'little greener. Desert levels unchanged. Side by side: ?seasongrass=1 off and on.',
+    wrong: 'A grass patch that changes colour mid-race, a grass tint that is strong rather than '
+      + 'slight, the road, kerbs or trees changing colour, frame drops.',
+  },
+  {
+    id: 'localseason',
+    added: '2026-12-08',
+    name: 'The season and the day length follow where the level is (not one global UK season)',
+    where: 'Test link + &localseason=1 (+ &safari=1 &dakar=1): SETUP > SEASON slider, then a race',
+    try: 'Safari, Dakar or Yass Marina with SEASON on WINTER: green trees (never bare), no '
+      + 'snow, the forecast line reads DRY SEASON / COOL SEASON. Bathworst on WINTER: green and '
+      + 'warm (it is summer there); on SUMMER: bare trees, cold. Spikes Peak / Turini on SUMMER: '
+      + 'mostly dry and mild, snow rare. A UK track: as before. Safari days stay about 12 h long.',
+    wrong: 'Bare trees or snow at Safari, Dakar or Yass Marina, a snowy Spikes Peak in June, '
+      + 'Bathurst bare in December, a UK track changed, a forecast line that reads oddly.',
+  },
+  {
     id: 'firsttap',
     added: '2026-12-07',
     name: 'The first tap does not lag; the sound returns after leaving the page',

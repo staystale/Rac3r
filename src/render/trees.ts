@@ -9,6 +9,8 @@
 // theirs. Snow settles on them from the weather (it snows, or the weather's snow lies), never
 // from level art.
 import { calendarAt, CLOCK } from '../world/clock.ts';
+import { FIX } from '../core/fixes.ts';
+import { calendarAt, CLOCK, treeSeason } from '../world/clock.ts';
 import { FIELD } from '../world/coverfield.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER, weatherSeason } from '../world/weather.ts';
@@ -40,11 +42,12 @@ function seedShare(prop: Prop, salt: number): number {
 }
 
 /**
- * The season the trees show: the event's (its weather's), else the game clock's.
+ * The season the trees show: the event's (its weather's), else the game clock's, as the level's
+ * climate shows it (clock.ts treeSeason: never bare in the warm).
  * @returns 0 winter .. 3 autumn
  */
 function seasonNow(): number {
-  return weatherSeason() ?? calendarAt(CLOCK.globalS).season;
+  return treeSeason(weatherSeason() ?? calendarAt(CLOCK.globalS).season);
 }
 
 /**
