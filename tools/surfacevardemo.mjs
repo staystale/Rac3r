@@ -34,8 +34,10 @@ try {
       snow: await Promise.all(roadfx.snow.map(load)), ice: [],
       more: { gravel: await Promise.all(more.gravel.map(load)), dirt: await Promise.all(more.dirt.map(load)),
         grass: await Promise.all(more.grass.map(load)), snow: await Promise.all(more.snow.map(load)),
+        sand: await Promise.all(more.sand.map(load)), mud: await Promise.all(more.mud.map(load)),
         ping: await load(more.stone.ping), thud: await load(more.stone.thud) } };
-    const buffer = surf === 'grass' ? files.grass : surf === 'snow' ? files.snow[1] : files.gravel;
+    const buffer = surf === 'grass' || surf === 'mud' ? files.grass : surf === 'snow' ? files.snow[1]
+      : files.gravel;
     const key = surf === 'snow' ? null : surf;
     let seed = 99;
     const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };

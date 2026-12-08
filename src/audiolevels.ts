@@ -222,7 +222,14 @@ function crashCase(name: string, rows: CrashRow[], scrapes: ScrapeRow[] = [],
 }
 
 const LAYER_KEYS = ['rail-a', 'rail-b', 'rail-c', 'pole-2', 'pole-4', 'smash-1', 'smash-3',
-  'wood-2', 'wood-4', 'glass-2', 'roll-1', 'car-2'];
+  'wood-2', 'wood-4', 'glass-2', 'roll-1', 'car-2', 'rock-heavy', 'rock-light', 'bush-1', 'bush-2',
+  'bush-4', 'leaves', 'plywood'];
+// the material each layer recording plays by in the table (the others by the kind they sound for)
+const LAYER_MATERIAL: Record<string, string> = { 'glass-2': 'glass', 'roll-1': 'roll',
+  'rock-heavy': 'rockheavy', 'rock-light': 'rocklight', 'bush-1': 'bush', 'bush-2': 'bush',
+  'bush-4': 'bush', 'smash-1': 'smash', 'smash-3': 'smash',
+  // (leaves and plywood by the fence's: no companion or rare extra plays beside them)
+  leaves: 'fence', plywood: 'fence' };
 const PART = (kind: string, why: 'off' | 'hit' | 'over', closing = 0) => ({ kind, why, closing });
 
 /** The bits falling (scatterBits), alone. */
@@ -416,8 +423,7 @@ function crashCases(): LevelCase[] {
 function layerRow(key: string): CrashRow {
   const kind = key.startsWith('rail') ? 'armco' : key.startsWith('pole') ? 'lamp'
     : key.startsWith('wood') ? 'woodfence' : key === 'car-2' ? 'car' : null;
-  const mat = key.startsWith('smash') ? 'smash' : key === 'glass-2' ? 'glass'
-    : key === 'roll-1' ? 'roll' : undefined;
+  const mat = LAYER_MATERIAL[key];
   const size = kind === 'woodfence' ? 5 : kind === 'lamp' ? 6 : mat === 'smash' ? 11
     : mat === 'roll' ? 9 : mat === 'glass' ? 12 : 8;
   return [0.5, size, kind, true, 0, false, undefined, mat as never, key];
