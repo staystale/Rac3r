@@ -2,7 +2,6 @@
 // world/daylight.ts lightningLevel): at night and dusk a flash lets part of the dark through (the
 // night layer, render/light.ts, draws darkNow()); by day the view is washed white by a little.
 import { DAYLIGHT, lightningLevel } from '../world/daylight.ts';
-import { FIX } from '../core/fixes.ts';
 
 // the share of the dark a full flash lets through, and the day's white wash at a full flash (a lift
 // of the day, not a flash of white)
@@ -20,7 +19,7 @@ export const darkNow = (): number => DAYLIGHT.darkness * (1 - BOLT_DARK_LIFT * b
  * @param mainCtx the main canvas context
  */
 export function stepLightning(mainCtx: CanvasRenderingContext2D): void {
-  boltNow = FIX.soundtwins ? lightningLevel(performance.now()) : 0;
+  boltNow = lightningLevel(performance.now());
   if (boltNow <= 0) return;
   mainCtx.save();
   mainCtx.setTransform(1, 0, 0, 1, 0, 0);

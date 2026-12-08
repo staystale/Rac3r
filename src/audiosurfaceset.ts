@@ -1,5 +1,5 @@
-// audiosurfaceset.ts - THE SURFACES' SOURCE SETS for the variation engine (?surfacevar=1, owner
-// picks 12-07): each ground has its OWN varied loop (audiosurfacevar.ts) over its own recordings
+// audiosurfaceset.ts - THE SURFACES' SOURCE SETS for the variation engine (owner 12-07, passed
+// 12-08): each ground has its OWN varied loop (audiosurfacevar.ts) over its own recordings
 // - gravel: the game's loop + two gravel recordings that suit SLOW driving + the grass-2 one
 // (trimmed to the gravel's level); dirt: the gravel loop + its dirt recording; sand: the gravel
 // loop (no better one yet); grass: its loop + grass-2; mud: the grass loop (none yet); snow: each

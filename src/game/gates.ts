@@ -5,7 +5,6 @@
 // track cut adds), told on the notice card as a cut is. Only your car is judged: the AI follow the
 // route's line, which runs through the middle of every gate. Read the gates, never changes them.
 import { sfx } from '../audiosfx.ts';
-import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { game } from './state.ts';
 
@@ -124,7 +123,7 @@ export function stepGates(): void {
       charge(idx - BOOK.next);
       BOOK.next = idx + 1;
       sfx('checkpoint');   // (owner 12-07: the checkpoint beep is for real checkpoints only)
-      if (FIX.soundtwins) lightGatePoles(gateFrom, gateTo);
+      lightGatePoles(gateFrom, gateTo);
       break;
     }
   }

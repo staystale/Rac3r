@@ -23,7 +23,6 @@ import { repair } from '../damage.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { game, shared } from './state.ts';
 import { sfx, sfxRandom, startFuelSfx } from '../audiosfx.ts';
-import { FIX } from '../core/fixes.ts';
 import type { GameCar } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 
@@ -177,23 +176,16 @@ export function pitChosen(choice: PitChoice | null): void {
   }
   const car = game.car, work = workTime(choice, pitView().damage);
   if (choice.tyre) {
-    // (?soundtwins: the tyres go on at the last wheel-gun shot, not at the confirm)
-    if (FIX.soundtwins) later.tyre = choice.tyre;
-    else fitChosenTyre(choice.tyre);
+    // (the tyres go on at the last wheel-gun shot, not at the confirm)
+    later.tyre = choice.tyre;
     freshOnGo = true;
     pit.tyresDone = true;
     tyresAt = performance.now();
   }
-  // (?soundtwins: the repair at the repair sound, the fuel as it flows)
-  if (choice.repair) {
-    if (FIX.soundtwins) later.repair = true;
-    else repair(car);
-  }
+  // (the repair at the repair sound, the fuel as it flows)
+  if (choice.repair) later.repair = true;
   const litres = choice.fuel ? refuelLitres(car, choice.fuel) : 0;
-  if (choice.fuel) {
-    if (FIX.soundtwins) later.fuelLeft = litres;
-    else addFuel(car, litres);
-  }
+  if (choice.fuel) later.fuelLeft = litres;
   pit.phase = 'work';
   planStopSounds(choice, litres);
   pit.until = pit.clock + work;
@@ -226,10 +218,10 @@ function planStopSounds(choice: PitChoice, litres: number): void {
     for (let shot = 0; shot < shots; shot++) {
       times.push(start + WHEELGUN_FROM_S + sfxRandom() * WHEELGUN_WINDOW_S);
     }
-    // (?soundtwins: the shots in the order they sound: the first one the front wheels)
-    if (FIX.soundtwins) times.sort((first, second) => first - second);
+    // (the shots in the order they sound: the first one the front wheels)
+    times.sort((first, second) => first - second);
     times.forEach((when, shot) => SOUNDS.push({ at: when,
-      run: () => { sfx('wheelgun'); if (FIX.soundtwins) wheelGunShot(shot, times.length); } }));
+      run: () => { sfx('wheelgun'); wheelGunShot(shot, times.length); } }));
   }
   if (litres > 0) {
     later.fuelFrom = start + STOP_START_S;
@@ -327,9 +319,9 @@ function stepPitClock(): void {
   const car = game.car as GameCar & { _pitPen?: number };
   car._pitPen = pitRule() && !pit.tyresDone ? MISSED_STOP_S : 0;
   stepStopSounds();
-  if (FIX.soundtwins) stepStopTwins();
+  stepStopTwins();
   if (pit.phase === 'work' && pit.clock >= pit.until) {
-    if (FIX.soundtwins) finishStopResults();
+    finishStopResults();
     endFuelSound();
     if (freshOnGo) fitFreshTyreTemps(game.car);
     freshOnGo = false;
