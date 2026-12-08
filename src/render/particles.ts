@@ -7,7 +7,9 @@ import { airOf, windNow, type AirCar } from './airflow.ts';
 import type {
   Cam, Chip, ParticleCar, Puff, PuffHit, RenderMarks, RenderWheel, View,
 } from "./types.ts";
-import { dropChip, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, SMOKE_FADE2 } from './fxroom.ts';
+import {
+  dropChip, dropOldest, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, retirePuff, SMOKE_FADE2,
+} from './fxroom.ts';
 import { FIX } from '../core/fixes.ts';
 import { emitWater, liquidOf, type WaterPuff } from './watersplash.ts';
 import { tyreSmokeStrength } from './tyresmoke.ts';
@@ -128,16 +130,6 @@ function overShare(state: ParticleState, share: number | undefined): Puff[] {
 // tyre smoke lives SMOKE_LIFE_K x longer (a hot slide's cloud hangs ~3-5 s, not ~1.5-2).
 const SMOKE_LIFE_K = 2.2;
 
-/**
- * Make room in a full pool: the oldest puff of the new one's kind, else the oldest.
- * @param puffs the pool, oldest first
- * @param rgb the new puff's colour (its kind)
- */
-function dropOldest(puffs: Puff[], rgb: string): void {
-  const same = puffs.findIndex((puff) => puff.rgb === rgb);
-  puffs.splice(same < 0 ? 0 : same, 1);
-}
-
 // PUFF POOL (passed 11-03; owner: "dust / smoke trails still seem to vanish some times"). MEASURED
 // (tools/scratch/_pool.mjs): since the AI cars near you throw too, their dust filled the pools
 // and each new puff threw out one of YOURS before its time - 7 AI on gravel cut 68 % of your
@@ -153,19 +145,20 @@ function dropOldest(puffs: Puff[], rgb: string): void {
  */
 function makeRoom(ctx: ParticleCtx, puffs: Puff[], rgb: string): void {
   const { view, cam, toScreenX, toScreenY } = ctx, ppm = ctx.PPMz();
-  let offAt = -1, offFar = -1, aiAt = -1, aiFar = -1;
+  let offAt = -1, offFar = -1, aiAt = -1, aiFar = -1, fading = 0;
   for (let i = 0; i < puffs.length; i++) {
     const puff = puffs[i], far = (puff.x - cam.x) ** 2 + (puff.y - cam.y) ** 2;
     const edge = (puff.r0 + puff.grow) * ppm, scrX = toScreenX(puff.x), scrY = toScreenY(puff.y);
     if (scrX < -edge || scrY < -edge || scrX > view.W + edge || scrY > view.H + edge) {
       if (far > offFar) { offFar = far; offAt = i; }
-    } else if (puff.ai && far > aiFar) { aiFar = far; aiAt = i; }
+    } else if (puff.ai && !puff.out && far > aiFar) { aiFar = far; aiAt = i; }
+    if (puff.out) fading++;
   }
   // (?smokefade2: one that is on the screen fades out, the faintest, instead of going at once)
   if (offAt >= 0) { puffs.splice(offAt, 1); return; }
   if (SMOKE_FADE2 && fadeFaintest(puffs)) return;
-  if (aiAt >= 0) puffs.splice(aiAt, 1);
-  else dropOldest(puffs, rgb);
+  if (aiAt >= 0) retirePuff(puffs, aiAt, fading);
+  else dropOldest(puffs, rgb, fading);
 }
 
 /**

@@ -21,6 +21,9 @@ const PUFF_FADE_STEPS = 4;
 // FAINTEST puff go - fading out over PUFF_OUT_S - instead of deleting one outright (a pool may hold
 // PUFF_SPARE over its size while they fade).
 const PUFF_TAIL_S = 0.25, PUFF_OUT_S = 0.2, PUFF_SPARE = 200;
+// water puffs (ripples, droplets, the bow wave) are many and short: a full pool may hold this many
+// over its size while they fade out
+const WATER_SPARE = 800;
 
 /**
  * Whether the link asks for the smoke fade (?smokefade2=1).
@@ -59,6 +62,61 @@ export function puffAlpha(puff: Puff): number {
     alpha *= puff.out ? left / PUFF_OUT_S : Math.min(1, left / PUFF_TAIL_S);
   }
   return alpha;
+}
+
+/**
+ * How visible a water puff (ripple, droplet, bow wave) is now: full at birth, smoothly to nothing
+ * over its own span - never a step - and, let go of early by a full pool, from where it is to
+ * nothing over its last PUFF_OUT_S. Its growth runs on the same span (puffGrowth), so cutting its
+ * life never changes its size.
+ * @param puff the puff
+ * @returns the alpha 0..1
+ */
+export function waterAlpha(puff: Puff): number {
+  const span = puff.span ?? puff.life;
+  const own = Math.max(0, 1 - puff.age / span);
+  if (!puff.out) return own;
+  return Math.min(own, Math.max(0, (puff.life - puff.age) / PUFF_OUT_S));
+}
+
+/**
+ * How far through its growth a puff is: its age over its own span.
+ * @param puff the puff
+ * @returns 0..1
+ */
+export function puffGrowth(puff: Puff): number {
+  return Math.min(1, puff.age / (puff.span ?? puff.life));
+}
+
+/**
+ * Let a puff go from a full pool: a water puff on the screen fades out over PUFF_OUT_S (always,
+ * with or without ?smokefade2), up to PUFF_SPARE of them at a time; any other, or past the spare,
+ * is removed.
+ * @param puffs the pool
+ * @param index the puff's index
+ * @param fading how many puffs are fading out now
+ */
+export function retirePuff(puffs: Puff[], index: number, fading: number): void {
+  const puff = puffs[index];
+  if (puff.water && !puff.out && fading < WATER_SPARE) {
+    puff.out = true;
+    puff.life = Math.min(puff.life, puff.age + PUFF_OUT_S);
+    return;
+  }
+  puffs.splice(index, 1);
+}
+
+/**
+ * Make room in a full pool: the oldest puff of the new one's kind, else the oldest (one already
+ * fading out is not let go of again: it is on its way).
+ * @param puffs the pool, oldest first
+ * @param rgb the new puff's colour (its kind)
+ * @param fading how many puffs are fading out now
+ */
+export function dropOldest(puffs: Puff[], rgb: string, fading: number): void {
+  let index = puffs.findIndex((puff) => puff.rgb === rgb && !puff.out);
+  if (index < 0) index = puffs.findIndex((puff) => !puff.out);
+  retirePuff(puffs, index < 0 ? 0 : index, fading);
 }
 
 /**
@@ -143,7 +201,7 @@ export function drawPuffsCheap(ctx: ParticleCtx, wallDt: number, puffs: Puff[],
     const puff = puffs[i];
     puff.age += wallDt;
     if (puff.age >= puff.life) { puffs.splice(i, 1); continue; }
-    const fade = puff.age / puff.life;
+    const fade = puffGrowth(puff);
     puff.x += puff.vx * wallDt; puff.y += puff.vy * wallDt;
     airMove(puff, wallDt, air, ctx.state.airCars, fxRandom);
     const radius = Math.max(1, Math.round((puff.r0 + fade * puff.grow) * ppm * dpr));
@@ -153,10 +211,10 @@ export function drawPuffsCheap(ctx: ParticleCtx, wallDt: number, puffs: Puff[],
       || pixelY - radius > high) continue;
     if (puff.rgb !== style) { style = puff.rgb; target.fillStyle = `rgb(${style})`; }
     if (puff.ring) {
-      drawRing(target, pixelX, pixelY, radius, Math.min(1, (1 - fade) * 1.1));
+      drawRing(target, pixelX, pixelY, radius, waterAlpha(puff));
       continue;
     }
-    target.globalAlpha = puffAlpha(puff);
+    target.globalAlpha = puff.water ? waterAlpha(puff) : puffAlpha(puff);
     target.fillRect(pixelX - radius, pixelY - radius, radius * 2, radius * 2);
   }
   target.restore();
