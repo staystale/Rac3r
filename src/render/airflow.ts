@@ -89,6 +89,9 @@ function stir(puff: Puff, car: AirCar, airK: number, wallDt: number): void {
   const relX = puff.x - car.x, relY = puff.y - car.y;
   const along = relX * cosH + relY * sinH, lat = -relX * sinH + relY * cosH;
   const half = car.spec.len / 2, side = car.spec.wid;
+  // (a car with no width or length - a number missing - stirs nothing: close would be NaN, and the
+  // puff's speed with it)
+  if (!(side > 0) || !(half > 0)) return;
   if (along > half || along < -half - STIR_BACK || Math.abs(lat) > side) return;
   const behind = along < -half ? (-half - along) / STIR_BACK : 0;
   const close = (1 - behind) * (1 - Math.abs(lat) / side) * airK;

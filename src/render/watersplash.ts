@@ -82,6 +82,7 @@ function mixWhite(css: string, white: number): string {
  * @returns true when it is
  */
 export function isLiquidAt(x: number, y: number, liquid: string): boolean {
+  if (!Number.isFinite(x + y)) return false;
   return groundAt(x, y).surface.id === liquid;
 }
 
@@ -181,14 +182,17 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
 export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: number; vy: number;
   heading: number }, wheels: RenderWheel[], wallDt: number, sound?: WaterSound): number {
   const speed = Math.hypot(car.vx, car.vy);
-  if (speed < 1) return 0;
+  // (a car-like thing with no heading or place - a number gone missing - makes puffs with a
+  // place that is not a number: none are made)
+  if (speed < 1 || !Number.isFinite(speed + car.heading + car.x + car.y)) return 0;
   const full = Math.min(1, speed / FULL_MPS), fast = speed >= SLOW_MPS;
   let debts = DEBTS.get(car);
   if (!debts) { debts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; DEBTS.set(car, debts); }
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   let bow: RenderWheel | null = null, wheelsIn = 0;
   wheels.forEach((wheel, index) => {
-    const liquid = liquidOf(wheel);
+    // (a wheel with no place - not a number - throws nothing)
+    const liquid = Number.isFinite(wheel.x + wheel.y) ? liquidOf(wheel) : null;
     // (debts 7..10: the s a wheel still counts as in liquid: HOLD_S after its last frame in it)
     if (!liquid) {
       debts[7 + index] = Math.max(0, debts[7 + index] - wallDt);
