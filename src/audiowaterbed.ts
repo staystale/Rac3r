@@ -16,8 +16,8 @@ const FOLLOW_TC_S = 0.15, IDLE_FREE_S = 3;
 // below this level a bed is silent
 const QUIET = 0.01;
 
-// a small generator for where a bed's loop starts (never Math.random: that is the sim's stream, and a
-// sound must not move what is drawn)
+// a small generator for where a bed's loop starts (never Math.random: that is the sim's stream,
+// and a sound must not move what is drawn)
 let bedSeed = 48271;
 const bedRandom = (): number => {
   bedSeed = (bedSeed * 1103515245 + 12345) & 0x7fffffff;
