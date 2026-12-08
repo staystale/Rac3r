@@ -283,6 +283,33 @@ function tyreTempColour(temp: number, [optLow, optHigh]: number[]) {
   return temp <= optHigh + 25 ? COL.warn : COL.danger;
 }
 
+// ?soundtwins: how long a wheel the pit stop's wheel gun fired at flashes, ms, and each step of it
+const WHEEL_FLASH_MS = 600, WHEEL_FLASH_STEP_MS = 100;
+
+/**
+ * The wheels the pit stop's wheel gun just fired at: a bright frame round each, blinking in pixel
+ * steps (?soundtwins).
+ * @param ctx the HUD canvas
+ * @param fired the shot (performance.now) and the wheels it worked, in the tyre order
+ * @param bodyX left of the diagram body
+ * @param bodyY top of the diagram body
+ * @param bodyW width of the diagram body
+ * @param bodyH height of the diagram body
+ */
+function drawWheelGunFlashes(ctx: CanvasRenderingContext2D,
+  fired: { at: number; wheels: boolean[] } | null | undefined, bodyX: number, bodyY: number,
+  bodyW: number, bodyH: number): void {
+  const since = fired ? performance.now() - fired.at : -1;
+  if (!fired || since < 0 || since > WHEEL_FLASH_MS) return;
+  ctx.strokeStyle = Math.floor(since / WHEEL_FLASH_STEP_MS) % 2 ? '#ffffff' : COL.live;
+  ctx.lineWidth = 2;
+  // [tyre index, left?, rear?] as the diagram draws them
+  for (const [tyreIdx, isLeft, isRear] of [[1, 1, 0], [0, 0, 0], [3, 1, 1], [2, 0, 1]]) {
+    if (fired.wheels[tyreIdx]) ctx.strokeRect((isLeft ? bodyX - 4 : bodyX + bodyW - 3) - 1.5,
+      bodyY + (isRear ? bodyH - 14 : 4) - 1.5, 10, 14);
+  }
+}
+
 /**
  * TYRE DIAGRAM (optional HUD). A little top-down car, FRONT UP, each wheel filled
  * with its temperature colour and its number beside it. The same body outline shows DAMAGE.
@@ -295,7 +322,7 @@ function tyreTempColour(temp: number, [optLow, optHigh]: number[]) {
  * @returns {void}
  */
 export function drawHudTyreDiagram(ctx: CanvasRenderingContext2D, state: HudState, rects: HudRects,
-  car: HudCar, spec: Spec) {
+  car: HudCar, spec: Spec, pitWheels?: { at: number; wheels: boolean[] } | null) {
   const speedRect = rects.speed, speedWidth = speedRect.w;
   if (state.carDiagram && car.tyreT) {
     const window = spec.tyreOpt || [65, 110], col = (temp: number) => tyreTempColour(temp, window);
@@ -311,6 +338,7 @@ export function drawHudTyreDiagram(ctx: CanvasRenderingContext2D, state: HudStat
       drawDiagramWheel(ctx, car, tyreIdx, side, col(car.tyreT[tyreIdx]),
         side < 0 ? bodyX - 4 : bodyX + bodyW - 3, bodyY + (rear ? bodyH - 14 : 4), state.tempF);
     }
+    drawWheelGunFlashes(ctx, pitWheels, bodyX, bodyY, bodyW, bodyH);
     drawHudPanel(ctx, { x: bodyX, y: bodyY, w: bodyW, h: bodyH },
       { fill: 'rgba(205,210,220,0.92)', stroke: 'rgba(0,0,0,0.35)' });
     // DAMAGE (damage.ts corners: 0 front -y, 1 front +y, 2 rear -y, 3 rear +y; +y = RIGHT): each

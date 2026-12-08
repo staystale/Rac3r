@@ -52,6 +52,12 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'Produced using Copernicus data and information funded by the European Union'
           + ' - EU-DEM layers, via Open Topo Data', licence: 'Copernicus data policy',
         link: 'https://land.copernicus.eu/en/data-policy' },
+      { what: 'Acropolis (the Greek Acropolis Rally stage): the road',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'Acropolis (the Greek Acropolis Rally stage): the heights of the road',
+        who: 'Copernicus EU-DEM (25 m), via Open Topo Data', licence: 'Copernicus open data',
+        link: 'https://land.copernicus.eu/imagery-in-situ/eu-dem' },
       { what: 'Safari (the Kenya Safari Rally stage): the road',
         who: `© OpenStreetMap contributors`, licence: 'ODbL',
         link: 'https://www.openstreetmap.org/copyright' },

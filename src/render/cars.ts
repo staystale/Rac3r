@@ -648,8 +648,8 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   view.ctx.rotate(heading);
   view.ctx.scale(scale, scale);
   // shadow: a darker copy of the sprite, offset down-right by the car's ride height
-  // (cars.js rideH; SUSPENSION's lowered look a tighter, darker one - upgradeparts.ts)
-  const shadow = shadowLook(spec), shOff = shadow.offsetPx;
+  // (cars.js rideH; SUSPENSION: a tighter one - upgradeparts.ts; ?soundtwins: the jack slides it)
+  const shadow = shadowLook(spec), shOff = shadow.offsetPx + (car.pitLift || 0) * 2;
   if (car.roll && car.roll.phi) {
     // rolled: as a body in its real shape (render/rollbody.ts)
     drawRolledBody(view.ctx, car, spec, [sprite, sp0], shOff);

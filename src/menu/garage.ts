@@ -21,7 +21,7 @@ import { showMainMenu } from './tracks.ts';
 import type { Menu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
-import { TRACTOR_ID, TRAILER_CHOICES } from '../physics/trailer.ts';
+import { TRAILER_CHOICES, isTractorId } from '../physics/trailer.ts';
 import { showUpgrades } from './upgrades.ts';
 import { addStatSections } from './statsections.ts';
 import {
@@ -235,15 +235,16 @@ function addTrailerRow(menu: Menu, panel: HTMLElement): () => void {
   const nameOf = (choiceId: string) => TRAILER_CHOICES.find((choice) => choice.id === choiceId)
     || TRAILER_CHOICES[0];
   const button = addButton(menu, row, '', () => {
-    const now = TRAILER_CHOICES.indexOf(nameOf(trailers()[TRACTOR_ID]));
-    trailers()[TRACTOR_ID] = TRAILER_CHOICES[(now + 1) % TRAILER_CHOICES.length].id;
+    const carId = garageCarId(menu);
+    const now = TRAILER_CHOICES.indexOf(nameOf(trailers()[carId]));
+    trailers()[carId] = TRAILER_CHOICES[(now + 1) % TRAILER_CHOICES.length].id;
     saveProfile(menu.profile);
     show();
   });
   const show = () => {
-    const isTractor = garageCarId(menu) === TRACTOR_ID;
-    row.style.display = isTractor ? '' : 'none';
-    button.textContent = 'TRAILER · ' + nameOf(trailers()[TRACTOR_ID]).name;
+    const carId = garageCarId(menu);
+    row.style.display = isTractorId(carId) ? '' : 'none';
+    button.textContent = 'TRAILER · ' + nameOf(trailers()[carId]).name;
   };
   show();
   return show;

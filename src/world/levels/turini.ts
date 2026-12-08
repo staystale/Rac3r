@@ -22,6 +22,8 @@ import { fitClimbRoad } from './climbcurves.ts';
 import { RALLY_BUSHES } from './bushes.ts';
 import { wrcStageDressing } from './wrcdress.ts';
 import { flattenHairpinRise } from './hairpinrise.ts';
+import { offTheRoad } from './turiniclear.ts';
+import { FIX } from '../../core/fixes.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { looseStones, spikeRocks, spikeStones } from './spikesdress.ts';
 import { turiniCrowds, turiniCut, turiniFirs, turiniVillage } from './turinidress.ts';
@@ -98,8 +100,16 @@ export function buildTurini(): Level {
   const trees = turiniFirs(sub, stopEnd, [...cut, ...houses]);
   // (the generated rally stages' own dressing: corners, start and finish, boards, service park)
   const dressing = wrcStageDressing(sub, 1047, finish, ghostIdx, 'alpine');
-  const props: Prop[] = [...trees, ...cut, ...houses, ...turiniCrowds(sub, finish),
-    ...dressing.props];
+  // (?turiniclear: the corner dressing standing on the road moves to the outside of its bend)
+  const solid = [...trees, ...cut, ...houses];
+  const clear = <T extends { kind?: string; x: number; y: number }>(items: T[],
+    blockers: { x: number; y: number; s?: number }[]) => (FIX.turiniclear
+    ? offTheRoad(sub, finish, items, blockers) : items);
+  // (the loose dressing stays put: each a metre across for the overlap test)
+  const loose = dressing.cones.map((cone) => ({ x: cone.x, y: cone.y, s: 1 }));
+  const crowds = clear(turiniCrowds(sub, finish), [...solid, ...loose]);
+  const dress = clear(dressing.props, [...solid, ...crowds, ...loose]);
+  const props: Prop[] = [...trees, ...cut, ...houses, ...crowds, ...dress];
   return {
     id: 'turini', name: TURINI_NAME, base: SURFACES.grass, subtrack: sub, bounds,
     snowy: true, hour: TURINI_HOUR, firShare: 1, bushes: RALLY_BUSHES,
@@ -109,7 +119,7 @@ export function buildTurini(): Level {
       ? dist - sub.totalDist : dist, x, y, outM),
     zones: [], bumps: [], covers: [], paint: [line(0), line(finish)], boards: [], seams: false,
     cones: [...awayFromProps([...spikeRocks(sub, finish),
-      ...looseStones(stones, sub)], props, sub), ...dressing.cones],
+      ...looseStones(stones, sub)], props, sub), ...clear(dressing.cones, props)],
     props,
     barriers: [], solids: solidsFromProps(props), lanes: [],
     stage: { finish },

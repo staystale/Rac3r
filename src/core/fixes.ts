@@ -98,11 +98,31 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
+  // ?localseason (owner 12-07): the season (and the sun's day length) follows where the level is: a
+  // CLIMATE per level (world/clock.ts climateOf), the local season from the UK game clock; trees,
+  // weather odds, temperatures and sun times read it. Off: the one global UK season as before.
+  localseason: atLoad('localseason'),
+  // ?seasongrass (owner 12-07, to judge): the grass ground's shade shifts a little with the local
+  // season (UK winter paler, a dry season browner, a wet one greener; desert unchanged)
+  seasongrass: atLoad('seasongrass'),
+  // ?soundtwins (owner 12-08: "every audio cue has a visual twin"): lightning with the thunder, the
+  // BEST lap blinking gold with the accolade, the pit stop's results on its sounds' clock (a wheel
+  // flash per wheel-gun shot, the jack's lift, the repair and the fuel as they sound), a Dakar
+  // gate's two poles blinking as you cross it
+  soundtwins: atLoad('soundtwins'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
   // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
   // 1.2 m becomes a loose stone (world/looserocks.ts)
   looserocks: atLoad('looserocks'),
+  // ?turiniclear: Turini's mid-stage dressing on the racing line moves to the outside of its bend
+  // (world/levels/turiniclear.ts)
+  turiniclear: atLoad('turiniclear'),
+  // ?watersplash (owner 12-07): ripples, spray and a bow wave from wheels in standing liquid
+  // (render/watersplash.ts)
+  watersplash: atLoad('watersplash'),
+  // ?safariford: Safari's two splashes as a shallow stream band across the road, not round pools
+  safariford: atLoad('safariford'),
   turini: atLoad('turini'),
   // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
   // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
@@ -113,6 +133,9 @@ export const FIX = {
   // ?safari (TODO 3c item 2): Safari, the Kenya red-earth stage (world/levels/safari.ts,
   // docs/specs/wrc-safari.md)
   safari: atLoad('safari'),
+  // ?acropolis (TODO 3c item 2): Acropolis, the Greek mountain-gravel stage
+  // (world/levels/acropolis.ts, docs/specs/wrc-acropolis.md)
+  acropolis: atLoad('acropolis'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),

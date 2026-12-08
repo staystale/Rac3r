@@ -6,6 +6,7 @@
 // the HUD. The cost is one extra full-screen image a frame.
 import { lampTypeOf } from './lamptypes.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
+import { darkNow, stepLightning } from './lightning.ts';
 import { activeLamps, lampsLit } from '../world/lamps.ts';
 import { drawPools, paintPool, paintPoolTint } from './lamppools.ts';
 import type { PoolPainter } from './lamppools.ts';
@@ -701,7 +702,6 @@ export function createNight(parts: NightParts) {
   const beam = makePicture(paintBeam), pool = makePicture(paintPool);
   const tint = makePicture(paintPoolTint);
   let darkFill = '', darkFor = -1, rgbFor = '';
-
   // art px per metre and a world point in art px
   const artPerMetre = () => parts.PPMz() * parts.view.dpr;
   const artX = (worldX: number) => parts.toScreenX(worldX) * parts.view.dpr + MAP_MARGIN;
@@ -726,8 +726,8 @@ export function createNight(parts: NightParts) {
       canvas.width = pcanvas.width + 2 * MAP_MARGIN;
       canvas.height = pcanvas.height + 2 * MAP_MARGIN;
     }
-    if (darkFor !== DAYLIGHT.darkness || rgbFor !== DAYLIGHT.rgb) {
-      darkFor = DAYLIGHT.darkness;
+    if (darkFor !== darkNow() || rgbFor !== DAYLIGHT.rgb) {
+      darkFor = darkNow();
       rgbFor = DAYLIGHT.rgb;
       darkFill = 'rgba(' + rgbFor + ',' + (NIGHT_ALPHA * darkFor).toFixed(3) + ')';
     }
@@ -759,6 +759,7 @@ export function createNight(parts: NightParts) {
   }
 
   const draw = (game: RenderGame, lock: NightLock) => {
+    stepLightning(parts.mainCtx);
     if (DAYLIGHT.darkness <= 0) return;
     paintLightMap(game);
     const { mainCtx, state } = parts;

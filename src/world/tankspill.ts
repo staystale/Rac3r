@@ -21,6 +21,10 @@ export interface TankBody {
 // LEAK_L_PER_AMT litres a second for each unit of damage (a hard hit 0.5: 300 L/s, 80 s to
 // empty), a roll ROLL_LEAK_LPS (all in a half minute); EST
 const TANK_HIT = 0.25, TANK_SURE = 0.7, LEAK_L_PER_AMT = 600, ROLL_LEAK_LPS = 900;
+// a tanker that is tipping (a wheel lifted) opens its tank at TIP_OPEN_PER_S a second at full
+// lean (a hair-raising lean is likelier than a lift), a tanker rolling or lying on its roof at
+// ROLL_LEAK_LPS, on its side SIDE_LEAK_LPS (it keeps running out while it lies there); EST
+const TIP_OPEN_PER_S = 0.8, TIP_LEAK_LPS = 150, SIDE_LEAK_LPS = 500, FULL_LEAN_RAD = 0.3;
 // a leak lays its drops every DROP_S, 1 to 3 cells a tick by its rate (one more per 100 L a
 // tick), over REACH_M m round the hole (behind the axles: the tank's rear third), EST
 const DROP_S = 0.25, REACH_M = 2.2;
@@ -69,6 +73,31 @@ export function tankerRoll(body: TankBody): boolean {
 }
 
 /**
+ * A tanker's own state opens its tank: rolling over, or lying on its side or roof, always; tipping
+ * onto two wheels by the lean and the time (the rig rolling together has no impact calls on the
+ * trailer, so the state is what is read).
+ * @param body the trailer
+ * @param dt the step, s
+ */
+function openByState(body: TankBody, dt: number): void {
+  const roll = (body as TankBody & { roll?: { phase?: string; phi?: number } | null }).roll;
+  if (!roll || !roll.phase || !body.litres) return;
+  const wasLeaking = !!body.leakLps;
+  if (roll.phase === 'tipping') {
+    const lean = Math.min(1, Math.abs(roll.phi || 0) / FULL_LEAN_RAD);
+    if (Math.random() < TIP_OPEN_PER_S * lean * dt) {
+      body.leakLps = Math.max(body.leakLps || 0, TIP_LEAK_LPS);
+    }
+  } else {
+    const rate = roll.phase === 'side' ? SIDE_LEAK_LPS : ROLL_LEAK_LPS;
+    body.leakLps = Math.max(body.leakLps || 0, rate);
+  }
+  if (!wasLeaking && body.leakLps) {
+    noteLiquid({ kind: 'oilspill', car: body as never, x: body.x, y: body.y });
+  }
+}
+
+/**
  * One physics step of a leaking tanker: the litres go, the cells under the hole take the liquid,
  * the trailer weighs less.
  * @param body the trailer
@@ -76,7 +105,9 @@ export function tankerRoll(body: TankBody): boolean {
  */
 export function stepTankerLeak(body: TankBody, dt: number): void {
   const liquid = liquidOf(body);
-  if (!liquid || !body.leakLps || !body.litres) return;
+  if (!liquid) return;
+  openByState(body, dt);
+  if (!body.leakLps || !body.litres) return;
   const cargo = cargoOf(body.spec.cargo)!;
   const out = Math.min(body.litres, body.leakLps * dt);
   body.litres -= out;

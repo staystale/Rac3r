@@ -82,6 +82,8 @@ export interface RenderWheel {
   slip: number;
   front?: boolean;   // on the front axle
   spray?: Spray | null;   // what the ground under this wheel throws (marks.ts)
+  liquid?: string | null;   // 'puddle' or 'oil': standing liquid under it (render/watersplash.ts)
+  under?: string;   // the dry ground under that liquid
 }
 
 // What the particles read of a car.
@@ -175,6 +177,8 @@ export interface PuffHit {
 
 // One puff of thrown material.
 export interface Puff {
+  /** ?smokefade2: let go of by a full pool and fading out over its last PUFF_OUT_S */
+  out?: boolean;
   x: number;
   y: number;
   age: number;
@@ -186,6 +190,7 @@ export interface Puff {
   vy: number;
   alpha?: number;   // opacity share (1 when absent): tyre smoke
   air?: number;   // how airborne, 0.15..1 (render/airflow.ts)
+  ring?: boolean;   // drawn as a square ring (a ripple: render/watersplash.ts)
   ai?: boolean;   // thrown by an AI car (let go of before yours: render/particles.ts makeRoom)
 }
 
@@ -262,6 +267,7 @@ export interface RenderCar extends CamCar, Pick<Car, 'heading' | 'delta' | 'cros
   // its lamps on the sim clock (physics/lampsim.ts), when the sim steps them
   lampSim?: import('../physics/lampsim.ts').LampSim;
   handbrakeOn?: number;   // the handbrake is on, 1 (game/loop.ts, game/ai.ts): rear brake heat
+  pitLift?: number;   // ?soundtwins: the jack's lift, 0..1 (game/pitstop.ts): the shadow slides
   tyreT?: number[];   // the tyre temperatures (vehicle.ts; a reset makes a new array)
   gear?: number;   // the gear, -1 in reverse (vehicle.ts): its reversing lights
   // caches the car layers set on the car itself

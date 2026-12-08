@@ -13,6 +13,28 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'turiniclear',
+    added: '2026-12-08',
+    name: 'Turini: the corner dressing off the road',
+    where: 'Test link + &turini=1&turiniclear=1',
+    try: 'Drive the hairpins in the middle of the stage: the chevron boards, flags, cones, crowds '
+      + 'and blocks stand past the road, on the OUTSIDE of each bend, not across it. The start '
+      + 'and finish areas are as before.',
+    wrong: 'A board, flag, crowd or block still on the road in a hairpin, a chevron facing the '
+      + 'wrong way, something floating over the other leg of a hairpin.',
+  },
+  {
+    id: 'smokefade2',
+    added: '2026-12-08',
+    name: 'Smoke and dust trails fade out and never pop',
+    where: 'Test link + &smokefade2=1',
+    try: 'Burn out, drift, drive on gravel and sand with other cars around, and with smoke from a '
+      + 'damaged engine: the trails should thin and fade out to nothing, never vanish in one '
+      + 'step.',
+    wrong: 'A trail or a cloud that disappears at once, a puff that blinks out at the end, smoke '
+      + 'that looks different from before in any other way.',
+  },
+  {
     id: 'gritty',
     added: '2026-12-08',
     name: 'Gritty menu sounds, finish jingles by place, rock, bush and tree hits',
@@ -26,6 +48,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'place, a hit with no sound, a click or pop at the start or end of any of them.',
   },
   {
+    id: 'soundtwins',
+    added: '2026-12-08',
+    name: 'Sound twins: lightning, a blinking BEST, the pit stop as it sounds, the gate poles',
+    where: 'Test link + &soundtwins=1: heavy rain; a TEST MODE race with GHOST on; PIT STOPS on '
+      + 'an F1 venue; &dakar=1 stages',
+    try: 'Heavy rain: the thunder comes with the sky lifting in two steps (a light wash by day). '
+      + 'A new fastest lap with the ghost: the BEST time blinks gold and white for 1.5 s with '
+      + 'the accolade. A pit stop: the damage clears at the repair sound, the wheel gun flashes '
+      + 'the front then the rear wheels on the tyre diagram (the tyres change at the last '
+      + 'shot), the fuel climbs while it flows, the car sits on the jack (its shadow slides); '
+      + 'the stop takes as long as before. Dakar: crossing a gate blinks its end poles.',
+    wrong: 'A flash with no thunder or the reverse, a lightning that stays on, a BEST that '
+      + 'blinks without the accolade, a longer pit stop, results long before or after their '
+      + 'sounds, poles that blink on a gate you did not cross.',
+  },
+  {
     id: 'tapstart',
     added: '2026-12-07',
     name: 'TAP TO START after the first load; the menu and its race then start',
@@ -37,6 +75,61 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'No sound after the start tap, a delay after it before the menu shows, a laggy '
       + 'TEST MODE button, the start screen looking unlike the menu, the race running behind '
       + 'the start screen.',
+  },
+  {
+    id: 'acropolis',
+    added: '2026-12-08',
+    name: 'Acropolis (WRC stage 5): narrow rocky mountain gravel climb in Greece',
+    where: 'Test link + &acropolis=1: TRACK SELECT > RALLY, Acropolis Anchovy',
+    try: 'Drive the 2.3 km climb past olive trees and dry-stone walls: hairpins, boulders close to '
+      + 'the road, a long stage of loose gravel. Small rocks move when hit; boulders and walls '
+      + 'do not.',
+    wrong: 'A boulder, wall or tree you cannot avoid on the road, painted lines on the gravel, a '
+      + 'stage far under 3 or over 6 minutes.',
+  },
+  {
+    id: 'seasongrass',
+    added: '2026-12-08',
+    name: 'The grass shade follows the local season (slightly)',
+    where: 'Test link + &seasongrass=1 (+ &localseason=1, &safari=1): a race on grass',
+    try: 'UK winter: the grass a little paler and yellower; spring fresher; autumn browner; summer '
+      + 'as before. Safari: the dry season a little browner, the wet season (Mar-May, Oct-Nov) a '
+      + 'little greener. Desert levels unchanged. Side by side: ?seasongrass=1 off and on.',
+    wrong: 'A grass patch that changes colour mid-race, a grass tint that is strong rather than '
+      + 'slight, the road, kerbs or trees changing colour, frame drops.',
+  },
+  {
+    id: 'localseason',
+    added: '2026-12-08',
+    name: 'The season and the day length follow where the level is (not one global UK season)',
+    where: 'Test link + &localseason=1 (+ &safari=1 &dakar=1): SETUP > SEASON slider, then a race',
+    try: 'Safari, Dakar or Yass Marina with SEASON on WINTER: green trees (never bare), no '
+      + 'snow, the forecast line reads DRY SEASON / COOL SEASON. Bathworst on WINTER: green and '
+      + 'warm (it is summer there); on SUMMER: bare trees, cold. Spikes Peak / Turini on SUMMER: '
+      + 'mostly dry and mild, snow rare. A UK track: as before. Safari days stay about 12 h long.',
+    wrong: 'Bare trees or snow at Safari, Dakar or Yass Marina, a snowy Spikes Peak in June, '
+      + 'Bathurst bare in December, a UK track changed, a forecast line that reads oddly.',
+  },
+  {
+    id: 'safariford',
+    added: '2026-12-08',
+    name: 'Safari splashes as a ford band across the road',
+    where: 'Test link + &safari=1&safariford=1',
+    try: 'Drive Safari: the two water crossings are a shallow band 10 m long that runs off into '
+      + 'the scrub on both sides, instead of round pools wider than the road.',
+    wrong: 'A band that stops short of the scrub so you can drive round it, or one that looks '
+      + 'different from a puddle.',
+  },
+  {
+    id: 'watersplash',
+    added: '2026-12-08',
+    name: 'Splashes from wheels in puddles, fords and oil',
+    where: 'Test link + &watersplash=1 (+ &safari=1 for the two big splashes): any puddle',
+    try: 'Drive through a puddle fast: ripple rings round each wheel in the water, droplets '
+      + 'flung sideways, a white V behind the nose. Under about 20 km/h only the V. Put one '
+      + 'wheel in a puddle: only that wheel throws. Oil is dark; a puddle takes the ground colour.',
+    wrong: 'Spray from a wheel that is on dry ground, a splash on a frozen puddle, a car that '
+      + 'slows or stutters in a ford, the puddle itself looking different.',
   },
   {
     id: 'firsttap',
