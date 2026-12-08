@@ -234,6 +234,20 @@ function resetEdges(): void {
   wasGreen = true;
 }
 
+/**
+ * The jingle for a finishing place: 1st, 2nd, 3rd, 4th to 10th (mid), 11th and below (low), and
+ * LAST whatever the field's size (it takes precedence over the bands; a field of one is just 1st).
+ * @param place the player's finishing place, 1 up
+ * @param count how many cars finished or started the race
+ * @returns the sfx event, or null with no place
+ */
+export function finishJingleOf(place: number | null | undefined, count: number): string | null {
+  if (!place || place < 1) return null;
+  if (count > 1 && place >= count) return 'finish-last';
+  if (place <= 3) return ['finish-1st', 'finish-2nd', 'finish-3rd'][place - 1];
+  return place <= 10 ? 'finish-mid' : 'finish-low';
+}
+
 /** One frame: everything the more sounds watch. */
 export function stepMoreSounds(): void {
   const hits = takeWorldHits();

@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'gritty',
+    added: '2026-12-08',
+    name: 'Gritty menu sounds, finish jingles by place, rock, bush and tree hits',
+    where: 'Any link: the menus, a race to the finish, drives into rocks, bushes, trees',
+    try: 'Tap menu buttons (tap, back, toggle, confirm, reset: gritty). Finish a race: a '
+      + 'jingle with the results by your place (1st, 2nd, 3rd their own, 4th to 10th one, 11th '
+      + 'and below one, LAST its own whatever the field). Drive into a big rock, a small '
+      + 'loose stone, a bush (now and then a wood crack on a hard hit), a tree (knock and '
+      + 'leaves), a wooden fence or a pallet (some plywood cracks).',
+    wrong: 'A sound that is much too loud or quiet beside its neighbours, the wrong jingle for the '
+      + 'place, a hit with no sound, a click or pop at the start or end of any of them.',
+  },
+  {
     id: 'firsttap',
     added: '2026-12-07',
     name: 'The first tap does not lag; the sound returns after leaving the page',
