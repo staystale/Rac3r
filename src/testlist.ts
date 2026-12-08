@@ -18,7 +18,8 @@ export const TEST_LIST: TestEntry[] = [
     name: 'F1 teams: wider gaps, each team follows its levels',
     where: 'Add &f1spread=1 to the link; garage: SINGLE-SEATER / F1, any of the ten teams',
     try: 'The garage levels now read, engine / body / suspension / gearbox / quality: Freeari '
-      + '10 9 9 9 7, MacLaren 10 9 9 9 8, BMV Sowber 9 9 9 9 9, down to Force Indya 8 7 8 7 7. '
+      + '9 9 9 9 7, MacLaren 9 9 9 9 8, BMV Sowber 9 9 9 9 9, down to Force Indya 8 7 8 7 7 (none '
+      + 'at 10: every stat has room to upgrade). '
       + 'Race a Freeari against a Force Indya on Thruston with the same driving: the gap is '
       + 'about a second a lap (it was about 0.8). Mid-field teams sit between them.',
     wrong: 'A top team that is slower round a lap than a bottom team, a team whose levels do not '

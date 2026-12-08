@@ -478,6 +478,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Measured lessons
 
+- NO STOCK LEVEL IS 10 (owner 12-01, again 12-08 for the F1 teams): tools/levelcheck.mjs, a part of `npm run verify`, fails on any roster car's stock level, or any row of the ?f1spread table, outside 1-9 (shown to fail on a reintroduced 10).
 - THE F1 TEAMS' SPREAD (?f1spread, 12-08, src/newcars16.ts, tools/f1pace.mjs): the lap driver (tools/
   lapdriver.mjs, Thruston) takes its corner speeds from the grip alone: power and downforce do not show
   in its laps (+5 % power 0.017 s, +15 % downforce 0.000 s; +1 % grip 0.40 s, a gear change 0.25 -> 0.44 s
