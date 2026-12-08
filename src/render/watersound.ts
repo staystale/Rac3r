@@ -5,9 +5,9 @@
 //    distance law for another car's;
 //  - CRAWL: your wheels in water at a walking pace (under the bow wave's speed): the crawl-5 loop,
 //    by how many wheels are in and a hump over the speed;
-//  - FORD (owner 12-08, "sounds probably B4"): a long wade (three wheels in for WADE_S) at speed:
+//  - FORD (owner 12-08, "sounds probably B4"): a wade (two wheels in, held 0.25 s) at speed:
 //    the ford bed (audiowaterbed.ts) swelling as you go in, the entry splashes of the wheels, a run
-//    of lower splashes about every RUN_GAP_S while three wheels stay in, and an exit splash as the
+//    of lower splashes about every RUN_GAP_S while two wheels stay in, and an exit splash as the
 //    last wheel leaves a ford you had waded for FORD_MIN_S.
 // The liquid's colour already shows what it is; milk, fuel and oil use the same sounds.
 import { emitWater } from './watersplash.ts';
@@ -23,11 +23,11 @@ const SPEED_DB = 12;
 // the crawl: its level rises from CRAWL_FROM_MPS to full at CRAWL_FULL_MPS and falls to nothing by
 // CRAWL_OFF_MPS
 const CRAWL_FROM_MPS = 0.8, CRAWL_FULL_MPS = 2.5, CRAWL_OFF_MPS = 7;
-// s of three wheels in water before the run's first splash
-const RUN_FROM_S = 0.5;
+// s of two wheels in (or held) before the run's first splash
+const RUN_FROM_S = 0.15;
 // s: the gap of the run's lower splashes (+-25 %); dB under the entry for the run (4 to 8), and the
 // exit's; s a wade must last for its exit splash
-const RUN_GAP_S = 0.5, RUN_DB = [4, 8], EXIT_DB = 3, FORD_MIN_S = 1.0;
+const RUN_GAP_S = 0.5, RUN_DB = [4, 8], EXIT_DB = 3, FORD_MIN_S = 0.4;
 // the bed swells from SWELL_FROM x to SWELL_TOP x over SWELL_UP_S, then settles to 1 x by
 // SWELL_END_S
 const SWELL_FROM = 0.75, SWELL_TOP = 1.25, SWELL_UP_S = 1.5, SWELL_END_S = 3;
@@ -70,13 +70,13 @@ export function emitWaterAndSound(put: WaterPuff, ctx: ParticleCtx,
   });
   if (isOther) return;
   const speed = Math.hypot(car.vx, car.vy);
-  wadeS = wheelsIn >= 3 ? wadeS + wallDt : 0;
+  wadeS = wheelsIn >= 2 ? wadeS + wallDt : 0;
   fordedS = Math.max(fordedS, wadeS);
   const share = wheelsIn / 4;
   const fast = unit((speed - SLOW_MPS) / (12 - SLOW_MPS));
   // (the run: lower splashes while three wheels stay in, by the speed and the wheels in)
   runClock -= wallDt;
-  if (wheelsIn >= 3 && wadeS > RUN_FROM_S && speed >= SLOW_MPS && runClock <= 0) {
+  if (wheelsIn >= 2 && wadeS > RUN_FROM_S && speed >= SLOW_MPS && runClock <= 0) {
     runClock = RUN_GAP_S * (0.75 + 0.5 * sfxRandom());
     sfx('fordrun', { variant: Math.floor(sfxRandom() * 2), distM: 0, gainDb: -(RUN_DB[0]
       + (RUN_DB[1] - RUN_DB[0]) * sfxRandom()) - SPEED_DB * (1 - fast) + 20 * Math.log10(share) });
@@ -90,6 +90,6 @@ export function emitWaterAndSound(put: WaterPuff, ctx: ParticleCtx,
   const crawl = unit((speed - CRAWL_FROM_MPS) / (CRAWL_FULL_MPS - CRAWL_FROM_MPS))
     * unit((CRAWL_OFF_MPS - speed) / (CRAWL_OFF_MPS - CRAWL_FULL_MPS));
   setWaterBed('crawl', share * crawl);
-  setWaterBed('ford', wheelsIn >= 3 && wadeS > RUN_FROM_S && speed >= SLOW_MPS
+  setWaterBed('ford', wheelsIn >= 2 && wadeS > RUN_FROM_S && speed >= SLOW_MPS
     ? share * unit((speed - 4) / 4) * swellOf(wadeS) : 0);
 }

@@ -38,6 +38,10 @@ const FUEL_RGB = lookRgb(FUEL_LOOK.sheen), MILK_RGB = lookRgb(MILK_LOOK.body);
 // and the shares of their life they may be cut to
 const RING_R0_M = 0.2, RING_GROW_M = 0.9, RING_FITS = [1, 0.65, 0.4, 0.2];
 const BOW_R_M = 0.3, BOW_FITS = [1, 0.6, 0.35], BOW_LIFE_MAX_K = 1.3;
+// s: a wheel that leaves the liquid still counts as in it for the SOUND (a tyre wipes the water it
+// rolls through, so on a real ford a wheel flickers in and out frame to frame: without the hold
+// every flicker was an entry splash and the ford was never three wheels deep)
+const HOLD_S = 0.25;
 
 /** Emits one puff and returns it (render/particles.ts). */
 export type WaterPuff = (x: number, y: number, look: {
@@ -172,7 +176,7 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
  * @param wheels its four wheels (render/particles.ts wheelsOf)
  * @param wallDt wall-clock frame time, s
  * @param sound told when a wheel enters liquid at a speed that throws spray (the splash's sound)
- * @returns how many wheels are in liquid
+ * @returns how many wheels are in liquid, or were within HOLD_S (for the sound)
  */
 export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: number; vy: number;
   heading: number }, wheels: RenderWheel[], wallDt: number, sound?: WaterSound): number {
@@ -185,14 +189,18 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
   let bow: RenderWheel | null = null, wheelsIn = 0;
   wheels.forEach((wheel, index) => {
     const liquid = liquidOf(wheel);
-    // (debts 7..10: the wheel was in liquid last frame)
-    if (!liquid) { debts[7 + index] = 0; return; }
+    // (debts 7..10: the s a wheel still counts as in liquid: HOLD_S after its last frame in it)
+    if (!liquid) {
+      debts[7 + index] = Math.max(0, debts[7 + index] - wallDt);
+      if (debts[7 + index] > 0) wheelsIn++;
+      return;
+    }
     wheelsIn++;
     const rgb = liquid.rgb, crest = liquid.muddy ? CREST_MUDDY : CREST_CLEAR;
     if (wheel.front) bow = wheel;
     // the splash's sound starts on the frame its first droplets do
     const entered = !debts[7 + index];
-    debts[7 + index] = 1;
+    debts[7 + index] = HOLD_S;
     if (!fast) return;
     if (entered && sound) sound(full);
     // outward across the car: the wheel's side of the car's middle line

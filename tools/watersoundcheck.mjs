@@ -50,7 +50,7 @@ try {
     const push = Array.prototype.push;
     Array.prototype.push = function (...items) {
       const item = items[0];
-      if (item && typeof item === 'object' && item.grow === 0.04 && 'r0' in item && window.__puffAt.length < 400) window.__puffAt.push(performance.now());
+      if (item && typeof item === 'object' && item.grow === 0.04 && 'r0' in item && window.__puffAt.length < 40000) window.__puffAt.push(performance.now());
       return push.apply(this, items);
     };
   });
