@@ -5,7 +5,7 @@ import { stepBridgeCars } from "./trafficBridge.ts";
 import { rolling } from "../roll.ts";
 import { tooInjured } from "../damage.ts";
 import type { Tractor } from "../physics/trailer.ts";
-import { stepRigs } from "./trafficRig.ts";
+import { stepRigs, trailerHurt } from "./trafficRig.ts";
 import { FIX } from "../core/fixes.ts";
 import type { AiCar, TrafficCar, TrafficEnt, TrafficVehicle } from "./types.ts";
 import {
@@ -376,7 +376,7 @@ function assignPhys(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number) {
     || Math.sign(off - median) === Math.sign(other - median);
   for (const slot of ctx.list) {
     if (slot.parked) continue;
-    slot.phys = slot.wreck || rolling(slot.car)
+    slot.phys = slot.wreck || rolling(slot.car) || (FIX.hwlorries && trailerHurt(slot))
       || slot.car.dmg && slot.car.dmg.some((part) => part > 0.02)
       || reals.some((ent) => (
         Math.abs(ent.s - slot.s) < PHYS_NEAR && Math.abs(ent.off - slot.off) < 14

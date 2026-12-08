@@ -40,7 +40,7 @@ const TRAILER_MIX: [string, number][] = [
 export function rigShare(ctx: TrafficCtx): number {
   const cfg = ctx.level?._cfg;
   if (!cfg) return 0;
-  if (cfg.theme === 'canyon' || cfg.lanes <= 1) return SHARE_LANE;
+  if (cfg.theme === 'canyon' || cfg.oncoming === 'lane' || cfg.lanes <= 1) return SHARE_LANE;
   return cfg.walls ? SHARE_WALLED : SHARE_OPEN;
 }
 
@@ -100,6 +100,19 @@ export function makeRig(ctx: TrafficCtx, slot: TrafficCar): boolean {
   const trailer = attachTrailer(tractor);
   if (trailer) (trailer as unknown as TrafficVehicle).traffic = true;
   return true;
+}
+
+/**
+ * Whether a rig's trailer needs the real physics whatever is near: it has come off its pin,
+ * is rolling or has taken damage (carried, it would be put back on its pin and mended).
+ * @param slot the slot
+ * @returns true when it does
+ */
+export function trailerHurt(slot: TrafficCar): boolean {
+  const trailer = slot.rig ? (slot.car as unknown as Tractor).trailer : null;
+  const dmg = (trailer as { dmg?: number[] } | null | undefined)?.dmg;
+  return !!trailer && (!!trailer.pinFree || !!trailer.roll
+    || !!dmg?.some((part) => part > 0.02));
 }
 
 /**
