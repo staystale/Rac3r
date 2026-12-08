@@ -16,6 +16,14 @@ const FOLLOW_TC_S = 0.15, IDLE_FREE_S = 3;
 // below this level a bed is silent
 const QUIET = 0.01;
 
+// a small generator for where a bed's loop starts (never Math.random: that is the sim's stream, and a
+// sound must not move what is drawn)
+let bedSeed = 48271;
+const bedRandom = (): number => {
+  bedSeed = (bedSeed * 1103515245 + 12345) & 0x7fffffff;
+  return bedSeed / 0x7fffffff;
+};
+
 /** One bed's looping voice. */
 interface BedVoice { source: AudioBufferSourceNode; gain: GainNode; lastLoudAt: number }
 /** The beds of one context. */
@@ -49,7 +57,7 @@ export function createWaterBeds(ctx: BaseAudioContext, out: AudioNode,
         gain.gain.value = 0;
         source.connect(gain);
         gain.connect(out);
-        source.start(0, Math.random() * buffer.duration);
+        source.start(0, bedRandom() * buffer.duration);
         voice = { source, gain, lastLoudAt: now };
         voices.set(kind, voice);
       }
