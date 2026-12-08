@@ -11,6 +11,7 @@
 // without it. Both stages' times are kept for the next load's pacing.
 import { takeBootScreen } from '../menu/loadscreen.ts';
 import { CREEP_SHARE, flashThenHide } from './loading.ts';
+import { shared } from './state.ts';
 
 // where the stages' times are kept between loads (index.html reads it before the code runs)
 const STORE_KEY = 'rac3r.bootbar';
@@ -20,6 +21,29 @@ const READY_MAX_MS = 8000;
 // the code's share of the bar, and ms the menu's wait is thought to take, when the page set none
 const CODE_SHARE_FALLBACK = 0.8;
 const READY_FALLBACK_MS = 600;
+
+// frames of the race behind the menu run under the loading bar before the tap gate holds it
+// (measured: the first frame after the tap was a 2.3-2.8 s task at CPU x4 without them), and the
+// ms the bar waits for them at the most
+const WARM_FRAMES = 40, WARM_MAX_MS = 6000;
+
+/**
+ * Resolves once the warm-up frames have run (or WARM_MAX_MS, or the cap).
+ * @param cap the ready cap
+ * @returns the promise
+ */
+function warmed(cap: Promise<unknown>): Promise<unknown> {
+  if (!shared.tapGate) return Promise.resolve();
+  const done = new Promise<void>((resolve) => {
+    const began = performance.now();
+    const check = () => {
+      if (shared.tapWarmFrames <= 0 || performance.now() - began > WARM_MAX_MS) resolve();
+      else setTimeout(check, 50);
+    };
+    check();
+  });
+  return Promise.race([done, cap.then(() => undefined)]);
+}
 
 /**
  * Resolves after the next frame has been drawn (a task after it).
@@ -67,8 +91,25 @@ export function endBootBar(hasMenu: boolean): void {
   const readyGuessMs = Number(root.dataset.readyMs) || READY_FALLBACK_MS;
   screen.progress(codeShare + (1 - codeShare) * CREEP_SHARE, readyGuessMs);
   const cap = new Promise((resolve) => setTimeout(resolve, READY_MAX_MS));
-  Promise.race([hasMenu ? menuReady() : Promise.resolve(), cap]).then(() => {
-    if (hasMenu) keepTimes(codeMs, performance.now() - codeMs);
-    flashThenHide(screen, 0, () => true, () => undefined);
-  });
+  // (the owner's design 12-07: the first load done, the screen asks for ONE tap before the menu and
+  // its race start - the sound's first gesture, with nothing else running: a tap that lags was
+  // the first button of the menu doing the audio's start-up on top of the race)
+  if (hasMenu && shared.settings.tapGate !== '0') {
+    shared.tapGate = true;
+    shared.tapWarmFrames = WARM_FRAMES;
+  }
+  Promise.race([hasMenu ? menuReady() : Promise.resolve(), cap]).then(() => warmed(cap))
+    .then(() => {
+      if (hasMenu) keepTimes(codeMs, performance.now() - codeMs);
+      // (the screen fades as ever; with the gate the menu's START pane is under it: one button,
+      // the menu's own - TAP TO START)
+      if (shared.tapGate) {
+        shared.menu!.start(() => {
+          shared.tapGate = false;
+          shared.last = performance.now();
+          shared.menu!.show();
+        });
+      }
+      flashThenHide(screen, 0, () => true, () => undefined);
+    });
 }

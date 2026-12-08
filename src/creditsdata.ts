@@ -52,6 +52,14 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'Produced using Copernicus data and information funded by the European Union'
           + ' - EU-DEM layers, via Open Topo Data', licence: 'Copernicus data policy',
         link: 'https://land.copernicus.eu/en/data-policy' },
+      { what: 'Safari (the Kenya Safari Rally stage): the road',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'Safari (the Kenya Safari Rally stage): the heights of the road',
+        who: 'Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological'
+          + ' Survey, via Open Topo Data', licence: 'public domain',
+        link: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-'
+          + 'shuttle-radar-topography-mission-srtm-1' },
       { what: 'Spikes Peak (the hill climb): the road',
         who: `© OpenStreetMap contributors`, licence: 'ODbL',
         link: 'https://www.openstreetmap.org/copyright' },
@@ -131,6 +139,16 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'rubberduck (OpenGameArt)', licence: 'CC0 1.0',
         link: 'https://opengameart.org/content/100-cc0-sfx-2',
         licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Road sounds, surface variations: "Driving On Gravel" (adamdavidsmith), "Tires on'
+        + ' Gravel Road 2" (OBXJohn), "JizdaAbrzdeniPolniCesta" (Dr. Macak), "auto truck int'
+        + ' driving on dirt road" (kyles), "cars drive slow wet snow" (Bidone); steady cuts',
+        who: 'Freesound users adamdavidsmith, OBXJohn, Dr. Macak, kyles and Bidone',
+        licence: 'CC0 1.0', link: 'https://freesound.org/people/adamdavidsmith/sounds/877159/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Road sounds, snow variation: "car over frozen snow ice 005" (cut to a steady loop)',
+        who: 'klankbeeld (Freesound)', licence: 'CC BY 4.0',
+        link: 'https://freesound.org/people/klankbeeld/sounds/262704/',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
       { what: 'Rain: "Light rain on pavement" (Mixkit 1251) and "Heavy rain over metal roof"'
         + ' (Mixkit 1265)',
         who: 'Mixkit', licence: 'Mixkit Sound Effects Free License (no credit needed)',

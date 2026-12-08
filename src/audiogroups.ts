@@ -194,7 +194,7 @@ export function registerSoundApi(api: SoundApi): void { soundApi = api; }
  */
 export function getSoundApi(): SoundApi | null { return soundApi; }
 
-// THE MASTER LIMITER (?limiter=1, final sound pass): a DynamicsCompressor between the master gain
+// THE MASTER LIMITER (final sound pass; passed 12-07): a DynamicsCompressor between the master gain
 // and the speakers, so the worst moments (a heavy crash on a full-throttle engine in heavy rain)
 // cannot clip. Chrome's compressor adds an automatic make-up gain (its output at 0 dBFS in is
 // brought back toward 0 dBFS), which would lift everything: TRIM_DB takes it off again, so the
@@ -202,15 +202,6 @@ export function getSoundApi(): SoundApi | null { return soundApi; }
 /** The limiter's numbers: dB, dB, ratio, s, s; and the trim after it, dB. */
 export const LIMITER = { thresholdDb: -6, kneeDb: 6, ratio: 12, attackS: 0.003, releaseS: 0.12,
   trimDb: -2.1 };
-
-/**
- * Whether the page asked for the limiter (?limiter=1).
- * @returns true to build it
- */
-export function isLimiterWanted(): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get('limiter') === '1';
-}
 
 /** The nodes of the mix: master gain, race bus, the groups and the duck gains. */
 export interface MixPath {
@@ -225,11 +216,11 @@ export interface MixPath {
  * @param sets the groups' settings
  * @param masterLevel the master gain, 0..1
  * @param raceLevel the race bus gain, 0..1 (the menu race plays quieter)
- * @param wantLimiter true to put the limiter in
+ * @param wantLimiter true to put the limiter in (the game's mix has it; the tools compare without)
  * @returns the nodes
  */
 export function buildMixPath(ctx: BaseAudioContext, sets: GroupSettings, masterLevel: number,
-  raceLevel: number, wantLimiter: boolean): MixPath {
+  raceLevel: number, wantLimiter = true): MixPath {
   const master = ctx.createGain();
   master.gain.setValueAtTime(masterLevel, ctx.currentTime);
   let out: AudioNode = ctx.destination;

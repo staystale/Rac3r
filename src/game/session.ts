@@ -18,6 +18,7 @@ import { atGradeCrossing } from "../world/gradecross.ts";
 import { drivenFrom, noteDriven, restartDriven } from "./drivenspot.ts";
 import { clearWear } from "../world/wear.ts";
 import { startWeather } from "../world/weather.ts";
+import { climateOf, setLevelClimate } from "../world/clock.ts";
 import { resetTrackside } from "../world/barriers.ts";
 import { resetPuddles } from "../world/puddles.ts";
 import { resetCoverField } from "../world/coverfield.ts";
@@ -504,6 +505,8 @@ function restartNow() {
   // the event's weather from its start (before the cars' tyres take the track temperature and the
   // AI plans its speeds for the wetness)
   // a snowy level's theme biases its weather (weather only: world/weather.ts)
+  // the level's climate first (?localseason: the local season, the sun's day length, the trees)
+  setLevelClimate(climateOf(LEVEL));
   startWeather(shared.weatherPlan && LEVEL.snowy ? { ...shared.weatherPlan, snowy: true }
     : shared.weatherPlan || null);
   resetTrackside();   // every lamp stands again, lit; every armco rail straight

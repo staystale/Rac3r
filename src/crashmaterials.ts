@@ -17,7 +17,7 @@
 
 /** The materials a layer can have. */
 export type MaterialId = 'concrete' | 'rail' | 'pole' | 'car' | 'wood' | 'fence' | 'smash' | 'hut'
-  | 'plastic' | 'glass' | 'roll';
+  | 'plastic' | 'glass' | 'roll' | 'rockheavy' | 'rocklight' | 'bush';
 
 /** What a thing is for the object's layer: a material, or none. */
 export type MaterialOf = MaterialId | 'none';
@@ -34,9 +34,9 @@ export type MaterialOf = MaterialId | 'none';
 //   plastic   hollow plastic (a cone, a bin, a crash cushion)
 export const CRASH_MATERIAL: Record<string, MaterialOf> = {
   wall: 'concrete', pitwall: 'concrete', building: 'concrete', grandstand: 'concrete',
-  block: 'concrete', tower: 'concrete', sculpture: 'concrete', rock: 'concrete',
+  block: 'concrete', tower: 'concrete', sculpture: 'concrete', rock: 'rockheavy',
   jersey: 'concrete', hangar: 'concrete', garagerow: 'concrete', bridge: 'concrete',
-  tunnel: 'concrete', stone: 'concrete', stonemid: 'concrete', stonebig: 'concrete',
+  tunnel: 'concrete', stone: 'rocklight', stonemid: 'rocklight', stonebig: 'rockheavy',
   armco: 'rail', fence: 'rail', catchfence: 'rail', barrel: 'rail',
   lamp: 'pole', streetlight: 'pole', floodlight: 'pole', pylon: 'pole', gantry: 'pole',
   chevron: 'pole',
@@ -71,7 +71,13 @@ export const CRASH_LOOSE_KINDS = new Set(['pallet', 'crate', 'board', 'splinters
 export const CRASH_SMASH_AT: Record<string, number> = { marshal: 3.5 };
 
 /** One material's layer: its recordings (random pick), the sizes it spans and its gain. */
-export interface LayerSpec { keys: string[]; gain: [number, number] }
+export interface LayerSpec {
+  keys: string[]; gain: [number, number];
+  // recordings played WITH the pick every hit (a tree: its wood knock and its leaves)
+  plus?: string[];
+  // a recording that comes now and then on a big hit: its key, the chance, the size (m/s) from
+  rare?: { key: string; chance: number; from: number };
+}
 
 // sizes (m/s) the layers span: below FROM silent (the damage floor), the full gain from TO
 export const LAYER_FROM = 1.5, LAYER_TO = 14;
@@ -91,19 +97,29 @@ export const MATERIAL_LAYER: Record<MaterialId, LayerSpec> = {
   rail: { keys: ['rail-a'], gain: LAYER_GAIN },
   // F2: impact-car-2 ("car crash", mokasza)
   car: { keys: ['car-2'], gain: LAYER_GAIN },
-  // G2: impact-wood-2 ("Cracking wood", JappeHallunken)
-  wood: { keys: ['wood-2'], gain: LAYER_GAIN },
+  // G2: impact-wood-2 ("Cracking wood", JappeHallunken), and the tree's leaves with it (the owner's
+  // impact-treeleaves-4, 12-07)
+  wood: { keys: ['wood-2'], gain: LAYER_GAIN, plus: ['leaves'] },
   // H: a lamp post, one of the two at random each hit
   pole: { keys: ['pole-2', 'pole-4'], gain: LAYER_GAIN },
   // L: a wooden fence's knock, one of the two at random
-  fence: { keys: ['wood-2', 'wood-4'], gain: LAYER_GAIN },
+  // (and the plywood crack and splinter, impact-wood-new-3: the owner's pick for fences and small
+  // wooden things, 12-07)
+  fence: { keys: ['wood-2', 'wood-4', 'plywood'], gain: LAYER_GAIN },
   // K: a smashing pallet, crate or board: woodsmash-3 the body, woodsmash-1 raised to match
   // (LAYER_TRIM), at random
-  smash: { keys: ['smash-3', 'smash-1'], gain: LAYER_GAIN },
+  smash: { keys: ['smash-3', 'smash-1', 'plywood'], gain: LAYER_GAIN },
   // M: the marshal hut smashed, and a wooden fence broken: woodsmash-3
   hut: { keys: ['smash-3'], gain: LAYER_GAIN },
   // not picked yet
   plastic: { keys: [], gain: LAYER_GAIN },
+  // the owner's rocks (12-07): the heavy rock is impact-rock-heavy-1 and -3 together, the light
+  // (loose) one -1 alone; a bush is one of impact-bush-1, -2, -4 at random, and now and then the
+  // plywood crack on a big slow-down
+  rockheavy: { keys: ['rock-heavy'], gain: LAYER_GAIN },
+  rocklight: { keys: ['rock-light'], gain: LAYER_GAIN },
+  bush: { keys: ['bush-1', 'bush-2', 'bush-4'], gain: LAYER_GAIN,
+    rare: { key: 'plywood', chance: 0.25, from: 9 } },
   // I: glass-2 ("Glass Shattering on Impact", masterchief121), a window breaking in a big crash
   glass: { keys: ['glass-2'], gain: LAYER_GAIN },
   // J: rollcrunch-1, only when the roof or a side meets the ground
@@ -113,7 +129,10 @@ export const MATERIAL_LAYER: Record<MaterialId, LayerSpec> = {
 // a recording's own trim on top of its material's gain: smash-1 is 2.1 dB quieter than smash-3
 // (RMS 20.6 against 18.5 dB), so it is raised by that much (owner 12-06: "woodsmash-1 raised to
 // match" the body)
-export const LAYER_TRIM: Record<string, number> = { 'smash-1': 10 ** (2.1 / 20) };
+export const LAYER_TRIM: Record<string, number> = { 'smash-1': 10 ** (2.1 / 20),
+  // the owner's impacts of 12-07 are 5-9 dB under the other layers' level: raised to sit with them
+  'rock-heavy': 1.6, 'rock-light': 1.8, 'bush-1': 1.9, 'bush-2': 1.9, 'bush-4': 1.9, leaves: 1.8,
+  plywood: 1.5 };
 
 /**
  * The material of what a hit struck.
