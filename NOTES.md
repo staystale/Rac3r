@@ -7,6 +7,8 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Owner rules
 
+- MAPPED OBJECTS OUTSIDE THE FLOOR ARE NOT PLACED (owner 12-08, Pembreezy RX tyre wall: "C looks good"): cones.ts resetCones drops any loose object standing outside the world's floor; the loose objects' floor is the world's, nothing widens it.
+
 - TERRAIN SHADING (owner 12-08: "it should look like this image, with shade and highlights for the different textures and terrain, even if it's on the road or off the road"): the stepped height-and-slope shading on tarmac and terrain IS the wanted textured look. Do not flatten it, remove its height term or call it a fault.
 
 - TRACKS AND STADIUMS (11-10): "save tracks and stadiums for the worker to build and you to approve -
