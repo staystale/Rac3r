@@ -13,7 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'hwyshade',
     id: 'rollstart2',
     added: '2026-12-08',
     name: 'Rolling starts: already rolling when you arrive, trailers stay on, 3-2-1 at once',
@@ -29,7 +28,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'last oval bend is known - not new.)',
   },
   {
-    id: 'seasongrass',
+    id: 'hwyshade',
     added: '2026-12-08',
     name: 'No stepped shade bands on tarmac (?hwyshade, ?circuitshade)',
     where: 'Test link + &hwyshade=1 (a highway) or &circuitshade=1 (Test Track, Thruston, '
