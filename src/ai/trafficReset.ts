@@ -56,6 +56,7 @@ export function resetTraffic(ctx: TrafficCtx, nextLevel: HighwayLevel | null, de
   ctx.list = [];
   ctx.placed = 0;
   ctx.recycled = 0;
+  ctx.gone = 0;
   ctx.visHits = 0;
   const level = ctx.level;
   if (!level || !level.endless || !level._hw || !(density > 0)) {

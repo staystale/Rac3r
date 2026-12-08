@@ -93,6 +93,12 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?trafficgone (owner 12-08): a stopped or badly damaged traffic car is deleted out of view, not
+  // put back after 6 s in view (ai/trafficStep.ts goneStuck)
+  trafficgone: atLoad('trafficgone'),
+  // ?hwlorries (owner 12-08): articulated lorries with real trailers in the highway traffic
+  // (ai/trafficRig.ts)
+  hwlorries: atLoad('hwlorries'),
   // ?f1spread (owner 12-08: "F1 table looked okay"): the F1 team cars' pace follows their
   // levels, about a second first to last (src/newcars16.ts F1_SPREAD_LEVELS)
   f1spread: atLoad('f1spread'),
