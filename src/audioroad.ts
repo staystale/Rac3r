@@ -11,6 +11,7 @@
 //  - RAIN: two loops (light, heavy) crossfaded by WEATHER.rain into the WORLD group.
 //  - BUMPS: a thump per hit (front / rear) where a wheel's vertical speed spikes; on a striped
 //    kerb one per stripe passed, alternating front and rear.
+import { audioRandom } from './audiorandom.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
@@ -164,17 +165,8 @@ let bankLoaded: RoadBank | null = null;
 // the rain's two loops, loaded FIRST and on their own (about 0.9 MB of the road bank's 4 MB):
 // the rain plays as soon as they are in, not when every road file is (owner 12-06: it came in late)
 let rainBank: { light: AudioBuffer; heavy: AudioBuffer } | null = null;
-// a small generator (Math.random is the sim's stream)
-let seed = 20240607;
-
-/**
- * A random number 0..1 (a small generator, not the sim's Math.random).
- * @returns 0..1
- */
-function randomUnit(): number {
-  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-  return seed / 0x7fffffff;
-}
+// (random numbers: audiorandom.ts, not the sim's Math.random)
+const randomUnit = audioRandom;
 
 /** The road files by the manifest's roadfx. */
 interface RoadFiles {

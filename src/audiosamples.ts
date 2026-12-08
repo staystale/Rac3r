@@ -7,6 +7,7 @@
 // points and the loads. Per car: a small fixed detune and one low-shelf by displacement. It
 // works on any BaseAudioContext, so the listening demos (tools/soundemo.mjs) render through
 // this same code offline.
+import { audioRandom } from './audiorandom.ts';
 
 /** What assets/sound/manifest.json says (tools/soundbake.mjs writes it). */
 export interface SoundManifest {
@@ -249,7 +250,7 @@ export interface SampleVoice {
 /** A voice's insides. */
 interface Core {
   ctx: BaseAudioContext; mix: GainNode; shelf: BiquadFilterNode; bank: SampleBank; tone: CarTone;
-  slots: Record<Load, Map<number, Slot>>; whistle: Slot | null; alive: number; pick: number;
+  slots: Record<Load, Map<number, Slot>>; whistle: Slot | null; alive: number;
   whooshes: number;
 }
 // the gear thunk's gain: 1.6 is +6 dB over the old 0.8 (sound polish pass: it measured -14.7 dB
@@ -390,14 +391,12 @@ export function createSampleVoice(ctx: BaseAudioContext, out: AudioNode, bank: S
   mix.connect(shelf);
   shelf.connect(out);
   const core: Core = { ctx, mix, shelf, bank, tone, slots: { on: new Map(), off: new Map() },
-    whistle: null, alive: 0, pick: 7, whooshes: 0 };
+    whistle: null, alive: 0, whooshes: 0 };
   return {
     update: (input, now) => updateLoops(core, input, now),
     oneShot: (kind, now) => {
-      // (a small generator, not Math.random: that is the sim's stream)
-      core.pick = (core.pick * 1103515245 + 12345) & 0x7fffffff;
       const list = bank[kind];
-      spawn(core, list[(core.pick >> 8) % list.length], now, false)
+      spawn(core, list[Math.floor(audioRandom() * list.length)], now, false)
         .gain.gain.value = kind === 'gear' ? GEAR_GAIN : 0.7;
     },
     stop: () => stopVoice(core),

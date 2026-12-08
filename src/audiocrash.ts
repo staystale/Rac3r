@@ -8,6 +8,7 @@
 // over 150 ms, its level and pitch by the sliding speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
+import { audioRandom } from './audiorandom.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
@@ -107,12 +108,8 @@ export async function loadLayerKeys(ctx: BaseAudioContext, keys: string[]): Prom
     .map(async (key) => { LAYER_BANK[key] = await grabSound(ctx, SOUND_BASE, files[key]); }));
 }
 
-// a small generator for the layers' random picks (not the sim's Math.random)
-let layerSeed = 16807;
-const layerRandom = (): number => {
-  layerSeed = (layerSeed * 1103515245 + 12345) & 0x7fffffff;
-  return layerSeed / 0x7fffffff;
-};
+// (the layers' random picks and the bits': audiorandom.ts, never the sim's Math.random)
+const layerRandom = audioRandom;
 
 /**
  * Which recording a material's layer plays at a size, and how loud: a random one of the material's
@@ -449,12 +446,7 @@ export function updateScrapes(ctx: BaseAudioContext, own: AudioNode, world: Audi
   }
 }
 
-// a small generator for the bits (not the sim's Math.random)
-let bitsSeed = 48271;
-const bitsRandom = (): number => {
-  bitsSeed = (bitsSeed * 1103515245 + 12345) & 0x7fffffff;
-  return bitsSeed / 0x7fffffff;
-};
+const bitsRandom = audioRandom;
 const between = (range: [number, number]): number =>
   range[0] + (range[1] - range[0]) * bitsRandom();
 

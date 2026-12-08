@@ -12,6 +12,7 @@
 // 'money' / 'buy' / the story trophy where the results screen, the shop and the trophies get code.
 // The MENU family (tap, back, toggle, confirm, reset) plays from menu/widgets.ts addButton by the
 // button's label (menuSoundOf), as the press flashes; sliders have no sound.
+import { audioRandom } from './audiorandom.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
 import { createWaterBeds } from './audiowaterbed.ts';
@@ -205,16 +206,8 @@ export function startFuelSfx(): () => void {
   return player ? player.startFuel() : () => {};
 }
 
-// the sounds' random choices come from this generator, never Math.random (the sim's stream)
-let seed = 12345;
-/**
- * A random 0..1 for the sound's own choices.
- * @returns the number
- */
-export function sfxRandom(): number {
-  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-  return seed / 0x7fffffff;
-}
+/** A random 0..1 for the sound's own choices (audiorandom.ts, never the sim's Math.random). */
+export const sfxRandom = audioRandom;
 
 // ms a sound waits for a sleeping context to run (it plays if it wakes within this)
 const ASLEEP_PLAY_MS = 400;
