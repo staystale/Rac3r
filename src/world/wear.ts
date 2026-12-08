@@ -489,6 +489,11 @@ function wheelSurfaceAt(x: number, y: number): Surface {
 }
 
 export function groundAt(x: number, y: number): Ground {
+  // (a place that is not a number - a puff or part gone wrong - is the verge, never a throw: the
+  // run-off's band below would be NaN and its surface missing)
+  if (!Number.isFinite(x + y)) {
+    return { h: 0, surface: dampSurface(SURFACES.grass, WEATHER.wetness) };
+  }
   // e = metres past the floor edge (negative inside); on the square it is max(|x|, |y|) - FLOOR, as
   // before (S-B: any rectangle)
   const overX = Math.max(x - FX1, FX0 - x), overY = Math.max(y - FY1, FY0 - y),

@@ -14,6 +14,7 @@
 // the pale floor, the front end is unmistakable (lights + screen rake + steered wheels), and the
 // thing the player must read at a glance — which way the front wheels point — is drawn at full
 // contrast.
+import { guardStages } from './render/framesafe.ts';
 import type { Settings } from "./core/settings.ts";
 import { COL } from "./world/colours.ts";
 import { createCarSprite } from "./render/carsprite.ts";
@@ -50,8 +51,7 @@ import { effectTrailers, sprayTanker } from './render/tankdraw.ts';
 // screen everywhere (a flat PPM of 16 put a 4 m car at 64 px on a 1280 px desktop, too small
 // to see any drawn detail):
 //   390 px phone -> 23 px/m (car 92 px)     1280x720 desktop -> 26 px/m (car 104 px)
-// Sizing off min(W,H) is the CLAUDE.md §3 rule for anything that must survive both
-// orientations.
+// Sizing off min(W,H) is the CLAUDE.md §3 rule for anything that must survive both orientations.
 export const PPM_MIN = 18, PPM_MAX = 26, PPM_DIV = 17;
 export const ZOOM_MIN = 0.30;   // how far out the camera pulls at high speed
 const SHADE_MARGIN_M = 16;   // m of hill shading kept beyond the widest view (glshade.ts)
@@ -358,10 +358,10 @@ function drawFrame(ctx: RenderCtx, game: RenderGame, wallDt: number, wallT: numb
   ctx.state.screenBegun = false;
   beginGpuGround(ctx, lock, game.car);
   updateLampLight();   // this frame's brightness of each lamp (flicker)
-  drawWorldLayers(ctx, game, lock, wallT);
-  drawEffects(ctx, game, wallDt);
-  drawSharpCarLayers(ctx, game, lock);
-  blitWorld(ctx, lock, game);
+  // (each stage on its own: one throw cannot hide the car or leave the camera moved)
+  guardStages(ctx, [() => drawWorldLayers(ctx, game, lock, wallT),
+    () => drawEffects(ctx, game, wallDt), () => drawSharpCarLayers(ctx, game, lock),
+    () => blitWorld(ctx, lock, game)]);
   if (ctx.state.gpuOn) ctx.gpu.end();
 }
 
