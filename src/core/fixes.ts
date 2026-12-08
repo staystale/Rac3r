@@ -113,6 +113,9 @@ export const FIX = {
   // ?safari (TODO 3c item 2): Safari, the Kenya red-earth stage (world/levels/safari.ts,
   // docs/specs/wrc-safari.md)
   safari: atLoad('safari'),
+  // ?acropolis (TODO 3c item 2): Acropolis, the Greek mountain-gravel stage
+  // (world/levels/acropolis.ts, docs/specs/wrc-acropolis.md)
+  acropolis: atLoad('acropolis'),
   // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
   // (world/levels/sst-venues.ts, docs/specs/sst.md)
   sst: atLoad('sst'),
