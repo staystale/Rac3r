@@ -1,0 +1,4 @@
+seed 1 [] 60 s, 19 AI: puffs made 32327, ended 31271, cut 85, CUT POPS (alpha > 0.05) 76 (near you 0), END POPS 0 (near you 0) 
+  game counters: removed (all/seen) ended 31298/22, notNumber 0/0, offscreenRoom 85/78, faintestCut 0/0, retireCut 0/0; puff pass not reached (over-cars pool 0) 0 of 3247 frames; stage throws 0 ; off-screen skips 916862; peak pool 1569; seen going by kind {"water":24,"smoke":76} offscreenRoom smoke alpha 0.05 age 1.135 life 1.240 span 0.000 out false
+seed 2 [] 60 s, 19 AI: puffs made 14138, ended 13288, cut 95, CUT POPS (alpha > 0.05) 82 (near you 0), END POPS 0 (near you 0) 
+  game counters: removed (all/seen) ended 13316/7, notNumber 99/99, offscreenRoom 0/0, faintestCut 0/0, retireCut 0/0; puff pass not reached (over-cars pool 0) 0 of 3283 frames; stage throws 0 ; off-screen skips 466462; peak pool 995; seen going by kind {"water":7,"smoke":99} ended water alpha 0.07 age 0.463 life 0.462 span 0.462 out false

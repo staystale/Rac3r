@@ -1,0 +1,8 @@
+lock /c/Users/Admin/Desktop/G/.browser-busy-2
+== fmload
+844x390 [] page errors: none
+390x844 [] page errors: none
+844x390 [&clockfix=1] page errors: none
+390x844 [&clockfix=1] page errors: none
+== strip
+done

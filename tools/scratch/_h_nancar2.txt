@@ -1,0 +1,3 @@
+seed 2: notNumber {"all":0,"seen":0} cars [] birth null WHY undefined
+seed 2: notNumber {"all":0,"seen":0} cars [] birth null WHY undefined
+seed 2: notNumber {"all":179,"seen":179} cars [] birth null WHY undefined

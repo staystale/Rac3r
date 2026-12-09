@@ -1,0 +1,8 @@
+== HEAD (round 1)
+844x390 seed 1 [] 30 s: tyre smoke puffs made 271, frames 1675, dt mean 17.87 (game draw ms 2.460) p95 18.5 max 36.5 ms | puff pass frames 0, pass NOT reached 0 (over-cars pool 0; pool>0: 0), stage th
+== FIXED+counters (round 1)
+844x390 seed 1 [] 30 s: tyre smoke puffs made 287, frames 1668, dt mean 17.96 (game draw ms 3.374) p95 18.5 max 77.4 ms | puff pass frames 1765, pass NOT reached 0 (over-cars pool 0; pool>0: 0), stage
+== HEAD (round 2)
+844x390 seed 1 [] 30 s: tyre smoke puffs made 115, frames 1664, dt mean 18.00 (game draw ms 3.379) p95 18.6 max 115.4 ms | puff pass frames 0, pass NOT reached 0 (over-cars pool 0; pool>0: 0), stage t
+== FIXED+counters (round 2)
+844x390 seed 1 [] 30 s: tyre smoke puffs made 180, frames 1632, dt mean 18.35 (game draw ms 3.915) p95 18.7 max 100.4 ms | puff pass frames 1703, pass NOT reached 0 (over-cars pool 0; pool>0: 0), stag
