@@ -34,13 +34,17 @@ try {
       const cosH = Math.cos(body.heading), sinH = Math.sin(body.heading), hl = body.spec.len / 2, hw = body.spec.wid / 2;
       return [[hl, hw], [hl, -hw], [-hl, hw], [-hl, -hw]].map(([a, b]) => [body.x + cosH * a - sinH * b, body.y + sinH * a + cosH * b]);
     };
+    const mod = await import('/src/render/longcam.ts');
     let last = performance.now();
     const tick = (now) => {
       const car = game.car, trailer = car.trailer, rig = [...corners(car), ...(trailer ? corners(trailer) : [])];
       const [x0, y0, x1, y1] = game.renderer.viewBounds, ppm = game.renderer.PPM;
       const out = (margin) => rig.some(([x, y]) => x < x0 + margin * (x1 - x0) || x > x1 - margin * (x1 - x0)
         || y < y0 + margin * (y1 - y0) || y > y1 - margin * (y1 - y0));
-      window.__rows.push({ phase: window.__phase, off0: out(0), off4: out(0.04), ppm, ms: now - last,
+      const xs = rig.map((p) => p[0]), ys = rig.map((p) => p[1]);
+      const goal = mod.leadForRig({ x: 0, y: 0 }, car, mod.longRig(car), { W: innerWidth, H: innerHeight, ppm }, false);
+      const lead = [(x0 + x1) / 2 - car.x, (y0 + y1) / 2 - car.y];
+      window.__rows.push({ goal, lead, rv: window.__game.renderer.camState ? 0 : 0, phase: window.__phase, sx: (Math.max(...xs) - Math.min(...xs)) * ppm, sy: (Math.max(...ys) - Math.min(...ys)) * ppm, off0: out(0), off4: out(0.04), ppm, ms: now - last,
         v: Math.hypot(car.vx, car.vy) });
       last = now;
       requestAnimationFrame(tick);
@@ -60,6 +64,17 @@ try {
   await phase('reverse', ['z'], 7);
   await phase('reverse-turn', ['z', 'd'], 5);
   await phase('brake2', ['s'], 3);
+  if (process.env.DEBUG_LEAD) {
+    console.log(JSON.stringify(await page.evaluate(async () => {
+      const game = window.__game, mod = await import('/src/render/longcam.ts');
+      const rig = mod.longRig(game.car), car = game.car, R = game.renderer;
+      const [x0, y0, x1, y1] = R.viewBounds, ppm = R.PPM;
+      const goal = mod.leadForRig({ x: 0, y: 0 }, car, rig, { W: innerWidth, H: innerHeight, ppm }, false);
+      return { rig: rig.map((p) => p.map((n) => +n.toFixed(1))), car: [car.x, car.y], view: [x0, y0, x1, y1].map((n) => +n.toFixed(1)),
+        ppm, inner: [innerWidth, innerHeight], goal, camLead: [(x0 + x1) / 2 - car.x, (y0 + y1) / 2 - car.y] };
+    })));
+    process.exit(0);
+  }
   await phase('fast', ['w'], 12);
   await phase('jackknife', ['a', 's'], 4);
   const rows = await page.evaluate(() => window.__rows);
@@ -70,8 +85,11 @@ try {
     const ms = list.map((r) => r.ms).sort((a, b) => a - b), ppm = list.map((r) => r.ppm);
     console.log(`${LEVEL} ${VIEW} ${LONG ? 'ON ' : 'off'} ${name.padEnd(13)} frames ${String(list.length).padStart(4)} `
       + `off-screen ${pct(list, 'off0')}% (4% margin ${pct(list, 'off4')}%) ppm ${Math.min(...ppm).toFixed(1)}-${Math.max(...ppm).toFixed(1)} `
+      + `rig px ${Math.max(...list.map((r) => r.sx)).toFixed(0)}x${Math.max(...list.map((r) => r.sy)).toFixed(0)} of ${SIZE.width}x${SIZE.height} `
       + `ms med ${ms[Math.floor(ms.length / 2)].toFixed(1)} p95 ${ms[Math.floor(ms.length * 0.95)].toFixed(1)}`);
   }
+  const bad = rows.filter((r) => r.off0 && r.phase === 'brake2');
+  if (bad.length) console.log('  brake2 off-screen sample: lead', bad[10].lead.map((n) => +n.toFixed(1)), 'goal(lead 0)', [bad[10].goal.x, bad[10].goal.y].map((n) => +n.toFixed(1)));
   console.log(errors.length ? 'ERRORS ' + errors.join('|') : 'no page errors');
 } finally {
   await browser.close();
