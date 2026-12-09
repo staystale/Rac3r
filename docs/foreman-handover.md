@@ -30,6 +30,8 @@ DONE 12-09: 16 superseded CI runs cancelled. Beetle option A PASSED by the owner
 deleted). Load check clean (plain + longcam, both sizes); round300 b3cc1ce5 pushed and SERVED.
 Worker H (Sonnet) on worker/h-smokepop: job 1 smoke pops (measure, report, fix), job 2 bow wave
 after my go (plan, picture to the owner before merge).
+Owner 12-09: Beetle A "not a beetle shape" -> redrawn on worker/g2-beetle2 (g2redo, committed, not
+pushed): 4 separate round wings, narrow round lids between them, oval dome, running boards. Sent.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
