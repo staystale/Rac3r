@@ -7,6 +7,7 @@ import { FIX } from '../core/fixes.ts';
 import type { CargoLoad } from '../physics/cargoloose.ts';
 import { makeCar } from '../vehicle.ts';
 import { drawnSpec } from './cars.ts';
+import { drawDeckPieces } from './deckpieces.ts';
 import { SPRITE_PPM } from './shared.ts';
 import type { CarSprite, RenderCarSpec } from './types.ts';
 
@@ -41,13 +42,16 @@ export function drawDeckCars(carsCtx: DeckCtx, trailer: object): void {
   const load = (trailer as { load?: CargoLoad }).load;
   if (!FIX.cargoloose || !load) return;
   const ctx = carsCtx.view.ctx;
+  // (a flatbed's pallets, pipes, logs and container, piece by piece)
+  drawDeckPieces(ctx, trailer);
   for (const deck of ['lower', 'upper']) {
     for (const piece of load.pieces) {
       if (!piece.aboard || !piece.carId || piece.deck !== deck) continue;
       const sprite = carsCtx.pixelCar(drawnSpec(specOf(piece.carId)));
       const left = -sprite.Lp / 2 - 2, top = -sprite.Wp / 2 - 2;
       ctx.save();
-      ctx.translate(piece.along * SPRITE_PPM, piece.across * SPRITE_PPM);
+      ctx.translate((piece.along + piece.slide) * SPRITE_PPM,
+        (piece.across + (piece.cross ?? 0) * (piece.side ?? 1)) * SPRITE_PPM);
       if (deck === 'upper') {
         ctx.globalAlpha = SHADOW_ALPHA;
         ctx.drawImage(carsCtx.silhouette(sprite.c), left + SHADOW_PX, top + SHADOW_PX);

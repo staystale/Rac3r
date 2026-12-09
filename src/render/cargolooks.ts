@@ -7,6 +7,8 @@ import { INK, STEEL, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { CARGO_CHOICES } from "../physics/cargo.ts";
 import { BARE_SUFFIX } from "../physics/cargoloose.ts";
+import { FIX } from "../core/fixes.ts";
+import { DYNAMIC_CARGO } from "./deckpieces.ts";
 
 /**
  * The trailer's rear: the twin rear lamps, the under-run bar, the number plate.
@@ -148,13 +150,14 @@ function tanker(spr: SpriteCtx, liquid: 'fuel' | 'milk'): void {
  * The timber trailer: a skeletal frame with two bolsters, a stack of logs lengthways (brown
  * rounds, pale cut ends), chained down.
  * @param spr the painting context
+ * @param withLogs the logs are painted in (not when they are pieces drawn one by one)
  */
-function timberTrailer(spr: SpriteCtx): void {
+function timberTrailer(spr: SpriteCtx, withLogs = true): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * (x < 1 || x > len - 2 ? 0.96 : 1));
   block(1, 3, len - 2, wid - 6, '#3a3d45');
   block(len - 3, 1, 3, wid - 2, '#9aa0a8');
-  for (let y = 3; y < wid - 4; y += 3) {
+  for (let y = 3; withLogs && y < wid - 4; y += 3) {
     block(along(0.05), y, along(0.82), 2, '#6a4a2c');
     block(along(0.05), y, along(0.82), 1, '#8a6a42');
     block(along(0.05), y, 1, 2, '#c9a46a');
@@ -218,6 +221,17 @@ function carTransporter(spr: SpriteCtx, loaded: boolean): void {
 }
 
 /**
+ * A flatbed's baked load.
+ * @param spr the painting context
+ * @param load the choice's load (pipes, pallets, else a container)
+ */
+function paintFlatbedLoad(spr: SpriteCtx, load: string): void {
+  if (load === 'pipes') loadPipes(spr);
+  else if (load === 'pallets') loadPallets(spr);
+  else loadContainer(spr);
+}
+
+/**
  * Paints a cargo trailer: its body, its load, its tail.
  * @param spr the painting context
  * @param cargoId the physics/cargo.ts choice
@@ -229,17 +243,17 @@ export function paintCargoTrailer(spr: SpriteCtx, cargoId: string | undefined): 
   const baseId = bare ? cargoId!.slice(0, -BARE_SUFFIX.length) : cargoId;
   const choice = CARGO_CHOICES.find((entry) => entry.id === baseId);
   if (!choice) return false;
+  // (?cargoloose: these loads are pieces drawn one by one over the bare deck: deckpieces.ts)
+  const pieces = !bare && !!FIX.cargoloose && DYNAMIC_CARGO.test(baseId || '');
   if (bare) {
     flatbedDeck(spr);
   } else if (choice.body === 'flatbed') {
     flatbedDeck(spr);
-    if (choice.load === 'pipes') loadPipes(spr);
-    else if (choice.load === 'pallets') loadPallets(spr);
-    else loadContainer(spr);
+    if (!pieces) paintFlatbedLoad(spr, choice.load);
   } else if (choice.body === 'box') {
     freightBox(spr);
   } else if (choice.body === 'haulage') {
-    timberTrailer(spr);
+    timberTrailer(spr, !pieces);
   } else if (choice.body === 'military') {
     militaryFlatbed(spr);
   } else if (choice.body === 'transporter') {
