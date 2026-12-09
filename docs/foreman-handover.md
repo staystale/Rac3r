@@ -24,6 +24,13 @@ Left per worker (nothing running):
 - I: trafficcheck sameLevel filter run (uncommitted in the hwlorries worktree), all-on vs base x3
   timing, aitrailers 349d6321 proofs (unproven).
 Memory: about 750 MB free at the restart; the browser queue stays one job at a time.
+12-09 owner: CI only on the foreman build (no run per worker push; settings change still to ask).
+Owner PASSED earlier (bookkeeping not merged): the new cars (12-08 17:14) and SST (21:56).
+DONE 12-09: 16 superseded CI runs cancelled. Beetle option A (true length, body 0.96 wide, blunter
+ends) drawn in g2redo, uncommitted, sent to the owner for OK.
+NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
+itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
+be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
 
 ## Where we are (12-08 night)
 
