@@ -225,7 +225,7 @@ function rollCorners(kind: string, side: number, open: boolean): number[] {
  */
 export function rollRipWheels(car: Parameters<typeof ripWheel>[0], kind: string, side: number,
   scale: number, rnd: () => number): void {
-  const open = car.spec?.kind === 'track' || car.spec?.kind === 'grass',
+  const open = car.spec?.kind === 'track',
     chance = ((open ? ROLL_RIP : ROLL_RIP_CLOSED)[kind] ?? 0) * scale,
     corners = rollCorners(kind, side, open);
   for (const corner of corners) {

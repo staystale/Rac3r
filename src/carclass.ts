@@ -136,8 +136,6 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'rx', type: 'Folkrace', band: '',
     cars: ['volvoh-240folk', 'sarb-900folk',
       'volvoh-740folk'] },
-  { family: 'stock', type: 'Stock car', band: '', cars: ['banger-f2'] },
-  { family: 'stock', type: 'Grass track', band: '', cars: ['grass-special'] },
   { family: 'oval', type: 'Naffcar', band: '',
     cars: ['naffcar', 'naffcar-chevvy',
       'naffcar-fjord', 'naffcar-toyoter'] },

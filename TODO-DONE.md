@@ -19,6 +19,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## CULLED 12-08/12-09, THE BriSKA F2 STOCKER, THE AUTOGRASS SPECIAL AND THEIR CLASSES (owner: "Cull stock car too"; "stock car is a race event, ignore it, that's fine. Get rid of the class too."; the Autograss Special: "Cull it")
+- [x] DONE (worker/g2-cull): banger-f2 and grass-special deleted with the Stock car class, the Grass track class and the STOCK / GRASS family, with every reference: the rows and their curves, carclass, carlevels, carpaint, carvalues, carstats, carbits, rollshape, wake, the side profiles, crest shading, the buggy painter (paintBuggy) and the banger painter (paintBanger), the open-buggy part drawing (underskin, debris, hanging, openwheel and the 'grass' and 'banger' kinds), the 'stock' tyre class in the tyre lists, the tools, the specs and the baseline. The stock-car oval and the grass-track LEVELS stay as venues; their AI fields come from the player's class like every level. The kei three (Capuchino, Beet, Copenn) are HELD: owner "leave it for now, remind me tomorrow".
+
 ## REJECTED 12-08, THE ELEVEN REDRAWN EARLY CARS (owner: "The redrawn cars are awful. Keep the original looks, but maybe make any fixes needed to those cars so they can be painted / damaged the same as the rest."; ?carredo1 and render/carredo.ts deleted)
 - [x] The eleven cars drawn by the generic shell (the Mini Cooper S, Chevelle SS 454, BMW E46, Volvo V70 R, Impreza WRX STI, Huracan, Fiesta RX, 306 Maxi, Silvia S13, the F2 stock car and the Fastrac) were redrawn behind ?carredo1 (worker G2) and the owner rejected the redraws. Switch, painters and the corrected side profiles are gone; the original looks are exactly as before (renderhash SAME). The paint and damage fixes the owner asked for are the next job.
 

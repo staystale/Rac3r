@@ -168,10 +168,6 @@ const CURVE_MIKRA: Curve = [[1200, 108], [2200, 146], [3200, 162], [4200, 165], 
   [6200, 138], [7000, 121]];
 const CURVE_KIT: Curve = [[1500, 149], [3000, 209], [4500, 249], [6000, 269], [7000, 272],
   [8000, 249], [8500, 229]];
-const CURVE_BANGER: Curve = [[900, 194], [2000, 255], [3000, 276], [4000, 278], [5000, 255],
-  [6000, 219]];
-const CURVE_GRASS: Curve = [[1500, 161], [3000, 218], [4500, 258], [6000, 278], [7000, 282],
-  [8000, 266], [8800, 242]];
 const CURVE_DRIFT: Curve = [[1200, 344], [2500, 579], [3500, 724], [4500, 751], [5500, 724],
   [6500, 652], [7800, 543]];
 const CURVE_F2: Curve = [[1500, 330], [3000, 429], [4500, 495], [6000, 547], [7000, 571],
@@ -184,7 +180,6 @@ export const CLASSES = [
   { id: 'road', name: 'ROAD' },
   { id: 'rally', name: 'RALLY' },
   { id: 'rx', name: 'RALLYCROSS' },
-  { id: 'stock', name: 'STOCK / GRASS' },
   { id: 'oval', name: 'OVAL' },
   { id: 'single', name: 'SINGLE-SEATER' },
   { id: 'drift', name: 'DRIFT' },
@@ -240,7 +235,7 @@ export const TYRE_BRANDS = [
   // (NOTES register: Firestone = FIRESTONED)
   { id: 'firestoned', name: 'FIRESTONED', col: '#d8b04a', blurb: 'farm' },
 ];
-const ALLC = ['road', 'rally', 'rx', 'stock', 'oval', 'single', 'drift', 'offroad', ...NEW_CLS_IDS];
+const ALLC = ['road', 'rally', 'rx', 'oval', 'single', 'drift', 'offroad', ...NEW_CLS_IDS];
 // grip x per surface, in TYRE_SURFS order: tarmac wet gravel dirt grass mud sand snow ice
 const makeTyre = (tyreId: string, brand: string, name: string, price: number, fits: string[],
   grips: number[], extra: Partial<Tyre> = {}): Tyre =>
@@ -250,19 +245,19 @@ export const TYRES = [
   makeTyre('pre-spun', 'spum', 'Pre-Spun', 0, ALLC,
     [1, 1, 1, 1, 1, 1, 1, 1, 1], { rims: [10, 30],
     note: 'the floor: what every car leaves the factory on' }),
-  makeTyre('all-season', 'spum', 'All-Season', 320, ['road', 'rally', 'rx', 'stock', 'drift'],
+  makeTyre('all-season', 'spum', 'All-Season', 320, ['road', 'rally', 'rx', 'drift'],
     [1.05, 1.1, 1.05, 1.05, 1.05, 1.04, 1.04, 1.12, 1.08],
     { rims: [10, 19],
     note: 'a little better at everything' }),
-  makeTyre('mud-plugger', 'spum', 'Mud-Plugger', 380, ['road', 'rally', 'rx', 'stock', 'drift',
+  makeTyre('mud-plugger', 'spum', 'Mud-Plugger', 380, ['road', 'rally', 'rx', 'drift',
     'offroad'], [0.92, 0.95, 1.1, 1.14, 1.22, 1.35, 1.12, 1.1, 0.95], { rims: [13, 17],
     ploughK: 0.7,
     heatHard: 1.6,
     opt: [50, 95], note: 'mud + grass; cooks on tarmac' }),
-  makeTyre('road-sport', 'kum', 'Road Sport', 520, ['road', 'stock', 'drift'],
+  makeTyre('road-sport', 'kum', 'Road Sport', 520, ['road', 'drift'],
     [1.1, 1.05, 0.98, 0.98, 0.97, 0.94, 0.96, 0.92, 0.92], { rims: [15, 20],
     note: 'fast road tyre' }),
-  makeTyre('semi-slick', 'kum', 'Semi-Slick', 780, ['road', 'rx', 'stock', 'oval', 'drift',
+  makeTyre('semi-slick', 'kum', 'Semi-Slick', 780, ['road', 'rx', 'oval', 'drift',
     'gt', 'touring'],
     [1.18, 0.9, 0.92, 0.92, 0.9, 0.85, 0.9, 0.8, 0.8], { rims: [13, 19],
     opt: [75, 120], peak: 100, cold: 0.8,
@@ -271,11 +266,11 @@ export const TYRES = [
     [1.03, 0.95, 0.98, 0.98, 0.95, 0.92, 0.95, 0.9, 0.9], { rims: [15, 18],
     slide: 1.1, opt: [80, 150], peak: 110,
     heatHard: 0.8, note: 'holds a slide, hard to overheat' }),
-  makeTyre('kum-wet', 'kum', 'Wet', 480, ['road', 'rally', 'rx', 'stock', 'drift', 'gt',
+  makeTyre('kum-wet', 'kum', 'Wet', 480, ['road', 'rally', 'rx', 'drift', 'gt',
     'touring'], [1, 1.22, 1, 1.02, 1.02, 1.05, 1, 1.04, 1], { rims: [10, 18],
     opt: [40, 85], peak: 60,
     note: 'rain tyre; overheats on a dry road' }),
-  makeTyre('gravel', 'dunflop', 'Gravel', 600, ['road', 'rally', 'rx', 'stock', 'offroad'],
+  makeTyre('gravel', 'dunflop', 'Gravel', 600, ['road', 'rally', 'rx', 'offroad'],
     [0.94, 0.98, 1.22, 1.18, 1.1, 1.08, 1.08, 1.05, 1], { rims: [15, 16],
     heatHard: 1.8, opt: [45, 90], peak: 65,
     note: 'bites in the loose; hot on tarmac' }),
@@ -290,7 +285,7 @@ export const TYRES = [
     [0.88, 0.95, 1.08, 1.06, 1, 0.98, 0.98, 1.5, 1.9], { rims: [13, 17],
     heatHard: 1.4,
     note: 'snow + ice; noisy and slow on tarmac' }),
-  makeTyre('all-terrain', 'dunflop', 'All-Terrain', 500, ['road', 'rally', 'rx', 'stock',
+  makeTyre('all-terrain', 'dunflop', 'All-Terrain', 500, ['road', 'rally', 'rx',
     'offroad'], [0.98, 1, 1.12, 1.12, 1.15, 1.18, 1.15, 1.08, 1.02],
     { rims: [15, 18], ploughK: 0.85,
     note: 'off the road and back' }),
@@ -310,13 +305,13 @@ export const TYRES = [
   // BIAS-BELTED Polyglass GT, the 1970 Chevelle SS's own F70-14 - far less grip than a modern
   // radial, so the car launches like the real one; a DRAG RADIAL (launches, scared of rain); a
   // 1970s street RADIAL. 13-15 / 14-17 inch rims: the old cars only.
-  makeTyre('polyglass', 'goodyeah', 'Polyglass GT', 180, ['road', 'stock', 'drift'],
+  makeTyre('polyglass', 'goodyeah', 'Polyglass GT', 180, ['road', 'drift'],
     [0.85, 0.78, 0.92, 0.92, 0.9, 0.88, 0.9, 0.85, 0.85], { rims: [13, 15], slide: 0.95,
     note: 'bias-belted 1970: the muscle car\'s factory set' }),
-  makeTyre('radial-ta', 'goodwrench', 'Radial T/A', 340, ['road', 'stock', 'drift'],
+  makeTyre('radial-ta', 'goodwrench', 'Radial T/A', 340, ['road', 'drift'],
     [0.88, 0.9, 0.98, 0.98, 0.95, 0.92, 0.95, 0.9, 0.9], { rims: [13, 17],
     note: 'the first street radial: more grip, same look' }),
-  makeTyre('et-street', 'tomson', 'ET Streat', 560, ['road', 'stock', 'drift'],
+  makeTyre('et-street', 'tomson', 'ET Streat', 560, ['road', 'drift'],
     [1.06, 0.7, 0.85, 0.85, 0.82, 0.75, 0.8, 0.6, 0.6], { rims: [14, 17], opt: [60, 110],
     peak: 85, cold: 0.85, heatHard: 1.3, note: 'drag radial: hooks off the line, hates rain' }),
   // TRACTOR TYRES (passed 11-03; MEASURED: the 11-tonne tractor on Pre-Spun road tyres stuck on
@@ -715,35 +710,6 @@ export const ROSTER: RosterRow[] = [
     gears: [2.6, 1.9, 1.5, 1.2, 0.95], finalDrive: 4.0, dragC: 0.6,
     aeroK: 1.4, downforceF: 0.6, downforceR: 1.2, susF: 1.1, susZ: 0.46,
     paint: '#e0603a', trim: '#16181d', glass: '#2a2f38',
-  },
-  {
-    id: 'banger-f2', name: 'BriSKA F2 Stocker', kind: 'banger', cls: 'stock',
-    rimIn: 13,   // its real rim, inches (what tyres fit)
-    cg: 0.5, rideH: 0.14,
-    aids: { abs: false, tcs: false },
-    // an F2 SHORT-OVAL STOCK CAR: a 2-litre RWD saloon shell on a steel chassis, huge front + rear
-    // bumpers, nerf rails, the roof painted in your grade colour (trim). Contact is the point.
-    mass: 1150, lf: 1.25, lr: 1.25, len: 4.3, wid: 1.85,
-    drive: 0.0, brakeBiasF: 0.65, caF: 108000, caR: 112000, mu: 1.34,
-    curve: CURVE_BANGER, redline: 6500, upshiftRpm: 6000, downshiftRpm: 2600,
-    gears: [2.97, 2.01, 1.40, 1.0], finalDrive: 3.9, dragC: 0.66,
-    susF: 1.6, susZ: 0.36,
-    paint: '#c8342a', trim: '#f2a900', glass: '#2a2f38',
-  },
-  {
-    id: 'grass-special', name: 'Autograss Special', kind: 'grass', cls: 'stock',
-    rimIn: 13,   // its real rim, inches (what tyres fit)
-    cg: 0.42, rideH: 0.2,
-    aids: { abs: false, tcs: false },
-    // a GRASS-TRACK SPECIAL (autograss Class 8-ish): a space-frame buggy, a 1.6 16v behind the
-    // driver, rear drive, 57 % on the back, long
-    // soft springs. Light, it digs in on grass and goes sideways everywhere.
-    mass: 650, lf: 1.25, lr: 0.95, len: 3.4, wid: 1.75, trackWidth: 1.6,
-    drive: 0.0, brakeBiasF: 0.65, caF: 70000, caR: 80000, mu: 1.38,
-    curve: CURVE_GRASS, redline: 8800, upshiftRpm: 8400, downshiftRpm: 4500, idleRpm: 1100,
-    gears: [2.9, 2.1, 1.65, 1.35, 1.12], finalDrive: 4.9, dragC: 0.65,
-    susF: 1.0, susZ: 0.5,
-    paint: '#f2a900', trim: '#16181d', glass: '#2a2f38',
   },
   {
     id: 'drift-s13', name: 'Nissun Sylvya S13 D', kind: 'drift', cls: 'drift',

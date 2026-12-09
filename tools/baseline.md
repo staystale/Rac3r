@@ -63,8 +63,6 @@
 | lapdriver mikra-r1 | 0 | 1.1 |
 | lapdriver kit-2l | 0 | 1.1 |
 | lapdriver rx-super | 0 | 1.1 |
-| lapdriver banger-f2 | 0 | 1.1 |
-| lapdriver grass-special | 0 | 1.1 |
 | lapdriver drift-s13 | 0 | 1.1 |
 | lapdriver f2-rwd | 0 | 1.0 |
 | framecheck test-track | 0 | 22.1 |
@@ -267,22 +265,6 @@ test-track / kit-2l: LAP 51.7 s | top 113 km/h | off the road 0.0 s, worst 0.0 m
 ```
 test-track / rx-super: LAP 48.6 s | top 124 km/h | off the road 0.0 s, worst 0.0 m beyond the edge
   seconds per surface: tarmac 16.5, dirt 13.3, broken 8.4, racetarmac 8.3, ice 1.5, puddle 0.8
-  OK — a drivable lap
-```
-
-### lapdriver banger-f2
-
-```
-test-track / banger-f2: LAP 52.9 s | top 112 km/h | off the road 0.0 s, worst 0.0 m beyond the edge
-  seconds per surface: tarmac 17.7, dirt 14.1, racetarmac 9.7, broken 8.9, ice 1.7, puddle 0.9
-  OK — a drivable lap
-```
-
-### lapdriver grass-special
-
-```
-test-track / grass-special: LAP 52.0 s | top 113 km/h | off the road 0.0 s, worst 0.0 m beyond the edge
-  seconds per surface: tarmac 17.5, dirt 13.9, racetarmac 9.3, broken 8.8, ice 1.7, puddle 0.8
   OK — a drivable lap
 ```
 

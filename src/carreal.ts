@@ -5,8 +5,7 @@
 // 35), the tracks being 0.41-0.48 of real. Now each car keeps its length and takes the
 // real car's PROPORTIONS - width, wheelbase, the weight split (lf / lr), track - scaled to it
 // (realShape). F1_AERO, apart: the single-seaters' real downforce, brakes and wheel weight.
-// Cars already within ~3 % are left (Mini, Huracan, 306, Fiesta); the Fastrac, the F2 stock car
-// and the autograss special have no sure figures.
+// Cars already within ~3 % are left (Mini, Huracan, 306, Fiesta); the Fastrac has no sure figures.
 import { isRoadVersion } from './roadversions.ts';
 
 /** A real car's size, m: length, width, lf / lr (CG to each axle), track. */

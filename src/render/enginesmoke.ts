@@ -52,8 +52,6 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   mikra: { pipes: [[-0.5, -0.25]] },
   kit: { pipes: [[-0.5, 0.3]] },
   rxcar: { pipes: [[-0.42, 0.42]] },
-  banger: { pipes: [[-0.5, -0.3]] },
-  grass: { pipes: [[-0.5, -0.3]] },
   drift: { pipes: [[-0.5, -0.15], [-0.5, 0.15]] },
   porch: { pipes: [[-0.5, -0.08], [-0.5, 0.08]] },
   // the M4 GT3's side pipes ahead of the rear wheels (EST)
