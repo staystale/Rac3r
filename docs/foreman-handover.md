@@ -26,8 +26,10 @@ Left per worker (nothing running):
 Memory: about 750 MB free at the restart; the browser queue stays one job at a time.
 12-09 owner: CI only on the foreman build (no run per worker push; settings change still to ask).
 Owner PASSED earlier (bookkeeping not merged): the new cars (12-08 17:14) and SST (21:56).
-DONE 12-09: 16 superseded CI runs cancelled. Beetle option A (true length, body 0.96 wide, blunter
-ends) drawn in g2redo, uncommitted, sent to the owner for OK.
+DONE 12-09: 16 superseded CI runs cancelled. Beetle option A PASSED by the owner and merged (b3cc1ce5, ?beetlefix
+deleted). Load check clean (plain + longcam, both sizes); round300 b3cc1ce5 pushed and SERVED.
+Worker H (Sonnet) on worker/h-smokepop: job 1 smoke pops (measure, report, fix), job 2 bow wave
+after my go (plan, picture to the owner before merge).
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
