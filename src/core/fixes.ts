@@ -93,6 +93,9 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?aitrailers (owner 12-08): the AI tractors tow a trailer when the player's rig does (the same
+  // type; game/grid.ts, game/ai.ts, game/rigstep.ts)
+  aitrailers: atLoad('aitrailers'),
   // ?trafficgone (owner 12-08): a stopped or badly damaged traffic car is deleted out of view, not
   // put back after 6 s in view (ai/trafficStep.ts goneStuck)
   trafficgone: atLoad('trafficgone'),

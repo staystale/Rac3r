@@ -44,7 +44,7 @@ import { stepLiquidSounds } from './liquidsounds.ts';
 import { stepMoreSounds } from './moresounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { FIX } from '../core/fixes.ts';
-import { stepRigTrailer } from './rigstep.ts';
+import { aiTrailers, stepRigTrailer } from './rigstep.ts';
 import { towedBodies } from '../physics/trailer.ts';
 
 export function recoverCar(why: unknown) {
@@ -513,7 +513,8 @@ export function stepTrafficContacts(tcars: TrafficVehicle[]) {
     racer.dragMul = racer.wakeDown = 1;
   if (game.ai.length || tcars.length) {
     const trailer = (game.car as Tractor).trailer;
-    const racers = [game.car, ...(trailer ? [trailer] : []), ...game.ai.map((entry) => entry.car)],
+    const racers = [game.car, ...(trailer ? [trailer] : []), ...game.ai.map((entry) => entry.car),
+      ...(aiTrailers() as unknown as typeof game.car[])],
       all = tcars.length ? [...racers, ...tcars] : racers,
       startVel = all.map((racer) => [racer.vx, racer.vy]);
     carContacts(all);
@@ -539,7 +540,8 @@ export function stepTrafficContacts(tcars: TrafficVehicle[]) {
  * @returns the cars
  */
 export function realCars() {
-  return [...game.ai.map((entry) => entry.car), ...(FIX.cargo ? towedBodies(game.car) : [])];
+  return [...game.ai.map((entry) => entry.car), ...(FIX.cargo ? towedBodies(game.car) : []),
+    ...(aiTrailers() as unknown as typeof game.car[])];
 }
 
 /**
@@ -560,7 +562,8 @@ function looseField(tcars: TrafficVehicle[]) {
   if (trailer && trailer.wheelSpawn) trailer.wheelSpawn = trailer.wheelSpawn
     .filter((corner) => corner >= 2);
   return (game.ai.length || near.length || towed.length
-    ? [game.car, ...towed, ...game.ai.map((entry) => entry.car), ...near] : [game.car])
+    ? [game.car, ...towed, ...game.ai.map((entry) => entry.car),
+      ...(aiTrailers() as unknown as typeof game.car[]), ...near] : [game.car])
     .filter(onGround);
 }
 

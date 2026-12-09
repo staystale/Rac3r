@@ -65,7 +65,12 @@ export function forEachDrawnCar(ctx: ScreenCtx, game: RenderGame,
   // AI cars under the player's, only the ones near the view as the traffic (each drawn car's
   // picture is painted afresh each frame)
   if (!skip('ai')) {
-    for (const rival of game.ai || []) if (isNearView(ctx, rival.car)) draw(rival.car);
+    for (const rival of game.ai || []) {
+      if (isNearView(ctx, rival.car)) draw(rival.car);
+      // (?aitrailers: a towing rival's trailer behind it)
+      const rivalTrailer = (rival.car as { trailer?: RenderCar | null }).trailer;
+      if (rivalTrailer && isNearView(ctx, rivalTrailer)) draw(rivalTrailer);
+    }
   }
   if (!skip('car')) draw(game.car);
   // (the tractor's trailer over its chassis - it sits on the fifth wheel, its nose behind

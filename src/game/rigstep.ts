@@ -8,10 +8,11 @@ import { hit, hitRoll } from '../damage.ts';
 import { stepRoll } from '../roll.ts';
 import { applyGround } from '../world/wear.ts';
 import { clampWorld } from '../world/crossings.ts';
-import { mirrorLamps, stepTrailer, type Tractor } from '../physics/trailer.ts';
+import { mirrorLamps, stepTrailer, type Tractor, type Trailer } from '../physics/trailer.ts';
 import { stepTankerLeak } from '../world/tankspill.ts';
 import { stepRigRoll } from '../physics/trailroll.ts';
 import { FIX } from '../core/fixes.ts';
+import { game } from './state.ts';
 import { stepLoad } from '../physics/cargoloose.ts';
 import { throwLoad } from '../world/loadthrow.ts';
 
@@ -50,4 +51,18 @@ export function stepRigTrailer(car: Tractor, brake: number, dt: number, world: R
   stepRigRoll(car, trailer, { vx: vx0, vy: vy0 }, () => stepTrailer(car, brake, dt),
     (body) => stepRoll(body, dt, (kind, side, weight) => hitRoll(body, kind, side, weight)), dt);
   mirrorLamps(car);
+}
+
+/**
+ * The AI's trailers (?aitrailers): each tractor of the field that tows (game/grid.ts spawnAI).
+ * @returns the bodies
+ */
+export function aiTrailers(): Trailer[] {
+  if (!FIX.aitrailers) return [];
+  const out: Trailer[] = [];
+  for (const entry of game.ai) {
+    const trailer = (entry.car as unknown as Tractor).trailer;
+    if (trailer) out.push(trailer);
+  }
+  return out;
 }

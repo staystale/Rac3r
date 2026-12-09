@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'aitrailers',
+    added: '2026-12-09',
+    name: 'Racing: the AI lorries tow a trailer when yours does',
+    where: 'Add &aitrailers=1&cargo=1&cargomore=1&cargospill=1&cargoloose=1 to the link; pick the '
+      + 'Scanyah or the Volvoh with a trailer in the garage, then a race with AI of your class',
+    try: 'Every AI lorry of the same class (a Scanyah or a Volvoh) is on the grid with a trailer '
+      + 'of the same type as yours, as long as its slot, and tows it round the lap. Roll or '
+      + 'crash one: its load spills as yours does. Without a trailer of your own nothing changes.',
+    wrong: 'An AI lorry with no trailer, or a different one; a trailer that is not behind its '
+      + 'cab at the start or after a reset; a trailer drawn but not hit by anything; an AI lorry '
+      + 'that jackknifes on the first corner every time; a frame stutter on a full grid.',
+  },
+  {
     id: 'hwlorries',
     added: '2026-12-08',
     name: 'Highway traffic: articulated lorries with real trailers',

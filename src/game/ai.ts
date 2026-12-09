@@ -32,7 +32,8 @@ import type { RaceFlow } from '../raceflow.ts';
 import { stepAIRange } from '../physics/lowrange.ts';
 import { aiPitPutBack, pitRule, pitsOn } from './pitstop.ts';
 import { FIX } from '../core/fixes.ts';
-import { towedBodies } from '../physics/trailer.ts';
+import { hitchTrailer, towedBodies, type Tractor } from '../physics/trailer.ts';
+import { aiTrailers, stepRigTrailer } from './rigstep.ts';
 
 // AI RESET (requirement: reset AI should reset like the player's, at the edge of the track):
 // RESET_BACK m behind the last point it was on the road, centred on the edge it left by (half on /
@@ -173,6 +174,7 @@ export function aiWant(entry: AiEntry, dt: number) {
     { obstacles: entry.obs,
       cars: [game.car, ...game.ai.map((other) => other.car),
         ...(FIX.cargo ? towedBodies(game.car) : []),
+        ...aiTrailers().filter((trailer) => !towedBodies(car).includes(trailer)),
         ...(LEVEL.endless ? game.traffic.ourSide : [])].filter((other) => other !== car
           && sameLevel(other, car)),
           hold: startHeld(), lap, road: roadCtx(),
@@ -214,6 +216,10 @@ function heldInput(entry: AiEntry, want: CarInput, held: boolean): CarInput {
  */
 export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
   const car = entry.car;
+  // (?aitrailers: its trailer lined up again behind a car put back - physics/trailer.ts)
+  const rig = car as unknown as Tractor;
+  if (FIX.aitrailers && rig.trailer) hitchTrailer(rig);
+  let brake = 0;
   // (a held car is off at once: no start lights)
   const held = !entry.held && (LEVEL.stage ? carHeld(car) : startHeld());
   if (rolling(car)) {
@@ -228,6 +234,7 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
     // (up on two wheels it eases the steering and lifts, as a driver would: physics/tip.ts)
     // (its use and weight, the engine fading dry - game/fuel.ts)
     const input = fuelStep(car, heldInput(entry, isTipping(car) ? tipSave(want) : want, held), dt);
+    brake = input.brake;
     // (a two-speed box's AI takes low when bogged or slow on a steep climb - physics/lowrange.ts)
     stepAIRange(car, input.throttle, car.surface.mu, dt);
     step(car, input, dt);
@@ -235,6 +242,11 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
     stepTipping(car, dt);
     applyBurst(car);
   }   // start lights
+  // (?aitrailers: its trailer on the pin, as the player's - game/rigstep.ts)
+  if (FIX.aitrailers) {
+    stepRigTrailer(rig, brake, dt,
+      { cones: game.cones, traffic: game.traffic, rnd: Math.random });
+  }
   // the stingers, the tyres' air and metal on the ground, rolled or not
   stepDamage(car, dt);
 }
