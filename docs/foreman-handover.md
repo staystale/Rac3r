@@ -36,7 +36,7 @@ Owner 12-09 later: CULL THE BEETLE ("we aren't getting it right"; the redraws ab
 Worker G2 (Sonnet) on worker/g2-cull2 (cull2 worktree): merge g2-cull (F2 Stocker, Autograss
 Special, Stock car + Grass track classes) + cull the Beetle, proofs, one push.
 H found the smoke pops: a negative wallDt (pacing.ts step) -> NaN puffs, the whole pool removed.
-A (render guard) GO; B (clamp the clock in pacing.ts) ASKED of the owner, recommended behind a switch.
+A (render guard) GO; B (clamp the clock in pacing.ts) OWNER OK 12-09, behind ?clockfix=1, after A.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
