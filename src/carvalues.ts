@@ -61,7 +61,6 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'vaxhaul-vectrah': { used: 800 },
   'renolt-lagoona': { used: 800 },
   'citrone-xsarah': { used: 3500 },
-  'folks-beetel1200': { used: 6000 },
   'fyat-uno11': { used: 800 },
   'renolt-cleo12': { used: 700 },
   'fyat-pandah4x4': { used: 2500 },

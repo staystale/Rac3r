@@ -1,7 +1,7 @@
 // newcars13.ts - CAR BATCH 10, PADDING THE THIN CLASSES (owner rule: future car batches pad thin
-// classes - rally, RX and the beginners first; "classes are a career ladder"): ten ROAD cars a
+// classes - rally, RX and the beginners first; "classes are a career ladder"): nine ROAD cars a
 // beginner knows, into the cheapest, slowest bands first and then the bases of rally cars: the
-// Folksvagon Beetel 1200 (City tier), the Fyat Uno 1.1, the Renolt Cleo 1.2, the Fyat Pandah 4x4
+// Fyat Uno 1.1, the Renolt Cleo 1.2, the Fyat Pandah 4x4
 // and the Toyoter Aygoh (up to 1.2 L), the Nissun Mikra 1.3 and the Fjord Fiestah 1.25 (1.3-1.4
 // L), the Fjord Fokuss 1.6 (1.5-1.6 L), the Honder CRX 1.6 VTi (Sports 1.5-1.6 L, a thin class)
 // and the Nissun Pulsah GTi-Arr (Hatch over 2.0 L: a Group A rally base). Not repeated: the roster
@@ -17,32 +17,6 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
 const SHARE_PER_CAR = 0.46 / 1270805;
 
-// Volkswagen Beetle 1200 (1960s-70s, four-speed manual, RWD;
-// en.wikipedia.org/wiki/Volkswagen_Beetle): the 1,192 cc air-cooled flat four behind the rear
-// axle, 22 kW (30 PS; the 1965 1200A kept it); kerb weight 730-930 kg, 4,079-4,140 x 1,539-1,585
-// mm, wheelbase 2,400-2,420 mm, height 1,500 mm, a fully synchronised four-speed from 1961. EST
-// (the page gave none): the power's 3,400 rpm and the torque (80 Nm at 2,000-3,000), the 4,200
-// limit, a kerb weight of 800 kg with 40 / 60 front / rear, the ratios (3.80 / 2.06 / 1.26 /
-// 0.89) and the final drive (set for ~115 km/h), 165/80 R15 tyres, the 1.31 track, Cd 0.48 x 1.85
-// m^2, the CG, the swing-axle springs; no ABS. A City-tier car (the 2CV, the 126 and the
-// Trabant's).
-const BEETEL: RosterRow = {
-  id: 'folks-beetel1200', name: 'Folksvagon Beetel 1200', kind: 'beetel', cls: 'road',
-  rimIn: 15,   // its real rim, inches (what tyres fit)
-  cg: 0.5, rideH: 0.17, cyl: 4,
-  aids: { abs: false, tcs: false },
-  mass: 800, lf: 1.44, lr: 0.96, len: 4.07, wid: 1.54, trackWidth: 1.31,
-  tyreWidth: 0.165, wheelR: tyreR(165, 80, 15),
-  drive: 0, brakeBiasF: 0.55, caF: 64000,
-  caR: 53000, mu: 0.95,
-  curve: realCurve({ idle: 700, low: 0.5, nm: 80, nmFrom: 2000, nmTo: 3000,
-    kw: 22, kwAt: 3400, redline: 4200 }),
-  redline: 4200, upshiftRpm: 4000, downshiftRpm: 1500, idleRpm: 700,
-  gears: [3.8, 2.06, 1.26, 0.89], finalDrive: 3.31,
-  dragC: dragOf(0.48, 1.85),
-  susF: 1.2, susZ: 0.4,
-  paint: '#7aa6c2', trim: '#2a2d34', glass: '#2a2f38', rim: '#8a9099',
-};
 // Fiat Uno 1.1 (1983-85, five-speed manual, FWD; en.wikipedia.org/wiki/Fiat_Uno): the 1,116 cc four
 // across the nose, 40 kW (55 PS) at 5,600 and 86 Nm at 2,900; kerb weight 711-910 kg, 3,645 x
 // 1,549 mm, wheelbase 2,362 mm, height 1,405-1,422 mm. EST (the page gave none): the 6,200 limit, a
@@ -266,11 +240,10 @@ const PULSAH: RosterRow = {
 interface Batch10Car { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts (GB; no model-level DfT VEH0120 was available offline, so ALL are EST by
-// each model's UK sales and age): Beetle ~15,000 (many SORN), Uno ~1,500, Clio I ~12,000, Panda 4x4
+// each model's UK sales and age): Uno ~1,500, Clio I ~12,000, Panda 4x4
 // I ~2,000, Aygo (all) ~330,000, Micra K11 ~20,000, Fiesta Mk4 ~15,000, Focus Mk1 ~100,000, CRX
 // ~400, Pulsar GTI-R ~150.
 const CARS: Batch10Car[] = [
-  { row: BEETEL, licensed: 15000, from: 'hatch-fwd' },
   { row: UNO, licensed: 1500, from: 'hatch-fwd' },
   { row: CLEO12, licensed: 12000, from: 'hatch-fwd' },
   { row: PANDAH, licensed: 2000, from: 'hatch-fwd' },

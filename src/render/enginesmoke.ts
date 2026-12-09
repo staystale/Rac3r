@@ -173,7 +173,6 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   vectrah: { pipes: [[-0.5, 0.3]] },
   lagoona: { pipes: [[-0.5, 0.3]] },
   xsarah: { pipes: [[-0.5, 0.3]] },
-  beetel: { pipes: [[-0.5, 0.2]] },
   uno: { pipes: [[-0.5, 0.3]] },
   cleo12: { pipes: [[-0.5, 0.3]] },
   pandah: { pipes: [[-0.5, 0.3]] },

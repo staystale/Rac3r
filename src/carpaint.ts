@@ -132,7 +132,6 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'vaxhaul-vectrah': { third: '#16181d' },
   'renolt-lagoona': { third: '#16181d' },
   'citrone-xsarah': { third: '#16181d' },
-  'folks-beetel1200': { third: '#c9ccd4' },
   'fyat-uno11': { third: '#16181d' },
   'renolt-cleo12': { third: '#c9ccd4' },
   'fyat-pandah4x4': { third: '#16181d' },
@@ -335,7 +334,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'vaxhaul-vectrah': { wF: 0.195, wR: 0.195, dia: 0.6345, rim: 0.381 },   // 195/65 R15
   'renolt-lagoona': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
   'citrone-xsarah': { wF: 0.195, wR: 0.195, dia: 0.5955, rim: 0.381 },   // 195/55 R15
-  'folks-beetel1200': { wF: 0.165, wR: 0.165, dia: 0.645, rim: 0.381 },   // 165/80 R15
   'fyat-uno11': { wF: 0.145, wR: 0.145, dia: 0.5332, rim: 0.33 },   // 145/70 R13
   'renolt-cleo12': { wF: 0.155, wR: 0.155, dia: 0.5472, rim: 0.33 },   // 155/70 R13
   'fyat-pandah4x4': { wF: 0.145, wR: 0.145, dia: 0.5332, rim: 0.33 },   // 145/70 R13

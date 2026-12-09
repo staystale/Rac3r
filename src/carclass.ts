@@ -36,7 +36,7 @@ const ALL_CLASSES: CarClass[] = [
   // car batch 5's (newcars6.ts)
   { family: 'road', type: 'Hatch', band: UP_TO_12 + CITY,
     cars: ['citrone-2cv', 'fyat-126',
-      'trabunt-601', 'folks-beetel1200'] },
+      'trabunt-601'] },
   { family: 'road', type: 'Hatch', band: B13_14,
     cars: ['seat-ibiza', 'fjord-kar', 'honder-jass',
       'darcia-sandyro', 'nissun-mikra13',

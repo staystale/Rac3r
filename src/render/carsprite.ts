@@ -549,7 +549,6 @@ function paintCarBody(spr: SpriteCtx): void {
 // where the race number panel sits on car batch 10's and 11's bodies (share of the length, side
 // count): a map of its own, so paintRaceNumber stays short
 const BATCH_NUM_SPOTS: Record<string, number[]> = {
-    beetel: [0.38, 2],
     uno: [0.38, 2],
     cleo12: [0.38, 2],
     pandah: [0.38, 2],

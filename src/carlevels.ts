@@ -92,7 +92,6 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'renolt-lagoona': [4, 3, 3, 4, 8],
   'citrone-xsarah': [5, 3, 4, 4, 8],
   // CAR BATCH 10 (newcars13.ts; ENGINE by power to weight)
-  'folks-beetel1200': [2, 3, 3, 3, 6],
   'fyat-uno11': [2, 3, 3, 3, 7],
   'renolt-cleo12': [2, 3, 3, 3, 8],
   'fyat-pandah4x4': [2, 4, 3, 3, 7],
@@ -225,7 +224,6 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'vaxhaul-vectrah': [2.0, 'na'],
   'renolt-lagoona': [2.0, 'na'],
   'citrone-xsarah': [2.0, 'na'],
-  'folks-beetel1200': [1.2, 'na'],
   'fyat-uno11': [1.1, 'na'],
   'renolt-cleo12': [1.2, 'na'],
   'fyat-pandah4x4': [1.1, 'na'],

@@ -9,7 +9,6 @@ const PAINT = { at: 0.62, col: 'paint' } as const;
 
 /** The doors and mirrors of batch 10's cars. */
 export const BATCH10_DOORS: Record<string, CarDoors> = {
-  'folks-beetel1200': { doors: TWO, mirrors: PAINT },
   'fyat-uno11': { doors: TWO, mirrors: PAINT },
   'renolt-cleo12': { doors: TWO, mirrors: PAINT },
   'fyat-pandah4x4': { doors: TWO, mirrors: PAINT },
@@ -27,8 +26,6 @@ const FRONT = { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engin
 
 /** The crash parts of batch 10's cars. */
 export const BATCH10_BITS: Record<string, CarBits> = {
-  'folks-beetel1200': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'rear',
-    cyl: 4, layout: 'flat', mount: 'long', radiator: 'rear' },
   'fyat-uno11': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'renolt-cleo12': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'fyat-pandah4x4': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },

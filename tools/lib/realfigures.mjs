@@ -305,8 +305,6 @@ export const REAL_FIGURES = {
     note: 'auto-data.net Laguna 2.0 i 16V 140hp: 205 km/h, 9.8 s' },
   'citrone-xsarah': { real: 'Citroen Xsara VTS 167 PS (1998-2004, 5MT, FWD)', topKph: 220, zeroTo100: 8.0,
     note: 'cars-data.com Xsara coupe 2.0i 16V 167hp VTS: 220 km/h, 8.0 s' },
-  'folks-beetel1200': { real: 'Volkswagen Beetle 1200 (1,192 cc, 30 PS, 1960s-70s, 4MT, RWD, engine in the tail)', topKph: 115,
-    zeroTo100: 29, note: 'power Wikipedia (22 kW); top speed and 0-100 EST (from memory)' },
   'fyat-uno11': { real: 'Fiat Uno 1.1 55 PS (1983-85, 4/5MT, FWD)', topKph: 150,
     zeroTo100: 14.5, note: 'power / torque Wikipedia (40 kW, 86 Nm); top speed and 0-100 EST (from memory)' },
   'renolt-cleo12': { real: 'Renault Clio I 1.2 (E7F 54 PS, 1990-97, 5MT, FWD)', topKph: 155,

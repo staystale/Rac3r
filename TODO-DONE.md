@@ -19,8 +19,8 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
-## PASSED 12-09, THE BEETLE AS OPTION A (owner: "you'll fix A then ... put the beetle"; ?beetlefix deleted, the default)
-- [x] Folksvagon Beetel 1200 drawn from the real car's plan (render/newcarlooks13.ts beetlePlan): true length 4.07 m kept, the body 0.96 of the full width at the doors (was 0.88, read as too long), blunter nose and tail; the old tube drawing deleted.
+## CULLED 12-09, THE FOLKSVAGON BEETEL 1200 (owner: "cull the beetle, we aren't getting it right"; it had passed as option A earlier that day)
+- [x] DONE (worker/g2-cull2): folks-beetel1200 deleted the way the F2 Stocker was: the roster row and its traffic weight (src/newcars13.ts), carbits10, carclass (Hatch up to 1.2 L City), carlevels, carpaint, carreal, carstats2, carvalues, physics/rollshape and wake, render/carprofile2, carshade, carsprite (race number spot), enginesmoke, newcarlooks13 (paintBeetel, beetlePlan, its looks row and the now-unused inside import), tools/lib/realfigures.mjs and the dead ?beetel switch in core/fixes.ts. A saved profile that owned it still loads (menu/profile.ts).
 
 ## CULLED 12-08/12-09, THE BriSKA F2 STOCKER, THE AUTOGRASS SPECIAL AND THEIR CLASSES (owner: "Cull stock car too"; "stock car is a race event, ignore it, that's fine. Get rid of the class too."; the Autograss Special: "Cull it")
 - [x] DONE (worker/g2-cull): banger-f2 and grass-special deleted with the Stock car class, the Grass track class and the STOCK / GRASS family, with every reference: the rows and their curves, carclass, carlevels, carpaint, carvalues, carstats, carbits, rollshape, wake, the side profiles, crest shading, the buggy painter (paintBuggy) and the banger painter (paintBanger), the open-buggy part drawing (underskin, debris, hanging, openwheel and the 'grass' and 'banger' kinds), the 'stock' tyre class in the tyre lists, the tools, the specs and the baseline. The stock-car oval and the grass-track LEVELS stay as venues; their AI fields come from the player's class like every level. The kei three (Capuchino, Beet, Copenn) are HELD: owner "leave it for now, remind me tomorrow".

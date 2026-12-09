@@ -162,7 +162,6 @@ export const FIX = {
   monsta: atLoad('monsta'),
   // CAR BATCH 10 (padding the thin classes; newcars13.ts, render/newcarlooks13.ts), each its own
   // switch
-  beetel: atLoad('beetel'),
   uno: atLoad('uno'),
   cleo12: atLoad('cleo12'),
   pandah: atLoad('pandah'),

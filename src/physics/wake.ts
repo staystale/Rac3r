@@ -106,7 +106,6 @@ const SIDE_AIR: Record<string, number> = {
   'vaxhaul-vectrah': 0.5,
   'renolt-lagoona': 0.5,
   'citrone-xsarah': 0.45,
-  'folks-beetel1200': 0.5,
   'fyat-uno11': 0.45,
   'renolt-cleo12': 0.45,
   'fyat-pandah4x4': 0.4,
