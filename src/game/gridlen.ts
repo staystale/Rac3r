@@ -63,9 +63,10 @@ export function playerSlot(count: number, drawn: number, towing: boolean): numbe
  * @param aiIds the AI's car ids, in order
  * @param mySlot the player's slot
  * @param step the grid's step, m
+ * @param aiRig the extent of an AI tractor that tows (?aitrailers; none: as a car)
  */
 export function layGridByLength(player: Extent, aiIds: string[], mySlot: number,
-  step: number): void {
+  step: number, aiRig?: Extent): void {
   slotBacks = null;
   if (!aiIds.length) return;
   const extents: Extent[] = [];
@@ -74,7 +75,8 @@ export function layGridByLength(player: Extent, aiIds: string[], mySlot: number,
     else {
       const carId = aiIds[slot < mySlot ? slot : slot - 1].split('#')[0];
       const half = (ROSTER.find((row) => row.id === carId)?.len ?? 4.5) / 2;
-      extents.push({ front: half, rear: half });
+      // (?aitrailers: a tractor of the field takes the rig's length)
+      extents.push(aiRig && isTractorId(carId) ? aiRig : { front: half, rear: half });
     }
   }
   const backs = [0];
