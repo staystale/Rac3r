@@ -51,6 +51,11 @@ crash was the tool's cold first load, not the cull). round300 251c5866 verify OK
 Owner on the bow wave: keep the spray; a subtle real-life ripple ahead; when you slow below the wave
 it carries on ahead. H reworking (?bowwave, WAVE_MPS 1.2, spray start clamped to the real nose).
 J (Sonnet) on cargodeck: merge 251c5866, real-game scenes + strips, .hard error recheck, frame time.
+OWNER ASLEEP 12-09 ~23:45 ("work thru the todo list ... cook up some more cars to fill out classes"):
+K (Sonnet) on car batch 12 (worker/k-batch12, batch12 worktree): Group C +2, LMP1 +2, trophy truck,
+monster truck, tractors +2, City hatch +2, Bus +1; names PROPOSED, a switch each. Queue after H:
+I's leftovers (aitrailers proofs, trafficcheck filter run), wide regression sweep for itch, gridcheck
+cold-load wait fix. Morning: bow wave + cargo strips, batch 12 sheet + names, every question.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
