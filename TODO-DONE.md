@@ -19,6 +19,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-09, THE BEETLE AS OPTION A (owner: "you'll fix A then ... put the beetle"; ?beetlefix deleted, the default)
+- [x] Folksvagon Beetel 1200 drawn from the real car's plan (render/newcarlooks13.ts beetlePlan): true length 4.07 m kept, the body 0.96 of the full width at the doors (was 0.88, read as too long), blunter nose and tail; the old tube drawing deleted.
+
 ## REJECTED 12-08, THE ELEVEN REDRAWN EARLY CARS (owner: "The redrawn cars are awful. Keep the original looks, but maybe make any fixes needed to those cars so they can be painted / damaged the same as the rest."; ?carredo1 and render/carredo.ts deleted)
 - [x] The eleven cars drawn by the generic shell (the Mini Cooper S, Chevelle SS 454, BMW E46, Volvo V70 R, Impreza WRX STI, Huracan, Fiesta RX, 306 Maxi, Silvia S13, the F2 stock car and the Fastrac) were redrawn behind ?carredo1 (worker G2) and the owner rejected the redraws. Switch, painters and the corrected side profiles are gone; the original looks are exactly as before (renderhash SAME). The paint and damage fixes the owner asked for are the next job.
 
