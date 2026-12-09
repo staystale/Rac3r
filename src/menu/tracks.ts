@@ -65,7 +65,7 @@ const CATS = [
   // (shown only with a hill climb in it)
   { id: 'hillclimb', name: 'HILL CLIMBS', sub: 'one run up · against the clock' },
   { id: 'rx', name: 'RALLYCROSS', sub: 'mixed surface' },
-  // (shown only with a level listed under it: ?sst, world/levels/sst-venues.ts)
+  // (world/levels/sst-venues.ts)
   { id: 'sst', name: 'SUPER TRUCKS', sub: 'stadium trucks · jump ramps' },
   { id: 'ovals', name: 'OVALS', sub: 'stock car · speedway · autograss' },
   { id: 'roads', name: 'ENDLESS ROADS', sub: 'how far can you get?' },
@@ -264,7 +264,7 @@ export function showTrackSelect(menu: Menu) {
 }
 
 /**
- * A SUPER TRUCKS track (?sst) is raced in a Super truck (?sst1 / ?sst2: the Stadyum Supa Trucks):
+ * A SUPER TRUCKS track is raced in a Super truck (?sst1 / ?sst2: the Stadyum Supa Trucks):
  * choosing one with another car selected selects the first Super truck, as the class the AI grid
  * deals from is yours (game/grid.ts aiCarIds: classMates), so the field is the trucks. With neither
  * truck switched on there is no such car and your own stays.

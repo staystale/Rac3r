@@ -413,8 +413,8 @@ export const LEVELS: Level[] = [
   },
 ];
 
-// THE STADIUM SUPER TRUCKS TRACKS (?sst, sst-venues.ts), built on first use
-if (FIX.sst) LEVELS.push(...SST_LEVELS);
+// THE STADIUM SUPER TRUCKS TRACKS (sst-venues.ts; passed 12-08, no switch now)
+LEVELS.push(...SST_LEVELS);
 // THE DAKAR STAGES (?dakar, dakar.ts): open-desert stages from a seed, built on first use
 if (FIX.dakar) {
   for (const stage of DAKAR_STAGES) {

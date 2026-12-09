@@ -14,6 +14,10 @@ LIST 11-01; TypeScript, mud, grass, lamps - Queue; weather, surfaces, car system
 lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that are wrong.
 
 
+## PASSED 12-08, ?sst (THE FIVE STADIUM SUPER TRUCKS TRACKS) (owner, going to sleep, on the SST tracks: "yes")
+- [x] DONE (worker/g2-passsstt): the ?sst switch is deleted from core/fixes.ts; L.A. Lively, Nitrous Nook, Wobbly Stadium, The Birds Mess and Brands Snatch Indy SST are always in the level registry and in TEST MODE > SUPER TRUCKS; its testlist entry is removed and it is on the passed list in the fixes.ts header.
+
+
 
 
 

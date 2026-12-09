@@ -1,4 +1,4 @@
-// world/levels/sst-venues.ts - STADIUM SUPER TRUCKS TRACKS (?sst=1, docs/specs/sst.md): the
+// world/levels/sst-venues.ts - STADIUM SUPER TRUCKS TRACKS (docs/specs/sst.md): the
 // series' courses as levels, mostly the venues we have with JUMP RAMPS laid on their laps (the
 // terrain's ramp bump: no new physics - the suspension's own airtime and landings) and no joker
 // (the series has none). The first: L.A. LIVELY SST, the X Gayms' streets and lots round the

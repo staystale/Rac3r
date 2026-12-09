@@ -61,8 +61,9 @@
 // barelimbs, f1teams, localseason, seasongrass, tapstart2,
 // soundtwins, surfacevar, rollstart2, watersplash, smokefade2, f1spread passed 12-08; car batch 7
 // (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super
-// Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
-// (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08.)
+// Trucks (sst1, sst2: the cars) and the Next Gen Cup cars
+// (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
+// sst (the five Stadium Super Trucks tracks) passed 12-08 night.)
 import { envValue } from './debug.ts';
 
 /**
@@ -132,9 +133,6 @@ export const FIX = {
   // ?acropolis (TODO 3c item 2): Acropolis, the Greek mountain-gravel stage
   // (world/levels/acropolis.ts, docs/specs/wrc-acropolis.md)
   acropolis: atLoad('acropolis'),
-  // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
-  // (world/levels/sst-venues.ts, docs/specs/sst.md)
-  sst: atLoad('sst'),
   // ?ttfeel (owner 12-08: "maybe check them too", after the Super Trucks that spun): the trophy
   // truck's weight, tyres and axle stiffness from its real numbers (ttfeel.ts)
   ttfeel: atLoad('ttfeel'),
