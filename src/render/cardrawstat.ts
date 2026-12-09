@@ -14,7 +14,16 @@ const FIELDS = CAR_DRAW_FIELDS.length;
 const COUNT = { frames: 0, missed: 0 };
 // the numbers of the latest frame, and of the latest missed one
 const LAST = new Float64Array(FIELDS), WORST = new Float64Array(FIELDS);
-let haveWorst = false, player: object | null = null, noted = false;
+let haveWorst = false, player: object | null = null, noted = false, expected = true;
+
+/**
+ * Whether the player's car is meant to be drawn this frame (not in the camera's fly-in over the
+ * whole level): a frame it is not meant to be drawn in is not counted.
+ * @param isMeant true when it is
+ */
+export function markCarExpected(isMeant: boolean) {
+  expected = isMeant;
+}
 
 /**
  * Starts the player's car draw of this frame.
@@ -31,6 +40,10 @@ export function beginPlayerDraw(car: object) {
  */
 export function endPlayerDraw(car: { x: number; y: number; heading: number }) {
   if (!player) return;
+  if (!expected) {
+    player = null;
+    return;
+  }
   COUNT.frames++;
   if (!noted) {
     COUNT.missed++;
