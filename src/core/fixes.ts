@@ -94,6 +94,9 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?bowwave (owner 12-09): one curved bow wave ahead of the nose, peeling off as rings, in place
+  // of the per-wheel V (render/watersplash.ts emitBowWave)
+  bowwave: atLoad('bowwave'),
   // ?clockfix (12-09): a frame's game time is never negative (game/pacing.ts step): the last
   // branch returned shown - before, below zero when the paced time ran ahead of the real one
   clockfix: atLoad('clockfix'),

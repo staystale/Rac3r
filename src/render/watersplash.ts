@@ -11,6 +11,7 @@ import { FUEL_LOOK, MILK_LOOK } from './coverlooks.ts';
 import { groundAt } from '../world/wear.ts';
 import type { Puff, RenderWheel } from './types.ts';
 import { fxRandom } from './shared.ts';
+import { FIX } from '../core/fixes.ts';
 
 // m/s: under this (about 20 km/h) a crossing makes only the bow wave; the speed that gives the
 // full spray and the car speed past which more adds nothing
@@ -20,6 +21,16 @@ const DROPS_PER_S = 110, RINGS_PER_S = 14;
 // the bow wave: m of travel between pairs, how fast each drifts out (m/s at half speed), the nose
 // ahead of the front axle and the half width of the V's start, m
 const BOW_GAP_M = 0.35, BOW_OPEN = 0.55, BOW_FADE_M = 7, BOW_NOSE_M = 0.9, BOW_HALF_M = 1.1;
+// THE BOW WAVE (?bowwave): one arc of ARC_POINTS bright puffs a car's half width + ARC_MARGIN_M
+// from the arc's middle, spanning +-ARC_SPAN_RAD about the heading, its middle ARC_AHEAD_M ahead
+// of the nose; laid again each frame and living ARC_LIFE_S, moving with the car (so it rides on
+// the nose with no smear); each ARC_PEEL_M of travel its two ends leave a spreading ring behind.
+// The nose is the car's real front (half its length from the middle), else NOSE_FALLBACK_M past
+// the front axle.
+const ARC_POINTS = 9, ARC_SPAN_RAD = 1.13, ARC_AHEAD_M = 0.5, ARC_MARGIN_M = 0.5;
+// (a muddy liquid keeps at least this share of the white on the arc: a ripple must read on mud)
+const ARC_CREST_MIN = 0.55;
+const ARC_LIFE_S = 0.1, ARC_PEEL_M = 0.45, NOSE_FALLBACK_M = 0.9;
 // how much of the white mix muddy water keeps: its crests are only slightly lighter
 const CREST_MUDDY = 0.22, CREST_CLEAR = 1;
 const OIL_RGB = '34,28,40', WHITE = 255;
@@ -236,9 +247,78 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
     const axle = wheels.filter((wheel) => wheel.front), count = axle.length || 1;
     const centre = { ...(bow as RenderWheel), x: axle.reduce((sum, wheel) => sum + wheel.x, 0)
       / count, y: axle.reduce((sum, wheel) => sum + wheel.y, 0) / count };
-    emitBow(put, car, centre, speed, wallDt, debts, cosH, sinH);
+    if (FIX.bowwave) emitBowWave(put, car, centre, speed, wallDt, debts, full);
+    else emitBow(put, car, centre, speed, wallDt, debts, cosH, sinH);
   }
   return wheelsIn;
+}
+
+/**
+ * A point of the bow wave's arc.
+ * @param nose the nose's middle, world x / y, m
+ * @param heading the car's heading, rad
+ * @param radius the arc's radius, m
+ * @param angle the point's angle off the heading, rad (0 = dead ahead)
+ * @param out written: world x, y of the point
+ */
+function arcPoint(nose: { x: number; y: number }, heading: number, radius: number, angle: number,
+  out: number[]): void {
+  // the arc's centre lies radius - ARC_AHEAD_M behind the nose
+  const back = radius - ARC_AHEAD_M;
+  const forward = Math.cos(angle) * radius - back, left = Math.sin(angle) * radius;
+  const cosH = Math.cos(heading), sinH = Math.sin(heading);
+  out[0] = nose.x + cosH * forward - sinH * left;
+  out[1] = nose.y + sinH * forward + cosH * left;
+}
+
+// (the arc's point, reused: no allocation a frame)
+const ARC_SPOT = [0, 0];
+
+/**
+ * THE BOW WAVE (?bowwave): one curved ripple just ahead of the nose while a front wheel is in the
+ * liquid, moving with the car, peeling off behind as spreading rings (see ARC_POINTS).
+ * @param put emits a puff
+ * @param car the car (its spec gives the nose and the width)
+ * @param front the middle of the front axle, with a front wheel's liquid
+ * @param speed the car's speed, m/s
+ * @param wallDt wall-clock frame time, s
+ * @param debts the car's leftovers (the sixth is the peel's, in metres travelled)
+ * @param full the car's speed as a share of full spray, 0..1
+ */
+function emitBowWave(put: WaterPuff, car: { x: number; y: number; vx: number; vy: number;
+  heading: number; spec?: { len: number; wid: number; lf?: number } }, front: RenderWheel,
+speed: number, wallDt: number, debts: number[], full: number): void {
+  const liquid = liquidOf(front);
+  if (!liquid || !front.liquid) return;
+  const crest = liquid.muddy ? CREST_MUDDY : CREST_CLEAR, spec = car.spec;
+  const overhang = spec && spec.lf !== undefined ? spec.len / 2 - spec.lf : NOSE_FALLBACK_M;
+  const nose = { x: front.x + Math.cos(car.heading) * overhang,
+    y: front.y + Math.sin(car.heading) * overhang };
+  const radius = (spec ? spec.wid / 2 : 0.9) + ARC_MARGIN_M;
+  const colour = mixWhite(`rgb(${liquid.rgb})`, 0.8 * Math.max(crest, ARC_CREST_MIN));
+  const size = 0.1 + 0.06 * full;
+  for (let point = 0; point < ARC_POINTS; point++) {
+    const angle = ARC_SPAN_RAD * (point / (ARC_POINTS - 1) * 2 - 1);
+    arcPoint(nose, car.heading, radius, angle, ARC_SPOT);
+    if (!isLiquidAt(ARC_SPOT[0], ARC_SPOT[1], front.liquid)) continue;
+    const puff = put(ARC_SPOT[0], ARC_SPOT[1], { rgb: colour, size, lift: 0, life: ARC_LIFE_S,
+      grow: 0.03, air: 0 }, 0, 0, 0);
+    if (!puff) continue;
+    puff.water = true;
+    puff.span = puff.life;
+    puff.vx = car.vx;
+    puff.vy = car.vy;
+    debts[6]++;
+  }
+  debts[5] = (debts[5] || 0) + speed * wallDt;
+  if (debts[5] < ARC_PEEL_M) return;
+  debts[5] %= ARC_PEEL_M;
+  // (an end of the arc leaves a ring where it is; it spreads and fades behind the car)
+  for (const angle of [-ARC_SPAN_RAD, ARC_SPAN_RAD]) {
+    arcPoint(nose, car.heading, radius, angle, ARC_SPOT);
+    if (throwRing(put, ARC_SPOT[0], ARC_SPOT[1], mixWhite(`rgb(${liquid.rgb})`, 0.5 * crest),
+      front.liquid)) debts[6]++;
+  }
 }
 
 /**

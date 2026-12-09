@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'bowwave',
+    added: '2026-12-09',
+    name: 'Water: one bow wave ahead of the nose',
+    where: 'Add &bowwave=1 to the link; the OG Lab puddle, or &safari=1&safariford=1 for the ford',
+    try: 'Drive through a puddle or the ford at 30 to 80 km/h. One curved ripple rides just ahead '
+      + 'of the nose and moves with the car; behind it small rings spread out from its ends and '
+      + 'fade. The side spray and the wheel ripples are as before. Try a short car and a long '
+      + 'one.',
+    wrong: 'Spray or ripple starting ahead of the nose, an arc that floats off the car, '
+      + 'ripples on dry ground, a puff that pops out instead of fading, a frame stutter.',
+  },
+  {
     id: 'clockfix',
     added: '2026-12-09',
     name: 'Frame clock: a frame is never negative',
