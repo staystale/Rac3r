@@ -19,6 +19,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-09, SMOKE PUFFS NO LONGER VANISH TOGETHER + THE CLOCK FIX (owner: "Smoke puffs" passed; clockfix "Yes"; ?clockfix deleted, the default)
+- [x] A negative frame time from game/pacing.ts made every puff NaN at once (render/airflow.ts sqrt), the whole pool removed: render guard (worker H) and pacing.ts step() never below zero. Owner phone, 4 levels with ?clockfix=1&report=1: 45748 frames, notNumber 0, negative frames 0. Knobhill 19 AI before: 94-747 puffs lost at once in 6 of 14 runs; after 0 in 6. Puff counters stay in ?report=1.
+
 ## PASSED 12-09, THE BEETLE AS OPTION A (owner: "you'll fix A then ... put the beetle"; ?beetlefix deleted, the default)
 - [x] Folksvagon Beetel 1200 drawn from the real car's plan (render/newcarlooks13.ts beetlePlan): true length 4.07 m kept, the body 0.96 of the full width at the doors (was 0.88, read as too long), blunter nose and tail; the old tube drawing deleted.
 

@@ -63,7 +63,7 @@
 // (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super
 // Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
 // (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
-// beetlefix (option A: the full-width body, blunter ends) passed 12-09.)
+// beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09.)
 import { envValue } from './debug.ts';
 
 /**
@@ -94,9 +94,6 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?clockfix (12-09): a frame's game time is never negative (game/pacing.ts step): the last
-  // branch returned shown - before, below zero when the paced time ran ahead of the real one
-  clockfix: atLoad('clockfix'),
   // ?trafficgone (owner 12-08): a stopped or badly damaged traffic car is deleted out of view, not
   // put back after 6 s in view (ai/trafficStep.ts goneStuck)
   trafficgone: atLoad('trafficgone'),
