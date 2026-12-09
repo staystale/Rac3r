@@ -45,6 +45,12 @@ OWNER PASSED 12-09 ~23:00: smoke puffs (played 4 levels on ?clockfix=1&report=1:
 negative frames 0). Phone reports since the restart are in %TEMP%ac3r-phone-report.jsonl (server
 started without RAC3R_REPORT_LOG). clockfix pass and bow wave picture: asked. Car-draw counter said
 33781 of 79304 not drawn = about the menu frames (79304 - 45748 puff frames); to confirm.
+DONE 12-09 ~23:30: clockfix PASSED (owner "Yes"; switch deleted, default). Culls merged (Beetle, F2
+Stocker, Autograss Special, Stock car + Grass track classes; simhash SAME; the gridcheck stock-car
+crash was the tool's cold first load, not the cull). round300 251c5866 verify OK, load clean, SERVED.
+Owner on the bow wave: keep the spray; a subtle real-life ripple ahead; when you slow below the wave
+it carries on ahead. H reworking (?bowwave, WAVE_MPS 1.2, spray start clamped to the real nose).
+J (Sonnet) on cargodeck: merge 251c5866, real-game scenes + strips, .hard error recheck, frame time.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
