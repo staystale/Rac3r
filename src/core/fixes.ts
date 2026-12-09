@@ -138,6 +138,10 @@ export const FIX = {
   // ?ttfeel (owner 12-08: "maybe check them too", after the Super Trucks that spun): the trophy
   // truck's weight, tyres and axle stiffness from its real numbers (ttfeel.ts)
   ttfeel: atLoad('ttfeel'),
+  // ?beetlefix (owner 12-08: "redo the beetle, it's too long and doesn't look right"): the Beetle's
+  // top view as the real car's egg - the rounded tail and nose, the wings bulging at both ends, the
+  // running boards between them, the lamps on the front wings (render/newcarlooks13.ts)
+  beetlefix: atLoad('beetlefix'),
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),

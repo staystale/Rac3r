@@ -132,6 +132,18 @@ export const TEST_LIST: TestEntry[] = [
       + '240 km/h.',
   },
   {
+    id: 'beetlefix',
+    added: '2026-12-09',
+    name: 'The Beetle drawn as the real car: an egg with its wings, not a tube',
+    where: 'Test link + &beetlefix=1: the garage, ROAD (City), Folksvagon Beetel 1200, and a race',
+    try: 'From above: the rounded tail and nose, the wings bulging at both ends with the round '
+      + 'lamps on the front ones, black running boards between them, the narrow dome of a cabin, '
+      + 'the louvred engine lid at the back. Its length (4.07 m against the real 4.08 to 4.14 m) '
+      + 'and its numbers are unchanged; only the drawing is.',
+    wrong: 'A long straight-sided tube, lamps in the corners of the nose, a shape that does not '
+      + 'look like a Beetle, the old picture with the switch on.',
+  },
+  {
     id: 'cargospill',
     added: '2026-12-08',
     name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
