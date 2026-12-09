@@ -56,6 +56,9 @@ K (Sonnet) on car batch 12 (worker/k-batch12, batch12 worktree): Group C +2, LMP
 monster truck, tractors +2, City hatch +2, Bus +1; names PROPOSED, a switch each. Queue after H:
 I's leftovers (aitrailers proofs, trafficcheck filter run), wide regression sweep for itch, gridcheck
 cold-load wait fix. Morning: bow wave + cargo strips, batch 12 sheet + names, every question.
+Owner 12-09 ~00:00 NEXT BATCH (13): "more just road cars that can be upgraded and maybe some race cars
+or limited run cars" (road bases whose race/rally/RX specs come by upgrades; limited-run cars sold
+already modified are their own cars). Plan the list after K, show the owner before building.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
