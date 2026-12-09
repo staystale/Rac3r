@@ -35,7 +35,7 @@ const FALL_REAR_MPS = 3, FALL_SIDE_MPS = 6;
  */
 function dropCar(body: LoadBody, piece: LoadPiece, traffic: CarDropper): void {
   const cosH = Math.cos(body.heading), sinH = Math.sin(body.heading);
-  const along = piece.along + piece.slide - (piece.exit === 'rear' ? 1 : 0);
+  const along = piece.along + piece.slide;
   const across = piece.across + (piece.cross ?? 0) * (piece.side ?? 1);
   const car = traffic.dropWreck({ x: body.x + cosH * along - sinH * across,
     y: body.y + sinH * along + cosH * across,
@@ -82,7 +82,7 @@ function looseObject(body: LoadBody & { _hwS?: number }, piece: LoadPiece,
   const side = Math.sign(piece.across) || (Math.random() < 0.5 ? 1 : -1);
   const push = slid ? 0 : side * (PUSH_MPS + Math.random() * PUSH_SPREAD_MPS);
   const keep = slid ? 1 : KEEP_SPEED, jitter = slid ? 0.1 : 1;
-  const along = piece.along + piece.slide - (piece.exit === 'rear' ? piece.len / 2 : 0);
+  const along = piece.along + piece.slide;
   const across = piece.across + (piece.cross ?? 0) * (piece.side ?? 1);
   const mode = piece.kind === 'pipe' || piece.kind === 'log' ? 'roll' : piece.kind;
   return { kind: piece.kind, mode, part: true, fromLoad: true, mass: table.mass, r: table.r,

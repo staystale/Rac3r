@@ -196,7 +196,7 @@ function stepLane(lane: LoadPiece[], body: DeckBody, push: number, dt: number,
 
 /**
  * The deck's ends: the headboard stops the front piece; the rear piece stops at a shut rear and
- * leaves over an open one.
+ * leaves over an open one once it has cleared the end (it appears where it is, not shifted).
  * @param lane the lane, rear first
  * @param half half the trailer's length, m
  * @param closedRear the rear is shut
@@ -213,7 +213,7 @@ function stopAtEnds(lane: LoadPiece[], half: number, closedRear: boolean,
   if (!rear || !isFree(rear)) return;
   const wall = -half + rear.len / 2;
   if (!closedRear) {
-    if (placeOf(rear) < -half) leave(rear, 'rear');
+    if (placeOf(rear) + rear.len / 2 < -half) leave(rear, 'rear');
   } else if (placeOf(rear) < wall) {
     rear.slide += wall - placeOf(rear);
     if ((rear.vs ?? 0) < 0) rear.vs = 0;
@@ -239,6 +239,17 @@ function slideAcross(piece: LoadPiece, tilt: number, body: DeckBody, dt: number)
   piece.cross = (piece.cross ?? 0) + (piece.vc ?? 0) * dt * side;
   const edge = body.spec.wid / 2 + SIDE_OVER_M;
   return Math.abs(piece.across + piece.cross) >= edge;
+}
+
+/**
+ * The trailer's lean from upright, wrapped to -PI..PI (a roll's angle keeps counting, a trailer
+ * lying on its far side reads 3/2 PI).
+ * @param body the trailer
+ * @returns rad, + leaning to one side, - to the other
+ */
+function leanOf(body: DeckBody): number {
+  const angle = body.roll && body.roll.phi ? body.roll.phi : 0;
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
 
 /**
@@ -281,12 +292,14 @@ export function stepDeck(body: DeckBody, deck: DeckState, dt: number,
   const aboard = load.pieces.filter((piece) => piece.aboard);
   const accel = alongAcceleration(deck, body, dt);
   if (!aboard.some(isFree)) return;
-  const tilt = body.roll && body.roll.phi ? body.roll.phi : 0;
+  const tilt = leanOf(body);
   if (isRolledOver(body, tilt)) {
     // a tilted deck: free pieces go across it, out the load's open side
+    // (a deck on its side or roof: the pieces fall out as from a vertical one)
+    const slope = Math.min(Math.PI / 2, Math.max(Math.abs(tilt), ROLLED_RAD));
     for (const piece of aboard.filter(isFree)) {
       if (!piece.side) piece.side = tilt >= 0 ? 1 : -1;
-      if (slideAcross(piece, Math.max(Math.abs(tilt), ROLLED_RAD), body, dt)) leave(piece, 'side');
+      if (slideAcross(piece, slope, body, dt)) leave(piece, 'side');
     }
     return;
   }

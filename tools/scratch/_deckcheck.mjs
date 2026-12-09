@@ -1,7 +1,7 @@
 // _deckcheck.mjs - THE DECK'S SLIDE, node only (scratch): a transporter's load on a fake trailer driven by a speed profile; reports the
 // order pieces leave the deck, when, their exit speed against the trailer's, and the chain knocks. ?cargoloose + ?cargo via env.
 // CARGOLOOSE=1 CARGO=1 node --experimental-strip-types tools/scratch/_deckcheck.mjs [scenario]
-// scenarios: rearhit (a hit from behind frees the load), climb (a steep hill, all free), brake (all free, hard stop), accel
+// scenarios: rollfar (a rolled trailer's angle past a half turn), rearhit (a hit from behind frees the load), climb (a steep hill, all free), brake (all free, hard stop), accel
 import { buildLoad, loadHit, stepLoad } from '../../src/physics/cargoloose.ts';
 const scenario = process.argv[2] || 'rearhit', cargo = process.argv[3] || 'transporter-loaded';
 const dt = 1 / 120;
@@ -27,10 +27,10 @@ for (let step = 0; step < 120 * 12; step++, t += dt) {
   const before = body.vx;
   if (scenario === 'rearhit') {
     if (t >= 1 && !hitDone) { hitDone = true; body.vx = 20 + 9; loadHit(body, 9, -1, rnd, { vx: before, vy: 0 }); }
-  } else if (scenario === 'roll') {
+  } else if (scenario === 'roll' || scenario === 'rollfar') {
     body.vx = 15;
     if (t >= 1 && !hitDone) { hitDone = true; body.roll = { phase: 'rolling', phi: 0.9, w: 3 }; }
-    if (t >= 2) body.roll = { phase: 'side', phi: 1.55, w: 0 };
+    if (t >= 2) body.roll = { phase: 'side', phi: scenario === 'rollfar' ? 4.71 : 1.55, w: 0 };
   } else if (scenario === 'climb') { body.vx = 8; }
   else body.vx = speedAt(t);
   const strapsBefore = pieces.map((p) => p.strap);
