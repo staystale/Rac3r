@@ -7,6 +7,8 @@
 // the stage began at the bottom of the stack, and goes on to the next stage; the error is still
 // reported (as a page error, at most once a REPORT_GAP_MS for each message).
 
+import { markCarExpected } from './cardrawstat.ts';
+
 // ms between two reports of the same message
 const REPORT_GAP_MS = 2000;
 const LAST_REPORT = new Map<string, number>();
@@ -21,6 +23,7 @@ interface FrameContexts {
   pctx: CanvasRenderingContext2D;
   view: { dpr: number };
   state: { realDpr: number };
+  camState: { fly: unknown };
 }
 
 /**
@@ -76,6 +79,8 @@ function reportStageError(error: unknown) {
  */
 export function guardStages(ctx: FrameContexts, stages: (() => void)[]) {
   const art = countedSaves(ctx.pctx), screen = countedSaves(ctx.mainCtx);
+  // (the player's car is not meant to be drawn in the fly-in: its frames are not counted)
+  markCarExpected(!ctx.camState.fly);
   for (const stage of stages) {
     const artBegan = art.depth, screenBegan = screen.depth;
     try {
