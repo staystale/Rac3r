@@ -4,6 +4,27 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-09 evening, after the reboot)
+
+The session stopped about 02:00 and the laptop went down about 05:59 (rebooted 18:26). All four
+workers (G2, H, I, J) were subagents of that session and are gone; their branches are pushed.
+Cleaned: stale .browser-busy (H) and .browser-busy-2 (FOREMAN) removed; no node/test processes
+were left. Server + tunnel restarted 18:43 (PIDs file; new link in the session, not here).
+Served still bb248440. round300 local ca052b9a (camslide merge) NOT pushed: needs its _fmload
+browser check, then push + serve (the check was killed by low memory at 01:36).
+CI: GitHub only started the backlog 12-09 17:57; 33 queued, many for old round300 heads and
+merged branches (cancel asked of the owner).
+Left per worker (nothing running):
+- J: cargodeck adebf018 (node-only; needs browser strips + frame time); flyin stall measurement
+  (_flystall.mjs on worker/j-flyin); recheck the .hard error on the current build.
+- G2: base gridcheck in worktree g2base (stock-car, 549db727), simhash on g2-cull c07d9ff1,
+  _fmload for g2-passsstt 155c7cda; Beetle (g2-beetle 2cb422db) waits for the owner.
+- H: landscape sweep 74/75 clean; _wind2 test (NaN wallDt guard; uncommitted in nanhunt and
+  vanishbase); step 4 PC hash refs on newest round300.
+- I: trafficcheck sameLevel filter run (uncommitted in the hwlorries worktree), all-on vs base x3
+  timing, aitrailers 349d6321 proofs (unproven).
+Memory: about 750 MB free at the restart; the browser queue stays one job at a time.
+
 ## Where we are (12-08 night)
 
 Served: round300 77bb002d. Since the afternoon: PASSED + default: gritty/older sound checks, aiupgrades,
