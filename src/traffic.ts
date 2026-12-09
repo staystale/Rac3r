@@ -64,6 +64,7 @@ export function createTraffic({ rnd = Math.random } = {}) {
     stats: () => ({
       live: ctx.cars.length, want: ctx.want, placed: ctx.placed, recycled: ctx.recycled,
       gone: ctx.gone ?? 0, stuckOut: ctx.stuckOut ?? 0, stuckSeen: ctx.stuckSeen ?? 0,
+      rigsMade: ctx.rigsMade ?? 0, rigsRefused: ctx.rigsRefused ?? 0,
       visHits: ctx.visHits,
     }),
   };

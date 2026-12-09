@@ -42,7 +42,7 @@ for (const preset of ['motorway', 'interstate', 'dual', 'walled',
       const t0 = performance.now(); tr.step(PHYSICS_STEP_SECONDS, { player: me, others: [], visible: vis }); ms += performance.now() - t0; n++;
       // traffic vs traffic (resolved, as main.ts does with carContacts) — every touch counted
       const cs = tr.cars;
-      for (let i = 0; i < cs.length; i++) for (let k = i + 1; k < cs.length; k++) if (carContact(cs[i], cs[k])) { contacts++;
+      for (let i = 0; i < cs.length; i++) for (let k = i + 1; k < cs.length; k++) if (cs[i].trailer !== cs[k] && cs[k].trailer !== cs[i] && carContact(cs[i], cs[k])) { contacts++;
         if (process.env.TFDBG && !contactCars.has(cs[i])) { const d = (c) => { const tt = tr.list.find((q) => q.car === c); return `s ${(tt.s - pS).toFixed(1)} off ${tt.off.toFixed(2)} lane ${tt.lane}->${tt.laneT} laneOff ${tt.laneOff.toFixed(2)} v ${(tt.vAl * 3.6).toFixed(0)} want ${(tt.vWant * 3.6).toFixed(0)} ind ${tt.indT.toFixed(2)} kin ${!!tt.kin}`; };
           console.log(`    CONTACT ${name} t ${t.toFixed(1)}: A ${d(cs[i])} | B ${d(cs[k])}`); }
         contactCars.add(cs[i]); contactCars.add(cs[k]); }

@@ -35,9 +35,7 @@ import { advanceWorldClock } from '../world/worldclock.ts';
 import type { TrafficVehicle } from '../ai/types.ts';
 import { noteTouches, notePoliceCamera, stepPoliceGame } from './police.ts';
 import { isWallFlashing, stepAllLamps, stepFlashes } from './flashes.ts';
-import { hitchTrailer, mirrorLamps, stepTrailer, type Tractor } from '../physics/trailer.ts';
-import { stepTankerLeak } from '../world/tankspill.ts';
-import { stepRigRoll } from '../physics/trailroll.ts';
+import { hitchTrailer, type Tractor } from '../physics/trailer.ts';
 import { ROLL_CLEAR_S, respawnBehind } from './resetspot.ts';
 import { stepSirens } from './sirens.ts';
 import { stepAiEngines } from './aiengines.ts';
@@ -46,8 +44,7 @@ import { stepLiquidSounds } from './liquidsounds.ts';
 import { stepMoreSounds } from './moresounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { FIX } from '../core/fixes.ts';
-import { stepLoad } from '../physics/cargoloose.ts';
-import { throwLoad } from '../world/loadthrow.ts';
+import { stepRigTrailer } from './rigstep.ts';
 import { towedBodies } from '../physics/trailer.ts';
 
 export function recoverCar(why: unknown) {
@@ -265,37 +262,13 @@ export function hitchPlayerTrailer() {
 }
 
 /**
- * The player's trailer for one step (hitched by stepCarSignals): the world's clamps and
- * their damage on it, its ground, then its body and the pin (physics/trailer.ts).
+ * The player's trailer for one step (hitched by stepCarSignals): game/rigstep.ts, as a traffic
+ * rig's.
  * @param inp this step's player input (its brake works the trailer's brakes)
  */
 function stepPlayerTrailer(inp: CarInput) {
-  const car = game.car as Tractor, trailer = car.trailer;
-  if (!trailer) return;
-  // (its pose before the step, for the drawing's interpolation: game/loop.ts)
-  trailer._p = { x: trailer.x, y: trailer.y, h: trailer.heading };
-  const vx0 = trailer.vx, vy0 = trailer.vy;
-  clampWorld(trailer, PHYSICS_STEP_SECONDS);
-  hit(trailer, vx0, vy0);
-  // (a tanker's leak: its litres out on the ground - world/tankspill.ts)
-  stepTankerLeak(trailer as never, PHYSICS_STEP_SECONDS);
-  applyGround(trailer, PHYSICS_STEP_SECONDS);
-  stepLoad(car as never, trailer as never, PHYSICS_STEP_SECONDS, Math.random);
-  if (trailer.load) trailer.load.carsOk = true;
-  throwLoad(trailer as never, game.cones as never, game.traffic);
-  // (?cargo: it rides the ground's height - on a hill or an elevated road its z stayed 0, and a car
-  // 1.4 m or more above that passed over it: contact.ts apartInAir)
-  if (FIX.cargo) {
-    trailer.zF = trailer.groundF;
-    trailer.zR = trailer.groundR;
-    trailer.z = (trailer.groundF + trailer.groundR) / 2;
-  }
-  // (the trailer tips and rolls, with its cab or alone - physics/trailroll.ts)
-  stepRigRoll(car, trailer, { vx: vx0, vy: vy0 },
-    () => stepTrailer(car, inp.brake, PHYSICS_STEP_SECONDS),
-    (body) => stepRoll(body, PHYSICS_STEP_SECONDS, (kind, side, weight) => hitRoll(body, kind,
-      side, weight)), PHYSICS_STEP_SECONDS);
-  mirrorLamps(car);
+  stepRigTrailer(game.car as Tractor, inp.brake, PHYSICS_STEP_SECONDS,
+    { cones: game.cones, traffic: game.traffic, rnd: Math.random });
 }
 
 /**
@@ -515,6 +488,17 @@ export function stepRaceFlow() {
 }
 
 /**
+ * A traffic rig's trailer for one step (?hwlorries: ai/trafficRig.ts): the player's step
+ * (game/rigstep.ts).
+ * @param car the rig's tractor
+ * @param brake its brake pedal
+ * @param dt the step, s
+ */
+function stepTrafficRig(car: Tractor, brake: number, dt: number) {
+  stepRigTrailer(car, brake, dt, { cones: game.cones, traffic: game.traffic, rnd: Math.random });
+}
+
+/**
  * TRAFFIC for one sim step, then the contact pass shared by you, the AI and the traffic.
  * @param tcars the traffic cars
  */
@@ -523,7 +507,7 @@ export function stepTrafficContacts(tcars: TrafficVehicle[]) {
   // you and the AI — full contact, damage
   if (tcars.length || game.traffic.want) game.traffic.step(PHYSICS_STEP_SECONDS,
     { player: game.car, others: realCars(), visible: onScreen,
-      held: startHeld() });
+      held: startHeld(), stepRig: stepTrafficRig });
   // the wake (physics/wake.ts) on the racers on the ground; a car in the air, or alone, has none
   for (const racer of [game.car, ...game.ai.map((entry) => entry.car)])
     racer.dragMul = racer.wakeDown = 1;

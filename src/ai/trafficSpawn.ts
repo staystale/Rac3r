@@ -8,6 +8,7 @@ import { CHASE_BEHIND, OWN_PAINT, PAINTS, SPAWN_AHEAD, SPAWN_BEHIND, VEH, geo, i
   from "./trafficCtx.ts";
 import { bridgeCarBodies } from "./trafficBridge.ts";
 import type { TrafficCtx, VisFn } from "./trafficCtx.ts";
+import { FIX } from "../core/fixes.ts";
 
 /** A random row of a weighted table (the weight is the last column). */
 export function pick<T extends (string | number)[]>(ctx: TrafficCtx, tab: T[]): T {
@@ -94,7 +95,7 @@ export function fresh(
     vWant: cruise(ctx, lane, lanes.length), s: dist, off, vAl: speed,
     ind: 0, indT: 0, think: ctx.rnd() * 0.3, keepLeftT: 0, wreck: false, deadT: 0,
     parked: false, kOff: null, kin: false, phys: true, dir, quick: false, racer: null, broke: null,
-    police: null,
+    police: null, rig: false,
   });
   // (a new car has no trip - ai/trafficTrips.ts)
   if (slot.trip) slot.trip = null;
@@ -143,6 +144,13 @@ export function rebuildCars(ctx: TrafficCtx) {
     if (slot.parked) continue;
     ctx.cars.push(slot.car);
     if (median == null || dirOf(slot) > 0) ctx.ourSide.push(slot.car);
+    // (?hwlorries: a rig's trailer is a body of the traffic too - ai/trafficRig.ts)
+    const trailer = FIX.hwlorries && slot.rig
+      ? (slot.car as { trailer?: TrafficVehicle }).trailer : null;
+    if (trailer) {
+      ctx.cars.push(trailer);
+      if (median == null || dirOf(slot) > 0) ctx.ourSide.push(trailer);
+    }
   }
   // (the bridges' cars live too - drawn and collided, ai/trafficBridge.ts)
   ctx.cars.push(...bridgeCarBodies(ctx));

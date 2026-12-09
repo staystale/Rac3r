@@ -1,0 +1,53 @@
+// game/rigstep.ts - A TRACTOR'S TRAILER FOR ONE STEP, for every rig on the road: the player's
+// (game/sim.ts) and a highway lorry's in the traffic (ai/trafficRig.ts). The world's clamps and
+// their damage on it, a tanker's leak, its ground, its load (strapped, thrown on a roll), its body
+// and the pin (physics/trailer.ts) and its tipping and rolling with its cab or alone
+// (physics/trailroll.ts). Moved here out of sim.ts's stepPlayerTrailer so a traffic rig runs the
+// same code - the player's path is the same statements in the same order.
+import { hit, hitRoll } from '../damage.ts';
+import { stepRoll } from '../roll.ts';
+import { applyGround } from '../world/wear.ts';
+import { clampWorld } from '../world/crossings.ts';
+import { mirrorLamps, stepTrailer, type Tractor } from '../physics/trailer.ts';
+import { stepTankerLeak } from '../world/tankspill.ts';
+import { stepRigRoll } from '../physics/trailroll.ts';
+import { FIX } from '../core/fixes.ts';
+import { stepLoad } from '../physics/cargoloose.ts';
+import { throwLoad } from '../world/loadthrow.ts';
+
+/** What a thrown load needs of the world: the cones and the traffic it may hit. */
+export interface RigWorld { cones: unknown; traffic: unknown; rnd: () => number }
+
+/**
+ * One physics step of a tractor's trailer, after the tractor's own step.
+ * @param car the tractor
+ * @param brake the tractor's brake pedal, 0..1 (the trailer's brakes follow it)
+ * @param dt the step, s
+ * @param world the cones, the traffic and the random source the load's break-up uses
+ */
+export function stepRigTrailer(car: Tractor, brake: number, dt: number, world: RigWorld): void {
+  const trailer = car.trailer;
+  if (!trailer) return;
+  // (its pose before the step, for the drawing's interpolation: game/loop.ts)
+  trailer._p = { x: trailer.x, y: trailer.y, h: trailer.heading };
+  const vx0 = trailer.vx, vy0 = trailer.vy;
+  clampWorld(trailer, dt);
+  hit(trailer, vx0, vy0);
+  // (a tanker's leak: its litres out on the ground - world/tankspill.ts)
+  stepTankerLeak(trailer as never, dt);
+  applyGround(trailer, dt);
+  stepLoad(car as never, trailer as never, dt, world.rnd);
+  if (trailer.load) trailer.load.carsOk = true;
+  throwLoad(trailer as never, world.cones as never, world.traffic as never);
+  // (?cargo: it rides the ground's height - on a hill or an elevated road its z stayed 0, and a car
+  // 1.4 m or more above that passed over it: contact.ts apartInAir)
+  if (FIX.cargo) {
+    trailer.zF = trailer.groundF;
+    trailer.zR = trailer.groundR;
+    trailer.z = (trailer.groundF + trailer.groundR) / 2;
+  }
+  // (the trailer tips and rolls, with its cab or alone - physics/trailroll.ts)
+  stepRigRoll(car, trailer, { vx: vx0, vy: vy0 }, () => stepTrailer(car, brake, dt),
+    (body) => stepRoll(body, dt, (kind, side, weight) => hitRoll(body, kind, side, weight)), dt);
+  mirrorLamps(car);
+}

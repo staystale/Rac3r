@@ -94,6 +94,8 @@ function slowIn(slot: TrafficCar, env: DriveEnv, laneNo: number) {
  * side).
  */
 function overtakeLane(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
+  // (a rig overtakes into the middle lane at most - ai/trafficRig.ts)
+  if (slot.rig) return slot.lane < 1 && laneClear(slot, env, slot.lane + 1) ? slot.lane + 1 : null;
   if (laneClear(slot, env, slot.lane + 1)) return slot.lane + 1;
   if (slot.racer) return laneClear(slot, env, slot.lane - 1) ? slot.lane - 1 : null;
   return ctx.rnd() < 0.3 && laneClear(slot, env, slot.lane - 1) && !slowIn(slot, env, slot.lane - 1)
@@ -115,7 +117,7 @@ function chooseLane(
   if (blocked) goLane = overtakeLane(ctx, slot, env);
   else if (slot.lane > 0 && slot.keepLeftT > 8 && laneClear(slot, env, slot.lane - 1)
     && !slowIn(slot, env, slot.lane - 1)) goLane = slot.lane - 1;   // keep left
-  else if (env.laneCount > 1 && rnd() < 0.004) {   // now and then, for no reason
+  else if (env.laneCount > 1 && !slot.rig && rnd() < 0.004) {   // now and then, for no reason
     const laneNo = slot.lane + (rnd() < 0.5 ? 1 : -1);
     if (laneClear(slot, env, laneNo)) goLane = laneNo;
   }

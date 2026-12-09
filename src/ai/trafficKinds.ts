@@ -12,6 +12,8 @@ import { setSpeed } from './trafficSpawn.ts';
 import { SPEEDER_KMH, SPEEDER_SHARE, makeSpeeder } from './trafficSpeeder.ts';
 import { makePolice, policeShare } from './trafficPolice.ts';
 import type { TrafficCar } from './types.ts';
+import { FIX } from '../core/fixes.ts';
+import { RIG_SPEED, makeRig, rigShare } from './trafficRig.ts';
 
 // the share of your way's cars that are quicker drivers, and their cruise, km/h
 const FAST_SHARE = 0.2, FAST_KMH = [125, 150];
@@ -19,7 +21,7 @@ const FAST_SHARE = 0.2, FAST_KMH = [125, 150];
 const CRUISE_KMH = 100;
 
 /** A driver: cruising, a quicker one, a speeder, the police. */
-export type Kind = 'cruise' | 'fast' | 'speeder' | 'police';
+export type Kind = 'cruise' | 'fast' | 'speeder' | 'police' | 'rig';
 
 /**
  * The driver a car joining the road is: now and then the police, either way
@@ -30,6 +32,8 @@ export type Kind = 'cruise' | 'fast' | 'speeder' | 'police';
  */
 export function dealKind(ctx: TrafficCtx, dir: number): Kind {
   if (ctx.rnd() < policeShare(ctx)) return 'police';
+  // (?hwlorries: now and then a lorry, either way - ai/trafficRig.ts)
+  if (FIX.hwlorries && ctx.rnd() < rigShare(ctx)) return 'rig';
   if (dir < 0) return 'cruise';
   if (ctx.rnd() < SPEEDER_SHARE) return 'speeder';
   if (ctx.rnd() < FAST_SHARE) return 'fast';
@@ -42,6 +46,7 @@ export function dealKind(ctx: TrafficCtx, dir: number): Kind {
  * @returns m/s
  */
 export function kindSpeed(kind: Kind): number {
+  if (kind === 'rig') return RIG_SPEED;
   const [low, high] = kind === 'speeder' ? SPEEDER_KMH : kind === 'fast' ? FAST_KMH
     : [CRUISE_KMH, CRUISE_KMH];
   return (low + high) / 2 / 3.6;
@@ -56,6 +61,7 @@ export function kindSpeed(kind: Kind): number {
  */
 export function applyKind(ctx: TrafficCtx, slot: TrafficCar, kind: Kind) {
   if (kind === 'speeder') makeSpeeder(ctx, slot);
+  else if (kind === 'rig') makeRig(ctx, slot);
   else if (kind === 'police') makePolice(ctx, slot);
   else if (kind === 'fast') {
     slot.vWant = Math.max(slot.vWant, (FAST_KMH[0] + ctx.rnd() * (FAST_KMH[1] - FAST_KMH[0]))
