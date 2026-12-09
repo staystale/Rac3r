@@ -8,6 +8,7 @@
 // reported (as a page error, at most once a REPORT_GAP_MS for each message).
 
 import { markCarExpected } from './cardrawstat.ts';
+import { beginPuffFrame, noteStageThrow } from './puffstat.ts';
 
 // ms between two reports of the same message
 const REPORT_GAP_MS = 2000;
@@ -81,13 +82,16 @@ export function guardStages(ctx: FrameContexts, stages: (() => void)[]) {
   const art = countedSaves(ctx.pctx), screen = countedSaves(ctx.mainCtx);
   // (the player's car is not meant to be drawn in the fly-in: its frames are not counted)
   markCarExpected(!ctx.camState.fly);
-  for (const stage of stages) {
+  // (and the puff pass is expected: render/puffstat.ts)
+  beginPuffFrame();
+  for (const [number, stage] of stages.entries()) {
     const artBegan = art.depth, screenBegan = screen.depth;
     try {
       stage();
     } catch (error) {
       recoverContext(ctx.pctx, artBegan, ctx.view.dpr);
       recoverContext(ctx.mainCtx, screenBegan, ctx.state.realDpr);
+      noteStageThrow(number, error instanceof Error ? error.message : String(error));
       reportStageError(error);
     }
   }

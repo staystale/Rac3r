@@ -83,6 +83,15 @@ try {
       + `${pops.length} (near you ${pops.filter((cut) => cut.near).length}), END POPS `
       + `${log.endedPops.length} (near you ${log.endedPops.filter((end) => end.near).length}) `
       + errs.join('; '));
+    // (the game's own counters, src/render/puffstat.ts: removed by cause, all / drawn above 0.05)
+    const own = await page.evaluate(async () => (await import('/src/render/puffstat.ts'))
+      .peekPuffStats());
+    const removed = Object.entries(own.removed).map(([cause, count]) =>
+      `${cause} ${count.all}/${count.seen}`).join(', ');
+    console.log(`  game counters: removed (all/seen) ${removed}; puff pass not reached (over-cars pool ${own.overSkipped}) `
+      + `${own.skippedFrames} of ${own.frames} frames; stage throws ${own.stageThrows} `
+      + `${own.lastThrow}; negative frame dt ${own.negativeDt} (min ${own.minDtMs.toFixed(3)} ms); off-screen skips ${own.offscreen}; peak pool ${own.peakPool}; `
+      + `seen going by kind ${JSON.stringify(own.seenKinds)} ${JSON.stringify(own.lastSeen)}`);
     await ctx.close();
   }
 } finally {

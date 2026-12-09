@@ -1,0 +1,3 @@
+seed 2: notNumber {"all":0,"seen":0} cars [] birth null WHY undefined
+seed 2: notNumber {"all":0,"seen":0} cars [] birth null WHY undefined
+seed 2: notNumber {"all":290,"seen":290} cars [] birth null WHY {"wallDt":0.01767635436638193,"air":{"x":-0.4793490225328699,"y":0.8930836773345148},"over":false,"vx":null,"vy":null,"x":null,"y":null,"age":0.05292144224165168,"life":1.5584253049269319,"airK":0.6111111111111112,"i":242,"n":248,"cars":[]}

@@ -94,6 +94,9 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?clockfix (12-09): a frame's game time is never negative (game/pacing.ts step): the last
+  // branch returned shown - before, below zero when the paced time ran ahead of the real one
+  clockfix: atLoad('clockfix'),
   // ?trafficgone (owner 12-08): a stopped or badly damaged traffic car is deleted out of view, not
   // put back after 6 s in view (ai/trafficStep.ts goneStuck)
   trafficgone: atLoad('trafficgone'),

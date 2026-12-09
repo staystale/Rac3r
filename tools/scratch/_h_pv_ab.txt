@@ -1,0 +1,8 @@
+== HEAD (round 1)
+844x390 seed 1 [] 40 s: tyre smoke puffs made 623, frames 2239, dt mean 17.84 p95 18.5 max 36.3 ms | puff pass frames 0, pass NOT reached 0 (over-cars pool 0; pool>0: 0), stage throws 0 {}  | NEGATIVE
+== FIXED+counters (round 1)
+844x390 seed 1 [] 40 s: tyre smoke puffs made 598, frames 2211, dt mean 18.06 p95 18.7 max 103.4 ms | puff pass frames 2298, pass NOT reached 0 (over-cars pool 0; pool>0: 0), stage throws 0 {}  | NEGA
+== HEAD (round 2)
+844x390 seed 1 [] 40 s: tyre smoke puffs made 655, frames 2214, dt mean 18.04 p95 18.7 max 54.8 ms | puff pass frames 0, pass NOT reached 0 (over-cars pool 0; pool>0: 0), stage throws 0 {}  | NEGATIVE
+== FIXED+counters (round 2)
+844x390 seed 1 [] 40 s: tyre smoke puffs made 648, frames 2157, dt mean 18.50 p95 18.9 max 206.0 ms | puff pass frames 2211, pass NOT reached 0 (over-cars pool 0; pool>0: 0), stage throws 0 {}  | NEGA
