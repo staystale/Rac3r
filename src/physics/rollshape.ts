@@ -28,8 +28,6 @@ const SHAPES: Record<string, RollShape> = {
   'mikra-r1': { round: 0.85, side: 0.9 },   // Micra: a bubble, rolls like a ball
   'kit-2l': { round: 0.6, side: 0.6 },   // 306 Maxi: a rounded hatch on wide arches
   'rx-super': { round: 0.45, side: 0.4 },   // Fiesta RX: wide arches and a wing
-  'banger-f2': { round: 0.15, side: 0.25 },   // BriSCA F2: an open cage, bars catch
-  'grass-special': { round: 0.15, side: 0.1 },   // autograss buggy: an open frame catches
   'drift-s13': { round: 0.5, side: 0.5 },   // S13: a low wedge coupe
   'f2-rwd': { round: 0.1, side: 0.03 },   // F2: open wheels and wings catch
   'bmv-m4gt3': { round: 0.5, side: 0.25 },   // M4 GT3: a wide, low coupe, a big wing
@@ -147,7 +145,6 @@ const SHAPES: Record<string, RollShape> = {
   'vaxhaul-vectrah': { round: 0.5, side: 0.5 },
   'renolt-lagoona': { round: 0.5, side: 0.5 },
   'citrone-xsarah': { round: 0.55, side: 0.5 },
-  'folks-beetel1200': { round: 0.6, side: 0.7 },
   'fyat-uno11': { round: 0.5, side: 0.6 },
   'renolt-cleo12': { round: 0.5, side: 0.55 },
   'fyat-pandah4x4': { round: 0.5, side: 0.9 },

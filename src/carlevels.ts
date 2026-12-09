@@ -92,7 +92,6 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'renolt-lagoona': [4, 3, 3, 4, 8],
   'citrone-xsarah': [5, 3, 4, 4, 8],
   // CAR BATCH 10 (newcars13.ts; ENGINE by power to weight)
-  'folks-beetel1200': [2, 3, 3, 3, 6],
   'fyat-uno11': [2, 3, 3, 3, 7],
   'renolt-cleo12': [2, 3, 3, 3, 8],
   'fyat-pandah4x4': [2, 4, 3, 3, 7],
@@ -136,8 +135,8 @@ const STOCK_LEVELS: Record<string, number[]> = {
   // (owner 12-01: "every stat has a little bit of room for upgrade, just to keep it fun and
   // playable")
   'track-rwd': [9, 9, 9, 9, 8], 'f2-rwd': [9, 9, 9, 9, 8], 'ts010': [9, 9, 9, 9, 8],
-  'rebelion-r13': [9, 9, 9, 9, 8], 'naffcar': [8, 8, 8, 8, 8], 'banger-f2': [5, 8, 6, 6, 8],
-  'grass-special': [8, 7, 7, 7, 8], 'effing-tt': [8, 8, 9, 8, 8],
+  'rebelion-r13': [9, 9, 9, 9, 8], 'naffcar': [8, 8, 8, 8, 8],
+  'effing-tt': [8, 8, 9, 8, 8],
   // the super trucks (EST, the ladder: 340 kW/t 8; a three-speed sequential 7; the long-travel
   // suspension 8, the lighter truck's 7; a steel tube frame 7, the lighter 6)
   // the vans as the Transits' [3,3,3,3,8]; the monster truck: 247 kW/t 7, a two-speed 6, the
@@ -225,7 +224,6 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'vaxhaul-vectrah': [2.0, 'na'],
   'renolt-lagoona': [2.0, 'na'],
   'citrone-xsarah': [2.0, 'na'],
-  'folks-beetel1200': [1.2, 'na'],
   'fyat-uno11': [1.1, 'na'],
   'renolt-cleo12': [1.2, 'na'],
   'fyat-pandah4x4': [1.1, 'na'],
@@ -260,8 +258,8 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'f1t-indya': [2.4, 'na'],
   'honder-ess2000': [2.0, 'na'], 'smurt-roadstar': [0.7, 'turbo'],
   'track-rwd': [1.6, 'turbo'], 'f2-rwd': [3.4, 'turbo'], 'ts010': [3.5, 'na'],
-  'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'], 'banger-f2': [2, 'na'],
-  'grass-special': [1.6, 'na'], 'effing-tt': [7.2, 'na'],
+  'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'],
+  'effing-tt': [7.2, 'na'],
   'vee-dub-transporta': [2.5, 'diesel'], 'citrone-berlingoh': [1.6, 'diesel'],
   'vaxhaul-vivarro': [2.0, 'diesel'], 'fjord-connectt': [1.8, 'diesel'],
   'gravedigga-monsta': [9.4, 'turbo'],

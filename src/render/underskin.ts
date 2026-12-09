@@ -22,7 +22,6 @@ import { endCrushPx, sideCrushPx } from "./cardamage.ts";
 // the bare metal's colours (render/carparts.ts's bits and the open cars' arms share them)
 const FRAME_DARK = '#16181d', STEEL = '#3a3d45', STEEL_LIGHT = '#5a5f69';
 const CORE = '#6f7782', FIN = '#4d545e', CARBON = '#1e2026', CARBON_LIGHT = '#2e3138';
-const TUBE = '#4a4f58';
 // the bumper beam's steel, light; the under-tray behind a bumper, in shadow; a door's floor and
 // carpet; a boot's floor; the spare wheel's tyre and its rim
 const BEAM = '#9aa0aa', UNDERTRAY = '#1e2026', FLOOR = '#2b2e35', CARPET = '#3a3d45';
@@ -300,31 +299,23 @@ function bootFloor(skin: SkinCtx, region: Region): void {
 
 /**
  * An open car's lost part: a single-seater's sidepod its radiator, its front or rear wing the
- * nose's or tail's crash structure; the buggy's panel or bar its frame tubes.
+ * nose's or tail's crash structure.
  * @param skin the painter's context
  * @param kind 'panel' or 'bumper'
  * @param corner its corner
  * @param region its place
  */
 function openCarPart(skin: SkinCtx, kind: string, corner: number, region: Region): void {
-  const { ctx, spec, sprite } = skin, mid = Math.round((sprite.Wp - 1) / 2);
-  const buggy = spec.kind === 'grass', side = corner % 2 ? 1 : -1;
+  const { ctx, sprite } = skin, mid = Math.round((sprite.Wp - 1) / 2);
+  const side = corner % 2 ? 1 : -1;
   if (kind === 'panel') {
     const inner = side > 0 ? region.y0 : region.y1, along = region.x1 - region.x0 + 1;
-    if (buggy) {
-      for (const step of [0, 3]) block(ctx, region.x0, inner + side * step, along, 1, TUBE);
-      return;
-    }
     const across = pxOf(0.2);
     radiator(ctx, region.x0 + Math.round(along * 0.2), side > 0 ? inner : inner - across + 1,
       Math.round(along * 0.6), across);
     return;
   }
   const front = corner < 2;
-  if (buggy) {
-    block(ctx, front ? region.x0 + 2 : region.x1 - 3, 2, 1, sprite.Wp - 4, TUBE);
-    return;
-  }
   const half = front ? 2 : 1, startX = front ? region.x0 : region.x0 + 2;
   const along = front ? region.x1 - region.x0 - 1 : region.x1 - region.x0 - 2;
   block(ctx, startX, mid - half, along, half * 2 + 1, CARBON);

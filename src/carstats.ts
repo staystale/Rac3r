@@ -172,30 +172,6 @@ const ROSTER_STATS: Record<string, CarStat> = {
       "tcs": false
     }
   },
-  "banger-f2": {
-    "topKph": 186,
-    "zeroTo100": 6.2,
-    "brake100": 37.2,
-    "gripG": 1.22,
-    "massKg": 1150,
-    "drive": "RWD",
-    "aids": {
-      "abs": false,
-      "tcs": false
-    }
-  },
-  "grass-special": {
-    "topKph": 179,
-    "zeroTo100": 3.9,
-    "brake100": 43.3,
-    "gripG": 1.25,
-    "massKg": 650,
-    "drive": "RWD",
-    "aids": {
-      "abs": false,
-      "tcs": false
-    }
-  },
   "drift-s13": {
     "topKph": 254,
     "zeroTo100": 5.8,

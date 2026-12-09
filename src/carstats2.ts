@@ -254,9 +254,7 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 0.82, "massKg": 1330, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
   "gravedigga-monsta": { "topKph": 124, "zeroTo100": 4.1, "brake100": 48,
     "gripG": 0.92, "massKg": 4536, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
-  // (measured alone: tools/carstats.mjs, the ten batch 10 switches on)
-  "folks-beetel1200": { "topKph": 111, "zeroTo100": 30.2, "brake100": 52.1,
-    "gripG": 0.83, "massKg": 800, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs, the nine batch 10 switches on)
   "fyat-uno11": { "topKph": 152, "zeroTo100": 15, "brake100": 48.4,
     "gripG": 0.95, "massKg": 780, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   "renolt-cleo12": { "topKph": 147, "zeroTo100": 17.3, "brake100": 47.7,
