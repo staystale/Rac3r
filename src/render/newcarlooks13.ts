@@ -10,30 +10,10 @@ import { INK, MESH, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { hatchCabin, folkPlan } from "./rxcarlooks.ts";
 import { roundLamps, roundPlan } from "./beginnerlooks.ts";
-import { FIX } from "../core/fixes.ts";
 import { inside } from "./newcarlooks.ts";
 
 /**
- * VOLKSVAGON BEETEL 1200 (VW Beetle): the rounded dome of a cabin, the little rounded bonnet, the
- * running boards, the chrome bumpers at both ends, the big round lamps on the wings, the louvred
- * engine lid at the tail.
- * @param spr the painting context
- */
-function paintBeetel(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
-  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.06, 0.3, 0.28));
-  hatchCabin(spr, { rear: 0.22, roofFrom: 0.32, roofTo: 0.5, screenTo: 0.62, half: 0.54 },
-    spr.roofShade);
-  for (const y of [1, wid - 2]) block(along(0.3), y, along(0.4), 1, INK);
-  for (let x = along(0.04); x < along(0.2); x += 2) block(x, mid - 5, 1, 11, INK);
-  block(len - 1, 2, 2, wid - 4, CHR);
-  block(0, 2, 2, wid - 4, CHR);
-  roundLamps(spr, 2, 4);
-  block(1, mid - 1, 1, 3, TAIL);
-}
-
-/**
- * The Beetle's plan as the real car's egg (?beetlefix): a half width at a share of its length
+ * The Beetle's plan as the real car's egg: a half width at a share of its length
  * (0 tail, 1 nose), as a share of the sprite's half - the back rounds up to the rear wings, the
  * body narrows to the doors and their running boards, the front wings bulge again, the nose
  * rounds off to a narrow lid.
@@ -41,25 +21,25 @@ function paintBeetel(spr: SpriteCtx): void {
  * @returns the half width, 0..1
  */
 function beetlePlan(share: number): number {
-  if (share < 0.2) return 0.6 + 0.4 * Math.sin((Math.PI / 2) * (share / 0.2));
+  if (share < 0.2) return 0.76 + 0.24 * Math.sin((Math.PI / 2) * (share / 0.2));
   const wings = Math.max(inside(share, 0.18, 0.34, 0.04), inside(share, 0.64, 0.88, 0.05));
-  const nose = share > 0.88 ? 0.55 + 0.45 * Math.sqrt(1 - ((share - 0.88) / 0.12) ** 2) : 1;
-  return (0.88 + 0.12 * wings) * nose;
+  const nose = share > 0.88 ? 0.72 + 0.28 * Math.sqrt(1 - ((share - 0.88) / 0.12) ** 2) : 1;
+  return (0.96 + 0.04 * wings) * nose;
 }
 
 /**
- * VOLKSVAGON BEETEL 1200 as the real car (?beetlefix; a Beetle 1200, 1960s-70s, 4.07 x 1.54 m): the
+ * VOLKSVAGON BEETEL 1200 as the real car (a Beetle 1200, 1960s-70s, 4.07 x 1.54 m): the
  * egg of a body with its separate wings, the running boards between them, the round lamps on the
  * front wings, the narrow dome of a cabin, the short front lid with its crease, the louvred engine
  * lid at the tail, thin chrome bumpers with their overriders.
  * @param spr the painting context
  */
-function paintBeetelFix(spr: SpriteCtx): void {
+function paintBeetel(spr: SpriteCtx): void {
   const { lengthPx: len, mid, light, block, along } = spr;
   planBody(spr, (x) => mid * beetlePlan(x / (len - 1)));
   hatchCabin(spr, { rear: 0.27, roofFrom: 0.33, roofTo: 0.5, screenTo: 0.6, half: 0.5 },
     spr.roofShade);
-  const edge = Math.round(mid * 0.88);
+  const edge = Math.round(mid * 0.96);
   for (const y of [mid - edge, mid + edge - 1]) {
     block(along(0.34), y, along(0.3), 2, INK);
     block(along(0.34), y, along(0.3), 1, SHADE_SOFT);
@@ -278,7 +258,7 @@ function paintPulsah(spr: SpriteCtx): void {
 
 /** Batch 10's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH10_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
-  ['folks-beetel1200', { paint: FIX.beetlefix ? paintBeetelFix : paintBeetel, bare: true }],
+  ['folks-beetel1200', { paint: paintBeetel, bare: true }],
   ['fyat-uno11', { paint: paintUno, bare: true }],
   ['renolt-cleo12', { paint: paintCleo, bare: true }],
   ['fyat-pandah4x4', { paint: paintPandah, bare: true }],

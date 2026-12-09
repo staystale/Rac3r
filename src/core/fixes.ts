@@ -62,7 +62,8 @@
 // soundtwins, surfacevar, rollstart2, watersplash, smokefade2, f1spread passed 12-08; car batch 7
 // (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super
 // Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
-// (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08.)
+// (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
+// beetlefix (option A: the full-width body, blunter ends) passed 12-09.)
 import { envValue } from './debug.ts';
 
 /**
@@ -138,10 +139,6 @@ export const FIX = {
   // ?ttfeel (owner 12-08: "maybe check them too", after the Super Trucks that spun): the trophy
   // truck's weight, tyres and axle stiffness from its real numbers (ttfeel.ts)
   ttfeel: atLoad('ttfeel'),
-  // ?beetlefix (owner 12-08: "redo the beetle, it's too long and doesn't look right"): the Beetle's
-  // top view as the real car's egg - the rounded tail and nose, the wings bulging at both ends, the
-  // running boards between them, the lamps on the front wings (render/newcarlooks13.ts)
-  beetlefix: atLoad('beetlefix'),
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),
