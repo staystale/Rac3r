@@ -71,7 +71,8 @@ export function puffAlpha(puff: Puff): number {
 export function waterAlpha(puff: Puff): number {
   // (a span of 0 would make NaN, which the canvas ignores: the last alpha stayed)
   const span = Math.max(1e-3, puff.span ?? puff.life);
-  const own = Math.max(0, 1 - puff.age / span);
+  // (puff.alpha: a faint one, as the bow ripple's dots)
+  const own = Math.max(0, 1 - puff.age / span) * (puff.alpha ?? 1);
   if (!puff.out) return own;
   return Math.min(own, Math.max(0, (puff.life - puff.age) / PUFF_OUT_S));
 }

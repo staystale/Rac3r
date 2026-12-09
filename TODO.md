@@ -6,7 +6,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 1. UNDER TEST (on the phone now)
 
-- [ ] ?bowwave - BUILT 12-09 (worker H, worker/h-bowwave): one curved bow wave ahead of the nose (render/watersplash.ts emitBowWave) in place of the per-wheel V, rings peel off behind; side spray and ripples kept. Not merged until the owner approves the picture.
+- [ ] ?bowwave - REWORKED 12-09 (worker H, worker/h-bowwave): the V spray kept (start clamped to the real nose), plus ONE thin bow ripple ahead of the nose (render/bowwave.ts) that carries on ahead when the car slows below the wave's speed; side spray and wheel ripples unchanged. Not merged until the owner approves the picture.
 - [ ] ?hwlorries - BUILT 12-08 (worker I, worker/i-hwlorries): articulated lorries (the Scanyah or the Volvoh, a real trailer by a rough real-world mix: curtainsider 39, box 15, flatbed 15, tanker 10, timber 5, transporter 5, military 1) in the highway traffic: 5% of new vehicles on motorway, interstate and dual, 3% walled, 1% single-lane and canyon roads; inside lane, 90 km/h, a lane change only to overtake, game/rigstep.ts shared with the player. The trailer choices beyond the curtainsider need ?cargo and ?cargomore; spills and loose cargo follow ?cargospill and ?cargoloose. Waiting for the phone test.
 - [ ] ?trafficgone - BUILT 12-08 (worker I, worker/i-traffic): the highway traffic's stuck or badly damaged cars are deleted out of view only (stopped 10 s, or wrecked and stopped 3 s in the lanes), a slightly damaged car that runs off is left alone; no fade (nothing is removed in view). Waiting for the phone test.
 - G2's ?tapfade (worker/g2-tapfade, f6ef15e2) is superseded by the passed TAP TO START on the loading page and will not be merged.
