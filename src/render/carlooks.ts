@@ -3,8 +3,7 @@
 // +x. Each keeps the car's size (its physics box) and paints its SECOND part (trim) big and its
 // THIRD (spr.third) as a detail, as asks of every car. The cars: the Golf and the M135i
 // (they shared one body), the quattro S1 E2, the 2022 F1 car (the F2 too), the Next Gen Cup car,
-// the Micra R1 and the Class 8 autograss buggy.
-import { shade } from "../render.ts";   // hoisted, only called at draw time (no cycle)
+// and the Micra R1.
 import { SPRITE_PPM } from "./shared.ts";
 import {
   cabin, numDigits, CHR, GLASS, HEAD, TAIL, WHITE, type SpriteCtx,
@@ -259,41 +258,6 @@ function paintMicra(spr: SpriteCtx): void {
   for (const y of [2, wid - 4]) block(0, y, 1, 2, TAIL);
 }
 
-/**
- * AUTOGRASS CLASS 8 SPECIAL: an open space-frame buggy - pods, nose, the cage, the engine out back.
- */
-function paintBuggy(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, paint, outline, light, trim, third, block,
-    along } = spr;
-  // the floor pan between the wheels
-  block(along(0.05), 4, along(0.88), wid - 8, STEEL);
-  // SIDE PODS and the NOSE in the body colour
-  for (const y of [3, wid - 8]) {
-    block(along(0.28), y, along(0.42), 5, outline);
-    block(along(0.29), y + 1, along(0.40), 3, paint);
-    block(along(0.29), y + 1, along(0.40), 1, light);
-  }
-  for (let x = along(0.70); x < len; x++) {
-    const half = Math.round(7 - 3 * (x - along(0.70)) / (len - along(0.70)));
-    block(x, mid - half, 1, half * 2 + 1, outline);
-    block(x, mid - half + 1, 1, half * 2 - 1, paint);
-  }
-  // the ENGINE behind the driver under its cover (the third colour), the filter, the exhaust
-  block(along(0.06), mid - 6, along(0.28), 13, outline);
-  block(along(0.07), mid - 5, along(0.26), 11, third);
-  block(along(0.10), mid - 3, along(0.10), 7, shade(third, 1.45));
-  block(along(0.24), mid - 2, 3, 5, '#d23b2a');
-  block(-1, mid + 4, 3, 2, CHR);
-  // the seat and the helmet
-  block(along(0.40), mid - 5, along(0.24), 11, GLASS); block(along(0.48), mid - 1, 3, 3, '#e4c23a');
-  // the ROLL CAGE (the second colour): two hoops, the side rails, the diagonal
-  block(along(0.38), mid - 7, 2, 15, trim); block(along(0.64), mid - 7, 2, 15, trim);
-  block(along(0.38), mid - 7, along(0.28), 2, trim);
-  block(along(0.38), mid + 6, along(0.28), 2, trim);
-  for (let i = 0; i < along(0.26); i++)
-    block(along(0.39) + i, Math.round(mid - 6 + i * 12 / along(0.26)), 1, 1, trim);
-}
-
 /** The redrawn bodies by car id: the painter, and bare = no closed shell under it. */
 // (wide: the sprite is as wide as the wheel track, the body its own width inside it)
 export const LOOKS = new Map<string, { paint: (spr: SpriteCtx) => void; bare?: boolean;
@@ -313,7 +277,7 @@ export const LOOKS = new Map<string, { paint: (spr: SpriteCtx) => void; bare?: b
   ['f1t-honder', { paint: paintModernOpenWheel, bare: true, wide: true }],
   ['f1t-indya', { paint: paintModernOpenWheel, bare: true, wide: true }],
   ['naffcar', { paint: paintNextGen }],
-  ['mikra-r1', { paint: paintMicra }], ['grass-special', { paint: paintBuggy, bare: true }],
+  ['mikra-r1', { paint: paintMicra }],
   // (the new cars: render/newcarlooks.ts)
   ...NEW_LOOKS, ...NEW_LOOKS_2, ...NEW_LOOKS_3, ...NEW_LOOKS_4, ...NEW_LOOKS_5, ...NEW_LOOKS_6,
   ...RX_LOOKS, ...BEGINNER_LOOKS, ...NEW_LOOKS_7,

@@ -47,8 +47,7 @@ export interface HangCar {
  * @param car the car
  * @returns open
  */
-const isOpenCar = (car: Pick<HangCar, 'spec'>) => car.spec?.kind === 'track'
-  || car.spec?.kind === 'grass';
+const isOpenCar = (car: Pick<HangCar, 'spec'>) => car.spec?.kind === 'track';
 
 /**
  * Whether an exhaust a hit would throw is left hanging instead (then it is gone from

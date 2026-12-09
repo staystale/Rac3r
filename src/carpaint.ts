@@ -25,8 +25,6 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'mikra-r1': { trim: '#f0f0ea', third: '#c8342a' },
   'kit-2l': { third: '#c8342a' },
   'rx-super': { trim: '#e0603a', third: '#16181d' },
-  'banger-f2': { third: '#3a3d45' },
-  'grass-special': { trim: '#c9ccd4', third: '#3a3d45' },
   'drift-s13': { trim: '#f0f0ea', third: '#e86fa8' },
   'porch-gt3r': { third: '#16181d' },
   'bmv-m4gt3': { third: '#16181d' },
@@ -206,8 +204,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'mikra-r1': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // 195/50 R15
   'kit-2l': { wF: 0.205, wR: 0.205, dia: 0.607, rim: 0.381 },   // EST 205/55 R15
   'rx-super': { wF: 0.235, wR: 0.235, dia: 0.620, rim: 0.432 },   // EST 235/40 R17
-  'banger-f2': { wF: 0.185, wR: 0.205, dia: 0.552, rim: 0.330 },   // EST 185/60 + 205/60 R13
-  'grass-special': { wF: 0.175, wR: 0.205, dia: 0.575, rim: 0.330 },   // EST 175/70 + 205/60 R13
   'drift-s13': { wF: 0.215, wR: 0.235, dia: 0.626, rim: 0.432 },   // EST 215/45 + 235/40 R17
   // 30/68-18 + 31/71-18 (one diameter: the mean of 680 and 710 mm)
   'porch-gt3r': { wF: 0.300, wR: 0.310, dia: 0.695, rim: 0.457 },

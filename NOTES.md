@@ -130,7 +130,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   MICKY TOMSON, BFGoodrich = BF GOODWRENCH, Firestone = FIRESTONED.
   CARS: VW = Folksvagon, BMW = BMV, Subaru = Subaroo, Volvo = Volvoh, Chevrolet = Chevvy, Audi =
   Ordi, JCB = JCBee, Mini = Minnie, Lamborghini = Lamburghini, Nissan = Nissun, Peugeot =
-  Pugoat (was Pugeot, owner 11-22), Ford = Fjord, NASCAR = Naffcar, Formula One / Two = Formula Won / Too, BriSCA = BriSKA. Porsche = Porch (owner-approved 11-16: the Porch 911
+  Pugoat (was Pugeot, owner 11-22), Ford = Fjord, NASCAR = Naffcar, Formula One / Two = Formula Won / Too, Porsche = Porch (owner-approved 11-16: the Porch 911
   GT3 Arr; a model's R = Arr, as the Volvoh V70 Arr), Caterham = Caterpillar (the Caterpillar Seven), Transit = Transfit (the Fjord Transfit), F-150 = Effing-150 (the Fjord Effing-150 Trophy Truck), Honda = Honder, Civic = Civvic (the Honder Civvic Type Arr BTCC), Land Rover = Lend Rover, Defender = Defunder (the Lend Rover Defunder 110), Focus = Focust (the Fjord Focust ST), Renault = Renolt, Clio = Cleo (the Renolt Cleo Cup, the Renolt Cleo RS 200). BATCH 1 (owner 11-22): Vauxhall = Vaxhaul (the Vaxhaul Coarsa, the Vaxhaul Ashtray), Skoda =
   Skode (the Skode Octayevia), Mercedes = Mershady (the Mershady Sprintah), the Fjord Fiester, Toyota =
   Toyoter (the Toyoter Yawris), the Folksvagon Pollo, the Nissun Cashcow, Kia = Kiya (the Kiya
@@ -190,8 +190,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Sport Kwattro S1), WRX = WRZ (the Subaroo WRZ), M135i = Em135Aye (the BMV Em135Aye), the BMV E36
   Peak (the E36 hill climb car), the BMV M4 GT3, Chevelle = Shovelle (the Chevvy Shovelle SS 454),
   Cooper = Cooped (the Minnie Cooped S), Micra = Mikra (the Nissun Mikra R1), Silvia = Sylvya (the
-  Nissun Sylvya S13 D), Fastrac = Fastrack (the JCBee Fastrack 8330), the Naffcar V8, the BriSKA F2
-  Stocker, the Autograss Special.
+  Nissun Sylvya S13 D), Fastrac = Fastrack (the JCBee Fastrack 8330), the Naffcar V8.
   BATCH 6 PART B (12-06): Dodge = Doge (OWNER-APPROVED 12-06: the Doge Chargah R/T). PROPOSED 12-06,
   owner to approve: Mustang = Mustung (the Fjord Mustung GT), Charger = Chargah, 350Z = 350Zed (the
   Nissun 350Zed), Supra = Soopra (the Toyoter Soopra Mk4 TT), Shogun = Showgun (the Mitsubushy

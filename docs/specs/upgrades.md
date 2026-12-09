@@ -42,8 +42,7 @@ so every stat has a little bit of room for upgrade, just to keep it fun and play
 LEVEL IS 10 on any stat - 9 at most, 10 always an upgrade.
 EVERY CAR HAS STATS (owner 11-30, replacing "purpose-built cars stay fixed spec": "It should have stats
 like every other car, even if they're all or mostly maxed out"): the purpose-built cars - Formula Won,
-Formula Too, Toyoter TS010, Rebelion R13, Olsbugs RX Lite, Naffcar V8, BriSKA F2 Stocker, Autograss
-Special, the Effing-150 Trophy Truck, BMV E36 Peak - have their own stock levels on the same ladder,
+Formula Too, Toyoter TS010, Rebelion R13, Olsbugs RX Lite, Naffcar V8, the Effing-150 Trophy Truck, BMV E36 Peak - have their own stock levels on the same ladder,
 mostly 8-10 with headroom where it fits (the table below), QUALITY 8 (their fault rate as the old
 fixed spec's); their upgrades work as any car's. ENGINE above a stock of 8 steps the swap headroom's
 gentle ratio (9 -> 10: x1.09). Hoonigan's 911 later ("only sold in that state").
@@ -273,8 +272,6 @@ TARGET row is the level its road car reaches that build at.
 | Nissun Mikra R1 | RACE TARGET: R1 club, of road Micra (to build) | 91 | 5 (owner: club 5-6, blueprinted) | 5 | 6 | 6 | 8 |
 | Pugoat 306 Maxxi | RACE TARGET: F2 kit car, of road 306 GTI-6 (to build) | 217 | 7 | 7 | 8 | 7 | 8 |
 | Fjord Fiester RX | RACE TARGET: RX Supercar, of Fjord Fiester (in the roster) | 349 | 8 | 8 | 8 | 8 | 8 |
-| BriSKA F2 Stocker | purpose-built, its own levels | 120 | 5 | 8 | 6 | 6 | 8 |
-| Autograss Special | purpose-built, its own levels | 343 | 8 | 7 | 7 | 7 | 8 |
 | Nissun Sylvya S13 D | RACE TARGET: Pro drift, of road Silvia S13 (to build) | 364 | 8 | 6 | 7 | 7 | 8 |
 | Formula Too | purpose-built, its own levels | 613 | 9 | 9 | 9 | 9 | 8 |
 | Porch 911 GT3 Arr | RACE TARGET: GT3, of road 911 GT3 (to build) | 333 | 8 | 8 | 8 | 8 | 8 |

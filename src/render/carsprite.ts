@@ -487,23 +487,6 @@ function paintRxcar(spr: SpriteCtx): void {
   block(-2, -3, 4, 1, light);
 }
 
-/** Paints the banger. */
-function paintBanger(spr: SpriteCtx): void {
-  const { lengthPx, widthPx, trim, block, along } = spr;
-  // BRISKA F2 STOCKER — a saloon shell in a steel cage: massive front + rear BUMPERS (wider
-  // than the car), NERF RAILS down both sides,
-  // the ROOF in the grade colour (trim), a wire mesh where the windscreen was
-  cabin(spr, along(0.18), along(0.28), along(0.60), along(0.70), trim);
-  for (let x = along(0.61); x < along(0.70); x += 2) block(x, 3, 1, widthPx - 6, '#55585f');
-  const steel = spr.third, edge = shade(steel, 1.45);
-  block(lengthPx, -2, 2, widthPx + 4, steel);
-  block(lengthPx + 1, -2, 1, widthPx + 4, edge);
-  block(-2, -2, 2, widthPx + 4, steel); block(-2, -2, 1, widthPx + 4, edge);
-  block(along(0.22), -1, along(0.56), 1, steel);
-  block(along(0.22), widthPx, along(0.56), 1, steel);
-}
-
-
 /** Paints the drift coupe: pop-up lamps, vents, ducktail spoiler, tow strap. */
 function paintDrift(spr: SpriteCtx): void {
   const { lengthPx, widthPx, mid, outline, trim, block, along } = spr;
@@ -545,11 +528,11 @@ function paintHatch(spr: SpriteCtx): void {
 const CAR_BODIES = new Map<string, (spr: SpriteCtx) => void>([
   ['estate', paintEstate], ['muscle', paintMuscle], ['saloon', paintSaloon], ['wrz', paintWrz],
   ['mini', paintMini], ['lambo', paintLambo], ['kit', paintKit], ['rxcar', paintRxcar],
-  ['banger', paintBanger], ['drift', paintDrift],
+  ['drift', paintDrift],
 ]);
 
 /** The kinds whose body painter draws its own lamps. */
-const OWN_LAMPS = ['saloon', 'wrz', 'mini', 'lambo', 'drift', 'grass'];
+const OWN_LAMPS = ['saloon', 'wrz', 'mini', 'lambo', 'drift'];
 
 /**
  * Paints the shell, the kind's body and the lamps of an ordinary car.
@@ -598,7 +581,7 @@ function paintRaceNumber(spr: SpriteCtx): void {
   const numSpot = {
     ...BATCH_NUM_SPOTS,
     mini: [0.43, 2], lambo: [0.84, 1], mikra: [0.37, 2], kit: [0.385, 2], rxcar: [0.36, 2],
-    banger: [0.44, 2], grass: [0.84, 1], drift: [0.405, 2], track: [0.76, 1],
+    drift: [0.405, 2], track: [0.76, 1],
     tractor: [0.78, 2], estate: [0.34, 2], muscle: [0.37, 2], stock: [0.41, 2],
     saloon: [0.43, 2], wrz: [0.435, 2], porch: [0.46, 2], m4gt3: [0.42, 2], seven: [0.68, 1],
     van: [0.40, 2], custom: [0.4, 2], trophy: [0.50, 2], btcc: [0.42, 2], corolla: [0.4, 2],
