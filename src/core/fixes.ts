@@ -62,7 +62,8 @@
 // soundtwins, surfacevar, rollstart2, watersplash, smokefade2, f1spread passed 12-08; car batch 7
 // (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super
 // Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
-// (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08.)
+// (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
+// beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09.)
 import { envValue } from './debug.ts';
 
 /**
@@ -161,7 +162,6 @@ export const FIX = {
   monsta: atLoad('monsta'),
   // CAR BATCH 10 (padding the thin classes; newcars13.ts, render/newcarlooks13.ts), each its own
   // switch
-  beetel: atLoad('beetel'),
   uno: atLoad('uno'),
   cleo12: atLoad('cleo12'),
   pandah: atLoad('pandah'),

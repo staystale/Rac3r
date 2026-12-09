@@ -1,8 +1,8 @@
 // render/newcarlooks13.ts - CAR BATCH 10's bodies from above (newcars13.ts), each its own painter,
 // built from the earlier batches' helpers (render/newcarlooks.ts planBody; render/rxcarlooks.ts
-// hatchCabin and folkPlan; render/beginnerlooks.ts roundPlan and roundLamps). Ten small hatches
-// that must not look alike (owner), so each has its own outline and its own face: the Beetle's
-// dome and running boards, the Uno's tall square glasshouse, the Clio's wrap lamps, the Panda's
+// hatchCabin and folkPlan; render/beginnerlooks.ts roundPlan and roundLamps). Nine small hatches
+// that must not look alike (owner), so each has its own outline and its own face:
+// the Uno's tall square glasshouse, the Clio's wrap lamps, the Panda's
 // slab sides and roof rails, the Aygo's egg and big glass, the Micra's bubble, the Fiesta's oval
 // grille, the Focus's sharp swept lamps, the CRX's wedge and cut-off tail, the Pulsar's wing.
 import { CHR, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
@@ -10,25 +10,6 @@ import { INK, MESH, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { hatchCabin, folkPlan } from "./rxcarlooks.ts";
 import { roundLamps, roundPlan } from "./beginnerlooks.ts";
-
-/**
- * VOLKSVAGON BEETEL 1200 (VW Beetle): the rounded dome of a cabin, the little rounded bonnet, the
- * running boards, the chrome bumpers at both ends, the big round lamps on the wings, the louvred
- * engine lid at the tail.
- * @param spr the painting context
- */
-function paintBeetel(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
-  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.06, 0.3, 0.28));
-  hatchCabin(spr, { rear: 0.22, roofFrom: 0.32, roofTo: 0.5, screenTo: 0.62, half: 0.54 },
-    spr.roofShade);
-  for (const y of [1, wid - 2]) block(along(0.3), y, along(0.4), 1, INK);
-  for (let x = along(0.04); x < along(0.2); x += 2) block(x, mid - 5, 1, 11, INK);
-  block(len - 1, 2, 2, wid - 4, CHR);
-  block(0, 2, 2, wid - 4, CHR);
-  roundLamps(spr, 2, 4);
-  block(1, mid - 1, 1, 3, TAIL);
-}
 
 /**
  * FYAT UNO 1.1 (Fiat Uno): the square, tall greenhouse, slab sides, black plastic bumpers, the
@@ -225,7 +206,6 @@ function paintPulsah(spr: SpriteCtx): void {
 
 /** Batch 10's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH10_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
-  ['folks-beetel1200', { paint: paintBeetel, bare: true }],
   ['fyat-uno11', { paint: paintUno, bare: true }],
   ['renolt-cleo12', { paint: paintCleo, bare: true }],
   ['fyat-pandah4x4', { paint: paintPandah, bare: true }],

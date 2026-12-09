@@ -76,6 +76,8 @@ function printErrors() {
 
 // the player's car draw per session: the post's numbers added up (noteCarDraw)
 const CAR_DRAW = new Map();
+// the puff counters per session (src/render/puffstat.ts), added up over the posts
+const PUFFS = new Map();
 
 /**
  * Keeps a post's car-draw numbers (src/render/cardrawstat.ts): the counts add up per session, the
@@ -98,6 +100,39 @@ function noteCarDraw(report) {
   session.heldMb = Math.max(session.heldMb, draw.heldMb);
   session.canvases = Math.max(session.canvases, draw.canvases);
   session.levels.add(draw.level);
+}
+
+/**
+ * Adds a post's puff counters (src/render/puffstat.ts) to its session's.
+ * @param {object} report the post
+ */
+function notePuffs(report) {
+  const puffs = report.puffs;
+  if (!puffs) return;
+  if (!PUFFS.has(report.session)) {
+    PUFFS.set(report.session, { report, frames: 0, skipped: 0, throws: 0, removed: {}, last: '' });
+  }
+  const session = PUFFS.get(report.session);
+  session.frames += puffs.frames;
+  session.skipped += puffs.skippedFrames;
+  session.throws += puffs.stageThrows;
+  if (puffs.lastThrow) session.last = puffs.lastThrow;
+  for (const [cause, count] of Object.entries(puffs.removed)) {
+    const sum = session.removed[cause] ?? (session.removed[cause] = { all: 0, seen: 0 });
+    sum.all += count.all;
+    sum.seen += count.seen;
+  }
+}
+
+/** Prints, per session, where puffs stopped being drawn (removed by cause: all / seen > 0.05). */
+function printPuffs() {
+  for (const [id, session] of PUFFS) {
+    const removed = Object.entries(session.removed)
+      .map(([cause, count]) => `${cause} ${count.all}/${count.seen}`).join(', ');
+    console.log(`PUFFS session ${id} (${session.report.query}): ${session.frames} frames, puff `
+      + `pass not reached ${session.skipped}, stage throws ${session.throws} ${session.last}; `
+      + `removed (all/seen): ${removed}`);
+  }
 }
 
 /** Prints, per session, whether the player's car was drawn every frame. */
@@ -129,6 +164,7 @@ function readRuns() {
     if (report.at < since) continue;
     noteErrors(report);
     noteCarDraw(report);
+    notePuffs(report);
     addTo(report, true, report.frames.filter((frame) => frame[9] === 1));
     addTo(report, false, report.frames.filter((frame) => frame[9] !== 1));
   }
@@ -307,3 +343,4 @@ for (const run of readRuns()) {
 }
 printErrors();
 printCarDraw();
+printPuffs();

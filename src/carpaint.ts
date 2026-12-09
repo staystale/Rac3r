@@ -25,8 +25,6 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'mikra-r1': { trim: '#f0f0ea', third: '#c8342a' },
   'kit-2l': { third: '#c8342a' },
   'rx-super': { trim: '#e0603a', third: '#16181d' },
-  'banger-f2': { third: '#3a3d45' },
-  'grass-special': { trim: '#c9ccd4', third: '#3a3d45' },
   'drift-s13': { trim: '#f0f0ea', third: '#e86fa8' },
   'porch-gt3r': { third: '#16181d' },
   'bmv-m4gt3': { third: '#16181d' },
@@ -134,7 +132,6 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'vaxhaul-vectrah': { third: '#16181d' },
   'renolt-lagoona': { third: '#16181d' },
   'citrone-xsarah': { third: '#16181d' },
-  'folks-beetel1200': { third: '#c9ccd4' },
   'fyat-uno11': { third: '#16181d' },
   'renolt-cleo12': { third: '#c9ccd4' },
   'fyat-pandah4x4': { third: '#16181d' },
@@ -206,8 +203,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'mikra-r1': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // 195/50 R15
   'kit-2l': { wF: 0.205, wR: 0.205, dia: 0.607, rim: 0.381 },   // EST 205/55 R15
   'rx-super': { wF: 0.235, wR: 0.235, dia: 0.620, rim: 0.432 },   // EST 235/40 R17
-  'banger-f2': { wF: 0.185, wR: 0.205, dia: 0.552, rim: 0.330 },   // EST 185/60 + 205/60 R13
-  'grass-special': { wF: 0.175, wR: 0.205, dia: 0.575, rim: 0.330 },   // EST 175/70 + 205/60 R13
   'drift-s13': { wF: 0.215, wR: 0.235, dia: 0.626, rim: 0.432 },   // EST 215/45 + 235/40 R17
   // 30/68-18 + 31/71-18 (one diameter: the mean of 680 and 710 mm)
   'porch-gt3r': { wF: 0.300, wR: 0.310, dia: 0.695, rim: 0.457 },
@@ -339,7 +334,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'vaxhaul-vectrah': { wF: 0.195, wR: 0.195, dia: 0.6345, rim: 0.381 },   // 195/65 R15
   'renolt-lagoona': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
   'citrone-xsarah': { wF: 0.195, wR: 0.195, dia: 0.5955, rim: 0.381 },   // 195/55 R15
-  'folks-beetel1200': { wF: 0.165, wR: 0.165, dia: 0.645, rim: 0.381 },   // 165/80 R15
   'fyat-uno11': { wF: 0.145, wR: 0.145, dia: 0.5332, rim: 0.33 },   // 145/70 R13
   'renolt-cleo12': { wF: 0.155, wR: 0.155, dia: 0.5472, rim: 0.33 },   // 155/70 R13
   'fyat-pandah4x4': { wF: 0.145, wR: 0.145, dia: 0.5332, rim: 0.33 },   // 145/70 R13

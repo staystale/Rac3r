@@ -8,7 +8,7 @@ import type { Cam, CamCar, CamState, Fly, TileBudget, View } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { keptFlyPicture } from './flypicture.ts';
 import { followPush, hudClearPush } from './hudclear.ts';
-import { clampZoom, fitCamera, longRig, newLongState, stepReverse } from './longcam.ts';
+import { isReversing, leadForRig, longRig, pushLimits, rigZoom } from './longcam.ts';
 import type { ClearRect, PushAxis } from './hudclear.ts';
 
 // what createCamera destructures from the renderer
@@ -96,7 +96,7 @@ const OVERVIEW_MAX_PX = 4096;
  * @param wallDt wall-clock frame time
  */
 function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
-  const { view, cam, PPMz } = ctx;
+  const { view, cam, PPMz, camState } = ctx;
   // Lead scaled by the zoom: at 50 m/s a flat 0.35 s lead is 18 m, which on a zoomed-in view
   // shoves the car to the edge of the screen. Zoomed out there is room for it, zoomed in there
   // is not.
@@ -119,6 +119,17 @@ function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
     sideLimit = 0.2 * view.W / ppm;
     leadX = Math.max(-sideLimit, Math.min(sideLimit, hwy.camDir.x * ahead));
     leadY = hwy.camDir.y * ahead; }
+  // (?longcam: a long vehicle keeps the whole rig in view and, reversing, leans toward its rear -
+  // as a change to this look-ahead, which the blend below eases like any other)
+  const rig = longRig(car);
+  camState.reversing = rig ? isReversing(car, camState.reversing === true) : false;
+  if (rig) {
+    const goal = leadForRig({ x: leadX, y: leadY },
+      car as CamCar & { heading: number }, rig, { W: view.W, H: view.H, ppm: PPMz() },
+      camState.reversing);
+    leadX = goal.x;
+    leadY = goal.y;
+  }
   if (!cam.initialised) { cam.lx = leadX; cam.ly = leadY; cam.initialised = true; }
   // hand-over from the fly-in
   if (cam.lx === undefined) { cam.lx = cam.x - car.x; cam.ly = cam.y - car.y; }
@@ -271,7 +282,7 @@ export function flyViewAt(fly: Fly, car: CamCar, progress: number) {
     x: fly.cx + (targetX - fly.cx) * pan,
     y: fly.cy + (targetY - fly.cy) * pan,
     // ease in log space: even feel
-    zoom: Math.exp(Math.log(fly.z0) + (Math.log(1) - Math.log(fly.z0)) * eased),
+    zoom: Math.exp(Math.log(fly.z0) + (Math.log(fly.zEnd ?? 1) - Math.log(fly.z0)) * eased),
   };
 }
 
@@ -286,6 +297,9 @@ function stepFly(ctx: CameraCtx, car: CamCar, wallDt: number) {
   const { view, cam, camState } = ctx;
   if (!camState.fly) return false;
   camState.fly.t += wallDt;
+  // (?longcam: it lands at the zoom the rig fits at, the speed zoom's own spring takes over there)
+  const rig = longRig(car);
+  camState.fly.zEnd = rig ? Math.max(ZOOM_MIN, Math.min(1, rigZoom(rig, view, false))) : 1;
   const progress = Math.min(1, Math.max(0, camState.fly.t - FLY_HOLD) / FLY_TIME);
   const place = flyViewAt(camState.fly, car, progress);
   cam.x = place.x;
@@ -305,10 +319,6 @@ function stepFly(ctx: CameraCtx, car: CamCar, wallDt: number) {
 function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   const { view, camState } = ctx;
   if (camState.pinZoom) { view.zoom = camState.pinZoom; return; }
-  // (?longcam: the zoom the speed spring set is its own; the rig's clamp comes over it below)
-  const rig = longRig(car), long = rig ? (camState.long ||= newLongState()) : null;
-  if (!rig) camState.long = undefined;
-  if (long && long.base !== null && view.zoom === long.set) view.zoom = long.base;
   // PROPORTIONAL TO SPEED, properly: hold the TIME-to-horizon constant rather than easing along
   // an arbitrary curve. You always see LOOKAHEAD seconds of road, so the distance visible scales
   // directly with how fast you are covering it - which is what "zoom out proportional to speed"
@@ -322,12 +332,11 @@ function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   // the zoom hold looks further ahead (owner: "it could maybe zoom out a bit easier with speed")
   const lookahead = LOOKAHEAD * ZOOM_SPRING_LOOKAHEAD;
   const want = speed > 1 ? view.W / (view.PPM * speed * lookahead) : 1;
-  const target = Math.max(ZOOM_MIN, Math.min(1, want));
+  // (?longcam: a long vehicle's fit is a second ceiling on the target, eased by the same spring)
+  const rig = longRig(car);
+  const ceiling = rig ? rigZoom(rig, view, camState.reversing === true) : 1;
+  const target = Math.max(ZOOM_MIN, Math.min(1, want, ceiling));
   springZoom(ctx, target, wallDt);
-  if (long && rig) {
-    long.base = view.zoom;
-    clampZoom(long, view, rig, ZOOM_MIN, wallDt, stepReverse(long, car, wallDt));
-  }
 }
 
 // ZOOM HOLD. An eased zoom moved a little almost every frame while driving (tools/wobblecheck,
@@ -407,9 +416,14 @@ function clearHud(ctx: CameraCtx, car: ClearCar, wallDt: number) {
   const ppm = ctx.PPMz(), cos = Math.abs(Math.cos(car.heading)),
     sin = Math.abs(Math.sin(car.heading)), halfLen = car.spec.len / 2 * ppm,
     halfWid = car.spec.wid / 2 * ppm;
-  const [right, down] = hudClearPush({ centreX: (car.x - cam.x) * ppm + view.W / 2,
+  const [wantRight, wantDown] = hudClearPush({ centreX: (car.x - cam.x) * ppm + view.W / 2,
     centreY: (car.y - cam.y) * ppm + view.H / 2, halfX: cos * halfLen + sin * halfWid,
     halfY: sin * halfLen + cos * halfWid }, rects, view.W, view.H);
+  // (?longcam: the HUD's push never takes the long vehicle's rig off the screen)
+  const rig = longRig(car);
+  const limits = rig ? pushLimits(rig, cam, view, ppm) : null;
+  const right = limits ? Math.max(limits.x[0], Math.min(limits.x[1], wantRight)) : wantRight;
+  const down = limits ? Math.max(limits.y[0], Math.min(limits.y[1], wantDown)) : wantDown;
   const whole = Math.hypot(car.x - clear.carX, car.y - clear.carY) > CLEAR_TELEPORT_M;
   clear.carX = car.x;
   clear.carY = car.y;
@@ -443,16 +457,7 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
     follow: (car: CamCar, wallDt: number) => followCar(ctx, car, wallDt),
     updateFly: (car: CamCar, wallDt: number) => stepFly(ctx, car, wallDt),
     updateZoom: (car: CamCar, wallDt: number) => stepZoom(ctx, car, wallDt),
-    clearHud: (car: ClearCar, wallDt: number) => {
-      clearHud(ctx, car, wallDt);
-      const rig = longRig(car);
-      if (rig && camState.long && !camState.fly && !camState.menuView) {
-        // (?longcam: the whole rig kept on the screen, the view eased toward its rear in reverse)
-        const heading = car.heading;
-        fitCamera(cam, view, PPMz(), rig, [-Math.cos(heading), -Math.sin(heading)],
-          camState.long.reverse);
-      }
-    },
+    clearHud: (car: ClearCar, wallDt: number) => clearHud(ctx, car, wallDt),
     setHudKeepout: (source: (width: number, height: number) => ClearRect[]) => {
       ctx.keepout = source;
     },

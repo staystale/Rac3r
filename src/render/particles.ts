@@ -8,8 +8,9 @@ import type {
   Cam, Chip, ParticleCar, Puff, PuffHit, RenderMarks, RenderWheel, View,
 } from "./types.ts";
 import {
-  dropChip, dropOldest, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, retirePuff,
+  dropChip, dropOldest, drawPuffsCheap, fadeFaintest, puffMaxAtLoad, retirePuff, shownAlpha,
 } from './fxroom.ts';
+import { notePuffRemoved } from './puffstat.ts';
 import { emitTankSpray, liquidOf, type WaterPuff } from './watersplash.ts';
 import { emitWaterAndSound } from './watersound.ts';
 import { tyreSmokeStrength } from './tyresmoke.ts';
@@ -156,7 +157,11 @@ function makeRoom(ctx: ParticleCtx, puffs: Puff[], rgb: string): void {
   }
   // (one that is on the screen fades out, the faintest, instead of going at once; the oldest or an
   // AI's goes only when every puff is already fading)
-  if (offAt >= 0) { puffs.splice(offAt, 1); return; }
+  if (offAt >= 0) {
+    notePuffRemoved('offscreenRoom', shownAlpha(puffs[offAt]), puffs[offAt]);
+    puffs.splice(offAt, 1);
+    return;
+  }
   if (fadeFaintest(puffs)) return;
   if (aiAt >= 0) retirePuff(puffs, aiAt, fading);
   else dropOldest(puffs, rgb, fading);

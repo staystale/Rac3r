@@ -19,6 +19,15 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-09, SMOKE PUFFS NO LONGER VANISH TOGETHER + THE CLOCK FIX (owner: "Smoke puffs" passed; clockfix "Yes"; ?clockfix deleted, the default)
+- [x] A negative frame time from game/pacing.ts made every puff NaN at once (render/airflow.ts sqrt), the whole pool removed: render guard (worker H) and pacing.ts step() never below zero. Owner phone, 4 levels with ?clockfix=1&report=1: 45748 frames, notNumber 0, negative frames 0. Knobhill 19 AI before: 94-747 puffs lost at once in 6 of 14 runs; after 0 in 6. Puff counters stay in ?report=1.
+
+## CULLED 12-09, THE FOLKSVAGON BEETEL 1200 (owner: "cull the beetle, we aren't getting it right"; it had passed as option A earlier that day)
+- [x] DONE (worker/g2-cull2): folks-beetel1200 deleted the way the F2 Stocker was: the roster row and its traffic weight (src/newcars13.ts), carbits10, carclass (Hatch up to 1.2 L City), carlevels, carpaint, carreal, carstats2, carvalues, physics/rollshape and wake, render/carprofile2, carshade, carsprite (race number spot), enginesmoke, newcarlooks13 (paintBeetel, beetlePlan, its looks row and the now-unused inside import), tools/lib/realfigures.mjs and the dead ?beetel switch in core/fixes.ts. A saved profile that owned it still loads (menu/profile.ts).
+
+## CULLED 12-08/12-09, THE BriSKA F2 STOCKER, THE AUTOGRASS SPECIAL AND THEIR CLASSES (owner: "Cull stock car too"; "stock car is a race event, ignore it, that's fine. Get rid of the class too."; the Autograss Special: "Cull it")
+- [x] DONE (worker/g2-cull): banger-f2 and grass-special deleted with the Stock car class, the Grass track class and the STOCK / GRASS family, with every reference: the rows and their curves, carclass, carlevels, carpaint, carvalues, carstats, carbits, rollshape, wake, the side profiles, crest shading, the buggy painter (paintBuggy) and the banger painter (paintBanger), the open-buggy part drawing (underskin, debris, hanging, openwheel and the 'grass' and 'banger' kinds), the 'stock' tyre class in the tyre lists, the tools, the specs and the baseline. The stock-car oval and the grass-track LEVELS stay as venues; their AI fields come from the player's class like every level. The kei three (Capuchino, Beet, Copenn) are HELD: owner "leave it for now, remind me tomorrow".
+
 ## REJECTED 12-08, THE ELEVEN REDRAWN EARLY CARS (owner: "The redrawn cars are awful. Keep the original looks, but maybe make any fixes needed to those cars so they can be painted / damaged the same as the rest."; ?carredo1 and render/carredo.ts deleted)
 - [x] The eleven cars drawn by the generic shell (the Mini Cooper S, Chevelle SS 454, BMW E46, Volvo V70 R, Impreza WRX STI, Huracan, Fiesta RX, 306 Maxi, Silvia S13, the F2 stock car and the Fastrac) were redrawn behind ?carredo1 (worker G2) and the owner rejected the redraws. Switch, painters and the corrected side profiles are gone; the original looks are exactly as before (renderhash SAME). The paint and damage fixes the owner asked for are the next job.
 

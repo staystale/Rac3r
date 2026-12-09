@@ -119,7 +119,7 @@ export function airMove(puff: Puff, wallDt: number, air: { x: number; y: number 
   const goalX = air.x * airK, goalY = air.y * airK;
   puff.vx = goalX + (puff.vx - goalX) * (1 - settle);
   puff.vy = goalY + (puff.vy - goalY) * (1 - settle);
-  const kick = SPREAD * airK * (puff.age / puff.life) * Math.sqrt(wallDt) * 2;
+  const kick = SPREAD * airK * (puff.age / puff.life) * Math.sqrt(Math.max(0, wallDt)) * 2;
   puff.vx += (rnd() - 0.5) * kick;
   puff.vy += (rnd() - 0.5) * kick;
   for (const car of cars) stir(puff, car, airK, wallDt);

@@ -1,0 +1,2 @@
+seed 2 [] 60 s, 19 AI: puffs made 23298, ended 22519, cut 0, CUT POPS (alpha > 0.05) 0 (near you 0), END POPS 0 (near you 0) 
+  game counters: removed (all/seen) ended 22519/4, notNumber 0/0, offscreenRoom 0/0, faintestCut 0/0, retireCut 0/0; puff pass not reached (over-cars pool 0) 0 of 3278 frames; stage throws 0 ; off-screen skips 777705; peak pool 1291; seen going by kind {"water":4} {"ended":"water alpha 0.07 age 0.479 life 0.478 span 0.478 out false x 49.73451561617676 y 109.3409690268725 vx -1.4039165049370799 vy 1.896084270501423 r0 0.13128289641719312 grow 0.04"}

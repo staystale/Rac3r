@@ -34,10 +34,10 @@ const DIRTY_MAX = 0.4;
 const PUSH_GAP = 6, PUSH_MAX = 0.08;
 const SIDE_DRAG = 0.2, SIDE_TOW = 0.06, SIDE_GAP = 1.2, SIDE_V = 30;
 const SIDE_AIR: Record<string, number> = {
-  naffcar: 1, 'muscle-rwd': 0.85, 'banger-f2': 0.8, 'saloon-rwd': 0.7, 'estate-4x4': 0.7,
+  naffcar: 1, 'muscle-rwd': 0.85, 'saloon-rwd': 0.7, 'estate-4x4': 0.7,
   'wrz-awd': 0.65, 'rally-4x4': 0.65, 'rx-super': 0.65, 'drift-s13': 0.6, 'hatch-fwd': 0.55,
   'hatch-rwd': 0.55, 'kit-2l': 0.5, 'mini-fwd': 0.5, 'mikra-r1': 0.5, 'lambo-awd': 0.45,
-  tractor: 0.3, 'grass-special': 0.2, 'track-rwd': 0.15, 'f2-rwd': 0.15,
+  tractor: 0.3, 'track-rwd': 0.15, 'f2-rwd': 0.15,
   'porch-gt3r': 0.5, 'bmv-m4gt3': 0.55, 'seven-420r': 0.3, 'transfit-van': 1,
   'transfit-lwb': 1, 'transfit-swb': 1, 'transfit-custom': 1,
   'vee-dub-transporta': 1, 'citrone-berlingoh': 0.9, 'vaxhaul-vivarro': 1, 'fjord-connectt': 0.9,
@@ -106,7 +106,6 @@ const SIDE_AIR: Record<string, number> = {
   'vaxhaul-vectrah': 0.5,
   'renolt-lagoona': 0.5,
   'citrone-xsarah': 0.45,
-  'folks-beetel1200': 0.5,
   'fyat-uno11': 0.45,
   'renolt-cleo12': 0.45,
   'fyat-pandah4x4': 0.4,

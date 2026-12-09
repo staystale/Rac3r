@@ -7,6 +7,9 @@
 import { fxRandom } from './shared.ts';
 import { airMove, windNow } from './airflow.ts';
 import { isStillOnLiquid } from './watersplash.ts';
+import {
+  markPuffPass, noteFrameDt, notePuffFade, notePuffPass, notePuffRemoved,
+} from './puffstat.ts';
 import type { Chip, Puff } from './types.ts';
 import type { ParticleCtx } from './particles.ts';
 
@@ -83,6 +86,15 @@ export function puffGrowth(puff: Puff): number {
 }
 
 /**
+ * How visible a puff is drawn now, whatever its kind.
+ * @param puff the puff
+ * @returns 0..1
+ */
+export function shownAlpha(puff: Puff): number {
+  return puff.water ? waterAlpha(puff) : puffAlpha(puff);
+}
+
+/**
  * Let a puff go from a full pool: a water puff on the screen fades out over PUFF_OUT_S (always,
  * as every puff now), up to PUFF_SPARE of them at a time; any other, or past the spare,
  * is removed.
@@ -95,8 +107,10 @@ export function retirePuff(puffs: Puff[], index: number, fading: number): void {
   if (puff.water && !puff.out && fading < WATER_SPARE) {
     puff.out = true;
     puff.life = Math.min(puff.life, puff.age + PUFF_OUT_S);
+    notePuffFade();
     return;
   }
+  notePuffRemoved('retireCut', shownAlpha(puff), puff);
   puffs.splice(index, 1);
 }
 
@@ -127,8 +141,13 @@ export function fadeFaintest(puffs: Puff[]): boolean {
     if (alpha < weak) { weak = alpha; weakAt = i; }
   }
   if (weakAt < 0) return false;
-  if (fading >= PUFF_SPARE) { puffs.splice(weakAt, 1); return true; }
+  if (fading >= PUFF_SPARE) {
+    notePuffRemoved('faintestCut', weak, puffs[weakAt]);
+    puffs.splice(weakAt, 1);
+    return true;
+  }
   const puff = puffs[weakAt];
+  notePuffFade();
   puff.out = true;
   puff.life = Math.min(puff.life, puff.age + PUFF_OUT_S);
   return true;
@@ -163,7 +182,7 @@ export function dropChip(ctx: ParticleCtx, chips: Chip[], maxChips: number): voi
  * save / setTransform / restore a puff), the colour string set only when it changes, and a puff
  * off the screen moved and aged but not drawn.
  * @param ctx particle context
- * @param wallDt wall-clock frame time
+ * @param frameDt wall-clock frame time
  * @param puffs the pool
  * @param air the wind this frame (airflow.ts windNow)
  */
@@ -186,6 +205,36 @@ function drawRing(target: CanvasRenderingContext2D, pixelX: number, pixelY: numb
 }
 
 /**
+ * A puff's drawn opacity as of the frame before this one (its age less the frame).
+ * @param puff the puff
+ * @param wallDt the frame's wall time, s
+ * @returns 0..1
+ */
+function lastAlpha(puff: Puff, wallDt: number): number {
+  const age = puff.age;
+  puff.age = Math.max(0, age - wallDt);
+  const alpha = shownAlpha(puff);
+  puff.age = age;
+  return alpha;
+}
+
+/**
+ * Looks at the ground under a live ripple or bow puff every LIQUID_RECHECK_S; one that lost its
+ * liquid fades out.
+ * @param puffs the pool
+ * @param index the puff's index
+ * @param growth how far through its growth the puff is, 0..1
+ */
+function checkLiquid(puffs: Puff[], index: number, growth: number): void {
+  const puff = puffs[index];
+  if (!puff.liq || puff.out || puff.age - (puff.chk ?? 0) < LIQUID_RECHECK_S) return;
+  puff.chk = puff.age;
+  if (!isStillOnLiquid(puff.x, puff.y, puff.r0 + growth * puff.grow, puff.liq)) {
+    retirePuff(puffs, index, 0);
+  }
+}
+
+/**
  * Whether a puff is to be let go: its life is over, or its place is not a number (nothing could
  * be drawn at it, and the ground cannot be asked about it).
  * @param puff the puff
@@ -193,11 +242,17 @@ function drawRing(target: CanvasRenderingContext2D, pixelX: number, pixelY: numb
  */
 const isGone = (puff: Puff) => puff.age >= puff.life || !Number.isFinite(puff.x + puff.y);
 
-export function drawPuffsCheap(ctx: ParticleCtx, wallDt: number, puffs: Puff[],
+export function drawPuffsCheap(ctx: ParticleCtx, frameDt: number, puffs: Puff[],
   air: ReturnType<typeof windNow>) {
+  // (a frame stamped before the last gives a negative time: sqrt of it is NaN, which made every
+  // puff in the pool vanish at once; it moves, ages and stirs nothing)
+  const wallDt = Math.max(0, frameDt);
   const { view, PPMz, toScreenX, toScreenY } = ctx, ppm = PPMz(), dpr = view.dpr;
   const target = view.ctx, wide = view.W * dpr, high = view.H * dpr;
-  let style = '';
+  let style = '', drawn = 0, offscreen = 0;
+  const over = puffs === ctx.state.overPuffs ? 1 : 0;
+  markPuffPass(over);
+  if (!over) noteFrameDt(frameDt);
   target.save(); target.setTransform(1, 0, 0, 1, 0, 0);
   // (the restore holds through a throw: a later frame is not left a half-drawn state)
   try {
@@ -206,32 +261,34 @@ export function drawPuffsCheap(ctx: ParticleCtx, wallDt: number, puffs: Puff[],
       puff.age += wallDt;
       // (a puff whose place is not a number is let go: nothing could be drawn at it)
       if (isGone(puff)) {
+        const finite = Number.isFinite(puff.x + puff.y);
+        notePuffRemoved(finite ? 'ended' : 'notNumber', finite ? lastAlpha(puff, wallDt) : 1,
+          puff);
         puffs.splice(i, 1);
         continue;
       }
       const fade = puffGrowth(puff);
       puff.x += puff.vx * wallDt; puff.y += puff.vy * wallDt;
-      if (puff.liq && !puff.out && puff.age - (puff.chk ?? 0) >= LIQUID_RECHECK_S) {
-        puff.chk = puff.age;
-        if (!isStillOnLiquid(puff.x, puff.y, puff.r0 + fade * puff.grow, puff.liq)) {
-          retirePuff(puffs, i, 0);
-        }
-      }
+      checkLiquid(puffs, i, fade);
       airMove(puff, wallDt, air, ctx.state.airCars, fxRandom);
       const radius = Math.max(1, Math.round((puff.r0 + fade * puff.grow) * ppm * dpr));
       const pixelX = Math.round(toScreenX(puff.x) * dpr);
       const pixelY = Math.round(toScreenY(puff.y) * dpr);
       if (pixelX + radius < 0 || pixelY + radius < 0 || pixelX - radius > wide
-        || pixelY - radius > high) continue;
-      if (puff.rgb !== style) { style = puff.rgb; target.fillStyle = `rgb(${style})`; }
-      if (puff.ring) {
-        drawRing(target, pixelX, pixelY, radius, waterAlpha(puff));
+        || pixelY - radius > high) {
+        offscreen++;
         continue;
       }
-      target.globalAlpha = puff.water ? waterAlpha(puff) : puffAlpha(puff);
-      target.fillRect(pixelX - radius, pixelY - radius, radius * 2, radius * 2);
+      drawn++;
+      if (puff.rgb !== style) { style = puff.rgb; target.fillStyle = `rgb(${style})`; }
+      if (puff.ring) drawRing(target, pixelX, pixelY, radius, waterAlpha(puff));
+      else {
+        target.globalAlpha = shownAlpha(puff);
+        target.fillRect(pixelX - radius, pixelY - radius, radius * 2, radius * 2);
+      }
     }
   } finally {
+    notePuffPass(drawn, offscreen, puffs.length, over);
     target.restore();
     target.globalAlpha = 1;
   }

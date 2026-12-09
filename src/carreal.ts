@@ -5,8 +5,7 @@
 // 35), the tracks being 0.41-0.48 of real. Now each car keeps its length and takes the
 // real car's PROPORTIONS - width, wheelbase, the weight split (lf / lr), track - scaled to it
 // (realShape). F1_AERO, apart: the single-seaters' real downforce, brakes and wheel weight.
-// Cars already within ~3 % are left (Mini, Huracan, 306, Fiesta); the Fastrac, the F2 stock car
-// and the autograss special have no sure figures.
+// Cars already within ~3 % are left (Mini, Huracan, 306, Fiesta); the Fastrac has no sure figures.
 import { isRoadVersion } from './roadversions.ts';
 
 /** A real car's size, m: length, width, lf / lr (CG to each axle), track. */
@@ -224,7 +223,6 @@ const REAL_SIZE: Record<string, RealSize> = {
   'vaxhaul-vectrah': { len: 4.495, wid: 1.71, lf: 1.055, lr: 1.582, trackWidth: 1.466 },
   'renolt-lagoona': { len: 4.508, wid: 1.752, lf: 1.041, lr: 1.629, trackWidth: 1.476 },
   'citrone-xsarah': { len: 4.188, wid: 1.705, lf: 0.965, lr: 1.575, trackWidth: 1.44 },
-  'folks-beetel1200': { len: 4.07, wid: 1.54, lf: 1.44, lr: 0.96, trackWidth: 1.31 },
   'fyat-uno11': { len: 3.645, wid: 1.549, lf: 0.898, lr: 1.464, trackWidth: 1.33 },
   'renolt-cleo12': { len: 3.709, wid: 1.616, lf: 0.939, lr: 1.533, trackWidth: 1.4 },
   'fyat-pandah4x4': { len: 3.435, wid: 1.5, lf: 0.825, lr: 1.345, trackWidth: 1.256 },

@@ -47,7 +47,8 @@ export function createFramePacer() {
       // already even, or drifted more than a refresh from the real clock: the real time
       const offBy = Math.abs(now - shown);
       if (offBy < EXACT_MS || offBy > interval) shown = now;
-      return shown - before;
+      // the paced time can sit ahead of the real one: never a step below zero
+      return Math.max(0, shown - before);
     },
     /** the learned refresh interval, ms (for the tools) */
     get interval() { return interval; },

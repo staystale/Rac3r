@@ -38,7 +38,7 @@ const BROWSER = !args.includes('--no-browser');
 // a switch under test, for the browser steps that take the page's query as an argument
 const QUERY = (process.env.RAC3R_QUERY || '').replace(/^[?&]+/, '');
 // the classes that race on loose ground (src/cars.ts CLASSES)
-const LOOSE_CLASSES = ['rally', 'rx', 'stock', 'offroad'];
+const LOOSE_CLASSES = ['rally', 'rx', 'offroad'];
 const row = ROSTER.find((car) => car.id === CAR);
 if (!row) {
   console.log(`newcar: no car "${CAR}" in the roster. Cars: ${ROSTER.map((car) => car.id).join(', ')}`);

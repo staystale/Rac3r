@@ -172,8 +172,6 @@ Format: **USED** £ (source) | **NEW**: year, £ then (source) → £ today | no
 
 | id | real | USED | NEW | note |
 |---|---|---|---|---|
-| banger-f2 | BriSCA F2 stock car | £5,000 [E] | 2020 £15,000 build [E] → £20,000 | parts cheap |
-| grass-special | autograss special (Class 8-ish) | £10,000 [E] | 2020 £20,000 build [E] → £26,600 | |
 | drift-s13 | pro drift Nissan Silvia S13 | £35,000 [E] | 2020 £70,000 build [E] → £93,000 | S13 parts getting dear |
 | naffcar | NASCAR Cup Next Gen | £200,000 [E] | 2022 $350,000 (~£280,000) [E] → £322,000 | |
 | effing-tt | Ford F-150 Trophy Truck | £400,000 [E] | 2020 $1,000,000 (~£780,000) [E] → £1,040,000 | |
@@ -247,8 +245,6 @@ moved on (marked). Today's UK list price, [E] unless a source is named.
 | pugoat-208r4 | Peugeot 208 Rally4 | €70,000 ex VAT [E] |
 | naffcar | NASCAR Cup Next Gen | $400,000 [E] |
 | effing-tt | a Trophy Truck, built new | $1,000,000 [E] |
-| banger-f2 | a BriSCA F2 stock car, built new | £18,000 [E] |
-| grass-special | an autograss special, built new | £25,000 [E] |
 
 With ?roadversions (the road cars): pugoat-208r4 (the Peugeot 208 1.2 PureTech, ~£22,000 [E]) and
 flabia-r5 (the Skoda Fabia 1.0 TSI 110, ~£19,000 [E]) are on sale new too; the rest used-only.

@@ -57,7 +57,6 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'mikra-r1': crests(null, [0.16, 0.58], [0.76, 0.95]),
   'kit-2l': crests(null, [0.24, 0.53], [0.71, 0.95]),
   'rx-super': crests(null, [0.22, 0.5], [0.67, 0.95]),
-  'banger-f2': crests([0.04, 0.16], [0.3, 0.58], [0.73, 0.95]),
   'drift-s13': crests([0.04, 0.12], [0.28, 0.53], [0.69, 0.95]),
   naffcar: crests([0.04, 0.18], [0.32, 0.54], [0.69, 0.95]),
   // batch 3: the race cars, the vans, the bus, the trophy truck, the tractor, the Seven, the
@@ -159,7 +158,6 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'vaxhaul-vectrah': null,
   'renolt-lagoona': null,
   'citrone-xsarah': null,
-  'folks-beetel1200': null,
   'fyat-uno11': null,
   'renolt-cleo12': null,
   'fyat-pandah4x4': null,

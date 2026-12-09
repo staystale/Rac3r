@@ -1,0 +1,59 @@
+== worldhash OFF (vs HEAD ref)
+worldhash: d7803fe9db9caec9d9ac1ea8f327ce1e09b5ae1d202fc870048e56760a9f4f29
+worldhash: SAME
+== simhash OFF (vs HEAD ref)
+thruston  a6fd0d91ff6f4cae  50 s fake  17.9 s
+castle-cum  473a3e31447f75ec  50 s fake  15.0 s
+brands-snatch  ed8a4de0c003dcce  50 s fake  18.2 s
+naffcar  8d014b1fddde8670  50 s fake  14.6 s
+knobhill  9ce6dc92879ac33b  50 s fake  16.2 s
+grass-track  ce0ff74387ce3a70  50 s fake  16.5 s
+knobhill-rx  df1076b86002425f  50 s fake  15.4 s
+gen-forest-medium-mixed-1001  422625d5a00a0d2e  50 s fake  17.0 s
+stage-sahara-sandpants  3836b32d80cc00de  50 s fake  15.2 s
+highway-ai  307903bf6072510f  50 s fake  16.9 s
+highway-traffic  08490649d0b8323e  50 s fake  18.3 s
+crash-thruston  9f217ae77075d270  20 s fake  9.5 s
+cones-lab  ea1040ebe36fb286  20 s fake  5.5 s
+simhash: 36e305a5568f45796793c6336e9b1dee1c143b183ebfab9f047a8552fb2a6409
+simhash: SAME
+== simhash ON clockfix
+thruston  a6fd0d91ff6f4cae  50 s fake  17.2 s
+castle-cum  473a3e31447f75ec  50 s fake  15.6 s
+brands-snatch  ed8a4de0c003dcce  50 s fake  17.8 s
+naffcar  8d014b1fddde8670  50 s fake  13.3 s
+knobhill  9ce6dc92879ac33b  50 s fake  17.4 s
+grass-track  ce0ff74387ce3a70  50 s fake  14.5 s
+knobhill-rx  df1076b86002425f  50 s fake  17.2 s
+gen-forest-medium-mixed-1001  422625d5a00a0d2e  50 s fake  15.2 s
+stage-sahara-sandpants  3836b32d80cc00de  50 s fake  17.2 s
+highway-ai  307903bf6072510f  50 s fake  14.7 s
+highway-traffic  08490649d0b8323e  50 s fake  20.0 s
+crash-thruston  9f217ae77075d270  20 s fake  7.9 s
+cones-lab  ea1040ebe36fb286  20 s fake  5.6 s
+simhash: 36e305a5568f45796793c6336e9b1dee1c143b183ebfab9f047a8552fb2a6409
+simhash: SAME
+== Knobhill x4 clockfix ON
+seed 2 [&clockfix=1] 60 s, 19 AI: puffs made 25692, ended 24766, cut 0, CUT POPS (alpha > 0.05) 0 (near you 0), END POPS
+notNumber 0/0
+negative frame dt 0 (min 0.000 ms)
+seed 2 [&clockfix=1] 60 s, 19 AI: puffs made 11682, ended 11398, cut 0, CUT POPS (alpha > 0.05) 0 (near you 0), END POPS
+notNumber 0/0
+negative frame dt 0 (min 0.000 ms)
+seed 2 [&clockfix=1] 60 s, 19 AI: puffs made 16019, ended 15570, cut 0, CUT POPS (alpha > 0.05) 0 (near you 0), END POPS
+notNumber 0/0
+negative frame dt 0 (min 0.000 ms)
+seed 2 [&clockfix=1] 60 s, 19 AI: puffs made 12305, ended 12168, cut 0, CUT POPS (alpha > 0.05) 0 (near you 0), END POPS
+notNumber 0/0
+negative frame dt 0 (min 0.000 ms)
+== frame time, interleaved HEAD vs mine, 3 rounds x 30 s
+HEAD  r1 [] dt mean 17.87 p95 18.5 draw ms 2.209
+MINE  r1 [] dt mean 17.84 p95 18.5 draw ms 2.308
+ONFIX r1 [&clockfix=1] dt mean 17.86 p95 18.5 draw ms 2.556
+HEAD  r2 [] dt mean 17.81 p95 18.4 draw ms 2.381
+MINE  r2 [] dt mean 17.81 p95 18.5 draw ms 2.344
+ONFIX r2 [&clockfix=1] dt mean 17.82 p95 18.5 draw ms 2.303
+HEAD  r3 [] dt mean 17.84 p95 18.6 draw ms 2.632
+MINE  r3 [] dt mean 17.43 p95 18.4 draw ms 2.676
+ONFIX r3 [&clockfix=1] dt mean 16.69 p95 17.0 draw ms 2.278
+done

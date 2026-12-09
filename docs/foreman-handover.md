@@ -4,6 +4,51 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-09 evening, after the reboot)
+
+The session stopped about 02:00 and the laptop went down about 05:59 (rebooted 18:26). All four
+workers (G2, H, I, J) were subagents of that session and are gone; their branches are pushed.
+Cleaned: stale .browser-busy (H) and .browser-busy-2 (FOREMAN) removed; no node/test processes
+were left. Server + tunnel restarted 18:43 (PIDs file; new link in the session, not here).
+Served still bb248440. round300 local ca052b9a (camslide merge) NOT pushed: needs its _fmload
+browser check, then push + serve (the check was killed by low memory at 01:36).
+CI: GitHub only started the backlog 12-09 17:57; 33 queued, many for old round300 heads and
+merged branches (cancel asked of the owner).
+Left per worker (nothing running):
+- J: cargodeck adebf018 (node-only; needs browser strips + frame time); flyin stall measurement
+  (_flystall.mjs on worker/j-flyin); recheck the .hard error on the current build.
+- G2: base gridcheck in worktree g2base (stock-car, 549db727), simhash on g2-cull c07d9ff1,
+  _fmload for g2-passsstt 155c7cda; Beetle (g2-beetle 2cb422db) waits for the owner.
+- H: landscape sweep 74/75 clean; _wind2 test (NaN wallDt guard; uncommitted in nanhunt and
+  vanishbase); step 4 PC hash refs on newest round300.
+- I: trafficcheck sameLevel filter run (uncommitted in the hwlorries worktree), all-on vs base x3
+  timing, aitrailers 349d6321 proofs (unproven).
+Memory: about 750 MB free at the restart; the browser queue stays one job at a time.
+12-09 owner: CI only on the foreman build (no run per worker push; settings change still to ask).
+Owner PASSED earlier (bookkeeping not merged): the new cars (12-08 17:14) and SST (21:56).
+DONE 12-09: 16 superseded CI runs cancelled. Beetle option A PASSED by the owner and merged (b3cc1ce5, ?beetlefix
+deleted). Load check clean (plain + longcam, both sizes); round300 b3cc1ce5 pushed and SERVED.
+Worker H (Sonnet) on worker/h-smokepop: job 1 smoke pops (measure, report, fix), job 2 bow wave
+after my go (plan, picture to the owner before merge).
+Owner 12-09: Beetle A "not a beetle shape" -> redrawn on worker/g2-beetle2 (g2redo, committed, not
+pushed): 4 separate round wings, narrow round lids between them, oval dome, running boards. Sent.
+Owner 12-09 later: CULL THE BEETLE ("we aren't getting it right"; the redraws abandoned).
+Worker G2 (Sonnet) on worker/g2-cull2 (cull2 worktree): merge g2-cull (F2 Stocker, Autograss
+Special, Stock car + Grass track classes) + cull the Beetle, proofs, one push.
+H found the smoke pops: a negative wallDt (pacing.ts step) -> NaN puffs, the whole pool removed.
+A (render guard) GO; B (clamp the clock in pacing.ts) OWNER OK 12-09, behind ?clockfix=1, after A.
+Owner OK 12-09: cargodeck real-game test + picture strips (worker J, cargodeck worktree adebf018) starts when G2 finishes.
+DONE 12-09 ~22:40: smokepop merged + SERVED (586c92ff): render guard (negative frame time -> NaN puffs,
+the whole pool removed), puff counters in ?report=1, ?clockfix=1 under test. Load check clean.
+H on job 2 bow wave (?bowwave, plan first, picture to the owner before merge).
+OWNER PASSED 12-09 ~23:00: smoke puffs (played 4 levels on ?clockfix=1&report=1: 45748 frames, notNumber 0,
+negative frames 0). Phone reports since the restart are in %TEMP%ac3r-phone-report.jsonl (server
+started without RAC3R_REPORT_LOG). clockfix pass and bow wave picture: asked. Car-draw counter said
+33781 of 79304 not drawn = about the menu frames (79304 - 45748 puff frames); to confirm.
+NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
+itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
+be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
+
 ## Where we are (12-08 night)
 
 Served: round300 77bb002d. Since the afternoon: PASSED + default: gritty/older sound checks, aiupgrades,
