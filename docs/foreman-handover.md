@@ -41,6 +41,10 @@ Owner OK 12-09: cargodeck real-game test + picture strips (worker J, cargodeck w
 DONE 12-09 ~22:40: smokepop merged + SERVED (586c92ff): render guard (negative frame time -> NaN puffs,
 the whole pool removed), puff counters in ?report=1, ?clockfix=1 under test. Load check clean.
 H on job 2 bow wave (?bowwave, plan first, picture to the owner before merge).
+OWNER PASSED 12-09 ~23:00: smoke puffs (played 4 levels on ?clockfix=1&report=1: 45748 frames, notNumber 0,
+negative frames 0). Phone reports since the restart are in %TEMP%ac3r-phone-report.jsonl (server
+started without RAC3R_REPORT_LOG). clockfix pass and bow wave picture: asked. Car-draw counter said
+33781 of 79304 not drawn = about the menu frames (79304 - 45748 puff frames); to confirm.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
