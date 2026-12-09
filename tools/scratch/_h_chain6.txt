@@ -1,0 +1,7 @@
+OFF r1 [] dt mean 16.65 p95 17.0 draw ms 4.519
+ON  r1 [&bowwave=1] dt mean 16.65 p95 17.0 draw ms 5.053
+OFF r2 [] dt mean 16.95 p95 17.0 draw ms 5.707
+ON  r2 [&bowwave=1] dt mean 16.65 p95 17.0 draw ms 4.947
+OFF r3 [] dt mean 16.65 p95 17.0 draw ms 4.997
+ON  r3 [&bowwave=1] dt mean 16.67 p95 17.0 draw ms 4.625
+done
