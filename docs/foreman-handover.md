@@ -38,6 +38,9 @@ Special, Stock car + Grass track classes) + cull the Beetle, proofs, one push.
 H found the smoke pops: a negative wallDt (pacing.ts step) -> NaN puffs, the whole pool removed.
 A (render guard) GO; B (clamp the clock in pacing.ts) OWNER OK 12-09, behind ?clockfix=1, after A.
 Owner OK 12-09: cargodeck real-game test + picture strips (worker J, cargodeck worktree adebf018) starts when G2 finishes.
+DONE 12-09 ~22:40: smokepop merged + SERVED (586c92ff): render guard (negative frame time -> NaN puffs,
+the whole pool removed), puff counters in ?report=1, ?clockfix=1 under test. Load check clean.
+H on job 2 bow wave (?bowwave, plan first, picture to the owner before merge).
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
