@@ -35,9 +35,6 @@ export const EXTRA_PROFILES: Record<string, CarProfile> = {
   'gravedigga-monsta': { len: 5.2, waist: 2.2, glass: [0.36, 0.6], roof: [[0, 1.8],
     [0.02, 2.2], [0.34, 2.25], [0.38, 3.2], [0.56, 3.3], [0.62, 2.4], [0.95, 2.2], [1, 1.9]] },
   // car batch 10 (EST from photos): each its own roof line
-  'folks-beetel1200': { len: 4.07, waist: 0.9, glass: [0.2, 0.66],
-    roof: [[0, 0.6], [0.03, 0.85], [0.2, 1.1], [0.32, 1.42], [0.5, 1.5],
-      [0.62, 1.35], [0.68, 0.9], [0.92, 0.85], [1, 0.6]] },
   'fyat-uno11': { len: 3.645, waist: 0.92, glass: [0.06, 0.7],
     roof: [[0, 0.65], [0.02, 1.0], [0.08, 1.38], [0.55, 1.42], [0.68, 1.0],
       [0.95, 0.8], [1, 0.55]] },

@@ -159,7 +159,6 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'mikra-r1': { doors: TWO_DOORS, mirrors: edgePaint(0.605) },
   'kit-2l': { doors: TWO_DOORS, mirrors: edgePaint(0.555) },
   'rx-super': { doors: TWO_DOORS, mirrors: edgePaint(0.525) },
-  'banger-f2': { doors: [[0.36, 0.62]], sheet: true, bumper: 'tube', mirrors: edgePaint(0.605) },
   'drift-s13': { doors: TWO_DOORS, mirrors: edgePaint(0.555) },
   'porch-gt3r': { doors: [[0.44, 0.7]], mirrors: rimThird(0.57) },
   'bmv-m4gt3': { doors: [[0.38, 0.64]], mirrors: rimThird(0.625) },
@@ -400,7 +399,7 @@ export const hasNo = (bits: CarBits, kind: string) => (!!bits.electric || !!bits
   && (kind === 'exhaust' || kind === 'engine');
 
 // (the radiators: the Sport quattro S1 E2 carried its radiator at the back, as World RX supercars
-// do (EST for the Fiesta RX); the autograss buggy's transverse four and rear radiator EST; the
+// do (EST for the Fiesta RX); the
 // F1 / F2 in the sidepods; the Huracan's at the front, ahead of its mid V10)
 export const CAR_BITS: Record<string, CarBits> = {
   // Golf GTI Mk7: one tailpipe each side, the tailgate, the transverse 2.0 four
@@ -454,12 +453,6 @@ export const CAR_BITS: Record<string, CarBits> = {
     layout: 'inline', mount: 'trans', radiator: 'front' },
   // Fiesta RX: one pipe, the big WING, the four
   'rx-super': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
-    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'rear' },
-  // BriSCA F2: one pipe, the boot lid, a four
-  'banger-f2': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
-    cyl: 4, layout: 'inline', mount: 'long', radiator: 'front' },
-  // the autograss buggy: one pipe, no panels, the four behind the driver
-  'grass-special': { pipes: 1, pipesAt: 'right', front: 'none', rear: 'none', engine: 'mid',
     cyl: 4, layout: 'inline', mount: 'trans', radiator: 'rear' },
   // Silvia S13: one pipe, the DUCKTAIL on the boot, the SR20 four
   'drift-s13': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',

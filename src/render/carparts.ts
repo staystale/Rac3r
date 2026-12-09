@@ -23,9 +23,9 @@ const WELL_DEPTH_M = 0.68;
 // px a lost wing reaches in from the side
 const WING_DEPTH_PX = Math.round(WELL_DEPTH_M * SPRITE_PPM);
 
-// an open car - the single-seaters, the autograss buggy: its wings / nose and its side pods come
+// an open car - the single-seaters: its wings / nose and its side pods come
 // off, not bumpers and door skins, and nothing is under them
-export const isBare = (spec: RenderCarSpec) => spec.kind === 'track' || spec.kind === 'grass';
+export const isBare = (spec: RenderCarSpec) => spec.kind === 'track';
 
 /** A part's place on a sprite, sprite rgba (x rear 0 -> front, y the car's side), inclusive. */
 export interface Region { x0: number; x1: number; y0: number; y1: number }
@@ -224,8 +224,7 @@ function flatBumper(spec: RenderCarSpec, front: boolean): FlatCanvas {
   if (own) return front ? flatGrille() : flatStaircase(spec);
   const material = doorsOf(String(spec.id))?.bumper;
   if (material) return flatOwnBumper(spec, front, material);
-  const col = spec.kind === 'muscle' ? CHROME : spec.kind === 'banger' ? spec.third || STEEL_GREY
-    : spec.paint;
+  const col = spec.kind === 'muscle' ? CHROME : spec.paint;
   const flat = flatCanvas(partPx(spec.wid), partPx(0.3), col), { block } = flat;
   const wide = flat.canvas.width, tall = flat.canvas.height, lamp = front ? HEAD_LAMP : TAIL_LAMP;
   block(1, 1, 4, tall - 2, lamp);

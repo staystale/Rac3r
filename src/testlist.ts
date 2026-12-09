@@ -25,17 +25,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'ripples on dry ground, a puff that pops out instead of fading, a frame stutter.',
   },
   {
-    id: 'clockfix',
-    added: '2026-12-09',
-    name: 'Frame clock: a frame is never negative',
-    where: 'Add &clockfix=1 to the link; any level, with &report=1 if you want the counters',
-    try: 'Drive normally and slide with tyre smoke for a minute or two. Nothing should look or '
-      + 'feel different. (The smoke puffs no longer vanish all at once - that fix is already in '
-      + 'without the switch; this one stops the game clock itself from stepping back.)',
-    wrong: 'Anything that feels different from the plain link: the car, the AI, lap times, the '
-      + 'camera, a hitch or a jump.',
-  },
-  {
     id: 'hwlorries',
     added: '2026-12-08',
     name: 'Highway traffic: articulated lorries with real trailers',

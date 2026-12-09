@@ -7,7 +7,6 @@
 // learned from the frames, the rounding is carried over (never shown), and a frame that really
 // missed a refresh still counts as two.
 
-import { FIX } from '../core/fixes.ts';
 
 // a gap this long (ms) is a pause or a background tab, not a frame: resync, do not pace it
 const RESYNC_MS = 250;
@@ -22,7 +21,6 @@ const EXACT_MS = 0.05;
  * @returns step(now, last): the ms of game time this frame
  */
 export function createFramePacer() {
-  const neverNegative = FIX.clockfix;
   let interval = 1000 / 60;            // the display refresh, ms (learned)
   let shown: number | null = null;     // the time of the last refresh paced, ms
   return {
@@ -49,8 +47,8 @@ export function createFramePacer() {
       // already even, or drifted more than a refresh from the real clock: the real time
       const offBy = Math.abs(now - shown);
       if (offBy < EXACT_MS || offBy > interval) shown = now;
-      // (?clockfix: the paced time can sit ahead of the real one, then the step is below zero)
-      return neverNegative ? Math.max(0, shown - before) : shown - before;
+      // the paced time can sit ahead of the real one: never a step below zero
+      return Math.max(0, shown - before);
     },
     /** the learned refresh interval, ms (for the tools) */
     get interval() { return interval; },

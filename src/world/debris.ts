@@ -85,8 +85,8 @@ const GLASS_CELLS_MIN = 3, GLASS_CELLS_MORE = 4, GLASS_REACH_M = 2.5;
 const GLASS_PUNCTURE = 0.12;
 // a glass puncture is a sudden POP (a burst) GLASS_POP of the time, else the slow leak (owner)
 const GLASS_POP = 0.15;
-// car kinds with no glass to break: the open-wheel track car, the stripped banger and grass car
-const NO_GLASS = new Set(['track', 'banger', 'grass', 'trailer']);
+// car kinds with no glass to break: the open-wheel track car, (no other kind)
+const NO_GLASS = new Set(['track', 'trailer']);
 
 /** A car as the debris reads it. */
 export interface DebrisCar extends Pick<HangCar, 'exhaustHang' | 'bumperHang' | '_exhaustNew'> {
@@ -364,7 +364,7 @@ export function rollParts(car: DebrisCar, kind: string, side: number, scale: num
     if (!hasNo(bits, part) && !hasNoDoor(car, part, corner))
       shedOnRoll(car, part, corner, chance * scale);
   };
-  if (car.spec?.kind === 'track' || car.spec?.kind === 'grass') {
+  if (car.spec?.kind === 'track') {
     openRollParts(shed, kind, front, rear);
     return;
   }
@@ -443,7 +443,7 @@ export function dragPull(car: { suspOff?: number[] }, corner: number): number {
 export function wheelBits(car: Pick<DebrisCar, 'spec' | 'partSpawn' | 'suspOff' | 'tearSize'>,
   corner: number,
   size = 0.5): void {
-  const open = car.spec?.kind === 'track' || car.spec?.kind === 'grass';
+  const open = car.spec?.kind === 'track';
   const spawn = (kind: string) => (car.partSpawn || (car.partSpawn = [])).push({ corner, kind });
   // (a towed body: no wheels at its nose, and its axles neither driven nor steered - a torn wheel
   // takes its trailing arm and its shock absorber, the wishbone's and strut's pictures)
