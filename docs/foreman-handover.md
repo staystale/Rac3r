@@ -61,6 +61,13 @@ or limited run cars" (road bases whose race/rally/RX specs come by upgrades; lim
 already modified are their own cars). Plan the list after K, show the owner before building.
 Owner 12-09 ~00:05: "nearly out of tokens, don't start anything new": H, J, K finish their current jobs;
 the night queue (aitrailers proofs, trafficcheck run, wide sweep, gridcheck fix, batch 13 list) WAITS.
+~00:20 all three workers STOPPED by the owner's interrupt (token limit). Saved: worker/h-bowwave 7ecf98c1
+(rework built, strips + frame-time pair committed, NOT reviewed by me); worker/j-cargodeck 43c4f839 (2 real
+bugs fixed: far-side roll keeps its load, rear exit popped back half a length; worldhash SAME; simhash,
+frame time, strips NOT done); batch12 worktree: K's cars UNCOMMITTED (src/newcars.ts etc. modified).
+TEST SERVER for the owner: test/bow-cargo (251c5866 + bowwave + cargodeck, load clean) in worktree
+testbuild on port 8097 + its own quick tunnel (PIDs GamesStudio/tools/logs/rac3r-test-pids.txt).
+Stop both by PID when the test is done; nothing merged.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
