@@ -67,7 +67,10 @@ bugs fixed: far-side roll keeps its load, rear exit popped back half a length; w
 frame time, strips NOT done); batch12 worktree: K's cars UNCOMMITTED (src/newcars.ts etc. modified).
 TEST SERVER for the owner: test/bow-cargo (251c5866 + bowwave + cargodeck, load clean) in worktree
 testbuild on port 8097 + its own quick tunnel (PIDs GamesStudio/tools/logs/rac3r-test-pids.txt).
-Stop both by PID when the test is done; nothing merged.
+Stop both by PID when the test is done.
+DONE 12-10 ~00:45: BOW WAVE PASSED (owner), merged, switch deleted; round300 SERVED. Transporter
+faults from the owner's test logged in TODO.md (cars won't roll off; wrong side after jackknife+roll;
+cars vanish when the trailer tips) - next session, worker J.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
