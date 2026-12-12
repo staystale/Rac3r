@@ -228,7 +228,7 @@ switches? and was "yes" for cars landing roof/side more often? - unanswered). Lo
 vanishes at a count -> draw each log on the deck like the transporter cars, leave over the rear;
 CONTAINERS too small/light when off, trailer picture unchanged -> one real-size, real-mass container
 drawn as a deck piece. Sent to J as job 5 after the pallet stacks.
-CONFIGURATOR: the drone session asked to pause browser runs (owner using app.betaflight.com) ->
+CONFIGURATOR (RESUMED 12-12 by the owner: "carry on ... use the browser"): the drone session asked to pause ->
 .browser-busy = PAUSED-CONFIGURATOR (mine), J told; REMOVE it when the drone session says closed.
 OWNER 12-12 answers: (1) cargo "Mostly [pass] other than what I asked for" -> PASS cargo, cargospill,
 cargoroll, truckdebris, rollsound (and the transporter) AFTER J's logs/containers merge (J edits the
