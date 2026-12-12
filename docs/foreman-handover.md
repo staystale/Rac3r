@@ -112,6 +112,15 @@ SOUND THROW HUNT 12-12: menucheck x3 locally (with the stack logging) all clean,
 report logs (17k lines) have no "audio.update threw". Seen once only (CI 12-12). The stack logging
 ships with the next push; the next CI or phone hit names the line. Cargo link I sent lacked
 &cargospill (owner: "fuel not leaking") - full all-switches link sent.
+OWNER 12-12 ~09:05: all-switches test link "crashes if I go back from track selection menu to main
+menu". Phone report: a 14.2 s frame (tap waited 14196 ms) then a page restart; next session a 33 s
+frame; canvas memory 257-274 MB. CAUSE: 13 switch-gated levels have NO shipped thumbnail (sst-* x5,
+dakar-1..3, turini, ouninpohja, sardinia, safari, acropolis) -> the phone light-builds each to paint
+it (menuflow paintAll), then rebuilds the old level. thumbcheck misses them (it runs with switches
+off). FIX running: tools/thumbs.mjs for the 13 with their switches (foreman, rac3r-wt), then copy to
+the test build. TODO: thumbcheck with every live level switch on.
+ALSO FOUND: the SST pass (owner passed the five tracks 12-08; worker/g2-passsstt 155c7cda) was NEVER
+merged - ?sst is still a switch. Merge it by hand next.
 
 ## Where we are (12-09 evening, after the reboot)
 
