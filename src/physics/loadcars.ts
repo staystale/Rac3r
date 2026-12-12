@@ -1,4 +1,4 @@
-// physics/loadcars.ts - THE LOADED CAR TRANSPORTER'S CARS (?cargoloose, physics/cargoloose.ts).
+// physics/loadcars.ts - THE LOADED CAR TRANSPORTER'S CARS (physics/cargoloose.ts).
 // Real cars of the roster, nose to tail in ONE line a deck: three on the upper deck, three on the
 // lower,
 // as a real car carrier is loaded (the upper deck's seen from above; the lower's shows at the

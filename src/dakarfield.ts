@@ -1,4 +1,4 @@
-// dakarfield.ts - THE DAKAR DESERT'S GROUND MATERIALS (?dakar, owner 12-07: the ground "too harsh
+// dakarfield.ts - THE DAKAR DESERT'S GROUND MATERIALS (owner 12-07: the ground "too harsh
 // in the transitions and too specific - random patches of different materials and surface changes"
 // "mostly gravel and sand, maybe bits of mud", "fade or speckle into each other, not circles"):
 // the stage's ground field (world/groundfield.ts) - seeded noise bands of sand and gravel with a

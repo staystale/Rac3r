@@ -1,4 +1,4 @@
-// render/props/gatepole.ts - A DAKAR GATE'S POLE (?dakar, dakar.ts: gates must read from far): a
+// render/props/gatepole.ts - A DAKAR GATE'S POLE (dakar.ts: gates must read from far): a
 // tall pole seen from above is a long shadow and a big striped banner, much bigger than the small
 // flags between. `s` scales it.
 import type { Prop } from '../../world/types.ts';

@@ -354,7 +354,7 @@ export function hit(
   // spot it struck
   const post = takePost(car), wheelHit = takeWheelHit(car);
   const dvx = car.vx - vx0, dvy = car.vy - vy0, deltaV = Math.hypot(dvx, dvy);
-  // (?strapwear: a car's impulse on a trailer, which its own small speed change hides)
+  // (a car's impulse on a trailer, which its own small speed change hides)
   const struck = takeStruck(car as never);
   const struckLoad = () => loadStruck(car as never, dvx, dvy, struck, rnd, { vx: vx0, vy: vy0 });
   if (!(deltaV >= SCRAPE_DV)) {

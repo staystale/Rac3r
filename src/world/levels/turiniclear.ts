@@ -1,4 +1,4 @@
-// world/levels/turiniclear.ts - TURINI'S DRESSING OFF THE ROAD (?turiniclear): the stage dressing
+// world/levels/turiniclear.ts - TURINI'S DRESSING OFF THE ROAD: the stage dressing
 // (generated corners: chevron boards, flags, cones, blocks, crowds, marshals) was laid across the
 // road in the hairpins, on the AI's line. Each such piece standing ON the road in the middle of
 // the stage is moved to the OUTSIDE of its bend, past the road's edge; the start and finish areas

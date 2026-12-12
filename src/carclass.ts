@@ -14,7 +14,6 @@
 import { classOf, type RosterRow } from './cars.ts';
 import { rallyLevels, stockLevels, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
-import { FIX } from './core/fixes.ts';
 
 /** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars; with
  * its BUILDS too - the road versions that join it at their rally levels. */
@@ -26,14 +25,6 @@ const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_
   B20 = '2.0 L', OVER_20 = 'over 2.0 L', SPORT = ' Sport',
   // the city tier: the old minimal cars (2CV, 126, Trabant) far slower than the modern 1.0-1.2s
   CITY = ' City';
-
-/**
- * A car in its class only while its switch is on (car batch 13: newcars18.ts, newcars19.ts).
- * @param isOn the car's switch
- * @param carId the car
- * @returns the car in a list, or none
- */
-const whileOn = (isOn: boolean, carId: string): string[] => (isOn ? [carId] : []);
 
 /** Every class, in the order the garage lists them; each roster car in exactly one (a class with
  * no car - all moved out as road versions - left out). */
@@ -59,10 +50,10 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Hatch', band: B17_19, cars: ['gulf-mk2', 'pugoat-205'] },
   { family: 'road', type: 'Hatch', band: B20,
     cars: ['hatch-fwd', 'cleo-rs200', 'sierrah-cossie', 'citrone-zx16v',
-      'renolt-lagoona', 'citrone-xsarah', ...whileOn(FIX.cinq2, 'renolt-cinqt2')] },
+      'renolt-lagoona', 'citrone-xsarah', 'renolt-cinqt2'] },
   { family: 'road', type: 'Hatch', band: OVER_20,
     cars: ['focust-st', 'hatch-rwd', 'civvic-fk8', 'nissun-pulsah',
-      ...whileOn(FIX.leeon, 'seat-leeon'), ...whileOn(FIX.i30n, 'hiyundai-i30n')] },
+      'seat-leeon', 'hiyundai-i30n'] },
   { family: 'road', type: 'Saloon', band: B20,
     cars: ['escourt-rs2000', 'vaxhaul-cavaleer',
       'fjord-mondayo', 'pugoat-405mi16',
@@ -70,7 +61,7 @@ const ALL_CLASSES: CarClass[] = [
       'honder-accord', 'nissun-primerah',
       'vaxhaul-vectrah'] },
   { family: 'road', type: 'Saloon', band: OVER_20,
-    cars: ['saloon-rwd', 'bmv-em3e30', ...whileOn(FIX.w190evo2, 'mershady-190e')] },
+    cars: ['saloon-rwd', 'bmv-em3e30', 'mershady-190e'] },
   { family: 'road', type: 'Saloon', band: OVER_20 + SPORT,
     cars: ['wrz-awd', 'lanced-evo6', 'tesla-m3', 'bmv-em5'] },
   { family: 'road', type: 'Estate', band: B15_16,
@@ -97,8 +88,8 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Supercar', band: '',
     cars: ['lambo-awd', 'ordi-arr8',
       'nissun-gtarr', 'lamburghini-diabolo',
-      'freeari-f355', ...whileOn(FIX.amggt, 'mershady-amggt'),
-      ...whileOn(FIX.vantage, 'aston-vantage'), ...whileOn(FIX.s720, 'maclaren-720s')] },
+      'freeari-f355', 'mershady-amggt',
+      'aston-vantage', 'maclaren-720s'] },
   { family: 'road', type: 'Muscle', band: '',
     cars: ['muscle-rwd', 'fjord-mustung',
       'doge-chargah', 'doge-challenga383'] },
@@ -133,8 +124,8 @@ const ALL_CLASSES: CarClass[] = [
       'coupay-kit'] },
   // the four-wheel-drive turbos (R5 / Rally2, Group A) race within ~10 % of each other
   { family: 'rally', type: '4WD turbo', band: '',
-    cars: ['flabia-r5', 'delta-integrale', ...whileOn(FIX.i20n, 'hiyundai-i20n'),
-      ...whileOn(FIX.see3, 'citrone-see3')] },
+    cars: ['flabia-r5', 'delta-integrale', 'hiyundai-i20n',
+      'citrone-see3'] },
   { family: 'rally', type: 'Group B', band: '',
     cars: ['rally-4x4', 'lunchia-037'] },
   { family: 'rx', type: 'Supercar', band: '',

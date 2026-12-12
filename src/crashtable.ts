@@ -61,7 +61,7 @@ export const CRASH_SCRAPE = { key: 'scrape', speedFrom: 3, speedTo: 30, gain: [0
 export const SCRAPE_HARD_KINDS = ['car', 'banger', 'truck', 'caravan', 'armco', 'wall', 'pitwall',
   'building', 'grandstand', 'rock', 'tree', 'block', 'tower', 'sculpture', 'gantry', 'pylon',
   'lamp', 'chevron', 'jersey',
-  // (a trailer's load come off, ?cargoloose: steel pipes, logs, a container)
+  // (a trailer's load come off: steel pipes, logs, a container)
   'pipe', 'log', 'container',
   // (the rest of the solid things, crashmaterials.ts)
   'streetlight', 'floodlight', 'parkedcar', 'plane', 'hangar', 'garagerow', 'bridge', 'tunnel'];

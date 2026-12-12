@@ -72,7 +72,6 @@ import { buildSpikes } from "./spikes.ts";
 import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
 import { buildDakar, dakarLengthM, DAKAR_STAGES } from "../../dakar.ts";
-import { FIX } from "../../core/fixes.ts";
 import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
 import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
@@ -413,42 +412,31 @@ export const LEVELS: Level[] = [
   },
 ];
 
-// THE STADIUM SUPER TRUCKS TRACKS (?sst, sst-venues.ts), built on first use
-if (FIX.sst) LEVELS.push(...SST_LEVELS);
-// THE DAKAR STAGES (?dakar, dakar.ts): open-desert stages from a seed, built on first use
-if (FIX.dakar) {
-  for (const stage of DAKAR_STAGES) {
-    LEVELS.push({ id: stage.id, name: stage.name, _lap: () => dakarLengthM(stage.seed),
-      _build: () => buildDakar(stage) } as Level);
-  }
+// THE STADIUM SUPER TRUCKS TRACKS (sst-venues.ts), built on first use
+LEVELS.push(...SST_LEVELS);
+
+// THE DAKAR STAGES (dakar.ts): open-desert stages from a seed, built on first use
+for (const stage of DAKAR_STAGES) {
+  LEVELS.push({ id: stage.id, name: stage.name, _lap: () => dakarLengthM(stage.seed),
+    _build: () => buildDakar(stage) } as Level);
 }
 
-// COL DE TURINI (?turini, turini.ts): the Monte-Carlo night stage, built on first use
-if (FIX.turini) {
-  LEVELS.push({ id: 'turini', name: TURINI_NAME, _lap: () => TURINI_KM_M,
-    _build: buildTurini } as Level);
-}
+// COL DE TURINI (turini.ts): the Monte-Carlo night stage, built on first use
+LEVELS.push({ id: 'turini', name: TURINI_NAME, _lap: () => TURINI_KM_M,
+  _build: buildTurini } as Level);
 
-// OUNINPOHJA (?ouninpohja, ouninpohja.ts): the Rally Finland gravel stage, built on first use
-if (FIX.ouninpohja) {
-  LEVELS.push({ id: 'ouninpohja', name: OUNIN_NAME, _lap: () => OUNIN_KM_M,
-    _build: buildOuninpohja } as Level);
-}
+// OUNINPOHJA (ouninpohja.ts): the Rally Finland gravel stage, built on first use
+LEVELS.push({ id: 'ouninpohja', name: OUNIN_NAME, _lap: () => OUNIN_KM_M,
+  _build: buildOuninpohja } as Level);
 
-// SARDINIA (?sardinia, sardinia.ts): the Rally Italia Sardegna gravel stage, built on first use
-if (FIX.sardinia) {
-  LEVELS.push({ id: 'sardinia', name: SARDINIA_NAME, _lap: () => SARDINIA_KM_M,
-    _build: buildSardinia } as Level);
-}
+// SARDINIA (sardinia.ts): the Rally Italia Sardegna gravel stage, built on first use
+LEVELS.push({ id: 'sardinia', name: SARDINIA_NAME, _lap: () => SARDINIA_KM_M,
+  _build: buildSardinia } as Level);
 
-// SAFARI (?safari, safari.ts): the Kenya red-earth stage, built on first use
-if (FIX.safari) {
-  LEVELS.push({ id: 'safari', name: SAFARI_NAME, _lap: () => SAFARI_KM_M,
-    _build: buildSafari } as Level);
-}
+// SAFARI (safari.ts): the Kenya red-earth stage, built on first use
+LEVELS.push({ id: 'safari', name: SAFARI_NAME, _lap: () => SAFARI_KM_M,
+  _build: buildSafari } as Level);
 
-// ACROPOLIS (?acropolis, acropolis.ts): the Greek mountain-gravel stage, built on first use
-if (FIX.acropolis) {
-  LEVELS.push({ id: 'acropolis', name: ACROPOLIS_NAME, _lap: () => ACROPOLIS_KM_M,
-    _build: buildAcropolis } as Level);
-}
+// ACROPOLIS (acropolis.ts): the Greek mountain-gravel stage, built on first use
+LEVELS.push({ id: 'acropolis', name: ACROPOLIS_NAME, _lap: () => ACROPOLIS_KM_M,
+  _build: buildAcropolis } as Level);

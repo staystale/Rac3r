@@ -1,11 +1,10 @@
-// render/deckpieces.ts - THE LOAD'S OWN PIECES ON A FLATBED (?cargoloose; physics/cargodeck.ts).
+// render/deckpieces.ts - THE LOAD'S OWN PIECES ON A FLATBED (physics/cargodeck.ts).
 // A flatbed's pipes, pallets and container and a timber trailer's logs are each a piece with a
 // place on the deck: drawn one by one at that place (its slot plus how far it has slid or fallen
 // across), over the bare deck, so a piece that comes loose moves and leaves while the rest stay.
 // The looks are the baked loads' own (render/cargolooks.ts) split into pieces: wrapped pallets,
 // steel pipes with their rusty ends, rough logs with pale cut ends, a 40 foot container. A piece
 // with its strap on shows it; a loosened one does not.
-import { FIX } from '../core/fixes.ts';
 import type { CargoLoad, LoadPiece } from '../physics/cargoloose.ts';
 import { SPRITE_PPM } from './shared.ts';
 
@@ -91,7 +90,7 @@ function showOnLean(piece: LoadPiece, lean: number): { scale: number; shift: num
  */
 export function drawDeckPieces(ctx: CanvasRenderingContext2D, trailer: object, lean = 0): void {
   const load = (trailer as { load?: CargoLoad }).load;
-  if (!FIX.cargoloose || !load) return;
+  if (!load) return;
   load.pieces.forEach((piece, index) => {
     if (!piece.aboard || !PIECE_KINDS.has(piece.kind)) return;
     const centreX = (piece.along + piece.slide) * SPRITE_PPM;

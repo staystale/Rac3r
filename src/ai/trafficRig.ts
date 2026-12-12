@@ -1,4 +1,4 @@
-// ai/trafficRig.ts - ARTICULATED LORRIES IN THE HIGHWAY TRAFFIC (?hwlorries; owner 12-08: "can
+// ai/trafficRig.ts - ARTICULATED LORRIES IN THE HIGHWAY TRAFFIC (owner 12-08: "can
 // lorries, along with their variation of trailers, by chance be on the road too? Maybe slightly
 // under their real-world percentage ... I feel they might block roads"). A rig is the Scanyah or
 // the Volvoh with a REAL trailer (physics/trailer.ts: the pin, the tipping, the load, the leak),
@@ -25,7 +25,7 @@ const ROOM_AHEAD_M = 45, ROOM_BEHIND_M = 50;
 // the tractors, picked at random
 const TRACTORS = ['scanyah-r450', 'volvoh-fh460'];
 // the trailers by a rough real-world mix (the owner 12-08: military 1 %); a choice that is not on
-// (?cargomore) is the curtainsider
+// is the curtainsider
 const TRAILER_MIX: [string, number][] = [
   ['curtain', 39], ['box', 15], ['flatbed-pallets', 5], ['flatbed-pipes', 5],
   ['flatbed-container', 5], ['tanker-fuel', 5], ['tanker-milk', 5], ['haulage-logs', 5],

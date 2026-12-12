@@ -67,7 +67,11 @@
 // bowwave passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942,
 // mf8s, nova500, renolt4, citarro, looserocks) passed 12-12; cargo, cargospill, cargoroll,
 // truckdebris, rollsound, bentarms, wrcshade,
-// stepfade passed 12-12.)
+// stepfade passed 12-12; morestones, rigpull, finishplace, trafficgone, car batch 13 (i20n,
+// see3, leeon, i30n, amggt, vantage, s720, w190evo2, cinq2), the levels dakar, dakarhint, turini,
+// turiniclear, ouninpohja, sardinia, safari, safariford, acropolis and sst, ttfeel, jingleclear
+// and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
+// dakarhills, passed 12-12.)
 import { envValue } from './debug.ts';
 
 /**
@@ -98,98 +102,12 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?trafficgone (owner 12-08): a stopped or badly damaged traffic car is deleted out of view, not
-  // put back after 6 s in view (ai/trafficStep.ts goneStuck)
-  trafficgone: atLoad('trafficgone'),
-  // ?hwlorries (owner 12-08): articulated lorries with real trailers in the highway traffic
-  // (ai/trafficRig.ts)
-  hwlorries: atLoad('hwlorries'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
-  // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
-  dakar: atLoad('dakar'),
-  // ?morestones (owner 12-12: "small stones standard on every level, movable"; only on off-road
-  // ground): small loose stones beside the rally stages' and the Dakar stages' routes and in
-  // patches on the highways' verges (world/morestones.ts, highway/vergestones.ts)
-  morestones: atLoad('morestones'),
-  // ?pebblefix (owner 12-12: "yes mostly, a few is ok"): no loose stone inside a solid prop (moved
-  // to the nearest free spot), and most of Spikes Peak's and Col de Turini's pebbles that lay on
-  // the road moved off it, a few left on the straights (world/morestones.ts,
-  // world/levels/spikesdress.ts)
-  pebblefix: atLoad('pebblefix'),
-  // ?dakarhills (owner 12-12: "more steep hills and pits ... a bit more extreme, not everywhere"):
-  // seeded steep hills and deep pits on the three Dakar stages (src/dakarhills.ts)
-  dakarhills: atLoad('dakarhills'),
-  // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
-  // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
-  // ?turiniclear: Turini's mid-stage dressing on the racing line moves to the outside of its bend
-  // (world/levels/turiniclear.ts)
-  turiniclear: atLoad('turiniclear'),
-  // ?safariford: Safari's two splashes as a shallow stream band across the road, not round pools
-  safariford: atLoad('safariford'),
-  turini: atLoad('turini'),
-  // ?ouninpohja (TODO 3c item 2): Ouninpohja, the Rally Finland gravel stage with jump crests
-  // (world/levels/ouninpohja.ts, docs/specs/wrc-ouninpohja.md)
-  ouninpohja: atLoad('ouninpohja'),
-  // ?sardinia (TODO 3c item 2): Sardinia, the Rally Italia Sardegna rough gravel stage
-  // (world/levels/sardinia.ts, docs/specs/wrc-sardinia.md)
-  sardinia: atLoad('sardinia'),
-  // ?safari (TODO 3c item 2): Safari, the Kenya red-earth stage (world/levels/safari.ts,
-  // docs/specs/wrc-safari.md)
-  safari: atLoad('safari'),
-  // ?acropolis (TODO 3c item 2): Acropolis, the Greek mountain-gravel stage
-  // (world/levels/acropolis.ts, docs/specs/wrc-acropolis.md)
-  acropolis: atLoad('acropolis'),
-  // ?sst (owner 11-09: "Sst it is then"): the Stadium Super Trucks tracks - venues with jump ramps
-  // (world/levels/sst-venues.ts, docs/specs/sst.md)
-  sst: atLoad('sst'),
-  // ?ttfeel (owner 12-08: "maybe check them too", after the Super Trucks that spun): the trophy
-  // truck's weight, tyres and axle stiffness from its real numbers (ttfeel.ts)
-  ttfeel: atLoad('ttfeel'),
-  // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
-  // toward the next gate
-  dakarhint: atLoad('dakarhint'),
-  // more lorry CARGO (docs/specs/cargo.md): the timber trailer with logs, a military flatbed with
-  // a tarpaulin, and a car transporter, loaded and empty
-  cargomore: atLoad('cargomore'),
-  cargoloose: atLoad('cargoloose'),
-  // ?strapwear (owner 12-12): lighter hits wear a load's straps, and the hit that loosens a piece
-  // starts lower (4.5 / 12 m/s, was 6 / 16), on every load, most on a car transporter
-  // (physics/cargoloose.ts loadHit)
-  strapwear: atLoad('strapwear'),
   // ?stubkink (owner 12-12): the arms a torn wheel left on the car are kinked by the corner's
   // impact damage like an attached wheel's (scaled by the arm's drawn width), upright and rolled
   // (render/cars.ts drawLostWheel, render/carunder.ts), and a thrown arm, shaft or rod is never
   // straight (render/carparts.ts drawnBit)
   stubkink: atLoad('stubkink'),
-  longcam: atLoad('longcam'),
-  // ?rigpull (owner 12-12, option A): the motorway's crown halved (0.03 to 0.015, every highway
-  // road type) and the trailer's body gets its own slope force, so a rig no longer drifts to the
-  // low side of the road
-  rigpull: atLoad('rigpull'),
-  // ?finishplace (owner 12-12: the finish jingle after a stage): the player's place from the
-  // results table (raceflow.ts endRace), stages and penalties included
-  finishplace: atLoad('finishplace'),
-  // ?jingleclear (owner 12-12): the results screen stops the finish cheer, turns the race bus
-  // down as behind the menu, plays the place jingle 3 dB louder and pulses the player's row on
-  // its notes (menuflow.ts stepResults, menu/race.ts, the highway's table too); the four cheers
-  // play equally loud (moresounds.ts CHEER_MATCH_DB)
-  jingleclear: atLoad('jingleclear'),
-  // ?soundgone (owner 12-12): a sound tied to a place (a crash, a train, an animal) keeps playing
-  // there and follows its distance from your car after a RESET; a RESTART flushes every sound of
-  // the old race; a car taken away takes its crash sounds, its idle and its fuel flow with it
-  // (audiocrash.ts, audiosfx.ts, game/crashsounds.ts, game/aiengines.ts, game/pitstop.ts)
-  soundgone: atLoad('soundgone'),
-  // CAR BATCH 13 (newcars18.ts, newcars19.ts, render/newcarlooks17.ts), each its own switch
-  leeon: atLoad('leeon'),
-  i30n: atLoad('i30n'),
-  amggt: atLoad('amggt'),
-  vantage: atLoad('vantage'),
-  s720: atLoad('s720'),
-  w190evo2: atLoad('w190evo2'),
-  cinq2: atLoad('cinq2'),
-  i20n: atLoad('i20n'),
-  see3: atLoad('see3'),
 };

@@ -9,7 +9,7 @@ const srv = await startServer(), browser = await launchBrowser({ args: ['--disab
 let bad = 0;
 try {
   const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
-  await gotoGame(page, `${srv.url}/?touch=1&guide=0&menu=0&dakar=1&noaudio=1&level=${id}&car=rally-4x4&ai=0`);
+  await gotoGame(page, `${srv.url}/?touch=1&guide=0&menu=0&noaudio=1&level=${id}&car=rally-4x4&ai=0`);
   await page.waitForTimeout(1500);
   const rows = await page.evaluate(async () => {
     const mod = await import('/src/menu/dakarmap.ts'), lv = window.__game.level, car = window.__game.car;

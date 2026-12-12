@@ -499,7 +499,7 @@ export function stepRaceFlow() {
 }
 
 /**
- * A traffic rig's trailer for one step (?hwlorries: ai/trafficRig.ts): the player's step
+ * A traffic rig's trailer for one step (ai/trafficRig.ts): the player's step
  * (game/rigstep.ts).
  * @param car the rig's tractor
  * @param brake its brake pedal

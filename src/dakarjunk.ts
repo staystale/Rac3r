@@ -1,4 +1,4 @@
-// dakarjunk.ts - THE DAKAR DESERT'S LOOSE JUNK AND STONES (?dakar, owner 12-07: "junk cactuses and
+// dakarjunk.ts - THE DAKAR DESERT'S LOOSE JUNK AND STONES (owner 12-07: "junk cactuses and
 // stuff like pallets or broken bits of fence, things that could cause puncture, change how you
 // drive, pull you around"; "small stones like Pikes Peak that you can hit and they'll move, as well
 // as big stones that won't"): the cones system's own loose objects - pallets, crates, torn fence,

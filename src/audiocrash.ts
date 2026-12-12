@@ -10,7 +10,6 @@ import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
 import { fadeAndStop } from './audiofade.ts';
 import { audioRandom } from './audiorandom.ts';
-import { FIX } from './core/fixes.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
@@ -46,7 +45,7 @@ export interface PartCause { kind: string; why: 'off' | 'hit' | 'over'; closing:
 /** One crash to play: how big, what it hit, and how far from you (m; 0 for your own car). */
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
   isKnock?: boolean; isOwn: boolean; distanceM: number; part?: PartCause;
-  // ?soundgone: where it happened, m, and the cars it belongs to (its voices stop when all are
+  // where it happened, m, and the cars it belongs to (its voices stop when all are
   // gone from the race); a part or a loose object's hit has no cars
   x?: number; y?: number; cars?: readonly object[];
   // a crash that threw parts has no bits falling (their own sounds carry it)
@@ -73,7 +72,7 @@ const BITS_BANK: Record<string, { buffer: AudioBuffer; grains: number[][] }> = {
 // the layers' recordings, by their key in the manifest's `layers`
 const LAYER_BANK: Record<string, AudioBuffer> = {};
 let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
-/** What a voice that follows its place keeps (?soundgone): its crash point and its owners. */
+/** What a voice that follows its place keeps: its crash point and its owners. */
 interface Follow { gain: GainNode; x: number; y: number; size: number; isOwn: boolean;
   resets: number; cars: readonly object[] | null; last: number }
 interface CrashVoice { source: AudioBufferSourceNode; gain: GainNode; isPart: boolean;
@@ -210,18 +209,18 @@ function fadeOut(ctx: BaseAudioContext, voice: { source: AudioBufferSourceNode; 
 }
 
 /**
- * The second gain of a voice that follows its place (?soundgone), built between the voice's gain
+ * The second gain of a voice that follows its place, built between the voice's gain
  * and its output.
  * @param ctx the audio context
  * @param gain the voice's own gain
  * @param out the node it plays into
  * @param event the crash (its point and cars)
  * @param level 0..1 the distance level it starts at
- * @returns the follow, or null with the switch off or no point
+ * @returns the follow, or null with no point
  */
 function followOf(ctx: BaseAudioContext, gain: GainNode, out: AudioNode, event: CrashEvent,
   level: number): Follow | null {
-  if (!FIX.soundgone || event.x === undefined || event.y === undefined) return null;
+  if (event.x === undefined || event.y === undefined) return null;
   const follow = ctx.createGain();
   follow.gain.value = event.isOwn ? 1 : level;
   gain.connect(follow);
@@ -235,7 +234,7 @@ function followOf(ctx: BaseAudioContext, gain: GainNode, out: AudioNode, event: 
  * Notes a RESET of the player's car: its own crash voices fade out quickly (followList).
  */
 export function noteCarReset(): void {
-  if (FIX.soundgone) resetCount++;
+  resetCount++;
 }
 
 /**
@@ -283,7 +282,7 @@ function followList(list: CrashVoice[], youX: number, youY: number,
 }
 
 /**
- * One frame of the crash voices that follow their place (?soundgone): the crashes' and the
+ * One frame of the crash voices that follow their place: the crashes' and the
  * bits' voices. No allocation.
  * @param youX the player's x, m
  * @param youY the player's y, m
@@ -336,7 +335,7 @@ function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: 
   const source = ctx.createBufferSource(), gain = ctx.createGain();
   source.buffer = buffer;
   source.playbackRate.value = pick.rate;
-  // (?soundgone: the level rides on a second gain that follows the distance)
+  // (the level rides on a second gain that follows the distance)
   const follow = event ? followOf(ctx, gain, out, event, level) : null;
   const heard = pick.gain * (follow ? 1 : level) * CRASH_MASTER;
   const endAt = ctx.currentTime + buffer.duration / pick.rate;
@@ -582,7 +581,7 @@ const between = (range: [number, number]): number =>
  * @param out the node they play into
  * @param level 0..1 on top of the grain's gain (the crash's distance)
  * @param key the recording (the manifest's bits key)
- * @param event the crash they fall after (?soundgone: they follow its place)
+ * @param event the crash they fall after (they follow its place)
  */
 export function scatterBits(ctx: BaseAudioContext, out: AudioNode, level: number,
   key: string, event?: CrashEvent): void {

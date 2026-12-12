@@ -1,4 +1,4 @@
-// game/gates.ts - THE DAKAR STAGE'S CHECKPOINT GATES (?dakar, dakar.ts): each gate is a line
+// game/gates.ts - THE DAKAR STAGE'S CHECKPOINT GATES (dakar.ts): each gate is a line
 // across the route, a flag at each end; your car must cross it, in order. Crossing one that is
 // ahead of the next owed gate means the gates between were missed; a gate still owed at the
 // finish was missed too. Each miss is a time penalty on the stage (game.stage.pen, the same sum a
@@ -133,7 +133,7 @@ export function stepGates(): void {
 }
 
 /**
- * The bearing to the next gate still owed (?dakarhint): the heading from the car to it.
+ * The bearing to the next gate still owed: the heading from the car to it.
  * @returns rad in the compass's convention (0 east, y down), or null when none is owed
  */
 export function nextGateHeading(): number | null {

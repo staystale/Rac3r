@@ -1,7 +1,6 @@
 // menuflow.ts — Menu, launch, pause and the results screen flow.
 import { needsRefuel } from './fuel.ts';
 import { sfx, stopSfx } from '../audiosfx.ts';
-import { FIX } from '../core/fixes.ts';
 import { finishJingleOf } from './moresounds.ts';
 import { isFpsShown, setFpsShown } from '../hud/fpstoggle.ts';
 import { applyLivery, applyTyre } from '../cars.ts';
@@ -463,7 +462,7 @@ function onceOf(jingle: string): () => PlayedJingle | null {
 }
 
 /**
- * ?jingleclear: the results hear the jingle alone: the cheer fades out, the race behind goes down
+ * The results hear the jingle alone: the cheer fades out, the race behind goes down
  * as behind the menu, and the jingle plays a little louder.
  * @param jingle the jingle's sfx event
  * @returns the jingle and when it started, for the player's row to pulse on
@@ -486,11 +485,10 @@ export function stepResults() {
   saveTyreWear();
   if (game.car.tyreWear) game.car.tyreWearStart = [...game.car.tyreWear];
   // (the jingle of the player's place, once, with the results)
-  // (?jingleclear: it plays when the results table opens, with the cheer stopped)
+  // (it plays when the results table opens, with the cheer stopped)
   const jingle = finishJingleOf(flow.myPlace, flow.entries ? flow.entries.length : 0);
-  if (jingle && !FIX.jingleclear) sfx(jingle);
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),
       menu: () => enterMenu(),
-      tableShown: jingle && FIX.jingleclear ? onceOf(jingle) : undefined });
+      tableShown: jingle ? onceOf(jingle) : undefined });
 }
