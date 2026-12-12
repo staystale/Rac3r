@@ -139,6 +139,14 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'fyat-500f': [3, 3, 3, 3, 7],
   'renolt-four': [3, 3, 3, 3, 7],
   'mershady-citarro': [3, 3, 3, 3, 8],
+  // CAR BATCH 13 (newcars18.ts / newcars19.ts)
+  'seat-leeon': [7, 3, 4, 4, 8],
+  'hiyundai-i30n': [6, 3, 4, 4, 8],
+  'mershady-amggt': [7, 4, 5, 5, 8],
+  'aston-vantage': [7, 4, 5, 5, 8],
+  'maclaren-720s': [9, 6, 6, 6, 8],
+  'mershady-190e': [5, 4, 5, 4, 7],
+  'renolt-cinqt2': [5, 4, 5, 4, 7],
   'smurt-roadstar': [3, 3, 4, 4, 7],
   // the purpose-built cars (EST, the ladder: ENGINE by power to weight - 370+ kW/t 9; BODY by the
   // shell - a carbon tub 9, a steel chassis or spaceframe 7-8; SUSPENSION and DRIVETRAIN by the
@@ -278,6 +286,13 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'fyat-500f': [0.5, 'na'],
   'renolt-four': [1.1, 'na'],
   'mershady-citarro': [6.4, 'diesel'],
+  'seat-leeon': [2.0, 'turbo'],
+  'hiyundai-i30n': [2.0, 'turbo'],
+  'mershady-amggt': [4.0, 'turbo'],
+  'aston-vantage': [4.0, 'turbo'],
+  'maclaren-720s': [4.0, 'turbo'],
+  'mershady-190e': [2.5, 'na'],
+  'renolt-cinqt2': [1.4, 'turbo'],
   'honder-ess2000': [2.0, 'na'], 'smurt-roadstar': [0.7, 'turbo'],
   'track-rwd': [1.6, 'turbo'], 'f2-rwd': [3.4, 'turbo'], 'ts010': [3.5, 'na'],
   'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'],

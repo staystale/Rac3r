@@ -196,4 +196,12 @@ export const FIX = {
   nova500: atLoad('nova500'),
   renolt4: atLoad('renolt4'),
   citarro: atLoad('citarro'),
+  // CAR BATCH 13 (newcars18.ts, newcars19.ts, render/newcarlooks17.ts), each its own switch
+  leeon: atLoad('leeon'),
+  i30n: atLoad('i30n'),
+  amggt: atLoad('amggt'),
+  vantage: atLoad('vantage'),
+  s720: atLoad('s720'),
+  w190evo2: atLoad('w190evo2'),
+  cinq2: atLoad('cinq2'),
 };

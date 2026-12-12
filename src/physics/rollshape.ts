@@ -187,6 +187,13 @@ const SHAPES: Record<string, RollShape> = {
   'fyat-500f': { round: 0.6, side: 0.8 },
   'renolt-four': { round: 0.55, side: 0.6 },
   'mershady-citarro': { round: 0.2, side: 0.95 },
+  'seat-leeon': { round: 0.5, side: 0.5 },
+  'hiyundai-i30n': { round: 0.5, side: 0.5 },
+  'mershady-amggt': { round: 0.5, side: 0.45 },
+  'aston-vantage': { round: 0.5, side: 0.45 },
+  'maclaren-720s': { round: 0.6, side: 0.4 },
+  'mershady-190e': { round: 0.5, side: 0.5 },
+  'renolt-cinqt2': { round: 0.5, side: 0.55 },
   'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
 };
 

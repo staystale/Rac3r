@@ -202,6 +202,13 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   nova500: { pipes: [[-0.5, 0.3]] },
   renolt4: { pipes: [[-0.5, 0.3]] },
   citarro: { pipes: [[-0.5, -0.3]] },
+  leeon: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  i30n: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  amggt: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
+  vantage: { pipes: [[-0.5, -0.12], [-0.5, 0.12]] },
+  s720: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
+  w190: { pipes: [[-0.5, 0.3]] },
+  cinqt2: { pipes: [[-0.5, 0.3]] },
   ess2000: { pipes: [[-0.5, 0.3]] }, roadstar: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;

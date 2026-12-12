@@ -200,6 +200,13 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'fyat-500f': null,
   'renolt-four': null,
   'mershady-citarro': null,
+  'seat-leeon': null,
+  'hiyundai-i30n': null,
+  'mershady-amggt': null,
+  'aston-vantage': null,
+  'maclaren-720s': null,
+  'mershady-190e': null,
+  'renolt-cinqt2': null,
   'honder-ess2000': null, 'smurt-roadstar': null,
 };
 

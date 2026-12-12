@@ -174,6 +174,13 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'fyat-500f': { third: '#16181d' },
   'renolt-four': { third: '#16181d' },
   'mershady-citarro': { third: '#f2a900' },
+  'seat-leeon': { third: '#b87333' },
+  'hiyundai-i30n': { third: '#c8102e' },
+  'mershady-amggt': { third: '#16181d' },
+  'aston-vantage': { third: '#16181d' },
+  'maclaren-720s': { third: '#16181d' },
+  'mershady-190e': { third: '#16181d' },
+  'renolt-cinqt2': { third: '#c8102e' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -384,5 +391,12 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'fyat-500f': { wF: 0.125, wR: 0.125, dia: 0.5048, rim: 0.305 },   // EST sizes
   'renolt-four': { wF: 0.135, wR: 0.135, dia: 0.5462, rim: 0.33 },   // EST sizes
   'mershady-citarro': { wF: 0.275, wR: 0.275, dia: 0.9565, rim: 0.572 },   // EST sizes
+  'seat-leeon': { wF: 0.225, wR: 0.225, dia: 0.6372, rim: 0.457 },   // 225 40 18
+  'hiyundai-i30n': { wF: 0.235, wR: 0.235, dia: 0.6471, rim: 0.483 },   // 235 35 19
+  'mershady-amggt': { wF: 0.265, wR: 0.295, dia: 0.668, rim: 0.483 },   // 265 35 19 (rear wider)
+  'aston-vantage': { wF: 0.255, wR: 0.295, dia: 0.712, rim: 0.508 },   // 255 40 20 (rear wider)
+  'maclaren-720s': { wF: 0.245, wR: 0.305, dia: 0.657, rim: 0.483 },   // 245 35 19 (rear wider)
+  'mershady-190e': { wF: 0.245, wR: 0.245, dia: 0.6278, rim: 0.432 },   // 245 40 17
+  'renolt-cinqt2': { wF: 0.195, wR: 0.225, dia: 0.545, rim: 0.33 },   // 195 55 13 (rear wider)
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };
