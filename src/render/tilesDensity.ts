@@ -8,6 +8,7 @@ import {
 } from "./tilesSteps.ts";
 import type { GroundSink } from "./glground.ts";
 import { flyViewAt } from "./camera.ts";
+import { FIX } from "../core/fixes.ts";
 import type { CamCar, Fly, Tile, TileBudget, View, Cam } from "./types.ts";
 
 /** What the density path reads of the tile cache (tiles.ts) */
@@ -37,8 +38,19 @@ const READY_UPLOADS = 2;
 // readied)
 const CACHE_VIEWS = 1.25;
 
+// ?stepfade: the seconds (wall clock) a swap takes to fade the new step in over the old (about 7
+// frames at 60 fps: long enough to read as a blend, short enough to be over before the next swap)
+export const STEP_FADE_S = 0.12;
+// a budget that paints nothing: the fading-out step only shows tiles it already has
+const NO_PAINT: TileBudget = { n: 0 };
+
 const density = {
   drawn: null as number | null,
+  // the cross-fade: the step fading out (null when none), the opacity of the drawn step over it
+  // (0..1) and the wall-clock ms of the frame it was last advanced on
+  fadeFrom: null as number | null,
+  fadeOpacity: 1,
+  fadeMs: 0,
   // the fly-in's tiles ("step|i|j"), kept painted and on the GPU until it lands
   plan: [] as string[],
 };
@@ -101,6 +113,35 @@ function readyStep(tcx: DensityTiles, ops: DensityOps, sink: GroundSink, step: n
 }
 
 /**
+ * Starts the cross-fade of a swap from one step to another. A swap back to the step still fading
+ * out turns the fade round from where it stands, so the picture never pops.
+ * @param fromStep the step drawn until now
+ * @param toStep the step drawn from now on
+ */
+function startFade(fromStep: number, toStep: number) {
+  if (!FIX.stepfade) return;
+  density.fadeOpacity = density.fadeFrom === toStep ? 1 - density.fadeOpacity : 0;
+  density.fadeFrom = fromStep;
+  density.fadeMs = performance.now();
+}
+
+/**
+ * Moves the cross-fade on by the wall-clock time since the last frame.
+ * @returns the step to draw under the drawn one (fading out), or null with no fade
+ */
+function advanceFade() {
+  if (density.fadeFrom === null) return null;
+  const now = performance.now();
+  density.fadeOpacity += (now - density.fadeMs) / 1000 / STEP_FADE_S;
+  density.fadeMs = now;
+  if (density.fadeOpacity >= 1) {
+    density.fadeFrom = null;
+    density.fadeOpacity = 1;
+  }
+  return density.fadeFrom;
+}
+
+/**
  * Draws the ground's tiles at the density step for the zoom: the drawn step until the wanted one
  * is ready, then the wanted one; the look-ahead keeps the drawn step's widest view painted.
  * @param tcx the tiles
@@ -118,15 +159,29 @@ export function drawDensity(tcx: DensityTiles, ops: DensityOps, sink: GroundSink
   // (the fly-in: its own zoom's step - its plan has them all - with no lag or early readying)
   const want = fly ? stepForZoom(zoom) : wantedStep(zoom, density.drawn);
   const step = density.drawn;
+  const fadingOut = advanceFade();
+  if (fadingOut !== null) {
+    // the old step at the opacity the new one lacks, but its solid pixels (roads) whole: the
+    // new step's solid pixels replace them, and a faded road would let the floor show through. At
+    // full opacity the old step's see-through parts would show through the new tiles and vanish
+    // in one frame when the fade ends.
+    sink.setOpacity(1 - density.fadeOpacity, true);
+    ops.blitStep(sink, fadingOut, NO_PAINT);
+    sink.setOpacity(density.fadeOpacity);
+  }
   if (ops.countMissing(step) > 1) state.standIn = ops.blitStep(sink, step, budget) > 0;
   else {
     ops.blitStep(sink, step, { n: Infinity });
     state.standIn = false;
   }
+  if (fadingOut !== null) sink.setOpacity(1);
   state.lastStep = step;
   if (want !== step) {
     const mayPaint = budget.n > 0 && budget.first === true;
-    if (readyStep(tcx, ops, sink, want, mayPaint)) density.drawn = want;
+    if (readyStep(tcx, ops, sink, want, mayPaint)) {
+      if (!fly) startFade(step, want);
+      density.drawn = want;
+    }
     return;
   }
   if (!state.standIn && !fly) {
@@ -173,6 +228,7 @@ export function planFly(tcx: DensityTiles, views: { x: number; y: number; zoom: 
   });
   density.plan = [...keys];
   density.drawn = null;
+  density.fadeFrom = null;
   return density.plan.length;
 }
 
@@ -250,7 +306,14 @@ export function tileLimit(tcx: DensityTiles, least: number, zoomMin: number) {
       rows = Math.ceil(view.H * ratio / TILE_PX) + 1;
     widest = Math.max(widest, cols * rows);
   }
-  return Math.max(least, Math.ceil(widest * CACHE_VIEWS), density.plan.length + widest);
+  // a step fading out keeps its view's tiles, on top of the drawn step's
+  let fading = 0;
+  if (density.fadeFrom !== null) {
+    const range = viewTiles(tcx, density.fadeFrom, tcx.cam.x, tcx.cam.y,
+      tcx.helpers.PPMz() / view.PPM);
+    fading = (range.i1 - range.i0 + 1) * (range.j1 - range.j0 + 1);
+  }
+  return Math.max(least, Math.ceil(widest * CACHE_VIEWS), density.plan.length + widest) + fading;
 }
 
 /**

@@ -1141,7 +1141,15 @@ fade (render/fxroom.ts `PUFF_FADE_STEPS`) in 8 steps in place of 4.
   tile of its path from the hand-over to the landing (64 views, each at its zoom's step, a ring
   round the landing) at the real screen, and paints then uploads them behind the bar; they are
   kept until the fly-in lands (`keepPlan`). The GPU sink says whether a picture is on it
-  (`glground.ts has`).
+  (`glground.ts has`). `?stepfade` (a switch, off by default): a swap CROSS-FADES (a
+  one-pixel box filter at level 0 in place of the mip levels was measured: the swap's changed
+  pixels stayed 38-47 %, so the textures themselves differ between steps and it was dropped):
+  `tilesDensity.ts` keeps the step swapped away from
+  (`fadeFrom`) drawn at the opacity the new step lacks (1 - `fadeOpacity`; its solid pixels, such
+  as roads, whole: `keepSolid`, else the floor would show through them), the new step over it at
+  `fadeOpacity` rising 0 -> 1 over `STEP_FADE_S` wall-clock seconds (`sink.setOpacity`, the
+  shader's `opacity`; the blend is premultiplied alpha). A swap back mid-fade turns it round (opacity 1 - opacity, no pop); the
+  fading step's view is added to `tileLimit` so its tiles stay resident. No fade in the fly-in.
   `tilesPalette.ts` builds the palette the GPU snaps to; `tilesShade.ts` the hill shading's
   heights and bands (drawn by `glshade.ts`).
 - `render/ground/` paints into tiles: `art.ts` the per-surface art table, `prims.ts` pattern primitives,

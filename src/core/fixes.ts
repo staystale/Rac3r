@@ -184,4 +184,7 @@ export const FIX = {
   cinq2: atLoad('cinq2'),
   i20n: atLoad('i20n'),
   see3: atLoad('see3'),
+  // ?stepfade (owner 12-12: the ground jumps at a density step swap): a swap cross-fades the old
+  // step's tiles into the new (render/tilesDensity.ts, glground.ts)
+  stepfade: atLoad('stepfade'),
 };
