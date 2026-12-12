@@ -8,7 +8,7 @@ import { readSettings } from '../src/core/settings.ts';
 const DEFAULTS = {
   dev: false, carId: null, aiCount: 0, aiDifficulty: 2, trafficDensity: 0.6, litter: null, menu: null,
   menuAi: 4, guide: null, rules: null, noLoadScreen: false, levelId: null, inputMode: 'auto', highwayDebug: null,
-  tilePx: 256, rain: null, night: null,
+  tilePx: 256, rain: null, night: null, tapGate: null,
  
   maxDpr: null,
   noShade: false,
@@ -29,6 +29,7 @@ const TABLE = [
   ['?menu=1&guide=1&rules=1', { menu: '1', guide: '1', rules: '1' }],
   ['?loadscreen=0', { noLoadScreen: true }],
   ['?loadscreen=1', {}],
+  ['?tapgate=0', { tapGate: '0' }],
   ['?dev&touch&pc&noshade&tilepx=128',
     { dev: true, inputMode: 'touch', noShade: true, tilePx: 128 }],
   ['?pc', { inputMode: 'pc' }],
