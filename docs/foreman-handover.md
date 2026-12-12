@@ -154,6 +154,9 @@ OWNER 12-12: results screen silent after Sardinia ("win fanfare should play here
 already agreed them all" - YES, set D 12-07, wired 12-08: audiosfx finish-*, finishJingleOf). BUG:
 flow.myPlace only set by lapped races (crossing order) + highway; stages never. FIXED ?finishplace
 9f50c83a (raceflow endRace from the results row; _finishplace.mjs proof), served on the main link.
+H bent arms d631e184 REVIEWED: too subtle (arms already snapped at SNAP_SHARE 0.6; the rail bend is 0
+below 0.5 and ~28% max before the 0.65 throw -> ~1 px). Rework sent: share 0.5..1 over 0..WISHBONE_FROM
+(every torn corner visibly bent), sweep 6 px, new strips; then H's jobs 2-3.
 
 ## Where we are (12-09 evening, after the reboot)
 
