@@ -10,13 +10,14 @@ import type { CargoLoad, LoadPiece } from '../physics/cargoloose.ts';
 import { SPRITE_PPM } from './shared.ts';
 
 // the kinds drawn here (a car is deckcars.ts's; a box's and a curtainsider's freight is never seen)
-const PIECE_KINDS = new Set(['pallet', 'pipe', 'log', 'container']);
+const PIECE_KINDS = new Set(['pallet', 'palletstack', 'pipe', 'log', 'container']);
 
 /** The cargo ids whose pieces are drawn one by one (their sprite is the bare deck). */
 export const DYNAMIC_CARGO = /^(flatbed-pallets|flatbed-pipes|flatbed-container|haulage-logs)$/;
 
 // m: a piece's width across the trailer
-const WIDTH_M: Record<string, number> = { pallet: 1.2, pipe: 0.5, log: 0.75, container: 2.4 };
+const WIDTH_M: Record<string, number> = { pallet: 1.2, palletstack: 1.2, pipe: 0.5, log: 0.75,
+  container: 2.4 };
 const STRAP_COLOUR = '#2a2d34';
 
 /** Fills a rectangle centred on a piece, metres. */
@@ -31,10 +32,15 @@ type Fill = (alongM: number, acrossM: number, lengthM: number, widthM: number,
  */
 function paintPiece(piece: LoadPiece, index: number, fill: Fill): void {
   const half = piece.len / 2, width = WIDTH_M[piece.kind] ?? 1;
-  if (piece.kind === 'pallet') {
+  if (piece.kind === 'pallet' || piece.kind === 'palletstack') {
     fill(0, 0, piece.len, width, index % 2 ? '#d9d6c8' : '#cfcab8');
     fill(0, -width / 2 + 0.05, piece.len, 0.1, '#f3f1e8');
     fill(0, 0, 0.08, width, '#3a3d45');
+    // (a stack is two high: the upper pallet a little inside the lower, its wrap lighter)
+    if (piece.kind === 'palletstack') {
+      fill(0, 0, piece.len * 0.84, width * 0.84, index % 2 ? '#e6e3d6' : '#dcd8c6');
+      fill(0, -width * 0.42 + 0.04, piece.len * 0.84, 0.08, '#fbfaf3');
+    }
   } else if (piece.kind === 'pipe') {
     fill(0, 0, piece.len, width, '#6f757e');
     fill(0, -width / 2 + 0.08, piece.len, 0.12, '#a9aeb6');

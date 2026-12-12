@@ -46,7 +46,8 @@ export const CRASH_MATERIAL: Record<string, MaterialOf> = {
   tree: 'wood', log: 'wood', pipe: 'car', container: 'car',
   woodfence: 'fence', slat: 'fence', marshal: 'fence', fencepost: 'fence', woodrail: 'fence',
   woodpost: 'fence',
-  board: 'smash', pallet: 'smash', crate: 'smash', splinters: 'smash', woodchip: 'smash',
+  board: 'smash', pallet: 'smash', palletstack: 'smash', crate: 'smash', splinters: 'smash',
+  woodchip: 'smash',
   cone: 'plastic', bin: 'plastic', cushion: 'plastic', cushionpop: 'plastic',
   // soft things and the tyre wall (its own thud: crashtable.ts CRASH_TYRE) have no layer
   tyre: 'none', tyrestack: 'none', bale: 'none', straw: 'none', tarp: 'none', box: 'none',
@@ -59,7 +60,8 @@ export const CRASH_MATERIAL: Record<string, MaterialOf> = {
 // the kinds that are LOOSE OBJECTS (cones/): their layer comes from the object's own hit
 // (crashqueue.ts noteObjectHit, by the closing speed at it), not from the car's speed change, so a
 // car that barely slows still sounds the pallet; the car-side hit does not play them again
-export const CRASH_LOOSE_KINDS = new Set(['pallet', 'crate', 'board', 'splinters', 'woodchip',
+export const CRASH_LOOSE_KINDS = new Set(['pallet', 'palletstack', 'crate', 'board', 'splinters',
+  'woodchip',
   'woodrail', 'woodpost', 'fencepost', 'cone', 'bin', 'barrel', 'cushion', 'cushionpop', 'box',
   'tarp', 'sandbag', 'bale', 'tyre', 'tyrestack', 'sheep', 'cow', 'mesh', 'tumbleweed',
   'cactus', 'barrelcactus', 'skull', 'stone', 'stonemid', 'stonebig', 'exhaust', 'bumper', 'wing',

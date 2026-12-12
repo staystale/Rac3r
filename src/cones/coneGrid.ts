@@ -2,7 +2,7 @@
 // collisions of the ones that move (impulse along the contact normal, stack bursts, dust).
 // Every function takes the one cones context made in cones.ts (createCones).
 import {
-  BROKEN, OBJ_REST, TOPPLE_V, TOPPLES, burstStack, mayBurst, stackBursts,
+  BROKEN, OBJ_REST, TOPPLE_V, TOPPLES, burstStack, isStackKind, mayBurst, stackBursts,
 } from "./coneConsts.ts";
 import { joinAwake, wakeIfStirred } from "./coneSleep.ts";
 import type { ConesCtx, Loose } from './coneTypes.ts';
@@ -117,8 +117,8 @@ function respond(ctx: ConesCtx, objA: Loose, objB: Loose, rel: number, nx: numbe
   objB.spin += ((objA.vx - objB.vx) * -ny + (objA.vy - objB.vy) * nx) * 0.8;
   touch(objA, rel); touch(objB, rel);
   // each stack in the pair rolls its own chance
-  if (objB.kind === 'tyrestack' && stackGoes(ctx, rel)) burstStack(objB, ctx.burst);
-  if (objA.kind === 'tyrestack' && stackGoes(ctx, rel)) burstStack(objA, ctx.burst);
+  if (isStackKind(objB.kind) && stackGoes(ctx, rel)) burstStack(objB, ctx.burst);
+  if (isStackKind(objA.kind) && stackGoes(ctx, rel)) burstStack(objA, ctx.burst);
   noteKnockSounds(ctx, objA, objB, rel);
   if (rel > 2 && ctx.hits.length < 24) ctx.hits.push({ x: (objA.x + objB.x) / 2, y: (objA.y
       + objB.y) / 2, speed: rel, kind: objB.kind });

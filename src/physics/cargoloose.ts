@@ -95,7 +95,8 @@ interface Layout { kind: string; count: number; rows: number; major?: boolean; l
 const LAYOUTS: Record<string, Layout> = {
   curtain: { kind: 'pallet', count: 8, rows: 2, major: true, loadKg: 9000 },
   box: { kind: 'box', count: 10, rows: 2, major: true, loadKg: 12000 },
-  'flatbed-pallets': { kind: 'pallet', count: 8, rows: 2, loadKg: 14000 },
+  // a 13.6 m flatbed's Euro pallet floor: 13 rows of 2, each place a stack of 2 loaded pallets
+  'flatbed-pallets': { kind: 'palletstack', count: 26, rows: 2, loadKg: 14000 },
   'flatbed-pipes': { kind: 'pipe', count: 6, rows: 3, loadKg: 20000 },
   'flatbed-container': { kind: 'container', count: 1, rows: 1, loadKg: 18000 },
   'haulage-logs': { kind: 'log', count: 12, rows: 3, loadKg: 22000 },

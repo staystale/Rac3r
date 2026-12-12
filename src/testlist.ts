@@ -354,8 +354,10 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Hit the loaded transporter hard from behind (traffic on the highway), or roll it: the '
       + 'cars go ONE at a time, each rolling off the back with the speed it had (no pop beside the '
       + 'trailer), a car that comes loose and slides into the next can free it, and cars off a '
-      + 'rolled trailer tumble as cars do. A flatbed shows each pallet, pipe, log and container '
-      + 'as its own piece on the deck: strapped ones hold still, a loosened one slides with the '
+      + 'rolled trailer tumble as cars do. A flatbed shows each pallet stack (26 of them, '
+      + 'two pallets high), pipe, log and container as its own piece on the deck, and a rolled '
+      + 'flatbed throws its stacks, which split into pallets when they land or are hit: strapped '
+      + 'ones hold still, a loosened one slides with the '
       + 'trailer (back when you pull away or climb, forward when you brake), then over the rear.',
     wrong: 'Several cars leaving in the same instant, a car or piece appearing beside the trailer, '
       + 'cars that vanish while the trailer tips or lies on its side, a car jumping upright or '

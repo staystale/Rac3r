@@ -335,7 +335,7 @@ function drawTape(env: ObjectsCtx, game: TapeGame) {
 
 // ROADSIDE DEBRIS (cones.ts DEBRIS): top-down squares, rotated with the object; broken ones are
 // a scatter of bits (seeded by home)
-const DEBRIS_KINDS = new Set(['pallet', 'box', 'crate', 'pipe', 'log', 'container',
+const DEBRIS_KINDS = new Set(['pallet', 'palletstack', 'box', 'crate', 'pipe', 'log', 'container',
   'bin', 'sandbag', 'barrel', 'exhaust',
   'bumper', 'wing', 'panel', 'tarp', 'splinters', 'cardboard', 'sand', 'fluff', 'mesh', 'twigs',
   'fencepost',
@@ -371,6 +371,15 @@ function drawDebrisStacks(
     rect(-0.6, -0.5, 1.2, 1.0, '#8a6a43');
     for (let plank = 0; plank < 4; plank++) rect(-0.6, -0.42 + plank * 0.26, 1.2, 0.08,
       '#5e4529');
+    return true;
+    case 'palletstack': shadow(1.3, 1.1);
+    rect(-0.6, -0.5, 1.2, 1.0, '#8a6a43');
+    for (let plank = 0; plank < 4; plank++) rect(-0.6, -0.42 + plank * 0.26, 1.2, 0.08,
+      '#5e4529');
+    // (the second pallet on top: wrapped goods, a little inside the first's edge)
+    rect(-0.52, -0.42, 1.04, 0.84, '#cfcab8');
+    rect(-0.52, -0.42, 1.04, 0.08, '#f3f1e8');
+    rect(-0.04, -0.42, 0.08, 0.84, '#3a3d45');
     return true;
     case 'box': shadow(0.8, 0.6);
     rect(-0.4, -0.3, 0.8, 0.6, '#b8925e');
