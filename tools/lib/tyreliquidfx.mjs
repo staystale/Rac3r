@@ -80,7 +80,7 @@ export function bakeTyreliquid(root, manifest) {
     splash: save('splash', load('splash-2')),
     steam: save('steam', load('steam-2')),
     trickle: save('trickle', load('trickle-3-loop')),
-    // a tanker's spill (?cargospill, owner picks 12-08): the gush when the tank splits (played with a
+    // a tanker's spill (owner picks 12-08): the gush when the tank splits (played with a
     // fade in the game) and the glug loop (the bottle emptying, its seam crossfaded)
     spillgush: save('spillgush', load('spillgush')),
     spillglug: save('spillglug', crossLoop(load('spillglug'), SPILLGLUG_SEAM_S)),

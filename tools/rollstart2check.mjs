@@ -43,7 +43,7 @@ async function oneRun(level, trailer, rate, on, wantShots) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
-  await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&cargo=1&cargomore=1`
+  await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&cargomore=1`
     + '');
   await page.waitForTimeout(1200);
   await page.mouse.click(195, 422);

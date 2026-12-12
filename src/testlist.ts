@@ -142,7 +142,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'hwlorries',
     added: '2026-12-08',
     name: 'Highway traffic: articulated lorries with real trailers',
-    where: 'Add &hwlorries=1&cargo=1&cargomore=1&cargospill=1&cargoloose=1 to the link; a highway '
+    where: 'Add &hwlorries=1&cargomore=1&cargoloose=1 to the link; a highway '
       + 'drive with traffic (motorway, interstate, dual, walled, twisty)',
     try: 'Now and then a lorry (a Scanyah or a Volvoh) with a trailer is among the traffic, about '
       + 'one vehicle in twenty on the motorway, fewer on walled and single-lane roads. It keeps '
@@ -221,43 +221,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'of the ford, a click where the river starts or stops, the bed louder than the engine.',
   },
   {
-    id: 'cargo',
-    added: '2026-12-08',
-    name: 'Lorry cargo, phase A (your own rig): flatbed, box and tanker trailers with loads',
-    where: 'Add ?cargo=1 to the address; garage: the Scanyah R-Series, the TRAILER row cycles '
-      + 'curtainsider, flatbed (pipes / pallets / container), box, fuel tanker, milk tanker, '
-      + 'without',
-    try: 'Pick each trailer and drive: a flatbed with steel pipes (26 t), pallets (20 t) or a '
-      + 'container (24 t, the tallest: it lifts a wheel at about 0.32 g), the box (20 t), a fuel '
-      + 'tanker (27.5 t) and a milk tanker (32.8 t): heavier ones accelerate slower (0-60 km/h '
-      + '20 s for the curtainsider, 28 s for the milk tanker) and weigh more on the cab. Look at '
-      + 'each one from above.',
-    wrong: 'A load that does not look like its name, a trailer that lifts too soon or never, a '
-      + 'picture that jumps or flickers, a trailer left over after you choose WITHOUT.',
-  },
-  {
     id: 'cargomore',
     added: '2026-12-08',
-    name: 'More lorry cargo: timber, a military flatbed, a car transporter (needs ?cargo=1)',
-    where: 'Add ?cargo=1&cargomore=1; the TRAILER row of the Scanyah: timber · logs, military · '
+    name: 'More lorry cargo: timber, a military flatbed, a car transporter',
+    where: 'Add ?cargomore=1; the TRAILER row of the Scanyah: timber · logs, military · '
       + 'tarpaulin, car transporter · loaded and empty',
     try: 'Pick each and look from above: a log stack on bolsters, an olive tarpaulin over crates, '
       + 'a two-deck transporter with eight cars, and the same empty. Drive them: the loaded '
       + 'transporter is the tallest load and lifts a wheel earliest (about 0.30 g).',
     wrong: 'A body that looks like another, a trailer that behaves like the curtainsider, '
       + 'cars drawn on the empty transporter.',
-  },
-  {
-    id: 'rollsound',
-    added: '2026-12-08',
-    name: 'A lorry or trailer that rolls sounds as big as it is',
-    where: 'Add ?rollsound=1 (with ?cargo=1 for the trailers); roll the Scanyah or the Volvoh, '
-      + 'with and without a trailer, and tip a trailer over on a bend',
-    try: 'The roll: each time the body lands there is a heavy crash (the medium crash, not the '
-      + 'light thud) and the roll crunch at full strength, and the landing of the trailer is as '
-      + 'loud as the cab. A roll in a car sounds as before.',
-    wrong: 'A lorry or trailer that rolls with no crash sound, a light thud for a 30 t rig, the '
-      + 'trailer landing faint, a car roll that changed, a sound that sticks or repeats.',
   },
   {
     id: 'ttfeel',
@@ -273,57 +246,10 @@ export const TEST_LIST: TestEntry[] = [
       + '240 km/h.',
   },
   {
-    id: 'cargospill',
-    added: '2026-12-08',
-    name: 'A tanker spills: fuel and milk on the ground (needs ?cargo=1)',
-    where: 'Add ?cargo=1&cargospill=1; the fuel or milk tanker behind the Scanyah; hit a wall or '
-      + 'roll it',
-    try: 'A hard hit on the tanker, or rolling it, splits its tank at one place: where the hit '
-      + 'struck the shell, or the lowest edge as it lands (else the rear valve). The liquid drips '
-      + 'from THAT spot, which moves and turns with the tanker, and a pool grows outward from it '
-      + '(brown fuel with a sheen, pale milk), spreading downhill on a slope; it is slippery '
-      + '(about 0.3 of the grip for fuel, 0.55 for milk; sand, gravel and grass soak it up; '
-      + 'rain washes '
-      + 'milk away) and the trailer weighs less as it empties. A short burst of spray from the '
-      + 'hole at each impact, then plain dripping. Drive through it. No fire. Sound: a quiet gush '
-      + 'fading out as the tank splits, then a glug that gets quieter as it empties and stops when '
-      + 'it is empty, from the trailer behind you.',
-    wrong: 'A tank that leaks from a nudge, one that never leaks in a crash, a spill that stays '
-      + 'forever on grass, the truck still the same weight when empty, any fire. A gush from a '
-      + 'nudge that does not leak, a glug that goes on after the tank is empty or cuts off with '
-      + 'a click, the sound staying at your car when the trailer is left behind.',
-  },
-  {
-    id: 'cargoroll',
-    added: '2026-12-08',
-    name: 'Each trailer rolls as itself: tanker, container, pipes, logs, tarpaulin, transporter',
-    where: 'Add ?cargo=1&cargomore=1&cargospill=1&cargoroll=1; the TRAILER row of the Scanyah; '
-      + 'tip a trailer over on a bend',
-    try: 'Roll each trailer and look at it on its side and on its roof: a tanker is a round barrel '
-      + 'with its rings, a container is orange corrugated steel on the deck, pipes are strapped '
-      + 'tubes, logs are bark between bunks, the tarpaulin is a ribbed olive dome, a transporter '
-      + 'shows its cars (or the empty frame). Each is different at every stage of the roll.',
-    wrong: 'Any trailer that lies down as the plain grey curtainsider, a side that does not match '
-      + 'its top view, a trailer that flickers at a roll angle, a tanker with a square body.',
-  },
-  {
-    id: 'truckdebris',
-    added: '2026-12-08',
-    name: 'A lorry crash leaves a mess: cab and trailer shed like a car, and more',
-    where: 'Add ?cargo=1&cargomore=1&cargospill=1&truckdebris=1; the Scanyah with any trailer; '
-      + 'hit a wall hard or roll the rig',
-    try: 'Crash the rig or roll it: the cab throws panels, wings, mirrors and glass, the trailer '
-      + 'its curtain or box panels, and both leave paint chips and sparks (the trailer used to '
-      + 'leave none); a rolled rig leaves many pieces along its slide (about 17 a hit or roll, a '
-      + 'car about 4), up to 40 parts on the ground before the oldest fade.',
-    wrong: 'A lorry that sheds nothing, pieces that vanish at once, a hitch in the frame rate '
-      + 'with the mess, the terrain looking flat or repainted where the pieces lie.',
-  },
-  {
     id: 'longcam',
     added: '2026-12-08',
     name: 'The camera for long vehicles keeps a trailer rig whole on screen',
-    where: 'Add ?longcam=1 (with ?trailer=1&cargo=1); the TRAILER row of the Scanyah; or the buses',
+    where: 'Add ?longcam=1 (with ?trailer=1); the TRAILER row of the Scanyah; or the buses',
     try: 'Drive the Scanyah with a trailer: the zoom holds out far enough to show the cab and '
       + 'the whole trailer with a margin, on a straight, in a tight turn (trailer swung) and in a '
       + 'jackknife, in both portrait and landscape; the zoom eases, it does not jump. Reverse (Z) '
@@ -336,7 +262,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'resetload',
     added: '2026-12-08',
     name: 'RESET and RESTART put the trailer and its load back',
-    where: 'Add ?cargo=1&cargomore=1&cargoloose=1; any trailer row of the Scanyah (the transporter '
+    where: 'Add ?cargomore=1&cargoloose=1; any trailer row of the Scanyah (the transporter '
       + 'first)',
     try: 'Roll the rig or lose the load, then press RESET (R, in place) or RESTART: the trailer '
       + 'is hitched again with every piece aboard (the transporter has its six cars on the '
@@ -349,7 +275,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'cargodeck',
     added: '2026-12-09',
     name: "A trailer's load slides and rolls off the deck piece by piece, each strapped alone",
-    where: 'Add ?cargo=1&cargomore=1&cargoloose=1&cargoroll=1 (with ?dev=1 for the load line); the '
+    where: 'Add ?cargomore=1&cargoloose=1 (with ?dev=1 for the load line); the '
       + 'TRAILER row of the Scanyah: CAR TRANSPORTER first, then FLATBED, PIPES, LOGS',
     try: 'Hit the loaded transporter hard from behind (traffic on the highway), or roll it: the '
       + 'cars go ONE at a time, each rolling off the back with the speed it had (no pop beside the '
@@ -364,16 +290,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'changing direction the instant it leaves a rolling trailer, cars that wait until the '
       + 'trailer lies still before they come off, a rolled trailer that snaps back behind the cab, '
       + 'curtain sections thrown by a flatbed, tanker or transporter, cars that land on the side '
-      + 'away from where the trailer lies, a flatbed on its side drawn as a plain box (needs '
-      + '?cargoroll=1), a piece sliding through another, pieces passing the headboard over the '
-      + 'cab, a trailer '
-      + 'that looks different with the switch off.',
+      + 'away from where the trailer lies, a flatbed on its side drawn as a plain '
+      + 'box, a piece sliding through another, pieces passing the headboard over the cab, '
+      + 'a trailer that looks different with the switch off.',
   },
   {
     id: 'cargoloose',
     added: '2026-12-08',
     name: "A trailer's load comes off: pallets, pipes, logs, a container, transporter cars",
-    where: 'Add ?cargo=1&cargomore=1&cargoloose=1 (with ?dev=1 for the load line); the TRAILER '
+    where: 'Add ?cargomore=1&cargoloose=1 (with ?dev=1 for the load line); the TRAILER '
       + 'row of the Scanyah',
     try: 'Roll the trailer (steer hard at speed): the straps break and the load goes in about a '
       + 'second (a container stays on about a third of the time); a heavy load leaning far (about '
@@ -524,7 +449,7 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-12',
     name: 'Lorry pull: the motorway crown halved, the trailer on the same slope law',
     where: 'Test link + &rigpull=1: the Highway, a Scanyah or Volvoh with a trailer (any of the '
-      + 'garage\'s TRAILER row, &cargo=1 for the loaded ones)',
+      + 'garage\'s TRAILER row, the loaded ones too)',
     try: 'Hold the wheel dead straight in the middle lane at 60 and at 90 km/h: the rig now '
       + 'drifts about half as far toward the verge as before, and the trailer follows its cab '
       + 'instead of swinging wider. Try a car too (it drifts a little less), and the same '

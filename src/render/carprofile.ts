@@ -607,7 +607,7 @@ export function paintSideProfile(spec: RenderCarSpec, accents?: SideAccents): Pr
       shade(paint, 0.6));
   rect(lengthPx - 2, heightPx - waist - 3, 2, 2, '#fff3c4');
   rect(0, heightPx - waist - 3, 2, 2, '#c8342a');
-  // (?cargoroll: a cargo trailer's own side over the plain one, its wheels after)
+  // (a cargo trailer's own side over the plain one, its wheels after)
   if (hasCargoRoll(spec)) paintCargoSide(spec, img, lengthPx, heightPx, scale);
   sideWheels(spec, rect, lengthPx, heightPx);
   return { img, Lp: lengthPx, Hp: heightPx };

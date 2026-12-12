@@ -1,4 +1,4 @@
-// spillsoundcheck.mjs - THE TANKER'S SPILL SOUNDS IN THE GAME (?cargo&cargospill): in the real
+// spillsoundcheck.mjs - THE TANKER'S SPILL SOUNDS IN THE GAME: in the real
 // game with sound running, the Scanyah drives with a fuel tanker (the demo driver) and its tank is
 // opened the way a hit or a roll opens it. Measures
 //  - nudges that do not leak (a hit under the tank's threshold, a hit whose roll fails): no gush;
@@ -45,7 +45,7 @@ try {
       return start.apply(this, args);
     };
   });
-  await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&cargo=1&cargospill=1&level=${level}`);
+  await gotoGame(page, `${srv.url}/?pc=1&guide=0&menu=0&level=${level}`);
   await page.mouse.click(400, 200);
   await page.evaluate((lv) => window.__game.launch(lv, 'scanyah-r450', { ai: 0, laps: 3, trailer: 'tanker-fuel' }), level);
   await page.waitForFunction(() => window.__game.audio.state === 'running', null, { timeout: 15000 });

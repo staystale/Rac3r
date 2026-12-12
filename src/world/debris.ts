@@ -6,7 +6,7 @@
 // (a corner hit) or a door PANEL (side-on), once per corner until a repair - in the car's paint
 // and trim. damage.ts queues it on the car (car.partSpawn); game/sim.ts throws it out of the
 // corner as a loose object (the cones system: cars hit and push it, a debris puncture chance by
-// kind, physics/punctures.ts). Past PART_CAP the oldest fades out over FADE_S and goes.
+// kind, physics/punctures.ts). Past LORRY_PART_CAP the oldest fades out over FADE_S and goes.
 // GLASS: a hard hit on a car with windows may shatter one: a few wear cells round that corner
 // take the cover 'glass' (like the oil and the tyres' water - one cover system; drawn by the GPU
 // field, render/glfield.ts, glints moving with the view). It changes no grip; the first tyre
@@ -21,7 +21,6 @@ import { notePart, noteLayer } from '../crashqueue.ts';
 import { deckShiftOf } from "./deckwear.ts";
 import type { WearCell } from "./types.ts";
 import { halfTrackAt } from './wheels.ts';
-import { FIX } from '../core/fixes.ts';
 
 // a corner's hit of PART_HIT+ knocks its part off PART_P_MIN of the time, surely at
 // PART_HIT + PART_SPAN; an end-on hit (endW over END_ON) is a bumper, side-on (under SIDE_ON) a
@@ -35,9 +34,9 @@ const MIRROR_P = 0.12;
 // (owner 11-07: "can they have a chance to come off in smaller knocks but keep it low"):
 // a corner's hit from SMALL_FROM to PART_HIT knocks its part off at most SMALL_P of the time
 const SMALL_FROM = 0.08, SMALL_P = 0.06;
-// parts on the ground before the oldest fades; how long a fade takes, s
-const PART_CAP = 24, FADE_S = 2.5;
-// ?truckdebris: a lorry's cab and trailer (the Scanyah's, the Volvoh's, the Kamass) shed LORRY_K
+// how long a fade takes, s
+const FADE_S = 2.5;
+// a lorry's cab and trailer (the Scanyah's, the Volvoh's, the Kamass) shed LORRY_K
 // times a car's chances for the same hit - a lorry's size takes the hit's damage down, its mess
 // should not - and throw up to LORRY_EXTRA_MAX more pieces of their own panels a hit (a curtain
 // section, a skirt, a cab panel), LORRY_EXTRA_PER_AMT a unit of damage; the parts on the ground
@@ -45,8 +44,6 @@ const PART_CAP = 24, FADE_S = 2.5;
 const LORRY_IDS = new Set(['scanyah-r450', 'scanyah-trailer', 'volvoh-fh460', 'kamass-4326']);
 const LORRY_K = 2.2, LORRY_EXTRA_PER_AMT = 4, LORRY_EXTRA_MAX = 3, LORRY_PART_CAP = 40;
 const LORRY_EXTRA_FROM = 0.25;
-// ?cargoloose: a trailer's load thrown off needs room (a rolled log trailer: 12 logs)
-const LOAD_PART_CAP = 48;   // the least damage on a corner that throws extra pieces
 
 // the trailer bodies with no curtain and no rear doors: they shed only a mudguard (wing) and the
 // under-run bar (bumper); a box keeps its side panels and doors, the curtainsider (no cargo id) all
@@ -69,7 +66,7 @@ const isMissingPart = (car: DebrisCar, kind: string): boolean =>
  * @returns the scale
  */
 const lorryK = (car: DebrisCar): number =>
-  FIX.truckdebris && LORRY_IDS.has(String(car.spec?.id || '').split('#')[0]) ? LORRY_K : 1;
+  LORRY_IDS.has(String(car.spec?.id || '').split('#')[0]) ? LORRY_K : 1;
 
 /**
  * A lorry's extra pieces for a hit or a roll's impact: its own panels, from its corners.
@@ -709,8 +706,7 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
       noteThrown(loose);
     }
   }
-  const cap = FIX.truckdebris ? LORRY_PART_CAP : FIX.cargoloose ? LOAD_PART_CAP : PART_CAP;
-  for (let i = 0; i < parts.length - cap; i++) parts[i].fading = true;
+  for (let i = 0; i < parts.length - LORRY_PART_CAP; i++) parts[i].fading = true;
 }
 
 /**

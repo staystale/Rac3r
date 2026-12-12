@@ -49,7 +49,7 @@ export const LIQUID = {
   fadeS: 0.15, loopInS: 0.3, loopOutS: 0.5,
   // s of silence after which a faded-out loop is stopped and freed
   freeS: 1.0,
-  // a tanker's spill (?cargospill, owner picks 12-08): the glug loop's level at full flow (a bottle
+  // a tanker's spill (owner picks 12-08): the glug loop's level at full flow (a bottle
   // emptying: -30 dB RMS in the file, about 10 dB under an engine at cruise at 1.2), and the gush
   // when the tank splits: 10 dB under the glug (the file is 12.5 dB louder: 1.2 x 0.075), fading
   // over its whole length

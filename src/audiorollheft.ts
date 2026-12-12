@@ -1,4 +1,4 @@
-// audiorollheft.ts - A LORRY'S ROLL SOUNDS HEAVY (?rollsound; owner 12-08, on a rolled lorry and
+// audiorollheft.ts - A LORRY'S ROLL SOUNDS HEAVY (owner 12-08, on a rolled lorry and
 // trailer: "there wasn't any crash sounds when it rolled over"). The roll's impacts are sized by
 // the spin and the speed change, which a heavy body keeps small, so a 30 t rig going over made the
 // same small thud and crunch as a hatchback (and its trailer's, a body of its own 10 m back, was
