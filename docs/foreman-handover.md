@@ -38,6 +38,9 @@ BATCH 13 LIST PROPOSED to the owner 12-12 (not built): road bases -> series by u
 Hiyundai i30 N (BTCC/TCR), Mershady-AMG GT (GT3), Aston Martyr Vantage (GT3), MacLaren 720S (GT3);
 limited-run own cars: Fjord RS200, Renolt Cinq Turbo 2, Mershady 190E 2.5-16 Evo II, Subaroo 22B;
 optional Sports up to 1.2 L padding (classics, non-kei): Triumf Spitfire 1147, Em-Gee Midgit 1098.
+OWNER 12-12: batch 13 list OK (the 12 above, names still proposed); NO Spitfire/Midget ("Sports up
+to 1.2 L I'm not worried about"); no repeats (no Fiesta Mk7 / Corsa F). K builds it after batch 12
+and the kei cull.
 
 ## Where we are (12-09 evening, after the reboot)
 
