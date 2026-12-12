@@ -18,8 +18,12 @@ const QUERY = '&skip=world,ground,car&autopilot=1&cargomore=1&cargoloose=1'
   + (process.env.EXTRA || '');
 
 /** Page side: every body's box and the grid's slot distances (m back of the pole car). */
-function gridReport() {
+async function gridReport() {
   const game = window.__game;
+  const querySub = (await import('/src/world/tyrewall.ts')).querySubtrack;
+  const sub = game.level.subtrack, total = sub.totalDist;
+  const slotBackM = (await import('/src/game/gridlen.ts')).slotBackM;
+  const along = (car) => querySub(sub, car.x, car.y).trackDist;
   const rigs = [game.car, ...game.ai.map((entry) => entry.car)];
   const bodies = [];
   rigs.forEach((car, who) => {
@@ -55,20 +59,24 @@ function gridReport() {
   };
   const pairs = [];
   for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
+    if (bodies[i].who === bodies[j].who) continue;
     const depth = overlap(bodies[i].body, bodies[j].body);
     if (depth > 0) pairs.push(`${bodies[i].who}${bodies[i].part[0]}-${bodies[j].who}${bodies[j].part[0]}:${depth.toFixed(2)}`);
   }
-  const pole = rigs[0], dir = { x: Math.cos(pole.heading), y: Math.sin(pole.heading) };
+  const pole = game.poleCar || rigs[0];
   const rows = rigs.map((car, who) => {
-    const back = (car.x - pole.x) * -dir.x + (car.y - pole.y) * -dir.y;
+    const back = (((along(pole) - along(car)) % total) + total) % total;
     return { who: who === 0 ? 'player' : 'ai' + (who - 1), id: String(car.spec.id).split('#')[0],
-      backM: +back.toFixed(2), trailer: car.trailer ? (car.trailer.spec.cargo || 'curtain') : null,
-      tailBackM: +((car.trailer ? Math.hypot(car.trailer.x - car.x, car.trailer.y - car.y)
-        + car.trailer.spec.len / 2 : car.spec.len / 2) + back).toFixed(2),
+      backM: +back.toFixed(2), slot: car._slot, designedM: +slotBackM(car._slot, 0).toFixed(2), trailer: car.trailer ? (car.trailer.spec.cargo || 'curtain') : null,
+      tailBackM: car.trailer ? +((((along(pole) - along(car.trailer)) % total) + total) % total
+        + car.trailer.spec.len / 2).toFixed(2) : null,
       hitchDeg: car.trailer ? +(Math.abs(Math.atan2(Math.sin(car.trailer.heading - car.heading),
         Math.cos(car.trailer.heading - car.heading))) * 180 / Math.PI).toFixed(1) : null };
   });
-  return { rows, overlaps: pairs };
+  const edge = Math.max(...bodies.flatMap((entry) => corners(entry.body)
+    .map((point) => querySub(sub, point.x, point.y).dist)));
+  return { rows, overlaps: pairs, cornerMaxFromCentreM: +edge.toFixed(2),
+    roadHalfWidthM: sub.width / 2 };
 }
 
 /** Page side: run frames, sampling every AI rig each frame; returns the run's rows. */
@@ -83,7 +91,7 @@ async function raceRun([frames, firstFrames]) {
   let greenAt = -1;
   for (const car of cars()) {
     stat.set(car, { first: 0, peak: 0, offF: 0, resets: 0, hits0: car.dmgHits || 0, rolls: 0,
-      wasRoll: false, last: { x: car.x, y: car.y }, lapAt: [], lap: 0, prog: [], tr: 0 });
+      wasRoll: false, last: { x: car.x, y: car.y }, ev: [], lapAt: [], lap: 0, prog: [], tr: 0 });
   }
   for (let frame = 0; frame < frames; frame++) {
     window.__rt.step(1);
@@ -91,17 +99,19 @@ async function raceRun([frames, firstFrames]) {
     for (const car of cars()) {
       const s = stat.get(car);
       const jump = Math.hypot(car.x - s.last.x, car.y - s.last.y);
-      if (jump > 3) s.resets++;
+      const note = (what) => { if (s.ev.length < 12) s.ev.push(`${what}@${((frame - greenAt) / 60).toFixed(1)}s p${Math.round(car._prog ?? 0)} v${Math.hypot(car.vx, car.vy).toFixed(1)} h${(angle(car) * 57.3).toFixed(0)}`); };
+      if (jump > 3) { s.resets++; note('jump'); }
       s.last = { x: car.x, y: car.y };
       const roll = !!(car.roll && car.roll.phase !== 'none' && car.roll.phase !== undefined);
-      if (roll && !s.wasRoll) s.rolls++;
+      if (roll && !s.wasRoll) { s.rolls++; note('roll'); }
       s.wasRoll = roll;
       if (greenAt >= 0) {
         const hitch = angle(car);
+        if (hitch > 1.0 && s.peak <= 1.0) note('fold');
         s.peak = Math.max(s.peak, hitch);
         if (frame - greenAt < firstFrames) s.first = Math.max(s.first, hitch);
         const near = querySub(sub, car.x, car.y);
-        if (near && near.dist > sub.width / 2) s.offF++;
+        if (near && near.dist > sub.width / 2) { if (!s.wasOff) note('off'); s.offF++; s.wasOff = true; } else s.wasOff = false;
         const lap = Math.floor((car._prog ?? 0) / total);
         if (lap > s.lap) { s.lap = lap; s.lapAt.push(frame - greenAt); }
         if ((frame - greenAt) % 600 === 0) s.prog.push(car._prog ?? 0);
@@ -115,7 +125,7 @@ async function raceRun([frames, firstFrames]) {
     return { who: who === 0 ? 'player' : 'ai' + (who - 1), trailer: !!car.trailer,
       firstPeakDeg: deg(s.first), peakDeg: deg(s.peak), lapsDone: s.lap, lapS: laps,
       offS: +(s.offF / 60).toFixed(1), resets: s.resets, hits: (car.dmgHits || 0) - s.hits0,
-      rolls: s.rolls, progM: Math.round(car._prog ?? 0),
+      rolls: s.rolls, ev: s.ev.join(' '), progM: Math.round(car._prog ?? 0),
       worst10sM: gains.length ? Math.round(Math.min(...gains)) : null };
   }) };
 }
@@ -131,9 +141,10 @@ try {
       await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
       await page.evaluate((value) => window.__rt.seed(value), Number(seed));
       await page.evaluate(launchLevel, [level, { car: process.env.CAR || 'scanyah-r450', ai: AI,
-        diff: 2, aiCars: 'class', traffic: 0,
+        diff: 2, aiCars: process.env.AICARS || 'class', traffic: 0,
         ...(trailer !== 'curtain' ? { trailer } : {}) }]);
       await page.waitForTimeout(SETTLE_MS);
+      await page.evaluate(() => window.__rt.step(5));
       const tag = { level, trailer, seed: Number(seed), sw };
       console.log('GRID ' + JSON.stringify({ ...tag, ...(await page.evaluate(gridReport)) }));
       if (process.env.GRID_ONLY) { await page.context().close(); continue; }

@@ -4,11 +4,12 @@
 // and the pin (physics/trailer.ts) and its tipping and rolling with its cab or alone
 // (physics/trailroll.ts). Moved here out of sim.ts's stepPlayerTrailer so a traffic rig runs the
 // same code - the player's path is the same statements in the same order.
-import { hit, hitRoll } from '../damage.ts';
+import { hit, hitRoll, repair } from '../damage.ts';
 import { stepRoll } from '../roll.ts';
 import { applyGround } from '../world/wear.ts';
 import { clampWorld } from '../world/crossings.ts';
-import { mirrorLamps, stepTrailer, type Tractor, type Trailer } from '../physics/trailer.ts';
+import { mirrorLamps, refitTrailer, stepTrailer, type Tractor, type Trailer }
+  from '../physics/trailer.ts';
 import { stepTankerLeak } from '../world/tankspill.ts';
 import { stepRigRoll } from '../physics/trailroll.ts';
 import { FIX } from '../core/fixes.ts';
@@ -66,4 +67,16 @@ export function aiTrailers(): Trailer[] {
     if (trailer) FIELD_TRAILERS.push(trailer);
   }
   return FIELD_TRAILERS;
+}
+
+/**
+ * An AI rig's reset (?aitrailers): its trailer as the race began (the player's reset: a new
+ * trailer with its full load under ?cargoloose) and mended, lined up behind the cab at the next
+ * step.
+ * @param car the AI tractor, put back
+ */
+export function mendAiRig(car: Tractor): void {
+  if (!FIX.aitrailers || !car.trailer) return;
+  refitTrailer(car);
+  if (car.trailer) repair(car.trailer as never);
 }

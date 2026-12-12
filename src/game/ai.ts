@@ -33,7 +33,7 @@ import { stepAIRange } from '../physics/lowrange.ts';
 import { aiPitPutBack, pitRule, pitsOn } from './pitstop.ts';
 import { FIX } from '../core/fixes.ts';
 import { hitchTrailer, towedBodies, type Tractor } from '../physics/trailer.ts';
-import { aiTrailers, stepRigTrailer } from './rigstep.ts';
+import { aiTrailers, mendAiRig, stepRigTrailer } from './rigstep.ts';
 
 // AI RESET (requirement: reset AI should reset like the player's, at the edge of the track):
 // RESET_BACK m behind the last point it was on the road, centred on the edge it left by (half on /
@@ -86,6 +86,7 @@ export function aiReset(entry: HurtEntry, behind = false) {
   }
   entry.drv.relocate();
   repair(car);
+  mendAiRig(car as unknown as Tractor);
   entry.hurtWait = null;
 }
 /**
