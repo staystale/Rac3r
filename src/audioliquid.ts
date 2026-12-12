@@ -13,6 +13,7 @@
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
 import { crashNearness } from './audiocrash.ts';
+import { fadeAndStop } from './audiofade.ts';
 import type { LiquidKind } from './liquidqueue.ts';
 
 // where the baked files are (relative to the page)
@@ -251,6 +252,26 @@ export function updateLeaks(ctx: BaseAudioContext, own: AudioNode, world: AudioN
         voices.delete(key);
       }
     }
+  }
+}
+
+/**
+ * Fades out and stops every one-shot and leak loop (a RESTART).
+ * @param fadeS the fade's length, s
+ */
+export function flushLiquids(fadeS: number): void {
+  for (const shot of SHOTS.splice(0, SHOTS.length)) {
+    fadeAndStop(shot.source, shot.gain, shot.source.context.currentTime, fadeS);
+  }
+  for (const voices of [TYRE_VOICES, LIQUID_VOICES]) {
+    for (const voice of voices.values()) {
+      fadeAndStop(voice.source, voice.gain, voice.source.context.currentTime, fadeS);
+      voice.source.addEventListener('ended', () => {
+        voice.source.disconnect();
+        voice.gain.disconnect();
+      });
+    }
+    voices.clear();
   }
 }
 

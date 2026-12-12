@@ -174,6 +174,11 @@ export const FIX = {
   // down as behind the menu, plays the place jingle 3 dB louder and pulses the player's row on
   // its notes (menuflow.ts stepResults, menu/race.ts)
   jingleclear: atLoad('jingleclear'),
+  // ?soundgone (owner 12-12): a sound tied to a place (a crash, a train, an animal) keeps playing
+  // there and follows its distance from your car after a RESET; a RESTART flushes every sound of
+  // the old race; a car taken away takes its crash sounds, its idle and its fuel flow with it
+  // (audiocrash.ts, audiosfx.ts, game/crashsounds.ts, game/aiengines.ts, game/pitstop.ts)
+  soundgone: atLoad('soundgone'),
   // CAR BATCH 13 (newcars18.ts, newcars19.ts, render/newcarlooks17.ts), each its own switch
   leeon: atLoad('leeon'),
   i30n: atLoad('i30n'),

@@ -41,6 +41,8 @@ import { gridPos, spawnAI } from './grid.ts';
 import { clearRigSpot, isTowing } from './gridlen.ts';
 import { shared, game } from './state.ts';
 import { FIX } from '../core/fixes.ts';
+import { noteCarReset } from '../audiocrash.ts';
+import { flushRaceSounds } from './crashsounds.ts';
 import { refitTrailer, type Tractor } from '../physics/trailer.ts';
 import { clearThrownLoad } from '../world/loadthrow.ts';
 import { saveProfile } from '../menu/profile.ts';
@@ -303,6 +305,7 @@ function freeCrumb(): number {
 
 /** RESET: the player's car back on the road (or a recent clear spot), mended. */
 export function doReset() {
+  noteCarReset();
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot
   game.car.prevWheels = null;
   hazardsAfterReset(game.car);
@@ -510,6 +513,7 @@ export function doRestart() {
 /** The restart's work: the weather, the car, the cones, the marks, the field, the fly-in. */
 function restartNow() {
   saveRecords();
+  flushRaceSounds();
   // the event's weather from its start (before the cars' tyres take the track temperature and the
   // AI plans its speeds for the wetness)
   // a snowy level's theme biases its weather (weather only: world/weather.ts)

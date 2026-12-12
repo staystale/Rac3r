@@ -4,14 +4,17 @@
 
 import { createSfxPlayer, registerSfx } from './audiosfx.ts';
 import { resetAudioModules } from './audioreset.ts';
-import { crashNearness, playCrashes, updateScrapes, CRASH_LOG, SCRAPE_LOG }
+import { crashNearness, playCrashes, updateScrapes, flushCrashVoices, CRASH_LOG, SCRAPE_LOG }
   from './audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
-import { playLiquid, updateLeaks, LIQUID_LOG, LEAK_LEVELS } from './audioliquid.ts';
+import { playLiquid, updateLeaks, flushLiquids, LIQUID_LOG, LEAK_LEVELS }
+  from './audioliquid.ts';
 import type { LeakEvent, LiquidEvent } from './audioliquid.ts';
-import { buildSirens, countSounding, updateSirenVoices } from './audiosiren.ts';
+import { buildSirens, countSounding, silenceSirens, updateSirenVoices }
+  from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
-import { updateAiEngines, silenceAiEngines, aiEngineDebug } from './audioaiengines.ts';
+import { updateAiEngines, silenceAiEngines, flushAiEngines, aiEngineDebug }
+  from './audioaiengines.ts';
 import type { EngineFrame } from './audioaiengines.ts';
 import { aiSquealDebug, silenceAiSqueals, updateAiSqueals }
   from './audioaisqueal.ts';
@@ -474,6 +477,23 @@ function updateLiquids(state: AudioState, events: LiquidEvent[], leaks: LeakEven
 }
 
 /**
+ * Stops what the old race still plays (a RESTART, ?soundgone): the crash, bits, scrape, leak and
+ * liquid voices, the other cars' engines and squeals, the sirens. The sfx one-shots and the fuel
+ * flow are stopped by the game (audiosfx.ts stopSfx). The beds and your own engine stay.
+ * @param state the audio state
+ * @param fadeS the fade's length, s
+ */
+function flushRace(state: AudioState, fadeS: number): void {
+  const { ctx } = state;
+  if (!ctx) return;
+  flushCrashVoices(fadeS);
+  flushLiquids(fadeS);
+  flushAiEngines(ctx.currentTime);
+  silenceAiSqueals(ctx.currentTime, fadeS);
+  if (state.sirens) silenceSirens(state.sirens, ctx.currentTime);
+}
+
+/**
  * The sound API with no sound (no Web Audio, or sound turned off): every call does nothing.
  * @returns the silent API
  */
@@ -487,6 +507,7 @@ function silentAudio() {
     sirens: () => {},
     aiEngines: () => {},
     aiSqueals: () => {},
+    flushRace: () => {},
     get aiEngineLevels() { return null; },
     crashes: () => {},
     liquids: () => {},
@@ -542,6 +563,7 @@ export function createAudio(enabled: boolean = true) {
     // the other cars' engines (game/aiengines.ts), and what they are doing (tools)
     aiEngines: (frame: EngineFrame) => updateAiEngineVoices(state, frame),
     aiSqueals: (frame: EngineFrame) => updateAiSquealVoices(state, frame),
+    flushRace: (fadeS: number) => flushRace(state, fadeS),
     get aiSquealLevels() { return aiSquealDebug(); },
     get aiEngineLevels() { return aiEngineDebug(); },
     crashes: (list: CrashEvent[], scrapes: ScrapeEvent[], dt: number) =>

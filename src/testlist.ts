@@ -53,6 +53,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'silent or quiet after RESTART, a click as the cheer stops.',
   },
   {
+    id: 'soundgone',
+    added: '2026-12-12',
+    name: 'Sounds that belong to a place or a car: reset, restart and cars taken away',
+    where: 'Test link + &soundgone=1: crash hard (or watch a crash), then press RESET; later '
+      + 'RESTART in the middle of a crash, a train or a refuel',
+    try: 'After a hard crash, RESET: the crash keeps ringing where it happened and gets quieter '
+      + 'as you drive away (a train or animal heard before the reset does the same). RESTART: '
+      + 'every sound of the old race stops at once. A car that is taken away (the field '
+      + 'replaced, a traffic car parked) takes its crash sound and its engine with it.',
+    wrong: 'A crash sound that cuts dead at RESET, or is as loud far away; sounds of the old '
+      + 'race still playing after RESTART; a click when they stop; an engine idling where a '
+      + 'car was taken away; the fuel still flowing after a restart.',
+  },
+  {
     id: 'i20n',
     added: '2026-12-12',
     name: 'Car batch 13: the Hiyundai i20 N and its Hiyundai i20 N Rally2 build',

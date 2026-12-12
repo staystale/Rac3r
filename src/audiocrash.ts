@@ -10,6 +10,7 @@ import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
 import { fadeAndStop } from './audiofade.ts';
 import { audioRandom } from './audiorandom.ts';
+import { FIX } from './core/fixes.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
@@ -45,6 +46,9 @@ export interface PartCause { kind: string; why: 'off' | 'hit' | 'over'; closing:
 /** One crash to play: how big, what it hit, and how far from you (m; 0 for your own car). */
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
   isKnock?: boolean; isOwn: boolean; distanceM: number; part?: PartCause;
+  // ?soundgone: where it happened, m, and the cars it belongs to (its voices stop when all are
+  // gone from the race); a part or a loose object's hit has no cars
+  x?: number; y?: number; cars?: readonly object[];
   // a crash that threw parts has no bits falling (their own sounds carry it)
   noBits?: boolean;
   // a LAYER ALONE (no car crash): the glass of a window, the roll's crunch, a loose
@@ -69,7 +73,19 @@ const BITS_BANK: Record<string, { buffer: AudioBuffer; grains: number[][] }> = {
 // the layers' recordings, by their key in the manifest's `layers`
 const LAYER_BANK: Record<string, AudioBuffer> = {};
 let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
-const VOICES: { source: AudioBufferSourceNode; gain: GainNode; isPart: boolean }[] = [];
+/** What a voice that follows its place keeps (?soundgone): its crash point and its owners. */
+interface Follow { gain: GainNode; x: number; y: number; size: number; isOwn: boolean;
+  resets: number; cars: readonly object[] | null; last: number }
+interface CrashVoice { source: AudioBufferSourceNode; gain: GainNode; isPart: boolean;
+  follow: Follow | null }
+const VOICES: CrashVoice[] = [];
+// the bits' grains (they start up to a second after the crash); they follow too, none is capped
+const GRAINS: CrashVoice[] = [];
+const GRAINS_MAX = 32;
+// RESETs of the player's car so far (an own crash voice follows its distance only after one)
+let resetCount = 0;
+// s a voice whose cars are gone fades over; the time constant of a level that follows, s
+const GONE_FADE_S = 0.03, FOLLOW_TC_S = 0.05;
 export const CRASH_LOG: CrashLogEntry[] = [];
 
 /**
@@ -192,6 +208,106 @@ function fadeOut(ctx: BaseAudioContext, voice: { source: AudioBufferSourceNode; 
 }
 
 /**
+ * The second gain of a voice that follows its place (?soundgone), built between the voice's gain
+ * and its output.
+ * @param ctx the audio context
+ * @param gain the voice's own gain
+ * @param out the node it plays into
+ * @param event the crash (its point and cars)
+ * @param level 0..1 the distance level it starts at
+ * @returns the follow, or null with the switch off or no point
+ */
+function followOf(ctx: BaseAudioContext, gain: GainNode, out: AudioNode, event: CrashEvent,
+  level: number): Follow | null {
+  if (!FIX.soundgone || event.x === undefined || event.y === undefined) return null;
+  const follow = ctx.createGain();
+  follow.gain.value = event.isOwn ? 1 : level;
+  gain.connect(follow);
+  follow.connect(out);
+  return { gain: follow, x: event.x, y: event.y, size: event.size, isOwn: event.isOwn,
+    resets: resetCount, cars: event.cars?.length ? event.cars : null,
+    last: event.isOwn ? 1 : level };
+}
+
+/**
+ * Notes a RESET of the player's car: its own crash voices follow their distance from now on.
+ */
+export function noteCarReset(): void {
+  if (FIX.soundgone) resetCount++;
+}
+
+/**
+ * Whether any of a voice's cars is still in the race.
+ * @param cars the voice's cars
+ * @param live the cars in the race now
+ * @returns true when one is
+ */
+function isAnyLive(cars: readonly object[], live: ReadonlySet<object>): boolean {
+  for (const car of cars) if (live.has(car)) return true;
+  return false;
+}
+
+/**
+ * One list of voices a frame: a voice whose cars are all gone fades out; the others' level
+ * follows their distance from the player (an own crash only after a reset since it).
+ * @param list the voices
+ * @param youX the player's x, m
+ * @param youY the player's y, m
+ * @param live the cars in the race now
+ */
+function followList(list: CrashVoice[], youX: number, youY: number,
+  live: ReadonlySet<object>): void {
+  for (let slot = list.length - 1; slot >= 0; slot--) {
+    const voice = list[slot], follow = voice.follow;
+    if (!follow) continue;
+    const now = voice.source.context.currentTime;
+    if (follow.cars && !isAnyLive(follow.cars, live)) {
+      list.splice(slot, 1);
+      fadeAndStop(voice.source, voice.gain, now, GONE_FADE_S);
+      continue;
+    }
+    if (follow.isOwn && follow.resets === resetCount) continue;
+    const level = crashNearness(Math.hypot(follow.x - youX, follow.y - youY), follow.size);
+    if (Math.abs(level - follow.last) < 0.002) continue;
+    follow.last = level;
+    follow.gain.gain.setTargetAtTime(level, now, FOLLOW_TC_S);
+  }
+}
+
+/**
+ * One frame of the crash voices that follow their place (?soundgone): the crashes' and the
+ * bits' voices. No allocation.
+ * @param youX the player's x, m
+ * @param youY the player's y, m
+ * @param live the cars in the race now (the player's, its trailer, the field, the traffic's)
+ */
+export function followCrashes(youX: number, youY: number, live: ReadonlySet<object>): void {
+  followList(VOICES, youX, youY, live);
+  followList(GRAINS, youX, youY, live);
+}
+
+/**
+ * Fades out and stops every crash, bits and scrape voice (a RESTART), the grains not yet
+ * started too.
+ * @param fadeS the fade's length, s
+ */
+export function flushCrashVoices(fadeS: number): void {
+  for (const list of [VOICES, GRAINS]) {
+    for (const voice of list.splice(0, list.length)) {
+      fadeAndStop(voice.source, voice.gain, voice.source.context.currentTime, fadeS);
+    }
+  }
+  for (const voice of SCRAPE_VOICES.values()) {
+    fadeAndStop(voice.source, voice.gain, voice.source.context.currentTime, fadeS);
+    voice.source.addEventListener('ended', () => {
+      voice.source.disconnect();
+      voice.gain.disconnect();
+    });
+  }
+  SCRAPE_VOICES.clear();
+}
+
+/**
  * Plays one crash into a node. When the voices are full a part sound never steals a car crash's
  * voice (it is dropped), and a car crash takes the oldest part's voice first.
  * @param isPart whether it is a part's sound
@@ -201,7 +317,7 @@ function fadeOut(ctx: BaseAudioContext, voice: { source: AudioBufferSourceNode; 
  * @param level 0..1 on top of the gain (distance)
  */
 function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: number,
-  isPart = false, fadeS = CRASH_FADE_S): void {
+  isPart = false, fadeS = CRASH_FADE_S, event?: CrashEvent): void {
   const buffer = pick.tier === 'layer' ? LAYER_BANK[pick.key] : BANK[pick.key];
   if (!buffer) return;
   while (VOICES.length >= MAX_CRASH_VOICES) {
@@ -212,21 +328,24 @@ function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: 
   const source = ctx.createBufferSource(), gain = ctx.createGain();
   source.buffer = buffer;
   source.playbackRate.value = pick.rate;
-  const heard = pick.gain * level * CRASH_MASTER;
+  // (?soundgone: the level rides on a second gain that follows the distance)
+  const follow = event ? followOf(ctx, gain, out, event, level) : null;
+  const heard = pick.gain * (follow ? 1 : level) * CRASH_MASTER;
   const endAt = ctx.currentTime + buffer.duration / pick.rate;
   gain.gain.setValueAtTime(heard, ctx.currentTime);
   // (the file rings out, then fades over its last CRASH_FADE_S: no crash cuts out)
   gain.gain.setValueAtTime(heard, Math.max(ctx.currentTime, endAt - fadeS));
   gain.gain.linearRampToValueAtTime(0, endAt);
   source.connect(gain);
-  gain.connect(out);
-  const voice = { source, gain, isPart };
+  if (!follow) gain.connect(out);
+  const voice = { source, gain, isPart, follow };
   VOICES.push(voice);
   source.addEventListener('ended', () => {
     const index = VOICES.indexOf(voice);
     if (index >= 0) VOICES.splice(index, 1);
     source.disconnect();
     gain.disconnect();
+    follow?.gain.disconnect();
   });
   source.start(ctx.currentTime);
 }
@@ -264,10 +383,10 @@ function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): vo
   if (!pick) return;
   const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
   if (level <= 0.01) return;
-  playOne(ctx, out, pick, level, !!event.part);
+  playOne(ctx, out, pick, level, !!event.part, CRASH_FADE_S, event);
   playHitLayer(ctx, out, event);
   if (!event.part && !event.noBits && event.size >= CRASH_BITS.from) {
-    scatterBits(ctx, out, level, CRASH_BITS.key);
+    scatterBits(ctx, out, level, CRASH_BITS.key, event);
   }
   CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
     level: pick.gain * level * CRASH_MASTER });
@@ -290,7 +409,7 @@ function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
   const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
   if (level <= 0.01) return;
   playOne(ctx, out, { key: pick.key, gain: pick.gain, rate: 1, tier: 'layer' }, level, true,
-    LAYER_FADE_S);
+    LAYER_FADE_S, event);
   // (what comes with it: a tree's leaves; and now and then a big hit's extra: a bush's plywood)
   const spec = MATERIAL_LAYER[material];
   const extras = [...(spec.plus ?? [])];
@@ -299,7 +418,7 @@ function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
   }
   for (const key of extras) {
     const gain = pick.gain * (LAYER_TRIM[key] ?? 1) / (LAYER_TRIM[pick.key] ?? 1);
-    playOne(ctx, out, { key, gain, rate: 1, tier: 'layer' }, level, true, LAYER_FADE_S);
+    playOne(ctx, out, { key, gain, rate: 1, tier: 'layer' }, level, true, LAYER_FADE_S, event);
     // (logged only when its recording is loaded: the log counts the sounds that start)
     if (LAYER_BANK[key]) {
       CRASH_LOG.push({ key: 'layer:' + key, gain, rate: 1, tier: 'layer+' + material,
@@ -455,17 +574,20 @@ const between = (range: [number, number]): number =>
  * @param out the node they play into
  * @param level 0..1 on top of the grain's gain (the crash's distance)
  * @param key the recording (the manifest's bits key)
+ * @param event the crash they fall after (?soundgone: they follow its place)
  */
 export function scatterBits(ctx: BaseAudioContext, out: AudioNode, level: number,
-  key: string): void {
+  key: string, event?: CrashEvent): void {
   const bits = BITS_BANK[key];
   if (!bits || !bits.grains.length) return;
   const count = Math.round(between(CRASH_BITS.count));
   for (let grain = 0; grain < count; grain++) {
     const [start, length] = bits.grains[Math.floor(bitsRandom() * bits.grains.length)];
-    const rate = between(CRASH_BITS.rate), heard = between(CRASH_BITS.gain) * level * CRASH_MASTER;
+    const rate = between(CRASH_BITS.rate), source = ctx.createBufferSource();
+    const gain = ctx.createGain(), follow = event ? followOf(ctx, gain, out, event, level) : null;
+    const heard = between(CRASH_BITS.gain) * (follow ? 1 : level) * CRASH_MASTER;
     const when = ctx.currentTime + between(CRASH_BITS.delayS), fade = CRASH_BITS.fadeS;
-    const lasts = length / rate, source = ctx.createBufferSource(), gain = ctx.createGain();
+    const lasts = length / rate;
     source.buffer = bits.buffer;
     source.playbackRate.value = rate;
     gain.gain.setValueAtTime(0, when);
@@ -473,14 +595,26 @@ export function scatterBits(ctx: BaseAudioContext, out: AudioNode, level: number
     gain.gain.setValueAtTime(heard, when + Math.max(0.004, lasts - fade));
     gain.gain.linearRampToValueAtTime(0, when + lasts);
     source.connect(gain);
-    gain.connect(out);
-    source.addEventListener('ended', () => { source.disconnect(); gain.disconnect(); });
+    if (!follow) gain.connect(out);
+    const voice = { source, gain, isPart: true, follow };
+    if (follow) {
+      GRAINS.push(voice);
+      if (GRAINS.length > GRAINS_MAX) GRAINS.shift();
+    }
+    source.addEventListener('ended', () => {
+      const slot = GRAINS.indexOf(voice);
+      if (slot >= 0) GRAINS.splice(slot, 1);
+      source.disconnect();
+      gain.disconnect();
+      follow?.gain.disconnect();
+    });
     source.start(when, start, length);
   }
 }
 
 onAudioReset(() => {
   VOICES.length = 0;
+  GRAINS.length = 0;
   SCRAPE_VOICES.clear();
   for (const key of Object.keys(BANK)) delete BANK[key];
   for (const key of Object.keys(BITS_BANK)) delete BITS_BANK[key];

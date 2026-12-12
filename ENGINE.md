@@ -681,6 +681,24 @@ its speed (`rpmFromSpeed`, `ai/trafficSpawn.ts gearFor`'s rule) and its smoothed
 toward it) / (c - it toward you), c 343 m/s, smoothed 0.08 s, slew-limited, clamped 0.8-1.25 (`VoiceInput.pitch`). No gear shots,
 turbo or pops for them. Tools: `tools/aiengcheck.mjs` (the law, Doppler, the cost for N = 4..10), `tools/aiengdemo.mjs`.
 
+### Sounds that belong to a place or a car (`?soundgone`, owner 12-12, under test)
+
+Switch off: nothing here runs. On: (A) a crash voice (`audiocrash.ts`: the crash, its layers, its
+bits grains) and a placed sfx (a train at its bridge, an animal where it stands or was hit) keep
+playing after the player's RESET and ride a second gain that follows the distance from the
+player's car (`crashNearness` / the sfx's reach law), `setTargetAtTime` 0.05 s. Another car's
+voices follow every frame; the player's own follow only after a `doReset` since the crash
+(`noteCarReset`). One update per frame: `game/crashsounds.ts stepCrashSounds` (`followCrashes`)
+and `game/moresounds.ts stepMoreSounds` (`followSfx`); `CrashEvent` carries `x`, `y`, `cars`.
+(B) RESTART (`session.ts restartNow`, which a race launched from the menu goes through too)
+calls `crashsounds.ts flushRaceSounds`: `stopSfx` of every sfx but the `menu-` clicks, then
+`audio.flushRace` (crash, bits, scrape, leak and liquid voices, the other cars' engines and squeals,
+the sirens), all through `audiofade.ts fadeAndStop` over 0.04 s. Your engine and the beds stay.
+(C) a crash voice whose `cars` are all absent from this frame's live set (the player, its trailer,
+`game.ai`, traffic slots not parked) fades over 0.03 s; the cars of a crash are the struck or
+striking car plus any live car within 6 m; none known: never cut. (D) `game/aiengines.ts` skips a
+parked slot. (E) `game/pitstop.ts resetPitStop` clears the stop's sounds and ends the fuel flow.
+
 ### Baked sounds and the volume groups (the sound menu, 12-05)
 
 The sound menu: three group gains under the master (`audiogroups.ts`): CAR (engine, tyre, surface,

@@ -189,11 +189,12 @@ export function updateAiSqueals(ctx: AudioContext, out: AudioNode, frame: Engine
 /**
  * Silences every voice (the group muted, a pause, the menu).
  * @param now audio clock time
+ * @param fadeS the fade's length, s
  */
-export function silenceAiSqueals(now: number): void {
+export function silenceAiSqueals(now: number, fadeS: number = FADE_OUT_S): void {
   if (!slots) return;
   for (const slot of slots) {
-    slot.fade.gain.setTargetAtTime(0, now, FADE_OUT_S / 3);
+    slot.fade.gain.setTargetAtTime(0, now, fadeS / 3);
     slot.car = null;
     slot.level = 0;
   }

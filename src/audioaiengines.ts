@@ -383,6 +383,15 @@ export function silenceAiEngines(now: number): void {
 }
 
 /**
+ * Frees every voice at once (a RESTART: the old race's cars are gone).
+ * @param now audio clock time
+ */
+export function flushAiEngines(now: number): void {
+  for (const voice of VOICES.values()) freeVoice(now, voice);
+  VOICES.clear();
+}
+
+/**
  * What the voices are doing (the tools read it).
  * @returns each voice, the sources and nodes alive, the cap
  */

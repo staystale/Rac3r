@@ -9,6 +9,7 @@ import { AI_ENGINE_REACH_M } from '../audioaiengines.ts';
 import type { EngineCandidate, EngineCar, EngineFrame } from '../audioaiengines.ts';
 import { game, shared } from './state.ts';
 import { isSirenQuiet } from './sirens.ts';
+import { FIX } from '../core/fixes.ts';
 
 // the most cars looked at (a 20-car grid, a busy road); the pool is reused every frame
 const POOL_SIZE = 48;
@@ -42,7 +43,8 @@ export function stepAiEngines(): void {
     FRAME.listener.vx = you.vx; FRAME.listener.vy = you.vy;
     for (const entry of game.ai) consider(entry.car as unknown as EngineCar, false, true);
     for (const slot of game.traffic.list) {
-      if (slot.wreck) continue;
+      // (?soundgone: a parked slot is a car taken away, not one that idles)
+      if (slot.wreck || (FIX.soundgone && slot.parked)) continue;
       consider(slot.car as unknown as EngineCar, slot.parked, !slot.kin);
     }
   }
