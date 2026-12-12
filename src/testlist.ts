@@ -501,8 +501,8 @@ export const TEST_LIST: TestEntry[] = [
     id: 'stubkink',
     added: '2026-12-12',
     name: 'The arms a torn wheel leaves are bent, and thrown arms are never straight',
-    where: 'Test link + &stubkink=1: hit a car hard (a lorry into traffic, or a wall) until a wheel '
-      + 'tears off; a van, a bus and the lorry too',
+    where: 'Test link + &stubkink=1: hit a car hard (a lorry into traffic, or a wall) until a '
+      + 'wheel tears off; a van, a bus and the lorry too',
     try: 'Look at the corner of the torn wheel, upright and after a roll: the arm stubs left on '
       + 'the car are kinked in the middle, on a heavy vehicle as much as on a hatch. The arms, '
       + 'shafts and rods thrown off lie bent too, even from a light tear.',
