@@ -182,6 +182,15 @@ haulage, military, transporter); (3) FALL_REAR_MPS "I guess so, I don't understa
 plain words; (4) YES fix the rolling pin-free trailer re-lined-up behind the cab; (5) stale trailer =
 owner closed the page mid-save, NOT a gameplay bug, dropped. Queued for J (with the pallet stacks)
 when a worker slot frees (K, H, I running = 3).
+FINISH SOUND: browser (_finishsound.mjs): finish-2nd asked at the results and its 1.3 s buffer
+starts -> game side OK. Phone silent unknown: report now carries sfx asks + heard flag (713a81c0,
+served). Asked the owner to retest with &report=1.
+K DONE batch 13 (3cc19854): 9 cars + 2 Rally2 builds, switches i20n see3 leeon i30n amggt vantage s720
+w190evo2 cinq2; sheet sent; MERGED 9e9d925f by hand (branch carried batch 8-12 switches back: dropped;
+carclass whileOn restored for batch 13); verify/classcheck/thumbcheck OK; load check + serve queued.
+J resumed on worker/j-cargo2 (cargo2 worktree): roll-time release, no curtain panels on non-curtain
+trailers, no re-line-up of a rolling trailer, pallet stacks. FALL_REAR_MPS waits for the owner.
+Workers now: H, I, J.
 
 ## Where we are (12-09 evening, after the reboot)
 
