@@ -3,8 +3,8 @@
 // wheel's drive shaft, a front's track rod; a wheel torn off leaves them snapped (render/
 // carcorners.ts draws the upright car's), and what was thrown is not drawn.
 import { SPRITE_PPM } from "./shared.ts";
-import { ROD_STUB_SHARE, SUBFRAME, SUBFRAME_HALF_M, SUBFRAME_PX, railBendRad }
-  from "./carcorners.ts";
+import { ARM_PULL_SHARE, ARM_SWEEP_PX, ROD_STUB_SHARE, SUBFRAME, SUBFRAME_HALF_M, SUBFRAME_PX,
+  armBendShare, railBendRad } from "./carcorners.ts";
 import type { RenderCarSpec } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_SHAFT, SUSP_STRUT,
   SUSP_WISHBONE } from "../world/debris.ts";
@@ -57,7 +57,7 @@ function underRail(rect: (x: number, y: number, w: number, h: number, col: strin
 /** Where one corner's parts meet, px: the axle along, the rail's inner y, the hub's y. */
 interface UnderGeo { axle: number; innerY: number; hubY: number; mid: number; side: number }
 /** What a corner lost: its wheel, the SUSP_* bits thrown with it, the thrown ones not drawn. */
-interface UnderLoss { gone: boolean; off: number; thrown: number }
+interface UnderLoss { gone: boolean; off: number; thrown: number; bent: number }
 
 /**
  * The arms, drive shaft and track rod of one corner from below.
@@ -68,17 +68,21 @@ interface UnderLoss { gone: boolean; off: number; thrown: number }
  */
 function underArms(rect: (x: number, y: number, w: number, h: number, col: string) => void,
   geo: UnderGeo, loss: UnderLoss, kind: { driven: boolean; front: boolean }): void {
-  const { axle, innerY, hubY, mid, side } = geo, { gone, off, thrown } = loss;
+  const { axle, innerY, hubY, mid, side } = geo, { gone, off, thrown, bent } = loss;
   const spread = 0.2 * SPRITE_PPM;
   const out = (share: number) => innerY + (hubY - innerY) * share;
-  const armEnd = !gone ? hubY : out(off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE);
+  // (a bent arm: its end pulled in and swept back - render/carcorners.ts ARM_SWEEP_PX)
+  const armEnd = !gone ? hubY
+    : out((off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE)
+      * (1 - ARM_PULL_SHARE * bent));
+  const sweep = ARM_SWEEP_PX * bent;
   if (!(thrown & SUSP_WISHBONE)) {
-    underLine(rect, [axle - spread, innerY], [axle, armEnd], UNDER_ARM);
-    underLine(rect, [axle + spread, innerY], [axle, armEnd], UNDER_ARM);
+    underLine(rect, [axle - spread, innerY], [axle - sweep, armEnd], UNDER_ARM);
+    underLine(rect, [axle + spread, innerY], [axle - sweep, armEnd], UNDER_ARM);
   }
   const shaftEnd = !gone ? hubY : off & SUSP_SHAFT ? out(SNAP_SHARE_NO_WISHBONE) : armEnd;
   if (kind.driven && !(thrown & SUSP_SHAFT)) {
-    underLine(rect, [axle - 1, mid], [axle - 1, shaftEnd], '#5a5d66', 2);
+    underLine(rect, [axle - 1, mid], [axle - 1 - sweep, shaftEnd], '#5a5d66', 2);
   }
   const rodX = axle - spread * 0.7, rodEnd = off & SUSP_ROD ? out(ROD_STUB_SHARE) : hubY - side;
   if (kind.front && !(thrown & SUSP_ROD)) {
@@ -110,7 +114,8 @@ export function underCorner(
   const hubY = mid + side * track / 2, half = SUBFRAME_HALF_M * SPRITE_PPM;
   underRail(rect, { axle, innerY, half, side }, thrown ? railBendRad(snap.tear) : 0);
   const drive = spec.drive ?? 0;
-  underArms(rect, { axle, innerY, hubY, mid, side }, { gone, off, thrown },
+  const bent = gone && !(off & SUSP_WISHBONE) ? armBendShare(snap.tear) : 0;
+  underArms(rect, { axle, innerY, hubY, mid, side }, { gone, off, thrown, bent },
     { driven: front ? drive > 0 : drive < 1, front });
   if (gone && off & SUSP_STRUT) rect(axle - 1.5, hubY - side * 2 - 1.5, 3, 3, STRUT_HOLE);
 }

@@ -24,6 +24,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'jingle playing twice or for another car.',
   },
   {
+    id: 'bentarms',
+    added: '2026-12-12',
+    name: 'Bent suspension arms on a torn wheel',
+    where: 'Test link + &bentarms=1: a closed car, crash hard into a wall until a wheel tears off',
+    try: 'Look at the empty corner (and the underside after a roll): the arms left on the car '
+      + 'should be bent in and back, more bent after a bigger hit; or gone with a big one.',
+    wrong: 'An arm sticking straight out to an empty hub; an arm drawn bent where the wheel is '
+      + 'still on; arms flickering or jumping as the car moves.',
+  },
+  {
     id: 'i20n',
     added: '2026-12-12',
     name: 'Car batch 13: the Hiyundai i20 N and its Hiyundai i20 N Rally2 build',

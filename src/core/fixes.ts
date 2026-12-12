@@ -96,6 +96,10 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?bentarms (owner 12-12: "wishbones still seen in crash they should deform or come off"): the
+  // arms a torn wheel left on a closed car are drawn bent by the tear, not straight out to the
+  // empty hub (render/carcorners.ts armBendShare)
+  bentarms: atLoad('bentarms'),
   // ?trafficgone (owner 12-08): a stopped or badly damaged traffic car is deleted out of view, not
   // put back after 6 s in view (ai/trafficStep.ts goneStuck)
   trafficgone: atLoad('trafficgone'),
