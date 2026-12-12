@@ -411,6 +411,23 @@ function wasReset(car: Car, trailer: Trailer, dt: number): boolean {
 }
 
 /**
+ * Notes where the tractor is after a step, so a jump from there is read as a reset (wasReset). A
+ * rolling trailer runs no stepTrailer: its steps note it too, or a tractor driving on would be read
+ * as a reset and the trailer put back behind it.
+ * @param car the tractor
+ * @param trailer its trailer
+ */
+export function noteTowed(car: Car, trailer: Trailer): void {
+  const last = trailer.towedBy;
+  if (!last) trailer.towedBy = { x: car.x, y: car.y, heading: car.heading };
+  else {
+    last.x = car.x;
+    last.y = car.y;
+    last.heading = car.heading;
+  }
+}
+
+/**
  * One step of a tractor's trailer, after the tractor's own step: its body moved by its
  * forces, then the joint and the hitch stop (unless the pin has broken), and its weight on the
  * fifth wheel for the tractor's next step.
@@ -424,7 +441,7 @@ export function stepTrailer(car: Tractor, brake: number, dt: number): void {
   if (wasReset(car, trailer, dt)) lineUpTrailer(car, trailer);
   stepBody(trailer, trailer.pinFree ? 0 : brake, dt);
   car.hitchLoad = 0;
-  trailer.towedBy = { x: car.x, y: car.y, heading: car.heading };
+  noteTowed(car, trailer);
   if (trailer.pinFree) return;
   let impulse = 0;
   for (let pass = 0; pass < JOINT_PASSES; pass++) {
