@@ -87,3 +87,57 @@ export function rigAimAt(path: Path, nearIdx: number, aimM: number,
     % path.n], bend = ahead.R < here.R ? ahead : here;
   return rigAim(aimM, rigLean(bend.R, bend.turn, rig.rig), rig.halfRoadM);
 }
+
+// a rig's brake pedal: its ceiling (the trailer's brakes lock past it and swing it round), the
+// ceiling's fall with the hitch angle between HITCH_EASE_RAD and HITCH_FOLD_RAD (down to its
+// least share), the pedal's rise a second, and the hitch angle past which the throttle lifts
+const BRAKE_MAX = 0.7, BRAKE_LEAST_SHARE = 0.25, BRAKE_RISE_PER_S = 3;
+const HITCH_EASE_RAD = 8 * Math.PI / 180, HITCH_FOLD_RAD = 30 * Math.PI / 180;
+const HITCH_LIFT_RAD = 20 * Math.PI / 180;
+
+/**
+ * A towing rig's pedals: no brake spike, as a driver who knows the trailer would brake - the
+ * pedal rises at BRAKE_RISE_PER_S and stays under BRAKE_MAX, less as the hitch angle grows (the
+ * trailer is swinging: the brake eases, never stabs); the throttle lifts past HITCH_LIFT_RAD.
+ * @param state the driver's state (rigBrake: the pedal last step)
+ * @param pedals the pedals wanted (changed in place and returned)
+ * @param pedals.throttle 0..1
+ * @param pedals.brake 0..1
+ * @param hitchRad the trailer's heading less the cab's, rad
+ * @param dt the step, s
+ * @returns the pedals
+ */
+export function rigPedals(state: { rigBrake?: number },
+  pedals: { throttle: number; brake: number }, hitchRad: number, dt: number) {
+  const hitch = Math.abs(Math.atan2(Math.sin(hitchRad), Math.cos(hitchRad)));
+  const share = Math.max(BRAKE_LEAST_SHARE, Math.min(1,
+    1 - (hitch - HITCH_EASE_RAD) / (HITCH_FOLD_RAD - HITCH_EASE_RAD)));
+  const ceiling = BRAKE_MAX * share, last = state.rigBrake ?? 0;
+  const brake = Math.min(pedals.brake, ceiling, last + BRAKE_RISE_PER_S * dt);
+  state.rigBrake = brake;
+  return { throttle: hitch > HITCH_LIFT_RAD ? 0 : pedals.throttle, brake };
+}
+
+// the share of the trailer's reach (kingpin to axle group) the steering looks further ahead by
+const LOOK_SHARE = 0.5;
+
+/**
+ * The m further ahead a rig's steering looks for the line: its trailer answers the cab's turn late.
+ * @param rig the rig's numbers, if it tows
+ * @returns m
+ */
+export function rigLook(rig: AiRig | undefined): number {
+  return rig ? LOOK_SHARE * rig.reachM : 0;
+}
+
+/**
+ * A rig's aim held on the road: the cab's middle keeps LEAN_EDGE_M off the edge, whatever moved it
+ * (a lean, a dodge round a car).
+ * @param aimM m off the road's middle (+ left)
+ * @param halfRoadM the half width of the road, m
+ * @returns m off the road's middle
+ */
+export function rigKeepOn(aimM: number, halfRoadM: number): number {
+  const edge = Math.max(0, halfRoadM - LEAN_EDGE_M);
+  return Math.max(-edge, Math.min(edge, aimM));
+}

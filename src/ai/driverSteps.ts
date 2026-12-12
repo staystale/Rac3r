@@ -6,6 +6,7 @@ import { K_BRAKE, carGrip } from "./line.ts";
 import type { profileOf } from "./line.ts";
 import { lateralAhead } from "./rejoin.ts";
 import { steerCap, steerDemand } from "./steerLaw.ts";
+import { rigLook } from "./rigLine.ts";
 import { slideFeel, slideHeld, slideLimits } from "./driverSlide.ts";
 import type { SlideFeel } from "./driverSlide.ts";
 import type { RejoinAim } from "./rejoin.ts";
@@ -67,7 +68,7 @@ export function steerAim(car: AiCar, path: AiPath, nearIdx: number,
       frontIdx = pos;
     }
   }
-  const look = Math.round((2 + speed * 0.15) / path.sp), ahead = pts[idx(frontIdx + look)],
+  const look = Math.round((2 + speed * 0.15 + rigLook(spec.aiRig)) / path.sp), ahead = pts[idx(frontIdx + look)],
       frontPt = pts[frontIdx];
   // (off the line, its place across the road held - the target and the heading the road's, not
   // the line's; on it, the line's)

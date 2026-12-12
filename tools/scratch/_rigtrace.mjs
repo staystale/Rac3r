@@ -21,20 +21,23 @@ async function trace([frames, rig, from, to]) {
     }
     return most;
   };
-  const rows = [];
+  const rows = [`rig ${JSON.stringify(car.spec.aiRig)} hw ${drv.line?.hw} lineHw ${drv.state.path.pts.length}`];
+  let last = { throttle: 0, brake: 0 };
+  const orig = drv.drive;
+  drv.drive = (...args) => { last = orig(...args); return last; };
   let greenAt = -1;
   for (let frame = 0; frame < frames; frame++) {
     window.__rt.step(1);
     if (greenAt < 0 && game.start && game.start.green) greenAt = frame;
-    if (greenAt < 0 || frame % 6) continue;
+    if (greenAt < 0 || frame % 3) continue;
     const prog = car._prog ?? 0;
     if (prog < from || prog > to) continue;
     const st = drv.state, tr = car.trailer;
     const hitch = tr ? Math.atan2(Math.sin(tr.heading - car.heading), Math.cos(tr.heading - car.heading)) * 57.3 : 0;
     rows.push([((frame - greenAt) / 60).toFixed(1), Math.round(prog),
       Math.hypot(car.vx, car.vy).toFixed(1), (st.vT ?? 0).toFixed(1),
-      Math.round(st.path.pts[st.i]?.R ?? 0), signed(car).toFixed(1), tr ? signed(tr).toFixed(1) : '-',
-      hitch.toFixed(0), st.steerHold ? (st.steerHold.lineOff + st.steerHold.latT).toFixed(1) : '-', (car.delta * 57.3).toFixed(0), worst(car).toFixed(1), tr ? worst(tr).toFixed(1) : '-'].join(' '));
+      Math.round(st.path.pts[st.i]?.R ?? 0), 'off' + (st.path.pts[st.i]?.off ?? 0).toFixed(1) + (st.dodge ? ' dod' + st.dodge.toFixed(1) : '') + (st.mist ? ' mist' : '') + ' n' + st.path.n + ' wide' + (st.wide ?? '-') + ' atk' + (st.atk ? 1 : 0) + ' lim' + (st.keepMax ?? '-'), signed(car).toFixed(1), tr ? signed(tr).toFixed(1) : '-',
+      hitch.toFixed(0), st.steerHold ? (st.steerHold.lineOff + st.steerHold.latT).toFixed(1) + '=' + st.steerHold.lineOff.toFixed(1) + '+' + st.steerHold.latT.toFixed(1) + 'x' + st.steerHold.crossMax.toFixed(1) : '-', (car.delta * 57.3).toFixed(0), (last.throttle ?? 0).toFixed(1), (last.brake ?? 0).toFixed(1), worst(car).toFixed(1), tr ? worst(tr).toFixed(1) : '-'].join(' '));
   }
   return rows;
 }
@@ -49,13 +52,13 @@ try {
     + (process.env.EXTRA || ''));
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((value) => window.__rt.seed(value), Number(process.env.SEED || 1));
-  await page.evaluate(launchLevel, [level, { car: 'scanyah-r450', ai: 5, diff: 2, aiCars: 'class',
+  await page.evaluate(launchLevel, [level, { car: 'scanyah-r450', ai: 5, diff: 2, aiCars: process.env.AICARS || 'same',
     traffic: 0, ...(trailer !== 'curtain' ? { trailer } : {}) }]);
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(() => window.__rt.step(5));
   const rows = await page.evaluate(trace, [Number(process.env.RUN_S || 60) * 60,
     Number(process.env.RIG || 1), Number(process.env.FROM || 0), Number(process.env.TO || 9999)]);
-  console.log('t prog v vPlan R cabLat trLat hitch aimLat delta cabOff trOff');
+  console.log('t prog v vPlan R cabLat trLat hitch aimLat delta thr brk cabOff trOff');
   console.log(rows.join('\n'));
   console.log('errors ' + (errors.slice(0, 3).join(' | ') || 'none'));
 } finally { await browser.close(); server.stop?.(); }
