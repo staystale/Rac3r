@@ -169,7 +169,8 @@ export const FIX = {
   finishplace: atLoad('finishplace'),
   // ?jingleclear (owner 12-12): the results screen stops the finish cheer, turns the race bus
   // down as behind the menu, plays the place jingle 3 dB louder and pulses the player's row on
-  // its notes (menuflow.ts stepResults, menu/race.ts)
+  // its notes (menuflow.ts stepResults, menu/race.ts, the highway's table too); the four cheers
+  // play equally loud (moresounds.ts CHEER_MATCH_DB)
   jingleclear: atLoad('jingleclear'),
   // ?soundgone (owner 12-12): a sound tied to a place (a crash, a train, an animal) keeps playing
   // there and follows its distance from your car after a RESET; a RESTART flushes every sound of
