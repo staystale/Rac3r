@@ -81,6 +81,7 @@ export function drawDeckCars(carsCtx: DeckCtx, trailer: object): void {
   const load = (trailer as { load?: CargoLoad }).load;
   if (!FIX.cargoloose || !load) return;
   if ((trailer as DeckBody).roll?.phi) {
+    drawDeckPieces(carsCtx.view.ctx, trailer, leanOf(trailer as DeckBody));
     drawRolledDeckCars(carsCtx, trailer, load);
     return;
   }

@@ -5,7 +5,8 @@
 // trailer, with the trailer's speed and a push outward, counts among the parts on the ground (the
 // cap, the fade) and, on the endless highway, carries its road distance so the road's cut takes
 // it with the litter.
-import { DEBRIS } from '../cones/coneConsts.ts';
+import { DEBRIS, burstStack, stackBursts } from '../cones/coneConsts.ts';
+import type { Loose } from '../cones/coneTypes.ts';
 import type { LoadBody, LoadPiece } from '../physics/cargoloose.ts';
 import { deckShiftOf } from './deckwear.ts';
 import { adoptPart } from './debris.ts';
@@ -14,6 +15,10 @@ import { adoptPart } from './debris.ts';
 const PUSH_MPS = 1.5, PUSH_SPREAD_MPS = 3;
 // the share of the trailer's speed a piece keeps
 const KEEP_SPEED = 0.9;
+// m/s: how hard a stack of pallets lands, by how it left (a fall of about 1.4 m off the rear, about
+// twice that off the side of a rolled trailer, thrown from its slot by a hit); the stack bursts by
+// the same chance a hit of that closing speed gives (coneConsts.ts stackBursts)
+const LANDING_MPS = { rear: 3, side: 6, hit: 4 };
 
 /** The traffic's way of putting a driverless car on the road (traffic.ts dropWreck). */
 interface CarDropper { dropWreck(pose: { x: number; y: number; heading: number; vx: number;
@@ -43,7 +48,7 @@ function dropCar(body: LoadBody, piece: LoadPiece, traffic: CarDropper): void {
 }
 
 /** What this needs of the loose objects (cones.ts). */
-interface Loose { list: { part?: boolean }[]; add(extra: object): void }
+interface LooseList { list: { part?: boolean }[]; add(extra: object): void }
 
 /**
  * A RESET or RESTART puts the load back on its trailer, so what it threw goes: the pieces on the
@@ -91,11 +96,25 @@ function looseObject(body: LoadBody & { _hwS?: number }, piece: LoadPiece,
 }
 
 /**
+ * A stack of pallets that has left the trailer lands: by the chance of its landing speed it comes
+ * apart into its two pallets (the stacks' own burst, coneConsts.ts).
+ * @param stack the loose stack just added
+ * @param piece the piece it was
+ * @param loose the loose objects (the second pallet is added to them)
+ */
+function landStack(stack: Loose, piece: LoadPiece, loose: LooseList): void {
+  if (!stackBursts(LANDING_MPS[piece.exit ?? 'hit'])) return;
+  const others: Loose[] = [];
+  burstStack(stack, others);
+  for (const other of others) loose.add(other);
+}
+
+/**
  * Throws what has come loose.
  * @param body the trailer (its load.out is emptied)
  * @param loose the loose objects (game.cones)
  */
-export function throwLoad(body: LoadBody & { _hwS?: number; crossing?: number }, loose: Loose,
+export function throwLoad(body: LoadBody & { _hwS?: number; crossing?: number }, loose: LooseList,
   traffic?: CarDropper): void {
   const load = body.load;
   if (!load || !load.out.length) return;
@@ -109,6 +128,8 @@ export function throwLoad(body: LoadBody & { _hwS?: number; crossing?: number },
     const table = DEBRIS[piece.kind];
     if (!table) continue;
     loose.add(looseObject(body, piece, table, shift));
-    adoptPart(loose as never, loose.list[loose.list.length - 1]);
+    const thrown = loose.list[loose.list.length - 1];
+    adoptPart(loose as never, thrown);
+    if (piece.kind === 'palletstack') landStack(thrown as unknown as Loose, piece, loose);
   }
 }

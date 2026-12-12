@@ -76,7 +76,7 @@ export interface DebrisKind {
  * @param stack the stack (becomes the rolling tyre)
  * @param out receives the new tyres
  */
-export function burstStack(stack: Loose, out: Loose[]): void {
+function burstTyreStack(stack: Loose, out: Loose[]): void {
   const thrown = (stack.tyres ?? 3) - 1;
   stack.kind = 'tyre';
   stack.mode = 'roll';
@@ -108,6 +108,49 @@ export function burstStack(stack: Loose, out: Loose[]): void {
     spin: (Math.random() - 0.5) * 8, down: 1.0, flipPhase: 0, flipSpeed: 0 });
 }
 
+/**
+ * A stack of pallets (a flatbed's load, two to a stack) comes apart into two pallets: the stack
+ * becomes one and the other is thrown out beside it, the way a tyre stack throws its tyres.
+ * @param stack the stack (becomes the first pallet)
+ * @param out receives the second pallet
+ */
+function burstPalletStack(stack: Loose, out: Loose[]): void {
+  const table = DEBRIS.pallet;
+  stack.kind = 'pallet';
+  stack.mode = 'pallet';
+  stack.mass = table.mass;
+  stack.r = table.r;
+  const baseAng = Math.atan2(stack.vy, stack.vx), spHit = Math.hypot(stack.vx, stack.vy);
+  const angOut = baseAng + 0.55;
+  out.push({ kind: 'pallet', mode: 'pallet', part: stack.part, fromLoad: stack.fromLoad,
+    fade: 1, hx: stack.hx, hy: stack.hy, moved: true, mass: table.mass, r: table.r,
+    x: stack.x + Math.cos(angOut) * 0.5, y: stack.y + Math.sin(angOut) * 0.5,
+    vx: Math.cos(angOut) * spHit * 0.9, vy: Math.sin(angOut) * spHit * 0.9, ang: angOut,
+    spin: (Math.random() - 0.5) * 6, down: 0, hitCount: 1, rollDist: 0, flipPhase: 0, flipSpeed: 0,
+    wobblePhase: 0, wobbleAmp: 0, _s: stack._s });
+}
+
+// the kinds of stack and what each bursts into (a hit hard enough, by chance: stackBursts)
+const STACK_BURSTS: Record<string, (stack: Loose, out: Loose[]) => void> = {
+  tyrestack: burstTyreStack, palletstack: burstPalletStack,
+};
+
+/**
+ * Whether a kind is a stack that can burst.
+ * @param kind the object's kind
+ * @returns true for a tyre stack and a pallet stack
+ */
+export const isStackKind = (kind: string): boolean => Object.hasOwn(STACK_BURSTS, kind);
+
+/**
+ * Burst a stack into what it is made of, pushed onto `out`.
+ * @param stack the stack (becomes the first of them)
+ * @param out receives the others
+ */
+export function burstStack(stack: Loose, out: Loose[]): void {
+  STACK_BURSTS[stack.kind](stack, out);
+}
+
 // OBJECT-OBJECT COLLISIONS (requirement: tyres should hit other tyres and cones or objects etc and
 // pass impact onto them if necessary). Every object is a circle of radius r and mass m.
 // Only objects that are MOVING are tested — a wall of 600 stacks at rest costs nothing — each
@@ -135,12 +178,17 @@ export const TOPPLES = new Set(['cone', 'chevron', 'flag', 'tapepost']);
 // slider).
 export const DEBRIS: Record<string, DebrisKind> = {
   pallet:   { mass: 20, r: 0.6, breaks: 1, into: 'splinters' },   // snaps first hit
+  // two loaded pallets in one stack on a flatbed (?cargoloose): hit hard it comes apart into two
+  // pallets (burstStack), each of which then snaps as a pallet does
+  palletstack: { mass: 40, r: 0.65, breaks: 0 },
   box:      { mass: 4,  r: 0.4, breaks: 1, into: 'cardboard' },   // flattened
   // a trailer's load come off (?cargoloose, physics/cargoloose.ts): a steel pipe and a log roll
   // away, a container is a heavy block (drawn 5 m long, its circle smaller)
   pipe:     { mass: 120, r: 0.5, breaks: 0 },
   log:      { mass: 90, r: 0.45, breaks: 0 },
-  container: { mass: 2200, r: 1.5, breaks: 0 },
+  // a 40 foot container with its cargo: the layout's 18000 kg (3.8 t tare + 14.2 t), 12.19 x 2.44 m
+  // (ISO 668) drawn; the collision circle is its half width, the objects being circles
+  container: { mass: 18000, r: 1.3, breaks: 0 },
   crate:    { mass: 30, r: 0.55, breaks: 2, into: 'splinters' },
   bin:      { mass: 15, r: 0.4, breaks: 0 },                       // a wheelie bin just tumbles
   sandbag:  { mass: 25, r: 0.45, breaks: 2, into: 'sand' },        // splits on the second

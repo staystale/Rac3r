@@ -69,7 +69,8 @@ export const SCRAPE_HARD_KINDS = ['car', 'banger', 'truck', 'caravan', 'armco', 
 export const SCRAPE_SOFT_KINDS = ['tyre', 'tyrestack', 'bale', 'straw', 'tarp', 'cone', 'box',
   'cardboard', 'sheep', 'fluff', 'cushion', 'cushionpop', 'barrel', 'bin', 'sandbag', 'sand',
   'cow', 'fence', 'catchfence', 'woodfence', 'line', 'board', 'flag', 'tapepost', 'windsock',
-  'pallet', 'crate', 'splinters', 'exhaust', 'bumper', 'wing', 'panel', 'bonnet', 'boot',
+  'pallet', 'palletstack', 'crate', 'splinters', 'exhaust', 'bumper', 'wing', 'panel', 'bonnet',
+  'boot',
   'spoiler', 'mirror', 'wishbone', 'strut', 'engine', 'cactus', 'barrelcactus', 'skull',
   // (a wooden hut that smashes, a fence slat, bits of a broken fence and the loose
   // parts and stones the loose-object tables name)
@@ -96,7 +97,8 @@ export const PART_KINDS: Record<string, string> = { mesh: 'light', mirror: 'ligh
   wishbone: 'light', fencepost: 'light', exhaust: 'light', bumper: 'medium', bonnet: 'medium',
   boot: 'medium', door: 'medium', engine: 'heavy', shaft: 'heavy', wheel: 'heavy' };
 // loose debris kinds that are not car parts (cones/coneConsts.ts DEBRIS): they have no part sound
-export const NON_PART_KINDS = ['pallet', 'box', 'crate', 'bin', 'sandbag', 'barrel', 'stone',
+export const NON_PART_KINDS = ['pallet', 'palletstack', 'box', 'crate', 'bin', 'sandbag', 'barrel',
+  'stone',
   'stonemid', 'stonebig', 'tarp', 'woodrail', 'woodpost', 'woodchip', 'cactus', 'barrelcactus',
   'tumbleweed', 'skull', 'cushion', 'pipe', 'log', 'container'];
 export const CRASH_PARTS = {

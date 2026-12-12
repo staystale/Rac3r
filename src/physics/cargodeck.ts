@@ -14,10 +14,14 @@ const GRAVITY = 9.81;
 // deck friction by kind (steel on timber / wrapped pallets / tyres on a ramp); pipes and logs roll.
 // A car with its strap gone sits on its own wheels: ALONG the deck it rolls (CAR_ROLL_MU, a road
 // car's rolling resistance), across a tilted deck its tyres still grip (the car's entry)
-const DECK_MU: Record<string, number> = { pallet: 0.4, box: 0.4, crate: 0.4, container: 0.3,
+const DECK_MU: Record<string, number> = { pallet: 0.4, palletstack: 0.4, box: 0.4, crate: 0.4,
+  container: 0.3,
   car: 0.3, pipe: 0.18, log: 0.2 };
 const DEFAULT_MU = 0.35;
 const CAR_ROLL_MU = ROLLING_RESISTANCE;
+// a log or a pipe lies ALONG the deck, so it rolls ACROSS it: freed on a tilted deck it is held
+// by rolling resistance, not by the sliding friction of its kind (along the deck it still slides)
+const ROUND_KINDS = new Set(['log', 'pipe']);
 // s the trailer's acceleration is smoothed over (a step's joint impulses are not the deck's feel)
 const ACCEL_TAU_S = 0.025;
 // m/s2: the most acceleration the deck reads (a crash's spike is the hit's, not the slide's)
@@ -43,7 +47,8 @@ const SIDE_OVER_M = 0.3;
 
 // m: how long each kind lies along the deck (a pallet and a crate a metre and a bit, a pipe and a
 // log most of a deck's quarter, a 40 foot container, a car)
-const KIND_LEN_M: Record<string, number> = { pallet: 1.2, box: 1.3, crate: 1.2, pipe: 6, log: 5,
+const KIND_LEN_M: Record<string, number> = { pallet: 1.2, palletstack: 1.2, box: 1.3, crate: 1.2,
+  pipe: 6, log: 5,
   container: 12.2, car: 4.2 };
 // the share of the gap to its neighbour in a lane a piece may take (they sit apart a little)
 const LANE_FILL = 0.96;
@@ -63,6 +68,9 @@ export interface DeckState {
 /** A fresh deck state. */
 export const newDeckState = (): DeckState => ({ prevVx: 0, prevVy: 0, accel: 0, ready: false,
   uprightS: 0 });
+
+/** Whether a piece is a round load (a log, a pipe) that rolls across a tilted deck. */
+export const isRoundLoad = (piece: LoadPiece): boolean => ROUND_KINDS.has(piece.kind);
 
 /** A piece's lane: its deck (a transporter's) and its row across the trailer. */
 export const laneOf = (piece: LoadPiece): string =>
@@ -280,7 +288,9 @@ function spinOut(piece: LoadPiece, body: DeckBody): number {
  */
 function slideAcross(piece: LoadPiece, lean: number, slope: number, body: DeckBody,
   dt: number): boolean {
-  const grip = (DECK_MU[piece.kind] ?? DEFAULT_MU) * Math.cos(slope) * GRAVITY;
+  const friction = ROUND_KINDS.has(piece.kind) ? ROLLING_RESISTANCE
+    : DECK_MU[piece.kind] ?? DEFAULT_MU;
+  const grip = friction * Math.cos(slope) * GRAVITY;
   const drive = GRAVITY * Math.sin(Math.abs(slope)) + spinOut(piece, body);
   piece.side = lean >= 0 ? 1 : -1;
   const accel = drive - grip;

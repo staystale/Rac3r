@@ -9,8 +9,8 @@
 import { FIX } from '../core/fixes.ts';
 import { CARGO_CHOICES } from './cargo.ts';
 import { TRANSPORTER_CARS } from './loadcars.ts';
-import { CAR_FREE_W, fitLengths, leanOf, newDeckState, stepDeck, type DeckBody, type DeckState }
-  from './cargodeck.ts';
+import { CAR_FREE_W, fitLengths, isRoundLoad, laneOf, leanOf, newDeckState, stepDeck,
+  type DeckBody, type DeckState } from './cargodeck.ts';
 
 // a trailer whose load has all come off is drawn bare: its cargo id gets this suffix
 export const BARE_SUFFIX = ':bare';
@@ -80,6 +80,9 @@ const IMPACT_V0 = 6, MAJOR_V0 = 16, IMPACT_SPAN = 10;
 // A load of HEAVY_KG or more leaning past TIP_SNAP of the way to its balance point (atan2 of its
 // half track and CG height, physics/tip.ts) for TIP_SNAP_S s snaps them before it goes over.
 const ROLL_RELEASE_S = 1.5, ROLL_SHARE = 0.92, ROLL_SHARE_BOX = 0.65;
+// s between one log (or pipe) and the next of its row coming free on a turning trailer: one at a
+// time from the tail, as the cars go, not the whole row at once
+const ROUND_GAP_S = 0.3;
 const HEAVY_KG = 10000, TIP_SNAP = 0.65, TIP_SNAP_S = 0.5;
 // a roll's impact (damage.ts hitRoll weight, rad/s): the share of pieces it throws is
 // ROLL_BASE + ROLL_PER_W a unit of weight (a wheels thump a third); freight only from MAJOR_ROLL_W
@@ -95,7 +98,8 @@ interface Layout { kind: string; count: number; rows: number; major?: boolean; l
 const LAYOUTS: Record<string, Layout> = {
   curtain: { kind: 'pallet', count: 8, rows: 2, major: true, loadKg: 9000 },
   box: { kind: 'box', count: 10, rows: 2, major: true, loadKg: 12000 },
-  'flatbed-pallets': { kind: 'pallet', count: 8, rows: 2, loadKg: 14000 },
+  // a 13.6 m flatbed's Euro pallet floor: 13 rows of 2, each place a stack of 2 loaded pallets
+  'flatbed-pallets': { kind: 'palletstack', count: 26, rows: 2, loadKg: 14000 },
   'flatbed-pipes': { kind: 'pipe', count: 6, rows: 3, loadKg: 20000 },
   'flatbed-container': { kind: 'container', count: 1, rows: 1, loadKg: 18000 },
   'haulage-logs': { kind: 'log', count: 12, rows: 3, loadKg: 22000 },
@@ -255,6 +259,8 @@ function loosen(body: LoadBody, share: number, along: number | null, rnd: () => 
   const carried = speed ? (speed.vx - body.vx) * cosH + (speed.vy - body.vy) * sinH : 0;
   for (const piece of load.pieces) {
     if (!piece.aboard || piece.strap <= 0 || (piece.kind === 'car' && !load.carsOk)) continue;
+    // (a log or pipe waiting its turn in its row, breakStraps, is not freed early by an impact)
+    if (isRoundLoad(piece) && piece.releaseIn !== undefined) continue;
     const near = along === null ? 1
       : 1 - Math.min(1, Math.abs(piece.along - along) / body.spec.len);
     const chance = share * (0.6 + 0.4 * near) * (1.25 - 0.5 * piece.strap);
@@ -401,8 +407,21 @@ function breakStraps(body: LoadBody, rnd: () => number): void {
     if (!piece.aboard) continue;
     const share = piece.kind === 'container' ? ROLL_SHARE_BOX : ROLL_SHARE;
     if (rnd() >= share) continue;
-    piece.releaseIn = piece.kind === 'car' && turning ? 0 : rnd() * ROLL_RELEASE_S;
+    if (turning && isRoundLoad(piece)) piece.releaseIn = laneRank(load.pieces, piece) * ROUND_GAP_S;
+    else piece.releaseIn = piece.kind === 'car' && turning ? 0 : rnd() * ROLL_RELEASE_S;
   }
+}
+
+/**
+ * How many pieces of the piece's own lane lie behind it (0: the tail's).
+ * @param pieces the load's pieces
+ * @param piece the piece
+ * @returns its place in its lane from the tail
+ */
+function laneRank(pieces: LoadPiece[], piece: LoadPiece): number {
+  const lane = laneOf(piece);
+  return pieces.filter((other) => other.aboard && laneOf(other) === lane
+    && other.along < piece.along).length;
 }
 
 /**
