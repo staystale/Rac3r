@@ -5,6 +5,7 @@ import { steerAim, profileSpeed } from "./driverSteps.ts";
 import type { AiCar } from "./types.ts";
 import type { RejoinAim } from "./rejoin.ts";
 import { footThrottle } from "./driverFoot.ts";
+import { feltSpeedFactor } from "./driverFelt.ts";
 import { exitThrottle } from "./exitthrottle.ts";
 import { oneFoot } from "./onefoot.ts";
 import { spinSteer } from "./driverSlide.ts";
@@ -187,7 +188,8 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   let targetSpeed = profileSpeed(main, car, path, nearIdx, idx, speed, prof, latT, lineOff,
     scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
-  state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul, jCap);
+  const felt = feltSpeedFactor(state, traits, car, speed, !!drifting, dt);
+  state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap);
   targetSpeed = Math.min(state.vPlan, followCap);
   state.vTPrev = state.vT;
   state.vT = targetSpeed;

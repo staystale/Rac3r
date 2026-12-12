@@ -1,0 +1,26 @@
+thruston hatch-rwd diff 2 x6 seed 1: 215 s | contact 3.9 s in 31 events ({"start":0,"noseTail":16,"side":15}) | order changes 4 | PASSES 2 | INCIDENTS 1 {"off":1,"spin":0,"hit":0,"reset":0} | FOLLOW 54 s
+thruston hatch-rwd diff 2 x6 seed 2: 215 s | contact 2.6 s in 23 events ({"start":0,"noseTail":11,"side":12}) | order changes 7 | PASSES 6 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 68 s
+thruston hatch-rwd diff 2 x6 seed 4: 217 s | contact 5.9 s in 50 events ({"start":0,"noseTail":34,"side":16}) | order changes 6 | PASSES 5 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 71 s
+thruston hatch-rwd diff 2 x6 seed 6: 216 s | contact 5.0 s in 56 events ({"start":0,"noseTail":48,"side":8}) | order changes 5 | PASSES 1 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 74 s
+thruston hatch-rwd diff 2 x6 seed 8: 217 s | contact 3.1 s in 40 events ({"start":0,"noseTail":35,"side":5}) | order changes 7 | PASSES 3 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 71 s
+thruston hatch-rwd diff 2 x6 seed 9: 222 s | contact 11.1 s in 136 events ({"start":0,"noseTail":88,"side":48}) | order changes 8 | PASSES 8 | INCIDENTS 2 {"off":1,"spin":0,"hit":0,"reset":1} | FOLLOW 62 s
+castle-cum hatch-rwd diff 2 x6 seed 1: 185 s | contact 2.5 s in 59 events ({"start":0,"noseTail":46,"side":13}) | order changes 8 | PASSES 4 | INCIDENTS 2 {"off":1,"spin":0,"hit":1,"reset":0} | FOLLOW 62 s
+castle-cum hatch-rwd diff 2 x6 seed 2: 189 s | contact 11.9 s in 165 events ({"start":0,"noseTail":33,"side":132}) | order changes 26 | PASSES 15 | INCIDENTS 1 {"off":1,"spin":0,"hit":0,"reset":0} | FOLLOW 78 s
+castle-cum hatch-rwd diff 2 x6 seed 4: 186 s | contact 4.5 s in 69 events ({"start":0,"noseTail":40,"side":29}) | order changes 5 | PASSES 3 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 61 s
+castle-cum hatch-rwd diff 2 x6 seed 6: 185 s | contact 2.7 s in 23 events ({"start":0,"noseTail":13,"side":10}) | order changes 8 | PASSES 8 | INCIDENTS 2 {"off":1,"spin":1,"hit":0,"reset":0} | FOLLOW 70 s
+castle-cum hatch-rwd diff 2 x6 seed 8: 186 s | contact 1.8 s in 34 events ({"start":0,"noseTail":26,"side":8}) | order changes 10 | PASSES 9 | INCIDENTS 1 {"off":0,"spin":1,"hit":0,"reset":0} | FOLLOW 104 s
+castle-cum hatch-rwd diff 2 x6 seed 9: 191 s | contact 2.7 s in 62 events ({"start":0,"noseTail":45,"side":17}) | order changes 14 | PASSES 10 | INCIDENTS 4 {"off":1,"spin":2,"hit":1,"reset":0} | FOLLOW 84 s
+brands-snatch hatch-rwd diff 2 x6 seed 1: 253 s | contact 11.9 s in 128 events ({"start":11,"noseTail":56,"side":61}) | order changes 12 | PASSES 5 | INCIDENTS 1 {"off":1,"spin":0,"hit":0,"reset":0} | FOLLOW 87 s
+brands-snatch hatch-rwd diff 2 x6 seed 2: 250 s | contact 5.2 s in 47 events ({"start":0,"noseTail":29,"side":18}) | order changes 8 | PASSES 5 | INCIDENTS 1 {"off":0,"spin":1,"hit":0,"reset":0} | FOLLOW 65 s
+brands-snatch hatch-rwd diff 2 x6 seed 4: 251 s | contact 9.2 s in 71 events ({"start":20,"noseTail":42,"side":9}) | order changes 3 | PASSES 2 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 61 s
+brands-snatch hatch-rwd diff 2 x6 seed 6: 253 s | contact 10.0 s in 122 events ({"start":15,"noseTail":69,"side":38}) | order changes 13 | PASSES 4 | INCIDENTS 1 {"off":0,"spin":1,"hit":0,"reset":0} | FOLLOW 66 s
+brands-snatch hatch-rwd diff 2 x6 seed 8: 260 s | contact 9.7 s in 166 events ({"start":5,"noseTail":103,"side":58}) | order changes 12 | PASSES 15 | INCIDENTS 5 {"off":2,"spin":1,"hit":0,"reset":2} | FOLLOW 67 s
+brands-snatch hatch-rwd diff 2 x6 seed 9: 253 s | contact 9.9 s in 111 events ({"start":21,"noseTail":37,"side":53}) | order changes 7 | PASSES 8 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 84 s
+naffcar hatch-rwd diff 2 x6 seed 1: 103 s | contact 2.6 s in 32 events ({"start":0,"noseTail":29,"side":3}) | order changes 21 | PASSES 18 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 36 s
+naffcar hatch-rwd diff 2 x6 seed 2: 102 s | contact 0.0 s in 1 events ({"start":0,"noseTail":1,"side":0}) | order changes 10 | PASSES 8 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 29 s
+naffcar hatch-rwd diff 2 x6 seed 4: 111 s | contact 11.8 s in 195 events ({"start":0,"noseTail":100,"side":95}) | order changes 19 | PASSES 13 | INCIDENTS 1 {"off":0,"spin":0,"hit":1,"reset":0} | FOLLOW 31 s
+naffcar hatch-rwd diff 2 x6 seed 6: 103 s | contact 2.5 s in 13 events ({"start":0,"noseTail":13,"side":0}) | order changes 17 | PASSES 14 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 20 s
+naffcar hatch-rwd diff 2 x6 seed 8: 103 s | contact 0.0 s in 1 events ({"start":0,"noseTail":1,"side":0}) | order changes 12 | PASSES 8 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 30 s
+naffcar hatch-rwd diff 2 x6 seed 9: 102 s | contact 0.0 s in 3 events ({"start":0,"noseTail":0,"side":3}) | order changes 16 | PASSES 13 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 30 s
+INCIDENTS diff 2: 22 in 24 races = 0.9 per race ({"off":9,"spin":7,"hit":3,"reset":3})
+TOTAL diff 2: passes 187 | contact 130.5 s / 1638 events | resets 3 | off-road 107 car-s | following 1465 car-s | kinds {"start":72,"noseTail":915,"side":651}

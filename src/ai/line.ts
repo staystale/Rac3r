@@ -18,6 +18,8 @@ import { groundAt } from "../world/wear.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { WEATHER } from "../world/weather.ts";
 import { coverEpoch } from "../world/coverfield.ts";
+import { FIX } from "../core/fixes.ts";
+import { planPatches } from "./patchPlan.ts";
 import { querySubtrack } from "../world/tyrewall.ts";
 import { BARRIER_HALF } from "../world/barriers.ts";
 import { GRAVITY } from "../cars.ts";
@@ -25,7 +27,8 @@ import { CAR_STATS } from "../carstats.ts";
 import { flowBranch } from "./branchline.ts";
 import type { Level, Lane } from "../world/types.ts";
 import type {
-  AiCar, Branches, CarStat, Corner, LinePoint, Path, PathPoint, RacingLine, SpeedProfile,
+  AiCar, PlanFactors, Branches, CarStat, Corner, LinePoint, Path, PathPoint, RacingLine,
+  SpeedProfile,
 } from "./types.ts";
 
 const LINE_MARGIN = 1.6;     // m kept from the road edge (car half width ~0.9 + room)
@@ -69,13 +72,9 @@ const MU_SMOOTH = 20;
 /**
  * The grip the AI plans with at a point. STANDING WATER (passed 11-07) is not planned round -
  * the line and the speed plan read the (damp) ground under a puddle, and the driver's feel for
- * the grip handles the slip, as on any change of ground (owner 11-05: "they should dodge at speed
- * and remain racing"; "stay on the track even if covered in water"). Was: the line was made
- * round the puddles there at the start (its surface bias is for dirt vs tarmac) and the speed
- * plan braked for every puddle on it. MEASURED (tools/scratch/_ovalfield.mjs, Thruston, rain
- * 0.8, 6 AI): planning 0 / 30 / 60 / 100 % of a puddle's grip loss gave the same race (73-76
- * km/h, off the track 3-8 % - the rain's own) - so none. The damp ground stays in: the line the
- * cars drive dries first, so the racing line is the drying line.
+ * the grip handles the slip, as on any change of ground. MEASURED (_ovalfield.mjs, Thruston, rain
+ * 0.8, 6 AI): planning 0 / 30 / 60 / 100 % of a puddle's grip loss gave the same race - so none.
+ * The damp ground stays in: the racing line is the drying line.
  * @param x m
  * @param y m
  * @returns mu
@@ -726,6 +725,10 @@ function regripPath(path: Path) {
   for (const point of path.pts) point.mu = lineMu(point.x, point.y) * (point.edge ?? 1);
   path.prof = {};
   path.wetEpoch = groundEpoch();
+  if (FIX.feltgrip) {
+    path.muPlan ??= new Float64Array(path.n);
+    planPatches(path.pts, path.closed, path.sp, path.muPlan);
+  }
 }
 
 /**
@@ -751,14 +754,27 @@ export function profileOf(
   const { id: carId, gripG, brakeG } = carGrip(spec);
   const { kCorner, kBrake } = planGrips(spec, kBo, paceK),
     key = carId + ':' + kCorner + ':' + kBrake;
-  if (path.wetEpoch !== groundEpoch()) regripPath(path);
+  if (path.wetEpoch !== groundEpoch() || (FIX.feltgrip && !path.muPlan)) regripPath(path);
   if (path.prof[key]) return path.prof[key];
+  // (?feltgrip: the patches planned by their share - ai/patchPlan.ts)
+  return path.prof[key] = planSpeeds(path, spec, main, paceK,
+    { kCorner, kBrake, gripG, brakeG }, FIX.feltgrip ? path.muPlan! : null);
+}
+
+/**
+ * A path's speed plan: corner speeds, then the backward braking pass, by the grips given (null:
+ * the points' own mu); main is a branch's main line, paceK the PACE dial's multiplier.
+ * @returns m/s per point
+ */
+function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, paceK: number,
+  plans: PlanFactors, grips: Float64Array | null): SpeedProfile {
+  const { kCorner, kBrake, gripG, brakeG } = plans;
   const count = path.n, speed = new Float64Array(count), spacing = path.sp, pts = path.pts;
   for (let i = 0; i < count; i++) {
-    const radius = pts[i].R;
+    const radius = pts[i].R, grip = grips ? grips[i] : pts[i].mu;
     // (committed off tarmac - COMMIT_K)
     speed[i] = Math.min(95, Math.sqrt(
-      kCorner * commitOf(pts[i].mu, spec) * (radius / (radius + R_TIGHT)) * pts[i].mu * gripG
+      kCorner * commitOf(grip, spec) * (radius / (radius + R_TIGHT)) * grip * gripG
         * GRAVITY * radius,
     ));
   }
@@ -769,9 +785,9 @@ export function profileOf(
   // backward braking pass (twice round a closed path so it wraps)
   for (let pass = 0; pass < (path.closed ? 2 : 1); pass++)
     for (let i = (path.closed ? count - 1 : count - 2); i >= 0; i--) {
-      const nx = speed[(i + 1) % count], decel = kBrake * pts[i].mu * brakeG * GRAVITY;
+      const nx = speed[(i + 1) % count],
+        decel = kBrake * (grips ? grips[i] : pts[i].mu) * brakeG * GRAVITY;
       speed[i] = Math.min(speed[i], Math.sqrt(nx * nx + 2 * decel * spacing));
     }
-  path.prof[key] = speed;
   return speed;
 }
