@@ -91,6 +91,9 @@ below that render/cars.ts armLines draws the arms rigid, full length, to the emp
 (not built): below 0.65 the arms are drawn bent (hub end pulled in and swept back by the frame rail's
 existing bend, carcorners.ts bendDeg); from 0.65 thrown as now. "New cars ok" -> asked whether
 that is a PASS (batch 12 standard + names).
+OWNER 12-12: "B is what i meant" = the SOUND error; stack logging added (3bdd98f1, local), menucheck
+x3 running to catch it. Cargo test link (3ea68faa): "Much better but the cars should roll if the
+transporter rolls, not just come off on their wheels" -> sent to J (part of the roll-release job).
 
 ## Where we are (12-09 evening, after the reboot)
 
