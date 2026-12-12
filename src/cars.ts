@@ -50,6 +50,12 @@ export interface Tyre {
   rims?: [number, number];   // the rim sizes it is made in, inches
 }
 
+/**
+ * What a towing AI tractor knows of its trailer (?aitrailers, ai/rigLine.ts): the trailer's tip
+ * point (m/s2 sideways) and the m from the kingpin to its axle group.
+ */
+export interface AiRig { tipMs2: number; reachM: number }
+
 // One ROSTER entry: the fields every car states, and the optional ones only some cars state.
 export interface RosterRow {
   id: string; name: string; kind: string; cls: string;
@@ -61,7 +67,7 @@ export interface RosterRow {
   paint: string; trim: string; glass: string;
   // the THIRD part, the rims' spokes; kg an axle's wheels at the tread
   third?: string; spokes?: string; wheelMass?: number;
-  izzK?: number; rim?: string; aiK?: number; aeroK?: number; downforceF?: number;
+  izzK?: number; rim?: string; aiK?: number; aiRig?: AiRig; aeroK?: number; downforceF?: number;
   downforceR?: number;
   susF?: number; susZ?: number; trackWidth?: number; trackR?: number; tyreWidth?: number;
   shiftTime?: number; idleRpm?: number; wheelR?: number; cyl?: number; steerMax?: number;

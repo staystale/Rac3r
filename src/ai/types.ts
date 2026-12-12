@@ -62,7 +62,7 @@ export interface RoadFrame {
 // A car model's numbers (cars.ts Spec), the fields the AI reads; the optional ones are
 // optional here because the AI is also driven by tools with plain objects.
 export type AiSpec = Pick<Spec, 'id' | 'lf' | 'L' | 'mu' | 'paint' | 'wid' | 'len'>
-  & Partial<Pick<Spec, 'steerMax' | 'aiK' | 'drive'>>;   // drive: circuit.ts drifts only below 0.5
+  & Partial<Pick<Spec, 'steerMax' | 'aiK' | 'aiRig' | 'drive'>>;   // drive: circuit.ts drifts only below 0.5
 
 // A car (vehicle.ts Car), the narrow view of the fields the AI reads.
 export interface AiCar {

@@ -20,6 +20,7 @@ import { WEATHER } from "../world/weather.ts";
 import { coverEpoch } from "../world/coverfield.ts";
 import { FIX } from "../core/fixes.ts";
 import { planPatches } from "./patchPlan.ts";
+import { rigBendSpeed } from "./rigLine.ts";
 import { querySubtrack } from "../world/tyrewall.ts";
 import { BARRIER_HALF } from "../world/barriers.ts";
 import { GRAVITY } from "../cars.ts";
@@ -753,7 +754,8 @@ export function profileOf(
 ): SpeedProfile {
   const { id: carId, gripG, brakeG } = carGrip(spec);
   const { kCorner, kBrake } = planGrips(spec, kBo, paceK),
-    key = carId + ':' + kCorner + ':' + kBrake;
+    key = carId + ':' + kCorner + ':' + kBrake + (spec.aiRig ? ':rig' + spec.aiRig.tipMs2
+      + 'x' + spec.aiRig.reachM : '');
   if (path.wetEpoch !== groundEpoch() || (FIX.feltgrip && !path.muPlan)) regripPath(path);
   if (path.prof[key]) return path.prof[key];
   // (?feltgrip: the patches planned by their share - ai/patchPlan.ts)
@@ -777,6 +779,8 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
       kCorner * commitOf(grip, spec) * (radius / (radius + R_TIGHT)) * grip * gripG
         * GRAVITY * radius,
     ));
+    // (a towing rig: the trailer's axle on its tip point - ai/rigLine.ts)
+    if (spec.aiRig) speed[i] = Math.min(speed[i], rigBendSpeed(radius, spec.aiRig));
   }
   // (a branch ends on its main line's speed; an open MAIN line - the highway's - has no rejoin)
   if (!path.closed && main && main !== path)

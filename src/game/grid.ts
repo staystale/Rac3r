@@ -3,14 +3,14 @@ import { fillForRace } from './fuel.ts';
 import { hwLevel } from './state.ts';
 import { lcg } from "../core/random.ts";
 import { makeCar, reset } from '../vehicle.ts';
-import { GRAVITY, ROSTER, PALETTE } from '../cars.ts';
+import { ROSTER, PALETTE } from '../cars.ts';
 import { rimColour } from '../carpaint.ts';
 import { SPOKES } from '../render/wheelface.ts';
 import { hwGrid } from '../highwayrace.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { tuneOf } from '../ai/tune.ts';
-import { carGrip, lineRun, planGrips } from '../ai/line.ts';
+import { lineRun } from '../ai/line.ts';
 import { LEVEL } from "../world/state.ts";
 import { splitLineDist } from "../world/splitstart.ts";
 import { onTrack, querySubtrack } from "../world/tyrewall.ts";
@@ -22,7 +22,7 @@ import type { GameCar } from './state.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Point } from '../world/types.ts';
 import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
-import { attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
+import { attachTrailer, isTractorId, rigExtents, rigGeometry, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
 import { FIX } from '../core/fixes.ts';
 import { classMates, buildClassAt, carNameAt } from '../carclass.ts';
@@ -339,13 +339,10 @@ function rallyBuild(car: GameCar, carId: string, isRallyField: boolean,
   return levels;
 }
 
-// the share of its trailer's tip point (m/s2) a towing AI rig's corner speed plan may use
-const RIG_TIP_SHARE = 0.45;
-
 /**
  * ?aitrailers: a tractor of the field tows the player's trailer type (game/rigstep.ts), hitched
- * where it stands, and plans its corners for that trailer: its plan's lateral grip is held to
- * RIG_TIP_SHARE of the trailer's tip point (the AI's confidence aiK, ai/line.ts planGrips).
+ * where it stands, and drives for that trailer: its spec carries the trailer's tip point and
+ * reach (spec.aiRig; the line's lean and the corner speeds, ai/rigLine.ts).
  * @param car the AI car, placed
  * @param carId its roster id
  */
@@ -354,11 +351,8 @@ function towFieldTrailer(car: GameCar, carId: string): void {
   const rig = car as unknown as Tractor;
   rig.trailerChoice = (game.car as Tractor).trailerChoice;
   attachTrailer(rig);
-  const tipMs2 = towTipPoint(car) ?? Infinity;
-  const plannedMs2 = planGrips(car.spec, undefined, 1).kCorner * carGrip(car.spec).gripG
-    * GRAVITY;
-  const aiK = (car.spec.aiK || 1) * Math.min(1, RIG_TIP_SHARE * tipMs2 / plannedMs2);
-  car.spec = { ...car.spec, aiK };
+  car.spec = { ...car.spec,
+    aiRig: { tipMs2: towTipPoint(car) ?? Infinity, reachM: rigGeometry(car).wheelbase } };
 }
 
 /**

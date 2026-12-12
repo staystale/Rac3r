@@ -49,12 +49,14 @@ const EDGE_IN_M = 0.3, COME_IN_M = 1;
  * @param latLim m, the usual edge
  * @param onMain on the racing line's path
  * @param lineOff m, the line's place off the middle here
+ * @param rig a towing rig: its trailer's swing never goes round a car past the usual edge
  * @returns m
  */
-function targetEdge(state: Drv["state"], latLim: number, onMain: boolean, lineOff: number) {
+function targetEdge(state: Drv["state"], latLim: number, onMain: boolean, lineOff: number,
+  rig = false) {
   // (a plain guard - with no window set and the clock below 0 the old test read an unset width,
   // NaN)
-  const isWide = state.wide !== undefined && state.t < (state.wideUntil ?? -Infinity);
+  const isWide = !rig && state.wide !== undefined && state.t < (state.wideUntil ?? -Infinity);
   const edge = isWide ? state.wide! : latLim;
   return onMain ? Math.max(edge, Math.abs(lineOff)) : edge;
 }
@@ -193,7 +195,8 @@ function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx:
   // past the usual edge only while going round a car (above)
   // (the pit lane: never under its own room, a going-round window included - MEASURED:
   // held at a 2.5 m window while 'boxed', AI 1 of 3 at Bathurst, Monza, Yas missed their boxes)
-  const edge = Math.max(targetEdge(state, latLim, path === main, lineOff), view.edgeRoom);
+  const edge = Math.max(targetEdge(state, latLim, path === main, lineOff, !!car.spec.aiRig),
+    view.edgeRoom);
   latT = Math.max(-edge, Math.min(edge, lineOff + latT)) - lineOff;
   // (back over at a move's rate, not a rejoin's: ai/driverOncoming.ts)
   if (capLat(latT, keepMax, lineOff, drv.state.roadHand) !== latT) {
