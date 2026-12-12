@@ -50,7 +50,7 @@ const XJR9: RosterRow = {
 // 355/710-18 slick (the TS010's), Cd 0.305 x 1.9 m^2 (set to reach the 390), the downforce (the
 // TS010's), the turbos' spool (physics/turbo.ts), the CG, grip and stiffness, the springs; no
 // ABS or traction control, 0-100 3.1 s.
-const C9: RosterRow = {
+const SAUBER_C9: RosterRow = {
   id: 'sowber-c9', name: 'Sowber-Mershady C9', kind: 'c9', cls: 'proto',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 8,
@@ -102,9 +102,10 @@ const R18: RosterRow = {
 // 1,200 Nm, a six-speed sequential, RWD, about 930 kg (925 kg the minimum), 4,650 x 2,000 mm,
 // wheelbase 2,950; Michelin tyres. EST (the page gave none): the power's rpm (4,800) and the 5,500
 // limit, the torque's band, the 44 / 56 weight split, the track (1.65: the page's "axle track
-// 2,000 mm" is the car's width), the ratios (the R13's) and the final drive (set for ~335 km/h at the limit),
-// the 31/71-18 slick, Cd 0.36 x 1.85 m^2 (the top gear at the 5,500 limit: ~335 km/h) and the
-// downforce (the R13's), the turbos (physics/turbo.ts), the CG, the springs; traction control on, no ABS, 0-100 2.8 s.
+// 2,000 mm" is the car's width), the ratios (the R13's) and the final drive (set for ~335 km/h
+// at the limit), the 31/71-18 slick, Cd 0.36 x 1.85 m^2 (the top gear at the 5,500 limit: ~335
+// km/h) and the downforce (the R13's), the turbos (physics/turbo.ts), the CG, the springs;
+// traction control on, no ABS, 0-100 2.8 s.
 const P908: RosterRow = {
   id: 'pugoat-908', name: 'Pugoat 908 HDi FAP', kind: 'p908', cls: 'proto',
   rimIn: 18,   // its real rim, inches (what tyres fit)
@@ -136,7 +137,8 @@ const P908: RosterRow = {
 // 3.2 m^2, the CG height, the long-travel springs, the tyres' grip and stiffness, the yaw
 // inertia (src/ttfeel.ts's).
 const SILVERARDO: RosterRow = {
-  id: 'chevvy-silverardo', name: 'Chevvy Silverardo Trophy Truck', kind: 'silverardo', cls: 'offroad',
+  id: 'chevvy-silverardo', name: 'Chevvy Silverardo Trophy Truck', kind: 'silverardo',
+  cls: 'offroad',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   stockTyre: 'all-terrain',
   cg: 0.95, rideH: 0.6, cyl: 8,
@@ -183,7 +185,8 @@ const BIGFUT: RosterRow = {
   susF: 0.8, susZ: 0.9,
   paint: '#1b4fa0', trim: '#e8e8e8', glass: '#2a2f38', rim: '#16181d',
 };
-// Fendt 942 Vario (Gen7; Fendt's technical data api.fendt.com/techdata/GB/en/1153774, tractordata.com
+// Fendt 942 Vario (Gen7; Fendt technical data api.fendt.com/techdata/GB/en/1153774,
+// tractordata.com
 // and FWI's 942 launch story): the MAN 9.0 L six-cylinder turbodiesel along the front, 305 kW (415
 // hp, ECE R 120) and 1,970 Nm at 1,500 rpm, the stepless Vario (driven here as five steps, as the
 // Fastrac's), four-wheel drive, 11,780 kg unladen (tractordata 11,779; 20,000 kg permitted), a
@@ -325,7 +328,7 @@ interface Batch12Car { row: RosterRow; isOn: boolean }
 
 const CARS: Batch12Car[] = [
   { row: XJR9, isOn: FIX.xjr9 },
-  { row: C9, isOn: FIX.c9 },
+  { row: SAUBER_C9, isOn: FIX.c9 },
   { row: R18, isOn: FIX.r18tdi },
   { row: P908, isOn: FIX.p908 },
   { row: SILVERARDO, isOn: FIX.silverardo },

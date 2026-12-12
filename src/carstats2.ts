@@ -295,7 +295,40 @@ const ROAD_ROWS: Record<string, CarStat> = {
   "bmv-eks5d": { "topKph": 203, "zeroTo100": 8.8, "brake100": 47.1,
     "gripG": 0.93, "massKg": 2065, "drive": "4WD", "aids": { "abs": true, "tcs": true } },
   "citrone-xsarah": { "topKph": 222, "zeroTo100": 7.8, "brake100": 42.1,
-    "gripG": 1.03, "massKg": 1165, "drive": "FWD", "aids": { "abs": true, "tcs": false } }
+    "gripG": 1.03, "massKg": 1165, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  // (measured alone: tools/carstats.mjs jagwar-xjr9 with XJR9=1)
+  "jagwar-xjr9": { "topKph": 395, "zeroTo100": 3.2, "brake100": 28.4,
+    "gripG": 1.64, "massKg": 880, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs sowber-c9 with C9=1)
+  "sowber-c9": { "topKph": 389, "zeroTo100": 3, "brake100": 28.4,
+    "gripG": 1.64, "massKg": 905, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs ordi-r18 with R18TDI=1)
+  "ordi-r18": { "topKph": 329, "zeroTo100": 3, "brake100": 27,
+    "gripG": 1.63, "massKg": 900, "drive": "RWD", "aids": { "abs": false, "tcs": true } },
+  // (measured alone: tools/carstats.mjs pugoat-908 with P908=1)
+  "pugoat-908": { "topKph": 333, "zeroTo100": 2.4, "brake100": 27.2,
+    "gripG": 1.64, "massKg": 930, "drive": "RWD", "aids": { "abs": false, "tcs": true } },
+  // (measured alone: tools/carstats.mjs chevvy-silverardo with SILVERARDO=1)
+  "chevvy-silverardo": { "topKph": 240, "zeroTo100": 6.4, "brake100": 46.4,
+    "gripG": 1, "massKg": 2800, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs bigfut-monsta with BIGFUT=1)
+  "bigfut-monsta": { "topKph": 124, "zeroTo100": 4.1, "brake100": 48,
+    "gripG": 0.92, "massKg": 4536, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs fent-942 with FENT942=1)
+  "fent-942": { "topKph": 51, "zeroTo100": null, "brake100": 44.8,
+    "gripG": 0.97, "massKg": 11780, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs massie-8s265 with MF8S=1)
+  "massie-8s265": { "topKph": 51, "zeroTo100": null, "brake100": 43.1,
+    "gripG": 0.96, "massKg": 8700, "drive": "4WD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs fyat-500f with NOVA500=1)
+  "fyat-500f": { "topKph": 94, "zeroTo100": null, "brake100": 59.4,
+    "gripG": 0.81, "massKg": 520, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs renolt-four with RENOLT4=1)
+  "renolt-four": { "topKph": 119, "zeroTo100": 24.5, "brake100": 52.2,
+    "gripG": 0.83, "massKg": 700, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs mershady-citarro with CITARRO=1)
+  "mershady-citarro": { "topKph": 100, "zeroTo100": 59.1, "brake100": 54.9,
+    "gripG": 0.72, "massKg": 11300, "drive": "RWD", "aids": { "abs": true, "tcs": true } }
 };
 
 /** The batches' numbers (the road versions' over their rally rows). */

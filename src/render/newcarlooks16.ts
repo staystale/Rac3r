@@ -1,10 +1,12 @@
-// render/newcarlooks16.ts - CAR BATCH 12's bodies from above (newcars17.ts), each its own painter in
-// the house style (render/newcarlooks.ts planBody and inside; render/rxcarlooks.ts hatchCabin and
+// render/newcarlooks16.ts - CAR BATCH 12's bodies from above (newcars17.ts), each its own painter
+// in the house style (render/newcarlooks.ts planBody, inside; render/rxcarlooks.ts hatchCabin,
 // folkPlan; render/beginnerlooks.ts roundPlan and roundLamps): four prototypes (two Group C
 // open-tail cars, two closed LMP1 cars with a fin), a trophy truck and a monster truck, two
 // tractors, two city cars and a single-decker bus.
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
-import { GLASS_HI, INK, MESH, STEEL, inside, planBody, trophyBed, trophyPlan } from "./newcarlooks.ts";
+import {
+  GLASS_HI, INK, MESH, STEEL, inside, planBody, trophyBed, trophyPlan,
+} from "./newcarlooks.ts";
 import { SHADE, SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { hatchCabin, folkPlan } from "./rxcarlooks.ts";
 import { roundLamps, roundPlan } from "./beginnerlooks.ts";
@@ -193,7 +195,7 @@ function paintBigfut(spr: SpriteCtx): void {
   block(0, mid + half - 3, 1, 3, TAIL);
 }
 
-/** What differs between the tractors: the cab's span, the bonnet's width, the louvres, the stack. */
+/** What differs between the tractors: the cab's span, the bonnet's width, louvres, stack. */
 interface TractorStyle {
   cab: [number, number];   // the cab's span, shares of the length
   bonnetHalf: number;   // the bonnet's half width, 0..1 of the sprite's half
