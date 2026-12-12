@@ -1,7 +1,7 @@
 import { BASE_FLOOR, inStandardFloor, setFloor, setRect } from "./bounds.ts";
 import { cutTapeAtSolids, tooTightForTape } from './tapefair.ts';
 import { looseSmallRocks } from './looserocks.ts';
-import { addSmallStones } from './morestones.ts';
+import { addSmallStones, moveStonesOffSolids } from './morestones.ts';
 import { menuCatOf } from './levels/category.ts';
 import { LEVEL, setActiveLevel } from "./state.ts";
 import { SURFACES, SURFACE_TRAP } from "./surfaces.ts";
@@ -282,6 +282,8 @@ export function finishLevel(level: Level): Level {
   tapePass(level);
   garagePass(level);
   knockPass(level);
+  // (no stone inside a solid prop, whoever laid it)
+  moveStonesOffSolids(level);
   // (last: it keeps clear of everything the passes above laid)
   addSmallStones(level);
   return level;

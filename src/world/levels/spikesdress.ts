@@ -3,6 +3,7 @@
 // rock props, small, not solid), and the MOVABLE stones on its edges and the insides of its tight
 // corners (cones/stones.ts - loose objects, at most SPIKE_ROCKS_MAX). Both seeded,
 // the same every build, never on any part of the road.
+import { FIX } from '../../core/fixes.ts';
 import { lcg } from '../../core/random.ts';
 import { querySubtrack } from '../tyrewall.ts';
 import type { Cone, Prop, Subtrack } from '../types.ts';
@@ -23,6 +24,13 @@ const SPIKE_ROCKS_MAX = 160, ROCKS_EVERY_M = 2, ROCKS_TIGHT_DEG = 35, ROCKS_SPAN
 const ROCKS_IN_M = 0.6, ROCKS_OUT_M = 1.4, ROCKS_BIG_GAP_M = 1.2;
 // a movable stone's size by chance: a pebble, a rock, a small boulder (cones/stones.ts)
 const ROCK_SIZES: [string, number][] = [['stone', 0.6], ['stonemid', 0.3], ['stonebig', 0.1]];
+// (?pebblefix) a pebble that would lie on the road is moved to PEBBLE_OUT_M past the edge (then
+// further out in PEBBLE_STEP_M steps, up to PEBBLE_TRIES, where another leg of the road is
+// near); a pebble less than PEBBLE_ROAD_M past the edge counts as on the road (the stone check's
+// rule); the few left on the road lie on road turning under PEBBLE_KEEP_DEG in ROCKS_SPAN_M
+// (never the racing line's tight points) and at least PEBBLE_KEEP_APART_M of road apart
+const PEBBLE_OUT_M = 0.5, PEBBLE_STEP_M = 0.4, PEBBLE_TRIES = 6, PEBBLE_ROAD_M = 0.3,
+  PEBBLE_KEEP_DEG = 15, PEBBLE_KEEP_APART_M = 500;
 
 /**
  * Whether a spot is clear of every part of the road (by `gap` m past its edge).
@@ -82,6 +90,7 @@ export function rollStoneKind(rand: () => number): string {
  */
 export function spikeRocks(sub: Subtrack, endDist: number): Cone[] {
   const rand = lcg(0x50c4), out: Cone[] = [], half = sub.width / 2;
+  const kept = { dist: -Infinity };
   for (let dist = ROCKS_SPAN_M; dist < endDist - ROCKS_SPAN_M && out.length < SPIKE_ROCKS_MAX;
     dist += ROCKS_EVERY_M) {
     const turn = turnAt(sub, dist), tight = Math.abs(turn) > ROCKS_TIGHT_DEG * Math.PI / 180;
@@ -92,8 +101,12 @@ export function spikeRocks(sub: Subtrack, endDist: number): Cone[] {
       * (ROCKS_IN_M + ROCKS_OUT_M));
     const x = spot.x + spot.nx * off, y = spot.y + spot.ny * off;
     const kind = rollStoneKind(rand);
-    if (kind === 'stone') out.push({ kind, x, y, rot: rand() * Math.PI * 2 });
-    else {
+    if (kind === 'stone') {
+      const lies = FIX.pebblefix ? pebbleSpot(sub, kept, { dist, turn, side, spot, x, y })
+        : { x, y };
+      const rot = rand() * Math.PI * 2;
+      if (lies) out.push({ kind, x: lies.x, y: lies.y, rot });
+    } else {
       // (a stone bigger than a pebble is moved out to ROCKS_BIG_GAP_M past the edge)
       const outOff = side * (half + ROCKS_BIG_GAP_M + rand() * 0.6);
       out.push({ kind, x: spot.x + spot.nx * outOff, y: spot.y + spot.ny * outOff,
@@ -101,6 +114,46 @@ export function spikeRocks(sub: Subtrack, endDist: number): Cone[] {
     }
   }
   return keepBigStonesOff(out, sub);
+}
+
+/** A pebble rolled for a spot of the road (spikeRocks). */
+interface PebbleRoll {
+  /** road distance, m */
+  dist: number;
+  /** the road's turn there, rad */
+  turn: number;
+  /** -1 or 1: the side of the road */
+  side: number;
+  /** the road's point at dist */
+  spot: { x: number; y: number; nx: number; ny: number };
+  /** the rolled place, world m */
+  x: number;
+  y: number;
+}
+
+/**
+ * (?pebblefix) Where a rolled pebble lies: where it was rolled when that is off the road, or on
+ * the road when the road is straight there and far from the last pebble left on it; else moved
+ * out past the edge on its own side.
+ * @param sub the road
+ * @param kept the road distance of the last pebble left on the road (changed)
+ * @param roll the pebble
+ * @returns the place, or null when no free one is found
+ */
+function pebbleSpot(sub: Subtrack, kept: { dist: number }, roll: PebbleRoll):
+  { x: number; y: number } | null {
+  if (querySubtrack(sub, roll.x, roll.y).dist - sub.width / 2 >= PEBBLE_ROAD_M) return roll;
+  const straight = Math.abs(roll.turn) < PEBBLE_KEEP_DEG * Math.PI / 180;
+  if (straight && roll.dist - kept.dist >= PEBBLE_KEEP_APART_M) {
+    kept.dist = roll.dist;
+    return roll;
+  }
+  for (let step = 0; step < PEBBLE_TRIES; step++) {
+    const off = roll.side * (sub.width / 2 + PEBBLE_OUT_M + step * PEBBLE_STEP_M);
+    const outX = roll.spot.x + roll.spot.nx * off, outY = roll.spot.y + roll.spot.ny * off;
+    if (offRoad(sub, outX, outY, PEBBLE_ROAD_M)) return { x: outX, y: outY };
+  }
+  return null;
 }
 
 /**

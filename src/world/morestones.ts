@@ -92,14 +92,15 @@ class Blockers {
  * @param solid the box
  * @param x world x, m
  * @param y world y, m
+ * @param gapM m the box is grown by
  * @returns it is
  */
-function insideSolid(solid: Solid, x: number, y: number): boolean {
-  const deltaX = x - solid.x, deltaY = y - solid.y, reach = (solid.r || 0) + SOLID_GAP_M;
+function insideSolid(solid: Solid, x: number, y: number, gapM = SOLID_GAP_M): boolean {
+  const deltaX = x - solid.x, deltaY = y - solid.y, reach = (solid.r || 0) + gapM;
   if (deltaX * deltaX + deltaY * deltaY > reach * reach) return false;
   const cosRot = Math.cos(-solid.rot), sinRot = Math.sin(-solid.rot);
-  return Math.abs(deltaX * cosRot - deltaY * sinRot) < solid.w / 2 + SOLID_GAP_M
-    && Math.abs(deltaX * sinRot + deltaY * cosRot) < solid.h / 2 + SOLID_GAP_M;
+  return Math.abs(deltaX * cosRot - deltaY * sinRot) < solid.w / 2 + gapM
+    && Math.abs(deltaX * sinRot + deltaY * cosRot) < solid.h / 2 + gapM;
 }
 
 /**
@@ -245,4 +246,56 @@ export function addSmallStones(level: Level): number {
   const stones = layStones(laying, need / 2000);
   level.cones = [...(level.cones || []), ...stones];
   return stones.length;
+}
+
+/** (?pebblefix) m: the nearest free spot for a stone out of a solid is looked for out to this. */
+const MOVE_REACH_M = 8;
+/** (?pebblefix) m between two rings of the search, and the spots tried on a ring. */
+const MOVE_RING_M = 0.5, MOVE_SPOTS = 16;
+
+/**
+ * (?pebblefix) The nearest spot to a place that a stone may lie on, by the rules of the stones
+ * laid by this file (off the road by the fair gap, clear of blockers, barriers and solids).
+ * @param laying the laying
+ * @param x world x, m
+ * @param y world y, m
+ * @returns the spot, or null when none is within MOVE_REACH_M
+ */
+function nearestFreeSpot(laying: Laying, x: number, y: number): { x: number; y: number } | null {
+  for (let ring = MOVE_RING_M; ring <= MOVE_REACH_M; ring += MOVE_RING_M) {
+    for (let spot = 0; spot < MOVE_SPOTS; spot++) {
+      const angle = spot / MOVE_SPOTS * Math.PI * 2;
+      const tryX = x + Math.cos(angle) * ring, tryY = y + Math.sin(angle) * ring;
+      if (isFree(laying, tryX, tryY)) return { x: tryX, y: tryY };
+    }
+  }
+  return null;
+}
+
+/**
+ * (?pebblefix) Moves every loose stone that lies inside a solid prop (a tree, a board, a big rock)
+ * to the nearest free spot, or drops it when there is none: the stones of the WRC stages and
+ * Spikes Peak are laid by dressing that does not know the other dressing's props.
+ * @param level the level (its cones change)
+ * @returns how many stones were moved, and how many dropped
+ */
+export function moveStonesOffSolids(level: Level): { moved: number; dropped: number } {
+  const sub = level.subtrack, solids = level.solids || [];
+  const none = { moved: 0, dropped: 0 };
+  if (!FIX.pebblefix || !sub || !solids.length) return none;
+  const isIn = (cone: Cone) => /^stone/.test(cone.kind || '')
+    && solids.some((solid) => insideSolid(solid, cone.x, cone.y, 0));
+  const stuck = (level.cones || []).filter(isIn);
+  if (!stuck.length) return none;
+  level.cones = (level.cones || []).filter((cone) => !stuck.includes(cone));
+  const laying: Laying = { level, sub, blockers: blockersOf(level), gapM: EDGE_GAP_M, bandM: 0 };
+  let moved = 0;
+  for (const stone of stuck) {
+    const spot = nearestFreeSpot(laying, stone.x, stone.y);
+    if (!spot) continue;
+    moved++;
+    laying.blockers.add(spot.x, spot.y, CONE_GAP_M);
+    level.cones.push({ ...stone, x: spot.x, y: spot.y });
+  }
+  return { moved, dropped: stuck.length - moved };
 }

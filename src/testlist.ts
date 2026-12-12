@@ -398,6 +398,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'painted lines on the earth, a stage far under 3 or over 6 minutes.',
   },
   {
+    id: 'pebblefix',
+    added: '2026-12-12',
+    name: 'No stone inside a tree, board or rock, and few pebbles on the road of Spikes Peak '
+      + 'and Col de Turini',
+    where: 'Test link + &pebblefix=1 (with &turini=1, &sardinia=1, &ouninpohja=1, &safari=1, '
+      + '&acropolis=1 for the WRC stages): Spikes Peak and the WRC stages',
+    try: 'Drive Spikes Peak and Col de Turini: the pebbles that lay on the road are at its '
+      + 'edge now, a very few left on the straights; no stone sits under a tree or a board.',
+    wrong: 'A pebble on a hairpin or in the racing line, a stone showing through a tree, a '
+      + 'stone that cannot be shoved, a missing stone at the edge.',
+  },
+  {
     id: 'morestones',
     added: '2026-12-12',
     name: 'Small stones beside every rally and Dakar route and now and then on a highway verge',
