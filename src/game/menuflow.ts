@@ -1,6 +1,7 @@
 // menuflow.ts — Menu, launch, pause and the results screen flow.
 import { needsRefuel } from './fuel.ts';
-import { sfx } from '../audiosfx.ts';
+import { sfx, stopSfx } from '../audiosfx.ts';
+import { FIX } from '../core/fixes.ts';
 import { finishJingleOf } from './moresounds.ts';
 import { isFpsShown, setFpsShown } from '../hud/fpstoggle.ts';
 import { applyLivery, applyTyre } from '../cars.ts';
@@ -31,6 +32,7 @@ import { loadProfile, saveProfile } from '../menu/profile.ts';
 import type { Level } from '../world/types.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
 import type { ResultsFlow } from '../menu/menutypes.ts';
+import type { PlayedJingle } from '../menu/resultspulse.ts';
 import type { LaunchOpts } from './state.ts';
 import { MAX_AI } from '../core/settings.ts';
 import { levelMods, levelsOf, faultMods, rallyBuildSpec } from '../carlevels.ts';
@@ -441,6 +443,24 @@ export function prepareThumbs() {
   loadShippedThumbs(thumbs, categoryThumbIds()).then((ids) => { shipped = ids; })
     .catch(() => { shipped = new Set(); });
 }
+/** How long the cheer takes to fade out when the results come up, s. */
+const CHEER_FADE_S = 0.4;
+/** How much louder the place jingle plays on the results, dB. */
+const JINGLE_BOOST_DB = 3;
+
+/**
+ * ?jingleclear: the results hear the jingle alone: the cheer fades out, the race behind goes down
+ * as behind the menu, and the jingle plays a little louder.
+ * @param jingle the jingle's sfx event
+ * @returns the jingle and when it started, for the player's row to pulse on
+ */
+function playClearJingle(jingle: string): PlayedJingle {
+  stopSfx((event) => event === 'cheer', CHEER_FADE_S);
+  shared.audio.setMenuRace(true);
+  sfx(jingle, { gainDb: JINGLE_BOOST_DB });
+  return { event: jingle, startedMs: performance.now() };
+}
+
 // RESULTS: 1.6 s after the race ends (the flag sweep), the podium then the table (menu.ts results)
 export function stepResults() {
   const flow = game.flow;
@@ -453,8 +473,9 @@ export function stepResults() {
   if (game.car.tyreWear) game.car.tyreWearStart = [...game.car.tyreWear];
   // (the jingle of the player's place, once, with the results)
   const jingle = finishJingleOf(flow.myPlace, flow.entries ? flow.entries.length : 0);
-  if (jingle) sfx(jingle);
+  const played = jingle && FIX.jingleclear ? playClearJingle(jingle) : null;
+  if (jingle && !played) sfx(jingle);
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),
-      menu: () => enterMenu() });
+      menu: () => enterMenu(), jingle: played });
 }

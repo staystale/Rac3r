@@ -8,6 +8,7 @@
 // over 150 ms, its level and pitch by the sliding speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
+import { fadeAndStop } from './audiofade.ts';
 import { audioRandom } from './audiorandom.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
@@ -187,10 +188,7 @@ export function pickPart(part: PartCause): CrashPick | null {
  */
 function fadeOut(ctx: BaseAudioContext, voice: { source: AudioBufferSourceNode; gain: GainNode },
   now: number): void {
-  voice.gain.gain.cancelScheduledValues(now);
-  voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
-  voice.gain.gain.linearRampToValueAtTime(0, now + CRASH_FADE_S);
-  voice.source.stop(now + CRASH_FADE_S + 0.02);
+  fadeAndStop(voice.source, voice.gain, now, CRASH_FADE_S);
 }
 
 /**

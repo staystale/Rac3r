@@ -40,6 +40,7 @@ import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
 import { clearRigSpot, isTowing } from './gridlen.ts';
 import { shared, game } from './state.ts';
+import { FIX } from '../core/fixes.ts';
 import { refitTrailer, type Tractor } from '../physics/trailer.ts';
 import { clearThrownLoad } from '../world/loadthrow.ts';
 import { saveProfile } from '../menu/profile.ts';
@@ -494,9 +495,11 @@ function startField() {
 
 /**
  * RESTART: the event from its start. Behind the loading screen (in a session)
- * unless a load is under way already (a START's own restart runs in its stages).
+ * unless a load is under way already (a START's own restart runs in its stages). A restart of a
+ * session's race puts the race bus back to full level (the results turned it down).
  */
 export function doRestart() {
+  if (FIX.jingleclear && shared.mode === 'session') shared.audio.setMenuRace(false);
   if (loadScreenOn() && !loadingNow()) {
     runLoading(LEVEL.name, [{ key: 'restart', weight: 0.5, work: restartNow }, ...readyStages()]);
     return;

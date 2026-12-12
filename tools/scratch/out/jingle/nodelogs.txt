@@ -1,0 +1,100 @@
+=== QUERY=
+r844 sawBeat false meClassesAfter ["me","me","me","me","me","me"]
+--- 844x390 QUERY="" results shown at +1.882s; errors: none
+BEFORE RESTART (from flag):
+  {"k":"start","id":0,"len":1.6,"at":0.016,"when":14.816,"gainDb":5}
+  {"k":"start","id":1,"len":1.6,"at":0.016,"when":14.939832237562165,"gainDb":5}
+  {"k":"start","id":2,"len":9,"at":0.017,"when":14.816,"gainDb":-2.3}
+  {"k":"start","id":4,"len":0.9,"at":1.768,"when":16.570666666666668,"gainDb":-4}
+  {"k":"start","id":6,"len":0.7,"at":3.13,"when":17.930666666666667,"gainDb":-10.6}
+  {"k":"start","id":25,"len":12,"at":5.867,"when":20.672,"gainDb":null}
+  {"k":"start","id":26,"len":12,"at":5.867,"when":20.672,"gainDb":null}
+  {"k":"start","id":31,"len":0.45,"at":6.521,"when":21.322666666666667,"gainDb":null}
+  {"k":"stop","id":25,"len":12,"at":6.698,"when":0,"ctx":21.504}
+  {"k":"stop","id":26,"len":12,"at":6.698,"when":0,"ctx":21.504}
+  {"k":"start","id":50,"len":12,"at":7.39,"when":22.197333333333333,"gainDb":null}
+  {"k":"start","id":51,"len":12,"at":7.39,"when":22.197333333333333,"gainDb":null}
+  {"k":"start","id":56,"len":0.45,"at":7.793,"when":22.594666666666665,"gainDb":null}
+  {"k":"start","id":57,"len":0.45,"at":7.793,"when":22.594666666666665,"gainDb":null}
+  {"k":"start","id":64,"len":0.45,"at":8.623,"when":23.424,"gainDb":null}
+  {"k":"start","id":65,"len":0.45,"at":8.623,"when":23.424,"gainDb":null}
+  {"k":"stop","id":50,"len":12,"at":9.057,"when":0,"ctx":23.861}
+  {"k":"stop","id":64,"len":0.45,"at":9.154,"when":24.037,"ctx":23.957}
+  {"k":"stop","id":65,"len":0.45,"at":9.154,"when":24.037,"ctx":23.957}
+  {"k":"stop","id":51,"len":12,"at":9.289,"when":0,"ctx":24.096}
+AFTER RESTART:
+  {"k":"stop","id":56,"len":0.45,"at":10.966,"when":25.851,"ctx":25.771}
+  {"k":"stop","id":57,"len":0.45,"at":10.966,"when":25.851,"ctx":25.771}
+  {"k":"start","id":9,"len":0.45,"at":11.999,"when":26.805333333333333,"gainDb":null} 
+  mode session flowShown false
+r390 sawBeat false meClassesAfter ["me","me","me","me","me","me"]
+--- 390x844 QUERY="" results shown at +1.932s; errors: none
+BEFORE RESTART (from flag):
+  {"k":"start","id":0,"len":1.6,"at":0.019,"when":10.336,"gainDb":5}
+  {"k":"start","id":1,"len":1.6,"at":0.02,"when":10.459832237562164,"gainDb":5}
+  {"k":"start","id":2,"len":9,"at":0.02,"when":10.344,"gainDb":-2.3}
+  {"k":"start","id":5,"len":2.7,"at":1.814,"when":12.138666666666667,"gainDb":-4}
+  {"k":"start","id":6,"len":0.7,"at":2.538,"when":12.864,"gainDb":-10.6}
+  {"k":"start","id":25,"len":12,"at":5.998,"when":16.32,"gainDb":null}
+  {"k":"start","id":26,"len":12,"at":5.998,"when":16.32,"gainDb":null}
+  {"k":"stop","id":25,"len":12,"at":6.694,"when":0,"ctx":17.013}
+  {"k":"stop","id":26,"len":12,"at":6.695,"when":0,"ctx":17.013}
+  {"k":"start","id":35,"len":12,"at":6.86,"when":17.184,"gainDb":null}
+  {"k":"start","id":36,"len":12,"at":6.86,"when":17.184,"gainDb":null}
+  {"k":"start","id":37,"len":12,"at":6.981,"when":17.301333333333332,"gainDb":null}
+  {"k":"stop","id":35,"len":12,"at":7.582,"when":0,"ctx":17.907}
+  {"k":"stop","id":36,"len":12,"at":7.706,"when":0,"ctx":18.027}
+  {"k":"stop","id":37,"len":12,"at":7.706,"when":0,"ctx":18.027}
+AFTER RESTART:
+  {"k":"start","id":1,"len":0.45,"at":10.022,"when":20.341333333333335,"gainDb":null}
+  {"k":"start","id":2,"len":0.45,"at":10.023,"when":20.341333333333335,"gainDb":null}
+  {"k":"start","id":3,"len":0.45,"at":10.023,"when":20.341333333333335,"gainDb":null}
+  {"k":"stop","id":1,"len":0.45,"at":10.986,"when":21.392,"ctx":21.312}
+  {"k":"stop","id":2,"len":0.45,"at":10.986,"when":21.392,"ctx":21.312} 
+  mode session flowShown false
+=== QUERY=jingleclear=1
+r844 sawBeat false meClassesAfter ["me","me","me","me","me","me"]
+--- 844x390 QUERY="jingleclear=1" results shown at +1.819s; errors: none
+BEFORE RESTART (from flag):
+  {"k":"start","id":0,"len":1.6,"at":0.008,"when":12.181333333333333,"gainDb":5}
+  {"k":"start","id":1,"len":1.6,"at":0.008,"when":12.359053730583128,"gainDb":5}
+  {"k":"start","id":2,"len":1.6,"at":0.008,"when":12.618281416991103,"gainDb":5}
+  {"k":"start","id":3,"len":9,"at":0.009,"when":12.181333333333333,"gainDb":-2.3}
+  {"k":"ramp-to-0","args":[0,14.331],"at":1.76}
+  {"k":"stop","id":3,"len":9,"at":1.76,"when":14.351,"ctx":13.933}
+  {"k":"RACE-BUS","args":[0.32,13.933,0.15],"at":1.76}
+  {"k":"start","id":6,"len":0.9,"at":1.761,"when":13.933333333333334,"gainDb":-1}
+  {"k":"start","id":7,"len":0.7,"at":2.114,"when":14.290666666666667,"gainDb":-10.6}
+  {"k":"RACE-BUS","args":[0.321,20.288,0.15],"at":8.108}
+  {"k":"RACE-BUS","args":[0.32,20.299,0.15],"at":8.126}
+  {"k":"RACE-BUS","args":[0.32,20.32,0.15],"at":8.144}
+  {"k":"RACE-BUS","args":[0.319,20.331,0.15],"at":8.157}
+  {"k":"start","id":57,"len":0.45,"at":8.932,"when":21.109333333333332,"gainDb":null}
+AFTER RESTART:
+  {"k":"RACE-BUS","args":[1,22.112,0.15],"at":9.934}
+  {"k":"start","id":2,"len":0.45,"at":9.954,"when":22.133333333333333,"gainDb":null}
+  {"k":"start","id":4,"len":0.45,"at":9.954,"when":22.133333333333333,"gainDb":null}
+  {"k":"stop","id":2,"len":0.45,"at":10.27,"when":22.523,"ctx":22.443}
+  {"k":"stop","id":4,"len":0.45,"at":10.27,"when":22.523,"ctx":22.443}
+  {"k":"start","id":14,"len":0.45,"at":11.07,"when":23.24266666666667,"gainDb":null} 
+  mode session flowShown false
+r390 sawBeat false meClassesAfter ["me","me","me","me","me","me"]
+--- 390x844 QUERY="jingleclear=1" results shown at +1.887s; errors: none
+BEFORE RESTART (from flag):
+  {"k":"start","id":0,"len":1.6,"at":0.016,"when":11.402666666666667,"gainDb":5}
+  {"k":"start","id":1,"len":1.6,"at":0.016,"when":11.52649890422883,"gainDb":5}
+  {"k":"start","id":2,"len":9,"at":0.016,"when":11.402666666666667,"gainDb":-2.3}
+  {"k":"ramp-to-0","args":[0,13.595],"at":1.802}
+  {"k":"stop","id":2,"len":9,"at":1.802,"when":13.615,"ctx":13.195}
+  {"k":"RACE-BUS","args":[0.32,13.195,0.15],"at":1.802}
+  {"k":"start","id":4,"len":2.7,"at":1.802,"when":13.194666666666667,"gainDb":-1}
+  {"k":"start","id":6,"len":0.7,"at":2.881,"when":14.272,"gainDb":-10.6}
+  {"k":"start","id":43,"len":0.45,"at":9.173,"when":20.565333333333335,"gainDb":null}
+AFTER RESTART:
+  {"k":"RACE-BUS","args":[1,21.291,0.15],"at":9.899}
+  {"k":"start","id":1,"len":0.45,"at":9.923,"when":21.312,"gainDb":null}
+  {"k":"start","id":3,"len":0.45,"at":9.924,"when":21.312,"gainDb":null}
+  {"k":"stop","id":1,"len":0.45,"at":10.521,"when":21.989,"ctx":21.909}
+  {"k":"stop","id":3,"len":0.45,"at":10.521,"when":21.989,"ctx":21.909}
+  {"k":"start","id":13,"len":0.45,"at":11.104,"when":22.496,"gainDb":null} 
+  mode session flowShown false

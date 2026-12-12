@@ -15,6 +15,7 @@
 import { audioRandom } from './audiorandom.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
+import { fadeAndStop } from './audiofade.ts';
 import { createWaterBeds } from './audiowaterbed.ts';
 import type { SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
@@ -163,6 +164,8 @@ export interface SfxPlayer {
   bed(kind: string, level: number): void;
   /** starts the fuel flow; the returned function stops it (a quick fade) */
   startFuel(): () => void;
+  /** fades and stops the started one-shots whose event matches (see stopSfx) */
+  stop(isMatch: (event: string) => boolean, fadeSeconds: number): void;
 }
 
 let player: SfxPlayer | null = null;
@@ -187,6 +190,16 @@ export function sfx(event: string, opts?: SfxOpts): void {
   SFX_LOG.push({ event, at: performance.now() });
   if (SFX_LOG.length > 64) SFX_LOG.shift();
   player.play(event, opts);
+}
+
+/**
+ * Fades and stops the sounds started so far whose event matches, each over the fade and without a
+ * click. Safe anywhere: nothing happens before the audio runs.
+ * @param isMatch true for an event to stop
+ * @param fadeSeconds the fade's length, s
+ */
+export function stopSfx(isMatch: (event: string) => boolean, fadeSeconds: number): void {
+  if (player) player.stop(isMatch, fadeSeconds);
 }
 
 /** The events asked of the player and when (performance.now, ms): the tools read it. */
@@ -257,24 +270,51 @@ export async function loadSfxBank(ctx: BaseAudioContext, bank: SfxBank = new Map
   return bank;
 }
 
+/** The started one-shots still playing, oldest first (the list is capped at STARTED_MAX). */
+const STARTED: { event: string; source: AudioBufferSourceNode; gain: GainNode }[] = [];
+const STARTED_MAX = 32;
+
+/**
+ * Fades and stops the started one-shots whose event matches (the live player's stop).
+ * @param isMatch true for an event to stop
+ * @param fadeSeconds the fade's length, s
+ */
+function stopStarted(isMatch: (event: string) => boolean, fadeSeconds: number): void {
+  for (let slot = STARTED.length - 1; slot >= 0; slot--) {
+    const voice = STARTED[slot];
+    if (!isMatch(voice.event)) continue;
+    STARTED.splice(slot, 1);
+    fadeAndStop(voice.source, voice.gain, voice.source.context.currentTime, fadeSeconds);
+  }
+}
+
 /**
  * Plays one buffer, hard start, into a node.
  * @param ctx the context
  * @param out the node
+ * @param event the event it plays for (kept so it can be stopped)
  * @param buffer the sound
  * @param when audio clock time to start, s
  * @param gain linear gain
  * @param rate playbackRate
  */
-function playBuffer(ctx: BaseAudioContext, out: AudioNode, buffer: AudioBuffer, when: number,
-  gain: number, rate: number): void {
+function playBuffer(ctx: BaseAudioContext, out: AudioNode, event: string, buffer: AudioBuffer,
+  when: number, gain: number, rate: number): void {
   const source = ctx.createBufferSource(), level = ctx.createGain();
   source.buffer = buffer;
   source.playbackRate.value = rate;
   level.gain.value = gain;
   source.connect(level);
   level.connect(out);
-  source.addEventListener('ended', () => { source.disconnect(); level.disconnect(); });
+  const voice = { event, source, gain: level };
+  STARTED.push(voice);
+  if (STARTED.length > STARTED_MAX) STARTED.shift();
+  source.addEventListener('ended', () => {
+    const slot = STARTED.indexOf(voice);
+    if (slot >= 0) STARTED.splice(slot, 1);
+    source.disconnect();
+    level.disconnect();
+  });
   source.start(when);
 }
 
@@ -304,7 +344,7 @@ export function playSfxOn(ctx: BaseAudioContext, out: AudioNode, bank: SfxBank, 
       const buffer = bank.get(name);
       if (!buffer) continue;
       const trim = 10 ** ((def.trimDb?.[def.files.indexOf(name)] ?? 0) / 20);
-      playBuffer(ctx, out, buffer, endS, gain * trim, rate);
+      playBuffer(ctx, out, event, buffer, endS, gain * trim, rate);
       if (def.mode === 'seq') endS += buffer.duration / rate - (def.overlapS ?? 0);
     }
     if (def.repeat) startS += between(def.repeat.gapS, false);
@@ -416,6 +456,7 @@ SfxPlayer {
       if (ctx.state !== 'running') return () => {};
       return startFuelOn(ctx, groupOut('car'), bank);
     },
+    stop: stopStarted,
   };
   return live;
 }
