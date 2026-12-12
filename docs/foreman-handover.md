@@ -108,6 +108,10 @@ by a later merge, no reader). Load check queued behind the browser lock, then pu
 FOLLOW-UP (owner rule, no need to ask): batch 12's road cars (Fyat Nova 500 F, Renolt Four GTL, maybe
 the Citarro) are NOT in the highway traffic ("no licensed counts offline") -> add their DVLA share
 after K's batch 13 (same files).
+SOUND THROW HUNT 12-12: menucheck x3 locally (with the stack logging) all clean, 6 sessions; the phone
+report logs (17k lines) have no "audio.update threw". Seen once only (CI 12-12). The stack logging
+ships with the next push; the next CI or phone hit names the line. Cargo link I sent lacked
+&cargospill (owner: "fuel not leaking") - full all-switches link sent.
 
 ## Where we are (12-09 evening, after the reboot)
 
