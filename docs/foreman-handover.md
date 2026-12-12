@@ -78,6 +78,12 @@ OWNER 12-12 "Yes and then fix the issue": YES = the 9-car list, route C (road ca
 batch 13 (worker/k-batch13): pairs i20 N + See3 (Rally2, Flabia pattern), plain road Leeon, i30 N
 Fastback, AMG GT, Vantage, 720S, 190E Evo II, Cinq Turbo 2. "fix the issue" AMBIGUOUS -> asked which
 (GT3/BTCC pairing gaps = route B after; or the sound throw; or the transporter roll-off).
+OWNER 12-12 (transporter): "If a transporter rolls and emits cars - they should emit / release at the
+same angle the transporter trailer is at / with momentum". Today dropCar starts the car upright
+(phi 0), adds a FALL_SIDE_MPS knock along the heading, random heading, no yaw rate. J (Sonnet) on it
+(cargodeck worktree): release at the trailer's roll angle + rate, drawn spot, point velocity incl.
+yaw x lever arm, no knock; same for flatbed pieces on a roll; per-step dump across the release.
+Roll-off A/B/C (freed cars rolling on wheels) still NOT answered.
 
 ## Where we are (12-09 evening, after the reboot)
 
