@@ -161,7 +161,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   (RA-08), Force India = Force Indya (VJM-08).
   THE NEXT GEN CUP CARS (12-08, owner-approved 12-08 "we can pass them"): NASCAR = Naffcar (the Naffcar Chevvy Camarro ZL1,
   the Naffcar Fjord Mustung Dark Hoarse, the Naffcar Toyoter Camree XSE).
-  BATCH 13 (12-12, PROPOSED, owner to approve): Hyundai i20 N = Hiyundai i20 N (the i20 N Rally2 its rally build),
+  BATCH 13 (names approved 12-12): Hyundai i20 N = Hiyundai i20 N (the i20 N Rally2 its rally build),
   Citroen C3 = Citrone See3 (the C3 Rally2), SEAT Leon = Seat Leeon (the Leon Cupra 2.0 TSI), Hyundai i30 N =
   Hiyundai i30 N (the Fastback), Mercedes-AMG GT = Mershady-AMG GT, Aston Martin = Aston Martyr (the Aston Martyr
   Vantage; new register entry), McLaren 720S = MacLaren 720S (MacLaren: the F1 car's entry), Mercedes 190 E
