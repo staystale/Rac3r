@@ -132,6 +132,11 @@ Sent to J. OWNER 12-12: FLATBED PALLETS "needs to emit more pallets / stacks tha
 impacts" - plan given: 26 spaces (13 x 2, real 13.6 m flatbed), each a pallet STACK splitting by the
 tyrestack burst rule, single pallet breaks as now, cap 48 to measure. OWNER: 2 PER STACK (52 pallets).
 Queued for J after the tanker bug + two transporter jobs.
+DONE 12-12: 13 thumbnails painted (tools/thumbs.mjs, 57.5 s, page errors none) + thumbcheck now sets
+every atLoad switch (proven: fails with turini hidden) - 442c9c8c (local). Copied into the testbuild
+worktree (untracked + index.json) and the served clone moved to 442c9c8c (both links serve them).
+Not re-measured on a phone-size page (browser busy); menuflow paintAll now has nothing to paint.
+Batch 12 pass + thumbs still to PUSH (after fb0825a6's renderhash shards finish).
 
 ## Where we are (12-09 evening, after the reboot)
 
