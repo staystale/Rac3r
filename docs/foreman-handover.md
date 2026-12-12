@@ -21,6 +21,13 @@ Special, Beetle (3); kei three (Capuchino, Beet, Copenn) HELD since 12-08 23:21 
 K's batch 12 list (12-09 23:34, names PROPOSED): Jagwar XJR-9, Sowber-Mershady C9, Ordi R18 TDI,
 Pugoat 908 HDi FAP, Chevvy Silverardo TT, Bigfut Monsta, Fent 942 Varrio, Massie Fergusson 8S.265,
 Fyat Nova 500 F, Renolt Four GTL, Mershady Citarro.
+OWNER 12-12 ~07:20 "Sure and yes": (a) trace the two objects-count simhash diffs (gen-forest-medium-
+mixed-1001 1065->1016, stage-sahara-sandpants 2066->2020), then push the settingscheck fix + a commit
+tagged [sim] [world] [look] naming the passes since main, then move main to round300 once checks
+pass; (b) CULL THE KEI THREE (Capuchino, Beet, Copenn; the Smurt Roadstar stays, alone in Sports up
+to 1.2 L) - queued for after K (same car files).
+DONE 12-12: settingscheck fix e926222d (tapGate default null; 45 links ok). J (cargodeck, 4 faults)
+and K (batch 12 finish) started 06:55, Sonnet.
 
 ## Where we are (12-09 evening, after the reboot)
 
