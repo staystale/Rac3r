@@ -86,6 +86,8 @@ export function defaultMods(): Mods {
 export const SURFACE_LAB: Surface = { id: 'lab', mu: 1.0, plough: 0, hard: true };
 
 // Shared defaults (PLAN.md). Anything a car does not state comes from here.
+// the rolling-resistance coefficient of a road car's tyres on tarmac (Crr 0.010-0.015, surfaces.ts)
+export const ROLLING_RESISTANCE = 0.015;
 const SHARED = {
   // cgH: the tuned weight-transfer height every car shares (handling the user has approved). The
   // per-car cg / rideH below (requirement: easier to give cars cg and ride height) feed the
@@ -120,7 +122,7 @@ const SHARED = {
   // acceleration, so it is the knob that keeps a 620 Nm muscle car off 413 km/h while it still
   // pulls hard.
   dragC: 0.40,
-  rollC: 0.015,
+  rollC: ROLLING_RESISTANCE,
   // Yaw-inertia multiplier. MEASURED (requirement: the cars do not have enough weight / momentum,
   // so it stops them from drifting right). The box approximation m*(len^2+wid^2)/12 gives the hatch
   // 1810 kg m^2, which is realistic but makes the car dart: it starts rotating

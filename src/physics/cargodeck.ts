@@ -6,14 +6,18 @@
 // rear. On its side or roof the open side is the exit: free pieces go across the width. A piece
 // that leaves keeps its own velocity (the trailer's plus its slide), so it rolls off rather than
 // popping up beside the trailer. No physics engine: the slide is one number a piece.
+import { ROLLING_RESISTANCE } from '../cars.ts';
 import type { LoadBody, LoadPiece } from './cargoloose.ts';
 import { DECK_CAR_HEIGHT_M, DECK_FLOOR_M, TRANSPORTER_HEIGHT_M } from './loadcars.ts';
 
 const GRAVITY = 9.81;
-// deck friction by kind (steel on timber / wrapped pallets / tyres on a ramp); pipes and logs roll
+// deck friction by kind (steel on timber / wrapped pallets / tyres on a ramp); pipes and logs roll.
+// A car with its strap gone sits on its own wheels: ALONG the deck it rolls (CAR_ROLL_MU, a road
+// car's rolling resistance), across a tilted deck its tyres still grip (the car's entry)
 const DECK_MU: Record<string, number> = { pallet: 0.4, box: 0.4, crate: 0.4, container: 0.3,
   car: 0.3, pipe: 0.18, log: 0.2 };
 const DEFAULT_MU = 0.35;
+const CAR_ROLL_MU = ROLLING_RESISTANCE;
 // s the trailer's acceleration is smoothed over (a step's joint impulses are not the deck's feel)
 const ACCEL_TAU_S = 0.025;
 // m/s2: the most acceleration the deck reads (a crash's spike is the hit's, not the slide's)
@@ -120,7 +124,7 @@ function slopeOf(body: DeckBody): number {
  * @param dt the step, s
  */
 function accelerate(piece: LoadPiece, push: number, dt: number): void {
-  const grip = (DECK_MU[piece.kind] ?? DEFAULT_MU) * GRAVITY;
+  const grip = (piece.kind === 'car' ? CAR_ROLL_MU : DECK_MU[piece.kind] ?? DEFAULT_MU) * GRAVITY;
   const speed = piece.vs ?? 0;
   if (Math.abs(speed) < REST_MPS && Math.abs(push) <= grip) {
     piece.vs = 0;
