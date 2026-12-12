@@ -7,11 +7,13 @@
 // margin), and drawn over the ground every frame. A zoom change never needs a cell that is not
 // there yet.
 import { LEVEL } from "../world/state.ts";
+import { FIX } from "../core/fixes.ts";
 import { bushAt, wearEpoch } from "../world/wear.ts";
 import { TEX_PPM } from "./textures.ts";
 import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShade.ts";
 import { wrapTexels } from "./glpaint.ts";
 import { addDropLooks, dropLooksOn, roadNearSmooth } from './droplooks.ts';
+import { roadHeights } from './roadheight.ts';
 import { BLEND_BORDER, blurCells, wobbleGrid } from './shadeblend.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
@@ -139,6 +141,19 @@ const wrapIndex = (index: number, count: number) => ((index % count) + count) % 
 const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
 
 /**
+ * Whether the level has the standard stepped shade with its height read from the road
+ * (?wrcshade: every level with a roadRiseAt but Spikes Peak, which keeps the climb's shade).
+ * @returns true for the rally stages and Shelsley
+ */
+const roadShadeOn = () => FIX.wrcshade && !!LEVEL.roadRiseAt && LEVEL.id !== 'spikes-peak';
+
+/**
+ * Whether the level shades as a climb (no height term, blended cells).
+ * @returns true on Spikes Peak and, without ?wrcshade, the rally stages
+ */
+const climbShadeOn = () => !!LEVEL.roadRiseAt && !roadShadeOn();
+
+/**
  * Whether a point lies on a climbing level's road (its edge blended between the drop looks' 2 m
  * squares: render/droplooks.ts).
  * @param x world x, m
@@ -158,14 +173,16 @@ function onClimbRoad(x: number, y: number) {
  * @param minY the square's north edge, m
  * @param climb a climbing level's own shade
  * @param blend its thresholds wobbled, its rims kept apart (a climbing level)
+ * @param fromRoad the nearest road's height under each cell (?wrcshade), or none
  * @returns the cells (span * span * 4 values) and, with blend, each cell's rim to lay over them
  *   after the blur (its colour and strength; 0: none)
  */
-function shadeCells(span: number, minX: number, minY: number, climb: boolean, blend: boolean) {
+function shadeCells(span: number, minX: number, minY: number, climb: boolean, blend: boolean,
+    fromRoad?: Float32Array) {
   const cell = SHADE_CELL_M, width = span * cell;
   const heights = sampleHeights(span, cell, width, minX + width / 2, minY + width / 2);
   const wobble = blend ? wobbleGrid(span, cell, minX, minY) : undefined;
-  const { levels } = shadeLevels(heights, span, cell, climb);
+  const { levels } = shadeLevels(heights, span, cell, climb, fromRoad);
   const looks = dropLooksOn(), side = span + 2, cellRgba = [0, 0, 0, 0], rimCell = [0, 0, 0, 0];
   const rgba = new Float64Array(span * span * 4);
   const rims = blend ? new Float64Array(span * span * 4) : undefined;
@@ -226,13 +243,14 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   const cells = CHUNK_CELLS, cell = SHADE_CELL_M, pixels = grid.pixels;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
   // (a climbing level's own shade - tilesShade.ts cellShade)
-  const climb = !!LEVEL.roadRiseAt;
+  const climb = climbShadeOn();
   // (a climbing level: the cells computed BLEND_BORDER wider, their thresholds wobbled, then
   // blurred - render/shadeblend.ts)
   const blend = climb, border = blend ? BLEND_BORDER : 0;
   const span = cells + 2 * border;
-  const { rgba, rims } = shadeCells(span, minX - border * cell, minY - border * cell, climb,
-    blend);
+  const west = minX - border * cell, north = minY - border * cell;
+  const { rgba, rims } = shadeCells(span, west, north, climb, blend,
+    roadShadeOn() ? roadHeights(span, cell, west, north) : undefined);
   // (two passes: a softer, rounder spread than one box)
   const drawn = blend ? blurCells(blurCells(rgba, span), span) : rgba;
   // (the rims laid over the blur, crisp)
@@ -366,7 +384,7 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
       webgl.uniform1f(uniforms.cellSize, SHADE_CELL_M);
       // (a level that climbs: the cells blended - the drops' looks fade in soft steps of the
       // ground's own texels, not the shade's half-metre squares)
-      webgl.uniform1i(uniforms.soft, LEVEL.roadRiseAt ? 1 : 0);
+      webgl.uniform1i(uniforms.soft, climbShadeOn() ? 1 : 0);
       webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, 4);
     },
   };

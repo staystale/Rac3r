@@ -517,5 +517,32 @@ export const TEST_LIST: TestEntry[] = [
       + 'a bog you cannot get out of, the map showing the route or you, racers lost, a stage far '
       + 'under 3 or over 6 minutes, the compass pointing the wrong way.',
   },
+  {
+    id: 'rigpull',
+    added: '2026-12-12',
+    name: 'Lorry pull: the motorway crown halved, the trailer on the same slope law',
+    where: 'Test link + &rigpull=1: the Highway, a Scanyah or Volvoh with a trailer (any of the '
+      + 'garage\'s TRAILER row, &cargo=1 for the loaded ones)',
+    try: 'Hold the wheel dead straight in the middle lane at 60 and at 90 km/h: the rig now '
+      + 'drifts about half as far toward the verge as before, and the trailer follows its cab '
+      + 'instead of swinging wider. Try a car too (it drifts a little less), and the same '
+      + 'lorry on a flat level (the Lab: no drift at all, as before).',
+    wrong: 'A rig that still hauls hard to one side on a straight, a trailer that slides '
+      + 'sideways or whips on a hill or a bank, a motorway that now looks flat or lumpy, '
+      + 'traffic or racers behaving differently.',
+  },
+  {
+    id: 'wrcshade',
+    added: '2026-12-12',
+    name: 'The rally stages and Shelsley in the standard stepped light and dark',
+    where: 'Test link + &wrcshade=1 on Sardinia, Ouninpohja, Safari, Acropolis, Turini and '
+      + 'Shelsley (Spikes Peak keeps its own look)',
+    try: 'Drive a stage: bumps, dips, banks and verges now step light and dark as on Knob Hill '
+      + '(the height measured from the road beside you, so a big hillside is not one flat shade). '
+      + 'Look at Turini\'s cliffs and drops and at Shelsley\'s verges.',
+    wrong: 'A hillside that is one pale or dark wash, a seam in the shade where the nearest road '
+      + 'changes (hairpins), a road that flickers, cliffs and drops that read worse than before, '
+      + 'a slower frame rate.',
+  },
 
 ];
