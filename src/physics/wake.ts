@@ -73,7 +73,7 @@ const SIDE_AIR: Record<string, number> = {
   // CAR BATCH 5
   'citrone-2cv': 0.5, 'fyat-126': 0.45, 'trabunt-601': 0.5, 'fjord-kar': 0.5,
   'honder-jass': 0.55, 'darcia-sandyro': 0.55, 'kiya-seed': 0.55, 'madza-free': 0.55,
-  'suzooki-capuchino': 0.4, 'honder-beet': 0.4, 'dyehatsu-copenn': 0.4, 'suzooki-jimminy': 0.6,
+  'suzooki-jimminy': 0.6,
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': 0.6,
   'fjord-mondayo': 0.6,
@@ -138,6 +138,17 @@ const SIDE_AIR: Record<string, number> = {
   'f1t-willums': 0.15,
   'f1t-honder': 0.15,
   'f1t-indya': 0.15,
+  'jagwar-xjr9': 0.4,
+  'sowber-c9': 0.4,
+  'ordi-r18': 0.4,
+  'pugoat-908': 0.4,
+  'chevvy-silverardo': 0.85,
+  'bigfut-monsta': 1,
+  'fent-942': 0.3,
+  'massie-8s265': 0.3,
+  'fyat-500f': 0.45,
+  'renolt-four': 0.5,
+  'mershady-citarro': 1,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 

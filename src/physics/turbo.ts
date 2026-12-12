@@ -67,9 +67,6 @@ export const TURBO: Record<string, TurboSpec> = {
   'ordi-s1rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
   'citrone-ds3rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
   'volvoh-c30rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
-  // CAR BATCH 5: the Cappuccino's and the Copen's little turbos (a small petrol turbo's)
-  'suzooki-capuchino': { spoolS: 0.35, naShare: 0.6 },
-  'dyehatsu-copenn': { spoolS: 0.35, naShare: 0.6 },
   // CAR BATCH 6 (newcars7.ts)
   'volvoh-fh460': DIESEL_BIG,
   'volvoh-850t5r': { spoolS: 0.6, naShare: 0.6 },
@@ -94,6 +91,12 @@ export const TURBO: Record<string, TurboSpec> = {
   'ordi-arrs4avant': { spoolS: 0.5, naShare: 0.55 },
   'lotuss-eleven': { spoolS: 0.15, naShare: 0.7 },
   'bmv-eks5d': DIESEL_MODERN,
+  'sowber-c9': { spoolS: 0.7, naShare: 0.5 },
+  'ordi-r18': { spoolS: 0.5, naShare: 0.45 },
+  'pugoat-908': { spoolS: 0.5, naShare: 0.45 },
+  'fent-942': { spoolS: 1.0, naShare: 0.5 },
+  'massie-8s265': { spoolS: 1.0, naShare: 0.5 },
+  'mershady-citarro': { spoolS: 1.0, naShare: 0.5 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 

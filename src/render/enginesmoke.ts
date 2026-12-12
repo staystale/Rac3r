@@ -134,8 +134,7 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   twocv: { pipes: [[-0.5, 0.3]] }, fyat126: { pipes: [[-0.5, 0.2]] },
   trabunt: { pipes: [[-0.5, 0.3]] }, kar: { pipes: [[-0.5, 0.3]] }, jass: { pipes: [[-0.5, 0.3]] },
   sandyro: { pipes: [[-0.5, 0.3]] }, kiyaseed: { pipes: [[-0.5, 0.3]] },
-  madzafree: { pipes: [[-0.5, 0.3]] }, capuchino: { pipes: [[-0.5, 0.3]] },
-  beet: { pipes: [[-0.5, 0.3]] }, copenn: { pipes: [[-0.5, 0.3]] },
+  madzafree: { pipes: [[-0.5, 0.3]] },
   jimminy: { pipes: [[-0.5, 0.3]] },
   // CAR BATCH 6 (newcars7.ts)
   cavaleer: { pipes: [[-0.5, 0.3]] },
@@ -192,6 +191,17 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   f355: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
   challenga: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
   eks5: { pipes: [[-0.5, 0.3]] },
+  xjr9: { pipes: [[-0.5, -0.08], [-0.5, 0.08]] },
+  c9: { pipes: [[-0.5, -0.08], [-0.5, 0.08]] },
+  r18: { pipes: [[-0.45, -0.06], [-0.45, 0.06]] },
+  p908: { pipes: [[-0.45, -0.06], [-0.45, 0.06]] },
+  silverardo: { pipes: [[-0.25, -0.5], [-0.25, 0.5]] },
+  bigfut: { pipes: [[-0.25, -0.5], [-0.25, 0.5]] },
+  fent942: { pipes: [[0.28, -0.3]], up: true },
+  mf8s: { pipes: [[0.28, -0.3]], up: true },
+  nova500: { pipes: [[-0.5, 0.3]] },
+  renolt4: { pipes: [[-0.5, 0.3]] },
+  citarro: { pipes: [[-0.5, -0.3]] },
   ess2000: { pipes: [[-0.5, 0.3]] }, roadstar: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;

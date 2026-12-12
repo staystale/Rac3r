@@ -28,6 +28,40 @@ pass; (b) CULL THE KEI THREE (Capuchino, Beet, Copenn; the Smurt Roadstar stays,
 to 1.2 L) - queued for after K (same car files).
 DONE 12-12: settingscheck fix e926222d (tapGate default null; 45 links ok). J (cargodeck, 4 faults)
 and K (batch 12 finish) started 06:55, Sonnet.
+DONE 12-12: objects-count diff TRACED (node bisect, tools-free): 2875330f fair rules (owner 12-07);
+NOT the Pembreezy onFloor filter (0 objects outside the floor on both stages). Pushed c50917dd
+([sim] [world] [look] tag + settingscheck fix); CI watching; main moves to round300 when it passes.
+Position shifts (brands, naffcar, highway, crash, cones-lab) NOT bisected (browser): likely audio rng
+split + clockfix.
+BATCH 13 LIST PROPOSED to the owner 12-12 (not built): road bases -> series by upgrades: Hiyundai i20 N
+(Rally2), Citrone See3 1.2 (Rally2), Renolt Cleo V 1.3 TCe (Rally4), Seat Leeon 2.0 TSI (BTCC/TCR),
+Hiyundai i30 N (BTCC/TCR), Mershady-AMG GT (GT3), Aston Martyr Vantage (GT3), MacLaren 720S (GT3);
+limited-run own cars: Fjord RS200, Renolt Cinq Turbo 2, Mershady 190E 2.5-16 Evo II, Subaroo 22B;
+optional Sports up to 1.2 L padding (classics, non-kei): Triumf Spitfire 1147, Em-Gee Midgit 1098.
+OWNER 12-12: batch 13 list OK (the 12 above, names still proposed); NO Spitfire/Midget ("Sports up
+to 1.2 L I'm not worried about"); no repeats (no Fiesta Mk7 / Corsa F). K builds it after batch 12
+and the kei cull.
+CI c50917dd: verify + 12 renderhash GREEN, simhash/worldhash reported (tag works), settingscheck OK;
+checks FAILED only on menucheck 390x844: "[car sim] audio.update threw: Cannot read properties of
+undefined (reading 'x')" (game/sim.ts updateAudio catch; menu demo -> session naffcar rally-4x4).
+Same src as 57e5c797 where menucheck passed -> intermittent. Candidates read .x of a maybe-missing
+object: crashsounds (note.part / slide.part / smash.at / note.at), sirens, aiengines, crowdscene,
+moresounds. The catch logs no stack. Re-ran the failed job once (12-12). main NOT moved yet.
+DONE 12-12: the re-run PASSED (menucheck flaky: the audio throw is intermittent, still a real bug;
+asked the owner to log its stack). Every check-run on c50917dd green -> MAIN MOVED to c50917dd
+(fast-forward from e9dcbb7b); served clone on origin/main c50917dd (src same as 57e5c797).
+J DONE 12-12 (worker/j-cargodeck 3ea68faa, pushed, not merged; reviewed: code reuses drawRolledBody,
+strips j-before2 vs j-fix1 checked by me): (2) side fixed (wrapped lean, unsigned cross), (3) cars
+drawn rolled with the tipping trailer, (4) = test link lacked &cargoroll=1 (added). (1) NO BUG: freed
+cars slide at 0.3 g friction, so only a roll (~32 m/s, 3/3) or a lorry-size rear hit (+5.6 m/s)
+frees/moves them; braking slides them to the headboard. OWNER DECISION asked. Frame: simMs+drawMs
++0.5/+1.3/+1.9 ms (mean +1.2) with cargoloose, p95 35 ms in 2 of 3 rounds; rolled-state cost not
+measured. TEST LINK: testbuild worktree now test/cargo2 = 3ea68faa, port 8097 + tunnel (PIDs file).
+K DONE 12-12: batch 12 (worker/k-batch12 c6358d5b; 11 cars, switches xjr9 c9 r18tdi p908 silverardo
+bigfut fent942 mf8s nova500 renolt4 citarro; checks + worldhash/simhash SAME off). Reviewed the sheet:
+the four prototypes share ONE planform (colour only) - asked the owner. MERGED bda0e576 (verify OK,
+classcheck OK), round300 pushed (one CI run) and SERVED on the owner's link (clone at bda0e576).
+K (new, Sonnet) on the KEI THREE CULL: worker/k-keicull, keicull worktree from bda0e576.
 
 ## Where we are (12-09 evening, after the reboot)
 

@@ -180,9 +180,6 @@ const REAL_SIZE: Record<string, RealSize> = {
   'darcia-sandyro': { len: 4.02, wid: 1.746, lf: 0.983, lr: 1.605, trackWidth: 1.475 },
   'kiya-seed': { len: 4.235, wid: 1.79, lf: 1.034, lr: 1.616, trackWidth: 1.545 },
   'madza-free': { len: 4.42, wid: 1.755, lf: 1.03, lr: 1.61, trackWidth: 1.52 },
-  'suzooki-capuchino': { len: 3.295, wid: 1.395, lf: 1.03, lr: 1.03, trackWidth: 1.205 },
-  'honder-beet': { len: 3.295, wid: 1.395, lf: 1.3, lr: 0.98, trackWidth: 1.21 },
-  'dyehatsu-copenn': { len: 3.395, wid: 1.475, lf: 0.825, lr: 1.405, trackWidth: 1.295 },
   'suzooki-jimminy': { len: 3.665, wid: 1.6, lf: 1.08, lr: 1.17, trackWidth: 1.36 },
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { len: 4.432, wid: 1.706, lf: 1.014, lr: 1.586, trackWidth: 1.435 },
@@ -255,6 +252,17 @@ const REAL_SIZE: Record<string, RealSize> = {
   'f1t-willums': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
   'f1t-honder': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
   'f1t-indya': { len: 4.7, wid: 1.4, lf: 1.67, lr: 1.43, trackWidth: 1.48 },
+  'jagwar-xjr9': { len: 4.78, wid: 2, lf: 1.6124, lr: 1.1676, trackWidth: 1.6 },
+  'sowber-c9': { len: 4.8, wid: 2, lf: 1.6066, lr: 1.1634, trackWidth: 1.6 },
+  'ordi-r18': { len: 4.65, wid: 2, lf: 1.6225, lr: 1.3275, trackWidth: 1.65 },
+  'pugoat-908': { len: 4.65, wid: 2, lf: 1.652, lr: 1.298, trackWidth: 1.65 },
+  'chevvy-silverardo': { len: 5.6, wid: 2.35, lf: 1.575, lr: 1.575, trackWidth: 2 },
+  'bigfut-monsta': { len: 5.2, wid: 3.5, lf: 1.65, lr: 1.65, trackWidth: 2.4 },
+  'fent-942': { len: 5.5, wid: 2.55, lf: 1.7325, lr: 1.4175, trackWidth: 1.9 },
+  'massie-8s265': { len: 5.2, wid: 2.5, lf: 1.6775, lr: 1.3725, trackWidth: 1.85 },
+  'fyat-500f': { len: 2.97, wid: 1.32, lf: 1.104, lr: 0.736, trackWidth: 1.12 },
+  'renolt-four': { len: 3.663, wid: 1.485, lf: 0.9272, lr: 1.5128, trackWidth: 1.24 },
+  'mershady-citarro': { len: 12.135, wid: 2.55, lf: 3.658, lr: 2.242, trackWidth: 2.1 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 

@@ -124,7 +124,6 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   // CAR BATCH 5: the painters shade their own bodies
   'citrone-2cv': null, 'fyat-126': null, 'trabunt-601': null, 'fjord-kar': null,
   'honder-jass': null, 'darcia-sandyro': null, 'kiya-seed': null, 'madza-free': null,
-  'suzooki-capuchino': null, 'honder-beet': null, 'dyehatsu-copenn': null,
   'suzooki-jimminy': null,
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': null,
@@ -190,6 +189,17 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'f1t-willums': null,
   'f1t-honder': null,
   'f1t-indya': null,
+  'jagwar-xjr9': null,
+  'sowber-c9': null,
+  'ordi-r18': null,
+  'pugoat-908': null,
+  'chevvy-silverardo': crests([0.05, 0.34], [0.4, 0.55], [0.63, 0.95]),
+  'bigfut-monsta': crests([0.05, 0.3], [0.38, 0.56], [0.64, 0.95]),
+  'fent-942': [[0.04, 0.96, 0.12, 'shine'], [0.04, 0.96, 0.88, 'shade']],
+  'massie-8s265': [[0.04, 0.96, 0.12, 'shine'], [0.04, 0.96, 0.88, 'shade']],
+  'fyat-500f': null,
+  'renolt-four': null,
+  'mershady-citarro': null,
   'honder-ess2000': null, 'smurt-roadstar': null,
 };
 
