@@ -9,7 +9,8 @@
 import { FIX } from '../core/fixes.ts';
 import { CARGO_CHOICES } from './cargo.ts';
 import { TRANSPORTER_CARS } from './loadcars.ts';
-import { fitLengths, newDeckState, stepDeck, type DeckState } from './cargodeck.ts';
+import { fitLengths, leanOf, newDeckState, stepDeck, type DeckBody, type DeckState }
+  from './cargodeck.ts';
 
 // a trailer whose load has all come off is drawn bare: its cargo id gets this suffix
 export const BARE_SUFFIX = ':bare';
@@ -28,6 +29,7 @@ export interface LoadPiece {
   // how it left (rear over the open end, side off a rolled trailer, none: from its slot at a hit)
   strap: number; len: number; slide: number; vs?: number; cross?: number; vc?: number;
   side?: number; exit?: 'rear' | 'side'; rollW?: number;
+  rollPhi?: number;
 }
 
 /** A trailer's load state (trailer.load). */
@@ -101,13 +103,33 @@ const LAYOUTS: Record<string, Layout> = {
   'transporter-loaded': { kind: 'car', count: 6, rows: 2, loadKg: 10400 },
 };
 
+// the cargo ids already reported as unknown
+const REPORTED = new Set<string>();
+
 /**
- * Whether a trailer's cargo is one this builds a load for.
+ * A trailer's layout by its cargo id. A trailer with no cargo id is the default curtainsider; a
+ * tanker (liquid only), a bare deck and an id nobody knows have no pieces.
+ * @param cargo the spec's cargo id (none: the curtainsider)
+ * @returns the layout, or undefined for a body that carries no pieces
+ */
+const layoutOf = (cargo: string | undefined): Layout | undefined =>
+  cargo === undefined ? LAYOUTS.curtain : LAYOUTS[cargo];
+
+/**
+ * Whether a trailer's cargo is one this builds a load for (a new trailer's; an id that is neither
+ * a load, a tanker nor a bare deck is reported once).
  * @param cargo the spec's cargo id (none: the curtainsider)
  * @returns true when ?cargoloose is on and the cargo has pieces
  */
-export const hasLoad = (cargo: string | undefined): boolean =>
-  !!FIX.cargoloose && !!FIX.cargo && !!LAYOUTS[cargo || 'curtain'];
+export function hasLoad(cargo: string | undefined): boolean {
+  const layout = layoutOf(cargo);
+  const known = layout || /^tanker|:bare$|-empty$/.test(cargo ?? '');
+  if (!known && cargo !== undefined && !REPORTED.has(cargo)) {
+    REPORTED.add(cargo);
+    console.warn(`cargoloose: no load layout for cargo "${cargo}"`);
+  }
+  return !!FIX.cargoloose && !!FIX.cargo && !!layout;
+}
 
 /**
  * The cargo id a trailer takes when its load has all come off: a car transporter its empty self, a
@@ -145,7 +167,7 @@ function stateOf(spec: LoadBody['spec'], pieces: LoadPiece[], loadKg: number,
  * @returns the state
  */
 export function buildLoad(spec: LoadBody['spec']): CargoLoad {
-  const layout = LAYOUTS[spec.cargo || 'curtain'];
+  const layout = layoutOf(spec.cargo)!;
   const choice = CARGO_CHOICES.find((entry) => entry.id === spec.cargo);
   const columns = Math.ceil(layout.count / layout.rows);
   const pieces: LoadPiece[] = [];
@@ -211,7 +233,7 @@ function freePiece(body: LoadBody, piece: LoadPiece, along = 0,
   speed?: { vx: number; vy: number }): void {
   piece.strap = 0;
   piece.vs = (piece.vs ?? 0) + along;
-  if (!LAYOUTS[body.spec.cargo || 'curtain']?.major) return;
+  if (!layoutOf(body.spec.cargo)?.major) return;
   if (speed) Object.assign(piece, speed);
   release(body, piece);
 }
@@ -255,7 +277,7 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
   speed?: { vx: number; vy: number }): void {
   const load = body.load;
   if (!load) return;
-  const major = LAYOUTS[body.spec.cargo || 'curtain']?.major;
+  const major = layoutOf(body.spec.cargo)?.major;
   const from = major ? MAJOR_V0 : IMPACT_V0;
   if (deltaV <= from) return;
   loosen(body, Math.min(1, (deltaV - from) / IMPACT_SPAN), fore * body.spec.len / 2, rnd, speed);
@@ -271,7 +293,7 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
 export function loadRoll(body: LoadBody, kind: string, weight: number, rnd: () => number): void {
   const load = body.load;
   if (!load) return;
-  if (LAYOUTS[body.spec.cargo || 'curtain']?.major && weight < MAJOR_ROLL_W) return;
+  if (layoutOf(body.spec.cargo)?.major && weight < MAJOR_ROLL_W) return;
   const share = Math.min(1, ROLL_BASE + ROLL_PER_W * weight) * (kind === 'wheels' ? 0.33 : 1);
   loosen(body, share, null, rnd);
 }
@@ -324,7 +346,9 @@ function landing(tractor: { air?: number; zvF?: number; zvR?: number }, body: Lo
 
 /**
  * A piece leaves the deck: past the open rear or over the side of a rolled trailer, with the
- * velocity it had on it (the trailer's and its own slide), so it carries on rather than popping up.
+ * velocity it had on it (the trailer's, its own slide and, off the side, the speed the trailer's
+ * turn gives that spot), at the trailer's roll angle and rate, so it carries on rather than
+ * popping up.
  * @param body the trailer
  * @param piece the piece
  * @param how the way it left
@@ -335,7 +359,15 @@ function leaveDeck(body: LoadBody, piece: LoadPiece, how: 'rear' | 'side'): void
   piece.vx = body.vx + cosH * along - sinH * across;
   piece.vy = body.vy + sinH * along + cosH * across;
   piece.exit = how;
-  piece.rollW = (body as { roll?: { w?: number } }).roll?.w;
+  piece.rollW = (body as DeckBody).roll?.w;
+  piece.rollPhi = leanOf(body as DeckBody);
+  if (how === 'side') {
+    // (yaw rate x the lever from the trailer's middle)
+    const lead = piece.along + piece.slide, lateral = piece.across + (piece.cross ?? 0)
+      * (piece.side ?? 1);
+    piece.vx -= body.yawRate * (sinH * lead + cosH * lateral);
+    piece.vy += body.yawRate * (cosH * lead - sinH * lateral);
+  }
   release(body, piece);
 }
 

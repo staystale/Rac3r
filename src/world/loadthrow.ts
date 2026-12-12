@@ -18,17 +18,17 @@ const KEEP_SPEED = 0.9;
 
 /** The traffic's way of putting a driverless car on the road (traffic.ts dropWreck). */
 interface CarDropper { dropWreck(pose: { x: number; y: number; heading: number; vx: number;
-  vy: number }, carId?: string): { vx: number; vy: number } }
+  vy: number }, carId?: string): { vx: number; vy: number; yawRate: number } }
 
-// m/s of speed change a car takes in coming off the deck and landing: off the rear a fall of about
-// 1.4 m (5 m/s down, mostly taken by its springs), off a rolled trailer's side a harder one; its
-// damage and debris are then the traffic's own
-const FALL_REAR_MPS = 3, FALL_SIDE_MPS = 6;
+// m/s of speed change a car takes in coming off the rear end and landing: a fall of about 1.4 m
+// (5 m/s down, mostly taken by its springs); its damage and debris are then the traffic's own
+const FALL_REAR_MPS = 3;
 
 /**
- * A car comes off the trailer: a real road car, driverless. Off the rear (it slid there) it leaves
- * where it was, with its own speed, and lands with a knock; off a rolled trailer it takes the
- * trailer's roll with it (roll.ts, as any car's), so it tumbles as a car does.
+ * A car comes off the trailer: a real road car, driverless. It leaves exactly as it was drawn on
+ * the deck: where it lay, at the trailer's heading and turn, with the trailer's speed at that spot
+ * and its own slide, and at the trailer's roll angle and rate (roll.ts, as any car's), so it goes
+ * on tumbling as the trailer did. Off the rear it also lands with a knock.
  * @param body the trailer
  * @param piece the car's place on it and the speed it left with
  * @param traffic the traffic
@@ -38,15 +38,16 @@ function dropCar(body: LoadBody, piece: LoadPiece, traffic: CarDropper): void {
   const along = piece.along + piece.slide;
   const across = piece.across + (piece.cross ?? 0) * (piece.side ?? 1);
   const car = traffic.dropWreck({ x: body.x + cosH * along - sinH * across,
-    y: body.y + sinH * along + cosH * across,
-    heading: body.heading + (Math.random() - 0.5) * 0.1,
+    y: body.y + sinH * along + cosH * across, heading: body.heading,
     vx: piece.vx ?? body.vx, vy: piece.vy ?? body.vy }, piece.carId);
-  const side = piece.exit === 'side';
-  const knock = (side ? FALL_SIDE_MPS : FALL_REAR_MPS) * (0.6 + Math.random() * 0.8);
-  hit(car as never, car.vx + knock * cosH, car.vy + knock * sinH);
-  if (side) {
-    (car as unknown as { roll: object }).roll = { phase: 'rolling', phi: 0,
-      w: (piece.side ?? 1) * Math.max(2, Math.abs(piece.rollW ?? 0)), still: 0 };
+  car.yawRate = body.yawRate;
+  if (piece.exit !== 'side') {
+    const knock = FALL_REAR_MPS * (0.6 + Math.random() * 0.8);
+    hit(car as never, car.vx + knock * cosH, car.vy + knock * sinH);
+  }
+  if (piece.rollPhi) {
+    (car as unknown as { roll: object }).roll = { phase: 'rolling', phi: piece.rollPhi,
+      w: piece.rollW ?? 0, still: 0 };
   }
 }
 
@@ -81,7 +82,9 @@ function looseObject(body: LoadBody & { _hwS?: number }, piece: LoadPiece,
   const slid = piece.exit !== undefined;
   const side = Math.sign(piece.across) || (Math.random() < 0.5 ? 1 : -1);
   const push = slid ? 0 : side * (PUSH_MPS + Math.random() * PUSH_SPREAD_MPS);
-  const keep = slid ? 1 : KEEP_SPEED, jitter = slid ? 0.1 : 1;
+  // (off a rolled trailer: its heading and turn, nothing invented)
+  const rolled = piece.exit === 'side';
+  const keep = slid ? 1 : KEEP_SPEED, jitter = rolled ? 0 : slid ? 0.1 : 1;
   const along = piece.along + piece.slide;
   const across = piece.across + (piece.cross ?? 0) * (piece.side ?? 1);
   const mode = piece.kind === 'pipe' || piece.kind === 'log' ? 'roll' : piece.kind;
@@ -92,7 +95,7 @@ function looseObject(body: LoadBody & { _hwS?: number }, piece: LoadPiece,
     vx: (piece.vx ?? body.vx) * keep - sinH * push + (Math.random() - 0.5) * jitter,
     vy: (piece.vy ?? body.vy) * keep + cosH * push + (Math.random() - 0.5) * jitter,
     ang: body.heading + (Math.random() - 0.5) * 0.6 * jitter,
-    spin: (Math.random() - 0.5) * 6 * jitter,
+    spin: rolled ? body.yawRate : (Math.random() - 0.5) * 6 * jitter,
     ...(body._hwS != null ? { _s: body._hwS + along } : {}) };
 }
 

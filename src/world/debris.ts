@@ -49,6 +49,16 @@ const LORRY_EXTRA_FROM = 0.25;
 const LOAD_PART_CAP = 48;   // the least damage on a corner that throws extra pieces
 
 /**
+ * A tanker trailer has no curtain sections and no rear doors to shed: its shell is one piece and
+ * what it carries is liquid (world/tankspill.ts), so those parts never come off it.
+ * @param car the car
+ * @param kind the part
+ * @returns true when this part cannot come off this body
+ */
+const isMissingPart = (car: DebrisCar, kind: string): boolean =>
+  (kind === 'panel' || kind === 'boot') && !!car.spec?.cargo?.startsWith('tanker');
+
+/**
  * How many times a car's debris chances a lorry's are (1 for every other car, or with the switch
  * off).
  * @param car the car
@@ -92,7 +102,7 @@ const NO_GLASS = new Set(['track', 'trailer']);
 export interface DebrisCar extends Pick<HangCar, 'exhaustHang' | 'bumperHang' | '_exhaustNew'> {
   x?: number; y?: number; vx: number; vy: number; heading: number; crossing?: number;
   spec?: { id?: string; kind?: string; paint?: string; trim?: string; lf?: number; lr?: number;
-    trackWidth?: number; trackR?: number; drive?: number; len?: number };
+    trackWidth?: number; trackR?: number; drive?: number; len?: number; cargo?: string };
   partSpawn?: { corner: number; kind: string; extra?: boolean }[];
   // loose wheels to throw (game/sim.ts; SPARE_CORNER the spare off the rear door)
   wheelSpawn?: number[];
@@ -678,6 +688,7 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
   for (const car of cars) {
     while (car.partSpawn && car.partSpawn.length) {
       const { corner, kind, extra } = car.partSpawn.shift()!;
+      if (isMissingPart(car, kind)) continue;
       // (an extra piece goes its own way: the Math.random draw only for those)
       const jitter = extra ? 0.4 + Math.random() * 1.6 : 1;
       const spot = cornerAt(car, corner, kind), table = DEBRIS[kind as keyof typeof DEBRIS];

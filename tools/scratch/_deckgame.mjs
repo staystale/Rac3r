@@ -25,6 +25,8 @@ const CONFIG = {
   cf: { level: process.env.HILL || 'spikes-peak', dist: Number(process.env.HILLD || 1880), speed: 7, dur: 12, frames: every(0.8, 1.4, 8), brakeAt: 4, free: true },
   d: { level: 'highway', speed: Number(process.env.RSPEED || 26), dur: 8, frames: every(0.6, 0.8, 8) },
   // the Test Track's straight: a 0.8 m table jump 24 m long at x 45 (world/levels/test-track.ts)
+  // pull away from rest (straps freed: SET free:true), the cars roll back off the rear
+  p: { level: 'highway', speed: 0, dur: 9, frames: every(0.6, 1.0, 8), free: true },
   e: { level: 'test-track', pose: { x: -30, y: -96.48, heading: 0.0109 }, speed: Number(process.env.JSPEED || 28), dur: 8, frames: every(1.2, 0.7, 8) },
   er: { level: process.env.ROUGH || 'sweaty-lamb', dist: Number(process.env.ROUGHD || 1000), speed: 18, dur: 9, frames: every(0.6, 1.1, 8) },
   f: { level: 'highway', speed: Number(process.env.RSPEED || 26), dur: 10, frames: every(0.8, 1.1, 8), key: 'r', keyAt: 5.5 },
@@ -44,7 +46,7 @@ try {
   await gotoGame(page, q);
   await page.waitForTimeout(1500);
   await page.mouse.click(W / 2, H / 2);
-  await page.addScriptTag({ content: `window.__RV = ${RV}; window.__DBG = ${process.env.DBG || 0}; window.__JSRC = ${JSON.stringify(SCENE_SOURCE())};` });
+  await page.addScriptTag({ content: `window.__RV = ${RV}; window.__DBG = ${process.env.DBG || 0}; window.__INTACT = ${!!process.env.INTACT}; window.__JSRC = ${JSON.stringify(SCENE_SOURCE())};` });
   for (const scene of SCENES) await runScene(scene);
 } finally {
   await browser.close();
@@ -140,7 +142,7 @@ function inPage() {
       car.vx = cfg.speed * cos; car.vy = cfg.speed * sin;
       trailer.vx = car.vx; trailer.vy = car.vy;
     }
-    if (cfg.free && trailer.load) for (const piece of trailer.load.pieces) piece.strap = 0;
+    if (cfg.free && !window.__INTACT && trailer.load) for (const piece of trailer.load.pieces) piece.strap = 0;
     if (cfg.scene === 'a') {
       const half = trailer.spec.len / 2 + (cfg.gap || 5), speed = cfg.speed + cfg.closing;
       J.striker = game().traffic.dropWreck({ x: trailer.x - cos * half, y: trailer.y - sin * half,
@@ -188,6 +190,7 @@ function inPage() {
       }
     }
     if (kind === 'a') hold();
+    else if (kind === 'p') pedals.throttle = t > 0.4 ? 1 : 0;
     else if (kind === 'b' || kind === 'bf') { if (t < 0.6) hold(); else pedals.brake = 1; }
     else if (kind === 'c' || kind === 'cf') { if (t < cfg.brakeAt) pedals.throttle = 1; else pedals.brake = 1; pedals.steer = J.steerFor(); }
     else if (kind === 'd' || kind === 'f' || kind === 'g') {
@@ -208,7 +211,7 @@ function inPage() {
     const objects = game().cones.list.filter((obj) => obj.fromLoad).length;
     const cars = game().traffic.cars.filter((c) => c.fromLoad && c !== J.striker).length;
     const slope = trailer.groundF !== undefined ? (trailer.groundF - trailer.groundR) / (trailer.spec.L || trailer.spec.len * 0.6) : 0;
-    J.rows.push({ t: +t.toFixed(2), v: +speed.toFixed(1), a: load ? +load.deck.accel.toFixed(1) : 0,
+    J.rows.push({ slides: load ? load.pieces.map((piece) => (piece.aboard ? +piece.slide.toFixed(2) : null)) : null, t: +t.toFixed(2), v: +speed.toFixed(1), a: load ? +load.deck.accel.toFixed(1) : 0,
       aboard, sliding, gone: load ? load.lost : null, objects, cars, strap: load ? +load.strap.toFixed(2) : null,
       gv: +Math.max(Math.abs(trailer.groundVF || 0), Math.abs(trailer.groundVR || 0)).toFixed(1), slope: +slope.toFixed(3), off: J.off !== undefined ? +J.off.toFixed(1) : null, roll: trailer.roll ? trailer.roll.phase : null, cab: car.roll ? car.roll.phase : null,
       litres: trailer.litres !== undefined ? Math.round(trailer.litres) : null,

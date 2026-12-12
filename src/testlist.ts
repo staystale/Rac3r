@@ -353,7 +353,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'as its own piece on the deck: strapped ones hold still, a loosened one slides with the '
       + 'trailer (back when you pull away or climb, forward when you brake), then over the rear.',
     wrong: 'Several cars leaving in the same instant, a car or piece appearing beside the trailer, '
-      + 'cars that vanish while the trailer tips or lies on its side, cars that land on the side '
+      + 'cars that vanish while the trailer tips or lies on its side, a car jumping upright or '
+      + 'changing direction the instant it leaves a rolling trailer, cars that land on the side '
       + 'away from where the trailer lies, a flatbed on its side drawn as a plain box (needs '
       + '?cargoroll=1), a piece sliding through another, pieces passing the headboard over the '
       + 'cab, a trailer '
