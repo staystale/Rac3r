@@ -11,6 +11,7 @@ import { BATCH8_BITS, BATCH8_DOORS } from './carbits9.ts';
 import { BATCH10_BITS, BATCH10_DOORS } from './carbits10.ts';
 import { BATCH11_BITS, BATCH11_DOORS } from './carbits11.ts';
 import { NEXTGEN_BITS, NEXTGEN_DOORS } from './carbits12.ts';
+import { BATCH12_BITS, BATCH12_DOORS, BATCH12_BOLTED } from './carbits13.ts';
 
 /** What a car has to lose. */
 export interface CarBits {
@@ -327,6 +328,7 @@ export const CAR_DOORS: Record<string, CarDoors> = {
   'smurt-roadstar': { doors: [[0.4, 0.66]], mirrors: edgePaint(0.56) },
   ...BATCH7_DOORS,
   ...BATCH9_DOORS, ...BATCH8_DOORS, ...BATCH10_DOORS, ...BATCH11_DOORS, ...NEXTGEN_DOORS,
+  ...BATCH12_DOORS,
 };
 
 // the cars whose REAR WINGS are bolted on and come off - the race cars' composite
@@ -344,7 +346,7 @@ const BOLTED_REAR_WINGS = new Set(['scanyah-trailer', 'porch-gt3r', 'bmv-m4gt3',
   'ordi-s1rx', 'citrone-ds3rx', 'volvoh-c30rx', 'olsbugs-rxlite', 'citrone-c2s16', 'larder-kalina',
   'fyat-puntos16',
   // car batch 6's: the Atom's frame has no panels
-  'aerial-atomm']);
+  'aerial-atomm', ...BATCH12_BOLTED]);
 
 /**
  * whether a car's rear wing is a welded quarter panel (not thrown: it crushes).
@@ -777,6 +779,7 @@ export const CAR_BITS: Record<string, CarBits> = {
     engine: 'mid', cyl: 3, layout: 'inline', mount: 'trans', radiator: 'sides' },
   ...BATCH7_BITS,
   ...BATCH9_BITS, ...BATCH8_BITS, ...BATCH10_BITS, ...BATCH11_BITS, ...NEXTGEN_BITS,
+  ...BATCH12_BITS,
 };
 
 /**

@@ -183,4 +183,16 @@ export const FIX = {
   f355: atLoad('f355'),
   challenga: atLoad('challenga'),
   eks5: atLoad('eks5'),
+  // CAR BATCH 12 (the thin classes; newcars17.ts, render/newcarlooks16.ts), each its own switch
+  xjr9: atLoad('xjr9'),
+  c9: atLoad('c9'),
+  r18tdi: atLoad('r18tdi'),
+  p908: atLoad('p908'),
+  silverardo: atLoad('silverardo'),
+  bigfut: atLoad('bigfut'),
+  fent942: atLoad('fent942'),
+  mf8s: atLoad('mf8s'),
+  nova500: atLoad('nova500'),
+  renolt4: atLoad('renolt4'),
+  citarro: atLoad('citarro'),
 };

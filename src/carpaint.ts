@@ -164,6 +164,17 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'f1t-willums': { third: '#e0a000' },
   'f1t-honder': { third: '#f0f0f0' },
   'f1t-indya': { third: '#f0f0f0' },
+  'jagwar-xjr9': { third: '#f0f0ea' },
+  'sowber-c9': { third: '#00a0c8' },
+  'ordi-r18': { third: '#c8102e' },
+  'pugoat-908': { third: '#16181d' },
+  'chevvy-silverardo': { third: '#f2c200' },
+  'bigfut-monsta': { third: '#d62a1f' },
+  'fent-942': { third: '#c9ccd2' },
+  'massie-8s265': { third: '#2b2f33' },
+  'fyat-500f': { third: '#16181d' },
+  'renolt-four': { third: '#16181d' },
+  'mershady-citarro': { third: '#f2a900' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -366,5 +377,16 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'f1t-willums': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
   'f1t-honder': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
   'f1t-indya': { wF: 0.27, wR: 0.37, dia: 0.66, rim: 0.33 },   // EST 2008: 13-inch, 660 mm
+  'jagwar-xjr9': { wF: 0.29, wR: 0.355, dia: 0.71, rim: 0.457 },   // EST sizes
+  'sowber-c9': { wF: 0.29, wR: 0.355, dia: 0.71, rim: 0.457 },   // EST sizes
+  'ordi-r18': { wF: 0.3, wR: 0.31, dia: 0.71, rim: 0.457 },   // EST sizes
+  'pugoat-908': { wF: 0.3, wR: 0.31, dia: 0.71, rim: 0.457 },   // EST sizes
+  'chevvy-silverardo': { wF: 0.34, wR: 0.34, dia: 1, rim: 0.432 },   // EST sizes
+  'bigfut-monsta': { wF: 1.09, wR: 1.09, dia: 1.676, rim: 0.635 },   // EST sizes
+  'fent-942': { wF: 0.65, wR: 0.65, dia: 1.8102, rim: 0.965 },   // EST sizes
+  'massie-8s265': { wF: 0.6, wR: 0.6, dia: 1.7452, rim: 0.965 },   // EST sizes
+  'fyat-500f': { wF: 0.125, wR: 0.125, dia: 0.5048, rim: 0.305 },   // EST sizes
+  'renolt-four': { wF: 0.135, wR: 0.135, dia: 0.5462, rim: 0.33 },   // EST sizes
+  'mershady-citarro': { wF: 0.275, wR: 0.275, dia: 0.9565, rim: 0.572 },   // EST sizes
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };

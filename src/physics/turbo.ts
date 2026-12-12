@@ -94,6 +94,12 @@ export const TURBO: Record<string, TurboSpec> = {
   'ordi-arrs4avant': { spoolS: 0.5, naShare: 0.55 },
   'lotuss-eleven': { spoolS: 0.15, naShare: 0.7 },
   'bmv-eks5d': DIESEL_MODERN,
+  'sowber-c9': { spoolS: 0.7, naShare: 0.5 },
+  'ordi-r18': { spoolS: 0.5, naShare: 0.45 },
+  'pugoat-908': { spoolS: 0.5, naShare: 0.45 },
+  'fent-942': { spoolS: 1.0, naShare: 0.5 },
+  'massie-8s265': { spoolS: 1.0, naShare: 0.5 },
+  'mershady-citarro': { spoolS: 1.0, naShare: 0.5 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 

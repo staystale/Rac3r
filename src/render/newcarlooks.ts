@@ -404,7 +404,7 @@ export function inside(share: number, from: number, until: number, ramp: number)
  * @param share along the car, 0..1
  * @returns the half width, 0..1
  */
-function trophyPlan(share: number): number {
+export function trophyPlan(share: number): number {
   const fender = Math.max(inside(share, 0.06, 0.38, 0.04), inside(share, 0.62, 0.94, 0.04));
   const nose = share > 0.95 ? Math.sqrt(1 - 0.5 * ((share - 0.95) / 0.05) ** 2) : 1;
   return (0.8 + 0.2 * fender) * nose;
@@ -415,7 +415,7 @@ function trophyPlan(share: number): number {
  * fans at the back, the cage's tubes down both sides.
  * @param spr the painting context
  */
-function trophyBed(spr: SpriteCtx): void {
+export function trophyBed(spr: SpriteCtx): void {
   const { mid, block, along } = spr;
   const half = Math.round(mid * 0.7), from = along(0.03), until = along(0.36);
   block(from, mid - half, until - from, half * 2 + 1, '#1c1e24');
