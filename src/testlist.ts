@@ -487,12 +487,14 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Lighter knocks wear a trailer\'s straps: a transporter loses a car after a few bumps',
     where: 'Test link + &cargomore=1&cargoloose=1&strapwear=1: the Scanyah with the CAR '
       + 'TRANSPORTER, then a pallet flatbed and a curtainsider',
-    try: 'Back or side the rig into a wall, or let a car tap the trailer, at 10 to 20 km/h a few '
-      + 'times: no piece comes off from one light knock, but after several the straps wear and '
-      + 'a car (or pallet) slides off the back. A hard hit loosens pieces from a lower speed '
-      + 'than before. Ordinary driving, kerbs and light taps still never break a strap.',
-    wrong: 'A piece that falls off on one light tap or in plain driving, a load that never comes '
-      + 'off however often you knock it, the game behaving differently with the switch off.',
+    try: 'On the motorway (&hwlorries=1 for lorries too) let traffic cars run into the back or '
+      + 'the side of the loaded trailer, or back it into a wall, at 15 to 30 km/h: one light '
+      + 'knock frees nothing, but after a few (about 5 at 15 km/h, 2 at 20, 1 at 30) the straps '
+      + 'give and a car slides off. How hard the car hit decides it (a van or a bus more than a '
+      + 'hatch), not how little the heavy rig slowed. Ordinary driving, kerbs and taps under 6 '
+      + 'km/h still never wear a strap.',
+    wrong: 'A car that stays on after many knocks from traffic, a piece that falls off on one '
+      + 'light tap or in plain driving, the game behaving differently with the switch off.',
   },
 
 ];
