@@ -1,4 +1,4 @@
-// thumbcheck.mjs - EVERY LEVEL HAS A SHIPPED THUMBNAIL (src/menu/thumbfiles.ts): each level in the
+// thumbcheck.mjs - EVERY LEVEL (every switch on) HAS A SHIPPED THUMBNAIL (src/menu/thumbfiles.ts): each level in the
 // menu listed in assets/thumbs/index.json with its PNG and its WebP there (the menu reads the
 // WebP; a level without one is painted by the
 // menu when its list opens - the freeze the shipped ones are for). Fails naming them: run
@@ -6,8 +6,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LEVELS } from '../src/world/levels/index.ts';
-import { addStageLevels } from '../src/stagegen.ts';
+
+// EVERY switch under test on (src/core/fixes.ts atLoad names, as NAME=1): a level behind its switch
+// is in the menu's lists on a test link, and a missing thumbnail there froze and crashed the phone's
+// menu (12-12: 13 such levels, each light-built to paint it)
+const FIXES = fs.readFileSync(new URL('../src/core/fixes.ts', import.meta.url), 'utf8');
+for (const [, name] of FIXES.matchAll(/^\s+([a-z0-9]+): atLoad\('/gm)) {
+  process.env[name.toUpperCase()] = '1';
+}
+const { LEVELS } = await import('../src/world/levels/index.ts');
+const { addStageLevels } = await import('../src/stagegen.ts');
 
 // the rally stages too, as the game adds them (main.ts): they are in the menu's lists
 addStageLevels();
