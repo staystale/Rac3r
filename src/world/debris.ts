@@ -48,15 +48,19 @@ const LORRY_EXTRA_FROM = 0.25;
 // ?cargoloose: a trailer's load thrown off needs room (a rolled log trailer: 12 logs)
 const LOAD_PART_CAP = 48;   // the least damage on a corner that throws extra pieces
 
+// the trailer bodies with no curtain and no rear doors: they shed only a mudguard (wing) and the
+// under-run bar (bumper); a box keeps its side panels and doors, the curtainsider (no cargo id) all
+const BARE_BODIES = /^(tanker|flatbed|haulage|military|transporter)/;
+
 /**
- * A tanker trailer has no curtain sections and no rear doors to shed: its shell is one piece and
- * what it carries is liquid (world/tankspill.ts), so those parts never come off it.
+ * A tanker, flatbed, timber, military or transporter trailer has no curtain sections and no rear
+ * doors to shed (a tanker's shell is one piece, a deck is open), so those parts never come off it.
  * @param car the car
  * @param kind the part
  * @returns true when this part cannot come off this body
  */
 const isMissingPart = (car: DebrisCar, kind: string): boolean =>
-  (kind === 'panel' || kind === 'boot') && !!car.spec?.cargo?.startsWith('tanker');
+  (kind === 'panel' || kind === 'boot') && BARE_BODIES.test(car.spec?.cargo ?? '');
 
 /**
  * How many times a car's debris chances a lorry's are (1 for every other car, or with the switch
