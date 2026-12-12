@@ -1,0 +1,66 @@
+dakar s1 off patch 0.079 mu 0.571 plan 0.571 | 122.5/71.4/0s f1-1  102.6/64/0s f1-1  112.5/63.7/0s f1-1  112/65.2/0s f1-1  76.7/0/4.8s f1-1
+dakar s1 ON  patch 0.069 mu 0.571 plan 0.577 | 112.5/61.3/0s f0.7-0.985  102.6/2.4/1s f0.6-0.978  71.1/0/32.2s f0.81-0.995  39.2/0/63.6s f1-1  10/0/91.8s f1-1
+dakar s2 off patch 0.001 mu 0.573 plan 0.573 | 115.8/35.2/0s f1-1  92.9/0.1/1.8s f1-1  114.6/61.1/0s f1-1  66.3/0/36s f1-1  16.7/0/64.6s f1-1
+dakar s2 ON  patch 0.075 mu 0.571 plan 0.577 | 127.1/74.4/0s f1-1  97.9/62.4/0s f0.78-0.991  116.8/62.6/0s f0.74-0.984  108.3/62.3/0s f0.73-0.989  116.4/81.9/0s f0.73-0.975
+dakar s3 off patch 0.066 mu 0.571 plan 0.571 | 111.1/62.2/0s f1-1  97.8/0/4.8s f1-1  44/0/58.6s f1-1  44.6/0/57.4s f1-1  9.7/0/90.6s f1-1
+dakar 3 1 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+stage 1 0 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+stage 1 1 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+stage 2 0 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+stage 2 1 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+stage 3 0 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+stage 3 1 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+snow 1 0 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+snow 1 1 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+snow 2 0 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+snow s2 ON  patch 0.54 mu 0.654 plan 0.942 | 52.5/0.2/7s f0.6-0.963  57.3/0.6/1.8s f0.61-0.963  52.1/0.6/2s f0.6-0.946  43.3/0.1/12.4s f0.6-0.955  50.3/0.6/5s f0.6-0.98
+snow 3 0 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
+snow 3 1 ERROR Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+    at eval (eval at evaluate (:303:30), <anonymous>:15:13)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:303:30), <anonymous>:12:19)
+    at async <anonymous>:329:30
