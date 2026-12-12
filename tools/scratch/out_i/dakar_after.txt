@@ -1,0 +1,4 @@
+dakar-1 gate rule {"stageState":"running","before":{"passed":0,"missed":0,"total":15},"missed":1,"penAfterThree":60}
+dakar-1 {"finished":true,"stageS":236,"pen":0,"stageTimeS":227.48333333329077,"gates":{"passed":15,"missed":0,"total":15},"sandShare":0.58,"aiProgress":"60s:737/-6/-16 120s:2343/2057/720 180s:4497/3902/3087 240s:6140/5174","frames":14400}
+dakar-2 {"finished":true,"stageS":206,"pen":0,"stageTimeS":196.816666666652,"gates":{"passed":13,"missed":0,"total":13},"sandShare":0.43,"aiProgress":"60s:839/-6/-15 120s:2433/1730/830 180s:4282/3708/3055","frames":12600}
+dakar-3 {"finished":true,"stageS":276,"pen":0,"stageTimeS":267.908333333254,"gates":{"passed":14,"missed":0,"total":14},"sandShare":0.29,"aiProgress":"60s:750/-6/-15 120s:2279/1696/701 180s:4075/3234/2174 240s:5363/3573","frames":16800}

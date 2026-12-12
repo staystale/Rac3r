@@ -1,0 +1,81 @@
+venue sillystone: finish drop at 19,-563 meets no road
+venue sillystone: finish drop at -2,-466 meets no road
+venue sillystone: finish drop at 19,-563 meets no road
+venue sillystone: finish drop at -2,-466 meets no road
+lab  a342f9d91c9fa16a  props=0 zones=12 cones=242 bumps=21 boards=9 paint=9
+bowling-alley  2d39f7a8288fb597  props=0 zones=17 cones=162 bumps=0 boards=18 paint=1
+rough-patch  7d8b4717c3b1377b  props=0 zones=13 cones=0 bumps=14 boards=1 paint=1
+crash-bench  19f6a6904d40cf81  barriers=1 solids=0 props=0 zones=0 cones=300 bumps=0 boards=0 paint=0
+test-track  f48299ae093311eb  props=0 zones=5 cones=125 bumps=1 boards=3 paint=1
+knobhill  b8ce68d7fbb35e0f  barriers=3 solids=130 props=129 zones=0 cones=608 bumps=61 boards=0 paint=1
+knobhill-circuit  165c6abc4915921e  barriers=27 solids=295 props=293 zones=11 cones=1351 bumps=3 boards=0 paint=25
+wobbly  dca21436a1fb8639  barriers=17 solids=176 props=174 zones=0 cones=910 bumps=0 boards=0 paint=2
+stadeprance  eee04d0b2b5e7fed  barriers=21 solids=227 props=224 zones=0 cones=900 bumps=0 boards=0 paint=2
+birdsmess  db3aba2a586912fa  barriers=21 solids=227 props=241 zones=0 cones=1097 bumps=0 boards=0 paint=2
+crossovercross  eec43df0483619a9  barriers=20 solids=151 props=166 zones=0 cones=891 bumps=0 boards=0 paint=2
+xgayms  16548fdc85e2003e  barriers=18 solids=42 props=56 zones=0 cones=585 bumps=10 boards=0 paint=1
+nitrousnook  35170ab1d376639d  barriers=26 solids=151 props=168 zones=0 cones=790 bumps=10 boards=0 paint=1
+holyjeez  805f49544d227306  barriers=14 solids=2072 props=2077 zones=2 cones=545 bumps=21 boards=0 paint=1
+brands-snatch  e729cf635a72e26a  barriers=43 solids=356 props=341 zones=16 cones=1346 bumps=72 boards=0 paint=25
+brands-snatch-indy  65a1014a5a5b437c  barriers=43 solids=356 props=341 zones=16 cones=1333 bumps=72 boards=0 paint=25
+sweaty-lamb  9adc660993a2ad8f  barriers=0 solids=141 props=140 zones=0 cones=1067 bumps=75 boards=0 paint=2
+killder  c231b308511aaa57  barriers=0 solids=592 props=590 zones=0 cones=1104 bumps=29 boards=0 paint=2
+stage-llanfairsheepdip  7f2ad7766b241105  barriers=0 solids=812 props=821 zones=0 cones=1742 bumps=8 boards=0 paint=2
+stage-pen-y-cowpatt  d93c46e471798932  barriers=0 solids=813 props=824 zones=0 cones=1699 bumps=9 boards=0 paint=2
+stage-col-de-fromage  449b70b9b4101aae  barriers=11 solids=514 props=523 zones=0 cones=1287 bumps=4 boards=0 paint=2
+stage-mont-brakefade  0394ed84f4d5102b  barriers=16 solids=507 props=519 zones=0 cones=1529 bumps=4 boards=0 paint=2
+stage-ikeaflatpack  bdc63c92504f5e16  barriers=0 solids=594 props=612 zones=0 cones=2000 bumps=10 boards=0 paint=2
+stage-brrrmeatballen  2dafa770a803a0dc  barriers=0 solids=628 props=641 zones=0 cones=2037 bumps=7 boards=0 paint=2
+stage-sahara-sandpants  c8f103a766ddb4c3  barriers=0 solids=245 props=258 zones=0 cones=2020 bumps=7 boards=0 paint=2
+stage-wadi-dusty-bin  e860ec26c69ca7d7  barriers=0 solids=237 props=244 zones=0 cones=1322 bumps=8 boards=0 paint=2
+spikes-peak  7f524f243ed14ad6  barriers=0 solids=0 props=0 zones=0 cones=953 bumps=0 boards=0 paint=2
+shelsley-squalls  369586dfdb86e173  barriers=0 solids=9500 props=9502 zones=0 cones=33 bumps=0 boards=0 paint=2
+prescot-free  d31c0013267975db  barriers=0 solids=6314 props=6315 zones=0 cones=85 bumps=0 boards=0 paint=2
+slidden-hill  64f0bb89116e54dc  barriers=4 solids=145 props=144 zones=0 cones=1095 bumps=211 boards=0 paint=1
+castle-cum  98901df5f89876fb  barriers=46 solids=294 props=293 zones=5 cones=431 bumps=103 boards=0 paint=25
+snotterton  06351b6a0b31ea56  barriers=31 solids=168 props=163 zones=3 cones=52 bumps=84 boards=0 paint=25
+snotterton-200  cfd74764ae7eed8b  barriers=31 solids=168 props=163 zones=3 cones=26 bumps=84 boards=0 paint=25
+snotterton-100  49664ab72bdba092  barriers=31 solids=168 props=163 zones=3 cones=26 bumps=84 boards=0 paint=4
+dongington  d2c44d59c816dc6b  barriers=46 solids=485 props=469 zones=20 cones=1626 bumps=1 boards=0 paint=25
+dongington-national  4483dc1df632f780  barriers=46 solids=485 props=469 zones=20 cones=1613 bumps=1 boards=0 paint=25
+sillystone  4170c5f6251679d8  barriers=58 solids=645 props=630 zones=36 cones=162 bumps=0 boards=0 paint=28
+sillystone-national  23919212469f13fb  barriers=58 solids=645 props=630 zones=36 cones=75 bumps=0 boards=0 paint=28
+cadwallop  0e8747d43550bb4c  barriers=25 solids=358 props=357 zones=0 cones=39 bumps=3 boards=0 paint=25
+cadwallop-club  94241c5affbee91c  barriers=25 solids=358 props=357 zones=0 cones=65 bumps=3 boards=0 paint=4
+malarkey  827598f34f3cc648  barriers=30 solids=261 props=259 zones=4 cones=859 bumps=2 boards=0 paint=25
+malarkey-oval  8488accf85f48d65  barriers=30 solids=261 props=259 zones=4 cones=849 bumps=2 boards=0 paint=25
+anglesleazy  4500dd58e1b325b7  barriers=57 solids=199 props=198 zones=6 cones=80 bumps=2 boards=0 paint=28
+anglesleazy-coastal  d485fe5b7f6c3039  barriers=57 solids=199 props=198 zones=6 cones=80 bumps=2 boards=0 paint=28
+anglesleazy-national  bea6e7603eabb26d  barriers=57 solids=199 props=198 zones=6 cones=54 bumps=2 boards=0 paint=28
+anglesleazy-club  7f858c12cc0eac74  barriers=57 solids=199 props=198 zones=6 cones=19 bumps=2 boards=0 paint=7
+goodwoody  ea1cab17d439558e  barriers=37 solids=388 props=378 zones=27 cones=973 bumps=1 boards=0 paint=25
+croughed  5927bf86f9d8995b  barriers=44 solids=292 props=291 zones=3 cones=411 bumps=1 boards=0 paint=25
+croughed-club  a46f10af4fbc514b  barriers=44 solids=292 props=291 zones=3 cones=411 bumps=1 boards=0 paint=25
+croughedrx  4e234c5673f955a3  barriers=29 solids=294 props=298 zones=2 cones=396 bumps=45 boards=0 paint=1
+pembreezy  999e0138a94abd7d  barriers=13 solids=452 props=451 zones=7 cones=1244 bumps=25 boards=0 paint=25
+pembreezyrx  8b148ef4b50775ab  barriers=26 solids=454 props=458 zones=7 cones=1909 bumps=47 boards=0 paint=1
+blighty  391ad5aa38df7c22  barriers=3 solids=199 props=198 zones=0 cones=86 bumps=17 boards=0 paint=1
+blightyrx  4490e2dd2e2ad936  barriers=6 solids=205 props=207 zones=0 cones=333 bumps=20 boards=0 paint=1
+spa  4e348a5bb59b8aef  barriers=161 solids=8273 props=8257 zones=35 cones=3329 bumps=14 boards=0 paint=25
+monza  246b50079d564c9a  barriers=132 solids=558 props=548 zones=25 cones=1841 bumps=2 boards=0 paint=25
+nordschlep  308a30cbb7abcc1a  barriers=446 solids=363 props=362 zones=0 cones=0 bumps=70 boards=0 paint=1
+lemans  d36ab765d5138ca4  barriers=304 solids=316 props=315 zones=0 cones=0 bumps=25 boards=0 paint=25
+suzuka  54c8a323a1b78f68  barriers=131 solids=541 props=520 zones=29 cones=2202 bumps=20 boards=0 paint=25
+yasmarina  2dfbc0713877cbde  barriers=118 solids=469 props=441 zones=9 cones=0 bumps=3 boards=0 paint=28
+bathurst  c6a480b769bdb959  barriers=137 solids=468 props=465 zones=15 cones=575 bumps=40 boards=0 paint=25
+moanaco  eada4f3621da8fe7  barriers=56 solids=397 props=448 zones=52 cones=0 bumps=30 boards=0 paint=25
+oultonpork  0ac86e03e909ea31  barriers=66 solids=471 props=464 zones=8 cones=671 bumps=3 boards=0 paint=25
+oultonpork-island  436a7096b73693b5  barriers=66 solids=471 props=464 zones=8 cones=688 bumps=3 boards=0 paint=25
+oultonpork-fosters  71ae50557b7f1e7d  barriers=66 solids=471 props=464 zones=8 cones=658 bumps=3 boards=0 paint=25
+thruston  115cade556087cd4  barriers=31 solids=365 props=353 zones=40 cones=0 bumps=190 boards=0 paint=25
+grass-track  d1ef3cf2279aec00  props=7 zones=5 cones=520 bumps=0 boards=1 paint=1
+stock-car  d09cb7abd7370868  props=13 zones=4 cones=627 bumps=0 boards=1 paint=1
+oldwobbly  2978c833cb231b94  barriers=1 solids=123 props=134 zones=0 cones=9 bumps=0 boards=0 paint=16
+dieatona  6d417d3337031a2d  barriers=13 solids=346 props=337 zones=9 cones=90 bumps=0 boards=0 paint=25
+dieatona-road  e76eaa291f140063  barriers=13 solids=346 props=337 zones=9 cones=181 bumps=0 boards=0 paint=25
+naffcar  8a119e31122c4a01  props=8 zones=2 cones=10 bumps=0 boards=1 paint=2
+sandbox  3a101f58cd0898e5  props=4 zones=12 cones=444 bumps=0 boards=1 paint=1
+gen-forest-medium-mixed-1001  95a968e32242defc  barriers=0 solids=819 props=827 zones=0 cones=1016 bumps=9 boards=0 paint=2
+highway  b730ca5328ec7a00  barriers=10 solids=48 props=47 zones=40 cones=120 bumps=5 boards=0 paint=0
+highway 20 km  83ea788452b2de54  folds=100 shifts=66 barriers=16 solids=151 props=149 zones=1 cones=115 bumps=4 boards=0 paint=0 pts=463
+worldhash: d7803fe9db9caec9d9ac1ea8f327ce1e09b5ae1d202fc870048e56760a9f4f29

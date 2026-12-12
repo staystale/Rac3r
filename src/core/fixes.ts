@@ -65,7 +65,7 @@
 // (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
 // beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09;
 // bowwave passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942,
-// mf8s, nova500, renolt4, citarro) passed 12-12.)
+// mf8s, nova500, renolt4, citarro, looserocks) passed 12-12.)
 import { envValue } from './debug.ts';
 
 /**
@@ -108,11 +108,15 @@ export const FIX = {
   // ?dakar (owner 12-06): the Paris-Dakar stages - open desert, checkpoint gates, a map and a
   // compass (dakar.ts, game/gates.ts, hud/compass.ts, menu/dakarmap.ts)
   dakar: atLoad('dakar'),
+  // ?morestones (owner 12-12: "small stones standard on every level, movable"; only on off-road
+  // ground): small loose stones beside the rally stages' and the Dakar stages' routes and in
+  // patches on the highways' verges (world/morestones.ts, highway/vergestones.ts)
+  morestones: atLoad('morestones'),
+  // ?dakarhills (owner 12-12: "more steep hills and pits ... a bit more extreme, not everywhere"):
+  // seeded steep hills and deep pits on the three Dakar stages (src/dakarhills.ts)
+  dakarhills: atLoad('dakarhills'),
   // ?turini (owner 11-09, TODO 3c item 2): Col de Turini, the Monte-Carlo night stage traced
   // from the map data (world/levels/turini.ts, docs/specs/wrc-turini.md)
-  // ?looserocks (owner 12-07: "all the little rocks should move"): every static rock prop up to
-  // 1.2 m becomes a loose stone (world/looserocks.ts)
-  looserocks: atLoad('looserocks'),
   // ?turiniclear: Turini's mid-stage dressing on the racing line moves to the outside of its bend
   // (world/levels/turiniclear.ts)
   turiniclear: atLoad('turiniclear'),

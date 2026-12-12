@@ -21,6 +21,8 @@ import { STEP_M, Taken, beside } from './dakarlib.ts';
 import type { Build, RoutePt } from './dakarlib.ts';
 import { dakarField } from './dakarfield.ts';
 import { layJunk } from './dakarjunk.ts';
+import { layHillsAndPits } from './dakarhills.ts';
+import { FIX } from './core/fixes.ts';
 import { makeGroundField } from './world/groundfield.ts';
 import { clearOfRoute, layTerrain } from './dakarterrain.ts';
 import type { DakarGate } from './world/dakartypes.ts';
@@ -156,6 +158,8 @@ function layShortcut(build: Build): void {
     if (Math.abs(turn) > Math.abs(bestTurn)) { best = index; bestTurn = turn; }
   }
   const middle = route[best + Math.round(span / 2)].s, inside = Math.sign(bestTurn) || 1;
+  build.shortcut = { x0: route[best].x, y0: route[best].y, x1: route[best + span].x,
+    y1: route[best + span].y };
   const spot = beside(route, middle, inside * (BEND_GAP_M + BEND_FIELD_M / 2));
   if (taken.put(spot.x, spot.y, BEND_FIELD_M * 0.45)) duneField(build, spot, BEND_FIELD_M);
 }
@@ -323,6 +327,7 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
   layScatter(build);
   layCamps(build);
   layTerrain(build);
+  if (FIX.dakarhills) layHillsAndPits(build, seed);
   layJunk(build, gates);
   const road = route.map((point): Point => [point.x, point.y]), count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], STOP_M);

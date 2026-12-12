@@ -53,5 +53,7 @@ export interface Build {
   rand: () => number; route: RoutePt[]; taken: Taken; props: Prop[]; cones: Cone[]; zones: Zone[];
   bumps: Bump[]; landmarks: DakarLandmark[]; lengthM: number; covers: Cover[];
   patches: Patch[]; anchors: FieldAnchor[];
+  /** the dune shortcut's straight line across the sharpest bend (dakar.ts layShortcut) */
+  shortcut?: { x0: number; y0: number; x1: number; y1: number };
 }
 

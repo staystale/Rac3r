@@ -313,7 +313,7 @@ const { solidsFromProps: tapeSolids } = await imp('/src/world/barriers.ts');
     }
   }
 }
-// the little rocks must be loose stones (?looserocks, world/looserocks.ts: the switch's coverage)
+// the little rocks must be loose stones (world/looserocks.ts)
 {
   const { SMALL_ROCK_S } = await imp('/src/world/looserocks.ts');
   for (const rock of level.props || []) {

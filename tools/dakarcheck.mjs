@@ -2,8 +2,8 @@
 // player car down the route with 3 AI racers (deterministic, nothing drawn): the stage's time, the
 // AI's progress, the gates passed and missed (game/gates.ts), the share of the run on sand, page
 // errors.
-//   STAGES=dakar-1,dakar-2 FRAMES=21000 node tools/dakarcheck.mjs
-import { startServer, launchBrowser } from './lib/browser.mjs';
+//   STAGES=dakar-1,dakar-2 FRAMES=21000 node tools/dakarcheck.mjs (RAC3R_QUERY="&morestones=1" adds switches)
+import { startServer, launchBrowser, extraQuery } from './lib/browser.mjs';
 import { openPage, installDriver } from './lib/determinism.mjs';
 
 const STAGES = (process.env.STAGES || 'dakar-1,dakar-2,dakar-3').split(',');
@@ -37,7 +37,7 @@ async function runSkipTest() {
  */
 async function skipTest(stageId) {
   const errors = [];
-  const page = await openPage(browser, srv.url, stageId, errors, '&dakar=1&noaudio=1&skip=world,ground,car');
+  const page = await openPage(browser, srv.url, stageId, errors, '&dakar=1&noaudio=1&skip=world,ground,car' + extraQuery());
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate(([level]) => window.__game.launch(level, 'rally-4x4', { ai: 0 }), [stageId]);
   await page.waitForTimeout(400);
@@ -59,7 +59,7 @@ try {
   for (const id of STAGES) {
     const errors = [];
     if (id === STAGES[0]) bad += await skipTest(id);
-    const page = await openPage(browser, srv.url, id, errors, '&dakar=1&noaudio=1&skip=world,ground,car');
+    const page = await openPage(browser, srv.url, id, errors, '&dakar=1&noaudio=1&skip=world,ground,car' + extraQuery());
     await page.evaluate(() => {
       dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
       window.__rt.step(10);

@@ -281,14 +281,28 @@ export const TEST_LIST: TestEntry[] = [
       + 'painted lines on the earth, a stage far under 3 or over 6 minutes.',
   },
   {
-    id: 'looserocks',
-    added: '2026-12-08',
-    name: 'The little rocks move: every small scenery rock is a loose stone',
-    where: 'Test link + &looserocks=1: any level with rocks (Sardinia, Ouninpohja, Dakar, stages)',
-    try: 'Drive into the small rocks beside the road: they shove away (the bigger ones barely), '
-      + 'like the stones on Spikes Peak; the big boulders (over 1.2 m) stay solid.',
-    wrong: 'A small rock that stops the car dead, a stone that floats, jumps or flies off, a big '
-      + 'boulder that moves, frame drops on a rocky stage.',
+    id: 'morestones',
+    added: '2026-12-12',
+    name: 'Small stones beside every rally and Dakar route and now and then on a highway verge',
+    where: 'Test link + &morestones=1: TRACK SELECT > RALLY (any stage, Dakar with &dakar=1), '
+      + 'or the endless highway',
+    try: 'Drive a rally stage, a Dakar stage and the highway: pebbles and small boulders lie '
+      + 'beside the road (the highway: a patch of 6-13 on one verge every kilometre or so, past '
+      + 'the guard rail); hit them and they shove away. Circuits, ovals and rallycross have none.',
+    wrong: 'A stone on the road or the racing line, a big one right at the road edge, one on a '
+      + 'barrier, tree, gate, well or village, a stone on a circuit, frame drops on a stage.',
+  },
+  {
+    id: 'dakarhills',
+    added: '2026-12-12',
+    name: 'Dakar: more steep hills and deep pits, sprinkled',
+    where: 'Test link + &dakarhills=1&dakar=1: TRACK SELECT > RALLY, any Pairs-Dakkar stage',
+    try: 'Drive off the route across the desert: now and then a hill 2-6 m tall (10-25 m '
+      + 'across) or a pit 1-3 m deep (4-12 m across) shows in the stepped shading; drive over '
+      + 'a hill and into a pit: the car climbs and pitches, and can get out of the pit.',
+    wrong: 'A hill or pit on the route line, a gate, a village or a well, at the start or '
+      + 'finish or across the dune shortcut; a pit you cannot climb out of; a hill that is a '
+      + 'wall; terrain with no shading to read it.',
   },
   {
     id: 'dakarground',

@@ -1,0 +1,37 @@
+round 1 stage-col-de-fromage extra[]
+stage-col-de-fromage (CPU x4, autodrive lap): frame ms median 18.4 | p95 36.5 | worst 87.9 | frames over 33 ms: 275 of 570 | tiles painted 350, 3.9 ms each
+stage-col-de-fromage work ms median 22.1 | p95 37.4 | worst 73.5 | over 8 ms: 570 | over 14 ms: 554 | over 16.7 ms: 474 | over 33 ms: 60 of 570 frames
+round 1 stage-col-de-fromage extra[&morestones=1]
+stage-col-de-fromage (CPU x4, autodrive lap): frame ms median 18.6 | p95 36.6 | worst 72.0 | frames over 33 ms: 278 of 570 | tiles painted 352, 3.7 ms each
+stage-col-de-fromage work ms median 22.1 | p95 35.7 | worst 68.9 | over 8 ms: 570 | over 14 ms: 561 | over 16.7 ms: 476 | over 33 ms: 52 of 570 frames
+round 1 highway extra[]
+highway (CPU x4, autodrive lap): frame ms median 35.8 | p95 54.9 | worst 157.9 | frames over 33 ms: 527 of 570 | tiles painted 291, 4.4 ms each
+highway work ms median 36.0 | p95 53.8 | worst 157.7 | over 8 ms: 570 | over 14 ms: 570 | over 16.7 ms: 570 | over 33 ms: 382 of 570 frames
+round 1 highway extra[&morestones=1]
+highway (CPU x4, autodrive lap): frame ms median 35.5 | p95 53.8 | worst 212.4 | frames over 33 ms: 484 of 570 | tiles painted 230, 4.2 ms each
+highway work ms median 32.0 | p95 49.5 | worst 196.3 | over 8 ms: 570 | over 14 ms: 570 | over 16.7 ms: 570 | over 33 ms: 261 of 570 frames
+round 2 stage-col-de-fromage extra[]
+stage-col-de-fromage (CPU x4, autodrive lap): frame ms median 34.3 | p95 36.2 | worst 88.0 | frames over 33 ms: 286 of 570 | tiles painted 351, 3.9 ms each
+stage-col-de-fromage work ms median 22.6 | p95 36.4 | worst 74.0 | over 8 ms: 570 | over 14 ms: 559 | over 16.7 ms: 489 | over 33 ms: 49 of 570 frames
+round 2 stage-col-de-fromage extra[&morestones=1]
+stage-col-de-fromage (CPU x4, autodrive lap): frame ms median 34.8 | p95 36.5 | worst 89.3 | frames over 33 ms: 320 of 570 | tiles painted 357, 3.7 ms each
+stage-col-de-fromage work ms median 23.3 | p95 37.8 | worst 85.1 | over 8 ms: 570 | over 14 ms: 565 | over 16.7 ms: 514 | over 33 ms: 69 of 570 frames
+round 2 highway extra[]
+highway (CPU x4, autodrive lap): frame ms median 35.3 | p95 54.2 | worst 107.3 | frames over 33 ms: 394 of 570 | tiles painted 115, 7.2 ms each
+highway work ms median 27.6 | p95 51.5 | worst 95.1 | over 8 ms: 570 | over 14 ms: 569 | over 16.7 ms: 556 | over 33 ms: 136 of 570 frames
+round 2 highway extra[&morestones=1]
+highway (CPU x4, autodrive lap): frame ms median 35.2 | p95 53.2 | worst 107.9 | frames over 33 ms: 366 of 570 | tiles painted 128, 5.1 ms each
+highway work ms median 25.5 | p95 42.7 | worst 98.0 | over 8 ms: 570 | over 14 ms: 570 | over 16.7 ms: 569 | over 33 ms: 99 of 570 frames
+round 3 stage-col-de-fromage extra[]
+stage-col-de-fromage (CPU x4, autodrive lap): frame ms median 18.2 | p95 36.3 | worst 70.6 | frames over 33 ms: 254 of 570 | tiles painted 343, 3.9 ms each
+stage-col-de-fromage work ms median 21.2 | p95 34.1 | worst 71.1 | over 8 ms: 570 | over 14 ms: 551 | over 16.7 ms: 465 | over 33 ms: 39 of 570 frames
+round 3 stage-col-de-fromage extra[&morestones=1]
+stage-col-de-fromage (CPU x4, autodrive lap): frame ms median 34.4 | p95 36.7 | worst 72.3 | frames over 33 ms: 286 of 570 | tiles painted 351, 3.7 ms each
+stage-col-de-fromage work ms median 22.5 | p95 36.9 | worst 72.8 | over 8 ms: 570 | over 14 ms: 563 | over 16.7 ms: 492 | over 33 ms: 56 of 570 frames
+round 3 highway extra[]
+highway (CPU x4, autodrive lap): frame ms median 35.2 | p95 52.9 | worst 88.2 | frames over 33 ms: 387 of 570 | tiles painted 115, 5.9 ms each
+highway work ms median 26.2 | p95 39.7 | worst 84.1 | over 8 ms: 570 | over 14 ms: 570 | over 16.7 ms: 570 | over 33 ms: 100 of 570 frames
+round 3 highway extra[&morestones=1]
+highway (CPU x4, autodrive lap): frame ms median 35.2 | p95 53.1 | worst 72.1 | frames over 33 ms: 388 of 570 | tiles painted 116, 4.8 ms each
+highway work ms median 26.0 | p95 41.8 | worst 82.9 | over 8 ms: 570 | over 14 ms: 570 | over 16.7 ms: 568 | over 33 ms: 109 of 570 frames
+DONE
