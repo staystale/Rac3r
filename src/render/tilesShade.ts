@@ -101,7 +101,7 @@ const CLIMB = { bands: 12 };
  * level: the drops' darkness is by depth there - render/dropcliff.ts).
  * @param slopeX the ground's rise over run east
  * @param slopeY the ground's rise over run south
- * @param height the ground's height, m
+ * @param height the ground's height, m (from the nearest road with ?wrcshade)
  * @param climb a climbing level's shade
  * @returns -1..1
  */
@@ -118,16 +118,20 @@ function cellShade(slopeX: number, slopeY: number, height: number, climb: boolea
  * @param cells the cells per tile side
  * @param cell the cell size, m
  * @param climb a climbing level's shade (render/glshade.ts)
+ * @param roadHeights the nearest road's height under each cell (render/roadheight.ts), or none: the
+ *   height from sea level
  * @returns the levels and whether any is not zero
  */
-export function shadeLevels(heights: Float32Array, cells: number, cell: number, climb = false) {
+export function shadeLevels(heights: Float32Array, cells: number, cell: number, climb = false,
+    roadHeights?: Float32Array) {
   const side = cells + 2, bands = climb ? CLIMB.bands : SHADE.bands;
   const levels = new Float32Array(cells * cells);
   let any = false;
   for (let rowNum = 0; rowNum < cells; rowNum++) for (let colNum = 0; colNum < cells; colNum++) {
     const centre = (rowNum + 1) * side + (colNum + 1);
     const shade = cellShade((heights[centre + 1] - heights[centre - 1]) / (2 * cell),
-      (heights[centre + side] - heights[centre - side]) / (2 * cell), heights[centre], climb);
+      (heights[centre + side] - heights[centre - side]) / (2 * cell),
+      roadHeights ? heights[centre] - roadHeights[centre] : heights[centre], climb);
     const quant = Math.round(shade * bands) / bands;
     if (quant !== 0) any = true;
     // + toward white, - toward black

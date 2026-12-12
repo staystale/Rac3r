@@ -333,10 +333,13 @@ function stepBody(trailer: Trailer, brake: number, dt: number): void {
   const lateral = Math.max(-grip, Math.min(grip, -spec.caR * slip));
   const rolling = Math.abs(vLong) > 0.05 ? -Math.sign(vLong) * ROLL_RES * load : 0;
   const braking = Math.abs(vLong) > 0.1 ? -Math.sign(vLong) * brake * BRAKE_SHARE * grip : 0;
+  // (?rigpull: the ground under it pulls it as it pulls a car - world/wear.ts applySlopeForces)
+  const pull = FIX.rigpull ? trailer.slopeLat || 0 : 0,
+    pullYaw = FIX.rigpull ? trailer.slopeYaw || 0 : 0;
   const longitudinal = rolling + braking - spec.dragC * vLong * Math.abs(vLong);
-  trailer.vx += (longitudinal * cosH - lateral * sinH) / mass * dt;
-  trailer.vy += (longitudinal * sinH + lateral * cosH) / mass * dt;
-  trailer.yawRate += (lateral * -spec.lr) / spec.Izz * dt;
+  trailer.vx += (longitudinal * cosH - (lateral + pull) * sinH) / mass * dt;
+  trailer.vy += (longitudinal * sinH + (lateral + pull) * cosH) / mass * dt;
+  trailer.yawRate += (lateral * -spec.lr + pullYaw) / spec.Izz * dt;
   trailer.heading += trailer.yawRate * dt;
   trailer.x += trailer.vx * dt;
   trailer.y += trailer.vy * dt;

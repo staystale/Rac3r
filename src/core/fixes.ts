@@ -162,6 +162,13 @@ export const FIX = {
   cargomore: atLoad('cargomore'),
   cargoloose: atLoad('cargoloose'),
   longcam: atLoad('longcam'),
+  // ?rigpull (owner 12-12, option A): the motorway's crown halved (0.03 to 0.015, every highway
+  // road type) and the trailer's body gets its own slope force, so a rig no longer drifts to the
+  // low side of the road
+  rigpull: atLoad('rigpull'),
+  // ?wrcshade (owner 12-12): the rally stages' ground in the standard stepped shading, its height
+  // read from the nearest road point, not the climb shade (Spikes Peak keeps the climb shade)
+  wrcshade: atLoad('wrcshade'),
   cargoroll: atLoad('cargoroll'),
   truckdebris: atLoad('truckdebris'),
   // ?finishplace (owner 12-12: the finish jingle after a stage): the player's place from the
