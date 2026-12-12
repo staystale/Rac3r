@@ -8,7 +8,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 PASSED: morestones ("small stones seem to pass"), rigpull ("lorries don't seem to pull anymore. Yep, tested"), finishplace ("Finishing all seem to pass"), trafficgone ("probably a pass ... if it passed our tests"), batch 13 cars i20n see3 leeon i30n amggt vantage s720 w190evo2 cinq2 ("There you can go in. As long as they meet our normal requirements"), the levels dakar dakarhint turini turiniclear ouninpohja sardinia safari safariford acropolis sst + ttfeel (listed with them; "Levels, yeah, they all seem to pass"), jingleclear ("finish sounds, that seems to pass"), soundgone ("Crash sound seems to pass"). The finish-sounds consistency work (worker Q) then needs its own switch.
 NOT YET: pebblefix, dakarhills, longcam, hwlorries, cargomore, cargoloose (lorry test in progress). FAILED: strapwear - "couldn't make cars come out of the back of the car transporter, even with ... 10 plus, 15 plus" traffic collisions. Cause (to verify): loadHit reads the heavy trailer's own deltaV, which a 1.3 t car barely moves. OWNER STEER: the strength = what hits the trailer and the damage the trailer takes, not how quick it stops; no extra processing. Worker R (worker/lorryknock) measuring + fixing; also diagnosing straight arms on traffic cars hit by the lorry ("are we sure that applied to all cars?").
-WORKERS K (feltgrip), P (aitrailers), Q (finishsame) were stopped (by the user or the app) at this message; asked whether to resume.
+WORKERS K (feltgrip), P (aitrailers), Q (finishsame) were stopped (by the user or the app) at this message; owner: keep them going. K and Q RESUMED; P queued (3-worker limit: R, K, Q).
 
 ## 0. OWNER REPORTS 12-12 (diagnosing, workers A/B/C; no fix yet)
 
