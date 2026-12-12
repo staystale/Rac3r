@@ -146,6 +146,14 @@ Node measure (_terrainvar): WRC slope spread is NOT below textured levels (sardi
 knobhill 0.049/0.128, llanfair 0.038/0.037) -> look/painter question. Both queued to H after bent
 arms (worker/h-rigpull): measure drift solo vs each trailer, find the cause; terrain: pictures +
 cause + proposal, no build before my reply.
+OWNER 12-12: TERRAIN "still not enough terrain change ... more steep hills and pits, a bit more
+extreme, not everywhere, randomly sprinkled"; "small stones move with impacts on all levels" (=
+?looserocks, built, every level). Plan given (seeded hump/dip/bowl Level.bumps off the road, hills
+2-6 m, pits 1-3 m, behind a switch); ASKED: off-road only? sizes? looserocks standard?
+OWNER 12-12: results screen silent after Sardinia ("win fanfare should play here"; then: "we've
+already agreed them all" - YES, set D 12-07, wired 12-08: audiosfx finish-*, finishJingleOf). BUG:
+flow.myPlace only set by lapped races (crossing order) + highway; stages never. FIXED ?finishplace
+9f50c83a (raceflow endRace from the results row; _finishplace.mjs proof), served on the main link.
 
 ## Where we are (12-09 evening, after the reboot)
 
