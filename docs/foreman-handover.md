@@ -251,6 +251,12 @@ both (pre-existing; contacts 913 -> 1267, judge). ?wrcshade: regular path + heig
 road (render/roadheight.ts) for roadRiseAt levels except spikes-peak: bands +-0.15 -> +-0.36 on all
 WRC + Shelsley (Shelsley 79% top two bands - check pictures). Browser items (shots, frame, fmload,
 simhash) sent back to H after the resume.
+I DONE ?pebblefix (i-pebbles 2b8c0691) MERGED 5aa0888a: stones out of solids (0 left), on-road pebbles
+Spikes 17 -> 3, Turini 35 -> 4 (500 m apart, straights only); worldhash off SAME; simhash not run by I.
+H DONE browser items: Sardinia/Ouninpohja/Safari/Acropolis step like Knobhill (seen by me: sardinia
+off/on), Shelsley banks fine, Turini too dark (night) to judge cliffs; Sardinia frame 66.6 -> 50.0 ms
+median (cheaper, no blur); fmload clean; simhash off SAME. MERGED 2a078f5a (rigpull + wrcshade),
+SERVED both links. Workers now: J (pallets/logs/containers browser checks).
 
 ## Where we are (12-09 evening, after the reboot)
 
