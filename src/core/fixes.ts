@@ -116,6 +116,11 @@ export const FIX = {
   // ground): small loose stones beside the rally stages' and the Dakar stages' routes and in
   // patches on the highways' verges (world/morestones.ts, highway/vergestones.ts)
   morestones: atLoad('morestones'),
+  // ?pebblefix (owner 12-12: "yes mostly, a few is ok"): no loose stone inside a solid prop (moved
+  // to the nearest free spot), and most of Spikes Peak's and Col de Turini's pebbles that lay on
+  // the road moved off it, a few left on the straights (world/morestones.ts,
+  // world/levels/spikesdress.ts)
+  pebblefix: atLoad('pebblefix'),
   // ?dakarhills (owner 12-12: "more steep hills and pits ... a bit more extreme, not everywhere"):
   // seeded steep hills and deep pits on the three Dakar stages (src/dakarhills.ts)
   dakarhills: atLoad('dakarhills'),
