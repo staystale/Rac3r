@@ -55,6 +55,7 @@ export interface LoadBody {
   vx: number; vy: number; heading: number; yawRate: number; x: number; y: number;
   spec: { len: number; wid: number; mass: number; cg?: number; cargo?: string };
   groundVF?: number; groundVR?: number; load?: CargoLoad;
+  _struckNs?: number;   // the impulse of the hardest car-to-car contact this step, N s
 }
 
 // strap wear thresholds, EST (scripts measure normal laps at zero): a landing's closing speed over
@@ -79,6 +80,10 @@ const IMPACT_V0_WEAR = 4.5, MAJOR_V0_WEAR = 12;
 // ?strapwear: a hit from this share of the start up to the start only wears straps (no free roll,
 // no damage), by a loosen share rising from 0 to WEAR_SHARE_MAX across that band
 const WEAR_FROM_SHARE = 0.5, WEAR_SHARE_MAX = 0.3;
+// ?strapwear: a car's impulse on the trailer (contact.ts carContact) counts as the speed change it
+// gives a car of this mass, kg, so what hit the load sets its strength, not how little the heavy
+// trailer's own speed moved
+const STRIKE_REF_KG = 1400;
 // A ROLL BREAKS THE STRAPS (the rig's roll takes the trailer with the cab's and calls no hitRoll on
 // it: the state is what is read): the pieces go over the next ROLL_RELEASE_S, ROLL_SHARE of them (a
 // container ROLL_SHARE_BOX, a twistlocked box that may stay); the held rest go on later impacts.
@@ -303,6 +308,36 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
     return;
   }
   loosen(body, Math.min(1, (deltaV - from) / IMPACT_SPAN), along, rnd, speed);
+}
+
+/**
+ * Takes the step's car-to-car impulse off a trailer (contact.ts noteStruck leaves it).
+ * @param body the trailer
+ * @returns the impulse, N s (0 for none)
+ */
+export function takeStruck(body: LoadBody): number {
+  const impulse = body._struckNs ?? 0;
+  body._struckNs = 0;
+  return impulse;
+}
+
+/**
+ * A hit on the trailer (damage.ts hit): the load feels the harder of the trailer's own speed
+ * change and the impulse another car gave it, as the speed change of a STRIKE_REF_KG car.
+ * @param body the trailer
+ * @param dvx the trailer's velocity change this step, x, m/s
+ * @param dvy the same, y, m/s
+ * @param impulse the car-to-car impulse this step, N s
+ * @param rnd the random source
+ * @param speed the trailer's velocity before the hit
+ */
+export function loadStruck(body: LoadBody, dvx: number, dvy: number, impulse: number,
+  rnd: () => number, speed: { vx: number; vy: number }): void {
+  if (!body.load) return;
+  const deltaV = Math.hypot(dvx, dvy);
+  const cosH = Math.cos(body.heading), sinH = Math.sin(body.heading);
+  const fore = deltaV > 1e-6 ? -(dvx * cosH + dvy * sinH) / deltaV : 0;
+  loadHit(body, Math.max(deltaV, impulse / STRIKE_REF_KG), fore, rnd, speed);
 }
 
 /**

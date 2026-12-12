@@ -16,7 +16,7 @@ import {
 import { levelStingers, tyresOnStinger } from './world/stingers.ts';
 import { LEVEL } from './world/state.ts';
 import { crashSpill, rollSpill } from './world/tankspill.ts';
-import { loadHit, loadRoll } from './physics/cargoloose.ts';
+import { loadRoll, loadStruck, takeStruck } from './physics/cargoloose.ts';
 import { sumpAt } from './physics/leakplaces.ts';
 import { crashDebris, wheelBits, rollParts, crushedEngine, dragPull } from './world/debris.ts';
 import { mendHanging, stepHanging, type HangCar } from './world/hanging.ts';
@@ -354,7 +354,13 @@ export function hit(
   // spot it struck
   const post = takePost(car), wheelHit = takeWheelHit(car);
   const dvx = car.vx - vx0, dvy = car.vy - vy0, deltaV = Math.hypot(dvx, dvy);
-  if (!(deltaV >= SCRAPE_DV)) return 0;
+  // (?strapwear: a car's impulse on a trailer, which its own small speed change hides)
+  const struck = takeStruck(car as never);
+  const struckLoad = () => loadStruck(car as never, dvx, dvy, struck, rnd, { vx: vx0, vy: vy0 });
+  if (!(deltaV >= SCRAPE_DV)) {
+    struckLoad();
+    return 0;
+  }
   if (!car.dmg) damageInit(car);
   const hurt = car as DamagedCar;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
@@ -366,7 +372,10 @@ export function hit(
   let top = 0;
   for (let corner = 1; corner < 4; corner++) if (weights[corner] > weights[top]) top = corner;
   noteContactSounds(car, size, hitKind, !!wheelHit);
-  if (size < DMG_FLOOR) return scrape(hurt, dt, weights, endW, top);
+  if (size < DMG_FLOOR) {
+    struckLoad();
+    return scrape(hurt, dt, weights, endW, top);
+  }
   const amt = DMG_K * (size - DMG_FLOOR) ** DMG_EXP * give * bodyK(car, 'damageTaken');
   // a hard hit from the SIDE may trip the car over (roll.ts tripCheck): it is pushed, and rolls,
   // away from the impact - or over toward it when it slid into it
@@ -379,7 +388,7 @@ export function hit(
   // (?crashspill: more if the hit was at the engine's end of the car)
   crashSpill(car as never, amt, rnd, engineShare(car, weights), { fore, lateral });
   // (a trailer's load may come off: physics/cargoloose.ts)
-  loadHit(car as never, deltaV, fore, rnd, { vx: vx0, vy: vy0 });
+  struckLoad();
   car.dmgBill = (car.dmgBill || 0) + amt * REPAIR_PER;
   car.dmgHits = (car.dmgHits || 0) + 1;
   car.dmgFlash = 1;

@@ -1,6 +1,7 @@
 import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
+import { FIX } from './core/fixes.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
 // uses for props). On overlap: the two are pushed apart along the axis of least overlap, split
@@ -62,6 +63,21 @@ const isSound = (car: ContactCar) =>
 const boxK = (car: ContactCar) => (car.spec.fullBox ? 0.5 : 0.48);
 
 /**
+ * ?strapwear: a loaded trailer in a contact notes the impulse the other gave it, for its load
+ * (damage.ts hit).
+ * @param first one body
+ * @param second the other
+ * @param impulse the contact's impulse, N s
+ */
+function noteStruck(first: ContactCar, second: ContactCar, impulse: number): void {
+  if (!FIX.strapwear) return;
+  const one = first as ContactCar & { load?: object; _struckNs?: number },
+    other = second as ContactCar & { load?: object; _struckNs?: number };
+  if (one.load) one._struckNs = Math.max(one._struckNs ?? 0, impulse);
+  if (other.load) other._struckNs = Math.max(other._struckNs ?? 0, impulse);
+}
+
+/**
  * One pair of cars: pushed apart and given the jolt of a hit if they overlap.
  * @param firstCar one car
  * @param secondCar the other
@@ -121,6 +137,7 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
   secondCar.vy += joltY / massB;
   firstCar.yawRate -= (rax * joltY - ray * joltX) / inertiaA;
   secondCar.yawRate += (rbx * joltY - rby * joltX) / inertiaB;
+  noteStruck(firstCar, secondCar, jolt);
   // scrub: a little of the sideways relative speed, split by mass
   const tangentX = -ny, tangentY = nx,
     tangentSpeed = rvx * tangentX + rvy * tangentY,
