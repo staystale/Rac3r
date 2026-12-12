@@ -47,6 +47,9 @@ undefined (reading 'x')" (game/sim.ts updateAudio catch; menu demo -> session na
 Same src as 57e5c797 where menucheck passed -> intermittent. Candidates read .x of a maybe-missing
 object: crashsounds (note.part / slide.part / smash.at / note.at), sirens, aiengines, crowdscene,
 moresounds. The catch logs no stack. Re-ran the failed job once (12-12). main NOT moved yet.
+DONE 12-12: the re-run PASSED (menucheck flaky: the audio throw is intermittent, still a real bug;
+asked the owner to log its stack). Every check-run on c50917dd green -> MAIN MOVED to c50917dd
+(fast-forward from e9dcbb7b); served clone on origin/main c50917dd (src same as 57e5c797).
 
 ## Where we are (12-09 evening, after the reboot)
 
