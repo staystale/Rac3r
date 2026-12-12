@@ -1159,7 +1159,7 @@ fade (render/fxroom.ts `PUFF_FADE_STEPS`) in 8 steps in place of 4.
   tile of its path from the hand-over to the landing (64 views, each at its zoom's step, a ring
   round the landing) at the real screen, and paints then uploads them behind the bar; they are
   kept until the fly-in lands (`keepPlan`). The GPU sink says whether a picture is on it
-  (`glground.ts has`). `?stepfade` (a switch, off by default): a swap CROSS-FADES (a
+  (`glground.ts has`). A swap CROSS-FADES (a
   one-pixel box filter at level 0 in place of the mip levels was measured: the swap's changed
   pixels stayed 38-47 %, so the textures themselves differ between steps and it was dropped):
   `tilesDensity.ts` keeps the step swapped away from
