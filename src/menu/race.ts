@@ -244,6 +244,7 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
       : '-' + Math.round(racer.gapM!) + ' m', cls);
     addElement(grid, 'div', racer.bill ? '£' + racer.bill.toLocaleString('en-GB') : '-', cls);
   }
+  startJingleIfAsked(grid, act);
   addElement(panel, 'div', highwayVerdict(flow, racers), 'sub');
   addRepairsLine(panel, racers);
   addResultsButtons(menu, panel, act);

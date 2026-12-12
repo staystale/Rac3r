@@ -28,13 +28,14 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-12',
     name: 'The finish jingle heard on the results: the cheer stops, the race goes quiet',
     where: 'Test link + &jingleclear=1: finish an oval race (any place), look at the results; '
-      + 'then finish a rally or Dakar stage',
-    try: 'The chequered flag sound is louder as you cross the line, with the crowd cheer (on a '
-      + 'stage the crowd is 8 dB louder than before). The cheer keeps playing over the podium; '
-      + 'when the results TABLE opens it fades out and only the jingle of your place plays, a '
-      + 'little louder, with the race quiet behind it. Your row on the table flashes on the '
-      + 'notes of the jingle, then stays as it is. Press RESTART: the race is at full sound '
-      + 'again.',
+      + 'then a rallycross race, a rally or Dakar stage, a hill climb and a highway race '
+      + '(with rivals, and alone with a finish)',
+    try: 'The chequered flag sound is louder as you cross the line, with the crowd cheer (the '
+      + 'cheer is equally loud on every track and stage). The cheer keeps playing over the '
+      + 'podium; when the results TABLE opens it fades out and only the jingle of your place '
+      + 'plays, a little louder, with the race quiet behind it. Your row on the table flashes '
+      + 'on the notes of the jingle (on the highway too), then stays as it is. Press RESTART: '
+      + 'the race is at full sound again.',
     wrong: 'No cheer heard at the line (oval or stage), the cheer still playing over the '
       + 'jingle, the jingle hard to hear, the flag too quiet or harsh, the race loud behind the '
       + 'results, the flash out of time with the jingle or never stopping, the race silent or '
