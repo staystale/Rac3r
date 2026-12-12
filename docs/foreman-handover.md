@@ -191,6 +191,15 @@ carclass whileOn restored for batch 13); verify/classcheck/thumbcheck OK; load c
 J resumed on worker/j-cargo2 (cargo2 worktree): roll-time release, no curtain panels on non-curtain
 trailers, no re-line-up of a rolling trailer, pallet stacks. FALL_REAR_MPS: owner "Yes" remove it (sent to J).
 Workers now: H, I, J.
+Batch 13 names APPROVED 12-12; FALL_REAR_MPS removal YES (to J). Batch 13 merge load-checked clean,
+served + pushed df6e581e (one CI run).
+I DONE (i-stones 7b398617) MERGED d3dd7d3e (clean auto-merge, no resurrected switch, verify/thumb/class
+OK), SERVED both links: looserocks PASSED (standard); ?morestones 150/km on stage-*, gen-*,
+sweaty-lamb, killder, Dakar topped up (240 -> ~880), highway verge patches 12/km; 0 on circuits/ovals/
+RX; ?dakarhills 8-10 hills + 14-16 pits per stage (slope-clamped), clear of gates 28 m; frame +0.6 ms on
+a stage. Found (not touched): pebbles ON the road at Spikes Peak (17) and Turini (35), stones inside
+solids on Turini/Ouninpohja/Sardinia/Safari/Acropolis (old placements) -> asked the owner.
+Workers now: H, J (I free).
 
 ## Where we are (12-09 evening, after the reboot)
 
