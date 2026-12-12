@@ -239,6 +239,11 @@ keeps its climb shade. (5) pebbles: "yes mostly, a few is ok".
 WORKERS: J (pallets, then logs + containers), H (worker/h-rigcrown: ?rigpull crown 0.015 + trailer
 slope force; ?wrcshade), I (worker/i-pebbles: ?pebblefix - stones out of solids, ~1 in 5 on-road
 pebbles kept).
+J (worker/j-pallets, NOT pushed): 27b5aa0e pallet stacks (STACK_BURSTS table: tyrestack unchanged,
+palletstack -> 2 pallets; 26 stacks, 14000 kg; full spill 35-46 objects, cap 48 kept; frame no cost at
+vsync) + 321f89fc job 5 (rolled flatbed draws the bare deck + pieces aboard; container 40 ft 12.19 x
+2.44 m, 18 t) - job 5 browser-UNTESTED; logs: side exits all at once on a rolled deck -> told J to
+stagger like the cars and let logs/pipes roll. J waits for "resume" (Configurator pause).
 
 ## Where we are (12-09 evening, after the reboot)
 
