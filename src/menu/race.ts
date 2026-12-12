@@ -13,7 +13,7 @@ import { trackCanvas } from '../core/memorybudget.ts';
 import { LEVEL } from '../world/state.ts';
 import { showDakarMap } from './dakarmap.ts';
 import { FIX } from '../core/fixes.ts';
-import { pulsePlayerRow, stopResultsPulse } from './resultspulse.ts';
+import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 
 /**
  * IN-SESSION PAUSE (spec §4 step 3): the track and car stay loaded until you leave. Car swap
@@ -281,13 +281,14 @@ function addResultsNotes(panel: HTMLElement, flow: ResultsFlow, racers: ResultRo
 }
 
 /**
- * With ?jingleclear, starts the pulse of the player's row on the jingle's notes.
+ * With ?jingleclear, the table opening starts the place jingle (the session's callback) and the
+ * player's row pulses on its notes from the same moment.
  * @param grid the results grid
- * @param act the results actions (the jingle that played)
+ * @param act the results actions (tableShown: starts the jingle, once)
  */
-function pulseIfAsked(grid: HTMLElement, act: ResultsActions) {
-  if (!FIX.jingleclear || !act.jingle) return;
-  pulsePlayerRow(Array.from(grid.querySelectorAll<HTMLElement>('.me')), act.jingle);
+function startJingleIfAsked(grid: HTMLElement, act: ResultsActions) {
+  const played = FIX.jingleclear && act.tableShown ? act.tableShown() : null;
+  if (played) pulseElements(Array.from(grid.querySelectorAll<HTMLElement>('.me')), played);
 }
 
 /**
@@ -316,7 +317,7 @@ function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
     addElement(grid, 'div', racer.penalty ? '+' + racer.penalty + ' s' : '', 'pen');
     addElement(grid, 'div', racer.bill ? '£' + racer.bill.toLocaleString('en-GB') : '-', cls);
   }
-  pulseIfAsked(grid, act);
+  startJingleIfAsked(grid, act);
   addResultsNotes(panel, flow, racers);
   // DAMAGE (requirement: counted cost-wise against you at the end of a race in Story mode — shown
   // in Test but never charged)

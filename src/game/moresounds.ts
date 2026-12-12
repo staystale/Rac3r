@@ -15,6 +15,7 @@ import { carClassOf } from '../carclass.ts';
 import { hazardsOn, indicatorBlinkOn } from '../render/cars.ts';
 import { takeWorldHits } from '../crashqueue.ts';
 import { sfx, sfxRandom } from '../audiosfx.ts';
+import { FIX } from '../core/fixes.ts';
 import { startLightning } from '../world/daylight.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
@@ -94,6 +95,9 @@ function stepCountdown(): void {
   wasGreen = isGreen;
 }
 
+// ?jingleclear: dB added to the flag's table gain; the file is peaky (peak -6 dBFS, RMS -37 dB), so
+// it reads quiet, and the master limiter catches the peaks
+const FLAG_BOOST_DB = 6;
 let flagsSeen = 0, flagFlow: object | null = null;
 /**
  * The finish: the chequered flag's whooshes and the crowd's cheer, once for each new flag the HUD
@@ -112,7 +116,7 @@ function stepFinish(): void {
   }
   if (flow.flags.length <= flagsSeen) return;
   flagsSeen = flow.flags.length;
-  sfx('flag');
+  sfx('flag', FIX.jingleclear ? { gainDb: FLAG_BOOST_DB } : undefined);
   // (the cheer's files in the table: cheer-1, cheer-2, cheer-4, cheer-5)
   const variant = LEVEL.stage ? 3 : levelHasStands() ? 2 : (sfxRandom() < 0.5 ? 0 : 1);
   sfx('cheer', { variant });

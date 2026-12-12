@@ -1,0 +1,50 @@
+=== QUERY=
+--- 844x390 QUERY="" results shown at +1.778s; errors: none
+BEFORE RESTART (from flag):
+  {"k":"start","id":0,"len":1.6,"at":0.009,"when":11.626666666666667,"gainDb":5}
+  {"k":"start","id":1,"len":1.6,"at":0.009,"when":11.853391117627423,"gainDb":5}
+  {"k":"start","id":2,"len":9,"at":0.009,"when":11.626666666666667,"gainDb":-2.3}
+  {"k":"start","id":4,"len":0.9,"at":1.742,"when":13.365333333333334,"gainDb":-4}
+AFTER RESTART:
+  {"k":"start","id":3,"len":0.45,"at":7.518,"when":19.136,"gainDb":null}
+  {"k":"start","id":6,"len":0.45,"at":7.558,"when":19.17866666666667,"gainDb":null}
+  {"k":"start","id":8,"len":0.45,"at":7.558,"when":19.17866666666667,"gainDb":null}
+  {"k":"start","id":18,"len":0.45,"at":8.786,"when":20.405333333333335,"gainDb":null} 
+  mode session flowShown false
+=== QUERY=jingleclear=1
+--- 844x390 QUERY="jingleclear=1" results shown at +1.804s; errors: none
+BEFORE RESTART (from flag):
+  {"k":"start","id":0,"len":1.6,"at":0.014,"when":12.224,"gainDb":5}
+  {"k":"start","id":1,"len":1.6,"at":0.016,"when":12.450724450960756,"gainDb":5}
+  {"k":"start","id":2,"len":9,"at":0.018,"when":12.224,"gainDb":-2.3}
+  {"k":"ramp-to-0","args":[0,16.923],"at":4.31}
+  {"k":"stop","id":2,"len":9,"at":4.311,"when":16.943,"ctx":16.523}
+  {"k":"RACE-BUS","args":[0.32,16.523,0.15],"at":4.312}
+  {"k":"start","id":23,"len":0.85,"at":4.314,"when":16.522666666666666,"gainDb":-1}
+  {"k":"RACE-BUS","args":[0.32,17.784,0.15],"at":5.574}
+  {"k":"start","id":50,"len":0.45,"at":6.971,"when":19.181333333333335,"gainDb":null}
+AFTER RESTART:
+  {"k":"RACE-BUS","args":[1,19.904,0.15],"at":7.694}
+  {"k":"start","id":1,"len":0.45,"at":7.71,"when":19.925333333333334,"gainDb":null}
+  {"k":"start","id":3,"len":0.45,"at":7.71,"when":19.925333333333334,"gainDb":null}
+  {"k":"start","id":13,"len":0.45,"at":8.742,"when":20.96,"gainDb":null} 
+  mode session flowShown false
+== autopilot=1
+--- 844x390 QUERY="autopilot=1" results shown at +4.596s; errors: none
+  {"k":"ramp-to-0","args":[0,36.718],"at":0.757}
+  {"k":"ramp-to-0","args":[0,37.136],"at":0.757}
+  {"k":"ramp-to-0","args":[0,37.35],"at":0.758}
+  {"k":"ramp-to-0","args":[0,37.452],"at":0.758}
+  {"k":"ramp-to-0","args":[0,37.114],"at":0.758}
+  {"k":"ramp-to-0","args":[0,37.326],"at":1.359}
+  {"k":"ramp-to-0","args":[0,37.874],"at":1.359}
+  {"k":"ramp-to-0","args":[0,38.116],"at":1.359}
+  {"k":"ramp-to-0","args":[0,38.1],"at":1.359}
+  {"k":"ramp-to-0","args":[0,46.033],"at":10.072}
+  {"k":"ramp-to-0","args":[0,46.1],"at":10.072}
+  {"k":"ramp-to-0","args":[0,46.583],"at":10.072}
+  {"k":"ramp-to-0","args":[0,46.372],"at":10.072}
+== autopilot=1&jingleclear=1
+--- 844x390 QUERY="autopilot=1&jingleclear=1" results shown at +7.953s; errors: none
+  {"k":"RACE-BUS","stack":"at setMenuRace (/src/audio.ts:217:24) < at Object.setMenuRace (/src/audio.ts:346:34) < at playClearJingle (/src/game/menuflow.ts:343:16)","args":[0.32,45.163,0.15],"at":10.4
+  {"k":"RACE-BUS","stack":"at setMenuRace (/src/audio.ts:217:24) < at Object.setMenuRace (/src/audio.ts:346:34) < at doRestart (/src/game/session.ts:369:66)","args":[1,48.459,0.15],"at":13.752}

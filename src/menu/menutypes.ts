@@ -19,8 +19,8 @@ export interface PauseActions {
 export interface ResultsActions {
   name: string;   // the level's name
   restart: () => void; tracks: () => void; menu: () => void;
-  /** the place jingle the results played, for the player's row to pulse on (?jingleclear) */
-  jingle?: PlayedJingle | null;
+  /** ?jingleclear: the table opening calls it; it starts the place jingle (once) and returns it */
+  tableShown?: () => PlayedJingle | null;
 }
 
 /** One finisher's row (raceflow.ts endRace; the highway's its own fields). */

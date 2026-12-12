@@ -449,6 +449,20 @@ const CHEER_FADE_S = 0.4;
 const JINGLE_BOOST_DB = 3;
 
 /**
+ * The table-opening callback: the first call plays the jingle, any later one does nothing.
+ * @param jingle the jingle's sfx event
+ * @returns the callback
+ */
+function onceOf(jingle: string): () => PlayedJingle | null {
+  let isPlayed = false;
+  return () => {
+    if (isPlayed) return null;
+    isPlayed = true;
+    return playClearJingle(jingle);
+  };
+}
+
+/**
  * ?jingleclear: the results hear the jingle alone: the cheer fades out, the race behind goes down
  * as behind the menu, and the jingle plays a little louder.
  * @param jingle the jingle's sfx event
@@ -472,10 +486,11 @@ export function stepResults() {
   saveTyreWear();
   if (game.car.tyreWear) game.car.tyreWearStart = [...game.car.tyreWear];
   // (the jingle of the player's place, once, with the results)
+  // (?jingleclear: it plays when the results table opens, with the cheer stopped)
   const jingle = finishJingleOf(flow.myPlace, flow.entries ? flow.entries.length : 0);
-  const played = jingle && FIX.jingleclear ? playClearJingle(jingle) : null;
-  if (jingle && !played) sfx(jingle);
+  if (jingle && !FIX.jingleclear) sfx(jingle);
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),
-      menu: () => enterMenu(), jingle: played });
+      menu: () => enterMenu(),
+      tableShown: jingle && FIX.jingleclear ? onceOf(jingle) : undefined });
 }
