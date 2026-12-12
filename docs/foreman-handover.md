@@ -125,6 +125,13 @@ OWNER 12-12 09:04 screenshot (all-switches link, sandy stage): "the tanker leake
 rolled trailer drawn as a grey curtainsider, ~40 grey crates round it (curtain layout = 8 pallets),
 no pool. Suspects: tanker choice not reaching the race, or cargoloose LAYOUTS[cargo || 'curtain']
 fallback, plus repeated spawning. Sent to J as PRIORITY (before roll-release).
+OWNER details: a remembered earlier trailer choice ("leaving and re-entering the race fixed it"); the
+pieces were "heavy metal boxes" (= BOX trailer freight); the tanker normally leaks. Fallback fix OK'd
+(asked "can we fix that"; I recommended fixing): no 'curtain' default, liquid/unknown = no pieces.
+Sent to J. OWNER 12-12: FLATBED PALLETS "needs to emit more pallets / stacks that split with
+impacts" - plan given: 26 spaces (13 x 2, real 13.6 m flatbed), each a pallet STACK splitting by the
+tyrestack burst rule, single pallet breaks as now, cap 48 to measure. Asked: pallets per stack (rec 2).
+Queued for J after the tanker bug + two transporter jobs.
 
 ## Where we are (12-09 evening, after the reboot)
 
