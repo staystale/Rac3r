@@ -157,6 +157,19 @@ flow.myPlace only set by lapped races (crossing order) + highway; stages never. 
 H bent arms d631e184 REVIEWED: too subtle (arms already snapped at SNAP_SHARE 0.6; the rail bend is 0
 below 0.5 and ~28% max before the 0.65 throw -> ~1 px). Rework sent: share 0.5..1 over 0..WISHBONE_FROM
 (every torn corner visibly bent), sweep 6 px, new strips; then H's jobs 2-3.
+OWNER 12-12: hills/pits = DAKAR ONLY; small stones on all levels ("needed on off-road or rally levels;
+side of highways sometimes"). Measured (LOOSEROCKS=1): loose stones only on spikes-peak + 5 WRC; gen
+stages, RX, hill climbs, highways have NONE. Plans asked: A) looserocks standard + seeded small stones
+on stages/RX/hill climbs/grass track + highway verge patches; B) Dakar seeded hills 2-6 m / pits 1-3 m.
+J DONE (cargodeck 6a52091d) MERGED 345c28ee (TODO conflict by hand; verify OK, thumbcheck OK), served
+on BOTH links (testbuild + clone at 345c28ee). Roll release: dphi = dw = 0 at release (30 cars); BUT
+cars leave late (after the trailer stops: slideAcross thresholds) and roll.ts SETTLE brings 4/6
+upright. The ~40 "boxes" were lorry CURTAIN SECTIONS from ?truckdebris (cap 40), not load: tanker
+now sheds none (fixed); flatbed/haulage/military/transporter still shed curtain panels. Stale pick
+NOT reproduced (garage keys TRAILER by viewed car vs setup reads active car - candidate). Freed
+cars roll (0.015 g): pull away / climb / 6.6 % grade -> leave one at a time; strapped = 0 movement.
+FINDINGS for the owner: FALL_REAR_MPS pushes a rear-exiting car FORWARD; a rolling pin-free trailer
+gets re-lined-up to the cab (hitchTrailer wasReset). Pallet stacks NOT started (payload check).
 
 ## Where we are (12-09 evening, after the reboot)
 
