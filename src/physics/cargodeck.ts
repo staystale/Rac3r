@@ -19,6 +19,9 @@ const DECK_MU: Record<string, number> = { pallet: 0.4, palletstack: 0.4, box: 0.
   car: 0.3, pipe: 0.18, log: 0.2 };
 const DEFAULT_MU = 0.35;
 const CAR_ROLL_MU = ROLLING_RESISTANCE;
+// a log or a pipe lies ALONG the deck, so it rolls ACROSS it: freed on a tilted deck it is held
+// by rolling resistance, not by the sliding friction of its kind (along the deck it still slides)
+const ROUND_KINDS = new Set(['log', 'pipe']);
 // s the trailer's acceleration is smoothed over (a step's joint impulses are not the deck's feel)
 const ACCEL_TAU_S = 0.025;
 // m/s2: the most acceleration the deck reads (a crash's spike is the hit's, not the slide's)
@@ -65,6 +68,9 @@ export interface DeckState {
 /** A fresh deck state. */
 export const newDeckState = (): DeckState => ({ prevVx: 0, prevVy: 0, accel: 0, ready: false,
   uprightS: 0 });
+
+/** Whether a piece is a round load (a log, a pipe) that rolls across a tilted deck. */
+export const isRoundLoad = (piece: LoadPiece): boolean => ROUND_KINDS.has(piece.kind);
 
 /** A piece's lane: its deck (a transporter's) and its row across the trailer. */
 export const laneOf = (piece: LoadPiece): string =>
@@ -282,7 +288,9 @@ function spinOut(piece: LoadPiece, body: DeckBody): number {
  */
 function slideAcross(piece: LoadPiece, lean: number, slope: number, body: DeckBody,
   dt: number): boolean {
-  const grip = (DECK_MU[piece.kind] ?? DEFAULT_MU) * Math.cos(slope) * GRAVITY;
+  const friction = ROUND_KINDS.has(piece.kind) ? ROLLING_RESISTANCE
+    : DECK_MU[piece.kind] ?? DEFAULT_MU;
+  const grip = friction * Math.cos(slope) * GRAVITY;
   const drive = GRAVITY * Math.sin(Math.abs(slope)) + spinOut(piece, body);
   piece.side = lean >= 0 ? 1 : -1;
   const accel = drive - grip;
