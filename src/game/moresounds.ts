@@ -14,7 +14,7 @@ import { worldSeconds } from '../world/worldclock.ts';
 import { carClassOf } from '../carclass.ts';
 import { hazardsOn, indicatorBlinkOn } from '../render/cars.ts';
 import { takeWorldHits } from '../crashqueue.ts';
-import { sfx, sfxRandom } from '../audiosfx.ts';
+import { sfx, sfxRandom, followSfx } from '../audiosfx.ts';
 import { FIX } from '../core/fixes.ts';
 import { startLightning } from '../world/daylight.ts';
 import { levelHasStands } from './crowdscene.ts';
@@ -161,7 +161,8 @@ function stepAmbientAnimals(nowS: number): void {
       NEXT_CALL.set(obj, nowS + 1 + sfxRandom() * (gap[1] - gap[0]));
     } else if (nowS >= next) {
       NEXT_CALL.set(obj, nowS + gap[0] + sfxRandom() * (gap[1] - gap[0]));
-      sfx(kind, { variant: animalSeed(obj), distM, gainDb: AMBIENT_DB });
+      // (?soundgone: it sounds where the animal is, read live)
+      sfx(kind, { variant: animalSeed(obj), distM, gainDb: AMBIENT_DB, place: obj });
       return;
     }
   }
@@ -175,13 +176,15 @@ function playWorldHits(hits: ReturnType<typeof takeWorldHits>): void {
   const you = game.car;
   for (const hit of hits) {
     const distM = Math.hypot(hit.x - you.x, hit.y - you.y);
-    if (hit.what === 'bale') sfx('bale-hit', { distM });
+    // (?soundgone: each sounds at the point of the hit)
+    const place = hit;
+    if (hit.what === 'bale') sfx('bale-hit', { distM, place });
     else if (hit.what === 'sheep-pop') {
-      sfx('sheep-poof', { distM });
-      sfx('animal-hit', { distM });
+      sfx('sheep-poof', { distM, place });
+      sfx('animal-hit', { distM, place });
     } else {
-      sfx('animal-hit', { distM });
-      sfx(hit.what, { variant: hit.seed, distM });
+      sfx('animal-hit', { distM, place });
+      sfx(hit.what, { variant: hit.seed, distM, place });
     }
   }
 }
@@ -229,7 +232,8 @@ function stepTrains(): void {
     if (lastCycle.get(bridge) === train.cycle) continue;
     lastCycle.set(bridge, train.cycle);
     const distM = Math.hypot(bridge.x - you.x, bridge.y - you.y);
-    sfx('train', { variant: train.cycle + (bridge.seed || 0), distM });
+    // (?soundgone: it sounds at its bridge, where its level is measured from)
+    sfx('train', { variant: train.cycle + (bridge.seed || 0), distM, place: bridge });
   }
 }
 
@@ -263,6 +267,7 @@ export function stepMoreSounds(): void {
     return;
   }
   const nowS = performance.now() / 1000;
+  if (FIX.soundgone) followSfx(game.car.x, game.car.y);
   stepHandbrake();
   stepIndicator();
   stepCountdown();

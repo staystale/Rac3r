@@ -119,6 +119,15 @@ function silenceSiren(voice: SirenVoice, now: number) {
 }
 
 /**
+ * Silences every siren voice at once (a RESTART); each lights again when a car calls it.
+ * @param voices the voices
+ * @param now audio clock time, s
+ */
+export function silenceSirens(voices: SirenVoice[], now: number): void {
+  for (const voice of voices) silenceSiren(voice, now);
+}
+
+/**
  * How many siren voices are sounding (tools read it: the hidden number behind the sound).
  * @param voices the voices
  * @returns the count

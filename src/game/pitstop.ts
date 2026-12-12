@@ -22,6 +22,7 @@ import { applyTyre, ROSTER, TYRES, tyreFits } from '../cars.ts';
 import { repair } from '../damage.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { game, shared } from './state.ts';
+import { FIX } from '../core/fixes.ts';
 import { sfx, sfxRandom, startFuelSfx } from '../audiosfx.ts';
 import type { GameCar } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
@@ -91,6 +92,11 @@ export function resetPitStop(): void {
   tyresAt = 0;
   Object.assign(later, { tyre: null, repair: false, fuelLeft: 0, fuelFrom: 0, lift: 0 });
   game.pitWheels = null;
+  if (FIX.soundgone) {
+    // (the stop's sounds still to come go too, the fuel flow among them)
+    SOUNDS.length = 0;
+    endFuelSound();
+  }
   (game.car as GameCar).pitLift = 0;
   (game.car as GameCar & { _pitPen?: number })._pitPen = 0;
   // (no box held)

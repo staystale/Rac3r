@@ -7,7 +7,10 @@
 import { takeCrashes, activeScrapes, takePartNotes, activePartSlides,
   takeLayerNotes } from '../crashqueue.ts';
 import { SCRAPE_HARD_KINDS, CRASH_PARTS } from '../crashtable.ts';
+import { followCrashes } from '../audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from '../audiocrash.ts';
+import { FIX } from '../core/fixes.ts';
+import { stopSfx } from '../audiosfx.ts';
 import type { PartNote, PartSlide } from '../crashqueue.ts';
 import { game, shared } from './state.ts';
 import { rolling } from '../roll.ts';
@@ -24,6 +27,52 @@ const EVENTS: CrashEvent[] = [];
 const SCRAPES: ScrapeEvent[] = [];
 // ms of the previous frame (the voices' idle time)
 let lastMs = 0;
+// ?soundgone: the cars in the race this frame (reused), and how near a car is to a crash for the
+// crash to be its too, m, and s the sounds of an old race fade over at a RESTART
+const LIVE = new Set<object>();
+const PARTNER_M = 6, FLUSH_FADE_S = 0.04;
+
+/**
+ * Fills LIVE with the cars in the race: yours, its trailer, the field, the traffic not parked
+ * (a car taken away is parked or dropped from the lists).
+ */
+function fillLiveCars(): void {
+  LIVE.clear();
+  LIVE.add(game.car);
+  const trailer = (game.car as HeftBody).trailer;
+  if (trailer) LIVE.add(trailer);
+  for (const entry of game.ai) LIVE.add(entry.car);
+  for (const slot of game.traffic.list) if (!slot.parked) LIVE.add(slot.car);
+}
+
+/**
+ * The cars a crash at a point belongs to (?soundgone): the car it struck or that struck, and
+ * the live car next to it (the other of a collision). None known: undefined (never cut).
+ * @param owner the car that was struck or that struck
+ * @param x the crash's x, m
+ * @param y the crash's y, m
+ * @returns the cars, or undefined
+ */
+function carsOf(owner: object | undefined, x: number, y: number): object[] | undefined {
+  if (!FIX.soundgone || !owner || !LIVE.has(owner)) return undefined;
+  const cars: object[] = [owner];
+  for (const car of LIVE) {
+    const spot = car as { x: number; y: number };
+    if (car !== owner && Math.hypot(spot.x - x, spot.y - y) < PARTNER_M) cars.push(car);
+  }
+  return cars;
+}
+
+/**
+ * A RESTART (?soundgone): every sound of the old race stops over a short fade - the sfx one-shots
+ * (a menu click stays), the crash, bits, scrape, leak and liquid voices, the other cars' engines
+ * and squeals, the sirens.
+ */
+export function flushRaceSounds(): void {
+  if (!FIX.soundgone) return;
+  stopSfx((event) => !event.startsWith('menu-'), FLUSH_FADE_S);
+  shared.audio.flushRace(FLUSH_FADE_S);
+}
 
 /**
  * Whether a recent impact already covers this one (the other car's note of the same collision).
@@ -86,6 +135,10 @@ export function stepCrashSounds(): void {
   SCRAPES.length = 0;
   if (!isSirenQuiet()) {
     const you = game.car;
+    if (FIX.soundgone) {
+      fillLiveCars();
+      followCrashes(you.x, you.y, LIVE);
+    }
     // (your own trailer is yours too; a rolling body sounds as heavy as it is)
     const mine = (you as HeftBody).trailer ?? null;
     const isMine = (who: object) => who === you || (!!mine && who === mine);
@@ -99,6 +152,8 @@ export function stepCrashSounds(): void {
       EVENTS.push({ size: heft(note.car, note.size), kind: note.kind, isWheelHit: note.isWheelHit,
         isKnock: !!note.isKnock, noBits: threwParts, isOwn: isMine(note.striker ?? note.car),
         distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y),
+        x: note.car.x, y: note.car.y,
+        cars: carsOf(note.striker ?? note.car, note.car.x, note.car.y),
         noLayer: smashes.some((smash) => Math.hypot(smash.at.x - note.car.x,
           smash.at.y - note.car.y) < SAME_HIT_M) });
     }
@@ -106,7 +161,8 @@ export function stepCrashSounds(): void {
       EVENTS.push({ size: note.material === 'roll' ? heft(note.at, note.size) : note.size,
         kind: null, isWheelHit: false, layer: note.material,
         isOwn: isMine(note.striker ?? note.at),
-        distanceM: Math.hypot(note.at.x - you.x, note.at.y - you.y) });
+        distanceM: Math.hypot(note.at.x - you.x, note.at.y - you.y),
+        x: note.at.x, y: note.at.y, cars: carsOf(note.striker ?? note.at, note.at.x, note.at.y) });
     }
     for (const note of scrapes) {
       if (!note.kind || !SCRAPE_HARD_KINDS.includes(note.kind)) continue;
