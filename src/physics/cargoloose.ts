@@ -74,6 +74,11 @@ const WORN_CHANCE = 0.15, HIT_WEAR = 0.5;
 // a hit's speed change (m/s) that starts loosening pieces, and the span to sure: a flatbed's loads
 // from IMPACT_V0, a curtainsider's or box's freight only in a MAJOR crash
 const IMPACT_V0 = 6, MAJOR_V0 = 16, IMPACT_SPAN = 10;
+// ?strapwear: the same starts, lower, m/s (a car transporter's cars are freed as a flatbed's load)
+const IMPACT_V0_WEAR = 4.5, MAJOR_V0_WEAR = 12;
+// ?strapwear: a hit from this share of the start up to the start only wears straps (no free roll,
+// no damage), by a loosen share rising from 0 to WEAR_SHARE_MAX across that band
+const WEAR_FROM_SHARE = 0.5, WEAR_SHARE_MAX = 0.3;
 // A ROLL BREAKS THE STRAPS (the rig's roll takes the trailer with the cab's and calls no hitRoll on
 // it: the state is what is read): the pieces go over the next ROLL_RELEASE_S, ROLL_SHARE of them (a
 // container ROLL_SHARE_BOX, a twistlocked box that may stay); the held rest go on later impacts.
@@ -250,9 +255,11 @@ function freePiece(body: LoadBody, piece: LoadPiece, along = 0,
  * @param along where it came from, m ahead of the middle (null: anywhere)
  * @param rnd the random source
  * @param speed the trailer's velocity before the hit (a freed piece keeps going with it)
+ * @param wearOnly only wear the straps by the share: no chance roll, no damage (a piece whose
+ *   strap is gone is free all the same)
  */
 function loosen(body: LoadBody, share: number, along: number | null, rnd: () => number,
-  speed?: { vx: number; vy: number }): void {
+  speed?: { vx: number; vy: number }, wearOnly = false): void {
   const load = body.load!;
   const cosH = Math.cos(body.heading), sinH = Math.sin(body.heading);
   // what the hit took off the trailer's speed along itself, m/s: the loose pieces keep it
@@ -264,15 +271,16 @@ function loosen(body: LoadBody, share: number, along: number | null, rnd: () => 
     const near = along === null ? 1
       : 1 - Math.min(1, Math.abs(piece.along - along) / body.spec.len);
     const chance = share * (0.6 + 0.4 * near) * (1.25 - 0.5 * piece.strap);
-    piece.damage = Math.min(1, piece.damage + share * 0.5);
+    if (!wearOnly) piece.damage = Math.min(1, piece.damage + share * 0.5);
     piece.strap = Math.max(0, piece.strap - share * near * HIT_WEAR);
-    if (piece.strap <= 0 || rnd() < chance) freePiece(body, piece, carried, speed);
+    if (piece.strap <= 0 || (!wearOnly && rnd() < chance)) freePiece(body, piece, carried, speed);
   }
   load.damage = load.pieces.reduce((sum, piece) => sum + piece.damage, 0) / load.pieces.length;
 }
 
 /**
- * A hit on the trailer (damage.ts hit): a hard one loosens its load, from the side it came from.
+ * A hit on the trailer (damage.ts hit): a hard one loosens its load, from the side it came from;
+ * with ?strapwear a lighter one only wears the straps.
  * @param body the trailer
  * @param deltaV the speed change, m/s
  * @param fore where it came from along the trailer, unit (+ ahead)
@@ -284,9 +292,17 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
   const load = body.load;
   if (!load) return;
   const major = layoutOf(body.spec.cargo)?.major;
-  const from = major ? MAJOR_V0 : IMPACT_V0;
-  if (deltaV <= from) return;
-  loosen(body, Math.min(1, (deltaV - from) / IMPACT_SPAN), fore * body.spec.len / 2, rnd, speed);
+  const wear = FIX.strapwear;
+  const from = major ? (wear ? MAJOR_V0_WEAR : MAJOR_V0) : (wear ? IMPACT_V0_WEAR : IMPACT_V0);
+  const along = fore * body.spec.len / 2;
+  if (deltaV <= from) {
+    const low = from * WEAR_FROM_SHARE;
+    if (wear && deltaV > low) {
+      loosen(body, WEAR_SHARE_MAX * (deltaV - low) / (from - low), along, rnd, speed, true);
+    }
+    return;
+  }
+  loosen(body, Math.min(1, (deltaV - from) / IMPACT_SPAN), along, rnd, speed);
 }
 
 /**
