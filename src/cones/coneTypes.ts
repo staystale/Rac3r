@@ -47,6 +47,8 @@ export interface Loose {
   overChance?: number; _roll?: number; _meetT?: number;
   // the car it came off and which part (render/carparts.ts cuts it from its sprite)
   carSpec?: object; cutKind?: string; cutCorner?: number;
+  // the size of the tearing hit that threw it (a suspension piece; ?bentarms: drawn kinked by it)
+  tear?: number;
 }
 
 /** A loose object as the level gives it (world/types.ts Cone, maybe streamed or in a field). */

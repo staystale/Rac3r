@@ -22,6 +22,7 @@ import { isSpriteLost } from './spriteguard.ts';
 import { rollShapeOf } from '../physics/rollshape.ts';
 import { cargoRound, hasCargoRoll } from './cargoroll.ts';
 import { carveSide, crushPixels } from './cardamage.ts';
+import { armKinkPx } from './carcorners.ts';
 import { heightsPx, paintSideProfile, paintUnderProfile, profileOf } from './carprofile.ts';
 import type { CarProfile, ProfilePicture, SideAccents } from './carprofile.ts';
 import { tyreBox } from './cars.ts';
@@ -66,6 +67,8 @@ interface Body {
   base: HTMLCanvasElement; length: number; heightMax: number; reach: number;
   xs: Int16Array; ys: Float32Array; zs: Float32Array; nys: Float32Array; nzs: Float32Array;
   alongs: Float32Array; rgbs: Uint32Array; frames: (BodyFrame | undefined)[];
+  // the arm kinks (px, per corner: render/carcorners.ts armKinkPx) the underside was painted with
+  kinks: string;
 }
 /** A look's pictures: the -y and +y sides and the underside. */
 interface Pictures { sides: ProfilePicture[]; under: ProfilePicture }
@@ -220,6 +223,20 @@ function lostTyres(car: RenderCar, spec: RenderCarSpec, img: ImageData, widthPx:
 }
 
 /**
+ * The kink of each corner's arms from below (a wheel still on bends them with its damage), so the
+ * body is painted again when one changes.
+ * @param car the car
+ * @returns the kinks, px, one digit per corner ("0000" with the switch off or no damage)
+ */
+function kinksOf(car: RenderCar): string {
+  let kinks = '';
+  for (let corner = 0; corner < 4; corner++) {
+    kinks += car.wheelOff?.[corner] || !car.dmg ? 0 : armKinkPx(car.dmg[corner]);
+  }
+  return kinks;
+}
+
+/**
  * The pictures a damaged car's body is painted from.
  * @param car the car
  * @param spec the car as drawn
@@ -239,7 +256,7 @@ function paintsOf(car: RenderCar, spec: RenderCarSpec, top: CarSprite, clean: Ca
   let below = under.img;
   if (hurt) {
     // (a wheel torn off - its corner painted snapped, as it is: carprofile.ts)
-    const snapped = car.wheelOff?.some(Boolean);
+    const snapped = car.wheelOff?.some(Boolean) || /[1-9]/.test(kinksOf(car));
     below = snapped ? paintUnderProfile(spec, under.Hp, car).img : copyOf(under.img);
     crushPixels(car, below, under.Lp, under.Hp, false);
     lostTyres(car, spec, below, under.Hp);
@@ -480,7 +497,8 @@ function boxSamples(samples: Samples, x: number, box: Box,
  */
 function bodyOf(car: RenderCar, spec: RenderCarSpec, top: CarSprite, clean: CarSprite) {
   const kept = BODIES.get(car);
-  if (kept && kept.base === top.c) return kept;
+  const kinks = kinksOf(car);
+  if (kept && kept.base === top.c && kept.kinks === kinks) return kept;
   if (builtIn === frameNo) return kept ?? null;
   builtIn = frameNo;
   const paints = paintsOf(car, spec, top, clean), heightMax = picturesOf(spec, clean).sides[0].Hp,
@@ -502,7 +520,7 @@ function bodyOf(car: RenderCar, spec: RenderCarSpec, top: CarSprite, clean: CarS
     xs: Int16Array.from(samples.columns), ys: Float32Array.from(samples.across),
     zs: Float32Array.from(samples.ups), nys: Float32Array.from(samples.nys),
     nzs: Float32Array.from(samples.nzs), alongs: Float32Array.from(samples.alongs),
-    rgbs: Uint32Array.from(samples.rgbs), frames: [] };
+    rgbs: Uint32Array.from(samples.rgbs), frames: [], kinks };
   BODIES.set(car, body);
   return body;
 }

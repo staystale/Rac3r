@@ -304,6 +304,7 @@ export interface RenderCone {
   trim?: string;   // a crashed car's part: its trim colour (world/debris.ts)
   // the car it came off and which part (render/carparts.ts cuts it from its sprite)
   carSpec?: RenderCarSpec; cutKind?: string; cutCorner?: number; _n?: number;
+  tear?: number;   // the tearing hit's size, 0..1 (a thrown suspension piece, ?bentarms)
   tyreW?: number;   // a loose wheel's tyre width, m
   tyres?: number;   // a tyre stack's height in tyres: render/stackshadow.ts
   fade?: number;   // a crashed car's part fading out, 1 .. 0

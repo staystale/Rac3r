@@ -514,17 +514,35 @@ function flatMirror(spec: RenderCarSpec): FlatCanvas {
   return flat;
 }
 
+// ?bentarms: a thrown arm, shaft or rod bent by the hit that threw it - its middle pushed
+// sideways by up to PART_KINK_PX at the full tear (px of the part's drawing: the parts are 3 to 12
+// px long, so a few px reads as a kink), its ends where they were
+const PART_KINK_PX = 2;
+
+/**
+ * How far a thrown part's middle is kinked: the offset peaks halfway along it.
+ * @param kinkPx the kink at the middle, px (0 straight)
+ * @param x the column
+ * @param wide the part's length, px
+ * @returns px, 0 at the ends
+ */
+function kinkAt(kinkPx: number, x: number, wide: number): number {
+  return Math.round(kinkPx * (1 - Math.abs(2 * x / Math.max(1, wide - 1) - 1)));
+}
+
 /**
  * a WISHBONE - the A-arm: two tubes from their bushes to the ball joint.
+ * @param kinkPx px the arm's middle is kinked (0 straight)
  * @returns the drawing
  */
-function flatWishbone(): FlatCanvas {
-  const flat = bitCanvas(partPx(0.45), partPx(0.35)), { block } = flat;
-  const wide = flat.canvas.width, tall = flat.canvas.height;
+function flatWishbone(kinkPx = 0): FlatCanvas {
+  const base = partPx(0.35), flat = bitCanvas(partPx(0.45), base + kinkPx), { block } = flat;
+  const wide = flat.canvas.width, tall = base;
   for (let x = 0; x < wide - 1; x++) {
     const reach = Math.round((tall - 1) / 2 * (1 - x / (wide - 1)));
-    block(x, Math.round((tall - 1) / 2) - reach, 1, 1, WISHBONE_STEEL);
-    block(x, Math.round((tall - 1) / 2) + reach, 1, 1, WISHBONE_STEEL);
+    const bend = kinkAt(kinkPx, x, wide);
+    block(x, Math.round((tall - 1) / 2) - reach + bend, 1, 1, WISHBONE_STEEL);
+    block(x, Math.round((tall - 1) / 2) + reach + bend, 1, 1, WISHBONE_STEEL);
   }
   block(0, 0, 2, 2, '#16181d'); block(0, tall - 2, 2, 2, '#16181d');
   block(wide - 2, Math.round(tall / 2) - 1, 2, 2, '#16181d');
@@ -551,11 +569,12 @@ function flatStrut(spring: string | null): FlatCanvas {
 /**
  * a DRIVE SHAFT - the steel bar (the car's own drawing's colours, render/cars.ts) with its
  * joint at each end.
+ * @param kinkPx px the bar's middle is kinked (0 straight)
  * @returns the drawing
  */
-function flatShaft(): FlatCanvas {
-  const flat = bitCanvas(partPx(0.7), 3), { block } = flat, wide = flat.canvas.width;
-  block(0, 1, wide, 1, '#4a4f57');
+function flatShaft(kinkPx = 0): FlatCanvas {
+  const flat = bitCanvas(partPx(0.7), 3 + kinkPx), { block } = flat, wide = flat.canvas.width;
+  for (let x = 0; x < wide; x++) block(x, 1 + kinkAt(kinkPx, x, wide), 1, 1, '#4a4f57');
   block(0, 0, 3, 3, '#16181d');
   block(wide - 3, 0, 3, 3, '#16181d');
   return flat;
@@ -563,11 +582,12 @@ function flatShaft(): FlatCanvas {
 
 /**
  * a TRACK ROD (thrown with a front wheel) - a thin bar, its ball joint at the end.
+ * @param kinkPx px the bar's middle is kinked (0 straight)
  * @returns the drawing
  */
-function flatRod(): FlatCanvas {
-  const flat = bitCanvas(partPx(0.4), 2), { block } = flat, wide = flat.canvas.width;
-  block(0, 0, wide - 2, 1, '#5a5f69');
+function flatRod(kinkPx = 0): FlatCanvas {
+  const flat = bitCanvas(partPx(0.4), 2 + kinkPx), { block } = flat, wide = flat.canvas.width;
+  for (let x = 0; x < wide - 2; x++) block(x, kinkAt(kinkPx, x, wide - 2), 1, 1, '#5a5f69');
   block(wide - 2, 0, 2, 2, '#16181d');
   return flat;
 }
@@ -602,11 +622,13 @@ function flatEngine(bits: CarBits): FlatCanvas {
  * @param spec the car as drawn
  * @param kind the bit
  * @param seed its seed
+ * @param tear the size of the hit that threw it, 0..1 (?bentarms: an arm, shaft or rod is drawn
+ *   kinked by it; 0 straight)
  * @returns the canvas, or null
  */
 export function drawnBit(spec: RenderCarSpec, kind: string,
-  seed: number): HTMLCanvasElement | null {
-  const flat = bitDrawing(spec, kind);
+  seed: number, tear = 0): HTMLCanvasElement | null {
+  const flat = bitDrawing(spec, kind, Math.round(PART_KINK_PX * Math.min(1, tear)));
   if (!flat) return null;
   damage(flat.ctx, flat.canvas.width, flat.canvas.height, seed);
   return flat.canvas;
@@ -616,16 +638,19 @@ export function drawnBit(spec: RenderCarSpec, kind: string,
  * A drawn bit as it sits on the car, undamaged (the under-skin layer, render/underskin.ts).
  * @param spec the car as drawn
  * @param kind the bit (exhaust, mirror, wishbone, strut, shaft, engine)
+ * @param kinkPx px a wishbone, shaft or rod is kinked (0 straight)
  * @returns its drawing, or null
  */
-export function bitDrawing(spec: RenderCarSpec, kind: string): FlatCanvas | null {
+export function bitDrawing(spec: RenderCarSpec, kind: string,
+  kinkPx = 0): FlatCanvas | null {
   const bits = bitsOf(String(spec.id));
   // (a towed body's rear doors stand upright: drawn flat, not cut from the roof above them)
   if (kind === 'boot' && bits.towed) return flatRearDoor(spec);
   return kind === 'exhaust' ? flatExhaust(bits) : kind === 'mirror' ? flatMirror(spec)
-    : kind === 'wishbone' ? flatWishbone() : kind === 'strut' ? flatStrut(springColourOf(spec))
-      : kind === 'shaft' ? flatShaft() : kind === 'rod' ? flatRod()
-        : kind === 'engine' ? flatEngine(bits) : null;
+    : kind === 'wishbone' ? flatWishbone(kinkPx)
+      : kind === 'strut' ? flatStrut(springColourOf(spec))
+        : kind === 'shaft' ? flatShaft(kinkPx) : kind === 'rod' ? flatRod(kinkPx)
+          : kind === 'engine' ? flatEngine(bits) : null;
 }
 
 /**

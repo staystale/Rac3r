@@ -27,11 +27,17 @@ export const TEST_LIST: TestEntry[] = [
     id: 'bentarms',
     added: '2026-12-12',
     name: 'Bent suspension arms on a torn wheel',
-    where: 'Test link + &bentarms=1: a closed car, crash hard into a wall until a wheel tears off',
+    where: 'Test link + &bentarms=1: a closed car and an open-wheeler, crash into a wall at '
+      + 'different speeds, a light, a medium and a hard hit, until a wheel tears off',
     try: 'Look at the empty corner (and the underside after a roll): the arms left on the car '
-      + 'should be bent in and back, more bent after a bigger hit; or gone with a big one.',
-    wrong: 'An arm sticking straight out to an empty hub; an arm drawn bent where the wheel is '
-      + 'still on; arms flickering or jumping as the car moves.',
+      + 'should be bent in and back, more bent after a bigger hit. A wheel still on: after a '
+      + 'medium hit its arms show a slight kink (an open-wheeler always, a closed car where its '
+      + 'body is opened, the underside after a roll), after a hard hit a clear one - the same '
+      + 'corner that pulls the steering. The pieces a big hit throws lie bent, more after a '
+      + 'harder hit.',
+    wrong: 'An arm sticking straight out to an empty hub; an arm kinked after a light knock; '
+      + 'a wheel still on with straight arms after a hard hit; arms flickering or jumping as '
+      + 'the car moves; a thrown arm, shaft or rod lying dead straight.',
   },
   {
     id: 'i20n',

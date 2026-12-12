@@ -15,9 +15,11 @@ import { drawAngryFlash, drawLightBar, isAngryFlashOn } from "./lightbar.ts";
 import { drawTyreByPressure, wheelTurn } from "./tyrelook.ts";
 import { drawRolledBody, prepareBody } from "./rollbody.ts";
 import { drawUnderSkin } from "./underskin.ts";
-import { cornerShift, drawExposedCorner, drawExposedStrut, isWingTorn, drawSubframe,
+import { NO_PUSH, OPEN_ARMS, WELL_ARMS, WISHBONE, drawFixedArms, pixelLine,
+  wellArms } from "./armlines.ts";
+import { armKinkPx, cornerShift, drawExposedCorner, drawExposedStrut, isWingTorn, drawSubframe,
   drawSnappedCorner } from "./carcorners.ts";
-import { SUBFRAME_M, SUSP_SHAFT, SUSP_WISHBONE } from "../world/debris.ts";
+import { SUBFRAME_M } from "../world/debris.ts";
 import { drawHangingExhaust } from "./hanging.ts";
 import { isSpriteLost } from './spriteguard.ts';
 import { notePlayerDraw } from './cardrawstat.ts';
@@ -33,33 +35,6 @@ import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
 import { springColourOf } from './springcolours.ts';
 import { roadTyreLook } from '../roadrows.ts';
-
-// an open-wheeler's suspension arms
-const WISHBONE = '#2a2d34', DRIVE_SHAFT = '#4a4f57', CV_JOINT = '#16181d';
-/**
- * How a wheel's fixed arms are drawn: their colours, how many px wide each line is, and a lighter
- * edge round each line (none on an open car).
- */
-interface ArmsLook { wishbone: string; shaft: string; joint: string; widePx: number; edge?: string }
-// an open car's arms, in the air (dark against the ground)
-const OPEN_ARMS: ArmsLook = { wishbone: WISHBONE, shaft: DRIVE_SHAFT, joint: CV_JOINT, widePx: 1 };
-// a closed car's arms seen through a lost wing's opening or past its crushed end -
-// the open cars' own look, dark and under the tyre (owner 11-16: "they should keep their old look
-// still just be drawn correctly" - the lighter edge is gone), bolted to its SUBFRAME
-// - THICKER on a road car than a single-seater's (owner: "maybe thicker wishbones on cars / vans
-// etc like real life"): lines side by side per arm; a heavier vehicle's (a van, a 4x4, the bus,
-// the trophy truck: from HEAVY_KG) thicker again
-const WELL_ARMS: ArmsLook = { ...OPEN_ARMS, widePx: 2 };
-const HEAVY_ARMS: ArmsLook = { ...OPEN_ARMS, widePx: 3 };
-const HEAVY_KG = 2000;
-
-/**
- * A closed car's exposed arms' look: thicker on a heavier vehicle.
- * @param spec the car as drawn
- * @returns the look
- */
-const wellArms = (spec: RenderCarSpec): ArmsLook => ((spec.mass ?? 0) >= HEAVY_KG ? HEAVY_ARMS
-  : WELL_ARMS);
 
 // what createCars destructures from the renderer and the sprite layers
 interface CarsHelpers {
@@ -171,7 +146,7 @@ function carPart(carsCtx: CarsContext, cone: RenderCone): HTMLCanvasElement | nu
     // and spoiler - horizontal panels - cut from the sprite, as seen from above they lie flat)
     const kind = cone.cutKind, corner = cone.cutCorner || 0, seed = cone._n || 1;
     const cut = isBare(spec) || ['bonnet', 'boot', 'spoiler'].includes(kind);
-    canvas = drawnBit(spec, kind, seed) ?? (cut
+    canvas = drawnBit(spec, kind, seed, cone.tear ?? 0) ?? (cut
       ? cutPart(sprite, partRegion(spec, sprite, kind, corner), seed)
       : flatPart(spec, kind, corner, seed));
     CUTS.set(cone, canvas);
@@ -215,24 +190,6 @@ function drawCarWheel(
 }
 
 /**
- * Draws a 1 px line on the car's pixel grid.
- * @param ctx the canvas (the car's frame, sprite px)
- * @param from [x, y]
- * @param dest [x, y]
- */
-function pixelLine(ctx: CanvasRenderingContext2D, from: number[], dest: number[],
-  sizePx = 1): void {
-  const steps = Math.max(1, Math.round(Math.max(Math.abs(dest[0] - from[0]),
-    Math.abs(dest[1] - from[1]))));
-  // (a square sizePx wide at each step, centred on the line: 1 px is the line itself)
-  const back = Math.floor(sizePx / 2);
-  for (let i = 0; i <= steps; i++) {
-    ctx.fillRect(Math.round(from[0] + (dest[0] - from[0]) * i / steps) - back,
-      Math.round(from[1] + (dest[1] - from[1]) * i / steps) - back, sizePx, sizePx);
-  }
-}
-
-/**
  * An open-wheeler's WISHBONES, drawn with its wheels (owner 11-07: "steering wishbones don't line
  * up or move with steering on f1 / f2"): each wheel's upper and lower arm from the chassis to its
  * hub, and on the fronts the TRACK ROD to the steering arm, which turns with the wheel.
@@ -242,12 +199,17 @@ function pixelLine(ctx: CanvasRenderingContext2D, from: number[], dest: number[]
  * @param side -1 or 1
  * @param steer the wheel's steering angle
  * @param halfWidth px from the middle to the wheel
+ * @param hub px the hub is pushed in by the crush
+ * @param kinkPx px the arms' middles are kinked by the impact damage (armKinkPx)
  */
 function drawWishbones(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axleX: number,
-  side: number, steer: number, halfWidth: number, hub: { x: number; y: number } = NO_PUSH): void {
+  side: number, steer: number, halfWidth: number, hub: { x: number; y: number } = NO_PUSH,
+  kinkPx = 0): void {
   // (the arms that never move stamped from their own picture - stampFixedArms; drawn to a hub the
-  // crush pushed in)
-  if (hub.x || hub.y) drawFixedArms(ctx, spec, axleX, side, halfWidth, OPEN_ARMS, hub);
+  // crush pushed in, or kinked by the damage)
+  if (hub.x || hub.y || kinkPx) {
+    drawFixedArms(ctx, spec, axleX, side, halfWidth, OPEN_ARMS, { hub, kinkPx });
+  }
   else stampFixedArms(ctx, spec, axleX, side, halfWidth);
   if (axleX <= 0) return;
   const hubX = axleX * SPRITE_PPM + hub.x, hubY = side * halfWidth + hub.y, body = side * 2;
@@ -256,73 +218,6 @@ function drawWishbones(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axleX
     endY = hubY - Math.sin(steer) * arm;
   pixelLine(ctx, [hubX - arm, body], [endX, endY]);
 }
-
-/**
- * A wheel's suspension that does not move: its upper and lower arms, and a driven wheel's drive
- * shaft and joints (not the front's track rod, which turns with the steering).
- * @param ctx the canvas (the car's frame, sprite px)
- * @param spec the car as drawn (its drive)
- * @param axleX the axle, m
- * @param side -1 or 1
- * @param halfWidth px from the middle to the wheel
- * @param look the colours and line width (an open car's by default)
- * @param hub px the hub is drawn off its place (pushed in by the crush; the inner ends
- *   stay at the chassis)
- */
-function drawFixedArms(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axleX: number,
-  side: number, halfWidth: number, look: ArmsLook = OPEN_ARMS,
-  hub: { x: number; y: number } = NO_PUSH, innerY?: number, thrown = 0): void {
-  // (the lighter edge first, every line's: the dark lines go over it)
-  const wheel = { axleX, side, halfWidth, hub, innerY, thrown };
-  if (look.edge) armLines(ctx, spec, wheel, look, 3);
-  armLines(ctx, spec, wheel, look, 1);
-}
-
-/**
- * A wheel's fixed arms' lines, each a square sizePx wide at each step: the drive shaft (and its
- * joints) to a driven wheel, the two arms of its wishbone. sizePx 1 the lines in their colours;
- * more, the lighter edge round them (look.edge).
- * @param ctx the canvas (the car's frame, sprite px)
- * @param spec the car as drawn (its drive)
- * @param wheel its axle (m), side (-1 / 1), half the track (px) and the hub's push-in (px)
- * @param look the colours and line width
- * @param sizePx px of each step's square
- */
-function armLines(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
-  wheel: { axleX: number; side: number; halfWidth: number; hub: { x: number; y: number };
-    innerY?: number; thrown?: number },
-  look: ArmsLook, sizePx: number): void {
-  const { axleX, side, halfWidth, hub } = wheel, edge = sizePx > 1;
-  const innerX = axleX * SPRITE_PPM, hubX = innerX + hub.x, hubY = side * halfWidth + hub.y;
-  const front = axleX > 0;
-  // the chassis where the arms meet it: the NOSE at the front axle, the GEARBOX at the rear (owner
-  // 11-07: "front wishbones etc don't link up to the body on f1 car" - they started at the
-  // sidepods' width, in mid-air at the nose)
-  const body = wheel.innerY ?? side * (front ? 2 : 3);
-  // a DRIVE SHAFT to a driven wheel ("no drive shafts either"): straight across, its two joints
-  const drive = spec.drive ?? 0;
-  const thrown = wheel.thrown ?? 0;
-  if ((front ? drive > 0 : drive < 1) && !(thrown & SUSP_SHAFT)) {
-    ctx.fillStyle = edge ? look.edge! : look.shaft;
-    // (as thick as the arms, two lines at the least)
-    for (let line = 0; line < Math.max(2, look.widePx); line++)
-      pixelLine(ctx, [innerX + line, body], [hubX + line, hubY], sizePx);
-    if (!edge) {
-      ctx.fillStyle = look.joint;
-      ctx.fillRect(Math.round(innerX) - 1, Math.round(body + side * 2) - 1, 3, 2);
-      ctx.fillRect(Math.round(hubX) - 1, Math.round(hubY - side * 3) - 1, 3, 2);
-    }
-  }
-  if (thrown & SUSP_WISHBONE) return;
-  ctx.fillStyle = edge ? look.edge! : look.wishbone;
-  for (const spread of [-0.2, 0.2]) for (let line = 0; line < look.widePx; line++) {
-    const shift = line * Math.sign(spread);
-    pixelLine(ctx, [innerX + spread * SPRITE_PPM + shift, body], [hubX + shift, hubY], sizePx);
-  }
-}
-
-// no push: a wheel drawn at its place
-const NO_PUSH: CornerShift = { x: 0, y: 0, exposed: false };
 
 /**
  * a corner's exposure and its wheel's push-in by the crush (render/carcorners.ts).
@@ -378,16 +273,18 @@ function lostWithTorn(car: RenderCar, spec: RenderCarSpec, base: CarSprite): str
  * @param sprite its sprite
  * @param wheel the corner's axle (m), side, steer (rad) and half the track (px)
  * @param shift the wheel's push-in
+ * @param kinkPx px the arms' middles are kinked by the impact damage (armKinkPx)
  */
 function drawExposed(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, sprite: CarSprite,
   wheel: { axleX: number; side: number; steer: number; halfWidth: number },
-  shift: CornerShift): void {
+  shift: CornerShift, kinkPx = 0): void {
   const { axleX, side, halfWidth } = wheel;
   const innerY = side * (sprite.Wp / 2 - SUBFRAME_M * SPRITE_PPM);
   drawExposedCorner(ctx, wheel, shift,
     () => {
       drawSubframe(ctx, axleX, innerY, side);
-      drawFixedArms(ctx, spec, axleX, side, halfWidth, wellArms(spec), shift, innerY);
+      drawFixedArms(ctx, spec, axleX, side, halfWidth, wellArms(spec),
+        { hub: shift, innerY, kinkPx });
     }, { colour: WELL_ARMS.wishbone }, innerY);
 }
 
@@ -398,7 +295,7 @@ function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: Rend
     const tyre = tyreBox(spec, wheel.axleX < 0);
     drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid },
       (hub, innerY, thrown) => drawFixedArms(ctx, spec, wheel.axleX, wheel.side,
-        wheel.halfWidth, wellArms(spec), hub, innerY, thrown));
+        wheel.halfWidth, wellArms(spec), { hub, innerY, thrown }));
     return;
   }
   // DAMAGE: wheel gone, a hub stub
@@ -467,9 +364,12 @@ function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, 
     }
     // (a corner the damage exposes, its wheel pushed in by the crush - carcorners.ts)
     const shift = exposedShift(car, spec, sprite, corner, axleX, halfWidth, lost);
-    if (isBare(spec)) drawWishbones(view.ctx, spec, axleX, side, steer, halfWidth, shift);
-    else if (shift.exposed) drawExposed(view.ctx, spec, sprite, { axleX, side, steer, halfWidth },
-      shift);
+    const kinkPx = armKinkPx(car.dmg ? car.dmg[corner] : 0);
+    if (isBare(spec)) {
+      drawWishbones(view.ctx, spec, axleX, side, steer, halfWidth, shift, kinkPx);
+    } else if (shift.exposed) {
+      drawExposed(view.ctx, spec, sprite, { axleX, side, steer, halfWidth }, shift, kinkPx);
+    }
     drawCarWheel(carsCtx, spec, axleX, side, steer, metrics, car.tyreP ? {
       pressure: car.tyreP[corner], isOnRim: !!car.onRim?.[corner], turn,
     } : null, shift);
