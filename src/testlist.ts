@@ -512,7 +512,21 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A car that stays on after many knocks from traffic, a piece that falls off on one '
       + 'light tap or in plain driving, the game behaving differently with the switch off.',
   },
-
+  {
+    id: 'loosesolid',
+    added: '2026-12-12',
+    name: 'A loose container is a heavy 12 m box: a car cannot drive through it or spin it',
+    where: 'Test link + &cargomore=1&cargoloose=1&loosesolid=1: the Scanyah with the flatbed '
+      + 'and its container, on the motorway',
+    try: 'Roll the flatbed (hit a wall at speed or tip it) so the container comes off and '
+      + 'lies on the road, then drive into it at 30 and at 50 km/h, and look at the rolled '
+      + 'trailer next to it: the container is a solid box along its whole length, a car '
+      + 'stops against it and barely moves it, and it does not spin, and nothing lies under '
+      + 'the trailer lying on its side.',
+    wrong: 'A car that drives through the ends of the container, a container that spins or '
+      + 'slides like a light box, one that lies across a rolled trailer, the game behaving '
+      + 'differently with the switch off.',
+  },
   {
     id: 'stubkink',
     added: '2026-12-12',

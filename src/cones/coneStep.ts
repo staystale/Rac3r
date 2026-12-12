@@ -6,6 +6,7 @@ import { BROKEN, DRAG, REST_V, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M, TUMBLE_EASE,
   TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
 import { hitByCar } from "./coneCar.ts";
+import { isLongBox } from './coneLong.ts';
 import { stepTape } from "./coneTape.ts";
 import { notePartSlide, setSoundClock } from '../crashqueue.ts';
 import { OBJ_CELL, cellKey, collideObjects } from "./coneGrid.ts";
@@ -168,7 +169,7 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
   // MOVING (or not yet re-filed) objects test every car here; RESTING ones are found per car
   // from the grid below (MEASURED, 5 AI on
   // Thruston: testing all ~1100 objects against all 6 cars was 18 % of the frame)
-  if (obj.vx || obj.vy || obj._ck !== cellKey(obj.x, obj.y)) {
+  if (obj.vx || obj.vy || obj._ck !== cellKey(obj.x, obj.y) || isLongBox(obj)) {
     for (let carIndex = 0; carIndex < cars.length; carIndex++)
       hitByCar(ctx, obj, cars[carIndex], newTyres);
     obj._restX = undefined;
@@ -196,7 +197,8 @@ function hitRestingObjects(ctx: ConesCtx, cars: ConeCar[], newTyres: Loose[]) {
       const cell = ctx.restGrid.get(cellX * 65536 + cellY); if (!cell) continue;
       for (let slot = 0; slot < cell.length; slot++) {
         const other = cell[slot];
-        if (!other.vx && !other.vy && other._ck === cellKey(other.x, other.y)) cand.push(other);
+        if (!other.vx && !other.vy && other._ck === cellKey(other.x, other.y)
+          && !isLongBox(other)) cand.push(other);
       }
     }
     // IN LIST ORDER (MEASURED: grid-cell order changed which stack the car met first — each hit
