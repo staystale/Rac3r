@@ -263,6 +263,15 @@ const REAL_SIZE: Record<string, RealSize> = {
   'fyat-500f': { len: 2.97, wid: 1.32, lf: 1.104, lr: 0.736, trackWidth: 1.12 },
   'renolt-four': { len: 3.663, wid: 1.485, lf: 0.9272, lr: 1.5128, trackWidth: 1.24 },
   'mershady-citarro': { len: 12.135, wid: 2.55, lf: 3.658, lr: 2.242, trackWidth: 2.1 },
+  'seat-leeon': { len: 4.271, wid: 1.816, lf: 0.9998, lr: 1.6312, trackWidth: 1.536 },
+  'hiyundai-i30n': { len: 4.455, wid: 1.795, lf: 1.007, lr: 1.643, trackWidth: 1.573 },
+  'mershady-amggt': { len: 4.546, wid: 1.939, lf: 1.3939, lr: 1.2361, trackWidth: 1.68 },
+  'aston-vantage': { len: 4.465, wid: 1.942, lf: 1.379, lr: 1.325, trackWidth: 1.66 },
+  'maclaren-720s': { len: 4.544, wid: 1.93, lf: 1.5486, lr: 1.1214, trackWidth: 1.64 },
+  'mershady-190e': { len: 4.54, wid: 1.72, lf: 1.1988, lr: 1.4652, trackWidth: 1.43 },
+  'renolt-cinqt2': { len: 3.66, wid: 1.75, lf: 1.5309, lr: 0.8991, trackWidth: 1.42 },
+  'hiyundai-i20n': { len: 4.04, wid: 1.82, lf: 1.0752, lr: 1.4848, trackWidth: 1.6 },
+  'citrone-see3': { len: 3.996, wid: 1.82, lf: 1.0781, lr: 1.4889, trackWidth: 1.618 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 

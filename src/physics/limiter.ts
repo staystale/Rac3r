@@ -21,6 +21,8 @@ export const LIMITERS: Record<string, number> = {
   'kamass-4326': 90,   // kamass-4326: governed (EST)
   // Toyota Hilux 2.8 D-4D: 175 km/h (109 mph, auto-data; EST that it is a limiter)
   'toyoter-hylux': 175,
+  // SEAT Leon Cupra 290: 250 km/h limited (the maker's)
+  'seat-leeon': 250,
   'smurt-roadstar': 175,   // Smart Roadster: 175 km/h limited
   'ordi-arrs4avant': 250,   // Audi RS 4 Avant B5: 250 km/h electronically limited (Wikipedia)
 };

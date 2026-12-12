@@ -159,4 +159,14 @@ export const FIX = {
   // ?finishplace (owner 12-12: the finish jingle after a stage): the player's place from the
   // results table (raceflow.ts endRace), stages and penalties included
   finishplace: atLoad('finishplace'),
+  // CAR BATCH 13 (newcars18.ts, newcars19.ts, render/newcarlooks17.ts), each its own switch
+  leeon: atLoad('leeon'),
+  i30n: atLoad('i30n'),
+  amggt: atLoad('amggt'),
+  vantage: atLoad('vantage'),
+  s720: atLoad('s720'),
+  w190evo2: atLoad('w190evo2'),
+  cinq2: atLoad('cinq2'),
+  i20n: atLoad('i20n'),
+  see3: atLoad('see3'),
 };

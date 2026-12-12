@@ -12,6 +12,8 @@ import { BATCH9_TRAFFIC, batch9Share } from '../newcars10.ts';
 import { BATCH8_TRAFFIC, batch8VanShare } from '../newcars12.ts';
 import { BATCH10_TRAFFIC, batch10Share } from '../newcars13.ts';
 import { BATCH11_TRAFFIC, batch11Share } from '../newcars14.ts';
+import { BATCH13_TRAFFIC, batch13Share } from '../newcars18.ts';
+import { BATCH13_PAIR_TRAFFIC, batch13PairShare } from '../newcars19.ts';
 
 // what is on the road (weights) — road cars only; vans / lorries come with the traffic
 // vehicles (TODO 4). A car not in the roster is left out (trafficSpawn.ts): a new car behind its
@@ -154,19 +156,21 @@ const vanWeight = (part: number) => (VANS - SPRINTAHS - batch8VanShare()) * part
 export const VEH: [string, number][] = [
   ['hatch-fwd', 3 - FIESTERS - COARSAS - POLLOS - ASHTRAYS - YAWRISES - PUGOATS - CIVVICRS
     - NOVICES - GULFMK2S - PUGOAT205S - CINQS - batch5Share('hatch-fwd')
-    - batch10Share('hatch-fwd')],
+    - batch10Share('hatch-fwd') - batch13Share('hatch-fwd')
+    - batch13PairShare('hatch-fwd')],
   ['saloon-rwd', 3 - EM3S - LANCEDS - ESCOURTS - batch6Share('saloon-rwd')
     - batch6bShare('saloon-rwd') - batch7Share('saloon-rwd')
-    - batch9Share('saloon-rwd')],
+    - batch9Share('saloon-rwd') - batch13Share('saloon-rwd')],
   ['estate-4x4', 2.5 - CASHCOWS - SPORTSAGES - OCTAYEVIAS - batch5Share('estate-4x4')
     - batch6Share('estate-4x4') - batch6bShare('estate-4x4') - batch7Share('estate-4x4')
     - batch11Share('estate-4x4')],
   ['mini-fwd', 1.5],
   ['hatch-rwd', 1 - MXFIVERS - TRUENOHS - SILICAS - SIERRAHS - batch5Share('hatch-rwd')
     - batch6Share('hatch-rwd') - batch6bShare('hatch-rwd') - batch7Share('hatch-rwd')
-    - batch9Share('hatch-rwd')],
+    - batch9Share('hatch-rwd') - batch13Share('hatch-rwd')],
   ['muscle-rwd', 0.4 - batch6Share('muscle-rwd') - batch6bShare('muscle-rwd')],
-  ['lambo-awd', 0.12 - batch6Share('lambo-awd') - batch6bShare('lambo-awd')],
+  ['lambo-awd', 0.12 - batch6Share('lambo-awd') - batch6bShare('lambo-awd')
+    - batch13Share('lambo-awd')],
   ['transfit-van', vanWeight(VAN_PART.mwb)],
   ['defunder-110', DEFUNDERS], ['focust-st', 0.37],
   ['routemonster', 0.07 - batch6Share('routemonster')],
@@ -209,6 +213,10 @@ export const VEH: [string, number][] = [
   ...BATCH9_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 11, each at its share while its switch is on (newcars14.ts)
   ...BATCH11_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 13, each at its share while its switch is on (newcars18.ts)
+  ...BATCH13_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 13's pairs (road cars), each at its share while its switch is on (newcars19.ts)
+  ...BATCH13_PAIR_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 10, each at its share while its switch is on (newcars13.ts)
   ...BATCH10_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 8 part A's vans, each at its share while its switch is on (newcars12.ts)

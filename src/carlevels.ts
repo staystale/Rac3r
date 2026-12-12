@@ -14,6 +14,7 @@ import { chassisMods, type ChassisMods } from './carchassis.ts';
 import { roadStockRow } from './roadversions.ts';
 import { BATCH3_RALLY } from './newcars4.ts';
 import { BATCH4_RALLY } from './newcars5.ts';
+import { BATCH13_RALLY } from './newcars19.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
 
 /** The five agreed stats. */
@@ -139,6 +140,17 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'fyat-500f': [3, 3, 3, 3, 7],
   'renolt-four': [3, 3, 3, 3, 7],
   'mershady-citarro': [3, 3, 3, 3, 8],
+  // CAR BATCH 13 (newcars18.ts / newcars19.ts)
+  'seat-leeon': [7, 3, 4, 4, 8],
+  'hiyundai-i30n': [6, 3, 4, 4, 8],
+  'mershady-amggt': [7, 4, 5, 5, 8],
+  'aston-vantage': [7, 4, 5, 5, 8],
+  'maclaren-720s': [9, 6, 6, 6, 8],
+  'mershady-190e': [5, 4, 5, 4, 7],
+  'renolt-cinqt2': [5, 4, 5, 4, 7],
+  // CAR BATCH 13 (newcars18.ts / newcars19.ts)
+  'hiyundai-i20n': [7, 7, 8, 8, 8],
+  'citrone-see3': [7, 7, 8, 8, 8],
   'smurt-roadstar': [3, 3, 4, 4, 7],
   // the purpose-built cars (EST, the ladder: ENGINE by power to weight - 370+ kW/t 9; BODY by the
   // shell - a carbon tub 9, a steel chassis or spaceframe 7-8; SUSPENSION and DRIVETRAIN by the
@@ -278,6 +290,15 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'fyat-500f': [0.5, 'na'],
   'renolt-four': [1.1, 'na'],
   'mershady-citarro': [6.4, 'diesel'],
+  'seat-leeon': [2.0, 'turbo'],
+  'hiyundai-i30n': [2.0, 'turbo'],
+  'mershady-amggt': [4.0, 'turbo'],
+  'aston-vantage': [4.0, 'turbo'],
+  'maclaren-720s': [4.0, 'turbo'],
+  'mershady-190e': [2.5, 'na'],
+  'renolt-cinqt2': [1.4, 'turbo'],
+  'hiyundai-i20n': [1.6, 'turbo'],
+  'citrone-see3': [1.6, 'turbo'],
   'honder-ess2000': [2.0, 'na'], 'smurt-roadstar': [0.7, 'turbo'],
   'track-rwd': [1.6, 'turbo'], 'f2-rwd': [3.4, 'turbo'], 'ts010': [3.5, 'na'],
   'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'],
@@ -419,12 +440,14 @@ export function rallyLevels(carId: string): CarLevels | null {
 const rallyRowOf = (carId: string): RosterRow | null => {
   const base = String(carId).split('#')[0];
   if (!rallyLevels(base)) return null;
-  return [...BATCH3_RALLY, ...BATCH4_RALLY].find((row) => row.id === base) ?? null;
+  return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY]
+    .find((row) => row.id === base) ?? null;
 };
 
 // (owner 12-02): The road versions whose rally / RX car is 4WD and the road car not -
 // at the rally DRIVETRAIN level they take its 4WD too (a conversion)
-const RALLY_4WD_CONVERSIONS = new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx']);
+const RALLY_4WD_CONVERSIONS = new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx',
+  ...BATCH13_RALLY.map((row) => row.id)]);
 
 /**
  * Whether a road version at a DRIVETRAIN level has its rally box - at the rally

@@ -24,6 +24,111 @@ export const TEST_LIST: TestEntry[] = [
       + 'jingle playing twice or for another car.',
   },
   {
+    id: 'i20n',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Hiyundai i20 N and its Hiyundai i20 N Rally2 build',
+    where: 'Test link + &i20n=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class; upgrade it to its rally spec in the '
+      + 'garage and race the 4WD turbo class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll; at the rally levels its '
+      + 'body, box and four-wheel drive.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars, the rally build not entering '
+      + 'the 4WD turbo class.',
+  },
+  {
+    id: 'see3',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Citrone See3 1.2 and its Citrone See3 Rally2 build',
+    where: 'Test link + &see3=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class; upgrade it to its rally spec in the '
+      + 'garage and race the 4WD turbo class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll; at the rally levels its '
+      + 'body, box and four-wheel drive.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars, the rally build not entering '
+      + 'the 4WD turbo class.',
+  },
+  {
+    id: 'leeon',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Seat Leeon 2.0 TSI',
+    where: 'Test link + &leeon=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'i30n',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Hiyundai i30 N Fastback',
+    where: 'Test link + &i30n=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'amggt',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Mershady-AMG GT S',
+    where: 'Test link + &amggt=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'vantage',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Aston Martyr Vantage',
+    where: 'Test link + &vantage=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 's720',
+    added: '2026-12-12',
+    name: 'Car batch 13: the MacLaren 720S',
+    where: 'Test link + &s720=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'w190evo2',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Mershady 190E 2.5-16 Evo II',
+    where: 'Test link + &w190evo2=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
+    id: 'cinq2',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Renolt Cinq Turbo 2',
+    where: 'Test link + &cinq2=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars.',
+  },
+  {
     id: 'hwlorries',
     added: '2026-12-08',
     name: 'Highway traffic: articulated lorries with real trailers',

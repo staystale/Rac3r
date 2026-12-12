@@ -151,6 +151,14 @@ const BATCH_ROWS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs f1t-indya with F1TEAMS=1; 2008 pre-KERS team car)
   "f1t-indya": { "topKph": 325, "zeroTo100": 2.5, "brake100": 32,
     "gripG": 1.86, "massKg": 605, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone at the rally levels, LEVELS=engine:7,body:7,suspension:8,drivetrain:8,
+  // quality:8: tools/carstats.mjs hiyundai-i20n with I20N=1)
+  "hiyundai-i20n": { "topKph": 195, "zeroTo100": 3.5, "brake100": 32.7,
+    "gripG": 1.38, "massKg": 1213, "drive": "4WD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone at the rally levels, LEVELS=engine:7,body:7,suspension:8,drivetrain:8,
+  // quality:8: tools/carstats.mjs citrone-see3 with SEE3=1)
+  "citrone-see3": { "topKph": 192, "zeroTo100": 3.2, "brake100": 36.8,
+    "gripG": 1.23, "massKg": 1088, "drive": "4WD", "aids": { "abs": true, "tcs": true } }
 };
 
 // The road versions' numbers, each measured as its road version
@@ -322,7 +330,34 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 0.83, "massKg": 700, "drive": "FWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs mershady-citarro with CITARRO=1)
   "mershady-citarro": { "topKph": 100, "zeroTo100": 59.1, "brake100": 54.9,
-    "gripG": 0.72, "massKg": 11300, "drive": "RWD", "aids": { "abs": true, "tcs": true } }
+    "gripG": 0.72, "massKg": 11300, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs seat-leeon with LEEON=1)
+  "seat-leeon": { "topKph": 249, "zeroTo100": 5.4, "brake100": 37.1,
+    "gripG": 1.22, "massKg": 1320, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs hiyundai-i30n with I30N=1)
+  "hiyundai-i30n": { "topKph": 251, "zeroTo100": 6, "brake100": 37.3,
+    "gripG": 1.22, "massKg": 1480, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs mershady-amggt with AMGGT=1)
+  "mershady-amggt": { "topKph": 310, "zeroTo100": 3.8, "brake100": 32.9,
+    "gripG": 1.3, "massKg": 1600, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs aston-vantage with VANTAGE=1)
+  "aston-vantage": { "topKph": 320, "zeroTo100": 3.7, "brake100": 32.8,
+    "gripG": 1.34, "massKg": 1630, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs maclaren-720s with S720=1)
+  "maclaren-720s": { "topKph": 336, "zeroTo100": 3.2, "brake100": 30.1,
+    "gripG": 1.35, "massKg": 1419, "drive": "RWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs mershady-190e with W190EVO2=1)
+  "mershady-190e": { "topKph": 253, "zeroTo100": 6.6, "brake100": 41.3,
+    "gripG": 1.07, "massKg": 1340, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs renolt-cinqt2 with CINQ2=1)
+  "renolt-cinqt2": { "topKph": 202, "zeroTo100": 7.2, "brake100": 53,
+    "gripG": 0.98, "massKg": 970, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs hiyundai-i20n with I20N=1)
+  "hiyundai-i20n": { "topKph": 234, "zeroTo100": 6.6, "brake100": 38.3,
+    "gripG": 1.18, "massKg": 1213, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs citrone-see3 with SEE3=1)
+  "citrone-see3": { "topKph": 187, "zeroTo100": 9.4, "brake100": 45,
+    "gripG": 0.99, "massKg": 1088, "drive": "FWD", "aids": { "abs": true, "tcs": true } }
 };
 
 /** The batches' numbers (the road versions' over their rally rows). */
