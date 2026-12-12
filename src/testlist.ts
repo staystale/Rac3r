@@ -223,8 +223,8 @@ export const TEST_LIST: TestEntry[] = [
     id: 'cargodeck',
     added: '2026-12-09',
     name: "A trailer's load slides and rolls off the deck piece by piece, each strapped alone",
-    where: 'Add ?cargo=1&cargomore=1&cargoloose=1 (with ?dev=1 for the load line); the TRAILER row '
-      + 'of the Scanyah: CAR TRANSPORTER first, then FLATBED, PIPES, LOGS',
+    where: 'Add ?cargo=1&cargomore=1&cargoloose=1&cargoroll=1 (with ?dev=1 for the load line); the '
+      + 'TRAILER row of the Scanyah: CAR TRANSPORTER first, then FLATBED, PIPES, LOGS',
     try: 'Hit the loaded transporter hard from behind (traffic on the highway), or roll it: the '
       + 'cars go ONE at a time, each rolling off the back with the speed it had (no pop beside the '
       + 'trailer), a car that comes loose and slides into the next can free it, and cars off a '
@@ -232,7 +232,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'as its own piece on the deck: strapped ones hold still, a loosened one slides with the '
       + 'trailer (back when you pull away or climb, forward when you brake), then over the rear.',
     wrong: 'Several cars leaving in the same instant, a car or piece appearing beside the trailer, '
-      + 'a piece sliding through another, pieces passing the headboard over the cab, a trailer '
+      + 'cars that vanish while the trailer tips or lies on its side, cars that land on the side '
+      + 'away from where the trailer lies, a flatbed on its side drawn as a plain box (needs '
+      + '?cargoroll=1), a piece sliding through another, pieces passing the headboard over the '
+      + 'cab, a trailer '
       + 'that looks different with the switch off.',
   },
   {
