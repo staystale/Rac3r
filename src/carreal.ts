@@ -180,9 +180,6 @@ const REAL_SIZE: Record<string, RealSize> = {
   'darcia-sandyro': { len: 4.02, wid: 1.746, lf: 0.983, lr: 1.605, trackWidth: 1.475 },
   'kiya-seed': { len: 4.235, wid: 1.79, lf: 1.034, lr: 1.616, trackWidth: 1.545 },
   'madza-free': { len: 4.42, wid: 1.755, lf: 1.03, lr: 1.61, trackWidth: 1.52 },
-  'suzooki-capuchino': { len: 3.295, wid: 1.395, lf: 1.03, lr: 1.03, trackWidth: 1.205 },
-  'honder-beet': { len: 3.295, wid: 1.395, lf: 1.3, lr: 0.98, trackWidth: 1.21 },
-  'dyehatsu-copenn': { len: 3.395, wid: 1.475, lf: 0.825, lr: 1.405, trackWidth: 1.295 },
   'suzooki-jimminy': { len: 3.665, wid: 1.6, lf: 1.08, lr: 1.17, trackWidth: 1.36 },
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': { len: 4.432, wid: 1.706, lf: 1.014, lr: 1.586, trackWidth: 1.435 },

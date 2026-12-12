@@ -77,12 +77,6 @@ const BATCH_ROWS: Record<string, CarStat> = {
     "gripG": 1, "massKg": 1263, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
   "madza-free": { "topKph": 177, "zeroTo100": 11.7, "brake100": 44.8,
     "gripG": 0.95, "massKg": 1185, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
-  "suzooki-capuchino": { "topKph": 137, "zeroTo100": 12.4, "brake100": 49.4,
-    "gripG": 0.9, "massKg": 725, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
-  "honder-beet": { "topKph": 135, "zeroTo100": 15.7, "brake100": 55.8,
-    "gripG": 0.92, "massKg": 760, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
-  "dyehatsu-copenn": { "topKph": 166, "zeroTo100": 12.5, "brake100": 46.3,
-    "gripG": 0.94, "massKg": 830, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
   "suzooki-jimminy": { "topKph": 137, "zeroTo100": 14.5, "brake100": 46.8,
     "gripG": 0.88, "massKg": 1060, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
   // CAR BATCH 6 (measured alone: tools/carstats.mjs <id> with its switch, e.g. CAVALEER=1)

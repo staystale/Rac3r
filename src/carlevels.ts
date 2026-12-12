@@ -64,8 +64,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'volvoh-740folk': [4, 5, 4, 3, 7], 'citrone-2cv': [3, 3, 3, 3, 7], 'fyat-126': [3, 3, 3, 3, 7],
   'trabunt-601': [3, 3, 3, 3, 7], 'fjord-kar': [3, 3, 3, 3, 7], 'honder-jass': [3, 3, 3, 3, 8],
   'darcia-sandyro': [3, 4, 3, 3, 8], 'kiya-seed': [4, 3, 3, 3, 8], 'madza-free': [3, 3, 3, 3, 8],
-  'suzooki-capuchino': [3, 3, 4, 4, 7], 'honder-beet': [3, 3, 4, 4, 7],
-  'dyehatsu-copenn': [3, 3, 4, 4, 8], 'suzooki-jimminy': [3, 3, 3, 3, 8],
+  'suzooki-jimminy': [3, 3, 3, 3, 8],
   // CAR BATCH 6 PART B (newcars8.ts; the road ladder: ENGINE by power to weight)
   'fjord-mustung': [5, 3, 3, 3, 7], 'doge-chargah': [5, 3, 3, 3, 7],
   'nissun-350zed': [6, 3, 4, 4, 8], 'toyoter-soopra': [7, 3, 4, 4, 8],
@@ -212,8 +211,8 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'volvoh-240folk': [2.3, 'na'], 'sarb-900folk': [2, 'na'], 'volvoh-740folk': [2.3, 'na'],
   'citrone-2cv': [0.6, 'na'], 'fyat-126': [0.65, 'na'], 'trabunt-601': [0.6, 'na'],
   'fjord-kar': [1.3, 'na'], 'honder-jass': [1.4, 'na'], 'darcia-sandyro': [1.4, 'na'],
-  'kiya-seed': [1.6, 'na'], 'madza-free': [1.6, 'na'], 'suzooki-capuchino': [0.66, 'turbo'],
-  'honder-beet': [0.66, 'na'], 'dyehatsu-copenn': [0.66, 'turbo'], 'suzooki-jimminy': [1.3, 'na'],
+  'kiya-seed': [1.6, 'na'], 'madza-free': [1.6, 'na'], 
+  'suzooki-jimminy': [1.3, 'na'],
   // CAR BATCH 6 PART B
   'fjord-mustung': [6.4, 'na'], 'doge-chargah': [7.2, 'na'], 'nissun-350zed': [3.5, 'na'],
   'toyoter-soopra': [3.0, 'turbo'], 'mitsubushy-showgun': [3.2, 'diesel'],

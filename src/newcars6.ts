@@ -1,5 +1,5 @@
 // newcars6.ts - CAR BATCH 5, BEGINNERS (owner 11-29: the padding plan's batch 5): the slowest
-// road cars - the old city cars, the everyday hatches, the kei roadsters and the little Jimny -
+// road cars - the old city cars, the everyday hatches and the little Jimny -
 // each its real specs (the research: the cars folder's research-batch5.md; kerb weights, no
 // driver, as every road car), its own crash parts (carbits.ts), its own painter
 // (render/beginnerlooks.ts) and its real share of the traffic (the UK's licensed count, DfT / DVLA
@@ -179,73 +179,6 @@ const MADZAFREE: RosterRow = {
   paint: '#9c2a2a', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
-// Suzuki Cappuccino EA11R (the UK car, 1993-95; en.wikipedia, carfromjapan, Autocar): the F6A
-// 657 cc turbo triple along the front behind the axle, 47 kW (64 PS) at 6,500, 85 Nm at 4,000;
-// RWD, five-speed 3.478 / 2.02 / 1.352 / 1.0 / 0.79, final 5.125; 725 kg, 50 / 50 (claimed);
-// 3,295 x 1,395, wheelbase 2,060; 165/65 R14; limited to 137 km/h (85 mph: physics/limiter.ts);
-// 0-60 mph 11.3 s (Autocar, measured; claims 8.0-8.2). EST: the track (1.205), the 7,300 limit
-// (at most the peak's rpm / 0.88), Cd 0.38; no ABS (the BA option's).
-const CAPUCHINO: RosterRow = {
-  id: 'suzooki-capuchino', name: 'Suzooki Capuchino', kind: 'capuchino', cls: 'road',
-  rimIn: 14,   // its real rim, inches (what tyres fit)
-  cg: 0.45, rideH: 0.13, cyl: 3,
-  aids: { abs: false, tcs: false },
-  mass: 725, lf: 1.03, lr: 1.03, len: 3.295, wid: 1.395, trackWidth: 1.205,
-  tyreWidth: 0.165, wheelR: tyreR(165, 65, 14),
-  drive: 0.0, brakeBiasF: 0.64, caF: 60000, caR: 62000, mu: 1.02,
-  curve: realCurve({ idle: 900, low: 0.5, nm: 85, nmFrom: 3600, nmTo: 4600,
-    kw: 47, kwAt: 6500, redline: 7300 }),
-  redline: 7300, upshiftRpm: 7000, downshiftRpm: 3200, idleRpm: 900,
-  gears: [3.478, 2.02, 1.352, 1.0, 0.79], finalDrive: 5.125, dragC: dragOf(0.38, 1.41),
-  susF: 1.55, susZ: 0.38,
-  // red, the hard top's panels a deeper red (the second colour)
-  paint: '#c8102e', trim: '#9c1020', glass: '#2a2f38', rim: '#c9ccd4',
-};
-
-// Honda Beat PP1 (1991-96, Japan only; en.wikipedia, tc-v, goo-net): the E07A 656 cc triple
-// across the car behind the seats, a throttle a cylinder, 47 kW (64 PS) at 8,100, 60 Nm at 7,000;
-// RWD, five-speed 3.428 / 2.166 / 1.576 / 1.172 / 0.941, final 5.714; 760 kg; 3,295 x 1,395,
-// wheelbase 2,280, tracks 1,210; 155/65 R13 front, 165/60 R14 rear; limited to 135 km/h; 0-100
-// 13.3 s (weak). EST: 43 / 57, the 8,500 limit, Cd 0.38, no ABS.
-const BEET: RosterRow = {
-  id: 'honder-beet', name: 'Honder Beet', kind: 'beet', cls: 'road',
-  rimIn: 14,   // its real rim, inches (what tyres fit; 13 at the front)
-  cg: 0.45, rideH: 0.13, cyl: 3,
-  aids: { abs: false, tcs: false },
-  mass: 760, lf: 1.3, lr: 0.98, len: 3.295, wid: 1.395, trackWidth: 1.21,
-  tyreWidth: 0.165, wheelR: tyreR(165, 60, 14),
-  drive: 0.0, brakeBiasF: 0.6, caF: 58000, caR: 66000, mu: 1.02,
-  curve: realCurve({ idle: 1000, low: 0.55, nm: 60, nmFrom: 6500, nmTo: 7400,
-    kw: 47, kwAt: 8100, redline: 8500 }),
-  redline: 8500, upshiftRpm: 8200, downshiftRpm: 4500, idleRpm: 1000,
-  gears: [3.428, 2.166, 1.576, 1.172, 0.941], finalDrive: 5.714, dragC: dragOf(0.38, 1.39),
-  susF: 1.55, susZ: 0.38,
-  // Carnival Yellow, the soft top black (the second colour)
-  paint: '#f2c51a', trim: '#1c1d22', glass: '#2a2f38', rim: '#c9ccd4',
-};
-
-// Daihatsu Copen L880K (UK 2003-07: the kei car's own engine, its kei class; en.wikipedia,
-// tc-v, Auto Express): the JB-DET 659 cc turbo four across the front, 50 kW (68 PS, UK), 100 Nm
-// (UK; Japan 110 at 3,200); FWD, five-speed; 830 kg (Active Top); 3,395 x 1,475, wheelbase 2,230,
-// tracks 1,300 / 1,290; 165/50 R15; ABS; 170 km/h, 0-60 mph 11.7 s (Auto Express, measured); the
-// Active Top closed. EST: the power's 6,400, the 7,200 limit, the ratios and final drive (none
-// found), 63 / 37, Cd 0.38. (The 2007-10 1.3 is a 1.3: not a kei car.)
-const COPENN: RosterRow = {
-  id: 'dyehatsu-copenn', name: 'Dyehatsu Copenn', kind: 'copenn', cls: 'road',
-  rimIn: 15,   // its real rim, inches (what tyres fit)
-  cg: 0.47, rideH: 0.11, cyl: 4,
-  aids: { abs: true, tcs: false },
-  mass: 830, lf: 0.825, lr: 1.405, len: 3.395, wid: 1.475, trackWidth: 1.295,
-  tyreWidth: 0.165, wheelR: tyreR(165, 50, 15),
-  drive: 1.0, brakeBiasF: 0.68, caF: 64000, caR: 55000, mu: 1.02,
-  curve: realCurve({ idle: 900, low: 0.5, nm: 100, nmFrom: 3200, nmTo: 4400,
-    kw: 50, kwAt: 6400, redline: 7200 }),
-  redline: 7200, upshiftRpm: 6900, downshiftRpm: 3200, idleRpm: 900,
-  gears: [3.27, 1.95, 1.31, 0.97, 0.78], finalDrive: 4.5, dragC: dragOf(0.38, 1.56),
-  susF: 1.55, susZ: 0.38,
-  paint: '#2f5d3a', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
-};
-
 // Suzuki Jimny JB43 1.3 VVT (2005-18; auto-data, en.wikipedia, goo-net): the M13A 1,328 cc four
 // along the front, 63 kW (85 PS) at 6,000, 110 Nm at 4,100; on a ladder frame, PART-TIME 4WD
 // (rear-drive, 4H and 4L by buttons: driven here as 4H, both axles locked together - its
@@ -273,8 +206,8 @@ const JIMMINY: RosterRow = {
 interface Beginner { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts (DfT / DVLA, 2025 Q4; research-batch5.md): every car of that model or
-// generation. EST where DVLA has no line: the Trabant's 69 with an MOT, the Beat's ~187 in the MOT
-// data; the Sandero Mk1 was never sold new in the UK (15 first used 2008-12, early Mk2s or imports)
+// generation. EST where DVLA has no line: the Trabant's 69 with an MOT; the Sandero Mk1 was never
+// sold new in the UK (15 first used 2008-12, early Mk2s or imports)
 const BEGINNERS: Beginner[] = [
   { row: TWOCV, licensed: 2566, from: 'hatch-fwd' },
   { row: FYAT126, licensed: 252, from: 'hatch-rwd' },
@@ -284,9 +217,6 @@ const BEGINNERS: Beginner[] = [
   { row: SANDYRO, licensed: 15, from: 'hatch-fwd' },
   { row: KIYASEED, licensed: 21826, from: 'hatch-fwd' },
   { row: MADZAFREE, licensed: 12790, from: 'hatch-fwd' },
-  { row: CAPUCHINO, licensed: 122, from: 'hatch-rwd' },
-  { row: BEET, licensed: 187, from: 'hatch-rwd' },
-  { row: COPENN, licensed: 965, from: 'hatch-fwd' },
   { row: JIMMINY, licensed: 17851, from: 'estate-4x4' },
 ];
 

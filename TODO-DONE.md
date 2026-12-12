@@ -25,6 +25,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 ## PASSED 12-09, SMOKE PUFFS NO LONGER VANISH TOGETHER + THE CLOCK FIX (owner: "Smoke puffs" passed; clockfix "Yes"; ?clockfix deleted, the default)
 - [x] A negative frame time from game/pacing.ts made every puff NaN at once (render/airflow.ts sqrt), the whole pool removed: render guard (worker H) and pacing.ts step() never below zero. Owner phone, 4 levels with ?clockfix=1&report=1: 45748 frames, notNumber 0, negative frames 0. Knobhill 19 AI before: 94-747 puffs lost at once in 6 of 14 runs; after 0 in 6. Puff counters stay in ?report=1.
 
+## CULLED 12-12, THE KEI THREE (owner: yes)
+- [x] DONE (worker/k-keicull): Suzooki Capuchino, Honder Beet and Dyehatsu Copenn deleted the way the Beetle was: their rows and painters (src/newcars6.ts, render/beginnerlooks.ts), carbits, carclass (Sports up to 1.2 L), carlevels, carpaint, carreal, carstats2, carvalues, physics/limiter, rollshape, turbo and wake, render/carprofile, carshade, carsprite, enginesmoke, tools/lib/realfigures.mjs and the car-values and upgrades specs. The Smurt Roadstar stays, alone in Sports up to 1.2 L (one-make, accepted). A saved profile that owned one still loads (menu/profile.ts).
+
 ## CULLED 12-09, THE FOLKSVAGON BEETEL 1200 (owner: "cull the beetle, we aren't getting it right"; it had passed as option A earlier that day)
 - [x] DONE (worker/g2-cull2): folks-beetel1200 deleted the way the F2 Stocker was: the roster row and its traffic weight (src/newcars13.ts), carbits10, carclass (Hatch up to 1.2 L City), carlevels, carpaint, carreal, carstats2, carvalues, physics/rollshape and wake, render/carprofile2, carshade, carsprite (race number spot), enginesmoke, newcarlooks13 (paintBeetel, beetlePlan, its looks row and the now-unused inside import), tools/lib/realfigures.mjs and the dead ?beetel switch in core/fixes.ts. A saved profile that owned it still loads (menu/profile.ts).
 

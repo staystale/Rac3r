@@ -67,9 +67,6 @@ export const TURBO: Record<string, TurboSpec> = {
   'ordi-s1rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
   'citrone-ds3rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
   'volvoh-c30rx': { spoolS: 0.3, naShare: 0.5, antiLag: true },
-  // CAR BATCH 5: the Cappuccino's and the Copen's little turbos (a small petrol turbo's)
-  'suzooki-capuchino': { spoolS: 0.35, naShare: 0.6 },
-  'dyehatsu-copenn': { spoolS: 0.35, naShare: 0.6 },
   // CAR BATCH 6 (newcars7.ts)
   'volvoh-fh460': DIESEL_BIG,
   'volvoh-850t5r': { spoolS: 0.6, naShare: 0.6 },

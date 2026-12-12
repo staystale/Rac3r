@@ -82,9 +82,6 @@ Format: **USED** £ (source) | **NEW**: year, £ then (source) → £ today | no
 | citrone-2cv | Citroen 2CV6 Special (1979-90) | £9,000 [E] | 1985 £3,500 [E] → £13,300 | classic now; parts cheap |
 | fyat-126 | Fiat 126 650 (1977-87) | £4,000 [E] | 1985 £2,600 [E] → £9,900 | parts cheap |
 | trabunt-601 | Trabant 601 | £4,000 [E] | 1989 GDR 12,000 M (not UK-sold) [E] → ~£6,000 | parts cheap (Germany) |
-| suzooki-capuchino | Suzuki Cappuccino (UK 1993) | £8,000 [E] | 1993 £11,995 [E] → £30,000 | kei parts imported |
-| honder-beet | Honda Beat (1991-96, JDM import) | £7,000 [E] | 1991 ¥1.39m (~£6,500) [E] → £17,900 | import parts |
-| dyehatsu-copenn | Daihatsu Copen L880K (UK 2003-07) | £4,000 [E] | 2004 £13,500 [E] → £27,000 | |
 
 ### Road: hot and sports
 

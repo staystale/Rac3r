@@ -79,10 +79,8 @@ const ALL_CLASSES: CarClass[] = [
       'fjord-mondayoest'] },
   { family: 'road', type: 'Estate', band: OVER_20,
     cars: ['estate-4x4', 'volvoh-850t5r', 'ordi-arrs4avant'] },
-  // the kei roadsters (car batch 5)
   { family: 'road', type: 'Sports', band: UP_TO_12,
-    cars: ['suzooki-capuchino', 'honder-beet',
-      'dyehatsu-copenn', 'smurt-roadstar'] },
+    cars: ['smurt-roadstar'] },
   { family: 'road', type: 'Sports', band: B15_16,
     cars: ['mxfiver-na', 'truenoh-ae86', 'toyoter-emarrtoo',
       'honder-crex'] },
