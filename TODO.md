@@ -4,6 +4,12 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
+## 0. OWNER REPORTS 12-12 (diagnosing, workers A/B/C; no fix yet)
+
+- [ ] bentarms "not working": phone picture of a rolled closed car, two straight dark lines out of a torn corner. Worker A (worker/armsdiag): which draw call paints them (rolled underside / side pictures / loose debris / upright path).
+- [ ] Dakar "sometimes the map shifts or jerks / reloads quickly" (much better otherwise). Worker B (worker/dakardiag): phone reports + browser frame logs, which switch.
+- [ ] NEW ASK: a car's sounds stop when the car is removed, hidden or reset before the sound ends (player, AI, traffic). Worker C (worker/sounddiag): sound x leave-path matrix + plan; plan goes to the owner before building.
+
 ## 1. UNDER TEST (on the phone now)
 
 - [ ] ?rigpull - BUILT 12-12 (worker H, worker/h-rigcrown; owner 12-12 option A): the endless highway's crown halved, 0.03 to 0.015 (src/highway.ts CROWN_LOW: ONE camber shared by every road type of createHighway - motorway, the inters, Deaf Valley, Stockholm and the rest; the rally stages and Spikes Peak keep theirs), and the trailer body takes the slope force its own ground puts on it (physics/trailer.ts stepBody adds trailer.slopeLat and slopeYaw, set by the same world/wear.ts applySlopeForces the cars use; it ignored them before, so a trailer amplified the cab's drift about 1.4x). Zero-steer drift measured in the NOTES. Waiting for the phone test.
