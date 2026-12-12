@@ -89,7 +89,7 @@ const AMGGT: RosterRow = {
   mass: 1600, lf: 1.3939, lr: 1.2361, len: 4.546, wid: 1.939,
   trackWidth: 1.68, trackR: 1.651,
   tyreWidth: 0.265, wheelR: tyreR(265, 35, 19),
-  drive: 0, brakeBiasF: 0.6, caF: 128000, caR: 106000, mu: 1.35,
+  drive: 0, brakeBiasF: 0.6, caF: 128000, caR: 106000, mu: 1.5,
   curve: realCurve({ idle: 900, low: 0.5, nm: 650, nmFrom: 1750, nmTo: 4750,
     kw: 375, kwAt: 6250, redline: 7000 }),
   redline: 7000, upshiftRpm: 6700, downshiftRpm: 3500, idleRpm: 900,
@@ -105,7 +105,9 @@ const AMGGT: RosterRow = {
 // kerb (1,530 dry; the kerb taken, as the AMG GT's); 4,465 x 1,942 x 1,272 mm, wheelbase 2,704;
 // 255/40 R20 front, 295/35 R20 rear; the final drive 2.93; 314 km/h, 0-100 3.6 s. EST (not on the
 // pages): the 49 / 51 weight split, the track (1.66 / 1.62), the 7,000 limit, the ratios (the ZF
-// 8HP's usual set, 4.696 down to 0.667), Cd 0.34 x 2.0 m^2, the CG, the grip, the springs, ABS and
+// 8HP's upper gears, 1.667 down to 0.667; 1st to 5th shortened to 3.4 / 2.4 / 1.8 / 1.45 / 1.15,
+// which the maker's 3.6 s needs: the ZF set's 4.696 first measured 4.4 s), Cd 0.34 x 2.0 m^2,
+// the CG, the grip, the springs, ABS and
 // ESP fitted. The GT3 car (a 535 hp race build) is not this row.
 const VANTAGE: RosterRow = {
   id: 'aston-vantage', name: 'Aston Martyr Vantage', kind: 'vantage', cls: 'road',
@@ -115,11 +117,11 @@ const VANTAGE: RosterRow = {
   mass: 1630, lf: 1.379, lr: 1.325, len: 4.465, wid: 1.942,
   trackWidth: 1.66, trackR: 1.62,
   tyreWidth: 0.255, wheelR: tyreR(255, 40, 20),
-  drive: 0, brakeBiasF: 0.6, caF: 130000, caR: 108000, mu: 1.35,
+  drive: 0, brakeBiasF: 0.6, caF: 130000, caR: 108000, mu: 1.5,
   curve: realCurve({ idle: 900, low: 0.5, nm: 685, nmFrom: 2000, nmTo: 5000,
     kw: 375, kwAt: 6000, redline: 7000 }),
-  redline: 7000, upshiftRpm: 6700, downshiftRpm: 3500, idleRpm: 900,
-  gears: [4.696, 3.13, 2.104, 1.667, 1.285, 1, 0.839, 0.667], finalDrive: 2.93,
+  redline: 7000, upshiftRpm: 6900, downshiftRpm: 3500, idleRpm: 900,
+  gears: [3.4, 2.4, 1.8, 1.45, 1.15, 1, 0.84, 0.67], finalDrive: 2.93,
   dragC: dragOf(0.34, 2),
   susF: 1.9, susZ: 0.32,
   paint: '#2d5a3d', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
@@ -130,8 +132,9 @@ const VANTAGE: RosterRow = {
 // kg (the page does not say which); 4,544 x 1,196 mm (2,161 wide WITH the mirrors), wheelbase
 // 2,670; 341 km/h, 0-100 ~2.9 s. EST (the page gave none): the 1.93 width without mirrors (the
 // maker's figure, not on the page), the 1.64 / 1.60 track, 245/35 R19 front and 305/30 R20 rear
-// (from memory), the torque's band (5,000-6,500), the 8,000 limit, the ratios and the final drive
-// (set for 341 km/h), the 42 / 58 split, Cd 0.33 x 1.9 m^2, the CG, the grip, the springs, ABS and
+// (from memory), the torque's band (5,000-6,500), the 8,000 limit, the ratios, the final drive
+// 4.13 (the 8,000 limit at 341 km/h in 7th), the grip 1.65 (a 100-0 of 30 m, as its road
+// tests), the 42 / 58 split, Cd 0.33 x 1.9 m^2, the CG, the grip, the springs, ABS and
 // ESP fitted. At 373 kW/t it is above the Supercar class's 289 top: kept in it, no class made.
 const S720: RosterRow = {
   id: 'maclaren-720s', name: 'MacLaren 720S', kind: 's720', cls: 'road',
@@ -141,11 +144,11 @@ const S720: RosterRow = {
   mass: 1419, lf: 1.5486, lr: 1.1214, len: 4.544, wid: 1.93,
   trackWidth: 1.64, trackR: 1.6,
   tyreWidth: 0.245, wheelR: tyreR(245, 35, 19),
-  drive: 0, brakeBiasF: 0.58, caF: 114000, caR: 94000, mu: 1.4,
+  drive: 0, brakeBiasF: 0.58, caF: 114000, caR: 94000, mu: 1.65,
   curve: realCurve({ idle: 1000, low: 0.45, nm: 770, nmFrom: 5000, nmTo: 6500,
     kw: 530, kwAt: 7500, redline: 8000 }),
   redline: 8000, upshiftRpm: 7700, downshiftRpm: 4500, idleRpm: 1000,
-  gears: [3.9, 2.55, 1.85, 1.4, 1.1, 0.88, 0.7], finalDrive: 3.29,
+  gears: [3.9, 2.55, 1.85, 1.4, 1.1, 0.88, 0.7], finalDrive: 4.13,
   dragC: dragOf(0.33, 1.9),
   susF: 1.9, susZ: 0.32,
   paint: '#e8731a', trim: '#16181d', glass: '#2a2f38', rim: '#2a2d34',
@@ -186,7 +189,9 @@ const W190: RosterRow = {
 // gives 190/55 HR 340 and 220/55 VR 365 TRX); 200-203 km/h, 0-100 6.9-7.7 s (7.0 taken). EST (no
 // page had them): the track (1.42 / 1.50, the rear arches 11 cm wider each side per autozine),
 // the 4,500 end of the torque's band, the 6,500 limit, the ratios (3.82 / 2.23 / 1.48 / 1.03 /
-// 0.79) and the final drive (set for 200 km/h), the 37 / 63 split, Cd 0.38 x 1.75 m^2, the CG
+// 0.79) and the final drive (set for 200 km/h), the 37 / 63 split, Cd 0.42 x 1.95 m^2 (set to
+// reach the
+// 200-203), the CG
 // and the springs; no ABS. Its UK traffic count is an EST of 20 (no page had the Turbo 2's).
 const CINQT2: RosterRow = {
   id: 'renolt-cinqt2', name: 'Renolt Cinq Turbo 2', kind: 'cinqt2', cls: 'road',
@@ -201,7 +206,7 @@ const CINQT2: RosterRow = {
     kw: 118, kwAt: 6000, redline: 6500 }),
   redline: 6500, upshiftRpm: 6200, downshiftRpm: 3500, idleRpm: 900,
   gears: [3.82, 2.23, 1.48, 1.03, 0.79], finalDrive: 3.31,
-  dragC: dragOf(0.38, 1.75),
+  dragC: dragOf(0.42, 1.95),
   susF: 1.4, susZ: 0.38,
   paint: '#9aa0a8', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };

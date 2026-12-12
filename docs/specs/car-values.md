@@ -216,6 +216,25 @@ are road cars plus levels"), priced by the road car's value; off, by its rally /
 | sarb-900folk | Saab 900 2.0i 16v | £4,000 [E] | 1990 £13,000 [E] → £37,700 | |
 | volvoh-740folk | Volvo 740 GL 2.3 | £2,500 [E] | 1988 £11,000 [E] → £37,400 | parts cheap |
 
+### Car batch 13 (12-12, behind switches; the pairs' rally builds first)
+
+| id | car | USED | NEW | note |
+|---|---|---|---|---|
+| hiyundai-i20n | Hyundai i20 N Rally2 (2021-) | £180,000 [E] | 2021 €190,000 [E] → £190,000 | the rally build of the road i20 N below |
+| citrone-see3 | Citroen C3 Rally2 (2021-) | £170,000 [E] | 2021 €190,000 [E] → £190,000 | the rally build of the road C3 below |
+
+| id | road car | USED | NEW | note |
+|---|---|---|---|---|
+| hiyundai-i20n | Hyundai i20 N 1.6 T-GDi | £20,000 [E] | 2021 £25,000 [E] → £30,000 | |
+| citrone-see3 | Citroen C3 1.2 PureTech 110 | £8,000 [E] | 2017 £15,500 [E] → £21,700 | |
+| seat-leeon | SEAT Leon Cupra 290 | £15,000 [E] | 2015 £28,000 [E] → £40,900 | |
+| hiyundai-i30n | Hyundai i30 Fastback N Performance | £17,000 [E] | 2018 £29,000 [E] → £39,700 | |
+| mershady-amggt | Mercedes-AMG GT S | £70,000 [E] | 2015 £110,000 [E] → £160,600 | parts dear |
+| aston-vantage | Aston Martin Vantage (2018-) | £85,000 [E] | 2018 £120,000 [E] → £164,400 | parts dear |
+| maclaren-720s | McLaren 720S | £150,000 [E] | 2017 £218,000 [E] → £305,200 | parts dear |
+| mershady-190e | Mercedes 190 E 2.5-16 Evolution II (1990) | £120,000 [E] | 1990 £40,000 [E] → £116,000 | 502 built; parts dear |
+| renolt-cinqt2 | Renault 5 Turbo 2 (1983-86) | £90,000 [E] | 1984 £11,000 [E] → £45,100 | 3,167 built; parts dear |
+
 ## Buying a car (owner 12-02; Story, recorded only)
 
 - NEW is generally dearer than used.
