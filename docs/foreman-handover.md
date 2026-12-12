@@ -4,6 +4,24 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-12 morning)
+
+12-10 08:38 to 12-12: no Rac3r work (12-11 was the local AI setup). Laptop rebooted in between:
+server + tunnel restarted 12-12 06:49 (PIDs file; RAC3R_REPORT_LOG = logs/rac3r-phone-report.jsonl;
+new link in the session). Serves the rac3r clone at 57e5c797 (bow wave passed). Second PC OFF
+(ssh timeout). ~590 MB RAM free: one browser job at a time.
+CI RED on the last 3 round300 runs: settingscheck 44/44 FAIL "tapGate: got null, want undefined";
+simhash/worldhash DIFFERENT on 7 levels (brands-snatch, naffcar, gen-forest, sahara-sandpants,
+highway-ai, highway-traffic, crash-thruston). Foreman to trace each before refreshing refs.
+OWNER 12-12 06:48: 1 restart server YES; 2 fix CI first YES; 3 start J (4 transporter faults) and K
+(commit batch 12 + name sheet) YES; 4 plan the batch 13 list today YES; 5 keep the cargo test build
+(testbuild worktree, test/bow-cargo) until the transporter is rebuilt, then put the rebuild on it;
+6 kei three: "pretty sure it should have culled like 3-5 cars" - CULLED so far: F2 Stocker, Autograss
+Special, Beetle (3); kei three (Capuchino, Beet, Copenn) HELD since 12-08 23:21 -> asked to confirm.
+K's batch 12 list (12-09 23:34, names PROPOSED): Jagwar XJR-9, Sowber-Mershady C9, Ordi R18 TDI,
+Pugoat 908 HDi FAP, Chevvy Silverardo TT, Bigfut Monsta, Fent 942 Varrio, Massie Fergusson 8S.265,
+Fyat Nova 500 F, Renolt Four GTL, Mershady Citarro.
+
 ## Where we are (12-09 evening, after the reboot)
 
 The session stopped about 02:00 and the laptop went down about 05:59 (rebooted 18:26). All four
