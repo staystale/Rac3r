@@ -108,6 +108,11 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
+  // ?loosesolid (owner 12-12): a loose container is the 12.19 x 2.44 m box it is drawn as (not a
+  // circle at its middle), keeps its real 18 t and a box's moment of inertia, so a car barely
+  // moves it and does not spin it, and a rolled trailer is no longer driven through
+  // (cones/coneLong.ts, cones/coneCar.ts)
+  loosesolid: atLoad('loosesolid'),
   // ?stubkink (owner 12-12): the arms a torn wheel left on the car are kinked by the corner's
   // impact damage like an attached wheel's (scaled by the arm's drawn width), upright and rolled
   // (render/cars.ts drawLostWheel, render/carunder.ts), and a thrown arm, shaft or rod is never

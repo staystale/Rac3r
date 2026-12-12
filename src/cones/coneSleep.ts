@@ -6,6 +6,7 @@
 // change it: either wakes it first if it stirred it. New objects join awake; a restart wakes all.
 // A tumbleweed with a breeze never sleeps (its breeze is looked at before the gate).
 import type { ConesCtx, Loose } from './coneTypes.ts';
+import { isLongBox } from './coneLong.ts';
 
 /**
  * AT REST since its last step - still, not spinning or settling, the same spot and the
@@ -15,7 +16,8 @@ import type { ConesCtx, Loose } from './coneTypes.ts';
  * @returns true when its step can be skipped
  */
 export function stillAtRest(obj: Loose) {
-  return obj._restX === obj.x && obj._restY === obj.y && obj._restCk === obj._ck
+  // (a loose box is longer than the grid's reach around a car: it is tested every step)
+  return !isLongBox(obj) && obj._restX === obj.x && obj._restY === obj.y && obj._restCk === obj._ck
     && !obj.vx && !obj.vy && !obj.spin && !(obj.down > 0 && obj.down < 1);
 }
 

@@ -14,6 +14,10 @@ import {
 } from "./coneConsts.ts";
 import { CUSHION_REST, hitCushion } from './coneCushion.ts';
 import type { ConesCtx, Loose, ConeCar } from './coneTypes.ts';
+import { FIX } from '../core/fixes.ts';
+import {
+  LONG_CIRCLES, LONG_FIRST_M, LONG_PITCH_M, LONG_REACH_M, isLongBox, longHit,
+} from './coneLong.ts';
 
 
 /** A box of the car other than its body - an open wheel (fore, lateral: its centre in the car's
@@ -106,6 +110,24 @@ function bodyContact(obj: Loose, car: ConeCar, relX: number, relY: number,
   return { wnx, wny, nearX: pointX, nearY: pointY, pvx, pvy, rel };
 }
 
+/**
+ * A car against a loose box (a container, ?loosesolid): the circles along its length, each pushing
+ * the box out; the sharpest contact is the hit.
+ * @param obj the container
+ * @param car the car
+ * @returns the contact with the largest closing speed, or null
+ */
+function longContact(obj: Loose, car: ConeCar): Contact | null {
+  let best: Contact | null = null;
+  for (let circle = 0; circle < LONG_CIRCLES; circle++) {
+    const along = LONG_FIRST_M + circle * LONG_PITCH_M;
+    const contact = bodyContact(obj, car, obj.x + Math.cos(obj.ang) * along - car.x,
+      obj.y + Math.sin(obj.ang) * along - car.y);
+    if (contact && (!best || contact.rel > best.rel)) best = contact;
+  }
+  return best;
+}
+
 const wheelOfCar: CarBox = { fore: 0, lateral: 0, hl: 0, hw: 0 };
 /**
  * Collide the object with an open-wheeler's exposed wheels (physics/openwheel.ts), when its
@@ -137,6 +159,7 @@ function wheelsContact(obj: Loose, car: ConeCar, relX: number, relY: number) {
  * @returns the object's speed after the hit
  */
 function transferMomentum(obj: Loose, car: ConeCar, contact: Contact) {
+  if (isLongBox(obj)) return longHit(obj, car, contact);
   const { wnx, wny, nearX, nearY, pvx, pvy, rel } = contact;
   const rest = obj.kind === 'tyrestack' ? 0.25 : obj.kind === 'tyre' ? 0.35 : obj.kind
       === 'sheep' ? 0.2 : obj.kind === 'cow' ? 0.1 : obj.kind === 'cushion' ? CUSHION_REST
@@ -154,6 +177,12 @@ function transferMomentum(obj: Loose, car: ConeCar, contact: Contact) {
   obj.vy = pvy + wny * rel * (1 + rest);
   // (a stone takes its share by its weight: cones/stones.ts)
   stonePush(obj, car.spec.mass);
+  // (a piece off a trailer takes its share by its weight, as a stone does)
+  if (FIX.loosesolid && obj.fromLoad) {
+    const share = car.spec.mass / (car.spec.mass + obj.mass);
+    obj.vx *= share;
+    obj.vy *= share;
+  }
 
   let speed = Math.hypot(obj.vx, obj.vy);
   if (speed > MAX_CONE_V) {
@@ -365,6 +394,19 @@ function afterHit(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loose[], re
 }
 
 /**
+ * Where a car touches an object, by the object's shape.
+ * @param obj the object
+ * @param car the car
+ * @param relX the object's x from the car, m
+ * @param relY its y
+ * @returns the contact, or null
+ */
+function contactOf(obj: Loose, car: ConeCar, relX: number, relY: number): Contact | null {
+  if (isLongBox(obj)) return longContact(obj, car);
+  return bodyContact(obj, car, relX, relY) || wheelsContact(obj, car, relX, relY);
+}
+
+/**
  * ONE CAR vs ONE OBJECT. Lifted out of step's loop unchanged except continue -> return, so a
  * single car behaves exactly as before (tools/objcheck, tyrewallcheck, balecheck).
  * @param ctx the cones context
@@ -375,13 +417,14 @@ function afterHit(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loose[], re
 export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loose[]) {
   const relX = obj.x - car.x, relY = obj.y - car.y;
   const distSq = relX * relX + relY * relY;
-  if (distSq > 16) return;
+  const reach = isLongBox(obj) ? LONG_REACH_M : 4;
+  if (distSq > reach * reach) return;
   if (drivenOver(ctx, obj, car, relX, relY)) {
     // (a car rolling over a loose part: a small light impact, crashqueue.ts)
     if (obj.part && distSq < 4) notePart(obj, 'over', 0, car);
     return;
   }
-  const contact = bodyContact(obj, car, relX, relY) || wheelsContact(obj, car, relX, relY);
+  const contact = contactOf(obj, car, relX, relY);
   if (!contact) return;
   noteHit(car, obj.kind);
   const rel = contact.rel;
