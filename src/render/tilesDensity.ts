@@ -8,7 +8,6 @@ import {
 } from "./tilesSteps.ts";
 import type { GroundSink } from "./glground.ts";
 import { flyViewAt } from "./camera.ts";
-import { FIX } from "../core/fixes.ts";
 import type { CamCar, Fly, Tile, TileBudget, View, Cam } from "./types.ts";
 
 /** What the density path reads of the tile cache (tiles.ts) */
@@ -38,7 +37,7 @@ const READY_UPLOADS = 2;
 // readied)
 const CACHE_VIEWS = 1.25;
 
-// ?stepfade: the seconds (wall clock) a swap takes to fade the new step in over the old (about 7
+// the seconds (wall clock) a swap takes to fade the new step in over the old (about 7
 // frames at 60 fps: long enough to read as a blend, short enough to be over before the next swap)
 export const STEP_FADE_S = 0.12;
 // a budget that paints nothing: the fading-out step only shows tiles it already has
@@ -119,7 +118,6 @@ function readyStep(tcx: DensityTiles, ops: DensityOps, sink: GroundSink, step: n
  * @param toStep the step drawn from now on
  */
 function startFade(fromStep: number, toStep: number) {
-  if (!FIX.stepfade) return;
   density.fadeOpacity = density.fadeFrom === toStep ? 1 - density.fadeOpacity : 0;
   density.fadeFrom = fromStep;
   density.fadeMs = performance.now();
