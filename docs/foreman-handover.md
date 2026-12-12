@@ -219,7 +219,9 @@ Workers now: J (H, I free). Waiting on the owner: lorry pull A/B/C, WRC shading 
 12-12: the owner started a drone session ("Acer Matek F4 firmware update") on this laptop. Ground rules
 sent: it leaves ports 8080-8097, tunnels, node/Edge runs (PIDs only, never by image name) and the
 rac3r/GamesStudio folders alone; it messages first before heavy apps (Configurator: pause my browser
-jobs) and before any reboot/driver restart; I never touch USB/COM, drivers or its files.
+jobs) and before any reboot/driver restart; I never touch USB/COM, drivers or its files. It AGREED; it uses
+the drone COM port (COM3), the STM32 bootloader, Documents\Drone-Backups; Configurator later in the
+owner's normal browser - it will message before (I pause browser runs + tell workers) and after.
 
 ## Where we are (12-09 evening, after the reboot)
 
