@@ -176,6 +176,12 @@ waiting for the lock. SMALL STONES: "make standard on every level movable ... on
 highways and not on racetracks, only off-road or rally stages" + "Yes plan B for Dakar" -> worker I
 (Sonnet, worker/i-stones, stones worktree): A1 pass ?looserocks, A2 ?morestones (stages, Dakar,
 highway verge patches; no race tracks), B ?dakarhills. Cargo decisions 1-5 still unanswered.
+OWNER 12-12 cargo answers: (1) YES cars released during the roll so they tumble (low-side cars
+free while the trailer rolls); (2) YES no curtain panels from trailers without curtains (flatbed,
+haulage, military, transporter); (3) FALL_REAR_MPS "I guess so, I don't understand" -> re-asked in
+plain words; (4) YES fix the rolling pin-free trailer re-lined-up behind the cab; (5) stale trailer =
+owner closed the page mid-save, NOT a gameplay bug, dropped. Queued for J (with the pallet stacks)
+when a worker slot frees (K, H, I running = 3).
 
 ## Where we are (12-09 evening, after the reboot)
 
