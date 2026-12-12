@@ -180,6 +180,9 @@ export function registerSfx(next: SfxPlayer | null): void { player = next; }
  * @param opts the variant, distance and extra gain
  */
 export function sfx(event: string, opts?: SfxOpts): void {
+  // (the phone report's sound line: every ask, heard or not - ui/report.ts)
+  REPORT_SFX.push({ event, at: Math.round(performance.now()), heard: !!player });
+  if (REPORT_SFX.length > REPORT_SFX_MAX) REPORT_SFX.shift();
   if (!player) return;
   SFX_LOG.push({ event, at: performance.now() });
   if (SFX_LOG.length > 64) SFX_LOG.shift();
@@ -188,6 +191,17 @@ export function sfx(event: string, opts?: SfxOpts): void {
 
 /** The events asked of the player and when (performance.now, ms): the tools read it. */
 export const SFX_LOG: { event: string; at: number }[] = [];
+// events kept for the next phone report post (a post every few seconds takes them)
+const REPORT_SFX_MAX = 40;
+const REPORT_SFX: { event: string; at: number; heard: boolean }[] = [];
+/**
+ * The sounds asked for since the last call (?report=1): each event, when (ms) and whether the
+ * player was running to play it.
+ * @returns the events, oldest first
+ */
+export function takeReportSfx(): { event: string; at: number; heard: boolean }[] {
+  return REPORT_SFX.splice(0, REPORT_SFX.length);
+}
 
 /**
  * Sets a water bed's level (the crawl or ford loop under a wading car).

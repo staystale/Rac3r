@@ -11,6 +11,7 @@ import { CLOCK, calendarAt } from "../world/clock.ts";
 import { takePostStats, watchDeviceHints } from "./gpustat.ts";
 import { takeCarDrawStats } from "../render/cardrawstat.ts";
 import { takePuffStats } from "../render/puffstat.ts";
+import { takeReportSfx } from "../audiosfx.ts";
 import { hasPageErrors, takePageErrors, watchPageErrors } from "./pageerrors.ts";
 
 const REPORT_FRAMES = 300;   // frames per post (~5 s)
@@ -68,6 +69,8 @@ export function createReporter(query: string, level: () => string,
       carDraw: takeCarDrawStats(level()),
       // (where puffs stop being drawn, by cause: render/puffstat.ts)
       puffs: takePuffStats(),
+      // (the sounds asked for since the last post, and whether the player could play them)
+      sfx: takeReportSfx(),
       // (the frames' extra numbers' names, the device's hints - ui/gpustat.ts)
       stat: takePostStats(),
       // (the page's errors since the last post, each counted - ui/pageerrors.ts)
