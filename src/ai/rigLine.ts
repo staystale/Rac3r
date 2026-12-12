@@ -6,6 +6,7 @@
 // under a share of the trailer's tip point (rigBendSpeed: the speed plan, ai/line.ts planSpeeds).
 // The numbers a field tractor carries come from game/grid.ts towFieldTrailer.
 import type { AiRig } from '../cars.ts';
+import type { Path } from './types.ts';
 
 /** The share of its tip point (m/s2) a rig may pull at the trailer's axle on a steady bend. */
 export const RIG_TIP_SHARE = 0.7;
@@ -15,7 +16,7 @@ const AXLE_MIN_SHARE = 0.4;
 // m the off-tracking must reach before the line is moved for it, and the share of it moved
 const LEAN_FROM_M = 0.3, LEAN_SHARE = 0.9;
 // m ahead of the cab the bend is read at (a driver swings out before the bend)
-export const LEAN_AHEAD_M = 12;
+const LEAN_AHEAD_M = 12;
 
 /**
  * The radius the trailer's axle group runs on round a steady bend of the cab's path.
@@ -25,7 +26,8 @@ export const LEAN_AHEAD_M = 12;
  */
 export function axleRadius(radiusM: number, rig: AiRig): number {
   const reach = rig.reachM;
-  return Math.max(AXLE_MIN_SHARE * radiusM, Math.sqrt(Math.max(0, radiusM * radiusM - reach * reach)));
+  return Math.max(AXLE_MIN_SHARE * radiusM,
+    Math.sqrt(Math.max(0, radiusM * radiusM - reach * reach)));
 }
 
 /**
@@ -66,4 +68,22 @@ export function rigAim(aimM: number, leanM: number, halfRoadM: number): number {
   if (Math.abs(moved) <= edge) return moved;
   return Math.abs(aimM) >= edge && Math.sign(aimM) === Math.sign(leanM) ? aimM
     : Math.sign(moved) * edge;
+}
+
+/**
+ * Where a rig aims across the road at a place on its path: the aim moved off the bend's inside
+ * by the trailer's off-tracking, for the tighter of here and LEAN_AHEAD_M on.
+ * @param path the path (its points' radius and turn)
+ * @param nearIdx the rig's place on it
+ * @param aimM the aim without the lean, m off the road's middle
+ * @param rig the rig's numbers and the line's half width of road, m
+ * @param rig.rig the rig's numbers
+ * @param rig.halfRoadM the half width of the line's road, m
+ * @returns m off the road's middle
+ */
+export function rigAimAt(path: Path, nearIdx: number, aimM: number,
+  rig: { rig: AiRig; halfRoadM: number }): number {
+  const here = path.pts[nearIdx], ahead = path.pts[(nearIdx + Math.round(LEAN_AHEAD_M / path.sp))
+    % path.n], bend = ahead.R < here.R ? ahead : here;
+  return rigAim(aimM, rigLean(bend.R, bend.turn, rig.rig), rig.halfRoadM);
 }

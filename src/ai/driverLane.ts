@@ -8,7 +8,7 @@ import { inTrackUnderpass, underSpan } from "../world/trackunder.ts";
 import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
-import { LEAN_AHEAD_M, rigAim, rigLean } from "./rigLine.ts";
+import { rigAimAt } from "./rigLine.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
@@ -215,12 +215,8 @@ export function laneStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number, sp
   const shape = path === main ? cornerNudge(drv, car, nearIdx) : null;
   if (shape) latT += shape.here;
   // (a towing rig takes a bend wide, its trailer cuts the inside - ai/rigLine.ts)
-  if (car.spec.aiRig && path === main) {
-    const ahead = pts[(nearIdx + Math.round(LEAN_AHEAD_M / path.sp)) % path.n];
-    const bend = ahead.R < pts[nearIdx].R ? ahead : pts[nearIdx];
-    const lean = rigLean(bend.R, bend.turn, car.spec.aiRig);
-    latT = rigAim(lineOff + latT, lean, drv.line.hw) - lineOff;
-  }
+  if (car.spec.aiRig && path === main) latT = rigAimAt(path, nearIdx, lineOff + latT,
+    { rig: car.spec.aiRig, halfRoadM: drv.line.hw }) - lineOff;
   return { latT, lineOff, startK, shape };
 }
 
