@@ -50,6 +50,13 @@ moresounds. The catch logs no stack. Re-ran the failed job once (12-12). main NO
 DONE 12-12: the re-run PASSED (menucheck flaky: the audio throw is intermittent, still a real bug;
 asked the owner to log its stack). Every check-run on c50917dd green -> MAIN MOVED to c50917dd
 (fast-forward from e9dcbb7b); served clone on origin/main c50917dd (src same as 57e5c797).
+J DONE 12-12 (worker/j-cargodeck 3ea68faa, pushed, not merged; reviewed: code reuses drawRolledBody,
+strips j-before2 vs j-fix1 checked by me): (2) side fixed (wrapped lean, unsigned cross), (3) cars
+drawn rolled with the tipping trailer, (4) = test link lacked &cargoroll=1 (added). (1) NO BUG: freed
+cars slide at 0.3 g friction, so only a roll (~32 m/s, 3/3) or a lorry-size rear hit (+5.6 m/s)
+frees/moves them; braking slides them to the headboard. OWNER DECISION asked. Frame: simMs+drawMs
++0.5/+1.3/+1.9 ms (mean +1.2) with cargoloose, p95 35 ms in 2 of 3 rounds; rolled-state cost not
+measured. TEST LINK: testbuild worktree now test/cargo2 = 3ea68faa, port 8097 + tunnel (PIDs file).
 
 ## Where we are (12-09 evening, after the reboot)
 
