@@ -518,5 +518,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'changes (hairpins), a road that flickers, cliffs and drops that read worse than before, '
       + 'a slower frame rate.',
   },
+  {
+    id: 'strapwear',
+    added: '2026-12-12',
+    name: 'Lighter knocks wear a trailer\'s straps: a transporter loses a car after a few bumps',
+    where: 'Test link + &cargomore=1&cargoloose=1&strapwear=1: the Scanyah with the CAR '
+      + 'TRANSPORTER, then a pallet flatbed and a curtainsider',
+    try: 'Back or side the rig into a wall, or let a car tap the trailer, at 10 to 20 km/h a few '
+      + 'times: no piece comes off from one light knock, but after several the straps wear and '
+      + 'a car (or pallet) slides off the back. A hard hit loosens pieces from a lower speed '
+      + 'than before. Ordinary driving, kerbs and light taps still never break a strap.',
+    wrong: 'A piece that falls off on one light tap or in plain driving, a load that never comes '
+      + 'off however often you knock it, the game behaving differently with the switch off.',
+  },
 
 ];

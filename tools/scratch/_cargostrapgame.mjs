@@ -11,7 +11,7 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1&cargo=1`
-    + `&cargomore=1&cargoloose=1&autopilot=${KMH}`);
+    + `&cargomore=1&cargoloose=1&autopilot=${KMH}${process.env.QX || ""}`);
   await page.waitForTimeout(1200);
   await page.mouse.click(195, 422);
   await page.waitForTimeout(800);
@@ -35,7 +35,7 @@ try {
       }
       const load = game.car.trailer && game.car.trailer.load;
       return { v: Math.round(Math.hypot(game.car.vx, game.car.vy)), dist: Math.round(game.car.x), disty: Math.round(game.car.y), rolled: !!(game.car.trailer?.roll || game.car.roll),
-        strap: load && +load.strap.toFixed(3), ev: window.__ev, wear: load && load.wear, lost: load && load.lost };
+        strap: load && +load.strap.toFixed(3), minPiece: load && +Math.min(...load.pieces.map((p) => p.strap)).toFixed(3), ev: window.__ev, wear: load && load.wear, lost: load && load.lost };
     });
   }
   console.log('highway', CHOICE, KMH, 'km/h', SECS, 's', JSON.stringify(last),

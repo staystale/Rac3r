@@ -49,7 +49,7 @@ for (const choice of cargoArg.split(',')) {
   }
   const load = trailer.load;
 console.log(`${levelId} ${choice}${ROUGH ? ' ROUGH' : ''}: ${drv.state.travelled >= total * LAPS ? 'LAP' : 'DNF'} `
-    + `${time.toFixed(0)} s, off road ${offT.toFixed(1)} s | strap ${(load.strap * 100).toFixed(1)}% `
+    + `${time.toFixed(0)} s, off road ${offT.toFixed(1)} s | strap ${(load.strap * 100).toFixed(1)}% min piece ${(Math.min(...load.pieces.map((p) => p.strap)) * 100).toFixed(1)}% `
     + `wear landing ${load.wear.landing.toFixed(3)} lateral ${load.wear.lateral.toFixed(3)} `
     + `rough ${load.wear.rough.toFixed(3)} | lost ${load.lost}/${load.pieces.length}`
     + (process.env.HIST ? ' HIST ' + JSON.stringify(HIST) : '') + (trailer.roll || car.roll ? ' ROLLED ' + globalThis.__rolledAt : ''));

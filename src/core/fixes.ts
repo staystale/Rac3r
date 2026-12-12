@@ -159,6 +159,10 @@ export const FIX = {
   // a tarpaulin, and a car transporter, loaded and empty
   cargomore: atLoad('cargomore'),
   cargoloose: atLoad('cargoloose'),
+  // ?strapwear (owner 12-12): lighter hits wear a load's straps, and the hit that loosens a piece
+  // starts lower (4.5 / 12 m/s, was 6 / 16), on every load, most on a car transporter
+  // (physics/cargoloose.ts loadHit)
+  strapwear: atLoad('strapwear'),
   longcam: atLoad('longcam'),
   // ?rigpull (owner 12-12, option A): the motorway's crown halved (0.03 to 0.015, every highway
   // road type) and the trailer's body gets its own slope force, so a rig no longer drifts to the
