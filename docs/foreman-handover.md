@@ -257,6 +257,12 @@ H DONE browser items: Sardinia/Ouninpohja/Safari/Acropolis step like Knobhill (s
 off/on), Shelsley banks fine, Turini too dark (night) to judge cliffs; Sardinia frame 66.6 -> 50.0 ms
 median (cheaper, no blur); fmload clean; simhash off SAME. MERGED 2a078f5a (rigpull + wrcshade),
 SERVED both links. Workers now: J (pallets/logs/containers browser checks).
+J DONE (j-pallets 655aab93) MERGED 68efabd8, SERVED: pallet stacks 26 x 2 (STACK_BURSTS), logs/pipes
+one at a time per row 0.3 s apart and rolling (strip checked by me: logs drawn per piece on the deck,
+roll off singly), rolled flatbed draws only pieces aboard, container 40 ft 12.19 x 2.44 m 18 t (stays
+aboard in 6/8 rolls). Stale blank lock (H emptied it) cleared; memory note: delete, never empty.
+H (Sonnet) on worker/h-passcargo: PASS cargo, cargospill, cargoroll, truckdebris, rollsound (cargomore +
+cargoloose stay until the owner tests logs/containers).
 
 ## Where we are (12-09 evening, after the reboot)
 
