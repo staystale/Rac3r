@@ -137,6 +137,15 @@ every atLoad switch (proven: fails with turini hidden) - 442c9c8c (local). Copie
 worktree (untracked + index.json) and the served clone moved to 442c9c8c (both links serve them).
 Not re-measured on a phone-size page (browser busy); menuflow paintAll now has nothing to paint.
 Batch 12 pass + thumbs still to PUSH (after fb0825a6's renderhash shards finish).
+PUSHED a484f086 (batch 12 pass, thumbs, thumbcheck, scratch _terrainvar) - one CI run. fb0825a6 CI:
+checks + verify + 11/12 renderhash green.
+OWNER 12-12: (a) "Lorries with trailers always seem to pull to the left ... fix it"; (b) "Sardinia,
+and maybe some of the WRC new levels, don't seem to have terrain texture ... all levels should have
+terrain, even if subtle ... quite flat"; "other than that Sardinia and the WRC changes seem good".
+Node measure (_terrainvar): WRC slope spread is NOT below textured levels (sardinia 0.045/0.034,
+knobhill 0.049/0.128, llanfair 0.038/0.037) -> look/painter question. Both queued to H after bent
+arms (worker/h-rigpull): measure drift solo vs each trailer, find the cause; terrain: pictures +
+cause + proposal, no build before my reply.
 
 ## Where we are (12-09 evening, after the reboot)
 
