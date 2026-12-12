@@ -94,6 +94,13 @@ that is a PASS (batch 12 standard + names).
 OWNER 12-12: "B is what i meant" = the SOUND error; stack logging added (3bdd98f1, local), menucheck
 x3 running to catch it. Cargo test link (3ea68faa): "Much better but the cars should roll if the
 transporter rolls, not just come off on their wheels" -> sent to J (part of the roll-release job).
+OWNER 12-12 ANSWERS: (1) BENT WISHBONES: YES (torn wheel, arms not thrown: bent in and back by the
+frame rail's bend; big hits throw them as now) -> worker H. (2) BATCH 12 PASSED ("yes": all 11 standard
+with the current names; switches xjr9 c9 r18tdi p908 silverardo bigfut fent942 mf8s nova500 renolt4
+citarro deleted) -> foreman. (3) ROLL-OFF ON WHEELS: "only if straps are broken - otherwise no": a car
+whose strap has broken rolls on its wheels (rolling resistance, not crate friction) so pulling away /
+uphill rolls it off the back; a strapped car never moves -> J after the roll-release job. Also told
+the owner about ?longcam (waits for the phone test; cargo link + &longcam=1).
 
 ## Where we are (12-09 evening, after the reboot)
 
