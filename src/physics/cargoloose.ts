@@ -1,4 +1,4 @@
-// physics/cargoloose.ts - A TRAILER'S LOAD CAN COME OFF (?cargoloose).
+// physics/cargoloose.ts - A TRAILER'S LOAD CAN COME OFF.
 // The load is pieces (pallets, pipes, logs, crates, a container, a box's freight, a transporter's
 // cars) each with a place on the trailer and its own damage, held by straps that wear. A hard hit
 // on the trailer, a roll, or REALLY rough driving (a hard landing, a long hard corner, kerbs and
@@ -6,7 +6,6 @@
 // centre of gravity lower, and is queued (load.out) for game/sim.ts to throw as a loose object.
 // The state is readable from a script (trailer.load) and on ?dev=1 (loadLine). Without the switch
 // nothing here is built or read.
-import { FIX } from '../core/fixes.ts';
 import { CARGO_CHOICES } from './cargo.ts';
 import { TRANSPORTER_CARS } from './loadcars.ts';
 import { CAR_FREE_W, fitLengths, isRoundLoad, laneOf, leanOf, newDeckState, stepDeck,
@@ -73,14 +72,13 @@ const STRAP_LOOSE = 0.3;
 // nearest piece (share x this)
 const WORN_CHANCE = 0.15, HIT_WEAR = 0.5;
 // a hit's speed change (m/s) that starts loosening pieces, and the span to sure: a flatbed's loads
-// from IMPACT_V0, a curtainsider's or box's freight only in a MAJOR crash
-const IMPACT_V0 = 6, MAJOR_V0 = 16, IMPACT_SPAN = 10;
-// ?strapwear: the same starts, lower, m/s (a car transporter's cars are freed as a flatbed's load)
-const IMPACT_V0_WEAR = 4.5, MAJOR_V0_WEAR = 12;
-// ?strapwear: a hit from this share of the start up to the start only wears straps (no free roll,
+// from IMPACT_V0, a curtainsider's or box's freight only in a MAJOR crash (a car transporter's cars
+// are freed as a flatbed's load), m/s
+const IMPACT_V0 = 4.5, MAJOR_V0 = 12, IMPACT_SPAN = 10;
+// a hit from this share of the start up to the start only wears straps (no free roll,
 // no damage), by a loosen share rising from 0 to WEAR_SHARE_MAX across that band
 const WEAR_FROM_SHARE = 0.5, WEAR_SHARE_MAX = 0.3;
-// ?strapwear: a car's impulse on the trailer (contact.ts carContact) counts as the speed change it
+// a car's impulse on the trailer (contact.ts carContact) counts as the speed change it
 // gives a car of this mass, kg, so what hit the load sets its strength, not how little the heavy
 // trailer's own speed moved
 const STRIKE_REF_KG = 1400;
@@ -133,7 +131,7 @@ const layoutOf = (cargo: string | undefined): Layout | undefined =>
  * Whether a trailer's cargo is one this builds a load for (a new trailer's; an id that is neither
  * a load, a tanker nor a bare deck is reported once).
  * @param cargo the spec's cargo id (none: the curtainsider)
- * @returns true when ?cargoloose is on and the cargo has pieces
+ * @returns true when the cargo has pieces
  */
 export function hasLoad(cargo: string | undefined): boolean {
   const layout = layoutOf(cargo);
@@ -142,7 +140,7 @@ export function hasLoad(cargo: string | undefined): boolean {
     REPORTED.add(cargo);
     console.warn(`cargoloose: no load layout for cargo "${cargo}"`);
   }
-  return !!FIX.cargoloose && !!layout;
+  return !!layout;
 }
 
 /**
@@ -285,7 +283,7 @@ function loosen(body: LoadBody, share: number, along: number | null, rnd: () => 
 
 /**
  * A hit on the trailer (damage.ts hit): a hard one loosens its load, from the side it came from;
- * with ?strapwear a lighter one only wears the straps.
+ * a lighter one only wears the straps.
  * @param body the trailer
  * @param deltaV the speed change, m/s
  * @param fore where it came from along the trailer, unit (+ ahead)
@@ -297,12 +295,11 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
   const load = body.load;
   if (!load) return;
   const major = layoutOf(body.spec.cargo)?.major;
-  const wear = FIX.strapwear;
-  const from = major ? (wear ? MAJOR_V0_WEAR : MAJOR_V0) : (wear ? IMPACT_V0_WEAR : IMPACT_V0);
+  const from = major ? MAJOR_V0 : IMPACT_V0;
   const along = fore * body.spec.len / 2;
   if (deltaV <= from) {
     const low = from * WEAR_FROM_SHARE;
-    if (wear && deltaV > low) {
+    if (deltaV > low) {
       loosen(body, WEAR_SHARE_MAX * (deltaV - low) / (from - low), along, rnd, speed, true);
     }
     return;

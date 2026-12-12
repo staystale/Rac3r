@@ -21,7 +21,6 @@
 import { climbOf } from './highway/hillgrade.ts';
 import { bayOut, bayBehind } from "./highway/laybys.ts";
 import { pruneHedges, resetHedges } from "./highway/hedges.ts";
-import { FIX } from "./core/fixes.ts";
 import { readSettings } from "./core/settings.ts";
 import { createSubtrack, ghostSegment } from "./world/subtrack.ts";
 import { meterEvent } from "./ui/meter.ts";
@@ -496,8 +495,8 @@ const roadsideOf = (level: HwLevel, cfg: HwCfg) => cfg.theme === 'canyon'
     cityGround(dist, offset, halfWidth, level.seed) : undefined;
 const settings = readSettings(typeof location !== 'undefined' ? location.search : '');
 // the road's crown (m of rise per m from the edge): every road type of the endless highway shares
-// this one camber (createHighway); ?rigpull halves it, 3% put all three lanes on one side's slope
-const CROWN = 0.03, CROWN_LOW = 0.015;
+// this one camber (createHighway); 3% put all three lanes on one side's slope, so it is halved
+const CROWN = 0.015;
 const QUERY_PRESET = typeof location !== 'undefined' ? settings.highwayDebug : null;
 export function createHighway(seed: number = 4242, preset: string = 'motorway') {
   const pick = roadPick(preset), view = pick.scenery || 'countryside',
@@ -513,7 +512,7 @@ export function createHighway(seed: number = 4242, preset: string = 'motorway') 
     scenery: view,
     base: baseOf(cfg),
     subtrack: null,
-    camber: { maxDeg: 0, refR: 60, crown: FIX.rigpull ? CROWN_LOW : CROWN, edge: 5, sections: [] },
+    camber: { maxDeg: 0, refR: 60, crown: CROWN, edge: 5, sections: [] },
     zones: [],
     bumps: [],
     covers: [],

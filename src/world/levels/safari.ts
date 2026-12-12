@@ -1,4 +1,4 @@
-// world/levels/safari.ts - SAFARI (?safari, TODO 3c item 2: the fourth WRC stage, after the Col de
+// world/levels/safari.ts - SAFARI (TODO 3c item 2: the fourth WRC stage, after the Col de
 // Turini, Ouninpohja and Sardinia): the Safari Rally's Kenya - fast rough red-earth road across
 // open savannah, dust, flat-topped acacias, a water splash or two. The road is the track
 // "Sandharvest kedong" near Naivasha (OSM way 815172853, ASSUMED to be near the rally's Kedong

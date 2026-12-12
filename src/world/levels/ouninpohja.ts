@@ -1,4 +1,4 @@
-// world/levels/ouninpohja.ts - OUNINPOHJA (?ouninpohja, TODO 3c item 2: the second famous WRC
+// world/levels/ouninpohja.ts - OUNINPOHJA (TODO 3c item 2: the second famous WRC
 // stage, after the Col de Turini): the Rally Finland classic - fast flowing gravel through forest
 // and blind crests that launch the cars. The road is Ouninpohjantie (OSM), traced by
 // tools/ouninpohjatrace.mjs with its real heights (venues/ouninpohja.ts), half scale, the middle

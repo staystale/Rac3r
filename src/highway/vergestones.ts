@@ -1,11 +1,10 @@
-// highway/vergestones.ts - SMALL STONES ON THE VERGE (?morestones, owner 12-12: "side of highways
+// highway/vergestones.ts - SMALL STONES ON THE VERGE (owner 12-12: "side of highways
 // sometimes", "only off-road on highways"): now and then a patch of small loose stones lies on one
 // verge, past the guard rail's line, as the road is dressed (cones/stones.ts: the pebble, the rock
 // and the small boulder, shoved when hit). Open roads only (no walls, no city). Each patch is
 // decided by the road's seed and its place along the road, so the same road has the same stones
 // whichever way its stretches were dressed; they are tagged with their road distance like the
 // other litter, so the highway's cull takes them as it takes that.
-import { FIX } from '../core/fixes.ts';
 import { lcg } from '../core/random.ts';
 import { rollStoneKind } from '../world/levels/spikesdress.ts';
 import { nearBarrier } from '../world/morestones.ts';
@@ -36,7 +35,7 @@ const windowSeed = (seed: number, window: number): number =>
  */
 export function layVergeStones(ctx: DressCtx): void {
   const { level, state, road, firstIdx, endIdx, halfWidth, pointAt, loose } = ctx;
-  if (!FIX.morestones || !loose || level._cfg.theme === 'city') return;
+  if (!loose || level._cfg.theme === 'city') return;
   for (let idx = firstIdx; idx < endIdx; idx++) {
     const window = Math.floor(road[idx].s / WINDOW_M);
     const rand = lcg(windowSeed(state.seed, window));

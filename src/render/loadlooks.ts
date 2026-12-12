@@ -1,4 +1,4 @@
-// render/loadlooks.ts - A TRAILER'S LOAD ON THE GROUND (?cargoloose; world/loadthrow.ts): a steel
+// render/loadlooks.ts - A TRAILER'S LOAD ON THE GROUND (world/loadthrow.ts): a steel
 // pipe, a log and a container from above, in metres about the object's middle, as
 // render/objects.ts draws the other debris (the pallets, crates and boxes it already has). Their
 // sizes are the objects' own (cones/coneConsts.ts DEBRIS): short lengths of what is 6 to 12 m on

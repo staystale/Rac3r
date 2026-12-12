@@ -1,4 +1,4 @@
-// physics/cargodeck.ts - A TRAILER'S LOAD ON ITS DECK (?cargoloose; physics/cargoloose.ts owns the
+// physics/cargodeck.ts - A TRAILER'S LOAD ON ITS DECK (physics/cargoloose.ts owns the
 // pieces and their straps). A piece whose strap is gone is FREE: it slides along its lane of the
 // deck, driven by what the trailer does (braking throws it forward, accelerating or a climb back),
 // held by the deck's friction, stopped by the headboard at the front, by the piece in front of it

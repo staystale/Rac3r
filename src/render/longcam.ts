@@ -1,4 +1,4 @@
-// render/longcam.ts - THE LONG VEHICLE'S INPUTS TO THE CAMERA (?longcam). Not a camera of its own:
+// render/longcam.ts - THE LONG VEHICLE'S INPUTS TO THE CAMERA. Not a camera of its own:
 // render/camera.ts keeps its one follow, its one speed zoom with its spring and hold bands, its one
 // look-ahead. A long vehicle - a cab with its trailer hitched (not pinFree), or one body of
 // LONG_BODY_M or more (the buses, the Routemaster, the Kamass) - adds two inputs to them:
@@ -7,7 +7,6 @@
 //  - reversing: a bias toward the rig's rear is added to the look-ahead (camera.ts followCar), and
 //    the look-ahead is kept where the rig stays in view.
 // Every other car keeps today's camera exactly.
-import { FIX } from '../core/fixes.ts';
 
 /** What this reads of a body: its place, size and heading. */
 interface Body { x: number; y: number; heading: number; spec: { len: number; wid: number };
@@ -53,7 +52,6 @@ function corners(body: Body): Rig {
  * @returns the corners of the cab and its hitched trailer, or of one long body
  */
 export function longRig(car: unknown): Rig | null {
-  if (!FIX.longcam) return null;
   const cab = car as Towing;
   if (!cab.spec || !Number.isFinite(cab.x + cab.y + cab.heading)) return null;
   const trailer = cab.trailer && !cab.trailer.pinFree ? cab.trailer : null;

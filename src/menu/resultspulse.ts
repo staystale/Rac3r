@@ -1,5 +1,5 @@
 // resultspulse.ts - the player's plate on the results (the podium step's name, the YOU line, the
-// table row) flashes on each note of the place jingle (?jingleclear), then returns to its own look.
+// table row) flashes on each note of the place jingle, then returns to its own look.
 
 /** The jingle the results played and when it started (performance.now, ms). */
 export interface PlayedJingle { event: string; startedMs: number }

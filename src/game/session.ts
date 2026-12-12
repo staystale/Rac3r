@@ -40,7 +40,6 @@ import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
 import { clearRigSpot, isTowing } from './gridlen.ts';
 import { shared, game } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { noteCarReset } from '../audiocrash.ts';
 import { flushRaceSounds } from './crashsounds.ts';
 import { refitTrailer, type Tractor } from '../physics/trailer.ts';
@@ -312,7 +311,7 @@ export function doReset() {
   repair(game.car);   // DAMAGE: RESET mends the car (user); the repair bill keeps counting
   // (its trailer too, the same way - it is lined up behind the car again by
   // physics/trailer.ts hitchTrailer)
-  // (?cargoloose: the trailer as the race began - full load, full tank - and what it threw gone)
+  // (the trailer as the race began - full load, full tank - and what it threw gone)
   if (refitTrailer(game.car as Tractor)) clearThrownLoad(game.cones, game.traffic);
   const trailer = (game.car as Tractor).trailer;
   if (trailer) repair(trailer);
@@ -502,7 +501,7 @@ function startField() {
  * session's race puts the race bus back to full level (the results turned it down).
  */
 export function doRestart() {
-  if (FIX.jingleclear && shared.mode === 'session') shared.audio.setMenuRace(false);
+  if (shared.mode === 'session') shared.audio.setMenuRace(false);
   if (loadScreenOn() && !loadingNow()) {
     runLoading(LEVEL.name, [{ key: 'restart', weight: 0.5, work: restartNow }, ...readyStages()]);
     return;

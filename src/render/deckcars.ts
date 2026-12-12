@@ -1,9 +1,8 @@
-// render/deckcars.ts - THE CARS ON A LOADED TRANSPORTER (?cargoloose; physics/loadcars.ts). Each is
+// render/deckcars.ts - THE CARS ON A LOADED TRANSPORTER (physics/loadcars.ts). Each is
 // a real roster car drawn with its own road sprite at its place on its deck, in one line nose to
 // tail: the lower deck's first and a little darker, the upper deck's over them with a soft shadow.
 // A car that has come off (the piece's aboard false) is not drawn. The context is the trailer's: at
 // its middle, turned to its heading, scaled to sprite pixels.
-import { FIX } from '../core/fixes.ts';
 import { leanOf, rowOf, type DeckBody } from '../physics/cargodeck.ts';
 import type { CargoLoad, LoadPiece } from '../physics/cargoloose.ts';
 import { makeCar } from '../vehicle.ts';
@@ -79,7 +78,7 @@ function drawRolledDeckCars(carsCtx: DeckCtx, trailer: object, load: CargoLoad):
  */
 export function drawDeckCars(carsCtx: DeckCtx, trailer: object): void {
   const load = (trailer as { load?: CargoLoad }).load;
-  if (!FIX.cargoloose || !load) return;
+  if (!load) return;
   if ((trailer as DeckBody).roll?.phi) {
     drawDeckPieces(carsCtx.view.ctx, trailer, leanOf(trailer as DeckBody));
     drawRolledDeckCars(carsCtx, trailer, load);

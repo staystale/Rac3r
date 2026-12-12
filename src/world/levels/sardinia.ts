@@ -1,4 +1,4 @@
-// world/levels/sardinia.ts - SARDINIA (?sardinia, TODO 3c item 2: the third WRC stage, after the
+// world/levels/sardinia.ts - SARDINIA (TODO 3c item 2: the third WRC stage, after the
 // Col de Turini and Ouninpohja): Rally Italia Sardegna - narrow rough rocky gravel through scrub.
 // The road is a grade-2 track near Pattada / Monte Lerno (OSM way 143209038), traced by
 // tools/sardiniatrace.mjs with its real heights (venues/sardinia.ts), half scale, ~4.1 km, 6.5 m

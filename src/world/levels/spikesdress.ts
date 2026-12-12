@@ -3,7 +3,6 @@
 // rock props, small, not solid), and the MOVABLE stones on its edges and the insides of its tight
 // corners (cones/stones.ts - loose objects, at most SPIKE_ROCKS_MAX). Both seeded,
 // the same every build, never on any part of the road.
-import { FIX } from '../../core/fixes.ts';
 import { lcg } from '../../core/random.ts';
 import { querySubtrack } from '../tyrewall.ts';
 import type { Cone, Prop, Subtrack } from '../types.ts';
@@ -24,7 +23,7 @@ const SPIKE_ROCKS_MAX = 160, ROCKS_EVERY_M = 2, ROCKS_TIGHT_DEG = 35, ROCKS_SPAN
 const ROCKS_IN_M = 0.6, ROCKS_OUT_M = 1.4, ROCKS_BIG_GAP_M = 1.2;
 // a movable stone's size by chance: a pebble, a rock, a small boulder (cones/stones.ts)
 const ROCK_SIZES: [string, number][] = [['stone', 0.6], ['stonemid', 0.3], ['stonebig', 0.1]];
-// (?pebblefix) a pebble that would lie on the road is moved to PEBBLE_OUT_M past the edge (then
+// a pebble that would lie on the road is moved to PEBBLE_OUT_M past the edge (then
 // further out in PEBBLE_STEP_M steps, up to PEBBLE_TRIES, where another leg of the road is
 // near); a pebble less than PEBBLE_ROAD_M past the edge counts as on the road (the stone check's
 // rule); the few left on the road lie on road turning under PEBBLE_KEEP_DEG in ROCKS_SPAN_M
@@ -102,8 +101,7 @@ export function spikeRocks(sub: Subtrack, endDist: number): Cone[] {
     const x = spot.x + spot.nx * off, y = spot.y + spot.ny * off;
     const kind = rollStoneKind(rand);
     if (kind === 'stone') {
-      const lies = FIX.pebblefix ? pebbleSpot(sub, kept, { dist, turn, side, spot, x, y })
-        : { x, y };
+      const lies = pebbleSpot(sub, kept, { dist, turn, side, spot, x, y });
       const rot = rand() * Math.PI * 2;
       if (lies) out.push({ kind, x: lies.x, y: lies.y, rot });
     } else {
@@ -132,7 +130,7 @@ interface PebbleRoll {
 }
 
 /**
- * (?pebblefix) Where a rolled pebble lies: where it was rolled when that is off the road, or on
+ * Where a rolled pebble lies: where it was rolled when that is off the road, or on
  * the road when the road is straight there and far from the last pebble left on it; else moved
  * out past the edge on its own side.
  * @param sub the road

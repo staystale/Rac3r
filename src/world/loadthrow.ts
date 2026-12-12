@@ -1,4 +1,4 @@
-// world/loadthrow.ts - A TRAILER'S LOAD THROWN OFF (?cargoloose; physics/cargoloose.ts load.out).
+// world/loadthrow.ts - A TRAILER'S LOAD THROWN OFF (physics/cargoloose.ts load.out).
 // Each piece that came loose becomes a loose object (the cones system, as a crashed car's part):
 // pallets, crates and boxes the roadside debris kinds that already break, pipes, logs and a
 // container the heavy new kinds (cones/coneConsts.ts DEBRIS). It starts where it lay on the
@@ -52,7 +52,7 @@ interface LooseList { list: { part?: boolean }[]; add(extra: object): void }
 
 /**
  * A RESET or RESTART puts the load back on its trailer, so what it threw goes: the pieces on the
- * ground and the cars it let off (?cargoloose).
+ * ground and the cars it let off.
  * @param loose the loose objects (game.cones)
  * @param traffic the traffic
  */

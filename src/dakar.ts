@@ -1,4 +1,4 @@
-// dakar.ts - THE DAKAR STAGE GENERATOR (?dakar, owner 11-09 / 11-10 / 12-06): an open-desert rally
+// dakar.ts - THE DAKAR STAGE GENERATOR (owner 11-09 / 11-10 / 12-06): an open-desert rally
 // stage from a seed: a route across the Sahara, wide checkpoint GATES along it, dune fields of soft
 // sand, rock fields, a few villages and wells, and rock formations (Deaf Valley's: buttes,
 // hoodoos, arches) - and no road to follow (the route is only the engine's line: Subtrack.hidden).
@@ -22,7 +22,6 @@ import type { Build, RoutePt } from './dakarlib.ts';
 import { dakarField } from './dakarfield.ts';
 import { layJunk } from './dakarjunk.ts';
 import { layHillsAndPits } from './dakarhills.ts';
-import { FIX } from './core/fixes.ts';
 import { makeGroundField } from './world/groundfield.ts';
 import { clearOfRoute, layTerrain } from './dakarterrain.ts';
 import type { DakarGate } from './world/dakartypes.ts';
@@ -327,7 +326,7 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
   layScatter(build);
   layCamps(build);
   layTerrain(build);
-  if (FIX.dakarhills) layHillsAndPits(build, seed);
+  layHillsAndPits(build, seed);
   layJunk(build, gates);
   const road = route.map((point): Point => [point.x, point.y]), count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], STOP_M);

@@ -8,7 +8,7 @@ const browser = await launchBrowser({ args: ['--disable-gpu'] });
 let bad = 0;
 try {
   const errors = [];
-  const page = await openPage(browser, srv.url, id, errors, '&dakar=1&noaudio=1&skip=world,ground,car');
+  const page = await openPage(browser, srv.url, id, errors, '&noaudio=1&skip=world,ground,car');
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate(([level]) => window.__game.launch(level, 'rally-4x4', { ai: 0 }), [id]);
   await page.waitForTimeout(400);
