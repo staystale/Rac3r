@@ -41,6 +41,12 @@ optional Sports up to 1.2 L padding (classics, non-kei): Triumf Spitfire 1147, E
 OWNER 12-12: batch 13 list OK (the 12 above, names still proposed); NO Spitfire/Midget ("Sports up
 to 1.2 L I'm not worried about"); no repeats (no Fiesta Mk7 / Corsa F). K builds it after batch 12
 and the kei cull.
+CI c50917dd: verify + 12 renderhash GREEN, simhash/worldhash reported (tag works), settingscheck OK;
+checks FAILED only on menucheck 390x844: "[car sim] audio.update threw: Cannot read properties of
+undefined (reading 'x')" (game/sim.ts updateAudio catch; menu demo -> session naffcar rally-4x4).
+Same src as 57e5c797 where menucheck passed -> intermittent. Candidates read .x of a maybe-missing
+object: crashsounds (note.part / slide.part / smash.at / note.at), sirens, aiengines, crowdscene,
+moresounds. The catch logs no stack. Re-ran the failed job once (12-12). main NOT moved yet.
 
 ## Where we are (12-09 evening, after the reboot)
 
