@@ -200,6 +200,15 @@ RX; ?dakarhills 8-10 hills + 14-16 pits per stage (slope-clamped), clear of gate
 a stage. Found (not touched): pebbles ON the road at Spikes Peak (17) and Turini (35), stones inside
 solids on Turini/Ouninpohja/Sardinia/Safari/Acropolis (old placements) -> asked the owner.
 Workers now: H, J (I free).
+H DONE: bentarms rework (83bf8df3; strip clearly bent 0.2-0.64, thrown at 0.8) MERGED 434abb9f
+(testlist by hand), SERVED. LORRY PULL (worker/h-rigpull 71c040dc, scratch only): NOT a rig bug -
+flat ground 0.00 m drift for every cab/trailer; on the motorway the 3% crown (src/highway.ts:512)
+puts all three player lanes on one side: slopeLat ~-2.4 kN (3% weight) -> zero-steer drift solo
+-10.8 m / rig -14.5 m in 8 s at 60 km/h; trailer amplifies ~1.4x (stepBody ignores the trailer's own
+slope force). WRC FLAT LOOK: roadRiseAt levels use the CLIMB shade (glshade.ts:229, tilesShade
+cellShade climb=true): height term dropped, only slope in 12 soft bands -> shade range +-0.1 vs
+knobhill +-0.36. Fix options asked (local height vs nearest road height / higher slope gain).
+Workers now: J (H and I free).
 
 ## Where we are (12-09 evening, after the reboot)
 
