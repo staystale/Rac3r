@@ -67,6 +67,13 @@ highway-traffic simhash differs because the three were in BATCH5_TRAFFIC (licens
 worldhash SAME; profiles owning them fall back to hatch-rwd. Pushed (bda0e576 run cancelled, one
 run) and SERVED. No worker running. Waiting on the owner: batch 12 names, prototype shapes,
 transporter roll-off A/B/C, audio-throw stack logging, the cargo test link.
+K DONE 12-12: batch 13 PLAN only (worker/k-batch13 c69b2d47, docs/specs/batch13-plan.md). My list had
+mistakes: the Fjord RS200 is ALREADY in (fjord-rs200 "Fjord Arr-Ess 200", newcars10.ts:88) and the
+Cleo V repeats the Clio (Clio I + III in). Borderline: Cinq Turbo 2 (other car, same family), 22B
+(other Impreza generation). Rally2 i20 N + See3 fit the existing pair route (Flabia pattern). GT3/BTCC
+via pairs hit gaps G1-G5 (slicks, aero row fields, literal tables, bodykit looks, cls-based fuel/pit);
+AMG GT3 is an engine swap. Asked the owner: drops, borderlines, GT3/BTCC route (rec. C: road cars
+now, series versions later as their own approved job).
 
 ## Where we are (12-09 evening, after the reboot)
 
