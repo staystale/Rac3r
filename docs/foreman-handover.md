@@ -244,6 +244,13 @@ palletstack -> 2 pallets; 26 stacks, 14000 kg; full spill 35-46 objects, cap 48 
 vsync) + 321f89fc job 5 (rolled flatbed draws the bare deck + pieces aboard; container 40 ft 12.19 x
 2.44 m, 18 t) - job 5 browser-UNTESTED; logs: side exits all at once on a rolled deck -> told J to
 stagger like the cars and let logs/pipes roll. J waits for "resume" (Configurator pause).
+H (worker/h-rigcrown fb0a16af + 04180108, pushed): ?rigpull crown 0.015 on every highway type + trailer
+slopeLat/slopeYaw in stepBody: mean |drift| 8 s rig 60 km/h 6.3 -> 2.6 m, 90 km/h 7.9 -> 4.1 m; solo
+5.0 -> 3.3 / 6.7 -> 4.8; flat 0.00; saloon 0.7 -> 0.5 m; highwaycheck same; walled trafficcheck 8 FAILs
+both (pre-existing; contacts 913 -> 1267, judge). ?wrcshade: regular path + height from the nearest
+road (render/roadheight.ts) for roadRiseAt levels except spikes-peak: bands +-0.15 -> +-0.36 on all
+WRC + Shelsley (Shelsley 79% top two bands - check pictures). Browser items (shots, frame, fmload,
+simhash) sent back to H after the resume.
 
 ## Where we are (12-09 evening, after the reboot)
 
