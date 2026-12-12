@@ -1702,3 +1702,10 @@ menu level (`setMenuRace(true)`; `doRestart` in a session puts it back to 1) and
 jingle 3 dB louder; `menu/resultspulse.ts` pulses the player's table row on the jingle's note onsets
 (`tools/jinglebeats.mjs` measures them). The table opens behind the podium (a tap or 2.5 s), so only
 the notes still to come pulse.
+Every race type ends the same way (circuits, rallycross, stages, Dakar, hill climbs, the highway,
+solo or with a field): `moresounds.ts stepFinish` plays the flag (+6 dB) and the cheer when the HUD
+sweeps a new flag; the table opening (`showResultsTable`, `showHighwayTable`: both call
+`startJingleIfAsked`) plays the jingle and pulses the YOU row. The four cheer files play as loud as
+the stage cheer-5 at +8 dB: `CHEER_MATCH_DB` is added per file, from the RMS of each file's loudest
+3 s (`tools/scratch/_cheerlevel.mjs`: -18.4, -18.8, -22.0, -19.9 dBFS). `tools/scratch/_finishsame.mjs`
+logs the flag, cheer, jingle and pulse of each type in a real browser.
