@@ -18,6 +18,7 @@ import { bitsOf } from "../carbits.ts";
 import type { CarSprite, RenderCar } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_STRUT, SUSP_WISHBONE }
   from "../world/debris.ts";
+import { FIX } from '../core/fixes.ts';
 import { springColourOf } from './springcolours.ts';
 
 // the strut's spring, its top mount, its nut
@@ -232,6 +233,22 @@ export function railBendRad(size: number): number {
     / (1 - BEND_FROM));
 }
 
+// ?bentarms: the arms (and shaft) a torn wheel left on the car are bent by the same tear as the
+// rail: at the full bend the hub end is swept back toward the rear by ARM_SWEEP_PX (sprite px,
+// about a third of the 0.6 m arm stub: the road drags the broken end rearward) and pulled in toward
+// the body by ARM_PULL_SHARE (0..1 of the stub's length: a bent arm reaches less far out)
+export const ARM_SWEEP_PX = 3, ARM_PULL_SHARE = 0.6;
+
+/**
+ * How bent the arms a torn wheel left are: the rail's bend (railBendRad) as a share of its full
+ * bend.
+ * @param size the tearing hit's size, 0..1
+ * @returns 0 (straight, or the switch off) .. 1 (the full bend)
+ */
+export function armBendShare(size: number): number {
+  return FIX.bentarms && bendDeg > 0 ? railBendRad(size) / (bendDeg * Math.PI / 180) : 0;
+}
+
 /**
  * a closed car's SUBFRAME rail at one corner, where its arms bolt on (drawn before the
  * arms and the body: it shows only through the corner's opening).
@@ -296,7 +313,10 @@ export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
   const { axleX, side, halfWidth, corner } = wheel, off = car.suspOff?.[corner] ?? 0;
   const innerY = side * (sprite.Wp / 2 - SUBFRAME_M * SPRITE_PPM), hubY = side * halfWidth;
   const share = off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE;
-  SNAP_HUB.y = innerY + (hubY - innerY) * share - hubY;
+  // (the arms that stayed are bent by the tear - ?bentarms)
+  const bent = off & SUSP_WISHBONE ? 0 : armBendShare(car.tearSize?.[corner] ?? 0);
+  SNAP_HUB.y = innerY + (hubY - innerY) * share * (1 - ARM_PULL_SHARE * bent) - hubY;
+  SNAP_HUB.x = -ARM_SWEEP_PX * bent;
   const gone = armsGone(car, corner);
   drawSubframe(ctx, axleX, innerY, side, gone.bend);
   arms(SNAP_HUB, innerY, gone.thrown);
