@@ -1,6 +1,6 @@
-// _containerroll.mjs - A ROLLED FLATBED AND ITS CONTAINER (scratch; the real game, ?cargoloose): the
-// Scanyah with the container flatbed in the Lab at SPEED m/s, the trailer thrown into a roll; the
-// scene after SECONDS s in a 844x390 shot, and the deepest overlap (m, separating axis) of the
+// _containerroll.mjs - A ROLLED FLATBED AND A LOOSE CONTAINER (scratch; the real game): the Scanyah
+// with the container flatbed in the Lab, the trailer thrown into a roll and lying on its side; a
+// container then slides at it from 8 m at 9 m/s; 844x390 shots 1.2 s and 4.7 s on, and the deepest overlap (m, separating axis) of the
 // container's 12.19 x 2.44 m box with the trailer's and the tractor's boxes.
 // OUT=<dir> node tools/scratch/_containerroll.mjs "&loosesolid=1" <tag> [seed]
 import { mkdirSync } from 'node:fs';
@@ -15,7 +15,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1&cargo=1&cargomore=1&cargoloose=1${query}`);
+  await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1${query}`);
   await page.waitForTimeout(1200);
   await page.mouse.click(422, 195);
   await page.waitForTimeout(800);
@@ -26,9 +26,18 @@ try {
     const car = game.car, trailer = car.trailer;
     car.x += 80; car.y += 20;
     await new Promise((done) => setTimeout(done, 2500));
-    car.vx = 14; trailer.vx = 14;
+    car.vx = 0; trailer.vx = 0;
     trailer.pinFree = true; trailer.vx = 0; trailer.vy = 9; roll.startRoll(trailer, 1, 8);
     window.__worst = { trailer: 0, tractor: 0 };
+    window.__spawn = async () => {
+      // the thrown container is cleared; one slides at the lying trailer, long axis square to it
+      game.cones.list.length = 0;
+      const perp = trailer.heading + Math.PI / 2, mass = 18000;
+      game.cones.add({ kind: 'container', mode: 'container', part: true, fromLoad: true, mass, r: 1.3, fade: 1,
+        x: trailer.x + Math.cos(perp) * 8, y: trailer.y + Math.sin(perp) * 8, vx: -Math.cos(perp) * 9, vy: -Math.sin(perp) * 9,
+        ang: perp, spin: 0 });
+      window.__worst = { trailer: 0, tractor: 0 };
+    };
     const overlap = (box, other) => {
       const ah = box.len / 2, aw = box.wid / 2, bh = other.len / 2, bw = other.wid / 2;
       const ac = Math.cos(box.ang), as = Math.sin(box.ang), bc = Math.cos(other.ang), bs = Math.sin(other.ang);
@@ -55,10 +64,12 @@ try {
     };
     requestAnimationFrame(tick);
   }, SEED);
-  await page.waitForTimeout(3000);
-  await page.screenshot({ path: `${OUT}/roll-${tag}-3s.png` });
-  await page.waitForTimeout(5000);
-  await page.screenshot({ path: `${OUT}/roll-${tag}-8s.png` });
+  await page.waitForTimeout(7000);
+  await page.evaluate(() => window.__spawn());
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${OUT}/roll-${tag}-a.png` });
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `${OUT}/roll-${tag}-b.png` });
   const stats = await page.evaluate(() => {
     const game = window.__game, trailer = game.car.trailer, box = game.cones.list.find((obj) => obj.kind === 'container');
     return { phase: trailer.roll?.phase || null, trailer: [+trailer.x.toFixed(1), +trailer.y.toFixed(1), +trailer.heading.toFixed(2)],

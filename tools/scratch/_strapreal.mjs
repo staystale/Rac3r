@@ -9,7 +9,7 @@
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
 const SECONDS = Number(process.argv[2] || 300), TRAFFIC = Number(process.argv[3] || 1.2);
-const query = process.argv[4] || '&cargomore=1&cargoloose=1&strapwear=1&hwlorries=1';
+const query = process.argv[4] || '';
 const SWAY = Number(process.env.SWAY || 0.3);
 const server = await startServer();
 const browser = await launchBrowser();
@@ -69,6 +69,13 @@ try {
       for (const car of game.traffic.cars) near = Math.min(near, Math.hypot(car.x - trailer.x, car.y - trailer.y));
       log.samples.push([Math.round((performance.now() - log.start) / 1000), +(Math.hypot(game.car.vx, game.car.vy) * 3.6).toFixed(0), Math.round(game.car.x), Math.round(game.car.y), game.traffic.cars.length, Math.round(near)]);
     }, 5000);
+    // (a check the log works: at 20 s one traffic car is put 3 m behind the trailer, 8 m/s faster)
+    setTimeout(() => {
+      const car = game.traffic.cars[0], cosH = Math.cos(trailer.heading), sinH = Math.sin(trailer.heading);
+      Object.assign(car, { x: trailer.x - cosH * (trailer.spec.len / 2 + car.spec.len / 2 + 3), y: trailer.y - sinH * (trailer.spec.len / 2 + car.spec.len / 2 + 3),
+        heading: trailer.heading, vx: trailer.vx + cosH * 8, vy: trailer.vy + sinH * 8 });
+      log.forcedAt = +((performance.now() - log.start) / 1000).toFixed(1);
+    }, 20000);
     // scripted extras on the autopilot's own input: a hard brake and a lane weave in turn
     const drive = shared.autoDrv.drive.bind(shared.autoDrv);
     const start = performance.now();

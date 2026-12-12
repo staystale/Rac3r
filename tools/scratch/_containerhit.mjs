@@ -10,7 +10,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1&cargo=1&cargoloose=1${query}`);
+  await gotoGame(page, `${server.url}/?pc=1&touch=1&guide=0&menu=0&rules=0&noaudio=1${query}`);
   await page.waitForTimeout(1200);
   const rows = await page.evaluate(async () => {
     const game = window.__game, loop = await import('/src/game/loop.ts'), cones = await import('/src/cones/coneConsts.ts');
