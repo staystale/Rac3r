@@ -416,6 +416,17 @@ export function stepEndlessHighway() {
 }
 
 /**
+ * The first frames of an error's stack, on one line: where it was thrown.
+ * @param err the error
+ * @returns up to three "function (file:line:column)" frames joined by " < "
+ */
+function stackHead(err: Error): string {
+  const lines = (err.stack ?? '').split('\n').map((line) => line.trim());
+  return lines.filter((line) => line.startsWith('at ') || line.includes('@')).slice(0, 3)
+    .join(' < ');
+}
+
+/**
  * Engine and tyre sound, fenced off so a throw can never stop the frame.
  */
 export function updateAudio() {
@@ -432,8 +443,9 @@ export function updateAudio() {
     stepLiquidSounds();
     stepMoreSounds();
   } catch (err) {
+    // the message and the stack's first frames: which sound step, file and line threw
     if (shared.nanReports++ < 5) console.error('[car sim] audio.update threw:',
-      (err as Error).message);
+      (err as Error).message, '|', stackHead(err as Error));
   }
 }
 
