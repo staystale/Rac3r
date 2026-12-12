@@ -93,6 +93,8 @@ export interface Car {
   // TYRE WEAR (physics/tyrewear.ts): 0 new .. 1 bald per tyre, and a tyre that burst
   // this step (-1 none; damage.ts applyBurst)
   tyreWear?: number[]; burstTyre?: number; tyreWearOwned?: boolean; tyreWearStart?: number[];
+  // put down by reset(): a tractor's trailer lines up behind it (?pinsnap)
+  rigReset?: boolean;
   _p: CarPrev | null; prevWheels: CarWheelPos[] | null;
   // the bridge / tunnel it is on, -1 the ground; where it was a step ago (world/crossings.ts)
   crossing?: number; crossX?: number; crossY?: number;
@@ -349,6 +351,7 @@ export function makeCar(carId: string, mods = defaultMods()) {
 }
 
 export function reset(car: Car, x = 0, y = 0, heading = -Math.PI / 2) {
+  car.rigReset = true;
   car._p = null;          // no render interpolation across a teleport (main.ts)
   // ... and no WEAR across it. MEASURED BUG (requirement: dirt in the road on highway levels is
   // still a bug; tools/_dirtroad.mjs): lab.ts stepWear sweeps each tyre from car.prevWheels to

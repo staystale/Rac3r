@@ -213,6 +213,7 @@ export function lineUpTrailer(car: Car, trailer: Trailer): void {
   trailer.y = placed ? placed.y : pin.y - Math.sin(car.heading) * trailer.spec.lf;
   trailer.vx = car.vx; trailer.vy = car.vy; trailer.yawRate = 0;
   trailer.pinFree = false;
+  car.rigReset = false;
   // (a reset rights it - its two-wheel state or roll gone)
   trailer.roll = null;
   (trailer as Trailer & { _tipPull?: number })._tipPull = 0;
@@ -405,6 +406,8 @@ function hitchStop(car: Car, trailer: Trailer, dt: number): void {
  * @returns it jumped
  */
 function wasReset(car: Car, trailer: Trailer, dt: number): boolean {
+  // (?pinsnap: only reset() says so - a contact's push of a rolling cab is no reset)
+  if (FIX.pinsnap) return !!car.rigReset;
   const last = trailer.towedBy;
   if (!last) return false;
   const moved = Math.hypot(car.x - last.x, car.y - last.y),

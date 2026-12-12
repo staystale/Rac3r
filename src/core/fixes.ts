@@ -98,6 +98,10 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?pinsnap: only a real reset (vehicle.ts reset) lines a trailer up behind its cab; a cab roll's
+  // push is no reset, so a trailer whose pin snapped goes over with its load
+  // (physics/trailer.ts wasReset)
+  pinsnap: atLoad('pinsnap'),
   // ?aitrailers (owner 12-08): the AI tractors tow a trailer when the player's rig does (the same
   // type; game/grid.ts, game/ai.ts, game/rigstep.ts)
   aitrailers: atLoad('aitrailers'),
