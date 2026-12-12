@@ -6,11 +6,13 @@
 // built: the Porsche 962C (its page gave no figures), the Porsche 919 and the Toyota TS050
 // (hybrids: no hybrid system exists), the Mini 850 (the same model line as the roster's Minnie
 // Cooped S: one car, many specs). Each behind its own switch (core/fixes.ts) until the owner
-// passes it; none in the traffic (no licensed counts offline). The figures are published ones
+// passes it; the two road cars in the UK traffic at their licensed share behind ?b12traffic
+// (BATCH12_TRAFFIC). The figures are published ones
 // where a page gave them (each row's comment names it); every number marked EST is a guess and
 // says why. The names are PROPOSED (NOTES.md register).
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
+import { FIX } from './core/fixes.ts';
 
 // Jaguar XJR-9 (1988 Group C; en.wikipedia.org/wiki/Jaguar_XJR-9): the 7.0 L (6,995 cc) 60-degree
 // V12 behind the driver (no turbo), 559 kW (750 hp) at 7,200 and 828 Nm at 5,500, the March / TWR
@@ -326,3 +328,31 @@ const CITARRO: RosterRow = {
 export const BATCH12_CARS: RosterRow[] = [
   XJR9, SAUBER_C9, R18, P908, SILVERARDO, BIGFUT, FENT942, MF8S, NOVA500, RENOLT4, CITARRO,
 ];
+
+// a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
+const SHARE_PER_CAR = 0.46 / 1270805;
+
+/** One batch-12 road car in the traffic: its id, UK licensed count, the generic car it is off. */
+interface Batch12Car { carId: string; licensed: number; from: string }
+
+// the licensed counts (GB, DVLA data via howrareismycar.co.uk, every model of the name): the
+// Renault 4 303 (2025 Q4, the quarter of batch 13's counts). EST: the Fiat 500 F's 139, the
+// licensed count of the 500 D (2026 Q1), the same car's earlier series; no page lists the F alone.
+// The Nova 500 is rear-engined as the 126 (off the rear-drive hatch), the Four front-drive (off
+// the front-drive hatch).
+const TRAFFIC_CARS: Batch12Car[] = [
+  { carId: 'fyat-500f', licensed: 139, from: 'hatch-rwd' },
+  { carId: 'renolt-four', licensed: 303, from: 'hatch-fwd' },
+];
+
+/** Batch 12's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
+export const BATCH12_TRAFFIC: { carId: string; weight: number; from: string }[] = TRAFFIC_CARS
+  .map((car) => ({ carId: car.carId, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
+
+/**
+ * The traffic weight batch 12 takes off a generic car (none while ?b12traffic is off).
+ * @param genericId the generic car's roster id
+ * @returns the weight
+ */
+export const batch12Share = (genericId: string): number => !FIX.b12traffic ? 0 : BATCH12_TRAFFIC
+  .filter((car) => car.from === genericId).reduce((sum, car) => sum + car.weight, 0);
