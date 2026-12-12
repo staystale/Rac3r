@@ -189,7 +189,7 @@ K DONE batch 13 (3cc19854): 9 cars + 2 Rally2 builds, switches i20n see3 leeon i
 w190evo2 cinq2; sheet sent; MERGED 9e9d925f by hand (branch carried batch 8-12 switches back: dropped;
 carclass whileOn restored for batch 13); verify/classcheck/thumbcheck OK; load check + serve queued.
 J resumed on worker/j-cargo2 (cargo2 worktree): roll-time release, no curtain panels on non-curtain
-trailers, no re-line-up of a rolling trailer, pallet stacks. FALL_REAR_MPS waits for the owner.
+trailers, no re-line-up of a rolling trailer, pallet stacks. FALL_REAR_MPS: owner "Yes" remove it (sent to J).
 Workers now: H, I, J.
 
 ## Where we are (12-09 evening, after the reboot)
