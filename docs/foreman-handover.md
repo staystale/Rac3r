@@ -230,6 +230,15 @@ CONTAINERS too small/light when off, trailer picture unchanged -> one real-size,
 drawn as a deck piece. Sent to J as job 5 after the pallet stacks.
 CONFIGURATOR: the drone session asked to pause browser runs (owner using app.betaflight.com) ->
 .browser-busy = PAUSED-CONFIGURATOR (mine), J told; REMOVE it when the drone session says closed.
+OWNER 12-12 answers: (1) cargo "Mostly [pass] other than what I asked for" -> PASS cargo, cargospill,
+cargoroll, truckdebris, rollsound (and the transporter) AFTER J's logs/containers merge (J edits the
+same gates; avoid conflicts); cargomore + cargoloose pass with the logs/containers fix. (2) transporter
+cars' landing: fine, no change. (3) lorry pull: A. (4) WRC shading: "we already have a standard" = the
+standard stepped look -> regular shade path with height relative to the nearest road, Spikes Peak
+keeps its climb shade. (5) pebbles: "yes mostly, a few is ok".
+WORKERS: J (pallets, then logs + containers), H (worker/h-rigcrown: ?rigpull crown 0.015 + trailer
+slope force; ?wrcshade), I (worker/i-pebbles: ?pebblefix - stones out of solids, ~1 in 5 on-road
+pebbles kept).
 
 ## Where we are (12-09 evening, after the reboot)
 
