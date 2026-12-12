@@ -4,12 +4,14 @@
 // A car that has come off (the piece's aboard false) is not drawn. The context is the trailer's: at
 // its middle, turned to its heading, scaled to sprite pixels.
 import { FIX } from '../core/fixes.ts';
-import type { CargoLoad } from '../physics/cargoloose.ts';
+import { leanOf, rowOf, type DeckBody } from '../physics/cargodeck.ts';
+import type { CargoLoad, LoadPiece } from '../physics/cargoloose.ts';
 import { makeCar } from '../vehicle.ts';
 import { drawnSpec } from './cars.ts';
 import { drawDeckPieces } from './deckpieces.ts';
+import { drawRolledBody, prepareBody } from './rollbody.ts';
 import { SPRITE_PPM } from './shared.ts';
-import type { CarSprite, RenderCarSpec } from './types.ts';
+import type { CarSprite, RenderCar, RenderCarSpec } from './types.ts';
 
 /** What the drawing needs of the cars layer. */
 interface DeckCtx {
@@ -32,6 +34,43 @@ const specOf = (carId: string): RenderCarSpec => {
 // the share of its colour a lower-deck car shows (the upper deck's shade over it), the upper deck
 // car's shadow offset, px, and its strength
 const LOWER_SHADE = 0.4, SHADOW_PX = 3, SHADOW_ALPHA = 0.3;
+// px: the shadow offset of a car rolled with its trailer
+const ROLLED_SHADOW_PX = 2;
+
+// a car aboard a rolled trailer is drawn as a rolled body of its own (the road car's, render/
+// rollbody.ts), turned with the trailer: one stand-in a piece, made once
+const STAND_INS = new WeakMap<LoadPiece, RenderCar>();
+
+/**
+ * The cars aboard a TIPPING or rolled trailer: each is turned with the trailer about its middle,
+ * so it tips with the trailer, lies side-on beside it and stays in view until it rolls off. The
+ * context is the trailer's, as drawDeckCars's.
+ * @param carsCtx the cars layer's view and sprite helpers
+ * @param trailer the trailer being drawn (its load and roll)
+ * @param load its load
+ */
+function drawRolledDeckCars(carsCtx: DeckCtx, trailer: object, load: CargoLoad): void {
+  const lean = leanOf(trailer as DeckBody);
+  const phi = (trailer as DeckBody).roll?.phi ?? 0;
+  for (const deck of ['lower', 'upper']) {
+    for (const piece of load.pieces) {
+      if (!piece.aboard || !piece.carId || piece.deck !== deck) continue;
+      const spec = drawnSpec(specOf(piece.carId)), sprite = carsCtx.pixelCar(spec);
+      let standIn = STAND_INS.get(piece);
+      if (!standIn) {
+        standIn = { roll: { phi }, heading: 0, vx: 0, vy: 0 } as unknown as RenderCar;
+        STAND_INS.set(piece, standIn);
+        prepareBody(sprite);
+      }
+      standIn.roll!.phi = phi;
+      const ctx = carsCtx.view.ctx;
+      ctx.save();
+      ctx.translate((piece.along + piece.slide) * SPRITE_PPM, rowOf(piece, lean) * SPRITE_PPM);
+      drawRolledBody(ctx, standIn, spec, [sprite, sprite], ROLLED_SHADOW_PX);
+      ctx.restore();
+    }
+  }
+}
 
 /**
  * Draws the cars aboard a trailer.
@@ -41,6 +80,10 @@ const LOWER_SHADE = 0.4, SHADOW_PX = 3, SHADOW_ALPHA = 0.3;
 export function drawDeckCars(carsCtx: DeckCtx, trailer: object): void {
   const load = (trailer as { load?: CargoLoad }).load;
   if (!FIX.cargoloose || !load) return;
+  if ((trailer as DeckBody).roll?.phi) {
+    drawRolledDeckCars(carsCtx, trailer, load);
+    return;
+  }
   const ctx = carsCtx.view.ctx;
   // (a flatbed's pallets, pipes, logs and container, piece by piece)
   drawDeckPieces(ctx, trailer);

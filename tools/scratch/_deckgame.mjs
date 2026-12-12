@@ -14,6 +14,7 @@ const [W, H] = (process.env.SIZE || '844x390').split('x').map(Number);
 const OUT = process.env.OUT || 'shots/deckgame';
 const EXTRA = process.env.EXTRA || '';
 const SIGN = Number(process.env.STEERSIGN || 1);
+const RV = Number(process.env.RV || 8);
 mkdirSync(OUT, { recursive: true });
 const every = (from, step, count) => Array.from({ length: count }, (_, i) => from + step * i);
 const CONFIG = {
@@ -27,6 +28,8 @@ const CONFIG = {
   e: { level: 'test-track', pose: { x: -30, y: -96.48, heading: 0.0109 }, speed: Number(process.env.JSPEED || 28), dur: 8, frames: every(1.2, 0.7, 8) },
   er: { level: process.env.ROUGH || 'sweaty-lamb', dist: Number(process.env.ROUGHD || 1000), speed: 18, dur: 9, frames: every(0.6, 1.1, 8) },
   f: { level: 'highway', speed: Number(process.env.RSPEED || 26), dur: 10, frames: every(0.8, 1.1, 8), key: 'r', keyAt: 5.5 },
+  // the trailer thrown over by roll.js (the pin freed), the rig at speed: the roll is the trailer's own
+  r: { level: 'highway', speed: 0, dur: 9, frames: every(0.7, 1.0, 8) },
   g: { level: 'highway', speed: Number(process.env.RSPEED || 26), dur: 10, frames: every(0.8, 1.1, 8), key: 'Shift+R', keyAt: 5.5 },
 };
 const server = await startServer();
@@ -36,12 +39,12 @@ const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 const q = `${server.url}/?touch=1&pc=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1&cargo=1&cargomore=1&cargospill=1`
-  + `&cargoloose=1&cargoroll=1&longcam=1${EXTRA}`;
+  + `&cargoloose=1${process.env.NOROLL ? "" : "&cargoroll=1"}&longcam=1${EXTRA}`;
 try {
   await gotoGame(page, q);
   await page.waitForTimeout(1500);
   await page.mouse.click(W / 2, H / 2);
-  await page.addScriptTag({ content: `window.__JSRC = ${JSON.stringify(SCENE_SOURCE())};` });
+  await page.addScriptTag({ content: `window.__RV = ${RV}; window.__DBG = ${process.env.DBG || 0}; window.__JSRC = ${JSON.stringify(SCENE_SOURCE())};` });
   for (const scene of SCENES) await runScene(scene);
 } finally {
   await browser.close();
@@ -129,6 +132,8 @@ function inPage() {
       Object.assign(trailer, { vx: 0, vy: 0, yawRate: 0, groundInit: false });
       J.d = cfg.dist;
     }
+    if (cfg.scene === 'r') J.rollMod = await import('/src/roll.ts');
+    J.thrown = false;
     J.cfg = cfg; J.rows = []; J.events = []; J.flags = []; J.seen = new WeakSet(); J.striker = null;
     const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
     if (cfg.speed) {
@@ -172,6 +177,16 @@ function inPage() {
     const pedals = { steer: 0, throttle: 0, brake: 0, handbrake: false, reverse: 0, shiftUp: false, shiftDown: false };
     const hold = () => { pedals.throttle = speed < (cfg.speed || 0) ? 0.8 : 0.15; };
     const kind = cfg.scene;
+    if (kind === 'r') {
+      if (t > 0.6 && !J.thrown) {
+        J.thrown = true;
+        const tr = game().car.trailer;
+        tr.pinFree = true;
+        tr.vx += -Math.sin(tr.heading) * window.__RV * cfg.sign;
+        tr.vy += Math.cos(tr.heading) * window.__RV * cfg.sign;
+        J.rollMod.startRoll(game().car.trailer, cfg.sign, window.__RV);
+      }
+    }
     if (kind === 'a') hold();
     else if (kind === 'b' || kind === 'bf') { if (t < 0.6) hold(); else pedals.brake = 1; }
     else if (kind === 'c' || kind === 'cf') { if (t < cfg.brakeAt) pedals.throttle = 1; else pedals.brake = 1; pedals.steer = J.steerFor(); }
@@ -201,6 +216,8 @@ function inPage() {
       striker: J.striker ? +Math.hypot(J.striker.vx, J.striker.vy).toFixed(1) : null,
       gap: J.striker ? +((J.striker.x - trailer.x) * cos + (J.striker.y - trailer.y) * sin).toFixed(1) : null });
     if (!load) return;
+    if (window.__DBG && t > window.__DBG - 1.6 && t < window.__DBG + 1.5) { const p0 = load.pieces[3]; J.trace = J.trace || []; J.trace.push([+t.toFixed(2), trailer.roll && trailer.roll.phase, trailer.roll && +trailer.roll.phi.toFixed(2), p0.aboard, p0.strap, +(p0.cross || 0).toFixed(2), +(p0.vc || 0).toFixed(2), p0.side, +p0.slide.toFixed(2)].join(' ')); }
+    if (window.__DBG && t > window.__DBG && !J.dbg) { J.dbg = true; J.flags.push({ DBG: J.left(), roll: JSON.stringify(trailer.roll) }); window.__TR = J.trace; }
     load.pieces.forEach((piece, index) => {
       if (J.was[index] && !piece.aboard) {
         J.events.push({ t: +t.toFixed(2), i: index, kind: piece.carId || piece.kind, exit: piece.exit || 'hit', along: +(piece.along + piece.slide).toFixed(2),
@@ -242,6 +259,6 @@ function inPage() {
     const lost = (key) => Math.max(...rows.map((row) => row[key] || 0));
     return { summary: { pieces: J.pieces0, aboardEnd: last.aboard, goneEnd: last.gone, maxSliding: lost('sliding'), maxObjects: lost('objects'),
       maxCars: lost('cars'), strapEnd: last.strap, wearEnd: last.wear, litresEnd: last.litres, fps: +(rows.length / (last.t || 1)).toFixed(1), maxAccel: Math.max(...rows.map((row) => Math.abs(row.a))) },
-    series, rows, events: J.events, flags: J.flags, left: J.left() };
+    trace: J.trace, series, rows, events: J.events, flags: J.flags, left: J.left() };
   };
 }

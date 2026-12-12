@@ -7,6 +7,7 @@
 // that leaves keeps its own velocity (the trailer's plus its slide), so it rolls off rather than
 // popping up beside the trailer. No physics engine: the slide is one number a piece.
 import type { LoadBody, LoadPiece } from './cargoloose.ts';
+import { DECK_CAR_HEIGHT_M, DECK_FLOOR_M, TRANSPORTER_HEIGHT_M } from './loadcars.ts';
 
 const GRAVITY = 9.81;
 // deck friction by kind (steel on timber / wrapped pallets / tyres on a ramp); pipes and logs roll
@@ -28,6 +29,8 @@ const RESTITUTION = 0.35;
 const HEADBOARD_M = 0.6;
 // the rolled trailer's tilt past which the deck's slope is the exit, rad
 const ROLLED_RAD = 0.5;
+// s upright before the pieces that slid across the deck are put back on it
+const UPRIGHT_S = 0.5;
 // m the piece's middle must pass beyond the side edge before it is off
 const SIDE_OVER_M = 0.3;
 
@@ -39,14 +42,20 @@ const KIND_LEN_M: Record<string, number> = { pallet: 1.2, box: 1.3, crate: 1.2, 
 const LANE_FILL = 0.96;
 
 /** What the slide reads of a trailer. */
-type DeckBody = LoadBody & { roll?: { phase?: string; phi?: number; w?: number } | null;
+export type DeckBody = LoadBody & { roll?: { phase?: string; phi?: number; w?: number } | null;
   groundF?: number; groundR?: number; spec: LoadBody['spec'] & { L?: number } };
 
 /** The deck state a load carries (cargoloose.ts CargoLoad.deck). */
-export interface DeckState { prevVx: number; prevVy: number; accel: number; ready: boolean }
+export interface DeckState {
+  prevVx: number; prevVy: number; accel: number; ready: boolean;
+  // s the trailer has been upright (a roll's state is absent for single steps in the middle of a
+  // roll, so a slide across the deck is undone only after a while upright)
+  uprightS: number;
+}
 
 /** A fresh deck state. */
-export const newDeckState = (): DeckState => ({ prevVx: 0, prevVy: 0, accel: 0, ready: false });
+export const newDeckState = (): DeckState => ({ prevVx: 0, prevVy: 0, accel: 0, ready: false,
+  uprightS: 0 });
 
 /** A piece's lane: its deck (a transporter's) and its row across the trailer. */
 export const laneOf = (piece: LoadPiece): string =>
@@ -221,24 +230,43 @@ function stopAtEnds(lane: LoadPiece[], half: number, closedRear: boolean,
 }
 
 /**
- * A free piece on a tilted deck moves across it (the rolled trailer's open side is the exit).
+ * Where a piece's middle is across the trailer, as seen from above. A transporter's car sits on its
+ * deck's floor, so as the trailer leans the car swings round the trailer's middle (the rolled
+ * body's own turn, render/rollbody.ts: its height measured from the middle of the body); a piece
+ * that has slid off the deck is that much further out, on the side the trailer leans to.
+ * @param piece the piece
+ * @param lean the trailer's roll angle wrapped to -PI..PI, rad
+ * @returns m, + toward the trailer's +y side
+ */
+export function rowOf(piece: LoadPiece, lean: number): number {
+  const out = (piece.cross ?? 0) * (piece.side ?? 1);
+  if (!piece.deck) return piece.across + out;
+  const middle = DECK_FLOOR_M[piece.deck] + (DECK_CAR_HEIGHT_M - TRANSPORTER_HEIGHT_M) / 2;
+  return piece.across * Math.cos(lean) + middle * Math.sin(lean) + out;
+}
+
+/**
+ * A free piece on a tilted deck moves across it, out to the side the trailer leans to (the rolled
+ * trailer's open side is the exit).
  * @param piece the free piece
- * @param tilt the trailer's roll angle, rad
+ * @param lean the trailer's roll angle wrapped to -PI..PI, rad
+ * @param slope the deck's tilt, rad (what drives and what holds)
  * @param body the trailer
  * @param dt the step, s
  * @returns true when it has gone over the edge
  */
-function slideAcross(piece: LoadPiece, tilt: number, body: DeckBody, dt: number): boolean {
-  const grip = (DECK_MU[piece.kind] ?? DEFAULT_MU) * Math.cos(tilt) * GRAVITY;
-  const drive = GRAVITY * Math.sin(Math.abs(tilt));
-  const side = piece.side || (tilt >= 0 ? 1 : -1);
-  piece.side = side;
+function slideAcross(piece: LoadPiece, lean: number, slope: number, body: DeckBody,
+  dt: number): boolean {
+  const grip = (DECK_MU[piece.kind] ?? DEFAULT_MU) * Math.cos(slope) * GRAVITY;
+  const drive = GRAVITY * Math.sin(Math.abs(slope));
+  piece.side = lean >= 0 ? 1 : -1;
   const accel = drive - grip;
   const speed = piece.vc ?? 0;
   if (accel > 0 || speed > 0) piece.vc = Math.max(0, speed + accel * dt);
-  piece.cross = (piece.cross ?? 0) + (piece.vc ?? 0) * dt * side;
-  const edge = body.spec.wid / 2 + SIDE_OVER_M;
-  return Math.abs(piece.across + piece.cross) >= edge;
+  piece.cross = (piece.cross ?? 0) + (piece.vc ?? 0) * dt;
+  // (a car lies in the body's height, the rest across the deck)
+  const edge = (piece.deck ? TRANSPORTER_HEIGHT_M : body.spec.wid) / 2 + SIDE_OVER_M;
+  return Math.abs(rowOf(piece, lean)) >= edge;
 }
 
 /**
@@ -247,7 +275,7 @@ function slideAcross(piece: LoadPiece, tilt: number, body: DeckBody, dt: number)
  * @param body the trailer
  * @returns rad, + leaning to one side, - to the other
  */
-function leanOf(body: DeckBody): number {
+export function leanOf(body: DeckBody): number {
   const angle = body.roll && body.roll.phi ? body.roll.phi : 0;
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
@@ -261,6 +289,18 @@ function leanOf(body: DeckBody): number {
 function isRolledOver(body: DeckBody, tilt: number): boolean {
   const phase = body.roll && body.roll.phase;
   return (!!phase && phase !== 'tipping') || Math.abs(tilt) > ROLLED_RAD;
+}
+
+/**
+ * A trailer upright again: what had slid across its deck falls back onto it.
+ * @param aboard the pieces aboard
+ */
+function settleAcross(aboard: LoadPiece[]): void {
+  for (const piece of aboard) {
+    if (!piece.cross && !piece.vc) continue;
+    piece.cross = 0;
+    piece.vc = 0;
+  }
 }
 
 /**
@@ -296,13 +336,19 @@ export function stepDeck(body: DeckBody, deck: DeckState, dt: number,
   if (isRolledOver(body, tilt)) {
     // a tilted deck: free pieces go across it, out the load's open side
     // (a deck on its side or roof: the pieces fall out as from a vertical one)
+    deck.uprightS = 0;
     const slope = Math.min(Math.PI / 2, Math.max(Math.abs(tilt), ROLLED_RAD));
     for (const piece of aboard.filter(isFree)) {
-      if (!piece.side) piece.side = tilt >= 0 ? 1 : -1;
-      if (slideAcross(piece, slope, body, dt)) leave(piece, 'side');
+      if (!slideAcross(piece, tilt, slope, body, dt)) continue;
+      // it leaves from where it is drawn
+      piece.across = rowOf(piece, tilt);
+      piece.cross = 0;
+      leave(piece, 'side');
     }
     return;
   }
+  deck.uprightS += dt;
+  if (deck.uprightS > UPRIGHT_S) settleAcross(aboard);
   // what the trailer's motion does to a free piece along the deck: it keeps its own velocity, so
   // the deck moves under it the other way; a climb pulls it back
   const push = -accel - GRAVITY * slopeOf(body);

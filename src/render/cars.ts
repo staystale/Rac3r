@@ -652,13 +652,12 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   if (car.roll && car.roll.phi) {
     // rolled: as a body in its real shape (render/rollbody.ts)
     drawRolledBody(view.ctx, car, spec, [sprite, sp0], shOff);
+    drawDeckCars(carsCtx, car);
     view.ctx.restore();
     return;
   }
   view.ctx.globalAlpha = shadow.alpha;
-  view.ctx.drawImage(
-    silhouette(sprite.c), -sprite.Lp / 2 - 2 + shOff, -sprite.Wp / 2 - 2 + shOff,
-  );
+  view.ctx.drawImage(silhouette(sprite.c), -sprite.Lp / 2 - 2 + shOff, -sprite.Wp / 2 - 2 + shOff);
   view.ctx.globalAlpha = 1;
   // the wheels show their own air (render/tyrelook.ts: squashed, flat, on the rim)
   drawCarWheels(carsCtx, car, sprite, lost);

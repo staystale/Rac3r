@@ -407,7 +407,6 @@ function readState(body: LoadBody & { roll?: { phase?: string; phi?: number } | 
     piece.releaseIn -= dt;
     if (piece.releaseIn <= 0) {
       piece.releaseIn = undefined;
-      piece.side = Math.sign(body.roll?.phi || piece.across) || (rnd() < 0.5 ? 1 : -1);
       freePiece(body, piece);
     }
   }
