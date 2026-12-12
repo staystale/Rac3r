@@ -6,8 +6,9 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. OWNER REPORTS 12-12 (diagnosing, workers A/B/C; no fix yet)
 
-- [ ] bentarms "not working": phone picture of a rolled closed car, two straight dark lines out of a torn corner. Worker A (worker/armsdiag): which draw call paints them (rolled underside / side pictures / loose debris / upright path).
+- [ ] bentarms "not working": DIAGNOSED (worker A, worker/armsdiag): the straight lines are most likely the THROWN wishbone/rod lying by the car (render/carparts.ts flatWishbone/flatRod/flatShaft, drawn by render/objects.ts drawConeList; straight sprites, no bend). A tear >= WISHBONE_FROM 0.65 throws them, so a hard crash leaves nothing on the car to bend; under 0.65 the arms on the car bend (rolled underside proven, carunder.ts underArms). Not matched to the exact photo. Asked the owner: bend the thrown pieces by the tear size?
 - [ ] Dakar "sometimes the map shifts or jerks / reloads quickly" (much better otherwise). Worker B (worker/dakardiag): phone reports + browser frame logs, which switch.
+- [ ] Finish jingle "not heard" on the oval (report j0oedw: finish-mid 15:36:40 and finish-last 15:38:20 both started with the results): masked by the 10 s crowd cheer (same loudness) and the race playing at full level behind the results screen (puddles still firing). Proposed ?jingleclear: stepResults calls the existing setMenuRace(true) (race bus to 0.32) with the jingle. Mixes A/B sent; waiting for the owner.
 - [ ] NEW ASK: a car's sounds stop when the car is removed, hidden or reset before the sound ends (player, AI, traffic). Worker C (worker/sounddiag): sound x leave-path matrix + plan; plan goes to the owner before building.
 
 ## 1. UNDER TEST (on the phone now)
