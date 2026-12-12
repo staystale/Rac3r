@@ -203,23 +203,23 @@ export const VEH: [string, number][] = [
   ['skool-bus', SCHOOL_BUSES],
   // car batch 5's, each at its real share while its switch is on (newcars6.ts)
   ...BATCH5_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 6's, each at its share while its switch is on (newcars7.ts)
+  // car batch 6's, each at its share (newcars7.ts)
   ...BATCH6_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 6 part B, each at its share while its switch is on (newcars8.ts)
+  // car batch 6 part B, each at its share (newcars8.ts)
   ...BATCH6B_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 7, each at its share while its switch is on (newcars9.ts)
+  // car batch 7, each at its share (newcars9.ts)
   ...BATCH7_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 9, each at its share while its switch is on (newcars10.ts)
+  // car batch 9, each at its share (newcars10.ts)
   ...BATCH9_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 11, each at its share while its switch is on (newcars14.ts)
+  // car batch 11, each at its share (newcars14.ts)
   ...BATCH11_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 13, each at its share while its switch is on (newcars18.ts)
+  // car batch 13, each at its share (newcars18.ts)
   ...BATCH13_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 13's pairs (road cars), each at its share while its switch is on (newcars19.ts)
+  // car batch 13's pairs (road cars), each at its share (newcars19.ts)
   ...BATCH13_PAIR_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 10, each at its share while its switch is on (newcars13.ts)
+  // car batch 10, each at its share (newcars13.ts)
   ...BATCH10_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 8 part A's vans, each at its share while its switch is on (newcars12.ts)
+  // car batch 8 part A's vans, each at its share (newcars12.ts)
   ...BATCH8_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
 ];
 // real-road colours: mostly silver / white / black / grey (each its own sprite, cached by
@@ -267,11 +267,11 @@ export interface TrafficCtx {
   want: number;
   placed: number;
   recycled: number;
-  // ?trafficgone: cars deleted (stopped or wrecked out of view)
+  // cars deleted (stopped or wrecked out of view)
   gone?: number;
   // cars removed for standing stuck, and of them those on screen (tools measure it)
   stuckOut?: number; stuckSeen?: number;
-  // ?hwlorries: rigs put on the road, and those a spot's room refused (ai/trafficRig.ts)
+  // rigs put on the road, and those a spot's room refused (ai/trafficRig.ts)
   rigsMade?: number; rigsRefused?: number;
   visHits: number;
   // the LIVE cars (drawn + collided); a parked slot (waiting for a free off-screen spot)

@@ -1,4 +1,4 @@
-// world/morestones.ts - SMALL STONES ON OFF-ROAD GROUND (?morestones, owner 12-12: "make small
+// world/morestones.ts - SMALL STONES ON OFF-ROAD GROUND (owner 12-12: "make small
 // stones standard on every level, movable ... only off-road on highways and not on racetracks, only
 // on off-road or rally stages"): the rally stages and the Dakar stages that have fewer loose stones
 // than the WRC stages get small loose stones beside the road (cones/stones.ts: the pebble, the rock
@@ -8,7 +8,6 @@
 // edge than the fair-stone rule allows (world/levels/spikesdress.ts keepBigStonesOff), never on a
 // solid, a barrier, a prop, a loose object, water, a Dakar gate, village, well or landmark, nor
 // within START_CLEAR_M of the start or FINISH_CLEAR_M of the finish.
-import { FIX } from '../core/fixes.ts';
 import { lcg } from '../core/random.ts';
 import { catOf, menuCatOf } from './levels/category.ts';
 import { keepBigStonesOff, rollStoneKind } from './levels/spikesdress.ts';
@@ -234,7 +233,7 @@ function layStones(laying: Laying, perMetre: number): Cone[] {
  */
 export function addSmallStones(level: Level): number {
   const sub = level.subtrack;
-  if (!FIX.morestones || !sub || !isStoneGround(level)) return 0;
+  if (!sub || !isStoneGround(level)) return 0;
   const stageKm = level.stage!.finish / 1000;
   const have = (level.cones || []).filter((cone) => /^stone/.test(cone.kind || '')).length;
   const need = STONES_PER_KM - have / stageKm;
@@ -248,13 +247,13 @@ export function addSmallStones(level: Level): number {
   return stones.length;
 }
 
-/** (?pebblefix) m: the nearest free spot for a stone out of a solid is looked for out to this. */
+/** m: the nearest free spot for a stone out of a solid is looked for out to this. */
 const MOVE_REACH_M = 8;
-/** (?pebblefix) m between two rings of the search, and the spots tried on a ring. */
+/** m between two rings of the search, and the spots tried on a ring. */
 const MOVE_RING_M = 0.5, MOVE_SPOTS = 16;
 
 /**
- * (?pebblefix) The nearest spot to a place that a stone may lie on, by the rules of the stones
+ * The nearest spot to a place that a stone may lie on, by the rules of the stones
  * laid by this file (off the road by the fair gap, clear of blockers, barriers and solids).
  * @param laying the laying
  * @param x world x, m
@@ -273,7 +272,7 @@ function nearestFreeSpot(laying: Laying, x: number, y: number): { x: number; y: 
 }
 
 /**
- * (?pebblefix) Moves every loose stone that lies inside a solid prop (a tree, a board, a big rock)
+ * Moves every loose stone that lies inside a solid prop (a tree, a board, a big rock)
  * to the nearest free spot, or drops it when there is none: the stones of the WRC stages and
  * Spikes Peak are laid by dressing that does not know the other dressing's props.
  * @param level the level (its cones change)
@@ -282,7 +281,7 @@ function nearestFreeSpot(laying: Laying, x: number, y: number): { x: number; y: 
 export function moveStonesOffSolids(level: Level): { moved: number; dropped: number } {
   const sub = level.subtrack, solids = level.solids || [];
   const none = { moved: 0, dropped: 0 };
-  if (!FIX.pebblefix || !sub || !solids.length) return none;
+  if (!sub || !solids.length) return none;
   const isIn = (cone: Cone) => /^stone/.test(cone.kind || '')
     && solids.some((solid) => insideSolid(solid, cone.x, cone.y, 0));
   const stuck = (level.cones || []).filter(isIn);

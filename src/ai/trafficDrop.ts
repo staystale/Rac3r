@@ -1,4 +1,4 @@
-// ai/trafficDrop.ts - A DRIVERLESS CAR PUT ON THE ROAD (?cargoloose; physics/cargoloose.ts: a car
+// ai/trafficDrop.ts - A DRIVERLESS CAR PUT ON THE ROAD (physics/cargoloose.ts: a car
 // transporter's cars come off its back). On a highway with a parked spare slot it is the traffic's
 // own wreck (a slot with `wreck` set: it brakes and sits as one, ai/trafficPhys.ts, and the
 // traffic sees it and recycles it). Anywhere else - a circuit, the Lab, a stage, or no spare

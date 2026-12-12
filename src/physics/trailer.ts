@@ -19,7 +19,6 @@ import { PAINT_STOCK } from '../carpaint.ts';
 import { trailerTipGive } from './trailroll.ts';
 import { tipPoint } from './tip.ts';
 import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
-import { FIX } from '../core/fixes.ts';
 import type { DamageCar } from '../damage.ts';
 import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
 
@@ -57,8 +56,7 @@ export const isTractorId = (carId: unknown): boolean =>
 // the half-loaded curtainsider - hitched unless the player chose none
 export const TRAILER_CHOICES = [{ id: 'curtain', name: 'CURTAINSIDER · HALF-FULL' },
   // (the flatbeds, the box and the tankers with their loads - physics/cargo.ts)
-  ...CARGO_CHOICES.filter((choice) => !choice.more || FIX.cargomore)
-    .map((choice) => ({ id: choice.id, name: choice.name })),
+  ...CARGO_CHOICES.map((choice) => ({ id: choice.id, name: choice.name })),
   { id: 'none', name: 'WITHOUT' }];
 
 /**
@@ -277,7 +275,7 @@ export function attachTrailer(car: Tractor): Trailer | null {
 }
 
 /**
- * A RESET or RESTART gives the rig its trailer as the race began (?cargoloose; owner 12-08): a
+ * A RESET or RESTART gives the rig its trailer as the race began (owner 12-08): a
  * new trailer, hitched, with its full load (every piece aboard, straps 1, no wear), its tank full,
  * no roll or damage; the repair bill it had carries over (a reset keeps it, a restart clears it
  * after). A tractor with no trailer, or driven WITHOUT one, is left alone.
@@ -285,7 +283,7 @@ export function attachTrailer(car: Tractor): Trailer | null {
  * @returns true when the trailer was made again
  */
 export function refitTrailer(car: Tractor): boolean {
-  if (!FIX.cargoloose || !isTractorId(car.spec.id) || car.trailerChoice === 'none'
+  if (!isTractorId(car.spec.id) || car.trailerChoice === 'none'
     || car.trailer === null) return false;
   const old = car.trailer;
   const fresh = attachTrailer(car);
@@ -333,9 +331,8 @@ function stepBody(trailer: Trailer, brake: number, dt: number): void {
   const lateral = Math.max(-grip, Math.min(grip, -spec.caR * slip));
   const rolling = Math.abs(vLong) > 0.05 ? -Math.sign(vLong) * ROLL_RES * load : 0;
   const braking = Math.abs(vLong) > 0.1 ? -Math.sign(vLong) * brake * BRAKE_SHARE * grip : 0;
-  // (?rigpull: the ground under it pulls it as it pulls a car - world/wear.ts applySlopeForces)
-  const pull = FIX.rigpull ? trailer.slopeLat || 0 : 0,
-    pullYaw = FIX.rigpull ? trailer.slopeYaw || 0 : 0;
+  // the ground under it pulls it as it pulls a car (world/wear.ts applySlopeForces)
+  const pull = trailer.slopeLat || 0, pullYaw = trailer.slopeYaw || 0;
   const longitudinal = rolling + braking - spec.dragC * vLong * Math.abs(vLong);
   trailer.vx += (longitudinal * cosH - (lateral + pull) * sinH) / mass * dt;
   trailer.vy += (longitudinal * sinH + (lateral + pull) * cosH) / mass * dt;

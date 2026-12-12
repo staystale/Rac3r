@@ -12,7 +12,6 @@ import { finishLabel } from '../highway/finish.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { LEVEL } from '../world/state.ts';
 import { showDakarMap } from './dakarmap.ts';
-import { FIX } from '../core/fixes.ts';
 import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 
 /**
@@ -282,13 +281,13 @@ function addResultsNotes(panel: HTMLElement, flow: ResultsFlow, racers: ResultRo
 }
 
 /**
- * With ?jingleclear, the table opening starts the place jingle (the session's callback) and the
+ * The table opening starts the place jingle (the session's callback) and the
  * player's row pulses on its notes from the same moment.
  * @param grid the results grid
  * @param act the results actions (tableShown: starts the jingle, once)
  */
 function startJingleIfAsked(grid: HTMLElement, act: ResultsActions) {
-  const played = FIX.jingleclear && act.tableShown ? act.tableShown() : null;
+  const played = act.tableShown ? act.tableShown() : null;
   if (played) pulseElements(Array.from(grid.querySelectorAll<HTMLElement>('.me')), played);
 }
 

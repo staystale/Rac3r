@@ -696,9 +696,9 @@ its speed (`rpmFromSpeed`, `ai/trafficSpawn.ts gearFor`'s rule) and its smoothed
 toward it) / (c - it toward you), c 343 m/s, smoothed 0.08 s, slew-limited, clamped 0.8-1.25 (`VoiceInput.pitch`). No gear shots,
 turbo or pops for them. Tools: `tools/aiengcheck.mjs` (the law, Doppler, the cost for N = 4..10), `tools/aiengdemo.mjs`.
 
-### Sounds that belong to a place or a car (`?soundgone`, owner 12-12, under test)
+### Sounds that belong to a place or a car (owner 12-12)
 
-Switch off: nothing here runs. On: (A) a crash voice (`audiocrash.ts`: the crash, its layers, its
+(A) a crash voice (`audiocrash.ts`: the crash, its layers, its
 bits grains) and a placed sfx (a train at its bridge, an animal where it stands or was hit) keep
 playing after the player's RESET and ride a second gain that follows the distance from the
 player's car (`crashNearness` / the sfx's reach law), `setTargetAtTime` 0.05 s. Another car's
@@ -1000,6 +1000,17 @@ slot (`playerSlot`); a solo rig slides back along the road to a spot clear for i
 (`clearRigSpot`). The highway's grid is its own. The Lab's start spot (its spawn and painted box) is `world/labstart.ts`:
 in the open lane between its rows of street lights. A reset of a towing rig keeps its trailer's box,
 lined up behind, clear of cars too (`game/resetspot.ts firstFree`).
+?AITRAILERS (`FIX.aitrailers`): with a towing Scanyah or Volvoh, each tractor of the field
+(`game/grid.ts towFieldTrailer`) takes the player's trailer type (`trailerChoice`, `attachTrailer`),
+hitched where it stands, and each grid slot is the rig's length (`layGridByLength` with the
+`aiRig` extent). Its trailer is stepped by the same `stepRigTrailer` as the player's, after its
+own step (`game/ai.ts stepAIPhysics`; `hitchTrailer` lines it up after a reset), is drawn
+(`render/screen.ts`), interpolated (`game/loop.ts`) and a body of the contact pass, the loose
+objects and the traffic's view (`game/rigstep.ts aiTrailers`, `game/sim.ts`); its load, spill and
+loose cargo follow the cargo switches as the player's. Its corner plan is held to RIG_TIP_SHARE
+of the trailer's tip point (`towFieldTrailer`: the spec's `aiK`, `ai/line.ts planGrips`).
+Without a trailer of your own (a car, or a tractor WITHOUT) nothing changes. Only the circuits'
+and ovals' grids tow; a stage's field does not.
 LOW RANGE (`physics/lowrange.ts`): a car with a two-speed transfer box (`LOW_RANGE`
 by model: the Defunder 110, the Strange Rover) has `car.lowRange`; in low `powertrain.ts` multiplies
 the final drive by `rangeRatio`, `autoShift` holds an upshift the road speed cannot hold
@@ -1708,11 +1719,11 @@ that narrow -, FPS is dropped (its rect 0 tall) when it would reach past the bra
 circle (`brakeTouchTop`), and the ABS / TCS chips sit on the bottom line just left of the HAND
 pedal's touch circle, their taps tested on a 44 px tall area (`chipTouchArea`, `rects.fit`).
 
-### Started sounds and the results jingle (?jingleclear)
+### Started sounds and the results jingle
 `audiosfx.ts` keeps each started sfx one-shot in one list (`STARTED`, cap 32, oldest dropped from the
 list but never stopped; removed on `ended`). `stopSfx(isMatch, fadeSeconds)` fades and stops the
-matching ones through `audiofade.ts fadeAndStop` (the helper `audiocrash.ts` also uses). With
-`?jingleclear`, `menuflow.ts stepResults` fades the cheer out over 0.4 s, glides the race bus to the
+matching ones through `audiofade.ts fadeAndStop` (the helper `audiocrash.ts` also uses). On the results,
+`menuflow.ts stepResults` fades the cheer out over 0.4 s, glides the race bus to the
 menu level (`setMenuRace(true)`; `doRestart` in a session puts it back to 1) and plays the place
 jingle 3 dB louder; `menu/resultspulse.ts` pulses the player's table row on the jingle's note onsets
 (`tools/jinglebeats.mjs` measures them). The table opens behind the podium (a tap or 2.5 s), so only

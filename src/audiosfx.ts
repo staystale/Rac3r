@@ -20,7 +20,6 @@ import { createWaterBeds } from './audiowaterbed.ts';
 import type { SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { gainAt, loudnessFor } from './audiodistance.ts';
-import { FIX } from './core/fixes.ts';
 
 /** The three sound groups (audiogroups.ts). */
 export type SfxGroup = 'car' | 'world' | 'menu';
@@ -156,7 +155,7 @@ export interface SfxOpts {
   distM?: number;
   /** dB added to the table's */
   gainDb?: number;
-  /** ?soundgone: where it sounds (read each frame: a live object, or a fixed point); its level
+  /** Where it sounds (read each frame: a live object, or a fixed point); its level
    *  follows the distance from you, needs the def's reachM */
   place?: { x: number; y: number };
 }
@@ -170,7 +169,7 @@ export interface SfxPlayer {
   startFuel(): () => void;
   /** fades and stops the started one-shots whose event matches (see stopSfx) */
   stop(isMatch: (event: string) => boolean, fadeSeconds: number): void;
-  /** sets the level of the started one-shots that follow a place (?soundgone) */
+  /** sets the level of the started one-shots that follow a place */
   follow(youX: number, youY: number): void;
 }
 
@@ -210,7 +209,7 @@ export function stopSfx(isMatch: (event: string) => boolean, fadeSeconds: number
 
 /**
  * Sets the level of the started one-shots that follow a place to its distance from you
- * (?soundgone). Safe anywhere: nothing happens before the audio runs.
+ *. Safe anywhere: nothing happens before the audio runs.
  * @param youX your x, m
  * @param youY your y, m
  */
@@ -292,7 +291,7 @@ const STARTED_MAX = 32;
 // s a followed level takes to settle (no zipper noise)
 const FOLLOW_TC_S = 0.05;
 
-/** The place a one-shot follows (?soundgone): its point, reach and level without distance. */
+/** The place a one-shot follows: its point, reach and level without distance. */
 interface SfxFollow { place: { x: number; y: number }; reachM: number; base: number; last: number }
 interface StartedVoice { event: string; source: AudioBufferSourceNode; gain: GainNode;
   follow: SfxFollow | null }
@@ -338,7 +337,7 @@ function stopStarted(isMatch: (event: string) => boolean, fadeSeconds: number): 
  * @param when audio clock time to start, s
  * @param gain linear gain
  * @param rate playbackRate
- * @param follow the place it follows (?soundgone), or null
+ * @param follow the place it follows, or null
  */
 function playBuffer(ctx: BaseAudioContext, out: AudioNode, event: string, buffer: AudioBuffer,
   when: number, gain: number, rate: number, follow: SfxFollow | null): void {
@@ -395,14 +394,14 @@ export function playSfxOn(ctx: BaseAudioContext, out: AudioNode, bank: SfxBank, 
 }
 
 /**
- * The place a started one-shot follows (?soundgone).
+ * The place a started one-shot follows.
  * @param def the event's row
  * @param opts the call's options
  * @param heard the gain it starts at
- * @returns the follow, or null with the switch off, no place or no reach
+ * @returns the follow, or null with no place or no reach
  */
 function followOf(def: SfxDef, opts: SfxOpts, heard: number): SfxFollow | null {
-  if (!FIX.soundgone || !opts.place || def.reachM === undefined) return null;
+  if (!opts.place || def.reachM === undefined) return null;
   return { place: opts.place, reachM: def.reachM, base: heard / nearOf(def, opts), last: heard };
 }
 

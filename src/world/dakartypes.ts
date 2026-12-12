@@ -15,7 +15,7 @@ export interface DakarStage {
 
 declare module './types.ts' {
   interface Level {
-    /** a Dakar stage's gates and landmarks (?dakar) */
+    /** a Dakar stage's gates and landmarks */
     dakar?: DakarStage;
     /** the hour its event starts at when the setup picks none (a Dakar dawn) */
     hour?: number;

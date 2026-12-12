@@ -12,7 +12,6 @@ import { setSpeed } from './trafficSpawn.ts';
 import { SPEEDER_KMH, SPEEDER_SHARE, makeSpeeder } from './trafficSpeeder.ts';
 import { makePolice, policeShare } from './trafficPolice.ts';
 import type { TrafficCar } from './types.ts';
-import { FIX } from '../core/fixes.ts';
 import { RIG_SPEED, makeRig, rigShare } from './trafficRig.ts';
 
 // the share of your way's cars that are quicker drivers, and their cruise, km/h
@@ -32,8 +31,8 @@ export type Kind = 'cruise' | 'fast' | 'speeder' | 'police' | 'rig';
  */
 export function dealKind(ctx: TrafficCtx, dir: number): Kind {
   if (ctx.rnd() < policeShare(ctx)) return 'police';
-  // (?hwlorries: now and then a lorry, either way - ai/trafficRig.ts)
-  if (FIX.hwlorries && ctx.rnd() < rigShare(ctx)) return 'rig';
+  // (now and then a lorry, either way - ai/trafficRig.ts)
+  if (ctx.rnd() < rigShare(ctx)) return 'rig';
   if (dir < 0) return 'cruise';
   if (ctx.rnd() < SPEEDER_SHARE) return 'speeder';
   if (ctx.rnd() < FAST_SHARE) return 'fast';

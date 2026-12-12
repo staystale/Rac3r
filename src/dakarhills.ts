@@ -1,4 +1,4 @@
-// dakarhills.ts - THE DAKAR'S STEEP HILLS AND DEEP PITS (?dakarhills, owner 12-12: "more steep
+// dakarhills.ts - THE DAKAR'S STEEP HILLS AND DEEP PITS (owner 12-12: "more steep
 // hills and pits ... a bit more extreme, not everywhere, randomly sprinkled"): seeded Level.bumps
 // (world/terrain.ts: hump and dip, the heights the physics drives on and the hill-shading draws -
 // no second terrain system) laid after dakarterrain.ts's own, in a stream of their own so the

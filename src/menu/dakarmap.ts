@@ -1,4 +1,4 @@
-// menu/dakarmap.ts - THE DAKAR MAP (?dakar, owner 11-10: "a MAP in the pause menu - pixel art, like
+// menu/dakarmap.ts - THE DAKAR MAP (owner 11-10: "a MAP in the pause menu - pixel art, like
 // a real map but not exact, looking like a BOOK (its surface in our terrain look), unclear as a
 // real one: only landmarks and rock features; a procedural stage's map from the
 // SAME SEED as the stage"). An open book of desert paper: the dune fields, rock fields, villages,

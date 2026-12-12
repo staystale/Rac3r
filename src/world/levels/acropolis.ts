@@ -1,4 +1,4 @@
-// world/levels/acropolis.ts - ACROPOLIS (?acropolis, TODO 3c item 2: the fifth and last WRC stage,
+// world/levels/acropolis.ts - ACROPOLIS (TODO 3c item 2: the fifth and last WRC stage,
 // after the Col de Turini, Ouninpohja, Sardinia and Safari): the Acropolis Rally's Greece - rough
 // rocky mountain gravel, hot, dusty, stone walls, olive trees. The road is the dirt road
 // Perachora - Megara above Loutraki (OSM way 630236299, ASSUMED to be near the rally's Loutraki

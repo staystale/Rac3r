@@ -477,7 +477,7 @@ function updateLiquids(state: AudioState, events: LiquidEvent[], leaks: LeakEven
 }
 
 /**
- * Stops what the old race still plays (a RESTART, ?soundgone): the crash, bits, scrape, leak and
+ * Stops what the old race still plays (a RESTART): the crash, bits, scrape, leak and
  * liquid voices, the other cars' engines and squeals, the sirens. The sfx one-shots and the fuel
  * flow are stopped by the game (audiosfx.ts stopSfx). The beds and your own engine stay.
  * @param state the audio state

@@ -1,4 +1,4 @@
-// ttfeel.ts - THE TROPHY TRUCK FROM ITS REAL NUMBERS (?ttfeel, owner 12-08: "maybe check them
+// ttfeel.ts - THE TROPHY TRUCK FROM ITS REAL NUMBERS (owner 12-08: "maybe check them
 // too", after the Super Trucks that spun). SOURCES: Wikipedia "Trophy truck" (read 12-08): a large
 // V8 of 800 hp and up (over 1,100 hp quoted), a wet weight of about 6,500 lb (2,900 kg) minimum,
 // 24 in of front and 36 in of rear wheel travel, tyres 40 in tall or more on 17 in rims, rear
@@ -15,7 +15,7 @@
 // and the long wheelbase below (yaw inertia as the other rear-drive car's, a stiffer rear axle).
 import type { RosterRow } from './cars.ts';
 
-/** What changes on the trophy truck's row with ?ttfeel. */
+/** What changes on the trophy truck's row. */
 export const TROPHY_FEEL: Partial<RosterRow> = {
   mass: 2800, izzK: 3.4,
   // 40 in tyres (1.0 m across) on 17 in rims

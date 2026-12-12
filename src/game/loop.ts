@@ -21,6 +21,7 @@ import { stepGhost } from './ghostrun.ts';
 import { stepResults } from './menuflow.ts';
 import { holdRace, loadingNow } from './loading.ts';
 import { registerWorldStep, rollsOnThroughFlyIn } from './rollpreroll.ts';
+import { aiTrailers } from './rigstep.ts';
 import { takeMenuTaps } from '../menu/widgets.ts';
 import { readNextSprite } from '../render/spritepixels.ts';
 import { newBodyFrame } from '../render/rollbody.ts';
@@ -82,7 +83,7 @@ export function interpolateCar() {
  */
 function towed() {
   const trailer = (game.car as Tractor).trailer;
-  return trailer ? [trailer] : [];
+  return [...(trailer ? [trailer] : []), ...(aiTrailers() as unknown as typeof game.car[])];
 }
 
 /**
@@ -129,7 +130,7 @@ export function stepWorld(inp: CarInput) {
   updateRecoveryTracking(game.car, PHYSICS_STEP_SECONDS);
   stepJoker(game, game.car);
   stepStage(game, PHYSICS_STEP_SECONDS);
-  if (LEVEL.dakar) stepGates();   // ?dakar: the checkpoint gates (game/gates.ts)
+  if (LEVEL.dakar) stepGates();   // the checkpoint gates (game/gates.ts)
   // GHOST CARS: record the lap / run, place the best's ghost (game/ghostrun.ts)
   stepGhost();
   // THE ENDLESS HIGHWAY: build ahead / drop behind; when the window moves, everything

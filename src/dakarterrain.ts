@@ -1,4 +1,4 @@
-// dakarterrain.ts - THE DAKAR DESERT'S TERRAIN (?dakar, owner 12-06 v2: "really mix it up, make
+// dakarterrain.ts - THE DAKAR DESERT'S TERRAIN (owner 12-06 v2: "really mix it up, make
 // sure it's unpredictable desert terrain: steeper hills, bigger pits, oases, hidden pits, ditches,
 // strange terrain, steep drops in places"). All of it is the engine's own ground: Bump heights
 // (world/terrain.ts: hump, dip, bowl, table - the same heights the physics drives on and the
