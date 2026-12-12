@@ -164,7 +164,7 @@ export const FIX = {
   // low side of the road
   rigpull: atLoad('rigpull'),
   // ?wrcshade (owner 12-12): the rally stages' ground in the standard stepped shading, its height
-  // read from the nearest road point, not the climb shade (Spikes Peak keeps the climb shade)
+  // read from the nearest road point, not the climb shade (Spikes Peak and Shelsley too)
   wrcshade: atLoad('wrcshade'),
   // ?finishplace (owner 12-12: the finish jingle after a stage): the player's place from the
   // results table (raceflow.ts endRace), stages and penalties included

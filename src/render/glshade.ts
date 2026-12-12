@@ -142,14 +142,14 @@ const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
 
 /**
  * Whether the level has the standard stepped shade with its height read from the road
- * (?wrcshade: every level with a roadRiseAt but Spikes Peak, which keeps the climb's shade).
- * @returns true for the rally stages and Shelsley
+ * (?wrcshade: every level with a roadRiseAt, Spikes Peak included).
+ * @returns true for the rally stages, Shelsley and Spikes Peak
  */
-const roadShadeOn = () => FIX.wrcshade && !!LEVEL.roadRiseAt && LEVEL.id !== 'spikes-peak';
+const roadShadeOn = () => FIX.wrcshade && !!LEVEL.roadRiseAt;
 
 /**
  * Whether the level shades as a climb (no height term, blended cells).
- * @returns true on Spikes Peak and, without ?wrcshade, the rally stages
+ * @returns true, without ?wrcshade, on every level with a roadRiseAt
  */
 const climbShadeOn = () => !!LEVEL.roadRiseAt && !roadShadeOn();
 

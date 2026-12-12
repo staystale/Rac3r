@@ -461,12 +461,12 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'wrcshade',
     added: '2026-12-12',
-    name: 'The rally stages and Shelsley in the standard stepped light and dark',
-    where: 'Test link + &wrcshade=1 on Sardinia, Ouninpohja, Safari, Acropolis, Turini and '
-      + 'Shelsley (Spikes Peak keeps its own look)',
+    name: 'The rally stages, Shelsley and Spikes Peak in the standard stepped light and dark',
+    where: 'Test link + &wrcshade=1 on Sardinia, Ouninpohja, Safari, Acropolis, Turini, '
+      + 'Shelsley and Spikes Peak',
     try: 'Drive a stage: bumps, dips, banks and verges now step light and dark as on Knob Hill '
       + '(the height measured from the road beside you, so a big hillside is not one flat shade). '
-      + 'Look at Turini\'s cliffs and drops and at Shelsley\'s verges.',
+      + 'Look at Turini\'s cliffs and drops, Shelsley\'s verges and Spikes Peak\'s drops.',
     wrong: 'A hillside that is one pale or dark wash, a seam in the shade where the nearest road '
       + 'changes (hairpins), a road that flickers, cliffs and drops that read worse than before, '
       + 'a slower frame rate.',
