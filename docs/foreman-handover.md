@@ -84,6 +84,13 @@ same angle the transporter trailer is at / with momentum". Today dropCar starts 
 (cargodeck worktree): release at the trailer's roll angle + rate, drawn spot, point velocity incl.
 yaw x lever arm, no knock; same for flatbed pieces on a roll; per-step dump across the release.
 Roll-off A/B/C (freed cars rolling on wheels) still NOT answered.
+OWNER 12-12 (screenshot: the C9 after a crash, two bare arm pairs sticking out where the wheels were):
+"New cars ok but wishbones still seen in crash they should deform or come off". Cause: world/debris.ts
+suspensionOff - a closed car's torn wheel takes its wishbone only from hit size WISHBONE_FROM 0.65;
+below that render/cars.ts armLines draws the arms rigid, full length, to the empty hub. Plan PROPOSED
+(not built): below 0.65 the arms are drawn bent (hub end pulled in and swept back by the frame rail's
+existing bend, carcorners.ts bendDeg); from 0.65 thrown as now. "New cars ok" -> asked whether
+that is a PASS (batch 12 standard + names).
 
 ## Where we are (12-09 evening, after the reboot)
 
