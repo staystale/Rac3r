@@ -51,16 +51,19 @@ export function stepRigTrailer(car: Tractor, brake: number, dt: number, world: R
   mirrorLamps(car);
 }
 
+// the field's trailers, refilled in place by aiTrailers
+const FIELD_TRAILERS: Trailer[] = [];
+
 /**
  * The AI's trailers (?aitrailers): each tractor of the field that tows (game/grid.ts spawnAI).
- * @returns the bodies
+ * @returns the bodies, a list reused by the next call
  */
 export function aiTrailers(): Trailer[] {
-  if (!FIX.aitrailers) return [];
-  const out: Trailer[] = [];
+  FIELD_TRAILERS.length = 0;
+  if (!FIX.aitrailers) return FIELD_TRAILERS;
   for (const entry of game.ai) {
     const trailer = (entry.car as unknown as Tractor).trailer;
-    if (trailer) out.push(trailer);
+    if (trailer) FIELD_TRAILERS.push(trailer);
   }
-  return out;
+  return FIELD_TRAILERS;
 }
