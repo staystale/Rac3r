@@ -1,4 +1,5 @@
 // The CARS layer of the renderer: drawPixelCar and the garage lift sprite.
+import { FIX } from "../core/fixes.ts";
 import { TYRE_LOOK } from "../carpaint.ts";
 import { drawDeckCars } from './deckcars.ts';
 import { realScale, realShape } from "../carreal.ts";
@@ -294,8 +295,14 @@ function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: Rend
   if (!isBare(spec)) {
     const tyre = tyreBox(spec, wheel.axleX < 0);
     drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid },
-      (hub, innerY, thrown) => drawFixedArms(ctx, spec, wheel.axleX, wheel.side,
-        wheel.halfWidth, wellArms(spec), { hub, innerY, thrown }));
+      (hub, innerY, thrown) => {
+        const look = wellArms(spec);
+        // (?stubkink: the corner's damage kinks the arms that stayed, more on a wider arm)
+        const kinkPx = FIX.stubkink
+          ? Math.round(armKinkPx(car.dmg ? car.dmg[wheel.corner] : 0) * look.widePx / 2) : 0;
+        drawFixedArms(ctx, spec, wheel.axleX, wheel.side, wheel.halfWidth, look,
+          { hub, innerY, thrown, kinkPx });
+      });
     return;
   }
   // DAMAGE: wheel gone, a hub stub

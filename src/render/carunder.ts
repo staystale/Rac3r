@@ -2,6 +2,7 @@
 // render/carprofile.ts paintUnderProfile): the subframe rail, the wishbone's two arms, a driven
 // wheel's drive shaft, a front's track rod; a wheel torn off leaves them snapped (render/
 // carcorners.ts draws the upright car's), and what was thrown is not drawn.
+import { FIX } from "../core/fixes.ts";
 import { SPRITE_PPM } from "./shared.ts";
 import { ARM_PULL_SHARE, ARM_SWEEP_PX, ROD_STUB_SHARE, SUBFRAME, SUBFRAME_HALF_M, SUBFRAME_PX,
   armBendShare, armKinkPx, railBendRad } from "./carcorners.ts";
@@ -140,7 +141,7 @@ export function underCorner(
   underRail(rect, { axle, innerY, half, side }, thrown ? railBendRad(snap.tear) : 0);
   const drive = spec.drive ?? 0;
   const bent = gone && !(off & SUSP_WISHBONE) ? armBendShare(snap.tear) : 0;
-  const kinkPx = gone ? 0 : armKinkPx(snap.damage);
+  const kinkPx = gone && !FIX.stubkink ? 0 : armKinkPx(snap.damage);
   underArms(rect, { axle, innerY, hubY, mid, side }, { gone, off, thrown, bent, kinkPx },
     { driven: front ? drive > 0 : drive < 1, front });
   if (gone && off & SUSP_STRUT) rect(axle - 1.5, hubY - side * 2 - 1.5, 3, 3, STRUT_HOLE);

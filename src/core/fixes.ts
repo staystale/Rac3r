@@ -159,6 +159,11 @@ export const FIX = {
   // starts lower (4.5 / 12 m/s, was 6 / 16), on every load, most on a car transporter
   // (physics/cargoloose.ts loadHit)
   strapwear: atLoad('strapwear'),
+  // ?stubkink (owner 12-12): the arms a torn wheel left on the car are kinked by the corner's
+  // impact damage like an attached wheel's (scaled by the arm's drawn width), upright and rolled
+  // (render/cars.ts drawLostWheel, render/carunder.ts), and a thrown arm, shaft or rod is never
+  // straight (render/carparts.ts drawnBit)
+  stubkink: atLoad('stubkink'),
   longcam: atLoad('longcam'),
   // ?rigpull (owner 12-12, option A): the motorway's crown halved (0.03 to 0.015, every highway
   // road type) and the trailer's body gets its own slope force, so a rig no longer drifts to the

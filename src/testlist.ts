@@ -497,4 +497,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'light tap or in plain driving, the game behaving differently with the switch off.',
   },
 
+  {
+    id: 'stubkink',
+    added: '2026-12-12',
+    name: 'The arms a torn wheel leaves are bent, and thrown arms are never straight',
+    where: 'Test link + &stubkink=1: hit a car hard (a lorry into traffic, or a wall) until a wheel '
+      + 'tears off; a van, a bus and the lorry too',
+    try: 'Look at the corner of the torn wheel, upright and after a roll: the arm stubs left on '
+      + 'the car are kinked in the middle, on a heavy vehicle as much as on a hatch. The arms, '
+      + 'shafts and rods thrown off lie bent too, even from a light tear.',
+    wrong: 'A stub that sticks out dead straight, a kink that vanishes on a bus or lorry, a '
+      + 'thrown arm that is straight, the game behaving differently with the switch off.',
+  },
 ];
