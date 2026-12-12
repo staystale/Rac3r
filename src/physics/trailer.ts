@@ -19,6 +19,7 @@ import { PAINT_STOCK } from '../carpaint.ts';
 import { trailerTipGive } from './trailroll.ts';
 import { tipPoint } from './tip.ts';
 import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
+import { FIX } from '../core/fixes.ts';
 import type { DamageCar } from '../damage.ts';
 import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
 

@@ -47,7 +47,7 @@ const errors = [];
 try {
   for (const sw of (process.env.SWITCH || 'on,off').split(',')) {
     const page = await openPage(browser, server.url, 'thruston', errors,
-      '&skip=world,ground,car&cargomore=1&cargoloose=1' + (sw === 'on' ? '&pinsnap=1' : ''));
+      '&skip=world,ground,car' + (sw === 'on' ? '&pinsnap=1' : ''));
     await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
     await page.evaluate(launchLevel, ['thruston', { car: 'scanyah-r450', ai: 0, traffic: 0,
       trailer: process.env.TRAILER || 'box' }]);

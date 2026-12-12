@@ -14,7 +14,7 @@ import { openPage, launchLevel, SETTLE_MS } from '../lib/determinism.mjs';
 const list = (name, fallback) => (process.env[name] || fallback).split(',');
 const RUN_S = Number(process.env.RUN_S || 120), FIRST_S = 20, AI = Number(process.env.AI || 5);
 const SHOT = process.env.SHOT || '';
-const QUERY = '&skip=world,ground,car&autopilot=1&cargomore=1&cargoloose=1'
+const QUERY = '&skip=world,ground,car&autopilot=1'
   + (process.env.EXTRA || '');
 
 /** Page side: every body's box and the grid's slot distances (m back of the pole car). */
