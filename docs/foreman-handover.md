@@ -222,6 +222,14 @@ rac3r/GamesStudio folders alone; it messages first before heavy apps (Configurat
 jobs) and before any reboot/driver restart; I never touch USB/COM, drivers or its files. It AGREED; it uses
 the drone COM port (COM3), the STM32 bootloader, Documents\Drone-Backups; Configurator later in the
 owner's normal browser - it will message before (I pause browser runs + tell workers) and after.
+OWNER 12-12: "the transporter and lorry trailers seem to be working now" (asked: a PASS of the cargo
+switches? and was "yes" for cars landing roof/side more often? - unanswered). Lorry trailer test:
+"most looks really good", liquid trailers good; LOGS leave out of the side and the baked log picture
+vanishes at a count -> draw each log on the deck like the transporter cars, leave over the rear;
+CONTAINERS too small/light when off, trailer picture unchanged -> one real-size, real-mass container
+drawn as a deck piece. Sent to J as job 5 after the pallet stacks.
+CONFIGURATOR: the drone session asked to pause browser runs (owner using app.betaflight.com) ->
+.browser-busy = PAUSED-CONFIGURATOR (mine), J told; REMOVE it when the drone session says closed.
 
 ## Where we are (12-09 evening, after the reboot)
 
