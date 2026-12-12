@@ -64,7 +64,8 @@
 // Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
 // (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
 // beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09;
-// bowwave passed 12-10.)
+// bowwave passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942,
+// mf8s, nova500, renolt4, citarro) passed 12-12.)
 import { envValue } from './debug.ts';
 
 /**
@@ -155,45 +156,4 @@ export const FIX = {
   longcam: atLoad('longcam'),
   cargoroll: atLoad('cargoroll'),
   truckdebris: atLoad('truckdebris'),
-  // car batch 8 part A (src/newcars12.ts): four vans and a monster truck
-  transporta: atLoad('transporta'),
-  berlingoh: atLoad('berlingoh'),
-  vivarro: atLoad('vivarro'),
-  connectt: atLoad('connectt'),
-  monsta: atLoad('monsta'),
-  // CAR BATCH 10 (padding the thin classes; newcars13.ts, render/newcarlooks13.ts), each its own
-  // switch
-  uno: atLoad('uno'),
-  cleo12: atLoad('cleo12'),
-  pandah: atLoad('pandah'),
-  aygoh: atLoad('aygoh'),
-  mikra13: atLoad('mikra13'),
-  fiestah: atLoad('fiestah'),
-  fokuss: atLoad('fokuss'),
-  crex: atLoad('crex'),
-  pulsah: atLoad('pulsah'),
-  // CAR BATCH 11 (the thin road classes; newcars14.ts, render/newcarlooks14.ts), each its own
-  // switch
-  break306: atLoad('break306'),
-  passatt: atLoad('passatt'),
-  mondayoest: atLoad('mondayoest'),
-  rs4: atLoad('rs4'),
-  eleven: atLoad('eleven'),
-  monno: atLoad('monno'),
-  diabolo: atLoad('diabolo'),
-  f355: atLoad('f355'),
-  challenga: atLoad('challenga'),
-  eks5: atLoad('eks5'),
-  // CAR BATCH 12 (the thin classes; newcars17.ts, render/newcarlooks16.ts), each its own switch
-  xjr9: atLoad('xjr9'),
-  c9: atLoad('c9'),
-  r18tdi: atLoad('r18tdi'),
-  p908: atLoad('p908'),
-  silverardo: atLoad('silverardo'),
-  bigfut: atLoad('bigfut'),
-  fent942: atLoad('fent942'),
-  mf8s: atLoad('mf8s'),
-  nova500: atLoad('nova500'),
-  renolt4: atLoad('renolt4'),
-  citarro: atLoad('citarro'),
 };

@@ -19,6 +19,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-12, CAR BATCH 12
+
+- [x] PASSED 12-12 (owner: "New cars ok" / batch 12 passes: yes; names as proposed; switches deleted, the cars in the roster and classes by default): CAR BATCH 12, THE THIN CLASSES - BUILT 12-12 (worker K; names PROPOSED, owner to approve; each behind its own switch, src/newcars17.ts, render/newcarlooks16.ts, carbits13.ts, render/carprofile2.ts): ?xjr9 Jagwar XJR-9 and ?c9 Sowber-Mershady C9 (Proto / Group C), ?r18tdi Ordi R18 TDI and ?p908 Pugoat 908 HDi FAP (Proto / LMP1, non-hybrid), ?silverardo Chevvy Silverardo Trophy Truck (Trophy truck), ?bigfut Bigfut Monsta Truck (Monster truck), ?fent942 Fent 942 Varrio and ?mf8s Massie Fergusson 8S.265 (Tractor), ?nova500 Fyat Nova 500 F and ?renolt4 Renolt Four GTL (Hatch up to 1.2 L City), ?citarro Mershady Citarro (Bus). Not built: the Porsche 962C (no figures found), the Porsche 919 and Toyota TS050 (hybrids: no hybrid system), the Mini 850 (one car, many specs: the roster's Minnie Cooped S). No traffic share (no licensed counts offline). Real figures cited in the row comments and tools/lib/realfigures.mjs, EST marked.
+
 ## PASSED 12-10, THE BOW WAVE (owner: "Bow wave pass"; ?bowwave deleted, the default)
 - [x] The V spray kept, its start clamped to the car's real nose (was a fixed 0.9 m past the front axle: up to 0.56 m ahead of the bumper on short cars); one thin bow ripple ahead of the nose (render/bowwave.ts), which carries on ahead at the wave speed (1.2 m/s) and fades when the car slows below it (worker H).
 

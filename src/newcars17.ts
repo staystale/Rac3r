@@ -10,7 +10,6 @@
 // where a page gave them (each row's comment names it); every number marked EST is a guess and
 // says why. The names are PROPOSED (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // Jaguar XJR-9 (1988 Group C; en.wikipedia.org/wiki/Jaguar_XJR-9): the 7.0 L (6,995 cc) 60-degree
@@ -323,22 +322,7 @@ const CITARRO: RosterRow = {
   paint: '#e4e6e8', trim: '#2a5ea8', glass: '#2a2f38', rim: '#16181d',
 };
 
-/** One batch-12 car: its row and its switch. */
-interface Batch12Car { row: RosterRow; isOn: boolean }
-
-const CARS: Batch12Car[] = [
-  { row: XJR9, isOn: FIX.xjr9 },
-  { row: SAUBER_C9, isOn: FIX.c9 },
-  { row: R18, isOn: FIX.r18tdi },
-  { row: P908, isOn: FIX.p908 },
-  { row: SILVERARDO, isOn: FIX.silverardo },
-  { row: BIGFUT, isOn: FIX.bigfut },
-  { row: FENT942, isOn: FIX.fent942 },
-  { row: MF8S, isOn: FIX.mf8s },
-  { row: NOVA500, isOn: FIX.nova500 },
-  { row: RENOLT4, isOn: FIX.renolt4 },
-  { row: CITARRO, isOn: FIX.citarro },
+/** Car batch 12's rows (newcars.ts NEW_CARS takes them). */
+export const BATCH12_CARS: RosterRow[] = [
+  XJR9, SAUBER_C9, R18, P908, SILVERARDO, BIGFUT, FENT942, MF8S, NOVA500, RENOLT4, CITARRO,
 ];
-
-/** Car batch 12's rows that are switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH12_CARS: RosterRow[] = CARS.filter((car) => car.isOn).map((car) => car.row);
