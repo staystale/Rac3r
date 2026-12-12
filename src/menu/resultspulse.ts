@@ -1,5 +1,5 @@
-// resultspulse.ts - the player's row on the results table pulses brighter on each note of the
-// place jingle (?jingleclear), then stays in its own colour.
+// resultspulse.ts - the player's plate on the results (the podium step's name, the YOU line, the
+// table row) flashes on each note of the place jingle (?jingleclear), then returns to its own look.
 
 /** The jingle the results played and when it started (performance.now, ms). */
 export interface PlayedJingle { event: string; startedMs: number }
@@ -28,13 +28,14 @@ export function stopResultsPulse(): void {
 }
 
 /**
- * Pulses the cells of the player's row on the notes of the jingle that are still to come (the
- * table can open after the first notes: the podium comes first). A pulse already under way when
- * the table opens shows for what is left of it.
- * @param cells the player's row's cells
+ * Pulses elements (the player's plate on the podium, or the cells of the player's table row) on
+ * the notes of the jingle that are still to come: the podium opens with the jingle, the table
+ * later. A pulse already under way when this is called shows for what is left of it. Replaces
+ * any pulse before it.
+ * @param cells the elements to flash together
  * @param jingle the jingle that played
  */
-export function pulsePlayerRow(cells: HTMLElement[], jingle: PlayedJingle): void {
+export function pulseElements(cells: HTMLElement[], jingle: PlayedJingle): void {
   stopResultsPulse();
   const beats = JINGLE_BEATS[jingle.event];
   if (!beats) return;

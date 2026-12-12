@@ -44,11 +44,14 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-12',
     name: 'The finish jingle heard on the results: the cheer stops, the race goes quiet',
     where: 'Test link + &jingleclear=1: finish an oval race (any place), look at the results',
-    try: 'The crowd cheer plays as you cross the line, then dies away as the results come up and '
-      + 'only the jingle of your place plays, a little louder, with the race quiet behind it. '
-      + 'Your row on the table flashes brighter on the notes of the jingle, then stays as it is. '
-      + 'Press RESTART: the race is at full sound again.',
-    wrong: 'The cheer still playing over the jingle, the jingle hard to hear, the race loud '
+    try: 'The chequered flag sound is louder as you cross the line, with the crowd cheer. The '
+      + 'cheer keeps playing over the podium; when the results TABLE opens it fades out and only '
+      + 'the jingle of your place plays, a little louder, with the race quiet behind it. Your row '
+      + 'on the table flashes on the notes of the jingle, then stays as it is. Press RESTART: '
+      + 'the race is at full sound again.',
+    wrong: 'The cheer still playing over the jingle, the jingle hard to hear, the flag too quiet '
+      + 'or harsh, '
+      + 'the race loud '
       + 'behind the results, the flash out of time with the jingle or never stopping, the race '
       + 'silent or quiet after RESTART, a click as the cheer stops.',
   },

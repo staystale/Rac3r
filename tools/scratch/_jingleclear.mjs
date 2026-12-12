@@ -28,7 +28,7 @@ const init = () => {
     const orig = A[name];
     A[name] = function (...a) {
       const isBus = name === 'setTargetAtTime' && a[2] === window.__glide && (a[0] === 1 || Math.abs(a[0] - 0.32) < 0.001);
-      if (isBus || (name === 'linearRampToValueAtTime' && a[0] === 0)) log.push({ k: isBus ? 'RACE-BUS' : 'ramp-to-0', args: a.map((x) => +x.toFixed(3)), at: now() });
+      if (isBus || (name === 'linearRampToValueAtTime' && a[0] === 0)) log.push({ k: isBus ? 'RACE-BUS' : 'ramp-to-0', stack: isBus ? new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().replace(/http:\/\/localhost:\d+/, '')).join(' < ') : undefined, args: a.map((x) => +x.toFixed(3)), at: now() });
       return orig.apply(this, a);
     };
   }
@@ -42,7 +42,7 @@ const run = async (width, height, shotTag) => {
   await gotoGame(page, `${server.url}/?touch=1&menu=1&guide=0&rules=0&${query}`);
   await page.mouse.click(width / 2, height / 2);
   await page.waitForTimeout(1500);
-  await page.evaluate(async () => {
+  await page.evaluate(async (isNatural) => {
     const game = window.__game, wait = (ms) => new Promise((done) => setTimeout(done, ms));
     game.launch('stock-car', 'hatch-rwd', { ai: 5, laps: 1 });
     for (let i = 0; i < 80 && !(game.flow && game.mode === 'session'); i++) await wait(250);
@@ -51,11 +51,19 @@ const run = async (width, height, shotTag) => {
     await wait(1500);
     window.__alog.length = 0;
     window.__mark = performance.now();
+    if (isNatural) {
+      // a real finish: the player drives (autopilot); the mark is the moment the line is crossed
+      const before = game.flow.flags.length;
+      for (let i = 0; i < 6000 && game.flow.flags.length === before; i++) await wait(50);
+      // (the log keeps the frames before this poll: the flag's sounds start in the flag's own frame)
+      window.__mark = performance.now() - 50;
+      return;
+    }
     game.flow.flags.push(game.flow.t);   // (the crossing the HUD's flag sweep sounds for)
     await wait(100);
     game.flow.end();
     game.flowDoneAt = performance.now();
-  });
+  }, !!process.env.NATURAL);
   await page.waitForFunction(() => window.__game.flowShown, null, { timeout: 20000 });
   const tShown = await page.evaluate(() => +((performance.now() - window.__mark) / 1000).toFixed(3));
   if (shotTag && shots) {
@@ -88,7 +96,7 @@ const run = async (width, height, shotTag) => {
     await page.evaluate(() => { for (const c of document.querySelectorAll('#menu .res .me')) c.classList.remove('beat'); });
     await page.screenshot({ path: `${shots}/${shotTag}-normal.png` });
   }
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(5500);
   const before = await page.evaluate(() => window.__alog.slice());
   await page.evaluate(() => { window.__alog.length = 0; });
   await page.evaluate(() => { for (const b of document.querySelectorAll('#menu *')) if (/RESTART/.test(b.textContent) && b.children.length === 0) { b.click(); break; } });

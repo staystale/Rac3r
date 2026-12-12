@@ -1,6 +1,7 @@
-// _jinglemix.mjs - the finish moment with ?jingleclear on, from the asset files: the cheer and flag
-// from t=0, at 1.6 s the cheer fades out over 0.4 s, the race bus glides to MENU_RACE_LEVEL 0.32
-// and the jingle plays 3 dB louder. Off: the old mix (cheer to the end, race at full).
+// _jinglemix.mjs - the finish moment from the asset files. ON (?jingleclear): the cheer and the flag
+// (+6 dB) from t=0 over the podium; when the table opens (1.6 s + a 2.5 s podium) the cheer fades
+// out over 0.4 s, the race bus glides to MENU_RACE_LEVEL 0.32 and the jingle plays 3 dB louder.
+// OFF: the old mix (jingle at 1.6 s, cheer to the end, race at full, flag at its table gain).
 // node _jinglemix.mjs <jingle> <outdir>
 import { readFileSync, writeFileSync } from 'node:fs';
 const [jingle = 'finish-mid', out = '.'] = process.argv.slice(2);
@@ -30,7 +31,7 @@ function readWav(name) {
   }
   return { rate: 44100, mono: resampled };
 }
-const RATE = 44100, LENGTH_S = 6, RESULTS_S = 1.6, FADE_S = 0.4;
+const RATE = 44100, LENGTH_S = 9, PODIUM_S = 1.6, TABLE_S = 4.1, FADE_S = 0.4;
 const cheer = readWav('cheer-1'), flag = readWav('flag'), tune = readWav(jingle);
 const gainOf = (db) => 10 ** (db / 20);
 for (const on of [false, true]) {
@@ -39,15 +40,15 @@ for (const on of [false, true]) {
     for (let i = 0; i < sound.mono.length; i++) {
       const at = Math.round(atS * RATE) + i;
       if (at >= mix.length) break;
-      const timeS = at / RATE, since = timeS - RESULTS_S;
+      const timeS = at / RATE, since = timeS - (on ? TABLE_S : PODIUM_S);
       const bus = isRace && on && since > 0 ? 0.32 + 0.68 * Math.exp(-since / 0.15) : 1;
       const fade = isCheer && on && since > 0 ? Math.max(0, 1 - since / FADE_S) : 1;
       mix[at] += sound.mono[i] * gainOf(db) * bus * fade;
     }
   };
   add(cheer, 0, -3.3, true, true);
-  add(flag, 0, 5, true, false);
-  add(tune, RESULTS_S, on ? -1 : -4, false, false);
+  add(flag, 0, on ? 11 : 5, true, false);
+  add(tune, on ? TABLE_S : PODIUM_S, on ? -1 : -4, false, false);
   const pcm = Buffer.alloc(44 + mix.length * 2);
   pcm.write('RIFF', 0); pcm.writeUInt32LE(36 + mix.length * 2, 4); pcm.write('WAVEfmt ', 8);
   pcm.writeUInt32LE(16, 16); pcm.writeUInt16LE(1, 20); pcm.writeUInt16LE(1, 22);
