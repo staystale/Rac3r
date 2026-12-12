@@ -63,7 +63,8 @@
 // (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super
 // Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
 // (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
-// beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09.)
+// beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09;
+// bowwave passed 12-10.)
 import { envValue } from './debug.ts';
 
 /**
