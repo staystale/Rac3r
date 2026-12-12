@@ -121,6 +121,10 @@ off). FIX running: tools/thumbs.mjs for the 13 with their switches (foreman, rac
 the test build. TODO: thumbcheck with every live level switch on.
 ALSO FOUND: the SST pass (owner passed the five tracks 12-08; worker/g2-passsstt 155c7cda) was NEVER
 merged - ?sst is still a switch. Merge it by hand next.
+OWNER 12-12 09:04 screenshot (all-switches link, sandy stage): "the tanker leaked this not fuel": the
+rolled trailer drawn as a grey curtainsider, ~40 grey crates round it (curtain layout = 8 pallets),
+no pool. Suspects: tanker choice not reaching the race, or cargoloose LAYOUTS[cargo || 'curtain']
+fallback, plus repeated spawning. Sent to J as PRIORITY (before roll-release).
 
 ## Where we are (12-09 evening, after the reboot)
 
