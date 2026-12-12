@@ -263,6 +263,10 @@ roll off singly), rolled flatbed draws only pieces aboard, container 40 ft 12.19
 aboard in 6/8 rolls). Stale blank lock (H emptied it) cleared; memory note: delete, never empty.
 H (Sonnet) on worker/h-passcargo: PASS cargo, cargospill, cargoroll, truckdebris, rollsound (cargomore +
 cargoloose stay until the owner tests logs/containers).
+DONE 12-12: cargo pass (h-passcargo f8a793b1) MERGED + SERVED: cargo, cargospill, cargoroll, truckdebris,
+rollsound standard; worldhash/simhash SAME; every car's crash-part cap is now LORRY_PART_CAP 40 (was 24
+without truckdebris - the tested behaviour). No workers running. Open with the owner: Shelsley's road
+stepped (rec keep); logs/containers phone test -> then pass cargomore + cargoloose.
 
 ## Where we are (12-09 evening, after the reboot)
 
