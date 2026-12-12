@@ -9,6 +9,8 @@
 import { FIX } from '../core/fixes.ts';
 import { CARGO_CHOICES } from './cargo.ts';
 import { TRANSPORTER_CARS } from './loadcars.ts';
+import { fitLengths, leanOf, newDeckState, stepDeck, type DeckBody, type DeckState }
+  from './cargodeck.ts';
 
 // a trailer whose load has all come off is drawn bare: its cargo id gets this suffix
 export const BARE_SUFFIX = ':bare';
@@ -22,6 +24,12 @@ export interface LoadPiece {
   vx?: number; vy?: number;
   // s until it goes (the straps broke: pieces leave over the next second or so), none: held
   releaseIn?: number;
+  // its OWN strap, 0..1 (0: free - it slides along the deck, physics/cargodeck.ts), its length
+  // along the trailer, m, its slide from its slot along (m, m/s) and across (m, m/s, toward side),
+  // how it left (rear over the open end, side off a rolled trailer, none: from its slot at a hit)
+  strap: number; len: number; slide: number; vs?: number; cross?: number; vc?: number;
+  side?: number; exit?: 'rear' | 'side'; rollW?: number;
+  rollPhi?: number;
 }
 
 /** A trailer's load state (trailer.load). */
@@ -38,6 +46,8 @@ export interface CargoLoad {
   // been past TIP_SNAP
   broken: boolean; leanS: number;
   latS: number; roughS: number; airFall: number; wasAir: boolean;
+  // the trailer's acceleration along itself, for the slide (physics/cargodeck.ts)
+  deck: DeckState;
 }
 
 /** A trailer as this reads it. */
@@ -58,6 +68,9 @@ const ROUGH_MPS = 2.5, ROUGH_WEAR = 0.02, ROUGH_GAP_S = 0.25, GRAVITY = 9.81;
 const ROUGH_MAX_MPS = 12, ROUGH_FROM_MPS = 12;   // rough ground counts only at 43 km/h and over
 // below this strap health a rough event may loosen a piece
 const STRAP_LOOSE = 0.3;
+// the chance a worn strap (under STRAP_LOOSE) gives on a wear event; the strap a hit takes at its
+// nearest piece (share x this)
+const WORN_CHANCE = 0.15, HIT_WEAR = 0.5;
 // a hit's speed change (m/s) that starts loosening pieces, and the span to sure: a flatbed's loads
 // from IMPACT_V0, a curtainsider's or box's freight only in a MAJOR crash
 const IMPACT_V0 = 6, MAJOR_V0 = 16, IMPACT_SPAN = 10;
@@ -90,13 +103,33 @@ const LAYOUTS: Record<string, Layout> = {
   'transporter-loaded': { kind: 'car', count: 6, rows: 2, loadKg: 10400 },
 };
 
+// the cargo ids already reported as unknown
+const REPORTED = new Set<string>();
+
 /**
- * Whether a trailer's cargo is one this builds a load for.
+ * A trailer's layout by its cargo id. A trailer with no cargo id is the default curtainsider; a
+ * tanker (liquid only), a bare deck and an id nobody knows have no pieces.
+ * @param cargo the spec's cargo id (none: the curtainsider)
+ * @returns the layout, or undefined for a body that carries no pieces
+ */
+const layoutOf = (cargo: string | undefined): Layout | undefined =>
+  cargo === undefined ? LAYOUTS.curtain : LAYOUTS[cargo];
+
+/**
+ * Whether a trailer's cargo is one this builds a load for (a new trailer's; an id that is neither
+ * a load, a tanker nor a bare deck is reported once).
  * @param cargo the spec's cargo id (none: the curtainsider)
  * @returns true when ?cargoloose is on and the cargo has pieces
  */
-export const hasLoad = (cargo: string | undefined): boolean =>
-  !!FIX.cargoloose && !!FIX.cargo && !!LAYOUTS[cargo || 'curtain'];
+export function hasLoad(cargo: string | undefined): boolean {
+  const layout = layoutOf(cargo);
+  const known = layout || /^tanker|:bare$|-empty$/.test(cargo ?? '');
+  if (!known && cargo !== undefined && !REPORTED.has(cargo)) {
+    REPORTED.add(cargo);
+    console.warn(`cargoloose: no load layout for cargo "${cargo}"`);
+  }
+  return !!FIX.cargoloose && !!FIX.cargo && !!layout;
+}
 
 /**
  * The cargo id a trailer takes when its load has all come off: a car transporter its empty self, a
@@ -121,10 +154,11 @@ function bareCargo(cargo: string | undefined): string | undefined {
  */
 function stateOf(spec: LoadBody['spec'], pieces: LoadPiece[], loadKg: number,
   cgM?: number): CargoLoad {
+  fitLengths(pieces);
   return { strap: 1, pieces, lost: 0, damage: 0, out: [], emptyKg: spec.mass - loadKg,
     emptyCgM: EMPTY_CG_M, loadCgM: cgM ?? spec.cg ?? 1.5, fullKg: spec.mass,
     wear: { landing: 0, lateral: 0, rough: 0 }, carsOk: false, broken: false, leanS: 0,
-    latS: 0, roughS: 0, airFall: 0, wasAir: false };
+    latS: 0, roughS: 0, airFall: 0, wasAir: false, deck: newDeckState() };
 }
 
 /**
@@ -133,21 +167,22 @@ function stateOf(spec: LoadBody['spec'], pieces: LoadPiece[], loadKg: number,
  * @returns the state
  */
 export function buildLoad(spec: LoadBody['spec']): CargoLoad {
-  const layout = LAYOUTS[spec.cargo || 'curtain'];
+  const layout = layoutOf(spec.cargo)!;
   const choice = CARGO_CHOICES.find((entry) => entry.id === spec.cargo);
   const columns = Math.ceil(layout.count / layout.rows);
   const pieces: LoadPiece[] = [];
   if (spec.cargo === 'transporter-loaded') {
     return stateOf(spec, TRANSPORTER_CARS.map((entry) => ({ kind: 'car', along: entry.along,
       across: 0, kg: layout.loadKg / TRANSPORTER_CARS.length, damage: 0, aboard: true,
-      carId: entry.id, deck: entry.deck })), layout.loadKg, choice?.cgM);
+      strap: 1, len: 0, slide: 0, carId: entry.id,
+      deck: entry.deck })), layout.loadKg, choice?.cgM);
   }
   for (let index = 0; index < layout.count; index++) {
     const column = Math.floor(index / layout.rows), row = index % layout.rows;
     pieces.push({ kind: layout.kind,
       along: columns === 1 ? 0 : (-0.4 + 0.8 * column / (columns - 1)) * spec.len,
       across: layout.rows === 1 ? 0 : ((row / (layout.rows - 1)) - 0.5) * spec.wid * 0.6,
-      kg: layout.loadKg / layout.count, damage: 0, aboard: true });
+      kg: layout.loadKg / layout.count, damage: 0, aboard: true, strap: 1, len: 0, slide: 0 });
   }
   return stateOf(spec, pieces, layout.loadKg, choice?.cgM);
 
@@ -162,7 +197,9 @@ export function loadLine(body: { load?: CargoLoad } | null | undefined): string 
   const load = body?.load;
   if (!load) return null;
   const aboard = load.pieces.filter((piece) => piece.aboard).length;
-  return `load strap ${Math.round(load.strap * 100)}% aboard ${aboard}/${load.pieces.length} `
+  const free = load.pieces.filter((piece) => piece.aboard && piece.strap <= 0).length;
+  return `load strap ${Math.round(load.strap * 100)}% free ${free} `
+    + `aboard ${aboard}/${load.pieces.length} `
     + `lost ${load.lost} dmg ${Math.round(load.damage * 100)}%`;
 }
 
@@ -184,25 +221,46 @@ function release(body: LoadBody, piece: LoadPiece): void {
 }
 
 /**
- * Pieces may leave by a share each, the nearer the impact's place the likelier.
+ * A piece's strap goes: it is free to slide along the deck (physics/cargodeck.ts) with the speed
+ * the trailer's change took off it; a closed trailer's (a box's, a curtainsider's) freight comes
+ * out at once as it always did.
  * @param body the trailer
- * @param share the chance a piece nearest the impact leaves, 0..1
+ * @param piece the piece
+ * @param along its speed along the deck relative to the trailer, m/s (+ forward)
+ * @param speed the trailer's velocity before the hit (a closed trailer's freight keeps it)
+ */
+function freePiece(body: LoadBody, piece: LoadPiece, along = 0,
+  speed?: { vx: number; vy: number }): void {
+  piece.strap = 0;
+  piece.vs = (piece.vs ?? 0) + along;
+  if (!layoutOf(body.spec.cargo)?.major) return;
+  if (speed) Object.assign(piece, speed);
+  release(body, piece);
+}
+
+/**
+ * Pieces may be loosened by a share each, the nearer the impact's place the likelier: their straps
+ * wear (each its own), and one that goes is free.
+ * @param body the trailer
+ * @param share the chance a piece nearest the impact goes, 0..1
  * @param along where it came from, m ahead of the middle (null: anywhere)
  * @param rnd the random source
+ * @param speed the trailer's velocity before the hit (a freed piece keeps going with it)
  */
 function loosen(body: LoadBody, share: number, along: number | null, rnd: () => number,
   speed?: { vx: number; vy: number }): void {
   const load = body.load!;
+  const cosH = Math.cos(body.heading), sinH = Math.sin(body.heading);
+  // what the hit took off the trailer's speed along itself, m/s: the loose pieces keep it
+  const carried = speed ? (speed.vx - body.vx) * cosH + (speed.vy - body.vy) * sinH : 0;
   for (const piece of load.pieces) {
-    if (!piece.aboard || (piece.kind === 'car' && !load.carsOk)) continue;
+    if (!piece.aboard || piece.strap <= 0 || (piece.kind === 'car' && !load.carsOk)) continue;
     const near = along === null ? 1
       : 1 - Math.min(1, Math.abs(piece.along - along) / body.spec.len);
-    const chance = share * (0.6 + 0.4 * near) * (1.25 - 0.5 * load.strap);
+    const chance = share * (0.6 + 0.4 * near) * (1.25 - 0.5 * piece.strap);
     piece.damage = Math.min(1, piece.damage + share * 0.5);
-    if (rnd() < chance) {
-      if (speed) Object.assign(piece, speed);
-      release(body, piece);
-    }
+    piece.strap = Math.max(0, piece.strap - share * near * HIT_WEAR);
+    if (piece.strap <= 0 || rnd() < chance) freePiece(body, piece, carried, speed);
   }
   load.damage = load.pieces.reduce((sum, piece) => sum + piece.damage, 0) / load.pieces.length;
 }
@@ -219,7 +277,7 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
   speed?: { vx: number; vy: number }): void {
   const load = body.load;
   if (!load) return;
-  const major = LAYOUTS[body.spec.cargo || 'curtain']?.major;
+  const major = layoutOf(body.spec.cargo)?.major;
   const from = major ? MAJOR_V0 : IMPACT_V0;
   if (deltaV <= from) return;
   loosen(body, Math.min(1, (deltaV - from) / IMPACT_SPAN), fore * body.spec.len / 2, rnd, speed);
@@ -235,18 +293,34 @@ export function loadHit(body: LoadBody, deltaV: number, fore: number, rnd: () =>
 export function loadRoll(body: LoadBody, kind: string, weight: number, rnd: () => number): void {
   const load = body.load;
   if (!load) return;
-  if (LAYOUTS[body.spec.cargo || 'curtain']?.major && weight < MAJOR_ROLL_W) return;
+  if (layoutOf(body.spec.cargo)?.major && weight < MAJOR_ROLL_W) return;
   const share = Math.min(1, ROLL_BASE + ROLL_PER_W * weight) * (kind === 'wheels' ? 0.33 : 1);
   loosen(body, share, null, rnd);
 }
 
-/** Takes strap health: by a signal; a worn strap lets a piece go on the event. */
+/**
+ * Takes strap health from a signal: each piece its own share (a landing wears the pieces over the
+ * rear axle most, a long corner the outer ones, rough ground all alike); a worn strap lets a piece
+ * go on the event.
+ * @param body the trailer
+ * @param kind the signal
+ * @param amount the strap taken from an average piece
+ * @param rnd the random source
+ */
 function wearStrap(body: LoadBody, kind: 'landing' | 'lateral' | 'rough', amount: number,
   rnd: () => number): void {
   const load = body.load!;
-  load.strap = Math.max(0, load.strap - amount);
   load.wear[kind] += amount;
-  if (load.strap < STRAP_LOOSE && amount > 0) loosen(body, 0.15, null, rnd);
+  const half = body.spec.len / 2, halfWid = Math.max(0.5, body.spec.wid / 2);
+  for (const piece of load.pieces) {
+    if (!piece.aboard || piece.strap <= 0) continue;
+    const weight = kind === 'landing' ? 0.6 + 0.8 * (1 - (piece.along + half) / (2 * half))
+      : kind === 'lateral' ? 0.6 + 0.8 * Math.min(1, Math.abs(piece.across) / halfWid) : 1;
+    piece.strap = Math.max(0, piece.strap - amount * weight);
+    if (piece.strap <= 0 || (piece.strap < STRAP_LOOSE && rnd() < WORN_CHANCE)) {
+      freePiece(body, piece);
+    }
+  }
 }
 
 /**
@@ -271,6 +345,48 @@ function landing(tractor: { air?: number; zvF?: number; zvR?: number }, body: Lo
 }
 
 /**
+ * A piece leaves the deck: past the open rear or over the side of a rolled trailer, with the
+ * velocity it had on it (the trailer's, its own slide and, off the side, the speed the trailer's
+ * turn gives that spot), at the trailer's roll angle and rate, so it carries on rather than
+ * popping up.
+ * @param body the trailer
+ * @param piece the piece
+ * @param how the way it left
+ */
+function leaveDeck(body: LoadBody, piece: LoadPiece, how: 'rear' | 'side'): void {
+  const cosH = Math.cos(body.heading), sinH = Math.sin(body.heading);
+  const along = piece.vs ?? 0, across = (piece.vc ?? 0) * (piece.side ?? 1);
+  piece.vx = body.vx + cosH * along - sinH * across;
+  piece.vy = body.vy + sinH * along + cosH * across;
+  piece.exit = how;
+  piece.rollW = (body as DeckBody).roll?.w;
+  piece.rollPhi = leanOf(body as DeckBody);
+  if (how === 'side') {
+    // (yaw rate x the lever from the trailer's middle)
+    const lead = piece.along + piece.slide, lateral = piece.across + (piece.cross ?? 0)
+      * (piece.side ?? 1);
+    piece.vx -= body.yawRate * (sinH * lead + cosH * lateral);
+    piece.vy += body.yawRate * (cosH * lead - sinH * lateral);
+  }
+  release(body, piece);
+}
+
+/**
+ * The straps' average over the pieces aboard (the dev line's number).
+ * @param load the load
+ * @returns 0..1, 0 with nothing aboard
+ */
+function meanStrap(load: CargoLoad): number {
+  let sum = 0, count = 0;
+  for (const piece of load.pieces) {
+    if (!piece.aboard) continue;
+    sum += piece.strap;
+    count++;
+  }
+  return count ? sum / count : 0;
+}
+
+/**
  * The straps break: pieces are given their time to go.
  * @param body the trailer
  * @param rnd the random source
@@ -288,6 +404,22 @@ function breakStraps(body: LoadBody, rnd: () => number): void {
 }
 
 /**
+ * A heavy load leaning far (past TIP_SNAP of the way to its balance point) for TIP_SNAP_S s snaps
+ * its straps before it goes over.
+ * @param body the trailer
+ * @param lean the roll angle, rad
+ * @param dt the step, s
+ * @param rnd the random source
+ */
+function snapOnLean(body: LoadBody, lean: number, dt: number, rnd: () => number): void {
+  const load = body.load!;
+  const track = (body.spec as { trackWidth?: number }).trackWidth || 1.5;
+  const balance = Math.atan2(track / 2, body.spec.cg || 1.5);
+  load.leanS = Math.abs(lean) >= TIP_SNAP * balance ? load.leanS + dt : 0;
+  if (load.leanS >= TIP_SNAP_S) breakStraps(body, rnd);
+}
+
+/**
  * The trailer's state breaks the straps: it is rolling or lying over, or a heavy load leans far;
  * then the pieces whose time has come go.
  * @param body the trailer
@@ -299,20 +431,15 @@ function readState(body: LoadBody & { roll?: { phase?: string; phi?: number } | 
   const load = body.load!, roll = body.roll;
   if (roll && roll.phase) {
     if (roll.phase !== 'tipping') breakStraps(body, rnd);
-    else if (load.fullKg - load.emptyKg >= HEAVY_KG) {
-      const track = (body.spec as { trackWidth?: number }).trackWidth || 1.5;
-      const balance = Math.atan2(track / 2, body.spec.cg || 1.5);
-      load.leanS = Math.abs(roll.phi || 0) >= TIP_SNAP * balance ? load.leanS + dt : 0;
-      if (load.leanS >= TIP_SNAP_S) breakStraps(body, rnd);
-    }
+    else if (load.fullKg - load.emptyKg >= HEAVY_KG) snapOnLean(body, roll.phi || 0, dt, rnd);
   } else load.leanS = 0;
   if (!load.broken) return;
   for (const piece of load.pieces) {
     if (!piece.aboard || piece.releaseIn === undefined) continue;
     piece.releaseIn -= dt;
     if (piece.releaseIn <= 0) {
-      Object.assign(piece, { vx: body.vx, vy: body.vy });
-      release(body, piece);
+      piece.releaseIn = undefined;
+      freePiece(body, piece);
     }
   }
 }
@@ -336,6 +463,8 @@ export function stepLoad(tractor: { air?: number; zvF?: number; zvR?: number },
   if (load.latS > LAT_S) wearStrap(body, 'lateral', LAT_WEAR * dt, rnd);
   // kerbs and rough ground: the ground under the axles moving
   load.roughS = Math.max(0, load.roughS - dt);
+  stepDeck(body as never, load.deck, dt, (piece, how) => leaveDeck(body, piece, how));
+  load.strap = meanStrap(load);
   const ground = Math.max(Math.abs(body.groundVF || 0), Math.abs(body.groundVR || 0));
   if (ground > ROUGH_MPS && ground < ROUGH_MAX_MPS && load.roughS <= 0
     && Math.hypot(body.vx, body.vy) > ROUGH_FROM_MPS) {

@@ -9,7 +9,8 @@
 // pipes, wrapped pallets, a barrel's rings and shading, bark and bunks, a tarpaulin's ribs, the
 // cars of a transporter. Without the switch nothing here is read.
 import { FIX } from '../core/fixes.ts';
-import { TRANSPORTER_CARS } from '../physics/loadcars.ts';
+import { DECK_CAR_HEIGHT_M, DECK_FLOOR_M, TRANSPORTER_CARS, TRANSPORTER_HEIGHT_M }
+  from '../physics/loadcars.ts';
 import { makeCar } from '../vehicle.ts';
 import type { CarProfile } from './carprofile.ts';
 import type { RenderCarSpec } from './types.ts';
@@ -44,7 +45,7 @@ const PROFILES: Record<string, CarProfile> = {
   'tanker-milk': loaded(0.03, 0.96, 3.7, 0.012),
   'haulage-logs': loaded(0.1, 0.9, 3.1),
   'military-tarp': loaded(0.03, 0.97, 3.55, 0.04),
-  'transporter-loaded': loaded(0.02, 0.97, 4.0),
+  'transporter-loaded': loaded(0.02, 0.97, TRANSPORTER_HEIGHT_M),
   'transporter-empty': loaded(0.02, 0.97, 3.0),
 };
 
@@ -210,7 +211,7 @@ function tarp(paint: Paint, frame: Frame): void {
 /** One car on a deck, from the side: its paint, a window band, two wheels. */
 function carOn(paint: Paint, frame: Frame,
   spot: { left: number; wide: number; base: number; colour: number }): void {
-  const tall = frame.scale * 1.3, top = rowOf(frame, spot.base) - tall;
+  const tall = frame.scale * DECK_CAR_HEIGHT_M, top = rowOf(frame, spot.base) - tall;
   paint(spot.left, top + tall * 0.35, spot.wide, tall * 0.65, spot.colour);
   paint(spot.left + spot.wide * 0.22, top, spot.wide * 0.5, tall * 0.4, spot.colour);
   paint(spot.left + spot.wide * 0.27, top + 1, spot.wide * 0.4, tall * 0.3, 0x15171d);
@@ -223,19 +224,23 @@ function carOn(paint: Paint, frame: Frame,
 const paintOf = (carId: string): number =>
   parseInt(String(makeCar(carId).spec.paint || '#888888').slice(1, 7), 16);
 
-/** A car transporter: two decks of frame, with or without the roster's cars in one line. */
-function transporter(paint: Paint, frame: Frame, withCars: boolean): void {
-  const high = withCars ? 4.0 : 3.0, top = rowOf(frame, high), tall = rowOf(frame, DECK_M) - top;
+/**
+ * A car transporter: two decks of frame, loaded or empty (its cars painted in one line unless the
+ * load's own pieces draw them).
+ */
+function transporter(paint: Paint, frame: Frame, withCars: boolean, paintCars: boolean): void {
+  const high = withCars ? TRANSPORTER_HEIGHT_M : 3.0, top = rowOf(frame, high);
+  const tall = rowOf(frame, DECK_M) - top;
   paint(colOf(frame, 0.02), top, colOf(frame, 0.95), tall, 0x23252b);
   for (const metres of [DECK_M + 0.1, 2.7]) paint(colOf(frame, 0.02), rowOf(frame, metres),
     colOf(frame, 0.95), 2, 0x7a808a);
   for (const share of [0.02, 0.33, 0.66, 0.96]) paint(colOf(frame, share), top, 2, tall, 0x5a5f69);
   paint(colOf(frame, 0.02), top, colOf(frame, 0.95), 1, 0x7a808a);
-  if (withCars) {
+  if (paintCars) {
     for (const entry of TRANSPORTER_CARS) {
       const length = makeCar(entry.id).spec.len, metres = 13.6;
       carOn(paint, frame, { left: colOf(frame, (entry.along + metres / 2 - length / 2) / metres),
-        wide: colOf(frame, length / metres), base: entry.deck === 'upper' ? 2.8 : DECK_M + 0.2,
+        wide: colOf(frame, length / metres), base: DECK_FLOOR_M[entry.deck],
         colour: paintOf(entry.id) });
     }
   }
@@ -265,8 +270,9 @@ export function paintCargoSide(spec: RenderCarSpec, img: ImageData, lengthPx: nu
     case 'box': freightBox(paint, frame); break;
     case 'haulage-logs': timber(paint, frame); break;
     case 'military-tarp': tarp(paint, frame); break;
-    case 'transporter-loaded': transporter(paint, frame, true); break;
-    case 'transporter-empty': transporter(paint, frame, false); break;
+    // (with ?cargoloose the cars are the load's own pieces, drawn on the rolled body)
+    case 'transporter-loaded': transporter(paint, frame, true, !FIX.cargoloose); break;
+    case 'transporter-empty': transporter(paint, frame, false, false); break;
     default: break;
   }
 }

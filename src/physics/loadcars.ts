@@ -6,6 +6,12 @@
 // (render/cargoroll.ts) and sets them on the road when they fall off (ai/trafficDrop.ts), so what
 // is seen is what falls.
 
+// m: the loaded transporter's height, the height of each deck's floor, and a car's height (the
+// rolled body's side picture, its cars and the cars leaving a lying trailer read the same)
+export const TRANSPORTER_HEIGHT_M = 4.0;
+export const DECK_FLOOR_M: Record<'upper' | 'lower', number> = { upper: 2.8, lower: 1.45 };
+export const DECK_CAR_HEIGHT_M = 1.3;
+
 /** A transporter's car: its roster id, its deck, its middle along the trailer (m, + ahead). */
 export interface DeckCar { id: string; deck: 'upper' | 'lower'; along: number }
 

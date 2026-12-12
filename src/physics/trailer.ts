@@ -289,8 +289,14 @@ export function refitTrailer(car: Tractor): boolean {
     || car.trailer === null) return false;
   const old = car.trailer;
   const fresh = attachTrailer(car);
-  if (fresh && old) Object.assign(fresh, { dmgBill: (old as DamageCar).dmgBill,
-    dmgHits: (old as DamageCar).dmgHits });
+  if (fresh && old) {
+    Object.assign(fresh, { dmgBill: (old as DamageCar).dmgBill,
+      dmgHits: (old as DamageCar).dmgHits });
+    // (what the ground under it said last: a frame may be drawn before its first step - the
+    // renderer reads trailer.surface.hard)
+    fresh.surface = old.surface ?? car.surface;
+    Object.assign(fresh, { groundF: old.groundF, groundR: old.groundR });
+  }
   return !!fresh;
 }
 
