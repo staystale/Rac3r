@@ -186,7 +186,9 @@ export const DEBRIS: Record<string, DebrisKind> = {
   // away, a container is a heavy block (drawn 5 m long, its circle smaller)
   pipe:     { mass: 120, r: 0.5, breaks: 0 },
   log:      { mass: 90, r: 0.45, breaks: 0 },
-  container: { mass: 2200, r: 1.5, breaks: 0 },
+  // a 40 foot container with its cargo: the layout's 18000 kg (3.8 t tare + 14.2 t), 12.19 x 2.44 m
+  // (ISO 668) drawn; the collision circle is its half width, the objects being circles
+  container: { mass: 18000, r: 1.3, breaks: 0 },
   crate:    { mass: 30, r: 0.55, breaks: 2, into: 'splinters' },
   bin:      { mass: 15, r: 0.4, breaks: 0 },                       // a wheelie bin just tumbles
   sandbag:  { mass: 25, r: 0.45, breaks: 2, into: 'sand' },        // splits on the second

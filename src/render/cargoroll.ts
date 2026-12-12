@@ -13,6 +13,7 @@ import { DECK_CAR_HEIGHT_M, DECK_FLOOR_M, TRANSPORTER_CARS, TRANSPORTER_HEIGHT_M
   from '../physics/loadcars.ts';
 import { makeCar } from '../vehicle.ts';
 import type { CarProfile } from './carprofile.ts';
+import { DYNAMIC_CARGO } from './deckpieces.ts';
 import type { RenderCarSpec } from './types.ts';
 
 const DECK_M = 1.25;   // m: the deck every trailer stands its load on (the curtainsider's floor)
@@ -69,12 +70,21 @@ export const hasCargoRoll = (spec: { cargo?: string }): boolean =>
   !!FIX.cargoroll && !!spec.cargo && (!!PROFILES[spec.cargo] || spec.cargo.endsWith(':bare'));
 
 /**
+ * Whether a cargo's load is its pieces, drawn one by one over the bare rolled deck (?cargoloose,
+ * render/deckpieces.ts), so the rolled body shows exactly what is still aboard.
+ * @param cargo the cargo id
+ * @returns true for a flatbed's pallets, pipes or container, and the timber trailer's logs
+ */
+const isPieceLoad = (cargo: string): boolean => !!FIX.cargoloose && DYNAMIC_CARGO.test(cargo);
+
+/**
  * A cargo trailer's own profile.
  * @param cargo the cargo id
  * @returns the profile, or undefined
  */
 export const cargoProfile = (cargo: string): CarProfile | undefined =>
-  PROFILES[cargo] ?? (cargo.endsWith(':bare') ? BARE_DECK : undefined);
+  isPieceLoad(cargo) ? BARE_DECK
+    : PROFILES[cargo] ?? (cargo.endsWith(':bare') ? BARE_DECK : undefined);
 
 /**
  * How round a cargo trailer's section is.
@@ -259,6 +269,10 @@ function transporter(paint: Paint, frame: Frame, withCars: boolean, paintCars: b
 export function paintCargoSide(spec: RenderCarSpec, img: ImageData, lengthPx: number,
   heightPx: number, scale: number): void {
   const paint = painterOf(img), frame: Frame = { len: lengthPx, hig: heightPx, scale };
+  if (spec.cargo && isPieceLoad(spec.cargo)) {
+    deckBand(paint, frame, 0x5a5f69);
+    return;
+  }
   // (the wheels are painted last by the caller's own pass: nothing here covers them - the deck's
   // band is above the tyres)
   switch (spec.cargo) {

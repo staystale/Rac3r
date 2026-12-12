@@ -3,6 +3,8 @@
 // render/objects.ts draws the other debris (the pallets, crates and boxes it already has). Their
 // sizes are the objects' own (cones/coneConsts.ts DEBRIS): short lengths of what is 6 to 12 m on
 // the trailer.
+// m: a 40 foot ISO container, 12.192 x 2.438 (ISO 668)
+const CONTAINER_LEN_M = 12.19, CONTAINER_WID_M = 2.44;
 type Rect = (x: number, y: number, width: number, height: number, col: string) => void;
 
 /**
@@ -29,10 +31,12 @@ export function drawLoadPiece(cone: { kind: string }, rect: Rect,
     return true;
   }
   if (cone.kind !== 'container') return false;
-  shadow(5, 2.4);
-  rect(-2.5, -1.2, 5, 2.4, '#a8431f');
-  for (let rib = -2.4; rib < 2.4; rib += 0.2) rect(rib, -1.2, 0.08, 2.4, '#8c3618');
-  rect(-2.5, -1.2, 5, 0.1, '#c25a30');
-  rect(-2.5, -1.2, 0.2, 2.4, '#6a2a12');
+  shadow(CONTAINER_LEN_M, CONTAINER_WID_M);
+  rect(-CONTAINER_LEN_M / 2, -CONTAINER_WID_M / 2, CONTAINER_LEN_M, CONTAINER_WID_M, '#a8431f');
+  for (let rib = -CONTAINER_LEN_M / 2 + 0.1; rib < CONTAINER_LEN_M / 2 - 0.1; rib += 0.3) {
+    rect(rib, -CONTAINER_WID_M / 2, 0.1, CONTAINER_WID_M, '#8c3618');
+  }
+  rect(-CONTAINER_LEN_M / 2, -CONTAINER_WID_M / 2, CONTAINER_LEN_M, 0.1, '#c25a30');
+  rect(-CONTAINER_LEN_M / 2, -CONTAINER_WID_M / 2, 0.2, CONTAINER_WID_M, '#6a2a12');
   return true;
 }
