@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'stepfade',
+    added: '2026-12-12',
+    name: 'Dakar ground no longer jumps when the zoom changes (ground detail swap)',
+    where: 'Test link + &stepfade=1; Dakar stage 2 (and Thruston), drive with the zoom changing',
+    try: 'Drive a Dakar stage: speed up and slow down so the view zooms out and in. Watch the '
+      + 'sand specks and ripples as the zoom passes about 0.47 and 0.33: they should blend over '
+      + 'a blink, not flip all at once. Compare with the same link without &stepfade=1.',
+    wrong: 'The ground still jumps, a flash or ghost double image of the ground, '
+      + 'a hitch at the moment of the change.',
+  },
+  {
     id: 'finishplace',
     added: '2026-12-12',
     name: 'The finish jingle plays for your place after a stage too',

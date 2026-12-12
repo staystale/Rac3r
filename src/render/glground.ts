@@ -29,6 +29,13 @@ export interface GroundSink {
   preload(source: HTMLCanvasElement, upload: boolean): boolean;
   /** Whether a picture is on the GPU, with its mipmaps (tilesDensity.ts). */
   has(source: HTMLCanvasElement): boolean;
+  /**
+   * How opaque the pictures drawn from now on are, 0..1 (a step cross-fade; 1 is the default).
+   * @param opacity the opacity
+   * @param keepSolid true to draw the picture's solid pixels at full opacity whatever it is: the
+   *   fading-out step, whose solid pixels (roads) the new step's solid pixels then replace
+   */
+  setOpacity(opacity: number, keepSolid?: boolean): void;
 }
 
 /** How a CSS px of the view maps to a screen device pixel this frame. */
@@ -66,6 +73,8 @@ in vec2 uv;
 uniform sampler2D tex;
 uniform vec2 texSize;
 uniform float scale;     // screen px per texel
+uniform float opacity;   // 0..1, a picture drawn over the one under it (a step cross-fade)
+uniform bool keepSolid;  // a fading-out picture: its solid pixels stay at full opacity
 uniform bool snapTexels; // GPU paint: each opaque texel snapped to the palette before blending
 uniform highp usampler3D palette;   // the palette lookup (glpaint.ts, texture unit 1)
 out vec4 colour;
@@ -101,7 +110,8 @@ vec4 groundColour() {
 }
 
 void main() {
-  colour = wetten(groundColour());
+  vec4 shade = wetten(groundColour());
+  colour = shade * ((keepSolid && shade.a > 0.999) ? 1.0 : opacity);
 }`;
 
 /** CSS colours already read, and the one canvas they are read through */
@@ -199,6 +209,7 @@ function buildQuad(webgl: WebGL2RenderingContext, program: WebGLProgram) {
   const uniforms = {
     rect: where('rect'), screen: where('screen'), texSize: where('texSize'), scale: where('scale'),
     snapTexels: where('snapTexels'), palette: where('palette'), wet: where('wet'),
+    opacity: where('opacity'), keepSolid: where('keepSolid'),
   };
   const vao = webgl.createVertexArray();
   webgl.bindVertexArray(vao);
@@ -217,6 +228,8 @@ interface SinkState {
   frameNo: number;
   frame: GroundFrame | null;
   painted: boolean;    // the GPU painter drew the floor this frame, so a fill would wipe it
+  opacity: number;     // how opaque the pictures drawn now are (1 but in a step cross-fade)
+  keepSolid: boolean;  // their solid pixels stay at full opacity (the step fading out)
   counts: GpuCounts;   // tile / picture uploads and mipmap builds so far
 }
 
@@ -228,7 +241,9 @@ export interface GpuCounts { uploads: number; mipmaps: number }
  * @returns the state
  */
 const newSinkState = (): SinkState => ({
-  lost: false, frameNo: 0, frame: null, painted: false, counts: { uploads: 0, mipmaps: 0 },
+  lost: false, frameNo: 0, frame: null, painted: false, opacity: 1,
+  keepSolid: false,
+  counts: { uploads: 0, mipmaps: 0 },
 });
 
 /**
@@ -262,6 +277,10 @@ function createSink(webgl: WebGL2RenderingContext, program: WebGLProgram,
       const entry = textures.get(source);
       return !!entry && entry.mip;
     },
+    setOpacity(opacity, keepSolid = false) {
+      state.opacity = opacity;
+      state.keepSolid = keepSolid;
+    },
     image(source, x, y, width, height) {
       const frame = state.frame;
       if (!frame || !source.width || !source.height) return;
@@ -279,6 +298,8 @@ function createSink(webgl: WebGL2RenderingContext, program: WebGLProgram,
       webgl.uniform1i(uniforms.snapTexels, state.painted ? 1 : 0);
       webgl.uniform1i(uniforms.palette, 1);
       webgl.uniform1f(uniforms.wet, WEATHER.wetness);
+      webgl.uniform1f(uniforms.opacity, state.opacity);
+      webgl.uniform1i(uniforms.keepSolid, state.keepSolid ? 1 : 0);
       webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, 4);
     },
   };
@@ -459,6 +480,8 @@ export function createGlGround(screen: HTMLCanvasElement) {
       state.frame = frame;
       state.frameNo++;
       state.painted = false;
+      state.opacity = 1;
+      state.keepSolid = false;
     },
     /**
      * Paints the floor and zone patches in world space, under everything the tiles draw.
