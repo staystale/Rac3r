@@ -28,6 +28,16 @@ pass; (b) CULL THE KEI THREE (Capuchino, Beet, Copenn; the Smurt Roadstar stays,
 to 1.2 L) - queued for after K (same car files).
 DONE 12-12: settingscheck fix e926222d (tapGate default null; 45 links ok). J (cargodeck, 4 faults)
 and K (batch 12 finish) started 06:55, Sonnet.
+DONE 12-12: objects-count diff TRACED (node bisect, tools-free): 2875330f fair rules (owner 12-07);
+NOT the Pembreezy onFloor filter (0 objects outside the floor on both stages). Pushed c50917dd
+([sim] [world] [look] tag + settingscheck fix); CI watching; main moves to round300 when it passes.
+Position shifts (brands, naffcar, highway, crash, cones-lab) NOT bisected (browser): likely audio rng
+split + clockfix.
+BATCH 13 LIST PROPOSED to the owner 12-12 (not built): road bases -> series by upgrades: Hiyundai i20 N
+(Rally2), Citrone See3 1.2 (Rally2), Renolt Cleo V 1.3 TCe (Rally4), Seat Leeon 2.0 TSI (BTCC/TCR),
+Hiyundai i30 N (BTCC/TCR), Mershady-AMG GT (GT3), Aston Martyr Vantage (GT3), MacLaren 720S (GT3);
+limited-run own cars: Fjord RS200, Renolt Cinq Turbo 2, Mershady 190E 2.5-16 Evo II, Subaroo 22B;
+optional Sports up to 1.2 L padding (classics, non-kei): Triumf Spitfire 1147, Em-Gee Midgit 1098.
 
 ## Where we are (12-09 evening, after the reboot)
 
