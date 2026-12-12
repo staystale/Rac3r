@@ -6,7 +6,6 @@ import { rolling } from "../roll.ts";
 import { tooInjured } from "../damage.ts";
 import type { Tractor } from "../physics/trailer.ts";
 import { stepRigs, trailerHurt } from "./trafficRig.ts";
-import { FIX } from "../core/fixes.ts";
 import type { AiCar, TrafficCar, TrafficEnt, TrafficVehicle } from "./types.ts";
 import {
   HARD_BEHIND, PHYS_NEAR, RECYCLE_AHEAD, RECYCLE_BEHIND, geo,
@@ -33,7 +32,7 @@ export interface StepArgs {
   others?: AiCar[];
   visible?: VisFn;
   held?: boolean;   // the race not started yet (a single carriageway's other way waits)
-  // ?hwlorries: a rig's trailer's real step (game/rigstep.ts, as the player's)
+  // a rig's trailer's real step (game/rigstep.ts, as the player's)
   stepRig?: (car: Tractor, brake: number, dt: number) => void;
 }
 
@@ -51,8 +50,8 @@ function collectEnts(ctx: TrafficCtx, args: StepArgs) {
     const dir = dirOf(slot);
     slot.vAl = dir * (slot.car.vx * frame.dx + slot.car.vy * frame.dy);
     ents.push({ car: slot.car, s: slot.s, off: slot.off, v: dir * slot.vAl, t: slot });
-    // (?hwlorries: a rig's trailer is in the road too - cars behind see its tail, not its cab)
-    const trailer = FIX.hwlorries && slot.rig
+    // (a rig's trailer is in the road too - cars behind see its tail, not its cab)
+    const trailer = slot.rig
       ? (slot.car as { trailer?: TrafficVehicle }).trailer : null;
     const tFrame = trailer ? roadFrame(level, trailer.x, trailer.y, slot.s) : null;
     if (trailer && tFrame) {
@@ -86,13 +85,10 @@ function collectEnts(ctx: TrafficCtx, args: StepArgs) {
  */
 function leaving(slot: TrafficCar, relS: number, seen: boolean,
   span: { s0: number; s1: number }, youV: number) {
-  // (one stopped at the roadside ahead - broken down, a police car waiting - waits there for you)
-  const waits = (!!slot.broke || slot.police?.mode === 'wait') && relS > 0;
   return {
     away: !seen && ((relS < -RECYCLE_BEHIND && !catchingUp(slot, youV) && !chasing(slot, relS))
       || relS > RECYCLE_AHEAD
-      || pullingAway(slot, relS, youV) || (!FIX.trafficgone && slot.deadT > 6 && !waits)
-      || hasLeft(slot)),
+      || pullingAway(slot, relS, youV) || hasLeft(slot)),
     forced: relS < -HARD_BEHIND || slot.s < span.s0 + 30 || slot.s > span.s1 - 30,
   };
 }
@@ -204,8 +200,6 @@ function joinsFromRamp(ctx: TrafficCtx, slot: TrafficCar, back: { from: string; 
   return true;
 }
 
-// s a car stands stuck before it goes (the owner's 5-10 s; out of view one already goes after 6 s)
-const STUCK_GO_S = 6;
 // m bumper to bumper, and m/s, within which a car in front makes a queue
 const QUEUE_GAP_M = 8, QUEUE_STILL_MS = 2;
 
@@ -233,20 +227,12 @@ function noteStuckCars(ctx: TrafficCtx, ents: TrafficEnt[], dt: number) {
   }
 }
 
-/**
- * Whether a car has stood stuck STUCK_GO_S (noteStuckCars): it goes, in view or not.
- * @param slot the car
- * @returns true when it goes
- */
-const stoodStuck = (slot: TrafficCar) => !FIX.trafficgone && (slot.stuckGoT ?? 0) > STUCK_GO_S;
-
-// ?trafficgone (owner 12-08: "only if really damaged and blocking the road, or stopped still for a
-// long period, 5 to 15 seconds ... it should just vanish"): s a stopped car stands before it goes,
-// and s a badly damaged one lying in the carriageway stands (its clock: stuckGoT)
+// s a stopped car stands before it is deleted, and s a badly damaged one lying in the carriageway
+// stands (its clock: stuckGoT)
 const GONE_STILL_S = 10, GONE_WRECK_S = 3;
 
 /**
- * Whether a stuck car is deleted (?trafficgone): out of view only, and either stopped GONE_STILL_S
+ * Whether a stuck car is deleted: out of view only, and either stopped GONE_STILL_S
  * or - badly damaged (damage.ts tooInjured, or a wreck) - stopped GONE_WRECK_S inside the
  * carriageway. A slightly damaged car that ran off the road is left as the physics has it.
  * @param ctx the traffic
@@ -255,7 +241,7 @@ const GONE_STILL_S = 10, GONE_WRECK_S = 3;
  * @returns true when it goes
  */
 function goneStuck(ctx: TrafficCtx, slot: TrafficCar, seen: boolean): boolean {
-  if (!FIX.trafficgone || seen) return false;
+  if (seen) return false;
   const stood = slot.stuckGoT ?? 0;
   if (stood > GONE_STILL_S) return true;
   if (stood <= GONE_WRECK_S || !(slot.wreck || tooInjured(slot.car))) return false;
@@ -267,8 +253,7 @@ function goneStuck(ctx: TrafficCtx, slot: TrafficCar, seen: boolean): boolean {
 
 /**
  * Why a live car leaves the road now, if it does: out of view or forced (put back elsewhere), stood
- * stuck (put back, in view or not), or deleted (?trafficgone). Counts the cars that go for
- * standing stuck, and those of them on screen, and the forced ones seen.
+ * deleted. Counts the cars deleted, and those of them on screen, and the forced ones seen.
  * @param ctx the traffic
  * @param slot the car
  * @param playerS your road distance, m
@@ -278,24 +263,24 @@ function goneStuck(ctx: TrafficCtx, slot: TrafficCar, seen: boolean): boolean {
  * @returns the reason, or null when it stays
  */
 function whyLeaves(ctx: TrafficCtx, slot: TrafficCar, playerS: number, vis: VisFn,
-  span: { s0: number; s1: number }, youV: number): 'away' | 'forced' | 'stuck' | 'deleted' | null {
+  span: { s0: number; s1: number }, youV: number): 'away' | 'forced' | 'deleted' | null {
   const relS = slot.s - playerS, seen = isSeen(slot, vis);
   const { away, forced } = leaving(slot, relS, seen, span, youV);
   const deleted = goneStuck(ctx, slot, seen);
-  if (!away && !forced && !stoodStuck(slot) && !deleted) return null;
+  if (!away && !forced && !deleted) return null;
   if (forced && seen) ctx.visHits++;
   if (!away && !forced) {
     ctx.stuckOut = (ctx.stuckOut ?? 0) + 1;
     if (seen) ctx.stuckSeen = (ctx.stuckSeen ?? 0) + 1;
   }
-  return away ? 'away' : forced ? 'forced' : deleted ? 'deleted' : 'stuck';
+  return away ? 'away' : forced ? 'forced' : 'deleted';
 }
 
 // m behind its cab a rig's trailer's middle is (for its road distance)
 const TAIL_M = 12;
 
 /**
- * Whether a car is on screen: its own place, and (?hwlorries) a rig's trailer's - a rig goes
+ * Whether a car is on screen: its own place, and a rig's trailer's - a rig goes
  * with its tail out of view too.
  * @param slot the car
  * @param vis the screen test
@@ -303,7 +288,7 @@ const TAIL_M = 12;
  */
 function isSeen(slot: TrafficCar, vis: VisFn): boolean {
   if (vis(slot.car.x, slot.car.y, slot.s)) return true;
-  const trailer = FIX.hwlorries && slot.rig
+  const trailer = slot.rig
     ? (slot.car as { trailer?: TrafficVehicle }).trailer : null;
   return !!trailer && vis(trailer.x, trailer.y, slot.s - dirOf(slot) * TAIL_M);
 }
@@ -338,7 +323,7 @@ function recycle(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number, vis: VisF
     const verdict = whyLeaves(ctx, slot, playerS, vis, span, youV);
     if (!verdict) continue;
     drop(slot);
-    // (?trafficgone: a deleted car vanishes - its slot is parked, the spawner places a new car
+    // (a deleted car vanishes - its slot is parked, the spawner places a new car
     // off screen ahead as the density needs, not this one back)
     if (verdict === 'deleted') {
       slot.parked = true;
@@ -376,7 +361,7 @@ function assignPhys(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number) {
     || Math.sign(off - median) === Math.sign(other - median);
   for (const slot of ctx.list) {
     if (slot.parked) continue;
-    slot.phys = slot.wreck || rolling(slot.car) || (FIX.hwlorries && trailerHurt(slot))
+    slot.phys = slot.wreck || rolling(slot.car) || trailerHurt(slot)
       || slot.car.dmg && slot.car.dmg.some((part) => part > 0.02)
       || reals.some((ent) => (
         Math.abs(ent.s - slot.s) < PHYS_NEAR && Math.abs(ent.off - slot.off) < 14
@@ -459,8 +444,8 @@ export function stepTraffic(ctx: TrafficCtx, dt: number, args: StepArgs) {
   const [env, otherEnv] = driveEnvs(ctx, dt, ents);
   for (const slot of ctx.list)
     if (!slot.parked) driveOne(ctx, slot, dirOf(slot) < 0 ? otherEnv : env);
-  // (?hwlorries: the rigs' trailers)
-  if (FIX.hwlorries) stepRigs(ctx, dt, args.stepRig);
+  // (the rigs' trailers)
+  stepRigs(ctx, dt, args.stepRig);
   if (parkBrokenCars(ctx)) rebuildCars(ctx);
   // (the bridges' own cars)
   stepBridgeCars(ctx, dt, args.player);

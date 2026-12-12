@@ -130,7 +130,7 @@ export function stepWorld(inp: CarInput) {
   updateRecoveryTracking(game.car, PHYSICS_STEP_SECONDS);
   stepJoker(game, game.car);
   stepStage(game, PHYSICS_STEP_SECONDS);
-  if (LEVEL.dakar) stepGates();   // ?dakar: the checkpoint gates (game/gates.ts)
+  if (LEVEL.dakar) stepGates();   // the checkpoint gates (game/gates.ts)
   // GHOST CARS: record the lap / run, place the best's ghost (game/ghostrun.ts)
   stepGhost();
   // THE ENDLESS HIGHWAY: build ahead / drop behind; when the window moves, everything

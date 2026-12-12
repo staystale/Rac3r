@@ -15,7 +15,6 @@ import { carClassOf } from '../carclass.ts';
 import { hazardsOn, indicatorBlinkOn } from '../render/cars.ts';
 import { takeWorldHits } from '../crashqueue.ts';
 import { sfx, sfxRandom, followSfx } from '../audiosfx.ts';
-import { FIX } from '../core/fixes.ts';
 import { startLightning } from '../world/daylight.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
@@ -95,10 +94,10 @@ function stepCountdown(): void {
   wasGreen = isGreen;
 }
 
-// ?jingleclear: dB added to the flag's table gain; the file is peaky (peak -6 dBFS, RMS -37 dB), so
+// dB added to the flag's table gain; the file is peaky (peak -6 dBFS, RMS -37 dB), so
 // it reads quiet, and the master limiter catches the peaks
 const FLAG_BOOST_DB = 6;
-// ?jingleclear: dB added to the cheer table's gain for each of its files (cheer-1, -2, -4, -5) so
+// dB added to the cheer table's gain for each of its files (cheer-1, -2, -4, -5) so
 // all four play as loud as the stage crowd's cheer-5 at +8 dB (picked by ear: it builds slowly and
 // sat far under the flag). Each is that level less the file's own: the RMS of its loudest 3 s
 // (tools/scratch/_cheerlevel.mjs: -18.4, -18.8, -22.0, -19.9 dBFS), and the table's per-file trim
@@ -121,10 +120,10 @@ function stepFinish(): void {
   }
   if (flow.flags.length <= flagsSeen) return;
   flagsSeen = flow.flags.length;
-  sfx('flag', FIX.jingleclear ? { gainDb: FLAG_BOOST_DB } : undefined);
+  sfx('flag', { gainDb: FLAG_BOOST_DB });
   // (the cheer's files in the table: cheer-1, cheer-2, cheer-4, cheer-5)
   const variant = LEVEL.stage ? 3 : levelHasStands() ? 2 : (sfxRandom() < 0.5 ? 0 : 1);
-  sfx('cheer', { variant, gainDb: FIX.jingleclear ? CHEER_MATCH_DB[variant] : 0 });
+  sfx('cheer', { variant, gainDb: CHEER_MATCH_DB[variant] });
 }
 
 // the animals: how far each carries, m; a quiet bleat or moo now and then while you are near
@@ -166,7 +165,7 @@ function stepAmbientAnimals(nowS: number): void {
       NEXT_CALL.set(obj, nowS + 1 + sfxRandom() * (gap[1] - gap[0]));
     } else if (nowS >= next) {
       NEXT_CALL.set(obj, nowS + gap[0] + sfxRandom() * (gap[1] - gap[0]));
-      // (?soundgone: it sounds where the animal is, read live)
+      // (it sounds where the animal is, read live)
       sfx(kind, { variant: animalSeed(obj), distM, gainDb: AMBIENT_DB, place: obj });
       return;
     }
@@ -181,7 +180,7 @@ function playWorldHits(hits: ReturnType<typeof takeWorldHits>): void {
   const you = game.car;
   for (const hit of hits) {
     const distM = Math.hypot(hit.x - you.x, hit.y - you.y);
-    // (?soundgone: each sounds at the point of the hit)
+    // (each sounds at the point of the hit)
     const place = hit;
     if (hit.what === 'bale') sfx('bale-hit', { distM, place });
     else if (hit.what === 'sheep-pop') {
@@ -237,7 +236,7 @@ function stepTrains(): void {
     if (lastCycle.get(bridge) === train.cycle) continue;
     lastCycle.set(bridge, train.cycle);
     const distM = Math.hypot(bridge.x - you.x, bridge.y - you.y);
-    // (?soundgone: it sounds at its bridge, where its level is measured from)
+    // (it sounds at its bridge, where its level is measured from)
     sfx('train', { variant: train.cycle + (bridge.seed || 0), distM, place: bridge });
   }
 }
@@ -272,7 +271,7 @@ export function stepMoreSounds(): void {
     return;
   }
   const nowS = performance.now() / 1000;
-  if (FIX.soundgone) followSfx(game.car.x, game.car.y);
+  followSfx(game.car.x, game.car.y);
   stepHandbrake();
   stepIndicator();
   stepCountdown();

@@ -1,4 +1,4 @@
-// hud/compass.ts - THE DAKAR COMPASS (?dakar, owner 11-10: "a small pixel-art COMPASS on screen for
+// hud/compass.ts - THE DAKAR COMPASS (owner 11-10: "a small pixel-art COMPASS on screen for
 // those events"): a pixel-art ring with N, E, S, W and a needle that points the way the car points.
 // The view is north-up (north is the top of the screen), so the ring itself stays still; the needle
 // and the bearing under it (degrees and the eight winds) say which way you are heading. It stands
@@ -78,7 +78,7 @@ export function drawCompass(ctx: CanvasRenderingContext2D, x: number, y: number,
       step >= 0 ? NEEDLE : TAIL);
   }
   cell(ctx, x, y, mid, mid, INK);
-  // (?dakarhint: a gold tick on the ring toward the next gate)
+  // (a gold tick on the ring toward the next gate)
   if (hint != null) {
     for (const radius of [7.5, 8.5]) {
       cell(ctx, x, y, Math.round(mid + Math.cos(hint) * radius),

@@ -8,7 +8,6 @@ import { CHASE_BEHIND, OWN_PAINT, PAINTS, SPAWN_AHEAD, SPAWN_BEHIND, VEH, geo, i
   from "./trafficCtx.ts";
 import { bridgeCarBodies } from "./trafficBridge.ts";
 import type { TrafficCtx, VisFn } from "./trafficCtx.ts";
-import { FIX } from "../core/fixes.ts";
 
 /** A random row of a weighted table (the weight is the last column). */
 export function pick<T extends (string | number)[]>(ctx: TrafficCtx, tab: T[]): T {
@@ -144,8 +143,8 @@ export function rebuildCars(ctx: TrafficCtx) {
     if (slot.parked) continue;
     ctx.cars.push(slot.car);
     if (median == null || dirOf(slot) > 0) ctx.ourSide.push(slot.car);
-    // (?hwlorries: a rig's trailer is a body of the traffic too - ai/trafficRig.ts)
-    const trailer = FIX.hwlorries && slot.rig
+    // (a rig's trailer is a body of the traffic too - ai/trafficRig.ts)
+    const trailer = slot.rig
       ? (slot.car as { trailer?: TrafficVehicle }).trailer : null;
     if (trailer) {
       ctx.cars.push(trailer);

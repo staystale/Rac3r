@@ -2,13 +2,11 @@
 // Hiyundai i20 N Rally2 and the Citrone See3 Rally2, each the series build of a road car
 // (roadrows13.ts, the Flabia's pattern): one car, one id, the road row in the roster and the rally
 // row reached by levels (carlevels.ts rallyLevels, rallyBuildSpec) into the rally / 4WD turbo
-// class. Each pair behind its own switch (core/fixes.ts); the road car in the UK traffic at its
-// licensed share (every i20 140,688 licensed, 2022, theclassicvaluer.com; every C3 259,672,
-// howrareismycar.co.uk). The figures are published ones where a page gave them (each row's
-// comment names it); every number marked EST is a guess and says why. The names are PROPOSED
-// (NOTES.md register).
+// class. The road car in the UK traffic at its licensed share (every i20 140,688 licensed, 2022,
+// theclassicvaluer.com; every C3 259,672, howrareismycar.co.uk). The figures are published ones
+// where a page gave them (each row's comment names it); every number marked EST is a guess and says
+// why. The names are PROPOSED (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -69,24 +67,22 @@ const SEE3: RosterRow = {
   paint: '#f0f0ea', trim: '#c8102e', glass: '#2a2f38', rim: '#f0f0ea',
 };
 
-/** One batch-13 pair: its rally row, its switch, its UK licensed count and generic car. */
-interface Batch13Pair { row: RosterRow; isOn: boolean; licensed: number; from: string }
+/** One batch-13 pair: its rally row, its UK licensed count and generic car. */
+interface Batch13Pair { row: RosterRow; licensed: number; from: string }
 
 const PAIRS: Batch13Pair[] = [
-  { row: I20N, isOn: FIX.i20n, licensed: 140688, from: 'hatch-fwd' },
-  { row: SEE3, isOn: FIX.see3, licensed: 259672, from: 'hatch-fwd' },
+  { row: I20N, licensed: 140688, from: 'hatch-fwd' },
+  { row: SEE3, licensed: 259672, from: 'hatch-fwd' },
 ];
 
 /** Batch 13's rally rows, all of them (carlevels.ts anchors the road cars' climb). */
 export const BATCH13_RALLY: RosterRow[] = PAIRS.map((pair) => pair.row);
 
-/** Batch 13's pairs in the roster that are switched on: each its road version. */
-export const BATCH13_PAIR_CARS: RosterRow[] = PAIRS.filter((pair) => pair.isOn)
-  .map((pair) => roadOr(pair.row));
+/** Batch 13's pairs in the roster: each its road version. */
+export const BATCH13_PAIR_CARS: RosterRow[] = PAIRS.map((pair) => roadOr(pair.row));
 
 /** The pairs' traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH13_PAIR_TRAFFIC: { carId: string; weight: number; from: string }[] = PAIRS
-  .filter((pair) => pair.isOn)
   .map((pair) => ({ carId: pair.row.id, weight: pair.licensed * SHARE_PER_CAR, from: pair.from }));
 
 /**

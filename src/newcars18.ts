@@ -1,16 +1,13 @@
 // newcars18.ts - CAR BATCH 13, THE PLAIN ROAD CARS (the pairs are newcars19.ts): the Seat Leeon 2.0
-// TSI (the Leon Cupra 290) and the Hiyundai i30 N Fastback in the Hatch over 2.0 L, the
-// Mershady-AMG
-// GT S, the Aston Martyr Vantage and the MacLaren 720S in the Supercar class, the Mershady 190E
-// 2.5-16 Evo II (the Saloon over 2.0 L) and the Renolt Cinq Turbo 2. Their GT3 / BTCC versions
-// are a later job (no series gate exists). Not built: the Fjord RS200 (the roster has it), the
-// Renolt Cleo V (another Clio) and the Subaroo 22B (another Impreza). Each behind its own switch
-// (core/fixes.ts) until the owner passes it; every one in the UK traffic at its licensed share
-// (SHARE_PER_CAR; the Cinq Turbo 2's count is an EST). The figures are published ones where a
+// TSI (the Leon Cupra 290) and the Hiyundai i30 N Fastback in the Hatch over 2.0 L, Mershady-AMG GT
+// S, the Aston Martyr Vantage and the MacLaren 720S in the Supercar class, the Mershady 190E 2.5-16
+// Evo II (the Saloon over 2.0 L) and the Renolt Cinq Turbo 2. Their GT3 / BTCC versions are a later
+// job (no series gate exists). Not built: the Fjord RS200 (the roster has it), the Renolt Cleo V
+// (another Clio) and the Subaroo 22B (another Impreza). Every one in the UK traffic at its licensed
+// share (SHARE_PER_CAR; the Cinq Turbo 2's count is an EST). The figures are published ones where a
 // page gave them (each row's comment names it); every number marked EST is a guess and says why.
 // The names are PROPOSED (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
@@ -211,29 +208,29 @@ const CINQT2: RosterRow = {
   paint: '#9aa0a8', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
-/** One batch-13 car: its row, its switch, its UK licensed count, the generic car it comes off. */
-interface Batch13Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
+/** One batch-13 car: its row, its UK licensed count, the generic car it comes off. */
+interface Batch13Car { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts (GB, DVLA data via howrareismycar.co.uk / rarityradar.pages.dev, 2025 Q2-Q4,
 // every model of the name): Leon 197,211 (Q4), i30 107,194 (Q2), AMG GT 183 (Q4), Vantage 6,879
 // (Q4, every Vantage), 720S 520 (Q4), 190E 2.5-16 47 (2022, the base car: the Evo II has 0-2).
 // The Cinq Turbo 2's 20 is an EST (no page had it).
 const CARS: Batch13Car[] = [
-  { row: LEEON, isOn: FIX.leeon, licensed: 197211, from: 'hatch-fwd' },
-  { row: I30N, isOn: FIX.i30n, licensed: 107194, from: 'hatch-fwd' },
-  { row: AMGGT, isOn: FIX.amggt, licensed: 183, from: 'lambo-awd' },
-  { row: VANTAGE, isOn: FIX.vantage, licensed: 6879, from: 'lambo-awd' },
-  { row: S720, isOn: FIX.s720, licensed: 520, from: 'lambo-awd' },
-  { row: W190, isOn: FIX.w190evo2, licensed: 47, from: 'saloon-rwd' },
-  { row: CINQT2, isOn: FIX.cinq2, licensed: 20, from: 'hatch-rwd' },
+  { row: LEEON, licensed: 197211, from: 'hatch-fwd' },
+  { row: I30N, licensed: 107194, from: 'hatch-fwd' },
+  { row: AMGGT, licensed: 183, from: 'lambo-awd' },
+  { row: VANTAGE, licensed: 6879, from: 'lambo-awd' },
+  { row: S720, licensed: 520, from: 'lambo-awd' },
+  { row: W190, licensed: 47, from: 'saloon-rwd' },
+  { row: CINQT2, licensed: 20, from: 'hatch-rwd' },
 ];
 
-/** Car batch 13's plain road cars that are switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH13_CARS: RosterRow[] = CARS.filter((car) => car.isOn).map((car) => car.row);
+/** Car batch 13's plain road cars (newcars.ts NEW_CARS takes them). */
+export const BATCH13_CARS: RosterRow[] = CARS.map((car) => car.row);
 
 /** Batch 13's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH13_TRAFFIC: { carId: string; weight: number; from: string }[] = CARS
-  .filter((car) => car.isOn && car.licensed > 0)
+  .filter((car) => car.licensed > 0)
   .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**

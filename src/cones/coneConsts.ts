@@ -178,11 +178,11 @@ export const TOPPLES = new Set(['cone', 'chevron', 'flag', 'tapepost']);
 // slider).
 export const DEBRIS: Record<string, DebrisKind> = {
   pallet:   { mass: 20, r: 0.6, breaks: 1, into: 'splinters' },   // snaps first hit
-  // two loaded pallets in one stack on a flatbed (?cargoloose): hit hard it comes apart into two
+  // two loaded pallets in one stack on a flatbed: hit hard it comes apart into two
   // pallets (burstStack), each of which then snaps as a pallet does
   palletstack: { mass: 40, r: 0.65, breaks: 0 },
   box:      { mass: 4,  r: 0.4, breaks: 1, into: 'cardboard' },   // flattened
-  // a trailer's load come off (?cargoloose, physics/cargoloose.ts): a steel pipe and a log roll
+  // a trailer's load come off (physics/cargoloose.ts): a steel pipe and a log roll
   // away, a container is a heavy block (drawn 5 m long, its circle smaller)
   pipe:     { mass: 120, r: 0.5, breaks: 0 },
   log:      { mass: 90, r: 0.45, breaks: 0 },

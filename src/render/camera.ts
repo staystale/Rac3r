@@ -119,7 +119,7 @@ function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
     sideLimit = 0.2 * view.W / ppm;
     leadX = Math.max(-sideLimit, Math.min(sideLimit, hwy.camDir.x * ahead));
     leadY = hwy.camDir.y * ahead; }
-  // (?longcam: a long vehicle keeps the whole rig in view and, reversing, leans toward its rear -
+  // (a long vehicle keeps the whole rig in view and, reversing, leans toward its rear -
   // as a change to this look-ahead, which the blend below eases like any other)
   const rig = longRig(car);
   camState.reversing = rig ? isReversing(car, camState.reversing === true) : false;
@@ -297,7 +297,7 @@ function stepFly(ctx: CameraCtx, car: CamCar, wallDt: number) {
   const { view, cam, camState } = ctx;
   if (!camState.fly) return false;
   camState.fly.t += wallDt;
-  // (?longcam: it lands at the zoom the rig fits at, the speed zoom's own spring takes over there)
+  // (it lands at the zoom the rig fits at, the speed zoom's own spring takes over there)
   const rig = longRig(car);
   camState.fly.zEnd = rig ? Math.max(ZOOM_MIN, Math.min(1, rigZoom(rig, view, false))) : 1;
   const progress = Math.min(1, Math.max(0, camState.fly.t - FLY_HOLD) / FLY_TIME);
@@ -332,7 +332,7 @@ function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   // the zoom hold looks further ahead (owner: "it could maybe zoom out a bit easier with speed")
   const lookahead = LOOKAHEAD * ZOOM_SPRING_LOOKAHEAD;
   const want = speed > 1 ? view.W / (view.PPM * speed * lookahead) : 1;
-  // (?longcam: a long vehicle's fit is a second ceiling on the target, eased by the same spring)
+  // (a long vehicle's fit is a second ceiling on the target, eased by the same spring)
   const rig = longRig(car);
   const ceiling = rig ? rigZoom(rig, view, camState.reversing === true) : 1;
   const target = Math.max(ZOOM_MIN, Math.min(1, want, ceiling));
@@ -419,7 +419,7 @@ function clearHud(ctx: CameraCtx, car: ClearCar, wallDt: number) {
   const [wantRight, wantDown] = hudClearPush({ centreX: (car.x - cam.x) * ppm + view.W / 2,
     centreY: (car.y - cam.y) * ppm + view.H / 2, halfX: cos * halfLen + sin * halfWid,
     halfY: sin * halfLen + cos * halfWid }, rects, view.W, view.H);
-  // (?longcam: the HUD's push never takes the long vehicle's rig off the screen)
+  // (the HUD's push never takes the long vehicle's rig off the screen)
   const rig = longRig(car);
   const limits = rig ? pushLimits(rig, cam, view, ppm) : null;
   const right = limits ? Math.max(limits.x[0], Math.min(limits.x[1], wantRight)) : wantRight;
