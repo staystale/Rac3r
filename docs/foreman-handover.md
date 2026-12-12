@@ -209,6 +209,13 @@ slope force). WRC FLAT LOOK: roadRiseAt levels use the CLIMB shade (glshade.ts:2
 cellShade climb=true): height term dropped, only slope in 12 soft bands -> shade range +-0.1 vs
 knobhill +-0.36. Fix options asked (local height vs nearest road height / higher slope gain).
 Workers now: J (H and I free).
+J round 2 DONE (j-cargo2) MERGED 2ae46ed5 (TODO by hand), SERVED: cars freed mid-roll (CAR_FREE_W 2.4,
+spinOut): release steps 115-189 (was 187-577), 0.5-1.3 half-turns, ~5/12 still settle upright (roll.ts
+SETTLE, not touched - ask the owner if wanted); no curtain panels/doors off tanker, flatbed, haulage,
+military, transporter; rolling trailer no re-line-up (noteTowed; reset/restart still re-hitch); rear
+exit keeps momentum only (no knock, no damage). Pallet stacks NOT built -> J restarted on
+worker/j-pallets (pallets worktree): generalise the stack burst, palletstack -> 2 pallets, 26 x 2.
+Workers now: J (H, I free). Waiting on the owner: lorry pull A/B/C, WRC shading A/B, pebbles on road.
 
 ## Where we are (12-09 evening, after the reboot)
 
