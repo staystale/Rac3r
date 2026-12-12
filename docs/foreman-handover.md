@@ -216,6 +216,10 @@ military, transporter; rolling trailer no re-line-up (noteTowed; reset/restart s
 exit keeps momentum only (no knock, no damage). Pallet stacks NOT built -> J restarted on
 worker/j-pallets (pallets worktree): generalise the stack burst, palletstack -> 2 pallets, 26 x 2.
 Workers now: J (H, I free). Waiting on the owner: lorry pull A/B/C, WRC shading A/B, pebbles on road.
+12-12: the owner started a drone session ("Acer Matek F4 firmware update") on this laptop. Ground rules
+sent: it leaves ports 8080-8097, tunnels, node/Edge runs (PIDs only, never by image name) and the
+rac3r/GamesStudio folders alone; it messages first before heavy apps (Configurator: pause my browser
+jobs) and before any reboot/driver restart; I never touch USB/COM, drivers or its files.
 
 ## Where we are (12-09 evening, after the reboot)
 
