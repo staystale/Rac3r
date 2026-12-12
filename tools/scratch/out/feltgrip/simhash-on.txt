@@ -1,0 +1,24 @@
+thruston  300610a0988d86d2  50 s fake  24.8 s
+castle-cum  e07bcbd33f4bf68e  50 s fake  25.2 s
+brands-snatch  edc72aea83b0a7e4  50 s fake  30.3 s
+naffcar  9642d39d76fd1558  50 s fake  33.2 s
+knobhill  069f691d8330b629  50 s fake  39.0 s
+grass-track  7f63e959dada14c3  50 s fake  29.8 s
+knobhill-rx  5b2d91b06af671a4  50 s fake  31.2 s
+gen-forest-medium-mixed-1001  69450aca3244a7b1  50 s fake  27.9 s
+stage-sahara-sandpants  ab937bbd2085797b  50 s fake  31.2 s
+highway-ai  307903bf6072510f  50 s fake  28.8 s
+highway-traffic  b2fed57c2dd4d849  50 s fake  51.3 s
+crash-thruston  9f217ae77075d270  20 s fake  22.4 s
+cones-lab  ea1040ebe36fb286  20 s fake  15.3 s
+simhash: 9e5b6a0e9019459aa748eaf25c725530ca6fc6615a0755638e5edad20edb84cc
+simhash: DIFFERENT in thruston: frame 450, car ai4, field vT (saved 42.963575, now 33.492186)
+simhash: DIFFERENT in castle-cum: frame 1080, car ai0, field x (saved -224.545165, now -224.501123)
+simhash: DIFFERENT in brands-snatch: frame 720, car ai1, field x (saved 113.556711, now 113.556683)
+simhash: DIFFERENT in naffcar: frame 660, car ai3, field vT (saved 52.534333, now 52.008965)
+simhash: DIFFERENT in knobhill: frame 750, car ai0, field x (saved 104.789562, now 104.787851)
+simhash: DIFFERENT in grass-track: frame 720, car ai0, field vT (saved 16.229109, now 16.485223)
+simhash: DIFFERENT in knobhill-rx: frame 750, car ai0, field x (saved 104.789562, now 104.787851)
+simhash: DIFFERENT in gen-forest-medium-mixed-1001: frame 180, car ai2, field y (saved -104.217026, now -104.217025)
+simhash: DIFFERENT in stage-sahara-sandpants: frame 30, car ai0, field x (saved -73.295468, now -73.218657)
+simhash: DIFFERENT (thruston, castle-cum, brands-snatch, naffcar, knobhill, grass-track, knobhill-rx, gen-forest-medium-mixed-1001, stage-sahara-sandpants)

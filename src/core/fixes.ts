@@ -174,6 +174,12 @@ export const FIX = {
   // down as behind the menu, plays the place jingle 3 dB louder and pulses the player's row on
   // its notes (menuflow.ts stepResults, menu/race.ts)
   jingleclear: atLoad('jingleclear'),
+  // ?feltgrip (owner 12-12: the AI slows too much for patches of snow and ice): the road's own
+  // surface is planned as it is, a patch on it (snow, ice, oil, water, wear mud) by a share of its
+  // grip loss that grows with its length along the line (none under 15 m), the slowing a surface
+  // change asks for no harder than a lift, and each driver feels its grip from its tyres' slip and
+  // scales its speeds by it (ai/patchPlan.ts, line.ts, driverFelt.ts)
+  feltgrip: atLoad('feltgrip'),
   // ?soundgone (owner 12-12): a sound tied to a place (a crash, a train, an animal) keeps playing
   // there and follows its distance from your car after a RESET; a RESTART flushes every sound of
   // the old race; a car taken away takes its crash sounds, its idle and its fuel flow with it

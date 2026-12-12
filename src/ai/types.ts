@@ -164,6 +164,9 @@ export interface PathPoint {
   edge?: number;
 }
 
+// The speed plan's factors: corner and braking grip, the car's cornering g and braking g.
+export interface PlanFactors { kCorner: number; kBrake: number; gripG: number; brakeG: number }
+
 // A point of the racing line: the centre-line point it lies beside and its offset from it.
 export interface LinePoint extends PathPoint {
   nx: number;
@@ -184,6 +187,8 @@ export interface Path<P extends PathPoint = PathPoint> {
   sp: number;
   prof: Record<string, SpeedProfile>;
   wetEpoch?: number;   // the weather's wetness step the grip (pts mu) was read at (profileOf)
+  // ?feltgrip: the grip the speed plan counts per point (ai/patchPlan.ts)
+  muPlan?: Float64Array;
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
   // branch: m its lateral target may go off it (the pit lane: to a box; else 2)
@@ -352,6 +357,7 @@ export interface CircuitState extends DriveOutState {
   lookHeld?: boolean;   // held at the edge by the look before pulling on (driverDrive.ts lookFirst)
   seenV?: WeakMap<object, SpeedRead>;   // speeds read (ai/dodge.ts)
   footK?: number;   // the share of the throttle the driver's foot gives (ai/driverFoot.ts)
+  feltGrip?: number;   // 0..1 the grip the driver feels under its tyres (ai/driverFelt.ts)
   atk: Attack | null;
   atkCorner: number;
   // the car ahead the follow cap holds me behind, when it alone set it (the lift first)

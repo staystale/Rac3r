@@ -81,6 +81,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'car was taken away; the fuel still flowing after a restart.',
   },
   {
+    id: 'feltgrip',
+    added: '2026-12-12',
+    name: 'AI racers slow less for patches of snow and ice',
+    where: 'Test link + &feltgrip=1: a snowy race (weather SNOW) on a circuit with AI, and a '
+      + 'race where snow or ice lies across the road in patches',
+    try: 'Watch the AI cars come to a patch of snow or ice on the road: a short patch they drive '
+      + 'straight over; a long one (60 m and more) they ease off a little for and keep their '
+      + 'speed into. They should never brake hard or crawl in front of a patch, and slide a '
+      + 'little on it like you do. In a corner with ice on it they still slow for the corner.',
+    wrong: 'An AI car that brakes hard or crawls before a patch of snow or ice; a car that '
+      + 'flies off the road at a patch it should have slowed for; cars that slow down on dry '
+      + 'tarmac with no patch; a snowy race where the AI is now much faster or slower than '
+      + 'before.',
+  },
+  {
     id: 'i20n',
     added: '2026-12-12',
     name: 'Car batch 13: the Hiyundai i20 N and its Hiyundai i20 N Rally2 build',

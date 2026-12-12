@@ -1,0 +1,28 @@
+before-thruston.jsonl
+  straight/10  dLap   0.81  dMin   -3.8  off/run   0.0  spins 0
+  straight/60  dLap   1.19  dMin   -5.6  off/run   0.0  spins 0
+  brake/10     dLap   0.93  dMin   -2.5  off/run   0.0  spins 0
+  brake/60     dLap   1.89  dMin   -8.0  off/run   0.0  spins 0
+  corner/10    dLap   1.82  dMin   -4.1  off/run   0.0  spins 0
+  corner/60    dLap   4.52  dMin   -5.1  off/run   0.0  spins 0
+after-thruston.jsonl
+  straight/10  dLap   0.08  dMin    0.0  off/run   0.0  spins 0
+  straight/60  dLap   0.43  dMin   -2.4  off/run   0.0  spins 0
+  brake/10     dLap   0.03  dMin    0.1  off/run   0.0  spins 0
+  brake/60     dLap   0.90  dMin   -3.0  off/run   0.0  spins 0
+  corner/10    dLap   0.84  dMin   -3.4  off/run   0.0  spins 0
+  corner/60    dLap   2.77  dMin   -3.3  off/run   0.8  spins 0
+before-knobhill.jsonl
+  straight/10  dLap   0.06  dMin    0.0  off/run   1.4  spins 0
+  straight/60  dLap   0.45  dMin   -2.1  off/run   1.4  spins 0
+  brake/10     dLap  -0.03  dMin    0.0  off/run   1.4  spins 0
+  brake/60     dLap   0.62  dMin   -0.2  off/run   2.7  spins 0
+  corner/10    dLap   0.56  dMin   -1.8  off/run   1.4  spins 0
+  corner/60    dLap   1.97  dMin   -3.0  off/run   6.0  spins 1
+after-knobhill.jsonl
+  straight/10  dLap   0.05  dMin    0.0  off/run   1.4  spins 0
+  straight/60  dLap   0.45  dMin   -2.3  off/run   1.4  spins 0
+  brake/10     dLap  -0.02  dMin    0.0  off/run   1.4  spins 0
+  brake/60     dLap   0.41  dMin    0.0  off/run   2.2  spins 0
+  corner/10    dLap   0.59  dMin   -2.1  off/run   1.4  spins 0
+  corner/60    dLap   1.94  dMin   -3.4  off/run   5.5  spins 1

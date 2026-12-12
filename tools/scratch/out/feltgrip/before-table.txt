@@ -1,0 +1,66 @@
+== thruston
+lap-1 change vs no patch (mean of seeds): dLap, window min speed change (m/s), window time change,
+brake seconds / peak pedal, off seconds, spins (sum)
+thruston|straight|snow|10      +0.3s min+0.0 win+0.37 br0.1/0.46 off0.0 sp0
+thruston|straight|ice|10       +2.6s min-15.1 win+2.50 br1.3/0.56 off0.0 sp0
+thruston|straight|wet|10       -0.0s min+0.0 win+0.02 br0.0/0.33 off0.0 sp0
+thruston|straight|oil|10       +0.3s min+0.0 win+0.25 br0.1/0.40 off0.0 sp0
+thruston|straight|mud|10       +0.0s min+0.0 win+0.04 br0.0/0.32 off0.0 sp0
+thruston|straight|snow|60      +0.6s min-2.3 win+1.97 br0.1/0.38 off0.0 sp0
+thruston|straight|ice|60       +3.6s min-15.6 win+4.91 br1.2/0.57 off0.0 sp0
+thruston|straight|wet|60       +0.0s min-2.3 win+1.37 br0.1/0.39 off0.0 sp0
+thruston|straight|oil|60       +0.4s min-2.3 win+1.80 br0.1/0.44 off0.0 sp0
+thruston|straight|mud|60       +0.1s min-2.3 win+1.48 br0.1/0.37 off0.0 sp0
+thruston|brake|snow|10         +0.2s min+0.5 win+0.02 br0.4/0.49 off0.0 sp0
+thruston|brake|ice|10          +3.2s min-12.1 win+2.44 br1.2/0.70 off0.0 sp0
+thruston|brake|wet|10          -0.0s min-0.4 win+0.14 br0.4/0.49 off0.0 sp0
+thruston|brake|oil|10          +0.2s min+0.6 win-0.05 br0.4/0.50 off0.0 sp0
+thruston|brake|mud|10          +0.1s min+1.1 win-0.31 br0.4/0.50 off0.0 sp0
+thruston|brake|snow|60         +1.7s min-8.4 win+3.34 br0.6/0.61 off0.0 sp0
+thruston|brake|ice|60          +3.9s min-10.2 win+5.54 br1.1/0.75 off0.0 sp0
+thruston|brake|wet|60          +0.1s min+0.0 win+1.62 br0.6/0.50 off0.0 sp0
+thruston|brake|oil|60          +1.5s min-7.5 win+3.01 br0.6/0.72 off0.0 sp0
+thruston|brake|mud|60          +0.5s min-6.0 win+2.20 br0.5/0.63 off0.0 sp0
+thruston|corner|snow|10        +1.8s min-4.0 win+2.25 br1.7/0.77 off0.0 sp0
+thruston|corner|ice|10         +3.5s min-7.2 win+4.55 br2.0/0.93 off0.0 sp0
+thruston|corner|wet|10         +0.2s min-1.4 win+0.36 br1.7/0.60 off0.0 sp0
+thruston|corner|oil|10         +1.3s min-3.5 win+1.99 br1.7/0.65 off0.0 sp0
+thruston|corner|mud|10         +0.7s min-1.5 win+1.75 br1.6/0.70 off0.0 sp0
+thruston|corner|snow|60        +4.3s min-5.1 win+7.02 br1.6/0.69 off0.0 sp0
+thruston|corner|ice|60         +8.2s min-7.7 win+11.10 br2.4/0.99 off0.0 sp0
+thruston|corner|wet|60         +0.7s min-2.2 win+2.86 br1.9/0.60 off0.1 sp0
+thruston|corner|oil|60         +3.2s min-4.0 win+6.01 br1.6/0.73 off0.0 sp0
+thruston|corner|mud|60         +2.4s min-3.7 win+4.95 br1.4/0.60 off0.0 sp0
+== knobhill
+lap-1 change vs no patch (mean of seeds): dLap, window min speed change (m/s), window time change,
+brake seconds / peak pedal, off seconds, spins (sum)
+knobhill|straight|snow|10      +0.1s min+0.0 win+0.08 br0.0/0.00 off1.4 sp0
+knobhill|straight|ice|10       +0.1s min+0.0 win+0.08 br0.0/0.00 off1.4 sp0
+knobhill|straight|wet|10       +0.0s min+0.0 win+0.02 br0.0/0.00 off1.4 sp0
+knobhill|straight|oil|10       +0.0s min+0.0 win+0.04 br0.0/0.00 off1.4 sp0
+knobhill|straight|mud|10       +0.1s min+0.0 win+0.05 br0.0/0.00 off1.4 sp0
+knobhill|straight|snow|60      +0.5s min-2.1 win+2.81 br0.0/0.35 off1.4 sp0
+knobhill|straight|ice|60       +0.6s min-2.1 win+2.98 br0.0/0.35 off1.4 sp0
+knobhill|straight|wet|60       +0.2s min-2.1 win+2.51 br0.0/0.35 off1.4 sp0
+knobhill|straight|oil|60       +0.3s min-2.1 win+2.69 br0.0/0.35 off1.4 sp0
+knobhill|straight|mud|60       +0.4s min-2.1 win+2.72 br0.0/0.35 off1.4 sp0
+knobhill|brake|snow|10         -0.0s min+0.0 win+0.00 br1.3/0.69 off1.4 sp0
+knobhill|brake|ice|10          -0.0s min+0.0 win-0.01 br1.3/0.97 off1.4 sp0
+knobhill|brake|wet|10          -0.0s min+0.0 win+0.00 br1.1/0.63 off1.4 sp0
+knobhill|brake|oil|10          -0.0s min+0.0 win+0.00 br1.2/0.70 off1.4 sp0
+knobhill|brake|mud|10          -0.0s min+0.0 win+0.00 br1.3/0.73 off1.4 sp0
+knobhill|brake|snow|60         +0.3s min+0.1 win+3.04 br0.8/0.62 off1.5 sp0
+knobhill|brake|ice|60          +1.9s min-1.1 win+3.91 br0.8/0.60 off6.4 sp0
+knobhill|brake|wet|60          +0.1s min+0.0 win+2.83 br1.0/0.61 off1.4 sp0
+knobhill|brake|oil|60          +0.1s min+0.0 win+2.90 br0.9/0.64 off1.4 sp0
+knobhill|brake|mud|60          +0.2s min+0.0 win+2.93 br0.9/0.67 off1.4 sp0
+knobhill|corner|snow|10        +0.7s min-2.0 win+0.59 br1.3/0.72 off1.4 sp0
+knobhill|corner|ice|10         +0.8s min-2.5 win+0.74 br1.5/0.97 off1.4 sp0
+knobhill|corner|wet|10         -0.0s min-0.2 win+0.04 br1.1/0.62 off1.4 sp0
+knobhill|corner|oil|10         +0.5s min-1.5 win+0.44 br1.4/0.99 off1.4 sp0
+knobhill|corner|mud|10         +0.3s min-1.0 win+0.22 br1.3/0.72 off1.4 sp0
+knobhill|corner|snow|60        +2.0s min-2.6 win+3.47 br2.2/0.94 off5.7 sp0
+knobhill|corner|ice|60         +3.6s min-6.2 win+4.92 br2.4/0.95 off10.0 sp1
+knobhill|corner|wet|60         +0.5s min-1.6 win+2.35 br1.2/0.74 off1.4 sp0
+knobhill|corner|oil|60         +1.3s min-1.7 win+2.95 br2.2/1.00 off5.1 sp0
+knobhill|corner|mud|60         +1.0s min-1.4 win+2.78 br2.1/1.00 off3.2 sp0

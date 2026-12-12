@@ -266,6 +266,21 @@ sliding front brakes at `UNDER_BRAKE` (0.35) only while the car is over its targ
 it the understeer only lifts (`throttleFor`). From 0.85 of the target (before) it was 60-90 % of
 the AI's braking while under what the road asks - brake lights at nothing.
 
+PATCHES ARE NOT PLANNED IN FULL (`?feltgrip`, owner 12-12, under test; `ai/patchPlan.ts`, `line.ts
+profileOf`, `ai/driverFelt.ts`). The road's own surface (its zone's base, damp by the weather) is planned
+as it is. What lies ON it - snow, ice, packed snow, oil, standing water, wear's mud - is a patch: a run
+of line points whose grip is under the road's by 5 %. `planPatches` (at each regrip) writes the grip
+the speed plan reads per point (`path.muPlan`, used in place of the points' mu by `planSpeeds`, both
+the corner speeds and the braking pass): the road's grip less a share of the loss, by the run's
+length along the line - 0 up to 15 m, rising to 0.5 at 60 m, flat to 250 m, rising to all of it at
+600 m (a snowy road is the road) - and never over 3 x the patch's real grip. Each driver also keeps
+`state.feltGrip` (0.6..1): while the front or rear slip angle is over 1.6 x the tyre's peak
+(`car.t.aPeakF / aPeakR`; not a held drift, not a running mistake) it falls toward 1.6 x peak / slip,
+in 0.08 s at skill 1 and 0.48 s at skill 0, and climbs back 0.25 a second; the driver's target speed
+(`state.vPlan`) is x sqrt(feltGrip). Tried and dropped (measured worse, `tools/scratch/_patchgrip.mjs`,
+_patchtable.mjs, _patchsum.mjs): capping the plan's slowing for a surface change to a lift (more cars
+off in corners and braking zones), a lower felt-grip floor, counting a patch in a corner double.
+
 WHAT AN AI DRIVER SEES (the AI rework's F, default 12-01; `ai/sight.ts carsInView`): it reads
 only the cars it knows of - within `NEAR_M` (beside, in the mirror), or in view on a clear sight line
 (walls, buildings, rock faces and big solid props block it; Armco, tyre walls, jersey barriers,
