@@ -98,6 +98,10 @@ function stepCountdown(): void {
 // ?jingleclear: dB added to the flag's table gain; the file is peaky (peak -6 dBFS, RMS -37 dB), so
 // it reads quiet, and the master limiter catches the peaks
 const FLAG_BOOST_DB = 6;
+// dB over its table gain of the stage crowd's cheer (cheer-5) with ?jingleclear: it builds slowly
+// (about -28 dB in its first 0.5 s) and sat about 15 dB under the boosted flag, MEASURED unheard
+// on a phone at a Dakar finish; picked by ear from mixes of today, +5 and +8 dB
+const STAGE_CHEER_BOOST_DB = 8;
 let flagsSeen = 0, flagFlow: object | null = null;
 /**
  * The finish: the chequered flag's whooshes and the crowd's cheer, once for each new flag the HUD
@@ -119,7 +123,7 @@ function stepFinish(): void {
   sfx('flag', FIX.jingleclear ? { gainDb: FLAG_BOOST_DB } : undefined);
   // (the cheer's files in the table: cheer-1, cheer-2, cheer-4, cheer-5)
   const variant = LEVEL.stage ? 3 : levelHasStands() ? 2 : (sfxRandom() < 0.5 ? 0 : 1);
-  sfx('cheer', { variant });
+  sfx('cheer', { variant, gainDb: FIX.jingleclear && LEVEL.stage ? STAGE_CHEER_BOOST_DB : 0 });
 }
 
 // the animals: how far each carries, m; a quiet bleat or moo now and then while you are near
