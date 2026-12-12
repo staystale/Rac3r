@@ -1,4 +1,4 @@
-// render/roadheight.ts - THE ROAD'S HEIGHT UNDER EACH SHADE CELL (?wrcshade): the hill shade's
+// render/roadheight.ts - THE ROAD'S HEIGHT UNDER EACH SHADE CELL: the hill shade's
 // height term measured from the height of the nearest road point, so a hillside high above the
 // road does not read as one pale wash while a bump, a dip, a bank or a verge beside the road still
 // steps light and dark; the same "from the road" reading as render/dropcliff.ts.

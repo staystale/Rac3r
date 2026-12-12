@@ -13,7 +13,6 @@
 import { LEVEL } from '../world/state.ts';
 import { groundAt } from '../world/wear.ts';
 import { addCliffLooks, blendOver } from './dropcliff.ts';
-import { DEPTH_WOBBLE_M, STEEP_WOBBLE } from './shadeblend.ts';
 
 // rise over run past which ground is rock / scree. MEASURED beside SPIKES PEAK's road (30000
 // points within 60 m): median 0.12, 90 % under 0.41, 99 % under 1.07 - at a scree slope's own 0.75
@@ -66,7 +65,7 @@ function roadNear(x: number, y: number) {
  * @param y world y, m
  * @returns the road, or null (none near any of the four)
  */
-export function roadNearSmooth(x: number, y: number) {
+function roadNearSmooth(x: number, y: number) {
   const gridX = x / ROAD_SQUARE_M - 0.5, gridY = y / ROAD_SQUARE_M - 0.5;
   const col = Math.floor(gridX), row = Math.floor(gridY);
   const shareX = gridX - col, shareY = gridY - row;
@@ -95,13 +94,10 @@ export const dropLooksOn = () => !!LEVEL.roadRiseAt;
  * @param height the ground's height at the cell, m
  * @param x the cell centre, m
  * @param y the cell centre, m
- * @param wobble the cell's wobble (render/shadeblend.ts - each threshold moved by it)
- * @param rim where the rim and its band go instead of over the cell (render/dropcliff.ts
- *   addCliffLooks), set in place - its strength cleared by the caller first
  */
 export function addDropLooks(base: number[], slopeX: number, slopeY: number, height: number,
-  x: number, y: number, wobble = 0, rim?: number[]) {
-  const slope = Math.hypot(slopeX, slopeY) + wobble * STEEP_WOBBLE;
+  x: number, y: number) {
+  const slope = Math.hypot(slopeX, slopeY);
   const road = roadNearSmooth(x, y);
   if (slope > SCREE_SLOPE) {
     const dark = DARK_ROCK_ON.has(groundAt(x, y).surface.id);
@@ -109,7 +105,7 @@ export function addDropLooks(base: number[], slopeX: number, slopeY: number, hei
       / SCREE_SLOPE + 0.5));
   }
   if (!road || road.outM <= 0) return;
-  const depth = road.rise - height + wobble * DEPTH_WOBBLE_M;
+  const depth = road.rise - height;
   if (depth > 0) {
     const share = Math.min(1, depth / SHADOW_DEPTH_M), deep = share * share * (3 - 2 * share);
     const near = Math.max(0, 1 - road.outM
@@ -121,6 +117,5 @@ export function addDropLooks(base: number[], slopeX: number, slopeY: number, hei
     blendOver(base, HAZE_RGB, HAZE_ALPHA * far);
   }
   // (the depth, the lip and the streaks: render/dropcliff.ts)
-  addCliffLooks(base, slopeX, slopeY, depth, road.outM, x, y,
-    wobble * STEEP_WOBBLE, rim);
+  addCliffLooks(base, slopeX, slopeY, depth, road.outM, x, y);
 }

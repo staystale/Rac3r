@@ -514,7 +514,7 @@ function flatMirror(spec: RenderCarSpec): FlatCanvas {
   return flat;
 }
 
-// ?bentarms: a thrown arm, shaft or rod bent by the hit that threw it - its middle pushed
+// A thrown arm, shaft or rod bent by the hit that threw it - its middle pushed
 // sideways by up to PART_KINK_PX at the full tear (px of the part's drawing: the parts are 3 to 12
 // px long, so a few px reads as a kink), its ends where they were
 const PART_KINK_PX = 2;
@@ -622,7 +622,7 @@ function flatEngine(bits: CarBits): FlatCanvas {
  * @param spec the car as drawn
  * @param kind the bit
  * @param seed its seed
- * @param tear the size of the hit that threw it, 0..1 (?bentarms: an arm, shaft or rod is drawn
+ * @param tear the size of the hit that threw it, 0..1 (an arm, shaft or rod is drawn
  *   kinked by it; 0 straight)
  * @returns the canvas, or null
  */

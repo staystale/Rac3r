@@ -66,7 +66,7 @@
 // beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09;
 // bowwave passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942,
 // mf8s, nova500, renolt4, citarro, looserocks) passed 12-12; cargo, cargospill, cargoroll,
-// truckdebris, rollsound passed 12-12.)
+// truckdebris, rollsound, bentarms, wrcshade passed 12-12.)
 import { envValue } from './debug.ts';
 
 /**
@@ -97,11 +97,6 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?bentarms (owner 12-12: "wishbones still seen in crash they should deform or come off"): the
-  // arms a torn wheel left on a closed car are drawn bent by the tear, not straight out to the
-  // empty hub (render/carcorners.ts armBendShare); the arms of a wheel still on are kinked by its
-  // corner's impact damage (armKinkPx), and the thrown pieces by the tear that threw them
-  bentarms: atLoad('bentarms'),
   // ?trafficgone (owner 12-08): a stopped or badly damaged traffic car is deleted out of view, not
   // put back after 6 s in view (ai/trafficStep.ts goneStuck)
   trafficgone: atLoad('trafficgone'),
@@ -168,9 +163,6 @@ export const FIX = {
   // road type) and the trailer's body gets its own slope force, so a rig no longer drifts to the
   // low side of the road
   rigpull: atLoad('rigpull'),
-  // ?wrcshade (owner 12-12): the rally stages' ground in the standard stepped shading, its height
-  // read from the nearest road point, not the climb shade (Spikes Peak and Shelsley too)
-  wrcshade: atLoad('wrcshade'),
   // ?finishplace (owner 12-12: the finish jingle after a stage): the player's place from the
   // results table (raceflow.ts endRace), stages and penalties included
   finishplace: atLoad('finishplace'),

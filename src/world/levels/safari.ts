@@ -81,7 +81,7 @@ export function buildSafari(): Level {
     boards: [], seams: false,
     cones: dressing.cones, props, barriers: [], solids: solidsFromProps(props), lanes: [],
     stage: { finish },
-    // (soft climb shading, no cliff looks: no road is ever "near" for droplooks.ts)
+    // (the shade's height from the road, no cliff looks: no road is ever "near" for droplooks.ts)
     roadRiseAt: () => null,
     spawn: { x: spawn.x, y: spawn.y, heading: spawn.rot },
   } as Level;

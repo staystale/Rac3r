@@ -1,13 +1,12 @@
 // _wrcshots.mjs - the ground of each WRC stage / Shelsley / Spikes Peak while DRIVING (the demo
 // driver, 35 % along the road, 3 s in, the play zoom), 844x390 and 390x844.
-//   CHECK_PORT=<port> node tools/scratch/_wrcshots.mjs <outdir> <off|on> [levels,comma] [frac]
+//   CHECK_PORT=<port> node tools/scratch/_wrcshots.mjs <outdir> <tag> [levels,comma] [frac]
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 const [out = 'tools/scratch/out/wrcshots', tag = 'off', list, fracArg] = process.argv.slice(2);
 const LEVELS = (list || 'sardinia,ouninpohja,safari,acropolis,turini,shelsley-squalls,spikes-peak').split(',');
 const frac = Number(fracArg || 0.35);
-const switches = '&sardinia=1&ouninpohja=1&safari=1&acropolis=1&turini=1&spikespeak=1&shelsley=1'
-  + (tag === 'on' ? '&wrcshade=1' : '');
+const switches = '&sardinia=1&ouninpohja=1&safari=1&acropolis=1&turini=1&spikespeak=1&shelsley=1';
 mkdirSync(out, { recursive: true });
 const server = await startServer(), browser = await launchBrowser();
 try {
