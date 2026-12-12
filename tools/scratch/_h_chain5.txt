@@ -1,0 +1,18 @@
+== fmload
+844x390 [] page errors: none
+390x844 [] page errors: none
+844x390 [&bowwave=1] page errors: none
+390x844 [&bowwave=1] page errors: none
+844x390 [&bowwave=1&safari=1&safariford=1] page errors: none
+390x844 [&bowwave=1&safari=1&safariford=1] page errors: none
+== AI cost
+[] {"wetFrames":104,"mostCarsWet":1,"avgMadePerFrameAnyWet":18.778846153846153,"avgMadePerFrameBusiest":18.778846153846153,"maxMadeInAFrame":37,"peakPool":341,"ai":10} errs none
+[&bowwave=1] {"wetFrames":64,"mostCarsWet":2,"avgMadePerFrameAnyWet":23.90625,"avgMadePerFrameBusiest":23.90625,"maxMadeInAFrame":52,"peakPool":346,"ai":10} errs none
+== frame time (main slot)
+OFF r1 [] dt mean 17.10 p95 17.1 draw ms 6.343
+ON  r1 [&bowwave=1] dt mean 16.83 p95 17.0 draw ms 6.533
+OFF r2 [] dt mean 17.23 p95 17.1 draw ms 6.507
+ON  r2 [&bowwave=1] dt mean 17.06 p95 17.1 draw ms 6.660
+OFF r3 [] dt mean 16.75 p95 17.0 draw ms 6.389
+ON  r3 [&bowwave=1] dt mean 17.05 p95 17.1 draw ms 7.272
+done

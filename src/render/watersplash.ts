@@ -11,6 +11,7 @@ import { FUEL_LOOK, MILK_LOOK } from './coverlooks.ts';
 import { groundAt } from '../world/wear.ts';
 import type { Puff, RenderWheel } from './types.ts';
 import { fxRandom } from './shared.ts';
+import { RIPPLE_WHITE, rippleOf, stepBowRipple } from './bowwave.ts';
 
 // m/s: under this (about 20 km/h) a crossing makes only the bow wave; the speed that gives the
 // full spray and the car speed past which more adds nothing
@@ -166,6 +167,66 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
   return { rgb: tint.map((part, i) => Math.round((part + dusty[i]) / 2)).join(','), muddy: true };
 }
 
+/** The parts of a car's body the bow wave reads. */
+export interface BodySpec { len: number; wid: number; lf?: number }
+
+/**
+ * How far past the front axle the bow wave starts, m: the V's fixed BOW_NOSE_M, and
+ * never past the car's real nose (half its length less the axle's place).
+ * @param car the car
+ * @returns m
+ */
+function noseOf(car: { spec?: BodySpec }): number {
+  const spec = car.spec;
+  if (!spec || spec.lf === undefined) return BOW_NOSE_M;
+  return Math.max(0, Math.min(BOW_NOSE_M, spec.len / 2 - spec.lf));
+}
+
+/**
+ * Sets this frame's inputs of the car's bow ripple (render/bowwave.ts) and steps it.
+ * @param put emits a puff
+ * @param car the car
+ * @param wheels its wheels
+ * @param speed the car's speed, m/s
+ * @param wallDt wall-clock frame time, s
+ */
+function driveBowRipple(put: WaterPuff, car: { x: number; y: number; heading: number;
+  spec?: BodySpec }, wheels: RenderWheel[], speed: number, wallDt: number): void {
+  const ripple = rippleOf(car), wet = wetFront(wheels, ripple, car);
+  const liquid = wet ? liquidOf(wet) : null;
+  ripple.liquid = wet && liquid && wet.liquid ? wet.liquid : '';
+  ripple.heading = car.heading;
+  ripple.halfWidth = car.spec ? car.spec.wid / 2 : 0.9;
+  ripple.noseM = noseOf(car);
+  if (liquid) {
+    ripple.rgb = mixWhite(`rgb(${liquid.rgb})`, liquid.muddy ? RIPPLE_WHITE.muddy
+      : RIPPLE_WHITE.clear);
+  }
+  stepBowRipple(put, ripple, speed, wallDt, isLiquidAt);
+}
+
+/**
+ * Sets the ripple's front axle (the middle of the front wheels) and finds a wet front wheel.
+ * @param wheels the car's wheels
+ * @param ripple the ripple (its axle place is set)
+ * @param car the car (the axle's place when no front wheel is left)
+ * @returns a front wheel in a liquid, or null
+ */
+function wetFront(wheels: RenderWheel[], ripple: { axleX: number; axleY: number },
+  car: { x: number; y: number }): RenderWheel | null {
+  let count = 0, sumX = 0, sumY = 0, wet: RenderWheel | null = null;
+  for (const wheel of wheels) {
+    if (!wheel.front || !Number.isFinite(wheel.x + wheel.y)) continue;
+    count++;
+    sumX += wheel.x;
+    sumY += wheel.y;
+    if (wheel.liquid && liquidOf(wheel)) wet = wheel;
+  }
+  ripple.axleX = count ? sumX / count : car.x;
+  ripple.axleY = count ? sumY / count : car.y;
+  return wet;
+}
+
 /**
  * This frame's ripples, droplets and bow wave for one car.
  * @param put emits a puff into the pool
@@ -181,11 +242,15 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
  * @returns how many wheels are in liquid, or were within HOLD_S (for the sound)
  */
 export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: number; vy: number;
-  heading: number }, wheels: RenderWheel[], wallDt: number, sound?: WaterSound): number {
+  heading: number; spec?: BodySpec }, wheels: RenderWheel[], wallDt: number,
+sound?: WaterSound): number {
   const speed = Math.hypot(car.vx, car.vy);
   // (a car-like thing with no heading or place - a number gone missing - makes puffs with a
   // place that is not a number: none are made)
-  if (speed < 1 || !Number.isFinite(speed + car.heading + car.x + car.y)) return 0;
+  if (!Number.isFinite(speed + car.heading + car.x + car.y)) return 0;
+  // (the bow ripple goes on after the car has stopped: it is a wave with a speed of its own)
+  driveBowRipple(put, car, wheels, speed, wallDt);
+  if (speed < 1) return 0;
   const full = Math.min(1, speed / FULL_MPS), fast = speed >= SLOW_MPS;
   let debts = DEBTS.get(car);
   if (!debts) { debts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; DEBTS.set(car, debts); }
@@ -236,7 +301,7 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
     const axle = wheels.filter((wheel) => wheel.front), count = axle.length || 1;
     const centre = { ...(bow as RenderWheel), x: axle.reduce((sum, wheel) => sum + wheel.x, 0)
       / count, y: axle.reduce((sum, wheel) => sum + wheel.y, 0) / count };
-    emitBow(put, car, centre, speed, wallDt, debts, cosH, sinH);
+    emitBow(put, car, centre, speed, wallDt, debts, cosH, sinH, noseOf(car));
   }
   return wheelsIn;
 }
@@ -257,10 +322,11 @@ export function emitWater(put: WaterPuff, car: { x: number; y: number; vx: numbe
  * @param debts the car's leftovers (the sixth is the bow's, in metres travelled)
  * @param cosH cos of the heading
  * @param sinH sin of the heading
+ * @param noseM how far past the front axle the V starts, m
  */
 function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: number },
   front: RenderWheel, speed: number, wallDt: number, debts: number[], cosH: number,
-  sinH: number): void {
+  sinH: number, noseM: number): void {
   const liquid = liquidOf(front);
   if (!liquid) return;
   const rgb = liquid.rgb, crest = liquid.muddy ? CREST_MUDDY : CREST_CLEAR;
@@ -271,8 +337,8 @@ function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: nu
     debts[5] -= BOW_GAP_M;
     for (const side of [-1, 1]) {
       // the nose's corner now, then back along the path by how long ago it was passed
-      const noseX = front.x + cosH * BOW_NOSE_M - cosH * behind - sinH * side * BOW_HALF_M;
-      const noseY = front.y + sinH * BOW_NOSE_M - sinH * behind + cosH * side * BOW_HALF_M;
+      const noseX = front.x + cosH * noseM - cosH * behind - sinH * side * BOW_HALF_M;
+      const noseY = front.y + sinH * noseM - sinH * behind + cosH * side * BOW_HALF_M;
       const driftX = -sinH * side * out, driftY = cosH * side * out;
       // (a bow puff stays on the liquid too: its life is cut until its last place is on it, else
       // it is not made)

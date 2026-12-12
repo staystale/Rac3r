@@ -45,6 +45,32 @@ OWNER PASSED 12-09 ~23:00: smoke puffs (played 4 levels on ?clockfix=1&report=1:
 negative frames 0). Phone reports since the restart are in %TEMP%ac3r-phone-report.jsonl (server
 started without RAC3R_REPORT_LOG). clockfix pass and bow wave picture: asked. Car-draw counter said
 33781 of 79304 not drawn = about the menu frames (79304 - 45748 puff frames); to confirm.
+DONE 12-09 ~23:30: clockfix PASSED (owner "Yes"; switch deleted, default). Culls merged (Beetle, F2
+Stocker, Autograss Special, Stock car + Grass track classes; simhash SAME; the gridcheck stock-car
+crash was the tool's cold first load, not the cull). round300 251c5866 verify OK, load clean, SERVED.
+Owner on the bow wave: keep the spray; a subtle real-life ripple ahead; when you slow below the wave
+it carries on ahead. H reworking (?bowwave, WAVE_MPS 1.2, spray start clamped to the real nose).
+J (Sonnet) on cargodeck: merge 251c5866, real-game scenes + strips, .hard error recheck, frame time.
+OWNER ASLEEP 12-09 ~23:45 ("work thru the todo list ... cook up some more cars to fill out classes"):
+K (Sonnet) on car batch 12 (worker/k-batch12, batch12 worktree): Group C +2, LMP1 +2, trophy truck,
+monster truck, tractors +2, City hatch +2, Bus +1; names PROPOSED, a switch each. Queue after H:
+I's leftovers (aitrailers proofs, trafficcheck filter run), wide regression sweep for itch, gridcheck
+cold-load wait fix. Morning: bow wave + cargo strips, batch 12 sheet + names, every question.
+Owner 12-09 ~00:00 NEXT BATCH (13): "more just road cars that can be upgraded and maybe some race cars
+or limited run cars" (road bases whose race/rally/RX specs come by upgrades; limited-run cars sold
+already modified are their own cars). Plan the list after K, show the owner before building.
+Owner 12-09 ~00:05: "nearly out of tokens, don't start anything new": H, J, K finish their current jobs;
+the night queue (aitrailers proofs, trafficcheck run, wide sweep, gridcheck fix, batch 13 list) WAITS.
+~00:20 all three workers STOPPED by the owner's interrupt (token limit). Saved: worker/h-bowwave 7ecf98c1
+(rework built, strips + frame-time pair committed, NOT reviewed by me); worker/j-cargodeck 43c4f839 (2 real
+bugs fixed: far-side roll keeps its load, rear exit popped back half a length; worldhash SAME; simhash,
+frame time, strips NOT done); batch12 worktree: K's cars UNCOMMITTED (src/newcars.ts etc. modified).
+TEST SERVER for the owner: test/bow-cargo (251c5866 + bowwave + cargodeck, load clean) in worktree
+testbuild on port 8097 + its own quick tunnel (PIDs GamesStudio/tools/logs/rac3r-test-pids.txt).
+Stop both by PID when the test is done.
+DONE 12-10 ~00:45: BOW WAVE PASSED (owner), merged, switch deleted; round300 SERVED. Transporter
+faults from the owner's test logged in TODO.md (cars won't roll off; wrong side after jackknife+roll;
+cars vanish when the trailer tips) - next session, worker J.
 NEW from the owner 12-09 (plans given, waiting for go): smoke puffs still pop (must fix before any
 itch push; suspect framesafe skipping the effects stage on a throw, or the pool); bow wave should
 be ONE ripple pushed ahead of the nose, not per-wheel V (the front spray too far forward = same).
