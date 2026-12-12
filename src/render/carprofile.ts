@@ -750,7 +750,7 @@ function underCorners(rect: (x: number, y: number, w: number, h: number, col: st
   spec: RenderCarSpec, place: UnderPlace, state?: UnderState): void {
   for (let corner = 0; corner < 4; corner++) underCorner(rect, spec, place, corner,
     { gone: !!state?.wheelOff?.[corner], off: state?.suspOff?.[corner] ?? 0,
-      tear: state?.tearSize?.[corner] ?? 0 });
+      tear: state?.tearSize?.[corner] ?? 0, damage: state?.dmg?.[corner] ?? 0 });
 }
 
 /**

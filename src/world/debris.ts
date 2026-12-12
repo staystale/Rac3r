@@ -11,6 +11,7 @@
 // take the cover 'glass' (like the oil and the tyres' water - one cover system; drawn by the GPU
 // field, render/glfield.ts, glints moving with the view). It changes no grip; the first tyre
 // pass sweeps the cell clean and may puncture that tyre slowly (PASS: world/pass.ts).
+import { FIX } from '../core/fixes.ts';
 import { bitsOf, doorAt, doorsOf, hasNo, isRearWingWelded } from '../carbits.ts';
 import { exhaustHangs, knockHanging, ROLL_HANG_SIZE, type HangCar } from './hanging.ts';
 import { getCell, wearDirty, WEAR_CELL } from "./wear.ts";
@@ -104,7 +105,8 @@ export interface DebrisCar extends Pick<HangCar, 'exhaustHang' | 'bumperHang' | 
   x?: number; y?: number; vx: number; vy: number; heading: number; crossing?: number;
   spec?: { id?: string; kind?: string; paint?: string; trim?: string; lf?: number; lr?: number;
     trackWidth?: number; trackR?: number; drive?: number; len?: number; cargo?: string };
-  partSpawn?: { corner: number; kind: string; extra?: boolean }[];
+  // (tear: the size of the hit that threw a suspension piece, 0..1, set only with ?bentarms)
+  partSpawn?: { corner: number; kind: string; extra?: boolean; tear?: number }[];
   // loose wheels to throw (game/sim.ts; SPARE_CORNER the spare off the rear door)
   wheelSpawn?: number[];
   partsOff?: number;     // a bit per part gone (until a repair): PART_BIT
@@ -456,7 +458,8 @@ export function wheelBits(car: Pick<DebrisCar, 'spec' | 'partSpawn' | 'suspOff' 
   corner: number,
   size = 0.5): void {
   const open = car.spec?.kind === 'track';
-  const spawn = (kind: string) => (car.partSpawn || (car.partSpawn = [])).push({ corner, kind });
+  const spawn = (kind: string) => (car.partSpawn || (car.partSpawn = [])).push(FIX.bentarms
+    ? { corner, kind, tear: size } : { corner, kind });
   // (a towed body: no wheels at its nose, and its axles neither driven nor steered - a torn wheel
   // takes its trailing arm and its shock absorber, the wishbone's and strut's pictures)
   const towed = !!bitsOf(car.spec?.id || '').towed;
@@ -689,7 +692,7 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
   }
   for (const car of cars) {
     while (car.partSpawn && car.partSpawn.length) {
-      const { corner, kind, extra } = car.partSpawn.shift()!;
+      const { corner, kind, extra, tear } = car.partSpawn.shift()!;
       if (isMissingPart(car, kind)) continue;
       // (an extra piece goes its own way: the Math.random draw only for those)
       const jitter = extra ? 0.4 + Math.random() * 1.6 : 1;
@@ -701,7 +704,7 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
         vx: car.vx * KEEP_SPEED + outX * jitter, vy: car.vy * KEEP_SPEED + outY * jitter,
         ang: car.heading, spin: (Math.random() - 0.5) * 8, col: car.spec?.paint,
         trim: car.spec?.trim, fade: 1,
-        ...partLook(car, corner, kind) });
+        ...partLook(car, corner, kind), ...(tear === undefined ? {} : { tear }) });
       parts.push(loose.list[loose.list.length - 1]);
       noteThrown(loose);
     }

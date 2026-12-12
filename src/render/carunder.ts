@@ -4,7 +4,7 @@
 // carcorners.ts draws the upright car's), and what was thrown is not drawn.
 import { SPRITE_PPM } from "./shared.ts";
 import { ARM_PULL_SHARE, ARM_SWEEP_PX, ROD_STUB_SHARE, SUBFRAME, SUBFRAME_HALF_M, SUBFRAME_PX,
-  armBendShare, railBendRad } from "./carcorners.ts";
+  armBendShare, armKinkPx, railBendRad } from "./carcorners.ts";
 import type { RenderCarSpec } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_SHAFT, SUSP_STRUT,
   SUSP_WISHBONE } from "../world/debris.ts";
@@ -14,7 +14,8 @@ import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_SHAFT, S
 const UNDER_ARM = '#8a8f98', STRUT_HOLE = '#0e0f12';
 
 /** A car's corners as the underside reads them: its wheels gone, what each took (SUSP_* bits). */
-export interface UnderState { wheelOff?: boolean[]; suspOff?: number[]; tearSize?: number[] }
+export interface UnderState { wheelOff?: boolean[]; suspOff?: number[]; tearSize?: number[];
+  dmg?: number[] }
 /** Where the underside's corners sit, px: the axles along, the middle, the track, the width. */
 export interface UnderPlace { frontAxle: number; rearAxle: number; mid: number; track: number;
   widthPx: number }
@@ -57,7 +58,28 @@ function underRail(rect: (x: number, y: number, w: number, h: number, col: strin
 /** Where one corner's parts meet, px: the axle along, the rail's inner y, the hub's y. */
 interface UnderGeo { axle: number; innerY: number; hubY: number; mid: number; side: number }
 /** What a corner lost: its wheel, the SUSP_* bits thrown with it, the thrown ones not drawn. */
-interface UnderLoss { gone: boolean; off: number; thrown: number; bent: number }
+interface UnderLoss { gone: boolean; off: number; thrown: number; bent: number; kinkPx: number }
+
+/**
+ * A line of 1 px squares from the chassis to the hub, its middle pushed back toward the rear and
+ * in toward the body by kink px (a bent arm; 0 straight).
+ * @param rect the picture's block painter
+ * @param ends [x, y] px of the chassis end and of the hub end
+ * @param look its colour and width
+ * @param kink px the middle is pushed, and the wheel's side (-1 / 1: in is toward the middle row)
+ */
+function underKinked(rect: (x: number, y: number, w: number, h: number, col: string) => void,
+  ends: number[][], look: { col: string; sizePx?: number },
+  kink: { px: number; side: number }): void {
+  const [from, dest] = ends;
+  if (!kink.px) {
+    underLine(rect, from, dest, look.col, look.sizePx);
+    return;
+  }
+  const middle = [(from[0] + dest[0]) / 2 - kink.px, (from[1] + dest[1]) / 2 - kink.side * kink.px];
+  underLine(rect, from, middle, look.col, look.sizePx);
+  underLine(rect, middle, dest, look.col, look.sizePx);
+}
 
 /**
  * The arms, drive shaft and track rod of one corner from below.
@@ -68,7 +90,8 @@ interface UnderLoss { gone: boolean; off: number; thrown: number; bent: number }
  */
 function underArms(rect: (x: number, y: number, w: number, h: number, col: string) => void,
   geo: UnderGeo, loss: UnderLoss, kind: { driven: boolean; front: boolean }): void {
-  const { axle, innerY, hubY, mid, side } = geo, { gone, off, thrown, bent } = loss;
+  const { axle, innerY, hubY, mid, side } = geo, { gone, off, thrown, bent, kinkPx } = loss;
+  const kink = { px: kinkPx, side };
   const spread = 0.2 * SPRITE_PPM;
   const out = (share: number) => innerY + (hubY - innerY) * share;
   // (a bent arm: its end pulled in and swept back - render/carcorners.ts ARM_SWEEP_PX)
@@ -77,12 +100,13 @@ function underArms(rect: (x: number, y: number, w: number, h: number, col: strin
       * (1 - ARM_PULL_SHARE * bent));
   const sweep = ARM_SWEEP_PX * bent;
   if (!(thrown & SUSP_WISHBONE)) {
-    underLine(rect, [axle - spread, innerY], [axle - sweep, armEnd], UNDER_ARM);
-    underLine(rect, [axle + spread, innerY], [axle - sweep, armEnd], UNDER_ARM);
+    underKinked(rect, [[axle - spread, innerY], [axle - sweep, armEnd]], { col: UNDER_ARM }, kink);
+    underKinked(rect, [[axle + spread, innerY], [axle - sweep, armEnd]], { col: UNDER_ARM }, kink);
   }
   const shaftEnd = !gone ? hubY : off & SUSP_SHAFT ? out(SNAP_SHARE_NO_WISHBONE) : armEnd;
   if (kind.driven && !(thrown & SUSP_SHAFT)) {
-    underLine(rect, [axle - 1, mid], [axle - 1 - sweep, shaftEnd], '#5a5d66', 2);
+    underKinked(rect, [[axle - 1, mid], [axle - 1 - sweep, shaftEnd]],
+      { col: '#5a5d66', sizePx: 2 }, kink);
   }
   const rodX = axle - spread * 0.7, rodEnd = off & SUSP_ROD ? out(ROD_STUB_SHARE) : hubY - side;
   if (kind.front && !(thrown & SUSP_ROD)) {
@@ -101,12 +125,13 @@ function underArms(rect: (x: number, y: number, w: number, h: number, col: strin
  * @param spec the car as drawn (its drive)
  * @param place where the corners sit
  * @param corner the damage corner (0, 1 front; odd +y)
- * @param snap its wheel torn off, what it took (SUSP_* bits), the tearing hit's size
+ * @param snap its wheel torn off, what it took (SUSP_* bits), the tearing hit's size, the
+ *   corner's impact damage (0..1: a wheel still on kinks its arms by it)
  */
 export function underCorner(
   rect: (x: number, y: number, w: number, h: number, col: string) => void,
   spec: RenderCarSpec, place: UnderPlace, corner: number,
-  snap: { gone: boolean; off: number; tear: number }): void {
+  snap: { gone: boolean; off: number; tear: number; damage: number }): void {
   const { mid, track, widthPx } = place, front = corner < 2, side = corner % 2 ? 1 : -1;
   const axle = front ? place.frontAxle : place.rearAxle;
   const { gone, off } = snap, thrown = gone ? off : 0;
@@ -115,7 +140,8 @@ export function underCorner(
   underRail(rect, { axle, innerY, half, side }, thrown ? railBendRad(snap.tear) : 0);
   const drive = spec.drive ?? 0;
   const bent = gone && !(off & SUSP_WISHBONE) ? armBendShare(snap.tear) : 0;
-  underArms(rect, { axle, innerY, hubY, mid, side }, { gone, off, thrown, bent },
+  const kinkPx = gone ? 0 : armKinkPx(snap.damage);
+  underArms(rect, { axle, innerY, hubY, mid, side }, { gone, off, thrown, bent, kinkPx },
     { driven: front ? drive > 0 : drive < 1, front });
   if (gone && off & SUSP_STRUT) rect(axle - 1.5, hubY - side * 2 - 1.5, 3, 3, STRUT_HOLE);
 }

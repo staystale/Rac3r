@@ -251,6 +251,24 @@ export function armBendShare(size: number): number {
   return ARM_MIN_SHARE + (1 - ARM_MIN_SHARE) * Math.max(0, Math.min(1, size / WISHBONE_FROM));
 }
 
+// ?bentarms on a wheel still ON: its arms and shaft are kinked by the corner's impact damage
+// (car.dmg[corner], 0..1: the number that also pulls the steering, damage.ts toe). Under
+// ARM_KINK_FROM_DMG (damage, 0..1: a light knock) they stay straight; from there the kink grows
+// linearly to ARM_KINK_PX (sprite px: how far the middle of each arm is pushed back and in toward
+// the body at damage 1) - the hub end stays at the hub.
+export const ARM_KINK_FROM_DMG = 0.1, ARM_KINK_PX = 5;
+
+/**
+ * How far the middle of an attached wheel's arms is kinked by its corner's damage.
+ * @param damage the corner's damage, 0..1 (car.dmg[corner])
+ * @returns whole sprite px, 0 (the switch off, or under ARM_KINK_FROM_DMG) .. ARM_KINK_PX
+ */
+export function armKinkPx(damage: number): number {
+  if (!FIX.bentarms || damage <= ARM_KINK_FROM_DMG) return 0;
+  return Math.round(ARM_KINK_PX * Math.min(1, (damage - ARM_KINK_FROM_DMG)
+    / (1 - ARM_KINK_FROM_DMG)));
+}
+
 /**
  * a closed car's SUBFRAME rail at one corner, where its arms bolt on (drawn before the
  * arms and the body: it shows only through the corner's opening).
