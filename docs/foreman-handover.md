@@ -62,6 +62,11 @@ bigfut fent942 mf8s nova500 renolt4 citarro; checks + worldhash/simhash SAME off
 the four prototypes share ONE planform (colour only) - asked the owner. MERGED bda0e576 (verify OK,
 classcheck OK), round300 pushed (one CI run) and SERVED on the owner's link (clone at bda0e576).
 K (new, Sonnet) on the KEI THREE CULL: worker/k-keicull, keicull worktree from bda0e576.
+DONE 12-12: KEI THREE CULLED (k-keicull 3695fd91, removal only, reviewed) merged fb0825a6 [sim]:
+highway-traffic simhash differs because the three were in BATCH5_TRAFFIC (licensed 122/187/965);
+worldhash SAME; profiles owning them fall back to hatch-rwd. Pushed (bda0e576 run cancelled, one
+run) and SERVED. No worker running. Waiting on the owner: batch 12 names, prototype shapes,
+transporter roll-off A/B/C, audio-throw stack logging, the cargo test link.
 
 ## Where we are (12-09 evening, after the reboot)
 
