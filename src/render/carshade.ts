@@ -124,7 +124,6 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   // CAR BATCH 5: the painters shade their own bodies
   'citrone-2cv': null, 'fyat-126': null, 'trabunt-601': null, 'fjord-kar': null,
   'honder-jass': null, 'darcia-sandyro': null, 'kiya-seed': null, 'madza-free': null,
-  'suzooki-capuchino': null, 'honder-beet': null, 'dyehatsu-copenn': null,
   'suzooki-jimminy': null,
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': null,

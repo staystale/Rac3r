@@ -1,6 +1,6 @@
 // render/beginnerlooks.ts - CAR BATCH 5 (BEGINNERS)'s bodies from above (newcars6.ts), each its
 // own painter, shaded the TS010's way (the planBody plan) as render/rxcarlooks.ts: the city cars'
-// rounded little bodies, the everyday hatches, the kei roadsters and the Jimny's box.
+// rounded little bodies, the everyday hatches and the Jimny's box.
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { GLASS_HI, INK, MESH, inside, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
@@ -221,53 +221,6 @@ export function keiCockpit(spr: SpriteCtx, from: number, until: number, topCol: 
 }
 
 /**
- * SUZOOKI CAPUCHINO (Suzuki Cappuccino): the long-bonnet front-engined kei roadster, its
- * three-piece hard top on (the second colour, the T-bar between the roof panels), the short
- * tail, the slim lamps.
- * @param spr the painting context
- */
-function paintCapuchino(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
-  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.06, 0.08, 0.14));
-  keiCockpit(spr, 0.2, 0.5, trim);
-  block(along(0.2), mid, along(0.27), 1, SHADE_SOFT);
-  // the long bonnet's vent, the lamps
-  block(along(0.7), mid - 3, along(0.08), 7, INK);
-  for (const y of [2, wid - 5]) block(len - 3, y, 3, 3, HEAD);
-  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
-}
-
-/**
- * HONDER BEET (Honda Beat): the mid-engined kei roadster - the cockpit well forward, its soft top
- * down, the engine deck behind the seats with its louvres, the short nose with the round lamps.
- * @param spr the painting context
- */
-function paintBeet(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
-  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.08, 0.14));
-  keiCockpit(spr, 0.38, 0.68, '');
-  for (let x = along(0.12); x < along(0.32); x += 2) block(x, mid - 5, 1, 11, INK);
-  roundLamps(spr, 2, 3);
-  block(len - 1, mid - 3, 1, 7, MESH);
-  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
-}
-
-/**
- * DYEHATSU COPENN (Daihatsu Copen, the first): the round little roadster, its folding hard top
- * closed in the body's colour, the short round tail, the big round lamps and the oval mouth.
- * @param spr the painting context
- */
-function paintCopenn(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
-  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.16, 0.16));
-  keiCockpit(spr, 0.25, 0.6, spr.roofShade);
-  block(along(0.2), mid - 4, 2, 9, GLASS);
-  roundLamps(spr, 2, 4);
-  block(len - 2, mid - 3, 1, 7, MESH);
-  for (const y of [2, wid - 5]) block(1, y, 2, 3, TAIL);
-}
-
-/**
  * SUZOOKI JIMMINY (Suzuki Jimny JB43): the upright three-door box on its black arch flares (the
  * second colour), the spare wheel on the side-hinged tailgate, the clamshell bonnet, the
  * five-slot grille between the round lamps.
@@ -301,8 +254,5 @@ export const BEGINNER_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: 
   ['darcia-sandyro', { paint: paintSandyro, bare: true }],
   ['kiya-seed', { paint: paintSeed, bare: true }],
   ['madza-free', { paint: paintMadzaFree, bare: true }],
-  ['suzooki-capuchino', { paint: paintCapuchino, bare: true }],
-  ['honder-beet', { paint: paintBeet, bare: true }],
-  ['dyehatsu-copenn', { paint: paintCopenn, bare: true }],
   ['suzooki-jimminy', { paint: paintJimminy, bare: true }],
 ];

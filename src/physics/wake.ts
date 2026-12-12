@@ -73,7 +73,7 @@ const SIDE_AIR: Record<string, number> = {
   // CAR BATCH 5
   'citrone-2cv': 0.5, 'fyat-126': 0.45, 'trabunt-601': 0.5, 'fjord-kar': 0.5,
   'honder-jass': 0.55, 'darcia-sandyro': 0.55, 'kiya-seed': 0.55, 'madza-free': 0.55,
-  'suzooki-capuchino': 0.4, 'honder-beet': 0.4, 'dyehatsu-copenn': 0.4, 'suzooki-jimminy': 0.6,
+  'suzooki-jimminy': 0.6,
   // CAR BATCH 6 (newcars7.ts)
   'vaxhaul-cavaleer': 0.6,
   'fjord-mondayo': 0.6,

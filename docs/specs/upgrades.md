@@ -351,9 +351,6 @@ TARGET row is the level its road car reaches that build at.
 | Darcia Sandyro | road | 56 | 3 | 4 | 3 | 3 | 8 |
 | Kiya Seed | road | 71 | 4 | 3 | 3 | 3 | 8 |
 | Madza Free | road | 65 | 3 | 3 | 3 | 3 | 8 |
-| Suzooki Capuchino | road | 65 | 3 | 3 | 4 | 4 | 7 |
-| Honder Beet | road | 61 | 3 | 3 | 4 | 4 | 7 |
-| Dyehatsu Copenn | road | 61 | 3 | 3 | 4 | 4 | 8 |
 | Suzooki Jimminy | road | 59 | 3 | 3 | 3 | 3 | 8 |
 | Fiat Seicento Sporting 1.1 (TO BUILD) | road twin of Fyat Sixcento Kit | 50 | 3 | 3 | 3 | 3 | 7 |
 | Daihatsu Charade GTti (TO BUILD) | road twin of Dyehatsu Sharade GTti | 87 | 4 | 4 | 4 | 4 | 7 |

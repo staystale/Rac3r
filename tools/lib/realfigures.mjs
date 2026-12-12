@@ -213,12 +213,6 @@ export const REAL_FIGURES = {
     zeroTo100: 10.8, note: 'auto-data' },
   'madza-free': { real: 'Mazda3 BK 1.6 105 PS hatch (2003-06, 5MT, FWD)', topKph: 182,
     zeroTo100: 11.0, note: 'auto-data' },
-  'suzooki-capuchino': { real: 'Suzuki Cappuccino EA11R 657 cc turbo 64 PS (UK, 5MT, RWD)',
-    topKph: 137, zeroTo100: 12.0, note: 'governed 85 mph; 0-100 derived from Autocar 0-60 11.3 s' },
-  'honder-beet': { real: 'Honda Beat PP1 656 cc 64 PS (1991-96, 5MT, mid RWD)', topKph: 135,
-    zeroTo100: 13.3, note: 'en.wikipedia (limited top), encycarpedia (0-100, weak)' },
-  'dyehatsu-copenn': { real: 'Daihatsu Copen L880K 659 cc turbo 68 PS (UK 2003-07, 5MT, FWD)',
-    topKph: 170, zeroTo100: 12.3, note: 'en.wikipedia (top); 0-100 derived from 0-60 11.7 s' },
   'suzooki-jimminy': { real: 'Suzuki Jimny JB43 1.3 VVT 85 PS (2005-18, 5MT, part-time 4WD)',
     topKph: 140, zeroTo100: 14.1, note: 'auto-data' },
   // CAR BATCH 6 (newcars7.ts)
