@@ -14,6 +14,7 @@
 import { classOf, type RosterRow } from './cars.ts';
 import { rallyLevels, stockLevels, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
+import { FIX } from './core/fixes.ts';
 
 /** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars; with
  * its BUILDS too - the road versions that join it at their rally levels. */
@@ -26,6 +27,14 @@ const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_
   // the city tier: the old minimal cars (2CV, 126, Trabant) far slower than the modern 1.0-1.2s
   CITY = ' City';
 
+/**
+ * A car in its class only while its switch is on (car batch 12: newcars17.ts).
+ * @param isOn the car's switch
+ * @param carId the car
+ * @returns the car in a list, or none
+ */
+const whileOn = (isOn: boolean, carId: string): string[] => (isOn ? [carId] : []);
+
 /** Every class, in the order the garage lists them; each roster car in exactly one (a class with
  * no car - all moved out as road versions - left out). */
 const ALL_CLASSES: CarClass[] = [
@@ -36,7 +45,8 @@ const ALL_CLASSES: CarClass[] = [
   // car batch 5's (newcars6.ts)
   { family: 'road', type: 'Hatch', band: UP_TO_12 + CITY,
     cars: ['citrone-2cv', 'fyat-126',
-      'trabunt-601'] },
+      'trabunt-601', ...whileOn(FIX.nova500, 'fyat-500f'),
+      ...whileOn(FIX.renolt4, 'renolt-four')] },
   { family: 'road', type: 'Hatch', band: B13_14,
     cars: ['seat-ibiza', 'fjord-kar', 'honder-jass',
       'darcia-sandyro', 'nissun-mikra13',
@@ -104,7 +114,8 @@ const ALL_CLASSES: CarClass[] = [
       'citrone-berlingoh', 'vaxhaul-vivarro',
       'fjord-connectt'] },
   { family: 'road', type: 'Bus', band: '',
-    cars: ['routemonster', 'skool-bus', 'adl-enviro400'] },
+    cars: ['routemonster', 'skool-bus', 'adl-enviro400',
+      ...whileOn(FIX.citarro, 'mershady-citarro')] },
   { family: 'road', type: 'Truck', band: '',
     cars: ['scanyah-r450', 'volvoh-fh460', 'kamass-4326',
       'mershady-unimug'] },
@@ -153,10 +164,13 @@ const ALL_CLASSES: CarClass[] = [
       'f1t-indya'] },
   { family: 'single', type: 'F2', band: '', cars: ['f2-rwd'] },
   { family: 'drift', type: 'Pro', band: '', cars: ['drift-s13'] },
-  { family: 'offroad', type: 'Tractor', band: '', cars: ['tractor'] },
-  { family: 'offroad', type: 'Trophy truck', band: '', cars: ['effing-tt'] },
+  { family: 'offroad', type: 'Tractor', band: '', 
+    cars: ['tractor', ...whileOn(FIX.fent942, 'fent-942'),
+      ...whileOn(FIX.mf8s, 'massie-8s265')] },
+  { family: 'offroad', type: 'Trophy truck', band: '',
+    cars: ['effing-tt', ...whileOn(FIX.silverardo, 'chevvy-silverardo')] },
   { family: 'offroad', type: 'Monster truck', band: '',
-    cars: ['gravedigga-monsta'] },
+    cars: ['gravedigga-monsta', ...whileOn(FIX.bigfut, 'bigfut-monsta')] },
   { family: 'offroad', type: 'Super truck', band: '',
     cars: ['stadyum-sst1', 'stadyum-sst2'] },
   { family: 'offroad', type: '4x4', band: '',
@@ -165,8 +179,11 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'gt', type: 'GT3', band: '', cars: ['porch-gt3r', 'bmv-m4gt3'] },
   { family: 'touring', type: 'BTCC', band: '', cars: ['civvic-btcc', 'toyoter-corolla'] },
   { family: 'touring', type: 'One-make', band: '', cars: ['cleo-cup'] },
-  { family: 'proto', type: 'Group C', band: '', cars: ['ts010'] },
-  { family: 'proto', type: 'LMP1', band: '', cars: ['rebelion-r13'] },
+  { family: 'proto', type: 'Group C', band: '', cars: ['ts010', ...whileOn(FIX.xjr9, 'jagwar-xjr9'),
+      ...whileOn(FIX.c9, 'sowber-c9')] },
+  { family: 'proto', type: 'LMP1', band: '',
+    cars: ['rebelion-r13', ...whileOn(FIX.r18tdi, 'ordi-r18'),
+      ...whileOn(FIX.p908, 'pugoat-908')] },
   { family: 'hillclimb', type: 'Unlimited', band: '', cars: ['bmv-e36peak'] },
 ];
 

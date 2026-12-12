@@ -177,6 +177,17 @@ const SHAPES: Record<string, RollShape> = {
   'f1t-willums': { round: 0.1, side: 0.03 },
   'f1t-honder': { round: 0.1, side: 0.03 },
   'f1t-indya': { round: 0.1, side: 0.03 },
+  'jagwar-xjr9': { round: 0.5, side: 0.15 },
+  'sowber-c9': { round: 0.5, side: 0.15 },
+  'ordi-r18': { round: 0.5, side: 0.15 },
+  'pugoat-908': { round: 0.5, side: 0.15 },
+  'chevvy-silverardo': { round: 0.25, side: 0.5 },
+  'bigfut-monsta': { round: 0.3, side: 0.6 },
+  'fent-942': { round: 0.1, side: 0.95 },
+  'massie-8s265': { round: 0.1, side: 0.95 },
+  'fyat-500f': { round: 0.6, side: 0.8 },
+  'renolt-four': { round: 0.55, side: 0.6 },
+  'mershady-citarro': { round: 0.2, side: 0.95 },
   'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
 };
 

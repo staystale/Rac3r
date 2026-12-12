@@ -155,6 +155,12 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   (RA-08), Force India = Force Indya (VJM-08).
   THE NEXT GEN CUP CARS (12-08, owner-approved 12-08 "we can pass them"): NASCAR = Naffcar (the Naffcar Chevvy Camarro ZL1,
   the Naffcar Fjord Mustung Dark Hoarse, the Naffcar Toyoter Camree XSE).
+  BATCH 12 (12-09, PROPOSED, owner to approve): Jaguar XJR-9 = Jagwar XJR-9, Sauber-Mercedes C9 =
+  Sowber-Mershady C9, Audi R18 TDI = Ordi R18 TDI, Peugeot 908 HDi FAP = Pugoat 908 HDi FAP, Chevrolet
+  Silverado = Chevvy Silverardo (the Silverardo Trophy Truck), Bigfoot = Bigfut (the Bigfut Monsta
+  Truck), Fendt 942 Vario = Fent 942 Varrio, Massey Ferguson = Massie Fergusson (the 8S.265),
+  Fiat Nuova 500 F = Fyat Nova 500 F, Renault 4 GTL = Renolt Four GTL, Mercedes Citaro = Mershady
+  Citarro.
   BATCH 11 (12-08, owner-approved 12-07 "pass it for now"): Peugeot 306 Break = Pugoat 306 Break, VW Passat =
   Folksvagon Passatt (the Passatt Variant), Ford Mondeo = Mondayo (the Mondayo Estate), Audi RS4 =
   Ordi Arr-Ess4 (the Arr-Ess4 Avant), Lotus 2-Eleven = Lotuss Too-Eleven, BAC Mono = Bak Monno,
