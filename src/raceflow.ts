@@ -1,4 +1,5 @@
 import type { JokerRule } from './world/types.ts';
+import { FIX } from './core/fixes.ts';
 // raceflow.ts — AI STAGE 4: HOW A RACE ENDS. Pure bookkeeping on the sim step; main.ts
 // feeds it, hud.ts draws the flag, menu.ts shows the podium + results.
 //
@@ -257,6 +258,12 @@ function endRace(state: FlowState) {
     || (rowA.dnf ? rowB.laps - rowA.laps : rowA.total - rowB.total));
   rows.forEach((row, i) => { row.pos = i + 1; row.gap = row.total - rows[0].total; });
   flow.results = rows;
+  // the player's place on the results table (penalties in, stages too): the finish jingle's place
+  // (game/menuflow.ts stepResults); a stage never set it, a lapped race set the crossing order
+  if (FIX.finishplace) {
+    const mine = rows.find((row) => row.player);
+    if (mine) flow.myPlace = mine.pos;
+  }
 }
 
 /**

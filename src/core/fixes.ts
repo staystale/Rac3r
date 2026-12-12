@@ -156,4 +156,7 @@ export const FIX = {
   longcam: atLoad('longcam'),
   cargoroll: atLoad('cargoroll'),
   truckdebris: atLoad('truckdebris'),
+  // ?finishplace (owner 12-12: the finish jingle after a stage): the player's place from the
+  // results table (raceflow.ts endRace), stages and penalties included
+  finishplace: atLoad('finishplace'),
 };

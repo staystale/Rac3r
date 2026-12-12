@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'finishplace',
+    added: '2026-12-12',
+    name: 'The finish jingle plays for your place after a stage too',
+    where: 'Add ?finishplace=1; a rally stage (e.g. Sardinia) and a circuit race to the results',
+    try: 'Finish a stage and a lapped race at different places: the results screen plays your '
+      + 'jingle once - 1st, 2nd, 3rd, 4th to 10th, 11th and below, last - matching the place on '
+      + 'the table (time penalties included).',
+    wrong: 'No jingle after a stage, a jingle for a different place than the table shows, a '
+      + 'jingle playing twice or for another car.',
+  },
+  {
     id: 'hwlorries',
     added: '2026-12-08',
     name: 'Highway traffic: articulated lorries with real trailers',
