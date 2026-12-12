@@ -108,6 +108,8 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'maclaren-720s': { used: 150000, parts: 'dear' },
   'mershady-190e': { used: 120000, parts: 'dear' },
   'renolt-cinqt2': { used: 90000, parts: 'dear' },
+  'hiyundai-i20n': { used: 180000 },
+  'citrone-see3': { used: 170000 },
   'honder-ess2000': { used: 15000 }, 'smurt-roadstar': { used: 4000 },
   'mxfiver-na': { used: 5000, parts: 'cheap' },
   'saxo-vtr': { used: 3000, parts: 'cheap' },
@@ -217,4 +219,6 @@ export const ROAD_VALUES: Record<string, CarValue> = {
   'volvoh-240folk': { used: 3500, parts: 'cheap' },
   'sarb-900folk': { used: 4000 },
   'volvoh-740folk': { used: 2500, parts: 'cheap' },
+  'hiyundai-i20n': { used: 20000 },
+  'citrone-see3': { used: 8000 },
 };

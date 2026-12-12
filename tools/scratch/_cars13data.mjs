@@ -208,7 +208,7 @@ export const CARS = [
       len: 4.04, wid: 1.82, track: 1.6,
       curve: 'idle: 1500, low: 0.55, nm: 420, nmFrom: 3500, nmTo: 4750,\n    kw: 216, kwAt: 5000, redline: 7000',
       colours: ['#f0f0ea', '#1b3f9a', '#2a2f38', '#f0f0ea'], third: '#c8102e', cyl: 4,
-      realNote: 'ultimatecarpage.com spec 8068', topKph: 200 },
+      realNote: 'ultimatecarpage.com spec 8068', topKph: 200, used: '{ used: 180000 }' },
     comment: `// Hyundai i20 N (BC3, 2021-, six-speed manual, FWD; auto-data.net i20 III N 1.6 T-GDi 204hp,
 // carexpert.com.au, carsales.com.au): the 1,598 cc turbo four across the nose, 150 kW (204 PS) at
 // 5,500-6,000 (5,750 taken) and 275 Nm at 1,750-4,500; 1,213 kg (1,190-1,220 across the sources);
@@ -246,7 +246,7 @@ export const CARS = [
       len: 3.996, wid: 1.82, track: 1.618,
       curve: 'idle: 1500, low: 0.55, nm: 420, nmFrom: 3500, nmTo: 4750,\n    kw: 210, kwAt: 5000, redline: 7000',
       colours: ['#f0f0ea', '#c8102e', '#2a2f38', '#f0f0ea'], third: '#16181d',
-      realNote: 'Wikipedia Citroen C3 Rally2; stellantis press', topKph: 200 },
+      realNote: 'Wikipedia Citroen C3 Rally2; stellantis press', topKph: 200, used: '{ used: 170000 }' },
     comment: `// Citroen C3 III 1.2 PureTech 110 (2016-, six-speed manual, FWD; auto-data.net C3 III phase I
 // 2016 1.2 PureTech 110hp): the 1,199 cc turbo three across the nose, 110 PS = 81 kW at 5,500 and
 // 205 Nm at 1,750 (the band's top end not given); 1,085-1,090 kg (1,088 taken); 3,996 x 1,749 x

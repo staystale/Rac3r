@@ -20,7 +20,7 @@ interface CabinPlan {
  * @param spr the painting context
  * @param plan where it sits
  */
-function rallyCabin(spr: SpriteCtx, plan: CabinPlan): void {
+export function rallyCabin(spr: SpriteCtx, plan: CabinPlan): void {
   const { mid, roof2, paint, block, along } = spr;
   const rearFrom = along(plan.rear), roofFrom = along(plan.roof), roofTo = along(plan.roofEnd),
     screenTo = along(plan.screen), cabinHalf = Math.round(mid * plan.half);
@@ -48,7 +48,7 @@ function rallyCabin(spr: SpriteCtx, plan: CabinPlan): void {
  * The mud flaps behind each wheel (a rally car's), black at the body's edges.
  * @param spr the painting context
  */
-function mudFlaps(spr: SpriteCtx): void {
+export function mudFlaps(spr: SpriteCtx): void {
   if (!showsRacePart(spr.spec, ',flaps,')) return;
   const { lengthPx: len, widthPx: wid, block } = spr;
   const rearX = Math.round(len / 2 - spr.spec.lr * SPRITE_PPM) - 4;
@@ -67,7 +67,7 @@ function mudFlaps(spr: SpriteCtx): void {
  * @param depth the blade's depth, px
  * @param col its colour
  */
-function rearWing(spr: SpriteCtx, x: number, depth: number, col: string): void {
+export function rearWing(spr: SpriteCtx, x: number, depth: number, col: string): void {
   // (a road version's by its BODY level - a small one with the lip, a big one 8)
   if (!showsRacePart(spr.spec, depth >= 3 ? ',wing,' : ',lip,')) return;
   const { widthPx: wid, block } = spr;
@@ -85,7 +85,7 @@ function rearWing(spr: SpriteCtx, x: number, depth: number, col: string): void {
  * @param inset px in from the edge
  * @param col its colour
  */
-function flankStripes(spr: SpriteCtx, from: number, until: number, inset: number,
+export function flankStripes(spr: SpriteCtx, from: number, until: number, inset: number,
   col: string): void {
   // (a rally livery's: a road version has none)
   if (isRoadVersion(spr.spec.id)) return;

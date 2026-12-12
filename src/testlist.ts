@@ -13,6 +13,34 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'i20n',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Hiyundai i20 N and its Hiyundai i20 N Rally2 build',
+    where: 'Test link + &i20n=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class; upgrade it to its rally spec in the '
+      + 'garage and race the 4WD turbo class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll; at the rally levels its '
+      + 'body, box and four-wheel drive.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars, the rally build not entering '
+      + 'the 4WD turbo class.',
+  },
+  {
+    id: 'see3',
+    added: '2026-12-12',
+    name: 'Car batch 13: the Citrone See3 1.2 and its Citrone See3 Rally2 build',
+    where: 'Test link + &see3=1: pick it in the garage '
+      + '(see its class in the garage); a race in its class; upgrade it to its rally spec in the '
+      + 'garage and race the 4WD turbo class',
+    try: 'Look at it in the garage and in a race (top view); drive it; its size, weight, power '
+      + 'and sound against the real car; a crash for its parts; a roll; at the rally levels its '
+      + 'body, box and four-wheel drive.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part that is '
+      + 'missing or wrong in a crash, a wrong size beside other cars, the rally build not entering '
+      + 'the 4WD turbo class.',
+  },
+  {
     id: 'leeon',
     added: '2026-12-12',
     name: 'Car batch 13: the Seat Leeon 2.0 TSI',

@@ -103,6 +103,8 @@ export const TURBO: Record<string, TurboSpec> = {
   'aston-vantage': { spoolS: 0.35, naShare: 0.6 },
   'maclaren-720s': { spoolS: 0.3, naShare: 0.6 },
   'renolt-cinqt2': { spoolS: 0.7, naShare: 0.45 },
+  'hiyundai-i20n': { spoolS: 0.4, naShare: 0.55, antiLag: true },
+  'citrone-see3': { spoolS: 0.4, naShare: 0.55, antiLag: true },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 

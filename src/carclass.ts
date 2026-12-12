@@ -133,7 +133,8 @@ const ALL_CLASSES: CarClass[] = [
       'coupay-kit'] },
   // the four-wheel-drive turbos (R5 / Rally2, Group A) race within ~10 % of each other
   { family: 'rally', type: '4WD turbo', band: '',
-    cars: ['flabia-r5', 'delta-integrale'] },
+    cars: ['flabia-r5', 'delta-integrale', ...whileOn(FIX.i20n, 'hiyundai-i20n'),
+      ...whileOn(FIX.see3, 'citrone-see3')] },
   { family: 'rally', type: 'Group B', band: '',
     cars: ['rally-4x4', 'lunchia-037'] },
   { family: 'rx', type: 'Supercar', band: '',
@@ -200,6 +201,7 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'citrone-ds3rx': ['Hatch', OVER_20], 'volvoh-c30rx': ['Hatch', OVER_20],
   'coupay-kit': ['Sports', B20], 'lunchia-037': ['Sports', B20],
   'volvoh-240folk': ['Saloon', OVER_20], 'volvoh-740folk': ['Saloon', OVER_20],
+  'hiyundai-i20n': ['Hatch', B20], 'citrone-see3': ['Hatch', UP_TO_12],
 };
 
 /**
@@ -293,6 +295,7 @@ const SPEC_TAG: Record<string, string> = {
   'citrone-ds3rx': 'RX', 'volvoh-c30rx': 'RX', 'citrone-c2s16': 'S1600',
   'larder-kalina': 'S1600', 'fyat-puntos16': 'S1600', 'volvoh-240folk': 'FOLKRACE',
   'sarb-900folk': 'FOLKRACE', 'volvoh-740folk': 'FOLKRACE',
+  'hiyundai-i20n': 'RALLY2', 'citrone-see3': 'RALLY2',
 };
 
 /**

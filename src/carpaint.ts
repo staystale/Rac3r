@@ -181,6 +181,8 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'maclaren-720s': { third: '#16181d' },
   'mershady-190e': { third: '#16181d' },
   'renolt-cinqt2': { third: '#c8102e' },
+  'hiyundai-i20n': { third: '#c8102e' },
+  'citrone-see3': { third: '#16181d' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -398,5 +400,7 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'maclaren-720s': { wF: 0.245, wR: 0.305, dia: 0.657, rim: 0.483 },   // 245 35 19 (rear wider)
   'mershady-190e': { wF: 0.245, wR: 0.245, dia: 0.6278, rim: 0.432 },   // 245 40 17
   'renolt-cinqt2': { wF: 0.195, wR: 0.225, dia: 0.545, rim: 0.33 },   // 195 55 13 (rear wider)
+  'hiyundai-i20n': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
+  'citrone-see3': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
 };

@@ -194,6 +194,8 @@ const SHAPES: Record<string, RollShape> = {
   'maclaren-720s': { round: 0.6, side: 0.4 },
   'mershady-190e': { round: 0.5, side: 0.5 },
   'renolt-cinqt2': { round: 0.5, side: 0.55 },
+  'hiyundai-i20n': { round: 0.5, side: 0.65 },
+  'citrone-see3': { round: 0.5, side: 0.65 },
   'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
 };
 

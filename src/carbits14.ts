@@ -10,6 +10,8 @@ const PAINT = { at: 0.62, col: 'paint' } as const;
 
 /** The doors and mirrors of batch 13's cars. */
 export const BATCH13_DOORS: Record<string, CarDoors> = {
+  'hiyundai-i20n': { doors: FOUR, mirrors: PAINT },
+  'citrone-see3': { doors: FOUR, mirrors: PAINT },
   'seat-leeon': { doors: FOUR, mirrors: PAINT },
   'hiyundai-i30n': { doors: FOUR, mirrors: PAINT },
   'mershady-amggt': { doors: TWO, mirrors: PAINT },
@@ -25,6 +27,10 @@ const FRONT = { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engin
 
 /** The crash parts of batch 13's cars. */
 export const BATCH13_BITS: Record<string, CarBits> = {
+  'hiyundai-i20n': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
+  'citrone-see3': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',
+    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },
   'seat-leeon': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'hiyundai-i30n': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'mershady-amggt': { pipes: 2, pipesAt: 'centre', front: 'bonnet', rear: 'boot', engine: 'front',
@@ -37,3 +43,7 @@ export const BATCH13_BITS: Record<string, CarBits> = {
   'renolt-cinqt2': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'mid',
     cyl: 4, layout: 'inline', mount: 'long', radiator: 'sides' },
 };
+
+// the pairs' bolt-on arches and wings (the Flabia's): their race parts come off in a crash
+export const BATCH13_BOLTED: string[] = [
+  'hiyundai-i20n', 'citrone-see3'];

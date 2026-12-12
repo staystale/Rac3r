@@ -28,6 +28,8 @@ const PAIRS: Record<string, number[]> = {
   'volvoh-240folk': [3, 3, 3, 3, 7],
   'sarb-900folk': [4, 3, 3, 3, 7],
   'volvoh-740folk': [3, 3, 3, 3, 7],
+  'hiyundai-i20n': [5, 3, 4, 4, 8],
+  'citrone-see3': [4, 3, 3, 3, 8],
 };
 // the folkrace cars: their cage and roof board are painted in (rxcarlooks.ts folkRoof)
 const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk']);

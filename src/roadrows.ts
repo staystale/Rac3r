@@ -6,6 +6,7 @@
 import type { RosterRow } from './cars.ts';
 import { isRoadVersion } from './roadversions.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
+import { BATCH13_ROAD_ROWS, BATCH13_ROAD_TYRE } from './roadrows13.ts';
 
 // Fiat Seicento Sporting 1.1 (1998-2001; adac, cars-data, fiatforum): the FIRE 1,108 cc four, 40
 // kW at 5,000, 88 Nm at 2,750, five-speed 3.909 / 2.158 / 1.480 / 1.121 / 0.829, final 3.867;
@@ -428,7 +429,7 @@ const ROAD_ROWS: Record<string, RosterRow> = Object.fromEntries([
   ROAD_PUMAH_S1600, ROAD_MEGGARN_MAXI, ROAD_COUPAY_KIT, ROAD_FLABIA_R5, ROAD_DELTA_INTEGRALE,
   ROAD_LUNCHIA_037, ROAD_ORDI_S1RX, ROAD_CITRONE_DS3RX, ROAD_VOLVOH_C30RX, ROAD_CITRONE_C2S16,
   ROAD_LARDER_KALINA, ROAD_FYAT_PUNTOS16, ROAD_VOLVOH_240FOLK, ROAD_SARB_900FOLK,
-  ROAD_VOLVOH_740FOLK,
+  ROAD_VOLVOH_740FOLK, ...BATCH13_ROAD_ROWS,
 ].map((row) => [row.id, row]));
 
 // each road version's tyres as drawn (m: front and rear widths, the diameter, the rim; carpaint.ts
@@ -454,6 +455,7 @@ const ROAD_TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; rim:
   'volvoh-240folk': { wF: 0.185, wR: 0.185, dia: 0.596, rim: 0.356 },
   'sarb-900folk': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },
   'volvoh-740folk': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },
+  ...BATCH13_ROAD_TYRE,
 };
 
 /**

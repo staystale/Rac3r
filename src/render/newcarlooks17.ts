@@ -1,13 +1,15 @@
 // render/newcarlooks17.ts - CAR BATCH 13's bodies from above (newcars18.ts, newcars19.ts), each
 // its own painter, built from the earlier batches' helpers (render/newcarlooks.ts planBody and
 // inside; render/rxcarlooks.ts hatchCabin and folkPlan; render/beginnerlooks.ts roundPlan): two
-// hot hatches, the front-engined and the mid-engined supercars, the saloon with its wing and the
-// mid-engined hatch with its wide haunches.
+// hot hatches, the front-engined and the mid-engined supercars, the saloon with its wing, the
+// mid-engined hatch with its wide haunches, and the two road / Rally2 pairs (the i20 N, the C3).
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { GLASS_HI, INK, MESH, inside, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { hatchCabin, folkPlan } from "./rxcarlooks.ts";
 import { roundPlan } from "./beginnerlooks.ts";
+import { flankStripes, mudFlaps, rallyCabin, rearWing } from "./newcarlooks6.ts";
+import { showsRacePart } from '../roadversions.ts';
 
 /**
  * SEAT LEEON 2.0 TSI (Seat Leon Cupra): the sharp-edged hatch - a crisp crease down each flank
@@ -199,6 +201,81 @@ function paintCinqt2(spr: SpriteCtx): void {
   block(1, mid - 6, 1, 13, GLASS);
 }
 
+/**
+ * The i20 N's plan, a half width at a share of its length (0 tail, 1 nose): the angular five-door,
+ * its nose the pointed one, the Rally2's flares out over the arches.
+ * @param share along the car, 0..1
+ * @param flared whether the rally flares show
+ * @returns the half width, 0..1
+ */
+function i20Plan(share: number, flared: boolean): number {
+  const arch = Math.max(inside(share, 0.08, 0.3, 0.04), inside(share, 0.7, 0.9, 0.04));
+  const tail = share < 0.03 ? 0.88 + 0.12 * Math.sqrt(share / 0.03) : 1;
+  const nose = share > 0.9 ? 1 - 0.22 * ((share - 0.9) / 0.1) : 1;
+  return (flared ? 0.85 + 0.15 * arch : 0.97) * tail * nose;
+}
+
+/**
+ * HIYUNDAI i20 N (Hyundai i20 N and its i20 N Rally2): the angular five-door - the road car in its
+ * performance blue, the Rally2 in white with the blue flanks (the second colour), the red lip
+ * (the third colour), the big hexagon grille, the swept lamps, the roof's tail wing and the
+ * bonnet's vents by level.
+ * @param spr the painting context
+ */
+function paintI20n(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * i20Plan(x / (len - 1), showsRacePart(spr.spec, ',flares,')));
+  flankStripes(spr, 0.04, 0.92, 1, spr.trim);
+  flankStripes(spr, 0.04, 0.92, 2, spr.trim);
+  rallyCabin(spr, { rear: 0.04, roof: 0.12, roofEnd: 0.52, screen: 0.63, half: 0.7,
+    roofTrim: true });
+  rearWing(spr, along(0.09), 2, INK);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) block(along(0.5), mid - 2, 3, 5, INK);
+  block(along(0.68), 3, 1, wid - 6, INK);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) {
+    for (const y of [mid - 6, mid + 4]) block(along(0.78), y, 3, 2, MESH);
+  }
+  for (const y of [2, wid - 6]) {
+    block(len - 5, y, 4, 2, HEAD);
+    block(len - 3, y + (y < mid ? 2 : 0), 2, 2, HEAD);
+  }
+  block(len - 3, mid - 5, 3, 11, INK);
+  block(len - 3, mid - 5, 3, 1, CHR);
+  block(len - 1, 2, 1, wid - 4, third);
+  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
+  block(0, mid - 2, 1, 5, INK);
+  mudFlaps(spr);
+}
+
+/**
+ * CITRONE SEE3 (Citroen C3 and its C3 Rally2): the round, tall little five-door - the Airbump
+ * strips low on the doors (the third colour), the slim lamp strip over the main lamps, the
+ * chevron grille, the Rally2's white with the red flanks (the second colour), the roof's tail
+ * wing and the flares by level.
+ * @param spr the painting context
+ */
+function paintSee3(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  const flared = showsRacePart(spr.spec, ',flares,');
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), flared ? 0.14 : 0.05, 0.14, 0.16));
+  flankStripes(spr, 0.06, 0.9, 1, spr.trim);
+  flankStripes(spr, 0.06, 0.9, 2, spr.trim);
+  rallyCabin(spr, { rear: 0.05, roof: 0.1, roofEnd: 0.52, screen: 0.66, half: 0.76,
+    roofTrim: true });
+  rearWing(spr, along(0.08), 2, INK);
+  for (const y of [1, wid - 3]) block(along(0.3), y, along(0.32), 2, third);
+  if (showsRacePart(spr.spec, ',scoop,', ',vents,')) {
+    for (const y of [mid - 5, mid + 3]) block(along(0.8), y, 3, 2, MESH);
+  }
+  block(len - 2, 3, 1, wid - 6, HEAD);
+  for (const y of [2, wid - 6]) block(len - 5, y, 3, 3, HEAD);
+  block(len - 3, mid - 3, 2, 7, MESH);
+  block(len - 2, mid - 1, 1, 3, CHR);
+  block(len - 1, 2, 1, wid - 4, INK);
+  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
+  mudFlaps(spr);
+}
+
 /** Batch 13's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH13_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }][] = [
   ['seat-leeon', { paint: paintLeeon, bare: true }],
@@ -208,4 +285,6 @@ export const BATCH13_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: b
   ['maclaren-720s', { paint: paintS720, bare: true }],
   ['mershady-190e', { paint: paint190e, bare: true }],
   ['renolt-cinqt2', { paint: paintCinqt2, bare: true }],
+  ['hiyundai-i20n', { paint: paintI20n, bare: true }],
+  ['citrone-see3', { paint: paintSee3, bare: true }],
 ];

@@ -24,6 +24,7 @@ import { NEXTGEN_CARS } from './newcars15.ts';
 import { F1TEAM_CARS } from './newcars16.ts';
 import { BATCH12_CARS } from './newcars17.ts';
 import { BATCH13_CARS } from './newcars18.ts';
+import { BATCH13_PAIR_CARS } from './newcars19.ts';
 
 
 // GT: the GT3 racers (TODO CHAMPIONSHIPS: GT), a class of their own on race tyres
@@ -716,7 +717,7 @@ export const NEW_CARS: RosterRow[] = [PORCH, SEVEN, TRANSFIT,
   ...BATCH7_CARS, ...BATCH9_CARS, ...SST_CARS, ...BATCH8_CARS,
   ...BATCH10_CARS, ...BATCH11_CARS,
   ...NEXTGEN_CARS, ...F1TEAM_CARS, ...BATCH12_CARS,
-  ...BATCH13_CARS];
+  ...BATCH13_CARS, ...BATCH13_PAIR_CARS];
 
 /** The classes only new cars race in. */
 export const NEW_CLASSES = [GT_CLASS, TOURING_CLASS, PROTO_CLASS,

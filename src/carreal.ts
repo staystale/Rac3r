@@ -270,6 +270,8 @@ const REAL_SIZE: Record<string, RealSize> = {
   'maclaren-720s': { len: 4.544, wid: 1.93, lf: 1.5486, lr: 1.1214, trackWidth: 1.64 },
   'mershady-190e': { len: 4.54, wid: 1.72, lf: 1.1988, lr: 1.4652, trackWidth: 1.43 },
   'renolt-cinqt2': { len: 3.66, wid: 1.75, lf: 1.5309, lr: 0.8991, trackWidth: 1.42 },
+  'hiyundai-i20n': { len: 4.04, wid: 1.82, lf: 1.0752, lr: 1.4848, trackWidth: 1.6 },
+  'citrone-see3': { len: 3.996, wid: 1.82, lf: 1.0781, lr: 1.4889, trackWidth: 1.618 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 

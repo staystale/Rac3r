@@ -156,6 +156,8 @@ const SIDE_AIR: Record<string, number> = {
   'maclaren-720s': 0.4,
   'mershady-190e': 0.5,
   'renolt-cinqt2': 0.45,
+  'hiyundai-i20n': 0.55,
+  'citrone-see3': 0.55,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 

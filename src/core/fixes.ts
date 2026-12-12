@@ -204,4 +204,6 @@ export const FIX = {
   s720: atLoad('s720'),
   w190evo2: atLoad('w190evo2'),
   cinq2: atLoad('cinq2'),
+  i20n: atLoad('i20n'),
+  see3: atLoad('see3'),
 };

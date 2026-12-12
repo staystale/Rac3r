@@ -213,3 +213,110 @@ ${each(bitsOf)}};
   });
   edit('src/physics/limiter.ts', (s) => before(s, "  'smurt-roadstar': 175,", "  // SEAT Leon Cupra 290: 250 km/h limited (the maker's)\n  'seat-leeon': 250,\n"));
 }
+
+if (PAIRS) {
+  const tyreLines = () => each((c) => {
+    const l = lookOf(c);
+    return '  \'' + c.id + '\': { wF: ' + num(l.wF) + ', wR: ' + num(l.wR) + ', dia: ' + l.dia + ', rim: ' + l.rim + ' },\n';
+  });
+  const kinds = CARS.map((c) => c.kind.toUpperCase());
+  writeFileSync('src/roadrows13.ts', `// roadrows13.ts - CAR BATCH 13's ROAD VERSIONS' ROWS (roadversions.ts PAIRS, roadrows.ts takes
+// them): the Hiyundai i20 N and the Citrone See3 1.2, each the road car of a Rally2 car (the
+// rally rows are in newcars19.ts): the same id and body (its painter), its real road figures, a
+// road livery (its stock paint; no number, no stripes). EST marks the estimates.
+import type { RosterRow } from './cars.ts';
+import { dragOf, realCurve, tyreR } from './realcars.ts';
+
+${each((c) => comment(c) + rowText(c, roadRowOf(c)) + '\n')}/** Batch 13's road rows. */
+export const BATCH13_ROAD_ROWS: RosterRow[] = [${kinds.map((k) => k + '_ROAD').join(', ')}];
+
+// each road version's tyres as drawn (m: front and rear widths, the diameter, the rim)
+export const BATCH13_ROAD_TYRE: Record<string, { wF: number; wR: number; dia: number; rim: number }> = {
+${tyreLines()}};
+`);
+  writeFileSync('src/newcars19.ts', `// newcars19.ts - CAR BATCH 13's RALLY ROWS (the pairs; newcars18.ts is the plain road cars): the
+// Hiyundai i20 N Rally2 and the Citrone See3 Rally2, each the series build of a road car
+// (roadrows13.ts, the Flabia's pattern): one car, one id, the road row in the roster and the rally
+// row reached by levels (carlevels.ts rallyLevels, rallyBuildSpec) into the rally / 4WD turbo
+// class. Each pair behind its own switch (core/fixes.ts); the road car in the UK traffic at its
+// licensed share (every i20 140,688 licensed, 2022, theclassicvaluer.com; every C3 259,672,
+// howrareismycar.co.uk). The figures are published ones where a page gave them (each row's comment names it);
+// every number marked EST is a guess and says why. The names are PROPOSED (NOTES.md register).
+import type { RosterRow } from './cars.ts';
+import { FIX } from './core/fixes.ts';
+import { dragOf, realCurve, tyreR } from './realcars.ts';
+import { roadOr } from './roadrows.ts';
+
+// a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
+const SHARE_PER_CAR = 0.46 / 1270805;
+
+${each((c) => c.rallyComment + '\n' + rowText(c, rallyRowOf(c)) + '\n')}/** One batch-13 pair: its rally row, its switch, its UK licensed count, the generic car it comes off. */
+interface Batch13Pair { row: RosterRow; isOn: boolean; licensed: number; from: string }
+
+const PAIRS: Batch13Pair[] = [
+${each((c) => `  { row: ${c.kind.toUpperCase()}, isOn: FIX.${c.sw}, licensed: ${c.licensed}, from: '${c.from}' },\n`)}];
+
+/** Batch 13's rally rows, all of them (carlevels.ts anchors the road cars' climb). */
+export const BATCH13_RALLY: RosterRow[] = PAIRS.map((pair) => pair.row);
+
+/** Batch 13's pairs in the roster that are switched on: each its road version. */
+export const BATCH13_PAIR_CARS: RosterRow[] = PAIRS.filter((pair) => pair.isOn)
+  .map((pair) => roadOr(pair.row));
+
+/** The pairs' traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
+export const BATCH13_PAIR_TRAFFIC: { carId: string; weight: number; from: string }[] = PAIRS
+  .filter((pair) => pair.isOn)
+  .map((pair) => ({ carId: pair.row.id, weight: pair.licensed * SHARE_PER_CAR, from: pair.from }));
+
+/**
+ * The traffic weight batch 13's pairs take off a generic car.
+ * @param genericId the generic car's roster id
+ * @returns the weight
+ */
+export const batch13PairShare = (genericId: string): number => BATCH13_PAIR_TRAFFIC
+  .filter((car) => car.from === genericId).reduce((sum, car) => sum + car.weight, 0);
+`);
+  edit('src/roadrows.ts', (s) => {
+    s = swap(s, "import { dragOf, realCurve, tyreR } from './realcars.ts';", "import { dragOf, realCurve, tyreR } from './realcars.ts';\nimport { BATCH13_ROAD_ROWS, BATCH13_ROAD_TYRE } from './roadrows13.ts';");
+    s = swap(s, "  ROAD_VOLVOH_740FOLK,\n].map(", "  ROAD_VOLVOH_740FOLK, ...BATCH13_ROAD_ROWS,\n].map(");
+    return swap(s, "  'volvoh-740folk': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },\n};", "  'volvoh-740folk': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },\n  ...BATCH13_ROAD_TYRE,\n};");
+  });
+  edit('src/roadversions.ts', (s) => swap(s, "  'volvoh-740folk': [3, 3, 3, 3, 7],\n};", "  'volvoh-740folk': [3, 3, 3, 3, 7],\n" + each((c) => `  '${c.id}': ${c.roadStock},\n`) + "};"));
+  edit('src/carlevels.ts', (s) => {
+    s = swap(s, "import { BATCH4_RALLY } from './newcars5.ts';", "import { BATCH4_RALLY } from './newcars5.ts';\nimport { BATCH13_RALLY } from './newcars19.ts';");
+    s = swap(s, "[...BATCH3_RALLY, ...BATCH4_RALLY]", "[...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY]");
+    return swap(s, "new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx'])", "new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx',\n  ...BATCH13_RALLY.map((row) => row.id)])");
+  });
+  edit('src/carclass.ts', (s) => {
+    s = swap(s, "    cars: ['flabia-r5', 'delta-integrale'] },", "    cars: ['flabia-r5', 'delta-integrale', ...whileOn(FIX.i20n, 'hiyundai-i20n'),\n      ...whileOn(FIX.see3, 'citrone-see3')] },");
+    s = swap(s, "'volvoh-740folk': ['Saloon', OVER_20],\n};", "'volvoh-740folk': ['Saloon', OVER_20],\n  'hiyundai-i20n': ['Hatch', B20], 'citrone-see3': ['Hatch', UP_TO_12],\n};");
+    return swap(s, "'sarb-900folk': 'FOLKRACE', 'volvoh-740folk': 'FOLKRACE',", "'sarb-900folk': 'FOLKRACE', 'volvoh-740folk': 'FOLKRACE',\n  'hiyundai-i20n': 'RALLY2', 'citrone-see3': 'RALLY2',");
+  });
+  edit('src/carvalues.ts', (s) => {
+    s = before(s, "'honder-ess2000': { used: 15000 }, 'smurt-roadstar'", each((c) => `  '${c.id}': ${c.rally.used},\n`));
+    return swap(s, "  'volvoh-740folk': { used: 2500, parts: 'cheap' },\n};", "  'volvoh-740folk': { used: 2500, parts: 'cheap' },\n" + each((c) => `  '${c.id}': ${c.used},\n`) + "};");
+  });
+  edit('src/carbits14.ts', (s) => {
+    s = swap(s, "export const BATCH13_DOORS: Record<string, CarDoors> = {\n", "export const BATCH13_DOORS: Record<string, CarDoors> = {\n" + each((c) => `  '${c.id}': { doors: FOUR, mirrors: PAINT },\n`));
+    s = swap(s, "export const BATCH13_BITS: Record<string, CarBits> = {\n", "export const BATCH13_BITS: Record<string, CarBits> = {\n" + each((c) => `  '${c.id}': { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'spoiler', engine: 'front',\n    cyl: 4, layout: 'inline', mount: 'trans', radiator: 'front' },\n`));
+    return s + "\n// the pairs' bolt-on arches and wings (the Flabia's): their race parts come off in a crash\nexport const BATCH13_BOLTED: string[] = [\n  " + CARS.map((c) => `'${c.id}'`).join(', ') + "];\n";
+  });
+  edit('src/carbits.ts', (s) => {
+    s = swap(s, "import { BATCH13_BITS, BATCH13_DOORS } from './carbits14.ts';", "import { BATCH13_BITS, BATCH13_DOORS, BATCH13_BOLTED } from './carbits14.ts';");
+    return swap(s, "...BATCH12_BOLTED]);", "...BATCH12_BOLTED, ...BATCH13_BOLTED]);");
+  });
+  edit('src/newcars.ts', (s) => {
+    s = swap(s, "import { BATCH13_CARS } from './newcars18.ts';", "import { BATCH13_CARS } from './newcars18.ts';\nimport { BATCH13_PAIR_CARS } from './newcars19.ts';");
+    return swap(s, "  ...BATCH13_CARS];", "  ...BATCH13_CARS, ...BATCH13_PAIR_CARS];");
+  });
+  edit('src/ai/trafficCtx.ts', (s) => {
+    s = swap(s, "import { BATCH13_TRAFFIC, batch13Share } from '../newcars18.ts';", "import { BATCH13_TRAFFIC, batch13Share } from '../newcars18.ts';\nimport { BATCH13_PAIR_TRAFFIC, batch13PairShare } from '../newcars19.ts';");
+    s = swap(s, "- batch13Share('hatch-fwd')],", "- batch13Share('hatch-fwd')\n    - batch13PairShare('hatch-fwd')],");
+    return swap(s, "  // car batch 10, each at its share", "  // car batch 13's pairs (road cars), each at its share while its switch is on (newcars19.ts)\n  ...BATCH13_PAIR_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),\n  // car batch 10, each at its share");
+  });
+  edit('src/render/newcarlooks6.ts', (s) => {
+    for (const name of ['rallyCabin', 'mudFlaps', 'rearWing', 'flankStripes']) s = swap(s, 'function ' + name + '(', 'export function ' + name + '(');
+    return s;
+  });
+  edit('src/render/newcarlooks17.ts', (s) => swap(s, "/** Batch 13's bodies by id", "// PAIR_PAINTERS_HERE\n\n/** Batch 13's bodies by id"));
+}

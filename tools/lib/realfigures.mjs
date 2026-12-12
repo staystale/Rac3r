@@ -399,6 +399,10 @@ export const REAL_FIGURES = {
     zeroTo100: 7.1, note: 'mb190e16v.com / ultimatespecs.com: 173 kW (235 PS) at 7,200, 245 Nm at 5,000, 1,340 kg, 4,540 x 1,720 x 1,342, wheelbase 2,664, ratios 4.08 / 2.52 / 1.77 / 1.26 / 1.00 final 3.46, 250 km/h, 0-100 7.1 s' },
   'renolt-cinqt2': { real: 'Renault 5 Turbo 2 (1983-86, 1.4 turbo, 5MT, mid-engined RWD)', topKph: 200,
     zeroTo100: 7, note: 'Wikipedia / ultimatespecs.com / autozine.org: 118 kW (160 PS) at 6,000, 220 Nm at 3,250, 970 kg, 3,660 x 1,750 x 1,320, wheelbase 2,430, 200-203 km/h, 0-100 6.9-7.7 s (7.0 taken); its UK count EST' },
+  'hiyundai-i20n': { real: 'Hyundai i20 N (BC3, 2021-, 1.6 T-GDi, 6MT, FWD); rally: i20 N Rally2 (2021-, 5-speed sequential, 4WD)', topKph: 229,
+    zeroTo100: 6.7, note: 'road: auto-data.net / carexpert.com.au / carsales.com.au: 150 kW (204 PS) at 5,500-6,000, 275 Nm at 1,750-4,500, 1,213 kg, 4,075 x 1,775 x 1,440, wheelbase 2,580, final 3.941, 229 km/h, 0-100 6.7 s; Rally2: ultimatecarpage.com 216 kW at 5,000, 420 Nm at 4,000, 1,230 kg' },
+  'citrone-see3': { real: 'Citroen C3 III 1.2 PureTech 110 (2016-, 6MT, FWD); rally: C3 Rally2 (2021-, 5-speed sequential, 4WD)', topKph: 193,
+    zeroTo100: 9.4, note: 'road: auto-data.net C3 III 1.2 PureTech 110hp: 81 kW (110 PS) at 5,500, 205 Nm at 1,750, 1,085-1,090 kg, 3,996 x 1,749 x 1,474, wheelbase 2,539, 193 km/h, 0-100 9.4 s; Rally2: Wikipedia 210 kW, 1,230 kg, wheelbase 2,567, track 1,618' },
   'smurt-roadstar': { real: 'Smart Roadster 0.7 turbo 82 PS (2003-05, 6-speed AMT, RWD)',
     topKph: 175, zeroTo100: 10.9, note: 'limited 175; auto-data / Auto Express' },
 };
