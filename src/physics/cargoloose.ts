@@ -9,7 +9,7 @@
 import { FIX } from '../core/fixes.ts';
 import { CARGO_CHOICES } from './cargo.ts';
 import { TRANSPORTER_CARS } from './loadcars.ts';
-import { fitLengths, leanOf, newDeckState, stepDeck, type DeckBody, type DeckState }
+import { CAR_FREE_W, fitLengths, leanOf, newDeckState, stepDeck, type DeckBody, type DeckState }
   from './cargodeck.ts';
 
 // a trailer whose load has all come off is drawn bare: its cargo id gets this suffix
@@ -396,10 +396,12 @@ function breakStraps(body: LoadBody, rnd: () => number): void {
   if (load.broken) return;
   load.broken = true;
   load.strap = 0;
+  const turning = Math.abs((body as DeckBody).roll?.w ?? 0) >= CAR_FREE_W;
   for (const piece of load.pieces) {
     if (!piece.aboard) continue;
     const share = piece.kind === 'container' ? ROLL_SHARE_BOX : ROLL_SHARE;
-    if (rnd() < share) piece.releaseIn = rnd() * ROLL_RELEASE_S;
+    if (rnd() >= share) continue;
+    piece.releaseIn = piece.kind === 'car' && turning ? 0 : rnd() * ROLL_RELEASE_S;
   }
 }
 

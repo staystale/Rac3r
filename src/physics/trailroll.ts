@@ -11,7 +11,7 @@
 import { stepTipping, tipPoint } from './tip.ts';
 import { rolling } from '../roll.ts';
 import type { Spec } from '../cars.ts';
-import { holdOnPin } from './trailer.ts';
+import { holdOnPin, noteTowed } from './trailer.ts';
 import type { Trailer } from './trailer.ts';
 import type { Car } from '../vehicle.ts';
 
@@ -119,6 +119,7 @@ export function stepRigRoll(car: Car, trailer: Trailer, before: { vx: number; vy
     }
   }
   if (rolling(trailer)) {
+    noteTowed(car, trailer);
     roll(trailer);
     return;
   }
