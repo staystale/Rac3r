@@ -100,7 +100,8 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 #menu .stats b { font-family: R3Head, monospace; font-weight: 700; font-size: 14px; color: #fff; }
 #menu .res, #menu .podium > div { font-family: R3Small, monospace; font-weight: 400;
   font-size: 18px; }
-#menu .res .me { color: #4fd8ff; } #menu .res .pen { color: #ff3a2a; }
+#menu .res .me { color: #4fd8ff; }
+#menu .res .me.beat { filter: brightness(1.8); } #menu .res .pen { color: #ff3a2a; }
 #menu .podium .step { background: ${DULL}; color: #ff7a2a; font-family: R3Head, monospace; }
 #menu .test .nm { color: #4fd8ff; } #menu .test .ln b { color: #ff7a2a; font-size: 15px; }
 #menu .lift { background: #17141b; }

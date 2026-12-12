@@ -2,6 +2,7 @@
 // results screens, a race's results, and the setup screen's choices.
 import type { Car } from '../vehicle.ts';
 import type { AiTune } from '../ai/tune.ts';
+import type { PlayedJingle } from './resultspulse.ts';
 
 /** One row of the pause menu's HUD list (game/menuflow.ts hudActions). */
 export interface HudItem { id: string; label: string; on: boolean; locked: boolean; value?: string }
@@ -18,6 +19,8 @@ export interface PauseActions {
 export interface ResultsActions {
   name: string;   // the level's name
   restart: () => void; tracks: () => void; menu: () => void;
+  /** the place jingle the results played, for the player's row to pulse on (?jingleclear) */
+  jingle?: PlayedJingle | null;
 }
 
 /** One finisher's row (raceflow.ts endRace; the highway's its own fields). */

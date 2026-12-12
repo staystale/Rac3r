@@ -170,6 +170,10 @@ export const FIX = {
   // ?finishplace (owner 12-12: the finish jingle after a stage): the player's place from the
   // results table (raceflow.ts endRace), stages and penalties included
   finishplace: atLoad('finishplace'),
+  // ?jingleclear (owner 12-12): the results screen stops the finish cheer, turns the race bus
+  // down as behind the menu, plays the place jingle 3 dB louder and pulses the player's row on
+  // its notes (menuflow.ts stepResults, menu/race.ts)
+  jingleclear: atLoad('jingleclear'),
   // CAR BATCH 13 (newcars18.ts, newcars19.ts, render/newcarlooks17.ts), each its own switch
   leeon: atLoad('leeon'),
   i30n: atLoad('i30n'),

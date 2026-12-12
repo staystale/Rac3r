@@ -12,6 +12,8 @@ import { finishLabel } from '../highway/finish.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { LEVEL } from '../world/state.ts';
 import { showDakarMap } from './dakarmap.ts';
+import { FIX } from '../core/fixes.ts';
+import { pulsePlayerRow, stopResultsPulse } from './resultspulse.ts';
 
 /**
  * IN-SESSION PAUSE (spec §4 step 3): the track and car stay loaded until you leave. Car swap
@@ -173,16 +175,19 @@ function formatKm(metres: number) {
  */
 function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsActions) {
   addButton(menu, panel, 'RESTART ▶', () => {
+    stopResultsPulse();
     hideMenu(menu);
     act.restart();
   }, 'go');
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, 'TRACK SELECT', () => {
+    stopResultsPulse();
     act.tracks();
     showMenu(menu);
     showTrackSelect(menu);
   });
   addButton(menu, row, 'MAIN MENU', () => {
+    stopResultsPulse();
     act.menu();
     showMenu(menu);
   });
@@ -276,6 +281,16 @@ function addResultsNotes(panel: HTMLElement, flow: ResultsFlow, racers: ResultRo
 }
 
 /**
+ * With ?jingleclear, starts the pulse of the player's row on the jingle's notes.
+ * @param grid the results grid
+ * @param act the results actions (the jingle that played)
+ */
+function pulseIfAsked(grid: HTMLElement, act: ResultsActions) {
+  if (!FIX.jingleclear || !act.jingle) return;
+  pulsePlayerRow(Array.from(grid.querySelectorAll<HTMLElement>('.me')), act.jingle);
+}
+
+/**
  * The results table of a lap / stage race: position, time, gap, best lap, penalty, repair bill.
  * @param menu the menu context
  * @param flow the race flow (raceflow.ts)
@@ -301,6 +316,7 @@ function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
     addElement(grid, 'div', racer.penalty ? '+' + racer.penalty + ' s' : '', 'pen');
     addElement(grid, 'div', racer.bill ? '£' + racer.bill.toLocaleString('en-GB') : '-', cls);
   }
+  pulseIfAsked(grid, act);
   addResultsNotes(panel, flow, racers);
   // DAMAGE (requirement: counted cost-wise against you at the end of a race in Story mode — shown
   // in Test but never charged)

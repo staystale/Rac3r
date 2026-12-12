@@ -1668,3 +1668,13 @@ on a landscape screen only (not narrow, wider than tall) the track temperature i
 that narrow -, FPS is dropped (its rect 0 tall) when it would reach past the brake pedal's touch
 circle (`brakeTouchTop`), and the ABS / TCS chips sit on the bottom line just left of the HAND
 pedal's touch circle, their taps tested on a 44 px tall area (`chipTouchArea`, `rects.fit`).
+
+### Started sounds and the results jingle (?jingleclear)
+`audiosfx.ts` keeps each started sfx one-shot in one list (`STARTED`, cap 32, oldest dropped from the
+list but never stopped; removed on `ended`). `stopSfx(isMatch, fadeSeconds)` fades and stops the
+matching ones through `audiofade.ts fadeAndStop` (the helper `audiocrash.ts` also uses). With
+`?jingleclear`, `menuflow.ts stepResults` fades the cheer out over 0.4 s, glides the race bus to the
+menu level (`setMenuRace(true)`; `doRestart` in a session puts it back to 1) and plays the place
+jingle 3 dB louder; `menu/resultspulse.ts` pulses the player's table row on the jingle's note onsets
+(`tools/jinglebeats.mjs` measures them). The table opens behind the podium (a tap or 2.5 s), so only
+the notes still to come pulse.
