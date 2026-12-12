@@ -170,6 +170,12 @@ NOT reproduced (garage keys TRAILER by viewed car vs setup reads active car - ca
 cars roll (0.015 g): pull away / climb / 6.6 % grade -> leave one at a time; strapped = 0 movement.
 FINDINGS for the owner: FALL_REAR_MPS pushes a rear-exiting car FORWARD; a rolling pin-free trailer
 gets re-lined-up to the cab (hitchTrailer wasReset). Pallet stacks NOT started (payload check).
+OWNER 12-12 ~09:55: "Didn't hear the finish result sounds" on the main link ?finishplace=1 (no
+report=1, no phone data) -> foreman testing in the browser (_finishsound.mjs: SFX_LOG at results),
+waiting for the lock. SMALL STONES: "make standard on every level movable ... only off-road on
+highways and not on racetracks, only off-road or rally stages" + "Yes plan B for Dakar" -> worker I
+(Sonnet, worker/i-stones, stones worktree): A1 pass ?looserocks, A2 ?morestones (stages, Dakar,
+highway verge patches; no race tracks), B ?dakarhills. Cargo decisions 1-5 still unanswered.
 
 ## Where we are (12-09 evening, after the reboot)
 
