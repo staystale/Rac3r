@@ -9,7 +9,6 @@ import { DEBRIS } from '../cones/coneConsts.ts';
 import type { LoadBody, LoadPiece } from '../physics/cargoloose.ts';
 import { deckShiftOf } from './deckwear.ts';
 import { adoptPart } from './debris.ts';
-import { hit } from '../damage.ts';
 
 /** m/s a piece is pushed out sideways from the trailer, and the spread of it. */
 const PUSH_MPS = 1.5, PUSH_SPREAD_MPS = 3;
@@ -20,15 +19,11 @@ const KEEP_SPEED = 0.9;
 interface CarDropper { dropWreck(pose: { x: number; y: number; heading: number; vx: number;
   vy: number }, carId?: string): { vx: number; vy: number; yawRate: number } }
 
-// m/s of speed change a car takes in coming off the rear end and landing: a fall of about 1.4 m
-// (5 m/s down, mostly taken by its springs); its damage and debris are then the traffic's own
-const FALL_REAR_MPS = 3;
-
 /**
  * A car comes off the trailer: a real road car, driverless. It leaves exactly as it was drawn on
  * the deck: where it lay, at the trailer's heading and turn, with the trailer's speed at that spot
  * and its own slide, and at the trailer's roll angle and rate (roll.ts, as any car's), so it goes
- * on tumbling as the trailer did. Off the rear it also lands with a knock.
+ * on tumbling as the trailer did. Its damage and debris are then the traffic's own.
  * @param body the trailer
  * @param piece the car's place on it and the speed it left with
  * @param traffic the traffic
@@ -41,10 +36,6 @@ function dropCar(body: LoadBody, piece: LoadPiece, traffic: CarDropper): void {
     y: body.y + sinH * along + cosH * across, heading: body.heading,
     vx: piece.vx ?? body.vx, vy: piece.vy ?? body.vy }, piece.carId);
   car.yawRate = body.yawRate;
-  if (piece.exit !== 'side') {
-    const knock = FALL_REAR_MPS * (0.6 + Math.random() * 0.8);
-    hit(car as never, car.vx + knock * cosH, car.vy + knock * sinH);
-  }
   if (piece.rollPhi) {
     (car as unknown as { roll: object }).roll = { phase: 'rolling', phi: piece.rollPhi,
       w: piece.rollW ?? 0, still: 0 };
