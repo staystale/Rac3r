@@ -21,6 +21,7 @@ import { stepGhost } from './ghostrun.ts';
 import { stepResults } from './menuflow.ts';
 import { holdRace, loadingNow } from './loading.ts';
 import { registerWorldStep, rollsOnThroughFlyIn } from './rollpreroll.ts';
+import { aiTrailers } from './rigstep.ts';
 import { takeMenuTaps } from '../menu/widgets.ts';
 import { readNextSprite } from '../render/spritepixels.ts';
 import { newBodyFrame } from '../render/rollbody.ts';
@@ -82,7 +83,7 @@ export function interpolateCar() {
  */
 function towed() {
   const trailer = (game.car as Tractor).trailer;
-  return trailer ? [trailer] : [];
+  return [...(trailer ? [trailer] : []), ...(aiTrailers() as unknown as typeof game.car[])];
 }
 
 /**

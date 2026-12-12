@@ -1000,6 +1000,17 @@ slot (`playerSlot`); a solo rig slides back along the road to a spot clear for i
 (`clearRigSpot`). The highway's grid is its own. The Lab's start spot (its spawn and painted box) is `world/labstart.ts`:
 in the open lane between its rows of street lights. A reset of a towing rig keeps its trailer's box,
 lined up behind, clear of cars too (`game/resetspot.ts firstFree`).
+?AITRAILERS (`FIX.aitrailers`): with a towing Scanyah or Volvoh, each tractor of the field
+(`game/grid.ts towFieldTrailer`) takes the player's trailer type (`trailerChoice`, `attachTrailer`),
+hitched where it stands, and each grid slot is the rig's length (`layGridByLength` with the
+`aiRig` extent). Its trailer is stepped by the same `stepRigTrailer` as the player's, after its
+own step (`game/ai.ts stepAIPhysics`; `hitchTrailer` lines it up after a reset), is drawn
+(`render/screen.ts`), interpolated (`game/loop.ts`) and a body of the contact pass, the loose
+objects and the traffic's view (`game/rigstep.ts aiTrailers`, `game/sim.ts`); its load, spill and
+loose cargo follow the cargo switches as the player's. Its corner plan is held to RIG_TIP_SHARE
+of the trailer's tip point (`towFieldTrailer`: the spec's `aiK`, `ai/line.ts planGrips`).
+Without a trailer of your own (a car, or a tractor WITHOUT) nothing changes. Only the circuits'
+and ovals' grids tow; a stage's field does not.
 LOW RANGE (`physics/lowrange.ts`): a car with a two-speed transfer box (`LOW_RANGE`
 by model: the Defunder 110, the Strange Rover) has `car.lowRange`; in low `powertrain.ts` multiplies
 the final drive by `rangeRatio`, `autoShift` holds an upshift the road speed cannot hold
