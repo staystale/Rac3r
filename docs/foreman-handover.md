@@ -74,6 +74,10 @@ Cleo V repeats the Clio (Clio I + III in). Borderline: Cinq Turbo 2 (other car, 
 via pairs hit gaps G1-G5 (slicks, aero row fields, literal tables, bodykit looks, cls-based fuel/pit);
 AMG GT3 is an engine swap. Asked the owner: drops, borderlines, GT3/BTCC route (rec. C: road cars
 now, series versions later as their own approved job).
+OWNER 12-12 "Yes and then fix the issue": YES = the 9-car list, route C (road cars now). K building
+batch 13 (worker/k-batch13): pairs i20 N + See3 (Rally2, Flabia pattern), plain road Leeon, i30 N
+Fastback, AMG GT, Vantage, 720S, 190E Evo II, Cinq Turbo 2. "fix the issue" AMBIGUOUS -> asked which
+(GT3/BTCC pairing gaps = route B after; or the sound throw; or the transporter roll-off).
 
 ## Where we are (12-09 evening, after the reboot)
 
