@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'b12traffic',
+    added: '2026-12-12',
+    name: 'Highway traffic: the Fyat Nova 500 F and the Renolt Four',
+    where: 'Add &b12traffic=1 to the link; a highway level (motorway) with traffic on',
+    try: 'Drive a few minutes. Now and then a tiny old Fyat Nova 500 F or a Renolt Four joins '
+      + 'the traffic among the ordinary cars; they are rare (about 1 car in 295,000 and 1 in '
+      + '135,000), so a long run may show none. Everything else looks as before.',
+    wrong: 'Either car driving oddly (sliding, spinning, stopping in the lane) or drawn wrong; '
+      + 'many of them at once; the traffic thinner or busier than usual.',
+  },
+  {
     id: 'aitrailers',
     added: '2026-12-12',
     name: 'Racing: the AI lorries tow your trailer too',
