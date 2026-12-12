@@ -18,7 +18,6 @@ import { bitsOf } from "../carbits.ts";
 import type { CarSprite, RenderCar } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_STRUT, SUSP_WISHBONE,
   WISHBONE_FROM } from "../world/debris.ts";
-import { FIX } from '../core/fixes.ts';
 import { springColourOf } from './springcolours.ts';
 
 // the strut's spring, its top mount, its nut
@@ -233,7 +232,7 @@ export function railBendRad(size: number): number {
     / (1 - BEND_FROM));
 }
 
-// ?bentarms: the arms (and shaft) a torn wheel left on the car are always bent, more with a bigger
+// The arms (and shaft) a torn wheel left on the car are always bent, more with a bigger
 // tear. At the full bend the hub end is swept back toward the rear by ARM_SWEEP_PX (sprite px: the
 // road drags the broken end rearward; 6 px is 0.35 m, so it reads at phone size) and pulled in
 // toward the body by ARM_PULL_SHARE (0..1 of the stub's length: a bent arm reaches less far out).
@@ -244,14 +243,13 @@ export const ARM_SWEEP_PX = 6, ARM_PULL_SHARE = 0.6, ARM_MIN_SHARE = 0.5;
  * How bent the arms a torn wheel left are, by the tearing hit's size: ARM_MIN_SHARE for the
  * smallest, 1 at the size from which the wishbone is thrown instead (world/debris.ts).
  * @param size the tearing hit's size, 0..1
- * @returns 0 (the switch off) or ARM_MIN_SHARE..1 (the full bend)
+ * @returns ARM_MIN_SHARE..1 (the full bend)
  */
 export function armBendShare(size: number): number {
-  if (!FIX.bentarms) return 0;
   return ARM_MIN_SHARE + (1 - ARM_MIN_SHARE) * Math.max(0, Math.min(1, size / WISHBONE_FROM));
 }
 
-// ?bentarms on a wheel still ON: its arms and shaft are kinked by the corner's impact damage
+// On a wheel still ON: its arms and shaft are kinked by the corner's impact damage
 // (car.dmg[corner], 0..1: the number that also pulls the steering, damage.ts toe). Under
 // ARM_KINK_FROM_DMG (damage, 0..1: a light knock) they stay straight; from there the kink grows
 // linearly to ARM_KINK_PX (sprite px: how far the middle of each arm is pushed back and in toward
@@ -261,10 +259,10 @@ export const ARM_KINK_FROM_DMG = 0.1, ARM_KINK_PX = 5;
 /**
  * How far the middle of an attached wheel's arms is kinked by its corner's damage.
  * @param damage the corner's damage, 0..1 (car.dmg[corner])
- * @returns whole sprite px, 0 (the switch off, or under ARM_KINK_FROM_DMG) .. ARM_KINK_PX
+ * @returns whole sprite px, 0 (under ARM_KINK_FROM_DMG) .. ARM_KINK_PX
  */
 export function armKinkPx(damage: number): number {
-  if (!FIX.bentarms || damage <= ARM_KINK_FROM_DMG) return 0;
+  if (damage <= ARM_KINK_FROM_DMG) return 0;
   return Math.round(ARM_KINK_PX * Math.min(1, (damage - ARM_KINK_FROM_DMG)
     / (1 - ARM_KINK_FROM_DMG)));
 }
@@ -333,7 +331,7 @@ export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
   const { axleX, side, halfWidth, corner } = wheel, off = car.suspOff?.[corner] ?? 0;
   const innerY = side * (sprite.Wp / 2 - SUBFRAME_M * SPRITE_PPM), hubY = side * halfWidth;
   const share = off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE;
-  // (the arms that stayed are bent by the tear - ?bentarms)
+  // (the arms that stayed are bent by the tear)
   const bent = off & SUSP_WISHBONE ? 0 : armBendShare(car.tearSize?.[corner] ?? 0);
   SNAP_HUB.y = innerY + (hubY - innerY) * share * (1 - ARM_PULL_SHARE * bent) - hubY;
   SNAP_HUB.x = -ARM_SWEEP_PX * bent;

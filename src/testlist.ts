@@ -35,22 +35,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'jingle playing twice or for another car.',
   },
   {
-    id: 'bentarms',
-    added: '2026-12-12',
-    name: 'Bent suspension arms on a torn wheel',
-    where: 'Test link + &bentarms=1: a closed car and an open-wheeler, crash into a wall at '
-      + 'different speeds, a light, a medium and a hard hit, until a wheel tears off',
-    try: 'Look at the empty corner (and the underside after a roll): the arms left on the car '
-      + 'should be bent in and back, more bent after a bigger hit. A wheel still on: after a '
-      + 'medium hit its arms show a slight kink (an open-wheeler always, a closed car where its '
-      + 'body is opened, the underside after a roll), after a hard hit a clear one - the same '
-      + 'corner that pulls the steering. The pieces a big hit throws lie bent, more after a '
-      + 'harder hit.',
-    wrong: 'An arm sticking straight out to an empty hub; an arm kinked after a light knock; '
-      + 'a wheel still on with straight arms after a hard hit; arms flickering or jumping as '
-      + 'the car moves; a thrown arm, shaft or rod lying dead straight.',
-  },
-  {
     id: 'jingleclear',
     added: '2026-12-12',
     name: 'The finish jingle heard on the results: the cheer stops, the race goes quiet',
@@ -490,19 +474,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A rig that still hauls hard to one side on a straight, a trailer that slides '
       + 'sideways or whips on a hill or a bank, a motorway that now looks flat or lumpy, '
       + 'traffic or racers behaving differently.',
-  },
-  {
-    id: 'wrcshade',
-    added: '2026-12-12',
-    name: 'The rally stages, Shelsley and Spikes Peak in the standard stepped light and dark',
-    where: 'Test link + &wrcshade=1 on Sardinia, Ouninpohja, Safari, Acropolis, Turini, '
-      + 'Shelsley and Spikes Peak',
-    try: 'Drive a stage: bumps, dips, banks and verges now step light and dark as on Knob Hill '
-      + '(the height measured from the road beside you, so a big hillside is not one flat shade). '
-      + 'Look at Turini\'s cliffs and drops, Shelsley\'s verges and Spikes Peak\'s drops.',
-    wrong: 'A hillside that is one pale or dark wash, a seam in the shade where the nearest road '
-      + 'changes (hairpins), a road that flickers, cliffs and drops that read worse than before, '
-      + 'a slower frame rate.',
   },
 
 ];

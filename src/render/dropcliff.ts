@@ -61,17 +61,15 @@ function hashPair(first: number, second: number): number {
  * @param slopeY the ground's rise over run south
  * @param x the cell centre, m
  * @param y the cell centre, m
- * @param steepShift the steepness's wobble, rise over run
  */
-function addStreak(base: number[], slopeX: number, slopeY: number, x: number, y: number,
-  steepShift: number) {
+function addStreak(base: number[], slopeX: number, slopeY: number, x: number, y: number) {
   const steep = Math.hypot(slopeX, slopeY);
-  if (steep + steepShift <= STREAK_SLOPE || steep <= 0) return;
+  if (steep <= STREAK_SLOPE) return;
   const downX = slopeX / steep, downY = slopeY / steep;
   const strip = Math.floor((x * -downY + y * downX) / STREAK_WIDE_M);
   const length = Math.floor((x * downX + y * downY) / STREAK_LONG_M + hashPair(strip, 0) * 3);
   const pick = hashPair(strip, length);
-  const strength = STREAK_ALPHA * eased((steep + steepShift - STREAK_SLOPE) / STREAK_SLOPE);
+  const strength = STREAK_ALPHA * eased((steep - STREAK_SLOPE) / STREAK_SLOPE);
   if (pick > 0.62) blendOver(base, STREAK_LIGHT, strength);
   else if (pick < 0.28) blendOver(base, STREAK_DARK, strength);
 }
@@ -85,24 +83,17 @@ function addStreak(base: number[], slopeX: number, slopeY: number, x: number, y:
  * @param outM m past the nearest road's edge
  * @param x the cell centre, m
  * @param y the cell centre, m
- * @param steepShift the steepness's wobble (render/shadeblend.ts), rise over run
- * @param rim where the rim and its band go instead of over the cell (drawn over the
- *   blurred cells, so the blur does not smear them away - render/glshade.ts): its colour and
- *   strength, set in place (strength 0: none)
  */
 export function addCliffLooks(base: number[], slopeX: number, slopeY: number, depth: number,
-  outM: number, x: number, y: number, steepShift = 0, rim?: number[]) {
+  outM: number, x: number, y: number) {
   if (depth > 0) {
     blendOver(base, DEPTH_RGB, DEPTH_ALPHA * eased(depth / DEPTH_FULL_M));
     blendOver(base, DEPTH_HAZE_RGB, DEPTH_HAZE_ALPHA * eased((depth - DEPTH_HAZE_FROM_M)
       / (DEPTH_HAZE_FULL_M - DEPTH_HAZE_FROM_M)));
   }
-  if (depth > 0.5) addStreak(base, slopeX, slopeY, x, y, steepShift);
-  const look = rimOf(slopeX, slopeY, depth, outM, steepShift);
-  if (rim) {
-    rim[3] = look ? look[3] : 0;
-    if (look) for (let i = 0; i < 3; i++) rim[i] = look[i];
-  } else if (look) blendOver(base, look, look[3]);
+  if (depth > 0.5) addStreak(base, slopeX, slopeY, x, y);
+  const look = rimOf(slopeX, slopeY, depth, outM);
+  if (look) blendOver(base, look, look[3]);
 }
 
 /**
@@ -111,13 +102,10 @@ export function addCliffLooks(base: number[], slopeX: number, slopeY: number, de
  * @param slopeY the ground's rise over run south
  * @param depth m below the nearest road
  * @param outM m past the nearest road's edge
- * @param steepShift the steepness's wobble, rise over run
  * @returns its colour and strength [r, g, b, alpha], or null
  */
-function rimOf(slopeX: number, slopeY: number, depth: number, outM: number,
-  steepShift: number): number[] | null {
-  if (outM > LIP_OUT_MAX_M || Math.hypot(slopeX, slopeY) + steepShift
-    <= LIP_SLOPE) return null;
+function rimOf(slopeX: number, slopeY: number, depth: number, outM: number): number[] | null {
+  if (outM > LIP_OUT_MAX_M || Math.hypot(slopeX, slopeY) <= LIP_SLOPE) return null;
   if (depth > -0.5 && depth <= LIP_DEPTH_M) return [...LIP_RGB, LIP_ALPHA];
   if (depth > LIP_DEPTH_M && depth <= BAND_DEPTH_M)
     return [...BAND_RGB, BAND_ALPHA * (1 - 0.5 * (depth - LIP_DEPTH_M)

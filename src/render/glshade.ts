@@ -7,14 +7,12 @@
 // margin), and drawn over the ground every frame. A zoom change never needs a cell that is not
 // there yet.
 import { LEVEL } from "../world/state.ts";
-import { FIX } from "../core/fixes.ts";
 import { bushAt, wearEpoch } from "../world/wear.ts";
 import { TEX_PPM } from "./textures.ts";
 import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShade.ts";
 import { wrapTexels } from "./glpaint.ts";
-import { addDropLooks, dropLooksOn, roadNearSmooth } from './droplooks.ts';
+import { addDropLooks, dropLooksOn } from './droplooks.ts';
 import { roadHeights } from './roadheight.ts';
-import { BLEND_BORDER, blurCells, wobbleGrid } from './shadeblend.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
 const CHUNK_CELLS = 16;             // cells per chunk side (8 m)
@@ -49,7 +47,6 @@ uniform vec2 camTexel;
 uniform vec2 camInCell;      // the camera inside its shade cell, m
 uniform ivec2 camCell;       // the camera's cell, wrapped to the grid
 uniform float cellSize;
-uniform int soft;            // 1: blended between the four cells round the point (a climb)
 uniform highp sampler2D shade;
 out vec4 colour;
 const int GRID = ${GRID_CELLS};
@@ -61,23 +58,13 @@ void main() {
     fromCamera = (floor(texel) + 0.5 - camTexel) / texPerMetre;
   }
   vec2 inCells = (fromCamera + camInCell) / cellSize;
-  if (soft == 0) {
-    ivec2 slot = (camCell + ivec2(floor(inCells))) % GRID;
-    colour = texelFetch(shade, (slot + GRID) % GRID, 0);
-    return;
-  }
-  vec2 fromCentre = inCells - 0.5, share = fract(fromCentre);
-  ivec2 low = ((camCell + ivec2(floor(fromCentre))) % GRID + GRID) % GRID;
-  ivec2 high = (low + 1) % GRID;
-  vec4 top = mix(texelFetch(shade, low, 0), texelFetch(shade, ivec2(high.x, low.y), 0), share.x);
-  vec4 bottom = mix(texelFetch(shade, ivec2(low.x, high.y), 0), texelFetch(shade, high, 0),
-    share.x);
-  colour = mix(top, bottom, share.y);
+  ivec2 slot = (camCell + ivec2(floor(inCells))) % GRID;
+  colour = texelFetch(shade, (slot + GRID) % GRID, 0);
 }`;
 
 const UNIFORMS = [
   'canvasHeight', 'cameraPx', 'devPerMetre', 'texPerMetre', 'camTexel', 'camInCell', 'camCell',
-  'cellSize', 'soft', 'shade',
+  'cellSize', 'shade',
 ] as const;
 type Uniforms = Record<typeof UNIFORMS[number], WebGLUniformLocation | null>;
 
@@ -141,59 +128,25 @@ const wrapIndex = (index: number, count: number) => ((index % count) + count) % 
 const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
 
 /**
- * Whether the level has the standard stepped shade with its height read from the road
- * (?wrcshade: every level with a roadRiseAt, Spikes Peak included).
- * @returns true for the rally stages, Shelsley and Spikes Peak
- */
-const roadShadeOn = () => FIX.wrcshade && !!LEVEL.roadRiseAt;
-
-/**
- * Whether the level shades as a climb (no height term, blended cells).
- * @returns true, without ?wrcshade, on every level with a roadRiseAt
- */
-const climbShadeOn = () => !!LEVEL.roadRiseAt && !roadShadeOn();
-
-/**
- * Whether a point lies on a climbing level's road (its edge blended between the drop looks' 2 m
- * squares: render/droplooks.ts).
- * @param x world x, m
- * @param y world y, m
- * @returns true on the road
- */
-function onClimbRoad(x: number, y: number) {
-  const road = roadNearSmooth(x, y);
-  return !!road && road.outM < 0;
-}
-
-/**
  * A square of shade cells (tilesShade.ts heights, bands and colours, and the drops' looks over
  * them), premultiplied RGBA 0..255 and alpha 0..1.
  * @param span the cells per side
  * @param minX the square's west edge, m
  * @param minY the square's north edge, m
- * @param climb a climbing level's own shade
- * @param blend its thresholds wobbled, its rims kept apart (a climbing level)
- * @param fromRoad the nearest road's height under each cell (?wrcshade), or none
- * @returns the cells (span * span * 4 values) and, with blend, each cell's rim to lay over them
- *   after the blur (its colour and strength; 0: none)
+ * @param fromRoad the nearest road's height under each cell, or none
+ * @returns the cells (span * span * 4 values)
  */
-function shadeCells(span: number, minX: number, minY: number, climb: boolean, blend: boolean,
-    fromRoad?: Float32Array) {
+function shadeCells(span: number, minX: number, minY: number, fromRoad?: Float32Array) {
   const cell = SHADE_CELL_M, width = span * cell;
   const heights = sampleHeights(span, cell, width, minX + width / 2, minY + width / 2);
-  const wobble = blend ? wobbleGrid(span, cell, minX, minY) : undefined;
-  const { levels } = shadeLevels(heights, span, cell, climb, fromRoad);
-  const looks = dropLooksOn(), side = span + 2, cellRgba = [0, 0, 0, 0], rimCell = [0, 0, 0, 0];
+  const { levels } = shadeLevels(heights, span, cell, fromRoad);
+  const looks = dropLooksOn(), side = span + 2, cellRgba = [0, 0, 0, 0];
   const rgba = new Float64Array(span * span * 4);
-  const rims = blend ? new Float64Array(span * span * 4) : undefined;
   for (let index = 0; index < levels.length; index++) {
     const centreX = minX + ((index % span) + 0.5) * cell,
       centreY = minY + (Math.floor(index / span) + 0.5) * cell;
-    // (a bush's cells unshaded - it sits on top of the shaded ground; owner 11-10, passed; and on a
-    // climbing level the road's own: its grade and crown stepped the climb's shade in blocks)
-    const level = bushAt(centreX, centreY) || (climb && onClimbRoad(centreX, centreY)) ? 0
-      : levels[index],
-      strength = Math.abs(level);
+    // (a bush's cells unshaded - it sits on top of the shaded ground; owner 11-10, passed)
+    const level = bushAt(centreX, centreY) ? 0 : levels[index], strength = Math.abs(level);
     const tint = level === 0 ? null : shadeTint(level, centreX, centreY);
     cellRgba[0] = tint ? tint[0] * strength : 0;
     cellRgba[1] = tint ? tint[1] * strength : 0;
@@ -202,31 +155,13 @@ function shadeCells(span: number, minX: number, minY: number, climb: boolean, bl
     // (the drops' looks over the shade: render/droplooks.ts)
     if (looks) {
       const centre = (Math.floor(index / span) + 1) * side + (index % span) + 1;
-      rimCell[3] = 0;
       addDropLooks(cellRgba, (heights[centre + 1] - heights[centre - 1]) / (2 * cell),
         (heights[centre + side] - heights[centre - side]) / (2 * cell), heights[centre], centreX,
-        centreY, wobble ? wobble[index] : 0, rims ? rimCell : undefined);
-      if (rims) rims.set(rimCell, index * 4);
+        centreY);
     }
     rgba.set(cellRgba, index * 4);
   }
-  return { rgba, rims };
-}
-
-/**
- * Lays each cell's rim over the blurred cells (the rim and its band crisp, the rest
- * soft), in place.
- * @param cells the blurred cells, premultiplied
- * @param rims each cell's rim colour and strength (0: none)
- */
-function layRims(cells: Float64Array, rims: Float64Array) {
-  for (let index = 0; index < cells.length; index += 4) {
-    const alpha = rims[index + 3];
-    if (!(alpha > 0)) continue;
-    for (let channel = 0; channel < 3; channel++)
-      cells[index + channel] = rims[index + channel] * alpha + cells[index + channel] * (1 - alpha);
-    cells[index + 3] = alpha + cells[index + 3] * (1 - alpha);
-  }
+  return rgba;
 }
 
 /**
@@ -242,25 +177,14 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   const startMs = performance.now();
   const cells = CHUNK_CELLS, cell = SHADE_CELL_M, pixels = grid.pixels;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
-  // (a climbing level's own shade - tilesShade.ts cellShade)
-  const climb = climbShadeOn();
-  // (a climbing level: the cells computed BLEND_BORDER wider, their thresholds wobbled, then
-  // blurred - render/shadeblend.ts)
-  const blend = climb, border = blend ? BLEND_BORDER : 0;
-  const span = cells + 2 * border;
-  const west = minX - border * cell, north = minY - border * cell;
-  const { rgba, rims } = shadeCells(span, west, north, climb, blend,
-    roadShadeOn() ? roadHeights(span, cell, west, north) : undefined);
-  // (two passes: a softer, rounder spread than one box)
-  const drawn = blend ? blurCells(blurCells(rgba, span), span) : rgba;
-  // (the rims laid over the blur, crisp)
-  if (rims) layRims(drawn, rims);
-  for (let row = 0; row < cells; row++) for (let col = 0; col < cells; col++) {
-    const from = ((row + border) * span + col + border) * 4, offset = (row * cells + col) * 4;
-    pixels[offset] = Math.round(drawn[from]);
-    pixels[offset + 1] = Math.round(drawn[from + 1]);
-    pixels[offset + 2] = Math.round(drawn[from + 2]);
-    pixels[offset + 3] = Math.round(drawn[from + 3] * 255);
+  // (the height read from the nearest road on a level with one, render/roadheight.ts)
+  const drawn = shadeCells(cells, minX, minY,
+    LEVEL.roadRiseAt ? roadHeights(cells, cell, minX, minY) : undefined);
+  for (let offset = 0; offset < cells * cells * 4; offset += 4) {
+    pixels[offset] = Math.round(drawn[offset]);
+    pixels[offset + 1] = Math.round(drawn[offset + 1]);
+    pixels[offset + 2] = Math.round(drawn[offset + 2]);
+    pixels[offset + 3] = Math.round(drawn[offset + 3] * 255);
   }
   const slotX = wrapIndex(chunkX, GRID_CHUNKS), slotY = wrapIndex(chunkY, GRID_CHUNKS);
   // the cells are already premultiplied: the GPU ground's context premultiplies uploads otherwise
@@ -382,9 +306,6 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
         camera.y - cellY * SHADE_CELL_M);
       webgl.uniform2i(uniforms.camCell, wrapIndex(cellX, GRID_CELLS), wrapIndex(cellY, GRID_CELLS));
       webgl.uniform1f(uniforms.cellSize, SHADE_CELL_M);
-      // (a level that climbs: the cells blended - the drops' looks fade in soft steps of the
-      // ground's own texels, not the shade's half-metre squares)
-      webgl.uniform1i(uniforms.soft, climbShadeOn() ? 1 : 0);
       webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, 4);
     },
   };
