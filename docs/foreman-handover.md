@@ -57,6 +57,11 @@ cars slide at 0.3 g friction, so only a roll (~32 m/s, 3/3) or a lorry-size rear
 frees/moves them; braking slides them to the headboard. OWNER DECISION asked. Frame: simMs+drawMs
 +0.5/+1.3/+1.9 ms (mean +1.2) with cargoloose, p95 35 ms in 2 of 3 rounds; rolled-state cost not
 measured. TEST LINK: testbuild worktree now test/cargo2 = 3ea68faa, port 8097 + tunnel (PIDs file).
+K DONE 12-12: batch 12 (worker/k-batch12 c6358d5b; 11 cars, switches xjr9 c9 r18tdi p908 silverardo
+bigfut fent942 mf8s nova500 renolt4 citarro; checks + worldhash/simhash SAME off). Reviewed the sheet:
+the four prototypes share ONE planform (colour only) - asked the owner. MERGED bda0e576 (verify OK,
+classcheck OK), round300 pushed (one CI run) and SERVED on the owner's link (clone at bda0e576).
+K (new, Sonnet) on the KEI THREE CULL: worker/k-keicull, keicull worktree from bda0e576.
 
 ## Where we are (12-09 evening, after the reboot)
 
