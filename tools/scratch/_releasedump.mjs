@@ -21,10 +21,10 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await gotoGame(page, `${server.url}/?touch=1&pc=1&guide=0&menu=0&rules=0&noaudio=1&trailer=1`
     + '&cargo=1&cargomore=1&cargospill=1&cargoloose=1&cargoroll=1&longcam=1');
-  await page.addScriptTag({ content: 'window.__brake = ' + !!process.env.BRAKE });
+  await page.addScriptTag({ content: 'window.__brake = ' + !!process.env.BRAKE + '; window.__hack = ' + !!process.env.HACK });
   await page.waitForTimeout(1500);
   await page.mouse.click(Number(process.env.W || 844) / 2, Number(process.env.H || 390) / 2);
-  await page.evaluate(async ([mode, sign, speed, vlat]) => {
+  await page.evaluate(async ([mode, sign, startSpeed, vlat]) => {
     const game = window.__game;
     game.launch('highway', 'scanyah-r450', { ai: 0, trailer: 'transporter-loaded', traffic: 0,
       weather: { mode: 'dry', season: 2, seed: 4 } });
@@ -34,6 +34,7 @@ try {
     const tipMod = await import('/src/physics/tip.ts');
     const car = game.car, trailer = car.trailer, load = trailer.load;
     const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
+    const speed = mode === 'rear' ? 0 : startSpeed;
     car.vx = speed * cos; car.vy = speed * sin; trailer.vx = car.vx; trailer.vy = car.vy;
     let stopping = false;
     game.input.update = () => ({ steer: 0, throttle: stopping ? 0 : 1, brake: stopping ? 1 : 0, handbrake: false, reverse: 0,
@@ -86,16 +87,21 @@ try {
       // (the rig's hitch check reads a rolling pin-free trailer left behind as a reset; keep it
       // seen as towed, as the real flow does for a trailer that went over with its cab)
       if (started && window.__brake) {
-        // (strips: the tractor stays 10 m ahead of the trailer, so the camera shows the roll)
-        car.x = trailer.x + Math.cos(car.heading) * 10; car.y = trailer.y + Math.sin(car.heading) * 10;
+        // (strips: the tractor stays 10 m behind the trailer, so the camera shows the roll)
+        car.x = trailer.x - Math.cos(car.heading) * 10; car.y = trailer.y - Math.sin(car.heading) * 10;
         car.vx = 0; car.vy = 0;
       }
-      if (started) trailer.towedBy = { x: car.x, y: car.y, heading: car.heading };
+      // (the old workaround for the re-hitch, only with HACK=1: the fix in trailroll.ts needs none)
+      if (started && window.__hack) trailer.towedBy = { x: car.x, y: car.y, heading: car.heading };
       if (!started && step > 60) {
         started = true;
         stopping = !!window.__brake;
-        trailer.pinFree = true;
-        if (mode === 'tip') {
+        if (mode === 'rear') {
+          // (no roll: the straps gone, the rig pulling away, the cars roll off the rear)
+          for (const piece of load.pieces) piece.strap = 0;
+          stopping = false;
+        } else trailer.pinFree = true;
+        if (mode === 'rear') { /* nothing more */ } else if (mode === 'tip') {
           for (const piece of load.pieces) piece.strap = 0;
           tipMod.startTip(trailer, sign, () => 1);
         } else {

@@ -35,6 +35,9 @@ const HEADBOARD_M = 0.6;
 const ROLLED_RAD = 0.5;
 // s upright before the pieces that slid across the deck are put back on it
 const UPRIGHT_S = 0.5;
+// rad/s: a trailer turning faster than this is rolling over (roll.ts SETTLE_W: slower and a body
+// settles onto a face); its cars are thrown out by the turn, so they leave with the roll
+export const CAR_FREE_W = 2.4;
 // m the piece's middle must pass beyond the side edge before it is off
 const SIDE_OVER_M = 0.3;
 
@@ -250,6 +253,22 @@ export function rowOf(piece: LoadPiece, lean: number): number {
 }
 
 /**
+ * What a roll's turn throws a car out with: the turn rate squared x the car's height from the
+ * trailer's middle (the roll axis), over the deck's own slope while the trailer turns faster than
+ * CAR_FREE_W, at most ACCEL_MAX.
+ * @param piece the free piece
+ * @param body the trailer
+ * @returns m/s2 outward, 0 for anything but a car or a trailer that is not turning over
+ */
+function spinOut(piece: LoadPiece, body: DeckBody): number {
+  const rate = Math.abs(body.roll?.w ?? 0);
+  if (piece.kind !== 'car' || !piece.deck || rate < CAR_FREE_W) return 0;
+  const height = Math.abs(DECK_FLOOR_M[piece.deck]
+    + (DECK_CAR_HEIGHT_M - TRANSPORTER_HEIGHT_M) / 2);
+  return Math.min(ACCEL_MAX, rate * rate * height);
+}
+
+/**
  * A free piece on a tilted deck moves across it, out to the side the trailer leans to (the rolled
  * trailer's open side is the exit).
  * @param piece the free piece
@@ -262,7 +281,7 @@ export function rowOf(piece: LoadPiece, lean: number): number {
 function slideAcross(piece: LoadPiece, lean: number, slope: number, body: DeckBody,
   dt: number): boolean {
   const grip = (DECK_MU[piece.kind] ?? DEFAULT_MU) * Math.cos(slope) * GRAVITY;
-  const drive = GRAVITY * Math.sin(Math.abs(slope));
+  const drive = GRAVITY * Math.sin(Math.abs(slope)) + spinOut(piece, body);
   piece.side = lean >= 0 ? 1 : -1;
   const accel = drive - grip;
   const speed = piece.vc ?? 0;
