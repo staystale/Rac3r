@@ -687,8 +687,8 @@ Switch off: nothing here runs. On: (A) a crash voice (`audiocrash.ts`: the crash
 bits grains) and a placed sfx (a train at its bridge, an animal where it stands or was hit) keep
 playing after the player's RESET and ride a second gain that follows the distance from the
 player's car (`crashNearness` / the sfx's reach law), `setTargetAtTime` 0.05 s. Another car's
-voices follow every frame; the player's own follow only after a `doReset` since the crash
-(`noteCarReset`). One update per frame: `game/crashsounds.ts stepCrashSounds` (`followCrashes`)
+voices follow every frame; the player's own keep their level until a `doReset` since the crash
+(`noteCarReset`), then fade out over RESET_FADE_S 0.25 s. One update per frame: `game/crashsounds.ts stepCrashSounds` (`followCrashes`)
 and `game/moresounds.ts stepMoreSounds` (`followSfx`); `CrashEvent` carries `x`, `y`, `cars`.
 (B) RESTART (`session.ts restartNow`, which a race launched from the menu goes through too)
 calls `crashsounds.ts flushRaceSounds`: `stopSfx` of every sfx but the `menu-` clicks, then

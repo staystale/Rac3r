@@ -82,10 +82,12 @@ const VOICES: CrashVoice[] = [];
 // the bits' grains (they start up to a second after the crash); they follow too, none is capped
 const GRAINS: CrashVoice[] = [];
 const GRAINS_MAX = 32;
-// RESETs of the player's car so far (an own crash voice follows its distance only after one)
+// RESETs of the player's car so far (an own crash voice fades out after one)
 let resetCount = 0;
 // s a voice whose cars are gone fades over; the time constant of a level that follows, s
 const GONE_FADE_S = 0.03, FOLLOW_TC_S = 0.05;
+// s the player's own crash voices fade over when its car is RESET: quick, but no click
+const RESET_FADE_S = 0.25;
 export const CRASH_LOG: CrashLogEntry[] = [];
 
 /**
@@ -230,7 +232,7 @@ function followOf(ctx: BaseAudioContext, gain: GainNode, out: AudioNode, event: 
 }
 
 /**
- * Notes a RESET of the player's car: its own crash voices follow their distance from now on.
+ * Notes a RESET of the player's car: its own crash voices fade out quickly (followList).
  */
 export function noteCarReset(): void {
   if (FIX.soundgone) resetCount++;
@@ -248,8 +250,9 @@ function isAnyLive(cars: readonly object[], live: ReadonlySet<object>): boolean 
 }
 
 /**
- * One list of voices a frame: a voice whose cars are all gone fades out; the others' level
- * follows their distance from the player (an own crash only after a reset since it).
+ * One list of voices a frame: a voice whose cars are all gone fades out, an own crash's after a
+ * reset of the player's car fades out quickly; the others' level follows their distance from
+ * the player (an own crash keeps its level until a reset).
  * @param list the voices
  * @param youX the player's x, m
  * @param youY the player's y, m
@@ -266,7 +269,12 @@ function followList(list: CrashVoice[], youX: number, youY: number,
       fadeAndStop(voice.source, voice.gain, now, GONE_FADE_S);
       continue;
     }
-    if (follow.isOwn && follow.resets === resetCount) continue;
+    if (follow.isOwn) {
+      if (follow.resets === resetCount) continue;
+      list.splice(slot, 1);
+      fadeAndStop(voice.source, voice.gain, now, RESET_FADE_S);
+      continue;
+    }
     const level = crashNearness(Math.hypot(follow.x - youX, follow.y - youY), follow.size);
     if (Math.abs(level - follow.last) < 0.002) continue;
     follow.last = level;
