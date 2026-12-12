@@ -10,7 +10,6 @@ import { SCRAPE_HARD_KINDS, CRASH_PARTS } from '../crashtable.ts';
 import type { CrashEvent, ScrapeEvent } from '../audiocrash.ts';
 import type { PartNote, PartSlide } from '../crashqueue.ts';
 import { game, shared } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { rolling } from '../roll.ts';
 import { rollHeft } from '../audiorollheft.ts';
 import type { HeftBody } from '../audiorollheft.ts';
@@ -87,10 +86,10 @@ export function stepCrashSounds(): void {
   SCRAPES.length = 0;
   if (!isSirenQuiet()) {
     const you = game.car;
-    // (?rollsound: your own trailer is yours too; a rolling body sounds as heavy as it is)
-    const mine = (FIX.rollsound ? (you as HeftBody).trailer : null) ?? null;
+    // (your own trailer is yours too; a rolling body sounds as heavy as it is)
+    const mine = (you as HeftBody).trailer ?? null;
     const isMine = (who: object) => who === you || (!!mine && who === mine);
-    const heft = (who: object, size: number) => !FIX.rollsound || !rolling(who as never) ? size
+    const heft = (who: object, size: number) => !rolling(who as never) ? size
       : size * rollHeft(who as HeftBody, who === you && mine && rolling(mine as never) ? mine
         : null);
     // (a fence broken or a hut smashed this frame: that car crash plays no knock layer too)

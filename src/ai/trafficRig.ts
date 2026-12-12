@@ -25,7 +25,7 @@ const ROOM_AHEAD_M = 45, ROOM_BEHIND_M = 50;
 // the tractors, picked at random
 const TRACTORS = ['scanyah-r450', 'volvoh-fh460'];
 // the trailers by a rough real-world mix (the owner 12-08: military 1 %); a choice that is not on
-// (?cargo, ?cargomore) is the curtainsider
+// (?cargomore) is the curtainsider
 const TRAILER_MIX: [string, number][] = [
   ['curtain', 39], ['box', 15], ['flatbed-pallets', 5], ['flatbed-pipes', 5],
   ['flatbed-container', 5], ['tanker-fuel', 5], ['tanker-milk', 5], ['haulage-logs', 5],

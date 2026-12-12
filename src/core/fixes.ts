@@ -65,7 +65,8 @@
 // (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
 // beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09;
 // bowwave passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942,
-// mf8s, nova500, renolt4, citarro, looserocks) passed 12-12.)
+// mf8s, nova500, renolt4, citarro, looserocks) passed 12-12; cargo, cargospill, cargoroll,
+// truckdebris, rollsound passed 12-12.)
 import { envValue } from './debug.ts';
 
 /**
@@ -129,10 +130,6 @@ export const FIX = {
   // ?turiniclear: Turini's mid-stage dressing on the racing line moves to the outside of its bend
   // (world/levels/turiniclear.ts)
   turiniclear: atLoad('turiniclear'),
-  // ?rollsound (owner 12-08: "there wasn't any crash sounds when it rolled over"): a rolled lorry
-  // or trailer sounds as big as it is - its impacts and roll crunch scaled by its mass, its own
-  // trailer heard as yours (audiorollheft.ts, game/crashsounds.ts)
-  rollsound: atLoad('rollsound'),
   // ?safariford: Safari's two splashes as a shallow stream band across the road, not round pools
   safariford: atLoad('safariford'),
   turini: atLoad('turini'),
@@ -157,13 +154,8 @@ export const FIX = {
   // ?dakarhint (owner 12-06 v2, to judge): a gold tick on the compass ring
   // toward the next gate
   dakarhint: atLoad('dakarhint'),
-  // lorry CARGO (docs/specs/cargo.md, owner 12-07; phase A, your own rig): the trailers as data
-  // (a flatbed with pipes, pallets or a container, a box, a fuel and a milk tanker) in the garage's
-  // TRAILER row, their loads' mass and height, their pictures; and, apart, the tankers' spills
-  cargo: atLoad('cargo'),
-  cargospill: atLoad('cargospill'),
-  // more of them (needs ?cargo): the timber trailer with logs, a military flatbed with a tarpaulin,
-  // and a car transporter, loaded and empty
+  // more lorry CARGO (docs/specs/cargo.md): the timber trailer with logs, a military flatbed with
+  // a tarpaulin, and a car transporter, loaded and empty
   cargomore: atLoad('cargomore'),
   cargoloose: atLoad('cargoloose'),
   longcam: atLoad('longcam'),
@@ -174,8 +166,6 @@ export const FIX = {
   // ?wrcshade (owner 12-12): the rally stages' ground in the standard stepped shading, its height
   // read from the nearest road point, not the climb shade (Spikes Peak keeps the climb shade)
   wrcshade: atLoad('wrcshade'),
-  cargoroll: atLoad('cargoroll'),
-  truckdebris: atLoad('truckdebris'),
   // ?finishplace (owner 12-12: the finish jingle after a stage): the player's place from the
   // results table (raceflow.ts endRace), stages and penalties included
   finishplace: atLoad('finishplace'),

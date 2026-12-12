@@ -1,4 +1,4 @@
-// physics/cargoloose.ts - A TRAILER'S LOAD CAN COME OFF (?cargoloose with ?cargo).
+// physics/cargoloose.ts - A TRAILER'S LOAD CAN COME OFF (?cargoloose).
 // The load is pieces (pallets, pipes, logs, crates, a container, a box's freight, a transporter's
 // cars) each with a place on the trailer and its own damage, held by straps that wear. A hard hit
 // on the trailer, a roll, or REALLY rough driving (a hard landing, a long hard corner, kerbs and
@@ -132,7 +132,7 @@ export function hasLoad(cargo: string | undefined): boolean {
     REPORTED.add(cargo);
     console.warn(`cargoloose: no load layout for cargo "${cargo}"`);
   }
-  return !!FIX.cargoloose && !!FIX.cargo && !!layout;
+  return !!FIX.cargoloose && !!layout;
 }
 
 /**

@@ -31,7 +31,6 @@ import type { CarInput } from '../vehicle.ts';
 import type { RaceFlow } from '../raceflow.ts';
 import { stepAIRange } from '../physics/lowrange.ts';
 import { aiPitPutBack, pitRule, pitsOn } from './pitstop.ts';
-import { FIX } from '../core/fixes.ts';
 import { towedBodies } from '../physics/trailer.ts';
 
 // AI RESET (requirement: reset AI should reset like the player's, at the edge of the track):
@@ -172,7 +171,7 @@ export function aiWant(entry: AiEntry, dt: number) {
   const want = entry.drv.drive(car, dt, () => (
     { obstacles: entry.obs,
       cars: [game.car, ...game.ai.map((other) => other.car),
-        ...(FIX.cargo ? towedBodies(game.car) : []),
+        ...towedBodies(game.car),
         ...(LEVEL.endless ? game.traffic.ourSide : [])].filter((other) => other !== car
           && sameLevel(other, car)),
           hold: startHeld(), lap, road: roadCtx(),

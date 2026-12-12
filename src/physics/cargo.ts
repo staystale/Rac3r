@@ -4,8 +4,7 @@
 // and for a tanker a liquid that can get out (world/oil.ts). The trailer stays the one pinned
 // body of physics/trailer.ts: its mass and the height of its centre of gravity change, and with
 // them the pin's weight on the tractor, its acceleration and braking, and the sideways g at which
-// it lifts. Behind ?cargo (core/fixes.ts): without it the garage offers the half-loaded
-// curtainsider or none, as before.
+// it lifts.
 import { FIX } from '../core/fixes.ts';
 
 /** A trailer body with a load: what the garage's TRAILER row cycles through. */
@@ -54,12 +53,12 @@ export const CARGO_CHOICES: CargoChoice[] = [
 ];
 
 /**
- * A garage choice's cargo, when ?cargo is on.
+ * A garage choice's cargo, .
  * @param choiceId the TRAILER row's choice
- * @returns its body and load, or undefined (the curtainsider, none, or ?cargo off)
+ * @returns its body and load, or undefined (the curtainsider or none)
  */
 export function cargoOf(choiceId: string | undefined): CargoChoice | undefined {
-  if (!FIX.cargo || !choiceId) return undefined;
+  if (!choiceId) return undefined;
   const choice = CARGO_CHOICES.find((entry) => entry.id === choiceId);
   return choice && (!choice.more || FIX.cargomore) ? choice : undefined;
 }

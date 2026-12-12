@@ -11,7 +11,6 @@ import { clampWorld } from '../world/crossings.ts';
 import { mirrorLamps, stepTrailer, type Tractor } from '../physics/trailer.ts';
 import { stepTankerLeak } from '../world/tankspill.ts';
 import { stepRigRoll } from '../physics/trailroll.ts';
-import { FIX } from '../core/fixes.ts';
 import { stepLoad } from '../physics/cargoloose.ts';
 import { throwLoad } from '../world/loadthrow.ts';
 
@@ -39,13 +38,11 @@ export function stepRigTrailer(car: Tractor, brake: number, dt: number, world: R
   stepLoad(car as never, trailer as never, dt, world.rnd);
   if (trailer.load) trailer.load.carsOk = true;
   throwLoad(trailer as never, world.cones as never, world.traffic as never);
-  // (?cargo: it rides the ground's height - on a hill or an elevated road its z stayed 0, and a car
+  // (it rides the ground's height - on a hill or an elevated road its z stayed 0, and a car
   // 1.4 m or more above that passed over it: contact.ts apartInAir)
-  if (FIX.cargo) {
-    trailer.zF = trailer.groundF;
-    trailer.zR = trailer.groundR;
-    trailer.z = (trailer.groundF + trailer.groundR) / 2;
-  }
+  trailer.zF = trailer.groundF;
+  trailer.zR = trailer.groundR;
+  trailer.z = (trailer.groundF + trailer.groundR) / 2;
   // (the trailer tips and rolls, with its cab or alone - physics/trailroll.ts)
   stepRigRoll(car, trailer, { vx: vx0, vy: vy0 }, () => stepTrailer(car, brake, dt),
     (body) => stepRoll(body, dt, (kind, side, weight) => hitRoll(body, kind, side, weight)), dt);

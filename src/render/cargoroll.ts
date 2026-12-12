@@ -3,7 +3,7 @@
 // stage. The rolled body (render/rollbody.ts) is made from a
 // profile (the roof line along the length, render/carprofile.ts), how round its section is, and a
 // side picture painted from them. A cargo trailer's spec carries `cargo` (physics/cargo.ts), and
-// with ?cargoroll the three come from its own: a profile for each (a flatbed's low deck with its
+// the three come from its own: a profile for each (a flatbed's low deck with its
 // load standing on it, a tanker's barrel, a tarpaulin's dome ...), a roundness (a barrel rolls
 // round, a container is a box), and a side painted over the base: corrugated container, strapped
 // pipes, wrapped pallets, a barrel's rings and shading, bark and bunks, a tarpaulin's ribs, the
@@ -64,10 +64,10 @@ const ROUND: Record<string, number> = {
 /**
  * Whether a spec draws with its own cargo's roll body.
  * @param spec the car as drawn
- * @returns true for a cargo trailer with ?cargoroll
+ * @returns true for a cargo trailer
  */
 export const hasCargoRoll = (spec: { cargo?: string }): boolean =>
-  !!FIX.cargoroll && !!spec.cargo && (!!PROFILES[spec.cargo] || spec.cargo.endsWith(':bare'));
+  !!spec.cargo && (!!PROFILES[spec.cargo] || spec.cargo.endsWith(':bare'));
 
 /**
  * Whether a cargo's load is its pieces, drawn one by one over the bare rolled deck (?cargoloose,

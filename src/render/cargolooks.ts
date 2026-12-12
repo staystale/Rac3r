@@ -1,5 +1,5 @@
 // render/cargolooks.ts - THE TRAILER BODIES AND THEIR LOADS from above (physics/cargo.ts; a trailer
-// spec's `cargo` id, set by physics/trailer.ts with ?cargo): a flatbed with steel pipes, pallets
+// spec's `cargo` id, set by physics/trailer.ts): a flatbed with steel pipes, pallets
 // or a container, a dry freight box, a fuel and a milk tanker, nose +x with the kingpin at the
 // front. The sprite is cached by id and cargo (render/carsprite.ts), so each is painted once.
 import { CHR, TAIL, type SpriteCtx } from "./carsprite.ts";

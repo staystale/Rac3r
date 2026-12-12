@@ -1,11 +1,10 @@
 // world/tankspill.ts - A TANKER'S SPILL (docs/specs/cargo.md, owner 12-07: "any fluid should work
-// with our existing fluid systems"; ?cargospill with ?cargo): a hard hit on a fuel or milk
+// with our existing fluid systems"): a hard hit on a fuel or milk
 // tanker's side, a roll, opens a leak at its rear; the litres run out as ground cover - the same
 // oil cells (world/ oil.ts, kinds 'fuel' and 'milk': their own grip and look, wet.ts) laid under
 // the hole every DROP_S while it runs - and the trailer's mass falls as it empties. No fire
 // (owner 12-07: "no fire for now"). A tank that is not leaking, or any other trailer or car,
 // takes the usual oil path.
-import { FIX } from '../core/fixes.ts';
 import { cargoOf } from '../physics/cargo.ts';
 import { crashOil, rollOil, spillOil, SPILL_GEN, DROP_TRIES } from './oil.ts';
 import { noteLiquid } from '../liquidqueue.ts';
@@ -49,7 +48,6 @@ const VALVE_SHARE = 0.92;
  * @returns its liquid, or null
  */
 function liquidOf(body: TankBody): 'fuel' | 'milk' | null {
-  if (!FIX.cargospill) return null;
   return cargoOf(body.spec.cargo)?.liquid ?? null;
 }
 
@@ -232,13 +230,13 @@ function dripCell(body: TankBody, liquid: 'fuel' | 'milk'): void {
 interface SpilledCar extends TankBody { vx: number; vy: number; crossing?: number }
 
 /**
- * A towed trailer has no engine and no sump: it spills no engine oil (with ?cargospill; a rolled
+ * A towed trailer has no engine and no sump: it spills no engine oil (a rolled
  * trailer was leaving oil, black with a violet rim, that a car's engine would).
  * @param car the car or trailer
  * @returns true for a trailer
  */
 const isTrailer = (car: TankBody): boolean =>
-  FIX.cargospill && String(car.spec.id).split('#')[0] === 'scanyah-trailer';
+  String(car.spec.id).split('#')[0] === 'scanyah-trailer';
 
 /**
  * A hard hit's spill (damage.ts hit): a tanker's tank, else the engine's oil (world/oil.ts).

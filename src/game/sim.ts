@@ -43,7 +43,6 @@ import { stepCrashSounds } from './crashsounds.ts';
 import { stepLiquidSounds } from './liquidsounds.ts';
 import { stepMoreSounds } from './moresounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
-import { FIX } from '../core/fixes.ts';
 import { stepRigTrailer } from './rigstep.ts';
 import { towedBodies } from '../physics/trailer.ts';
 
@@ -546,12 +545,12 @@ export function stepTrafficContacts(tcars: TrafficVehicle[]) {
 }
 
 /**
- * The cars the traffic and the AI see as real cars: the AI field, and with ?cargo the player's
+ * The cars the traffic and the AI see as real cars: the AI field, and the player's
  * trailer too (traffic drove through a rig's trailer - it saw only the cab).
  * @returns the cars
  */
 export function realCars() {
-  return [...game.ai.map((entry) => entry.car), ...(FIX.cargo ? towedBodies(game.car) : [])];
+  return [...game.ai.map((entry) => entry.car), ...towedBodies(game.car)];
 }
 
 /**

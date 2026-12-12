@@ -56,9 +56,9 @@ export const isTractorId = (carId: unknown): boolean =>
 // the garage's TRAILER row for a tractor unit (menu/garage.ts; owner: no load chooser): none, or
 // the half-loaded curtainsider - hitched unless the player chose none
 export const TRAILER_CHOICES = [{ id: 'curtain', name: 'CURTAINSIDER · HALF-FULL' },
-  // (?cargo: the flatbeds, the box and the tankers with their loads - physics/cargo.ts)
-  ...(FIX.cargo ? CARGO_CHOICES.filter((choice) => !choice.more || FIX.cargomore)
-    .map((choice) => ({ id: choice.id, name: choice.name })) : []),
+  // (the flatbeds, the box and the tankers with their loads - physics/cargo.ts)
+  ...CARGO_CHOICES.filter((choice) => !choice.more || FIX.cargomore)
+    .map((choice) => ({ id: choice.id, name: choice.name })),
   { id: 'none', name: 'WITHOUT' }];
 
 /**
@@ -72,7 +72,7 @@ export function chooseTrailer(car: Tractor, choice: string | undefined): void {
   car.trailerChoice = choice;
   if (choice === 'none') car.trailer = null;
   // (a trailer hitched before the choice - the menus' own steps - is built again, if it is not
-  // the chosen one; ?cargo off, both are the curtainsider and it stays)
+  // the chosen one)
   else if (car.trailer === null
     || (car.trailer && car.trailer.spec.cargo !== cargoOf(choice)?.id)) {
     car.trailer = undefined;
@@ -119,7 +119,7 @@ const ROLL_RES = 0.006, BRAKE_SHARE = 0.9;
 /**
  * The trailer's full spec: its row (newcars.ts SCANYAH_TRAILER) and its paint parts over a spec's
  * shared defaults (the tractor's), its wheelbase (the pin to its axle group) and its yaw inertia
- * (a box's: no izzK, a car's feel); with ?cargo a garage choice's body and load set its mass and
+ * (a box's: no izzK, a car's feel); a garage choice's body and load set its mass and
  * the height of its centre of gravity (physics/cargo.ts).
  * @param choiceId the garage's TRAILER choice (none: the half-loaded curtainsider)
  * @returns the spec
