@@ -404,7 +404,8 @@ export const SUSP_ROD = 8;
 // the tearing hit's size, 0..1 (damage.ts: (add - WHEEL_HIT) / WHEEL_HIT), from which it takes the
 // STRUT, and from which the WISHBONE too (a closed car); an open car always its wishbone, from
 // OPEN_SECOND a second
-const STRUT_FROM = 0.3, WISHBONE_FROM = 0.65, OPEN_SECOND = 0.5;
+export const WISHBONE_FROM = 0.65;
+const STRUT_FROM = 0.3, OPEN_SECOND = 0.5;
 
 /**
  * How far out from the car's middle line a torn-off wheel's corner touches the road, m:

@@ -16,8 +16,8 @@ import { END_CRUSH_SHARE, REAR_CRUSH_SHARE, SIDE_CRUSH_SHARE } from "./cardamage
 import { SPRITE_PPM } from "./shared.ts";
 import { bitsOf } from "../carbits.ts";
 import type { CarSprite, RenderCar } from "./types.ts";
-import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_STRUT, SUSP_WISHBONE }
-  from "../world/debris.ts";
+import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_STRUT, SUSP_WISHBONE,
+  WISHBONE_FROM } from "../world/debris.ts";
 import { FIX } from '../core/fixes.ts';
 import { springColourOf } from './springcolours.ts';
 
@@ -233,20 +233,22 @@ export function railBendRad(size: number): number {
     / (1 - BEND_FROM));
 }
 
-// ?bentarms: the arms (and shaft) a torn wheel left on the car are bent by the same tear as the
-// rail: at the full bend the hub end is swept back toward the rear by ARM_SWEEP_PX (sprite px,
-// about a third of the 0.6 m arm stub: the road drags the broken end rearward) and pulled in toward
-// the body by ARM_PULL_SHARE (0..1 of the stub's length: a bent arm reaches less far out)
-export const ARM_SWEEP_PX = 3, ARM_PULL_SHARE = 0.6;
+// ?bentarms: the arms (and shaft) a torn wheel left on the car are always bent, more with a bigger
+// tear. At the full bend the hub end is swept back toward the rear by ARM_SWEEP_PX (sprite px: the
+// road drags the broken end rearward; 6 px is 0.35 m, so it reads at phone size) and pulled in
+// toward the body by ARM_PULL_SHARE (0..1 of the stub's length: a bent arm reaches less far out).
+// ARM_MIN_SHARE (0..1) is the bend of the smallest tear: a torn corner is never straight.
+export const ARM_SWEEP_PX = 6, ARM_PULL_SHARE = 0.6, ARM_MIN_SHARE = 0.5;
 
 /**
- * How bent the arms a torn wheel left are: the rail's bend (railBendRad) as a share of its full
- * bend.
+ * How bent the arms a torn wheel left are, by the tearing hit's size: ARM_MIN_SHARE for the
+ * smallest, 1 at the size from which the wishbone is thrown instead (world/debris.ts).
  * @param size the tearing hit's size, 0..1
- * @returns 0 (straight, or the switch off) .. 1 (the full bend)
+ * @returns 0 (the switch off) or ARM_MIN_SHARE..1 (the full bend)
  */
 export function armBendShare(size: number): number {
-  return FIX.bentarms && bendDeg > 0 ? railBendRad(size) / (bendDeg * Math.PI / 180) : 0;
+  if (!FIX.bentarms) return 0;
+  return ARM_MIN_SHARE + (1 - ARM_MIN_SHARE) * Math.max(0, Math.min(1, size / WISHBONE_FROM));
 }
 
 /**
