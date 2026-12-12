@@ -101,6 +101,13 @@ citarro deleted) -> foreman. (3) ROLL-OFF ON WHEELS: "only if straps are broken 
 whose strap has broken rolls on its wheels (rolling resistance, not crate friction) so pulling away /
 uphill rolls it off the back; a strapped car never moves -> J after the roll-release job. Also told
 the owner about ?longcam (waits for the phone test; cargo link + &longcam=1).
+DONE 12-12: H (Sonnet) on BENT ARMS (worker/h-bentarms, bentarms worktree, ?bentarms). J told the
+roll-off-on-wheels job (after roll-release). BATCH 12 PASS committed 4991663d (local; switches gone,
+testlist/TODO/NOTES) + 24 DEAD switches of batches 8-11 removed (passed 12-07 in b4eaf57e, resurrected
+by a later merge, no reader). Load check queued behind the browser lock, then push + serve.
+FOLLOW-UP (owner rule, no need to ask): batch 12's road cars (Fyat Nova 500 F, Renolt Four GTL, maybe
+the Citarro) are NOT in the highway traffic ("no licensed counts offline") -> add their DVLA share
+after K's batch 13 (same files).
 
 ## Where we are (12-09 evening, after the reboot)
 
