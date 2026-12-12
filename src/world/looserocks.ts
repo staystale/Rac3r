@@ -1,4 +1,4 @@
-// world/looserocks.ts - THE LITTLE ROCKS MOVE (?looserocks, owner 12-07: "all the little rocks
+// world/looserocks.ts - THE LITTLE ROCKS MOVE (owner 12-07: "all the little rocks
 // should move"): every static 'rock' prop up to SMALL_ROCK_S m across becomes a loose stone of the
 // cones system (cones/stones.ts - the movable stones of Spikes Peak: shoved when hit, the heavier
 // barely, asleep and free when untouched), by the one size rule of spikesdress.ts stoneKindOf.

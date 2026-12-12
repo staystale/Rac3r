@@ -59,6 +59,21 @@ export function spikeStones(sub: Subtrack, endDist: number): Prop[] {
 }
 
 /**
+ * A movable stone's kind by chance (a pebble, a rock, a small boulder): the one mix of every
+ * stone scatter.
+ * @param rand the stream (0..1)
+ * @returns stone, stonemid or stonebig
+ */
+export function rollStoneKind(rand: () => number): string {
+  let pick = rand(), kind = ROCK_SIZES[0][0];
+  for (const [size, share] of ROCK_SIZES) {
+    kind = size;
+    if ((pick -= share) <= 0) break;
+  }
+  return kind;
+}
+
+/**
  * The movable stones: on the inside edge of each tight corner, now and then on any edge - at most
  * SPIKE_ROCKS_MAX, the first ones up the road kept.
  * @param sub the road
@@ -76,11 +91,7 @@ export function spikeRocks(sub: Subtrack, endDist: number): Cone[] {
     const spot = pointAtDist(sub, dist), off = side * (half - ROCKS_IN_M + rand()
       * (ROCKS_IN_M + ROCKS_OUT_M));
     const x = spot.x + spot.nx * off, y = spot.y + spot.ny * off;
-    let pick = rand(), kind = ROCK_SIZES[0][0];
-    for (const [size, share] of ROCK_SIZES) {
-      kind = size;
-      if ((pick -= share) <= 0) break;
-    }
+    const kind = rollStoneKind(rand);
     if (kind === 'stone') out.push({ kind, x, y, rot: rand() * Math.PI * 2 });
     else {
       // (a stone bigger than a pebble is moved out to ROCKS_BIG_GAP_M past the edge)

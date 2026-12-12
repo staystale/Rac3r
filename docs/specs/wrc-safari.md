@@ -22,7 +22,7 @@ Dressed as the generated rally stages are (`world/levels/wrcdress.ts`: chevrons,
 boards, marshals, service park); no painted lines on the earth (`sub.noLines`); no Spikes Peak cliff dressing
 (no drops, no scree, `roadRiseAt` returns none: soft shading); the fair rules (tape cut at props and tight
 bends, stones off the edge, hairpin climb flattening, fair far ground) are the default; small rocks (up to
-1.2 m: termite mounds and stones) are loose stones with `?looserocks`. Acacias and boulders keep 5 m off the
+1.2 m: termite mounds and stones) are loose stones. Acacias and boulders keep 5 m off the
 road's edge. Two water splashes (scenery water covers, 16 m long) cross the road at 38 % and 72 %.
 
 ## Built

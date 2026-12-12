@@ -6,6 +6,7 @@ import type { LevelObj } from '../cones/coneTypes.ts';
 import { insidePolygon } from '../world/zones.ts';
 import { cityStretchAt } from './cityplan.ts';
 import { layRoadChevron } from './chevrons.ts';
+import { layVergeStones } from './vergestones.ts';
 // the roadside debris mix (weights by repetition: pallets / boxes / tarps are what really ends up
 // on a hard shoulder) + paint for bins, barrels, bumpers, tarps
 const DEBRIS_PICK = [
@@ -268,5 +269,6 @@ export function layLooseRoadside(ctx: DressCtx) {
       layTyreStacks(ctx, loot, i, dist);
       if (!desert) layConeTaper(ctx, loot, i, dist);
     }
+    layVergeStones(ctx);
   }
 }

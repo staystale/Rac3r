@@ -1,6 +1,6 @@
-// rockcheck.mjs - THE LITTLE ROCKS MOVE (?looserocks, world/looserocks.ts): per level, the static
-// 'rock' props up to SMALL_ROCK_S m across (it must be 0 with the switch on: every one a loose stone)
-// and the loose stones. LOOSEROCKS=1 node tools/rockcheck.mjs [level ...]
+// rockcheck.mjs - THE LITTLE ROCKS MOVE (world/looserocks.ts): per level, the static
+// 'rock' props up to SMALL_ROCK_S m across (it must be 0: every one a loose stone)
+// and the loose stones. node tools/rockcheck.mjs [level ...]
 import { pathToFileURL } from 'node:url';
 const imp = (path) => import(pathToFileURL(process.cwd() + path).href);
 const { addStageLevels } = await imp('/src/stagegen.ts'); addStageLevels();
@@ -24,4 +24,4 @@ for (const entry of LEVELS) {
 }
 console.log(rows.join('\n'));
 console.log(`rockcheck (small = up to ${SMALL_ROCK_S} m): ${levels} levels, small static rocks ${small}, loose stones ${loose}`);
-process.exitCode = process.env.LOOSEROCKS && small ? 1 : 0;
+process.exitCode = small ? 1 : 0;

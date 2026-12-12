@@ -48,7 +48,7 @@ export function clearOfRoute(build: Build, x: number, y: number, radius: number)
  * @param onRoute true: the route's line may run through it (the wadis)
  * @returns the spot, or null when none was free
  */
-function findSpot(build: Build, radius: number, offMin: number, offMax: number,
+export function findSpot(build: Build, radius: number, offMin: number, offMax: number,
   onRoute = false): Place | null {
   const { rand, route, taken, lengthM } = build;
   for (let attempt = 0; attempt < TRIES; attempt++) {

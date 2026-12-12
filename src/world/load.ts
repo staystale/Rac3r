@@ -1,7 +1,7 @@
 import { BASE_FLOOR, inStandardFloor, setFloor, setRect } from "./bounds.ts";
 import { cutTapeAtSolids, tooTightForTape } from './tapefair.ts';
 import { looseSmallRocks } from './looserocks.ts';
-import { FIX } from '../core/fixes.ts';
+import { addSmallStones } from './morestones.ts';
 import { menuCatOf } from './levels/category.ts';
 import { LEVEL, setActiveLevel } from "./state.ts";
 import { SURFACES, SURFACE_TRAP } from "./surfaces.ts";
@@ -277,12 +277,13 @@ function garagePass(level: Level): void {
 // the post-passes every level gets (tape, knockable signs) — exported for generated levels
 // (stagegen.ts)
 export function finishLevel(level: Level): Level {
-  // (?looserocks: the small static rocks become loose stones - before the tape, which they do not
-  // stop)
-  if (FIX.looserocks) looseSmallRocks(level);
+  // (the small static rocks become loose stones - before the tape, which they do not stop)
+  looseSmallRocks(level);
   tapePass(level);
   garagePass(level);
   knockPass(level);
+  // (last: it keeps clear of everything the passes above laid)
+  addSmallStones(level);
   return level;
 }
 // the floor rectangle of the current level (S-B): LEVEL.bounds, else the square +-FLOOR

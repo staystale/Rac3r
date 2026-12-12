@@ -20,7 +20,7 @@ runs it: the section and direction are ASSUMED. The AI line predicts 2.5 min.
 Dressed as the generated rally stages are (`wrcdress.ts`, desert theme: chevrons, flags, cones, gantries,
 boards, marshals, service park); no painted lines (`sub.noLines`); no Spikes Peak cliff dressing (no drops,
 `roadRiseAt` none); the fair rules (tape, stones off the edge, hairpin rise flattened with
-`flattenHairpinRise`, fair far ground) default; small rocks (up to 1.2 m) loose with `?looserocks`.
+`flattenHairpinRise`, fair far ground) default; small rocks (up to 1.2 m) are loose stones.
 Dry-stone walls are lines of 1.5 m stones 7 m off the road's edge for 55 m, one stretch in 300 m; olive
 trees are the dry scrub trees; boulders and trees keep 5 m off the road's edge.
 

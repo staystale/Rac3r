@@ -19,6 +19,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-12, THE LITTLE ROCKS MOVE (owner: "make small stones standard on every level, movable"; ?looserocks deleted, the default)
+
+- [x] Built 12-08 (world/looserocks.ts): every static rock prop up to 1.2 m across is a loose stone of the cones system in the one post-pass of finishLevel. Worlds that changed with it: the levels that had small rocks (see NOTES).
+
 ## PASSED 12-12, CAR BATCH 12
 
 - [x] PASSED 12-12 (owner: "New cars ok" / batch 12 passes: yes; names as proposed; switches deleted, the cars in the roster and classes by default): CAR BATCH 12, THE THIN CLASSES - BUILT 12-12 (worker K; names PROPOSED, owner to approve; each behind its own switch, src/newcars17.ts, render/newcarlooks16.ts, carbits13.ts, render/carprofile2.ts): ?xjr9 Jagwar XJR-9 and ?c9 Sowber-Mershady C9 (Proto / Group C), ?r18tdi Ordi R18 TDI and ?p908 Pugoat 908 HDi FAP (Proto / LMP1, non-hybrid), ?silverardo Chevvy Silverardo Trophy Truck (Trophy truck), ?bigfut Bigfut Monsta Truck (Monster truck), ?fent942 Fent 942 Varrio and ?mf8s Massie Fergusson 8S.265 (Tractor), ?nova500 Fyat Nova 500 F and ?renolt4 Renolt Four GTL (Hatch up to 1.2 L City), ?citarro Mershady Citarro (Bus). Not built: the Porsche 962C (no figures found), the Porsche 919 and Toyota TS050 (hybrids: no hybrid system), the Mini 850 (one car, many specs: the roster's Minnie Cooped S). No traffic share (no licensed counts offline). Real figures cited in the row comments and tools/lib/realfigures.mjs, EST marked.
