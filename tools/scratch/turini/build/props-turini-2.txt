@@ -1,0 +1,2 @@
+turini-2 props+cones 2434 finish 3044 | on road (gap<0): 38 | within 1 m of edge: 39 | within 1-2.5 m: 790
+  verge    block:3 crowd:12 stone:43 stonebig:9 stonemid:26 cone:185 tapepost:509 chevron:1 flag:2
