@@ -19,6 +19,12 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-13 EVENING (owner phone test: "pass"), the default - rigstart
+
+Made the default by the foreman (ff6ca17a).
+
+- [x] ROLLING START WITH RIGS (owner 12-13: "rolling starts in lorries with trailers: the grid spacing doesn't correct itself to a larger spacing and they collide at the start; maybe just adjust the grid spacing"): the standing grid is length-aware (gridlen.ts), the rolling formation is not. MERGED (worker AO, worker/rigstart 84a708fd) ?rigstart: cause = the endless highway's own grid (highwayrace.ts hwSlot: 14 m rows / 7 m stagger for 5 m cars, not gridlen.ts), each ~17 m rig's trailer laid over the next rig (overlap -1.87 m, 13 pairs touched, all 6 pins free by 10 s); circuits/ovals/standing grids were already length-aware. Fix: hwSlot no nearer than gridlen slotBackM, traffic span cleared that far. Highway all-rig / mixed: min gap -1.87 -> +1.10 m, contacts 13 -> 0, pins broken 6 -> 0; plain cars and every circuit identical; the last rig 24.7 m further back (~1 s later over the line). SAME cause as AM's highway shedding. Hashes off SAME. PHONE: &rigstart=1.
+
 ## PASSED 12-13 LATE (owner phone test), the default - soundlevels, oiltanker
 
 Owner 12-13: "the sounds and oil tanker pass". Made the default by the foreman (dd109249): switches, gates and test entries removed. The entries as they stood:
