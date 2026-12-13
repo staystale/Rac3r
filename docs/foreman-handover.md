@@ -19,7 +19,7 @@ trailer axle 0.6 of tip point, lean, keep-on) gives fewer offs / more laps / sli
 rolls doubled (Thruston 1.11 -> 2.42, oval 0.69 -> 2.13) and hits up -> not merged (measurably-better
 rule). RETASKED 02:15: root cause of a lone rig entering R17 at 10 m/s vs a 7 m/s plan, then the
 bunching, lean 6-seed keep/drop, full tables vs base. Second PC on overnight for the batteries.
-CI b1d2b678 (12-13): verify GREEN; checks RED on 2 only: laplengths (the 13 levels passed 12-12 had no stored length -> table regenerated 4917a7bd, additions only) and propcheck TURINI: 9 solid props on the road (7 blocks 5x5, an 18 m board, a marshal; mid-stage, trackDist 2247-5466; never checked while ?turini was a switch). Worker W (Sonnet, worker/turiniprops) diagnosing + fixing behind ?turiniprops. No new CI run until W is merged.
+CI b1d2b678 (12-13): verify GREEN; checks RED on 2 only: laplengths (the 13 levels passed 12-12 had no stored length -> table regenerated 4917a7bd, additions only) and propcheck TURINI: 9 solid props on the road (7 blocks 5x5, an 18 m board, a marshal; mid-stage, trackDist 2247-5466; never checked while ?turini was a switch). Worker W fixed it: ?turiniprops MERGED 615f4725 and SERVED on both links (page errors none). CI propcheck stays red until the owner passes ?turiniprops (switch off = old Turini). No new CI run tonight.
 Disk: ~10.9 GB free after deleting 3 ref copies + 15 merged worktrees (junction first).
 
 ## Where we are (12-12 morning)
