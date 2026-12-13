@@ -298,7 +298,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
       { latT, vMul, prof });
   ({ latT, vMul, prof } = traffic);
   // (a towing rig stays on the road, going round a car or not - ai/rigLine.ts)
-  if (spec.aiRig && path === main) latT = rigKeepOn(lineOff + latT, drv.line.hw) - lineOff;
+  latT = rigKeepOn(spec.aiRig, path === main, lineOff + latT, drv.line.hw) - lineOff;
   const followCap = traffic.followCap;
   // OFF THE LINE INTO A CORNER (an attack, a cover, a dodge): the profile is for the
   // racing line's radius; x m further INSIDE at the apex is a radius R - x, so the corner speed

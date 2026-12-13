@@ -236,8 +236,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     throttle = 0;
     brake = 0;
   }
-  if (car.spec.aiRig && car.trailer) ({ throttle, brake } = rigPedals(state, { throttle, brake },
-    car.trailer.heading - car.heading, dt));
+  ({ throttle, brake } = rigPedals(state, car, { throttle, brake }, dt));
   return {
     steer: handbrake ? Math.sign(steer || psi) * Math.max(Math.abs(steer), 0.9) : steer,
         throttle, brake, handbrake

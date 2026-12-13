@@ -6,7 +6,7 @@
 // under a share of the trailer's tip point (rigBendSpeed: the speed plan, ai/line.ts planSpeeds).
 // The numbers a field tractor carries come from game/grid.ts towFieldTrailer.
 import type { AiRig } from '../cars.ts';
-import type { Path } from './types.ts';
+import type { AiCar, Path } from './types.ts';
 
 /** The share of its tip point (m/s2) a rig may pull at the trailer's axle on a steady bend. */
 export const RIG_TIP_SHARE = 0.7;
@@ -100,16 +100,18 @@ const HITCH_LIFT_RAD = 20 * Math.PI / 180;
  * pedal rises at BRAKE_RISE_PER_S and stays under BRAKE_MAX, less as the hitch angle grows (the
  * trailer is swinging: the brake eases, never stabs); the throttle lifts past HITCH_LIFT_RAD.
  * @param state the driver's state (rigBrake: the pedal last step)
- * @param pedals the pedals wanted (changed in place and returned)
+ * @param car the car (a rig has spec.aiRig and a trailer; any other car's pedals are returned)
+ * @param pedals the pedals wanted
  * @param pedals.throttle 0..1
  * @param pedals.brake 0..1
- * @param hitchRad the trailer's heading less the cab's, rad
  * @param dt the step, s
  * @returns the pedals
  */
-export function rigPedals(state: { rigBrake?: number },
-  pedals: { throttle: number; brake: number }, hitchRad: number, dt: number) {
-  const hitch = Math.abs(Math.atan2(Math.sin(hitchRad), Math.cos(hitchRad)));
+export function rigPedals(state: { rigBrake?: number }, car: AiCar,
+  pedals: { throttle: number; brake: number }, dt: number) {
+  if (!car.spec.aiRig || !car.trailer) return pedals;
+  const turned = car.trailer.heading - car.heading;
+  const hitch = Math.abs(Math.atan2(Math.sin(turned), Math.cos(turned)));
   const share = Math.max(BRAKE_LEAST_SHARE, Math.min(1,
     1 - (hitch - HITCH_EASE_RAD) / (HITCH_FOLD_RAD - HITCH_EASE_RAD)));
   const ceiling = BRAKE_MAX * share, last = state.rigBrake ?? 0;
@@ -132,12 +134,16 @@ export function rigLook(rig: AiRig | undefined): number {
 
 /**
  * A rig's aim held on the road: the cab's middle keeps LEAN_EDGE_M off the edge, whatever moved it
- * (a lean, a dodge round a car).
+ * (a lean, a dodge round a car). Any other car's aim is returned as it is.
+ * @param rig the rig's numbers, if it tows
+ * @param onMain on the racing line's path
  * @param aimM m off the road's middle (+ left)
  * @param halfRoadM the half width of the road, m
  * @returns m off the road's middle
  */
-export function rigKeepOn(aimM: number, halfRoadM: number): number {
+export function rigKeepOn(rig: AiRig | undefined, onMain: boolean, aimM: number,
+  halfRoadM: number): number {
+  if (!rig || !onMain) return aimM;
   const edge = Math.max(0, halfRoadM - LEAN_EDGE_M);
   return Math.max(-edge, Math.min(edge, aimM));
 }
