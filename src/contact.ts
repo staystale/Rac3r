@@ -1,6 +1,7 @@
 import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
+import { rolledFoot, type Foot, type FootBody } from './physics/rollfoot.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
 // uses for props). On overlap: the two are pushed apart along the axis of least overlap, split
@@ -31,6 +32,9 @@ export interface ContactCar {
   shake?: number;   // the camera shake a hit adds to
   crossing?: number;   // the bridge / tunnel it is on (world/crossings.ts)
   z?: number;   // the body's height, m (physics/loads.ts: what the renderer lifts it by)
+  // a trailer's roll and load: its footprint when rolled (?rollwall, physics/rollfoot.ts)
+  roll?: { phi?: number } | null;
+  load?: FootBody['load'];
 }
 
 // m: two bodies further apart than this in height pass over each other (a car in the air over the
@@ -76,6 +80,22 @@ function noteStruck(first: ContactCar, second: ContactCar, impulse: number): voi
 }
 
 /**
+ * A body's half width: its box's, or a rolled trailer's footprint (?rollwall).
+ * @param car the body
+ * @param foot its rolled footprint, or null
+ * @returns m
+ */
+const halfWidthOf = (car: ContactCar, foot: Foot | null) =>
+  foot ? (foot.high - foot.low) / 2 : car.spec.wid * boxK(car);
+
+/**
+ * How far a rolled trailer's footprint sits off its middle, across it.
+ * @param foot its rolled footprint, or null
+ * @returns m toward its +y side
+ */
+const centreOffOf = (foot: Foot | null) => foot ? (foot.high + foot.low) / 2 : 0;
+
+/**
  * One pair of cars: pushed apart and given the jolt of a hit if they overlap.
  * @param firstCar one car
  * @param secondCar the other
@@ -84,11 +104,17 @@ function noteStruck(first: ContactCar, second: ContactCar, impulse: number): voi
 export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean {
   // no allocation per call (memory diet: plain locals, no axes objects)
   const aCos = Math.cos(firstCar.heading), aSin = Math.sin(firstCar.heading),
-    aHl = firstCar.spec.len * boxK(firstCar), aHw = firstCar.spec.wid * boxK(firstCar);
+    aHl = firstCar.spec.len * boxK(firstCar), footA = rolledFoot(firstCar as FootBody),
+    aHw = halfWidthOf(firstCar, footA);
   const bCos = Math.cos(secondCar.heading), bSin = Math.sin(secondCar.heading),
-    bHl = secondCar.spec.len * boxK(secondCar), bHw = secondCar.spec.wid * boxK(secondCar);
-  const dx = secondCar.x - firstCar.x, dy = secondCar.y - firstCar.y;
-  const radiusA = Math.hypot(aHl, aHw), radiusB = Math.hypot(bHl, bHw);
+    bHl = secondCar.spec.len * boxK(secondCar), footB = rolledFoot(secondCar as FootBody),
+    bHw = halfWidthOf(secondCar, footB);
+  // (a rolled trailer's footprint sits off its middle, across it: its box's centre moves there)
+  const offA = centreOffOf(footA), offB = centreOffOf(footB);
+  const dx = secondCar.x - bSin * offB - (firstCar.x - aSin * offA),
+    dy = secondCar.y + bCos * offB - (firstCar.y + aCos * offA);
+  const radiusA = Math.hypot(aHl, aHw) + Math.abs(offA),
+    radiusB = Math.hypot(bHl, bHw) + Math.abs(offB);
   if (dx * dx + dy * dy > (radiusA + radiusB) ** 2) return false;
   let best = Infinity, nx = 0, ny = 0;
   for (let axis = 0; axis < 4; axis++) {

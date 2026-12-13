@@ -33,6 +33,13 @@ function loaded(from: number, upto: number, high: number, slope = 0): CarProfile
   return { len: 13.6, waist: DECK_M, glass: [0, 0], windows: [], roof };
 }
 
+/**
+ * The plain curtainsider's profile (drawn rolled): the box from its deck (~1.25 m) to its roof
+ * (~4.0 m) the whole length, no glass; low at each end only where its chassis rails show.
+ */
+export const CURTAIN_PROFILE: CarProfile = { len: 13.6, waist: 1.25, glass: [0, 0], windows: [],
+  roof: [[0, 1.25], [0.01, 4.0], [0.99, 4.0], [1, 1.25]] };
+
 /** Each cargo's roof line (the curtainsider's own is the plain trailer's). */
 const PROFILES: Record<string, CarProfile> = {
   'flatbed-pipes': loaded(0.07, 0.92, 2.7),

@@ -121,6 +121,11 @@ export const FIX = {
   // moves it and does not spin it, and a rolled trailer is no longer driven through
   // (cones/coneLong.ts, cones/coneCar.ts)
   loosesolid: atLoad('loosesolid'),
+  // ?rollwall (owner 12-13: the invisible wall beside a rolled trailer): a trailer lying on its
+  // side collides as the shape it is drawn as (render/rollbody.ts's section at the picture's roll
+  // step, its wheels and the load's pieces), not as its upright 2.55 m width
+  // (physics/rollfoot.ts, contact.ts, cones/coneCar.ts)
+  rollwall: atLoad('rollwall'),
   // ?stubkink (owner 12-12): the arms a torn wheel left on the car are kinked by the corner's
   // impact damage like an attached wheel's (scaled by the arm's drawn width), upright and rolled
   // (render/cars.ts drawLostWheel, render/carunder.ts), and a thrown arm, shaft or rod is never

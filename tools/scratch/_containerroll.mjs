@@ -20,7 +20,7 @@ try {
   await page.mouse.click(422, 195);
   await page.waitForTimeout(800);
   await page.evaluate(async (seed) => {
-    const game = window.__game, roll = await import('/src/roll.ts');
+    const game = window.__game, roll = await import('/src/roll.ts'), rollfoot = await import('/src/physics/rollfoot.ts');
     game.launch('lab', 'scanyah-r450', { ai: 0, trailer: 'flatbed-container', weather: { mode: 'dry', season: 2, seed } });
     await new Promise((done) => setTimeout(done, 5000));
     const car = game.car, trailer = car.trailer;
@@ -56,7 +56,13 @@ try {
       const box = game.cones.list.find((obj) => obj.kind === 'container');
       if (box) {
         const mine = { x: box.x, y: box.y, ang: box.ang, len: 12.19, wid: 2.44 };
-        const body = (car) => ({ x: car.x, y: car.y, ang: car.heading, len: car.spec.len * 0.96, wid: car.spec.wid * 0.96 });
+        // (?rollwall: the rolled trailer's box is its drawn footprint, off its middle: physics/rollfoot.ts)
+        const body = (car) => {
+          const foot = rollfoot.rolledFoot(car);
+          if (!foot) return { x: car.x, y: car.y, ang: car.heading, len: car.spec.len * 0.96, wid: car.spec.wid * 0.96 };
+          const off = (foot.high + foot.low) / 2;
+          return { x: car.x - Math.sin(car.heading) * off, y: car.y + Math.cos(car.heading) * off, ang: car.heading, len: car.spec.len * 0.96, wid: foot.high - foot.low };
+        };
         window.__worst.trailer = Math.max(window.__worst.trailer, overlap(mine, body(trailer)));
         window.__worst.tractor = Math.max(window.__worst.tractor, overlap(mine, body(game.car)));
       }
@@ -65,6 +71,8 @@ try {
     requestAnimationFrame(tick);
   }, SEED);
   await page.waitForTimeout(7000);
+  // (FORCE_SIDE=90|270: laid on that side whatever it came to rest on)
+  if (process.env.FORCE_SIDE) await page.evaluate((deg) => { const trailer = window.__game.car.trailer; trailer.roll = { phase: 'side', phi: deg * Math.PI / 180, w: 0, still: 0 }; }, Number(process.env.FORCE_SIDE));
   await page.evaluate(() => window.__spawn());
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${OUT}/roll-${tag}-a.png` });

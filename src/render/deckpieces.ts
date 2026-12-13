@@ -82,6 +82,21 @@ function showOnLean(piece: LoadPiece, lean: number): { scale: number; shift: num
 }
 
 /**
+ * Where a piece lies across the trailer as drawn (drawDeckPieces' own numbers): the sides it
+ * reaches to, from the trailer's middle. Null for a kind that is not drawn here.
+ * @param piece the piece
+ * @param lean the trailer's roll angle wrapped to -PI..PI, rad
+ * @returns the -y and +y sides, m
+ */
+export function pieceAcrossSpan(piece: LoadPiece, lean: number): { low: number; high: number }
+  | null {
+  if (!PIECE_KINDS.has(piece.kind)) return null;
+  const turn = showOnLean(piece, lean), width = (WIDTH_M[piece.kind] ?? 1) * turn.scale,
+    centre = piece.across + (piece.cross ?? 0) * (piece.side ?? 1) + turn.shift;
+  return { low: centre - width / 2, high: centre + width / 2 };
+}
+
+/**
  * Draws a flatbed's pieces: the context is the trailer's (at its middle, turned to its heading).
  * @param ctx the canvas context
  * @param trailer the trailer being drawn (its load)
