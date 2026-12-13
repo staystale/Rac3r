@@ -336,12 +336,13 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 interface Batch12Car { carId: string; licensed: number; from: string }
 
 // the licensed counts (GB, DVLA data via howrareismycar.co.uk, every model of the name): the
-// Renault 4 303 (2025 Q4, the quarter of batch 13's counts). EST: the Fiat 500 F's 139, the
-// licensed count of the 500 D (2026 Q1), the same car's earlier series; no page lists the F alone.
+// Renault 4 303 (2025 Q4, the quarter of batch 13's counts). EST (owner 12-13: "estimate, medium
+// to low"): the Fiat 500 F's 300 - the 500 D licenses 139 (2026 Q1), and the F (1965-72) was built
+// in about 3.5 times the D's numbers, but few were right-hand drive; no page lists the F alone.
 // The Nova 500 is rear-engined as the 126 (off the rear-drive hatch), the Four front-drive (off
 // the front-drive hatch).
 const TRAFFIC_CARS: Batch12Car[] = [
-  { carId: 'fyat-500f', licensed: 139, from: 'hatch-rwd' },
+  { carId: 'fyat-500f', licensed: 300, from: 'hatch-rwd' },
   { carId: 'renolt-four', licensed: 303, from: 'hatch-fwd' },
 ];
 
