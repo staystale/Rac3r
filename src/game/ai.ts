@@ -22,6 +22,7 @@ import { restOnGround } from '../ai/formation.ts';
 import { queueInput } from './stagequeue.ts';
 import { RESET_BACK, RESET_ANG } from './session.ts';
 import { shared, game } from './state.ts';
+import { FIX } from '../core/fixes.ts';
 import { activeLamps } from '../world/lamps.ts';
 import {
   behindRecord, freeLapSpot, freeShoulderSpot, stuckWatchFires,
@@ -67,6 +68,8 @@ export function aiReset(entry: HurtEntry, behind = false) {
     car._hwf = null;
     entry.drv.relocate();
     repair(car);
+    // (?rigfollow: its trailer lined up behind it now, mended and refilled, as the circuit's)
+    if (FIX.rigfollow) mendAiRig(car as unknown as Tractor);
     entry.hurtWait = null;
     return;
   }
@@ -328,6 +331,8 @@ export function recoverAI(entry: AiEntry) {
   reset(car, nearest.x, nearest.y, nearest.heading);
   hazardsAfterReset(car);
   entry.drv.relocate();
+  // (?rigfollow: its trailer lined up behind it at once, not at the next step)
+  if (FIX.rigfollow) mendAiRig(car as unknown as Tractor);
 }
 
 /**

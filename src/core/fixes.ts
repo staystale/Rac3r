@@ -131,4 +131,12 @@ export const FIX = {
   // crashmaterials.ts SILENT_FIX; a cone: the tyre thud). The engine is unchanged (the audit
   // found it in line)
   soundlevels: atLoad('soundlevels'),
+  // ?rigfollow=1 (owner 12-13: an AI rig's trailer sometimes stayed or vanished when its cab was
+  // put back): an AI cab put back on the endless road or by recoverAI gets its trailer lined up
+  // behind it AT ONCE, refitted with its full load and mended, as a circuit put-back already does
+  // (it stayed where it was, damaged and short of load, hundreds of metres off and undrawn until
+  // the next step: game/ai.ts aiReset, recoverAI); the AI's and the traffic rigs' trailers count
+  // among the live cars of the crash sounds, so a removed rig's sounds are cut with its cab
+  // (game/crashsounds.ts)
+  rigfollow: atLoad('rigfollow'),
 };
