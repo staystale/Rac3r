@@ -32,6 +32,8 @@ try {
       await new Promise((done) => setTimeout(done, 300));
       window.__rt.step(6);
       const { querySubtrack } = await import('/src/world/tyrewall.ts');
+      const { slotBackM } = await import('/src/game/gridlen.ts');
+      const exact = []; for (let slot = 2; slot <= game.ai.length; slot++) exact.push(slotBackM(slot, 7) - slotBackM(slot - 2, 7));
       const sub = game.level.subtrack;
       const cars = [{ car: game.car, you: true }, ...game.ai.map((entry) => ({ car: entry.car }))];
       const boxes = [], rows = [];
@@ -64,7 +66,7 @@ try {
         least = Math.min(least, sep);
         if (sep < 0) overlap++;
       }
-      return { rows, least, overlap, players: game.ai.length };
+      return { rows, least, overlap, players: game.ai.length, exact };
     }, [level, car, aiCars, trailer, seed + li]);
     const backs = out.rows.map((row) => row.back);
     const cols = [0, 1].map((par) => backs.filter((_, i) => i % 2 === par))
@@ -73,7 +75,7 @@ try {
     const tow = out.rows.filter((row) => !row.you && row.trl).map((row) => row.trl);
     const line = `${level} ${aiCars} seed ${seed} you ${car}/${trailer} | AI trailers [${tow.join(', ')}] `
       + `| AI ${out.rows.filter((row) => !row.you).map((row) => row.id).join(',')} `
-      + `| col spacing ${cols.length ? Math.min(...cols).toFixed(2) + '..' + Math.max(...cols).toFixed(2) : '-'} m `
+      + `| laid column spacing ${Math.min(...out.exact).toFixed(2)}..${Math.max(...out.exact).toFixed(2)} m | along-track (curves read wider/narrower) ${cols.length ? Math.min(...cols).toFixed(2) + '..' + Math.max(...cols).toFixed(2) : '-'} m `
       + `| rig ${Math.min(...rigs).toFixed(1)}..${Math.max(...rigs).toFixed(1)} m | least gap ${out.least.toFixed(2)} m `
       + `| overlaps ${out.overlap}`;
     console.log(line);
