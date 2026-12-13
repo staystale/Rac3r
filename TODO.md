@@ -4,6 +4,47 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
+## 0. NOW AND NEXT (12-13 21:30) - the order of work; details in the entries below
+
+RUNNING (3 workers): AP worker/stubrigs (?stubtuck reach on lorries + trailers, owner pictures);
+AQ worker/draworder (?draworder: sparks glowing through car bodies, headlights over canopy roofs);
+AR worker/jokercost (?jokercost per-track joker cost from AI at diff 1/2/3; ?jokeridx the joker-branch
+index throw).
+
+ON THE OWNER'S PHONE (link: ?stubtuck=1&turinirework=1&report=1): turinirework (two stages, grade
+0.35 - the 4WD WRZ on stock tyres is on the edge of the 710-880 m ramp; &turinigrade=0.3 to compare),
+stubtuck (cars; lorries/trailers with AP).
+
+PASSED 12-13 and made default today: soundlevels, oiltanker, rigstart, rigfollow, airework (TODO-DONE).
+PROOF TO RE-RUN: the airework pass's PC simhash - the ON-save half printed nothing and the compare
+used an older reference; code equivalence checked by reading. Re-run: base 7db72119 with
+&airework=1 saved vs 9c283cb7 default, one slot, markers echoed between steps.
+
+QUEUE, IN ORDER (start each as a slot frees):
+1. Greyed-out button tone: B picked (entry GREYED-OUT BUTTON TONE).
+2. Results table: TIME as driven, PEN, order/gap by total; three identical stage times; REPAIR cut off
+   at 390 wide (entry RESULTS TABLE: PENALTIES).
+3. Silent chevron hit (entry CHEVRON HIT SOMETIMES SILENT).
+4. Missing sounds: obvious gaps only - penalty = denied tone B, engine dying (pops + grey/black smoke,
+   engine sound stops, no starter), lorry air brake (a puncture hiss), reverse beeper (synth
+   candidates); every sound to the owner, one button each (entry MISSING SOUNDS).
+5. Engine dies on SEVERE damage: plan with the owner first (entry in DEMOLITION DERBY / engine).
+6. Hills: Acropolis + Spikes Peak grades / weather / season (0a3 HILLS); the Spikes loose-hairpin
+   off-road (AI rework finding).
+7. Loading screens everywhere slow, titled, with the tips line (owner-approved list + edits).
+8. Collisions plan (0a3) + the Old Wobbly trailer pin giving way 4x in 40 s + the AI plan for towing
+   rigs using the cab's stats alone.
+9. Names: driver name in settings + thorough swear filter, AI names on results (mockup first).
+10. Walkthrough restyle to the modern menu (one card before/after first).
+OVERNIGHT (owner asleep): phone-report crash/part/liquid sounds + housekeeping; then if the queue is
+dry: the TEST CENTRE / AI PARKING plan (map sketch, parking AI forwards/reverse/parallel, the L-plate
+car picture) for the owner's morning; GAP WORK any time a slot is free: car batch 13+, WRC (9
+rallies), Dakar 4-6, F1 (all but Baku), Mondello, Isle of Man, Hockenheim, Mugello, Portimao, the
+Nurburgring GP layout, more hill climbs.
+LATER (agreed, plan with the owner first): AI parking -> Story (driver-ed: Test Centre, 5 missions,
+fail 5 = resit 5 only, L plates, licence accolade, greyed menus until the licence) -> championships ->
+demolition derby (3 event types) -> multiplayer.
+
 ## 0a. OWNER PASSES 12-12 EVENING - DONE: made the default by worker S (worker/pass1212 7718269e, merged 7f502c19); entries moved to TODO-DONE.md "PASSED 12-12 EVENING". Batch 12's road cars into the highway traffic: MERGED ed18b22f behind ?b12traffic (worker V): Renolt Four 303 licensed (howrareismycar 2025 Q4) off hatch-fwd, 1 in ~135,000; Fyat Nova 500 F EST 139 (the 500 D's count; no source lists the F) off hatch-rwd, 1 in ~295,000; total weight unchanged. Owner asked for a real 500 F figure if known.
 
 ## 0a2. OWNER 12-13 MORNING

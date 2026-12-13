@@ -1,8 +1,48 @@
 # Foreman handover
 
 Kept current as the work goes (owner 11-12: "update the handover as we go"). Last updated
-2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
+2026-12-13 (21:30). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
+
+## Where we are (12-13 21:30, owner awake)
+
+Foreman round300 head after this commit; SERVED on the owner's link at 09b203c0+ (the passes since
+then are default code, served at the next serve). The order of work is TODO.md section 0 "NOW AND
+NEXT" - start there.
+
+TODAY: passed and made default by the foreman (switch, gates and test entry removed each time, PC
+hash proof): soundlevels + oiltanker (dd109249), rigstart (ff6ca17a), rigfollow (7db72119), airework
+(9c283cb7). Merged under test: turinirework (10db815a, worker AN), stubtuck (cars). Not passed:
+stubtuck (lorries/trailers -> AP), turinigrade/turiniprops (superseded by turinirework).
+
+WORKERS (Sonnet, briefs restate the full rules; the app kills them whenever the owner sends a
+message - resume each with SendMessage to its id, clear only its own stale lock first):
+- AP a3490a34d4813e35a worker/stubrigs (worktree stubrigs) - stubtuck on lorries + trailers.
+- AQ a3c0dadfa78f46959 worker/draworder (worktree draworder) - sparks / headlights draw order.
+- AR a886139eb77808adf worker/jokercost (worktree jokercost) - per-track joker cost + joker index.
+- Done today (worktrees kept until checked): AL airework, AM rigreset, AN turinirework, AO rigstart.
+
+LESSONS TODAY:
+- Workers' auto-mode safety check refused new background runs after repeated app stops ("undermining
+  oversight"). Only the owner's explicit go-ahead unblocks it; never route around it.
+- I set the direction from workers' data; never pass a worker's options to the owner as the
+  choice (memory worker-plans-and-review). Decide on 12+ seeds: races are noisy (a 3-seed "worse"
+  on rigs was noise at 12).
+- PC pass proofs: one-command chains (checkout base, save ON, checkout new, compare). The airework
+  run's save half printed nothing - re-run with markers. Laptop simhash agreed with the PC twice.
+- Sounds to the owner: the _listen page, ONE BUTTON PER SOUND; never a sequence/compare file (I sent
+  one for the denied tones - owner picked B anyway).
+- Scratch pictures stay OUT of the repo (git rm --cached at merge when a worker commits them).
+
+OWNER DECISIONS TODAY (all in TODO / NOTES): Turini 2 stages, 0.35, names, tighter push; joker cost
+per track; Test Centre (elaborate map, skid pan, parking areas, roads, roundabouts, low traffic of
+test cars, 5 missions, fail 5 = resit 5, L plates in test mode until the licence, greyed menus,
+licence accolade); AI parking forwards/reverse/parallel; loading-screen tips list approved with
+edits; walkthrough restyle + thorough first-time intros + Story mission briefings (NOTES); demolition
+derby UK style, 3 event types; engine dies on severe damage (plan first); track queue (WRC 9, Dakar
+4-6, F1 minus Baku, Mondello, IoM, Hockenheim, Mugello, Portimao, more hill climbs); sounds: penalty
+= denied B, no lap sound, engine death = pops + smoke + silence, air brake = a puncture hiss,
+reverse beeper synth; denied tone B on greyed buttons.
 
 ## Where we are (12-13 02:15, owner asleep)
 
