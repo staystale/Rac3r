@@ -16,9 +16,7 @@ ON THE OWNER'S PHONE (link: ?stubtuck=1&turinirework=1&report=1): turinirework (
 stubtuck (cars; lorries/trailers with AP).
 
 PASSED 12-13 and made default today: soundlevels, oiltanker, rigstart, rigfollow, airework (TODO-DONE).
-PROOF TO RE-RUN: the airework pass's PC simhash - the ON-save half printed nothing and the compare
-used an older reference; code equivalence checked by reading. Re-run: base 7db72119 with
-&airework=1 saved vs 9c283cb7 default, one slot, markers echoed between steps.
+PROOF DONE (12-13 23:30, PC, markers): airework ON at 7db72119 simhash b78975f4... = 9c283cb7 default b78975f4... SAME (the earlier run's save half had not run).
 
 QUEUE, IN ORDER (start each as a slot frees):
 1. Greyed-out button tone: B picked (entry GREYED-OUT BUTTON TONE).
