@@ -116,6 +116,11 @@ export const FIX = {
   // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
   // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
   turinigrade: dialAtLoad('turinigrade'),
+  // ?turinirework=1 (owner 12-13: the loopy Col de Turini sections, split in two): the menu lists
+  // Col de Turnip 1 and 2 instead of the one stage - the road reworked (no crossing, legs clear
+  // apart, venues/turini-rework.ts), the climb at 0.35, every prop kept off every leg by its whole
+  // footprint (world/levels/turinirework.ts, turinifoot.ts); off, the old stage is as it was
+  turinirework: atLoad('turinirework'),
   // ?oiltanker (owner 12-13): a new TANKER · OIL trailer (purple band; its leak spills the engine-
   // oil cover; garage row, AI random trailers, 2 of the highway's 10 tanker weight) and the fuel
   // tanker's band orange instead of red (physics/cargo.ts, render/tankpaint.ts)

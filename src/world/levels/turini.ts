@@ -27,11 +27,13 @@ import { offTheRoad } from './turiniclear.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { looseStones, spikeRocks, spikeStones } from './spikesdress.ts';
 import { turiniCrowds, turiniCut, turiniFirs, turiniVillage } from './turinidress.ts';
-import type { Cone, Level, Prop, Subtrack } from '../types.ts';
+import { offTheRoadByFootprint } from './turinifoot.ts';
+import type { Cone, Level, Point, Prop, Subtrack } from '../types.ts';
 
 // m: the road's width (the real road is ~5.5 m; the game's narrowest road width is kept, the
 // owner judges it on the phone); the run-up and the stop zone; the ground's margin round the road
-const TURINI_ROAD_M = 7, TURINI_RUNUP_M = 60, TURINI_STOP_M = 60, TURINI_MARGIN_M = 150;
+const TURINI_ROAD_M = 7, TURINI_STOP_M = 60, TURINI_MARGIN_M = 150;
+export const TURINI_RUNUP_M = 60;
 // m the hillside is laid ahead of the furthest road distance asked about (Spikes Peak's)
 const TURINI_LAY_AHEAD_M = 300;
 // the hour a Turini run starts at: night
@@ -63,6 +65,19 @@ function awayFromProps(cones: Cone[], props: Prop[], sub: Subtrack): Cone[] {
   });
 }
 
+/** What differs between the one stage (turini) and the two reworked ones (turinirework.ts). */
+export interface TuriniSpec {
+  id: string; name: string;
+  // the fitted road of this stage and its rise (above its own start), m
+  road: Point[]; rises: number[];
+  // the run-up behind the start line (the real road behind it for the second stage), start first
+  runUp: Point[];
+  // the village at the start; the seed of the stage dressing (wrcdress)
+  village: boolean; seed: number;
+  // ?turinirework: the dressing is kept off every leg by its whole footprint (turinifoot.ts)
+  byFootprint: boolean;
+}
+
 /**
  * Builds COL DE TURINI (on first use: world/load.ts buildLevel).
  * @returns the level
@@ -76,10 +91,21 @@ export function buildTurini(): Level {
   // stops all read this one rise)
   const rises = FIX.turinigrade > 0 ? flat.map((value) => flat[0]
     + (value - flat[0]) * FIX.turinigrade) : flat;
-  const count = road.length;
-  const stop = straightOn(road[count - 1], road[count - 2], TURINI_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)
   const runUp = straightOn(road[0], road[1], TURINI_RUNUP_M).reverse();
+  return buildTuriniFrom({ id: 'turini', name: TURINI_NAME, road, rises, runUp, village: true,
+    seed: 1047, byFootprint: false });
+}
+
+/**
+ * Builds a Turini level from a road, its rise and its dressing choices.
+ * @param spec the stage
+ * @returns the level
+ */
+export function buildTuriniFrom(spec: TuriniSpec): Level {
+  const { road, rises, runUp } = spec;
+  const count = road.length;
+  const stop = straightOn(road[count - 1], road[count - 2], TURINI_STOP_M);
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
   const sub = ghostSegment(createSubtrack(pts, TURINI_ROAD_M,
     [{ startDist: 0, endDist: 1e9, surface: SURFACES.tarmac }], [], true, REACH), ghostIdx);
@@ -101,22 +127,23 @@ export function buildTurini(): Level {
     // (no Spikes Peak cliff dressing - roadside drops, scree, drop posts, roadRiseAt - on a WRC
   // stage: plain verges, trees and rocks; owner 12-07)
   const stones = spikeStones(sub, stopEnd);
-  const cut = turiniCut(sub, finish), houses = turiniVillage(sub);
+  const cut = turiniCut(sub, finish), houses = spec.village ? turiniVillage(sub) : [];
   const trees = turiniFirs(sub, stopEnd, [...cut, ...houses]);
   // (the generated rally stages' own dressing: corners, start and finish, boards, service park)
-  const dressing = wrcStageDressing(sub, 1047, finish, ghostIdx, 'alpine');
+  const dressing = wrcStageDressing(sub, spec.seed, finish, ghostIdx, 'alpine');
   // (the corner dressing standing on the road moves to the outside of its bend)
   const solid = [...trees, ...cut, ...houses];
   const clear = <T extends { kind?: string; x: number; y: number }>(items: T[],
-    blockers: { x: number; y: number; s?: number }[]) => offTheRoad(sub, finish, items, blockers,
-      FIX.turiniprops);
+    blockers: { x: number; y: number; s?: number }[]) => spec.byFootprint
+      ? offTheRoadByFootprint(sub, finish, items, blockers)
+      : offTheRoad(sub, finish, items, blockers, FIX.turiniprops);
   // (the loose dressing stays put: each a metre across for the overlap test)
   const loose = dressing.cones.map((cone) => ({ x: cone.x, y: cone.y, s: 1 }));
   const crowds = clear(turiniCrowds(sub, finish), [...solid, ...loose]);
   const dress = clear(dressing.props, [...solid, ...crowds, ...loose]);
   const props: Prop[] = [...trees, ...cut, ...houses, ...crowds, ...dress];
   return {
-    id: 'turini', name: TURINI_NAME, base: SURFACES.grass, subtrack: sub, bounds,
+    id: spec.id, name: spec.name, base: SURFACES.grass, subtrack: sub, bounds,
     snowy: true, hour: TURINI_HOUR, firShare: 1, bushes: RALLY_BUSHES,
     floor: Math.ceil(Math.max(-bounds.x0, bounds.x1, -bounds.y0, bounds.y1)),
     camber: { maxDeg: 0, refR: 60, crown: 0.03, edge: 5, sections: [] },
