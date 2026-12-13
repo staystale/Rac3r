@@ -21,9 +21,9 @@ const EDGE_DRIFT = 2.0;
 
 type AiPath = CircuitState["path"];
 
-// ?aisteer: the share of the look-ahead's heading lead the steering keeps (MEASURED,
-// tools/scratch/_aisteertrace.mjs, lone AI, Thruston / Dongington, hatch and 4x4: the whole lead made
-// the car yaw 1.6x the line's rate and swing the steer; 0.5 cut the steer's swing 20-40 %, the yaw
+// tools/scratch/_aisteertrace.mjs, lone AI, Thruston / Dongington, hatch and 4x4: the whole lead
+// made the car yaw 1.6x the line rate and swing the steer; 0.5 cut the steer swing 20-40 %, the yaw
+// error 20-30 %, laps 1-2 s quicker)
 // error 20-30 %, laps 1-2 s quicker)
 const AIM_PREVIEW = 0.5;
 // m off its line over which a car steers wholly by the road's heading (blending in from the line)
