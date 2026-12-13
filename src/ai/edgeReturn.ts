@@ -4,14 +4,12 @@
 // car, every lap). A car within EDGE_NEAR_M of the edge now comes back as a car OFF the track does
 // (the racer's angle, growing with the time at the edge) - unless it is making a move or giving
 // room: a dodge, an attack, a cover, a pit move or a car in its way, when the move steers.
-import { envValue } from "../core/debug.ts";
 import { FIX } from "../core/fixes.ts";
 import type { AiCar } from "./types.ts";
 
 // m from the road's edge inside which a car's centre counts as leaving the road
-const EDGE_DEFAULT_M = 1.2;
-// (TEMP: the tools try others by AI_EDGE)
-export const EDGE_NEAR_M = +(envValue("AI_EDGE") ?? EDGE_DEFAULT_M);
+// (MEASURED 12 seeds, six circuits: 1.2 / 1.5 / 2.0 m - off-road and incidents alike; 1.5 the best)
+export const EDGE_NEAR_M = 1.5;
 // m of dodge past which the car is avoiding something and the edge return yields
 const DODGE_YIELD_M = 0.3;
 

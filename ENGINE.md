@@ -334,6 +334,16 @@ span is widened until its pillars stand clear of every pit lane (`spanClearOfPit
 of its lap's middle (`world/venue.ts levelPits`) - none: no pit stops on that layout
 (Cadwallop Club, Snotterton 100, Anglesleazy Club).
 
+?airework (12-13, behind the switch until the owner passes it): (1) the speed plan's braking pass
+cuts the decel at a point by the friction circle the bend there already uses (`ai/planBrake.ts`,
+called from `line.ts planSpeeds`: decel x sqrt(1 - used^2), used = v^2 / (R x grip x the car's
+measured cornering g), capped 0.95), at points whose grip is 0.7 or more (tarmac; loose ground keeps
+the old plan); the plan had asked 0.9 g across and 0.7 of the brakes at the same point. (2)
+`ai/edgeReturn.ts`: a car within EDGE_NEAR_M of the road's edge returns at the off-track angle
+(`rejoin.ts rejoinCross`, offT) instead of the soft rejoin, unless it is making a move (dodge,
+attack, cover, pit move, a car in its way) or another car is within 6 m. The steering law
+(`steerLaw.ts`, the look-ahead aim in `driverSteps.ts steerAim`) is unchanged: a wheelbase-scaled
+lead, a front-slip lead and more yaw damping were each measured and were not better.
 THE AI REWORK A, C, D (default 11-29): the speed plan's tight-corner factor is R / (R + 2 m)
 (`line.ts R_TIGHT`, was 6 m); the throttle opens within the grip circle the turn leaves
 (`ai/exitthrottle.ts`); one foot on the pedals - a pressed brake wins, the throttle then waits
