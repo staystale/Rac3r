@@ -11,6 +11,7 @@ import { oneFoot } from "./onefoot.ts";
 import { spinSteer } from "./driverSlide.ts";
 import { stepWalled } from "./wallMoves.ts";
 import { liftOnly } from "./liftFirst.ts";
+import { rigPullFactor } from "./rigLine.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 // throttle kept through a front slide on loose ground (off road, dirt, gravel)
@@ -189,7 +190,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
   const felt = feltSpeedFactor(state, traits, car, speed, !!drifting, dt);
-  state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap);
+  state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt * rigPullFactor(car), jCap);
   targetSpeed = Math.min(state.vPlan, followCap);
   state.vTPrev = state.vT;
   state.vT = targetSpeed;

@@ -7,7 +7,7 @@
 // the cab off the road's edge whatever moved it (rigKeepOn: ai/driverDrive.ts). The numbers a
 // field tractor carries come from game/grid.ts towFieldTrailer.
 import type { AiRig } from '../cars.ts';
-import type { Path } from './types.ts';
+import type { AiCar, Path } from './types.ts';
 
 /** The share of its tip point (m/s2) a rig may pull at the trailer's axle on a steady bend. */
 export const RIG_TIP_SHARE = 0.6;
@@ -73,4 +73,22 @@ export function rigKeepOn(rig: AiRig | undefined, onMain: boolean, aimM: number,
   if (!rig || !onMain) return aimM;
   const edge = Math.max(0, halfRoadM - EDGE_M);
   return Math.max(-edge, Math.min(edge, aimM));
+}
+
+// the share of its tip point (m/s2) the trailer's felt sideways pull may reach before the driver
+// eases the speed: the plan counts v^2/R, the trailer feels more (the cab's own curve is tighter
+// than the line's)
+const PULL_SHARE = 0.8;
+
+/**
+ * The factor a rig's target speed is scaled by for what its trailer feels: the speed at which the
+ * pull now felt would be PULL_SHARE of the tip point (pull goes with the square of the speed), 1
+ * under it. Any other car: 1.
+ * @param car the car (its trailer's smoothed sideways pull, m/s2, and its tip point)
+ * @returns 0..1
+ */
+export function rigPullFactor(car: AiCar): number {
+  const rig = car.spec.aiRig, pull = Math.abs(car.trailer?._tipPull ?? 0);
+  if (!rig || pull <= PULL_SHARE * rig.tipMs2) return 1;
+  return Math.sqrt(PULL_SHARE * rig.tipMs2 / pull);
 }

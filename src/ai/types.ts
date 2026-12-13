@@ -80,6 +80,8 @@ export interface AiCar {
   t: Pick<CarTelemetry, 'slipR'> & Partial<Pick<CarTelemetry, 'slipF' | 'spinR' | 'spinF'>>
     & AxlePeaks;
   _hwf?: RoadFrame | null;
+  // a towing rig's trailer: its smoothed sideways pull, m/s2 (physics/tip.ts stepTipping)
+  trailer?: { _tipPull?: number } | null;
   _trOff?: number | null;   // traffic.ts: the lane offset a lane-changing car is heading for
   traffic?: boolean;   // traffic.ts: a traffic car, not another racer
   _hwS?: number;   // traffic.ts: this racer's road distance last step

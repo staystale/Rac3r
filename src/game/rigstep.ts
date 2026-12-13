@@ -12,6 +12,7 @@ import { mirrorLamps, refitTrailer, stepTrailer, type Tractor, type Trailer }
   from '../physics/trailer.ts';
 import { stepTankerLeak } from '../world/tankspill.ts';
 import { stepRigRoll } from '../physics/trailroll.ts';
+import { isTipping } from '../physics/tip.ts';
 import { FIX } from '../core/fixes.ts';
 import { game } from './state.ts';
 import { stepLoad } from '../physics/cargoloose.ts';
@@ -67,6 +68,16 @@ export function aiTrailers(): Trailer[] {
     if (trailer) FIELD_TRAILERS.push(trailer);
   }
   return FIELD_TRAILERS;
+}
+
+/**
+ * Whether a field rig's trailer is up on two wheels (?aitrailers): its driver eases off as for its
+ * own tipping cab.
+ * @param car the AI tractor
+ * @returns true when the trailer is in its two-wheel state
+ */
+export function trailerTipping(car: Tractor): boolean {
+  return FIX.aitrailers && !!car.trailer && isTipping(car.trailer);
 }
 
 /**

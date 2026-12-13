@@ -33,7 +33,7 @@ import { stepAIRange } from '../physics/lowrange.ts';
 import { aiPitPutBack, pitRule, pitsOn } from './pitstop.ts';
 import { FIX } from '../core/fixes.ts';
 import { hitchTrailer, towedBodies, type Tractor } from '../physics/trailer.ts';
-import { aiTrailers, mendAiRig, stepRigTrailer } from './rigstep.ts';
+import { aiTrailers, mendAiRig, stepRigTrailer, trailerTipping } from './rigstep.ts';
 
 // AI RESET (requirement: reset AI should reset like the player's, at the edge of the track):
 // RESET_BACK m behind the last point it was on the road, centred on the edge it left by (half on /
@@ -234,7 +234,8 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
   else {
     // (up on two wheels it eases the steering and lifts, as a driver would: physics/tip.ts)
     // (its use and weight, the engine fading dry - game/fuel.ts)
-    const input = fuelStep(car, heldInput(entry, isTipping(car) ? tipSave(want) : want, held), dt);
+    const saved = isTipping(car) || trailerTipping(rig) ? tipSave(want) : want;
+    const input = fuelStep(car, heldInput(entry, saved, held), dt);
     brake = input.brake;
     // (a two-speed box's AI takes low when bogged or slow on a steep climb - physics/lowrange.ts)
     stepAIRange(car, input.throttle, car.surface.mu, dt);
