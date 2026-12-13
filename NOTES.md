@@ -1085,6 +1085,11 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 - EVERY NEW MECHANIC IS EXPLAINED IN THE WALKTHROUGH (owner 11-15: "Make sure it's all explained in the
   walk thru the first time an event of that type ect starts"): the first time an event of that type
   starts, its rules cards (guide.ts RULES) say what is new - in the same task as the mechanic.
+  Owner 12-13: every NEW EVENT TYPE (derby, Test Centre missions, SST, ...) gets a THOROUGH first-time
+  introduction of how the event works; Story missions also say on entry what is happening and WHY
+  (the story reason); the first learner mission or two walk the player through each thing to do,
+  step by step. The walkthrough wears the MODERN menu colour scheme (the Menu Redesign artifact), not
+  the original one.
 - Commit tags (11-07): a commit MEANT to change the simulation / the AI says [sim], level data
   [world], the pixels [look] - the `checks` workflow then reports that hash instead of failing it.
   Untagged, a difference fails: it was not meant. A level change that moves anything drawn (a
