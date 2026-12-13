@@ -19,6 +19,15 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - [x] Fiat 500 F: owner "no, you can estimate, probably medium to low" -> EST 300 licensed (3fae07c3, ?b12traffic; ~1 in 137,000).
 - [x] Old worker folders: owner "yes, but check first" -> merged + clean worktrees removed (junction first); unmerged, dirty and ones with untracked tools KEPT (listed in the handover).
 
+## 0a3. PRE-STORY SHAKE-DOWN (owner 12-13; decisions in NOTES.md)
+
+- [ ] AI DRIVING: steering jitter (0.6-0.9 s corrections, path 12-15 % tighter than the line) + the plan's corner radius ~10 % high - measure then fix behind its own switch, numbers on every track type (worker).
+- [ ] HILLS: Acropolis + Spikes Peak grades (they use flattenHairpinRise), climb tests, can their weather bring snow/ice, their Story season (worker, measure only).
+- [ ] BUGS: RX two jokers (test-mode option?), unfinished car's joker/finish estimate from skill + position, the audio.update throw, Killder objects moving at load (worker).
+- [ ] COLLISIONS (queued): own hitched trailer never hit, a freed trailer an object (discuss), rolled cars/trailers as drawn, every loose object by the weight rule.
+- [ ] NAMES (queued; mockup first): AI driver names on results; the player's name in Settings with a thorough filter; Story asks for its own name at start; studio name before publishing.
+- [ ] OVERNIGHT: crash/part/liquid sounds into the phone report; housekeeping.
+
 ## 0b. TURINI PROPS ON THE ROAD (CI propcheck 12-13; never checked while ?turini was a switch)
 
 - [ ] ?turiniprops MERGED 615f4725 (worker W): 9 solid props on Col de Turini's road. Cause (world/levels/turiniclear.ts offTheRoad): six corner blocks and a marshal were moved 8 m out from their OWN leg onto the hairpin's OTHER leg (the landing spot was only checked against props, never the road); one block's middle was off the road but its 5x5 body 2 m on it (movesOff tested the middle); an 18 m sponsor board (stagegen dressStageSigns, 'board' never moved) lay across the other leg. Fix: a moved block/crowd/small piece must clear every leg, a block/crowd whose body overlaps moves, a board on any leg is dropped. Every failing piece had no clear spot and was DROPPED (blocks 23 -> 16, crowds 27 -> 23, boards 24 -> 23, cones 3688 -> 3677). propcheck: off turini FAIL 9 (CI stays red on this until passed), on all clear. worldhash/simhash off SAME. Before/after pictures checked (a block + a crowd on the tarmac at a hairpin junction gone). PHONE: drive Turini's hairpins with &turiniprops=1 - nothing on the road, the hairpins not too bare.
