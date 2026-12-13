@@ -10,11 +10,11 @@ const one = ([lv, d, s]) => new Promise((res) => execFile('node', ['--import', '
   { maxBuffer: 1e7, env: { ...process.env, RANDOM_SEED: s } }, (e, out) => { let r = null; try { r = JSON.parse(out.trim().split('\n').pop()); } catch { r = { lv, d: +d, seed: +s, err: String(e).slice(0, 200), rows: [] }; } res(r); }));
 const outs = [], par = +(process.env.PAR || 4);
 for (let i = 0; i < jobs.length; i += par) outs.push(...await Promise.all(jobs.slice(i, i + par).map(one)));
-const stat = (a) => { const m = a.reduce((x, y) => x + y, 0) / (a.length || 1); return { n: a.length, m, sd: Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length || 1)) }; };
+const stat = (a) => { const m = a.reduce((x, y) => x + y, 0) / (a.length || 1); const so = [...a].sort((x, y) => x - y); return { n: a.length, m, med: so.length ? so[Math.floor(so.length / 2)] : 0, sd: Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length || 1)) }; };
 for (const lv of levels) {
   const per = {}, all = []; let errs = 0, skips = {};
   for (const o of outs.filter((x) => x.lv === lv)) { if (o.err) errs++; for (const r of o.rows) { if (r.skip) { skips[r.skip] = (skips[r.skip] || 0) + 1; continue; } (per[o.d] ||= []).push(r.cost); } }
-  const line = diffs.map((d) => { const s = stat(per[d] || []); return `d${d} mean ${s.m.toFixed(2)} sd ${s.sd.toFixed(2)} n ${s.n}`; }).join(' | ');
+  const line = diffs.map((d) => { const s = stat(per[d] || []); return `d${d} mean ${s.m.toFixed(2)} (median ${s.med.toFixed(2)}) sd ${s.sd.toFixed(2)} n ${s.n}`; }).join(' | ');
   const means = diffs.map((d) => stat(per[d] || []).m);
   console.log(`${lv.padEnd(16)} ${line} | mean of the 3 means ${(means.reduce((x, y) => x + y, 0) / means.length).toFixed(2)} s | runs failed ${errs} | skipped ${JSON.stringify(skips)}`);
 }
