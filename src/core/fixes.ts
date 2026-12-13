@@ -157,4 +157,10 @@ export const FIX = {
   // tracks, skid marks and spray where it is drawn (world/trailwear.ts, physics/trailer.ts,
   // marks.ts)
   trailwheels: atLoad('trailwheels'),
+  // ?aisteer (owner 12-13: the AI leaves the track, piles up at the first corner, steers at nothing
+  // on straights): the steering aims at the line's heading a look-ahead (2 m + 0.15 s) on, a lead
+  // worth 2-3x the car's own turn at speed (the car yawed 1.6x the line's rate, the steer swinging
+  // +-2 deg every 0.7 s); only AIM_PREVIEW of that lead is kept, the heading error at the front
+  // axle whole (ai/driverSteps.ts steerAim)
+  aisteer: atLoad('aisteer'),
 };
