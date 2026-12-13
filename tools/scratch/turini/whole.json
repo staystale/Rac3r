@@ -1,0 +1,110 @@
+[
+ {
+  "surf": "dry",
+  "label": "4WD WRZ",
+  "result": "left road",
+  "reachedM": 1169,
+  "time": null,
+  "gradeThere": 0,
+  "prof": 52
+ },
+ {
+  "surf": "dry",
+  "label": "4WD WRZ studded",
+  "result": "left road",
+  "reachedM": 1169,
+  "time": null,
+  "gradeThere": 0,
+  "prof": 52
+ },
+ {
+  "surf": "dry",
+  "label": "4WD Delta",
+  "result": "left road",
+  "reachedM": 1169,
+  "time": null,
+  "gradeThere": 0,
+  "prof": 53
+ },
+ {
+  "surf": "dry",
+  "label": "4WD Quattro S1",
+  "result": "left road",
+  "reachedM": 661,
+  "time": null,
+  "gradeThere": -13,
+  "prof": 26
+ },
+ {
+  "surf": "dry",
+  "label": "RWD Escourt",
+  "result": "slid back",
+  "reachedM": 521,
+  "time": null,
+  "gradeThere": 21,
+  "prof": 29
+ },
+ {
+  "surf": "dry",
+  "label": "FWD Maxxi",
+  "result": "slid back",
+  "reachedM": 773,
+  "time": null,
+  "gradeThere": 25,
+  "prof": 37
+ },
+ {
+  "surf": "winter",
+  "label": "4WD WRZ",
+  "result": "stopped",
+  "reachedM": 503,
+  "time": null,
+  "gradeThere": 17,
+  "prof": 46
+ },
+ {
+  "surf": "winter",
+  "label": "4WD WRZ studded",
+  "result": "slid back",
+  "reachedM": 539,
+  "time": null,
+  "gradeThere": 20,
+  "prof": 39
+ },
+ {
+  "surf": "winter",
+  "label": "4WD Delta",
+  "result": "stopped",
+  "reachedM": 177,
+  "time": null,
+  "gradeThere": 8,
+  "prof": 20
+ },
+ {
+  "surf": "winter",
+  "label": "4WD Quattro S1",
+  "result": "stopped",
+  "reachedM": 505,
+  "time": null,
+  "gradeThere": 17,
+  "prof": 43
+ },
+ {
+  "surf": "winter",
+  "label": "RWD Escourt",
+  "result": "stopped",
+  "reachedM": 137,
+  "time": null,
+  "gradeThere": 7,
+  "prof": 16
+ },
+ {
+  "surf": "winter",
+  "label": "FWD Maxxi",
+  "result": "stopped",
+  "reachedM": 159,
+  "time": null,
+  "gradeThere": 8,
+  "prof": 14
+ }
+]

@@ -70,7 +70,12 @@ function awayFromProps(cones: Cone[], props: Prop[], sub: Subtrack): Cone[] {
 export function buildTurini(): Level {
   const fitted = fitClimbRoad(TURINI_ROAD, TURINI_RISE), road = fitted.road;
   // (no climb inside a hairpin: its two legs meet at one height - hairpinrise.ts)
-  const rises = flattenHairpinRise(road, fitted.rises);
+  const flat = flattenHairpinRise(road, fitted.rises);
+  // (?turinigrade: the whole climb scaled about the start - every grade by the dial, the hairpins
+  // stay flat, so the two legs of a hairpin only meet closer; the hill ground, the props and the
+  // stops all read this one rise)
+  const rises = FIX.turinigrade > 0 ? flat.map((value) => flat[0]
+    + (value - flat[0]) * FIX.turinigrade) : flat;
   const count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], TURINI_STOP_M);
   // (the run-up ends one point before the start line: the closing segment is the last real one)

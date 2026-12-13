@@ -143,4 +143,8 @@ export const FIX = {
   // trailer lying still on a loose part no longer sounds a drive-over again every 0.3 s for ever;
   // only a car moving 0.5 m/s or more drives over a part (cones/coneCar.ts hitByCar)
   leakclick: atLoad('leakclick'),
+  // ?turinigrade=0.5 (owner 12-13: Turini's snowy hills are too steep to climb, even on studs): a
+  // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
+  // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
+  turinigrade: dialAtLoad('turinigrade'),
 };
