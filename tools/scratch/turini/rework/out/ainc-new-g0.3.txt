@@ -1,0 +1,13 @@
+PC repo2 at e40db33dcfdf7f71f61980dde8e7b30dadacf489 
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at gotoGame (C:\Users\billj\work\rac3r-proof\repo2\tools\lib\browser.mjs:70:14)
+    at async file:///C:/Users/billj/work/rac3r-proof/repo2/tools/scratch/_turinirework_ai.mjs:17:3 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0
