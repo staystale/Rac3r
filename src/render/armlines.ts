@@ -7,6 +7,8 @@ import { SUSP_SHAFT, SUSP_WISHBONE } from "../world/debris.ts";
 import type { CornerShift } from "./carcorners.ts";
 import type { RenderCarSpec } from "./types.ts";
 
+// m either side of the axle where a wishbone's two arms leave the chassis
+export const ARM_SPREAD_M = 0.2;
 // an open-wheeler's suspension arms
 export const WISHBONE = '#2a2d34', DRIVE_SHAFT = '#4a4f57', CV_JOINT = '#16181d';
 /**
@@ -152,7 +154,8 @@ function armLines(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
   }
   if (thrown & SUSP_WISHBONE) return;
   ctx.fillStyle = edge ? look.edge! : look.wishbone;
-  for (const spread of [-0.2, 0.2]) for (let line = 0; line < look.widePx; line++) {
+  for (const spread of [-ARM_SPREAD_M, ARM_SPREAD_M]) for (let line = 0; line < look.widePx;
+    line++) {
     const shift = line * Math.sign(spread);
     kinkedLine(ctx, [innerX + spread * SPRITE_PPM + shift, body], [hubX + shift, hubY], sizePx,
       kink);

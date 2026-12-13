@@ -32,6 +32,7 @@ import { rollBucket, sectionPoint } from './rollsection.ts';
 import { readSoon, spritePixels } from './spritepixels.ts';
 import type { CarSprite, RenderCar, RenderCarSpec } from './types.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { FIX } from '../core/fixes.ts';
 
 // 12 pictures a turn; the light in BANDS steps, from above and AHEAD a little (the windscreen and
 // the rear screen shade apart from the roof); above the waist the cabin leans in, CABIN_IN
@@ -258,7 +259,8 @@ function paintsOf(car: RenderCar, spec: RenderCarSpec, top: CarSprite, clean: Ca
   if (hurt) {
     // (a wheel torn off - its corner painted snapped, as it is: carprofile.ts)
     const snapped = car.wheelOff?.some(Boolean) || /[1-9]/.test(kinksOf(car));
-    below = snapped ? paintUnderProfile(spec, under.Hp, car).img : copyOf(under.img);
+    below = snapped ? paintUnderProfile(spec, under.Hp, car,
+      FIX.stubtuck ? top.c : undefined).img : copyOf(under.img);
     crushPixels(car, below, under.Lp, under.Hp, false);
     lostTyres(car, spec, below, under.Hp);
   }

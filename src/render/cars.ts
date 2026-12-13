@@ -31,6 +31,8 @@ import type {
   Cam, CarSprite, RenderCar, RenderCarSpec, RenderCone, SilCanvas, View,
 } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { FIX } from '../core/fixes.ts';
+import { clipToBodyColumns } from './armtuck.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
 import { springColourOf } from './springcolours.ts';
@@ -290,17 +292,25 @@ function drawExposed(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, sprite:
 
 /** A wheel torn off: on a closed car its snapped remains, on an open car a hub stub. */
 function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: RenderCarSpec,
-  sprite: CarSprite, wheel: { axleX: number; side: number; halfWidth: number; corner: number }) {
+  sprite: CarSprite, wheel: { axleX: number; side: number; halfWidth: number; corner: number },
+  body?: CarSprite) {
   if (!isBare(spec)) {
-    const tyre = tyreBox(spec, wheel.axleX < 0);
-    drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid },
-      (hub, innerY, thrown) => {
-        const look = wellArms(spec);
+    const tyre = tyreBox(spec, wheel.axleX < 0), look = wellArms(spec);
+    // (?stubtuck: the arms end inside the body's own outline, before its torn wing is cut)
+    const tuck = FIX.stubtuck && body ? { body: body.c, spanPx: Math.max(2, look.widePx) }
+      : undefined;
+    drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid, tuck },
+      (hub, innerY, thrown, maxKink) => {
         // (the corner's damage kinks the arms that stayed, more on a wider arm)
-        const kinkPx =
-          Math.round(armKinkPx(car.dmg ? car.dmg[wheel.corner] : 0) * look.widePx / 2);
+        const kinkPx = Math.min(maxKink,
+          Math.round(armKinkPx(car.dmg ? car.dmg[wheel.corner] : 0) * look.widePx / 2));
+        if (tuck) {
+          ctx.save();
+          clipToBodyColumns(ctx, tuck.body);
+        }
         drawFixedArms(ctx, spec, wheel.axleX, wheel.side, wheel.halfWidth, look,
           { hub, innerY, thrown, kinkPx });
+        if (tuck) ctx.restore();
       });
     return;
   }
@@ -356,8 +366,10 @@ function stampFixedArms(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axle
  * @param car the car
  * @param sprite the body sprite
  * @param lost the parts gone (with the torn wings) - an exposed corner's well
+ * @param body the damaged body before its torn wings are cut (the outline ?stubtuck tucks to)
  */
-function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, lost = '') {
+function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, lost = '',
+  body?: CarSprite) {
   const { view } = carsCtx;
   const spec = drawnSpec(car.spec);
   const turn = car.tyreP ? wheelTurn(car, performance.now()) : 0;
@@ -365,7 +377,7 @@ function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, 
   for (const [axleX, side, steer, corner] of wheelRows(spec, car.delta)) {
     const metrics = wheelMetrics(spec, sprite, axleX < 0), { halfWidth } = metrics;
     if (car.wheelOff && car.wheelOff[corner]) {
-      drawLostWheel(view.ctx, car, spec, sprite, { axleX, side, halfWidth, corner });
+      drawLostWheel(view.ctx, car, spec, sprite, { axleX, side, halfWidth, corner }, body);
       continue;
     }
     // (a corner the damage exposes, its wheel pushed in by the crush - carcorners.ts)
@@ -566,7 +578,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   view.ctx.drawImage(silhouette(sprite.c), -sprite.Lp / 2 - 2 + shOff, -sprite.Wp / 2 - 2 + shOff);
   view.ctx.globalAlpha = 1;
   // the wheels show their own air (render/tyrelook.ts: squashed, flat, on the rim)
-  drawCarWheels(carsCtx, car, sprite, lost);
+  drawCarWheels(carsCtx, car, sprite, lost, hurt);
   // (a hanging exhaust under the body, its end on the road - render/hanging.ts)
   if (car.exhaustHang) drawHangingExhaust(view.ctx, spec, sprite);
   view.ctx.drawImage(sprite.c, -sprite.Lp / 2 - 2, -sprite.Wp / 2 - 2);

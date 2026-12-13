@@ -120,4 +120,9 @@ export const FIX = {
   // oil cover; garage row, AI random trailers, 2 of the highway's 10 tanker weight) and the fuel
   // tanker's band orange instead of red (physics/cargo.ts, render/tankpaint.ts)
   oiltanker: atLoad('oiltanker'),
+  // ?stubtuck=1 (owner 12-13: arms still stick out past the car's side, rolled too): the leftover
+  // arms of a torn wheel on a closed car (below the hit size that throws the wishbone) are bent in
+  // until their tip sits at or inside the drawn body outline, upright and rolled; a bigger hit
+  // takes more in (render/armtuck.ts)
+  stubtuck: atLoad('stubtuck'),
 };

@@ -701,10 +701,11 @@ function sideWheels(spec: RenderCarSpec, rect: (x: number, y: number, wide: numb
  * @param spec the car as drawn
  * @param widthPx the body's width, px (the top sprite's)
  * @param state the wheels gone and what they took (render/rollbody.ts; none: whole)
+ * @param outline ?stubtuck: the body's top sprite, the outline the snapped arms are tucked in to
  * @returns the picture
  */
 export function paintUnderProfile(spec: RenderCarSpec, widthPx: number,
-  state?: UnderState): ProfilePicture {
+  state?: UnderState, outline?: HTMLCanvasElement): ProfilePicture {
   const profile = profileOf(spec), lengthPx = Math.round(spec.len * SPRITE_PPM),
     { img, rect } = pictureOf(lengthPx, widthPx), mid = widthPx / 2;
   const paint = spec.paint || '#d0552f', floor = '#34353b', metal = '#5a5d66';
@@ -726,7 +727,7 @@ export function paintUnderProfile(spec: RenderCarSpec, widthPx: number,
   // arms, a driven wheel's shaft, a front's track rod; snapped where a wheel was torn off - an open
   // car's a bar across each axle)
   const place = { frontAxle, rearAxle, mid, track, widthPx };
-  if (!profile.open) underCorners(rect, spec, place, state);
+  if (!profile.open) underCorners(rect, spec, place, state, outline);
   else for (const axle of [frontAxle, rearAxle]) rect(axle - 1, mid - track / 2, 2, track, metal);
   // a prop shaft to a driven rear axle, the exhaust to the tail, the sump at the engine
   if ((spec.drive ?? 0) < 1 && !profile.open) rect(rearAxle, mid - 1, frontAxle - rearAxle, 2,
@@ -744,12 +745,13 @@ export function paintUnderProfile(spec: RenderCarSpec, widthPx: number,
  * @param spec the car as drawn
  * @param place where the corners sit
  * @param state the wheels gone and what they took (none: whole)
+ * @param outline the body's top sprite to tuck the snapped arms in to (?stubtuck)
  */
 function underCorners(rect: (x: number, y: number, w: number, h: number, col: string) => void,
-  spec: RenderCarSpec, place: UnderPlace, state?: UnderState): void {
+  spec: RenderCarSpec, place: UnderPlace, state?: UnderState, outline?: HTMLCanvasElement): void {
   for (let corner = 0; corner < 4; corner++) underCorner(rect, spec, place, corner,
     { gone: !!state?.wheelOff?.[corner], off: state?.suspOff?.[corner] ?? 0,
-      tear: state?.tearSize?.[corner] ?? 0, damage: state?.dmg?.[corner] ?? 0 });
+      tear: state?.tearSize?.[corner] ?? 0, damage: state?.dmg?.[corner] ?? 0, outline });
 }
 
 /**

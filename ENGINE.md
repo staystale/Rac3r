@@ -1114,7 +1114,12 @@ tarmac), and a rolled car's underside picture carries each corner as it is (`car
 wishbone's arms, a driven wheel's shaft, a front's track rod, snapped where the wheel was torn off
 (the upright's `SNAP_SHARE`s, the `SUSP_*` bits; a strut gone leaves its tower's hole). A front wheel
 torn off takes its track rod (`debris.ts SUSP_ROD`, thrown as a `rod`; its stub drawn at the rack,
-`carcorners.ts drawSnappedCorner`); a roll tears off only the wheels on the face that meets the
+`carcorners.ts drawSnappedCorner`); with `?stubtuck=1` the leftover arms of a torn wheel never reach
+past the drawn body outline (`armtuck.ts`: the body sprite's outermost opaque row per column; the tip is bent in
+to it, more for a bigger hit, kept on the body's length, its kink limited, the rod end likewise; upright in
+`drawSnappedCorner`/`cars.ts drawLostWheel`, rolled in `carunder.ts underArms` with `paintsOf`'s top sprite;
+measure with `tools/scratch/_stubtuck_measure.mjs`; with it on the thrown wishbone, shaft, rod and strut get an
+outer kick of `THROW_OUT x (1 + SUSP_KICK_GAIN x hit)` and more spin, `debris.ts throwKick`, `_stubtuck_debris.mjs`); a roll tears off only the wheels on the face that meets the
 ground (`openwheel.ts rollCorners`: a side's two, back on its wheels the landing side's two,
 `roll.ts` passing it; on the roof none on a closed car, all four on an open one). An exposed corner is open to the ROAD (no well fill; a lost wing's region cleared
 right through, `carparts.ts lostPixel` keeps no inner edge strip for a wing); the

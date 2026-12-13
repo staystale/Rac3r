@@ -21,6 +21,7 @@ import { notePart, noteLayer } from '../crashqueue.ts';
 import { deckShiftOf } from "./deckwear.ts";
 import type { WearCell } from "./types.ts";
 import { halfTrackAt } from './wheels.ts';
+import { FIX } from '../core/fixes.ts';
 
 // a corner's hit of PART_HIT+ knocks its part off PART_P_MIN of the time, surely at
 // PART_HIT + PART_SPAN; an end-on hit (endW over END_ON) is a bumper, side-on (under SIDE_ON) a
@@ -88,6 +89,24 @@ function lorryExtras(car: DebrisCar, corner: number, amount: number, rnd: () => 
 const FRONT_BUMPER = 1 << 4, REAR_BUMPER = 1 << 5;
 // m/s a part is thrown out sideways from its corner; share of the car's speed it keeps
 const THROW_OUT = 3, KEEP_SPEED = 0.7;
+// ?stubtuck: a torn wheel's suspension bits take the hit's momentum - the corner's own velocity
+// (the car's yaw included) and an outward kick of THROW_OUT x (1 + SUSP_KICK_GAIN x the hit's
+// size) with a spin up to SUSP_SPIN_GAIN x as fast - so they tumble clear, as the loose wheel does
+// (measured: at THROW_OUT alone a wishbone stopped 0.6-0.8 m from the body's edge, in line with the
+// empty hub, and looked still fitted)
+const SUSP_BIT_KINDS = new Set(['wishbone', 'shaft', 'rod', 'strut']);
+const SUSP_KICK_GAIN = 2, SUSP_SPIN_GAIN = 2;
+
+/**
+ * How hard a thrown part is kicked: 1 for all, but a torn wheel's suspension bit with ?stubtuck.
+ * @param kind the part
+ * @param tear the tearing hit's size, 0..1 (none: not from a torn wheel)
+ * @returns the outward kick and spin multipliers
+ */
+function throwKick(kind: string, tear?: number): { out: number; spin: number } {
+  const bit = FIX.stubtuck && tear !== undefined && SUSP_BIT_KINDS.has(kind);
+  return { out: bit ? 1 + SUSP_KICK_GAIN * tear! : 1, spin: bit ? SUSP_SPIN_GAIN : 1 };
+}
 // a corner's hit of GLASS_HIT+ shatters a window GLASS_P_MIN of the time (more the harder):
 // GLASS_CELLS_MIN .. + GLASS_CELLS_MORE cells within GLASS_REACH_M ahead of that corner
 const GLASS_HIT = 0.15, GLASS_SPAN = 0.4, GLASS_P_MIN = 0.4;
@@ -696,12 +715,13 @@ export function throwParts(cars: DebrisCar[], loose: LooseObjects): void {
       // (an extra piece goes its own way: the Math.random draw only for those)
       const jitter = extra ? 0.4 + Math.random() * 1.6 : 1;
       const spot = cornerAt(car, corner, kind), table = DEBRIS[kind as keyof typeof DEBRIS];
-      const outX = -Math.sin(car.heading) * spot.side * THROW_OUT;
-      const outY = Math.cos(car.heading) * spot.side * THROW_OUT;
+      const kick = throwKick(kind, tear);
+      const outX = -Math.sin(car.heading) * spot.side * THROW_OUT * kick.out;
+      const outY = Math.cos(car.heading) * spot.side * THROW_OUT * kick.out;
       loose.add({ kind, mode: kind, part: true, mass: table.mass, r: table.r, x: spot.x,
         y: spot.y, overChance: DRIVE_OVER_CHANCE[kind] ?? 0,
         vx: car.vx * KEEP_SPEED + outX * jitter, vy: car.vy * KEEP_SPEED + outY * jitter,
-        ang: car.heading, spin: (Math.random() - 0.5) * 8, col: car.spec?.paint,
+        ang: car.heading, spin: (Math.random() - 0.5) * 8 * kick.spin, col: car.spec?.paint,
         trim: car.spec?.trim, fade: 1,
         ...partLook(car, corner, kind), ...(tear === undefined ? {} : { tear }) });
       parts.push(loose.list[loose.list.length - 1]);
