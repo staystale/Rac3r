@@ -86,4 +86,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'the car, a wishbone lying beside it still lined up with the empty hub, an arm that '
       + 'vanishes or looks cut flat, or anything different with the switch off.',
   },
+  {
+    id: 'airework',
+    added: '2026-12-13',
+    name: 'AI drivers: fewer off-road trips and pile-ups',
+    where: 'Test link + &airework=1 (a circuit race, Pembreezy and the oval Naffcar first)',
+    try: 'Race a few laps with the AI on Realish. The pack brakes earlier for a bend that '
+      + 'is already tight, and a car at the road edge comes back at once. They still touch, '
+      + 'spin and run wide now and then, weak or aggressive drivers most.',
+    wrong: 'A car that leaves the road at the same bend every lap, a pack that slows to a '
+      + 'crawl for corners, no contact or mistakes at all, or any change with the switch off.',
+  },
 ];
