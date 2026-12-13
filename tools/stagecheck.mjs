@@ -2,6 +2,7 @@
 // (rally-4x4) along the stage with 3 AI racers (deterministic, nothing drawn): the stage's time, the
 // AI's progress, hits and damage taken, the longest stand-still, page errors.
 //   QUERY="&pebblefix=1" STAGES=turini FRAMES=30000 CHECK_PORT=8091 node tools/stagecheck.mjs
+//   the reworked stages: QUERY="&turinirework=1" STAGES=turini-1,turini-2 (the default stays turini)
 import { startServer, launchBrowser } from './lib/browser.mjs';
 import { openPage, installDriver } from './lib/determinism.mjs';
 
