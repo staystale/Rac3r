@@ -3,7 +3,7 @@
 // CHECK_PORT=8183 node tools/scratch/_afest.mjs <level> <car> <ai> <natural|early> [extra query]
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, installDriver } from '../lib/determinism.mjs';
-const [lv, car, ai, mode, extra = ''] = process.argv.slice(2);
+const [lv, car, ai, mode, extra = ''] = process.argv.slice(2); const FRAC = Number(process.env.FRAC || 0.55);
 const srv = await startServer(); const b = await launchBrowser(); const errs = [];
 try {
   const page = await openPage(b, srv.url, lv, errs, '&skip=world,ground,car' + extra);
@@ -12,8 +12,8 @@ try {
   await page.evaluate(([lv, car, ai, rx]) => window.__game.launch(lv, car, { ai: Number(ai), rx }), [lv, car, ai, rx]);
   await page.waitForTimeout(400);
   await page.evaluate(installDriver);
-  const out = await page.evaluate(async ([mode]) => {
-    const g = window.__game; const dt = 1000 / 60;
+  const out = await page.evaluate(async ([mode, FRAC]) => {
+    const g = window.__game; window.__frac = FRAC; const dt = 1000 / 60;
     const total = g.level.subtrack.totalDist, stage = g.level.stage ? g.level.stage.finish : null;
     const target = () => (stage != null ? stage : g.flow.laps * total);
     let rows = null, cutAt = null; const real = new Map(); let clock = 0;
@@ -22,7 +22,7 @@ try {
       window.__rt.step(6); clock += 6 * dt / 1000;
       const f = g.flow; if (!f) continue;
       if (!rows && mode === 'early' && f.state === 'racing' && f.firstHome != null) f.end();
-      if (!rows && mode === 'mid' && f.state === 'racing' && Math.max(...f.entries.map((e) => e.car._prog || 0)) >= 0.55 * target()) f.end();
+      if (!rows && mode === 'mid' && f.state === 'racing' && Math.max(...f.entries.map((e) => e.car._prog || 0)) >= Number(window.__frac || 0.55) * target()) f.end();
       if (!rows && f.state === 'done' && f.results) {
         rows = f.results.map((r) => ({ who: nameOf(r.car), est: r.est, time: +r.time.toFixed(2), pen: r.penalty, total: +r.total.toFixed(2), pos: r.pos, dnf: !!r.dnf, jokers: r.jokers, laps: r.laps }));
         cutAt = clock; for (const r of f.results) if (!r.est) real.set(r.car, { t: r.time, pen: r.penalty });
@@ -46,7 +46,7 @@ try {
     all.sort((a, c) => a.tot - c.tot); const realPos = Object.fromEntries(all.map((a, i) => [a.who, i + 1]));
     for (const d of detail) d.realPos = realPos[d.who];
     return { cutFlowT: g.flow.endT, rowsN: rows ? rows.length : 0, estN: ests.length, detail };
-  }, [mode]);
+  }, [mode, FRAC]);
   console.log(JSON.stringify({ lv, mode, extra }));
   console.log('cut at flow t', out.cutFlowT && out.cutFlowT.toFixed(1), 'rows', out.rowsN, 'estimated', out.estN);
   for (const d of out.detail) console.log(JSON.stringify(d));

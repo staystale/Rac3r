@@ -13,18 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'finishest',
-    added: '2026-12-13',
-    name: 'A car still running when the race ends finishes by its own pace',
-    where: 'Test link + &finishest=1; an RX race (Slidden Hill), a circuit and a rally stage '
-      + 'with AI; finish and let the race end while some cars are still out (the "~" rows)',
-    try: 'Read the "~" times in the results. They should match what those cars would really '
-      + 'do: a car on a slow lap gets a slower time than a quick one, and an RX car that has '
-      + 'not taken its joker pays the joker lane\'s real extra length, not a flat 5 s.',
-    wrong: 'A "~" order that a longer race would not give; a car that clearly was faster '
-      + 'classified behind a slower one; an estimate wildly off its real finish.',
-  },
-  {
     id: 'hissmatch',
     added: '2026-12-13',
     name: 'All the tyre hisses at the same volume',

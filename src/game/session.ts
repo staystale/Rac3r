@@ -11,8 +11,6 @@ import { bayBehind } from '../highway/laybys.ts';
 import { shoulderOff } from '../highway/road.ts';
 import { clearFinishLine, createHwFlow, hwGridSpan } from '../highwayrace.ts';
 import { createRaceFlow } from '../raceflow.ts';
-import { jokerExtraM } from '../raceest.ts';
-import { FIX } from '../core/fixes.ts';
 import { repair, resetBill } from '../damage.ts';
 import { SPAWN, LEVEL } from "../world/state.ts";
 import { nearestPointIndex } from "./nearestpoint.ts";
@@ -381,8 +379,7 @@ export function buildFlow() {
   shared.race.laps = laps;
   return createRaceFlow({ cars: [{ car: game.car, player: true },
     ...game.ai.map((entry) => ({ car: entry.car }))], total: LEVEL.subtrack!.totalDist, laps,
-      joker: shared.race.on ? LEVEL.joker : null,
-      jokerExtraM: FIX.finishest && shared.race.on && LEVEL.joker ? jokerExtraM(LEVEL) : 0 });
+      joker: shared.race.on ? LEVEL.joker : null });
 }
 // THE RACE (AI stage 4, src/raceflow.ts): any VS AI or RX race on a lap circuit (not a stage).
 // Laps: setup, else 3 / the RX laps.

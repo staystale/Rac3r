@@ -436,7 +436,6 @@ export function spawnAI(count: number = shared.aiCount) {
     car.mods.power *= drv.traits.power ?? 1;
     stockBuild(car, ids[i], levels);
     car._jokers = 0;
-    car._pace = drv.traits.pace;   // ?finishest reads it (raceest.ts)
     car._prog = undefined;
     car._stageStart = undefined;
     if (LEVEL.stage) {
