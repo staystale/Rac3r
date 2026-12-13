@@ -12,7 +12,7 @@ import { drawPools, paintPool, paintPoolTint } from './lamppools.ts';
 import type { PoolPainter } from './lamppools.ts';
 import { hazardsOn, indicatorBlinkOn, lampLevel } from './cars.ts';
 import { rigOf } from './riglamps.ts';
-import { isOnLevel, paintUnderground, rubCoverLamps, traceDecks }
+import { darkenCovers, isOnLevel, paintUnderground, rubCoverLamps }
   from './lightdecks.ts';
 import type { CarLevel } from './lightdecks.ts';
 import { drawEventGlows } from './eventglows.ts';
@@ -32,7 +32,7 @@ import { CANOPY_STATS, canopiesLit } from './canopycut.ts';
 import type { CanopyCutInput } from './canopycut.ts';
 import { streamCanopiesLit } from './canopystream.ts';
 import { COL } from '../world/colours.ts';
-import { bodiesOf, clipOutBodies, darkenOverheads } from './lightroofs.ts';
+import { bodiesOf, clipOutBodies, traceOverheads } from './lightroofs.ts';
 import { FIX } from '../core/fixes.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
@@ -623,7 +623,7 @@ function paintUnderDecks(painter: DeckPainter, game: RenderGame) {
   lightCtx.save();
   lightCtx.beginPath();
   lightCtx.rect(0, 0, canvas.width, canvas.height);
-  traceDecks(lightCtx, pools);
+  traceOverheads(lightCtx, pools);
   lightCtx.clip('evenodd');
   mapGlows.parts.tintCars(game, 'ground');
   lightCtx.restore();
@@ -751,7 +751,7 @@ export function createNight(parts: NightParts) {
     lightCtx.beginPath();
     const still = parts.stillNight ? parts.stillNight() : null;
     lamps.use(still);
-    if (traceDecks(lightCtx, pools) > 0) {
+    if (traceOverheads(lightCtx, pools) > 0) {
       paintUnderDecks({ pools, mapGlows, darkFill, drawAllBeams,
         lamps: still ? lamps.fromStill : lamps.live }, game);
     } else if (still) {
@@ -766,7 +766,7 @@ export function createNight(parts: NightParts) {
       });
     }
     darkenCanopies(pools, darkFill, canopyCutNow(cutInput, game, pools));
-    darkenOverheads(pools, darkFill);
+    darkenCovers(pools, darkFill);
   }
 
   const draw = (game: RenderGame, lock: NightLock) => {

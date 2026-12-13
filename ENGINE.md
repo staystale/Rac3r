@@ -1264,10 +1264,12 @@ fade (render/fxroom.ts `PUFF_FADE_STEPS`) in 8 steps in place of 4.
   (`render/lamptypes.ts`; `drawBeams`).
   `?draworder` (`render/lightroofs.ts`): a spark's opened dark is clipped off the cars' footprints (the
   spark is drawn under the car, so its light no longer brightens the roof; a spark beside a car as
-  before), and the dark goes back over every roof after every light (petrol canopy, shop, services
-  hall, shack, a rock arch's span; `darkenOverheads`, with the tunnel covers). Not roofs here: open
-  gantries (light passes), tree canopies (the canopy cut), bridge and footbridge decks (the decks'
-  order), and the buildings drawn under the cars (grandstands, garages, hangars, towers).
+  before), and every roof joins the decks' order (`traceOverheads`, `paintUnderDecks`): the cars'
+  beams and glows, then the dark back over the roofs, then the lamps (a lamp hangs above and may
+  light a roof; a bumper-height beam never does). Roofs: petrol canopy and shop, services hall,
+  shack, pit garage rows, grandstands, hangars, control towers, twin towers, official boxes, marshal
+  huts, flat-roofed blocks (a stadium's open lattice ring excepted), a rock arch's span. Not
+  roofs here: open gantries (light passes), tree canopies (the canopy cut), pit walls.
 - Lamps: `world/lamps.ts` makes the level's street lights (`lamps` data) and floodlight pylons
   into lamps with a solid post (`barriers.ts solidClamp`), lit from dusk; the night layer draws
   their pools, `render/props/lamps.ts` the street lights (overhead layer). A street course

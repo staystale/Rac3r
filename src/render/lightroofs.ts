@@ -1,15 +1,17 @@
 // ROOFS AND BODIES OVER THE LIGHT (?draworder): a headlight beam on the road under or beside a roof
-// lights the road, never the roof (a petrol canopy, a shop, a services hall, a shack, a rock arch's
-// span: the night layer, render/light.ts, puts the dark back over them after every light), and a
-// spark under a car does not open the dark through its body (the spark is drawn under the car, so
-// its glow was brightening the roof: sparkClipBodies).
+// lights the road, never the roof (a bumper-height beam never reaches a roof 3 m up: a petrol
+// canopy, a shop, a services hall, a shack, the pit garages, grandstands, hangars, towers, official
+// boxes, marshal huts, flat-roofed buildings, a rock arch's span). The roofs go in the decks' order
+// (render/lightdecks.ts, render/light.ts paintUnderDecks): the cars' beams and glows, then the dark
+// back over the roofs, then the lamps (a lamp hangs above and lights a roof). A spark under a car
+// does not open the dark through its body (the spark is drawn under the car, so its glow was
+// brightening the roof).
 import { PROPS } from '../world/state.ts';
 import { GAS_CANOPY, GAS_SHOP, SHACK_M } from '../world/desertjunk.ts';
 import { SERVICES_HALL } from '../world/stationbrands.ts';
 import { archShape } from '../world/formations.ts';
-import { darkenCovers, isOnLevel } from './lightdecks.ts';
+import { isOnLevel, traceDecks } from './lightdecks.ts';
 import type { CarLevel, DeckMapping } from './lightdecks.ts';
-import type { PoolPainter } from './lamppools.ts';
 import type { Prop } from '../world/types.ts';
 import { rigOf } from './riglamps.ts';
 import { FIX } from '../core/fixes.ts';
@@ -20,13 +22,65 @@ export interface RoofPainter extends DeckMapping {
   lightCtx: CanvasRenderingContext2D;
 }
 
-// the roofs (kind -> its box in the prop's own frame: centre x, y, width, depth, m)
-const ROOF_BOXES: Record<string, [number, number, number, number][]> = {
-  canopy: [GAS_CANOPY],
-  gasstation: [GAS_SHOP],
-  services: [SERVICES_HALL],
-  shack: [[0, 0, SHACK_M[0], SHACK_M[1]]],
+type RoofBox = [number, number, number, number];
+
+// the roofs of the fixed-box kinds (kind -> its box in the prop's own frame: centre x, y, width,
+// depth, m); the sized kinds are in roofBox
+const FIXED_ROOFS: Record<string, RoofBox> = {
+  canopy: GAS_CANOPY,
+  gasstation: GAS_SHOP,
+  services: SERVICES_HALL,
+  shack: [0, 0, SHACK_M[0], SHACK_M[1]],
+  // (the stilted cabin's roof, render/props/buildings.ts drawOfficialBox; the marshal hut's solid)
+  official_box: [0, 0, 4.4, 3.6],
+  marshal: [0, 0, 2.4, 2],
 };
+// a twin tower's side when it has no size, m (render/props/structures.ts)
+const TWIN_TOWER_M = 11;
+// a grandstand's size when it has none, m (render/props/buildings.ts drawGrandstand)
+const STAND_W_M = 36, STAND_H_M = 7.5;
+
+// the roofs sized by their prop (a stadium's lattice ring is open: left alone)
+const SIZED_ROOFS: Record<string, (prop: Prop) => RoofBox | null> = {
+  grandstand: (prop) => [0, 0, prop.w || STAND_W_M, prop.h || STAND_H_M],
+  stadium_grandstand: (prop) => [0, 0, prop.w || STAND_W_M, prop.h || STAND_H_M],
+  garages: (prop) => [0, 0, prop.w!, prop.h!],
+  hangar: (prop) => [0, 0, prop.w!, prop.h!],
+  block: (prop) => (prop.lattice ? null : [0, 0, prop.w!, prop.h!]),
+  tower: (prop) => [0, 0, prop.w || prop.size || 9, prop.h || prop.size || 9],
+  twintower: (prop) => [0, 0, prop.size || TWIN_TOWER_M, prop.size || TWIN_TOWER_M],
+};
+
+/**
+ * The roof box of a prop, in its own frame.
+ * @param prop the prop
+ * @returns centre x, y, width, depth in m; null when the kind has no roof here
+ */
+function roofBox(prop: Prop): RoofBox | null {
+  const sized = SIZED_ROOFS[prop.kind];
+  return sized ? sized(prop) : FIXED_ROOFS[prop.kind] || null;
+}
+
+/**
+ * Adds a pit garage row's roof (its front and back lines, world m) to the path.
+ * @param ctx the light map's context (identity transform)
+ * @param map the world-to-art-px mapping
+ * @param prop the garage row
+ * @returns true when added
+ */
+function traceGarageRow(ctx: CanvasRenderingContext2D, map: DeckMapping, prop: Prop): boolean {
+  const front = prop.front, back = prop.back;
+  if (!front?.length || !back?.length) return false;
+  const first = front[0];
+  if (!map.isNear(map.artX(first[0]), map.artY(first[1]), 400 * map.artPerMetre())) return false;
+  const line = [...front, ...[...back].reverse()];
+  line.forEach(([x, y], idx) => {
+    if (idx) ctx.lineTo(map.artX(x), map.artY(y));
+    else ctx.moveTo(map.artX(x), map.artY(y));
+  });
+  ctx.closePath();
+  return true;
+}
 
 /**
  * Adds a box in a prop's own frame (turned by its rot) to the path, when it reaches the map.
@@ -79,31 +133,36 @@ function traceArchSpan(ctx: CanvasRenderingContext2D, map: DeckMapping, prop: Pr
 }
 
 /**
- * The night's dark put back over every roof (canopy, shop, services hall, shack, arch's span) on
- * the map, last of all: no beam, glow or lamp pool lights a roof's top.
- * @param pools the light map and its mapping
- * @param darkFill the night's dark this frame
+ * Adds every roof on the map (canopy, shop, services hall, shack, pit garages, grandstands,
+ * hangars, towers, boxes, huts, buildings, an arch's span) to the path, as the decks are: the
+ * night layer puts the dark back over them after the cars' light and before the lamps' (a lamp
+ * hangs above a roof and lights it; a bumper-height beam never does).
+ * @param ctx the light map's context (identity transform)
+ * @param map the world-to-art-px mapping
+ * @returns how many were added (0 with the switch off)
  */
-function darkenRoofs(pools: RoofPainter, darkFill: string): void {
-  if (!PROPS || !FIX.draworder) return;
-  const ctx = pools.lightCtx;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 1;
-  ctx.beginPath();
+function traceRoofs(ctx: CanvasRenderingContext2D, map: DeckMapping): number {
+  if (!PROPS || !FIX.draworder) return 0;
   let count = 0;
   for (const prop of PROPS) {
-    const boxes = ROOF_BOXES[prop.kind];
-    if (boxes) {
-      for (const box of boxes) if (traceRoofBox(ctx, pools, prop, box)) count++;
-    } else if (prop.kind === 'arch' && traceArchSpan(ctx, pools, prop)) count++;
+    const box = roofBox(prop);
+    if (box) {
+      if (traceRoofBox(ctx, map, prop, box)) count++;
+    } else if (prop.kind === 'arch') {
+      if (traceArchSpan(ctx, map, prop)) count++;
+    } else if (prop.kind === 'garagerow' && traceGarageRow(ctx, map, prop)) count++;
   }
-  if (!count) return;
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.fillStyle = '#000';
-  ctx.fill('nonzero');
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = darkFill;
-  ctx.fill('nonzero');
+  return count;
+}
+
+/**
+ * Adds the decks and (with ?draworder) the roofs to the light map's path.
+ * @param ctx the light map's context (identity transform)
+ * @param map the world-to-art-px mapping
+ * @returns how many were added
+ */
+export function traceOverheads(ctx: CanvasRenderingContext2D, map: DeckMapping): number {
+  return traceDecks(ctx, map) + traceRoofs(ctx, map);
 }
 
 /** What clipOutBodies reads from the glow painter: the context and its mapping. */
@@ -111,17 +170,6 @@ export interface BodyMapping {
   ctx: CanvasRenderingContext2D;
   mapX: (worldX: number) => number;
   mapY: (worldY: number) => number;
-}
-
-/**
- * The dark put back over what hangs above the cars, last of all: the tunnel covers, then (with
- * ?draworder) the roofs.
- * @param pools the light map and its mapping
- * @param darkFill the night's dark this frame
- */
-export function darkenOverheads(pools: PoolPainter, darkFill: string): void {
-  darkenCovers(pools, darkFill);
-  darkenRoofs(pools, darkFill);
 }
 
 /**
