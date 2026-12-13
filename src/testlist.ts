@@ -47,4 +47,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'the ground, a step or wall at a hairpin, the game behaving differently with the '
       + 'switch off.',
   },
+  {
+    id: 'oiltanker',
+    added: '2026-12-13',
+    name: 'Oil tanker, and the fuel tanker orange',
+    where: 'Test link + &oiltanker=1: garage TRAILER row (Scanyah or Volvoh), or the highway',
+    try: 'Pick TANKER · OIL: a purple band on a pale shell. Fuel is now orange, milk blue. '
+      + 'Roll an oil tanker: its leak spills dark purple oil your car slides on. Other '
+      + 'tractors in a race, and highway lorries, sometimes tow one.',
+    wrong: 'A red-looking fuel band, a purple that clashes with the oil, no slide on the '
+      + 'spill, the oil tanker missing or unlisted, any change with the switch off.',
+  },
 ];

@@ -5,6 +5,7 @@
 import { CHR, TAIL, type SpriteCtx } from "./carsprite.ts";
 import { INK, STEEL, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
+import { tankPaint, type TankLiquid } from "./tankpaint.ts";
 import { CARGO_CHOICES } from "../physics/cargo.ts";
 import { BARE_SUFFIX } from "../physics/cargoloose.ts";
 import { DYNAMIC_CARGO } from "./deckpieces.ts";
@@ -114,20 +115,19 @@ function freightBox(spr: SpriteCtx): void {
 }
 
 /**
- * A road tanker: the long rounded steel barrel (the fuel one white with a hazard-orange band, the
- * milk one polished steel with a blue band), the ridge of its top, the manlids along it, the
- * rear valve cabinet.
+ * A road tanker: the long rounded steel barrel (the fuel one white with an orange band, the
+ * milk one polished steel with a blue band, the oil one pale grey with a purple band), the ridge
+ * of its top, the manlids along it, the rear valve cabinet.
  * @param spr the painting context
  * @param liquid what it carries
  */
-function tanker(spr: SpriteCtx, liquid: 'fuel' | 'milk'): void {
+function tanker(spr: SpriteCtx, liquid: TankLiquid): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => {
     const end = Math.min(x, len - 1 - x);
     return mid * 0.86 * (end < 4 ? 0.7 + 0.075 * end : 1);
   });
-  const steel = liquid === 'fuel' ? '#e4e5e1' : '#c9ccd4';
-  const band = liquid === 'fuel' ? '#d4561c' : '#2f5fa8';
+  const { steel, band } = tankPaint(liquid);
   block(3, 4, len - 6, wid - 8, steel);
   block(3, 4, len - 6, 2, SHINE);
   block(3, wid - 6, len - 6, 2, SHADE_SOFT);

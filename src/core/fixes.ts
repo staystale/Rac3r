@@ -116,4 +116,8 @@ export const FIX = {
   // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
   // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
   turinigrade: dialAtLoad('turinigrade'),
+  // ?oiltanker (owner 12-13): a new TANKER · OIL trailer (purple band; its leak spills the engine-
+  // oil cover; garage row, AI random trailers, 2 of the highway's 10 tanker weight) and the fuel
+  // tanker's band orange instead of red (physics/cargo.ts, render/tankpaint.ts)
+  oiltanker: atLoad('oiltanker'),
 };

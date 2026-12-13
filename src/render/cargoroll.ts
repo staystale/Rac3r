@@ -11,6 +11,7 @@
 import { TRANSPORTER_HEIGHT_M } from '../physics/loadcars.ts';
 import type { CarProfile } from './carprofile.ts';
 import { DYNAMIC_CARGO } from './deckpieces.ts';
+import { colourNumber, tankPaint, type TankLiquid } from './tankpaint.ts';
 import type { RenderCarSpec } from './types.ts';
 
 const DECK_M = 1.25;   // m: the deck every trailer stands its load on (the curtainsider's floor)
@@ -48,6 +49,7 @@ const PROFILES: Record<string, CarProfile> = {
   box: loaded(0.01, 0.99, 4.0),
   'tanker-fuel': loaded(0.03, 0.96, 3.7, 0.012),
   'tanker-milk': loaded(0.03, 0.96, 3.7, 0.012),
+  'tanker-oil': loaded(0.03, 0.96, 3.7, 0.012),
   'haulage-logs': loaded(0.1, 0.9, 3.1),
   'military-tarp': loaded(0.03, 0.97, 3.55, 0.04),
   'transporter-loaded': loaded(0.02, 0.97, TRANSPORTER_HEIGHT_M),
@@ -61,7 +63,8 @@ const BARE_DECK: CarProfile = { len: 13.6, waist: DECK_M, glass: [0, 0], windows
 /** How round each section is, 0 a box .. 1 a barrel (what rollbody rounds the cross-section by). */
 const ROUND: Record<string, number> = {
   'flatbed-pipes': 0.35, 'flatbed-pallets': 0.08, 'flatbed-container': 0.04, box: 0.05,
-  'tanker-fuel': 0.95, 'tanker-milk': 0.95, 'haulage-logs': 0.3, 'military-tarp': 0.55,
+  'tanker-fuel': 0.95, 'tanker-milk': 0.95, 'tanker-oil': 0.95, 'haulage-logs': 0.3,
+  'military-tarp': 0.55,
   'transporter-loaded': 0.1, 'transporter-empty': 0.1,
 };
 
@@ -133,13 +136,13 @@ function deckBand(paint: Paint, frame: Frame, colour: number): void {
 }
 
 /** A shaded barrel's side: lighter above, darker below, rings and domes. */
-function barrel(paint: Paint, frame: Frame, fuel: boolean): void {
-  const steel = fuel ? 0xe4e5e1 : 0xc9ccd4, band = fuel ? 0xd4561c : 0x2f5fa8;
+function barrel(paint: Paint, frame: Frame, liquid: TankLiquid): void {
+  const look = tankPaint(liquid), steel = colourNumber(look.steel), band = colourNumber(look.band);
   const top = rowOf(frame, 3.7), bottom = rowOf(frame, DECK_M + 0.15), tall = bottom - top;
   const left = colOf(frame, 0.04), wide = colOf(frame, 0.92);
   paint(left, top, wide, tall, steel);
   paint(left, top, wide, tall * 0.18, 0xffffff);
-  paint(left, top + tall * 0.7, wide, tall * 0.3, fuel ? 0xb9bbb6 : 0x9fa3ae);
+  paint(left, top + tall * 0.7, wide, tall * 0.3, colourNumber(look.shade));
   for (const share of [0.18, 0.68]) paint(colOf(frame, share), top, 3, tall, band);
   for (const share of [0.14, 0.32, 0.5, 0.66, 0.8]) {
     paint(colOf(frame, share), top - frame.scale * 0.1, 4, 2, 0x4a4f58);
@@ -253,8 +256,9 @@ export function paintCargoSide(spec: RenderCarSpec, img: ImageData, lengthPx: nu
   // (the wheels are painted last by the caller's own pass: nothing here covers them - the deck's
   // band is above the tyres)
   switch (spec.cargo) {
-    case 'tanker-fuel': barrel(paint, frame, true); break;
-    case 'tanker-milk': barrel(paint, frame, false); break;
+    case 'tanker-fuel': barrel(paint, frame, 'fuel'); break;
+    case 'tanker-milk': barrel(paint, frame, 'milk'); break;
+    case 'tanker-oil': barrel(paint, frame, 'oil'); break;
     case 'flatbed-container': container(paint, frame); break;
     case 'flatbed-pipes': pipes(paint, frame); break;
     case 'flatbed-pallets': pallets(paint, frame); break;

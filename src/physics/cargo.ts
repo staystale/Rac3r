@@ -14,8 +14,11 @@ export interface CargoChoice {
   // kg: the empty trailer and its load; m: the height of the whole's centre of gravity
   emptyKg: number; loadKg: number; cgM: number;
   // a tanker's liquid (a leak spills it: world/oil.ts) and its litres
-  liquid?: 'fuel' | 'milk'; litres?: number;
+  liquid?: 'fuel' | 'milk' | 'oil'; litres?: number;
 }
+
+/** The oil tanker's choice id (listed only with ?oiltanker: physics/trailer.ts). */
+export const OIL_TANKER = 'tanker-oil';
 
 // EST throughout (the sizes of a UK 44-tonne artic's trailers: a flatbed ~6.2 t empty, a dry box
 // ~7.8 t, a road tanker ~6 t; a 40 ft container 3.8 t empty with ~14 t in it; steel pipes, 20 t;
@@ -47,6 +50,12 @@ export const CARGO_CHOICES: CargoChoice[] = [
     litres: 25000, emptyKg: 6500, loadKg: 21000, cgM: 1.61 },
   { id: 'tanker-milk', name: 'TANKER · MILK', body: 'tanker', load: 'milk', liquid: 'milk',
     litres: 26000, emptyKg: 6000, loadKg: 26800, cgM: 1.66 },
+  // (?oiltanker, owner 12-13) a road tanker of heavy / lube oil: 24,000 L at 0.90 kg/L (lube base
+  // oils 0.85-0.92, heavy fuel oil 0.92-0.99: EST, mid of the lube range) = 21,600 kg; the shell
+  // as the fuel tanker's, the centre of gravity 1.60 m (the denser load sits a touch lower than
+  // the diesel's 1.61 m). Only listed in the garage and the traffic with the switch on
+  { id: 'tanker-oil', name: 'TANKER · OIL', body: 'tanker', load: 'oil', liquid: 'oil',
+    litres: 24000, emptyKg: 6500, loadKg: 21600, cgM: 1.6 },
 ];
 
 /**
