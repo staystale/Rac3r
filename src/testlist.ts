@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'menudenied',
+    added: '2026-12-13',
+    name: 'A negative tone when you press a greyed-out menu button',
+    where: 'Test link + &menudenied=1: main menu (STORY), the garage (BUY, BUY CARS, PAINT / RIMS '
+      + 'under their level lock), the upgrades screen (a COMING stat), the pause menu HUD rows '
+      + 'that read OFF IN REAL',
+    try: 'Press a greyed-out button: a short low "no" tone, at about the back button\'s volume, '
+      + 'and nothing else happens. It looks exactly as greyed as before.',
+    wrong: 'No tone; a loud or long tone; the button blinks blue or does something; it looks '
+      + 'different from before; an ordinary button makes the tone.',
+  },
+  {
     id: 'draworder',
     added: '2026-12-13',
     name: 'Sparks stay under the car body; headlight beams stay under roofs',

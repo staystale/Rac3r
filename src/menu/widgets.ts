@@ -2,6 +2,7 @@ import { GHOST_MS } from './style.ts';
 import { MENU_COL } from './palette.ts';
 import { PRESS_BLINK_MS } from './pixelstyle.ts';
 import { sfx } from '../audiosfx.ts';
+import { FIX } from '../core/fixes.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 // MENU TAPS for the phone report (?report=1, game/loop.ts): taps a new screen ignored (inside its
@@ -58,7 +59,26 @@ export function menuSoundOf(label: string): string {
 }
 
 /**
+ * Greys a button out, or opens it again. With ?menudenied=1 the button is not HTML-disabled (that
+ * fires no click at all): it takes the class is-locked (the :disabled look, menu/style.ts) and
+ * aria-disabled, and addButton's click plays the denied tone for it. Off: the plain disabled flag.
+ * @param button the button
+ * @param isLocked true to grey it out
+ */
+export function lockButton(button: HTMLButtonElement, isLocked: boolean): void {
+  if (!FIX.menudenied) {
+    button.disabled = isLocked;
+    return;
+  }
+  button.disabled = false;
+  button.classList.toggle('is-locked', isLocked);
+  if (isLocked) button.setAttribute('aria-disabled', 'true');
+  else button.removeAttribute('aria-disabled');
+}
+
+/**
  * Adds a menu button; its click is ignored while disabled or inside the ghost-click window.
+ * With ?menudenied=1 a press on a greyed-out one plays the denied tone and does nothing else.
  * @param menu the menu context
  * @param parent element to append to
  * @param label button HTML
@@ -73,13 +93,19 @@ export function addButton(menu: MenuCtx, parent: HTMLElement, label: string, onC
   const button = document.createElement('button');
   button.innerHTML = label + (tag ? `<span class="tag">${tag}</span>` : '');
   if (cls) button.className = cls;
-  button.disabled = disabled;
+  lockButton(button, disabled);
   button.addEventListener('click', (evt) => {
     evt.stopPropagation();
-    if (disabled) return;
+    const isDenied = FIX.menudenied && button.classList.contains('is-locked');
+    if (disabled && !isDenied) return;
     const tapAt = performance.now();
     if (tapAt - menu.openedAt <= GHOST_MS) {
       menuTaps.ignored++;
+      return;
+    }
+    // a greyed-out button: the negative tone, no blink, no action (the ghost window as above)
+    if (isDenied) {
+      sfx('menu-denied');
       return;
     }
     // the handler's own time, not the press blink before it (that wait is wanted, owner 11-03)

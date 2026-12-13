@@ -131,4 +131,9 @@ export const FIX = {
   // off the cars' footprints), and the night's dark goes back over every roof - a canopy, a
   // shop, a services hall, a shack, a rock arch's span - after every light (render/lightroofs.ts)
   draworder: atLoad('draworder'),
+  // ?menudenied=1 (owner 12-13: a negative tone on a greyed-out menu button): a locked button is
+  // not HTML-disabled (that fires no click) but greyed by the class is-locked, aria-disabled; a
+  // press plays 'menu-denied' (the fail sound's opening, brief, at the back press's level) and
+  // does nothing else; off, the disabled buttons are silent as before (menu/widgets.ts lockButton)
+  menudenied: atLoad('menudenied'),
 };

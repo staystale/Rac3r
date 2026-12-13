@@ -26,6 +26,8 @@ text-align: left; cursor: pointer; }
 4px 4px 0 #000; }
 #menu button[disabled] { opacity: .38; cursor: default; }
 #menu button[disabled]:active { transform: none; }
+#menu button.is-locked { opacity: .38; cursor: default; }
+#menu button.is-locked:active { transform: none; }
 #menu .tag { font-size: 10px; color: #d8453c; margin-left: 8px; }
 #menu .row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
 #menu .picker { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 4px 0 8px; \
