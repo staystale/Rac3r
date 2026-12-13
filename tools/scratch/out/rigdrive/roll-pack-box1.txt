@@ -1,0 +1,331 @@
+TRAILER TIPS rig1 at 34.50s pull5.84 peak5.84 tip0.00
+  33.98 p351 v10.2 prof8.8 vPlan6.4 vT6.4 - thr0.00 brk0.60 cabG0.28 trG0.74 h-5 R32 dod5.4 steer13
+  34.08 p352 v9.8 prof8.5 vPlan5.9 vT5.9 - thr0.00 brk0.60 cabG0.40 trG0.58 h-5 R31 dod5.5 steer16
+  34.18 p354 v9.8 prof8.0 vPlan5.6 vT5.6 - thr0.00 brk0.60 cabG0.42 trG0.81 h-6 R27 dod5.5 steer20
+  34.28 p355 v9.6 prof7.4 vPlan5.4 vT5.4 - thr0.00 brk0.60 cabG0.52 trG0.86 h-6 R24 dod5.7 steer22
+  34.38 p357 v9.3 prof7.2 vPlan5.0 vT5.0 - thr0.00 brk0.60 cabG0.54 trG0.28 h-7 R23 dod5.9 steer24
+  34.48 p358 v9.1 prof7.2 vPlan4.9 vT4.9 - thr0.00 brk0.60 cabG0.58 trG0.62 h-8 R23 dod6.1 steer24
+  -- frames:
+  f2063 ph- slip0.06 air0.00 z0.02 hits0 trhits2 pinok near2.7scanya surfracetarmac yaw0.37 trph- trpull5.46 trpeak0.00 trayG0.28 trvl9.3 trz0.03 tracc9.3
+  f2064 ph- slip0.06 air0.00 z0.02 hits0 trhits2 pinok near2.7scanya surfracetarmac yaw0.38 trph- trpull5.55 trpeak0.00 trayG0.60 trvl9.3 trz0.03 tracc9.3
+  f2065 ph- slip0.06 air0.00 z0.02 hits0 trhits2 pinok near2.7scanya surfracetarmac yaw0.39 trph- trpull5.62 trpeak0.00 trayG0.59 trvl9.3 trz0.03 tracc9.3
+  f2066 ph- slip0.06 air0.00 z0.02 hits0 trhits2 pinok near2.7scanya surfracetarmac yaw0.39 trph- trpull5.55 trpeak0.00 trayG0.13 trvl9.2 trz0.03 tracc9.2
+  f2067 ph- slip0.06 air0.00 z0.02 hits0 trhits2 pinok near2.8scanya surfracetarmac yaw0.40 trph- trpull5.65 trpeak0.00 trayG0.60 trvl9.2 trz0.03 tracc9.2
+  f2068 ph- slip0.06 air0.00 z0.02 hits0 trhits2 pinok near2.8scanya surfracetarmac yaw0.40 trph- trpull5.66 trpeak0.00 trayG0.39 trvl9.1 trz0.03 tracc9.1
+  f2069 ph- slip0.06 air0.00 z0.02 hits0 trhits2 pinok near2.8scanya surfracetarmac yaw0.41 trph- trpull5.75 trpeak0.00 trayG0.62 trvl9.1 trz0.03 tracc9.1
+  f2070 ph- slip0.06 air0.00 z0.02 hits0 trhits2 pinok near2.8scanya surfracetarmac yaw0.42 trphtipping trpull5.84 trpeak5.84 trayG0.63 trvl9.1 trz0.03 tracc9.1
+ROLL rig0 phase tipping at 34.8s
+  32.88 p352 v9.0 prof8.8 vPlan6.7 vT6.7 - thr0.00 brk0.89 cabG0.01 trG0.24 h2 R32 dod-2.0 steer2
+  33.18 p355 v8.4 prof8.0 vPlan6.7 vT6.7 - thr0.00 brk0.60 cabG0.20 trG0.19 h2 R27 dod-2.9 steer9
+  33.48 p357 v7.9 prof7.2 vPlan6.7 vT6.7 - thr0.00 brk0.60 cabG0.33 trG0.13 h-1 R23 dod-3.8 steer10
+  33.78 p360 v7.5 prof7.6 vPlan6.9 vT6.9 - thr0.00 brk0.50 cabG0.18 trG0.22 h-5 R25 dod-4.6 steer8
+  34.08 p362 v7.2 prof7.6 vPlan7.0 vT7.0 - thr0.00 brk0.00 cabG0.58 trG0.22 h-8 R25 dod-4.3 steer13
+  34.38 p364 v7.2 prof7.7 vPlan7.1 vT7.1 - thr0.00 brk0.35 cabG0.67 trG0.13 h-12 R25 dod-4.1 steer23
+  34.58 p366 v7.5 prof8.1 vPlan7.5 vT7.5 - thr0.00 brk0.34 cabG0.84 trG0.18 h-16 R28 dod-3.9 steer23
+  34.68 p366 v7.4 prof8.5 vPlan7.9 vT7.9 - thr0.00 brk0.00 cabG0.99 trG0.27 h-19 R30 dod-3.8 steer22
+  34.78 p367 v7.7 prof8.5 vPlan7.9 vT7.9 - thr0.00 brk0.00 cabG1.01 trG0.30 h-21 R30 dod-3.7 steer19
+  -- last frames:
+  f2064 ph- slip0.15 air0.00 z0.30 hits0 trhits0 pinok near7.9scanya surfracetarmac yaw0.51 trph- trpull1.58 trpeak0.00 trayG0.01 trvl6.8 trz0.21 tracc6.8
+  f2065 ph- slip0.15 air0.00 z0.30 hits0 trhits0 pinok near7.9scanya surfracetarmac yaw0.51 trph- trpull1.53 trpeak0.00 trayG0.01 trvl6.8 trz0.21 tracc6.8
+  f2066 ph- slip0.15 air0.00 z0.31 hits0 trhits0 pinok near7.8scanya surfracetarmac yaw0.53 trph- trpull1.48 trpeak0.00 trayG0.01 trvl6.9 trz0.21 tracc6.9
+  f2067 ph- slip0.15 air0.00 z0.31 hits0 trhits0 pinok near7.8scanya surfracetarmac yaw0.54 trph- trpull1.48 trpeak0.00 trayG0.14 trvl6.9 trz0.21 tracc6.8
+  f2068 ph- slip0.15 air0.00 z0.31 hits0 trhits0 pinok near7.7scanya surfracetarmac yaw0.55 trph- trpull1.43 trpeak0.00 trayG0.01 trvl6.9 trz0.21 tracc6.9
+  f2069 ph- slip0.16 air0.00 z0.31 hits0 trhits0 pinok near7.7scanya surfracetarmac yaw0.56 trph- trpull1.45 trpeak0.00 trayG0.18 trvl6.9 trz0.21 tracc6.9
+  f2070 ph- slip0.16 air0.00 z0.31 hits0 trhits0 pinok near7.7scanya surfracetarmac yaw0.57 trph- trpull1.48 trpeak0.00 trayG0.19 trvl6.9 trz0.22 tracc6.9
+  f2071 ph- slip0.16 air0.00 z0.31 hits0 trhits0 pinok near7.6scanya surfracetarmac yaw0.58 trph- trpull1.50 trpeak0.00 trayG0.19 trvl6.9 trz0.22 tracc6.8
+  f2072 ph- slip0.16 air0.00 z0.31 hits0 trhits0 pinok near7.6scanya surfracetarmac yaw0.59 trph- trpull1.47 trpeak0.00 trayG0.02 trvl7.1 trz0.22 tracc7.0
+  f2073 ph- slip0.15 air0.00 z0.31 hits0 trhits0 pinok near7.5scanya surfracetarmac yaw0.61 trph- trpull1.49 trpeak0.00 trayG0.18 trvl7.2 trz0.22 tracc7.1
+  f2074 ph- slip0.15 air0.00 z0.31 hits0 trhits0 pinok near7.5scanya surfracetarmac yaw0.63 trph- trpull1.51 trpeak0.00 trayG0.19 trvl7.2 trz0.22 tracc7.1
+  f2075 ph- slip0.15 air0.00 z0.32 hits0 trhits0 pinok near7.4scanya surfracetarmac yaw0.64 trph- trpull1.53 trpeak0.00 trayG0.18 trvl7.1 trz0.22 tracc7.1
+  f2076 ph- slip0.15 air0.00 z0.32 hits0 trhits0 pinok near7.4scanya surfracetarmac yaw0.65 trph- trpull1.55 trpeak0.00 trayG0.18 trvl7.1 trz0.22 tracc7.0
+  f2077 ph- slip0.15 air0.00 z0.32 hits0 trhits0 pinok near7.3scanya surfracetarmac yaw0.65 trph- trpull1.57 trpeak0.00 trayG0.21 trvl7.0 trz0.22 tracc7.0
+  f2078 ph- slip0.15 air0.00 z0.32 hits0 trhits0 pinok near7.3scanya surfracetarmac yaw0.66 trph- trpull1.63 trpeak0.00 trayG0.25 trvl7.0 trz0.22 tracc6.9
+  f2079 ph- slip0.16 air0.00 z0.32 hits0 trhits0 pinok near7.2scanya surfracetarmac yaw0.66 trph- trpull1.68 trpeak0.00 trayG0.26 trvl7.0 trz0.22 tracc6.9
+  f2080 ph- slip0.16 air0.00 z0.32 hits0 trhits0 pinok near7.2scanya surfracetarmac yaw0.67 trph- trpull1.74 trpeak0.00 trayG0.26 trvl7.0 trz0.22 tracc6.9
+  f2081 ph- slip0.16 air0.00 z0.32 hits0 trhits0 pinok near7.1scanya surfracetarmac yaw0.67 trph- trpull1.80 trpeak0.00 trayG0.27 trvl6.9 trz0.23 tracc6.9
+  f2082 ph- slip0.16 air0.00 z0.32 hits0 trhits0 pinok near7.1scanya surfracetarmac yaw0.68 trph- trpull1.86 trpeak0.00 trayG0.27 trvl6.9 trz0.23 tracc6.9
+  f2083 ph- slip0.16 air0.00 z0.32 hits0 trhits0 pinok near7.0scanya surfracetarmac yaw0.68 trph- trpull1.92 trpeak0.00 trayG0.29 trvl6.9 trz0.23 tracc6.9
+  f2084 ph- slip0.16 air0.00 z0.32 hits0 trhits0 pinok near7.0scanya surfracetarmac yaw0.69 trph- trpull1.98 trpeak0.00 trayG0.30 trvl6.9 trz0.23 tracc6.8
+  f2085 ph- slip0.15 air0.00 z0.32 hits0 trhits0 pinok near6.9scanya surfracetarmac yaw0.70 trph- trpull2.03 trpeak0.00 trayG0.28 trvl7.1 trz0.23 tracc7.0
+  f2086 ph- slip0.14 air0.00 z0.32 hits0 trhits0 pinok near6.9scanya surfracetarmac yaw0.71 trph- trpull2.08 trpeak0.00 trayG0.29 trvl7.2 trz0.23 tracc7.1
+  f2087 phtipping slip0.14 air0.00 z0.32 hits0 trhits0 pinok near6.8scanya surfracetarmac yaw0.72 trph- trpull2.14 trpeak0.00 trayG0.30 trvl7.3 trz0.23 tracc7.2
+ROLL rig0 phase tipping at 35.2s
+  33.28 p355 v8.2 prof7.4 vPlan6.7 vT6.7 - thr0.00 brk0.60 cabG0.26 trG0.20 h2 R24 dod-3.2 steer11
+  33.58 p358 v7.7 prof7.2 vPlan6.7 vT6.7 - thr0.00 brk0.60 cabG0.34 trG0.15 h-2 R23 dod-4.1 steer11
+  33.88 p361 v7.3 prof7.5 vPlan6.9 vT6.9 - thr0.00 brk0.43 cabG0.23 trG0.16 h-6 R24 dod-4.5 steer6
+  34.18 p363 v7.2 prof7.6 vPlan7.0 vT7.0 - thr0.00 brk0.35 cabG0.60 trG0.21 h-9 R25 dod-4.3 steer19
+  34.48 p365 v7.3 prof8.1 vPlan7.5 vT7.5 - thr0.00 brk0.00 cabG0.78 trG0.18 h-14 R28 dod-3.9 steer24
+  34.78 p367 v7.7 prof8.5 vPlan7.9 vT7.9 - thr0.00 brk0.00 cabG1.01 trG0.30 h-21 R30 dod-3.7 steer19
+  34.98 p369 v8.1 prof8.9 vPlan8.2 vT8.2 - thr0.00 brk0.00 cabG0.54 trG0.30 h-24 R33 dod-3.6 steer5
+  35.08 p369 v8.2 prof10.3 vPlan9.6 vT9.6 - thr0.00 brk0.00 cabG0.92 trG0.35 h-24 R43 dod-3.6 steer19
+  35.18 p370 v8.2 prof10.3 vPlan9.6 vT9.6 - thr0.00 brk0.00 cabG1.07 trG0.34 h-24 R43 dod-3.6 steer18
+  -- last frames:
+  f2090 phtipping slip0.11 air0.00 z0.32 hits0 trhits0 pinok near6.7scanya surfracetarmac yaw0.68 trph- trpull2.34 trpeak0.00 trayG0.33 trvl7.4 trz0.23 tracc7.3
+  f2091 phtipping slip0.10 air0.00 z0.32 hits0 trhits0 pinok near6.7scanya surfracetarmac yaw0.65 trph- trpull2.40 trpeak0.00 trayG0.32 trvl7.4 trz0.23 tracc7.3
+  f2092 phtipping slip0.10 air0.00 z0.32 hits0 trhits0 pinok near6.6scanya surfracetarmac yaw0.62 trph- trpull2.44 trpeak0.00 trayG0.32 trvl7.4 trz0.23 tracc7.3
+  f2093 phtipping slip0.09 air0.00 z0.32 hits0 trhits0 pinok near6.6scanya surfracetarmac yaw0.59 trph- trpull2.48 trpeak0.00 trayG0.31 trvl7.4 trz0.23 tracc7.3
+  f2094 phtipping slip0.08 air0.00 z0.32 hits0 trhits0 pinok near6.6scanya surfracetarmac yaw0.56 trph- trpull2.52 trpeak0.00 trayG0.31 trvl7.4 trz0.23 tracc7.3
+  f2095 phtipping slip0.08 air0.00 z0.32 hits0 trhits0 pinok near6.5scanya surfracetarmac yaw0.53 trph- trpull2.56 trpeak0.00 trayG0.31 trvl7.4 trz0.23 tracc7.3
+  f2096 phtipping slip0.07 air0.00 z0.32 hits0 trhits0 pinok near6.5scanya surfracetarmac yaw0.49 trph- trpull2.59 trpeak0.00 trayG0.31 trvl7.4 trz0.23 tracc7.4
+  f2097 phtipping slip0.06 air0.00 z0.32 hits0 trhits0 pinok near6.5scanya surfracetarmac yaw0.47 trph- trpull2.61 trpeak0.00 trayG0.30 trvl7.5 trz0.24 tracc7.4
+  f2098 phtipping slip0.04 air0.00 z0.32 hits0 trhits0 pinok near6.4scanya surfracetarmac yaw0.45 trph- trpull2.63 trpeak0.00 trayG0.30 trvl7.6 trz0.24 tracc7.5
+  f2099 phtipping slip0.03 air0.00 z0.32 hits0 trhits0 pinok near6.4scanya surfracetarmac yaw0.43 trph- trpull2.65 trpeak0.00 trayG0.30 trvl7.7 trz0.24 tracc7.6
+  f2100 phtipping slip0.03 air0.00 z0.32 hits0 trhits0 pinok near6.4scanya surfracetarmac yaw0.41 trph- trpull2.67 trpeak0.00 trayG0.31 trvl7.7 trz0.24 tracc7.7
+  f2101 phtipping slip0.02 air0.00 z0.32 hits0 trhits0 pinok near6.3scanya surfracetarmac yaw0.39 trph- trpull2.70 trpeak0.00 trayG0.32 trvl7.7 trz0.24 tracc7.7
+  f2102 phtipping slip0.02 air0.00 z0.32 hits0 trhits0 pinok near6.3scanya surfracetarmac yaw0.37 trph- trpull2.74 trpeak0.00 trayG0.33 trvl7.7 trz0.24 tracc7.6
+  f2103 ph- slip0.02 air0.00 z0.32 hits0 trhits0 pinok near6.3scanya surfracetarmac yaw0.34 trph- trpull2.78 trpeak0.00 trayG0.35 trvl7.7 trz0.24 tracc7.6
+  f2104 ph- slip0.02 air0.00 z0.32 hits0 trhits0 pinok near6.3scanya surfracetarmac yaw0.33 trph- trpull2.83 trpeak0.00 trayG0.38 trvl7.7 trz0.24 tracc7.6
+  f2105 ph- slip0.03 air0.00 z0.32 hits0 trhits0 pinok near6.2scanya surfracetarmac yaw0.32 trph- trpull2.88 trpeak0.00 trayG0.35 trvl7.7 trz0.24 tracc7.6
+  f2106 ph- slip0.03 air0.00 z0.32 hits0 trhits0 pinok near6.2scanya surfracetarmac yaw0.31 trph- trpull2.92 trpeak0.00 trayG0.35 trvl7.7 trz0.24 tracc7.6
+  f2107 ph- slip0.03 air0.00 z0.32 hits0 trhits0 pinok near6.2scanya surfracetarmac yaw0.31 trph- trpull2.95 trpeak0.00 trayG0.36 trvl7.7 trz0.24 tracc7.6
+  f2108 ph- slip0.04 air0.00 z0.32 hits0 trhits0 pinok near6.2scanya surfracetarmac yaw0.31 trph- trpull2.99 trpeak0.00 trayG0.36 trvl7.7 trz0.24 tracc7.6
+  f2109 ph- slip0.04 air0.00 z0.32 hits0 trhits0 pinok near6.1scanya surfracetarmac yaw0.31 trph- trpull3.02 trpeak0.00 trayG0.36 trvl7.6 trz0.24 tracc7.5
+  f2110 ph- slip0.05 air0.00 z0.32 hits0 trhits0 pinok near6.1scanya surfracetarmac yaw0.32 trph- trpull3.06 trpeak0.00 trayG0.36 trvl7.6 trz0.24 tracc7.5
+  f2111 ph- slip0.05 air0.00 z0.32 hits0 trhits0 pinok near6.1scanya surfracetarmac yaw0.33 trph- trpull3.08 trpeak0.00 trayG0.34 trvl7.7 trz0.24 tracc7.6
+  f2112 ph- slip0.05 air0.00 z0.32 hits0 trhits0 pinok near6.0scanya surfracetarmac yaw0.35 trph- trpull3.10 trpeak0.00 trayG0.34 trvl7.8 trz0.24 tracc7.7
+  f2113 phtipping slip0.05 air0.00 z0.32 hits0 trhits0 pinok near6.0scanya surfracetarmac yaw0.36 trph- trpull3.12 trpeak0.00 trayG0.34 trvl7.8 trz0.24 tracc7.8
+ROLL rig0 phase tipping at 35.8s
+  33.88 p361 v7.3 prof7.5 vPlan6.9 vT6.9 - thr0.00 brk0.43 cabG0.23 trG0.16 h-6 R24 dod-4.5 steer6
+  34.18 p363 v7.2 prof7.6 vPlan7.0 vT7.0 - thr0.00 brk0.35 cabG0.60 trG0.21 h-9 R25 dod-4.3 steer19
+  34.48 p365 v7.3 prof8.1 vPlan7.5 vT7.5 - thr0.00 brk0.00 cabG0.78 trG0.18 h-14 R28 dod-3.9 steer24
+  34.78 p367 v7.7 prof8.5 vPlan7.9 vT7.9 - thr0.00 brk0.00 cabG1.01 trG0.30 h-21 R30 dod-3.7 steer19
+  35.08 p369 v8.2 prof10.3 vPlan9.6 vT9.6 - thr0.00 brk0.00 cabG0.92 trG0.35 h-24 R43 dod-3.6 steer19
+  35.38 p372 v8.7 prof12.5 vPlan11.6 vT11.6 - thr0.94 brk0.00 cabG0.52 trG0.31 h-23 R63 dod-3.9 steer5
+  35.58 p373 v8.9 prof16.0 vPlan14.8 vT14.8 - thr0.00 brk0.00 cabG0.89 trG0.41 h-22 R102 dod-4.0 steer17
+  35.68 p374 v8.9 prof19.9 vPlan16.8 vT16.8 - thr0.00 brk0.00 cabG0.99 trG0.46 h-21 R160 dod-4.1 steer17
+  35.78 p375 v8.9 prof19.9 vPlan16.1 vT16.1 - thr0.00 brk0.00 cabG0.94 trG0.50 h-21 R160 dod-4.1 steer11
+  -- last frames:
+  f2124 phtipping slip0.04 air0.00 z0.31 hits0 trhits0 pinok near5.8scanya surfracetarmac yaw0.32 trph- trpull3.15 trpeak0.00 trayG0.32 trvl8.2 trz0.25 tracc8.1
+  f2125 phtipping slip0.03 air0.00 z0.30 hits0 trhits0 pinok near5.8scanya surfracetarmac yaw0.31 trph- trpull3.15 trpeak0.00 trayG0.32 trvl8.2 trz0.25 tracc8.1
+  f2126 phtipping slip0.03 air0.00 z0.30 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.30 trph- trpull3.16 trpeak0.00 trayG0.33 trvl8.3 trz0.25 tracc8.2
+  f2127 phtipping slip0.03 air0.00 z0.30 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.29 trph- trpull3.17 trpeak0.00 trayG0.33 trvl8.3 trz0.25 tracc8.2
+  f2128 phtipping slip0.02 air0.00 z0.30 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.28 trph- trpull3.18 trpeak0.00 trayG0.34 trvl8.3 trz0.25 tracc8.2
+  f2129 phtipping slip0.02 air0.00 z0.30 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.28 trph- trpull3.19 trpeak0.00 trayG0.35 trvl8.3 trz0.25 tracc8.3
+  f2130 phtipping slip0.02 air0.00 z0.30 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.27 trph- trpull3.21 trpeak0.00 trayG0.35 trvl8.4 trz0.25 tracc8.3
+  f2131 ph- slip0.02 air0.00 z0.30 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.26 trph- trpull3.23 trpeak0.00 trayG0.36 trvl8.4 trz0.25 tracc8.3
+  f2132 ph- slip0.02 air0.00 z0.29 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.26 trph- trpull3.27 trpeak0.00 trayG0.40 trvl8.4 trz0.25 tracc8.4
+  f2133 ph- slip0.03 air0.00 z0.29 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.25 trph- trpull3.30 trpeak0.00 trayG0.35 trvl8.4 trz0.25 tracc8.4
+  f2134 ph- slip0.03 air0.00 z0.29 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.25 trph- trpull3.34 trpeak0.00 trayG0.41 trvl8.4 trz0.25 tracc8.3
+  f2135 ph- slip0.03 air0.00 z0.29 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.26 trph- trpull3.38 trpeak0.00 trayG0.41 trvl8.4 trz0.25 tracc8.3
+  f2136 ph- slip0.03 air0.00 z0.29 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.27 trph- trpull3.43 trpeak0.00 trayG0.42 trvl8.4 trz0.25 tracc8.3
+  f2137 ph- slip0.04 air0.00 z0.29 hits0 trhits0 pinok near5.7scanya surfracetarmac yaw0.28 trph- trpull3.47 trpeak0.00 trayG0.42 trvl8.4 trz0.25 tracc8.3
+  f2138 ph- slip0.04 air0.00 z0.28 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.29 trph- trpull3.52 trpeak0.00 trayG0.43 trvl8.4 trz0.26 tracc8.4
+  f2139 ph- slip0.04 air0.00 z0.28 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.30 trph- trpull3.58 trpeak0.00 trayG0.44 trvl8.4 trz0.26 tracc8.4
+  f2140 ph- slip0.05 air0.00 z0.28 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.32 trph- trpull3.63 trpeak0.00 trayG0.45 trvl8.4 trz0.26 tracc8.4
+  f2141 ph- slip0.05 air0.00 z0.28 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.33 trph- trpull3.69 trpeak0.00 trayG0.46 trvl8.4 trz0.26 tracc8.4
+  f2142 ph- slip0.05 air0.00 z0.28 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.34 trph- trpull3.74 trpeak0.00 trayG0.47 trvl8.4 trz0.26 tracc8.4
+  f2143 ph- slip0.06 air0.00 z0.27 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.35 trph- trpull3.80 trpeak0.00 trayG0.47 trvl8.4 trz0.26 tracc8.4
+  f2144 ph- slip0.06 air0.00 z0.27 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.36 trph- trpull3.86 trpeak0.00 trayG0.48 trvl8.4 trz0.26 tracc8.4
+  f2145 ph- slip0.06 air0.00 z0.27 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.38 trph- trpull3.92 trpeak0.00 trayG0.49 trvl8.4 trz0.26 tracc8.4
+  f2146 ph- slip0.07 air0.00 z0.27 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.39 trph- trpull3.98 trpeak0.00 trayG0.50 trvl8.4 trz0.26 tracc8.3
+  f2147 phtipping slip0.07 air0.00 z0.26 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.40 trph- trpull4.05 trpeak0.00 trayG0.50 trvl8.4 trz0.26 tracc8.3
+TRAILER TIPS rig0 at 35.83s pull4.22 peak4.22 tip0.00
+  35.28 p371 v8.5 prof12.5 vPlan11.6 vT11.6 - thr0.93 brk0.00 cabG0.75 trG0.34 h-23 R63 dod-3.7 steer6
+  35.38 p372 v8.7 prof12.5 vPlan11.6 vT11.6 - thr0.94 brk0.00 cabG0.52 trG0.31 h-23 R63 dod-3.9 steer5
+  35.48 p372 v8.9 prof16.0 vPlan14.8 vT14.8 - thr0.95 brk0.00 cabG0.59 trG0.35 h-23 R102 dod-4.0 steer5
+  35.58 p373 v8.9 prof16.0 vPlan14.8 vT14.8 - thr0.00 brk0.00 cabG0.89 trG0.41 h-22 R102 dod-4.0 steer17
+  35.68 p374 v8.9 prof19.9 vPlan16.8 vT16.8 - thr0.00 brk0.00 cabG0.99 trG0.46 h-21 R160 dod-4.1 steer17
+  35.78 p375 v8.9 prof19.9 vPlan16.1 vT16.1 - thr0.00 brk0.00 cabG0.94 trG0.50 h-21 R160 dod-4.1 steer11
+  -- frames:
+  f2143 ph- slip0.06 air0.00 z0.27 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.35 trph- trpull3.80 trpeak0.00 trayG0.47 trvl8.4 trz0.26 tracc8.4
+  f2144 ph- slip0.06 air0.00 z0.27 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.36 trph- trpull3.86 trpeak0.00 trayG0.48 trvl8.4 trz0.26 tracc8.4
+  f2145 ph- slip0.06 air0.00 z0.27 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.38 trph- trpull3.92 trpeak0.00 trayG0.49 trvl8.4 trz0.26 tracc8.4
+  f2146 ph- slip0.07 air0.00 z0.27 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.39 trph- trpull3.98 trpeak0.00 trayG0.50 trvl8.4 trz0.26 tracc8.3
+  f2147 phtipping slip0.07 air0.00 z0.26 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.40 trph- trpull4.05 trpeak0.00 trayG0.50 trvl8.4 trz0.26 tracc8.3
+  f2148 phtipping slip0.07 air0.00 z0.26 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.40 trph- trpull4.11 trpeak0.00 trayG0.52 trvl8.4 trz0.26 tracc8.3
+  f2149 phtipping slip0.07 air0.00 z0.26 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.40 trph- trpull4.17 trpeak0.00 trayG0.51 trvl8.4 trz0.26 tracc8.4
+  f2150 phtipping slip0.06 air0.00 z0.26 hits0 trhits0 pinok near5.6scanya surfracetarmac yaw0.39 trphtipping trpull4.22 trpeak4.22 trayG0.50 trvl8.4 trz0.26 tracc8.4
+TRAILER DOWN rig1 at 36.35s
+TRAILER TIPS rig2 at 36.48s pull4.20 peak4.20 tip0.00
+  35.98 p358 v6.7 prof7.2 vPlan6.9 vT6.9 - thr0.00 brk0.00 cabG0.40 trG0.10 h-10 R23 dod2.3 steer12
+  36.08 p359 v6.6 prof7.2 vPlan6.9 vT6.9 FOLLOW thr0.00 brk0.00 cabG0.33 trG0.09 h-10 R23 dod2.0 steer11
+  36.18 p360 v6.6 prof7.6 vPlan7.2 vT7.2 FOLLOW thr0.00 brk0.00 cabG0.30 trG0.09 h-11 R25 dod1.6 steer10
+  36.28 p361 v6.5 prof7.5 vPlan7.2 vT7.2 FOLLOW thr0.00 brk0.00 cabG0.99 trG0.55 h-11 R24 dod1.2 steer13
+  36.38 p362 v6.6 prof7.5 vPlan6.8 vT6.8 FOLLOW thr0.02 brk0.00 cabG1.20 trG0.54 h-12 R24 dod0.9 steer10
+  36.48 p363 v6.6 prof7.6 vPlan6.5 vT6.5 FOLLOW thr0.00 brk0.35 cabG1.16 trG0.45 h-13 R25 dod0.6 steer16
+  -- frames:
+  f2182 ph- slip-0.01 air0.00 z0.12 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.36 trph- trpull3.76 trpeak0.00 trayG0.54 trvl6.6 trz0.15 tracc6.6
+  f2183 ph- slip-0.00 air0.00 z0.12 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.37 trph- trpull3.86 trpeak0.00 trayG0.54 trvl6.6 trz0.15 tracc6.6
+  f2184 ph- slip0.00 air0.00 z0.12 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.38 trph- trpull3.96 trpeak0.00 trayG0.55 trvl6.6 trz0.15 tracc6.6
+  f2185 ph- slip0.01 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.39 trph- trpull4.05 trpeak0.00 trayG0.53 trvl6.6 trz0.15 tracc6.6
+  f2186 ph- slip-0.03 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.16 trph- trpull4.12 trpeak0.00 trayG0.60 trvl6.5 trz0.15 tracc6.5
+  f2187 ph- slip-0.02 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.17 trph- trpull4.15 trpeak0.00 trayG0.47 trvl6.5 trz0.15 tracc6.5
+  f2188 ph- slip-0.02 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.17 trph- trpull4.18 trpeak0.00 trayG0.46 trvl6.5 trz0.15 tracc6.5
+  f2189 ph- slip-0.01 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.17 trphtipping trpull4.20 trpeak4.20 trayG0.45 trvl6.5 trz0.15 tracc6.4
+ROLL rig2 phase tipping at 36.5s
+  34.58 p347 v7.1 prof10.0 vPlan8.3 vT8.3 FOLLOW thr0.76 brk0.00 cabG0.46 trG0.17 h-10 R41 dod4.3 steer5
+  34.88 p349 v7.3 prof9.5 vPlan8.1 vT8.1 FOLLOW thr0.49 brk0.00 cabG0.13 trG0.10 h-9 R37 dod4.5 steer5
+  35.18 p351 v7.2 prof8.8 vPlan7.1 vT7.1 FOLLOW thr0.00 brk0.14 cabG0.39 trG0.13 h-10 R32 dod3.9 steer9
+  35.48 p354 v6.9 prof8.0 vPlan6.9 vT6.9 FOLLOW thr0.00 brk0.00 cabG0.43 trG0.16 h-12 R27 dod3.4 steer11
+  35.78 p356 v6.8 prof7.2 vPlan6.9 vT6.9 FOLLOW thr0.00 brk0.00 cabG0.25 trG0.06 h-10 R23 dod3.0 steer15
+  36.08 p359 v6.6 prof7.2 vPlan6.9 vT6.9 FOLLOW thr0.00 brk0.00 cabG0.33 trG0.09 h-10 R23 dod2.0 steer11
+  36.28 p361 v6.5 prof7.5 vPlan7.2 vT7.2 FOLLOW thr0.00 brk0.00 cabG0.99 trG0.55 h-11 R24 dod1.2 steer13
+  36.38 p362 v6.6 prof7.5 vPlan6.8 vT6.8 FOLLOW thr0.02 brk0.00 cabG1.20 trG0.54 h-12 R24 dod0.9 steer10
+  36.48 p363 v6.6 prof7.6 vPlan6.5 vT6.5 FOLLOW thr0.00 brk0.35 cabG1.16 trG0.45 h-13 R25 dod0.6 steer16
+  -- last frames:
+  f2167 ph- slip0.09 air0.00 z0.11 hits1 trhits0 pinok near5.6scanya surfracetarmac yaw0.24 trph- trpull0.95 trpeak0.00 trayG0.09 trvl6.5 trz0.16 tracc6.4
+  f2168 ph- slip0.09 air0.00 z0.11 hits1 trhits0 pinok near5.6scanya surfracetarmac yaw0.25 trph- trpull0.95 trpeak0.00 trayG0.09 trvl6.4 trz0.16 tracc6.4
+  f2169 ph- slip0.09 air0.00 z0.11 hits1 trhits0 pinok near5.6scanya surfracetarmac yaw0.27 trph- trpull0.95 trpeak0.00 trayG0.10 trvl6.4 trz0.16 tracc6.4
+  f2170 ph- slip0.03 air0.00 z0.11 hits1 trhits0 pinok near5.6scanya surfracetarmac yaw0.04 trph- trpull1.04 trpeak0.00 trayG0.38 trvl6.4 trz0.16 tracc6.4
+  f2171 ph- slip0.04 air0.00 z0.11 hits1 trhits0 pinok near5.7scanya surfracetarmac yaw0.05 trph- trpull1.03 trpeak0.00 trayG0.09 trvl6.4 trz0.16 tracc6.4
+  f2172 ph- slip-0.03 air0.00 z0.11 hits1 trhits0 pinok near5.7scanya surfracetarmac yaw0.18 trph- trpull1.96 trpeak0.00 trayG1.22 trvl6.5 trz0.16 tracc6.5
+  f2173 ph- slip-0.04 air0.00 z0.11 hits1 trhits0 pinok near5.7scanya surfracetarmac yaw0.22 trph- trpull2.36 trpeak0.00 trayG0.74 trvl6.5 trz0.16 tracc6.5
+  f2174 ph- slip-0.05 air0.00 z0.11 hits1 trhits0 pinok near5.7scanya surfracetarmac yaw0.25 trph- trpull2.61 trpeak0.00 trayG0.62 trvl6.5 trz0.16 tracc6.5
+  f2175 ph- slip-0.05 air0.00 z0.11 hits1 trhits0 pinok near5.7scanya surfracetarmac yaw0.27 trph- trpull2.81 trpeak0.00 trayG0.56 trvl6.5 trz0.16 tracc6.5
+  f2176 ph- slip-0.04 air0.00 z0.11 hits1 trhits0 pinok near5.7scanya surfracetarmac yaw0.28 trph- trpull2.98 trpeak0.00 trayG0.55 trvl6.5 trz0.16 tracc6.5
+  f2177 ph- slip-0.04 air0.00 z0.11 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.30 trph- trpull3.14 trpeak0.00 trayG0.55 trvl6.5 trz0.15 tracc6.5
+  f2178 ph- slip-0.03 air0.00 z0.11 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.31 trph- trpull3.29 trpeak0.00 trayG0.54 trvl6.5 trz0.15 tracc6.5
+  f2179 ph- slip-0.03 air0.00 z0.11 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.33 trph- trpull3.42 trpeak0.00 trayG0.54 trvl6.6 trz0.15 tracc6.6
+  f2180 ph- slip-0.02 air0.00 z0.11 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.34 trph- trpull3.54 trpeak0.00 trayG0.54 trvl6.6 trz0.15 tracc6.6
+  f2181 ph- slip-0.01 air0.00 z0.12 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.35 trph- trpull3.66 trpeak0.00 trayG0.54 trvl6.6 trz0.15 tracc6.6
+  f2182 ph- slip-0.01 air0.00 z0.12 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.36 trph- trpull3.76 trpeak0.00 trayG0.54 trvl6.6 trz0.15 tracc6.6
+  f2183 ph- slip-0.00 air0.00 z0.12 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.37 trph- trpull3.86 trpeak0.00 trayG0.54 trvl6.6 trz0.15 tracc6.6
+  f2184 ph- slip0.00 air0.00 z0.12 hits1 trhits0 pinok near5.8scanya surfracetarmac yaw0.38 trph- trpull3.96 trpeak0.00 trayG0.55 trvl6.6 trz0.15 tracc6.6
+  f2185 ph- slip0.01 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.39 trph- trpull4.05 trpeak0.00 trayG0.53 trvl6.6 trz0.15 tracc6.6
+  f2186 ph- slip-0.03 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.16 trph- trpull4.12 trpeak0.00 trayG0.60 trvl6.5 trz0.15 tracc6.5
+  f2187 ph- slip-0.02 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.17 trph- trpull4.15 trpeak0.00 trayG0.47 trvl6.5 trz0.15 tracc6.5
+  f2188 ph- slip-0.02 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.17 trph- trpull4.18 trpeak0.00 trayG0.46 trvl6.5 trz0.15 tracc6.5
+  f2189 ph- slip-0.01 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.17 trphtipping trpull4.20 trpeak4.20 trayG0.45 trvl6.5 trz0.15 tracc6.4
+  f2190 phtipping slip0.00 air0.00 z0.12 hits1 trhits0 pinok near5.9scanya surfracetarmac yaw0.18 trphtipping trpull4.22 trpeak4.22 trayG0.47 trvl6.5 trz0.15 tracc6.5
+TRAILER DOWN rig2 at 36.82s
+TRAILER DOWN rig0 at 38.08s
+TRAILER TIPS rig2 at 40.15s pull4.41 peak4.41 tip0.00
+  39.58 p384 v7.0 prof17.4 vPlan16.2 vT7.6 FOLLOW thr0.36 brk0.00 cabG0.29 trG0.10 h-12 R57221 dod-2.3 steer10
+  39.68 p385 v7.0 prof16.9 vPlan15.6 vT7.5 FOLLOW thr0.30 brk0.00 cabG0.06 trG0.07 h-12 R1898 dod-2.1 steer4
+  39.78 p386 v7.1 prof16.9 vPlan15.6 vT7.4 FOLLOW thr0.20 brk0.00 cabG0.08 trG0.09 h-12 R1898 dod-1.7 steer5
+  39.88 p387 v7.1 prof16.5 vPlan15.1 vT7.2 FOLLOW thr0.11 brk0.00 cabG0.23 trG0.11 h-12 R901 dod-1.3 steer5
+  39.98 p387 v7.1 prof16.5 vPlan15.1 vT7.1 FOLLOW thr0.04 brk0.00 cabG0.23 trG0.12 h-12 R901 dod-1.0 steer3
+  40.08 p388 v6.7 prof16.0 vPlan14.5 vT7.0 FOLLOW thr0.05 brk0.00 cabG0.28 trG1.47 h-11 R566 dod-0.6 steer2
+  -- frames:
+  f2402 ph- slip0.03 air0.00 z0.11 hits1 trhits0 pinok near6.4scanya surfracetarmac yaw0.14 trph- trpull1.05 trpeak0.00 trayG0.10 trvl6.9 trz0.14 tracc6.9
+  f2403 ph- slip0.01 air0.00 z0.11 hits1 trhits0 pinok near6.4scanya surfracetarmac yaw0.01 trph- trpull1.04 trpeak0.00 trayG0.10 trvl6.9 trz0.14 tracc6.9
+  f2404 ph- slip-0.06 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.13 trph- trpull2.04 trpeak0.00 trayG2.90 trvl6.8 trz0.14 tracc6.8
+  f2405 ph- slip-0.12 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.22 trph- trpull3.00 trpeak0.00 trayG1.47 trvl6.7 trz0.14 tracc6.7
+  f2406 ph- slip-0.15 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.25 trph- trpull3.52 trpeak0.00 trayG1.03 trvl6.6 trz0.14 tracc6.6
+  f2407 ph- slip-0.17 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.26 trph- trpull3.87 trpeak0.00 trayG0.89 trvl6.6 trz0.14 tracc6.5
+  f2408 ph- slip-0.17 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.26 trph- trpull4.16 trpeak0.00 trayG0.83 trvl6.5 trz0.14 tracc6.5
+  f2409 ph- slip-0.18 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.26 trphtipping trpull4.41 trpeak4.41 trayG0.81 trvl6.4 trz0.14 tracc6.4
+ROLL rig3 phase tipping at 40.5s
+  38.58 p374 v6.5 prof16.0 vPlan15.0 vT6.6 FOLLOW thr0.06 brk0.00 cabG0.38 trG0.38 h-28 R102 dod-1.3 steer7
+  38.88 p376 v6.5 prof19.9 vPlan18.9 vT6.8 FOLLOW thr0.18 brk0.00 cabG0.10 trG0.15 h-25 R160 dod-2.4 steer5
+  39.18 p378 v6.3 prof19.1 vPlan18.3 vT18.3 - thr0.00 brk0.00 cabG-0.23 trG0.06 h-22 R325 dod-3.4 steer-32
+  39.48 p380 v5.8 prof18.7 vPlan17.8 vT17.8 - thr0.00 brk0.00 cabG-0.48 trG-0.02 h-16 R475 dod-4.0 steer-32
+  39.78 p382 v5.5 prof18.3 vPlan17.4 vT17.4 - thr0.00 brk0.00 cabG-0.71 trG-0.11 h-7 R750 dod-4.1 steer-25
+  40.08 p383 v5.7 prof17.8 vPlan16.9 vT16.9 - thr0.40 brk0.00 cabG-0.35 trG2.51 h4 R1579 dod-4.2 steer-9
+  40.28 p384 v6.3 prof17.4 vPlan16.4 vT16.4 - thr0.20 brk0.00 cabG-0.88 trG0.16 h16 R57221 dod-4.6 steer0
+  40.38 p385 v6.3 prof17.4 vPlan16.0 vT6.6 FOLLOW thr0.19 brk0.00 cabG-0.98 trG0.19 h22 R57221 dod-4.7 steer4
+  40.48 p385 v6.2 prof16.9 vPlan15.5 vT6.0 FOLLOW thr0.00 brk0.00 cabG-1.04 trG0.19 h29 R1898 dod-4.8 steer7
+  -- last frames:
+  f2409 ph- slip0.17 air0.00 z0.08 hits4 trhits0 pinok near3.7scanya surfracetarmac yaw-0.71 trph- trpull4.40 trpeak0.00 trayG0.24 trvl6.1 trz0.10 tracc5.9
+  f2410 ph- slip0.20 air0.00 z0.08 hits4 trhits0 pinok near3.7scanya surfracetarmac yaw-0.71 trph- trpull4.24 trpeak0.00 trayG0.19 trvl6.2 trz0.10 tracc6.0
+  f2411 ph- slip0.22 air0.00 z0.08 hits4 trhits0 pinok near3.8scanya surfracetarmac yaw-0.71 trph- trpull4.07 trpeak0.00 trayG0.16 trvl6.2 trz0.10 tracc6.1
+  f2412 ph- slip0.24 air0.00 z0.08 hits4 trhits0 pinok near3.8scanya surfracetarmac yaw-0.70 trph- trpull3.89 trpeak0.00 trayG0.14 trvl6.3 trz0.04 tracc6.1
+  f2413 ph- slip0.25 air0.00 z0.08 hits4 trhits0 pinok near3.8scanya surfracetarmac yaw-0.70 trph- trpull3.73 trpeak0.00 trayG0.14 trvl6.3 trz0.03 tracc6.2
+  f2414 ph- slip0.27 air0.00 z0.08 hits4 trhits0 pinok near3.8scanya surfracetarmac yaw-0.70 trph- trpull3.57 trpeak0.00 trayG0.14 trvl6.4 trz0.03 tracc6.3
+  f2415 ph- slip0.29 air0.00 z0.08 hits4 trhits0 pinok near3.9scanya surfracetarmac yaw-0.71 trph- trpull3.43 trpeak0.00 trayG0.14 trvl6.4 trz0.03 tracc6.3
+  f2416 ph- slip0.31 air0.00 z0.08 hits4 trhits0 pinok near3.9scanya surfracetarmac yaw-0.71 trph- trpull3.30 trpeak0.00 trayG0.15 trvl6.5 trz0.03 tracc6.4
+  f2417 ph- slip0.32 air0.00 z0.08 hits4 trhits0 pinok near3.9scanya surfracetarmac yaw-0.71 trph- trpull3.18 trpeak0.00 trayG0.16 trvl6.5 trz0.03 tracc6.4
+  f2418 ph- slip0.34 air0.00 z0.08 hits4 trhits0 pinok near4.0scanya surfracetarmac yaw-0.72 trph- trpull3.08 trpeak0.00 trayG0.17 trvl6.6 trz0.02 tracc6.4
+  f2419 ph- slip0.35 air0.00 z0.08 hits4 trhits0 pinok near4.0scanya surfracetarmac yaw-0.72 trph- trpull2.99 trpeak0.00 trayG0.17 trvl6.6 trz0.02 tracc6.5
+  f2420 ph- slip0.36 air0.00 z0.08 hits4 trhits0 pinok near4.0scanya surfracetarmac yaw-0.73 trph- trpull2.90 trpeak0.00 trayG0.18 trvl6.6 trz0.02 tracc6.5
+  f2421 ph- slip0.38 air0.00 z0.08 hits4 trhits0 pinok near4.1scanya surfracetarmac yaw-0.74 trph- trpull2.83 trpeak0.00 trayG0.18 trvl6.7 trz0.02 tracc6.5
+  f2422 ph- slip0.39 air0.00 z0.08 hits4 trhits0 pinok near4.1scanya surfracetarmac yaw-0.75 trph- trpull2.76 trpeak0.00 trayG0.18 trvl6.7 trz0.02 tracc6.6
+  f2423 ph- slip0.40 air0.00 z0.08 hits4 trhits0 pinok near4.1scanya surfracetarmac yaw-0.75 trph- trpull2.70 trpeak0.00 trayG0.19 trvl6.7 trz0.01 tracc6.6
+  f2424 ph- slip0.42 air0.00 z0.07 hits4 trhits0 pinok near4.2scanya surfracetarmac yaw-0.76 trph- trpull2.65 trpeak0.00 trayG0.19 trvl6.7 trz0.01 tracc6.6
+  f2425 ph- slip0.43 air0.00 z0.07 hits4 trhits0 pinok near4.2scanya surfracetarmac yaw-0.77 trph- trpull2.59 trpeak0.00 trayG0.19 trvl6.8 trz0.01 tracc6.7
+  f2426 ph- slip0.44 air0.00 z0.07 hits4 trhits0 pinok near4.2scanya surfracetarmac yaw-0.78 trph- trpull2.54 trpeak0.00 trayG0.19 trvl6.8 trz0.01 tracc6.7
+  f2427 ph- slip0.46 air0.00 z0.07 hits4 trhits0 pinok near4.3scanya surfracetarmac yaw-0.79 trph- trpull2.50 trpeak0.00 trayG0.19 trvl6.8 trz0.01 tracc6.7
+  f2428 ph- slip0.47 air0.00 z0.07 hits4 trhits0 pinok near4.3scanya surfracetarmac yaw-0.80 trph- trpull2.45 trpeak0.00 trayG0.19 trvl6.8 trz0.01 tracc6.7
+  f2429 ph- slip0.48 air0.00 z0.07 hits4 trhits0 pinok near4.3scanya surfracetarmac yaw-0.81 trph- trpull2.41 trpeak0.00 trayG0.19 trvl6.8 trz0.01 tracc6.7
+  f2430 ph- slip0.49 air0.00 z0.07 hits4 trhits0 pinok near4.4scanya surfracetarmac yaw-0.82 trph- trpull2.37 trpeak0.00 trayG0.18 trvl6.8 trz0.01 tracc6.7
+  f2431 ph- slip0.51 air0.00 z0.07 hits4 trhits0 pinok near4.4scanya surfracetarmac yaw-0.83 trph- trpull2.33 trpeak0.00 trayG0.18 trvl6.9 trz0.01 tracc6.8
+  f2432 phtipping slip0.52 air0.00 z0.07 hits4 trhits0 pinok near4.4scanya surfracetarmac yaw-0.84 trph- trpull2.29 trpeak0.00 trayG0.17 trvl6.9 trz0.01 tracc6.8
+ROLL rig2 phase tipping at 40.7s
+  38.78 p379 v6.8 prof18.7 vPlan17.8 vT7.8 FOLLOW thr0.00 brk0.00 cabG0.30 trG0.11 h-13 R475 dod-3.3 steer16
+  39.08 p381 v6.9 prof18.3 vPlan17.3 vT8.0 FOLLOW thr0.00 brk0.00 cabG0.34 trG0.12 h-12 R750 dod-2.9 steer15
+  39.38 p383 v7.0 prof17.8 vPlan16.8 vT7.7 FOLLOW thr0.00 brk0.00 cabG0.33 trG0.08 h-12 R1579 dod-2.2 steer13
+  39.68 p385 v7.0 prof16.9 vPlan15.6 vT7.5 FOLLOW thr0.30 brk0.00 cabG0.06 trG0.07 h-12 R1898 dod-2.1 steer4
+  39.98 p387 v7.1 prof16.5 vPlan15.1 vT7.1 FOLLOW thr0.04 brk0.00 cabG0.23 trG0.12 h-12 R901 dod-1.0 steer3
+  40.28 p389 v5.8 prof16.0 vPlan11.6 vT6.8 FOLLOW thr0.20 brk0.00 cabG0.92 trG0.61 h-13 R566 dod-0.3 steer-0
+  40.48 p390 v5.3 prof15.5 vPlan10.9 vT6.7 FOLLOW thr0.20 brk0.00 cabG0.90 trG0.55 h-14 R401 dod-0.3 steer-1
+  40.58 p391 v5.1 prof14.9 vPlan10.5 vT6.6 FOLLOW thr0.20 brk0.00 cabG0.84 trG0.51 h-15 R293 dod-0.2 steer-2
+  40.68 p391 v4.9 prof14.9 vPlan10.5 vT6.7 FOLLOW thr0.03 brk0.00 cabG0.97 trG0.51 h-14 R293 dod-0.1 steer-2
+  -- last frames:
+  f2421 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.6scanya surfracetarmac yaw0.27 trphtipping trpull5.43 trpeak5.43 trayG0.58 trvl5.7 trz0.14 tracc5.7
+  f2422 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.6scanya surfracetarmac yaw0.27 trphtipping trpull5.44 trpeak5.44 trayG0.58 trvl5.7 trz0.14 tracc5.7
+  f2423 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.6scanya surfracetarmac yaw0.27 trphtipping trpull5.46 trpeak5.46 trayG0.57 trvl5.6 trz0.14 tracc5.6
+  f2424 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.6scanya surfracetarmac yaw0.27 trphtipping trpull5.47 trpeak5.47 trayG0.57 trvl5.6 trz0.14 tracc5.6
+  f2425 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.6scanya surfracetarmac yaw0.27 trphtipping trpull5.47 trpeak5.47 trayG0.57 trvl5.5 trz0.14 tracc5.5
+  f2426 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.27 trphtipping trpull5.48 trpeak5.48 trayG0.56 trvl5.5 trz0.14 tracc5.5
+  f2427 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.27 trphtipping trpull5.48 trpeak5.48 trayG0.56 trvl5.5 trz0.14 tracc5.5
+  f2428 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.27 trphtipping trpull5.48 trpeak5.48 trayG0.56 trvl5.4 trz0.14 tracc5.4
+  f2429 ph- slip-0.16 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.27 trphtipping trpull5.47 trpeak5.48 trayG0.55 trvl5.4 trz0.14 tracc5.4
+  f2430 ph- slip-0.15 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.27 trphtipping trpull5.46 trpeak5.48 trayG0.54 trvl5.3 trz0.14 tracc5.3
+  f2431 ph- slip-0.15 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.26 trphtipping trpull5.45 trpeak5.48 trayG0.54 trvl5.3 trz0.14 tracc5.3
+  f2432 ph- slip-0.15 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.26 trphtipping trpull5.44 trpeak5.48 trayG0.53 trvl5.3 trz0.14 tracc5.3
+  f2433 ph- slip-0.15 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.26 trphtipping trpull5.42 trpeak5.48 trayG0.53 trvl5.2 trz0.14 tracc5.2
+  f2434 ph- slip-0.15 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.25 trphtipping trpull5.40 trpeak5.48 trayG0.52 trvl5.2 trz0.14 tracc5.2
+  f2435 ph- slip-0.15 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.25 trphtipping trpull5.38 trpeak5.48 trayG0.51 trvl5.1 trz0.14 tracc5.1
+  f2436 ph- slip-0.20 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.05 trphtipping trpull5.50 trpeak5.50 trayG0.96 trvl5.1 trz0.14 tracc5.1
+  f2437 ph- slip-0.19 air0.00 z0.11 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.05 trphtipping trpull5.49 trpeak5.50 trayG0.54 trvl5.1 trz0.14 tracc5.1
+  f2438 ph- slip-0.19 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.05 trphtipping trpull5.47 trpeak5.50 trayG0.52 trvl5.0 trz0.14 tracc5.0
+  f2439 ph- slip-0.18 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.05 trphtipping trpull5.44 trpeak5.50 trayG0.52 trvl5.0 trz0.14 tracc5.0
+  f2440 ph- slip-0.17 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.05 trphtipping trpull5.42 trpeak5.50 trayG0.51 trvl4.9 trz0.14 tracc4.9
+  f2441 ph- slip-0.16 air0.00 z0.12 hits1 trhits0 pinok near6.5scanya surfracetarmac yaw0.05 trphtipping trpull5.39 trpeak5.50 trayG0.51 trvl4.9 trz0.14 tracc4.9
+  f2442 ph- slip-0.15 air0.00 z0.12 hits1 trhits0 pinok near6.4scanya surfracetarmac yaw0.06 trphtipping trpull5.36 trpeak5.50 trayG0.51 trvl4.8 trz0.14 tracc4.8
+  f2443 ph- slip-0.14 air0.00 z0.12 hits1 trhits0 pinok near6.4scanya surfracetarmac yaw0.05 trphtipping trpull5.33 trpeak5.50 trayG0.50 trvl4.8 trz0.14 tracc4.8
+  f2444 phtipping slip-0.14 air0.00 z0.12 hits1 trhits0 pinok near6.4scanya surfracetarmac yaw0.05 trphtipping trpull5.30 trpeak5.50 trayG0.49 trvl4.7 trz0.14 tracc4.7
+TRAILER TIPS rig4 at 42.95s pull4.21 peak4.21 tip0.00
+  42.38 p383 v5.8 prof17.4 vPlan16.5 vT16.5 - thr1.00 brk0.00 cabG0.08 trG0.05 h-11 R57221 dod-3.6 steer4
+  42.48 p384 v5.8 prof17.4 vPlan16.5 vT16.5 - thr1.00 brk0.00 cabG0.08 trG0.04 h-10 R57221 dod-3.9 steer4
+  42.58 p384 v5.9 prof17.4 vPlan16.5 vT10.7 FOLLOW thr1.00 brk0.00 cabG0.00 trG0.04 h-10 R57221 dod-3.9 steer3
+  42.68 p385 v5.9 prof16.9 vPlan15.9 vT10.0 FOLLOW thr1.00 brk0.00 cabG0.21 trG0.08 h-10 R1898 dod-4.2 steer9
+  42.78 p385 v6.2 prof16.9 vPlan15.9 vT9.4 FOLLOW thr0.99 brk0.00 cabG0.25 trG0.10 h-10 R1898 dod-4.5 steer5
+  42.88 p386 v5.8 prof16.5 vPlan15.3 vT8.8 FOLLOW thr0.60 brk0.00 cabG0.29 trG1.07 h-11 R901 dod-4.9 steer-1
+  -- frames:
+  f2570 ph- slip0.05 air0.00 z0.11 hits1 trhits0 pinok near6.0scanya surfracetarmac yaw0.17 trph- trpull0.63 trpeak0.00 trayG0.10 trvl6.1 trz0.13 tracc6.1
+  f2571 ph- slip-0.03 air0.00 z0.10 hits1 trhits0 pinok near6.0scanya surfracetarmac yaw0.27 trph- trpull1.53 trpeak0.00 trayG2.77 trvl6.1 trz0.13 tracc6.0
+  f2572 ph- slip-0.11 air0.00 z0.10 hits1 trhits0 pinok near6.1scanya surfracetarmac yaw0.37 trph- trpull2.55 trpeak0.00 trayG1.52 trvl6.0 trz0.13 tracc6.0
+  f2573 ph- slip-0.14 air0.00 z0.10 hits1 trhits0 pinok near6.1scanya surfracetarmac yaw0.40 trph- trpull3.13 trpeak0.00 trayG1.07 trvl5.9 trz0.13 tracc5.9
+  f2574 ph- slip-0.16 air0.00 z0.10 hits1 trhits0 pinok near6.1scanya surfracetarmac yaw0.41 trph- trpull3.52 trpeak0.00 trayG0.90 trvl5.9 trz0.13 tracc5.8
+  f2575 ph- slip-0.18 air0.00 z0.10 hits1 trhits0 pinok near6.1scanya surfracetarmac yaw0.41 trph- trpull3.82 trpeak0.00 trayG0.80 trvl5.8 trz0.13 tracc5.8
+  f2576 ph- slip-0.19 air0.00 z0.10 hits1 trhits0 pinok near6.1scanya surfracetarmac yaw0.40 trph- trpull4.04 trpeak0.00 trayG0.72 trvl5.7 trz0.13 tracc5.7
+  f2577 ph- slip-0.19 air0.00 z0.10 hits1 trhits0 pinok near6.1scanya surfracetarmac yaw0.39 trphtipping trpull4.21 trpeak4.21 trayG0.66 trvl5.6 trz0.13 tracc5.6
+TRAILER DOWN rig2 at 43.37s
+TRAILER DOWN rig4 at 44.37s
+ROLL rig2 phase tipping at 67.4s
+  65.48 p655 v16.2 prof25.2 vPlan21.9 vT21.9 - thr0.99 brk0.00 cabG0.13 trG0.06 h-1 R685 dod-2.2 steer1
+  65.78 p660 v16.3 prof24.2 vPlan20.9 vT20.9 - thr0.99 brk0.00 cabG0.25 trG0.09 h-2 R607 dod-2.0 steer3
+  66.08 p665 v16.5 prof23.2 vPlan19.9 vT19.9 - thr0.98 brk0.00 cabG0.26 trG0.12 h-2 R676 dod-2.1 steer2
+  66.38 p670 v16.6 prof22.1 vPlan18.8 vT18.8 - thr0.99 brk0.00 cabG0.23 trG0.13 h-2 R799 dod-1.8 steer1
+  66.68 p675 v16.7 prof20.7 vPlan17.3 vT17.3 - thr0.48 brk0.00 cabG-0.31 trG0.06 h-1 R403 dod-1.2 steer-9
+  66.98 p680 v16.2 prof19.5 vPlan16.0 vT16.0 - thr0.00 brk0.29 cabG-0.86 trG-0.13 h3 R205 dod-0.9 steer-11
+  67.18 p683 v15.6 prof18.6 vPlan15.5 vT15.5 - thr0.00 brk0.35 cabG-0.90 trG-0.22 h6 R151 dod-0.6 steer-11
+  67.28 p685 v15.3 prof18.2 vPlan15.6 vT15.6 - thr0.00 brk0.01 cabG-0.97 trG-0.28 h8 R137 dod-0.7 steer-9
+  67.38 p686 v15.2 prof17.8 vPlan15.4 vT15.4 - thr0.00 brk0.01 cabG-0.98 trG-0.33 h9 R127 dod-0.8 steer-8
+  -- last frames:
+  f4020 ph- slip-0.02 air0.00 z0.16 hits1 trhits0 pinok near25.5scanya surfracetarmac yaw-0.38 trph- trpull-0.18 trpeak0.00 trayG-0.15 trvl16.1 trz0.18 tracc16.1
+  f4021 ph- slip-0.02 air0.00 z0.17 hits1 trhits0 pinok near25.5scanya surfracetarmac yaw-0.38 trph- trpull-0.27 trpeak0.00 trayG-0.16 trvl16.1 trz0.18 tracc16.1
+  f4022 ph- slip-0.02 air0.00 z0.17 hits1 trhits0 pinok near25.4scanya surfracetarmac yaw-0.39 trph- trpull-0.36 trpeak0.00 trayG-0.17 trvl16.0 trz0.18 tracc16.0
+  f4023 ph- slip-0.01 air0.00 z0.18 hits1 trhits0 pinok near25.4scanya surfracetarmac yaw-0.39 trph- trpull-0.45 trpeak0.00 trayG-0.18 trvl16.0 trz0.18 tracc16.0
+  f4024 ph- slip-0.01 air0.00 z0.19 hits1 trhits0 pinok near25.3scanya surfracetarmac yaw-0.39 trph- trpull-0.54 trpeak0.00 trayG-0.18 trvl15.9 trz0.19 tracc15.9
+  f4025 ph- slip-0.01 air0.00 z0.19 hits1 trhits0 pinok near25.3scanya surfracetarmac yaw-0.39 trph- trpull-0.62 trpeak0.00 trayG-0.19 trvl15.9 trz0.19 tracc15.9
+  f4026 ph- slip-0.01 air0.00 z0.20 hits1 trhits0 pinok near25.2scanya surfracetarmac yaw-0.39 trph- trpull-0.70 trpeak0.00 trayG-0.19 trvl15.8 trz0.19 tracc15.8
+  f4027 ph- slip-0.01 air0.00 z0.20 hits1 trhits0 pinok near25.2scanya surfracetarmac yaw-0.39 trph- trpull-0.78 trpeak0.00 trayG-0.20 trvl15.7 trz0.19 tracc15.7
+  f4028 ph- slip-0.01 air0.00 z0.21 hits1 trhits0 pinok near25.1scanya surfracetarmac yaw-0.39 trph- trpull-0.86 trpeak0.00 trayG-0.20 trvl15.7 trz0.19 tracc15.7
+  f4029 ph- slip-0.01 air0.00 z0.22 hits1 trhits0 pinok near25.1scanya surfracetarmac yaw-0.39 trph- trpull-0.93 trpeak0.00 trayG-0.21 trvl15.6 trz0.19 tracc15.6
+  f4030 ph- slip-0.01 air0.00 z0.22 hits1 trhits0 pinok near25.0scanya surfracetarmac yaw-0.39 trph- trpull-1.01 trpeak0.00 trayG-0.21 trvl15.6 trz0.19 tracc15.6
+  f4031 ph- slip-0.00 air0.00 z0.23 hits1 trhits0 pinok near25.0scanya surfracetarmac yaw-0.39 trph- trpull-1.08 trpeak0.00 trayG-0.22 trvl15.5 trz0.19 tracc15.5
+  f4032 ph- slip-0.00 air0.00 z0.23 hits1 trhits0 pinok near24.9scanya surfracetarmac yaw-0.40 trph- trpull-1.15 trpeak0.00 trayG-0.22 trvl15.4 trz0.19 tracc15.4
+  f4033 ph- slip-0.00 air0.00 z0.24 hits1 trhits0 pinok near24.9scanya surfracetarmac yaw-0.40 trph- trpull-1.22 trpeak0.00 trayG-0.22 trvl15.4 trz0.19 tracc15.4
+  f4034 ph- slip-0.00 air0.00 z0.24 hits1 trhits0 pinok near24.8scanya surfracetarmac yaw-0.40 trph- trpull-1.29 trpeak0.00 trayG-0.23 trvl15.3 trz0.19 tracc15.3
+  f4035 ph- slip0.00 air0.00 z0.24 hits1 trhits0 pinok near24.8scanya surfracetarmac yaw-0.41 trph- trpull-1.37 trpeak0.00 trayG-0.26 trvl15.3 trz0.19 tracc15.3
+  f4036 ph- slip0.00 air0.00 z0.25 hits1 trhits0 pinok near24.8scanya surfracetarmac yaw-0.41 trph- trpull-1.45 trpeak0.00 trayG-0.27 trvl15.3 trz0.19 tracc15.3
+  f4037 ph- slip0.00 air0.00 z0.25 hits1 trhits0 pinok near24.7scanya surfracetarmac yaw-0.41 trph- trpull-1.53 trpeak0.00 trayG-0.28 trvl15.3 trz0.19 tracc15.3
+  f4038 ph- slip0.00 air0.00 z0.25 hits1 trhits0 pinok near24.7scanya surfracetarmac yaw-0.42 trph- trpull-1.62 trpeak0.00 trayG-0.29 trvl15.3 trz0.19 tracc15.3
+  f4039 ph- slip0.00 air0.00 z0.25 hits1 trhits0 pinok near24.6scanya surfracetarmac yaw-0.42 trph- trpull-1.70 trpeak0.00 trayG-0.30 trvl15.2 trz0.19 tracc15.2
+  f4040 ph- slip0.01 air0.00 z0.25 hits1 trhits0 pinok near24.6scanya surfracetarmac yaw-0.42 trph- trpull-1.79 trpeak0.00 trayG-0.30 trvl15.2 trz0.19 tracc15.2
+  f4041 ph- slip0.01 air0.00 z0.25 hits1 trhits0 pinok near24.6scanya surfracetarmac yaw-0.43 trph- trpull-1.87 trpeak0.00 trayG-0.31 trvl15.2 trz0.19 tracc15.2
+  f4042 ph- slip0.01 air0.00 z0.26 hits1 trhits0 pinok near24.5scanya surfracetarmac yaw-0.43 trph- trpull-1.95 trpeak0.00 trayG-0.32 trvl15.2 trz0.19 tracc15.2
+  f4043 phtipping slip0.01 air0.00 z0.26 hits1 trhits0 pinok near24.5scanya surfracetarmac yaw-0.43 trph- trpull-2.03 trpeak0.00 trayG-0.33 trvl15.2 trz0.19 tracc15.2
+errors none

@@ -17,7 +17,7 @@ import { rejoinCross, rejoinAim, lateralOf } from "./rejoin.ts";
 import { rejoinClear } from "./gapPick.ts";
 import { SWERVE_RATE } from "./dodge.ts";
 import { stopCap } from "./stopDodge.ts";
-import { rigKeepOn } from "./rigLine.ts";
+import { rigDodge, rigKeepOn } from "./rigLine.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 /**
@@ -160,6 +160,8 @@ function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx:
       latLim, latT, dt, { dodgeT, conflict });
   ({ dodgeT, conflict } = avoid);
   dodgeT *= view.dodgeK;
+  // (a towing rig does not go round a car on the inside of a bend - ai/rigLine.ts)
+  dodgeT = rigDodge(car.spec.aiRig, path, nearIdx, dodgeT);
   // ---- RACECRAFT (stage 3; requirement: real overtakes, real defending, scrabbling for victory).
   // Stage 2 only went round a car that was already in the way, so circuits were processions
   // (aifieldsuite, Realish: 35 held passes in 12 six-car 3-lap races, Brands and

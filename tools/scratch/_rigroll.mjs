@@ -29,7 +29,7 @@ async function trace([frames, lead, every]) {
       let near = 99, nearWho = '';
       for (const other of [game.car, game.car.trailer, ...game.ai.flatMap((entry) => [entry.car, entry.car.trailer])]) {
         if (!other || other === car || other === tr) continue;
-        const gap = Math.hypot(other.x - car.x, other.y - car.y); if (gap < near) { near = gap; nearWho = other.spec.id.slice(0, 6); }
+        const gap = Math.hypot(other.x - car.x, other.y - car.y); if (gap < near) { near = gap; const along = (other.x - car.x) * cos + (other.y - car.y) * sin; nearWho = `${other.spec.cargo || other.spec.len > 10 ? 'T' : 'C'}@${along.toFixed(1)}m v${Math.hypot(other.vx, other.vy).toFixed(1)}`; }
       }
       const buf = fine[rig.who];
       buf.push(`f${frame - greenAt} ph${car.roll?.phase ?? '-'} slip${(vLat / Math.max(1, speed)).toFixed(2)} air${(car.air ?? 0).toFixed(2)} z${(car.z ?? 0).toFixed(2)} hits${car.dmgHits ?? 0} trhits${tr?.dmgHits ?? 0} pin${tr?.pinFree ? 'FREE' : 'ok'} near${near.toFixed(1)}${nearWho} surf${car.surface?.id ?? '?'} yaw${(car.yawRate ?? 0).toFixed(2)} trph${tr?.roll?.phase ?? "-"} trpull${(tr?._tipPull ?? 0).toFixed(2)} trpeak${(tr?._tipPeak ?? 0).toFixed(2)} trayG${((tr?.t?.ay ?? 0) / 9.81).toFixed(2)} trvl${tr ? Math.hypot(tr.vx, tr.vy).toFixed(1) : "-"} trz${(tr?.z ?? 0).toFixed(2)} tracc${tr ? ((tr.vx * Math.cos(tr.heading) + tr.vy * Math.sin(tr.heading))).toFixed(1) : "-"}`);
@@ -37,7 +37,7 @@ async function trace([frames, lead, every]) {
       const rolling = !!(car.roll && car.roll.phase);
       if (rolling && !rig.wasRoll) out.push(`ROLL rig${rig.who} phase ${car.roll.phase} at ${((frame - greenAt) / 60).toFixed(1)}s\n  ` + rig.ring.filter((_, k, arr) => k % 3 === 0 || k > arr.length - 4).join('\n  ') + '\n  -- last frames:\n  ' + fine[rig.who].join('\n  '));
       const trTip = tr?.roll?.phase === 'tipping';
-      if (trTip && !rig.wasTip) out.push(`TRAILER TIPS rig${rig.who} at ${((frame - greenAt) / 60).toFixed(2)}s pull${(tr._tipPull ?? 0).toFixed(2)} peak${(tr._tipPeak ?? 0).toFixed(2)} tip${((tr.spec.tipPoint ?? 0)).toFixed(2)}\n  ` + rig.ring.slice(-6).join('\n  ') + '\n  -- frames:\n  ' + fine[rig.who].slice(-8).join('\n  '));
+      if (trTip && !rig.wasTip) out.push(`TRAILER TIPS rig${rig.who} at ${((frame - greenAt) / 60).toFixed(2)}s pull${(tr._tipPull ?? 0).toFixed(2)} peak${(tr._tipPeak ?? 0).toFixed(2)} tip${((tr.spec.tipPoint ?? 0)).toFixed(2)}\n  ` + rig.ring.filter((_, k) => k % 2 === 0).join('\n  ') + '\n  -- frames:\n  ' + fine[rig.who].slice(-8).join('\n  '));
       if (!trTip && rig.wasTip) out.push(`TRAILER DOWN rig${rig.who} at ${((frame - greenAt) / 60).toFixed(2)}s`);
       rig.wasTip = trTip;
       rig.wasRoll = rolling;

@@ -93,3 +93,28 @@ export function rigPullFactor(car: AiCar): number {
   if (!rig || pull <= PULL_SHARE * rig.tipMs2) return 1;
   return Math.sqrt(PULL_SHARE * rig.tipMs2 / pull);
 }
+
+// a bend tighter than this radius, m, within PASS_LOOK_M m ahead keeps a rig from going round a car
+// on the bend's inside: the dodge cuts the radius its speed was planned for and the trailer
+// swings alongside the car passed
+const PASS_MIN_RADIUS_M = 250, PASS_LOOK_M = 60, PASS_STRIDE = 3;
+
+/**
+ * A rig's dodge round a car ahead, held to the bend's outside (or none) while a bend is coming.
+ * Any other car's dodge is returned as it is.
+ * @param rig the rig's numbers, if it tows
+ * @param path the path (its points' radius and turn)
+ * @param nearIdx the rig's place on it
+ * @param dodgeM the dodge wanted, m off the line (+ left)
+ * @returns the dodge to make, m
+ */
+export function rigDodge(rig: AiRig | undefined, path: Path, nearIdx: number,
+  dodgeM: number): number {
+  if (!rig) return dodgeM;
+  const count = Math.round(PASS_LOOK_M / path.sp);
+  for (let step = 0; step <= count; step += PASS_STRIDE) {
+    const point = path.pts[(nearIdx + step) % path.n];
+    if (point.R < PASS_MIN_RADIUS_M) return dodgeM * point.turn > 0 ? 0 : dodgeM;
+  }
+  return dodgeM;
+}
