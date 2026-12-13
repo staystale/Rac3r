@@ -19,6 +19,12 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-13 NIGHT (owner: "you can pass the AI rework, it seems fine"), the default - airework
+
+Made the default by the foreman (9c283cb7).
+
+- [x] AI REWORK ?airework - MERGED 0272b7f4 (worker AL, worker/airework b78e6568): causes (Pembreezy, a lone car off at d 535 every lap): the speed plan took ~0.9 g across AND 0.7 braking at the same point (more than a tyre has) -> turned in at 26 m/s vs plan 19; the soft rejoin (0.9 m cap) then held it on the edge 60 m and it left at the next bend. Fix: braking cut within the friction circle per point where grip >= 0.7 (ai/planBrake.ts); edge return within 1.5 m of the edge (ai/edgeReturn.ts), yielding to any move and any car within 6 m (0.0 s fired while avoiding, audited). 12 seeds x 6 cars x 3 laps: Pembreezy off-road 291 -> 195 car-s, incidents 54 -> 31; Naffcar 576 -> 289, 78 -> 36, 2 % faster; Thruston/Dongington/RX inside the noise; contact s up 11-52 % on 4 tracks (bunching), RX -15 %. Steering tries (wheelbase lead, slip lead, yaw damping) measured worse, dropped. Spikes "slower" was the tool (a progress jump at ~4000 m). Pen-y-Cowpatt +4.6 % slower. Highway unchanged. Towing rigs, 12 seeds x 5 rigs (Thruston): off/on resets 12/15, rolls 73/75, hits 44/34, off-road 220/241 s - inside the seed spread (sd: resets 0.9, rolls 3.2 per seed): the 3-seed "worse" was noise; a tractor gate was not better, not kept. FOUND: the speed plan reads the TRACTOR's carstats alone (gripG 0.81, brake100 54 m, 8.1 t) - a loaded rig brakes longer than the plan assumes, with or without the switch: QUEUED (the plan for a towing rig uses the rig's mass and braking). FOUND: hairpinFollow planDecel reads path.pts[nearIdx] past a joker branch's end (main line index held at the switch; 1 in 24 RX races threw in the baseline) - guarded behind the switch only; real fix QUEUED (reset the index with the path). Spikes loose-hairpin off-road (14-60 s per seed at 2500-3500 m): QUEUED separately. PHONE: &airework=1.
+
 ## PASSED 12-13 NIGHT (owner: "pass lorries"), the default - rigfollow
 
 Made the default by the foreman (7db72119).
