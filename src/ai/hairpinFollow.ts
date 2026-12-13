@@ -24,8 +24,9 @@ import { holdBehind } from "./liftFirst.ts";
 export function planDecel(drv: Drv, car: AiCar, nearIdx: number): number {
   const { kBrake } = planGrips(car.spec, drv.traits.kBrake, drv.traits.paceK ?? 1);
   const point = drv.state.path.pts[nearIdx];
-  // (?airework: a driver that has just switched to the joker branch still holds the main line's
-  // index for this step - MEASURED: 1 in 24 Pembreezy RX races threw without the switch, 6 in 24 with)
+  // (?airework: a driver that has just switched to the joker branch still holds the main
+  // line's index for this step - MEASURED: 1 in 24 Pembreezy RX races threw without the
+  // switch, 6 in 24 with it)
   const grip = FIX.airework ? point?.mu : point.mu;
   return kBrake * (grip || 1) * carGrip(car.spec).brakeG * GRAVITY;
 }
