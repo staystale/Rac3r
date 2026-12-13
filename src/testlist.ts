@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'draworder',
+    added: '2026-12-13',
+    name: 'Sparks stay under the car body; headlight beams stay under roofs',
+    where: 'Test link + &draworder=1, at NIGHT: (1) any circuit, a car scraping on a rim or a '
+      + 'rolled car sliding; (2) Highway, a petrol station (canopy and shop), with your lights on',
+    try: 'Sparks under the car should not light up its roof: the roof stays as dark as the '
+      + 'rest of the car; sparks flying out beside the car still glow as before. Drive past and '
+      + 'at a petrol station with your lights on, and past a services hall or a tin shack: the '
+      + 'beams light the road and stop at the roof, never lighting the canopy or roof top.',
+    wrong: 'A spark glowing through the car body or brightening its roof, sparks beside the car '
+      + 'gone or dimmer, a beam lighting a canopy, shop or hall roof, a roof drawn darker than '
+      + 'the night around it, anything different with the switch off.',
+  },
+  {
     id: 'rigfollow',
     added: '2026-12-13',
     name: 'An AI lorry put back brings its trailer, mended and loaded',
