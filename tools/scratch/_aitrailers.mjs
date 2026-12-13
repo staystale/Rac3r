@@ -138,7 +138,6 @@ try {
     for (const seed of list('SEEDS', '1')) for (const sw of list('SWITCH', 'on')) {
       const page = await openPage(browser, server.url, level, errors,
         QUERY + (sw === 'on' ? '&aitrailers=1' : ''));
-      if (process.env.DBG) await page.evaluate((values) => Object.assign(globalThis, values), Object.fromEntries(process.env.DBG.split(',').map((pair) => { const [key, value] = pair.split('='); return ['__' + key, Number(value)]; })));
       await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
       await page.evaluate((value) => window.__rt.seed(value), Number(seed));
       await page.evaluate(launchLevel, [level, { car: process.env.CAR || 'scanyah-r450', ai: AI,

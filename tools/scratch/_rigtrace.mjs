@@ -50,9 +50,10 @@ try {
   const page = await openPage(browser, server.url, level, errors,
     '&skip=world,ground,car&autopilot=1' + (sw === 'on' ? '&aitrailers=1' : '')
     + (process.env.EXTRA || ''));
+  if (process.env.DBG) await page.evaluate((values) => Object.assign(globalThis, values), Object.fromEntries(process.env.DBG.split(',').map((pair) => { const [key, value] = pair.split('='); return ['__' + key, Number(value)]; })));
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((value) => window.__rt.seed(value), Number(process.env.SEED || 1));
-  await page.evaluate(launchLevel, [level, { car: 'scanyah-r450', ai: 5, diff: 2, aiCars: process.env.AICARS || 'same',
+  await page.evaluate(launchLevel, [level, { car: 'scanyah-r450', ai: Number(process.env.AI || 5), diff: 2, aiCars: process.env.AICARS || 'same',
     traffic: 0, ...(trailer !== 'curtain' ? { trailer } : {}) }]);
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(() => window.__rt.step(5));
