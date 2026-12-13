@@ -24,7 +24,6 @@ import type { Point } from '../world/types.ts';
 import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
-import { FIX } from '../core/fixes.ts';
 import { classMates, buildClassAt, carNameAt } from '../carclass.ts';
 import { levelsOf, faultMods, levelMods, rallyLevels, rallyBuildSpec } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
@@ -343,7 +342,7 @@ function rallyBuild(car: GameCar, carId: string, isRallyField: boolean,
 const RIG_TIP_SHARE = 0.45;
 
 /**
- * ?aitrailers: a tractor of the field tows a trailer of its own random type (fieldTrailers;
+ * A tractor of the field tows a trailer of its own random type (fieldTrailers;
  * game/rigstep.ts), hitched where it stands, and plans its corners for that trailer: its plan's
  * lateral grip is held to RIG_TIP_SHARE of the trailer's tip point (the AI's confidence aiK,
  * ai/line.ts planGrips).
@@ -352,7 +351,7 @@ const RIG_TIP_SHARE = 0.45;
  * @param choice its trailer (TRAILER_CHOICES id; none: it tows nothing)
  */
 function towFieldTrailer(car: GameCar, carId: string, choice: string | undefined): void {
-  if (!FIX.aitrailers || !isTractorId(carId) || !isTowing(game.car) || !choice) return;
+  if (!isTractorId(carId) || !isTowing(game.car) || !choice) return;
   const rig = car as unknown as Tractor;
   rig.trailerChoice = choice;
   attachTrailer(rig);
@@ -367,9 +366,9 @@ function towFieldTrailer(car: GameCar, carId: string, choice: string | undefined
 const TOWABLE = TRAILER_CHOICES.filter((choice) => choice.id !== 'none').map((choice) => choice.id);
 
 /**
- * ?aitrailers (owner 12-13: "the AI should randomize which trailer"): the trailer each tractor of
- * the field tows, drawn from the garage's TRAILER row (not WITHOUT) by the race's seed, so the
- * same seed gives the same trailers. A car, or no towing rig of yours, has none.
+ * The trailer each tractor of the field tows, drawn from the garage's TRAILER row (not
+ * WITHOUT) by the race's seed, so the same seed gives the same trailers. A car, or no towing
+ * rig of yours, has none.
  * @param ids the field's roster ids
  * @param seed the spawn's seed
  * @param towing the player tows
@@ -377,12 +376,12 @@ const TOWABLE = TRAILER_CHOICES.filter((choice) => choice.id !== 'none').map((ch
  */
 function fieldTrailers(ids: string[], seed: number, towing: boolean): (string | undefined)[] {
   const rnd = lcg((seed * 11 + 5) >>> 0);
-  return ids.map((carId) => !FIX.aitrailers || !towing || !isTractorId(carId) ? undefined
+  return ids.map((carId) => !towing || !isTractorId(carId) ? undefined
     : TOWABLE[Math.floor(rnd() * TOWABLE.length)]);
 }
 
 /**
- * ?aitrailers: the grid length each field tractor takes (its own trailer's), none for the rest.
+ * The grid length each field tractor takes (its own trailer's), none for the rest.
  * @param ids the field's roster ids
  * @param trailers each AI's trailer (fieldTrailers)
  * @returns the extents by AI, or undefined with no rig in the field

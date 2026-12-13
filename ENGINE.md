@@ -1000,7 +1000,7 @@ slot (`playerSlot`); a solo rig slides back along the road to a spot clear for i
 (`clearRigSpot`). The highway's grid is its own. The Lab's start spot (its spawn and painted box) is `world/labstart.ts`:
 in the open lane between its rows of street lights. A reset of a towing rig keeps its trailer's box,
 lined up behind, clear of cars too (`game/resetspot.ts firstFree`).
-?AITRAILERS (`FIX.aitrailers`): with a towing Scanyah or Volvoh, each tractor of the field
+AI TRAILERS (passed 12-13, the default): with a towing Scanyah or Volvoh, each tractor of the field
 (`game/grid.ts towFieldTrailer`) takes a trailer of a RANDOM type (`fieldTrailers`: one of the
 garage's TRAILER row but WITHOUT, drawn by the race's seed with `lcg`, so a seed gives the same
 trailers; not the player's type, only the fact that the player tows), hitched where it stands

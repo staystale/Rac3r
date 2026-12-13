@@ -31,7 +31,6 @@ import type { CarInput } from '../vehicle.ts';
 import type { RaceFlow } from '../raceflow.ts';
 import { stepAIRange } from '../physics/lowrange.ts';
 import { aiPitPutBack, pitRule, pitsOn } from './pitstop.ts';
-import { FIX } from '../core/fixes.ts';
 import { hitchTrailer, towedBodies, type Tractor } from '../physics/trailer.ts';
 import { aiTrailers, mendAiRig, stepRigTrailer } from './rigstep.ts';
 
@@ -217,9 +216,9 @@ function heldInput(entry: AiEntry, want: CarInput, held: boolean): CarInput {
  */
 export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
   const car = entry.car;
-  // (?aitrailers: its trailer lined up again behind a car put back - physics/trailer.ts)
+  // (its trailer lined up again behind a car put back - physics/trailer.ts)
   const rig = car as unknown as Tractor;
-  if (FIX.aitrailers && rig.trailer) hitchTrailer(rig);
+  if (rig.trailer) hitchTrailer(rig);
   let brake = 0;
   // (a held car is off at once: no start lights)
   const held = !entry.held && (LEVEL.stage ? carHeld(car) : startHeld());
@@ -243,11 +242,9 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
     stepTipping(car, dt);
     applyBurst(car);
   }   // start lights
-  // (?aitrailers: its trailer on the pin, as the player's - game/rigstep.ts)
-  if (FIX.aitrailers) {
-    stepRigTrailer(rig, brake, dt,
-      { cones: game.cones, traffic: game.traffic, rnd: Math.random });
-  }
+  // (its trailer on the pin, as the player's - game/rigstep.ts)
+  stepRigTrailer(rig, brake, dt,
+    { cones: game.cones, traffic: game.traffic, rnd: Math.random });
   // the stingers, the tyres' air and metal on the ground, rolled or not
   stepDamage(car, dt);
 }

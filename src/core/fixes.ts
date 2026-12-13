@@ -71,7 +71,7 @@
 // see3, leeon, i30n, amggt, vantage, s720, w190evo2, cinq2), the levels dakar, dakarhint, turini,
 // turiniclear, ouninpohja, sardinia, safari, safariford, acropolis and sst, ttfeel, jingleclear
 // and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
-// dakarhills, passed 12-12.)
+// dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13.)
 import { envValue } from './debug.ts';
 
 /**
@@ -110,9 +110,6 @@ export const FIX = {
   // 500 F and the Renolt Four in the highway traffic, their weight off the generic hatch
   // (newcars17.ts BATCH12_TRAFFIC, ai/trafficCtx.ts)
   b12traffic: atLoad('b12traffic'),
-  // ?aitrailers (owner 12-08, 12-13): the AI tractors tow a trailer when the player's rig does
-  // (each a random type; game/grid.ts, game/ai.ts, game/rigstep.ts)
-  aitrailers: atLoad('aitrailers'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),

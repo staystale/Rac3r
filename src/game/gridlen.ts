@@ -63,7 +63,7 @@ export function playerSlot(count: number, drawn: number, towing: boolean): numbe
  * @param aiIds the AI's car ids, in order
  * @param mySlot the player's slot
  * @param step the grid's step, m
- * @param aiRigs each AI's extent where it tows a trailer (?aitrailers; none: a grid of cars laid
+ * @param aiRigs each AI's extent where it tows a trailer (none: a grid of cars laid
  *   by their own lengths). With any, every slot takes the LONGEST reach of the player's rig and
  *   these (front and rear), so a mixed field of trailers still makes an even grid.
  */
