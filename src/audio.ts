@@ -434,7 +434,7 @@ function toggleMute(state: AudioState) {
  */
 function duckForCrashes(duck: DuckNodes, ctx: AudioContext, events: CrashEvent[]): void {
   for (const event of events) {
-    if (event.isKnock || event.part || event.layer) continue;
+    if (event.isKnock || event.part || event.layer || event.trimDb) continue;
     duckBeds(duck, ctx, event.size, event.isOwn ? 1 : crashNearness(event.distanceM));
   }
 }

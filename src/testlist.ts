@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'soundlevels',
+    added: '2026-12-13',
+    name: 'Louder chevron and pole hits; cones and other silent hits now sound',
+    where: 'Test link + &soundlevels=1: any level with cones, chevrons or bins (rally, highway)',
+    try: 'Hit a chevron board or a lamp post: a touch louder (+3.5 dB, level with a tyre thud). '
+      + 'Hit a cone, a tape post, a bin, a sandbag or a box at 30 and 60 km/h: a tyre thud, '
+      + 'softer the lighter the thing, louder the faster you hit it. A flag pole, a cactus, a '
+      + 'tumbleweed, a skull, a trailer\'s load (pallets, crates, pipes, logs) and torn fence '
+      + 'rails now sound too. A car sat still against a cone stays silent.',
+    wrong: 'A chevron still too quiet or now too loud, a cone or bin still silent, a ticking '
+      + 'beside a still car, a thud on every nudge, the engine or any other sound different, '
+      + 'any change with the switch off.',
+  },
+  {
     id: 'nowhoosh',
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',

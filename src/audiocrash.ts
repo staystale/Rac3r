@@ -57,7 +57,10 @@ export interface CrashEvent { size: number; kind: string | null; isWheelHit: boo
   layerKey?: string;
   // the object's layer is played by another note of the same hit (a fence broken or a hut smashed:
   // its knock is not played too)
-  noLayer?: boolean }
+  noLayer?: boolean;
+  // dB added to the event's level (?soundlevels: a light thing's tyre thud, a light pole's layer);
+  // it does not duck the beds
+  trimDb?: number }
 
 /** What a crash plays: the file key, its gain and its playbackRate. */
 export interface CrashPick { key: string; gain: number; rate: number; tier: string }
@@ -135,16 +138,18 @@ const layerRandom = audioRandom;
  * @param material the material
  * @param size the size, m/s
  * @param forceKey (tools) the key to play
+ * @param trimDb dB added to the gain
  * @returns the pick, or null for a silent material or a size too small
  */
-export function pickLayer(material: MaterialId, size: number, forceKey?: string):
+export function pickLayer(material: MaterialId, size: number, forceKey?: string, trimDb = 0):
   { key: string; gain: number } | null {
   const spec = MATERIAL_LAYER[material];
   if (!spec || size < LAYER_FROM || (!forceKey && !spec.keys.length)) return null;
   const key = forceKey ?? spec.keys[Math.floor(layerRandom() * spec.keys.length)];
   const across = Math.max(0, Math.min(1, (size - LAYER_FROM) / (LAYER_TO - LAYER_FROM)));
   const [low, high] = spec.gain;
-  return { key, gain: (low + (high - low) * across) * (LAYER_TRIM[key] ?? 1) };
+  return { key, gain: (low + (high - low) * across) * (LAYER_TRIM[key] ?? 1)
+    * 10 ** (trimDb / 20) };
 }
 
 /**
@@ -153,10 +158,12 @@ export function pickLayer(material: MaterialId, size: number, forceKey?: string)
  * @param size the impact's speed change, m/s
  * @param kind what it hit
  * @param isWheelHit an open wheel was struck
+ * @param isKnock a tyre knocked by another loose object
+ * @param trimDb dB added to a tyre thud's gain
  * @returns the pick, or null when the hit is too small to sound
  */
 export function pickCrash(size: number, kind: string | null, isWheelHit: boolean,
-  isKnock = false): CrashPick | null {
+  isKnock = false, trimDb = 0): CrashPick | null {
   const across = (from: number, upTo: number) =>
     Math.max(0, Math.min(1, (size - from) / (upTo - from)));
   const rate = 1 - (1 - CRASH_PITCH_MIN) * across(CRASH_TIERS[0].from, CRASH_PITCH_SIZE);
@@ -164,7 +171,7 @@ export function pickCrash(size: number, kind: string | null, isWheelHit: boolean
     if (size < CRASH_TYRE.from) return null;
     const [low, high] = CRASH_TYRE.gain;
     const knock = isKnock ? CRASH_TYRE.knockGain : 1;
-    return { key: CRASH_TYRE.key, gain: knock * (low + (high - low)
+    return { key: CRASH_TYRE.key, gain: knock * 10 ** (trimDb / 20) * (low + (high - low)
       * across(CRASH_TYRE.from, CRASH_TYRE.to)), rate, tier: isKnock ? 'tyre-knock' : 'tyre' };
   }
   let tier = CRASH_TIERS[0];
@@ -386,7 +393,7 @@ function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): vo
     return;
   }
   const pick = event.part ? pickPart(event.part)
-    : pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock);
+    : pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock, event.trimDb);
   if (!pick) return;
   const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
   if (level <= 0.01) return;
@@ -411,7 +418,7 @@ function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): vo
  */
 function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
   material: MaterialId): void {
-  const pick = pickLayer(material, event.size, event.layerKey);
+  const pick = pickLayer(material, event.size, event.layerKey, event.trimDb);
   if (!pick || !LAYER_BANK[pick.key]) return;
   const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
   if (level <= 0.01) return;
