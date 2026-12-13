@@ -1012,6 +1012,7 @@ own step (`game/ai.ts stepAIPhysics`; `hitchTrailer` lines it up after a reset),
 objects and the traffic's view (`game/rigstep.ts aiTrailers`, `game/sim.ts`); its load, spill and
 loose cargo follow the cargo switches as the player's. Its corner plan is held to RIG_TIP_SHARE
 of the trailer's tip point (`towFieldTrailer`: the spec's `aiK`, `ai/line.ts planGrips`).
+?rigfollow: an AI cab put back on the endless road or by `recoverAI` gets its trailer refitted, mended and lined up at once (`game/ai.ts aiReset`, `recoverAI`, `game/rigstep.ts mendAiRig`, as the circuit put-back already did), and the AI's and traffic rigs' trailers are live cars of the crash sounds (`game/crashsounds.ts`).
 Without a trailer of your own (a car, or a tractor WITHOUT) nothing changes. Only the circuits'
 and ovals' grids tow; a stage's field does not.
 A TRAILER STANDS UP ONLY AFTER A RESET (passed 12-13, the default): a trailer is lined up behind its cab (`lineUpTrailer`) only after a real

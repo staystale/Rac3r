@@ -12,6 +12,8 @@ import type { CrashEvent, ScrapeEvent } from '../audiocrash.ts';
 import { stopSfx } from '../audiosfx.ts';
 import type { PartNote, PartSlide } from '../crashqueue.ts';
 import { game, shared } from './state.ts';
+import { FIX } from '../core/fixes.ts';
+import { aiTrailers } from './rigstep.ts';
 import { rolling } from '../roll.ts';
 import { rollHeft } from '../audiorollheft.ts';
 import type { HeftBody } from '../audiorollheft.ts';
@@ -42,6 +44,19 @@ function fillLiveCars(): void {
   if (trailer) LIVE.add(trailer);
   for (const entry of game.ai) LIVE.add(entry.car);
   for (const slot of game.traffic.list) if (!slot.parked) LIVE.add(slot.car);
+  if (FIX.rigfollow) addRigTrailers();
+}
+
+/**
+ * ?rigfollow: the trailers of the field's and the traffic's rigs are live cars too, so a crash
+ * sound of one is cut when its rig goes (it was never cut: not a live car).
+ */
+function addRigTrailers(): void {
+  for (const trailer of aiTrailers()) LIVE.add(trailer);
+  for (const slot of game.traffic.list) {
+    const trailer = slot.parked || !slot.rig ? null : (slot.car as HeftBody).trailer;
+    if (trailer) LIVE.add(trailer);
+  }
 }
 
 /**
