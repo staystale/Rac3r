@@ -85,10 +85,27 @@ export const TEST_LIST: TestEntry[] = [
       + 'lies on the road, then drive into it at 30 and at 50 km/h, and look at the rolled '
       + 'trailer next to it: the container is a solid box along its whole length, a car '
       + 'stops against it and barely moves it, and it does not spin, and nothing lies under '
-      + 'the trailer lying on its side.',
+      + 'the trailer lying on its side. A car hitting the container at 30 and 50 km/h now stops '
+      + 'dead against it (it bounces back a little: about 1.5 m/s at 50 km/h, was 8) - a car '
+      + 'into a steel box crumples, it does not bounce like a ball.',
     wrong: 'A car that drives through the ends of the container, a container that spins or '
-      + 'slides like a light box, one that lies across a rolled trailer, the game behaving '
-      + 'differently with the switch off.',
+      + 'slides like a light box, a car that springs back off it like a rubber ball, one that '
+      + 'lies across a rolled trailer, the game behaving differently with the switch off.',
+  },
+  {
+    id: 'rollwall',
+    added: '2026-12-13',
+    name: 'A trailer on its side is as wide as it is drawn: no invisible wall beside it',
+    where: 'Test link + &rollwall=1: any trailer (the box, the flatbeds, the tanker, the timber '
+      + 'and military trailers, the car transporter, the curtainsider), on a road with another car',
+    try: 'Roll the trailer so it lies on its side, then drive another car slowly up to it from '
+      + 'each side: the car stops right at the drawn edge of the trailer, wheels and load '
+      + 'included, whether it is a thin bare flatbed deck or a tall box. It is the same when '
+      + 'it is part-way over: the wall follows the picture. A car can drive past close to a '
+      + 'bare deck where nothing is drawn.',
+    wrong: 'A car stopped in the air beside a thin rolled trailer, a car that drives into the '
+      + 'drawn body of a rolled box or tanker, a gap or overlap against the picture, the game '
+      + 'behaving differently with the switch off.',
   },
   {
     id: 'stubkink',

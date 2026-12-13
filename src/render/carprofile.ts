@@ -7,7 +7,7 @@
 // paintUnderProfile paint them in the car's colours at its drawn length; heightsPx gives the body's
 // height along its length for the rolled body (render/rollbody.ts).
 import { SPRITE_PPM } from "./shared.ts";
-import { cargoProfile, hasCargoRoll, paintCargoSide } from './cargoroll.ts';
+import { CURTAIN_PROFILE, cargoProfile, hasCargoRoll, paintCargoSide } from './cargoroll.ts';
 import { shade } from "../render.ts";   // hoisted, only called at draw time (no cycle)
 import { tyreBox } from "./cars.ts";
 import type { RenderCarSpec } from "./types.ts";
@@ -179,8 +179,7 @@ export const PROFILES: Record<string, CarProfile> = {
     [0.61, 3.6], [0.97, 3.6], [0.99, 2.6], [1, 1.0]] },
   // Scanyah's curtainsider (drawn rolled): the box from its deck (~1.25 m) to its
   // roof (~4.0 m) the whole length, no glass; low at each end only where its chassis rails show
-  'scanyah-trailer': { len: 13.6, waist: 1.25, glass: [0, 0], windows: [],
-    roof: [[0, 1.25], [0.01, 4.0], [0.99, 4.0], [1, 1.25]] },
+  'scanyah-trailer': CURTAIN_PROFILE,
   // ten passenger bays, the driver's window, the windscreen's edge
   'skool-bus': { len: 10.9,
     windows: [...windowBays(0.06, 0.78, 10, 0.011, 1.75, 2.55), [0.8, 0.855, 1.75, 2.6],

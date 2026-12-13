@@ -15,6 +15,7 @@ import {
 import { CUSHION_REST, hitCushion } from './coneCushion.ts';
 import type { ConesCtx, Loose, ConeCar } from './coneTypes.ts';
 import { FIX } from '../core/fixes.ts';
+import { rolledFoot, type FootBody } from '../physics/rollfoot.ts';
 import {
   LONG_CIRCLES, LONG_FIRST_M, LONG_PITCH_M, LONG_REACH_M, isLongBox, longHit,
 } from './coneLong.ts';
@@ -76,9 +77,12 @@ function insideNormal(halfLen: number, halfWid: number, localX: number, localY: 
 function bodyContact(obj: Loose, car: ConeCar, relX: number, relY: number,
   box: CarBox | null = null): Contact | null {
   const spec = car.spec, halfLen = box ? box.hl : spec.len / 2,
-      halfWid = box ? box.hw : spec.wid / 2,
       cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  const offX = box ? box.fore : 0, offY = box ? box.lateral : 0;
+  // (a rolled trailer: the footprint it is drawn as, off its middle - ?rollwall)
+  const foot = box ? null : rolledFoot(car as unknown as FootBody),
+    halfWid = box ? box.hw : foot ? (foot.high - foot.low) / 2 : spec.wid / 2;
+  const offX = box ? box.fore : 0,
+    offY = box ? box.lateral : foot ? (foot.high + foot.low) / 2 : 0;
   const localX = relX * cosH + relY * sinH - offX;
   const localY = -relX * sinH + relY * cosH - offY;
   const nearX = Math.max(-halfLen, Math.min(halfLen, localX));

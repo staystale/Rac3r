@@ -5,8 +5,13 @@
 // circles along its length (cones/coneCar.ts longContact), and the hit is a real impulse with the
 // car's mass, the container's mass and a box's moment of inertia, at the point it touched.
 import { FIX } from '../core/fixes.ts';
-import { RESTITUTION } from './coneConsts.ts';
 import type { ConeCar, Loose } from './coneTypes.ts';
+
+/**
+ * How bouncy a car's hit on a loose container is: a car into a steel box crumples and barely
+ * bounces (0.1; a car on a car is 0.25, loose pieces 0.45 - cones/coneConsts.ts RESTITUTION).
+ */
+export const CONTAINER_RESTITUTION = 0.1;
 
 /** m: a container's length and width (render/loadlooks.ts draws the same). */
 export const CONTAINER_LEN_M = 12.19, CONTAINER_WID_M = 2.44;
@@ -51,7 +56,7 @@ export function longHit(obj: Loose, car: ConeCar, hit: { wnx: number; wny: numbe
   obj.hitCount = (obj.hitCount || 0) + 1;
   if (closing > 0) {
     const inertia = obj.mass * (CONTAINER_LEN_M ** 2 + CONTAINER_WID_M ** 2) / 12;
-    const impulse = (1 + RESTITUTION) * closing
+    const impulse = (1 + CONTAINER_RESTITUTION) * closing
       / (1 / car.spec.mass + 1 / obj.mass + arm * arm / inertia);
     obj.vx += wnx * impulse / obj.mass;
     obj.vy += wny * impulse / obj.mass;
