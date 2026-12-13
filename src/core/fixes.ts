@@ -73,7 +73,7 @@
 // and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
 // dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13; trailwheels,
 // hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and b12traffic passed
-// 12-13; soundlevels, oiltanker, rigstart and rigfollow passed 12-13.)
+// 12-13; soundlevels, oiltanker, rigstart, rigfollow and airework passed 12-13.)
 import { envValue } from './debug.ts';
 
 /**
@@ -126,9 +126,4 @@ export const FIX = {
   // until their tip sits at or inside the drawn body outline, upright and rolled; a bigger hit
   // takes more in (render/armtuck.ts)
   stubtuck: atLoad('stubtuck'),
-  // ?airework=1 (owner 12-13: the AI goes off the road and piles up more than it should): the AI's
-  // steering aims at the road's own turn over a wheelbase, not over the whole look-ahead (it
-  // over-aimed 2-3x into bends and rang), and the speed plan, start and Pembreezy fixes that go
-  // with it (ai/driverSteps.ts, ai/line.ts, ai/driverTraffic.ts); one switch for all of them
-  airework: atLoad('airework'),
 };

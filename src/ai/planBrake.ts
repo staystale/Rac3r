@@ -1,4 +1,4 @@
-// ai/planBrake.ts - ?airework: THE SPEED PLAN'S BRAKING WITHIN THE FRICTION CIRCLE. The plan took
+// ai/planBrake.ts - THE SPEED PLAN'S BRAKING WITHIN THE FRICTION CIRCLE. The plan took
 // the corner speed at a share of the cornering grip AND the braking decel at a share of the braking
 // grip at the same point, though a tyre has one grip to give: braking into a bend that already
 // asks 0.9 g across leaves nothing for braking (Pembreezy, d 405-430: brake 0.6 held for 25 m, the

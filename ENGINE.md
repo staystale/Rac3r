@@ -334,7 +334,7 @@ span is widened until its pillars stand clear of every pit lane (`spanClearOfPit
 of its lap's middle (`world/venue.ts levelPits`) - none: no pit stops on that layout
 (Cadwallop Club, Snotterton 100, Anglesleazy Club).
 
-?airework (12-13, behind the switch until the owner passes it): (1) the speed plan's braking pass
+AI REWORK (passed 12-13, the default): (1) the speed plan's braking pass
 cuts the decel at a point by the friction circle the bend there already uses (`ai/planBrake.ts`,
 called from `line.ts planSpeeds`: decel x sqrt(1 - used^2), used = v^2 / (R x grip x the car's
 measured cornering g), capped 0.95), at points whose grip is 0.7 or more (tarmac; loose ground keeps

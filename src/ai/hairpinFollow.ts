@@ -6,7 +6,6 @@
 // MEASURED (tools/scratch/_followdiag.mjs, 20 cars, 180 s, rain seeds 1-4 + dry 1-2, off -> on):
 // Dongington hairpin touches 31 -> 23, contacts 319 -> 271, the same pace; Moanaco touches 44 -> 32
 // (on the same line 21 -> 9), contacts 445 -> 410, ~3 % less distance covered.
-import { FIX } from "../core/fixes.ts";
 import { GRAVITY } from "../cars.ts";
 import { carGrip, planGrips } from "./line.ts";
 import type { AiCar } from "./types.ts";
@@ -24,10 +23,9 @@ import { holdBehind } from "./liftFirst.ts";
 export function planDecel(drv: Drv, car: AiCar, nearIdx: number): number {
   const { kBrake } = planGrips(car.spec, drv.traits.kBrake, drv.traits.paceK ?? 1);
   const point = drv.state.path.pts[nearIdx];
-  // (?airework: a driver that has just switched to the joker branch still holds the main
-  // line's index for this step - MEASURED: 1 in 24 Pembreezy RX races threw without the
-  // switch, 6 in 24 with it)
-  const grip = FIX.airework ? point?.mu : point.mu;
+  // (a driver that has just switched to the joker branch still holds the main line's index
+  // for this step - MEASURED: 1 in 24 Pembreezy RX races threw on it; read safely)
+  const grip = point?.mu;
   return kBrake * (grip || 1) * carGrip(car.spec).brakeG * GRAVITY;
 }
 

@@ -1,10 +1,9 @@
-// ai/edgeReturn.ts - ?airework: THE EDGE RETURN. The soft rejoin (ai/rejoin.ts) caps the steering
+// ai/edgeReturn.ts - THE EDGE RETURN. The soft rejoin (ai/rejoin.ts) caps the steering
 // error at about 1 m on the road, so a car that ran 6-10 m off its line at a hairpin's exit clung
 // to the road's edge for 60 m and left it at the next bend (Pembreezy, d 480-545, seed 7, a lone
 // car, every lap). A car within EDGE_NEAR_M of the edge now comes back as a car OFF the track does
 // (the racer's angle, growing with the time at the edge) - unless it is making a move or giving
 // room: a dodge, an attack, a cover, a pit move or a car in its way, when the move steers.
-import { FIX } from "../core/fixes.ts";
 import type { AiCar } from "./types.ts";
 
 // m from the road's edge inside which a car's centre counts as leaving the road
@@ -45,7 +44,7 @@ interface EdgeState { offT?: number; edgeReturn?: boolean; dodge: number }
 export function offTrackTime(state: EdgeState, onMain: boolean, reachMetres: number,
   halfWidth: number, moving: boolean, stepSeconds: number): number {
   const yielding = moving || Math.abs(state.dodge) > DODGE_YIELD_M;
-  const near = FIX.airework && !yielding ? EDGE_NEAR_M : 0;
+  const near = yielding ? 0 : EDGE_NEAR_M;
   const past = onMain && reachMetres > halfWidth;
   state.edgeReturn = onMain && !past && reachMetres > halfWidth - near;
   return past || state.edgeReturn ? (state.offT ?? -stepSeconds) + stepSeconds : -1;
