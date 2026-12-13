@@ -50,7 +50,7 @@ function putBack(f) {
 // INCIDENTS (user, 2026-10-07: "an incident should be a full crash or well off track, rubbing is racing ... small contact / track drift is ok"):
 //   WELL OFF  the car's centre > INC_OFF m past the road edge (one per excursion)     SPIN   sliding > 70 deg off its heading above 5 m/s (one per 3 s)
 //   BIG HIT   a car-to-car touch that STARTS at > INC_HIT m/s closing speed (rubbing and nudges are below it)     RESET  stuck / too-injured put-back
-let startBig = 0; const START_S = +(process.env.START_S || 8); const INC_OFF = +(process.env.INC_OFF || 4), INC_HIT = +(process.env.INC_HIT || 6); const inc = { off: 0, spin: 0, hit: 0, reset: 0 };
+const edgeSteps = { all: 0, avoid: 0, beside: 0 }; let startBig = 0; const START_S = +(process.env.START_S || 8); const INC_OFF = +(process.env.INC_OFF || 4), INC_HIT = +(process.env.INC_HIT || 6); const inc = { off: 0, spin: 0, hit: 0, reset: 0 };
 const surf = {}; const kinds = { start: 0, noseTail: 0, side: 0 }; let nowTouch = new Set(); let t = 0, touchT = 0, events = 0, wasTouch = new Set(), overtakes = 0, order = null, passes = 0; const pairs = {};
 while (t < 200 + LAPS * 120) {
   for (const f of field) {
@@ -60,6 +60,7 @@ while (t < 200 + LAPS * 120) {
     const v0x = c.vx, v0y = c.vy; if (L.LEVEL.crossings?.length) clampWorld(c, PHYSICS_STEP_SECONDS); else { L.barrierClamp(c); L.solidClamp(c); } if (DMG) { hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if (tooInjured(c)) { putBack(f); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; f.inc = (f.inc || 0) + 1; } }
     L.applyGround(c, PHYSICS_STEP_SECONDS);
     step(c, f.lastU = f.drv.drive(c, PHYSICS_STEP_SECONDS, { cars: field.filter((o) => o !== f).map((o) => o.car), lap, laps: LAPS }), PHYSICS_STEP_SECONDS);
+    if (f.drv.state.edgeReturn) { const st = f.drv.state; edgeSteps.all++; if (st.atk || st.cover || Math.abs(st.dodge) > 0.3) edgeSteps.avoid++; if (field.some((o) => o !== f && Math.hypot(o.car.x - c.x, o.car.y - c.y) < 6)) edgeSteps.beside++; }
     if (process.env.SURF && t > 12) { const k = c.surface.id || c.surface.name || String(c.surface.mu), S = surf[k] || (surf[k] = { t: 0, v: 0, vT: 0, brk: 0, lift: 0, under: 0, mu: c.surface.mu }), u = f.lastU || {}, sF = Math.abs(c.t.slipF || 0);
       S.t += PHYSICS_STEP_SECONDS; S.v += Math.hypot(c.vx, c.vy) * PHYSICS_STEP_SECONDS; S.vT += Math.min(95, f.drv.state.vT) * PHYSICS_STEP_SECONDS; if (u.brake > 0) S.brk += PHYSICS_STEP_SECONDS; else if ((u.throttle || 0) < 0.3) S.lift += PHYSICS_STEP_SECONDS; if (sF > 0.14) S.under += PHYSICS_STEP_SECONDS; }
     f.stuck = Math.hypot(c.vx, c.vy) < 1 ? f.stuck + PHYSICS_STEP_SECONDS : 0;
@@ -109,6 +110,6 @@ while (t < 200 + LAPS * 120) {
   }
   if (field.every((f) => f.prog != null && f.prog >= total * LAPS)) break;
 }
-console.log(`${lv} ${carId} diff ${d} x${N} seed ${seed}: ${t.toFixed(0)} s | contact ${touchT.toFixed(1)} s in ${events} events (${JSON.stringify(kinds)}) | order changes ${overtakes} | PASSES ${passes} | INCIDENTS ${inc.off + inc.spin + inc.hit + inc.reset} ${JSON.stringify(inc)} | START-BIG ${startBig} | FOLLOW ${field.reduce((a, f) => a + (f.fol || 0), 0).toFixed(0)} s`);
+console.log(`${lv} ${carId} diff ${d} x${N} seed ${seed}: ${t.toFixed(0)} s | contact ${touchT.toFixed(1)} s in ${events} events (${JSON.stringify(kinds)}) | order changes ${overtakes} | PASSES ${passes} | INCIDENTS ${inc.off + inc.spin + inc.hit + inc.reset} ${JSON.stringify(inc)} | START-BIG ${startBig} | EDGE-RETURN s ${(edgeSteps.all * PHYSICS_STEP_SECONDS).toFixed(1)} avoiding ${(edgeSteps.avoid * PHYSICS_STEP_SECONDS).toFixed(1)} beside ${(edgeSteps.beside * PHYSICS_STEP_SECONDS).toFixed(1)} | FOLLOW ${field.reduce((a, f) => a + (f.fol || 0), 0).toFixed(0)} s`);
 if (process.env.SURF) for (const [k, S] of Object.entries(surf).sort((x, y) => y[1].t - x[1].t)) console.log(`  SURF ${k.padEnd(11)} mu ${S.mu} | ${S.t.toFixed(0)} car-s | v ${(S.v / S.t).toFixed(1)} vs target ${(S.vT / S.t).toFixed(1)} | braking ${(100 * S.brk / S.t).toFixed(0)} % lifting ${(100 * S.lift / S.t).toFixed(0)} % front-slip>0.14 ${(100 * S.under / S.t).toFixed(0)} %`);
 for (const f of field) console.log(`  #${f.car.spec.id.split('#')[1]} ${f.drv.traits.persona.padEnd(10)} pace ${f.drv.traits.pace.toFixed(3)} skill ${f.drv.traits.skill.toFixed(2)} | laps ${f.laps.length} [${f.laps.map((x) => x.toFixed(1)).join(', ')}] | off ${f.off.toFixed(1)} s | inc ${f.inc || 0} | resets ${f.resets} dmgR ${f.dmgResets || 0} bill ${Math.round(f.car.dmgBill || 0)} | near ${(f.drv.state.nearT || 0).toFixed(0)} s atk ${f.drv.state.nAtk || 0} | done ${(f.prog / total).toFixed(2)}`);

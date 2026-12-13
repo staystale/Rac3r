@@ -1,6 +1,5 @@
 // ai/driverDrive.ts: one tick of the circuit driver: place, joker, mistakes, lane, traffic,
 // racecraft, then steering and pedals. Takes the driver context.
-import { FIX } from "../core/fixes.ts";
 import { carsOnPitLane, pitStep } from "./driverPits.ts";
 import { profileOf } from "./line.ts";
 import { driveOut } from "./driveOut.ts";
@@ -14,6 +13,8 @@ import {
 } from "./driverLane.ts";
 import type { AiCar, CarsAcc, DriveCtx } from "./types.ts";
 import { clearHeldPlan } from "./startFan.ts";
+import { offTrackTime, carBeside, EDGE_NEAR_M } from "./edgeReturn.ts";
+import { FIX } from "../core/fixes.ts";
 import { rejoinCross, rejoinAim, lateralOf } from "./rejoin.ts";
 import { rejoinClear } from "./gapPick.ts";
 import { SWERVE_RATE } from "./dodge.ts";
@@ -37,9 +38,6 @@ const handOfRoad = (ctx: DriveCtx): number => ctx.road?.hand ?? 1;
 
 // m: the lateral target never puts the car's centre closer than this to the road edge
 const WANDER_EDGE = 1.1;
-// m from the road's edge inside which a car counts as leaving it (?airework)
-const EDGE_NEAR_M = 1.2;
-const edgeNearM = () => (FIX.airework ? EDGE_NEAR_M : 0);
 
 // look before pulling on: m inside the track's edge a car's middle counts as at the edge, and the
 // m it must be coming in by to look first
@@ -308,10 +306,10 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const moving = traffic.conflict || !!state.atk || !!state.cover || !!pitWant.move;
   // (off the track, back at a racer's angle, the harder the longer off - ai/rejoin.ts)
   const actual = lateralOf(car, path, nearIdx);
-  // (?airework: a car at the road's edge, not only past it, comes back at the racer's angle - the
-  // soft rejoin kept one clinging to the edge for 60 m and off at the next bend)
-  state.offT = path === main && Math.abs(lineOff + actual) > drv.line.hw - edgeNearM()
-    ? (state.offT ?? -dt) + dt : -1;
+  // (?airework: a car at the road's edge, not only past it - ai/edgeReturn.ts)
+  const reach = Math.abs(lineOff + actual);
+  state.offT = offTrackTime(state, path === main, reach, drv.line.hw,
+    moving || (FIX.airework && reach > drv.line.hw - EDGE_NEAR_M && carBeside(car, others)), dt);
   const cross = rejoinCross(drv.traits.skill, actual - latT, speed, state.offT);
   const crossMax = crossCap(moving, actual, latT, cross, path.latRoom != null);
   const aim = rejoinAim(car, path, nearIdx, mistakes.latT, cross, lane.shape);

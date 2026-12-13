@@ -787,8 +787,8 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
     for (let i = (path.closed ? count - 1 : count - 2); i >= 0; i--) {
       const nx = speed[(i + 1) % count], grip = grips ? grips[i] : pts[i].mu,
         decel = kBrake * grip * brakeG * GRAVITY;
-      // (?airework, tarmac laps: the braking left once the bend here takes its share of the grip)
-      speed[i] = Math.min(speed[i], FIX.airework && path.closed && grip >= SLIPPERY_MU
+      // (?airework, tarmac points: the braking left once the bend here takes its share of the grip)
+      speed[i] = Math.min(speed[i], FIX.airework && grip >= SLIPPERY_MU
         ? brakeReach(nx, decel, speed[i], pts[i].R, grip * gripG * GRAVITY, spacing)
         : Math.sqrt(nx * nx + 2 * decel * spacing));
     }
