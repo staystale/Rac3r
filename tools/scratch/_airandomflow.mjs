@@ -5,8 +5,8 @@
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
 const TYPES = {
-  oval: ['OVALS', 'Naffcar'], circuit: ['CIRCUITS', 'Thruston'], f1: ['F1 CIRCUITS', null],
-  world: ['WORLD CIRCUITS', null], rx: ['RALLYCROSS', null], test: ['TEST GROUNDS', 'Lab'],
+  oval: ['OVALS', 'Naffcar'], circuit: ['CIRCUITS', 'Thruston'], f1: ['F1 CIRCUITS', 'Sillystone'],
+  world: ['WORLD CIRCUITS', null], rx: ['RALLYCROSS', 'Knobhill'], rally: ['RALLY STAGES', null], test: ['TEST GROUNDS', 'Lab'],
 };
 const WANT = process.env.TRAILER || 'BOX · FREIGHT', CAR = process.env.CAR || 'scanyah-r450';
 const EXTRA = process.env.EXTRA ?? '&aitrailers=1';
