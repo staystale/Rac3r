@@ -1,5 +1,6 @@
 // Where a car's four wheels touch the ground (wear.ts: the tyre paths that wear the surface).
 import type { CarBody, Wheel } from "./types.ts";
+import { FIX } from "../core/fixes.ts";
 
 // carWheels / vehicle.ts tyre index (0 FL +y, 1 FR -y, 2 RL +y, 3 RR -y) <-> damage corner (0 front
 // -y, 1 front +y, 2 rear -y, 3 rear +y). It is its own inverse: the same table maps either way.
@@ -65,4 +66,87 @@ export function wheelGone(car: { wheelOff?: boolean[] }, corner: number): boolea
 export function metalCorner(car: { wheelOff?: boolean[]; onRim?: boolean[] },
     corner: number): boolean {
   return wheelGone(car, corner) || (!!car.onRim && car.onRim[corner]);
+}
+
+// m between a trailer's axles (EST: a tri-axle's usual spread); render/axlerows.ts draws them here
+export const TRAILER_AXLE_SPREAD_M = 1.31;
+/** A semi-trailer's wheels: three axles, two sides. */
+export const TRAILER_WHEELS = 6;
+/**
+ * Whether a body is a semi-trailer (its wheels are its axle group: six, none at its nose).
+ * @param car the body
+ * @returns true for a trailer
+ */
+export const isTrailerBody = (car: { spec: object }): boolean =>
+  (car.spec as { kind?: string }).kind === 'trailer';
+
+/**
+ * Whether a body's wheel wear is its own (world/trailwear.ts, not stepWear's four wheels).
+ * @param car the body
+ * @returns true for a trailer under ?trailwheels
+ */
+export const hasOwnWheelWear = (car: { spec: object }): boolean =>
+  FIX.trailwheels && isTrailerBody(car);
+
+/**
+ * How far a trailer's axle is from its middle along it, m (negative: behind).
+ * @param spec the trailer's spec (lr)
+ * @param axle 0, 1, 2 (the front axle of the group first)
+ * @returns m
+ */
+export const trailerAxleX = (spec: { lr: number }, axle: number): number =>
+  -spec.lr + (1 - axle) * TRAILER_AXLE_SPREAD_M;
+
+/**
+ * Half the distance between a trailer's wheels, m: where they are DRAWN (render/cars.ts
+ * wheelMetrics: at the body's edge, or at the track if that is wider).
+ * @param spec the trailer's spec
+ * @returns m
+ */
+export const trailerHalfTrack = (spec: { wid?: number; trackWidth?: number }): number =>
+  Math.max((spec.trackWidth || 1.5) / 2, (spec.wid || 0) / 2);
+
+/**
+ * The six wheel contact points of a trailer: axle by axle (front of the group first), the
+ * +lateral wheel then the -lateral one.
+ * @param car the trailer
+ * @param out six points, filled in place
+ * @returns out
+ */
+export function fillTrailerWheels(car: WheelBase, out: Wheel[]): Wheel[] {
+  const spec = car.spec, cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
+  const half = trailerHalfTrack(spec);
+  for (let axle = 0; axle < 3; axle++) {
+    const along = trailerAxleX(spec, axle);
+    const midX = car.x + cosH * along, midY = car.y + sinH * along;
+    for (let side = 0; side < 2; side++) {
+      const across = side ? -half : half, wheel = out[axle * 2 + side];
+      wheel.x = midX - sinH * across;
+      wheel.y = midY + cosH * across;
+    }
+  }
+  return out;
+}
+
+/** What a wheel remembers of the cells it has just been over (one pass per cell entered). */
+export interface WheelSeen { cells: Float64Array; next: number }
+const SEEN_CELLS = 4;
+/**
+ * A fresh memory for each of a trailer's wheels.
+ * @returns the six memories
+ */
+export const makeWheelSeen = (): WheelSeen[] => Array.from({ length: TRAILER_WHEELS },
+  () => ({ cells: new Float64Array(SEEN_CELLS).fill(-1), next: 0 }));
+
+/**
+ * Whether a wheel has not been over this cell lately: if so it notes it (a pass to count).
+ * @param seen the wheel's memory
+ * @param key the cell's wear key
+ * @returns true when the pass counts
+ */
+export function takeCell(seen: WheelSeen, key: number): boolean {
+  for (let i = 0; i < SEEN_CELLS; i++) if (seen.cells[i] === key) return false;
+  seen.cells[seen.next] = key;
+  seen.next = (seen.next + 1) % SEEN_CELLS;
+  return true;
 }

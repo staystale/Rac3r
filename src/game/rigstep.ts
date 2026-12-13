@@ -7,6 +7,8 @@
 import { hit, hitRoll, repair } from '../damage.ts';
 import { stepRoll } from '../roll.ts';
 import { applyGround } from '../world/wear.ts';
+import { stepTrailerWear } from '../world/trailwear.ts';
+import { FIX } from '../core/fixes.ts';
 import { clampWorld } from '../world/crossings.ts';
 import { mirrorLamps, refitTrailer, stepTrailer, type Tractor, type Trailer }
   from '../physics/trailer.ts';
@@ -37,6 +39,8 @@ export function stepRigTrailer(car: Tractor, brake: number, dt: number, world: R
   // (a tanker's leak: its litres out on the ground - world/tankspill.ts)
   stepTankerLeak(trailer as never, dt);
   applyGround(trailer, dt);
+  // (?trailwheels: its six wheels' ground and wear - world/trailwear.ts)
+  if (FIX.trailwheels) stepTrailerWear(trailer, dt);
   stepLoad(car as never, trailer as never, dt, world.rnd);
   if (trailer.load) trailer.load.carsOk = true;
   throwLoad(trailer as never, world.cones as never, world.traffic as never);

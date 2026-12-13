@@ -143,4 +143,10 @@ export const FIX = {
   // trailer lying still on a loose part no longer sounds a drive-over again every 0.3 s for ever;
   // only a car moving 0.5 m/s or more drives over a part (cones/coneCar.ts hitByCar)
   leakclick: atLoad('leakclick'),
+  // ?trailwheels (owner 12-13: the trailer's wheels act as normal wheels): each of a trailer's six
+  // wheels reads its own ground for its grip (the axle group's force is the sum of the wheels'),
+  // wears the ground as a car's tyre does (one pass per wheel per cell it enters), and leaves
+  // tracks, skid marks and spray where it is drawn (world/trailwear.ts, physics/trailer.ts,
+  // marks.ts)
+  trailwheels: atLoad('trailwheels'),
 };

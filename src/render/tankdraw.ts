@@ -3,6 +3,7 @@
 // chips and sparks (render.ts drawEffects) - it was left out, so a crashed rig's trailer made none.
 import { cargoOf } from '../physics/cargo.ts';
 import { towedBodies } from '../physics/trailer.ts';
+import { FIX } from '../core/fixes.ts';
 import { holeWorld, type TankBody } from '../world/tankspill.ts';
 
 type SprayOf = (body: TankBody & { vx: number; vy: number }, spot: [number, number],
@@ -27,3 +28,20 @@ export function sprayTanker(addTankSpray: SprayOf, car: unknown, wallDt: number)
  * @returns the trailers
  */
 export const effectTrailers = (car: unknown) => towedBodies(car);
+
+/**
+ * A car's wheel spray, and (?trailwheels) its trailer's: each of the trailer's six wheels throws
+ * what is under it, from where it is drawn.
+ * @param addSpray the particles' spray emitter
+ * @param car the car (the player's, or an AI rig's)
+ * @param marks the marks layer (wheel positions)
+ * @param wallDt wall-clock frame time, s
+ * @param byAi an AI car's
+ */
+export function sprayRig<Car extends object, Marks>(
+  addSpray: (car: Car, marks: Marks, wallDt: number, byAi?: boolean) => void, car: Car,
+  marks: Marks, wallDt: number, byAi = false): void {
+  addSpray(car, marks, wallDt, byAi);
+  if (!FIX.trailwheels) return;
+  for (const trailer of towedBodies(car)) addSpray(trailer as unknown as Car, marks, wallDt, byAi);
+}

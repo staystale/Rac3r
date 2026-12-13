@@ -45,7 +45,7 @@ import { trackCanvas } from './core/memorybudget.ts';
 import { createFlyLayers, NO_FLY_LAYERS, FLY_STATS } from './render/flylayers.ts';
 import type { FlyLayers } from './render/flylayers.ts';
 import { timeLayers } from './render/layerclock.ts';
-import { effectTrailers, sprayTanker } from './render/tankdraw.ts';
+import { effectTrailers, sprayRig, sprayTanker } from './render/tankdraw.ts';
 
 // PPM is derived from the SHORT side of the viewport, so the car is a consistent fraction of the
 // screen everywhere (a flat PPM of 16 put a 4 m car at 64 px on a 1280 px desktop, too small
@@ -285,7 +285,7 @@ function drawEffects(ctx: RenderCtx, game: RenderGame, wallDt: number) {
   ctx.addPuffs(game.cones.drainHits());
   // none from a car on a bridge or in a tunnel (world/crossings.ts): it would land on the track
   if (onGround(game.car)) {
-    ctx.addSpray(game.car, game.marks, wallDt);
+    sprayRig(ctx.addSpray, game.car, game.marks, wallDt);
     ctx.addSmoke(game.car, game.marks, wallDt);
   }
   // a car's body ploughing into a bush throws leaves (render/leafpop.ts)
@@ -295,7 +295,7 @@ function drawEffects(ctx: RenderCtx, game: RenderGame, wallDt: number) {
     const car = rival.car;
     if (!onGround(car) || Math.abs(car.x - game.car.x) > AI_DUST_M
       || Math.abs(car.y - game.car.y) > AI_DUST_M) continue;
-    ctx.addSpray(car, game.marks, wallDt, true);
+    sprayRig(ctx.addSpray, car, game.marks, wallDt, true);
     ctx.addSmoke(car, game.marks, wallDt, true);
   }
   sprayTanker(ctx.addTankSpray, game.car, wallDt);
