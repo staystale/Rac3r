@@ -35,13 +35,20 @@ function axleRadius(radiusM: number, rig: AiRig): number {
 }
 
 /**
- * The fastest a rig takes a bend of a radius: the trailer's axle at RIG_TIP_SHARE of its tip point.
+ * The fastest a rig takes a bend of a radius: the trailer's axle at RIG_TIP_SHARE of its tip point,
+ * and the cab at RIG_TIP_SHARE of its own, where its tyres carry the trailer's pull at the pin on
+ * top of the bend's (the pin load share of the trailer's mass over the cab's, times the pull the
+ * trailer feels).
  * @param radiusM the path's radius, m
  * @param rig the rig's numbers
  * @returns m/s
  */
 export function rigBendSpeed(radiusM: number, rig: AiRig): number {
-  return Math.sqrt(RIG_TIP_SHARE * rig.tipMs2 * axleRadius(radiusM, rig));
+  const axle = axleRadius(radiusM, rig);
+  const share = (debugValue('RIG_SHARE') as number) || RIG_TIP_SHARE;
+  const trailerCap = share * rig.tipMs2 * axle,
+    cabCap = share * rig.cabTipMs2 * radiusM / (1 + rig.pinMassRatio * radiusM / axle);
+  return Math.sqrt(Math.min(trailerCap, cabCap));
 }
 
 /**
@@ -76,22 +83,24 @@ export function rigKeepOn(rig: AiRig | undefined, onMain: boolean, aimM: number,
   return Math.max(-edge, Math.min(edge, aimM));
 }
 
-// the share of its tip point (m/s2) the trailer's felt sideways pull may reach before the driver
-// eases the speed: the plan counts v^2/R, the trailer feels more (the cab's own curve is tighter
-// than the line's)
+// the share of its tip point (m/s2) the felt sideways pull of the trailer, or of the cab (it
+// carries the trailer's pull at the pin), may reach before the driver eases the speed: the plan
+// counts v^2/R, the bodies feel more (the cab's own curve is tighter than the line's)
 const PULL_SHARE = 0.8;
 
 /**
- * The factor a rig's target speed is scaled by for what its trailer feels: the speed at which the
- * pull now felt would be PULL_SHARE of the tip point (pull goes with the square of the speed), 1
- * under it. Any other car: 1.
- * @param car the car (its trailer's smoothed sideways pull, m/s2, and its tip point)
+ * The factor a rig's target speed is scaled by for what its bodies feel: the speed at which the
+ * greater pull now felt, against its tip point, would be PULL_SHARE of it (pull goes with the
+ * square of the speed); 1 under it. Any other car: 1.
+ * @param car the car (its and its trailer's smoothed sideways pull, m/s2)
  * @returns 0..1
  */
 export function rigPullFactor(car: AiCar): number {
-  const rig = car.spec.aiRig, pull = Math.abs(car.trailer?._tipPull ?? 0);
-  if (!rig || pull <= PULL_SHARE * rig.tipMs2) return 1;
-  return Math.sqrt(PULL_SHARE * rig.tipMs2 / pull);
+  const rig = car.spec.aiRig;
+  if (!rig) return 1;
+  const felt = Math.max(Math.abs(car.trailer?._tipPull ?? 0) / rig.tipMs2,
+    Math.abs(car._tipPull ?? 0) / rig.cabTipMs2);
+  return felt <= PULL_SHARE ? 1 : Math.sqrt(PULL_SHARE / felt);
 }
 
 // a bend tighter than this radius, m, within PASS_LOOK_M m ahead keeps a rig from going round a car

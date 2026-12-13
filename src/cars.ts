@@ -52,9 +52,10 @@ export interface Tyre {
 
 /**
  * What a towing AI tractor knows of its trailer (?aitrailers, ai/rigLine.ts): the trailer's tip
- * point (m/s2 sideways) and the m from the kingpin to its axle group.
+ * point and the cab's own (m/s2 sideways), the m from the kingpin to its axle group, and the
+ * trailer's weight on the pin over the cab's (what the cab's tyres carry of the trailer's pull).
  */
-export interface AiRig { tipMs2: number; reachM: number }
+export interface AiRig { tipMs2: number; cabTipMs2: number; reachM: number; pinMassRatio: number }
 
 // One ROSTER entry: the fields every car states, and the optional ones only some cars state.
 export interface RosterRow {

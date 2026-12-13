@@ -25,6 +25,7 @@ import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { attachTrailer, isTractorId, rigExtents, rigGeometry, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
 import { FIX } from '../core/fixes.ts';
+import { tipPoint } from '../physics/tip.ts';
 import { classMates, buildClassAt, carNameAt } from '../carclass.ts';
 import { levelsOf, faultMods, levelMods, rallyLevels, rallyBuildSpec } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
@@ -351,8 +352,11 @@ function towFieldTrailer(car: GameCar, carId: string): void {
   const rig = car as unknown as Tractor;
   rig.trailerChoice = (game.car as Tractor).trailerChoice;
   attachTrailer(rig);
+  const trailer = rig.trailer!.spec;
   car.spec = { ...car.spec,
-    aiRig: { tipMs2: towTipPoint(car) ?? Infinity, reachM: rigGeometry(car).wheelbase } };
+    aiRig: { tipMs2: towTipPoint(car) ?? Infinity, cabTipMs2: tipPoint(car),
+      reachM: rigGeometry(car).wheelbase,
+      pinMassRatio: trailer.mass * trailer.lr / (trailer.lf + trailer.lr) / car.spec.mass } };
 }
 
 /**
