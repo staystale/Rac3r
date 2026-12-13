@@ -277,6 +277,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Decisions (owner)
 
+- THE ROAD AND STORY RULES (12-13, owner): AI parking comes BEFORE Story's driver-ed / licence stage (the AI shows how parking and proper driving are done); then Story level by level, then the championships (mostly rules: which car, limits), multiplayer after Story. Rep mostly builds but CAN drop for finishing completely last and some other occasional scenarios; restarting Story resets rep. Save codes are needed. Upgrades and the garage are built; how they work inside Story is still to define.
 - CHAMPIONSHIPS (11-09, owner): F1, GT, BTCC (not DTM: the UK venues), WRC stages, Dakar, SST
   (Stadium Super Trucks) and rallycross; a decent set of tracks for each, not too many - tracks
   shared between championships where they can be (TODO.md CHAMPIONSHIPS). Cars after the tracks.
