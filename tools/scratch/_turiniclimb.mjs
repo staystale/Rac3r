@@ -13,7 +13,7 @@ for (const [surf, aLat] of SURFS) for (const [carId, tyre, label] of CARS) for (
   const r = K.climb({ carId, tyre, from: a, to: b, v0, aLat, maxS: 45, tag: label });
   r.surfaceSet = surf; r.stretch = `${a}-${b}`; r.meanGrade = +grade(a, b).toFixed(1); r.label = label; rows.push(r);
 }
-writeFileSync('tools/scratch/turini/climb.json', JSON.stringify(rows));
+writeFileSync('tools/scratch/turini/climb' + (process.env.TURINIGRADE ? '-g' + process.env.TURINIGRADE : '') + '.json', JSON.stringify(rows));
 const short = (r) => r.result === 'made it' ? `OK${r.time}s/${r.vEndKmh}` : `${r.result === 'stopped' ? 'STOP' : r.result === 'slid back' ? 'SLID' : r.result === 'left road' ? 'OFF' : 'T/O'}@${r.atM}`;
 for (const [surf] of SURFS) { console.log('=== ' + surf + ' (cols: stretch mean grade; standing | rolling 40)'); console.log('car'.padEnd(28) + STRETCHES.map(([a, b]) => `${a}-${b}(${grade(a, b).toFixed(0)}%)`.padEnd(24)).join(''));
   for (const [, , label] of CARS) console.log(label.padEnd(28) + STRETCHES.map(([a, b]) => { const s = rows.filter((r) => r.surfaceSet === surf && r.label === label && r.stretch === `${a}-${b}`); return `${short(s[0])} | ${short(s[1])}`.padEnd(24); }).join('')); }

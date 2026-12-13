@@ -1,0 +1,12 @@
+{"surf":"dry","label":"4WD WRZ","result":"slid back","reachedM":1054,"time":null,"gradeThere":0,"prof":44}
+{"surf":"dry","label":"4WD WRZ studded","result":"slid back","reachedM":1054,"time":null,"gradeThere":0,"prof":44}
+{"surf":"dry","label":"4WD Delta","result":"slid back","reachedM":1054,"time":null,"gradeThere":0,"prof":44}
+{"surf":"dry","label":"4WD Quattro S1","result":"slid back","reachedM":1054,"time":null,"gradeThere":0,"prof":41}
+{"surf":"dry","label":"RWD Escourt","result":"slid back","reachedM":788,"time":null,"gradeThere":29,"prof":40}
+{"surf":"dry","label":"FWD Maxxi","result":"slid back","reachedM":1054,"time":null,"gradeThere":0,"prof":44}
+{"surf":"winter","label":"4WD WRZ","result":"stopped","reachedM":763,"time":null,"gradeThere":24,"prof":64}
+{"surf":"winter","label":"4WD WRZ studded","result":"slid back","reachedM":1054,"time":null,"gradeThere":0,"prof":67}
+{"surf":"winter","label":"4WD Delta","result":"stopped","reachedM":509,"time":null,"gradeThere":18,"prof":45}
+{"surf":"winter","label":"4WD Quattro S1","result":"stopped","reachedM":763,"time":null,"gradeThere":24,"prof":61}
+{"surf":"winter","label":"RWD Escourt","result":"stopped","reachedM":159,"time":null,"gradeThere":8,"prof":19}
+{"surf":"winter","label":"FWD Maxxi","result":"stopped","reachedM":511,"time":null,"gradeThere":18,"prof":42}

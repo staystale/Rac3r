@@ -57,7 +57,10 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
  * Full throttle up a stretch of the road.
  * @returns result row
  */
-export function climb({ carId, tyre, from, to, v0 = 0, maxS = 40, aLat = 6, tag, trace = false }) {
+export function climb({ carId, tyre, from, to, v0 = 0, maxS = 40, aLat = 6, tag, trace = false, windowed = false }) {
+  // windowed: road progress from the road points near the last one (no jump to the other leg of a hairpin)
+  const centre = []; if (windowed) for (let d = 0; d <= to + 40; d += 2) { const p = L.onTrack(sub0(), d, 0, {}); centre.push([p.x, p.y]); }
+  let wi = Math.round(from / 2);
   const throttle = 1;
   const sub = sub0();
   const car = makeCar(carId);
@@ -73,6 +76,7 @@ export function climb({ carId, tyre, from, to, v0 = 0, maxS = 40, aLat = 6, tag,
   while (t < maxS) {
     L.applyGround(car, DT);
     const q = L.querySubtrack(sub, car.x, car.y); along = q.trackDist;
+    if (windowed) { let bd = 1e9, bi = wi; for (let k = Math.max(0, wi - 8); k <= Math.min(centre.length - 1, wi + 25); k++) { const dd = Math.hypot(centre[k][0] - car.x, centre[k][1] - car.y); if (dd < bd) { bd = dd; bi = k; } } wi = bi; along = wi * 2; q.dist = bd; }
     const la = Math.max(6, Math.hypot(car.vx, car.vy) * 0.6);
     const tp = L.onTrack(sub, Math.min(along + la, to + 20), 0, {});
     const des = Math.atan2(tp.y - car.y, tp.x - car.x);

@@ -125,4 +125,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'floats inside a tree or a house, a hairpin left bare, the game behaving differently '
       + 'with the switch off.',
   },
+  {
+    id: 'turinigrade',
+    added: '2026-12-13',
+    name: 'Col de Turnip: the hills gentler by a dial',
+    where: 'Test link + &turinigrade=0.5 (or 0.4): the rally stage Col de Turnip (Col de Turini), '
+      + 'in snow',
+    try: 'Drive up the snowy straights between the hairpins in a four-wheel-drive rally car, '
+      + 'with and without studded tyres. The climb is 50 % (or 40 %) of the usual: still steep '
+      + 'and hard, but the 4WD should make the top. The hairpins, the props, the start and the '
+      + 'finish sit on the ground as before.',
+    wrong: 'A hill you still cannot climb in a 4WD, a prop or the finish floating or sunk in '
+      + 'the ground, a step or wall at a hairpin, the game behaving differently with the '
+      + 'switch off.',
+  },
 ];
