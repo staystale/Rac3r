@@ -24,7 +24,7 @@ import { stepFaults, type FaultCar } from './physics/faults.ts';
 import {
   takePost, postDeltaV, postShares, radiatorScale, type PostNote,
 } from './physics/posthit.ts';
-import { CORNER_OF_WHEEL } from './world/wheels.ts';
+import { CORNER_OF_WHEEL, hasNoWheel } from './world/wheels.ts';
 import { railGive } from './world/armcodent.ts';
 import { ripWheel, rollRipWheels, takeWheelHit, wheelShares, type WheelHit }
   from './physics/openwheel.ts';
@@ -221,7 +221,8 @@ function hardHitCorners(
     }
     // a part off, a window broken (world/debris.ts)
     crashDebris(car, corner, add, endW, rnd);
-    if (add >= WHEEL_HIT && car.dmg[corner] >= WHEEL_AT && !car.wheelOff[corner]) {
+    if (add >= WHEEL_HIT && car.dmg[corner] >= WHEEL_AT && !car.wheelOff[corner]
+      && !hasNoWheel(car as unknown as { spec: object }, corner)) {
       car.wheelOff[corner] = true;
       // (its strut / wishbone; the car carries its spec and parts queue)
       wheelBits(car as Parameters<typeof wheelBits>[0], corner,

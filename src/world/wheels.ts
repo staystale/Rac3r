@@ -1,5 +1,6 @@
 // Where a car's four wheels touch the ground (wear.ts: the tyre paths that wear the surface).
 import type { CarBody, Wheel } from "./types.ts";
+import { FIX } from "../core/fixes.ts";
 
 // carWheels / vehicle.ts tyre index (0 FL +y, 1 FR -y, 2 RL +y, 3 RR -y) <-> damage corner (0 front
 // -y, 1 front +y, 2 rear -y, 3 rear +y). It is its own inverse: the same table maps either way.
@@ -78,6 +79,17 @@ export const TRAILER_WHEELS = 6;
  */
 export const isTrailerBody = (car: { spec: object }): boolean =>
   (car.spec as { kind?: string }).kind === 'trailer';
+
+/**
+ * ?stubtuck: a corner with no wheel to tear off - a trailer's nose corners, its kingpin (its
+ * wheels are its axle group at the back). A hit there used to flag the wheel gone, bill it and
+ * draw a snapped corner that is not there.
+ * @param car the body
+ * @param corner the damage corner (0, 1 front)
+ * @returns true when nothing can be torn off there
+ */
+export const hasNoWheel = (car: { spec: object }, corner: number): boolean =>
+  FIX.stubtuck && corner < 2 && isTrailerBody(car);
 
 /**
  * Whether a body's wheel wear is its own (world/trailwear.ts, not stepWear's four wheels).

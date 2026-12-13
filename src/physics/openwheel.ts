@@ -12,7 +12,7 @@
 //    (damage.ts takes the note: the loose wheel, the bare corner dragging - its usual rules),
 //    and the hit's damage lands mostly on that wheel's corner.
 import { wheelBits } from '../world/debris.ts';
-import { CORNER_OF_WHEEL } from '../world/wheels.ts';
+import { CORNER_OF_WHEEL, hasNoWheel } from '../world/wheels.ts';
 
 // a tyre's radius (its box's half length), m; a wheel this far past the body box is exposed, m
 const WHEEL_R = 0.33, EXPOSED_BY = 0.1;
@@ -229,7 +229,9 @@ export function rollRipWheels(car: Parameters<typeof ripWheel>[0], kind: string,
     chance = ((open ? ROLL_RIP : ROLL_RIP_CLOSED)[kind] ?? 0) * scale,
     corners = rollCorners(kind, side, open);
   for (const corner of corners) {
-    if (car.wheelOff[corner] || rnd() >= chance) continue;
+    if (car.wheelOff[corner] || hasNoWheel(car as { spec: object }, corner) || rnd() >= chance) {
+      continue;
+    }
     car.wheelOff[corner] = true;
     wheelBits(car, corner, scale);
     car.dmgBill = (car.dmgBill || 0) + LOST_WHEEL_BILL;

@@ -87,12 +87,17 @@ export const TEST_LIST: TestEntry[] = [
     name: 'A torn wheel leaves no arms sticking out of the car',
     where: 'Test link + &stubtuck=1',
     try: 'Tear a wheel off a car (hit a wall hard, or roll it) and look at the corner, upright '
-      + 'and rolled on its side or roof, on a hatchback, an SUV, a sports car and a van. The '
-      + 'grey arms that stay are bent in and kept inside the body, a harder hit takes them '
-      + 'further in. The wishbones, shafts and struts that come off are flung clear and '
-      + 'tumble away, not left lying at the empty wheel.',
-    wrong: 'Any grey arm, wishbone or rod still sticking out past the side or the tail of '
-      + 'the car, a wishbone lying beside it still lined up with the empty hub, an arm that '
-      + 'vanishes or looks cut flat, or anything different with the switch off.',
+      + 'and rolled on its side or roof, on a hatchback, an SUV, a sports car and a van. Then '
+      + 'the same with a LORRY (a Scanyah or Volvoh with a trailer, or the Kamass) hit hard '
+      + 'on one side so the side is crushed in, and with its TRAILER: every axle, the cab and '
+      + 'the trailer. The grey arms, the bent frame rail and the strut that stay are bent in '
+      + 'and kept inside the body (even a crushed side), a harder hit takes them further in. '
+      + 'The wishbones, shafts and struts that come off are flung clear and tumble away, not '
+      + 'left lying at the empty wheel.',
+    wrong: 'Any grey arm, wishbone, rod, bent rail or small ">" shape still sticking out past '
+      + 'the side or the tail of the car, the lorry or its trailer (at any axle, or at the '
+      + 'trailer\'s nose where it has no wheel), a wishbone lying beside it still lined up with '
+      + 'the empty hub, an arm that vanishes or looks cut flat, or anything different with the '
+      + 'switch off.',
   },
 ];

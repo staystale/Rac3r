@@ -20,7 +20,7 @@ import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_STRUT, SUSP_WISHBO
   WISHBONE_FROM } from "../world/debris.ts";
 import { springColourOf } from './springcolours.ts';
 import { ARM_SPREAD_M } from './armlines.ts';
-import { tuckedKinkMax, tuckedTip } from './armtuck.ts';
+import { tuckedInnerY, tuckedKinkMax, tuckedRailRow, tuckedTip } from './armtuck.ts';
 
 // the strut's spring, its top mount, its nut
 const SPRING = '#d0d4da', MOUNT = '#5a5f69', NUT = '#16181d';
@@ -151,14 +151,19 @@ export function drawExposedCorner(ctx: CanvasRenderingContext2D,
  */
 export function drawExposedStrut(ctx: CanvasRenderingContext2D,
   wheel: { axleX: number; side: number; halfWidth: number; tyreLen: number; tyreWid: number;
-    bodyHalf: number; damage: number; spring?: string | null },
+    bodyHalf: number; damage: number; spring?: string | null; outline?: HTMLCanvasElement },
   shift: CornerShift): void {
   const { axleX, side, halfWidth, tyreLen, tyreWid, bodyHalf, damage } = wheel;
   const centreX = axleX * SPRITE_PPM + shift.x;
   const severe = damage >= STRUT_ALL_DAMAGE || Math.abs(shift.x) >= tyreLen * STRUT_ALL_PUSH
     || Math.abs(shift.y) >= tyreWid * STRUT_ALL_PUSH;
-  const centreY = severe ? side * (halfWidth - tyreWid / 2) + shift.y
+  const placedY = severe ? side * (halfWidth - tyreWid / 2) + shift.y
     : side * (bodyHalf - OPENING_DEPTH_M * SPRITE_PPM);
+  // (?stubtuck: the strut's 5 px square stays on the body: its outer edge is the 'inner y' kept in)
+  const centreY = wheel.outline ? tuckedInnerY(wheel.outline, { side,
+    innerY: placedY + side * STRUT_HALF_PX, axleX: centreX, reachPx: STRUT_HALF_PX,
+    originX: wheel.outline.width / 2, originY: wheel.outline.height / 2 })
+    - side * STRUT_HALF_PX : placedY;
   strutTop(ctx, centreX, centreY, wheel.spring || SPRING);
 }
 
@@ -208,6 +213,11 @@ const HOT_END = '#ffcf6a', HOT_END_PX = 3;
 // a front's track rod torn away with its wheel (SUSP_ROD): its stub at the rack, this share of the
 // way out to where the steering arm was
 export const ROD_STUB_SHARE = 0.3;
+// the strut top is 5 px square: px from its middle to its edge
+const STRUT_HALF_PX = 2;
+// px either side of the axle a torn corner's rail and arms reach (the rail's half, the arms'
+// spread and their sweep back)
+const TUCK_REACH_PX = 12;
 // the snapped ends' hub and the strut's place, reused (nothing allocated per frame)
 const SNAP_HUB = { x: 0, y: 0 };
 const SNAP_SHIFT: CornerShift = { x: 0, y: 0, exposed: true };
@@ -277,16 +287,20 @@ export function armKinkPx(damage: number): number {
  * @param innerY px across, the arms' inner ends
  * @param side -1 / 1
  * @param bendRad the rail's bend (railBendRad), its ends bowing out toward the hub; 0 straight
+ * @param outline ?stubtuck: the body sprite; no column of the rail is drawn past its outline
  */
 export function drawSubframe(ctx: CanvasRenderingContext2D, axleX: number, innerY: number,
-  side: number, bendRad = 0): void {
+  side: number, bendRad = 0, outline?: HTMLCanvasElement): void {
   const half = SUBFRAME_HALF_M * SPRITE_PPM;
   ctx.fillStyle = SUBFRAME;
-  if (bendRad > 0) {
+  if (bendRad > 0 || outline) {
     const centre = Math.round(axleX * SPRITE_PPM), slope = Math.tan(bendRad);
     for (let across = -Math.round(half); across < Math.round(half); across++) {
       const bow = Math.round(Math.abs(across + 0.5) * slope) * side;
-      ctx.fillRect(centre + across, Math.round(innerY - (side > 0 ? 1 : 0)) + bow, 1, SUBFRAME_PX);
+      const row = Math.round(innerY - (side > 0 ? 1 : 0)) + bow;
+      const railRow = outline ? tuckedRailRow(outline, centre + across, row, { side,
+        thickPx: SUBFRAME_PX, originX: outline.width / 2, originY: outline.height / 2 }) : row;
+      if (railRow !== null) ctx.fillRect(centre + across, railRow, 1, SUBFRAME_PX);
     }
     return;
   }
@@ -316,6 +330,42 @@ function drawHotEnd(ctx: CanvasRenderingContext2D, axleX: number, endY: number):
 }
 
 /**
+ * Where a torn corner's chassis end sits: the subframe's place, or with ?stubtuck no further out
+ * than the body's drawn outline.
+ * @param outline the body sprite (?stubtuck), or none
+ * @param side -1 / 1
+ * @param axleX the axle, m
+ * @param subframeY the subframe's inner y, px
+ * @returns the chassis end's y, px
+ */
+function chassisEnd(outline: HTMLCanvasElement | undefined, side: number, axleX: number,
+  subframeY: number): number {
+  if (!outline) return subframeY;
+  return tuckedInnerY(outline, { side, innerY: subframeY, axleX: axleX * SPRITE_PPM,
+    reachPx: TUCK_REACH_PX, originX: outline.width / 2, originY: outline.height / 2 });
+}
+
+/**
+ * ?stubtuck: bends the snapped arms' tip (SNAP_HUB) in to the body's outline.
+ * @param tuck the body sprite and the px the arms' lines reach either side of the tip
+ * @param geo side, the chassis end's y (px), how bent the arms are (0..1), the axle (m) and
+ *   the hub's y
+ * @returns the most px the arms' kink may be
+ */
+function tuckSnappedTip(tuck: { body: HTMLCanvasElement; spanPx: number },
+  geo: { side: number; innerY: number; bent: number; axleX: number; hubY: number }): number {
+  const { side, innerY, bent, hubY } = geo, axlePx = geo.axleX * SPRITE_PPM;
+  const tip = { side, innerY, tipX: axlePx + SNAP_HUB.x, tipY: hubY + SNAP_HUB.y,
+    spanPx: tuck.spanPx, bent, originX: tuck.body.width / 2, originY: tuck.body.height / 2 };
+  const tucked = tuckedTip(tuck.body, tip);
+  SNAP_HUB.y = tucked.y - hubY;
+  SNAP_HUB.x = tucked.x - axlePx;
+  tip.tipX = tucked.x;
+  tip.tipY = tucked.y;
+  return tuckedKinkMax(tuck.body, tip, axlePx - ARM_SPREAD_M * SPRITE_PPM);
+}
+
+/**
  * a closed car's corner whose wheel was torn off - no hub, the road through the torn
  * wing, the subframe, the arms and shaft that stayed snapped short, the strut if it stayed
  * (world/debris.ts wheelBits: what was thrown is gone from the car, car.suspOff).
@@ -335,31 +385,39 @@ export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
   arms: (hub: { x: number; y: number }, innerY: number, thrown: number, maxKink: number) => void
 ): void {
   const { axleX, side, halfWidth, corner } = wheel, off = car.suspOff?.[corner] ?? 0;
-  const innerY = side * (sprite.Wp / 2 - SUBFRAME_M * SPRITE_PPM), hubY = side * halfWidth;
+  const subframeY = side * (sprite.Wp / 2 - SUBFRAME_M * SPRITE_PPM), hubY = side * halfWidth;
+  // (?stubtuck: a crushed side leaves the outline nearer the middle than the subframe: the
+  // chassis end, the rail and the arms' inner ends move in with it)
+  const innerY = chassisEnd(wheel.tuck?.body, side, axleX, subframeY);
   const share = off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE;
   // (the arms that stayed are bent by the tear)
   const bent = off & SUSP_WISHBONE ? 0 : armBendShare(car.tearSize?.[corner] ?? 0);
   SNAP_HUB.y = innerY + (hubY - innerY) * share * (1 - ARM_PULL_SHARE * bent) - hubY;
   SNAP_HUB.x = -ARM_SWEEP_PX * bent;
-  let maxKink = Infinity;
-  if (wheel.tuck) {
-    const tip = { side, innerY, tipX: axleX * SPRITE_PPM + SNAP_HUB.x, tipY: hubY + SNAP_HUB.y,
-      spanPx: wheel.tuck.spanPx, bent, originX: wheel.tuck.body.width / 2,
-      originY: wheel.tuck.body.height / 2 };
-    const tucked = tuckedTip(wheel.tuck.body, tip);
-    SNAP_HUB.y = tucked.y - hubY;
-    SNAP_HUB.x = tucked.x - axleX * SPRITE_PPM;
-    tip.tipX = tucked.x;
-    tip.tipY = tucked.y;
-    maxKink = tuckedKinkMax(wheel.tuck.body, tip, axleX * SPRITE_PPM - ARM_SPREAD_M * SPRITE_PPM);
-  }
+  const maxKink = wheel.tuck ? tuckSnappedTip(wheel.tuck, { side, innerY, bent, axleX, hubY })
+    : Infinity;
   const gone = armsGone(car, corner);
-  drawSubframe(ctx, axleX, innerY, side, gone.bend);
+  drawSubframe(ctx, axleX, innerY, side, gone.bend, wheel.tuck?.body);
   arms(SNAP_HUB, innerY, gone.thrown, maxKink);
   // (dragging on hard ground - its sparks fly - the snapped end glows)
   if (car.rimSparks?.[corner]) drawHotEnd(ctx, axleX, hubY + SNAP_HUB.y);
-  if (off & SUSP_STRUT || bitsOf(car.spec.id).inboardSprings) return;
+  if (!(off & SUSP_STRUT || bitsOf(car.spec.id).inboardSprings)) {
+    drawSnappedStrut(ctx, car, sprite, wheel);
+  }
+}
+
+/**
+ * The strut a torn corner kept, on its mount (on the body's outline with ?stubtuck).
+ * @param ctx the canvas (the car's frame, sprite px)
+ * @param car the car
+ * @param sprite its sprite
+ * @param wheel the corner (as drawSnappedCorner is given it)
+ */
+function drawSnappedStrut(ctx: CanvasRenderingContext2D, car: RenderCar, sprite: CarSprite,
+  wheel: { axleX: number; side: number; halfWidth: number; corner: number; tyreLen: number;
+    tyreWid: number; tuck?: { body: HTMLCanvasElement } }): void {
+  const { axleX, side, halfWidth, corner } = wheel;
   drawExposedStrut(ctx, { axleX, side, halfWidth, tyreLen: wheel.tyreLen, tyreWid: wheel.tyreWid,
     bodyHalf: sprite.Wp / 2, damage: car.dmg ? car.dmg[corner] : 0,
-    spring: springColourOf(car.spec) }, SNAP_SHIFT);
+    spring: springColourOf(car.spec), outline: wheel.tuck?.body }, SNAP_SHIFT);
 }

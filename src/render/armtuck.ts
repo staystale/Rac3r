@@ -85,6 +85,49 @@ export function tuckedTip(body: HTMLCanvasElement, arm: ArmTip): { x: number; y:
   return TUCKED;
 }
 
+/**
+ * Where a torn corner's chassis end (the frame rail and the arms' inner ends) may sit: the
+ * subframe's own place, or further in where the body is crushed in past it (a crushed side leaves
+ * its outline nearer the middle than the rail, and the rail's ends and the arms' stubs would stick
+ * out of it).
+ * @param body the body sprite's canvas (before its torn wing is cut)
+ * @param geo side (-1 / 1), the subframe's inner y, the axle's x and how far either side of it the
+ *   corner's parts reach (px), and the frame's origin in the sprite's canvas px
+ * @returns the chassis end's y, in the same frame
+ */
+export function tuckedInnerY(body: HTMLCanvasElement, geo: { side: number; innerY: number;
+  axleX: number; reachPx: number; originX: number; originY: number }): number {
+  const { first, last, width } = outerRows(body), { side } = geo;
+  const fromCol = Math.max(0, Math.round(geo.axleX + geo.originX - geo.reachPx));
+  const toCol = Math.min(width - 1, Math.round(geo.axleX + geo.originX + geo.reachPx));
+  let edge = side < 0 ? -Infinity : Infinity;
+  for (let col = fromCol; col <= toCol; col++) {
+    if (first[col] < 0) continue;
+    edge = side < 0 ? Math.max(edge, first[col]) : Math.min(edge, last[col]);
+  }
+  if (!Number.isFinite(edge)) return geo.innerY;
+  const limit = edge - geo.originY;
+  return side < 0 ? Math.max(geo.innerY, limit) : Math.min(geo.innerY, limit);
+}
+
+/**
+ * A frame rail's top row in one column, kept on the body: the rail is SUBFRAME px thick, so its
+ * outer row may not pass the body's outermost row there.
+ * @param body the body sprite's canvas (before its torn wing is cut)
+ * @param col the column, frame px (the sprite's middle is 0)
+ * @param row the rail's first row, frame px
+ * @param geo side (-1 / 1), the rail's thickness (px) and the frame's origin in canvas px
+ * @returns the first row, moved in where the rail would stick out; null where the body has no
+ *   column (past its nose or tail)
+ */
+export function tuckedRailRow(body: HTMLCanvasElement, col: number, row: number,
+  geo: { side: number; thickPx: number; originX: number; originY: number }): number | null {
+  const { first, last, width } = outerRows(body), column = Math.round(col + geo.originX);
+  if (column < 0 || column >= width || first[column] < 0) return null;
+  return geo.side < 0 ? Math.max(row, first[column] - geo.originY)
+    : Math.min(row, last[column] - geo.originY - (geo.thickPx - 1));
+}
+
 // the largest kink px an arm can have (render/carcorners.ts ARM_KINK_PX 5, on the widest arm 8)
 const KINK_CAP_PX = 8;
 
