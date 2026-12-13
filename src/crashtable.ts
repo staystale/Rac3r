@@ -35,6 +35,16 @@ export const CRASH_TYRE = { key: 'tyre', kinds: ['tyre', 'tyrestack'], from: 1.0
   gain: [0.5, 1.0] as [number, number], knockGain: 0.5 * 10 ** (KNOCK_BOOST_DB / 20),
   cooldownS: 0.25 };
 
+// ?soundlevels (FIX.soundlevels): the levels pass. poleDb is added to the pole layer (a chevron
+// board, a lamp, a pylon): measured in the real game it sits level with the tyre thud at 30 and
+// 60 km/h (chevron -14.1 / -12.4 dB, tyre -11.5 / -8.9 against the i4 at cruise, before; +3.5 dB
+// makes -10.6 / -8.9). A light soft thing a car hits that played nothing (thudKinds: a cone, a
+// tape post, a bin, a sandbag, a box) plays the tyre thud trimmed by its mass against a tyre
+// (tyreKg): massDb dB for each tenfold of mass, never under minDb, so a cone is -3.9 dB under a
+// tyre thud at the same closing speed. Not under thudMinCarMs: a still car beside it is silent.
+export const SOUND_LEVELS = { poleDb: 3.5, tyreKg: 12, massDb: 5, minDb: -9,
+  thudKinds: ['cone', 'tapepost', 'bin', 'sandbag', 'box'], thudMinCarMs: 0.5 };
+
 // a bigger hit drops the pitch: playbackRate 1 at the floor down to this at CRASH_PITCH_SIZE (m/s)
 export const CRASH_PITCH_MIN = 0.85, CRASH_PITCH_SIZE = 14;
 

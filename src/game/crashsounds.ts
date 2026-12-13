@@ -146,7 +146,8 @@ export function stepCrashSounds(): void {
     for (const note of notes) {
       if (isRepeat(nowMs, note.car.x, note.car.y)) continue;
       EVENTS.push({ size: heft(note.car, note.size), kind: note.kind, isWheelHit: note.isWheelHit,
-        isKnock: !!note.isKnock, noBits: threwParts, isOwn: isMine(note.striker ?? note.car),
+        isKnock: !!note.isKnock, noBits: threwParts, trimDb: note.trimDb,
+        isOwn: isMine(note.striker ?? note.car),
         distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y),
         x: note.car.x, y: note.car.y,
         cars: carsOf(note.striker ?? note.car, note.car.x, note.car.y),
@@ -155,7 +156,7 @@ export function stepCrashSounds(): void {
     }
     for (const note of layerNotes) {
       EVENTS.push({ size: note.material === 'roll' ? heft(note.at, note.size) : note.size,
-        kind: null, isWheelHit: false, layer: note.material,
+        kind: null, isWheelHit: false, layer: note.material, trimDb: note.trimDb,
         isOwn: isMine(note.striker ?? note.at),
         distanceM: Math.hypot(note.at.x - you.x, note.at.y - you.y),
         x: note.at.x, y: note.at.y, cars: carsOf(note.striker ?? note.at, note.at.x, note.at.y) });

@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'soundlevels',
+    added: '2026-12-13',
+    name: 'Louder chevron and pole hits; cones and other silent hits now sound',
+    where: 'Test link + &soundlevels=1: any level with cones, chevrons or bins (rally, highway)',
+    try: 'Hit a chevron board or a lamp post: a touch louder (+3.5 dB, level with a tyre thud). '
+      + 'Hit a cone, a tape post, a bin, a sandbag or a box at 30 and 60 km/h: a tyre thud, '
+      + 'softer the lighter the thing, louder the faster you hit it. A flag pole, a cactus, a '
+      + 'tumbleweed, a skull, a trailer\'s load (pallets, crates, pipes, logs) and torn fence '
+      + 'rails now sound too. A car sat still against a cone stays silent.',
+    wrong: 'A chevron still too quiet or now too loud, a cone or bin still silent, a ticking '
+      + 'beside a still car, a thud on every nudge, the engine or any other sound different, '
+      + 'any change with the switch off.',
+  },
+  {
     id: 'nowhoosh',
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',
@@ -57,5 +71,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'tractors in a race, and highway lorries, sometimes tow one.',
     wrong: 'A red-looking fuel band, a purple that clashes with the oil, no slide on the '
       + 'spill, the oil tanker missing or unlisted, any change with the switch off.',
+  },
+  {
+    id: 'stubtuck',
+    added: '2026-12-13',
+    name: 'A torn wheel leaves no arms sticking out of the car',
+    where: 'Test link + &stubtuck=1',
+    try: 'Tear a wheel off a car (hit a wall hard, or roll it) and look at the corner, upright '
+      + 'and rolled on its side or roof, on a hatchback, an SUV, a sports car and a van. The '
+      + 'grey arms that stay are bent in and kept inside the body, a harder hit takes them '
+      + 'further in. The wishbones, shafts and struts that come off are flung clear and '
+      + 'tumble away, not left lying at the empty wheel.',
+    wrong: 'Any grey arm, wishbone or rod still sticking out past the side or the tail of '
+      + 'the car, a wishbone lying beside it still lined up with the empty hub, an arm that '
+      + 'vanishes or looks cut flat, or anything different with the switch off.',
   },
 ];
