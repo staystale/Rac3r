@@ -118,7 +118,31 @@ Full tables (4 surfaces x 6 cars x 7 stretches): `turini/rework/out/climb-new-g0
 `-g0.3.txt` (old road 0.4: AA's `turini/climb-g0.4.txt`). The RWD Escourt and the FWD kit car fail on
 winter at every setting (they did at 0.4 before as well): still hard, as the owner asked.
 
-AI_SECTION_PLACEHOLDER
+**AI field test** (AA's `_turiniai.mjs` copy: 5 AI WRZ, 4WD, winter snow, difficulty 2, 420 s of stepped time; road m reached
+at 420 s, car 1..5; cars 4 and 5 start behind the others, so they are always lower; the run ran on the second PC):
+
+| run | car 1 | car 2 | car 3 | car 4 | car 5 | who is stuck |
+|---|---|---|---|---|---|---|
+| OLD road, dial 0.4, default props (AA, what the owner drove) | 4268 | 1014 | 1338 | 883 | 787 | 4 of 5 under 1.4 km |
+| OLD road, dial 0.4, boards and crowds not solid (control) | 3732 | 2187 | 687 | 721 | 742 | cars 3, 4, 5 stuck at 690-810 m on the steep ramp (the 710-880 m stretch) |
+| NEW road, dial 0.4, `?turiniprops=1` | 5063 | 4311 | 3779 | 2030 | 2175 | none: all five moving at 420 s |
+| NEW road, dial 0.35, boards and crowds not solid | 5295 | 4774 | 3848 | 3025 | 2628 | none |
+| **NEW road, dial 0.3, `?turiniprops=1`** | 5078 | 4789 | 4108 | 3109 | 2508 | none (car 3 was 13 m off the road at 4108 when the run ended) |
+| NEW road, dial 0.3, boards and crowds not solid | 5390 | 4676 | 3889 | 3026 | 2485 | none |
+| NEW road, dial 0.3, default props (board 3854 on the road) | 3853 | 4801 | 3852 | 3089 | 2553 | cars 1 and 3 stop at the 3850 hairpin (board across it) |
+| NEW road, dial 0.05, default props | 3853 | 3853 | 3854 | 3131 | 2842 | cars 1, 2, 3 stop there too with almost no climb: a prop problem, not a grade one (section 5) |
+
+Time series (road m at 90 / 180 / 270 / 360 / 420 s, car 1): old 0.4 no-solids 1679 / 2239 / 2377 / 3251 / 3732; new 0.3 tp1
+1964 / 2863 / 3984 / 4426 / 5078. Raw output: `turini/rework/out/ai*.txt`.
+
+**Proposal: dial 0.3** (total rise 117 m instead of 391 m, mean 1.9 %). On the new road the AI no longer sits on the steep
+ramps; the rallycross-class 4WD cars on normal winter tyres climb the steepest ramp (710-880 m) in 36 s; the Delta and the
+rear-wheel and front-wheel cars still struggle on ice and in snow (still hard); 0.35 also works but the Delta and the
+steepest ramp are on the edge there. Note that the road change by itself helps: at 0.4 the new road already takes the AI past
+the old ramp. If the owner would rather keep more climb, 0.35 is the other candidate.
+
+Not measured: the stage time or finish (the AI runs stop at 420 s; the leaders were at 5.1-5.4 km of 6.04 km and still
+climbing). Nothing numeric was set as a pass target: this is for the phone test to judge.
 
 ## 4. Split into stages
 
@@ -136,6 +160,9 @@ over 24 m away (`_turinirework_split.mjs`):
   rally stages (Ouninpohja 4.0, Safari 3.9, Sardinia 4.1 km, Acropolis 2.3 km).
 - 3 stages (alternative): cuts at 1910 m and 4235 m: 1.91 / 2.33 / 1.81 km (rise 122 / 160 / 110 m full).
   Cut 1 is 14 degrees of bend, cut 2 is 26 degrees (a gentle bend, still fine for a run-up).
+
+Picture: `turini/rework/split-points.png` (red ring 2 stages, blue rings the 3-stage alternative). The 2-stage cut leaves 65 m of straight after the
+line, so the 60 m stop zone ends 5 m before the hairpin; moving the cut 20-30 m back is free if a longer stop zone is wanted.
 
 Start and finish areas: stage 1 keeps today's start (village, run-up straight) and finishes at the cut with the
 finish line, board, stop zone and the stage-end dressing that `wrcStageDressing` already builds for a finish;
