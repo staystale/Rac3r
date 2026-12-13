@@ -1,4 +1,4 @@
-// world/trailwear.ts - A TRAILER'S SIX WHEELS ON THE GROUND (?trailwheels). Each wheel of the three
+// world/trailwear.ts - A TRAILER'S SIX WHEELS ON THE GROUND. Each wheel of the three
 // axles (world/wheels.ts: where they are drawn) reads its own ground for its grip and its mark
 // (wheelSurf, read by physics/trailer.ts and marks.ts) and sweeps its own path over the wear cells
 // as a car's tyre does (wear.ts sweepWheel: the same passes, jump guard and slow guard), but counts

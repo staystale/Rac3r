@@ -1,4 +1,4 @@
-// physics/rollfoot.ts - A ROLLED TRAILER'S FOOTPRINT IS WHAT IS DRAWN (?rollwall). A trailer lying
+// physics/rollfoot.ts - A ROLLED TRAILER'S FOOTPRINT IS WHAT IS DRAWN. A trailer lying
 // on its side is drawn by render/rollbody.ts as its real cross-section turned to the roll angle
 // (3 m of box on a curtainsider, a deck's 1.25 m on a bare flatbed, the wheels standing off it,
 // the load's pieces turned with it), but its collision box stayed the upright 2.55 m wide: an
@@ -7,7 +7,6 @@
 // numbers: the profile and roundness of render/cargoroll.ts, the section's outline, the wheel
 // boxes, the pieces on the deck (render/deckpieces.ts). The box is not centred on the trailer: a
 // body turned on its roll axis is drawn off to one side, and the footprint sits where it is drawn.
-import { FIX } from '../core/fixes.ts';
 import { TYRE_LOOK } from '../carpaint.ts';
 import { CURTAIN_PROFILE, cargoProfile, cargoRound, hasCargoRoll } from '../render/cargoroll.ts';
 import { wheelRows } from '../render/axlerows.ts';
@@ -131,14 +130,14 @@ function bodyFoot(body: FootBody, bucket: number, angle: number): Foot {
 }
 
 /**
- * A trailer's footprint across it while it is rolled or tipping over (?rollwall): what its rolled
+ * A trailer's footprint across it while it is rolled or tipping over: what its rolled
  * picture covers. Null for anything else, a trailer on its wheels and a picture still upright
  * (under half a step of 30 degrees), which keep their box.
  * @param body the body
  * @returns the span across, m (the y of its own frame), or null
  */
 export function rolledFoot(body: FootBody): Foot | null {
-  if (!FIX.rollwall || body.spec.kind !== 'trailer' || !body.roll?.phi) return null;
+  if (body.spec.kind !== 'trailer' || !body.roll?.phi) return null;
   const { bucket, angle } = rollBucket(body.roll.phi);
   if (bucket === 0) return null;
   const lean = Math.atan2(Math.sin(body.roll.phi), Math.cos(body.roll.phi));

@@ -13,7 +13,6 @@ import { BATCH8_TRAFFIC, batch8VanShare } from '../newcars12.ts';
 import { BATCH10_TRAFFIC, batch10Share } from '../newcars13.ts';
 import { BATCH11_TRAFFIC, batch11Share } from '../newcars14.ts';
 import { BATCH12_TRAFFIC, batch12Share } from '../newcars17.ts';
-import { FIX } from '../core/fixes.ts';
 import { BATCH13_TRAFFIC, batch13Share } from '../newcars18.ts';
 import { BATCH13_PAIR_TRAFFIC, batch13PairShare } from '../newcars19.ts';
 
@@ -221,9 +220,8 @@ export const VEH: [string, number][] = [
   ...BATCH13_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 13's pairs (road cars), each at its share (newcars19.ts)
   ...BATCH13_PAIR_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 12's two road cars, each at its share, only with ?b12traffic (newcars17.ts)
-  ...(FIX.b12traffic ? BATCH12_TRAFFIC : [])
-    .map(({ carId, weight }) => [carId, weight] as [string, number]),
+  // car batch 12's two road cars, each at its share, (newcars17.ts)
+  ...BATCH12_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 10, each at its share (newcars13.ts)
   ...BATCH10_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 8 part A's vans, each at its share (newcars12.ts)

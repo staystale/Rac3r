@@ -18,7 +18,6 @@ import { groundAt } from "../world/wear.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { WEATHER } from "../world/weather.ts";
 import { coverEpoch } from "../world/coverfield.ts";
-import { FIX } from "../core/fixes.ts";
 import { planPatches } from "./patchPlan.ts";
 import { querySubtrack } from "../world/tyrewall.ts";
 import { BARRIER_HALF } from "../world/barriers.ts";
@@ -725,10 +724,8 @@ function regripPath(path: Path) {
   for (const point of path.pts) point.mu = lineMu(point.x, point.y) * (point.edge ?? 1);
   path.prof = {};
   path.wetEpoch = groundEpoch();
-  if (FIX.feltgrip) {
-    path.muPlan ??= new Float64Array(path.n);
-    planPatches(path.pts, path.closed, path.sp, path.muPlan);
-  }
+  path.muPlan ??= new Float64Array(path.n);
+  planPatches(path.pts, path.closed, path.sp, path.muPlan);
 }
 
 /**
@@ -754,11 +751,11 @@ export function profileOf(
   const { id: carId, gripG, brakeG } = carGrip(spec);
   const { kCorner, kBrake } = planGrips(spec, kBo, paceK),
     key = carId + ':' + kCorner + ':' + kBrake;
-  if (path.wetEpoch !== groundEpoch() || (FIX.feltgrip && !path.muPlan)) regripPath(path);
+  if (path.wetEpoch !== groundEpoch() || !path.muPlan) regripPath(path);
   if (path.prof[key]) return path.prof[key];
-  // (?feltgrip: the patches planned by their share - ai/patchPlan.ts)
+  // (the patches planned by their share - ai/patchPlan.ts)
   return path.prof[key] = planSpeeds(path, spec, main, paceK,
-    { kCorner, kBrake, gripG, brakeG }, FIX.feltgrip ? path.muPlan! : null);
+    { kCorner, kBrake, gripG, brakeG }, path.muPlan!);
 }
 
 /**

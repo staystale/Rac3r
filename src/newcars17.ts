@@ -6,13 +6,12 @@
 // built: the Porsche 962C (its page gave no figures), the Porsche 919 and the Toyota TS050
 // (hybrids: no hybrid system exists), the Mini 850 (the same model line as the roster's Minnie
 // Cooped S: one car, many specs). Each behind its own switch (core/fixes.ts) until the owner
-// passes it; the two road cars in the UK traffic at their licensed share behind ?b12traffic
+// passes it; the two road cars in the UK traffic at their licensed share 
 // (BATCH12_TRAFFIC). The figures are published ones
 // where a page gave them (each row's comment names it); every number marked EST is a guess and
 // says why. The names are PROPOSED (NOTES.md register).
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
-import { FIX } from './core/fixes.ts';
 
 // Jaguar XJR-9 (1988 Group C; en.wikipedia.org/wiki/Jaguar_XJR-9): the 7.0 L (6,995 cc) 60-degree
 // V12 behind the driver (no turbo), 559 kW (750 hp) at 7,200 and 828 Nm at 5,500, the March / TWR
@@ -351,9 +350,9 @@ export const BATCH12_TRAFFIC: { carId: string; weight: number; from: string }[] 
   .map((car) => ({ carId: car.carId, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**
- * The traffic weight batch 12 takes off a generic car (none while ?b12traffic is off).
+ * The traffic weight batch 12 takes off a generic car.
  * @param genericId the generic car's roster id
  * @returns the weight
  */
-export const batch12Share = (genericId: string): number => !FIX.b12traffic ? 0 : BATCH12_TRAFFIC
+export const batch12Share = (genericId: string): number => BATCH12_TRAFFIC
   .filter((car) => car.from === genericId).reduce((sum, car) => sum + car.weight, 0);

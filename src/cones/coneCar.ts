@@ -14,7 +14,6 @@ import {
 } from "./coneConsts.ts";
 import { CUSHION_REST, hitCushion } from './coneCushion.ts';
 import type { ConesCtx, Loose, ConeCar } from './coneTypes.ts';
-import { FIX } from '../core/fixes.ts';
 import { rolledFoot, type FootBody } from '../physics/rollfoot.ts';
 import {
   LONG_CIRCLES, LONG_FIRST_M, LONG_PITCH_M, LONG_REACH_M, isLongBox, longHit,
@@ -78,7 +77,7 @@ function bodyContact(obj: Loose, car: ConeCar, relX: number, relY: number,
   box: CarBox | null = null): Contact | null {
   const spec = car.spec, halfLen = box ? box.hl : spec.len / 2,
       cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  // (a rolled trailer: the footprint it is drawn as, off its middle - ?rollwall)
+  // (a rolled trailer: the footprint it is drawn as, off its middle)
   const foot = box ? null : rolledFoot(car as unknown as FootBody),
     halfWid = box ? box.hw : foot ? (foot.high - foot.low) / 2 : spec.wid / 2;
   const offX = box ? box.fore : 0,
@@ -115,7 +114,7 @@ function bodyContact(obj: Loose, car: ConeCar, relX: number, relY: number,
 }
 
 /**
- * A car against a loose box (a container, ?loosesolid): the circles along its length, each pushing
+ * A car against a loose box (a container): the circles along its length, each pushing
  * the box out; the sharpest contact is the hit.
  * @param obj the container
  * @param car the car
@@ -182,7 +181,7 @@ function transferMomentum(obj: Loose, car: ConeCar, contact: Contact) {
   // (a stone takes its share by its weight: cones/stones.ts)
   stonePush(obj, car.spec.mass);
   // (a piece off a trailer takes its share by its weight, as a stone does)
-  if (FIX.loosesolid && obj.fromLoad) {
+  if (obj.fromLoad) {
     const share = car.spec.mass / (car.spec.mass + obj.mass);
     obj.vx *= share;
     obj.vy *= share;
@@ -242,17 +241,17 @@ function drivenOver(ctx: ConesCtx, obj: Loose, car: ConeCar, relX: number, relY:
   return !!obj.flat;
 }
 
-// m/s: a car slower than this over a part makes no drive-over sound (?leakclick)
+// m/s: a car slower than this over a part makes no drive-over sound
 const OVER_MIN_SPEED = 0.5;
 /**
- * A car driving over a loose part: a small light impact. (?leakclick: only a car that is MOVING
+ * A car driving over a loose part: a small light impact. (only a car that is MOVING
  * drives over a part: a rolled cab or tanker lying still on a panel sounded the drive-over again
  * every cooldown, for ever.)
  * @param obj the part
  * @param car the car
  */
 function noteOver(obj: Loose, car: ConeCar): void {
-  if (FIX.leakclick && Math.hypot(car.vx, car.vy) < OVER_MIN_SPEED) return;
+  if (Math.hypot(car.vx, car.vy) < OVER_MIN_SPEED) return;
   notePart(obj, 'over', 0, car);
 }
 

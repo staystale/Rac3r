@@ -32,7 +32,7 @@ export interface ContactCar {
   shake?: number;   // the camera shake a hit adds to
   crossing?: number;   // the bridge / tunnel it is on (world/crossings.ts)
   z?: number;   // the body's height, m (physics/loads.ts: what the renderer lifts it by)
-  // a trailer's roll and load: its footprint when rolled (?rollwall, physics/rollfoot.ts)
+  // a trailer's roll and load: its footprint when rolled (physics/rollfoot.ts)
   roll?: { phi?: number } | null;
   load?: FootBody['load'];
 }
@@ -80,7 +80,7 @@ function noteStruck(first: ContactCar, second: ContactCar, impulse: number): voi
 }
 
 /**
- * A body's half width: its box's, or a rolled trailer's footprint (?rollwall).
+ * A body's half width: its box's, or a rolled trailer's footprint.
  * @param car the body
  * @param foot its rolled footprint, or null
  * @returns m

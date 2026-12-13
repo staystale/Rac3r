@@ -1,4 +1,4 @@
-// ai/patchPlan.ts - PATCHES ARE NOT PLANNED IN FULL (?feltgrip). The road's own surface (its zone,
+// ai/patchPlan.ts - PATCHES ARE NOT PLANNED IN FULL. The road's own surface (its zone,
 // wet or dry) is known to every driver and planned as it is; what lies ON it - snow, ice, packed
 // snow, oil, standing water, wear's mud - is a patch. A short patch is not planned at all, a
 // sustained one by a share of its grip loss that grows with its length along the line, and the

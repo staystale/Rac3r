@@ -35,7 +35,6 @@ import { advanceWorldClock } from '../world/worldclock.ts';
 import type { TrafficVehicle } from '../ai/types.ts';
 import { noteTouches, notePoliceCamera, stepPoliceGame } from './police.ts';
 import { isWallFlashing, stepAllLamps, stepFlashes } from './flashes.ts';
-import { FIX } from '../core/fixes.ts';
 import { hitchTrailer, type Tractor } from '../physics/trailer.ts';
 import { ROLL_CLEAR_S, respawnBehind } from './resetspot.ts';
 import { stepSirens } from './sirens.ts';
@@ -646,7 +645,7 @@ function stampTyres(car: Car) {
 }
 
 /**
- * ?trailwheels: the marks of the trailers' wheels, where they are drawn: the player's and the AI
+ * The marks of the trailers' wheels, where they are drawn: the player's and the AI
  * rigs' as a car's (always, the ground's own tracks), a traffic rig's while it slides, as
  * traffic cars lay theirs (a damaged one that slips).
  * @param tcars the traffic cars
@@ -673,7 +672,7 @@ export function stepTyreMarks(tcars: TrafficVehicle[]) {
   game.marks.follow(game.car.x, game.car.y);
   // marks are stamped on the SIM step: a mark is world bookkeeping, not an animation
   if (!rolling(game.car)) stampTyres(game.car);
-  if (FIX.trailwheels) stampTrailers(tcars);
+  stampTrailers(tcars);
   game.marks.fade(PHYSICS_STEP_SECONDS);
   stepWetTrails(PHYSICS_STEP_SECONDS);
 }

@@ -1,10 +1,9 @@
-// cones/coneLong.ts - A LOOSE CONTAINER AS THE BOX IT IS (?loosesolid): a 40 foot container thrown
+// cones/coneLong.ts - A LOOSE CONTAINER AS THE BOX IT IS: a 40 foot container thrown
 // off a trailer is 12.19 x 2.44 m and 18 t. The loose objects are circles, so it was a 1.3 m
 // circle at its middle: a car drove through its ends, a trailer lay across it, and a hit threw it
 // at the car's speed and spun it by a random kick whatever its weight. Here a car meets a row of
 // circles along its length (cones/coneCar.ts longContact), and the hit is a real impulse with the
 // car's mass, the container's mass and a box's moment of inertia, at the point it touched.
-import { FIX } from '../core/fixes.ts';
 import type { ConeCar, Loose } from './coneTypes.ts';
 
 /**
@@ -26,12 +25,12 @@ export const LONG_REACH_M = CONTAINER_LEN_M / 2 + 4;
 export const LONG_FIRST_M = -LONG_SPAN_M / 2;
 
 /**
- * Whether this loose object is met as a box (a container, with ?loosesolid on).
+ * Whether this loose object is met as a box (a container).
  * @param obj the loose object
  * @returns true for a long box
  */
 export function isLongBox(obj: Loose): boolean {
-  return FIX.loosesolid && obj.kind === 'container';
+  return obj.kind === 'container';
 }
 
 /**

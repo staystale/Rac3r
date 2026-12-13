@@ -96,7 +96,7 @@ interface MarkCar {
   surface: MarkSurface; wheelSurf?: (MarkSurface | null)[] | null;   // the ground under each wheel
   tyreT?: number[]; rimSparks?: boolean[]; wheelOff?: boolean[]; onRim?: boolean[];
   suspOff?: number[];
-  // a trailer's six wheels' slip speeds (?trailwheels: physics/trailer.ts)
+  // a trailer's six wheels' slip speeds (physics/trailer.ts)
   wheelSlip?: number[];
   _markId?: number;
 }
@@ -694,7 +694,7 @@ type WheelRow = [key: string, along: number, side: number, slip: number, corner:
   under: number];
 
 /**
- * The wheels a body is marked on: a car's four corners, or (?trailwheels) a trailer's six, where
+ * The wheels a body is marked on: a car's four corners, or a trailer's six, where
  * they are drawn (world/wheels.ts), each with its own slip and its own ground's slot.
  * @param car the body
  * @returns its wheels

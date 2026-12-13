@@ -1,6 +1,5 @@
 // Where a car's four wheels touch the ground (wear.ts: the tyre paths that wear the surface).
 import type { CarBody, Wheel } from "./types.ts";
-import { FIX } from "../core/fixes.ts";
 
 // carWheels / vehicle.ts tyre index (0 FL +y, 1 FR -y, 2 RL +y, 3 RR -y) <-> damage corner (0 front
 // -y, 1 front +y, 2 rear -y, 3 rear +y). It is its own inverse: the same table maps either way.
@@ -83,10 +82,10 @@ export const isTrailerBody = (car: { spec: object }): boolean =>
 /**
  * Whether a body's wheel wear is its own (world/trailwear.ts, not stepWear's four wheels).
  * @param car the body
- * @returns true for a trailer under ?trailwheels
+ * @returns true for a trailer
  */
 export const hasOwnWheelWear = (car: { spec: object }): boolean =>
-  FIX.trailwheels && isTrailerBody(car);
+  isTrailerBody(car);
 
 /**
  * How far a trailer's axle is from its middle along it, m (negative: behind).
