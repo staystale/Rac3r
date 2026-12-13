@@ -22,9 +22,8 @@ import type { GameCar } from './state.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Point } from '../world/types.ts';
 import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
-import { attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
+import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
-import { FIX } from '../core/fixes.ts';
 import { classMates, buildClassAt, carNameAt } from '../carclass.ts';
 import { levelsOf, faultMods, levelMods, rallyLevels, rallyBuildSpec } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
@@ -343,16 +342,18 @@ function rallyBuild(car: GameCar, carId: string, isRallyField: boolean,
 const RIG_TIP_SHARE = 0.45;
 
 /**
- * ?aitrailers: a tractor of the field tows the player's trailer type (game/rigstep.ts), hitched
- * where it stands, and plans its corners for that trailer: its plan's lateral grip is held to
- * RIG_TIP_SHARE of the trailer's tip point (the AI's confidence aiK, ai/line.ts planGrips).
+ * A tractor of the field tows a trailer of its own random type (fieldTrailers;
+ * game/rigstep.ts), hitched where it stands, and plans its corners for that trailer: its plan's
+ * lateral grip is held to RIG_TIP_SHARE of the trailer's tip point (the AI's confidence aiK,
+ * ai/line.ts planGrips).
  * @param car the AI car, placed
  * @param carId its roster id
+ * @param choice its trailer (TRAILER_CHOICES id; none: it tows nothing)
  */
-function towFieldTrailer(car: GameCar, carId: string): void {
-  if (!FIX.aitrailers || !isTractorId(carId) || !isTowing(game.car)) return;
+function towFieldTrailer(car: GameCar, carId: string, choice: string | undefined): void {
+  if (!isTractorId(carId) || !isTowing(game.car) || !choice) return;
   const rig = car as unknown as Tractor;
-  rig.trailerChoice = (game.car as Tractor).trailerChoice;
+  rig.trailerChoice = choice;
   attachTrailer(rig);
   const tipMs2 = towTipPoint(car) ?? Infinity;
   const plannedMs2 = planGrips(car.spec, undefined, 1).kCorner * carGrip(car.spec).gripG
@@ -361,13 +362,38 @@ function towFieldTrailer(car: GameCar, carId: string): void {
   car.spec = { ...car.spec, aiK };
 }
 
+// the trailers a player can pick (the garage's TRAILER row but WITHOUT)
+const TOWABLE = TRAILER_CHOICES.filter((choice) => choice.id !== 'none').map((choice) => choice.id);
+
 /**
- * ?aitrailers: the grid length a field tractor takes (the player's rig's), none otherwise.
+ * The trailer each tractor of the field tows, drawn from the garage's TRAILER row (not
+ * WITHOUT) by the race's seed, so the same seed gives the same trailers. A car, or no towing
+ * rig of yours, has none.
+ * @param ids the field's roster ids
+ * @param seed the spawn's seed
  * @param towing the player tows
- * @returns the extent, or undefined
+ * @returns each AI's trailer id, undefined where it tows nothing
  */
-function aiRigExtent(towing: boolean) {
-  return FIX.aitrailers && towing ? rigExtents(game.car as Tractor, towing) : undefined;
+function fieldTrailers(ids: string[], seed: number, towing: boolean): (string | undefined)[] {
+  const rnd = lcg((seed * 11 + 5) >>> 0);
+  return ids.map((carId) => !towing || !isTractorId(carId) ? undefined
+    : TOWABLE[Math.floor(rnd() * TOWABLE.length)]);
+}
+
+/**
+ * The grid length each field tractor takes (its own trailer's), none for the rest.
+ * @param ids the field's roster ids
+ * @param trailers each AI's trailer (fieldTrailers)
+ * @returns the extents by AI, or undefined with no rig in the field
+ */
+function aiRigExtents(ids: string[], trailers: (string | undefined)[]) {
+  if (!trailers.some(Boolean)) return undefined;
+  return ids.map((carId, i) => {
+    if (!trailers[i]) return undefined;
+    const tractor = makeCar(carId.split('#')[0]) as Tractor;
+    tractor.trailerChoice = trailers[i];
+    return rigExtents(tractor, true);
+  });
 }
 
 export function spawnAI(count: number = shared.aiCount) {
@@ -388,8 +414,9 @@ export function spawnAI(count: number = shared.aiCount) {
   // (a towing rig at the back, each slot as long as its car - game/gridlen.ts)
   const towing = isTowing(game.car);
   shared.gridSlot = playerSlot(count, shared.gridSlot, towing);
+  const trailers = fieldTrailers(ids, seed, towing);
   layGridByLength(rigExtents(game.car as Tractor, towing), ids, shared.gridSlot, GRID_STEP,
-    aiRigExtent(towing));
+    aiRigExtents(ids, trailers));
   for (let i = 0; i < count; i++) {
     const car = makeCar(ids[i]) as GameCar, [paint, trim] = AI_LIVERIES[i % AI_LIVERIES.length];
     // own sprite (cached by id), same physics
@@ -419,7 +446,7 @@ export function spawnAI(count: number = shared.aiCount) {
     } else {
       const pos = gridPos(slot);
       reset(car, pos.x, pos.y, pos.h);
-      towFieldTrailer(car, ids[i]);
+      towFieldTrailer(car, ids[i], trailers[i]);
       car._slot = slot;
       car._origin = LEVEL.splitStart ? splitOrigin(slot) : undefined;
       if (slot === 0) game.poleCar = car;

@@ -12,7 +12,6 @@ import { mirrorLamps, refitTrailer, stepTrailer, type Tractor, type Trailer }
   from '../physics/trailer.ts';
 import { stepTankerLeak } from '../world/tankspill.ts';
 import { stepRigRoll } from '../physics/trailroll.ts';
-import { FIX } from '../core/fixes.ts';
 import { game } from './state.ts';
 import { stepLoad } from '../physics/cargoloose.ts';
 import { throwLoad } from '../world/loadthrow.ts';
@@ -56,12 +55,11 @@ export function stepRigTrailer(car: Tractor, brake: number, dt: number, world: R
 const FIELD_TRAILERS: Trailer[] = [];
 
 /**
- * The AI's trailers (?aitrailers): each tractor of the field that tows (game/grid.ts spawnAI).
+ * The AI's trailers: each tractor of the field that tows (game/grid.ts spawnAI).
  * @returns the bodies, a list reused by the next call
  */
 export function aiTrailers(): Trailer[] {
   FIELD_TRAILERS.length = 0;
-  if (!FIX.aitrailers) return FIELD_TRAILERS;
   for (const entry of game.ai) {
     const trailer = (entry.car as unknown as Tractor).trailer;
     if (trailer) FIELD_TRAILERS.push(trailer);
@@ -70,13 +68,13 @@ export function aiTrailers(): Trailer[] {
 }
 
 /**
- * An AI rig's reset (?aitrailers): its trailer as the race began (the player's reset: a new
+ * An AI rig's reset: its trailer as the race began (the player's reset: a new
  * trailer with its full load under ?cargoloose) and mended, lined up behind the cab at the next
  * step.
  * @param car the AI tractor, put back
  */
 export function mendAiRig(car: Tractor): void {
-  if (!FIX.aitrailers || !car.trailer) return;
+  if (!car.trailer) return;
   refitTrailer(car);
   if (car.trailer) repair(car.trailer as never);
 }

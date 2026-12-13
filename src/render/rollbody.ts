@@ -28,14 +28,15 @@ import type { CarProfile, ProfilePicture, SideAccents } from './carprofile.ts';
 import { tyreBox } from './cars.ts';
 import { wheelRows } from './axlerows.ts';
 import { SPRITE_PPM } from './shared.ts';
+import { rollBucket, sectionPoint } from './rollsection.ts';
 import { readSoon, spritePixels } from './spritepixels.ts';
 import type { CarSprite, RenderCar, RenderCarSpec } from './types.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 // 12 pictures a turn; the light in BANDS steps, from above and AHEAD a little (the windscreen and
-// the rear screen shade apart from the roof); above the waist the cabin leans in, CABIN_IN of its
-// width gone at the roof (the side glass is angled too)
-const FRAMES = 12, BANDS = 3, AHEAD = 0.3, CABIN_IN = 0.3;
+// the rear screen shade apart from the roof); above the waist the cabin leans in, CABIN_IN
+// (render/rollsection.ts) of its width gone at the roof (the side glass is angled too)
+const BANDS = 3, AHEAD = 0.3;
 // the blur: pictures a moment back [s, alpha] from BLUR_W rad/s of spin (no whoosh lines over a
 // rolling car: the owner does not want them)
 const BLUR: [number, number][] = [[0.07, 0.12], [0.035, 0.25]], BLUR_W = 4;
@@ -438,12 +439,8 @@ function section(samples: Samples, x: number, col: Column,
   const { paints, power, floor, waist } = form, bottom = floor + col.bottom, roof = floor + col.top,
     mid = (bottom + roof) / 2, semi = (roof - bottom) / 2,
     count = Math.ceil(5 * (col.half + semi)) + 12;   // ~1.5 a px of its outline
-  const point = (turn: number) => {
-    const cos = Math.cos(turn), sin = Math.sin(turn),
-      z = mid + semi * Math.sign(sin) * Math.abs(sin) ** power,
-      lean = z > waist && roof > waist + 2 ? 1 - CABIN_IN * (z - waist) / (roof - waist) : 1;
-    return [col.half * lean * Math.sign(cos) * Math.abs(cos) ** power, z];
-  };
+  const point = (turn: number) => sectionPoint(turn, { half: col.half, mid, semi, power, waist,
+    roof });
   // (each point once; its normal from its neighbours either side)
   const turns: number[][] = [];
   for (let i = 0; i < count; i++) turns.push(point((i / count) * 2 * Math.PI));
@@ -533,10 +530,10 @@ function bodyOf(car: RenderCar, spec: RenderCarSpec, top: CarSprite, clean: CarS
  * @returns the picture
  */
 function frameAt(body: Body, phi: number): BodyFrame {
-  const bucket = ((Math.round(phi / (2 * Math.PI / FRAMES)) % FRAMES) + FRAMES) % FRAMES;
+  const { bucket, angle } = rollBucket(phi);
   const kept = body.frames[bucket];
   if (kept && !isSpriteLost(kept.canvas, performance.now())) return kept;
-  const angle = bucket * 2 * Math.PI / FRAMES, cos = Math.cos(angle), sin = Math.sin(angle),
+  const cos = Math.cos(angle), sin = Math.sin(angle),
     height = body.reach * 2 + 4, out = new ImageData(body.length + 4, height),
     best = new Float32Array(height), data = out.data;
   let column = -1;

@@ -68,7 +68,7 @@ export function forEachDrawnCar(ctx: ScreenCtx, game: RenderGame,
   if (!skip('ai')) {
     for (const rival of game.ai || []) {
       if (isNearView(ctx, rival.car)) draw(rival.car);
-      // (?aitrailers: a towing rival's trailer behind it)
+      // (a towing rival's trailer behind it)
       const rivalTrailer = (rival.car as { trailer?: RenderCar | null }).trailer;
       if (rivalTrailer && isNearView(ctx, rivalTrailer)) draw(rivalTrailer);
     }

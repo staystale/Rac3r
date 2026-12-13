@@ -44,23 +44,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Either car driving oddly (sliding, spinning, stopping in the lane) or drawn wrong; '
       + 'many of them at once; the traffic thinner or busier than usual.',
   },
-  {
-    id: 'aitrailers',
-    added: '2026-12-12',
-    name: 'Racing: the AI lorries tow your trailer too',
-    where: 'Add &aitrailers=1&cargomore=1&cargoloose=1 to the link; in the garage pick the Scanyah '
-      + 'or the Volvoh with a trailer (try the box, the tanker, the logs, the car transporter), '
-      + 'then a circuit or oval race with AI cars of the same model or class',
-    try: 'Each AI lorry (Scanyah or Volvoh) is on the grid with a trailer of your type, the grid '
-      + 'spaced to the rig length and even, you at the back. They pull away without folding up '
-      + 'and take the corners slower than a lorry alone. Roll or crash one: its load comes off '
-      + 'as yours does. After its reset its trailer is behind it again with a full load. With a '
-      + 'car, or a lorry with no trailer, nothing changes.',
-    wrong: 'An AI lorry with no trailer, or another type; a trailer overlapping a rig beside or '
-      + 'ahead or standing on a barrier at the start; a rig that folds up on the first corner or '
-      + 'sits stuck; a trailer not behind its cab after a reset; a trailer you drive through; '
-      + 'every lorry rolling at the same bend; a frame stutter on a full grid.',
-  },
+
   {
     id: 'feltgrip',
     added: '2026-12-12',
@@ -95,10 +79,27 @@ export const TEST_LIST: TestEntry[] = [
       + 'lies on the road, then drive into it at 30 and at 50 km/h, and look at the rolled '
       + 'trailer next to it: the container is a solid box along its whole length, a car '
       + 'stops against it and barely moves it, and it does not spin, and nothing lies under '
-      + 'the trailer lying on its side.',
+      + 'the trailer lying on its side. A car hitting the container at 30 and 50 km/h now stops '
+      + 'dead against it (it bounces back a little: about 1.5 m/s at 50 km/h, was 8) - a car '
+      + 'into a steel box crumples, it does not bounce like a ball.',
     wrong: 'A car that drives through the ends of the container, a container that spins or '
-      + 'slides like a light box, one that lies across a rolled trailer, the game behaving '
-      + 'differently with the switch off.',
+      + 'slides like a light box, a car that springs back off it like a rubber ball, one that '
+      + 'lies across a rolled trailer, the game behaving differently with the switch off.',
+  },
+  {
+    id: 'rollwall',
+    added: '2026-12-13',
+    name: 'A trailer on its side is as wide as it is drawn: no invisible wall beside it',
+    where: 'Test link + &rollwall=1: any trailer (the box, the flatbeds, the tanker, the timber '
+      + 'and military trailers, the car transporter, the curtainsider), on a road with another car',
+    try: 'Roll the trailer so it lies on its side, then drive another car slowly up to it from '
+      + 'each side: the car stops right at the drawn edge of the trailer, wheels and load '
+      + 'included, whether it is a thin bare flatbed deck or a tall box. It is the same when '
+      + 'it is part-way over: the wall follows the picture. A car can drive past close to a '
+      + 'bare deck where nothing is drawn.',
+    wrong: 'A car stopped in the air beside a thin rolled trailer, a car that drives into the '
+      + 'drawn body of a rolled box or tanker, a gap or overlap against the picture, the game '
+      + 'behaving differently with the switch off.',
   },
   {
     id: 'stubkink',
