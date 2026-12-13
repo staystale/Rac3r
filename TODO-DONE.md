@@ -19,6 +19,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-13 (owner phone test), the default - 9 switches + aitrailers
+
+trailwheels, hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip, b12traffic (owner 12-13: "everything else on that link seems to pass"), made the default by worker AG (worker/pass1213 da208bfa, merged a4cd3f32); aitrailers passed 12-13 ("racing lorries with trailers seems fine, pass"), made the default 0f737c69. Their build records stay in TODO.md history and git (merges 615f4725..e45ab469).
+
 ## PASSED 12-12 EVENING (owner phone tests), the default - 32 switches
 
 morestones, rigpull, finishplace, trafficgone, batch 13 (i20n see3 leeon i30n amggt vantage s720 w190evo2 cinq2), dakar, dakarhint, turini, turiniclear, ouninpohja, sardinia, safari, safariford, acropolis, sst, ttfeel, jingleclear, soundgone, strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix, dakarhills. Made the default by worker S (worker/pass1212 7718269e, merged 7f502c19, [sim] [world] [look]): worldhash differs by design (the new levels in the list, stones on stages / forest, Spikes Peak pebbles, the highway crown and verge stones), simhash differs only in gen-forest, stage-sahara, highway-ai, highway-traffic. Owner verdicts in TODO history 12-12 ("small stones seem to pass", "lorries don't seem to pull anymore", "Levels, yeah, they all seem to pass", "Sounds are good", "Pass" on the cargo/lorry/pebble/hills link).
