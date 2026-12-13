@@ -6,7 +6,7 @@ import { makeCar, reset } from '../vehicle.ts';
 import { GRAVITY, ROSTER, PALETTE } from '../cars.ts';
 import { rimColour } from '../carpaint.ts';
 import { SPOKES } from '../render/wheelface.ts';
-import { hwGrid } from '../highwayrace.ts';
+import { HW_SLOT_STEP_M, hwGrid } from '../highwayrace.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { tuneOf } from '../ai/tune.ts';
@@ -21,6 +21,7 @@ import { prefillStageSplits } from './stagepos.ts';
 import type { GameCar } from './state.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Point } from '../world/types.ts';
+import { FIX } from '../core/fixes.ts';
 import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
@@ -88,7 +89,9 @@ export const STAGE_GAP_S = 30, STAGE_GAP_M = 9;
 export const STAGE_DRIVEN_RATIO = 1.12;
 export function gridPos(slot: number) {
   // the highway: 2 wide in the right-hand lanes (highwayrace.js)
-  if (LEVEL.endless) return hwGrid(hwLevel(), slot);
+  if (LEVEL.endless) {
+    return hwGrid(hwLevel(), slot, FIX.rigstart ? slotBackM(slot, HW_SLOT_STEP_M) : 0);
+  }
   if (LEVEL.splitStart) return splitGridPos(slot);
   if (LEVEL.startLine) return startLineGridPos(slot, LEVEL.startLine);
   const sub = LEVEL.subtrack!, spawn = LEVEL.spawn,
