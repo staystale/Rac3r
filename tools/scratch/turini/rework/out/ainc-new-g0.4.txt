@@ -1,13 +1,20 @@
-PC repo at e40db33dcfdf7f71f61980dde8e7b30dadacf489 
-node:internal/modules/run_main:107
-    triggerUncaughtException(
-    ^
-
-page.waitForFunction: Timeout 30000ms exceeded.
-    at gotoGame (C:\Users\billj\work\rac3r-proof\repo\tools\lib\browser.mjs:70:14)
-    at async file:///C:/Users/billj/work/rac3r-proof/repo/tools/scratch/_turinirework_ai.mjs:17:3 {
-  log: [],
-  name: 'TimeoutError'
-}
-
-Node.js v24.19.0
+PC repo at c0a51fac2c372db237be98481fabf118d21252af 
+grade 0.4 ids wrz-awd#2,wrz-awd#3,wrz-awd#4,wrz-awd#5,wrz-awd#6 
+best road m 3853 3853 3783 8309 8309 
+last gain at s 300 330 420 10 50 
+final [{"d":3847,"v":11,"surf":"mud"},{"d":3849,"v":17,"surf":"ice"},{"d":3783,"v":34,"surf":"snow"},{"d":2089,"v":44,"surf":"ice"},{"d":2132,"v":54,"surf":"ice"}] 
+finish 6044.293420475544 no page errors
+30 1217@33 943@33 646@45 8309@0 8303@0
+60 1499@29 1278@40 832@15 171@38 8309@0
+90 1728@31 1512@29 1126@46 459@26 2@29
+120 1950@65 1750@30 1348@29 745@25 295@32
+150 2248@44 2027@16 1567@27 776@3 545@34
+180 2576@29 2330@24 1783@25 802@17 772@13
+210 2874@60 2605@25 2021@9 764@3 745@6
+240 3310@41 2871@52 2301@38 748@11 809@10
+270 3652@55 3259@70 2506@28 951@31 1008@50
+300 3853@1 3592@37 2744@21 1202@18 1238@30
+330 3844@8 3853@0 3035@31 1406@22 1448@20
+360 3852@2 3853@3 3318@23 1611@22 1649@33
+390 3852@1 3846@12 3572@22 1810@23 1838@38
+420 3847@11 3849@17 3783@34 2089@44 2132@54

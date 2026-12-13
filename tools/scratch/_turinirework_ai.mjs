@@ -30,6 +30,8 @@ try {
     const s2 = await snap(); s2.forEach((p, i) => { if (p.d > best[i] + 1 && p.d < 1e9) { best[i] = p.d; lastGain[i] = t + 10; } });
     rows.push([t + 10, ...s2.map((p) => Math.round(p.d) + '@' + Math.round(p.v))]);
   }
+  const probe = await page.evaluate(async () => { const { querySubtrack } = await import('/src/world/tyrewall.ts'); const g = window.__game, sub = g.level.subtrack; return { crowds: g.level.props.filter((p) => p.kind === 'crowd').length, cars: g.ai.map((a) => { const c = a.car, q = querySubtrack(sub, c.x, c.y); const near = (g.level.solids || []).filter((s) => Math.hypot(s.x - c.x, s.y - c.y) < 9).map((s) => s.kind + ':' + Math.round(Math.hypot(s.x - c.x, s.y - c.y))); return { x: Math.round(c.x), y: Math.round(c.y), head: Math.round(c.heading * 57.3), road: Math.round(q.trackDist), off: +q.dist.toFixed(1), v: Math.round(Math.hypot(c.vx, c.vy) * 3.6), near }; }) }; });
+  console.log('PROBE', JSON.stringify(probe));
   const final = await snap(), finish = await page.evaluate(() => window.__game.level.stage && window.__game.level.stage.finish);
   const out = { ids, best: best.map(Math.round), lastGain, final: final.map((p) => ({ d: Math.round(p.d), v: Math.round(p.v), surf: p.surf })), rows, finish };
   writeFileSync(`tools/scratch/turini/rework/out/${TAG}-g${GRADE}.json`, JSON.stringify({ ...out, errs }, null, 1));
