@@ -47,16 +47,18 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'aitrailers',
     added: '2026-12-12',
-    name: 'Racing: the AI lorries tow your trailer too',
+    name: 'Racing: the AI lorries tow a trailer too, each a random type',
     where: 'Add &aitrailers=1&cargomore=1&cargoloose=1 to the link; in the garage pick the Scanyah '
-      + 'or the Volvoh with a trailer (try the box, the tanker, the logs, the car transporter), '
-      + 'then a circuit or oval race with AI cars of the same model or class',
-    try: 'Each AI lorry (Scanyah or Volvoh) is on the grid with a trailer of your type, the grid '
-      + 'spaced to the rig length and even, you at the back. They pull away without folding up '
+      + 'or the Volvoh with any trailer, then a circuit or oval race with AI cars of the same '
+      + 'model or class. Restart a few times',
+    try: 'Each AI lorry (Scanyah or Volvoh) is on the grid with a trailer of a random type, not '
+      + 'always yours (each type with its own load), a different mix each race. The grid is spaced '
+      + 'for the longest rig and even, you at the back. They pull away without folding up '
       + 'and take the corners slower than a lorry alone. Roll or crash one: its load comes off '
       + 'as yours does. After its reset its trailer is behind it again with a full load. With a '
       + 'car, or a lorry with no trailer, nothing changes.',
-    wrong: 'An AI lorry with no trailer, or another type; a trailer overlapping a rig beside or '
+    wrong: 'An AI Scanyah or Volvoh with no trailer while you tow one; every AI on the same '
+      + 'trailer as you each time; uneven gaps in the grid; a trailer overlapping a rig beside or '
       + 'ahead or standing on a barrier at the start; a rig that folds up on the first corner or '
       + 'sits stuck; a trailer not behind its cab after a reset; a trailer you drive through; '
       + 'every lorry rolling at the same bend; a frame stutter on a full grid.',

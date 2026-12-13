@@ -63,20 +63,25 @@ export function playerSlot(count: number, drawn: number, towing: boolean): numbe
  * @param aiIds the AI's car ids, in order
  * @param mySlot the player's slot
  * @param step the grid's step, m
- * @param aiRig the extent of an AI tractor that tows (?aitrailers; none: as a car)
+ * @param aiRigs each AI's extent where it tows a trailer (?aitrailers; none: a grid of cars laid
+ *   by their own lengths). With any, every slot takes the LONGEST reach of the player's rig and
+ *   these (front and rear), so a mixed field of trailers still makes an even grid.
  */
 export function layGridByLength(player: Extent, aiIds: string[], mySlot: number,
-  step: number, aiRig?: Extent): void {
+  step: number, aiRigs?: (Extent | undefined)[]): void {
   slotBacks = null;
   if (!aiIds.length) return;
+  const widest = aiRigs && aiRigs.some(Boolean) ? aiRigs.reduce<Extent>((most, rig) => rig
+    ? { front: Math.max(most.front, rig.front), rear: Math.max(most.rear, rig.rear) } : most,
+  player) : null;
   const extents: Extent[] = [];
   for (let slot = 0; slot <= aiIds.length; slot++) {
-    if (slot === mySlot) extents.push(player);
+    if (widest) extents.push(widest);
+    else if (slot === mySlot) extents.push(player);
     else {
       const carId = aiIds[slot < mySlot ? slot : slot - 1].split('#')[0];
       const half = (ROSTER.find((row) => row.id === carId)?.len ?? 4.5) / 2;
-      // (?aitrailers: a tractor of the field takes the rig's length)
-      extents.push(aiRig && isTractorId(carId) ? aiRig : { front: half, rear: half });
+      extents.push({ front: half, rear: half });
     }
   }
   const backs = [0];
