@@ -352,6 +352,7 @@ export interface CircuitState extends DriveOutState {
   // the corner it is on and its line there (ai/cornerLine.ts)
   clCorner?: number; clB?: number;
   gapBase?: number | null;   // the line through the cars chosen last (ai/gapPick.ts)
+  edgeReturn?: boolean;   // the edge return is steering me now (ai/edgeReturn.ts)
   offT?: number;   // s its centre has been past the track's edge, -1 on it (ai/rejoin.ts)
   laneLat?: number;   // the lane kept, m off the line (driverLane.ts laneStep)
   lookHeld?: boolean;   // held at the edge by the look before pulling on (driverDrive.ts lookFirst)

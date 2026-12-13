@@ -13,6 +13,8 @@ import {
 } from "./driverLane.ts";
 import type { AiCar, CarsAcc, DriveCtx } from "./types.ts";
 import { clearHeldPlan } from "./startFan.ts";
+import { offTrackTime, carBeside, EDGE_NEAR_M } from "./edgeReturn.ts";
+import { FIX } from "../core/fixes.ts";
 import { rejoinCross, rejoinAim, lateralOf } from "./rejoin.ts";
 import { rejoinClear } from "./gapPick.ts";
 import { SWERVE_RATE } from "./dodge.ts";
@@ -304,8 +306,10 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const moving = traffic.conflict || !!state.atk || !!state.cover || !!pitWant.move;
   // (off the track, back at a racer's angle, the harder the longer off - ai/rejoin.ts)
   const actual = lateralOf(car, path, nearIdx);
-  state.offT = path === main && Math.abs(lineOff + actual) > drv.line.hw
-    ? (state.offT ?? -dt) + dt : -1;
+  // (?airework: a car at the road's edge, not only past it - ai/edgeReturn.ts)
+  const reach = Math.abs(lineOff + actual);
+  state.offT = offTrackTime(state, path === main, reach, drv.line.hw,
+    moving || (FIX.airework && reach > drv.line.hw - EDGE_NEAR_M && carBeside(car, others)), dt);
   const cross = rejoinCross(drv.traits.skill, actual - latT, speed, state.offT);
   const crossMax = crossCap(moving, actual, latT, cross, path.latRoom != null);
   const aim = rejoinAim(car, path, nearIdx, mistakes.latT, cross, lane.shape);

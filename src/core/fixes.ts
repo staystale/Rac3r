@@ -134,4 +134,9 @@ export const FIX = {
   // among the live cars of the crash sounds, so a removed rig's sounds are cut with its cab
   // (game/crashsounds.ts)
   rigfollow: atLoad('rigfollow'),
+  // ?airework=1 (owner 12-13: the AI goes off the road and piles up more than it should): the AI's
+  // steering aims at the road's own turn over a wheelbase, not over the whole look-ahead (it
+  // over-aimed 2-3x into bends and rang), and the speed plan, start and Pembreezy fixes that go
+  // with it (ai/driverSteps.ts, ai/line.ts, ai/driverTraffic.ts); one switch for all of them
+  airework: atLoad('airework'),
 };

@@ -23,6 +23,9 @@ import { querySubtrack } from "../world/tyrewall.ts";
 import { BARRIER_HALF } from "../world/barriers.ts";
 import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
+import { FIX } from "../core/fixes.ts";
+import { brakeReach } from "./planBrake.ts";
+import { SLIPPERY_MU } from "./driverSlide.ts";
 import { flowBranch } from "./branchline.ts";
 import type { Level, Lane } from "../world/types.ts";
 import type {
@@ -782,9 +785,12 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
   // backward braking pass (twice round a closed path so it wraps)
   for (let pass = 0; pass < (path.closed ? 2 : 1); pass++)
     for (let i = (path.closed ? count - 1 : count - 2); i >= 0; i--) {
-      const nx = speed[(i + 1) % count],
-        decel = kBrake * (grips ? grips[i] : pts[i].mu) * brakeG * GRAVITY;
-      speed[i] = Math.min(speed[i], Math.sqrt(nx * nx + 2 * decel * spacing));
+      const nx = speed[(i + 1) % count], grip = grips ? grips[i] : pts[i].mu,
+        decel = kBrake * grip * brakeG * GRAVITY;
+      // (?airework, tarmac points: the braking left once the bend here takes its share of the grip)
+      speed[i] = Math.min(speed[i], FIX.airework && grip >= SLIPPERY_MU
+        ? brakeReach(nx, decel, speed[i], pts[i].R, grip * gripG * GRAVITY, spacing)
+        : Math.sqrt(nx * nx + 2 * decel * spacing));
     }
   return speed;
 }
