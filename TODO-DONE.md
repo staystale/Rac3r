@@ -19,6 +19,13 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-13 LATE (owner phone test), the default - soundlevels, oiltanker
+
+Owner 12-13: "the sounds and oil tanker pass". Made the default by the foreman (dd109249): switches, gates and test entries removed. The entries as they stood:
+
+- [x] SOUND LEVELS (owner: chevron / pole sign hits "a great sound, just slightly louder"; "look at the volume levels across the game: engine too loud? pole hits too quiet") + MISSING IMPACT SOUNDS. MERGED 483f8f35 (worker AK, worker/soundlevels e8b9fa5c) ?soundlevels: pole layer +3.5 dB (chevron -14.4 -> -10.9 re i4 cruise, level with the tyre thud); silent before and now sounded: cone, bin, sandbag, box, tapepost (tyre thud, mass-trimmed: cone -3.9 dB), flag (pole -5.7), cactus/barrelcactus/tumbleweed (bush), skull (rock), trailer load pieces and torn fence rails/posts (their material); engine measured in line with the 12-06 balance, NOT changed. Note: loose hits sit 10-13 dB under the cruising engine and do not duck it - owner's call. Premix sent. Hashes off SAME.
+- [x] OIL TANKER + ORANGE FUEL BAND (owner 12-13: "add a tanker that carries oil, give it a purple band; change the fuel tanker so it has an orange band, not a red band"): a new trailer choice TANKER · OIL (liquid oil: its leak spills the existing slippery purple oil cover, world/oil.ts spillOil kind oil), purple band; the fuel tanker band from #d4561c to a clear orange; garage row, AI random trailers (automatic), rolled look (cargoroll.ts), highway lorry mix (a share of the tankers). Behind ?oiltanker. MERGED (worker AH, worker/oiltanker 0c012b25): tanker-oil 24,000 L x 0.90 kg/L (EST), band #7a35b0 purple; fuel band #d4561c -> #f08c1a orange (render/tankpaint.ts one table); leak = the existing oil cover; garage + AI random trailers only with the switch; highway tankers fuel 5 / milk 3 / oil 2 (EST). Hashes off SAME. Slide on the spill not observed by the worker (the cover is the existing oil grip). PHONE: &oiltanker=1.
+
 ## PASSED 12-13 (owner phone test), the default - 9 switches + aitrailers
 
 trailwheels, hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip, b12traffic (owner 12-13: "everything else on that link seems to pass"), made the default by worker AG (worker/pass1213 da208bfa, merged a4cd3f32); aitrailers passed 12-13 ("racing lorries with trailers seems fine, pass"), made the default 0f737c69. Their build records stay in TODO.md history and git (merges 615f4725..e45ab469).
