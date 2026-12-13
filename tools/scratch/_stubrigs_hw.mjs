@@ -39,7 +39,7 @@ const info = await page.evaluate(async (opt) => {
     dm.damageInit(body);
     if (opt.tear < 0 || opt.hits > 0) continue;
     for (const corner of body === rig ? left.filter((c) => c >= 2) : left) {
-      body.dmg[corner] = 1; body.wheelOff[corner] = true; db.wheelBits(body, corner, opt.tear);
+      body.dmg[corner] = 1; if (opt.crush) body.crushS[corner] = opt.crush; body.wheelOff[corner] = true; db.wheelBits(body, corner, opt.tear);
       body.wheelOff[corner] = true;
     }
     if (opt.roll) body.roll = { phase: 'rolling', phi: opt.roll, w: 0, still: 0 };
@@ -50,7 +50,7 @@ const info = await page.evaluate(async (opt) => {
   await wait(400);
   return { tractor: [car.x, car.y, car.heading], trailer: rig ? [rig.x, rig.y, rig.heading] : null };
 }, { tractor: E.TRACTOR || 'scanyah-r450', trailer: E.TRAILER || 'curtain', road: E.ROAD || 'motorway',
-  tear: Number(E.TEAR || 0.7), roll: Number(E.ROLL || 0), side: Number(E.SIDE || -1), hits: Number(E.HITS || 0), rigOnly: !!E.RIGONLY, dv: Number(E.DV || 14) });
+  tear: Number(E.TEAR || 0.7), roll: Number(E.ROLL || 0), side: Number(E.SIDE || -1), hits: Number(E.HITS || 0), crush: Number(E.CRUSH || 0), rigOnly: !!E.RIGONLY, dv: Number(E.DV || 14) });
 console.log(JSON.stringify(info));
 await page.screenshot({ path: prefix + '.png' });
 await browser.close(); srv.stop();

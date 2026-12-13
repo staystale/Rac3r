@@ -1,0 +1,10 @@
+import { chromium } from '../../node_modules/playwright/index.mjs';
+import { readFileSync } from 'node:fs';
+const [inp, out, x, y, w, h, sc] = process.argv.slice(2);
+const b = await chromium.launch({ channel: 'msedge' });
+const p = await b.newPage({ viewport: { width: Math.round(w * sc), height: Math.round(h * sc) } });
+const data = readFileSync(inp).toString('base64');
+await p.setContent(`<body style="margin:0"><canvas id=c width=${w * sc} height=${h * sc}></canvas><script>const i=new Image();i.onload=()=>{const c=document.getElementById('c').getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(i,${x},${y},${w},${h},0,0,${w * sc},${h * sc});document.title='ok'};i.src='data:image/png;base64,${data}'</script>`);
+await p.waitForFunction(() => document.title === 'ok');
+await p.screenshot({ path: out });
+await b.close();
