@@ -20,6 +20,7 @@
 // Put back the way your reset is (game/resetspot.ts): never ahead of where the car
 // is, the next free spot behind a car in the way.
 import { game } from './state.ts';
+import { rolling } from '../roll.ts';
 import { LEVEL } from '../world/state.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { onPitLane } from '../world/pitlane.ts';
@@ -180,6 +181,25 @@ function beachedTooLong(entry: AiEntry, dt: number): boolean {
   const slowOff = off > BEACH_OFF_M && Math.hypot(car.vx, car.vy) < CRAWL_MS;
   entry.beachT = slowOff ? (entry.beachT ?? 0) + dt : 0;
   return entry.beachT > BEACHED_S;
+}
+
+/**
+ * ?rigfollow: the LOST TRAILER watch for one step - true once an AI rig's trailer has been off its
+ * pin for the usual stuck wait (STUCK_RESET_S), so it is put back with a new trailer and not left
+ * to race without one. Not counted while the cab is held, rolling (its own put-back) or the rig
+ * has no trailer.
+ * @param entry the AI entry (lostT is written)
+ * @param pause true while it is held (the start, a box, a crash playing out)
+ * @param dt the step, s
+ * @returns true when it must be put back
+ */
+export function lostTrailerTooLong(entry: AiEntry, pause: boolean, dt: number): boolean {
+  const trailer = (entry.car as { trailer?: { pinFree?: boolean } | null }).trailer;
+  const lost = !!trailer && !!trailer.pinFree && !pause && !rolling(entry.car);
+  entry.lostT = lost ? (entry.lostT ?? 0) + dt : 0;
+  if (!(entry.lostT > STUCK_RESET_S)) return false;
+  entry.lostT = 0;
+  return true;
 }
 
 /**

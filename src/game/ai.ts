@@ -25,7 +25,7 @@ import { shared, game } from './state.ts';
 import { FIX } from '../core/fixes.ts';
 import { activeLamps } from '../world/lamps.ts';
 import {
-  behindRecord, freeLapSpot, freeShoulderSpot, stuckWatchFires,
+  behindRecord, freeLapSpot, freeShoulderSpot, stuckWatchFires, lostTrailerTooLong,
 } from './aistuck.ts';
 import type { AiEntry, HurtEntry } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
@@ -304,8 +304,10 @@ export function stepAIStuck(entry: AiEntry, dt: number) {
   // in one step landed on one spot, the first's road frame cleared by its reset)
   // (?pitstops: an AI standing in its box is not stuck)
   const inBox = (entry.drv.state as { pit?: { phase: string } }).pit?.phase === 'stopped';
-  if (stuckWatchFires(entry, held || inBox || entry.hurtWait != null, dt)
-    || highwayOffTooLong(entry, dt)) {
+  const paused = held || inBox || entry.hurtWait != null;
+  // (?rigfollow: a trailer off its pin the usual wait puts its AI back, with a new trailer)
+  if (stuckWatchFires(entry, paused, dt) || highwayOffTooLong(entry, dt)
+    || (FIX.rigfollow && lostTrailerTooLong(entry, paused, dt))) {
     aiReset(entry, true);
   }
 }
