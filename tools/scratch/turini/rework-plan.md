@@ -50,7 +50,10 @@ Result on the fitted road (what the game drives): self-crossings 6 -> **0**; clo
 **17.9 m** centre to centre (10.9 m between road edges; target was 24, the hairpin tips stop short of it);
 no pair of legs under 16 m except 3 point pairs at 5300-5382 (15.7 m; penalty 5-6 s if crossed); crossing
 between legs now needs 17.9 m of rough ground, i.e. the cut rule sees a genuine cut or nothing. Length
-5979 -> 6044 m (+65 m). 0-1000 m and 5850-6044 m do not move (under 1 m).
+5979 -> 6044 m (+65 m). The first 750 m do not move (under 1 m); between the sections the smoothing carries the push a little
+(2-8 m mean per 250 m bin), and 4.0 of the 6.0 km sit more than 2 m from where they were, 1.35 km more than 10 m.
+That is more spread than "nothing else changes": a tighter push (shorter smoothing) is possible if the owner wants
+the rest left as it was.
 
 | section | closest gap before -> after | length before -> after | road moves (mean / max) | what changes |
 |---|---|---|---|---|
