@@ -19,6 +19,14 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - [x] Fiat 500 F: owner "no, you can estimate, probably medium to low" -> EST 300 licensed (3fae07c3, ?b12traffic; ~1 in 137,000).
 - [x] Old worker folders: owner "yes, but check first" -> merged + clean worktrees removed (junction first); unmerged, dirty and ones with untracked tools KEPT (listed in the handover).
 
+## 0a4. OWNER PHONE TEST 12-13 AFTERNOON
+
+- [ ] PASSED (owner: "everything else on that link seems to pass"; "trailer wheels definitely pass", "hisses yep", "bent arms pass", "lorry rolling behaves correctly"): trailwheels, hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip, b12traffic -> PASS JOB (make default, delete switches) queued.
+- [ ] NOT PASSED: turinigrade + turiniprops -> TURINI REWORK (owner): (a) less steep still (a 4WD on normal tyres made it; the AI still struggles); (b) split the long stage into stages; (c) keep the snow and its patchy variation; (d) the loopy close-together hairpin sections partway through: remove the tight overlapping loops - widen and exaggerate them so the turns stay but legs no longer sit close / overlap (track-cut penalties there are unfair, hard to see under snow) - do not change anything else; (e) props very close or slightly in the road in places: check. PLAN to the owner first (map pictures).
+- [ ] RETURN TO MENU SLOW (owner: "coming out of a race back to track select can be quite slow sometimes ... needs a loading screen so the player can tell something is happening"): measure, then the existing loading screen / indicator on that path.
+- [ ] SOUND LEVELS (owner: chevron / pole sign hits "a great sound, just slightly louder"; "look at the volume levels across the game: engine too loud? pole hits too quiet") + MISSING IMPACT SOUNDS (owner: hitting CONES has no sound - should be like hitting a tyre; find other impacts missing sounds).
+- [ ] AI TRAILER RESET (owner: "sometimes AI's trailers didn't reset and vanish when they did - they should follow what the cab does"): bug.
+
 ## 0a3. PRE-STORY SHAKE-DOWN (owner 12-13; decisions in NOTES.md)
 
 - [ ] AI DRIVING: steering jitter (0.6-0.9 s corrections, path 12-15 % tighter than the line) + the plan's corner radius ~10 % high - measure then fix behind its own switch, numbers on every track type (worker).
