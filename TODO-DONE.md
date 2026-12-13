@@ -19,6 +19,12 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-13 NIGHT (owner: "pass lorries"), the default - rigfollow
+
+Made the default by the foreman (7db72119).
+
+- [x] AI TRAILER RESET (owner: "sometimes AI's trailers didn't reset and vanish when they did - they should follow what the cab does"): bug. MERGED 4fb3332d (worker AM, worker/rigreset 73763ebe) ?rigfollow: the endless aiReset returned before mendAiRig (trailer left 200-370 m back, undrawn, wrecked, popping in) and recoverAI had a one-step stale trailer; now refitted, mended and lined up at once; AI + traffic-rig trailers in the crash sounds' live set. Hashes off SAME. FOUND: on the highway every AI rig sheds its trailer 1-3 s after the start (all 4 free by 2.5 s): not cured by rigfollow -> with the rolling-start job. Also: on circuits a trailer that comes off its pin without a cab reset is left behind for good (report only). PHONE: &rigfollow=1. OWNER 12-13 PHONE: looks good, BUT (1) an AI that loses its trailer should be put back (reset) with it, never race on without it; (2) the real fault: at a put-back the OLD trailer is left behind in the road (the new one comes with the cab) - the old one must go. OWNER: AI only (a player resets it themselves), after the usual short stuck wait. BUILT + MERGED cfe81b32 (worker AM, a75980ca): heap-walk probe - NO old trailer object survives a put-back (only a transient leadCar ref, gone by 3 s); what the owner saw = an AI whose trailer let go and was never put back. Now lostTrailerTooLong (game/aistuck.ts, STUCK_RESET_S 6 s, not while held/rolling, AI only) -> aiReset with a new trailer: highway/Thruston/oval forced losses put back at 6 s, old one gone, player's trailer never touched. The old trailer's thrown loose load stays (clearing it would hit others' loads). FOUND: on the Old Wobbly oval rig 1 loses its trailer 4x in 40 s (switch off too): the pin giving way there - QUEUED with collisions. (Was: NEXT resume worker AM, same switch) after the rolling-start job (AO), since the highway start sheds every rig's trailer and rule (1) would put them all back at the start.
+
 ## PASSED 12-13 EVENING (owner phone test: "pass"), the default - rigstart
 
 Made the default by the foreman (ff6ca17a).
