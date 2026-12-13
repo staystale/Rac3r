@@ -787,7 +787,7 @@ export function createParticles(view: View, cam: Cam, helpers: ParticleHelpers) 
     },
     addChips: (car: ParticleCar) => emitChips(ctx, car),
     addTankSpray: (body: Parameters<typeof emitTankSpray>[1], spot: [number, number],
-      liquid: 'fuel' | 'milk', wallDt: number) =>
+      liquid: 'fuel' | 'milk' | 'oil', wallDt: number) =>
       emitTankSpray(waterPuffOf(ctx), body, spot, liquid, wallDt),
     addSparks: (car: ParticleCar, wallDt: number) => emitSparks(ctx, car, wallDt),
     drawChips: (wallDt: number) => renderChips(ctx, wallDt),

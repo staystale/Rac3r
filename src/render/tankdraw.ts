@@ -6,7 +6,7 @@ import { towedBodies } from '../physics/trailer.ts';
 import { holeWorld, type TankBody } from '../world/tankspill.ts';
 
 type SprayOf = (body: TankBody & { vx: number; vy: number }, spot: [number, number],
-  liquid: 'fuel' | 'milk', wallDt: number) => void;
+  liquid: 'fuel' | 'milk' | 'oil', wallDt: number) => void;
 
 /**
  * The player's tanker's spray (an impact's burst): droplets from its hole.

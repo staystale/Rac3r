@@ -47,7 +47,7 @@ const VALVE_SHARE = 0.92;
  * @param body the car or trailer
  * @returns its liquid, or null
  */
-function liquidOf(body: TankBody): 'fuel' | 'milk' | null {
+function liquidOf(body: TankBody): 'fuel' | 'milk' | 'oil' | null {
   return cargoOf(body.spec.cargo)?.liquid ?? null;
 }
 
@@ -210,7 +210,7 @@ export function stepTankerLeak(body: TankBody, dt: number): void {
  * @param body the tanker
  * @param liquid fuel or milk
  */
-function dripCell(body: TankBody, liquid: 'fuel' | 'milk'): void {
+function dripCell(body: TankBody, liquid: 'fuel' | 'milk' | 'oil'): void {
   const [holeX, holeY] = holeWorld(body)!;
   const reach = Math.min(REACH_MAX_M, REACH_PER_ROOT_L * Math.sqrt(body.litresOut || 0));
   const heightAt = (atX: number, atY: number) => groundAt(atX, atY).h;
