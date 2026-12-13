@@ -24,6 +24,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'inaudible; the blast itself changed.',
   },
   {
+    id: 'trailwheels',
+    added: '2026-12-13',
+    name: 'The trailer wheels grip, wear and mark like car wheels',
+    where: 'Test link + &trailwheels=1; the Scanyah with any trailer, on snow, grass and tarmac',
+    try: 'Drive the rig over snow and look behind the trailer: tracks under its six wheels. '
+      + 'Brake with one side on grass or ice. Whip it round a bend on tarmac.',
+    wrong: 'Tracks beside the wheels, not under them; no marks; a trailer that grips the same '
+      + 'on grass as tarmac; snow behind the rig still loose after it has passed.',
+  },
+  {
     id: 'leakclick',
     added: '2026-12-13',
     name: 'No endless clicking after a tanker tips over',

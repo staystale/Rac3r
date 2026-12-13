@@ -11,7 +11,9 @@ import { dragWater } from "./waterdrag.ts";
 import { passGlassCell } from "./debris.ts";
 import { notePass } from "./pass.ts";
 import { WEATHER } from "./weather.ts";
-import { carWheels, CORNER_OF_WHEEL, halfTrackAt, metalCorner } from "./wheels.ts";
+import {
+  carWheels, CORNER_OF_WHEEL, halfTrackAt, metalCorner, takeCell, hasOwnWheelWear, type WheelSeen,
+} from "./wheels.ts";
 import { staticCoverHere } from "./coverlookup.ts";
 import { fieldLayers } from "./coverfield.ts";
 import { puddleClearBy, setPassTyre } from "./puddles.ts";
@@ -425,9 +427,8 @@ export function getWornSurface(x: number, y: number): Surface | null {
   return crackedIce(surface, cell);
 }
 
-// Height noise for a surface, from its own `rough`. Two incommensurate frequencies so it does not
-// read as a sine wave, and long enough wavelengths to survive a 120 Hz sim at 45 m/s without
-// aliasing.
+// Height noise for a surface, from its own `rough`: two incommensurate frequencies (no sine
+// look), long wavelengths for a 120 Hz sim at 45 m/s.
 function roughAt(x: number, y: number, rough: number): number {
   if (!rough) return 0;
   return rough * (Math.sin(x * 0.9) * Math.sin(y * 1.2) + 0.6 * Math.sin(x * 2.1 + y * 1.7));
@@ -481,7 +482,7 @@ function underRoof(zone: { x: number; y: number; w: number; h: number; rot?: num
  * @param y world y, m
  * @returns the surface
  */
-function wheelSurfaceAt(x: number, y: number): Surface {
+export function wheelSurfaceAt(x: number, y: number): Surface {
   const overX = Math.max(x - FX1, FX0 - x), overY = Math.max(y - FY1, FY0 - y);
   // (a crossing's own ground, filed far off the level, is all floor: world/deckwear.ts)
   return Math.max(overX, overY) <= -KERB_W || isDeckX(x) ? floorSurfaceAt(x, y)
@@ -532,8 +533,8 @@ export function groundAt(x: number, y: number): Ground {
     surface: dampSurface(SURFACE_TRAP[band], WEATHER.wetness) };
 }
 
-// A HOT tyre (above HOT_TYRE) over snow or water counts its pass TWICE with HOT_EXTRA_CHANCE — it
-// melts and dries faster. On ice the slip it scrubs with is multiplied by heatScrub (see stepWear).
+// A HOT tyre (above HOT_TYRE) over snow or water counts its pass TWICE with HOT_EXTRA_CHANCE; on
+// ice the slip it scrubs with is multiplied by heatScrub.
 const HOT_TYRE = 80, HOT_EXTRA_CHANCE = 0.5;
 // m/s of slip from which a wheel is SLIDING, not driving (its passes count twice)
 const SLIDE_WEAR_MIN = 4;
@@ -542,69 +543,71 @@ const SLIDE_WEAR_MIN = 4;
  * @returns true when the wheel pushed into a bush cell (a new pass, the bush still standing)
  */
 function recordWearPoint(x: number, y: number, simTime: number, tyreT = 0,
-  sliding = false, metal = false): boolean {
-  const cell = getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL));
+  sliding = false, metal = false, seen: WheelSeen | null = null): boolean {
+  const cellI = Math.floor(x / WEAR_CELL), cellJ = Math.floor(y / WEAR_CELL);
+  const cell = getCell(cellI, cellJ);
   if (!cell) return false;
   let intoBush = false;
-  if (simTime - cell.lastSeenTime > 0.35) {
+  if (seen ? takeCell(seen, wearKey(cellI, cellJ)) : simTime - cell.lastSeenTime > 0.35) {
     intoBush = cell.base === 'bush';
     if (metal) { cell.lastSeenTime = simTime; return intoBush; }   // metal: a bush only
     passCell(cell, tyreT);
-    // a sliding (crashing, spinning, drifting) wheel tears the ground: its pass
-    // counts twice
+    // a sliding (crashing, spinning, drifting) wheel tears the ground: its pass counts twice
     if (sliding) passCell(cell, tyreT);
     // a hot tyre packs / melts SNOW faster (water now dries by temperature inside passCell)
     if (tyreT > HOT_TYRE && cell.cover === 'snow' && Math.random() < HOT_EXTRA_CHANCE)
       passCell(cell, tyreT);
   }
-  cell.lastSeenTime = simTime;
+  if (!seen) cell.lastSeenTime = simTime;
   return intoBush;
 }
 
-// carWheels order is FL, FR, RL, RR with L = +lateral; vehicle.js indexes tyres the same way
-// (0..3).
-const TYRE_OF_WHEEL = [0, 1, 2, 3];
+/**
+ * One wheel's swept path over the wear cells this step, and the ice it scrubs (a car's tyre:
+ * stepWear; a trailer's: world/trailwear.ts, with its wheel's memory of cells).
+ * @param car the body
+ * @param tyre its tyre index (0..3, carWheels order)
+ * @param prevWheel where the wheel was
+ * @param currWheel where it is
+ * @param slip the wheel's slip speed, m/s
+ * @param dt the step, s
+ * @param seen the wheel's memory of cells (a trailer's), or null
+ */
+export function sweepWheel(car: CarBody, tyre: number, prevWheel: { x: number; y: number },
+  currWheel: { x: number; y: number }, slip: number, dt: number, seen: WheelSeen | null): void {
+  const dx = currWheel.x - prevWheel.x, dy = currWheel.y - prevWheel.y;
+  // Interpolate continuously along each tyre's swept path: zero gaps even at high speed
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (WEAR_CELL * 0.45)));
+  notePass(car, tyre, dx, dy);
+  const sliding = slip > SLIDE_WEAR_MIN, metal = metalCorner(car, CORNER_OF_WHEEL[tyre]);
+  for (let step = 0; step <= steps; step++) {
+    const frac = step / steps;
+    if (recordWearPoint(prevWheel.x + dx * frac, prevWheel.y + dy * frac, wearClock,
+      car.tyreT ? car.tyreT[tyre] : 0, sliding, metal, seen))
+      bushPass(car, tyre, Math.hypot(car.vx, car.vy));
+  }
+  if (!metal) scrubIceUnder(car, currWheel, tyre, slip, dt);
+}
+
+// carWheels order is FL, FR, RL, RR (L = +lateral), the tyres' index too (0..3).
 export function stepWear(car: CarBody, dt: number, shiftX = 0): void {
   wearClock += dt;
-  if (Math.hypot(car.vx, car.vy) < 0.6) return;
+  if (Math.hypot(car.vx, car.vy) < 0.6 || hasOwnWheelWear(car)) return;
   const curr = carWheels(car);
   // on a bridge or in a tunnel the wheels wear its own ground (world/deckwear.ts)
   if (shiftX) for (const wheel of curr) wheel.x += shiftX;
   if (!car.prevWheels) car.prevWheels = curr;
-  const telemetry = car.t;
   setPassTyre(car.spec.tyre);
-  // A JUMP is not a tyre path (MEASURED BUG, "dirt in the road"; tools/_dirtroad.mjs):
-  // highway traffic out of view is moved KINEMATICALLY (traffic.js, no applyGround), so prevWheels
-  // went stale and the first physical step after it woke swept one straight line of wear from where
-  // it fell asleep, often across the carriageway. Same for any teleport. 3 m in one step = 360 m/s
-  // at 120 Hz.
+  // A JUMP is not a tyre path (a traffic car moved kinematically out of view, a teleport): 3 m
+  // in one step = 360 m/s at 120 Hz (MEASURED BUG, "dirt in the road"; tools/_dirtroad.mjs)
   if (Math.hypot(curr[0].x - car.prevWheels[0].x,
     curr[0].y - car.prevWheels[0].y) > 3) { car.prevWheels = curr; return; }
   // EACH WHEEL'S OWN GROUND for its mark and spray (marks.ts, render/particles.ts), read before
-  // this step's pass (the water the tyre squeezes aside): car.surface is one sample between the
-  // rear wheels - leaving a puddle the fronts laid wet trails on dry tarmac, a puddle under one
-  // side gave all four wheels one
+  // this step's pass (the water the tyre squeezes aside), not one sample between the rear wheels
   const wheelSurf = car.wheelSurf || (car.wheelSurf = []);
   for (let i = 0; i < 4; i++) wheelSurf[i] = wheelSurfaceAt(curr[i].x, curr[i].y);
-  for (let i = 0; i < 4; i++) {
-    const prevWheel = car.prevWheels[i];
-    const currWheel = curr[i];
-    const dx = currWheel.x - prevWheel.x, dy = currWheel.y - prevWheel.y;
-    const dist = Math.hypot(dx, dy);
-    // Interpolate continuously along each tyre's swept path: zero gaps even at high speed
-    const steps = Math.max(1, Math.ceil(dist / (WEAR_CELL * 0.45)));
-    notePass(car, TYRE_OF_WHEEL[i], dx, dy);
-    const slip = i < 2 ? telemetry.slipSpeedF : telemetry.slipSpeedR;
-    const sliding = slip > SLIDE_WEAR_MIN;
-    const metal = metalCorner(car, CORNER_OF_WHEEL[i]);
-    for (let step = 0; step <= steps; step++) {
-      const frac = step / steps;
-      if (recordWearPoint(prevWheel.x + dx * frac, prevWheel.y + dy * frac, wearClock,
-        car.tyreT ? car.tyreT[TYRE_OF_WHEEL[i]] : 0, sliding, metal))
-        bushPass(car, TYRE_OF_WHEEL[i], Math.hypot(car.vx, car.vy));
-    }
-    if (!metal) scrubIceUnder(car, currWheel, i, slip, dt);
-  }
+  for (let i = 0; i < 4; i++) sweepWheel(car, i, car.prevWheels[i], curr[i],
+    i < 2 ? car.t.slipSpeedF : car.t.slipSpeedR, dt, null);
   car.prevWheels = curr;
 }
 
@@ -623,7 +626,7 @@ function scrubIceUnder(car: CarBody, wheel: { x: number; y: number }, i: number,
   // hot rubber melts ice faster: x1 at 60 C rising to x1.67 at 120 C (was x3: hot tyres melted
   // ice too easily)
   const heatScrub = car.tyreT ? 1 + Math.min(1, Math.max(0,
-    (car.tyreT[TYRE_OF_WHEEL[i]] - 60) / 90)) : 1;
+    (car.tyreT[i] - 60) / 90)) : 1;
   if (cell) scrubCell(cell, slip * dt * heatScrub);
 }
 
@@ -655,11 +658,9 @@ export function applyGround(car: CarBody, dt: number): void {
 // overlapping questions (MEASURED: Brands, 5 cars, CPU x4, applyGround 2.1 s in 15 s). With the
 // switch each wheel's slope is a forward difference from its own height plus one step along x and
 // one along y (3 heights), the bump steer reuses the two front wheels' heights, and the front
-// axle's slope is the mean of its two wheels' slopes: 12 heights a step. The same STEP, so a slope
-// is the same plane read 0.15 m off the wheel; on an even slope the answer is identical.
+// axle's slope is the mean of its two wheels' slopes: 12 heights a step (same plane, 0.15 m off).
 const LOOKUP_STEP = 0.3;   // m, slopeAt's step
-// one wheel's smooth height and slope (fewer lookups), reused: no allocation per step
-const wheelGround = { h: 0, gx: 0, gy: 0 };
+const wheelGround = { h: 0, gx: 0, gy: 0 };   // one wheel's height and slope, reused
 // the front wheels' bank-free heights and the front axle's slope, kept for the bump steer
 const frontWheels = { right: 0, left: 0, gx: 0, gy: 0 };
 /**

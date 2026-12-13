@@ -4,9 +4,7 @@
 // tractor (physics/trailer.ts). Each wheel keeps a corner's index (0 front -y, 1 front +y, 2 rear
 // -y, 3 rear +y) for its tyre's air, its damage and a lost wheel.
 import type { RenderCarSpec } from './types.ts';
-
-// m between a trailer's axles
-const TRAILER_AXLE_SPREAD_M = 1.31;
+import { TRAILER_AXLE_SPREAD_M } from '../world/wheels.ts';
 
 /** One wheel to draw: its axle (m ahead of the middle), its side (-1 / 1), steer (rad), corner. */
 export type WheelRow = [axleX: number, side: number, steer: number, corner: number];

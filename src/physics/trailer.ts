@@ -22,6 +22,9 @@ import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
 import { FIX } from '../core/fixes.ts';
 import type { DamageCar } from '../damage.ts';
 import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
+import {
+  TRAILER_WHEELS, trailerAxleX, trailerHalfTrack, type WheelSeen,
+} from '../world/wheels.ts';
 
 /**
  * A trailer: a car body stepped here, whether its pin still holds, the pin's gap (m), and where
@@ -33,6 +36,9 @@ export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
   // the load's pieces, straps and wear (physics/cargoloose.ts)
   load?: CargoLoad;
   towedBy?: { x: number; y: number; heading: number };
+  // ?trailwheels: each wheel's slip speed (m/s) and the cells it has just been over
+  // (world/trailwear.ts)
+  wheelSlip?: number[]; wheelSeen?: WheelSeen[];
   // (where a reset puts it - game/rigreset.ts; taken once by lineUpTrailer)
   resetPose?: { x: number; y: number; heading: number } | null };
 /** A tractor that may tow one. */
@@ -313,6 +319,52 @@ export function hitchTrailer(car: Tractor): Trailer | null {
   return car.trailer;
 }
 
+// the axle group's forces of the last step (?trailwheels; the tools read them): sideways and
+// braking N, and the yaw moment N m of all its wheels
+export const TRAILER_FORCES = { lateral: 0, braking: 0, yaw: 0 };
+// the slip (of the wheel's own demand, against its grip) from which a wheel marks, and in which it
+// is all the way to its axle's slip speed (physics/wheelspin.ts MARK_FROM)
+const MARK_FROM = 0.9, MARK_FULL = 1.1;
+
+/**
+ * ?trailwheels: the axle group's forces from its six wheels, each on its own ground - a wheel
+ * carries a sixth of the load, asks a sixth of the cornering stiffness's force, and is held by its
+ * own grip (mu x its ground's); the brakes take their share of each wheel's grip. A wheel on
+ * grass or ice grips less than its pair on tarmac, and the difference turns the trailer. Fills
+ * TRAILER_FORCES and each wheel's slip speed (the marks, the ice's scrub).
+ * @param trailer the trailer (its wheels' ground: wheelSurf)
+ * @param load the axle group's load, N
+ * @param slip the axle group's slip angle, rad
+ * @param axleSlipSpeed the axle group's sideways speed, m/s
+ * @param pedal the brake pedal that acts, 0..1 (signed against the travel)
+ */
+function sixWheelForces(trailer: Trailer, load: number, slip: number, axleSlipSpeed: number,
+  pedal: number): void {
+  const spec = trailer.spec, under = trailer.wheelSurf, half = trailerHalfTrack(spec);
+  const share = load / TRAILER_WHEELS, demand = -spec.caR * slip / TRAILER_WHEELS;
+  const slips = trailer.wheelSlip || (trailer.wheelSlip = new Array(TRAILER_WHEELS).fill(0));
+  let lateral = 0, braking = 0, yaw = 0, fastest = 0;
+  for (let i = 0; i < TRAILER_WHEELS; i++) {
+    const wheelMu = under && under.length === TRAILER_WHEELS && under[i].mu !== undefined
+      ? under[i].mu! : trailer.surface?.mu ?? 1;
+    const grip = spec.mu * wheelMu * share;
+    const side = i & 1 ? -1 : 1;
+    const sideways = Math.max(-grip, Math.min(grip, demand));
+    const brake = pedal * grip;
+    lateral += sideways;
+    braking += brake;
+    yaw += sideways * trailerAxleX(spec, i >> 1) - side * half * brake;
+    const used = grip > 0 ? Math.abs(demand) / grip : 0;
+    slips[i] = Math.abs(axleSlipSpeed)
+      * Math.max(0, Math.min(1, (used - MARK_FROM) / (MARK_FULL - MARK_FROM)));
+    fastest = Math.max(fastest, slips[i]);
+  }
+  TRAILER_FORCES.lateral = lateral;
+  TRAILER_FORCES.braking = braking;
+  TRAILER_FORCES.yaw = yaw;
+  trailer.t.slipSpeedR = fastest;
+}
+
 /**
  * The trailer's own forces for one step - its axle group's sideways grip (cornering stiffness x
  * slip, capped by its grip x load), its brakes on the tractor's pedal, rolling resistance and drag
@@ -330,15 +382,24 @@ function stepBody(trailer: Trailer, brake: number, dt: number): void {
   const load = mass * GRAVITY * spec.lf / (spec.lf + spec.lr);
   const grip = spec.mu * (trailer.surface?.mu ?? 1) * load;
   const slip = Math.atan2(vLat - trailer.yawRate * spec.lr, Math.max(1, Math.abs(vLong)));
-  const lateral = Math.max(-grip, Math.min(grip, -spec.caR * slip));
+  let lateral = Math.max(-grip, Math.min(grip, -spec.caR * slip));
   const rolling = Math.abs(vLong) > 0.05 ? -Math.sign(vLong) * ROLL_RES * load : 0;
-  const braking = Math.abs(vLong) > 0.1 ? -Math.sign(vLong) * brake * BRAKE_SHARE * grip : 0;
+  let braking = Math.abs(vLong) > 0.1 ? -Math.sign(vLong) * brake * BRAKE_SHARE * grip : 0;
+  let yawMoment = lateral * -spec.lr;
+  if (FIX.trailwheels) {
+    // (each wheel on its own ground)
+    sixWheelForces(trailer, load, slip, vLat - trailer.yawRate * spec.lr, Math.abs(vLong) > 0.1
+      ? -Math.sign(vLong) * brake * BRAKE_SHARE : 0);
+    lateral = TRAILER_FORCES.lateral;
+    braking = TRAILER_FORCES.braking;
+    yawMoment = TRAILER_FORCES.yaw;
+  }
   // the ground under it pulls it as it pulls a car (world/wear.ts applySlopeForces)
   const pull = trailer.slopeLat || 0, pullYaw = trailer.slopeYaw || 0;
   const longitudinal = rolling + braking - spec.dragC * vLong * Math.abs(vLong);
   trailer.vx += (longitudinal * cosH - (lateral + pull) * sinH) / mass * dt;
   trailer.vy += (longitudinal * sinH + (lateral + pull) * cosH) / mass * dt;
-  trailer.yawRate += (lateral * -spec.lr + pullYaw) / spec.Izz * dt;
+  trailer.yawRate += (yawMoment + pullYaw) / spec.Izz * dt;
   trailer.heading += trailer.yawRate * dt;
   trailer.x += trailer.vx * dt;
   trailer.y += trailer.vy * dt;

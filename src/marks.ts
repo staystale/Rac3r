@@ -16,7 +16,10 @@ import { LEVEL } from "./world/state.ts";
 import { MARK_WET, SURFACES } from "./world/surfaces.ts";
 import { WEATHER } from "./world/weather.ts";
 // this file's wheel order is the damage corners' (front -y, front +y, rear -y, rear +y)
-import { CORNER_OF_WHEEL, halfTrackAt, wheelGone, metalCorner } from "./world/wheels.ts";
+import {
+  CORNER_OF_WHEEL, halfTrackAt, wheelGone, metalCorner, hasOwnWheelWear, trailerAxleX,
+  trailerHalfTrack,
+} from "./world/wheels.ts";
 import { MARK_GOUGE } from "./world/metalscrape.ts";
 import { dragReach } from "./world/debris.ts";
 import { addTrailPoint, clearWetTrails } from "./wettrail.ts";
@@ -93,6 +96,8 @@ interface MarkCar {
   surface: MarkSurface; wheelSurf?: (MarkSurface | null)[] | null;   // the ground under each wheel
   tyreT?: number[]; rimSparks?: boolean[]; wheelOff?: boolean[]; onRim?: boolean[];
   suspOff?: number[];
+  // a trailer's six wheels' slip speeds (?trailwheels: physics/trailer.ts)
+  wheelSlip?: number[];
   _markId?: number;
 }
 
@@ -623,12 +628,12 @@ function stampMarks(markCtx: MarkCtx, wheels: MarkWheel[]) {
  * The ground under one wheel: stepWear's sample, else the car's own.
  * @param car the car
  * @param under car.wheelSurf
- * @param corner this file's wheel index
+ * @param slot the wheel's place in car.wheelSurf
  * @returns the surface
  */
 function surfaceOfWheel(car: MarkCar, under: (MarkSurface | null)[] | null | undefined,
-  corner: number) {
-  return (under && under[CORNER_OF_WHEEL[corner]]) || car.surface;
+  slot: number) {
+  return (under && under[slot]) || car.surface;
 }
 
 // WET TRAILS ONLY IN A PUDDLE OR HEAVY RAIN (owner 11-01): damp hard ground
@@ -684,27 +689,50 @@ function liquidIdOf(ground: MarkSurface): string | null {
     || ground.id === 'milk' ? ground.id : null;
 }
 
+/** One wheel of a body: its key, its place along and across, its slip, its corner, its ground. */
+type WheelRow = [key: string, along: number, side: number, slip: number, corner: number,
+  under: number];
+
+/**
+ * The wheels a body is marked on: a car's four corners, or (?trailwheels) a trailer's six, where
+ * they are drawn (world/wheels.ts), each with its own slip and its own ground's slot.
+ * @param car the body
+ * @returns its wheels
+ */
+function wheelRowsOf(car: MarkCar): WheelRow[] {
+  const spec = car.spec, telem = car.t;
+  if (hasOwnWheelWear(car)) {
+    const half = trailerHalfTrack(spec);
+    const rows: WheelRow[] = [];
+    for (let i = 0; i < 6; i++) rows.push([`a${i >> 1}${i & 1 ? 'r' : 'l'}`,
+      trailerAxleX(spec, i >> 1), i & 1 ? -half : half, car.wheelSlip ? car.wheelSlip[i] : 0,
+      i & 1 ? 2 : 3, i]);
+    return rows;
+  }
+  const halfTrack = halfTrackAt(spec, false), halfRear = halfTrackAt(spec, true);
+  return [
+    ['fl', spec.lf, -halfTrack, telem.slipSpeedF, 0, CORNER_OF_WHEEL[0]],
+    ['fr', spec.lf, halfTrack, telem.slipSpeedF, 1, CORNER_OF_WHEEL[1]],
+    ['rl', -spec.lr, -halfRear, telem.slipSpeedR, 2, CORNER_OF_WHEEL[2]],
+    ['rr', -spec.lr, halfRear, telem.slipSpeedR, 3, CORNER_OF_WHEEL[3]],
+  ];
+}
+
 function listWheels(car: MarkCar): MarkWheel[] {
   if (car._markId === undefined) car._markId = nextMarkId++;
-  const spec = car.spec, telem = car.t;
+  const spec = car.spec;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  const halfTrack = halfTrackAt(spec, false), halfRear = halfTrackAt(spec, true);
   const out: MarkWheel[] = [];
   // a wheel on its rim over hard ground scores a pale line (world/metalscrape.ts); every other
   // mark and spray comes off the ground under that wheel (world/wear.ts stepWear), the car's
   // one sample until it has moved
   const rims = car.rimSparks, under = car.wheelSurf;
-  for (const [key, along, side, slip, corner] of [
-    ['fl', spec.lf, -halfTrack, telem.slipSpeedF, 0],
-    ['fr', spec.lf, halfTrack, telem.slipSpeedF, 1],
-    ['rl', -spec.lr, -halfRear, telem.slipSpeedR, 2],
-    ['rr', -spec.lr, halfRear, telem.slipSpeedR, 3],
-  ] as [string, number, number, number, number][]) {
+  for (const [key, along, side, slip, corner, slot] of wheelRowsOf(car)) {
     // a wheel gone leaves no rubber, trail or spray: only its hub's score while it sparks
     const gone = wheelGone(car, corner), gouge = !!(rims && rims[corner]);
     if (gone && !gouge) continue;
     const across = markAcross(car, corner, side, gone);
-    const ground = surfaceOfWheel(car, under, corner), bare = !gouge && marksNothing(car, corner,
+    const ground = surfaceOfWheel(car, under, slot), bare = !gouge && marksNothing(car, corner,
       ground);
     out.push({
       key: car._markId + key,

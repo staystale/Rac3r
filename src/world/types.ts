@@ -21,7 +21,7 @@ export interface Spray {
 }
 
 /** What the marks and the spray read of the ground under one wheel (either Surface type). */
-export interface WheelGround { mark?: Mark | null; spray?: Spray | null }
+export interface WheelGround { mark?: Mark | null; spray?: Spray | null; mu?: number }
 
 export interface Surface {
   id: string;

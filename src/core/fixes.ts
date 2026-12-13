@@ -151,4 +151,10 @@ export const FIX = {
   // the tail of the puncture, the slow puncture and the blow-out and the slow tyre-leak loop each
   // play at the same level, the puncture tail at HISS_LEVEL_DB (audioliquid.ts); the blasts stay
   hissmatch: atLoad('hissmatch'),
+  // ?trailwheels (owner 12-13: the trailer's wheels act as normal wheels): each of a trailer's six
+  // wheels reads its own ground for its grip (the axle group's force is the sum of the wheels'),
+  // wears the ground as a car's tyre does (one pass per wheel per cell it enters), and leaves
+  // tracks, skid marks and spray where it is drawn (world/trailwear.ts, physics/trailer.ts,
+  // marks.ts)
+  trailwheels: atLoad('trailwheels'),
 };
