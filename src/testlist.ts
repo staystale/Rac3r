@@ -29,12 +29,13 @@ export const TEST_LIST: TestEntry[] = [
     name: 'An AI lorry put back brings its trailer, mended and loaded',
     where: 'Test link + &rigfollow=1: Highway to Hull, a towing Scanyah and AI (or any circuit)',
     try: 'Watch an AI lorry that is put back (stuck, rolled, too hurt): its trailer is lined up '
-      + 'behind it at once, whole and with its full load, never left behind in the road or '
-      + 'popping in from far away. A lorry that goes takes its trailer with it.',
-    wrong: 'A put-back AI lorry with a wrecked or empty trailer, a trailer left standing where '
-      + 'the cab was, a lorry drawn with no trailer after its put-back, any change with the '
-      + 'switch off. (On the highway the field loses its trailers in the first seconds: a '
-      + 'separate fault, still there.)',
+      + 'behind it at once, whole and with its full load, and the old one is gone from the road. '
+      + 'An AI lorry whose trailer comes off (a crash, a roll) drives on without it for about '
+      + '6 s, then is put back with a new one, like any stuck AI. Your own lorry is never put '
+      + 'back by this.',
+    wrong: 'An old trailer left lying where the AI lorry was put back, a lorry racing on without '
+      + 'its trailer for longer than about 6 s, a put-back lorry with a wrecked or empty trailer, '
+      + 'your own trailer taken or reset, any change with the switch off.',
   },
   {
     id: 'nowhoosh',
