@@ -6,7 +6,6 @@
 // to the bend's outside by the off-tracking (rigLeanAt: ai/driverLane.ts laneStep) and (3) keeps
 // the cab off the road's edge whatever moved it (rigKeepOn: ai/driverDrive.ts). The numbers a
 // field tractor carries come from game/grid.ts towFieldTrailer.
-import { debugValue } from '../core/debug.ts';
 import type { AiRig } from '../cars.ts';
 import type { AiCar, Path } from './types.ts';
 
@@ -45,9 +44,8 @@ function axleRadius(radiusM: number, rig: AiRig): number {
  */
 export function rigBendSpeed(radiusM: number, rig: AiRig): number {
   const axle = axleRadius(radiusM, rig);
-  const share = (debugValue('RIG_SHARE') as number) || RIG_TIP_SHARE;
-  const trailerCap = share * rig.tipMs2 * axle,
-    cabCap = share * rig.cabTipMs2 * radiusM / (1 + rig.pinMassRatio * radiusM / axle);
+  const trailerCap = RIG_TIP_SHARE * rig.tipMs2 * axle,
+    cabCap = RIG_TIP_SHARE * rig.cabTipMs2 * radiusM / (1 + rig.pinMassRatio * radiusM / axle);
   return Math.sqrt(Math.min(trailerCap, cabCap));
 }
 
@@ -60,7 +58,7 @@ export function rigBendSpeed(radiusM: number, rig: AiRig): number {
  * @returns m across the line (+ left), away from the bend's inside
  */
 export function rigLeanAt(path: Path, nearIdx: number, rig: AiRig | undefined): number {
-  if (!rig || debugValue('RIG_NOLEAN')) return 0;
+  if (!rig) return 0;
   const here = path.pts[nearIdx], ahead = path.pts[(nearIdx + Math.round(LEAN_AHEAD_M / path.sp))
     % path.n], bend = ahead.R < here.R ? ahead : here;
   const cut = bend.R - axleRadius(bend.R, rig);

@@ -1009,9 +1009,15 @@ own step (`game/ai.ts stepAIPhysics`; `hitchTrailer` lines it up after a reset),
 objects and the traffic's view (`game/rigstep.ts aiTrailers`, `game/sim.ts`); its load, spill and
 loose cargo follow the cargo switches as the player's. It drives for the trailer (`ai/rigLine.ts`;
 `towFieldTrailer` gives the spec `aiRig`: the tip point and the kingpin-to-axle reach): the speed
-plan caps each bend at RIG_TIP_SHARE of the tip point for the trailer's axle radius
-(`planSpeeds` -> `rigBendSpeed`), its line leans to the bend's outside by the off-tracking
-(`laneStep` -> `rigLeanAt`), and its aim is held off the road's edge (`drive` -> `rigKeepOn`).
+plan caps each bend at RIG_TIP_SHARE of the tip point for the trailer's axle radius and of the
+cab's own (its tyres carry the trailer's pull at the pin: `pinMassRatio`) (`planSpeeds` ->
+`rigBendSpeed`), its line leans to the bend's outside by the off-tracking (`laneStep` ->
+`rigLeanAt`), and its aim is held off the road's edge (`drive` -> `rigKeepOn`). What the bodies
+feel eases the target speed (`rigPullFactor`: the smoothed `_tipPull` of the cab and of the
+trailer against their tip points, `pedalStep`), and a trailer up on two wheels is saved as a
+tipping cab is (`game/rigstep.ts trailerTipping`, `game/ai.ts stepAIPhysics`). The plan's
+v^2/R is not what the bodies feel: measured on Thruston the trailer's pull was 1.7 to 2.3 times it
+through an R 80 bend, and a tanker cab's 5 times (the pin load).
 Without a trailer of your own (a car, or a tractor WITHOUT) nothing changes. Only the circuits'
 and ovals' grids tow; a stage's field does not.
 ?PINSNAP (`FIX.pinsnap`): a trailer is lined up behind its cab (`lineUpTrailer`) only after a real
