@@ -139,4 +139,6 @@ export const FIX = {
   // over-aimed 2-3x into bends and rang), and the speed plan, start and Pembreezy fixes that go
   // with it (ai/driverSteps.ts, ai/line.ts, ai/driverTraffic.ts); one switch for all of them
   airework: atLoad('airework'),
+  // (TEMP, the tractor test)
+  airetractor: atLoad('airetractor'),
 };
