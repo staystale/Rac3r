@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'pinsnap',
+    added: '2026-12-12',
+    name: 'A lorry that rolls hard throws its trailer and load',
+    where: 'Add &pinsnap=1 to the link; the Scanyah or Volvoh with a '
+      + 'loaded trailer; roll the cab fast (hit a wall or a ramp at speed)',
+    try: 'The trailer goes over with its load spilling, not stood up again behind the cab. '
+      + 'Reset (R) still puts the trailer back behind the cab, upright, with a full load.',
+    wrong: 'A trailer that stands up straight after the cab rolls; a trailer left behind or '
+      + 'crooked after a reset; a trailer jumping when the cab is pushed by a barrier.',
+  },
+  {
     id: 'b12traffic',
     added: '2026-12-12',
     name: 'Highway traffic: the Fyat Nova 500 F and the Renolt Four',
