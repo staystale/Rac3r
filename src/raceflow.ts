@@ -1,4 +1,5 @@
 import type { JokerRule } from './world/types.ts';
+import { FIX } from './core/fixes.ts';
 // raceflow.ts — AI STAGE 4: HOW A RACE ENDS. Pure bookkeeping on the sim step; main.ts
 // feeds it, hud.ts draws the flag, menu.ts shows the podium + results.
 //
@@ -64,6 +65,8 @@ interface FlowState {
 }
 
 export const GRACE = 5, WAIT_TOP3 = 15, JOKER_LEFT = 0.6, DNF_X = 2, STAGE_WAIT = 10;
+// the s a joker is guessed to cost an unfinished car where the venue has no measured cost
+const JOKER_EST_S = 5;
 // RALLY STAGE mode (stage = { finish }) (requirement: like real life — a time trial with staggered
 // starts, each timed from their own start, so you can catch the car ahead or be caught): a car's
 // time runs from crossing the start line (progress 0) to the finish distance. The event
@@ -225,7 +228,8 @@ function estimateFinish(state: FlowState, entry: FlowEntry) {
   let estT = flow.t + left / Math.max(1, pace), extra = addPenalty(state, entry);
   if (joker && (entry.car._jokers || 0) === 0 && left > JOKER_LEFT * total) {
     extra = entry.car._cutPen || 0;
-    estT += joker.estCost || 5;
+    // (?jokercost: the venue's measured cost, below 0 where its joker is the shorter way)
+    estT += FIX.jokercost ? joker.estCost ?? JOKER_EST_S : JOKER_EST_S;
   }
   return { t: estT, extra };
 }

@@ -1,3 +1,4 @@
+import { FIX } from "../../core/fixes.ts";
 import { alongTrack } from "../barriers.ts";
 import { FLOOR } from "../bounds.ts";
 import { autoKerbs, createSubtrack, traceTrack } from "../subtrack.ts";
@@ -188,7 +189,10 @@ export const SH_JOKER_RULE = (() => {
   // ONE arrow, placed where the red arrow is" — on the track at its right edge just before the
   // gravel splits off, pointing into the joker's mouth.
   // PENALTY 10 -> 30 s per miss OR extra joker (requirement: harsh, real-ish)
+  // estCost 1.4 s, MEASURED (jokercostall, a lone rally-4x4, 16 seeds x difficulty 1-3: 1.19 /
+  // 1.44 / 1.42; the 6-car field 1.8 / 2.0 / 1.6)
   return { gate: { x: mid[0], y: mid[1], r: 7 }, penalty: 30, laps: 5,
+    ...(FIX.jokercost ? { estCost: 1.4 } : {}),
     arrows: [jokerArrow(SH_SUBTRACK, joker), jokerApproach(SH_SUBTRACK, joker)].filter(Boolean) };
 })();
 

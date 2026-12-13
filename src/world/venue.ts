@@ -161,6 +161,8 @@ export interface VenueSpec {
   // a rallycross layout's JOKER: the part of another layout's loop (`loop`) round `near` (real m)
   // that this layout does not race, a lane a car must take once in a race (game/rules.ts)
   joker?: { layout: string; loop: string; near: Point };
+  // s a joker costs the AI (measured), the results table's guess for an unfinished car (?jokercost)
+  jokerCost?: number;
   // patterns mown into the grass: pixel art in short grass ('#' a square pxM game m across, any
   // other character the grass left long), its middle at `at` (real m), the rows top to bottom
   mown?: { at: Point; pxM: number; rows: string[] }[];

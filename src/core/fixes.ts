@@ -131,4 +131,11 @@ export const FIX = {
   // over-aimed 2-3x into bends and rang), and the speed plan, start and Pembreezy fixes that go
   // with it (ai/driverSteps.ts, ai/line.ts, ai/driverTraffic.ts); one switch for all of them
   airework: atLoad('airework'),
+  // ?jokeridx=1: a driver that switches onto the joker branch (or the pit lane) carries the new
+  // path and its index on through the rest of that drive step, not the main line's index with
+  // the branch's path (hairpinFollow planDecel read past the branch's end and threw)
+  jokeridx: atLoad('jokeridx'),
+  // ?jokercost=1: the results table's guess for an unfinished car that has not taken its joker
+  // is the venue's measured joker cost (JokerRule.estCost), not 5 s for every track
+  jokercost: atLoad('jokercost'),
 };

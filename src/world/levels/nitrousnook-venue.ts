@@ -72,7 +72,11 @@ export const NITROUS_SPEC: VenueSpec = {
   // room
   crossover: { under: 'Crossover under', spareM: 1.5, clearM: 3.5 },
   // the joker: the joker loop's way round the west lobe's north-west corner
+  // joker cost, MEASURED (tools/jokercostall.mjs: a lone rally-4x4, 16 seeds per difficulty, the
+  // joker lap minus its own normal laps): d1 9.23, d2 7.82 s (d2 six of 16 cars, d3 none: the AI
+  // wedges in the lane at 983 m or 547 m). The 6-car field gave 9.5 at d1 only
   joker: { layout: 'rx', loop: 'joker', near: [-167, -40] },
+  jokerCost: 8.5,
   landmarks: [...NITROUS_FLOODS, ...NITROUS_FLAGS],
   dress: { props: NITROUS_DRESS, litter: NITROUS_DRESS_LITTER },
   litter: NITROUS_LITTER,

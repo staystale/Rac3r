@@ -90,4 +90,29 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A car that leaves the road at the same bend every lap, a pack that slows to a '
       + 'crawl for corners, no contact or mistakes at all, or any change with the switch off.',
   },
+  {
+    id: 'jokercost',
+    added: '2026-12-13',
+    name: 'Results table: each rallycross track guesses its own joker cost',
+    where: 'Test link + &jokercost=1 (any rallycross race: Slidden Hill, Knobhill, Pembreezy RX, '
+      + 'Holy Jeez, X Gayms, Nitrous Nook)',
+    try: 'Start an RX race with AI cars, take your joker, then end the race early (leave it) '
+      + 'while some AI cars have not taken theirs. The results table shows those cars with a ~ '
+      + 'time. Each track now adds its own measured joker cost to them (1.4 s on Slidden Hill, '
+      + '2.3 Knobhill, 2.8 X Gayms, 4.0 Pembreezy RX, 4.1 Holy Jeez, 8.5 Nitrous Nook), not 5 s '
+      + 'on every track.',
+    wrong: 'A ~ car that jumps up or down the table by several places against the plain link, '
+      + 'a cost that looks wildly off for the track, or any change with the switch off.',
+  },
+  {
+    id: 'jokeridx',
+    added: '2026-12-13',
+    name: 'AI: no crash when a driver turns into the joker lane',
+    where: 'Test link + &jokeridx=1 (Pembreezy RX race, 5 laps, AI cars on Realish)',
+    try: 'Race Pembreezy RX a few times. The AI cars take the joker lane once each, as before, '
+      + 'and the race runs on without an error. (Before: about 1 race in 24 stopped the AI with '
+      + 'an error when a car turned into the joker lane.)',
+    wrong: 'An AI car that freezes or stops dead at the joker lane mouth, a car that never takes '
+      + 'its joker, an error in the console, or any change with the switch off.',
+  },
 ];

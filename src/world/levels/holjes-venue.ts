@@ -131,7 +131,11 @@ export const HOLJES_SPEC: VenueSpec = {
   tidyEdge: true,
   evenEdge: true,
   // the joker: the joker loop's way round the outside of the split that the lap does not race
+  // joker cost, MEASURED (tools/jokercostall.mjs: a lone rally-4x4, 16 seeds per difficulty, the
+  // joker lap minus its own normal laps): d1 3.89, d2 4.02, d3 4.32 s. The 6-car field gave 4.6 /
+  // 5.1 / 5.5
   joker: { layout: 'rx', loop: 'joker', near: [85, -100] },
+  jokerCost: 4.1,
   landmarks: [...CROWD, ...FLAGS, ...MAP_EDGE_TREES],
   dress: { props: DRESS, litter: DRESS_LITTER },
   litter: campers(),

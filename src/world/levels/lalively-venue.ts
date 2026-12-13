@@ -82,7 +82,11 @@ export const LALIVELY_SPEC: VenueSpec = {
   // the crossover: the street under the avenue, its cut and lintels given the stadiums' room
   crossover: { under: 'Crossover under', spareM: 1.5, clearM: 3.5 },
   // the joker: the joker loop's way round the north lot that the lap does not race
+  // joker cost, MEASURED (tools/jokercostall.mjs: a lone rally-4x4, 16 seeds per difficulty, the
+  // joker lap minus its own normal laps): d1 2.79, d2 2.44, d3 3.22 s. The 6-car field gave 2.5 /
+  // 2.6 / 5.9
   joker: { layout: 'rx', loop: 'joker', near: [75, -140] },
+  jokerCost: 2.8,
   // the floodlight pylons round the lap and the joker, the event's flags before the stands
   landmarks: [...LALIVELY_FLOODS, ...LALIVELY_FLAGS],
   // its dressing (the generator's, the stadiums' kits) in the event's orange,
