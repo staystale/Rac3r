@@ -15,21 +15,16 @@ import { onAudioReset } from './audioreset.ts';
 import { crashNearness } from './audiocrash.ts';
 import { fadeAndStop } from './audiofade.ts';
 import type { LiquidKind } from './liquidqueue.ts';
-import { FIX } from './core/fixes.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
 
-// dB the hisses sit lower (owner 12-07: "nearly hard to hear and not completely obvious"): the
-// slow-leak loop, and the tail of a puncture, a slow puncture and a blow-out after their blast
-export const HISS_TRIM_DB = -10;
-const HISS_TRIM = 10 ** (HISS_TRIM_DB / 20);
 // s into each one-shot where its blast ends and the hiss tail begins, and how fast it settles
 const HISS_FROM_S: Partial<Record<string, number>> = { blowout: 0.38, puncture: 0.3,
   slowpunct: 0.28 };
 const HISS_SETTLE_S = 0.05;
 
-// ?hissmatch (owner 12-13: "all the hisses the same volume ... maybe how it was before to -4 dB"):
+// THE HISSES (owner 12-13: "all the hisses the same volume ... maybe how it was before to -4 dB"):
 // every hiss plays at the level the puncture's tail has at this trim, dB under the files' own level
 // (the foreman's reading of "-4 dB"; 0 = the puncture's tail as baked, -10 = the old trim).
 // THE ONE NUMBER TO CHANGE.
@@ -45,10 +40,10 @@ const HISS_MATCH_DB: Record<string, number> = { puncture: 0, slowpunct: 3.22, bl
 /**
  * The linear trim of a hiss.
  * @param name 'puncture', 'slowpunct', 'blowout' or 'loop'
- * @returns the factor: today's, or with ?hissmatch the matched one
+ * @returns the factor
  */
-const hissTrim = (name: string): number => FIX.hissmatch
-  ? 10 ** ((HISS_LEVEL_DB + (HISS_MATCH_DB[name] ?? 0)) / 20) : HISS_TRIM;
+const hissTrim = (name: string): number =>
+  10 ** ((HISS_LEVEL_DB + (HISS_MATCH_DB[name] ?? 0)) / 20);
 /**
  * The slow tyre-leak loop's gain at full air (game/liquidsounds.ts).
  * @returns the gain
@@ -66,7 +61,7 @@ export const LIQUID = {
   spillDelayS: 0.12,
   // loops: a slow tyre leak at full air, a water leak at its fastest rate (the trickle file is
   // quiet: -28 dBFS), an oil leak's share of the water's
-  tyreLeak: 0.6 * HISS_TRIM, waterLeak: 1.5, oilLeakShare: 0.6,
+  waterLeak: 1.5, oilLeakShare: 0.6,
   // a leak's level runs from this share (the slowest leak) up to 1 (the fastest), by its rate
   rateFloor: 0.3,
   // a tyre leak fades out as the tyre's air falls below this (1 = full)

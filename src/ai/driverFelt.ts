@@ -1,10 +1,9 @@
-// ai/driverFelt.ts - THE GRIP THE DRIVER FEELS (?feltgrip). Each driver keeps one number, 0..1,
+// ai/driverFelt.ts - THE GRIP THE DRIVER FEELS. Each driver keeps one number, 0..1,
 // read from its tyres: while a tyre slides past its peak slip angle (not a held drift, not a
 // mistake the driver is making) the grip it feels falls toward what the slip says, at once for a
 // skilled driver and a little later for a weak one; it climbs back to 1 as the slip goes. Corner
 // speeds go with the square root of grip, so the driver's target speed (its braking points with
 // it) is scaled by the square root of the felt grip.
-import { FIX } from "../core/fixes.ts";
 import type { AiCar, CircuitState, Traits } from "./types.ts";
 
 // x the tyre's peak slip angle at which the grip starts to feel lost
@@ -19,8 +18,7 @@ const RECOVER_PER_S = 0.25;
 const FELT_FROM = 6;
 
 /**
- * Steps the driver's felt grip and returns the factor its target speed is scaled by (1 without
- * ?feltgrip).
+ * Steps the driver's felt grip and returns the factor its target speed is scaled by.
  * @param state the driver's state (feltGrip)
  * @param traits the driver's traits (skill 0..1)
  * @param car the car (car.t slip angles and peaks, rad)
@@ -31,7 +29,6 @@ const FELT_FROM = 6;
  */
 export function feltSpeedFactor(state: CircuitState, traits: Traits, car: AiCar, speed: number,
   isDrifting: boolean, dt: number): number {
-  if (!FIX.feltgrip) return 1;
   const isFree = isDrifting || !!state.mist?.inside;
   let felt = state.feltGrip ?? 1;
   const slipFront = Math.abs(car.t.slipF || 0) / (car.t.aPeakF || 0.1),

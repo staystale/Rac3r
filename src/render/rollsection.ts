@@ -1,5 +1,5 @@
 // render/rollsection.ts - THE ROLLED BODY'S CROSS-SECTION, the one outline both the picture
-// (render/rollbody.ts) and a rolled trailer's collision footprint (physics/rollfoot.ts, ?rollwall)
+// (render/rollbody.ts) and a rolled trailer's collision footprint (physics/rollfoot.ts)
 // are made from: a superellipse as round as the body, the cabin leaning in above the waist.
 // Pure numbers, no canvas.
 

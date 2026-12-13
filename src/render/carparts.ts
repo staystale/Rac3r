@@ -4,7 +4,6 @@
 // without it from then on (owner 11-07, a shot of an F1 with its wing still on beside the bar it
 // had shed: "the emitted part ... doesn't match what's on the car ... the emitted parts can be
 // damaged slightly").
-import { FIX } from "../core/fixes.ts";
 import { SPRITE_PPM } from "./shared.ts";
 import { spriteToWork } from "./spritepixels.ts";
 import { shade } from "../render.ts";   // hoisted, only called at draw time (no cycle)
@@ -629,9 +628,9 @@ function flatEngine(bits: CarBits): FlatCanvas {
  */
 export function drawnBit(spec: RenderCarSpec, kind: string,
   seed: number, tear = 0): HTMLCanvasElement | null {
-  // (?stubkink: a thrown arm is kinked by a pixel at the least)
+  // (a thrown arm is kinked by a pixel at the least)
   const kinkPx = Math.round(PART_KINK_PX * Math.min(1, tear));
-  const flat = bitDrawing(spec, kind, FIX.stubkink && tear > 0 ? Math.max(1, kinkPx) : kinkPx);
+  const flat = bitDrawing(spec, kind, tear > 0 ? Math.max(1, kinkPx) : kinkPx);
   if (!flat) return null;
   damage(flat.ctx, flat.canvas.width, flat.canvas.height, seed);
   return flat.canvas;

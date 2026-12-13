@@ -71,7 +71,9 @@
 // see3, leeon, i30n, amggt, vantage, s720, w190evo2, cinq2), the levels dakar, dakarhint, turini,
 // turiniclear, ouninpohja, sardinia, safari, safariford, acropolis and sst, ttfeel, jingleclear
 // and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
-// dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13.)
+// dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13; trailwheels,
+// hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and b12traffic passed
+// 12-13.)
 import { envValue } from './debug.ts';
 
 /**
@@ -102,59 +104,16 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?pinsnap: only a real reset (vehicle.ts reset) lines a trailer up behind its cab; a cab roll's
-  // push is no reset, so a trailer whose pin snapped goes over with its load
-  // (physics/trailer.ts wasReset)
-  pinsnap: atLoad('pinsnap'),
-  // ?b12traffic (owner rule: every road car in the traffic at its real share): the Fyat Nova
-  // 500 F and the Renolt Four in the highway traffic, their weight off the generic hatch
-  // (newcars17.ts BATCH12_TRAFFIC, ai/trafficCtx.ts)
-  b12traffic: atLoad('b12traffic'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?loosesolid (owner 12-12): a loose container is the 12.19 x 2.44 m box it is drawn as (not a
-  // circle at its middle), keeps its real 18 t and a box's moment of inertia, so a car barely
-  // moves it and does not spin it, and a rolled trailer is no longer driven through
-  // (cones/coneLong.ts, cones/coneCar.ts)
-  loosesolid: atLoad('loosesolid'),
-  // ?rollwall (owner 12-13: the invisible wall beside a rolled trailer): a trailer lying on its
-  // side collides as the shape it is drawn as (render/rollbody.ts's section at the picture's roll
-  // step, its wheels and the load's pieces), not as its upright 2.55 m width
-  // (physics/rollfoot.ts, contact.ts, cones/coneCar.ts)
-  rollwall: atLoad('rollwall'),
-  // ?stubkink (owner 12-12): the arms a torn wheel left on the car are kinked by the corner's
-  // impact damage like an attached wheel's (scaled by the arm's drawn width), upright and rolled
-  // (render/cars.ts drawLostWheel, render/carunder.ts), and a thrown arm, shaft or rod is never
-  // straight (render/carparts.ts drawnBit)
-  stubkink: atLoad('stubkink'),
-  // ?feltgrip (owner 12-12: the AI slows too much for patches of snow and ice): the road's own
-  // surface is planned as it is, a patch on it (snow, ice, oil, water, wear mud) by a share of its
-  // grip loss that grows with its length along the line (none under 15 m), and each driver feels
-  // its grip from its tyres' slip and scales its speeds by it (ai/patchPlan.ts, line.ts,
-  // driverFelt.ts)
-  feltgrip: atLoad('feltgrip'),
   // ?turiniprops (CI propcheck: 9 solid props on Col de Turini's road): a corner block or crowd
   // moved off its bend must clear EVERY leg of the road (it landed on the hairpin's other leg), a
   // one whose body overlaps the road moves too, a sponsor board lying on any leg is dropped
   // (world/levels/turiniclear.ts offTheRoad)
   turiniprops: atLoad('turiniprops'),
-  // ?leakclick (owner 12-13: a repeated clicking after a tanker tipped and leaked): a car or
-  // trailer lying still on a loose part no longer sounds a drive-over again every 0.3 s for ever;
-  // only a car moving 0.5 m/s or more drives over a part (cones/coneCar.ts hitByCar)
-  leakclick: atLoad('leakclick'),
   // ?turinigrade=0.5 (owner 12-13: Turini's snowy hills are too steep to climb, even on studs): a
   // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
   // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
   turinigrade: dialAtLoad('turinigrade'),
-  // ?hissmatch (owner 12-13: the puncture's hiss can't be heard; "all the hisses the same volume"):
-  // the tail of the puncture, the slow puncture and the blow-out and the slow tyre-leak loop each
-  // play at the same level, the puncture tail at HISS_LEVEL_DB (audioliquid.ts); the blasts stay
-  hissmatch: atLoad('hissmatch'),
-  // ?trailwheels (owner 12-13: the trailer's wheels act as normal wheels): each of a trailer's six
-  // wheels reads its own ground for its grip (the axle group's force is the sum of the wheels'),
-  // wears the ground as a car's tyre does (one pass per wheel per cell it enters), and leaves
-  // tracks, skid marks and spray where it is drawn (world/trailwear.ts, physics/trailer.ts,
-  // marks.ts)
-  trailwheels: atLoad('trailwheels'),
 };

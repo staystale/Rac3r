@@ -19,7 +19,6 @@ import { PAINT_STOCK } from '../carpaint.ts';
 import { trailerTipGive } from './trailroll.ts';
 import { tipPoint } from './tip.ts';
 import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
-import { FIX } from '../core/fixes.ts';
 import type { DamageCar } from '../damage.ts';
 import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
 import {
@@ -27,16 +26,14 @@ import {
 } from '../world/wheels.ts';
 
 /**
- * A trailer: a car body stepped here, whether its pin still holds, the pin's gap (m), and where
- * its tractor was after the last step (a jump from there is a reset).
+ * A trailer: a car body stepped here, whether its pin still holds, and the pin's gap (m).
  */
 export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
   // a tanker's litres left and its leak's rate (world/tankspill.ts)
   litres?: number; leakLps?: number; dropS?: number;
   // the load's pieces, straps and wear (physics/cargoloose.ts)
   load?: CargoLoad;
-  towedBy?: { x: number; y: number; heading: number };
-  // ?trailwheels: each wheel's slip speed (m/s) and the cells it has just been over
+  // each wheel's slip speed (m/s) and the cells it has just been over
   // (world/trailwear.ts)
   wheelSlip?: number[]; wheelSeen?: WheelSeen[];
   // (where a reset puts it - game/rigreset.ts; taken once by lineUpTrailer)
@@ -115,8 +112,6 @@ const HITCH_MAX = 85 * Math.PI / 180;
 const PIN_BREAK_DV = 4;
 // the joint's sweeps a step, its position correction's share a step (Baumgarte)
 const JOINT_PASSES = 3, JOINT_BETA = 0.2;
-// a tractor's move in one step past its speed's (m) or turn (rad) that is a reset, not driving
-const JUMP_M = 0.5, JUMP_RAD = 0.2;
 // the trailer's rolling resistance (its tyres' share of its axle load) and its brakes' share of
 // its axle's grip at a full pedal (EBS: short of locking)
 const ROLL_RES = 0.006, BRAKE_SHARE = 0.9;
@@ -222,7 +217,6 @@ export function lineUpTrailer(car: Car, trailer: Trailer): void {
   // (a reset rights it - its two-wheel state or roll gone)
   trailer.roll = null;
   (trailer as Trailer & { _tipPull?: number })._tipPull = 0;
-  trailer.towedBy = { x: car.x, y: car.y, heading: car.heading };
   trailer._p = null;
 }
 
@@ -315,11 +309,11 @@ export function refitTrailer(car: Tractor): boolean {
  */
 export function hitchTrailer(car: Tractor): Trailer | null {
   if (car.trailer === undefined) return attachTrailer(car);
-  if (car.trailer && wasReset(car, car.trailer, 0)) lineUpTrailer(car, car.trailer);
+  if (car.trailer && wasReset(car)) lineUpTrailer(car, car.trailer);
   return car.trailer;
 }
 
-// the axle group's forces of the last step (?trailwheels; the tools read them): sideways and
+// the axle group's forces of the last step (the tools read them): sideways and
 // braking N, and the yaw moment N m of all its wheels
 export const TRAILER_FORCES = { lateral: 0, braking: 0, yaw: 0 };
 // the slip (of the wheel's own demand, against its grip) from which a wheel marks, and in which it
@@ -327,7 +321,7 @@ export const TRAILER_FORCES = { lateral: 0, braking: 0, yaw: 0 };
 const MARK_FROM = 0.9, MARK_FULL = 1.1;
 
 /**
- * ?trailwheels: the axle group's forces from its six wheels, each on its own ground - a wheel
+ * The axle group's forces from its six wheels, each on its own ground - a wheel
  * carries a sixth of the load, asks a sixth of the cornering stiffness's force, and is held by its
  * own grip (mu x its ground's); the brakes take their share of each wheel's grip. A wheel on
  * grass or ice grips less than its pair on tarmac, and the difference turns the trailer. Fills
@@ -380,20 +374,13 @@ function stepBody(trailer: Trailer, brake: number, dt: number): void {
     vLat = -trailer.vx * sinH + trailer.vy * cosH;
   // its axle group carries its middle's share (the rest is on the pin)
   const load = mass * GRAVITY * spec.lf / (spec.lf + spec.lr);
-  const grip = spec.mu * (trailer.surface?.mu ?? 1) * load;
   const slip = Math.atan2(vLat - trailer.yawRate * spec.lr, Math.max(1, Math.abs(vLong)));
-  let lateral = Math.max(-grip, Math.min(grip, -spec.caR * slip));
   const rolling = Math.abs(vLong) > 0.05 ? -Math.sign(vLong) * ROLL_RES * load : 0;
-  let braking = Math.abs(vLong) > 0.1 ? -Math.sign(vLong) * brake * BRAKE_SHARE * grip : 0;
-  let yawMoment = lateral * -spec.lr;
-  if (FIX.trailwheels) {
-    // (each wheel on its own ground)
-    sixWheelForces(trailer, load, slip, vLat - trailer.yawRate * spec.lr, Math.abs(vLong) > 0.1
-      ? -Math.sign(vLong) * brake * BRAKE_SHARE : 0);
-    lateral = TRAILER_FORCES.lateral;
-    braking = TRAILER_FORCES.braking;
+  // (each wheel on its own ground)
+  sixWheelForces(trailer, load, slip, vLat - trailer.yawRate * spec.lr, Math.abs(vLong) > 0.1
+    ? -Math.sign(vLong) * brake * BRAKE_SHARE : 0);
+  const lateral = TRAILER_FORCES.lateral, braking = TRAILER_FORCES.braking,
     yawMoment = TRAILER_FORCES.yaw;
-  }
   // the ground under it pulls it as it pulls a car (world/wear.ts applySlopeForces)
   const pull = trailer.slopeLat || 0, pullYaw = trailer.slopeYaw || 0;
   const longitudinal = rolling + braking - spec.dragC * vLong * Math.abs(vLong);
@@ -457,39 +444,13 @@ function hitchStop(car: Car, trailer: Trailer, dt: number): void {
 }
 
 /**
- * Whether the tractor was put somewhere since the trailer's last step (a reset, a teleport) rather
- * than driven there: it moved further than its speed takes it, or turned more than it can.
+ * Whether the tractor was put somewhere since the trailer's last step: only a real reset
+ * (vehicle.ts reset) says so; a contact's push of a rolling cab is no reset.
  * @param car the tractor
- * @param trailer its trailer
- * @param dt the step, s
- * @returns it jumped
+ * @returns it was reset
  */
-function wasReset(car: Car, trailer: Trailer, dt: number): boolean {
-  // (?pinsnap: only reset() says so - a contact's push of a rolling cab is no reset)
-  if (FIX.pinsnap) return !!car.rigReset;
-  const last = trailer.towedBy;
-  if (!last) return false;
-  const moved = Math.hypot(car.x - last.x, car.y - last.y),
-    turned = Math.abs(Math.atan2(Math.sin(car.heading - last.heading),
-      Math.cos(car.heading - last.heading)));
-  return moved > Math.hypot(car.vx, car.vy) * dt * 2 + JUMP_M || turned > JUMP_RAD;
-}
-
-/**
- * Notes where the tractor is after a step, so a jump from there is read as a reset (wasReset). A
- * rolling trailer runs no stepTrailer: its steps note it too, or a tractor driving on would be read
- * as a reset and the trailer put back behind it.
- * @param car the tractor
- * @param trailer its trailer
- */
-export function noteTowed(car: Car, trailer: Trailer): void {
-  const last = trailer.towedBy;
-  if (!last) trailer.towedBy = { x: car.x, y: car.y, heading: car.heading };
-  else {
-    last.x = car.x;
-    last.y = car.y;
-    last.heading = car.heading;
-  }
+function wasReset(car: Car): boolean {
+  return !!car.rigReset;
 }
 
 /**
@@ -503,10 +464,9 @@ export function noteTowed(car: Car, trailer: Trailer): void {
 export function stepTrailer(car: Tractor, brake: number, dt: number): void {
   const trailer = car.trailer;
   if (!trailer) return;
-  if (wasReset(car, trailer, dt)) lineUpTrailer(car, trailer);
+  if (wasReset(car)) lineUpTrailer(car, trailer);
   stepBody(trailer, trailer.pinFree ? 0 : brake, dt);
   car.hitchLoad = 0;
-  noteTowed(car, trailer);
   if (trailer.pinFree) return;
   let impulse = 0;
   for (let pass = 0; pass < JOINT_PASSES; pass++) {
