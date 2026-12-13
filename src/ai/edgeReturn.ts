@@ -29,6 +29,23 @@ export function carBeside(car: AiCar, others: AiCar[]): boolean {
   return false;
 }
 
+/**
+ * Does the edge return yield (the car is making a move, tows a trailer - a hard return swings
+ * the trailer - or has a car beside it)?
+ * @param car the car
+ * @param others the other cars
+ * @param reachMetres m the car's centre is from the road's middle
+ * @param halfWidth m the road's half width
+ * @param moving true when the car is making a move (dodge, attack, cover, pit, in the way)
+ * @returns true when the edge return stays out of it
+ */
+export function edgeYields(car: AiCar, others: AiCar[], reachMetres: number, halfWidth: number,
+  moving: boolean): boolean {
+  if (!FIX.airework) return moving;
+  return moving || !!car.trailer
+    || (reachMetres > halfWidth - EDGE_NEAR_M && carBeside(car, others));
+}
+
 /** The state this reads and writes. */
 interface EdgeState { offT?: number; edgeReturn?: boolean; dodge: number }
 

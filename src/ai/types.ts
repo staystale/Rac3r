@@ -71,6 +71,7 @@ export interface AiCar {
   vx: number;
   vy: number;
   heading: number;
+  trailer?: object | null;   // a rig's trailer (ai/edgeReturn.ts: no edge return towing)
   yawRate: number;
   delta: number;
   num?: number;
