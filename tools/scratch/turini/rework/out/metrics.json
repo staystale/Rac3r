@@ -1,0 +1,93 @@
+{
+ "G": 22,
+ "rows": [
+  {
+   "from": 1023,
+   "to": 1409,
+   "oldLen": 445,
+   "newLen": 410,
+   "newFrom": 999,
+   "newTo": 1409,
+   "minGapOld": 0.1,
+   "minGapNew": 36.6,
+   "moveMean": 10.2,
+   "moveMax": 23.4
+  },
+  {
+   "from": 1864,
+   "to": 2336,
+   "oldLen": 532,
+   "newLen": 539,
+   "newFrom": 1805,
+   "newTo": 2344,
+   "minGapOld": 6.1,
+   "minGapNew": 17.9,
+   "moveMean": 8.3,
+   "moveMax": 16.8
+  },
+  {
+   "from": 2880,
+   "to": 3477,
+   "oldLen": 656,
+   "newLen": 703,
+   "newFrom": 2827,
+   "newTo": 3531,
+   "minGapOld": 2.8,
+   "minGapNew": 22.8,
+   "moveMean": 9.1,
+   "moveMax": 25.4
+  },
+  {
+   "from": 3689,
+   "to": 3948,
+   "oldLen": 318,
+   "newLen": 333,
+   "newFrom": 3681,
+   "newTo": 4014,
+   "minGapOld": 8.2,
+   "minGapNew": 19,
+   "moveMean": 5.9,
+   "moveMax": 12
+  },
+  {
+   "from": 4206,
+   "to": 4441,
+   "oldLen": 293,
+   "newLen": 294,
+   "newFrom": 4214,
+   "newTo": 4508,
+   "minGapOld": 7.9,
+   "minGapNew": 21.2,
+   "moveMean": 6.7,
+   "moveMax": 13.4
+  },
+  {
+   "from": 4717,
+   "to": 5117,
+   "oldLen": 460,
+   "newLen": 479,
+   "newFrom": 4709,
+   "newTo": 5189,
+   "minGapOld": 5.7,
+   "minGapNew": 18,
+   "moveMean": 7.1,
+   "moveMax": 14
+  },
+  {
+   "from": 5190,
+   "to": 5572,
+   "oldLen": 442,
+   "newLen": 466,
+   "newFrom": 5202,
+   "newTo": 5668,
+   "minGapOld": 8.5,
+   "minGapNew": 18.3,
+   "moveMean": 6.6,
+   "moveMax": 17.3
+  }
+ ],
+ "crossOld": 6,
+ "crossNew": 0,
+ "lenOld": 5978.998253707999,
+ "lenNew": 6044.344895813824
+}

@@ -69,6 +69,8 @@ export const LAP_METRES: Record<string, number> = {
   'test-track': 868.9,
   'thruston': 1892.2,
   'turini': 5970.0,
+  'turini-1': 2997.0,
+  'turini-2': 3044.0,
   'wobbly': 778.8,
   'xgayms': 922.7,
   'yasmarina': 2631.8,

@@ -24,7 +24,7 @@ const BOARD_LEN_M = 18, BOARD_HALF_M = 0.6, BOARD_STEP_M = 1.5;
 const SLIDE_STEP_M = 1.5, SLIDE_MAX_M = 10, UNSIZED_REACH_M = 4, PIECE_GAP_M = 1.2;
 
 /** What is moved: a prop or a loose object with a place and a kind. */
-interface Placed { kind?: string; x: number; y: number; s?: number; rot?: number }
+export interface Placed { kind?: string; x: number; y: number; s?: number; rot?: number }
 
 /**
  * Which side of the road is the outside of the bend at a road distance.
@@ -32,7 +32,7 @@ interface Placed { kind?: string; x: number; y: number; s?: number; rot?: number
  * @param dist road distance, m
  * @returns +1 or -1, the offset sign (onTrack) that lies outside the bend
  */
-function outsideSign(sub: Subtrack, dist: number): number {
+export function outsideSign(sub: Subtrack, dist: number): number {
   const back = onTrack(sub, dist - BEND_SPAN_M, 0, {});
   const ahead = onTrack(sub, dist + BEND_SPAN_M, 0, {});
   const midX = (back.x + ahead.x) / 2, midY = (back.y + ahead.y) / 2;
@@ -49,7 +49,7 @@ function outsideSign(sub: Subtrack, dist: number): number {
  * @param blockers the props it must not overlap
  * @returns true when free
  */
-function isFree(x: number, y: number, reach: number, blockers: Placed[]): boolean {
+export function isFree(x: number, y: number, reach: number, blockers: Placed[]): boolean {
   return !blockers.some((other) => Math.hypot(other.x - x, other.y - y)
     < (other.s ? other.s / 2 : UNSIZED_REACH_M) + reach);
 }

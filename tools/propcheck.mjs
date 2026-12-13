@@ -8,6 +8,7 @@
 // rings, each its own radius) and every other light's. node tools/propcheck.mjs
 import * as L from '../src/lab.ts';
 import { planLamps, cornerTyres } from '../src/world/lampplan.ts';
+import { turiniStageLevels } from '../src/world/levels/turinirework.ts';
 
 // m: a pylon's drawn footprint round its foot (render/props/buildings.ts drawPylon: its base 0.9 m, its heads to 0.75 m, its shadow);
 // a street light's post; a loose object's radius by kind (cones.ts radiusOf), else LOOSE_M
@@ -36,6 +37,11 @@ function onLights() {
   return out;
 }
 
+// Col de Turnip 1 and 2 (behind ?turinirework, so not in LEVELS on the plain link) are checked too, by
+// the WHOLE footprint: no solid sample within 1 m of any leg's edge (world/levels/turinifoot.ts)
+const REWORK = new Set(turiniStageLevels().map((stage) => stage.id));
+for (const stage of turiniStageLevels()) if (!L.LEVELS.some((lv) => lv.id === stage.id)) L.LEVELS.push(stage);
+const FOOT_CLEAR_M = 1;
 let bad = 0, overLights = 0;
 for (const lv of L.LEVELS) {
   L.setLevel(lv.id); const st = L.LEVEL.subtrack; if (!st) continue; const hw = st.width / 2, hits = [];
@@ -43,7 +49,7 @@ for (const lv of L.LEVELS) {
     if (b.kind === 'gantry' || b.kind === 'footbridge') continue;
     const c = Math.cos(b.rot), s = Math.sin(b.rot); let hit = false;
     for (let u = -b.w / 2; u <= b.w / 2 + 1e-6 && !hit; u += Math.min(1, b.w / 2 || 1)) for (let v = -b.h / 2; v <= b.h / 2 + 1e-6 && !hit; v += Math.min(1, b.h / 2 || 1))
-      if (L.onGroundQuery(() => L.querySubtrack(st, b.x + c * u - s * v, b.y + s * u + c * v)).dist < hw - 0.5) hit = true;
+      if (L.onGroundQuery(() => L.querySubtrack(st, b.x + c * u - s * v, b.y + s * u + c * v)).dist < (REWORK.has(lv.id) ? hw + FOOT_CLEAR_M - 0.01 : hw - 0.5)) hit = true;
     if (hit) hits.push(b.kind);
   }
   const lit = onLights();

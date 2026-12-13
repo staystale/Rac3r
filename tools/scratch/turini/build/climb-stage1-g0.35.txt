@@ -1,0 +1,42 @@
+turini-1 winter 710-880 mean grade 14.3%
+  4WD Subaroo WRZ       standing OK 39.7s/28kmh      rolling40 OK 36.6s/35kmh
+  4WD WRZ studded       standing OK 23.7s/44kmh      rolling40 OK 22.2s/44kmh
+  4WD Delta Integrale   standing STOP@74m            rolling40 STOP@86m
+  4WD Quattro S1        standing OK 40.5s/22kmh      rolling40 OK 36.2s/34kmh
+  RWD Escourt RS2000    standing STOP@0m             rolling40 STOP@37m
+  FWD 306 Maxxi         standing STOP@35m            rolling40 STOP@55m
+turini-1 winter 430-585 mean grade 9.9%
+  4WD Subaroo WRZ       standing OK 23s/31kmh        rolling40 OK 21.6s/26kmh
+  4WD WRZ studded       standing OK 16s/56kmh        rolling40 OK 14.8s/56kmh
+  4WD Delta Integrale   standing OK 44.1s/17kmh      rolling40 OK 33.5s/15kmh
+  4WD Quattro S1        standing OK 24.2s/32kmh      rolling40 OK 21.8s/25kmh
+  RWD Escourt RS2000    standing STOP@-1m            rolling40 STOP@60m
+  FWD 306 Maxxi         standing STOP@102m           rolling40 OK 29.8s/11kmh
+turini-1 ice 710-880 mean grade 14.3%
+  4WD Subaroo WRZ       standing T/O@163m            rolling40 OK 34.8s/23kmh
+  4WD WRZ studded       standing OK 42.3s/25kmh      rolling40 OK 34.5s/28kmh
+  4WD Delta Integrale   standing T/O@142m            rolling40 OK 36.9s/18kmh
+  4WD Quattro S1        standing OK 44.8s/19kmh      rolling40 OK 34s/24kmh
+  RWD Escourt RS2000    standing STOP@0m             rolling40 STOP@36m
+  FWD 306 Maxxi         standing STOP@1m             rolling40 STOP@84m
+turini-1 ice 430-585 mean grade 9.9%
+  4WD Subaroo WRZ       standing OK 43.3s/22kmh      rolling40 OK 27s/24kmh
+  4WD WRZ studded       standing OK 28.8s/24kmh      rolling40 OK 22.5s/33kmh
+  4WD Delta Integrale   standing T/O@141m            rolling40 OK 26.6s/23kmh
+  4WD Quattro S1        standing OK 37.1s/21kmh      rolling40 OK 27.8s/32kmh
+  RWD Escourt RS2000    standing STOP@-1m            rolling40 STOP@35m
+  FWD 306 Maxxi         standing STOP@0m             rolling40 OK 37.9s/17kmh
+turini-1 dry 710-880 mean grade 14.3%
+  4WD Subaroo WRZ       standing OK 15.6s/56kmh      rolling40 OK 14.6s/56kmh
+  4WD WRZ studded       standing OK 15.6s/56kmh      rolling40 OK 14.6s/56kmh
+  4WD Delta Integrale   standing OK 15.9s/57kmh      rolling40 OK 14.6s/57kmh
+  4WD Quattro S1        standing OK 15s/60kmh        rolling40 OK 14.1s/60kmh
+  RWD Escourt RS2000    standing OK 21.8s/43kmh      rolling40 OK 20.1s/42kmh
+  FWD 306 Maxxi         standing OK 16s/57kmh        rolling40 OK 14.4s/56kmh
+turini-1 dry 430-585 mean grade 9.9%
+  4WD Subaroo WRZ       standing OK 11.2s/80kmh      rolling40 OK 10.3s/80kmh
+  4WD WRZ studded       standing OK 11.1s/80kmh      rolling40 OK 10.3s/80kmh
+  4WD Delta Integrale   standing OK 11.6s/76kmh      rolling40 OK 10.4s/76kmh
+  4WD Quattro S1        standing OK 10.1s/90kmh      rolling40 OK 9.5s/89kmh
+  RWD Escourt RS2000    standing OK 14.6s/70kmh      rolling40 OK 12s/41kmh
+  FWD 306 Maxxi         standing OK 11.4s/82kmh      rolling40 OK 10.3s/79kmh

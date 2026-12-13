@@ -73,6 +73,8 @@ import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
 import { buildDakar, dakarLengthM, DAKAR_STAGES } from "../../dakar.ts";
 import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
+import { turiniStageLevels } from "./turinirework.ts";
+import { FIX } from "../../core/fixes.ts";
 import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
 import { buildSafari, SAFARI_KM_M, SAFARI_NAME } from "./safari.ts";
@@ -422,7 +424,9 @@ for (const stage of DAKAR_STAGES) {
 }
 
 // COL DE TURINI (turini.ts): the Monte-Carlo night stage, built on first use
-LEVELS.push({ id: 'turini', name: TURINI_NAME, _lap: () => TURINI_KM_M,
+// (?turinirework: the two reworked stages instead of the one)
+if (FIX.turinirework) LEVELS.push(...turiniStageLevels());
+else LEVELS.push({ id: 'turini', name: TURINI_NAME, _lap: () => TURINI_KM_M,
   _build: buildTurini } as Level);
 
 // OUNINPOHJA (ouninpohja.ts): the Rally Finland gravel stage, built on first use

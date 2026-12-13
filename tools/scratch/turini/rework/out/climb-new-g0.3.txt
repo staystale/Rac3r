@@ -1,0 +1,32 @@
+=== dry (cols: stretch mean grade; standing | rolling 40)
+car                         710-880(12%)            4150-4220(10%)          430-585(8%)             5555-5650(9%)           3290-3400(8%)           3605-3735(7%)           3485-3570(8%)           
+4WD Subaroo WRZ (rally)     OK15.5s/56 | OK14.6s/56 OK8.1s/37 | OK7.4s/37   OK11.1s/81 | OK10.3s/81 OK9.6s/40 | OK8.7s/40   OK9.6s/47 | OK8.7s/47   OK12.2s/38 | OK11.2s/38 OK7.9s/40 | OK6.9s/40   
+4WD WRZ studded             OK15.5s/56 | OK14.6s/56 OK8s/37 | OK8s/37       OK11.1s/81 | OK10.2s/81 OK9.6s/40 | OK8.7s/40   OK9.6s/47 | OK8.7s/47   OK12.2s/38 | OK11.2s/38 OK7.9s/41 | OK6.9s/41   
+4WD Delta Integrale         OK15.9s/58 | OK14.6s/58 OK8.3s/37 | OK7.9s/37   OK11.5s/77 | OK10.4s/77 OK9.9s/38 | OK8.7s/38   OK9.9s/48 | OK8.7s/48   OK12.7s/38 | OK11.3s/38 OK8.4s/40 | OK7s/40     
+4WD Quattro S1 (Group B)    OK14.9s/61 | OK14.1s/61 OK8.3s/38 | OK7.5s/37   OK10.1s/91 | OK9.4s/91  OK9.3s/42 | OK8.4s/43   OK9.4s/48 | OK8.6s/48   OK11.8s/39 | OK10.8s/40 OK7.8s/42 | OK6.8s/43   
+RWD Escourt RS2000          OK20.5s/42 | OK19.1s/39 OK10.1s/30 | OFF@15     OK14.4s/71 | OK11.7s/51 OK12.3s/33 | OK9.2s/33  OK12.1s/48 | OK8.8s/48  OK15.7s/30 | OK12.4s/29 OK11.1s/37 | OK7.8s/33  
+FWD 306 Maxxi (rally kit)   OK15.9s/58 | OK14.3s/57 OK8.7s/38 | OK7.6s/38   OK11.3s/84 | OK10.3s/80 OK10.2s/38 | OK8.5s/37  OK10.5s/46 | OK8.7s/46  OK13.4s/42 | OK11.3s/41 OK9.2s/40 | OK7.1s/39   
+=== winter (cols: stretch mean grade; standing | rolling 40)
+car                         710-880(12%)            4150-4220(10%)          430-585(8%)             5555-5650(9%)           3290-3400(8%)           3605-3735(7%)           3485-3570(8%)           
+4WD Subaroo WRZ (rally)     OK36.5s/27 | OK33.9s/27 OK12.6s/23 | OK13.6s/17 OK20.2s/35 | OK18.2s/36 OK15.6s/24 | OK13.4s/24 OK16.3s/29 | OK13.2s/29 OK19s/20 | OK16.9s/20   OK14.3s/26 | OK10.4s/26 
+4WD WRZ studded             OK23.6s/46 | OK22.1s/45 OK11.6s/23 | OK11.3s/23 OK15.9s/57 | OK14.7s/57 OK14.4s/28 | OK13.2s/28 OK14.7s/29 | OK13.5s/30 OK18.2s/26 | OK16.8s/25 OK12.1s/27 | OK10.3s/27 
+4WD Delta Integrale         T/O@154 | T/O@163       OK17.9s/18 | OFF@18     OK31.1s/23 | OK22.1s/28 OK17.9s/22 | OK13.9s/22 OK19.8s/29 | OK14.9s/29 OK20.4s/18 | OK17.3s/18 OK16s/24 | OK10.5s/24   
+4WD Quattro S1 (Group B)    OK33.9s/27 | OK31.5s/28 OK13s/21 | OFF@18       OK21s/30 | OK19.2s/31   OK15.1s/25 | OK13.1s/25 OK16.2s/30 | OK13.1s/30 OK19.1s/19 | OK16.9s/18 OK13.5s/27 | OK10.2s/27 
+RWD Escourt RS2000          STOP@0 | STOP@40        STOP@1 | OFF@11         STOP@-1 | STOP@70       STOP@7 | STOP@94        STOP@-1 | STOP@51       STOP@-1 | STOP@118      STOP@0 | STOP@77        
+FWD 306 Maxxi (rally kit)   STOP@50 | STOP@73       OK33.5s/10 | OFF@15     OK39.6s/13 | OK22.4s/22 OK22.5s/20 | OK13.8s/20 OK25.9s/39 | OK14.7s/29 OK22.4s/22 | OK17.4s/22 OK27.7s/15 | OK10.6s/23 
+=== packed (cols: stretch mean grade; standing | rolling 40)
+car                         710-880(12%)            4150-4220(10%)          430-585(8%)             5555-5650(9%)           3290-3400(8%)           3605-3735(7%)           3485-3570(8%)           
+4WD Subaroo WRZ (rally)     OK24.5s/39 | OK22.5s/39 OK13.5s/24 | OFF@15     OK17.8s/47 | OK16.1s/47 OK15.5s/26 | OK13.7s/26 OK15.1s/31 | OK13.2s/31 OK19.8s/24 | OK16.9s/23 OK13.2s/27 | OK10.2s/27 
+4WD WRZ studded             OK23.1s/49 | OK22s/48   OK11.8s/23 | OK11s/23   OK15.3s/58 | OK14.4s/58 OK14.2s/27 | OK13.3s/27 OK14.4s/30 | OK13.5s/30 OK18.1s/26 | OK16.8s/26 OK11.4s/27 | OK10.2s/27 
+4WD Delta Integrale         STOP@87 | T/O@146       OK16.5s/23 | OFF@13     OK20.7s/36 | OK18.6s/36 OK16.3s/24 | OK14s/24   OK18.9s/24 | OK13.1s/31 OK21.3s/20 | OK17.2s/21 OK15s/26 | OK10.2s/26   
+4WD Quattro S1 (Group B)    OK24s/40 | OK22.2s/40   OK13.1s/25 | OFF@12     OK17.9s/44 | OK16.4s/45 OK15s/26 | OK13.6s/26   OK15.1s/31 | OK13.1s/31 OK19.6s/23 | OK16.9s/22 OK13s/28 | OK10.1s/28   
+RWD Escourt RS2000          STOP@23 | STOP@50       STOP@16 | OFF@12        STOP@85 | STOP@92       STOP@21 | STOP@68       STOP@22 | STOP@63       STOP@51 | STOP@118      STOP@15 | OK11.3s/17    
+FWD 306 Maxxi (rally kit)   OK42.6s/26 | OK36.5s/26 OK16.2s/24 | OFF@12     OK21.6s/40 | OK17.2s/39 OK18.8s/23 | OK13.4s/23 OK20.1s/31 | OK13.4s/30 OK23.3s/27 | OK17.3s/27 OK17s/25 | OK10.2s/25   
+=== ice (cols: stretch mean grade; standing | rolling 40)
+car                         710-880(12%)            4150-4220(10%)          430-585(8%)             5555-5650(9%)           3290-3400(8%)           3605-3735(7%)           3485-3570(8%)           
+4WD Subaroo WRZ (rally)     T/O@158 | OFF@150       OK19s/14 | OFF@13       OK37.7s/22 | OK35s/22   OK23.5s/19 | OFF@42     OFF@51 | OK24.6s/17     OK33s/12 | OK30.3s/15   OK20.4s/17 | OK15.7s/15 
+4WD WRZ studded             OK36.2s/29 | OK34.1s/29 OK18.1s/15 | OFF@-722   OK26.1s/26 | OK23s/26   OK22.3s/18 | OK20.7s/18 OK22.4s/19 | OK19.8s/19 OK28.2s/17 | OK25.7s/17 OK17.9s/17 | OK15.4s/17 
+4WD Delta Integrale         T/O@158 | OK43.1s/19    OK21s/15 | OFF@13       OK38.9s/22 | OK37.9s/14 OK27.9s/13 | OFF@38     OFF@49 | STOP@45        OK35.4s/12 | OK27.6s/12 STOP@1 | OK15.7s/18     
+4WD Quattro S1 (Group B)    T/O@169 | OK41.6s/23    OK18.4s/15 | OFF@12     OK34.1s/15 | OK33.9s/24 OK23.3s/16 | OFF@31     OFF@54 | OFF@39         OK31.8s/18 | OK26.7s/9  OK18.7s/19 | OK15.1s/19 
+RWD Escourt RS2000          STOP@0 | STOP@40        STOP@0 | OFF@13         STOP@-1 | OFF@35        STOP@0 | OFF@32         STOP@-1 | OFF@32        STOP@-1 | STOP@53       STOP@-1 | STOP@69       
+FWD 306 Maxxi (rally kit)   T/O@124 | T/O@155       OK25.4s/16 | OFF@12     STOP@0 | OK39.6s/16     OK29.2s/16 | OFF@31     STOP@-1 | OFF@37        STOP@0 | OK28.1s/16     STOP@0 | SLID@-329      

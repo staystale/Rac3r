@@ -61,6 +61,24 @@ export const TEST_LIST: TestEntry[] = [
       + 'switch off.',
   },
   {
+    id: 'turinirework',
+    added: '2026-12-13',
+    name: 'Col de Turnip in two stages, the loops opened out',
+    where: 'Test link + &turinirework=1: the rally list shows Col de Turnip 1: Moo-linet and '
+      + 'Col de Turnip 2: Hairpin Hullabaloo instead of the one Col de Turnip',
+    try: 'Drive both stages in a four-wheel-drive rally car, in snow. The corkscrew and the '
+      + 'curls are now clean hairpins (a zig-zag right, left, right, left; one more '
+      + 'right-hand hairpin where the old road turned left three times), the legs of a hairpin '
+      + 'stay clearly apart, the rest of the road is where it was. The hills are gentler '
+      + '(0.35 of the old climb). Blocks, boards, marshals and crowds stand beside the road, '
+      + 'never on either leg of a hairpin; a crowd may be shorter than before. Stage 1 ends '
+      + 'on a straight with a finish and a stop zone, stage 2 starts there.',
+    wrong: 'A leg you can cut across onto another with no penalty, a prop or crowd on the '
+      + 'tarmac or across a hairpin, an AI car stopped dead at a hairpin or a prop, a '
+      + 'hill still impossible in the 4WD, a step at the cut, the old Col de Turnip changed '
+      + 'with the switch off.',
+  },
+  {
     id: 'stubtuck',
     added: '2026-12-13',
     name: 'A torn wheel leaves no arms sticking out of the car',

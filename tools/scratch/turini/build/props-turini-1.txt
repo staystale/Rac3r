@@ -1,0 +1,2 @@
+turini-1 props+cones 2418 finish 2997 | on road (gap<0): 33 | within 1 m of edge: 52 | within 1-2.5 m: 727
+  verge    rock:1 block:1 board:1 crowd:9 stonemid:29 stonebig:6 stone:37 cone:170 tapepost:473

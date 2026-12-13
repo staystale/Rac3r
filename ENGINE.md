@@ -1372,6 +1372,24 @@ below the road, a light rim and dark band where the ground breaks away, streaks 
 all laid over the stepped shade cell by cell. SHELSLEY SQUALLS (the default since 11-29, under HILL CLIMBS) and PRESCOT FREE
 (`world/levels/shelsley.ts buildWoodedClimb`): the road
 250 m out of sight past the start and the finish, the woods across the whole map.
+COL DE TURNIP 1 AND 2 (`?turinirework`, `world/levels/turinirework.ts`; with the switch off the one
+`turini` stage (`turini.ts`, `venues/turini.ts`) is as it was): the Col de Turini road reworked by
+`tools/turinireshape.mjs` (the geometry in `tools/lib/reshape.mjs`; it regenerates
+`venues/turini-rework.ts`, never edit it): the corkscrew at 985-1445 m and the curls at 2990-3480 m
+re-laid as chains of arcs and straights (`CHAINS`), then legs closer than 24 m pushed apart ONLY
+within 10 m (easing out over 30 m, Gaussian 30 m) of the close-leg sections, so the road between
+them is not moved. Two stages cut at `TURINI_REWORK_CUT_M` (found on a straight with no other leg
+within 24 m and the 60 m stop zone clear): `buildTuriniStage` slices the fitted road, flattens the
+hairpin rise on the whole road, scales the climb by `TURINI_GRADE` 0.35 about the start
+(`?turinigrade` overrides, test only) and takes the rise from the stage's own start; stage 2's
+run-up is the real road behind its start, the village is stage 1's only. `buildTuriniFrom`
+(`turini.ts`) is the one builder both use. The dressing is kept off EVERY leg by the whole footprint
+(`turinifoot.ts`: centre, corners, edge middles, a sample every 3 m along a long edge; a sample
+within 1 m of any leg's edge moves the piece along the outside of its bend, a crowd box shortens
+(75, 55, 40 % of its length, min 4 m), a piece with no room is dropped; the first and last 60 m stay);
+`tools/propcheck.mjs` checks the two stages by the same rule (1 m clear of the road's edge). Lap
+lengths, thumbnails and menu labels are registered for both ids; `laplengths.mjs` measures the
+stages although they are not in `LEVELS` on the plain link.
 A RALLY STAGE HAS NO LAPS (set or generated: `menu/setup.ts isStage`, `level.stage` or
 `level.gen`): its setup has no LAPS row VS AI and launches one run (the race flow's stage is one
 run anyway: `game/session.ts`, laps 1); its HUD panel is STAGE, the clock, BEST (`hud/laps.ts
