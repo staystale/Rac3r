@@ -32,8 +32,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'then a circuit or oval race with AI cars of the same model or class',
     try: 'Each AI lorry (Scanyah or Volvoh) is on the grid with a trailer of your type, the grid '
       + 'spaced to the rig length and even, you at the back. They pull away without folding up '
-      + 'and take the bends slower than a lorry alone, swung wide so the trailer stays on the road '
-      + 'and slowed by the bend\'s radius and the trailer\'s tip point. Roll or crash one: its load comes off '
+      + 'and take the bends slower than a lorry alone, swung wide so the trailer stays on the '
+      + 'road. Roll or crash one: its load comes off '
       + 'as yours does. After its reset its trailer is behind it again with a full load. With a '
       + 'car, or a lorry with no trailer, nothing changes.',
     wrong: 'An AI lorry with no trailer, or another type; a trailer overlapping a rig beside or '
