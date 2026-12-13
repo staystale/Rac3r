@@ -72,7 +72,7 @@ export function hwGrid(level: HighwayLevel, slot: number, lengthBackM?: number) 
   return { x: pose.x, y: pose.y, h: pose.h };
 }
 // a grid slot's lane (m off the road's base line) and m behind the pole's slot - the formation
-// is carried in it until the green (game/rollgrid.ts). ?rigstart: lengthBackM is the slot's
+// is carried in it until the green (game/rollgrid.ts). lengthBackM is the slot's
 // distance back laid by the cars' lengths (game/gridlen.ts slotBackM): the slot sits no nearer
 // than that, so a rig's trailer has its own length clear (the 14 m rows were for 5 m cars)
 export function hwSlot(level: HighwayLevel, slot: number, lengthBackM = 0) {

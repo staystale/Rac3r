@@ -13,17 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'rigstart',
-    added: '2026-12-13',
-    name: 'Lorries with trailers no longer collide at the highway rolling start',
-    where: 'Test link + &rigstart=1: Highway to Hull, VS AI, a towing Scanyah or Volvoh',
-    try: 'Start the race: the field rolls off in two columns with each lorry and its trailer '
-      + 'clear of the one behind (the grid is longer, the back rows start further back), no '
-      + 'trailer comes off its pin, and the green comes at the same time as before.',
-    wrong: 'Trailers touching the next lorry, a trailer torn off in the first seconds, a '
-      + 'grid of plain cars looking different, any change on circuits or with the switch off.',
-  },
-  {
     id: 'rigfollow',
     added: '2026-12-13',
     name: 'An AI lorry put back brings its trailer, mended and loaded',

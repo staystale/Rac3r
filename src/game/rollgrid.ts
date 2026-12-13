@@ -12,7 +12,6 @@ import { placeInFormation } from '../ai/formation.ts';
 import { lineUpTrailer, type Tractor } from '../physics/trailer.ts';
 import { roadPoseInto } from '../highway.ts';
 import { HW_LINE_M, HW_ROLL_PACE, HW_SLOT_STEP_M, hwPoleS, hwSlot } from '../highwayrace.ts';
-import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { onTrackSmooth, querySubtrack } from '../world/tyrewall.ts';
 import { GRID_STEP, gridColumn } from './grid.ts';
@@ -149,7 +148,7 @@ export function placeField(dt: number) {
 function placeSlot(car: typeof game.car, slot: number, markS: number, speed: number) {
   if (LEVEL.endless) {
     const level = hwLevel(), place = HW_PLACES[slot]
-      ??= hwSlot(level, slot, FIX.rigstart ? slotBackM(slot, HW_SLOT_STEP_M) : 0);
+      ??= hwSlot(level, slot, slotBackM(slot, HW_SLOT_STEP_M));
     placeInFormation(car, roadPoseInto(level, markS - place.backM, place.columnM, ROAD_POSE),
       speed);
     return;
