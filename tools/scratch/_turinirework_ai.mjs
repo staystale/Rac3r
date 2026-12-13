@@ -5,6 +5,7 @@ import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 import { installDeterminism, SETTLE_MS } from '../lib/determinism.mjs';
 import { writeFileSync, readFileSync } from 'node:fs';
 const ROAD = process.env.ROAD || '', TAG = process.env.TAG || 'ai';
+// NOCROWDS=1: turiniCrowds returns none (isolates the roadside crowd boxes that stand across a widened hairpin)
 const GRADE = process.env.GRADE || '0', CAR = process.env.CAR || 'wrz-awd', SECS = +(process.env.SECS || 420);
 const server = await startServer(), browser = await launchBrowser();
 try {
@@ -12,6 +13,7 @@ try {
   const page = await context.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
   await page.addInitScript(installDeterminism);
   if (ROAD) { const body = readFileSync(ROAD, "utf8"); await page.route("**/levels/venues/turini.ts", (route) => route.fulfill({ contentType: "text/javascript", body })); }
+  if (process.env.NOCROWDS) await page.route("**/levels/turinidress.ts", async (route) => { const r = await route.fetch(); const text = await r.text(); await route.fulfill({ response: r, contentType: "text/javascript", body: text.replace(/export function turiniCrowds\(/, "function turiniCrowdsOriginal(") + "\nexport function turiniCrowds() { return []; }\n" }); });
   await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=turini&noaudio=1&skip=world,ground,car${GRADE !== '0' ? '&turinigrade=' + GRADE : ''}`, 'window.__rt');
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
