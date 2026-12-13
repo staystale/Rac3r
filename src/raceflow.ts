@@ -1,4 +1,6 @@
 import type { JokerRule } from './world/types.ts';
+import { FIX } from './core/fixes.ts';
+import { racePace, stagePace, STAGE_MARK } from './raceest.ts';
 // raceflow.ts — AI STAGE 4: HOW A RACE ENDS. Pure bookkeeping on the sim step; main.ts
 // feeds it, hud.ts draws the flag, menu.ts shows the podium + results.
 //
@@ -33,12 +35,14 @@ export interface FlowCar {
   _stageStart?: number | null;   // a stage car's start time
   _stageTime?: number;   // a stage car home before your green: its time (game/grid.ts)
   _predT?: number;   // a stage car's predicted time (main.ts lineRun)
+  _pace?: number;   // ?finishest: its driver's pace factor (ai/traits.ts pace)
 }
 /** One racer's running record. */
 export interface FlowEntry {
   car: FlowCar; player: boolean;
   lapDone: number; lapT0: number; laps: number[]; best: number | null;
   finish: number | null; start: number | null; time?: number;   // stage: its own time
+  mark?: { t: number; prog: number };   // ?finishest, a stage: when it was 10 % of the way
 }
 /** One row of the classified results. */
 export interface FlowResult {
@@ -61,6 +65,7 @@ interface FlowState {
   flow: RaceFlow; entries: FlowEntry[];
   total: number; laps: number;   // the lap length, m; the laps
   joker: JokerRule | null; stage: { finish: number } | null;
+  jokerExtraM: number;   // ?finishest: the joker path's real extra length, m
 }
 
 export const GRACE = 5, WAIT_TOP3 = 15, JOKER_LEFT = 0.6, DNF_X = 2, STAGE_WAIT = 10;
@@ -121,6 +126,9 @@ function stepStage(state: FlowState) {
   for (const entry of entries) {
     const prog = raceProgressOf(entry); if (!isFinite(prog)) continue;
     if (entry.start == null && prog >= 0) entry.start = flow.t;
+    if (FIX.finishest && !entry.mark && entry.start != null && prog >= STAGE_MARK * stage!.finish) {
+      entry.mark = { t: flow.t, prog };
+    }
     if (entry.start != null && entry.finish == null && prog >= stage!.finish) {
       finishStageEntry(flow, entry);
     }
@@ -211,6 +219,7 @@ function stepRace(state: FlowState, dt: number) {
  */
 function estimateFinish(state: FlowState, entry: FlowEntry) {
   const { flow, stage, total, laps, joker } = state;
+  if (FIX.finishest) return estimateOwnPace(state, entry);
   if (stage) {
     // under a quarter of the way (or not started: a later starter): its PREDICTED stage time
     // (main.ts, lineRun), else its pace so far
@@ -226,6 +235,33 @@ function estimateFinish(state: FlowState, entry: FlowEntry) {
   if (joker && (entry.car._jokers || 0) === 0 && left > JOKER_LEFT * total) {
     extra = entry.car._cutPen || 0;
     estT += joker.estCost || 5;
+  }
+  return { t: estT, extra };
+}
+
+/**
+ * ?finishest: the estimated finish of an entry still running when the race ends, from its OWN pace
+ * this race (raceest.ts), the distance it has left and, for an RX car that has not taken its
+ * joker, the joker's real extra length at that pace.
+ * @param state the race-flow state
+ * @param entry the entry
+ * @returns {{t: number, extra: number}} time and penalty seconds
+ */
+function estimateOwnPace(state: FlowState, entry: FlowEntry) {
+  const { flow, stage, total, laps, joker, entries } = state;
+  const prog = raceProgressOf(entry);
+  if (stage) {
+    const pace = stagePace(entry, flow.t), extra = entry.car._cutPen || 0;
+    if (entry.start == null || pace == null) return { t: entry.car._predT || Infinity, extra };
+    return { t: flow.t - entry.start + Math.max(0, stage.finish - prog) / pace, extra };
+  }
+  const left = Math.max(0, laps * total - prog);
+  const pace = racePace(entries, entry, total)
+    ?? Math.max(1, prog) / Math.max(1, flow.t);
+  let estT = flow.t + left / Math.max(1, pace), extra = addPenalty(state, entry);
+  if (joker && (entry.car._jokers || 0) === 0 && left > JOKER_LEFT * total) {
+    extra = entry.car._cutPen || 0;
+    estT += state.jokerExtraM / Math.max(1, pace);
   }
   return { t: estT, extra };
 }
@@ -280,9 +316,10 @@ function homeBefore(stage: { finish: number } | null, entry: FlowEntry): FlowEnt
 }
 
 // cars: [{ car, player }]; total: lap length (m); laps; joker: LEVEL.joker or null
-export function createRaceFlow({ cars, total, laps, joker = null, stage = null }: {
+export function createRaceFlow({ cars, total, laps, joker = null, stage = null, jokerExtraM = 0 }: {
   cars: { car: FlowCar; player?: boolean }[]; total: number; laps: number;
   joker?: JokerRule | null; stage?: { finish: number } | null;
+  jokerExtraM?: number;   // ?finishest: the joker path's real extra length, m
 }): RaceFlow {
   const entries: FlowEntry[] = cars.map(({ car, player }) => homeBefore(stage,
     { car, player: !!player, lapDone: 0, lapT0: 0, laps: [], best: null, finish: null,
@@ -290,7 +327,7 @@ export function createRaceFlow({ cars, total, laps, joker = null, stage = null }
   const flow = { state: 'racing', t: 0, laps, entries: entries, flags: [], endT: null,
     results: null, graceT: null, firstHome: null } as unknown as RaceFlow;   // step / end below
   // shared by the step functions: the flow object and the race setup
-  const state: FlowState = { flow, entries, total, laps, joker, stage };
+  const state: FlowState = { flow, entries, total, laps, joker, stage, jokerExtraM };
   flow.stage = stage;
   flow.step = (dt: number) => stepRace(state, dt);
   flow.end = () => endRace(state);

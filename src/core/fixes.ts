@@ -102,6 +102,12 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?finishest (owner 12-13: an unfinished car's finish estimated from its own pace and driver, its
+  // joker at the joker path's real extra length): the results' estimated rows run the car's own
+  // laps' pace (a stage: its pace since 10 %), else its driver's pace against the field's, and the
+  // RX joker it has not taken costs the extra metres at that pace, not a flat 5 s (raceest.ts,
+  // raceflow.ts, game/session.ts)
+  finishest: atLoad('finishest'),
   // ?pinsnap: only a real reset (vehicle.ts reset) lines a trailer up behind its cab; a cab roll's
   // push is no reset, so a trailer whose pin snapped goes over with its load
   // (physics/trailer.ts wasReset)

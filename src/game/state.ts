@@ -35,7 +35,7 @@ import { LEVEL } from '../world/state.ts';
 export type GameCar = Car & DamageCar & DamageState & {
   _hwf?: RoadFrame | null;   // where it is on the highway's road
   _hwS?: number;   // its road distance last step (the hint for the next frame)
-  _jokers?: number; _cutPen?: number; _prog?: number; _predT?: number;
+  _jokers?: number; _cutPen?: number; _prog?: number; _predT?: number; _pace?: number;
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
   // the levels it was launched at (its class by them - carclass.ts classMates)
   levels?: CarLevels | null;
