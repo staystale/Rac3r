@@ -55,9 +55,10 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Tear a wheel off a car (hit a wall hard, or roll it) and look at the corner, upright '
       + 'and rolled on its side or roof, on a hatchback, an SUV, a sports car and a van. The '
       + 'grey arms that stay are bent in and kept inside the body, a harder hit takes them '
-      + 'further in.',
+      + 'further in. The wishbones, shafts and struts that come off are flung clear and '
+      + 'tumble away, not left lying at the empty wheel.',
     wrong: 'Any grey arm, wishbone or rod still sticking out past the side or the tail of '
-      + 'the car, an arm that vanishes or looks cut flat, or anything different with the '
-      + 'switch off.',
+      + 'the car, a wishbone lying beside it still lined up with the empty hub, an arm that '
+      + 'vanishes or looks cut flat, or anything different with the switch off.',
   },
 ];
