@@ -102,6 +102,10 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?pinsnap: only a real reset (vehicle.ts reset) lines a trailer up behind its cab; a cab roll's
+  // push is no reset, so a trailer whose pin snapped goes over with its load
+  // (physics/trailer.ts wasReset)
+  pinsnap: atLoad('pinsnap'),
   // ?b12traffic (owner rule: every road car in the traffic at its real share): the Fyat Nova
   // 500 F and the Renolt Four in the highway traffic, their weight off the generic hatch
   // (newcars17.ts BATCH12_TRAFFIC, ai/trafficCtx.ts)

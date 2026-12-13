@@ -1011,6 +1011,10 @@ loose cargo follow the cargo switches as the player's. Its corner plan is held t
 of the trailer's tip point (`towFieldTrailer`: the spec's `aiK`, `ai/line.ts planGrips`).
 Without a trailer of your own (a car, or a tractor WITHOUT) nothing changes. Only the circuits'
 and ovals' grids tow; a stage's field does not.
+?PINSNAP (`FIX.pinsnap`): a trailer is lined up behind its cab (`lineUpTrailer`) only after a real
+reset - `vehicle.ts reset()` sets `car.rigReset`, read by `physics/trailer.ts wasReset` and cleared
+by `lineUpTrailer` - not when the tractor merely moved further than its speed explains (a cab
+roll's contact push read as a reset and stood the trailer up, `ROLL_SNAP_W` snapping the pin).
 LOW RANGE (`physics/lowrange.ts`): a car with a two-speed transfer box (`LOW_RANGE`
 by model: the Defunder 110, the Strange Rover) has `car.lowRange`; in low `powertrain.ts` multiplies
 the final drive by `rangeRatio`, `autoShift` holds an upshift the road speed cannot hold
