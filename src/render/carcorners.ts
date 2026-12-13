@@ -19,6 +19,8 @@ import type { CarSprite, RenderCar } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_STRUT, SUSP_WISHBONE,
   WISHBONE_FROM } from "../world/debris.ts";
 import { springColourOf } from './springcolours.ts';
+import { ARM_SPREAD_M } from './armlines.ts';
+import { tuckedKinkMax, tuckedTip } from './armtuck.ts';
 
 // the strut's spring, its top mount, its nut
 const SPRING = '#d0d4da', MOUNT = '#5a5f69', NUT = '#16181d';
@@ -320,14 +322,18 @@ function drawHotEnd(ctx: CanvasRenderingContext2D, axleX: number, endY: number):
  * @param ctx the canvas (the car's frame, sprite px)
  * @param car the car
  * @param sprite its sprite
- * @param wheel the corner: its axle (m), side, half the track and the tyre (px), damage corner
+ * @param wheel the corner: its axle (m), side, half the track and the tyre (px), damage corner;
+ *   tuck (?stubtuck): the body sprite and the px the arms' lines reach either side of the tip, to
+ *   bend the tip in to the body's outline (render/armtuck.ts)
  * @param arms paints the fixed arms to a hub (offset px) from innerY (render/cars.ts); with
- *   it is told what was thrown (SUSP_* bits), and paints only what was not
+ *   it is told what was thrown (SUSP_* bits), and paints only what was not, and the most px its
+ *   kink may be (?stubtuck: Infinity without it)
  */
 export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
   sprite: CarSprite, wheel: { axleX: number; side: number; halfWidth: number; corner: number;
-    tyreLen: number; tyreWid: number },
-  arms: (hub: { x: number; y: number }, innerY: number, thrown: number) => void): void {
+    tyreLen: number; tyreWid: number; tuck?: { body: HTMLCanvasElement; spanPx: number } },
+  arms: (hub: { x: number; y: number }, innerY: number, thrown: number, maxKink: number) => void
+): void {
   const { axleX, side, halfWidth, corner } = wheel, off = car.suspOff?.[corner] ?? 0;
   const innerY = side * (sprite.Wp / 2 - SUBFRAME_M * SPRITE_PPM), hubY = side * halfWidth;
   const share = off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE;
@@ -335,9 +341,21 @@ export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
   const bent = off & SUSP_WISHBONE ? 0 : armBendShare(car.tearSize?.[corner] ?? 0);
   SNAP_HUB.y = innerY + (hubY - innerY) * share * (1 - ARM_PULL_SHARE * bent) - hubY;
   SNAP_HUB.x = -ARM_SWEEP_PX * bent;
+  let maxKink = Infinity;
+  if (wheel.tuck) {
+    const tip = { side, innerY, tipX: axleX * SPRITE_PPM + SNAP_HUB.x, tipY: hubY + SNAP_HUB.y,
+      spanPx: wheel.tuck.spanPx, bent, originX: wheel.tuck.body.width / 2,
+      originY: wheel.tuck.body.height / 2 };
+    const tucked = tuckedTip(wheel.tuck.body, tip);
+    SNAP_HUB.y = tucked.y - hubY;
+    SNAP_HUB.x = tucked.x - axleX * SPRITE_PPM;
+    tip.tipX = tucked.x;
+    tip.tipY = tucked.y;
+    maxKink = tuckedKinkMax(wheel.tuck.body, tip, axleX * SPRITE_PPM - ARM_SPREAD_M * SPRITE_PPM);
+  }
   const gone = armsGone(car, corner);
   drawSubframe(ctx, axleX, innerY, side, gone.bend);
-  arms(SNAP_HUB, innerY, gone.thrown);
+  arms(SNAP_HUB, innerY, gone.thrown, maxKink);
   // (dragging on hard ground - its sparks fly - the snapped end glows)
   if (car.rimSparks?.[corner]) drawHotEnd(ctx, axleX, hubY + SNAP_HUB.y);
   if (off & SUSP_STRUT || bitsOf(car.spec.id).inboardSprings) return;

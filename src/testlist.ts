@@ -47,4 +47,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'the ground, a step or wall at a hairpin, the game behaving differently with the '
       + 'switch off.',
   },
+  {
+    id: 'stubtuck',
+    added: '2026-12-13',
+    name: 'A torn wheel leaves no arms sticking out of the car',
+    where: 'Test link + &stubtuck=1',
+    try: 'Tear a wheel off a car (hit a wall hard, or roll it) and look at the corner, upright '
+      + 'and rolled on its side or roof, on a hatchback, an SUV, a sports car and a van. The '
+      + 'grey arms that stay are bent in and kept inside the body, a harder hit takes them '
+      + 'further in.',
+    wrong: 'Any grey arm, wishbone or rod still sticking out past the side or the tail of '
+      + 'the car, an arm that vanishes or looks cut flat, or anything different with the '
+      + 'switch off.',
+  },
 ];

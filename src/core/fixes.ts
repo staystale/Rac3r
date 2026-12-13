@@ -116,4 +116,9 @@ export const FIX = {
   // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
   // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
   turinigrade: dialAtLoad('turinigrade'),
+  // ?stubtuck=1 (owner 12-13: arms still stick out past the car's side, rolled too): the leftover
+  // arms of a torn wheel on a closed car (below the hit size that throws the wishbone) are bent in
+  // until their tip sits at or inside the drawn body outline, upright and rolled; a bigger hit
+  // takes more in (render/armtuck.ts)
+  stubtuck: atLoad('stubtuck'),
 };

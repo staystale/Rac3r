@@ -5,6 +5,8 @@
 import { SPRITE_PPM } from "./shared.ts";
 import { ARM_PULL_SHARE, ARM_SWEEP_PX, ROD_STUB_SHARE, SUBFRAME, SUBFRAME_HALF_M, SUBFRAME_PX,
   armBendShare, armKinkPx, railBendRad } from "./carcorners.ts";
+import { ARM_SPREAD_M } from "./armlines.ts";
+import { maskedRect, tuckUnderTips } from "./armtuck.ts";
 import type { RenderCarSpec } from "./types.ts";
 import { SNAP_SHARE, SNAP_SHARE_NO_WISHBONE, SUBFRAME_M, SUSP_ROD, SUSP_SHAFT, SUSP_STRUT,
   SUSP_WISHBONE } from "../world/debris.ts";
@@ -58,7 +60,8 @@ function underRail(rect: (x: number, y: number, w: number, h: number, col: strin
 /** Where one corner's parts meet, px: the axle along, the rail's inner y, the hub's y. */
 interface UnderGeo { axle: number; innerY: number; hubY: number; mid: number; side: number }
 /** What a corner lost: its wheel, the SUSP_* bits thrown with it, the thrown ones not drawn. */
-interface UnderLoss { gone: boolean; off: number; thrown: number; bent: number; kinkPx: number }
+interface UnderLoss { gone: boolean; off: number; thrown: number; bent: number; kinkPx: number;
+  outline?: HTMLCanvasElement }
 
 /**
  * A line of 1 px squares from the chassis to the hub, its middle pushed back toward the rear and
@@ -88,17 +91,25 @@ function underKinked(rect: (x: number, y: number, w: number, h: number, col: str
  * @param loss what the corner lost
  * @param kind whether the car is driven at this axle, and whether it is a front corner
  */
-function underArms(rect: (x: number, y: number, w: number, h: number, col: string) => void,
+function underArms(drawRect: (x: number, y: number, w: number, h: number, col: string) => void,
   geo: UnderGeo, loss: UnderLoss, kind: { driven: boolean; front: boolean }): void {
-  const { axle, innerY, hubY, mid, side } = geo, { gone, off, thrown, bent, kinkPx } = loss;
-  const kink = { px: kinkPx, side };
-  const spread = 0.2 * SPRITE_PPM;
+  const { axle, innerY, hubY, mid, side } = geo, { gone, off, thrown, bent } = loss;
+  const kink = { px: loss.kinkPx, side };
+  const rect = maskedRect(drawRect, loss.outline);
+  const spread = ARM_SPREAD_M * SPRITE_PPM, rodX = axle - spread * 0.7;
   const out = (share: number) => innerY + (hubY - innerY) * share;
   // (a bent arm: its end pulled in and swept back - render/carcorners.ts ARM_SWEEP_PX)
-  const armEnd = !gone ? hubY
+  const tips = { armEnd: !gone ? hubY
     : out((off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE)
-      * (1 - ARM_PULL_SHARE * bent));
-  const sweep = ARM_SWEEP_PX * bent;
+      * (1 - ARM_PULL_SHARE * bent)),
+  sweep: ARM_SWEEP_PX * bent, kinkPx: loss.kinkPx,
+  rodEnd: off & SUSP_ROD ? out(ROD_STUB_SHARE) : hubY - side };
+  // (?stubtuck: the tips no further out than the body's drawn outline)
+  if (gone && loss.outline) {
+    tuckUnderTips(loss.outline, { side, axle, innerY, rodX, spread, bent }, tips);
+    kink.px = tips.kinkPx;
+  }
+  const { armEnd, sweep, rodEnd } = tips;
   if (!(thrown & SUSP_WISHBONE)) {
     underKinked(rect, [[axle - spread, innerY], [axle - sweep, armEnd]], { col: UNDER_ARM }, kink);
     underKinked(rect, [[axle + spread, innerY], [axle - sweep, armEnd]], { col: UNDER_ARM }, kink);
@@ -108,7 +119,6 @@ function underArms(rect: (x: number, y: number, w: number, h: number, col: strin
     underKinked(rect, [[axle - 1, mid], [axle - 1 - sweep, shaftEnd]],
       { col: '#5a5d66', sizePx: 2 }, kink);
   }
-  const rodX = axle - spread * 0.7, rodEnd = off & SUSP_ROD ? out(ROD_STUB_SHARE) : hubY - side;
   if (kind.front && !(thrown & SUSP_ROD)) {
     underLine(rect, [rodX, innerY], [rodX, rodEnd], UNDER_ARM);
   }
@@ -126,12 +136,14 @@ function underArms(rect: (x: number, y: number, w: number, h: number, col: strin
  * @param place where the corners sit
  * @param corner the damage corner (0, 1 front; odd +y)
  * @param snap its wheel torn off, what it took (SUSP_* bits), the tearing hit's size, the
- *   corner's impact damage (0..1: a wheel still on kinks its arms by it)
+ *   corner's impact damage (0..1: a wheel still on kinks its arms by it); outline (?stubtuck) the
+ *   body sprite the snapped arms' tips are bent in to
  */
 export function underCorner(
   rect: (x: number, y: number, w: number, h: number, col: string) => void,
   spec: RenderCarSpec, place: UnderPlace, corner: number,
-  snap: { gone: boolean; off: number; tear: number; damage: number }): void {
+  snap: { gone: boolean; off: number; tear: number; damage: number;
+    outline?: HTMLCanvasElement }): void {
   const { mid, track, widthPx } = place, front = corner < 2, side = corner % 2 ? 1 : -1;
   const axle = front ? place.frontAxle : place.rearAxle;
   const { gone, off } = snap, thrown = gone ? off : 0;
@@ -141,7 +153,8 @@ export function underCorner(
   const drive = spec.drive ?? 0;
   const bent = gone && !(off & SUSP_WISHBONE) ? armBendShare(snap.tear) : 0;
   const kinkPx = armKinkPx(snap.damage);
-  underArms(rect, { axle, innerY, hubY, mid, side }, { gone, off, thrown, bent, kinkPx },
+  underArms(rect, { axle, innerY, hubY, mid, side },
+    { gone, off, thrown, bent, kinkPx, outline: gone ? snap.outline : undefined },
     { driven: front ? drive > 0 : drive < 1, front });
   if (gone && off & SUSP_STRUT) rect(axle - 1.5, hubY - side * 2 - 1.5, 3, 3, STRUT_HOLE);
 }
