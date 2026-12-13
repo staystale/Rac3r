@@ -1,7 +1,6 @@
 // ai/driverSteps.ts: the circuit driver's steering, speed, handbrake and slide steps.
 // Closures over one driver's state, racing line, traits and random stream (circuit.ts).
 import { debugValue } from "../core/debug.ts";
-import { FIX } from "../core/fixes.ts";
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip } from "./line.ts";
 import type { profileOf } from "./line.ts";
@@ -21,11 +20,6 @@ const EDGE_DRIFT = 2.0;
 
 type AiPath = CircuitState["path"];
 
-// tools/scratch/_aisteertrace.mjs, lone AI, Thruston / Dongington, hatch and 4x4: the whole lead
-// made the car yaw 1.6x the line rate and swing the steer; 0.5 cut the steer swing 20-40 %, the yaw
-// error 20-30 %, laps 1-2 s quicker)
-// error 20-30 %, laps 1-2 s quicker)
-const AIM_PREVIEW = 0.5;
 // m off its line over which a car steers wholly by the road's heading (blending in from the line)
 const OFF_ROAD_M = 2;
 
@@ -79,13 +73,7 @@ export function steerAim(car: AiCar, path: AiPath, nearIdx: number,
   // the line's; on it, the line's)
   const off = offRoad(path, { nearIdx, frontIdx, aheadIdx: idx(frontIdx + look),
     nextIdx: idx(frontIdx + look + 1) }, latT);
-  let psi = ahead.h - off.turn - car.heading;
-  // (?aisteer: the heading error here whole, the line's turn up to the look point by AIM_PREVIEW)
-  if (FIX.aisteer) {
-    const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
-    psi = wrap(ahead.h - off.turn - frontPt.h) * AIM_PREVIEW + wrap(frontPt.h - car.heading);
-  }
-  psi = Math.atan2(Math.sin(psi), Math.cos(psi));
+  let psi = ahead.h - off.turn - car.heading; psi = Math.atan2(Math.sin(psi), Math.cos(psi));
   // (R2: a car rejoining, not making a move, has its error capped - ai/rejoin.ts)
   const cross = Math.max(-crossMax, Math.min(crossMax, (frontX - frontPt.x) * -Math.sin(frontPt.h)
       + (frontY - frontPt.y) * Math.cos(frontPt.h) - off.lat));
