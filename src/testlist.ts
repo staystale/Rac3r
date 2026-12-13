@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'hissmatch',
+    added: '2026-12-13',
+    name: 'All the tyre hisses at the same volume',
+    where: 'Test link + &hissmatch=1; hit a wall hard (puncture), or hit a bush or debris '
+      + '(slow leak)',
+    try: 'After the blast of a puncture, a slow puncture or a blow-out, and while a tyre '
+      + 'leaks slowly, the hiss should be easy to hear and equally loud in all four.',
+    wrong: 'One hiss clearly louder or quieter than the others; the hiss too loud or still '
+      + 'inaudible; the blast itself changed.',
+  },
+  {
     id: 'leakclick',
     added: '2026-12-13',
     name: 'No endless clicking after a tanker tips over',

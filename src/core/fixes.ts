@@ -147,4 +147,8 @@ export const FIX = {
   // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
   // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
   turinigrade: dialAtLoad('turinigrade'),
+  // ?hissmatch (owner 12-13: the puncture's hiss can't be heard; "all the hisses the same volume"):
+  // the tail of the puncture, the slow puncture and the blow-out and the slow tyre-leak loop each
+  // play at the same level, the puncture tail at HISS_LEVEL_DB (audioliquid.ts); the blasts stay
+  hissmatch: atLoad('hissmatch'),
 };

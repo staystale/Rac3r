@@ -9,7 +9,7 @@
 //  - a WATER leak (engLeak with water left) and an OIL leak (oilLeak with oil left) play the same
 //    trickle, the oil at LIQUID.oilLeakShare; a car leaking both has one voice, the louder.
 import { takeLiquid } from '../liquidqueue.ts';
-import { LIQUID } from '../audioliquid.ts';
+import { LIQUID, tyreLeakGain } from '../audioliquid.ts';
 import type { LeakEvent, LiquidEvent } from '../audioliquid.ts';
 import { game, shared } from './state.ts';
 import { isSirenQuiet } from './sirens.ts';
@@ -73,7 +73,7 @@ export function addLeaks(car: LeakyCar, isOwn: boolean, distanceM: number,
   leaks: LeakEvent[]): void {
   const air = tyreAir(car);
   if (air > 0) {
-    leaks.push({ key: car, isTyre: true, level: LIQUID.tyreLeak * air, isOwn, distanceM });
+    leaks.push({ key: car, isTyre: true, level: tyreLeakGain() * air, isOwn, distanceM });
   }
   const water = leakLevel(car.engLeak, car.engWater, LIQUID.waterLeak);
   const oil = leakLevel(car.oilLeak, car.engOil, LIQUID.waterLeak * LIQUID.oilLeakShare);

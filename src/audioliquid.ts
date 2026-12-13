@@ -15,6 +15,7 @@ import { onAudioReset } from './audioreset.ts';
 import { crashNearness } from './audiocrash.ts';
 import { fadeAndStop } from './audiofade.ts';
 import type { LiquidKind } from './liquidqueue.ts';
+import { FIX } from './core/fixes.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
@@ -27,6 +28,32 @@ const HISS_TRIM = 10 ** (HISS_TRIM_DB / 20);
 const HISS_FROM_S: Partial<Record<string, number>> = { blowout: 0.38, puncture: 0.3,
   slowpunct: 0.28 };
 const HISS_SETTLE_S = 0.05;
+
+// ?hissmatch (owner 12-13: "all the hisses the same volume ... maybe how it was before to -4 dB"):
+// every hiss plays at the level the puncture's tail has at this trim, dB under the files' own level
+// (the foreman's reading of "-4 dB"; 0 = the puncture's tail as baked, -10 = the old trim).
+// THE ONE NUMBER TO CHANGE.
+export const HISS_LEVEL_DB = -4;
+// dB each hiss is trimmed from HISS_LEVEL_DB so that all four land on the puncture's tail level
+// (the puncture is 0). Measured as played (tools/scratch/_hissmeasure.mjs: the file at the
+// context's rate x its LIQUID gain x the trim's settle; the rms of the hiss window: the puncture
+// 0.5 s-end, the slow puncture 0.38 s-end, the blow-out 0.48 s-end, the loop whole at full air),
+// at trim 0 dB: puncture -39.13, slowpunct -42.40, blowout -31.49, loop -29.87 dBFS. The slow
+// leak's rateFloor / air fade stays on top of its level. (The in-game output tap matched: 0.1 dB.)
+const HISS_MATCH_DB: Record<string, number> = { puncture: 0, slowpunct: 3.22, blowout: -10.69,
+  loop: -9.24 };
+/**
+ * The linear trim of a hiss.
+ * @param name 'puncture', 'slowpunct', 'blowout' or 'loop'
+ * @returns the factor: today's, or with ?hissmatch the matched one
+ */
+const hissTrim = (name: string): number => FIX.hissmatch
+  ? 10 ** ((HISS_LEVEL_DB + (HISS_MATCH_DB[name] ?? 0)) / 20) : HISS_TRIM;
+/**
+ * The slow tyre-leak loop's gain at full air (game/liquidsounds.ts).
+ * @returns the gain
+ */
+export const tyreLeakGain = (): number => 0.6 * hissTrim('loop');
 
 // THE LEVELS, one table (gain on the baked files, which keep the picked clips' own levels: bursts
 // peak 0.6-0.7, the loops 0.35)
@@ -143,7 +170,7 @@ export function playLiquid(ctx: BaseAudioContext, own: AudioNode, world: AudioNo
     if (tailFrom !== undefined) {
       const tailAtS = ctx.currentTime + tailFrom;
       gain.gain.setValueAtTime(pick.gain * near, tailAtS);
-      gain.gain.setTargetAtTime(pick.gain * near * HISS_TRIM, tailAtS,
+      gain.gain.setTargetAtTime(pick.gain * near * hissTrim(event.kind), tailAtS,
         HISS_SETTLE_S);
     }
     source.connect(gain);
