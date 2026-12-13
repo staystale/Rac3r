@@ -128,4 +128,9 @@ export const FIX = {
   // its grip from its tyres' slip and scales its speeds by it (ai/patchPlan.ts, line.ts,
   // driverFelt.ts)
   feltgrip: atLoad('feltgrip'),
+  // ?turiniprops (CI propcheck: 9 solid props on Col de Turini's road): a corner block or crowd
+  // moved off its bend must clear EVERY leg of the road (it landed on the hairpin's other leg), a
+  // one whose body overlaps the road moves too, a sponsor board lying on any leg is dropped
+  // (world/levels/turiniclear.ts offTheRoad)
+  turiniprops: atLoad('turiniprops'),
 };

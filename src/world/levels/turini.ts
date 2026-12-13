@@ -13,6 +13,7 @@
 // and snow in the shade (the weather).
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
 import { onTrack, querySubtrack } from '../tyrewall.ts';
+import { FIX } from '../../core/fixes.ts';
 import { SURFACES } from '../surfaces.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { hillClimbOf } from '../../highway/hillground.ts';
@@ -102,7 +103,8 @@ export function buildTurini(): Level {
   // (the corner dressing standing on the road moves to the outside of its bend)
   const solid = [...trees, ...cut, ...houses];
   const clear = <T extends { kind?: string; x: number; y: number }>(items: T[],
-    blockers: { x: number; y: number; s?: number }[]) => offTheRoad(sub, finish, items, blockers);
+    blockers: { x: number; y: number; s?: number }[]) => offTheRoad(sub, finish, items, blockers,
+      FIX.turiniprops);
   // (the loose dressing stays put: each a metre across for the overlap test)
   const loose = dressing.cones.map((cone) => ({ x: cone.x, y: cone.y, s: 1 }));
   const crowds = clear(turiniCrowds(sub, finish), [...solid, ...loose]);
