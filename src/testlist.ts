@@ -13,6 +13,16 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'leakclick',
+    added: '2026-12-13',
+    name: 'No endless clicking after a tanker tips over',
+    where: 'Test link + &leakclick=1; the Scanyah with a fuel tanker; roll it over and wait',
+    try: 'Tip the rig and let the fuel run out. After the liquid ends it should go quiet, '
+      + 'no repeating clicks or ticks while the wreck lies still.',
+    wrong: 'Clicks repeating every fraction of a second after the leak; a part sound missing '
+      + 'while the cab is still rolling over debris; the liquid sound changed.',
+  },
+  {
     id: 'pinsnap',
     added: '2026-12-12',
     name: 'A lorry that rolls hard throws its trailer and load',
