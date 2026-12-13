@@ -4,6 +4,24 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-06 (midday). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-13 02:15, owner asleep)
+
+Foreman round300 at 669f54a5, SERVED on both links (owner + test), page errors none. Switches under
+test: b12traffic, aitrailers, loosesolid, stubkink, feltgrip (+ soundtest tool). 12-12 evening: 32
+switches PASSED and made default (worker S, 7f502c19). Owner phone tests waiting: loosesolid, stubkink,
+feltgrip, b12traffic; recheck lorry pull + Dakar compass ticks (rigpull/dakarhint now default).
+OPEN QUESTIONS to the owner: (1) container restitution 0.45 -> car-car 0.25? (2) rolled trailer keeps
+its upright collision width (invisible wall) - fix? (3) clear the ~185 old worker folders (each checked
+merged first)? (4) a real Fiat 500 F licensed figure?
+WORKER U (worker/rigdrive 72e38b28, NOT merged): ?pinsnap PROVEN (reset() sets car.rigReset; wasReset
+reads it; a cab roll's push no longer rights the trailer). AI rig line (ai/rigLine.ts: speed at the
+trailer axle 0.6 of tip point, lean, keep-on) gives fewer offs / more laps / slightly fewer folds BUT
+rolls doubled (Thruston 1.11 -> 2.42, oval 0.69 -> 2.13) and hits up -> not merged (measurably-better
+rule). RETASKED 02:15: root cause of a lone rig entering R17 at 10 m/s vs a 7 m/s plan, then the
+bunching, lean 6-seed keep/drop, full tables vs base. Second PC on overnight for the batteries.
+CI: one end-of-day run pushed on 669f54a5 (12-13 02:15).
+Disk: ~10.9 GB free after deleting 3 ref copies + 15 merged worktrees (junction first).
+
 ## Where we are (12-12 morning)
 
 12-10 08:38 to 12-12: no Rac3r work (12-11 was the local AI setup). Laptop rebooted in between:
