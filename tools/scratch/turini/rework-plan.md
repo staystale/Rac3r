@@ -162,39 +162,42 @@ Code needed (names follow the Dakar's):
 
 ## 5. Props (the owner's note e)
 
-`_turinirework_props.mjs` (whole footprint of every prop and loose object, nearest centre line minus the 3.5 m
-half width = "edge gap"; the road's own tyre-stack wall at the end of the stop zone excluded: 36 pieces, on
-purpose). The light dressing (cones, tape posts, flags, chevrons, stones) is meant to stand at the edge: counts
-only. The solid pieces (crowds 14 x 4 m, blocks, marshals) are listed:
+`_turinirework_props.mjs` checks the whole footprint of every solid (the level's own boxes: a crowd is 14 x 4 m, a
+sponsor board 18 x 1.2 m, a block 5 x 5 m, a marshal 2.4 x 2) and every other prop or loose object, against the road
+centre line: "edge gap" = nearest distance to a centre line minus the 3.5 m half width (negative = overlapping the road).
+The 36 tyre stacks of the wall at the end of the stop zone are excluded (on purpose). Light dressing (cones, tape posts, flags,
+chevrons, stones) is meant to stand at the edge: counts only.
 
 | | on the road (gap < 0) | within 1 m of the edge | within 1-2.5 m |
 |---|---|---|---|
-| today, default | 82 (crowd 13, block 7, marshal 1, board 1, stone 4, cone 13, chevron 6, flag 1, tyre stacks 36) | 532 | 1044 |
-| today, `?turiniprops=1` | 53 (crowd 9, stone 4, cone 2, chevron 2, tyre stacks 36) | 536 | 1045 |
-| NEW road, default | 55 (crowd 15, block 1, stone 3, tyre stacks 36) | 447 | 1172 |
-| NEW road, `?turiniprops=1` | 54 (crowd 15, stone 3, tyre stacks 36) | 446 | 1173 |
+| today, default | 84 (block 7, board 1, marshal 3, crowd 13, stone 4, cone 13, chevron 6, flag 1, tyre stacks 36) | 532 | 1042 |
+| today, `?turiniprops=1` | 56 (marshal 3, crowd 9, stone 4, cone 2, chevron 2, tyre stacks 36) | 535 | 1043 |
+| NEW road, default | 56 (block 1, board 1, crowd 15, stone 3, tyre stacks 36) | 448 | 1167 |
+| NEW road, `?turiniprops=1` | 54 (crowd 15, stone 3, tyre stacks 36) | 447 | 1169 |
 
-Solid pieces on or within 1 m of the road, road m (edge gap in m, negative = overlapping the road):
+Solid pieces on the road or within 1 m of its edge, by road m (edge gap in m):
 
-- today, `?turiniprops=1`: crowd 1255 (-3.0), 1754 (0.25), 2031 (-3.5), 2194 (-3.4), 3052 (-3.3), 3308 (-2.8),
-  4245 (-2.1), 4293 (-3.3), 4781 (-3.3), 5413 (-3.5); marshals 2122, 2238, 3831, 5080, 5457 (0.9 m).
-- today, default: the same plus blocks 1255 (1.0), 2245 (-3.3), 3308 (-1.9), 3851 (-3.4), 4345 (-3.4), 4837
-  (-2.9), 5037 (-3.4), 5469 (-3.3), board 3800 (-2.6), crowds 1029, 1134, 1267, 3799, 5036, 5269.
-- NEW road, `?turiniprops=1`: crowd 1502 (0.03), 1725 (1.0), 1986 (-3.3), 2032 (-2.6), 2174 (-3.4), 2186 (-3.3),
-  2762 (-0.7), 3824 (-3.2), 3833 (-2.8), 4274 (0.6), 4330 (-3.5), 4334 (-3.4), 4825 (-3.4), 4838 (-3.3), 5037
-  (-3.3), 5045 (-2.9), 5307 (-3.3), 5471 (-3.5); block 5461 (1.0).
+- today, `?turiniprops=1`: crowd 1255 (-3.0), 1754 (0.25), 2031 (-3.5), 2194 (-3.4), 3052 (-3.3), 3308 (-2.8), 4245 (-2.1),
+  4293 (-3.3), 4781 (-3.3), 5413 (-3.5); boards 1257 (0.57), 1522 (0.83); marshals 2123 (0.04), 2237 (-0.07), 3832 (0.03),
+  5079 (-0.2), 5457 (-0.06).
+- today, default: the same plus blocks 1255 (1.0), 2245 (-3.3), 3308 (-1.9), 3851 (-3.4), 4345 (-3.4), 4837 (-2.9), 5037 (-3.4),
+  5469 (-3.3), board 3809 (-3.3, across the hairpin), crowds 1029, 1134, 1267, 3799, 5036, 5269, marshal 4967 (-1.7).
+- NEW road, `?turiniprops=1`: crowd 1502 (0.03), 1725 (1.0), 1986 (-3.3), 2032 (-2.6), 2174 (-3.4), 2186 (-3.3), 2762 (-0.7),
+  3824 (-3.2), 3833 (-2.8), 4274 (0.6), 4330 (-3.5), 4334 (-3.4), 4825 (-3.4), 4838 (-3.3), 5037 (-3.3), 5045 (-2.9), 5307 (-3.3),
+  5471 (-3.5); board 2816 (0.84); block 5461 (1.0).
+- NEW road, default adds: board 3854 (-1.5), blocks 4314 (0.24), 5027 (-0.8), crowds 1999, 4326, 5039, 5309.
 
-Why: a "crowd" is a straight 14 x 4 m box laid along the bend. At a hairpin the box's ends reach the other leg
-(a -3.4 m edge gap is a box end on the other leg's centre line); the `?turiniprops` test only keeps the
-box's reach clear of the nearest leg (`turiniclear.ts`). The AI field test showed it matters: on the new road
-three AI cars stop dead at road m 3847-3853, the hairpin where the crowds at 3824 and 3833 sit across the road
-(they are solids). Widening a hairpin leaves a straight box on a curve, so the new road needs the fix to
-land with it.
+Why: a "crowd" is a straight 14 m box laid along the bend. At a hairpin the box's ends reach the other leg (a -3.4 m edge
+gap is a box end on the other leg's centre line); `?turiniprops` only keeps the box's reach clear of the nearest leg
+(`turiniclear.ts`). The AI field test showed it matters (section 3): on the new road with the default props three AI cars
+stop dead at road m 3835-3853, the hairpin where board 3854 lies across the road, and they stay stuck at dial 0.05 (almost no
+climb), so it is the board, not the grade. A wider hairpin leaves a straight box on a curve, so the new road needs this fix
+to land with it.
 
-Fix for the build: `offTheRoad` (and the crowd/block placer in `turinidress.ts`) tests the whole footprint
-(corners and edge middles, as `_turinirework_props.mjs` does) against every leg, moves the piece along the
-outside of the bend and shortens a crowd where the bend is too tight, drops it when there is no room; the CI
-propcheck gets the same test (anything with a footprint point under 1 m from the road edge fails).
+Fix for the build: `offTheRoad` (and the placer in `turinidress.ts`) tests the whole footprint (corners and edge middles, as
+`_turinirework_props.mjs` does) against every leg, moves the piece along the outside of the bend and shortens a crowd where
+the bend is too tight, drops it when there is no room; `?turiniprops=1` becomes the only behaviour; the CI propcheck gets the
+same footprint test (any piece with a footprint point under 1 m from the road edge fails).
 
 ## 6. Files for the build
 

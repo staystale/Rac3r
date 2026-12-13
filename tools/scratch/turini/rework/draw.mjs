@@ -10,6 +10,7 @@ export class Canvas {
   ring(x, y, r, wpx, c) { const n = Math.ceil(r * 6) + 12; const p = []; for (let i = 0; i <= n; i++) p.push([x + Math.cos(i / n * 6.2832) * r, y + Math.sin(i / n * 6.2832) * r]); this.line(p, wpx, c); }
   rect(x, y, w, h, c, a = 1) { for (let j = Math.max(0, y | 0); j < Math.min(this.h, y + h); j++) for (let i = Math.max(0, x | 0); i < Math.min(this.w, x + w); i++) { const o = (j * this.w + i) * 4; for (let k = 0; k < 3; k++) this.px[o + k] = this.px[o + k] * (1 - a) + c[k] * a; } }
   text(str, x, y, sc, c) { let cx = x; for (const ch of String(str)) { const g = FONT[ch] || FONT[ch.toUpperCase()] || FONT[' ']; for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (g[j * 3 + i] === '1') this.rect(cx + i * sc, y + j * sc, sc, sc, c); cx += 4 * sc; } return cx; }
+  blit(src, ox, oy) { for (let j = 0; j < src.h; j++) for (let i = 0; i < src.w; i++) { const X = i + ox, Y = j + oy; if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) continue; const s = (j * src.w + i) * 4, o = (Y * this.w + X) * 4; for (let k = 0; k < 3; k++) this.px[o + k] = src.px[s + k]; } }
   save(path) { writeFileSync(path, encodePng(this.w, this.h, this.px.length === this.w * this.h * 4 ? Buffer.from(this.px) : this.px)); }
 }
 // view: maps world m to px

@@ -24,12 +24,12 @@ secs.forEach((s, n) => {
   const a = Math.max(0, s.from - 60), b = Math.min(dO.at(-1), s.to + 60), seg = old.slice(idx(dO, a), idx(dO, b));
   // new road points within 40 m of the old section's bbox, plus the matching stretch
   const ob = bboxOf(seg, 0); const near = neu.filter((p) => p[0] > ob.x0 - 70 && p[0] < ob.x1 + 70 && p[1] > ob.y0 - 70 && p[1] < ob.y1 + 70);
-  const bbx = bboxOf([...seg, ...near], 25), w = 760, h = 900, cv = new Canvas(w * 2 + 6, h), vw = view(bbx, w, h, 20);
+  const bbx = bboxOf([...seg, ...near], 25), w = 760, h = 900, cv = new Canvas(w * 2 + 6, h), cvA = new Canvas(w, h), cvB = new Canvas(w, h), vw = view(bbx, w, h, 20);
   const sh = (f) => (p) => { const q = vw.map(p); return [q[0] + f, q[1]]; };
   const fit = (r, d) => r.filter((p) => p[0] > bbx.x0 && p[0] < bbx.x1 && p[1] > bbx.y0 && p[1] < bbx.y1);
-  drawRoad(cv, { s: vw.s, map: sh(0) }, old, { limit: LIM, labelEvery: 100, fs: 2, tick: 2.5, every: 100 });
-  drawRoad(cv, { s: vw.s, map: sh(w + 6) }, neu, { limit: LIM, labelEvery: 100, fs: 2, tick: 2.5, every: 100 });
-  cv.rect(w, 0, 6, h, [150, 150, 150]); cv.text('BEFORE S' + (n + 1), 14, h - 34, 4, [20, 20, 20]); cv.text('AFTER S' + (n + 1), w + 20, h - 34, 4, [20, 20, 20]);
+  drawRoad(cvA, { s: vw.s, map: sh(0) }, old, { limit: LIM, labelEvery: 100, fs: 2, tick: 2.5, every: 100 });
+  drawRoad(cvB, { s: vw.s, map: sh(0) }, neu, { limit: LIM, labelEvery: 100, fs: 2, tick: 2.5, every: 100 });
+  cv.blit(cvA, 0, 0); cv.blit(cvB, w + 6, 0); cv.rect(w, 0, 6, h, [150, 150, 150]); cv.text('BEFORE S' + (n + 1), 14, h - 34, 4, [20, 20, 20]); cv.text('AFTER S' + (n + 1), w + 20, h - 34, 4, [20, 20, 20]);
   cv.text(Math.round(150 / vw.s) + ' M', w - 100, h - 34, 2, [30, 30, 30]); cv.rect(w - 100 - 0, h - 20, 100 * 0 + 150 * vw.s * 0 + 40, 0, [0, 0, 0]);
   cv.save(R + `closeup-s${n + 1}-${Math.round(s.from)}-${Math.round(s.to)}.png`);
 });
