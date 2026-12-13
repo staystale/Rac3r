@@ -1,0 +1,11 @@
+PC repo2 at 9328ba16c027faeab626a9b39d3cb8b894d947a0 
+thruston hatch-rwd diff 2 x6 seed 7: 215 s | contact 1.2 s in 16 events ({"start":0,"noseTail":7,"side":9}) | order changes 11 | PASSES 7 | INCIDENTS 1 {"off":1,"spin":0,"hit":0,"reset":0} | FOLLOW 69 s
+thruston hatch-rwd diff 2 x6 seed 3: 219 s | contact 1.7 s in 14 events ({"start":0,"noseTail":13,"side":1}) | order changes 5 | PASSES 4 | INCIDENTS 1 {"off":0,"spin":1,"hit":0,"reset":0} | FOLLOW 59 s
+castle-cum hatch-rwd diff 2 x6 seed 7: 187 s | contact 5.0 s in 35 events ({"start":0,"noseTail":14,"side":21}) | order changes 12 | PASSES 8 | INCIDENTS 2 {"off":1,"spin":1,"hit":0,"reset":0} | FOLLOW 71 s
+castle-cum hatch-rwd diff 2 x6 seed 3: 187 s | contact 5.5 s in 31 events ({"start":0,"noseTail":7,"side":24}) | order changes 9 | PASSES 6 | INCIDENTS 1 {"off":0,"spin":1,"hit":0,"reset":0} | FOLLOW 69 s
+brands-snatch hatch-rwd diff 2 x6 seed 7: 255 s | contact 22.9 s in 441 events ({"start":3,"noseTail":257,"side":181}) | order changes 12 | PASSES 11 | INCIDENTS 2 {"off":1,"spin":0,"hit":0,"reset":1} | FOLLOW 68 s
+brands-snatch hatch-rwd diff 2 x6 seed 3: 250 s | contact 4.6 s in 53 events ({"start":12,"noseTail":38,"side":3}) | order changes 6 | PASSES 6 | INCIDENTS 1 {"off":1,"spin":0,"hit":0,"reset":0} | FOLLOW 80 s
+naffcar hatch-rwd diff 2 x6 seed 7: 103 s | contact 1.2 s in 7 events ({"start":0,"noseTail":4,"side":3}) | order changes 13 | PASSES 15 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 21 s
+naffcar hatch-rwd diff 2 x6 seed 3: 102 s | contact 0.0 s in 0 events ({"start":0,"noseTail":0,"side":0}) | order changes 13 | PASSES 8 | INCIDENTS 0 {"off":0,"spin":0,"hit":0,"reset":0} | FOLLOW 19 s
+INCIDENTS diff 2: 8 in 8 races = 1.0 per race ({"off":4,"spin":3,"hit":0,"reset":1})
+TOTAL diff 2: passes 65 | contact 42.1 s / 597 events | resets 1 | off-road 37 car-s | following 456 car-s | kinds {"start":15,"noseTail":340,"side":242}
