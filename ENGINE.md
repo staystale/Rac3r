@@ -1020,6 +1020,7 @@ by `lineUpTrailer` - not when the tractor merely moved further than its speed ex
 roll's contact push read as a reset and stood the trailer up, `ROLL_SNAP_W` snapping the pin).
 ?LEAKCLICK (`FIX.leakclick`): a car or trailer lying still on a loose part (a rolled tanker's cab on a panel) no
 longer notes a drive-over every `CRASH_PARTS.cooldownS`; `cones/coneCar.ts hitByCar` notes it only at 0.5 m/s or more.
+?HISSMATCH (`FIX.hissmatch`): the tyre and liquid sounds (`audioliquid.ts`: one-shots from `liquidqueue.ts` notes, leak loops from `game/liquidsounds.ts`) trim four hisses: the tails of the puncture, slow puncture and blow-out after `HISS_FROM_S`, and the slow tyre-leak loop. Today all four share `HISS_TRIM_DB` (-10) and play at -49 / -51 / -40 / -40 dBFS. With the switch each plays at the puncture tail's level at `HISS_LEVEL_DB` (-4, the one number to change; -43.1 dBFS), by its own offset in `HISS_MATCH_DB` measured by `tools/scratch/_hissmeasure.mjs` (the file as played x gain x settle, the hiss window's rms). The blasts are untouched; the loop keeps its rate / air fade.
 LOW RANGE (`physics/lowrange.ts`): a car with a two-speed transfer box (`LOW_RANGE`
 by model: the Defunder 110, the Strange Rover) has `car.lowRange`; in low `powertrain.ts` multiplies
 the final drive by `rangeRatio`, `autoShift` holds an upshift the road speed cannot hold

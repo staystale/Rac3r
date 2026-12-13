@@ -146,4 +146,8 @@ export const FIX = {
   // trailer lying still on a loose part no longer sounds a drive-over again every 0.3 s for ever;
   // only a car moving 0.5 m/s or more drives over a part (cones/coneCar.ts hitByCar)
   leakclick: atLoad('leakclick'),
+  // ?hissmatch (owner 12-13: the puncture's hiss can't be heard; "all the hisses the same volume"):
+  // the tail of the puncture, the slow puncture and the blow-out and the slow tyre-leak loop each
+  // play at the same level, the puncture tail at HISS_LEVEL_DB (audioliquid.ts); the blasts stay
+  hissmatch: atLoad('hissmatch'),
 };
