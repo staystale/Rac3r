@@ -22,7 +22,6 @@ import { restOnGround } from '../ai/formation.ts';
 import { queueInput } from './stagequeue.ts';
 import { RESET_BACK, RESET_ANG } from './session.ts';
 import { shared, game } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { activeLamps } from '../world/lamps.ts';
 import {
   behindRecord, freeLapSpot, freeShoulderSpot, stuckWatchFires, lostTrailerTooLong,
@@ -68,8 +67,8 @@ export function aiReset(entry: HurtEntry, behind = false) {
     car._hwf = null;
     entry.drv.relocate();
     repair(car);
-    // (?rigfollow: its trailer lined up behind it now, mended and refilled, as the circuit's)
-    if (FIX.rigfollow) mendAiRig(car as unknown as Tractor);
+    // (its trailer lined up behind it now, mended and refilled, as the circuit's)
+    mendAiRig(car as unknown as Tractor);
     entry.hurtWait = null;
     return;
   }
@@ -305,9 +304,9 @@ export function stepAIStuck(entry: AiEntry, dt: number) {
   // (?pitstops: an AI standing in its box is not stuck)
   const inBox = (entry.drv.state as { pit?: { phase: string } }).pit?.phase === 'stopped';
   const paused = held || inBox || entry.hurtWait != null;
-  // (?rigfollow: a trailer off its pin the usual wait puts its AI back, with a new trailer)
+  // (a trailer off its pin the usual wait puts its AI back, with a new trailer)
   if (stuckWatchFires(entry, paused, dt) || highwayOffTooLong(entry, dt)
-    || (FIX.rigfollow && lostTrailerTooLong(entry, paused, dt))) {
+    || lostTrailerTooLong(entry, paused, dt)) {
     aiReset(entry, true);
   }
 }
@@ -333,8 +332,8 @@ export function recoverAI(entry: AiEntry) {
   reset(car, nearest.x, nearest.y, nearest.heading);
   hazardsAfterReset(car);
   entry.drv.relocate();
-  // (?rigfollow: its trailer lined up behind it at once, not at the next step)
-  if (FIX.rigfollow) mendAiRig(car as unknown as Tractor);
+  // (its trailer lined up behind it at once, not at the next step)
+  mendAiRig(car as unknown as Tractor);
 }
 
 /**

@@ -184,7 +184,7 @@ function beachedTooLong(entry: AiEntry, dt: number): boolean {
 }
 
 /**
- * ?rigfollow: the LOST TRAILER watch for one step - true once an AI rig's trailer has been off its
+ * The LOST TRAILER watch for one step - true once an AI rig's trailer has been off its
  * pin for the usual stuck wait (STUCK_RESET_S), so it is put back with a new trailer and not left
  * to race without one. Not counted while the cab is held, rolling (its own put-back) or the rig
  * has no trailer.

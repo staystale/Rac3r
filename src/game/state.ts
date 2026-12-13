@@ -95,7 +95,7 @@ export interface AiEntry {
   inGate: boolean;
   offT?: number;   // seconds off the road
   beachT?: number;   // seconds off the road and slow (game/aistuck.ts)
-  lostT?: number;   // seconds its trailer has been off its pin (?rigfollow: game/aistuck.ts)
+  lostT?: number;   // seconds its trailer has been off its pin (game/aistuck.ts)
   coolFrom?: { speed: number; t: number };   // its m/s and the race's s at the flag
   // where it has stood, since when, and whether it has backed up (game/aistuck.ts)
   stuckWatch?: StuckWatch;

@@ -73,7 +73,7 @@
 // and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
 // dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13; trailwheels,
 // hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and b12traffic passed
-// 12-13; soundlevels, oiltanker and rigstart passed 12-13.)
+// 12-13; soundlevels, oiltanker, rigstart and rigfollow passed 12-13.)
 import { envValue } from './debug.ts';
 
 /**
@@ -126,14 +126,6 @@ export const FIX = {
   // until their tip sits at or inside the drawn body outline, upright and rolled; a bigger hit
   // takes more in (render/armtuck.ts)
   stubtuck: atLoad('stubtuck'),
-  // ?rigfollow=1 (owner 12-13: an AI rig's trailer sometimes stayed or vanished when its cab was
-  // put back): an AI cab put back on the endless road or by recoverAI gets its trailer lined up
-  // behind it AT ONCE, refitted with its full load and mended, as a circuit put-back already does
-  // (it stayed where it was, damaged and short of load, hundreds of metres off and undrawn until
-  // the next step: game/ai.ts aiReset, recoverAI); the AI's and the traffic rigs' trailers count
-  // among the live cars of the crash sounds, so a removed rig's sounds are cut with its cab
-  // (game/crashsounds.ts)
-  rigfollow: atLoad('rigfollow'),
   // ?airework=1 (owner 12-13: the AI goes off the road and piles up more than it should): the AI's
   // steering aims at the road's own turn over a wheelbase, not over the whole look-ahead (it
   // over-aimed 2-3x into bends and rang), and the speed plan, start and Pembreezy fixes that go
