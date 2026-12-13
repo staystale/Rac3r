@@ -3,6 +3,7 @@
 import { carsOnPitLane, pitStep } from "./driverPits.ts";
 import { profileOf } from "./line.ts";
 import { driveOut } from "./driveOut.ts";
+import { FIX } from "../core/fixes.ts";
 import { jokerStep } from "./driverJoker.ts";
 import { carsStep, obstacleAvoid } from "./driverTraffic.ts";
 import { ownSideCap, capLat } from "./driverOncoming.ts";
@@ -242,6 +243,25 @@ function noteHeld(state: Drv["state"], ctx: DriveCtx) {
   clearHeldPlan(state, !!ctx.hold);
 }
 
+/**
+ * Where the rest of a drive step goes on from. ?jokeridx: a switch onto the joker branch or the pit
+ * lane (jokerStep, pitStep) put the branch's path and index 0 into the state, but the step still
+ * held the main line's path and index, and a reader of the state's path (hairpinFollow planDecel)
+ * took the main line's index into the branch's points (past its end: it threw). With the switch
+ * on, the step goes on from the new path and its index.
+ * @param drv the driver
+ * @param spec the car's spec
+ * @param held the path, index and speed profile the step held
+ * @returns the path, index and profile to go on from
+ */
+function afterSwitch(drv: Drv, spec: AiCar["spec"], held: { path: AiPath; nearIdx: number;
+  prof: ReturnType<typeof profileOf> }) {
+  const { state, main, traits } = drv;
+  if (!FIX.jokeridx || state.path === held.path) return held;
+  return { path: state.path, nearIdx: state.i!,
+    prof: profileOf(state.path, spec, main, traits.kBrake, traits.paceK) };
+}
+
 /** One drive tick: the controls for this car from the driver context, or a drive-out move. */
 export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const { rnd, main, state, jLaps } = drv;
@@ -262,10 +282,10 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
     if (out) return out;
   }
   const lap = ctx.lap || Math.max(1, state.lap), laps = ctx.laps || jLaps;
-  const path = state.path, size = path.n, idx = (pos: number) => (
-      path.closed ? ((pos % size) + size) % size : Math.max(0, Math.min(size - 1, pos)));
-  const nearIdx = state.i!; let prof = profileOf(path, spec, main, drv.traits.kBrake,
-    drv.traits.paceK);
+  let path = state.path, nearIdx = state.i!;
+  const idx = (pos: number) => (path.closed ? ((pos % path.n) + path.n) % path.n
+    : Math.max(0, Math.min(path.n - 1, pos)));
+  let prof = profileOf(path, spec, main, drv.traits.kBrake, drv.traits.paceK);
   const others = ctx.cars || [];
   const push = battleStep(drv, car, others);
   // ---- JOKER: decide once per lap ~220 m before the branch; take it at the switch point (and a
@@ -274,6 +294,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const pitWant = pitStep(drv, car, ctx, { path, nearIdx, lap, laps, crossed: ctx.crossed });
   const jCap = Math.min(jokerStep(drv, car, ctx, path, nearIdx, lap, laps), capOf(ctx),
     pitWant.cap);
+  ({ path, nearIdx, prof } = afterSwitch(drv, spec, { path, nearIdx, prof }));
 
   // ---- MISTAKES (requirement: genuine subtle driving errors that lead to crashes and / or slower
   // lap times), drawn per corner ~45 m out

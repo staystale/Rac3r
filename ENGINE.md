@@ -344,6 +344,22 @@ the old plan); the plan had asked 0.9 g across and 0.7 of the brakes at the same
 attack, cover, pit move, a car in its way) or another car is within 6 m. The steering law
 (`steerLaw.ts`, the look-ahead aim in `driverSteps.ts steerAim`) is unchanged: a wheelbase-scaled
 lead, a front-slip lead and more yaw damping were each measured and were not better.
+?jokercost (12-13, behind the switch): the results table's guess for an unfinished RX car that has not
+taken its joker (`raceflow.ts estimateFinish`) is the venue's own `JokerRule.estCost` (`VenueSpec.jokerCost`;
+Slidden Hill and Knobhill set it in their level files), else 5 s; a negative cost would stand as
+measured. MEASURED (`tools/jokercostall.mjs` over `jokercostfield.mjs`, a lone rally-4x4 from the grid,
+16 seeds x difficulty 1, 2, 3, the joker lap minus the car's own normal laps in the same race), mean s:
+Slidden Hill 1.19 / 1.44 / 1.42 (1.4), Knobhill 2.49 / 2.31 / 2.22 (2.3), X Gayms 2.79 / 2.44 / 3.22
+(2.8), Holy Jeez 3.89 / 4.02 / 4.32 (4.1), Pembreezy RX 4.09 / 4.03 / 3.95 (4.0), Nitrous Nook 9.23 /
+7.82 / none (8.5: at difficulty 2 and 3 the AI wedges in the joker lane at 547 m or 983 m, 24 of 32
+runs reset). A 6-car field (contact) gave the same order, noisier (1.8, 2.5, 3.7, 5.1, 3.0). Croughed
+RX, Blighty RX and Crossover Cross have no joker. Off: 5 s everywhere, the level data unchanged.
+?jokeridx (12-13, behind the switch): a switch onto the joker branch or the pit lane (`jokerStep`,
+`pitStep`) set the state's path and index 0 inside a drive step that still held the main line's index,
+and `hairpinFollow planDecel` read the new path with the old index (past the branch's end: "Cannot
+read properties of undefined"). `driverDrive.ts afterSwitch` goes on from the new path and index.
+Pembreezy RX, 24 races (seeds 41-64): 1 threw off (seed 44), 0 on; with ?airework 5 reached its
+guard off, 0 on; 48 more seeds on: 0.
 THE AI REWORK A, C, D (default 11-29): the speed plan's tight-corner factor is R / (R + 2 m)
 (`line.ts R_TIGHT`, was 6 m); the throttle opens within the grip circle the turn leaves
 (`ai/exitthrottle.ts`); one foot on the pedals - a pressed brake wins, the throttle then waits

@@ -80,7 +80,11 @@ export const PEMBREEZYRX_SPEC: VenueSpec = {
   tidyEdge: true,
   evenEdge: true,
   // the joker: the joker loop's way round the outside of Hansen's that the lap does not race
+  // joker cost, MEASURED (tools/jokercostall.mjs: a lone rally-4x4, 16 seeds per difficulty, the
+  // joker lap minus its own normal laps): d1 4.09, d2 4.03, d3 3.95 s. The 6-car field gave 3.3 /
+  // 3.1 / 2.5
   joker: { layout: 'rx', loop: 'joker', near: [207, 215] },
+  jokerCost: 4.0,
   pads: DUNE_PADS,
   landmarks: [...CROWD, ...welshFlags([[-245, -70], [-240, -55], [-235, -40], [140, 150],
     [160, 205], [-130, 312], [-90, 312], [-50, 318]]), ...DUNE_PINES],

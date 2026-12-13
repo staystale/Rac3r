@@ -131,4 +131,11 @@ export const FIX = {
   // off the cars' footprints), and the night's dark goes back over every roof - a canopy, a
   // shop, a services hall, a shack, a rock arch's span - after every light (render/lightroofs.ts)
   draworder: atLoad('draworder'),
+  // ?jokeridx=1: a driver that switches onto the joker branch (or the pit lane) carries the new
+  // path and its index on through the rest of that drive step, not the main line's index with
+  // the branch's path (hairpinFollow planDecel read past the branch's end and threw)
+  jokeridx: atLoad('jokeridx'),
+  // ?jokercost=1: the results table's guess for an unfinished car that has not taken its joker
+  // is the venue's measured joker cost (JokerRule.estCost), not 5 s for every track
+  jokercost: atLoad('jokercost'),
 };
