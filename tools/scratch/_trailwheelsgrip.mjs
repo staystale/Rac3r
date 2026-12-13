@@ -46,7 +46,7 @@ function run(scenario) {
   const trailer = car.trailer;
   const speed0 = scenario === 'bend' ? 15 : 20;
   car.vx = speed0; trailer.vx = speed0;
-  let peakYaw = 0, peakHitch = 0, peakLat = 0, peakBrake = 0, peakYawMoment = 0, slideSteps = 0;
+  let peakSlip = 0, peakYaw = 0, peakHitch = 0, peakLat = 0, peakBrake = 0, peakYawMoment = 0, slideSteps = 0;
   const secs = scenario === 'bend' ? 9 : 7;
   for (let n = 0; n < secs / DT; n++) {
     const t = n * DT;
@@ -66,12 +66,12 @@ function run(scenario) {
       const f = T.TRAILER_FORCES;
       peakLat = Math.max(peakLat, Math.abs(f.lateral)); peakBrake = Math.max(peakBrake, Math.abs(f.braking));
       peakYawMoment = Math.max(peakYawMoment, Math.abs(f.yaw));
-      if (trailer.wheelSlip && Math.max(...trailer.wheelSlip) > 2.2) slideSteps++;
+      if (trailer.wheelSlip) { const fast = Math.max(...trailer.wheelSlip); peakSlip = Math.max(peakSlip, fast); if (fast > 2.2) slideSteps++; }
     }
     if (car.x > 255) break;
   }
   const dev = wrap(trailer.heading - car.heading);
-  console.log(`${FIX.trailwheels ? 'ON ' : 'OFF'} ${split} ${scenario.padEnd(5)} peak trailer yaw ${(peakYaw * 57.3).toFixed(2)} deg/s, peak hitch ${(peakHitch * 57.3).toFixed(2)} deg, end hitch ${(dev * 57.3).toFixed(2)}, peak axle lateral ${(peakLat / 1000).toFixed(1)} kN, brake ${(peakBrake / 1000).toFixed(1)} kN, yaw moment ${(peakYawMoment / 1000).toFixed(1)} kNm, sliding steps ${slideSteps}, end speed ${(Math.hypot(car.vx, car.vy)).toFixed(1)} m/s, x ${car.x.toFixed(0)}`);
+  console.log(`${FIX.trailwheels ? 'ON ' : 'OFF'} ${split} ${scenario.padEnd(5)} peak trailer yaw ${(peakYaw * 57.3).toFixed(2)} deg/s, peak hitch ${(peakHitch * 57.3).toFixed(2)} deg, end hitch ${(dev * 57.3).toFixed(2)}, peak axle lateral ${(peakLat / 1000).toFixed(1)} kN, brake ${(peakBrake / 1000).toFixed(1)} kN, yaw moment ${(peakYawMoment / 1000).toFixed(1)} kNm, peak wheel slip ${peakSlip.toFixed(2)} m/s, steps past 2.2 ${slideSteps}, end speed ${(Math.hypot(car.vx, car.vy)).toFixed(1)} m/s, x ${car.x.toFixed(0)}`);
 }
 run('brake');
 run('bend');

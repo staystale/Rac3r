@@ -30,13 +30,16 @@ try {
       const game = window.__game, cover = await import('/src/world/coverfield.ts');
       const driverUpdate = game.input.update;
       const out = { slid: 0, maxSlip: 0, hitch: 0 };
-      const frames = sceneName === 'snow' ? 60 * 30 : 60 * 14;
+      const frames = sceneName === 'snow' ? 60 * 30 : 60 * 11 + 90;
       for (let frame = 0; frame < frames; frame++) {
         if (sceneName === 'snow') cover.FIELD.snow = 1.15;
-        if (sceneName === 'skid' && frame >= 60 * 11 && frame < 60 * 13) {
-          // (a hard turn at speed, throttle held: the tractor swings, the trailer follows)
-          game.input.update = () => ({ ...driverUpdate(), steer: 1, throttle: 1, brake: 0, handbrake: 0 });
-        } else game.input.update = driverUpdate;
+        // (the existing force model rarely slides a trailer's axle on tarmac: the cab swings
+        // round and the trailer runs straight on - so the trailer is slewed 55 deg at speed, as a
+        // spin-out would leave it, and its axle must slide)
+        if (sceneName === 'skid' && frame === 60 * 11) {
+          game.car.trailer.heading += 0.95;
+          game.car.trailer.yawRate = 0;
+        }
         window.__rt.step(1);
         const trailer = game.car.trailer;
         if (trailer && trailer.wheelSlip) {
