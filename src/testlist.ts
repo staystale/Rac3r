@@ -26,20 +26,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'separate fault, still there.)',
   },
   {
-    id: 'soundlevels',
-    added: '2026-12-13',
-    name: 'Louder chevron and pole hits; cones and other silent hits now sound',
-    where: 'Test link + &soundlevels=1: any level with cones, chevrons or bins (rally, highway)',
-    try: 'Hit a chevron board or a lamp post: a touch louder (+3.5 dB, level with a tyre thud). '
-      + 'Hit a cone, a tape post, a bin, a sandbag or a box at 30 and 60 km/h: a tyre thud, '
-      + 'softer the lighter the thing, louder the faster you hit it. A flag pole, a cactus, a '
-      + 'tumbleweed, a skull, a trailer\'s load (pallets, crates, pipes, logs) and torn fence '
-      + 'rails now sound too. A car sat still against a cone stays silent.',
-    wrong: 'A chevron still too quiet or now too loud, a cone or bin still silent, a ticking '
-      + 'beside a still car, a thud on every nudge, the engine or any other sound different, '
-      + 'any change with the switch off.',
-  },
-  {
     id: 'nowhoosh',
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',
@@ -73,17 +59,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A hill you still cannot climb in a 4WD, a prop or the finish floating or sunk in '
       + 'the ground, a step or wall at a hairpin, the game behaving differently with the '
       + 'switch off.',
-  },
-  {
-    id: 'oiltanker',
-    added: '2026-12-13',
-    name: 'Oil tanker, and the fuel tanker orange',
-    where: 'Test link + &oiltanker=1: garage TRAILER row (Scanyah or Volvoh), or the highway',
-    try: 'Pick TANKER · OIL: a purple band on a pale shell. Fuel is now orange, milk blue. '
-      + 'Roll an oil tanker: its leak spills dark purple oil your car slides on. Other '
-      + 'tractors in a race, and highway lorries, sometimes tow one.',
-    wrong: 'A red-looking fuel band, a purple that clashes with the oil, no slide on the '
-      + 'spill, the oil tanker missing or unlisted, any change with the switch off.',
   },
   {
     id: 'stubtuck',

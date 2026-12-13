@@ -18,8 +18,7 @@ import { SCANYAH_TRAILER } from '../newcars.ts';
 import { PAINT_STOCK } from '../carpaint.ts';
 import { trailerTipGive } from './trailroll.ts';
 import { tipPoint } from './tip.ts';
-import { CARGO_CHOICES, OIL_TANKER, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
-import { FIX } from '../core/fixes.ts';
+import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
 import type { DamageCar } from '../damage.ts';
 import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
 import {
@@ -61,8 +60,7 @@ export const isTractorId = (carId: unknown): boolean =>
 // the half-loaded curtainsider - hitched unless the player chose none
 export const TRAILER_CHOICES = [{ id: 'curtain', name: 'CURTAINSIDER · HALF-FULL' },
   // (the flatbeds, the box and the tankers with their loads - physics/cargo.ts)
-  ...CARGO_CHOICES.filter((choice) => FIX.oiltanker || choice.id !== OIL_TANKER)
-    .map((choice) => ({ id: choice.id, name: choice.name })),
+  ...CARGO_CHOICES.map((choice) => ({ id: choice.id, name: choice.name })),
   { id: 'none', name: 'WITHOUT' }];
 
 /**

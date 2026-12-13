@@ -73,7 +73,7 @@
 // and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
 // dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13; trailwheels,
 // hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and b12traffic passed
-// 12-13.)
+// 12-13; soundlevels and oiltanker passed 12-13.)
 import { envValue } from './debug.ts';
 
 /**
@@ -116,21 +116,11 @@ export const FIX = {
   // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
   // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
   turinigrade: dialAtLoad('turinigrade'),
-  // ?oiltanker (owner 12-13): a new TANKER · OIL trailer (purple band; its leak spills the engine-
-  // oil cover; garage row, AI random trailers, 2 of the highway's 10 tanker weight) and the fuel
-  // tanker's band orange instead of red (physics/cargo.ts, render/tankpaint.ts)
-  oiltanker: atLoad('oiltanker'),
   // ?stubtuck=1 (owner 12-13: arms still stick out past the car's side, rolled too): the leftover
   // arms of a torn wheel on a closed car (below the hit size that throws the wishbone) are bent in
   // until their tip sits at or inside the drawn body outline, upright and rolled; a bigger hit
   // takes more in (render/armtuck.ts)
   stubtuck: atLoad('stubtuck'),
-  // ?soundlevels=1 (owner 12-13: chevron and pole hits slightly louder; cones and some other loose
-  // things make no impact sound): the pole layer +3.5 dB, and a loose thing a car hits that played
-  // nothing gets the nearest sound by material and mass (crashtable.ts SOUND_LEVELS,
-  // crashmaterials.ts SILENT_FIX; a cone: the tyre thud). The engine is unchanged (the audit
-  // found it in line)
-  soundlevels: atLoad('soundlevels'),
   // ?rigfollow=1 (owner 12-13: an AI rig's trailer sometimes stayed or vanished when its cab was
   // put back): an AI cab put back on the endless road or by recoverAI gets its trailer lined up
   // behind it AT ONCE, refitted with its full load and mended, as a circuit put-back already does

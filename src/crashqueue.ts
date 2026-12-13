@@ -6,7 +6,6 @@
 
 import { CRASH_TYRE, CRASH_PARTS, SOUND_LEVELS } from './crashtable.ts';
 import { CRASH_MATERIAL, LAYER_FROM, SILENT_FIX } from './crashmaterials.ts';
-import { FIX } from './core/fixes.ts';
 import type { MaterialId } from './crashmaterials.ts';
 
 /** One impact: where, how big (the speed change m/s hit() works from), what it hit. */
@@ -23,7 +22,7 @@ export interface CrashNote {
   striker?: object;
   // a tyre knocked by another loose object, not by a car
   isKnock?: boolean;
-  // dB added to this impact's level (?soundlevels: a light thing's tyre thud)
+  // dB added to this impact's level (a light thing's tyre thud)
   trimDb?: number;
 }
 
@@ -70,7 +69,7 @@ export interface LayerNote {
   size: number;
   // who struck it (a loose object's hit): its sound is that car's
   striker?: object;
-  // dB added to this layer's level (?soundlevels: a light flag pole's pole layer)
+  // dB added to this layer's level (a light flag pole's pole layer)
   trimDb?: number;
 }
 
@@ -104,11 +103,11 @@ const LAYER_COOLDOWN_S = 0.3;
  */
 export function noteObjectHit(obj: { x: number; y: number; kind: string; mass?: number },
   closing: number, clockS: number, striker: object): void {
-  if (FIX.soundlevels && SOUND_LEVELS.thudKinds.includes(obj.kind)) {
+  if (SOUND_LEVELS.thudKinds.includes(obj.kind)) {
     noteSoftThud(obj, closing, clockS, striker);
     return;
   }
-  const fix = FIX.soundlevels ? SILENT_FIX[obj.kind] : undefined;
+  const fix = SILENT_FIX[obj.kind];
   const material = fix ? fix.material : CRASH_MATERIAL[obj.kind];
   if (!material || material === 'none') return;
   const last = LAYER_LAST.get(obj);
@@ -119,7 +118,7 @@ export function noteObjectHit(obj: { x: number; y: number; kind: string; mass?: 
 }
 
 /**
- * A light soft thing struck (?soundlevels: a cone, a tape post, a bin, a sandbag, a box): the tyre
+ * A light soft thing struck (a cone, a tape post, a bin, a sandbag, a box): the tyre
  * thud, trimmed by its mass against a tyre's, by the tyre's own floor, cooldown and
  * speed-scaled gain (noteTyreHit); silent for a car standing still beside it.
  * @param obj the object

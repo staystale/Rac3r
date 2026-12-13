@@ -7,7 +7,6 @@
 // lane, 90 km/h (the UK limiter), a lane change only to overtake (ai/trafficLane.ts), and room: it
 // is only made where 45 m ahead and 50 m behind are clear in its lane. The trailer is in
 // ctx.cars (ai/trafficSpawn.ts rebuildCars), so it is drawn, collided and damaged like any body.
-import { FIX } from '../core/fixes.ts';
 import { makeCar, reset } from '../vehicle.ts';
 import { roadPose } from '../highway.ts';
 import { attachTrailer, lineUpTrailer, type Tractor } from '../physics/trailer.ts';
@@ -32,13 +31,13 @@ const TRAILER_MIX: [string, number][] = [
   ['flatbed-container', 5], ['tanker-fuel', 5], ['tanker-milk', 5], ['haulage-logs', 5],
   ['transporter-loaded', 5], ['military-tarp', 1],
 ];
-// ?oiltanker: the tankers' 10 split fuel 5 / milk 3 / oil 2 (EST: UK bulk-liquid road tankers are
+// the tankers' 10 split fuel 5 / milk 3 / oil 2 (EST: UK bulk-liquid road tankers are
 // mostly fuel, then milk and food liquids, then oils and chemicals; no per-liquid count is
 // published, so the oil share is a judgement)
 const OIL_TANKER_MIX = [['tanker-fuel', 5], ['tanker-milk', 3], ['tanker-oil', 2]];
-const MIX: [string, number][] = FIX.oiltanker ? TRAILER_MIX.flatMap((row) =>
+const MIX: [string, number][] = TRAILER_MIX.flatMap((row) =>
   row[0] === 'tanker-fuel' ? OIL_TANKER_MIX as [string, number][]
-    : row[0] === 'tanker-milk' ? [] : [row]) : TRAILER_MIX;
+    : row[0] === 'tanker-milk' ? [] : [row]);
 
 /**
  * The share of new vehicles on this road that are rigs.

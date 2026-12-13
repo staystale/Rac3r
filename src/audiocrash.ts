@@ -58,7 +58,7 @@ export interface CrashEvent { size: number; kind: string | null; isWheelHit: boo
   // the object's layer is played by another note of the same hit (a fence broken or a hut smashed:
   // its knock is not played too)
   noLayer?: boolean;
-  // dB added to the event's level (?soundlevels: a light thing's tyre thud, a light pole's layer);
+  // dB added to the event's level (a light thing's tyre thud, a light pole's layer);
   // it does not duck the beds
   trimDb?: number }
 
