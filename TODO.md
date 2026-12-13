@@ -24,7 +24,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - [ ] AI DRIVING: steering jitter (0.6-0.9 s corrections, path 12-15 % tighter than the line) + the plan's corner radius ~10 % high - measure then fix behind its own switch, numbers on every track type (worker).
 - [ ] HILLS: Acropolis + Spikes Peak grades (they use flattenHairpinRise), climb tests, can their weather bring snow/ice, their Story season (worker, measure only).
 - [ ] BUGS: RX two jokers (test-mode option?), unfinished car's joker/finish estimate from skill + position, the audio.update throw, Killder objects moving at load (worker).
-- [ ] COLLISIONS (queued): own hitched trailer never hit, a freed trailer an object (discuss), rolled cars/trailers as drawn, every loose object by the weight rule.
+- [ ] COLLISIONS (queued, PLAN OK'd by the owner 12-13 "yes"): a hitched trailer never hits its own cab (the joint keeps them); from the moment it breaks free (pinFree / snapped) it is a contact body like any vehicle - its own cab, the player, cars, props - by weight; the contact pass runs whenever 2+ bodies exist (a lone rig with a free trailer included), not only with AI / traffic; rolled cars collide as drawn (as ?rollwall trailers); EVERY loose object (pallets, logs, pipes, crates ...) by the real two-body impulse by mass, like the container. Order: foreman's choice (owner "whatever order is best").
 - [ ] NAMES (queued; mockup first): AI driver names on results; the player's name in Settings with a thorough filter; Story asks for its own name at start; studio name before publishing.
 - [ ] OVERNIGHT: crash/part/liquid sounds into the phone report; housekeeping.
 
