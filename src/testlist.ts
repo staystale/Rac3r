@@ -91,4 +91,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A stub that sticks out dead straight, a kink that vanishes on a bus or lorry, a '
       + 'thrown arm that is straight, the game behaving differently with the switch off.',
   },
+  {
+    id: 'turiniprops',
+    added: '2026-12-13',
+    name: 'Col de Turnip: no block, board or marshal stands on the road',
+    where: 'Test link + &turiniprops=1: the rally stage Col de Turnip (Col de Turini)',
+    try: 'Drive the whole stage and watch the hairpins: the white blocks, the sponsor boards '
+      + 'and the marshals stand beside the road, never on it and never on the other leg of a '
+      + 'hairpin. Some may be gone where they had no room; the rest looks as before.',
+    wrong: 'A block, board or marshal on the tarmac (on either leg of a hairpin), one that '
+      + 'floats inside a tree or a house, a hairpin left bare, the game behaving differently '
+      + 'with the switch off.',
+  },
 ];
