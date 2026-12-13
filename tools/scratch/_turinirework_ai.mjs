@@ -16,7 +16,7 @@ try {
   if (process.env.NOCROWDS) await page.route("**/levels/turinidress.ts", async (route) => { const r = await route.fetch(); const text = await r.text(); await route.fulfill({ response: r, contentType: "text/javascript", body: text.replace(/function turiniCrowds\(/, "function turiniCrowdsOriginal(") + "\nfunction turiniCrowds() { return []; }\n" }); });
   // NOSOLIDS=1: sponsor boards and crowd boxes are not solid (the build will keep them off the road; isolates the climb and the AI from them)
   if (process.env.NOSOLIDS) await page.route("**/levels/turini.ts", async (route) => { const r = await route.fetch(); const text = await r.text(); if (!text.includes("solids: solidsFromProps(props)")) throw new Error("patch target missing"); await route.fulfill({ response: r, contentType: "text/javascript", body: text.replace("solids: solidsFromProps(props)", "solids: solidsFromProps(props.filter((prop) => prop.kind !== \"board\" && prop.kind !== \"crowd\"))") }); });
-  await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=turini&noaudio=1&skip=world,ground,car${GRADE !== '0' ? '&turinigrade=' + GRADE : ''}`, 'window.__rt');
+  await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=turini&noaudio=1&skip=world,ground,car${GRADE !== '0' ? '&turinigrade=' + GRADE : ''}${process.env.TP1 ? '&turiniprops=1' : ''}`, 'window.__rt');
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate(() => window.__rt.seed(11));

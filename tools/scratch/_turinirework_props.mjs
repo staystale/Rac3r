@@ -12,7 +12,9 @@ function reach(b) { // footprint samples: [x,y] points of the piece
 }
 function edgeGap(b) { const f = reach(b); let best = 1e9, q0 = null; for (const p of f.pts) { const q = dist(p[0], p[1]); const g = q.dist - f.r - hw; if (g < best) { best = g; q0 = q; } } return { gap: best, at: q0.trackDist }; }
 const seen = [];
-for (const [src, list] of [['prop', lv.props], ['cone', lv.cones]]) for (const b of list || []) {
+// (a solid carries the real footprint w x h x rot: a board is 18 x 1.2, a crowd 14 x 4; the prop of the same place is skipped)
+const solidAt = new Set((lv.solids || []).map((s) => s.x.toFixed(2) + ',' + s.y.toFixed(2)));
+for (const [src, list] of [['solid', lv.solids], ['prop', (lv.props || []).filter((p) => !solidAt.has(p.x.toFixed(2) + ',' + p.y.toFixed(2)))], ['cone', lv.cones]]) for (const b of list || []) {
   if (['gantry', 'footbridge', 'chequered'].includes(b.kind)) continue;
   const { gap, at } = edgeGap(b); seen.push(1);
   if (gap <= VERGE) rows.push({ src, kind: b.kind, at: Math.round(at), gap: +gap.toFixed(2), x: +b.x.toFixed(1), y: +b.y.toFixed(1) });

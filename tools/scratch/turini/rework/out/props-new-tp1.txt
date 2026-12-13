@@ -1,7 +1,7 @@
-new-tp1 props+cones 4873 finish 6044 | on road (gap<0): 54 | within 1 m of edge: 446 | within 1-2.5 m: 1173
+new-tp1 props+cones 4873 finish 6044 | on road (gap<0): 54 | within 1 m of edge: 447 | within 1-2.5 m: 1169
   on road  crowd:15 stone:3 tyrestack:36
-  near     crowd:3 block:1 stone:61 stonebig:1 stonemid:5 cone:369 tyrestack:4 flag:2
-  verge    rock:8 crowd:2 block:3 stonemid:62 stonebig:21 stone:72 tapepost:1002 flag:2 chevron:1
+  near     block:1 board:1 crowd:3 stone:61 stonebig:1 stonemid:5 cone:369 tyrestack:4 flag:2
+  verge    rock:2 block:3 board:1 marshal:1 crowd:2 stonemid:62 stonebig:21 stone:72 tapepost:1002 flag:2 chevron:1
     prop crowd road m 1502 edge gap 0.03
     prop crowd road m 1725 edge gap 1
     prop crowd road m 1986 edge gap -3.31
@@ -9,6 +9,7 @@ new-tp1 props+cones 4873 finish 6044 | on road (gap<0): 54 | within 1 m of edge:
     prop crowd road m 2174 edge gap -3.41
     prop crowd road m 2186 edge gap -3.25
     prop crowd road m 2762 edge gap -0.7
+    solid board road m 2816 edge gap 0.84
     prop crowd road m 3824 edge gap -3.23
     prop crowd road m 3833 edge gap -2.83
     prop crowd road m 4274 edge gap 0.63
@@ -19,7 +20,7 @@ new-tp1 props+cones 4873 finish 6044 | on road (gap<0): 54 | within 1 m of edge:
     prop crowd road m 5037 edge gap -3.3
     prop crowd road m 5045 edge gap -2.94
     prop crowd road m 5307 edge gap -3.3
-    prop block road m 5461 edge gap 0.97
+    solid block road m 5461 edge gap 0.97
     prop crowd road m 5471 edge gap -3.49
     cone tyrestack road m 6100 edge gap -0.27
     cone tyrestack road m 6101 edge gap -0.27

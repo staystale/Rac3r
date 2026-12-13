@@ -1,35 +1,37 @@
-now-default props+cones 4445 finish 5979 | on road (gap<0): 82 | within 1 m of edge: 532 | within 1-2.5 m: 1044
-  on road  crowd:13 block:7 board:1 marshal:1 stone:4 cone:13 tyrestack:36 chevron:6 flag:1
-  near     block:1 crowd:1 marshal:4 stone:64 stonemid:7 stonebig:2 cone:379 tyrestack:4 chevron:23 flag:47
-  verge    rock:4 block:3 crowd:3 stonemid:44 stonebig:18 stone:78 tapepost:874 flag:15 chevron:5
+now-default props+cones 4445 finish 5979 | on road (gap<0): 84 | within 1 m of edge: 532 | within 1-2.5 m: 1042
+  on road  block:7 board:1 marshal:3 crowd:13 stone:4 cone:13 tyrestack:36 chevron:6 flag:1
+  near     block:1 board:2 marshal:2 crowd:1 stone:64 stonemid:7 stonebig:2 cone:379 tyrestack:4 chevron:23 flag:47
+  verge    rock:1 block:3 marshal:1 crowd:3 stonemid:44 stonebig:18 stone:78 tapepost:874 flag:15 chevron:5
     prop crowd road m 1029 edge gap -1.1
     prop crowd road m 1134 edge gap -1.57
-    prop block road m 1255 edge gap 0.98
+    solid block road m 1255 edge gap 0.98
+    solid board road m 1257 edge gap 0.57
     prop crowd road m 1267 edge gap -1.03
+    solid board road m 1522 edge gap 0.83
     prop crowd road m 1754 edge gap 0.25
     prop crowd road m 2031 edge gap -3.45
-    prop marshal road m 2122 edge gap 0.9
+    solid marshal road m 2123 edge gap 0.04
     prop crowd road m 2194 edge gap -3.4
-    prop marshal road m 2238 edge gap 0.9
-    prop block road m 2245 edge gap -3.32
+    solid marshal road m 2237 edge gap -0.07
+    solid block road m 2245 edge gap -3.32
     prop crowd road m 3052 edge gap -3.3
-    prop block road m 3308 edge gap -1.93
+    solid block road m 3308 edge gap -1.93
     prop crowd road m 3799 edge gap -3.33
-    prop board road m 3800 edge gap -2.59
-    prop marshal road m 3831 edge gap 0.9
-    prop block road m 3851 edge gap -3.4
+    solid board road m 3809 edge gap -3.28
+    solid marshal road m 3832 edge gap 0.03
+    solid block road m 3851 edge gap -3.4
     prop crowd road m 4245 edge gap -2.07
     prop crowd road m 4293 edge gap -3.29
-    prop block road m 4345 edge gap -3.37
+    solid block road m 4345 edge gap -3.37
     prop crowd road m 4781 edge gap -3.33
-    prop block road m 4837 edge gap -2.93
-    prop marshal road m 4967 edge gap -1
+    solid block road m 4837 edge gap -2.93
+    solid marshal road m 4967 edge gap -1.7
     prop crowd road m 5036 edge gap -3.47
-    prop block road m 5037 edge gap -3.43
+    solid block road m 5037 edge gap -3.43
     prop crowd road m 5269 edge gap -3.35
     prop crowd road m 5413 edge gap -3.45
-    prop marshal road m 5457 edge gap 0.9
-    prop block road m 5469 edge gap -3.26
+    solid marshal road m 5457 edge gap -0.06
+    solid block road m 5469 edge gap -3.26
     cone tyrestack road m 6035 edge gap -0.27
     cone tyrestack road m 6036 edge gap -1.1
     cone tyrestack road m 6036 edge gap -0.27
