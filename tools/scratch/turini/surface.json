@@ -1,0 +1,357 @@
+[
+ {
+  "mode": "season",
+  "season": "winter",
+  "kinds": {
+   "snow": 27,
+   "heavy": 1,
+   "dry": 2
+  },
+  "trackC": -11.5,
+  "snowStartLevel": 0.93,
+  "allRoad": {
+   "snow": 94,
+   "tarmac": 6,
+   "broken": 0,
+   "ice": 0
+  },
+  "steepRoad": {
+   "snow": 95,
+   "tarmac": 5
+  },
+  "meanSurfMuAll": 0.35,
+  "meanSurfMuSteep": 0.35
+ },
+ {
+  "mode": "season",
+  "season": "spring",
+  "kinds": {
+   "snow": 22,
+   "heavy": 2,
+   "rain": 2,
+   "dry": 4
+  },
+  "trackC": -2.7,
+  "snowStartLevel": 0.79,
+  "allRoad": {
+   "snow": 81,
+   "tarmac": 19,
+   "broken": 0,
+   "ice": 0,
+   "puddle": 0
+  },
+  "steepRoad": {
+   "snow": 82,
+   "tarmac": 18,
+   "ice": 0,
+   "puddle": 0,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.43,
+  "meanSurfMuSteep": 0.43
+ },
+ {
+  "mode": "season",
+  "season": "summer",
+  "kinds": {
+   "rain": 4,
+   "dry": 24,
+   "snow": 1,
+   "heavy": 1
+  },
+  "trackC": 15.3,
+  "snowStartLevel": 0,
+  "allRoad": {
+   "tarmac": 99,
+   "puddle": 1,
+   "broken": 0
+  },
+  "steepRoad": {
+   "tarmac": 99,
+   "puddle": 1,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.92,
+  "meanSurfMuSteep": 0.92
+ },
+ {
+  "mode": "season",
+  "season": "autumn",
+  "kinds": {
+   "snow": 22,
+   "heavy": 2,
+   "rain": 2,
+   "dry": 4
+  },
+  "trackC": -2.3,
+  "snowStartLevel": 0.79,
+  "allRoad": {
+   "snow": 81,
+   "tarmac": 19,
+   "broken": 0,
+   "ice": 0,
+   "puddle": 0
+  },
+  "steepRoad": {
+   "snow": 82,
+   "tarmac": 18,
+   "ice": 0,
+   "puddle": 0,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.43,
+  "meanSurfMuSteep": 0.43
+ },
+ {
+  "mode": "snow",
+  "season": "winter",
+  "kinds": {
+   "snow": 8
+  },
+  "trackC": -11.2,
+  "snowStartLevel": 0.91,
+  "allRoad": {
+   "snow": 93,
+   "tarmac": 7,
+   "broken": 0
+  },
+  "steepRoad": {
+   "snow": 94,
+   "tarmac": 6
+  },
+  "meanSurfMuAll": 0.36,
+  "meanSurfMuSteep": 0.35
+ },
+ {
+  "mode": "snow",
+  "season": "spring",
+  "kinds": {
+   "snow": 8
+  },
+  "trackC": -4.2,
+  "snowStartLevel": 0.91,
+  "allRoad": {
+   "snow": 93,
+   "tarmac": 7,
+   "broken": 0
+  },
+  "steepRoad": {
+   "snow": 94,
+   "tarmac": 6
+  },
+  "meanSurfMuAll": 0.36,
+  "meanSurfMuSteep": 0.35
+ },
+ {
+  "mode": "snow",
+  "season": "summer",
+  "kinds": {
+   "snow": 8
+  },
+  "trackC": 1.4,
+  "snowStartLevel": 0.21,
+  "allRoad": {
+   "snow": 22,
+   "tarmac": 78,
+   "broken": 0
+  },
+  "steepRoad": {
+   "snow": 23,
+   "tarmac": 77,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.8,
+  "meanSurfMuSteep": 0.8
+ },
+ {
+  "mode": "snow",
+  "season": "autumn",
+  "kinds": {
+   "snow": 8
+  },
+  "trackC": -3.8,
+  "snowStartLevel": 0.91,
+  "allRoad": {
+   "snow": 93,
+   "tarmac": 7,
+   "broken": 0
+  },
+  "steepRoad": {
+   "snow": 94,
+   "tarmac": 6
+  },
+  "meanSurfMuAll": 0.36,
+  "meanSurfMuSteep": 0.35
+ },
+ {
+  "mode": "dry",
+  "season": "winter",
+  "kinds": {
+   "dry": 8
+  },
+  "trackC": -3.2,
+  "snowStartLevel": 0.79,
+  "allRoad": {
+   "snow": 81,
+   "tarmac": 19,
+   "broken": 0
+  },
+  "steepRoad": {
+   "snow": 83,
+   "tarmac": 17,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.44,
+  "meanSurfMuSteep": 0.43
+ },
+ {
+  "mode": "dry",
+  "season": "spring",
+  "kinds": {
+   "dry": 8
+  },
+  "trackC": 9.8,
+  "snowStartLevel": 0,
+  "allRoad": {
+   "tarmac": 100,
+   "broken": 0
+  },
+  "steepRoad": {
+   "tarmac": 100,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.94,
+  "meanSurfMuSteep": 0.94
+ },
+ {
+  "mode": "dry",
+  "season": "summer",
+  "kinds": {
+   "dry": 8
+  },
+  "trackC": 18.4,
+  "snowStartLevel": 0,
+  "allRoad": {
+   "tarmac": 100,
+   "broken": 0
+  },
+  "steepRoad": {
+   "tarmac": 100,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.94,
+  "meanSurfMuSteep": 0.94
+ },
+ {
+  "mode": "dry",
+  "season": "autumn",
+  "kinds": {
+   "dry": 8
+  },
+  "trackC": 10.2,
+  "snowStartLevel": 0,
+  "allRoad": {
+   "tarmac": 100,
+   "broken": 0
+  },
+  "steepRoad": {
+   "tarmac": 100,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.94,
+  "meanSurfMuSteep": 0.94
+ },
+ {
+  "mode": "rain",
+  "season": "winter",
+  "kinds": {
+   "rain": 8
+  },
+  "trackC": -7,
+  "snowStartLevel": 0.91,
+  "allRoad": {
+   "snow": 93,
+   "tarmac": 6,
+   "ice": 1,
+   "broken": 0
+  },
+  "steepRoad": {
+   "snow": 94,
+   "tarmac": 5,
+   "ice": 0
+  },
+  "meanSurfMuAll": 0.33,
+  "meanSurfMuSteep": 0.33
+ },
+ {
+  "mode": "rain",
+  "season": "spring",
+  "kinds": {
+   "rain": 8
+  },
+  "trackC": 0.8,
+  "snowStartLevel": 0.48,
+  "allRoad": {
+   "snow": 47,
+   "tarmac": 49,
+   "ice": 0,
+   "broken": 0,
+   "puddle": 3
+  },
+  "steepRoad": {
+   "snow": 48,
+   "tarmac": 49,
+   "ice": 0,
+   "puddle": 3,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.59,
+  "meanSurfMuSteep": 0.59
+ },
+ {
+  "mode": "rain",
+  "season": "summer",
+  "kinds": {
+   "rain": 8
+  },
+  "trackC": 9.4,
+  "snowStartLevel": 0,
+  "allRoad": {
+   "tarmac": 96,
+   "puddle": 4,
+   "broken": 0
+  },
+  "steepRoad": {
+   "tarmac": 95,
+   "puddle": 5,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.85,
+  "meanSurfMuSteep": 0.85
+ },
+ {
+  "mode": "rain",
+  "season": "autumn",
+  "kinds": {
+   "rain": 8
+  },
+  "trackC": 1.2,
+  "snowStartLevel": 0.35,
+  "allRoad": {
+   "snow": 35,
+   "tarmac": 62,
+   "ice": 0,
+   "broken": 0,
+   "puddle": 3
+  },
+  "steepRoad": {
+   "snow": 35,
+   "tarmac": 61,
+   "ice": 0,
+   "puddle": 4,
+   "broken": 0
+  },
+  "meanSurfMuAll": 0.66,
+  "meanSurfMuSteep": 0.66
+ }
+]

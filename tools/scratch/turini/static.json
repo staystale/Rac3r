@@ -1,0 +1,218 @@
+[
+ {
+  "car": "wrz-awd",
+  "tyre": "stock",
+  "surf": "dry",
+  "hold": 37.5,
+  "pull": 67.5,
+  "mu": 1.24,
+  "surfMu": "tarmac 0.94"
+ },
+ {
+  "car": "wrz-awd",
+  "tyre": "stock",
+  "surf": "snow",
+  "hold": 15,
+  "pull": 17.5,
+  "mu": 0.42,
+  "surfMu": "snow 0.32"
+ },
+ {
+  "car": "wrz-awd",
+  "tyre": "stock",
+  "surf": "packed",
+  "hold": 12.5,
+  "pull": 17.5,
+  "mu": 0.48,
+  "surfMu": "packedSnow 0.36"
+ },
+ {
+  "car": "wrz-awd",
+  "tyre": "stock",
+  "surf": "ice",
+  "hold": 7.5,
+  "pull": 5,
+  "mu": 0.16,
+  "surfMu": "ice 0.12"
+ },
+ {
+  "car": "wrz-awd",
+  "tyre": "studded",
+  "surf": "dry",
+  "hold": 32.5,
+  "pull": 57.5,
+  "mu": 1.24,
+  "surfMu": "tarmac 0.94"
+ },
+ {
+  "car": "wrz-awd",
+  "tyre": "studded",
+  "surf": "snow",
+  "hold": 17.5,
+  "pull": 30,
+  "mu": 0.42,
+  "surfMu": "snow 0.32"
+ },
+ {
+  "car": "wrz-awd",
+  "tyre": "studded",
+  "surf": "packed",
+  "hold": 17.5,
+  "pull": 35,
+  "mu": 0.48,
+  "surfMu": "packedSnow 0.36"
+ },
+ {
+  "car": "wrz-awd",
+  "tyre": "studded",
+  "surf": "ice",
+  "hold": 15,
+  "pull": 15,
+  "mu": 0.16,
+  "surfMu": "ice 0.12"
+ },
+ {
+  "car": "delta-integrale",
+  "tyre": "stock",
+  "surf": "dry",
+  "hold": 32.5,
+  "pull": 67.5,
+  "mu": 1.02,
+  "surfMu": "tarmac 0.94"
+ },
+ {
+  "car": "delta-integrale",
+  "tyre": "stock",
+  "surf": "snow",
+  "hold": 12.5,
+  "pull": 12.5,
+  "mu": 0.35,
+  "surfMu": "snow 0.32"
+ },
+ {
+  "car": "delta-integrale",
+  "tyre": "stock",
+  "surf": "packed",
+  "hold": 12.5,
+  "pull": 12.5,
+  "mu": 0.39,
+  "surfMu": "packedSnow 0.36"
+ },
+ {
+  "car": "delta-integrale",
+  "tyre": "stock",
+  "surf": "ice",
+  "hold": 7.5,
+  "pull": 20,
+  "mu": 0.13,
+  "surfMu": "ice 0.12"
+ },
+ {
+  "car": "rally-4x4",
+  "tyre": "stock",
+  "surf": "dry",
+  "hold": 40,
+  "pull": 70,
+  "mu": 1.33,
+  "surfMu": "tarmac 0.94"
+ },
+ {
+  "car": "rally-4x4",
+  "tyre": "stock",
+  "surf": "snow",
+  "hold": 15,
+  "pull": 20,
+  "mu": 0.45,
+  "surfMu": "snow 0.32"
+ },
+ {
+  "car": "rally-4x4",
+  "tyre": "stock",
+  "surf": "packed",
+  "hold": 15,
+  "pull": 20,
+  "mu": 0.51,
+  "surfMu": "packedSnow 0.36"
+ },
+ {
+  "car": "rally-4x4",
+  "tyre": "stock",
+  "surf": "ice",
+  "hold": 10,
+  "pull": 7.5,
+  "mu": 0.17,
+  "surfMu": "ice 0.12"
+ },
+ {
+  "car": "escourt-rs2000",
+  "tyre": "stock",
+  "surf": "dry",
+  "hold": 30,
+  "pull": 20,
+  "mu": 0.94,
+  "surfMu": "tarmac 0.94"
+ },
+ {
+  "car": "escourt-rs2000",
+  "tyre": "stock",
+  "surf": "snow",
+  "hold": 12.5,
+  "pull": "none",
+  "mu": 0.32,
+  "surfMu": "snow 0.32"
+ },
+ {
+  "car": "escourt-rs2000",
+  "tyre": "stock",
+  "surf": "packed",
+  "hold": 12.5,
+  "pull": 2.5,
+  "mu": 0.36,
+  "surfMu": "packedSnow 0.36"
+ },
+ {
+  "car": "escourt-rs2000",
+  "tyre": "stock",
+  "surf": "ice",
+  "hold": 7.5,
+  "pull": 0,
+  "mu": 0.12,
+  "surfMu": "ice 0.12"
+ },
+ {
+  "car": "kit-2l",
+  "tyre": "stock",
+  "surf": "dry",
+  "hold": 42.5,
+  "pull": 40,
+  "mu": 1.34,
+  "surfMu": "tarmac 0.94"
+ },
+ {
+  "car": "kit-2l",
+  "tyre": "stock",
+  "surf": "snow",
+  "hold": 15,
+  "pull": 5,
+  "mu": 0.46,
+  "surfMu": "snow 0.32"
+ },
+ {
+  "car": "kit-2l",
+  "tyre": "stock",
+  "surf": "packed",
+  "hold": 15,
+  "pull": 10,
+  "mu": 0.51,
+  "surfMu": "packedSnow 0.36"
+ },
+ {
+  "car": "kit-2l",
+  "tyre": "stock",
+  "surf": "ice",
+  "hold": 10,
+  "pull": 2.5,
+  "mu": 0.17,
+  "surfMu": "ice 0.12"
+ }
+]
