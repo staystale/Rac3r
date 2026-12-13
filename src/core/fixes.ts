@@ -107,7 +107,7 @@ export const FIX = {
   // (physics/trailer.ts wasReset)
   pinsnap: atLoad('pinsnap'),
   // ?aitrailers (owner 12-08): the AI tractors tow a trailer when the player's rig does (the same
-  // type; game/grid.ts, game/ai.ts, game/rigstep.ts)
+  // type; game/grid.ts, game/ai.ts, game/rigstep.ts) and drive for it (ai/rigLine.ts)
   aitrailers: atLoad('aitrailers'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game

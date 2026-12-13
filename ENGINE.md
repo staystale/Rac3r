@@ -1007,10 +1007,17 @@ hitched where it stands, and each grid slot is the rig's length (`layGridByLengt
 own step (`game/ai.ts stepAIPhysics`; `hitchTrailer` lines it up after a reset), is drawn
 (`render/screen.ts`), interpolated (`game/loop.ts`) and a body of the contact pass, the loose
 objects and the traffic's view (`game/rigstep.ts aiTrailers`, `game/sim.ts`); its load, spill and
-loose cargo follow the cargo switches as the player's. Its corner plan is held to RIG_TIP_SHARE
-of the trailer's tip point (`towFieldTrailer`: the spec's `aiK`, `ai/line.ts planGrips`).
+loose cargo follow the cargo switches as the player's. It drives for the trailer (`ai/rigLine.ts`;
+`towFieldTrailer` gives the spec `aiRig`: the tip point and the kingpin-to-axle reach): the speed
+plan caps each bend at RIG_TIP_SHARE of the tip point for the trailer's axle radius
+(`planSpeeds` -> `rigBendSpeed`), its line leans to the bend's outside by the off-tracking
+(`laneStep` -> `rigLeanAt`), and its aim is held off the road's edge (`drive` -> `rigKeepOn`).
 Without a trailer of your own (a car, or a tractor WITHOUT) nothing changes. Only the circuits'
 and ovals' grids tow; a stage's field does not.
+?PINSNAP (`FIX.pinsnap`): a trailer is lined up behind its cab (`lineUpTrailer`) only after a real
+reset - `vehicle.ts reset()` sets `car.rigReset`, read by `physics/trailer.ts wasReset` and cleared
+by `lineUpTrailer` - not when the tractor merely moved further than its speed explains (a cab
+roll's contact push read as a reset and stood the trailer up, `ROLL_SNAP_W` snapping the pin).
 LOW RANGE (`physics/lowrange.ts`): a car with a two-speed transfer box (`LOW_RANGE`
 by model: the Defunder 110, the Strange Rover) has `car.lowRange`; in low `powertrain.ts` multiplies
 the final drive by `rangeRatio`, `autoShift` holds an upshift the road speed cannot hold

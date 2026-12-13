@@ -16,7 +16,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'pinsnap',
     added: '2026-12-12',
     name: 'A lorry that rolls hard throws its trailer and load',
-    where: 'Add &pinsnap=1&cargomore=1&cargoloose=1 to the link; the Scanyah or Volvoh with a '
+    where: 'Add &pinsnap=1 to the link; the Scanyah or Volvoh with a '
       + 'loaded trailer; roll the cab fast (hit a wall or a ramp at speed)',
     try: 'The trailer goes over with its load spilling, not stood up again behind the cab. '
       + 'Reset (R) still puts the trailer back behind the cab, upright, with a full load.',
@@ -27,12 +27,13 @@ export const TEST_LIST: TestEntry[] = [
     id: 'aitrailers',
     added: '2026-12-12',
     name: 'Racing: the AI lorries tow your trailer too',
-    where: 'Add &aitrailers=1&cargomore=1&cargoloose=1 to the link; in the garage pick the Scanyah '
+    where: 'Add &aitrailers=1 to the link; in the garage pick the Scanyah '
       + 'or the Volvoh with a trailer (try the box, the tanker, the logs, the car transporter), '
       + 'then a circuit or oval race with AI cars of the same model or class',
     try: 'Each AI lorry (Scanyah or Volvoh) is on the grid with a trailer of your type, the grid '
       + 'spaced to the rig length and even, you at the back. They pull away without folding up '
-      + 'and take the corners slower than a lorry alone. Roll or crash one: its load comes off '
+      + 'and take the bends slower than a lorry alone, swung wide so the trailer stays on the road '
+      + 'and slowed by the bend\'s radius and the trailer\'s tip point. Roll or crash one: its load comes off '
       + 'as yours does. After its reset its trailer is behind it again with a full load. With a '
       + 'car, or a lorry with no trailer, nothing changes.',
     wrong: 'An AI lorry with no trailer, or another type; a trailer overlapping a rig beside or '

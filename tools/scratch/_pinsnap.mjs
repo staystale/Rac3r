@@ -9,7 +9,7 @@ async function proof(trailerId) {
   const { startRoll } = await import('/src/roll.ts');
   const { reset } = await import('/src/vehicle.ts');
   const car = game.car, trailer = car.trailer;
-  const loadN = () => (trailer.load ? trailer.load.pieces?.length ?? trailer.load.length ?? -1 : -2);
+  const loadN = () => (trailer.load ? trailer.load.pieces.length - trailer.load.lost : -2);
   const home = { x: car.x, y: car.y, heading: car.heading };
   const out = { start: { load: loadN() } };
   rt.step(300);
@@ -23,7 +23,7 @@ async function proof(trailerId) {
   car.x += 1.5 * Math.cos(car.heading + 1.57); car.y += 1.5 * Math.sin(car.heading + 1.57);
   rt.step(30);
   out.afterRoll = { cabPhase: car.roll?.phase ?? null, trailerRoll: trailer.roll?.phase ?? null,
-    pinFree: !!trailer.pinFree, loadNow: loadN(), thrown: (game.thrown || []).length };
+    pinFree: !!trailer.pinFree, loadNow: loadN(), thrown: game.cones.list.length };
   rt.step(300);
   out.afterRest = { trailerRoll: trailer.roll?.phase ?? null, pinFree: !!trailer.pinFree,
     loadNow: loadN() };
@@ -35,7 +35,7 @@ async function proof(trailerId) {
   rt.step(4);
   const diff = Math.abs(Math.atan2(Math.sin(trailer.heading - car.heading),
     Math.cos(trailer.heading - car.heading)));
-  out.afterReset = { trailerRoll: trailer.roll?.phase ?? null, pinFree: !!trailer.pinFree,
+  out.afterReset = { loadAboard: loadN(), trailerRoll: trailer.roll?.phase ?? null, pinFree: !!trailer.pinFree,
     hitchDeg: +(diff * 57.3).toFixed(1),
     gapM: +Math.hypot(trailer.x - car.x, trailer.y - car.y).toFixed(1) };
   return out;

@@ -1,0 +1,3 @@
+on {"start":{"load":10},"afterRoll":{"cabPhase":"rolling","trailerRoll":"rolling","pinFree":true,"loadNow":0,"thrown":41},"afterRest":{"trailerRoll":"side","pinFree":true,"loadNow":0},"beforeReset":{"trailerRoll":"side","pinFree":true},"afterReset":{"loadAboard":0,"trailerRoll":null,"pinFree":false,"hitchDeg":0,"gapM":7.5}}
+off {"start":{"load":10},"afterRoll":{"cabPhase":"rolling","trailerRoll":null,"pinFree":true,"loadNow":10,"thrown":23},"afterRest":{"trailerRoll":null,"pinFree":true,"loadNow":10},"beforeReset":{"trailerRoll":"side","pinFree":true},"afterReset":{"loadAboard":1,"trailerRoll":null,"pinFree":false,"hitchDeg":0,"gapM":7.5}}
+errors none
