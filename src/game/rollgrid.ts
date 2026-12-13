@@ -12,6 +12,7 @@ import { placeInFormation } from '../ai/formation.ts';
 import { lineUpTrailer, type Tractor } from '../physics/trailer.ts';
 import { roadPoseInto } from '../highway.ts';
 import { HW_LINE_M, HW_ROLL_PACE, hwPoleS, hwSlot } from '../highwayrace.ts';
+import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { onTrackSmooth, querySubtrack } from '../world/tyrewall.ts';
 import { GRID_STEP, gridColumn } from './grid.ts';
@@ -23,6 +24,8 @@ import type { GameStart } from './state.ts';
 // where the marker is now, and the highway's pose and slot places (reused: no allocation per step)
 const MARK = { s: 0, speed: 0 };
 const ROAD_POSE = { x: 0, y: 0, h: 0 };
+// m between the highway grid's slots (its rows 14 m, its right column 7 m back)
+const HW_STEP = 7;
 const HW_PLACES: { columnM: number; backM: number }[] = [];
 
 /**
@@ -147,7 +150,8 @@ export function placeField(dt: number) {
  */
 function placeSlot(car: typeof game.car, slot: number, markS: number, speed: number) {
   if (LEVEL.endless) {
-    const level = hwLevel(), place = HW_PLACES[slot] ??= hwSlot(level, slot);
+    const level = hwLevel(), place = HW_PLACES[slot]
+      ??= hwSlot(level, slot, FIX.rigstart ? slotBackM(slot, HW_STEP) : 0);
     placeInFormation(car, roadPoseInto(level, markS - place.backM, place.columnM, ROAD_POSE),
       speed);
     return;

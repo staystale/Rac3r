@@ -38,7 +38,8 @@ import { resetCar, armStart, startHeld, startAtOf } from './order.ts';
 import { fitRollGreen } from './rollgrid.ts';
 import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
-import { clearRigSpot, isTowing } from './gridlen.ts';
+import { FIX } from '../core/fixes.ts';
+import { clearRigSpot, isTowing, slotBackM } from './gridlen.ts';
 import { shared, game } from './state.ts';
 import { noteCarReset } from '../audiocrash.ts';
 import { flushRaceSounds } from './crashsounds.ts';
@@ -482,7 +483,8 @@ function startField() {
   // (the menu race too - owner 11-07: "no traffic on menu highway races?")
   game.traffic.reset(LEVEL.endless ? hwLevel() : null, shared.trafficDensity);
   if (LEVEL.endless && game.start.rolling) {
-    const [spanStart, spanEnd] = hwGridSpan(hwLevel(), game.ai.length + 1);
+    const [spanStart, spanEnd] = hwGridSpan(hwLevel(),
+      game.ai.length + 1, FIX.rigstart ? slotBackM(game.ai.length, 7) : 0);
     game.traffic.clearSpan(spanStart, spanEnd);
   }   // a clear road for the grid
   // the treadmill guard measures "dropped back" from the furthest point reached (the spawn): a

@@ -64,22 +64,26 @@ const GRID_ROW = 14, GRID_STAG = 7, GRID_BACK = 12;
 export function hwPoleS(level: HighwayLevel) {
   return roadFrame(level, level.spawn.x, level.spawn.y, null)!.s - GRID_BACK;
 }
-export function hwGrid(level: HighwayLevel, slot: number) {
-  const place = hwSlot(level, slot);
+export function hwGrid(level: HighwayLevel, slot: number, lengthBackM?: number) {
+  const place = hwSlot(level, slot, lengthBackM);
   const pose = roadPose(level, hwPoleS(level) - place.backM, place.columnM);
   return { x: pose.x, y: pose.y, h: pose.h };
 }
 // a grid slot's lane (m off the road's base line) and m behind the pole's slot - the formation
-// is carried in it until the green (game/rollgrid.ts)
-export function hwSlot(level: HighwayLevel, slot: number) {
+// is carried in it until the green (game/rollgrid.ts). ?rigstart: lengthBackM is the slot's
+// distance back laid by the cars' lengths (game/gridlen.ts slotBackM): the slot sits no nearer
+// than that, so a rig's trailer has its own length clear (the 14 m rows were for 5 m cars)
+export function hwSlot(level: HighwayLevel, slot: number, lengthBackM = 0) {
   const centres = level._hw.geo.centres, laneCount = centres.length,
     cols = laneCount >= 3 ? [laneCount - 2, laneCount - 1] : [0, Math.min(1, laneCount - 1)];
   const row = Math.floor(slot / 2), col = slot % 2;
-  return { columnM: centres[cols[col]], backM: row * GRID_ROW + col * GRID_STAG };
+  const rowsBackM = row * GRID_ROW + col * GRID_STAG;
+  return { columnM: centres[cols[col]], backM: Math.max(rowsBackM, lengthBackM) };
 }
-export function hwGridSpan(level: HighwayLevel, count: number) {
+export function hwGridSpan(level: HighwayLevel, count: number, lastBackM = 0) {
   const spawnS = roadFrame(level, level.spawn.x, level.spawn.y, null)!.s;
-  return [spawnS - GRID_BACK - (Math.ceil(count / 2) + 1) * GRID_ROW - 25,
+  const rowsBack = Math.max((Math.ceil(count / 2) + 1) * GRID_ROW, lastBackM + GRID_ROW);
+  return [spawnS - GRID_BACK - rowsBack - 25,
     spawnS + HW_LINE_M + LINE_CLEAR_M];
 }
 // where to put a car back (crashed / stuck / rolled; owner 11-09, passed: "Resetting should start

@@ -139,4 +139,10 @@ export const FIX = {
   // among the live cars of the crash sounds, so a removed rig's sounds are cut with its cab
   // (game/crashsounds.ts)
   rigfollow: atLoad('rigfollow'),
+  // ?rigstart=1 (owner 12-13: lorries with trailers collide at a rolling start; found on the
+  // endless highway, whose own grid kept 14 m rows made for 5 m cars, so each rig's trailer ran
+  // into the next rig and every pin broke within seconds): the highway's grid slots sit no nearer
+  // than the length-laid slots of game/gridlen.ts (each rig's own length plus GRID_CLEAR_M clear)
+  // and the clear road for the grid reaches back that far (highwayrace.ts hwSlot, hwGridSpan)
+  rigstart: atLoad('rigstart'),
 };
