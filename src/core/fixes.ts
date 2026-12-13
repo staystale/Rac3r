@@ -137,4 +137,8 @@ export const FIX = {
   // one whose body overlaps the road moves too, a sponsor board lying on any leg is dropped
   // (world/levels/turiniclear.ts offTheRoad)
   turiniprops: atLoad('turiniprops'),
+  // ?leakclick (owner 12-13: a repeated clicking after a tanker tipped and leaked): a car or
+  // trailer lying still on a loose part no longer sounds a drive-over again every 0.3 s for ever;
+  // only a car moving 0.5 m/s or more drives over a part (cones/coneCar.ts hitByCar)
+  leakclick: atLoad('leakclick'),
 };

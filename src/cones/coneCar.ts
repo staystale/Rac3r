@@ -238,6 +238,20 @@ function drivenOver(ctx: ConesCtx, obj: Loose, car: ConeCar, relX: number, relY:
   return !!obj.flat;
 }
 
+// m/s: a car slower than this over a part makes no drive-over sound (?leakclick)
+const OVER_MIN_SPEED = 0.5;
+/**
+ * A car driving over a loose part: a small light impact. (?leakclick: only a car that is MOVING
+ * drives over a part: a rolled cab or tanker lying still on a panel sounded the drive-over again
+ * every cooldown, for ever.)
+ * @param obj the part
+ * @param car the car
+ */
+function noteOver(obj: Loose, car: ConeCar): void {
+  if (FIX.leakclick && Math.hypot(car.vx, car.vy) < OVER_MIN_SPEED) return;
+  notePart(obj, 'over', 0, car);
+}
+
 // s with no car near a part before the next car near it is a new meeting (a new roll)
 const MEETING_GAP_S = 0.3;
 // m: the ground clearance a part's chance is set for (the hatch's ride height, cars.ts)
@@ -421,7 +435,7 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   if (distSq > reach * reach) return;
   if (drivenOver(ctx, obj, car, relX, relY)) {
     // (a car rolling over a loose part: a small light impact, crashqueue.ts)
-    if (obj.part && distSq < 4) notePart(obj, 'over', 0, car);
+    if (obj.part && distSq < 4) noteOver(obj, car);
     return;
   }
   const contact = contactOf(obj, car, relX, relY);

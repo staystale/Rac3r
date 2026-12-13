@@ -1015,6 +1015,8 @@ and ovals' grids tow; a stage's field does not.
 reset - `vehicle.ts reset()` sets `car.rigReset`, read by `physics/trailer.ts wasReset` and cleared
 by `lineUpTrailer` - not when the tractor merely moved further than its speed explains (a cab
 roll's contact push read as a reset and stood the trailer up, `ROLL_SNAP_W` snapping the pin).
+?LEAKCLICK (`FIX.leakclick`): a car or trailer lying still on a loose part (a rolled tanker's cab on a panel) no
+longer notes a drive-over every `CRASH_PARTS.cooldownS`; `cones/coneCar.ts hitByCar` notes it only at 0.5 m/s or more.
 LOW RANGE (`physics/lowrange.ts`): a car with a two-speed transfer box (`LOW_RANGE`
 by model: the Defunder 110, the Strange Rover) has `car.lowRange`; in low `powertrain.ts` multiplies
 the final drive by `rangeRatio`, `autoShift` holds an upshift the road speed cannot hold
