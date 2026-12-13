@@ -13,6 +13,22 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'draworder',
+    added: '2026-12-13',
+    name: 'Sparks stay under the car body; headlight beams stay under roofs',
+    where: 'Test link + &draworder=1, at NIGHT: (1) any circuit, a car scraping on a rim or a '
+      + 'rolled car sliding; (2) any circuit with your lights on beside the pit garages, a '
+      + 'grandstand, a hangar or the control tower; (3) Highway, a petrol station or services',
+    try: 'Sparks under the car should not light up its roof: the roof stays as dark as the '
+      + 'rest of the car; sparks flying out beside the car still glow as before. Drive your '
+      + 'lights past a petrol canopy and shop, a services hall, pit garages, a grandstand, a '
+      + 'hangar, a tower or a rock arch: the beams light the road and stop at the roof, never '
+      + 'lighting its top. A street lamp or floodlight above can still light a roof.',
+    wrong: 'A spark glowing through the car body or brightening its roof, sparks beside the car '
+      + 'gone or dimmer, a headlight beam lighting any roof, a roof drawn darker than the night '
+      + 'around it, anything different with the switch off.',
+  },
+  {
     id: 'nowhoosh',
     added: '2026-12-08',
     name: 'No whoosh lines over a rolling car',

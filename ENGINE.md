@@ -1262,6 +1262,14 @@ fade (render/fxroom.ts `PUFF_FADE_STEPS`) in 8 steps in place of 4.
   (`game/sim.ts updateFieldHeadlights`; the player's LIGHTS are their own). Each vehicle's beams start at its own
   lamps on its nose (nothing behind them lit), with a reach and spread by its kind
   (`render/lamptypes.ts`; `drawBeams`).
+  `?draworder` (`render/lightroofs.ts`): a spark's opened dark is clipped off the cars' footprints (the
+  spark is drawn under the car, so its light no longer brightens the roof; a spark beside a car as
+  before), and every roof joins the decks' order (`traceOverheads`, `paintUnderDecks`): the cars'
+  beams and glows, then the dark back over the roofs, then the lamps (a lamp hangs above and may
+  light a roof; a bumper-height beam never does). Roofs: petrol canopy and shop, services hall,
+  shack, pit garage rows, grandstands, hangars, control towers, twin towers, official boxes, marshal
+  huts, flat-roofed blocks (a stadium's open lattice ring excepted), a rock arch's span. Not
+  roofs here: open gantries (light passes), tree canopies (the canopy cut), pit walls.
 - Lamps: `world/lamps.ts` makes the level's street lights (`lamps` data) and floodlight pylons
   into lamps with a solid post (`barriers.ts solidClamp`), lit from dusk; the night layer draws
   their pools, `render/props/lamps.ts` the street lights (overhead layer). A street course

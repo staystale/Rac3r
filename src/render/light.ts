@@ -12,7 +12,7 @@ import { drawPools, paintPool, paintPoolTint } from './lamppools.ts';
 import type { PoolPainter } from './lamppools.ts';
 import { hazardsOn, indicatorBlinkOn, lampLevel } from './cars.ts';
 import { rigOf } from './riglamps.ts';
-import { darkenCovers, isOnLevel, paintUnderground, rubCoverLamps, traceDecks }
+import { darkenCovers, isOnLevel, paintUnderground, rubCoverLamps }
   from './lightdecks.ts';
 import type { CarLevel } from './lightdecks.ts';
 import { drawEventGlows } from './eventglows.ts';
@@ -32,6 +32,8 @@ import { CANOPY_STATS, canopiesLit } from './canopycut.ts';
 import type { CanopyCutInput } from './canopycut.ts';
 import { streamCanopiesLit } from './canopystream.ts';
 import { COL } from '../world/colours.ts';
+import { bodiesOf, clipOutBodies, traceOverheads } from './lightroofs.ts';
+import { FIX } from '../core/fixes.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 // the night's dark at darkness 1 this opaque (the darkest patches still show the track's shape
@@ -177,8 +179,12 @@ interface GlowPainter {
  * @param painter the rub-out painter
  * @param sparks the sparks flying now
  */
-function openSparks(painter: GlowPainter, sparks: SparkLight[]) {
+function openSparks(painter: GlowPainter, sparks: SparkLight[], bodies?: RenderCar[]) {
   if (!sparks.length) return;
+  if (bodies) {
+    painter.ctx.save();
+    clipOutBodies(painter, bodies, 'all');
+  }
   const ctx = painter.ctx, perMetre = painter.perMetre();
   ctx.strokeStyle = '#ffffff';
   ctx.lineCap = 'round';
@@ -192,6 +198,7 @@ function openSparks(painter: GlowPainter, sparks: SparkLight[]) {
       painter.mapY(spark.y - spark.vy * STREAK_S));
     ctx.stroke();
   }
+  if (bodies) painter.ctx.restore();
 }
 
 /**
@@ -215,7 +222,11 @@ function paintCarGlows(painter: GlowPainter, game: RenderGame, level: CarLevel =
   const isBlinkOn = indicatorBlinkOn();
   painter.strength = GLOW_STRENGTH * DAYLIGHT.darkness;
   // (the sparks are on the ground: drawn with the ground's cars, or with every car)
-  if (painter.sparks && level !== 'deck' && level !== 'tunnel') openSparks(painter, painter.sparks);
+  if (painter.sparks && level !== 'deck' && level !== 'tunnel') {
+    // (?draworder: a spark under a car is hidden by its body, as it is drawn under it)
+    openSparks(painter, painter.sparks,
+      FIX.draworder && painter.sparks.length ? bodiesOf(game, level) : undefined);
+  }
   const each = (car: RenderCar) => {
     if (!isOnLevel(car, level)) return;
     // (a car in a tunnel: its cover is a deck - render/lightdecks.ts - never a clip)
@@ -612,7 +623,7 @@ function paintUnderDecks(painter: DeckPainter, game: RenderGame) {
   lightCtx.save();
   lightCtx.beginPath();
   lightCtx.rect(0, 0, canvas.width, canvas.height);
-  traceDecks(lightCtx, pools);
+  traceOverheads(lightCtx, pools);
   lightCtx.clip('evenodd');
   mapGlows.parts.tintCars(game, 'ground');
   lightCtx.restore();
@@ -740,7 +751,7 @@ export function createNight(parts: NightParts) {
     lightCtx.beginPath();
     const still = parts.stillNight ? parts.stillNight() : null;
     lamps.use(still);
-    if (traceDecks(lightCtx, pools) > 0) {
+    if (traceOverheads(lightCtx, pools) > 0) {
       paintUnderDecks({ pools, mapGlows, darkFill, drawAllBeams,
         lamps: still ? lamps.fromStill : lamps.live }, game);
     } else if (still) {

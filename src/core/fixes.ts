@@ -126,4 +126,9 @@ export const FIX = {
   // until their tip sits at or inside the drawn body outline, upright and rolled; a bigger hit
   // takes more in (render/armtuck.ts)
   stubtuck: atLoad('stubtuck'),
+  // ?draworder=1 (owner 12-13: sparks glowed through a car's roof; headlight beams lit a petrol
+  // canopy's roof): a spark under a car is hidden by its body (the night's spark light is clipped
+  // off the cars' footprints), and the night's dark goes back over every roof - a canopy, a
+  // shop, a services hall, a shack, a rock arch's span - after every light (render/lightroofs.ts)
+  draworder: atLoad('draworder'),
 };
