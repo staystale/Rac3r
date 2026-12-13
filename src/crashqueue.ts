@@ -4,8 +4,9 @@
 // computed; nothing here changes the sim. Capped, oldest dropped, so a run that never takes them
 // (headless tools) cannot grow it.
 
-import { CRASH_TYRE, CRASH_PARTS } from './crashtable.ts';
-import { CRASH_MATERIAL, LAYER_FROM } from './crashmaterials.ts';
+import { CRASH_TYRE, CRASH_PARTS, SOUND_LEVELS } from './crashtable.ts';
+import { CRASH_MATERIAL, LAYER_FROM, SILENT_FIX } from './crashmaterials.ts';
+import { FIX } from './core/fixes.ts';
 import type { MaterialId } from './crashmaterials.ts';
 
 /** One impact: where, how big (the speed change m/s hit() works from), what it hit. */
@@ -22,6 +23,8 @@ export interface CrashNote {
   striker?: object;
   // a tyre knocked by another loose object, not by a car
   isKnock?: boolean;
+  // dB added to this impact's level (?soundlevels: a light thing's tyre thud)
+  trimDb?: number;
 }
 
 // notes held at most
@@ -47,15 +50,17 @@ const TYRE_LAST = new WeakMap<object, number>();
  * @param closing the closing speed at it, m/s
  * @param clockS the cones' sim clock, s
  * @param striker the car that hit it (null: another loose object knocked it)
+ * @param soundKind the kind the sound is picked by (a light thing plays the tyre thud)
+ * @param trimDb dB added to its level
  */
 export function noteTyreHit(obj: { x: number; y: number; kind: string }, closing: number,
-  clockS: number, striker: object | null): void {
+  clockS: number, striker: object | null, soundKind = obj.kind, trimDb = 0): void {
   if (closing < CRASH_TYRE.from) return;
   const last = TYRE_LAST.get(obj);
   if (last !== undefined && clockS >= last && clockS - last < CRASH_TYRE.cooldownS) return;
   TYRE_LAST.set(obj, clockS);
-  noteCrash({ car: obj, size: closing, kind: obj.kind, isWheelHit: false,
-    striker: striker ?? undefined, isKnock: !striker });
+  noteCrash({ car: obj, size: closing, kind: soundKind, isWheelHit: false,
+    striker: striker ?? undefined, isKnock: !striker, ...(trimDb ? { trimDb } : {}) });
 }
 
 /** One object's layer: where, by what material, how big (m/s, as a hit's size), who struck it. */
@@ -65,6 +70,8 @@ export interface LayerNote {
   size: number;
   // who struck it (a loose object's hit): its sound is that car's
   striker?: object;
+  // dB added to this layer's level (?soundlevels: a light flag pole's pole layer)
+  trimDb?: number;
 }
 
 // layer notes held at most
@@ -95,14 +102,38 @@ const LAYER_COOLDOWN_S = 0.3;
  * @param clockS the cones' sim clock, s
  * @param striker the car that hit it
  */
-export function noteObjectHit(obj: { x: number; y: number; kind: string }, closing: number,
-  clockS: number, striker: object): void {
-  const material = CRASH_MATERIAL[obj.kind];
+export function noteObjectHit(obj: { x: number; y: number; kind: string; mass?: number },
+  closing: number, clockS: number, striker: object): void {
+  if (FIX.soundlevels && SOUND_LEVELS.thudKinds.includes(obj.kind)) {
+    noteSoftThud(obj, closing, clockS, striker);
+    return;
+  }
+  const fix = FIX.soundlevels ? SILENT_FIX[obj.kind] : undefined;
+  const material = fix ? fix.material : CRASH_MATERIAL[obj.kind];
   if (!material || material === 'none') return;
   const last = LAYER_LAST.get(obj);
   if (last !== undefined && clockS >= last && clockS - last < LAYER_COOLDOWN_S) return;
   LAYER_LAST.set(obj, clockS);
-  noteLayer({ at: obj, material, size: closing, striker });
+  noteLayer({ at: obj, material, size: closing, striker, ...(fix && fix.db ? { trimDb: fix.db }
+    : {}) });
+}
+
+/**
+ * A light soft thing struck (?soundlevels: a cone, a tape post, a bin, a sandbag, a box): the tyre
+ * thud, trimmed by its mass against a tyre's, by the tyre's own floor, cooldown and
+ * speed-scaled gain (noteTyreHit); silent for a car standing still beside it.
+ * @param obj the object
+ * @param closing the closing speed at it, m/s
+ * @param clockS the cones' sim clock, s
+ * @param striker the car that hit it
+ */
+function noteSoftThud(obj: { x: number; y: number; kind: string; mass?: number },
+  closing: number, clockS: number, striker: object): void {
+  const car = striker as { vx?: number; vy?: number };
+  if (Math.hypot(car.vx ?? 0, car.vy ?? 0) < SOUND_LEVELS.thudMinCarMs) return;
+  const ratio = (obj.mass ?? SOUND_LEVELS.tyreKg) / SOUND_LEVELS.tyreKg;
+  const trimDb = Math.max(SOUND_LEVELS.minDb, Math.min(0, SOUND_LEVELS.massDb * Math.log10(ratio)));
+  noteTyreHit(obj, closing, clockS, striker, CRASH_TYRE.key, trimDb);
 }
 
 /**

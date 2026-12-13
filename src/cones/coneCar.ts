@@ -5,6 +5,8 @@ import { STONE_KINDS, hitStone, stonePush } from './stones.ts';
 import { debrisPunctures } from '../physics/tyrewear.ts';
 import { noteHit, PRICKLY } from '../physics/punctures.ts';
 import { noteTyreHit, notePart, noteObjectHit, noteWorldHit } from '../crashqueue.ts';
+import { PART_KINDS } from '../crashtable.ts';
+import { FIX } from '../core/fixes.ts';
 import { tumblesOverObject } from '../physics/tumble.ts';
 import { hasOpenWheels, wheelHalf } from '../physics/openwheel.ts';
 import { CORNER_OF_WHEEL } from '../world/wheels.ts';
@@ -424,6 +426,23 @@ function contactOf(obj: Loose, car: ConeCar, relX: number, relY: number): Contac
 }
 
 /**
+ * What a car's hit on a loose object gives the sound (crashqueue.ts): a part's sound, the tyre
+ * thud, or the object's own sound by its material and the closing speed at it. (?soundlevels: a
+ * loose piece with no part sound - a trailer's load, a fence's shreds - plays its material's
+ * sound like the same thing lying in the road, not nothing)
+ * @param ctx the cones context
+ * @param obj the object
+ * @param car the car
+ * @param rel closing speed at the object, m/s
+ */
+function noteHitSounds(ctx: ConesCtx, obj: Loose, car: ConeCar, rel: number): void {
+  const isSilentPart = FIX.soundlevels && !!obj.part && !PART_KINDS[obj.kind];
+  if (obj.part && !isSilentPart) notePart(obj, 'hit', rel, car);
+  if (obj.kind === 'tyrestack' || obj.kind === 'tyre') noteTyreHit(obj, rel, ctx.clock, car);
+  else if (!obj.part || isSilentPart) noteObjectHit(obj, rel, ctx.clock, car);
+}
+
+/**
  * ONE CAR vs ONE OBJECT. Lifted out of step's loop unchanged except continue -> return, so a
  * single car behaves exactly as before (tools/objcheck, tyrewallcheck, balecheck).
  * @param ctx the cones context
@@ -445,10 +464,7 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   if (!contact) return;
   noteHit(car, obj.kind);
   const rel = contact.rel;
-  if (obj.part) notePart(obj, 'hit', rel, car);
-  if (obj.kind === 'tyrestack' || obj.kind === 'tyre') noteTyreHit(obj, rel, ctx.clock, car);
-  // (the object's own sound by its material, by the closing speed at it)
-  else if (!obj.part) noteObjectHit(obj, rel, ctx.clock, car);
+  noteHitSounds(ctx, obj, car, rel);
   if (obj.kind === 'bale') noteWorldHit('bale', obj, rel, ctx.clock);
   const speed = transferMomentum(obj, car, contact);
   countChevronImpacts(ctx, obj);

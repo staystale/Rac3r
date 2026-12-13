@@ -15,6 +15,9 @@
 // the sim calls them by material (world/debris.ts, damage.ts hitRoll, world/armcodent.ts,
 // world/marshalbox.ts through crashqueue.ts noteLayer).
 
+import { FIX } from './core/fixes.ts';
+import { SOUND_LEVELS } from './crashtable.ts';
+
 /** The materials a layer can have. */
 export type MaterialId = 'concrete' | 'rail' | 'pole' | 'car' | 'wood' | 'fence' | 'smash' | 'hut'
   | 'plastic' | 'glass' | 'roll' | 'rockheavy' | 'rocklight' | 'bush';
@@ -57,6 +60,15 @@ export const CRASH_MATERIAL: Record<string, MaterialOf> = {
   tumbleweed: 'none',
 };
 
+// ?soundlevels: loose things a car hit that played nothing (material 'none'), given the nearest
+// sound by material and mass: its layer and its dB trim (10 log10 of its mass over the chevron's
+// 45 kg for a flag pole; a tumbleweed is a light dry brush, a cattle skull a light bone)
+export const SILENT_FIX: Record<string, { material: MaterialId; db: number }> = {
+  flag: { material: 'pole', db: -5.7 }, cactus: { material: 'bush', db: 0 },
+  barrelcactus: { material: 'bush', db: -3 }, tumbleweed: { material: 'bush', db: -6 },
+  skull: { material: 'rocklight', db: -3 },
+};
+
 // the kinds that are LOOSE OBJECTS (cones/): their layer comes from the object's own hit
 // (crashqueue.ts noteObjectHit, by the closing speed at it), not from the car's speed change, so a
 // car that barely slows still sounds the pallet; the car-side hit does not play them again
@@ -89,6 +101,7 @@ export const LAYER_FADE_S = 0.08;
 // at the low and 0.9-2.2 at the top; the layer files peak -3 dBFS, so [0.3, 0.55] sits about 5 dB
 // under the tier at the same size (the owner's demos were mixed so)
 const LAYER_GAIN: [number, number] = [0.3, 0.55];
+const POLE_K = 10 ** (SOUND_LEVELS.poleDb / 20);
 
 // each material's recordings (keys of the manifest's `layers`)
 export const MATERIAL_LAYER: Record<MaterialId, LayerSpec> = {
@@ -103,7 +116,9 @@ export const MATERIAL_LAYER: Record<MaterialId, LayerSpec> = {
   // impact-treeleaves-4, 12-07)
   wood: { keys: ['wood-2'], gain: LAYER_GAIN, plus: ['leaves'] },
   // H: a lamp post, one of the two at random each hit
-  pole: { keys: ['pole-2', 'pole-4'], gain: LAYER_GAIN },
+  // (?soundlevels: SOUND_LEVELS.poleDb louder, level with the tyre thud)
+  pole: { keys: ['pole-2', 'pole-4'], gain: FIX.soundlevels
+    ? [LAYER_GAIN[0] * POLE_K, LAYER_GAIN[1] * POLE_K] : LAYER_GAIN },
   // L: a wooden fence's knock, one of the two at random
   // (and the plywood crack and splinter, impact-wood-new-3: the owner's pick for fences and small
   // wooden things, 12-07)
