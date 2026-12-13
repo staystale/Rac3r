@@ -5,6 +5,7 @@
 // off-tracking) and (2) takes it at a speed whose sideways acceleration AT THE TRAILER'S AXLE stays
 // under a share of the trailer's tip point (rigBendSpeed: the speed plan, ai/line.ts planSpeeds).
 // The numbers a field tractor carries come from game/grid.ts towFieldTrailer.
+import { debugValue } from '../core/debug.ts';
 import type { AiRig } from '../cars.ts';
 import type { AiCar, Path } from './types.ts';
 
@@ -37,7 +38,7 @@ export function axleRadius(radiusM: number, rig: AiRig): number {
  * @returns m/s
  */
 export function rigBendSpeed(radiusM: number, rig: AiRig): number {
-  return Math.sqrt(RIG_TIP_SHARE * rig.tipMs2 * axleRadius(radiusM, rig));
+  return Math.sqrt(((debugValue('RIG_SHARE') as number) || RIG_TIP_SHARE) * rig.tipMs2 * axleRadius(radiusM, rig));
 }
 
 /**
@@ -48,6 +49,7 @@ export function rigBendSpeed(radiusM: number, rig: AiRig): number {
  * @returns m across the line (+ left): away from the bend's inside
  */
 export function rigLean(radiusM: number, turn: number, rig: AiRig): number {
+  if (debugValue('RIG_NOLEAN')) return 0;
   const cut = radiusM - axleRadius(radiusM, rig);
   return cut < LEAN_FROM_M ? 0 : -turn * LEAN_SHARE * cut;
 }
@@ -114,8 +116,8 @@ export function rigPedals(state: { rigBrake?: number }, car: AiCar,
   const hitch = Math.abs(Math.atan2(Math.sin(turned), Math.cos(turned)));
   const share = Math.max(BRAKE_LEAST_SHARE, Math.min(1,
     1 - (hitch - HITCH_EASE_RAD) / (HITCH_FOLD_RAD - HITCH_EASE_RAD)));
-  const ceiling = BRAKE_MAX * share, last = state.rigBrake ?? 0;
-  const brake = Math.min(pedals.brake, ceiling, last + BRAKE_RISE_PER_S * dt);
+  const ceiling = ((debugValue('RIG_BRAKE') as number) || BRAKE_MAX) * share, last = state.rigBrake ?? 0;
+  const brake = Math.min(pedals.brake, ceiling, last + ((debugValue('RIG_RISE') as number) || BRAKE_RISE_PER_S) * dt);
   state.rigBrake = brake;
   return { throttle: hitch > HITCH_LIFT_RAD ? 0 : pedals.throttle, brake };
 }
@@ -129,7 +131,7 @@ const LOOK_SHARE = 0.5;
  * @returns m
  */
 export function rigLook(rig: AiRig | undefined): number {
-  return rig ? LOOK_SHARE * rig.reachM : 0;
+  return rig ? ((debugValue('RIG_LOOK') as number) ?? LOOK_SHARE) * rig.reachM : 0;
 }
 
 /**
@@ -143,7 +145,7 @@ export function rigLook(rig: AiRig | undefined): number {
  */
 export function rigKeepOn(rig: AiRig | undefined, onMain: boolean, aimM: number,
   halfRoadM: number): number {
-  if (!rig || !onMain) return aimM;
+  if (!rig || !onMain || debugValue('RIG_NOKEEP')) return aimM;
   const edge = Math.max(0, halfRoadM - LEAN_EDGE_M);
   return Math.max(-edge, Math.min(edge, aimM));
 }
