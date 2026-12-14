@@ -288,4 +288,23 @@ export const FIX = {
   // isOrganised) and none in free driving (highway, Test Centre, test grounds); the AI field
   // never uses it; your results row shows it
   racenum: atLoad('racenum'),
+  // CAR BATCH 15 (newcars22.ts, render/newcarlooks19.ts): eight race builds of roster road cars,
+  // reached by levels (the Xsarah Kit Car's pattern), each its own switch; off, the car stays a
+  // plain road car
+  // ?gtrgt3=1: the Nissun GT-Arr GT3 (GT3) build of the roster's road car
+  gtrgt3: atLoad('gtrgt3'),
+  // ?huragt3=1: the Lamburghini Hurrikan GT3 Evo (GT3) build of the roster's road car
+  huragt3: atLoad('huragt3'),
+  // ?vantgt3=1: the Aston Martyr Vantage GT3 (GT3) build of the roster's road car
+  vantgt3: atLoad('vantgt3'),
+  // ?astrabtcc=1: the Vaxhaul Ashtray BTCC (BTCC) build of the roster's road car
+  astrabtcc: atLoad('astrabtcc'),
+  // ?i30btcc=1: the Hiyundai i30 N BTCC (BTCC) build of the roster's road car
+  i30btcc: atLoad('i30btcc'),
+  // ?rs200gb=1: the Fjord Arr-Ess 200 Evo (Group B) build of the roster's road car
+  rs200gb: atLoad('rs200gb'),
+  // ?cinqmaxi=1: the Renolt Cinq Maxi Turbo (Group B) build of the roster's road car
+  cinqmaxi: atLoad('cinqmaxi'),
+  // ?corsas1600=1: the Vaxhaul Coarsa S1600 (RX Super 1600) build of the roster's road car
+  corsas1600: atLoad('corsas1600'),
 };

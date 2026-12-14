@@ -387,7 +387,7 @@ function paintMini(spr: SpriteCtx): void {
 }
 
 /** Paints the lambo: wedge body, Y lamps, engine cover and wing. */
-function paintLambo(spr: SpriteCtx): void {
+export function paintLambo(spr: SpriteCtx): void {
   const { ctx, lengthPx, widthPx, mid, paint, outline, dark, light, block, along } = spr;
   // LAMBURGHINI HURRIKAN v2 (photographed v1: "a pickup truck" — a blunt nose, a green
   // louvred bed). The WEDGE: the body TAPERS over

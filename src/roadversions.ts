@@ -5,6 +5,7 @@
 // show by its levels (render/upgradeparts.ts showsRacePart). The Olsbugs RX Lite, a purpose-built
 // spaceframe, has none.
 
+import { FIX } from './core/fixes.ts';
 
 // the road versions' stock levels by id, [E, B, S, D, Q] (docs/specs/upgrades.md, the stock-level
 // table's road twins); the rally / RX build's levels are the car's old stock row (carlevels.ts)
@@ -36,6 +37,15 @@ const PAIRS: Record<string, number[]> = {
   // car batch 14's race builds of two roster cars: their road stock is their roster levels
   'citrone-xsarah': [5, 3, 4, 4, 8],
   'pollo-6r': [3, 3, 3, 3, 8],
+  // car batch 15's race builds of eight roster cars: their road stock is their roster levels
+  ...(FIX.gtrgt3 ? { 'nissun-gtarr': [7, 4, 5, 5, 8] } : {}),
+  ...(FIX.huragt3 ? { 'lambo-awd': [7, 3, 5, 5, 8] } : {}),
+  ...(FIX.vantgt3 ? { 'aston-vantage': [7, 4, 5, 5, 8] } : {}),
+  ...(FIX.astrabtcc ? { 'ashtray-j': [3, 3, 3, 3, 8] } : {}),
+  ...(FIX.i30btcc ? { 'hiyundai-i30n': [6, 3, 4, 4, 8] } : {}),
+  ...(FIX.rs200gb ? { 'fjord-rs200': [7, 4, 5, 5, 7] } : {}),
+  ...(FIX.cinqmaxi ? { 'renolt-cinqt2': [5, 4, 5, 4, 7] } : {}),
+  ...(FIX.corsas1600 ? { 'coarsa-c': [3, 3, 3, 3, 8] } : {}),
 };
 // the folkrace cars: their cage and roof board are painted in (rxcarlooks.ts folkRoof)
 const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk']);

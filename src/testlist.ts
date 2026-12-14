@@ -13,6 +13,23 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'cars15',
+    added: '2026-12-14',
+    name: 'Car batch 15: race builds of roster cars - Nissun GT-Arr, Lamburghini Hurrikan and '
+      + 'Aston Martyr Vantage GT3, Vaxhaul Ashtray and Hiyundai i30 N BTCC, Fjord Arr-Ess 200 '
+      + 'Evo and Renolt Cinq Maxi Turbo Group B, Vaxhaul Coarsa S1600',
+    where: 'Test link + &gtrgt3=1&huragt3=1&vantgt3=1&astrabtcc=1&i30btcc=1&rs200gb=1'
+      + '&cinqmaxi=1&corsas1600=1 (any one switch alone works): upgrade the car in the garage to '
+      + 'its race levels (all stats 8; the BTCC and Group B Cinq: engine 7; the Coarsa: engine 6, '
+      + 'the rest 7) and race its class (GT3, BTCC and Group B, RX Super 1600)',
+    try: 'Look at each car in the garage and in a race (top view) at stock and at its race levels '
+      + '(flares, wing); its class and the AI field it gets; its pace against its classmates; a '
+      + 'crash for its wing; the GT3 and BTCC cars on race tyres.',
+    wrong: 'Looks unlike the real car, a build not entering its class, too fast or too slow '
+      + 'against its classmates, the GT3 or BTCC car slow for want of race grip, anything '
+      + 'different with every switch off.',
+  },
+  {
     id: 'racenum',
     added: '2026-12-14',
     name: 'One race number in Settings, worn at races, off in free driving',

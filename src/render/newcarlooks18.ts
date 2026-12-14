@@ -186,7 +186,7 @@ function paint206(spr: SpriteCtx): void {
  * @param spr the painting context
  * @param wing whether the big wing (else the lip) is the kit's
  */
-function raceKit(spr: SpriteCtx, wing: boolean): void {
+export function raceKit(spr: SpriteCtx, wing: boolean): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   if (showsRacePart(spr.spec, ',flares,')) {
     const rearAxle = Math.round(len / 2 - spr.spec.lr * SPRITE_PPM);

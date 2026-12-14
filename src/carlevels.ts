@@ -16,6 +16,8 @@ import { BATCH3_RALLY } from './newcars4.ts';
 import { BATCH4_RALLY } from './newcars5.ts';
 import { BATCH13_RALLY } from './newcars19.ts';
 import { BATCH14_RALLY } from './newcars21.ts';
+import { BATCH15_RALLY } from './newcars22.ts';
+import { FIX } from './core/fixes.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
 
 /** The five agreed stats. */
@@ -193,6 +195,16 @@ const STOCK_LEVELS: Record<string, number[]> = {
   // car batch 14: the roster cars that gain a race build
   'citrone-xsarah': [7, 7, 8, 7, 8],
   'pollo-6r': [8, 8, 8, 8, 8],
+  // car batch 15: the roster cars that gain a race build, at their race levels while their
+  // switch is on (core/fixes.ts; their road stock is roadversions.ts)
+  ...(FIX.gtrgt3 ? { 'nissun-gtarr': [8, 8, 8, 8, 8] } : {}),
+  ...(FIX.huragt3 ? { 'lambo-awd': [8, 8, 8, 8, 8] } : {}),
+  ...(FIX.vantgt3 ? { 'aston-vantage': [8, 8, 8, 8, 8] } : {}),
+  ...(FIX.astrabtcc ? { 'ashtray-j': [7, 8, 8, 8, 8] } : {}),
+  ...(FIX.i30btcc ? { 'hiyundai-i30n': [7, 8, 8, 8, 8] } : {}),
+  ...(FIX.rs200gb ? { 'fjord-rs200': [8, 8, 8, 8, 8] } : {}),
+  ...(FIX.cinqmaxi ? { 'renolt-cinqt2': [7, 8, 8, 8, 8] } : {}),
+  ...(FIX.corsas1600 ? { 'coarsa-c': [6, 7, 7, 7, 8] } : {}),
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -456,14 +468,17 @@ export function rallyLevels(carId: string): CarLevels | null {
 const rallyRowOf = (carId: string): RosterRow | null => {
   const base = String(carId).split('#')[0];
   if (!rallyLevels(base)) return null;
-  return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY, ...BATCH14_RALLY]
+  return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY, ...BATCH14_RALLY,
+    ...BATCH15_RALLY]
     .find((row) => row.id === base) ?? null;
 };
 
 // (owner 12-02): The road versions whose rally / RX car is 4WD and the road car not -
 // at the rally DRIVETRAIN level they take its 4WD too (a conversion)
 const RALLY_4WD_CONVERSIONS = new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx',
-  ...BATCH13_RALLY.map((row) => row.id), 'pollo-6r']);
+  ...BATCH13_RALLY.map((row) => row.id), 'pollo-6r',
+  // (the two GT3 cars are rear-driven where their road cars are four-wheel drive)
+  'nissun-gtarr', 'lambo-awd']);
 
 /**
  * Whether a road version at a DRIVETRAIN level has its rally box - at the rally

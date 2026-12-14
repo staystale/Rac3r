@@ -179,6 +179,11 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   (RA-08), Force India = Force Indya (VJM-08).
   THE NEXT GEN CUP CARS (12-08, owner-approved 12-08 "we can pass them"): NASCAR = Naffcar (the Naffcar Chevvy Camarro ZL1,
   the Naffcar Fjord Mustung Dark Hoarse, the Naffcar Toyoter Camree XSE).
+  BATCH 15 (PROPOSED 12-14, not approved; race builds of roster cars, one race row each): Nissan GT-R = Nissun
+  GT-Arr GT3, Lamborghini Huracan = Lamburghini Hurrikan GT3 Evo, Aston Martin Vantage = Aston Martyr Vantage
+  GT3, Vauxhall Astra (J) = Vaxhaul Ashtray BTCC, Hyundai i30 N = Hiyundai i30 N BTCC, Ford RS200 = Fjord
+  Arr-Ess 200 Evo (Group B), Renault 5 Maxi Turbo = Renolt Cinq Maxi Turbo (Group B), Opel Corsa S1600 =
+  Vaxhaul Coarsa S1600.
   BATCH 14 (approved 12-14): Peugeot 206 = Pugoat 206 XS (its 206 S1600 the rally build),
   Opel Manta 400 = Vaxhaul Mantah 400 (the Group B Manta 400 its rally build; Opel = Vaxhaul, Manta = Mantah),
   Audi RS2 Avant = Ordi Arr-Ess2 Avant, Fiat Tipo SW = Fyat Tipo SW, Audi A3 8L 1.8 T = Ordi Aye3 1.8T,

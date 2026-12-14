@@ -43,7 +43,7 @@ function paintLeeon(spr: SpriteCtx): void {
  * and a lip spoiler on the tailgate.
  * @param spr the painting context
  */
-function paintI30n(spr: SpriteCtx): void {
+export function paintI30n(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.06, 0.09));
   hatchCabin(spr, { rear: 0.02, roofFrom: 0.2, roofTo: 0.46, screenTo: 0.64, half: 0.66 },
@@ -94,7 +94,7 @@ function paintAmggt(spr: SpriteCtx): void {
  * the ducktail and the thin full-width lamp.
  * @param spr the painting context
  */
-function paintVantage(spr: SpriteCtx): void {
+export function paintVantage(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => {
     const share = x / (len - 1);
@@ -176,7 +176,7 @@ function paint190e(spr: SpriteCtx): void {
  * quarter, the louvred engine lid and the red flank line.
  * @param spr the painting context
  */
-function paintCinqt2(spr: SpriteCtx): void {
+export function paintCinqt2(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
   planBody(spr, (x) => {
     const share = x / (len - 1);

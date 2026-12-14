@@ -14,6 +14,7 @@
 import { classOf, type RosterRow } from './cars.ts';
 import { rallyLevels, stockLevels, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
+import { FIX } from './core/fixes.ts';
 
 /** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars; with
  * its BUILDS too - the road versions that join it at their rally levels. */
@@ -26,11 +27,19 @@ const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_
   // the city tier: the old minimal cars (2CV, 126, Trabant) far slower than the modern 1.0-1.2s
   CITY = ' City';
 
+/**
+ * A car in a class list only while a condition holds (car batch 15: newcars22.ts).
+ * @param isListed whether the car is in the list
+ * @param carId the car
+ * @returns the car in a list, or none
+ */
+const listIf = (isListed: boolean, carId: string): string[] => (isListed ? [carId] : []);
+
 /** Every class, in the order the garage lists them; each roster car in exactly one (a class with
  * no car - all moved out as road versions - left out). */
 const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Hatch', band: UP_TO_12,
-    cars: ['yawris-xp90', 'pugoat-106', 'coarsa-c',
+    cars: ['yawris-xp90', 'pugoat-106', ...listIf(!FIX.corsas1600, 'coarsa-c'),
       'fiester-mk7',
       'fyat-uno11', 'renolt-cleo12',
       'fyat-pandah4x4', 'toyoter-aygoh', 'kiya-pickanto'] },
@@ -46,16 +55,16 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Hatch', band: B13_14 + SPORT, cars: ['mini-fwd', 'cinq-gtturbo',
     'emgee-metro'] },
   { family: 'road', type: 'Hatch', band: B15_16,
-    cars: ['ashtray-j', 'kiya-seed', 'madza-free', 'fjord-fokuss'] },
+    cars: [...listIf(!FIX.astrabtcc, 'ashtray-j'), 'kiya-seed', 'madza-free', 'fjord-fokuss'] },
   { family: 'road', type: 'Hatch', band: B15_16 + SPORT, cars: ['saxo-vtr', 'novice-gte'] },
   { family: 'road', type: 'Hatch', band: B17_19,
     cars: ['gulf-mk2', 'pugoat-205', 'ordi-aye3'] },
   { family: 'road', type: 'Hatch', band: B20,
     cars: ['hatch-fwd', 'cleo-rs200', 'sierrah-cossie', 'citrone-zx16v',
-      'renolt-lagoona', 'renolt-cinqt2'] },
+      'renolt-lagoona', ...listIf(!FIX.cinqmaxi, 'renolt-cinqt2')] },
   { family: 'road', type: 'Hatch', band: OVER_20,
     cars: ['focust-st', 'hatch-rwd', 'civvic-fk8', 'nissun-pulsah',
-      'seat-leeon', 'hiyundai-i30n'] },
+      'seat-leeon', ...listIf(!FIX.i30btcc, 'hiyundai-i30n')] },
   { family: 'road', type: 'Saloon', band: B20,
     cars: ['escourt-rs2000', 'vaxhaul-cavaleer',
       'fjord-mondayo', 'pugoat-405mi16',
@@ -85,15 +94,15 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Sports', band: OVER_20,
     cars: ['em3-e46', 'nissun-350zed',
       'toyoter-soopra', 'ordi-kwattro',
-      'fjord-rs200'] },
+      ...listIf(!FIX.rs200gb, 'fjord-rs200')] },
   { family: 'road', type: 'Lightweight', band: '',
     cars: ['seven-420r', 'aerial-atomm', 'lotuss-eleven',
       'bak-monno'] },
   { family: 'road', type: 'Supercar', band: '',
-    cars: ['lambo-awd', 'ordi-arr8',
-      'nissun-gtarr', 'lamburghini-diabolo',
+    cars: [...listIf(!FIX.huragt3, 'lambo-awd'), 'ordi-arr8',
+      ...listIf(!FIX.gtrgt3, 'nissun-gtarr'), 'lamburghini-diabolo',
       'freeari-f355', 'mershady-amggt',
-      'aston-vantage', 'maclaren-720s'] },
+      ...listIf(!FIX.vantgt3, 'aston-vantage'), 'maclaren-720s'] },
   { family: 'road', type: 'Muscle', band: '',
     cars: ['muscle-rwd', 'fjord-mustung',
       'doge-chargah', 'doge-challenga383'] },
@@ -131,14 +140,15 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['flabia-r5', 'delta-integrale', 'hiyundai-i20n',
       'citrone-see3'] },
   { family: 'rally', type: 'Group B', band: '',
-    cars: ['rally-4x4', 'lunchia-037', 'vaxhaul-manta400'] },
+    cars: ['rally-4x4', 'lunchia-037', 'vaxhaul-manta400',
+      ...listIf(FIX.rs200gb, 'fjord-rs200'), ...listIf(FIX.cinqmaxi, 'renolt-cinqt2')] },
   { family: 'rx', type: 'Supercar', band: '',
     cars: ['rx-super', 'ordi-s1rx', 'citrone-ds3rx',
       'volvoh-c30rx', 'pollo-6r'] },
   // car batch 4's (newcars5.ts)
   { family: 'rx', type: 'Super 1600', band: '',
     cars: ['citrone-c2s16', 'larder-kalina',
-      'fyat-puntos16'] },
+      'fyat-puntos16', ...listIf(FIX.corsas1600, 'coarsa-c')] },
   { family: 'rx', type: 'RX Lites', band: '', cars: ['olsbugs-rxlite'] },
   { family: 'rx', type: 'Folkrace', band: '',
     cars: ['volvoh-240folk', 'sarb-900folk',
@@ -172,8 +182,11 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'offroad', type: '4x4', band: '',
     cars: ['defunder-110', 'suzooki-jimminy', 'lend-discoverer',
       'nissun-patroll'] },
-  { family: 'gt', type: 'GT3', band: '', cars: ['porch-gt3r', 'bmv-m4gt3'] },
-  { family: 'touring', type: 'BTCC', band: '', cars: ['civvic-btcc', 'toyoter-corolla'] },
+  { family: 'gt', type: 'GT3', band: '', cars: ['porch-gt3r', 'bmv-m4gt3',
+    ...listIf(FIX.gtrgt3, 'nissun-gtarr'), ...listIf(FIX.huragt3, 'lambo-awd'),
+    ...listIf(FIX.vantgt3, 'aston-vantage')] },
+  { family: 'touring', type: 'BTCC', band: '', cars: ['civvic-btcc', 'toyoter-corolla',
+    ...listIf(FIX.astrabtcc, 'ashtray-j'), ...listIf(FIX.i30btcc, 'hiyundai-i30n')] },
   { family: 'touring', type: 'One-make', band: '', cars: ['cleo-cup'] },
   { family: 'proto', type: 'Group C', band: '', cars: ['ts010', 'jagwar-xjr9',
       'sowber-c9'] },
@@ -199,6 +212,10 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'hiyundai-i20n': ['Hatch', B20], 'citrone-see3': ['Hatch', UP_TO_12],
   'vaxhaul-manta400': ['Sports', OVER_20], 'pugoat-206': ['Hatch', B15_16],
   'citrone-xsarah': ['Hatch', B20], 'pollo-6r': ['Hatch', UP_TO_12],
+  'nissun-gtarr': ['Supercar', ''], 'lambo-awd': ['Supercar', ''],
+  'aston-vantage': ['Supercar', ''], 'ashtray-j': ['Hatch', B15_16],
+  'hiyundai-i30n': ['Hatch', OVER_20], 'fjord-rs200': ['Sports', OVER_20],
+  'renolt-cinqt2': ['Hatch', B20], 'coarsa-c': ['Hatch', UP_TO_12],
 };
 
 /**
@@ -295,6 +312,9 @@ const SPEC_TAG: Record<string, string> = {
   'hiyundai-i20n': 'RALLY2', 'citrone-see3': 'RALLY2',
   'vaxhaul-manta400': 'GROUP B', 'pugoat-206': 'S1600', 'citrone-xsarah': 'KIT CAR',
   'pollo-6r': 'RX',
+  'nissun-gtarr': 'GT3', 'lambo-awd': 'GT3', 'aston-vantage': 'GT3', 'ashtray-j': 'BTCC',
+  'hiyundai-i30n': 'BTCC', 'fjord-rs200': 'GROUP B', 'renolt-cinqt2': 'GROUP B',
+  'coarsa-c': 'S1600',
 };
 
 /**
