@@ -6,7 +6,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BP worker/tclook (Test Centre own lamps, L plates on every car there ?tclicence, off-screen road marks culled ?markcull); BQ worker/tcpark (AI forward parking ?tcpark); BO worker/wrc4 (WRC Corsica + Mexico; Corsica widened to 6.5 m).
+RUNNING: BP worker/tclook (Test Centre own lamps, L plates on every car there ?tclicence, off-screen road marks culled ?markcull); BQ worker/tcpark (AI forward parking ?tcpark, PAUSED for BN's real cars); BN worker/tcfix (owner 12-14 phone: Test Centre "ugly line painting / roads" - jagged kerb polygons, blocky tarmac on roundabout islands, long bay bars; "cars in the car park aren't real" - real parked roster cars); BO worker/wrc4 (WRC Corsica + Mexico; Corsica widened to 6.5 m).
 MERGED 12-14 (behind switches, on the owner's link): ?nookwedge + ?dirtbank (entry BUGS; dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
