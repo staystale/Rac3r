@@ -95,9 +95,12 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Race Old Wobbly with AI lorries for a few minutes. When a lorry stops and is put back, '
       + 'it stands along the road with its trailer behind it and drives off with it. (Before: the '
       + 'new trailer was shoved off its pin on the first step, the cab shot forward spinning and '
-      + 'the trailer came off, again and again.)',
+      + 'the trailer came off, again and again.) Your own reset (R) with a trailer, on the '
+      + 'highway with AI lorries (&aitrailers=1): you are never put down on a trailer an AI '
+      + 'lorry has lost, and your rig drives off with its trailer on.',
     wrong: 'A lorry that shoots forward or spins right after a put-back, a trailer left behind '
-      + 'at the put-back, a lorry put on top of another car, or any change with the switch off.',
+      + 'at the put-back, a lorry put on top of another car, your rig shoved or its trailer '
+      + 'coming off right after your reset, or any change with the switch off.',
   },
   {
     id: 'freetrailer',

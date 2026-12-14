@@ -10,7 +10,8 @@ import { highwayRespawn, roadSpan } from '../highway.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
 import type { Subtrack } from '../world/types.ts';
 import { isTowing } from './gridlen.ts';
-import { trailerBehind } from '../physics/trailer.ts';
+import { towedBodies, trailerBehind } from '../physics/trailer.ts';
+import { FIX } from '../core/fixes.ts';
 
 // m kept clear in front of and behind the reset car's body, and beside it: room to drive off
 const CLEAR_ALONG_M = 1.5, CLEAR_ACROSS_M = 0.4;
@@ -57,12 +58,15 @@ export function spotFree(pose: { x: number; y: number; heading: number },
 }
 
 /**
- * The cars a reset of yours keeps clear of: the racing AI, and on the endless roads the police
- * (the other traffic is cleared from round the spot, as before: game/session.ts).
+ * The cars a reset of yours keeps clear of: the racing AI (?rigputback: and the trailers they tow,
+ * hitched or left loose on the road), and on the endless roads the police (the other traffic is
+ * cleared from round the spot, as before: game/session.ts).
  * @returns the cars
  */
 export function resetOthers(): SpotBody[] {
   const cars: SpotBody[] = game.ai.map((entry) => entry.car);
+  if (FIX.rigputback) for (const entry of game.ai) cars.push(...(towedBodies(entry.car) as
+    unknown as SpotBody[]));
   if (LEVEL.endless) {
     for (const slot of game.traffic.list) if (!slot.parked && slot.police) cars.push(slot.car);
   }
