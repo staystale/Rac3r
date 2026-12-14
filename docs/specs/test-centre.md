@@ -1,0 +1,284 @@
+# TEST CENTRE - plan for the owner to approve (nothing is built)
+
+Worker BL, branch worker/testcentre, base 2e9a0c3c. A plan only: src/ is untouched.
+Pictures (not in git), folder: C:\Users\Admin\AppData\Local\Temp\claude\s\003456426766\
+scratchpad\testcentre\
+- testcentre-map-A.png (layout A, all features)
+- testcentre-map-A-flows.png (layout A: learner traffic loops and the mission 5 route)
+- testcentre-map-B.png (layout B, compact)
+- testcentre-parking-moves.png (forward, reverse, parallel)
+Drawing script: tools/scratch/_tcmap.mjs (node tools/scratch/_tcmap.mjs <outdir>).
+
+Agreed already (owner 11-22, 12-13, 12-14): see TODO.md "AI PARKING" and "DRIVING LICENCE
+ACCOLADE", NOTES.md "ONE AI SYSTEM" and the walkthrough rules. This doc builds on them.
+
+## 1. The map
+
+Name: TEST CENTRE (also its loading screen title: Level.name feeds menu/loadscreen.ts).
+Drive on the left. Roads 8 m wide two-way, service roads 6 m. Car about 4.2 x 1.8 m.
+
+### Layout A (the one I would pick): ring + cross, 440 x 320 m
+
+- Outer ring road, 8 m wide, centreline about 1225 m. It is the level's SUBTRACK, as the Test
+  Track and the Surface Sandbox are: the lap timer, RESET and the racing line come for free.
+- A spine (north-south) and a cross road (east-west) meet the ring and cross at R3.
+  Three roundabouts: R1 (top), R2 (bottom), R3 (middle, four arms).
+- NW: learner's office, start forecourt, car park A (FORWARD bays, 2 rows x 12, 2.8 x 5.5 m),
+  a "turn in the road" stub.
+- NE: car park B (REVERSE bays, 2 rows x 10, 2.4 x 4.8 m, a red kerb stop at each bay end).
+- SE: Park Street with PARALLEL bays (6.2 x 2.2 m, 8 + 8 + 8), then the CONED COURSE apron
+  (160 x 62 m: 8-cone slalom, 3 gates, a coned reverse box).
+- SW: the SKID PAN (80 m wide, wet tarmac, rings painted at r 12 and r 26), one access road.
+- Cross road east: the HILL START (60 m, 8% grade) and, further west, the zebra CROSSING.
+- Mission 5 TEST ROUTE: about 1.8 km, six stops (pull away, roundabout, hill start, crossing,
+  park, finish), drawn on the flows picture.
+- AI LEARNER TRAFFIC: three loops (outer ring clockwise 3 cars; north-east box 1-2 cars; south-west
+  box 1-2 cars) plus cars that leave their loop to park (A, B, C) and later pull out.
+  Low volume: 5-7 moving, up to 10 parked.
+
+### Layout B (compact): 360 x 250 m
+
+One ring, one spine, three roundabouts (R1, R2 and one mid-spine), everything inside the ring.
+Smaller to build, faster to load, shorter drives between areas.
+
+### The trade-off and my pick
+
+| | A (ring + cross) | B (compact) |
+|---|---|---|
+| Road variety | ring, 3 junction types, 3 roundabouts | ring, spine, 3 roundabouts |
+| Traffic loops | 3 loops, cars meet at R1-R3 | 1 loop, a spine to cross |
+| Ground to build | about 140k m2 | about 90k m2 |
+| Test route | 1.8 km, a real route | about 1.1 km, repeats roads |
+| Time to reach an area | up to 30 s at 30 mph | 10-20 s |
+
+I pick A: the owner asked for an ELABORATE map with lots of roads, and A gives mission 5 a real
+route that does not repeat itself. B is the fallback if the phone frame rate or the build size is
+a problem; the level is data (see 6), so shrinking A to B-size is a number change on the
+apex and bay lists, not a rewrite.
+
+Hill start: I need to check what the level format can do for a steady grade (Level.climb,
+world/hillground.ts, bumps). If it cannot give a true 8% on a short road, the fallback is a
+raised ramp zone (a Bump) the car stops on. Measure before the build (part 1).
+
+## 2. AI PARKING design
+
+### What the AI already does (reuse)
+
+- The circuit driver (ai/circuit.ts + driver*.ts) follows ONE racing line and Branches (joker,
+  pit, start): a branch leaves the line and rejoins it tangent (ai/branchline.ts).
+- The PIT STOP is the nearest relative of a parked car: ai/driverPits.ts + world/pitpick.ts pick a
+  free box on entry (free neighbours first, shareInBox for "who is in it"), brake into it, stand
+  for a time, then leave along the lane and back to the line. Near-enough stops, not exact.
+- The highway traffic has trips off the road: ai/trafficTrips.ts, trafficFuel.ts (pull into a
+  fuel station and stop), trafficPath.ts (a car follows a polyline of world points with its
+  pursuit law), trafficYield.ts. Dice are rolled once per car per junction.
+- Reversing: ai/driveOut.ts + ai/revRoom.ts reverse for 1-1.5 s with the wheel turned when STUCK,
+  reading the car behind. The car model has a reverse gear (vehicle.ts gear -1, reverseSteer).
+- Seeing and dodging: ai/sight.ts, gapPick.ts, stopDodge.ts, hazards.ts (a stopped car is
+  avoided). Parked cars sit inside this: a car passing a parked car goes round it.
+- Sleeping: parked cars can be idle objects (CLAUDE.md "sleep idle objects").
+
+### What is NEW
+
+1. BAY DATA: Level.bays = [{x, y, heading, len, wid, kind: forward|reverse|parallel, lot}], as
+   PitBox is. Painted from the same list (no second copy).
+2. PICK A BAY: free bay in a lot the car is turning into (pickBox pattern; shareInBox decides
+   "free"; a bay beside a parked car is fine, two cars never take one bay).
+3. A MANOEUVRE PLAN: planPark(kind, bay, carSpec) returns a short list of points, each marked
+   forward or reverse. Built from the car's own wheelbase and steer lock (minimum turn radius),
+   not from the level. Forward: arc in nose first. Reverse: pass the bay, stop level, back in
+   on an arc then straight. Parallel: stop level with the car ahead of the gap, back in on two
+   locks, then pull forward to centre.
+4. A FOLLOWER that drives that plan at crawl speed (under 8 km/h) forwards AND in reverse
+   (pursuit steering flips sign when reversing), stops "near enough" as the pit stop does
+   (share of footprint in the bay at least 0.9, heading within 8 degrees).
+5. DWELL then LEAVE: a random 20-90 s stand (car at rest, asleep), then pulls out: forward bay =
+   reverse straight out then forward; reverse bay = drive out nose first; parallel = back
+   a little, then forward out with the wheel over. It waits for a gap (sight.ts) before it moves
+   into the aisle, then rejoins its loop by a branch.
+6. A LITTLE TRAFFIC CONTROLLER: a loop car rolls once per pass of a lot's turn-off (about 1 in 4,
+   as the highway trip rates do), only if a bay is free and fewer than the cap are parked. A
+   parked car's timer decides when it leaves ("now and then").
+7. JUNCTIONS AND ROUNDABOUTS for the loops: give way at the entry to a car already circulating
+   (sight.ts + a gap check). The highway has this for its ring junctions; the circuit AI does not.
+
+### ONE AI SYSTEM
+
+No per-level driver. The planner reads physics only (wheelbase, steer lock, grip, slope). The
+level supplies DATA (bays, loops), exactly as a circuit supplies its racing line and pit boxes.
+The park state lives beside the pit state in CircuitState (a new ai/driverPark.ts, same shape as
+driverPits.ts), so every level with bays gets parking and a level without bays gets none.
+
+### Step plan, smallest first
+
+0. Data and a still level: Level.bays, painted bays, a few parked cars placed by hand (no AI).
+   Switch ?tcmap.
+1. FORWARD bay: pick, plan, follow, stop, dwell, reverse out and go. Measure over 200 parks:
+   success (in the bay), contacts, seconds, stuck count. Switch ?tcpark.
+2. REVERSE bay: the arc plan and reverse follower; same numbers.
+3. PARALLEL bay: the two-lock plan and the gap rule; same numbers. Hardest, last.
+4. LEAVE and REJOIN: sight gap, rejoin branch, the "now and then" timer and the cap.
+5. LOOP TRAFFIC and roundabout give-way (?tctraffic).
+
+Each step ends with a measure report and a phone test before the next starts. Pass numbers are
+the owner's (report them, let the phone test decide).
+
+### Risks
+
+- Reverse steering and the stop point: oscillation or a stuck car (measure with a count of
+  stuck/give-up like tools/aifieldcheck.mjs; a stuck car falls back to game/aistuck.ts).
+- Big cars do not fit bays: learner traffic uses a small class only (a hatchback set, bay-sized).
+- Parked cars read as blockers by passing traffic: they must count only if they stick out
+  into the road (check stopDodge/hazards).
+- Contacts in narrow aisles (6.5 m): the plan must use the aisle width; the cap on cars moving
+  in a lot at once is 2.
+- Roundabout give-way is new for the circuit AI and is the biggest unknown (part 5).
+- The player bumps a parked car: wake it, let it take the hit like any loose car.
+- Sim hashes move (commit tags [sim] [world] [look] as NOTES.md says); phone frame rate with
+  about 17 cars (measure on the phone class device).
+- Hill grade (see section 1).
+
+## 3. The five missions
+
+All five run in the TEST CENTRE in the school car (a low-statted car, the Pickanto look) with
+L plates. Checks use data the game already has: speed (car speed), contact and damage hit
+counts (damage.ts counts every hit), cones knocked (cones.ts knocked), the sim clock (time),
+RESET (counted), the surface under each wheel (off-road) and "inside a box" by footprint share
+(world/pitpick.ts shareInBox, reused for bays and stop boxes). A line crossed is not stored by
+the game today: it is a box test on a painted zone (NEW, small).
+
+Story rule kept: a crash or RESET in a licence mission fails it. The restart is free here; the
+fee rule (a fee only the first time) is Story's money plan and is not touched.
+
+### 1. Pull away and stop (step-by-step walkthrough)
+- Goal: pull away from the forecourt, drive 60 m, stop with the car in the stop box.
+- Pass: at least 90% of the car in the box (shareInBox), speed under 1 km/h for 1 s, no
+  contact, no cone, no RESET, within 90 s.
+- Fail: contact, RESET, the nose past the box end, time out.
+- Intro: "PULL AWAY. Hold the pedal gently, steer to the box, then brake. Smooth stops are what
+  an examiner wants. The first lesson: the car does what your feet and hands tell it."
+
+### 2. A lap without touching anything (walkthrough)
+- Goal: one lap of the ring, clockwise, three roundabouts' worth of bends.
+- Pass: the subtrack lap done, zero contacts, no cone, no RESET, wheels on tarmac (off-road
+  for over 1 s fails), speed under 50 km/h (30 mph) except for 2 s of grace. The lap counter and
+  the checkpoints already exist (subtrack).
+- Fail: any of the above.
+- Intro: "ONE CLEAN LAP. Keep left, stay on the road and keep to 30. A learner who brushes
+  a kerb has not learned yet. Slow is fine."
+
+### 3. Parking (bay, reverse bay, pull out)
+- Goal, in order: (a) forward bay in A, (b) reverse into a bay in B, (c) pull out and drive
+  out of the lot.
+- Pass each: footprint share at least 0.9, heading within 8 degrees of the bay, stopped for 1 s,
+  no contact with a neighbour or the kerb stop harder than a nudge (contact count 0), 3 minutes
+  for the three. A neighbour car is a parked AI learner car.
+- Fail: a contact, a RESET, time out. A missed bay may be fixed by pulling out and trying again
+  inside the time.
+- Intro: "PARK IT. Roll in nose first, then back into the next bay, then pull out. Use your
+  mirrors by looking round the car: the camera shows what you cannot."
+
+### 4. The coned course
+- Goal: slalom (8 cones), three gates, then reverse into the coned box and stop.
+- Pass: zero cones knocked (cones.knocked), box share at least 0.9, under the par time. The par
+  is a number set from a measured AI run (tools/scratch drive by autodrive) times a factor the
+  owner picks after a phone test; I do not set it.
+- Fail: a cone down, a contact, a RESET, over the par.
+- Intro: "CONES. Weave through, gate by gate, then reverse into the box. Hit a cone and you
+  go again. Look at the next cone, not the one you are passing."
+
+### 5. THE TEST (the examiner; a bit of everything)
+- Goal: drive the 1.8 km test route (stops 1-6): pull away, a roundabout, the hill start (stop
+  on the grade, pull away without rolling back more than 1 m), the crossing (no more than
+  20 km/h over it), parallel park in Park Street, back to the office.
+- Fail at once (a MAJOR): contact, RESET, off the road over 2 s, a cone, 80 km/h or more.
+- A MINOR (fail at 5 of them; the count is tunable data): over 50 km/h for over 2 s, entering a
+  roundabout over 30 km/h, rolling back on the hill, over 20 km/h at the crossing, a parallel
+  park share under 0.9 after 2 tries.
+- Intro: "THE TEST. An examiner sits beside you. Follow the signs on the route. Five small
+  mistakes or one big one and you resit this test only. Pass and you get your licence."
+- Fail = resit 5 only. Missions 1-4 stay passed.
+
+### Save data for "fail 5 = resit 5 only"
+
+Profile section (lives with the Story save and its codes, same place as rep and money):
+
+    licence: {
+      got: boolean,            // true after mission 5 passes
+      passed: [b1, b2, b3, b4, b5],   // per mission; a fail only changes its own flag
+      tries: [n1, n2, n3, n4, n5],
+      bestMs: [t1 .. t5],
+      at: date of the licence
+    }
+
+A fail in 5 sets tries[4]++ and leaves passed[0..3] true. The menu offers "RESIT TEST" (just
+mission 5) once 1-4 are true; missions 1-4 stay replayable as practice (they never un-pass).
+Story restart resets this block (rep rule). The walkthrough "seen" flags are the existing
+carsim.rulesSeen keys (guide.ts RULES): tc1 .. tc5.
+
+## 4. The gating
+
+- Locked until the licence: test mode (the free event picker), races, highway runs,
+  garage/upgrades, championships. Open: Story/Test Centre, Settings, Accolades, Credits (my
+  proposal; see the owner questions).
+- How: menu/widgets.ts lockButton on each button with the reason, under ?menudenied
+  (is-locked + aria-disabled, the denied tone on a press). One function reads licence.got and
+  returns "locked" for the menus above, so a switch off gives the old menus.
+- L plates: render/lplates.ts is behind ?lplates / ?lroof today. The build makes the rule
+  default in the TEST CENTRE: every car there wears L plates (front and rear) until the licence
+  is granted; the roof sign only on the school car and the AI school cars. After the licence
+  the player's own cars drop the plates (and the roof sign is school-only). The sprite cache key
+  must carry the flag, per car.
+- The licence ACCOLADE: kept in ACCOLADES (menu/accolades.ts). Picture idea, 8-bit in our
+  style: a landscape card with a pale-green top band and the word LICENCE in the title font,
+  a photo box (our driver's helmet and a flat face), the driver's name, the date as numbers,
+  a red L crossed out in the corner, and a pixel stamp "PASSED". Dark rim, hard shadow, the menu
+  palette. I will draw one for the owner before building (CLAUDE.md "show one first").
+
+## 5. Size and order (each part behind its own switch)
+
+| # | Part | Size | Switch |
+|---|------|------|--------|
+| 1 | Level data: ring, roads, roundabouts, skid pan, cone apron, office, bays | L | ?tcmap |
+| 2 | Look and dress: signs, kerbs, trees, markings, hill, zebra | M | ?tcmap |
+| 3 | L plates by rule (player + AI) | S | ?tclicence |
+| 4 | AI parking: forward | M | ?tcpark |
+| 5 | AI parking: reverse | M | ?tcpark |
+| 6 | AI parking: parallel | M | ?tcpark |
+| 7 | Leave/rejoin + the now-and-then controller | M | ?tcpark |
+| 8 | Learner loop traffic + roundabout give-way | L | ?tctraffic |
+| 9 | Mission engine + missions 1 and 2, with RULES cards | M | ?tcmissions |
+| 10 | Missions 3 and 4 | M | ?tcmissions |
+| 11 | Mission 5, the examiner, minors/majors, resit | M | ?tcmissions |
+| 12 | Licence save block + gating (lockButton) | M | ?tclicence |
+| 13 | Licence accolade picture + display | S | ?tclicence |
+
+Suggested order: 1, 2 (look, drive about), 3, then 4-7 (parking, a phone test after each),
+then 8, then 9-11, then 12-13. The parking can run before the missions and the missions 1-2
+can use parked cars placed by hand if the traffic is late. Everything off by default; the
+final step turns the set on together as the Story's first stage.
+
+Each part needs: a walkthrough card entry where the player sees something new, a testlist.ts
+entry, a TODO.md tick, and a measure report with numbers.
+
+## 6. Level data (how it is built)
+
+As a venue: header comment (contents and intended failure), data in src/world/levels/
+(testcentre-venue.ts), registered in levels/index.ts. Subtrack = the ring (apexes + width, as
+sandbox.ts). Extra roads = Level.lanes (tarmac, width). Roundabouts = circular lanes. Skid pan
+and apron = zones (the pan wet tarmac; the base surface under the wet is tarmac). Bay lines,
+zebra, arrows = paint. Cones = cones[]. Office = a solid prop. Every number is in the file:
+"move that bay" is a number change. Checks as CLAUDE.md section 6 (barriercheck, solidcheck,
+overview shot at 844x390 and 390x844).
+
+## 7. Owner questions
+
+1. LAYOUT: A (ring + cross) or B (compact)? I pick A. Look at the two pictures.
+2. THE LOOK: grey tarmac and green ground with a small brown learner's office hut, as in the
+   picture. Right feel, or more like a real driving test centre (kerbs, bollards, a cafe sign)?
+3. THE EXAMINER: a named person on the cards (a voice and a name), or only plain "EXAMINER"
+   text?
+4. FAULTS IN MISSION 5: show nothing until the end sheet (examiner marks the minors), or a
+   small live count? (No new banners either way; I would pick the end sheet.)
+5. L PLATES: after the licence, should the player's car lose them everywhere, and should the AI
+   learners in the Test Centre keep theirs for good?
