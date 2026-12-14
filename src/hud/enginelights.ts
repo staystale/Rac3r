@@ -1,9 +1,11 @@
 // hud/enginelights.ts - the SPEEDO WARNING LIGHTS (car systems C4; mockup approved): engine
 // temperature and oil pressure, in the speed panel above the units (no new HUD corner, no written
 // banner). Dim when all is well, amber when warm (105 C), flashing red when hot (115 C), low on
-// oil, or seized. Every car has both. The states come from physics/engineheat.ts engineLights.
+// oil, or seized (?oillight: the oil can is amber from the first drop leaked). Every car has
+// both. The states come from physics/engineheat.ts engineLights.
 import { COL } from '../world/colours.ts';
 import { engineLights, type EngineCar } from '../physics/engineheat.ts';
+import { FIX } from '../core/fixes.ts';
 
 // a dim light: there, but off
 const DIM = 'rgba(255,255,255,0.2)';
@@ -61,7 +63,7 @@ function drawOilCan(ctx: CanvasRenderingContext2D, x: number, y: number) {
  */
 export function drawEngineLights(ctx: CanvasRenderingContext2D,
     speedRect: { x: number; y: number }, car: EngineCar): void {
-  const lights = engineLights(car);
+  const lights = engineLights(car, FIX.oillight);
   if (!lights) return;
   const nowMs = performance.now();
   const left = speedRect.x + 62, top = speedRect.y + 6;

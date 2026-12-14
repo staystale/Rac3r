@@ -215,4 +215,15 @@ export const FIX = {
   // off the pin on its first step, and the joint threw the cab at 120 km/h and broke the pin,
   // over and over (game/ai.ts aiReset, game/airigspot.ts)
   rigputback: atLoad('rigputback'),
+  // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
+  // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
+  // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the
+  // engine winding down and cutting out (sfx 'engine-death'), grey then black smoke, the engine
+  // loop off, no starter; a RESET mends it as a seize, an AI is put back by the usual hurt wait
+  // (game/ai.ts); the dev readout names the rule (hud/controls.ts)
+  enginedeath: atLoad('enginedeath'),
+  // ?oillight=1 (owner 12-14): the oil pressure light comes on (amber) as soon as oil leaks, not
+  // only when the sump is nearly empty; the seize timing is untouched (physics/engineheat.ts
+  // engineLights)
+  oillight: atLoad('oillight'),
 };

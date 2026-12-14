@@ -30,6 +30,8 @@ export interface EngineState {
   oilLeak: number;       // oil lost a second (0 = sound)
   seizeT: number;        // s of seizing (130 C+ or no oil); SEIZE_S seizes it
   engSeized: boolean;    // seized: no power until a reset
+  engDead: boolean;      // seized by SEVERE damage (physics/enginedeath.ts), not by heat
+  engDeathRule: string;  // which rule killed it ('a' pair crushed, 'b' car too broken; '' none)
   engPowerK: number;     // the power share heat leaves, 1 .. 0 (damage.ts derive reads it)
   leakCells: number;     // wet cells owed by the water lost (one lands each time it passes 1)
   oilCells: number;      // oil cells owed by the oil lost (world/oil.ts)
@@ -99,6 +101,8 @@ export function engineInit(car: EngineCar): void {
   car.oilLeak = 0;
   car.seizeT = 0;
   car.engSeized = false;
+  car.engDead = false;
+  car.engDeathRule = '';
   car.engPowerK = 1;
   car.leakCells = 0;
   car.oilCells = 0;
@@ -339,13 +343,33 @@ function crackSump(state: EngineState, size: number) {
 }
 
 /**
+ * SEVERE damage kills the engine: the same seized state a heat seize reaches (no power until a
+ * reset, the needle down, the engine light), marked dead for the sound and the smoke.
+ * @param car the car (engineInit has run)
+ * @param rule which rule killed it (physics/enginedeath.ts)
+ */
+export function killEngine(car: EngineCar, rule: string): void {
+  if (car.engT === undefined) return;
+  const state = car as EngineCar & EngineState;
+  if (state.engSeized) return;
+  state.engSeized = true;
+  state.engDead = true;
+  state.engDeathRule = rule;
+  state.seizeT = SEIZE_S;
+  state.engPowerK = 0;
+}
+
+/**
  * The speedo lights' states: 0 dim, 1 amber, 2 flashing red.
  * @param car the car
+ * @param leakShows the oil light is amber from the first moment oil leaks (?oillight)
  * @returns the temperature light and the oil light, or null before the engine state is made
  */
-export function engineLights(car: EngineCar): { temp: number; oil: number } | null {
+export function engineLights(car: EngineCar,
+    leakShows = false): { temp: number; oil: number } | null {
   if (car.engT === undefined) return null;
   const temp = car.engSeized || car.engT >= FADE_FROM_C ? 2 : car.engT >= 105 ? 1 : 0;
-  const oil = car.engSeized || (car.engOil ?? 1) < OIL_LOW ? 2 : 0;
+  const leaking = leakShows && (car.oilLeak ?? 0) > 0;
+  const oil = car.engSeized || (car.engOil ?? 1) < OIL_LOW ? 2 : leaking ? 1 : 0;
   return { temp, oil };
 }

@@ -30,7 +30,7 @@ QUEUE, IN ORDER (start each as a slot frees):
    engine sound stops, no starter), lorry air brake (a puncture hiss), reverse beeper (synth
    candidates); every sound to the owner, one button each (entry MISSING SOUNDS).
 5. Engine dies on SEVERE damage: plan with the owner first (entry in DEMOLITION DERBY / engine).
-   PLAN OK'D BY THE OWNER 12-14 ("yes, build it"): QUEUED (worker: measure (a)/(b) in normal races first, then build behind ?enginedeath with the engine-death-3 sound and grey->black smoke). ALSO (owner 12-14): the OIL warning light comes on AS SOON AS oil starts leaking (clear feedback for the player); the seize does NOT come any quicker. PLAN: today a car's damage is 4 corners 0..1 (damage.ts),
+   PLAN OK'D BY THE OWNER 12-14 ("yes, build it"): BUILT, behind ?enginedeath=1 and ?oillight=1 (testlist; ENGINE.md "ENGINE DEATH"): neither rule fired in 20 AI races (154 car races); a head-on at 100 km/h kills a front-engined car. Awaits the owner's phone test; the oil light is amber at the first leak (a one-line change to red). ALSO (owner 12-14): the OIL warning light comes on AS SOON AS oil starts leaking (clear feedback for the player); the seize does NOT come any quicker. PLAN: today a car's damage is 4 corners 0..1 (damage.ts),
    a bent front takes up to 15 % power, and only engine HEAT seizes it (engineheat.ts engSeized: power
    0, needle drops, engine light S, RESET mends). SEVERE = (a) the engine's corner (the front pair, or
    the rear pair for a car whose carbits.ts look says engine 'rear' / 'mid') crushed to 0.98
