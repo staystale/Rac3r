@@ -6,7 +6,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BR worker/racenum (race numbers, ?racenum); BP worker/tclook (Test Centre own lamps, L plates on every car there ?tclicence, off-screen road marks culled ?markcull); BQ worker/tcpark (AI forward parking, paused; resumes on BN's real cars); dirtbank kept by
+RUNNING: BR worker/racenum (race numbers, ?racenum); BP worker/tclook (Test Centre own lamps, L plates on every car there ?tclicence, off-screen road marks culled ?markcull); BQ worker/tcpark (AI forward parking, resumed on the real cars); dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
 (design PASSED; wired with the Test Centre), ?enginedeath + ?oillight (entry item 5), ?overbrake (entry AI OFF THE ROAD; everywhere by speed), ?lorrysounds (entry MISSING SOUNDS), ?gravelai (entry AI OFF THE ROAD), ?loosemass (COLLISIONS part 2), ?rigputback now also your own highway reset, ?condor + ?whaanga (WRC), ?names, ?tcmap (Test Centre level), ?corsica + ?mexico (WRC). PASSED + DEFAULT: walkstyle.
