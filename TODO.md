@@ -27,6 +27,15 @@ QUEUE, IN ORDER (start each as a slot frees):
    engine sound stops, no starter), lorry air brake (a puncture hiss), reverse beeper (synth
    candidates); every sound to the owner, one button each (entry MISSING SOUNDS).
 5. Engine dies on SEVERE damage: plan with the owner first (entry in DEMOLITION DERBY / engine).
+   FOREMAN'S PLAN DRAFT (12-14, for the owner's OK): today a car's damage is 4 corners 0..1 (damage.ts),
+   a bent front takes up to 15 % power, and only engine HEAT seizes it (engineheat.ts engSeized: power
+   0, needle drops, engine light S, RESET mends). SEVERE = (a) the engine's corner (the front pair;
+   the cars hold no engine position - a rear/mid-engine table would be new data, ask) crushed to 0.98
+   in one hit, or (b) all four corners' mean over ~0.8 (the car "too broken"). It then goes through the
+   SAME seized state (no second system): 1-2 backfire pops (the sound the owner picks), grey then
+   black smoke, engine sound off, no starter. RESET mends it (as a seize) except where resets are
+   limited (derby). AI: the usual short wait, then reset. Step 1 (worker, measure only): how often
+   (a)/(b) fire in 20 normal AI races and in hard crashes - it must be rare in racing.
 6. Hills: Acropolis + Spikes Peak grades / weather / season (0a3 HILLS); the Spikes loose-hairpin
    off-road (AI rework finding).
 7. Loading screens everywhere slow, titled, with the tips line (owner-approved list + edits).
