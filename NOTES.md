@@ -1092,6 +1092,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   numbers, a few lines of the core code explained, photos or mockups for a look, and the open
   choices. Build only on their yes.
 - EVERY NEW MECHANIC IS EXPLAINED IN THE WALKTHROUGH (owner 11-15: "Make sure it's all explained in the
+- ONE AI SYSTEM (owner 12-14): "one AI system ideally that doesn't change per track". AI driving rules depend on physics (speed, grip, slope), never on which level or category it is. No per-track AI gates.
 - REAL-WORLD DETAILS (owner 12-14): the owner cannot check real-world facts online (which road a stage uses, where a jump or stones really are); do not ask him to - decide them from the map data and say what was assumed. Ask him about names, looks and feel.
   walk thru the first time an event of that type ect starts"): the first time an event of that type
   starts, its rules cards (guide.ts RULES) say what is new - in the same task as the mechanic.
