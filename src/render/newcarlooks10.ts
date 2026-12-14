@@ -66,7 +66,7 @@ function paintMetro(spr: SpriteCtx): void {
  * little cabin up front.
  * @param spr the painting context
  */
-function paintRs200(spr: SpriteCtx): void {
+export function paintRs200(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, outline, paint, block, along } = spr;
   planBody(spr, (x) => mid * flaredPlan(x / (len - 1), 0.1));
   hatchCabin(spr, { rear: 0.3, roofFrom: 0.4, roofTo: 0.52, screenTo: 0.68, half: 0.6 },

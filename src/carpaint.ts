@@ -1,6 +1,7 @@
 // carpaint.ts - (owner 11-07, item 4): the stock look of every car's new paint parts and
 // the rims' finishes (cars.ts applyLivery / stockPaint, render/carsprite.ts).
 import { isRoadVersion } from './roadversions.ts';
+import { FIX } from './core/fixes.ts';
 // CHROME and GOLD: two finishes beside the palette, for every part (owner 11-07: "add gold and
 // chrome too"; "can chrome and gold be for every colour body second n 3rd too")
 export const RIM_FINISH: Record<string, string> = { chrome: '#d6d9df', gold: '#c9a227' };
@@ -206,6 +207,12 @@ export const paintStockOf = (carId: string): { trim?: string; third?: string; ri
  * @returns the colour, or undefined (stock)
  */
 export const rimColour = (rims?: string) => (rims ? RIM_FINISH[rims] || rims : undefined);
+// car batch 15's race tyres: the GT3 slicks (30/68-18 front, 31/71-18 rear), the BTCC slicks
+// (265/660 R18), the Group B gravel set (EST 205/65 R15), the Super 1600's 17/63-17
+const GT3_SLICKS = { wF: 0.3, wR: 0.31, dia: 0.71, rim: 0.457 };
+const BTCC_SLICKS = { wF: 0.265, wR: 0.265, dia: 0.66, rim: 0.457 };
+const GRAVEL = { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 };
+const S1600_TYRES = { wF: 0.17, wR: 0.17, dia: 0.629, rim: 0.432 };
 // each car's REAL TYRES, for drawing only (owner 11-07: "vehicles tyres / rims should be
 // realistic along with tyre profile"; the physics' own wheelR / tyreWidth are untouched - several
 // are still the shared default): front width, rear width, tyre diameter, rim diameter, all m.
@@ -416,4 +423,14 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   // car batch 14: the race builds' gravel tyres of the roster cars that gain one
   'citrone-xsarah': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },
   'pollo-6r': { wF: 0.235, wR: 0.235, dia: 0.6198, rim: 0.4318 },
+  // car batch 15: the race builds' tyres of the roster cars that gain one, while their switch is
+  // on
+  ...(FIX.gtrgt3 ? { 'nissun-gtarr': GT3_SLICKS } : {}),
+  ...(FIX.huragt3 ? { 'lambo-awd': GT3_SLICKS } : {}),
+  ...(FIX.vantgt3 ? { 'aston-vantage': GT3_SLICKS } : {}),
+  ...(FIX.astrabtcc ? { 'ashtray-j': BTCC_SLICKS } : {}),
+  ...(FIX.i30btcc ? { 'hiyundai-i30n': BTCC_SLICKS } : {}),
+  ...(FIX.rs200gb ? { 'fjord-rs200': GRAVEL } : {}),
+  ...(FIX.cinqmaxi ? { 'renolt-cinqt2': GRAVEL } : {}),
+  ...(FIX.corsas1600 ? { 'coarsa-c': S1600_TYRES } : {}),
 };

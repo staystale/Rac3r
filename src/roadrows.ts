@@ -8,6 +8,7 @@ import { isRoadVersion } from './roadversions.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { BATCH13_ROAD_ROWS, BATCH13_ROAD_TYRE } from './roadrows13.ts';
 import { BATCH14_ROAD_ROWS, BATCH14_ROAD_TYRE } from './roadrows14.ts';
+import { BATCH15_ROAD_TYRE } from './roadrows15.ts';
 
 // Fiat Seicento Sporting 1.1 (1998-2001; adac, cars-data, fiatforum): the FIRE 1,108 cc four, 40
 // kW at 5,000, 88 Nm at 2,750, five-speed 3.909 / 2.158 / 1.480 / 1.121 / 0.829, final 3.867;
@@ -456,7 +457,7 @@ const ROAD_TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; rim:
   'volvoh-240folk': { wF: 0.185, wR: 0.185, dia: 0.596, rim: 0.356 },
   'sarb-900folk': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },
   'volvoh-740folk': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },
-  ...BATCH13_ROAD_TYRE, ...BATCH14_ROAD_TYRE,
+  ...BATCH13_ROAD_TYRE, ...BATCH14_ROAD_TYRE, ...BATCH15_ROAD_TYRE,
 };
 
 /**

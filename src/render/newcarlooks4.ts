@@ -137,7 +137,7 @@ function coarsaCabin(spr: SpriteCtx): void {
  * its badge over the bumper's intake, the tail lamps tall at the corners; shaded the TS010's way.
  * @param spr the painting context
  */
-function paintCoarsa(spr: SpriteCtx): void {
+export function paintCoarsa(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * coarsaPlan(x / (len - 1)));
   block(along(0.05), 3, along(0.88), 1, SHINE);
@@ -284,7 +284,7 @@ function ashtrayCabin(spr: SpriteCtx): void {
  * the wing-shaped tail lamps wrapping onto the tailgate; shaded the TS010's way.
  * @param spr the painting context
  */
-function paintAshtray(spr: SpriteCtx): void {
+export function paintAshtray(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * ashtrayPlan(x / (len - 1)));
   block(along(0.04), 3, along(0.9), 1, SHINE);

@@ -141,7 +141,7 @@ function paintArr8(spr: SpriteCtx): void {
  * spoiler, the four round tail lamps, the big V-grille and the bonnet's bulge.
  * @param spr the painting context
  */
-function paintGtarr(spr: SpriteCtx): void {
+export function paintGtarr(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.05, 0.09));
   hatchCabin(spr, { rear: 0.1, roofFrom: 0.24, roofTo: 0.5, screenTo: 0.63, half: 0.66 },
