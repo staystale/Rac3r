@@ -192,6 +192,32 @@ export const TEST_LIST: TestEntry[] = [
       + 'rate.',
   },
   {
+    id: 'japan',
+    added: '2026-12-14',
+    name: 'Rally stage: Cedar Sayonara (Japan)',
+    where: 'Test link + &japan=1: TRACK SELECT, RALLY STAGES, Cedar Sayonara',
+    try: 'Drive the whole stage: a 2.5 km narrow tarmac forest road, dense cedar trees close to '
+      + 'both sides, guard rails on the bends, two hairpins. Look at it upright and sideways. Are '
+      + 'the trees too close or too thick to read the road, and do the guard rails look right?',
+    wrong: 'A tree, rail or crowd on the road or close enough to catch you unfairly, a rail '
+      + 'across the road, a road that looks like gravel, missing edge lines, or anything '
+      + 'different with the switch off.',
+  },
+  {
+    id: 'croatia',
+    added: '2026-12-14',
+    name: 'Rally stage: Croatian Crumble (Croatia)',
+    where: 'Test link + &croatia=1: TRACK SELECT, RALLY STAGES, Croatian Crumble',
+    try: 'Drive the whole stage: a 2.5 km fast country tarmac road that rolls over its hills, '
+      + 'with grey patched stretches (broken tarmac, less grip), villages of red-roofed houses '
+      + 'with a church, '
+      + 'vineyard rows and hay bales in the fields. Look at it upright and sideways. Does it feel '
+      + 'fast and bumpy, and are the patches fair?',
+    wrong: 'A house, vine, bale or tree on the road or close enough to catch you unfairly, a '
+      + 'dip that launches the car, a patch that throws you with no warning, or anything '
+      + 'different with the switch off.',
+  },
+  {
     id: 'enginedeath',
     added: '2026-12-14',
     name: 'A crushed engine dies',

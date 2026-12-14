@@ -251,6 +251,14 @@ export const FIX = {
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same
   markcull: atLoad('markcull'),
+  // ?japan=1: the Japan rally stage (Rally Japan) in the menu: a narrow tarmac road through dense
+  // cedar forest in the Aichi hills east of Toyota, traced from the map with its heights, half
+  // scale, guard rails on the bends (world/levels/japan.ts)
+  japan: atLoad('japan'),
+  // ?croatia=1: the Croatia rally stage (Croatia Rally) in the menu: a fast bumpy tarmac county
+  // road in the Zagorje hills with cut and patched stretches, villages and vineyards, traced from
+  // the map with its heights, half scale (world/levels/croatia.ts)
+  croatia: atLoad('croatia'),
   // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
   // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
   // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the

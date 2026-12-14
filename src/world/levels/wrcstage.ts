@@ -1,11 +1,11 @@
 // world/levels/wrcstage.ts - A TRACED WRC STAGE, LAID (Fafe, Panzerplatte, El Condor, Whaanga
-// Coast, Corsica and Mexico, after the Col de Turini, Ouninpohja, Sardinia, Safari and Acropolis):
-// one builder for a road traced by tools/wrcstagetrace.mjs with its heights, half scale, laid as
-// acropolis.ts lays its road (a run-up, the start, the finish, a stop zone, one ghost segment, the
-// rise fitted and without a climb inside a hairpin), dressed as the generated rally stages are
-// (world/levels/wrcdress.ts), painted edge lines on a tarmac stage only, no drops beside the
-// road. A stage is its spec: the road, its surface, its look and its own scenery (fafe.ts,
-// panzer.ts).
+// Coast, Corsica, Mexico, Japan and Croatia, after the Col de Turini, Ouninpohja, Sardinia,
+// Safari and Acropolis): one builder for a road traced by tools/wrcstagetrace.mjs with its
+// heights, half scale, laid as acropolis.ts lays its road (a run-up, the start, the finish, a
+// stop zone, one ghost segment, the rise fitted and without a climb inside a hairpin), dressed
+// as the generated rally stages are (world/levels/wrcdress.ts), painted edge lines on a tarmac
+// stage only, no drops beside the road. A stage is its spec: the road, its surface, its look
+// and its own scenery (fafe.ts, panzer.ts).
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
 import { onTrack, querySubtrack } from '../tyrewall.ts';
 import { solidsFromProps } from '../barriers.ts';
@@ -19,7 +19,9 @@ import { conesOffRoad, propsOffRoad, withoutOverlaps } from './acropolisdress.ts
 import { flattenHairpinRise } from './hairpinrise.ts';
 import { jumpRise, placeJumps } from './ouninpohjadress.ts';
 import type { Jump } from './ouninpohjadress.ts';
-import type { BushPlan, Cone, Cover, Level, Point, Prop, Subtrack, Surface } from '../types.ts';
+import type {
+  Barrier, BushPlan, Cone, Cover, Level, Point, Prop, Sector, Subtrack, Surface,
+} from '../types.ts';
 
 // m: the run-up before the start and the stop zone after the finish; the margin round the road;
 // the hillside is laid this far ahead of the furthest road distance asked about
@@ -27,6 +29,11 @@ const RUNUP_M = 60, STOP_M = 100, MARGIN_M = 150, LAY_AHEAD_M = 300;
 // m: the spacing a crowd's or board's footprint is sampled at against the road; a board's size
 // when it has none of its own (the solid box barriers.ts gives it)
 const CROWD_STEP_M = 1, BOARD_W_M = 18, BOARD_H_M = 1.2;
+// m: a guard rail stands at least this far past the road's edge (barriercheck's 2 m), and no
+// rail point lies nearer than RAIL_APART_M to a rail already kept (two corners' rails overlap)
+const RAIL_GAP_M = 2, RAIL_APART_M = 3;
+// m: the size a dressing tyre or board is taken to be when scenery keeps clear of it
+const TYRE_CLEAR_S = 2;
 
 /** What makes one traced stage: its road, its look and its own scenery. */
 export interface WrcStageSpec {
@@ -74,6 +81,36 @@ export interface WrcStageSpec {
   boardsClear?: boolean;
   /** True to paint the tarmac stage's edge lines (as the Col de Turini), none for gravel. */
   lines?: boolean;
+  /** True to keep the stage dressing's guard rails (armco on the outside of the bends). */
+  rails?: boolean;
+  /** True to keep the scenery clear of the dressing's boards and tyres as well as its props. */
+  dressClear?: boolean;
+  /** Stretches of the road laid in another surface (cut and patched tarmac), none for none. */
+  patches?: RoadPatch[];
+}
+
+/** A stretch of the road in another surface: its road distance and length, m. */
+export interface RoadPatch {
+  atM: number;
+  lengthM: number;
+  surface: Surface;
+}
+
+/**
+ * The road's surface sections: its surface, the patches laid over it.
+ * @param spec the stage
+ * @returns the sections, by road distance
+ */
+function surfaceSections(spec: WrcStageSpec): Sector[] {
+  const sections: Sector[] = [];
+  let from = 0;
+  for (const patch of [...(spec.patches ?? [])].sort((one, two) => one.atM - two.atM)) {
+    sections.push({ startDist: from, endDist: patch.atM, surface: spec.surface },
+      { startDist: patch.atM, endDist: patch.atM + patch.lengthM, surface: patch.surface });
+    from = patch.atM + patch.lengthM;
+  }
+  sections.push({ startDist: from, endDist: 1e9, surface: spec.surface });
+  return sections;
 }
 
 /**
@@ -96,6 +133,50 @@ function footprintClear(sub: Subtrack, prop: Prop): boolean {
 }
 
 /**
+ * The dressing's guard rails: the armco, cut where it comes nearer the road than RAIL_GAP_M past
+ * its edge or runs within RAIL_APART_M of a rail already kept.
+ * @param sub the road
+ * @param barriers the dressing's barriers
+ * @returns the rails
+ */
+function railRuns(sub: Subtrack, barriers: Barrier[]): Barrier[] {
+  const kept: Point[] = [], rails: Barrier[] = [];
+  for (const barrier of barriers.filter((one) => one.kind === 'armco')) {
+    let run: Point[] = [];
+    const flush = () => {
+      if (run.length > 1) {
+        rails.push({ kind: 'armco', pts: run });
+        kept.push(...run);
+      }
+      run = [];
+    };
+    for (const point of barrier.pts) {
+      const isOffRoad = querySubtrack(sub, point[0], point[1]).dist >= sub.width / 2 + RAIL_GAP_M;
+      const isApart = kept.every((other) => Math.hypot(other[0] - point[0], other[1] - point[1])
+        >= RAIL_APART_M);
+      if (isOffRoad && isApart) run.push(point);
+      else flush();
+    }
+    flush();
+  }
+  return rails;
+}
+
+/**
+ * What the scenery keeps clear of: the dressing's props, with its boards at their length and
+ * its tyres as small props when the spec asks.
+ * @param spec the stage
+ * @param dress the dressing's props
+ * @param cones the dressing's loose objects
+ * @returns the props to keep clear of
+ */
+function keepClearOf(spec: WrcStageSpec, dress: Prop[], cones: Cone[]): Prop[] {
+  if (!spec.dressClear) return dress;
+  return [...dress.map((prop) => (prop.kind === 'board' ? { ...prop, s: BOARD_W_M } : prop)),
+    ...cones.map((cone) => ({ kind: 'tyre', x: cone.x, y: cone.y, s: TYRE_CLEAR_S }))];
+}
+
+/**
  * Builds a traced WRC stage (on first use: world/load.ts buildLevel).
  * @param spec the stage
  * @returns the level
@@ -109,7 +190,7 @@ export function buildWrcStage(spec: WrcStageSpec): Level {
   const runUp = straightOn(road[0], road[1], RUNUP_M).reverse();
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
   const sub = ghostSegment(createSubtrack(pts, spec.widthM,
-    [{ startDist: 0, endDist: 1e9, surface: spec.surface }], [], true, REACH), ghostIdx);
+    surfaceSections(spec), [], true, REACH), ghostIdx);
   const courseDists = sub.pts.slice(0, count).map((point) => point.dist);
   const finish = courseDists[count - 1], stopEnd = sub.pts[ghostIdx].dist;
   const roadX = pts.map((point) => point[0]), roadY = pts.map((point) => point[1]);
@@ -132,7 +213,7 @@ export function buildWrcStage(spec: WrcStageSpec): Level {
   const dress = propsOffRoad(sub, dressing.props).filter((prop) => !(spec.crowdsClear
     && prop.kind === 'crowd') && !(spec.boardsClear && prop.kind === 'board')
     || footprintClear(sub, prop));
-  const scenery = spec.scenery(sub, stopEnd, jumps, dress);
+  const scenery = spec.scenery(sub, stopEnd, jumps, keepClearOf(spec, dress, dressing.cones));
   const props: Prop[] = withoutOverlaps([...scenery, ...stones, ...dress]);
   return {
     id: spec.id, name: spec.name, base: spec.base, subtrack: sub, bounds,
@@ -144,7 +225,8 @@ export function buildWrcStage(spec: WrcStageSpec): Level {
     zones: [], bumps: [], covers: spec.covers ? spec.covers(sub) : [],
     paint: [line(0), line(finish)], boards: [], seams: false,
     cones: [...conesOffRoad(sub, dressing.cones, props),
-      ...(spec.loose ? spec.loose(sub, stopEnd, props) : [])], props, barriers: [],
+      ...(spec.loose ? spec.loose(sub, stopEnd, props) : [])], props,
+    barriers: spec.rails ? railRuns(sub, dressing.barriers) : [],
     solids: solidsFromProps(props), lanes: [],
     stage: { finish },
     // (the shade's height from the road, no cliff looks: no road is ever "near" for droplooks.ts)
