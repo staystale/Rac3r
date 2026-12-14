@@ -50,6 +50,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   acropolis: 'RALLY STAGE · GREECE',
   'dakar-2': 'DAKAR STAGE',
   'dakar-3': 'DAKAR STAGE',
+  'dakar-4': 'DAKAR STAGE', 'dakar-5': 'DAKAR STAGE', 'dakar-6': 'DAKAR STAGE',
   killder: 'RALLY STAGE · FOREST', 'slidden-hill': 'RALLYCROSS', 'grass-track': 'AUTOGRASS',
   'stock-car': 'OVAL', oldwobbly: 'OVAL · SPEEDWAY', naffcar: 'OVAL', dieatona: 'SUPERSPEEDWAY',
   'dieatona-road': 'SUPERSPEEDWAY · ROAD COURSE', sandbox: 'CIRCUIT',

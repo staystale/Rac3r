@@ -3,6 +3,7 @@
 import type { Bump, Cone, Cover, Patch, Prop, Zone } from './world/types.ts';
 import type { DakarLandmark } from './world/dakartypes.ts';
 import type { FieldAnchor } from './world/groundfield.ts';
+import type { DakarTheme } from './dakartheme.ts';
 
 /** m: the route's point spacing. */
 export const STEP_M = 6;
@@ -53,6 +54,8 @@ export interface Build {
   rand: () => number; route: RoutePt[]; taken: Taken; props: Prop[]; cones: Cone[]; zones: Zone[];
   bumps: Bump[]; landmarks: DakarLandmark[]; lengthM: number; covers: Cover[];
   patches: Patch[]; anchors: FieldAnchor[];
+  /** how much of each feature this stage lays (dakartheme.ts) */
+  theme: DakarTheme;
   /** the dune shortcut's straight line across the sharpest bend (dakar.ts layShortcut) */
   shortcut?: { x0: number; y0: number; x1: number; y1: number };
 }

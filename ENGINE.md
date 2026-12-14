@@ -1390,6 +1390,19 @@ traced track), generated stages from `stagegen.ts`, and the endless highway (`hi
 parody pun (CLAUDE.md). A level is loaded by `world/load.ts`; `world/state.ts` holds the active one and its
 lists (zones, bumps, props, barriers), which the physics and the renderer both read, so what you see is
 what you drive on.
+
+THE DAKAR STAGES' THEMES (?dakar456, `dakartheme.ts`): the generator (`dakar.ts buildDakar`, one builder) takes a
+stage's `theme` (absent: CLASSIC, the numbers stages 1-3 always used, so they build exactly as before) - data
+only: the route's bend radius and wander, how many rock formations (and their size and reach off the route), the
+dune fields (count, size, humps, height, the shortcut field), the scatter's tries and rock share, the rock fields,
+the terrain counts (`dakarterrain.ts`), the hill and pit and junk scales and the ground field's bands
+(`dakarfield.ts`). CANYON (dakar-4): 40 formations, 9 rock fields, one or two small dune fields, gravel and
+hardpan. DUNE_SEA (dakar-5): 8-11 big dune fields with higher humps, 22 large dunes, few rocks, sand 83 %. SALT_LAKE
+(dakar-6): few features, a gentle route, and `dakarplaya.ts`: Level.patches (the oases' own mechanism) laid as big
+overlapping ellipses along the route, surface `dirt` (the level's own hardpan, so no new surface physics) drawn
+with the `playa` look (`render/ground/art.ts`: the concrete texture recoloured, only with the switch on, so the
+pixel palette of every other level is unchanged). Gates, flags, minimap, the Dakar map, the compass, the HUD and the
+results are the same code as stages 1-3.
 SPIKES PEAK, THE HILL CLIMB (default 11-29, `world/levels/spikes.ts`): the real Pikes Peak course
 at half scale from `tools/spikestrace.mjs` (`world/levels/venues/spikes.ts`: the road every 2 m
 and its rise, generated - OSM road, USGS 3DEP heights via Open Topo Data, credited in

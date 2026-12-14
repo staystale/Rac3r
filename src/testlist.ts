@@ -13,6 +13,23 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'dakar456',
+    added: '2026-12-14',
+    name: 'Three more Dakar stages: Canyon Clatter, Dune Sea Slog, Salt Flat Scoot (names '
+      + 'proposed)',
+    where: 'Test link + &dakar456=1: the rally list shows Pairs-Dakkar 4, 5 and 6 beside 1-3',
+    try: 'Drive each in a rally car. 4 is a rocky canyon in the early morning: rock '
+      + 'formations and rock fields close either side of the way, little sand. 5 is a '
+      + 'dune sea near dusk: big dune fields, soft sand all round, few rocks, a big '
+      + 'dune field on the inside of the sharpest bend. 6 is a pale salt lake at noon: '
+      + 'a wide flat white crust, fast, few things to steer by, so the gates are all '
+      + 'you have. Check the pause MAP, the compass, the gates and the loading name on '
+      + 'each.',
+    wrong: 'A rock, a gate pole or a flag you cannot avoid on the way, a car stuck or reset again '
+      + 'and again, a stage under 3 or over 6 minutes, the salt lake not pale, hard to tell the '
+      + 'way in the canyon, anything different in stages 1-3 or with the switch off.',
+  },
+  {
     id: 'cars14',
     added: '2026-12-14',
     name: 'Car batch 14: Kiya Pickanto 1.0, Fyat Tipo SW, Ordi Aye3 1.8T, Ordi Arr-Ess2 Avant, '
