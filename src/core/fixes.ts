@@ -224,4 +224,8 @@ export const FIX = {
   // 22 m/s, falling to 0.6 at 32 m/s (ai/planBrake.ts). It braked into the bend, the front
   // saturated and the car slid 22-28 m wide (the over-slide brake release was not the cause)
   overbrake: atLoad('overbrake'),
+  // ?gravelai=1: the speed plan's braking into a bend counts the cornering already using the
+  // grip on loose ground too (ai/planBrake.ts bendsTakeGrip; it was grip 0.7 and up only): on
+  // gravel the pro AI braked at the limit into a bend taking 0.5-0.7 g across, slid and ran wide
+  gravelai: atLoad('gravelai'),
 };

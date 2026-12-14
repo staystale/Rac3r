@@ -341,4 +341,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'into every corner, cars much slower than before on any track, or any change with '
       + 'the switch off.',
   },
+  {
+    id: 'gravelai',
+    added: '2026-12-14',
+    name: 'AI: the pro drivers stay on the gravel stages',
+    where: 'Test link + &overbrake=1&gravelai=1 (Acropolis or Sardinia rally stage, AI on Real)',
+    try: 'Run Acropolis or Sardinia with AI on the hardest level. The AI cars brake a little '
+      + 'earlier into the bends and stay on the road far more. (Before: on Real they slid wide '
+      + 'and spent a third of the stage off the road.) Tarmac circuits do not change.',
+    wrong: 'AI cars still off the road for long stretches on gravel, cars crawling into every '
+      + 'gravel bend, or any change with the switch off.',
+  },
 ];
