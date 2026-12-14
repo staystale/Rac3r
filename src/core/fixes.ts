@@ -208,6 +208,14 @@ export const FIX = {
   // Ringstrasse of the Baumholder range traced from the map, half scale, hinkelstein stones along
   // its edge (world/levels/panzer.ts)
   panzer: atLoad('panzer'),
+  // ?condor=1: the El Condor rally stage (Rally Argentina) in the menu: the Altas Cumbres gravel
+  // road above Cordoba traced from the map with its heights, half scale, granite boulders and
+  // crowds on knolls of rock (world/levels/condor.ts)
+  condor: atLoad('condor'),
+  // ?whaanga=1: the Whaanga Coast rally stage (Rally New Zealand) in the menu: the gravel coast
+  // road south of Raglan traced from the map with its heights, half scale, the sea drawn as
+  // scenery water on one side (world/levels/whaanga.ts)
+  whaanga: atLoad('whaanga'),
   // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
   // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
   // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the
