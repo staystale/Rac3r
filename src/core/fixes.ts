@@ -198,7 +198,10 @@ export const FIX = {
   // following the road's line behind it, the next spot back where it does not fit). The new
   // trailer was laid straight behind a cab half over the edge, the world clamp shoved it 2.6-3.6 m
   // off the pin on its first step, and the joint threw the cab at 120 km/h and broke the pin,
-  // over and over (game/ai.ts aiReset, game/airigspot.ts)
+  // over and over (game/ai.ts aiReset, game/airigspot.ts). Also YOUR reset keeps clear of the
+  // trailers the AI tow, a trailer left loose on the road too: put down on one, the contact
+  // shoved your cab 0.5 m on its first step, the pin gap threw it at 8.8 m/s and the pin broke
+  // (game/resetspot.ts resetOthers)
   rigputback: atLoad('rigputback'),
   // ?fafe=1: the Fafe rally stage (Rally de Portugal) in the menu: a gravel road east of Fafe
   // traced from the map with its heights, half scale, plantations, crowds and one authored jump
