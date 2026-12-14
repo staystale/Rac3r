@@ -79,6 +79,8 @@ import { buildFafe, FAFE_KM_M, FAFE_NAME } from "./fafe.ts";
 import { buildPanzer, PANZER_KM_M, PANZER_NAME } from "./panzer.ts";
 import { buildCondor, CONDOR_KM_M, CONDOR_NAME } from "./condor.ts";
 import { buildWhaanga, WHAANGA_KM_M, WHAANGA_NAME } from "./whaanga.ts";
+import { buildCorsica, CORSICA_KM_M, CORSICA_NAME } from "./corsica.ts";
+import { buildMexico, MEXICO_KM_M, MEXICO_NAME } from "./mexico.ts";
 import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
 import { buildSafari, SAFARI_KM_M, SAFARI_NAME } from "./safari.ts";
@@ -460,3 +462,10 @@ if (FIX.condor) LEVELS.push({ id: 'condor', name: CONDOR_NAME, _lap: () => CONDO
   _build: buildCondor } as Level);
 if (FIX.whaanga) LEVELS.push({ id: 'whaanga', name: WHAANGA_NAME, _lap: () => WHAANGA_KM_M,
   _build: buildWhaanga } as Level);
+
+// CORSICA and MEXICO (corsica.ts, mexico.ts): the tenth and eleventh traced WRC stages, each behind
+// its switch
+if (FIX.corsica) LEVELS.push({ id: 'corsica', name: CORSICA_NAME, _lap: () => CORSICA_KM_M,
+  _build: buildCorsica } as Level);
+if (FIX.mexico) LEVELS.push({ id: 'mexico', name: MEXICO_NAME, _lap: () => MEXICO_KM_M,
+  _build: buildMexico } as Level);
