@@ -1,4 +1,4 @@
-// menu/loadtips.ts - THE TIPS the loading screen shows (?loadtips): one line under the bar, picked
+// menu/loadtips.ts - THE TIPS the loading screen shows: one line under the bar, picked
 // at random, never the same twice in a row. Every line was checked against the game's code before
 // it went in; a tip about a thing the game does not have (yet) is left out, not reworded.
 

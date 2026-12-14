@@ -10,7 +10,6 @@
 import { TYRE_LOOK } from '../carpaint.ts';
 import { realScale } from '../carreal.ts';
 import { roadTyreLook } from '../roadrows.ts';
-import { FIX } from '../core/fixes.ts';
 import { profileOf } from '../render/carprofile.ts';
 import { CURTAIN_PROFILE, cargoProfile, cargoRound, hasCargoRoll } from '../render/cargoroll.ts';
 import { wheelRows } from '../render/axlerows.ts';
@@ -155,14 +154,14 @@ function bodyFoot(body: FootBody, bucket: number, angle: number): Foot {
 }
 
 /**
- * A trailer's footprint across it (a car's too with ?rolledcar) while it is rolled or tipping
+ * A trailer's footprint across it (a car's too) while it is rolled or tipping
  * over: what its rolled picture covers. Null for anything else, a body on its wheels and a
  * picture still upright (under half a step of 30 degrees), which keep their box.
  * @param body the body
  * @returns the span across, m (the y of its own frame), or null
  */
 export function rolledFoot(body: FootBody): Foot | null {
-  if (!body.roll?.phi || (body.spec.kind !== 'trailer' && !FIX.rolledcar)) return null;
+  if (!body.roll?.phi) return null;
   const { bucket, angle } = rollBucket(body.roll.phi);
   if (bucket === 0) return null;
   const lean = Math.atan2(Math.sin(body.roll.phi), Math.cos(body.roll.phi));

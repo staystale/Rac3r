@@ -1,4 +1,4 @@
-// world/levels/fafe.ts - FAFE (the Rally de Portugal's Fafe stage, behind ?fafe=1): fast gravel
+// world/levels/fafe.ts - FAFE (the Rally de Portugal's Fafe stage): fast gravel
 // through the eucalyptus and pine plantations of the hills above Fafe, crowds on the banks and
 // the jump. The road is OSM way 267322686 east of Fafe (ASSUMED to be the stage's road), traced
 // by tools/wrcstagetrace.mjs with its EU-DEM heights (venues/fafe.ts), half scale, laid by

@@ -1,4 +1,4 @@
-// physics/enginedeath.ts - ENGINE DEATH (?enginedeath): SEVERE damage kills the engine through the
+// physics/enginedeath.ts - ENGINE DEATH: SEVERE damage kills the engine through the
 // one seized state a heat seize reaches (engineheat.ts killEngine: no power until a reset, the
 // needle down, the engine light), marked dead so the sound (game/moresounds.ts), the smoke
 // (render/enginesmoke.ts) and the engine loop (audionew.ts) behave as a dead engine does. Two
@@ -12,7 +12,6 @@
 // seize is; where a derby rations resets, the check on a player's RESET hooks in game/ai.ts and
 // the reset path, not here.
 import { sumpAt } from './leakplaces.ts';
-import { FIX } from '../core/fixes.ts';
 import { killEngine, type EngineCar, type EngineState } from './engineheat.ts';
 
 // the engine pair's harder corner at or over this kills the engine (a 0.98 crush leaves the block
@@ -47,12 +46,12 @@ export function carMeanDamage(car: DeathCar): number {
 }
 
 /**
- * Kills the engine if a rule says so (only with ?enginedeath); call after a hit has changed the
+ * Kills the engine if a rule says so; call after a hit has changed the
  * damage.
  * @param car the car (damageInit has run)
  */
 export function checkEngineDeath(car: DeathCar): void {
-  if (!FIX.enginedeath || car.engSeized || !car.dmg) return;
+  if (car.engSeized || !car.dmg) return;
   if (enginePairDamage(car) >= ENGINE_PAIR_DEAD) killEngine(car, 'a');
   else if (carMeanDamage(car) > CAR_MEAN_DEAD) killEngine(car, 'b');
 }

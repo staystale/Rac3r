@@ -23,10 +23,9 @@ import { querySubtrack } from "../world/tyrewall.ts";
 import { BARRIER_HALF } from "../world/barriers.ts";
 import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
-import { brakeReach, bendsTakeGrip } from "./planBrake.ts";
+import { brakeReach } from "./planBrake.ts";
 import { airFlags } from "./airSpan.ts";
 import { LEVEL } from "../world/state.ts";
-import { FIX } from "../core/fixes.ts";
 import { flowBranch } from "./branchline.ts";
 import type { Level, Lane } from "../world/types.ts";
 import type {
@@ -783,17 +782,16 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
   if (!path.closed && main && main !== path)
     speed[count - 1] = Math.min(speed[count - 1],
       profileOf(main, spec, undefined, undefined, paceK)[path.rejoin!]);
-  // (?nookwedge: over a kicker's flight the brakes do nothing - no braking credited there)
-  const air = FIX.nookwedge ? airFlags(pts, LEVEL.bumps) : null;
+  // (over a kicker's flight the brakes do nothing - no braking credited there)
+  const air = airFlags(pts, LEVEL.bumps);
   // backward braking pass (twice round a closed path so it wraps)
   for (let pass = 0; pass < (path.closed ? 2 : 1); pass++)
     for (let i = (path.closed ? count - 1 : count - 2); i >= 0; i--) {
       const nx = speed[(i + 1) % count], grip = grips ? grips[i] : pts[i].mu,
         decel = kBrake * grip * brakeG * GRAVITY;
-      // (tarmac points: the braking left once the bend here takes its share of the grip)
-      speed[i] = Math.min(speed[i], air && air[i] ? nx : bendsTakeGrip(grip)
-        ? brakeReach(nx, decel, speed[i], pts[i].R, grip * gripG * GRAVITY, spacing)
-        : Math.sqrt(nx * nx + 2 * decel * spacing));
+      // (the braking left once the bend here takes its share of the grip)
+      speed[i] = Math.min(speed[i], air && air[i] ? nx
+        : brakeReach(nx, decel, speed[i], pts[i].R, grip * gripG * GRAVITY, spacing));
     }
   return speed;
 }

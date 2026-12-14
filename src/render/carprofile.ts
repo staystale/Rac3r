@@ -701,7 +701,7 @@ function sideWheels(spec: RenderCarSpec, rect: (x: number, y: number, wide: numb
  * @param spec the car as drawn
  * @param widthPx the body's width, px (the top sprite's)
  * @param state the wheels gone and what they took (render/rollbody.ts; none: whole)
- * @param outline ?stubtuck: the body's top sprite, the outline the snapped arms are tucked in to
+ * @param outline the body's top sprite, the outline the snapped arms are tucked in to
  * @returns the picture
  */
 export function paintUnderProfile(spec: RenderCarSpec, widthPx: number,
@@ -745,7 +745,7 @@ export function paintUnderProfile(spec: RenderCarSpec, widthPx: number,
  * @param spec the car as drawn
  * @param place where the corners sit
  * @param state the wheels gone and what they took (none: whole)
- * @param outline the body's top sprite to tuck the snapped arms in to (?stubtuck)
+ * @param outline the body's top sprite to tuck the snapped arms in to
  */
 function underCorners(rect: (x: number, y: number, w: number, h: number, col: string) => void,
   spec: RenderCarSpec, place: UnderPlace, state?: UnderState, outline?: HTMLCanvasElement): void {

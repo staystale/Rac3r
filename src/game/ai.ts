@@ -4,7 +4,6 @@ import { coolCap } from './cooldown.ts';
 import { hazardsAfterReset } from './resethazard.ts';
 import { restartDriven } from './drivenspot.ts';
 import { hwLevel } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { aiRigSpot } from './airigspot.ts';
 import { placeTrailer } from './rigreset.ts';
 import { isTowing } from './gridlen.ts';
@@ -80,8 +79,8 @@ export function aiReset(entry: HurtEntry, behind = false) {
     const side = Math.sign(rec.off) || (Math.random() < 0.5 ? -1 : 1),
       ang = (RESET_ANG[0] + Math.random() * (RESET_ANG[1] - RESET_ANG[0])) * Math.PI / 180;
     let dist = clearOfUnder(sub, (rec.dist - RESET_BACK + sub.totalDist) % sub.totalDist);
-    // (?rigputback: a towing rig along the road, inside the edge, its trailer following it)
-    if (FIX.rigputback && isTowing(car)) {
+    // (a towing rig along the road, inside the edge, its trailer following it)
+    if (isTowing(car)) {
       const spot = aiRigSpot(car, sub, side, dist, behind), point = onTrack(sub, spot.dist,
         spot.across, {});
       reset(car, point.x, point.y, point.rot);

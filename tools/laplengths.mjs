@@ -7,18 +7,8 @@
 // node tools/laplengths.mjs [--check]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { LEVELS } from '../src/world/levels/index.ts';
 
-// the eight switch-gated WRC stages are listed too (their laps are stored for the test links): the
-// switches are read as the level list loads, so it is imported after they are set
-process.env.FAFE = '1';
-process.env.PANZER = '1';
-process.env.CONDOR = '1';
-process.env.WHAANGA = '1';
-process.env.CORSICA = '1';
-process.env.MEXICO = '1';
-process.env.JAPAN = '1';
-process.env.CROATIA = '1';
-const { LEVELS } = await import('../src/world/levels/index.ts');
 const { lapOf } = await import('../src/world/levels/category.ts');
 const { addStageLevels } = await import('../src/stagegen.ts');
 const { turiniStageLevels } = await import('../src/world/levels/turinirework.ts');

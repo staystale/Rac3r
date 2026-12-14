@@ -1,5 +1,5 @@
-// world/levels/whaanga.ts - WHAANGA COAST (Rally New Zealand's coastal gravel, behind
-// ?whaanga=1): the Whaanga Coast Road south of Raglan, fast and flowing with the sea on one side
+// world/levels/whaanga.ts - WHAANGA COAST (Rally New Zealand's coastal gravel):
+// the Whaanga Coast Road south of Raglan, fast and flowing with the sea on one side
 // and farmland on the other. The road is OSM ways 108705227, 1280734236 and 108705226 (ASSUMED to
 // be the stage's road), traced by tools/wrcstagetrace.mjs with its SRTM heights and the OSM
 // coastline for the sea's edge (venues/whaanga.ts), half scale, laid by wrcstage.ts. The sea is

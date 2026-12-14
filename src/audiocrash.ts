@@ -19,7 +19,6 @@ import { CRASH_LOOSE_KINDS, LAYER_FADE_S, LAYER_FROM, LAYER_TO, LAYER_TRIM, MATE
   materialOf } from './crashmaterials.ts';
 import type { MaterialId } from './crashmaterials.ts';
 import { noteReportSound } from './reportsound.ts';
-import { FIX } from './core/fixes.ts';
 import type { ReportFamily } from './reportsound.ts';
 
 // where the baked files are (relative to the page)
@@ -444,13 +443,13 @@ function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): vo
 
 /**
  * Whether a layer is a loose object's own hit that takes the oldest voice when they are full, as
- * a car crash does, instead of being dropped (?chevronsound: a chevron's hit was silent under four
+ * a car crash does, instead of being dropped (a chevron's hit was silent under four
  * car crashes).
  * @param event the layer's event
- * @returns true for a loose object's hit with the switch on
+ * @returns true for a loose object's hit
  */
 function isLooseHit(event: CrashEvent): boolean {
-  return FIX.chevronsound && event.tag !== undefined && event.tag !== '';
+  return event.tag !== undefined && event.tag !== '';
 }
 
 /**

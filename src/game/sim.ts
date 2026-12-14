@@ -7,7 +7,6 @@ import { step, reset, assertFinite, PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { stepHighway, highwayGuard, speedCamera } from '../highway.ts';
 import { blocked } from '../highway/cuts.ts';
 import { carContacts } from '../contact.ts';
-import { FIX } from '../core/fixes.ts';
 import { hit, hitRoll, repair, applyBurst, stepDamage } from '../damage.ts';
 import { rolling, tripCheck, stepRoll } from '../roll.ts';
 import { stepTipping } from '../physics/tip.ts';
@@ -525,8 +524,8 @@ export function stepTrafficContacts(tcars: TrafficVehicle[]) {
   for (const racer of [game.car, ...game.ai.map((entry) => entry.car)])
     racer.dragMul = racer.wakeDown = 1;
   const trailer = (game.car as Tractor).trailer;
-  // (?freetrailer: a rig alone with its trailer off the pin is two bodies that meet)
-  if (game.ai.length || tcars.length || (FIX.freetrailer && trailer?.pinFree)) {
+  // (a rig alone with its trailer off the pin is two bodies that meet)
+  if (game.ai.length || tcars.length || trailer?.pinFree) {
     const racers = [game.car, ...(trailer ? [trailer] : []), ...game.ai.map((entry) => entry.car),
       ...(aiTrailers() as unknown as typeof game.car[])],
       all = tcars.length ? [...racers, ...tcars] : racers,

@@ -18,7 +18,6 @@ import { hazardsOn, indicatorBlinkOn } from '../render/cars.ts';
 import { takeWorldHits } from '../crashqueue.ts';
 import { sfx, sfxRandom, followSfx } from '../audiosfx.ts';
 import { startLightning } from '../world/daylight.ts';
-import { FIX } from '../core/fixes.ts';
 import { stepLorrySounds } from './lorrysounds.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
@@ -249,7 +248,7 @@ function stepTrains(): void {
 const DEATH_SOUNDED = new WeakSet<object>();
 
 /**
- * One car's engine death (?enginedeath, physics/enginedeath.ts): the pop and the wind-down once,
+ * One car's engine death (physics/enginedeath.ts): the pop and the wind-down once,
  * where the car is, by its distance from you.
  * @param car a racer's car
  */
@@ -266,7 +265,6 @@ function soundEngineDeath(car: { engDead?: boolean; x: number; y: number }): voi
 
 /** Your engine's death and every AI racer's. */
 function stepEngineDeath(): void {
-  if (!FIX.enginedeath) return;
   soundEngineDeath(game.car);
   for (const entry of game.ai) soundEngineDeath(entry.car);
 }

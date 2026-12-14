@@ -1,4 +1,4 @@
-// game/airigspot.ts - WHERE A PUT-BACK AI RIG STANDS (?rigputback). An AI tractor put back as a car
+// game/airigspot.ts - WHERE A PUT-BACK AI RIG STANDS. An AI tractor put back as a car
 // (half over the road's edge, its nose turned back to the road) had its new trailer laid straight
 // behind it, across the run-off and the wall: the first step's world clamp shoved the trailer
 // 2.6-3.6 m off the pin, and the joint's position correction (JOINT_BETA / dt per metre of gap)

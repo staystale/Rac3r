@@ -1,4 +1,4 @@
-// render/armtuck.ts - THE LEFTOVER ARMS OF A TORN WHEEL, TUCKED (?stubtuck): their tip never
+// render/armtuck.ts - THE LEFTOVER ARMS OF A TORN WHEEL, TUCKED: their tip never
 // reaches past the car's DRAWN body outline. The outline is the body sprite's own outermost opaque
 // row in each column (the sprite before a torn wing is cut from it), the one source for the
 // upright car (render/carcorners.ts) and the rolled car's underside (render/carunder.ts). A tip

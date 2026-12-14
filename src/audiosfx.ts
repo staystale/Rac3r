@@ -100,7 +100,7 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   'menu-tap': { files: ['menu-tap'], mode: 'one', gainDb: -7.2 + MENU_UI_BOOST_DB, group: 'menu' },
   'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -7.6 + MENU_UI_BOOST_DB,
     group: 'menu' },
-  // a greyed-out button pressed (?menudenied=1): the back press's level
+  // a greyed-out button pressed: the back press's level
   'menu-denied': { files: ['menu-denied'], mode: 'one', gainDb: -7.6 + MENU_UI_BOOST_DB,
     group: 'menu' },
   'menu-toggle': { files: ['menu-toggle'], mode: 'one', gainDb: -8.1 + MENU_UI_BOOST_DB,
@@ -142,14 +142,14 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   'sheep-poof': { files: ['poof-5'], mode: 'one', gainDb: -8.9, group: 'world',
     reachM: 60 },
   'bale-hit': { files: ['poof-5'], mode: 'one', gainDb: -8.9, group: 'world', reachM: 60 },
-  // an engine killed by damage (?enginedeath, game/moresounds.ts): a pop, then the engine winds
+  // an engine killed by damage (game/moresounds.ts): a pop, then the engine winds
   // down and cuts out in 0.7 s; at the level it was made (peak -3 dBFS), heard as far as another
   // car's engine and a little more
   'engine-death': { files: ['engine-death'], mode: 'one', gainDb: 0, group: 'world', reachM: 80 },
-  // a lorry or bus coming to a stop (?lorrysounds, game/lorrysounds.ts): the broadband hiss once,
+  // a lorry or bus coming to a stop (game/lorrysounds.ts): the broadband hiss once,
   // at the level it was made
   'airbrake': { files: ['airbrake'], mode: 'one', gainDb: 0, group: 'world', reachM: 60 },
-  // a lorry or bus reversing (?lorrysounds): the 2 s file of two beeps and their gaps, asked again
+  // a lorry or bus reversing: the 2 s file of two beeps and their gaps, asked again
   // as it ends while it backs up; the 1 kHz square beep carries a little less far than an engine
   'reverse-beep': { files: ['reverse-beep'], mode: 'one', gainDb: 0, group: 'world',
     reachM: 50 },

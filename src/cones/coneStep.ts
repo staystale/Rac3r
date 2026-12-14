@@ -6,7 +6,6 @@ import { BROKEN, DRAG, REST_V, SLIDE_DECEL_MPS2, SLEEP_V, SPIN_DRAG, TUMBLE_AHEA
   TUMBLE_EASE, TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
 import { carReachM, hitByCar } from "./coneCar.ts";
-import { FIX } from '../core/fixes.ts';
 import { isLongBox } from './coneLong.ts';
 import { stepTape } from "./coneTape.ts";
 import { notePartSlide, setSoundClock } from '../crashqueue.ts';
@@ -91,9 +90,9 @@ function dragOf(obj: Loose): number {
  */
 function moveFlat(obj: Loose, dt: number) {
   const dragVal = dragOf(obj);
-  // (?loosemass: a loose thing sliding on the ground slows at a constant friction, not by a share
-  // of its speed)
-  if (FIX.loosemass && dragVal === DRAG) {
+  // (a loose thing sliding on the ground slows at a constant friction, not by a share of its
+  // speed)
+  if (dragVal === DRAG) {
     const speed = Math.hypot(obj.vx, obj.vy);
     if (speed > 0) {
       const keep = Math.max(0, speed - SLIDE_DECEL_MPS2 * dt) / speed;

@@ -1,8 +1,7 @@
 # WRC stage 12: Japan (Rally Japan) - plan, 12-14
 
 The next of the owner's nine rallies after Corsica and Mexico: a narrow twisting forest TARMAC road in the
-hills of Aichi east of Toyota, dense cedar and cypress close to the road, guard rails on the bends. Behind
-`?japan=1`. Same builder and trace tool as Fafe, Condor, Corsica and Mexico.
+hills of Aichi east of Toyota, dense cedar and cypress close to the road, guard rails on the bends. Always in the menu. Same builder and trace tool as Fafe, Condor, Corsica and Mexico.
 
 ## The real stage and the section used (ASSUMED: the owner cannot check, so I chose)
 The map data holds no named stage road, so the road used is the Aichi prefectural road 490 (Sasado - Odagi

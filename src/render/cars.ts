@@ -32,7 +32,6 @@ import type {
   Cam, CarSprite, RenderCar, RenderCarSpec, RenderCone, SilCanvas, View,
 } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
-import { FIX } from '../core/fixes.ts';
 import { clipToBodyColumns } from './armtuck.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
@@ -309,8 +308,8 @@ function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: Rend
   body?: CarSprite) {
   if (!isBare(spec)) {
     const tyre = tyreBox(spec, wheel.axleX < 0), look = wellArms(spec);
-    // (?stubtuck: the arms end inside the body's own outline, before its torn wing is cut)
-    const tuck = FIX.stubtuck && body ? { body: body.c, spanPx: Math.max(2, look.widePx) }
+    // (the arms end inside the body's own outline, before its torn wing is cut)
+    const tuck = body ? { body: body.c, spanPx: Math.max(2, look.widePx) }
       : undefined;
     drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid, tuck },
       (hub, innerY, thrown, maxKink) => {
@@ -379,7 +378,7 @@ function stampFixedArms(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axle
  * @param car the car
  * @param sprite the body sprite
  * @param lost the parts gone (with the torn wings) - an exposed corner's well
- * @param body the damaged body before its torn wings are cut (the outline ?stubtuck tucks to)
+ * @param body the damaged body before its torn wings are cut (the outline the arms tuck in to)
  */
 function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, lost = '',
   body?: CarSprite) {

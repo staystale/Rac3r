@@ -453,29 +453,28 @@ LEVELS.push({ id: 'safari', name: SAFARI_NAME, _lap: () => SAFARI_KM_M,
 LEVELS.push({ id: 'acropolis', name: ACROPOLIS_NAME, _lap: () => ACROPOLIS_KM_M,
   _build: buildAcropolis } as Level);
 
-// FAFE and PANZERPLATTE (fafe.ts, panzer.ts): two more traced WRC stages, each behind its switch
-if (FIX.fafe) LEVELS.push({ id: 'fafe', name: FAFE_NAME, _lap: () => FAFE_KM_M,
+// FAFE and PANZERPLATTE (fafe.ts, panzer.ts): two more traced WRC stages
+LEVELS.push({ id: 'fafe', name: FAFE_NAME, _lap: () => FAFE_KM_M,
   _build: buildFafe } as Level);
-if (FIX.panzer) LEVELS.push({ id: 'panzer', name: PANZER_NAME, _lap: () => PANZER_KM_M,
+LEVELS.push({ id: 'panzer', name: PANZER_NAME, _lap: () => PANZER_KM_M,
   _build: buildPanzer } as Level);
 
-// EL CONDOR and WHAANGA COAST (condor.ts, whaanga.ts): the next two traced WRC stages, each behind
-// its switch
-if (FIX.condor) LEVELS.push({ id: 'condor', name: CONDOR_NAME, _lap: () => CONDOR_KM_M,
+// EL CONDOR and WHAANGA COAST (condor.ts, whaanga.ts): the next two traced WRC stages
+LEVELS.push({ id: 'condor', name: CONDOR_NAME, _lap: () => CONDOR_KM_M,
   _build: buildCondor } as Level);
-if (FIX.whaanga) LEVELS.push({ id: 'whaanga', name: WHAANGA_NAME, _lap: () => WHAANGA_KM_M,
+LEVELS.push({ id: 'whaanga', name: WHAANGA_NAME, _lap: () => WHAANGA_KM_M,
   _build: buildWhaanga } as Level);
 
 // THE TEST CENTRE (testcentre.ts): the learner-driver training ground, behind its switch
 if (FIX.tcmap) LEVELS.push({ id: 'testcentre', name: TEST_CENTRE_NAME,
   _build: buildTestCentre } as Level);
 // CORSICA, MEXICO, JAPAN and CROATIA (corsica.ts, mexico.ts, japan.ts, croatia.ts): the tenth to
-// thirteenth traced WRC stages, each behind its switch
-if (FIX.corsica) LEVELS.push({ id: 'corsica', name: CORSICA_NAME, _lap: () => CORSICA_KM_M,
+// thirteenth traced WRC stages
+LEVELS.push({ id: 'corsica', name: CORSICA_NAME, _lap: () => CORSICA_KM_M,
   _build: buildCorsica } as Level);
-if (FIX.mexico) LEVELS.push({ id: 'mexico', name: MEXICO_NAME, _lap: () => MEXICO_KM_M,
+LEVELS.push({ id: 'mexico', name: MEXICO_NAME, _lap: () => MEXICO_KM_M,
   _build: buildMexico } as Level);
-if (FIX.japan) LEVELS.push({ id: 'japan', name: JAPAN_NAME, _lap: () => JAPAN_KM_M,
+LEVELS.push({ id: 'japan', name: JAPAN_NAME, _lap: () => JAPAN_KM_M,
   _build: buildJapan } as Level);
-if (FIX.croatia) LEVELS.push({ id: 'croatia', name: CROATIA_NAME, _lap: () => CROATIA_KM_M,
+LEVELS.push({ id: 'croatia', name: CROATIA_NAME, _lap: () => CROATIA_KM_M,
   _build: buildCroatia } as Level);

@@ -1,7 +1,7 @@
 # WRC stage 10: Corsica (Tour de Corse) - plan, 12-14
 
 The next of the owner's nine rallies after Condor and Whaanga: a narrow twisting mountain TARMAC road in the
-Corsican hills, stone walls and maquis scrub beside it. Behind `?corsica=1`. Same builder and trace tool as
+Corsican hills, stone walls and maquis scrub beside it. Always in the menu. Same builder and trace tool as
 Fafe, Condor and Whaanga.
 
 ## The real stage and the section used (ASSUMED: the owner cannot check, so I chose)

@@ -1,5 +1,5 @@
-// world/levels/panzer.ts - PANZERPLATTE (the Rallye Deutschland's concrete-slab range road,
-// behind ?panzer=1): fast, narrow, no lines, hinkelstein stones along the edge. The road is the
+// world/levels/panzer.ts - PANZERPLATTE (the Rallye Deutschland's concrete-slab range road):
+// fast, narrow, no lines, hinkelstein stones along the edge. The road is the
 // Ringstrasse of the Baumholder training area (OSM ways 91686060, 299496879, 91682487, concrete,
 // ASSUMED to be part of the stage's roads), traced by tools/wrcstagetrace.mjs with its EU-DEM
 // heights (venues/panzer.ts), half scale, laid by wrcstage.ts. WHAT IT IS MEANT TO FAIL YOU AT:

@@ -21,7 +21,6 @@ import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
 import { shared, game } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { wornNumber } from './racenumber.ts';
 import {
   minimapSetting, setMinimapSetting, progressSetting, setProgressSetting,
@@ -160,12 +159,12 @@ function menuLevel(): string {
 
 // ---- MENU WIRING (only with ?menu=1 for now)
 /**
- * Back to the menu: the race behind it (a new one, on another level mostly). With ?loadall the
+ * Back to the menu: the race behind it (a new one, on another level mostly). The
  * switch to another level goes behind the loading screen, titled MENU.
  */
 export function enterMenu() {
   // (the level is picked first, to know whether the switch builds one)
-  const picked = FIX.loadall && loadScreenOn() ? menuLevel() : null;
+  const picked = loadScreenOn() ? menuLevel() : null;
   if (picked !== null && picked !== LEVEL.id) {
     runLoading('MENU', [
       { key: 'leave', weight: 0.1, work: leaveRace },

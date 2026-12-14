@@ -10,7 +10,6 @@
 // from here once the code runs: the bar, its blue flash and the fade are this screen's.
 import { MENU_FACES, PRESS_BLINK_CSS, PRESS_BLINK_MS } from './pixelstyle.ts';
 import { MENU_COL } from './palette.ts';
-import { FIX } from '../core/fixes.ts';
 import { pickLoadTip } from './loadtips.ts';
 
 // ms the screen takes to fade out over the fly-in's first frames
@@ -141,7 +140,7 @@ export function createLoadScreen(): LoadScreen {
   root.className = 'gone';
   root.innerHTML = '<div class="pane"><div class="what">LOADING</div><div class="name"></div>'
     + '<div class="well"><div class="fill"></div></div>'
-    + (FIX.loadtips ? '<div class="tip"></div>' : '') + '</div>';
+    + '<div class="tip"></div></div>';
   document.body.appendChild(root);
   return controlScreen(root);
 }

@@ -75,7 +75,10 @@
 // hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and b12traffic passed
 // 12-13; soundlevels, oiltanker, rigstart, rigfollow and airework passed 12-13; walkstyle and
 // car batch 14 (pickanto, tiposw, a3t, rs2avant, manta400, pug206, xsarakit, polorx) passed
-// 12-14.)
+// 12-14; loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds,
+// chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
+// ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
+// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14.)
 import { envValue } from './debug.ts';
 
 /**
@@ -128,121 +131,22 @@ export const FIX = {
   // apart, venues/turini-rework.ts), the climb at 0.35, every prop kept off every leg by its whole
   // footprint (world/levels/turinirework.ts, turinifoot.ts); off, the old stage is as it was
   turinirework: atLoad('turinirework'),
-  // ?stubtuck=1 (owner 12-13: arms still stick out past the car's side, rolled too): the leftover
-  // arms of a torn wheel on a closed car (below the hit size that throws the wishbone) are bent in
-  // until their tip sits at or inside the drawn body outline, upright and rolled; a bigger hit
-  // takes more in (render/armtuck.ts)
-  stubtuck: atLoad('stubtuck'),
-  // ?draworder=1 (owner 12-13: sparks glowed through a car's roof; headlight beams lit a petrol
-  // canopy's roof): a spark under a car is hidden by its body (the night's spark light is clipped
-  // off the cars' footprints), and the night's dark goes back over every roof - a canopy, a
-  // shop, a services hall, a shack, a rock arch's span - after every light (render/lightroofs.ts)
-  draworder: atLoad('draworder'),
-  // ?jokeridx=1: a driver that switches onto the joker branch (or the pit lane) carries the new
-  // path and its index on through the rest of that drive step, not the main line's index with
-  // the branch's path (hairpinFollow planDecel read past the branch's end and threw)
-  jokeridx: atLoad('jokeridx'),
-  // ?jokercost=1: the results table's guess for an unfinished car that has not taken its joker
-  // is the venue's measured joker cost (JokerRule.estCost), not 5 s for every track
-  jokercost: atLoad('jokercost'),
-  // ?nookwedge=1: the AI's speed plan counts no braking while a car is in the air over a kicker's
-  // gap (ai/airSpan.ts), so it brakes before the kicker, not after the landing (Nitrous Nook: it
-  // landed 6 m/s over the plan, 45 m short of the hairpin, and wedged on the bank)
-  nookwedge: atLoad('nookwedge'),
-  // ?dirtbank=1: the speed plan's braking into a bend counts 0.8 of the cornering grip as the
-  // friction circle's radius (ai/planBrake.ts), so the AI is slower into bends it brakes for and
-  // keeps its front (Nitrous Nook's bend after the crossover: it slid 6 m wide onto the bank)
-  dirtbank: atLoad('dirtbank'),
   // ?resultspen=1 (owner 12-13: penalties written but not applied to the places): the results
   // table's TIME is the time as driven, PEN the penalty, GAP and the order from both (a TOTAL
   // column where it fits); a stage car's predicted time (home before your green, or not yet
   // started when you finish) gets its driver's own spread, so a field at the pace cap does not
   // finish on one identical time (game/grid.ts, menu/race.ts)
   resultspen: atLoad('resultspen'),
-  // ?chevronsound=1 (owner 12-13: a chevron hit sometimes plays nothing): a board a car hits is
-  // never silent for a count of reasons measured in the real game - a hit at 1.0..1.5 m/s
-  // closing speed plays the pole layer at its quietest (the floor was the damage floor, the tyre
-  // thud's is 1.0), a sub-floor graze no longer starts the 0.3 s cooldown a real hit then fails
-  // against, a board's layer takes the oldest voice when four car crashes fill them (it was
-  // dropped), and a car driving over a flattened board plays the light part-over sound
-  // (crashqueue.ts, audiocrash.ts, cones/coneCar.ts)
-  chevronsound: atLoad('chevronsound'),
-  // ?menudenied=1 (owner 12-13: a negative tone on a greyed-out menu button): a locked button is
-  // not HTML-disabled (that fires no click) but greyed by the class is-locked, aria-disabled; a
-  // press plays 'menu-denied' (the fail sound's opening, brief, at the back press's level) and
-  // does nothing else; off, the disabled buttons are silent as before (menu/widgets.ts lockButton)
-  menudenied: atLoad('menudenied'),
-  // ?loadall=1 (owner 12-14: every slow switch gets the one loading screen): leaving a race for
-  // the menu (the pause menu's TRACK SELECT / MAIN MENU, the results' buttons) builds the menu
-  // race's level, a freeze with no sign of work; with this on it goes behind the loading screen,
-  // titled MENU, when the menu's level is another one (game/menuflow.ts enterMenu)
-  loadall: atLoad('loadall'),
-  // ?loadtips=1 (owner 12-14): every loading screen shows one tip under its bar, picked at random,
-  // never the same twice in a row (menu/loadtips.ts, menu/loadscreen.ts); its timing is unchanged
-  loadtips: atLoad('loadtips'),
   // ?lplates=1: the Kiya Pickanto wears learner plates (a white square with a red L) on its front
   // and rear edges; with ?lroof=1 also a driving-school roof sign (render/lplates.ts)
   lplates: atLoad('lplates'),
   lroof: atLoad('lroof'),
-  // ?freetrailer=1 (COLLISIONS part 1): a trailer off its pin is a contact body. The contact pass
-  // runs for a rig alone on the road once its trailer is free (it ran only with AI or traffic, so
-  // the cab and its loose trailer drove through each other), and a trailer fresh off its pin stays
-  // out of its own cab's contact until the two have been clear once (its nose lies over the cab's
-  // tail on the pin, and the contact threw them 2 m apart) (contact.ts, game/sim.ts)
-  freetrailer: atLoad('freetrailer'),
-  // ?rolledcar=1 (COLLISIONS part 1): a rolled car's box across it is its drawn rolled body's, as
-  // a rolled trailer's is (physics/rollfoot.ts), not the upright box it keeps
-  rolledcar: atLoad('rolledcar'),
-  // ?rigputback=1 (COLLISIONS follow-up, Old Wobbly): a towing AI rig put back by a stuck or
-  // injured reset stands as the player's rig does (along the road, inside the edge, its trailer
-  // following the road's line behind it, the next spot back where it does not fit). The new
-  // trailer was laid straight behind a cab half over the edge, the world clamp shoved it 2.6-3.6 m
-  // off the pin on its first step, and the joint threw the cab at 120 km/h and broke the pin,
-  // over and over (game/ai.ts aiReset, game/airigspot.ts). Also YOUR reset keeps clear of the
-  // trailers the AI tow, a trailer left loose on the road too: put down on one, the contact
-  // shoved your cab 0.5 m on its first step, the pin gap threw it at 8.8 m/s and the pin broke
-  // (game/resetspot.ts resetOthers)
-  rigputback: atLoad('rigputback'),
-  // ?loosemass=1 (COLLISIONS part 2): every loose object (pallets, logs, pipes, crates, barrels,
-  // bales, cones, tyres, parts, stones) meets a car by the real two-body impulse by mass, the
-  // loose container's (cones/coneLong.ts twoBodyHit), each kind keeping its own restitution. It
-  // had the car's speed x (1 + e) whatever its weight (a cone flew at 2.45 x the car's speed), the
-  // car lost a capped share, and a stone or a piece off a trailer was scaled down by hand; a
-  // car's reach also runs to a long car's nose, as a lorry met objects half inside its front
-  // (cones/coneCar.ts transferMomentum, carReachM; cones/coneStep.ts). A loose thing sliding on the
-  // default drag slows at a constant friction (4.5 m/s2), and a banger / caravan / podium bounces
-  // off a car as a car does (contact.ts CAR_E)
-  loosemass: atLoad('loosemass'),
-  // ?fafe=1: the Fafe rally stage (Rally de Portugal) in the menu: a gravel road east of Fafe
-  // traced from the map with its heights, half scale, plantations, crowds and one authored jump
-  // crest (world/levels/fafe.ts)
-  fafe: atLoad('fafe'),
-  // ?panzer=1: the Panzerplatte rally stage (Rallye Deutschland) in the menu: the concrete-slab
-  // Ringstrasse of the Baumholder range traced from the map, half scale, hinkelstein stones along
-  // its edge (world/levels/panzer.ts)
-  panzer: atLoad('panzer'),
-  // ?condor=1: the El Condor rally stage (Rally Argentina) in the menu: the Altas Cumbres gravel
-  // road above Cordoba traced from the map with its heights, half scale, granite boulders and
-  // crowds on knolls of rock (world/levels/condor.ts)
-  condor: atLoad('condor'),
-  // ?whaanga=1: the Whaanga Coast rally stage (Rally New Zealand) in the menu: the gravel coast
-  // road south of Raglan traced from the map with its heights, half scale, the sea drawn as
-  // scenery water on one side (world/levels/whaanga.ts)
-  whaanga: atLoad('whaanga'),
   // ?tcmap=1: the TEST CENTRE level: a UK learner-driver training ground, 600 x 450
   // m, in the test grounds' list: a ring road (lap, RESET, line), eight roundabouts, car parks
   // with forward, reverse and parallel bays (Level.bays), a wet skid pan, an 8 % hill start,
   // a zebra, a coned course, houses, a dual carriageway with slip roads (world/levels/
   // testcentre.ts); no parking AI, missions or licence yet
   tcmap: atLoad('tcmap'),
-  // ?corsica=1: the Corsica rally stage (Tour de Corse) in the menu: a narrow twisty mountain
-  // tarmac road above Vico traced from the map with its heights, half scale, stone walls and
-  // maquis scrub (world/levels/corsica.ts)
-  corsica: atLoad('corsica'),
-  // ?mexico=1: the Mexico rally stage (Rally Guanajuato) in the menu: a high dry gravel road
-  // near Guanajuato traced from the map with its heights, half scale, cactus and scrub
-  // (world/levels/mexico.ts)
-  mexico: atLoad('mexico'),
   // ?tclicence=1: in the Test Centre (?tcmap) every car wears L plates, front and rear, at its real
   // nose and tail; the other cars there also carry the driving-school roof sign, yours does not
   // (render/lplates.ts wearsLPlates is the one rule, to change when the licence takes them off)
@@ -251,39 +155,6 @@ export const FIX = {
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same
   markcull: atLoad('markcull'),
-  // ?japan=1: the Japan rally stage (Rally Japan) in the menu: a narrow tarmac road through dense
-  // cedar forest in the Aichi hills east of Toyota, traced from the map with its heights, half
-  // scale, guard rails on the bends (world/levels/japan.ts)
-  japan: atLoad('japan'),
-  // ?croatia=1: the Croatia rally stage (Croatia Rally) in the menu: a fast bumpy tarmac county
-  // road in the Zagorje hills with cut and patched stretches, villages and vineyards, traced from
-  // the map with its heights, half scale (world/levels/croatia.ts)
-  croatia: atLoad('croatia'),
-  // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
-  // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
-  // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the
-  // engine winding down and cutting out (sfx 'engine-death'), grey then black smoke, the engine
-  // loop off, no starter; a RESET mends it as a seize, an AI is put back by the usual hurt wait
-  // (game/ai.ts); the dev readout names the rule (hud/controls.ts)
-  enginedeath: atLoad('enginedeath'),
-  // ?oillight=1 (owner 12-14): the oil pressure light comes on (amber) as soon as oil leaks, not
-  // only when the sump is nearly empty; the seize timing is untouched (physics/engineheat.ts
-  // engineLights)
-  oillight: atLoad('oillight'),
-  // ?overbrake=1: the pro AI on a fast hard-surface stage (Panzer Pancake) brakes earlier into a
-  // bend after a long straight: the plan's friction circle is 0.8 of the cornering grip up to
-  // 22 m/s, falling to 0.6 at 32 m/s (ai/planBrake.ts). It braked into the bend, the front
-  // saturated and the car slid 22-28 m wide (the over-slide brake release was not the cause)
-  overbrake: atLoad('overbrake'),
-  // ?lorrysounds=1: a lorry or bus (carclass type Truck or Bus, a tractor unit with or without
-  // its trailer) hisses its air brake once as it comes to a stop (below 1 m/s after over 5 m/s),
-  // and beeps (2 s file, looped) while it reverses (along-speed under -0.5 m/s); the player's,
-  // the field's and the traffic's by distance, the nearest 3 beepers only (game/lorrysounds.ts)
-  lorrysounds: atLoad('lorrysounds'),
-  // ?gravelai=1: the speed plan's braking into a bend counts the cornering already using the
-  // grip on loose ground too (ai/planBrake.ts bendsTakeGrip; it was grip 0.7 and up only): on
-  // gravel the pro AI braked at the limit into a bend taking 0.5-0.7 g across, slid and ran wide
-  gravelai: atLoad('gravelai'),
   // ?names=1 (owner 12-14): every AI racer has a driver name (a parody pun, drivernames.ts, dealt
   // by the race's seed, game/gridnames.ts) shown with its number on the results table and podium;
   // SETTINGS takes your own name (menu/namefield.ts, checked by namefilter.ts: swearing, slurs and

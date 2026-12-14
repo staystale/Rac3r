@@ -29,7 +29,7 @@ import {
  * A trailer: a car body stepped here, whether its pin still holds, and the pin's gap (m).
  */
 export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
-  // ?freetrailer: it has been clear of its own cab since it broke free (contact.ts)
+  // it has been clear of its own cab since it broke free (contact.ts)
   cabClear?: boolean;
   // a tanker's litres left and its leak's rate (world/tankspill.ts)
   litres?: number; leakLps?: number; dropS?: number;
