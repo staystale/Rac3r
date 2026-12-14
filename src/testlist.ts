@@ -13,6 +13,23 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'racenum',
+    added: '2026-12-14',
+    name: 'One race number in Settings, worn at races, off in free driving',
+    where: 'Test link + &racenum=1 (&names=1 too): SETTINGS, the YOUR RACE NUMBER row under your '
+      + 'name; GARAGE > PAINT; then a circuit, a rally stage, rallycross, an oval, the highway '
+      + 'and the Test Centre',
+    try: 'Pick a number with - / + / -10 / +10 (NONE until picked). The paint shop has no '
+      + 'number row. At a circuit, stage, rallycross or oval your car wears the number on its '
+      + 'roof; on the highway and in the Test Centre it wears none. No AI car has your number. '
+      + 'Your results row shows it like the AI rows (#27 YOU, or #27 and your name with '
+      + '&names=1); with no number picked there is none on the car or the row.',
+    wrong: 'A number row left in the paint shop, a number on the car on the highway or in the '
+      + 'Test Centre, no number at a race, an AI car with the same number as yours, your row '
+      + 'without it, the number buttons running off the screen, or anything different with the '
+      + 'switch off.',
+  },
+  {
     id: 'names',
     added: '2026-12-14',
     name: 'Driver names: the AI on the results, your own name in Settings',

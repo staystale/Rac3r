@@ -274,4 +274,10 @@ export const FIX = {
   // spaced / dotted / leetspeak spellings turned down), kept in the profile, shown on your row
   // (YOU when none)
   names: atLoad('names'),
+  // ?racenum=1 (owner 12-14): ONE driver number 1-99 picked in SETTINGS beside your name (menu/
+  // racenumrow.ts, profile.raceNum), gone from the paint shop; the car wears it at every
+  // organised event (circuits, rallycross, stages, hill climbs, ovals: world/levels/category.ts
+  // isOrganised) and none in free driving (highway, Test Centre, test grounds); the AI field
+  // never uses it; your results row shows it
+  racenum: atLoad('racenum'),
 };

@@ -35,6 +35,7 @@ export interface Profile {
   // the Story's trophies (SETTINGS > ACCOLADES, menu/accolades.ts): Story adds one per win - its
   // name and when (as shown)
   trophies?: { name: string; won: string }[];
+  raceNum?: number;   // ?racenum: the player's one race number 1-99 (SETTINGS); unset = none
   name?: string;   // ?names: the player's own name (SETTINGS), shown on the results
 }
 
