@@ -12,8 +12,8 @@ import { buildWrcStage } from './wrcstage.ts';
 import { maquisOf } from './corsicadress.ts';
 import type { Level } from '../types.ts';
 
-// m: the road's width (a Corsican departmental road, ASSUMED); the hour (late morning)
-const CORSICA_ROAD_M = 5.5, CORSICA_HOUR = 11;
+// m: the road's width (as the other WRC stages, ASSUMED); the hour (late morning)
+const CORSICA_ROAD_M = 6.5, CORSICA_HOUR = 11;
 // the share of the trees that are pines (the rest are oaks); the stage dressing's seed
 const CORSICA_PINE_SHARE = 0.6, CORSICA_SEED = 7741;
 /** The stage's name (a parody; the owner's register decides). */

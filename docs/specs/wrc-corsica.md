@@ -10,7 +10,7 @@ di Bocca Vella", highway=tertiary, surface=asphalt, smoothness=good) in the hill
 ways 701822222, 1286414159, 1102370962 and 1102370961 (the first 5.5 km of the road, from its north end at
 42.1604 N 8.7825 E; the course skips the first 0.5 km). 5.0 km real, 2.5 km at half scale, between 42.1456 N
 8.7513 E (427 m, the start) and 42.1580 N 8.7791 E (470 m, the finish), DRIVEN UPHILL. Section, direction,
-width (5.5 m: a Corsican departmental road, 5 to 5.5 m) and surface are ASSUMED. The map data has no cliff or
+width (6.5 m, as the other WRC stages; the real road is 5 to 5.5 m) and surface are ASSUMED. The map data has no cliff or
 drop beside the road, so none is drawn (the builder has no drops: `roadRiseAt` is null).
 How it was chosen: the area north-east of Ajaccio was scanned for D roads (OSM, 25 m EU-DEM heights); each
 chain was cut into 5 km windows and the grade after `flattenHairpinRise` read. The D 4 (5.1 km, 14 hairpins
@@ -37,7 +37,7 @@ line of 1.5 m stones, 5.5 m past the road's edge, 50 m every 70 m, none across a
 About 80 scrub trees, 160 boulders and wall stones within 12 m of the edge per km.
 
 ## Fairness rules kept
-Trees, boulders and wall stones no nearer than 5 m to the road's edge; 5.5 m road; no cliff; no crowd or board
+Trees, boulders and wall stones no nearer than 5 m to the road's edge; 6.5 m road; no cliff; no crowd or board
 on the road.
 
 ## Weather
@@ -50,6 +50,6 @@ wall or boulder, tarmac gives no slide (m 2100 to 2400 is a zigzag of four hairp
 clock). 6 surface: tarmac over grass.
 
 ## Owner questions
-1. Section and direction (ASSUMED). 2. Name (PROPOSED parody "Corsican Corkscrew"). 3. Width 5.5 m: narrower
+1. Section and direction (ASSUMED). 2. Name (PROPOSED parody "Corsican Corkscrew"). 3. Width 6.5 m: narrower
 than Turini's 7 m; the pro AI runs wide on it (NOTES 12-14). 4. A centre line too? 5. Stone walls nearer the
 road than 5.5 m (the real ones touch the verge) would break the 5 m rule.
