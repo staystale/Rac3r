@@ -413,7 +413,8 @@ true, driverPedals sets brake 0 and it coasts 118 km/h into a 90 km/h bend, 22-2
 the brake in the over-slide (cap 0.3-1.0, hard ground only or all ground): Panzer 27.8 / 33.9 -> 26.4 / 34.4 (d3 / d4), on
 loose ground and with ?dirtbank on top the same or worse (Sweaty Lamb d2 8.1 -> 10.4 s off); the grip is gone by then.
 The cause is the plan: its braking pass counts the cornering at a steady turn's grip. THE FIX (`ai/planBrake.ts
-circleShare`): the friction circle's share is 0.8 (?dirtbank's COMBINED_SHARE) up to 22 m/s and falls to 0.6 at 32 m/s,
+circleShare`; EVERYWHERE, BY SPEED ONLY - one AI, not per track; with ?overbrake on ?dirtbank's constant
+is not read): the friction circle's share is 0.8 (?dirtbank's COMBINED_SHARE) up to 22 m/s and falls to 0.6 at 32 m/s,
 so the plan brakes earlier into fast bends only. Lone rally-4x4, Panzer, 12 seeds, off-road s / stage time, off -> on:
 d1 1.9 -> 1.1 / 66.0 -> 66.7; d2 12.2 -> 1.9 / 67.5 -> 65.1; d3 27.8 -> 8.2 / 71.5 -> 65.7; d4 33.9 -> 16.6 / 72.6 -> 68.5
 (?dirtbank alone: 1.1 / 2.8 / 10.6 / 25.7). Gravel stages (Acropolis, Sardinia, Sweaty Lamb): identical (the plan's

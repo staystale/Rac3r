@@ -311,8 +311,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &panzer=1&overbrake=1 (Panzer Pancake rally stage, AI on Real)',
     try: 'Run Panzer Pancake with AI on the hardest level. After the long straights the AI '
       + 'cars brake earlier and take the bends on the road. (Before: they braked late, slid '
-      + '20 m or more wide and sat in the grass for half the stage.) Other tracks: a little '
-      + 'slower into the fastest bends at most.',
+      + '20 m or more wide and sat in the grass for half the stage.) Everywhere, by speed: a '
+      + 'little slower into the fastest bends at most.',
     wrong: 'AI cars still off the road for long stretches on Panzer Pancake, cars crawling '
       + 'into every corner, cars much slower than before on any track, or any change with '
       + 'the switch off.',
