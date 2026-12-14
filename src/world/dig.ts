@@ -111,6 +111,34 @@ export function wornDirtTo(wetShare: number, trackC: number): string | null {
 }
 
 /**
+ * What the salt crust becomes when its passes are done: mud by the dirt's own chance
+ * (dirtToMudChance: the crust dissolves when damp, less the hotter the track), else the dirt below.
+ * @param wetShare how damp the cell is, 0 (dry) .. 1
+ * @param trackC the track temperature, C
+ * @returns the new surface id
+ */
+export function saltWornTo(wetShare: number, trackC: number): string {
+  return Math.random() < dirtToMudChance(wetShare, trackC) ? 'mud' : 'dirt';
+}
+
+/**
+ * What a worn cell's base becomes when its passes are done: dirt and the salt crust over it by
+ * chance (wornDirtTo, saltWornTo), dry mud stays, else the base's own next step.
+ * @param base the surface id
+ * @param normal the base's next step (wear.ts BASE_WEAR)
+ * @param wet whether the cell is wet enough to wear faster
+ * @param wetShare how damp the cell is, 0 (dry) .. 1
+ * @param trackC the track temperature, C
+ * @returns the new surface id
+ */
+export function nextBaseOf(base: string, normal: string, wet: boolean, wetShare: number,
+  trackC: number): string {
+  if (base === 'salt') return saltWornTo(wetShare, trackC);
+  if (base === 'dirt') return wornDirtTo(wetShare, trackC) || base;
+  return wearHolds(base, wet) ? base : normal;
+}
+
+/**
  * Whether ground whose passes are done stays as it is this time: dry mud always (it thickens
  * only with water, levelmud.ts); dirt goes by wornDirtTo instead.
  * @param base the surface id

@@ -69,7 +69,10 @@ export function makeSurfaceSets(ctx: BaseAudioContext, out: AudioNode,
  * @returns the key
  */
 export function surfaceKeyOf(surfId: string, isGravel: boolean): SurfaceKey {
-  if (isGravel) return surfId === 'dirt' ? 'dirt' : surfId === 'sand' ? 'sand' : 'gravel';
+  if (isGravel) {
+    const dirty = surfId === 'dirt' || surfId === 'salt';
+    return dirty ? 'dirt' : surfId === 'sand' ? 'sand' : 'gravel';
+  }
   return surfId === 'mud' || surfId === 'thickMud' ? 'mud' : 'grass';
 }
 

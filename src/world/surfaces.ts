@@ -6,7 +6,7 @@ const MUD_PLOUGH = 0.35, THICK_MUD_PLOUGH = 0.9;
 export type SurfaceId =
   | "lab" | "racetarmac" | "tarmac" | "dirt" | "gravel" | "grass" | "grassShort" | "grassLong"
   | "kerb" | "ice" | "packedSnow" | "snow" | "wet" | "mud" | "thickMud" | "broken" | "concrete"
-  | "sand" | "bush";
+  | "sand" | "bush" | "salt";
 const COL_GRAVEL_TRACK = '150,134,106';   // rgb of a rut ploughed through gravel — warm, not black
 const COL_GRASS_SCUFF  = '92,112,66';     // rgb of torn turf
 // =============================================================================================
@@ -57,6 +57,8 @@ const MARK_MUD: Mark = { rgb: '58,42,30', widen: 2.6, alpha: 0.20 };
 // tracks went 11 -> 7 luminance darker than their ground (pass 2 -> 4) and read as the ripple art
 // instead. Wetter, darker. 22,14,9 @ 0.26 photographed near-BLACK by pass 6: softened
 const MARK_THICK_MUD: Mark = { rgb: '34,23,15', widen: 2.6, alpha: 0.17 };
+// the dry salt crust broken by a tyre: a darker line of the dirt below it
+const MARK_SALT: Mark = { rgb: '120,100,78', widen: 2.3, alpha: 0.16 };
 const MARK_SAND: Mark = { rgb: '176,152,112', widen: 2.5, alpha: 0.14 };
 // Wet tarmac is the odd one: a tyre does not darken it, it DRIES it. So the mark is lighter than
 // the surface, which is why the trail behind a car on a wet track is the one you can actually see.
@@ -93,6 +95,8 @@ const SPRAY_MUD:    Spray = { rgb: '64,46,30',    size: 0.26, rate: 42, lift: 3.
   grow: 0.10 };
 const SPRAY_SAND:   Spray = { rgb: '244,230,200', size: 0.20, rate: 91, lift: 3.8, life: 2.13,
   grow: 1.43, over: DUST_OVER };
+const SPRAY_SALT:   Spray = { rgb: '238,234,222', size: 0.22, rate: 86, lift: 4.8, life: 1.50,
+  grow: 1.05, over: DUST_OVER };
 const SPRAY_SNOW:   Spray = { rgb: '255,255,255', size: 0.24, rate: 76, lift: 4.8, life: 0.75,
   grow: 0.85 };
 // torn leaves and twigs, darker than the grass spray (a bush is darker than the grass round it)
@@ -138,6 +142,11 @@ export const SURFACES: Record<SurfaceId, Surface> = {
   // cleanly.
   dirt:       { id: 'dirt', label: 'DIRT ROAD', mu: 0.56, peakK: 2.10, longK: 1.15, plough: 0,
     rough: 0.009, mark: MARK_DIRT, spray: SPRAY_DIRT },
+  // SALT CRUST (the dried salt lake, dakarplaya.ts): the dirt road's grip and drag to the number,
+  // so no pace plan moves; its own look, and its own wear (wear.ts BASE_WEAR: two passes break
+  // it through to the dirt below, or by the dirt's chance to mud)
+  salt:       { id: 'salt', label: 'SALT CRUST', mu: 0.56, peakK: 2.10, longK: 1.15, plough: 0,
+    rough: 0.009, mark: MARK_SALT, spray: SPRAY_SALT },
   // RALLY GRAVEL — a loose layer over a hard base. Drivable FAST, and only sideways.
   gravel:     { id: 'gravel', label: 'RALLY GRAVEL', mu: 0.62, peakK: 2.40, longK: 1.30,
     plough: 0.25, rough: 0.012, mark: MARK_GRAVEL, spray: SPRAY_GRAVEL },
@@ -240,6 +249,7 @@ export const WET_MU: Record<SurfaceId, { damp: number; puddle: number }> = {
   kerb: { damp: 0.45, puddle: 0.40 },
   gravel: { damp: 0.59, puddle: 0.50 },
   dirt: { damp: 0.42, puddle: 0.38 },
+  salt: { damp: 0.42, puddle: 0.38 },
   grass: { damp: 0.34, puddle: 0.34 },
   grassShort: { damp: 0.34, puddle: 0.34 },
   grassLong: { damp: 0.36, puddle: 0.36 },

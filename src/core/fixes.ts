@@ -114,6 +114,26 @@ export const FIX = {
   // generator with a theme of how much of each feature it lays (dakartheme.ts); off, the three
   // stages are as they were
   dakar456: atLoad('dakar456'),
+  // ?stones2=1 (owner 12-14: too few small stones to hit on the off-road levels): every off-road
+  // stage (the WRC stages, Dakar, the generated stages, a loose hill climb) is topped up to
+  // STONES2_PER_KM loose stones a km, the stones lying nearer the road (world/morestones.ts); off,
+  // the 150 a km rule leaves a stage that has 90 or more a km alone
+  stones2: atLoad('stones2'),
+  // ?softedge=1 (owner 12-14): the edge of every patch of loose ground (the Dakar salt lake's
+  // pale crust, a sand or grass spot laid on a level) speckles into its neighbour with the same
+  // squares the blend patches are (world/blend.ts addPatchEdgePatches); off, the ellipse edge is
+  // a clean cut
+  softedge: atLoad('softedge'),
+  // ?saltwear=1 (owner 12-14): the salt lake is a ground of its own, SALT CRUST (world/
+  // surfaces.ts): the dirt's grip, and a wear rule of the same kind as the others' - two passes
+  // break the crust through to the dirt, by the dirt's own mud chance to mud when damp; off, the
+  // pale patches are plain dirt
+  saltwear: atLoad('saltwear'),
+  // ?fluidsoak=1 (owner 12-14): oil, fuel and milk soak into soft ground (sand, gravel, dirt,
+  // grass, mud, snow, the salt crust): they spread less, a stain fades from the ground in seconds
+  // (world/oil.ts SOAK_S), darker than the liquid's own colour; each liquid's splash and bow wave
+  // use its own colours (render/coverlooks.ts SPLASH_LOOK); off, as before
+  fluidsoak: atLoad('fluidsoak'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),

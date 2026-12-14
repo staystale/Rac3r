@@ -25,11 +25,12 @@ import {
 } from "./bounds.ts";
 import { zoneAt } from "./zones.ts";
 import {
-  dampWornTo, digPace, digRuleOf, digsDry, wearHolds, wornDirtTo, wornLayer,
+  dampWornTo, digPace, digRuleOf, digsDry, nextBaseOf, wornLayer,
 } from "./dig.ts";
 import { bumpAt, bankHeightAt, BUMP_STEER } from "./terrain.ts";
 import { crossingOf, deckGround, deckSlope } from "./crossinggeo.ts";
 import { clearDeckCells, deckOfX, deckShiftOf, isDeckX, noteDeckCell } from "./deckwear.ts";
+import { isStain } from "./soak.ts";
 import { queriesAt, querySubtrack } from "./tyrewall.ts";
 import { queryLevelOf } from "./trackunder.ts";
 import { bushPass } from "./bushes.ts";
@@ -81,7 +82,7 @@ const BASE_WEAR: Record<string, [string, number]> = {
   grassLong: ['grassShort', 2],
   grass: ['dirt', 2],
   grassShort: ['dirt', 2],
-  dirt: ['mud', 2],
+  dirt: ['mud', 2], salt: ['dirt', 2],
   mud: ['thickMud', 3],
 };
 export const SNOW_TO_ICE = 4;      // passes before loose snow packs, ices or melts (snowwear.ts)
@@ -98,7 +99,7 @@ export const WATER_CHURN_CHANCE = 0.4;
 // what a churned puddle leaves behind, by the base it lay on
 const WATER_MIX: Record<string, string> = {
   grass: 'mud', grassShort: 'mud', grassLong: 'mud', bush: 'mud', dirt: 'mud', mud: 'thickMud',
-  sand: 'gravel', gravel: 'dirt',
+  sand: 'gravel', gravel: 'dirt', salt: 'mud',
 };
 // 7.0, was 2.0. User: "ice should take a couple of passes before it melts unless tyres
 // are very hot". MEASURED at 2.0: ONE locked-brake pass scrubbed 32 cells through. A locked pass
@@ -315,9 +316,7 @@ function passBareCell(cell: WearCell, damp: number): void {
   if (rule && ++cell.passes >= need) {
     const wet = damp >= WET_WEAR_FROM;
     // worn dirt goes to mud or gravel by its dampness and the track's heat (dig.ts)
-    if (cell.base === 'dirt') {
-      cell.base = wornDirtTo(wet ? 1 : damp / WET_WEAR_FROM, WEATHER.trackC) || cell.base;
-    } else if (!wearHolds(cell.base, wet)) cell.base = rule[0];
+    cell.base = nextBaseOf(cell.base, rule[0], wet, wet ? 1 : damp / WET_WEAR_FROM, WEATHER.trackC);
     cell.passes = 0;
   } else if (!rule) {
     cell.base = dampWornTo(cell.base, damp >= WET_WEAR_FROM, WEATHER.trackC) || cell.base;
@@ -415,15 +414,16 @@ export function rutAt(x: number, y: number): number {
 }
 
 export function getWornSurface(x: number, y: number): Surface | null {
-  if (wearMap.size === 0) return null;
   const cell = wearMap.get(wearKey(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL)));
   if (!cell) return null;
   // cracked ice grips more (icecrack.ts); no rain reaches a tunnel's floor
   const damp = roofed(x, y) ? 0 : cellDamp(cell, wearClock);
   // (worn sand on bare ground is a thin layer - dig.ts wornLayer)
-  const layer = !cell.cover || cell.cover === 'glass' ? wornLayer(cell.base, cell.orig) : null;
+  // (a stain soaked into soft ground is the ground's own grip: soak.ts)
+  const cover = isStain(cell) ? null : cell.cover;
+  const layer = !cover || cover === 'glass' ? wornLayer(cell.base, cell.orig) : null;
   if (layer) return dampSurface(layer, damp);
-  const surface = surfaceOf(cell.base, cell.cover, cell.standing, damp);
+  const surface = surfaceOf(cell.base, cover, cell.standing, damp);
   return crackedIce(surface, cell);
 }
 

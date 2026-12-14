@@ -5,6 +5,7 @@
 // grip is the dirt's and no new physics exists. The gaps and edges between the ellipses show the
 // desert's own ground, so the crust ends in ragged shores, never a line.
 import { SURFACES } from './world/surfaces.ts';
+import { FIX } from './core/fixes.ts';
 import type { Build } from './dakarlib.ts';
 
 /** the look the patches are drawn with (render/ground/art.ts). */
@@ -27,6 +28,7 @@ export function layPlaya(build: Build): void {
   const allX = route.map((point) => point.x), allY = route.map((point) => point.y);
   const west = Math.min(...allX) - spec.reachM, east = Math.max(...allX) + spec.reachM;
   const north = Math.min(...allY) - spec.reachM, south = Math.max(...allY) + spec.reachM;
+  const ground = FIX.saltwear ? SURFACES.salt : SURFACES.dirt;
   const sampled = route.filter((point, index) => index % ROUTE_SAMPLE_EVERY === 0);
   for (let gridX = west; gridX < east; gridX += spec.stepM) {
     for (let gridY = north; gridY < south; gridY += spec.stepM) {
@@ -36,7 +38,7 @@ export function layPlaya(build: Build): void {
         < spec.reachM);
       if (!near) continue;
       patches.push({ x: spotX, y: spotY, w: spec.widthM * (1 + (rand() - 0.5) * 2 * SIZE_VARY),
-        h: spec.heightM * (1 + (rand() - 0.5) * 2 * SIZE_VARY), surface: SURFACES.dirt,
+        h: spec.heightM * (1 + (rand() - 0.5) * 2 * SIZE_VARY), surface: ground,
         rot: rand() * Math.PI, art: PLAYA_ART });
     }
   }

@@ -10,7 +10,9 @@
 // carries each square's LEVEL AREA (1..4, coverfield.ts AREA_KINDS: the level's own snow, ice,
 // water, packed snow), whose own levels are tried before the weather's; a bare
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
-import { FUEL_LOOK, GLASS_LOOK, MILK_LOOK, OIL_LOOK, WATER_LOOK, glslList } from "./coverlooks.ts";
+import {
+  FUEL_LOOK, GLASS_LOOK, MILK_LOOK, OIL_LOOK, STAIN_LOOK, WATER_LOOK, glslList,
+} from "./coverlooks.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
@@ -23,6 +25,7 @@ import {
 } from "../world/coverfield.ts";
 import type { Levels } from "../world/coverfield.ts";
 import type { WearCell } from "../world/types.ts";
+import { isStain } from "../world/soak.ts";
 import { CRACK_STEPS, crackStep } from "../world/icecrack.ts";
 import { buildProgram } from "./glprogram.ts";
 import type { PaintCamera } from "./glpaint.ts";
@@ -42,6 +45,18 @@ const CELL_SQ = Math.round(WEAR_CELL / FIELD_SQ);
 const CRACK_CODE = 11, OIL_CODE = CRACK_CODE + CRACK_STEPS, GLASS_CODE = OIL_CODE + 1;
 // a tanker's fuel (kind 7) and milk (kind 8), drawn as the oil is (render/coverlooks.ts)
 const FUEL_CODE = GLASS_CODE + 1, MILK_CODE = FUEL_CODE + 1;
+// a liquid soaked into soft ground (?fluidsoak): oil, fuel, milk stains, kinds 9, 10, 11
+const OIL_STAIN_CODE = MILK_CODE + 1, FUEL_STAIN_CODE = OIL_STAIN_CODE + 1;
+const MILK_STAIN_CODE = FUEL_STAIN_CODE + 1;
+
+/**
+ * A stain's look as a GLSL vec4 of the square: its body, at the alpha of its rim where a square's
+ * neighbour is bare ground, else of its middle.
+ * @param look the stain's body, alpha and rim alpha
+ * @returns the GLSL expression
+ */
+const stainGlsl = (look: { body: number[]; alpha: number; rim: number }): string =>
+  `vec4(vec3(${glslList(look.body)}), rim ? ${glslList([look.rim])} : ${glslList([look.alpha])})`;
 
 // a full-screen quad without vertex data
 const VERTEX = `#version 300 es
@@ -106,6 +121,9 @@ int kindOf(ivec2 square, out float depth) {
     if (code == ${GLASS_CODE}) return 6;
     if (code == ${FUEL_CODE}) return 7;
     if (code == ${MILK_CODE}) return 8;
+    if (code == ${OIL_STAIN_CODE}) return 9;
+    if (code == ${FUEL_STAIN_CODE}) return 10;
+    if (code == ${MILK_STAIN_CODE}) return 11;
     return code == 7 ? 1 : code == 8 ? 2 : code == 9 ? 3 : code == 10 ? 4 : 2;
   }
   vec3 catchRgb = texelFetch(catchTex, slot, 0).rgb;
@@ -128,6 +146,9 @@ int kindOf(ivec2 square, out float depth) {
 // square, fresh snow white; oil black with a dark purple sheen and edges (owner), the ice's
 // pixel streaks
 vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
+  if (kind == 9) return ${stainGlsl(STAIN_LOOK.oil)};
+  if (kind == 10) return ${stainGlsl(STAIN_LOOK.fuel)};
+  if (kind == 11) return ${stainGlsl(STAIN_LOOK.milk)};
   if (kind == 5) {
     float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
     return rim ? vec4(${glslList(OIL_LOOK.rim)})
@@ -302,6 +323,10 @@ function ownedCode(cell: WearCell): number {
   const step = crackStep(cell);
   if (step) return CRACK_CODE + step - 1;
   const cover = cellCoverOnGpu(cell);
+  if (isStain(cell)) {
+    return cover === 'oil' ? OIL_STAIN_CODE : cover === 'fuel' ? FUEL_STAIN_CODE
+      : MILK_STAIN_CODE;
+  }
   if (cover === 'oil') return OIL_CODE;
   if (cover === 'fuel') return FUEL_CODE;
   if (cover === 'milk') return MILK_CODE;

@@ -16,6 +16,22 @@ export const FUEL_LOOK = { body: [0.16, 0.11, 0.04], sheen: [0.58, 0.52, 0.80],
   rim: [0.45, 0.40, 0.62, 0.30], sheenShare: 0.7, alpha: 0.6, thickAlpha: 0.14 };
 export const MILK_LOOK = { body: [0.93, 0.92, 0.88], sheen: [1.0, 1.0, 0.97],
   rim: [0.93, 0.92, 0.88, 0.3], sheenShare: 0.35, alpha: 0.88, thickAlpha: 0.06 };
+// a liquid SOAKED into soft ground (?fluidsoak, world/oil.ts): a darker stain of the ground, no
+// sheen, its rim a faint edge so the stain ends soft; body 0..1 rgb and alpha, by liquid
+export const STAIN_LOOK = {
+  oil: { body: [0.07, 0.045, 0.03], alpha: 0.6, rim: 0.3 },
+  fuel: { body: [0.2, 0.14, 0.06], alpha: 0.4, rim: 0.2 },
+  milk: { body: [0.9, 0.88, 0.8], alpha: 0.38, rim: 0.2 },
+};
+// what a liquid's splash and bow wave are made of (?fluidsoak, render/watersplash.ts): the colour
+// of its droplets and crest, 'r,g,b', and the share of white its ripple and crest mix in (water
+// 0.35 clear / 0.5 muddy): oil dark brown-black with no white, diesel pale amber and a violet-
+// green sheen on a few drops, milk white
+export const SPLASH_LOOK = {
+  oil: { rgb: '38,26,16', white: 0.08, sheen: null as string | null },
+  fuel: { rgb: '214,178,96', white: 0.2, sheen: '150,134,204' },
+  milk: { rgb: '246,244,236', white: 0.0, sheen: null as string | null },
+};
 // glass: pale specks GLASS_PX to a square's side, on `share` of them
 export const GLASS_LOOK = { pale: [0.80, 0.87, 0.93], share: 0.05, px: 8 };
 

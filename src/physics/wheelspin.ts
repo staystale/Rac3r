@@ -134,7 +134,7 @@ const LOCK_SHARE = 0.70;
 // wheelspin up a loose climb threw the pull away): on loose stones (gravel, a dirt road's loose
 // top) a SPINNING tyre digs into the layer and keeps LOOSE_SPIN_SHARE of its peak (still less the
 // faster it spins, slideFade). A locked tyre, and every other ground, keep LOCK_SHARE.
-const LOOSE_SPIN_SHARE = 0.9, LOOSE_SPIN = new Set(['gravel', 'dirt']);
+const LOOSE_SPIN_SHARE = 0.9, LOOSE_SPIN = new Set(['gravel', 'dirt', 'salt']);
 
 /**
  * The axle's grip numbers this step (axleGrip, the lateral peak as the old lateral law's).

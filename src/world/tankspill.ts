@@ -6,7 +6,7 @@
 // (owner 12-07: "no fire for now"). A tank that is not leaking, or any other trailer or car,
 // takes the usual oil path.
 import { cargoOf } from '../physics/cargo.ts';
-import { crashOil, rollOil, spillOil, SPILL_GEN, DROP_TRIES } from './oil.ts';
+import { crashOil, rollOil, spillOil, soakReachAt, SPILL_GEN, DROP_TRIES } from './oil.ts';
 import { noteLiquid } from '../liquidqueue.ts';
 import { deckShiftOf } from './deckwear.ts';
 import { groundAt } from './wear.ts';
@@ -212,7 +212,8 @@ export function stepTankerLeak(body: TankBody, dt: number): void {
  */
 function dripCell(body: TankBody, liquid: 'fuel' | 'milk' | 'oil'): void {
   const [holeX, holeY] = holeWorld(body)!;
-  const reach = Math.min(REACH_MAX_M, REACH_PER_ROOT_L * Math.sqrt(body.litresOut || 0));
+  const reach = Math.min(REACH_MAX_M, REACH_PER_ROOT_L * Math.sqrt(body.litresOut || 0))
+    * soakReachAt(holeX, holeY);
   const heightAt = (atX: number, atY: number) => groundAt(atX, atY).h;
   const slopeX = (heightAt(holeX + 1, holeY) - heightAt(holeX - 1, holeY)) / 2;
   const slopeY = (heightAt(holeX, holeY + 1) - heightAt(holeX, holeY - 1)) / 2;

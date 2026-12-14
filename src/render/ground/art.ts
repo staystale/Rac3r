@@ -258,6 +258,8 @@ function addFieldLooks(SURFACE_ART: Record<string, SurfaceArt | null>) {
   // a dried salt lake's crust (?dakar456, world/levels dakar-6): the concrete texture, its
   // cracks the salt polygons, in pale salt colours
   if (FIX.dakar456) SURFACE_ART.playa = recolour('concrete', '#e8e4d6', ['#f4f1e8', '#c9c3b0']);
+  // (?saltwear: the same look is the salt crust ground's own, as a worn or blended square)
+  if (FIX.dakar456 && FIX.saltwear) SURFACE_ART.salt = SURFACE_ART.playa;
   // long grass, ripe gold
   SURFACE_ART.wheat = recolour('grassLong', '#bf9f4e', ['#dcc074', '#9c7f38']);
   // long grass, yellow flower over green
