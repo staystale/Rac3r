@@ -2,7 +2,7 @@
 // cafe, the supermarket, the houses, the perimeter fence, the dual carriageway's central barrier,
 // grey kerb lines, hedges and trees. Existing props only; every number is a place.
 import { circleLoop, lineSteps, seeded } from './tcgeo.ts';
-import { BIG_ROUNDABOUTS, MINI, ROAD_M } from './tcroads.ts';
+import { BIG_ROUNDABOUTS, ROAD_M } from './tcroads.ts';
 import type { Barrier, Lane, Point, Prop, Subtrack } from '../types.ts';
 
 /** A building: its centre, size, roof and words. */
@@ -57,7 +57,6 @@ export function dressBarriers(): Barrier[] {
     { kind: 'jersey', pts: [[MEDIAN_X_M, -MEDIAN_Y_M], [MEDIAN_X_M, MEDIAN_Y_M]] },
     kerb([[MEDIAN_X_M - MEDIAN_EDGE_M, -MEDIAN_Y_M], [MEDIAN_X_M - MEDIAN_EDGE_M, MEDIAN_Y_M]]),
     kerb([[MEDIAN_X_M + MEDIAN_EDGE_M, -MEDIAN_Y_M], [MEDIAN_X_M + MEDIAN_EDGE_M, MEDIAN_Y_M]]),
-    kerb(circleLoop(MINI.at, 1.8, KERB_STEP_DEG)),
     ...islands,
     rect(-190, -122, -100, -78), rect(-146, -72, -72, -29), rect(28, -148, 86, -104),
     rect(104, -122, 184, -60),

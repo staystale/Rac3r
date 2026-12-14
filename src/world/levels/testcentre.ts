@@ -24,10 +24,10 @@ import { createSubtrack } from '../subtrack.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { TEST_TRACK_BUSHES } from './bushes.ts';
 import { ALL_ROWS, FULL_SHARE } from './tcparks.ts';
-import { baysOf, paintOf, parkCarsIn } from './tcbays.ts';
+import { baysOf, paintOf, fillBays } from './tcbays.ts';
 import { allLanes, ringPoints, ROAD_M } from './tcroads.ts';
 import { areaBumps, areaPaint, areaZones, coneCourse } from './tcareas.ts';
-import { roadPaint } from './tcmarks.ts';
+import { roadMarkings } from './tcmarks.ts';
 import { signProps, streetLamps, islandChevrons } from './tcsigns.ts';
 import { buildingProps, dressBarriers, hedgeBeds, treeProps } from './tcdress.ts';
 import type { Level } from '../types.ts';
@@ -48,14 +48,17 @@ export function buildTestCentre(): Level {
   const ring = createSubtrack(ringPoints(), ROAD_M, [], [], true);
   const lanes = allLanes();
   const bays = baysOf(ALL_ROWS);
-  const props = [...buildingProps(), ...signProps(), ...islandChevrons(),
+  // (urban roads: no painted edge lines on the ring, which would run across every junction)
+  ring.noLines = true;
+  const marks = roadMarkings(ring);
+  const props = [...buildingProps(), ...signProps(marks.entries), ...islandChevrons(),
     ...treeProps(lanes, ring)];
-  const cars = parkCarsIn(bays, FULL_SHARE, PARKED_SEED);
+  fillBays(bays, FULL_SHARE, PARKED_SEED);
   return {
     id: 'testcentre', name: TEST_CENTRE_NAME, coneCount: true,
     base: SURFACES.grassShort, subtrack: ring, lanes, zones: areaZones(), bumps: areaBumps(),
-    paint: [...roadPaint(), ...paintOf(ALL_ROWS), ...areaPaint()], boards: [], seams: false,
-    cones: [...coneCourse(), ...cars], props, solids: solidsFromProps(props),
+    paint: [...marks.paint, ...paintOf(ALL_ROWS), ...areaPaint()], boards: [], seams: false,
+    cones: coneCourse(), props, solids: solidsFromProps(props),
     barriers: dressBarriers(),
     lamps: streetLamps(ring), bays,
     bushes: { ...TEST_TRACK_BUSHES, every: 0, band: [0, 0], clear: 0, beds: hedgeBeds() },

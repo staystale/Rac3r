@@ -152,10 +152,13 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'tcfix',
     added: '2026-12-14',
-    name: 'Test Centre: real parked cars, clean roundabouts, car park aisles',
+    name: 'Test Centre: real parked cars that collide as cars, chevrons, UK road markings',
     where: 'Test link + &tcmap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
-    try: 'Drive into the car parks: the parked cars should be the same cars that drive (real '
-      + 'shapes and colours); bump one and it should move like a car, not a wall. Look at the '
+    try: 'Drive into the car parks: the parked cars are real cars: hit one at 20 and 40 km/h '
+      + 'and it should crumple, slide and push like any car of that weight (the handbrake is on), '
+      + 'and sleep again. Roundabout chevron boards face you coming in, arrows to the left; the '
+      + 'give-way line is a double dashed line across your lane; a white disc on the mini '
+      + 'roundabout; centre dashes with long hazard dashes before roundabouts. Look at the '
       + 'roundabouts: a plain grass island with a neat grey kerb ring and chevrons, '
       + 'road edges without steps or corners. In the car parks the aisles are wider and the bay '
       + 'lines end in a short bar.',
