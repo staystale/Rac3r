@@ -16,6 +16,8 @@ export interface Bay {
   wid: number;
   kind: BayKind;
   lot: string;
-  // the roster car standing in it (a loose object at its middle: kind banger with this carId)
+  // the roster car standing in it: a real car of the traffic (ai/trafficParked.ts)
   carId?: string;
+  // its paint, when not the roster's own
+  carPaint?: string;
 }

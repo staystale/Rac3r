@@ -517,7 +517,8 @@ function stepTrafficRig(car: Tractor, brake: number, dt: number) {
 export function stepTrafficContacts(tcars: TrafficVehicle[]) {
   // TRAFFIC: driven after the AI (it reads where everyone is), then in the SAME contact pass as
   // you and the AI — full contact, damage
-  if (tcars.length || game.traffic.want) game.traffic.step(PHYSICS_STEP_SECONDS,
+  if (tcars.length || game.traffic.want || game.traffic.parked.length) game.traffic.step(
+    PHYSICS_STEP_SECONDS,
     { player: game.car, others: realCars(), visible: onScreen,
       held: startHeld(), stepRig: stepTrafficRig });
   // the wake (physics/wake.ts) on the racers on the ground; a car in the air, or alone, has none

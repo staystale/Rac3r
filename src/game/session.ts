@@ -481,6 +481,8 @@ function startField() {
   showGridPlace();
   // (the menu race too - owner 11-07: "no traffic on menu highway races?")
   game.traffic.reset(LEVEL.endless ? hwLevel() : null, shared.trafficDensity);
+  // (a level's parked cars: Level.bays that name a car)
+  if (LEVEL.bays) game.traffic.parkBays(LEVEL.bays);
   if (LEVEL.endless && game.start.rolling) {
     const [spanStart, spanEnd] = hwGridSpan(hwLevel(),
       game.ai.length + 1, slotBackM(game.ai.length, HW_SLOT_STEP_M));

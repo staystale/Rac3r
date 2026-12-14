@@ -347,3 +347,16 @@ Owner: ugly line painting and roads; the cars in the car parks are not real. Don
   shadow were the dark green square and the grey blocks).
 - Car parks: aisles 7.3 m (were 6.5); the entrances of car parks A and B and the supermarket now
   end in the middle of an aisle (A's ended inside the bay rows); bay lines end in a short T bar.
+
+## 10. Fix round 2 (worker BN, branch worker/tcfix2)
+
+Owner: parked cars do not collide like the cars they look like; chevrons 90 degrees out; road
+markings still wrong. Done, behind ?tcmap:
+- Parked cars are real traffic cars (ai/trafficParked.ts), not loose objects: same contact, mass,
+  restitution, damage, dents and parts as any car; asleep until touched (none in the contact pass
+  while no mover is within 40 m); handbrake on, real tyres once woken. The loose-object stand-in of
+  the last round (banger carId, render/roadcars.ts) is removed. Bay.carId / Bay.carPaint name the car
+  of a bay; game.traffic.parked is the list ({ car, bay, live, asleep }); match a bay's car by its bay.
+- Chevrons: the board lies across the way in, arrows to the driver's left (clockwise), one at every
+  way into every island (the ring's own entries too).
+- Markings: see ENGINE.md; the ring's painted edge lines are off (they ran across every junction).

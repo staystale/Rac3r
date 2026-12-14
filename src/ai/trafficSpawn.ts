@@ -151,9 +151,19 @@ export function rebuildCars(ctx: TrafficCtx) {
       if (median == null || dirOf(slot) > 0) ctx.ourSide.push(trailer);
     }
   }
-  // (the bridges' cars live too - drawn and collided, ai/trafficBridge.ts)
-  ctx.cars.push(...bridgeCarBodies(ctx));
-  if (ctx.wrecks) ctx.cars.push(...ctx.wrecks);
+  ctx.cars.push(...ownCars(ctx));
+}
+
+/**
+ * The cars the traffic has beside its slots: the bridges' cars (drawn and collided, ai/
+ * trafficBridge.ts), the driverless cars put on the road, and the parked cars that are near someone
+ * (ai/trafficParked.ts).
+ * @param ctx the traffic
+ * @returns the cars
+ */
+function ownCars(ctx: TrafficCtx): TrafficVehicle[] {
+  const parked = (ctx.parked || []).filter((entry) => entry.live).map((entry) => entry.car);
+  return [...bridgeCarBodies(ctx), ...(ctx.wrecks || []), ...parked];
 }
 
 /**

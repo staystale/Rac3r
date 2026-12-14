@@ -1,9 +1,9 @@
 // world/levels/tcsigns.ts - THE TEST CENTRE'S SIGNS AND STREET LIGHTS (testcentre.ts): the board
 // props (a name, a speed, STOP, GIVE WAY, a car park's P), the street lights along the roads, and
 // the chevrons on the roundabouts' islands. Each is a place and a word.
-import { ENTRIES } from './tcmarks.ts';
-import { CENTRE_ROUND, RING_EAST, RING_BOTTOM, RING_TOP, RING_WEST, RING_ROUNDABOUTS, ROAD_M,
-  ROUNDABOUTS } from './tcroads.ts';
+import type { Entry } from './tcarms.ts';
+import { CENTRE_ROUND, RING_EAST, RING_BOTTOM, RING_TOP, RING_WEST, RING_ROUNDABOUTS, ROAD_M }
+  from './tcroads.ts';
 import type { Point, Prop, Subtrack } from '../types.ts';
 
 /** A sign: a place, its words, its width, and whether it is an information (blue) sign. */
@@ -25,28 +25,22 @@ const SIGNS: SignSpec[] = [
 // m: a give-way board stands this far from an entry's line along the road, and off its edge
 const GIVE_WAY_BACK_M = 6, GIVE_WAY_BOARD_M = 5.2, GIVE_WAY_OFF_M = 3.2;
 
-/** The centre of the roundabout nearest a point. */
-function nearestRoundabout(spot: Point): Point {
-  let best = ROUNDABOUTS[0];
-  for (const round of ROUNDABOUTS) {
-    if (Math.hypot(round.at[0] - spot[0], round.at[1] - spot[1])
-      < Math.hypot(best.at[0] - spot[0], best.at[1] - spot[1])) best = round;
-  }
-  return best.at;
-}
-
-/** The boards: the named signs, and a GIVE WAY by every roundabout entry. */
-export function signProps(): Prop[] {
+/**
+ * The boards: the named signs, and a GIVE WAY on the left of every roundabout entry.
+ * @param entries the roundabout entries (tcarms.ts)
+ * @returns the boards
+ */
+export function signProps(entries: Entry[]): Prop[] {
   const out: Prop[] = SIGNS.map(([x, y, label, signW, blue]) =>
     ({ kind: 'board', x, y, label, signW, ...(blue ? { blue: true } : {}) }));
-  for (const [spot, roadM] of ENTRIES) {
-    const centre = nearestRoundabout(spot);
-    const awayX = spot[0] - centre[0], awayY = spot[1] - centre[1], span = Math.hypot(awayX, awayY);
-    const side = roadM / 2 + GIVE_WAY_OFF_M, back = GIVE_WAY_BACK_M;
-    // beside the road, back from the line, to one side of a driver coming in
+  for (const entry of entries) {
+    const awayX = entry.at[0] - entry.centre[0], awayY = entry.at[1] - entry.centre[1];
+    const span = Math.hypot(awayX, awayY) || 1;
+    const side = entry.roadM / 2 + GIVE_WAY_OFF_M, back = GIVE_WAY_BACK_M;
+    // beside the road, back from the line, on the left of a driver coming in
     out.push({ kind: 'board', label: 'GIVE WAY', signW: GIVE_WAY_BOARD_M,
-      x: spot[0] + (awayX * back - awayY * side) / span,
-      y: spot[1] + (awayY * back + awayX * side) / span });
+      x: entry.at[0] + (awayX * back - awayY * side) / span,
+      y: entry.at[1] + (awayY * back + awayX * side) / span });
   }
   return out;
 }
@@ -97,22 +91,29 @@ export function streetLamps(ring: Subtrack): Prop[] {
   return out;
 }
 
-// m: a chevron stands inside the island's edge, and the arms (as headings, radians) it faces
+// m: a chevron stands inside the island's edge
 const CHEVRON_IN_M = 5.5;
-const ARMS: [typeof RING_TOP, number[]][] = [
-  [RING_TOP, [Math.PI / 2]], [RING_BOTTOM, [-Math.PI / 2]],
-  [CENTRE_ROUND, [0, Math.PI / 2, Math.PI, -Math.PI / 2]], [RING_EAST, [Math.PI, 0]],
-  [RING_WEST, [0, Math.PI]],
+// the ways into each island, each as the direction from its middle out to where the traffic comes
+// from (radians; the ring's own way in is its flare's, the road it comes along)
+const ENTRIES_BY_ISLAND: [typeof RING_TOP, number[]][] = [
+  [RING_TOP, [Math.PI, Math.PI / 2]], [RING_BOTTOM, [0, -Math.PI / 2]],
+  [CENTRE_ROUND, [0, Math.PI / 2, Math.PI, -Math.PI / 2]],
+  [RING_EAST, [-Math.PI / 2, Math.PI, 0]], [RING_WEST, [Math.PI / 2, 0, Math.PI]],
 ];
 
-/** The chevron boards on the islands, each facing a driver coming in by an arm. */
+/**
+ * The chevron boards on the islands. Each faces a driver coming in (its board across the way
+ * he comes) with its arrows pointing to his left: traffic goes clockwise round a roundabout (the
+ * game drives on the left).
+ * @returns the boards
+ */
 export function islandChevrons(): Prop[] {
   const out: Prop[] = [];
-  for (const [round, headings] of ARMS) {
+  for (const [round, comesFrom] of ENTRIES_BY_ISLAND) {
     const reach = round.radiusM - ROAD_M / 2 - CHEVRON_IN_M + 4;
-    for (const heading of headings) {
+    for (const heading of comesFrom) {
       out.push({ kind: 'chevron', x: round.at[0] + Math.cos(heading) * reach,
-        y: round.at[1] + Math.sin(heading) * reach, rot: heading + Math.PI });
+        y: round.at[1] + Math.sin(heading) * reach, rot: heading + Math.PI / 2 });
     }
   }
   return out;

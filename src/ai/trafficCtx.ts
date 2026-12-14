@@ -297,6 +297,9 @@ export interface TrafficCtx {
   police?: PoliceOrders;
   // the driverless cars a transporter dropped where no spare slot took them (ai/trafficDrop.ts)
   wrecks?: TrafficVehicle[];
+  // the real cars standing in a level's bays (ai/trafficParked.ts) and its look-out clock, s
+  parked?: import("./trafficParked.ts").ParkedCar[];
+  parkedClock?: number;
 }
 
 /** Is (x, y) at road distance dist on screen right now? */

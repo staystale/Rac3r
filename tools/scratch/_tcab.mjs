@@ -1,5 +1,5 @@
 // tools/scratch/_tcab.mjs - A/B at one TEST CENTRE spot: frame work with everything, then with the
-// parked real cars moved out of the world (CPU x4). node ... [x y]
+// parked real cars taken out (CPU x4). node ... [x y]
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 const [px, py] = [Number(process.argv[2] ?? -110), Number(process.argv[3] ?? -59)];
 const srv = await startServer();
@@ -27,18 +27,11 @@ async function measure() {
   return { frames: work.length, median: sorted[Math.floor(sorted.length / 2)] };
 }
 // alternate with and without the parked cars (a loaded laptop drifts: the pairs cancel it)
-const parked = await page.evaluate(() => {
-  const list = window.__game.cones.list.filter((cone) => cone.carId);
-  window.__parked = list.map((cone) => cone.x);
-  window.__list = list;
-  return list.length;
-});
-console.log('parked cars:', parked);
 const withCars = [], without = [];
 for (let round = 0; round < 4; round++) {
-  await page.evaluate(() => window.__list.forEach((cone, i) => { cone.x = window.__parked[i]; }));
+  await page.evaluate(() => window.__game.traffic.parkBays(window.__game.level.bays));
   withCars.push(await measure());
-  await page.evaluate(() => window.__list.forEach((cone) => { cone.x += 5000; }));
+  await page.evaluate(() => window.__game.traffic.parkBays([]));
   without.push(await measure());
 }
 const med = (list) => list.map((one) => one.median).sort((x, y) => x - y);
