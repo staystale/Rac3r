@@ -8,7 +8,11 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 RUNNING: AW worker/loadtips (?loadall loading screen at every slow switch, ?loadtips the tips line,
 each tip checked against the game); AX worker/nookwedge (the Nitrous Nook joker wedge, ?nookwedge);
-AY car batch 14 class table + proposals (read-only).
+AZ worker/batch14 (car batch 14, 9 cars behind switches, names PROPOSED: Kiya Pickanto 1.0, Fyat Tipo
+SW, Ordi Arr-Ess2 Avant, Ordi Aye3 1.8T, Vaxhaul Mantah 400 (+ Group B row), Pugoat 206 XS (+ S1600
+row), rows on roster cars: Citrone Xsarah Kit Car, Pugoat 208 WRX, Folksvagon Pollo RX; from AY's
+class table - thinnest that matter: rally pairs, RX, Hatch 1.7-1.9, estates; 205 T16 out by the
+no-repeat rule).
 FOR THE OWNER: sounds on _listen/missing-sounds (AV: engine death 1-3, air brake 1-3, reverse beep
 1-4, one button each); HILLS recommendation (Spikes Peak grade dial ~0.55).
 MERGED TONIGHT, FOR THE MORNING LINK: stubtuck rigs, draworder, jokercost + jokeridx, resultspen,
@@ -29,8 +33,8 @@ QUEUE, IN ORDER (start each as a slot frees):
 5. Engine dies on SEVERE damage: plan with the owner first (entry in DEMOLITION DERBY / engine).
    FOREMAN'S PLAN DRAFT (12-14, for the owner's OK): today a car's damage is 4 corners 0..1 (damage.ts),
    a bent front takes up to 15 % power, and only engine HEAT seizes it (engineheat.ts engSeized: power
-   0, needle drops, engine light S, RESET mends). SEVERE = (a) the engine's corner (the front pair;
-   the cars hold no engine position - a rear/mid-engine table would be new data, ask) crushed to 0.98
+   0, needle drops, engine light S, RESET mends). SEVERE = (a) the engine's corner (the front pair, or
+   the rear pair for a car whose carbits.ts look says engine 'rear' / 'mid') crushed to 0.98
    in one hit, or (b) all four corners' mean over ~0.8 (the car "too broken"). It then goes through the
    SAME seized state (no second system): 1-2 backfire pops (the sound the owner picks), grey then
    black smoke, engine sound off, no starter. RESET mends it (as a seize) except where resets are
