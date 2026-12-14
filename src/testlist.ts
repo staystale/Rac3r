@@ -40,7 +40,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'lplates',
     added: '2026-12-14',
     name: 'Learner plates on the Kiya Pickanto',
-    where: 'Test link + &pickanto=1&lplates=1 (plates only) or &lplates=1&lroof=1 (plates and '
+    where: 'Test link + &lplates=1 (plates only) or &lplates=1&lroof=1 (plates and '
       + 'driving-school roof sign): garage, ROAD / HATCH, Kiya Pickanto; then a race in it',
     try: 'A white square with a red L on the front and rear edges (and the roof sign). Look at '
       + 'it in the garage and racing, upright and sideways: does the L read, is it too big or '
@@ -101,22 +101,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A rock, a gate pole or a flag you cannot avoid on the way, a car stuck or reset again '
       + 'and again, a stage under 3 or over 6 minutes, the salt lake not pale, hard to tell the '
       + 'way in the canyon, anything different in stages 1-3 or with the switch off.',
-  },
-  {
-    id: 'cars14',
-    added: '2026-12-14',
-    name: 'Car batch 14: Kiya Pickanto 1.0, Fyat Tipo SW, Ordi Aye3 1.8T, Ordi Arr-Ess2 Avant, '
-      + 'Vaxhaul Mantah 400, Pugoat 206 XS, and the Xsarah Kit Car and Pollo R Supercar builds',
-    where: 'Test link + &pickanto=1&tiposw=1&a3t=1&rs2avant=1&manta400=1&pug206=1'
-      + '&xsarakit=1&polorx=1 (any one switch alone works): pick each car in the garage and '
-      + 'see its class; upgrade the Mantah 400, the 206, the Xsarah and the Pollo to their race '
-      + 'spec and race Group B, Kit car, Kit car 2.0 and the RX Supercar class',
-    try: 'Look at each car in the garage and in a race (top view); drive it; its size, weight, '
-      + 'power and sound against the real car; a crash for its parts; a roll; at the race levels '
-      + 'its body, box and drive and its kit (flares, wing).',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part missing or '
-      + 'wrong in a crash, a wrong size beside other cars, a race build not entering its class, '
-      + 'anything different with every switch off.',
   },
   {
     id: 'loadall',

@@ -4,7 +4,6 @@
 // (its stock paint; no number, no stripes). EST marks the estimates. The Xsarah and the Pollo
 // keep their roster rows as their road cars.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // Opel Manta 400 road car (1983-84, 245 built for the Group B homologation, five-speed manual,
@@ -67,6 +66,6 @@ export const BATCH14_ROAD_TYRE: Record<string,
   'vaxhaul-manta400': { wF: 0.205, wR: 0.205, dia: 0.6065, rim: 0.381 },
   'pugoat-206': { wF: 0.185, wR: 0.185, dia: 0.5845, rim: 0.381 },
   // the roster cars that gain a race build: their road tyres as the roster draws them
-  ...(FIX.xsarakit ? { 'citrone-xsarah': { wF: 0.195, wR: 0.195, dia: 0.5955, rim: 0.381 } } : {}),
-  ...(FIX.polorx ? { 'pollo-6r': { wF: 0.175, wR: 0.175, dia: 0.601, rim: 0.356 } } : {}),
+  'citrone-xsarah': { wF: 0.195, wR: 0.195, dia: 0.5955, rim: 0.381 },
+  'pollo-6r': { wF: 0.175, wR: 0.175, dia: 0.601, rim: 0.356 },
 };

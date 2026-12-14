@@ -2,7 +2,6 @@
 // carbits.ts spreads them into CAR_DOORS, CAR_BITS and BOLTED_REAR_WINGS (a file of its own:
 // carbits.ts is at its line cap).
 import type { CarBits, CarDoors } from './carbits.ts';
-import { FIX } from './core/fixes.ts';
 
 // a four-door body's doors (carbits.ts FOUR_DOORS) and a two-door one's (TWO_DOORS)
 const FOUR: [number, number][] = [[0.48, 0.68], [0.3, 0.48]];
@@ -33,8 +32,6 @@ export const BATCH14_BITS: Record<string, CarBits> = {
   'pugoat-206': { ...FRONT, rear: 'spoiler', cyl: 4, layout: 'inline', mount: 'trans' },
 };
 
-/** The pairs' bolt-on arches and wings (their race parts come off in a crash), the roster cars'
- * only while their race build's switch is on. */
+/** The pairs' bolt-on arches and wings (their race parts come off in a crash). */
 export const BATCH14_BOLTED: string[] = [
-  'vaxhaul-manta400', 'pugoat-206',
-  ...(FIX.xsarakit ? ['citrone-xsarah'] : []), ...(FIX.polorx ? ['pollo-6r'] : [])];
+  'vaxhaul-manta400', 'pugoat-206', 'citrone-xsarah', 'pollo-6r'];

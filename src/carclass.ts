@@ -14,7 +14,6 @@
 import { classOf, type RosterRow } from './cars.ts';
 import { rallyLevels, stockLevels, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
-import { FIX } from './core/fixes.ts';
 
 /** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars; with
  * its BUILDS too - the road versions that join it at their rally levels. */
@@ -27,22 +26,14 @@ const UP_TO_12 = 'up to 1.2 L', B13_14 = '1.3-1.4 L', B15_16 = '1.5-1.6 L', B17_
   // the city tier: the old minimal cars (2CV, 126, Trabant) far slower than the modern 1.0-1.2s
   CITY = ' City';
 
-/**
- * A car in a class list only while a condition holds (car batch 14: newcars20.ts, newcars21.ts).
- * @param isListed whether the car is in the list
- * @param carId the car
- * @returns the car in a list, or none
- */
-const listIf = (isListed: boolean, carId: string): string[] => (isListed ? [carId] : []);
-
 /** Every class, in the order the garage lists them; each roster car in exactly one (a class with
  * no car - all moved out as road versions - left out). */
 const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Hatch', band: UP_TO_12,
-    cars: [...listIf(!FIX.polorx, 'pollo-6r'), 'yawris-xp90', 'pugoat-106', 'coarsa-c',
+    cars: ['yawris-xp90', 'pugoat-106', 'coarsa-c',
       'fiester-mk7',
       'fyat-uno11', 'renolt-cleo12',
-      'fyat-pandah4x4', 'toyoter-aygoh', ...listIf(FIX.pickanto, 'kiya-pickanto')] },
+      'fyat-pandah4x4', 'toyoter-aygoh', 'kiya-pickanto'] },
   // car batch 5's (newcars6.ts)
   { family: 'road', type: 'Hatch', band: UP_TO_12 + CITY,
     cars: ['citrone-2cv', 'fyat-126',
@@ -58,10 +49,10 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['ashtray-j', 'kiya-seed', 'madza-free', 'fjord-fokuss'] },
   { family: 'road', type: 'Hatch', band: B15_16 + SPORT, cars: ['saxo-vtr', 'novice-gte'] },
   { family: 'road', type: 'Hatch', band: B17_19,
-    cars: ['gulf-mk2', 'pugoat-205', ...listIf(FIX.a3t, 'ordi-aye3')] },
+    cars: ['gulf-mk2', 'pugoat-205', 'ordi-aye3'] },
   { family: 'road', type: 'Hatch', band: B20,
     cars: ['hatch-fwd', 'cleo-rs200', 'sierrah-cossie', 'citrone-zx16v',
-      'renolt-lagoona', ...listIf(!FIX.xsarakit, 'citrone-xsarah'), 'renolt-cinqt2'] },
+      'renolt-lagoona', 'renolt-cinqt2'] },
   { family: 'road', type: 'Hatch', band: OVER_20,
     cars: ['focust-st', 'hatch-rwd', 'civvic-fk8', 'nissun-pulsah',
       'seat-leeon', 'hiyundai-i30n'] },
@@ -77,13 +68,13 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['wrz-awd', 'lanced-evo6', 'tesla-m3', 'bmv-em5'] },
   { family: 'road', type: 'Estate', band: B15_16,
     cars: ['octayevia-mk3', 'darcia-loggan', 'pugoat-306est',
-      ...listIf(FIX.tiposw, 'fyat-tiposw')] },
+      'fyat-tiposw'] },
   { family: 'road', type: 'Estate', band: B20,
     cars: ['ordi-a4', 'pugoat-406est', 'folks-passatt20',
       'fjord-mondayoest'] },
   { family: 'road', type: 'Estate', band: OVER_20,
     cars: ['estate-4x4', 'volvoh-850t5r', 'ordi-arrs4avant',
-      ...listIf(FIX.rs2avant, 'ordi-arrs2avant')] },
+      'ordi-arrs2avant'] },
   { family: 'road', type: 'Sports', band: UP_TO_12,
     cars: ['smurt-roadstar'] },
   { family: 'road', type: 'Sports', band: B15_16,
@@ -131,19 +122,19 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['adumb-r2', 'pugoat-208r4'] },
   { family: 'rally', type: 'Kit car', band: B15_16,
     cars: ['saxo-kit', 'pumah-s1600',
-      'swiff-s1600', ...listIf(FIX.pug206, 'pugoat-206')] },
+      'swiff-s1600', 'pugoat-206'] },
   { family: 'rally', type: 'Kit car', band: B20,
     cars: ['kit-2l', 'meggarn-maxi',
-      'coupay-kit', ...listIf(FIX.xsarakit, 'citrone-xsarah')] },
+      'coupay-kit', 'citrone-xsarah'] },
   // the four-wheel-drive turbos (R5 / Rally2, Group A) race within ~10 % of each other
   { family: 'rally', type: '4WD turbo', band: '',
     cars: ['flabia-r5', 'delta-integrale', 'hiyundai-i20n',
       'citrone-see3'] },
   { family: 'rally', type: 'Group B', band: '',
-    cars: ['rally-4x4', 'lunchia-037', ...listIf(FIX.manta400, 'vaxhaul-manta400')] },
+    cars: ['rally-4x4', 'lunchia-037', 'vaxhaul-manta400'] },
   { family: 'rx', type: 'Supercar', band: '',
     cars: ['rx-super', 'ordi-s1rx', 'citrone-ds3rx',
-      'volvoh-c30rx', ...listIf(FIX.polorx, 'pollo-6r')] },
+      'volvoh-c30rx', 'pollo-6r'] },
   // car batch 4's (newcars5.ts)
   { family: 'rx', type: 'Super 1600', band: '',
     cars: ['citrone-c2s16', 'larder-kalina',

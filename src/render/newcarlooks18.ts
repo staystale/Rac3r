@@ -12,7 +12,6 @@ import { roundPlan } from "./beginnerlooks.ts";
 import { flankStripes, mudFlaps, rallyCabin, rearWing } from "./newcarlooks6.ts";
 import { paintXsarah } from "./newcarlooks10.ts";
 import { paintPollo } from "./newcarlooks4.ts";
-import { FIX } from '../core/fixes.ts';
 import { showsRacePart } from '../roadversions.ts';
 
 /**
@@ -234,7 +233,6 @@ export const BATCH14_LOOKS: [string, { paint: (spr: SpriteCtx) => void; bare?: b
   ['ordi-arrs2avant', { paint: paintRs2, bare: true }],
   ['vaxhaul-manta400', { paint: paintManta, bare: true }],
   ['pugoat-206', { paint: paint206, bare: true }],
-  // the roster cars' own bodies stay as they are unless their race build's switch is on
-  ...(FIX.xsarakit ? [KIT_LOOK] : []),
-  ...(FIX.polorx ? [RX_LOOK] : []),
+  KIT_LOOK,
+  RX_LOOK,
 ];
