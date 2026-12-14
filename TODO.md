@@ -57,7 +57,7 @@ demolition derby (3 event types) -> multiplayer.
 
 OWNER 12-14 EVENING PHONE TEST (pictures in chat): "basically everything passed other than my notes" -
 named passes: loosemass (object weight), enginedeath + oillight, menudenied, loadall + loadtips, walkthrough,
-lorrysounds; the WRC and Dakar levels "seem good". PASS LIST TO CONFIRM with the owner before making defaults.
+lorrysounds; the WRC and Dakar levels "seem good". CONFIRMED 12-14 ("we can pass it all, just do the stones after"): PASS loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds, chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx, and the WRC stages fafe, panzer, condor, whaanga, corsica, mexico, japan, croatia - make-default job QUEUED (next worker). STAYING ON TEST: names, racenum, resultspen, tcmap/tclicence/lplates/lroof/tcpark, dakar456, batch 15, markcull, turinirework. PLANS OK'D ("all three, go"): parked-car engine-off state; results "-" for no penalty + BEST hidden in portrait; AI tuning measured vs the owner's times then the slide/drift controller (skid pan -> gravel stages -> drift events).
 NOTES (to build): (1) race number shows "#14" (reads like a price) - show the number only; (2) the name SAVE
 below the number, one SAVE for both; (3) Test Centre parked cars start their engines when hit (exhaust smoke) -
 a parked/engine-off state (plan discussed); (4) results PEN column blank reads as a spacing bug - show a mark
