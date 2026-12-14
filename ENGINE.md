@@ -1513,7 +1513,8 @@ dune fields (count, size, humps, height, the shortcut field), the scatter's trie
 the terrain counts (`dakarterrain.ts`), the hill and pit and junk scales and the ground field's bands
 (`dakarfield.ts`). CANYON (dakar-4): 40 formations, 9 rock fields, one or two small dune fields, gravel and
 hardpan. DUNE_SEA (dakar-5): 8-11 big dune fields with higher humps, 22 large dunes, few rocks, sand 83 %. SALT_LAKE
-(dakar-6): few features, a gentle route, and `dakarplaya.ts`: Level.patches (the oases' own mechanism) laid as big
+(dakar-6): few features, a gentle route, nothing within 60 m of the line (`routeClearM`; the AI run wide in
+fast bends), and `dakarplaya.ts`: Level.patches (the oases' own mechanism) laid as big
 overlapping ellipses along the route, surface `dirt` (the level's own hardpan, so no new surface physics) drawn
 with the `playa` look (`render/ground/art.ts`: the concrete texture recoloured, only with the switch on, so the
 pixel palette of every other level is unchanged). Gates, flags, minimap, the Dakar map, the compass, the HUD and the

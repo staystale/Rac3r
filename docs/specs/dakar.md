@@ -92,6 +92,12 @@ before: worldhash / simhash with the switch off SAME). Names are PROPOSED.
 - dakar-6 Pairs-Dakkar 6: Salt Flat Scoot, 12.5 h, seed 4419, 6.72 km: gentle route (R 130 m), few features, a
   pale playa (dakarplaya.ts: Level.patches of the level's own dirt, so the same grip, drawn with the 'playa'
   look = the concrete texture in salt colours, added to SURFACE_ART only with the switch on).
+- Salt lake resets (12-14, measured with a per-step dump on dakar-6): the AI plan their speed through bends
+  from the tyres' peak (mu x peakK on dirt = 1.18 g) and arrive 40-60 m/s, run 15-100 m wide and hit what lies
+  there (solid rocks, pits, cactus, stones, a gate's poles), lose speed (dmgHits up to 13) and stop; 22 stops of
+  6 cars sat at the same bends (route m 1720-1790, 2880-3320, 3890, 5700-6500). The planner is shared AI code
+  (ai/line.ts): not changed. In the stage's data: routeClearM 60 (nothing but wadis within 60 m of the line; the
+  classic 9 m). Resets per car, 6 AI, seeds 7 / 21: 1,0,4,5,2,1 / 3,0,2,3,2,1 (24 in all) -> 1,1,2,1,0,3 / 0,0,1,1,0,0 (10).
 - Note: the ground field draws its materials as texture layers over the base ground (no base fill), so sand and
   gravel read as the brown base with their grain; only the playa has a pale base of its own.
 
