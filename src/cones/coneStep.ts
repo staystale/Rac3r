@@ -2,10 +2,11 @@
 // wobble, flat slide), spin, the floor, the cars' hits, then the object-object collisions.
 import { STONE_KINDS } from './stones.ts';
 import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
-import { BROKEN, DRAG, REST_V, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M, TUMBLE_EASE,
-  TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
+import { BROKEN, DRAG, REST_V, SLIDE_DECEL_MPS2, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M,
+  TUMBLE_EASE, TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
 import { carReachM, hitByCar } from "./coneCar.ts";
+import { FIX } from '../core/fixes.ts';
 import { isLongBox } from './coneLong.ts';
 import { stepTape } from "./coneTape.ts";
 import { notePartSlide, setSoundClock } from '../crashqueue.ts';
@@ -69,18 +70,37 @@ function moveWobble(ctx: ConesCtx, obj: Loose, dt: number, speed: number) {
 }
 
 /**
- * Flat sliding (tyre, cone, banger, caravan): drag by kind.
+ * A flat-sliding object's drag by kind, 1/s.
  * @param obj the object
- * @param dt step seconds
+ * @returns the exponential drag rate
  */
-function moveFlat(obj: Loose, dt: number) {
-  const dragVal = (obj.kind === 'banger' || obj.kind === 'caravan' || obj.kind
+function dragOf(obj: Loose): number {
+  return (obj.kind === 'banger' || obj.kind === 'caravan' || obj.kind
       === 'podium' || obj.kind === 'bale' || obj.kind === 'straw' || obj.kind === 'cow'
       || obj.kind === 'cushion')
       ? 6.5
     : obj.kind === 'tyrestack' || obj.kind === 'sheep' ? 4.5 : obj.kind === 'tyre' ? 3.8
         : obj.kind === 'barrel' ? 1.6 : obj.kind === 'tarp' ? 5 : BROKEN.has(obj.kind) ? 7
         : STONE_KINDS[obj.kind] ? STONE_KINDS[obj.kind].drag : DRAG;
+}
+
+/**
+ * Flat sliding (tyre, cone, banger, caravan): drag by kind.
+ * @param obj the object
+ * @param dt step seconds
+ */
+function moveFlat(obj: Loose, dt: number) {
+  const dragVal = dragOf(obj);
+  // (?loosemass: a loose thing sliding on the ground slows at a constant friction, not by a share
+  // of its speed)
+  if (FIX.loosemass && dragVal === DRAG) {
+    const speed = Math.hypot(obj.vx, obj.vy);
+    if (speed > 0) {
+      const keep = Math.max(0, speed - SLIDE_DECEL_MPS2 * dt) / speed;
+      obj.vx *= keep; obj.vy *= keep;
+    }
+    return;
+  }
   const decay = Math.exp(-dragVal * dt);
   obj.vx *= decay; obj.vy *= decay;
 }

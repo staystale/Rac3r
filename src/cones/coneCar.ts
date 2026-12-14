@@ -7,6 +7,7 @@ import { noteHit, PRICKLY } from '../physics/punctures.ts';
 import { noteTyreHit, notePart, noteObjectHit, noteWorldHit } from '../crashqueue.ts';
 import { PART_KINDS } from '../crashtable.ts';
 import { FIX } from '../core/fixes.ts';
+import { CAR_E } from '../contact.ts';
 import { tumblesOverObject } from '../physics/tumble.ts';
 import { hasOpenWheels, wheelHalf } from '../physics/openwheel.ts';
 import { CORNER_OF_WHEEL } from '../world/wheels.ts';
@@ -156,6 +157,9 @@ function wheelsContact(obj: Loose, car: ConeCar, relX: number, relY: number) {
   return null;
 }
 
+// the loose kinds that are whole vehicles or car-sized: they bounce off a car as a car does
+const CAR_SIZED = new Set(['banger', 'caravan', 'podium']);
+
 /**
  * ?loosemass: a car's hit on a loose object by the real two-body impulse (the container's:
  * coneLong.ts twoBodyHit): the object takes its share by weight and the car loses the rest,
@@ -163,11 +167,11 @@ function wheelsContact(obj: Loose, car: ConeCar, relX: number, relY: number) {
  * @param obj the object
  * @param car the car
  * @param contact the contact from bodyContact
- * @param rest the kind's own restitution
+ * @param rest the kind's own restitution (a car-sized kind takes a car's)
  * @returns the object's speed after the hit
  */
 function looseHit(obj: Loose, car: ConeCar, contact: Contact, rest: number): number {
-  twoBodyHit(obj, car, contact, rest, 0);
+  twoBodyHit(obj, car, contact, CAR_SIZED.has(obj.kind) ? CAR_E : rest, 0);
   let speed = Math.hypot(obj.vx, obj.vy);
   if (speed > MAX_CONE_V) {
     obj.vx *= MAX_CONE_V / speed; obj.vy *= MAX_CONE_V / speed; speed = MAX_CONE_V;

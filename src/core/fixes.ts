@@ -206,7 +206,9 @@ export const FIX = {
   // had the car's speed x (1 + e) whatever its weight (a cone flew at 2.45 x the car's speed), the
   // car lost a capped share, and a stone or a piece off a trailer was scaled down by hand; a
   // car's reach also runs to a long car's nose, as a lorry met objects half inside its front
-  // (cones/coneCar.ts transferMomentum, carReachM; cones/coneStep.ts)
+  // (cones/coneCar.ts transferMomentum, carReachM; cones/coneStep.ts). A loose thing sliding on the
+  // default drag slows at a constant friction (4.5 m/s2), and a banger / caravan / podium bounces
+  // off a car as a car does (contact.ts CAR_E)
   loosemass: atLoad('loosemass'),
   // ?fafe=1: the Fafe rally stage (Rally de Portugal) in the menu: a gravel road east of Fafe
   // traced from the map with its heights, half scale, plantations, crowds and one authored jump
