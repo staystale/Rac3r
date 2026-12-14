@@ -75,6 +75,8 @@ import { buildDakar, dakarLengthM, DAKAR_STAGES } from "../../dakar.ts";
 import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
 import { turiniStageLevels } from "./turinirework.ts";
 import { FIX } from "../../core/fixes.ts";
+import { buildFafe, FAFE_KM_M, FAFE_NAME } from "./fafe.ts";
+import { buildPanzer, PANZER_KM_M, PANZER_NAME } from "./panzer.ts";
 import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
 import { buildSafari, SAFARI_KM_M, SAFARI_NAME } from "./safari.ts";
@@ -444,3 +446,9 @@ LEVELS.push({ id: 'safari', name: SAFARI_NAME, _lap: () => SAFARI_KM_M,
 // ACROPOLIS (acropolis.ts): the Greek mountain-gravel stage, built on first use
 LEVELS.push({ id: 'acropolis', name: ACROPOLIS_NAME, _lap: () => ACROPOLIS_KM_M,
   _build: buildAcropolis } as Level);
+
+// FAFE and PANZERPLATTE (fafe.ts, panzer.ts): two more traced WRC stages, each behind its switch
+if (FIX.fafe) LEVELS.push({ id: 'fafe', name: FAFE_NAME, _lap: () => FAFE_KM_M,
+  _build: buildFafe } as Level);
+if (FIX.panzer) LEVELS.push({ id: 'panzer', name: PANZER_NAME, _lap: () => PANZER_KM_M,
+  _build: buildPanzer } as Level);

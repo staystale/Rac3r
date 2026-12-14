@@ -201,4 +201,12 @@ export const FIX = {
   // ?walkstyle=1: the walkthrough cards (guide.ts) painted in the menu's pixel look
   // (guidestyle.ts); the same words, timing, buttons and taps
   walkstyle: atLoad('walkstyle'),
+  // ?fafe=1: the Fafe rally stage (Rally de Portugal) in the menu: a gravel road east of Fafe
+  // traced from the map with its heights, half scale, plantations, crowds and one authored jump
+  // crest (world/levels/fafe.ts)
+  fafe: atLoad('fafe'),
+  // ?panzer=1: the Panzerplatte rally stage (Rallye Deutschland) in the menu: the concrete-slab
+  // Ringstrasse of the Baumholder range traced from the map, half scale, hinkelstein stones along
+  // its edge (world/levels/panzer.ts)
+  panzer: atLoad('panzer'),
 };
