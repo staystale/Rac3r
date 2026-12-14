@@ -1806,3 +1806,5 @@ sweeps a new flag; the table opening (`showResultsTable`, `showHighwayTable`: bo
 the stage cheer-5 at +8 dB: `CHEER_MATCH_DB` is added per file, from the RMS of each file's loudest
 3 s (`tools/scratch/_cheerlevel.mjs`: -18.4, -18.8, -22.0, -19.9 dBFS). `tools/scratch/_finishsame.mjs`
 logs the flag, cheer, jingle and pulse of each type in a real browser.
+
+`?resultspen=1` (results table, `menu/race.ts showPenaltyTable`): TIME is `racer.time` (as driven, `~` kept), PEN the penalty, TOTAL (not on a screen up to 480 px wide: it does not fit 390 px) and the order / GAP are `racer.total`, as raceflow.ts `endRace` sorts them; BEST only when a lap time exists; the narrow table has its own 13 px font (`#menu .res.tight`) so REPAIR fits 390 px; the title line is "STAGE · STAGGERED" (the wrapped "STARTS" showed at the top of a scrolled pane). With it a stage car's predicted time (`_predT`: the cars home before your green and the not-yet-started estimates) takes a per-driver +-3 % spread (`game/grid.ts driverSpread`): ai/traits.ts caps pace at 1, so equal cars at the cap had one prediction (Col de Fromage, hardest difficulty: 6 of 11 home cars on 2:14.69).

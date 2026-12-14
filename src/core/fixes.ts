@@ -138,4 +138,10 @@ export const FIX = {
   // ?jokercost=1: the results table's guess for an unfinished car that has not taken its joker
   // is the venue's measured joker cost (JokerRule.estCost), not 5 s for every track
   jokercost: atLoad('jokercost'),
+  // ?resultspen=1 (owner 12-13: penalties written but not applied to the places): the results
+  // table's TIME is the time as driven, PEN the penalty, GAP and the order from both (a TOTAL
+  // column where it fits); a stage car's predicted time (home before your green, or not yet
+  // started when you finish) gets its driver's own spread, so a field at the pace cap does not
+  // finish on one identical time (game/grid.ts, menu/race.ts)
+  resultspen: atLoad('resultspen'),
 };

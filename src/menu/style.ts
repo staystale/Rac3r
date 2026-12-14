@@ -79,6 +79,9 @@ gap: 3px 16px; font-size: 12px; align-items: center; }
 #menu .res > div { white-space: nowrap; }
 @media (max-width: 480px) { #menu .res { gap: 3px 9px; font-size: 11px; } #menu .res .h { \
 font-size: 8px; } } #menu .res .me { color: #4cc2a0; } #menu .res .pen { color: #d8453c; }
+/* ?resultspen: the narrow results table fits 390 px (REPAIR was cut off) */
+@media (max-width: 480px) { #menu .res.tight { gap: 3px 4px; font-size: 13px; } \
+#menu .res.tight .h { font-size: 9px; } }
 #menu .res .sw { width: 12px; height: 12px; border: 2px solid #000; display: inline-block; \
 vertical-align: -2px; margin-right: 4px; }
 #menu .garage { display: flex; gap: 12px; flex-wrap: wrap; } #menu .garage > * { flex: 1 1 240px; \

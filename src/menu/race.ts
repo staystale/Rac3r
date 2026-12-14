@@ -11,6 +11,7 @@ import type { PauseActions, ResultsActions, ResultRow, ResultsFlow } from './men
 import { finishLabel } from '../highway/finish.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { LEVEL } from '../world/state.ts';
+import { FIX } from '../core/fixes.ts';
 import { showDakarMap } from './dakarmap.ts';
 import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 
@@ -277,7 +278,8 @@ function addResultsNotes(panel: HTMLElement, flow: ResultsFlow, racers: ResultRo
     ? '~ estimated: still on the stage when you finished'
     : '~ estimated: still running when the top 3 were home', 'sub');
   if (racers.some((racer) => racer.penalty)) addElement(panel, 'div',
-    'PEN = time penalties (joker rule, track cuts)', 'sub');
+    FIX.resultspen ? 'PEN = time penalties (joker rule, track cuts) · PLACE AND GAP = TIME + PEN'
+      : 'PEN = time penalties (joker rule, track cuts)', 'sub');
 }
 
 /**
@@ -299,6 +301,7 @@ function startJingleIfAsked(grid: HTMLElement, act: ResultsActions) {
  */
 function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   if (flow.highway) return showHighwayTable(menu, flow, act);
+  if (FIX.resultspen) return showPenaltyTable(menu, flow, act);
   const racers = flow.results, fmt = formatRaceTime;
   const panel = addPane(menu, true);
   addElement(panel, 'h2', 'RESULTS');
@@ -321,6 +324,63 @@ function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   addResultsNotes(panel, flow, racers);
   // DAMAGE (requirement: counted cost-wise against you at the end of a race in Story mode — shown
   // in Test but never charged)
+  addRepairsLine(panel, racers);
+  addResultsButtons(menu, panel, act);
+}
+
+/** One column of the ?resultspen table: its head, the cell's text and its class. */
+interface PenColumn { head: string; text: (racer: ResultRow) => string; pen?: boolean }
+
+/**
+ * The columns of the ?resultspen table: TIME as driven (the estimate's ~ kept), PEN, TOTAL = TIME
+ * + PEN (not on a narrow screen: it does not fit 390 px), GAP from the total, BEST only when
+ * someone has a lap time.
+ * @param racers the results
+ * @param narrow whether the screen is phone-portrait wide
+ * @returns the columns after POS and CAR
+ */
+function penaltyColumns(racers: ResultRow[], narrow: boolean): PenColumn[] {
+  const fmt = formatRaceTime, cols: PenColumn[] = [
+    { head: 'TIME', text: (racer) => racer.dnf ? 'DNF'
+      : (racer.est ? '~' : '') + fmt(racer.time!) },
+    { head: 'PEN', pen: true, text: (racer) => racer.penalty ? '+' + racer.penalty + ' s' : '' },
+  ];
+  const hasBest = racers.some((racer) => racer.best != null);
+  if (!narrow) cols.push({ head: 'TOTAL', text: (racer) => racer.dnf ? '' : fmt(racer.total) });
+  cols.push({ head: 'GAP', text: (racer) => racer.pos === 1 || racer.dnf ? ''
+    : '+' + racer.gap!.toFixed(2) });
+  if (hasBest) cols.push({ head: 'BEST',
+    text: (racer) => racer.best != null ? fmt(racer.best) : '-' });
+  cols.push({ head: 'REPAIR', text: (racer) => racer.bill
+    ? '£' + racer.bill.toLocaleString('en-GB') : '-' });
+  return cols;
+}
+
+/**
+ * The results table with ?resultspen: TIME is the time as driven, PEN the penalty, the order and
+ * GAP come from both; the narrow screen's font is smaller so nothing is cut off (REPAIR was).
+ * @param menu the menu context
+ * @param flow the race flow (raceflow.ts)
+ * @param act the results actions
+ */
+function showPenaltyTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
+  const racers = flow.results, cols = penaltyColumns(racers, window.innerWidth <= 480);
+  const panel = addPane(menu, true);
+  addElement(panel, 'h2', 'RESULTS');
+  addElement(panel, 'div', act.name + ' · ' + (flow.stage ? 'STAGE · STAGGERED'
+    : flow.laps + (flow.laps === 1 ? ' LAP' : ' LAPS')), 'sub');
+  const grid = addElement(panel, 'div', '', 'res tight');
+  grid.style.gridTemplateColumns = 'repeat(' + (cols.length + 2) + ', auto)';
+  for (const head of ['POS', 'CAR', ...cols.map((col) => col.head)]) {
+    addElement(grid, 'div', head, 'h');
+  }
+  for (const racer of racers) {
+    const cls = racer.player ? 'me' : '';
+    addRacerCells(grid, racer, cls);
+    for (const col of cols) addElement(grid, 'div', col.text(racer), col.pen ? 'pen' : cls);
+  }
+  startJingleIfAsked(grid, act);
+  addResultsNotes(panel, flow, racers);
   addRepairsLine(panel, racers);
   addResultsButtons(menu, panel, act);
 }
