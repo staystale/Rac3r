@@ -46,6 +46,12 @@ async function writeWebps(page, levelIds) {
   }
 }
 
+/** @returns the ids the thumbnail list holds now (none when it is missing) */
+function readPreviousIds() {
+  try { return JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')).ids; }
+  catch { return []; }
+}
+
 const server = await startServer();
 const browser = await launchBrowser();
 const errors = [];
@@ -72,9 +78,15 @@ try {
     await writeWebps(page, batch.filter((levelId, i) => urls[i]));
     process.stdout.write(`${Math.min(ids.length, from + BATCH)}/${ids.length} `);
   }
-  // the list: every level with a file (in the levels' order)
+  // the list: every level with a file (in the levels' order), and the levels behind a switch (not
+  // in this run's list) that the list already holds, each kept after the id it followed
   const listed = LEVELS.map((level) => level.id).filter((levelId) =>
     fs.existsSync(path.join(DIR, levelId + '.png')));
+  const previous = readPreviousIds();
+  previous.forEach((levelId, i) => {
+    if (listed.includes(levelId) || !fs.existsSync(path.join(DIR, levelId + '.png'))) return;
+    listed.splice(listed.indexOf(previous[i - 1]) + 1, 0, levelId);
+  });
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify({ ids: listed }, null, 1) + '\n');
   const bytes = listed.reduce((sum, levelId) => sum + fs.statSync(path.join(DIR, levelId + '.png'))
     .size, 0);
