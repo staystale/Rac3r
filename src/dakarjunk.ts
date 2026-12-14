@@ -58,6 +58,6 @@ export function layJunk(build: Build, gates: DakarGate[]): void {
       count--;
     }
   };
-  scatter(JUNK_COUNT, JUNK, 1.4);
-  scatter(STONE_COUNT, STONES, 0.9);
+  scatter(Math.round(JUNK_COUNT * build.theme.junkK), JUNK, 1.4);
+  scatter(Math.round(STONE_COUNT * build.theme.junkK), STONES, 0.9);
 }

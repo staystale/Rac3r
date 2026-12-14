@@ -47,17 +47,19 @@ function keepShortcutClear(build: Build): void {
  */
 export function layHillsAndPits(build: Build, seed: number): void {
   const rand = lcg(((seed ^ STREAM_TWIST) >>> 0) || 1), own = { ...build, rand };
-  const routeKm = build.lengthM / 1000;
+  const routeKm = build.lengthM / 1000, theme = build.theme;
   keepShortcutClear(build);
   const between = (range: number[]) => range[0] + rand() * (range[1] - range[0]);
-  for (let index = 0, count = Math.round(routeKm * HILLS_PER_KM); index < count; index++) {
+  const hills = Math.round(routeKm * HILLS_PER_KM * theme.hillsK);
+  const pits = Math.round(routeKm * PITS_PER_KM * theme.pitsK);
+  for (let index = 0; index < hills; index++) {
     const radius = between(HILL_R_M), spot = findSpot(own, radius + HILL_MARGIN_M,
       OFF_NEAR_M + radius, OFF_FAR_M);
     // (the height held to the slope: a 6 m hill is over a long radius)
     const high = Math.min(between(HILL_H_M), SLOPE_MAX * 2 * radius / Math.PI);
     if (spot) build.bumps.push({ kind: 'hump', x: spot.x, y: spot.y, r: radius, h: high });
   }
-  for (let index = 0, count = Math.round(routeKm * PITS_PER_KM); index < count; index++) {
+  for (let index = 0; index < pits; index++) {
     const radius = between(PIT_R_M), spot = findSpot(own, radius + PIT_MARGIN_M,
       OFF_NEAR_M + radius, OFF_FAR_M);
     const deep = Math.min(between(PIT_D_M), SLOPE_MAX * 2 * radius / Math.PI);

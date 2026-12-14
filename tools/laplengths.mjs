@@ -11,6 +11,7 @@ import { LEVELS } from '../src/world/levels/index.ts';
 import { lapOf } from '../src/world/levels/category.ts';
 import { addStageLevels } from '../src/stagegen.ts';
 import { turiniStageLevels } from '../src/world/levels/turinirework.ts';
+import { dakarStageLevels, DAKAR_STAGES_456 } from '../src/dakar.ts';
 
 // the rally stages are added as the game adds them (main.ts); the endless highway has no lap
 addStageLevels();
@@ -19,10 +20,10 @@ const DATA_FILE = fileURLToPath(new URL('../src/world/levels/laplengths.ts', imp
 // m: the stored lengths' rounding (the menu shows km to 2 places, 10 m)
 const ROUND_M = 0.1;
 
-// the two reworked Turini stages sit behind ?turinirework (not in LEVELS on the plain link); their
-// laps are stored too, so the menu on a test link reads them
-const ALL = [...LEVELS, ...turiniStageLevels().filter((stage) => !LEVELS.some((level) =>
-  level.id === stage.id))];
+// the two reworked Turini stages sit behind ?turinirework and Pairs-Dakkar 4-6 behind ?dakar456 (not
+// in LEVELS on the plain link); their laps are stored too, so the menu on a test link reads them
+const ALL = [...LEVELS, ...[...turiniStageLevels(), ...dakarStageLevels(DAKAR_STAGES_456)]
+  .filter((stage) => !LEVELS.some((level) => level.id === stage.id))];
 const measured = {};
 for (const level of ALL) {
   const lapM = lapOf(level);

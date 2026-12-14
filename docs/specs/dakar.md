@@ -80,6 +80,21 @@ Big world (marks layer, ground cost, AI line cache at 5 km: spikes.ts proves 10 
 - AI: the stage engine times the AI that start before you by `lineRun` (game/grid.ts:269); those that start
   after drive the route line (the racing line runs through every gate's middle). They are not judged on gates.
 
+## Stages 4-6 (?dakar456, 12-14; src/dakartheme.ts)
+Three more stages on the same builder: a theme (data: dakartheme.ts) says how much of each existing feature a
+stage lays; no new hazard, no second builder. Stages 1-3 use CLASSIC (their old numbers, built exactly as
+before: worldhash / simhash with the switch off SAME). Names are PROPOSED.
+- dakar-4 Pairs-Dakkar 4: Canyon Clatter, 8 h, seed 8821, 6.25 km: 40 formations (butte, hoodoo, arch; 1.5 x
+  size, 20 m + half size off the route), 9 rock fields of 22, tighter bends (R 70 m), gravel and hardpan, 1-2
+  small dune fields.
+- dakar-5 Pairs-Dakkar 5: Dune Sea Slog, 18.3 h, seed 9929, 5.33 km: 8-11 dune fields of 220-380 m with 30
+  humps at 1.9 x height, 22 large dunes, 8 ridges, sand 83 % of the ground by the field, the shortcut field 230 m.
+- dakar-6 Pairs-Dakkar 6: Salt Flat Scoot, 12.5 h, seed 4419, 6.72 km: gentle route (R 130 m), few features, a
+  pale playa (dakarplaya.ts: Level.patches of the level's own dirt, so the same grip, drawn with the 'playa'
+  look = the concrete texture in salt colours, added to SURFACE_ART only with the switch on).
+- Note: the ground field draws its materials as texture layers over the base ground (no base fill), so sand and
+  gravel read as the brown base with their grain; only the playa has a pale base of its own.
+
 ## Owner's questions (the morning)
 1. Gate penalty 60 s and gate width 72 m: right? (a missed gate is judged only by crossing order, never by
    your position.) 2. Map: show the camp and the finish as landmarks? (assumed yes; without them the stage

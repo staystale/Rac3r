@@ -22,9 +22,12 @@ import type { Build, RoutePt } from './dakarlib.ts';
 import { dakarField } from './dakarfield.ts';
 import { layJunk } from './dakarjunk.ts';
 import { layHillsAndPits } from './dakarhills.ts';
+import { layPlaya } from './dakarplaya.ts';
 import { makeGroundField } from './world/groundfield.ts';
 import { clearOfRoute, layTerrain } from './dakarterrain.ts';
 import type { DakarGate } from './world/dakartypes.ts';
+import { CANYON, CLASSIC, DUNE_SEA, SALT_LAKE } from './dakartheme.ts';
+import type { DakarTheme } from './dakartheme.ts';
 
 // ---- the numbers (ASSUMED where the owner has not said: docs/specs/dakar.md) ----
 /** m: the lookup reach round the route (the ground, the order). */
@@ -40,17 +43,23 @@ const DOOR_HALF_M = 9;
 // the props that may stand on the route's own line (the gates')
 const NEAR_ROUTE_KINDS = new Set(['flag', 'gatepole']);
 type POLES = [number, number, string][];
+/** the share of the scatter's dice past the rocks' that is the tall cactus (the rest: barrel). */
+const CACTUS_SPAN = 0.35;
+/** the rock formations in turn (Deaf Valley's: buttes, hoodoos, arches). */
+const FORMATION_KINDS = ['butte', 'hoodoo', 'arch', 'butte', 'hoodoo', 'arch'];
 /** m between the flags along a gate's line. */
 const FLAG_EVERY_M = 6;
-/** rad: the heading may wander this far from the stage's bearing; the farthest it is let go. */
-const WANDER_RAD = 1.0;
-/** m: the tightest bend the route wanders into (a quick car holds ~70 km/h round it on dirt). */
-const CURVE_RADIUS_M = 85;
+// (the route's tightest bend - a quick car holds ~70 km/h round 85 m on dirt - and how far its
+// heading may wander are the theme's: dakartheme.ts)
 /** m: the shortcut's bend is looked for over this stretch; the dune field on its inside starts this
- * far off the route and is this big. */
-const BEND_WINDOW_M = 450, BEND_GAP_M = 25, BEND_FIELD_M = 120;
+ * far off the route (the field's size is the theme's). */
+const BEND_WINDOW_M = 450, BEND_GAP_M = 25;
 /** m: the world's margin round the route (the desert goes on a way past the last gate). */
 const MARGIN_M = 260;
+
+/** A stage: its id, name, seed, the hour its day starts at and its theme (absent: CLASSIC). */
+export interface DakarStage { id: string; name: string; seed: number; hour: number;
+  theme?: DakarTheme }
 
 /** The stages: a name, a seed and the hour its day starts at (the dawn start is stage 1). */
 export const DAKAR_STAGES = [
@@ -59,23 +68,33 @@ export const DAKAR_STAGES = [
   { id: 'dakar-3', name: 'Pairs-Dakkar 3: Dune Dither', seed: 3313, hour: 16.5 },
 ];
 
+/** The stages behind ?dakar456 (PROPOSED names): a canyon in the long early light, a dune sea near
+ * dusk and a salt lake at noon. */
+export const DAKAR_STAGES_456: DakarStage[] = [
+  { id: 'dakar-4', name: 'Pairs-Dakkar 4: Canyon Clatter', seed: 8821, hour: 8, theme: CANYON },
+  { id: 'dakar-5', name: 'Pairs-Dakkar 5: Dune Sea Slog', seed: 9929, hour: 18.3, theme: DUNE_SEA },
+  { id: 'dakar-6', name: 'Pairs-Dakkar 6: Salt Flat Scoot', seed: 4419, hour: 12.5,
+    theme: SALT_LAKE },
+];
+
 /**
  * The route: a smooth heading walk, curvature easing between targets, kept within WANDER_RAD of
  * the stage's bearing so it never turns back on itself.
  * @param rand the seed's stream
  * @param lengthM the route's length
+ * @param theme the stage's bend radius and wander
  * @returns points every STEP_M from (0, 0)
  */
-function layRoute(rand: () => number, lengthM: number): RoutePt[] {
+function layRoute(rand: () => number, lengthM: number, theme: DakarTheme): RoutePt[] {
   const bearing = rand() * Math.PI * 2, pts: RoutePt[] = [];
   let x = 0, y = 0, heading = bearing, curv = 0, target = 0, until = 0;
   for (let dist = 0; dist <= lengthM; dist += STEP_M) {
     pts.push({ x, y, h: heading, s: dist });
     if (dist >= until) {
       until = dist + 110 + rand() * 220;
-      target = rand() < 0.2 ? 0 : (rand() * 2 - 1) / CURVE_RADIUS_M;
+      target = rand() < 0.2 ? 0 : (rand() * 2 - 1) / theme.curveRadiusM;
       const away = heading - bearing;
-      const strayed = Math.abs(away) > WANDER_RAD * 0.6;
+      const strayed = Math.abs(away) > theme.wanderRad * 0.6;
       if (strayed && Math.sign(target) === Math.sign(away)) target = -target;
     }
     curv += (target - curv) * Math.min(1, STEP_M / 120);
@@ -136,10 +155,11 @@ function duneField(build: Build, spot: { x: number; y: number }, size: number): 
     const blobY = spot.y + (rand() - 0.5) * size * 0.4;
     anchors.push({ x: blobX, y: blobY, r: size * (0.3 + rand() * 0.12) });
   }
-  for (let ridge = 0; ridge < 16; ridge++) {
+  for (let ridge = 0; ridge < build.theme.duneHumps; ridge++) {
     const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * size * 0.4;
     bumps.push({ kind: 'hump', x: spot.x + Math.cos(angle) * radius,
-      y: spot.y + Math.sin(angle) * radius, r: 8 + rand() * 7, h: 0.35 + rand() * 0.3 });
+      y: spot.y + Math.sin(angle) * radius, r: 8 + rand() * 7,
+      h: (0.35 + rand() * 0.3) * build.theme.duneHeightK });
   }
 }
 
@@ -159,8 +179,9 @@ function layShortcut(build: Build): void {
   const middle = route[best + Math.round(span / 2)].s, inside = Math.sign(bestTurn) || 1;
   build.shortcut = { x0: route[best].x, y0: route[best].y, x1: route[best + span].x,
     y1: route[best + span].y };
-  const spot = beside(route, middle, inside * (BEND_GAP_M + BEND_FIELD_M / 2));
-  if (taken.put(spot.x, spot.y, BEND_FIELD_M * 0.45)) duneField(build, spot, BEND_FIELD_M);
+  const field = build.theme.shortcutFieldM;
+  const spot = beside(route, middle, inside * (BEND_GAP_M + field / 2));
+  if (taken.put(spot.x, spot.y, field * 0.45)) duneField(build, spot, field);
 }
 
 /**
@@ -169,11 +190,12 @@ function layShortcut(build: Build): void {
  */
 function layDunes(build: Build): void {
   const { rand, route, taken, lengthM } = build;
-  const count = 3 + Math.floor(rand() * 3);
+  const theme = build.theme, count = theme.duneFields + Math.floor(rand() * theme.duneExtra);
   for (let index = 0; index < count; index++) {
     const dist = 250 + (index + rand() * 0.8) * ((lengthM - 500) / count);
-    const side = rand() < 0.5 ? -1 : 1, off = side * (95 + rand() * 90);
-    const spot = beside(route, dist, off), size = 150 + rand() * 120;
+    const side = rand() < 0.5 ? -1 : 1;
+    const off = side * (theme.duneNearM + rand() * theme.duneOffSpanM);
+    const spot = beside(route, dist, off), size = theme.duneSizeM + rand() * theme.duneSizeSpanM;
     if (taken.put(spot.x, spot.y, size * 0.45)) duneField(build, spot, size);
   }
   layShortcut(build);
@@ -191,13 +213,15 @@ function layLandmarks(build: Build): void {
     props.push({ kind, x: spot.x, y: spot.y, rot: spot.h + rand() * 3, ...extra } as Prop);
     landmarks.push({ kind, x: spot.x, y: spot.y, size });
   };
-  const kinds = ['butte', 'hoodoo', 'arch', 'butte', 'hoodoo', 'arch'];
-  kinds.forEach((kind, index) => {
-    const size = kind === 'butte' ? 30 + rand() * 30 : kind === 'hoodoo' ? 10 + rand() * 8
-      : 16 + rand() * 10;
-    feature(kind, 200 + (index + rand() * 0.7) * ((lengthM - 400) / kinds.length),
-      (rand() < 0.5 ? -1 : 1) * (70 + rand() * 150), { s: size, seed: 40 + index }, size);
-  });
+  const theme = build.theme;
+  for (let index = 0; index < theme.formations; index++) {
+    const kind = FORMATION_KINDS[index % FORMATION_KINDS.length];
+    const size = theme.formationSizeK * (kind === 'butte' ? 30 + rand() * 30
+      : kind === 'hoodoo' ? 10 + rand() * 8 : 16 + rand() * 10);
+    feature(kind, 200 + (index + rand() * 0.7) * ((lengthM - 400) / theme.formations),
+      (rand() < 0.5 ? -1 : 1) * (theme.formationNearM + size * theme.formationClearK
+        + rand() * theme.formationSpanM), { s: size, seed: 40 + index }, size);
+  }
   for (let index = 0; index < 2; index++) {
     village(build, 600 + index * (lengthM - 1300) / 1.2 + rand() * 300);
   }
@@ -235,34 +259,45 @@ function village(build: Build, dist: number): void {
  * @param build the stage so far
  */
 function layScatter(build: Build): void {
-  const { rand, route, taken, props, cones, landmarks, lengthM } = build;
-  for (let tries = 0; tries < 900; tries++) {
+  const { rand, route, taken, props, cones, theme } = build, lengthM = build.lengthM;
+  for (let tries = 0; tries < theme.scatterTries; tries++) {
     const dist = rand() * lengthM, side = rand() < 0.5 ? -1 : 1, off = side * (9 + rand() * 80);
     const spot = beside(route, dist, off), pick = rand();
-    if (pick < 0.3) {
+    if (pick < theme.rockShare) {
       const size = 1.6 + rand() * 3.4;
       if (clearOfRoute(build, spot.x, spot.y, size) && taken.put(spot.x, spot.y, size)) {
         props.push({ kind: 'rock', x: spot.x, y: spot.y, s: size, pal: 'red',
           seed: tries } as Prop);
       }
     } else if (clearOfRoute(build, spot.x, spot.y, 0.5) && taken.put(spot.x, spot.y, 1.5)) {
-      cones.push({ kind: pick < 0.65 ? 'cactus' : 'barrelcactus', x: spot.x, y: spot.y,
-        rot: rand() * 6 } as Cone);
+      const kind = pick < CACTUS_SPAN + theme.rockShare ? 'cactus' : 'barrelcactus';
+      cones.push({ kind, x: spot.x, y: spot.y, rot: rand() * 6 } as Cone);
     }
   }
-  // a few rock FIELDS: tight clusters of boulders (the landmark, and the thing to weave through)
-  for (let field = 0; field < 3; field++) {
+  for (let field = 0; field < theme.rockFields; field++) layRockField(build, field);
+}
+
+/**
+ * One rock FIELD: a tight cluster of boulders (the landmark, and the thing to weave through), at
+ * the first free spot of the theme's tries.
+ * @param build the stage so far
+ * @param field its number
+ */
+function layRockField(build: Build, field: number): void {
+  const { rand, route, taken, props, landmarks, lengthM, theme } = build;
+  for (let attempt = 0; attempt < theme.fieldTries; attempt++) {
     const side = rand() < 0.5 ? -1 : 1;
     const spot = beside(route, 300 + rand() * (lengthM - 600), side * (40 + rand() * 70));
     if (!taken.put(spot.x, spot.y, 30)) continue;
     landmarks.push({ kind: 'rocks', x: spot.x, y: spot.y, size: 50 });
-    for (let rock = 0; rock < 14; rock++) {
+    for (let rock = 0; rock < theme.fieldRocks; rock++) {
       const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * 24, size = 1.4 + rand() * 3;
       const rockX = spot.x + Math.cos(angle) * radius, rockY = spot.y + Math.sin(angle) * radius;
       if (!clearOfRoute(build, rockX, rockY, size) || !taken.put(rockX, rockY, size)) continue;
       props.push({ kind: 'rock', x: rockX, y: rockY, s: size, pal: 'red',
         seed: rock + field * 20 } as Prop);
     }
+    return;
   }
 }
 
@@ -309,17 +344,27 @@ export function dakarLengthM(seed: number): number {
 }
 
 /**
+ * The menu's entries for some stages: each built on first use, its length known from its seed.
+ * @param stages the stages
+ * @returns the levels (lazy)
+ */
+export function dakarStageLevels(stages: DakarStage[]): Level[] {
+  return stages.map((stage) => ({ id: stage.id, name: stage.name,
+    _lap: () => dakarLengthM(stage.seed), _build: () => buildDakar(stage) } as Level));
+}
+
+/**
  * Builds a Dakar stage.
  * @param stage its id, name, seed (its route, dunes, landmarks) and the hour its event starts at
  *   (the setup's own wins)
  * @returns the level
  */
-export function buildDakar(stage: { id: string; name: string; seed: number; hour: number }): Level {
-  const { id, name, seed, hour } = stage;
+export function buildDakar(stage: DakarStage): Level {
+  const { id, name, seed, hour } = stage, theme = stage.theme || CLASSIC;
   const rand = lcg((seed >>> 0) || 1);
-  const lengthM = LENGTH_MIN_M + rand() * LENGTH_SPAN_M, route = layRoute(rand, lengthM);
+  const lengthM = LENGTH_MIN_M + rand() * LENGTH_SPAN_M, route = layRoute(rand, lengthM, theme);
   const build: Build = { rand, route, taken: new Taken(), props: [], cones: [], zones: [],
-    bumps: [], landmarks: [], lengthM, covers: [], patches: [], anchors: [] };
+    bumps: [], landmarks: [], lengthM, covers: [], patches: [], anchors: [], theme };
   const gates = layGates(build);
   layDunes(build);
   layLandmarks(build);
@@ -328,6 +373,7 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
   layTerrain(build);
   layHillsAndPits(build, seed);
   layJunk(build, gates);
+  layPlaya(build);
   const road = route.map((point): Point => [point.x, point.y]), count = road.length;
   const stop = straightOn(road[count - 1], road[count - 2], STOP_M);
   const runUp = straightOn(road[0], road[1], RUNUP_M).reverse();
@@ -352,7 +398,7 @@ export function buildDakar(stage: { id: string; name: string; seed: number; hour
     camber: { maxDeg: 0, refR: 60, crown: 0, edge: 5, sections: [] },
     zones: build.zones, bumps: prepBumps(build.bumps), covers: build.covers,
     patches: build.patches, resetToTrail: true,
-    groundField: makeGroundField(dakarField(seed, build.anchors)),
+    groundField: makeGroundField(dakarField(seed, build.anchors, theme.ground)),
     seams: false,
     paint: [line(road[0][0], road[0][1], route[0].h),
       line(road[count - 1][0], road[count - 1][1], route[count - 1].h)],

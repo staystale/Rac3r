@@ -105,6 +105,11 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?dakar456=1 (owner 12-13: more Dakar stages, a rocky canyon, a dune sea and a dried salt lake,
+  // each its own time of day): the menu lists Pairs-Dakkar 4, 5 and 6, built by the same
+  // generator with a theme of how much of each feature it lays (dakartheme.ts); off, the three
+  // stages are as they were
+  dakar456: atLoad('dakar456'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),

@@ -71,7 +71,7 @@ import { SH_TYREWALL, SH_STARTWALL } from "./slidden-hill.ts";
 import { buildSpikes } from "./spikes.ts";
 import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
-import { buildDakar, dakarLengthM, DAKAR_STAGES } from "../../dakar.ts";
+import { dakarStageLevels, DAKAR_STAGES, DAKAR_STAGES_456 } from "../../dakar.ts";
 import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
 import { turiniStageLevels } from "./turinirework.ts";
 import { FIX } from "../../core/fixes.ts";
@@ -418,10 +418,9 @@ export const LEVELS: Level[] = [
 LEVELS.push(...SST_LEVELS);
 
 // THE DAKAR STAGES (dakar.ts): open-desert stages from a seed, built on first use
-for (const stage of DAKAR_STAGES) {
-  LEVELS.push({ id: stage.id, name: stage.name, _lap: () => dakarLengthM(stage.seed),
-    _build: () => buildDakar(stage) } as Level);
-}
+// (?dakar456: the canyon, the dune sea and the salt lake stages too)
+LEVELS.push(...dakarStageLevels(FIX.dakar456 ? [...DAKAR_STAGES, ...DAKAR_STAGES_456]
+  : DAKAR_STAGES));
 
 // COL DE TURINI (turini.ts): the Monte-Carlo night stage, built on first use
 // (?turinirework: the two reworked stages instead of the one)

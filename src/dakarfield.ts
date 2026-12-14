@@ -6,11 +6,11 @@
 // their edges, grip following the material; the dune fields, hills, bowls and wadis pull sand
 // round themselves (a noise-wobbled pull, never a circle).
 import type { FieldAnchor, FieldSpec } from './world/groundfield.ts';
+import type { DakarGroundMix } from './dakartheme.ts';
 
-// the main layer's bands (noise 0..1): sand below the first, gravel below the second, hardpan above
-const SAND_BELOW = 0.50, GRAVEL_BELOW = 0.72;
-// the mud bits' and the salt pans' thresholds (noise above them), their feature sizes (m)
-const MUD_ABOVE = 0.76, SALT_ABOVE = 0.81, MAIN_M = 150, MUD_M = 40, SALT_M = 110;
+// the mud bits' feature size (m); the main layer's bands, the mud bits' and the salt pans'
+// thresholds and the main and salt sizes are the theme's (dakartheme.ts DakarGroundMix)
+const MUD_M = 40;
 // the dithered edge's width (noise units): wide, so a material speckles into the next
 const MAIN_EDGE = 0.07, MUD_EDGE = 0.05, SALT_EDGE = 0.04;
 
@@ -18,16 +18,17 @@ const MAIN_EDGE = 0.07, MUD_EDGE = 0.05, SALT_EDGE = 0.04;
  * A Dakar stage's ground field.
  * @param seed the stage's seed
  * @param anchors the places sand is pulled round
+ * @param mix the theme's bands and sizes
  * @returns the field's spec
  */
-export function dakarField(seed: number, anchors: FieldAnchor[]): FieldSpec {
+export function dakarField(seed: number, anchors: FieldAnchor[], mix: DakarGroundMix): FieldSpec {
   return { seed, anchors, layers: [
-    { scaleM: MAIN_M, octaves: 3, seedShift: 0, edge: MAIN_EDGE, bands: [
-      { below: SAND_BELOW, surface: 'sand' }, { below: GRAVEL_BELOW, surface: 'gravel' },
+    { scaleM: mix.mainScaleM, octaves: 3, seedShift: 0, edge: MAIN_EDGE, bands: [
+      { below: mix.sandBelow, surface: 'sand' }, { below: mix.gravelBelow, surface: 'gravel' },
       { below: 9, surface: null }] },
     { scaleM: MUD_M, octaves: 2, seedShift: 11, edge: MUD_EDGE, bands: [
-      { below: MUD_ABOVE, surface: null }, { below: 9, surface: 'mud' }] },
-    { scaleM: SALT_M, octaves: 2, seedShift: 13, edge: SALT_EDGE, bands: [
-      { below: SALT_ABOVE, surface: null }, { below: 9, surface: 'concrete' }] },
+      { below: mix.mudAbove, surface: null }, { below: 9, surface: 'mud' }] },
+    { scaleM: mix.saltScaleM, octaves: 2, seedShift: 13, edge: SALT_EDGE, bands: [
+      { below: mix.saltAbove, surface: null }, { below: 9, surface: 'concrete' }] },
   ] };
 }

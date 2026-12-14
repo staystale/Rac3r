@@ -84,8 +84,8 @@ function patch(build: Build, spot: { x: number; y: number }, size: [number, numb
  * @param build the stage so far
  */
 function layHills(build: Build): void {
-  const { rand, bumps, landmarks } = build;
-  for (let index = 0; index < 9; index++) {
+  const { rand, bumps, landmarks } = build, counts = build.theme.terrain;
+  for (let index = 0; index < counts.hills; index++) {
     const radius = 11 + rand() * 12, spot = findSpot(build, radius + 6, 16 + radius, 150);
     if (!spot) continue;
     const high = 1.5 + rand() * 1.3;
@@ -93,7 +93,7 @@ function layHills(build: Build): void {
     build.anchors.push({ x: spot.x, y: spot.y, r: radius * 1.1 });
     landmarks.push({ kind: 'hills', x: spot.x, y: spot.y, size: radius * 2.6 });
   }
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < counts.ridges; index++) {
     const spot = findSpot(build, 48, 60, 170);
     if (!spot) continue;
     const angle = rand() * Math.PI, step = 13;
@@ -109,7 +109,7 @@ function layHills(build: Build): void {
   }
   // LARGE dunes: far bigger than the humps above (owner 12-07), a long slope to climb and a face
   // to come down, off the route's line
-  for (let index = 0; index < 5; index++) {
+  for (let index = 0; index < counts.largeDunes; index++) {
     const radius = 32 + rand() * 28, spot = findSpot(build, radius + 8, 22 + radius, 190);
     if (!spot) continue;
     bumps.push({ kind: 'hump', x: spot.x, y: spot.y, r: radius, h: 3 + rand() * 3.2 });
@@ -117,7 +117,7 @@ function layHills(build: Build): void {
     landmarks.push({ kind: 'dunes', x: spot.x, y: spot.y, size: radius * 2.4 });
   }
   // random steep bits: short and sharp
-  for (let index = 0; index < 44; index++) {
+  for (let index = 0; index < counts.steepBits; index++) {
     const radius = 5 + rand() * 4, spot = findSpot(build, radius + 3, 11 + radius, 120);
     if (spot) bumps.push({ kind: 'hump', x: spot.x, y: spot.y, r: radius, h: 0.9 + rand() * 0.8 });
   }
@@ -129,7 +129,7 @@ function layHills(build: Build): void {
  */
 function layBowls(build: Build): void {
   const { rand, bumps, landmarks } = build;
-  for (let index = 0; index < 6; index++) {
+  for (let index = 0; index < build.theme.terrain.bowls; index++) {
     const floor = 6 + rand() * 7, rim = floor + 14 + rand() * 18;
     const spot = findSpot(build, rim + 4, 24 + rim, 150);
     if (!spot) continue;
@@ -145,14 +145,14 @@ function layBowls(build: Build): void {
  * @param build the stage so far
  */
 function layPits(build: Build): void {
-  const { rand, bumps } = build;
-  for (let index = 0; index < 34; index++) {
+  const { rand, bumps } = build, counts = build.theme.terrain;
+  for (let index = 0; index < counts.pits; index++) {
     const radius = 3.6 + rand() * 3, spot = findSpot(build, radius + 2, 10 + radius, 55);
     if (!spot) continue;
     bumps.push({ kind: 'dip', x: spot.x, y: spot.y, r: radius, d: 0.45 + rand() * 0.35 });
   }
   // little potholes: many, small, shallow, scattered either side of the corridor
-  for (let index = 0; index < 70; index++) {
+  for (let index = 0; index < counts.potholes; index++) {
     const radius = 1.4 + rand() * 1.8, spot = findSpot(build, radius + 1, 7 + radius, 80);
     if (spot) bumps.push({ kind: 'dip', x: spot.x, y: spot.y, r: radius, d: 0.28 + rand() * 0.3 });
   }
@@ -164,8 +164,8 @@ function layPits(build: Build): void {
  * @param build the stage so far
  */
 function layWadis(build: Build): void {
-  const { rand, bumps, landmarks, props } = build;
-  for (let index = 0; index < 3; index++) {
+  const { rand, bumps, landmarks, props } = build, counts = build.theme.terrain;
+  for (let index = 0; index < counts.wadis; index++) {
     const spot = findSpot(build, 20, 0, 0, true);
     if (!spot) continue;
     const across = spot.h + Math.PI / 2 + (rand() - 0.5) * 0.7, half = 70;
@@ -185,7 +185,7 @@ function layWadis(build: Build): void {
         pal: 'red', seed: 300 + stone } as never);
     }
   }
-  for (let index = 0; index < 2; index++) {
+  for (let index = 0; index < counts.ditches; index++) {
     const spot = findSpot(build, 45, 40, 130);
     if (!spot) continue;
     const angle = rand() * Math.PI;
@@ -204,7 +204,7 @@ function layWadis(build: Build): void {
  */
 function layDrops(build: Build): void {
   const { rand, bumps, props, landmarks } = build;
-  for (let index = 0; index < 6; index++) {
+  for (let index = 0; index < build.theme.terrain.drops; index++) {
     const spot = findSpot(build, 30, 34, 120);
     if (!spot) continue;
     const angle = rand() * Math.PI * 2, len = 44, wide = 24, high = 1 + rand() * 0.7;
@@ -225,7 +225,7 @@ function layDrops(build: Build): void {
  */
 function layOases(build: Build): void {
   const { rand, covers, props, landmarks } = build;
-  for (let index = 0; index < 2; index++) {
+  for (let index = 0; index < build.theme.terrain.oases; index++) {
     const spot = findSpot(build, 34, 50, 130);
     if (!spot) continue;
     const angle = rand() * 3;
