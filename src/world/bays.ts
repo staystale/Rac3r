@@ -16,4 +16,6 @@ export interface Bay {
   wid: number;
   kind: BayKind;
   lot: string;
+  // the roster car standing in it (a loose object at its middle: kind banger with this carId)
+  carId?: string;
 }

@@ -133,6 +133,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'too steep to climb, painted lines, or anything different with the switch off.',
   },
   {
+    id: 'tcfix',
+    added: '2026-12-14',
+    name: 'Test Centre: real parked cars, clean roundabouts, car park aisles',
+    where: 'Test link + &tcmap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
+    try: 'Drive into the car parks: the parked cars should be the same cars that drive (real '
+      + 'shapes and colours); bump one and it should move like a car, not a wall. Look at the '
+      + 'roundabouts: a plain grass island with a neat grey kerb ring and chevrons, '
+      + 'road edges without steps or corners. In the car parks the aisles are wider and the bay '
+      + 'lines end in a short bar.',
+    wrong: 'A parked car that looks flat or like a box, one that will not move when hit hard, a '
+      + 'kerb line with corners, tarmac squares in an island, a car park road that ends in '
+      + 'the bays, a slow frame rate in the car parks, or anything different with the switch '
+      + 'off.',
+  },
+  {
     id: 'enginedeath',
     added: '2026-12-14',
     name: 'A crushed engine dies',

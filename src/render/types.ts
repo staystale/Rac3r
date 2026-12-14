@@ -301,6 +301,7 @@ export interface RenderCone {
   paint?: string;
   bare?: boolean;   // a tyre with no wheel in it, Deaf Valley's (litter.ts)
   num?: string;
+  carId?: string;   // a standing roster car: drawn with its own sprite (render/roadcars.ts)
   trim?: string;   // a crashed car's part: its trim colour (world/debris.ts)
   // the car it came off and which part (render/carparts.ts cuts it from its sprite)
   carSpec?: RenderCarSpec; cutKind?: string; cutCorner?: number; _n?: number;

@@ -16,7 +16,7 @@ while (t < 300 && laps < 2) {
   if (prev !== null && prev > st.totalDist - 60 && q.trackDist < 60) laps++;
   if (laps >= 1) {
     const off = q.dist - hw;
-    if (off > 0.3 && process.env.DUMP && q.trackDist > 200 && q.trackDist < 330) console.log(t.toFixed(2), q.trackDist.toFixed(0), car.x.toFixed(1), car.y.toFixed(1), (Math.hypot(car.vx, car.vy) * 3.6).toFixed(0), off.toFixed(1));
+    if (off > 0.3 && process.env.DUMP && q.trackDist > 20 && q.trackDist < 70) console.log(t.toFixed(2), q.trackDist.toFixed(0), car.x.toFixed(1), car.y.toFixed(1), (Math.hypot(car.vx, car.vy) * 3.6).toFixed(0), off.toFixed(1));
     if (off > 0.3) { if (!open) { open = { from: q.trackDist, t0: t, worst: 0, speed: 0 }; spans.push(open); } open.to = q.trackDist; open.worst = Math.max(open.worst, off); open.speed = Math.max(open.speed, Math.hypot(car.vx, car.vy) * 3.6); open.t1 = t; }
     else open = null;
   }

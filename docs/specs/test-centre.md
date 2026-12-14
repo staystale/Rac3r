@@ -332,3 +332,18 @@ line work as they do on every circuit); a tarmac zone's edge is crisp only as a 
   Test Centre missions) or backed out of Story.
 - From then until the licence, Test mode is open but offers only the Test Centre level.
 - After the licence, every level and mode is open.
+
+## 9. Fix round (worker BN, branch worker/tcfix)
+
+Owner: ugly line painting and roads; the cars in the car parks are not real. Done, still behind ?tcmap:
+- The parked cars are real roster cars (14 small and family cars): loose objects of kind banger with
+  a carId, the car's real mass, its own sprite, asleep while they stand (render/roadcars.ts, cones.ts,
+  objects.ts). For the parking AI: Level.bays[i].carId names the car standing in a bay, and that car
+  is the object in the level's cones (live: game.cones.list) with kind banger and the same carId, at
+  the bay's x, y (within 0.2 m) with its heading.
+- Roundabouts: the ring runs onto each roundabout's own circle, so ring and roundabout edges are one
+  edge; circles and kerb rings are drawn at 4 degrees (they were 15-degree polygons with corners);
+  the islands are plain grass with the kerb ring and the chevrons, no tree (its canopy and its
+  shadow were the dark green square and the grey blocks).
+- Car parks: aisles 7.3 m (were 6.5); the entrances of car parks A and B and the supermarket now
+  end in the middle of an aisle (A's ended inside the bay rows); bay lines end in a short T bar.
