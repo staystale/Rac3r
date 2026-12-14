@@ -1,9 +1,12 @@
 // render/lplates.ts - LEARNER PLATES on a car's sprite (?lplates=1): a white square with a red L
 // on the front and rear edges, and (?lroof=1) a driving-school roof sign. Painted on the art grid
 // as the police car's roof and number are (render/carsprite.ts paintPolice), after the body, so
-// the pixels are the car's own size: one pixel is 1 / SPRITE_PPM m.
+// the pixels are the car's own size: one pixel is 1 / SPRITE_PPM m. ?tclicence: in the Test Centre
+// every car wears them, by the rule wearsLPlates (the cars' looks carry it to the sprite).
 import { COL } from '../world/colours.ts';
 import type { SpriteCtx } from './carsprite.ts';
+import { FIX } from '../core/fixes.ts';
+import { LEVEL } from '../world/state.ts';
 
 // sprite px a plate's white face is square (SPRITE_PPM 17.3: 5 px = 0.29 m, a real plate is
 // 0.18 m: the L has to read from above at phone size); the dark rim round it adds 1 px a side
@@ -59,4 +62,39 @@ export function paintLPlates(spr: SpriteCtx, hasRoofSign: boolean,
   paintPlate(spr, lengthPx - NOSE_IN_PX - facePx, mid, facePx);
   paintPlate(spr, TAIL_IN_PX + 1, mid, facePx);
   if (hasRoofSign) paintRoofSign(spr);
+}
+
+// the looks (comma-wrapped, as render/carsprite.ts reads them) that make a sprite wear plates, and
+// plates with the roof sign
+const PLATES_LOOK = ',learner,', SIGN_LOOK = ',learner,learnersign,';
+
+/**
+ * THE RULE: whether the cars of the level being played wear L plates. The one place to change
+ * when the plates are to come off at the licence.
+ * @returns true when the level is the Test Centre and ?tclicence is on
+ */
+export function wearsLPlates(): boolean {
+  return FIX.tclicence && !!LEVEL && LEVEL.id === 'testcentre';
+}
+
+// each car's looks as drawn here: the spec's own looks they were made from, whether it is the
+// player's, and the result (made once, so a frame allocates nothing)
+const DRAWN_LOOKS = new WeakMap<object, { base: string; isYou: boolean; looks: string }>();
+
+/**
+ * A car's looks with the learner look added: plates for all, the roof sign too for every car but
+ * the player's (the driving-school cars).
+ * @param spec the car's spec
+ * @param spec.looks its own looks
+ * @param isYou true for the player's car
+ * @returns the looks to draw it with
+ */
+export function learnerLooks(spec: { looks?: string }, isYou: boolean): string {
+  const base = spec.looks || '';
+  let kept = DRAWN_LOOKS.get(spec);
+  if (!kept || kept.base !== base || kept.isYou !== isYou) {
+    kept = { base, isYou, looks: base + (isYou ? PLATES_LOOK : SIGN_LOOK) };
+    DRAWN_LOOKS.set(spec, kept);
+  }
+  return kept.looks;
 }

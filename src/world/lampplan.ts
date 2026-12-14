@@ -599,6 +599,9 @@ export function cornerTyres(level: Level): Prop[] {
 export function planLamps(level: Level): Prop[] {
   const placed: Prop[] = [...(level.lamps || [])], kind = catOf(level);
   if (level.endless) return [];
+  // a level with lamps of its own (Level.lamps) is lit by them alone: the category plan is for
+  // the levels that have none
+  if (level.lamps && level.lamps.length) return placed;
   // the busy corners' floodlights first, each inside its ring of tyres: every lamp placed after
   // keeps LAMP_APART_M from them (placed after, a lap pylon stood 2.6 m from one, in its ring)
   for (const spot of cornerSpots(level)) placed.push({ kind: 'floodlight', ...spot });

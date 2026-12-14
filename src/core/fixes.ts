@@ -243,6 +243,14 @@ export const FIX = {
   // near Guanajuato traced from the map with its heights, half scale, cactus and scrub
   // (world/levels/mexico.ts)
   mexico: atLoad('mexico'),
+  // ?tclicence=1: in the Test Centre (?tcmap) every car wears L plates, front and rear, at its real
+  // nose and tail; the other cars there also carry the driving-school roof sign, yours does not
+  // (render/lplates.ts wearsLPlates is the one rule, to change when the licence takes them off)
+  tclicence: atLoad('tclicence'),
+  // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
+  // mark's box is worked out once per level and tested against the view each frame
+  // (render/paintcull.ts); the pixels on screen are the same
+  markcull: atLoad('markcull'),
   // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
   // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
   // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the
