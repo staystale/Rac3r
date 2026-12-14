@@ -20,6 +20,12 @@ import { COL } from "./world/colours.ts";
 import { LEVEL } from "./world/state.ts";
 import type { HudRects } from './hud/layout.ts';
 import { sfx } from './audiosfx.ts';
+import { FIX } from './core/fixes.ts';
+import { MENU_COL } from './menu/palette.ts';
+import {
+  STYLED_BODY_FONT, STYLED_LINE_PX, STYLED_TITLE_PX, bodyStyled, buttonsStyled, dimStyled,
+  dotStyled,
+} from './guidestyle.ts';
 
 /** A screen rectangle, css px. */
 interface Rect { x: number; y: number; w: number; h: number }
@@ -476,6 +482,10 @@ function buildGuideScene(ctx: CanvasRenderingContext2D, game: GuideGame, layout:
  */
 function dimGuideScreen(ctx: CanvasRenderingContext2D, target: Rect | null, viewW: number,
   viewH: number, pulse: number) {
+  if (FIX.walkstyle) {
+    dimStyled(ctx, target, viewW, viewH, pulse);
+    return;
+  }
   ctx.beginPath();
   ctx.rect(0, 0, viewW, viewH);
   if (target) roundedRectPath(ctx, target, 10);
@@ -547,8 +557,9 @@ function drawGuideArrow(ctx: CanvasRenderingContext2D, box: Rect, target: Rect |
     const len = Math.hypot(tip.x - from.x, tip.y - from.y);
     if (len > 8) {
       const dirX = (tip.x - from.x) / len, dirY = (tip.y - from.y) / len;
-      ctx.strokeStyle = COL.warn;
-      ctx.fillStyle = COL.warn;
+      const arrowColour = FIX.walkstyle ? MENU_COL.accent : COL.warn;
+      ctx.strokeStyle = arrowColour;
+      ctx.fillStyle = arrowColour;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(from.x, from.y);
@@ -576,6 +587,10 @@ function drawGuideArrow(ctx: CanvasRenderingContext2D, box: Rect, target: Rect |
  */
 function drawGuideCardBody(ctx: CanvasRenderingContext2D, card: GuideCard, box: Rect,
   lines: string[], pad: number, lineH: number) {
+  if (FIX.walkstyle) {
+    bodyStyled(ctx, card.title, box, lines, pad);
+    return;
+  }
   ctx.beginPath();
   roundedRectPath(ctx, box, 10);
   ctx.fillStyle = 'rgba(20,22,27,0.97)';
@@ -610,6 +625,10 @@ function drawGuideButtons(ctx: CanvasRenderingContext2D, state: GuideState, box:
   const nextB = { x: box.x + box.w - pad - 84, y: btnY, w: 84, h: btnH };
   const skipB = { x: nextB.x - 8 - 66, y: btnY, w: 66, h: btnH };
   const lastCard = state.idx === state.deck.length - 1;
+  if (FIX.walkstyle) {
+    buttonsStyled(ctx, nextB, skipB, lastCard);
+    return { nextB, skipB, lastCard, btnY };
+  }
   ctx.beginPath();
   roundedRectPath(ctx, nextB, 8);
   ctx.fillStyle = 'rgba(76,194,160,0.95)';
@@ -647,6 +666,10 @@ function drawGuideDots(ctx: CanvasRenderingContext2D, state: GuideState, box: Re
   const dotsW = skipB!.x - box.x - pad - 6;
   const step = Math.min(11, dotsW / deck.length);
   for (let i = 0; i < deck.length; i++) {
+    if (FIX.walkstyle) {
+      dotStyled(ctx, box.x + pad + 4 + i * step, btnY + btnH / 2, i === idx);
+      continue;
+    }
     ctx.beginPath();
     ctx.arc(box.x + pad + 4 + i * step, btnY + btnH / 2, i === idx ? 3.5 : 2.5, 0, Math.PI * 2);
     ctx.fillStyle = i === idx ? COL.warn : 'rgba(255,255,255,0.30)';
@@ -683,11 +706,13 @@ function drawGuide(state: GuideState, ctx: CanvasRenderingContext2D, game: Guide
   dimGuideScreen(ctx, target, viewW, viewH, state.pulse);
 
   // ---- the card: size it, then place it clear of the target
-  const cardW = Math.min(300, viewW - MARGIN * 2), pad = 12, lineH = 17;
-  ctx.font = guideFont(13, 500);
+  const cardW = Math.min(300, viewW - MARGIN * 2), pad = 12;
+  const lineH = FIX.walkstyle ? STYLED_LINE_PX : 17;
+  const titleH = FIX.walkstyle ? STYLED_TITLE_PX : 18;
+  ctx.font = FIX.walkstyle ? STYLED_BODY_FONT : guideFont(13, 500);
   const lines = wrap(ctx, text || '', cardW - pad * 2);
   const btnH = 36;
-  const cardH = pad + 18 + 6 + lines.length * lineH + 10 + btnH + pad;
+  const cardH = pad + titleH + 6 + lines.length * lineH + 10 + btnH + pad;
   const box = placeGuideBox(target, cardW, cardH, viewW, viewH);
 
   drawGuideArrow(ctx, box, target);

@@ -13,6 +13,29 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'lplates',
+    added: '2026-12-14',
+    name: 'Learner plates on the Kiya Pickanto',
+    where: 'Test link + &pickanto=1&lplates=1 (plates only) or &lplates=1&lroof=1 (plates and '
+      + 'driving-school roof sign): garage, ROAD / HATCH, Kiya Pickanto; then a race in it',
+    try: 'A white square with a red L on the front and rear edges (and the roof sign). Look at '
+      + 'it in the garage and racing, upright and sideways: does the L read, is it too big or '
+      + 'too small?',
+    wrong: 'An L that cannot be read at phone size, a plate that looks cartoonish, plates on any '
+      + 'other car, or any plate without the switch.',
+  },
+  {
+    id: 'walkstyle',
+    added: '2026-12-14',
+    name: 'Walkthrough cards in the menu look',
+    where: 'Test link + &walkstyle=1&guide=1: start a race; the first card (STEER) opens after the '
+      + 'fly-in; the ? chip replays it',
+    try: 'The card in the menu look (pane, ember title, pixel buttons). Same words, same NEXT / '
+      + 'SKIP, same dimmed hole round the control. Check upright and sideways.',
+    wrong: 'Text cut off or overlapping, a card covering what it points at, a button that does not '
+      + 'respond, other fonts than the menu, or any change without the switch.',
+  },
+  {
     id: 'cars14',
     added: '2026-12-14',
     name: 'Car batch 14: Kiya Pickanto 1.0, Fyat Tipo SW, Ordi Aye3 1.8T, Ordi Arr-Ess2 Avant, '
