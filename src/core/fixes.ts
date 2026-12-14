@@ -219,4 +219,9 @@ export const FIX = {
   // only when the sump is nearly empty; the seize timing is untouched (physics/engineheat.ts
   // engineLights)
   oillight: atLoad('oillight'),
+  // ?overbrake=1: the pro AI on a fast hard-surface stage (Panzer Pancake) brakes earlier into a
+  // bend after a long straight: the plan's friction circle is 0.8 of the cornering grip up to
+  // 22 m/s, falling to 0.6 at 32 m/s (ai/planBrake.ts). It braked into the bend, the front
+  // saturated and the car slid 22-28 m wide (the over-slide brake release was not the cause)
+  overbrake: atLoad('overbrake'),
 };

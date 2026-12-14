@@ -405,6 +405,24 @@ elsewhere the race is 0.3-1.6 % slower (Slidden Hill +4.1/+4.5/+4.4 s of 270-293
 +3.7/+2.1/+2.3, Pembreezy RX +3.3/+2.4/+2.2, L.A. Lively +0.5/-1.5/+0.2), off-road seconds within 0.3 s, resets 0
 (Holjes d2 1 -> 0). Stages (aidrivecheck, rally-4x4, 1 run per level): Sahara Sandpants 125.8/123.5/123.6 s ->
 125.7/123.4/124.0; a generated forest 102.3/97.7/97.9 -> 102.3/99.4/97.7 (off-road 0.2 -> 2.4 s at the middle one).
+?overbrake (12-14, behind the switch): the pro AI (difficulty 3-4) is off the road at half of Panzer Pancake
+(34 s of 73 at difficulty 4, 12-seed mean; Acropolis, Sardinia, Sweaty Lamb, Spikes Peak, Shelsley the same pattern). Dump
+(tools/scratch/_overbrakedump.mjs, m 100-165): the plan matches the car to m 120 (132 km/h, brake 0.35), then the front
+saturates at 0.9 g across with the brake on (front slip 0.15 -> 0.25 rad, lateral g 0.94 -> 0.36), the rear follows, over is
+true, driverPedals sets brake 0 and it coasts 118 km/h into a 90 km/h bend, 22-28 m wide. TRIED, NOT THE CAUSE: keeping
+the brake in the over-slide (cap 0.3-1.0, hard ground only or all ground): Panzer 27.8 / 33.9 -> 26.4 / 34.4 (d3 / d4), on
+loose ground and with ?dirtbank on top the same or worse (Sweaty Lamb d2 8.1 -> 10.4 s off); the grip is gone by then.
+The cause is the plan: its braking pass counts the cornering at a steady turn's grip. THE FIX (`ai/planBrake.ts
+circleShare`; EVERYWHERE, BY SPEED ONLY - one AI, not per track; with ?overbrake on ?dirtbank's constant
+is not read): the friction circle's share is 0.8 (?dirtbank's COMBINED_SHARE) up to 22 m/s and falls to 0.6 at 32 m/s,
+so the plan brakes earlier into fast bends only. Lone rally-4x4, Panzer, 12 seeds, off-road s / stage time, off -> on:
+d1 1.9 -> 1.1 / 66.0 -> 66.7; d2 12.2 -> 1.9 / 67.5 -> 65.1; d3 27.8 -> 8.2 / 71.5 -> 65.7; d4 33.9 -> 16.6 / 72.6 -> 68.5
+(?dirtbank alone: 1.1 / 2.8 / 10.6 / 25.7). Gravel stages (Acropolis, Sardinia, Sweaty Lamb): identical (the plan's
+change reaches tarmac points only); Spikes Peak and Shelsley: within noise (stalls and past-the-end seconds in the tool).
+COST: RX 5 tracks x 12 seeds, difficulty 3, rally-4x4, 5 laps: Slidden Hill 225.3 -> 229.6, Knobhill 199.9 -> 200.8, Pembreezy
+RX 387.8 -> 390.2, Croughed RX 239.7 -> 241.4, Blighty RX 271.2 -> 275.1 s (+0.5 to +1.9 %); circuits with a field
+(6 hatch-rwd, difficulty 3, 3 laps, 12 seeds): Castle Cum 186.5 -> 187.9 s, Thruston 213.5 -> 218.7 s (+2.4 %), contact and
+off-road within noise. Hashes off SAME.
 THE AI REWORK A, C, D (default 11-29): the speed plan's tight-corner factor is R / (R + 2 m)
 (`line.ts R_TIGHT`, was 6 m); the throttle opens within the grip circle the turn leaves
 (`ai/exitthrottle.ts`); one foot on the pedals - a pressed brake wins, the throttle then waits
