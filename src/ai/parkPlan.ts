@@ -1,0 +1,273 @@
+// ai/parkPlan.ts - THE MANOEUVRE'S GEOMETRY for a forward bay (?tcpark): the way in (along the
+// aisle on its far side, then one arc to the bay's axis and straight in) and the way out (back
+// out turning toward the aisle's end, then forward out along the aisle). Built from the car's
+// own wheelbase and steering lock, the bay's rectangle and the aisle's width (read from the
+// bays across it), never from a level. Points are the REAR AXLE's path, x, y pairs in metres.
+import { STEER_MAX } from '../vehicle.ts';
+import type { Bay } from '../world/bays.ts';
+import type { Solid } from '../world/types.ts';
+import type { AiSpec } from './types.ts';
+
+// m: the road clearance kept between the car's side and a parked car or the far side of the
+// aisle; the aisle width taken when no bay faces it
+const SIDE_CLEAR_M = 0.75, DEFAULT_AISLE_M = 7, MIN_AISLE_M = 2;
+// the share of full steering lock the plan turns with (the rest is left to the follower)
+const LOCK_SHARE = 0.9;
+// m between the points of a plan; m of straight before the arc and after the last turn
+const POINT_M = 0.5, LEAD_M = 6;
+// m the bay's row is looked for across, and the m past the last bay the aisle is entered at
+const ROW_TOL_M = 0.6, ENTRY_PAST_M = 4;
+// rad: the angle a reverse turn is stopped at, tried in turn; m the first reverse is straight
+const REVERSE_TURNS_DEG = [25, 35, 45, 55, 65];
+const REVERSE_STRAIGHT_M = [0, 1, 2];
+// rad: the heading error at which the turn out is done; m the car's footprint is sampled at
+const TURN_DONE_RAD = 0.04, SAMPLE_M = 0.6;
+// m: the sim's step and the most distance it runs a turn for
+const SIM_STEP_M = 0.25, TURN_MAX_M = 14;
+
+/** A car as the plan reads it: wheelbase, rear axle to its middle, size, steering lock. */
+export interface PlanCar { wheelbaseM: number; rearToMiddleM: number; lenM: number; widM: number;
+  lockRad: number }
+
+/**
+ * The plan's view of a car's spec.
+ * @param spec the car's spec
+ * @returns its wheelbase, rear overhang to its middle, size and lock
+ */
+export function planCarOf(spec: AiSpec): PlanCar {
+  return { wheelbaseM: spec.L, rearToMiddleM: spec.L - spec.lf, lenM: spec.len, widM: spec.wid,
+    lockRad: spec.steerMax || STEER_MAX };
+}
+
+/**
+ * The smallest circle the front wheels' middle can turn on, m.
+ * @param car the car
+ * @returns m (large when the lock is zero)
+ */
+export const minRadiusM = (car: PlanCar) => car.wheelbaseM / Math.max(0.05, Math.tan(car.lockRad));
+
+/** One bay, in its own frame: u along the way a car stands in it, v across (left of u). */
+export interface BayFrame { x: number; y: number; cos: number; sin: number; heading: number }
+
+/**
+ * The frame of a bay.
+ * @param bay the bay
+ * @returns the frame
+ */
+export const frameOf = (bay: Bay): BayFrame => ({ x: bay.x, y: bay.y, heading: bay.heading,
+  cos: Math.cos(bay.heading), sin: Math.sin(bay.heading) });
+
+/**
+ * A place in a bay's frame, in the world.
+ * @param frame the frame
+ * @param along m along the heading
+ * @param across m across (left of it)
+ * @param out the list the point is added to
+ */
+function pushWorld(frame: BayFrame, along: number, across: number, out: number[]) {
+  out.push(frame.x + frame.cos * along - frame.sin * across,
+    frame.y + frame.sin * along + frame.cos * across);
+}
+
+/**
+ * The aisle a bay opens on: the m between its front edge and the front edge of the bays that
+ * face it across (the lot's bays standing the other way), or the default.
+ * @param bay the bay
+ * @param bays the level's bays
+ * @returns m
+ */
+export function aisleOf(bay: Bay, bays: Bay[]): number {
+  const frame = frameOf(bay);
+  let best = Infinity;
+  for (const other of bays) {
+    if (other.lot !== bay.lot || other.kind !== bay.kind || other === bay) continue;
+    const dx = other.x - bay.x, dy = other.y - bay.y;
+    const along = dx * frame.cos + dy * frame.sin, across = -dx * frame.sin + dy * frame.cos;
+    const facing = Math.cos(other.heading - bay.heading) < -0.9;
+    if (!facing || Math.abs(across) > bay.wid || along > 0) continue;
+    const gap = -along - bay.len / 2 - other.len / 2;
+    if (gap > MIN_AISLE_M) best = Math.min(best, gap);
+  }
+  return best < Infinity ? best : DEFAULT_AISLE_M;
+}
+
+/**
+ * The span (along the aisle, m across the bay's axis) of the bays in this bay's row.
+ * @param bay the bay
+ * @param bays the level's bays
+ * @returns the lowest and highest m across
+ */
+export function rowSpanOf(bay: Bay, bays: Bay[]): { low: number; high: number } {
+  const frame = frameOf(bay);
+  let low = 0, high = 0;
+  for (const other of bays) {
+    if (other.lot !== bay.lot || Math.cos(other.heading - bay.heading) < 0.99) continue;
+    const dx = other.x - bay.x, dy = other.y - bay.y;
+    const along = dx * frame.cos + dy * frame.sin, across = -dx * frame.sin + dy * frame.cos;
+    if (Math.abs(along) > ROW_TOL_M) continue;
+    low = Math.min(low, across - other.wid / 2);
+    high = Math.max(high, across + other.wid / 2);
+  }
+  return { low, high };
+}
+
+/** The way in: the rear axle's points and where the aisle is entered. */
+export interface WayIn {
+  points: number[];
+  // the aisle's entry, world x, y (on the approach line, past the row's end)
+  entryX: number; entryY: number;
+  radiusM: number;
+}
+
+/**
+ * The way in to a forward bay: from the aisle's entry along the aisle on its far side, one arc
+ * onto the bay's axis, then straight to where the car's middle is the bay's middle.
+ * @param bay the bay
+ * @param bays the level's bays
+ * @param car the car
+ * @param side +1 to enter from the bay's left end of its row, -1 from the right
+ * @returns the way in
+ */
+export function planIn(bay: Bay, bays: Bay[], car: PlanCar, side: number): WayIn {
+  const frame = frameOf(bay), aisle = aisleOf(bay, bays), span = rowSpanOf(bay, bays);
+  // (the approach line: the far side of the aisle less the car's half width and a clearance)
+  const farM = bay.len / 2 + aisle - car.widM / 2 - SIDE_CLEAR_M;
+  const radius = Math.max(minRadiusM(car) * 1.1, farM - bay.len / 2 - car.lenM / 2 + 1.5);
+  const lineU = -farM, endV = side > 0 ? span.high + ENTRY_PAST_M : span.low - ENTRY_PAST_M;
+  const points: number[] = [];
+  const arcStartV = side * radius;
+  // the straight along the aisle, from the entry to the arc's start
+  const run = Math.max(0, Math.abs(endV - arcStartV));
+  const runSteps = Math.max(1, Math.ceil(run / POINT_M));
+  for (let i = 0; i <= runSteps; i++) {
+    pushWorld(frame, lineU, endV + (arcStartV - endV) * (i / runSteps), points);
+  }
+  const arcSteps = Math.ceil((Math.PI / 2) * radius / POINT_M);
+  for (let i = 1; i <= arcSteps; i++) {
+    const angle = (Math.PI / 2) * (i / arcSteps);
+    pushWorld(frame, lineU + radius - radius * Math.cos(angle),
+      side * (radius - radius * Math.sin(angle)), points);
+  }
+  // the straight in: the rear axle ends the car's rear overhang behind the bay's middle
+  const arcEndU = lineU + radius, finalU = -car.rearToMiddleM;
+  const inSteps = Math.max(1, Math.ceil((finalU - arcEndU) / POINT_M));
+  for (let i = 1; i <= inSteps; i++) pushWorld(frame, arcEndU + (finalU - arcEndU) * i / inSteps,
+    0, points);
+  const entry: number[] = [];
+  pushWorld(frame, lineU, endV, entry);
+  return { points, entryX: entry[0], entryY: entry[1], radiusM: radius };
+}
+
+/** A pose of the rear axle. */
+interface Pose { x: number; y: number; heading: number }
+
+/**
+ * Whether a car at a pose stands clear of the solids near it (its footprint sampled).
+ * @param pose the rear axle's pose
+ * @param car the car
+ * @param solids the solids near
+ * @returns true when clear
+ */
+function isClear(pose: Pose, car: PlanCar, solids: Solid[]): boolean {
+  const cos = Math.cos(pose.heading), sin = Math.sin(pose.heading);
+  const midX = pose.x + cos * car.rearToMiddleM, midY = pose.y + sin * car.rearToMiddleM;
+  const alongN = Math.ceil(car.lenM / SAMPLE_M), acrossN = Math.ceil(car.widM / SAMPLE_M);
+  for (let i = 0; i <= alongN; i++) for (let j = 0; j <= acrossN; j++) {
+    const along = (i / alongN - 0.5) * car.lenM, across = (j / acrossN - 0.5) * car.widM;
+    const px = midX + cos * along - sin * across, py = midY + sin * along + cos * across;
+    for (const solid of solids) {
+      const sx = px - solid.x, sy = py - solid.y;
+      const sc = Math.cos(solid.rot), ss = Math.sin(solid.rot);
+      if (Math.abs(sx * sc + sy * ss) < solid.w / 2 + 0.1
+        && Math.abs(-sx * ss + sy * sc) < solid.h / 2 + 0.1) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Drives a pose on in the sim: a distance (m), forward or back, with the front wheels at an
+ * angle, stopping early when the heading reaches a target.
+ * @param pose the pose (changed)
+ * @param run the points are added to; run.points
+ * @param move how: dir (+1 forward, -1 back), steer (rad), max m, stopAt heading (rad) or null
+ * @param check the car and the solids it must keep clear of
+ * @param check.car the car
+ * @param check.solids the solids
+ * @returns false when the car touched a solid
+ */
+function simulate(pose: Pose, run: number[], move: { dir: number; steer: number; max: number;
+  stopAt: number | null; towardPlus: boolean }, check: { car: PlanCar; solids: Solid[] }): boolean {
+  const { car, solids } = check;
+  for (let travelled = 0; travelled < move.max; travelled += SIM_STEP_M) {
+    if (move.stopAt !== null) {
+      const error = Math.atan2(Math.sin(move.stopAt - pose.heading),
+        Math.cos(move.stopAt - pose.heading));
+      if (Math.abs(error) < TURN_DONE_RAD || (error > 0) !== move.towardPlus) break;
+    }
+    const turn = move.dir * SIM_STEP_M * Math.tan(move.steer) / car.wheelbaseM;
+    pose.x += move.dir * SIM_STEP_M * Math.cos(pose.heading + turn / 2);
+    pose.y += move.dir * SIM_STEP_M * Math.sin(pose.heading + turn / 2);
+    pose.heading += turn;
+    if (!isClear(pose, car, solids)) return false;
+    if ((Math.round(travelled / SIM_STEP_M) % 2) === 1) run.push(pose.x, pose.y);
+  }
+  run.push(pose.x, pose.y);
+  return true;
+}
+
+/** The way out: the reverse leg's and the forward leg's rear axle points. */
+export interface WayOut { back: number[]; forward: number[] }
+
+/**
+ * One try at the way out: back straight, back turning toward the aisle's end until the heading
+ * has turned by `turnRad`, then forward turning on until it points along the aisle, then on
+ * straight.
+ * @param start the rear axle's pose in the bay
+ * @param car the car
+ * @param plan side (+1 / -1: the end of the aisle it leaves toward), turnRad, straightM
+ * @param plan.side +1 or -1
+ * @param plan.turnRad rad the reverse turns the heading by
+ * @param plan.straightM m the first reverse is straight
+ * @param solids the solids near the bay
+ * @returns the legs, or null when the car would touch something
+ */
+function tryOut(start: Pose, car: PlanCar, plan: { side: number; turnRad: number;
+  straightM: number }, solids: Solid[]): WayOut | null {
+  const { side } = plan, lock = car.lockRad * LOCK_SHARE, check = { car, solids };
+  const pose = { ...start }, back: number[] = [pose.x, pose.y], forward: number[] = [];
+  const reverseTo = start.heading + side * plan.turnRad;
+  if (plan.straightM > 0 && !simulate(pose, back, { dir: -1, steer: 0, max: plan.straightM,
+    stopAt: null, towardPlus: true }, check)) return null;
+  if (!simulate(pose, back, { dir: -1, steer: -side * lock, max: TURN_MAX_M, stopAt: reverseTo,
+    towardPlus: side > 0 }, check)) return null;
+  forward.push(pose.x, pose.y);
+  const along = start.heading + side * Math.PI / 2;
+  if (!simulate(pose, forward, { dir: 1, steer: side * lock, max: TURN_MAX_M, stopAt: along,
+    towardPlus: side > 0 }, check)) return null;
+  const run = LEAD_M;
+  const pushed = { ...pose };
+  return simulate(pushed, forward, { dir: 1, steer: 0, max: run, stopAt: null,
+    towardPlus: true }, check) ? { back, forward } : null;
+}
+
+/**
+ * The way out of a forward bay: the shortest try of those that keep clear of every solid
+ * (the parked cars either side and across).
+ * @param bay the bay (the car stands in it)
+ * @param car the car
+ * @param side +1 / -1: which end of the aisle the car leaves toward (the end it came from)
+ * @param solids the level's solids
+ * @returns the legs, or null when no try is clear
+ */
+export function planOut(bay: Bay, car: PlanCar, side: number, solids: Solid[]): WayOut | null {
+  const near = solids.filter((solid) => Math.hypot(solid.x - bay.x, solid.y - bay.y)
+    < (solid.r ?? 0) + 20);
+  const start: Pose = { x: bay.x - Math.cos(bay.heading) * car.rearToMiddleM,
+    y: bay.y - Math.sin(bay.heading) * car.rearToMiddleM, heading: bay.heading };
+  for (const straightM of REVERSE_STRAIGHT_M) for (const deg of REVERSE_TURNS_DEG) {
+    const way = tryOut(start, car, { side, turnRad: deg * Math.PI / 180, straightM }, near);
+    if (way) return way;
+  }
+  return null;
+}

@@ -235,6 +235,12 @@ export const FIX = {
   // a zebra, a coned course, houses, a dual carriageway with slip roads (world/levels/
   // testcentre.ts); no parking AI, missions or licence yet
   tcmap: atLoad('tcmap'),
+  // ?tcpark=1 (with ?tcmap=1; step 4 of the Test Centre plan): the AI parks. On a level with bays
+  // (Level.bays) a driver now and then leaves the ring along the road to a car park, picks a free
+  // forward bay, drives in nose first at walking pace, stands square in it, backs out, drives
+  // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
+  // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
+  tcpark: atLoad('tcpark'),
   // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
   // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
   // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the

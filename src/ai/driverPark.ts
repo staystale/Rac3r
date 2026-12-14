@@ -1,0 +1,419 @@
+// ai/driverPark.ts - THE AI PARKS (?tcpark, step 1: forward bays; owner 12-14: "AI parking ... one
+// AI system"). Beside the pit state (ai/driverPits.ts): a driver on a level with bays now and then
+// decides to park. On the ring it slows (a cap on the circuit driver's own speed) to where a road
+// leaves it, then this state drives: along the road, along the aisle, one arc into a free bay,
+// to a stand square in it at a crawl; waits; backs out turning toward the aisle's end; drives out
+// along the road to the ring and waits for a gap before it pulls on; then the circuit driver has
+// it again. The level gives only Level.bays, its ground and its solids. Phases:
+// ring (driving as the circuit driver) > brake > in > stand > back > out > wait > merge > ring.
+import { parkMiller } from '../core/random.ts';
+import { nearestIdx } from './line.ts';
+import { blockerOf } from './revRoom.ts';
+import { buildCourse, followCourse, metresLeft } from './parkFollow.ts';
+import type { Course } from './parkFollow.ts';
+import { pickBay } from './parkPick.ts';
+import type { BayCar, Pick } from './parkPick.ts';
+import { planCarOf } from './parkPlan.ts';
+import type { PlanCar } from './parkPlan.ts';
+import type { Drv } from './driverCtx.ts';
+import type { AiCar, DriveCtx, DriveInput } from './types.ts';
+
+// s: the first park comes after this (low, high); the gap between one park's end and the next
+// decision; the stand in the bay
+const FIRST_S: [number, number] = [8, 20], GAP_S: [number, number] = [40, 90];
+const STAND_S: [number, number] = [10, 30];
+// m/s: the speed the ring is left at, the road's top speed, the aisle's (walking pace), the
+// reverse, and the speed the ring is joined at
+const TURN_MPS = 4, ROAD_MPS = 7, AISLE_MPS = 1.6, REVERSE_MPS = 1.2, JOIN_MPS = 8;
+// m/s2: the braking planned on the ring for the turn; m before the road's start the state drives
+const RING_DECEL = 1.8, TAKEOVER_M = 16;
+// m/s2: the braking planned for the slow down to the aisle's pace
+const ENTRY_DECEL = 1.4;
+// m: how far from the stand the aisle must be clear of other cars before it backs out; m the
+// ring's cars are looked for round the joining point; m/s a car counts as coming at
+const AISLE_CLEAR_M = 9, JOIN_LOOK_M = 55, JOIN_MOVING_MPS = 2;
+// m: the pose at the stand counts as square within this of the bay's middle and within this angle
+export const SQUARE_M = 0.4, SQUARE_RAD = 0.0873;
+// s still, mid-manoeuvre, before the park is given up as stuck
+const STUCK_S = 8;
+// m: the points of the ring joined after the road, and m/s the stopped car stands still under
+const JOIN_RING_M = 30, STILL_MPS = 0.3;
+
+/** How one park went (read by the tools). */
+export interface ParkRecord {
+  bayLot: string; offsetM: number; angleRad: number; seconds: number; rejoined: boolean;
+}
+
+/** A driver's parking: its phase, the trip, the tally. */
+export interface ParkState {
+  phase: 'ring' | 'brake' | 'in' | 'stand' | 'back' | 'out' | 'wait' | 'merge';
+  nextAt: number;
+  pick: Pick | null;
+  course: Course | null;
+  until: number;
+  startedAt: number;
+  stillS: number;
+  attempts: number; completed: number; rejoined: number; stuck: number; none: number;
+  records: ParkRecord[];
+  rnd: () => number;
+}
+
+/** What the step gives the driver: a cap on its own speed, or the controls (it drives). */
+export interface ParkOut { cap: number; drive: DriveInput | null }
+
+/** A car that holds a bay. */
+type ParkCar = AiCar & BayCar;
+
+const CONTROLS: DriveInput = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0 };
+const OUT: ParkOut = { cap: Infinity, drive: null };
+const PLANS = new WeakMap<object, PlanCar>();
+
+/**
+ * A number drawn between two.
+ * @param rnd the random stream
+ * @param range low and high
+ * @returns the number
+ */
+const between = (rnd: () => number, range: [number, number]) =>
+  range[0] + (range[1] - range[0]) * rnd();
+
+/**
+ * The parking state of a driver (made on first use).
+ * @param drv the driver
+ * @returns the state
+ */
+export function parkStateOf(drv: Drv): ParkState {
+  const holder = drv.state as { park?: ParkState };
+  if (!holder.park) {
+    const rnd = parkMiller(((drv.traits.seed || 4242) * 31 + 17) % 2147483647 || 1);
+    holder.park = { phase: 'ring', nextAt: between(rnd, FIRST_S), pick: null, course: null,
+      until: 0, startedAt: 0, stillS: 0, attempts: 0, completed: 0, rejoined: 0, stuck: 0,
+      none: 0, records: [], rnd };
+  }
+  return holder.park;
+}
+
+/**
+ * The plan's view of a car (kept by its spec).
+ * @param car the car
+ * @returns the measures
+ */
+function carPlanOf(car: AiCar): PlanCar {
+  let plan = PLANS.get(car.spec);
+  if (!plan) { plan = planCarOf(car.spec); PLANS.set(car.spec, plan); }
+  return plan;
+}
+
+/**
+ * The speed a car ahead (in the way) lets this one go at.
+ * @param car the car
+ * @param cars the other cars
+ * @returns m/s (Infinity: free)
+ */
+function aheadCap(car: AiCar, cars: AiCar[] | undefined): number {
+  const blocker = blockerOf(car, cars);
+  return blocker ? blocker.v + Math.sqrt(4 * Math.max(0, blocker.gap - 3)) : Infinity;
+}
+
+/**
+ * Decides to park: a bay picked and the whole trip planned, or nothing (tried again later).
+ * @param drv the driver
+ * @param car the car
+ * @param ctx what the game tells it
+ * @param park the state
+ */
+function decide(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState) {
+  const holder = car as ParkCar;
+  const ring = { pts: drv.main.pts, spacingM: drv.main.sp, at: drv.state.i! };
+  const others = (ctx.cars ?? []) as ParkCar[];
+  const pick = pickBay(drv.level, ring, carPlanOf(car), { self: holder, others },
+    park.rnd);
+  if (!pick) {
+    park.none++;
+    park.nextAt = drv.state.t + between(park.rnd, GAP_S) / 4;
+    return;
+  }
+  park.pick = pick;
+  holder._parkBay = pick.bay;
+  park.phase = 'brake';
+  park.attempts++;
+  park.startedAt = drv.state.t;
+}
+
+/**
+ * The m of ring ahead from the car's point to where the road leaves it.
+ * @param drv the driver
+ * @param pick the pick
+ * @returns m
+ */
+function ringAhead(drv: Drv, pick: Pick): number {
+  const count = drv.main.n;
+  return ((((pick.exitIdx - drv.state.i!) % count) + count) % count) * drv.main.sp;
+}
+
+/**
+ * Starts the drive in: the route from the car's rear axle to the ring cell's road, the aisle, the
+ * bay.
+ * @param drv the driver
+ * @param car the car
+ * @param park the state
+ */
+function startIn(drv: Drv, car: AiCar, park: ParkState) {
+  const pick = park.pick!, plan = carPlanOf(car);
+  const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
+  const pts = [car.x - cos * plan.rearToMiddleM, car.y - sin * plan.rearToMiddleM];
+  for (let i = pick.road.length - 4; i >= 0; i -= 2) pts.push(pick.road[i], pick.road[i + 1]);
+  pts.push(...pick.wayIn.points);
+  const course = buildCourse(pts, 1, { topSpeed: ROAD_MPS, endSpeed: 0 }, 2);
+  slowFrom(course, { x: pick.wayIn.entryX, y: pick.wayIn.entryY }, AISLE_MPS);
+  park.course = course;
+  park.phase = 'in';
+}
+
+/**
+ * Caps a course's speed plan from a point on (the aisle's walking pace); the plan before it is
+ * made again backwards so the car has slowed by then.
+ * @param course the course
+ * @param from where the aisle starts
+ * @param from.x world x
+ * @param from.y world y
+ * @param top m/s
+ */
+function slowFrom(course: Course, from: { x: number; y: number }, top: number) {
+  let first = 0, best = Infinity;
+  for (let i = 0; i < course.count; i++) {
+    const dist = Math.hypot(course.pts[2 * i] - from.x, course.pts[2 * i + 1] - from.y);
+    if (dist < best) { best = dist; first = i; }
+  }
+  for (let i = first; i < course.count; i++) course.speeds[i] = Math.min(course.speeds[i], top);
+  for (let i = first - 1; i >= 0; i--) {
+    const reach = Math.sqrt(course.speeds[i + 1] ** 2
+      + 2 * ENTRY_DECEL * (course.along[i + 1] - course.along[i]));
+    course.speeds[i] = Math.min(course.speeds[i], reach);
+  }
+}
+
+/**
+ * How square the car stands in its bay.
+ * @param car the car
+ * @param pick the pick
+ * @returns the m off the bay's middle and the angle off its heading, rad
+ */
+function squareness(car: AiCar, pick: Pick): { offsetM: number; angleRad: number } {
+  const bay = pick.bay, dx = car.x - bay.x, dy = car.y - bay.y;
+  const across = -dx * Math.sin(bay.heading) + dy * Math.cos(bay.heading);
+  const along = dx * Math.cos(bay.heading) + dy * Math.sin(bay.heading);
+  const turn = car.heading - bay.heading;
+  return { offsetM: Math.hypot(across, along),
+    angleRad: Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) };
+}
+
+/**
+ * Whether other cars are near the aisle in front of the bay (a car backing out waits).
+ * @param pick the pick
+ * @param self the car backing out
+ * @param cars the other cars
+ * @returns true when one is
+ */
+const aisleBusy = (pick: Pick, self: AiCar, cars: AiCar[] | undefined) =>
+  !!cars && cars.some((other) => other !== self
+    && Math.hypot(other.x - pick.bay.x, other.y - pick.bay.y) < AISLE_CLEAR_M);
+
+/**
+ * Whether a car is coming along the ring toward the joining point (a car on it, moving, behind
+ * or beside the point, heading about the ring's way).
+ * @param drv the driver
+ * @param pick the pick
+ * @param self the joining car
+ * @param cars the other cars
+ * @returns true while one is coming
+ */
+function ringComing(drv: Drv, pick: Pick, self: AiCar, cars: AiCar[] | undefined): boolean {
+  const point = drv.main.pts[pick.exitIdx], cos = Math.cos(point.h), sin = Math.sin(point.h);
+  return !!cars && cars.some((other) => {
+    if (other === self) return false;
+    const dx = point.x - other.x, dy = point.y - other.y;
+    const behind = dx * cos + dy * sin;
+    const speed = Math.hypot(other.vx, other.vy);
+    return speed > JOIN_MOVING_MPS && behind > -8 && behind < JOIN_LOOK_M
+      && Math.abs(-dx * sin + dy * cos) < 14 && Math.cos(other.heading - point.h) > 0.5;
+  });
+}
+
+/**
+ * Starts a course backing out of the bay.
+ * @param park the state
+ */
+function startBack(park: ParkState) {
+  const pick = park.pick!;
+  park.course = buildCourse(pick.wayOut.back, -1, { topSpeed: REVERSE_MPS, endSpeed: 0 }, 1);
+  park.phase = 'back';
+}
+
+/**
+ * Starts the course out: the forward leg, the aisle back to its entry, the road, to the stop
+ * short of the ring.
+ * @param park the state
+ */
+function startOut(park: ParkState) {
+  const pick = park.pick!, pts = [...pick.wayOut.forward];
+  pts.push(pick.wayIn.entryX, pick.wayIn.entryY);
+  for (let i = 0; i < pick.road.length - 2; i += 2) pts.push(pick.road[i], pick.road[i + 1]);
+  park.course = buildCourse(pts, 1, { topSpeed: ROAD_MPS, endSpeed: 0 }, 2);
+  park.phase = 'out';
+}
+
+/**
+ * Starts the course on to the ring: the road's last stretch, the ring's cell, the ring's points.
+ * @param drv the driver
+ * @param car the car
+ * @param park the state
+ */
+function startMerge(drv: Drv, car: AiCar, park: ParkState) {
+  const pick = park.pick!, plan = carPlanOf(car);
+  const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
+  const pts = [car.x - cos * plan.rearToMiddleM, car.y - sin * plan.rearToMiddleM];
+  pts.push(pick.road[pick.road.length - 2], pick.road[pick.road.length - 1]);
+  const steps = Math.ceil(JOIN_RING_M / drv.main.sp), count = drv.main.n;
+  for (let i = 2; i <= steps; i++) {
+    const point = drv.main.pts[(pick.exitIdx + i) % count];
+    pts.push(point.x, point.y);
+  }
+  park.course = buildCourse(pts, 1, { topSpeed: JOIN_MPS, endSpeed: JOIN_MPS }, 2);
+  park.phase = 'merge';
+}
+
+/**
+ * The circuit driver has the car again: its place on the line found, the next park timed.
+ * @param drv the driver
+ * @param car the car
+ * @param park the state
+ */
+function handBack(drv: Drv, car: AiCar, park: ParkState) {
+  const state = drv.state;
+  state.path = drv.main;
+  state.i = nearestIdx(drv.main.pts, car.x, car.y);
+  state.dodge = 0; state.slowT = 0; state.outN = 0; state.heldT = 0; state.revUntil = 0;
+  state.giveUp = false;
+  (car as ParkCar)._parkBay = null;
+  park.rejoined++;
+  const record = park.records[park.records.length - 1];
+  if (record) record.rejoined = true;
+  park.phase = 'ring';
+  park.course = null;
+  park.pick = null;
+  park.nextAt = state.t + between(park.rnd, GAP_S);
+}
+
+/**
+ * Watches for a car that has stopped where it should be moving.
+ * @param drv the driver
+ * @param car the car
+ * @param park the state
+ * @param dt s
+ */
+function watchStuck(drv: Drv, car: AiCar, park: ParkState, dt: number) {
+  const moving = Math.hypot(car.vx, car.vy) > 0.15;
+  const waiting = park.phase === 'stand' || park.phase === 'wait';
+  park.stillS = moving || waiting ? 0 : park.stillS + dt;
+  if (park.stillS < STUCK_S) return;
+  park.stuck++;
+  park.stillS = 0;
+  (car as ParkCar)._parkBay = null;
+  drv.state.giveUp = true;
+  park.phase = 'ring';
+  park.course = null;
+  park.nextAt = drv.state.t + between(park.rnd, GAP_S);
+}
+
+/**
+ * Notes the end of the drive in: how square, how long.
+ * @param drv the driver
+ * @param car the car
+ * @param park the state
+ */
+function arrived(drv: Drv, car: AiCar, park: ParkState) {
+  const pick = park.pick!, square = squareness(car, pick);
+  park.completed++;
+  park.records.push({ bayLot: pick.bay.lot, offsetM: square.offsetM, angleRad: square.angleRad,
+    seconds: drv.state.t - park.startedAt, rejoined: false });
+  if (park.records.length > 64) park.records.shift();
+  park.until = drv.state.t + between(park.rnd, STAND_S);
+  park.phase = 'stand';
+}
+
+/**
+ * Drives the course of the phase one step; true once its end is reached and the car is still.
+ * @param car the car
+ * @param park the state
+ * @param ctx what the game tells it
+ * @param stopped whether the course ends at a stop (the car must be still)
+ * @returns true when done
+ */
+function driveCourse(car: AiCar, park: ParkState, ctx: DriveCtx, stopped: boolean): boolean {
+  const end = followCourse(park.course!, car, carPlanOf(car), CONTROLS, aheadCap(car, ctx.cars));
+  const still = Math.hypot(car.vx, car.vy) < STILL_MPS;
+  return end && (still || !stopped) && metresLeft(park.course!) < 0.6;
+}
+
+/**
+ * The step of the phases in which this state drives.
+ * @param drv the driver
+ * @param car the car
+ * @param ctx what the game tells it
+ * @param park the state
+ */
+function driveStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState) {
+  const pick = park.pick!;
+  if (park.phase === 'in' && driveCourse(car, park, ctx, true)) arrived(drv, car, park);
+  else if (park.phase === 'stand') {
+    CONTROLS.steer = 0; CONTROLS.throttle = 0; CONTROLS.reverse = 0; CONTROLS.brake = 1;
+    if (drv.state.t >= park.until && !aisleBusy(pick, car, ctx.cars)) startBack(park);
+  } else if (park.phase === 'back' && driveCourse(car, park, ctx, true)) startOut(park);
+  else if (park.phase === 'out' && driveCourse(car, park, ctx, true)) park.phase = 'wait';
+  else if (park.phase === 'wait') {
+    CONTROLS.steer = 0; CONTROLS.throttle = 0; CONTROLS.reverse = 0; CONTROLS.brake = 1;
+    if (!ringComing(drv, pick, car, ctx.cars)) startMerge(drv, car, park);
+  } else if (park.phase === 'merge' && driveCourse(car, park, ctx, false)) {
+    handBack(drv, car, park);
+  }
+}
+
+/**
+ * The parking step of a driver: while it drives on the ring, the speed cap that brings it to
+ * where the road leaves it; while it parks, the controls.
+ * @param drv the driver
+ * @param car the car
+ * @param ctx what the game tells it
+ * @param dt s
+ * @returns the cap, and the controls while this state drives (a shared object)
+ */
+export function parkStep(drv: Drv, car: AiCar, ctx: DriveCtx, dt: number): ParkOut {
+  OUT.cap = Infinity;
+  OUT.drive = null;
+  const park = parkStateOf(drv), state = drv.state;
+  if (!drv.level.bays?.length || ctx.hold) return OUT;
+  if (park.phase === 'ring') {
+    if (state.t >= park.nextAt && state.path === drv.main && state.i !== null
+      && Math.hypot(car.vx, car.vy) > 1) decide(drv, car, ctx, park);
+    if (park.phase === 'ring') return OUT;
+  }
+  if (park.phase === 'brake') {
+    if (state.path !== drv.main) return OUT;
+    const toExit = ringAhead(drv, park.pick!) - TAKEOVER_M;
+    OUT.cap = Math.sqrt(TURN_MPS * TURN_MPS + 2 * RING_DECEL * Math.max(0, toExit));
+    if (toExit > 0) return OUT;
+    startIn(drv, car, park);
+  }
+  driveStep(drv, car, ctx, park);
+  watchStuck(drv, car, park, dt);
+  OUT.drive = isDriving(park) ? CONTROLS : null;
+  return OUT;
+}
+
+/**
+ * Whether this state has the wheel (any phase but the ring's and the brake's).
+ * @param park the state
+ * @returns true when it drives
+ */
+const isDriving = (park: ParkState) => park.phase !== 'ring' && park.phase !== 'brake';
