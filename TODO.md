@@ -8,7 +8,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 RUNNING: AW worker/loadtips (?loadall loading screen at every slow switch, ?loadtips the tips line,
 each tip checked against the game); AX worker/nookwedge (the Nitrous Nook joker wedge, ?nookwedge);
-CAR BATCH 14 MERGED (entry CAR BATCH 14 below).
+BA worker/dakar456 (Dakar 4-6: canyon / dune sea / salt lake on the same builder, own hours, ?dakar456,
+names proposed). CAR BATCH 14 MERGED (entry CAR BATCH 14 below).
 FOR THE OWNER: sounds on _listen/missing-sounds (AV: engine death 1-3, air brake 1-3, reverse beep
 1-4, one button each); HILLS recommendation (Spikes Peak grade dial ~0.55).
 MERGED TONIGHT, FOR THE MORNING LINK: stubtuck rigs, draworder, jokercost + jokeridx, resultspen,
