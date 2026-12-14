@@ -6,7 +6,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BW worker/pass1214 (the 27 owner-passed switches made default, [sim][world][look]);
+RUNNING: BY worker/parkedsys (one parked-vehicle system ?parkedsys: plan docs/specs/parked-vehicles.md approved; foreman decisions: parked lights none, damage still steams, silent 1 s start for now (a start sound would go to the owner), possession step 6 only after 1-5 are clean); BX worker/menufix (race number plain, one SAVE, PEN "-", BEST hidden portrait, ?wrclabel); BW worker/pass1214 (the 27 owner-passed switches made default, [sim][world][look]);
 MERGED 12-14 (behind switches, on the owner's link): ?nookwedge + ?dirtbank (entry BUGS; dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
