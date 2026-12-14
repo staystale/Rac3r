@@ -14,6 +14,8 @@ export const LOAD_TIPS: readonly string[] = [
   'Four-wheel drive grips best on snow, ice and gravel.',
   'On loose ground, turn in earlier and take a wider line.',
   'Snow and ice: gentle inputs, and spiked tyres help.',
+  'Steer by touching the left of the screen. Settings change how the steering stick feels and '
+    + 'its size.',
   'ABS stops the wheels locking under hard braking. Turn it off to lock them on purpose.',
   'TCS stops wheelspin. Turn it off to slide under power.',
   'Lights help you see at night and in bad weather.',
@@ -21,7 +23,11 @@ export const LOAD_TIPS: readonly string[] = [
   'Cold tyres grip less. They warm faster the harder you push, and on a hot track.',
   'Stuck or rolled? RESET puts you back on the road and mends the car. The repair bill stays.',
   'RESTART starts the race again from the grid.',
+  'RESET mends the car and a puncture; on circuits with PIT STOPS on, a pit stop gives new tyres '
+    + 'or repairs.',
   'Oil on the road is very slippery: go round it, or roll over it in a straight line.',
+  'In rallycross and rally stages, cutting a corner costs a time penalty. On a circuit a big cut '
+    + 'puts you back on the track.',
   'In rallycross events with a joker, take the joker lap once per race.',
   'Towing a trailer: brake earlier and turn wider. Your rig is longer and heavier.',
 ];
