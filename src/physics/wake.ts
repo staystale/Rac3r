@@ -158,6 +158,12 @@ const SIDE_AIR: Record<string, number> = {
   'renolt-cinqt2': 0.45,
   'hiyundai-i20n': 0.55,
   'citrone-see3': 0.55,
+  'kiya-pickanto': 0.6,
+  'fyat-tiposw': 0.7,
+  'ordi-aye3': 0.55,
+  'ordi-arrs2avant': 0.5,
+  'vaxhaul-manta400': 0.5,
+  'pugoat-206': 0.55,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 

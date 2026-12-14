@@ -158,7 +158,15 @@ const BATCH_ROWS: Record<string, CarStat> = {
   // (measured alone at the rally levels, LEVELS=engine:7,body:7,suspension:8,drivetrain:8,
   // quality:8: tools/carstats.mjs citrone-see3 with SEE3=1)
   "citrone-see3": { "topKph": 192, "zeroTo100": 3.2, "brake100": 36.8,
-    "gripG": 1.23, "massKg": 1088, "drive": "4WD", "aids": { "abs": true, "tcs": true } }
+    "gripG": 1.23, "massKg": 1088, "drive": "4WD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone at the rally levels, LEVELS=engine:7,body:8,suspension:8,
+  // drivetrain:8,quality:8: tools/carstats.mjs vaxhaul-manta400 with MANTA400=1)
+  "vaxhaul-manta400": { "topKph": 202, "zeroTo100": 4.8, "brake100": 38.9,
+    "gripG": 1.16, "massKg": 1000, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone at the rally levels, LEVELS=engine:6,body:7,suspension:7,
+  // drivetrain:7,quality:8: tools/carstats.mjs pugoat-206 with PUG206=1)
+  "pugoat-206": { "topKph": 183, "zeroTo100": 5.3, "brake100": 37.2,
+    "gripG": 1.2, "massKg": 1030, "drive": "FWD", "aids": { "abs": true, "tcs": false } }
 };
 
 // The road versions' numbers, each measured as its road version
@@ -357,7 +365,25 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 1.18, "massKg": 1213, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
   // (measured alone: tools/carstats.mjs citrone-see3 with SEE3=1)
   "citrone-see3": { "topKph": 187, "zeroTo100": 9.4, "brake100": 45,
-    "gripG": 0.99, "massKg": 1088, "drive": "FWD", "aids": { "abs": true, "tcs": true } }
+    "gripG": 0.99, "massKg": 1088, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs kiya-pickanto with PICKANTO=1)
+  "kiya-pickanto": { "topKph": 161, "zeroTo100": 13.1, "brake100": 47,
+    "gripG": 0.93, "massKg": 860, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  // (measured alone: tools/carstats.mjs fyat-tiposw with TIPOSW=1)
+  "fyat-tiposw": { "topKph": 193, "zeroTo100": 10, "brake100": 43.9,
+    "gripG": 1.02, "massKg": 1345, "drive": "FWD", "aids": { "abs": true, "tcs": true } },
+  // (measured alone: tools/carstats.mjs ordi-aye3 with A3T=1)
+  "ordi-aye3": { "topKph": 213, "zeroTo100": 8.4, "brake100": 41.4,
+    "gripG": 1.05, "massKg": 1200, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  // (measured alone: tools/carstats.mjs ordi-arrs2avant with RS2AVANT=1)
+  "ordi-arrs2avant": { "topKph": 264, "zeroTo100": 5.6, "brake100": 39.2,
+    "gripG": 1.08, "massKg": 1595, "drive": "4WD", "aids": { "abs": true, "tcs": false } },
+  // (measured alone: tools/carstats.mjs vaxhaul-manta400 with MANTA400=1)
+  "vaxhaul-manta400": { "topKph": 202, "zeroTo100": 7, "brake100": 43.6,
+    "gripG": 1.02, "massKg": 1000, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
+  // (measured alone: tools/carstats.mjs pugoat-206 with PUG206=1)
+  "pugoat-206": { "topKph": 190, "zeroTo100": 10, "brake100": 43.6,
+    "gripG": 0.99, "massKg": 1030, "drive": "FWD", "aids": { "abs": true, "tcs": false } }
 };
 
 /** The batches' numbers (the road versions' over their rally rows). */

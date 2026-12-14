@@ -272,6 +272,12 @@ const REAL_SIZE: Record<string, RealSize> = {
   'renolt-cinqt2': { len: 3.66, wid: 1.75, lf: 1.5309, lr: 0.8991, trackWidth: 1.42 },
   'hiyundai-i20n': { len: 4.04, wid: 1.82, lf: 1.0752, lr: 1.4848, trackWidth: 1.6 },
   'citrone-see3': { len: 3.996, wid: 1.82, lf: 1.0781, lr: 1.4889, trackWidth: 1.618 },
+  'kiya-pickanto': { len: 3.595, wid: 1.595, lf: 0.9063, lr: 1.4787, trackWidth: 1.4 },
+  'fyat-tiposw': { len: 4.571, wid: 1.792, lf: 1.0552, lr: 1.5828, trackWidth: 1.545 },
+  'ordi-aye3': { len: 4.152, wid: 1.735, lf: 0.9801, lr: 1.5329, trackWidth: 1.513 },
+  'ordi-arrs2avant': { len: 4.49, wid: 1.73, lf: 1.0179, lr: 1.5921, trackWidth: 1.46 },
+  'vaxhaul-manta400': { len: 4.4, wid: 1.76, lf: 1.2086, lr: 1.3094, trackWidth: 1.5 },
+  'pugoat-206': { len: 3.835, wid: 1.76, lf: 0.928, lr: 1.514, trackWidth: 1.55 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };
 

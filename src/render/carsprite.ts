@@ -577,6 +577,12 @@ const BATCH_NUM_SPOTS: Record<string, number[]> = {
     cinqt2: [0.38, 2],
     i20n: [0.38, 2],
     see3: [0.38, 2],
+    pickanto: [0.38, 2],
+    tiposw: [0.38, 2],
+    a3t: [0.38, 2],
+    rs2: [0.38, 2],
+    manta400: [0.38, 2],
+    p206: [0.38, 2],
 };
 
 /**

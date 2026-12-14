@@ -207,7 +207,7 @@ function paintLagoona(spr: SpriteCtx): void {
  * (two raised lines), the rake of the rear glass over the stubby tail, the double-chevron nose.
  * @param spr the painting context
  */
-function paintXsarah(spr: SpriteCtx): void {
+export function paintXsarah(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.07, 0.1));
   hatchCabin(spr, { rear: 0.04, roofFrom: 0.14, roofTo: 0.52, screenTo: 0.66, half: 0.7 },

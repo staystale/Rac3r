@@ -15,6 +15,8 @@ import { roadStockRow } from './roadversions.ts';
 import { BATCH3_RALLY } from './newcars4.ts';
 import { BATCH4_RALLY } from './newcars5.ts';
 import { BATCH13_RALLY } from './newcars19.ts';
+import { BATCH14_RALLY } from './newcars21.ts';
+import { FIX } from './core/fixes.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
 
 /** The five agreed stats. */
@@ -151,6 +153,13 @@ const STOCK_LEVELS: Record<string, number[]> = {
   // CAR BATCH 13 (newcars18.ts / newcars19.ts)
   'hiyundai-i20n': [7, 7, 8, 8, 8],
   'citrone-see3': [7, 7, 8, 8, 8],
+  // CAR BATCH 14 (newcars20.ts / newcars21.ts)
+  'kiya-pickanto': [2, 3, 3, 3, 8],
+  'fyat-tiposw': [3, 3, 3, 3, 8],
+  'ordi-aye3': [4, 3, 4, 4, 7],
+  'ordi-arrs2avant': [6, 5, 5, 5, 8],
+  'vaxhaul-manta400': [7, 8, 8, 8, 8],
+  'pugoat-206': [6, 7, 7, 7, 8],
   'smurt-roadstar': [3, 3, 4, 4, 7],
   // the purpose-built cars (EST, the ladder: ENGINE by power to weight - 370+ kW/t 9; BODY by the
   // shell - a carbon tub 9, a steel chassis or spaceframe 7-8; SUSPENSION and DRIVETRAIN by the
@@ -183,6 +192,9 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'adl-enviro400': [3, 3, 3, 3, 8],
   // the F1 teams' own levels (owner 12-08), over the rows above (newcars16.ts)
   ...F1_SPREAD_LEVELS,
+  // car batch 14: the roster cars that gain a race build (core/fixes.ts)
+  ...(FIX.xsarakit ? { 'citrone-xsarah': [7, 7, 8, 7, 8] } : {}),
+  ...(FIX.polorx ? { 'pollo-6r': [8, 8, 8, 8, 8] } : {}),
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -299,6 +311,12 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'renolt-cinqt2': [1.4, 'turbo'],
   'hiyundai-i20n': [1.6, 'turbo'],
   'citrone-see3': [1.6, 'turbo'],
+  'kiya-pickanto': [1.0, 'na'],
+  'fyat-tiposw': [1.6, 'diesel'],
+  'ordi-aye3': [1.8, 'turbo'],
+  'ordi-arrs2avant': [2.2, 'turbo'],
+  'vaxhaul-manta400': [2.4, 'na'],
+  'pugoat-206': [1.6, 'na'],
   'honder-ess2000': [2.0, 'na'], 'smurt-roadstar': [0.7, 'turbo'],
   'track-rwd': [1.6, 'turbo'], 'f2-rwd': [3.4, 'turbo'], 'ts010': [3.5, 'na'],
   'rebelion-r13': [4.5, 'na'], 'naffcar': [5.9, 'na'],
@@ -440,14 +458,14 @@ export function rallyLevels(carId: string): CarLevels | null {
 const rallyRowOf = (carId: string): RosterRow | null => {
   const base = String(carId).split('#')[0];
   if (!rallyLevels(base)) return null;
-  return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY]
+  return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY, ...BATCH14_RALLY]
     .find((row) => row.id === base) ?? null;
 };
 
 // (owner 12-02): The road versions whose rally / RX car is 4WD and the road car not -
 // at the rally DRIVETRAIN level they take its 4WD too (a conversion)
 const RALLY_4WD_CONVERSIONS = new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx',
-  ...BATCH13_RALLY.map((row) => row.id)]);
+  ...BATCH13_RALLY.map((row) => row.id), 'pollo-6r']);
 
 /**
  * Whether a road version at a DRIVETRAIN level has its rally box - at the rally
