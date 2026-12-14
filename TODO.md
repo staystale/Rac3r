@@ -6,7 +6,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 01:30) - the order of work; details in the entries below
 
-RUNNING: BA worker/dakar456 (Dakar 4-6: canyon / dune sea / salt lake on
+RUNNING: BE worker/enginedeath (measure first, then ?enginedeath + ?oillight); BA worker/dakar456 (Dakar 4-6: canyon / dune sea / salt lake on
 the same builder, own hours, ?dakar456, names proposed); BD worker/wrc2 (WRC Portugal Fafe ?fafe + Germany
 Panzerplatte ?panzer, the Acropolis/Sardinia pattern, names proposed).
 MERGED SINCE 01:30: ?nookwedge (entry BUGS), car batch 14 (entry CAR BATCH 14), ?dirtbank (entry BUGS; costs ~1 % elsewhere - owner to judge), ?loadall + ?loadtips
