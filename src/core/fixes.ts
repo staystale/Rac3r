@@ -157,4 +157,25 @@ export const FIX = {
   // press plays 'menu-denied' (the fail sound's opening, brief, at the back press's level) and
   // does nothing else; off, the disabled buttons are silent as before (menu/widgets.ts lockButton)
   menudenied: atLoad('menudenied'),
+  // CAR BATCH 14 (newcars20.ts, newcars21.ts, render/newcarlooks18.ts), each its own switch
+  // ?pickanto=1: the Kiya Pickanto 1.0 joins the roster (newcars20.ts)
+  pickanto: atLoad('pickanto'),
+  // ?tiposw=1: the Fyat Tipo SW joins the roster (newcars20.ts)
+  tiposw: atLoad('tiposw'),
+  // ?a3t=1: the Ordi Aye3 1.8T joins the roster (newcars20.ts)
+  a3t: atLoad('a3t'),
+  // ?rs2avant=1: the Ordi Arr-Ess2 Avant joins the roster (newcars20.ts)
+  rs2avant: atLoad('rs2avant'),
+  // ?manta400=1: the Vaxhaul Mantah 400 joins the roster with its Group B build, reached by
+  // levels (newcars21.ts)
+  manta400: atLoad('manta400'),
+  // ?pug206=1: the Pugoat 206 XS joins the roster with its S1600 build, reached by levels
+  // (newcars21.ts)
+  pug206: atLoad('pug206'),
+  // ?xsarakit=1: the Kit Car race build of the roster's Citrone Xsarah VTS, reached by levels
+  // (newcars21.ts, the Flabia's pair pattern); off, the car stays a plain road car
+  xsarakit: atLoad('xsarakit'),
+  // ?polorx=1: the R Supercar race build of the roster's Folksvagon Pollo, reached by levels
+  // (newcars21.ts, the Flabia's pair pattern); off, the car stays a plain road car
+  polorx: atLoad('polorx'),
 };

@@ -1,6 +1,7 @@
 // carpaint.ts - (owner 11-07, item 4): the stock look of every car's new paint parts and
 // the rims' finishes (cars.ts applyLivery / stockPaint, render/carsprite.ts).
 import { isRoadVersion } from './roadversions.ts';
+import { FIX } from './core/fixes.ts';
 // CHROME and GOLD: two finishes beside the palette, for every part (owner 11-07: "add gold and
 // chrome too"; "can chrome and gold be for every colour body second n 3rd too")
 export const RIM_FINISH: Record<string, string> = { chrome: '#d6d9df', gold: '#c9a227' };
@@ -183,6 +184,12 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'renolt-cinqt2': { third: '#c8102e' },
   'hiyundai-i20n': { third: '#c8102e' },
   'citrone-see3': { third: '#16181d' },
+  'kiya-pickanto': { third: '#16181d' },
+  'fyat-tiposw': { third: '#16181d' },
+  'ordi-aye3': { third: '#16181d' },
+  'ordi-arrs2avant': { third: '#16181d' },
+  'vaxhaul-manta400': { third: '#16181d' },
+  'pugoat-206': { third: '#c8102e' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -402,5 +409,14 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'renolt-cinqt2': { wF: 0.195, wR: 0.225, dia: 0.545, rim: 0.33 },   // 195 55 13 (rear wider)
   'hiyundai-i20n': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
   'citrone-see3': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
+  'kiya-pickanto': { wF: 0.165, wR: 0.165, dia: 0.5536, rim: 0.356 },   // 165 60 14
+  'fyat-tiposw': { wF: 0.205, wR: 0.205, dia: 0.6319, rim: 0.406 },   // 205 55 16
+  'ordi-aye3': { wF: 0.205, wR: 0.205, dia: 0.6319, rim: 0.406 },   // 205 55 16
+  'ordi-arrs2avant': { wF: 0.245, wR: 0.245, dia: 0.6278, rim: 0.432 },   // 245 40 17
+  'vaxhaul-manta400': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
+  'pugoat-206': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
+  // car batch 14: the race builds' gravel tyres of the roster cars that gain one
+  ...(FIX.xsarakit ? { 'citrone-xsarah': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 } } : {}),
+  ...(FIX.polorx ? { 'pollo-6r': { wF: 0.235, wR: 0.235, dia: 0.6198, rim: 0.4318 } } : {}),
 };

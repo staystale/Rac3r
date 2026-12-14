@@ -105,6 +105,9 @@ export const TURBO: Record<string, TurboSpec> = {
   'renolt-cinqt2': { spoolS: 0.7, naShare: 0.45 },
   'hiyundai-i20n': { spoolS: 0.4, naShare: 0.55, antiLag: true },
   'citrone-see3': { spoolS: 0.4, naShare: 0.55, antiLag: true },
+  'fyat-tiposw': { spoolS: 0.6, naShare: 0.45 },
+  'ordi-aye3': { spoolS: 0.7, naShare: 0.5 },
+  'ordi-arrs2avant': { spoolS: 0.7, naShare: 0.45 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 

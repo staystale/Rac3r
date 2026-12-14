@@ -211,7 +211,7 @@ function polloCabin(spr: SpriteCtx): void {
  * TS010's way.
  * @param spr the painting context
  */
-function paintPollo(spr: SpriteCtx): void {
+export function paintPollo(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * polloPlan(x / (len - 1)));
   block(along(0.04), 3, along(0.9), 1, SHINE);

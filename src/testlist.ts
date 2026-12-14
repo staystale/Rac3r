@@ -13,6 +13,22 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'cars14',
+    added: '2026-12-14',
+    name: 'Car batch 14: Kiya Pickanto 1.0, Fyat Tipo SW, Ordi Aye3 1.8T, Ordi Arr-Ess2 Avant, '
+      + 'Vaxhaul Mantah 400, Pugoat 206 XS, and the Xsarah Kit Car and Pollo R Supercar builds',
+    where: 'Test link + &pickanto=1&tiposw=1&a3t=1&rs2avant=1&manta400=1&pug206=1'
+      + '&xsarakit=1&polorx=1 (any one switch alone works): pick each car in the garage and '
+      + 'see its class; upgrade the Mantah 400, the 206, the Xsarah and the Pollo to their race '
+      + 'spec and race Group B, Kit car, Kit car 2.0 and the RX Supercar class',
+    try: 'Look at each car in the garage and in a race (top view); drive it; its size, weight, '
+      + 'power and sound against the real car; a crash for its parts; a roll; at the race levels '
+      + 'its body, box and drive and its kit (flares, wing).',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a part missing or '
+      + 'wrong in a crash, a wrong size beside other cars, a race build not entering its class, '
+      + 'anything different with every switch off.',
+  },
+  {
     id: 'resultspen',
     added: '2026-12-13',
     name: 'Results table: time as driven, penalty, places from both; fits the phone',
