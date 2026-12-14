@@ -333,7 +333,8 @@ interface PenColumn { head: string; text: (racer: ResultRow) => string; pen?: bo
 
 /**
  * The columns of the ?resultspen table: TIME as driven (the estimate's ~ kept), PEN, TOTAL = TIME
- * + PEN (not on a narrow screen: it does not fit 390 px), GAP from the total, BEST only when someone has a lap time.
+ * + PEN (not on a narrow screen: it does not fit 390 px), GAP from the total, BEST only when
+ * someone has a lap time.
  * @param racers the results
  * @param narrow whether the screen is phone-portrait wide
  * @returns the columns after POS and CAR
