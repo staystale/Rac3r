@@ -25,7 +25,7 @@ export interface ResultsActions {
 
 /** One finisher's row (raceflow.ts endRace; the highway's its own fields). */
 export interface ResultRow {
-  car: Car & { spec: Car['spec'] & { name?: string } };
+  car: Car & { spec: Car['spec'] & { name?: string }; driverName?: string };
   player: boolean; num: number; paint?: string;
   pos: number;
   time?: number; penalty: number; total: number;   // s; the penalty added; with it

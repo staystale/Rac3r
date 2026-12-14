@@ -1,0 +1,32 @@
+// game/gridnames.ts - deals the AI field its driver names (?names): a shuffle of drivernames.ts by
+// the race's seed, so a seed always gives the same field its same names and no name twice.
+import { lcg } from '../core/random.ts';
+import { DRIVER_NAMES } from '../drivernames.ts';
+import { FIX } from '../core/fixes.ts';
+import type { GameCar } from './state.ts';
+
+/**
+ * The names of an AI field, one per racer, none twice (more racers than names wrap round);
+ * none without ?names.
+ * @param count the racers
+ * @param seed the race's seed
+ * @returns the names, in grid order
+ */
+export function dealDriverNames(count: number, seed: number): string[] {
+  if (!FIX.names) return [];
+  const rnd = lcg((seed * 13 + 7) >>> 0), pool = [...DRIVER_NAMES], out: string[] = [];
+  for (let i = 0; i < count; i++) {
+    if (!pool.length) pool.push(...DRIVER_NAMES);
+    out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  }
+  return out;
+}
+
+/**
+ * Gives an AI car its driver name, when it has one dealt.
+ * @param car the AI car
+ * @param name its name, or undefined
+ */
+export function giveDriverName(car: GameCar, name: string | undefined): void {
+  if (name) car.driverName = name;
+}
