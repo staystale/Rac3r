@@ -18,6 +18,7 @@ import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
 import { showSceneryList, showRoadList } from './roadpick.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { FIX } from '../core/fixes.ts';
 
 export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 'CIRCUIT',
   thruston: 'UK CIRCUIT',
@@ -316,7 +317,7 @@ function addTrackCard(menu: Menu, grid: HTMLElement, level: Level) {
   addThumb(button, menu.thumbs!, level.id);
   addElement(button, 'span', level.name, 'nm');
   addElement(button, 'span', level.endless ? 'ENDLESS MOTORWAY' : level.fixed ? 'RALLY STAGE · '
-    + THEME_NAMES[level.gen!.theme].name.split(' ')[0] : KIND[level.id] || 'TRACK', 'k');
+    + THEME_NAMES[level.gen!.theme].name.split(' ')[0] : kindOf(level.id), 'k');
   addLength(button, [level]);
 }
 
@@ -360,7 +361,7 @@ function layoutsOf(level: Level, cat: string): Level[] {
  */
 function addVenueCard(menu: Menu, grid: HTMLElement, cat: string, layouts: Level[]) {
   const last = layouts.find((entry) => entry.id === menu.profile.lastLevel),
-    kinds = new Set(layouts.map((entry) => (KIND[entry.id] || 'TRACK').split(' · ')[0]));
+    kinds = new Set(layouts.map((entry) => kindOf(entry.id).split(' · ')[0]));
   const button = addButton(menu, grid, '', () => showLayoutList(menu, cat, layouts[0].venue!),
     'card' + (last ? ' on' : ''));
   addThumb(button, menu.thumbs!, (last || layouts[0]).id);
@@ -368,6 +369,21 @@ function addVenueCard(menu: Menu, grid: HTMLElement, cat: string, layouts: Level
   addElement(button, 'span', (kinds.size === 1 ? [...kinds][0] + ' · ' : '') + layouts.length
     + ' LAYOUTS', 'k');
   addLength(button, layouts);
+}
+
+// the WRC stages: their label reads WRC instead of RALLY STAGE with ?wrclabel
+const WRC_IDS = new Set(['turini', 'turini-1', 'turini-2', 'ouninpohja', 'sardinia', 'safari',
+  'acropolis', 'fafe', 'panzer', 'condor', 'whaanga', 'corsica', 'mexico', 'japan', 'croatia',
+  'estonia']);
+
+/**
+ * A level's kind line on the track list and the setup screen.
+ * @param levelId the level id
+ * @returns the line: KIND's, with ?wrclabel WRC for a WRC stage (WRC · FINLAND)
+ */
+export function kindOf(levelId: string): string {
+  const kind = KIND[levelId] || 'TRACK';
+  return FIX.wrclabel && WRC_IDS.has(levelId) ? kind.replace('RALLY STAGE', 'WRC') : kind;
 }
 
 /**

@@ -5,7 +5,7 @@ const THEME_NAMES = THEMES as Record<string, { name: string }>;
 import { saveProfile } from './profile.ts';
 import { addPane, addButton, addElement } from './widgets.ts';
 import { sfx } from '../audiosfx.ts';
-import { KIND, backToTracks, addGenRows } from './tracks.ts';
+import { kindOf, backToTracks, addGenRows } from './tracks.ts';
 import { showGarage } from './garage.ts';
 import { hideMenu } from '../menu.ts';
 import { buildLevel } from '../world/load.ts';
@@ -83,7 +83,7 @@ function addSetupHeader(menu: Menu, panel: HTMLElement, level: Level) {
   addElement(panel, 'div', level.endless ? 'ENDLESS ROAD · HOW FAR CAN YOU GET?' : level.fixed
     ? `RALLY STAGE · ${THEME_NAMES[level.gen!.theme].name} · `
       + `${level.gen!.km!.toFixed(2)} KM · POINT TO POINT`
-    : level.gen ? 'GENERATED RALLY STAGE · POINT TO POINT' : KIND[level.id] || 'TRACK', 'sub');
+    : level.gen ? 'GENERATED RALLY STAGE · POINT TO POINT' : kindOf(level.id), 'sub');
   if (level.gen && !level.fixed) addGenRows(menu, panel, level);
 }
 

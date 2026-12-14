@@ -12,7 +12,7 @@
 // there). tools/classcheck.mjs walks this table against the roster and prints every class's
 // spread.
 import { classOf, type RosterRow } from './cars.ts';
-import { rallyLevels, stockLevels, type CarLevels } from './carlevels.ts';
+import { rallyLevels, rallyRowOf, stockLevels, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
 import { FIX } from './core/fixes.ts';
 
@@ -274,6 +274,7 @@ export function classMates(carId: string, levels?: CarLevels | null): string[] {
   const build = levels ? buildClassAt(base, levels) : null;
   if (build) return [...build.cars, ...(build.builds || [])];
   const carClass = carClassOf(base);
+  if (carClass && FIX.buildlist) return [...carClass.cars, ...(carClass.builds || [])];
   return carClass ? carClass.cars.slice() : [base];
 }
 
@@ -356,8 +357,9 @@ export function pickerType(row: RosterRow): string {
  * @returns the names
  */
 export function familyTypes(family: string): string[] {
-  // (a class of builds alone - lists no car at stock)
-  return CAR_CLASSES.filter((carClass) => carClass.family === family && carClass.cars.length > 0)
+  // (a class of builds alone lists no car at stock, but with ?buildlist its builds)
+  return CAR_CLASSES.filter((carClass) => carClass.family === family
+    && (carClass.cars.length > 0 || (FIX.buildlist && !!carClass.builds?.length)))
     .map(classLabel);
 }
 
@@ -383,3 +385,50 @@ export function typeText(type: string): string {
 export const classLine = (row: RosterRow): string =>
   classOf(pickerFamily(row))!.name + ' · ' + typeText(pickerType(row));
 
+
+/**
+ * The race series a car is eligible for as a BUILD (?buildlist): the class whose builds list holds
+ * it - BTCC for the Ashtray, GT3 for the GT-Arr. Story will read eligibility from a car's own
+ * levels here (buildClassAt); the Test-mode pickers list every build at its race spec.
+ * @param carId the roster id
+ * @returns the class, or undefined (none, or without ?buildlist)
+ */
+export function seriesOf(carId: string): CarClass | undefined {
+  if (!FIX.buildlist) return undefined;
+  const base = String(carId).split('#')[0];
+  return CAR_CLASSES.find((each) => (each.builds || []).includes(base));
+}
+
+/**
+ * How the Test-mode car pickers list a car under a family and type: as itself (false) in its own
+ * class and, with ?buildlist, as its race build (true) in the series it is eligible for. The
+ * all-classes list holds each car once, as itself.
+ * @param row the car
+ * @param family a CLASSES id, or 'ALL'
+ * @param type a class name (pickerType, familyTypes), or 'ALL'
+ * @returns one flag for each way it is listed there (none: not listed)
+ */
+export function listingsOf(row: RosterRow, family: string, type: string): boolean[] {
+  const matches = (carFamily: string, carType: string) =>
+    (family === 'ALL' || carFamily === family) && (type === 'ALL' || carType === type);
+  const out: boolean[] = [];
+  if (matches(pickerFamily(row), pickerType(row))) out.push(false);
+  const series = family === 'ALL' ? undefined : seriesOf(row.id);
+  if (series && matches(series.family, classLabel(series))) out.push(true);
+  return out;
+}
+
+/**
+ * A build's race name ("Nissun GT-Arr GT3").
+ * @param carId the roster id
+ * @returns the name, or null for a car with no race build
+ */
+export const buildNameOf = (carId: string): string | null => rallyRowOf(carId)?.name ?? null;
+
+/**
+ * Whether a car's class has builds the AI field draws from, at their race levels (?buildlist).
+ * @param carId the roster id
+ * @returns true when its class has builds
+ */
+export const fieldHasBuilds = (carId: string): boolean =>
+  FIX.buildlist && !!carClassOf(carId)?.builds?.length;

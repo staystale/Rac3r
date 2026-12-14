@@ -330,7 +330,7 @@ interface PenColumn { head: string; text: (racer: ResultRow) => string; pen?: bo
 /**
  * The columns of the ?resultspen table: TIME as driven (the estimate's ~ kept), PEN, TOTAL = TIME
  * + PEN (not on a narrow screen: it does not fit 390 px), GAP from the total, BEST only when
- * someone has a lap time.
+ * someone has a lap time and the screen is wide (not on a narrow one: REPAIR needs the room).
  * @param racers the results
  * @param narrow whether the screen is phone-portrait wide
  * @returns the columns after POS and CAR
@@ -339,13 +339,13 @@ function penaltyColumns(racers: ResultRow[], narrow: boolean): PenColumn[] {
   const fmt = formatRaceTime, cols: PenColumn[] = [
     { head: 'TIME', text: (racer) => racer.dnf ? 'DNF'
       : (racer.est ? '~' : '') + fmt(racer.time!) },
-    { head: 'PEN', pen: true, text: (racer) => racer.penalty ? '+' + racer.penalty + ' s' : '' },
+    { head: 'PEN', pen: true, text: (racer) => racer.penalty ? '+' + racer.penalty + ' s' : '-' },
   ];
   const hasBest = racers.some((racer) => racer.best != null);
   if (!narrow) cols.push({ head: 'TOTAL', text: (racer) => racer.dnf ? '' : fmt(racer.total) });
   cols.push({ head: 'GAP', text: (racer) => racer.pos === 1 || racer.dnf ? ''
     : '+' + racer.gap!.toFixed(2) });
-  if (hasBest) cols.push({ head: 'BEST',
+  if (hasBest && !narrow) cols.push({ head: 'BEST',
     text: (racer) => racer.best != null ? fmt(racer.best) : '-' });
   cols.push({ head: 'REPAIR', text: (racer) => racer.bill
     ? '£' + racer.bill.toLocaleString('en-GB') : '-' });
@@ -361,7 +361,7 @@ function penaltyColumns(racers: ResultRow[], narrow: boolean): PenColumn[] {
  */
 function showPenaltyTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   const racers = flow.results, cols = penaltyColumns(racers, window.innerWidth <= 480);
-  // (a BEST column leaves less room for the name on a narrow screen)
+  // (a BEST column, on a wide screen only, leaves less room for the name)
   const cap = cols.some((col) => col.head === 'BEST') ? NAME_CAP : NAME_CAP_WIDE;
   const panel = addPane(menu, true);
   addElement(panel, 'h2', 'RESULTS');
@@ -375,7 +375,9 @@ function showPenaltyTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   for (const racer of racers) {
     const cls = racer.player ? 'me' : '';
     addRacerCells(grid, racer, cls, racerLabel(racer, menu.profile, cap));
-    for (const col of cols) addElement(grid, 'div', col.text(racer), col.pen ? 'pen' : cls);
+    for (const col of cols) {
+      addElement(grid, 'div', col.text(racer), col.pen && racer.penalty ? 'pen' : cls);
+    }
   }
   startJingleIfAsked(grid, act);
   addResultsNotes(panel, flow, racers);

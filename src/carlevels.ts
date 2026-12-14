@@ -465,7 +465,7 @@ export function rallyLevels(carId: string): CarLevels | null {
  * @param carId the roster id (an AI's "id#n" too)
  * @returns the row, or null
  */
-const rallyRowOf = (carId: string): RosterRow | null => {
+export const rallyRowOf = (carId: string): RosterRow | null => {
   const base = String(carId).split('#')[0];
   if (!rallyLevels(base)) return null;
   return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY, ...BATCH14_RALLY,

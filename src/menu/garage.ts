@@ -25,13 +25,44 @@ import { TRAILER_CHOICES, isTractorId } from '../physics/trailer.ts';
 import { showUpgrades } from './upgrades.ts';
 import { addStatSections } from './statsections.ts';
 import {
-  pickerFamily, pickerType, familyTypes, typeText,
-  carNameAt,
+  pickerFamily, familyTypes, typeText, carNameAt, listingsOf, seriesOf, buildNameOf,
+  classLabel as seriesLabel,
 } from '../carclass.ts';
-import { levelsOf } from '../carlevels.ts';
+import { levelsOf, rallyLevels, STAT_NAMES } from '../carlevels.ts';
 import { sfx } from '../audiosfx.ts';
 import { FIX } from '../core/fixes.ts';
 
+
+/** A picker entry: a car, and whether it is listed as its race build (?buildlist). */
+interface PickEntry { car: RosterRow; build: boolean }
+
+/**
+ * Whether a road version's saved levels are its race levels (?buildlist).
+ * @param profile the profile (its test-garage levels)
+ * @param carId the car
+ * @returns true at race levels
+ */
+function atRaceLevels(profile: Menu['profile'], carId: string): boolean {
+  const race = rallyLevels(carId), saved = levelsOf(carId, (profile.levels || {})[carId]);
+  return !!race && !!saved && STAT_NAMES.every((stat) => saved[stat] === race[stat]);
+}
+
+/**
+ * ?buildlist: the Test-mode garage fixes a car's spec by the list it is picked from - a road
+ * version at its race levels as a series' build, at stock anywhere else.
+ * @param profile the profile (its test-garage levels)
+ * @param carId the road version
+ * @param asBuild whether it is picked as its race build
+ */
+function setSpec(profile: Menu['profile'], carId: string, asBuild: boolean): void {
+  const race = rallyLevels(carId);
+  if (!race || atRaceLevels(profile, carId) === asBuild) return;
+  const levels = { ...(profile.levels || {}) };
+  if (asBuild) levels[carId] = { ...race };
+  else delete levels[carId];
+  profile.levels = levels;
+  saveProfile(profile);
+}
 
 /**
  * CAR PICKER filtered CLASS -> TYPE -> car. Only classes / types you own a car in are
@@ -46,20 +77,28 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   onPick: (car: RosterRow) => void, pickCar: CarSlot) {
   const owned = () => ROSTER.filter((car) => menu.profile.unlocked.includes(car.id));
   const cur = () => ROSTER.find((car) => car.id === pickCar.get())!;
-  let filterClass = pickerFamily(cur()), filterSub = 'ALL';
+  // (?buildlist: an entry is a car, or a road version as its race build in its series' list)
+  let asBuild = FIX.buildlist && atRaceLevels(menu.profile, pickCar.get());
+  const startSeries = asBuild ? seriesOf(pickCar.get()) : undefined;
+  let filterClass = startSeries ? startSeries.family : pickerFamily(cur()),
+    filterSub = startSeries ? seriesLabel(startSeries) : 'ALL';
+  const entries = () => owned().flatMap((car) => listingsOf(car, filterClass, filterSub)
+    .map((build) => ({ car, build })));
+  const here = (entry: PickEntry) => entry.car.id === pickCar.get() && entry.build === asBuild;
+  const choose = (entry: PickEntry) => {
+    pickCar.set(entry.car.id);
+    asBuild = entry.build;
+  };
   const clsList = () => ['ALL', ...CLASSES.filter((cls) => owned().some((car) =>
-    pickerFamily(car) === cls.id)).map((cls) => cls.id)];
+    listingsOf(car, cls.id, 'ALL').length)).map((cls) => cls.id)];
   const subList = () => filterClass === 'ALL' ? ['ALL']
     : ['ALL', ...familyTypes(filterClass).filter((sub) => owned().some((car) =>
-    pickerFamily(car) === filterClass && pickerType(car) === sub))];
-  const cars = () => owned().filter((car) => (filterClass === 'ALL'
-    || pickerFamily(car) === filterClass)
-    && (filterSub === 'ALL' || pickerType(car) === filterSub));
+    listingsOf(car, filterClass, sub).length))];
   const step = (list: string[], value: string, delta: number) => list[(list.indexOf(value) + delta
     + list.length) % list.length];
   const fit = () => {
-    const list = cars();
-  if (!list.some((car) => car.id === pickCar.get())) pickCar.set(list[0].id);
+    const list = entries();
+    if (!list.some(here)) choose(list.find((entry) => entry.car.id === pickCar.get()) || list[0]);
   };
   // one boxed group; each row: TAG (coloured) ◀ value ▶ — the value takes the tag's colour so the
   // three read as a set
@@ -86,22 +125,22 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   fit();
   paint();
   });
-  const lbl = row('CAR', MENU_COL.fg, () => {
-    pickCar.set(step(cars().map((car) => car.id), pickCar.get(), -1));
-  paint();
-  },
-    () => {
-      pickCar.set(step(cars().map((car) => car.id), pickCar.get(), 1));
+  const moveCar = (delta: number) => () => {
+    const list = entries();
+    choose(list[(list.findIndex(here) + delta + list.length) % list.length]);
     paint();
-    });
+  };
+  const lbl = row('CAR', MENU_COL.fg, moveCar(-1), moveCar(1));
   lbl.classList.add('car');
   const paint = () => {
-    const car = cur(), total = cars().length, index = cars().findIndex((x) => x.id === car.id)
-      + 1;
+    const car = cur(), list = entries(), total = list.length, index = list.findIndex(here) + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
     subLabel.textContent = filterSub === 'ALL' ? 'ALL' : typeText(filterSub);
-    // (a road version in its rally class shows its spec tag)
-    const name = carNameAt(car, levelsOf(car.id, (menu.profile.levels || {})[car.id]));
+    // (a road version in its rally class shows its spec tag; with ?buildlist a build shows its
+    // race name at its race levels, any other entry of a road version at its stock)
+    if (FIX.buildlist) setSpec(menu.profile, car.id, asBuild);
+    const name = (asBuild ? buildNameOf(car.id) : null)
+      ?? carNameAt(car, levelsOf(car.id, (menu.profile.levels || {})[car.id]));
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
     onPick(car);
   };
@@ -134,7 +173,7 @@ function addPaintButton(menu: Menu, buttonRow: HTMLElement, isRims = false): () 
  */
 function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
   addButton(menu, buttonRow, 'UPGRADES',
-    () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)));
+    () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)), '', FIX.buildlist);
 }
 
 /**
@@ -146,7 +185,8 @@ function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
  */
 function addGarageSections(menu: Menu, parent: HTMLElement, carId: string, repaint: () => void) {
   addStatSections(menu, parent, carId, { open: (stat) => showUpgrades(menu, carId,
-    () => showGarage(menu), stat), openTyres: () => showTyreShop(menu), repaint });
+    () => showGarage(menu), stat), openTyres: () => showTyreShop(menu), repaint,
+    specLocked: FIX.buildlist });
 }
 
 /** Which car a picker moves: get the id, set a new one. */

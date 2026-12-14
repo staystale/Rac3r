@@ -79,7 +79,7 @@ export function rowMarkup(row: StatRow, ref: StatRow): string {
 
 /** The car and what a section's taps open. */
 interface SectionCtx { menu: Menu; carId: string; open: (stat: StatName) => void;
-  onReady: () => void }
+  onReady: () => void; specLocked?: boolean }
 
 /**
  * One stat's panel.
@@ -102,6 +102,7 @@ function addStatSection(ctx: SectionCtx, parent: HTMLElement, info: StatInfo) {
   const ref = statRows(menu, carId, info.stat, stock, CAR_STATS[carId] || {});
   now.forEach((row, i) => {
     const line = addElement(text, 'div', rowMarkup(row, ref[i]), 'sub');
+    if (ctx.specLocked) return;
     line.style.cursor = 'pointer';
     line.addEventListener('click', () => {
       sfx('menu-tap');
@@ -110,7 +111,7 @@ function addStatSection(ctx: SectionCtx, parent: HTMLElement, info: StatInfo) {
   });
   if (!levels) return;
   addButton(menu, control, info.isBuilt ? 'UPGRADE ▸' : 'COMING ▸', () => ctx.open(info.stat),
-    info.isBuilt ? 'go' : '');
+    info.isBuilt ? 'go' : '', !!ctx.specLocked);
 }
 
 /**
@@ -143,13 +144,15 @@ function addUnitsChip(menu: Menu, parent: HTMLElement, repaint: () => void) {
  * @param taps.open a stat's upgrade screen
  * @param taps.openTyres the tyre shop
  * @param taps.repaint redraws the sections
+ * @param taps.specLocked true when the upgrade buttons are locked (?buildlist: Test mode)
  */
 export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
-  taps: { open: (stat: StatName) => void; openTyres: () => void; repaint: () => void }) {
+  taps: { open: (stat: StatName) => void; openTyres: () => void; repaint: () => void;
+    specLocked?: boolean }) {
   parent.innerHTML = '';
   parent.className = 'statgrid';
   addUnitsChip(menu, parent, taps.repaint);
-  const ctx = { menu, carId, open: taps.open, onReady: taps.repaint };
+  const ctx = { menu, carId, open: taps.open, onReady: taps.repaint, specLocked: taps.specLocked };
   for (const info of STATS) addStatSection(ctx, parent, info);
   const car = ROSTER.find((row) => row.id === carId)!;
   const tyre = fittedTyre(car, (menu.profile.tyres || {})[carId]),
