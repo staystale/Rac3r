@@ -122,6 +122,8 @@ function main() {
     'airbrake-1': fadeOut(hissCut('tyreliquid/puncture.wav', 'puncture', 1), 0.3),
     'airbrake-2': fadeOut(hissCut('tyreliquid/slowstart.wav', 'slowpunct', 0.7), 0.12),
     'airbrake-3': fadeOut(hissCut('tyreliquid/blowout.wav', 'blowout', 0.8), 0.12),
+    'airbrake-4': fadeOut(hissCut('tyreliquid/blowout.wav', 'blowout', 1), 0.12),
+    'airbrake-5': fadeOut(broadband(0.5, 0.5, beepDb).subarray(0, secs(0.5)), 0.12),
     'reverse-beep-1': beeper(toneWave(1000, 5, false, long), 0.5, 0.5, beepDb),
     'reverse-beep-2': beeper(toneWave(1250, 8, true, long), 0.5, 0.5, beepDb),
     'reverse-beep-3': beeper(toneWave(800, 5, false, long), 0.5, 0.5, beepDb),

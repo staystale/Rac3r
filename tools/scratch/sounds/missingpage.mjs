@@ -17,7 +17,9 @@ const CARDS = [
     ask: 'Which are right?', options: [
       opt('airbrake-1.wav', 'from the puncture hiss, 0.7 s'),
       opt('airbrake-2.wav', 'from the slow puncture, slowed, 0.5 s'),
-      opt('airbrake-3.wav', 'from the blow-out, slowed, 0.6 s')] },
+      opt('airbrake-3.wav', 'from the blow-out, slowed, 0.6 s'),
+      opt('airbrake-4.wav', 'NEW: the blow-out hiss at normal speed (not slowed)'),
+      opt('airbrake-5.wav', 'NEW: the broadband shh, played once')] },
   { code: 'C', title: 'REVERSE BEEPER: lorries and buses reversing',
     what: 'Synthesised, two beeps each (0.5 s on, 0.5 s off), at the menu tap\'s level.',
     ask: 'Which are right?', options: [
