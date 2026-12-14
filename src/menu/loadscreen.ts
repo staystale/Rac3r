@@ -10,6 +10,8 @@
 // from here once the code runs: the bar, its blue flash and the fade are this screen's.
 import { MENU_FACES, PRESS_BLINK_CSS, PRESS_BLINK_MS } from './pixelstyle.ts';
 import { MENU_COL } from './palette.ts';
+import { FIX } from '../core/fixes.ts';
+import { pickLoadTip } from './loadtips.ts';
 
 // ms the screen takes to fade out over the fly-in's first frames
 const FADE_MS = 250;
@@ -31,6 +33,8 @@ const LOOK_CSS = `
 #loadscreen .name { font-family: R3Title, monospace; font-size: clamp(14px, 4.2vw, 22px);
   line-height: 1.35; letter-spacing: .02em; color: #ff4a1a; overflow-wrap: anywhere;
   text-shadow: 2px 2px 0 #000, 3px 3px 0 #5a2f1c; text-transform: uppercase; }
+#loadscreen .tip { font-family: R3Small, monospace; font-size: 16px; line-height: 1.35;
+  letter-spacing: .02em; color: ${MENU_COL.fg}; overflow-wrap: anywhere; }
 #loadscreen .well { height: 18px; background: ${MENU_COL.well}; border: 2px solid #000;
   box-shadow: inset 0 0 0 2px #3a2018; overflow: hidden; }
 #loadscreen .fill { height: 100%; background: ${MENU_COL.accent}; transform-origin: 0 50%;
@@ -92,11 +96,13 @@ function controlScreen(root: HTMLElement): LoadScreen {
     root.addEventListener(kind, swallow, { passive: false });
   const nameEl = root.querySelector('.name') as HTMLElement;
   const fill = root.querySelector('.fill') as HTMLElement;
+  const tipEl = root.querySelector('.tip') as HTMLElement | null;
   let fadeTimer = 0;
   return {
     show(name: string) {
       clearTimeout(fadeTimer);
       nameEl.textContent = name;
+      if (tipEl) tipEl.textContent = pickLoadTip();
       fill.className = 'fill';
       fill.style.transition = 'none';
       fill.style.transform = 'scaleX(0)';
@@ -134,7 +140,8 @@ export function createLoadScreen(): LoadScreen {
   root.id = 'loadscreen';
   root.className = 'gone';
   root.innerHTML = '<div class="pane"><div class="what">LOADING</div><div class="name"></div>'
-    + '<div class="well"><div class="fill"></div></div></div>';
+    + '<div class="well"><div class="fill"></div></div>'
+    + (FIX.loadtips ? '<div class="tip"></div>' : '') + '</div>';
   document.body.appendChild(root);
   return controlScreen(root);
 }
