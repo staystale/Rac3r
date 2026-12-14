@@ -56,7 +56,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   killder: 'RALLY STAGE · FOREST', 'slidden-hill': 'RALLYCROSS', 'grass-track': 'AUTOGRASS',
   'stock-car': 'OVAL', oldwobbly: 'OVAL · SPEEDWAY', naffcar: 'OVAL', dieatona: 'SUPERSPEEDWAY',
   'dieatona-road': 'SUPERSPEEDWAY · ROAD COURSE', sandbox: 'CIRCUIT',
-  'bowling-alley': 'TEST GROUND', 'rough-patch': 'TEST GROUND' };
+  'bowling-alley': 'TEST GROUND', testcentre: 'TRAINING GROUND', 'rough-patch': 'TEST GROUND' };
 // TRACK CATEGORIES (the kind of each level: world/levels/category.ts). ALL TRACKS keeps the old
 // flat grid one tap away.
 const CATS = [

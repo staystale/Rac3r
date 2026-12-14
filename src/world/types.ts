@@ -1,7 +1,6 @@
 // Shared world data shapes; this file grows as files are converted.
 import type { Branches, RacingLine } from "../ai/types.ts";
 import type { HwState } from '../highway/hwtypes.ts';
-
 // What a wheel leaves behind on a surface.
 export interface Mark {
   rgb: string;
@@ -551,6 +550,7 @@ export interface Level {
   scenery?: string;   // highway.ts: the scenery the road runs through (presets.ts HW_SCENERY)
   _layout?: number;   // highway.ts
   barriers?: Barrier[];
+  bays?: import("./bays.ts").Bay[];   // parking bays
   solids?: Solid[];
   crossings?: Crossing[];   // its drivable bridges and tunnels (world/crossings.ts)
   paint: Paint[];
