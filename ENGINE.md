@@ -1162,6 +1162,16 @@ reset path (note in `enginedeath.ts`).
 `?oillight=1`: `engineLights(car, true)` lights the oil can amber (state 1) from the first moment
 `oilLeak > 0` (`hud/enginelights.ts`); low oil and a seize stay flashing red. `stepEngine` is not
 touched: `tools/scratch/_enginedeath-oil.mjs` shows `seizeT` and the seize second equal before and after.
+LORRY SOUNDS (`?lorrysounds=1`, `game/lorrysounds.ts stepLorrySounds`, from `moresounds.ts`): a lorry or
+bus is a car whose `carclass.ts carClassOf(spec.id).type` is Truck or Bus (a tractor unit with or
+without its trailer too); yours, the AI racers' (`game.ai`) and the unparked traffic's
+(`game.traffic.list`), by distance from you. AIR BRAKE (sfx `airbrake`, reach 60 m, once): speed
+under 1 m/s after it has been over 5 m/s; not again until it has moved off. REVERSE BEEP (sfx
+`reverse-beep`, reach 50 m): along-speed under -0.5 m/s; the 2 s file (two beeps, the owner's 1.5 s plus a closing gap) is asked again as
+each play ends; only the nearest 3 reversers beep; `stopSfx` fades all beeps when the last reverser
+stops (a beeper that stops while another still reverses lets its play end, up to 1.5 s). Both show
+in the phone report's sfx line (`takeReportSfx`). The files are the owner's picks airbrake-5 and
+reverse-beep-1 (`tools/sounds/rec/sfx/`), levelled as made (gainDb 0).
 OIL: `world/oil.ts` - a wear cell's cover 'oil' like the tyres' water
 (`wet.ts oilSurface`: a third of the base's grip; drawn by the GPU field as kind 5, like ice
 but purple). Spilled by a cracked sump (`engineheat.ts`), a big hit or a rollover impact

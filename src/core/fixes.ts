@@ -224,4 +224,9 @@ export const FIX = {
   // 22 m/s, falling to 0.6 at 32 m/s (ai/planBrake.ts). It braked into the bend, the front
   // saturated and the car slid 22-28 m wide (the over-slide brake release was not the cause)
   overbrake: atLoad('overbrake'),
+  // ?lorrysounds=1: a lorry or bus (carclass type Truck or Bus, a tractor unit with or without
+  // its trailer) hisses its air brake once as it comes to a stop (below 1 m/s after over 5 m/s),
+  // and beeps (2 s file, looped) while it reverses (along-speed under -0.5 m/s); the player's,
+  // the field's and the traffic's by distance, the nearest 3 beepers only (game/lorrysounds.ts)
+  lorrysounds: atLoad('lorrysounds'),
 };

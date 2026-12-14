@@ -795,6 +795,7 @@
  "sfx": {
   "abs-toggle": "sfx/abs-toggle.wav",
   "accolade": "sfx/accolade.wav",
+  "airbrake": "sfx/airbrake.wav",
   "buy": "sfx/buy.wav",
   "checkpoint": "sfx/checkpoint.wav",
   "cheer-1": "sfx/cheer-1.wav",
@@ -834,6 +835,7 @@
   "paint-b": "sfx/paint-b.wav",
   "poof-5": "sfx/poof-5.wav",
   "repair": "sfx/repair.wav",
+  "reverse-beep": "sfx/reverse-beep.wav",
   "sheep-1": "sfx/sheep-1.wav",
   "sheep-2": "sfx/sheep-2.wav",
   "sheep-4": "sfx/sheep-4.wav",

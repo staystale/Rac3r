@@ -146,6 +146,13 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   // down and cuts out in 0.7 s; at the level it was made (peak -3 dBFS), heard as far as another
   // car's engine and a little more
   'engine-death': { files: ['engine-death'], mode: 'one', gainDb: 0, group: 'world', reachM: 80 },
+  // a lorry or bus coming to a stop (?lorrysounds, game/lorrysounds.ts): the broadband hiss once,
+  // at the level it was made
+  'airbrake': { files: ['airbrake'], mode: 'one', gainDb: 0, group: 'world', reachM: 60 },
+  // a lorry or bus reversing (?lorrysounds): the 2 s file of two beeps and their gaps, asked again
+  // as it ends while it backs up; the 1 kHz square beep carries a little less far than an engine
+  'reverse-beep': { files: ['reverse-beep'], mode: 'one', gainDb: 0, group: 'world',
+    reachM: 50 },
 };
 
 // the loop: the fuel flowing while a car refuels (the file has its own fades; it is started again

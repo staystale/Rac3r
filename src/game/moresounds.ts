@@ -2,7 +2,8 @@
 // needs watching each frame rather than a call at one place - YOUR handbrake's pull and release,
 // the indicator's ticks, the start lights' beeps and GO, the chequered flag and the crowd at the
 // finish, the animals near you and the ones you hit, a hay bale hit, thunder in heavy rain, a train
-// passing a rail bridge, an engine killed by damage. The one-off events (lights, ABS, TCS, the
+// passing a rail bridge, an engine killed by damage (a lorry's air brake and reverse beeper:
+// lorrysounds.ts). The one-off events (lights, ABS, TCS, the
 // pit stop, the garage ...) call sfx() where they happen. Read only: nothing here changes the
 // sim. Silent on the menu, at pause, behind the loading screen and a walkthrough, as the sirens
 // are.
@@ -18,6 +19,7 @@ import { takeWorldHits } from '../crashqueue.ts';
 import { sfx, sfxRandom, followSfx } from '../audiosfx.ts';
 import { startLightning } from '../world/daylight.ts';
 import { FIX } from '../core/fixes.ts';
+import { stepLorrySounds } from './lorrysounds.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { Prop } from '../world/types.ts';
@@ -309,4 +311,5 @@ export function stepMoreSounds(): void {
   stepThunder(nowS);
   stepTrains();
   stepEngineDeath();
+  stepLorrySounds();
 }
