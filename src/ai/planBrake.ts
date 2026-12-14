@@ -5,8 +5,14 @@
 // car's speed 26.3 -> 26.1 m/s, front slip 0.25 rad against a peak of 0.10, 8 m wide at the
 // hairpin). The decel at a point is cut by what the cornering there uses.
 
+import { FIX } from "../core/fixes.ts";
+
 // share of the circle's grip the cornering may use before braking is cut to the floor
 const USED_MAX = 0.95;
+// ?dirtbank: the share of the cornering grip the plan counts as the circle's radius. A car braking
+// hard into a bend slides its front wide well inside the grip it holds in a steady turn (MEASURED,
+// Nitrous Nook: at 0.7 g braking and 0.35 g across, front slip 0.3 rad, 6 m wide, onto the bank)
+const COMBINED_SHARE = 0.8;
 
 /**
  * The braking decel left at a point that is also cornering.
@@ -18,7 +24,8 @@ const USED_MAX = 0.95;
  */
 export function brakeLeft(brakeDecel: number, speed: number, radius: number,
   cornerGrip: number): number {
-  const used = Math.min(USED_MAX, speed * speed / (Math.max(1, radius) * Math.max(1, cornerGrip)));
+  const circle = FIX.dirtbank ? cornerGrip * COMBINED_SHARE : cornerGrip;
+  const used = Math.min(USED_MAX, speed * speed / (Math.max(1, radius) * Math.max(1, circle)));
   return brakeDecel * Math.sqrt(1 - used * used);
 }
 

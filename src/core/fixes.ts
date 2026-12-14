@@ -142,6 +142,10 @@ export const FIX = {
   // gap (ai/airSpan.ts), so it brakes before the kicker, not after the landing (Nitrous Nook: it
   // landed 6 m/s over the plan, 45 m short of the hairpin, and wedged on the bank)
   nookwedge: atLoad('nookwedge'),
+  // ?dirtbank=1: the speed plan's braking into a bend counts 0.8 of the cornering grip as the
+  // friction circle's radius (ai/planBrake.ts), so the AI is slower into bends it brakes for and
+  // keeps its front (Nitrous Nook's bend after the crossover: it slid 6 m wide onto the bank)
+  dirtbank: atLoad('dirtbank'),
   // ?resultspen=1 (owner 12-13: penalties written but not applied to the places): the results
   // table's TIME is the time as driven, PEN the penalty, GAP and the order from both (a TOTAL
   // column where it fits); a stage car's predicted time (home before your green, or not yet

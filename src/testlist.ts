@@ -218,4 +218,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'An AI car stopped against the bank after the hairpin, cars crawling up to the jump, '
       + 'cars that no longer clear the jump, or any change with the switch off.',
   },
+  {
+    id: 'dirtbank',
+    added: '2026-12-14',
+    name: 'AI: slower into a bend it is still braking for',
+    where: 'Test link + &nookwedge=1&dirtbank=1 (Nitrous Nook rallycross race, AI Realish or up)',
+    try: 'Race Nitrous Nook with AI for a few laps. The AI cars brake a little more before the '
+      + 'bend at the end of the long diagonal and stay on the road round it. (Before: on the '
+      + 'hardest level a car slid wide there onto the bank, sat stuck and was put back.) Other '
+      + 'tracks: the AI should look the same, a little more careful braking into corners at most.',
+    wrong: 'An AI car stopped against the bank after the diagonal, cars crawling into every '
+      + 'corner, cars much slower than before on any track, or any change with the switches off.',
+  },
 ];
