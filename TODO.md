@@ -6,11 +6,11 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BS worker/wrc5 (WRC Japan ?japan + Croatia ?croatia); BQ worker/tcpark (AI forward parking, resumed on the real cars).
+RUNNING: BT car batch 15 proposal (read-only); BS worker/wrc5 (WRC Japan ?japan + Croatia ?croatia); BQ worker/tcpark (AI forward parking, resumed on the real cars).
 MERGED 12-14 (behind switches, on the owner's link): ?nookwedge + ?dirtbank (entry BUGS; dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
-(design PASSED; wired with the Test Centre), ?enginedeath + ?oillight (entry item 5), ?overbrake (entry AI OFF THE ROAD; everywhere by speed), ?lorrysounds (entry MISSING SOUNDS), ?gravelai (entry AI OFF THE ROAD), ?loosemass (COLLISIONS part 2), ?rigputback now also your own highway reset, ?condor + ?whaanga (WRC), ?names, ?tcmap (Test Centre level), ?corsica + ?mexico (WRC), Test Centre fixes (real parked cars, smooth roundabouts), ?racenum, Test Centre lamps (own 52 street lights) + ?tclicence (L plates on every car there) + ?markcull (pixel-identical; NO frame gain measured on the loaded laptop - not to be passed until measured). PASSED + DEFAULT: walkstyle.
+(design PASSED; wired with the Test Centre), ?enginedeath + ?oillight (entry item 5), ?overbrake (entry AI OFF THE ROAD; everywhere by speed), ?lorrysounds (entry MISSING SOUNDS), ?gravelai (entry AI OFF THE ROAD), ?loosemass (COLLISIONS part 2), ?rigputback now also your own highway reset, ?condor + ?whaanga (WRC), ?names, ?tcmap (Test Centre level), ?corsica + ?mexico (WRC), Test Centre fixes 1+2 (real parked car bodies, smooth roundabouts, chevrons, UK markings), ?racenum, Test Centre lamps (own 52 street lights) + ?tclicence (L plates on every car there) + ?markcull (pixel-identical; NO frame gain measured on the loaded laptop - not to be passed until measured). PASSED + DEFAULT: walkstyle.
 NEXT: Test Centre learner traffic + give-way (?tctraffic) after BQ's parking (same AI code); WRC Estonia; tracks.
 FOR THE OWNER: sounds on _listen/missing-sounds (AV: engine death 1-3, air brake 1-3, reverse beep
 1-4: PICKED 12-14); HILLS: owner leave Spikes Peak.
