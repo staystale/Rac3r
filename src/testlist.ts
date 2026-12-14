@@ -235,6 +235,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with the switch off.',
   },
   {
+    id: 'estonia',
+    added: '2026-12-14',
+    name: 'Rally stage: Estonian Lift-Off (Estonia)',
+    where: 'Test link + &estonia=1: TRACK SELECT, RALLY STAGES, Estonian Lift-Off',
+    try: 'Drive the whole stage: a 2.6 km fast gravel road through pine and birch forest with '
+      + 'open fields and five jumps, small ones first and the last the biggest. Look at it upright '
+      + 'and sideways. Can you read each crest in time, are the landings fair, and does the '
+      + 'next bend come too soon after a jump?',
+    wrong: 'A tree, boulder, bale or crowd on the road or in a landing, a jump that stops the car '
+      + 'dead or throws it over, a crest you cannot see coming, or anything different with the '
+      + 'switch off.',
+  },
+  {
     id: 'enginedeath',
     added: '2026-12-14',
     name: 'A crushed engine dies',

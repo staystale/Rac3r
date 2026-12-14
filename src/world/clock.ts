@@ -42,7 +42,7 @@ const CLIMATE_OF: Record<string, Climate> = {
   'dakar-4': 'desert', 'dakar-5': 'desert', 'dakar-6': 'desert',
   lalively: 'warm', xgayms: 'warm', 'sst-lalively': 'warm', sstlalively: 'warm', dieatona: 'warm',
   sardinia: 'warm', acropolis: 'warm', fafe: 'warm', condor: 'warm', whaanga: 'warm',
-  corsica: 'warm', mexico: 'warm', japan: 'warm', croatia: 'warm',
+  corsica: 'warm', mexico: 'warm', japan: 'warm', croatia: 'warm', estonia: 'warm',
   moanaco: 'warm', nitrousnook: 'warm',
   'sst-nitrousnook': 'warm',
   sstnitrous: 'warm',

@@ -31,6 +31,8 @@ Written by `node tools/creditsmd.mjs` from `src/creditsdata.ts` - edit the list 
 - Japan (the Rally Japan stage): the heights of the road - Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological Survey, via Open Topo Data - [public domain](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1)
 - Croatia (the Croatia Rally stage): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
 - Croatia (the Croatia Rally stage): the heights of the road - Copernicus EU-DEM (25 m), via Open Topo Data - [Copernicus open data](https://land.copernicus.eu/imagery-in-situ/eu-dem)
+- Estonia (the Rally Estonia stage): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
+- Estonia (the Rally Estonia stage): the heights of the road - Copernicus EU-DEM (25 m), via Open Topo Data - [Copernicus open data](https://land.copernicus.eu/imagery-in-situ/eu-dem)
 - Safari (the Kenya Safari Rally stage): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
 - Safari (the Kenya Safari Rally stage): the heights of the road - Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological Survey, via Open Topo Data - [public domain](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1)
 - Spikes Peak (the hill climb): the road - © OpenStreetMap contributors - [ODbL](https://www.openstreetmap.org/copyright)
