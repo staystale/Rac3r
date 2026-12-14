@@ -36,6 +36,8 @@ import type { AiCar, DriveInput, TrafficCar, TrafficEnt, TrafficVehicle } from '
 import { boxGap } from './policeHeat.ts';
 import type { Heat, Suspect } from './policeHeat.ts';
 import { wakeWaiting } from './policeWake.ts';
+import { FIX } from '../core/fixes.ts';
+import { parkCar, releaseCar, standingInput } from './standing.ts';
 
 // the share of the cars put back that are police, and the share while police are due (MEASURED,
 // tools/scratch/_police.mjs survey: at 1 / 30 an oncoming police car every 0.3-0.8 km - you sped
@@ -275,6 +277,8 @@ function putWaiting(ctx: TrafficCtx, slot: TrafficCar, ents: TrafficEnt[]): bool
   Object.assign(slot, { lane: 0, laneT: 0, laneOff: geo(ctx).own[0], s: place.s, off: place.off,
     kOff: null });
   slot.police!.mode = 'wait';
+  // (?parkedsys: engine off, woken only by a crime near it: ai/policeWake.ts)
+  if (FIX.parkedsys) parkCar(slot.car, { event: 'crime' }, 'police');
   ordersOf(ctx).waiting++;
   return true;
 }
@@ -292,7 +296,8 @@ export function drivePolice(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv,
   speed: number): boolean {
   const mode = slot.police!.mode, car = slot.car;
   if (mode === 'wait') {
-    if (slot.phys) drivePhysics(ctx, slot, env, speed, 0, 0, PARKED);
+    const held = FIX.parkedsys ? standingInput(car) : PARKED;
+    if (slot.phys) drivePhysics(ctx, slot, env, speed, 0, 0, held);
     else {
       car.vx = car.vy = slot.vAl = 0;
       slot.deadT = 0;
@@ -403,6 +408,8 @@ function ramAt(ram: RamCtx, seat: number, stars: number, speed: number): DriveIn
  * @param slot the police car
  */
 export function makeChaser(ctx: TrafficCtx, slot: TrafficCar) {
+  // (a chaser's engine is running, however it came to be one)
+  if (FIX.parkedsys) releaseCar(slot.car);
   seatRacer(ctx, slot, CHASE_DIFF, CHASE_AGG);
   slot.broke = null;
   // (a chaser never leaves the road or stops for fuel - ai/trafficTrips.ts)

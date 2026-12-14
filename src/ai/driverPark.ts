@@ -20,6 +20,8 @@ import type { PlanCar } from './parkPlan.ts';
 import type { Drv } from './driverCtx.ts';
 import type { Bay } from '../world/bays.ts';
 import type { AiCar, DriveCtx, DriveInput } from './types.ts';
+import { START_S, isStanding, parkCar, releaseCar, standingOwner, tickStanding, wakeCar }
+  from './standing.ts';
 
 // s: the first park comes after this (low, high); the gap between one park's end and the next
 // decision; the stand in the bay
@@ -441,6 +443,8 @@ function arrived(drv: Drv, car: AiCar, park: ParkState) {
   if (park.records.length > 64) park.records.shift();
   park.until = drv.state.t + between(park.rnd, STAND_S);
   park.phase = 'stand';
+  // (?parkedsys: the engine goes off in the bay; the request starts it START_S before it leaves)
+  if (FIX.parkedsys) parkCar(car, { request: true }, 'park');
 }
 
 /**
@@ -466,7 +470,29 @@ function holdStill(controls: DriveInput) {
   controls.steer = 0;
   controls.throttle = 0;
   controls.reverse = 0;
+  controls.handbrake = 0;
   controls.brake = 1;
+}
+
+/**
+ * A car standing in its bay: held, then backing out when its time is up and the aisle is clear.
+ * With ?parkedsys the handbrake holds it with its engine off (no brake light); the engine starts
+ * START_S before it is due to leave and it goes once it has started.
+ * @param drv the driver
+ * @param car the car
+ * @param ctx what the game tells it
+ * @param park the state
+ * @param dt s
+ */
+function standStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState, dt: number) {
+  holdStill(park.controls);
+  if (FIX.parkedsys) {
+    Object.assign(park.controls, { brake: 0, handbrake: 1 });
+    if (isStanding(car) && drv.state.t >= park.until - START_S) wakeCar(car, { request: true });
+    tickStanding(car, dt);
+  }
+  if (drv.state.t >= park.until && !aisleBusy(park.pick!, car, ctx.cars)
+    && !(FIX.parkedsys && isStanding(car))) startBack(park);
 }
 
 /**
@@ -476,13 +502,11 @@ function holdStill(controls: DriveInput) {
  * @param ctx what the game tells it
  * @param park the state
  */
-function driveStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState) {
+function driveStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState, dt: number) {
   const pick = park.pick!;
   if (park.phase === 'in' && driveCourse(car, park, ctx, true)) arrived(drv, car, park);
-  else if (park.phase === 'stand') {
-    holdStill(park.controls);
-    if (drv.state.t >= park.until && !aisleBusy(pick, car, ctx.cars)) startBack(park);
-  } else if (park.phase === 'back' && driveCourse(car, park, ctx, true)) startOut(drv, park);
+  else if (park.phase === 'stand') standStep(drv, car, ctx, park, dt);
+  else if (park.phase === 'back' && driveCourse(car, park, ctx, true)) startOut(drv, park);
   else if (park.phase === 'out' && driveCourse(car, park, ctx, true)) park.phase = 'wait';
   else if (park.phase === 'wait') {
     holdStill(park.controls);
@@ -530,6 +554,9 @@ export function parkStep(drv: Drv, car: AiCar, ctx: DriveCtx, dt: number): ParkO
   OUT.cap = Infinity;
   OUT.drive = null;
   const park = parkStateOf(drv), state = drv.state;
+  // (any phase but the stand has the engine running)
+  if (FIX.parkedsys && park.phase !== 'stand' && isStanding(car)
+    && standingOwner(car) === 'park') releaseCar(car);
   if (!drv.level.bays?.length || ctx.hold) return OUT;
   if (!ringStep(drv, car, ctx, park)) return OUT;
   if (isLost(car, park)) {
@@ -538,7 +565,7 @@ export function parkStep(drv: Drv, car: AiCar, ctx: DriveCtx, dt: number): ParkO
   }
   if (state.t < park.backUntil) {
     Object.assign(park.controls, { steer: park.backSteer, throttle: 0, brake: 0, reverse: 0.5 });
-  } else driveStep(drv, car, ctx, park);
+  } else driveStep(drv, car, ctx, park, dt);
   watchStuck(drv, car, park, dt);
   OUT.drive = isDriving(park) ? park.controls : null;
   return OUT;

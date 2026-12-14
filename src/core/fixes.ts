@@ -241,6 +241,13 @@ export const FIX = {
   // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
   // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
   tcpark: atLoad('tcpark'),
+  // ?parkedsys=1: ONE PARKED-VEHICLE SYSTEM (ai/standing.ts, docs/specs/parked-vehicles.md): every
+  // car the game stops and lets go (the Test Centre's bay cars, breakdowns, fuel stops, waiting
+  // police, an AI parked in a bay) is parked with its engine OFF (car.engineOff): no exhaust, no
+  // backfires, no engine voice, no throttle, no lights, held by the handbrake; it wakes only by its
+  // own rule (a timer, an event, a request), starts for 1 s, then goes. A bump only shoves it.
+  // Off, every car stands as before
+  parkedsys: atLoad('parkedsys'),
   // ?corsica=1: the Corsica rally stage (Tour de Corse) in the menu: a narrow twisty mountain
   // tarmac road above Vico traced from the map with its heights, half scale, stone walls and
   // maquis scrub (world/levels/corsica.ts)

@@ -26,6 +26,8 @@ const rectHit = (c, s) => { // car footprint samples inside a solid box
   } return false;
 };
 const rows = [];
+// ?parkedsys: steps spent standing in a bay, those with the engine off, off-engine steps moving
+let standSteps = 0, standOff = 0, offMoving = 0, engineOnWhileLeaving = 0;
 for (let seed = 1; seed <= SEEDS; seed++) {
   const field = [];
   for (let i = 0; i < N; i++) {
@@ -53,6 +55,9 @@ for (let seed = 1; seed <= SEEDS; seed++) {
         reset(fa.car, q.x, q.y, q.heading);
         fa.drv.relocate();
       }
+      if (pa && pa.phase === 'stand') { standSteps++; if (fa.car.engineOff) standOff++; }
+      if (pa && ['back', 'out', 'wait', 'merge', 'in', 'ring', 'brake'].includes(pa.phase) && fa.car.engineOff) engineOnWhileLeaving++;
+      if (fa.car.engineOff && Math.hypot(fa.car.vx, fa.car.vy) > 0.3) offMoving++;
       const parking = pa && pa.phase !== 'ring' && pa.phase !== 'brake';
       for (let b = a + 1; b < field.length; b++) {
         const key = 'ai' + b, fb = field[b], pb = fb.drv.state.park;
@@ -94,3 +99,5 @@ console.log(`seconds to park mean ${mean(sec).toFixed(0)} max ${Math.max(0, ...s
 console.log(`contacts: parked cars ${evs('parked')} AI-AI ${evs('ai')} (ring AI not parking ${evs('aiRing')}) solids ${evs('solid')}`);
 console.log(`angle over 5 deg ${ang.filter((a) => a > 5).length}, over 10 deg ${ang.filter((a) => a > 10).length}; offset over 0.4 m ${off.filter((o) => o > 0.4).length}`);
 const lots = {}; for (const r of all) lots[r.bayLot] = (lots[r.bayLot] || 0) + 1; console.log('by lot', JSON.stringify(lots));
+
+console.log(`engine: stand steps ${standSteps}, engine off in ${standOff} (${(100 * standOff / Math.max(1, standSteps)).toFixed(1)} %); engine off while driving ${engineOnWhileLeaving}; engine off and moving >0.3 m/s ${offMoving} steps`);

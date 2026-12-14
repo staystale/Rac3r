@@ -107,7 +107,7 @@ export interface Car {
   dragMul?: number; hbAfter?: number;
   wakeDown?: number;   // physics/wake.ts: the downforce kept in another car's dirty air
   // set by step: the throttle the engine works at, 0..1 (engine heat, exhaust)
-  throttleUsed?: number;
+  throttleUsed?: number; engineOff?: boolean;   // engineOff: ai/standing.ts, parked
   // set by damage.ts
   wreck?: CarWreck;
   wheelOff?: boolean[];
@@ -366,7 +366,7 @@ export function reset(car: Car, x = 0, y = 0, heading = -Math.PI / 2) {
   car.x = x; car.y = y;
   car.vx = 0; car.vy = 0;
   car.heading = heading;
-  car.yawRate = 0; car.delta = 0;
+  car.yawRate = 0; car.delta = 0; car.engineOff = false;   // (a reset starts the engine)
   car.rpm = car.spec.idleRpm;
   car.gear = 1; car.shiftTimer = 0;
   car.aLongPrev = 0; car.reverseTimer = 0; car.transfer = 0;

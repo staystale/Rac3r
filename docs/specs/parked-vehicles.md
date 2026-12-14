@@ -277,3 +277,44 @@ day and night, Test Centre, a stage start queue, a circuit grid.
 3. Silent "engine starts" 1 s beat, or do you want a start-up sound made?
 4. Test Centre parked cars leaving by AI request (R3): build in this job or after the switch
    is passed?
+
+## 9. Build log (steps 1-5 built 12-14, ?parkedsys, not merged)
+
+Foreman decisions: parked lights NONE; damage steam and smoke stay, exhaust / backfire / pops
+stop; the start is a silent 1 s beat; wake-by-request (step 6) only after 1-5 are clean, in its
+own commit. Built: ai/standing.ts (parkCar, wakeCar, tickStanding, releaseCar, markDead,
+standingInput), car.engineOff (cleared by reset), readers in render/enginesmoke.ts,
+physics/powertrain.ts (the throttle lock), game/aiengines.ts, game/sim.ts (lights). Users moved:
+trafficParked (bay cars), trafficBreak, trafficFuel, trafficPolice + policeWake, driverPark,
+wrecks and drops. Old paths stay until the owner passes it (step 7), each behind
+FIX.parkedsys.
+
+MEASURED (scripts in tools/scratch; ON = ?parkedsys=1):
+- The bug (_parkedhit.mjs, bay car hit at 20 / 40 km/h, 10 s of frames): road-level exhaust
+  puffs 23 -> 0, backfires 0, throttle 0, engineOff true; shoved 2.31 / 9.82 m both ways.
+- Slope hold (_parkedcreep.mjs, 60 s): handbrake alone 0 m to 6 %, 3.4-6.0 m at 7 %, 5-10 m at
+  10 %; brake + handbrake 2.2-3.0 m at 7 %, 3-4 m at 10 %. So standingInput adds the brake when the
+  slope pulls over 5 % of the weight. The flat keeps the handbrake alone (bay cars shove as before).
+- Highway (_parkedhw.mjs, dual + motorway, 3 seeds, 10 km): every breakdown (15 of 15), every
+  pump car and every waiting police car had engineOff on; hazards still on on all breakdowns;
+  wrecks engine off (2 of 2); no engine-off car moved over 1 m/s.
+- Fuel stop (_parkedhw.mjs, player at 18 km/h, lane 1): seed 13 stopped-to-out 12.3 s both ways
+  (0.0 s over its drawn wait both); seed 7 17.0 s off, 18.0 s on (different car: the stop dice
+  diverge after the first contact between a stopped car and a car behind it, see below).
+- Police (_parkedwake.mjs, a waiting car, one star): seed 11, engine off while it waits, on the
+  step the driver passes, chase 1.01 s after passing: the same 1.01 s as off. Seed 4242: chased
+  before it was passed, off and on alike.
+- Divergence of the dice: with the switch ON a stopped breakdown on the flat is held by the
+  handbrake alone (it was brake + handbrake), so a car touching it shoves it a little more; in
+  seed 13 the first difference is at 176.75 s, a pulling-over car's speed 0.13 against 0.12 m/s;
+  breakdown counts after it differ (3 vs 1, 2 vs 1). Not a bug; it is the contact response.
+- AI parker (_tcpark.mjs, 5 seeds x 420 s, 4 AI): attempted 34, completed 27, rejoined 20, stuck 0,
+  seconds to park 85 mean, contacts with parked cars 0, both ways; engine off in 95.2 % of the
+  steps standing in a bay (the other 4.8 % is the 1 s start), never off while driving.
+- Night picture (tools/scratch/_parkedshots.mjs, ?night=0.85, Test Centre): off, a parked car's
+  headlight beam lights the bays in front of it; on, the bays are dark.
+- Checks: tsc, lint 0, thumbcheck 101 of 101, worldhash SAME, simhash SAME (switch off),
+  _fmload no page errors at 844x390 and 390x844 for "" and "&parkedsys=1&tcmap=1".
+
+Not done: the dead `parked` idle path in audioaiengines.ts, the old constants and the
+slot.parked rename (step 7); wake-by-request (step 6).
