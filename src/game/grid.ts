@@ -16,6 +16,7 @@ import { splitLineDist } from "../world/splitstart.ts";
 import { onTrack, querySubtrack } from "../world/tyrewall.ts";
 import { START_STEP, ROLL_BACK } from './order.ts';
 import { shared, game } from './state.ts';
+import { FIX } from '../core/fixes.ts';
 import { layStageTracks } from './stagetracks.ts';
 import { prefillStageSplits } from './stagepos.ts';
 import type { GameCar } from './state.ts';
@@ -257,6 +258,20 @@ function aiNumbers(count: number, seed: number) {
   }
   return deck.slice(0, count);
 }
+// Equal cars at the pace cap (ai/traits.ts caps pace at 1) have one predicted stage time: on Col
+// de Fromage at the hardest difficulty 6 of 11 home cars had the same result. With ?resultspen a
+// prediction takes the driver's own spread, +-3 % (the cars that drove there ended 0.97-1.08 x it).
+const STAGE_SPREAD = 0.03;
+
+/**
+ * A driver's own factor on its predicted stage time, from its seed (deterministic).
+ * @param driverSeed the driver's traits seed
+ * @returns a factor in 1 +- STAGE_SPREAD
+ */
+function driverSpread(driverSeed: number): number {
+  return 1 + STAGE_SPREAD * (((driverSeed >>> 0) % 2001) / 1000 - 1);
+}
+
 /**
  * Places a rally stage's AI car by its start, relative to yours (rel < 0 started before you,
  * > 0 queues behind you): ahead, where its own pace has it 4 s before your green, already
@@ -267,14 +282,18 @@ function aiNumbers(count: number, seed: number) {
  * @param rel its slot relative to yours
  * @returns 'home' (not on the road) or 'road'
  */
-function placeStageCar(car: GameCar, pace: number, rel: number): 'home' | 'road' {
+function placeStageCar(car: GameCar, pace: number, rel: number,
+  driverSeed: number): 'home' | 'road' {
   car._slot = rel;
   car._predT = lineRun(LEVEL, car.spec, pace, Infinity, LEVEL.stage!.finish).t;
+  const homeAt = car._predT;
   const headS = -rel * STAGE_GAP_S - 4 * START_STEP;
   // (placed at its driven pace, not the prediction's)
   const placeRatio = STAGE_DRIVEN_RATIO;
   // (home where its placement is past the finish)
-  if (rel < 0 && car._predT * placeRatio <= headS) {
+  const home = rel < 0 && homeAt * placeRatio <= headS;
+  if (FIX.resultspen) car._predT *= driverSpread(driverSeed);
+  if (home) {
     car._stageStart = rel * STAGE_GAP_S;
     car._stageTime = car._predT * STAGE_DRIVEN_RATIO;
     // (its splits over the whole stage, scaled to its result: game/stagepos.ts)
@@ -441,7 +460,8 @@ export function spawnAI(count: number = shared.aiCount) {
     car._prog = undefined;
     car._stageStart = undefined;
     if (LEVEL.stage) {
-      if (placeStageCar(car, drv.traits.pace, slot - shared.gridSlot) === 'home') {
+      if (placeStageCar(car, drv.traits.pace, slot - shared.gridSlot,
+        drv.traits.seed) === 'home') {
         game.aiDone!.push(car);
         continue;
       }

@@ -131,4 +131,10 @@ export const FIX = {
   // off the cars' footprints), and the night's dark goes back over every roof - a canopy, a
   // shop, a services hall, a shack, a rock arch's span - after every light (render/lightroofs.ts)
   draworder: atLoad('draworder'),
+  // ?resultspen=1 (owner 12-13: penalties written but not applied to the places): the results
+  // table's TIME is the time as driven, PEN the penalty, GAP and the order from both (a TOTAL
+  // column where it fits); a stage car's predicted time (home before your green, or not yet
+  // started when you finish) gets its driver's own spread, so a field at the pace cap does not
+  // finish on one identical time (game/grid.ts, menu/race.ts)
+  resultspen: atLoad('resultspen'),
 };

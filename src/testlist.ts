@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'resultspen',
+    added: '2026-12-13',
+    name: 'Results table: time as driven, penalty, places from both; fits the phone',
+    where: 'Test link + &resultspen=1: a rally stage with 20 AI (Col de Fromage, hardest '
+      + 'difficulty) or a rallycross race with track cuts; finish, then open RESULTS',
+    try: 'TIME is the time you or they drove, PEN the penalty beside it, and the order and GAP '
+      + 'count both (TOTAL, the two added, shows on a wide screen). Check no column is cut off at the right '
+      + '(REPAIR) in portrait, the title line does not wrap to STARTS, and on a stage the '
+      + 'cars home before your start no longer share one identical time.',
+    wrong: 'A penalised car placed by its driven time alone, a column cut off or overlapping, '
+      + 'three or more cars on exactly the same time with the same car, anything different '
+      + 'with the switch off.',
+  },
+  {
     id: 'draworder',
     added: '2026-12-13',
     name: 'Sparks stay under the car body; headlight beams stay under roofs',
