@@ -364,6 +364,16 @@ and `hairpinFollow planDecel` read the new path with the old index (past the bra
 read properties of undefined"). `driverDrive.ts afterSwitch` goes on from the new path and index.
 Pembreezy RX, 24 races (seeds 41-64): 1 threw off (seed 44), 0 on; with ?airework 5 reached its
 guard off, 0 on; 48 more seeds on: 0.
+?nookwedge (12-14, behind the switch): the AI wedged on Nitrous Nook at difficulty 2 and 3 (24 of 32
+lone-car 6-lap runs reset; AR's "983 m"/"547 m" sites; not the joker lane). The dump (tools/scratch/
+_nookwedge.mjs DUMP=1): the kicker throws the car 44 m (brakes do nothing in the air), but the speed
+plan's backward pass (`line.ts planSpeeds`) credited full braking over those metres, so it landed 28
+m/s on a plan of 22 and met the east hairpin 45 m on at 12.7 m/s over its 8.7 (it needed 7 m/s2, a car
+has 5.7), and ran full lock into the bank (`steepClamp` stops the speed into it). `ai/airSpan.ts
+airFlags` marks the path points between a ramp bump's lip and where a car lands on the table bump
+ahead of it (centre + a quarter of its length); with the switch on the backward pass lets no braking
+count there (speed[i] = the next point's). Only levels with a ramp and a table on the line: Nitrous
+Nook's main line (26 points) and L.A. Lively's joker lane (39); the other RX tracks have none.
 THE AI REWORK A, C, D (default 11-29): the speed plan's tight-corner factor is R / (R + 2 m)
 (`line.ts R_TIGHT`, was 6 m); the throttle opens within the grip circle the turn leaves
 (`ai/exitthrottle.ts`); one foot on the pedals - a pressed brake wins, the throttle then waits

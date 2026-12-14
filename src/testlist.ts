@@ -183,4 +183,15 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'An AI car that freezes or stops dead at the joker lane mouth, a car that never takes '
       + 'its joker, an error in the console, or any change with the switch off.',
   },
+  {
+    id: 'nookwedge',
+    added: '2026-12-14',
+    name: 'AI: no stuck cars after the Nitrous Nook jump',
+    where: 'Test link + &nookwedge=1 (Nitrous Nook rallycross race, AI on Realish or harder)',
+    try: 'Race Nitrous Nook with AI for a few laps. The cars brake before the jump, land, and take '
+      + 'the hairpin on the east side after it without ploughing into its bank. (Before: on the '
+      + 'harder levels most cars landed too fast, hit the bank, sat stuck and were put back.)',
+    wrong: 'An AI car stopped against the bank after the hairpin, cars crawling up to the jump, '
+      + 'cars that no longer clear the jump, or any change with the switch off.',
+  },
 ];
