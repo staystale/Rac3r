@@ -6,7 +6,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BN worker/tcmap (Test Centre steps 1-2: the bigger layout A, dressed, bays as data, ?tcmap); BK worker/condorrocks (denser Condor boulders); BM worker/names (mockup first: AI names on results, settings name + filter, ?names); BI worker/collide2 (COLLISIONS part 2: every loose object by the two-body impulse, ?loosemass).
+RUNNING: BN worker/tcmap (Test Centre steps 1-2: the bigger layout A, dressed, bays as data, ?tcmap); BK worker/condorrocks (denser Condor boulders); BM worker/names (mockup first: AI names on results, settings name + filter, ?names).
 MERGED 12-14 (behind switches, on the owner's link): ?nookwedge + ?dirtbank (entry BUGS; dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
