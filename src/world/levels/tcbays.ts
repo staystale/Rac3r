@@ -23,6 +23,8 @@ export interface BayRow {
   depthM: number;
   // radians: the way a car stands in a parallel bay (the traffic's way on that side)
   headingRad?: number;
+  // radians: the way the aisle the row opens onto is driven (one-way); none: two-way
+  flowRad?: number;
 }
 
 // the painted line's width and tone, and a reverse bay's stop strip along the back
@@ -47,7 +49,8 @@ export function baysOfRow(row: BayRow): Bay[] {
     out.push({ x: row.start[0] + alongX * along + intoX * into,
       y: row.start[1] + alongY * along + intoY * into, heading,
       len: parallel ? row.stepM : row.depthM, wid: parallel ? row.depthM : row.stepM,
-      kind: row.kind, lot: row.lot });
+      kind: row.kind, lot: row.lot,
+      ...(row.flowRad === undefined ? {} : { flowRad: row.flowRad }) });
   }
   return out;
 }
@@ -81,11 +84,40 @@ export function paintOfRow(row: BayRow): Paint[] {
   return marks;
 }
 
+// the one-way aisle's painted arrows: half the aisle's width from a row's front edge to its middle,
+// the gap between arrows, the arrow's length and the head's length and half width, m
+const AISLE_HALF_M = 3.65, ARROW_GAP_M = 14, ARROW_LEN_M = 3, HEAD_LEN_M = 0.9, HEAD_HALF_M = 0.55;
+
+/**
+ * The arrows down the middle of a one-way aisle, painted from the row that faces north (a double
+ * row's two rows share the aisle: one set, not two).
+ * @param row the row
+ * @returns the paint (none when the row's aisle is two-way or another row paints it)
+ */
+export function arrowsOfRow(row: BayRow): Paint[] {
+  if (row.flowRad === undefined || row.intoRad !== WAY.north) return [];
+  const dirX = Math.cos(row.flowRad), dirY = Math.sin(row.flowRad);
+  const sideX = -dirY, sideY = dirX;
+  const out: Paint[] = [];
+  const length = row.count * row.stepM;
+  for (let along = ARROW_GAP_M / 2; along + ARROW_LEN_M < length; along += ARROW_GAP_M) {
+    const tail: Point = [row.start[0] + Math.cos(row.alongRad) * along,
+      row.start[1] + Math.sin(row.alongRad) * along - Math.sin(row.intoRad) * AISLE_HALF_M];
+    const tip: Point = [tail[0] + dirX * ARROW_LEN_M, tail[1] + dirY * ARROW_LEN_M];
+    const base: Point = [tip[0] - dirX * HEAD_LEN_M, tip[1] - dirY * HEAD_LEN_M];
+    out.push({ kind: 'line', x: 0, y: 0, lw: BAY_LINE_M * 2, tone: BAY_TONE, pts: [tail, tip,
+      [base[0] + sideX * HEAD_HALF_M, base[1] + sideY * HEAD_HALF_M], tip,
+      [base[0] - sideX * HEAD_HALF_M, base[1] - sideY * HEAD_HALF_M]] });
+  }
+  return out;
+}
+
 /** Every bay of a list of rows. */
 export const baysOf = (rows: BayRow[]): Bay[] => rows.flatMap(baysOfRow);
 
 /** Every painted line of a list of rows. */
-export const paintOf = (rows: BayRow[]): Paint[] => rows.flatMap(paintOfRow);
+export const paintOf = (rows: BayRow[]): Paint[] => rows.flatMap((row) => [...paintOfRow(row),
+  ...arrowsOfRow(row)]);
 
 // the parked cars: small and family roster cars (cars.ts), each in its roster paint or one of the
 // car park's other plain colours (an empty one is the roster's own)

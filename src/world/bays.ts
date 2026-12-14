@@ -20,4 +20,7 @@ export interface Bay {
   carId?: string;
   // its paint, when not the roster's own
   carPaint?: string;
+  // the way (world heading, radians) the aisle it opens onto is driven, when that aisle is one-way
+  // (in at one end, out at the other); none: two-way
+  flowRad?: number;
 }

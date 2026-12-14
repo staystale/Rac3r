@@ -32,9 +32,9 @@ export function areaZones(): Zone[] {
     // course's apron
     tarmacArea(-100, 95, 104, 104),
     tarmacArea(-145, -100, 90, 44),
-    tarmacArea(-109, -50.5, 74, 43),
+    tarmacArea(-109, -47.5, 74, 49),
     tarmacArea(57, -126, 58, 44),
-    tarmacArea(144, -91, 80, 62),
+    tarmacArea(144, -93.5, 80, 67),
     tarmacArea(109, 117, 170, 66),
   ];
 }

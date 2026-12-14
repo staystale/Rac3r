@@ -413,3 +413,37 @@ browser are in the scratchpad only; (7) in the game the four AI of a race all de
 read as occupied (Bay.carId).
 
 In the game (browser, 844x390, `tools/scratch/_tcparkshots.mjs`, `?tcmap=1&tcpark=1&ai=4`): the AI were being put back on the ring by the game's stuck watch 15 s after leaving it (fixed: game/aistuck.ts exempts a parking car); with that, cars were seen going in, standing square in a bay between two parked cars and backing out. Pictures in the scratchpad only.
+
+### 9b. Follow-up: one-way car parks, one mover per lot, a pull-out that clears the neighbours
+
+Decisions (foreman, after the first report): (1) the pull-out backs straight until the nose is past
+the neighbours' front corners (4.6-6 m, checked against their bay boxes, widest margin first), at
+0.9 m/s, then turns; (2) each car park is ONE-WAY as level data: `Bay.flowRad` (world heading of the
+aisle's traffic; BayRow.flowRad in tcbays.ts; car park A east, the supermarket west) and the aisle
+arrows are painted from it (`arrowsOfRow`, a polyline per arrow); a car parks nose-in and leaves by
+the aisle's far end, then round the lot (the exit road is a second route field with every one-way
+lot shut to through traffic, so the way out is the lot's margin, not back up the aisle: the margins
+were widened, A to the south, the supermarket to the north); (3) one mover per lot (a car that is
+going in, backing, or leaving marks `_parkMover`; no other car picks a bay there; the first park of
+a driver is 30-120 s in, so they do not all go at once); (4) the turn-off is braked from 280 m at
+1.2 m/s2 (was 190 m, 1.8).
+
+Measure, same harness (12 seeds x 420 s, 4 `hatch-fwd`), final code, against the switch off:
+| | final | switch off |
+|---|---|---|
+| parks attempted / completed / rejoined / stuck | 80 / 61 / 48 / 0 | 0 |
+| offset from bay middle | mean 0.09 m, worst 0.11 m | |
+| angle off bay heading | mean 4.4 deg, worst 5.7 deg; over 5 deg: 5 of 61 | |
+| square (0.4 m, 5 deg) | 56 of 61 | |
+| seconds, decision to stand | mean 83, max 121 | |
+| contacts with parked cars | 0 | 0 |
+| contacts between AI, counted per car | 30 (about 15 pair events): 6 car going out against one going in on the entrance road, 8 a ring car and one in the 'brake' phase, 1 in against out | 0 |
+| ring-only contacts (neither car parking) | 16 counted per car | 0 |
+| solids touched | 0 | 0 |
+Not reached: no more ring contacts than the switch off. The ring contacts are between cars running
+together at 15-22 m/s (the car that is slowing for its turn is touched by one that has caught it up,
+or touches the one ahead); the ring cars are the circuit driver's own following and gap code and
+I did not change it. Left: a car going out meets one going in on the entrance road (both keep 1.5 m
+left; the road is 6 m); the ring braking's contact count; the car park needs the exit as data
+beyond the margin it uses now; the stop-and-correct at 0.3 m was not built (the planner keeps
+0.45-0.05 m clear and the measure shows 0 parked-car contacts).

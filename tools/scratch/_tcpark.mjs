@@ -47,8 +47,8 @@ for (let seed = 1; seed <= SEEDS; seed++) {
     for (let a = 0; a < field.length; a++) {
       const fa = field[a], pa = fa.drv.state.park;
       // (a give-up is put back on the ring, as the game's stuck watch does: game/aistuck.ts)
-      if (pa && pa.stuck > (fa.putBacks || 0)) {
-        fa.putBacks = pa.stuck;
+      if (pa && pa.stuck + pa.lost > (fa.putBacks || 0)) {
+        fa.putBacks = pa.stuck + pa.lost;
         const q = L.findNearestSubtrackPoint(sub, fa.car.x, fa.car.y);
         reset(fa.car, q.x, q.y, q.heading);
         fa.drv.relocate();
@@ -58,7 +58,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
         const key = 'ai' + b, fb = field[b], pb = fb.drv.state.park;
         const parkingB = pb && pb.phase !== 'ring' && pb.phase !== 'brake';
         const hit = carContact(fa.car, fb.car);
-        if (hit && !(t - (fa.touch.get(key) ?? -9) < 1)) { fa.ev.ai++; fb.ev.ai++; if (!parking && !parkingB) { fa.ev.aiRing++; fb.ev.aiRing++; } if (VERBOSE) log.push(`${t.toFixed(0)}s AI${a}-AI${b} contact ${fa.drv.state.park?.phase}/${fb.drv.state.park?.phase}`); }
+        if (hit && !(t - (fa.touch.get(key) ?? -9) < 1)) { fa.ev.ai++; fb.ev.ai++; if (!parking && !parkingB) { fa.ev.aiRing++; fb.ev.aiRing++; } if (VERBOSE) log.push(`${t.toFixed(0)}s AI${a}-AI${b} contact ${fa.drv.state.park?.phase}/${fb.drv.state.park?.phase} A ${fa.car.x.toFixed(0)},${fa.car.y.toFixed(0)} v${Math.hypot(fa.car.vx, fa.car.vy).toFixed(1)} B ${fb.car.x.toFixed(0)},${fb.car.y.toFixed(0)} v${Math.hypot(fb.car.vx, fb.car.vy).toFixed(1)}`); }
         if (hit) fa.touch.set(key, t);
       }
       for (let d = 0; d < dummies.length; d++) {

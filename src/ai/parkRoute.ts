@@ -30,7 +30,7 @@ export interface RouteField {
   kind: Uint8Array;
 }
 
-const FIELDS = new WeakMap<Level, RouteField>();
+const FIELDS = new WeakMap<Level, RouteField>(), CLOSED = new WeakMap<Level, RouteField>();
 const NEIGHBOURS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1],
   [-1, 1], [-1, -1]];
 
@@ -106,9 +106,11 @@ function kindAt(level: Level, x: number, y: number, near: number): number {
 /**
  * Makes the flood (a Dijkstra over the cells, the ring's cells its sources).
  * @param level the level
+ * @param closeAisles whether the one-way lots are shut to through traffic (their aisles and bays
+ * are not driven along: the way out of a one-way aisle is round the lot, not back up it)
  * @returns the field
  */
-function makeField(level: Level): RouteField {
+function makeField(level: Level, closeAisles: boolean): RouteField {
   const box = level.bounds!;
   const cols = Math.ceil((box.x1 - box.x0) / CELL_M), rows = Math.ceil((box.y1 - box.y0) / CELL_M);
   const cells = cols * rows;
@@ -123,6 +125,7 @@ function makeField(level: Level): RouteField {
   }
   for (const solid of obstaclesOf(level)) blockSolid(field, solid);
   for (const bay of level.bays ?? []) blockBay(field, bay);
+  if (closeAisles) closeOneWayLots(field, level.bays ?? []);
   flood(field, edge);
   return field;
 }
@@ -167,6 +170,32 @@ function blockBay(field: RouteField, bay: Bay) {
     const dy = field.y0 + (row + 0.5) * CELL_M - bay.y;
     if (Math.abs(dx * cos + dy * sin) < bay.len / 2 + BAY_MARGIN_M
       && Math.abs(-dx * sin + dy * cos) < bay.wid / 2 + BAY_MARGIN_M) field.kind[cellAt] = 0;
+  }
+}
+
+/**
+ * Shuts the cells inside every one-way lot (the box round its bays): the aisles are driven the
+ * way the level says, not along in the other direction.
+ * @param field the field
+ * @param bays the level's bays
+ */
+function closeOneWayLots(field: RouteField, bays: Bay[]) {
+  const boxes = new Map<string, number[]>();
+  for (const bay of bays) {
+    if (bay.flowRad === undefined) continue;
+    const reach = Math.max(bay.len, bay.wid) / 2;
+    const box = boxes.get(bay.lot) ?? [Infinity, Infinity, -Infinity, -Infinity];
+    box[0] = Math.min(box[0], bay.x - reach);
+    box[1] = Math.min(box[1], bay.y - reach);
+    box[2] = Math.max(box[2], bay.x + reach);
+    box[3] = Math.max(box[3], bay.y + reach);
+    boxes.set(bay.lot, box);
+  }
+  for (const [left, top, right, bottom] of boxes.values()) {
+    for (let row = 0; row < field.rows; row++) for (let col = 0; col < field.cols; col++) {
+      const x = field.x0 + (col + 0.5) * CELL_M, y = field.y0 + (row + 0.5) * CELL_M;
+      if (x > left && x < right && y > top && y < bottom) field.kind[row * field.cols + col] = 0;
+    }
   }
 }
 
@@ -237,9 +266,10 @@ function flood(field: RouteField, edge: Uint8Array) {
  * @param level the level (its bounds, ground, solids and ring)
  * @returns the field
  */
-export function routeFieldOf(level: Level): RouteField {
-  let field = FIELDS.get(level);
-  if (!field) { field = makeField(level); FIELDS.set(level, field); }
+export function routeFieldOf(level: Level, closeAisles = false): RouteField {
+  const kept = closeAisles ? CLOSED : FIELDS;
+  let field = kept.get(level);
+  if (!field) { field = makeField(level, closeAisles); kept.set(level, field); }
   return field;
 }
 

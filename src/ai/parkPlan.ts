@@ -24,7 +24,9 @@ const POINT_M = 0.5, LEAD_M = 6;
 const ROW_TOL_M = 0.6, ENTRY_PAST_M = 9;
 // rad: the angle a reverse turn is stopped at, tried in turn; m the first reverse is straight
 const REVERSE_TURNS_DEG = [25, 35, 45, 55, 65];
-const REVERSE_STRAIGHT_M = [0, 1, 2];
+// (back out straight until the nose is clear of the neighbours' front corners: the bay's front edge
+// is 2.75 m from its middle, the car's nose 2 m from its own)
+const REVERSE_STRAIGHT_M = [4.6, 5.3, 6];
 // rad: the heading error at which the turn out is done; m the car's footprint is sampled at
 const TURN_DONE_RAD = 0.04, SAMPLE_M = 0.6;
 // m: the sim's step and the most distance it runs a turn for
@@ -357,5 +359,32 @@ export function aisleMiddleAhead(bay: Bay, bays: Bay[], from: { x: number; y: nu
   const across = -dx * frame.sin + dy * frame.cos;
   const out: number[] = [];
   pushWorld(frame, -(bay.len / 2 + aisle / 2), across + side * aheadM, out);
+  return [out[0], out[1]];
+}
+
+/**
+ * The end of the aisle a one-way aisle is entered at: the side (as planIn's) a car must come from
+ * so that it drives the aisle the way the level says.
+ * @param bay the bay (its flowRad)
+ * @returns +1 or -1, or 0 when the aisle is two-way
+ */
+export function entrySideOf(bay: Bay): number {
+  if (bay.flowRad === undefined) return 0;
+  const along = Math.cos(bay.flowRad) * -Math.sin(bay.heading)
+    + Math.sin(bay.flowRad) * Math.cos(bay.heading);
+  return along > 0 ? -1 : 1;
+}
+
+/**
+ * A point on the aisle's middle line just beyond its end, toward a side.
+ * @param bay the bay
+ * @param bays the level's bays
+ * @param side +1 / -1: the end (as planIn's side)
+ * @returns x, y
+ */
+export function aisleEndOf(bay: Bay, bays: Bay[], side: number): [number, number] {
+  const frame = frameOf(bay), span = rowSpanOf(bay, bays), out: number[] = [];
+  const endV = side > 0 ? span.high + ENTRY_PAST_M : span.low - ENTRY_PAST_M;
+  pushWorld(frame, -(bay.len / 2 + aisleOf(bay, bays) / 2), endV, out);
   return [out[0], out[1]];
 }
