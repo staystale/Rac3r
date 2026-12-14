@@ -1,8 +1,36 @@
 # Foreman handover
 
 Kept current as the work goes (owner 11-12: "update the handover as we go"). Last updated
-2026-12-13 (21:30). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
+2026-12-14 (01:30). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
+
+## Where we are (12-14 01:30, owner asleep since ~23:00)
+
+Foreman round300 head; SERVED on the owner's link at c35cc4de (a3b45d11/3cbf4647 add only tools and
+TODO). Order of work: TODO.md section 0.
+
+MERGED TONIGHT, ALL BEHIND SWITCHES, FOR THE MORNING LINK: stubtuck rigs (AP), draworder (AQ),
+jokercost + jokeridx (AR), resultspen (AT: TIME as driven, PEN, place from both; stage-prediction
+spread so capped-pace AI stop tying), chevronsound (AU: 4 silent causes fixed; plus the phone report's
+crash/part/liquid "sound" line under ?report=1), menudenied (AS: tone B, the bake's 40 ms end fade
+added so verify's soundclicks passes; source copied to tools/sounds/rec/sfx, untracked). _fmload with
+all of them on: 0 page errors both sizes.
+SOUNDS TO APPROVE: _listen/missing-sounds/ (AV): engine-death 1-3, airbrake 1-3, reverse-beep 1-4,
+one button each. Gaps seen, no candidates: Test Centre stings, police busted/wanted, reset, horn,
+joker taken.
+HILLS (read from the old hillcheck worker's data): Spikes Peak 27.6 % max in game vs 15 % raw (13
+apexes flattened); Acropolis fine, never snows. Recommendation in TODO HILLS: Turini's grade dial on
+Spikes at ~0.55. ASK THE OWNER.
+
+WORKERS NOW:
+- AW a4a4d7aaec346a00b worker/loadtips (worktree loadtips, port 8188) - ?loadall + ?loadtips.
+- AX a9d4ac8bf97120993 worker/nookwedge (worktree nookwedge, port 8189) - the Nitrous Nook joker wedge.
+- AY aba8907062f48f731 read-only - car batch 14 class table + 8-10 proposals (I pick; names to the
+  owner).
+Worktree hillcheck kept (its untracked data under tools/scratch/hillcheck).
+
+MORNING LINK SWITCHES: &stubtuck=1&turinirework=1&draworder=1&jokercost=1&jokeridx=1&resultspen=1
+&chevronsound=1&menudenied=1&report=1 (+ whatever AW/AX deliver).
 
 ## Where we are (12-13 21:30, owner awake)
 
