@@ -1,6 +1,7 @@
 // tools/wrcstagetrace.mjs - A WRC STAGE'S ROAD AS GAME DATA, one trace for the later stages (fafe:
 // Rally de Portugal's Fafe gravel; panzer: the Rallye Deutschland's Panzerplatte concrete-slab
-// range road; condor: Argentina's Altas Cumbres gravel; whaanga: New Zealand's Whaanga Coast Road),
+// range road; condor: Argentina's Altas Cumbres gravel; whaanga: New Zealand's Whaanga Coast Road;
+// corsica: Corsica's D 56 mountain tarmac; mexico: Guanajuato's hill gravel),
 // the Sardinia trace (tools/sardiniatrace.mjs) with the stage as an argument. Road
 // stages at half scale. The OSM ways in tools/venues/<stage>.osm.json ((c) OpenStreetMap
 // contributors, ODbL), heights in tools/venues/<stage>.elev.json (EU-DEM 25 m, Copernicus, via
@@ -22,7 +23,7 @@
 //      every OUT_M game m and its rise there.
 // Reports the course, the turns, the grades, every hairpin before / after, and the closest two
 // parts of the road come (centre to centre, parts over APART_M apart along it).
-//   node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga [--fetch] [--dry]
+//   node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga|corsica|mexico [--fetch] [--dry]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 // the stages: the OSM ways in the order driven (each joins the one before at a node; the first
@@ -46,9 +47,16 @@ const STAGES = {
     courseM: 5000, upper: 'WHAANGA', title: 'WHAANGA COAST',
     what: 'The Whaanga Coast Road gravel, south to north by the sea',
     dataset: 'srtm30m', heights: 'SRTM 30 m (NASA)', coast: [188183949] },
+  corsica: { ways: [701822222, 1286414159, 1102370962, 1102370961], startNear: [42.1604, 8.7825],
+    courseM: 5000, fromM: 500, upper: 'CORSICA', title: 'CORSICA',
+    what: 'The D 56 tarmac road, uphill', reverse: true },
+  mexico: { ways: [199286678, 742226045, 742226046], startNear: [21.0654, -101.2815],
+    courseM: 5000, fromM: 2500, upper: 'MEXICO', title: 'MEXICO',
+    what: 'The Guanajuato hills gravel road',
+    dataset: 'srtm30m', heights: 'SRTM 30 m (NASA)' },
 };
 const STAGE = process.argv[2];
-if (!STAGES[STAGE]) throw new Error('usage: node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga [--fetch] [--dry]');
+if (!STAGES[STAGE]) throw new Error('usage: node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga|corsica|mexico [--fetch] [--dry]');
 // the heights' Open Topo Data dataset and its name (EU-DEM covers Europe only)
 const DATASET = STAGES[STAGE].dataset || 'eudem25m';
 const HEIGHTS_NAME = STAGES[STAGE].heights || 'EU-DEM 25 m (Copernicus)';
@@ -371,8 +379,9 @@ const header = [
   `// do not edit by hand). ${info.what} (${report.course.realKm}`,
   `// km) at half scale, game m, x east, y south, every ${OUT_M} m; the bends as real,`,
   `// tight as the real ones, only those whose ${ROAD_M} m road would fold (under ${FOLD_R} m) pushed`,
-  '// apart as a whole. Road: (c) OpenStreetMap contributors, ODbL. Heights: ' + HEIGHTS_NAME + ' via',
-  '// Open Topo Data (smoothed, halved with the length: the real grades).',
+  '// apart as a whole. Road: (c) OpenStreetMap contributors, ODbL.',
+  `// Heights: ${HEIGHTS_NAME} via Open Topo Data`,
+  '// (smoothed, halved with the length: the real grades).',
   `// ${report.course.gameKm} km, rise ${report.course.riseGameM} m (mean ${report.course.meanGrade} %).`,
 ].join('\n');
 if (!isDry) {
