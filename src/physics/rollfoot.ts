@@ -8,6 +8,10 @@
 // boxes, the pieces on the deck (render/deckpieces.ts). The box is not centred on the trailer: a
 // body turned on its roll axis is drawn off to one side, and the footprint sits where it is drawn.
 import { TYRE_LOOK } from '../carpaint.ts';
+import { realScale } from '../carreal.ts';
+import { roadTyreLook } from '../roadrows.ts';
+import { FIX } from '../core/fixes.ts';
+import { profileOf } from '../render/carprofile.ts';
 import { CURTAIN_PROFILE, cargoProfile, cargoRound, hasCargoRoll } from '../render/cargoroll.ts';
 import { wheelRows } from '../render/axlerows.ts';
 import { pieceAcrossSpan } from '../render/deckpieces.ts';
@@ -36,13 +40,34 @@ const OUTLINE_POINTS = 96;
 const FOOTS = new Map<string, Foot>();
 
 /**
- * The profile a trailer's rolled body is drawn from (render/carprofile.ts profileOf: its cargo's
- * own, else the curtainsider's).
- * @param spec the trailer's spec
+ * The profile a rolled body is drawn from: a trailer's (its cargo's own, else the curtainsider's),
+ * or a car's own (render/carprofile.ts profileOf).
+ * @param spec the body's spec
  * @returns the profile
  */
 function profileOfTrailer(spec: FootBody['spec']): CarProfile {
+  if (spec.kind !== 'trailer') return profileOf(spec as unknown as RenderCarSpec);
   return (hasCargoRoll(spec) && cargoProfile(spec.cargo!)) || CURTAIN_PROFILE;
+}
+
+/**
+ * A tyre as the rolled body draws it: its diameter and width, px (render/cars.ts tyreBox for a
+ * car, to its real scale; a trailer's rear tyres by their own measures).
+ * @param spec the body's spec
+ * @param rear the rear axle
+ * @returns the tyre, or null for a look without one
+ */
+function tyreOf(spec: RenderCarSpec, rear: boolean): { dia: number; wid: number } | null {
+  const base = String(spec.id).split('#')[0];
+  if (spec.kind === 'trailer') {
+    const look = TYRE_LOOK[base];
+    return look ? { dia: look.dia * SPRITE_PPM, wid: Math.max(2, Math.round(look.wR * SPRITE_PPM)) }
+      : null;
+  }
+  const look = roadTyreLook(base) || TYRE_LOOK[base] || TYRE_LOOK['hatch-fwd'],
+    ppm = SPRITE_PPM * realScale(base, spec.len);
+  return { dia: Math.round(look.dia * ppm), wid: Math.max(2, Math.round((rear ? look.wR
+    : look.wF) * ppm)) };
 }
 
 /**
@@ -91,15 +116,15 @@ function sectionReach(spec: FootBody['spec'], profile: CarProfile, roofM: number
  * @param reach the span so far (widened in place), px
  */
 function wheelReach(body: FootBody, angle: number, reach: number[]): void {
-  const spec = body.spec as unknown as RenderCarSpec, look = TYRE_LOOK[String(spec.id)
-    .split('#')[0]];
-  if (!look) return;
-  const track = (spec.trackWidth || 1.5) * SPRITE_PPM, dia = look.dia * SPRITE_PPM,
-    half = Math.max(2, Math.round(look.wR * SPRITE_PPM)) / 2, cos = Math.cos(angle),
+  const spec = body.spec as unknown as RenderCarSpec;
+  const track = (spec.trackWidth || 1.5) * SPRITE_PPM, cos = Math.cos(angle),
     sin = Math.sin(angle);
   const heightMax = sideHeightPx(body.spec, profileOfTrailer(body.spec));
   for (const [, out, , corner] of wheelRows(spec, 0)) {
     if (body.wheelOff?.[corner]) continue;
+    const tyre = tyreOf(spec, corner > 1);
+    if (!tyre) return;
+    const dia = tyre.dia, half = tyre.wid / 2;
     for (const side of [-1, 1]) for (const rise of [0, dia]) {
       const row = (out * track / 2 + side * half) * cos + (rise - heightMax / 2) * sin;
       reach[0] = Math.min(reach[0], row);
@@ -130,14 +155,14 @@ function bodyFoot(body: FootBody, bucket: number, angle: number): Foot {
 }
 
 /**
- * A trailer's footprint across it while it is rolled or tipping over: what its rolled
- * picture covers. Null for anything else, a trailer on its wheels and a picture still upright
- * (under half a step of 30 degrees), which keep their box.
+ * A trailer's footprint across it (a car's too with ?rolledcar) while it is rolled or tipping
+ * over: what its rolled picture covers. Null for anything else, a body on its wheels and a
+ * picture still upright (under half a step of 30 degrees), which keep their box.
  * @param body the body
  * @returns the span across, m (the y of its own frame), or null
  */
 export function rolledFoot(body: FootBody): Foot | null {
-  if (body.spec.kind !== 'trailer' || !body.roll?.phi) return null;
+  if (!body.roll?.phi || (body.spec.kind !== 'trailer' && !FIX.rolledcar)) return null;
   const { bucket, angle } = rollBucket(body.roll.phi);
   if (bucket === 0) return null;
   const lean = Math.atan2(Math.sin(body.roll.phi), Math.cos(body.roll.phi));

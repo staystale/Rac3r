@@ -2,6 +2,7 @@ import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
 import { rolledFoot, type Foot, type FootBody } from './physics/rollfoot.ts';
+import { FIX } from './core/fixes.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
 // uses for props). On overlap: the two are pushed apart along the axis of least overlap, split
@@ -13,6 +14,22 @@ const CAR_E = 0.25;         // bounciness of a car-to-car hit
 // share of the sideways relative speed removed per contact (door-rubbing friction)
 const CAR_SCRAPE = 0.12;
 
+/** A trailer as the contact reads it: whether it left its pin, and whether it has left its cab. */
+interface TowedBody { pinFree?: boolean; cabClear?: boolean }
+
+/**
+ * The trailer of a tractor-and-trailer pair, null for any other pair (physics/trailer.ts).
+ * @param first one body
+ * @param second the other
+ * @returns the trailer
+ */
+const trailerOfPair = (first: object, second: object): TowedBody | null => {
+  const towing = (first as { trailer?: TowedBody | null }).trailer,
+    towed = (second as { trailer?: TowedBody | null }).trailer;
+  if (towing && (towing as object) === second) return towing;
+  return towed && (towed as object) === first ? towed : null;
+};
+
 /**
  * Whether two bodies are a tractor and its trailer still on its pin (physics/trailer.ts).
  * @param first one body
@@ -20,9 +37,8 @@ const CAR_SCRAPE = 0.12;
  * @returns pinned together
  */
 const pinned = (first: object, second: object) => {
-  const towing = (first as { trailer?: { pinFree?: boolean } | null }).trailer,
-    towed = (second as { trailer?: { pinFree?: boolean } | null }).trailer;
-  return (towing === second && !towing.pinFree) || (towed === first && !towed.pinFree);
+  const trailer = trailerOfPair(first, second);
+  return !!trailer && !trailer.pinFree;
 };
 
 /** What a car-to-car contact reads and moves. */
@@ -95,13 +111,18 @@ const halfWidthOf = (car: ContactCar, foot: Foot | null) =>
  */
 const centreOffOf = (foot: Foot | null) => foot ? (foot.high + foot.low) / 2 : 0;
 
+// the axis of least overlap of the pair overlapDepth last found, n pointing from the first body to
+// the second (reused: no allocation per call)
+const AXIS = { x: 0, y: 0 };
+
 /**
- * One pair of cars: pushed apart and given the jolt of a hit if they overlap.
- * @param firstCar one car
+ * How deep two bodies overlap along the axis of least overlap (the separating-axis test), that
+ * axis left in AXIS; 0 for bodies apart.
+ * @param firstCar one body
  * @param secondCar the other
- * @returns true if they touched (for sound / shake / tools)
+ * @returns m, 0 when apart
  */
-export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean {
+function overlapDepth(firstCar: ContactCar, secondCar: ContactCar): number {
   // no allocation per call (memory diet: plain locals, no axes objects)
   const aCos = Math.cos(firstCar.heading), aSin = Math.sin(firstCar.heading),
     aHl = firstCar.spec.len * boxK(firstCar), footA = rolledFoot(firstCar as FootBody),
@@ -115,8 +136,9 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
     dy = secondCar.y + bCos * offB - (firstCar.y + aCos * offA);
   const radiusA = Math.hypot(aHl, aHw) + Math.abs(offA),
     radiusB = Math.hypot(bHl, bHw) + Math.abs(offB);
-  if (dx * dx + dy * dy > (radiusA + radiusB) ** 2) return false;
-  let best = Infinity, nx = 0, ny = 0;
+  if (dx * dx + dy * dy > (radiusA + radiusB) ** 2) return 0;
+  let best = Infinity;
+  AXIS.x = AXIS.y = 0;
   for (let axis = 0; axis < 4; axis++) {
     const axisX = axis === 0 ? aCos : axis === 1 ? -aSin : axis === 2 ? bCos : -bSin;
     const axisY = axis === 0 ? aSin : axis === 1 ? aCos : axis === 2 ? bSin : bCos;
@@ -125,14 +147,27 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
     const reachB = bHl * Math.abs(bCos * axisX + bSin * axisY)
       + bHw * Math.abs(-bSin * axisX + bCos * axisY);
     const gap = dx * axisX + dy * axisY, overlap = reachA + reachB - Math.abs(gap);
-    if (overlap <= 0) return false;
+    if (overlap <= 0) return 0;
     if (overlap < best) {
       best = overlap;
       const sign = gap >= 0 ? 1 : -1;
-      nx = axisX * sign;
-      ny = axisY * sign;   // n points from the first car to the second
+      AXIS.x = axisX * sign;
+      AXIS.y = axisY * sign;   // n points from the first car to the second
     }
   }
+  return best;
+}
+
+/**
+ * One pair of cars: pushed apart and given the jolt of a hit if they overlap.
+ * @param firstCar one car
+ * @param secondCar the other
+ * @returns true if they touched (for sound / shake / tools)
+ */
+export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean {
+  const best = overlapDepth(firstCar, secondCar);
+  if (best <= 0) return false;
+  const nx = AXIS.x, ny = AXIS.y;
   const massA = firstCar.spec.mass, massB = secondCar.spec.mass,
     invMassSum = 1 / massA + 1 / massB;
   // separate, split by mass (the lighter car moves more)
@@ -177,6 +212,22 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
 }
 
 /**
+ * ?freetrailer: whether a trailer fresh off its pin still lies over its own cab (its nose sits
+ * over the cab's tail on the pin). Such a pair is left alone until the two have been clear once;
+ * then the trailer is a contact body against its cab as against any car.
+ * @param first one body
+ * @param second the other
+ * @returns the pair is still overlapped from the pin
+ */
+function stillOverPin(first: ContactCar, second: ContactCar): boolean {
+  const trailer = trailerOfPair(first, second);
+  if (!FIX.freetrailer || !trailer || trailer.cabClear) return false;
+  if (overlapDepth(first, second) > 0) return true;
+  trailer.cabClear = true;
+  return false;
+}
+
+/**
  * Every pair once: the bodies, then a single-seater's exposed wheels (physics/openwheel.ts).
  * @param cars the cars
  * @returns how many pairs touched
@@ -187,7 +238,8 @@ export function carContacts(cars: (ContactCar & WheelCar & HitNoter)[]): number 
     // (a broken body meets nothing - isSound)
     if (isSound(cars[i])) for (let other = i + 1; other < cars.length; other++)
       // (a tractor and its trailer on their pin: the joint holds them, not a contact)
-      if (!pinned(cars[i], cars[other]) && isSound(cars[other]))
+      if (!pinned(cars[i], cars[other]) && isSound(cars[other])
+        && !stillOverPin(cars[i], cars[other]))
       // both always run (a body touch does not skip the wheels); a car on a bridge or in a
       // tunnel touches only the cars on it (world/crossings.ts)
       if (sameLevel(cars[i], cars[other]) && !apartInAir(cars[i], cars[other])

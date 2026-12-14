@@ -36,6 +36,31 @@ export const TEST_LIST: TestEntry[] = [
       + 'respond, other fonts than the menu, or any change without the switch.',
   },
   {
+    id: 'freetrailer',
+    added: '2026-12-14',
+    name: 'A trailer that has come off its pin is solid',
+    where: 'Test link + &freetrailer=1 (Lab or a circuit, the Scanyah with a trailer; no AI)',
+    try: 'Break the trailer off in a crash or a roll, then drive the cab into the loose trailer: '
+      + 'the cab stops against it and shoves it, it does not drive through. The trailer coming '
+      + 'off the pin does not jump or throw the cab. A car (or AI rig) running into it is stopped '
+      + 'too. (Before: alone on the road the cab and its loose trailer passed through each other.)',
+    wrong: 'A cab or car that drives through a loose trailer, a cab thrown sideways or forward '
+      + 'the moment the pin breaks, a hitched trailer that pushes its own cab, or any change '
+      + 'with the switch off.',
+  },
+  {
+    id: 'rolledcar',
+    added: '2026-12-14',
+    name: 'A rolled car is as wide as it is drawn',
+    where: 'Test link + &rolledcar=1 (any race with AI, or the Lab): roll a car onto its side',
+    try: 'Roll a car (yours or an AI car) onto its side or roof and drive another car up to it: '
+      + 'the second car stops at the edge of the picture of the rolled car, at any roll angle, '
+      + 'not at an invisible wall wider than it. (Before: a rolled car kept its upright box, up '
+      + 'to 0.3 m of wall past the drawn edge.)',
+    wrong: 'A car stopped well short of a rolled car, a car driving into its drawn side, a '
+      + 'rolled car that jumps when it lands, or any change with the switch off.',
+  },
+  {
     id: 'cars14',
     added: '2026-12-14',
     name: 'Car batch 14: Kiya Pickanto 1.0, Fyat Tipo SW, Ordi Aye3 1.8T, Ordi Arr-Ess2 Avant, '

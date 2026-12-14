@@ -29,6 +29,8 @@ import {
  * A trailer: a car body stepped here, whether its pin still holds, and the pin's gap (m).
  */
 export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
+  // ?freetrailer: it has been clear of its own cab since it broke free (contact.ts)
+  cabClear?: boolean;
   // a tanker's litres left and its leak's rate (world/tankspill.ts)
   litres?: number; leakLps?: number; dropS?: number;
   // the load's pieces, straps and wear (physics/cargoloose.ts)
@@ -213,6 +215,7 @@ export function lineUpTrailer(car: Car, trailer: Trailer): void {
   trailer.y = placed ? placed.y : pin.y - Math.sin(car.heading) * trailer.spec.lf;
   trailer.vx = car.vx; trailer.vy = car.vy; trailer.yawRate = 0;
   trailer.pinFree = false;
+  if (trailer.cabClear) trailer.cabClear = false;
   car.rigReset = false;
   // (a reset rights it - its two-wheel state or roll gone)
   trailer.roll = null;

@@ -201,4 +201,13 @@ export const FIX = {
   // ?walkstyle=1: the walkthrough cards (guide.ts) painted in the menu's pixel look
   // (guidestyle.ts); the same words, timing, buttons and taps
   walkstyle: atLoad('walkstyle'),
+  // ?freetrailer=1 (COLLISIONS part 1): a trailer off its pin is a contact body. The contact pass
+  // runs for a rig alone on the road once its trailer is free (it ran only with AI or traffic, so
+  // the cab and its loose trailer drove through each other), and a trailer fresh off its pin stays
+  // out of its own cab's contact until the two have been clear once (its nose lies over the cab's
+  // tail on the pin, and the contact threw them 2 m apart) (contact.ts, game/sim.ts)
+  freetrailer: atLoad('freetrailer'),
+  // ?rolledcar=1 (COLLISIONS part 1): a rolled car's box across it is its drawn rolled body's, as
+  // a rolled trailer's is (physics/rollfoot.ts), not the upright box it keeps
+  rolledcar: atLoad('rolledcar'),
 };
