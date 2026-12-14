@@ -220,4 +220,12 @@ export const FIX = {
   // off the pin on its first step, and the joint threw the cab at 120 km/h and broke the pin,
   // over and over (game/ai.ts aiReset, game/airigspot.ts)
   rigputback: atLoad('rigputback'),
+  // ?fafe=1: the Fafe rally stage (Rally de Portugal) in the menu: a gravel road east of Fafe
+  // traced from the map with its heights, half scale, plantations, crowds and one authored jump
+  // crest (world/levels/fafe.ts)
+  fafe: atLoad('fafe'),
+  // ?panzer=1: the Panzerplatte rally stage (Rallye Deutschland) in the menu: the concrete-slab
+  // Ringstrasse of the Baumholder range traced from the map, half scale, hinkelstein stones along
+  // its edge (world/levels/panzer.ts)
+  panzer: atLoad('panzer'),
 };

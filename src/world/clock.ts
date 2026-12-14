@@ -41,7 +41,7 @@ const CLIMATE_OF: Record<string, Climate> = {
   yasmarina: 'desert', 'dakar-1': 'desert', 'dakar-2': 'desert', 'dakar-3': 'desert',
   'dakar-4': 'desert', 'dakar-5': 'desert', 'dakar-6': 'desert',
   lalively: 'warm', xgayms: 'warm', 'sst-lalively': 'warm', sstlalively: 'warm', dieatona: 'warm',
-  sardinia: 'warm', acropolis: 'warm', moanaco: 'warm', nitrousnook: 'warm',
+  sardinia: 'warm', acropolis: 'warm', fafe: 'warm', moanaco: 'warm', nitrousnook: 'warm',
   'sst-nitrousnook': 'warm',
   sstnitrous: 'warm',
   turini: 'alpine', 'turini-1': 'alpine', 'turini-2': 'alpine', 'spikes-peak': 'alpine',

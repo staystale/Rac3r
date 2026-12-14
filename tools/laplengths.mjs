@@ -7,11 +7,16 @@
 // node tools/laplengths.mjs [--check]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { LEVELS } from '../src/world/levels/index.ts';
-import { lapOf } from '../src/world/levels/category.ts';
-import { addStageLevels } from '../src/stagegen.ts';
-import { turiniStageLevels } from '../src/world/levels/turinirework.ts';
-import { dakarStageLevels, DAKAR_STAGES_456 } from '../src/dakar.ts';
+
+// the two switch-gated WRC stages are listed too (their laps are stored for the test links): the
+// switches are read as the level list loads, so it is imported after they are set
+process.env.FAFE = '1';
+process.env.PANZER = '1';
+const { LEVELS } = await import('../src/world/levels/index.ts');
+const { lapOf } = await import('../src/world/levels/category.ts');
+const { addStageLevels } = await import('../src/stagegen.ts');
+const { turiniStageLevels } = await import('../src/world/levels/turinirework.ts');
+const { dakarStageLevels, DAKAR_STAGES_456 } = await import('../src/dakar.ts');
 
 // the rally stages are added as the game adds them (main.ts); the endless highway has no lap
 addStageLevels();

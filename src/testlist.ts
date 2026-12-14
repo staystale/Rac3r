@@ -13,6 +13,30 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'fafe',
+    added: '2026-12-14',
+    name: 'Rally stage: Fafe Flyover (Portugal)',
+    where: 'Test link + &fafe=1: TRACK SELECT, RALLY STAGES, Fafe Flyover',
+    try: 'Drive the whole stage: a 2.2 km gravel road through eucalyptus and pine, crowds on '
+      + 'the banks. The jump is at about 370 m: take it gently, then flat out. Look at it upright '
+      + 'and sideways. Is the climb too steep?',
+    wrong: 'A hill too steep to climb, a jump you cannot see coming or a landing in trees, a '
+      + 'tree or rock on the road or close enough to catch you unfairly, painted lines, or '
+      + 'anything different with the switch off.',
+  },
+  {
+    id: 'panzer',
+    added: '2026-12-14',
+    name: 'Rally stage: Panzer Pancake (Germany)',
+    where: 'Test link + &panzer=1: TRACK SELECT, RALLY STAGES, Panzer Pancake',
+    try: 'Drive the 2.6 km concrete-slab road on the open range. The grey hinkelstein stones '
+      + 'stand along the edge, in rows on the outside of the bends. Do they read as stones, and '
+      + 'are they fair?',
+    wrong: 'A stone you hit on the racing line, stones that look like boulders not standing '
+      + 'stones, a road that looks like gravel or tarmac not slabs, painted lines, or anything '
+      + 'different with the switch off.',
+  },
+  {
     id: 'lplates',
     added: '2026-12-14',
     name: 'Learner plates on the Kiya Pickanto',
