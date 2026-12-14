@@ -6,12 +6,12 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BM worker/names (mockup first: AI names on results, settings name + filter, ?names); BL worker/testcentre (Test Centre PLAN only: map sketch, AI parking design, 5 missions, gating); BK worker/wrc3 (tool fixes: framecheck, thumbs.mjs; WRC Argentina El Condor ?condor + NZ Whaanga Coast ?whaanga); BI worker/collide2 (COLLISIONS part 2: every loose object by the two-body impulse, ?loosemass).
+RUNNING: BN worker/tcmap (Test Centre steps 1-2: the bigger layout A, dressed, bays as data, ?tcmap); BK worker/condorrocks (denser Condor boulders); BM worker/names (mockup first: AI names on results, settings name + filter, ?names); BI worker/collide2 (COLLISIONS part 2: every loose object by the two-body impulse, ?loosemass).
 MERGED 12-14 (behind switches, on the owner's link): ?nookwedge + ?dirtbank (entry BUGS; dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
 (design PASSED; wired with the Test Centre), ?enginedeath + ?oillight (entry item 5), ?overbrake (entry AI OFF THE ROAD; everywhere by speed), ?lorrysounds (entry MISSING SOUNDS), ?gravelai (entry AI OFF THE ROAD), ?loosemass (COLLISIONS part 2), ?rigputback now also your own highway reset. PASSED + DEFAULT: walkstyle.
-NEXT: Test Centre step 1 (bigger layout A, level data); more WRC (Corsica, Mexico, Japan, Croatia, Estonia); tracks.
+NEXT: more WRC (Corsica, Mexico, Japan, Croatia, Estonia); tracks.
 FOR THE OWNER: sounds on _listen/missing-sounds (AV: engine death 1-3, air brake 1-3, reverse beep
 1-4: PICKED 12-14); HILLS: owner leave Spikes Peak.
 MERGED TONIGHT, FOR THE MORNING LINK: stubtuck rigs, draworder, jokercost + jokeridx, resultspen,
