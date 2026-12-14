@@ -18,6 +18,7 @@ import { BATCH13_RALLY } from './newcars19.ts';
 import { BATCH14_RALLY } from './newcars21.ts';
 import { BATCH15_RALLY } from './newcars22.ts';
 import { FIX } from './core/fixes.ts';
+import { raceAeroOf } from './racegrip.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
 
 /** The five agreed stats. */
@@ -494,7 +495,8 @@ export function hasRallyBox(carId: string, drivetrain: number): boolean {
 }
 
 /** What a road version's rally build changes on its spec: the gearbox, final drive and drive. */
-export type RallyBuildSpec = Pick<RosterRow, 'gears' | 'finalDrive' | 'drive'>;
+export type RallyBuildSpec = Pick<RosterRow, 'gears' | 'finalDrive' | 'drive'>
+  & Partial<Pick<RosterRow, 'aeroK' | 'downforceF' | 'downforceR'>>;
 
 /**
  * (owner 12-02): A road version's gearbox at its levels - from its rally build's
@@ -516,7 +518,9 @@ export function rallyBuildSpec(carId: string, levels: CarLevels | null): RallyBu
   // (the rally box geared for this engine's rev range: the rally car's speed at the limiter in each
   // gear - its race engine revs higher than the road one)
   const revs = isRallyBox ? (road.redline || 1) / (rallyRow.redline || road.redline || 1) : 1;
-  return { gears: box.gears, finalDrive: box.finalDrive * revs, drive };
+  // (?racegrip: from its race BODY level the race row's own aero - racegrip.ts)
+  const aero = levels && levels.body >= rally.body ? raceAeroOf(base, rallyRow) : null;
+  return { gears: box.gears, finalDrive: box.finalDrive * revs, drive, ...aero };
 }
 
 /**

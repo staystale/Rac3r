@@ -13,6 +13,22 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'racegrip',
+    added: '2026-12-14',
+    name: 'Race tyres and downforce for race builds: a road car at its race levels runs its '
+      + 'series tyre and has its race car\'s aero',
+    where: 'Test link + &racegrip=1&buildlist=1 (and a race build switch, e.g. &gtrgt3=1'
+      + '&astrabtcc=1): pick a build from its series page (GT3, BTCC, Group B, Kit car, '
+      + 'Super 1600, RX Supercar ...), open TYRES (the series tyre is fitted free: GT3 Slick, '
+      + 'BTCC Slick, Gravel, RX Mixed), race its class',
+    try: 'Build against the purpose-built cars of its series on a circuit (GT3, BTCC), a gravel '
+      + 'stage (rally cars) or an RX track; change tyres in TYRES as always; the same build at '
+      + 'road levels.',
+    wrong: 'A build clearly slower or faster than its series (more than a few %), a road car or a '
+      + 'car below its race levels any different, the series tyre missing from TYRES, a '
+      + 'purpose-built racer changed, anything different with the switch off.',
+  },
+  {
     id: 'cars15',
     added: '2026-12-14',
     name: 'Car batch 15: race builds of roster cars - Nissun GT-Arr, Lamburghini Hurrikan and '

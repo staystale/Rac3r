@@ -15,6 +15,8 @@ import { F1_AERO } from './carreal.ts';
 import type { Mark, Spray } from './world/types.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
+import { FIX } from './core/fixes.ts';
+import { carsOnTyre } from './racegrip.ts';
 export const GRAVITY = 9.81;
 
 // mods — THE ONLY SEAM between the game layer and the physics (CLAUDE.md rule 6). Every entry
@@ -47,6 +49,7 @@ export interface Tyre {
   opt?: [number, number]; peak?: number; cold?: number; slide?: number; heatHard?: number;
   note?: string;
   ploughK?: number;   // x the ground's plough (a self-cleaning mud tread cuts through)
+  cars?: string[];   // road versions that fit it whatever their class (?racegrip: race tyres)
   rims?: [number, number];   // the rim sizes it is made in, inches
 }
 
@@ -61,7 +64,7 @@ export interface RosterRow {
   paint: string; trim: string; glass: string;
   // the THIRD part, the rims' spokes; kg an axle's wheels at the tread
   third?: string; spokes?: string; wheelMass?: number;
-  izzK?: number; rim?: string; aiK?: number; aeroK?: number; downforceF?: number;
+  izzK?: number; rim?: string; aiK?: number; planGrip?: number; aeroK?: number; downforceF?: number;
   downforceR?: number;
   susF?: number; susZ?: number; trackWidth?: number; trackR?: number; tyreWidth?: number;
   shiftTime?: number; idleRpm?: number; wheelR?: number; cyl?: number; steerMax?: number;
@@ -275,6 +278,8 @@ export const TYRES = [
   makeTyre('gravel', 'dunflop', 'Gravel', 600, ['road', 'rally', 'rx', 'offroad'],
     [0.94, 0.98, 1.22, 1.18, 1.1, 1.08, 1.08, 1.05, 1], { rims: [15, 16],
     heatHard: 1.8, opt: [45, 90], peak: 65,
+    // (?racegrip: the rally series' race builds run it whatever their road rim - racegrip.ts)
+    ...(FIX.racegrip ? { cars: carsOnTyre('gravel') } : {}),
     note: 'bites in the loose; hot on tarmac' }),
   makeTyre('soft-gravel', 'dunflop', 'Soft Gravel', 680, ['road', 'rally', 'rx'],
     [0.9, 0.97, 1.3, 1.24, 1.15, 1.12, 1.12, 1.08, 1], { rims: [15, 16],
@@ -316,6 +321,26 @@ export const TYRES = [
   makeTyre('et-street', 'tomson', 'ET Streat', 560, ['road', 'drift'],
     [1.06, 0.7, 0.85, 0.85, 0.82, 0.75, 0.8, 0.6, 0.6], { rims: [14, 17], opt: [60, 110],
     peak: 85, cold: 0.85, heatHard: 1.3, note: 'drag radial: hooks off the line, hates rain' }),
+  // ?racegrip (racegrip.ts): the SERIES race tyres a road version's race build runs. Grip x on the
+  // road tyre (Pre-Spun = 1), EST: sized to the gap measured between each series' builds and its
+  // purpose-built cars (tools/scratch/_cb_series.mjs) - the road supercars and saloons here
+  // already ride near semi-slick grip, so the slick's step over them is small (real GT3 slick on
+  // a Cup 2 street tyre ~ +5 %). Heat window as the semi-slick's; fit by id, not class (a
+  // purpose-built racer's grip is baked into its row, a second slick on it would count twice)
+  ...(FIX.racegrip ? [
+    makeTyre('gt3-slick', 'pirrelly', 'GT3 Slick', 1500, [],
+      [1.06, 0.9, 0.9, 0.9, 0.88, 0.8, 0.85, 0.75, 0.7],
+      { rims: [13, 19], opt: [75, 120], peak: 100, cold: 0.84, cars: carsOnTyre('gt3-slick'),
+        note: 'GT3 race slick: needs heat, hates rain' }),
+    makeTyre('btcc-slick', 'pirrelly', 'BTCC Slick', 1300, [],
+      [1.12, 0.9, 0.9, 0.9, 0.88, 0.8, 0.85, 0.75, 0.7],
+      { rims: [13, 19], opt: [75, 120], peak: 100, cold: 0.84, cars: carsOnTyre('btcc-slick'),
+        note: 'touring-car slick: needs heat, hates rain' }),
+    makeTyre('rx-tyre', 'dunflop', 'RX Mixed', 750, [],
+      [1.14, 0.95, 1.12, 1.1, 1.02, 1, 1.05, 0.95, 0.9],
+      { rims: [15, 18], opt: [45, 100], peak: 70, cars: carsOnTyre('rx-tyre'),
+        note: 'rallycross: tarmac and gravel in one lap' }),
+  ] : []),
   // TRACTOR TYRES (passed 11-03; MEASURED: the 11-tonne tractor on Pre-Spun road tyres stuck on
   // the thick mud
   // hill): a deep-lugged tractor tyre - digs into mud, grass and dirt, cleans itself (half the
@@ -337,6 +362,8 @@ export const tyreOf = (tyreId: string) => TYRES.find((tyre) => tyre.id === tyreI
  * @returns true when it fits
  */
 export function tyreFits(tyre: Tyre, row: RosterRow): boolean {
+  // (a race build runs its series' tyre on its race wheels: racegrip.ts)
+  if (tyre.cars?.includes(row.id)) return true;
   if (!tyre.fits.includes(row.cls)) return false;
   if (row.stockTyre && tyre.id === 'pre-spun') return false;
   return !tyre.rims || !row.rimIn || (row.rimIn >= tyre.rims[0] && row.rimIn <= tyre.rims[1]);

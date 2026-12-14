@@ -195,6 +195,12 @@ export const FIX = {
   // Test-mode garage's UPGRADES controls are locked (Story is where levels change). The AI field
   // of a series draws from the same list at race spec
   buildlist: atLoad('buildlist'),
+  // ?racegrip=1 (owner 12-14): a road version at its race levels gets its series' race tyre through
+  // the tyre system (racegrip.ts: GT3 / BTCC slicks, gravel, RX tyres; Test mode fits it free, the
+  // AI builds carry it) and its race row's downforce with its BODY level (rallyBuildSpec); the
+  // AI plans its speed for the grip it has. Road cars at road levels and every car below its race
+  // levels are unchanged
+  racegrip: atLoad('racegrip'),
   // CAR BATCH 15 (newcars22.ts, render/newcarlooks19.ts): eight race builds of roster road cars,
   // reached by levels (the Xsarah Kit Car's pattern), each its own switch; off, the car stays a
   // plain road car
