@@ -8,8 +8,10 @@ mkdirSync(out, { recursive: true });
 const SPOTS = [
   ['roundabout-top', 6, -152, -1.5708], ['roundabout-east', 188, 8, 3.1416],
   ['roundabout-bottom', -6, 152, 1.5708], ['roundabout-west', -188, -8, 0],
-  ['roundabout-centre', -22, 0, 0], ['mini', -246, 3, 3.1416], ['junction-forecourt', -100, -150, -1.5708],
-  ['carpark-a', -110, -58.8, 0], ['carpark-b', 57, -133.5, 0], ['supermarket', 140, -90.5, 0],
+  ['roundabout-centre', -24, 0, 0], ['roundabout-centre-n', 0, -24, 1.5708],
+  ['mini', -246, 3, 3.1416], ['junction-forecourt', -100, -150, -1.5708],
+  ['junction-parkstreet', 12, 62, 3.1416], ['junction-skidpan', -100, 14, -1.5708],
+  ['zebra', -75, -2, 0], ['dual-slip', 235, -20, -1.5708],
 ];
 const srv = await startServer();
 process.on('exit', srv.stop);

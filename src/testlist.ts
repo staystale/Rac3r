@@ -13,6 +13,23 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'racenum',
+    added: '2026-12-14',
+    name: 'One race number in Settings, worn at races, off in free driving',
+    where: 'Test link + &racenum=1 (&names=1 too): SETTINGS, the YOUR RACE NUMBER row under your '
+      + 'name; GARAGE > PAINT; then a circuit, a rally stage, rallycross, an oval, the highway '
+      + 'and the Test Centre',
+    try: 'Pick a number with - / + / -10 / +10 (NONE until picked). The paint shop has no '
+      + 'number row. At a circuit, stage, rallycross or oval your car wears the number on its '
+      + 'roof; on the highway and in the Test Centre it wears none. No AI car has your number. '
+      + 'Your results row shows it like the AI rows (#27 YOU, or #27 and your name with '
+      + '&names=1); with no number picked there is none on the car or the row.',
+    wrong: 'A number row left in the paint shop, a number on the car on the highway or in the '
+      + 'Test Centre, no number at a race, an AI car with the same number as yours, your row '
+      + 'without it, the number buttons running off the screen, or anything different with the '
+      + 'switch off.',
+  },
+  {
     id: 'names',
     added: '2026-12-14',
     name: 'Driver names: the AI on the results, your own name in Settings',
@@ -151,10 +168,13 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'tcfix',
     added: '2026-12-14',
-    name: 'Test Centre: real parked cars, clean roundabouts, car park aisles',
+    name: 'Test Centre: real parked cars that collide as cars, chevrons, UK road markings',
     where: 'Test link + &tcmap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
-    try: 'Drive into the car parks: the parked cars should be the same cars that drive (real '
-      + 'shapes and colours); bump one and it should move like a car, not a wall. Look at the '
+    try: 'Drive into the car parks: the parked cars are real cars: hit one at 20 and 40 km/h '
+      + 'and it should crumple, slide and push like any car of that weight (the handbrake is on), '
+      + 'and sleep again. Roundabout chevron boards face you coming in, arrows to the left; the '
+      + 'give-way line is a double dashed line across your lane; a white disc on the mini '
+      + 'roundabout; centre dashes with long hazard dashes before roundabouts. Look at the '
       + 'roundabouts: a plain grass island with a neat grey kerb ring and chevrons, '
       + 'road edges without steps or corners. In the car parks the aisles are wider and the bay '
       + 'lines end in a short bar.',
@@ -162,6 +182,30 @@ export const TEST_LIST: TestEntry[] = [
       + 'kerb line with corners, tarmac squares in an island, a car park road that ends in '
       + 'the bays, a slow frame rate in the car parks, or anything different with the switch '
       + 'off.',
+  },
+  {
+    id: 'tclicence',
+    added: '2026-12-14',
+    name: 'Test Centre: every car wears L plates, with its own street lights',
+    where: 'Test link + &tcmap=1&tclicence=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (try night)',
+    try: 'Your car wears an L plate at the nose and tail, with no roof sign; any other car there '
+      + 'also has the roof sign. Look at a small car, a van, a lorry and a bus if you can pick '
+      + 'them: the plates sit on the real nose and tail. At night only the Test Centre\'s street '
+      + 'lights are lit (the roundabouts, the car parks, the office), no stadium floodlights.',
+    wrong: 'A plate off the car\'s edge or floating, a plate that is hard to read, a roof sign on '
+      + 'your own car, plates on the Pickanto in other levels without ?lplates, floodlights at '
+      + 'night in the Test Centre, or anything different with the switches off.',
+  },
+  {
+    id: 'markcull',
+    added: '2026-12-14',
+    name: 'Road marks off the screen are not drawn',
+    where: 'Test link + &markcull=1 (best in the Test Centre with &tcmap=1, or any circuit)',
+    try: 'Drive about: every white line, dash and box must look exactly as without the switch, '
+      + 'also at the screen edges and when you zoom out; the frame rate should be the same or '
+      + 'better.',
+    wrong: 'A mark that pops in or out at the screen edge, a missing mark, or a slower frame '
+      + 'rate.',
   },
   {
     id: 'enginedeath',

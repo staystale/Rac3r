@@ -102,3 +102,12 @@ export function takeCarDrawStats(level: string) {
   haveWorst = false;
   return stats;
 }
+
+/**
+ * Whether a car is the player's, while the player's car is being drawn this frame.
+ * @param car a car being drawn
+ * @returns true for the player's car
+ */
+export function isPlayersCar(car: object): boolean {
+  return car === player;
+}

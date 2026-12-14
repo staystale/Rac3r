@@ -12,6 +12,7 @@ import { showCredits } from './credits.ts';
 import { getSoundApi } from '../audiogroups.ts';
 import { FIX } from '../core/fixes.ts';
 import { addNameField } from './namefield.ts';
+import { addRaceNumberRow } from './racenumrow.ts';
 import type { Profile } from './profile.ts';
 
 // what one menu context needs here (menu.ts builds it)
@@ -144,6 +145,7 @@ export function showSettings(menu: Menu, back: () => void, resume?: () => void):
   const panel = addPane(menu, false) as HTMLElement;
   addElement(panel, 'h2', 'SETTINGS');
   if (FIX.names && menu.profile) addNameField(menu, panel, menu.profile);
+  if (FIX.racenum && menu.profile) addRaceNumberRow(menu, panel, menu.profile);
   addButton(menu, panel, 'STEERING CONTROLS ›',
     () => showSteering(menu, () => showSettings(menu, back, resume), resume));
   // the volumes: the one SOUND screen, also reached from the pause menu (menu/settingssound.ts)

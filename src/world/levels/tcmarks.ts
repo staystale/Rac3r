@@ -1,61 +1,51 @@
-// world/levels/tcmarks.ts - THE TEST CENTRE'S ROAD MARKINGS (testcentre.ts): white centre dashes
-// on the straights, give-way lines at every roundabout entry, stop lines at every T-junction, the
-// zebra crossing with its zigzags, the ring's start line. All plain white paint on tarmac: a
-// road, not a race track (no chequered flag).
-import { dashesAlong } from './tcgeo.ts';
-import type { Paint, Point } from '../types.ts';
+// world/levels/tcmarks.ts - THE TEST CENTRE'S ROAD MARKINGS (testcentre.ts), to the UK way: the
+// arms and the ring's centre dashes, hazard lines and double dashed give-way lines (tcarms.ts), a
+// stop or give-way line across the approaching lane of every T-junction, the zebra with its
+// zigzags, a white painted disc for the mini roundabout, edge lines on the dual carriageway only,
+// the ring's start line. Plain white paint, no chequered flag. Where a road ends at a junction its
+// marks end there.
+import { circleLoop } from './tcgeo.ts';
+import { armMarks, giveWayAcross, markLine, ringMarks } from './tcarms.ts';
+import type { Entry, Marks } from './tcarms.ts';
+import { CENTRE_ROUND, MINI, RING_BOTTOM, RING_EAST, RING_TOP, RING_WEST } from './tcroads.ts';
+import type { Paint, Point, Subtrack } from '../types.ts';
 
-// m: a centre dash and its gap (a UK road's long dash and long gap, shortened for the screen)
-const CENTRE_DASH_M = 4, CENTRE_GAP_M = 8;
-// m: a give-way dash across the road and its gap
-const GIVE_DASH_M = 1.3, GIVE_GAP_M = 0.7;
-// the paint's width, m, and tone
-const CENTRE_LINE_M = 0.16, STOP_LINE_M = 0.4, MARK_TONE = 0.9;
+// the paint's widths, m
+const CENTRE_LINE_M = 0.16, STOP_LINE_M = 0.4, EDGE_LINE_M = 0.16;
 
-/** One line of paint through points. */
-const line = (pts: Point[], widthM: number): Paint =>
-  ({ kind: 'line', x: 0, y: 0, pts, lw: widthM, tone: MARK_TONE });
-
-/** The dashes of a centre line from one point to another. */
-const centreDashes = (from: Point, end: Point): Paint[] =>
-  dashesAlong([from, end], CENTRE_DASH_M, CENTRE_GAP_M).map((dash) => line(dash, CENTRE_LINE_M));
-
-// the centre lines: each a start and an end, m (the ring's straights between its roundabouts,
-// the spine and the cross road short of their roundabouts, Park Street, Elm Road)
-const CENTRE_LINES: [Point, Point][] = [
-  [[-150, -165], [-95, -165]], [[95, -165], [150, -165]],
-  [[200, -118], [200, -92]], [[200, 92], [200, 118]],
-  [[150, 165], [95, 165]], [[-95, 165], [-150, 165]],
-  [[-200, 118], [-200, 92]], [[-200, -92], [-200, -118]],
-  [[0, -141], [0, -26]], [[0, 26], [0, 141]],
-  [[-178, 0], [-68, 0]], [[-52, 0], [-26, 0]], [[26, 0], [178, 0]],
-  [[8, 62], [196, 62]], [[-255, 12], [-255, 165]],
+// the roads that run between roundabouts: one end, the other, the width of one lane, m
+const ARM_ROADS: [Parameters<typeof armMarks>[0], Parameters<typeof armMarks>[1], number,
+  number?][] = [
+  [RING_TOP, CENTRE_ROUND, 4], [CENTRE_ROUND, RING_BOTTOM, 4], [RING_WEST, CENTRE_ROUND, 4],
+  [CENTRE_ROUND, RING_EAST, 4], [RING_WEST, MINI, 3.5], [MINI, [-255, 165], 3.2, 10.8],
+  [MINI, [-255, -62], 3], [[8, 62], [194, 62], 3.3],
 ];
 
-/** A give-way line across an arm: a row of dashes across the road at a point. */
-function giveWayAt(spot: Point, acrossRad: number, roadM: number): Paint[] {
-  const half = roadM / 2, dx = Math.cos(acrossRad), dy = Math.sin(acrossRad);
-  const across: Point[] = [[spot[0] - dx * half, spot[1] - dy * half],
-    [spot[0] + dx * half, spot[1] + dy * half]];
-  return dashesAlong(across, GIVE_DASH_M, GIVE_GAP_M).map((dash) => line(dash, STOP_LINE_M));
+/** A line a driver stops or gives way at where a minor road meets a major one. */
+interface JunctionLine { at: Point; headingRad: number; laneM: number; stop: boolean }
+const HALF = Math.PI;
+const JUNCTION_LINES: JunctionLine[] = [
+  { at: [-100, -156], headingRad: -HALF / 2, laneM: 3, stop: true },
+  { at: [-150, -8], headingRad: HALF / 2, laneM: 3, stop: true },
+  { at: [-100, 8], headingRad: -HALF / 2, laneM: 3, stop: false },
+  { at: [8, -133.5], headingRad: HALF, laneM: 3, stop: true },
+  { at: [194, -90.55], headingRad: 0, laneM: 3, stop: true },
+  { at: [8, 62], headingRad: HALF, laneM: 3.3, stop: true },
+  { at: [192, 62], headingRad: 0, laneM: 3.3, stop: true },
+  { at: [84, 70], headingRad: -HALF / 2, laneM: 3, stop: false },
+  { at: [-255, -57], headingRad: -HALF / 2, laneM: 3, stop: false },
+  { at: [-225, -120], headingRad: HALF, laneM: 3, stop: false },
+];
+
+/** The marks of the T-junctions: a solid line across the approach lane, or a give-way pair. */
+function junctionMarks(): Paint[] {
+  return JUNCTION_LINES.flatMap((one) => {
+    if (!one.stop) return giveWayAcross(one.at, one.headingRad, one.laneM);
+    const leftX = Math.sin(one.headingRad), leftY = -Math.cos(one.headingRad);
+    return [markLine([one.at, [one.at[0] + leftX * one.laneM, one.at[1] + leftY * one.laneM]],
+      STOP_LINE_M)];
+  });
 }
-
-// the roundabout entries: the point on the arm, the road's width, and whether the arm runs
-// north-south (the line then lies east-west)
-export const ENTRIES: [Point, number, boolean][] = [
-  [[0, -139], 8, true], [[0, 139], 8, true],
-  [[0, -25], 8, true], [[0, 25], 8, true], [[-25, 0], 8, false], [[25, 0], 8, false],
-  [[176, 0], 8, false], [[-176, 0], 8, false], [[-224, 0], 7, false],
-  [[-255, -12], 6, true], [[-255, 12], 10.8, true], [[-243, 0], 7, false], [[-267, 0], 6, false],
-];
-
-// the stop lines at the T-junctions: a start and an end, m (across the minor road)
-const STOP_LINES: [Point, Point][] = [
-  [[-103, -156], [-97, -156]], [[-153, -8], [-147, -8]], [[-103, 8], [-97, 8]],
-  [[8, -136.5], [8, -130.5]], [[194, -93.55], [194, -87.55]], [[8, 56.5], [8, 67.5]],
-  [[192, 56.5], [192, 67.5]], [[81, 70], [87, 70]], [[-258, -57], [-252, -57]],
-  [[-225, -123], [-225, -117]],
-];
 
 // the zebra crossing on the cross road's west leg: its middle, the stripes across the 8 m road
 const ZEBRA_X_M = -60, ZEBRA_STRIPE_M = 0.55, ZEBRA_LONG_M = 3.2;
@@ -67,11 +57,11 @@ function zebra(): Paint[] {
   const out: Paint[] = [];
   for (let i = 0; i < 8; i++) {
     const stripeY = -3.5 + i;
-    out.push(line([[ZEBRA_X_M - ZEBRA_LONG_M / 2, stripeY], [ZEBRA_X_M + ZEBRA_LONG_M / 2,
-      stripeY]], ZEBRA_STRIPE_M));
+    out.push(markLine([[ZEBRA_X_M - ZEBRA_LONG_M / 2, stripeY],
+      [ZEBRA_X_M + ZEBRA_LONG_M / 2, stripeY]], ZEBRA_STRIPE_M));
   }
-  out.push(line([[ZEBRA_X_M - 5.2, -4], [ZEBRA_X_M - 5.2, 0]], STOP_LINE_M));
-  out.push(line([[ZEBRA_X_M + 5.2, 0], [ZEBRA_X_M + 5.2, 4]], STOP_LINE_M));
+  out.push(markLine([[ZEBRA_X_M - 5.2, -4], [ZEBRA_X_M - 5.2, 0]], STOP_LINE_M));
+  out.push(markLine([[ZEBRA_X_M + 5.2, 0], [ZEBRA_X_M + 5.2, 4]], STOP_LINE_M));
   for (const sideY of [-3.2, 3.2]) {
     for (const way of [-1, 1]) {
       const pts: Point[] = [];
@@ -79,23 +69,36 @@ function zebra(): Paint[] {
         pts.push([ZEBRA_X_M + way * reach, sideY + flip * ZIGZAG_SPREAD_M]);
         flip = -flip;
       }
-      out.push(line(pts, CENTRE_LINE_M));
+      out.push(markLine(pts, CENTRE_LINE_M));
     }
   }
   return out;
 }
 
+// the dual carriageway's edge lines (x of each, and the y they run between); the carriageway's
+// west edge, where the slip roads join, has none
+const DUAL_EDGES_X_M = [247.75, 256.25, 263.75], DUAL_EDGE_Y_M = 148;
+// the mini roundabout's white disc: a circle drawn as a stroke this wide covers its middle
+const MINI_DISC_RADIUS_M = 2.2;
+
 /**
- * Every road marking of the level.
- * @returns the paint
+ * Every road marking of the level, and the roundabout entries they give way at.
+ * @param ring the ring's subtrack
+ * @returns the paint and the entries (for the GIVE WAY boards)
  */
-export function roadPaint(): Paint[] {
-  const out: Paint[] = [line([[-68, -169.2], [-68, -160.8]], STOP_LINE_M)];
-  for (const [from, end] of CENTRE_LINES) out.push(...centreDashes(from, end));
-  for (const [spot, roadM, northSouth] of ENTRIES) {
-    out.push(...giveWayAt(spot, northSouth ? 0 : Math.PI / 2, roadM));
+export function roadMarkings(ring: Subtrack): Marks {
+  const paint: Paint[] = [markLine([[-68, -169.2], [-68, -160.8]], STOP_LINE_M)];
+  const entries: Entry[] = [];
+  const parts = [ringMarks(ring, ring.width / 2),
+    ...ARM_ROADS.map(([from, end, laneM, roadM]) => armMarks(from, end, laneM, roadM))];
+  for (const part of parts) {
+    paint.push(...part.paint);
+    entries.push(...part.entries);
   }
-  for (const [from, end] of STOP_LINES) out.push(line([from, end], STOP_LINE_M));
-  out.push(...zebra());
-  return out;
+  paint.push(...junctionMarks(), ...zebra());
+  paint.push(markLine(circleLoop(MINI.at, MINI_DISC_RADIUS_M / 2, 15), MINI_DISC_RADIUS_M));
+  for (const edgeX of DUAL_EDGES_X_M) {
+    paint.push(markLine([[edgeX, -DUAL_EDGE_Y_M], [edgeX, DUAL_EDGE_Y_M]], EDGE_LINE_M));
+  }
+  return { paint, entries };
 }

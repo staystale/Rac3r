@@ -3,7 +3,7 @@
 // are all made from it, so "move that row" is a number change. Nothing reads Level.bays yet.
 import { seeded } from './tcgeo.ts';
 import type { Bay, BayKind } from '../bays.ts';
-import type { Cone, Paint, Point } from '../types.ts';
+import type { Paint, Point } from '../types.ts';
 
 const HALF_TURN = Math.PI;
 const QUARTER = Math.PI / 2;
@@ -88,39 +88,28 @@ export const baysOf = (rows: BayRow[]): Bay[] => rows.flatMap(baysOfRow);
 export const paintOf = (rows: BayRow[]): Paint[] => rows.flatMap(paintOfRow);
 
 // the parked cars: small and family roster cars (cars.ts), each in its roster paint or one of the
-// car park's other plain colours; about CAR_PAINTS of the paints are the roster's own
+// car park's other plain colours (an empty one is the roster's own)
 const PARK_CARS = ['yawris-xp90', 'pugoat-106', 'coarsa-c', 'fiester-mk7', 'fyat-uno11',
   'renolt-cleo12', 'toyoter-aygoh', 'kiya-pickanto', 'seat-ibiza', 'fjord-kar', 'honder-jass',
   'darcia-sandyro', 'nissun-mikra13', 'fjord-fiestah'];
 const PARK_PAINTS = ['', '', '#1f3f8a', '#e8e6e0', '#2b2f36', '#2f7d4f', '#7a3b2e', '#9aa0a8'];
-// m / radians: how far a parked car sits off its bay's middle and its line, by chance
-const PARK_JITTER_M = 0.12, PARK_JITTER_RAD = 0.02;
 
 /**
- * Real roster cars standing in some of the bays, as loose 'banger' objects that carry a carId:
- * they have the car's real mass, are drawn with its own sprite and sleep while they stand. Each
- * bay that gets one is marked with that car's id (Bay.carId).
- * @param bays the bays (their carId is set)
+ * Names a real roster car for some of the bays (Bay.carId, Bay.carPaint): the game parks it
+ * there when a session starts (ai/trafficParked.ts).
+ * @param bays the bays (changed)
  * @param fullShare the share of each lot's bays taken, 0..1, by lot name
  * @param seed makes the choice of bays the same every time
- * @returns the cars, to go in the level's loose objects
  */
-export function parkCarsIn(bays: Bay[], fullShare: Record<string, number>, seed: number): Cone[] {
-  const out: Cone[] = [];
+export function fillBays(bays: Bay[], fullShare: Record<string, number>, seed: number): void {
   bays.forEach((bay, index) => {
     if (seeded(seed + index * 7.31) >= (fullShare[bay.lot] ?? 0)) return;
     const pick = (salt: number, count: number) =>
       Math.floor(seeded(seed + index * salt) * count);
-    const carId = PARK_CARS[pick(1.93, PARK_CARS.length)];
+    bay.carId = PARK_CARS[pick(1.93, PARK_CARS.length)];
     const paint = PARK_PAINTS[pick(4.21, PARK_PAINTS.length)];
-    const shiftX = (seeded(seed + index * 3.17) - 0.5) * 2 * PARK_JITTER_M;
-    const shiftY = (seeded(seed + index * 5.53) - 0.5) * 2 * PARK_JITTER_M;
-    const turn = (seeded(seed + index * 9.11) - 0.5) * 2 * PARK_JITTER_RAD;
-    bay.carId = carId;
-    out.push({ kind: 'banger', carId, x: bay.x + shiftX, y: bay.y + shiftY, rot: bay.heading + turn,
-      ...(paint ? { paint } : {}) });
+    if (paint) bay.carPaint = paint;
   });
-  return out;
 }
 
 /** The compass headings the rows use. */

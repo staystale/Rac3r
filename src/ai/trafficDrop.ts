@@ -26,7 +26,7 @@ export interface DropPose { x: number; y: number; heading: number; vx: number; v
  * @param carId the roster id
  * @returns the car
  */
-function roadCar(carId: string): TrafficVehicle {
+export function roadCar(carId: string): TrafficVehicle {
   const car: TrafficVehicle = makeCar(carId);
   car.traffic = true;
   car.absOn = !!(car.spec.aids && car.spec.aids.abs);
