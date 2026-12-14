@@ -16,7 +16,6 @@ import { BATCH3_RALLY } from './newcars4.ts';
 import { BATCH4_RALLY } from './newcars5.ts';
 import { BATCH13_RALLY } from './newcars19.ts';
 import { BATCH14_RALLY } from './newcars21.ts';
-import { FIX } from './core/fixes.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
 
 /** The five agreed stats. */
@@ -49,7 +48,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'toyoter-corolla': [7, 8, 8, 8, 8], 'seat-ibiza': [3, 3, 3, 3, 8], 'ordi-a4': [3, 3, 3, 3, 8],
   'transfit-custom': [3, 3, 3, 3, 8], 'skool-bus': [3, 3, 3, 3, 8],
   'scanyah-r450': [3, 3, 3, 3, 8], 'fiester-mk7': [3, 3, 3, 3, 8], 'coarsa-c': [3, 3, 3, 3, 8],
-  'pollo-6r': [3, 3, 3, 3, 8], 'ashtray-j': [3, 3, 3, 3, 8], 'cashcow-j11': [3, 3, 3, 3, 8],
+  'ashtray-j': [3, 3, 3, 3, 8], 'cashcow-j11': [3, 3, 3, 3, 8],
   'yawris-xp90': [3, 3, 3, 3, 8], 'pugoat-106': [3, 4, 3, 3, 7], 'sportsage-ql': [4, 3, 3, 3, 8],
   'octayevia-mk3': [4, 4, 3, 3, 8], 'sprintah-w906': [3, 3, 3, 3, 8],
   'mxfiver-na': [4, 4, 4, 4, 7], 'em3-e46': [7, 3, 4, 4, 8], 'lanced-evo6': [6, 3, 4, 4, 7],
@@ -92,7 +91,6 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'nissun-primerah': [4, 3, 4, 4, 8],
   'vaxhaul-vectrah': [3, 3, 3, 4, 8],
   'renolt-lagoona': [4, 3, 3, 4, 8],
-  'citrone-xsarah': [5, 3, 4, 4, 8],
   // CAR BATCH 10 (newcars13.ts; ENGINE by power to weight)
   'fyat-uno11': [2, 3, 3, 3, 7],
   'renolt-cleo12': [2, 3, 3, 3, 8],
@@ -192,9 +190,9 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'adl-enviro400': [3, 3, 3, 3, 8],
   // the F1 teams' own levels (owner 12-08), over the rows above (newcars16.ts)
   ...F1_SPREAD_LEVELS,
-  // car batch 14: the roster cars that gain a race build (core/fixes.ts)
-  ...(FIX.xsarakit ? { 'citrone-xsarah': [7, 7, 8, 7, 8] } : {}),
-  ...(FIX.polorx ? { 'pollo-6r': [8, 8, 8, 8, 8] } : {}),
+  // car batch 14: the roster cars that gain a race build
+  'citrone-xsarah': [7, 7, 8, 7, 8],
+  'pollo-6r': [8, 8, 8, 8, 8],
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):

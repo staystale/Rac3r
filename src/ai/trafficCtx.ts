@@ -222,7 +222,7 @@ export const VEH: [string, number][] = [
   ...BATCH11_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 13, each at its share (newcars18.ts)
   ...BATCH13_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
-  // car batch 14, each at its share while its switch is on (newcars20.ts, newcars21.ts)
+  // car batch 14, each at its share (newcars20.ts, newcars21.ts)
   ...BATCH14_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   ...BATCH14_PAIR_TRAFFIC.map(({ carId, weight }) => [carId, weight] as [string, number]),
   // car batch 13's pairs (road cars), each at its share (newcars19.ts)

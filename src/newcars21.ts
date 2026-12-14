@@ -2,14 +2,12 @@
 // Vaxhaul Mantah 400 Group B and the Pugoat 206 S1600, each the race build of a new road car
 // (roadrows14.ts, the Flabia's pattern), and the Citrone Xsarah Kit Car and the Folksvagon Pollo
 // R Supercar, the race builds of two cars the roster already holds (their roster rows are their
-// road cars; the pair is switched on at their switch). One car, one id: the road row in the
-// roster and the race row reached by levels (carlevels.ts rallyLevels, rallyBuildSpec) into the
-// Group B, Kit car, Kit car 2.0 and RX Supercar classes. Each behind its own switch
-// (core/fixes.ts); the new road cars in the UK traffic at their share (the counts are ESTs). The
-// figures are the brief's where no page was opened; every number marked EST is a guess and says
-// why. The names are PROPOSED (NOTES.md register).
+// road cars). One car, one id: the road row in the roster and the race row reached by levels
+// (carlevels.ts rallyLevels, rallyBuildSpec) into the Group B, Kit car, Kit car 2.0 and RX
+// Supercar classes. The new road cars are in the UK traffic at their share (the counts are ESTs).
+// The figures are the brief's where no page was opened; every number marked EST is a guess and
+// says why. The names are in the NOTES.md register.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -114,25 +112,23 @@ const POLLO: RosterRow = {
   paint: '#f0f0ea', trim: '#1d3f9a', glass: '#2a2f38', rim: '#16181d',
 };
 
-/** One batch-14 pair: its race row, its switch, its UK licensed count and generic car. */
-interface Batch14Pair { row: RosterRow; isOn: boolean; licensed: number; from: string }
+/** One batch-14 pair: its race row, its UK licensed count and generic car. */
+interface Batch14Pair { row: RosterRow; licensed: number; from: string }
 
 const PAIRS: Batch14Pair[] = [
-  { row: MANTA400, isOn: FIX.manta400, licensed: 40, from: 'hatch-rwd' },
-  { row: P206, isOn: FIX.pug206, licensed: 25000, from: 'hatch-fwd' },
+  { row: MANTA400, licensed: 40, from: 'hatch-rwd' },
+  { row: P206, licensed: 25000, from: 'hatch-fwd' },
 ];
 
 /** Batch 14's race rows, all of them (carlevels.ts anchors the road cars' climb). */
 export const BATCH14_RALLY: RosterRow[] = [...PAIRS.map((pair) => pair.row),
   XSARAH, POLLO];
 
-/** Batch 14's new pair cars in the roster that are switched on: each its road version. */
-export const BATCH14_PAIR_CARS: RosterRow[] = PAIRS.filter((pair) => pair.isOn)
-  .map((pair) => roadOr(pair.row));
+/** Batch 14's new pair cars in the roster: each its road version. */
+export const BATCH14_PAIR_CARS: RosterRow[] = PAIRS.map((pair) => roadOr(pair.row));
 
 /** The pairs' traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH14_PAIR_TRAFFIC: { carId: string; weight: number; from: string }[] = PAIRS
-  .filter((pair) => pair.isOn)
   .map((pair) => ({ carId: pair.row.id, weight: pair.licensed * SHARE_PER_CAR, from: pair.from }));
 
 /**

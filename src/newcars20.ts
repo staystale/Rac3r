@@ -1,12 +1,11 @@
 // newcars20.ts - CAR BATCH 14, THE PLAIN ROAD CARS (the pairs are newcars21.ts): the Kiya Pickanto
 // 1.0 (a learner car for the planned Test Centre) in the Hatch up to 1.2 L, the Fyat Tipo SW 1.6
 // MultiJet in the Estate 1.5-1.6 L, the Ordi Aye3 1.8T in the Hatch 1.7-1.9 L and the Ordi
-// Arr-Ess2 Avant in the Estate over 2.0 L. Each behind its own switch (core/fixes.ts) until the
-// owner passes it; every one in the UK traffic at its share (SHARE_PER_CAR; the counts are ESTs).
+// Arr-Ess2 Avant in the Estate over 2.0 L. Every one is in the UK traffic at its share
+// (SHARE_PER_CAR; the counts are ESTs).
 // The figures are published ones where a page gave them (each row's comment names it); every
-// number marked EST is a guess and says why. The names are PROPOSED (NOTES.md register).
+// number marked EST is a guess and says why. The names are in the NOTES.md register.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
@@ -115,24 +114,24 @@ const RS2: RosterRow = {
   paint: '#1f3a7a', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
-/** One batch-14 car: its row, its switch, its UK licensed count, the generic car it comes off. */
-interface Batch14Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
+/** One batch-14 car: its row, its UK licensed count, the generic car it comes off. */
+interface Batch14Car { row: RosterRow; licensed: number; from: string }
 
 // the licensed counts are ESTs (no page opened): the Picanto 120,000, the Tipo SW 14,000, the A3
 // 8L 9,000 and the RS2 40
 const CARS: Batch14Car[] = [
-  { row: PICKANTO, isOn: FIX.pickanto, licensed: 120000, from: 'hatch-fwd' },
-  { row: TIPOSW, isOn: FIX.tiposw, licensed: 14000, from: 'estate-4x4' },
-  { row: A3T, isOn: FIX.a3t, licensed: 9000, from: 'hatch-fwd' },
-  { row: RS2, isOn: FIX.rs2avant, licensed: 40, from: 'estate-4x4' },
+  { row: PICKANTO, licensed: 120000, from: 'hatch-fwd' },
+  { row: TIPOSW, licensed: 14000, from: 'estate-4x4' },
+  { row: A3T, licensed: 9000, from: 'hatch-fwd' },
+  { row: RS2, licensed: 40, from: 'estate-4x4' },
 ];
 
-/** Car batch 14's plain road cars that are switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH14_CARS: RosterRow[] = CARS.filter((car) => car.isOn).map((car) => car.row);
+/** Car batch 14's plain road cars (newcars.ts NEW_CARS takes them). */
+export const BATCH14_CARS: RosterRow[] = CARS.map((car) => car.row);
 
 /** Batch 14's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH14_TRAFFIC: { carId: string; weight: number; from: string }[] = CARS
-  .filter((car) => car.isOn && car.licensed > 0)
+  .filter((car) => car.licensed > 0)
   .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**

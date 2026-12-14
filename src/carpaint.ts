@@ -1,7 +1,6 @@
 // carpaint.ts - (owner 11-07, item 4): the stock look of every car's new paint parts and
 // the rims' finishes (cars.ts applyLivery / stockPaint, render/carsprite.ts).
 import { isRoadVersion } from './roadversions.ts';
-import { FIX } from './core/fixes.ts';
 // CHROME and GOLD: two finishes beside the palette, for every part (owner 11-07: "add gold and
 // chrome too"; "can chrome and gold be for every colour body second n 3rd too")
 export const RIM_FINISH: Record<string, string> = { chrome: '#d6d9df', gold: '#c9a227' };
@@ -262,7 +261,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'seat-ibiza': { wF: 0.185, wR: 0.185, dia: 0.603, rim: 0.381 },   // EST 185/60 R15
   'fiester-mk7': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // EST 195/50 R15
   'coarsa-c': { wF: 0.175, wR: 0.175, dia: 0.583, rim: 0.356 },   // EST 175/65 R14
-  'pollo-6r': { wF: 0.175, wR: 0.175, dia: 0.601, rim: 0.356 },   // EST 175/70 R14
   'ashtray-j': { wF: 0.205, wR: 0.205, dia: 0.632, rim: 0.406 },   // EST 205/55 R16
   'cashcow-j11': { wF: 0.215, wR: 0.215, dia: 0.69, rim: 0.432 },   // EST 215/60 R17
   'yawris-xp90': { wF: 0.175, wR: 0.175, dia: 0.583, rim: 0.356 },   // EST 175/65 R14
@@ -356,7 +354,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'nissun-primerah': { wF: 0.195, wR: 0.195, dia: 0.59, rim: 0.356 },   // 195/60 R14
   'vaxhaul-vectrah': { wF: 0.195, wR: 0.195, dia: 0.6345, rim: 0.381 },   // 195/65 R15
   'renolt-lagoona': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
-  'citrone-xsarah': { wF: 0.195, wR: 0.195, dia: 0.5955, rim: 0.381 },   // 195/55 R15
   'fyat-uno11': { wF: 0.145, wR: 0.145, dia: 0.5332, rim: 0.33 },   // 145/70 R13
   'renolt-cleo12': { wF: 0.155, wR: 0.155, dia: 0.5472, rim: 0.33 },   // 155/70 R13
   'fyat-pandah4x4': { wF: 0.145, wR: 0.145, dia: 0.5332, rim: 0.33 },   // 145/70 R13
@@ -417,6 +414,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'pugoat-206': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
   'smurt-roadstar': { wF: 0.185, wR: 0.205, dia: 0.576, rim: 0.381 },   // 185/55 + 205/50 R15
   // car batch 14: the race builds' gravel tyres of the roster cars that gain one
-  ...(FIX.xsarakit ? { 'citrone-xsarah': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 } } : {}),
-  ...(FIX.polorx ? { 'pollo-6r': { wF: 0.235, wR: 0.235, dia: 0.6198, rim: 0.4318 } } : {}),
+  'citrone-xsarah': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },
+  'pollo-6r': { wF: 0.235, wR: 0.235, dia: 0.6198, rim: 0.4318 },
 };
