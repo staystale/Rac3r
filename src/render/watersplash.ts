@@ -7,7 +7,8 @@
 // ground under it, covers.ts; oil dark). A frozen puddle (ice under it) throws nothing.
 import { PUDDLE_TINT, puddleWater } from './ground/covers.ts';
 import { SURFACES } from '../world/surfaces.ts';
-import { FUEL_LOOK, MILK_LOOK } from './coverlooks.ts';
+import { FUEL_LOOK, MILK_LOOK, SPLASH_LOOK } from './coverlooks.ts';
+import { FIX } from '../core/fixes.ts';
 import { groundAt } from '../world/wear.ts';
 import type { Puff, RenderWheel } from './types.ts';
 import { fxRandom } from './shared.ts';
@@ -24,6 +25,8 @@ const BOW_GAP_M = 0.35, BOW_OPEN = 0.55, BOW_FADE_M = 7, BOW_NOSE_M = 0.9, BOW_H
 // how much of the white mix muddy water keeps: its crests are only slightly lighter
 const CREST_MUDDY = 0.22, CREST_CLEAR = 1;
 const OIL_RGB = '34,28,40', WHITE = 255;
+// the share of a sheened liquid's drops that take its sheen colour
+const SHEEN_DROPS = 0.3;
 
 /**
  * A cover look's colour as 'r,g,b'.
@@ -153,9 +156,14 @@ function throwRing(put: WaterPuff, x: number, y: number, rgb: string, liquid: st
  * @param wheel the wheel
  * @returns 'r,g,b' of the liquid and whether it is muddy, or null (dry, or frozen)
  */
-export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | null {
+export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean; crest?: number;
+  sheen?: string | null } | null {
   const under = wheel.under || '';
   if (!wheel.liquid || under === 'ice') return null;
+  const own = FIX.fluidsoak ? (SPLASH_LOOK as Record<string, typeof SPLASH_LOOK.oil>)[wheel.liquid]
+    : null;
+  // (?fluidsoak: each liquid's own colours, its own share of white in its crest)
+  if (own) return { rgb: own.rgb, muddy: true, crest: own.white, sheen: own.sheen };
   if (wheel.liquid === 'oil') return { rgb: OIL_RGB, muddy: true };
   if (wheel.liquid === 'fuel') return { rgb: FUEL_RGB, muddy: true };
   if (wheel.liquid === 'milk') return { rgb: MILK_RGB, muddy: true };
@@ -165,6 +173,34 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean } | 
   const tint = mixWhite(puddleWater(under), 0).split(',').map(Number);
   const dusty = dust!.rgb.split(',').map(Number);
   return { rgb: tint.map((part, i) => Math.round((part + dusty[i]) / 2)).join(','), muddy: true };
+}
+
+/**
+ * How much white a liquid's crest mixes in: its own, else muddy water's or clear water's.
+ * @param liquid the liquid
+ * @returns 0..1
+ */
+function crestOf(liquid: { muddy: boolean; crest?: number }): number {
+  return liquid.crest ?? (liquid.muddy ? CREST_MUDDY : CREST_CLEAR);
+}
+
+/**
+ * A droplet's colour 'r,g,b': the liquid's, or its sheen's on a few, mixed with its crest's white.
+ * @param liquid the liquid
+ * @param crest its crest share
+ * @returns 'r,g,b'
+ */
+function dropRgb(liquid: { rgb: string; sheen?: string | null }, crest: number): string {
+  return mixWhite(`rgb(${sheenDrop(liquid) || liquid.rgb})`, 0.55 * crest);
+}
+
+/**
+ * A drop's sheen colour, for a few of a liquid's drops (diesel's faint rainbow), else null.
+ * @param liquid the liquid
+ * @returns 'r,g,b' or null
+ */
+function sheenDrop(liquid: { sheen?: string | null }): string | null {
+  return liquid.sheen && fxRandom() < SHEEN_DROPS ? liquid.sheen : null;
 }
 
 /** The parts of a car's body the bow wave reads. */
@@ -199,8 +235,8 @@ function driveBowRipple(put: WaterPuff, car: { x: number; y: number; heading: nu
   ripple.halfWidth = car.spec ? car.spec.wid / 2 : 0.9;
   ripple.noseM = noseOf(car);
   if (liquid) {
-    ripple.rgb = mixWhite(`rgb(${liquid.rgb})`, liquid.muddy ? RIPPLE_WHITE.muddy
-      : RIPPLE_WHITE.clear);
+    ripple.rgb = mixWhite(`rgb(${liquid.rgb})`, liquid.crest ?? (liquid.muddy
+      ? RIPPLE_WHITE.muddy : RIPPLE_WHITE.clear));
   }
   stepBowRipple(put, ripple, speed, wallDt, isLiquidAt);
 }
@@ -266,7 +302,7 @@ sound?: WaterSound): number {
       return;
     }
     wheelsIn++;
-    const rgb = liquid.rgb, crest = liquid.muddy ? CREST_MUDDY : CREST_CLEAR;
+    const rgb = liquid.rgb, crest = crestOf(liquid);
     if (wheel.front) bow = wheel;
     // the splash's sound starts on the frame its first droplets do
     const entered = !debts[7 + index];
@@ -279,8 +315,8 @@ sound?: WaterSound): number {
     debts[index] += (DROPS_PER_S * full) * wallDt;
     while (debts[index] >= 1) {
       debts[index]--;
-      const puff = put(wheel.x, wheel.y, { rgb: mixWhite(`rgb(${rgb})`, 0.55 * crest), size: 0.13,
-        lift: 0, life: 0.5, grow: 0.04, air: 0.15 }, 0, 0, 0);
+      const puff = put(wheel.x, wheel.y, { rgb: dropRgb(liquid, crest), size: 0.13, lift: 0,
+        life: 0.5, grow: 0.04, air: 0.15 }, 0, 0, 0);
       if (!puff) continue;
       puff.water = true;
       puff.span = puff.life;
@@ -329,7 +365,7 @@ function emitBow(put: WaterPuff, car: { x: number; y: number; vx: number; vy: nu
   sinH: number, noseM: number): void {
   const liquid = liquidOf(front);
   if (!liquid) return;
-  const rgb = liquid.rgb, crest = liquid.muddy ? CREST_MUDDY : CREST_CLEAR;
+  const rgb = liquid.rgb, crest = crestOf(liquid);
   // the arms open at about atan(BOW_OPEN) to the car's line and fade BOW_FADE_M back
   const out = BOW_OPEN * speed, life = Math.max(0.25, Math.min(0.9, BOW_FADE_M / speed));
   debts[5] = (debts[5] || 0) + speed * wallDt;

@@ -1,5 +1,6 @@
 import { FLOOR, FX0, FX1, FY0, FY1, KERB_W, edgeOut } from "./bounds.ts";
 import { SURFACES } from "./surfaces.ts";
+import { FIX } from "../core/fixes.ts";
 import type { SurfaceId } from "./surfaces.ts";
 import { zoneAt } from "./zones.ts";
 import { COVER_IDS } from "./wear.ts";
@@ -232,15 +233,91 @@ function addZoneEdgePatches(out: Patch[], rng: Rng, level: Level): void {
     }
   }
 }
+// SOFT PATCH EDGES (?softedge): the rim of a patch of loose ground (an ellipse laid on the level:
+// the salt lake's crust, a sand or grass spot) takes the same squares the blend patches are -
+// the patch's own ground speckled out past its rim, the ground under it speckled in - thinning
+// with a triangular density over SOFT_REACH_M, so the edge fades instead of ending in a line.
+const SOFT_REACH_M = 2.5, SOFT_STEP_M = 1;
+
+/** Whether a point is inside an ellipse patch. */
+function insidePatch(patch: Patch, x: number, y: number): boolean {
+  const cosRot = Math.cos(patch.rot || 0), sinRot = Math.sin(patch.rot || 0);
+  const offX = x - patch.x, offY = y - patch.y;
+  const alongU = offX * cosRot + offY * sinRot, alongV = -offX * sinRot + offY * cosRot;
+  return (alongU * alongU) / ((patch.w / 2) ** 2) + (alongV * alongV) / ((patch.h / 2) ** 2) <= 1;
+}
+
+/** The patches of the same ground and look whose reach meets this one's (its neighbours). */
+function sameLookNear(patch: Patch, all: Patch[]): Patch[] {
+  const reach = Math.max(patch.w, patch.h) / 2 + SOFT_REACH_M;
+  return all.filter((other) => other !== patch && other.surface === patch.surface
+    && other.art === patch.art
+    && Math.hypot(other.x - patch.x, other.y - patch.y) < reach + Math.max(other.w, other.h) / 2);
+}
+
+/**
+ * One rim step of a patch: a square of its own ground just outside the rim and a square of the
+ * ground under it just inside, each unless another patch of the same look lies there.
+ * @param out the blend patches (grown)
+ * @param rng the level's seeded random source
+ * @param level the level
+ * @param patch the patch
+ * @param near the patches of its look that meet it
+ * @param angle the rim's angle in the patch's frame, rad
+ */
+function speckleRim(out: Patch[], rng: Rng, level: Level, patch: Patch, near: Patch[],
+  angle: number): void {
+  const cosRot = Math.cos(patch.rot || 0), sinRot = Math.sin(patch.rot || 0);
+  const radiusU = patch.w / 2, radiusV = patch.h / 2;
+  // (the rim point and its outward normal in the patch's frame, then the world's)
+  const rimU = Math.cos(angle) * radiusU, rimV = Math.sin(angle) * radiusV;
+  const normU = Math.cos(angle) / radiusU, normV = Math.sin(angle) / radiusV;
+  const normLen = Math.hypot(normU, normV) || 1;
+  const outX = (normU * cosRot - normV * sinRot) / normLen;
+  const outY = (normU * sinRot + normV * cosRot) / normLen;
+  const rimX = patch.x + rimU * cosRot - rimV * sinRot;
+  const rimY = patch.y + rimU * sinRot + rimV * cosRot;
+  for (const sign of [1, -1]) {
+    const dist = tri(rng) * SOFT_REACH_M;
+    const x = rimX + outX * dist * sign, y = rimY + outY * dist * sign;
+    // (a spot under another patch of the same look is not this patch's edge)
+    if (near.some((other) => insidePatch(other, x, y))) continue;
+    const surface = sign > 0 ? patch.surface : level.groundField?.surfaceAt(x, y) || level.base;
+    if (!surface || surface === patch.surface && sign < 0) continue;
+    out.push({ ...blendPatch(rng, x, y, surface), art: sign > 0 ? patch.art : undefined });
+  }
+}
+
+/**
+ * Speckles the rim of every loose ellipse patch of the level into its neighbour.
+ * @param out the blend patches (grown)
+ * @param rng the level's seeded random source
+ * @param level the level
+ */
+function addPatchEdgePatches(out: Patch[], rng: Rng, level: Level): void {
+  const own = (level.patches || []).filter((patch) => !patch.sq && !patch.bush && !patch.blend
+    && !patch.surface.hard);
+  for (const patch of own) {
+    const near = sameLookNear(patch, own);
+    const steps = Math.ceil(Math.PI * (patch.w + patch.h) / 2 / SOFT_STEP_M);
+    for (let step = 0; step < steps; step++) {
+      speckleRim(out, rng, level, patch, near, (step + rng()) / steps * Math.PI * 2);
+    }
+  }
+}
 export function buildBlend(level: Level, rng: Rng): Patch[] {
   const out: Patch[] = [];
   const subtrack = level.subtrack;
-  if (subtrack && subtrack.sectors && subtrack.sectors.length > 1) {
+  // (?softedge: a road of one loose surface has its verge fringe too, not a clean cut; a hidden
+  // route, drawn as no road, none)
+  const lone = FIX.softedge && !!subtrack && !subtrack.hidden;
+  if (subtrack && subtrack.sectors && (subtrack.sectors.length > 1 || lone)) {
     const secs = subtrack.sectors.slice().sort((left, right) => left.startDist - right.startDist);
     addSectorChangePatches(out, rng, subtrack, secs);
     addRoadEdgePatches(out, rng, level, subtrack, secs);
   }
   addZoneEdgePatches(out, rng, level);
+  if (FIX.softedge) addPatchEdgePatches(out, rng, level);
   return out.filter((patch) => !patch.surface.hard);
 }
 // Per-level preparation: re-roll random layouts, build (or reuse) the blend, index every patch in

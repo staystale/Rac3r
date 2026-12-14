@@ -17,10 +17,21 @@ import { PASS } from "./pass.ts";
 import { noteLiquid } from "../liquidqueue.ts";
 import { isLiquidCover } from "./wet.ts";
 import { WEATHER } from "./weather.ts";
+import { FIX } from "../core/fixes.ts";
+import { clearStain, isStain, setSoaked, soakedFor } from "./soak.ts";
 import type { WearCell } from "./types.ts";
 
 // the ground that soaks oil up (no cover, no grip lost)
 const SOAKS = new Set(['sand', 'gravel', 'dirt', 'mud', 'thickMud', 'grassLong', 'bush', 'trap']);
+// SOAKING (?fluidsoak): the ground a liquid soaks into, and the seconds its stain takes to go (the
+// quickest the loosest and driest; the packed, sodden and cold ground holds it longest). The stain
+// is one wear cell holding the liquid with no spread left (oilGen 1), the ground's own grip.
+export const SOAK_S: Record<string, number> = {
+  sand: 8, gravel: 10, salt: 14, dirt: 14, grassShort: 20, grass: 20, grassLong: 20, bush: 20,
+  mud: 28, thickMud: 32, packedSnow: 36, snow: 36, trap: 8,
+};
+/** How far a spill on soft ground spreads, against the same spill on hard ground. */
+export const SOAK_REACH = 0.6;
 // generations: a crash spill spreads up to SPILL_GEN - 1 times, a sump drip DRIP_GEN - 1
 export const SPILL_GEN = 3, DRIP_GEN = 2;
 // a pass through an oil cell spreads it to the next cell ahead DRAG_SPREAD of the time
@@ -73,7 +84,7 @@ interface SpillCar { x?: number; y?: number; vx: number; vy: number; crossing?: 
  * @param rnd the random source
  */
 function spillPatch(car: SpillCar, count: number, rnd: () => number): void {
-  const spread = OIL_REACH_M * Math.sqrt(count / 4);
+  const spread = OIL_REACH_M * Math.sqrt(count / 4) * soakReachAt(car.x || 0, car.y || 0);
   // (on a bridge or in a tunnel, its own ground: world/deckwear.ts)
   const fromX = (car.x || 0) + deckShiftOf(car);
   let isLanded = false;
@@ -127,7 +138,11 @@ export function rollOil(car: SpillCar): void {
  * @returns true when the cell is oil now
  */
 function oilCell(cell: WearCell | null, gen: number, kind = 'oil'): boolean {
-  if (!cell || cell.fixed || SOAKS.has(cell.base)) return false;
+  if (!cell || cell.fixed) return false;
+  if (FIX.fluidsoak && SOAK_S[cell.base] && (!cell.cover || isStain(cell))) {
+    return stainCell(cell, kind);
+  }
+  if (SOAKS.has(cell.base)) return false;
   if (isLiquidCover(cell.cover)) {
     cell.oilGen = Math.max(cell.oilGen || 0, gen);
     return true;
@@ -143,6 +158,39 @@ function oilCell(cell: WearCell | null, gen: number, kind = 'oil'): boolean {
   wearDirty.push(cell);
   oilCells.add(cell);
   return true;
+}
+
+/**
+ * A liquid soaking into soft ground: the cell holds the stain, with no spread left.
+ * @param cell the wear cell
+ * @param kind the liquid
+ * @returns true (the cell is a stain now)
+ */
+function stainCell(cell: WearCell, kind: string): boolean {
+  setSoaked(cell, 0);
+  if (isStain(cell) && cell.cover === kind) return true;
+  cell.cover = kind;
+  cell.oilGen = 1;
+  cell.standing = true;
+  cell.dry = 0;
+  cell.scrub = 0;
+  cell.passes = 0;
+  cell.current = kind;
+  wearDirty.push(cell);
+  oilCells.add(cell);
+  return true;
+}
+
+/**
+ * How far a spill reaches from a place, against hard ground's: SOAK_REACH on soft ground.
+ * @param x world x, m
+ * @param y world y, m
+ * @returns the share, 0..1
+ */
+export function soakReachAt(x: number, y: number): number {
+  if (!FIX.fluidsoak) return 1;
+  const cell = getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), true);
+  return cell && !cell.cover && SOAK_S[cell.base] ? SOAK_REACH : 1;
 }
 
 /**
@@ -215,6 +263,18 @@ export function stepOil(dt: number): void {
   for (const cell of [...oilCells]) {
     if (!isLiquidCover(cell.cover) || wearMap.get(wearKey(cell.cx, cell.cy)) !== cell) {
       oilCells.delete(cell);
+      continue;
+    }
+    if (isStain(cell)) {
+      setSoaked(cell, soakedFor(cell) + SPREAD_TICK_S);
+      if (soakedFor(cell) >= (SOAK_S[cell.base] || SPREAD_TICK_S)) {
+        clearStain(cell);
+        cell.cover = null;
+        cell.oilGen = 0;
+        cell.current = cell.base;
+        wearDirty.push(cell);
+        oilCells.delete(cell);
+      }
       continue;
     }
     // (milk, unlike oil and fuel, is rain's: a share of its cells washes off each tick)

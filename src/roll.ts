@@ -79,7 +79,7 @@ const PCT: Record<string, number> = {
   // a GRAVEL TRAP (lab.ts SURFACE_TRAP: deep, ploughing): the readiest to dig in and flip a car
   // sliding into it sideways (user)
   trap: 14,
-  dirt: 2.2, gravel: 2.6, grass: 1.8, grassShort: 1.8, kerb: 1.5, puddle: 1, water: 1,
+  dirt: 2.2, salt: 2.2, gravel: 2.6, grass: 1.8, grassShort: 1.8, kerb: 1.5, puddle: 1, water: 1,
   broken: 0.9, ice: 0.3,
 };
 // tarmac, concrete...
@@ -93,7 +93,7 @@ function muBody(surface: { id?: string }) {
   if (surfaceId === 'ice') return 0.1;
   if (surfaceId === 'snow') return 0.28;
   // a trap grabs the body hardest
-  if (['dirt', 'gravel', 'sand', 'mud', 'thickMud', 'trap'].includes(surfaceId))
+  if (['dirt', 'salt', 'gravel', 'sand', 'mud', 'thickMud', 'trap'].includes(surfaceId))
     return surfaceId === 'trap' ? 0.85 : 0.7;
   if (surfaceId.startsWith('grass')) return 0.55;
   // metal on tarmac / concrete

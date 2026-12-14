@@ -44,7 +44,7 @@ export type SurfaceSound = 'hard' | 'gravel' | 'grass' | 'snow' | 'ice' | 'none'
 // gravel trap (world/surfaces.ts SURFACE_TRAP); an oil patch or a puddle (world/wet.ts) sounds as
 // the ground under it (its `under`).
 const HARD_SURFACES = ['lab', 'racetarmac', 'tarmac', 'wet', 'broken', 'concrete', 'kerb'];
-const GRAVEL_SURFACES = ['gravel', 'rally', 'dirt', 'sand', 'trap'];
+const GRAVEL_SURFACES = ['gravel', 'rally', 'dirt', 'salt', 'sand', 'trap'];
 const SNOW_SURFACES = ['snow', 'packedSnow'];
 const ICE_SURFACES = ['ice'];
 const GRASS_SURFACES = ['grass', 'grassShort', 'grassLong', 'bush', 'mud', 'thickMud'];

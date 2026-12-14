@@ -29,6 +29,51 @@ export const TEST_LIST: TestEntry[] = [
       + 'purpose-built racer changed, anything different with the switch off.',
   },
   {
+    id: 'stones2',
+    added: '2026-12-14',
+    name: 'More small stones to hit on every off-road stage',
+    where: 'Test link + &stones2=1: any WRC stage, a Dakar stage or a generated rally stage',
+    try: 'Drive the verges: about twice the loose stones a km as before (300 a km, most of them '
+      + 'in the nearest 4 m beside the road), pebbles to small boulders, each shoved when hit. '
+      + 'Tarmac hill climbs, circuits, ovals and rallycross are as before.',
+    wrong: 'A stone on the road or inside a tree or rock, too many or too few, a stutter on the '
+      + 'stoniest stage (Dakar), any stone on a tarmac track, anything different with the '
+      + 'switch off.',
+  },
+  {
+    id: 'softedge',
+    added: '2026-12-14',
+    name: 'Soft edges on patches of loose ground (the Dakar salt lake)',
+    where: 'Test link + &softedge=1&dakar456=1: the salt lake (Pairs-Dakkar 6) and the oasis',
+    try: 'Look at the edge of the pale salt crust and of the oasis grass: it should break up '
+      + 'into speckles on both sides, like the other blended ground, with no clean curve.',
+    wrong: 'A clean cut line, a ragged shore that looks like noise on the road, speckles on the '
+      + 'tarmac, anything different with the switch off.',
+  },
+  {
+    id: 'saltwear',
+    added: '2026-12-14',
+    name: 'The salt lake wears like the other grounds',
+    where: 'Test link + &saltwear=1&dakar456=1: Pairs-Dakkar 6, drive across the pale crust',
+    try: 'Drive a line through the salt twice: the crust breaks through to dark dirt (now and '
+      + 'then to mud) where you drove, as grass does to dirt. Grip is the dirt road\'s.',
+    wrong: 'Grip different from before, the crust never breaking, a line that looks like a '
+      + 'different ground, anything different with the switch off.',
+  },
+  {
+    id: 'fluidsoak',
+    added: '2026-12-14',
+    name: 'Oil, fuel and milk soak into soft ground; each splash its own colours',
+    where: 'Test link + &fluidsoak=1 (&cargo=1&cargospill=1 for a tanker): tip a tanker or '
+      + 'crash an oil-leaking car on dirt, sand, grass or snow, then on tarmac',
+    try: 'On soft ground the spill is a dark stain that does not spread and fades in 8-36 s '
+      + '(sand quickest, snow slowest) and costs no grip; on tarmac it is as before. Drive '
+      + 'through a puddle of each: oil throws dark brown-black, diesel pale amber with a few '
+      + 'violet-green drops, milk white; water stays blue-grey.',
+    wrong: 'A stain that stays for ever, a slippery stain on dirt, oil on tarmac behaving '
+      + 'differently, a splash in water\'s colours, anything different with the switch off.',
+  },
+  {
     id: 'cars15',
     added: '2026-12-14',
     name: 'Car batch 15: race builds of roster cars - Nissun GT-Arr, Lamburghini Hurrikan and '

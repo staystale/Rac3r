@@ -9,6 +9,7 @@
 // solid, a barrier, a prop, a loose object, water, a Dakar gate, village, well or landmark, nor
 // within START_CLEAR_M of the start or FINISH_CLEAR_M of the finish.
 import { lcg } from '../core/random.ts';
+import { FIX } from '../core/fixes.ts';
 import { catOf, menuCatOf } from './levels/category.ts';
 import { keepBigStonesOff, rollStoneKind } from './levels/spikesdress.ts';
 import { querySubtrack } from './tyrewall.ts';
@@ -20,6 +21,13 @@ import type { Barrier, Cone, Level, Solid, Subtrack } from './types.ts';
  * 167, Col de Turini 122).
  */
 export const STONES_PER_KM = 150;
+/**
+ * ?stones2: loose stones a km on every off-road stage, thin or not (the WRC stages were 136-183
+ * and so left alone by the 0.6 rule), and how strongly they lie toward the road's edge (the
+ * band's draw is raised to this power: 1.8 puts half of them in the nearest 4 m of 14).
+ */
+export const STONES2_PER_KM = 300;
+const EDGE_POWER = 1.8;
 /** a level already this share of STONES_PER_KM thick is left alone (Turini 0.81, Dakar 0.27). */
 const THIN_BELOW = 0.6;
 /** the most stones one level is given; the tries a stone gets to find a free spot. */
@@ -160,8 +168,10 @@ function blockersOf(level: Level): Blockers {
  * @returns it is
  */
 export function isStoneGround(level: Level): boolean {
-  return !!level.subtrack && !!level.stage && catOf(level) === 'rally'
-    && menuCatOf(level) !== 'hillclimb';
+  if (!level.subtrack || !level.stage || catOf(level) !== 'rally') return false;
+  if (menuCatOf(level) !== 'hillclimb') return true;
+  // (?stones2: a hill climb on loose ground is off-road too; a tarmac one never)
+  return FIX.stones2 && !level.subtrack.sectorAt(0).surface.hard;
 }
 
 /**
@@ -200,7 +210,7 @@ function isFree(laying: Laying, x: number, y: number): boolean {
  * @param perMetre the stones a metre of road puts on each side
  * @returns the stones
  */
-function layStones(laying: Laying, perMetre: number): Cone[] {
+function layStones(laying: Laying, perMetre: number, maxAdded = MAX_ADDED): Cone[] {
   const { level, sub, gapM, bandM } = laying, half = sub.width / 2;
   const endDist = level.stage!.finish - FINISH_CLEAR_M, rand = lcg(seedOf(level.id));
   const stones: Cone[] = [];
@@ -208,12 +218,13 @@ function layStones(laying: Laying, perMetre: number): Cone[] {
   for (const point of sub.pts) {
     const spacing = point.dist - prevDist;
     prevDist = point.dist;
-    if (point.dist < START_CLEAR_M || point.dist > endDist || stones.length >= MAX_ADDED) continue;
+    if (point.dist < START_CLEAR_M || point.dist > endDist || stones.length >= maxAdded) continue;
     for (const side of [-1, 1]) {
       if (rand() >= Math.min(0.95, perMetre * spacing)) continue;
       // (a spot that is taken is tried again: the verge is busy on a dressed stage)
       for (let attempt = 0; attempt < TRIES; attempt++) {
-        const off = side * (half + gapM + rand() * bandM);
+        const reach = FIX.stones2 ? rand() ** EDGE_POWER : rand();
+        const off = side * (half + gapM + reach * bandM);
         const x = point.x + point.nx * off, y = point.y + point.ny * off;
         const kind = rollStoneKind(rand), rot = rand() * Math.PI * 2;
         if (!isFree(laying, x, y)) continue;
@@ -236,13 +247,16 @@ export function addSmallStones(level: Level): number {
   if (!sub || !isStoneGround(level)) return 0;
   const stageKm = level.stage!.finish / 1000;
   const have = (level.cones || []).filter((cone) => /^stone/.test(cone.kind || '')).length;
-  const need = STONES_PER_KM - have / stageKm;
-  if (stageKm <= 0 || need <= 0 || have / stageKm >= THIN_BELOW * STONES_PER_KM) return 0;
+  const target = FIX.stones2 ? STONES2_PER_KM : STONES_PER_KM;
+  const need = target - have / stageKm;
+  if (stageKm <= 0 || need <= 0) return 0;
+  if (!FIX.stones2 && have / stageKm >= THIN_BELOW * STONES_PER_KM) return 0;
   const hidden = !!sub.hidden;
   const laying: Laying = { level, sub, blockers: blockersOf(level),
     gapM: hidden ? HIDDEN_GAP_M : EDGE_GAP_M, bandM: hidden ? HIDDEN_BAND_M : BAND_M };
   // (both sides, so each side takes half the per-metre rate)
-  const stones = layStones(laying, need / 2000);
+  const stones = layStones(laying, need / 2000,
+    FIX.stones2 ? Math.ceil(need * stageKm) : MAX_ADDED);
   level.cones = [...(level.cones || []), ...stones];
   return stones.length;
 }

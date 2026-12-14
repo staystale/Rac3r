@@ -1207,6 +1207,8 @@ each play ends; only the nearest 3 reversers beep; `stopSfx` fades all beeps whe
 stops (a beeper that stops while another still reverses lets its play end, up to 1.5 s). Both show
 in the phone report's sfx line (`takeReportSfx`). The files are the owner's picks airbrake-5 and
 reverse-beep-1 (`tools/sounds/rec/sfx/`), levelled as made (gainDb 0).
+SOAKED STAINS (?fluidsoak, 12-14): `world/oil.ts oilCell` on soft ground (`SOAK_S`: sand, gravel, salt, dirt, grass, bush, mud, thick mud, snow, trap) makes a STAIN, not a pool: the cell holds the liquid with `oilGen` 1 (no spread), `world/soak.ts` (WeakMap: seconds soaked, `isStain`) marks it, `wear.ts getWornSurface` gives the ground's own grip, `render/glfield.ts` draws it as kinds 9-11 (`coverlooks.ts STAIN_LOOK`), `stepOil` clears it after `SOAK_S[base]` s; `soakReachAt` scales a tanker leak's and a crash spill's reach by `SOAK_REACH`. Splash and bow-wave colours per liquid: `coverlooks.ts SPLASH_LOOK`, read by `render/watersplash.ts liquidOf` (crest, sheen drops). SALT CRUST (`?saltwear`): `surfaces.ts` 'salt' (dirt's numbers), `wear.ts BASE_WEAR salt -> dirt`, `dig.ts nextBaseOf / saltWornTo`. SOFT EDGES (`?softedge`): `world/blend.ts addPatchEdgePatches` and the road-edge fringe for one-surface roads. MORE STONES (`?stones2`): `world/morestones.ts STONES2_PER_KM`.
+
 OIL: `world/oil.ts` - a wear cell's cover 'oil' like the tyres' water
 (`wet.ts oilSurface`: a third of the base's grip; drawn by the GPU field as kind 5, like ice
 but purple). Spilled by a cracked sump (`engineheat.ts`), a big hit or a rollover impact
