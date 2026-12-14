@@ -1000,6 +1000,25 @@ patches (physics/engineheat.ts stepLeaks; no coloured drip puffs). A RESET mends
 (damage.ts `repair` -> `damageInit`). The TEST
 garage's UPGRADES shows a QUALITY row (faults a race now and at stock).
 
+RACE GRIP (`racegrip.ts`, ?racegrip, owner 12-14): a road version at its race levels gets what its
+purpose-built series cars have, through the systems the game already has. GRIP is a TYRE TYPE
+(cars.ts TYRES): GT3 Slick (tarmac x1.06), BTCC Slick (x1.12), RX Mixed (x1.14 tarmac, 1.12 gravel) are
+new, the rally series (Group B, Kit car, Rally4, Rally up to 1.2, the R5 4WD turbos) run the existing
+Gravel tyre (x1.22 gravel); the folkrace has none (its builds are already as quick as its race rows).
+The grips are EST, sized to the lap/g gap measured per series (tools/scratch/_cb_series.mjs): the road
+cars' own mu already rides near semi-slick, so a slick is a small step over them. `Tyre.cars` lists the
+road versions that fit a type whatever their class or road rim (a race build has race wheels); a
+purpose-built racer does not take them (its grip is baked into its row). Test mode: a build picked
+from its series page comes fitted with the tyre free (menu/garage.ts setSpec), the TYRES screen
+still changes it; Story buys it like any tyre (priced 750-1500). The AI builds of a series field carry
+it (game/grid.ts fitRaceTyre) and plan for it (`spec.planGrip`, ai/line.ts carGrip: the suspension's
+and the tyre's grip over the road car's measured one - without it a build planned its speed on its
+road car's grip whatever it ran). DOWNFORCE is the BODY side: from its race BODY level
+`rallyBuildSpec` hands over the race row's aeroK / downforceF / downforceR (GT3, BTCC, RX rows state
+them) else the series' EST values (Group B 1.2/0.15/0.35, kit and S1600 1.1/0.05/0.15, R5 1.3/0.20/0.45;
+Rally4, Rally up to 1.2 and the folkrace none). Road cars at road levels and any car below its race
+levels are untouched.
+
 ## The car (`vehicle.ts` and `physics/`)
 
 A top-down two-axle model with four tyre temperatures. `step(car, input, dt)`, in order:

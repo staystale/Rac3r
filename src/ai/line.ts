@@ -707,7 +707,8 @@ export function aiPaths(level: Level) {
 export function carGrip(spec: AiCar["spec"]) {
   const carId = String(spec.id).split('#')[0],
     stats: CarStat = CAR_STATS[carId] || {};
-  const gripG = stats.gripG || spec.mu * 0.9,
+  // (?racegrip planGrip: a build's suspension and race tyre over its road car's measured grip)
+  const gripG = (stats.gripG || spec.mu * 0.9) * (spec.planGrip || 1),
     brakeG = stats.brake100 ? (27.78 * 27.78) / (2 * stats.brake100) / GRAVITY : gripG * 0.8;
   return { id: carId, gripG, brakeG };
 }

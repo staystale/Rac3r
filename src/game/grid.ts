@@ -3,7 +3,7 @@ import { fillForRace } from './fuel.ts';
 import { hwLevel } from './state.ts';
 import { lcg } from "../core/random.ts";
 import { makeCar, reset } from '../vehicle.ts';
-import { GRAVITY, ROSTER, PALETTE } from '../cars.ts';
+import { GRAVITY, ROSTER, PALETTE, applyTyre, tyreOf } from '../cars.ts';
 import { rimColour } from '../carpaint.ts';
 import { SPOKES } from '../render/wheelface.ts';
 import { HW_SLOT_STEP_M, hwGrid } from '../highwayrace.ts';
@@ -28,6 +28,8 @@ import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, t
 import { classMates, buildClassAt, carNameAt, fieldHasBuilds } from '../carclass.ts';
 import { levelsOf, faultMods, levelMods, rallyLevels, rallyBuildSpec } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
+import { raceTyreOf, planGripOf } from '../racegrip.ts';
+
 import { stockToughness } from '../carchassis.ts';
 import { aiBuildFor } from './aiupgrades.ts';
 import { dealDriverNames, giveDriverName } from './gridnames.ts';
@@ -334,6 +336,21 @@ function stockBuild(car: GameCar, carId: string, levels: CarLevels | null) {
 }
 
 /**
+ * ?racegrip: an AI build at its race levels runs its series' race tyre (racegrip.ts), and plans its
+ * speed for the grip it has - the suspension's and the tyre's over its road car's measured one.
+ * @param car the AI car
+ * @param carId its roster id
+ * @param levels the levels it races at
+ * @param build its race build's levels
+ */
+function fitRaceTyre(car: GameCar, carId: string, levels: CarLevels, build: CarLevels) {
+  const tyreId = raceTyreOf(carId);
+  if (!tyreId || levels.suspension < build.suspension) return;
+  applyTyre(car.spec, tyreId);
+  car.spec.planGrip = planGripOf(car.mods.gripLat || 1, tyreOf(tyreId));
+}
+
+/**
  * An AI road version in a rally class (your levels put you there) runs its rally
  * build - at its race levels when the event has a spec, else the build itself, with
  * its mods and QUALITY's faults - with the rally box, its looks and its spec-tagged name. Before
@@ -354,6 +371,7 @@ function rallyBuild(car: GameCar, carId: string, isRallyField: boolean,
     Object.assign(car.mods, faultMods(levels));
   }
   Object.assign(car.spec, rallyBuildSpec(carId, levels) || {});
+  fitRaceTyre(car, carId, levels, build);
   car.spec.looks = looksOf(carId, levels);
   const row = ROSTER.find((each) => each.id === carId);
   if (row) car.spec.name = carNameAt(row, levels);
