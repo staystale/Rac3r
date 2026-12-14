@@ -135,6 +135,22 @@ export function addFootRow(menu: Menu, panel: HTMLElement, back: () => void,
 }
 
 /**
+ * Your name (?names) and your race number (?racenum). With both, one SAVE under the number row
+ * saves them together and the number's taps only change what is shown until then.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param profile the profile they are kept in
+ */
+function addIdentity(menu: Menu, panel: HTMLElement, profile: Profile): void {
+  const together = FIX.names && FIX.racenum;
+  const field = FIX.names ? addNameField(menu, panel, profile, !together) : null;
+  const saveNumber = FIX.racenum ? addRaceNumberRow(menu, panel, profile, together) : null;
+  if (!field || !saveNumber) return;
+  field.alsoSave(saveNumber);
+  addButton(menu, panel, 'SAVE', field.save, 'go');
+}
+
+/**
  * SETTINGS: one button per group (owner 11-02: the steering in a sub-menu "called steering
  * controls"). BACK returns where it was opened from.
  * @param menu the menu context
@@ -144,8 +160,7 @@ export function addFootRow(menu: Menu, panel: HTMLElement, back: () => void,
 export function showSettings(menu: Menu, back: () => void, resume?: () => void): void {
   const panel = addPane(menu, false) as HTMLElement;
   addElement(panel, 'h2', 'SETTINGS');
-  if (FIX.names && menu.profile) addNameField(menu, panel, menu.profile);
-  if (FIX.racenum && menu.profile) addRaceNumberRow(menu, panel, menu.profile);
+  if (menu.profile) addIdentity(menu, panel, menu.profile);
   addButton(menu, panel, 'STEERING CONTROLS ›',
     () => showSteering(menu, () => showSettings(menu, back, resume), resume));
   // the volumes: the one SOUND screen, also reached from the pause menu (menu/settingssound.ts)

@@ -34,13 +34,16 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-14',
     name: 'One race number in Settings, worn at races, off in free driving',
     where: 'Test link + &racenum=1 (&names=1 too): SETTINGS, the YOUR RACE NUMBER row under your '
-      + 'name; GARAGE > PAINT; then a circuit, a rally stage, rallycross, an oval, the highway '
+      + 'name (with &names=1 one SAVE under the row saves both); GARAGE > PAINT; then a circuit, '
+      + 'a rally stage, rallycross, an oval, the highway '
       + 'and the Test Centre',
-    try: 'Pick a number with - / + / -10 / +10 (NONE until picked). The paint shop has no '
+    try: 'Pick a number with - / + / -10 / +10 (NONE until picked; it shows just the number, 14, '
+      + 'no #; with &names=1 it is kept when you tap SAVE, with &racenum=1 '
+      + 'alone each tap keeps it). The paint shop has no '
       + 'number row. At a circuit, stage, rallycross or oval your car wears the number on its '
       + 'roof; on the highway and in the Test Centre it wears none. No AI car has your number. '
-      + 'Your results row shows it like the AI rows (#27 YOU, or #27 and your name with '
-      + '&names=1); with no number picked there is none on the car or the row.',
+      + 'Your results row shows it like the AI rows, with no # (27, or 27 and your name with '
+      + '&names=1; the AI rows 7 LOBE); with no number picked there is none on the car or the row.',
     wrong: 'A number row left in the paint shop, a number on the car on the highway or in the '
       + 'Test Centre, no number at a race, an AI car with the same number as yours, your row '
       + 'without it, the number buttons running off the screen, or anything different with the '
@@ -52,9 +55,11 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Driver names: the AI on the results, your own name in Settings',
     where: 'Test link + &names=1 (&resultspen=1 too for the phone table): a race with AI, then '
       + 'RESULTS; and SETTINGS (main or pause menu), the YOUR NAME field at the top',
-    try: 'Each AI car has a pun on a real driver beside its number (#12 SEBASTIEN LOBE; on a '
+    try: 'Each AI car has a pun on a real driver beside its number (#12 SEBASTIEN LOBE, 12 with '
+      + '&racenum=1; on a '
       + 'phone upright only the surname, cut with ... when long). Type your name in SETTINGS '
-      + 'and SAVE: it shows on your results row and podium step (YOU when empty). Try a rude '
+      + 'and SAVE (with &racenum=1 too, SAVE is under the race number row and keeps both): '
+      + 'it shows on your results row and podium step (YOU when empty). Try a rude '
       + 'one, spaced or dotted or with digits (f u c k, sh1t, a s s): it says THAT NAME IS NOT '
       + 'ALLOWED. Innocent ones (Hancock, Essex, Dickens, Cassidy) are fine.',
     wrong: 'A name cut off with no dots, text overlapping or running past the table upright or '
@@ -184,13 +189,44 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Results table: time as driven, penalty, places from both; fits the phone',
     where: 'Test link + &resultspen=1: a rally stage with 20 AI (Col de Fromage, hardest '
       + 'difficulty) or a rallycross race with track cuts; finish, then open RESULTS',
-    try: 'TIME is the time you or they drove, PEN the penalty beside it, and the order and GAP '
-      + 'count both (TOTAL, the two added, shows on a wide screen). Check no column is cut off '
+    try: 'TIME is the time you or they drove, PEN the penalty beside it (- when none), and the '
+      + 'order and GAP count both (TOTAL, the two added, and BEST show on a wide screen only). '
+      + 'Check no column is cut off '
       + 'at the right (REPAIR) in portrait, the title line does not wrap to STARTS, and on a '
       + 'stage the cars home before your start no longer share one identical time.',
     wrong: 'A penalised car placed by its driven time alone, a column cut off or overlapping, '
       + 'three or more cars on exactly the same time with the same car, anything different '
       + 'with the switch off.',
+  },
+  {
+    id: 'wrclabel',
+    added: '2026-12-14',
+    name: 'WRC stages are labelled WRC in the menus',
+    where: 'Test link + &wrclabel=1 (and the stage switches if any are still on test): TRACK '
+      + 'SELECT, RALLY STAGES, then a stage and its setup screen',
+    try: 'Every WRC stage (Monte Carlo 1 and 2, Finland, Sardinia, Kenya, Greece, Portugal, '
+      + 'Germany, Argentina, New Zealand, France, Mexico, Japan, Croatia, Estonia) reads WRC and '
+      + 'its country (WRC \u00b7 FINLAND) under its name, on the list and on its setup screen. '
+      + 'Killder, Sweaty Lamb and the generated stages still read RALLY STAGE.',
+    wrong: 'A WRC stage still reading RALLY STAGE, Killder or Sweaty Lamb reading WRC, a label '
+      + 'running off its card, or anything different with the switch off.',
+  },
+  {
+    id: 'buildlist',
+    added: '2026-12-14',
+    name: 'Race series list their eligible road cars; the Test garage cannot change spec',
+    where: 'Test link + &buildlist=1 (and the race build switches: gtrgt3, huragt3, vantgt3, '
+      + 'astrabtcc, i30btcc, rs200gb, cinqmaxi, corsas1600): TEST MODE > GARAGE, the CLASS and '
+      + 'TYPE arrows (TOURING > BTCC, GT > GT3, RALLY > GROUP B)',
+    try: 'A race series page lists its own cars and the road cars eligible for it at race spec '
+      + 'under their race names (Vaxhaul Ashtray BTCC beside the Civvic and Corolla). Picking one '
+      + 'shows its race look and levels; the same car is still in its road class (Hatch '
+      + '1.5-1.6 L) at stock. ALL still counts 198. The UPGRADE buttons in the garage are greyed; '
+      + 'paint, rims and tyres still work. Race with a series car: the AI field has the builds '
+      + 'too.',
+    wrong: 'A car twice in one list, ALL not 198, a build with its road name or look, an '
+      + 'upgrade button that opens, paint locked, a road car left at race spec in its road '
+      + 'class, or anything different with the switch off.',
   },
   {
     id: 'nowhoosh',

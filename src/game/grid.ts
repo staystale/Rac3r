@@ -25,7 +25,7 @@ import type { Point } from '../world/types.ts';
 import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
-import { classMates, buildClassAt, carNameAt } from '../carclass.ts';
+import { classMates, buildClassAt, carNameAt, fieldHasBuilds } from '../carclass.ts';
 import { levelsOf, faultMods, levelMods, rallyLevels, rallyBuildSpec } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { stockToughness } from '../carchassis.ts';
@@ -431,8 +431,9 @@ export function spawnAI(count: number = shared.aiCount) {
   shared.gridSlot = drawGridSlot(count);
   const seed = 1 + Math.floor(Math.random() * 1e6), ids = aiCarIds(count, seed),
     nums = aiNumbers(count, seed), driverNames = dealDriverNames(count, seed);
-  // (your levels put your road version in its rally class)
-  const yours = game.car.levels, rallyField = !!yours && !!buildClassAt(game.car.spec.id, yours);
+  // (your levels put your road version in its rally class; ?buildlist: or your class has builds)
+  const yours = game.car.levels, rallyField = (!!yours && !!buildClassAt(game.car.spec.id, yours))
+    || fieldHasBuilds(game.car.spec.id);
   // (a towing rig at the back, each slot as long as its car - game/gridlen.ts)
   const towing = isTowing(game.car);
   shared.gridSlot = playerSlot(count, shared.gridSlot, towing);

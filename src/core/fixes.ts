@@ -184,6 +184,17 @@ export const FIX = {
   // isOrganised) and none in free driving (highway, Test Centre, test grounds); the AI field
   // never uses it; your results row shows it
   racenum: atLoad('racenum'),
+  // ?wrclabel=1 (owner 12-14): every WRC stage's menu label reads "WRC · COUNTRY" (WRC · MONTE 1/2)
+  // instead of "RALLY STAGE · COUNTRY", on the track list and the setup screen (menu/tracks.ts
+  // kindOf); Killder, Sweaty Lamb and the generated stages keep RALLY STAGE
+  wrclabel: atLoad('wrclabel'),
+  // ?buildlist=1 (owner 12-14): a car's class never changes; the race SERIES pages and pickers of
+  // the Test-mode garage (BTCC, GT3, Group B ...) also list the road cars eligible for them (the
+  // class's builds, carclass.ts) at race spec under their race names, each car once in a list;
+  // picking one drives it at its race levels, picking it from its road class at stock. The
+  // Test-mode garage's UPGRADES controls are locked (Story is where levels change). The AI field
+  // of a series draws from the same list at race spec
+  buildlist: atLoad('buildlist'),
   // CAR BATCH 15 (newcars22.ts, render/newcarlooks19.ts): eight race builds of roster road cars,
   // reached by levels (the Xsarah Kit Car's pattern), each its own switch; off, the car stays a
   // plain road car
