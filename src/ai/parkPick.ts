@@ -4,7 +4,7 @@
 // no other car standing in it or holding it. Reads Level.bays and the route field only.
 import type { Bay } from '../world/bays.ts';
 import type { Level } from '../world/types.ts';
-import { costFromRing, routeFieldOf, wayToRing } from './parkRoute.ts';
+import { costFromRing, obstaclesOf, routeFieldOf, wayToRing } from './parkRoute.ts';
 import { planIn, planOut } from './parkPlan.ts';
 import type { PlanCar, WayIn, WayOut } from './parkPlan.ts';
 import type { PathPoint } from './types.ts';
@@ -28,38 +28,15 @@ export interface Pick {
   exitIdx: number;
 }
 
-const FILLED = new WeakMap<Level, Set<Bay>>();
-
-/**
- * The bays the level's parked-car props fill (found once).
- * @param level the level
- * @returns the set
- */
-function filledBays(level: Level): Set<Bay> {
-  let set = FILLED.get(level);
-  if (!set) {
-    set = new Set();
-    for (const prop of level.props ?? []) {
-      if (prop.kind !== 'parkedcar') continue;
-      for (const bay of level.bays ?? []) {
-        if (Math.hypot(prop.x - bay.x, prop.y - bay.y) < FILLED_M) set.add(bay);
-      }
-    }
-    FILLED.set(level, set);
-  }
-  return set;
-}
-
 /**
  * Whether a bay is free for a car.
- * @param level the level
  * @param bay the bay
  * @param asker the car asking
  * @param cars the other cars
  * @returns true when free
  */
-function isFree(level: Level, bay: Bay, asker: BayCar, cars: BayCar[]): boolean {
-  if (filledBays(level).has(bay)) return false;
+function isFree(bay: Bay, asker: BayCar, cars: BayCar[]): boolean {
+  if (bay.carId) return false;
   return !cars.some((other) => other !== asker && (other._parkBay === bay
     || Math.hypot(other.x - bay.x, other.y - bay.y) < FILLED_M * 2));
 }
@@ -82,13 +59,13 @@ export function pickBay(level: Level, ring: { pts: PathPoint[]; spacingM: number
   car: PlanCar, cars: { self: BayCar; others: BayCar[] }, draw: () => number): Pick | null {
   const bays = level.bays ?? [], field = routeFieldOf(level);
   const free = bays.filter((bay) => bay.kind === 'forward'
-    && isFree(level, bay, cars.self, cars.others));
+    && isFree(bay, cars.self, cars.others));
   const tried: { score: number; pick: Pick }[] = [];
   for (let i = 0; i < Math.min(DRAWN_BAYS, free.length); i++) {
     const bay = free.splice(Math.floor(draw() * free.length), 1)[0];
     for (const side of [1, -1]) {
-      const wayIn = planIn(bay, bays, car, side);
-      if (!(costFromRing(field, wayIn.entryX, wayIn.entryY) < Infinity)) continue;
+      const wayIn = planIn(bay, bays, car, side, obstaclesOf(level));
+      if (!wayIn || !(costFromRing(field, wayIn.entryX, wayIn.entryY) < Infinity)) continue;
       const road: number[] = [];
       wayToRing(field, wayIn.entryX, wayIn.entryY, road);
       const exitIdx = nearestIdx(ring.pts, road[road.length - 2], road[road.length - 1]);
@@ -102,7 +79,7 @@ export function pickBay(level: Level, ring: { pts: PathPoint[]; spacingM: number
   }
   tried.sort((first, second) => first.score - second.score);
   for (const { pick } of tried) {
-    const out = planOut(pick.bay, car, pick.side, level.solids ?? []);
+    const out = planOut(pick.bay, car, pick.side, obstaclesOf(level));
     if (out) { pick.wayOut = out; return pick; }
   }
   return null;

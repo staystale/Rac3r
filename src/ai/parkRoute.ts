@@ -6,11 +6,16 @@
 // only its ground, its solids and its ring; nothing here names a place.
 import { zoneAt } from '../world/zones.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
+import type { Bay } from '../world/bays.ts';
 import type { Level, Solid } from '../world/types.ts';
 
 // m: the cell's side; the car's reach round a solid a cell must clear; the margin off the road's
 // edge a cell must keep (the five cells' probe); how far the nearest drivable cell is looked for
 const CELL_M = 2, SOLID_CLEAR_M = 1.5, EDGE_PROBE_M = 1.2, SEEK_M = 8;
+// m: the box a lamp post is taken as; the margin kept round a bay's rectangle
+const LAMP_M = 0.6, BAY_MARGIN_M = 0.6;
+// m: the room a car keeps between its middle and a road's edge (half its width and a margin)
+const EDGE_KEEP_M = 1.7;
 // the extra cost of a cell that is near the road's edge (a longer way keeps to the middle)
 const EDGE_COST = 2.5, EDGE_NEAR_M = 2.6;
 // m between the points the way is handed on as
@@ -28,6 +33,31 @@ export interface RouteField {
 const FIELDS = new WeakMap<Level, RouteField>();
 const NEIGHBOURS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1],
   [-1, 1], [-1, -1]];
+
+const OBSTACLES = new WeakMap<Level, Solid[]>();
+
+/**
+ * What a car must keep clear of: the level's solids, its lamp posts and a box for every bay a
+ * real car stands in (a loose object, not a solid). Made once per level.
+ * @param level the level
+ * @returns the boxes
+ */
+export function obstaclesOf(level: Level): Solid[] {
+  let list = OBSTACLES.get(level);
+  if (!list) {
+    list = [...(level.solids ?? [])];
+    for (const bay of level.bays ?? []) {
+      if (!bay.carId) continue;
+      list.push({ x: bay.x, y: bay.y, w: bay.len, h: bay.wid, rot: bay.heading, kind: 'bay',
+        r: Math.hypot(bay.len, bay.wid) / 2 });
+    }
+    for (const lamp of level.lamps ?? []) {
+      list.push({ x: lamp.x, y: lamp.y, w: LAMP_M, h: LAMP_M, rot: 0, kind: 'lamp', r: LAMP_M });
+    }
+    OBSTACLES.set(level, list);
+  }
+  return list;
+}
 
 /**
  * Whether a solid (an oriented box) lies within reach of a point.
@@ -79,18 +109,20 @@ function kindAt(level: Level, x: number, y: number, near: number): number {
  * @returns the field
  */
 function makeField(level: Level): RouteField {
-  const b = level.bounds!;
-  const cols = Math.ceil((b.x1 - b.x0) / CELL_M), rows = Math.ceil((b.y1 - b.y0) / CELL_M);
+  const box = level.bounds!;
+  const cols = Math.ceil((box.x1 - box.x0) / CELL_M), rows = Math.ceil((box.y1 - box.y0) / CELL_M);
   const cells = cols * rows;
-  const field: RouteField = { x0: b.x0, y0: b.y0, cols, rows, cost: new Float32Array(cells)
+  const field: RouteField = { x0: box.x0, y0: box.y0, cols, rows, cost: new Float32Array(cells)
     .fill(Infinity), toward: new Int32Array(cells).fill(-1), kind: new Uint8Array(cells) };
   const edge = new Uint8Array(cells);
   for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-    const x = b.x0 + (col + 0.5) * CELL_M, y = b.y0 + (row + 0.5) * CELL_M, at = row * cols + col;
-    field.kind[at] = kindAt(level, x, y, EDGE_PROBE_M);
-    if (field.kind[at] === 1) edge[at] = kindAt(level, x, y, EDGE_NEAR_M) === 1 ? 0 : 1;
+    const x = box.x0 + (col + 0.5) * CELL_M, y = box.y0 + (row + 0.5) * CELL_M;
+    const cellAt = row * cols + col;
+    field.kind[cellAt] = kindAt(level, x, y, EDGE_PROBE_M);
+    if (field.kind[cellAt] === 1) edge[cellAt] = kindAt(level, x, y, EDGE_NEAR_M) === 1 ? 0 : 1;
   }
-  for (const solid of level.solids ?? []) blockSolid(field, solid);
+  for (const solid of obstaclesOf(level)) blockSolid(field, solid);
+  for (const bay of level.bays ?? []) blockBay(field, bay);
   flood(field, edge);
   return field;
 }
@@ -107,11 +139,34 @@ function blockSolid(field: RouteField, solid: Solid) {
   const row0 = Math.max(0, Math.floor((solid.y - reach - field.y0) / CELL_M));
   const row1 = Math.min(field.rows - 1, Math.floor((solid.y + reach - field.y0) / CELL_M));
   for (let row = row0; row <= row1; row++) for (let col = col0; col <= col1; col++) {
-    const at = row * field.cols + col;
-    if (field.kind[at] !== 1) continue;
+    const cellAt = row * field.cols + col;
+    if (field.kind[cellAt] !== 1) continue;
     if (nearSolid(solid, field.x0 + (col + 0.5) * CELL_M, field.y0 + (row + 0.5) * CELL_M)) {
-      field.kind[at] = 0;
+      field.kind[cellAt] = 0;
     }
+  }
+}
+
+/**
+ * Takes the cells of a bay (and a margin round it) out of the drivable ones: a road runs along the
+ * aisles, never over the bays; a car meets only its own bay, by the plan into it.
+ * @param field the field
+ * @param bay the bay
+ */
+function blockBay(field: RouteField, bay: Bay) {
+  const reach = Math.hypot(bay.len, bay.wid) / 2 + BAY_MARGIN_M;
+  const col0 = Math.max(0, Math.floor((bay.x - reach - field.x0) / CELL_M));
+  const col1 = Math.min(field.cols - 1, Math.floor((bay.x + reach - field.x0) / CELL_M));
+  const row0 = Math.max(0, Math.floor((bay.y - reach - field.y0) / CELL_M));
+  const row1 = Math.min(field.rows - 1, Math.floor((bay.y + reach - field.y0) / CELL_M));
+  const cos = Math.cos(bay.heading), sin = Math.sin(bay.heading);
+  for (let row = row0; row <= row1; row++) for (let col = col0; col <= col1; col++) {
+    const cellAt = row * field.cols + col;
+    if (field.kind[cellAt] !== 1) continue;
+    const dx = field.x0 + (col + 0.5) * CELL_M - bay.x;
+    const dy = field.y0 + (row + 0.5) * CELL_M - bay.y;
+    if (Math.abs(dx * cos + dy * sin) < bay.len / 2 + BAY_MARGIN_M
+      && Math.abs(-dx * sin + dy * cos) < bay.wid / 2 + BAY_MARGIN_M) field.kind[cellAt] = 0;
   }
 }
 
@@ -123,19 +178,19 @@ function blockSolid(field: RouteField, solid: Solid) {
 function flood(field: RouteField, edge: Uint8Array) {
   const { cols, rows, cost, toward, kind } = field;
   const heapCost: number[] = [], heapCell: number[] = [];
-  const push = (c: number, cell: number) => {
+  const push = (priority: number, cell: number) => {
     let i = heapCost.length;
-    heapCost.push(c); heapCell.push(cell);
+    heapCost.push(priority); heapCell.push(cell);
     while (i > 0) {
-      const up = (i - 1) >> 1;
-      if (heapCost[up] <= heapCost[i]) break;
-      [heapCost[up], heapCost[i]] = [heapCost[i], heapCost[up]];
-      [heapCell[up], heapCell[i]] = [heapCell[i], heapCell[up]];
-      i = up;
+      const parent = (i - 1) >> 1;
+      if (heapCost[parent] <= heapCost[i]) break;
+      [heapCost[parent], heapCost[i]] = [heapCost[i], heapCost[parent]];
+      [heapCell[parent], heapCell[i]] = [heapCell[i], heapCell[parent]];
+      i = parent;
     }
   };
   const pop = () => {
-    const c = heapCost[0], cell = heapCell[0];
+    const first = heapCost[0], cell = heapCell[0];
     const lastC = heapCost.pop()!, lastCell = heapCell.pop()!;
     if (heapCost.length) {
       heapCost[0] = lastC; heapCell[0] = lastCell;
@@ -151,17 +206,21 @@ function flood(field: RouteField, edge: Uint8Array) {
         i = low;
       }
     }
-    return [c, cell];
+    return [first, cell];
   };
-  for (let at = 0; at < cost.length; at++) if (kind[at] === 2) { cost[at] = 0; push(0, at); }
+  for (let cellAt = 0; cellAt < cost.length; cellAt++) {
+    if (kind[cellAt] !== 2) continue;
+    cost[cellAt] = 0;
+    push(0, cellAt);
+  }
   while (heapCost.length) {
     const [here, cell] = pop();
     if (here > cost[cell]) continue;
     const col = cell % cols, row = (cell - col) / cols;
     for (const [dx, dy] of NEIGHBOURS) {
-      const nc = col + dx, nr = row + dy;
-      if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-      const next = nr * cols + nc;
+      const nextCol = col + dx, nextRow = row + dy;
+      if (nextCol < 0 || nextRow < 0 || nextCol >= cols || nextRow >= rows) continue;
+      const next = nextRow * cols + nextCol;
       if (kind[next] !== 1) continue;
       const step = (dx && dy ? Math.SQRT2 : 1) * CELL_M * (1 + (edge[next] ? EDGE_COST : 0));
       if (here + step < cost[next]) {
@@ -199,11 +258,11 @@ export function cellNear(field: RouteField, x: number, y: number): number {
   for (let row = row0 - span; row <= row0 + span; row++) {
     for (let col = col0 - span; col <= col0 + span; col++) {
       if (col < 0 || row < 0 || col >= field.cols || row >= field.rows) continue;
-      const at = row * field.cols + col;
-      if (field.kind[at] !== 1 || !(field.cost[at] < Infinity)) continue;
+      const cellAt = row * field.cols + col;
+      if (field.kind[cellAt] !== 1 || !(field.cost[cellAt] < Infinity)) continue;
       const dist = Math.hypot(field.x0 + (col + 0.5) * CELL_M - x,
         field.y0 + (row + 0.5) * CELL_M - y);
-      if (dist < bestDist) { bestDist = dist; best = at; }
+      if (dist < bestDist) { bestDist = dist; best = cellAt; }
     }
   }
   return best;
@@ -217,8 +276,8 @@ export function cellNear(field: RouteField, x: number, y: number): number {
  * @returns m
  */
 export function costFromRing(field: RouteField, x: number, y: number): number {
-  const at = cellNear(field, x, y);
-  return at < 0 ? Infinity : field.cost[at];
+  const cellAt = cellNear(field, x, y);
+  return cellAt < 0 ? Infinity : field.cost[cellAt];
 }
 
 /**
@@ -235,16 +294,87 @@ export function wayToRing(field: RouteField, x: number, y: number, out: number[]
   let lastX = x, lastY = y;
   while (cell >= 0) {
     const col = cell % field.cols, row = (cell - col) / field.cols;
-    const px = field.x0 + (col + 0.5) * CELL_M, py = field.y0 + (row + 0.5) * CELL_M;
-    sinceStep += Math.hypot(px - lastX, py - lastY);
-    lastX = px; lastY = py;
+    const midX = field.x0 + (col + 0.5) * CELL_M, midY = field.y0 + (row + 0.5) * CELL_M;
+    sinceStep += Math.hypot(midX - lastX, midY - lastY);
+    lastX = midX; lastY = midY;
     const next = field.toward[cell];
     if (sinceStep >= STEP_M || next < 0) {
-      out.push(px, py);
+      out.push(midX, midY);
       added++;
       sinceStep = 0;
     }
     cell = next;
   }
   return added;
+}
+
+/**
+ * Whether a point is on a road with no obstacle within a car's half width of it.
+ * @param level the level
+ * @param x world x
+ * @param y world y
+ * @returns true when free
+ */
+export function isFreeRoad(level: Level, x: number, y: number): boolean {
+  return onRoad(level, x, y) && !obstaclesOf(level).some((solid) => nearSolid(solid, x, y));
+}
+
+// m: how far either side of a point the road's edges are looked for, and the step of the look
+const SCAN_M = 5, SCAN_STEP_M = 0.25;
+
+/**
+ * The road's edges across a point, m left of the point along its left normal: the contiguous
+ * stretch of road that holds the point.
+ * @param level the level
+ * @param x world x
+ * @param y world y
+ * @param normal the left normal (x, y)
+ * @param normal.x x
+ * @param normal.y y
+ * @returns the lowest and highest m across (both 0 when the point is off the road)
+ */
+function roadAcross(level: Level, x: number, y: number, normal: { x: number; y: number }) {
+  let low = 0, high = 0;
+  for (let step = SCAN_STEP_M; step <= SCAN_M; step += SCAN_STEP_M) {
+    if (!onRoad(level, x + normal.x * step, y + normal.y * step)) break;
+    high = step;
+  }
+  for (let step = SCAN_STEP_M; step <= SCAN_M; step += SCAN_STEP_M) {
+    if (!onRoad(level, x - normal.x * step, y - normal.y * step)) break;
+    low = -step;
+  }
+  return { low, high };
+}
+
+/**
+ * A way along roads, moved onto the middle of the road and to the left of it by up to offsetM
+ * (keeping left; never closer than a car's half width and a margin to the edge, nor into an
+ * obstacle). The two ends stay where they were.
+ * @param level the level
+ * @param pts x, y pairs in the order they are driven
+ * @param offsetM m left of the road's middle
+ * @returns the moved pairs
+ */
+export function keepLeftOnRoad(level: Level, pts: number[], offsetM: number): number[] {
+  const out = pts.slice(), count = pts.length / 2;
+  const middle: number[] = pts.slice();
+  for (let i = 1; i < count - 1; i++) {
+    const dx = pts[2 * i + 2] - pts[2 * i - 2], dy = pts[2 * i + 3] - pts[2 * i - 1];
+    const size = Math.hypot(dx, dy) || 1, normal = { x: dy / size, y: -dx / size };
+    const edges = roadAcross(level, pts[2 * i], pts[2 * i + 1], normal);
+    if (edges.high - edges.low < 2) continue;
+    const half = (edges.high - edges.low) / 2, centre = (edges.high + edges.low) / 2;
+    const shift = centre + Math.max(0, Math.min(offsetM, half - EDGE_KEEP_M));
+    const movedX = pts[2 * i] + normal.x * shift, movedY = pts[2 * i + 1] + normal.y * shift;
+    if (!isFreeRoad(level, movedX, movedY)) continue;
+    middle[2 * i] = movedX;
+    middle[2 * i + 1] = movedY;
+  }
+  // (a light smoothing along the way: the cells' steps are not a bend)
+  for (let i = 1; i < count - 1; i++) {
+    out[2 * i] = 0.25 * middle[2 * i - 2] + 0.5 * middle[2 * i] + 0.25 * middle[2 * i + 2];
+    out[2 * i + 1] = 0.25 * middle[2 * i - 1] + 0.5 * middle[2 * i + 1]
+      + 0.25 * middle[2 * i + 3];
+  }
+  return out;
 }

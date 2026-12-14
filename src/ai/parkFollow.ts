@@ -1,21 +1,29 @@
 // ai/parkFollow.ts - THE FOLLOWER of a parking course (?tcpark): a polyline of the rear axle's
-// points, driven forward or in reverse at a crawl by pure pursuit, with a speed plan from the
-// course's own bends and its end (a stop, or a set speed). The pursuit steers the rear axle's
-// path, which is what a car's steering controls; in reverse the same law with the heading
-// turned about and the wheel sign flipped.
+// points, driven forward or in reverse at a crawl, with a speed plan from the course's own bends
+// and its end (a stop, or a set speed). The steering is the path's own curvature (the wheel angle
+// that holds the bend) plus a feedback on the rear axle's heading and side error, both settled
+// over a set distance (not a set time: a crawl and a drive settle alike). In reverse the same law
+// with the heading turned about and the wheel sign flipped.
 import type { PlanCar } from './parkPlan.ts';
 import type { AiCar, DriveInput } from './types.ts';
 
 // m/s2: the sideways acceleration a bend may ask for, and the braking a stop is planned with
 const LAT_ACCEL = 2.2, BRAKE_DECEL = 1.4;
-// m: the pursuit's reach ahead, as a base plus a share of the speed (s), and its limits
-const LOOK_BASE_M = 1.4, LOOK_PER_MPS = 0.55, LOOK_MIN_M = 2, LOOK_MAX_M = 7;
+// m: the distance over which a heading or side error is settled (critically damped) at a crawl,
+// and the m added per m/s (the car's yaw lags the wheel, so a faster car settles over more road);
+// how many points the curvature is averaged over
+const SETTLE_M = 3, SETTLE_PER_MPS = 0.8, CURVE_SPAN = 2;
+// m: the shortest settle (at the course's end), and the share of what is left it settles over
+const SETTLE_END_M = 1.4, END_SETTLE_SHARE = 0.8;
 // m/s: the slowest the plan asks for before the last stretch, so a car does not stall; m of the
 // last stretch in which it may fall to the end speed
 const CREEP_MPS = 0.7, LAST_STRETCH_M = 0.6;
 // the throttle / brake gain on the speed error (per m/s), the least error that brakes, and the
 // most throttle (a crawl)
-const SPEED_GAIN = 0.7, BRAKE_GAIN = 0.5, BRAKE_DEADBAND = 0.25, THROTTLE_MAX = 0.55;
+const SPEED_GAIN = 0.3, BRAKE_GAIN = 0.5, BRAKE_DEADBAND = 0.5, THROTTLE_MAX = 0.4;
+// the least pedal while it wants to move (a crawl needs a push, and a steady one: a pedal that
+// swings from none to much makes a crawl stop and start)
+const PUSH_MIN = 0.2;
 // m: the end counts as reached within this, along the course
 const END_REACHED_M = 0.15;
 
@@ -24,6 +32,8 @@ export interface Course {
   pts: number[];
   along: number[];
   speeds: number[];
+  // the bend at each point, 1/m, + to the left of the way the course runs
+  curve: number[];
   count: number;
   // +1 forward, -1 in reverse
   dir: number;
@@ -54,11 +64,22 @@ function chaikin(pts: number[]): number[] {
  * @returns 1/m
  */
 function curvatureAt(pts: number[], i: number): number {
-  const ax = pts[2 * i - 2], ay = pts[2 * i - 1], bx = pts[2 * i], by = pts[2 * i + 1];
-  const cx = pts[2 * i + 2], cy = pts[2 * i + 3];
-  const cross = Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
-  const sides = Math.hypot(bx - ax, by - ay) * Math.hypot(cx - bx, cy - by)
-    * Math.hypot(cx - ax, cy - ay);
+  return Math.abs(signedCurvatureAt(pts, i));
+}
+
+/**
+ * The curvature at a point of the course, 1/m, + when it bends left (turns the way a heading
+ * grows).
+ * @param pts the points
+ * @param i the point's index
+ * @returns 1/m
+ */
+function signedCurvatureAt(pts: number[], i: number): number {
+  const prevX = pts[2 * i - 2], prevY = pts[2 * i - 1], midX = pts[2 * i], midY = pts[2 * i + 1];
+  const nextX = pts[2 * i + 2], nextY = pts[2 * i + 3];
+  const cross = (midX - prevX) * (nextY - prevY) - (midY - prevY) * (nextX - prevX);
+  const sides = Math.hypot(midX - prevX, midY - prevY) * Math.hypot(nextX - midX, nextY - midY)
+    * Math.hypot(nextX - prevX, nextY - prevY);
   return sides > 1e-6 ? (2 * cross) / sides : 0;
 }
 
@@ -92,7 +113,30 @@ export function buildCourse(pts: number[], dir: number, limits: { topSpeed: numb
     const floor = along[count - 1] - along[i] > LAST_STRETCH_M ? CREEP_MPS : 0;
     speeds[i] = Math.max(Math.min(speeds[i], reach), Math.min(floor, speeds[i]));
   }
-  return { pts: line, along, speeds, count, dir, at: 0, endSpeed: limits.endSpeed };
+  return { pts: line, along, speeds, curve: curvesOf(line, count), count, dir, at: 0,
+    endSpeed: limits.endSpeed };
+}
+
+/**
+ * The signed curvature of every point, averaged over a few neighbours.
+ * @param line the points
+ * @param count how many
+ * @returns 1/m per point
+ */
+function curvesOf(line: number[], count: number): number[] {
+  const raw: number[] = [];
+  for (let i = 0; i < count; i++) {
+    raw.push(i > 0 && i < count - 1 ? signedCurvatureAt(line, i) : 0);
+  }
+  return raw.map((bend, i) => {
+    let sum = 0, used = 0;
+    const last = Math.min(count - 1, i + CURVE_SPAN);
+    for (let near = Math.max(0, i - CURVE_SPAN); near <= last; near++) {
+      sum += raw[near];
+      used++;
+    }
+    return used ? sum / used : bend;
+  });
 }
 
 /**
@@ -100,7 +144,8 @@ export function buildCourse(pts: number[], dir: number, limits: { topSpeed: numb
  * @param course the course
  * @returns m
  */
-export const metresLeft = (course: Course) => course.along[course.count - 1] - course.along[course.at];
+export const metresLeft = (course: Course) => course.along[course.count - 1]
+  - course.along[course.at];
 
 /**
  * Moves the course's index to the point nearest the rear axle (forward only, a short window).
@@ -119,27 +164,6 @@ function advance(course: Course, axleX: number, axleY: number) {
 }
 
 /**
- * The point the pursuit aims at: the first point `reach` m on from the car's, or past the end
- * on the last segment's line.
- * @param course the course
- * @param reach m
- * @param aim the point (x, y) written here
- */
-function aimPoint(course: Course, reach: number, aim: { x: number; y: number }) {
-  const want = course.along[course.at] + reach, last = course.count - 1;
-  let i = course.at;
-  while (i < last && course.along[i] < want) i++;
-  aim.x = course.pts[2 * i]; aim.y = course.pts[2 * i + 1];
-  if (i === last && last > 0 && course.along[i] < want) {
-    const dx = course.pts[2 * i] - course.pts[2 * i - 2], dy = course.pts[2 * i + 1] - course.pts[2 * i - 1];
-    const size = Math.hypot(dx, dy) || 1, extra = want - course.along[i];
-    aim.x += (dx / size) * extra; aim.y += (dy / size) * extra;
-  }
-}
-
-const AIM = { x: 0, y: 0 };
-
-/**
  * The controls that follow a course for one step; writes them into `out`.
  * @param course the course
  * @param car the car
@@ -155,13 +179,7 @@ export function followCourse(course: Course, car: AiCar, plan: PlanCar, out: Dri
   advance(course, axleX, axleY);
   const speed = Math.hypot(car.vx, car.vy);
   const signed = car.vx * cos + car.vy * sin;
-  const reach = Math.max(LOOK_MIN_M, Math.min(LOOK_MAX_M, LOOK_BASE_M + LOOK_PER_MPS * speed));
-  aimPoint(course, reach, AIM);
-  const facing = course.dir > 0 ? car.heading : car.heading + Math.PI;
-  const bearing = Math.atan2(AIM.y - axleY, AIM.x - axleX);
-  const error = Math.atan2(Math.sin(bearing - facing), Math.cos(bearing - facing));
-  const dist = Math.max(0.5, Math.hypot(AIM.x - axleX, AIM.y - axleY));
-  const wheel = course.dir * Math.atan2(2 * plan.wheelbaseM * Math.sin(error), dist);
+  const wheel = course.dir * steerFor(course, car, plan, { axleX, axleY });
   out.steer = Math.max(-1, Math.min(1, wheel / plan.lockRad));
   const done = metresLeft(course) < END_REACHED_M
     || (course.at === course.count - 1 && Math.hypot(course.pts[2 * course.at] - axleX,
@@ -169,6 +187,34 @@ export function followCourse(course: Course, car: AiCar, plan: PlanCar, out: Dri
   const wanted = done ? course.endSpeed : Math.min(course.speeds[course.at], speedCap);
   pedals(out, course, wanted, speed, signed);
   return done;
+}
+
+/**
+ * The wheel angle that holds the course: its own bend plus the feedback on the rear axle's heading
+ * and side error (in the frame of the way the car is going: backing, the heading turned about).
+ * @param course the course
+ * @param car the car
+ * @param plan the car's measures
+ * @param axle the rear axle's place
+ * @param axle.axleX world x
+ * @param axle.axleY world y
+ * @returns rad, + turns the heading up (as driving forward; the caller flips it backing)
+ */
+function steerFor(course: Course, car: AiCar, plan: PlanCar, axle: { axleX: number;
+  axleY: number }): number {
+  const last = course.count - 1, from = Math.min(course.at, last - 1);
+  const dx = course.pts[2 * from + 2] - course.pts[2 * from];
+  const dy = course.pts[2 * from + 3] - course.pts[2 * from + 1];
+  const tangent = Math.atan2(dy, dx);
+  const side = -(axle.axleX - course.pts[2 * from]) * Math.sin(tangent)
+    + (axle.axleY - course.pts[2 * from + 1]) * Math.cos(tangent);
+  const facing = course.dir > 0 ? car.heading : car.heading + Math.PI;
+  const turned = Math.atan2(Math.sin(facing - tangent), Math.cos(facing - tangent));
+  // (nearing the end it settles over what is left of the course, so it arrives on the line)
+  const room = Math.max(SETTLE_END_M, END_SETTLE_SHARE * metresLeft(course));
+  const settle = 1 / Math.min(room, SETTLE_M + SETTLE_PER_MPS * Math.hypot(car.vx, car.vy));
+  const bend = course.curve[course.at] - 2 * settle * turned - settle * settle * side;
+  return Math.atan(plan.wheelbaseM * bend);
 }
 
 /**
@@ -182,7 +228,8 @@ export function followCourse(course: Course, car: AiCar, plan: PlanCar, out: Dri
 function pedals(out: DriveInput, course: Course, wanted: number, speed: number, signed: number) {
   const error = wanted - speed;
   const against = course.dir * signed < -0.3;
-  const drive = against ? 0 : Math.max(0, Math.min(THROTTLE_MAX, error * SPEED_GAIN));
+  const push = wanted > CREEP_MPS * 0.5 && error > -BRAKE_DEADBAND ? PUSH_MIN : 0;
+  const drive = against ? 0 : Math.max(push, Math.min(THROTTLE_MAX, error * SPEED_GAIN));
   out.throttle = course.dir > 0 ? drive : 0;
   out.reverse = course.dir < 0 ? drive : 0;
   out.brake = against || (error < -BRAKE_DEADBAND && wanted < speed)
