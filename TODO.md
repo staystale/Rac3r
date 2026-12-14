@@ -8,7 +8,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 RUNNING: BA worker/dakar456 (Dakar 4-6: canyon / dune sea / salt lake on
 the same builder, own hours, ?dakar456, names proposed); BC worker/collide (COLLISIONS part 1: ?freetrailer a broken-free trailer
-is a contact body; ?rolledcar rolled cars collide as drawn; Old Wobbly pin cause, measure only).
+is a contact body; ?rolledcar rolled cars collide as drawn; Old Wobbly pin cause, measure only). BD worker/wrc2 (WRC Portugal Fafe ?fafe + Germany
+Panzerplatte ?panzer, the Acropolis/Sardinia pattern, names proposed).
 MERGED SINCE 01:30: ?nookwedge (entry BUGS), car batch 14 (entry CAR BATCH 14), ?dirtbank (entry BUGS; costs ~1 % elsewhere - owner to judge), ?loadall + ?loadtips
 (entry LOADING SCREENS; 8 tips held for the owner's wording), ?lplates/?lroof + ?walkstyle (look-first
 sheets for the owner: scratchpad lookfirst/sheet1.png L plates, sheet2.png walkthrough card).
