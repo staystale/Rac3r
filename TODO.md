@@ -4,10 +4,13 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
-## 0. NOW AND NEXT (12-14 night) - the order of work; details in the entries below
+## 0. NOW AND NEXT (12-14 01:30) - the order of work; details in the entries below
 
-RUNNING: AV worker/sounds (missing-sound candidates on _listen/missing-sounds, one button each; no
-game code until the owner picks).
+RUNNING: AW worker/loadtips (?loadall loading screen at every slow switch, ?loadtips the tips line,
+each tip checked against the game); AX worker/nookwedge (the Nitrous Nook joker wedge, ?nookwedge);
+AY car batch 14 class table + proposals (read-only).
+FOR THE OWNER: sounds on _listen/missing-sounds (AV: engine death 1-3, air brake 1-3, reverse beep
+1-4, one button each); HILLS recommendation (Spikes Peak grade dial ~0.55).
 MERGED TONIGHT, FOR THE MORNING LINK: stubtuck rigs, draworder, jokercost + jokeridx, resultspen,
 chevronsound (+ the report's sound line), menudenied.
 
