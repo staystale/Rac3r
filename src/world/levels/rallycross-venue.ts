@@ -8,7 +8,6 @@
 import { looseRadius, tidyLoose, venueBuild, venueLevel } from "../venue.ts";
 import { isNearLine } from "../venuegeo.ts";
 import { venueJoker } from "../venuejoker.ts";
-import { FIX } from "../../core/fixes.ts";
 import { SURFACES } from "../surfaces.ts";
 import { jokerApproach, jokerArrow } from "./slidden-hill.ts";
 import { jokerBales, rxDress } from "./kit.ts";
@@ -87,7 +86,7 @@ export function rallycrossLevel(spec: VenueSpec, layout: string, levelId: string
     cones: clearJokerLane(kept, lane),
     joker: { gate: { x: mid[0], y: mid[1], r: JOKER_GATE_R }, penalty: JOKER_PENALTY_S,
       laps: JOKER_LAPS,
-      ...(FIX.jokercost && spec.jokerCost !== undefined ? { estCost: spec.jokerCost } : {}),
+      ...(spec.jokerCost !== undefined ? { estCost: spec.jokerCost } : {}),
       arrows: jokerArrows(sub, lane) } };
 }
 

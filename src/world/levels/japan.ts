@@ -1,4 +1,4 @@
-// world/levels/japan.ts - JAPAN (Rally Japan's mountain tarmac, behind ?japan=1): Aichi prefectural
+// world/levels/japan.ts - JAPAN (Rally Japan's mountain tarmac): Aichi prefectural
 // road 490 and the start of road 19 in the hills east of Toyota, a narrow tarmac road between
 // dense cedar and cypress forest, guard rails on the bends. The road is OSM ways 117257684 and
 // 117261305 (ASSUMED to be the stage's road), traced by tools/wrcstagetrace.mjs with its SRTM

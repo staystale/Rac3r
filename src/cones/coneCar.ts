@@ -1,12 +1,11 @@
 // cones/coneCar.ts: ONE CAR vs ONE OBJECT (multi-car: AI cars hit the same cones /
 // tyres / bales): the contact, the momentum swap, and what the hit does to the object (topple,
 // break, burst, tip, pop). Every function takes the one cones context made in cones.ts.
-import { STONE_KINDS, hitStone, stonePush } from './stones.ts';
+import { STONE_KINDS, hitStone } from './stones.ts';
 import { debrisPunctures } from '../physics/tyrewear.ts';
 import { noteHit, PRICKLY } from '../physics/punctures.ts';
 import { noteTyreHit, notePart, noteObjectHit, noteWorldHit } from '../crashqueue.ts';
 import { PART_KINDS } from '../crashtable.ts';
-import { FIX } from '../core/fixes.ts';
 import { CAR_E } from '../contact.ts';
 import { tumblesOverObject } from '../physics/tumble.ts';
 import { hasOpenWheels, wheelHalf } from '../physics/openwheel.ts';
@@ -161,7 +160,7 @@ function wheelsContact(obj: Loose, car: ConeCar, relX: number, relY: number) {
 const CAR_SIZED = new Set(['banger', 'caravan', 'podium']);
 
 /**
- * ?loosemass: a car's hit on a loose object by the real two-body impulse (the container's:
+ * A car's hit on a loose object by the real two-body impulse (the container's:
  * coneLong.ts twoBodyHit): the object takes its share by weight and the car loses the rest,
  * whatever the kind.
  * @param obj the object
@@ -181,7 +180,7 @@ function looseHit(obj: Loose, car: ConeCar, contact: Contact, rest: number): num
 }
 
 /**
- * Momentum resistance on the car, then the object's new velocity and spin.
+ * A car's hit on a loose object: the object's new velocity and spin.
  * @param obj the object
  * @param car the car
  * @param contact the contact from bodyContact
@@ -189,40 +188,10 @@ function looseHit(obj: Loose, car: ConeCar, contact: Contact, rest: number): num
  */
 function transferMomentum(obj: Loose, car: ConeCar, contact: Contact) {
   if (isLongBox(obj)) return longHit(obj, car, contact);
-  const { wnx, wny, nearX, nearY, pvx, pvy, rel } = contact;
   const rest = obj.kind === 'tyrestack' ? 0.25 : obj.kind === 'tyre' ? 0.35 : obj.kind
       === 'sheep' ? 0.2 : obj.kind === 'cow' ? 0.1 : obj.kind === 'cushion' ? CUSHION_REST
       : RESTITUTION;
-  // (?loosemass: the same impulse the container takes, by both masses; nothing else shares it out)
-  if (FIX.loosemass) return looseHit(obj, car, contact, rest);
-  if (obj.mass > 5) {
-    const impulse = Math.min(obj.kind === 'bale' || obj.kind === 'cow'
-      || obj.kind === 'cushion' ? 8 : 2.5, (rel
-        * obj.mass) / car.spec.mass);
-    car.vx -= wnx * impulse;
-    car.vy -= wny * impulse;
-    car.yawRate -= (nearX * wny - nearY * wnx) * (impulse / (car.spec.len * 0.5));
-  }
-
-  obj.vx = pvx + wnx * rel * (1 + rest);
-  obj.vy = pvy + wny * rel * (1 + rest);
-  // (a stone takes its share by its weight: cones/stones.ts)
-  stonePush(obj, car.spec.mass);
-  // (a piece off a trailer takes its share by its weight, as a stone does)
-  if (obj.fromLoad) {
-    const share = car.spec.mass / (car.spec.mass + obj.mass);
-    obj.vx *= share;
-    obj.vy *= share;
-  }
-
-  let speed = Math.hypot(obj.vx, obj.vy);
-  if (speed > MAX_CONE_V) {
-    obj.vx *= MAX_CONE_V / speed; obj.vy *= MAX_CONE_V / speed; speed = MAX_CONE_V;
-  }
-  obj.spin += (Math.random() - 0.5) * 6 + car.yawRate * 2;
-  obj.moved = true;
-  obj.hitCount = (obj.hitCount || 0) + 1;
-  return speed;
+  return looseHit(obj, car, contact, rest);
 }
 
 /**
@@ -470,17 +439,17 @@ function noteHitSounds(ctx: ConesCtx, obj: Loose, car: ConeCar, rel: number): vo
 
 // m: how far from a car's middle a loose object is tested against it
 const CAR_REACH_M = 4;
-// m: ?loosemass reaches this far past a long car's nose (an object's radius and a little)
+// m: a car reaches this far past a long car's nose (an object's radius and a little)
 const NOSE_PAD_M = 1.5;
 
 /**
  * How far from a car's middle a loose object is tested against it. A long car's nose is past
- * CAR_REACH_M: an object there is met only once inside the body (?loosemass reaches to the nose).
+ * CAR_REACH_M: an object there is met only once inside the body (it reaches to the nose).
  * @param car the car
  * @returns metres
  */
 export function carReachM(car: ConeCar): number {
-  return FIX.loosemass ? Math.max(CAR_REACH_M, car.spec.len / 2 + NOSE_PAD_M) : CAR_REACH_M;
+  return Math.max(CAR_REACH_M, car.spec.len / 2 + NOSE_PAD_M);
 }
 
 /**
@@ -500,8 +469,8 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   if (drivenOver(ctx, obj, car, relX, relY)) {
     // (a car rolling over a loose part: a small light impact, crashqueue.ts)
     if (obj.part && distSq < 4) noteOver(obj, car);
-    // (?chevronsound: a flattened board is a light panel under the wheels)
-    else if (FIX.chevronsound && obj.kind === 'chevron' && obj.flat && distSq < 4) {
+    // (a flattened board is a light panel under the wheels)
+    else if (obj.kind === 'chevron' && obj.flat && distSq < 4) {
       noteOver(obj, car);
     }
     return;

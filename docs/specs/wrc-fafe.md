@@ -1,8 +1,7 @@
 # WRC stage 6: Fafe (Rally de Portugal) - plan, 12-14
 
 Next famous stage after the Col de Turini, Ouninpohja, Sardinia, Safari and Acropolis: the Rally de
-Portugal's Fafe, fast gravel through plantation hills with big crowds and the Lameirinha jump. Behind
-`?fafe=1`.
+Portugal's Fafe, fast gravel through plantation hills with big crowds and the Lameirinha jump. Always in the menu.
 
 ## The real stage and the section used (ASSUMED: the owner may pick another)
 Fafe is a town in the district of Braga (41.451 N, 8.171 W). The map data holds no named rally stage

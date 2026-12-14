@@ -2,7 +2,6 @@ import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
 import { rolledFoot, type Foot, type FootBody } from './physics/rollfoot.ts';
-import { FIX } from './core/fixes.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
 // uses for props). On overlap: the two are pushed apart along the axis of least overlap, split
@@ -212,7 +211,7 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
 }
 
 /**
- * ?freetrailer: whether a trailer fresh off its pin still lies over its own cab (its nose sits
+ * Whether a trailer fresh off its pin still lies over its own cab (its nose sits
  * over the cab's tail on the pin). Such a pair is left alone until the two have been clear once;
  * then the trailer is a contact body against its cab as against any car.
  * @param first one body
@@ -221,7 +220,7 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
  */
 function stillOverPin(first: ContactCar, second: ContactCar): boolean {
   const trailer = trailerOfPair(first, second);
-  if (!FIX.freetrailer || !trailer || trailer.cabClear) return false;
+  if (!trailer || trailer.cabClear) return false;
   if (overlapDepth(first, second) > 0) return true;
   trailer.cabClear = true;
   return false;

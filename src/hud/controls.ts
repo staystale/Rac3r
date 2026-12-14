@@ -5,7 +5,6 @@ import { SPRITE_GUARD } from '../render/spriteguard.ts';
 import { isFpsShown } from './fpstoggle.ts';
 import { loadLine, type CargoLoad } from '../physics/cargoloose.ts';
 import { engineDeathText } from '../physics/enginedeath.ts';
-import { FIX } from '../core/fixes.ts';
 import { COL } from '../world/colours.ts';
 import { MARGIN, drawHudPanel, drawHudLabel } from './widgets.ts';
 import type { HudState, HudCar, HudGame } from './hudtypes.ts';
@@ -122,8 +121,8 @@ export function drawHudDevReadout(ctx: CanvasRenderingContext2D, state: HudState
       lines.push(`eng ${car.engT.toFixed(1)}C water ${Math.round(car.engWater! * 100)} `
         + `oil ${Math.round(car.engOil! * 100)} seize ${car.seizeT!.toFixed(1)}`
         + (car.engSeized ? ' S' : '') + ` pow ${car.engPowerK!.toFixed(2)}`);
-      // the two numbers ?enginedeath reads, and the rule that killed the engine
-      if (FIX.enginedeath) lines.push('eng death ' + engineDeathText(car as never));
+      // the two numbers the engine death reads, and the rule that killed the engine
+      lines.push('eng death ' + engineDeathText(car as never));
     }
     // a trailer's load: strap, pieces aboard and lost (physics/cargoloose.ts)
     const loadText = loadLine((car as { trailer?: { load?: CargoLoad } }).trailer);

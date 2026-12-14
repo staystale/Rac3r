@@ -1,7 +1,7 @@
 # WRC stage 8: El Condor (Rally Argentina) - plan, 12-14
 
 The next of the owner's nine rallies after Fafe and Panzerplatte: Argentina's high rocky mountain gravel
-above Cordoba, with crowds on the rocks. Behind `?condor=1`. Same builder and trace tool as Fafe.
+above Cordoba, with crowds on the rocks. Always in the menu. Same builder and trace tool as Fafe.
 
 ## The real stage and the section used (ASSUMED: the owner cannot check, so I chose)
 The Camino de las Altas Cumbres is Ruta Provincial 14 (OSM name "Ruta Provincial 14 - Camino del

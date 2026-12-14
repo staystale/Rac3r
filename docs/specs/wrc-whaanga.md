@@ -1,7 +1,6 @@
 # WRC stage 9: Whaanga Coast (Rally New Zealand) - plan, 12-14
 
-The coastal gravel road south of Raglan, with the sea on one side and farmland on the other. Behind
-`?whaanga=1`. Same builder and trace tool as Fafe.
+The coastal gravel road south of Raglan, with the sea on one side and farmland on the other. Always in the menu. Same builder and trace tool as Fafe.
 
 ## The real stage and the section used (ASSUMED)
 OSM ways 108705227, 1280734236 and 108705226 ("Whaanga Road", compacted gravel), the Whaanga Coast

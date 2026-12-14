@@ -7,7 +7,6 @@
 import { CRASH_TYRE, CRASH_PARTS, SOUND_LEVELS } from './crashtable.ts';
 import { CRASH_MATERIAL, LAYER_FROM, SILENT_FIX } from './crashmaterials.ts';
 import type { MaterialId } from './crashmaterials.ts';
-import { FIX } from './core/fixes.ts';
 import { noteReportSound } from './reportsound.ts';
 
 /** One impact: where, how big (the speed change m/s hit() works from), what it hit. */
@@ -141,11 +140,11 @@ export function noteObjectHit(obj: { x: number; y: number; kind: string; mass?: 
     noteReportSound('layer', material + tagOf(obj), closing, 'cooldown');
     return;
   }
-  // (?chevronsound: a pole board's hit from the tyre thud's floor up plays the layer's quietest;
+  // (a pole board's hit from the tyre thud's floor up plays the layer's quietest;
   // the cooldown starts only for a hit that sounds)
-  const isPoleFix = FIX.chevronsound && material === 'pole' && closing >= CRASH_TYRE.from;
+  const isPoleFix = material === 'pole' && closing >= CRASH_TYRE.from;
   const size = isPoleFix ? Math.max(closing, LAYER_FROM) : closing;
-  if (!FIX.chevronsound || size >= LAYER_FROM) LAYER_LAST.set(obj, clockS);
+  if (size >= LAYER_FROM) LAYER_LAST.set(obj, clockS);
   noteLayer({ at: obj, material, size, striker, tag: tagOf(obj),
     ...(fix && fix.db ? { trimDb: fix.db } : {}) });
 }

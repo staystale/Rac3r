@@ -1,4 +1,3 @@
-import { FIX } from "../../core/fixes.ts";
 import { FLOOR } from "../bounds.ts";
 import { SURFACES } from "../surfaces.ts";
 import { alongTrack, solidsFromProps } from "../barriers.ts";
@@ -68,7 +67,7 @@ const KH_JOKER_RULE = (() => {
   // estCost 2.3 s, MEASURED (jokercostall, a lone rally-4x4, 16 seeds x difficulty 1-3: 2.49 /
   // 2.31 / 2.22; the 6-car field 2.4 / 2.5 / 2.6)
   return { gate: { x: mid[0], y: mid[1], r: 7 }, penalty: 30, laps: 5,
-    ...(FIX.jokercost ? { estCost: 2.3 } : {}),
+    estCost: 2.3,
     arrows: [jokerArrow(KH_SUBTRACK, jokerPts),
     jokerApproach(KH_SUBTRACK, jokerPts)].filter(Boolean) };
   })();

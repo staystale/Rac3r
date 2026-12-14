@@ -1,7 +1,7 @@
 # WRC stage 11: Mexico (Rally Guanajuato) - plan, 12-14
 
 The next of the owner's nine rallies after Corsica: high dry GRAVEL in the hills round Guanajuato, cactus and
-scrub, dusty. Behind `?mexico=1`. Same builder and trace tool as Fafe, Condor and Whaanga.
+scrub, dusty. Always in the menu. Same builder and trace tool as Fafe, Condor and Whaanga.
 
 ## The real stage and the section used (ASSUMED: the owner cannot check, so I chose)
 The map data holds no named stage road (El Chocolate is not in it), so the road used is the OSM gravel track

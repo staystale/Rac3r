@@ -1,4 +1,4 @@
-// ROOFS AND BODIES OVER THE LIGHT (?draworder): a headlight beam on the road under or beside a roof
+// ROOFS AND BODIES OVER THE LIGHT: a headlight beam on the road under or beside a roof
 // lights the road, never the roof (a bumper-height beam never reaches a roof 3 m up: a petrol
 // canopy, a shop, a services hall, a shack, the pit garages, grandstands, hangars, towers, official
 // boxes, marshal huts, flat-roofed buildings, a rock arch's span). The roofs go in the decks' order
@@ -14,7 +14,6 @@ import { isOnLevel, traceDecks } from './lightdecks.ts';
 import type { CarLevel, DeckMapping } from './lightdecks.ts';
 import type { Prop } from '../world/types.ts';
 import { rigOf } from './riglamps.ts';
-import { FIX } from '../core/fixes.ts';
 import type { RenderCar, RenderGame } from './types.ts';
 
 /** The light map's mapping with its context (a pass over the roofs). */
@@ -142,7 +141,7 @@ function traceArchSpan(ctx: CanvasRenderingContext2D, map: DeckMapping, prop: Pr
  * @returns how many were added (0 with the switch off)
  */
 function traceRoofs(ctx: CanvasRenderingContext2D, map: DeckMapping): number {
-  if (!PROPS || !FIX.draworder) return 0;
+  if (!PROPS) return 0;
   let count = 0;
   for (const prop of PROPS) {
     const box = roofBox(prop);
@@ -156,7 +155,7 @@ function traceRoofs(ctx: CanvasRenderingContext2D, map: DeckMapping): number {
 }
 
 /**
- * Adds the decks and (with ?draworder) the roofs to the light map's path.
+ * Adds the decks and the roofs to the light map's path.
  * @param ctx the light map's context (identity transform)
  * @param map the world-to-art-px mapping
  * @returns how many were added

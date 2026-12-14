@@ -1,4 +1,4 @@
-// world/levels/corsica.ts - CORSICA (the Tour de Corse's mountain tarmac, behind ?corsica=1): the
+// world/levels/corsica.ts - CORSICA (the Tour de Corse's mountain tarmac): the
 // D 56 above Appricciani in the hills north-east of Ajaccio, driven uphill, narrow and twisting
 // between maquis scrub, granite boulders and dry-stone walls. The road is OSM ways 701822222,
 // 1286414159, 1102370962 and 1102370961 (ASSUMED to be the stage's road), traced by

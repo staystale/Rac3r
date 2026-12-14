@@ -255,7 +255,7 @@ const SMOKE_FROM_C = 112, SMOKE_SPAN_C = 18, SMOKE_RATE = 18, SEIZED_RATE = 14,
 // a misfiring engine (a QUALITY fault's power loss) smokes this share of an overheating one's rate
 const FAULT_SMOKE_SHARE = 0.5;
 const ENGINE_SMOKE = { rgb: '30,30,36', size: 0.5, lift: 0.7, life: 1.4, grow: 1.6 };
-// a DEAD engine (killed by damage, ?enginedeath) smokes at SEIZED_RATE for as long as it is dead,
+// a DEAD engine (killed by damage) smokes at SEIZED_RATE for as long as it is dead,
 // grey for its first DEAD_GREY_S s (the crushed block's dust and steam), black after
 const DEAD_GREY_S = 3;
 const DEAD_SMOKE_GREY = { rgb: '132,132,140', size: 0.5, lift: 0.7, life: 1.4, grow: 1.6 };

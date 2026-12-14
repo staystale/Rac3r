@@ -1,7 +1,7 @@
 # WRC stage 13: Croatia (Croatia Rally) - plan, 12-14
 
 The next of the owner's nine rallies after Japan: a fast, bumpy country TARMAC road in the Zagorje hills
-north-west of Zagreb, with cut and patched tarmac, villages, vineyards and fields. Behind `?croatia=1`. Same
+north-west of Zagreb, with cut and patched tarmac, villages, vineyards and fields. Always in the menu. Same
 builder and trace tool as the other WRC stages.
 
 ## The real stage and the section used (ASSUMED: the owner cannot check, so I chose)

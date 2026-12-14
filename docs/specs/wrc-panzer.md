@@ -1,7 +1,7 @@
 # WRC stage 7: Panzerplatte (Rallye Deutschland) - plan, 12-14
 
 The Rallye Deutschland's famous Panzerplatte: the concrete-slab roads of the Baumholder military training
-area, fast and narrow, hinkelstein stones along the edge. Behind `?panzer=1`.
+area, fast and narrow, hinkelstein stones along the edge. Always in the menu.
 
 ## The real stage and the section used (ASSUMED: the owner may pick another)
 The map data holds the range's roads: the Ringstrasse Truppenubungsplatz Baumholder (highway=unclassified,

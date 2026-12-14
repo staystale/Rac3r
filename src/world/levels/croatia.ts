@@ -1,4 +1,4 @@
-// world/levels/croatia.ts - CROATIA (the Croatia Rally's hill tarmac, behind ?croatia=1): county
+// world/levels/croatia.ts - CROATIA (the Croatia Rally's hill tarmac): county
 // road 2215 in the Zagorje hills north-west of Zagreb, fast and bumpy (its traced heights roll)
 // between villages, vineyards and fields, its tarmac cut and patched. The road is OSM ways
 // 162470558, 1079586087, 1132078778 and 1132078777 (ASSUMED to be the stage's road), traced by

@@ -1,5 +1,5 @@
-// world/levels/condor.ts - EL CONDOR (the Rally Argentina's high mountain gravel, behind
-// ?condor=1): the Camino de las Altas Cumbres above Cordoba, driven uphill to the plateau's edge,
+// world/levels/condor.ts - EL CONDOR (the Rally Argentina's high mountain gravel): the Camino de
+// las Altas Cumbres above Cordoba, driven uphill to the plateau's edge,
 // grey granite boulders on the slopes and crowds on knolls of rock. The road is OSM way 128163649
 // (Ruta Provincial 14, ASSUMED to be the stage's road), traced by tools/wrcstagetrace.mjs with its
 // SRTM heights (venues/condor.ts), half scale, laid by wrcstage.ts. No jump: the heights show no

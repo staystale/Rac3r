@@ -362,14 +362,12 @@ export function killEngine(car: EngineCar, rule: string): void {
 /**
  * The speedo lights' states: 0 dim, 1 amber, 2 flashing red.
  * @param car the car
- * @param leakShows the oil light is amber from the first moment oil leaks (?oillight)
  * @returns the temperature light and the oil light, or null before the engine state is made
  */
-export function engineLights(car: EngineCar,
-    leakShows = false): { temp: number; oil: number } | null {
+export function engineLights(car: EngineCar): { temp: number; oil: number } | null {
   if (car.engT === undefined) return null;
   const temp = car.engSeized || car.engT >= FADE_FROM_C ? 2 : car.engT >= 105 ? 1 : 0;
-  const leaking = leakShows && (car.oilLeak ?? 0) > 0;
+  const leaking = (car.oilLeak ?? 0) > 0;
   const oil = car.engSeized || (car.engOil ?? 1) < OIL_LOW ? 2 : leaking ? 1 : 0;
   return { temp, oil };
 }

@@ -1,4 +1,4 @@
-// world/levels/mexico.ts - MEXICO (Rally Guanajuato's high gravel, behind ?mexico=1): a hill road
+// world/levels/mexico.ts - MEXICO (Rally Guanajuato's high gravel): a hill road
 // north-west of Guanajuato at 2450 to 2660 m, dry and dusty, wide enough to slide, with cactus,
 // scrub and reddish boulders beside it. The road is OSM ways 199286678, 742226045 and 742226046
 // (a gravel track of grade 3, ASSUMED to be the stage's road), traced by tools/wrcstagetrace.mjs

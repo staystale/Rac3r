@@ -2,7 +2,6 @@ import { GHOST_MS } from './style.ts';
 import { MENU_COL } from './palette.ts';
 import { PRESS_BLINK_MS } from './pixelstyle.ts';
 import { sfx } from '../audiosfx.ts';
-import { FIX } from '../core/fixes.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 // MENU TAPS for the phone report (?report=1, game/loop.ts): taps a new screen ignored (inside its
@@ -59,17 +58,13 @@ export function menuSoundOf(label: string): string {
 }
 
 /**
- * Greys a button out, or opens it again. With ?menudenied=1 the button is not HTML-disabled (that
- * fires no click at all): it takes the class is-locked (the :disabled look, menu/style.ts) and
- * aria-disabled, and addButton's click plays the denied tone for it. Off: the plain disabled flag.
+ * Greys a button out, or opens it again. The button is not HTML-disabled (that fires no click at
+ * all): it takes the class is-locked (the :disabled look, menu/style.ts) and aria-disabled, and
+ * addButton's click plays the denied tone for it.
  * @param button the button
  * @param isLocked true to grey it out
  */
 export function lockButton(button: HTMLButtonElement, isLocked: boolean): void {
-  if (!FIX.menudenied) {
-    button.disabled = isLocked;
-    return;
-  }
   button.disabled = false;
   button.classList.toggle('is-locked', isLocked);
   if (isLocked) button.setAttribute('aria-disabled', 'true');
@@ -78,7 +73,7 @@ export function lockButton(button: HTMLButtonElement, isLocked: boolean): void {
 
 /**
  * Adds a menu button; its click is ignored while disabled or inside the ghost-click window.
- * With ?menudenied=1 a press on a greyed-out one plays the denied tone and does nothing else.
+ * A press on a greyed-out one plays the denied tone and does nothing else.
  * @param menu the menu context
  * @param parent element to append to
  * @param label button HTML
@@ -96,7 +91,7 @@ export function addButton(menu: MenuCtx, parent: HTMLElement, label: string, onC
   lockButton(button, disabled);
   button.addEventListener('click', (evt) => {
     evt.stopPropagation();
-    const isDenied = FIX.menudenied && button.classList.contains('is-locked');
+    const isDenied = button.classList.contains('is-locked');
     if (disabled && !isDenied) return;
     const tapAt = performance.now();
     if (tapAt - menu.openedAt <= GHOST_MS) {

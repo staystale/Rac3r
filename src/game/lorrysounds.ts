@@ -1,10 +1,9 @@
-// game/lorrysounds.ts - THE LORRIES' AND BUSES' OWN SOUNDS (?lorrysounds): the air brake's hiss
+// game/lorrysounds.ts - THE LORRIES' AND BUSES' OWN SOUNDS: the air brake's hiss
 // once as one comes to a stop, and the reverse beeper while one backs up. Yours, the AI racers'
 // and the traffic's, each by its distance from you. A lorry or bus is a car whose class is Bus or
 // Truck (carclass.ts), so a tractor unit with or without its trailer counts. Read only: nothing
 // here changes the sim.
 import { game } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { carClassOf } from '../carclass.ts';
 import { sfx, stopSfx } from '../audiosfx.ts';
 
@@ -138,7 +137,6 @@ function playBeepers(nowS: number): void {
 
 /** One frame: every lorry and bus, yours, the field's and the traffic's. */
 export function stepLorrySounds(): void {
-  if (!FIX.lorrysounds) return;
   NEAR_CAR.fill(null);
   stepVehicle(game.car as unknown as Mover);
   for (const entry of game.ai) stepVehicle(entry.car as unknown as Mover);

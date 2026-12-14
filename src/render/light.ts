@@ -33,7 +33,6 @@ import type { CanopyCutInput } from './canopycut.ts';
 import { streamCanopiesLit } from './canopystream.ts';
 import { COL } from '../world/colours.ts';
 import { bodiesOf, clipOutBodies, traceOverheads } from './lightroofs.ts';
-import { FIX } from '../core/fixes.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 // the night's dark at darkness 1 this opaque (the darkest patches still show the track's shape
@@ -223,9 +222,9 @@ function paintCarGlows(painter: GlowPainter, game: RenderGame, level: CarLevel =
   painter.strength = GLOW_STRENGTH * DAYLIGHT.darkness;
   // (the sparks are on the ground: drawn with the ground's cars, or with every car)
   if (painter.sparks && level !== 'deck' && level !== 'tunnel') {
-    // (?draworder: a spark under a car is hidden by its body, as it is drawn under it)
+    // (a spark under a car is hidden by its body, as it is drawn under it)
     openSparks(painter, painter.sparks,
-      FIX.draworder && painter.sparks.length ? bodiesOf(game, level) : undefined);
+      painter.sparks.length ? bodiesOf(game, level) : undefined);
   }
   const each = (car: RenderCar) => {
     if (!isOnLevel(car, level)) return;

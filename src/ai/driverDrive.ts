@@ -3,7 +3,6 @@
 import { carsOnPitLane, pitStep } from "./driverPits.ts";
 import { profileOf } from "./line.ts";
 import { driveOut } from "./driveOut.ts";
-import { FIX } from "../core/fixes.ts";
 import { jokerStep } from "./driverJoker.ts";
 import { carsStep, obstacleAvoid } from "./driverTraffic.ts";
 import { ownSideCap, capLat } from "./driverOncoming.ts";
@@ -245,7 +244,7 @@ function noteHeld(state: Drv["state"], ctx: DriveCtx) {
 }
 
 /**
- * Where the rest of a drive step goes on from. ?jokeridx: a switch onto the joker branch or the pit
+ * Where the rest of a drive step goes on from. A switch onto the joker branch or the pit
  * lane (jokerStep, pitStep) put the branch's path and index 0 into the state, but the step still
  * held the main line's path and index, and a reader of the state's path (hairpinFollow planDecel)
  * took the main line's index into the branch's points (past its end: it threw). With the switch
@@ -258,7 +257,7 @@ function noteHeld(state: Drv["state"], ctx: DriveCtx) {
 function afterSwitch(drv: Drv, spec: AiCar["spec"], held: { path: AiPath; nearIdx: number;
   prof: ReturnType<typeof profileOf> }) {
   const { state, main, traits } = drv;
-  if (!FIX.jokeridx || state.path === held.path) return held;
+  if (state.path === held.path) return held;
   return { path: state.path, nearIdx: state.i!,
     prof: profileOf(state.path, spec, main, traits.kBrake, traits.paceK) };
 }

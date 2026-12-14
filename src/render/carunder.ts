@@ -104,7 +104,7 @@ function underArms(drawRect: (x: number, y: number, w: number, h: number, col: s
       * (1 - ARM_PULL_SHARE * bent)),
   sweep: ARM_SWEEP_PX * bent, kinkPx: loss.kinkPx,
   rodEnd: off & SUSP_ROD ? out(ROD_STUB_SHARE) : hubY - side };
-  // (?stubtuck: the tips no further out than the body's drawn outline)
+  // (the tips no further out than the body's drawn outline)
   if (gone && loss.outline) {
     tuckUnderTips(loss.outline, { side, axle, innerY, rodX, spread, bent }, tips);
     kink.px = tips.kinkPx;
@@ -136,7 +136,7 @@ function underArms(drawRect: (x: number, y: number, w: number, h: number, col: s
  * @param place where the corners sit
  * @param corner the damage corner (0, 1 front; odd +y)
  * @param snap its wheel torn off, what it took (SUSP_* bits), the tearing hit's size, the
- *   corner's impact damage (0..1: a wheel still on kinks its arms by it); outline (?stubtuck) the
+ *   corner's impact damage (0..1: a wheel still on kinks its arms by it); outline the
  *   body sprite the snapped arms' tips are bent in to
  */
 export function underCorner(

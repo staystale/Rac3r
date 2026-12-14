@@ -74,7 +74,7 @@ highway at the phone's size on a desktop (conditions `day;night;rain`, `/skip=` 
 
 THE PHONE REPORT'S CRASH SOUND LINE (always with `?report=1`; nothing is kept without it). `reportsound.ts` keeps each crash, layer (a loose object's hit), part, liquid / hiss and leak-loop sound the game asked for since the last post as a row `[ms, family, what, size m/s, heard 1/0, why not, count]` (post field `sound: { rows, lost }`, at most 40 rows a post, the oldest dropped and counted in `lost`; the same sound asked again within 250 ms is one row with a count). A `layer` row's what is the material and the loose object's number (`pole#412`). Why not: `floor` (under the closing-speed floor: the layer's 1.5 m/s, a part's 2, a tyre's 1), `cooldown` (the per-object cooldown: 0.3 s layer, 0.25 s tyre, 0.3 s part), `still` (a car under 0.5 m/s by a soft thing), `cap` (voices full of car crashes: a part or layer is dropped), `budget` (the part token bucket), `far` (another car's hit out of its reach by the distance law: a 5 m/s hit reaches about 37 m, 9 m/s 81 m), `bank` (the recordings still loading), `nobuffer`, `suspended` / `muted` (the context not running), `quiet` (paused, held, loading, a walkthrough), `repeat` (the other car's note of one collision), `nomaterial`; `took` is a heard row whose voice took the oldest one. Hooks: `crashqueue.ts` (the floors and cooldowns), `audiocrash.ts` (`playOne` returns why, `reportEvent`), `audio.ts` (suspended / muted), `audioliquid.ts`, `game/crashsounds.ts` (repeat, budget, quiet). The sfx family keeps its own `sfx` line (`audiosfx.ts`). Read-only: worldhash and simhash unchanged.
 
-CHEVRON SOUND (`?chevronsound=1`, `FIX.chevronsound`). Measured in the real game (a hatch coasting at 10 / 30 / 60 / 100 km/h into standing boards, head-on and glancing, one board and rows of 3 and 5 at 6 m and 3 m, and a flattened board; the voices counted at `AudioBufferSource.start`, the asked-for sounds from the report line): a board a car hits is silent for four reasons. (1) Closing speed under 1.5 m/s (`LAYER_FROM`): every glancing hit at 10 km/h and the tail of a row of boards the slowing car reaches. (2) A board flattens after two distinct hits (`cones/coneCar.ts countChevronImpacts`) and a car then drives over it with no note at all (`drivenOver`). (3) The voices are full of car crashes (`MAX_CRASH_VOICES` 4): a layer plays as a part voice, which never takes a crash voice, so it is dropped (4 wall hits then a board at 30 and 60 km/h: both of its sounds dropped). (4) `noteObjectHit` stamped the 0.3 s cooldown before `noteLayer` refused a hit under the floor, so a graze then a real hit within 0.3 s lost the real one. Not causes: a fast car skipping a board (contact is a disc of 1.1 m against the car's box every 8 ms step: 100 km/h moves 0.23 m a step, every board in the table was met), the audio context (rows say `suspended`), the ducking (a layer never ducks). By design and left: a board knocked by another board (no car contact), another car's hit out of reach, the 0.3 s cooldown on one board. On: a hit from the tyre thud's floor (1.0 m/s) up plays the pole layer at its quietest (`crashqueue.ts noteObjectHit`, the size raised to `LAYER_FROM`; no new gain), the cooldown starts only for a hit that sounds, a loose object's layer (`CrashEvent.tag`) takes the oldest voice like a car crash does (`audiocrash.ts isLooseHit`), and a car driving over a flattened board plays the light part-over sound (`PART_KINDS.chevron`, `coneCar.ts`; gain 0.3 x 0.4, the approved part level). Same code path for the flag (not changed).
+CHEVRON SOUND (`?chevronsound`, passed 12-14, the default). Measured in the real game (a hatch coasting at 10 / 30 / 60 / 100 km/h into standing boards, head-on and glancing, one board and rows of 3 and 5 at 6 m and 3 m, and a flattened board; the voices counted at `AudioBufferSource.start`, the asked-for sounds from the report line): a board a car hits is silent for four reasons. (1) Closing speed under 1.5 m/s (`LAYER_FROM`): every glancing hit at 10 km/h and the tail of a row of boards the slowing car reaches. (2) A board flattens after two distinct hits (`cones/coneCar.ts countChevronImpacts`) and a car then drives over it with no note at all (`drivenOver`). (3) The voices are full of car crashes (`MAX_CRASH_VOICES` 4): a layer plays as a part voice, which never takes a crash voice, so it is dropped (4 wall hits then a board at 30 and 60 km/h: both of its sounds dropped). (4) `noteObjectHit` stamped the 0.3 s cooldown before `noteLayer` refused a hit under the floor, so a graze then a real hit within 0.3 s lost the real one. Not causes: a fast car skipping a board (contact is a disc of 1.1 m against the car's box every 8 ms step: 100 km/h moves 0.23 m a step, every board in the table was met), the audio context (rows say `suspended`), the ducking (a layer never ducks). By design and left: a board knocked by another board (no car contact), another car's hit out of reach, the 0.3 s cooldown on one board. On: a hit from the tyre thud's floor (1.0 m/s) up plays the pole layer at its quietest (`crashqueue.ts noteObjectHit`, the size raised to `LAYER_FROM`; no new gain), the cooldown starts only for a hit that sounds, a loose object's layer (`CrashEvent.tag`) takes the oldest voice like a car crash does (`audiocrash.ts isLooseHit`), and a car driving over a flattened board plays the light part-over sound (`PART_KINDS.chevron`, `coneCar.ts`; gain 0.3 x 0.4, the approved part level). Same code path for the flag (not changed).
 
 THE PHONE REPORT'S PAGE ERRORS (always with `?report=1`; nothing runs without it). `ui/pageerrors.ts`
 listens for uncaught errors and unhandled rejections: one entry per distinct message (300
@@ -110,12 +110,12 @@ press's electric blue and blinks twice (160 ms, as a pressed menu button: `pixel
 PRESS_BLINK_MS / PRESS_BLINK_CSS`), then the screen fades (250 ms) over the fly-in's hold. While the screen or the fly-in is up, `loop.ts` steps no sim (`holdRace`: no race
 time, the AI and lights' clock still, the walkthroughs wait) and draws nothing behind the screen; the
 countdown starts on the first frame after the fly-in. The race behind the menu never shows it.
-?loadall (`core/fixes.ts`): the way back to the menu (`menuflow.ts enterMenu`: the pause menu's
+?loadall (passed 12-14, the default): the way back to the menu (`menuflow.ts enterMenu`: the pause menu's
 TRACK SELECT / MAIN MENU, the results' buttons) builds the menu race's level - picked first - and
 goes behind this same screen, titled MENU (stages: `leaveRace`, the level build, the settle and
 `startMenuRace`), only when that level is another one than the race left; the same level is a
 restart in the menu, as before. No fly-in follows it (`holdRace` ends at once: the mode is
-`menu`). ?loadtips: a tip under the bar on every screen (`menu/loadtips.ts LOAD_TIPS`,
+`menu`). ?loadtips (passed 12-14, the default): a tip under the bar on every screen (`menu/loadtips.ts LOAD_TIPS`,
 `pickLoadTip`: random, never the same twice running; `loadscreen.ts` .tip, the menu's small face
 and plain-text colour); the stages and the 300 ms minimum are as without it. A tip about a
 control or rule the game does not have is left out of the list, not reworded.
@@ -365,7 +365,7 @@ the old plan); the plan had asked 0.9 g across and 0.7 of the brakes at the same
 attack, cover, pit move, a car in its way) or another car is within 6 m. The steering law
 (`steerLaw.ts`, the look-ahead aim in `driverSteps.ts steerAim`) is unchanged: a wheelbase-scaled
 lead, a front-slip lead and more yaw damping were each measured and were not better.
-?jokercost (12-13, behind the switch): the results table's guess for an unfinished RX car that has not
+?jokercost (passed 12-14, the default): the results table's guess for an unfinished RX car that has not
 taken its joker (`raceflow.ts estimateFinish`) is the venue's own `JokerRule.estCost` (`VenueSpec.jokerCost`;
 Slidden Hill and Knobhill set it in their level files), else 5 s; a negative cost would stand as
 measured. MEASURED (`tools/jokercostall.mjs` over `jokercostfield.mjs`, a lone rally-4x4 from the grid,
@@ -375,13 +375,13 @@ Slidden Hill 1.19 / 1.44 / 1.42 (1.4), Knobhill 2.49 / 2.31 / 2.22 (2.3), X Gaym
 7.82 / none (8.5: at difficulty 2 and 3 the AI wedges in the joker lane at 547 m or 983 m, 24 of 32
 runs reset). A 6-car field (contact) gave the same order, noisier (1.8, 2.5, 3.7, 5.1, 3.0). Croughed
 RX, Blighty RX and Crossover Cross have no joker. Off: 5 s everywhere, the level data unchanged.
-?jokeridx (12-13, behind the switch): a switch onto the joker branch or the pit lane (`jokerStep`,
+?jokeridx (passed 12-14, the default): a switch onto the joker branch or the pit lane (`jokerStep`,
 `pitStep`) set the state's path and index 0 inside a drive step that still held the main line's index,
 and `hairpinFollow planDecel` read the new path with the old index (past the branch's end: "Cannot
 read properties of undefined"). `driverDrive.ts afterSwitch` goes on from the new path and index.
 Pembreezy RX, 24 races (seeds 41-64): 1 threw off (seed 44), 0 on; with ?airework 5 reached its
 guard off, 0 on; 48 more seeds on: 0.
-?nookwedge (12-14, behind the switch): the AI wedged on Nitrous Nook at difficulty 2 and 3 (24 of 32
+?nookwedge (passed 12-14, the default): the AI wedged on Nitrous Nook at difficulty 2 and 3 (24 of 32
 lone-car 6-lap runs reset; AR's "983 m"/"547 m" sites; not the joker lane). The dump (tools/scratch/
 _nookwedge.mjs DUMP=1): the kicker throws the car 44 m (brakes do nothing in the air), but the speed
 plan's backward pass (`line.ts planSpeeds`) credited full braking over those metres, so it landed 28
@@ -391,7 +391,7 @@ airFlags` marks the path points between a ramp bump's lip and where a car lands 
 ahead of it (centre + a quarter of its length); with the switch on the backward pass lets no braking
 count there (speed[i] = the next point's). Only levels with a ramp and a table on the line: Nitrous
 Nook's main line (26 points) and L.A. Lively's joker lane (39); the other RX tracks have none.
-?dirtbank (12-14, behind the switch): the second Nitrous Nook wedge (diff 3, main line near (-69,-70), ~1100 m,
+?dirtbank (passed 12-14, the default): the second Nitrous Nook wedge (diff 3, main line near (-69,-70), ~1100 m,
 after the crossover diagonal: 6 resets in 5 of 16 runs with ?nookwedge on). Dump (tools/scratch/_nookwedge.mjs,
 _nookmu.mjs): the plan was right for the LINE (mu 1.06 racetarmac, vT 16.6 at R 41-63), but the car braked 34 -> 17
 m/s through the bend's entry at a steady 0.6 pedal (8.5 m/s2) and its front slid (slip 0.25-0.4 rad, steer
@@ -405,7 +405,7 @@ elsewhere the race is 0.3-1.6 % slower (Slidden Hill +4.1/+4.5/+4.4 s of 270-293
 +3.7/+2.1/+2.3, Pembreezy RX +3.3/+2.4/+2.2, L.A. Lively +0.5/-1.5/+0.2), off-road seconds within 0.3 s, resets 0
 (Holjes d2 1 -> 0). Stages (aidrivecheck, rally-4x4, 1 run per level): Sahara Sandpants 125.8/123.5/123.6 s ->
 125.7/123.4/124.0; a generated forest 102.3/97.7/97.9 -> 102.3/99.4/97.7 (off-road 0.2 -> 2.4 s at the middle one).
-?overbrake (12-14, behind the switch): the pro AI (difficulty 3-4) is off the road at half of Panzer Pancake
+?overbrake (passed 12-14, the default): the pro AI (difficulty 3-4) is off the road at half of Panzer Pancake
 (34 s of 73 at difficulty 4, 12-seed mean; Acropolis, Sardinia, Sweaty Lamb, Spikes Peak, Shelsley the same pattern). Dump
 (tools/scratch/_overbrakedump.mjs, m 100-165): the plan matches the car to m 120 (132 km/h, brake 0.35), then the front
 saturates at 0.9 g across with the brake on (front slip 0.15 -> 0.25 rad, lateral g 0.94 -> 0.36), the rear follows, over is
@@ -413,8 +413,8 @@ true, driverPedals sets brake 0 and it coasts 118 km/h into a 90 km/h bend, 22-2
 the brake in the over-slide (cap 0.3-1.0, hard ground only or all ground): Panzer 27.8 / 33.9 -> 26.4 / 34.4 (d3 / d4), on
 loose ground and with ?dirtbank on top the same or worse (Sweaty Lamb d2 8.1 -> 10.4 s off); the grip is gone by then.
 The cause is the plan: its braking pass counts the cornering at a steady turn's grip. THE FIX (`ai/planBrake.ts
-circleShare`; EVERYWHERE, BY SPEED ONLY - one AI, not per track; with ?overbrake on ?dirtbank's constant
-is not read): the friction circle's share is 0.8 (?dirtbank's COMBINED_SHARE) up to 22 m/s and falls to 0.6 at 32 m/s,
+circleShare`; EVERYWHERE, BY SPEED ONLY - one AI, not per track; the ramp starts at the 0.8 ?dirtbank had, whose
+branch is gone): the friction circle's share is 0.8 (SLOW_SHARE) up to 22 m/s and falls to 0.6 at 32 m/s,
 so the plan brakes earlier into fast bends only. Lone rally-4x4, Panzer, 12 seeds, off-road s / stage time, off -> on:
 d1 1.9 -> 1.1 / 66.0 -> 66.7; d2 12.2 -> 1.9 / 67.5 -> 65.1; d3 27.8 -> 8.2 / 71.5 -> 65.7; d4 33.9 -> 16.6 / 72.6 -> 68.5
 (?dirtbank alone: 1.1 / 2.8 / 10.6 / 25.7). Gravel stages (Acropolis, Sardinia, Sweaty Lamb): identical (the plan's
@@ -423,7 +423,7 @@ COST: RX 5 tracks x 12 seeds, difficulty 3, rally-4x4, 5 laps: Slidden Hill 225.
 RX 387.8 -> 390.2, Croughed RX 239.7 -> 241.4, Blighty RX 271.2 -> 275.1 s (+0.5 to +1.9 %); circuits with a field
 (6 hatch-rwd, difficulty 3, 3 laps, 12 seeds): Castle Cum 186.5 -> 187.9 s, Thruston 213.5 -> 218.7 s (+2.4 %), contact and
 off-road within noise. Hashes off SAME.
-?gravelai (12-14, behind the switch): the pro AI was off the road for a third of a gravel stage (Acropolis d4 65 s, Sardinia 68 s,
+?gravelai (passed 12-14, the default): the pro AI was off the road for a third of a gravel stage (Acropolis d4 65 s, Sardinia 68 s,
 12-seed mean, both with ?overbrake). Dump (tools/scratch/_gravelaidump.mjs, Acropolis d4 m 960-1045): the plan reads the right grip
 (muPlan 0.62 = the surface), the car follows it (speed = plan) into a decreasing-radius bend (R 345 -> 46) braking at 0.3-0.8, but
 the bend already takes 0.4-0.5 g across and the braking 0.5-0.8 g: front and rear slip 0.1 -> 0.4 rad (the gravel peak is 0.15-0.2),
@@ -1117,12 +1117,12 @@ objects and the traffic's view (`game/rigstep.ts aiTrailers`, `game/sim.ts`); it
 loose cargo follow the cargo switches as the player's. Its corner plan is held to RIG_TIP_SHARE
 of the trailer's tip point (`towFieldTrailer`: the spec's `aiK`, `ai/line.ts planGrips`).
 AI RIG PUT-BACK (passed 12-13, the default): an AI cab put back on the endless road or by `recoverAI` gets its trailer refitted, mended and lined up at once (`game/ai.ts aiReset`, `recoverAI`, `game/rigstep.ts mendAiRig`, as the circuit put-back already did), and the AI's and traffic rigs' trailers are live cars of the crash sounds (`game/crashsounds.ts`). An AI rig whose trailer has been off its pin for `STUCK_RESET_S` (6 s, not while held, rolling or in its box) is put back through `aiReset` with a new trailer (`game/aistuck.ts lostTrailerTooLong`, called from `ai.ts stepAIStuck`, timer `entry.lostT`); yours is never put back, and the old trailer object is in no list after a put-back (only another AI driver's `leadCar` may point at it for a moment).
-LOOSE OBJECTS BY THE TWO-BODY IMPULSE (`?loosemass`, COLLISIONS part 2): every loose object a car hits (`cones/coneCar.ts transferMomentum`) takes `cones/coneLong.ts twoBodyHit`, the container's impulse made general: J = (1 + e) x closing / (1/carKg + 1/objectKg [+ a box's arm^2/inertia]); the object gains J/objectKg along the contact normal, the car loses J/carKg (and turns by the container's lever formula). Each kind keeps its own e (the `rest` table in transferMomentum: RESTITUTION 0.45, tyre 0.35, stack 0.25, sheep 0.2, cow 0.1, cushion; the container 0.1). Off, the object left at the car's point velocity + (1 + e) x closing (2.45 x the car's speed for an object at rest), the car lost min(2.5 or 8, closing x m / M) and only above 5 kg, a stone or a piece off a trailer was scaled by hand (`stonePush`, `fromLoad`; both skipped on, the impulse already shares by weight) and nothing was conserved (MEASURED, a hatch and a lorry into each kind at 30 and 60 km/h, momentum out / momentum lost: 1.9-2.5 for the light kinds, 16-21 for a banger and a caravan; on, 1.00 for every kind that stays whole). The reach grows too (`carReachM`: half the car's length + 1.5 m, with the rest-grid ring in `coneStep.ts hitRestingObjects`): a lorry was tested against objects only within 4 m of its middle, so one on its nose was met already 0.5 m inside the body and a glancing one on its side not at all. A round object takes no spin from the hit (the cosmetic random kick is kept). A loose thing sliding flat on the default drag slows at a constant friction decel (`SLIDE_DECEL_MPS2` 4.5 m/s2 = 0.46 x g, `coneStep.ts moveFlat`; kinds with their own drag in `dragOf` - tyre, barrel, bale, stack, stone, broken pieces - keep it): with the exponential 2.9 /s a flung cone fell back to the car's speed within 0.8 s and was hit again, a 20-cone lane at 60 km/h costing the car 43 %; now 9.6 % (a cone row across 1.2 %, a 6-log pile 96 % -> 40 %). A banger, caravan or podium bounces off a car with the car-car restitution (`contact.ts CAR_E` 0.25), not 0.45.
+LOOSE OBJECTS BY THE TWO-BODY IMPULSE (`?loosemass`, passed 12-14, the default; COLLISIONS part 2): every loose object a car hits (`cones/coneCar.ts transferMomentum`) takes `cones/coneLong.ts twoBodyHit`, the container's impulse made general: J = (1 + e) x closing / (1/carKg + 1/objectKg [+ a box's arm^2/inertia]); the object gains J/objectKg along the contact normal, the car loses J/carKg (and turns by the container's lever formula). Each kind keeps its own e (the `rest` table in transferMomentum: RESTITUTION 0.45, tyre 0.35, stack 0.25, sheep 0.2, cow 0.1, cushion; the container 0.1). Off, the object left at the car's point velocity + (1 + e) x closing (2.45 x the car's speed for an object at rest), the car lost min(2.5 or 8, closing x m / M) and only above 5 kg, a stone or a piece off a trailer was scaled by hand (`stonePush`, `fromLoad`; both skipped on, the impulse already shares by weight) and nothing was conserved (MEASURED, a hatch and a lorry into each kind at 30 and 60 km/h, momentum out / momentum lost: 1.9-2.5 for the light kinds, 16-21 for a banger and a caravan; on, 1.00 for every kind that stays whole). The reach grows too (`carReachM`: half the car's length + 1.5 m, with the rest-grid ring in `coneStep.ts hitRestingObjects`): a lorry was tested against objects only within 4 m of its middle, so one on its nose was met already 0.5 m inside the body and a glancing one on its side not at all. A round object takes no spin from the hit (the cosmetic random kick is kept). A loose thing sliding flat on the default drag slows at a constant friction decel (`SLIDE_DECEL_MPS2` 4.5 m/s2 = 0.46 x g, `coneStep.ts moveFlat`; kinds with their own drag in `dragOf` - tyre, barrel, bale, stack, stone, broken pieces - keep it): with the exponential 2.9 /s a flung cone fell back to the car's speed within 0.8 s and was hit again, a 20-cone lane at 60 km/h costing the car 43 %; now 9.6 % (a cone row across 1.2 %, a 6-log pile 96 % -> 40 %). A banger, caravan or podium bounces off a car with the car-car restitution (`contact.ts CAR_E` 0.25), not 0.45.
 Without a trailer of your own (a car, or a tractor WITHOUT) nothing changes. Only the circuits'
 and ovals' grids tow; a stage's field does not.
-FREE TRAILER IS A CONTACT BODY (`?freetrailer`, COLLISIONS part 1): a hitched trailer is `pinned` to its cab in `contact.ts` (no contact; the joint holds them). Off its pin (`pinFree`: a big crash, a roll) it is a body like any car in `carContacts`, by weight. Two changes: (1) `game/sim.ts stepTrafficContacts` runs the pass for a rig alone (no AI, no traffic) once its trailer is `pinFree`; it ran only with AI or traffic, so a lone cab and its loose trailer drove through each other (MEASURED `tools/scratch/_collidefree.mjs`). (2) A trailer fresh off the pin lies over its cab's tail (the box overlap is 2.1 m: contact would throw them apart in one step), so `stillOverPin` leaves that pair alone until they have been clear once (`trailer.cabClear`, cleared by `lineUpTrailer`). One contact code: `overlapDepth` is the separating-axis test `carContact` and the probe share.
-ROLLED CARS COLLIDE AS DRAWN (`?rolledcar`): `physics/rollfoot.ts rolledFoot` gave only a trailer its drawn rolled footprint; with the switch a car's too (its profile `render/carprofile.ts`, its roundness `rollshape.ts`, its tyres' boxes as `tyreBox`), at the picture's own 12 roll steps. The width is the widest column's at the tallest roof, so a body that narrows where it is tall (a tractor's cab, an open car's wings) keeps some air at some angles. Probes: `tools/scratch/_drawnedge.mjs` (the drawn rows, read back), `_rolledcarproof.mjs`, `_rolledcarshot.mjs`.
-AI RIG PUT-BACK (`?rigputback`): an AI tractor put back on a circuit (`game/ai.ts aiReset`) used the car reset (half over the edge, nose turned back) and a trailer laid straight behind, across the run-off: the first step's `clampWorld` moved the trailer 2.6-3.6 m off the pin and the joint's position correction (`JOINT_BETA / dt` per metre) threw the cab at 120-134 km/h and broke the pin (Old Wobbly seed 1: 4 of 4 new trailers, 4 put-backs in 10 s, each new trailer free again). With the switch the rig is put as the player's is: `game/airigspot.ts aiRigSpot` = `rigInset` across, `circuitTrailer` behind (every corner on the road), and for a stuck put-back the cab and the trailer clear of every car and trailer (`spotFree`), else the next spot back. The endless road's branch is not changed. Probes: `tools/scratch/_putbackcount.mjs` (breaks, put-backs, first-frame gap), `_putbackpose.mjs` (needs temporary hooks in `game/rigstep.ts`).
+FREE TRAILER IS A CONTACT BODY (`?freetrailer`, passed 12-14, the default; COLLISIONS part 1): a hitched trailer is `pinned` to its cab in `contact.ts` (no contact; the joint holds them). Off its pin (`pinFree`: a big crash, a roll) it is a body like any car in `carContacts`, by weight. Two changes: (1) `game/sim.ts stepTrafficContacts` runs the pass for a rig alone (no AI, no traffic) once its trailer is `pinFree`; it ran only with AI or traffic, so a lone cab and its loose trailer drove through each other (MEASURED `tools/scratch/_collidefree.mjs`). (2) A trailer fresh off the pin lies over its cab's tail (the box overlap is 2.1 m: contact would throw them apart in one step), so `stillOverPin` leaves that pair alone until they have been clear once (`trailer.cabClear`, cleared by `lineUpTrailer`). One contact code: `overlapDepth` is the separating-axis test `carContact` and the probe share.
+ROLLED CARS COLLIDE AS DRAWN (`?rolledcar`, passed 12-14, the default): `physics/rollfoot.ts rolledFoot` gave only a trailer its drawn rolled footprint; with the switch a car's too (its profile `render/carprofile.ts`, its roundness `rollshape.ts`, its tyres' boxes as `tyreBox`), at the picture's own 12 roll steps. The width is the widest column's at the tallest roof, so a body that narrows where it is tall (a tractor's cab, an open car's wings) keeps some air at some angles. Probes: `tools/scratch/_drawnedge.mjs` (the drawn rows, read back), `_rolledcarproof.mjs`, `_rolledcarshot.mjs`.
+AI RIG PUT-BACK (`?rigputback`, passed 12-14, the default): an AI tractor put back on a circuit (`game/ai.ts aiReset`) used the car reset (half over the edge, nose turned back) and a trailer laid straight behind, across the run-off: the first step's `clampWorld` moved the trailer 2.6-3.6 m off the pin and the joint's position correction (`JOINT_BETA / dt` per metre) threw the cab at 120-134 km/h and broke the pin (Old Wobbly seed 1: 4 of 4 new trailers, 4 put-backs in 10 s, each new trailer free again). With the switch the rig is put as the player's is: `game/airigspot.ts aiRigSpot` = `rigInset` across, `circuitTrailer` behind (every corner on the road), and for a stuck put-back the cab and the trailer clear of every car and trailer (`spotFree`), else the next spot back. The endless road's branch is not changed. Probes: `tools/scratch/_putbackcount.mjs` (breaks, put-backs, first-frame gap), `_putbackpose.mjs` (needs temporary hooks in `game/rigstep.ts`).
 A TRAILER STANDS UP ONLY AFTER A RESET (passed 12-13, the default): a trailer is lined up behind its cab (`lineUpTrailer`) only after a real
 reset - `vehicle.ts reset()` sets `car.rigReset`, read by `physics/trailer.ts wasReset` and cleared
 by `lineUpTrailer` - not when the tractor merely moved further than its speed explains (a cab
@@ -1157,7 +1157,7 @@ rules, the GPU field's look), closer together the worse the leak. Power fades 11
 `car.wreck.power` by `derive`); 10 s at 130 C or with no oil SEIZES it (power 0; an AI resets:
 `tooInjured`). Speedo lights `hud/enginelights.ts`; exhaust, backfires, steam and engine smoke
 `render/enginesmoke.ts` (pipe spots per car kind, `EXHAUST_SPOTS`); `?dev=1` line `eng`.
-ENGINE DEATH (`?enginedeath=1`): SEVERE damage kills the engine through the one seized state
+ENGINE DEATH (`?enginedeath`, passed 12-14, the default): SEVERE damage kills the engine through the one seized state
 (`physics/enginedeath.ts checkEngineDeath`, called after `damage.ts hit` and `hitRoll`, before
 `derive`; `engineheat.ts killEngine` sets `engSeized`, `engDead`, `engDeathRule`, power 0). Rule (a)
 `ENGINE_PAIR_DEAD` 0.98: the harder corner of the engine's pair (the front pair, the rear pair for a
@@ -1175,10 +1175,10 @@ RESTART, an AI's put-back) mends it as a seize (`engineInit`). An AI: `tooInjure
 `engSeized`, so the hurt wait (1-3 s) and `aiReset` apply. `?dev=1` shows `eng death pair x mean y`
 and `DEAD(a)` / `DEAD(b)` (`hud/controls.ts`). DERBY: not built; limited resets would hook into the
 reset path (note in `enginedeath.ts`).
-`?oillight=1`: `engineLights(car, true)` lights the oil can amber (state 1) from the first moment
+`?oillight` (passed 12-14, the default): `engineLights(car)` lights the oil can amber (state 1) from the first moment
 `oilLeak > 0` (`hud/enginelights.ts`); low oil and a seize stay flashing red. `stepEngine` is not
 touched: `tools/scratch/_enginedeath-oil.mjs` shows `seizeT` and the seize second equal before and after.
-LORRY SOUNDS (`?lorrysounds=1`, `game/lorrysounds.ts stepLorrySounds`, from `moresounds.ts`): a lorry or
+LORRY SOUNDS (`?lorrysounds`, passed 12-14, the default; `game/lorrysounds.ts stepLorrySounds`, from `moresounds.ts`): a lorry or
 bus is a car whose `carclass.ts carClassOf(spec.id).type` is Truck or Bus (a tractor unit with or
 without its trailer too); yours, the AI racers' (`game.ai`) and the unparked traffic's
 (`game.traffic.list`), by distance from you. AIR BRAKE (sfx `airbrake`, reach 60 m, once): speed
@@ -1255,7 +1255,7 @@ tarmac), and a rolled car's underside picture carries each corner as it is (`car
 wishbone's arms, a driven wheel's shaft, a front's track rod, snapped where the wheel was torn off
 (the upright's `SNAP_SHARE`s, the `SUSP_*` bits; a strut gone leaves its tower's hole). A front wheel
 torn off takes its track rod (`debris.ts SUSP_ROD`, thrown as a `rod`; its stub drawn at the rack,
-`carcorners.ts drawSnappedCorner`); with `?stubtuck=1` the leftover arms of a torn wheel never reach
+`carcorners.ts drawSnappedCorner`); the leftover arms of a torn wheel never reach
 past the drawn body outline (`armtuck.ts`: the body sprite's outermost opaque row per column; the tip is bent in
 to it, more for a bigger hit, kept on the body's length, its kink limited, the rod end likewise; upright in
 `drawSnappedCorner`/`cars.ts drawLostWheel`, rolled in `carunder.ts underArms` with `paintsOf`'s top sprite;
@@ -1398,7 +1398,7 @@ in the sprite, so the garage, the race and the AI Pickantos show them. Colours: 
   (`game/sim.ts updateFieldHeadlights`; the player's LIGHTS are their own). Each vehicle's beams start at its own
   lamps on its nose (nothing behind them lit), with a reach and spread by its kind
   (`render/lamptypes.ts`; `drawBeams`).
-  `?draworder` (`render/lightroofs.ts`): a spark's opened dark is clipped off the cars' footprints (the
+  the draw order (`render/lightroofs.ts`): a spark's opened dark is clipped off the cars' footprints (the
   spark is drawn under the car, so its light no longer brightens the roof; a spark beside a car as
   before), and every roof joins the decks' order (`traceOverheads`, `paintUnderDecks`): the cars'
   beams and glows, then the dark back over the roofs, then the lamps (a lamp hangs above and may
@@ -1942,7 +1942,7 @@ jingle 3 dB louder; `menu/resultspulse.ts` pulses the player's table row on the 
 the notes still to come pulse.
 
 MENU SOUNDS: `menu/widgets.ts addButton` plays one of five by the label (`menuSoundOf`: tap, back,
-toggle, confirm, reset). `?menudenied=1` adds `menu-denied` (0.22 s, the fail sound's opening, the
+toggle, confirm, reset). `menu-denied` is also played (0.22 s, the fail sound's opening, the
 back press's gain) for a greyed-out button: `lockButton` greys it by class `is-locked` +
 `aria-disabled` instead of HTML `disabled` (which fires no click), the press plays the tone
 (ghost-click window respected) with no blink and no action. Users of the lock: `addButton`'s

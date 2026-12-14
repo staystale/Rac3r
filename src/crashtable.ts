@@ -102,7 +102,7 @@ export const PART_TIERS: Record<string, PartTier> = {
   medium: { key: 'medium', rate: 1, gain: [0.5, 0.7] },
   heavy: { key: 'medium', rate: 0.85, gain: [0.5, 0.7] },
 };
-// (chevron: a flattened board a car drives over, ?chevronsound)
+// (chevron: a flattened board a car drives over)
 export const PART_KINDS: Record<string, string> = { mesh: 'light', chevron: 'light',
   mirror: 'light', panel: 'light', wing: 'light', spoiler: 'light', strut: 'light', rod: 'light',
   wishbone: 'light', fencepost: 'light', exhaust: 'light', bumper: 'medium', bonnet: 'medium',

@@ -159,7 +159,7 @@ export function drawExposedStrut(ctx: CanvasRenderingContext2D,
     || Math.abs(shift.y) >= tyreWid * STRUT_ALL_PUSH;
   const placedY = severe ? side * (halfWidth - tyreWid / 2) + shift.y
     : side * (bodyHalf - OPENING_DEPTH_M * SPRITE_PPM);
-  // (?stubtuck: the strut's 5 px square stays on the body: its outer edge is the 'inner y' kept in)
+  // (the strut's 5 px square stays on the body: its outer edge is the 'inner y' kept in)
   const centreY = wheel.outline ? tuckedInnerY(wheel.outline, { side,
     innerY: placedY + side * STRUT_HALF_PX, axleX: centreX, reachPx: STRUT_HALF_PX,
     originX: wheel.outline.width / 2, originY: wheel.outline.height / 2 })
@@ -287,7 +287,7 @@ export function armKinkPx(damage: number): number {
  * @param innerY px across, the arms' inner ends
  * @param side -1 / 1
  * @param bendRad the rail's bend (railBendRad), its ends bowing out toward the hub; 0 straight
- * @param outline ?stubtuck: the body sprite; no column of the rail is drawn past its outline
+ * @param outline the body sprite; no column of the rail is drawn past its outline
  */
 export function drawSubframe(ctx: CanvasRenderingContext2D, axleX: number, innerY: number,
   side: number, bendRad = 0, outline?: HTMLCanvasElement): void {
@@ -330,9 +330,9 @@ function drawHotEnd(ctx: CanvasRenderingContext2D, axleX: number, endY: number):
 }
 
 /**
- * Where a torn corner's chassis end sits: the subframe's place, or with ?stubtuck no further out
+ * Where a torn corner's chassis end sits: the subframe's place, or no further out
  * than the body's drawn outline.
- * @param outline the body sprite (?stubtuck), or none
+ * @param outline the body sprite, or none
  * @param side -1 / 1
  * @param axleX the axle, m
  * @param subframeY the subframe's inner y, px
@@ -346,7 +346,7 @@ function chassisEnd(outline: HTMLCanvasElement | undefined, side: number, axleX:
 }
 
 /**
- * ?stubtuck: bends the snapped arms' tip (SNAP_HUB) in to the body's outline.
+ * Bends the snapped arms' tip (SNAP_HUB) in to the body's outline.
  * @param tuck the body sprite and the px the arms' lines reach either side of the tip
  * @param geo side, the chassis end's y (px), how bent the arms are (0..1), the axle (m) and
  *   the hub's y
@@ -373,11 +373,11 @@ function tuckSnappedTip(tuck: { body: HTMLCanvasElement; spanPx: number },
  * @param car the car
  * @param sprite its sprite
  * @param wheel the corner: its axle (m), side, half the track and the tyre (px), damage corner;
- *   tuck (?stubtuck): the body sprite and the px the arms' lines reach either side of the tip, to
+ *   tuck: the body sprite and the px the arms' lines reach either side of the tip, to
  *   bend the tip in to the body's outline (render/armtuck.ts)
  * @param arms paints the fixed arms to a hub (offset px) from innerY (render/cars.ts); with
  *   it is told what was thrown (SUSP_* bits), and paints only what was not, and the most px its
- *   kink may be (?stubtuck: Infinity without it)
+ *   kink may be
  */
 export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
   sprite: CarSprite, wheel: { axleX: number; side: number; halfWidth: number; corner: number;
@@ -386,7 +386,7 @@ export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
 ): void {
   const { axleX, side, halfWidth, corner } = wheel, off = car.suspOff?.[corner] ?? 0;
   const subframeY = side * (sprite.Wp / 2 - SUBFRAME_M * SPRITE_PPM), hubY = side * halfWidth;
-  // (?stubtuck: a crushed side leaves the outline nearer the middle than the subframe: the
+  // (a crushed side leaves the outline nearer the middle than the subframe: the
   // chassis end, the rail and the arms' inner ends move in with it)
   const innerY = chassisEnd(wheel.tuck?.body, side, axleX, subframeY);
   const share = off & SUSP_WISHBONE ? SNAP_SHARE_NO_WISHBONE : SNAP_SHARE;
@@ -407,7 +407,7 @@ export function drawSnappedCorner(ctx: CanvasRenderingContext2D, car: RenderCar,
 }
 
 /**
- * The strut a torn corner kept, on its mount (on the body's outline with ?stubtuck).
+ * The strut a torn corner kept, on its mount (on the body's outline).
  * @param ctx the canvas (the car's frame, sprite px)
  * @param car the car
  * @param sprite its sprite

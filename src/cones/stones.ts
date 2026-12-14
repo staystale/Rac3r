@@ -20,29 +20,13 @@ const STONE_HIT_V = 3;
 const STONE_HIT_GAP_S = 0.6;
 // the stones by size: kg, m across / 2, the chance a car drives over it before any hit
 // and how fast it grinds to a stop sliding, 1/s (a rock on the ground: a banger's 6.5, a cone's
-// ~2). MEASURED (tools/scratch/_stonehit.mjs, a car into each at 10 m/s): with a loose object's own
-// push (the car's speed, whatever its mass: cones/coneCar.ts transferMomentum) and drag every size
-// flew 8-14 m, a 500 kg boulder too - "heavier ones barely move" needs its share of the car's
-// momentum (stonePush) and a rock's grip on the ground
+// ~2); a heavier one moves less by the two-body impulse of its mass (coneCar.ts looseHit)
 export const STONE_KINDS: Record<string, { mass: number; r: number; over0: number; drag: number }>
   = {
     stone: { mass: 10, r: 0.2, over0: 0.6, drag: 3 },
     stonemid: { mass: 60, r: 0.3, over0: 0.25, drag: 5 },
     stonebig: { mass: 500, r: 0.45, over0: 0, drag: 8 },
   };
-
-/**
- * A stone's share of a car's push: its velocity from the hit x the car's mass over both (a pebble
- * all of it, a boulder much less).
- * @param obj the stone (its velocity is scaled in place)
- * @param carMass the car's mass, kg
- */
-export function stonePush(obj: Loose, carMass: number) {
-  if (!STONE_KINDS[obj.kind]) return;
-  const share = carMass / (carMass + obj.mass);
-  obj.vx *= share;
-  obj.vy *= share;
-}
 
 /**
  * A stone's chance of being driven over before any hit.
