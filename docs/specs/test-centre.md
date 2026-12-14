@@ -282,3 +282,46 @@ overview shot at 844x390 and 390x844).
    small live count? (No new banners either way; I would pick the end sheet.)
 5. L PLATES: after the licence, should the player's car lose them everywhere, and should the AI
    learners in the Test Centre keep theirs for good?
+
+## 8. Built: steps 1 and 2 (the level as data, dressed; ?tcmap=1)
+
+Worker BN, branch worker/tcmap. Level id `testcentre`, name TEST CENTRE, category `test` (menu:
+TEST GROUNDS, label TRAINING GROUND, no lap shown, as the Sandbox). Nothing else exists yet: no AI
+parking, no missions, no licence. Files: `world/levels/testcentre.ts` (assembler and header),
+`tcroads.ts` (ring and lanes), `tcparks.ts` + `tcbays.ts` (bay rows), `tcareas.ts` (zones, hill,
+cones, area paint), `tcmarks.ts` (road markings), `tcsigns.ts` (boards, lamps, chevrons),
+`tcdress.ts` (buildings, fence, kerb lines, hedges, trees), `tcgeo.ts` (helpers), `world/bays.ts`
+(the Bay type). ENGINE.md "THE TEST CENTRE" says what is where.
+
+Layout A scaled up to 600 x 450 m (floor +-300 x +-225; fence at +-292 x +-217):
+- ring (subtrack) 8 m, 1.40 km, clockwise (keep left), through four roundabouts on its sides
+  (top, east, bottom, west; radius 14 m); spine and cross road meet in R3 (radius 17 m);
+- NW: learner's office + cafe, forecourt (start boxes), car park A (80 forward bays), a
+  turn-in-the-road stub, the zebra on the cross road's west leg; NE: car park B (56 reverse
+  bays), the supermarket and its car park (132 forward bays); SE: Park Street (46 parallel bays),
+  the coned course (slalom, reversing slalom, 3 gates, a coned reverse box); SW: the skid pan
+  (80 m, wet, rings at 12, 26, 40 m); cross road east: the hill start;
+- added: the residential loop west of the ring (Oak Close: 2 T-junctions, a mini roundabout, 14
+  houses on the loop, a cul-de-sac stub), Elm Road (40 parallel bays both sides, 14 houses), and
+  east of the ring a dual carriageway (two 7.5 m carriageways, a jersey barrier, an exit slip and
+  an accelerating slip to join, a turn-round roundabout at each end);
+- 8 roundabouts (R1-R7 and the mini), 3 more than the 3 asked.
+
+Bays: `Level.bays` (world/bays.ts: x, y, heading, len, wid, kind, lot): 354 = 212 forward (lots A
+and S), 56 reverse (B), 86 parallel (P: Park Street, E: Elm Road). Painted from the same rows; about
+a quarter hold a static parkedcar prop.
+
+Hill start: a Bump 'table' (bumps cannot make a constant grade and Level.climb works only along the
+subtrack, so this is the fallback with the grade peaking at 8 % at the middle of the rise, where
+the stop box is). Measured on the built level with bumpAt: see NOTES.md.
+
+Look: tarmac roads with white edge lines (the ring) and centre dashes, give-way dashes at every
+roundabout entry, stop lines, zebra with zigzags, painted bays, boards (STOP, GIVE WAY, 30, names),
+street lights, grey kerb lines round islands and lots, chevrons on the islands, hedges and trees. No race
+kerbs, gravel, grandstands or chequered flag.
+
+Left over / decisions for the owner: no bollard sprite exists (none used); the engine's world edge
+(red and white kerb and the gravel run-off) lies beyond the floor, 8 m or more outside the fence;
+the lamp plan (category test) adds its own floodlights round the floor and a double row of
+street lights; the forecourt start is a later step (the spawn is on the ring so lap, RESET and the
+line work as they do on every circuit); a tarmac zone's edge is crisp only as a boxed panel.

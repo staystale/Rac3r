@@ -229,6 +229,12 @@ export const FIX = {
   // road south of Raglan traced from the map with its heights, half scale, the sea drawn as
   // scenery water on one side (world/levels/whaanga.ts)
   whaanga: atLoad('whaanga'),
+  // ?tcmap=1: the TEST CENTRE level: a UK learner-driver training ground, 600 x 450
+  // m, in the test grounds' list: a ring road (lap, RESET, line), eight roundabouts, car parks
+  // with forward, reverse and parallel bays (Level.bays), a wet skid pan, an 8 % hill start,
+  // a zebra, a coned course, houses, a dual carriageway with slip roads (world/levels/
+  // testcentre.ts); no parking AI, missions or licence yet
+  tcmap: atLoad('tcmap'),
   // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
   // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
   // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the

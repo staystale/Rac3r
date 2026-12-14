@@ -77,6 +77,23 @@ export const TEST_LIST: TestEntry[] = [
       + 'off.',
   },
   {
+    id: 'tcmap',
+    added: '2026-12-14',
+    name: 'Test Centre: the learner-driver training ground (level only)',
+    where: 'Test link + &tcmap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
+    try: 'Drive the ring road (a lap is about 1.4 km, clockwise, keep left) through the '
+      + 'roundabouts, '
+      + 'then off it: the office and cafe, the three car parks and the two parking streets (look '
+      + 'at the painted bays), the zebra, the hill start on the east cross road, the wet skid '
+      + 'pan, the coned course, the houses and mini roundabout in the west and the dual '
+      + 'carriageway with its slip roads in the east. Does it read as a driving test centre, not '
+      + 'a race track? Is the hill steep enough to feel and not too steep?',
+    wrong: 'Race kerbs, gravel or stands anywhere, a road that stops for no reason, a sign, '
+      + 'lamp, tree or car standing on a road, a roundabout too tight to drive, markings that '
+      + 'look wrong or flicker, a slow phone frame rate at the car parks, or anything different '
+      + 'with the switch off.',
+  },
+  {
     id: 'enginedeath',
     added: '2026-12-14',
     name: 'A crushed engine dies',

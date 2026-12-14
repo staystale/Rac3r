@@ -41,7 +41,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   'grass-track': 'ovals', dieatona: 'ovals', 'dieatona-road': 'ovals', 'stock-car': 'ovals',
   naffcar: 'ovals', oldwobbly: 'ovals',
   lab: 'test', sandbox: 'test', 'bowling-alley': 'test', 'rough-patch': 'test',
-  'crash-bench': 'test' };
+  'crash-bench': 'test', testcentre: 'test' };
 
 /**
  * A level's category.

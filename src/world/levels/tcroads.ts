@@ -1,0 +1,157 @@
+// world/levels/tcroads.ts - THE TEST CENTRE'S ROADS (testcentre.ts): the outer ring (the level's
+// subtrack, driven clockwise: keep left, the island on the right) and every other road as a lane
+// of tarmac, with the roundabouts as closed loops. Drive on the left. Everything is a number here.
+import { SURFACES } from '../surfaces.ts';
+import { arcPoints, circleLoop, lineSteps } from './tcgeo.ts';
+import type { Lane, Point } from '../types.ts';
+
+/** A roundabout: its centre and the radius of its road's middle, m. */
+export interface Roundabout { name: string; at: Point; radiusM: number }
+
+// m: the road widths (a road, a service road, a dual carriageway's carriageway)
+export const ROAD_M = 8, SERVICE_M = 6, CARRIAGEWAY_M = 7.5;
+// m: the ring's half sizes and its corner radius
+const RING_HALF_X_M = 200, RING_HALF_Y_M = 165, RING_CORNER_M = 45;
+
+export const RING_TOP: Roundabout = { name: 'ring top', at: [0, -165], radiusM: 14 };
+export const RING_BOTTOM: Roundabout = { name: 'ring bottom', at: [0, 165], radiusM: 14 };
+export const CENTRE_ROUND: Roundabout = { name: 'centre', at: [0, 0], radiusM: 17 };
+export const RING_EAST: Roundabout = { name: 'ring east', at: [200, 0], radiusM: 14 };
+export const RING_WEST: Roundabout = { name: 'ring west', at: [-200, 0], radiusM: 14 };
+export const DUAL_NORTH: Roundabout = { name: 'dual north', at: [252, -175], radiusM: 19 };
+export const DUAL_SOUTH: Roundabout = { name: 'dual south', at: [252, 175], radiusM: 19 };
+// the mini roundabout where Oak Close, Elm Road and the feeder road meet
+export const MINI: Roundabout = { name: 'mini', at: [-255, 0], radiusM: 5.5 };
+export const ROUNDABOUTS: Roundabout[] = [RING_TOP, RING_BOTTOM, CENTRE_ROUND, RING_EAST,
+  RING_WEST, DUAL_NORTH, DUAL_SOUTH, MINI];
+/** The seven big roundabouts (each has a raised island). */
+export const BIG_ROUNDABOUTS = ROUNDABOUTS.filter((round) => round !== MINI);
+/** The four the ring runs through. */
+export const RING_ROUNDABOUTS = [RING_TOP, RING_BOTTOM, RING_EAST, RING_WEST];
+
+// the way into a roundabout round the ring: (along, across) m from its centre in the road's own
+// frame (across toward the island's far side), the lead-in, then the angles round it, degrees
+// m: how far before a roundabout the ring starts to swing round it
+const LEAD_M = 110;
+const LEAD_IN: Point[] = [[-LEAD_M, 0], [-LEAD_M * 0.66, 0], [-LEAD_M * 0.42, 1],
+  [-LEAD_M * 0.27, 5]];
+const ROUND_DEG = [45, 70, 90, 110, 135];
+
+/**
+ * The ring's points round one roundabout it passes through (one way on, over the island's far
+ * side, one way off).
+ * @param round the roundabout
+ * @param headingDeg the way the ring runs there, degrees (clockwise on the screen)
+ * @returns the points
+ */
+function detourAround(round: Roundabout, headingDeg: number): Point[] {
+  const heading = (headingDeg * Math.PI) / 180, bulge = heading - Math.PI / 2;
+  const frame = (along: number, across: number): Point => [
+    round.at[0] + Math.cos(heading) * along + Math.cos(bulge) * across,
+    round.at[1] + Math.sin(heading) * along + Math.sin(bulge) * across];
+  const lead = LEAD_IN.map(([along, across]) => frame(along, across));
+  const round_ = ROUND_DEG.map((deg) => frame(-round.radiusM * Math.cos((deg * Math.PI) / 180),
+    round.radiusM * Math.sin((deg * Math.PI) / 180)));
+  const out = LEAD_IN.map(([along, across]) => frame(-along, across)).reverse();
+  return [...lead, ...round_, ...out];
+}
+
+/**
+ * The ring's apexes: four rounded corners, the straights between them, and a detour round the
+ * four roundabouts on its sides (top, east, bottom and west).
+ * @returns the points, clockwise on the screen, for createSubtrack
+ */
+export function ringApexes(): Point[] {
+  const halfX = RING_HALF_X_M, halfY = RING_HALF_Y_M, rad = RING_CORNER_M;
+  const corner = (midX: number, midY: number, from: number): Point[] =>
+    arcPoints([midX, midY], rad, from, from + 90, 22.5);
+  const stepM = 40;
+  return [
+    ...corner(-halfX + rad, -halfY + rad, 180),
+    ...lineSteps([-halfX + rad, -halfY], [-LEAD_M, -halfY], stepM).slice(1, -1),
+    ...detourAround(RING_TOP, 0),
+    ...lineSteps([LEAD_M, -halfY], [halfX - rad, -halfY], stepM).slice(1, -1),
+    ...corner(halfX - rad, -halfY + rad, 270),
+    ...detourAround(RING_EAST, 90),
+    ...corner(halfX - rad, halfY - rad, 0),
+    ...lineSteps([halfX - rad, halfY], [LEAD_M, halfY], stepM).slice(1, -1),
+    ...detourAround(RING_BOTTOM, 180),
+    ...lineSteps([-LEAD_M, halfY], [-halfX + rad, halfY], stepM).slice(1, -1),
+    ...corner(-halfX + rad, halfY - rad, 90),
+    ...detourAround(RING_WEST, 270),
+  ];
+}
+
+/** A lane of tarmac. */
+const road = (pts: Point[], width: number): Lane => ({ pts, width, surface: SURFACES.tarmac });
+
+/** A roundabout's road: a closed loop. */
+const loopOf = (round: Roundabout, width = ROAD_M): Lane =>
+  road(circleLoop(round.at, round.radiusM, 15), width);
+
+// the dual carriageway's two carriageways (x of each one's middle) and the ends' limits
+export const NORTHBOUND_X_M = 244, SOUTHBOUND_X_M = 260, DUAL_END_Y_M = 155;
+
+/** The roads inside the ring, across it, and the service roads to the car parks and the pan. */
+function innerRoads(): Lane[] {
+  return [
+    // the spine and the cross road, through CENTRE_ROUND
+    road([[0, -147], [0, -17]], ROAD_M), road([[0, 17], [0, 147]], ROAD_M),
+    road([[-184, 0], [-17, 0]], ROAD_M), road([[17, 0], [184, 0]], ROAD_M),
+    // the forecourt's roads: north to the ring, south to the cross road (a turn-in-the-road
+    // stub and its T-head off it), and car park A's entrance
+    road([[-100, -110], [-100, -161]], SERVICE_M),
+    road([[-150, -80], [-150, 0]], SERVICE_M),
+    road([[-150, -14], [-176, -14]], SERVICE_M), road([[-176, -24], [-176, -4]], SERVICE_M),
+    road([[-150, -47], [-130, -47]], SERVICE_M),
+    // the skid pan's access road off the cross road
+    road([[-100, 0], [-100, 48]], SERVICE_M),
+    // car park B's entrance off the spine, the supermarket's off the ring's east side
+    road([[0, -126], [32, -126]], SERVICE_M), road([[200, -91.75], [178, -91.75]], SERVICE_M),
+    // Park Street (parallel bays both sides: 6.6 m of carriageway and two 2.2 m bays), its
+    // side street to the coned course
+    road([[0, 62], [200, 62]], 11), road([[84, 62], [84, 84]], SERVICE_M),
+  ];
+}
+
+/** The roads outside the ring: the feeder to the houses, Oak Close, Elm Road. */
+function westRoads(): Lane[] {
+  const loop: Point[] = [[-268, -180], [-244, -180], [-232, -168], [-232, -78], [-244, -66],
+    [-268, -66], [-280, -78], [-280, -168], [-268, -180]];
+  return [
+    road([[-212, 0], [-250, 0]], 7), road([[-260.5, 0], [-285, 0]], SERVICE_M),
+    // Oak Close up to its loop (a T), the loop, and the cul-de-sac off the loop (a T)
+    road([[-255, -6], [-255, -66]], SERVICE_M), road(loop, SERVICE_M),
+    road([[-232, -120], [-216, -120]], SERVICE_M), road([[-216, -127], [-216, -113]], SERVICE_M),
+    // Elm Road: 6.4 m of carriageway and two 2.2 m bays, to its turning circle
+    road([[-255, 6], [-255, 168]], 10.8), road(circleLoop([-255, 175], 9, 30), SERVICE_M),
+  ];
+}
+
+/** The dual carriageway on the east with its slip roads and its two turn-round roundabouts. */
+function dualCarriageway(): Lane[] {
+  const slipM = 5.5;
+  return [
+    road([[NORTHBOUND_X_M, DUAL_END_Y_M], [NORTHBOUND_X_M, -DUAL_END_Y_M]], CARRIAGEWAY_M),
+    road([[SOUTHBOUND_X_M, -DUAL_END_Y_M], [SOUTHBOUND_X_M, DUAL_END_Y_M]], CARRIAGEWAY_M),
+    // the feeder from RING_EAST to the slip roads' fork
+    road([[212, 0], [226, 0]], SERVICE_M),
+    // the exit slip off the northbound side, and the slip road to join it (an acceleration lane
+    // beside it, then the merge)
+    road([[244, 70], [240, 55], [233, 35], [228, 15], [226, 3]], slipM),
+    road([[226, 0], [228, -12], [232, -28], [236, -48], [238, -70], [238.5, -95], [241, -108],
+      [244, -118]], slipM),
+  ];
+}
+
+/**
+ * Every lane of the level (the ring is the subtrack, not a lane).
+ * @returns the lanes
+ */
+export function allLanes(): Lane[] {
+  return [
+    ...BIG_ROUNDABOUTS.map((round) => loopOf(round)),
+    loopOf(MINI, 7),
+    ...innerRoads(), ...westRoads(), ...dualCarriageway(),
+  ];
+}
