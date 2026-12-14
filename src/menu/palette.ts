@@ -18,5 +18,14 @@ export const MENU_COL = {
   labelW: '84px',   // a bar's label column
   value: '14px',   // a bar's value
   valueW: '74px',   // a bar's value column
+  black: '#000000',   // a pane's outer edge, a hard shadow
+  edge: '#3a2018',   // the burnt-brown inner line of a pane
+  pane: '#0c0b10',   // a pane's near-black fill
+  title: '#ff4a1a',   // a title's ember red
+  // a pixel-shaded button (menu/pixelstyle.ts HOT and DULL): light, middle, low, base, and ink
+  button: {
+    hot: { shades: ['#ffb070', '#ff5a1a', '#c8141c', '#7a0d16'], ink: '#1a0604' },
+    dull: { shades: ['#3a2a2c', '#2c2128', '#1a1418', '#120e12'], ink: '#f6eee6' },
+  },
   lift: { floor: '#17141b', panel: '#211a20', stripe: '#ff4a1a', arm: '#6e3a1c', post: '#3a2018' },
 };

@@ -190,4 +190,11 @@ export const FIX = {
   // ?loadtips=1 (owner 12-14): every loading screen shows one tip under its bar, picked at random,
   // never the same twice in a row (menu/loadtips.ts, menu/loadscreen.ts); its timing is unchanged
   loadtips: atLoad('loadtips'),
+  // ?lplates=1: the Kiya Pickanto wears learner plates (a white square with a red L) on its front
+  // and rear edges; with ?lroof=1 also a driving-school roof sign (render/lplates.ts)
+  lplates: atLoad('lplates'),
+  lroof: atLoad('lroof'),
+  // ?walkstyle=1: the walkthrough cards (guide.ts) painted in the menu's pixel look
+  // (guidestyle.ts); the same words, timing, buttons and taps
+  walkstyle: atLoad('walkstyle'),
 };

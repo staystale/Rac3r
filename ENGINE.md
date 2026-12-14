@@ -120,6 +120,14 @@ restart in the menu, as before. No fly-in follows it (`holdRace` ends at once: t
 and plain-text colour); the stages and the 300 ms minimum are as without it. A tip about a
 control or rule the game does not have is left out of the list, not reworded.
 
+?walkstyle (`guidestyle.ts`, called from `guide.ts`): every how-to-play and rules card is painted in the
+menu's look - the loading screen's pane (black edge, burnt-brown inner line, hard shadow), the title in
+the title face in ember red, the words in the small face, NEXT / DONE in the ember of an action, SKIP in
+the dull face, square ember dots, the target's rim and the arrow in the menu's ember (`MENU_COL`). The
+cards' words, order, targets, timing, buttons and taps are `guide.ts`'s as before; the lines are
+17 px (16 px small face) and the title row 18 px, as the card was, so the placing is the same. The faces
+are asked for once from the canvas.
+
 NOTHING REDONE AT A START (the default since 11-14): a
 START on a new level ran the restart twice - the level switch's (`controls.ts settleLevel`) and the
 launch's own (`menuflow.ts launchSession`): two cones resets, two field line-ups, the first fly-in
@@ -1219,6 +1227,13 @@ marked `ai` (`addEngineSmoke byAi`), so a full pool lets them go first. `?fadest
 fade (render/fxroom.ts `PUFF_FADE_STEPS`) in 8 steps in place of 4.
 
 ## Drawing (`render.ts` and `render/`)
+
+?lplates (`render/lplates.ts`, called from `carsprite.ts paintCarSprite` after the police paint): the
+Kiya Pickanto only (id `kiya-pickanto`) wears two learner plates on its sprite - a 5 px white face with a
+1 px dark rim and a red L (0.29 m a side, 7 px / 0.40 m with the rim; a real plate is 0.18 m) at the front
+and rear edges; ?lroof adds a driving-school roof sign (11 x 5 px face, 0.64 x 0.29 m) on the roof. Both
+in the sprite, so the garage, the race and the AI Pickantos show them. Colours: `COL.signWhite`,
+`COL.roofNumber`, `COL.learnerRed`.
 
 - Pixel art: the world is drawn into a low-resolution art-pixel buffer (about 15 art px per metre at
   zoom 1) and blitted to the screen with smoothing off. The camera is snapped to whole art pixels and the

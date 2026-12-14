@@ -10,6 +10,8 @@ import { trackCanvas } from '../core/memorybudget.ts';
 import { shadeSprite } from './carshade.ts';
 import { paintUpgradeParts, fadedSpec } from './upgradeparts.ts';
 import { hasLook } from '../upgradelooks.ts';
+import { FIX } from '../core/fixes.ts';
+import { paintLPlates } from './lplates.ts';
 
 // A sprite per car, GENERATED on an integer grid in the reference style
 // (art/reference/car-ref-*.jpg):
@@ -745,6 +747,8 @@ function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
   paintUpgradeParts(spr);
   paintRaceNumber(spr);
   paintPolice(spr);
+  if (FIX.lplates && String(spr.spec.id).split('#')[0] === 'kiya-pickanto')
+    paintLPlates(spr, FIX.lroof);
   return { c: spr.canvas, Lp: spr.lengthPx, Wp: spr.widthPx };
 }
 
