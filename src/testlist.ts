@@ -25,6 +25,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'other car, or any plate without the switch.',
   },
   {
+    id: 'rigputback',
+    added: '2026-12-14',
+    name: 'AI lorries put back with their trailer on the pin',
+    where: 'Test link + &rigputback=1&aitrailers=1 (Old Wobbly or any circuit with AI lorries)',
+    try: 'Race Old Wobbly with AI lorries for a few minutes. When a lorry stops and is put back, '
+      + 'it stands along the road with its trailer behind it and drives off with it. (Before: the '
+      + 'new trailer was shoved off its pin on the first step, the cab shot forward spinning and '
+      + 'the trailer came off, again and again.)',
+    wrong: 'A lorry that shoots forward or spins right after a put-back, a trailer left behind '
+      + 'at the put-back, a lorry put on top of another car, or any change with the switch off.',
+  },
+  {
     id: 'freetrailer',
     added: '2026-12-14',
     name: 'A trailer that has come off its pin is solid',
