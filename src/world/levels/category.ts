@@ -23,6 +23,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   'spikes-peak': 'rally', turini: 'rally', 'turini-1': 'rally', 'turini-2': 'rally',
   ouninpohja: 'rally', sardinia: 'rally',
   safari: 'rally', acropolis: 'rally', fafe: 'rally', panzer: 'rally',
+  condor: 'rally', whaanga: 'rally',
   'dakar-1': 'rally',
   'dakar-2': 'rally',
   'dakar-3': 'rally',

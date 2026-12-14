@@ -77,6 +77,8 @@ import { turiniStageLevels } from "./turinirework.ts";
 import { FIX } from "../../core/fixes.ts";
 import { buildFafe, FAFE_KM_M, FAFE_NAME } from "./fafe.ts";
 import { buildPanzer, PANZER_KM_M, PANZER_NAME } from "./panzer.ts";
+import { buildCondor, CONDOR_KM_M, CONDOR_NAME } from "./condor.ts";
+import { buildWhaanga, WHAANGA_KM_M, WHAANGA_NAME } from "./whaanga.ts";
 import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
 import { buildSafari, SAFARI_KM_M, SAFARI_NAME } from "./safari.ts";
@@ -451,3 +453,10 @@ if (FIX.fafe) LEVELS.push({ id: 'fafe', name: FAFE_NAME, _lap: () => FAFE_KM_M,
   _build: buildFafe } as Level);
 if (FIX.panzer) LEVELS.push({ id: 'panzer', name: PANZER_NAME, _lap: () => PANZER_KM_M,
   _build: buildPanzer } as Level);
+
+// EL CONDOR and WHAANGA COAST (condor.ts, whaanga.ts): the next two traced WRC stages, each behind
+// its switch
+if (FIX.condor) LEVELS.push({ id: 'condor', name: CONDOR_NAME, _lap: () => CONDOR_KM_M,
+  _build: buildCondor } as Level);
+if (FIX.whaanga) LEVELS.push({ id: 'whaanga', name: WHAANGA_NAME, _lap: () => WHAANGA_KM_M,
+  _build: buildWhaanga } as Level);

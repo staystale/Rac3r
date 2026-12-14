@@ -1,9 +1,10 @@
 // tools/wrcstagetrace.mjs - A WRC STAGE'S ROAD AS GAME DATA, one trace for the later stages (fafe:
 // Rally de Portugal's Fafe gravel; panzer: the Rallye Deutschland's Panzerplatte concrete-slab
-// range road), the Sardinia trace (tools/sardiniatrace.mjs) with the stage as an argument. Road
+// range road; condor: Argentina's Altas Cumbres gravel; whaanga: New Zealand's Whaanga Coast Road),
+// the Sardinia trace (tools/sardiniatrace.mjs) with the stage as an argument. Road
 // stages at half scale. The OSM ways in tools/venues/<stage>.osm.json ((c) OpenStreetMap
 // contributors, ODbL), heights in tools/venues/<stage>.elev.json (EU-DEM 25 m, Copernicus, via
-// Open Topo Data, 20 m samples; --fetch):
+// Open Topo Data, 20 m samples; --fetch; a stage outside Europe says its own dataset, SRTM 30 m):
 //   1. the ways chained in their listed order from the start, the race course (COURSE_M), every FINE_M;
 //   2. at half scale (SCALE game m per real m), x east, y SOUTH (the screen's down), the start at 0,
 //      smoothed (Taubin: no shrink, as world/subtrack.ts traceTrack; the ends held) - the map's
@@ -21,21 +22,36 @@
 //      every OUT_M game m and its rise there.
 // Reports the course, the turns, the grades, every hairpin before / after, and the closest two
 // parts of the road come (centre to centre, parts over APART_M apart along it).
-//   node tools/wrcstagetrace.mjs fafe|panzer [--fetch] [--dry]
+//   node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga [--fetch] [--dry]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 // the stages: the OSM ways in the order driven (each joins the one before at a node; the first
 // is driven from the end nearest `startNear`, lat/lon), the course's real length, m (the ways' own
-// length when shorter), the words of the generated file's header
+// length when shorter; `fromM`: real m along the ways the course starts, none for their start),
+// the words of the generated file's header; `dataset` / `heights`: the heights' Open Topo Data
+// dataset and its name (EU-DEM when none); `reverse`: the course driven from its far end; `coast`:
+// OSM coastline ways (tools/venues/<stage>.coast.osm.json, the sea on their right) the sea's shore
+// is read from (clipped to COAST_NEAR_M of the road's box, every COAST_STEP_M)
 const STAGES = {
   fafe: { ways: [267322686], startNear: [41.4583, -8.1199], courseM: 4400, upper: 'FAFE',
     title: 'FAFE', what: 'The Fafe gravel road, west to east' },
   panzer: { ways: [91686060, 299496879, 91682487], startNear: [49.6641, 7.3108],
     courseM: 5200, upper: 'PANZER', title: 'PANZERPLATTE',
     what: 'The Baumholder range Ringstrasse (concrete slabs), north to south' },
+  condor: { ways: [128163649, 681264620, 396983194, 681264617, 396983201],
+    startNear: [-31.6129, -64.9071], courseM: 5200, fromM: 10000, upper: 'CONDOR',
+    title: 'EL CONDOR', what: 'The Camino de las Altas Cumbres gravel road, uphill',
+    dataset: 'srtm30m', heights: 'SRTM 30 m (NASA)', reverse: true },
+  whaanga: { ways: [108705227, 1280734236, 108705226], startNear: [-37.9040, 174.7846],
+    courseM: 5000, upper: 'WHAANGA', title: 'WHAANGA COAST',
+    what: 'The Whaanga Coast Road gravel, south to north by the sea',
+    dataset: 'srtm30m', heights: 'SRTM 30 m (NASA)', coast: [188183949] },
 };
 const STAGE = process.argv[2];
-if (!STAGES[STAGE]) throw new Error('usage: node tools/wrcstagetrace.mjs fafe|panzer [--fetch] [--dry]');
+if (!STAGES[STAGE]) throw new Error('usage: node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga [--fetch] [--dry]');
+// the heights' Open Topo Data dataset and its name (EU-DEM covers Europe only)
+const DATASET = STAGES[STAGE].dataset || 'eudem25m';
+const HEIGHTS_NAME = STAGES[STAGE].heights || 'EU-DEM 25 m (Copernicus)';
 const OSM = `tools/venues/${STAGE}.osm.json`, ELEV = `tools/venues/${STAGE}.elev.json`;
 const OUT = `src/world/levels/venues/${STAGE}.ts`;
 // lat/lon: the road's start, the origin of the local metres
@@ -55,6 +71,8 @@ const HAIRPIN_DEG = 100, HAIRPIN_SPAN_M = 40;
 const MEDIAN_N = 9, MEAN_N = 9;
 // game m: road parts this far apart along it are checked for coming close
 const APART_M = 60;
+// game m: the coast kept within this of the road's box, and its spacing
+const COAST_NEAR_M = 300, COAST_STEP_M = 8;
 const EARTH_M = 6371008.8, RAD = Math.PI / 180;
 
 /** lat/lon -> local metres (x east, y north) about an origin. */
@@ -243,13 +261,13 @@ async function heightsOf(samples) {
   for (let i = 0; i < samples.length; i += 100) {
     const locs = samples.slice(i, i + 100).map((pt) => `${pt[0].toFixed(6)},${pt[1].toFixed(6)}`)
       .join('|');
-    const body = await (await fetch(`https://api.opentopodata.org/v1/eudem25m?locations=${locs}`))
+    const body = await (await fetch(`https://api.opentopodata.org/v1/${DATASET}?locations=${locs}`))
       .json();
     if (body.status !== 'OK') throw new Error('opentopodata: ' + JSON.stringify(body).slice(0, 200));
     heights.push(...body.results.map((row) => row.elevation));
     await new Promise((done) => setTimeout(done, 1100));
   }
-  writeFileSync(ELEV, JSON.stringify({ source: 'EU-DEM 25 m (Copernicus) via Open Topo Data, '
+  writeFileSync(ELEV, JSON.stringify({ source: HEIGHTS_NAME + ' via Open Topo Data, '
     + 'api.opentopodata.org', fetched: new Date().toISOString().slice(0, 10), stepM: STEP_M,
   fromStart: true, points: samples.map((pt, i) => ({ lat: +pt[0].toFixed(6),
     lon: +pt[1].toFixed(6), h: heights[i] })) }) + '\n');
@@ -262,13 +280,18 @@ const local = latlon.map(([lat, lon]) => toLocal(lat, lon, START));
 // (heights: every STEP_M from the start)
 // real m: the course, the stage's own length or the ways' when shorter
 const wayM = resample(local, FINE_M).length * FINE_M;
-const COURSE_M = Math.min(STAGES[STAGE].courseM, wayM);
-const coarse = resample(local, STEP_M).slice(0, Math.round(COURSE_M / STEP_M) + 1);
+// (the course starts FROM_M real m along the chained ways, 0 for their start)
+const FROM_M = STAGES[STAGE].fromM || 0;
+const COURSE_M = Math.min(STAGES[STAGE].courseM, wayM - FROM_M);
+const coarse = resample(local, STEP_M).slice(FROM_M / STEP_M,
+  FROM_M / STEP_M + Math.round(COURSE_M / STEP_M) + 1);
 const toLatLon = ([x, y]) => [START[0] + y / EARTH_M / RAD,
   START[1] + x / (EARTH_M * Math.cos(START[0] * RAD)) / RAD];
 const heightsDown = await heightsOf(coarse.map(toLatLon));
-const fineDown = resample(local, FINE_M).slice(0, Math.round(COURSE_M / FINE_M) + 1);
-const fine = fineDown;
+const fineDown = resample(local, FINE_M).slice(FROM_M / FINE_M,
+  FROM_M / FINE_M + Math.round(COURSE_M / FINE_M) + 1);
+// (a stage driven from the far end of the cut course: `reverse`, as the condor is driven uphill)
+const fine = STAGES[STAGE].reverse ? [...fineDown].reverse() : fineDown;
 // ---- 2. half scale, y down, the start at the origin
 const start = fine[0];
 let path = smoothOpen(fine.map(([x, y]) => [(x - start[0]) * SCALE, -(y - start[1]) * SCALE]));
@@ -290,7 +313,7 @@ for (let pass = 0; pass < 6; pass++) {
 const after = findHairpins(path, step);
 const closestAfter = closestParts(path, step);
 // ---- 4. the heights, smoothed, start -> end, halved
-const rawUp = [...heightsDown], smoothUp = smoothHeights(rawUp);
+const rawUp = STAGES[STAGE].reverse ? [...heightsDown].reverse() : [...heightsDown], smoothUp = smoothHeights(rawUp);
 const out = resample(path, OUT_M);
 const riseAt = (share) => {
   const at = share * (smoothUp.length - 1), low = Math.floor(at), high = Math.min(low + 1,
@@ -313,6 +336,18 @@ const report = {
   closest: { before: closestBefore, after: closestAfter },
 };
 console.log(JSON.stringify(report, null, 1));
+/** The shore (the coastline ways chained, game m) within COAST_NEAR_M of the road's box. */
+function shoreOf() {
+  if (!STAGES[STAGE].coast) return null;
+  const osm = JSON.parse(readFileSync(`tools/venues/${STAGE}.coast.osm.json`, 'utf8'));
+  const ways = STAGES[STAGE].coast.map((id) => osm.elements.find((el) => el.id === id));
+  const local = ways.flatMap((way) => way.geometry.map((pt) => toLocal(pt.lat, pt.lon, START)));
+  const shore = resample(local.map(([x, y]) => [(x - start[0]) * SCALE, -(y - start[1]) * SCALE]),
+    COAST_STEP_M);
+  const xs = out.map((pt) => pt[0]), ys = out.map((pt) => pt[1]);
+  return shore.filter(([x, y]) => x > Math.min(...xs) - COAST_NEAR_M && x < Math.max(...xs)
+    + COAST_NEAR_M && y > Math.min(...ys) - COAST_NEAR_M && y < Math.max(...ys) + COAST_NEAR_M);
+}
 const isDry = process.argv.includes('--dry');
 const fmt = (value) => +value.toFixed(2);
 /** An array's items as source lines of at most 98 characters (the lint's 100). */
@@ -336,8 +371,8 @@ const header = [
   `// do not edit by hand). ${info.what} (${report.course.realKm}`,
   `// km) at half scale, game m, x east, y south, every ${OUT_M} m; the bends as real,`,
   `// tight as the real ones, only those whose ${ROAD_M} m road would fold (under ${FOLD_R} m) pushed`,
-  '// apart as a whole. Road: (c) OpenStreetMap contributors, ODbL. Heights: EU-DEM 25 m',
-  '// (Copernicus) via Open Topo Data (smoothed, halved with the length: the real grades).',
+  '// apart as a whole. Road: (c) OpenStreetMap contributors, ODbL. Heights: ' + HEIGHTS_NAME + ' via',
+  '// Open Topo Data (smoothed, halved with the length: the real grades).',
   `// ${report.course.gameKm} km, rise ${report.course.riseGameM} m (mean ${report.course.meanGrade} %).`,
 ].join('\n');
 if (!isDry) {
@@ -353,6 +388,9 @@ if (!isDry) {
     `export const ${info.upper}_RISE: number[] = [`,
     wrapItems(rises.map(fmt)),
     '];',
+    ...(shoreOf() ? ['', `/** The sea's shore along ${info.upper}_ROAD, the sea on its far side from the road (game m). */`,
+      `export const ${info.upper}_SHORE: Point[] = [`, wrapItems(shoreOf().map(([x, y]) => `[${fmt(x)}, ${fmt(y)}]`)),
+      '];'] : []),
     ''].join('\n'));
   console.log('wrote', OUT);
 }

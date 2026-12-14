@@ -25,12 +25,17 @@ await p.addInitScript(() => {
   });
 });
 const extra = process.argv[3] || '';
-await p.goto(srv.url + '/?touch=1&guide=0&level=' + (process.argv[2] || 'test-track') + '&car=' + (process.env.CAR || 'track-rwd') + extra); await p.tap?.('body').catch?.(() => {}); await p.touchscreen.tap(400, 200); await p.waitForTimeout(4000);
+await p.goto(srv.url + '/?touch=1&guide=0&level=' + (process.argv[2] || 'test-track') + '&car=' + (process.env.CAR || 'track-rwd') + extra); await p.tap?.('body').catch?.(() => {}); await p.touchscreen.tap(400, 200);
+// the game object (a slow start can take well over 4 s) is waited for, with a clear error
+await p.waitForFunction(() => !!window.__game, null, { timeout: Number(process.env.GAME_WAIT_MS || 60000) })
+  .catch((err) => { throw new Error('framecheck: window.__game never appeared (' + err.message.split('\n')[0] + ')'); });
+await p.waitForTimeout(1000);
 await p.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
 const lv = process.argv[2] || 'test-track';
 // launch a session, then let the demo driver drive it (the same driver as the menu demo lap)
 const damageAt = process.env.DAMAGE_AT ? Number(process.env.DAMAGE_AT) : -1;
-const r = await p.evaluate(([lv, damageAt, crush]) => new Promise(async (res) => {
+const r = await p.evaluate(async ([lv, damageAt, crush]) => {
+  // (an async function, not a promise with an async executor: an error in it rejects the evaluate)
   const g = window.__game;
   const A = await import('/src/ai/autodrive.ts');
   const drv = A.createAutoDriver(g.level.subtrack);
@@ -39,9 +44,11 @@ const r = await p.evaluate(([lv, damageAt, crush]) => new Promise(async (res) =>
   await new Promise((wait) => setTimeout(wait, 6000));
   const w0 = window.__work.length; const times = []; let last = performance.now(), n = 0;
   const panelsOff = () => { for (const car of [g.car, ...(g.ai || []).map((entry) => entry.car)]) { car.partLost = 'bonnet:0,bumper:0,wing:0,wing:1,wing:2,wing:3,boot:2,bumper:2,panel:1'; if (crush) Object.assign(car, { dmg: [0.5, 0.45, 0.45, 0.5], crushL: [0.5, 0.4, 0.4, 0.3], crushS: [0.1, 0.3, 0.1, 0.3] }); } };
-  function f(now) { if (n === damageAt) panelsOff(); times.push(now - last); last = now; if (++n < 600) window.__raf(f); else res({ work: window.__work.slice(w0), times, tiles: g.renderer.groundRenders, tileMs: g.renderer.tileMs, steps: g.stepsLastFrame || 0, moving: (g.ai || []).filter((entry) => Math.hypot(entry.car.vx, entry.car.vy) > 2).length, ai: (g.ai || []).length, speed: Math.hypot(g.car.vx, g.car.vy) }); }
-  window.__raf(f);
-}), [lv, damageAt, !!process.env.DAMAGE_CRUSH]);
+  return new Promise((res) => {
+    function f(now) { if (n === damageAt) panelsOff(); times.push(now - last); last = now; if (++n < 600) window.__raf(f); else res({ work: window.__work.slice(w0), times, tiles: g.renderer.groundRenders, tileMs: g.renderer.tileMs, steps: g.stepsLastFrame || 0, moving: (g.ai || []).filter((entry) => Math.hypot(entry.car.vx, entry.car.vy) > 2).length, ai: (g.ai || []).length, speed: Math.hypot(g.car.vx, g.car.vy) }); }
+    window.__raf(f);
+  });
+}, [lv, damageAt, !!process.env.DAMAGE_CRUSH]);
 const t = r.times.slice(30).sort((a, b) => a - b);
 const pct = (q) => t[Math.floor(q * (t.length - 1))].toFixed(1);
 console.log(`${lv} (CPU x${rate}, autodrive lap): frame ms median ${pct(0.5)} | p95 ${pct(0.95)} | worst ${t[t.length - 1].toFixed(1)} | frames over 33 ms: ${t.filter((x) => x > 33).length} of ${t.length} | tiles painted ${r.tiles}, ${(r.tileMs / r.tiles).toFixed(1)} ms each`);

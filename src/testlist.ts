@@ -52,6 +52,31 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with the switch off.',
   },
   {
+    id: 'condor',
+    added: '2026-12-14',
+    name: 'Rally stage: El Condor-Blimey (Argentina)',
+    where: 'Test link + &condor=1: TRACK SELECT, RALLY STAGES, El Condor-Blimey',
+    try: 'Drive the whole stage: a 2.6 km gravel climb through bends on a rocky brown mountain, '
+      + 'grey boulders beside the road and crowds standing on piles of rock. Look at it upright '
+      + 'and sideways. Are the boulders fair, and is the climb too steep?',
+    wrong: 'A hill too steep to climb, a boulder close enough to catch you unfairly, a crowd or '
+      + 'rock on the road, a ground that does not look like a mountain, painted lines, or '
+      + 'anything different with the switch off.',
+  },
+  {
+    id: 'whaanga',
+    added: '2026-12-14',
+    name: 'Rally stage: Whaanga Wipeout (New Zealand)',
+    where: 'Test link + &whaanga=1: TRACK SELECT, RALLY STAGES, Whaanga Wipeout',
+    try: 'Drive the whole stage: a 2.5 km gravel coast road through green farmland with '
+      + 'shelterbelts of trees. The sea is 100 m or more to the left; look at the whole map '
+      + '(the map screen) to see it. Does the road flow, and does the sea look like the '
+      + 'game\'s water?',
+    wrong: 'A tree or rock on the road or close enough to catch you unfairly, water on the road, '
+      + 'a sea with torn or striped edges, painted lines, or anything different with the switch '
+      + 'off.',
+  },
+  {
     id: 'enginedeath',
     added: '2026-12-14',
     name: 'A crushed engine dies',

@@ -70,6 +70,22 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
       { what: 'Panzerplatte (the Rallye Deutschland stage): the heights of the road',
         who: 'Copernicus EU-DEM (25 m), via Open Topo Data', licence: 'Copernicus open data',
         link: 'https://land.copernicus.eu/imagery-in-situ/eu-dem' },
+      { what: 'El Condor (the Rally Argentina stage): the road',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'El Condor (the Rally Argentina stage): the heights of the road',
+        who: 'Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological'
+          + ' Survey, via Open Topo Data', licence: 'public domain',
+        link: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-'
+          + 'shuttle-radar-topography-mission-srtm-1' },
+      { what: 'Whaanga Coast (the Rally New Zealand stage): the road and the coast',
+        who: `© OpenStreetMap contributors`, licence: 'ODbL',
+        link: 'https://www.openstreetmap.org/copyright' },
+      { what: 'Whaanga Coast (the Rally New Zealand stage): the heights of the road',
+        who: 'Shuttle Radar Topography Mission (SRTM) data courtesy of NASA and the U.S. Geological'
+          + ' Survey, via Open Topo Data', licence: 'public domain',
+        link: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-'
+          + 'shuttle-radar-topography-mission-srtm-1' },
       { what: 'Safari (the Kenya Safari Rally stage): the road',
         who: `© OpenStreetMap contributors`, licence: 'ODbL',
         link: 'https://www.openstreetmap.org/copyright' },
