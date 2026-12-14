@@ -13,6 +13,7 @@ import {
   engineInit, stepEngine, crackOnHit, crackOnRoll,
   type EngineCar, type EngineState,
 } from './physics/engineheat.ts';
+import { checkEngineDeath } from './physics/enginedeath.ts';
 import { levelStingers, tyresOnStinger } from './world/stingers.ts';
 import { LEVEL } from './world/state.ts';
 import { crashSpill, rollSpill } from './world/tankspill.ts';
@@ -396,6 +397,7 @@ export function hit(
   // a fresh impact can knock stuck tape off (user)
   if (car.streamers && car.streamers.length && rnd() < 0.6) car.streamers.shift();
   pushEvent(car, { c: top, amt, metal, aim: Math.atan2(vy0, vx0), speed: Math.hypot(vx0, vy0) });
+  checkEngineDeath(hurt as DamagedCar & EngineCar);
   derive(hurt);
   return amt;
 }
@@ -512,6 +514,7 @@ export function hitRoll(car: DamageCar, kind: string, side: number, weight: numb
     rollSpill(car as never, kind, side);
     loadRoll(car as never, kind, weight, Math.random);
   }
+  checkEngineDeath(hurt as DamagedCar & EngineCar);
   derive(hurt);
 }
 /**

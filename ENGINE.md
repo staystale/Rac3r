@@ -1123,6 +1123,27 @@ rules, the GPU field's look), closer together the worse the leak. Power fades 11
 `car.wreck.power` by `derive`); 10 s at 130 C or with no oil SEIZES it (power 0; an AI resets:
 `tooInjured`). Speedo lights `hud/enginelights.ts`; exhaust, backfires, steam and engine smoke
 `render/enginesmoke.ts` (pipe spots per car kind, `EXHAUST_SPOTS`); `?dev=1` line `eng`.
+ENGINE DEATH (`?enginedeath=1`): SEVERE damage kills the engine through the one seized state
+(`physics/enginedeath.ts checkEngineDeath`, called after `damage.ts hit` and `hitRoll`, before
+`derive`; `engineheat.ts killEngine` sets `engSeized`, `engDead`, `engDeathRule`, power 0). Rule (a)
+`ENGINE_PAIR_DEAD` 0.98: the harder corner of the engine's pair (the front pair, the rear pair for a
+mid / rear engine: the place `leakplaces.ts sumpAt` keeps the sump) is at 0.98 after the hit; rule (b)
+`CAR_MEAN_DEAD` 0.8: the mean of the four corners is over 0.8. Measured (tools/scratch/
+_enginedeath-measure.mjs): 20 AI races (circuits, rallycross, two stages; 154 car races, 190 hits) fired
+neither rule; a head-on into a wall (tools/scratch/_enginedeath-crash.mjs) fires (a) from 100 km/h on
+a front-engined car and not at 60; a T-bone at 100-150 km/h fires (a) and often (b). A dead engine:
+the sound `engine-death` (`audiosfx.ts`, `game/moresounds.ts stepEngineDeath`: once, you and the
+AI racers by distance, reach 80 m, 0.7 s: a pop and the engine winding down), your engine loop off
+(`audionew.ts`; an AI's is already off by its zero power), the pop's puffs of the seize
+(`enginesmoke.ts`), then grey smoke 3 s and black smoke at `SEIZED_RATE` for as long as it is dead
+(a heat seize's thins out over 20 s). No starter sound exists, none is added. `repair()` (RESET,
+RESTART, an AI's put-back) mends it as a seize (`engineInit`). An AI: `tooInjured` holds
+`engSeized`, so the hurt wait (1-3 s) and `aiReset` apply. `?dev=1` shows `eng death pair x mean y`
+and `DEAD(a)` / `DEAD(b)` (`hud/controls.ts`). DERBY: not built; limited resets would hook into the
+reset path (note in `enginedeath.ts`).
+`?oillight=1`: `engineLights(car, true)` lights the oil can amber (state 1) from the first moment
+`oilLeak > 0` (`hud/enginelights.ts`); low oil and a seize stay flashing red. `stepEngine` is not
+touched: `tools/scratch/_enginedeath-oil.mjs` shows `seizeT` and the seize second equal before and after.
 OIL: `world/oil.ts` - a wear cell's cover 'oil' like the tyres' water
 (`wet.ts oilSurface`: a third of the base's grip; drawn by the GPU field as kind 5, like ice
 but purple). Spilled by a cracked sump (`engineheat.ts`), a big hit or a rollover impact

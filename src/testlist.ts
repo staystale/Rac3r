@@ -37,6 +37,30 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with the switch off.',
   },
   {
+    id: 'enginedeath',
+    added: '2026-12-14',
+    name: 'A crushed engine dies',
+    where: 'Test link + &enginedeath=1 (any circuit; add &dev=1 to see which rule killed it)',
+    try: 'Drive into a wall at 100 km/h or more: a pop, the engine winds down and cuts out '
+      + 'in under a second, grey smoke then black, no engine sound, the needle at zero and the '
+      + 'engine light red; RESET and it runs again. An AI car that does it waits a moment, is put '
+      + 'back and drives on. A hard T-bone does it too; a 60 km/h bump should not.',
+    wrong: 'A dead engine at 60 km/h or less, a mid-engined car dying from a hit on its nose '
+      + 'only, any engine sound after the pop, smoke that stops or never turns black, an AI '
+      + 'left standing, or any change with the switch off.',
+  },
+  {
+    id: 'oillight',
+    added: '2026-12-14',
+    name: 'Oil light on at the first leak',
+    where: 'Test link + &oillight=1 (any circuit; cars crack the sump in a hard front hit)',
+    try: 'Hit a wall hard in the nose until oil drips (a patch under the car). The oil can in the '
+      + 'speed panel turns amber at once; it goes flashing red when the oil is low, as before. '
+      + 'The engine seizes no sooner than it did.',
+    wrong: 'An amber can with no leak, a can still dim while oil is dripping, or an engine '
+      + 'that seizes earlier than without the switch.',
+  },
+  {
     id: 'lplates',
     added: '2026-12-14',
     name: 'Learner plates on the Kiya Pickanto',

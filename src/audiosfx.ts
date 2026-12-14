@@ -142,6 +142,10 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   'sheep-poof': { files: ['poof-5'], mode: 'one', gainDb: -8.9, group: 'world',
     reachM: 60 },
   'bale-hit': { files: ['poof-5'], mode: 'one', gainDb: -8.9, group: 'world', reachM: 60 },
+  // an engine killed by damage (?enginedeath, game/moresounds.ts): a pop, then the engine winds
+  // down and cuts out in 0.7 s; at the level it was made (peak -3 dBFS), heard as far as another
+  // car's engine and a little more
+  'engine-death': { files: ['engine-death'], mode: 'one', gainDb: 0, group: 'world', reachM: 80 },
 };
 
 // the loop: the fuel flowing while a car refuels (the file has its own fades; it is started again

@@ -3,7 +3,8 @@
 // faint at 15 C, almost nothing at 30 C), none from a seized engine; BACKFIRES (an orange pop and
 // dark puffs) at a power cut - the moment it seizes, now and then while the heat fades the
 // power, and sometimes a lift-off near the redline; STEAM from a cracked radiator while
-// there is water to boil; DARK SMOKE from an overheating engine, thinning after it seizes.
+// there is water to boil; DARK SMOKE from an overheating engine, thinning after it seizes (a
+// DEAD engine - physics/enginedeath.ts - smokes grey, then black, for as long as it is dead).
 // Puffs go into the particle layer's pools (render/particles.ts emitPuff): exhaust and backfires
 // at road level under the cars, steam and engine smoke OVER them (they rise off the bonnet). The
 // dice are the drawing's own (fxRandom), never the race's. Wall clock (rule 5).
@@ -27,6 +28,7 @@ export interface SmokeCar {
   // backfires so far (the sound's pops: audionew.ts counts them)
   backfires?: number;
   engT?: number; engWater?: number; engLeak?: number; engSeized?: boolean; engPowerK?: number;
+  engDead?: boolean;   // killed by SEVERE damage (physics/enginedeath.ts)
   faultPowerS?: number;   // s left of a QUALITY fault's power loss (physics/faults.ts)
   engOil?: number; oilLeak?: number;
   _exDebt?: number; _stDebt?: number; _esDebt?: number; _exThr?: number; _popGear?: number;
@@ -253,6 +255,10 @@ const SMOKE_FROM_C = 112, SMOKE_SPAN_C = 18, SMOKE_RATE = 18, SEIZED_RATE = 14,
 // a misfiring engine (a QUALITY fault's power loss) smokes this share of an overheating one's rate
 const FAULT_SMOKE_SHARE = 0.5;
 const ENGINE_SMOKE = { rgb: '30,30,36', size: 0.5, lift: 0.7, life: 1.4, grow: 1.6 };
+// a DEAD engine (killed by damage, ?enginedeath) smokes at SEIZED_RATE for as long as it is dead,
+// grey for its first DEAD_GREY_S s (the crushed block's dust and steam), black after
+const DEAD_GREY_S = 3;
+const DEAD_SMOKE_GREY = { rgb: '132,132,140', size: 0.5, lift: 0.7, life: 1.4, grow: 1.6 };
 
 /**
  * A point on the car, from the car frame (along +forward, across +right, m) to the world.
@@ -388,6 +394,23 @@ function emitSteam(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
 }
 
 /**
+ * The puffs a second of dark smoke: from heat, thinning after a seize (a dead engine's does not
+ * thin), and a misfiring engine's.
+ * @param car the car
+ * @returns puffs a second
+ */
+function darkSmokeRate(car: SmokeCar): number {
+  let rate = SMOKE_RATE * Math.max(0, Math.min(1, ((car.engT || 0) - SMOKE_FROM_C) / SMOKE_SPAN_C));
+  if (car.engSeized) {
+    rate = car.engDead ? SEIZED_RATE
+      : SEIZED_RATE * Math.max(0, 1 - (car._seizeAge || 0) / SEIZED_FADE_S);
+  }
+  // a QUALITY fault's power loss smokes as it misfires (physics/faults.ts)
+  if ((car.faultPowerS || 0) > 0) rate = Math.max(rate, FAULT_SMOKE_SHARE * SMOKE_RATE);
+  return rate;
+}
+
+/**
  * Steam from a cracked radiator, and dark smoke from a hot or seized engine, over the car.
  * @param puffAt the particle layer's emitter over the cars
  * @param car the car
@@ -397,19 +420,15 @@ function emitNose(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
   const engT = car.engT || 0;
   if ((car.engLeak || 0) > 0 && (car.engWater || 0) > 0 && engT > STEAM_FROM_C)
     emitSteam(puffAt, car, wallDt);
-  let rate = SMOKE_RATE * Math.max(0, Math.min(1, (engT - SMOKE_FROM_C) / SMOKE_SPAN_C));
-  if (car.engSeized) {
-    rate = SEIZED_RATE * Math.max(0, 1 - (car._seizeAge || 0) / SEIZED_FADE_S);
-  }
-  // a QUALITY fault's power loss smokes as it misfires (physics/faults.ts)
-  if ((car.faultPowerS || 0) > 0) rate = Math.max(rate, FAULT_SMOKE_SHARE * SMOKE_RATE);
+  const rate = darkSmokeRate(car);
   if (rate <= 0) return;
   car._esDebt = Math.min(4, (car._esDebt || 0) + rate * wallDt);
   // (off the engine where it is - physics/leakplaces.ts)
   const [smokeX, smokeY] = partPoint(car, [sumpAt(car.spec.id || ''), 0]);
+  const look = car.engDead && (car._seizeAge || 0) < DEAD_GREY_S ? DEAD_SMOKE_GREY : ENGINE_SMOKE;
   while (car._esDebt >= 1) {
     car._esDebt--;
-    puffAt(smokeX, smokeY, car.vx * 0.4, car.vy * 0.4, ENGINE_SMOKE, 0.6);
+    puffAt(smokeX, smokeY, car.vx * 0.4, car.vy * 0.4, look, 0.6);
   }
 }
 

@@ -2,9 +2,10 @@
 // needs watching each frame rather than a call at one place - YOUR handbrake's pull and release,
 // the indicator's ticks, the start lights' beeps and GO, the chequered flag and the crowd at the
 // finish, the animals near you and the ones you hit, a hay bale hit, thunder in heavy rain, a train
-// passing a rail bridge. The one-off events (lights, ABS, TCS, the pit stop, the garage ...) call
-// sfx() where they happen. Read only: nothing here changes the sim. Silent on the menu, at pause,
-// behind the loading screen and a walkthrough, as the sirens are.
+// passing a rail bridge, an engine killed by damage. The one-off events (lights, ABS, TCS, the
+// pit stop, the garage ...) call sfx() where they happen. Read only: nothing here changes the
+// sim. Silent on the menu, at pause, behind the loading screen and a walkthrough, as the sirens
+// are.
 import { game, shared } from './state.ts';
 import { isSirenQuiet } from './sirens.ts';
 import { LEVEL, PROPS } from '../world/state.ts';
@@ -16,6 +17,7 @@ import { hazardsOn, indicatorBlinkOn } from '../render/cars.ts';
 import { takeWorldHits } from '../crashqueue.ts';
 import { sfx, sfxRandom, followSfx } from '../audiosfx.ts';
 import { startLightning } from '../world/daylight.ts';
+import { FIX } from '../core/fixes.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { Prop } from '../world/types.ts';
@@ -241,6 +243,32 @@ function stepTrains(): void {
   }
 }
 
+// the cars whose engine death has sounded: the sound plays once, until a reset mends the engine
+const DEATH_SOUNDED = new WeakSet<object>();
+
+/**
+ * One car's engine death (?enginedeath, physics/enginedeath.ts): the pop and the wind-down once,
+ * where the car is, by its distance from you.
+ * @param car a racer's car
+ */
+function soundEngineDeath(car: { engDead?: boolean; x: number; y: number }): void {
+  if (!car.engDead) {
+    DEATH_SOUNDED.delete(car);
+    return;
+  }
+  if (DEATH_SOUNDED.has(car)) return;
+  DEATH_SOUNDED.add(car);
+  const distM = Math.hypot(car.x - game.car.x, car.y - game.car.y);
+  sfx('engine-death', { distM, place: car });
+}
+
+/** Your engine's death and every AI racer's. */
+function stepEngineDeath(): void {
+  if (!FIX.enginedeath) return;
+  soundEngineDeath(game.car);
+  for (const entry of game.ai) soundEngineDeath(entry.car);
+}
+
 /** Forgets the edges (the sound was quiet: a menu, a pause, a loading screen). */
 function resetEdges(): void {
   wasHandbrake = !!game.car.handbrakeOn;
@@ -280,4 +308,5 @@ export function stepMoreSounds(): void {
   playWorldHits(hits);
   stepThunder(nowS);
   stepTrains();
+  stepEngineDeath();
 }

@@ -6,12 +6,12 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BE worker/enginedeath (measure first, then ?enginedeath + ?oillight); BA dakar456 follow-up (salt
+RUNNING: BA dakar456 follow-up (salt
 lake AI resets, frame time); BG worker/overbrake (?overbrake: AI keeps braking in an over-slide on hard ground).
 MERGED 12-14 (behind switches, on the owner's link): ?nookwedge + ?dirtbank (entry BUGS; dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
-(design PASSED; wired with the Test Centre). PASSED + DEFAULT: walkstyle.
+(design PASSED; wired with the Test Centre), ?enginedeath + ?oillight (entry item 5). PASSED + DEFAULT: walkstyle.
 NEXT: lorry sounds (?lorrysounds: airbrake-5 at a stop, reverse-beep-1); highway put-back (rigputback's
 leftover); collisions part 2; more WRC (Argentina, NZ, Corsica, Mexico, Japan, Croatia, Estonia); tracks.
 FOR THE OWNER: sounds on _listen/missing-sounds (AV: engine death 1-3, air brake 1-3, reverse beep
@@ -32,7 +32,7 @@ QUEUE, IN ORDER (start each as a slot frees):
    engine sound stops, no starter), lorry air brake (a puncture hiss), reverse beeper (synth
    candidates); every sound to the owner, one button each (entry MISSING SOUNDS).
 5. Engine dies on SEVERE damage: plan with the owner first (entry in DEMOLITION DERBY / engine).
-   PLAN OK'D BY THE OWNER 12-14 ("yes, build it"): QUEUED (worker: measure (a)/(b) in normal races first, then build behind ?enginedeath with the engine-death-3 sound and grey->black smoke). ALSO (owner 12-14): the OIL warning light comes on AS SOON AS oil starts leaking (clear feedback for the player); the seize does NOT come any quicker. PLAN: today a car's damage is 4 corners 0..1 (damage.ts),
+   PLAN OK'D BY THE OWNER 12-14 ("yes, build it"): BUILT, behind ?enginedeath=1 and ?oillight=1 (testlist; ENGINE.md "ENGINE DEATH"): neither rule fired in 20 AI races (154 car races); a head-on at 100 km/h kills a front-engined car. Awaits the owner's phone test; the oil light is amber at the first leak (a one-line change to red). ALSO (owner 12-14): the OIL warning light comes on AS SOON AS oil starts leaking (clear feedback for the player); the seize does NOT come any quicker. PLAN: today a car's damage is 4 corners 0..1 (damage.ts),
    a bent front takes up to 15 % power, and only engine HEAT seizes it (engineheat.ts engSeized: power
    0, needle drops, engine light S, RESET mends). SEVERE = (a) the engine's corner (the front pair, or
    the rear pair for a car whose carbits.ts look says engine 'rear' / 'mid') crushed to 0.98

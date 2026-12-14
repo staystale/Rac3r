@@ -16,6 +16,7 @@ export interface NewSoundCar {
   rpm: number; gear: number; throttleUsed?: number; boost?: number; backfires?: number;
   brakeLight?: number; in?: { throttle: number }; levels?: { engine?: number } | null;
   spec: { id: string; cyl?: number };
+  engDead?: boolean;   // killed by SEVERE damage (physics/enginedeath.ts): no engine sound
 }
 
 // where the baked files are (relative to the page)
@@ -79,6 +80,15 @@ function voiceInput(car: NewSoundCar) {
  */
 export function updateNewSound(ctx: AudioContext, out: AudioNode, car: NewSoundCar,
   now: number): void {
+  // a dead engine is silent (its death sounds once as a one-shot: game/moresounds.ts); the voice
+  // is made again when a reset mends it
+  if (car.engDead) {
+    if (session) {
+      session.voice.stop();
+      session = null;
+    }
+    return;
+  }
   const carId = car.spec.id, family = familyOfCar(carId, car.spec.cyl);
   // the version follows the ENGINE level (read each frame, a property; a new race or car with
   // another level swaps the voice)
