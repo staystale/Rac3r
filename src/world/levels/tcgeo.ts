@@ -112,3 +112,30 @@ export function seeded(seed: number): number {
   const value = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
   return value - Math.floor(value);
 }
+
+/**
+ * A smooth curve between two points that leaves the first along a direction and arrives at the
+ * second along another (a cubic Hermite curve, the tangents as long as the chord).
+ * @param from the start, m
+ * @param fromDir the unit direction at the start
+ * @param end the end, m
+ * @param endDir the unit direction at the end
+ * @param stepM the largest gap between two points, m
+ * @param gain the tangents' length as a share of the chord (more is a rounder curve)
+ * @returns the points, both ends included
+ */
+export function hermiteCurve(from: Point, fromDir: Point, end: Point, endDir: Point,
+  stepM: number, gain = 1): Point[] {
+  const chord = Math.hypot(end[0] - from[0], end[1] - from[1]) * gain;
+  const parts = Math.max(2, Math.ceil(chord / gain / stepM));
+  const out: Point[] = [];
+  for (let i = 0; i <= parts; i++) {
+    const along = i / parts, squared = along * along, cubed = squared * along;
+    const h00 = 2 * cubed - 3 * squared + 1, h10 = cubed - 2 * squared + along;
+    const h01 = -2 * cubed + 3 * squared, h11 = cubed - squared;
+    out.push([
+      h00 * from[0] + h10 * chord * fromDir[0] + h01 * end[0] + h11 * chord * endDir[0],
+      h00 * from[1] + h10 * chord * fromDir[1] + h01 * end[1] + h11 * chord * endDir[1]]);
+  }
+  return out;
+}

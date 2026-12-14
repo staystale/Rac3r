@@ -2,7 +2,7 @@
 // subtrack, driven clockwise: keep left, the island on the right) and every other road as a lane
 // of tarmac, with the roundabouts as closed loops. Drive on the left. Everything is a number here.
 import { SURFACES } from '../surfaces.ts';
-import { arcPoints, circleLoop, lineSteps } from './tcgeo.ts';
+import { arcPoints, circleLoop, hermiteCurve, lineSteps } from './tcgeo.ts';
 import type { Lane, Point } from '../types.ts';
 
 /** A roundabout: its centre and the radius of its road's middle, m. */
@@ -29,65 +29,97 @@ export const BIG_ROUNDABOUTS = ROUNDABOUTS.filter((round) => round !== MINI);
 /** The four the ring runs through. */
 export const RING_ROUNDABOUTS = [RING_TOP, RING_BOTTOM, RING_EAST, RING_WEST];
 
-// the way into a roundabout round the ring: (along, across) m from its centre in the road's own
-// frame (across toward the island's far side), the lead-in, then the angles round it, degrees
-// m: how far before a roundabout the ring starts to swing round it
-const LEAD_M = 110;
-const LEAD_IN: Point[] = [[-LEAD_M, 0], [-LEAD_M * 0.66, 0], [-LEAD_M * 0.42, 1],
-  [-LEAD_M * 0.27, 5]];
-const ROUND_DEG = [45, 70, 90, 110, 135];
+// the ring's way round a roundabout, in the road's own frame (along it, across toward the island's
+// far side): straight to FLARE_START_M before the centre, a smooth flare onto the roundabout's
+// circle at ENTRY_DEG, the circle itself to EXIT_DEG (the same circle as the roundabout's lane, so
+// their edges are one edge), a flare off, straight again. m, degrees
+const LEAD_M = 110, FLARE_START_M = 60, ENTRY_DEG = 70, EXIT_DEG = 110, ARC_STEP_DEG = 2;
+// m: the gap between the ring's points; the flares' tangents as a share of their chord (measured
+// with the racing AI: the ring's flares stay on the road at 1.7, not at 1)
+const RING_STEP_M = 1.5, FLARE_GAIN = 1.7;
 
 /**
  * The ring's points round one roundabout it passes through (one way on, over the island's far
  * side, one way off).
  * @param round the roundabout
  * @param headingDeg the way the ring runs there, degrees (clockwise on the screen)
- * @returns the points
+ * @returns the points, from LEAD_M before the centre to LEAD_M after it
  */
 function detourAround(round: Roundabout, headingDeg: number): Point[] {
   const heading = (headingDeg * Math.PI) / 180, bulge = heading - Math.PI / 2;
   const frame = (along: number, across: number): Point => [
     round.at[0] + Math.cos(heading) * along + Math.cos(bulge) * across,
     round.at[1] + Math.sin(heading) * along + Math.sin(bulge) * across];
-  const lead = LEAD_IN.map(([along, across]) => frame(along, across));
-  const round_ = ROUND_DEG.map((deg) => frame(-round.radiusM * Math.cos((deg * Math.PI) / 180),
-    round.radiusM * Math.sin((deg * Math.PI) / 180)));
-  const out = LEAD_IN.map(([along, across]) => frame(-along, across)).reverse();
-  return [...lead, ...round_, ...out];
+  const dir = (along: number, across: number): Point => [
+    Math.cos(heading) * along + Math.cos(bulge) * across,
+    Math.sin(heading) * along + Math.sin(bulge) * across];
+  const onCircle = (deg: number): Point => frame(-round.radiusM * Math.cos((deg * Math.PI) / 180),
+    round.radiusM * Math.sin((deg * Math.PI) / 180));
+  // the way round the circle at an angle: clockwise on the screen
+  const tangent = (deg: number): Point => dir(Math.sin((deg * Math.PI) / 180),
+    Math.cos((deg * Math.PI) / 180));
+  const arc = arcAlong(round, ENTRY_DEG, EXIT_DEG, onCircle);
+  return [
+    ...lineSteps(frame(-LEAD_M, 0), frame(-FLARE_START_M, 0), RING_STEP_M).slice(0, -1),
+    ...hermiteCurve(frame(-FLARE_START_M, 0), dir(1, 0), onCircle(ENTRY_DEG), tangent(ENTRY_DEG),
+      RING_STEP_M, FLARE_GAIN).slice(0, -1),
+    ...arc.slice(0, -1),
+    ...hermiteCurve(onCircle(EXIT_DEG), tangent(EXIT_DEG), frame(FLARE_START_M, 0), dir(1, 0),
+      RING_STEP_M, FLARE_GAIN).slice(0, -1),
+    ...lineSteps(frame(FLARE_START_M, 0), frame(LEAD_M, 0), RING_STEP_M).slice(0, -1),
+  ];
+}
+
+/** The points of a roundabout's circle between two angles (in the road's frame). */
+function arcAlong(round: Roundabout, fromDeg: number, toDeg: number,
+  onCircle: (deg: number) => Point): Point[] {
+  const parts = Math.ceil((toDeg - fromDeg) / ARC_STEP_DEG);
+  const out: Point[] = [];
+  for (let i = 0; i <= parts; i++) out.push(onCircle(fromDeg + ((toDeg - fromDeg) * i) / parts));
+  return out;
 }
 
 /**
- * The ring's apexes: four rounded corners, the straights between them, and a detour round the
- * four roundabouts on its sides (top, east, bottom and west).
- * @returns the points, clockwise on the screen, for createSubtrack
+ * The ring's points: four rounded corners, the straights between them, and a detour round the
+ * four roundabouts on its sides (top, east, bottom and west), a point every RING_STEP_M.
+ * @returns the points, clockwise on the screen, for createSubtrack (dense)
  */
-export function ringApexes(): Point[] {
+export function ringPoints(): Point[] {
   const halfX = RING_HALF_X_M, halfY = RING_HALF_Y_M, rad = RING_CORNER_M;
   const corner = (midX: number, midY: number, from: number): Point[] =>
-    arcPoints([midX, midY], rad, from, from + 90, 22.5);
-  const stepM = 40;
+    arcPoints([midX, midY], rad, from, from + 90, 3).slice(0, -1);
+  const straight = (from: Point, end: Point): Point[] =>
+    lineSteps(from, end, RING_STEP_M).slice(0, -1);
   return [
     ...corner(-halfX + rad, -halfY + rad, 180),
-    ...lineSteps([-halfX + rad, -halfY], [-LEAD_M, -halfY], stepM).slice(1, -1),
+    ...straight([-halfX + rad, -halfY], [-LEAD_M, -halfY]),
     ...detourAround(RING_TOP, 0),
-    ...lineSteps([LEAD_M, -halfY], [halfX - rad, -halfY], stepM).slice(1, -1),
+    ...straight([LEAD_M, -halfY], [halfX - rad, -halfY]),
     ...corner(halfX - rad, -halfY + rad, 270),
+    ...straight([halfX, -halfY + rad], [halfX, -LEAD_M]),
     ...detourAround(RING_EAST, 90),
+    ...straight([halfX, LEAD_M], [halfX, halfY - rad]),
     ...corner(halfX - rad, halfY - rad, 0),
-    ...lineSteps([halfX - rad, halfY], [LEAD_M, halfY], stepM).slice(1, -1),
+    ...straight([halfX - rad, halfY], [LEAD_M, halfY]),
     ...detourAround(RING_BOTTOM, 180),
-    ...lineSteps([-LEAD_M, halfY], [-halfX + rad, halfY], stepM).slice(1, -1),
+    ...straight([-LEAD_M, halfY], [-halfX + rad, halfY]),
     ...corner(-halfX + rad, halfY - rad, 90),
+    ...straight([-halfX, halfY - rad], [-halfX, LEAD_M]),
     ...detourAround(RING_WEST, 270),
+    ...straight([-halfX, -LEAD_M], [-halfX, -halfY + rad]),
   ];
 }
 
 /** A lane of tarmac. */
 const road = (pts: Point[], width: number): Lane => ({ pts, width, surface: SURFACES.tarmac });
 
+// degrees: a roundabout's lane is a polygon with a point every this many degrees (a coarse one
+// shows its corners at the road's edge)
+const CIRCLE_STEP_DEG = 4;
+
 /** A roundabout's road: a closed loop. */
 const loopOf = (round: Roundabout, width = ROAD_M): Lane =>
-  road(circleLoop(round.at, round.radiusM, 15), width);
+  road(circleLoop(round.at, round.radiusM, CIRCLE_STEP_DEG), width);
 
 // the dual carriageway's two carriageways (x of each one's middle) and the ends' limits
 export const NORTHBOUND_X_M = 244, SOUTHBOUND_X_M = 260, DUAL_END_Y_M = 155;
@@ -103,11 +135,12 @@ function innerRoads(): Lane[] {
     road([[-100, -110], [-100, -161]], SERVICE_M),
     road([[-150, -80], [-150, 0]], SERVICE_M),
     road([[-150, -14], [-176, -14]], SERVICE_M), road([[-176, -24], [-176, -4]], SERVICE_M),
-    road([[-150, -47], [-130, -47]], SERVICE_M),
+    road([[-150, -40.55], [-130, -40.55]], SERVICE_M),
     // the skid pan's access road off the cross road
     road([[-100, 0], [-100, 48]], SERVICE_M),
     // car park B's entrance off the spine, the supermarket's off the ring's east side
-    road([[0, -126], [32, -126]], SERVICE_M), road([[200, -91.75], [178, -91.75]], SERVICE_M),
+    road([[0, -133.5], [32, -133.5]], SERVICE_M),
+    road([[200, -90.55], [178, -90.55]], SERVICE_M),
     // Park Street (parallel bays both sides: 6.6 m of carriageway and two 2.2 m bays), its
     // side street to the coned course
     road([[0, 62], [200, 62]], 11), road([[84, 62], [84, 84]], SERVICE_M),

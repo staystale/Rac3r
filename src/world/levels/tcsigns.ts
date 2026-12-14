@@ -16,7 +16,7 @@ const SIGNS: SignSpec[] = [
   [190, -108, 'SHOP PARKING', 8, true], [30, 50, 'PARK STREET', 8, true],
   [-90, 28, 'SKID PAN', 6, false], [55, 76, 'CONES', 5, false],
   [57, -12, 'HILL START 1 IN 12', 11, false], [-52, -9, 'ZEBRA', 4, false],
-  [-92, -152, 'STOP', 3.2, false], [-143, -11, 'STOP', 3.2, false], [12, -119, 'STOP', 3.2, false],
+  [-92, -152, 'STOP', 3.2, false], [-143, -11, 'STOP', 3.2, false], [12, -128, 'STOP', 3.2, false],
   [190, -98, 'STOP', 3.2, false], [10, 72, 'STOP', 3.2, false], [190, 72, 'STOP', 3.2, false],
   [-248, -40, 'OAK CLOSE', 6, true], [218, 30, 'SLIP ROAD', 6, true],
   [225, 120, 'DUAL CARRIAGEWAY', 12, true],
