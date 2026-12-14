@@ -8,10 +8,13 @@ import type { BayRow } from './tcbays.ts';
 const FWD_STEP_M = 2.8, FWD_DEPTH_M = 5.5, REV_STEP_M = 2.4, REV_DEPTH_M = 4.8;
 const PAR_STEP_M = 6.2, PAR_DEPTH_M = 2.2;
 
-/** A row of forward bays: nose into the bay from the aisle. */
-const forward = (lot: string, startX: number, edgeY: number, into: number, count: number):
-  BayRow => ({ lot, kind: 'forward', start: [startX, edgeY], alongRad: WAY.east, intoRad: into,
-  count, stepM: FWD_STEP_M, depthM: FWD_DEPTH_M });
+/**
+ * A row of forward bays: nose into the bay from the aisle. The aisle is one-way, driven flowRad:
+ * in at one end, out at the other (a car parks nose-in and leaves the way it was going).
+ */
+const forward = (lot: string, startX: number, edgeY: number, into: number, count: number,
+  flowRad: number): BayRow => ({ lot, kind: 'forward', start: [startX, edgeY], alongRad: WAY.east,
+  intoRad: into, count, stepM: FWD_STEP_M, depthM: FWD_DEPTH_M, flowRad });
 
 /** A row of reverse bays: backed in, the nose to the aisle. */
 const reverse = (lot: string, startX: number, edgeY: number, into: number, count: number):
@@ -22,10 +25,10 @@ const reverse = (lot: string, startX: number, edgeY: number, into: number, count
 // back to back; every car park is entered from a road that ends at an aisle's middle
 const CAR_PARK_A_X_M = -136, CAR_PARK_A_COUNT = 20;
 export const CAR_PARK_A: BayRow[] = [
-  forward('A', CAR_PARK_A_X_M, -62.5, WAY.north, CAR_PARK_A_COUNT),
-  forward('A', CAR_PARK_A_X_M, -55.2, WAY.south, CAR_PARK_A_COUNT),
-  forward('A', CAR_PARK_A_X_M, -44.2, WAY.north, CAR_PARK_A_COUNT),
-  forward('A', CAR_PARK_A_X_M, -36.9, WAY.south, CAR_PARK_A_COUNT),
+  forward('A', CAR_PARK_A_X_M, -62.5, WAY.north, CAR_PARK_A_COUNT, WAY.east),
+  forward('A', CAR_PARK_A_X_M, -55.2, WAY.south, CAR_PARK_A_COUNT, WAY.east),
+  forward('A', CAR_PARK_A_X_M, -44.2, WAY.north, CAR_PARK_A_COUNT, WAY.east),
+  forward('A', CAR_PARK_A_X_M, -36.9, WAY.south, CAR_PARK_A_COUNT, WAY.east),
 ];
 
 // car park B (north-east): two double rows of 14 reverse bays
@@ -40,12 +43,12 @@ export const CAR_PARK_B: BayRow[] = [
 // the supermarket's car park: three double rows of 22 forward bays
 const SHOP_X_M = 112, SHOP_COUNT = 22;
 export const SHOP_PARK: BayRow[] = [
-  forward('S', SHOP_X_M, -112.5, WAY.north, SHOP_COUNT),
-  forward('S', SHOP_X_M, -105.2, WAY.south, SHOP_COUNT),
-  forward('S', SHOP_X_M, -94.2, WAY.north, SHOP_COUNT),
-  forward('S', SHOP_X_M, -86.9, WAY.south, SHOP_COUNT),
-  forward('S', SHOP_X_M, -75.9, WAY.north, SHOP_COUNT),
-  forward('S', SHOP_X_M, -68.6, WAY.south, SHOP_COUNT),
+  forward('S', SHOP_X_M, -112.5, WAY.north, SHOP_COUNT, WAY.west),
+  forward('S', SHOP_X_M, -105.2, WAY.south, SHOP_COUNT, WAY.west),
+  forward('S', SHOP_X_M, -94.2, WAY.north, SHOP_COUNT, WAY.west),
+  forward('S', SHOP_X_M, -86.9, WAY.south, SHOP_COUNT, WAY.west),
+  forward('S', SHOP_X_M, -75.9, WAY.north, SHOP_COUNT, WAY.west),
+  forward('S', SHOP_X_M, -68.6, WAY.south, SHOP_COUNT, WAY.west),
 ];
 
 // Park Street (y 62, east-west, the carriageway 6.6 m): the north kerb's cars face east (the

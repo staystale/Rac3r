@@ -23,6 +23,7 @@ import { game } from './state.ts';
 import { rolling } from '../roll.ts';
 import { LEVEL } from '../world/state.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
+import { parkTripOf } from '../ai/driverPark.ts';
 import { onPitLane } from '../world/pitlane.ts';
 import type { PitLevel } from '../world/pitlane.ts';
 import { onTrack } from '../world/tyrewall.ts';
@@ -263,12 +264,21 @@ export function stuckWatchFires(entry: AiEntry, held: boolean, dt: number): bool
   // (on its stop's pit lane neither beached nor getting nowhere - the lap's progress
   // stands still where the lane leaves the track; wedged, crashed or turned round there, the
   // STAYED watch still fires)
-  const onStop = onPlannedStop(entry);
+  // (?tcpark: standing in a bay or waiting to join the ring is no stuck; driving to or from one
+  // is off the lap's road, as a pit stop is)
+  const trip = parkTripOf(entry.drv.state);
+  if (trip === 'stand') {
+    restartWatch(watch, car);
+    entry.beachT = 0;
+    entry.progressFrom = undefined;
+    return false;
+  }
+  const onPit = onPlannedStop(entry), onStop = onPit || trip === 'drive';
   if (onStop) {
     entry.beachT = 0;
     entry.progressFrom = undefined;
   }
-  const stayed = stayedStuck(watch, car, dt, onStop && pitQueued(entry));
+  const stayed = stayedStuck(watch, car, dt, onPit && pitQueued(entry));
   const nowhere = !onStop && noProgress(entry, dt);
   const beached = !onStop && beachedTooLong(entry, dt);
   if (!stayed && !nowhere && !beached) return false;

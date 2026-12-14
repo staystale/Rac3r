@@ -19,6 +19,7 @@ import { rejoinCross, rejoinAim, lateralOf } from "./rejoin.ts";
 import { rejoinClear } from "./gapPick.ts";
 import { SWERVE_RATE } from "./dodge.ts";
 import { stopCap } from "./stopDodge.ts";
+import { parkTurn } from "./driverPark.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 /**
@@ -271,6 +272,10 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const spec = car.spec, speed = Math.hypot(car.vx, car.vy);
   if (state.i === null) placeAtStart(drv, car);
   advance(drv, car);
+  // ---- PARKING (?tcpark): on a level with bays a driver now and then parks in one - while it
+  // drives to and from its bay this state has the wheel; on the ring it caps the speed
+  const park = parkTurn(drv, car, ctx, dt);
+  if (park.drive) return park.drive;
   // ---- DRIVE ITSELF OUT (requirement: it should try to drive it self out, if it falls super far
   // behind / stays off track too long / stays still / drives too slow for too long, ect it can
   // reset). Nearly still for DRIVE_OUT_T s after the green (nose in a wall, beached, tangled with a
@@ -293,7 +298,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- PIT STOPS (?pitstops): decide at the branch, the limiter, the stop in its box
   const pitWant = pitStep(drv, car, ctx, { path, nearIdx, lap, laps, crossed: ctx.crossed });
   const jCap = Math.min(jokerStep(drv, car, ctx, path, nearIdx, lap, laps), capOf(ctx),
-    pitWant.cap);
+    pitWant.cap, park.cap);
   ({ path, nearIdx, prof } = afterSwitch(drv, spec, { path, nearIdx, prof }));
 
   // ---- MISTAKES (requirement: genuine subtle driving errors that lead to crashes and / or slower

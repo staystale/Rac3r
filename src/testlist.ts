@@ -143,6 +143,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the switch off.',
   },
   {
+    id: 'tcpark',
+    added: '2026-12-14',
+    name: 'Test Centre: the AI parks in a car park bay (forward bays)',
+    where: 'Test link + &tcmap=1&tcpark=1&ai=4: TRACK SELECT, TEST GROUNDS, TEST CENTRE, watch',
+    try: 'Park beside a car park (A in the north-west or the supermarket in the north-east) and '
+      + 'watch the AI. Now and then one slows on the ring, turns off along the road, drives the '
+      + 'aisle at walking pace, swings into a free bay nose first and stops square, waits 10-30 '
+      + 'seconds, backs out, drives back to the ring and waits for a gap before it pulls on. '
+      + 'Does it stop square, clear of the parked cars either side? Do the others on the ring '
+      + 'carry on round it?',
+    wrong: 'A car in a bay crooked or over a line, touching a parked car, a car that stops dead '
+      + 'on the road or in an aisle and does not move, a car that drives over the bays or the '
+      + 'grass, a car that pulls out in front of ring traffic, ring cars crashing into one that '
+      + 'is turning off, or anything different with the switch off.',
+  },
+  {
     id: 'corsica',
     added: '2026-12-14',
     name: 'Rally stage: Corsican Corkscrew (France)',

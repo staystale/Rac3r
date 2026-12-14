@@ -235,6 +235,12 @@ export const FIX = {
   // a zebra, a coned course, houses, a dual carriageway with slip roads (world/levels/
   // testcentre.ts); no parking AI, missions or licence yet
   tcmap: atLoad('tcmap'),
+  // ?tcpark=1 (with ?tcmap=1; step 4 of the Test Centre plan): the AI parks. On a level with bays
+  // (Level.bays) a driver now and then leaves the ring along the road to a car park, picks a free
+  // forward bay, drives in nose first at walking pace, stands square in it, backs out, drives
+  // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
+  // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
+  tcpark: atLoad('tcpark'),
   // ?corsica=1: the Corsica rally stage (Tour de Corse) in the menu: a narrow twisty mountain
   // tarmac road above Vico traced from the map with its heights, half scale, stone walls and
   // maquis scrub (world/levels/corsica.ts)

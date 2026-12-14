@@ -58,8 +58,8 @@ export function dressBarriers(): Barrier[] {
     kerb([[MEDIAN_X_M - MEDIAN_EDGE_M, -MEDIAN_Y_M], [MEDIAN_X_M - MEDIAN_EDGE_M, MEDIAN_Y_M]]),
     kerb([[MEDIAN_X_M + MEDIAN_EDGE_M, -MEDIAN_Y_M], [MEDIAN_X_M + MEDIAN_EDGE_M, MEDIAN_Y_M]]),
     ...islands,
-    rect(-190, -122, -100, -78), rect(-146, -72, -72, -29), rect(28, -148, 86, -104),
-    rect(104, -122, 184, -60),
+    rect(-190, -122, -100, -78), rect(-146, -72, -72, -23), rect(28, -148, 86, -104),
+    rect(104, -127, 184, -60),
   ];
 }
 
