@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'lorrysounds',
+    added: '2026-12-14',
+    name: 'Lorry air brake and reverse beeper',
+    where: 'Test link + &lorrysounds=1 (a lorry or bus: Scanyah, Volvoh, Kamass, Unimug, a bus, '
+      + 'or the highway traffic)',
+    try: 'Drive a lorry or bus up to speed and brake to a halt: one air-brake hiss as it stops, '
+      + 'not again until it has moved off. Then reverse: a beep-beep that repeats while you '
+      + 'back up and stops when you stop. Watch a traffic lorry or bus stop or reverse near '
+      + 'you: the same, quieter with distance. Several reversing buses beep at most three at '
+      + 'a time (the nearest).',
+    wrong: 'A hiss from a car or van, a hiss more than once per stop, beeping while going '
+      + 'forward, beeping that carries on after the lorry stops, a wall of beeps, or any '
+      + 'change with the switch off.',
+  },
+  {
     id: 'fafe',
     added: '2026-12-14',
     name: 'Rally stage: Fafe Flyover (Portugal)',
