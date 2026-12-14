@@ -10,7 +10,7 @@ import { FIX } from './core/fixes.ts';
 // sideways scrub (CAR_SCRAPE), and a yaw kick from where the contact is relative to each centre
 // — so a tap on the rear quarter turns a car, a straight shunt does not.
 // Damage comes later (roadmap F); this only moves cars. Units: metres, seconds, kg.
-const CAR_E = 0.25;         // bounciness of a car-to-car hit
+export const CAR_E = 0.25;         // bounciness of a car-to-car hit
 // share of the sideways relative speed removed per contact (door-rubbing friction)
 const CAR_SCRAPE = 0.12;
 

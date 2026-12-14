@@ -8,6 +8,8 @@ export const CONE_R = 0.20;         // metres base radius
 export const DRAG = 2.9;            // exponential velocity decay per second
 export const SPIN_DRAG = 4.0;       // spin decays a bit faster than translation
 export const RESTITUTION = 0.45;    // bounciness along the contact normal
+// m/s2: a loose thing sliding on tarmac slows at this (friction 0.46 x g; ?loosemass)
+export const SLIDE_DECEL_MPS2 = 4.5;
 export const REST_V = 0.05;         // m/s to snap to zero
 // m/s a tyre sliding flat stops at: a pile-up's tyres crept at 0.05-0.25 m/s for ~0.4 s more
 // each, all paired a step (tools/crashbench.mjs: 50-215 of them from 2.5 s on); it stops ~6 cm

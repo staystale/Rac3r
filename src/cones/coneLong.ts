@@ -33,37 +33,63 @@ export function isLongBox(obj: Loose): boolean {
   return obj.kind === 'container';
 }
 
+// kg: the lightest mass the impulse divides by (a loose object is never weightless)
+const MIN_BODY_KG = 0.1;
+
+/** What a car's touch gives the impulse: the normal at the touch, the car's touching point in its
+ * frame and its velocity there. */
+export interface TouchHit {
+  wnx: number; wny: number; nearX: number; nearY: number; pvx: number; pvy: number;
+}
+
 /**
- * A car's hit on a loose container: the impulse along the contact normal from both masses and the
- * box's inertia at the point touched; the car gets its share back (its speed and turn).
- * @param obj the container (its velocity and spin change in place)
+ * A car's hit on a loose body: the real two-body impulse along the contact normal from both masses
+ * (and, for a box, its moment of inertia at the point touched); the car gets its share back (its
+ * speed and turn).
+ * @param obj the loose body (its velocity, and a box's spin, change in place)
  * @param car the car
- * @param hit the contact: normal pointing at the container, the car's touching point in the
- *   car's frame, the car's point velocity, m/s
- * @returns the container's speed after the hit, m/s
+ * @param hit the contact: normal pointing at the body, the car's touching point in the car's
+ *   frame, the car's point velocity, m/s
+ * @param restitution how bouncy the hit is, 0..1
+ * @param inertia the body's moment of inertia, kg m2; 0 for a round body (no spin from the hit)
+ * @returns the body's speed after the hit, m/s
  */
-export function longHit(obj: Loose, car: ConeCar, hit: { wnx: number; wny: number;
-  nearX: number; nearY: number; pvx: number; pvy: number }): number {
+export function twoBodyHit(obj: Loose, car: ConeCar, hit: TouchHit, restitution: number,
+  inertia: number): number {
   const { wnx, wny, nearX, nearY, pvx, pvy } = hit;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   const leverX = car.x + nearX * cosH - nearY * sinH - obj.x;
   const leverY = car.y + nearX * sinH + nearY * cosH - obj.y;
   const arm = leverX * wny - leverY * wnx;
-  const touchVx = obj.vx - obj.spin * leverY, touchVy = obj.vy + obj.spin * leverX;
+  const spins = inertia > 0;
+  const touchVx = spins ? obj.vx - obj.spin * leverY : obj.vx;
+  const touchVy = spins ? obj.vy + obj.spin * leverX : obj.vy;
   const closing = (pvx - touchVx) * wnx + (pvy - touchVy) * wny;
+  const bodyKg = Math.max(obj.mass, MIN_BODY_KG), carKg = Math.max(car.spec.mass, MIN_BODY_KG);
   obj.moved = true;
   obj.hitCount = (obj.hitCount || 0) + 1;
   if (closing > 0) {
-    const inertia = obj.mass * (CONTAINER_LEN_M ** 2 + CONTAINER_WID_M ** 2) / 12;
-    const impulse = (1 + CONTAINER_RESTITUTION) * closing
-      / (1 / car.spec.mass + 1 / obj.mass + arm * arm / inertia);
-    obj.vx += wnx * impulse / obj.mass;
-    obj.vy += wny * impulse / obj.mass;
-    obj.spin += arm * impulse / inertia;
-    const carSpeedChange = impulse / car.spec.mass;
+    const turnTerm = spins ? arm * arm / inertia : 0;
+    const impulse = (1 + restitution) * closing / (1 / carKg + 1 / bodyKg + turnTerm);
+    obj.vx += wnx * impulse / bodyKg;
+    obj.vy += wny * impulse / bodyKg;
+    if (spins) obj.spin += arm * impulse / inertia;
+    const carSpeedChange = impulse / carKg;
     car.vx -= wnx * carSpeedChange;
     car.vy -= wny * carSpeedChange;
     car.yawRate -= (nearX * wny - nearY * wnx) * (carSpeedChange / (car.spec.len * 0.5));
   }
   return Math.hypot(obj.vx, obj.vy);
+}
+
+/**
+ * A car's hit on a loose container: the two-body impulse with the box's moment of inertia.
+ * @param obj the container (its velocity and spin change in place)
+ * @param car the car
+ * @param hit the contact (see twoBodyHit)
+ * @returns the container's speed after the hit, m/s
+ */
+export function longHit(obj: Loose, car: ConeCar, hit: TouchHit): number {
+  const inertia = obj.mass * (CONTAINER_LEN_M ** 2 + CONTAINER_WID_M ** 2) / 12;
+  return twoBodyHit(obj, car, hit, CONTAINER_RESTITUTION, inertia);
 }

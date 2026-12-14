@@ -113,6 +113,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the switch off.',
   },
   {
+    id: 'loosemass',
+    added: '2026-12-14',
+    name: 'Loose things are hit by their weight',
+    where: 'Test link + &loosemass=1 (the highway with cargo spills, a rally stage, a circuit with '
+      + 'cones and tyre walls)',
+    try: 'Drive into loose things at 30 and 60 km/h: a cone or a bin barely slows you and '
+      + 'flies off, a pallet pile or a log slows you a little and moves less, a bale, a '
+      + 'boulder or a cow slows you hard and moves slowly, a lorry hardly notices any of it. '
+      + 'A cone no longer shoots away at twice your speed. (Before: every loose thing left at '
+      + 'your speed times 2.45 whatever it weighed, and the car lost a capped little.)',
+    wrong: 'A car that loses far more speed to a lane of cones than to one cone, things that '
+      + 'jitter, sink into the car or fly off at silly speeds, a lorry that drives into an object '
+      + 'before it is hit, or any change with the switch off.',
+  },
+  {
     id: 'rolledcar',
     added: '2026-12-14',
     name: 'A rolled car is as wide as it is drawn',
