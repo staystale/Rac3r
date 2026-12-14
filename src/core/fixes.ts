@@ -138,4 +138,12 @@ export const FIX = {
   // ?jokercost=1: the results table's guess for an unfinished car that has not taken its joker
   // is the venue's measured joker cost (JokerRule.estCost), not 5 s for every track
   jokercost: atLoad('jokercost'),
+  // ?chevronsound=1 (owner 12-13: a chevron hit sometimes plays nothing): a board a car hits is
+  // never silent for a count of reasons measured in the real game - a hit at 1.0..1.5 m/s
+  // closing speed plays the pole layer at its quietest (the floor was the damage floor, the tyre
+  // thud's is 1.0), a sub-floor graze no longer starts the 0.3 s cooldown a real hit then fails
+  // against, a board's layer takes the oldest voice when four car crashes fill them (it was
+  // dropped), and a car driving over a flattened board plays the light part-over sound
+  // (crashqueue.ts, audiocrash.ts, cones/coneCar.ts)
+  chevronsound: atLoad('chevronsound'),
 };

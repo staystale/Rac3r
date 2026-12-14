@@ -13,6 +13,22 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'chevronsound',
+    added: '2026-12-14',
+    name: 'A chevron board hit always makes its sound; the phone report logs the crash sounds',
+    where: 'Test link + &chevronsound=1 (and &report=1 to see the report): any rally stage or the '
+      + 'Highway, a chevron board at a hairpin',
+    try: 'Brush a board slowly or at a glance (it used to be silent under about 5 km/h of '
+      + 'closing speed): a quiet knock plays. Drive over a board that lies flat after two '
+      + 'hits: a small light tap plays (it was silent). Hit boards in a row during a pile-up '
+      + 'of crashes: each board still sounds. With &report=1 the phone report now lists the '
+      + 'crash, part and liquid sounds asked for (when, what, size, whether a voice started '
+      + 'or why not).',
+    wrong: 'A board hit that plays nothing at 10 km/h or more, a louder or longer board hit '
+      + 'than before, a tap on every board you pass without touching, the post missing its '
+      + '"sound" line, or any change with the switch off.',
+  },
+  {
     id: 'draworder',
     added: '2026-12-13',
     name: 'Sparks stay under the car body; headlight beams stay under roofs',

@@ -15,6 +15,7 @@ import { onAudioReset } from './audioreset.ts';
 import { crashNearness } from './audiocrash.ts';
 import { fadeAndStop } from './audiofade.ts';
 import type { LiquidKind } from './liquidqueue.ts';
+import { noteReportSound } from './reportsound.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
@@ -143,6 +144,17 @@ function fadeShot(ctx: BaseAudioContext, shot: Shot): void {
 }
 
 /**
+ * Makes room for a one-shot: the oldest is faded out when they are all in use.
+ * @param ctx the context
+ * @param kind the moment that is starting (the phone report's sound line)
+ */
+function takeShotVoice(ctx: BaseAudioContext, kind: string): void {
+  const took = SHOTS.length >= LIQUID.maxShots;
+  if (took) fadeShot(ctx, SHOTS.shift()!);
+  noteReportSound('liquid', kind, 0, took ? 'took' : '');
+}
+
+/**
  * Plays this frame's moments: yours into `own`, another car's into `world` by its distance.
  * @param ctx the audio context
  * @param own the CAR group's node
@@ -152,12 +164,18 @@ function fadeShot(ctx: BaseAudioContext, shot: Shot): void {
 export function playLiquid(ctx: BaseAudioContext, own: AudioNode, world: AudioNode,
   events: LiquidEvent[]): void {
   if (bankState === 'idle') loadBank(ctx);
-  if (bankState !== 'ready') return;
+  if (bankState !== 'ready') {
+    for (const event of events) noteReportSound('liquid', event.kind, 0, 'bank');
+    return;
+  }
   for (const event of events) {
     const pick = SHOT_OF[event.kind], buffer = BANK[pick.key];
     const near = event.isOwn ? 1 : crashNearness(event.distanceM);
-    if (!buffer || near <= 0.01) continue;
-    if (SHOTS.length >= LIQUID.maxShots) fadeShot(ctx, SHOTS.shift()!);
+    if (!buffer || near <= 0.01) {
+      noteReportSound('liquid', event.kind, 0, buffer ? 'far' : 'nobuffer');
+      continue;
+    }
+    takeShotVoice(ctx, event.kind);
     const source = ctx.createBufferSource(), gain = ctx.createGain();
     source.buffer = buffer;
     gain.gain.value = pick.gain * near;
@@ -215,6 +233,15 @@ function startLeakLoop(ctx: BaseAudioContext, out: AudioNode, buffer: AudioBuffe
 }
 
 /**
+ * The leak's name on the phone report's sound line.
+ * @param leak the leak
+ * @returns its name
+ */
+function leakName(leak: LeakEvent): string {
+  return leak.isTyre ? 'tyre' : leak.isGlug ? 'glug' : 'liquid';
+}
+
+/**
  * Holds one leak's loop: its voice started if new, its level set (by the leak, its distance).
  * @param ctx the audio context
  * @param out where a new voice plays
@@ -226,11 +253,15 @@ function holdLeak(ctx: BaseAudioContext, out: AudioNode, leak: LeakEvent, now: n
   const voices = leak.isTyre ? TYRE_VOICES : LIQUID_VOICES;
   const buffer = BANK[leak.isTyre ? 'slowleak' : leak.isGlug ? 'spillglug' : 'trickle'];
   const near = leak.isOwn ? 1 : crashNearness(leak.distanceM);
-  if (!buffer || near <= 0.01 || leak.level <= 0) return false;
+  if (!buffer || near <= 0.01 || leak.level <= 0) {
+    if (leak.level > 0) noteReportSound('leak', leakName(leak), 0, buffer ? 'far' : 'nobuffer');
+    return false;
+  }
   let voice = voices.get(leak.key);
   if (!voice) {
     voice = startLeakLoop(ctx, out, buffer);
     voices.set(leak.key, voice);
+    noteReportSound('leak', leakName(leak), 0);
   }
   const level = leak.level * near;
   voice.idleS = 0;
