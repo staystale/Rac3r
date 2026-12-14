@@ -23,12 +23,12 @@ way along the ways), `reverse` (driven from its far end), `dataset`.
 
 ## Reused and new
 Reused: `wrcstage.ts` builder, the stage dressing, gravel, the rally bushes. New: `condor.ts`,
-`condordress.ts` (grey granite boulders crowded toward the road, none nearer than 5 m to its edge; dry
+`condordress.ts` (grey granite boulders in rows and clusters 3-15 m off the road's edge (bigger ones further out) and outcrops further out, none nearer than 13 m to the edge within 30 m of a bend; dry
 scrub trees; a crowd every 330 m on a knoll of four boulders), a spec option `crowdsClear` (a hairpin
 crowd whose end would lie on the road is dropped: the tight bends put one there).
 
 ## Fairness rules kept
-Boulders no nearer than 5 m to the road's edge; 6.5 m road; no painted lines; no cliff beside the road.
+Boulders no nearer than 3 m to the road's edge (13 m at bends); 6.5 m road; no painted lines; no cliff beside the road.
 
 ## Weather
 Climate `warm` (no snow in any season), so the stage is never steep AND snowy. Real Altas Cumbres can
