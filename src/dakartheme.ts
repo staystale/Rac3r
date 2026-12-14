@@ -30,6 +30,9 @@ export interface DakarPlaya {
 export interface DakarTheme {
   /** m: the tightest bend the route wanders into; rad: how far its heading may stray */
   curveRadiusM: number; wanderRad: number;
+  /** m: nothing but the wadis is laid within this of the route's line (the AI run wide in a fast
+   * bend: a wider band keeps what they could hit away from the line) */
+  routeClearM: number;
   /** the rock formations (butte, hoodoo, arch in turn): how many, a size scale, m clear of the
    * route past their own half size (0: the classic reach), m the nearest and the span they lie */
   formations: number; formationSizeK: number; formationClearK: number;
@@ -53,7 +56,7 @@ export interface DakarTheme {
 
 /** Stages 1-3: the numbers the generator always used. */
 export const CLASSIC: DakarTheme = {
-  curveRadiusM: 85, wanderRad: 1.0,
+  curveRadiusM: 85, wanderRad: 1.0, routeClearM: 9,
   formations: 6, formationSizeK: 1, formationClearK: 0, formationNearM: 70, formationSpanM: 150,
   duneFields: 3, duneExtra: 3, duneSizeM: 150, duneSizeSpanM: 120, duneNearM: 95,
   duneOffSpanM: 90, duneHumps: 16, duneHeightK: 1, shortcutFieldM: 120,
@@ -98,7 +101,7 @@ export const DUNE_SEA: DakarTheme = {
 /** Salt lake: a wide flat pale playa, fast, few features, a gentle route. */
 export const SALT_LAKE: DakarTheme = {
   ...CLASSIC,
-  curveRadiusM: 130, wanderRad: 0.9,
+  curveRadiusM: 130, wanderRad: 0.9, routeClearM: 60,
   formations: 2, duneFields: 1, duneExtra: 1, duneSizeM: 120, duneSizeSpanM: 60,
   shortcutFieldM: 100, scatterTries: 200, rockShare: 0.2, rockFields: 0, fieldRocks: 0,
   terrain: { hills: 2, ridges: 0, largeDunes: 1, steepBits: 6, bowls: 3, pits: 6, potholes: 20,

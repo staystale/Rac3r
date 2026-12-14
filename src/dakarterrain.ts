@@ -12,8 +12,8 @@ import type { Build } from './dakarlib.ts';
 import { SURFACES } from './world/surfaces.ts';
 import type { Patch } from './world/types.ts';
 
-// m the route's own line is kept clear of every feature but the wadis (the AI racers' line)
-const ROUTE_CLEAR_M = 9;
+// (the route's own line is kept clear of every feature but the wadis - the AI racers' line - by
+// the theme's routeClearM)
 // m of the start and finish the terrain keeps clear of; m either side of a gate it keeps clear of
 const ENDS_CLEAR_M = 140, GATE_CLEAR_M = 34, GATE_EVERY_M = 400;
 // how many tries a feature gets to find a free spot
@@ -31,7 +31,7 @@ interface Place { x: number; y: number; dist: number; side: number; h: number }
  * @returns true when clear
  */
 export function clearOfRoute(build: Build, x: number, y: number, radius: number): boolean {
-  const limit = radius + ROUTE_CLEAR_M;
+  const limit = radius + build.theme.routeClearM;
   for (const point of build.route) {
     if (Math.abs(point.x - x) < limit && Math.abs(point.y - y) < limit
       && Math.hypot(point.x - x, point.y - y) < limit) return false;
