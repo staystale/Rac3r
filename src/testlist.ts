@@ -245,4 +245,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'hill still impossible in the 4WD, a step at the cut, the old Col de Turnip changed '
       + 'with the switch off.',
   },
+  {
+    id: 'parkedsys',
+    added: '2026-12-14',
+    name: 'Parked cars: engine off, no smoke, no sound, no lights',
+    where: 'Test link + &parkedsys=1&tcmap=1&tcpark=1&ai=4 (Test Centre), then the Highway',
+    try: 'Test Centre: drive into a parked car in a car park. It is shoved and dented as '
+      + 'before but throws no exhaust smoke and makes no engine sound. At night parked cars '
+      + 'show no lights. Watch an AI park: its engine and lights go off in the bay, then it '
+      + 'starts (a second, silent) and backs out. Highway: a car stopped at the roadside '
+      + '(hazards) and a car at the petrol pumps have no exhaust and no sound, lights off at '
+      + 'night; the pump car starts, then pulls out. A waiting police car starts and chases '
+      + 'when you speed past it (one star).',
+    wrong: 'Exhaust smoke, an engine sound or headlights on a parked or stopped car; a parked '
+      + 'car that drives off when bumped; a car that creeps down a slope; a pump car or police '
+      + 'car that never leaves or reacts later than before; or anything different with the '
+      + 'switch off.',
+  },
 ];

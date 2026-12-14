@@ -40,10 +40,13 @@ export function stepAiEngines(): void {
     const you = game.car;
     FRAME.listener.x = you.x; FRAME.listener.y = you.y;
     FRAME.listener.vx = you.vx; FRAME.listener.vy = you.vy;
-    for (const entry of game.ai) consider(entry.car as unknown as EngineCar, false, true);
+    // (a parked car's engine is off: ai/standing.ts)
+    for (const entry of game.ai) {
+      if (!entry.car.engineOff) consider(entry.car as unknown as EngineCar, false, true);
+    }
     for (const slot of game.traffic.list) {
       // (a parked slot is a car taken away, not one that idles)
-      if (slot.wreck || slot.parked) continue;
+      if (slot.wreck || slot.parked || slot.car.engineOff) continue;
       consider(slot.car as unknown as EngineCar, slot.parked, !slot.kin);
     }
   }

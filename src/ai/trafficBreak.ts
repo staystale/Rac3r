@@ -15,6 +15,8 @@ import { carryKinematic, drivePhysics } from './trafficPhys.ts';
 import { setSpeed } from './trafficSpawn.ts';
 import type { TrafficCar, TrafficEnt } from './types.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
+import { FIX } from '../core/fixes.ts';
+import { isStanding, parkCar, standingInput } from './standing.ts';
 
 // a nearside car's chance a second of an issue; the share of the cars put back ahead that come
 // back already stopped at the roadside
@@ -125,9 +127,14 @@ export function driveBroken(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, sp
   // (its road reaches the roadside)
   const roadside = { ...env, minOff: Math.min(env.minOff, broke.stopOff) };
   if (!slot.phys) carryKinematic(ctx, slot, roadside, broke.v, 0);
-  else drivePhysics(ctx, slot, roadside, speed, broke.v, 0, broke.stopped ? PARKED : undefined);
+  else {
+    const held = FIX.parkedsys ? standingInput(slot.car) : PARKED;
+    drivePhysics(ctx, slot, roadside, speed, broke.v, 0, broke.stopped ? held : undefined);
+  }
   broke.stopped = broke.stopped || (there && slot.vAl < 0.5);
   const car = slot.car;
+  // (?parkedsys: a car that has broken down has its engine off for good - hazards stay on)
+  if (FIX.parkedsys && broke.stopped && !isStanding(car)) parkCar(car, { none: true }, 'break');
   car.indicator = broke.stopped ? 0 : -handOf(ctx);
   car.hazard = broke.stopped || slot.wreck;
   if (broke.stopped) car.brakeLight = 0;

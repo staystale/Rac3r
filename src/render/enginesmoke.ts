@@ -25,6 +25,7 @@ export interface SmokeCar {
   spec: { kind?: string; len: number; wid: number; redline?: number; id?: string; looks?: string };
   partLost?: string;
   throttleUsed?: number;
+  engineOff?: boolean;   // parked, engine off (ai/standing.ts): no exhaust, backfires or pops
   // backfires so far (the sound's pops: audionew.ts counts them)
   backfires?: number;
   engT?: number; engWater?: number; engLeak?: number; engSeized?: boolean; engPowerK?: number;
@@ -449,8 +450,11 @@ export function emitEngineSmoke(puffAt: PuffAt, puffOver: PuffAt, car: SmokeCar,
   }
   car._wasSeized = !!car.engSeized;
   if (car.engSeized) car._seizeAge = (car._seizeAge || 0) + wallDt;
-  else emitExhaust(puffAt, car, wallDt);
-  emitBackfires(puffAt, car, wallDt);
-  if (!car.engSeized) emitShiftPops(puffAt, car);
+  // (engine off: only what damage throws - steam and smoke - below)
+  else if (!car.engineOff) emitExhaust(puffAt, car, wallDt);
+  if (!car.engineOff) {
+    emitBackfires(puffAt, car, wallDt);
+    if (!car.engSeized) emitShiftPops(puffAt, car);
+  }
   emitNose(puffOver, car, wallDt);
 }

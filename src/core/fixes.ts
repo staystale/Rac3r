@@ -153,6 +153,13 @@ export const FIX = {
   // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
   // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
   tcpark: atLoad('tcpark'),
+  // ?parkedsys=1: ONE PARKED-VEHICLE SYSTEM (ai/standing.ts, docs/specs/parked-vehicles.md): every
+  // car the game stops and lets go (the Test Centre's bay cars, breakdowns, fuel stops, waiting
+  // police, an AI parked in a bay) is parked with its engine OFF (car.engineOff): no exhaust, no
+  // backfires, no engine voice, no throttle, no lights, held by the handbrake; it wakes only by its
+  // own rule (a timer, an event, a request), starts for 1 s, then goes. A bump only shoves it.
+  // Off, every car stands as before
+  parkedsys: atLoad('parkedsys'),
   // ?tclicence=1: in the Test Centre (?tcmap) every car wears L plates, front and rear, at its real
   // nose and tail; the other cars there also carry the driving-school roof sign, yours does not
   // (render/lplates.ts wearsLPlates is the one rule, to change when the licence takes them off)

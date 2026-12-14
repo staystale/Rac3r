@@ -228,8 +228,11 @@ export function stepCarSignals(inp: CarInput, wallDt: number) {
 function updateFieldHeadlights() {
   const fieldLights = headlightsWanted();
   // (a racer flashing the traffic - its lights the other way a moment: game/flashes.ts)
-  for (const entry of game.ai) entry.car.lightsOn = fieldLights !== isWallFlashing(entry.car);
-  for (const car of game.traffic.cars) car.lightsOn = fieldLights;
+  // (a parked car's lights are off with its engine: ai/standing.ts)
+  for (const entry of game.ai) {
+    entry.car.lightsOn = fieldLights !== isWallFlashing(entry.car) && !entry.car.engineOff;
+  }
+  for (const car of game.traffic.cars) car.lightsOn = fieldLights && !car.engineOff;
   // the car the menu's demo drives runs its lights as the field does (no one to press LIGHTS)
   if (shared.mode === 'menu') game.car.lightsOn = fieldLights;
   // RAIN LIGHTS: every racer's rear rain light is on while it rains (road traffic has none)

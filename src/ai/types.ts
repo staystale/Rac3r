@@ -74,6 +74,7 @@ export interface AiCar {
   yawRate: number;
   delta: number;
   num?: number;
+  engineOff?: boolean;   // ai/standing.ts: parked, the engine off
   dmgBill?: number;
   spec: AiSpec;
   surface: Pick<Surface, 'mu'>;

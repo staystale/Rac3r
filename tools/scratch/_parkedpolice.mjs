@@ -164,5 +164,6 @@ function runStarred(road, scenery, seed) {
 }
 
 for (const scenery of SCENERIES) for (const road of ROADS) for (const seed of SEEDS)
-  console.log(`${road}/${scenery} seed ${seed}: ${runSpeed(road, scenery, seed)} | `
+  console.log(`${road}/${scenery} seed ${seed}: `
+    + (process.env.ONLY === 'starred' ? '' : runSpeed(road, scenery, seed) + ' | ')
     + runStarred(road, scenery, seed));

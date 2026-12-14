@@ -79,7 +79,8 @@ export function runPowertrain(car: Car, carSpec: Spec, input: CarInput, vLong: n
   // press again — which is the deliberate "I want reverse" gesture, and is unambiguous.
   const handbrakeRaw = input.handbrake === true ? 1 : clamp(+input.handbrake || 0, 0, 1);
   const rawBrake = clamp(input.brake, 0, 1);
-  const rawThrottle = clamp(input.throttle, 0, 1);
+  // (a parked car's engine is off: no throttle whoever drives it - ai/standing.ts)
+  const rawThrottle = car.engineOff ? 0 : clamp(input.throttle, 0, 1);
   if (rawBrake < 0.1) car.brakeArmed = true;
   // this press is a STOPPING press, not a reverse one
   else if (Math.abs(vLong) > 1.0) car.brakeArmed = false;

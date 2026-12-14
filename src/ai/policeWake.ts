@@ -13,6 +13,8 @@ import { JOIN_M, MAX_CHASERS, makeChaser, ordersOf } from './trafficPolice.ts';
 import type { PoliceOrders } from './trafficPolice.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import type { TrafficCar } from './types.ts';
+import { FIX } from '../core/fixes.ts';
+import { parkCar, tickStanding, wakeCar } from './standing.ts';
 
 // s from a driver with heat passing it to a waiting car pulling out (the owner: "~1 s")
 const WAKE_S = 1;
@@ -45,6 +47,19 @@ const isWaitingOurs = (slot: TrafficCar) => !slot.parked && slot.police?.mode ==
   && !slot.police.angry && (slot.dir ?? 1) > 0 && !slot.wreck;
 
 /**
+ * ?parkedsys: a crime near a waiting car starts its engine (the event wakes it), and the engine
+ * takes START_S - the same second as wakeT.
+ * @param car the police car
+ * @param dt the step, s
+ * @param first the crime was just seen
+ */
+function startEngine(car: TrafficCar['car'], dt: number, first: boolean) {
+  if (!FIX.parkedsys) return;
+  if (first) wakeCar(car, { event: 'crime' });
+  tickStanding(car, dt);
+}
+
+/**
  * The waiting police cars of our way (ai/trafficPolice.ts runChase, with the heat on): one a
  * driver with heat passes starts its clock; WAKE_S on (passed or not by then: it saw you) it is
  * made a chaser and joins the chase while there are fewer than MAX_CHASERS - taking a chaser owed,
@@ -61,8 +76,12 @@ export function wakeWaiting(ctx: TrafficCtx, dt: number, chasers: TrafficCar[]) 
     const police = slot.police;
     if (!police || !isWaitingOurs(slot)) continue;
     if (police.wakeT == null && !isPassedByHeat(orders, slot, JOIN_M)) continue;
+    startEngine(slot.car, dt, police.wakeT == null);
     police.wakeT = (police.wakeT ?? 0) + dt;
-    if (police.wakeT > WAKE_S + SEAT_WAIT_S) police.wakeT = undefined;
+    if (police.wakeT > WAKE_S + SEAT_WAIT_S) {
+      police.wakeT = undefined;
+      if (FIX.parkedsys) parkCar(slot.car, { event: 'crime' }, 'police');   // no seat: back off
+    }
     if ((police.wakeT ?? 0) < WAKE_S || chasers.length >= MAX_CHASERS) continue;
     police.wakeT = undefined;
     makeChaser(ctx, slot);

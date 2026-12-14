@@ -11,6 +11,8 @@ import { clampWorld } from "../world/crossings.ts";
 import { hit, tooInjured } from "../damage.ts";
 import { rolling, tripCheck, stepRoll } from "../roll.ts";
 import { isTipping, stepTipping, tipSave } from '../physics/tip.ts';
+import { FIX } from "../core/fixes.ts";
+import { markDead } from "./standing.ts";
 import type { DriveInput, TrafficCar, TrafficVehicle } from "./types.ts";
 
 // HANDOVER EASE (owner: traffic "changes lane / shuffles into lane", traffic
@@ -104,6 +106,7 @@ function physicsInput(
   const car = slot.car;
   if (slot.wreck || tooInjured(car)) {
     slot.wreck = true;
+    if (FIX.parkedsys) markDead(car);
     return { steer: 0, throttle: 0, brake: 0.7, handbrake: 0, reverse: 0 };
   }
   // PURE PURSUIT on the lane line (+ the lean), kept inside the carriageway
@@ -165,7 +168,10 @@ export function drivePhysics(
   car.hazard = slot.wreck;
   car.brakeLight = input.brake;
   slot.deadT = speed < 1 ? slot.deadT + dt : 0;
-  if (stepTrafficBody(car, input, dt)) slot.wreck = true;
+  if (stepTrafficBody(car, input, dt)) {
+    slot.wreck = true;
+    if (FIX.parkedsys) markDead(car);
+  }
 }
 
 /**

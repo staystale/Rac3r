@@ -5,6 +5,8 @@
 // them, where it sits asleep (not stepped) until something moves it; then it is stepped as any
 // car, handbrake on, on its own tyres, until it has stood still for SLEEP_AFTER_S again.
 import { reset } from "../vehicle.ts";
+import { FIX } from "../core/fixes.ts";
+import { parkCar, standingInput } from "./standing.ts";
 import type { Bay } from "../world/bays.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
 import { stepTrafficBody } from "./trafficPhys.ts";
@@ -44,6 +46,8 @@ export function parkBays(ctx: TrafficCtx, bays: Bay[]): void {
     const car = roadCar(bay.carId);
     if (bay.carPaint) car.spec = { ...car.spec, paint: bay.carPaint };
     reset(car, bay.x, bay.y, bay.heading);
+    // (?parkedsys: engine off, woken only by an AI's request - never by a bump)
+    if (FIX.parkedsys) parkCar(car, { request: true }, 'bay');
     ctx.parked.push({ car, bay, live: false, asleep: true, calmT: 0, homeX: bay.x, homeY: bay.y });
   }
   rebuildCars(ctx);
@@ -88,7 +92,7 @@ function stepLive(entry: ParkedCar, dt: number): void {
     entry.asleep = false;
     entry.calmT = 0;
   }
-  stepTrafficBody(entry.car, PARKED_INPUT, dt);
+  stepTrafficBody(entry.car, FIX.parkedsys ? standingInput(entry.car) : PARKED_INPUT, dt);
   if (isMoved(entry)) {
     entry.calmT = 0;
     // (a car that has settled somewhere new sleeps there)

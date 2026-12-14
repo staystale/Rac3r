@@ -8,6 +8,8 @@
 // behind you goes.
 import { roadFrame } from "../highway.ts";
 import { makeCar, reset } from "../vehicle.ts";
+import { FIX } from "../core/fixes.ts";
+import { markDead } from "./standing.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
 import { stepTrafficBody } from "./trafficPhys.ts";
 import { gearFor, newTrafficVehicle, rebuildCars } from "./trafficSpawn.ts";
@@ -49,6 +51,8 @@ export function dropWreck(ctx: TrafficCtx, pose: DropPose, carId?: string): Traf
   car.vx = pose.vx;
   car.vy = pose.vy;
   car.hazard = true;
+  // (?parkedsys: driverless - its engine is off)
+  if (FIX.parkedsys) markDead(car);
   gearFor(car, Math.hypot(pose.vx, pose.vy));
   const frame = ctx.level?._hw ? roadFrame(ctx.level, pose.x, pose.y, null) : null;
   const slot = frame && Number.isFinite(frame.s)
