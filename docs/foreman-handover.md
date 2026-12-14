@@ -1,8 +1,28 @@
 # Foreman handover
 
 Kept current as the work goes (owner 11-12: "update the handover as we go"). Last updated
-2026-12-14 (day). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
+2026-12-14 (night). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
+
+## Where we are (12-14 night, owner asleep)
+
+Foreman round300 head; SERVED. Order of work: TODO.md section 0 and the "OWNER 12-14 EVENING" block.
+PASSED + DEFAULT today: walkstyle, car batch 14, and the 27-switch pass (loosemass ... the 8 WRC stages;
+simhash now f92a864b..., worldhash b52a80c3...). Still on test: see section 0 STILL ON TEST.
+OWNER RULES TODAY (NOTES): one AI system (physics only); real-world details are the foreman's call;
+classes fixed, series by spec, no duplicate cars; spec changes only in the Story garage; morning page for
+mornings, a direct link during the day; parked = engine off, one system; Test Centre uses TRAFFIC, parking
+is a shared skill of traffic and racers.
+WORKERS: CB racegrip (abeabfd39a0e62974; tyres via the tyre system, aero per race row); CA startsounds
+(a1f44a39c6ae409a8; 5 downloaded CC0 + 5 made, _listen/start-sounds); BZ stones (a6bfe697f0363579e;
+?stones2 ?softedge ?saltwear ?fluidsoak).
+QUEUE (owner-agreed order): Estonia crests steeper -> upgrade variety step 1 (measure + proposal) -> drift
+controller + a DRIFT TRACK (AI drift only there, skill = drift quality) -> AI tuning across every track type
+and weather (after the drift controller) -> Test Centre learner traffic (traffic system + shared park core,
+racer AI off there) + parkedsys step 6 possession -> missions/licence. Overnight gap work: car batch 16
+(drift cars), batch 17 (thin classes + Twingo R2), tracks (Mondello, IoM, Hockenheim, Mugello, Portimao, F1).
+LESSON: never tell the owner where a thing is without checking what the player sees (memory
+verify-before-claiming). Merges from older bases resurrect passed switches: grep after every merge.
 
 ## Where we are (12-14 day, owner awake)
 
