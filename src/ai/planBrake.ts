@@ -6,6 +6,7 @@
 // hairpin). The decel at a point is cut by what the cornering there uses.
 
 import { FIX } from "../core/fixes.ts";
+import { SLIPPERY_MU } from "./driverSlide.ts";
 
 // share of the circle's grip the cornering may use before braking is cut to the floor
 const USED_MAX = 0.95;
@@ -27,6 +28,16 @@ function circleShare(speed: number): number {
   if (!FIX.overbrake) return FIX.dirtbank ? COMBINED_SHARE : 1;
   const fast = Math.max(0, Math.min(1, (speed - SLOW_MS) / (FAST_MS - SLOW_MS)));
   return COMBINED_SHARE + (FAST_SHARE - COMBINED_SHARE) * fast;
+}
+
+/**
+ * Whether the plan's braking here is cut by the cornering at the point: tarmac (grip 0.7 and up),
+ * and with ?gravelai loose ground too.
+ * @param grip the point's mu
+ * @returns true when brakeReach plans the braking
+ */
+export function bendsTakeGrip(grip: number): boolean {
+  return grip >= SLIPPERY_MU || FIX.gravelai;
 }
 
 /**

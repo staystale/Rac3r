@@ -229,4 +229,8 @@ export const FIX = {
   // and beeps (2 s file, looped) while it reverses (along-speed under -0.5 m/s); the player's,
   // the field's and the traffic's by distance, the nearest 3 beepers only (game/lorrysounds.ts)
   lorrysounds: atLoad('lorrysounds'),
+  // ?gravelai=1: the speed plan's braking into a bend counts the cornering already using the
+  // grip on loose ground too (ai/planBrake.ts bendsTakeGrip; it was grip 0.7 and up only): on
+  // gravel the pro AI braked at the limit into a bend taking 0.5-0.7 g across, slid and ran wide
+  gravelai: atLoad('gravelai'),
 };

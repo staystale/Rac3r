@@ -423,6 +423,21 @@ COST: RX 5 tracks x 12 seeds, difficulty 3, rally-4x4, 5 laps: Slidden Hill 225.
 RX 387.8 -> 390.2, Croughed RX 239.7 -> 241.4, Blighty RX 271.2 -> 275.1 s (+0.5 to +1.9 %); circuits with a field
 (6 hatch-rwd, difficulty 3, 3 laps, 12 seeds): Castle Cum 186.5 -> 187.9 s, Thruston 213.5 -> 218.7 s (+2.4 %), contact and
 off-road within noise. Hashes off SAME.
+?gravelai (12-14, behind the switch): the pro AI was off the road for a third of a gravel stage (Acropolis d4 65 s, Sardinia 68 s,
+12-seed mean, both with ?overbrake). Dump (tools/scratch/_gravelaidump.mjs, Acropolis d4 m 960-1045): the plan reads the right grip
+(muPlan 0.62 = the surface), the car follows it (speed = plan) into a decreasing-radius bend (R 345 -> 46) braking at 0.3-0.8, but
+the bend already takes 0.4-0.5 g across and the braking 0.5-0.8 g: front and rear slip 0.1 -> 0.4 rad (the gravel peak is 0.15-0.2),
+the plan's own fall then ends in a slide that runs 20 m wide. The steady grip is as planned (_skid: gravel 0.85 g, tarmac 1.2 g; the
+plan asks 0.7 g). CAUSE: `line.ts planSpeeds` took `brakeReach` (the braking left once the bend uses its share of the grip, planBrake.ts)
+for grip 0.7 and up only; loose ground braked at the full decel. With the switch brakeReach is used at every grip. Lone rally-4x4,
+12 seeds, off-road s / stage s, off -> on (both ?overbrake): Acropolis d1-d4 14.8 -> 7.5 / 110.0 -> 109.4, 30.2 -> 11.2 / 111.5 -> 106.7,
+53.3 -> 21.4 / 115.5 -> 106.3, 65.5 -> 31.9 / 116.7 -> 107.5; Sardinia 19.5 -> 7.6 / 170.4 -> 172.3, 28.3 -> 13.5 / 169.8 -> 167.8,
+45.9 -> 33.3 / 169.2 -> 168.2, 67.8 -> 44.8 / 171.3 -> 168.5; Sweaty Lamb 5.1 -> 1.8 / 112.1 -> 115.6, 8.1 -> 3.6 / 107.4 -> 110.6, 9.5 -> 6.0 /
+105.0 -> 108.3, 9.8 -> 8.6 / 104.1 -> 106.8; generated forest (gen-forest-medium-mixed-1001) 2.5 -> 2.0 / 102.8 -> 106.4, 4.6 -> 2.4 /
+99.8 -> 102.4, 8.8 -> 4.2 / 99.3 -> 100.7, 9.0 -> 7.3 / 99.0 -> 100.7. Resets-like runs (excursions past 10 m, sum of 12): Acropolis d4 68 -> 8,
+Sardinia d4 49 -> 19. COST: Sweaty Lamb +2.7-3.5 s of ~108, the forest +1.4-3.6 s; RX 5 tracks d3 12 seeds +0.7 to +3.9 s of 200-390 s, off-road
+unchanged; the 2-circuit field (Thruston, Castle Cum, 12 seeds) identical (tarmac only). NOT FIXED: Sardinia d4 still 45 s, Acropolis d4 32 s,
+Sweaty Lamb d4 8.6: short slides in tight bends where the plan's corner speed (0.7 g at 0.99 pace) sits at the tyre's limit. Hashes off SAME.
 THE AI REWORK A, C, D (default 11-29): the speed plan's tight-corner factor is R / (R + 2 m)
 (`line.ts R_TIGHT`, was 6 m); the throttle opens within the grip circle the turn leaves
 (`ai/exitthrottle.ts`); one foot on the pedals - a pressed brake wins, the throttle then waits
