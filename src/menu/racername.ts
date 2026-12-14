@@ -36,10 +36,18 @@ function narrowCap(base: number): number {
  * @param profile the profile (the name the player set in SETTINGS)
  * @param cap the most letters of a name on a 390 px screen
  * @param podium true for a podium step: the name alone, cut to the cap on every screen
- * @returns YOU or #number, or with ?names the driver name too
+ * @returns YOU or #number, or with ?names the driver name too (your row: #number first, ?racenum)
  */
 export function racerLabel(racer: ResultRow, profile: Profile, cap: number,
   podium = false): string {
+  const worn = FIX.racenum && racer.player ? racer.car.spec.num || 0 : 0;
+  if (worn && !FIX.names) return '#' + worn;
+  if (worn && !podium) return '#' + worn + ' ' + ownLabel(racer, profile, cap, podium);
+  return ownLabel(racer, profile, cap, podium);
+}
+
+/** The label before ?racenum's own number goes on the player's row. */
+function ownLabel(racer: ResultRow, profile: Profile, cap: number, podium: boolean): string {
   if (!FIX.names) return racer.player ? 'YOU' : '#' + racer.num;
   const own = profile.name || 'YOU', full = racer.car.driverName;
   const narrow = podium || window.innerWidth <= NARROW_PX;

@@ -30,6 +30,7 @@ import {
 } from '../carclass.ts';
 import { levelsOf } from '../carlevels.ts';
 import { sfx } from '../audiosfx.ts';
+import { FIX } from '../core/fixes.ts';
 
 
 /**
@@ -314,7 +315,7 @@ function showPaintShop(menu: Menu, rimsMode = false) {
   const rows: [keyof ShopLivery, HTMLButtonElement[]][] = [];
   const geo = wheelGeo(carId), wheel = rimsMode ? wheelPreview(left, geo) : null;
   const showLivery = () => {
-    if (lift) drawLift(lift, menu.api.carSprite(carId, cur));
+    if (lift) drawLift(lift, menu.api.carSprite(carId, FIX.racenum ? { ...cur, num: 0 } : cur));
     if (wheel) {
       const wctx = wheel.getContext('2d')!;
       wctx.clearRect(0, 0, wheel.width, wheel.height);
@@ -345,7 +346,7 @@ function showPaintShop(menu: Menu, rimsMode = false) {
     row('SECOND', 'trim', picks);
     row('THIRD', 'third', picks);
   }
-  const numL = rimsMode ? null : numberRow(menu, left, cur, () => showLivery());
+  const numL = rimsMode || FIX.racenum ? null : numberRow(menu, left, cur, () => showLivery());
   const buttonRow = addElement(panel, 'div', '', 'row');
   addButton(menu, buttonRow, 'STOCK', () => {
     Object.assign(cur, rimsMode ? { rims: '', spokes: '' } : { ...stockLivery, rims: cur.rims,

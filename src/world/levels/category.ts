@@ -51,6 +51,19 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
 export const catOf = (level: { id: string; gen?: unknown; endless?: boolean }): string =>
   CAT_OF[level.id] || (level.gen ? 'rally' : level.endless ? 'roads' : 'circuits');
 
+// the categories with a grid or a start order: a driver's race number is worn there (?racenum);
+// the highway (roads) and the test grounds are free driving
+const ORGANISED = new Set(['circuits', 'rally', 'rx', 'ovals']);
+
+/**
+ * Whether a level is an organised event (a grid or a start order), where a driver's race number
+ * is worn.
+ * @param level the level
+ * @returns true for circuits, rally stages, rallycross and ovals; false for free driving
+ */
+export const isOrganised = (level: { id: string; gen?: unknown; endless?: boolean }): boolean =>
+  ORGANISED.has(catOf(level));
+
 // listed in the menu under another category than its kind (owner 11-09: "The test track should
 // go with other test tracks" - it is still lit and rained on as a circuit); the world
 // championship circuits under WORLD CIRCUITS (owner 11-09: "categorise stuff") - still circuits

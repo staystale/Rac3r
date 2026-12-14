@@ -22,6 +22,7 @@ import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
 import { shared, game } from './state.ts';
 import { FIX } from '../core/fixes.ts';
+import { wornNumber } from './racenumber.ts';
 import {
   minimapSetting, setMinimapSetting, progressSetting, setProgressSetting,
 } from '../hud/minimap.ts';
@@ -217,6 +218,7 @@ function startMenuRace() {
   const profile = loadProfile(), demoCar = profile ? profile.active : shared.DEMO_CAR;
   if (game.car.spec.id !== demoCar) selectCar(demoCar);
   if (profile) applyLivery(game.car.spec, (profile.livery || {})[demoCar]);
+  game.car.spec.num = wornNumber(profile, LEVEL, game.car.spec.num || 0);
   if (profile) {
     game.car.spec.looks = looksOf(demoCar, levelsOf(demoCar, (profile.levels || {})[demoCar]));
   }
@@ -328,6 +330,7 @@ function resetTried() {
 function launchSession(carId: string, opts: LaunchOpts) {
   if (game.car.spec.id !== carId) selectCar(carId);
   applyLivery(game.car.spec, opts.livery ?? null);
+  game.car.spec.num = wornNumber(shared.menu?.profile, LEVEL, game.car.spec.num || 0);
   // TYRES from the garage (none = Pre-Spun, the stock car)
   // PAINT + NUMBER from the garage (none = the car's own colours, no number)
   applyTyre(game.car.spec, opts.tyre ?? '');   // (none: the stock set)
