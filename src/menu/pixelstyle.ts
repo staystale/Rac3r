@@ -144,6 +144,13 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
   box-shadow: inset 2px 0 0 #9ff6ff, inset -2px 0 0 #1250d8, 0 0 0 2px #35c4ff; }
 #menu button.hit { animation: r3blink ${PRESS_BLINK_MS}ms steps(1, end) 1; }
 ${PRESS_BLINK_CSS}
+/* a greyed-out button kept pressable for ?menudenied=1 (widgets.ts lockButton): the press shows
+   nothing, as a :disabled one never did - its resting face back over the :active blue */
+#menu button.is-locked:active { background: ${DULL}; color: #f6eee6; text-shadow: none;
+  box-shadow: inset 2px 0 0 #3a2a2c, inset -2px 0 0 #120e12, 4px 4px 0 #000; }
+#menu button.on.is-locked:active { background: ${HOT}; color: #1a0604;
+  text-shadow: 1px 1px 0 #ffb070;
+  box-shadow: inset 2px 0 0 #ff9a50, inset -2px 0 0 #a8121a, 4px 4px 0 #000; }
 /* the old sheet spaced its letters wide; the pixel faces are wide already */
 #menu button, #menu .cat .nm, #menu .card .nm, #menu .picker .val, #menu .picker .cap,
 #menu .stats b, #menu .podium .step { letter-spacing: .02em; }

@@ -152,4 +152,9 @@ export const FIX = {
   // dropped), and a car driving over a flattened board plays the light part-over sound
   // (crashqueue.ts, audiocrash.ts, cones/coneCar.ts)
   chevronsound: atLoad('chevronsound'),
+  // ?menudenied=1 (owner 12-13: a negative tone on a greyed-out menu button): a locked button is
+  // not HTML-disabled (that fires no click) but greyed by the class is-locked, aria-disabled; a
+  // press plays 'menu-denied' (the fail sound's opening, brief, at the back press's level) and
+  // does nothing else; off, the disabled buttons are silent as before (menu/widgets.ts lockButton)
+  menudenied: atLoad('menudenied'),
 };

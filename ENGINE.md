@@ -1803,6 +1803,14 @@ menu level (`setMenuRace(true)`; `doRestart` in a session puts it back to 1) and
 jingle 3 dB louder; `menu/resultspulse.ts` pulses the player's table row on the jingle's note onsets
 (`tools/jinglebeats.mjs` measures them). The table opens behind the podium (a tap or 2.5 s), so only
 the notes still to come pulse.
+
+MENU SOUNDS: `menu/widgets.ts addButton` plays one of five by the label (`menuSoundOf`: tap, back,
+toggle, confirm, reset). `?menudenied=1` adds `menu-denied` (0.22 s, the fail sound's opening, the
+back press's gain) for a greyed-out button: `lockButton` greys it by class `is-locked` +
+`aria-disabled` instead of HTML `disabled` (which fires no click), the press plays the tone
+(ghost-click window respected) with no blink and no action. Users of the lock: `addButton`'s
+disabled argument (STORY, BUY CARS, BUY, HUD rows locked in a real race, COMING stat pips) and the
+garage's PAINT / RIMS (`garage.ts addPaintButton`).
 Every race type ends the same way (circuits, rallycross, stages, Dakar, hill climbs, the highway,
 solo or with a field): `moresounds.ts stepFinish` plays the flag (+6 dB) and the cheer when the HUD
 sweeps a new flag; the table opening (`showResultsTable`, `showHighwayTable`: both call

@@ -16,7 +16,7 @@ import type { CarStat } from '../ai/types.ts';
 import type { Livery } from './profile.ts';
 import type { RosterRow, Tyre } from '../cars.ts';
 import { saveProfile } from './profile.ts';
-import { addPane, addButton, addElement, drawLift, addStepRow } from './widgets.ts';
+import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import type { Menu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
@@ -121,7 +121,7 @@ function addPaintButton(menu: Menu, buttonRow: HTMLElement, isRims = false): () 
   return () => {
     const carId = garageCarId(menu);
     const reason = paintLockReason(carId, (menu.profile.levels || {})[carId], isRims);
-    button.disabled = !!reason;
+    lockButton(button, !!reason);
     button.innerHTML = label + (reason ? `<span class="tag">${reason}</span>` : '');
   };
 }

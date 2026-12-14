@@ -100,6 +100,9 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   'menu-tap': { files: ['menu-tap'], mode: 'one', gainDb: -7.2 + MENU_UI_BOOST_DB, group: 'menu' },
   'menu-back': { files: ['menu-back'], mode: 'one', gainDb: -7.6 + MENU_UI_BOOST_DB,
     group: 'menu' },
+  // a greyed-out button pressed (?menudenied=1): the back press's level
+  'menu-denied': { files: ['menu-denied'], mode: 'one', gainDb: -7.6 + MENU_UI_BOOST_DB,
+    group: 'menu' },
   'menu-toggle': { files: ['menu-toggle'], mode: 'one', gainDb: -8.1 + MENU_UI_BOOST_DB,
     group: 'menu' },
   'menu-confirm': { files: ['menu-confirm'], mode: 'one', gainDb: -7.2 + MENU_UI_BOOST_DB,

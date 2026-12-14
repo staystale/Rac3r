@@ -824,6 +824,7 @@
   "lowrange-5": "sfx/lowrange-5.wav",
   "menu-back": "sfx/menu-back.wav",
   "menu-confirm": "sfx/menu-confirm.wav",
+  "menu-denied": "sfx/menu-denied.wav",
   "menu-reset": "sfx/menu-reset.wav",
   "menu-tap": "sfx/menu-tap.wav",
   "menu-toggle": "sfx/menu-toggle.wav",
