@@ -73,7 +73,8 @@
 // and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
 // dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13; trailwheels,
 // hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and b12traffic passed
-// 12-13; soundlevels, oiltanker, rigstart, rigfollow and airework passed 12-13.)
+// 12-13; soundlevels, oiltanker, rigstart, rigfollow and airework passed 12-13; walkstyle passed
+// 12-14.)
 import { envValue } from './debug.ts';
 
 /**
@@ -198,9 +199,6 @@ export const FIX = {
   // and rear edges; with ?lroof=1 also a driving-school roof sign (render/lplates.ts)
   lplates: atLoad('lplates'),
   lroof: atLoad('lroof'),
-  // ?walkstyle=1: the walkthrough cards (guide.ts) painted in the menu's pixel look
-  // (guidestyle.ts); the same words, timing, buttons and taps
-  walkstyle: atLoad('walkstyle'),
   // ?freetrailer=1 (COLLISIONS part 1): a trailer off its pin is a contact body. The contact pass
   // runs for a rig alone on the road once its trailer is free (it ran only with AI or traffic, so
   // the cab and its loose trailer drove through each other), and a trailer fresh off its pin stays

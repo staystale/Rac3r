@@ -16,11 +16,9 @@
 // While open, the guide consumes EVERY tap (main.ts asks it first), so a tap on a card can never
 // steer or press a pedal (CLAUDE.md §4: a tap on the HUD must never also reach the world).
 
-import { COL } from "./world/colours.ts";
 import { LEVEL } from "./world/state.ts";
 import type { HudRects } from './hud/layout.ts';
 import { sfx } from './audiosfx.ts';
-import { FIX } from './core/fixes.ts';
 import { MENU_COL } from './menu/palette.ts';
 import {
   STYLED_BODY_FONT, STYLED_LINE_PX, STYLED_TITLE_PX, bodyStyled, buttonsStyled, dimStyled,
@@ -386,15 +384,6 @@ function edgePoint(rect: Rect, target: { x: number; y: number }) {
   return { x: midX + dx * scale, y: midY + dy * scale };
 }
 
-function roundedRectPath(ctx: CanvasRenderingContext2D, rect: Rect, rad: number) {
-  ctx.moveTo(rect.x + rad, rect.y);
-  ctx.arcTo(rect.x + rect.w, rect.y, rect.x + rect.w, rect.y + rect.h, rad);
-  ctx.arcTo(rect.x + rect.w, rect.y + rect.h, rect.x, rect.y + rect.h, rad);
-  ctx.arcTo(rect.x, rect.y + rect.h, rect.x, rect.y, rad);
-  ctx.arcTo(rect.x, rect.y, rect.x + rect.w, rect.y, rad);
-  ctx.closePath();
-}
-
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   const out = [];
   let line = '';
@@ -482,29 +471,7 @@ function buildGuideScene(ctx: CanvasRenderingContext2D, game: GuideGame, layout:
  */
 function dimGuideScreen(ctx: CanvasRenderingContext2D, target: Rect | null, viewW: number,
   viewH: number, pulse: number) {
-  if (FIX.walkstyle) {
-    dimStyled(ctx, target, viewW, viewH, pulse);
-    return;
-  }
-  ctx.beginPath();
-  ctx.rect(0, 0, viewW, viewH);
-  if (target) roundedRectPath(ctx, target, 10);
-  ctx.fillStyle = 'rgba(8,9,12,0.62)';
-  ctx.fill('evenodd');
-  if (target) {
-    ctx.beginPath();
-    roundedRectPath(ctx, target, 10);
-    // a DARK RIM under the amber: photographed, amber alone nearly vanished on the
-    // light Lab floor
-    ctx.strokeStyle = 'rgba(20,22,27,0.85)';
-    ctx.lineWidth = 6;
-    ctx.stroke();
-    ctx.globalAlpha = 0.55 + 0.45 * Math.sin(pulse * 5);
-    ctx.strokeStyle = COL.warn;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
+  dimStyled(ctx, target, viewW, viewH, pulse);
 }
 
 /**
@@ -557,7 +524,7 @@ function drawGuideArrow(ctx: CanvasRenderingContext2D, box: Rect, target: Rect |
     const len = Math.hypot(tip.x - from.x, tip.y - from.y);
     if (len > 8) {
       const dirX = (tip.x - from.x) / len, dirY = (tip.y - from.y) / len;
-      const arrowColour = FIX.walkstyle ? MENU_COL.accent : COL.warn;
+      const arrowColour = MENU_COL.accent;
       ctx.strokeStyle = arrowColour;
       ctx.fillStyle = arrowColour;
       ctx.lineWidth = 2.5;
@@ -582,32 +549,11 @@ function drawGuideArrow(ctx: CanvasRenderingContext2D, box: Rect, target: Rect |
  * @param box the card box
  * @param lines the wrapped text lines
  * @param pad card padding
- * @param lineH text line height
  * @returns {void}
  */
 function drawGuideCardBody(ctx: CanvasRenderingContext2D, card: GuideCard, box: Rect,
-  lines: string[], pad: number, lineH: number) {
-  if (FIX.walkstyle) {
-    bodyStyled(ctx, card.title, box, lines, pad);
-    return;
-  }
-  ctx.beginPath();
-  roundedRectPath(ctx, box, 10);
-  ctx.fillStyle = 'rgba(20,22,27,0.97)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = COL.warn;
-  ctx.font = guideFont(14, 700);
-  ctx.fillText(card.title, box.x + pad, box.y + pad + 9);
-  ctx.fillStyle = COL.hudText;
-  ctx.font = guideFont(13, 500);
-  lines.forEach((line, i) => ctx.fillText(
-    line, box.x + pad, box.y + pad + 18 + 6 + i * lineH + lineH / 2,
-  ));
+  lines: string[], pad: number) {
+  bodyStyled(ctx, card.title, box, lines, pad);
 }
 
 /**
@@ -625,27 +571,7 @@ function drawGuideButtons(ctx: CanvasRenderingContext2D, state: GuideState, box:
   const nextB = { x: box.x + box.w - pad - 84, y: btnY, w: 84, h: btnH };
   const skipB = { x: nextB.x - 8 - 66, y: btnY, w: 66, h: btnH };
   const lastCard = state.idx === state.deck.length - 1;
-  if (FIX.walkstyle) {
-    buttonsStyled(ctx, nextB, skipB, lastCard);
-    return { nextB, skipB, lastCard, btnY };
-  }
-  ctx.beginPath();
-  roundedRectPath(ctx, nextB, 8);
-  ctx.fillStyle = 'rgba(76,194,160,0.95)';
-  ctx.fill();
-  ctx.textAlign = 'center';
-  ctx.font = guideFont(12.5, 700);
-  ctx.fillStyle = '#0d1a16';
-  ctx.fillText(lastCard ? 'DONE' : 'NEXT', nextB.x + nextB.w / 2, nextB.y + btnH / 2);
-  if (!lastCard) {
-    ctx.beginPath();
-    roundedRectPath(ctx, skipB, 8);
-    ctx.fillStyle = 'rgba(255,255,255,0.10)';
-    ctx.fill();
-    ctx.fillStyle = COL.hudText;
-    ctx.font = guideFont(12, 600);
-    ctx.fillText('SKIP', skipB.x + skipB.w / 2, skipB.y + btnH / 2);
-  }
+  buttonsStyled(ctx, nextB, skipB, lastCard);
   return { nextB, skipB, lastCard, btnY };
 }
 
@@ -666,14 +592,7 @@ function drawGuideDots(ctx: CanvasRenderingContext2D, state: GuideState, box: Re
   const dotsW = skipB!.x - box.x - pad - 6;
   const step = Math.min(11, dotsW / deck.length);
   for (let i = 0; i < deck.length; i++) {
-    if (FIX.walkstyle) {
-      dotStyled(ctx, box.x + pad + 4 + i * step, btnY + btnH / 2, i === idx);
-      continue;
-    }
-    ctx.beginPath();
-    ctx.arc(box.x + pad + 4 + i * step, btnY + btnH / 2, i === idx ? 3.5 : 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = i === idx ? COL.warn : 'rgba(255,255,255,0.30)';
-    ctx.fill();
+    dotStyled(ctx, box.x + pad + 4 + i * step, btnY + btnH / 2, i === idx);
   }
 }
 
@@ -707,16 +626,16 @@ function drawGuide(state: GuideState, ctx: CanvasRenderingContext2D, game: Guide
 
   // ---- the card: size it, then place it clear of the target
   const cardW = Math.min(300, viewW - MARGIN * 2), pad = 12;
-  const lineH = FIX.walkstyle ? STYLED_LINE_PX : 17;
-  const titleH = FIX.walkstyle ? STYLED_TITLE_PX : 18;
-  ctx.font = FIX.walkstyle ? STYLED_BODY_FONT : guideFont(13, 500);
+  const lineH = STYLED_LINE_PX;
+  const titleH = STYLED_TITLE_PX;
+  ctx.font = STYLED_BODY_FONT;
   const lines = wrap(ctx, text || '', cardW - pad * 2);
   const btnH = 36;
   const cardH = pad + titleH + 6 + lines.length * lineH + 10 + btnH + pad;
   const box = placeGuideBox(target, cardW, cardH, viewW, viewH);
 
   drawGuideArrow(ctx, box, target);
-  drawGuideCardBody(ctx, card, box, lines, pad, lineH);
+  drawGuideCardBody(ctx, card, box, lines, pad);
   // buttons: NEXT (or DONE) on the right, SKIP left of it, dots on the left
   const { nextB, skipB, lastCard, btnY } = drawGuideButtons(ctx, state, box, pad, btnH);
   drawGuideDots(ctx, state, box, skipB, pad, btnY, btnH);

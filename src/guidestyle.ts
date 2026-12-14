@@ -1,4 +1,4 @@
-// guidestyle.ts - THE WALKTHROUGH CARDS IN THE MENU'S LOOK (?walkstyle=1): the same cards, text,
+// guidestyle.ts - THE WALKTHROUGH CARDS IN THE MENU'S LOOK: the same cards, text,
 // timing, buttons and taps as guide.ts; only what is painted changes. The menu's own pieces
 // (menu/pixelstyle.ts, menu/loadscreen.ts): a near-black pane with a 2 px black edge, the
 // burnt-brown inner line and the hard shadow; the title in the title face in ember red; the

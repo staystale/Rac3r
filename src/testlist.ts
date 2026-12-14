@@ -25,17 +25,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'other car, or any plate without the switch.',
   },
   {
-    id: 'walkstyle',
-    added: '2026-12-14',
-    name: 'Walkthrough cards in the menu look',
-    where: 'Test link + &walkstyle=1&guide=1: start a race; the first card (STEER) opens after the '
-      + 'fly-in; the ? chip replays it',
-    try: 'The card in the menu look (pane, ember title, pixel buttons). Same words, same NEXT / '
-      + 'SKIP, same dimmed hole round the control. Check upright and sideways.',
-    wrong: 'Text cut off or overlapping, a card covering what it points at, a button that does not '
-      + 'respond, other fonts than the menu, or any change without the switch.',
-  },
-  {
     id: 'freetrailer',
     added: '2026-12-14',
     name: 'A trailer that has come off its pin is solid',

@@ -120,7 +120,7 @@ restart in the menu, as before. No fly-in follows it (`holdRace` ends at once: t
 and plain-text colour); the stages and the 300 ms minimum are as without it. A tip about a
 control or rule the game does not have is left out of the list, not reworded.
 
-?walkstyle (`guidestyle.ts`, called from `guide.ts`): every how-to-play and rules card is painted in the
+THE WALKTHROUGH CARDS' LOOK (passed 12-14, the default; `guidestyle.ts`, called from `guide.ts`): every how-to-play and rules card is painted in the
 menu's look - the loading screen's pane (black edge, burnt-brown inner line, hard shadow), the title in
 the title face in ember red, the words in the small face, NEXT / DONE in the ember of an action, SKIP in
 the dull face, square ember dots, the target's rim and the arrow in the menu's ember (`MENU_COL`). The

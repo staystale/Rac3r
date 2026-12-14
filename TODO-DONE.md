@@ -19,6 +19,10 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-14 MORNING (owner: "walkthrough style change pass"), the default - walkstyle
+
+- [x] WALKTHROUGH RESTYLE (owner 12-13: "it looks weird, like our original colour scheme, wrong now"): the walkthrough / rules cards (guide.ts) in the modern menu style (check the Menu Redesign artifact and the live menus first); show the owner ONE card before/after first; behind a switch. Then every new event type's first-time intro is thorough (NOTES). LOOK-FIRST BUILT (worker BB, worker/lookfirst, switch ?walkstyle): the STEER card (first a new player sees) in the menu look; the cards share one paint path, so every deck card changes (src/guidestyle.ts, hooks in guide.ts); words, timing, buttons, taps unchanged; NOT PASSED: owner to judge before it is used for the rest. PHONE: &walkstyle=1&guide=1. PASSED 12-14: switch, gates, the old amber/teal paint path and the testlist entry removed (foreman).
+
 ## PASSED 12-13 NIGHT (owner: "you can pass the AI rework, it seems fine"), the default - airework
 
 Made the default by the foreman (9c283cb7).
