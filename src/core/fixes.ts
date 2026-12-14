@@ -265,6 +265,10 @@ export const FIX = {
   // road in the Zagorje hills with cut and patched stretches, villages and vineyards, traced from
   // the map with its heights, half scale (world/levels/croatia.ts)
   croatia: atLoad('croatia'),
+  // ?estonia=1: the Estonia rally stage (Rally Estonia) in the menu: a fast gravel county road east
+  // of Elva with big authored jumps, pine and birch forest and open fields, traced from the map
+  // with its heights, half scale (world/levels/estonia.ts)
+  estonia: atLoad('estonia'),
   // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
   // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
   // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the

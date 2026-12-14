@@ -33,6 +33,7 @@ export const LAP_METRES: Record<string, number> = {
   'dieatona-road': 2883.3,
   'dongington': 2009.9,
   'dongington-national': 1598.9,
+  'estonia': 2650.0,
   'fafe': 2190.0,
   'goodwoody': 1905.4,
   'grass-track': 443.2,

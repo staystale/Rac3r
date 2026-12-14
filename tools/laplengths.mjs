@@ -18,6 +18,7 @@ process.env.CORSICA = '1';
 process.env.MEXICO = '1';
 process.env.JAPAN = '1';
 process.env.CROATIA = '1';
+process.env.ESTONIA = '1';
 const { LEVELS } = await import('../src/world/levels/index.ts');
 const { lapOf } = await import('../src/world/levels/category.ts');
 const { addStageLevels } = await import('../src/stagegen.ts');

@@ -2,7 +2,7 @@
 // Rally de Portugal's Fafe gravel; panzer: the Rallye Deutschland's Panzerplatte concrete-slab
 // range road; condor: Argentina's Altas Cumbres gravel; whaanga: New Zealand's Whaanga Coast Road;
 // corsica: Corsica's D 56 mountain tarmac; mexico: Guanajuato's hill gravel; japan: the Asuke
-// hills tarmac; croatia: a Zagorje county road tarmac),
+// hills tarmac; croatia: a Zagorje county road tarmac; estonia: a south Estonia gravel road),
 // the Sardinia trace (tools/sardiniatrace.mjs) with the stage as an argument. Road
 // stages at half scale. The OSM ways in tools/venues/<stage>.osm.json ((c) OpenStreetMap
 // contributors, ODbL), heights in tools/venues/<stage>.elev.json (EU-DEM 25 m, Copernicus, via
@@ -24,7 +24,7 @@
 //      every OUT_M game m and its rise there.
 // Reports the course, the turns, the grades, every hairpin before / after, and the closest two
 // parts of the road come (centre to centre, parts over APART_M apart along it).
-//   node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga|corsica|mexico|japan|croatia [--fetch] [--dry]
+//   node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga|corsica|mexico|japan|croatia|estonia [--fetch] [--dry]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 // the stages: the OSM ways in the order driven (each joins the one before at a node; the first
@@ -58,12 +58,15 @@ const STAGES = {
   japan: { ways: [117257684, 117261305], startNear: [35.2161, 137.3236], courseM: 5000,
     fromM: 3500, upper: 'JAPAN', title: 'JAPAN', what: 'The Asuke hills road (Aichi 490 / 19), tarmac',
     dataset: 'srtm30m', heights: 'SRTM 30 m (NASA)' },
+  estonia: { ways: [41809880, 1294723531, 1294723532, 1187910747], startNear: [58.1661, 26.7747],
+    courseM: 5300, fromM: 900, upper: 'ESTONIA', title: 'ESTONIA',
+    what: 'The Veski - Prangli gravel road in south Estonia, south-east' },
   croatia: { ways: [162470558, 1079586087, 1132078778, 1132078777], startNear: [46.0328, 15.7732],
     courseM: 5000, upper: 'CROATIA', title: 'CROATIA',
     what: 'The Zagorje county road 2215 tarmac, north to south' },
 };
 const STAGE = process.argv[2];
-if (!STAGES[STAGE]) throw new Error('usage: node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga|corsica|mexico|japan|croatia [--fetch] [--dry]');
+if (!STAGES[STAGE]) throw new Error('usage: node tools/wrcstagetrace.mjs fafe|panzer|condor|whaanga|corsica|mexico|japan|croatia|estonia [--fetch] [--dry]');
 // the heights' Open Topo Data dataset and its name (EU-DEM covers Europe only)
 const DATASET = STAGES[STAGE].dataset || 'eudem25m';
 const HEIGHTS_NAME = STAGES[STAGE].heights || 'EU-DEM 25 m (Copernicus)';

@@ -84,6 +84,7 @@ import { buildCorsica, CORSICA_KM_M, CORSICA_NAME } from "./corsica.ts";
 import { buildMexico, MEXICO_KM_M, MEXICO_NAME } from "./mexico.ts";
 import { buildJapan, JAPAN_KM_M, JAPAN_NAME } from "./japan.ts";
 import { buildCroatia, CROATIA_KM_M, CROATIA_NAME } from "./croatia.ts";
+import { buildEstonia, ESTONIA_KM_M, ESTONIA_NAME } from "./estonia.ts";
 import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
 import { buildSafari, SAFARI_KM_M, SAFARI_NAME } from "./safari.ts";
@@ -469,8 +470,8 @@ if (FIX.whaanga) LEVELS.push({ id: 'whaanga', name: WHAANGA_NAME, _lap: () => WH
 // THE TEST CENTRE (testcentre.ts): the learner-driver training ground, behind its switch
 if (FIX.tcmap) LEVELS.push({ id: 'testcentre', name: TEST_CENTRE_NAME,
   _build: buildTestCentre } as Level);
-// CORSICA, MEXICO, JAPAN and CROATIA (corsica.ts, mexico.ts, japan.ts, croatia.ts): the tenth to
-// thirteenth traced WRC stages, each behind its switch
+// CORSICA, MEXICO, JAPAN, CROATIA and ESTONIA (corsica.ts to estonia.ts): the tenth to
+// fourteenth traced WRC stages, each behind its switch
 if (FIX.corsica) LEVELS.push({ id: 'corsica', name: CORSICA_NAME, _lap: () => CORSICA_KM_M,
   _build: buildCorsica } as Level);
 if (FIX.mexico) LEVELS.push({ id: 'mexico', name: MEXICO_NAME, _lap: () => MEXICO_KM_M,
@@ -479,3 +480,5 @@ if (FIX.japan) LEVELS.push({ id: 'japan', name: JAPAN_NAME, _lap: () => JAPAN_KM
   _build: buildJapan } as Level);
 if (FIX.croatia) LEVELS.push({ id: 'croatia', name: CROATIA_NAME, _lap: () => CROATIA_KM_M,
   _build: buildCroatia } as Level);
+if (FIX.estonia) LEVELS.push({ id: 'estonia', name: ESTONIA_NAME, _lap: () => ESTONIA_KM_M,
+  _build: buildEstonia } as Level);

@@ -7,8 +7,13 @@ import { lcg } from '../../core/random.ts';
 import { querySubtrack } from '../tyrewall.ts';
 import type { Prop, Subtrack } from '../types.ts';
 
-/** One jump crest: where its top is (road m), its height and half length (m). */
-export interface Jump { at: number; height: number; half: number }
+/**
+ * One jump crest: where its top is (road m), its height and half length (m). `straightR` and
+ * `apartM` loosen placeJumps' rules for a road that never runs straight (the least radius over the
+ * crest's run, and the least m to the nearest crest), none for Ouninpohja's own.
+ */
+export interface Jump { at: number; height: number; half: number; straightR?: number;
+  apartM?: number }
 
 // the jumps wanted: a gentle one first (it teaches the next), then bigger; the road distance each
 // is looked for near (m), its height and half length (m). The crest's radius is 2 L^2 / (H pi^2)
@@ -19,6 +24,8 @@ const WANTED: Jump[] = [
 // m: the span a radius is measured over (shorter reads the smoothing's noise)
 const RADIUS_SPAN_M = 40;
 const STRAIGHT_R = 220, BEFORE_M = 80, AFTER_M = 50, SEARCH_M = 600;
+// m: the least distance between two crests
+const APART_M = 400;
 // forest: m along between two tries each side, the chance a try plants one, the band past the
 // road's edge (the first FOREST_FROM_M bare), a tree's size (s, m)
 const TREE_EVERY_M = 12, TREE_CHANCE = 0.68, FOREST_FROM_M = 6, FOREST_BAND_M = 30,
@@ -80,8 +87,9 @@ export function placeJumps(sub: Subtrack, finish: number, wanted: Jump[] = WANTE
       for (const sign of [1, -1]) {
         const where = want.at + sign * shift;
         if (where < 150 || where > finish - 200) continue;
-        if (out.some((jump) => Math.abs(jump.at - where) < 400)) continue;
-        if (leastRadius(sub, where - BEFORE_M, where + AFTER_M) >= STRAIGHT_R) {
+        if (out.some((jump) => Math.abs(jump.at - where) < (want.apartM ?? APART_M))) continue;
+        const need = want.straightR ?? STRAIGHT_R;
+        if (leastRadius(sub, where - BEFORE_M, where + AFTER_M) >= need) {
           best = where;
           break;
         }
