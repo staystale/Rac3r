@@ -14,6 +14,10 @@ import { LEVEL } from '../world/state.ts';
 import { FIX } from '../core/fixes.ts';
 import { showDakarMap } from './dakarmap.ts';
 import { pulseElements, stopResultsPulse } from './resultspulse.ts';
+import { racerLabel } from './racername.ts';
+
+// the most letters of a name on a narrow screen: with a BEST column, or without one
+const NAME_CAP = 7, NAME_CAP_WIDE = 10;
 
 /**
  * IN-SESSION PAUSE (spec §4 step 3): the track and car stay loaded until you leave. Car swap
@@ -150,15 +154,6 @@ function formatRaceTime(time: number) {
 }
 
 /**
- * The results label of a racer.
- * @param racer a flow result row
- * @returns YOU or #number
- */
-function nameRacer(racer: ResultRow) {
-  return racer.player ? 'YOU' : '#' + racer.num;
-}
-
-/**
  * The HIGHWAY race distance (highwayrace.js): how far up the road a car got.
  * @param metres distance in metres
  * @returns the distance in km
@@ -209,13 +204,14 @@ function addRepairsLine(panel: HTMLElement, racers: ResultRow[]) {
  * @param grid the results grid
  * @param racer a flow result row
  * @param cls the row class
+ * @param label the racer's name (racername.ts)
  */
-function addRacerCells(grid: HTMLElement, racer: ResultRow, cls: string) {
+function addRacerCells(grid: HTMLElement, racer: ResultRow, cls: string, label: string) {
   addElement(grid, 'div', 'P' + racer.pos, cls);
   const cell = addElement(grid, 'div', '', cls);
   const swatch = addElement(cell, 'span', '', 'sw');
   swatch.style.background = racer.paint || '#e8e8ee';
-  cell.appendChild(document.createTextNode(nameRacer(racer)));
+  cell.appendChild(document.createTextNode(label));
 }
 
 /**
@@ -238,7 +234,7 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
     addElement(grid, 'div', head, 'h');
   for (const racer of racers) {
     const cls = racer.player ? 'me' : '', over = racer.done != null;
-    addRacerCells(grid, racer, cls);
+    addRacerCells(grid, racer, cls, racerLabel(racer, menu.profile, NAME_CAP));
     addElement(grid, 'div', over ? formatRaceTime(racer.done!) : formatKm(racer.dist!), cls);
     addElement(grid, 'div', racer.pos === 1 ? '' : over ? '+' + racer.gap!.toFixed(2)
       : '-' + Math.round(racer.gapM!) + ' m', cls);
@@ -313,7 +309,7 @@ function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
     'div', head, 'h');
   for (const racer of racers) {
     const cls = racer.player ? 'me' : '';
-    addRacerCells(grid, racer, cls);
+    addRacerCells(grid, racer, cls, racerLabel(racer, menu.profile, NAME_CAP));
     addElement(grid, 'div', racer.dnf ? 'DNF' : (racer.est ? '~' : '') + fmt(racer.total), cls);
     addElement(grid, 'div', racer.pos === 1 || racer.dnf ? '' : '+' + racer.gap!.toFixed(2), cls);
     addElement(grid, 'div', racer.best != null ? fmt(racer.best) : '-', cls);
@@ -365,6 +361,8 @@ function penaltyColumns(racers: ResultRow[], narrow: boolean): PenColumn[] {
  */
 function showPenaltyTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   const racers = flow.results, cols = penaltyColumns(racers, window.innerWidth <= 480);
+  // (a BEST column leaves less room for the name on a narrow screen)
+  const cap = cols.some((col) => col.head === 'BEST') ? NAME_CAP : NAME_CAP_WIDE;
   const panel = addPane(menu, true);
   addElement(panel, 'h2', 'RESULTS');
   addElement(panel, 'div', act.name + ' · ' + (flow.stage ? 'STAGE · STAGGERED'
@@ -376,7 +374,7 @@ function showPenaltyTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   }
   for (const racer of racers) {
     const cls = racer.player ? 'me' : '';
-    addRacerCells(grid, racer, cls);
+    addRacerCells(grid, racer, cls, racerLabel(racer, menu.profile, cap));
     for (const col of cols) addElement(grid, 'div', col.text(racer), col.pen ? 'pen' : cls);
   }
   startJingleIfAsked(grid, act);
@@ -412,7 +410,7 @@ function addPodiumStep(menu: Menu, pod: HTMLElement, flow: ResultsFlow, racer: R
   canvas.style.width = Math.round(canvas.width * 2) + 'px';
   canvas.style.height = Math.round(canvas.height * 2) + 'px';
   col.appendChild(canvas);
-  addElement(col, 'div', nameRacer(racer), racer.player ? '' : '');
+  addElement(col, 'div', racerLabel(racer, menu.profile, NAME_CAP_WIDE, true));
   addElement(col, 'div', flow.highway ? formatKm(racer.dist!) : racer.dnf ? 'DNF'
     : (racer.est ? '~' : '') + formatRaceTime(racer.total));
   const stepEl = addElement(col, 'div', String(racer.pos), 'step');

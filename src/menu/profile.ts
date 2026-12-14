@@ -35,6 +35,7 @@ export interface Profile {
   // the Story's trophies (SETTINGS > ACCOLADES, menu/accolades.ts): Story adds one per win - its
   // name and when (as shown)
   trophies?: { name: string; won: string }[];
+  name?: string;   // ?names: the player's own name (SETTINGS), shown on the results
 }
 
 // PLAYER PROFILE (spec §5): unlocked cars, active car, last track. Every car is SEEDED unlocked for

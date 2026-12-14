@@ -30,6 +30,7 @@ import { levelsOf, faultMods, levelMods, rallyLevels, rallyBuildSpec } from '../
 import { looksOf } from '../upgradelooks.ts';
 import { stockToughness } from '../carchassis.ts';
 import { aiBuildFor } from './aiupgrades.ts';
+import { dealDriverNames, giveDriverName } from './gridnames.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
 // in different colours + numbers). Each is { car, drv }: a real car stepped by the same physics on
@@ -429,7 +430,7 @@ export function spawnAI(count: number = shared.aiCount) {
   }
   shared.gridSlot = drawGridSlot(count);
   const seed = 1 + Math.floor(Math.random() * 1e6), ids = aiCarIds(count, seed),
-    nums = aiNumbers(count, seed);
+    nums = aiNumbers(count, seed), driverNames = dealDriverNames(count, seed);
   // (your levels put your road version in its rally class)
   const yours = game.car.levels, rallyField = !!yours && !!buildClassAt(game.car.spec.id, yours);
   // (a towing rig at the back, each slot as long as its car - game/gridlen.ts)
@@ -444,6 +445,7 @@ export function spawnAI(count: number = shared.aiCount) {
     car.spec = { ...car.spec, id: car.spec.id + '#' + (i + 2), paint, trim, ...aiPaintParts(i) };
     car.num = nums[i];
     car.spec.num = nums[i];
+    giveDriverName(car, driverNames[i]);
     // the field from the AI DRIVERS dials (the difficulty's preset unless moved)
     const tune = shared.aiTune || tuneOf(shared.aiDiff);
     const drv = createAIDriver(LEVEL, aiTraits(shared.aiDiff, i, count, seed, tune)),

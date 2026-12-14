@@ -254,4 +254,10 @@ export const FIX = {
   // grip on loose ground too (ai/planBrake.ts bendsTakeGrip; it was grip 0.7 and up only): on
   // gravel the pro AI braked at the limit into a bend taking 0.5-0.7 g across, slid and ran wide
   gravelai: atLoad('gravelai'),
+  // ?names=1 (owner 12-14): every AI racer has a driver name (a parody pun, drivernames.ts, dealt
+  // by the race's seed, game/gridnames.ts) shown with its number on the results table and podium;
+  // SETTINGS takes your own name (menu/namefield.ts, checked by namefilter.ts: swearing, slurs and
+  // spaced / dotted / leetspeak spellings turned down), kept in the profile, shown on your row
+  // (YOU when none)
+  names: atLoad('names'),
 };

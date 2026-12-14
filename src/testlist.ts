@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'names',
+    added: '2026-12-14',
+    name: 'Driver names: the AI on the results, your own name in Settings',
+    where: 'Test link + &names=1 (&resultspen=1 too for the phone table): a race with AI, then '
+      + 'RESULTS; and SETTINGS (main or pause menu), the YOUR NAME field at the top',
+    try: 'Each AI car has a pun on a real driver beside its number (#12 SEBASTIEN LOBE; on a '
+      + 'phone upright only the surname, cut with ... when long). Type your name in SETTINGS '
+      + 'and SAVE: it shows on your results row and podium step (YOU when empty). Try a rude '
+      + 'one, spaced or dotted or with digits (f u c k, sh1t, a s s): it says THAT NAME IS NOT '
+      + 'ALLOWED. Innocent ones (Hancock, Essex, Dickens, Cassidy) are fine.',
+    wrong: 'A name cut off with no dots, text overlapping or running past the table upright or '
+      + 'sideways, a rude name saved, an innocent name refused, the same AI name twice in a '
+      + 'race, or anything different with the switch off.',
+  },
+  {
     id: 'lorrysounds',
     added: '2026-12-14',
     name: 'Lorry air brake and reverse beeper',

@@ -151,6 +151,16 @@ ${PRESS_BLINK_CSS}
 #menu button.on.is-locked:active { background: ${HOT}; color: #1a0604;
   text-shadow: 1px 1px 0 #ffb070;
   box-shadow: inset 2px 0 0 #ff9a50, inset -2px 0 0 #a8121a, 4px 4px 0 #000; }
+/* the player's name field (menu/namefield.ts, ?names) and its line: red when turned down */
+#menu .namein { flex: 1; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 0 10px;
+  font: 700 16px R3Head, monospace; letter-spacing: .06em; text-transform: uppercase;
+  color: #f6eee6; background: #17141b; border: 2px solid #000; box-shadow: inset 0 0 0 2px #3a2018;
+  outline: none; }
+#menu .namein:focus { box-shadow: inset 0 0 0 2px #ff7a2a; }
+#menu .namein.bad { box-shadow: inset 0 0 0 2px #ff3a2a; }
+#menu .msg { font-family: R3Small, monospace; font-weight: 400; font-size: 18px;
+  text-align: left; color: #ff3a2a; }
+#menu .msg.ok { color: #4fd8ff; }
 /* the old sheet spaced its letters wide; the pixel faces are wide already */
 #menu button, #menu .cat .nm, #menu .card .nm, #menu .picker .val, #menu .picker .cap,
 #menu .stats b, #menu .podium .step { letter-spacing: .02em; }

@@ -26,7 +26,7 @@ import { FIX } from './core/fixes.ts';
 // WAIT_TOP3 s for the rest of the top 3.
 /** A racer's car as the race flow reads it (progress, penalties, the bill). */
 export interface FlowCar {
-  num?: number; spec: { paint?: string }; dmgBill?: number;
+  num?: number; spec: { paint?: string }; dmgBill?: number; driverName?: string;
   _jokers?: number; _cutPen?: number;   // jokers taken; track-cut seconds (RX)
   _pitPen?: number;   // ?pitstops: a compulsory stop missed (game/pitstop.ts), s
   _fuelPen?: number;   // a reset run dry (game/fuel.ts), s

@@ -10,9 +10,12 @@ import { showAccolades } from './accolades.ts';
 import { showSound } from './settingssound.ts';
 import { showCredits } from './credits.ts';
 import { getSoundApi } from '../audiogroups.ts';
+import { FIX } from '../core/fixes.ts';
+import { addNameField } from './namefield.ts';
+import type { Profile } from './profile.ts';
 
 // what one menu context needs here (menu.ts builds it)
-interface Menu { root: HTMLElement; openedAt: number }
+interface Menu { root: HTMLElement; openedAt: number; profile?: Profile }
 const STICK_PX = 38, LOCK_DEG = 32, SHOW_V = 120 / 3.6;
 type FeelKey = keyof typeof STEER_FEEL;
 
@@ -140,6 +143,7 @@ export function addFootRow(menu: Menu, panel: HTMLElement, back: () => void,
 export function showSettings(menu: Menu, back: () => void, resume?: () => void): void {
   const panel = addPane(menu, false) as HTMLElement;
   addElement(panel, 'h2', 'SETTINGS');
+  if (FIX.names && menu.profile) addNameField(menu, panel, menu.profile);
   addButton(menu, panel, 'STEERING CONTROLS ›',
     () => showSteering(menu, () => showSettings(menu, back, resume), resume));
   // the volumes: the one SOUND screen, also reached from the pause menu (menu/settingssound.ts)

@@ -1,0 +1,51 @@
+// menu/racername.ts - how a racer is named on the results (?names): an AI racer its number and
+// driver name (the surname alone, cut with an ellipsis, on a phone-portrait screen), the player
+// the name set in SETTINGS (YOU when none). Off: #number and YOU, as before.
+import { FIX } from '../core/fixes.ts';
+import type { ResultRow } from './menutypes.ts';
+import type { Profile } from './profile.ts';
+
+/** The widest screen (px) that counts as phone-portrait: the narrow table. */
+export const NARROW_PX = 480;
+// the screen width the table's name caps are set for, and the px one more letter costs
+const BASE_PX = 390, LETTER_PX = 7.5;
+
+/**
+ * A name cut to a number of letters, with an ellipsis where it was cut.
+ * @param name the name
+ * @param cap the most letters shown
+ * @returns the name, cut if it was longer
+ */
+export function cutName(name: string, cap: number): string {
+  return name.length > cap ? name.slice(0, cap - 1) + '\u2026' : name;
+}
+
+/**
+ * How many letters of a name a narrow table has room for: the cap for a 390 px screen, a letter
+ * more or less for each 7.5 px of width more or less.
+ * @param base the cap at 390 px
+ * @returns the cap here (3 at the least)
+ */
+function narrowCap(base: number): number {
+  return Math.max(3, base + Math.floor((window.innerWidth - BASE_PX) / LETTER_PX));
+}
+
+/**
+ * The results label of a racer.
+ * @param racer a flow result row
+ * @param profile the profile (the name the player set in SETTINGS)
+ * @param cap the most letters of a name on a 390 px screen
+ * @param podium true for a podium step: the name alone, cut to the cap on every screen
+ * @returns YOU or #number, or with ?names the driver name too
+ */
+export function racerLabel(racer: ResultRow, profile: Profile, cap: number,
+  podium = false): string {
+  if (!FIX.names) return racer.player ? 'YOU' : '#' + racer.num;
+  const own = profile.name || 'YOU', full = racer.car.driverName;
+  const narrow = podium || window.innerWidth <= NARROW_PX;
+  const room = podium ? cap : narrowCap(cap);
+  if (racer.player) return narrow ? cutName(own, room) : own;
+  if (!full) return '#' + racer.num;
+  if (podium) return cutName(full.split(' ').pop()!, room);
+  return '#' + racer.num + ' ' + (narrow ? cutName(full.split(' ').pop()!, room) : full);
+}
