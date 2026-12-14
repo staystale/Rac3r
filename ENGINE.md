@@ -374,6 +374,20 @@ airFlags` marks the path points between a ramp bump's lip and where a car lands 
 ahead of it (centre + a quarter of its length); with the switch on the backward pass lets no braking
 count there (speed[i] = the next point's). Only levels with a ramp and a table on the line: Nitrous
 Nook's main line (26 points) and L.A. Lively's joker lane (39); the other RX tracks have none.
+?dirtbank (12-14, behind the switch): the second Nitrous Nook wedge (diff 3, main line near (-69,-70), ~1100 m,
+after the crossover diagonal: 6 resets in 5 of 16 runs with ?nookwedge on). Dump (tools/scratch/_nookwedge.mjs,
+_nookmu.mjs): the plan was right for the LINE (mu 1.06 racetarmac, vT 16.6 at R 41-63), but the car braked 34 -> 17
+m/s through the bend's entry at a steady 0.6 pedal (8.5 m/s2) and its front slid (slip 0.25-0.4 rad, steer
+capped by the understeer cap), so it ran 0.2 -> 6 m off the line, onto mud (0.45) and the bank (`steepClamp`).
+`ai/planBrake.ts brakeLeft` took the cornering grip as the friction circle's full radius (grip x the
+car's steady cornering g); a front braking that hard slides well inside that. With the switch on the circle is
+0.8 of it (`COMBINED_SHARE`), so the plan brakes earlier into bends and arrives slower. Tried first and
+dropped: full pedal while steering over the plan (turnShare): no change. Lone rally-4x4, 6 laps, 16 seeds,
+?nookwedge on both sides, off -> on: Nitrous Nook d3 6 resets -> 0, race time 412.1 -> 403.9 s, d1/d2 +1.5/+0.6 s;
+elsewhere the race is 0.3-1.6 % slower (Slidden Hill +4.1/+4.5/+4.4 s of 270-293, Knobhill +1.0/+0.6/+0.7, Holjes
++3.7/+2.1/+2.3, Pembreezy RX +3.3/+2.4/+2.2, L.A. Lively +0.5/-1.5/+0.2), off-road seconds within 0.3 s, resets 0
+(Holjes d2 1 -> 0). Stages (aidrivecheck, rally-4x4, 1 run per level): Sahara Sandpants 125.8/123.5/123.6 s ->
+125.7/123.4/124.0; a generated forest 102.3/97.7/97.9 -> 102.3/99.4/97.7 (off-road 0.2 -> 2.4 s at the middle one).
 THE AI REWORK A, C, D (default 11-29): the speed plan's tight-corner factor is R / (R + 2 m)
 (`line.ts R_TIGHT`, was 6 m); the throttle opens within the grip circle the turn leaves
 (`ai/exitthrottle.ts`); one foot on the pedals - a pressed brake wins, the throttle then waits
