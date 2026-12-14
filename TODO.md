@@ -8,7 +8,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 RUNNING: BA worker/dakar456 (Dakar 4-6: canyon / dune sea / salt lake on
 the same builder, own hours, ?dakar456, names proposed); AX worker/nookwedge follow-up (the second
-Nitrous Nook wedge site ~1100 m, ?dirtbank).
+Nitrous Nook wedge site ~1100 m, ?dirtbank). BB worker/lookfirst (?lplates: ONE learner car, the Pickanto, plates
+front/rear + roof sign; ?walkstyle: ONE walkthrough card restyled, before/after).
 MERGED SINCE 01:30: ?nookwedge (entry BUGS), car batch 14 (entry CAR BATCH 14), ?loadall + ?loadtips
 (entry LOADING SCREENS; 8 tips held for the owner's wording).
 FOR THE OWNER: sounds on _listen/missing-sounds (AV: engine death 1-3, air brake 1-3, reverse beep
