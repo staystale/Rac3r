@@ -325,3 +325,10 @@ Left over / decisions for the owner: no bollard sprite exists (none used); the e
 the lamp plan (category test) adds its own floodlights round the floor and a double row of
 street lights; the forecourt start is a later step (the spawn is on the ring so lap, RESET and the
 line work as they do on every circuit); a tarmac zone's edge is crisp only as a boxed panel.
+
+## Owner 12-14: gating, refined
+
+- Test mode is greyed in the main menu until the player has tried the test in Story (started the
+  Test Centre missions) or backed out of Story.
+- From then until the licence, Test mode is open but offers only the Test Centre level.
+- After the licence, every level and mode is open.
