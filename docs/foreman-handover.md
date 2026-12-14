@@ -1,8 +1,23 @@
 # Foreman handover
 
 Kept current as the work goes (owner 11-12: "update the handover as we go"). Last updated
-2026-12-14 (01:30). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
+2026-12-14 (day). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
+
+## Where we are (12-14 day, owner awake)
+
+Foreman round300 head; SERVED. Order of work: TODO.md section 0. Morning page (untracked, served):
+_listen/morning/ (PLAY link with every switch under test, SOUNDS, pictures); keep its link current.
+OWNER 12-14: passed walkstyle (default, foreman), car batch 14 (default, BF, [sim]: simhash now
+f67964e9), L-plate design (stays behind ?lplates until the Test Centre wires it). Sounds picked:
+engine-death-3, reverse-beep-1, airbrake-5. Engine death plan OK'd + oil light on at a leak (BE
+building). Spikes Peak left (never steep AND snowy). dirtbank kept. 3 tip rewordings in (23 tips).
+WORKERS: BE a674123383f0dd2f1 enginedeath; BA a02e55d15623a4100 dakar456 follow-up (salt lake resets);
+BG a91355859d05b1331 overbrake (AI drops the brake in an over-slide on stages).
+LESSONS: worker branches are LOCAL - briefs say DO NOT PUSH (every push = a 50 min CI run; 5 cancelled).
+Never `git add` a whole folder in rac3r-wt (my untracked scratch got swept into a merge; untracked
+again in 516029a1). Merges from older bases resurrect passed switches (walkstyle came back twice):
+grep fixes.ts/testlist.ts after every merge.
 
 ## Where we are (12-14 01:30, owner asleep since ~23:00)
 
