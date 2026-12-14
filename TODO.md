@@ -67,7 +67,7 @@ cuts); (6) hittable pebbles/small stones missing on off-road levels (all of them
 off-road mistakes even at the top difficulty - tune the one AI to drive at the edge, quicker, fewer mistakes,
 skill-scaled; plus DRIFT: AI slide control for drift events, maybe used off-road (plan discussed); (8) oil/fluids
 do not soak into soft surfaces (sand, dirt); (9) fuel/oil/milk splashes and bow waves use water's colours - each
-fluid its own colours.
+fluid its own colours. (10, owner 12-14) every WRC stage labelled as WRC in the menu: menu/tracks.ts KIND - turini (+1/2), ouninpohja, sardinia, safari, acropolis, fafe, panzer, condor, whaanga, corsica, mexico, japan, croatia (+ estonia) from "RALLY STAGE · X" to "WRC · X" (with the menu fixes job, behind its switch); Killder and Sweaty Lamb are not WRC.
 
 ## 0a. OWNER PASSES 12-12 EVENING - DONE: made the default by worker S (worker/pass1212 7718269e, merged 7f502c19); entries moved to TODO-DONE.md "PASSED 12-12 EVENING". Batch 12's road cars into the highway traffic: MERGED ed18b22f behind ?b12traffic (worker V): Renolt Four 303 licensed (howrareismycar 2025 Q4) off hatch-fwd, 1 in ~135,000; Fyat Nova 500 F EST 139 (the 500 D's count; no source lists the F) off hatch-rwd, 1 in ~295,000; total weight unchanged. Owner asked for a real 500 F figure if known.
 
