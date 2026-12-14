@@ -6,7 +6,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BV worker/wrc6 (WRC Estonia ?estonia, the last of the 9); BQ worker/tcpark (AI forward parking: parks square 83/90 but clips parked cars pulling out and meets cars head-on - follow-up: straight-back pull-out, one-way aisles as data, one mover per lot, gentler ring braking; NOT merged yet).
+RUNNING: BW worker/pass1214 (the 27 owner-passed switches made default, [sim][world][look]); BV worker/wrc6 (WRC Estonia ?estonia, the last of the 9); BQ worker/tcpark (AI forward parking: parks square 83/90 but clips parked cars pulling out and meets cars head-on - follow-up: straight-back pull-out, one-way aisles as data, one mover per lot, gentler ring braking; NOT merged yet).
 MERGED 12-14 (behind switches, on the owner's link): ?nookwedge + ?dirtbank (entry BUGS; dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
