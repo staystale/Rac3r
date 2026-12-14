@@ -109,6 +109,30 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the switch off.',
   },
   {
+    id: 'tclicence',
+    added: '2026-12-14',
+    name: 'Test Centre: every car wears L plates, with its own street lights',
+    where: 'Test link + &tcmap=1&tclicence=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (try night)',
+    try: 'Your car wears an L plate at the nose and tail, with no roof sign; any other car there '
+      + 'also has the roof sign. Look at a small car, a van, a lorry and a bus if you can pick '
+      + 'them: the plates sit on the real nose and tail. At night only the Test Centre\'s street '
+      + 'lights are lit (the roundabouts, the car parks, the office), no stadium floodlights.',
+    wrong: 'A plate off the car\'s edge or floating, a plate that is hard to read, a roof sign on '
+      + 'your own car, plates on the Pickanto in other levels without ?lplates, floodlights at '
+      + 'night in the Test Centre, or anything different with the switches off.',
+  },
+  {
+    id: 'markcull',
+    added: '2026-12-14',
+    name: 'Road marks off the screen are not drawn',
+    where: 'Test link + &markcull=1 (best in the Test Centre with &tcmap=1, or any circuit)',
+    try: 'Drive about: every white line, dash and box must look exactly as without the switch, '
+      + 'also at the screen edges and when you zoom out; the frame rate should be the same or '
+      + 'better.',
+    wrong: 'A mark that pops in or out at the screen edge, a missing mark, or a slower frame '
+      + 'rate.',
+  },
+  {
     id: 'enginedeath',
     added: '2026-12-14',
     name: 'A crushed engine dies',

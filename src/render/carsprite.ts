@@ -747,7 +747,8 @@ function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
   paintUpgradeParts(spr);
   paintRaceNumber(spr);
   paintPolice(spr);
-  if (FIX.lplates && String(spr.spec.id).split('#')[0] === 'kiya-pickanto')
+  if (hasLook(spr.spec, ',learner,')) paintLPlates(spr, hasLook(spr.spec, ',learnersign,'));
+  else if (FIX.lplates && String(spr.spec.id).split('#')[0] === 'kiya-pickanto')
     paintLPlates(spr, FIX.lroof);
   return { c: spr.canvas, Lp: spr.lengthPx, Wp: spr.widthPx };
 }

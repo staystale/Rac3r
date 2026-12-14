@@ -22,7 +22,8 @@ import { armKinkPx, cornerShift, drawExposedCorner, drawExposedStrut, isWingTorn
 import { SUBFRAME_M } from "../world/debris.ts";
 import { drawHangingExhaust } from "./hanging.ts";
 import { isSpriteLost } from './spriteguard.ts';
-import { notePlayerDraw } from './cardrawstat.ts';
+import { isPlayersCar, notePlayerDraw } from './cardrawstat.ts';
+import { learnerLooks, wearsLPlates } from './lplates.ts';
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { halfTrackAt } from '../world/wheels.ts';
@@ -84,6 +85,18 @@ function wheelMetrics(spec: RenderCarSpec, sprite: CarSprite, rear = false) {
  */
 export function drawnSpec<T extends RenderCarSpec>(spec: T): T {
   return { ...spec, ...realShape(String(spec.id).split('#')[0], spec.len) };
+}
+
+/**
+ * A car as it is drawn in play: its drawn shape, and its looks with the L plates when the level
+ * rules it (render/lplates.ts wearsLPlates).
+ * @param car the car
+ * @returns the spec to paint its sprite from
+ */
+function drawnCarSpec(car: RenderCar): RenderCarSpec {
+  const shown = drawnSpec(car.spec);
+  if (wearsLPlates()) shown.looks = learnerLooks(car.spec, isPlayersCar(car));
+  return shown;
 }
 
 /**
@@ -548,7 +561,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   // (a car whose wing / spoiler is off is painted without it, and its boot lid: wingOnLid)
   const partLost = car.partLost || '', wingGone = partLost.includes('spoiler')
     || (partLost.includes('boot') && bitsOf(String(car.spec.id)).wingOnLid === true);
-  const shown = drawnSpec(car.spec), spec = wingGone ? { ...shown, noWing: true } : shown,
+  const shown = drawnCarSpec(car), spec = wingGone ? { ...shown, noWing: true } : shown,
     sp0 = pixelCar(spec),
     hurt = car.dmg ? damagedSprite(car, sp0) : sp0, scale = PPMz() / SPRITE_PPM;
   // (without the parts it has lost - render/carparts.ts, and a wing the crush tore - carcorners.ts)
@@ -657,7 +670,7 @@ const PICTURE_PAD = 14;
 function paintCarPicture(carsCtx: CarsContext, car: RenderCar, picture: CarPicture,
     enlarge: number) {
   const { view, pixelCar } = carsCtx;
-  const sprite = pixelCar(drawnSpec(car.spec));
+  const sprite = pixelCar(drawnCarSpec(car));
   const pad = PICTURE_PAD + (car.roll && car.roll.phi ? sprite.Wp : 0);
   const back = Math.ceil(sprite.Lp / 2 + pad);
   const ahead = Math.ceil(sprite.Lp / 2 + pad);
