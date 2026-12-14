@@ -5,7 +5,7 @@ import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
 import { BROKEN, DRAG, REST_V, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M, TUMBLE_EASE,
   TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
-import { hitByCar } from "./coneCar.ts";
+import { carReachM, hitByCar } from "./coneCar.ts";
 import { isLongBox } from './coneLong.ts';
 import { stepTape } from "./coneTape.ts";
 import { notePartSlide, setSoundClock } from '../crashqueue.ts';
@@ -191,9 +191,9 @@ function hitRestingObjects(ctx: ConesCtx, cars: ConeCar[], newTyres: Loose[]) {
     const cand = CANDIDATES;
     cand.length = 0;
     const car = cars[carIndex], gridX = Math.floor(car.x / OBJ_CELL), gridY = Math.floor(car.y
-        / OBJ_CELL);
-    for (let cellX = gridX - 2; cellX <= gridX + 2; cellX++) for (let cellY = gridY - 2; cellY
-        <= gridY + 2; cellY++) {
+        / OBJ_CELL), ring = Math.max(2, Math.ceil(carReachM(car) / OBJ_CELL));
+    for (let cellX = gridX - ring; cellX <= gridX + ring; cellX++) for (let cellY = gridY - ring;
+      cellY <= gridY + ring; cellY++) {
       const cell = ctx.restGrid.get(cellX * 65536 + cellY); if (!cell) continue;
       for (let slot = 0; slot < cell.length; slot++) {
         const other = cell[slot];

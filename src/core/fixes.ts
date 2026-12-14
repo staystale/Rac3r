@@ -200,6 +200,14 @@ export const FIX = {
   // off the pin on its first step, and the joint threw the cab at 120 km/h and broke the pin,
   // over and over (game/ai.ts aiReset, game/airigspot.ts)
   rigputback: atLoad('rigputback'),
+  // ?loosemass=1 (COLLISIONS part 2): every loose object (pallets, logs, pipes, crates, barrels,
+  // bales, cones, tyres, parts, stones) meets a car by the real two-body impulse by mass, the
+  // loose container's (cones/coneLong.ts twoBodyHit), each kind keeping its own restitution. It
+  // had the car's speed x (1 + e) whatever its weight (a cone flew at 2.45 x the car's speed), the
+  // car lost a capped share, and a stone or a piece off a trailer was scaled down by hand; a
+  // car's reach also runs to a long car's nose, as a lorry met objects half inside its front
+  // (cones/coneCar.ts transferMomentum, carReachM; cones/coneStep.ts)
+  loosemass: atLoad('loosemass'),
   // ?fafe=1: the Fafe rally stage (Rally de Portugal) in the menu: a gravel road east of Fafe
   // traced from the map with its heights, half scale, plantations, crowds and one authored jump
   // crest (world/levels/fafe.ts)
