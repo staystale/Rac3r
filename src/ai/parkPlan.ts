@@ -326,9 +326,13 @@ export function planOut(bay: Bay, car: PlanCar, side: number, solids: Solid[]): 
     < (solid.r ?? 0) + 20);
   const start: Pose = { x: bay.x - Math.cos(bay.heading) * car.rearToMiddleM,
     y: bay.y - Math.sin(bay.heading) * car.rearToMiddleM, heading: bay.heading };
-  for (const straightM of REVERSE_STRAIGHT_M) for (const deg of REVERSE_TURNS_DEG) {
-    const way = tryOut(start, car, { side, turnRad: deg * Math.PI / 180, straightM }, near);
-    if (way) return way;
+  // (the car taken as wider and longer by the margin, widest first: the follower is not exact)
+  for (const margin of CLEAR_MARGINS_M) for (const straightM of REVERSE_STRAIGHT_M) {
+    const fat = { ...car, lenM: car.lenM + 2 * margin, widM: car.widM + 2 * margin };
+    for (const deg of REVERSE_TURNS_DEG) {
+      const way = tryOut(start, fat, { side, turnRad: deg * Math.PI / 180, straightM }, near);
+      if (way) return way;
+    }
   }
   return null;
 }

@@ -15,7 +15,7 @@ const SEEDS = +(args[0] || 12), SECS = +(args[1] || 420), N = +(args[2] || 4);
 L.setLevel('testcentre');
 const level = L.LEVEL, sub = level.subtrack, total = sub.totalDist;
 const parkedBays = level.bays.filter((b) => b.carId);
-const dummies = parkedBays.map((b) => { const c = makeCar('hatch-fwd'); reset(c, b.x, b.y, b.heading); c.dummy = true; return c; });
+const dummies = parkedBays.map((b) => { const c = makeCar(process.env.CAR || 'hatch-fwd'); reset(c, b.x, b.y, b.heading); c.dummy = true; return c; });
 const rectHit = (c, s) => { // car footprint samples inside a solid box
   const cos = Math.cos(c.heading), sin = Math.sin(c.heading);
   for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) {
@@ -29,8 +29,8 @@ const rows = [];
 for (let seed = 1; seed <= SEEDS; seed++) {
   const field = [];
   for (let i = 0; i < N; i++) {
-    const car = makeCar('hatch-fwd'); car.spec = { ...car.spec, id: 'hatch-fwd#' + i };
-    const p = L.onTrack(sub, ((i * total / N + seed * 97) % total + total) % total, -2, {});
+    const car = makeCar(process.env.CAR || 'hatch-fwd'); car.spec = { ...car.spec, id: (process.env.CAR || 'hatch-fwd') + '#' + i };
+    const at0 = process.env.GRID ? total - 15 - i * 7 : i * total / N + seed * 97, p = L.onTrack(sub, ((at0 % total) + total) % total, process.env.GRID ? (i % 2 ? 2 : -2) : -2, {});
     reset(car, p.x, p.y, p.rot);
     field.push({ car, drv: createAIDriver(level, aiTraits(1, i, N, seed)), touch: new Map(), ev: { parked: 0, ai: 0, aiRing: 0, solid: 0 }, solidIn: false });
   }
@@ -46,6 +46,13 @@ for (let seed = 1; seed <= SEEDS; seed++) {
     // contacts: AI-AI (physical), AI-parked (dummy), AI-solid
     for (let a = 0; a < field.length; a++) {
       const fa = field[a], pa = fa.drv.state.park;
+      // (a give-up is put back on the ring, as the game's stuck watch does: game/aistuck.ts)
+      if (pa && pa.stuck > (fa.putBacks || 0)) {
+        fa.putBacks = pa.stuck;
+        const q = L.findNearestSubtrackPoint(sub, fa.car.x, fa.car.y);
+        reset(fa.car, q.x, q.y, q.heading);
+        fa.drv.relocate();
+      }
       const parking = pa && pa.phase !== 'ring' && pa.phase !== 'brake';
       for (let b = a + 1; b < field.length; b++) {
         const key = 'ai' + b, fb = field[b], pb = fb.drv.state.park;

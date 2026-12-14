@@ -40,6 +40,8 @@ const AISLE_CLEAR_M = 9, JOIN_LOOK_M = 55, JOIN_MOVING_MPS = 2;
 const LANE_OFFSET_M = 1.5;
 // m along the aisle, from where the way out ends, at which it joins the aisle's middle line
 const AISLE_JOIN_M = 3;
+// m: further from its bay (standing, backing) or its course (on the way) the park is given up
+const LOST_BAY_M = 6, LOST_COURSE_M = 14;
 // m: the pose at the stand counts as square within this of the bay's middle and within this angle
 export const SQUARE_M = 0.4, SQUARE_RAD = 0.0873;
 // s still, mid-manoeuvre, before a short reverse frees it; the frees a trip may use before the
@@ -63,7 +65,7 @@ export interface ParkState {
   startedAt: number;
   stillS: number;
   // the end of a short reverse that frees a car held still, its wheel, and the frees this trip
-  backUntil: number; backSteer: number; nudges: number;
+  backUntil: number; backSteer: number; nudges: number; lost: number;
   attempts: number; completed: number; rejoined: number; stuck: number; none: number;
   nudged: number;
   records: ParkRecord[];
@@ -100,7 +102,7 @@ export function parkStateOf(drv: Drv): ParkState {
   if (!holder.park) {
     const rnd = parkMiller(((drv.traits.seed || 4242) * 31 + 17) % 2147483647 || 1);
     holder.park = { phase: 'ring', nextAt: between(rnd, FIRST_S), pick: null, course: null,
-      until: 0, startedAt: 0, stillS: 0, backUntil: 0, backSteer: 0, nudges: 0, nudged: 0,
+      until: 0, startedAt: 0, stillS: 0, backUntil: 0, backSteer: 0, nudges: 0, nudged: 0, lost: 0,
       attempts: 0, completed: 0, rejoined: 0, stuck: 0,
       none: 0, records: [], rnd,
       controls: { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0 } };
@@ -335,6 +337,37 @@ function handBack(drv: Drv, car: AiCar, park: ParkState) {
 }
 
 /**
+ * Whether the car is no longer where the park puts it (put back on the road by the game, shoved
+ * far off): further than LOST_BAY_M from its bay while it stands or backs, or LOST_COURSE_M from
+ * its course on the way.
+ * @param car the car
+ * @param park the state
+ * @returns true when lost
+ */
+function isLost(car: AiCar, park: ParkState): boolean {
+  const pick = park.pick, course = park.course;
+  if (!pick) return false;
+  if (park.phase === 'stand' || park.phase === 'back') {
+    return Math.hypot(car.x - pick.bay.x, car.y - pick.bay.y) > LOST_BAY_M;
+  }
+  if (!course) return false;
+  return Math.hypot(car.x - course.pts[2 * course.at], car.y - course.pts[2 * course.at + 1])
+    > LOST_COURSE_M;
+}
+
+/**
+ * Gives a park up: the circuit driver has the car, its place on the line found again.
+ * @param drv the driver
+ * @param car the car
+ * @param park the state
+ */
+function abandon(drv: Drv, car: AiCar, park: ParkState) {
+  handBack(drv, car, park);
+  park.rejoined--;
+  park.lost++;
+}
+
+/**
  * Watches for a car that has stopped where it should be moving.
  * @param drv the driver
  * @param car the car
@@ -428,6 +461,31 @@ function driveStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState) {
 }
 
 /**
+ * The part of a park spent on the ring: the time to decide, then the speed cap down to the turn.
+ * @param drv the driver
+ * @param car the car
+ * @param ctx what the game tells it
+ * @param park the state
+ * @returns true once this state has the wheel (the cap is written into OUT while it brakes)
+ */
+function ringStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState): boolean {
+  const state = drv.state;
+  if (park.phase === 'ring') {
+    if (state.t >= park.nextAt && state.path === drv.main && state.i !== null
+      && Math.hypot(car.vx, car.vy) > 1) decide(drv, car, ctx, park);
+    if (park.phase === 'ring') return false;
+  }
+  if (park.phase === 'brake') {
+    if (state.path !== drv.main) return false;
+    const toExit = ringAhead(drv, park.pick!) - TAKEOVER_M;
+    OUT.cap = Math.sqrt(TURN_MPS * TURN_MPS + 2 * RING_DECEL * Math.max(0, toExit));
+    if (toExit > 0) return false;
+    startIn(drv, car, park);
+  }
+  return true;
+}
+
+/**
  * The parking step of a driver: while it drives on the ring, the speed cap that brings it to
  * where the road leaves it; while it parks, the controls.
  * @param drv the driver
@@ -441,17 +499,10 @@ export function parkStep(drv: Drv, car: AiCar, ctx: DriveCtx, dt: number): ParkO
   OUT.drive = null;
   const park = parkStateOf(drv), state = drv.state;
   if (!drv.level.bays?.length || ctx.hold) return OUT;
-  if (park.phase === 'ring') {
-    if (state.t >= park.nextAt && state.path === drv.main && state.i !== null
-      && Math.hypot(car.vx, car.vy) > 1) decide(drv, car, ctx, park);
-    if (park.phase === 'ring') return OUT;
-  }
-  if (park.phase === 'brake') {
-    if (state.path !== drv.main) return OUT;
-    const toExit = ringAhead(drv, park.pick!) - TAKEOVER_M;
-    OUT.cap = Math.sqrt(TURN_MPS * TURN_MPS + 2 * RING_DECEL * Math.max(0, toExit));
-    if (toExit > 0) return OUT;
-    startIn(drv, car, park);
+  if (!ringStep(drv, car, ctx, park)) return OUT;
+  if (isLost(car, park)) {
+    abandon(drv, car, park);
+    return OUT;
   }
   if (state.t < park.backUntil) {
     Object.assign(park.controls, { steer: park.backSteer, throttle: 0, brake: 0, reverse: 0.5 });
@@ -480,3 +531,17 @@ const IDLE: ParkOut = { cap: Infinity, drive: null };
  */
 export const parkTurn = (drv: Drv, car: AiCar, ctx: DriveCtx, dt: number): ParkOut =>
   (FIX.tcpark ? parkStep(drv, car, ctx, dt) : IDLE);
+
+/**
+ * Where a driver is in a park, for the game's stuck watch (game/aistuck.ts): 'stand' while it
+ * stands in its bay or waits to pull onto the ring (no watch counts it: still, off the road and
+ * going nowhere is the plan), 'drive' while it drives to or from its bay (only the one for a car
+ * that has stayed put counts), null when it is not parking (or ?tcpark is off).
+ * @param state the driver's state
+ * @returns the part of the park
+ */
+export function parkTripOf(state: object): 'stand' | 'drive' | null {
+  const park = (state as { park?: ParkState }).park;
+  if (!FIX.tcpark || !park || !isDriving(park)) return null;
+  return park.phase === 'stand' || park.phase === 'wait' ? 'stand' : 'drive';
+}

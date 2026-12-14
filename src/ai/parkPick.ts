@@ -14,8 +14,9 @@ import { nearestIdx } from './line.ts';
 const DRAWN_BAYS = 6;
 // m: a parked car's middle within this of a bay's middle fills the bay
 const FILLED_M = 1.4;
-// m the ring ahead must give before the road leaves it (the braking room), else the next lap
-export const MIN_NOTICE_M = 110;
+// m the ring ahead must give before the road leaves it, else the next lap: the braking room from
+// the ring's 25 m/s down to the turn at the plan's 1.8 m/s2 (v squared over twice that, 170 m)
+const MIN_NOTICE_M = 190;
 
 /** A car as the pick reads it: where it is, the bay it holds. */
 export interface BayCar { x: number; y: number; _parkBay?: Bay | null }

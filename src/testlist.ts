@@ -129,7 +129,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'tcpark',
     added: '2026-12-14',
     name: 'Test Centre: the AI parks in a car park bay (forward bays)',
-    where: 'Test link + &tcmap=1&tcpark=1&ai=4: TRACK SELECT, TEST GROUNDS, TEST CENTRE, then watch',
+    where: 'Test link + &tcmap=1&tcpark=1&ai=4: TRACK SELECT, TEST GROUNDS, TEST CENTRE, watch',
     try: 'Park beside a car park (A in the north-west or the supermarket in the north-east) and '
       + 'watch the AI. Now and then one slows on the ring, turns off along the road, drives the '
       + 'aisle at walking pace, swings into a free bay nose first and stops square, waits 10-30 '

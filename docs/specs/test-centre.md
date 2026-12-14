@@ -360,3 +360,56 @@ markings still wrong. Done, behind ?tcmap:
 - Chevrons: the board lies across the way in, arrows to the driver's left (clockwise), one at every
   way into every island (the ring's own entries too).
 - Markings: see ENGINE.md; the ring's painted edge lines are off (they ran across every junction).
+
+## 9. Built: step 4a, the AI parks in forward bays (?tcpark=1, with ?tcmap=1)
+
+Worker BQ, branch worker/tcpark. Forward bays only (lots A and S); reverse and parallel are later
+steps. The park state is `ai/driverPark.ts` beside the pit state in the one circuit driver; the
+route, the plans, the follower and the pick are `parkRoute.ts`, `parkPlan.ts`, `parkFollow.ts`,
+`parkPick.ts` (ENGINE.md "THE AI PARKS" says how). The driver reads only Level.bays, the level's
+ground, its solids and lamps and the ring; nothing names a place. Off, nothing changes (worldhash
+and simhash SAME).
+
+Measure (tools/scratch/_tcpark.mjs: 4 learner hatchbacks `hatch-fwd` start spread round the ring,
+12 seeds x 420 s, deterministic; a give-up is put back on the ring as the game's stuck watch does;
+the parked cars as frozen cars at the 97 occupied bays, contact = any overlap, one event per second
+apart). Run with the final code:
+
+| | |
+|---|---|
+| parks attempted / completed (stood in the bay) | 117 / 90 (the rest were still on the way when the run ended, or gave up: 6; one found no bay) |
+| rejoined the ring after the stand | 71 |
+| final offset from the bay's middle (completed) | mean 0.10 m, worst 0.69 m; over 0.4 m: 1 of 90 |
+| final angle off the bay's heading | mean 4.7 deg, worst 22.4 deg; over 5 deg: 6, over 10 deg: 2 |
+| square (within 0.4 m and 5 deg) | 83 of 90 |
+| seconds from the decision to the stand | mean 79, max 135 (includes the ring leg: the car waits for a road that leaves the ring 190 m or more ahead) |
+| stuck (gave up after 3 tries) | 6 |
+| lots | A 37, S 53 of the 90 parks |
+| contacts with the parked cars | 17 events (mostly while pulling out: the way out clips a neighbour) |
+| contacts between AI | 44 counted per car (about 22 pair events): most between a car going in and one coming out on the same road or aisle, 20 of the 44 between two cars neither of which is parking (a ring car runs into one slowing for the turn, or two ring cars touch) |
+| solids touched | 26 |
+| the same run with the switch off | 0 parked-car contacts, 0 AI-AI, 1 solid |
+
+So it parks cleanly on the way in (offset and angle within the brief for 83 of 90), but it is NOT
+clean in traffic: the parked-car and AI-AI contacts above are the failures, and the ring AI do run
+into each other a little when one slows to turn off (the switch-off run has none).
+
+What failed on the way, with the fix kept: one shared controls object made four cars steer as one
+(per-driver now); the road's middle came from a 2 m grid, so a car drove the road's edge and stalled
+on the grass (it is centred by sampling the ground across the road); the flood ran over empty bays
+(bays are blocked); street lamps and signs were not in the flood (they are); a one-arc approach
+cannot be straight before the nose is in the bay in a 6.5-7.3 m aisle, so the radius and line are
+searched against the parked cars; the follower's pedals alternated full throttle and full brake
+(gentle gains and a steady push now).
+
+Left: (1) the pull-out clips a neighbouring parked car in most of the contacts above (the planner's margin is
+tried widest first but the follower is not exact); (2) a car going in and one coming out meet head-on
+on the road: they keep 1.5 m left but there is no give-way between them; (3) a ring car that brakes
+for the turn is sometimes run into: the cap is 1.8 m/s2 from 190 m, the cars behind sometimes close
+too fast; (4) 6 of 90 parks end more than 5 deg crooked (one at 22 deg); (5) AI cars in the game are
+any roster car, so a lorry gets no plan (it simply does not park); the learner class is the
+licence step's; (6) the node harness has no game: the phone sim was not run; pictures from the
+browser are in the scratchpad only; (7) in the game the four AI of a race all decide in the first 20 s and go to the same car park together (no cap on the cars moving in a lot at once; they queue behind each other on the road); (8) bays whose real parked car has been moved out of them still
+read as occupied (Bay.carId).
+
+In the game (browser, 844x390, `tools/scratch/_tcparkshots.mjs`, `?tcmap=1&tcpark=1&ai=4`): the AI were being put back on the ring by the game's stuck watch 15 s after leaving it (fixed: game/aistuck.ts exempts a parking car); with that, cars were seen going in, standing square in a bay between two parked cars and backing out. Pictures in the scratchpad only.
