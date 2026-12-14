@@ -12,6 +12,7 @@ import { takePostStats, watchDeviceHints } from "./gpustat.ts";
 import { takeCarDrawStats } from "../render/cardrawstat.ts";
 import { takePuffStats } from "../render/puffstat.ts";
 import { takeReportSfx } from "../audiosfx.ts";
+import { takeReportSounds, watchReportSounds } from "../reportsound.ts";
 import { hasPageErrors, takePageErrors, watchPageErrors } from "./pageerrors.ts";
 
 const REPORT_FRAMES = 300;   // frames per post (~5 s)
@@ -52,6 +53,8 @@ export function createReporter(query: string, level: () => string,
   const frames: ReportFrame[] = [];
   // (the device's hints from now on - ui/gpustat.ts)
   watchDeviceHints();
+  // (the crash, part, liquid and hiss sounds asked for from now on: reportsound.ts)
+  watchReportSounds();
   const session = Math.random().toString(36).slice(2, 8);
   let part = 0;
   /** Posts the frames waiting, and the page's errors since the last post, if any. */
@@ -71,6 +74,9 @@ export function createReporter(query: string, level: () => string,
       puffs: takePuffStats(),
       // (the sounds asked for since the last post, and whether the player could play them)
       sfx: takeReportSfx(),
+      // (the crash / part / liquid sounds asked for, each: ms, family, what, size m/s, heard 1 / 0,
+      // why not, how many times - reportsound.ts)
+      sound: takeReportSounds(),
       // (the frames' extra numbers' names, the device's hints - ui/gpustat.ts)
       stat: takePostStats(),
       // (the page's errors since the last post, each counted - ui/pageerrors.ts)

@@ -6,6 +6,7 @@ import { debrisPunctures } from '../physics/tyrewear.ts';
 import { noteHit, PRICKLY } from '../physics/punctures.ts';
 import { noteTyreHit, notePart, noteObjectHit, noteWorldHit } from '../crashqueue.ts';
 import { PART_KINDS } from '../crashtable.ts';
+import { FIX } from '../core/fixes.ts';
 import { tumblesOverObject } from '../physics/tumble.ts';
 import { hasOpenWheels, wheelHalf } from '../physics/openwheel.ts';
 import { CORNER_OF_WHEEL } from '../world/wheels.ts';
@@ -457,6 +458,10 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   if (drivenOver(ctx, obj, car, relX, relY)) {
     // (a car rolling over a loose part: a small light impact, crashqueue.ts)
     if (obj.part && distSq < 4) noteOver(obj, car);
+    // (?chevronsound: a flattened board is a light panel under the wheels)
+    else if (FIX.chevronsound && obj.kind === 'chevron' && obj.flat && distSq < 4) {
+      noteOver(obj, car);
+    }
     return;
   }
   const contact = contactOf(obj, car, relX, relY);

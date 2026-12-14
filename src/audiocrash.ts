@@ -18,6 +18,9 @@ import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAP
 import { CRASH_LOOSE_KINDS, LAYER_FADE_S, LAYER_FROM, LAYER_TO, LAYER_TRIM, MATERIAL_LAYER,
   materialOf } from './crashmaterials.ts';
 import type { MaterialId } from './crashmaterials.ts';
+import { noteReportSound } from './reportsound.ts';
+import { FIX } from './core/fixes.ts';
+import type { ReportFamily } from './reportsound.ts';
 
 // where the baked files are (relative to the page)
 const SOUND_BASE = 'assets/sound/';
@@ -58,6 +61,8 @@ export interface CrashEvent { size: number; kind: string | null; isWheelHit: boo
   // the object's layer is played by another note of the same hit (a fence broken or a hut smashed:
   // its knock is not played too)
   noLayer?: boolean;
+  // which object a layer is of (the phone report's sound line)
+  tag?: string;
   // dB added to the event's level (a light thing's tyre thud, a light pole's layer);
   // it does not duck the beds
   trimDb?: number }
@@ -329,14 +334,18 @@ export function flushCrashVoices(fadeS: number): void {
  * @param out the node it plays into
  * @param pick what to play
  * @param level 0..1 on top of the gain (distance)
+ * @returns '' when the voice started, 'took' when it took the oldest voice, else why it did not
+ *   (the phone report's sound line)
  */
 function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: number,
-  isPart = false, fadeS = CRASH_FADE_S, event?: CrashEvent): void {
+  isPart = false, fadeS = CRASH_FADE_S, event?: CrashEvent): string {
   const buffer = pick.tier === 'layer' ? LAYER_BANK[pick.key] : BANK[pick.key];
-  if (!buffer) return;
+  if (!buffer) return 'nobuffer';
+  let why = '';
   while (VOICES.length >= MAX_CRASH_VOICES) {
     const firstPart = VOICES.findIndex((voice) => voice.isPart);
-    if (isPart && firstPart < 0) return;
+    if (isPart && firstPart < 0) return 'cap';
+    why = 'took';
     fadeOut(ctx, VOICES.splice(firstPart >= 0 ? firstPart : 0, 1)[0], ctx.currentTime);
   }
   const source = ctx.createBufferSource(), gain = ctx.createGain();
@@ -362,6 +371,7 @@ function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: 
     follow?.gain.disconnect();
   });
   source.start(ctx.currentTime);
+  return why;
 }
 
 /**
@@ -375,8 +385,26 @@ function playOne(ctx: BaseAudioContext, out: AudioNode, pick: CrashPick, level: 
 export function playCrashes(ctx: BaseAudioContext, own: AudioNode, world: AudioNode,
   events: CrashEvent[]): void {
   if (bankState === 'idle') loadCrashBank(ctx);
-  if (bankState !== 'ready') return;
+  if (bankState !== 'ready') {
+    for (const event of events) reportEvent(event, event.size, 'bank');
+    return;
+  }
   for (const event of events) playEvent(ctx, event.isOwn ? own : world, event);
+}
+
+/**
+ * Notes a crash or part event on the phone report's sound line (ui/report.ts).
+ * @param event the event
+ * @param size its size, m/s
+ * @param why '' when a voice started, else why none did
+ * @param tier what it played
+ */
+export function reportEvent(event: CrashEvent, size: number, why: string, tier = ''): void {
+  const family: ReportFamily = event.layer ? 'layer' : event.part ? 'part' : 'crash';
+  const partName = event.part ? event.part.kind + ' ' + event.part.why : '';
+  const what = event.layer ? event.layer + (event.tag ?? '')
+    : (partName || tier || event.kind || 'crash');
+  noteReportSound(family, what, size, why);
 }
 
 /**
@@ -394,10 +422,17 @@ function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): vo
   }
   const pick = event.part ? pickPart(event.part)
     : pickCrash(event.size, event.kind, event.isWheelHit, event.isKnock, event.trimDb);
-  if (!pick) return;
+  if (!pick) {
+    reportEvent(event, event.size, event.part ? 'nopart' : 'floor');
+    return;
+  }
   const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
-  if (level <= 0.01) return;
-  playOne(ctx, out, pick, level, !!event.part, CRASH_FADE_S, event);
+  if (level <= 0.01) {
+    reportEvent(event, event.size, 'far');
+    return;
+  }
+  reportEvent(event, event.size, playOne(ctx, out, pick, level, !!event.part, CRASH_FADE_S, event),
+    pick.tier);
   playHitLayer(ctx, out, event);
   if (!event.part && !event.noBits && event.size >= CRASH_BITS.from) {
     scatterBits(ctx, out, level, CRASH_BITS.key, event);
@@ -405,6 +440,17 @@ function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): vo
   CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
     level: pick.gain * level * CRASH_MASTER });
   if (CRASH_LOG.length > 64) CRASH_LOG.shift();
+}
+
+/**
+ * Whether a layer is a loose object's own hit that takes the oldest voice when they are full, as
+ * a car crash does, instead of being dropped (?chevronsound: a chevron's hit was silent under four
+ * car crashes).
+ * @param event the layer's event
+ * @returns true for a loose object's hit with the switch on
+ */
+function isLooseHit(event: CrashEvent): boolean {
+  return FIX.chevronsound && event.tag !== undefined && event.tag !== '';
 }
 
 /**
@@ -419,12 +465,40 @@ function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): vo
 function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
   material: MaterialId): void {
   const pick = pickLayer(material, event.size, event.layerKey, event.trimDb);
-  if (!pick || !LAYER_BANK[pick.key]) return;
+  const name = material + (event.tag ?? '');
+  if (!pick || !LAYER_BANK[pick.key]) {
+    // (a material with no recording - concrete, plastic - asks for no sound)
+    if (MATERIAL_LAYER[material].keys.length) {
+      noteReportSound('layer', name, event.size, pick ? 'nobuffer' : 'floor');
+    }
+    return;
+  }
   const level = event.isOwn ? 1 : crashNearness(event.distanceM, event.size);
-  if (level <= 0.01) return;
-  playOne(ctx, out, { key: pick.key, gain: pick.gain, rate: 1, tier: 'layer' }, level, true,
-    LAYER_FADE_S, event);
-  // (what comes with it: a tree's leaves; and now and then a big hit's extra: a bush's plywood)
+  if (level <= 0.01) {
+    noteReportSound('layer', name, event.size, 'far');
+    return;
+  }
+  noteReportSound('layer', name, event.size, playOne(ctx, out, {
+    key: pick.key, gain: pick.gain, rate: 1, tier: 'layer' }, level, !isLooseHit(event),
+    LAYER_FADE_S, event));
+  playLayerExtras(ctx, out, event, material, pick, level);
+  CRASH_LOG.push({ key: 'layer:' + pick.key, gain: pick.gain, rate: 1, tier: 'layer:' + material,
+    size: event.size, kind: event.kind, isOwn: event.isOwn,
+    level: pick.gain * level * CRASH_MASTER });
+  if (CRASH_LOG.length > 64) CRASH_LOG.shift();
+}
+
+/**
+ * What comes with a layer: a tree's leaves, and now and then a big hit's extra (a bush's plywood).
+ * @param ctx the audio context
+ * @param out the node it plays into
+ * @param event the crash or the layer
+ * @param material the material
+ * @param pick the layer's own pick
+ * @param level 0..1 by distance
+ */
+function playLayerExtras(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
+  material: MaterialId, pick: { key: string; gain: number }, level: number): void {
   const spec = MATERIAL_LAYER[material];
   const extras = [...(spec.plus ?? [])];
   if (spec.rare && event.size >= spec.rare.from && layerRandom() < spec.rare.chance) {
@@ -440,10 +514,6 @@ function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
         level: gain * level * CRASH_MASTER });
     }
   }
-  CRASH_LOG.push({ key: 'layer:' + pick.key, gain: pick.gain, rate: 1, tier: 'layer:' + material,
-    size: event.size, kind: event.kind, isOwn: event.isOwn,
-    level: pick.gain * level * CRASH_MASTER });
-  if (CRASH_LOG.length > 64) CRASH_LOG.shift();
 }
 
 /**

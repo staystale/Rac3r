@@ -4,12 +4,14 @@
 
 import { createSfxPlayer, registerSfx } from './audiosfx.ts';
 import { resetAudioModules } from './audioreset.ts';
-import { crashNearness, playCrashes, updateScrapes, flushCrashVoices, CRASH_LOG, SCRAPE_LOG }
+import { crashNearness, playCrashes, reportEvent, updateScrapes, flushCrashVoices, CRASH_LOG,
+  SCRAPE_LOG }
   from './audiocrash.ts';
 import type { CrashEvent, ScrapeEvent } from './audiocrash.ts';
 import { playLiquid, updateLeaks, flushLiquids, LIQUID_LOG, LEAK_LEVELS }
   from './audioliquid.ts';
 import type { LeakEvent, LiquidEvent } from './audioliquid.ts';
+import { noteReportSound } from './reportsound.ts';
 import { buildSirens, countSounding, silenceSirens, updateSirenVoices }
   from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
@@ -450,7 +452,11 @@ function duckForCrashes(duck: DuckNodes, ctx: AudioContext, events: CrashEvent[]
 function updateCrashes(state: AudioState, events: CrashEvent[], scrapes: ScrapeEvent[],
   frameS: number): void {
   const { ctx, masterGain } = state;
-  if (!ctx || !masterGain || ctx.state !== 'running' || state.muted) return;
+  if (!ctx || !masterGain || ctx.state !== 'running' || state.muted) {
+    const why = state.muted ? 'muted' : 'suspended';
+    for (const event of events) reportEvent(event, event.size, why);
+    return;
+  }
   const live = state as LiveAudio;
   // (the impacts and the scrapes play past the duck; each impact ducks the beds)
   const own = outOf(live, 'car', true), world = outOf(live, 'world', true);
@@ -470,7 +476,12 @@ function updateCrashes(state: AudioState, events: CrashEvent[], scrapes: ScrapeE
 function updateLiquids(state: AudioState, events: LiquidEvent[], leaks: LeakEvent[],
   frameS: number): void {
   const { ctx, masterGain } = state;
-  if (!ctx || !masterGain || ctx.state !== 'running' || state.muted) return;
+  if (!ctx || !masterGain || ctx.state !== 'running' || state.muted) {
+    for (const event of events) {
+      noteReportSound('liquid', event.kind, 0, state.muted ? 'muted' : 'suspended');
+    }
+    return;
+  }
   const live = state as LiveAudio;
   playLiquid(ctx, outOf(live, 'car', true), outOf(live, 'world', true), events);
   updateLeaks(ctx, outOf(live, 'car'), outOf(live, 'world'), leaks, frameS);

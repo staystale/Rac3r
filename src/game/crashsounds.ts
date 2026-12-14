@@ -17,6 +17,7 @@ import { rolling } from '../roll.ts';
 import { rollHeft } from '../audiorollheft.ts';
 import type { HeftBody } from '../audiorollheft.ts';
 import { isSirenQuiet } from './sirens.ts';
+import { noteReportSound } from '../reportsound.ts';
 
 // ms and m within which two notes are one collision (both cars note it): the louder is heard
 const SAME_HIT_MS = 120, SAME_HIT_M = 6;
@@ -120,6 +121,9 @@ function addPartSounds(you: { x: number; y: number }, partNotes: PartNote[],
     - Number(two.note.why === 'over') || one.distanceM - two.distanceM);
   const count = Math.min(heard.length, Math.floor(partBudget));
   partBudget -= count;
+  for (const { note } of heard.slice(count)) {
+    noteReportSound('part', note.part.kind + ' ' + note.why, note.closing, 'budget');
+  }
   for (const { note, distanceM } of heard.slice(0, count)) {
     EVENTS.push({ size: note.closing, kind: note.part.kind, isWheelHit: false, isOwn: false,
       distanceM, part: { kind: note.part.kind, why: note.why, closing: note.closing } });
@@ -127,6 +131,21 @@ function addPartSounds(you: { x: number; y: number }, partNotes: PartNote[],
   for (const slide of slides) {
     SCRAPES.push({ key: slide.part, speed: slide.speed, isOwn: false, isPart: true,
       distanceM: Math.hypot(slide.part.x - you.x, slide.part.y - you.y) });
+  }
+}
+
+/**
+ * The notes dropped at a pause, behind the loading screen or in a walkthrough (the phone report).
+ * @param notes the impacts
+ * @param layerNotes the layers
+ * @param partNotes the parts
+ */
+function reportQuiet(notes: { size: number; kind: string | null }[],
+  layerNotes: { material: string; size: number }[], partNotes: PartNote[]): void {
+  for (const note of notes) noteReportSound('crash', note.kind ?? 'crash', note.size, 'quiet');
+  for (const note of layerNotes) noteReportSound('layer', note.material, note.size, 'quiet');
+  for (const note of partNotes) {
+    noteReportSound('part', note.part.kind + ' ' + note.why, note.closing, 'quiet');
   }
 }
 
@@ -145,7 +164,8 @@ export function stepCrashSounds(): void {
   lastMs = nowMs;
   EVENTS.length = 0;
   SCRAPES.length = 0;
-  if (!isSirenQuiet()) {
+  if (isSirenQuiet()) reportQuiet(notes, layerNotes, partNotes);
+  else {
     const you = game.car;
     fillLiveCars();
     followCrashes(you.x, you.y, LIVE);
@@ -158,7 +178,10 @@ export function stepCrashSounds(): void {
     // (a fence broken or a hut smashed this frame: that car crash plays no knock layer too)
     const smashes = layerNotes.filter((note) => note.material === 'hut');
     for (const note of notes) {
-      if (isRepeat(nowMs, note.car.x, note.car.y)) continue;
+      if (isRepeat(nowMs, note.car.x, note.car.y)) {
+        noteReportSound('crash', note.kind ?? 'crash', note.size, 'repeat');
+        continue;
+      }
       EVENTS.push({ size: heft(note.car, note.size), kind: note.kind, isWheelHit: note.isWheelHit,
         isKnock: !!note.isKnock, noBits: threwParts, trimDb: note.trimDb,
         isOwn: isMine(note.striker ?? note.car),
@@ -171,7 +194,7 @@ export function stepCrashSounds(): void {
     for (const note of layerNotes) {
       EVENTS.push({ size: note.material === 'roll' ? heft(note.at, note.size) : note.size,
         kind: null, isWheelHit: false, layer: note.material, trimDb: note.trimDb,
-        isOwn: isMine(note.striker ?? note.at),
+        isOwn: isMine(note.striker ?? note.at), tag: note.tag,
         distanceM: Math.hypot(note.at.x - you.x, note.at.y - you.y),
         x: note.at.x, y: note.at.y, cars: carsOf(note.striker ?? note.at, note.at.x, note.at.y) });
     }

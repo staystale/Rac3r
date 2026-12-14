@@ -7,6 +7,8 @@
 import { CRASH_TYRE, CRASH_PARTS, SOUND_LEVELS } from './crashtable.ts';
 import { CRASH_MATERIAL, LAYER_FROM, SILENT_FIX } from './crashmaterials.ts';
 import type { MaterialId } from './crashmaterials.ts';
+import { FIX } from './core/fixes.ts';
+import { noteReportSound } from './reportsound.ts';
 
 /** One impact: where, how big (the speed change m/s hit() works from), what it hit. */
 export interface CrashNote {
@@ -54,9 +56,15 @@ const TYRE_LAST = new WeakMap<object, number>();
  */
 export function noteTyreHit(obj: { x: number; y: number; kind: string }, closing: number,
   clockS: number, striker: object | null, soundKind = obj.kind, trimDb = 0): void {
-  if (closing < CRASH_TYRE.from) return;
+  if (closing < CRASH_TYRE.from) {
+    noteReportSound('crash', soundKind, closing, 'floor');
+    return;
+  }
   const last = TYRE_LAST.get(obj);
-  if (last !== undefined && clockS >= last && clockS - last < CRASH_TYRE.cooldownS) return;
+  if (last !== undefined && clockS >= last && clockS - last < CRASH_TYRE.cooldownS) {
+    noteReportSound('crash', soundKind, closing, 'cooldown');
+    return;
+  }
   TYRE_LAST.set(obj, clockS);
   noteCrash({ car: obj, size: closing, kind: soundKind, isWheelHit: false,
     striker: striker ?? undefined, isKnock: !striker, ...(trimDb ? { trimDb } : {}) });
@@ -71,6 +79,8 @@ export interface LayerNote {
   striker?: object;
   // dB added to this layer's level (a light flag pole's pole layer)
   trimDb?: number;
+  // which object (the phone report's sound line)
+  tag?: string;
 }
 
 // layer notes held at most
@@ -82,9 +92,22 @@ const LAYER_NOTES: LayerNote[] = [];
  * @param note the layer
  */
 export function noteLayer(note: LayerNote): void {
-  if (note.size < LAYER_FROM) return;
+  if (note.size < LAYER_FROM) {
+    noteReportSound('layer', note.material + (note.tag ?? ''), note.size, 'floor');
+    return;
+  }
   LAYER_NOTES.push(note);
   if (LAYER_NOTES.length > 16) LAYER_NOTES.shift();
+}
+
+/**
+ * A loose object's number for the phone report's sound line.
+ * @param obj the object
+ * @returns '#' and its creation number, or ''
+ */
+function tagOf(obj: object): string {
+  const num = (obj as { _n?: number })._n;
+  return num === undefined ? '' : '#' + num;
 }
 
 // sim time (s) each loose object last sounded its layer
@@ -109,12 +132,22 @@ export function noteObjectHit(obj: { x: number; y: number; kind: string; mass?: 
   }
   const fix = SILENT_FIX[obj.kind];
   const material = fix ? fix.material : CRASH_MATERIAL[obj.kind];
-  if (!material || material === 'none') return;
+  if (!material || material === 'none') {
+    noteReportSound('layer', obj.kind + tagOf(obj), closing, 'nomaterial');
+    return;
+  }
   const last = LAYER_LAST.get(obj);
-  if (last !== undefined && clockS >= last && clockS - last < LAYER_COOLDOWN_S) return;
-  LAYER_LAST.set(obj, clockS);
-  noteLayer({ at: obj, material, size: closing, striker, ...(fix && fix.db ? { trimDb: fix.db }
-    : {}) });
+  if (last !== undefined && clockS >= last && clockS - last < LAYER_COOLDOWN_S) {
+    noteReportSound('layer', material + tagOf(obj), closing, 'cooldown');
+    return;
+  }
+  // (?chevronsound: a pole board's hit from the tyre thud's floor up plays the layer's quietest;
+  // the cooldown starts only for a hit that sounds)
+  const isPoleFix = FIX.chevronsound && material === 'pole' && closing >= CRASH_TYRE.from;
+  const size = isPoleFix ? Math.max(closing, LAYER_FROM) : closing;
+  if (!FIX.chevronsound || size >= LAYER_FROM) LAYER_LAST.set(obj, clockS);
+  noteLayer({ at: obj, material, size, striker, tag: tagOf(obj),
+    ...(fix && fix.db ? { trimDb: fix.db } : {}) });
 }
 
 /**
@@ -129,7 +162,10 @@ export function noteObjectHit(obj: { x: number; y: number; kind: string; mass?: 
 function noteSoftThud(obj: { x: number; y: number; kind: string; mass?: number },
   closing: number, clockS: number, striker: object): void {
   const car = striker as { vx?: number; vy?: number };
-  if (Math.hypot(car.vx ?? 0, car.vy ?? 0) < SOUND_LEVELS.thudMinCarMs) return;
+  if (Math.hypot(car.vx ?? 0, car.vy ?? 0) < SOUND_LEVELS.thudMinCarMs) {
+    noteReportSound('crash', obj.kind, closing, 'still');
+    return;
+  }
   const ratio = (obj.mass ?? SOUND_LEVELS.tyreKg) / SOUND_LEVELS.tyreKg;
   const trimDb = Math.max(SOUND_LEVELS.minDb, Math.min(0, SOUND_LEVELS.massDb * Math.log10(ratio)));
   noteTyreHit(obj, closing, clockS, striker, CRASH_TYRE.key, trimDb);
@@ -248,14 +284,23 @@ function isCooling(last: number | undefined): boolean {
  */
 export function notePart(part: { x: number; y: number; kind: string },
   why: 'off' | 'hit' | 'over', closing = 0, striker?: object): void {
-  if (why === 'hit' && closing < CRASH_PARTS.hitFloor) return;
+  if (why === 'hit' && closing < CRASH_PARTS.hitFloor) {
+    noteReportSound('part', part.kind + ' ' + why, closing, 'floor');
+    return;
+  }
   if (why === 'over' && striker) {
     let cars = OVER_LAST.get(part);
     if (!cars) OVER_LAST.set(part, cars = new WeakMap());
-    if (isCooling(cars.get(striker))) return;
+    if (isCooling(cars.get(striker))) {
+      noteReportSound('part', part.kind + ' ' + why, closing, 'cooldown');
+      return;
+    }
     cars.set(striker, soundClockS);
   } else {
-    if (isCooling(PART_LAST.get(part))) return;
+    if (isCooling(PART_LAST.get(part))) {
+      noteReportSound('part', part.kind + ' ' + why, closing, 'cooldown');
+      return;
+    }
     PART_LAST.set(part, soundClockS);
   }
   PART_NOTES.push({ part, why, closing, striker });
