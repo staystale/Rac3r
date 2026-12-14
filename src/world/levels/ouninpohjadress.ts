@@ -10,10 +10,12 @@ import type { Prop, Subtrack } from '../types.ts';
 /**
  * One jump crest: where its top is (road m), its height and half length (m). `straightR` and
  * `apartM` loosen placeJumps' rules for a road that never runs straight (the least radius over the
- * crest's run, and the least m to the nearest crest), none for Ouninpohja's own.
+ * crest's run, and the least m to the nearest crest), none for Ouninpohja's own. `drop` makes the
+ * crest a LIP (Estonia): the face climbs `half` m to the top at its steepest, the road then falls
+ * away over `drop` m (steepest at the lip) and runs out flat: a sharp take-off, a fair landing.
  */
 export interface Jump { at: number; height: number; half: number; straightR?: number;
-  apartM?: number }
+  apartM?: number; drop?: number }
 
 // the jumps wanted: a gentle one first (it teaches the next), then bigger; the road distance each
 // is looked for near (m), its height and half length (m). The crest's radius is 2 L^2 / (H pi^2)
@@ -26,6 +28,9 @@ const RADIUS_SPAN_M = 40;
 const STRAIGHT_R = 220, BEFORE_M = 80, AFTER_M = 50, SEARCH_M = 600;
 // m: the least distance between two crests
 const APART_M = 400;
+// a lip jump's face: the rise grows as the distance to the lip to this power (the steepest at the
+// lip: H pow / half)
+const LIP_FACE_POW = 1.6;
 // forest: m along between two tries each side, the chance a try plants one, the band past the
 // road's edge (the first FOREST_FROM_M bare), a tree's size (s, m)
 const TREE_EVERY_M = 12, TREE_CHANCE = 0.68, FOREST_FROM_M = 6, FOREST_BAND_M = 30,
@@ -44,7 +49,15 @@ export function jumpRise(jumps: Jump[], dist: number): number {
   let sum = 0;
   for (const jump of jumps) {
     const off = Math.abs(dist - jump.at);
-    if (off < jump.half) sum += jump.height * Math.pow(Math.cos(off / jump.half * Math.PI / 2), 2);
+    if (jump.drop !== undefined) {
+      const along = dist - jump.at;
+      if (along > -jump.half && along <= 0) sum += jump.height * Math.pow(1 + along / jump.half,
+        LIP_FACE_POW);
+      else if (along > 0 && along < jump.drop) sum += jump.height
+        * (1 - Math.sin(along / jump.drop * Math.PI / 2));
+    } else if (off < jump.half) {
+      sum += jump.height * Math.pow(Math.cos(off / jump.half * Math.PI / 2), 2);
+    }
   }
   return sum;
 }
