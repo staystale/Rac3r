@@ -138,6 +138,10 @@ export const FIX = {
   // ?jokercost=1: the results table's guess for an unfinished car that has not taken its joker
   // is the venue's measured joker cost (JokerRule.estCost), not 5 s for every track
   jokercost: atLoad('jokercost'),
+  // ?nookwedge=1: the AI's speed plan counts no braking while a car is in the air over a kicker's
+  // gap (ai/airSpan.ts), so it brakes before the kicker, not after the landing (Nitrous Nook: it
+  // landed 6 m/s over the plan, 45 m short of the hairpin, and wedged on the bank)
+  nookwedge: atLoad('nookwedge'),
   // ?resultspen=1 (owner 12-13: penalties written but not applied to the places): the results
   // table's TIME is the time as driven, PEN the penalty, GAP and the order from both (a TOTAL
   // column where it fits); a stage car's predicted time (home before your green, or not yet
