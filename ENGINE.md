@@ -110,6 +110,15 @@ press's electric blue and blinks twice (160 ms, as a pressed menu button: `pixel
 PRESS_BLINK_MS / PRESS_BLINK_CSS`), then the screen fades (250 ms) over the fly-in's hold. While the screen or the fly-in is up, `loop.ts` steps no sim (`holdRace`: no race
 time, the AI and lights' clock still, the walkthroughs wait) and draws nothing behind the screen; the
 countdown starts on the first frame after the fly-in. The race behind the menu never shows it.
+?loadall (`core/fixes.ts`): the way back to the menu (`menuflow.ts enterMenu`: the pause menu's
+TRACK SELECT / MAIN MENU, the results' buttons) builds the menu race's level - picked first - and
+goes behind this same screen, titled MENU (stages: `leaveRace`, the level build, the settle and
+`startMenuRace`), only when that level is another one than the race left; the same level is a
+restart in the menu, as before. No fly-in follows it (`holdRace` ends at once: the mode is
+`menu`). ?loadtips: a tip under the bar on every screen (`menu/loadtips.ts LOAD_TIPS`,
+`pickLoadTip`: random, never the same twice running; `loadscreen.ts` .tip, the menu's small face
+and plain-text colour); the stages and the 300 ms minimum are as without it. A tip about a
+control or rule the game does not have is left out of the list, not reworded.
 
 NOTHING REDONE AT A START (the default since 11-14): a
 START on a new level ran the restart twice - the level switch's (`controls.ts settleLevel`) and the

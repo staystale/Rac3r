@@ -182,4 +182,12 @@ export const FIX = {
   // ?polorx=1: the R Supercar race build of the roster's Folksvagon Pollo, reached by levels
   // (newcars21.ts, the Flabia's pair pattern); off, the car stays a plain road car
   polorx: atLoad('polorx'),
+  // ?loadall=1 (owner 12-14: every slow switch gets the one loading screen): leaving a race for
+  // the menu (the pause menu's TRACK SELECT / MAIN MENU, the results' buttons) builds the menu
+  // race's level, a freeze with no sign of work; with this on it goes behind the loading screen,
+  // titled MENU, when the menu's level is another one (game/menuflow.ts enterMenu)
+  loadall: atLoad('loadall'),
+  // ?loadtips=1 (owner 12-14): every loading screen shows one tip under its bar, picked at random,
+  // never the same twice in a row (menu/loadtips.ts, menu/loadscreen.ts); its timing is unchanged
+  loadtips: atLoad('loadtips'),
 };

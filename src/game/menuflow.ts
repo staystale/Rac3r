@@ -21,6 +21,7 @@ import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
 import { shared, game } from './state.ts';
+import { FIX } from '../core/fixes.ts';
 import {
   minimapSetting, setMinimapSetting, progressSetting, setProgressSetting,
 } from '../hud/minimap.ts';
@@ -157,7 +158,32 @@ function menuLevel(): string {
 }
 
 // ---- MENU WIRING (only with ?menu=1 for now)
+/**
+ * Back to the menu: the race behind it (a new one, on another level mostly). With ?loadall the
+ * switch to another level goes behind the loading screen, titled MENU.
+ */
 export function enterMenu() {
+  // (the level is picked first, to know whether the switch builds one)
+  const picked = FIX.loadall && loadScreenOn() ? menuLevel() : null;
+  if (picked !== null && picked !== LEVEL.id) {
+    runLoading('MENU', [
+      { key: 'leave', weight: 0.1, work: leaveRace },
+      { key: 'build', weight: 0.7, work: () => enterLevel(picked) },
+      { key: 'settle', weight: 0.2, work: () => {
+        settleLevel();
+        startMenuRace();
+      } },
+    ]);
+    return;
+  }
+  leaveRace();
+  const menuId = picked ?? menuLevel();
+  if (LEVEL.id !== menuId) selectLevel(menuId); else doRestart();
+  startMenuRace();
+}
+
+/** The race is over: records and wear saved, the menu's field, weather and clock set. */
+function leaveRace() {
   resetTried();   // (a test drive or race is over)
   saveRecords();
   saveTyreWear();   // the event is over: the set as worn as it is now
@@ -183,8 +209,10 @@ export function enterMenu() {
   shared.weatherPlan = CLOCK.isOn ? { mode: 'season', season: calendarAt(CLOCK.globalS).season,
     seed: Math.floor(Math.random() * 2147483646) + 1 } : null;
   startEventClock(null);
-  const menuId = menuLevel();
-  if (LEVEL.id !== menuId) selectLevel(menuId); else doRestart();
+}
+
+/** The menu race's camera car (your car from the garage, in its paint) and its driver. */
+function startMenuRace() {
   // the camera car: YOUR car from the garage, in its paint and number (owner 11-01)
   const profile = loadProfile(), demoCar = profile ? profile.active : shared.DEMO_CAR;
   if (game.car.spec.id !== demoCar) selectCar(demoCar);
@@ -193,7 +221,7 @@ export function enterMenu() {
     game.car.spec.looks = looksOf(demoCar, levelsOf(demoCar, (profile.levels || {})[demoCar]));
   }
   shared.demo = createAIDriver(LEVEL,
-    aiTraits(shared.DEMO_DIFF, 2, menuAi + 1, 1 + Math.floor(Math.random() * 1e6)));
+    aiTraits(shared.DEMO_DIFF, 2, shared.aiCount + 1, 1 + Math.floor(Math.random() * 1e6)));
 }
 /**
  * The ROAD TYPE of a launch (endless highway, Test Mode setup) - and its scenery (?hwpick=1) - set

@@ -29,6 +29,30 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything different with every switch off.',
   },
   {
+    id: 'loadall',
+    added: '2026-12-14',
+    name: 'Loading screen when leaving a race for the menu',
+    where: 'Test link + &loadall=1: in a race open the pause menu, MAIN MENU or TRACK SELECT '
+      + '(or finish and use the results buttons)',
+    try: 'The loading screen, titled MENU, comes up at once, then the menu with its race behind '
+      + 'it. Do it a few times on different tracks: it shows only when the menu race is on '
+      + 'another track than the one you left.',
+    wrong: 'A frozen or blank screen with no loading screen, the menu buttons pressable '
+      + 'under the screen, the screen stuck, or any change without the switch.',
+  },
+  {
+    id: 'loadtips',
+    added: '2026-12-14',
+    name: 'A tip under the bar on every loading screen',
+    where: 'Test link + &loadtips=1: START any race, or RESTART in the pause menu',
+    try: 'One line of driving advice under the bar, a different one most times (never the same '
+      + 'twice running). Check it fits on the phone upright and sideways, and that the screen '
+      + 'stays up no longer than before.',
+    wrong: 'A tip that is cut off, overlaps the bar or name, advice the game does not back '
+      + '(a control it has not got), the same tip twice in a row, a longer load, or any tip '
+      + 'without the switch.',
+  },
+  {
     id: 'resultspen',
     added: '2026-12-13',
     name: 'Results table: time as driven, penalty, places from both; fits the phone',
