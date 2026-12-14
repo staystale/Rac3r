@@ -6,7 +6,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 0. NOW AND NEXT (12-14 day) - the order of work; details in the entries below
 
-RUNNING: BU worker/batch15 (car batch 15: 8 race rows on roster cars - GT3 GT-R/Huracan/Vantage, BTCC Astra/i30 N, Group B RS200/R5 Maxi Turbo, S1600 Corsa; names proposed); BS worker/japantrees (thin Japan's far trees); BQ worker/tcpark (AI forward parking, resumed on the real cars).
+RUNNING: BU worker/batch15 (car batch 15: 8 race rows on roster cars - GT3 GT-R/Huracan/Vantage, BTCC Astra/i30 N, Group B RS200/R5 Maxi Turbo, S1600 Corsa; names proposed); BS worker/japantrees (thin Japan's far trees); BQ worker/tcpark (AI forward parking: parks square 83/90 but clips parked cars pulling out and meets cars head-on - follow-up: straight-back pull-out, one-way aisles as data, one mover per lot, gentler ring braking; NOT merged yet).
 MERGED 12-14 (behind switches, on the owner's link): ?nookwedge + ?dirtbank (entry BUGS; dirtbank kept by
 the owner), car batch 14 (PASSED, now the DEFAULT), ?loadall + ?loadtips (23 tips), ?freetrailer +
 ?rolledcar + ?rigputback (COLLISIONS), ?dakar456 (Dakar 4-6), ?fafe + ?panzer (WRC), ?lplates/?lroof
