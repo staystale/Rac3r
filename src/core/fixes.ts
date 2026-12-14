@@ -203,4 +203,11 @@ export const FIX = {
   // ?rolledcar=1 (COLLISIONS part 1): a rolled car's box across it is its drawn rolled body's, as
   // a rolled trailer's is (physics/rollfoot.ts), not the upright box it keeps
   rolledcar: atLoad('rolledcar'),
+  // ?rigputback=1 (COLLISIONS follow-up, Old Wobbly): a towing AI rig put back by a stuck or
+  // injured reset stands as the player's rig does (along the road, inside the edge, its trailer
+  // following the road's line behind it, the next spot back where it does not fit). The new
+  // trailer was laid straight behind a cab half over the edge, the world clamp shoved it 2.6-3.6 m
+  // off the pin on its first step, and the joint threw the cab at 120 km/h and broke the pin,
+  // over and over (game/ai.ts aiReset, game/airigspot.ts)
+  rigputback: atLoad('rigputback'),
 };

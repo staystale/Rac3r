@@ -4,6 +4,10 @@ import { coolCap } from './cooldown.ts';
 import { hazardsAfterReset } from './resethazard.ts';
 import { restartDriven } from './drivenspot.ts';
 import { hwLevel } from './state.ts';
+import { FIX } from '../core/fixes.ts';
+import { aiRigSpot } from './airigspot.ts';
+import { placeTrailer } from './rigreset.ts';
+import { isTowing } from './gridlen.ts';
 import { step, reset, assertFinite } from '../vehicle.ts';
 import { hwPutBack } from '../highwayrace.ts';
 import { roadFrame } from '../highway.ts';
@@ -76,6 +80,20 @@ export function aiReset(entry: HurtEntry, behind = false) {
     const side = Math.sign(rec.off) || (Math.random() < 0.5 ? -1 : 1),
       ang = (RESET_ANG[0] + Math.random() * (RESET_ANG[1] - RESET_ANG[0])) * Math.PI / 180;
     let dist = clearOfUnder(sub, (rec.dist - RESET_BACK + sub.totalDist) % sub.totalDist);
+    // (?rigputback: a towing rig along the road, inside the edge, its trailer following it)
+    if (FIX.rigputback && isTowing(car)) {
+      const spot = aiRigSpot(car, sub, side, dist, behind), point = onTrack(sub, spot.dist,
+        spot.across, {});
+      reset(car, point.x, point.y, point.rot);
+      car._lastOn = { dist: spot.dist, off: side * (sub.width / 2 - 0.5) };
+      restartDriven(car, spot.dist, side * (sub.width / 2 - 0.5));
+      entry.drv.relocate();
+      repair(car);
+      mendAiRig(car as unknown as Tractor);
+      placeTrailer(car as unknown as Tractor, spot.trailer);
+      entry.hurtWait = null;
+      return;
+    }
     if (behind) dist = freeLapSpot(car, sub, dist, side * sub.width / 2, -side * ang);
     const point = onTrack(sub, dist, side * sub.width / 2, {});
     reset(car, point.x, point.y, point.rot - side * ang);
