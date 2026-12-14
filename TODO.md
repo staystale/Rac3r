@@ -55,6 +55,20 @@ LATER (agreed, plan with the owner first): AI parking -> Story (driver-ed: Test 
 fail 5 = resit 5 only, L plates, licence accolade, greyed menus until the licence) -> championships ->
 demolition derby (3 event types) -> multiplayer.
 
+OWNER 12-14 EVENING PHONE TEST (pictures in chat): "basically everything passed other than my notes" -
+named passes: loosemass (object weight), enginedeath + oillight, menudenied, loadall + loadtips, walkthrough,
+lorrysounds; the WRC and Dakar levels "seem good". PASS LIST TO CONFIRM with the owner before making defaults.
+NOTES (to build): (1) race number shows "#14" (reads like a price) - show the number only; (2) the name SAVE
+below the number, one SAVE for both; (3) Test Centre parked cars start their engines when hit (exhaust smoke) -
+a parked/engine-off state (plan discussed); (4) results PEN column blank reads as a spacing bug - show a mark
+when no penalty; find room (long times); (5) Dakar salt lake: its pale patches must degrade by the same chance
+rule as the other surfaces, and every loose surface's edge must speckle/soft-fade into its neighbour (no straight
+cuts); (6) hittable pebbles/small stones missing on off-road levels (all of them); (7) AI on WRC/Dakar makes many
+off-road mistakes even at the top difficulty - tune the one AI to drive at the edge, quicker, fewer mistakes,
+skill-scaled; plus DRIFT: AI slide control for drift events, maybe used off-road (plan discussed); (8) oil/fluids
+do not soak into soft surfaces (sand, dirt); (9) fuel/oil/milk splashes and bow waves use water's colours - each
+fluid its own colours.
+
 ## 0a. OWNER PASSES 12-12 EVENING - DONE: made the default by worker S (worker/pass1212 7718269e, merged 7f502c19); entries moved to TODO-DONE.md "PASSED 12-12 EVENING". Batch 12's road cars into the highway traffic: MERGED ed18b22f behind ?b12traffic (worker V): Renolt Four 303 licensed (howrareismycar 2025 Q4) off hatch-fwd, 1 in ~135,000; Fyat Nova 500 F EST 139 (the 500 D's count; no source lists the F) off hatch-rwd, 1 in ~295,000; total weight unchanged. Owner asked for a real 500 F figure if known.
 
 ## 0a2. OWNER 12-13 MORNING
