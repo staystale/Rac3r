@@ -45,7 +45,7 @@ function isClear(sub: Subtrack, x: number, y: number, gap: number, size: number,
  * @param dist road distance, m
  * @returns rad, unsigned
  */
-function turnOver(sub: Subtrack, dist: number): number {
+export function turnOver(sub: Subtrack, dist: number): number {
   const before = sub.pts.find((point) => point.dist >= dist - WALL_TURN_SPAN_M / 2);
   const after = sub.pts.find((point) => point.dist >= dist + WALL_TURN_SPAN_M / 2);
   if (!before || !after) return 0;

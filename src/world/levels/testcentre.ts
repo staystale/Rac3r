@@ -24,8 +24,8 @@ import { createSubtrack } from '../subtrack.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { TEST_TRACK_BUSHES } from './bushes.ts';
 import { ALL_ROWS, FULL_SHARE } from './tcparks.ts';
-import { baysOf, paintOf, parkedCarsIn } from './tcbays.ts';
-import { allLanes, ringApexes, ROAD_M } from './tcroads.ts';
+import { baysOf, paintOf, parkCarsIn } from './tcbays.ts';
+import { allLanes, ringPoints, ROAD_M } from './tcroads.ts';
 import { areaBumps, areaPaint, areaZones, coneCourse } from './tcareas.ts';
 import { roadPaint } from './tcmarks.ts';
 import { signProps, streetLamps, islandChevrons } from './tcsigns.ts';
@@ -45,16 +45,18 @@ const SPAWN = { x: -80, y: -167, heading: 0 };
  * @returns the level
  */
 export function buildTestCentre(): Level {
-  const ring = createSubtrack(ringApexes(), ROAD_M, [], []);
+  const ring = createSubtrack(ringPoints(), ROAD_M, [], [], true);
   const lanes = allLanes();
   const bays = baysOf(ALL_ROWS);
-  const props = [...buildingProps(), ...signProps(), ...islandChevrons(), ...treeProps(lanes, ring),
-    ...parkedCarsIn(bays, FULL_SHARE, PARKED_SEED)];
+  const props = [...buildingProps(), ...signProps(), ...islandChevrons(),
+    ...treeProps(lanes, ring)];
+  const cars = parkCarsIn(bays, FULL_SHARE, PARKED_SEED);
   return {
     id: 'testcentre', name: TEST_CENTRE_NAME, coneCount: true,
     base: SURFACES.grassShort, subtrack: ring, lanes, zones: areaZones(), bumps: areaBumps(),
     paint: [...roadPaint(), ...paintOf(ALL_ROWS), ...areaPaint()], boards: [], seams: false,
-    cones: coneCourse(), props, solids: solidsFromProps(props), barriers: dressBarriers(),
+    cones: [...coneCourse(), ...cars], props, solids: solidsFromProps(props),
+    barriers: dressBarriers(),
     lamps: streetLamps(ring), bays,
     bushes: { ...TEST_TRACK_BUSHES, every: 0, band: [0, 0], clear: 0, beds: hedgeBeds() },
     spawn: SPAWN,

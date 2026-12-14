@@ -241,6 +241,14 @@ export const FIX = {
   // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
   // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
   tcpark: atLoad('tcpark'),
+  // ?corsica=1: the Corsica rally stage (Tour de Corse) in the menu: a narrow twisty mountain
+  // tarmac road above Vico traced from the map with its heights, half scale, stone walls and
+  // maquis scrub (world/levels/corsica.ts)
+  corsica: atLoad('corsica'),
+  // ?mexico=1: the Mexico rally stage (Rally Guanajuato) in the menu: a high dry gravel road
+  // near Guanajuato traced from the map with its heights, half scale, cactus and scrub
+  // (world/levels/mexico.ts)
+  mexico: atLoad('mexico'),
   // ?enginedeath=1 (owner 12-14): SEVERE damage kills the engine through the one seized state
   // (physics/enginedeath.ts): the engine's corner pair (the front pair, the rear pair for a mid or
   // rear engine) crushed to 0.98 by a hit, or all four corners' mean over 0.8. A pop and the

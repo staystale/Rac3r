@@ -10,6 +10,8 @@ import { drawStackShadow } from "./stackshadow.ts";
 import { pdisc, tyreSprite } from "./tyresprite.ts";
 import type { ObjSprite } from "./tyresprite.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { drawRoadCar } from "./roadcars.ts";
+import type { RoadCarHelpers } from "./roadcars.ts";
 import { shade } from "../render.ts";   // read only at draw time (no load-time cycle)
 
 // what createObjects destructures from the renderer and the particles
@@ -24,6 +26,9 @@ interface ObjectsHelpers {
   MAX_CHIPS: number;
   // a thrown car part's own picture (render/carparts.ts via render/cars.ts)
   carPart?: (cone: RenderCone) => HTMLCanvasElement | null;
+  // a standing roster car's sprite and its shadow shape (render/roadcars.ts)
+  pixelCar?: RoadCarHelpers["pixelCar"];
+  silhouette?: RoadCarHelpers["silhouette"];
 }
 
 // what the objects layer keeps between frames
@@ -703,6 +708,19 @@ function drawBoard(env: ObjectsCtx, cone: RenderCone) {
 }
 
 /**
+ * Draws a banger: a standing roster car's own sprite (its carId), else the scrap banger.
+ * @param env the objects context
+ * @param cone the banger
+ */
+function drawStandingBanger(env: ObjectsCtx, cone: RenderCone) {
+  const { pixelCar, silhouette } = env;
+  if (cone.carId && pixelCar && silhouette) {
+    drawRoadCar(env.view.ctx, { PPMz: env.PPMz, pixelCar, silhouette }, cone.carId, cone.paint,
+      cone.ang);
+  } else drawBanger(env, cone);
+}
+
+/**
  * Draws the object kinds that have their own picture, with the canvas already translated.
  * @param env the objects context
  * @param cone the object
@@ -714,7 +732,7 @@ function drawConeKind(env: ObjectsCtx, cone: RenderCone) {
   else if (cone.kind === 'tapepost') drawTapePost(env, cone);
   else if (cone.kind === 'chevron' || cone.kind === 'flag') drawBoard(env, cone);
   else if (drawPixelObject(env, cone)) return;
-  else if (cone.kind === 'banger') drawBanger(env, cone);
+  else if (cone.kind === 'banger') drawStandingBanger(env, cone);
   else if (cone.kind === 'caravan') drawCaravan(env, cone);
   else if (cone.kind === 'podium') drawPodium(env, cone);
   else drawLooseProp(env.view.ctx, cone, env.PPMz());

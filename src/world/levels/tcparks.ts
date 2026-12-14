@@ -18,33 +18,34 @@ const reverse = (lot: string, startX: number, edgeY: number, into: number, count
   BayRow => ({ lot, kind: 'reverse', start: [startX, edgeY], alongRad: WAY.east, intoRad: into,
   count, stepM: REV_STEP_M, depthM: REV_DEPTH_M });
 
-// car park A (north-west): two double rows of 20, aisles 6.5 m, the rows back to back
+// car park A (north-west): two double rows of 20, aisles 7.3 m (a UK aisle is 6-7.3 m), the rows
+// back to back; every car park is entered from a road that ends at an aisle's middle
 const CAR_PARK_A_X_M = -136, CAR_PARK_A_COUNT = 20;
 export const CAR_PARK_A: BayRow[] = [
   forward('A', CAR_PARK_A_X_M, -62.5, WAY.north, CAR_PARK_A_COUNT),
-  forward('A', CAR_PARK_A_X_M, -56, WAY.south, CAR_PARK_A_COUNT),
-  forward('A', CAR_PARK_A_X_M, -45, WAY.north, CAR_PARK_A_COUNT),
-  forward('A', CAR_PARK_A_X_M, -38.5, WAY.south, CAR_PARK_A_COUNT),
+  forward('A', CAR_PARK_A_X_M, -55.2, WAY.south, CAR_PARK_A_COUNT),
+  forward('A', CAR_PARK_A_X_M, -44.2, WAY.north, CAR_PARK_A_COUNT),
+  forward('A', CAR_PARK_A_X_M, -36.9, WAY.south, CAR_PARK_A_COUNT),
 ];
 
 // car park B (north-east): two double rows of 14 reverse bays
 const CAR_PARK_B_X_M = 40, CAR_PARK_B_COUNT = 14;
 export const CAR_PARK_B: BayRow[] = [
   reverse('B', CAR_PARK_B_X_M, -137.15, WAY.north, CAR_PARK_B_COUNT),
-  reverse('B', CAR_PARK_B_X_M, -130.65, WAY.south, CAR_PARK_B_COUNT),
-  reverse('B', CAR_PARK_B_X_M, -121.05, WAY.north, CAR_PARK_B_COUNT),
-  reverse('B', CAR_PARK_B_X_M, -114.55, WAY.south, CAR_PARK_B_COUNT),
+  reverse('B', CAR_PARK_B_X_M, -129.85, WAY.south, CAR_PARK_B_COUNT),
+  reverse('B', CAR_PARK_B_X_M, -120.25, WAY.north, CAR_PARK_B_COUNT),
+  reverse('B', CAR_PARK_B_X_M, -112.95, WAY.south, CAR_PARK_B_COUNT),
 ];
 
 // the supermarket's car park: three double rows of 22 forward bays
 const SHOP_X_M = 112, SHOP_COUNT = 22;
 export const SHOP_PARK: BayRow[] = [
   forward('S', SHOP_X_M, -112.5, WAY.north, SHOP_COUNT),
-  forward('S', SHOP_X_M, -106, WAY.south, SHOP_COUNT),
-  forward('S', SHOP_X_M, -95, WAY.north, SHOP_COUNT),
-  forward('S', SHOP_X_M, -88.5, WAY.south, SHOP_COUNT),
-  forward('S', SHOP_X_M, -77.5, WAY.north, SHOP_COUNT),
-  forward('S', SHOP_X_M, -71, WAY.south, SHOP_COUNT),
+  forward('S', SHOP_X_M, -105.2, WAY.south, SHOP_COUNT),
+  forward('S', SHOP_X_M, -94.2, WAY.north, SHOP_COUNT),
+  forward('S', SHOP_X_M, -86.9, WAY.south, SHOP_COUNT),
+  forward('S', SHOP_X_M, -75.9, WAY.north, SHOP_COUNT),
+  forward('S', SHOP_X_M, -68.6, WAY.south, SHOP_COUNT),
 ];
 
 // Park Street (y 62, east-west, the carriageway 6.6 m): the north kerb's cars face east (the

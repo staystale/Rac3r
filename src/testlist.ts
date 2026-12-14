@@ -109,6 +109,45 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the switch off.',
   },
   {
+    id: 'corsica',
+    added: '2026-12-14',
+    name: 'Rally stage: Corsican Corkscrew (France)',
+    where: 'Test link + &corsica=1: TRACK SELECT, RALLY STAGES, Corsican Corkscrew',
+    try: 'Drive the whole stage: a 2.5 km narrow mountain TARMAC climb with many hairpins, low '
+      + 'scrub and pines beside the road, grey boulders, dry-stone walls and crowds at the bends. '
+      + 'Look at it upright and sideways. Is the road too narrow, and are the walls and boulders '
+      + 'fair?',
+    wrong: 'A hill too steep to climb, a wall or boulder close enough to catch you unfairly, a '
+      + 'crowd or rock on the road, a road that looks like gravel, missing edge lines, or '
+      + 'anything different with the switch off.',
+  },
+  {
+    id: 'mexico',
+    added: '2026-12-14',
+    name: 'Rally stage: Guanajuato Guacamole (Mexico)',
+    where: 'Test link + &mexico=1: TRACK SELECT, RALLY STAGES, Guanajuato Guacamole',
+    try: 'Drive the whole stage: a 2.5 km high dry gravel road through scrub hills with cactus '
+      + 'and reddish boulders beside it. Look at it upright and sideways. Does it read as Mexico, '
+      + 'and is the cactus fair (a hit snaps it and can puncture a tyre)?',
+    wrong: 'A cactus, boulder or tree on the road or close enough to catch you unfairly, a road '
+      + 'too steep to climb, painted lines, or anything different with the switch off.',
+  },
+  {
+    id: 'tcfix',
+    added: '2026-12-14',
+    name: 'Test Centre: real parked cars, clean roundabouts, car park aisles',
+    where: 'Test link + &tcmap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
+    try: 'Drive into the car parks: the parked cars should be the same cars that drive (real '
+      + 'shapes and colours); bump one and it should move like a car, not a wall. Look at the '
+      + 'roundabouts: a plain grass island with a neat grey kerb ring and chevrons, '
+      + 'road edges without steps or corners. In the car parks the aisles are wider and the bay '
+      + 'lines end in a short bar.',
+    wrong: 'A parked car that looks flat or like a box, one that will not move when hit hard, a '
+      + 'kerb line with corners, tarmac squares in an island, a car park road that ends in '
+      + 'the bays, a slow frame rate in the car parks, or anything different with the switch '
+      + 'off.',
+  },
+  {
     id: 'enginedeath',
     added: '2026-12-14',
     name: 'A crushed engine dies',

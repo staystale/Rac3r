@@ -1,5 +1,5 @@
 // tools/scratch/_tcab.mjs - A/B at one TEST CENTRE spot: frame work with everything, then with the
-// painted marks / props / parked cars emptied (CPU x4). node ... [x y]
+// parked real cars moved out of the world (CPU x4). node ... [x y]
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 const [px, py] = [Number(process.argv[2] ?? -110), Number(process.argv[3] ?? -59)];
 const srv = await startServer();
@@ -18,19 +18,31 @@ await page.waitForTimeout(1500);
 await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
 await page.waitForTimeout(2500);
 await page.evaluate(([x, y]) => { const car = window.__game.car; car.x = x; car.y = y; car.vx = 0; car.vy = 0; car.heading = 0; window.__game.renderer.snap(car); }, [px, py]);
-async function measure(label) {
-  await page.waitForTimeout(2500);
+async function measure() {
+  await page.waitForTimeout(1500);
   await page.evaluate(() => { window.__work.length = 0; });
-  await page.waitForTimeout(8000);
+  await page.waitForTimeout(5000);
   const work = await page.evaluate(() => window.__work.slice());
-  const sorted = work.slice().sort((a, b) => a - b);
-  console.log(label.padEnd(22), 'frames', work.length, 'median', sorted[Math.floor(sorted.length / 2)].toFixed(1), 'p95', sorted[Math.floor(sorted.length * 0.95)].toFixed(1));
+  const sorted = work.slice().sort((x, y) => x - y);
+  return { frames: work.length, median: sorted[Math.floor(sorted.length / 2)] };
 }
-await measure('all');
-const keepLong = await page.evaluate(() => { const lv = window.__game.level; const all = lv.paint.slice(); const shortOnes = all.filter((m) => m.kind === 'line' && m.pts.length <= 2).length; lv.paint.splice(0, lv.paint.length, ...all.filter((m) => !(m.kind === 'line' && m.pts.length <= 2))); window.__all = all; return [all.length, shortOnes]; });
-console.log('paint', keepLong[0], 'two-point marks removed', keepLong[1]);
-await measure('no short marks');
-await page.evaluate(() => { window.__game.level.paint.length = 0; });
-await measure('no paint at all');
+// alternate with and without the parked cars (a loaded laptop drifts: the pairs cancel it)
+const parked = await page.evaluate(() => {
+  const list = window.__game.cones.list.filter((cone) => cone.carId);
+  window.__parked = list.map((cone) => cone.x);
+  window.__list = list;
+  return list.length;
+});
+console.log('parked cars:', parked);
+const withCars = [], without = [];
+for (let round = 0; round < 4; round++) {
+  await page.evaluate(() => window.__list.forEach((cone, i) => { cone.x = window.__parked[i]; }));
+  withCars.push(await measure());
+  await page.evaluate(() => window.__list.forEach((cone) => { cone.x += 5000; }));
+  without.push(await measure());
+}
+const med = (list) => list.map((one) => one.median).sort((x, y) => x - y);
+console.log('with cars   median work ms per round', med(withCars).map((v) => v.toFixed(1)).join(' '), 'frames', withCars.map((one) => one.frames).join(' '));
+console.log('cars away   median work ms per round', med(without).map((v) => v.toFixed(1)).join(' '), 'frames', without.map((one) => one.frames).join(' '));
 await browser.close();
 srv.stop();

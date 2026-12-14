@@ -5,6 +5,7 @@
 // coneStep); this file builds the one context they share and returns the cones object.
 
 import { CONES, LEVEL } from "./world/state.ts";
+import { ROSTER } from "./cars.ts";
 import { cornerTyres } from "./world/lampplan.ts";
 import { FX0, FX1, FY0, FY1 } from "./world/bounds.ts";
 import { fileAtRest, rebuildRestGrid } from "./cones/coneGrid.ts";
@@ -17,6 +18,16 @@ import type { ConesCtx, Loose, LevelObj, ConeCar, TapeSection } from './cones/co
 export { DEBRIS };
 
 /**
+ * The mass of a banger: 1400 kg, or the real mass of the roster car it stands for.
+ * @param levelObj the banger
+ * @returns kg
+ */
+function bangerMassOf(levelObj: LevelObj): number {
+  if (!levelObj.carId) return 1400;
+  return ROSTER.find((row) => row.id === levelObj.carId)?.mass ?? 1200;
+}
+
+/**
  * The mass of a level object by kind.
  * @param levelObj the level object
  * @returns kg
@@ -25,8 +36,9 @@ function massOf(levelObj: LevelObj) {
   const debris = DEBRIS[levelObj.kind || ''];
   return debris ? debris.mass : levelObj.kind === 'sheep' ? 12
       : levelObj.kind === 'cow' ? 250 : levelObj.kind === 'tapepost' ? 4 : levelObj.kind
-      === 'banger' ? 1400 : levelObj.kind === 'caravan' ? 1800 : levelObj.kind === 'podium'
-      ? 900 : levelObj.kind === 'bale' ? 250 : levelObj.kind === 'tyrestack' ? 38
+      === 'banger' ? bangerMassOf(levelObj) : levelObj.kind === 'caravan' ? 1800
+      : levelObj.kind === 'podium' ? 900 : levelObj.kind === 'bale' ? 250
+      : levelObj.kind === 'tyrestack' ? 38
       : levelObj.kind === 'tyre' ? 12 : levelObj.kind === 'chevron' ? 45 : levelObj.kind
       === 'flag' ? 12 : 2;
 }
@@ -75,7 +87,7 @@ function liveAsPlaced(levelObj: LevelObj): Loose {
     // field: a highway field's animals go when the field is cleared
     col: levelObj.col, tape: levelObj.tape, idx: levelObj.idx, field: levelObj.field,
     paint: levelObj.paint, bare: levelObj.bare,
-    num: levelObj.num,
+    num: levelObj.num, carId: levelObj.carId,
     // (a stone's chance of being driven over: cones/stones.ts)
     overChance: stoneOverChance(levelObj.kind || ''),
     wind: levelObj.wind, lead: levelObj.lead,

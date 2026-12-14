@@ -64,12 +64,12 @@ export interface Board {
 }
 
 export interface Cone {
-  x: number;
-  y: number;
+  x: number; y: number;
   kind?: string;
   rot?: number;
   paint?: string;
   num?: string;
+  carId?: string;   // a standing roster car (a banger with its real mass and sprite)
   col?: string;
   tape?: string | number;   // load.ts tapePass numbers its tapes
   idx?: number;
