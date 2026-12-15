@@ -38,7 +38,8 @@ import { driftQualOn, stepDriftQual } from './driftqual.ts';
 import type { PlayedJingle } from '../menu/resultspulse.ts';
 import type { LaunchOpts } from './state.ts';
 import { MAX_AI } from '../core/settings.ts';
-import { levelMods, levelsOf, faultMods, rallyBuildSpec } from '../carlevels.ts';
+import { levelMods, levelsOf, faultMods } from '../carlevels.ts';
+import { levelSpecOf } from '../levelspec.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { hasLowRange } from '../physics/lowrange.ts';
 
@@ -347,7 +348,7 @@ function launchSession(carId: string, opts: LaunchOpts) {
   Object.assign(game.car.mods, faultMods(levelsOf(carId, opts.levels)));
   // (the gearbox and drive its levels give - the rally box at the rally level;
   // the levels kept for its class, which the AI's grid deals from)
-  Object.assign(game.car.spec, rallyBuildSpec(carId, levelsOf(carId, opts.levels)) || {});
+  Object.assign(game.car.spec, levelSpecOf(carId, levelsOf(carId, opts.levels)));
   game.car.levels = levelsOf(carId, opts.levels);
   // (the levels shown on the car)
   game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));

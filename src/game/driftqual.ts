@@ -13,6 +13,7 @@ import { splitOf } from '../ai/driftJudge.ts';
 import { startHeld, armStart } from './order.ts';
 import { holdRace, loadingNow } from './loading.ts';
 import { startAiRun, stepAiRunFor } from './driftsim.ts';
+import { noteFieldBest } from './driftdeal.ts';
 import { game, shared } from './state.ts';
 import type { DriftRun, RunEnd, RunReading } from '../ai/driftRun.ts';
 import type { Split } from '../ai/driftJudge.ts';
@@ -236,6 +237,9 @@ function record(comp: Competitor, pass: number, run: DriftRun): void {
   comp.points[pass] = run.points;
   comp.ends[pass] = run.end;
   comp.splits[pass] = run.split;
+  // (the AI's own runs join the field's best as they end, game/driftsim.ts noteEnd; yours here, so
+  // the AI chase a player who leads)
+  if (comp.racer.player) noteFieldBest(run.points);
 }
 
 /**

@@ -50,7 +50,7 @@ for (const [W, H] of SIZES) {
   page.on('pageerror', (err) => errors.push(String(err)));
   const cdp = await context.newCDPSession(page);
   if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
-  await page.goto(`${server.url}/?touch=1&menu=1&guide=0&rules=0&loadscreen=0&drift=1&driftevent=1`);
+  await page.goto(`${server.url}/?touch=1&menu=1&guide=0&rules=0&loadscreen=0&drift=1&driftevent=1${process.env.EXTRA ?? ""}`);
   await page.waitForFunction('window.__game', null, { timeout: 30000 });
   await page.waitForTimeout(1500);
   for (let rep = 0; rep < REPS; rep++) {

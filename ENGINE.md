@@ -327,6 +327,11 @@ outer zone then clip point per bend in order (level data on Ebisoo: `zones[].out
 `markLateral`), angle held in the zones, style = speed + commitment + smoothness; `driftRun.ts` ranks by its
 total (`run.points`, `run.split`). Tools: `cy-qsall.mjs` (the table), `cy-dump.mjs` (per-step dump with the
 fence), `_driftai.mjs` now runs with the fence (FENCE=0: the old fitting).
+DRIFT ROUND 3 (12-15, CY): `game/driftdeal.ts` deals a drift event (?driftevent) from the Drift Pro series at its race levels
+(AI field via `spawnAI` -> `dealtIds`, `fieldAtBuilds`; your series car at stock levels via `fitPlayerDrift`), and holds the AI's
+score-awareness (`driftPush`, once a bend, angle ask only). `levelspec.ts levelSpecOf` = rallyBuildSpec + the ?upvariety steering lock
+(`upgradevariety.ts steerLockAt`, limits in `upgradeprofiles.ts LOCK_LIMITS`). Hold throttle 0.6, kd 0.4. Tools: `cy-field`, `cy-deal`,
+`cy-lock`, `cy-lap`, `cy-sweep`. docs/specs/drift.md section 10.
 THE UNDERSTEER FLOOR (the default since 11-28, was `?understeer`; `driverPedals.ts pedals`): a
 sliding front brakes at `UNDER_BRAKE` (0.35) only while the car is over its target speed; under
 it the understeer only lifts (`throttleFor`). From 0.85 of the target (before) it was 60-90 % of
@@ -2054,4 +2059,4 @@ DRIFT HUD (12-15, DA; ?driftevent): the lap panel shows the qualifying's run ins
 drawHudLapDrift` reads `driftHud()` (game/driftqual.ts: run n of 2, the live judges' total via `splitOf`, your best), same
 rect as the lap panel, no banner. The sheet's cells are `QualRun { big, small }` (points, split or end reason; always
 two lines so rows are even). `eventKind()` returns 'drift' on a qualifying and `guide.ts RULES.drift` has its 7 cards; the
-board waits for the guide and the rules (`guidePending`, `rulesPending`). docs/specs/drift.md section 10.
+board waits for the guide and the rules (`guidePending`, `rulesPending`). docs/specs/drift.md section 11.

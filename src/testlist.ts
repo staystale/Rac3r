@@ -27,16 +27,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with the switch off.',
   },
   {
-    id: 'colours3',
-    added: '2026-12-15',
-    name: 'Three colours that each show: the Toyoter Soopra first (roof, wing, mirrors)',
-    where: 'Test link + &colours3=1: GARAGE, Toyoter Soopra Mk4 TT, PAINT',
-    try: 'Change SECOND (the targa roof panel) and THIRD (the wing blade and end plates, the '
-      + 'mirrors) and look at the car on the lift and on the road.',
-    wrong: 'A colour that changes nothing, a part in the wrong place, anything else on the car '
-      + 'changing, the stock red Supra not looking right with a black roof and wing.',
-  },
-  {
     id: 'mugello',
     added: '2026-12-15',
     name: 'Mugellow: the Mugello GP circuit at 1/2 (2.6 km), its long straight, the Arrabbiata '

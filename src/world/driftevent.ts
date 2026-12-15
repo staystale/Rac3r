@@ -12,6 +12,9 @@ export interface DriftEvent {
   // toward the bend's inside, so negative is the outside) the line should pass within `outerR` m
   zones?: { at: number; len: number; clip?: number; outerAt?: number; outerLateral?: number;
     outerR?: number }[];
+  // ?driftevent, per driver: how hard it pushes now, -1 (safe) to 1 (all in): its running score
+  // against its target (game/driftdeal.ts driftPush); the ask's angle and speed plan scale by it
+  push?: number;
   // m off the middle (+ inside) past which the car's middle is on the clip markers (the cones)
   markLateral?: number;
 }

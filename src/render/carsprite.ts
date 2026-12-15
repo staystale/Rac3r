@@ -11,6 +11,7 @@ import { trackCanvas } from '../core/memorybudget.ts';
 import { shadeSprite } from './carshade.ts';
 import { paintUpgradeParts, fadedSpec } from './upgradeparts.ts';
 import { hasLook } from '../upgradelooks.ts';
+import { paintColourParts } from './colourparts.ts';
 import { FIX } from '../core/fixes.ts';
 import { paintLPlates } from './lplates.ts';
 
@@ -748,6 +749,7 @@ function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
     look.paint(spr);
   } else if (spr.kind === 'tractor') paintTractor(spr);
   else paintCarBody(spr);
+  paintColourParts(spr);
   if (!look?.bare) shadeSprite(spr);
   paintUpgradeParts(spr);
   paintRaceNumber(spr);

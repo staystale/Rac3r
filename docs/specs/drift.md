@@ -194,7 +194,7 @@ HOW IT ENDS: after the last run, the QUALIFYING SHEET (the results pane: rank, c
 run 2), then RESTART (a new qualifying, new order), TRACK SELECT, MAIN MENU. No podium: it is a
 qualifying, not a final.
 
-HUD: no new banner. The run's score is on the board at the run's end, and (section 10, 12-15) while you
+HUD: no new banner. The run's score is on the board at the run's end, and (section 11, 12-15) while you
 drive the lap panel's box shows RUN n/2, the score so far and your best in place of the lap clock.
 
 BUILT, MEASURED (12-15):
@@ -289,7 +289,7 @@ THE BOARD: each finished run's cell is its points with the split under it (`L` l
 deductions); your last run's line reads `LINE n . ANGLE n . STYLE n . -n`. No new banner. Pictures: scratchpad
 `driftai/cy-board/sheet_844.png`, `sheet_390.png`.
 
-## 10. Build log 12-15 (DA): the score box, the points-first sheet, the drift guide
+## 11. Build log 12-15 (DA): the score box, the points-first sheet, the drift guide
 
 Owner 12-15 after testing qualifying: no points on screen, the final unclear, no guide for drift.
 All behind ?driftevent; off, nothing here runs (laps.ts asks `driftHud()`, which is null with no qualifying).
@@ -307,3 +307,103 @@ All behind ?driftevent; off, nothing here runs (laps.ts asks `driftHud()`, which
   it, points lost, the format. The qualifying's first board now waits for the cards (`stepDriftQual`: not while
   `guidePending` / `rulesPending`), as the guide opens over the field.
 - NOT BUILT: the tandem battles (the format card says they follow).
+
+### 9.4 Round 2 (CY, 12-15): angle at the plan's speed, inside cuts, the low-skill wander
+Same table, 3 seeds (96 runs a difficulty), round 1 head (after the foreman merge) against round 2:
+
+| diff | finished r1 | r2 | drift share r1 | r2 | angle pts (of 25) r1 | r2 | deductions r1 | r2 | mean pts all r1 | r2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 31 (32 %) | 38 (40 %) | 2 % | 5 % | 1.0 | 1.5 | 32.2 | 35.0 | 2.1 | 1.9 |
+| 1 | 31 (32 %) | 64 (67 %) | 4 % | 7 % | 1.6 | 2.2 | 32.5 | 33.9 | 2.1 | 4.1 |
+| 2 | 53 (55 %) | 69 (72 %) | 6 % | 8 % | 1.8 | 2.3 | 28.2 | 29.8 | 6.5 | 8.7 |
+| 3 | 58 (60 %) | 61 (64 %) | 5 % | 7 % | 1.5 | 2.0 | 27.8 | 27.6 | 8.0 | 9.0 |
+| 4 | 66 (69 %) | 67 (70 %) | 7 % | 9 % | 2.0 | 2.4 | 27.4 | 26.8 | 10.4 | 11.4 |
+(angle pts and deductions are means over finished runs; run-to-run noise is about 7 runs of 96.)
+KEPT: the hold's base throttle 0.5 (was 0.277): the hold carries the power that keeps the rear slipping (the
+throttle also steers the angle: kd), finish up and share up at every difficulty. The angle's wander cut by the
+room to the road's edge (`DriftRef.room`: none within 1.2 m of the edge, all from 4.2 m in): d1 64 of 96 finished
+against 53 without, d0 51 against 48, inside the noise but never worse.
+1. ANGLE AT THE PLAN'S SPEED: measured on this car (the stock drift S13, 5.8 s to 100 km/h: about 170 kW, not 400 kW;
+   `tools/scratch/cy-hb.mjs` drives it on the Ebisoo tarmac): at 16 to 20 m/s the handbrake plus full lock gives 5 to 8
+   deg after 1 s and the yaw dies; a feint (0.3 s the other way) then full throttle and lock gives 10 to 15 deg
+   after 1.5 s at 19 m/s: the angle builds slowly, a bend is 1.5 to 2.5 s. Tried, 96 runs at difficulty 2 and 4 (finish /
+   share): a longer feint 0.3 s (39 / 29 %, 6 / 11 %), the start's power kept to 1.4 x the plan (49 / 54 %), the
+   handbrake only in R under 30 m (47 / 55 %), no handbrake (41 / 58 %), a longer start 0.9 s (40 / 23 %), a higher
+   throttle floor (68 / 65 %, 7 / 9 %), kd 0.6 to 1.5 (finish falls, share 7 to 11 %), thr0 0.7 (64 / 61 %, 9 / 10 %).
+   Only the base throttle 0.5 was better. The angle points stay at 2 of 25: a car that holds R 28 to 40 inside 12 m of
+   road at its plan's speed (15 to 19 m/s) slips about 5 to 10 deg, not 25 to 30. More angle at this speed needs more
+   engine than this car has (the owner's 400 kW car is not in the garage), or more road.
+2. INSIDE CUTS: tried a line for the front axle (the outer zone, then the clip point, then out, from the zones as
+   data, eased by a cosine between the points; `lineK` 0.5 and 1): finish 55 / 44 % and 39 / 9 % at difficulty 2 / 4
+   against 78 / 67 % without: DROPPED, deductions fell only from 30 to 26. Tried the aim cut by the inside
+   excursion (`kxa` 0.03 to 0.1): finish 40 / 60 %, points 6.6 / 12.7 against 8.8 / 10.5: not better, DROPPED. A
+   finished run's deductions are about 4 straightened bends (13), 4 to 5 bends on the cones (9) and 5 to 10 s past the
+   edge: the car slides short and cuts the inside after the apex. NOT SOLVED.
+3. LOW SKILL OFF (difficulty 0 and 1): off 55 and 52 of 96 became 41 and 25. The rest of d0 is the hairpin (R 22) at
+   the plan's 6 to 9 m/s and the 2nd and 3rd bends: not the wander. A higher minimum slide speed (12, 14, 16 m/s)
+   did nothing there.
+
+## 10. Round 3 (CY, 12-15): the drift event deals DRIFT-SPEC cars; the lock is an upgrade; the AI knows its score
+
+### 10.1 What was dealt, and why it was stock
+`game/grid.ts spawnAI` dealt the VS AI field: `aiCarIds` = YOUR car's id for every AI (AI CARS: same, the default) or
+your class's cars (AI CARS: class), each made by `makeCar(id)` at its STOCK row. A build is dealt at its race levels only
+where `rallyField` holds: your levels put you in a class that has builds (`buildClassAt`), or `?buildlist` is on and your
+class has builds (`fieldHasBuilds`), or the race has an upgrade spec (`aiBuildFor`). The Drift Pro class has plain
+`cars` and, with the road versions moved out (`?s13road` ...), the drift cars are `builds` of it, reached at their
+race levels [8,6,7,7,8] (the E46 [7,6,7,7,8]); none of the three held at a drift event, so every AI was the road
+version (S13: 151 kW, steerMax 0.56, ABS and TCS on the others) and, with the switches off, the old drift row (0.85 lock,
+no aids). Your car was fitted from the garage levels (stock unless you picked others). The tuning of rounds 1 and 2
+was on that old row (`makeCar('drift-s13')`, no switches): it is NOT the drift-spec car.
+### 10.2 The dealing (behind ?driftevent; `game/driftdeal.ts`, hooked in `game/grid.ts`)
+- the field: ids from the Drift Pro series (`carclass.ts` family drift, type Pro: its cars and its builds), a shuffled
+  deck dealt in turn; all fitted at their race levels (`fitDriftBuild`: levelMods, faultMods, rally/drift spec with
+  `?driftspec`: the row's steering lock, rear axle, no aids, yaw inertia). Measured (`cy-deal.mjs`, race levels):
+  S13 mods.power x2.79 (421 kW, 1200 kg, lock 0.85, no aids), S15 x2.17, RX-7 x1.58, Chaser x1.70, Skyline x2.02,
+  Supra x1.73, 350Z x1.93, E46 x1.00 (its row), all lock 0.85, aids off.
+- you: a series car left at its STOCK levels is fitted at its drift build when the event starts (`fitPlayerDrift`);
+  levels you set yourself are kept.
+### 10.3 The table with the real field (3 seeds, 96 runs a difficulty, `cy-qsall.mjs`, laptop)
+Race-spec field, the AI's push (10.5) on, throttle 0.6 / kd 0.4 (10.4):
+
+| diff | finished | spin / off / stop | drift share | angle pts of 25 | deductions | mean pts (finished) | mean pts (all) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 64 (67 %) | 3 / 26 / 3 | 6 % | 2.0 | 33.7 | 6 | 4.2 |
+| 1 | 60 (63 %) | 1 / 22 / 13 | 7 % | 2.4 | 32.4 | 8 | 4.9 |
+| 2 | 51 (53 %) | 15 / 13 / 17 | 9 % | 2.6 | 33.0 | 9 | 4.8 |
+| 3 | 65 (68 %) | 11 / 7 / 13 | 11 % | 3.5 | 31.6 | 12 | 8.2 |
+| 4 | 64 (67 %) | 11 / 6 / 15 | 10 % | 3.7 | 31.3 | 13 | 8.6 |
+
+Before this round's changes (the race-spec field with round 2's gains, push off, no lock ladder; PC, sha d7971e0e):
+finished 36 / 35 / 50 / 60 / 67 %, share 4 / 6 / 7 / 9 / 10 %, angle pts 1.3 / 1.9 / 2.3 / 3.1 / 3.7, pts (all)
+1.4 / 1.8 / 2.8 / 5.4 / 8.1. THE FINDING: 421 kW does not change the picture much: the race-spec cars slide 6 to 11 %
+of the run, like the old row; the road is 12 m wide, R 22 to 40, and the speed plan (15 to 19 m/s) bounds the angle.
+### 10.4 Angle ideas re-tried with the power (diff 2 and 4, 96 runs each; noise about 10 runs)
+base (thr0 0.5, kd 0.085): 44 / 57 % finished, share 7 / 9 %, angle 2.3 / 2.9; feint 0.3 s: 36 / 34 %, 9 / 11 %, 2.5 / 4.6 (spins
+15 / 21: dropped); start power to 1.5 x plan: 35 / 63 %, 4 / 6 %; no handbrake: 38 / 44 %, 3 / 4 %; thr0 0.277: 34 / 49 %;
+thr0 0.7: 55 / 67 %, 9 / 10 %, 2.9 / 4.2; a longer start 1.0 s lock 0.69: 32 / 39 %, 9 / 12 %, points 1 / 4 (dropped); kd 0.6: 59 / 65 %,
+9 / 10 %, 2.4 / 3.6; thr0 0.7 + kd 0.6: 56 / 51 %, 10 / 15 %, 2.9 / 4.8 (27 spins at d4); thr0 0.6 + kd 0.4: 65 / 66 %,
+9 / 11 %, 2.5 / 4.1, points 6.0 / 9.0: KEPT (`GAINS.thr0` 0.6, `GAINS.kd` 0.4). The feint, the start power and the handbrake
+pull are `GAINS` entries now (feintS, powerOver, hbPull), defaults as before.
+### 10.5 THE AI KNOWS ITS SCORE (`game/driftdeal.ts driftPush`, `game/driftsim.ts readPush`)
+Once a bend (the judge's stage pointer has passed another bend) an AI reads its running total (`splitOf`), projects it
+over the lap and compares it with its target: the best finished run of the event so far (`noteFieldBest`; the AI runs
+only: your runs are in `game/driftqual.ts`, which should call `noteFieldBest(points)` in `record` - not done here) or its own
+earlier run. Behind by 10 % or more with 3 bends or fewer to go: it pushes (angle ask up to +35 %); ahead by 25 %: it
+plays safe (angle ask down to -25 %). One comparison per car per bend, no per-step cost. The speed plan was first moved by
+the push too (+/- 10 %): mean pts (all) 4.3 against 4.5 with no push; moving the angle ask only: 6.2: KEPT that
+(`GAINS.push`, `pushAngle`, `pushSafe`, `pushSpeed` 0).
+### 10.6 THE STEERING LOCK IS AN UPGRADE (owner 12-15; behind ?upvariety)
+`upgradevariety.ts steerLockAt`, limits as data in `upgradeprofiles.ts` (LOCK_LIMITS, EST): from the car's stock lock
+(0.56, or its row's) in equal steps over SUSPENSION from its stock level to its own limit at level 10: drift-heritage RWD
+cars (S13, S15, Skyline, Chaser, Supra, AE86, E46, RX-7, 350Z) 0.87 rad (50 deg); other rear-drive 0.70; four-wheel 0.62;
+front-wheel 0.58. `levelspec.ts levelSpecOf` puts it on the spec with the rally build's fields, for the player
+(game/menuflow.ts), the AI at a build (game/grid.ts), an AI at its levels (game/aiupgrades.ts) and the drift build
+(driftdeal.ts); `driftspec.ts` no longer sets `steerMax` with ?upvariety (the aids, rear axle and inertia stay).
+The S13 at its race SUSPENSION 7 has 0.72 (it had 0.85). Lock by SUSPENSION 1..10 (`cy-lock.mjs`): S13 0.56 until its stock 4,
+then .61 .66 .72 .77 .82 .87; saloon-rwd (stock 3) .58 .60 .62 .64 .66 .68 .70; Golf-type FWD .56 .. .58; wrz-awd .57 .. .62.
+Racing: a saloon-rwd AI lap on Thruston (`cy-lap.mjs`, difficulty 4, 3 laps): SUSPENSION 10 laps 63.71 s with 0.56, 63.68 s
+with the 0.70 lock; stock suspension identical with the switch on and off (67.66 / 64.69 / 64.59); the AI's steer input
+falls .67 to .53 (the same wheel angle): the AI and the player read `spec.steerMax`. The drift table with the ladder
+(`UPVARIETY=1`): finished 74 / 65 / 68 / 51 / 50 %, share 7 / 9 / 10 / 13 / 12 %, angle pts 2.1 / 2.2 / 2.4 / 4.3 / 4.0,
+spins up to 19 / 20 at d3 / d4, mean pts (all) 4.6 / 4.2 / 6.7 / 7.3 / 8.5: more angle, more spins, the points the same.

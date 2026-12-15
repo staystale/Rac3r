@@ -12,6 +12,7 @@
 import { lcg } from '../core/random.ts';
 import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } from
   '../carlevels.ts';
+import { steerLockOf } from '../levelspec.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
 import type { GameCar } from './state.ts';
@@ -59,6 +60,8 @@ export function aiLevelsFor(carId: string, spec: EventSpec, seed: number, index:
 function applyAiLevels(car: GameCar, carId: string, levels: CarLevels): void {
   Object.assign(car.mods, levelMods(carId, levels));
   Object.assign(car.mods, faultMods(levels));
+  // (?upvariety: the steering lock SUSPENSION gives)
+  Object.assign(car.spec, steerLockOf(carId, levels));
   car.spec.looks = looksOf(carId, levels);
 }
 

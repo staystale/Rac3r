@@ -13,6 +13,9 @@ import { rolling, tripCheck } from "../roll.ts";
 import { stepTipping } from "../physics/tip.ts";
 import { createAIDriver } from "../ai/circuit.ts";
 import { finishRun, newRun, readDriftCar, stepRun } from "../ai/driftRun.ts";
+import { splitOf } from "../ai/driftJudge.ts";
+import { driftPush, noteFieldBest } from "./driftdeal.ts";
+import type { DriftEvent } from "../world/driftevent.ts";
 import { game } from "./state.ts";
 import type { DriftRun, RunReading } from "../ai/driftRun.ts";
 import type { AiEntry } from "./state.ts";
@@ -31,7 +34,12 @@ export interface AiRun {
   drv: AiEntry['drv'];
   read: RunReading;
   hit: SubtrackHit;
+  ask: DriftEvent;     // the event's ask for this driver (its push is the driver's own)
+  bend: number;        // bends passed (the push is read once a bend)
 }
+
+// each AI's best earlier run (its own target)
+const OWN_BEST = new WeakMap<AiEntry, number>();
 
 /**
  * Starts an AI car's run: the car mended and on the start, a driver of its own skill whose seed is
@@ -50,14 +58,15 @@ export function startAiRun(entry: AiEntry, runIndex: number): AiRun {
   drv.relocate();
   return { entry, run: newRun(), drv,
     read: { angle: 0, speedMs: 0, along: 0, lateral: 0, edgeM: 0, spun: false },
-    hit: { dist: Infinity, side: 'left', trackDist: 0, seg: null } };
+    hit: { dist: Infinity, side: 'left', trackDist: 0, seg: null },
+    ask: { ...LEVEL.drift!, push: 0 }, bend: 0 };
 }
 
 /**
  * One physics step of an AI run: the fence and the ground, the driver, the car, the judge.
  * @param aiRun the run
  */
-function stepAiRun(aiRun: AiRun): void {
+export function stepAiRun(aiRun: AiRun): void {
   const car = aiRun.entry.car, dt = PHYSICS_STEP_SECONDS;
   const event = LEVEL.drift!, sub = LEVEL.subtrack!;
   const velX = car.vx, velY = car.vy;
@@ -66,7 +75,7 @@ function stepAiRun(aiRun: AiRun): void {
   clampWorld(car, dt);
   hit(car, velX, velY);
   applyGround(car, dt);
-  const want = aiRun.drv.drive(car, dt, { cars: [], lap: 1, laps: 1, drift: event });
+  const want = aiRun.drv.drive(car, dt, { cars: [], lap: 1, laps: 1, drift: aiRun.ask });
   step(car, want, dt);
   tripCheck(car, dt);
   stepTipping(car, dt);
@@ -76,6 +85,32 @@ function stepAiRun(aiRun: AiRun): void {
   }
   readDriftCar(car, sub, aiRun.hit, aiRun.read);
   stepRun(aiRun.run, event, aiRun.read, sub.totalDist, dt);
+  readPush(aiRun, event);
+}
+
+/**
+ * Once a bend (the judge's stage pointer has passed another bend): the driver's push from its
+ * score against its target.
+ * @param aiRun the run
+ * @param event the event
+ */
+function readPush(aiRun: AiRun, event: DriftEvent): void {
+  const judge = aiRun.run.score.judge, bend = judge.stage >> 1;
+  if (bend === aiRun.bend) return;
+  aiRun.bend = bend;
+  const total = splitOf(judge, event).total;
+  const bends = (event.zones ?? []).length, own = OWN_BEST.get(aiRun.entry) ?? 0;
+  aiRun.ask.push = driftPush(total, bend, bends, own);
+}
+
+/**
+ * A run has ended: its points join the field's best and the driver's own.
+ * @param aiRun the run
+ */
+function noteEnd(aiRun: AiRun): void {
+  const points = aiRun.run.points;
+  noteFieldBest(points);
+  OWN_BEST.set(aiRun.entry, Math.max(points, OWN_BEST.get(aiRun.entry) ?? 0));
 }
 
 /**
@@ -95,5 +130,6 @@ export function stepAiRunFor(aiRun: AiRun, budgetMs: number): boolean {
   } catch {
     finishRun(aiRun.run, 'error');
   }
+  if (aiRun.run.end) noteEnd(aiRun);
   return !!aiRun.run.end;
 }

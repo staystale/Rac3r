@@ -4,6 +4,16 @@ Kept current as the work goes (owner 11-12: "update the handover as we go"). Las
 2026-12-14 (night). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
 
+## Where we are (12-15 afternoon, owner awake)
+
+- READ HEY-CLAUDE.md FIRST (new 12-15): the agreed rules and where things are. Owner phone reports land in GamesStudio/tools/logs/rac3r-phone-report.jsonl and now carry the car, difficulty, AI count and results.
+- PASSED 12-15: every car's 3 colours on real parts (default; colouraudit in verify). Owner picks: start sounds DL1 petrol / DL3 diesel (?startsound), rotary A1 (?rotary), no time limit on driving tests, street drift allowed, real drift event format, upgrades to each car's own limit (all 10 levels), race weight stays real.
+- ON TEST (owner link): aiwide (THE AI FIX: real line spacing on stages; corners were read 1.4-2x too wide; top AI now within ~1 % of the owner on Croatia), projtime (unfinished AI times from their own run), upvariety, driftevent (qualifying + Formula Drift judging), startsound, rotary, tcmissions (no time limit), hockenheim, mugello, batch 16/17 cars, racegrip, stones/softedge/saltwear/fluidsoak, estonia jumps, tctraffic/tcpark, buildlist, wrclabel and the rest in fixes.ts.
+- DROPPED by measurement: aicorner (not better once aiwide fixed the spacing), airecover, the crest model.
+- RUNNING: DA worker/drifthud (drift HUD score box, sheet, guide), CY worker/driftai round 2 (angle at the safe speed, judged line).
+- NEXT: tandem battles (the drift final), then the queue in TODO.md section 0. OPEN QUESTIONS: pass turinirework? lower-difficulty spread OK?
+- MEMORY: laptop 5.8 GB; run 2 workers, use the PC (pc-run.sh) for heavy runs; closing DuckDuckGo/Signal is OK if needed.
+
 ## Where we are (12-14 night, owner asleep)
 
 Foreman round300 head; SERVED. Order of work: TODO.md section 0 and the "OWNER 12-14 EVENING" block.

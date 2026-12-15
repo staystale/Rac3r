@@ -6,6 +6,7 @@ process.env.DRIFT = '1';
 process.env.DRIFTEVENT = '1';
 const { makeCar } = await import('../../src/vehicle.ts');
 const L = await import('../../src/lab.ts');
+const { dealtCar } = await import('./cy-field.mjs');
 const { createAIDriver } = await import('../../src/ai/circuit.ts');
 const { aiTraits } = await import('../../src/ai/traits.ts');
 const { game } = await import('../../src/game/state.ts');
@@ -23,9 +24,9 @@ const rows = [], tally = { finished: 0, spin: 0, off: 0, stop: 0, other: 0 };
 const t0 = performance.now();
 let steps = 0;
 for (let i = 0; i < count; i++) {
-  const car = makeCar(process.env.CAR || 'drift-s13');
+  const { id: carId, car } = dealtCar(i, count, seed);
   const entry = { car, drv: createAIDriver(L.LEVEL, aiTraits(diff, i, count, seed)), inGate: false };
-  const row = { ai: i, skill: +entry.drv.traits.skill.toFixed(2), runs: [] };
+  const row = { ai: i, car: carId, skill: +entry.drv.traits.skill.toFixed(2), runs: [] };
   for (let pass = 0; pass < 2; pass++) {
     const aiRun = startAiRun(entry, pass);
     let worstEdge = -99, spinNow = 0, worstSpin = 0;
