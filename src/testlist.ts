@@ -126,8 +126,13 @@ export const TEST_LIST: TestEntry[] = [
     try: 'A board shows the order; START RUN, the lights, drive the lap (spin, stop or run off the '
       + 'road and the run scores 0); the board fills in with the field\'s runs while you wait; '
       + 'run 2, '
-      + 'then the sheet: rank, best, both runs. RESTART makes a new event.',
-    wrong: 'Another car on the track, no score shown at the run\'s end, a run that never ends, a '
+      + 'then the sheet: rank, best, both runs. RESTART makes a new event. A run is judged out of '
+      + '100 like a real drift event: LINE 25 (the outer zone, then the clip ring at each bend), '
+      + 'ANGLE 25, STYLE 50, less deductions; the split is under each score and in the line '
+      + 'after your run. The AI drives the course now (most finish) and the higher difficulties '
+      + 'score more.',
+    wrong: 'Another car on the track, no score or no split shown at the run\'s end, an AI that '
+      + 'sits against the wall, a run that never ends, a '
       + 'board that will not open or a wait that feels long, text cut off on the phone, '
       + 'anything different with the switch off.',
   },

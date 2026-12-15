@@ -2,6 +2,8 @@
 // moment the car is sliding: angle x speed x line, a combo raised by linked slides. Pure: it reads
 // the numbers it is told, so one function scores a player and an AI (tools/scratch/_driftai.mjs).
 import type { DriftEvent } from "../world/driftevent.ts";
+import { judgeStep, newJudge } from "./driftJudge.ts";
+import type { Judge } from "./driftJudge.ts";
 
 // the angle counts from this (rad) up to ANGLE_MAX; under it the car is not drifting
 const ANGLE_MIN = 0.26, ANGLE_MAX = 1.05;
@@ -26,6 +28,7 @@ export interface DriftScore {
   zoneHits: number;   // zones clipped (within CLIP_M at the apex)
   _zoneBest: number;  // m: the closest the car came to the clip point in the zone it is in
   _zone: number;      // the zone index it is in (-1: none)
+  judge: Judge;       // the judges' 100-point reading of the run (ai/driftJudge.ts)
 }
 
 /**
@@ -34,7 +37,7 @@ export interface DriftScore {
  */
 export function newDriftScore(): DriftScore {
   return { points: 0, combo: 1, gapS: 0, slideS: 0, angleSum: 0, zoneHits: 0, _zoneBest: Infinity,
-    _zone: -1 };
+    _zone: -1, judge: newJudge() };
 }
 
 /** One step's reading of a car. */
@@ -45,6 +48,7 @@ export interface DriftReading {
   lateral: number;     // m off the road's middle, + toward the bend's inside
   lap: number;         // m, the lap's length
   spun: boolean;
+  edgeM?: number;      // m the car's middle is past the road's edge (negative: on the road)
 }
 
 /**
@@ -75,6 +79,7 @@ function zoneAt(event: DriftEvent, along: number, lap: number): number {
 export function scoreStep(score: DriftScore, event: DriftEvent, read: DriftReading, dt: number,
   clipLateral: number): void {
   const speedKmh = read.speedMs * 3.6;
+  judgeStep(score.judge, event, read, dt, clipLateral);
   const sliding = read.angle > ANGLE_MIN && speedKmh > SPEED_MIN_KMH && !read.spun;
   if (read.spun) score.combo = 1;
   const zone = zoneAt(event, read.along, read.lap);

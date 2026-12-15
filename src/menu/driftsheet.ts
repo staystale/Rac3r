@@ -45,7 +45,11 @@ function fillGrid(menu: Menu, grid: HTMLElement, view: QualView): void {
     const cls = row.racer.player ? 'me' : '';
     addRacerCells(grid, row.racer, cls, racerLabel(row.racer, menu.profile, NAME_CAP));
     addElement(grid, 'div', row.best, cls);
-    for (const text of row.runs) addElement(grid, 'div', text, cls);
+    // (a finished run's second line is its split: line / angle / style, less deductions)
+    for (const text of row.runs) {
+      const cell = addElement(grid, 'div', text, cls);
+      if (text.includes('\n')) cell.style.cssText = 'white-space:pre-line;font-size:0.8em';
+    }
   }
 }
 

@@ -325,6 +325,16 @@ with the event's `ctx.drift` and a seed of its own per run, judged by the same `
 The sheet is `menu.qualifySheet` (rank, car, best, run 1, run 2) with the results pane's buttons. `driftQualInfo()`
 reads the state for tools: `tools/scratch/cv-qualsim.mjs` (node: the AI runs and their ends), `cv-qualify.mjs`
 (browser: the whole event, pictures, the wait).
+DRIFT SURVIVAL AND JUDGING (12-15, CY; ?drift / ?driftevent): `ai/driftEvent.ts slidePlan` is the slide's speed
+plan: the bends of the next 70 m (cached per path, `bendsOf`), each at 1.3 x `driftSpeed`, raised by braking
+(7 m/s2) over the distance less the turn-in lead (14 m); outside a slide the car brakes to it (x1.04), so the
+entry is set for the slide, not the grip line. `driftControl.ts`: a slide begins under 1.1 x the plan, the start's
+power is cut over 1.1 x it, the throttle floor holds only under 1.05 x it, a gentler start (lock 0.5, 0.6 s).
+`ai/driftJudge.ts` is the judges' reading of a run (pure; `WEIGHTS` line 25 / angle 25 / style 50, `DEDUCT`):
+outer zone then clip point per bend in order (level data on Ebisoo: `zones[].outerAt/outerLateral/outerR`,
+`markLateral`), angle held in the zones, style = speed + commitment + smoothness; `driftRun.ts` ranks by its
+total (`run.points`, `run.split`). Tools: `cy-qsall.mjs` (the table), `cy-dump.mjs` (per-step dump with the
+fence), `_driftai.mjs` now runs with the fence (FENCE=0: the old fitting).
 THE UNDERSTEER FLOOR (the default since 11-28, was `?understeer`; `driverPedals.ts pedals`): a
 sliding front brakes at `UNDER_BRAKE` (0.35) only while the car is over its target speed; under
 it the understeer only lifts (`throttleFor`). From 0.85 of the target (before) it was 60-90 % of

@@ -222,3 +222,70 @@ BUILT, MEASURED (12-15):
   turn are simulated before your first run, the rest after each of yours: three waits.
 - RESTART x6 with a field of 3: the heap after GC 35.8 to 37.2 MB, the DOM 65 nodes every time; the same
   restarts with the event off grow 36.6 to 39.7 MB (the game's own field build), so the event adds none.
+
+## 9. Build log 12-15 (CY): survival with the armco, and judging like a real event
+
+### 9.1 With the fence: the baseline and its cause
+Every drift tool now runs with the world's barriers (`_driftai.mjs`: `clampWorld` + the damage hit, FENCE=0 for
+the old fitting; `cv-qualsim.mjs` already did). Baseline (`cy-qsall.mjs`, 16 AI x 2 runs x seeds 3 and 5 = 64 runs a
+difficulty, the drift car): finished 19 / 9 / 4 / 3 / 1 of 64 at difficulty 0 to 4 (30 / 14 / 6 / 5 / 2 %): HIGHER
+skill finished LESS. `_driftai.mjs` with the fence: 0 of 30 laps (115 put-backs a run: the car comes back to the
+same wall).
+CAUSE (per-step dump, `cy-dump.mjs`, difficulty 2 AI 3): the car comes to the first bend at 22 m/s and holds
+22.3 m/s through R 40 and into R 28 whatever the plan said (18.6, then 15): (1) the slide's start allowed up to 2 x
+the plan's speed and gave it full throttle with the handbrake; (2) the hold's throttle floor (0.89) held to 2 x the
+plan; (3) the plan read the bend only 10 m ahead (`driftSpeed(read.kappa)`), nothing braked for it (the slide
+controller's brake is 0). A held slide's radius is set by its speed: 22 m/s is a 70 m arc, the road is 28 to 40.
+
+### 9.2 The survival fix (inside the one AI, `ai/driftEvent.ts`, `ai/driftControl.ts`)
+- SLIDE PLAN (`slidePlan`): the bends of the next 70 m, each at 1.3 x `driftSpeed`, raised by braking 7 m/s2 over
+  the distance less the 14 m turn-in lead: the entry speed is set for the slide. Outside a slide the car brakes to it
+  (over 1.04 x). 1.0, 1.25, 1.5 and 1.6 x tried: 1.3 best at difficulty 4.
+- A slide begins under 1.1 x the plan (was 2.0), the start's power is cut over 1.1 x (handbrake and lock do the
+  start), the throttle floor holds only under 1.05 x (was 2.0).
+- A gentler start: lock 0.5 (was 0.69), at most 0.6 s (was 1.2). Tried: 1.0 s / 0.6 and 1.2 s / 0.69 finish 30 / 33 %
+  and 27 / 19 % at difficulty 2 / 4 against 58 / 70 %.
+- Not built: trading angle for line near the edge; reversing out of a wall (a stuck car stays to the 8 s stop rule).
+RESULT (finished of 64 runs; points: before in the old rate unit, after in the judges' 100):
+
+| difficulty | finished before | finished after | spins / off / stop after | mean pts finished before | after | drift share after |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 19 (30 %) | 20 (31 %) | 5 / 31 / 8 | 17 | 10 | 3 % |
+| 1 | 9 (14 %) | 22 (34 %) | 2 / 33 / 7 | 29 | 6 | 4 % |
+| 2 | 4 (6 %) | 37 (58 %) | 2 / 19 / 6 | 30 | 11 | 6 % |
+| 3 | 3 (5 %) | 46 (72 %) | 1 / 11 / 6 | 42 | 15 | 5 % |
+| 4 | 1 (2 %) | 45 (70 %) | 2 / 5 / 12 | 62 | 16 | 7 % |
+
+Finishing now rises with skill (31 to 70 %) and so does the score. THE COST, plainly: drift share (angle 15 deg or
+more at 30 km/h or more, of run time) is 3 to 7 %: a car that survives the armco at the plan's speeds mostly
+grips round, so the judges' ANGLE part is 1 to 4 of 25. The fenceless fitting (25 % slide) was reached at 22 m/s and
+the wall. Open for the owner: how much finishing to trade for angle; the next lever is the start (an angle built at
+the plan's speed). Difficulty 0 and 1 mostly run off (wander of the angle with skill 0: 31 and 33 off of 64).
+Pictures: scratchpad `driftai/cy-r40r28-before-after.png` (AI 1, difficulty 4, 844x390).
+
+### 9.3 Judging: the mapping (`ai/driftJudge.ts`)
+Formula DRIFT's own page ("Formula DRIFT 101") gives: LINE 1-25 (line judge; inner clipping points and outer
+clipping zones set by the judges), ANGLE 1-25 (angle judge: the slip angle across the pass, pushed in as many places
+as possible, minimal mid-corner steering, smooth transitions), STYLE 1-30 (style judge: smoothness and
+excitement, aggressive flicks, closeness to walls, difficulty, fluidity, proximity to the lead car), and a style
+mark 1-10 from each of the line and the angle judge. It states no total; the sum is 25 + 10 + 25 + 10 + 30 = 100.
+(An older fan page lists 25 / 25 / 30 + 10 + 10; another lists 40 / 40 / 20: not used.) D1GP: line, angle, speed,
+style with the judges' own weights: not confirmed here (EST). So: LINE 25, ANGLE 25, STYLE 50 (WEIGHTS: one place).
+
+| real judging | the scorer had (rate score, section 4) | now (`driftJudge.ts`) |
+| --- | --- | --- |
+| line: inner clip points, outer zones, in order, by proximity | one ring per bend, a factor on the rate | per bend an OUTER zone then the INNER clip point, met in order (a stage pointer along the lap), each by its nearest miss (full 1.5 m, none 6 m); inner 60 %, outer 40 % of a bend; line = 25 x the mean of the bends |
+| angle held through the zones | angle x rate everywhere | 25 x the mean over bends of (mean slip angle while drifting in the zone / 0.8 of the event's angle, 1 max) x the share of the zone drifted |
+| style: speed, commitment, smoothness | speed in the rate; a combo | 50 x (40 % mean drift speed 30 to 100 km/h, 30 % the share of the run drifting (full at 55 %), 30 % the angle's hunting (rad/s, full under 0.4, none at 2.2)) |
+| deduction: straightening | none | 3 per bend where the angle dropped at speed after drifting |
+| deduction: a spin | the run ends, 0 | the same, and a swing (a spin begun) -5 |
+| deduction: wheel off the course | the run ends after 1 s past 3.5 m | -1 a second past the road edge, to 10 |
+| deduction: hitting a clip marker | none | -2 per bend where the car's middle is on the cones (`markLateral`, level data) |
+The numbers beside FD's (outer zones, deductions' sizes, style's parts) are EST. The ring/cone/outer data are Level
+data on Ebisoo (`world/levels/drifttrack.ts`, `zones[].outerAt/outerLateral/outerR`). The rate score
+(`scoreStep.points`) stays (the tools read it); a run's RANKED POINTS are the judges' total (0 when the run ends
+on a rule). Total 0 to 100; many AI runs finish with deductions that take most of it (markers and the
+inside: the AI cuts the inside kerb).
+THE BOARD: each finished run's cell is its points with the split under it (`L` line, `A` angle, `S` style, `-` the
+deductions); your last run's line reads `LINE n . ANGLE n . STYLE n . -n`. No new banner. Pictures: scratchpad
+`driftai/cy-board/sheet_844.png`, `sheet_390.png`.

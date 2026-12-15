@@ -4,6 +4,8 @@
 // (ai/driftScore.ts).
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import { newDriftScore, scoreStep } from "./driftScore.ts";
+import { splitOf } from "./driftJudge.ts";
+import type { Split } from "./driftJudge.ts";
 import type { DriftScore } from "./driftScore.ts";
 import type { DriftEvent } from "../world/driftevent.ts";
 import type { Subtrack, SubtrackHit } from "../world/types.ts";
@@ -35,7 +37,9 @@ export interface DriftRun {
   stillS: number;       // s under RULES.stopMs, in a row
   offS: number;         // s past the edge, in a row
   end: RunEnd | null;   // why it ended (null: still running)
-  points: number;       // the run's points: the score when finished, else 0
+  points: number;       // the run's points: the judges' total (of 100) when finished, else 0
+  split: Split | null;  // line / angle / style / deductions of a finished run (ai/driftJudge.ts)
+  event: DriftEvent | null; // the event it is judged by (set at its first step)
 }
 
 /**
@@ -44,7 +48,7 @@ export interface DriftRun {
  */
 export function newRun(): DriftRun {
   return { score: newDriftScore(), t: 0, progressM: 0, lastAlong: NaN, finishM: Infinity,
-    spinS: 0, stillS: 0, offS: 0, end: null, points: 0 };
+    spinS: 0, stillS: 0, offS: 0, end: null, points: 0, split: null, event: null };
 }
 
 /** What a run reads of a car this step. */
@@ -109,9 +113,11 @@ const held = (heldS: number, isTrue: boolean, dt: number): number => (isTrue ? h
 export function stepRun(run: DriftRun, event: DriftEvent, read: RunReading, lapM: number,
   dt: number): void {
   if (run.end) return;
+  run.event ??= event;
   run.t += dt;
   scoreStep(run.score, event, { angle: read.angle, speedMs: read.speedMs, along: read.along,
-    lateral: read.lateral, lap: lapM, spun: read.spun }, dt, event.clipLateral ?? 0);
+    lateral: read.lateral, lap: lapM, spun: read.spun, edgeM: read.edgeM }, dt,
+  event.clipLateral ?? 0);
   if (!Number.isFinite(run.lastAlong)) {
     // from the start spot through the line, one lap, to the line again
     run.finishM = lapM + ((lapM - read.along) % lapM);
@@ -139,5 +145,6 @@ export function stepRun(run: DriftRun, event: DriftEvent, read: RunReading, lapM
 export function finishRun(run: DriftRun, why: RunEnd): void {
   if (run.end) return;
   run.end = why;
-  run.points = why === 'finished' ? Math.round(run.score.points) : 0;
+  run.split = why === 'finished' && run.event ? splitOf(run.score.judge, run.event) : null;
+  run.points = run.split ? run.split.total : 0;
 }

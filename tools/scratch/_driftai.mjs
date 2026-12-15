@@ -14,6 +14,9 @@ const { racingLine } = await import('../../src/ai/line.ts');
 const { querySubtrack } = await import('../../src/world/tyrewall.ts');
 const { newDriftScore, scoreStep } = await import('../../src/ai/driftScore.ts');
 const { GAINS } = await import('../../src/ai/driftControl.ts');
+const { clampWorld } = await import('../../src/world/crossings.ts');   // the world's barriers (FENCE=0: none, the old fitting)
+const { hit: damageHit } = await import('../../src/damage.ts');
+const FENCE = process.env.FENCE !== '0'; let wallHits = 0, wallFirst = null;
 Object.assign(GAINS, JSON.parse(process.env.G || '{}'));
 L.setLevel(LEVEL_ID); L.clearWear();
 const level = L.LEVEL, sub = level.subtrack, line = racingLine(level);
@@ -33,6 +36,8 @@ let slideT = 0, angSum = 0, n = 0, inD = 0, lapPts0 = 0, vsum = 0;
 const { EBISOO_CLIP_M } = await import('../../src/world/levels/drifttrack.ts');
 const apexLat = () => EBISOO_CLIP_M;
 while (time < 600 && lapTimes.length < LAPS + 1) {
+  const vx0 = car.vx, vy0 = car.vy;
+  if (FENCE) { clampWorld(car, dt); if (Math.hypot(car.vx - vx0, car.vy - vy0) > 0.5) { wallHits++; wallFirst ??= { t: +time.toFixed(1), d: Math.round(querySubtrack(sub, car.x, car.y).trackDist), v: +Math.hypot(vx0, vy0).toFixed(1) }; } damageHit(car, vx0, vy0); }
   L.applyGround(car, dt);
   const input = drv.drive(car, dt, { cars: [], lap: Math.max(2, drv.state.lap), laps: 9, drift: event });
   step(car, input, dt); time += dt;
@@ -57,7 +62,7 @@ while (time < 600 && lapTimes.length < LAPS + 1) {
   if (angle > 0.26 && speed > 8) slowD++;
   n++; vsum += speed; if (angle > 0.26 && speed * 3.6 > 50) { inD++; angSum += angle; }
 }
-console.log(JSON.stringify({ level: LEVEL_ID, diff, skill: +traits.skill.toFixed(2), laps: lapTimes.length - 1, lapTimes, meanAngDeg: +(inD ? angSum / inD * 57.3 : 0).toFixed(1), driftPct: +(100 * inD / Math.max(1, n)).toFixed(0), slidePct: +(100 * slowD / Math.max(1, n)).toFixed(0), spins, offs, scorePerLap: lapScores, speedKmh: +(3.6 * vsum / Math.max(1, n)).toFixed(0), zoneHits: score.zoneHits, resets, zoneSlideS: zs.map((v) => +v.toFixed(1)) }));
+console.log(JSON.stringify({ level: LEVEL_ID, diff, skill: +traits.skill.toFixed(2), laps: lapTimes.length - 1, lapTimes, meanAngDeg: +(inD ? angSum / inD * 57.3 : 0).toFixed(1), driftPct: +(100 * inD / Math.max(1, n)).toFixed(0), slidePct: +(100 * slowD / Math.max(1, n)).toFixed(0), spins, offs, scorePerLap: lapScores, speedKmh: +(3.6 * vsum / Math.max(1, n)).toFixed(0), zoneHits: score.zoneHits, resets, zoneSlideS: zs.map((v) => +v.toFixed(1)), fence: FENCE, wallHits, wallFirst }));
 if (process.env.WHERE) {
   const hit = querySubtrack(sub, car.x, car.y);
   console.log('END at', car.x.toFixed(1), car.y.toFixed(1), 'lat', JSON.stringify({ d: hit.dist, td: hit.trackDist }), 'v', Math.hypot(car.vx, car.vy).toFixed(2), 'hdg', car.heading.toFixed(2));

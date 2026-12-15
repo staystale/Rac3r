@@ -7,7 +7,13 @@ export interface DriftEvent {
   // the zones the event scores: where along the lap (m), how long (m) and the room that counts (m)
   // m off the road's middle toward a bend's inside where the clip point (the paint ring) lies
   clipLateral?: number;
-  zones?: { at: number; len: number; clip?: number }[];
+  // each zone: its inner clipping point is the paint ring (clipLateral) at `at`; `outerAt` m along
+  // from `at` (before it: negative) the OUTER clipping zone: `outerLateral` m off the middle (+
+  // toward the bend's inside, so negative is the outside) the line should pass within `outerR` m
+  zones?: { at: number; len: number; clip?: number; outerAt?: number; outerLateral?: number;
+    outerR?: number }[];
+  // m off the middle (+ inside) past which the car's middle is on the clip markers (the cones)
+  markLateral?: number;
 }
 
 declare module "./types.ts" {

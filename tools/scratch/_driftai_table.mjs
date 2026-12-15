@@ -17,7 +17,7 @@ function done() {
   rows.sort((first, second) => first.seed - second.seed || first.diff - second.diff);
   let clips = 0, slide = 0, pct = 0, score = 0, spins = 0, resets = 0, laps = 0;
   for (const r of rows) {
-    console.log(`seed ${r.seed} diff ${r.diff} laps ${r.laps} lap ${(r.lapTimes || []).slice(1).map((t) => Math.round(t)).join('/')} ang ${r.meanAngDeg} drift ${r.driftPct}% slide ${r.slidePct}% spins ${r.spins} resets ${r.resets} clips ${r.zoneHits} score ${(r.scorePerLap || []).slice(1).join('/')}`);
+    console.log(`seed ${r.seed} diff ${r.diff} laps ${r.laps} lap ${(r.lapTimes || []).slice(1).map((t) => Math.round(t)).join('/')} ang ${r.meanAngDeg} drift ${r.driftPct}% slide ${r.slidePct}% spins ${r.spins} resets ${r.resets} wall ${r.wallHits} first ${JSON.stringify(r.wallFirst)} clips ${r.zoneHits} score ${(r.scorePerLap || []).slice(1).join('/')}`);
     pct += r.driftPct || 0; slide += r.slidePct || 0; clips += r.zoneHits || 0; spins += r.spins || 0; resets += r.resets || 0; laps += Math.max(0, r.laps);
     score += (r.scorePerLap || []).slice(1).reduce((a, b) => a + b, 0) / Math.max(1, r.laps);
   }

@@ -14,6 +14,7 @@ import { holdRace, loadingNow } from './loading.ts';
 import { startAiRun, stepAiRunFor } from './driftsim.ts';
 import { game, shared } from './state.ts';
 import type { DriftRun, RunEnd, RunReading } from '../ai/driftRun.ts';
+import type { Split } from '../ai/driftJudge.ts';
 import type { AiRun } from './driftsim.ts';
 import type { AiEntry } from './state.ts';
 import type { ResultRow } from '../menu/menutypes.ts';
@@ -33,6 +34,7 @@ interface Competitor {
   entry: AiEntry | null;
   points: (number | null)[];
   ends: (RunEnd | null)[];
+  splits: (Split | null)[];       // a finished run's line / angle / style
 }
 
 /** The qualifying in progress. */
@@ -81,9 +83,9 @@ export function startDriftQual(): void {
   const field = game.ai.splice(0), spawn = LEVEL.spawn;
   game.poleCar = null;
   const mine: Competitor = { racer: rowOf(game.car, true), entry: null, points: [null, null],
-    ends: [null, null] };
+    ends: [null, null], splits: [null, null] };
   const others: Competitor[] = field.map((entry) => ({ racer: rowOf(entry.car, false), entry,
-    points: [null, null], ends: [null, null] }));
+    points: [null, null], ends: [null, null], splits: [null, null] }));
   const you = Math.max(0, Math.min(others.length, shared.gridSlot));
   const order = [...others.slice(0, you), mine, ...others.slice(you)];
   reset(game.car, spawn.x, spawn.y, spawn.heading);
@@ -120,10 +122,15 @@ function standings(active: Qualifying): Competitor[] {
 const WHY_TEXT: Record<RunEnd, string> = { finished: '', spin: 'YOU SPUN', stop: 'YOU STOPPED',
   off: 'OFF THE COURSE', reset: 'YOU USED RESET', time: 'TOO SLOW', error: 'RUN LOST' };
 
-/** @returns a run's cell text: its points, and why it ended when it did not finish */
-function cellText(points: number | null, why: RunEnd | null): string {
+/** @returns a run's split in words: line, angle and style as points of their weights */
+const splitText = (split: Split): string => 'L' + split.line + ' A' + split.angle + ' S'
+  + split.style + (split.deduct ? ' -' + split.deduct : '');
+
+/** @returns a run's cell text: its points, its split under; why it ended when it did not finish */
+function cellText(points: number | null, why: RunEnd | null, split: Split | null): string {
   if (points === null) return '-';
-  return why === 'finished' || !why ? String(points) : '0 ' + why.toUpperCase();
+  if (why === 'finished' || !why) return split ? points + '\n' + splitText(split) : String(points);
+  return '0 ' + why.toUpperCase();
 }
 
 /**
@@ -137,7 +144,7 @@ function viewOf(active: Qualifying, isSheet: boolean): QualView {
     const best = comp.points.reduce<number | null>((top, value) => value === null ? top
       : top === null ? value : Math.max(top, value), null);
     return { racer: { ...comp.racer, pos: place + 1 }, best: best === null ? '-' : String(best),
-      runs: comp.points.map((value, i) => cellText(value, comp.ends[i])) };
+      runs: comp.points.map((value, i) => cellText(value, comp.ends[i], comp.splits[i])) };
   });
   const total = active.order.length * RUNS, next = nextRun(active);
   const mine = active.order[active.you], turn = next && next[0] === active.you;
@@ -147,7 +154,10 @@ function viewOf(active: Qualifying, isSheet: boolean): QualView {
     : 'RUNNING THE FIELD · ' + done + ' OF ' + total + ' RUNS DONE';
   const last = myRun ? mine.points[myRun - 1] : null;
   const why = mine.ends[myRun - 1];
+  const lastSplit = myRun ? mine.splits[myRun - 1] : null;
   const lastLine = last === null ? '' : 'YOUR RUN ' + myRun + ': ' + last + ' PTS'
+    + (lastSplit ? ' · LINE ' + lastSplit.line + ' · ANGLE ' + lastSplit.angle + ' · STYLE '
+      + lastSplit.style + (lastSplit.deduct ? ' · -' + lastSplit.deduct : '') : '')
     + (why && why !== 'finished' ? ' · ' + WHY_TEXT[why] : '');
   return { title: isSheet ? 'QUALIFYING · FINAL' : 'QUALIFYING',
     sub: LEVEL.name + ' · ' + active.order.length + ' DRIVERS · ' + RUNS
@@ -222,6 +232,7 @@ export function noteDriftReset(): void {
 function record(comp: Competitor, pass: number, run: DriftRun): void {
   comp.points[pass] = run.points;
   comp.ends[pass] = run.end;
+  comp.splits[pass] = run.split;
 }
 
 /**
@@ -296,7 +307,8 @@ export function driftQualInfo() {
   if (!qual) return null;
   return { phase: qual.phase, cursor: qual.cursor, you: qual.you, simMs: Math.round(qual.simMs),
     runs: qual.order.map((comp) => ({
-      player: comp.racer.player, points: [...comp.points], ends: [...comp.ends] })),
+      player: comp.racer.player, points: [...comp.points], ends: [...comp.ends],
+      splits: comp.splits.map((split) => split && { ...split }) })),
   run: qual.run ? { t: qual.run.t, progressM: qual.run.progressM, points: qual.run.score.points,
     end: qual.run.end } : null };
 }
