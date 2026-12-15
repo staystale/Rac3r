@@ -1,5 +1,5 @@
 // render/colourparts.ts - THE SECOND AND THIRD COLOURS ON REAL PARTS (owner 12-15: every car has 3
-// colours that each show; ?colours3, off = every sprite as before). A car's painter has drawn its
+// colours that each show; passed 12-15). A car's painter has drawn its
 // body in the one paint colour (the paint, its light top flank, its dark bottom flank, its roof
 // shade); this step takes the pixels of ONE REAL PART of that real car - the roof, the bumpers,
 // the sills, a bonnet stripe, the wing, the arch flares, a pickup's bed, a bus's skirt - and
@@ -9,7 +9,6 @@
 // stays. The parts are DATA (COLOUR_PARTS: the car -> its second-colour and third-colour parts,
 // with the real part named in the comment); the geometry is read from the sprite's own body
 // (each column's top and bottom row), so one part name fits every body plan.
-import { FIX } from '../core/fixes.ts';
 import { shade } from '../render.ts';
 import type { SpriteCtx } from './carsprite.ts';
 import { COLOUR_TABLE } from './colourtable.ts';
@@ -188,12 +187,11 @@ function recolour(spr: SpriteCtx, parts: Part[], slotColour: string): void {
 }
 
 /**
- * ?colours3: lays the car's second-colour and third-colour parts on its painted body (before the
+ * Lays the car's second-colour and third-colour parts on its painted body (before the
  * body's shading and the upgrade parts go on).
  * @param spr the painting context
  */
 export function paintColourParts(spr: SpriteCtx): void {
-  if (!FIX.colours3) return;
   const parts = COLOUR_TABLE[String(spr.spec.id).split('#')[0]];
   if (!parts) return;
   if (parts[0].length) recolour(spr, parts[0], spr.trim);

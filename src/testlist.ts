@@ -27,18 +27,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with the switch off.',
   },
   {
-    id: 'colours3',
-    added: '2026-12-15',
-    name: 'Three colours that each show on every car (roof, bumpers, sills, wing, stripes, flares)',
-    where: 'Test link + &colours3=1: GARAGE, any car, PAINT: change SECOND and THIRD',
-    try: 'Pick a few cars (a hatch, a hot saloon, a van, a supercar, the Soopra) and change SECOND '
-      + '(the black plastics: bumpers, sills, arch flares, lower van panel, carbon roof or bonnet) '
-      + 'and THIRD (wing, stripes, roof rails or roof, flares). Look on the lift and on the road.',
-    wrong: 'A colour that changes nothing, a part in the wrong place or on the wrong car, a car '
-      + 'whose stock look changed to something the real car never had, or anything different '
-      + 'with the switch off.',
-  },
-  {
     id: 'mugello',
     added: '2026-12-15',
     name: 'Mugellow: the Mugello GP circuit at 1/2 (2.6 km), its long straight, the Arrabbiata '

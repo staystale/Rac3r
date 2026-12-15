@@ -78,7 +78,7 @@
 // 12-14; loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds,
 // chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
 // ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
-// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14.)
+// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3 passed 12-15.)
 import { envValue } from './debug.ts';
 
 /**
@@ -344,11 +344,6 @@ export const FIX = {
   // own, the pulse rate following rotors x rpm / 60 (enginefamily.ts, tools/lib/rotarybake.mjs);
   // off, they use the four-cylinder voice
   rotary: atLoad('rotary'),
-  // ?colours3=1 (owner 12-15: every car has 3 colours that each show; the Supra's second did
-  // nothing): a car's second and third colour land on real parts of the real car (the Soopra's
-  // roof and wing; every other car's parts are data in render/colourtable.ts, laid by
-  // render/colourparts.ts; tools/colouraudit.mjs counts them)
-  colours3: atLoad('colours3'),
   // ?upvariety=1 (owner 12-15: every car takes ALL 10 levels of every upgrade and improves at each,
   // within its OWN limit): upgradeprofiles.ts gives each car the total gain at level 10 (power,
   // weight shed, grip, gear change), shared over its levels from stock to 10 (upgradevariety.ts),
