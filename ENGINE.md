@@ -1801,6 +1801,8 @@ thumbnails are in `assets/thumbs` like every level's and the menu reads them; be
 was BUILT to paint one when TEST MODE first opened (MEASURED, CPU x4 profile of the TEST MODE
 press: 2.3 s before, 0.04-0.05 s now).
 
+HOCKENHEEM (`levels/hockenheim-venue.ts`, behind `?hockenheim=1`, listed with the F1 circuits): the Hockenheimring GP layout, built as the other world circuits (data `venues/hockenheim.ts` from `tools/venues/hockenheim.json`; the spec follows the mapped rails, minR 10, 6 EU-DEM hills, 2500 trees in the Hardt forest).
+
 A circuit is its real venue (`world/venue.ts` and `venue*.ts`, from OpenStreetMap; `levels/brands-venue.ts`
 is the spec of one, `levels/castle-cum-venue.ts` another): `venuescenery.ts` the
 scenery, `venueedge.ts` the barriers (traps, real tyre walls, a venue's real rails where it follows them,
