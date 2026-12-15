@@ -24,6 +24,7 @@ export interface QualView {
   wait: string | null;                        // the field is being run: how far
   go: { label: string; locked: boolean } | null;   // your next run's button
   youPlace: number;                           // your place now
+  heads?: string[];                           // the column heads (default: POS CAR BEST RUN n)
 }
 
 /** What the board's and the sheet's buttons do. */
@@ -41,7 +42,7 @@ export interface QualActions {
 function fillGrid(menu: Menu, grid: HTMLElement, view: QualView): void {
   grid.innerHTML = '';
   const runCount = view.rows[0]?.runs.length ?? 2;
-  for (const head of ['POS', 'CAR', 'BEST', ...Array.from({ length: runCount },
+  for (const head of view.heads ?? ['POS', 'CAR', 'BEST', ...Array.from({ length: runCount },
     (_none, i) => 'RUN ' + (i + 1))]) addElement(grid, 'div', head, 'h');
   for (const row of view.rows) {
     const cls = row.racer.player ? 'me' : '';

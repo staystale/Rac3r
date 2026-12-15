@@ -26,6 +26,7 @@ import { restOnGround } from '../ai/formation.ts';
 import { queueInput } from './stagequeue.ts';
 import { RESET_BACK, RESET_ANG } from './session.ts';
 import { shared, game } from './state.ts';
+import { tandemAskFor } from './tandem.ts';
 import { activeLamps } from '../world/lamps.ts';
 import {
   behindRecord, freeLapSpot, freeShoulderSpot, stuckWatchFires, lostTrailerTooLong,
@@ -190,16 +191,19 @@ export function aiWant(entry: AiEntry, dt: number) {
   // (a finished car's speed cap - game/cooldown.ts)
   const vMax = coolCap(entry);
   // (the highway racer also sees the TRAFFIC, and holds formation until the green)
+  // (?driftevent: in a live tandem battle the car has its lead's or chase's own ask and no other
+  // car in its way - game/tandem.ts)
+  const tandem = tandemAskFor(entry);
   const want = entry.drv.drive(car, dt, () => (
     { obstacles: entry.obs,
-      cars: [game.car, ...game.ai.map((other) => other.car),
+      cars: tandem ? [] : [game.car, ...game.ai.map((other) => other.car),
         ...towedBodies(game.car),
         ...aiTrailers().filter((trailer) => !towedBodies(car).includes(trailer)),
         ...(LEVEL.endless ? game.traffic.ourSide : [])].filter((other) => other !== car
           && sameLevel(other, car)),
           hold: startHeld(), lap, road: roadCtx(),
           // (?drift: a drift event asks the drivers for drift - ai/driftEvent.ts)
-          ...(FIX.drift && LEVEL.drift ? { drift: LEVEL.drift } : {}),
+          ...(FIX.drift && LEVEL.drift ? { drift: tandem ?? LEVEL.drift } : {}),
           // (not crossed until the race order has placed it: the AI steps before stepOrder, so
           // on a race's first step _prog is still unset)
           crossed: car._prog !== undefined && car._prog >= 0, ...(vMax ? { vMax } : {}),

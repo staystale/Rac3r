@@ -35,6 +35,7 @@ import type { Level } from '../world/types.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
 import type { ResultsFlow } from '../menu/menutypes.ts';
 import { driftQualOn, stepDriftQual } from './driftqual.ts';
+import { tandemLive } from './tandem.ts';
 import type { PlayedJingle } from '../menu/resultspulse.ts';
 import type { LaunchOpts } from './state.ts';
 import { MAX_AI } from '../core/settings.ts';
@@ -387,7 +388,7 @@ export function eventKind() {
   const mission = missionKey();
   if (mission) return mission;
   // (?driftevent: the drift qualifying's own cards, guide.ts RULES.drift)
-  if (driftQualOn()) return 'drift';
+  if (driftQualOn()) return tandemLive() ? 'tandem' : 'drift';
   if (LEVEL.endless) return game.ai.length || shared.aiCount ? 'highway' : 'endless';
   if (LEVEL.stage && (shared.aiCount || game.ai.length)) return 'stage';
   if (shared.race.on) return 'rx';

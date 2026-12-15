@@ -20,6 +20,7 @@ import { LEVEL } from "./world/state.ts";
 import type { HudRects } from './hud/layout.ts';
 import { sfx } from './audiosfx.ts';
 import { MISSION_RULES } from './missions/cards.ts';
+import { TANDEM_RULES } from './guidetandem.ts';
 import { MENU_COL } from './menu/palette.ts';
 import {
   STYLED_BODY_FONT, STYLED_LINE_PX, STYLED_TITLE_PX, bodyStyled, buttonsStyled, dimStyled,
@@ -186,6 +187,7 @@ const FLASH_CARD: GuideCard[] = [{
 export const RULES: Record<string, GuideCard[]> = {
   // ?tcmissions: the Test Centre's missions (missions/cards.ts)
   ...MISSION_RULES,
+  ...TANDEM_RULES,
   // ?pitstops: the first race with pit stops (game/pitstop.ts)
   pitstops: [
     {
@@ -282,7 +284,7 @@ export const RULES: Record<string, GuideCard[]> = {
     {
       title: 'THE FORMAT',
       text: () => 'Qualifying: each driver does 2 SOLO RUNS, one car on the track. Your BEST run '
-        + 'counts. The tandem battles come after.',
+        + 'counts. The best then go to the TANDEM BATTLES: head to head, lead and chase.',
       target: (scene: GuideScene) => scene.L.lap,
     },
   ],

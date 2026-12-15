@@ -169,7 +169,8 @@ export function judgePair(pair: PairRun, dt: number): void {
   }
   pair.t += dt;
   const mistake = !!lead.run.end && lead.run.end !== 'finished';
-  chaseStep(pair.cj, markOf(lead), markOf(chase), mistake, dt);
+  // (the chase is judged while the lead is on its lap: not after it has finished)
+  if (!lead.run.end || mistake) chaseStep(pair.cj, markOf(lead), markOf(chase), mistake, dt);
   if (mistake) finishRun(chase.run, 'finished');
   if (chase.run.end && !pair.settled) {
     pair.settled = true;
@@ -205,7 +206,8 @@ export const chasePoints = (pair: PairRun): number => (pair.chase.run.end === 'f
 export function stepPair(pair: PairRun): void {
   const dt = PHYSICS_STEP_SECONDS, cars = [pair.lead, pair.chase];
   for (const side of cars) {
-    if (moveAiCar(side.car, side.drv!, side.ask, dt)) finishRun(side.run, 'spin');
+    // (your car, when it is one, is not moved here: the world moves it)
+    if (side.drv && moveAiCar(side.car, side.drv, side.ask, dt)) finishRun(side.run, 'spin');
   }
   const speeds = cars.map((side) => [side.car.vx, side.car.vy]);
   if (carContacts(cars.map((side) => side.car) as never)) {

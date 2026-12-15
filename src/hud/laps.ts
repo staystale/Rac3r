@@ -346,12 +346,15 @@ function fieldSize(game: HudGame): number {
  * @returns {void}
  */
 function drawHudLapDrift(ctx: CanvasRenderingContext2D, drift: DriftHud, lapRect: HudRect) {
-  drawHudLabel(ctx, `RUN ${drift.run}/${drift.runs}`, lapRect.x + 8, lapRect.y + 13,
-    { size: 11, weight: 700, col: COL.live });
+  // (a tandem battle: LEAD or CHASE, and the battle and its run under)
+  const head = drift.battle ? drift.battle.role : `RUN ${drift.run}/${drift.runs}`;
+  drawHudLabel(ctx, head, lapRect.x + 8, lapRect.y + 13, { size: 11, weight: 700, col: COL.live });
   drawHudLabel(ctx, `${drift.score} PTS`, lapRect.x + lapRect.w - 8, lapRect.y + 13,
     { size: 11, weight: 800, align: 'right', col: COL.hudText });
-  drawHudLabel(ctx, drift.best === null ? 'BEST --' : `BEST ${drift.best} PTS`, lapRect.x + 8,
-    lapRect.y + 26, { size: 9, weight: 600, col: COL.inkSoft });
+  const under = drift.battle ? `BATTLE ${drift.battle.n} · RUN ${drift.run}/${drift.runs}`
+    : drift.best === null ? 'BEST --' : `BEST ${drift.best} PTS`;
+  drawHudLabel(ctx, under, lapRect.x + 8, lapRect.y + 26, { size: 9, weight: 600,
+    col: COL.inkSoft });
 }
 
 /**
