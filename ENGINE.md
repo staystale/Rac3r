@@ -2059,3 +2059,17 @@ drawHudLapDrift` reads `driftHud()` (game/driftqual.ts: run n of 2, the live jud
 rect as the lap panel, no banner. The sheet's cells are `QualRun { big, small }` (points, split or end reason; always
 two lines so rows are even). `eventKind()` returns 'drift' on a qualifying and `guide.ts RULES.drift` has its 8 cards; the
 board waits for the guide and the rules (`guidePending`, `rulesPending`). docs/specs/drift.md section 11.
+
+DRIFT TANDEM BATTLES (12-15, DF; ?driftevent; docs/specs/drift.md section 12): after the last qualifying run
+`driftqual.ts endQualifying` hands the drivers by rank to `game/tandem.ts startTandem` (phase 'tandem'). Pure rules in
+`game/tandembracket.ts` (bracketSize <= 16, seedOrder 1 v last, decide / OMT, placings); the chase's judge is
+`ai/tandemJudge.ts` (CHASE weights, deductions, OMT_MARGIN, TARGET_GAP_M: all EST); one run of two cars is
+`game/tandemsim.ts PairRun` (newPair, placePair, judgePair, stepPair / stepPairFor in slices, the same judging live and
+headless). The AI chase is the one driver: the event's ask gains `pace` (speed plan scale, `ai/driftEvent.ts`) and
+`brake` (`driftOr` wrapper), set each step by `askChase`. A live battle puts the rival's AI entry in `game.ai`
+(`game/ai.ts aiWant` reads `tandemAskFor`: its ask, no other car in its way); your side is judged in
+`stepDriftRun -> stepTandemRun`; when your run ends first the rest of the pair is run on the board ('finish' phase).
+The board and sheet are `menu/driftsheet.ts` (QualView.heads) built by `game/tandemview.ts`; the score box has
+`DriftHud.battle`; cards `guidetandem.ts` (eventKind 'tandem'); `game/driftstart.ts readyPlayerCar` is your car's
+start. `menu/setup.ts addLapsRow` hides the laps row for a drift event. Tools: `tools/scratch/df-tandemsim.mjs` (AI pairs
+in node), `df-trace.mjs`, `df-omt.mjs`, `df-tandem.mjs` (the whole event in the browser).
