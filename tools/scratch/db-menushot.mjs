@@ -1,15 +1,14 @@
 // db-menushot.mjs - the rally stage list on the plain link at 844x390 (PNG printed as base64 between
 // markers, for a run on the second PC), and a launch of turini-1 and turini-2 with page errors counted.
 // CHECK_PORT=8191 node tools/scratch/db-menushot.mjs
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
 const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 const page = await context.newPage();
 page.on('pageerror', (err) => errors.push(String(err)));
-await page.goto(`${server.url}/?touch=1&menu=1&guide=0&rules=0&loadscreen=0&noaudio=1`);
-await page.waitForFunction('window.__game', null, { timeout: 30000 });
+await gotoGame(page, `${server.url}/?touch=1&guide=0&rules=0`);
 await page.waitForTimeout(2500);
 await page.getByText('TEST MODE', { exact: true }).first().click();
 await page.waitForTimeout(800);
