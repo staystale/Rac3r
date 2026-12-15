@@ -153,6 +153,7 @@ export interface DriveOutState {
   follow?: boolean; capBinds?: boolean; vT?: number;
   heldT?: number;   // s still while held (ai/driveOut.ts HELD_T)
   revAway?: number;   // backing up for room, the nose swung this way (sign; 0 = not)
+  offRoad?: boolean;   // the car's centre is past the road's edge (?airecover: ai/recover.ts)
 }
 
 // A point of a path: finishPath sets h, R, turn and mu.
@@ -166,6 +167,8 @@ export interface PathPoint {
   // the share of the ground's grip the speed plan counts on (ai/roadLine.ts: less by an edge the
   // ground falls away from - a gorge's lip); none: all of it
   edge?: number;
+  // the ground's peak slip angle multiplier under the point (?aicorner: ai/cornerGrip.ts)
+  peakK?: number;
 }
 
 // The speed plan's factors: corner and braking grip, the car's cornering g and braking g.

@@ -7,6 +7,7 @@
 import { WEATHER } from "../world/weather.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { layersAt } from "../world/wear.ts";
+import { planColdCorners } from "./cornerGrip.ts";
 import type { PathPoint } from "./types.ts";
 
 // m of patch along the line under which none of its grip loss is planned, over which the share
@@ -87,5 +88,6 @@ export function planPatches(pts: PathPoint[], closed: boolean, spacingMetres: nu
       runStart = -1;
     }
   }
+  planColdCorners(pts, loss, closed, spacingMetres, plan);
 }
 

@@ -2,7 +2,7 @@
 //   node tools/scratch/aitune/ck_suite.mjs   -> tools/scratch/aitune/results/<level>_<wx>.json/.log
 import { spawn } from 'node:child_process';
 import { mkdirSync, createWriteStream } from 'node:fs';
-const DIR = new URL('./results/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
+const DIR = (process.env.CKOUT || new URL('./results/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1')).replace(/\/?$/, '/');
 mkdirSync(DIR, { recursive: true });
 const JOBS = [
   ['castle-cum', 'civvic-btcc', 'dry'], ['castle-cum', 'civvic-btcc', 'rain'],
@@ -18,6 +18,8 @@ const JOBS = [
   ['sardinia', 'rally-4x4', 'dry'], ['turini', 'rally-4x4', 'snow'], ['turini', 'rally-4x4', 'dry'],
   ['dakar-3', 'rally-4x4', 'dry'],
 ];
+const only = process.env.CKONLY ? process.env.CKONLY.split(",") : null;
+for (let i = JOBS.length - 1; i >= 0; i--) if (only && !only.includes(JOBS[i][0] + "_" + JOBS[i][2])) JOBS.splice(i, 1);
 let running = 0, next = 0;
 function launch() {
   while (running < 3 && next < JOBS.length) {

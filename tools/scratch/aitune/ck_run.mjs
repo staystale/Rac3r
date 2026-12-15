@@ -57,7 +57,20 @@ function setWeather(seed) {
   resetPuddles(); resetCoverField();
 }
 
+// mulberry32: the damage and put-back dice, seeded per run so a before and an after differ by the
+// change alone
+function seededRandom(seedValue) {
+  let state = seedValue >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 function runRace(diffs, seed) {
+  Math.random = seededRandom(seed * 1000 + diffs.length * 100 + diffs[0]);
   L.clearWear(); setWeather(seed);
   const N = diffs.length, field = [];
   for (let i = 0; i < N; i++) {
@@ -72,7 +85,8 @@ function runRace(diffs, seed) {
       air: [], airCur: null, rolls: 0, wasRoll: false, contacts: 0, bigHits: 0, offSteps: 0, lastTouchT: -99,
       lastAirT: -99, hits0: 0 });
   }
-  const putBack = (f) => {
+  const putBack = (f, why = "?") => {
+    (f.putAt ||= []).push(Math.round(L.querySubtrack(sub, f.car.x, f.car.y).trackDist) + why);
     const c = f.car, rec = f.lastOn || { dist: L.querySubtrack(sub, c.x, c.y).trackDist, off: 0 };
     const side = Math.sign(rec.off) || 1, ang = (RESET_ANG[0] + RESET_ANG[1]) / 2 * Math.PI / 180;
     let dist = clearOfUnder(sub, (rec.dist - RESET_BACK + total) % total);
@@ -93,13 +107,13 @@ function runRace(diffs, seed) {
       const v0x = c.vx, v0y = c.vy;
       if (L.LEVEL.crossings?.length) clampWorld(c, DT); else { L.barrierClamp(c); L.solidClamp(c); }
       D.hit(c, v0x, v0y, DT);
-      if (D.tooInjured(c)) { putBack(f); f.injPuts++; f.puts++; }
+      if (D.tooInjured(c)) { putBack(f, "inj"); f.injPuts++; f.puts++; }
       L.applyGround(c, DT);
       const want = f.drv.drive(c, DT, { cars: field.filter((o) => o !== f).map((o) => o.car), lap, laps: stage ? 1 : LAPS });
       f.u = want;
       if (rolling(c)) {
         stepRoll(c, DT, (kind, side, weight) => D.hitRoll(c, kind, side, weight));
-        if (c.roll && c.roll.phase !== 'rolling' && c.roll.still > 1.5) { putBack(f); f.puts++; }
+        if (c.roll && c.roll.phase !== 'rolling' && c.roll.still > 1.5) { putBack(f, "roll"); f.puts++; }
       } else { step(c, want, DT); tripCheck(c, DT); stepTipping(c, DT); D.applyBurst(c); }
       D.stepDamage(c, DT);
       const isRoll = rolling(c);
@@ -107,7 +121,7 @@ function runRace(diffs, seed) {
       f.wasRoll = isRoll;
       const speed = Math.hypot(c.vx, c.vy);
       f.stuck = speed < 1 && t > 6 ? f.stuck + DT : 0;
-      if (f.stuck > 3 || st.giveUp) { putBack(f); f.stuck = 0; f.puts++; f.stuckPuts = (f.stuckPuts || 0) + 1; }
+      if (f.stuck > 3 || st.giveUp) { if (process.env.CKDBG) console.log("STK", t.toFixed(1), Math.round(f.lastQ), c.x.toFixed(1), c.y.toFixed(1), c.heading.toFixed(2), speed.toFixed(2), JSON.stringify({ thr: want.throttle, brk: want.brake, str: want.steer, rev: want.reverse, vT: st.vT, surf: c.surface.id, give: st.giveUp, off: st.offRoad })); putBack(f, "stk"); f.stuck = 0; f.puts++; f.stuckPuts = (f.stuckPuts || 0) + 1; }
       if (speed > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - f.spinT > 3) { f.spinT = t; f.spins++; } }
       // air episodes
       if (c.air > 0.2 && !f.airCur) f.airCur = { at: t, v: speed * 3.6, bill0: c.dmgBill || 0, hits0: c.dmgHits || 0, dist: null, air: 0 };
@@ -182,7 +196,7 @@ function summarise(f, seed, mode) {
     exc: f.exc.length, bigExc, offS: +f.off.toFixed(1), offM: Math.round(f.offM), worst: +worst.toFixed(1), worstAt: (f.exc.find((e) => e.max === worst) || {}).sMax ?? null,
     causes, spins: f.spins, hits: c.dmgHits || 0, bill: Math.round(c.dmgBill || 0), puts: f.puts, injPuts: f.injPuts, stuckPuts: f.stuckPuts || 0, rolls: f.rolls,
     air: f.air.filter((a) => a.air > 0.2).map((a) => ({ s: +a.air.toFixed(2), kmh: Math.round(a.v), bill: Math.round(a.bill || 0), hits: a.hits || 0 })),
-    contacts: f.contacts, bigHits: f.bigHits, prog: stage ? +(f.prog / stage.finish).toFixed(2) : +(f.prog / total).toFixed(2) };
+    putAt: f.putAt || [], contacts: f.contacts, bigHits: f.bigHits, prog: stage ? +(f.prog / stage.finish).toFixed(2) : +(f.prog / total).toFixed(2) };
 }
 
 const out = [], dumps = [];
