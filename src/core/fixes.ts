@@ -340,4 +340,10 @@ export const FIX = {
   // nothing): a car's second and third colour land on real parts of the real car, one car at a
   // time (the Toyoter Soopra first: roof and wing end plates; tools/colouraudit.mjs counts them)
   colours3: atLoad('colours3'),
+  // ?upvariety=1 (owner 12-15: every car takes ALL 10 levels of every upgrade and improves at each,
+  // within its OWN limit): upgradeprofiles.ts gives each car the total gain at level 10 (power,
+  // weight shed, grip, gear change), shared over its levels from stock to 10 (upgradevariety.ts),
+  // and a build enters a race series by its actual spec - power to weight and drive against the
+  // series' own cars - not by level numbers (seriesspec.ts, carclass.ts buildClassAt)
+  upvariety: atLoad('upvariety'),
 };

@@ -15,6 +15,8 @@ import { classOf, type RosterRow } from './cars.ts';
 import { rallyLevels, rallyRowOf, stockLevels, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
 import { FIX } from './core/fixes.ts';
+import { SERIES_TYPES } from './seriestypes.ts';
+import { bandOf, canReachBand, fitsBand, type SeriesBand } from './seriesspec.ts';
 
 /** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars; with
  * its BUILDS too - the road versions that join it at their rally levels. */
@@ -290,6 +292,36 @@ export function classMates(carId: string, levels?: CarLevels | null): string[] {
   return carClass ? carClass.cars.slice() : [base];
 }
 
+// each series' band by spec, built once (?upvariety)
+const BANDS = new Map<CarClass, SeriesBand>();
+
+/**
+ * A series' band by spec: the power to weight and drives of its own cars at their race spec, and
+ * the types it takes: its builds' road types and the real series' allowances (seriestypes.ts).
+ * @param carClass the series
+ * @returns the band
+ */
+function bandOfClass(carClass: CarClass): SeriesBand {
+  let band = BANDS.get(carClass);
+  if (band) return band;
+  band = bandOf(carClass.cars, carClass.builds || []);
+  const own = (carClass.builds || []).map((buildId) => carClassOf(buildId)?.type ?? '');
+  band.types = [...new Set([...own, ...(SERIES_TYPES[carClass.family + '/' + classLabel(carClass)]
+    ?? [])])];
+  BANDS.set(carClass, band);
+  return band;
+}
+
+/**
+ * The series (classes with builds, outside the road family) a car could be fitted for: its best
+ * spec reaches the series' band (the reach table, tools/scratch/upvariety/cu-reach.mjs).
+ * @param carId the roster id
+ * @returns the series
+ */
+export const seriesReachOf = (carId: string): CarClass[] =>
+  CAR_CLASSES.filter((each) => each.family !== 'road' && (each.builds || []).length > 0
+    && canReachBand(carId, bandOfClass(each), carClassOf(carId)?.type ?? ''));
+
 /**
  * The rally / RX class a road version is in at its levels - when its BODY and
  * ENGINE are within the class's range (the Series rule: BODY and an ENGINE range; SUSPENSION,
@@ -303,6 +335,11 @@ export function buildClassAt(carId: string, levels: CarLevels): CarClass | null 
   if (!isRoadVersion(base)) return null;
   const carClass = CAR_CLASSES.find((each) => (each.builds || []).includes(base));
   if (!carClass) return null;
+  // (?upvariety: by its actual spec at these levels, not by their numbers)
+  if (FIX.upvariety) {
+    const carType = carClassOf(base)?.type ?? '';
+    return fitsBand(base, levels, bandOfClass(carClass), carType) ? carClass : null;
+  }
   const rows = [...carClass.cars.map((member) => stockLevels(member)),
     ...(carClass.builds || []).map((member) => rallyLevels(member))]
     .filter((row): row is CarLevels => !!row);

@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'upvariety',
+    added: '2026-12-15',
+    name: 'Upgrade variety: every car takes all 10 levels, its own gain each (small old cars '
+      + 'little, tuner icons a lot)',
+    where: 'Test link + &upvariety=1: GARAGE, pick a car, UPGRADE on ENGINE and BODY, press 10',
+    try: 'Fyat 126, Golf GTI (Folksvagon Gulf GTEye) and Toyoter Soopra: tap each level 1-10 on '
+      + 'ENGINE, BODY, SUSPENSION, DRIVETRAIN and read the GAIN. The 126 should gain a little '
+      + '(about +4 kW, +10 km/h at 10), the Soopra a lot (about +120 % power, 173 kg off), and '
+      + 'every level should show a gain.',
+    wrong: 'A level that changes nothing, a 126 that gets near a sports car, a Soopra that gains '
+      + 'less than the 126, a wrong number against the one the car then drives at, or anything '
+      + 'different with the switch off.',
+  },
+  {
     id: 'colours3',
     added: '2026-12-15',
     name: 'Three colours that each show: the Toyoter Soopra first (roof, wing, mirrors)',

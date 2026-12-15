@@ -210,3 +210,74 @@ pace, so a heavy icon fits the GT3 gate yet lags on power to weight and leads on
    pwr and strip are the only knobs.
 7. Everything here is EST; nothing runs in the game. Next step needs the owner's yes on the
    archetypes, then carlevels.ts takes per-car (eng, pwr, ...) instead of TUNE_GAIN.
+
+## 7. BUILD LOG: step 2 built behind ?upvariety (worker CU, branch worker/upvar2)
+
+Owner 12-15: every car takes ALL 10 levels of every upgrade and improves at each, within its OWN
+limit (level 10 = that car fully built to its own real potential); a car's class never changes.
+Off = exactly as before (worldhash b52a80c3 and simhash f92a864b SAME).
+
+DESIGN
+- src/upgradeprofiles.ts (data, CD's archetypes + overrides, the EST reasoning in comments): per
+  car `power` (x at ENGINE 10 over stock), `strip` (share of mass shed by BODY 10), `grip` (share of
+  the ladder's SUSPENSION gain; today 0.5), `drivetrain` (share of the DRIVETRAIN ladder's gain;
+  today 1). CD's ceilings are gone: every car keeps 1-10 on every stat. 211 cars (the 13 switch cars
+  assigned too); a car with no profile keeps today's levels.
+- src/upgradevariety.ts (the step rule): from where a car STARTS climbing (its stock level; for a
+  road version with a race build, its race level on that stat) to 10 the profile's total is spread
+  in equal steps: power in equal ratios (total = max(profile, MIN_POWER_STEP 3 % a level)), weight
+  in equal shares of `strip`, grip and gear change as the profile's share of the game's own ladder
+  past the start. Up to the start the game's path stands: below stock the car is worn as before, a
+  build is exactly its race build at its race levels (power by the rally anchor, rally mass floor),
+  the Fiester's RX engine swap is the game's own power path. The levels reach the upgrade screen
+  through levelMods (statrows.ts is unchanged: no new UI).
+- src/seriesspec.ts + carclass.ts buildClassAt: with ?upvariety a build is in its series when it is
+  upgraded (ENGINE or BODY over stock), its kW/t at its ACTUAL spec (levelMods power and mass) is in
+  the band of the series' own cars at their race spec (natives' roster rows, builds' race rows;
+  3 % slack; or its levels reach its own race build's ENGINE and BODY), and its drive (rallyBuildSpec:
+  the 4WD conversion at the race DRIVETRAIN level) is one the series has. seriesReachOf(carId) =
+  which series some levels could fit (best spec reaches the band's bottom, least upgrade is not
+  over its top, a drive the series has).
+
+MEASURED (tools/scratch/upvariety/cu-spread.mjs, cu-analyze.mjs, cu-lap.mjs, cu-reach.mjs; 198 cars)
+- 157 non-racers, all-10 over stock, p10 / median / p90, today -> new: power +56/+56/+122 -> +23/+38/
+  +110 %; top speed -3/+20/+28 -> -4/+12/+28 %; 0-100 quicker by 15/44/55 -> 18/32/51 %. Racers
+  (R6-R9): unchanged in the middle (power 9/20/30). Fastest/slowest 0-100 p90/p10: stock 2.96,
+  today's all-10 2.86 (upgrading squashed the field), new 3.76. Top speed p90/p10: 1.82 / 2.02 / 2.14.
+- Median all-10 power by archetype: ICON +110, HOTT +80, HOTN +55, MUSCLE +40, SPORT +38, LITE +42,
+  SALN +30, SUPER +32, VAN/SUV +30, HEAVY +25, EVERY +23, OLD +23 (OLD is lifted from CD's 18 by the
+  3 % a level floor: a stock-3 car has 7 levels to climb).
+- Zero steps: none from the profiles. 15 cars have one step at their race build's BODY or ENGINE
+  level where the game's own race row is as heavy or as strong as the road car (Folkrace 240/740
+  ENGINE 4, Pollo 6R BODY 8, Sixcento kit BODY 5 ...): that is the game's race path kept exactly.
+- Examples, top km/h | 0-100 s | lap s (Thruston), stock / today all-10 / new all-10:
+  Fyat 126 111 36.4 118.2 / 134 15.7 107.3 / 122 24.2 112.0; Seat Ibeefa 176 12.5 101.1 / 215 6.7 94.2
+  / 195 9.0 97.0; Transfit 148 14.8 109.6 / 181 7.6 103.2 / 164 10.2 106.0; Shovelle 242 6.0 85.5 /
+  280 5.1 83.8 / 270 5.0 83.4; Seven 224 4.2 83.1 / 231 3.6 81.3 / 252 3.4 81.2; 205 GTEye 212 7.2 96.0
+  / 250 5.1 92.8 / 250 5.0 92.7; Gulf GTEye 238 6.6 87.9 / 302 4.6 84.1 / 304 4.4 83.9; WRZ 254 5.6
+  86.2 / 324 2.6 81.5 / 334 2.5 81.2; Soopra 249 5.3 88.3 / 359 5.8 86.4 / 377 5.6 86.2; GT-Arr 315 3.6
+  82.0 / 390 2.3 79.0 / 409 2.2 78.6; Skool Bus 101 57.7 131.3 / 130 24.0 119.4 / 113 36.6 124.9.
+- SERIES REACH (all roster switches on, 164 non-racer cars; today every car can be fitted for every
+  series, 164 each): bands in kW/t of the series' own cars: Rally 1.2 L 91-117, Rally4/R2 131-156,
+  Kit 1.6 150-165, Kit 2.0 209-217, 4WD turbo 210-230 (AWD), Group B 221-337, RX Supercar 317-349,
+  Super 1600 140-168, Folkrace 68-87, Pro drift 215-364, GT3 308-341, BTCC 204. Cars that can be
+  fitted, today -> spec: Rally 1.2 L 164 -> 41, Rally4 164 -> 34, Kit 1.6 164 -> 27, Kit 2.0 164 ->
+  12, 4WD turbo 164 -> 17, Group B 164 -> 43, RX Supercar 164 -> 13, S1600 164 -> 32, Folkrace 164 ->
+  47, Pro drift 164 -> 25, GT3 164 -> 13, BTCC 164 -> 11. A fully built 126 (39 kW/t) reaches none; GT3
+  is reached by 13 cars (Hurrikan, Vantage, AMG GT, GT-Arr, Soopra, 350Z, Seven, Eleven, Hatch RWD, the
+  drift Silvia S13/S15, RX-7, Skyline and the Cinq T2), none an old or everyday car. Each of the 45
+  builds in its series at its race levels and out of it at stock, with and without the switch
+  (0 mismatches); at all-10 most builds are OVER their series' band and so out of it, as the level
+  gate had it (all-10 BODY is over the series' BODY).
+
+TYPE RULE (added after review): a series also takes only the BODY TYPES its builds have plus the
+real series' allowances, as data in src/seriestypes.ts (EST): GT3 Sports + Supercar; BTCC Saloon +
+Hatch; R1 / S1600 / 4WD turbo Hatch; Rally4/R2 and Kit 1.6 Hatch + Saloon; Kit 2.0 Hatch + Saloon +
+Sports; Group B Hatch + Sports; RX Supercar Hatch + Saloon; Folkrace Hatch + Saloon + Estate; Pro
+drift Sports + Saloon. The car's type is its road class's (carclass.ts), never changed by upgrades.
+Cars that can be fitted, spec gate -> with the type rule: Rally 1.2 L 41 -> 25, Rally4 34 -> 31, Kit
+1.6 27 -> 24, Kit 2.0 12 -> 11, 4WD turbo 17 -> 9, Group B 43 -> 23, RX Supercar 13 -> 7, S1600 32 ->
+27, Folkrace 47 -> 35, Pro drift 25 -> 11, GT3 13 -> 9 (left: Hatch RWD, Seven, Eleven, Cinq T2),
+BTCC 11 -> 9 (left: Kit 2.0 Coupay, V70 R). Tool: tools/scratch/upvariety/cu-reachdiff.mjs.
+FLAT STEPS: tools/scratch/upvariety/cu-flat.mjs (they are the game's own race-build jumps; with the
+switch off the same steps are there and every BODY level above the race level adds no weight loss).
