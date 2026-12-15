@@ -316,6 +316,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- TEST CENTRE TRAFFIC (owner 12-15, restated): cars roam the WHOLE site at random, park anywhere, engine off, wait a random time; any parked car can wake; one parks -> another wakes after a while; never a loop or a race. FINISHING PASS = bug sweep then a MAJOR PERFORMANCE PASS (WRC stages slow); easy speed-ups taken along the way.
 - LEVEL THUMBNAILS (owner 12-15): pixel-art pictures in our style with each track's vibe (unique, memorable, not exact), samples shown first, behind a switch.
 - PASSED 12-15 (evening): wrclabel (WRC stages labelled WRC · COUNTRY) and stones2 (300 loose stones a km on every off-road stage) are the default. Estonia NOT passed (jumps not noticeable: crest signs first); softedge NOT passed (speckle popping on Dakar).
 - DEFAULT HASHES after the 12-15 passes (turinirework, aiwide): worldhash 6ddbc6e6df300ae42d4bba41e56642adeb8c5e598eb258452deaff1a0f6d0d0a, simhash 198ab54b96ca663dde4ad12fe027ff86f2942b0064da2e191edf7cc6a479aafe (measured by workers DB and DE on the PC).
