@@ -30,7 +30,7 @@ const PLAN_AHEAD_M = 70, PLAN_BRAKE = 7;
 // m: the slide turns in this far before the bend (the controller reads the bend 10 m ahead): the
 // speed is set for the slide there, not at the bend's own start
 const PLAN_LEAD_M = 14;
-// the slide's bend speed as a share of driftSpeed (MEASURED with the armco, tools/scratch/cy-qsall.mjs:
+// the slide's bend speed as a share of driftSpeed (MEASURED with the armco, cy-qsall.mjs:
 // 1.0 and 1.25 and 1.5 and 1.6 finished less than 1.3 at difficulty 4; the plan's DRIFT_GRIP_K is
 // the pan's, a road slide's own arc is flatter than a circle)
 const PLAN_SLIDE_K = 1.3;
@@ -144,7 +144,8 @@ function bendsOf(path: AiPath, idx: (pos: number) => number): Float32Array {
   const span = Math.max(1, Math.round(BEND_SPAN_M / spacing));
   const bends = new Float32Array(count);
   for (let pos = 0; pos < count; pos++) {
-    bends[pos] = Math.abs(wrap(middleHeading(path, idx, pos + span) - middleHeading(path, idx, pos)))
+    const turn = wrap(middleHeading(path, idx, pos + span) - middleHeading(path, idx, pos));
+    bends[pos] = Math.abs(turn)
       / (span * spacing);
   }
   BEND_MEMO.set(path, bends);
