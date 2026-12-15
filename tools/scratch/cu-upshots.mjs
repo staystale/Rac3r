@@ -39,10 +39,11 @@ async function runSize(carId, width, height) {
   for (const [index, name] of [[0, 'engine'], [3, 'body']]) {
     await tap('UPGRADE ▸', index);
     await page.waitForTimeout(MEASURE_MS);
-    await page.screenshot({ path: `${OUT}/${carId}-2-${name}-${width}x${height}.png` });
-    await page.keyboard.press('Escape');
-    const back = page.locator('#menu button', { hasText: 'BACK' }).first();
-    if (await back.count()) await back.tap();
+    await page.screenshot({ path: `${OUT}/${carId}-2-${name}-next-${width}x${height}.png` });
+    await page.locator('#menu button', { hasText: /^10$/ }).first().tap();
+    await page.waitForTimeout(MEASURE_MS);
+    await page.screenshot({ path: `${OUT}/${carId}-3-${name}-lv10-${width}x${height}.png` });
+    await tap('GARAGE');
     await page.waitForTimeout(SETTLE_MS);
   }
   console.log(`${carId} ${width}x${height} page errors: ${errors.length ? errors.join(' | ') : 'none'}`);

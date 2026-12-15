@@ -1052,6 +1052,13 @@ them) else the series' EST values (Group B 1.2/0.15/0.35, kit and S1600 1.1/0.05
 Rally4, Rally up to 1.2 and the folkrace none). Road cars at road levels and any car below its race
 levels are untouched.
 
+UPGRADE VARIETY (?upvariety, docs/specs/upgrade-variety.md section 7): `levelMods` (carlevels.ts) is
+the game's own `levelModsToday` or, on, `varietyMods` (upgradevariety.ts) over it: every car reaches
+10 on every stat, its `upgradeprofiles.ts` profile (power x, strip, grip share, drivetrain share) is the
+total gain at level 10, shared in equal steps from its stock level (a build's race level on that stat)
+to 10. SERIES ENTRY BY SPEC (seriesspec.ts, carclass.ts `buildClassAt`): a build is in its series
+when upgraded, in the series' kW/t band (its own cars at race spec) and in a drive the series has.
+
 ## The car (`vehicle.ts` and `physics/`)
 
 A top-down two-axle model with four tyre temperatures. `step(car, input, dt)`, in order:
