@@ -14,7 +14,7 @@ import { distToLine } from "../world/venuegeo.ts";
 import { FAST_SHARE, fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
-import { FIX } from "../core/fixes.ts";
+import { centreStep } from "./centreStep.ts";
 import { cornerMargin, groundPeakK } from "./cornerGrip.ts";
 import { groundAt } from "../world/wear.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
@@ -34,7 +34,6 @@ import type {
   AiCar, PlanFactors, Branches, CarStat, Corner, LinePoint, Path, PathPoint, RacingLine,
   SpeedProfile,
 } from "./types.ts";
-
 const LINE_MARGIN = 1.6;     // m kept from the road edge (car half width ~0.9 + room)
 // fraction of the measured cornering grip a PRO uses
 // (calibrated: tools/aidrivecheck.mjs, clean at 0.88)
@@ -117,27 +116,6 @@ export function finishPath<P extends PathPoint>(pts: P[], closed: boolean, total
   for (const point of pts) point.mu = lineMu(point.x, point.y) * (point.edge ?? 1);
   for (const point of pts) point.peakK = groundPeakK(point.x, point.y);
   return { pts, n: count, closed, total, sp: step, prof: {}, wetEpoch: groundEpoch() };
-}
-
-/**
- * The metres between two of the centreline's points, as the line's windows and radii are taken.
- * A stage's lap lists its return leg (the ghost) as a few long segments, so total / count is
- * 1.4-2.1 x the real spacing there (every rally stage and Dakar): ?aiwide takes the middle spacing
- * of the points, else the plain mean as before.
- * @param sub the level's subtrack
- * @param count the number of centreline points
- * @returns metres per point
- */
-function centreStep(sub: NonNullable<Level["subtrack"]>, count: number): number {
-  const mean = sub.totalDist / count;
-  if (!FIX.aiwide || !sub.ghost) return mean;
-  const gaps: number[] = [];
-  for (let i = 0; i + 1 < count; i++) {
-    const gap = sub.pts[i + 1].dist - sub.pts[i].dist;
-    if (gap > 0) gaps.push(gap);
-  }
-  gaps.sort((a, b) => a - b);
-  return gaps.length ? gaps[gaps.length >> 1] : mean;
 }
 
 /** What racingLine reads about the level's road, made once and passed to its steps. */
@@ -509,7 +487,7 @@ function buildLine(level: Level, looseMargin: number) {
     x: point.x + point.nx * off[i], y: point.y + point.ny * off[i],
     nx: point.nx, ny: point.ny, dist: point.dist, off: off[i],
   } as LinePoint));
-  const path = finishPath(pts, true, sub.totalDist, FIX.aiwide ? centreStep(sub, count) : undefined);
+  const path = finishPath(pts, true, sub.totalDist, centreStep(sub, count));
   const { cid, corners } = findCorners(pts, count);
   const line: RacingLine = Object.assign(path, {
     hw: halfWidth, lat: map.lat, mu: map.grip, best: map.best, cid, corners,
@@ -696,7 +674,6 @@ function branches(level: Level, line: RacingLine): Branches {
   }
   return out;
 }
-// the racing line + its branches, for overlays and tools
 // STAGE RUN (main.ts: a rally stage with real start intervals): where a driver would be T s after
 // leaving the start line from rest, or when it would reach toDist — its own speed profile x pace,
 // with an acceleration limit (ACC_EST m/s^2, fading with speed) on a forward pass.
