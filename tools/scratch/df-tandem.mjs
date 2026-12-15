@@ -64,11 +64,18 @@ for (const [W, H] of SIZES) {
     await page.evaluate(([ai, diff]) => window.__game.launch('ebisoo', 'drift-s13', { ai, diff }), [AI, DIFF]);
     await page.waitForTimeout(1500);
     let qualRuns = 0, tandemRuns = 0, battlesDone = 0, liveShot = -1, boardShot = false, cardShot = false;
-    let waitShot = false, lastBattleKey = '';
+    let cardN = 0, waitShot = false, lastBattleKey = '';
     for (let guard = 0; guard < 20000; guard++) {
       const state = await info(page);
       if (!state) { await page.waitForTimeout(100); continue; }
       const tan = state.tandem;
+      // (a cards walkthrough is open: one picture of it, then close it as a tap would)
+      if (await page.evaluate(() => window.__game.guide.active)) {
+        await page.waitForTimeout(400);
+        if (rep === 0) await shot(page, 'cards_' + (tan ? 'tandem' : 'drift') + (cardN++), W);
+        await page.evaluate(() => window.__game.guide.close());
+        continue;
+      }
       if (state.phase === 'tandem' && tan && tan.phase === 'sheet') break;
       if (state.phase === 'sheet') { console.log('NO BRACKET: qualifying sheet'); break; }
       const scripted = rep === 0 && battlesDone < MAXB;
