@@ -182,6 +182,12 @@ export const FIX = {
   // started when you finish) gets its driver's own spread, so a field at the pace cap does not
   // finish on one identical time (game/grid.ts, menu/race.ts)
   resultspen: atLoad('resultspen'),
+  // ?projtime=1 (owner 12-15: 7 AI on exactly 2:21.35): a car still running when the stage or race
+  // ends gets the time its OWN run gives - its time on the course / the share of the course it
+  // has covered - not a cut-off or a prediction every equal car shares; a car with no run to
+  // read (under 5 % of the course, not started, or home before your green) gets its predicted
+  // time with its driver's own +-3 % spread (raceflow.ts projectedTime, game/grid.ts)
+  projtime: atLoad('projtime'),
   // ?lplates=1: the Kiya Pickanto wears learner plates (a white square with a red L) on its front
   // and rear edges; with ?lroof=1 also a driving-school roof sign (render/lplates.ts)
   lplates: atLoad('lplates'),

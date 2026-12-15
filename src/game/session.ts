@@ -390,6 +390,7 @@ export function buildFlow() {
 export function startFlow() {
   game.flow = null;
   game.flowShown = false;
+  game.flowReported = false;
   game.car.num = 1;
   game.car._jokers = 0;
   game.car._slot = game.ai.length && !LEVEL.stage ? shared.gridSlot : 0;

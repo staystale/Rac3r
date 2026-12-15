@@ -402,6 +402,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'way in the canyon, anything different in stages 1-3 or with the switch off.',
   },
   {
+    id: 'projtime',
+    added: '2026-12-15',
+    name: 'Results: unfinished cars get the time their own run gives',
+    where: 'Test link + &projtime=1 (&resultspen=1 for the phone table): a rally stage with 20 AI '
+      + '(Croatian Crumble, hardest difficulty), finish fast, then open RESULTS; also a lap race '
+      + 'you leave early',
+    try: 'No cars share one identical time any more: a car still on the stage shows ~ and the '
+      + 'time its own run gives (its time so far over the share of the stage it covered); a car '
+      + 'that has not started, or was home before your start, shows its driver own time (the '
+      + 'prediction with a few per cent either way). The AI near the top are the ones that '
+      + 'really drove.',
+    wrong: 'Two or more cars on exactly the same time, a time that does not fit how far the car '
+      + 'got, a car that finished showing ~, text overlapping at 844x390 or 390x844, or anything '
+      + 'different with the switch off.',
+  },
+  {
     id: 'resultspen',
     added: '2026-12-13',
     name: 'Results table: time as driven, penalty, places from both; fits the phone',

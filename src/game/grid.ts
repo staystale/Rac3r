@@ -297,11 +297,15 @@ function placeStageCar(car: GameCar, pace: number, rel: number,
   // (home where its placement is past the finish)
   const home = rel < 0 && homeAt * placeRatio <= headS;
   if (FIX.resultspen) car._predT *= driverSpread(driverSeed);
+  // ?projtime: a car with no run to read (home before your green, not started, under 5 % of the
+  // stage when it ends) takes its driver's own spread on its prediction, resultspen's or not
+  const own = FIX.projtime && !FIX.resultspen ? driverSpread(driverSeed) : 1;
+  if (FIX.projtime) car._projK = own;
   if (home) {
     car._stageStart = rel * STAGE_GAP_S;
-    car._stageTime = car._predT * STAGE_DRIVEN_RATIO;
+    car._stageTime = car._predT * STAGE_DRIVEN_RATIO * own;
     // (its splits over the whole stage, scaled to its result: game/stagepos.ts)
-    prefillStageSplits(car, pace, LEVEL.stage!.finish, STAGE_DRIVEN_RATIO);
+    prefillStageSplits(car, pace, LEVEL.stage!.finish, STAGE_DRIVEN_RATIO * own);
     return 'home';
   }
   if (rel < 0) {
