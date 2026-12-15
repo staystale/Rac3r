@@ -7,6 +7,7 @@ import { INK, MESH, planBody } from "./newcarlooks.ts";
 import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { hatchCabin, folkPlan } from "./rxcarlooks.ts";
 import { keiCockpit, roundLamps, roundPlan } from "./beginnerlooks.ts";
+import { FIX } from "../core/fixes.ts";
 
 /**
  * FJORD MUSTUNG GT (Ford Mustang fastback 1968): the long bonnet with its two stripes, the
@@ -69,20 +70,23 @@ export function paintZed350(spr: SpriteCtx): void {
 
 /**
  * TOYOTER SOOPRA MK4 TT (Toyota Supra A80): the long flowing coupe with its big rear wing
- * across the tail (the body's colour on its end plates), the bubble roof, the swept lamps and
- * the bonnet's vents.
+ * across the tail, the bubble roof, the swept lamps and the bonnet's vents. With ?colours3 the
+ * SECOND colour is the targa roof panel (the A80's removable roof, black or body colour) and the
+ * THIRD the wing (its blade and end plates) and the mirrors (the A-pillar blocks hatchCabin
+ * draws).
  * @param spr the painting context
  */
 export function paintSoopra(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, outline, paint, block, along } = spr;
+  const { lengthPx: len, widthPx: wid, mid, outline, paint, third, roof2, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.07, 0.1, 0.12));
   hatchCabin(spr, { rear: 0.16, roofFrom: 0.27, roofTo: 0.48, screenTo: 0.62, half: 0.6 },
-    spr.roofShade);
+    FIX.colours3 ? roof2 : spr.roofShade);
   // the wing: a plane on its end plates
   block(0, 1, 4, wid - 2, outline);
-  block(1, 2, 2, wid - 4, paint);
-  block(0, 1, 5, 1, INK);
-  block(0, wid - 2, 5, 1, INK);
+  block(1, 2, 2, wid - 4, FIX.colours3 ? third : paint);
+  const plate = FIX.colours3 ? third : INK;
+  block(0, 1, 5, 1, plate);
+  block(0, wid - 2, 5, 1, plate);
   for (const y of [mid - 5, mid + 4]) block(along(0.68), y, along(0.1), 2, INK);
   for (const y of [2, wid - 6]) block(len - 5, y, 4, 3, HEAD);
   block(len - 2, mid - 4, 1, 9, MESH);

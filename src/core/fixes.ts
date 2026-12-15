@@ -315,4 +315,8 @@ export const FIX = {
   idr: atLoad('idr'),
   // ?s800=1: the Honder S800 roadster joins the roster (Sports up to 1.2 L)
   s800: atLoad('s800'),
+  // ?colours3=1 (owner 12-15: every car has 3 colours that each show; the Supra's second did
+  // nothing): a car's second and third colour land on real parts of the real car, one car at a
+  // time (the Toyoter Soopra first: roof and wing end plates; tools/colouraudit.mjs counts them)
+  colours3: atLoad('colours3'),
 };
