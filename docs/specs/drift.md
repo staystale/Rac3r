@@ -478,3 +478,23 @@ pts 3.3 / 3.3). Hold throttle and handbrake variants (hbR 30, hbStart 0.3, hbAdd
 READ: the handbrake as a tool is better where the points are (d3 / d4: 7.3 / 11.0 against 6.4 / 7.1, deductions 32 to 26) at the same finish and a little less angle (3.0 against 3.6 at d4), so it is
 KEPT; the feathered throttle raises the angle only by spending the finish, and the map and the plan lower the angle or the points: all three OFF. The angle stays 2 to 4 of 25 at every
 setting: the wheelspin share of the rear axle (10.7) is what limits it, not the controller. Noise: about 10 runs of 96.
+
+## 12. Build log 12-15 (DE): the drift recorder (drift round 6, step 1)
+
+`?driftrec=1` (with `?drift`, `?driftevent` and `?report=1`; `FIX.driftrec`) records YOUR qualifying runs for
+the AI that will learn from the owner (NOTES Decisions, "DRIFT AI LEARNS FROM THE OWNER"). Nothing for the AI yet.
+- `game/driftrec.ts`: `driftRecStart` (your run begins), `driftRecStep` (after the judge's read, every physics
+  step; a row every 0.1 s of sim time and one at the run's end), `driftRecEnd` (the run is recorded in its
+  competitor: the trace is posted ONCE). Read-only; off, none of it runs and nothing is posted.
+- SAMPLED BY SIM TIME (0.1 s), not per course metre: the cost is the same at any speed, a standing car still shows
+  (the stop rule), and every row carries the course distance `s`, so a reader can resample per metre.
+- The post: `kind: "trace"` (ui/report.ts `trace()`), `run` (car, difficulty, event), `weather`, `frames: []` and
+  `trace`: `v` (recorder version, 1), `level`, `car`, `name`, `levels` (the build's spec levels, null at stock),
+  `run` (1 or 2), `end` (finished / spin / stop / off / reset / time), `points`, `split` {line, angle, style,
+  deduct, total} (null unless finished), `lapM`, `durS`, `dtS`, `cols`, `rows`.
+- Columns of a row: `t` s since the green; `s` course distance m; `lat` m off the centreline (+ left of travel,
+  the course's own side); `x`, `y` m; `head` rad; `speed` m/s; `beta` rad body slip, signed (the velocity's
+  lateral part over its forward part, as `readDriftCar`); `yaw` rad/s; `angle` rad the judge's drift angle (+
+  into the bend); `steer` -1..1; `throttle`, `brake`, `hand` 0..1; `gear`; `rpm`; then the judge's RUNNING split
+  `line`, `angleP`, `style`, `deduct` (whole points, `splitOf` of the run so far).
+- `tools/drifttrace.mjs`: lists the log's trace posts, `--get N --out F` writes one as JSON. Reads the log only.

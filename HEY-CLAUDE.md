@@ -83,6 +83,10 @@ What a phone report holds today: the level, the link's switches, weather, frame 
 sound stats, page errors, the device, and (every post) `run`: the car (id, name), the difficulty, the AI
 count, the event (race / stage / rx / highway, staggered or not). At each race end one more post
 (`kind: "results"`) holds the RESULTS table: place, car, driver, time, projected or not, gap, penalties.
+With `&driftrec=1` (drift event) each of the owner's qualifying runs is one more post (`kind: "trace"`):
+the run's header (car, build levels, run number, points, split, how it ended) and a sample every 0.1 s
+(course distance, line offset, x/y/heading, speed, slip angle, yaw rate, inputs, gear, rpm, the judge's
+running split). `node tools/drifttrace.mjs` lists them and writes one out as JSON (reads the log only).
 
 ## 3. How work is run (foreman and workers)
 
