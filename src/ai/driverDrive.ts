@@ -13,6 +13,7 @@ import {
 } from "./driverLane.ts";
 import type { AiCar, CarsAcc, DriveCtx } from "./types.ts";
 import { clearHeldPlan } from "./startFan.ts";
+import { usableSteer } from "./recover.ts";
 import { offTrackTime, carBeside, EDGE_NEAR_M } from "./edgeReturn.ts";
 import { rejoinCross, rejoinAim, lateralOf } from "./rejoin.ts";
 import { rejoinClear } from "./gapPick.ts";
@@ -359,6 +360,7 @@ export function steerNow(drv: Drv, car: AiCar): number | null {
   const { path, nearIdx, latT, lineOff, crossMax } = hold, size = path.n;
   const idx = (pos: number) => (path.closed ? ((pos % size) + size) % size
     : Math.max(0, Math.min(size - 1, pos)));
-  return steerSlideStep(drv, car, path, nearIdx, idx, Math.hypot(car.vx, car.vy), lineOff,
-    latT, crossMax).steer;
+  const speed = Math.hypot(car.vx, car.vy);
+  const steer = steerSlideStep(drv, car, path, nearIdx, idx, speed, lineOff, latT, crossMax).steer;
+  return usableSteer(drv.state, car, steer, speed);
 }

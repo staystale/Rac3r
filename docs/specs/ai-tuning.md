@@ -97,3 +97,32 @@ E. After an excursion or a slide past peak the driver plans lower for some corne
 ## Unsure
 - Node, not the phone. Dakar has no visible edge (scratchpad aitune/ck-dakar-3-3700.png): its off s
   is against the nominal road. No demo-driver reference. Loose cones not simulated. Highway dry.
+
+## Build log (step 2, worker CK; ck_suite = all 23 cases, seeds 1+2, d0-4, solo + field, seeded dice)
+Before = run0 (switches off). A = run AF (?aicorner), A+C = run ACG (?aicorner + ?airecover).
+Compare: ck_cmp.mjs <dirA> <dirB>; outputs runAF_vs_run0.txt, runACG_vs_runAF.txt.
+A ?aicorner (ai/cornerGrip.ts): corner grip x 1/(1+0.26 (peakK-1)), by speed (none <= 15 m/s,
+ whole >= 25 m/s); ice / snow patches in a corner (r < 150 m) planned in full. Tarmac and wet tarmac
+ cases are identical to the digit (castle-cum, monza, naffcar, moanaco, shelsley, corsica, turini dry).
+ Totals, 23 cases: off-road s 679 -> 574, inversions 95 -> 80, rolls 77 -> 71, hits 2565 -> 2367,
+ bill 2627 -> 2158 k, put-backs 1561 -> 1446 (stuck 992 -> 983), DNF 29 = 29. Per level (off s/run,
+ time): fafe dry 26.8 -> 15.1, 122.3 -> 123.7; fafe rain 31 -> 19.5; sardinia 22.4 -> 10.4,
+ 174.8 -> 178.1 (+1.9 %); estonia dry 40.3 -> 27.4, 114.4 -> 106.4; estonia rain 43.8 -> 30.6;
+ dakar 27.9 -> 5.4, 184.8 -> 186.3; turini snow 241 -> 220 (still DNF), turini dry unchanged.
+ WORSE: croughedrx dry +1.4 % lap, rain +1.5 % lap, 12 -> 21 hits, 2 rolls; nitrousnook +0.3 %;
+ estonia rain inversions 6 -> 8 (but 8 s faster); fafe dry hits 16 -> 18, field contacts +.
+ Tuning on the way: whole-range K x0.82 cost the rallycross levels 5-7 % (slow hairpins, clean
+ before): fixed by the speed ramp and by planning only ICE / SNOW patches in corners (puddles and
+ the road's own tarmac-to-gravel change had cost them +2-4 %). Ice: the plan still asks up to
+ 111 km/h on ice rows of the worst-excursion dumps (127 before; mean 72 -> 65 km/h): TURINI NOT FIXED.
+C ?airecover (ai/recover.ts): steer eased past 1.3 x front peak slip, throttle x 1/slip^2, reverse
+ after 1 s off the road. NOT handed over (no testlist entry): totals vs A: off-road s 574 -> 533,
+ inversions 80 = 80, rolls 71 -> 59, bill 2158 -> 2021 k, hits 2367 -> 2399, put-backs 1446 -> 1543
+ (stuck 983 -> 1117), DNF 29 -> 31. WORSE: turini dry (DNF 9 -> 11, stuck 430 -> 528), shelsley
+ rain (off 6.5 -> 9.5, stuck 9 -> 20), corsica dry (off 20 -> 26), nitrousnook (hits 26 -> 48, bill
+ 6 -> 23 k), estonia rain (inversions 8 -> 10). Ablation, 4 cases, vs A: steer + throttle off 87 ->
+ 78 s, bill 463 -> 408 k; reverse alone neutral; a target-speed cap off the road (gap closed in
+ 30 / 60 m at 0.7 x ground grip) estonia -2.4 s, corsica rain off -3 s but shelsley +8 s: dropped.
+ Naffcar's 20 rolls are unchanged by all of it (the roll comes at the first kerb / grass contact).
+Checks: tsc 0, lint 0, verify OK, thumbcheck OK (102 levels), worldhash and simhash SAME with both
+ switches off, _fmload "" and "&aicorner=1&airecover=1": 0 page errors at both sizes.
