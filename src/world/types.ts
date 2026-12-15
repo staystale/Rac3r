@@ -551,7 +551,7 @@ export interface Level {
   _layout?: number;   // highway.ts
   barriers?: Barrier[];
   bays?: import("./bays.ts").Bay[];   // parking bays
-  learners?: import("./learners.ts").Learners;   // learner traffic loops (?tctraffic)
+  learners?: import("./learners.ts").Learners;   // learner traffic (?tctraffic)
   solids?: Solid[];
   crossings?: Crossing[];   // its drivable bridges and tunnels (world/crossings.ts)
   paint: Paint[];
@@ -732,6 +732,7 @@ export interface Lane {
   band?: Point[]; strata?: Point[][];
   _segs?: { ax: number; ay: number; dx: number; dy: number; l2: number }[];
   _bb?: [number, number, number, number];
+  oneWay?: boolean;   // cars drive it one way, as its points run (a dual carriageway)
 }
 
 // What querySubtrack returns; seg is absent on the no-subtrack early return, null off the grid.

@@ -113,6 +113,9 @@ export function ringPoints(): Point[] {
 /** A lane of tarmac. */
 const road = (pts: Point[], width: number): Lane => ({ pts, width, surface: SURFACES.tarmac });
 
+/** A one-way lane of tarmac: cars drive it the way its points run. */
+const oneWay = (pts: Point[], width: number): Lane => ({ ...road(pts, width), oneWay: true });
+
 // degrees: a roundabout's lane is a polygon with a point every this many degrees (a coarse one
 // shows its corners at the road's edge)
 const CIRCLE_STEP_DEG = 4;
@@ -165,14 +168,14 @@ function westRoads(): Lane[] {
 function dualCarriageway(): Lane[] {
   const slipM = 5.5;
   return [
-    road([[NORTHBOUND_X_M, DUAL_END_Y_M], [NORTHBOUND_X_M, -DUAL_END_Y_M]], CARRIAGEWAY_M),
-    road([[SOUTHBOUND_X_M, -DUAL_END_Y_M], [SOUTHBOUND_X_M, DUAL_END_Y_M]], CARRIAGEWAY_M),
+    oneWay([[NORTHBOUND_X_M, DUAL_END_Y_M], [NORTHBOUND_X_M, -DUAL_END_Y_M]], CARRIAGEWAY_M),
+    oneWay([[SOUTHBOUND_X_M, -DUAL_END_Y_M], [SOUTHBOUND_X_M, DUAL_END_Y_M]], CARRIAGEWAY_M),
     // the feeder from RING_EAST to the slip roads' fork
     road([[212, 0], [226, 0]], SERVICE_M),
     // the exit slip off the northbound side, and the slip road to join it (an acceleration lane
     // beside it, then the merge)
-    road([[244, 70], [240, 55], [233, 35], [228, 15], [226, 3]], slipM),
-    road([[226, 0], [228, -12], [232, -28], [236, -48], [238, -70], [238.5, -95], [241, -108],
+    oneWay([[244, 70], [240, 55], [233, 35], [228, 15], [226, 3]], slipM),
+    oneWay([[226, 0], [228, -12], [232, -28], [236, -48], [238, -70], [238.5, -95], [241, -108],
       [244, -118]], slipM),
   ];
 }
