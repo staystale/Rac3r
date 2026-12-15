@@ -33,7 +33,8 @@ function roundCell(state: BracketState, idx: number, round: number): QualRun {
   const battle = state.rounds[round].find((each) => each.a === idx || each.b === idx);
   if (!battle) return { big: '-', small: '' };
   const other = battle.a === idx ? battle.b : battle.a;
-  const versus = other >= 0 ? 'V ' + state.field[other].racer.num : '';
+  const rival = other >= 0 ? state.field[other].racer : null;
+  const versus = rival ? 'V ' + (rival.player ? 'YOU' : rival.num) : '';
   if (!battle.runs.length) return { big: '-', small: versus };
   const sums = totalsOf(battle), mine = sums[battle.a === idx ? 0 : 1];
   const tag = battle.winner < 0 ? (battle === state.playing ? 'LIVE' : '...')
