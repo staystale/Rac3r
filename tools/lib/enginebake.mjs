@@ -8,6 +8,7 @@
 //   saturation AFTER the formants (harmonics in 150-800 Hz suggest the bass a phone speaker
 //   cannot play); a gentle compressor. ON load brighter with a little intake noise; OFF muffled
 //   with a sparse soft crackle.
+import { buildRotaryLoop } from './rotarybake.mjs';
 import { SAMPLE_RATE, seededRandom, biquad, biquadCoefs, circular, comb, addScaled, saturateWarm,
   rms, softLimit, noise, compress } from './dsp.mjs';
 
@@ -62,6 +63,12 @@ export const FAMILIES = {
     formants: [[240, 1.4, 0.8], [700, 1.6, 1], [1600, 1.3, 1]] },
   // ELECTRIC: no combustion, a motor whine (see buildEvLoop); the rpm is the motor's
   ev: { label: 'ELECTRIC', rpm: [800, 3000, 6000, 9500, 13000, 16600], banks: [], ev: true },
+  // ROTARY (rotarybake.mjs; owner pick 12-15): a rotor fires once a shaft turn, so the pulse rate
+  // is rotors x rpm / 60; the M variant only (no meatier one). Points: the car's idle to its limit
+  rotary2: { label: 'ROTARY 2-ROTOR', rpm: [850, 1700, 3000, 4500, 6000, 7500], banks: [],
+    rotary: { rotors: 2, idle: 850 }, onlyVariant: 'M' },
+  rotary4: { label: 'ROTARY 4-ROTOR', rpm: [2500, 4000, 5500, 7000, 8300, 9500], banks: [],
+    rotary: { rotors: 4, idle: 2500 }, onlyVariant: 'M' },
 };
 
 // VARIANTS: M 'R2 meaty', X 'R2 meatier' (more saturation, more low body). jitter: timing +-,
@@ -294,6 +301,7 @@ function buildEvLoop(famId, varId, load, point) {
 export function buildEngineLoop(famId, varId, load, point) {
   const def = FAMILIES[famId], variant = VARIANTS[varId], isOn = load === 'on';
   if (def.ev) return buildEvLoop(famId, varId, load, point);
+  if (def.rotary) return buildRotaryLoop(def, famId, load, point);
   const size = loopSize(def.rpm[point]);
   const rand = seededRandom(`${famId}-${varId}-${load}-${point}`);
   const frac = point / (def.rpm.length - 1);

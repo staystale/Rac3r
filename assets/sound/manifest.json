@@ -560,6 +560,76 @@
      }
     }
    }
+  },
+  "rotary2": {
+   "label": "ROTARY 2-ROTOR",
+   "cyl": 0,
+   "points": [
+    850,
+    1700,
+    3000,
+    4500,
+    6000,
+    7500
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/rotary2-M-on-0.wav",
+       "engine/rotary2-M-on-1.wav",
+       "engine/rotary2-M-on-2.wav",
+       "engine/rotary2-M-on-3.wav",
+       "engine/rotary2-M-on-4.wav",
+       "engine/rotary2-M-on-5.wav"
+      ],
+      "off": [
+       "engine/rotary2-M-off-0.wav",
+       "engine/rotary2-M-off-1.wav",
+       "engine/rotary2-M-off-2.wav",
+       "engine/rotary2-M-off-3.wav",
+       "engine/rotary2-M-off-4.wav",
+       "engine/rotary2-M-off-5.wav"
+      ]
+     }
+    }
+   }
+  },
+  "rotary4": {
+   "label": "ROTARY 4-ROTOR",
+   "cyl": 0,
+   "points": [
+    2500,
+    4000,
+    5500,
+    7000,
+    8299.9,
+    9500
+   ],
+   "variants": {
+    "M": {
+     "label": "R2 meaty",
+     "files": {
+      "on": [
+       "engine/rotary4-M-on-0.wav",
+       "engine/rotary4-M-on-1.wav",
+       "engine/rotary4-M-on-2.wav",
+       "engine/rotary4-M-on-3.wav",
+       "engine/rotary4-M-on-4.wav",
+       "engine/rotary4-M-on-5.wav"
+      ],
+      "off": [
+       "engine/rotary4-M-off-0.wav",
+       "engine/rotary4-M-off-1.wav",
+       "engine/rotary4-M-off-2.wav",
+       "engine/rotary4-M-off-3.wav",
+       "engine/rotary4-M-off-4.wav",
+       "engine/rotary4-M-off-5.wav"
+      ]
+     }
+    }
+   }
   }
  },
  "shots": {
@@ -844,6 +914,8 @@
   "splash-crawl": "sfx/splash-crawl.wav",
   "splash-puddle-1": "sfx/splash-puddle-1.wav",
   "splash-puddle-2": "sfx/splash-puddle-2.wav",
+  "start-diesel": "sfx/start-diesel.wav",
+  "start-petrol": "sfx/start-petrol.wav",
   "tcs-toggle": "sfx/tcs-toggle.wav",
   "thud": "sfx/thud.wav",
   "thunder": "sfx/thunder.wav",

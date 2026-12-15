@@ -112,7 +112,10 @@ function writeSpectro(name, sounds, minS) {
 }
 
 for (const famId of Object.keys(FAMILIES)) {
-  for (const varId of Object.keys(VARIANTS)) bakeVariant(famId, varId);
+  for (const varId of Object.keys(VARIANTS)) {
+    if (FAMILIES[famId].onlyVariant && FAMILIES[famId].onlyVariant !== varId) continue;
+    bakeVariant(famId, varId);
+  }
 }
 
 /**

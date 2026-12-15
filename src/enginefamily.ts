@@ -2,10 +2,11 @@
 // (audiosamples.ts, tools/soundbake.mjs), from its fuel, cylinders and drive. One table, here;
 // every car has one. tools/soundfamilycheck.mjs walks the whole roster, fails on a car with none.
 import { engineKindOf, engineLitresOf } from './carlevels.ts';
+import { FIX } from './core/fixes.ts';
 
 /** The families baked. */
 export type FamilyId = 'i4' | 'v8' | 'diesel' | 'six' | 'ten' | 'five' | 'three' | 'twin'
-  | 'twostroke' | 'ev';
+  | 'twostroke' | 'ev' | 'rotary2' | 'rotary4';
 
 // cylinders of the cars whose spec has no cyl: the muscle car 8, the NASCAR's V8, the track car
 // (a 2022 Formula 1 car's 1.6 L V6 turbo hybrid) 6; any other car without cyl is taken for a four
@@ -18,6 +19,10 @@ const TWO_STROKE = new Set(['trabunt-601']);
 const FAMILY_BY_CYLINDERS: [number, FamilyId][] = [[2, 'twin'], [3, 'three'], [4, 'i4'],
   [5, 'five'], [6, 'six'], [8, 'v8']];
 
+// the rotary cars and their rotors (?rotary): each rotor fires once a shaft turn, so the family
+// follows the rotor count (the RX-Sevven's 13B has two, the 787B's R26B four)
+const ROTORS: Record<string, number> = { 'madza-rx7': 2, 'madza-787b': 4 };
+
 /**
  * A car's sound family.
  * @param carId the roster id (an AI's "id#n" too)
@@ -29,6 +34,7 @@ export function familyOfCar(carId: string, cyl?: number): FamilyId {
   const kind = engineKindOf(base);
   if (kind === 'ev') return 'ev';
   if (kind === 'diesel') return 'diesel';
+  if (FIX.rotary && ROTORS[base]) return ROTORS[base] === 4 ? 'rotary4' : 'rotary2';
   if (TWO_STROKE.has(base)) return 'twostroke';
   const cylinders = cyl ?? CYL_FALLBACK[base] ?? 4;
   for (const [count, family] of FAMILY_BY_CYLINDERS) if (cylinders <= count) return family;
@@ -50,7 +56,9 @@ export function litresOfCar(carId: string): number {
 // engines (five, three, the twins) start at 6 like the four, the big ones (six, ten) at 8 like the
 // V8; the electric car has no ENGINE sound to upgrade past 8
 export const MEATIER_FROM_LEVEL: Record<FamilyId, number> = { i4: 6, v8: 8, diesel: 8, six: 8,
-  ten: 8, five: 6, three: 6, twin: 6, twostroke: 6, ev: 8 };
+  ten: 8, five: 6, three: 6, twin: 6, twostroke: 6, ev: 8,
+  // the rotary has one voice (no meatier one is baked)
+  rotary2: 99, rotary4: 99 };
 
 /**
  * The baked variant a car's engine level plays: M (R2 meaty) below the family's threshold, X (R2
