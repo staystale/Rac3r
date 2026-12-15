@@ -202,6 +202,8 @@ const SHAPES: Record<string, RollShape> = {
   'ordi-arrs2avant': { round: 0.5, side: 0.5 },
   'vaxhaul-manta400': { round: 0.5, side: 0.55 },
   'pugoat-206': { round: 0.55, side: 0.6 },
+  'sylvya-s15': { round: 0.5, side: 0.5 }, 'madza-rx7': { round: 0.5, side: 0.5 },
+  'toyoter-chasah': { round: 0.4, side: 0.7 }, 'nissun-skylane': { round: 0.45, side: 0.6 },
   'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
 };
 

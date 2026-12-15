@@ -190,6 +190,8 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'ordi-arrs2avant': { third: '#16181d' },
   'vaxhaul-manta400': { third: '#16181d' },
   'pugoat-206': { third: '#c8102e' },
+  'sylvya-s15': { third: '#16181d' }, 'madza-rx7': { third: '#16181d' },
+  'toyoter-chasah': { third: '#16181d' }, 'nissun-skylane': { third: '#16181d' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
 };
 
@@ -212,6 +214,7 @@ export const rimColour = (rims?: string) => (rims ? RIM_FINISH[rims] || rims : u
 const GT3_SLICKS = { wF: 0.3, wR: 0.31, dia: 0.71, rim: 0.457 };
 const BTCC_SLICKS = { wF: 0.265, wR: 0.265, dia: 0.66, rim: 0.457 };
 const GRAVEL = { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 };
+const DRIFT_TYRES = { wF: 0.235, wR: 0.255, dia: 0.62, rim: 0.432 };
 const S1600_TYRES = { wF: 0.17, wR: 0.17, dia: 0.629, rim: 0.432 };
 // each car's REAL TYRES, for drawing only (owner 11-07: "vehicles tyres / rims should be
 // realistic along with tyre profile"; the physics' own wheelR / tyreWidth are untouched - several
@@ -432,5 +435,13 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   ...(FIX.i30btcc ? { 'hiyundai-i30n': BTCC_SLICKS } : {}),
   ...(FIX.rs200gb ? { 'fjord-rs200': GRAVEL } : {}),
   ...(FIX.cinqmaxi ? { 'renolt-cinqt2': GRAVEL } : {}),
+  // car batch 16's drift builds' set (EST 235/40 front, 255/40 rear, R17), while a switch is on
+  ...(FIX.s15 ? { 'sylvya-s15': DRIFT_TYRES } : {}),
+  ...(FIX.rx7 ? { 'madza-rx7': DRIFT_TYRES } : {}),
+  ...(FIX.chaser ? { 'toyoter-chasah': DRIFT_TYRES } : {}),
+  ...(FIX.skyline ? { 'nissun-skylane': DRIFT_TYRES } : {}),
+  ...(FIX.supradrift ? { 'toyoter-soopra': DRIFT_TYRES } : {}),
+  ...(FIX.zdrift ? { 'nissun-350zed': DRIFT_TYRES } : {}),
+  ...(FIX.e46drift ? { 'em3-e46': DRIFT_TYRES } : {}),
   ...(FIX.corsas1600 ? { 'coarsa-c': S1600_TYRES } : {}),
 };

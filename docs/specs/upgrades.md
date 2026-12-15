@@ -272,7 +272,7 @@ TARGET row is the level its road car reaches that build at.
 | Nissun Mikra R1 | RACE TARGET: R1 club, of road Micra (to build) | 91 | 5 (owner: club 5-6, blueprinted) | 5 | 6 | 6 | 8 |
 | Pugoat 306 Maxxi | RACE TARGET: F2 kit car, of road 306 GTI-6 (to build) | 217 | 7 | 7 | 8 | 7 | 8 |
 | Fjord Fiester RX | RACE TARGET: RX Supercar, of Fjord Fiester (in the roster) | 349 | 8 | 8 | 8 | 8 | 8 |
-| Nissun Sylvya S13 D | RACE TARGET: Pro drift, of road Silvia S13 (to build) | 364 | 8 | 6 | 7 | 7 | 8 |
+| Nissun Sylvya S13 D | RACE TARGET: Pro drift, of road Silvia S13 (built: car batch 16, ?s13road; the road car is 5 / 3 / 4 / 4 / 8 EST) | 364 | 8 | 6 | 7 | 7 | 8 |
 | Formula Too | purpose-built, its own levels | 613 | 9 | 9 | 9 | 9 | 8 |
 | Porch 911 GT3 Arr | RACE TARGET: GT3, of road 911 GT3 (to build) | 333 | 8 | 8 | 8 | 8 | 8 |
 | Caterpillar Seven | road | 280 | 7 | 4 | 5 | 5 | 8 |

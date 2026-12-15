@@ -17,6 +17,8 @@ import { BATCH4_RALLY } from './newcars5.ts';
 import { BATCH13_RALLY } from './newcars19.ts';
 import { BATCH14_RALLY } from './newcars21.ts';
 import { BATCH15_RALLY } from './newcars22.ts';
+import { BATCH16_RALLY } from './newcars23.ts';
+import { driftSpecOf, type DriftSpec } from './driftspec.ts';
 import { FIX } from './core/fixes.ts';
 import { raceAeroOf } from './racegrip.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
@@ -206,6 +208,15 @@ const STOCK_LEVELS: Record<string, number[]> = {
   ...(FIX.rs200gb ? { 'fjord-rs200': [8, 8, 8, 8, 8] } : {}),
   ...(FIX.cinqmaxi ? { 'renolt-cinqt2': [7, 8, 8, 8, 8] } : {}),
   ...(FIX.corsas1600 ? { 'coarsa-c': [6, 7, 7, 7, 8] } : {}),
+  // car batch 16: the drift builds' race levels (the S13's is its row above), 365-250 kW/t = 8
+  // (the Em3's 215 kW/t = 7), BODY 6, SUSPENSION and DRIVETRAIN 7 (the S13's), QUALITY 8
+  ...(FIX.s15 ? { 'sylvya-s15': [8, 6, 7, 7, 8] } : {}),
+  ...(FIX.rx7 ? { 'madza-rx7': [8, 6, 7, 7, 8] } : {}),
+  ...(FIX.chaser ? { 'toyoter-chasah': [8, 6, 7, 7, 8] } : {}),
+  ...(FIX.skyline ? { 'nissun-skylane': [8, 6, 7, 7, 8] } : {}),
+  ...(FIX.supradrift ? { 'toyoter-soopra': [8, 6, 7, 7, 8] } : {}),
+  ...(FIX.zdrift ? { 'nissun-350zed': [8, 6, 7, 7, 8] } : {}),
+  ...(FIX.e46drift ? { 'em3-e46': [7, 6, 7, 7, 8] } : {}),
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -323,6 +334,10 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'hiyundai-i20n': [1.6, 'turbo'],
   'citrone-see3': [1.6, 'turbo'],
   'kiya-pickanto': [1.0, 'na'],
+  'sylvya-s15': [2.0, 'turbo'],
+  'madza-rx7': [1.3, 'turbo'],
+  'toyoter-chasah': [2.5, 'turbo'],
+  'nissun-skylane': [2.5, 'turbo'],
   'fyat-tiposw': [1.6, 'diesel'],
   'ordi-aye3': [1.8, 'turbo'],
   'ordi-arrs2avant': [2.2, 'turbo'],
@@ -470,7 +485,7 @@ export const rallyRowOf = (carId: string): RosterRow | null => {
   const base = String(carId).split('#')[0];
   if (!rallyLevels(base)) return null;
   return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY, ...BATCH14_RALLY,
-    ...BATCH15_RALLY]
+    ...BATCH15_RALLY, ...BATCH16_RALLY]
     .find((row) => row.id === base) ?? null;
 };
 
@@ -496,7 +511,7 @@ export function hasRallyBox(carId: string, drivetrain: number): boolean {
 
 /** What a road version's rally build changes on its spec: the gearbox, final drive and drive. */
 export type RallyBuildSpec = Pick<RosterRow, 'gears' | 'finalDrive' | 'drive'>
-  & Partial<Pick<RosterRow, 'aeroK' | 'downforceF' | 'downforceR'>>;
+  & Partial<Pick<RosterRow, 'aeroK' | 'downforceF' | 'downforceR'>> & DriftSpec;
 
 /**
  * (owner 12-02): A road version's gearbox at its levels - from its rally build's
@@ -520,7 +535,9 @@ export function rallyBuildSpec(carId: string, levels: CarLevels | null): RallyBu
   const revs = isRallyBox ? (road.redline || 1) / (rallyRow.redline || road.redline || 1) : 1;
   // (?racegrip: from its race BODY level the race row's own aero - racegrip.ts)
   const aero = levels && levels.body >= rally.body ? raceAeroOf(base, rallyRow) : null;
-  return { gears: box.gears, finalDrive: box.finalDrive * revs, drive, ...aero };
+  // (?driftspec: a drift build's lock, rear axle, aids and yaw inertia - driftspec.ts)
+  const drift = driftSpecOf(road, rallyRow, rally, levels);
+  return { gears: box.gears, finalDrive: box.finalDrive * revs, drive, ...aero, ...drift };
 }
 
 /**

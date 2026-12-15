@@ -4,6 +4,7 @@
 // (it writes only the cars it measured, not these). Move a car's row into carstats.ts when its
 // switch is passed and deleted.
 import type { CarStat } from './ai/types.ts';
+import { FIX } from './core/fixes.ts';
 
 const BATCH_ROWS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs sixcento-kit with SIXCENTO=1; no published rally figures)
@@ -383,7 +384,20 @@ const ROAD_ROWS: Record<string, CarStat> = {
     "gripG": 1.02, "massKg": 1000, "drive": "RWD", "aids": { "abs": false, "tcs": false } },
   // (measured alone: tools/carstats.mjs pugoat-206 with PUG206=1)
   "pugoat-206": { "topKph": 190, "zeroTo100": 10, "brake100": 43.6,
-    "gripG": 0.99, "massKg": 1030, "drive": "FWD", "aids": { "abs": true, "tcs": false } }
+    "gripG": 0.99, "massKg": 1030, "drive": "FWD", "aids": { "abs": true, "tcs": false } },
+  // (measured alone: tools/carstats.mjs <id> with its switch: S15=1, RX7=1, CHASER=1, SKYLINE=1)
+  "sylvya-s15": { "topKph": 258, "zeroTo100": 6.5, "brake100": 40.2,
+    "gripG": 1.14, "massKg": 1240, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  "madza-rx7": { "topKph": 271, "zeroTo100": 5.6, "brake100": 39.9,
+    "gripG": 1.09, "massKg": 1280, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  "toyoter-chasah": { "topKph": 240, "zeroTo100": 6.7, "brake100": 43.1,
+    "gripG": 0.97, "massKg": 1500, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  "nissun-skylane": { "topKph": 254, "zeroTo100": 6.2, "brake100": 40,
+    "gripG": 1.08, "massKg": 1330, "drive": "RWD", "aids": { "abs": true, "tcs": false } },
+  // (the S13 road car's own: with ?s13road the road version, the drift car's numbers otherwise)
+  ...(FIX.s13road ? { "drift-s13": { "topKph": 240, "zeroTo100": 6.6, "brake100": 42,
+    "gripG": 1.06, "massKg": 1200, "drive": "RWD",
+    "aids": { "abs": false, "tcs": false } } } : {}),
 };
 
 /** The batches' numbers (the road versions' over their rally rows). */

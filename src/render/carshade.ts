@@ -215,6 +215,7 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'ordi-arrs2avant': null,
   'vaxhaul-manta400': null,
   'pugoat-206': null,
+  'sylvya-s15': null, 'madza-rx7': null, 'toyoter-chasah': null, 'nissun-skylane': null,
   'honder-ess2000': null, 'smurt-roadstar': null,
 };
 

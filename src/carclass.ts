@@ -92,8 +92,8 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Sports', band: B20,
     cars: ['silica-st205', 'honder-ess2000'] },
   { family: 'road', type: 'Sports', band: OVER_20,
-    cars: ['em3-e46', 'nissun-350zed',
-      'toyoter-soopra', 'ordi-kwattro',
+    cars: [...listIf(!FIX.e46drift, 'em3-e46'), ...listIf(!FIX.zdrift, 'nissun-350zed'),
+      ...listIf(!FIX.supradrift, 'toyoter-soopra'), 'ordi-kwattro',
       ...listIf(!FIX.rs200gb, 'fjord-rs200')] },
   { family: 'road', type: 'Lightweight', band: '',
     cars: ['seven-420r', 'aerial-atomm', 'lotuss-eleven',
@@ -169,7 +169,11 @@ const ALL_CLASSES: CarClass[] = [
       'f1t-honder',
       'f1t-indya'] },
   { family: 'single', type: 'F2', band: '', cars: ['f2-rwd'] },
-  { family: 'drift', type: 'Pro', band: '', cars: ['drift-s13'] },
+  { family: 'drift', type: 'Pro', band: '', cars: ['drift-s13',
+    ...listIf(FIX.s15, 'sylvya-s15'), ...listIf(FIX.rx7, 'madza-rx7'),
+    ...listIf(FIX.chaser, 'toyoter-chasah'), ...listIf(FIX.skyline, 'nissun-skylane'),
+    ...listIf(FIX.supradrift, 'toyoter-soopra'), ...listIf(FIX.zdrift, 'nissun-350zed'),
+    ...listIf(FIX.e46drift, 'em3-e46')] },
   { family: 'offroad', type: 'Tractor', band: '', 
     cars: ['tractor', 'fent-942',
       'massie-8s265'] },
@@ -216,6 +220,10 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'aston-vantage': ['Supercar', ''], 'ashtray-j': ['Hatch', B15_16],
   'hiyundai-i30n': ['Hatch', OVER_20], 'fjord-rs200': ['Sports', OVER_20],
   'renolt-cinqt2': ['Hatch', B20], 'coarsa-c': ['Hatch', UP_TO_12],
+  'drift-s13': ['Sports', B20], 'sylvya-s15': ['Sports', B20], 'madza-rx7': ['Sports', OVER_20],
+  'toyoter-chasah': ['Saloon', OVER_20], 'nissun-skylane': ['Sports', OVER_20],
+  'toyoter-soopra': ['Sports', OVER_20], 'nissun-350zed': ['Sports', OVER_20],
+  'em3-e46': ['Sports', OVER_20],
 };
 
 /**
@@ -316,6 +324,9 @@ const SPEC_TAG: Record<string, string> = {
   'nissun-gtarr': 'GT3', 'lambo-awd': 'GT3', 'aston-vantage': 'GT3', 'ashtray-j': 'BTCC',
   'hiyundai-i30n': 'BTCC', 'fjord-rs200': 'GROUP B', 'renolt-cinqt2': 'GROUP B',
   'coarsa-c': 'S1600',
+  'drift-s13': 'DRIFT', 'sylvya-s15': 'DRIFT', 'madza-rx7': 'DRIFT', 'toyoter-chasah': 'DRIFT',
+  'nissun-skylane': 'DRIFT', 'toyoter-soopra': 'DRIFT', 'nissun-350zed': 'DRIFT',
+  'em3-e46': 'DRIFT',
 };
 
 /**

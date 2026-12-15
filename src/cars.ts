@@ -17,6 +17,8 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
 import { FIX } from './core/fixes.ts';
 import { carsOnTyre } from './racegrip.ts';
+import { DRIFT_S13 } from './newcars23.ts';
+import { roadOr } from './roadrows.ts';
 export const GRAVITY = 9.81;
 
 // mods — THE ONLY SEAM between the game layer and the physics (CLAUDE.md rule 6). Every entry
@@ -173,8 +175,6 @@ const CURVE_MIKRA: Curve = [[1200, 108], [2200, 146], [3200, 162], [4200, 165], 
   [6200, 138], [7000, 121]];
 const CURVE_KIT: Curve = [[1500, 149], [3000, 209], [4500, 249], [6000, 269], [7000, 272],
   [8000, 249], [8500, 229]];
-const CURVE_DRIFT: Curve = [[1200, 344], [2500, 579], [3500, 724], [4500, 751], [5500, 724],
-  [6500, 652], [7800, 543]];
 const CURVE_F2: Curve = [[1500, 330], [3000, 429], [4500, 495], [6000, 547], [7000, 571],
   [8000, 552], [9000, 467]];
 
@@ -741,20 +741,8 @@ export const ROSTER: RosterRow[] = [
     aeroK: 1.4, downforceF: 0.6, downforceR: 1.2, susF: 1.1, susZ: 0.46,
     paint: '#e0603a', trim: '#16181d', glass: '#2a2f38',
   },
-  {
-    id: 'drift-s13', name: 'Nissun Sylvya S13 D', kind: 'drift', cls: 'drift',
-    rimIn: 17,   // its real rim, inches (what tyres fit)
-    cg: 0.5, rideH: 0.11, steerMax: 0.85,
-    aids: { abs: false, tcs: false },
-    // a PRO DRIFT build of the 1990 coupe: a big-turbo 2-litre, RWD, a welded diff, ANGLE KIT
-    // (steerMax 0.85 rad = 49 deg of lock; the
-    // road cars 0.56), a softer rear axle (caR < caF) so it breaks loose and holds angle.
-    mass: 1220, lf: 1.23, lr: 1.25, len: 4.52, wid: 1.69,
-    drive: 0.0, brakeBiasF: 0.65, caF: 116000, caR: 98000, mu: 1.37,
-    curve: CURVE_DRIFT, redline: 7800, upshiftRpm: 7400, downshiftRpm: 3500,
-    gears: [3.32, 1.9, 1.31, 1.0, 0.75], finalDrive: 4.6, dragC: 0.42, izzK: 2.6,
-    paint: '#f0f0ea', trim: '#e86fa8', glass: '#2a2f38', rim: '#c9a227',
-  },
+  // (the drift car: newcars23.ts; its road version with ?s13road)
+  roadOr(DRIFT_S13),
   {
     id: 'f2-rwd', name: 'Formula Too', kind: 'track', cls: 'single',
     rimIn: 18,   // its real rim, inches (what tyres fit)

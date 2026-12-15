@@ -50,7 +50,7 @@ function paintChargah(spr: SpriteCtx): void {
  * headlamps, the boomerang tail lamps and the creased bonnet.
  * @param spr the painting context
  */
-function paintZed350(spr: SpriteCtx): void {
+export function paintZed350(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.07, 0.08, 0.12));
   hatchCabin(spr, { rear: 0.12, roofFrom: 0.24, roofTo: 0.5, screenTo: 0.64, half: 0.66 },
@@ -73,7 +73,7 @@ function paintZed350(spr: SpriteCtx): void {
  * the bonnet's vents.
  * @param spr the painting context
  */
-function paintSoopra(spr: SpriteCtx): void {
+export function paintSoopra(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, outline, paint, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.07, 0.1, 0.12));
   hatchCabin(spr, { rear: 0.16, roofFrom: 0.27, roofTo: 0.48, screenTo: 0.62, half: 0.6 },

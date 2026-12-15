@@ -91,6 +91,24 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with every switch off.',
   },
   {
+    id: 'cars16',
+    added: '2026-12-15',
+    name: 'Car batch 16, the drift cars: Nissun Sylvya S13 (road) with the old drift car its '
+      + 'Drift Pro build, Sylvya S15 Spek-Arr, Madza RX-Sevven, Toyoter Chasah Tourer Vee, '
+      + 'Nissun Skylane 25GT-T, and Drift Pro builds of the Soopra, 350Zed and Em3',
+    where: 'Test link + &s13road=1&s15=1&rx7=1&chaser=1&skyline=1&supradrift=1&zdrift=1'
+      + '&e46drift=1&driftspec=1&racegrip=1&buildlist=1 (any one switch alone works): the new '
+      + 'cars are in the garage as road cars; in the Test garage pick a car under DRIFT PRO (its '
+      + 'build) or upgrade one to ENGINE 8, BODY 6, SUSPENSION 7, DRIVETRAIN 7 (Em3: ENGINE 7)',
+    try: 'Drive each road car, then its drift build on a twisty circuit: the steering lock (49 '
+      + 'deg), the softer rear that breaks loose and holds angle, no ABS or traction control '
+      + '(?driftspec); the arches, wing and stickers by level; the Drift tyre fitted. The '
+      + 'RX-Sevven has no rotary sound: it uses the nearest turbo note.',
+    wrong: 'A build not entering Drift Pro, a drift build that grips like its road car (with '
+      + '?driftspec), a road car too fast or too slow for its class, looks unlike the real car, '
+      + 'anything different with every switch off (the old drift car is as it was).',
+  },
+  {
     id: 'racenum',
     added: '2026-12-14',
     name: 'One race number in Settings, worn at races, off in free driving',

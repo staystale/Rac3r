@@ -220,6 +220,10 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   rs2: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
   manta400: { pipes: [[-0.5, 0.3]] },
   p206: { pipes: [[-0.5, 0.3]] },
+  sylvya15: { pipes: [[-0.5, 0.3]] },
+  rx7: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  chaser: { pipes: [[-0.5, 0.3]] },
+  skyline25: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
   ess2000: { pipes: [[-0.5, 0.3]] }, roadstar: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;
