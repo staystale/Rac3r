@@ -35,10 +35,10 @@ for (let slot = 0; slot < N; slot++) {
   car.mods.power *= driver.traits.power ?? 1;
   field.push({ car, driver, n: slot + 1, stuckS: 0, prog: null, lastQ: null, lapT: 0, laps: [], hist: [], obs: [], obsT: 0, obstSeen: 0 });
 }
-if (process.env.STOP) {   // a dead car on the straight, 200 m ahead of the line
+if (process.env.STOP || process.env.SLOW) {   // a dead car on the straight, 200 m ahead of the line
   const car = makeCar(carId); car.spec = { ...car.spec, id: 'stopped' };
   const p = L.onTrack(sub, (total - 150) % total, 0.5, {}); reset(car, p.x, p.y, p.rot);
-  field.push({ car, driver: null, n: 99, stopped: true, obs: [], hist: [], laps: [] });
+  field.push({ car, driver: null, n: 99, stopped: true, slowV: +(process.env.SLOW || 0), sd: (total - 150) % total, obs: [], hist: [], laps: [] });
 }
 const cones = createCones(), cars = field.map((f) => f.car), lamps = activeLamps();
 const line = L.LEVEL._line;
@@ -49,6 +49,7 @@ const rel = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, c = Math.cos(a.hea
 while (t < 60 + LAPS * 120) {
   for (const f of field) {
     const car = f.car;
+    if (f.stopped && f.slowV) { f.sd = (f.sd + f.slowV * DT) % total; const p = L.onTrack(sub, f.sd, 0.5, {}); reset(car, p.x, p.y, p.rot); car.vx = f.slowV * Math.cos(p.rot); car.vy = f.slowV * Math.sin(p.rot); continue; }
     if (f.stopped) { car.vx = car.vy = 0; continue; }
     const v0x = car.vx, v0y = car.vy; clampWorld(car, DT); hit(car, v0x, v0y); applyGround(car, DT);
     if (f.obsT <= 0) {   // game/ai.ts refreshAIObstacles
@@ -81,6 +82,7 @@ while (t < 60 + LAPS * 120) {
   const nC = carContacts(cars); if (t > 5) { if (nC > 0) M.contactSteps++; if (nC > 0 && !prevC) M.contactEps++; prevC = nC; } cars.forEach((c, i) => hit(c, sv[i][0], sv[i][1]));
   for (const c of cars) c.dragMul = c.wakeDown = 1; wakeStep(cars); cones.step(cars, DT);
   t += DT;
+  { const sc = field.find((q) => q.stopped); if (sc) for (const f of field) { if (f.stopped) continue; const [fw, lt] = rel(f.car, sc.car); const on = Math.abs(fw) < 4.4 && Math.abs(lt) < 2.1; if (on) M.slowHit = (M.slowHit || 0) + 1; if (on && !f.onSlow) M.slowEps = (M.slowEps || 0) + 1; f.onSlow = on; } }
   if (t > 5) for (const f of field) {   // lifts: held by the follow cap while no car clearly slower is ahead in my lane
     if (f.stopped || f.prog == null) continue;
     const st = f.driver.state, car = f.car, sp = Math.hypot(car.vx, car.vy);
@@ -164,4 +166,4 @@ console.log(row.join(' '));
 
 { const quiet = events.filter((e) => !e.near && !e.obstNow).length, lap2 = racers.flatMap((f) => f.laps.slice(1));
   if (process.env.TAGS) console.log('TAGS', JSON.stringify(M.tags));
-  console.log('DGRES ' + JSON.stringify({ lv: levelId, d: DIFF, seed: SEED, swerveNoCar: quiet, dodgeNoCar: M.dodgeNoCar, dodgeAll: M.dodgeNoCarAll, swerveNoCarObst: unexplained.length - quiet, swerveAll: events.length, liftS: +M.liftS.toFixed(1), liftBadS: +M.liftBadS.toFixed(1), lostS: +M.lostS.toFixed(1), lostBadS: +M.lostBadS.toFixed(1), dodgeS: +M.dodgeS.toFixed(1), passes: M.passes, contactEps: M.contactEps, contactSteps: M.contactSteps, lap: +(lap2.reduce((a, b) => a + b, 0) / Math.max(1, lap2.length)).toFixed(2), best: +(best.reduce((a, b) => a + b, 0) / Math.max(1, best.length)).toFixed(2), putBack: racers.reduce((a, f) => a + (f.resets || 0), 0), T: +t.toFixed(0) })); }
+  console.log('DGRES ' + JSON.stringify({ lv: levelId, d: DIFF, seed: SEED, slowHit: M.slowHit || 0, slowEps: M.slowEps || 0, swerveNoCar: quiet, dodgeNoCar: M.dodgeNoCar, dodgeAll: M.dodgeNoCarAll, swerveNoCarObst: unexplained.length - quiet, swerveAll: events.length, liftS: +M.liftS.toFixed(1), liftBadS: +M.liftBadS.toFixed(1), lostS: +M.lostS.toFixed(1), lostBadS: +M.lostBadS.toFixed(1), dodgeS: +M.dodgeS.toFixed(1), passes: M.passes, contactEps: M.contactEps, contactSteps: M.contactSteps, lap: +(lap2.reduce((a, b) => a + b, 0) / Math.max(1, lap2.length)).toFixed(2), best: +(best.reduce((a, b) => a + b, 0) / Math.max(1, best.length)).toFixed(2), putBack: racers.reduce((a, f) => a + (f.resets || 0), 0), T: +t.toFixed(0) })); }

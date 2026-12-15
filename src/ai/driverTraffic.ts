@@ -1,7 +1,7 @@
 // ai/driverTraffic.ts: the circuit driver's reading of traffic and obstacles: cars ahead,
 // alongside and behind, and loose objects on the road. Functions take the driver context.
 import { debugValue } from "../core/debug.ts";
-import { FIX } from "../core/fixes.ts";
+import { racedPast, racingNot } from "./ghostWay.ts";
 import { GRAVITY } from "../cars.ts";
 import { OBST_CLEAR, carGrip, profileOf } from "./line.ts";
 import type { AiCar, CarsAcc, CarsEnv, DriveCtx } from "./types.ts";
@@ -268,13 +268,6 @@ export function alongsideCar(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, 
   }
 }
 
-/**
- * A car not racing - stopped or crawling against my speed (a crash, a spin).
- * @param vAlong its m/s along my way
- * @param speed my m/s
- * @returns true when it is not racing
- */
-const racingNot = (vAlong: number, speed: number) => vAlong < Math.max(5, 0.5 * speed);
 
 /**
  * Whether a car may go past the track's edge to get round this one: only a car stopped
@@ -337,6 +330,15 @@ const gettingAway = (state: { t: number; goT?: number; heldT?: number }) => stat
     < GETAWAY_S;
 // (one read, reused: no allocation per car)
 const haltRead = { gain: 0, planV: 0 };
+
+/** Whether a car ahead is stopped or stranded now (haltedAhead), not at the start's getaway. */
+function haltedNow(drv: Drv, car: { other: AiCar; closeIdx: number;
+  prof: ReturnType<typeof profileOf> }, seenAs: { fwd: number; vAlong: number; speed: number }) {
+  haltRead.gain = readGain(drv.state.seenV ??= new WeakMap(), car.other);
+  haltRead.planV = car.prof[car.closeIdx];
+  return !gettingAway(drv.state) && haltedAhead(seenAs.fwd, seenAs.vAlong, seenAs.speed,
+    haltRead);
+}
 
 /**
  * A car ahead not racing - stopped or crawling against my speed (racingNot) - kept for the
@@ -540,36 +542,6 @@ function gapLook(skill: number) {
 }
 
 
-// ?ghostdodge (owner 12-15, AI RACE EACH OTHER): m/s I must be closing on a car ahead going my way
-// before it is clearly slower; s of travel a swerve round it needs; m ahead (my own length of
-// room and a gap) a car near my speed is raced - followed in its wake - not read as in my way
-const CLEAR_V = 3, SWERVE_S = 1.3, RACE_NEAR_M = 16;
-
-/**
- * ?ghostdodge: whether a car ahead is in my way yet. A car stopped or crawling always is (the
- * stopped-car and crawling-queue dodges). One I am closing on clearly (CLEAR_V and more, with how
- * hard it brakes read in) is from the distance a swerve round it plus my braking to its speed
- * takes - physics, not a fixed 45-70 m. One going about my speed is raced: out of my way until it
- * is RACE_NEAR_M ahead, then the usual following; the racing logic passes it, not a swerve.
- * @param car my car
- * @param speed my m/s
- * @param seenAs m ahead, its m/s along my way, how fast it slows (m/s/s), stopped or stranded
- * @param seenAs.fwd m
- * @param seenAs.vAlong m/s
- * @param seenAs.dec m/s/s
- * @param seenAs.halted stopped or stranded
- * @returns true when it is in my way
- */
-function inMyWay(car: AiCar, speed: number, seenAs: { fwd: number; vAlong: number; dec: number;
-  halted: boolean }): boolean {
-  const { fwd, vAlong, dec, halted } = seenAs;
-  if (fwd <= RACE_NEAR_M || halted || racingNot(vAlong, speed)) return true;
-  const closing = speed - vAlong + Math.max(0, dec) * 0.5;
-  if (closing <= CLEAR_V) return false;
-  const brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
-  return fwd < 8 + closing * SWERVE_S + closing * closing / (2 * Math.max(1, brakeDecel));
-}
-
 /** Reads the cars around: who leads, who threatens, who is alongside; the dodge and gap cap. */
 export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, prec: number, prof: ReturnType<typeof profileOf>,
@@ -600,10 +572,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     const point = path.pts[closeIdx];
     const dec = readBraking(state.seenV ??= new WeakMap(), other, vAlong, state.t, traits.skill);
     // (a car stopped or stranded ahead - not one pulling away)
-    haltRead.gain = readGain(state.seenV, other);
-    haltRead.planV = prof[closeIdx];
-    const halted = !gettingAway(state) && haltedAhead(fwd, vAlong, speed,
-      haltRead);
+    const halted = haltedNow(drv, { other, closeIdx, prof }, { fwd, vAlong, speed });
     const otherLat = placeAcross(env, other, closeIdx, halted);
     const envO = sizedEnv(env, car, other, point.h);
     envO.dec = dec;
@@ -611,7 +580,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     // pass, MEASURED circuit fields 118 -> 83 passes)
     const attacked = state.atk && other === state.atk.car;
     // (?ghostdodge: a car going about my speed, not yet close, is raced - not read as in my way)
-    if (FIX.ghostdodge && !attacked && !inMyWay(car, speed, { fwd, vAlong, dec, halted })) {
+    if (racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
       noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
       continue;
     }
