@@ -5,7 +5,6 @@
 // the car's grip and the road decide how well it drifts.
 import { GRAVITY } from "../cars.ts";
 import { GAINS, driftStep, newDriftState } from "./driftControl.ts";
-import { gearRequest } from "./driftGear.ts";
 import type { DriftRef } from "./driftControl.ts";
 import type { AiCar, DriveCtx, DriveInput } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
@@ -224,20 +223,6 @@ export interface PathSpot {
  * @returns the controls
  */
 export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInput): DriveInput {
-  const out = driftControls(drv, ctx, spot, base);
-  // (?drift, GAINS.gearReq: the driver changes gear itself: ai/driftGear.ts)
-  return GAINS.gearReq && ctx.drift ? { ...out, ...gearRequest(spot.car) } : out;
-}
-
-/**
- * The controls of a drift event's drive, before the gear request.
- * @param drv the driver
- * @param ctx what the game tells the driver
- * @param spot where the driver is on its path
- * @param base the driver's own controls
- * @returns the controls
- */
-function driftControls(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInput): DriveInput {
   if (!ctx.drift || spot.path !== drv.main) return base;
   const { state, traits } = drv, { car } = spot;
   const read = roadReading(car, spot.path, spot.nearIdx, spot.idx, spot.speed);

@@ -2,10 +2,10 @@
 // node tools/scratch/cy-sweep.mjs <set>   (env as cy-qsall: SEEDS, DIFFS, the field switches)
 import { spawnSync } from 'node:child_process';
 const SETS = {
-  r5: [{}, { aimMap: 1 }, { planA: 6.4 }, { planA: 8 }, { gearReq: 1 }, { aimMap: 1, gearReq: 1 }, { planA: 6.4, aimMap: 1 }, { planA: 8, aimMap: 1, gearReq: 1 }],
-  r5b: [{ gearReq: 1 }, { aimMap: 1, sVfrom: 6, sVfull: 9, sMin: 0.6 }, { aimMap: 1, sAfull: 9, sAzero: 14, sMin: 0.6 },
-    { aimMap: 1, sVfrom: 6, sVfull: 9, sAfull: 9, sAzero: 14, sMin: 0.6 },
-    { aimMap: 1, sVfrom: 6, sVfull: 9, sAfull: 9, sAzero: 14, sMin: 0.6, gearReq: 1 }],
+  r5: [{}, { aimMap: 1 }, { planA: 8 }, { spinTarget: 0.5 }, { spinTarget: 0.35 }, { spinTarget: 0.8 },
+    { spinTarget: 0.5, aimMap: 1 }],
+  hb: [{}, { hbMode: 1 }, { hbMode: 1, hbR: 30 }, { hbMode: 1, hbStart: 0.3 }, { hbMode: 1, hbAdd: 0.4 },
+    { hbMode: 1, hbGap: 0.6, hbAdd: 0.7 }, { hbMode: 1, spinTarget: 0.5 }],
   combo: [{ thr0: 0.7, kd: 0.6 }, { thr0: 0.6, kd: 0.4 }, { thr0: 0.7, kd: 0.3 }, { kd: 0.6 }],
   angle: [{}, { feintS: 0.3 }, { powerOver: 1.5 }, { hbPull: 0 }, { thr0: 0.277 }, { thr0: 0.7 },
     { initMax: 1.0, initLock: 0.69 }, { kd: 0.6 }],

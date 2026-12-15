@@ -50,9 +50,6 @@ export interface DriveInput {
   brake: number;
   handbrake: number;
   reverse?: number;
-  // (?drift, GAINS.gearReq: a driver's gear request on a manual box - ai/driftGear.ts)
-  shiftUp?: boolean;
-  shiftDown?: boolean;
 }
 
 // A car's ROAD FRAME on the highway, set once per step by hwFrames.
