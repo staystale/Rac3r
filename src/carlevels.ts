@@ -24,6 +24,7 @@ import { driftSpecOf, type DriftSpec } from './driftspec.ts';
 import { FIX } from './core/fixes.ts';
 import { raceAeroOf } from './racegrip.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
+import { varietyMods } from './upgradevariety.ts';
 
 /** The five agreed stats. */
 export type StatName = 'engine' | 'body' | 'suspension' | 'drivetrain' | 'quality';
@@ -225,7 +226,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
 // the build's power at its ENGINE level anchors the road car's climb to it
-const RACE_BUILDS: Record<string, string> = {
+export const RACE_BUILDS: Record<string, string> = {
   'saxo-vtr': 'saxo-kit', 'cleo-rs200': 'cleo-cup', 'fiester-mk7': 'rx-super',
   'civvic-fk8': 'civvic-btcc',
 };
@@ -759,7 +760,7 @@ function engineAnchor(carId: string): EngineAnchor | null {
  * @param levels its levels (null: fixed spec)
  * @returns the mods
  */
-export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
+export function levelModsToday(carId: string, levels: CarLevels | null): LevelMods {
   const base = String(carId).split('#')[0], stock = stockLevels(base);
   if (!levels || !stock) {
     return { power: 1, topLimit: 1, shiftTime: 1, inertia: 1, finalDrive: 1,
@@ -781,3 +782,13 @@ export function levelMods(carId: string, levels: CarLevels | null): LevelMods {
     ...(floor === null ? {} : { mass: floor }),
   };
 }
+
+/**
+ * The mods a car's levels set: the game's own (levelModsToday), or with ?upvariety the car's
+ * upgrade profile over them (upgradevariety.ts: every car climbs to level 10 within its own limit).
+ * @param carId the roster id
+ * @param levels its levels (null: fixed spec)
+ * @returns the mods
+ */
+export const levelMods = (carId: string, levels: CarLevels | null): LevelMods =>
+  (FIX.upvariety ? varietyMods(carId, levels) : levelModsToday(carId, levels));
