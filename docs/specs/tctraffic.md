@@ -23,13 +23,14 @@ docs/specs/parked-vehicles.md (step 6), TODO 12-14 NIGHT (1). Everything is behi
 
 Nothing is written twice. The machine stays where it is and is made a core by its input type:
 
-| piece | where | change |
-| --- | --- | --- |
-| the machine (decide, plan, follow, stand, back out, merge) | ai/driverPark.ts (parkStep) | `Drv` -> `ParkHost` in its signatures (type only; no logic) |
-| `ParkHost` (level, ring path, the clock and place, seed) | ai/parkHost.ts (new, types + one maker) | a racer's `Drv` already fits; traffic makes one |
-| bay pick | ai/parkPick.ts | + `pickBayFor(bay)`: the same trips for one named bay (a possessed car leaves its own) |
-| the follower, the planner, the route | parkFollow / parkPlan / parkRoute | none |
-| standing / possession | ai/standing.ts | none: wakeCar({request}) is the possession call |
+- The machine (decide, plan, follow, stand, back out, merge): stays in ai/driverPark.ts
+  (parkStep). `Drv` becomes `ParkHost` in its signatures (types only, no logic).
+- `ParkHost` (level, ring path, clock and place, seed): ai/parkHost.ts (new). A racer's `Drv`
+  already fits; traffic makes one with makeParkHost.
+- Bay pick: ai/parkPick.ts gets `pickBayFor(bay)`, the same trips for one named bay (a possessed
+  car leaves its own).
+- The follower, planner and route (parkFollow, parkPlan, parkRoute): unchanged.
+- Standing and possession: ai/standing.ts unchanged; wakeCar({request}) is the possession call.
 
 The racer's `parkTurn` is unchanged. Traffic calls `parkStep` with its own host, so a racer and a
 traffic car park with the same code, the same bays and the same numbers. Pit and fuel stops later
@@ -50,7 +51,7 @@ add a phase to this one machine for both drivers.
   (any car, you included) is on the circle upstream of the entry, moving round it or standing
   on it, within a time gap, and goes when the gap is clear.
 - PARKING: each loop car on the ring has a host and calls parkStep: the same decision, bay pick,
-  forward-in, stand, back out, merge. ?parkedsys on: engine off in the bay, `parkCar(.., {request})`.
+  forward-in, stand, back out, merge. ?parkedsys on: engine off in the bay (parkCar, request).
 - POSSESSION (parkedsys step 6): now and then (a draw per car, a cap on cars moving at once) a
   loop system asks a parked bay car to leave: `wakeCar(car, {request:true})`, the 1 s start,
   then the car is taken out of `ctx.parked` (no handbrake stepping) into a loop car whose park
@@ -76,3 +77,29 @@ Hashes: worldhash and simhash SAME with ?tctraffic off.
 
 Reverse and parallel bays (the parker is forward-only today), stop/give-way at the T-junctions
 (markings are painted; the loops use the ring and the spine, not those T arms), zebra, lights.
+
+## 6. Build log (12-15, worker CH, ?tctraffic, not merged)
+
+Built as planned: Level.learners (world/learners.ts, levels/tclearners.ts: loop A = ring, 5 cars,
+they park; loop B = the spine loop through the centre roundabout, 3 cars, drive and give way),
+ai/trafficLoop.ts + trafficLoopPath.ts (the second path type; traffic.step runs stepLoops beside
+stepTraffic; loop cars are in ctx.cars through rebuildCars), ai/parkHost.ts (ParkHost; driverPark.ts
+takes it instead of Drv; parkMarked shared with parkTurn), parkPick.ts pickBayFor (the bay's own box
+taken out of the obstacles), game/racercount.ts (the AI count does nothing with learners).
+SHARED between the highway slots and the loop cars: roadCar and the traffic body, rebuildCars /
+ctx.cars, the contact pass, pursuitInput + stepTrafficBody, the racers' blockerOf (aheadCap), the
+parked list. Not shared (path type only): the highway's s / lane frame.
+
+MEASURED (tools/scratch/ch-tctraffic.mjs, node, 300 s of site time, seeds 1 and 2, 10 cars):
+| scenario | parks done / tried | stuck cars | car-car contacts | player contacts | give-way holds |
+| free | 2/4, 2/4 | 0, 0 | 0, 0 | - | 0, 0 |
+| player drives loop B at 5 m/s | 2/4, 2/4 | 0, 0 | 0, 0 | 0, 0 (nearest 5.9 m) | 1, 3 |
+| player stands on loop A | 1/2, 0/1 | 0, 0 | 0, 0 | 0, 0 | - |
+Park failures (given up or stuck): 0. Pull-outs of bay cars (possession): 3 in each run. A car
+held behind the standing player waits 120 s, then is put back on its loop (10-12 in 300 s).
+Before parkMarked two cars went into one lot: 3-5 contacts in 300 s. Browser (844x390, 15 s of
+frames, no other browser job): median 17.8 ms off, 17.8 ms on (56.2 / 55.7 fps), 7 learner cars
+live. Pictures: scratchpad tctraffic/ (844x390 and 390x844: driving, parking, parked, pulling
+out, give-way). Hashes with the switch off: worldhash b52a80c3 SAME, simhash f92a864b SAME.
+Left: reverse and parallel bays, the T-junction stop lines, the zebra, cars of loop B parking,
+parks per car are few (the machine's first park 30-120 s, then 40-90 s, one mover per lot).
