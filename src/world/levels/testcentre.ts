@@ -28,6 +28,8 @@ import { baysOf, paintOf, fillBays } from './tcbays.ts';
 import { allLanes, ringPoints, ROAD_M } from './tcroads.ts';
 import { areaBumps, areaPaint, areaZones, coneCourse } from './tcareas.ts';
 import { roadMarkings } from './tcmarks.ts';
+import { testCentreLearners } from './tclearners.ts';
+import { FIX } from '../../core/fixes.ts';
 import { signProps, streetLamps, islandChevrons } from './tcsigns.ts';
 import { buildingProps, dressBarriers, hedgeBeds, treeProps } from './tcdress.ts';
 import type { Level } from '../types.ts';
@@ -61,6 +63,8 @@ export function buildTestCentre(): Level {
     cones: coneCourse(), props, solids: solidsFromProps(props),
     barriers: dressBarriers(),
     lamps: streetLamps(ring), bays,
+    // (?tctraffic: the learner traffic; off, the level is as it was)
+    ...(FIX.tctraffic ? { learners: testCentreLearners() } : {}),
     bushes: { ...TEST_TRACK_BUSHES, every: 0, band: [0, 0], clear: 0, beds: hedgeBeds() },
     spawn: SPAWN,
     bounds: { x0: -FLOOR_HALF_X_M, x1: FLOOR_HALF_X_M, y0: -FLOOR_HALF_Y_M, y1: FLOOR_HALF_Y_M },

@@ -173,6 +173,12 @@ export const FIX = {
   // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
   // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
   tcpark: atLoad('tcpark'),
+  // ?tctraffic=1 (with ?tcmap=1): the Test Centre has LEARNER TRAFFIC, not racer AI: slow cars
+  // (most with L plates) on the ring and the spine loop (Level.learners), giving way at the
+  // roundabouts, parking in free bays with the racers' parking machine, and now and then a car
+  // standing in a bay is woken (?parkedsys) and drives on; the AI count does nothing there
+  // (ai/trafficLoop.ts, docs/specs/tctraffic.md); off, the level and the traffic are as before
+  tctraffic: atLoad('tctraffic'),
   // ?parkedsys=1: ONE PARKED-VEHICLE SYSTEM (ai/standing.ts, docs/specs/parked-vehicles.md): every
   // car the game stops and lets go (the Test Centre's bay cars, breakdowns, fuel stops, waiting
   // police, an AI parked in a bay) is parked with its engine OFF (car.engineOff): no exhaust, no

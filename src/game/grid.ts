@@ -17,6 +17,7 @@ import { onTrack, querySubtrack } from "../world/tyrewall.ts";
 import { START_STEP, ROLL_BACK } from './order.ts';
 import { shared, game } from './state.ts';
 import { FIX } from '../core/fixes.ts';
+import { racerCount } from './racercount.ts';
 import { layStageTracks } from './stagetracks.ts';
 import { prefillStageSplits } from './stagepos.ts';
 import type { GameCar } from './state.ts';
@@ -436,7 +437,7 @@ function aiRigExtents(ids: string[], trailers: (string | undefined)[]) {
   });
 }
 
-export function spawnAI(count: number = shared.aiCount) {
+export function spawnAI(count: number = racerCount()) {
   game.ai = [];
   game.aiDone = [];
   game.poleCar = null;

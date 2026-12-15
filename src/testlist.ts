@@ -359,4 +359,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'car that never leaves or reacts later than before; or anything different with the '
       + 'switch off.',
   },
+  {
+    id: 'tctraffic',
+    added: '2026-12-15',
+    name: 'Test Centre: learner traffic, no racer AI (slow cars that park and pull out)',
+    where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tclicence=1&tctraffic=1: TRACK SELECT, TEST '
+      + 'GROUNDS, TEST CENTRE (try &ai=4: it does nothing there)',
+    try: 'About ten slow cars (most with L plates) drive the ring and the spine road at about '
+      + '30 km/h. Watch the top roundabout: a car coming up to it waits at its line while one '
+      + 'is coming round. Now and then one slows, turns into a car park, parks in a free bay '
+      + 'nose first, waits, backs out and rejoins; and a car standing in a bay wakes (a second, '
+      + 'silent), backs out and drives on. Drive in front of them, beside them and across the '
+      + 'roundabout: do they hold back and wait for you instead of hitting you?',
+    wrong: 'A car that rams you or another car, a car stopped dead on the road or in a lot, '
+      + 'two cars locked nose to nose, a car that drives onto the grass or over the bays, a car '
+      + 'that does not give way to one on the roundabout, a car that wakes by itself when you '
+      + 'bump it, racer cars on a grid with the AI count set, or anything different with the '
+      + 'switch off.',
+  },
 ];

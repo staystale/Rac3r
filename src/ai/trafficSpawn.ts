@@ -163,7 +163,8 @@ export function rebuildCars(ctx: TrafficCtx) {
  */
 function ownCars(ctx: TrafficCtx): TrafficVehicle[] {
   const parked = (ctx.parked || []).filter((entry) => entry.live).map((entry) => entry.car);
-  return [...bridgeCarBodies(ctx), ...(ctx.wrecks || []), ...parked];
+  const loops = (ctx.loops?.cars ?? []).map((entry) => entry.car);
+  return [...bridgeCarBodies(ctx), ...(ctx.wrecks || []), ...parked, ...loops];
 }
 
 /**
