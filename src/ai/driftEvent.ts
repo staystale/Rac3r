@@ -37,6 +37,10 @@ const PLAN_SLIDE_K = 1.3;
 // the grip phase brakes this far over the plan (share), and the brake's gain (per m/s over)
 const PLAN_OVER = 1.04, PLAN_BRAKE_K = 0.35;
 
+// m: the angle's wander is cut by the room left to the road's edge: none left within ROOM_EDGE_M of
+// the edge, all of it from ROOM_EDGE_M + ROOM_SPAN_M in
+const ROOM_EDGE_M = 1.2, ROOM_SPAN_M = 3;
+
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 /** A point of the racing line: where, its heading and its offset off the road's middle. */
@@ -209,7 +213,9 @@ export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInpu
   const read = roadReading(car, spot.path, spot.nearIdx, spot.idx, spot.speed);
   const pace = PACE_SKILL_0 + (1 - PACE_SKILL_0) * Math.max(0, Math.min(1, traits.skill));
   const vWant = Math.min(state.vT * pace, slidePlan(car, spot.path, spot.nearIdx, spot.idx) * pace);
-  const ref: DriftRef = { ...read, vWant };
+  const half = (drv.level.subtrack?.width ?? 12) / 2;
+  const ref: DriftRef = { ...read, vWant,
+    room: (half - Math.abs(read.cross) - ROOM_EDGE_M) / ROOM_SPAN_M };
   state.drift ??= newDriftState(traits.seed || 1);
   const out = driftStep(car, ref, { angle: ctx.drift.angle, skill: traits.skill }, state.drift,
     spot.dt);
