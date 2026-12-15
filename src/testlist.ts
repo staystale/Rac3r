@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'mugello',
+    added: '2026-12-15',
+    name: 'Mugellow: the Mugello GP circuit at 1/2 (2.6 km), its long straight, the Arrabbiata '
+      + 'rights and the hills',
+    where: 'Test link + &mugello=1: TRACK SELECT, F1 CIRCUITS, Mugellow',
+    try: 'A lap: the long start straight past the pits, San Donato downhill, the fast Arrabbiata '
+      + 'rights, the Bucine final corner, the stands; then a race with the AI.',
+    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every lap, '
+      + 'trees on the road, the climb too steep or flat.',
+  },
+  {
     id: 'hockenheim',
     added: '2026-12-15',
     name: 'Hockenheem: the Hockenheimring GP layout at 1/2 (2.2 km), its Parabolika, hairpin and '

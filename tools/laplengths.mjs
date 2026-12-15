@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 // switch is read as the level list loads, so it is imported after it is set
 process.env.ESTONIA = '1';
 process.env.HOCKENHEIM = '1';
+process.env.MUGELLO = '1';
 const { LEVELS } = await import('../src/world/levels/index.ts');
 const { lapOf } = await import('../src/world/levels/category.ts');
 const { addStageLevels } = await import('../src/stagegen.ts');
