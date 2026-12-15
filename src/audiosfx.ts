@@ -146,6 +146,11 @@ export const SFX_DEFS: Record<string, SfxDef> = {
   // down and cuts out in 0.7 s; at the level it was made (peak -3 dBFS), heard as far as another
   // car's engine and a little more
   'engine-death': { files: ['engine-death'], mode: 'one', gainDb: 0, group: 'world', reachM: 80 },
+  // an engine starting (game/startsounds.ts, ?startsound; the owner's picks): the small petrol
+  // start (every petrol engine) and the diesel van's (every diesel), at the level they were made
+  // (an engine's, -15.7 dBFS RMS), heard as far as another car's engine
+  'start-petrol': { files: ['start-petrol'], mode: 'one', gainDb: 0, group: 'world', reachM: 80 },
+  'start-diesel': { files: ['start-diesel'], mode: 'one', gainDb: 0, group: 'world', reachM: 80 },
   // a lorry or bus coming to a stop (game/lorrysounds.ts): the broadband hiss once,
   // at the level it was made
   'airbrake': { files: ['airbrake'], mode: 'one', gainDb: 0, group: 'world', reachM: 60 },

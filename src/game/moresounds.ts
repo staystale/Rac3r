@@ -19,6 +19,7 @@ import { takeWorldHits } from '../crashqueue.ts';
 import { sfx, sfxRandom, followSfx } from '../audiosfx.ts';
 import { startLightning } from '../world/daylight.ts';
 import { stepLorrySounds } from './lorrysounds.ts';
+import { registerStartSounds } from './startsounds.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { Prop } from '../world/types.ts';
@@ -243,6 +244,8 @@ function stepTrains(): void {
     sfx('train', { variant: train.cycle + (bridge.seed || 0), distM, place: bridge });
   }
 }
+
+registerStartSounds();
 
 // the cars whose engine death has sounded: the sound plays once, until a reset mends the engine
 const DEATH_SOUNDED = new WeakSet<object>();

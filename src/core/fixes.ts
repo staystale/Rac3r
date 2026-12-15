@@ -298,7 +298,8 @@ export const FIX = {
   fiestar4: atLoad('fiestar4'),
   // ?porch962=1: the Porch 962C joins the roster (Group C; newcars24.ts)
   porch962: atLoad('porch962'),
-  // ?madza787=1: the Madza 787B joins the roster (Group C; no rotary sound: the four-cylinder note)
+  // ?madza787=1: the Madza 787B joins the roster (Group C; its rotary voice is ?rotary, else
+  // the four-cylinder note)
   madza787: atLoad('madza787'),
   // ?ordir10=1: the Ordi R10 TDI joins the roster (LMP1)
   ordir10: atLoad('ordir10'),
@@ -315,4 +316,13 @@ export const FIX = {
   idr: atLoad('idr'),
   // ?s800=1: the Honder S800 roadster joins the roster (Sports up to 1.2 L)
   s800: atLoad('s800'),
+  // ?startsound=1: an engine going from OFF to ON plays its start sound by its fuel (petrol: the
+  // small petrol start, diesel: the diesel van's; electric none) where the car is, as a world
+  // sound: a parked car woken (ai/standing.ts), a police car waking, the engine back after an
+  // engine death (a reset); a reset of a running car plays none (game/startsounds.ts)
+  startsound: atLoad('startsound'),
+  // ?rotary=1: the rotary engines (the RX-Sevven, the 787B) get a rotary engine voice of their
+  // own, the pulse rate following rotors x rpm / 60 (enginefamily.ts, tools/lib/rotarybake.mjs);
+  // off, they use the four-cylinder voice
+  rotary: atLoad('rotary'),
 };
