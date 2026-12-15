@@ -1,5 +1,7 @@
 # RAC3R - engineering guide
 
+**Read `HEY-CLAUDE.md` first:** the agreed rules in short and where everything is.
+
 Top-down, phone-first racing game. Native ES modules and HTML5 canvas. No bundler, no build step.
 Run: `node serve.mjs`, open http://localhost:8080. Debug flags: `?dev=1`, `?seed=N`.
 
