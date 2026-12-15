@@ -28,8 +28,9 @@ const CLEAR_ROAD_M = 26, CLEAR_BEFORE_M = 60, CLEAR_AFTER_M = 110;
 // a crowd every 420 m, 9 m past the edge, 14 m long
 const CROWD_OFF_M = 9, CROWDS: CrowdPlan = { everyM: 420, offM: CROWD_OFF_M, widthM: 14,
   heightM: 4, people: 18 };
-// at a crest: where along it (m from the top, in half lengths) a crowd stands, and on which side
-const JUMP_CROWDS: [number, number][] = [[-0.3, 1], [1.6, -1], [2.6, 1]];
+// at a crest: where along it (m from the lip, in half lengths) a crowd stands, and on which side:
+// two at the take-off, one past the landing run-out (none where a car comes down)
+const JUMP_CROWDS: [number, number][] = [[-0.9, 1], [-0.3, -1], [3.8, 1]];
 
 /**
  * Whether a road distance is in a field.
