@@ -97,7 +97,8 @@ running split). `node tools/drifttrace.mjs` lists them and writes one out as JSO
 - 2-3 workers at once at most. This laptop has 5.8 GB of memory: when it is tight, run 2.
 - Workers COMMIT ONLY, never push (each push starts a ~50 min CI run).
 - Never `git add -A` or a whole folder. After every merge, check fixes.ts and testlist.ts for
-  passed switches brought back by the merge.
+  passed switches brought back by the merge, and grep the docs (TODO, NOTES, ENGINE, HEY-CLAUDE)
+  for leftover conflict markers (<<<<<<<): tsc only checks the code.
 - Proof for every change: `npx tsc --noEmit -p .`, `node tools/lint.mjs`, `npm run -s verify`
   (READ its last line: it can say FAIL and still exit 0), worldhash and simhash SAME with the
   switch off (simhash runs alone), `tools/scratch/_fmload.mjs` with 0 page errors at 844x390 and
