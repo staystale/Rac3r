@@ -13,6 +13,31 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'startsound',
+    added: '2026-12-15',
+    name: 'Engine start sounds: a petrol start for every petrol engine, a diesel start for every '
+      + 'diesel, where the car is',
+    where: 'Test link + &startsound=1&parkedsys=1: the Test Centre bays, a police car waking, a '
+      + 'broken-down or fuel-stop car moving off; kill your engine with a hard crash, then RESET',
+    try: 'Listen as a parked car wakes (a lorry, bus or tractor: the diesel start; any other: the '
+      + 'petrol start; the Tesla none). RESET after an engine death: the start. RESET of a running '
+      + 'car: no start.',
+    wrong: 'A start with no engine starting, none when one does, a petrol start on a diesel '
+      + '(or the reverse), a start from an electric car, a start twice, a start far too loud or '
+      + 'heard from far away.',
+  },
+  {
+    id: 'rotary',
+    added: '2026-12-15',
+    name: 'Rotary engine voice: the RX-Sevven (two rotors) and the 787B (four)',
+    where: 'Test link + &rotary=1: drive the Madza RX-Sevven (road or drift) and, with '
+      + '&madza787=1, the Madza 787B',
+    try: 'Idle, rev through the gears, lift off. The idle should be lumpy and brappy, buzzy and '
+      + 'smooth up high; the 787B higher and harder.',
+    wrong: 'It sounds like the old four-cylinder, a pitch that does not follow the revs, a click '
+      + 'where the loop repeats, much louder or quieter than the other cars.',
+  },
+  {
     id: 'hockenheim',
     added: '2026-12-15',
     name: 'Hockenheem: the Hockenheimring GP layout at 1/2 (2.2 km), its Parabolika, hairpin and '
@@ -38,7 +63,8 @@ export const TEST_LIST: TestEntry[] = [
       + '(ENGINE 4, BODY 5, SUSPENSION 4) to their race levels',
     try: 'Drive each car on a fitting level (circuit, rally stage, hill climb); its size, weight, '
       + 'power and sound against the real car; the race builds at their levels (flares, wing, '
-      + 'cage). The Madza 787B has no rotary sound yet: it uses the four-cylinder note.',
+      + 'cage). The Madza 787B has a rotary sound only with &rotary=1: else the four-cylinder '
+      + 'note.',
     wrong: 'Looks unlike the real car, too fast or too slow for its class, a race build not '
       + 'entering its series, the Fiester losing its engine swap at ENGINE 9, anything different '
       + 'with every switch off.',
@@ -148,7 +174,8 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Drive each road car, then its drift build on a twisty circuit: the steering lock (49 '
       + 'deg), the softer rear that breaks loose and holds angle, no ABS or traction control '
       + '(?driftspec); the arches, wing and stickers by level; the Drift tyre fitted. The '
-      + 'RX-Sevven has no rotary sound: it uses the nearest turbo note.',
+      + 'RX-Sevven has a rotary sound only with &rotary=1: else the four-cylinder note (and '
+      + 'the nearest turbo note).',
     wrong: 'A build not entering Drift Pro, a drift build that grips like its road car (with '
       + '?driftspec), a road car too fast or too slow for its class, looks unlike the real car, '
       + 'anything different with every switch off (the old drift car is as it was).',

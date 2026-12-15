@@ -53,6 +53,8 @@ Written by `node tools/creditsmd.mjs` from `src/creditsdata.ts` - edit the list 
 ## SOUNDS
 
 - Gear change: "Gear 1 - Mustang gear stick" - mincedbeats (freesound.org) - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://freesound.org/s/630543)
+- Engine start (petrol): "Car starting and departure" (Citroen Saxo 1.1) - Joseph Sardin (BigSoundBank.com) - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://bigsoundbank.com/car-starting-and-departure-s0189.html)
+- Engine start (diesel): "Big diesel engine" (Kia Carnival 2.9 diesel) - Joseph Sardin (BigSoundBank.com) - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://bigsoundbank.com/detail-0967-big-diesel-engine.html)
 - Turbo whine: "Nissan Skyline GT-R - engine and exhaust sound" (YouTube NpqxDM7pejs) - LowFps (YouTube), via Wikimedia Commons - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://www.youtube.com/watch?v=NpqxDM7pejs)
 - Dump valve: "Mitsubishi Lancer Evolution VI - engine and exhaust sound" (YouTube p2UANOqploM) - prone (YouTube), via Wikimedia Commons - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://www.youtube.com/watch?v=p2UANOqploM)
 - Police siren: "Cop Car Siren" - Mike Koenig - SoundBible.com - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [source](https://soundbible.com/mp3/Cop%20Car%20Siren-SoundBible.com-1231381021.mp3)

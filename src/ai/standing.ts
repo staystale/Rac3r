@@ -6,6 +6,7 @@
 // (released: its owner drives it). A car is parked by its owner and wakes only by the trigger its
 // own rule names (data, below); a bump is never one: it shoves the body and nothing else.
 import type { DriveInput } from './types.ts';
+import { noteEngineStart, type StartingCar } from '../enginestart.ts';
 
 /** When a parked car wakes: after s parked, on an event, or when an AI asks. */
 export type Wake = { timer: number } | { event: 'crime' } | { request: true } | { none: true };
@@ -15,7 +16,7 @@ export type Trigger = { event: 'crime' } | { request: true };
 export type StandState = 'parked' | 'starting' | 'driving';
 
 /** What this module reads and writes of a car (any Car, an AI's, a traffic car). */
-export interface Standable { engineOff?: boolean }
+export interface Standable { engineOff?: boolean; x?: number; y?: number; spec?: { id: string } }
 /** A real car's hold: its slope force (N, world/wear.ts) and its mass. */
 export interface Held { slopeLong?: number; spec: { mass: number } }
 
@@ -97,12 +98,22 @@ export function wakeCar(car: Standable, trigger: Trigger): boolean {
 }
 
 /**
+ * Turns an engine on; one that was off has just started (enginestart.ts tells the sound).
+ * @param car the car
+ */
+function startEngine(car: Standable): void {
+  const wasOff = car.engineOff === true;
+  car.engineOff = false;
+  if (wasOff && car.spec) noteEngineStart(car as StartingCar);
+}
+
+/**
  * The engine starts: on, the car still held for its start time.
  * @param car the car
  * @param rec its record
  */
 function startCar(car: Standable, rec: Standing): void {
-  car.engineOff = false;
+  startEngine(car);
   rec.state = 'starting';
   rec.timeS = 0;
 }
@@ -133,7 +144,7 @@ export function tickStanding(car: Standable, dt: number, gate = true): StandStat
  * @param car the car
  */
 export function releaseCar(car: Standable): void {
-  car.engineOff = false;
+  startEngine(car);
   RECORDS.delete(car);
 }
 

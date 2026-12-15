@@ -13,6 +13,7 @@ import {
   engineInit, stepEngine, crackOnHit, crackOnRoll,
   type EngineCar, type EngineState,
 } from './physics/engineheat.ts';
+import { noteEngineStart, type StartingCar } from './enginestart.ts';
 import { checkEngineDeath } from './physics/enginedeath.ts';
 import { levelStingers, tyresOnStinger } from './world/stingers.ts';
 import { LEVEL } from './world/state.ts';
@@ -144,7 +145,10 @@ export function damageInit(car: DamageCar): asserts car is DamagedCar {
  */
 export function repair(car: DamageCar): void {
   const bill = car.dmgBill || 0, hits = car.dmgHits || 0;
+  const wasDead = (car as { engDead?: boolean }).engDead === true;
   damageInit(car);
+  // a dead engine is mended and starts again (enginestart.ts tells the sound)
+  if (wasDead) noteEngineStart(car as unknown as StartingCar);
   car.dmgBill = bill;
   car.dmgHits = hits;
   car._dsp = null;
