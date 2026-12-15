@@ -129,6 +129,11 @@ export const FIX = {
   // a board shows the standings between runs and a sheet ends it (game/driftqual.ts,
   // docs/specs/drift.md section 8); off, a drift track race is as it was
   driftevent: atLoad('driftevent'),
+  // ?driftrec=1 (with ?drift, ?driftevent and ?report=1; owner 12-15, drift round 6 step 1): your
+  // qualifying runs are recorded (game/driftrec.ts) and each posted ONCE at its end as a
+  // "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns from you; off,
+  // nothing is sampled or posted
+  driftrec: atLoad('driftrec'),
   // ?dakar456=1 (owner 12-13: more Dakar stages, a rocky canyon, a dune sea and a dried salt lake,
   // each its own time of day): the menu lists Pairs-Dakkar 4, 5 and 6, built by the same
   // generator with a theme of how much of each feature it lays (dakartheme.ts); off, the three
