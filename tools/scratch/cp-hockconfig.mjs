@@ -1,6 +1,6 @@
 // cp-hockconfig.mjs - builds tools/venues/hockenheim.osm.json (the ways within the clip) and
 // hockenheim.json (the osmvenue config) from the raw Overpass download.
-// node tools/scratch/cp-hockconfig.mjs <raw all.json>
+// node tools/scratch/cp-hockconfig.mjs <raw all.json> [forest.json]
 import fs from 'node:fs';
 const raw = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const ORIGIN = [49.3295, 8.5742], CLIP = [-900, -650, 900, 650];
@@ -8,6 +8,9 @@ const mLat = 111320, mLon = 111320 * Math.cos(ORIGIN[0] * Math.PI / 180);
 const toGame = (n) => [(n.lon - ORIGIN[1]) * mLon, -(n.lat - ORIGIN[0]) * mLat];
 const inClip = ([x, y]) => x >= CLIP[0] && x <= CLIP[2] && y >= CLIP[1] && y <= CLIP[3];
 const kept = raw.elements.filter((el) => el.geometry && el.geometry.some((n) => inClip(toGame(n))));
+// the Schwetzinger Hardt (the forest round the circuit, OSM relation 2165864): its outer rings
+// run along the circuit's fence, so the forest stands outside it
+if (process.argv[3]) kept.push(...JSON.parse(fs.readFileSync(process.argv[3], 'utf8')).elements.filter((el) => el.id === 2165864));
 // the pit lane's English name, as the other venues' tag it (osmvenue.mjs reads pit lanes by it)
 for (const el of kept) if (el.id === 15446020) el.tags.name = 'Pit Lane';
 const osm = { version: raw.version, generator: raw.generator + ' (the ways within the venue clip kept)',

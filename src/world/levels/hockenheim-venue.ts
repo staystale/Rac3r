@@ -23,7 +23,7 @@ export const HOCKENHEIM_SPEC: VenueSpec = {
   // m: the real road (12-15 m on the aerial photographs)
   realRoadM: 15,
   calibrate: { layout: 'gp', realLapM: 4574 },
-  start: [-540, 330],
+  start: [-598.9, 209.4],
   startOnLine: true,
   pitLane: 'Pit Lane',
   minR: 10,
@@ -48,7 +48,7 @@ export const HOCKENHEIM_SPEC: VenueSpec = {
   seed: 1932,
   followRails: true,
   mixFences: true,
-  trees: 400,
+  trees: 2500,
 };
 
 // the one layout - built on first use (world/load.ts buildLevel)
