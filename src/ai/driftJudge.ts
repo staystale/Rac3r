@@ -14,7 +14,7 @@ const STYLE_SHARE = { speed: 0.4, commit: 0.3, smooth: 0.3 };
 // the deductions (points): a zone STRAIGHTENED (the angle dropped inside it at speed), a SWING (a
 // spin begun and caught), a second of WHEEL OFF the course, a CLIP MARKER hit (the car on the
 // cones)
-export const DEDUCT = { straighten: 3, swing: 5, offPerS: 2, marker: 2 };
+export const DEDUCT = { straighten: 3, swing: 5, offPerS: 1, offMax: 10, marker: 2 };
 // the angle (rad) and speed (m/s, 30 km/h: the course's bends are R 22 to 40 m) from which the
 // car counts as drifting
 const ANGLE_MIN = 0.26, SPEED_MIN = 30 / 3.6;
@@ -218,7 +218,7 @@ export function splitOf(judge: Judge, event: DriftEvent): Split {
   const styled = WEIGHTS.style * style;
   const deduct = DEDUCT.straighten * judge.zones.filter((zone) => zone.straight).length
     + DEDUCT.marker * judge.zones.filter((zone) => zone.marker).length
-    + DEDUCT.swing * judge.swings + DEDUCT.offPerS * judge.offS;
+    + DEDUCT.swing * judge.swings + Math.min(DEDUCT.offMax, DEDUCT.offPerS * judge.offS);
   const total = Math.max(0, Math.min(100, line + angle + styled - deduct));
   return { line: Math.round(line), angle: Math.round(angle), style: Math.round(styled),
     deduct: Math.round(deduct), total: Math.round(total) };
