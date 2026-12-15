@@ -316,6 +316,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- PROJECTED TIMES AND DRAWS (owner 12-15): every projected or predicted AI time comes from THAT DRIVER'S SKILL (set by the difficulty, with a skill spread across every field), so times spread naturally; times should not coincide to the 1/10 s as a rule (one or two chance clashes are fine). An EXACT tie is a draw: between AI, ranked by a random (seeded) pick; if the PLAYER is in it, the player ranks above. DIFFICULTY BALANCE PASSED 12-15 (aiwide is the default).
 - DRIFT AI LEARNS FROM THE OWNER (owner 12-15, drift round 6 approved): record the owner's drift runs (a trace per course metre: line, slip angle, speed, steer/throttle/handbrake) sent with the phone report; the AI TRACKS that profile with its own physics and controls (not a replay), with per-driver error tolerance and style offsets scaled by skill, so runs are realistic and varied.
 <<<<<<< HEAD
 - THE HANDBRAKE IS AN ESSENTIAL AI TOOL (owner 12-15): rally drivers and drifters use it - a handbrake turn on hairpins too tight for the car at a sensible speed, a pull to start a drift, short pulls to add angle or tighten the line; physics-led and skill-timed, in the one AI, never by track type.

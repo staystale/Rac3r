@@ -78,7 +78,8 @@
 // 12-14; loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds,
 // chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
 // ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
-// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3 passed 12-15.)
+// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3 and aiwide
+// passed 12-15.)
 import { envValue } from './debug.ts';
 
 /**
@@ -117,13 +118,6 @@ export const FIX = {
   // layout (5.245 km): the long start straight, San Donato, the two Arrabbiata rights, Bucine;
   // listed with the F1 circuits (world/levels/mugello-venue.ts)
   mugello: atLoad('mugello'),
-  // ?aiwide=1 (owner 12-15: the AI runs wide and off the track in corners, and is 40 % slower
-  // than a good player): the racing line's metres between two points are the points' REAL
-  // spacing. A stage's lap lists its return leg as a few long segments, so total / count was
-  // 1.4-2.1 x too big (every rally stage and Dakar): the planner read every radius too big
-  // (corner speeds x 1.2-1.4), braked at 1.5-2 x its planned decel and looked half as far ahead
-  // (ai/centreStep.ts); the stage-time prediction (lineRun) follows
-  aiwide: atLoad('aiwide'),
   // ?drift=1 (owner 12-14: slide controller, drift track, drifting AI): the one AI holds a
   // target slip angle with the wheels and the throttle (ai/driftControl.ts) where the EVENT asks
   // for drift (a level's `drift` data: ai/driftEvent.ts), and the menu lists the drift track
