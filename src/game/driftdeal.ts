@@ -1,0 +1,75 @@
+// game/driftdeal.ts - HOW A DRIFT EVENT DEALS ITS CARS (?driftevent, docs/specs/drift.md 10): a
+// pro drift event is run by DRIFT-SPEC cars at their race levels, the field and you. Dealt without
+// it (the plain VS AI deal) every AI was your own car id (AI CARS: same) or your class's, each at
+// its ROAD stock (a road car's physics: 151 kW with ?s13road), because a build is only dealt at its
+// race levels where the player is in a class with builds or ?buildlist names builds, and the Drift
+// Pro class has plain cars. Pure but for the reads of the roster and the levels.
+import { FIX } from "../core/fixes.ts";
+import { LEVEL } from "../world/state.ts";
+import { lcg } from "../core/random.ts";
+import { classMates } from "../carclass.ts";
+import { faultMods, levelMods, levelsOf, rallyBuildSpec, rallyLevels, stockLevels }
+  from "../carlevels.ts";
+import type { CarLevels } from "../carlevels.ts";
+
+// the series the event deals from (carclass.ts: family drift, type Pro; its first car names it)
+const SERIES_CAR = 'drift-s13';
+
+/** @returns the drift event is on: the switches and a drift level */
+export const driftDealOn = (): boolean => FIX.drift && FIX.driftevent && !!LEVEL.drift;
+
+/**
+ * The field's cars: the Drift Pro series' cars, each series' car dealt in turn from a shuffled
+ * deck (as the class deal), by the race's seed.
+ * @param count how many AI
+ * @param seed the spawn's seed
+ * @returns roster ids
+ */
+export function driftFieldIds(count: number, seed: number): string[] {
+  const pool = classMates(SERIES_CAR, null), rnd = lcg(seed >>> 0), out: string[] = [];
+  while (out.length < count) {
+    const deck = pool.slice();
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    out.push(...deck);
+  }
+  return out.slice(0, count);
+}
+
+/** The car fields a drift build sets. */
+interface BuildCar { mods: Record<string, number>; spec: Record<string, unknown>;
+  levels?: CarLevels | null }
+
+/**
+ * Whether a car is the series' and sits at its stock levels (not one the player has upgraded
+ * himself): it is fitted at its race levels.
+ * @param carId the roster id
+ * @param levels the car's levels now
+ * @returns true when it should be fitted
+ */
+export function wantsDriftBuild(carId: string, levels: CarLevels | null | undefined): boolean {
+  const race = rallyLevels(carId), stock = stockLevels(carId);
+  if (!race || !stock || !classMates(SERIES_CAR, null).includes(String(carId).split('#')[0])) {
+    return false;
+  }
+  const now = levels ?? stock;
+  return (Object.keys(stock) as (keyof CarLevels)[]).every((key) => now[key] === stock[key]);
+}
+
+/**
+ * Fits a car at its drift build: its race levels' mods, faults and spec (the steering lock, rear
+ * axle and no aids with ?driftspec).
+ * @param car the car
+ * @param carId the roster id
+ * @returns the levels it is fitted at, or null (not a series car)
+ */
+export function fitDriftBuild(car: BuildCar, carId: string): CarLevels | null {
+  const race = rallyLevels(carId);
+  if (!race || !wantsDriftBuild(carId, car.levels ?? levelsOf(carId, null))) return null;
+  Object.assign(car.mods, levelMods(carId, race), faultMods(race));
+  Object.assign(car.spec, rallyBuildSpec(carId, race) || {});
+  car.levels = race;
+  return race;
+}
