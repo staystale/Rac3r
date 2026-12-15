@@ -10,7 +10,7 @@ import { HW_SLOT_STEP_M, hwGrid } from '../highwayrace.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { tuneOf } from '../ai/tune.ts';
-import { carGrip, lineRun, planGrips } from '../ai/line.ts';
+import { carGrip, lineRun, lineTimes, planGrips, planTimeAt } from '../ai/line.ts';
 import { LEVEL } from "../world/state.ts";
 import { splitLineDist } from "../world/splitstart.ts";
 import { onTrack, querySubtrack } from "../world/tyrewall.ts";
@@ -306,7 +306,8 @@ function placeStageCar(car: GameCar, pace: number, rel: number,
     car._projK = own;
     // (its plan for the projection: the total before any spread, and the plan to a distance)
     car._predRaw = homeAt;
-    car._predAt = (dist) => lineRun(LEVEL, car.spec, pace, Infinity, dist).t;
+    const plan = lineTimes(LEVEL, car.spec, pace, LEVEL.stage!.finish);
+    car._predAt = (dist) => planTimeAt(plan, dist);
   }
   if (home) {
     car._stageStart = rel * STAGE_GAP_S;

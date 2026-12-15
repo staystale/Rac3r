@@ -43,6 +43,9 @@ try {
     if (snap.left === 0) break;
   }
   const real = await page.evaluate(() => window.__game.flow.entries.map((e) => (e.finish != null ? e.time : null)));
+  const plan = await page.evaluate(() => window.__game.flow.entries.map((e) => e.car._predRaw ?? null));
+  const ratios = real.map((x, i) => (x != null && plan[i] ? x / plan[i] : null)).filter((x) => x != null);
+  if (ratios.length) console.log('real / plan (finished, started on the line or earlier): mean', (ratios.reduce((a, b) => a + b, 0) / ratios.length).toFixed(3), 'min', Math.min(...ratios).toFixed(3), 'max', Math.max(...ratios).toFixed(3));
   const done = real.filter((x) => x != null).sort((a, b) => a - b);
   const med = done[Math.floor(done.length / 2)];
   console.log(level, 'diff', diff, 'ai', ai, 'car', car, extra, 'finished', done.length + '/' + real.length,
