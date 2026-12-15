@@ -104,6 +104,28 @@ function gateArrow(x: number, y: number, heading: number): Paint {
     [base[0] + dirY * HEAD_HALF_M, base[1] - dirX * HEAD_HALF_M]] };
 }
 
+// m: a gate's painted bar across its mouth (post to post), its width, and the ring round each post
+const GATE_BAR_LW_M = 0.35, POST_RING_R_M = 0.75, POST_RING_LW_M = 0.2;
+/** @returns the paint that pairs a gate's posts (cones at y +- half its width) */
+function gatePaint(x: number, y: number): Paint[] {
+  const half = GATE_WID_M / 2;
+  return [{ kind: 'line', x: 0, y: 0, lw: GATE_BAR_LW_M, tone: 0.9,
+    pts: [[x, y - half], [x, y + half]] },
+    { kind: 'ring', x, y: y - half, r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 },
+    { kind: 'ring', x, y: y + half, r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 }];
+}
+
+/** @returns a ring round each corner of a box (the coned box's cones stand on them) */
+const boxCornerRings = (box: MissionBox): Paint[] => [-1, 1].flatMap((signX) => [-1, 1].map(
+  (signY): Paint => ({ kind: 'ring', x: box.x + (signX * box.len) / 2,
+    y: box.y + (signY * box.wid) / 2,
+    r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 })));
+
+// the slalom's eight cones (world/levels/tcareas.ts coneCourse): x 40 + 11 i, y 100 -+ 3.5
+const SLALOM_RINGS: Paint[] = [0, 1, 2, 3, 4, 5, 6, 7].map((i): Paint => ({ kind: 'ring',
+  x: 40 + i * 11, y: 100 + (i % 2 ? 3.5 : -3.5), r: POST_RING_R_M, lw: POST_RING_LW_M,
+  tone: 0.9 }));
+
 const CONED_COURSE: Mission = {
   id: 'tc4', levelId: 'testcentre', title: 'THE CONED COURSE',
   blurb: 'Slalom, three gates, reverse into the box', car: SCHOOL_CAR,
@@ -115,8 +137,11 @@ const CONED_COURSE: Mission = {
       backIn: true }] },
   rules: { contact: true, cones: true, reset: true, timeS: 180 },
   hints: [{ rules: 'tc4box', toGoalM: 30, step: 5 }],
-  paint: [...markedBoxPaint(CONE_BOX, false), gateArrow(132, 97, 0), gateArrow(146, 111, Math.PI),
-    gateArrow(160, 97, 0)],
+  paint: [...SLALOM_RINGS, ...markedBoxPaint(CONE_BOX, false), ...boxCornerRings(CONE_BOX),
+    gateArrow(132, 97, 0),
+    gateArrow(146, 111, Math.PI),
+    gateArrow(160, 97, 0),
+    ...gatePaint(132, 97), ...gatePaint(146, 111), ...gatePaint(160, 97)],
 };
 
 /** The Test Centre's missions, in order. */

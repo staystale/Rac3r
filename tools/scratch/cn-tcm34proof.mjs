@@ -255,12 +255,13 @@ if (probe === 'b2') {
   console.log('progress', JSON.stringify(await progress()), 'sheet:', (await sheetText()).slice(0, 300));
 }
 if (probe === 'paint') {   // pictures of the painted goals
-  for (const [name, mission, x, y, h] of [['gates', 'tc4', 146, 104, 0], ['box', 'tc4', 160, 128, 1.57],
+  for (const [name, mission, x, y, h] of [['slalom', 'tc4', 70, 100, 0], ['gates', 'tc4', 146, 104, 0], ['gates2', 'tc4', 140, 100, 0],
+    ['box', 'tc4', 163, 133, 1.57],
     ['bayA', 'tc3', -118, -41, 0], ['bayB', 'tc3', 56, -133, 0], ['finish', 'tc3', 38, -133, 3.14]]) {
     await launch(mission);
     await place(x, y, h);
     await page.waitForTimeout(1200);
-    await shot('paint-' + name);
+    await shot((process.env.CN_TAG || 'paint') + '-' + name);
   }
 }
 if (probe === 'revb') {   // geometry of the reverse into B (the mission's own bay judge is on bay A)
