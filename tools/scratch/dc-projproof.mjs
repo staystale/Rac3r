@@ -18,7 +18,7 @@ try {
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(installDriver);
   let frames = 0;
-  const live = [];
+  const live = []; let lastLive = null;
   while (frames < 60 * 900) {
     await page.evaluate((n) => window.__rt.step(n), 60);
     frames += 60;
@@ -31,8 +31,17 @@ try {
     }
     if (frames % 600 === 0) live.push(await page.evaluate(() => `${window.__game.flow.t.toFixed(0)}s:P${window.__game.position}`));
     if (await page.evaluate(() => window.__game.flow.state === 'done')) break;
+    // (through the finish: one frame at a time, so the last place before the end is read)
+    if (await page.evaluate(() => window.__game.flow.entries.some((e) => e.player && e.finish != null))) {
+      const last = await page.evaluate(() => {
+        const g = window.__game; let pos = g.position;
+        for (let i = 0; i < 59 && g.flow.state !== 'done'; i++) { window.__rt.step(1); if (g.flow.state !== 'done') pos = g.position; }
+        return pos;
+      });
+      lastLive = last;
+    }
   }
-  const before = await page.evaluate(() => window.__game.position);
+  const before = lastLive;
   await page.evaluate(() => window.__rt.step(30));
   const out = await page.evaluate(() => {
     const g = window.__game, f = g.flow;
@@ -65,7 +74,7 @@ try {
   }
   console.log(level, 'diff', diff, 'ai', ai, extra, 'errors', errors.length, errors[0] || '');
   console.log('live place every 10 s:', live.join(' '));
-  console.log('end', out.endT, 'live place just before end', before, 'live after', out.live, 'final myPlace', out.myPlace);
+  console.log('end', out.endT, 'live place in the last frames before the end', before, 'live after', out.live, 'final myPlace', out.myPlace);
   for (const r of out.rows) console.log(JSON.stringify(r));
   console.log('FORCED TIE (player no.7, AI 4 2 9, same time) three runs:'); tie.forEach((t) => console.log('  ' + t));
   await page.context().close();

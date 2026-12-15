@@ -82,7 +82,10 @@ export function stagePosition(flow: RaceFlow): number {
   if (!mine) return 1;
   const own = splitsOf(mine.car, flow);
   if (own.filled === 0) return 1;
-  if (FIX.projtime) return projectedPosition(flow, mine, own);
+  // (?projtime: when the stage is over the place is the table's: the cars drive on, the clock
+  // does not)
+  if (FIX.projtime) return flow.state === 'done' && flow.myPlace ? flow.myPlace
+    : projectedPosition(flow, mine, own);
   let ahead = 0;
   for (const entry of flow.entries) {
     if (entry === mine) continue;
