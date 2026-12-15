@@ -122,7 +122,11 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Another car on the track, no score or no split shown at the run\'s end, an AI that '
       + 'sits against the wall, a run that never ends, a '
       + 'board that will not open or a wait that feels long, text cut off on the phone, '
-      + 'anything different with the switch off.',
+      + 'anything different with the switch off. HUD (12-15): while you drive, the box under the '
+      + 'speed shows RUN 1/2, your SCORE so far in PTS and your BEST, in place of the lap time; '
+      + 'the sheet is titled QUALIFYING with POINTS big and the split small under; the first '
+      + 'time, 7 DRIFT cards explain the goal, the judging, how to start and hold a drift, what '
+      + 'costs points and the format (replay from PAUSE > RULES).',
   },
   {
     id: 'aiwide',
