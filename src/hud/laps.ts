@@ -4,7 +4,9 @@
 import { LEVEL } from '../world/state.ts';
 import { COL } from '../world/colours.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
+import { driftHud } from '../game/driftqual.ts';
 import { fmtTime, drawHudPanel, drawHudLabel, LAP_ROW_H } from './widgets.ts';
+import type { DriftHud } from '../game/driftqual.ts';
 import type { HudRace, HudStage, HudGame } from './hudtypes.ts';
 import type { HudRects } from './layout.ts';
 import type { HudRect } from './widgets.ts';
@@ -337,6 +339,22 @@ function fieldSize(game: HudGame): number {
 }
 
 /**
+ * DRIFT QUALIFYING lap panel (?driftevent): RUN n/2 and the score so far, your BEST run under.
+ * @param ctx the HUD canvas
+ * @param drift your run's numbers (game/driftqual.ts driftHud)
+ * @param lapRect the lap panel rectangle
+ * @returns {void}
+ */
+function drawHudLapDrift(ctx: CanvasRenderingContext2D, drift: DriftHud, lapRect: HudRect) {
+  drawHudLabel(ctx, `RUN ${drift.run}/${drift.runs}`, lapRect.x + 8, lapRect.y + 13,
+    { size: 11, weight: 700, col: COL.live });
+  drawHudLabel(ctx, `${drift.score} PTS`, lapRect.x + lapRect.w - 8, lapRect.y + 13,
+    { size: 11, weight: 800, align: 'right', col: COL.hudText });
+  drawHudLabel(ctx, drift.best === null ? 'BEST --' : `BEST ${drift.best} PTS`, lapRect.x + 8,
+    lapRect.y + 26, { size: 9, weight: 600, col: COL.inkSoft });
+}
+
+/**
  * Top-right, under speed: lap counter & timer (circuit levels only).
  * @param ctx
  * @param game the game
@@ -347,6 +365,12 @@ export function drawHudLapTimer(ctx: CanvasRenderingContext2D, game: HudGame, re
   if (LEVEL.subtrack && game.lap) {
     const lapRect = rects.lap;
     drawHudPanel(ctx, lapRect);
+    // (?driftevent: the run's score in place of the lap's clock - drift judging ignores time)
+    const drift = driftHud();
+    if (drift) {
+      drawHudLapDrift(ctx, drift, lapRect);
+      return;
+    }
     const field = fieldSize(game);
     if (field > 1 && game.position) drawHudLabel(ctx, `P${game.position}/${field}`, lapRect.x
       + lapRect.w - 8, lapRect.y + 26,

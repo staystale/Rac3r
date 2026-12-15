@@ -9,6 +9,7 @@ import { LEVEL } from '../world/state.ts';
 import { repair, resetBill } from '../damage.ts';
 import { reset } from '../vehicle.ts';
 import { finishRun, newRun, readDriftCar, stepRun } from '../ai/driftRun.ts';
+import { splitOf } from '../ai/driftJudge.ts';
 import { startHeld, armStart } from './order.ts';
 import { holdRace, loadingNow } from './loading.ts';
 import { startAiRun, stepAiRunFor } from './driftsim.ts';
@@ -18,7 +19,7 @@ import type { Split } from '../ai/driftJudge.ts';
 import type { AiRun } from './driftsim.ts';
 import type { AiEntry } from './state.ts';
 import type { ResultRow } from '../menu/menutypes.ts';
-import type { QualActions, QualCell, QualView } from '../menu/driftsheet.ts';
+import type { QualActions, QualCell, QualRun, QualView } from '../menu/driftsheet.ts';
 import type { SubtrackHit } from '../world/types.ts';
 
 // ms: how long the world shows the end of your run before the board comes up
@@ -126,11 +127,13 @@ const WHY_TEXT: Record<RunEnd, string> = { finished: '', spin: 'YOU SPUN', stop:
 const splitText = (split: Split): string => 'L' + split.line + ' A' + split.angle + ' S'
   + split.style + (split.deduct ? ' -' + split.deduct : '');
 
-/** @returns a run's cell text: its points, its split under; why it ended when it did not finish */
-function cellText(points: number | null, why: RunEnd | null, split: Split | null): string {
-  if (points === null) return '-';
-  if (why === 'finished' || !why) return split ? points + '\n' + splitText(split) : String(points);
-  return '0 ' + why.toUpperCase();
+/** @returns a run's cell: its points big, its split (or why it ended) small under; both always */
+function cellText(points: number | null, why: RunEnd | null, split: Split | null): QualRun {
+  if (points === null) return { big: '-', small: '' };
+  if (why === 'finished' || !why) {
+    return { big: String(points), small: split ? splitText(split) : '' };
+  }
+  return { big: '0', small: why.toUpperCase() };
 }
 
 /**
@@ -159,9 +162,9 @@ function viewOf(active: Qualifying, isSheet: boolean): QualView {
     + (lastSplit ? ' · LINE ' + lastSplit.line + ' · ANGLE ' + lastSplit.angle + ' · STYLE '
       + lastSplit.style + (lastSplit.deduct ? ' · -' + lastSplit.deduct : '') : '')
     + (why && why !== 'finished' ? ' · ' + WHY_TEXT[why] : '');
-  return { title: isSheet ? 'QUALIFYING · FINAL' : 'QUALIFYING',
+  return { title: 'QUALIFYING',
     sub: LEVEL.name + ' · ' + active.order.length + ' DRIVERS · ' + RUNS
-      + ' SOLO RUNS · BEST COUNTS', line: lastLine, rows, wait,
+      + ' SOLO RUNS · BEST COUNTS' + (isSheet ? ' · FINAL' : ''), line: lastLine, rows, wait,
     go: isSheet ? null : { label: 'RUN ' + (myRun + 1) + ' ▶', locked: !turn },
     youPlace: standings(active).indexOf(mine) + 1 };
 }
@@ -311,4 +314,21 @@ export function driftQualInfo() {
       splits: comp.splits.map((split) => split && { ...split }) })),
   run: qual.run ? { t: qual.run.t, progressM: qual.run.progressM, points: qual.run.score.points,
     end: qual.run.end } : null };
+}
+
+/** What the lap panel shows during your drift run (hud/laps.ts): the run, its score, your best. */
+export interface DriftHud { run: number; runs: number; score: number; best: number | null }
+
+/**
+ * Your run for the HUD's score box: which run, its score so far (the judges' total of what has
+ * been done, a whole number; the final points once it has ended) and your best run so far.
+ * @returns the box's numbers; null when no run of yours is on the track
+ */
+export function driftHud(): DriftHud | null {
+  if (!qual || !qual.run || (qual.phase !== 'run' && qual.phase !== 'ending')) return null;
+  const run = qual.run, mine = qual.order[qual.you];
+  const score = run.end ? run.points : run.event ? splitOf(run.score.judge, run.event).total : 0;
+  const best = mine.points.reduce<number | null>((top, value) => value === null ? top
+    : top === null ? value : Math.max(top, value), null);
+  return { run: Math.floor(qual.cursor / qual.order.length) + 1, runs: RUNS, score, best };
 }

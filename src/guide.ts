@@ -154,7 +154,8 @@ const CARDS: GuideCard[] = [
 // opened by main.ts when an event STARTS for the first time on this device (remembered per
 // event in localStorage 'carsim.rulesSeen'), PAUSING the sim before the lights; replayed from the
 // pause menu. key = main.ts eventKind: 'race' (VS AI, circuit), 'rx' (RX race), 'stage' (rally
-// stage), 'highway' (VS AI on the endless road), 'endless' (the endless road, solo).
+// stage), 'highway' (VS AI on the endless road), 'endless' (the endless road, solo), 'drift'
+// (?driftevent: the drift qualifying).
 const NOTICE = (scene: GuideScene) => ({
   x: scene.W / 2 - Math.min(150, scene.W * 0.4), y: scene.H * 0.3 - 26,
   w: Math.min(300, scene.W * 0.8), h: 52,
@@ -229,6 +230,55 @@ export const RULES: Record<string, GuideCard[]> = {
       + 'top speed. Tap HI to go fast again.',
     target: (scene: GuideScene) => scene.L.lowLever,
   }],
+  // ?driftevent: judged solo runs, not a race (docs/specs/drift.md sections 8-9)
+  drift: [
+    {
+      title: 'DRIFT: THE GOAL',
+      text: () => 'You are JUDGED, not raced. Score POINTS (of 100) by drifting well. Speed and '
+        + 'position do not count. Your run, its score so far and your best are here.',
+      target: (scene: GuideScene) => scene.L.lap,
+    },
+    {
+      title: 'JUDGING: LINE + ANGLE',
+      text: () => 'LINE (25): in each bend pass the OUTER zone first, then clip the INNER '
+        + 'cone point, in that order. ANGLE (25): keep the car sideways through the zones.',
+      target: (scene: GuideScene) => scene.carRect,
+    },
+    {
+      title: 'JUDGING: STYLE',
+      text: () => 'STYLE (50): drift FAST, drift most of the lap, and keep the slide smooth. '
+        + 'No jerky steering, no flailing.',
+      target: (scene: GuideScene) => scene.carRect,
+    },
+    {
+      title: 'START A DRIFT',
+      text: (scene: GuideScene) => 'Come into the bend fast, then flick '
+        + (scene.touch ? 'HAND' : 'SPACE (handbrake)') + ' with the gas down to kick the rear '
+        + 'out. Then steer into the slide (countersteer).',
+      target: (scene: GuideScene) => scene.touch ? circles(scene.pedals, ['handbrake'])
+        : scene.hint,
+    },
+    {
+      title: 'HOLD IT',
+      text: () => 'Keep the gas on to keep it sliding; lift off to catch it. Small steering '
+        + 'moves hold the angle. Do not straighten up between the bends.',
+      target: (scene: GuideScene) => scene.touch ? circles(scene.pedals, ['throttle'])
+        : scene.hint,
+    },
+    {
+      title: 'POINTS LOST',
+      text: () => 'Points come OFF for straightening up in a bend, hitting a clip marker '
+        + '(cones), and running off the road. A SPIN, a stop, or leaving the course ends the run '
+        + 'with 0.',
+      target: (scene: GuideScene) => scene.L.lap,
+    },
+    {
+      title: 'THE FORMAT',
+      text: () => 'Qualifying: each driver does 2 SOLO RUNS, one car on the track. Your BEST run '
+        + 'counts. The tandem battles come after.',
+      target: (scene: GuideScene) => scene.L.lap,
+    },
+  ],
   highway: [
     {
       title: 'HIGHWAY RACE',
