@@ -15,6 +15,11 @@ export interface DriftEvent {
   // ?driftevent, per driver: how hard it pushes now, -1 (safe) to 1 (all in): its running score
   // against its target (game/driftdeal.ts driftPush); the ask's angle and speed plan scale by it
   push?: number;
+  // ?driftevent, a tandem CHASE (game/tandemsim.ts): the speed plan's scale that holds the car at
+  // its target gap behind the lead (1: none)
+  pace?: number;
+  // the same chase: a brake (0..1) when it is too close and closing
+  brake?: number;
   // m off the middle (+ inside) past which the car's middle is on the clip markers (the cones)
   markLateral?: number;
 }

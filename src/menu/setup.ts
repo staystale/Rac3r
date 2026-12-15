@@ -286,8 +286,10 @@ font-size:14px';
   // nor has a rally stage: one run, start to finish)
   const lPaint = () => {
     lLbl.textContent = state.laps + (state.laps === 1 ? ' LAP' : ' LAPS');
+    // (a drift event is judged runs and battles, not laps: no lap count, in every mode)
+    const isDrift = FIX.drift && FIX.driftevent && !!level.drift;
     lRow.style.display = (state.opponents || state.rxRace) && !level.endless && !isStage(level)
-      ? '' : 'none';
+      && !isDrift ? '' : 'none';
   };
   addButton(menu, lRow, '−', () => {
     state.laps = Math.max(1, state.laps - 1);

@@ -6,11 +6,13 @@
 // is on the board when it ends.
 import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
-import { repair, resetBill } from '../damage.ts';
 import { reset } from '../vehicle.ts';
 import { finishRun, newRun, readDriftCar, stepRun } from '../ai/driftRun.ts';
 import { splitOf } from '../ai/driftJudge.ts';
-import { startHeld, armStart } from './order.ts';
+import { startHeld } from './order.ts';
+import { readyPlayerCar } from './driftstart.ts';
+import { noteTandemReset, startTandem, stepTandem, stepTandemRun, tandemHud, tandemInfo }
+  from './tandem.ts';
 import { holdRace, loadingNow } from './loading.ts';
 import { startAiRun, stepAiRunFor } from './driftsim.ts';
 import { noteFieldBest } from './driftdeal.ts';
@@ -46,7 +48,7 @@ interface Qualifying {
   order: Competitor[];
   you: number;                       // your place in the order
   cursor: number;                    // the next run: pass * order.length + place
-  phase: 'intro' | 'board' | 'run' | 'ending' | 'sheet';
+  phase: 'intro' | 'board' | 'run' | 'ending' | 'sheet' | 'tandem';
   current: AiRun | null;             // the AI run being simulated
   run: DriftRun | null;              // your run in the world
   doneAt: number;                    // when your run ended (performance.now)
@@ -188,22 +190,7 @@ function showBoard(actions: EndActions): void {
  */
 function beginRun(): void {
   if (!qual) return;
-  const spawn = LEVEL.spawn, car = game.car;
-  repair(car);
-  resetBill(car);
-  reset(car, spawn.x, spawn.y, spawn.heading);
-  shared.lapState.lap = 0;
-  shared.lapState.lapTime = 0;
-  shared.lapState.started = false;
-  shared.lapState.halfway = false;
-  shared.trackProgress = 0;
-  shared.lastOnTrack = null;
-  car._driven = null;
-  car.prevWheels = null;
-  car.simTime = 0;
-  game.cones.reset();
-  armStart();
-  if (shared.renderer && shared.renderer.snap) shared.renderer.snap(car);
+  readyPlayerCar(true);
   qual.run = newRun();
   driftRecStart();   // (?driftrec)
   qual.phase = 'run';
@@ -216,6 +203,10 @@ function beginRun(): void {
  * @param inp this step's input (?driftrec records it)
  */
 export function stepDriftRun(dt: number, inp: CarInput): void {
+  if (qual && qual.phase === 'tandem') {
+    stepTandemRun(dt);
+    return;
+  }
   if (!qual || qual.phase !== 'run' || !qual.run || startHeld()) return;
   const sub = LEVEL.subtrack!;
   readDriftCar(game.car, sub, qual.hit, qual.read);
@@ -230,6 +221,7 @@ export function stepDriftRun(dt: number, inp: CarInput): void {
 /** The RESET button ends your run (game/session.ts doReset). */
 export function noteDriftReset(): void {
   if (qual && qual.phase === 'run' && qual.run) finishRun(qual.run, 'reset');
+  if (qual && qual.phase === 'tandem') noteTandemReset();
 }
 
 /**
@@ -275,8 +267,22 @@ function simulate(active: Qualifying, actions: EndActions): void {
     changed = true;
   }
   if (!changed) return;
-  if (!nextRun(active)) showSheet(active, actions);
+  if (!nextRun(active)) endQualifying(active, actions);
   else active.ui?.update(viewOf(active, false));
+}
+
+/**
+ * The qualifying is over: the tandem battles of the best (game/tandem.ts), or, with no bracket
+ * (one driver), the final sheet.
+ * @param active the qualifying
+ * @param actions what the buttons do
+ */
+function endQualifying(active: Qualifying, actions: EndActions): void {
+  const ranked = standings(active).map((comp) => ({ racer: comp.racer, entry: comp.entry,
+    best: Math.max(0, ...comp.points.map((value) => value ?? 0)), points: [...comp.points] }));
+  active.ui = null;
+  if (startTandem(ranked, actions)) active.phase = 'tandem';
+  else showSheet(active, actions);
 }
 
 /**
@@ -313,8 +319,9 @@ export function stepDriftQual(actions: EndActions): void {
     qual.run = null;
     qual.cursor++;
     if (nextRun(qual)) showBoard(actions);
-    else showSheet(qual, actions);
+    else endQualifying(qual, actions);
   } else if (qual.phase === 'board') simulate(qual, actions);
+  else if (qual.phase === 'tandem') stepTandem(actions);
 }
 
 /**
@@ -323,7 +330,8 @@ export function stepDriftQual(actions: EndActions): void {
  */
 export function driftQualInfo() {
   if (!qual) return null;
-  return { phase: qual.phase, cursor: qual.cursor, you: qual.you, simMs: Math.round(qual.simMs),
+  return { phase: qual.phase, tandem: qual.phase === 'tandem' ? tandemInfo() : null,
+    cursor: qual.cursor, you: qual.you, simMs: Math.round(qual.simMs),
     runs: qual.order.map((comp) => ({
       player: comp.racer.player, points: [...comp.points], ends: [...comp.ends],
       splits: comp.splits.map((split) => split && { ...split }) })),
@@ -332,7 +340,8 @@ export function driftQualInfo() {
 }
 
 /** What the lap panel shows during your drift run (hud/laps.ts): the run, its score, your best. */
-export interface DriftHud { run: number; runs: number; score: number; best: number | null }
+export interface DriftHud { run: number; runs: number; score: number; best: number | null;
+  battle?: { n: number; role: 'LEAD' | 'CHASE' } }
 
 /**
  * Your run for the HUD's score box: which run, its score so far (the judges' total of what has
@@ -340,6 +349,7 @@ export interface DriftHud { run: number; runs: number; score: number; best: numb
  * @returns the box's numbers (0 points before your run starts); null when there is no qualifying
  */
 export function driftHud(): DriftHud | null {
+  if (qual && qual.phase === 'tandem') return tandemHud();
   if (!qual || qual.phase === 'sheet') return null;
   const run = qual.run, mine = qual.order[qual.you];
   const score = !run ? 0 : run.end ? run.points

@@ -97,11 +97,18 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'driftevent',
     added: '2026-12-15',
-    name: 'DRIFT EVENT, SOLO QUALIFYING: every competitor does 2 solo runs of the drift track, one '
-      + 'car on the track, the best counts; a board between runs, a sheet at the end',
+    name: 'DRIFT EVENT: solo qualifying (2 runs each, the best counts), then the TANDEM BATTLES of '
+      + 'the best (Top 16 / 8 / 4 by the field): head to head, lead and chase, a bracket board',
     where: 'Test link + &drift=1&driftevent=1: TRACK SELECT, DRIFT, EBISOO MINIMART, a drift '
       + 'car, VS AI with 5 or more opponents (the AI number is the number of competitors)',
-    try: 'A board shows the order; START RUN, the lights, drive the lap (spin, stop or run off the '
+    try: 'TANDEM (12-15): after the qualifying the best are in a bracket, 1st against last. A '
+      + 'battle is 2 runs: you LEAD one (judged as qualifying) and CHASE one (judged on staying '
+      + 'close, copying the lead\'s line and angle; passing, touching or spinning costs points); '
+      + 'the higher total wins, a draw is ONE MORE TIME. The other battles are worked out while '
+      + 'you wait; the board shows each round, a final sheet names the winner. The box shows LEAD '
+      + 'or CHASE, BATTLE n, RUN k/2 and your points; 4 cards the first time. The pre-race menu '
+      + 'has NO LAP COUNT for a drift event. QUALIFYING: A board shows the order; START RUN, the '
+      + 'lights, drive the lap (spin, stop or run off the '
       + 'road and the run scores 0); the board fills in with the field\'s runs while you wait; '
       + 'run 2, '
       + 'then the sheet: rank, best, both runs. RESTART makes a new event. A run is judged out of '
@@ -109,7 +116,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'ANGLE 25, STYLE 50, less deductions; the split is under each score and in the line '
       + 'after your run. The AI drives the course now (most finish) and the higher difficulties '
       + 'score more.',
-    wrong: 'Another car on the track, no score or no split shown at the run\'s end, an AI that '
+    wrong: 'In a battle: the other car ramming you or sitting in the wall, a chase car that '
+      + 'never keeps up, a battle that never ends, no board between runs, a laps row in the '
+      + 'setup. Qualifying: another car on the track, no score or no split shown at the run\'s '
+      + 'end, '
+      + 'an AI that '
       + 'sits against the wall, a run that never ends, a '
       + 'board that will not open or a wait that feels long, text cut off on the phone, '
       + 'anything different with the switch off. HUD (12-15): while you drive, the box under the '

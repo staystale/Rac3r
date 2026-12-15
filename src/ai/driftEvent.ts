@@ -222,14 +222,14 @@ export interface PathSpot {
  * @param base the driver's own controls this step
  * @returns the controls
  */
-export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInput): DriveInput {
+function driftControls(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInput): DriveInput {
   if (!ctx.drift || spot.path !== drv.main) return base;
   const { state, traits } = drv, { car } = spot;
   const read = roadReading(car, spot.path, spot.nearIdx, spot.idx, spot.speed);
   // (a driver behind its target pushes: more angle asked, a faster plan; ahead, it plays safe)
   const push = ctx.drift.push ?? 0;
   const pace = (PACE_SKILL_0 + (1 - PACE_SKILL_0) * Math.max(0, Math.min(1, traits.skill)))
-    * (1 + GAINS.pushSpeed * push);
+    * (1 + GAINS.pushSpeed * push) * (ctx.drift.pace ?? 1);
   const vWant = Math.min(state.vT * pace, slidePlan(car, spot.path, spot.nearIdx, spot.idx) * pace);
   const half = (drv.level.subtrack?.width ?? 12) / 2;
   const ref: DriftRef = { ...read, vWant,
@@ -247,4 +247,20 @@ export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInpu
   state.steerHold = null;
   return { steer: out.steer, throttle: out.throttle, brake: out.brake,
     handbrake: out.handbrake };
+}
+
+/**
+ * The controls of a drift event's drive, and a tandem chase's own brake over them: a chaser too
+ * close and closing lifts and brakes (DriftEvent.brake), never to ram the lead.
+ * @param drv the driver
+ * @param ctx what the game tells the driver (drift: the event's ask)
+ * @param spot where the driver is on its path
+ * @param base the driver's own controls this step
+ * @returns the controls
+ */
+export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInput): DriveInput {
+  const out = driftControls(drv, ctx, spot, base);
+  const stop = ctx.drift?.brake ?? 0;
+  if (stop <= 0) return out;
+  return { ...out, throttle: 0, brake: Math.max(out.brake, stop), handbrake: 0 };
 }
