@@ -9,6 +9,8 @@
 // is the roster's cars too).
 
 /** A car's shape as it rolls. */
+import { BATCH17_ROLL } from '../cars17tables.ts';
+
 export interface RollShape { round: number; side: number }
 
 const SHAPES: Record<string, RollShape> = {
@@ -205,6 +207,7 @@ const SHAPES: Record<string, RollShape> = {
   'sylvya-s15': { round: 0.5, side: 0.5 }, 'madza-rx7': { round: 0.5, side: 0.5 },
   'toyoter-chasah': { round: 0.4, side: 0.7 }, 'nissun-skylane': { round: 0.45, side: 0.6 },
   'honder-ess2000': { round: 0.55, side: 0.6 }, 'smurt-roadstar': { round: 0.6, side: 0.6 },
+  ...BATCH17_ROLL,
 };
 
 // the dig: its chance at round 0, and the share of the spin it leaves

@@ -1,5 +1,6 @@
 // The clean PIXEL CAR sprite: one cached sprite per livery, generated on an integer grid.
 import { isSpriteLost } from './spriteguard.ts';
+import { BATCH17_SPOTS } from "./cars17profiles.ts";
 import { shade } from "../render.ts";   // hoisted, only called at draw time (no cycle)
 import { SPRITE_PPM } from "./shared.ts";
 import { LOOKS } from "./carlooks.ts";
@@ -671,7 +672,7 @@ function paintRaceNumber(spr: SpriteCtx): void {
     citarro: [0.5, 2],
     roadstar: [0.66, 1],
     proto: [0.24, 2], lmp1: [0.24, 2],
-  }[kind] || [0.365, 2];
+  }[kind] || BATCH17_SPOTS[kind] || [0.365, 2];
   numPanel(spr, along(numSpot[0]), numSpot[1]);
 }
 

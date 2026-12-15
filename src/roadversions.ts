@@ -56,9 +56,15 @@ const PAIRS: Record<string, number[]> = {
   ...(FIX.supradrift ? { 'toyoter-soopra': [7, 3, 4, 4, 8] } : {}),
   ...(FIX.zdrift ? { 'nissun-350zed': [6, 3, 4, 4, 8] } : {}),
   ...(FIX.e46drift ? { 'em3-e46': [7, 3, 4, 4, 8] } : {}),
+  // car batch 17: the new road Twingo's stock, and the Fiester's and Passatt's (their roster
+  // levels) while their switch is on
+  ...(FIX.twingo ? { 'renolt-twingo': [4, 3, 4, 4, 8] } : {}),
+  ...(FIX.fiestar4 ? { 'fiester-mk7': [3, 3, 3, 3, 8] } : {}),
+  ...(FIX.passattfr ? { 'folks-passatt20': [3, 3, 3, 4, 8] } : {}),
 };
 // the folkrace cars: their cage and roof board are painted in (rxcarlooks.ts folkRoof)
-const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk']);
+const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk',
+  ...(FIX.passattfr ? ['folks-passatt20'] : [])]);
 
 /**
  * Whether a car is drawn and run as its road version (the switch on and the car one of the pairs).

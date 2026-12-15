@@ -56,7 +56,7 @@ function fiesterCabin(spr: SpriteCtx): void {
  * corners; shaded the TS010's way.
  * @param spr the painting context
  */
-function paintFiester(spr: SpriteCtx): void {
+export function paintFiester(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * fiesterPlan(x / (len - 1)));
   // the shoulder line and the slope under it, the arches' crests

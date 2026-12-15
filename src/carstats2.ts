@@ -5,6 +5,7 @@
 // switch is passed and deleted.
 import type { CarStat } from './ai/types.ts';
 import { FIX } from './core/fixes.ts';
+import { BATCH17_STATS } from './carstats17.ts';
 
 const BATCH_ROWS: Record<string, CarStat> = {
   // (measured alone: tools/carstats.mjs sixcento-kit with SIXCENTO=1; no published rally figures)
@@ -401,5 +402,5 @@ const ROAD_ROWS: Record<string, CarStat> = {
 };
 
 /** The batches' numbers (the road versions' over their rally rows). */
-export const BATCH_CAR_STATS: Record<string, CarStat> = { ...BATCH_ROWS,
+export const BATCH_CAR_STATS: Record<string, CarStat> = { ...BATCH_ROWS, ...BATCH17_STATS,
   ...ROAD_ROWS };

@@ -13,6 +13,26 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'cars17',
+    added: '2026-12-15',
+    name: 'Car batch 17, the thin classes: Renolt Twingo RS 133 (and its R2), Fjord Fiester '
+      + 'Rally4, '
+      + 'Porch 962C, Madza 787B, Ordi R10 TDI, Toyoter Tundrah Trophy Truck, El Torro Locko, '
+      + 'Jon Dear 8R 410, Folksvagon Passatt Folkrace, Folksvagon I.D. Arr, Honder S800',
+    where: 'Test link + &twingo=1&fiestar4=1&porch962=1&madza787=1&ordir10=1&tundratt=1'
+      + '&torolocko=1&jondear=1&passattfr=1&idr=1&s800=1&buildlist=1&racegrip=1 (any one switch '
+      + 'alone works): pick each new car in the Test garage by its class (Group C, LMP1, Trophy '
+      + 'truck, Monster truck, Tractor, Hillclimb Unlimited, Sports up to 1.2 L); upgrade the '
+      + 'Twingo, the Fiester (ENGINE 6, BODY 6, SUSPENSION 7, DRIVETRAIN 6) and the Passatt '
+      + '(ENGINE 4, BODY 5, SUSPENSION 4) to their race levels',
+    try: 'Drive each car on a fitting level (circuit, rally stage, hill climb); its size, weight, '
+      + 'power and sound against the real car; the race builds at their levels (flares, wing, '
+      + 'cage). The Madza 787B has no rotary sound yet: it uses the four-cylinder note.',
+    wrong: 'Looks unlike the real car, too fast or too slow for its class, a race build not '
+      + 'entering its series, the Fiester losing its engine swap at ENGINE 9, anything different '
+      + 'with every switch off.',
+  },
+  {
     id: 'drift',
     added: '2026-12-15',
     name: 'DRIFT TRACK (Ebisoo Minimart) and the AI that drifts there: a slide controller in '

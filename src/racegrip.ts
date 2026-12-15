@@ -46,6 +46,9 @@ const SERIES_OF: Record<string, string> = {
   'drift-s13': 'drift', 'sylvya-s15': 'drift', 'madza-rx7': 'drift', 'toyoter-chasah': 'drift',
   'nissun-skylane': 'drift', 'toyoter-soopra': 'drift', 'nissun-350zed': 'drift',
   'em3-e46': 'drift',
+  ...(FIX.twingo ? { 'renolt-twingo': 'rally' } : {}),
+  ...(FIX.fiestar4 ? { 'fiester-mk7': 'rally' } : {}),
+  ...(FIX.passattfr ? { 'folks-passatt20': 'folk' } : {}),
   'volvoh-240folk': 'folk', 'sarb-900folk': 'folk', 'volvoh-740folk': 'folk',
 };
 
