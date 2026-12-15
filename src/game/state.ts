@@ -39,6 +39,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   _projK?: number;   // ?projtime: the driver's own factor on its predicted stage time
   _traits?: Traits;   // ?projtime: its driver's traits (game/grid.ts)
   _predRaw?: number; _predAt?: (dist: number) => number;   // ?projtime: its plan (raceflow.ts)
+  _skillK?: number;   // ?projtime: the skill part of its driven ratio
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
   driverName?: string;   // ?names: an AI racer's driver name (drivernames.ts)
   // the levels it was launched at (its class by them - carclass.ts classMates)

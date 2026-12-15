@@ -35,8 +35,8 @@ try {
         const fb = (c._predT || Infinity) * (c._projK ?? 1);
         rows.push({ i, share: Math.max(0, prog) / fin, elapsed, fb,
           lin: rf.projectedTime(elapsed, Math.max(0, prog) / fin, fb),
-          pln: rf.plannedProjection(c, elapsed, Math.max(0, prog), fin, fb),
-          full: rf.projectedStageTimeAt(f, e, fin, fin) });
+          pln: rf.stageEstimate(f, e, fin).t,
+          full: rf.stageEstimate(f, e, fin).t + rf.stageEstimate(f, e, fin).extra });
       });
       return { t: f.t, rows, left: f.entries.filter((e) => e.finish == null).length };
     });

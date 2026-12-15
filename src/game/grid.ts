@@ -18,6 +18,7 @@ import { onTrack, querySubtrack } from "../world/tyrewall.ts";
 import { START_STEP, ROLL_BACK } from './order.ts';
 import { shared, game } from './state.ts';
 import { FIX } from '../core/fixes.ts';
+import { STAGE_PLAN_RATIO } from '../raceflow.ts';
 import { racerCount } from './racercount.ts';
 import { layStageTracks } from './stagetracks.ts';
 import { prefillStageSplits } from './stagepos.ts';
@@ -284,7 +285,17 @@ function driverSpread(driverSeed: number): number {
 // Whaanga at MOBILE, GAME and REAL): 1.03-1.07, mean 1.05 (STAGE_DRIVEN_RATIO 1.12 was the
 // pre-aiwide figure); the skill spread keeps cars with equal plans (the pace cap) apart: a skill-1
 // driver 2 % under it, a skill-0 one 2 % over (the plan's pace holds the rest of the skill)
-const DRIVEN_RATIO = 1.05, SKILL_SPREAD = 0.04;
+const SKILL_SPREAD = 0.04;
+
+ * The skill part of a stage driver's ratio: a better driver runs under the field's, a worse
+ * one over.
+ * The skill part of a stage driver's ratio: a better driver runs under the field's, a worse one over.
+ * @param skill its skill, 0..1
+ * @returns the factor on the field's ratio
+ */
+function skillFactor(skill: number): number {
+  return 1 + SKILL_SPREAD * (0.5 - skill);
+}
 
 /**
  * The driven / planned time a stage driver is expected to run at, from its skill.
@@ -292,7 +303,7 @@ const DRIVEN_RATIO = 1.05, SKILL_SPREAD = 0.04;
  * @returns the factor on its plan
  */
 function drivenRatio(skill: number): number {
-  return DRIVEN_RATIO * (1 + SKILL_SPREAD * (0.5 - skill));
+  return STAGE_PLAN_RATIO * skillFactor(skill);
 }
 
 /**
@@ -323,6 +334,7 @@ function placeStageCar(car: GameCar, pace: number, rel: number,
   // stage when it ends) is projected from its plan x its driven ratio
   if (FIX.projtime) {
     car._projK = driven;
+    car._skillK = skillFactor(skill);
     // (its plan for the projection: the total before any spread, and the plan to a distance)
     car._predRaw = homeAt;
     const plan = lineTimes(LEVEL, car.spec, pace, LEVEL.stage!.finish);
