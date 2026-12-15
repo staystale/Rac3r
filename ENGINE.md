@@ -282,14 +282,6 @@ MISTAKES THAT SPIN (left as built, no owner decision; `driverSlide.ts spinChance
 is never caught (no catch, no understeer lift) and past the apex the throttle is held 1.2 s with the
 wheel held 0.7 of the lock into the corner. MEASURED: the cars do not spin from it (TODO-DONE
 bug 9: 0 spins in 160 runs), so it is inert in practice.
-THE CORNER PLAN FROM THE GROUND'S OWN GRIP CURVE (?aicorner, under test; docs/specs/ai-tuning.md; `ai/cornerGrip.ts`,
-`line.ts planSpeeds`, `ai/patchPlan.ts`). `finishPath` / `regripPath` read each line point's surface peakK (a puddle: the
-ground under it) into `point.peakK` (`groundPeakK`, only with the switch); `planSpeeds` plans the corner speed x
-sqrt(`cornerMargin(peakK, steady speed)`): 1 / (1 + 0.26 x (peakK - 1)) (gravel 2.4: x0.73 on the grip, x0.85 on the
-speed), none at and under 15 m/s, whole from 25 m/s; tarmac, wet and race tarmac none (a dry lap is identical).
-`planColdCorners` (end of `planPatches`): a point with radius under 150 m is planned for the lowest ICE / SNOW / PACKED
-SNOW grip within 10 m of it, in full (a patch under 15 m was not planned at all); puddles and the road's own surface
-changes are left as they were. Off: as before.
 THE SLIDE CONTROLLER AND DRIFT EVENTS (?drift, under test; docs/specs/drift.md; `ai/driftControl.ts`,
 `ai/driftEvent.ts`, `ai/driftScore.ts`, `world/driftevent.ts`, `world/levels/drifttrack.ts`). INSIDE THE ONE AI: a
 level's `drift` data (the event's ask, `{ angle, zones }`) reaches the driver as `ctx.drift` (`game/ai.ts`, only

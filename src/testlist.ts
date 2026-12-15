@@ -105,18 +105,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'with every switch off.',
   },
   {
-    id: 'aicorner',
-    added: '2026-12-15',
-    name: 'AI CORNER SPEED BY THE GROUND: loose ground (gravel, sand, snow, dirt) is taken with a '
-      + 'margin from the surface\'s own grip curve; ice and snow patches in a corner are planned',
-    where: 'Test link + &aicorner=1: any rally stage (Fafe, Sardinia, Estonia), a Dakar stage, '
-      + 'Corsica; AI on any difficulty',
-    try: 'Watch the AI at the top difficulties on gravel: they should stay on the road in the '
-      + 'bends instead of running wide into the grass. Tarmac laps are unchanged.',
-    wrong: 'AI clearly slower on tarmac, crawling on gravel, still sliding wide at every bend, '
-      + 'anything different with the switch off.',
-  },
-  {
     id: 'driftevent',
     added: '2026-12-15',
     name: 'DRIFT EVENT, SOLO QUALIFYING: every competitor does 2 solo runs of the drift track, one '
