@@ -49,6 +49,7 @@ export const LAP_METRES: Record<string, number> = {
   'mexico': 2520.0,
   'moanaco': 1629.2,
   'monza': 2889.3,
+  'mugello': 2624.1,
   'naffcar': 1012.7,
   'nitrousnook': 1348.8,
   'nordschlep': 10420.0,
