@@ -13,6 +13,8 @@ await page.waitForFunction('window.__game', null, { timeout: 30000 });
 await page.waitForTimeout(1500);
 // (a scripted driver often runs off: another seed until your run scores)
 let out = null;
+// (the run's end rules loosened for your run, so the scripted driver finishes the lap and scores)
+await page.evaluate(async () => Object.assign((await import('/src/ai/driftRun.ts')).RULES, { offM: 60, spinS: 99, stopS: 99 }));
 for (let seed = 12; seed < 24 && !out; seed++) {
 await page.evaluate(() => window.__game.launch('ebisoo', 'drift-s13', { ai: 3, diff: 2 }));
 const info = () => page.evaluate(async () => (await import('/src/game/driftqual.ts')).driftQualInfo());
@@ -40,6 +42,7 @@ const mine = st.runs.find((r) => r.player).points[0];
   if (mine > aiBefore) out = { seed, ...{ mine, aiBefore, t } };
   else console.log('seed', seed, 'did not lead (' + mine + ' vs ' + aiBefore + ')');
 }
+if (!out) { console.log('no seed where you led'); process.exit(1); }
 const { mine, aiBefore, t } = out;
 console.log(JSON.stringify({ aiBestBeforeYourRun: aiBefore, yourRun1: mine, seed: out.seed, fieldBestSeenByAI: Math.round(t * 10) / 10 }));
 console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
