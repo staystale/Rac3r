@@ -24,9 +24,10 @@ await page.click('#menu button.go');
 await page.evaluate(async () => {
   const game = window.__game, circuit = await import('/src/ai/circuit.ts'), traits = await import('/src/ai/traits.ts');
   const drv = circuit.createAIDriver(game.level, traits.aiTraits(4, 0, 1, 12));
+  drv.relocate();
   // the driver is asked ONCE PER PHYSICS STEP (a slow headless frame runs many steps on one input): getters keyed by the step's car._p
   let key = null, cur = null;
-  const ask = () => { if (game.car._p !== key) { key = game.car._p; cur = drv.drive(game.car, 1 / 120, { cars: [], lap: 1, laps: 1, drift: game.level.drift }); } return cur; };
+  const ask = () => { if (game.car._p !== key) { key = game.car._p; cur = drv.drive(game.car, 1 / 120, { cars: [], lap: 1, laps: 1, drift: { ...game.level.drift, push: 0 } }); } return cur; };
   game.input.update = () => ({ get steer() { return ask().steer; }, get throttle() { return ask().throttle; }, get brake() { return ask().brake; }, get handbrake() { return ask().handbrake; }, reverse: 0, shiftUp: false, shiftDown: false });
 });
 let info = null;
