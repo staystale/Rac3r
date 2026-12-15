@@ -53,6 +53,16 @@ try {
     }
     return order;
   });
+  if (process.env.PICS) {
+    // (the results screen at both phone sizes, printed as base64 lines: PNG <name> <data>)
+    for (const [wid, hei] of [[844, 390], [390, 844]]) {
+      await page.setViewportSize({ width: wid, height: hei });
+      await page.evaluate(() => window.__rt.step(90));
+      await page.waitForTimeout(300);
+      const buf = await page.screenshot({ type: 'png' });
+      console.log('PNG', level + '-d' + diff + '-' + wid + 'x' + hei, buf.toString('base64'));
+    }
+  }
   console.log(level, 'diff', diff, 'ai', ai, extra, 'errors', errors.length, errors[0] || '');
   console.log('live place every 10 s:', live.join(' '));
   console.log('end', out.endT, 'live place just before end', before, 'live after', out.live, 'final myPlace', out.myPlace);
