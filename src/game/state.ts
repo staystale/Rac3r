@@ -8,7 +8,7 @@ import type { AiTune } from '../ai/tune.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Car, CarInput } from '../vehicle.ts';
 import type { DamageCar, DamageState } from '../damage.ts';
-import type { LooseObstacle } from '../ai/types.ts';
+import type { LooseObstacle, Traits } from '../ai/types.ts';
 import type { RoadFrame } from '../ai/types.ts';
 import type { createCones } from '../cones.ts';
 import type { createMarks } from '../marks.ts';
@@ -37,6 +37,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   _hwS?: number;   // its road distance last step (the hint for the next frame)
   _jokers?: number; _cutPen?: number; _prog?: number; _predT?: number;
   _projK?: number;   // ?projtime: the driver's own factor on its predicted stage time
+  _traits?: Traits;   // ?projtime: its driver's traits (game/grid.ts)
   _predRaw?: number; _predAt?: (dist: number) => number;   // ?projtime: its plan (raceflow.ts)
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
   driverName?: string;   // ?names: an AI racer's driver name (drivernames.ts)

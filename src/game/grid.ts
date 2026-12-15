@@ -516,6 +516,7 @@ export function spawnAI(count: number = racerCount()) {
     car._prog = undefined;
     car._stageStart = undefined;
     if (LEVEL.stage) {
+      if (FIX.projtime) car._traits = drv.traits;
       if (placeStageCar(car, drv.traits.pace, slot - shared.gridSlot,
         drv.traits.seed) === 'home') {
         game.aiDone!.push(car);
