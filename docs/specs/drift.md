@@ -146,3 +146,79 @@ ROUND 2 (each tried against the table above, same seeds; kept only if better):
 - No in-game drift score display (`ai/driftScore.ts` is the pure scorer; HUD is a later round).
 - Rally stage slides (`angle` 0.15 to 0.25) and Story / Test mode drift events set `ctx.drift`;
   not built here.
+
+## 8. The drift event: SOLO QUALIFYING (?driftevent, with ?drift)
+
+Owner 12-15: a drift event runs like a real one (D1GP, Formula Drift), not by position: judged solo
+runs first (this step), tandem battles later. The AI count is the number of COMPETITORS; only one car
+is on the track at a time. Off (`?driftevent` absent), nothing here runs: the race is as before.
+
+THE FORMAT (data on the event; built in `ai/driftRun.ts`, `game/driftqual.ts`):
+- Competitors: you and the AI count's opponents (AI 8 = you + 8). The AI count 0 is a practice
+  qualifying of one. The run order is the grid draw (`shared.gridSlot`): your place in the order is
+  the slot the setup would give you; the AI take the other places in the field's order.
+- Each competitor does TWO SOLO RUNS. Pass 1: everyone's run 1 in the order, then pass 2: everyone's
+  run 2 in the same order. One car on the track: the level's spawn (Ebisoo: 10 m before the line), a
+  standing start, the start lights, through the line, ONE LAP, to the line again (716 m on Ebisoo), no
+  other car.
+- The BEST of the two runs counts. The order of the table: best score, then the other run's, then the
+  run order.
+- After every run a standings table (the scoreboard) shows everyone's runs so far.
+
+THE JUDGING (the scorer of section 4, unchanged: `scoreStep`; the angle, the speed over 50 km/h, the
+line through the clip zones, the combo) and a run's own rules (`ai/driftRun.ts`, the same code for you
+and for every AI):
+- A run is over when the car has driven the lap from the start (arc length along the lap, 716 m: the
+  10 m run-up and the 706 m lap) and its score is the scorer's sum, a whole number.
+- ENDED, 0 POINTS (the run is stopped where it happens; the numbers are `RULES` in `ai/driftRun.ts`): a
+  SPIN (the car's heading 70 deg or more off its travel at over 3 m/s for 1.5 s), a STOP (under 1 m/s
+  for 8 s, counted from the green), OFF THE COURSE (the car's middle more than 3.5 m past the road's
+  edge, which is the armco, for 1 s), the RESET button, or 150 s without finishing.
+- Where the numbers came from (`tools/scratch/cv-qualsim.mjs`, 8 AI x 2 runs on Ebisoo against the REAL
+  armco, the AI of section 6): a spin held 0.4 s and 1 m past the edge for 1 s ended 16 of 16 runs at
+  difficulty 2 (and 79 of 80 over difficulties 0-4); 1.5 s, 3.5 m and 8 s let 5 of 80 finish (below).
+  No number here is a target: they are what a swing, a wall and a stall look like in the data.
+
+HOW YOUR RUN FITS: the order is a queue. Your turn: the car on the spawn, the start lights (the
+game's own: red, red, red, green), the world as in any practice; the run ends at the lap's end or on a
+rule above, the world stands still for a moment and the BOARD comes up (the results pane).
+THE AI'S RUNS ARE SIMULATED, NOT SHOWN: each is the real AI driver (`createAIDriver` with the event's
+ask, so skill moves the score as measured in section 6) on the real car physics (the same ground,
+fence and damage steps the game gives an AI car), one at a time, in the background, with a frame
+budget, while the board is up. Why: a real event shows a few runs and lists the rest, and a run is 40
+to 90 s: watching 16 of them is 15 minutes. You watch none. The board fills in as each run is done.
+The runs before your turn are simulated when the event starts; the rest of the pass when you have
+driven; so you wait for the simulation only on the board, never in a run.
+
+HOW IT ENDS: after the last run, the QUALIFYING SHEET (the results pane: rank, car, best, run 1,
+run 2), then RESTART (a new qualifying, new order), TRACK SELECT, MAIN MENU. No podium: it is a
+qualifying, not a final.
+
+HUD: no new banner. The run's score is shown at the run's end on the board (nothing in the game
+shows a score as a number while driving: the HUD has no corner score and no floating numbers); the
+lap panel's clock is as ever.
+
+BUILT, MEASURED (12-15):
+- THE FIELD AGAINST THE ARMCO (node, `cv-qualsim.mjs`, 8 AI x 2 runs, the car drift-s13, seed 3, the numbers
+  above): runs that finished / ended by a spin / off / a stop, by difficulty 0 to 4: 1 / 5 / 5 / 5; 2 / 6 /
+  1 / 7; 2 / 3 / 0 / 11; 0 / 6 / 0 / 10; 0 / 6 / 0 / 10 (of 16 each). Finished runs score 3 to 56 points.
+  So 5 of 80 AI runs finish and most fields are all zeros with a few small scores. WHY: the drift AI of
+  section 6 was fitted with no fence (the node tool has no `clampWorld`); with the real armco it runs wide
+  at the first bends (the 70 m of road after the line holds R 40 +60 deg then R 28 -70 deg at 22 m/s) and
+  ends against the wall, in a spin, or still. Tried and dropped (not better): a smaller ask (angle 0.2 and 0.3 at difficulty 2 and 4, the strict numbers:
+  1, 0, 0 and 0 of 16 finish), the game's own put-back of a car that stood still for 4 s (it came back into
+  the same wall: 2 of 32 finish, 20 of 32 ran to the 150 s cap). The event is the judge; the AI's survival is the AI's own
+  work (CK / the drift lane).
+- PLAYER AND AI THROUGH THE SAME JUDGE, the real game (`cv-qualify.mjs`, 844x390 and 390x844): a field of 8 AI
+  (9 drivers, 18 runs): every run scored or ended by its rule, the best of two counts, the sheet's order is
+  the best, then the other run, then the run order (the check reads the sheet's DOM and the state:
+  `rankOk`). A scripted driver (the race AI, no drift ask) finished both runs on your car: 17 and 8 points.
+  The same AI with the drift ask on your car (1 of 16 runs finished: 2 points).
+- THE WAIT (the board's frames give the simulated runs 40 ms each, the world drawn behind): 8 AI on this
+  desktop: 4.8 to 7 s of simulation (about 250 us a step, 120 steps a second, 16 runs of 8 to 150 s each);
+  with the CPU throttled 4x (the phone-class budget of tools/framecheck.mjs): 25 s of simulation, 59 s on
+  the boards in all (a software-drawn page behind), the whole event 103 s with an idle driver (two runs of
+  5 to 14 s). Worst case: every run to the 150 s cap, 16 x 150 s x 120 = 288 k steps. The runs before your
+  turn are simulated before your first run, the rest after each of yours: three waits.
+- RESTART x6 with a field of 3: the heap after GC 35.8 to 37.2 MB, the DOM 65 nodes every time; the same
+  restarts with the event off grow 36.6 to 39.7 MB (the game's own field build), so the event adds none.

@@ -124,7 +124,8 @@ const MARKS = clipMarks();
 const START = alongTrack(EBISOO_SUBTRACK, 0, 0, 0, 1)[0];
 const HEAD = EBISOO_SUBTRACK.pts[0].heading;
 
-export const EBISOO_EVENT: DriftEvent = { angle: EBISOO_ANGLE, zones: MARKS.zones };
+export const EBISOO_EVENT: DriftEvent = { angle: EBISOO_ANGLE, clipLateral: EBISOO_CLIP_M,
+  zones: MARKS.zones };
 
 const PROPS: Prop[] = [
   { kind: 'gantry', x: START[0], y: START[1], wid: 16, rot: Math.PI / 2 },

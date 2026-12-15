@@ -310,6 +310,21 @@ driven twice turned half round (a loop that always closes), 12 m of racetarmac, 
 tight bend (`autoKerbs`), armco on each bend's outside, a paint ring and three cones inside each apex (the
 event's zones), gantry, grandstand. `tools/scratch/_driftai.mjs` measures the AI on it (per-lap score,
 `_driftshots.mjs` photographs it).
+THE DRIFT EVENT: SOLO QUALIFYING (?driftevent with ?drift; docs/specs/drift.md section 8; `game/driftqual.ts`,
+`game/driftsim.ts`, `ai/driftRun.ts`, `menu/driftsheet.ts`). `startField` (game/session.ts) calls `startDriftQual()`
+after `spawnAI`: the AI entries leave `game.ai` (nothing else is on the track), you stand on the spawn, the order is
+the grid draw (`shared.gridSlot`), and the world waits (`shared.paused`) behind the BOARD (the results pane,
+`menu.qualify`). Each competitor does 2 solo runs (pass 1 everyone, pass 2 everyone). YOUR run is in the world:
+the start lights (`armStart`), `stepDriftRun` (game/loop.ts stepWorld) reads the car (`readDriftCar`) and
+`stepRun` scores it with the scorer of section 4 and ends it on a rule (`RULES`: spin 70 deg for 0.4 s, still
+under 1 m/s for 5 s, 1 m past the road edge for 1 s, 150 s, RESET; ends 0 points). The AI's runs are SIMULATED
+(`startAiRun` / `stepAiRunFor`): the same car physics and ground steps as `game/ai.ts stepAICar` (clampWorld, hit,
+applyGround, driver, step, tripCheck, stepTipping; no fuel, damage wear, trailers, other cars or cones), the driver
+with the event's `ctx.drift` and a seed of its own per run, judged by the same `stepRun`; `stepResults`
+(menuflow.ts) gives them 12 ms of each frame while the board is up, and the board's table fills in per run.
+The sheet is `menu.qualifySheet` (rank, car, best, run 1, run 2) with the results pane's buttons. `driftQualInfo()`
+reads the state for tools: `tools/scratch/cv-qualsim.mjs` (node: the AI runs and their ends), `cv-qualify.mjs`
+(browser: the whole event, pictures, the wait).
 THE UNDERSTEER FLOOR (the default since 11-28, was `?understeer`; `driverPedals.ts pedals`): a
 sliding front brakes at `UNDER_BRAKE` (0.35) only while the car is over its target speed; under
 it the understeer only lifts (`throttleFor`). From 0.85 of the target (before) it was 60-90 % of

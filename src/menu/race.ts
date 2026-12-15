@@ -17,7 +17,7 @@ import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 import { racerLabel } from './racername.ts';
 
 // the most letters of a name on a narrow screen: with a BEST column, or without one
-const NAME_CAP = 7, NAME_CAP_WIDE = 10;
+export const NAME_CAP = 7, NAME_CAP_WIDE = 10;
 
 /**
  * IN-SESSION PAUSE (spec §4 step 3): the track and car stay loaded until you leave. Car swap
@@ -168,7 +168,7 @@ function formatKm(metres: number) {
  * @param panel the results pane
  * @param act the results actions ({ restart, tracks, menu })
  */
-function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsActions) {
+export function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsActions) {
   addButton(menu, panel, 'RESTART ▶', () => {
     stopResultsPulse();
     hideMenu(menu);
@@ -206,7 +206,7 @@ function addRepairsLine(panel: HTMLElement, racers: ResultRow[]) {
  * @param cls the row class
  * @param label the racer's name (racername.ts)
  */
-function addRacerCells(grid: HTMLElement, racer: ResultRow, cls: string, label: string) {
+export function addRacerCells(grid: HTMLElement, racer: ResultRow, cls: string, label: string) {
   addElement(grid, 'div', 'P' + racer.pos, cls);
   const cell = addElement(grid, 'div', '', cls);
   const swatch = addElement(cell, 'span', '', 'sw');
