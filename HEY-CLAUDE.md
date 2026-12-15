@@ -8,7 +8,9 @@ If anything here disagrees with those, ask the owner and fix this file.
 ## 1. The rules we have agreed (one line each)
 
 Working with the owner
-- CHECK FIRST: before planning, briefing or building, read the agreed designs, docs and code.
+- ALWAYS LOOK AT WHAT WE HAVE FIRST (the owner says it again and again): before planning, briefing,
+  proposing or building anything, read what exists - the code, the data, the agreed designs and the
+  docs - and build on it. Never propose or build from scratch what is already there.
 - DISCUSS AND PLAN before anything non-trivial: the shape, the size, the fundamentals; wait for OK.
 - NO UNASKED CHANGES: measure, report, ask. Ambiguous reply = ask, never guess.
 - VERIFY WHAT THE PLAYER SEES before saying something is in a menu, class or build.
