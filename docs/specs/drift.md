@@ -194,9 +194,8 @@ HOW IT ENDS: after the last run, the QUALIFYING SHEET (the results pane: rank, c
 run 2), then RESTART (a new qualifying, new order), TRACK SELECT, MAIN MENU. No podium: it is a
 qualifying, not a final.
 
-HUD: no new banner. The run's score is shown at the run's end on the board (nothing in the game
-shows a score as a number while driving: the HUD has no corner score and no floating numbers); the
-lap panel's clock is as ever.
+HUD: no new banner. The run's score is on the board at the run's end, and (section 10, 12-15) while you
+drive the lap panel's box shows RUN n/2, the score so far and your best in place of the lap clock.
 
 BUILT, MEASURED (12-15):
 - THE FIELD AGAINST THE ARMCO (node, `cv-qualsim.mjs`, 8 AI x 2 runs, the car drift-s13, seed 3, the numbers
