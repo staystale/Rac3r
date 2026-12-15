@@ -13,6 +13,8 @@ import { FIX } from '../core/fixes.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
+import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
+import type { StepState } from './steps.ts';
 import type { PitBox } from '../world/pitlane.ts';
 import type { Mission, MissionSheet, MissionWhy, SheetLine } from './types.ts';
 
@@ -26,6 +28,7 @@ interface Run {
   mission: Mission; t: number; hits0: number; cones0: number; resets: number;
   still: number; share: number; fast: number; off: number; offMax: number; topKmh: number;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
+  steps: StepState;
 }
 
 // the mission chosen at launch (null: no mission), and the run in progress
@@ -81,7 +84,7 @@ export function startMission(): void {
   if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
   run = { mission, t: 0, hits0: game.car.dmgHits || 0, cones0: game.cones.knocked, resets: 0,
     still: 0, share: 0, fast: 0, off: 0, offMax: 0, topKmh: 0, hinted: new Set(), sheet: null,
-    doneAt: 0, shown: false };
+    doneAt: 0, shown: false, steps: newStepState(x, y) };
 }
 
 /** The RESET button was used (game/session.ts doReset). */
@@ -89,15 +92,17 @@ export function noteMissionReset(): void {
   if (run && !run.sheet) run.resets++;
 }
 
+/** @returns the step a steps goal is at, with the car's share and heading off there (tools) */
+export const missionProgress = (): { step: number; share: number; angleDeg: number } | null =>
+  run ? { step: run.steps.index, share: run.steps.share, angleDeg: run.steps.angleDeg } : null;
+
 /** @returns the mission is running (its sheet not yet made) */
 export const missionRunning = (): boolean => !!run && !run.sheet;
 
 /** @returns the goal's box as the pit-box shape shareInBox reads */
 function boxOf(mission: Mission): PitBox | null {
   const goal = mission.goal;
-  return goal.kind === 'stop'
-    ? { x: goal.box.x, y: goal.box.y, heading: goal.box.heading, len: goal.box.len,
-      wid: goal.box.wid, side: 0 } : null;
+  return goal.kind === 'stop' ? pitBoxOf(goal.box) : null;
 }
 
 /**
@@ -153,6 +158,7 @@ function brokenRule(active: Run): MissionWhy | null {
 function goalMet(active: Run): boolean {
   const goal = active.mission.goal;
   if (goal.kind === 'lap') return shared.lapState.lap >= 2;
+  if (goal.kind === 'steps') return active.steps.index >= goal.steps.length;
   return active.still >= goal.stillS && active.share >= goal.minShare;
 }
 
@@ -186,10 +192,14 @@ function count(active: Run, dt: number): void {
  */
 function hint(active: Run): void {
   const { goal, hints } = active.mission;
-  if (goal.kind !== 'stop' || shared.guide.active) return;
-  const away = Math.hypot(game.car.x - goal.box.x, game.car.y - goal.box.y);
+  if (goal.kind === 'lap' || shared.guide.active) return;
+  const anchor = goal.kind === 'stop' ? goal.box : goal.steps[active.steps.index]
+    && stepAnchor(goal.steps[active.steps.index]);
+  if (!anchor) return;
+  const away = Math.hypot(game.car.x - anchor.x, game.car.y - anchor.y);
   for (const one of hints) {
-    if (active.hinted.has(one.rules) || away > one.toGoalM) continue;
+    if (active.hinted.has(one.rules) || away > one.toGoalM
+      || (one.step !== undefined && one.step !== active.steps.index)) continue;
     active.hinted.add(one.rules);
     const setting = shared.settings.rules;
     if (setting === '1' || (setting !== '0' && !rulesSeen(one.rules)
@@ -205,7 +215,9 @@ export function stepMission(dt: number): void {
   const active = run;
   if (!active || active.sheet || shared.mode !== 'session') return;
   count(active, dt);
-  const broken = brokenRule(active);
+  const { goal } = active.mission;
+  const broken = brokenRule(active)
+    ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
   if (broken) finish(broken);
   else if (goalMet(active)) finish('done');
   else hint(active);
@@ -216,7 +228,8 @@ const HEADLINE: Record<MissionWhy, string> = {
   done: 'PASSED', contact: 'FAILED: YOU HIT SOMETHING', cones: 'FAILED: YOU HIT A CONE',
   reset: 'FAILED: YOU USED RESET', time: 'FAILED: OUT OF TIME',
   overrun: 'FAILED: PAST THE END OF THE BOX', speed: 'FAILED: OVER THE SPEED LIMIT',
-  road: 'FAILED: OFF THE ROAD',
+  road: 'FAILED: OFF THE ROAD', lines: 'FAILED: YOU CROSSED A LINE',
+  gate: 'FAILED: YOU MISSED A GATE',
 };
 
 /**
@@ -235,7 +248,8 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
     out.push({ label: 'STOPPED', value: Math.min(active.still, goal.stillS).toFixed(1) + ' S OF '
       + goal.stillS + ' S', ok: active.still >= goal.stillS });
     if (why === 'overrun') out.push({ label: 'NOSE PAST THE END', value: 'YES', ok: false });
-  } else out.push({ label: 'THE LAP', value: why === 'done' ? 'DONE' : 'NOT FINISHED',
+  } else if (goal.kind === 'steps') out.push(...stepLines(goal.steps, active.steps));
+  else out.push({ label: 'THE LAP', value: why === 'done' ? 'DONE' : 'NOT FINISHED',
     ok: why === 'done' });
   // (the touch rules in one row while they are kept; a broken one is a row of its own)
   const touch: SheetLine[] = [];
@@ -243,6 +257,9 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (rules.cones) touch.push({ label: 'CONES', value: String(cones || 'NONE'), ok: !cones });
   if (rules.reset) touch.push({ label: 'RESET', value: active.resets ? 'USED' : 'NOT USED',
     ok: !active.resets });
+  if (goal.kind === 'steps' && goal.steps.some((one) => one.kind === 'park' && one.keepOut)) {
+    touch.push({ label: 'LINES', value: why === 'lines' ? 'CROSSED' : 'NONE', ok: why !== 'lines' });
+  }
   if (touch.every((line) => line.ok)) {
     out.push({ label: touch.map((line) => line.label).join(' · '), value: 'NONE', ok: true });
   } else out.push(...touch.filter((line) => !line.ok));

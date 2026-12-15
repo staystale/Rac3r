@@ -51,7 +51,7 @@ export interface Pick {
  * @returns true when free
  */
 function isFree(bay: Bay, asker: BayCar, cars: BayCar[]): boolean {
-  if (bay.carId) return false;
+  if (bay.carId || bay.reserved) return false;
   return !cars.some((other) => other !== asker && (other._parkBay === bay
     || Math.hypot(other.x - bay.x, other.y - bay.y) < FILLED_M * 2));
 }

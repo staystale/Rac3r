@@ -11,7 +11,26 @@ export type MissionGoal =
   // stop with at least minShare of the car in the box, under maxKmh for stillS seconds
   | { kind: 'stop'; box: MissionBox; minShare: number; stillS: number; maxKmh: number }
   // one lap of the level's subtrack (the lap counter and checkpoints the game already has)
-  | { kind: 'lap' };
+  | { kind: 'lap' }
+  // steps done in order: gates driven through, bays parked in, a box reached
+  | { kind: 'steps'; steps: MissionStep[] };
+
+/** A bay or box a step is judged in: the car's share inside it is the footprint sampled. */
+export interface MissionStepBase { label: string }
+
+/** One step of a 'steps' goal. */
+export type MissionStep = MissionStepBase & (
+  // park: tolM is the paint's slack: the box is judged tolM m bigger all round (a car over the
+  // line's paint is still in) and a neighbour tolM m smaller; share of the car in the box, heading within maxAngleDeg of the box's (either end when
+  // fold), still under maxKmh for stillS; backIn: the car must have reversed into it; keepOut:
+  // neighbouring bays whose lines may not be crossed once the car is mostly in the bay
+  | { kind: 'park'; box: MissionBox; minShare: number; maxAngleDeg: number; stillS: number;
+    maxKmh: number; tolM: number; fold?: boolean; backIn?: boolean; keepOut?: MissionBox[] }
+  // reach: the car mostly in the box, under maxKmh
+  | { kind: 'reach'; box: MissionBox; minShare: number; maxKmh: number }
+  // gate: the car's middle crosses the line through x, y (square to heading) between its posts,
+  // wid m apart, going the way heading points; the line is watched catchM m past each post
+  | { kind: 'gate'; x: number; y: number; heading: number; wid: number; catchM: number });
 
 /** What fails a mission: every field is optional, an absent one is not checked. */
 export interface MissionRules {
@@ -26,7 +45,7 @@ export interface MissionRules {
 }
 
 /** A walkthrough card opened once when the car comes within `toGoalM` of the goal. */
-export interface MissionHint { rules: string; toGoalM: number }
+export interface MissionHint { rules: string; toGoalM: number; step?: number }
 
 /** One mission. */
 export interface Mission {
@@ -45,7 +64,7 @@ export interface Mission {
 
 /** Why a mission ended. */
 export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'time' | 'overrun' | 'speed'
-  | 'road';
+  | 'road' | 'lines' | 'gate';
 
 /** One line of the end sheet. */
 export interface SheetLine { label: string; value: string; ok: boolean }

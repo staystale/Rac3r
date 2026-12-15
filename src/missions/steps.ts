@@ -1,0 +1,192 @@
+// missions/steps.ts - THE STEPS OF A MISSION'S GOAL (?tcmissions): gates driven through, bays
+// parked in, a box reached, done in order (missions/types.ts MissionStep). The engine calls
+// advanceSteps every sim step; it returns a reason when a step is failed outright (a gate
+// missed, a line crossed) and moves on when the step in hand is met. Read-only on the game.
+import { game } from '../game/state.ts';
+import { shareInBox } from '../world/pitpick.ts';
+import type { PitBox } from '../world/pitlane.ts';
+import type { MissionBox, MissionStep, MissionWhy, SheetLine } from './types.ts';
+
+// the footprint samples along and across the car (finer than the pit stop's 5 x 3, so a
+// few centimetres over a line show)
+const ALONG = 9, ACROSS = 5;
+// the share of the car in its own bay from which a neighbouring bay's line counts as crossed, and
+// the share of the car in the neighbour that crosses it (one sample in nine is 0.11)
+const IN_BAY_SHARE = 0.5, CROSSED_SHARE = 0.1;
+// m/s: moving backwards faster than this is reversing
+const REVERSING_MPS = 0.2;
+// km/h to m/s
+const KMH = 3.6;
+
+/** Where a run is in its steps. */
+export interface StepState {
+  index: number;   // the step in hand
+  still: number;   // s under the step's speed in a row
+  share: number;   // the car's share in the step's box now
+  angleDeg: number;   // the car's heading off the box's, degrees
+  backed: boolean;   // reversed while in the box
+  prevX: number; prevY: number;   // the car's middle last step
+  done: string[];   // each finished step's result, for the sheet
+}
+
+/**
+ * A fresh state at the car's place.
+ * @param x the car's x, m
+ * @param y the car's y, m
+ * @returns the state
+ */
+export const newStepState = (x: number, y: number): StepState => ({ index: 0, still: 0,
+  share: 0, angleDeg: 0, backed: false, prevX: x, prevY: y, done: [] });
+
+/** @returns a mission box as the pit-box shape shareInBox reads */
+export const pitBoxOf = (box: MissionBox): PitBox => ({ x: box.x, y: box.y,
+  heading: box.heading, len: box.len, wid: box.wid, side: 0 });
+
+/** @returns a box as shareInBox reads it, bigger (or smaller, when negative) by `by` m all round */
+const grown = (box: MissionBox, by: number): PitBox => ({ ...pitBoxOf(box), len: box.len + 2 * by,
+  wid: box.wid + 2 * by });
+
+/** @returns the middle of the place a step is done at */
+export const stepAnchor = (step: MissionStep): { x: number; y: number } =>
+  step.kind === 'gate' ? { x: step.x, y: step.y } : { x: step.box.x, y: step.box.y };
+
+/**
+ * The angle between two headings, folded to 0..pi (or 0..pi/2 when either end of the box will do).
+ * @param car the car's heading, rad
+ * @param box the box's heading, rad
+ * @param fold either end counts
+ * @returns degrees
+ */
+function angleOff(car: number, box: number, fold: boolean): number {
+  let turn = Math.abs(Math.atan2(Math.sin(car - box), Math.cos(car - box)));
+  if (fold && turn > Math.PI / 2) turn = Math.PI - turn;
+  return (turn * 180) / Math.PI;
+}
+
+/**
+ * Where the car's middle crossed a gate's line this step, m from the gate's middle across it; null
+ * when it did not cross it going the gate's way.
+ * @param step the gate
+ * @param state the state (the middle last step)
+ * @returns the offset, m, or null
+ */
+function gateCrossing(step: MissionStep & { kind: 'gate' }, state: StepState): number | null {
+  const car = game.car, cos = Math.cos(step.heading), sin = Math.sin(step.heading);
+  const before = (state.prevX - step.x) * cos + (state.prevY - step.y) * sin;
+  const after = (car.x - step.x) * cos + (car.y - step.y) * sin;
+  if (!(before < 0 && after >= 0)) return null;
+  const at = before / (before - after);
+  const hitX = state.prevX + (car.x - state.prevX) * at - step.x,
+    hitY = state.prevY + (car.y - state.prevY) * at - step.y;
+  return -hitX * sin + hitY * cos;
+}
+
+/**
+ * The gates: the one in hand is passed between its posts; crossing any gate's line near it but
+ * outside its posts, or a later gate first, is a miss.
+ * @param steps all the steps
+ * @param state the state
+ * @returns 'gate' for a miss, else null
+ */
+function watchGates(steps: MissionStep[], state: StepState): MissionWhy | null {
+  for (let i = state.index; i < steps.length; i++) {
+    const step = steps[i];
+    if (step.kind !== 'gate') continue;
+    const across = gateCrossing(step, state);
+    if (across === null || Math.abs(across) > step.wid / 2 + step.catchM) continue;
+    if (i !== state.index || Math.abs(across) > step.wid / 2) return 'gate';
+    state.done.push('DONE');
+    nextStep(state);
+    return null;
+  }
+  return null;
+}
+
+/**
+ * A bay's step this tick: the car's share, its heading, whether it stands still and has reversed;
+ * done when all is as the step wants.
+ * @param step the park step
+ * @param state the state
+ * @param dt the step, s
+ * @returns 'lines' when a neighbour's line is crossed, else null
+ */
+function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: number):
+  MissionWhy | null {
+  const car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
+  state.share = shareInBox(car, grown(step.box, step.tolM), ALONG, ACROSS);
+  state.angleDeg = angleOff(car.heading, step.box.heading, !!step.fold);
+  const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
+  if (state.share > 0 && along < -REVERSING_MPS) state.backed = true;
+  state.still = kmh < step.maxKmh ? state.still + dt : 0;
+  if (state.share >= IN_BAY_SHARE && (step.keepOut ?? []).some((box) => shareInBox(car,
+    grown(box, -step.tolM), ALONG, ACROSS) > CROSSED_SHARE)) return 'lines';
+  if (state.still >= step.stillS && state.share >= step.minShare
+    && state.angleDeg <= step.maxAngleDeg && (!step.backIn || state.backed)) {
+    state.done.push('DONE ' + Math.round(state.share * 100) + '% · '
+      + Math.round(state.angleDeg) + '°');
+    nextStep(state);
+  }
+  return null;
+}
+
+/** Moves on to the next step with its counters cleared. */
+function nextStep(state: StepState): void {
+  state.index++;
+  state.still = 0;
+  state.share = 0;
+  state.angleDeg = 0;
+  state.backed = false;
+}
+
+/**
+ * One sim step of the steps goal.
+ * @param steps the steps
+ * @param state the state (changed)
+ * @param dt the step, s
+ * @returns why the mission failed this step, or null
+ */
+export function advanceSteps(steps: MissionStep[], state: StepState, dt: number):
+  MissionWhy | null {
+  const car = game.car, step = steps[state.index];
+  let broken: MissionWhy | null = null;
+  if (step) {
+    if (step.kind === 'park') broken = judgePark(step, state, dt);
+    else if (step.kind === 'reach') {
+      state.share = shareInBox(car, pitBoxOf(step.box), ALONG, ACROSS);
+      if (state.share >= step.minShare && Math.hypot(car.vx, car.vy) * KMH <= step.maxKmh) {
+        state.done.push('DONE');
+        nextStep(state);
+      }
+    }
+  }
+  broken = broken ?? watchGates(steps, state);
+  state.prevX = car.x;
+  state.prevY = car.y;
+  return broken;
+}
+
+/**
+ * The end sheet's lines for the steps: one for each label in order (a gate group says how many it
+ * did), what each finished step scored, and where the one that failed stood.
+ * @param steps the steps
+ * @param state the state
+ * @returns the lines
+ */
+export function stepLines(steps: MissionStep[], state: StepState): SheetLine[] {
+  const out: SheetLine[] = [];
+  const labels = steps.map((step) => step.label).filter((label, i, all) => all.indexOf(label) === i);
+  for (const label of labels) {
+    const own = steps.map((step, i) => ({ step, i })).filter((one) => one.step.label === label);
+    const doneCount = own.filter((one) => one.i < state.index).length;
+    const results = own.filter((one) => one.i < state.index).map((one) => state.done[one.i]);
+    const isDone = doneCount === own.length;
+    const active = own.find((one) => one.i === state.index);
+    let value = 'NOT REACHED';
+    if (isDone) value = own.length > 1 ? 'ALL ' + own.length : results[0] ?? 'DONE';
+    else if (active && active.step.kind === 'park') {
+      value = Math.round(state.share * 100) + '% IN · ' + Math.round(state.angleDeg) + '° OFF';
+    } else if (doneCount > 0 || active) value = doneCount + ' OF ' + own.length;
+    out.push({ label, value, ok: isDone });
+  }
+  return out;
+}
