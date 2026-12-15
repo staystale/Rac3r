@@ -14,7 +14,7 @@ import {
 export type DriveKind = 'fwd' | 'rwd' | 'awd';
 
 /** A series' band: the kW/t its cars span and the drives they have. */
-export interface SeriesBand { low: number; high: number; drives: DriveKind[] }
+export interface SeriesBand { low: number; high: number; drives: DriveKind[]; types: string[] }
 
 /** A car's spec as a series sees it. */
 export interface SeriesSpec { kwPerTonne: number; drive: DriveKind }
@@ -52,7 +52,7 @@ export function bandOf(natives: string[], builds: string[]): SeriesBand {
   const powers = rows.map((row) => kwPerTonneOf(row!.curve, row!.mass));
   return { low: powers.length ? Math.min(...powers) : 0,
     high: powers.length ? Math.max(...powers) : 0,
-    drives: [...new Set(rows.map((row) => driveKindOf(row!.drive)))] };
+    drives: [...new Set(rows.map((row) => driveKindOf(row!.drive)))], types: [] };
 }
 
 /**
@@ -81,16 +81,18 @@ export function specAt(carId: string, levels: CarLevels): SeriesSpec | null {
  * @param carId the roster id
  * @param levels its levels
  * @param band the series' band
+ * @param carType the car's own type (its road class's)
  * @returns true when it fits
  */
-export function fitsBand(carId: string, levels: CarLevels, band: SeriesBand): boolean {
+export function fitsBand(carId: string, levels: CarLevels, band: SeriesBand, carType: string):
+  boolean {
   const spec = specAt(carId, levels), stock = stockLevels(carId), race = rallyLevels(carId);
   if (!spec || !stock) return false;
   const isUpgraded = levels.engine > stock.engine || levels.body > stock.body;
   const isBuilt = !!race && levels.engine >= race.engine && levels.body >= race.body;
   const isFastEnough = spec.kwPerTonne >= band.low * (1 - BAND_SLACK) || isBuilt;
   return isUpgraded && isFastEnough && spec.kwPerTonne <= band.high * (1 + BAND_SLACK)
-    && band.drives.includes(spec.drive);
+    && band.drives.includes(spec.drive) && band.types.includes(carType);
 }
 
 /**
@@ -101,14 +103,16 @@ export function fitsBand(carId: string, levels: CarLevels, band: SeriesBand): bo
  * GT3; a car already faster than a Folkrace car at stock is no Folkrace car.
  * @param carId the roster id
  * @param band the series' band
+ * @param carType the car's own type (its road class's)
  * @returns true when some levels fit it
  */
-export function canReachBand(carId: string, band: SeriesBand): boolean {
+export function canReachBand(carId: string, band: SeriesBand, carType: string): boolean {
   const stock = stockLevels(carId);
   if (!stock) return false;
   const best = Object.fromEntries(STAT_NAMES.map((stat) => [stat, LEVEL_MAX])) as CarLevels;
   const least = { ...stock, engine: Math.min(LEVEL_MAX, stock.engine + 1) };
   const high = specAt(carId, best), low = specAt(carId, least);
   return !!high && !!low && high.kwPerTonne >= band.low * (1 - BAND_SLACK)
-    && low.kwPerTonne <= band.high * (1 + BAND_SLACK) && band.drives.includes(high.drive);
+    && low.kwPerTonne <= band.high * (1 + BAND_SLACK) && band.drives.includes(high.drive)
+    && band.types.includes(carType);
 }

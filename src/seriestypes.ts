@@ -1,0 +1,27 @@
+// seriestypes.ts - SERIES ENTRY BY SPEC, the TYPE rule (?upvariety): the body types a race series
+// takes besides the types its own builds have (carclass.ts: a road version's road type). A car's
+// type is its road class's (Hatch, Saloon, Estate, Sports, Lightweight, Supercar, Muscle ...) and
+// never changes with upgrades. Keys are "family/class label". The allowances are what the real
+// series' rules take (EST, owner to confirm); a series not listed takes only its builds' types.
+export const SERIES_TYPES: Record<string, string[]> = {
+  // GT3: GT coupes and sports / supercars (not a lightweight roadster, a hatch or a saloon)
+  'gt/GT3': ['Sports', 'Supercar'],
+  // BTCC: touring saloons and hatchbacks
+  'touring/BTCC': ['Saloon', 'Hatch'],
+  // R1 club, Rally4 / R2, Kit car, Super 1600, the 4WD turbos: hatchbacks (a small saloon where
+  // the real class takes one: the Kit car and R2 allow them)
+  'rally/Rally up to 1.2 L': ['Hatch'],
+  'rally/Rally4 / R2': ['Hatch', 'Saloon'],
+  'rally/Kit car 1.5-1.6 L': ['Hatch', 'Saloon'],
+  'rally/Kit car 2.0 L': ['Hatch', 'Saloon', 'Sports'],
+  'rally/4WD turbo': ['Hatch'],
+  'rx/Super 1600': ['Hatch'],
+  // Group B: the types its own cars are (the 037 and the Manta are coupes, the others hatches)
+  'rally/Group B': ['Hatch', 'Sports'],
+  // RX Supercar: hatchbacks and small saloons (RX allows both)
+  'rx/Supercar': ['Hatch', 'Saloon'],
+  // Folkrace: any cheap road car
+  'rx/Folkrace': ['Hatch', 'Saloon', 'Estate'],
+  // Pro drift: rear-drive sports cars and saloons (the drive rule gates the rest)
+  'drift/Pro': ['Sports', 'Saloon'],
+};

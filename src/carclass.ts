@@ -15,6 +15,7 @@ import { classOf, type RosterRow } from './cars.ts';
 import { rallyLevels, rallyRowOf, stockLevels, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
 import { FIX } from './core/fixes.ts';
+import { SERIES_TYPES } from './seriestypes.ts';
 import { bandOf, canReachBand, fitsBand, type SeriesBand } from './seriesspec.ts';
 
 /** One class: its family (a CLASSES id), type, band ('' when the type has none) and cars; with
@@ -295,13 +296,19 @@ export function classMates(carId: string, levels?: CarLevels | null): string[] {
 const BANDS = new Map<CarClass, SeriesBand>();
 
 /**
- * A series' band by spec: the power to weight and drives of its own cars at their race spec.
+ * A series' band by spec: the power to weight and drives of its own cars at their race spec, and
+ * the types it takes: its builds' road types and the real series' allowances (seriestypes.ts).
  * @param carClass the series
  * @returns the band
  */
 function bandOfClass(carClass: CarClass): SeriesBand {
   let band = BANDS.get(carClass);
-  if (!band) BANDS.set(carClass, band = bandOf(carClass.cars, carClass.builds || []));
+  if (band) return band;
+  band = bandOf(carClass.cars, carClass.builds || []);
+  const own = (carClass.builds || []).map((buildId) => carClassOf(buildId)?.type ?? '');
+  band.types = [...new Set([...own, ...(SERIES_TYPES[carClass.family + '/' + classLabel(carClass)]
+    ?? [])])];
+  BANDS.set(carClass, band);
   return band;
 }
 
@@ -313,7 +320,7 @@ function bandOfClass(carClass: CarClass): SeriesBand {
  */
 export const seriesReachOf = (carId: string): CarClass[] =>
   CAR_CLASSES.filter((each) => each.family !== 'road' && (each.builds || []).length > 0
-    && canReachBand(carId, bandOfClass(each)));
+    && canReachBand(carId, bandOfClass(each), carClassOf(carId)?.type ?? ''));
 
 /**
  * The rally / RX class a road version is in at its levels - when its BODY and
@@ -329,7 +336,10 @@ export function buildClassAt(carId: string, levels: CarLevels): CarClass | null 
   const carClass = CAR_CLASSES.find((each) => (each.builds || []).includes(base));
   if (!carClass) return null;
   // (?upvariety: by its actual spec at these levels, not by their numbers)
-  if (FIX.upvariety) return fitsBand(base, levels, bandOfClass(carClass)) ? carClass : null;
+  if (FIX.upvariety) {
+    const carType = carClassOf(base)?.type ?? '';
+    return fitsBand(base, levels, bandOfClass(carClass), carType) ? carClass : null;
+  }
   const rows = [...carClass.cars.map((member) => stockLevels(member)),
     ...(carClass.builds || []).map((member) => rallyLevels(member))]
     .filter((row): row is CarLevels => !!row);

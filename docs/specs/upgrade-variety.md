@@ -269,3 +269,15 @@ MEASURED (tools/scratch/upvariety/cu-spread.mjs, cu-analyze.mjs, cu-lap.mjs, cu-
   builds in its series at its race levels and out of it at stock, with and without the switch
   (0 mismatches); at all-10 most builds are OVER their series' band and so out of it, as the level
   gate had it (all-10 BODY is over the series' BODY).
+
+TYPE RULE (added after review): a series also takes only the BODY TYPES its builds have plus the
+real series' allowances, as data in src/seriestypes.ts (EST): GT3 Sports + Supercar; BTCC Saloon +
+Hatch; R1 / S1600 / 4WD turbo Hatch; Rally4/R2 and Kit 1.6 Hatch + Saloon; Kit 2.0 Hatch + Saloon +
+Sports; Group B Hatch + Sports; RX Supercar Hatch + Saloon; Folkrace Hatch + Saloon + Estate; Pro
+drift Sports + Saloon. The car's type is its road class's (carclass.ts), never changed by upgrades.
+Cars that can be fitted, spec gate -> with the type rule: Rally 1.2 L 41 -> 25, Rally4 34 -> 31, Kit
+1.6 27 -> 24, Kit 2.0 12 -> 11, 4WD turbo 17 -> 9, Group B 43 -> 23, RX Supercar 13 -> 7, S1600 32 ->
+27, Folkrace 47 -> 35, Pro drift 25 -> 11, GT3 13 -> 9 (left: Hatch RWD, Seven, Eleven, Cinq T2),
+BTCC 11 -> 9 (left: Kit 2.0 Coupay, V70 R). Tool: tools/scratch/upvariety/cu-reachdiff.mjs.
+FLAT STEPS: tools/scratch/upvariety/cu-flat.mjs (they are the game's own race-build jumps; with the
+switch off the same steps are there and every BODY level above the race level adds no weight loss).
