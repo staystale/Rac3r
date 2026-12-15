@@ -14,6 +14,7 @@ import { startHeld, armStart } from './order.ts';
 import { holdRace, loadingNow } from './loading.ts';
 import { startAiRun, stepAiRunFor } from './driftsim.ts';
 import { noteFieldBest } from './driftdeal.ts';
+import { driftRecEnd, driftRecStart, driftRecStep } from './driftrec.ts';
 import { game, shared } from './state.ts';
 import type { DriftRun, RunEnd, RunReading } from '../ai/driftRun.ts';
 import type { Split } from '../ai/driftJudge.ts';
@@ -22,6 +23,7 @@ import type { AiEntry } from './state.ts';
 import type { ResultRow } from '../menu/menutypes.ts';
 import type { QualActions, QualCell, QualRun, QualView } from '../menu/driftsheet.ts';
 import type { SubtrackHit } from '../world/types.ts';
+import type { CarInput } from '../vehicle.ts';
 
 // ms: how long the world shows the end of your run before the board comes up
 const BOARD_DELAY_MS = 900;
@@ -203,6 +205,7 @@ function beginRun(): void {
   armStart();
   if (shared.renderer && shared.renderer.snap) shared.renderer.snap(car);
   qual.run = newRun();
+  driftRecStart();   // (?driftrec)
   qual.phase = 'run';
   shared.paused = false;
 }
@@ -210,12 +213,14 @@ function beginRun(): void {
 /**
  * Judges your run, one physics step (game/loop.ts stepWorld).
  * @param dt the step, s
+ * @param inp this step's input (?driftrec records it)
  */
-export function stepDriftRun(dt: number): void {
+export function stepDriftRun(dt: number, inp: CarInput): void {
   if (!qual || qual.phase !== 'run' || !qual.run || startHeld()) return;
   const sub = LEVEL.subtrack!;
   readDriftCar(game.car, sub, qual.hit, qual.read);
   stepRun(qual.run, LEVEL.drift!, qual.read, sub.totalDist, dt);
+  driftRecStep(qual.run, game.car, inp, qual.hit, qual.read);   // (?driftrec)
   if (qual.run.end) {
     qual.phase = 'ending';
     qual.doneAt = performance.now();
@@ -239,7 +244,11 @@ function record(comp: Competitor, pass: number, run: DriftRun): void {
   comp.splits[pass] = run.split;
   // (the AI's own runs join the field's best as they end, game/driftsim.ts noteEnd; yours here, so
   // the AI chase a player who leads)
-  if (comp.racer.player) noteFieldBest(run.points);
+  if (comp.racer.player) {
+    noteFieldBest(run.points);
+    // (?driftrec: the run's trace goes out)
+    driftRecEnd(run, game.car, pass, LEVEL.subtrack ? LEVEL.subtrack.totalDist : 0);
+  }
 }
 
 /**

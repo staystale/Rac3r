@@ -316,6 +316,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- DEFAULT HASHES after the 12-15 passes (turinirework, aiwide): worldhash 6ddbc6e6df300ae42d4bba41e56642adeb8c5e598eb258452deaff1a0f6d0d0a, simhash 198ab54b96ca663dde4ad12fe027ff86f2942b0064da2e191edf7cc6a479aafe (measured by workers DB and DE on the PC).
 - AI RACE EACH OTHER (owner 12-15): an AI pulls out or lifts only for a car CLOSE ahead that is CLEARLY SLOWER; otherwise it races (follows, passes on the racing logic). No straight-line swerves for cars far ahead or not in its path. Cornering lines, traffic weaving and stopped-car dodges stay.
 - DRIFT EVENTS: NO LAP COUNT in the pre-race menu (owner 12-15; the format sets the runs, test mode too). The final is tandem battles after qualifying.
 - PROJECTED TIMES AND DRAWS (owner 12-15): every projected or predicted AI time comes from THAT DRIVER'S SKILL (set by the difficulty, with a skill spread across every field), so times spread naturally; times should not coincide to the 1/10 s as a rule (one or two chance clashes are fine). An EXACT tie is a draw: between AI, ranked by a random (seeded) pick; if the PLAYER is in it, the player ranks above. DIFFICULTY BALANCE PASSED 12-15 (aiwide is the default).

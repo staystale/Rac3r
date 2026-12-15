@@ -119,6 +119,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'costs points and the format (replay from PAUSE > RULES).',
   },
   {
+    id: 'driftrec',
+    added: '2026-12-15',
+    name: 'DRIFT RECORDER (drift round 6, step 1): your qualifying runs are recorded and sent '
+      + 'with the phone report, for the AI that will learn from you; nothing changes on screen',
+    where: 'Test link + &drift=1&driftevent=1&driftrec=1&report=1 (the drift event as for '
+      + 'driftevent), on the phone',
+    try: 'Drive your 2 qualifying runs as you really would (a good one and a rough one are both '
+      + 'useful). Nothing looks different: no banner, no dot. Afterwards the foreman lists the '
+      + 'traces with tools/drifttrace.mjs: one per run, with the points, the split and how the run '
+      + 'ended.',
+    wrong: 'Anything on the screen that was not there before, a hitch at the end of a run (the '
+      + 'post is one short write), the frame rate lower than with the same link without '
+      + '&driftrec=1, a run that is not in the list or is listed twice.',
+  },
+  {
     id: 'drift',
     added: '2026-12-15',
     name: 'DRIFT TRACK (Ebisoo Minimart) and the AI that drifts there: a slide controller in '
