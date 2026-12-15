@@ -545,3 +545,25 @@ here runs (`tandemAskFor` is null, the ask's `pace` / `brake` are unset, the lap
   (`menuflow.ts eventKind` is `tandem` while the battles are on). Card 8 of the drift deck now names the battles.
 - NO LAP COUNT: `menu/setup.ts addLapsRow` hides the LAPS row when the level has a drift event and ?driftevent is on,
   in every mode.
+
+### 12.5 Measured (DF, 12-15; `tools/scratch/df-tandemsim.mjs`, 8 AI, each pair run twice with each leading, seeds 3 and 5 = 32 pair runs a difficulty, laptop, drift cars at their race levels)
+| diff | both runs finished | lead mistake (run ends) | mean proximity (share of 40) | contacts counted | passes counted | mean chase pts | mean lead pts |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 24 of 32 | 6 | 0.78 | 12 | 1 | 42 | 6 |
+| 1 | 23 of 32 | 4 | 0.71 | 14 | 14 | 39 | 8 |
+| 2 | 26 of 32 | 3 | 0.77 | 17 | 7 | 41 | 10 |
+| 3 | 14 of 32 | 13 | 0.78 | 8 | 14 | 38 | 9 |
+| 4 | 15 of 32 | 12 | 0.77 | 6 | 12 | 40 | 9 |
+(contacts and passes are the judge's counted events: a touch is the centres within 0.85 of a car length, a pass is 2.5 m
+ahead of the lead for 0.5 s, neither counted while the lead is stalled.) The chase finishes its own lap in nearly every
+run where the lead does not err; a pair run that ends early is the LEAD's mistake (spin, off, stop) at the higher
+difficulties, as in qualifying (9.2). Cost: about 150 us a step for two cars: a pair run (45 s) takes about 0.8 s of node
+time, so the 7 battles of a Top 8 (14 pair runs, more with a draw) cost about 12 s on the laptop, run in 40 ms slices a
+frame while the board is up (`tandem.simMs`). THE FIRST TRY, for the record: with the speed scale alone (no `brake`) the
+chase passed or hit the lead in 8 of 8 runs (a car in a held slide does not slow for a lower plan speed: the controller's
+brake is 0 there); the `brake` over the driver's controls (under 8 m and closing) took contacts to 2 and passes to 0 in the
+same 8 runs. WEIGHTS FINDING: a chase run scores 25 to 70 (mostly proximity, 30 to 39 of 40) while a lead run scores
+5 to 20 (the qualifying's own low numbers, 10.3), so a battle total is mostly its CHASE points; the judge's
+weights are EST and are one table (`CHASE`) if the owner wants the lead to count more.
+Open (owner): the draw margin (3 points), the chase's weights, the mistake rule (the pair run ends, the chase keeps 0.6 +
+0.4 x its progress), whether the lead should be able to shake the chase (it never tries: its drive is its qualifying one).
