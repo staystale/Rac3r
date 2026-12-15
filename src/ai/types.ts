@@ -166,8 +166,6 @@ export interface PathPoint {
   // the share of the ground's grip the speed plan counts on (ai/roadLine.ts: less by an edge the
   // ground falls away from - a gorge's lip); none: all of it
   edge?: number;
-  // the ground's peak slip angle multiplier under the point (?aicorner: ai/cornerGrip.ts)
-  peakK?: number;
 }
 
 // The speed plan's factors: corner and braking grip, the car's cornering g and braking g.

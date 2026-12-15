@@ -5,7 +5,8 @@
 // game: its stock colours, then SECOND (trim) changed, then THIRD changed; the pixels that differ
 // are counted. A slot that changes under THRESHOLD pixels is DEAD. Exits 1 on any dead slot.
 //
-//   CHECK_PORT=8193 node tools/colouraudit.mjs [--out list.txt] [--threshold N] [--only id,id]
+//   (in verify, with --quiet: the summary only; ~15 s)
+//   CHECK_PORT=8193 node tools/colouraudit.mjs [--quiet] [--out list.txt] [--threshold N] [--only id,id]
 //                                              [--set colours3] [--off colours3]
 //
 // THRESHOLD (default 6 px): a mirror pair is 4 px and a wing end plate 2 px, which no one sees as
@@ -21,7 +22,7 @@ import { startServer, launchBrowser } from './lib/browser.mjs';
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf('--' + name); return i < 0 ? dflt : args[i + 1]; };
 const THRESHOLD = Number(opt('threshold', 6)), FIXED_SHARE = 0.25, OUT = opt('out', '');
-const ONLY = opt('only', ''), OFF = new Set(opt('off', '').split(',').filter(Boolean));
+const QUIET = args.includes('--quiet'), ONLY = opt('only', ''), OFF = new Set(opt('off', '').split(',').filter(Boolean));
 
 // every switch on (src/core/fixes.ts atLoad names), as thumbcheck.mjs does
 const FIXES = fs.readFileSync(new URL('../src/core/fixes.ts', import.meta.url), 'utf8');
@@ -107,5 +108,5 @@ const summary = [
 ];
 const text = summary.join('\n') + '\n\n' + lines.join('\n') + '\n';
 if (OUT) fs.writeFileSync(OUT, text);
-console.log(OUT ? summary.join('\n') + `\nfull list: ${OUT}` : text);
+console.log(OUT || QUIET ? summary.join("\n") + (OUT ? `\nfull list: ${OUT}` : "") : text);
 if (dead.length || errors.length) process.exitCode = 1;

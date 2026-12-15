@@ -224,3 +224,39 @@ castle-cum, croughedrx were run: identical), seeds 1+2, d0-4, solo + field, off 
  field, fafe 23 -> 51, sardinia 14 -> 70); dakar-3 d0 189 -> 219 s, fafe d0 123 -> 149 s (above).
 Checks: tsc 0, lint 0, verify OK, thumbcheck OK, worldhash SAME and simhash SAME with the switch off,
  _fmload "" and "&aicorner=1&aiwide=1" 0 page errors at both sizes (below).
+
+## Step 5 (worker CW, on top of ?aiwide): ?aicorner re-measured, stage field contacts, Turini wedges
+1. ?AICORNER ON TOP OF ?AIWIDE (ck_suite, the 12 cases with a return leg, seeds 1+2, d0-4, solo +
+ field; results-cw/suite_aiwide_vs_aiwide_aicorner.txt; staggered selection gap_aiwide_plus_aicorner.txt).
+ aiwide -> aiwide + aicorner: off-road s 347 -> 350 (no gain), inversions 20 -> 20, rolls 4 -> 4, DNF
+ 34 -> 32 (turini), hits 1395 -> 1312, bill 979 -> 910 k (turini wedges), put-backs 1153 -> 1125.
+ LAP TIME +2..8 % on the loose stages (solo mean: dakar-3 196.5 -> 212.5 s, estonia dry 108.5 -> 115.8,
+ estonia rain 109.6 -> 116.9, sardinia 203.8 -> 210.5, fafe 136.2 -> 138.5 / 138.0 -> 140.1);
+ corsica and shelsley identical (tarmac). Staggered d4 solo: fafe 128.4 -> 129.6 (off 3.5 -> 1.6),
+ sardinia 190.6 -> 196.5, estonia 100.3 -> 106.3, dakar 182.9 -> 196.8 (off 4.3 -> 0). With the
+ spacing right the stages are already clean (off road 0-4 s a run at the top), so the margin only
+ spends time. NOT measurably better: ?aicorner should go. No re-fit: its off-road gain on the right
+ spacing is 0.0-3 s a run at d3-d4 only (dakar, fafe), so any value that helps costs time everywhere.
+2. STAGE FIELD CONTACTS. cw_gap's STAGGERED fields (what the game runs on a stage) did not get worse:
+ contacts per field before -> after, 2 seeds: croatia 17 -> 20, corsica 26 -> 28, japan 14 -> 24,
+ fafe 30 -> 34, sardinia 40 -> 22, estonia 8 -> 16, dakar 14 -> 10 (sum 149 -> 154), big hits (over 6 m/s
+ closing) 4 -> 0. The "15 -> 99" was ck_suite's SIMULTANEOUS 2-wide field (all five leave together),
+ and `contacts` counts every step a pair touches, not meetings. Corsica d0-4 field seed 1 (CKCONT=1
+ log, results-cw/contacts_corsica_simultaneous.txt): 185 touching steps = 37 meetings; 18 side by side
+ (under 4 m apart along the road), relative speed at first touch under 5 km/h 11, 5-10 km/h 18, over
+ 10 km/h 8; 29 after the first 30 s. Mechanism: with every car now on the road and within a few %
+ of one another the pack stays together; a car held by the one ahead (capBinds) steps out 2-4 m
+ (dodge) to pass on a 6-7 m road and the two rub side by side at a closing speed of 1-15 km/h; the
+ passing code goes round when the road has room (followAhead), and a stage road does not have much.
+ Circuits show the same order (3-lap field contacts per car: castle-cum 64, monza 99, croughedrx 34).
+ What fell: damaging hits 195 -> 37 (corsica 61 -> 12, fafe 8 -> 2, sardinia 20 -> 6, estonia 106 -> 17),
+ big contacts 38 -> 4. Owner rule (12-13): some contact is realistic. NO CHANGE: a rule that held cars
+ back would cost time and the harm is not there; the foreman can ask for one.
+3. TURINI WEDGES (old 'turini' level; cw_turini.mjs lists them): 7 'block' (5 x 5 m) at stage s 2247,
+ 3308 (1.6 m from the road's middle), 3847, 4345, 4835, 5037, 5466 (each 0.1 m from the middle, i.e.
+ ON it; road 7 m wide), 1 'board' (18 x 1.2 m, x -343 y -1922, s 3803, across the road at the s 3847
+ block's hairpin) and 1 'marshal' (2.4 x 2 m, s 4966, 1.8 m from the middle). They are level data
+ (a corner block moved onto the hairpin's other leg: turiniclear.ts). With ?turiniprops=1 none is left
+ on the road (726 solids, none in the road; propcheck clear). In the menus the plain link lists the old
+ 'turini'; ?turinirework=1 replaces it with turini-1 and turini-2 (both pass propcheck). Nothing edited.
+Checks: only tools and docs changed; worldhash and simhash SAME on the merged head (3c8f70be).

@@ -27,16 +27,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with the switch off.',
   },
   {
-    id: 'colours3',
-    added: '2026-12-15',
-    name: 'Three colours that each show: the Toyoter Soopra first (roof, wing, mirrors)',
-    where: 'Test link + &colours3=1: GARAGE, Toyoter Soopra Mk4 TT, PAINT',
-    try: 'Change SECOND (the targa roof panel) and THIRD (the wing blade and end plates, the '
-      + 'mirrors) and look at the car on the lift and on the road.',
-    wrong: 'A colour that changes nothing, a part in the wrong place, anything else on the car '
-      + 'changing, the stock red Supra not looking right with a black roof and wing.',
-  },
-  {
     id: 'mugello',
     added: '2026-12-15',
     name: 'Mugellow: the Mugello GP circuit at 1/2 (2.6 km), its long straight, the Arrabbiata '
@@ -103,18 +93,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Looks unlike the real car, too fast or too slow for its class, a race build not '
       + 'entering its series, the Fiester losing its engine swap at ENGINE 9, anything different '
       + 'with every switch off.',
-  },
-  {
-    id: 'aicorner',
-    added: '2026-12-15',
-    name: 'AI CORNER SPEED BY THE GROUND: loose ground (gravel, sand, snow, dirt) is taken with a '
-      + 'margin from the surface\'s own grip curve; ice and snow patches in a corner are planned',
-    where: 'Test link + &aicorner=1: any rally stage (Fafe, Sardinia, Estonia), a Dakar stage, '
-      + 'Corsica; AI on any difficulty',
-    try: 'Watch the AI at the top difficulties on gravel: they should stay on the road in the '
-      + 'bends instead of running wide into the grass. Tarmac laps are unchanged.',
-    wrong: 'AI clearly slower on tarmac, crawling on gravel, still sliding wide at every bend, '
-      + 'anything different with the switch off.',
   },
   {
     id: 'driftevent',
