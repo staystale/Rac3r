@@ -76,7 +76,7 @@ export const newJudge = (): Judge => ({ stages: null, zones: [], stage: 0, timeS
   speedSum: 0, roughSum: 0, prevAngle: 0, offS: 0, swings: 0, wasSpun: false, lastLap: 0 });
 
 /** @returns 1 at or under \`full\`, 0 at or over \`zero\`, linear between */
-const falloff = (miss: number, full: number, zero: number): number =>
+export const falloff = (miss: number, full: number, zero: number): number =>
   Math.max(0, Math.min(1, (zero - miss) / (zero - full)));
 
 /** @returns the signed gap of two lap distances (m) in -lap/2..lap/2 */

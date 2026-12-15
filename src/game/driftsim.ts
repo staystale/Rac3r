@@ -39,7 +39,7 @@ export interface AiRun {
 }
 
 // each AI's best earlier run (its own target)
-const OWN_BEST = new WeakMap<AiEntry, number>();
+export const OWN_BEST = new WeakMap<AiEntry, number>();
 
 /**
  * Starts an AI car's run: the car mended and on the start, a driver of its own skill whose seed is
@@ -69,17 +69,7 @@ export function startAiRun(entry: AiEntry, runIndex: number): AiRun {
 export function stepAiRun(aiRun: AiRun): void {
   const car = aiRun.entry.car, dt = PHYSICS_STEP_SECONDS;
   const event = LEVEL.drift!, sub = LEVEL.subtrack!;
-  const velX = car.vx, velY = car.vy;
-  car.absOn = !!game.car.absOn && !!(car.spec.aids && car.spec.aids.abs);
-  car.tcsOn = !!game.car.tcsOn && !!(car.spec.aids && car.spec.aids.tcs);
-  clampWorld(car, dt);
-  hit(car, velX, velY);
-  applyGround(car, dt);
-  const want = aiRun.drv.drive(car, dt, { cars: [], lap: 1, laps: 1, drift: aiRun.ask });
-  step(car, want, dt);
-  tripCheck(car, dt);
-  stepTipping(car, dt);
-  if (rolling(car)) {
+  if (moveAiCar(car, aiRun.drv, aiRun.ask, dt)) {
     finishRun(aiRun.run, 'spin');
     return;
   }
@@ -89,12 +79,36 @@ export function stepAiRun(aiRun: AiRun): void {
 }
 
 /**
+ * One physics step of an AI car on its own: the fence and the ground, the driver (no other car is
+ * in its way), the car.
+ * @param car the car
+ * @param drv its driver
+ * @param ask the event's ask for it
+ * @param dt the step, s
+ * @returns true when the car has rolled over
+ */
+export function moveAiCar(car: AiEntry['car'], drv: AiEntry['drv'], ask: DriftEvent,
+  dt: number): boolean {
+  const velX = car.vx, velY = car.vy;
+  car.absOn = !!game.car.absOn && !!(car.spec.aids && car.spec.aids.abs);
+  car.tcsOn = !!game.car.tcsOn && !!(car.spec.aids && car.spec.aids.tcs);
+  clampWorld(car, dt);
+  hit(car, velX, velY);
+  applyGround(car, dt);
+  const want = drv.drive(car, dt, { cars: [], lap: 1, laps: 1, drift: ask });
+  step(car, want, dt);
+  tripCheck(car, dt);
+  stepTipping(car, dt);
+  return rolling(car);
+}
+
+/**
  * Once a bend (the judge's stage pointer has passed another bend): the driver's push from its
  * score against its target.
  * @param aiRun the run
  * @param event the event
  */
-function readPush(aiRun: AiRun, event: DriftEvent): void {
+export function readPush(aiRun: AiRun, event: DriftEvent): void {
   const judge = aiRun.run.score.judge, bend = judge.stage >> 1;
   if (bend === aiRun.bend) return;
   aiRun.bend = bend;
