@@ -676,8 +676,10 @@ function branches(level: Level, line: RacingLine): Branches {
 // leaving the start line from rest, or when it would reach toDist — its own speed profile x pace,
 // with an acceleration limit (ACC_EST m/s^2, fading with speed) on a forward pass.
 const ACC_EST = 4.5;
+// (onStep: called with each point's distance and the time there - ai/lineplan.ts's table)
 export function lineRun(
   level: Level, spec: AiCar["spec"], pace: number, seconds: number, toDist = Infinity,
+  onStep?: (dist: number, elapsed: number) => void,
 ) {
   const line = racingLine(level), prof = profileOf(line, spec, line),
     count = line.n, pts = line.pts;
@@ -691,6 +693,7 @@ export function lineRun(
     speed = Math.min(target, Math.sqrt(speed * speed + 2 * acc * line.sp));
     elapsed += line.sp / Math.max(1, speed);
     startIdx = (startIdx + 1) % count;
+    onStep?.(pts[startIdx].dist, elapsed);
     if (elapsed >= seconds || pts[startIdx].dist >= toDist) break;
   }
   const end = pts[startIdx];

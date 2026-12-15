@@ -34,7 +34,10 @@ export interface FlowCar {
   _stageStart?: number | null;   // a stage car's start time
   _stageTime?: number;   // a stage car home before your green: its time (game/grid.ts)
   _predT?: number;   // a stage car's predicted time (main.ts lineRun)
-  _projK?: number;   // ?projtime: its driver's own factor on that prediction (game/grid.ts)
+  _projK?: number;   // ?projtime: its driver's expected driven / planned ratio (game/grid.ts)
+  _skillK?: number;   // ?projtime: the skill part of that ratio (1 = an average driver)
+  _predRaw?: number;   // ?projtime: its plan's stage time before any driver spread, s
+  _predAt?: (dist: number) => number;   // ?projtime: its planned s from the start to dist, m
 }
 /** One racer's running record. */
 export interface FlowEntry {
@@ -211,6 +214,43 @@ function stepRace(state: FlowState, dt: number) {
 // start is most of it) and the fallback is the whole answer; the run takes over linearly by
 // PROJ_FULL_SHARE
 const PROJ_MIN_SHARE = 0.05, PROJ_FULL_SHARE = 0.15;
+// ?projtime: the PENALTY for not finishing (owner 12-15), a stage car's projection x this x the
+// part of the stage it has not covered, so a projection is not quicker than the car would really
+// have done: sized from the measured error of the projection (tools/scratch/dc-projerr.mjs)
+const PROJ_PENALTY = 0.06;
+// ?projtime: what a stage AI drives against its plan on average (measured: Croatia, Whaanga and
+// Ouninpohja 1.03-1.07, dc-projerr.mjs; a stage can differ - Dakar 1 ran 0.97), the start value
+// before the field has shown its own (fieldRatio)
+export const STAGE_PLAN_RATIO = 1.05;
+// the cars that must have shown their pace before the field's own ratio replaces the start value
+const FIELD_RATIO_MIN = 3, FIELD_RATIO_SHARE = 0.15;
+
+/**
+ * ?projtime: the ratio of driven to planned time the field of this stage is running at, from the
+ * cars that drove (finished from the line, or past FIELD_RATIO_SHARE of the stage), each without
+ * its own skill part; the median. A car with no run of its own is projected at it, so a stage whose
+ * plan is off for every car (open desert) is not off for the unstarted ones too.
+ * @param flow the race flow
+ * @param finish the stage's length, m
+ * @returns the ratio (STAGE_PLAN_RATIO until FIELD_RATIO_MIN cars have shown theirs)
+ */
+function fieldRatio(flow: RaceFlow, finish: number): number {
+  const samples: number[] = [];
+  for (const entry of flow.entries) {
+    const car = entry.car, plan = car._predRaw;
+    if (entry.player || entry.start == null || !(plan! > 0)) continue;
+    let ratio = 0;
+    if (entry.finish != null) ratio = car._stageTime == null && entry.time ? entry.time / plan! : 0;
+    else if (car._predAt && raceProgressOf(entry) > FIELD_RATIO_SHARE * finish) {
+      const planned = car._predAt(Math.min(finish, raceProgressOf(entry)));
+      ratio = planned > 0 ? (flow.t - entry.start) / planned : 0;
+    }
+    if (ratio > 0) samples.push(ratio / (car._skillK ?? 1));
+  }
+  if (samples.length < FIELD_RATIO_MIN) return STAGE_PLAN_RATIO;
+  samples.sort((one, two) => one - two);
+  return samples[samples.length >> 1];
+}
 
 /**
  * ?projtime: the time a car's own run gives (elapsed / share of the course covered), blended with
@@ -224,10 +264,43 @@ const PROJ_MIN_SHARE = 0.05, PROJ_FULL_SHARE = 0.15;
  */
 export function projectedTime(elapsed: number, share: number, fallback: number): number {
   if (!(elapsed > 0) || !(share > PROJ_MIN_SHARE)) return fallback;
-  const own = elapsed / Math.min(1, share);
+  return blendProjection(elapsed / Math.min(1, share), share, fallback);
+}
+
+/**
+ * ?projtime: a projection from a car's own run, blended with the fallback while the share is small.
+ * @param own the time its run gives, s
+ * @param share the part of the course covered, 0..1
+ * @param fallback the time to use where the run says too little (s, or Infinity)
+ * @returns the projected course time, s
+ */
+function blendProjection(own: number, share: number, fallback: number): number {
   if (!isFinite(fallback)) return own;
-  const weight = Math.min(1, (share - PROJ_MIN_SHARE) / (PROJ_FULL_SHARE - PROJ_MIN_SHARE));
+  const weight = Math.min(1, Math.max(0, (share - PROJ_MIN_SHARE) / (PROJ_FULL_SHARE
+    - PROJ_MIN_SHARE)));
   return fallback + (own - fallback) * weight;
+}
+
+/**
+ * ?projtime: a stage car's projected time from its pace against ITS OWN PLAN over the part it has
+ * covered, applied to the whole stage: the plan's total x elapsed / the plan's time to where it
+ * is. A stage's early part is quicker than its twisty rest; the plan knows, a plain share does not.
+ * Falls back as projectedTime does where the run says too little or the car has no plan.
+ * @param car the car (its plan: _predRaw, _predAt)
+ * @param elapsed s since its own start
+ * @param covered m of the stage covered
+ * @param finish the stage's length, m
+ * @param fallback its prediction with its driver's spread, s
+ * @returns the projected stage time, s
+ */
+export function plannedProjection(car: FlowCar, elapsed: number, covered: number,
+  finish: number, fallback: number): number {
+  const share = finish > 0 ? covered / finish : 0;
+  if (!car._predAt || !(car._predRaw! > 0)) return projectedTime(elapsed, share, fallback);
+  if (!(elapsed > 0) || !(share > PROJ_MIN_SHARE)) return fallback;
+  const planned = car._predAt(Math.min(covered, finish));
+  const own = planned > 0 ? car._predRaw! * elapsed / planned : elapsed / Math.min(1, share);
+  return blendProjection(own, share, fallback);
 }
 
 /**
@@ -240,15 +313,54 @@ export function projectedTime(elapsed: number, share: number, fallback: number):
 function estimateStageFinish(state: FlowState, entry: FlowEntry, finish: number) {
   const { flow } = state, prog = raceProgressOf(entry), extra = entry.car._cutPen || 0;
   if (FIX.projtime) {
-    const predicted = (entry.car._predT || Infinity) * (entry.car._projK ?? 1);
-    return { t: projectedTime(entry.start == null ? 0 : flow.t - entry.start, prog / finish,
-      predicted), extra };
+    // (its fallback: its plan x the field's driven ratio x its own skill part)
+    const predicted = (entry.car._predT || Infinity) * (entry.car._skillK ?? 1)
+      * fieldRatio(flow, finish);
+    const projected = plannedProjection(entry.car, entry.start == null ? 0 : flow.t - entry.start,
+      prog, finish, predicted);
+    // (the penalty for not finishing: the part of the stage still unknown x the measured error)
+    const unknown = 1 - Math.max(0, Math.min(1, prog / finish));
+    // (to the 1/100 s, as the times are: the table prints it as it is)
+    const penalty = isFinite(projected) ? Math.round(PROJ_PENALTY * projected * unknown * 100) / 100
+      : 0;
+    return { t: projected, extra: extra + penalty };
   }
   // under a quarter of the way (or not started: a later starter): its PREDICTED stage time
   // (main.ts, lineRun), else its pace so far
   if (entry.start == null || !(prog > 0.25 * finish)) return { t: entry.car._predT
     || Infinity, extra };
   return { t: (flow.t - entry.start) * finish / prog, extra };
+}
+
+/**
+ * A stage car's estimated finish now (time and penalty seconds), as the results table gives it.
+ * @param flow the race flow
+ * @param entry the entry (not finished)
+ * @param finish the stage's length, m
+ * @returns the time and the penalty, s
+ */
+export function stageEstimate(flow: RaceFlow, entry: FlowEntry, finish: number) {
+  return estimateStageFinish({ flow, entries: flow.entries, total: 0, laps: 1, joker: null,
+    stage: { finish } }, entry, finish);
+}
+
+/**
+ * ?projtime: the time a stage car is projected to have at a distance, where it has not got there
+ * yet - its projected finish (with its penalty) spread over the stage by its own plan, so at the
+ * finish it is the time the results table gives (game/stagepos.ts: the live place).
+ * @param flow the race flow
+ * @param entry the entry (not finished)
+ * @param finish the stage's length, m
+ * @param dist m from the start
+ * @returns s from its own start (Infinity where nothing is known)
+ */
+export function projectedStageTimeAt(flow: RaceFlow, entry: FlowEntry, finish: number,
+  dist: number): number {
+  const car = entry.car, { t, extra } = stageEstimate(flow, entry, finish);
+  const frac = finish > 0 ? Math.min(1, dist / finish) : 1,
+    along = car._predAt && car._predRaw ? car._predAt(Math.min(dist, finish)) / car._predRaw : frac,
+    elapsed = entry.start == null ? 0 : Math.max(0, flow.t - entry.start);
+  return Math.max(elapsed, t * along) + extra * frac;
 }
 
 /**
@@ -275,6 +387,20 @@ function estimateFinish(state: FlowState, entry: FlowEntry) {
 }
 
 /**
+ * ?projtime: the order of two rows on EXACTLY the same total (owner 12-15): the player takes the
+ * higher place; between AI a seeded pick (the car number hashed, so a replay matches).
+ * @param rowA a row
+ * @param rowB the other
+ * @returns negative where rowA ranks ahead
+ */
+export function tieBreak(rowA: { player: boolean; num: number }, rowB: { player: boolean;
+  num: number }): number {
+  if (rowA.player !== rowB.player) return rowA.player ? -1 : 1;
+  const hash = (num: number) => Math.imul((num | 0) ^ 0x5bd1e995, 0x9e3779b1) >>> 0;
+  return hash(rowA.num) - hash(rowB.num);
+}
+
+/**
  * Ends the race and builds the classified results table into flow.results.
  * @param state the race-flow state
  * @returns {void}
@@ -298,7 +424,8 @@ function endRace(state: FlowState) {
   for (const row of rows) row.dnf = row.est
     && (!isFinite(row.total) || (isFinite(win) && row.total > DNF_X * win));
   rows.sort((rowA, rowB) => (Number(rowA.dnf) - Number(rowB.dnf))
-    || (rowA.dnf ? rowB.laps - rowA.laps : rowA.total - rowB.total));
+    || (rowA.dnf ? rowB.laps - rowA.laps : rowA.total - rowB.total)
+    || (FIX.projtime ? tieBreak(rowA, rowB) : 0));
   rows.forEach((row, i) => { row.pos = i + 1; row.gap = row.total - rows[0].total; });
   flow.results = rows;
   // the player's place on the results table (penalties in, stages too): the finish jingle's place

@@ -394,18 +394,19 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'projtime',
     added: '2026-12-15',
-    name: 'Results: unfinished cars get the time their own run gives',
-    where: 'Test link + &projtime=1 (&resultspen=1 for the phone table): a rally stage with 20 AI '
-      + '(Croatian Crumble, hardest difficulty), finish fast, then open RESULTS; also a lap race '
-      + 'you leave early',
-    try: 'No cars share one identical time any more: a car still on the stage shows ~ and the '
-      + 'time its own run gives (its time so far over the share of the stage it covered); a car '
-      + 'that has not started, or was home before your start, shows its driver own time (the '
-      + 'prediction with a few per cent either way). The AI near the top are the ones that '
-      + 'really drove.',
-    wrong: 'Two or more cars on exactly the same time, a time that does not fit how far the car '
-      + 'got, a car that finished showing ~, text overlapping at 844x390 or 390x844, or anything '
-      + 'different with the switch off.',
+    name: 'Stage results: fair projected times, a penalty for not finishing, a true live place',
+    where: 'Test link + &projtime=1&aiwide=1 (&resultspen=1 for the phone table): a rally stage '
+      + 'with 16-20 AI and staggered starts (Croatian Crumble, Whaanga at MOBILE and at REAL, '
+      + 'Ouninpohja, a Dakar stage); finish mid-field, then open RESULTS',
+    try: 'Cars still on the stage, or not started, show ~ and a time from their own pace against '
+      + 'their own plan (not quicker than the cars that really drove), plus a few seconds of '
+      + 'penalty for not finishing (PEN, more the less of the stage they covered). No two cars '
+      + 'on one second: each driver has its own skill. P n/N during the stage matches the final '
+      + 'place at the end. A real tie puts YOU ahead.',
+    wrong: 'A projected car (~) beating every car that really drove by a big margin, two cars on '
+      + 'exactly the same time, your P n/N at the finish not the place the results give, text '
+      + 'overlapping at 844x390 or 390x844, a new banner, or anything different with the switch '
+      + 'off.',
   },
   {
     id: 'resultspen',
