@@ -153,8 +153,8 @@ fee rule (a fee only the first time) is Story's money plan and is not touched.
 ### 1. Pull away and stop (step-by-step walkthrough)
 - Goal: pull away from the forecourt, drive 60 m, stop with the car in the stop box.
 - Pass: at least 90% of the car in the box (shareInBox), speed under 1 km/h for 1 s, no
-  contact, no cone, no RESET, within 90 s.
-- Fail: contact, RESET, the nose past the box end, time out.
+  contact, no cone, no RESET. No time limit (owner 12-15): the time is shown on the sheet only.
+- Fail: contact, RESET, the nose past the box end.
 - Intro: "PULL AWAY. Hold the pedal gently, steer to the box, then brake. Smooth stops are what
   an examiner wants. The first lesson: the car does what your feet and hands tell it."
 
@@ -171,10 +171,9 @@ fee rule (a fee only the first time) is Story's money plan and is not touched.
 - Goal, in order: (a) forward bay in A, (b) reverse into a bay in B, (c) pull out and drive
   out of the lot.
 - Pass each: footprint share at least 0.9, heading within 8 degrees of the bay, stopped for 1 s,
-  no contact with a neighbour or the kerb stop harder than a nudge (contact count 0), 3 minutes
-  for the three. A neighbour car is a parked AI learner car.
-- Fail: a contact, a RESET, time out. A missed bay may be fixed by pulling out and trying again
-  inside the time.
+  no contact with a neighbour or the kerb stop harder than a nudge (contact count 0). No time limit
+  (owner 12-15). A neighbour car is a parked AI learner car.
+- Fail: a contact, a RESET. A missed bay may be fixed by pulling out and trying again.
 - Intro: "PARK IT. Roll in nose first, then back into the next bay, then pull out. Use your
   mirrors by looking round the car: the camera shows what you cannot."
 
@@ -457,7 +456,7 @@ Worker CJ, branch worker/tcmissions. A mission is data (missions/types.ts); one 
   road with grace; a stop goal's overrun), hint cards, the next mission, the paint that shows the goal.
 - Mission 1, PULL AWAY AND STOP: the forecourt's west end (-185, -100) facing east, a painted stop
   box 60 m on (6 x 3.4 m, hatched, a thick line at its far end). Pass: 90% of the car in the box, under
-  1 km/h for 1 s. Fails: any hit, a cone, RESET, the nose past the box's end, 90 s. Cards: PULL AWAY,
+  1 km/h for 1 s. Fails: any hit, a cone, RESET, the nose past the box's end (no time limit). Cards: PULL AWAY,
   STEP 1 GAS, STEP 2 THE BOX, STEP 3 BRAKE, WHAT FAILS IT, and BRAKE NOW when the car is within 24 m.
 - Mission 2, A LAP WITHOUT TOUCHING ANYTHING: the ring from its spawn, one lap (the game's own lap
   counter). Fails: any hit, a cone, RESET, a wheel off the tarmac for over 1 s in a row, over 50 km/h
@@ -492,21 +491,21 @@ tightest (0.32 m, 4.7 deg, one line touched); parallel pull-out with the front c
 
 Data on the same engine; one new goal kind, `steps` (missions/steps.ts), a list done in order: park (a
 bay or box), reach (a box) and gate. New fail reasons: lines, gate.
-- Mission 3, PARKING (300 s): start on car park A's entrance road. Step 1, the crossed bay in A (x -112.2,
+- Mission 3, PARKING (no time limit): start on car park A's entrance road. Step 1, the crossed bay in A (x -112.2,
   y -46.95, nose north, between two parked cars), nose in. Step 2, car park B's crossed bay (x 50.8,
   y -139.55, between two parked cars), backed in (the car must have reversed there). Step 3, pull out to
   the box on B's entrance road (24, -133.5). The bays are the level's own rows; with the switch the
   level clears them of cars, sets Bay.reserved (the AI's bay pick skips it: no learner takes it) and
   stands a car in the bay each side. The marked bay is shown by the world: a hatched box in the paint.
   Fails: any hit (the parked cars too), a cone, RESET, the car over half in the bay and over a
-  neighbour's line, 300 s. A badly parked car is not a fail: stand still, pull out, try again.
-- Mission 4, THE CONED COURSE (180 s): the apron's own cones, no cone moved. The slalom: two wide
+  neighbour's line. A badly parked car is not a fail: stand still, pull out, try again.
+- Mission 4, THE CONED COURSE (no time limit): the apron's own cones, no cone moved. The slalom: two wide
   gates at x 34 and 123 (the car must go through the eight cones, not round them). Three gates of 3.4 m:
   the cone pairs at (132, 97), (146, 111), (160, 97) lie across a zigzag too steep to drive (14 m
   across in 14 m along), so they are driven east, back west, east (a serpentine of two U-turns, painted
   arrows 7 m before each). Then the coned box (6 x 3 at 163, 137.5): drive past it, reverse in from
   either end. Fails: a cone knocked or moved, a gate missed (crossed near it outside its posts, or out
-  of order), any hit, RESET, 180 s.
+  of order), any hit, RESET.
 - PASS LIMITS (for the owner). The AI parker stands within 0.4 m and 5 degrees (SQUARE_M, SQUARE_RAD;
   measured 56 of 61 parks, mean 4.4-4.7 deg). The player: at least 90% of the car (9 x 5 footprint
   samples) inside the lines, the box judged 15 cm bigger for the paint's width, heading within 8
@@ -526,3 +525,4 @@ bay or box), reach (a box) and gate. New fail reasons: lines, gate.
 - Cards: tc3 (PARK IT, THE MARKED BAY, THE REVERSE BAY, PULL OUT, WHAT FAILS IT) with mid-run hints
   tc3fwd, tc3rev, tc3out; tc4 (CONES, THE SLALOM, THE GATES, THE BOX, WHAT FAILS IT) with tc4box. Mission 2's
   NEXT goes to 3, 3's to 4. No new banner.
+- NO TIME LIMIT (12-15, worker CS, owner: "driving tests have no time limit"): the timeS rule, its OUT OF TIME reason and the "OF n S" on the sheet are removed from all four missions (the sheet's TIME row is a plain value, e.g. TIME 158.1 S); the cards no longer name a time. An idle car just sits: leave through the pause menu (RESTART SESSION, TRACK SELECT, MAIN MENU) or the sheet.
