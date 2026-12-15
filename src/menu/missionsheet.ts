@@ -28,12 +28,19 @@ export interface MissionActions {
  */
 export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionActions): void {
   menu.root.className = '';
-  const panel = addPane(menu, false);
+  // (landscape: a wide pane, the rule lines on the left and the buttons on the right, so the
+  // whole sheet fits a phone held sideways; portrait stacks them)
+  const isWide = innerWidth > innerHeight;
+  const panel = addPane(menu, isWide);
   const head = addElement(panel, 'h2', sheet.headline);
   head.style.color = sheet.pass ? '#4fd8ff' : '#ff3a2a';
-  addElement(panel, 'div', 'MISSION ' + sheet.id.replace(/\D/g, '') + ' · ' + sheet.title
-    + ' · ' + sheet.timeS.toFixed(1) + ' S', 'sub');
-  const grid = addElement(panel, 'div', '', 'res');
+  addElement(panel, 'div', 'MISSION ' + sheet.id.replace(/\D/g, '') + ' · ' + sheet.title, 'sub');
+  const body = isWide ? addElement(panel, 'div', '') : panel;
+  if (isWide) body.style.cssText = 'display:flex;gap:16px;align-items:flex-start';
+  const left = isWide ? addElement(body, 'div', '') : panel;
+  const right = isWide ? addElement(body, 'div', '') : panel;
+  if (isWide) right.style.cssText = 'flex:1;min-width:0';
+  const grid = addElement(left, 'div', '', 'res');
   grid.style.gridTemplateColumns = 'repeat(2, auto)';
   for (const line of sheet.lines) {
     const cls = line.ok ? 'me' : 'pen';
@@ -41,15 +48,15 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
     addElement(grid, 'div', line.value, cls);
   }
   const next = sheet.next ? missionById(sheet.next) : null;
-  if (next) addButton(menu, panel, 'NEXT: ' + shortTitle(next) + ' ▶', () => {
+  if (next) addButton(menu, right, 'NEXT: ' + shortTitle(next) + ' ▶', () => {
     hideMenu(menu);
     act.next(next.id);
   }, 'go');
-  addButton(menu, panel, sheet.pass ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
+  addButton(menu, right, sheet.pass ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
     hideMenu(menu);
     act.retry();
   }, next ? '' : 'go');
-  const row = addElement(panel, 'div', '', 'row');
+  const row = addElement(right, 'div', '', 'row');
   addButton(menu, row, 'MISSIONS', () => {
     act.missions();
     showMenu(menu);

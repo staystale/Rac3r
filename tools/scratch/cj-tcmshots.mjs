@@ -47,9 +47,9 @@ async function checkMenu(name) {
       rects.push({ box, text: el.innerText });
     }
     const scrolls = pane.scrollHeight > pane.clientHeight + 1 || document.querySelector('#menu').scrollHeight > innerHeight + 1;
-    return { out, scrolls, paneH: Math.round(pane.getBoundingClientRect().height) };
+    const buttons = [...pane.querySelectorAll('button')].map((one) => Math.round(one.getBoundingClientRect().height)); const bottom = Math.round(pane.getBoundingClientRect().bottom); return { out, scrolls, paneH: Math.round(pane.getBoundingClientRect().height), buttons, bottom };
   });
-  console.log(`menu ${name} ${tag}: ${bad.out.length ? bad.out.join('; ') : 'no overlap, within the sides'}; pane ${bad.paneH}px of ${size[1]}${bad.scrolls ? ' (scrolls)' : ''}`);
+  console.log(`menu ${name} ${tag}: ${bad.out.length ? bad.out.join('; ') : 'no overlap, within the sides'}; pane ${bad.paneH}px (bottom ${bad.bottom}) of ${size[1]}, buttons ${bad.buttons}${bad.scrolls ? ' (scrolls)' : ''}`);
   for (const one of bad.out) problems.push(`${name}: ${one}`);
 }
 // every card of the open deck: picture, on screen, clear of its target, NEXT inside it

@@ -250,8 +250,9 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
     + rules.road.graceS + ' S)', ok: why !== 'road' });
   if (rules.speed) out.push({ label: 'OVER ' + rules.speed.kmh + ' KM/H', value: active.fast
     .toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)', ok: why !== 'speed' });
-  if (rules.timeS) out.push({ label: 'TIME', value: active.t.toFixed(0) + ' S OF ' + rules.timeS
-    + ' S', ok: why !== 'time' });
+  // (one rounding for the time everywhere: a tenth)
+  out.push({ label: 'TIME', value: active.t.toFixed(1) + ' S' + (rules.timeS ? ' OF ' + rules.timeS
+    + ' S' : ''), ok: why !== 'time' });
   return out;
 }
 
