@@ -5,6 +5,8 @@ export interface DriftEvent {
   // the drift angle (rad) a driver of full skill holds in a bend
   angle: number;
   // the zones the event scores: where along the lap (m), how long (m) and the room that counts (m)
+  // m off the road's middle toward a bend's inside where the clip point (the paint ring) lies
+  clipLateral?: number;
   zones?: { at: number; len: number; clip?: number }[];
 }
 

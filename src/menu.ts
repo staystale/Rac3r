@@ -16,6 +16,8 @@ import { addTapButton } from './menu/tapbutton.ts';
 import { showMainMenu } from './menu/tracks.ts';
 import { showPause, showResults } from './menu/race.ts';
 import { showMissionSheet } from './menu/missionsheet.ts';
+import { showQualify, showQualifySheet } from './menu/driftsheet.ts';
+import type { QualActions, QualView } from './menu/driftsheet.ts';
 import type { MissionActions } from './menu/missionsheet.ts';
 import type { MissionSheet } from './missions/types.ts';
 import type { Profile, Livery } from './menu/profile.ts';
@@ -99,6 +101,9 @@ export function createMenu(api: MenuApi) {
     results: (flow: ResultsFlow, act: ResultsActions) => showResults(menu, flow, act),
     // ?tcmissions: a mission's end sheet on the results screen (menu/missionsheet.ts)
     mission: (sheet: MissionSheet, act: MissionActions) => showMissionSheet(menu, sheet, act),
+    // ?driftevent: the qualifying's board between runs and its sheet (menu/driftsheet.ts)
+    qualify: (view: QualView, act: QualActions) => showQualify(menu, view, act),
+    qualifySheet: (view: QualView, act: QualActions) => showQualifySheet(menu, view, act),
     // ?pitstops: the PIT STOP menu over the race (menu/pitmenu.ts)
     pitStop: (view: PitView, done: (pick: PitPick | null) => void) => showPitMenu(menu, view, done),
     profile,

@@ -41,6 +41,7 @@ import { gridPos, spawnAI } from './grid.ts';
 import { clearRigSpot, isTowing, slotBackM } from './gridlen.ts';
 import { shared, game } from './state.ts';
 import { noteMissionReset, startMission } from '../missions/engine.ts';
+import { noteDriftReset, startDriftQual } from './driftqual.ts';
 import { noteCarReset } from '../audiocrash.ts';
 import { flushRaceSounds } from './crashsounds.ts';
 import { refitTrailer, type Tractor } from '../physics/trailer.ts';
@@ -307,6 +308,7 @@ function freeCrumb(): number {
 export function doReset() {
   noteCarReset();
   noteMissionReset();   // (?tcmissions: a mission counts it)
+  noteDriftReset();   // (?driftevent: RESET ends your run)
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot
   game.car.prevWheels = null;
   hazardsAfterReset(game.car);
@@ -468,6 +470,7 @@ function showGridPlace() {
 function startField() {
   armStart();
   spawnAI();
+  startDriftQual();   // (?driftevent: the field leaves the track, the qualifying begins)
   fitRollGreen();
   // any race grid puts YOU on your slot too — pole included (was gridSlot > 0: on pole you stayed
   // on the centreline spawn, out of formation)

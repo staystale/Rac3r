@@ -133,6 +133,12 @@ export const FIX = {
   // for drift (a level's `drift` data: ai/driftEvent.ts), and the menu lists the drift track
   // (world/levels/drifttrack.ts); off, nothing here runs and the game is as it was
   drift: atLoad('drift'),
+  // ?driftevent=1 (with ?drift; owner 12-15: drift events run like real ones): the drift
+  // track's event is a SOLO QUALIFYING - every competitor (you and the AI count's opponents)
+  // does two solo runs, one car on the track, the best counts; the AI's runs are simulated,
+  // a board shows the standings between runs and a sheet ends it (game/driftqual.ts,
+  // docs/specs/drift.md section 8); off, a drift track race is as it was
+  driftevent: atLoad('driftevent'),
   // ?dakar456=1 (owner 12-13: more Dakar stages, a rocky canyon, a dune sea and a dried salt lake,
   // each its own time of day): the menu lists Pairs-Dakkar 4, 5 and 6, built by the same
   // generator with a theme of how much of each feature it lays (dakartheme.ts); off, the three

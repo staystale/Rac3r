@@ -33,6 +33,7 @@ import {
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
 import { stepMission } from '../missions/engine.ts';
+import { stepDriftRun } from './driftqual.ts';
 import { shared, game } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 // (cast: the renderer's and the HUD's car shapes are narrower than the traffic's and the
@@ -147,6 +148,7 @@ export function stepWorld(inp: CarInput) {
   stepAI(PHYSICS_STEP_SECONDS);
   stepRaceFlow();
   stepMission(PHYSICS_STEP_SECONDS);   // (?tcmissions)
+  stepDriftRun(PHYSICS_STEP_SECONDS);   // (?driftevent: your run's judge)
   // the weather (weather.ts): a change of sky is news on the HUD (on the MOBILE difficulty only)
   const news = stepWeather(PHYSICS_STEP_SECONDS);
   if (news && shared.aiDiff === MOBILE_MODE)

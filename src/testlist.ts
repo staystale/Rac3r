@@ -103,6 +103,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything different with the switch off.',
   },
   {
+    id: 'driftevent',
+    added: '2026-12-15',
+    name: 'DRIFT EVENT, SOLO QUALIFYING: every competitor does 2 solo runs of the drift track, one '
+      + 'car on the track, the best counts; a board between runs, a sheet at the end',
+    where: 'Test link + &drift=1&driftevent=1: TRACK SELECT, DRIFT, EBISOO MINIMART, a drift '
+      + 'car, VS AI with 5 or more opponents (the AI number is the number of competitors)',
+    try: 'A board shows the order; START RUN, the lights, drive the lap (spin, stop or run off the '
+      + 'road and the run scores 0); the board fills in with the field\'s runs while you wait; '
+      + 'run 2, '
+      + 'then the sheet: rank, best, both runs. RESTART makes a new event.',
+    wrong: 'Another car on the track, no score shown at the run\'s end, a run that never ends, a '
+      + 'board that will not open or a wait that feels long, text cut off on the phone, '
+      + 'anything different with the switch off.',
+  },
+  {
     id: 'drift',
     added: '2026-12-15',
     name: 'DRIFT TRACK (Ebisoo Minimart) and the AI that drifts there: a slide controller in '

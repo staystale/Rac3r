@@ -33,6 +33,7 @@ import { loadProfile, saveProfile } from '../menu/profile.ts';
 import type { Level } from '../world/types.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
 import type { ResultsFlow } from '../menu/menutypes.ts';
+import { stepDriftQual } from './driftqual.ts';
 import type { PlayedJingle } from '../menu/resultspulse.ts';
 import type { LaunchOpts } from './state.ts';
 import { MAX_AI } from '../core/settings.ts';
@@ -539,9 +540,18 @@ function stepMissionSheet() {
   });
 }
 
+/**
+ * ?driftevent: the qualifying's board and sheet (game/driftqual.ts); RESTART is the event again.
+ */
+function stepDriftBoard() {
+  stepDriftQual({ restart: () => doRestart(), tracks: () => enterMenu(),
+    menu: () => enterMenu() });
+}
+
 // RESULTS: 1.6 s after the race ends (the flag sweep), the podium then the table (menu.ts results)
 export function stepResults() {
   stepMissionSheet();
+  stepDriftBoard();
   const flow = game.flow;
   if (!flow || flow.state !== 'done' || game.flowShown || !shared.menu
     || shared.mode !== 'session') return;
