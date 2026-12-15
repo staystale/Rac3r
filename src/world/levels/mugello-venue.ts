@@ -50,7 +50,7 @@ export const MUGELLO_SPEC: VenueSpec = {
   ],
   // the Mugello circuit opened in 1974
   seed: 1974,
-  followRails: false,
+  followRails: true,
   mixFences: true,
   trees: 1800,
 };
