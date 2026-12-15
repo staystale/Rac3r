@@ -316,6 +316,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- AI RACE EACH OTHER (owner 12-15): an AI pulls out or lifts only for a car CLOSE ahead that is CLEARLY SLOWER; otherwise it races (follows, passes on the racing logic). No straight-line swerves for cars far ahead or not in its path. Cornering lines, traffic weaving and stopped-car dodges stay.
 - DRIFT EVENTS: NO LAP COUNT in the pre-race menu (owner 12-15; the format sets the runs, test mode too). The final is tandem battles after qualifying.
 - PROJECTED TIMES AND DRAWS (owner 12-15): every projected or predicted AI time comes from THAT DRIVER'S SKILL (set by the difficulty, with a skill spread across every field), so times spread naturally; times should not coincide to the 1/10 s as a rule (one or two chance clashes are fine). An EXACT tie is a draw: between AI, ranked by a random (seeded) pick; if the PLAYER is in it, the player ranks above. DIFFICULTY BALANCE PASSED 12-15 (aiwide is the default).
 - DRIFT AI LEARNS FROM THE OWNER (owner 12-15, drift round 6 approved): record the owner's drift runs (a trace per course metre: line, slip angle, speed, steer/throttle/handbrake) sent with the phone report; the AI TRACKS that profile with its own physics and controls (not a replay), with per-driver error tolerance and style offsets scaled by skill, so runs are realistic and varied.
