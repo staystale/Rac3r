@@ -4,7 +4,8 @@
 // Prints the live place every 10 s, the results table (est, time, pen, total, gap), the live place
 // at the end against the final place, and a FORCED TIE test (player and two AI on one time).
 import { startServer, launchBrowser } from '../lib/browser.mjs';
-import { openPage, launchLevel, installDriver, SETTLE_MS } from '../lib/determinism.mjs';
+import { openPage, launchLevel, installDriver, installDeterminism, SETTLE_MS } from '../lib/determinism.mjs';
+import { gotoGame } from '../lib/browser.mjs';
 const [level = 'croatia', diff = '4', ai = '16', extra = '&aiwide=1&projtime=1&resultspen=1'] = process.argv.slice(2);
 const TELEPORT = Number(process.env.TELEPORT || 0), GAP = Number(process.env.GAP || 25);
 const srv = await startServer();
@@ -12,7 +13,16 @@ let browser;
 try {
   browser = await launchBrowser();
   const errors = [];
-  const page = await openPage(browser, srv.url, level, errors, '&skip=world,ground,car' + extra);
+  // (PICS: the page keeps its menu, so the results screen can open; else the menu is off)
+  const page = process.env.PICS ? await (async () => {
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const pg = await ctx.newPage();
+    pg.on('pageerror', (err) => errors.push(String(err)));
+    await pg.addInitScript(installDeterminism);
+    await gotoGame(pg, `${srv.url}/?touch=1&guide=0&rules=0&loadscreen=0&level=${level}&skip=world,ground,car${extra}`, 'window.__rt');
+    await pg.waitForTimeout(SETTLE_MS);
+    return pg;
+  })() : await openPage(browser, srv.url, level, errors, '&skip=world,ground,car' + extra);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate(launchLevel, [level, { ai: Number(ai), diff: Number(diff), car: 'delta-integrale' }]);
   await page.waitForTimeout(SETTLE_MS);
@@ -66,8 +76,8 @@ try {
     // (the results screen at both phone sizes, printed as base64 lines: PNG <name> <data>)
     for (const [wid, hei] of [[844, 390], [390, 844]]) {
       await page.setViewportSize({ width: wid, height: hei });
-      await page.evaluate(() => window.__rt.step(90));
-      await page.waitForTimeout(300);
+      await page.evaluate(() => window.__rt.step(150));
+      await page.waitForTimeout(400);
       const buf = await page.screenshot({ type: 'png' });
       console.log('PNG', level + '-d' + diff + '-' + wid + 'x' + hei, buf.toString('base64'));
     }
