@@ -213,6 +213,10 @@ function stepRace(state: FlowState, dt: number) {
 // start is most of it) and the fallback is the whole answer; the run takes over linearly by
 // PROJ_FULL_SHARE
 const PROJ_MIN_SHARE = 0.05, PROJ_FULL_SHARE = 0.15;
+// ?projtime: the PENALTY for not finishing (owner 12-15), a stage car's projection x this x the
+// part of the stage it has not covered, so a projection is not quicker than the car would really
+// have done: sized from the measured error of the projection (tools/scratch/dc-projerr.mjs)
+const PROJ_PENALTY = 0.04;
 
 /**
  * ?projtime: the time a car's own run gives (elapsed / share of the course covered), blended with
@@ -276,8 +280,12 @@ function estimateStageFinish(state: FlowState, entry: FlowEntry, finish: number)
   const { flow } = state, prog = raceProgressOf(entry), extra = entry.car._cutPen || 0;
   if (FIX.projtime) {
     const predicted = (entry.car._predT || Infinity) * (entry.car._projK ?? 1);
-    return { t: plannedProjection(entry.car, entry.start == null ? 0 : flow.t - entry.start, prog,
-      finish, predicted), extra };
+    const projected = plannedProjection(entry.car, entry.start == null ? 0 : flow.t - entry.start,
+      prog, finish, predicted);
+    // (the penalty for not finishing: the part of the stage still unknown x the measured error)
+    const unknown = 1 - Math.max(0, Math.min(1, prog / finish));
+    return { t: projected, extra: extra + (isFinite(projected) ? PROJ_PENALTY * projected * unknown
+      : 0) };
   }
   // under a quarter of the way (or not started: a later starter): its PREDICTED stage time
   // (main.ts, lineRun), else its pace so far
