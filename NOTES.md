@@ -316,6 +316,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- THE AUTO BOX STAYS AS IT IS (owner 12-15): it holds the gear in a slide on purpose, so one button controls a drift; never change the auto-shift rules. The gear RATIOS are the real cars' and may be revisited later. No tyre-model change for drift: the AI must drift as the player does, modulating the throttle.
 - UNFINISHED AI GET A PENALTY (owner 12-15 evening): a car that has not finished is projected AND given a penalty for not finishing, so a projection never flatters it; the live position during a stage must be right.
 - TEST CENTRE LENIENCY (owner 12-15): missions are judged like a real test, not exactly. The 30 mph limit fails only OVER 35 mph; 30-35 mph is an ADVISORY (a minor fault listed on the end sheet, no banner). FAILS: hitting another car or anything solid, completely botching a parking manoeuvre. Small slips are advisories, not fails.
 - OWNER 12-15 (evening): STEERING LOCK IS AN UPGRADE on the SUSPENSION ladder (real angle kits: knuckles, arms, tie rods), up to each car's own limit, never a mode rule; the AI KNOWS ITS DRIFT SCORE (once per bend vs its target: push when behind, safe when ahead; kept cheap). turinirework PASSED. Test Centre missions need a logic check (mission 4 could not be finished / was not understood). Difficulty spread on stages: the owner will test more before deciding.
