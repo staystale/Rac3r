@@ -7,13 +7,20 @@
 import { FIX } from "../core/fixes.ts";
 import { LEVEL } from "../world/state.ts";
 import { lcg } from "../core/random.ts";
-import { classMates } from "../carclass.ts";
+import { CAR_CLASSES } from "../carclass.ts";
 import { faultMods, levelMods, levelsOf, rallyBuildSpec, rallyLevels, stockLevels }
   from "../carlevels.ts";
 import type { CarLevels } from "../carlevels.ts";
 
-// the series the event deals from (carclass.ts: family drift, type Pro; its first car names it)
-const SERIES_CAR = 'drift-s13';
+/**
+ * The Drift Pro series' cars (carclass.ts: family drift, type Pro): its own cars and, with the road
+ * versions moved out (?s13road ...), its builds.
+ * @returns roster ids
+ */
+function seriesCars(): string[] {
+  const series = CAR_CLASSES.find((each) => each.family === 'drift' && each.type === 'Pro');
+  return series ? [...series.cars, ...(series.builds || [])] : [];
+}
 
 /** @returns the drift event is on: the switches and a drift level */
 export const driftDealOn = (): boolean => FIX.drift && FIX.driftevent && !!LEVEL.drift;
@@ -26,7 +33,7 @@ export const driftDealOn = (): boolean => FIX.drift && FIX.driftevent && !!LEVEL
  * @returns roster ids
  */
 export function driftFieldIds(count: number, seed: number): string[] {
-  const pool = classMates(SERIES_CAR, null), rnd = lcg(seed >>> 0), out: string[] = [];
+  const pool = seriesCars(), rnd = lcg(seed >>> 0), out: string[] = [];
   while (out.length < count) {
     const deck = pool.slice();
     for (let i = deck.length - 1; i > 0; i--) {
@@ -51,7 +58,7 @@ interface BuildCar { mods: Record<string, number>; spec: Record<string, unknown>
  */
 export function wantsDriftBuild(carId: string, levels: CarLevels | null | undefined): boolean {
   const race = rallyLevels(carId), stock = stockLevels(carId);
-  if (!race || !stock || !classMates(SERIES_CAR, null).includes(String(carId).split('#')[0])) {
+  if (!race || !stock || !seriesCars().includes(String(carId).split('#')[0])) {
     return false;
   }
   const now = levels ?? stock;
