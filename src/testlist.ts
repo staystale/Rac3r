@@ -471,18 +471,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Any thin pale lines over a rolling car or truck.',
   },
   {
-    id: 'turiniprops',
-    added: '2026-12-13',
-    name: 'Col de Turnip: no block, board or marshal stands on the road',
-    where: 'Test link + &turiniprops=1: the rally stage Col de Turnip (Col de Turini)',
-    try: 'Drive the whole stage and watch the hairpins: the white blocks, the sponsor boards '
-      + 'and the marshals stand beside the road, never on it and never on the other leg of a '
-      + 'hairpin. Some may be gone where they had no room; the rest looks as before.',
-    wrong: 'A block, board or marshal on the tarmac (on either leg of a hairpin), one that '
-      + 'floats inside a tree or a house, a hairpin left bare, the game behaving differently '
-      + 'with the switch off.',
-  },
-  {
     id: 'turinigrade',
     added: '2026-12-13',
     name: 'Col de Turnip: the hills gentler by a dial',
@@ -495,24 +483,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A hill you still cannot climb in a 4WD, a prop or the finish floating or sunk in '
       + 'the ground, a step or wall at a hairpin, the game behaving differently with the '
       + 'switch off.',
-  },
-  {
-    id: 'turinirework',
-    added: '2026-12-13',
-    name: 'Col de Turnip in two stages, the loops opened out',
-    where: 'Test link + &turinirework=1: the rally list shows Col de Turnip 1: Moo-linet and '
-      + 'Col de Turnip 2: Hairpin Hullabaloo instead of the one Col de Turnip',
-    try: 'Drive both stages in a four-wheel-drive rally car, in snow. The corkscrew and the '
-      + 'curls are now clean hairpins (a zig-zag right, left, right, left; one more '
-      + 'right-hand hairpin where the old road turned left three times), the legs of a hairpin '
-      + 'stay clearly apart, the rest of the road is where it was. The hills are gentler '
-      + '(0.35 of the old climb). Blocks, boards, marshals and crowds stand beside the road, '
-      + 'never on either leg of a hairpin; a crowd may be shorter than before. Stage 1 ends '
-      + 'on a straight with a finish and a stop zone, stage 2 starts there.',
-    wrong: 'A leg you can cut across onto another with no penalty, a prop or crowd on the '
-      + 'tarmac or across a hairpin, an AI car stopped dead at a hairpin or a prop, a '
-      + 'hill still impossible in the 4WD, a step at the cut, the old Col de Turnip changed '
-      + 'with the switch off.',
   },
   {
     id: 'parkedsys',

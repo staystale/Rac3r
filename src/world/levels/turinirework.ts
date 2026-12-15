@@ -1,4 +1,4 @@
-// world/levels/turinirework.ts - COL DE TURNIP 1 AND 2 (?turinirework): Col de Turini in two stages
+// world/levels/turinirework.ts - COL DE TURNIP 1 AND 2: Col de Turini in two stages
 // on the reworked road (venues/turini-rework.ts, made by tools/turinireshape.mjs: the corkscrew
 // and the curls re-laid, the close legs pushed apart, nothing crossing). Stage 1 is the village
 // start to the cut, stage 2 the cut to the col; the cut sits on a straight with no other leg
@@ -63,7 +63,7 @@ export function buildTuriniStage(stage: TuriniStage): Level {
     ? straightOn(road[0], road[1], TURINI_RUNUP_M).reverse()
     : fitted.road.slice(indexAt(dists, stage.fromM - TURINI_RUNUP_M), first);
   return buildTuriniFrom({ id: stage.id, name: stage.name, road, rises, runUp,
-    village: first === 0, seed: stage.seed, byFootprint: true });
+    village: first === 0, seed: stage.seed });
 }
 
 /**

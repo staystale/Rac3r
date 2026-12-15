@@ -1632,8 +1632,8 @@ below the road, a light rim and dark band where the ground breaks away, streaks 
 all laid over the stepped shade cell by cell. SHELSLEY SQUALLS (the default since 11-29, under HILL CLIMBS) and PRESCOT FREE
 (`world/levels/shelsley.ts buildWoodedClimb`): the road
 250 m out of sight past the start and the finish, the woods across the whole map.
-COL DE TURNIP 1 AND 2 (`?turinirework`, `world/levels/turinirework.ts`; with the switch off the one
-`turini` stage (`turini.ts`, `venues/turini.ts`) is as it was): the Col de Turini road reworked by
+COL DE TURNIP 1 AND 2 (`world/levels/turinirework.ts`, the default since 12-15; the old one-stage `turini` and
+`?turiniprops` are deleted, `venues/turini.ts` stays as the input of `tools/turinireshape.mjs`): the Col de Turini road reworked by
 `tools/turinireshape.mjs` (the geometry in `tools/lib/reshape.mjs`; it regenerates
 `venues/turini-rework.ts`, never edit it): the corkscrew at 985-1445 m and the curls at 2990-3480 m
 re-laid as chains of arcs and straights (`CHAINS`), then legs closer than 24 m pushed apart ONLY
@@ -1648,8 +1648,7 @@ run-up is the real road behind its start, the village is stage 1's only. `buildT
 within 1 m of any leg's edge moves the piece along the outside of its bend, a crowd box shortens
 (75, 55, 40 % of its length, min 4 m), a piece with no room is dropped; the first and last 60 m stay);
 `tools/propcheck.mjs` checks the two stages by the same rule (1 m clear of the road's edge). Lap
-lengths, thumbnails and menu labels are registered for both ids; `laplengths.mjs` measures the
-stages although they are not in `LEVELS` on the plain link.
+lengths, thumbnails and menu labels are registered for both ids.
 A RALLY STAGE HAS NO LAPS (set or generated: `menu/setup.ts isStage`, `level.stage` or
 `level.gen`): its setup has no LAPS row VS AI and launches one run (the race flow's stage is one
 run anyway: `game/session.ts`, laps 1); its HUD panel is STAGE, the clock, BEST (`hud/laps.ts

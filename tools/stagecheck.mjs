@@ -1,12 +1,11 @@
 // stagecheck.mjs - A STAGE, DRIVEN: per level, the game's own demo driver takes the player car
 // (rally-4x4) along the stage with 3 AI racers (deterministic, nothing drawn): the stage's time, the
 // AI's progress, hits and damage taken, the longest stand-still, page errors.
-//   QUERY="&pebblefix=1" STAGES=turini FRAMES=30000 CHECK_PORT=8091 node tools/stagecheck.mjs
-//   the reworked stages: QUERY="&turinirework=1" STAGES=turini-1,turini-2 (the default stays turini)
+//   QUERY="&pebblefix=1" STAGES=turini-1,turini-2 FRAMES=30000 CHECK_PORT=8091 node tools/stagecheck.mjs
 import { startServer, launchBrowser } from './lib/browser.mjs';
 import { openPage, installDriver } from './lib/determinism.mjs';
 
-const STAGES = (process.env.STAGES || 'turini').split(',');
+const STAGES = (process.env.STAGES || 'turini-1,turini-2').split(',');
 const FRAMES = Number(process.env.FRAMES || 30000), CHUNK = 60, QUERY = process.env.QUERY || '';
 const srv = await startServer();
 let bad = 0;

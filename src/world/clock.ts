@@ -46,7 +46,7 @@ const CLIMATE_OF: Record<string, Climate> = {
   moanaco: 'warm', nitrousnook: 'warm',
   'sst-nitrousnook': 'warm',
   sstnitrous: 'warm',
-  turini: 'alpine', 'turini-1': 'alpine', 'turini-2': 'alpine', 'spikes-peak': 'alpine',
+  'turini-1': 'alpine', 'turini-2': 'alpine', 'spikes-peak': 'alpine',
 };
 // a generated stage's theme and a highway's scenery
 const CLIMATE_OF_THEME: Record<string, Climate> = { desert: 'desert', alpine: 'alpine' };

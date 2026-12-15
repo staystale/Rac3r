@@ -163,20 +163,10 @@ export const FIX = {
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?turiniprops (CI propcheck: 9 solid props on Col de Turini's road): a corner block or crowd
-  // moved off its bend must clear EVERY leg of the road (it landed on the hairpin's other leg), a
-  // one whose body overlaps the road moves too, a sponsor board lying on any leg is dropped
-  // (world/levels/turiniclear.ts offTheRoad)
-  turiniprops: atLoad('turiniprops'),
   // ?turinigrade=0.5 (owner 12-13: Turini's snowy hills are too steep to climb, even on studs): a
   // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
   // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
   turinigrade: dialAtLoad('turinigrade'),
-  // ?turinirework=1 (owner 12-13: the loopy Col de Turini sections, split in two): the menu lists
-  // Col de Turnip 1 and 2 instead of the one stage - the road reworked (no crossing, legs clear
-  // apart, venues/turini-rework.ts), the climb at 0.35, every prop kept off every leg by its whole
-  // footprint (world/levels/turinirework.ts, turinifoot.ts); off, the old stage is as it was
-  turinirework: atLoad('turinirework'),
   // ?resultspen=1 (owner 12-13: penalties written but not applied to the places): the results
   // table's TIME is the time as driven, PEN the penalty, GAP and the order from both (a TOTAL
   // column where it fits); a stage car's predicted time (home before your green, or not yet
