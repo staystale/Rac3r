@@ -41,6 +41,7 @@ import { NERD_LEVELS } from "./nordschlep-venue.ts";
 import { LEMANS_LEVELS } from "./lemans-venue.ts";
 import { SUZUKA_LEVELS } from "./suzuka-venue.ts";
 import { YASMARINA_LEVELS } from "./yasmarina-venue.ts";
+import { HOCKENHEIM_LEVELS } from "./hockenheim-venue.ts";
 import { BATHURST_LEVELS } from "./bathurst-venue.ts";
 import { MOANACO_LEVELS } from "./moanaco-venue.ts";
 import { WOBBLY_LEVELS } from "./wobbly-venue.ts";
@@ -296,6 +297,8 @@ export const LEVELS: Level[] = [
   ...SUZUKA_LEVELS,
   // Yass Marina, the Yas Marina Circuit with its pit exit tunnel (yasmarina-venue.ts; passed 11-10)
   ...YASMARINA_LEVELS,
+  // ?hockenheim=1: Hockenheem, the Hockenheimring GP layout (hockenheim-venue.ts)
+  ...(FIX.hockenheim ? HOCKENHEIM_LEVELS : []),
   // Bathworst, the Mount Panorama Circuit (bathurst-venue.ts; passed 11-11)
   ...BATHURST_LEVELS,
   // Moanaco, the Circuit de Monaco and its tunnel (moanaco-venue.ts; passed 11-11)

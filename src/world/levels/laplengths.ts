@@ -37,6 +37,7 @@ export const LAP_METRES: Record<string, number> = {
   'fafe': 2190.0,
   'goodwoody': 1905.4,
   'grass-track': 443.2,
+  'hockenheim': 2238.5,
   'holyjeez': 1206.3,
   'japan': 2500.0,
   'killder': 2180.9,

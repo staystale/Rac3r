@@ -277,6 +277,8 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Croft RX = Croughed RX (owner 11-13: its own full-size level of the Croughed venue), Pembrey =
   Pembreezy (owner 11-13: Pembreezy Circuit and Pembreezy RX, one venue). Approved 11-22: Shelsley Walsh =
   Shelsley Squalls, Prescott = Prescot Free (the English hill climbs);
+  Hockenheim = Hockenheem (the Hockenheimring GP layout, ?hockenheim=1; name proposed by worker
+  CP 12-15, for the owner to confirm);
   Blyton = Blighty Park (the RX and the circuit, owner 11-22: kept); the outdoor
   Nitro-style RX track = Nitrous Nook; the head-to-head swap-over track = Crossover Cross.
   TOWNS (the countryside highway's exit signs, owner 11-14 "Pun them"): Goole = GHOULE, Scunthorpe =
@@ -901,6 +903,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   cells (Snoozuka's ponds 38 000, Spa's 90): MEASURED JS heap 67-71 MB with 10 AI against Spa's
   55-59, covers.ts 6.6 % of the CPU x4 profile (Spa: not in its top 25), work p95 35 ms against
   Spa's 27. Proposed, not done: the cells filed by tile (as render/propgrid.ts files props).
+- HOCKENHEEM (12-15, worker CP, ?hockenheim=1; levels/hockenheim-venue.ts, venues/hockenheim.ts from tools/venues/hockenheim.json by osmvenue.mjs; the config script is tools/scratch/cp-hockconfig.mjs): the post-2002 GP layout traced from OSM like Yass Marina - 16 raceways chained, OSM loop 4570 m (real 4574), 2238 m in the game at 1/2. Overpass refuses a bare curl (permanently banned reply): a named client User-Agent got the data. MEASURED: (1) the lap is 2.1 % short of half the real one: the Spitzkehre and the Ameisenkurve are tighter than the game's minR 10 (half road 6.5 + kerb + margin), so they are eased wider - minR 6 gives 2286 m, 8 gives 2272; kept at 10 (CLAUDE.md corner rule). (2) The F1 team cars lap it in 86.5 s against Yass Marina's 101.1 s: the real record laps are 73.8 and 86.1 s, ratio 0.857 real, 0.856 in the game. (3) OSM maps the circuit's guard rails and walls, so followRails alone gave Armco 79 %, catch fence 19 %, wood 2 %, open run-off 2.9 % of the sides (_fencemix.mjs): no seen-from-photo rails needed. (4) The forest round the circuit is OSM relation 2165864 (Schwetzinger Hardt): its outer ring runs along the circuit's fence, so the woods stand outside it north and east; osmvenue reads only outer rings, which is right here. (5) The pit lane is mapped Boxengasse; its tags get name Pit Lane (the tool finds pit lanes by that name). (6) The stadium's stands (LBBW-Haupttribune, Osttribune = the old Mercedes-Tribune, Sud and Nord) come from OSM as stands. (7) EU-DEM heights fitted as 6 hills, 15 m from the stadium up to the Parabolika. NAME: Hockenheem proposed, for the owner to confirm.
 - A WALL AT THE REAL ROAD'S EDGE LANDS ON THE GAME'S ROAD (11-10, Bathworst): Mount Panorama's
   concrete walls stand at the edge of an 8-9 m road, 4-5 real m off the centreline - at 1/2 scale,
   pushed out for the game's 13 m road (realRoadM), 5.75 m off: inside the 6.5 m half width. The edge

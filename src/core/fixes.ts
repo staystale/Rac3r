@@ -109,6 +109,10 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?hockenheim=1: Hockenheem, the Hockenheimring (Germany) at 1/2 of real length - the GP layout
+  // since 2002 (4.574 km): the Parabolika, the Spitzkehre hairpin, the Motodrom stadium; listed
+  // with the F1 circuits (world/levels/hockenheim-venue.ts)
+  hockenheim: atLoad('hockenheim'),
   // ?drift=1 (owner 12-14: slide controller, drift track, drifting AI): the one AI holds a
   // target slip angle with the wheels and the throttle (ai/driftControl.ts) where the EVENT asks
   // for drift (a level's `drift` data: ai/driftEvent.ts), and the menu lists the drift track

@@ -1,0 +1,12 @@
+process.env.HOCKENHEIM = '1';
+const { HOCKENHEIM_SPEC } = await import('../../src/world/levels/hockenheim-venue.ts');
+const { venueLap } = await import('../../src/world/venue.ts');
+console.log('venueLap', venueLap(HOCKENHEIM_SPEC, 'gp'));
+const { venueBuild } = await import('../../src/world/venue.ts');
+const b = venueBuild(HOCKENHEIM_SPEC);
+console.log('scale', b.scale);
+const sub = b.loops.gp;
+console.log(Object.keys(sub).join(' '));
+const pts = sub.points || sub.pts || sub.line;
+let len = 0; if (pts) for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y);
+console.log('raw pts', pts && pts.length, len);

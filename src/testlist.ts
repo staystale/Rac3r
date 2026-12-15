@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'hockenheim',
+    added: '2026-12-15',
+    name: 'Hockenheem: the Hockenheimring GP layout at 1/2 (2.2 km), its Parabolika, hairpin and '
+      + 'stadium',
+    where: 'Test link + &hockenheim=1: TRACK SELECT, F1 CIRCUITS, Hockenheem',
+    try: 'A lap: the long Parabolika, the Spitzkehre hairpin, the stadium with its stands, the pit '
+      + 'lane beside the start straight; then a race with the AI.',
+    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every lap, '
+      + 'trees on the road, the hairpin too tight to turn.',
+  },
+  {
     id: 'cars17',
     added: '2026-12-15',
     name: 'Car batch 17, the thin classes: Renolt Twingo RS 133 (and its R2), Fjord Fiester '

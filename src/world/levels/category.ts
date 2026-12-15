@@ -16,7 +16,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   'anglesleazy-club': 'circuits', goodwoody: 'circuits', croughed: 'circuits',
   'croughed-club': 'circuits', pembreezy: 'circuits', spa: 'circuits', monza: 'circuits',
   nordschlep: 'circuits',
-  lemans: 'circuits', suzuka: 'circuits', yasmarina: 'circuits',
+  lemans: 'circuits', suzuka: 'circuits', yasmarina: 'circuits', hockenheim: 'circuits',
   bathurst: 'circuits', moanaco: 'circuits',
   'sweaty-lamb': 'rally', killder: 'rally',
   // (the hill climb: point to point as a stage - its own category with its menu, a later round)
@@ -73,7 +73,7 @@ export const isOrganised = (level: { id: string; gen?: unknown; endless?: boolea
 // SPIKES PEAK under HILL CLIMBS (owner 11-22: "Hill climb should be it's own track type"; still a
 // point-to-point stage by kind - lit and raced as one)
 const LISTED_UNDER: Record<string, string> = { 'test-track': 'test', spa: 'world', monza: 'world',
-  nordschlep: 'world', lemans: 'world', suzuka: 'world', yasmarina: 'world',
+  nordschlep: 'world', lemans: 'world', suzuka: 'world', yasmarina: 'world', hockenheim: 'world',
   bathurst: 'world', moanaco: 'world', 'spikes-peak': 'hillclimb',
   'shelsley-squalls': 'hillclimb', 'prescot-free': 'hillclimb',
   'sst-lalively': 'sst', 'sst-nitrousnook': 'sst', 'sst-wobbly': 'sst',
@@ -81,8 +81,10 @@ const LISTED_UNDER: Record<string, string> = { 'test-track': 'test', spa: 'world
 
 // the circuits on the current Formula One calendar (2026 and 2027) listed under F1
 // CIRCUITS; the GP layout only (Sillystone National stays a UK circuit); Spa, on the F1 and GT
-// calendars both, listed once, under F1
-const F1_LISTED = new Set(['sillystone', 'moanaco', 'spa', 'monza', 'suzuka', 'yasmarina']);
+// calendars both, listed once, under F1; Hockenheem (the GP layout, behind ?hockenheim) is listed
+// there too
+const F1_LISTED = new Set(['sillystone', 'moanaco', 'spa', 'monza', 'suzuka', 'yasmarina',
+  'hockenheim']);
 
 /**
  * The category a level is listed under in the menu (menu/tracks.ts).
