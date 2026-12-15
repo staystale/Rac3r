@@ -1,0 +1,17 @@
+syntax: 191 files, 0 failed
+encoding: 2991 files, 0 bad lines
+tsc: ok
+lint: 0 problems, baseline 0
+lint: ok
+credits: CREDITS.md matches src/creditsdata.ts
+credits: ok
+layers: 14 materials, silent (no pick yet): concrete, plastic
+crash data: 88 kinds (30 hard), 3 tiers, 5 files
+all ok
+crash data: ok
+
+soundclicks: 383 files, 0 with a fault
+sound clicks: ok
+stock levels: 198 roster cars and 10 spread rows, all 1-9
+stock levels: ok
+verify: OK

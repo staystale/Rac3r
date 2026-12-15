@@ -117,6 +117,16 @@ export const FIX = {
   // layout (5.245 km): the long start straight, San Donato, the two Arrabbiata rights, Bucine;
   // listed with the F1 circuits (world/levels/mugello-venue.ts)
   mugello: atLoad('mugello'),
+  // ?aicorner=1 (owner 12-14: the AI makes mistakes off-road at every difficulty): the speed plan
+  // takes the corner speed from the ground's own peak slip (a loose surface peaks at a big slip
+  // angle, so the car is in a slide before it is at the steady-state grip: a margin that grows
+  // with the surface's peakK and the corner speed, none on tarmac), and plans the lowest ice /
+  // snow grip a corner touches (ai/cornerGrip.ts); off, the plan is as it was
+  aicorner: atLoad('aicorner'),
+  // ?airecover=1 (NOT handed over: measured mixed, docs/specs/ai-tuning.md): recovery by physics
+  // (ai/recover.ts): past the road's edge the steering is held to what the front tyre can use, the
+  // throttle is gated by wheel slip, and a stuck car reverses after 1 s; off, the driver is as it was
+  airecover: atLoad('airecover'),
   // ?drift=1 (owner 12-14: slide controller, drift track, drifting AI): the one AI holds a
   // target slip angle with the wheels and the throttle (ai/driftControl.ts) where the EVENT asks
   // for drift (a level's `drift` data: ai/driftEvent.ts), and the menu lists the drift track

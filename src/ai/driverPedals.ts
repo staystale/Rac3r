@@ -11,6 +11,7 @@ import { oneFoot } from "./onefoot.ts";
 import { spinSteer } from "./driverSlide.ts";
 import { stepWalled } from "./wallMoves.ts";
 import { liftOnly } from "./liftFirst.ts";
+import { noteOffRoad, usableSteer, slipThrottle } from "./recover.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 // throttle kept through a front slide on loose ground (off road, dirt, gravel)
@@ -189,6 +190,8 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
   const felt = feltSpeedFactor(state, traits, car, speed, !!drifting, dt);
+  // (?airecover: is the car past the road's edge)
+  noteOffRoad(state, path === main, lineOff, scale.aim, drv.line.hw);
   state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap);
   targetSpeed = Math.min(state.vPlan, followCap);
   state.vTPrev = state.vT;
@@ -225,6 +228,8 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   throttle = footThrottle(drv, car, speed, throttle, dt, drifting || thrForce);
   // (within the grip circle the turn leaves - ai/exitthrottle.ts)
   throttle = exitThrottle(car, speed, throttle, drifting || thrForce);
+  // (?airecover: off the road a slipping tyre gives less, not more)
+  throttle = slipThrottle(state, car, throttle, speed);
   // HANDBRAKE TURNS (requirement: they should also use handbrake and drift and stuff): into a
   // HAIRPIN (apex R < HB_R) before the apex, a big turn still ahead (> HB_TURN rad) and
   // moving -> one pull of HB_T s per hairpin, off the throttle, full lock that way: the rear
@@ -235,8 +240,10 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     throttle = 0;
     brake = 0;
   }
+  // (?airecover: off the road the lock is held to what the front tyre can use)
+  const lock = usableSteer(state, car, steer, speed);
   return {
-    steer: handbrake ? Math.sign(steer || psi) * Math.max(Math.abs(steer), 0.9) : steer,
+    steer: handbrake ? Math.sign(steer || psi) * Math.max(Math.abs(steer), 0.9) : lock,
         throttle, brake, handbrake
   };
 }
