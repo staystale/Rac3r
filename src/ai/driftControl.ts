@@ -83,7 +83,8 @@ export const GAINS = { thr0: 0.6, kd: 0.4, kv: 0.784, kdd: 0.059, kb: 1.339, kbd
   kr: 0.156, ki: 0, iMax: 20, kx: 0.008, kxa: 0.003, kPath: 1.624, pathMax: 0.565,
   pathCut: 2.571, rateTau: 0.05, initLock: 0.5, thrFloor: 0.89, initLead: 0.25, initMax: 0.6,
   push: 1, pushAngle: 0.35, pushSafe: 0.25, pushSpeed: 0, feintS: 0.16, powerOver: 1.1,
-  hbPull: 0.9, planA: 0, aimMap: 0, gearReq: 0 };
+  hbPull: 0.9, planA: 0, aimMap: 0, gearReq: 0,
+  sVfrom: 9, sVfull: 12, sAfull: 7, sAzero: 11, sMin: 0.35 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
@@ -143,11 +144,9 @@ export function aimAngle(ask: DriftAsk, kappaAbs: number): number {
 
 // THE SUSTAINABLE-ANGLE MAP (tools/scratch/cy-map.mjs, docs/specs/drift.md 10.8: the held slides of
 // the race-spec S13 on the skid pan, R 22-45 m, 10-20 m/s): the angle is held from about
-// SUSTAIN_V_FULL m/s (under SUSTAIN_V_FROM the rear has not the speed to stay slipping), and while
-// the lateral acceleration it asks (v^2 / R) is under SUSTAIN_A_FULL m/s2 (0.7 g); over it the
-// share falls to SUSTAIN_MIN at SUSTAIN_A_ZERO.
-const SUSTAIN_V_FROM = 9, SUSTAIN_V_FULL = 12, SUSTAIN_A_FULL = 7, SUSTAIN_A_ZERO = 11;
-const SUSTAIN_MIN = 0.35;
+// GAINS.sVfull m/s (under sVfrom the rear has not the speed to stay slipping), and while the
+// lateral acceleration it asks (v^2 / R) is under sAfull m/s2 (0.7 g); over it the share falls to
+// sMin at sAzero.
 
 /**
  * The share of the asked angle the car can sustain at a speed in a bend.
@@ -156,10 +155,9 @@ const SUSTAIN_MIN = 0.35;
  * @returns 0..1
  */
 export function sustainShare(speed: number, kappaAbs: number): number {
-  const fast = clamp((speed - SUSTAIN_V_FROM) / (SUSTAIN_V_FULL - SUSTAIN_V_FROM), 0, 1);
+  const fast = clamp((speed - GAINS.sVfrom) / (GAINS.sVfull - GAINS.sVfrom), 0, 1);
   const lateral = speed * speed * kappaAbs;
-  const room = clamp(1 - (lateral - SUSTAIN_A_FULL) / (SUSTAIN_A_ZERO - SUSTAIN_A_FULL),
-    SUSTAIN_MIN, 1);
+  const room = clamp(1 - (lateral - GAINS.sAfull) / (GAINS.sAzero - GAINS.sAfull), GAINS.sMin, 1);
   return fast * room;
 }
 

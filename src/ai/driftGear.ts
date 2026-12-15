@@ -7,8 +7,9 @@
 // one thing it changes.
 import type { DriveInput } from "./types.ts";
 
-// the revs (share of the redline) it changes up at, and the next gear down's revs it will accept
-const UP_AT = 0.93, DOWN_TO = 0.82;
+// the revs (share of the redline) it changes up at, changes down under, and the next gear down's
+// revs it will accept (the power band: 6000-6800 rpm on the S13)
+const UP_AT = 0.93, DOWN_AT = 0.66, DOWN_TO = 0.9;
 
 /** The fields of the car's gearbox it reads (vehicle.ts Car). */
 interface GearCar {
@@ -29,7 +30,9 @@ export function gearRequest(car: object): Pick<DriveInput, 'shiftUp' | 'shiftDow
   if (box.gear < gears.length && box.rpm > UP_AT * redline) return { shiftUp: true };
   if (box.gear > 1) {
     const lower = box.rpm * gears[box.gear - 2] / gears[box.gear - 1];
-    if (box.rpm < downshiftRpm * 1.1 && lower < DOWN_TO * redline) return { shiftDown: true };
+    if (box.rpm < Math.max(downshiftRpm, DOWN_AT * redline) && lower < DOWN_TO * redline) {
+      return { shiftDown: true };
+    }
   }
   return {};
 }

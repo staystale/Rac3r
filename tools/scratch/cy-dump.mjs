@@ -23,7 +23,7 @@ while (!aiRun.run.end) {
   const r = aiRun.read, d = drv.state.drift, t = aiRun.run.t;
   if (r.along >= a0 && r.along <= a1 && t >= next) {
     next = t + every;
-    console.log(`t${t.toFixed(1)} al${Math.round(r.along)} v${r.speedMs.toFixed(1)} ang${(r.angle * 57.3).toFixed(0)} lat${r.lateral.toFixed(1)} edge${r.edgeM.toFixed(1)} ${d ? d.phase : '-'} aim${d ? (d.aim * 57.3).toFixed(0) : '-'} vW${d ? d.vWant.toFixed(1) : '-'} R${d ? Math.round(1 / (d.kappa || 1e-9)) : '-'} thr${last?.throttle.toFixed(2)} br${last?.brake.toFixed(2)} st${last?.steer.toFixed(2)} hb${last?.handbrake}`);
+    console.log(`g${car.gear}/${Math.round(car.rpm)} t${t.toFixed(1)} al${Math.round(r.along)} v${r.speedMs.toFixed(1)} ang${(r.angle * 57.3).toFixed(0)} lat${r.lateral.toFixed(1)} edge${r.edgeM.toFixed(1)} ${d ? d.phase : '-'} aim${d ? (d.aim * 57.3).toFixed(0) : '-'} vW${d ? d.vWant.toFixed(1) : '-'} R${d ? Math.round(1 / (d.kappa || 1e-9)) : '-'} thr${last?.throttle.toFixed(2)} br${last?.brake.toFixed(2)} st${last?.steer.toFixed(2)} hb${last?.handbrake}`);
   }
 }
 console.log('END', aiRun.run.end, aiRun.run.t.toFixed(1), 'at', Math.round(aiRun.read.along), 'pts', aiRun.run.points);

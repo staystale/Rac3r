@@ -425,3 +425,30 @@ gears 3.32 / 1.90 / 1.31 / 1.00 / 0.75, final 4.25, wheel R 0.303 (redline 7200 
   controller's data; the aim = the sustainable angle at (speed, bend radius) not the event's fixed angle (about 33 deg at 15 m/s
   R 30, falling to 20 deg at 18 m/s); the speed plan from the measured held lateral acceleration (0.65 g, not the 1.3 x 0.62 mu g
   of round 1); and a gear request in the driver's output (shiftUp) while sliding, if the owner agrees the box stays auto.
+
+### 10.8 Round 5 (CY, 12-15): the sustainable-angle map, the held-acceleration plan, the gear request (all OFF by default)
+Controller only, each behind its own `GAINS` flag in `ai/driftControl.ts` (off = round 4's behaviour exactly; no physics changed):
+`aimMap` (the aim x `sustainShare(speed, v2/R)`: the share of the angle the car holds, from `tools/scratch/cy-map.mjs`,
+the controller on the pan over R 22/28/35/45 and V 10-20 at 17-34 deg: holds of 40 %+ of the time sit at 4-9 m/s2 lateral
+(median 6.3, 0.65 g), the held angle 29-34 deg at 12-20 m/s, and under 12 m/s the rear has too little speed to stay slipping; a noisy
+map: the controller itself wavers), `planA` (the speed plan's bend speed = sqrt(A / curvature) with A the held lateral
+acceleration, 0 = the grip-derived x 1.3 of round 1), `gearReq` (`ai/driftGear.ts`: the driver sets its box to manual and changes up at 0.93
+of the redline, down under 0.66 with the lower gear under 0.9: the box question is the owner's). Race-spec field, push on,
+3 seeds, 96 runs a difficulty (diff 2 / diff 4; finish, drift share, angle pts of 25, deductions, mean pts of all runs):
+
+| setting | finished | share | angle pts | deductions | mean pts |
+| --- | --- | --- | --- | --- | --- |
+| base (all off) | 54 / 69 % | 9 / 10 % | 2.8 / 3.9 | 33.6 / 32.8 | 4.4 / 8.0 |
+| aimMap | 72 / 84 % | 5 / 5 % | 1.4 / 1.1 | 25.1 / 17.5 | 10.2 / 18.3 |
+| aimMap, V from 6 / full 9, floor 0.6 | 73 / 85 % | 7 / 6 % | 2.1 / 1.4 | 28.2 / 18.7 | 9.0 / 18.3 |
+| aimMap, a 9-14, floor 0.6 | 63 / 79 % | 7 / 8 % | 2.2 / 2.1 | 30.7 / 26.8 | 6.5 / 11.7 |
+| planA 6.4 (0.65 g) | 65 / 53 % | 8 / 9 % | 2.9 / 2.8 | 36.5 / 35.6 | 3.3 / 3.3 |
+| planA 8 | 65 / 55 % | 8 / 11 % | 2.7 / 3.6 | 35.7 / 33.4 | 3.8 / 5.4 |
+| gearReq (first rule) | 60 / 49 % | 7 / 9 % | 2.7 / 3.6 | 34.5 / 30.2 | 4.5 / 6.7 |
+| gearReq (power-band rule) | 56 / 67 % | 6 / 8 % | 2.2 / 2.9 | 34.8 / 30.3 | 3.6 / 8.3 |
+| aimMap + gearReq | 58 / 64 % | 5 / 6 % | 2.3 / 2.4 | 34.3 / 25.7 | 3.6 / 9.8 |
+READ: the map turns angle into finishing and points (a smaller aim: fewer spins, fewer straightened bends, deductions down 33 to 18; mean
+points x2.3) and NO setting raises the angle: the angle points stay at 1 to 4 of 25. The held-acceleration plan (0.65 g) is worse than round 1's
+plan (the car is slower and still runs off). The gear request does nothing for the angle: the gears do change (3-2-3-4 in a run), but the
+rear still spins at twice the road speed, the lateral share of its tyre is what limits (10.7). So the controller is not the limit at 15-21
+m/s: it is the wheelspin share of the rear axle (owner's question). Recommended if the owner wants points over angle: `aimMap` on.
