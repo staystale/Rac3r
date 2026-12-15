@@ -7,13 +7,13 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-15 night, owner asleep) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
-- DC worker/fairtime: STAGE RESULTS FAIRNESS - projected/predicted AI times from each driver's skill and own run, the unfinished penalty, live position, the draw rule (player wins ties, AI ties random).
-- DF worker/tandem: DRIFT TANDEM FINAL - bracket, lead/chase, chase judging, battle cards; no lap count in the drift pre-race menu.
-- DG worker/aiface: AI RACE, DON'T SWERVE (?ghostdodge) - pull out or lift only for a car close ahead AND clearly slower.
+- DG worker/aiface: AI RACE, DON'T SWERVE (?ghostdodge).
+- DH worker/carpass: PASS THE NEW CARS (batches 15-17, drift cars, driftspec).
+- DI worker/tcroam: TEST CENTRE TRAFFIC REWORK (roam all roads, park anywhere, wake at random; ?tctraffic).
+DONE TONIGHT (merged, on test): ?projtime fairness (plan-pace projections, unfinished penalty 6 % of the uncovered share, live place, draw rule), drift TANDEM FINAL (?driftevent), the drift recorder (?driftrec).
 
 QUEUE, IN ORDER (start each as a slot frees):
-1. PASS THE NEW CARS (owner yes): batch 15 race rows, batch 16 drift cars + driftspec, batch 17 - default, old paths and testlist entries out, new hashes.
-2. TEST CENTRE TRAFFIC REWORK (owner 12-15: "not convinced": the two fixed loops read as a race round the site): cars ROAM - each picks random destinations across ALL the site's roads; they PARK in any lot (forward / reverse / parallel, the shared park core), engine off, wait a random time; ANY parked car can wake and become traffic; when one parks another wakes after a random delay (a natural balance); learner pace, give way, never racing. Built on the existing parker + parkedsys wake (no second system).
+1-2. (RUNNING: car pass, Test Centre traffic) TEST CENTRE TRAFFIC REWORK (owner 12-15: "not convinced": the two fixed loops read as a race round the site): cars ROAM - each picks random destinations across ALL the site's roads; they PARK in any lot (forward / reverse / parallel, the shared park core), engine off, wait a random time; ANY parked car can wake and become traffic; when one parks another wakes after a random delay (a natural balance); learner pace, give way, never racing. Built on the existing parker + parkedsys wake (no second system).
 3. DRIFT ROUND 6 STEP 2: the AI learns from the owner's 16 recorded runs (9 finished, 7 mistakes; tools/drifttrace.mjs).
 4. CREST / DIP WARNING SIGNS (one system, from the height profile), then Estonia back to the owner.
 5. DAKAR SPECKLE POPPING (?softedge): one speckle system everywhere, no popping.
