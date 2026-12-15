@@ -1,0 +1,62 @@
+// dc-projproof.mjs - ?projtime proof on a staggered stage: the player (demo driver, teleported near the
+// finish at TELEPORT s so he finishes mid-field) with the AI around him.
+// node tools/scratch/dc-projproof.mjs <level> <diff> <ai> [TELEPORT=s] [&extra]
+// Prints the live place every 10 s, the results table (est, time, pen, total, gap), the live place
+// at the end against the final place, and a FORCED TIE test (player and two AI on one time).
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { openPage, launchLevel, installDriver, SETTLE_MS } from '../lib/determinism.mjs';
+const [level = 'croatia', diff = '4', ai = '16', extra = '&aiwide=1&projtime=1&resultspen=1'] = process.argv.slice(2);
+const TELEPORT = Number(process.env.TELEPORT || 0), GAP = Number(process.env.GAP || 25);
+const srv = await startServer();
+let browser;
+try {
+  browser = await launchBrowser();
+  const errors = [];
+  const page = await openPage(browser, srv.url, level, errors, '&skip=world,ground,car' + extra);
+  await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
+  await page.evaluate(launchLevel, [level, { ai: Number(ai), diff: Number(diff), car: 'delta-integrale' }]);
+  await page.waitForTimeout(SETTLE_MS);
+  await page.evaluate(installDriver);
+  let frames = 0;
+  const live = [];
+  while (frames < 60 * 900) {
+    await page.evaluate((n) => window.__rt.step(n), 60);
+    frames += 60;
+    if (TELEPORT && frames === TELEPORT * 60) {
+      await page.evaluate(async (gap) => {
+        const g = window.__game, { lineRun } = await import('/src/ai/line.ts');
+        const r = lineRun(g.level, g.car.spec, 1, 1e9, g.level.stage.finish - gap);
+        g.car.x = r.x; g.car.y = r.y; g.car.heading = r.h; g.car.vx = Math.cos(r.h) * 25; g.car.vy = Math.sin(r.h) * 25;
+      }, GAP);
+    }
+    if (frames % 600 === 0) live.push(await page.evaluate(() => `${window.__game.flow.t.toFixed(0)}s:P${window.__game.position}`));
+    if (await page.evaluate(() => window.__game.flow.state === 'done')) break;
+  }
+  const before = await page.evaluate(() => window.__game.position);
+  await page.evaluate(() => window.__rt.step(30));
+  const out = await page.evaluate(() => {
+    const g = window.__game, f = g.flow;
+    return { endT: +f.t.toFixed(1), myPlace: f.myPlace, live: g.position, rows: f.results.map((r) => ({ pos: r.pos, num: r.num, player: r.player,
+      est: r.est, dnf: !!r.dnf, time: +r.time.toFixed(1), pen: +(r.penalty || 0).toFixed(1), total: +r.total.toFixed(1), gap: +(r.gap || 0).toFixed(1) })) };
+  });
+  const tie = await page.evaluate(async () => {
+    const rf = await import('/src/raceflow.ts');
+    const mk = (n, p) => ({ car: { num: n, spec: {}, _stageStart: 0, _prog: 0 }, player: p });
+    const order = [];
+    for (let trial = 0; trial < 3; trial++) {
+      const list = [mk(4, false), mk(7, true), mk(2, false), mk(9, false)];
+      const flow = rf.createRaceFlow({ cars: list, total: 1000, laps: 1, stage: { finish: 1000 } });
+      flow.step(1);
+      for (const e of list) e.car._prog = 1000;
+      flow.step(1);
+      order.push(flow.results.map((r) => `${r.num}${r.player ? 'P' : ''}@${r.total.toFixed(1)}`).join(' '));
+    }
+    return order;
+  });
+  console.log(level, 'diff', diff, 'ai', ai, extra, 'errors', errors.length, errors[0] || '');
+  console.log('live place every 10 s:', live.join(' '));
+  console.log('end', out.endT, 'live place just before end', before, 'live after', out.live, 'final myPlace', out.myPlace);
+  for (const r of out.rows) console.log(JSON.stringify(r));
+  console.log('FORCED TIE (player no.7, AI 4 2 9, same time) three runs:'); tie.forEach((t) => console.log('  ' + t));
+  await page.context().close();
+} finally { await browser?.close(); srv.stop(); }
