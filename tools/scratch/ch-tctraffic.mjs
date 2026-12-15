@@ -35,10 +35,10 @@ for (let seed = 1; seed <= SEEDS; seed++) {
   while (t < SECS) {
     let input = { steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0 };
     if (SCEN === 'drive') {
-      // the player drives loop B at 9 m/s
+      // the player drives loop B at 5 m/s, slower than the traffic: any contact is the traffic running into it
       while (Math.hypot(loopB.pts[drive].x - player.x, loopB.pts[drive].y - player.y) < 8) drive = (drive + 1) % loopB.n;
       const speed = Math.hypot(player.vx, player.vy);
-      input = pursuitInput(player, loopB.pts[drive], speed, 9, speed, 0);
+      input = pursuitInput(player, loopB.pts[drive], speed, 5, speed, 0);
     }
     const t0 = performance.now();
     traffic.step(DT, { player, others: [], visible: () => true, held: false });
@@ -56,6 +56,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
         if (carContact(all[a], all[b]) && t - (touch.get(key) ?? -9) > 1) {
           touch.set(key, t);
           if (a === 0) playerContacts++; else contacts++;
+          if (process.env.VERBOSE) { const who = (c) => { const lc = world.cars.find((x) => x.car === c); return lc ? `${world.paths.indexOf(lc.path)}/${lc.host ? parkStateOf(lc.host).phase : '-'}/v${Math.hypot(c.vx, c.vy).toFixed(1)}` : 'parked'; }; console.log(`${t.toFixed(0)}s ${who(all[a])} ${who(all[b])} at ${all[b].x.toFixed(0)},${all[b].y.toFixed(0)}`); }
         }
         if (a === 0) minGap = Math.min(minGap, Math.hypot(all[a].x - all[b].x, all[a].y - all[b].y));
       }
@@ -63,7 +64,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
         const moved = Math.hypot(tr.lc.car.x - tr.lastX, tr.lc.car.y - tr.lastY);
         const phase = tr.lc.host ? parkStateOf(tr.lc.host).phase : 'ring';
         if (moved > 1.5 || phase === 'stand') { tr.lastX = tr.lc.car.x; tr.lastY = tr.lc.car.y; tr.since = 0; }
-        else tr.since += 12 * DT;
+        else if (!tr.lc.blocked && !tr.lc.holding) tr.since += 12 * DT;
         tr.worst = Math.max(tr.worst, tr.since);
       }
     }

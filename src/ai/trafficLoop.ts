@@ -10,7 +10,7 @@
 import { FIX } from '../core/fixes.ts';
 import { reset } from '../vehicle.ts';
 import type { Level } from '../world/types.ts';
-import { aheadCap, parkStateOf, parkStep } from './driverPark.ts';
+import { aheadCap, parkMarked, parkStateOf } from './driverPark.ts';
 import { makeParkHost } from './parkHost.ts';
 import type { ParkHost } from './parkHost.ts';
 import { pickBayFor } from './parkPick.ts';
@@ -37,8 +37,9 @@ const FIND_BACK = 8, FIND_AHEAD = 30;
 const UP_ARC_M = 40, GAP_S = 3.5, ON_CIRCLE_M = 6, MOVING_MPS = 0.5, STANDING_ARC_M = 14;
 // m before its stop line a car starts to look at the roundabout
 const GATE_LOOK_M = 45;
-// s a car may be still, driving the loop and not held, before it is put back on it
-const STUCK_S = 25;
+// s a car may be still, driving the loop and not held, before it is put back on it; and when it
+// is held behind a car (the player standing in the road: it waits, a jam is the road's)
+const STUCK_S = 25, STUCK_BEHIND_S = 120;
 // s between asking a bay car to leave (the least and the most); the most cars it may have driving
 const POSSESS_S: [number, number] = [40, 90], POSSESS_MAX = 3;
 // m: bay cars further than this from the player may be asked to leave (it never wakes under you)
@@ -60,6 +61,8 @@ export interface LoopCar {
   stillS: number;
   holdS: number;
   holding: boolean;
+  // held by a car in its way this step (the tools read it)
+  blocked: boolean;
   // taken from a bay (a possessed car)
   possessed: boolean;
 }
@@ -257,11 +260,12 @@ function stepOne(world: LoopWorld, loopCar: LoopCar, cars: TrafficVehicle[], dt:
   loopCar.at = loopCar.at < 0 ? nearestOn(loopCar.path, car.x, car.y)
     : placeOn(loopCar.path, car.x, car.y, loopCar.at);
   let cap = neighbourCap(loopCar, cars);
+  loopCar.blocked = cap < 0.5;
   if (loopCar.host) {
     loopCar.host.state.t = world.clock;
     if (loopCar.host.state.path === loopCar.host.main) loopCar.host.state.i = loopCar.at;
     const others = cars as unknown as AiCar[];
-    const out = parkStep(loopCar.host, car as unknown as AiCar, { cars: others }, dt);
+    const out = parkMarked(loopCar.host, car as unknown as AiCar, { cars: others }, dt);
     if (out.drive) {
       car.brakeLight = out.drive.brake > 0.05 ? 1 : 0;
       stepTrafficBody(car, out.drive, dt);
@@ -278,7 +282,8 @@ function stepOne(world: LoopWorld, loopCar: LoopCar, cars: TrafficVehicle[], dt:
   const still = Math.hypot(car.vx, car.vy) < 0.3;
   loopCar.stillS = still && isMeantMoving(loopCar) ? loopCar.stillS + dt : 0;
   const gaveUp = !!loopCar.host?.state.giveUp;
-  if (loopCar.stillS > STUCK_S || gaveUp) putBack(world, loopCar);
+  const patience = loopCar.blocked ? STUCK_BEHIND_S : STUCK_S;
+  if (loopCar.stillS > patience || gaveUp) putBack(world, loopCar);
 }
 
 /**
@@ -304,7 +309,7 @@ function spawnCar(ctx: TrafficCtx, world: LoopWorld, path: LoopPath, place: numb
   const host = ring ? makeParkHost(world.level, ring, 1 + Math.floor(ctx.rnd() * 1e6)) : null;
   if (host) host.state.i = place;
   return { car, path, at: place, vWant: pace[0] + ctx.rnd() * (pace[1] - pace[0]), host, stillS: 0,
-    holdS: 0, holding: false, possessed: false };
+    holdS: 0, holding: false, blocked: false, possessed: false };
 }
 
 /**
@@ -370,7 +375,7 @@ function possessOne(ctx: TrafficCtx, world: LoopWorld, player: { x: number; y: n
   const pace = world.level.learners!.paceMps;
   world.cars.push({ car: entry.car, path: ring, at: place, vWant: pace[0]
     + ctx.rnd() * (pace[1] - pace[0]), host, stillS: 0, holdS: 0, holding: false,
-  possessed: true });
+  blocked: false, possessed: true });
   world.stats.possessions++;
   rebuildCars(ctx);
 }

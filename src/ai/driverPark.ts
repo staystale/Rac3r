@@ -601,7 +601,19 @@ const marked = (car: AiCar, drv: ParkHost, out: ParkOut) => {
  * @returns the cap and the controls
  */
 export const parkTurn = (drv: ParkHost, car: AiCar, ctx: DriveCtx, dt: number): ParkOut =>
-  (FIX.tcpark ? marked(car, drv, parkStep(drv, car, ctx, dt)) : IDLE);
+  (FIX.tcpark ? parkMarked(drv, car, ctx, dt) : IDLE);
+
+/**
+ * The parking step with the car marked as a mover in its lot while it parks or leaves (so no
+ * other car picks a bay in that lot meanwhile): the racers' (parkTurn) and the traffic's use.
+ * @param drv the driver
+ * @param car the car
+ * @param ctx what the game tells it
+ * @param dt s
+ * @returns the cap and the controls
+ */
+export const parkMarked = (drv: ParkHost, car: AiCar, ctx: DriveCtx, dt: number): ParkOut =>
+  marked(car, drv, parkStep(drv, car, ctx, dt));
 
 /**
  * Where a driver is in a park, for the game's stuck watch (game/aistuck.ts): 'stand' while it
