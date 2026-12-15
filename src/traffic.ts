@@ -21,6 +21,7 @@ import { clearAround, clearSpan, resetTraffic } from "./ai/trafficReset.ts";
 import { stepTraffic } from "./ai/trafficStep.ts";
 import { clearLoadCars, dropWreck, stepWrecks } from "./ai/trafficDrop.ts";
 import { parkBays, stepParked } from "./ai/trafficParked.ts";
+import { startLoops, stepLoops } from "./ai/trafficLoop.ts";
 import type { StepArgs } from "./ai/trafficStep.ts";
 import type { HighwayLevel } from "./ai/types.ts";
 import { clearPolice, ordersOf, putAway } from "./ai/trafficPolice.ts";
@@ -45,6 +46,8 @@ export function createTraffic({ rnd = Math.random } = {}) {
     step: (dt: number, args: StepArgs) => {
       stepWrecks(ctx, dt, ctx.level?._hw?.q?.s);
       stepParked(ctx, dt, [args.player, ...(args.others || [])]);
+      // (the learner loops: the traffic's second path type, ?tctraffic)
+      if (ctx.loops) stepLoops(ctx, dt, args.player as never);
       stepTraffic(ctx, dt, args);
     },
     clearAround: (x: number, y: number, radius: number, keepPolice = false) => clearAround(ctx,
@@ -57,6 +60,9 @@ export function createTraffic({ rnd = Math.random } = {}) {
     // the real cars standing in a level's bays (ai/trafficParked.ts)
     parkBays: (bays: Parameters<typeof parkBays>[1]) => parkBays(ctx, bays),
     get parked() { return ctx.parked || []; },
+    // the learner loops of a level (?tctraffic): started once its bays are parked
+    startLoops: (level: Parameters<typeof startLoops>[1]) => startLoops(ctx, level),
+    loopWorld: () => ctx.loops ?? null,
     get list() { return ctx.list; }, get want() { return ctx.want; },
     // the police's orders (the heats, the suspects), the police chasing a driver gone
     // (its bust; none given: every police car), a traffic driver busted put away

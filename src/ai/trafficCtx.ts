@@ -300,6 +300,8 @@ export interface TrafficCtx {
   // the real cars standing in a level's bays (ai/trafficParked.ts) and its look-out clock, s
   parked?: import("./trafficParked.ts").ParkedCar[];
   parkedClock?: number;
+  // the learner traffic on its loops (?tctraffic; ai/trafficLoop.ts)
+  loops?: import("./trafficLoop.ts").LoopWorld;
 }
 
 /** Is (x, y) at road distance dist on screen right now? */

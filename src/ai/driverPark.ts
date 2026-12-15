@@ -17,7 +17,7 @@ import { keepLeftOnRoad } from './parkRoute.ts';
 import type { BayCar, Pick } from './parkPick.ts';
 import { aisleMiddleAhead, planCarOf } from './parkPlan.ts';
 import type { PlanCar } from './parkPlan.ts';
-import type { Drv } from './driverCtx.ts';
+import type { ParkHost } from './parkHost.ts';
 import type { Bay } from '../world/bays.ts';
 import type { AiCar, DriveCtx, DriveInput } from './types.ts';
 import { START_S, isStanding, parkCar, releaseCar, standingOwner, tickStanding, wakeCar }
@@ -102,7 +102,7 @@ const between = (rnd: () => number, range: [number, number]) =>
  * @param drv the driver
  * @returns the state
  */
-export function parkStateOf(drv: Drv): ParkState {
+export function parkStateOf(drv: ParkHost): ParkState {
   const holder = drv.state as { park?: ParkState };
   if (!holder.park) {
     const rnd = parkMiller(((drv.traits.seed || 4242) * 31 + 17) % 2147483647 || 1);
@@ -132,7 +132,7 @@ function carPlanOf(car: AiCar): PlanCar {
  * @param cars the other cars
  * @returns m/s (Infinity: free)
  */
-function aheadCap(car: AiCar, cars: AiCar[] | undefined): number {
+export function aheadCap(car: AiCar, cars: AiCar[] | undefined): number {
   const blocker = blockerOf(car, cars);
   return blocker ? blocker.v + Math.sqrt(4 * Math.max(0, blocker.gap - 3)) : Infinity;
 }
@@ -144,7 +144,7 @@ function aheadCap(car: AiCar, cars: AiCar[] | undefined): number {
  * @param ctx what the game tells it
  * @param park the state
  */
-function decide(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState) {
+function decide(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState) {
   const holder = car as ParkCar;
   const ring = { pts: drv.main.pts, spacingM: drv.main.sp, at: drv.state.i! };
   const others = (ctx.cars ?? []) as ParkCar[];
@@ -170,7 +170,7 @@ function decide(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState) {
  * @param pick the pick
  * @returns m
  */
-function ringAhead(drv: Drv, pick: Pick): number {
+function ringAhead(drv: ParkHost, pick: Pick): number {
   const count = drv.main.n;
   return ((((pick.exitIdx - drv.state.i!) % count) + count) % count) * drv.main.sp;
 }
@@ -182,7 +182,7 @@ function ringAhead(drv: Drv, pick: Pick): number {
  * @param car the car
  * @param park the state
  */
-function startIn(drv: Drv, car: AiCar, park: ParkState) {
+function startIn(drv: ParkHost, car: AiCar, park: ParkState) {
   const pick = park.pick!, plan = carPlanOf(car);
   const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
   const pts = [car.x - cos * plan.rearToMiddleM, car.y - sin * plan.rearToMiddleM];
@@ -263,7 +263,7 @@ const aisleBusy = (pick: Pick, self: AiCar, cars: AiCar[] | undefined) =>
  * @param cars the other cars
  * @returns true while one is coming
  */
-function ringComing(drv: Drv, pick: Pick, self: AiCar, cars: AiCar[] | undefined): boolean {
+function ringComing(drv: ParkHost, pick: Pick, self: AiCar, cars: AiCar[] | undefined): boolean {
   const point = drv.main.pts[pick.exit.joinIdx], cos = Math.cos(point.h), sin = Math.sin(point.h);
   return !!cars && cars.some((other) => {
     if (other === self) return false;
@@ -311,7 +311,7 @@ function limitNearBays(course: Course, bays: Bay[]) {
  * @param drv the driver
  * @param park the state
  */
-function startOut(drv: Drv, park: ParkState) {
+function startOut(drv: ParkHost, park: ParkState) {
   const pick = park.pick!, pts = [...pick.wayOut.forward];
   const last = { x: pts[pts.length - 2], y: pts[pts.length - 1] };
   pts.push(...aisleMiddleAhead(pick.bay, drv.level.bays ?? [], last, pick.exit.side, AISLE_JOIN_M));
@@ -330,7 +330,7 @@ function startOut(drv: Drv, park: ParkState) {
  * @param car the car
  * @param park the state
  */
-function startMerge(drv: Drv, car: AiCar, park: ParkState) {
+function startMerge(drv: ParkHost, car: AiCar, park: ParkState) {
   const pick = park.pick!, plan = carPlanOf(car);
   const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
   const pts = [car.x - cos * plan.rearToMiddleM, car.y - sin * plan.rearToMiddleM];
@@ -351,7 +351,7 @@ function startMerge(drv: Drv, car: AiCar, park: ParkState) {
  * @param car the car
  * @param park the state
  */
-function handBack(drv: Drv, car: AiCar, park: ParkState) {
+function handBack(drv: ParkHost, car: AiCar, park: ParkState) {
   const state = drv.state;
   state.path = drv.main;
   state.i = nearestIdx(drv.main.pts, car.x, car.y);
@@ -393,7 +393,7 @@ function isLost(car: AiCar, park: ParkState): boolean {
  * @param car the car
  * @param park the state
  */
-function abandon(drv: Drv, car: AiCar, park: ParkState) {
+function abandon(drv: ParkHost, car: AiCar, park: ParkState) {
   handBack(drv, car, park);
   park.rejoined--;
   park.lost++;
@@ -408,7 +408,7 @@ function abandon(drv: Drv, car: AiCar, park: ParkState) {
  * @param park the state
  * @param dt s
  */
-function watchStuck(drv: Drv, car: AiCar, park: ParkState, dt: number) {
+function watchStuck(drv: ParkHost, car: AiCar, park: ParkState, dt: number) {
   const moving = Math.hypot(car.vx, car.vy) > 0.15;
   const waiting = park.phase === 'stand' || park.phase === 'wait' || park.phase === 'back';
   park.stillS = moving || waiting ? 0 : park.stillS + dt;
@@ -435,7 +435,7 @@ function watchStuck(drv: Drv, car: AiCar, park: ParkState, dt: number) {
  * @param car the car
  * @param park the state
  */
-function arrived(drv: Drv, car: AiCar, park: ParkState) {
+function arrived(drv: ParkHost, car: AiCar, park: ParkState) {
   const pick = park.pick!, square = squareness(car, pick);
   park.completed++;
   park.records.push({ bayLot: pick.bay.lot, offsetM: square.offsetM, angleRad: square.angleRad,
@@ -484,7 +484,7 @@ function holdStill(controls: DriveInput) {
  * @param park the state
  * @param dt s
  */
-function standStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState, dt: number) {
+function standStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt: number) {
   holdStill(park.controls);
   if (FIX.parkedsys) {
     Object.assign(park.controls, { brake: 0, handbrake: 1 });
@@ -502,7 +502,7 @@ function standStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState, dt: num
  * @param ctx what the game tells it
  * @param park the state
  */
-function driveStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState, dt: number) {
+function driveStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt: number) {
   const pick = park.pick!;
   if (park.phase === 'in' && driveCourse(car, park, ctx, true)) arrived(drv, car, park);
   else if (park.phase === 'stand') standStep(drv, car, ctx, park, dt);
@@ -524,7 +524,7 @@ function driveStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState, dt: num
  * @param park the state
  * @returns true once this state has the wheel (the cap is written into OUT while it brakes)
  */
-function ringStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState): boolean {
+function ringStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState): boolean {
   const state = drv.state;
   if (park.phase === 'ring') {
     if (state.t >= park.nextAt && state.path === drv.main && state.i !== null
@@ -550,7 +550,7 @@ function ringStep(drv: Drv, car: AiCar, ctx: DriveCtx, park: ParkState): boolean
  * @param dt s
  * @returns the cap, and the controls while this state drives (a shared object)
  */
-export function parkStep(drv: Drv, car: AiCar, ctx: DriveCtx, dt: number): ParkOut {
+export function parkStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, dt: number): ParkOut {
   OUT.cap = Infinity;
   OUT.drive = null;
   const park = parkStateOf(drv), state = drv.state;
@@ -587,7 +587,7 @@ const IDLE: ParkOut = { cap: Infinity, drive: null };
  * @param out the step's result
  * @returns out
  */
-const marked = (car: AiCar, drv: Drv, out: ParkOut) => {
+const marked = (car: AiCar, drv: ParkHost, out: ParkOut) => {
   markMover(car, parkStateOf(drv));
   return out;
 };
@@ -600,7 +600,7 @@ const marked = (car: AiCar, drv: Drv, out: ParkOut) => {
  * @param dt s
  * @returns the cap and the controls
  */
-export const parkTurn = (drv: Drv, car: AiCar, ctx: DriveCtx, dt: number): ParkOut =>
+export const parkTurn = (drv: ParkHost, car: AiCar, ctx: DriveCtx, dt: number): ParkOut =>
   (FIX.tcpark ? marked(car, drv, parkStep(drv, car, ctx, dt)) : IDLE);
 
 /**

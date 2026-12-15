@@ -3,7 +3,7 @@
 // the shortest way on to where the road leaves it. Free: no parked car in it (the level's props),
 // no other car standing in it or holding it. Reads Level.bays and the route field only.
 import type { Bay } from '../world/bays.ts';
-import type { Level } from '../world/types.ts';
+import type { Level, Solid } from '../world/types.ts';
 import { costFromRing, obstaclesOf, routeFieldOf, wayToRing } from './parkRoute.ts';
 import { aisleEndOf, entrySideOf, planIn, planOut } from './parkPlan.ts';
 import type { PlanCar, WayIn, WayOut } from './parkPlan.ts';
@@ -80,15 +80,16 @@ function roadFrom(level: Level, ringPts: PathPoint[], place: [number, number],
  * @param ring.at the car's point
  * @param car the car's measures
  * @param bay the bay
+ * @param solids what the car must keep clear of
  * @returns the trips, each with its score (m)
  */
 function tripsTo(level: Level, ring: { pts: PathPoint[]; spacingM: number; at: number },
-  car: PlanCar, bay: Bay): { score: number; pick: Pick }[] {
+  car: PlanCar, bay: Bay, solids = obstaclesOf(level)): { score: number; pick: Pick }[] {
   const bays = level.bays ?? [], field = routeFieldOf(level);
   const out: { score: number; pick: Pick }[] = [];
   const oneWay = entrySideOf(bay);
   for (const side of oneWay ? [oneWay] : [1, -1]) {
-    const wayIn = planIn(bay, bays, car, side, obstaclesOf(level));
+    const wayIn = planIn(bay, bays, car, side, solids);
     const into = wayIn && roadFrom(level, ring.pts, [wayIn.entryX, wayIn.entryY]);
     if (!wayIn || !into) continue;
     // (a one-way aisle is left by its other end, on in the way it was driven)
@@ -133,10 +134,42 @@ export function pickBay(level: Level, ring: { pts: PathPoint[]; spacingM: number
     const bay = free.splice(Math.floor(draw() * free.length), 1)[0];
     tried.push(...tripsTo(level, ring, car, bay));
   }
+  return firstWithWayOut(obstaclesOf(level), tried, car);
+}
+
+/**
+ * The best trip that has a way out of its bay.
+ * @param solids what the car must keep clear of
+ * @param tried the trips and their scores
+ * @param car the car's measures
+ * @returns the pick (its way out set), or null
+ */
+function firstWithWayOut(solids: Solid[], tried: { score: number; pick: Pick }[],
+  car: PlanCar): Pick | null {
   tried.sort((first, second) => first.score - second.score);
   for (const { pick } of tried) {
-    const out = planOut(pick.bay, car, pick.exit.side, obstaclesOf(level));
+    const out = planOut(pick.bay, car, pick.exit.side, solids);
     if (out) { pick.wayOut = out; return pick; }
   }
   return null;
+}
+
+/**
+ * The trip out of one named bay (a parked car asked to leave it): the same trips and way out as a
+ * park into it, scored the same.
+ * @param level the level
+ * @param ring the ring's points, spacing and the car's point
+ * @param ring.pts the ring's points
+ * @param ring.spacingM m between them
+ * @param ring.at the car's point
+ * @param car the car's measures
+ * @param bay the bay the car stands in
+ * @returns the pick, or null when the bay has no way out
+ */
+export function pickBayFor(level: Level, ring: { pts: PathPoint[]; spacingM: number; at: number },
+  car: PlanCar, bay: Bay): Pick | null {
+  // (the car standing in the bay is the one leaving it: its own box is not in its way)
+  const solids = obstaclesOf(level).filter((solid) => solid.kind !== 'bay'
+    || solid.x !== bay.x || solid.y !== bay.y);
+  return firstWithWayOut(solids, tripsTo(level, ring, car, bay, solids), car);
 }
