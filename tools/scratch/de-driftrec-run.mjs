@@ -23,7 +23,7 @@ await page.waitForTimeout(500);
 await page.click('#menu button.go');
 await page.evaluate(async () => {
   const game = window.__game, circuit = await import('/src/ai/circuit.ts'), traits = await import('/src/ai/traits.ts');
-  const drv = circuit.createAIDriver(game.level, traits.aiTraits(4, 0, 1, 12));
+  const drv = circuit.createAIDriver(game.level, traits.aiTraits(2, 0, 1, 7));
   drv.relocate();
   // the driver is asked ONCE PER PHYSICS STEP (a slow headless frame runs many steps on one input): getters keyed by the step's car._p
   let key = null, cur = null;
