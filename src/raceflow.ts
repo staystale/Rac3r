@@ -320,8 +320,10 @@ function estimateStageFinish(state: FlowState, entry: FlowEntry, finish: number)
       prog, finish, predicted);
     // (the penalty for not finishing: the part of the stage still unknown x the measured error)
     const unknown = 1 - Math.max(0, Math.min(1, prog / finish));
-    return { t: projected, extra: extra + (isFinite(projected) ? PROJ_PENALTY * projected * unknown
-      : 0) };
+    // (to the 1/100 s, as the times are: the table prints it as it is)
+    const penalty = isFinite(projected) ? Math.round(PROJ_PENALTY * projected * unknown * 100) / 100
+      : 0;
+    return { t: projected, extra: extra + penalty };
   }
   // under a quarter of the way (or not started: a later starter): its PREDICTED stage time
   // (main.ts, lineRun), else its pace so far
