@@ -109,6 +109,11 @@ export function dialAtLoad(name: string): number {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?drift=1 (owner 12-14: slide controller, drift track, drifting AI): the one AI holds a
+  // target slip angle with the wheels and the throttle (ai/driftControl.ts) where the EVENT asks
+  // for drift (a level's `drift` data: ai/driftEvent.ts), and the menu lists the drift track
+  // (world/levels/drifttrack.ts); off, nothing here runs and the game is as it was
+  drift: atLoad('drift'),
   // ?dakar456=1 (owner 12-13: more Dakar stages, a rocky canyon, a dune sea and a dried salt lake,
   // each its own time of day): the menu lists Pairs-Dakkar 4, 5 and 6, built by the same
   // generator with a theme of how much of each feature it lays (dakartheme.ts); off, the three

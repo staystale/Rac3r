@@ -282,6 +282,26 @@ MISTAKES THAT SPIN (left as built, no owner decision; `driverSlide.ts spinChance
 is never caught (no catch, no understeer lift) and past the apex the throttle is held 1.2 s with the
 wheel held 0.7 of the lock into the corner. MEASURED: the cars do not spin from it (TODO-DONE
 bug 9: 0 spins in 160 runs), so it is inert in practice.
+THE SLIDE CONTROLLER AND DRIFT EVENTS (?drift, under test; docs/specs/drift.md; `ai/driftControl.ts`,
+`ai/driftEvent.ts`, `ai/driftScore.ts`, `world/driftevent.ts`, `world/levels/drifttrack.ts`). INSIDE THE ONE AI: a
+level's `drift` data (the event's ask, `{ angle, zones }`) reaches the driver as `ctx.drift` (`game/ai.ts`, only
+with the switch on); the driver drives as ever until a bend asks (`driftOr` after `pedalStep`), then
+`driftStep` has the wheel while a slide is started, held or caught. The law: the DRIFT ANGLE (nose into the
+bend off the travel, from the body's own velocity) is held on the steering (countersteer = the front axle's slip
+direction + a small Stanley term on the COURSE + angle and angle-rate feedback) and the throttle (speed plan
+and a floor while short of the angle); a slide is begun by a feint (skill > 0.55), full lock, full throttle
+and the handbrake (rear drive) until the angle is 0.45 of the aim; past 1.45 x the aim it is caught. The AIM is
+the event's angle x (0.55 + 0.45 skill) x a share by the bend's curvature (R 70 m full, R 150 m none), held
+over a dip and wandering by (1 - skill). The speed plan is x 0.84 x (0.8 + 0.2 skill) (a held drift's lateral
+grip is ~0.62 of mu x g) and the slide's corner speed sqrt(0.62 mu g R). Off, none of it runs. The road is read
+without the racing line's own offset (`ai/driftEvent.ts roadReading`). SKID PAN (node, flat dry lab tarmac,
+`tools/scratch/_dpone.mjs` one run with a trace, `_driftsweep.mjs` the gains' random search): the drift car holds 12-18 deg (aim 17-26) with 4-5 deg spread for 90 % of the time at R 22-28 m and
+50-58 km/h, 0 spins; a road RWD car ~7 deg. THE DRIFT TRACK, Ebisoo Minimart (`id ebisoo`, category drift,
+menu DRIFT, label DRIFT TRACK, only with the switch on): half a lap as segments (straight, arcs: radius, turn)
+driven twice turned half round (a loop that always closes), 12 m of racetarmac, ~0.7 km, kerbs on every
+tight bend (`autoKerbs`), armco on each bend's outside, a paint ring and three cones inside each apex (the
+event's zones), gantry, grandstand. `tools/scratch/_driftai.mjs` measures the AI on it (per-lap score,
+`_driftshots.mjs` photographs it).
 THE UNDERSTEER FLOOR (the default since 11-28, was `?understeer`; `driverPedals.ts pedals`): a
 sliding front brakes at `UNDER_BRAKE` (0.35) only while the car is over its target speed; under
 it the understeer only lifts (`throttleFor`). From 0.85 of the target (before) it was 60-90 % of

@@ -57,7 +57,7 @@ type CornerSpot = { x: number; y: number; rot: number };
 // TYRE_RING_M round its base; corners are read as the heading change across CORNER_SPAN_M either
 // side, sampled every CORNER_STEP_M, picked CORNER_APART_M apart; the spot is tried CORNER_OUTS_M
 // out from the inside edge
-const CORNER_COUNT: Record<string, number> = { circuits: 3, rx: 2 };
+const CORNER_COUNT: Record<string, number> = { circuits: 3, rx: 2, drift: 3 };
 const CORNER_SPAN_M = 20, CORNER_STEP_M = 5, CORNER_APART_M = 120;
 const CORNER_OUTS_M = [14, 18, 11, 22];
 const TYRE_RING_M = 2.8, TYRE_RING_COUNT = 10;

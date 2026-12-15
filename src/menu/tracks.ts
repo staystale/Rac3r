@@ -58,7 +58,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   'dakar-4': 'DAKAR STAGE', 'dakar-5': 'DAKAR STAGE', 'dakar-6': 'DAKAR STAGE',
   killder: 'RALLY STAGE · FOREST', 'slidden-hill': 'RALLYCROSS', 'grass-track': 'AUTOGRASS',
   'stock-car': 'OVAL', oldwobbly: 'OVAL · SPEEDWAY', naffcar: 'OVAL', dieatona: 'SUPERSPEEDWAY',
-  'dieatona-road': 'SUPERSPEEDWAY · ROAD COURSE', sandbox: 'CIRCUIT',
+  'dieatona-road': 'SUPERSPEEDWAY · ROAD COURSE', sandbox: 'CIRCUIT', ebisoo: 'DRIFT TRACK',
   'bowling-alley': 'TEST GROUND', testcentre: 'TRAINING GROUND', 'rough-patch': 'TEST GROUND' };
 // TRACK CATEGORIES (the kind of each level: world/levels/category.ts). ALL TRACKS keeps the old
 // flat grid one tap away.
@@ -75,6 +75,8 @@ const CATS = [
   { id: 'rx', name: 'RALLYCROSS', sub: 'mixed surface' },
   // (shown only with a level listed under it: world/levels/sst-venues.ts)
   { id: 'sst', name: 'SUPER TRUCKS', sub: 'stadium trucks · jump ramps' },
+  // (shown only with the drift track listed: ?drift, world/levels/drifttrack.ts)
+  { id: 'drift', name: 'DRIFT', sub: 'linked bends · angle · style' },
   { id: 'ovals', name: 'OVALS', sub: 'stock car · speedway · autograss' },
   { id: 'roads', name: 'ENDLESS ROADS', sub: 'how far can you get?' },
   { id: 'test', name: 'TEST GROUNDS', sub: 'surfaces · physics · free play' },

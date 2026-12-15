@@ -75,6 +75,7 @@ import { dakarStageLevels, DAKAR_STAGES, DAKAR_STAGES_456 } from "../../dakar.ts
 import { buildTurini, TURINI_KM_M, TURINI_NAME } from "./turini.ts";
 import { turiniStageLevels } from "./turinirework.ts";
 import { FIX } from "../../core/fixes.ts";
+import { EBISOO_LEVEL } from "./drifttrack.ts";
 import { buildFafe, FAFE_KM_M, FAFE_NAME } from "./fafe.ts";
 import { buildPanzer, PANZER_KM_M, PANZER_NAME } from "./panzer.ts";
 import { buildCondor, CONDOR_KM_M, CONDOR_NAME } from "./condor.ts";
@@ -479,5 +480,7 @@ LEVELS.push({ id: 'japan', name: JAPAN_NAME, _lap: () => JAPAN_KM_M,
   _build: buildJapan } as Level);
 LEVELS.push({ id: 'croatia', name: CROATIA_NAME, _lap: () => CROATIA_KM_M,
   _build: buildCroatia } as Level);
+// THE DRIFT TRACK (drifttrack.ts), behind its switch
+if (FIX.drift) LEVELS.push(EBISOO_LEVEL);
 if (FIX.estonia) LEVELS.push({ id: 'estonia', name: ESTONIA_NAME, _lap: () => ESTONIA_KM_M,
   _build: buildEstonia } as Level);
