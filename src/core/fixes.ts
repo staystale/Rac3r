@@ -246,4 +246,27 @@ export const FIX = {
   cinqmaxi: atLoad('cinqmaxi'),
   // ?corsas1600=1: the Vaxhaul Coarsa S1600 (RX Super 1600) build of the roster's road car
   corsas1600: atLoad('corsas1600'),
+  // CAR BATCH 16, THE DRIFT CARS (newcars23.ts, roadrows16.ts, render/newcarlooks20.ts), each its
+  // own switch; off, the car is as before (a new car is not in the roster)
+  // ?s13road=1: a new road Nissun Sylvya S13 (SR20DET 2.0 T, 151 kW), the old drift car its
+  // Drift Pro build (id drift-s13 kept), reached by levels
+  s13road: atLoad('s13road'),
+  // ?s15=1: the Nissun Sylvya S15 Spek-Arr joins the roster with its Drift Pro build
+  s15: atLoad('s15'),
+  // ?rx7=1: the Madza RX-Sevven joins the roster with its Drift Pro build
+  rx7: atLoad('rx7'),
+  // ?chaser=1: the Toyoter Chasah Tourer Vee joins the roster with its Drift Pro build
+  chaser: atLoad('chaser'),
+  // ?skyline=1: the Nissun Skylane 25GT-T joins the roster with its Drift Pro build
+  skyline: atLoad('skyline'),
+  // ?supradrift=1: the Drift Pro build of the roster's Toyoter Soopra
+  supradrift: atLoad('supradrift'),
+  // ?zdrift=1: the Drift Pro build of the roster's Nissun 350Zed
+  zdrift: atLoad('zdrift'),
+  // ?e46drift=1: the Drift Pro build of the roster's BMV Em3
+  e46drift: atLoad('e46drift'),
+  // ?driftspec=1: a drift build's spec carries its race row's steering lock, cornering stiffness
+  // and no aids from its race SUSPENSION level and its yaw inertia from its race BODY level
+  // (driftspec.ts, carlevels.ts rallyBuildSpec); off, a drift build is its road car's physics
+  driftspec: atLoad('driftspec'),
 };

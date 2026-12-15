@@ -191,6 +191,12 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   GT3, Vauxhall Astra (J) = Vaxhaul Ashtray BTCC, Hyundai i30 N = Hiyundai i30 N BTCC, Ford RS200 = Fjord
   Arr-Ess 200 Evo (Group B), Renault 5 Maxi Turbo = Renolt Cinq Maxi Turbo (Group B), Opel Corsa S1600 =
   Vaxhaul Coarsa S1600.
+  BATCH 16, THE DRIFT CARS (approved 12-15 (owner: "make them up with our naming rule"); five new road
+  cars with a Drift Pro race row each, three race rows on roster cars): Nissan Silvia S13 = Nissun Sylvya S13
+  (road; its id drift-s13 kept, the old drift car 'Nissun Sylvya S13 D' its race row), Nissan Silvia S15 Spec-R =
+  Nissun Sylvya S15 Spek-Arr, Mazda RX-7 FD3S Type RS = Madza RX-Sevven, Toyota Chaser JZX100 Tourer V = Toyoter
+  Chasah Tourer Vee, Nissan Skyline ER34 25GT-T = Nissun Skylane 25GT-T; race rows (a trailing D) on the Toyoter
+  Soopra Mk4 TT, the Nissun 350Zed and the BMV Em3.
   BATCH 14 (approved 12-14): Peugeot 206 = Pugoat 206 XS (its 206 S1600 the rally build),
   Opel Manta 400 = Vaxhaul Mantah 400 (the Group B Manta 400 its rally build; Opel = Vaxhaul, Manta = Mantah),
   Audi RS2 Avant = Ordi Arr-Ess2 Avant, Fiat Tipo SW = Fyat Tipo SW, Audi A3 8L 1.8 T = Ordi Aye3 1.8T,

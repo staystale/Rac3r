@@ -27,6 +27,8 @@ const SERIES: Record<string, Series> = {
   rxsuper: { tyre: 'rx-tyre' },
   s1600: { tyre: 'rx-tyre', aero: [1.1, 0.05, 0.15] },
   folk: { tyre: null },
+  // the Drift Pro builds: the existing Drift tyre (no aero: the drift cars run none)
+  drift: { tyre: 'drift' },
 };
 // each road version's series
 const SERIES_OF: Record<string, string> = {
@@ -41,6 +43,9 @@ const SERIES_OF: Record<string, string> = {
   'ordi-s1rx': 'rxsuper', 'citrone-ds3rx': 'rxsuper', 'volvoh-c30rx': 'rxsuper',
   'pollo-6r': 'rxsuper',
   'citrone-c2s16': 's1600', 'larder-kalina': 's1600', 'fyat-puntos16': 's1600', 'coarsa-c': 's1600',
+  'drift-s13': 'drift', 'sylvya-s15': 'drift', 'madza-rx7': 'drift', 'toyoter-chasah': 'drift',
+  'nissun-skylane': 'drift', 'toyoter-soopra': 'drift', 'nissun-350zed': 'drift',
+  'em3-e46': 'drift',
   'volvoh-240folk': 'folk', 'sarb-900folk': 'folk', 'volvoh-740folk': 'folk',
 };
 

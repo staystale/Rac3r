@@ -116,6 +116,8 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'ordi-arrs2avant': { used: 70000, parts: 'dear' },
   'vaxhaul-manta400': { used: 250000, parts: 'dear' },
   'pugoat-206': { used: 90000 },
+  'sylvya-s15': { used: 30000, parts: 'dear' }, 'madza-rx7': { used: 35000, parts: 'dear' },
+  'toyoter-chasah': { used: 18000 }, 'nissun-skylane': { used: 28000, parts: 'dear' },
   'honder-ess2000': { used: 15000 }, 'smurt-roadstar': { used: 4000 },
   'mxfiver-na': { used: 5000, parts: 'cheap' },
   'saxo-vtr': { used: 3000, parts: 'cheap' },

@@ -277,6 +277,10 @@ const REAL_SIZE: Record<string, RealSize> = {
   'ordi-aye3': { len: 4.152, wid: 1.735, lf: 0.9801, lr: 1.5329, trackWidth: 1.513 },
   'ordi-arrs2avant': { len: 4.49, wid: 1.73, lf: 1.0179, lr: 1.5921, trackWidth: 1.46 },
   'vaxhaul-manta400': { len: 4.4, wid: 1.76, lf: 1.2086, lr: 1.3094, trackWidth: 1.5 },
+  'sylvya-s15': { len: 4.445, wid: 1.695, lf: 1.1615, lr: 1.3635, trackWidth: 1.47 },
+  'madza-rx7': { len: 4.28, wid: 1.76, lf: 1.2125, lr: 1.2125, trackWidth: 1.49 },
+  'toyoter-chasah': { len: 4.73, wid: 1.76, lf: 1.269, lr: 1.431, trackWidth: 1.48 },
+  'nissun-skylane': { len: 4.6, wid: 1.72, lf: 1.2259, lr: 1.4391, trackWidth: 1.48 },
   'pugoat-206': { len: 3.835, wid: 1.76, lf: 0.928, lr: 1.514, trackWidth: 1.55 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
 };

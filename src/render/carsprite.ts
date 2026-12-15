@@ -490,7 +490,7 @@ function paintRxcar(spr: SpriteCtx): void {
 }
 
 /** Paints the drift coupe: pop-up lamps, vents, ducktail spoiler, tow strap. */
-function paintDrift(spr: SpriteCtx): void {
+export function paintDrift(spr: SpriteCtx): void {
   const { lengthPx, widthPx, mid, outline, trim, block, along } = spr;
   // NISSUN SYLVYA S13 D — the 90s coupe: closed POP-UP lamps (dark lids), bonnet VENTS, a big
   // ducktail SPOILER, side stickers in trim,
@@ -585,6 +585,10 @@ const BATCH_NUM_SPOTS: Record<string, number[]> = {
     rs2: [0.38, 2],
     manta400: [0.38, 2],
     p206: [0.38, 2],
+    sylvya15: [0.38, 2],
+    rx7: [0.38, 2],
+    chaser: [0.36, 2],
+    skyline25: [0.38, 2],
 };
 
 /**

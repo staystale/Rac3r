@@ -164,6 +164,7 @@ const SIDE_AIR: Record<string, number> = {
   'ordi-arrs2avant': 0.5,
   'vaxhaul-manta400': 0.5,
   'pugoat-206': 0.55,
+  'sylvya-s15': 0.55, 'madza-rx7': 0.5, 'toyoter-chasah': 0.7, 'nissun-skylane': 0.6,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
 };
 

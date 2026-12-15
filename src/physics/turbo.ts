@@ -108,6 +108,11 @@ export const TURBO: Record<string, TurboSpec> = {
   'fyat-tiposw': { spoolS: 0.6, naShare: 0.45 },
   'ordi-aye3': { spoolS: 0.7, naShare: 0.5 },
   'ordi-arrs2avant': { spoolS: 0.7, naShare: 0.45 },
+  'sylvya-s15': { spoolS: 0.6, naShare: 0.5 },
+  // (the rotary has no note of its own: the nearest turbo's, sequential twins)
+  'madza-rx7': { spoolS: 0.5, naShare: 0.45 },
+  'toyoter-chasah': { spoolS: 0.6, naShare: 0.5 },
+  'nissun-skylane': { spoolS: 0.6, naShare: 0.5 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
 };
 

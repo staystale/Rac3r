@@ -123,7 +123,7 @@ function em3Cabin(spr: SpriteCtx): void {
  * TS010's way.
  * @param spr the painting context
  */
-function paintEm3(spr: SpriteCtx): void {
+export function paintEm3(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
   planBody(spr, (x) => mid * em3Plan(x / (len - 1)));
   block(along(0.04), 3, along(0.9), 1, SHINE);
