@@ -80,7 +80,7 @@ export interface DriftOut {
  */
 export const GAINS = { thr0: 0.277, kd: 0.085, kv: 0.784, kdd: 0.059, kb: 1.339, kbd: 0.28,
   kr: 0.156, ki: 0, iMax: 20, kx: 0.008, kxa: 0.003, kPath: 1.624, pathMax: 0.565,
-  pathCut: 2.571, rateTau: 0.05, initLock: 0.691, thrFloor: 0.89, initLead: 0.25, initMax: 1.2 };
+  pathCut: 2.571, rateTau: 0.05, initLock: 0.5, thrFloor: 0.89, initLead: 0.25, initMax: 0.6 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
@@ -96,9 +96,11 @@ const FEINT_S = 0.16, FEINT_LOCK = 0.5, FEINT_SKILL = 0.55;
 const HB_PULL_S = 0.9, HB_UNTIL = 0.3;
 // the throttle floor holds while the angle is under FLOOR_ANGLE of the aim and the speed under
 // OVER_FLOOR x the plan; the throttle's share on a speed over the plan (a slide scrubs speed)
-const FLOOR_ANGLE = 0.7, OVER_FLOOR = 2.0, OVER_SPEED_K = 0.25;
+const FLOOR_ANGLE = 0.7, OVER_FLOOR = 1.05, OVER_SPEED_K = 0.25;
+// the start's throttle is cut over this share of the plan
+const INIT_POWER_OVER = 1.1;
 // a slide is begun under OVER_START x the speed plan and dropped over OVER_ABORT x it
-const OVER_START = 2.0, OVER_ABORT = 3;
+const OVER_START = 1.1, OVER_ABORT = 3;
 // let go past CATCH x the aim + CATCH_ADD rad, or past SPIN_ANGLE rad (72 deg)
 const CATCH = 1.45, CATCH_ADD = 0.12, SPIN_ANGLE = 1.25;
 // the held angle falls by this share of the event's angle a second when the bend eases; the radius
@@ -294,7 +296,9 @@ function phaseControls(car: AiCar, mem: DriftState, slip: Slip,
   }
   if (mem.phase !== 'init') return { steer: hold.steer, throttle: hold.throttle, handbrake: 0 };
   const early = mem.t - mem.phaseT < HB_PULL_S && slip.angle < HB_UNTIL * mem.aim;
-  return { steer: side * GAINS.initLock * lock, throttle: 1,
+  // (over the plan the start's power would carry the slide wide: the handbrake and the lock do it)
+  const power = slip.speed > INIT_POWER_OVER * hold.plan ? 0 : 1;
+  return { steer: side * GAINS.initLock * lock, throttle: power,
     handbrake: early && (car.spec.drive ?? 1) < 0.5 ? 1 : 0 };
 }
 

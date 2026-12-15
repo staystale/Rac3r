@@ -12,6 +12,8 @@ const { game } = await import('../../src/game/state.ts');
 const { startAiRun, stepAiRunFor } = await import('../../src/game/driftsim.ts');
 const { RULES } = await import('../../src/ai/driftRun.ts');
 Object.assign(RULES, JSON.parse(process.env.RULES || '{}'));
+const { GAINS } = await import('../../src/ai/driftControl.ts');
+Object.assign(GAINS, JSON.parse(process.env.G || '{}'));
 L.setLevel('ebisoo'); L.clearWear();
 if (process.env.ANGLE) L.LEVEL.drift.angle = Number(process.env.ANGLE);
 const count = Number(process.env.COUNT ?? 8), diff = Number(process.env.DIFF ?? 2);

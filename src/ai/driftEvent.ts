@@ -24,6 +24,19 @@ const AIM_BASE_M = 2, AIM_TIME_S = 0.15;
 // the path points the front axle is searched among, either side of the car's own
 const SEARCH_BEHIND = 2, SEARCH_AHEAD = 10;
 
+// m: how far ahead the road's bends are read for the slide's speed, and the braking the plan
+// allows (m/s2: a slide's entry is braked to its bend's speed before the turn-in)
+const PLAN_AHEAD_M = 70, PLAN_BRAKE = 7;
+// m: the slide turns in this far before the bend (the controller reads the bend 10 m ahead): the
+// speed is set for the slide there, not at the bend's own start
+const PLAN_LEAD_M = 14;
+// the slide's bend speed as a share of driftSpeed (MEASURED with the armco, tools/scratch/cy-qsall.mjs:
+// 1.0 and 1.25 and 1.5 and 1.6 finished less than 1.3 at difficulty 4; the plan's DRIFT_GRIP_K is
+// the pan's, a road slide's own arc is flatter than a circle)
+const PLAN_SLIDE_K = 1.3;
+// the grip phase brakes this far over the plan (share), and the brake's gain (per m/s over)
+const PLAN_OVER = 1.04, PLAN_BRAKE_K = 0.35;
+
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 /** A point of the racing line: where, its heading and its offset off the road's middle. */
@@ -115,6 +128,52 @@ export function driftSpeed(car: AiCar, kappa: number): number {
   return Math.abs(kappa) < 1e-4 ? Infinity : Math.sqrt(grip / Math.abs(kappa));
 }
 
+/** The path's bend curvature (1/m, unsigned) at each point, read as roadReading reads it. */
+const BEND_MEMO = new WeakMap<AiPath, Float32Array>();
+
+/**
+ * The bend at each point of a path: the turn of the road's middle over BEND_SPAN_M from there.
+ * @param path the path
+ * @param idx wraps / clamps a point index
+ * @returns 1/m per point
+ */
+function bendsOf(path: AiPath, idx: (pos: number) => number): Float32Array {
+  const memo = BEND_MEMO.get(path);
+  if (memo) return memo;
+  const count = path.pts.length, spacing = Math.max(0.01, path.sp);
+  const span = Math.max(1, Math.round(BEND_SPAN_M / spacing));
+  const bends = new Float32Array(count);
+  for (let pos = 0; pos < count; pos++) {
+    bends[pos] = Math.abs(wrap(middleHeading(path, idx, pos + span) - middleHeading(path, idx, pos)))
+      / (span * spacing);
+  }
+  BEND_MEMO.set(path, bends);
+  return bends;
+}
+
+/**
+ * The speed a slide may carry HERE so that it can be slowed to every bend's speed ahead: the
+ * slide's speed in each bend of the next PLAN_AHEAD_M, raised by what braking gives over the
+ * distance (v^2 = vBend^2 + 2 a s). The entry is set for the slide, not for the grip line.
+ * @param car the car
+ * @param path the path
+ * @param nearIdx the car's point on it
+ * @param idx wraps / clamps a point index
+ * @returns m/s (Infinity on a straight road)
+ */
+export function slidePlan(car: AiCar, path: AiPath, nearIdx: number,
+  idx: (pos: number) => number): number {
+  const bends = bendsOf(path, idx), spacing = Math.max(0.01, path.sp);
+  const count = Math.max(1, Math.round(PLAN_AHEAD_M / spacing));
+  let plan = Infinity;
+  for (let ahead = 0; ahead <= count; ahead++) {
+    const bendSpeed = driftSpeed(car, bends[idx(nearIdx + ahead)]) * PLAN_SLIDE_K;
+    plan = Math.min(plan, Math.sqrt(bendSpeed * bendSpeed + 2 * PLAN_BRAKE
+      * Math.max(0, ahead * spacing - PLAN_LEAD_M)));
+  }
+  return plan;
+}
+
 /** Where the driver is on its path, for the controller. */
 export interface PathSpot {
   path: AiPath;
@@ -148,12 +207,17 @@ export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInpu
   const { state, traits } = drv, { car } = spot;
   const read = roadReading(car, spot.path, spot.nearIdx, spot.idx, spot.speed);
   const pace = PACE_SKILL_0 + (1 - PACE_SKILL_0) * Math.max(0, Math.min(1, traits.skill));
-  const vWant = Math.min(state.vT * pace, driftSpeed(car, read.kappa) * pace);
+  const vWant = Math.min(state.vT * pace, slidePlan(car, spot.path, spot.nearIdx, spot.idx) * pace);
   const ref: DriftRef = { ...read, vWant };
   state.drift ??= newDriftState(traits.seed || 1);
   const out = driftStep(car, ref, { angle: ctx.drift.angle, skill: traits.skill }, state.drift,
     spot.dt);
-  if (!out.drifting) return base;
+  if (!out.drifting) {
+    // a slide's entry is set for the slide: over its plan the car brakes before the turn-in
+    const over = spot.speed - vWant * PLAN_OVER;
+    if (over <= 0) return base;
+    return { ...base, throttle: 0, brake: Math.min(1, Math.max(base.brake, over * PLAN_BRAKE_K)) };
+  }
   state.steerHold = null;
   return { steer: out.steer, throttle: out.throttle, brake: out.brake,
     handbrake: out.handbrake };
