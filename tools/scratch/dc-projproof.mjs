@@ -19,7 +19,7 @@ try {
     const pg = await ctx.newPage();
     pg.on('pageerror', (err) => errors.push(String(err)));
     await pg.addInitScript(installDeterminism);
-    await gotoGame(pg, `${srv.url}/?touch=1&guide=0&rules=0&loadscreen=0&level=${level}&skip=world,ground,car${extra}`, 'window.__rt');
+    await gotoGame(pg, `${srv.url}/?touch=1&menu=1&guide=0&rules=0&loadscreen=0&level=${level}&skip=world,ground,car${extra}`, 'window.__rt');
     await pg.waitForTimeout(SETTLE_MS);
     return pg;
   })() : await openPage(browser, srv.url, level, errors, '&skip=world,ground,car' + extra);
