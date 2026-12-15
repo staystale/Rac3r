@@ -192,6 +192,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   GT3, Vauxhall Astra (J) = Vaxhaul Ashtray BTCC, Hyundai i30 N = Hiyundai i30 N BTCC, Ford RS200 = Fjord
   Arr-Ess 200 Evo (Group B), Renault 5 Maxi Turbo = Renolt Cinq Maxi Turbo (Group B), Opel Corsa S1600 =
   Vaxhaul Coarsa S1600.
+  BATCH 17, THE THIN CLASSES (names proposed 12-15 by the foreman, parody rule; each behind its own switch): Renault Twingo RS 133 = Renolt Twingo RS 133 (new road car, its R2 build the Renolt Twingo R2), Ford Fiesta Rally4 = Fjord Fiester Rally4 (race row on the roster's Fiester, the engine-swap path kept), Porsche 962C = Porch 962C, Mazda 787B = Madza 787B (no rotary sound: the four-cylinder note, as the RX-Sevven), Audi R10 TDI = Ordi R10 TDI (not the R18), Toyota Tundra trophy truck = Toyoter Tundrah Trophy Truck, a monster truck = El Torro Locko (bull-horn livery, a parody), John Deere 8R 410 = Jon Dear 8R 410, a Passat folkrace build = Folksvagon Passatt Folkrace (race row on the roster's Passatt Variant), VW I.D. R = Folksvagon I.D. Arr (hill climb, electric), Honda S800 = Honder S800.
   BATCH 16, THE DRIFT CARS (approved 12-15 (owner: "make them up with our naming rule"); five new road
   cars with a Drift Pro race row each, three race rows on roster cars): Nissan Silvia S13 = Nissun Sylvya S13
   (road; its id drift-s13 kept, the old drift car 'Nissun Sylvya S13 D' its race row), Nissan Silvia S15 Spec-R =

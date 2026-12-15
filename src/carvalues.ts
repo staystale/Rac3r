@@ -6,6 +6,8 @@
 // Generated from docs/specs/car-values.md's tables - edit the doc, then this.
 
 /** A car's value: £ used, and its parts' cost where notable. */
+import { BATCH17_VALUES } from './cars17tables.ts';
+
 export interface CarValue { used: number; parts?: 'cheap' | 'dear' }
 
 /** Every roster car's value (a rally / RX car's: its race build). */
@@ -203,6 +205,7 @@ export const CAR_VALUES: Record<string, CarValue> = {
   'darcia-loggan': { used: 1200, parts: 'cheap' },
   'nissun-jook': { used: 4500 },
   'adl-enviro400': { used: 40000, parts: 'dear' },
+  ...BATCH17_VALUES,
 };
 
 /** the rally / RX cars as their road cars (roadversions.ts). */

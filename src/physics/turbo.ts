@@ -15,6 +15,8 @@
 // small turbo 0.3-0.5 s, a 2000s diesel 0.6-0.8 s, a 1990s big turbo 0.7-1 s, Group B 1.5 s).
 
 /** One turbo engine's lag: s to build its boost, its torque's share without boost, anti-lag. */
+import { BATCH17_TURBO } from '../cars17tables.ts';
+
 export interface TurboSpec { spoolS: number; naShare: number; antiLag?: boolean }
 
 // the blow-off: s to lose the boost as a share of spoolS (a third: a dump valve is quick); with
@@ -114,6 +116,7 @@ export const TURBO: Record<string, TurboSpec> = {
   'toyoter-chasah': { spoolS: 0.6, naShare: 0.5 },
   'nissun-skylane': { spoolS: 0.6, naShare: 0.5 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
+  ...BATCH17_TURBO,
 };
 
 /** A car as the turbo reads it: its spec's id, its boost level (written). */

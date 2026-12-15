@@ -280,4 +280,31 @@ export const FIX = {
   // and no aids from its race SUSPENSION level and its yaw inertia from its race BODY level
   // (driftspec.ts, carlevels.ts rallyBuildSpec); off, a drift build is its road car's physics
   driftspec: atLoad('driftspec'),
+  // CAR BATCH 17, THE THIN CLASSES (newcars24.ts, newcars25.ts, render/newcarlooks21.ts), each its
+  // own switch; off, the car is as before (a new car is not in the roster)
+  // ?twingo=1: the new road Renolt Twingo RS 133 joins the roster with its Twingo R2 build,
+  // reached by levels (newcars25.ts)
+  twingo: atLoad('twingo'),
+  // ?fiestar4=1: the Rally4 build of the roster's Fjord Fiester, reached by levels
+  // (newcars25.ts); its engine-swap path to the RX car is kept
+  fiestar4: atLoad('fiestar4'),
+  // ?porch962=1: the Porch 962C joins the roster (Group C; newcars24.ts)
+  porch962: atLoad('porch962'),
+  // ?madza787=1: the Madza 787B joins the roster (Group C; no rotary sound: the four-cylinder note)
+  madza787: atLoad('madza787'),
+  // ?ordir10=1: the Ordi R10 TDI joins the roster (LMP1)
+  ordir10: atLoad('ordir10'),
+  // ?tundratt=1: the Toyoter Tundrah Trophy Truck joins the roster
+  tundratt: atLoad('tundratt'),
+  // ?torolocko=1: El Torro Locko monster truck joins the roster
+  torolocko: atLoad('torolocko'),
+  // ?jondear=1: the Jon Dear 8R 410 tractor joins the roster
+  jondear: atLoad('jondear'),
+  // ?passattfr=1: the Folkrace build of the roster's Folksvagon Passatt Variant, reached by
+  // levels (newcars25.ts)
+  passattfr: atLoad('passattfr'),
+  // ?idr=1: the Folksvagon I.D. Arr electric hill-climb car joins the roster (Hillclimb Unlimited)
+  idr: atLoad('idr'),
+  // ?s800=1: the Honder S800 roadster joins the roster (Sports up to 1.2 L)
+  s800: atLoad('s800'),
 };

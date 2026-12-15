@@ -12,7 +12,7 @@ import { hatchCabin, folkPlan } from "./rxcarlooks.ts";
 import { roundLamps, roundPlan } from "./beginnerlooks.ts";
 
 /** What differs between the prototypes: their pods, canopy, fin, intake and flank stripe. */
-interface ProtoStyle {
+export interface ProtoStyle {
   pods: [number, number][];   // the fender pods' spans, shares of the length
   podGain: number;   // how far the pods bulge past the waist, 0..1 of the half
   canopy: [number, number];   // the canopy's span, a share of the length
@@ -105,7 +105,7 @@ function protoCockpit(spr: SpriteCtx, style: ProtoStyle): void {
  * @param spr the painting context
  * @param style the prototype's style
  */
-function paintProto(spr: SpriteCtx, style: ProtoStyle): void {
+export function paintProto(spr: SpriteCtx, style: ProtoStyle): void {
   const { spec, lengthPx: len, widthPx: wid, mid, outline, light, third, block } = spr;
   planBody(spr, (x) => mid * protoPlan(x / (len - 1), style));
   protoBody(spr, style);
@@ -196,7 +196,7 @@ function paintBigfut(spr: SpriteCtx): void {
 }
 
 /** What differs between the tractors: the cab's span, the bonnet's width, louvres, stack. */
-interface TractorStyle {
+export interface TractorStyle {
   cab: [number, number];   // the cab's span, shares of the length
   bonnetHalf: number;   // the bonnet's half width, 0..1 of the sprite's half
   hasLouvres: boolean;   // the bonnet's side louvres
@@ -222,7 +222,7 @@ function tractorPlan(share: number, style: TractorStyle): number {
  * @param spr the painting context
  * @param style the tractor's style
  */
-function paintTractorLook(spr: SpriteCtx, style: TractorStyle): void {
+export function paintTractorLook(spr: SpriteCtx, style: TractorStyle): void {
   const { lengthPx: len, widthPx: wid, mid, trim, third, roof2, light, block, along } = spr;
   planBody(spr, (x) => mid * tractorPlan(x / (len - 1), style));
   const cabFrom = along(style.cab[0]), cabLen = along(style.cab[1] - style.cab[0]);

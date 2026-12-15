@@ -2,6 +2,7 @@
 // the rims' finishes (cars.ts applyLivery / stockPaint, render/carsprite.ts).
 import { isRoadVersion } from './roadversions.ts';
 import { FIX } from './core/fixes.ts';
+import { BATCH17_PAINT, BATCH17_TYRES } from './cars17tables.ts';
 // CHROME and GOLD: two finishes beside the palette, for every part (owner 11-07: "add gold and
 // chrome too"; "can chrome and gold be for every colour body second n 3rd too")
 export const RIM_FINISH: Record<string, string> = { chrome: '#d6d9df', gold: '#c9a227' };
@@ -193,6 +194,7 @@ export const PAINT_STOCK: Record<string, { trim?: string; third?: string; rim?: 
   'sylvya-s15': { third: '#16181d' }, 'madza-rx7': { third: '#16181d' },
   'toyoter-chasah': { third: '#16181d' }, 'nissun-skylane': { third: '#16181d' },
   'honder-ess2000': { third: '#16181d' }, 'smurt-roadstar': { third: '#b9bdc4' },
+  ...BATCH17_PAINT,
 };
 
 /**
@@ -444,4 +446,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   ...(FIX.zdrift ? { 'nissun-350zed': DRIFT_TYRES } : {}),
   ...(FIX.e46drift ? { 'em3-e46': DRIFT_TYRES } : {}),
   ...(FIX.corsas1600 ? { 'coarsa-c': S1600_TYRES } : {}),
+  // car batch 17: the Twingo's and the Fiester's race (gravel) set, the new cars' own
+  ...BATCH17_TYRES,
 };

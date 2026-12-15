@@ -40,7 +40,7 @@ const listIf = (isListed: boolean, carId: string): string[] => (isListed ? [carI
 const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Hatch', band: UP_TO_12,
     cars: ['yawris-xp90', 'pugoat-106', ...listIf(!FIX.corsas1600, 'coarsa-c'),
-      'fiester-mk7',
+      ...listIf(!FIX.fiestar4, 'fiester-mk7'),
       'fyat-uno11', 'renolt-cleo12',
       'fyat-pandah4x4', 'toyoter-aygoh', 'kiya-pickanto'] },
   // car batch 5's (newcars6.ts)
@@ -79,13 +79,13 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['octayevia-mk3', 'darcia-loggan', 'pugoat-306est',
       'fyat-tiposw'] },
   { family: 'road', type: 'Estate', band: B20,
-    cars: ['ordi-a4', 'pugoat-406est', 'folks-passatt20',
+    cars: ['ordi-a4', 'pugoat-406est', ...listIf(!FIX.passattfr, 'folks-passatt20'),
       'fjord-mondayoest'] },
   { family: 'road', type: 'Estate', band: OVER_20,
     cars: ['estate-4x4', 'volvoh-850t5r', 'ordi-arrs4avant',
       'ordi-arrs2avant'] },
   { family: 'road', type: 'Sports', band: UP_TO_12,
-    cars: ['smurt-roadstar'] },
+    cars: ['smurt-roadstar', ...listIf(FIX.s800, 'honder-s800')] },
   { family: 'road', type: 'Sports', band: B15_16,
     cars: ['mxfiver-na', 'truenoh-ae86', 'toyoter-emarrtoo',
       'honder-crex'] },
@@ -128,7 +128,8 @@ const ALL_CLASSES: CarClass[] = [
       'sharade-gtti'] },
   // R2 / Rally4: the Adam's 1.6 and the 208's 1.2 turbo race alike (by pace)
   { family: 'rally', type: 'Rally4 / R2', band: '',
-    cars: ['adumb-r2', 'pugoat-208r4'] },
+    cars: ['adumb-r2', 'pugoat-208r4', ...listIf(FIX.twingo, 'renolt-twingo'),
+      ...listIf(FIX.fiestar4, 'fiester-mk7')] },
   { family: 'rally', type: 'Kit car', band: B15_16,
     cars: ['saxo-kit', 'pumah-s1600',
       'swiff-s1600', 'pugoat-206'] },
@@ -152,7 +153,7 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'rx', type: 'RX Lites', band: '', cars: ['olsbugs-rxlite'] },
   { family: 'rx', type: 'Folkrace', band: '',
     cars: ['volvoh-240folk', 'sarb-900folk',
-      'volvoh-740folk'] },
+      'volvoh-740folk', ...listIf(FIX.passattfr, 'folks-passatt20')] },
   { family: 'oval', type: 'Naffcar', band: '',
     cars: ['naffcar', 'naffcar-chevvy',
       'naffcar-fjord', 'naffcar-toyoter'] },
@@ -176,11 +177,11 @@ const ALL_CLASSES: CarClass[] = [
     ...listIf(FIX.e46drift, 'em3-e46')] },
   { family: 'offroad', type: 'Tractor', band: '', 
     cars: ['tractor', 'fent-942',
-      'massie-8s265'] },
+      'massie-8s265', ...listIf(FIX.jondear, 'jondear-8r410')] },
   { family: 'offroad', type: 'Trophy truck', band: '',
-    cars: ['effing-tt', 'chevvy-silverardo'] },
+    cars: ['effing-tt', 'chevvy-silverardo', ...listIf(FIX.tundratt, 'toyoter-tundratt')] },
   { family: 'offroad', type: 'Monster truck', band: '',
-    cars: ['gravedigga-monsta', 'bigfut-monsta'] },
+    cars: ['gravedigga-monsta', 'bigfut-monsta', ...listIf(FIX.torolocko, 'torro-locko')] },
   { family: 'offroad', type: 'Super truck', band: '',
     cars: ['stadyum-sst1', 'stadyum-sst2'] },
   { family: 'offroad', type: '4x4', band: '',
@@ -193,11 +194,13 @@ const ALL_CLASSES: CarClass[] = [
     ...listIf(FIX.astrabtcc, 'ashtray-j'), ...listIf(FIX.i30btcc, 'hiyundai-i30n')] },
   { family: 'touring', type: 'One-make', band: '', cars: ['cleo-cup'] },
   { family: 'proto', type: 'Group C', band: '', cars: ['ts010', 'jagwar-xjr9',
-      'sowber-c9'] },
+      'sowber-c9', ...listIf(FIX.porch962, 'porch-962c'),
+      ...listIf(FIX.madza787, 'madza-787b')] },
   { family: 'proto', type: 'LMP1', band: '',
     cars: ['rebelion-r13', 'ordi-r18',
-      'pugoat-908'] },
-  { family: 'hillclimb', type: 'Unlimited', band: '', cars: ['bmv-e36peak'] },
+      'pugoat-908', ...listIf(FIX.ordir10, 'ordi-r10')] },
+  { family: 'hillclimb', type: 'Unlimited', band: '',
+    cars: ['bmv-e36peak', ...listIf(FIX.idr, 'folks-idr')] },
 ];
 
 // Each road version's road class, by its road figures (type and band); its rally
@@ -223,7 +226,8 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'drift-s13': ['Sports', B20], 'sylvya-s15': ['Sports', B20], 'madza-rx7': ['Sports', OVER_20],
   'toyoter-chasah': ['Saloon', OVER_20], 'nissun-skylane': ['Sports', OVER_20],
   'toyoter-soopra': ['Sports', OVER_20], 'nissun-350zed': ['Sports', OVER_20],
-  'em3-e46': ['Sports', OVER_20],
+  'em3-e46': ['Sports', OVER_20], 'renolt-twingo': ['Hatch', B15_16 + SPORT],
+  'fiester-mk7': ['Hatch', UP_TO_12], 'folks-passatt20': ['Estate', B20],
 };
 
 /**
@@ -326,7 +330,8 @@ const SPEC_TAG: Record<string, string> = {
   'coarsa-c': 'S1600',
   'drift-s13': 'DRIFT', 'sylvya-s15': 'DRIFT', 'madza-rx7': 'DRIFT', 'toyoter-chasah': 'DRIFT',
   'nissun-skylane': 'DRIFT', 'toyoter-soopra': 'DRIFT', 'nissun-350zed': 'DRIFT',
-  'em3-e46': 'DRIFT',
+  'em3-e46': 'DRIFT', 'renolt-twingo': 'R2', 'fiester-mk7': 'RALLY4',
+  'folks-passatt20': 'FOLKRACE',
 };
 
 /**

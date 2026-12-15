@@ -18,6 +18,8 @@ import { BATCH13_RALLY } from './newcars19.ts';
 import { BATCH14_RALLY } from './newcars21.ts';
 import { BATCH15_RALLY } from './newcars22.ts';
 import { BATCH16_RALLY } from './newcars23.ts';
+import { BATCH17_RALLY } from './newcars25.ts';
+import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
 import { driftSpecOf, type DriftSpec } from './driftspec.ts';
 import { FIX } from './core/fixes.ts';
 import { raceAeroOf } from './racegrip.ts';
@@ -217,6 +219,8 @@ const STOCK_LEVELS: Record<string, number[]> = {
   ...(FIX.supradrift ? { 'toyoter-soopra': [8, 6, 7, 7, 8] } : {}),
   ...(FIX.zdrift ? { 'nissun-350zed': [8, 6, 7, 7, 8] } : {}),
   ...(FIX.e46drift ? { 'em3-e46': [7, 6, 7, 7, 8] } : {}),
+  // car batch 17: the new cars' stock levels, the race builds' race levels (core/fixes.ts)
+  ...BATCH17_LEVELS,
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
@@ -363,6 +367,7 @@ const ENGINE_SPECS: Record<string, [number, 'na' | 'turbo' | 'diesel' | 'ev']> =
   'darcia-loggan': [1.6, 'na'],
   'nissun-jook': [1.6, 'na'],
   'adl-enviro400': [6.7, 'diesel'],
+  ...BATCH17_ENGINES,
 };
 
 // ENGINE: LEVEL 8 IS THE CAR'S OWN REALISTIC PEAK - its engine well tuned: its power x the tuner's
@@ -485,7 +490,7 @@ export const rallyRowOf = (carId: string): RosterRow | null => {
   const base = String(carId).split('#')[0];
   if (!rallyLevels(base)) return null;
   return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY, ...BATCH14_RALLY,
-    ...BATCH15_RALLY, ...BATCH16_RALLY]
+    ...BATCH15_RALLY, ...BATCH16_RALLY, ...BATCH17_RALLY]
     .find((row) => row.id === base) ?? null;
 };
 
@@ -675,6 +680,21 @@ function ownPeak(carId: string, stock: number): number {
 }
 
 /**
+ * The power over stock of an engine swap from a race build in the roster with ANOTHER engine (the
+ * Fiester RX's 2.0 turbo in the 1.25 Fiester), or null (no such build, or the same engine).
+ * @param carId the roster id
+ * @param own the car's own peak power over stock
+ * @returns the multiplier, or null
+ */
+function buildSwapOf(carId: string, own: number): number | null {
+  const build = engineAnchor(carId), buildId = RACE_BUILDS[carId];
+  if (!build || !buildId) return null;
+  const road = ENGINE_SPECS[carId], race = ENGINE_SPECS[buildId];
+  const swapped = !road || !race || road[0] !== race[0] || road[1] !== race[1];
+  return swapped ? Math.max(build.ratio, own * SWAP_HEADROOM[0]) : null;
+}
+
+/**
  * A car's ENGINE climb. Its race build in the roster with ANOTHER engine (the Fiester RX's 2.0
  * turbo in the 1.25 Fiester) is an engine swap: its power at level 9, a gentle step more at 10.
  * One with the car's own engine as strong as its own peak or stronger is that peak (the Saxo
@@ -687,19 +707,17 @@ export function engineClimb(carId: string, stock: number): EngineClimb {
   const own = ownPeak(carId, stock), rally = rallyAnchor(carId);
   // (the road version reaches its rally build's power at its level - the same
   // engine row, so no swap - and climbs on past it to 8)
-  if (rally && rally.level >= PEAK_LEVEL) return { anchor: null, peak: rally.ratio, swap: null };
+  const swap = rally ? buildSwapOf(carId, own) : null;
+  if (rally && rally.level >= PEAK_LEVEL) return { anchor: null, peak: rally.ratio, swap };
   if (rally) {
     const past = rally.ratio * (1 + MIN_STEP) ** (PEAK_LEVEL - rally.level);
-    return { anchor: rally.level > stock ? rally : null, peak: Math.max(own, past), swap: null };
+    return { anchor: rally.level > stock ? rally : null, peak: Math.max(own, past), swap };
   }
   const build = engineAnchor(carId);
   const buildId = RACE_BUILDS[carId];
   if (!build || !buildId) return { anchor: null, peak: own, swap: null };
-  const road = ENGINE_SPECS[carId], race = ENGINE_SPECS[buildId];
-  const swapped = !road || !race || road[0] !== race[0] || road[1] !== race[1];
-  if (swapped) {
-    return { anchor: null, peak: own, swap: Math.max(build.ratio, own * SWAP_HEADROOM[0]) };
-  }
+  const swapPower = buildSwapOf(carId, own);
+  if (swapPower !== null) return { anchor: null, peak: own, swap: swapPower };
   if (build.ratio >= own) return { anchor: null, peak: build.ratio, swap: null };
   const onTheWay = build.level > stock && build.level < PEAK_LEVEL && build.ratio > 1;
   return { anchor: onTheWay ? build : null, peak: own, swap: null };

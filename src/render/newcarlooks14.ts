@@ -48,7 +48,7 @@ function paintBreak306(spr: SpriteCtx): void {
  * roof, the wide chrome grille bar and the wide swept lamps, the full-width tail lamps.
  * @param spr the painting context
  */
-function paintPassatt(spr: SpriteCtx): void {
+export function paintPassatt(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   // the restrained estate: a chrome line along each flank, thick silver rails, the wide chrome
   // grille with its round badge, wide low lamps, small tail lamps at the top corners

@@ -7,6 +7,7 @@
 // (realShape). F1_AERO, apart: the single-seaters' real downforce, brakes and wheel weight.
 // Cars already within ~3 % are left (Mini, Huracan, 306, Fiesta); the Fastrac has no sure figures.
 import { isRoadVersion } from './roadversions.ts';
+import { BATCH17_SIZES } from './cars17tables.ts';
 
 /** A real car's size, m: length, width, lf / lr (CG to each axle), track. */
 type RealSize = { len: number; wid: number; lf: number; lr: number; trackWidth: number };
@@ -283,6 +284,7 @@ const REAL_SIZE: Record<string, RealSize> = {
   'nissun-skylane': { len: 4.6, wid: 1.72, lf: 1.2259, lr: 1.4391, trackWidth: 1.48 },
   'pugoat-206': { len: 3.835, wid: 1.76, lf: 0.928, lr: 1.514, trackWidth: 1.55 },
   'smurt-roadstar': { len: 3.427, wid: 1.615, lf: 1.345, lr: 1.015, trackWidth: 1.4 },
+  ...BATCH17_SIZES,
 };
 
 /**
