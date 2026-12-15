@@ -10,16 +10,21 @@ const page = await context.newPage();
 page.on('pageerror', (err) => errors.push(String(err)));
 await gotoGame(page, `${server.url}/?touch=1&guide=0&rules=0`);
 await page.waitForTimeout(2500);
-console.log('menu text:', (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 400));
-console.log('PNG0<<' + (await page.screenshot()).toString('base64') + '>>');
-await page.getByText('TEST MODE', { exact: true }).first().click({ timeout: 8000 });
-await page.waitForTimeout(800);
-await page.getByText('RALLY STAGES').first().click();
-await page.waitForTimeout(2500);
-const names = await page.evaluate(() => [...document.querySelectorAll('.nm')].map((el) => el.textContent));
-console.log('rally list:', names.join(' | '));
-await page.getByText('Col de Turnip 1').first().scrollIntoViewIfNeeded().catch(() => {});
+const text = async (tag) => console.log(tag, 'text:', (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 300));
+const step = async (label, pattern) => {
+  try { await page.getByText(pattern).first().click({ timeout: 6000 }); } catch { console.log('could not click', label); }
+  await page.waitForTimeout(1800);
+  await text(label);
+};
+await text('start');
+await page.touchscreen.tap(422, 195);
+await page.waitForTimeout(1800);
+await text('after tap');
+await step('TEST MODE', /^TEST MODE$/);
+await step('RALLY STAGES', /RALLY STAGES/);
+await page.getByText('Col de Turnip 1').first().scrollIntoViewIfNeeded().catch(() => console.log('no Col de Turnip 1 card'));
 await page.waitForTimeout(500);
+console.log('rally list:', (await page.evaluate(() => [...document.querySelectorAll('.nm')].map((el) => el.textContent))).join(' | '));
 console.log('PNG64<<' + (await page.screenshot()).toString('base64') + '>>');
 for (const id of ['turini-1', 'turini-2']) {
   const before = errors.length;
