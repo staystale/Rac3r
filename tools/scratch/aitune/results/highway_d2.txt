@@ -1,0 +1,30 @@
+  t 0s: v 0 0 0 0 0 0 km/h | ahead of you 14 7 0 -7 -14 -21 m | lines  | traffic 21 | flow racing  
+  t 15s: v 120 120 120 118 116 93 km/h | ahead of you 9 5 0 -16 -23 -82 m | lines  | traffic 22 | flow racing  
+  t 30s: v 136 139 133 132 137 153 km/h | ahead of you 10 20 0 -11 -32 -130 m | lines  | traffic 22 | flow racing  
+  t 45s: v 167 169 134 150 157 155 km/h | ahead of you 28 49 0 -13 -29 -114 m | lines  | traffic 26 | flow racing  
+  t 60s: v 171 172 143 136 109 115 km/h | ahead of you 246 264 0 -24 -90 -103 m | lines  | traffic 23 | flow racing  
+  t 75s: v 184 184 116 128 153 139 km/h | ahead of you 408 434 0 -19 -95 -142 m | lines  | traffic 22 | flow racing  
+  t 90s: v 180 180 102 99 96 107 km/h | ahead of you 752 775 0 -11 -13 -27 m | lines  | traffic 22 | flow racing  
+  t 105s: v 188 191 121 117 113 112 km/h | ahead of you 1081 1105 0 -13 -22 -44 m | lines  | traffic 25 | flow racing  
+motorway diff 2 traffic 0.6: 120 s | grid overlaps 0, traffic cleared off the grid 22 | top speed 195 km/h | spread 1449 m | lane changes 86394 | 4532 us/step
+  contacts: racer-racer 0 steps, racer-traffic 0 steps | wrecked racers none | off-road car-steps 0 (far off 0) | countdowns seen none | ended no
+  pace #1     : mean 169 min 94 km/h | <130 5% | free-road 179 km/h (55% of time) | stuck 0% | passes 4.5/km | limit follow 0 emerg 0 corner 0 feather 0 full 0 other 100
+  pace #2     : mean 170 min 94 km/h | <130 5% | free-road 179 km/h (57% of time) | stuck 0% | passes 4.5/km | limit follow 0 emerg 0 corner 0 feather 0 full 0 other 100
+  pace #3(you): mean 123 min 95 km/h | <130 62% | free-road 111 km/h (5% of time) | stuck 28% | passes 7.2/km | limit follow 0 emerg 0 corner 0 feather 0 full 0 other 100
+  pace #4     : mean 123 min 94 km/h | <130 61% | free-road 114 km/h (6% of time) | stuck 24% | passes 7.2/km | limit follow 0 emerg 0 corner 0 feather 0 full 0 other 100
+  pace #5     : mean 123 min 92 km/h | <130 60% | free-road 115 km/h (7% of time) | stuck 26% | passes 5.6/km | limit follow 0 emerg 0 corner 0 feather 0 full 0 other 100
+  pace #6     : mean 124 min 77 km/h | <130 65% | free-road 113 km/h (15% of time) | stuck 17% | passes 1.9/km | limit follow 0 emerg 0 corner 0 feather 0 full 0 other 100
+    #1 following: a racer 0% traffic 0% | mean gap 0 m at 0 km/h | an open line existed 0% (> 2.5 m across: 0%) | a >10 m better line passed up 0% (reach 0 mid 0 cost 0)
+    #2 following: a racer 0% traffic 0% | mean gap 0 m at 0 km/h | an open line existed 0% (> 2.5 m across: 0%) | a >10 m better line passed up 0% (reach 0 mid 0 cost 0)
+    #3 following: a racer 0% traffic 0% | mean gap 0 m at 0 km/h | an open line existed 0% (> 2.5 m across: 0%) | a >10 m better line passed up 0% (reach 0 mid 0 cost 0)
+    #4 following: a racer 0% traffic 0% | mean gap 0 m at 0 km/h | an open line existed 0% (> 2.5 m across: 0%) | a >10 m better line passed up 0% (reach 0 mid 0 cost 0)
+    #5 following: a racer 0% traffic 0% | mean gap 0 m at 0 km/h | an open line existed 0% (> 2.5 m across: 0%) | a >10 m better line passed up 0% (reach 0 mid 0 cost 0)
+    #6 following: a racer 0% traffic 0% | mean gap 0 m at 0 km/h | an open line existed 0% (> 2.5 m across: 0%) | a >10 m better line passed up 0% (reach 0 mid 0 cost 0)
+PACE motorway d2 tr0.6 seed 4242: mean 139 km/h | min 77 | <130 43% | free-road 135 | stuck 16% | passes 5.2/km
+ok   grid: no two cars overlap
+ok   racers stay on the road (0 car-steps off)
+ok   no racer wrecked (none)
+ok   racers change lines (86394)
+ok   racers get going (top 195 km/h)
+
+ALL OK
