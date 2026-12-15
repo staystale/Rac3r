@@ -124,8 +124,7 @@ function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: n
     grown(box, -step.tolM), ALONG, ACROSS) > CROSSED_SHARE)) return 'lines';
   if (state.still >= step.stillS && state.share >= step.minShare
     && state.angleDeg <= step.maxAngleDeg && (!step.backIn || state.backed)) {
-    state.done.push('DONE ' + Math.round(state.share * 100) + '% · '
-      + Math.round(state.angleDeg) + '°');
+    state.done.push(Math.round(state.share * 100) + '% · ' + Math.round(state.angleDeg) + '°');
     nextStep(state);
   }
   return null;

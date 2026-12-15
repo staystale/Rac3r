@@ -22,6 +22,8 @@ import type { Mission, MissionSheet, MissionWhy, SheetLine } from './types.ts';
 const OVERRUN_TOL_M = 0.15;
 // km/h to m/s
 const KMH = 3.6;
+// the most rule names the sheet's one row lists while they are all kept
+const MAX_TOUCH_LABELS = 3;
 
 /** One run's counters. */
 interface Run {
@@ -261,7 +263,9 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
     touch.push({ label: 'LINES', value: why === 'lines' ? 'CROSSED' : 'NONE', ok: why !== 'lines' });
   }
   if (touch.every((line) => line.ok)) {
-    out.push({ label: touch.map((line) => line.label).join(' · '), value: 'NONE', ok: true });
+    // (a long list of rules would push the sheet's table wider than a phone held upright)
+    out.push(touch.length > MAX_TOUCH_LABELS ? { label: 'THE RULES', value: 'ALL KEPT', ok: true }
+      : { label: touch.map((line) => line.label).join(' · '), value: 'NONE', ok: true });
   } else out.push(...touch.filter((line) => !line.ok));
   if (rules.road) out.push({ label: 'OFF THE ROAD', value: active.offMax.toFixed(1) + ' S (MAX '
     + rules.road.graceS + ' S)', ok: why !== 'road' });

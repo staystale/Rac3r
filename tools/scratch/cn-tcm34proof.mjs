@@ -254,6 +254,15 @@ if (probe === 'b2') {
   await page.waitForTimeout(3000);
   console.log('progress', JSON.stringify(await progress()), 'sheet:', (await sheetText()).slice(0, 300));
 }
+if (probe === 'paint') {   // pictures of the painted goals
+  for (const [name, mission, x, y, h] of [['gates', 'tc4', 146, 104, 0], ['box', 'tc4', 160, 128, 1.57],
+    ['bayA', 'tc3', -118, -41, 0], ['bayB', 'tc3', 56, -133, 0], ['finish', 'tc3', 38, -133, 3.14]]) {
+    await launch(mission);
+    await place(x, y, h);
+    await page.waitForTimeout(1200);
+    await shot('paint-' + name);
+  }
+}
 if (probe === 'revb') {   // geometry of the reverse into B (the mission's own bay judge is on bay A)
   await launch('tc3');
   await place(55.0, -132.9, 0);

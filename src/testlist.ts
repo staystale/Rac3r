@@ -417,15 +417,22 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'tcmissions',
     added: '2026-12-15',
-    name: 'Test Centre: missions 1 and 2 (pull away and stop, a clean lap)',
+    name: 'Test Centre: missions 1 to 4 (pull away, a clean lap, parking, the coned course)',
     where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tclicence=1&tctraffic=1&tcmissions=1: '
       + 'TRACK SELECT, TEST GROUNDS, TEST CENTRE, MISSIONS (&rules=1 shows the cards again)',
     try: 'Mission 1: the cards walk you through it, then drive 60 m from the forecourt and '
       + 'stop with the whole car inside the painted STOP BOX (stand still a second). Brake late '
       + 'and roll over the thick line, hit a wall, press RESET: each fails with its reason on '
       + 'the end sheet. Mission 2: one lap of the ring road without touching anything, off the '
-      + 'tarmac more than a second, or over 50 km/h for more than two seconds. RETRY on the '
-      + 'sheet starts again free; NEXT goes on.',
+      + 'tarmac more than a second, or over 50 km/h for more than two seconds. Mission 3: park '
+      + 'nose-first in the crossed bay in car park A (between two cars), drive across the grounds '
+      + 'to car park B, reverse into its crossed bay, pull out to the box on the entrance road: '
+      + 'whole car inside the lines, within 8 degrees, still for a second; clip a parked car, '
+      + 'ride over a line into the next bay, press RESET or take over 5 minutes and it fails. '
+      + 'Mission 4: the eight cones, then the three painted-arrow gates (east, back west, east), '
+      + 'then drive past the coned box and reverse in; a cone moved, a gate missed or over 3 '
+      + 'minutes fails (the 3 minutes is a placeholder: say what the par should be). RETRY on '
+      + 'the sheet starts again free; NEXT goes on.',
     wrong: 'A sheet that names the wrong reason or never comes, a pass that should have failed '
       + '(or the other way), a banner or counter on the HUD, a card that points at nothing, a '
       + 'retry that leaves the last run behind (cones, traffic, the sheet), or anything '
