@@ -15,7 +15,7 @@ await page.waitForTimeout(1500);
 let out = null;
 // (the run's end rules loosened for your run, so the scripted driver finishes the lap and scores)
 await page.evaluate(async () => Object.assign((await import('/src/ai/driftRun.ts')).RULES, { offM: 60, spinS: 99, stopS: 99 }));
-for (let seed = 12; seed < 24 && !out; seed++) {
+for (let seed = 12; seed < 17 && !out; seed++) {
 await page.evaluate(() => window.__game.launch('ebisoo', 'drift-s13', { ai: 3, diff: 2 }));
 const info = () => page.evaluate(async () => (await import('/src/game/driftqual.ts')).driftQualInfo());
 // the target the AI chases (field.best): the largest running total at which driftPush still pushes
@@ -36,8 +36,8 @@ await page.evaluate(async (SEED) => {
   game.input.update = () => ({ ...drv.drive(game.car, 1 / 60, { cars: [], lap: 1, laps: 1, drift: game.level.drift }), reverse: 0, shiftUp: false, shiftDown: false });
 }, seed);
 let st;
-for (let w = 0; w < 1500; w++) { st = await info(); if (st && st.phase === 'board' && st.runs.find((r) => r.player).points[0] !== null) break; await page.waitForTimeout(250); }
-const mine = st.runs.find((r) => r.player).points[0];
+for (let w = 0; w < 480; w++) { st = await info(); if (st && st.phase === 'board' && st.runs.find((r) => r.player).points[0] !== null) break; await page.waitForTimeout(250); }
+const mine = st.runs.find((r) => r.player).points[0] ?? 0;
   const t = await target();
   if (mine > aiBefore) out = { seed, ...{ mine, aiBefore, t } };
   else console.log('seed', seed, 'did not lead (' + mine + ' vs ' + aiBefore + ')');
