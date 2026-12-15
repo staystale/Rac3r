@@ -41,6 +41,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   croughedrx: 'rx', pembreezyrx: 'rx', blightyrx: 'rx', blighty: 'circuits',
   'grass-track': 'ovals', dieatona: 'ovals', 'dieatona-road': 'ovals', 'stock-car': 'ovals',
   naffcar: 'ovals', oldwobbly: 'ovals',
+  ebisoo: 'drift',
   lab: 'test', sandbox: 'test', 'bowling-alley': 'test', 'rough-patch': 'test',
   'crash-bench': 'test', testcentre: 'test' };
 
@@ -54,7 +55,7 @@ export const catOf = (level: { id: string; gen?: unknown; endless?: boolean }): 
 
 // the categories with a grid or a start order: a driver's race number is worn there (?racenum);
 // the highway (roads) and the test grounds are free driving
-const ORGANISED = new Set(['circuits', 'rally', 'rx', 'ovals']);
+const ORGANISED = new Set(['circuits', 'rally', 'rx', 'ovals', 'drift']);
 
 /**
  * Whether a level is an organised event (a grid or a start order), where a driver's race number
