@@ -2,7 +2,7 @@
 const { makeCar, step, reset, PHYSICS_STEP_SECONDS: dt } = await import('../../src/vehicle.ts');
 const { driftStep, newDriftState, GAINS } = await import('../../src/ai/driftControl.ts');
 export async function pan({ car: carId = 'drift-s13', R = 30, angle = 0.6, skill = 1, secs = 30, vWant = Math.sqrt(R * Number(process.env.AD ?? 12)), run = vWant }) {
-  const car = makeCar(carId); reset(car, R, 0, Math.PI / 2);
+  const car = makeCar(carId); if (process.env.FIT) (await import('../../src/game/driftdeal.ts')).fitDriftBuild(car, carId); reset(car, R, 0, Math.PI / 2);
   if (process.env.SURF) car.surface = (await import('../../src/world/surfaces.ts')).SURFACES[process.env.SURF];
   const st = newDriftState(3), ask = { angle, skill };
   let t = 0; while (t < 5) { const v = Math.hypot(car.vx, car.vy); step(car, { steer: 0, throttle: v < run ? 1 : 0, brake: 0, handbrake: 0 }, dt); t += dt; }
