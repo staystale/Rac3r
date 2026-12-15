@@ -32,6 +32,17 @@ How the game changes
 - SOUNDS: every new sound goes to the owner on a `_listen` page, ONE BUTTON PER SOUND, free
   licence (CC0 / public domain) with credits, before it goes in the game.
 
+Screens and looks
+- AGREED DESIGNS FIRST: the menu, garage and upgrade screens follow the claude.ai artifact "RAC3R
+  Menu Redesign" (and its siblings: Garage Upgrades, Paint Shop Plan, Pause Clock). Read it before
+  any UI work; bring a mockup before building a new screen or look.
+- GUIDE / WALKTHROUGH CARDS are in the modern menu look (passed 12-14): every card shares ONE paint
+  path (src/guidestyle.ts via src/guide.ts). New cards use it automatically; never a second style.
+- EVERY NEW EVENT TYPE GETS A THOROUGH FIRST-TIME GUIDE (the RULES cards, shown the first time, and
+  replayable from the pause menu): what the goal is and how to achieve it.
+- ART: the owner's own pixel art standard (96x96 painted icons). Never ship code-drawn placeholder
+  art on the link; ask the owner for images.
+
 Cars
 - No duplicate cars. ONE CAR, MANY SPECS: a race version is the road car upgraded.
 - CLASSES ARE FIXED; upgrades only decide which SERIES a car may enter (by its real spec and body
