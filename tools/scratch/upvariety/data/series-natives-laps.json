@@ -1,0 +1,92 @@
+{
+ "Rally up to 1.2 L": {
+  "tier": "T2",
+  "members": {
+   "mikra-r1": 91.07,
+   "sixcento-kit (build)": 97.14,
+   "sharade-gtti (build)": 98.56
+  }
+ },
+ "Rally4 / R2": {
+  "tier": "T3",
+  "members": {
+   "adumb-r2 (build)": 93.61,
+   "pugoat-208r4 (build)": 93.59
+  }
+ },
+ "Kit car 1.5-1.6 L": {
+  "tier": "T4",
+  "members": {
+   "saxo-kit": 83.28,
+   "pumah-s1600 (build)": 93.98,
+   "swiff-s1600 (build)": 93.79,
+   "pugoat-206 (build)": 92.73
+  }
+ },
+ "Kit car 2.0 L": {
+  "tier": "T4",
+  "members": {
+   "kit-2l": 81.71,
+   "meggarn-maxi (build)": 93.12,
+   "coupay-kit (build)": 93.02,
+   "citrone-xsarah (build)": 90.25
+  }
+ },
+ "4WD turbo": {
+  "tier": "T4",
+  "members": {
+   "flabia-r5 (build)": 91.44,
+   "delta-integrale (build)": 90.18,
+   "hiyundai-i20n (build)": 84.98,
+   "citrone-see3 (build)": 90.88
+  }
+ },
+ "Group B": {
+  "tier": "T5",
+  "members": {
+   "rally-4x4": 79.7,
+   "lunchia-037 (build)": 90.68,
+   "vaxhaul-manta400 (build)": 89.46
+  }
+ },
+ "Supercar": {
+  "tier": "T6",
+  "members": {
+   "rx-super": 77.09,
+   "ordi-s1rx (build)": 88.07,
+   "citrone-ds3rx (build)": 88.13,
+   "volvoh-c30rx (build)": 88.99,
+   "pollo-6r (build)": 87.76
+  }
+ },
+ "Super 1600": {
+  "tier": "T4",
+  "members": {
+   "citrone-c2s16 (build)": 93.78,
+   "larder-kalina (build)": 96.34,
+   "fyat-puntos16 (build)": 94.4
+  }
+ },
+ "Folkrace": {
+  "tier": "T1",
+  "members": {
+   "volvoh-240folk (build)": 101.6,
+   "sarb-900folk (build)": 100.23,
+   "volvoh-740folk (build)": 101.58
+  }
+ },
+ "GT3": {
+  "tier": "T6",
+  "members": {
+   "porch-gt3r": 75.82,
+   "bmv-m4gt3": 76.61
+  }
+ },
+ "BTCC": {
+  "tier": "T5",
+  "members": {
+   "civvic-btcc": 80.43,
+   "toyoter-corolla": 80.74
+  }
+ }
+}
