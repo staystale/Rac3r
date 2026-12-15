@@ -46,10 +46,13 @@ export type ReportFrame = [number, number, number, number, number, number, numbe
  * @param loadMs ms from the page opening to the menu shown, or null (no menu)
  * @param flySets the fly-in's picture sets' counts (render/flylayers.ts FLY_STATS),
  *   else undefined (left out of the post)
- * @returns add(frame) per frame, and flush() to post what is waiting (the page is being left)
+ * @param run the run now: car, difficulty, AI count, event (ui/reportrun.ts), else undefined
+ * @returns add(frame) per frame, flush() to post what is waiting (the page is being left), and
+ *   results(table) to post a race's RESULTS
  */
 export function createReporter(query: string, level: () => string,
-    loadMs: () => number | null = () => null, flySets: () => object | undefined = () => undefined) {
+    loadMs: () => number | null = () => null, flySets: () => object | undefined = () => undefined,
+    run: () => object | undefined = () => undefined) {
   const frames: ReportFrame[] = [];
   // (the device's hints from now on - ui/gpustat.ts)
   watchDeviceHints();
@@ -68,6 +71,8 @@ export function createReporter(query: string, level: () => string,
       homeScreen: matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches
         || (navigator as Navigator & { standalone?: boolean }).standalone === true,
       weather: weatherNow(), flySets: flySets(),
+      // (the car, the difficulty, the AI count and the event: ui/reportrun.ts)
+      run: run(),
       // (was the player's car drawn: render/cardrawstat.ts)
       carDraw: takeCarDrawStats(level()),
       // (where puffs stop being drawn, by cause: render/puffstat.ts)
@@ -97,5 +102,14 @@ export function createReporter(query: string, level: () => string,
       if (frames.length >= REPORT_FRAMES) post();
     },
     flush: post,
+    /**
+     * Posts a race's RESULTS table at once: one post of its own, no frames (the readers skip it).
+     * @param table the table (ui/reportrun.ts resultsInfo)
+     */
+    results(table: object) {
+      const body = JSON.stringify({ session, part: part++, kind: 'results', query, level: level(),
+        run: run(), weather: weatherNow(), results: table, frames: [] });
+      fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
+    },
   };
 }

@@ -69,7 +69,9 @@ Tracks and events
 | Git, itch, tunnels, secrets | `../README.md` (outside the repo) |
 
 What a phone report holds today: the level, the link's switches, weather, frame timings, draw and
-sound stats, page errors, the device. Not yet: the car, the difficulty, the AI count or results.
+sound stats, page errors, the device, and (every post) `run`: the car (id, name), the difficulty, the AI
+count, the event (race / stage / rx / highway, staggered or not). At each race end one more post
+(`kind: "results"`) holds the RESULTS table: place, car, driver, time, projected or not, gap, penalties.
 
 ## 3. How work is run (foreman and workers)
 

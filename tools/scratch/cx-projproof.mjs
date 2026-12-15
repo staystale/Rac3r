@@ -52,7 +52,10 @@ try {
     });
     return { endT: +f.t.toFixed(1), state: f.state, rows, stageFinish: fin };
   });
+  await page.evaluate(() => window.__rt.step(30));
+  console.log('reported', await page.evaluate(() => window.__game.flowReported))
   console.log(mode, extra, 'frames', frames, 'endT', out.endT, 'errors', errors.length, errors[0] || '');
   for (const r of out.rows) console.log(JSON.stringify(r));
+  await page.waitForTimeout(800);
   await page.context().close();
 } finally { await browser?.close(); srv.stop(); }

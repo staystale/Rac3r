@@ -33,7 +33,7 @@ const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
 const SEASON_OF_MONTH = [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0];
 
 // DIFFICULTY (PLAN.md §4; the centre of the field's spread — aidriver.js)
-const DIFF = [['MOBILE', 'Mobile game'], ['GAME', 'Game'], ['REALISH', 'Realish'],
+export const DIFF = [['MOBILE', 'Mobile game'], ['GAME', 'Game'], ['REALISH', 'Realish'],
   ['RICH', "Real but you're rich"], ['REAL', 'Real']];
 
 /**

@@ -20,6 +20,7 @@ import {
 } from './hud/minimap.ts';
 import { createMeter } from './ui/meter.ts';
 import { createReporter } from './ui/report.ts';
+import { runInfo } from './ui/reportrun.ts';
 import type { HudGame } from './hud/hudtypes.ts';
 import { createFramePacer } from './game/pacing.ts';
 import { createChurn } from './core/churn.ts';
@@ -335,7 +336,7 @@ shared.pacer = createFramePacer();   // whole display refreshes (pacing.ts)
 shared.reporter = shared.settings.report
   ? createReporter(location.search, () => (LEVEL ? LEVEL.id : ''), () => shared.loadMs ?? null,
     // (the fly-in's picture sets, render/flylayers.ts)
-    () => shared.renderer.flyStats)
+    () => shared.renderer.flyStats, runInfo)
   : null;
 // the last part-batch goes too when the page is left (a short run used to send nothing)
 const reporter = shared.reporter;

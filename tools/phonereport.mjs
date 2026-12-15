@@ -344,3 +344,24 @@ for (const run of readRuns()) {
 printErrors();
 printCarDraw();
 printPuffs();
+
+/**
+ * Prints each race's RESULTS post (kind "results": the run's car, difficulty and AI count, then the
+ * table: place, car, driver, time (~ projected), gap, penalty).
+ */
+function printResults() {
+  for (const line of readFileSync(file, 'utf8').trim().split('\n')) {
+    const report = JSON.parse(line);
+    if (report.kind !== 'results' || report.at < since) continue;
+    const run = report.run || {};
+    console.log(`RESULTS ${report.at.slice(0, 16)}Z ${report.level}: ${run.event || '?'}`
+      + `${run.staggered ? ' staggered' : ''}, car ${run.car ? run.car.id + ' ' + run.car.name : '?'}, `
+      + `difficulty ${run.difficulty ? run.difficulty.name : '?'}, ${run.ai ?? '?'} AI`
+      + `, weather ${report.weather ? report.weather.kind : '?'}`);
+    for (const row of report.results.rows) {
+      console.log(`  P${row.pos} #${row.num} ${row.car} ${row.driver || ''} `
+        + `${row.dnf ? 'DNF' : (row.projected ? '~' : '') + row.time} gap ${row.gap} pen ${row.penalty}`);
+    }
+  }
+}
+printResults();

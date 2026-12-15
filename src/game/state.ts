@@ -162,7 +162,7 @@ export interface Game {
   aiDone?: GameCar[];
   stageTracksMs?: number;   // ms the tracks took to lay (game/stagetracks.ts)
   poleCar?: GameCar | null;
-  flow: RaceFlow | HwFlow | null; flowShown?: boolean; flowDoneAt?: number;
+  flow: RaceFlow | HwFlow | null; flowShown?: boolean; flowReported?: boolean; flowDoneAt?: number;
   start: GameStart;
   race: RxRace; stage: StageTimer; lap: LapState;
   audio: ReturnType<typeof createAudio>;

@@ -22,6 +22,7 @@ import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
 import { shared, game } from './state.ts';
+import { resultsInfo } from '../ui/reportrun.ts';
 import { wornNumber } from './racenumber.ts';
 import {
   minimapSetting, setMinimapSetting, progressSetting, setProgressSetting,
@@ -543,6 +544,11 @@ function stepMissionSheet() {
 export function stepResults() {
   stepMissionSheet();
   const flow = game.flow;
+  // (?report=1: the results table goes to the report once, when the race ends)
+  if (flow && flow.state === 'done' && shared.reporter && !game.flowReported) {
+    game.flowReported = true;
+    shared.reporter.results(resultsInfo(flow as unknown as ResultsFlow));
+  }
   if (!flow || flow.state !== 'done' || game.flowShown || !shared.menu
     || shared.mode !== 'session') return;
   if (performance.now() - (game.flowDoneAt || 0) < 1600) return;
