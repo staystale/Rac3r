@@ -35,7 +35,8 @@ try {
         const fb = (c._predT || Infinity) * (c._projK ?? 1);
         rows.push({ i, share: Math.max(0, prog) / fin, elapsed, fb,
           lin: rf.projectedTime(elapsed, Math.max(0, prog) / fin, fb),
-          pln: rf.plannedProjection(c, elapsed, Math.max(0, prog), fin, fb) });
+          pln: rf.plannedProjection(c, elapsed, Math.max(0, prog), fin, fb),
+          full: rf.projectedStageTimeAt(f, e, fin, fin) });
       });
       return { t: f.t, rows, left: f.entries.filter((e) => e.finish == null).length };
     });
@@ -61,22 +62,23 @@ try {
     sd = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length);
     return `n=${a.length} mean ${(100 * m).toFixed(1)}% sd ${(100 * sd).toFixed(1)}% min ${(100 * Math.min(...a)).toFixed(1)} max ${(100 * Math.max(...a)).toFixed(1)} under ${(100 * a.filter((x) => x < 0).length / a.length).toFixed(0)}%`; };
   const bins = [0.5, 0.7, 0.85, 1.0, 1.15];
-  const all = { lin: [], pln: [] };
+  const all = { lin: [], pln: [], pen: [] };
   for (const frac of bins) {
     const snap = snaps.reduce((b, s) => (Math.abs(s.t - frac * med) < Math.abs(b.t - frac * med) ? s : b));
-    const lin = [], pln = [], fb = [];
+    const lin = [], pln = [], fb = [], pen = [];
     for (const r of snap.rows) {
       const rl = real[r.i]; if (rl == null) continue;
       (r.share > 0.05 ? lin : fb).push(r.lin / rl - 1);
       if (r.share > 0.05) pln.push(r.pln / rl - 1);
-      all.lin.push(r.lin / rl - 1 - 0); all.pln.push(r.pln / rl - 1);
+      all.lin.push(r.lin / rl - 1); all.pln.push(r.pln / rl - 1); all.pen.push(r.full / rl - 1); pen.push(r.full / rl - 1);
     }
     console.log(`cut ${snap.t.toFixed(0)}s (${frac}x median) running ${snap.rows.length}`);
     console.log('  with a run (>5%) lin', stat(lin));
     console.log('  with a run (>5%) pln', stat(pln));
     console.log('  fallback only       ', stat(fb));
+    console.log('  all, plan + PENALTY ', stat(pen));
   }
-  console.log('ALL cuts, all running  lin', stat(all.lin)); console.log('ALL cuts, all running  pln', stat(all.pln));
+  console.log('ALL cuts, all running  lin', stat(all.lin)); console.log('ALL cuts, all running  pln', stat(all.pln)); console.log('ALL cuts, all running  pen (plan + penalty)', stat(all.pen));
   if (process.env.RAW) console.log('RAW', JSON.stringify({ real, snaps }));
   await page.context().close();
 } finally { await browser?.close(); srv.stop(); }

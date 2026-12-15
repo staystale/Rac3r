@@ -216,7 +216,7 @@ const PROJ_MIN_SHARE = 0.05, PROJ_FULL_SHARE = 0.15;
 // ?projtime: the PENALTY for not finishing (owner 12-15), a stage car's projection x this x the
 // part of the stage it has not covered, so a projection is not quicker than the car would really
 // have done: sized from the measured error of the projection (tools/scratch/dc-projerr.mjs)
-const PROJ_PENALTY = 0.04;
+const PROJ_PENALTY = 0.06;
 
 /**
  * ?projtime: the time a car's own run gives (elapsed / share of the course covered), blended with

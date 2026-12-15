@@ -281,9 +281,10 @@ function driverSpread(driverSeed: number): number {
 
 // ?projtime: what a stage AI really drives against its plan (ai/lineplan.ts), measured with
 // tools/scratch/dc-projerr.mjs on cars that drove from the line to the end (Croatia Crumble and
-// Whaanga at MOBILE, GAME and REAL): 1.04-1.08, mean 1.06 (STAGE_DRIVEN_RATIO 1.12 was the
-// pre-aiwide figure); a better driver (skill 1) runs 3 % under it, a worse one (0) 3 % over
-const DRIVEN_RATIO = 1.06, SKILL_SPREAD = 0.06;
+// Whaanga at MOBILE, GAME and REAL): 1.03-1.07, mean 1.05 (STAGE_DRIVEN_RATIO 1.12 was the
+// pre-aiwide figure); the skill spread keeps cars with equal plans (the pace cap) apart: a skill-1
+// driver 2 % under it, a skill-0 one 2 % over (the plan's pace holds the rest of the skill)
+const DRIVEN_RATIO = 1.05, SKILL_SPREAD = 0.04;
 
 /**
  * The driven / planned time a stage driver is expected to run at, from its skill.
