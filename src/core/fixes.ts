@@ -117,12 +117,6 @@ export const FIX = {
   // layout (5.245 km): the long start straight, San Donato, the two Arrabbiata rights, Bucine;
   // listed with the F1 circuits (world/levels/mugello-venue.ts)
   mugello: atLoad('mugello'),
-  // ?aicorner=1 (owner 12-14: the AI makes mistakes off-road at every difficulty): the speed plan
-  // takes the corner speed from the ground's own peak slip (a loose surface peaks at a big slip
-  // angle, so the car is in a slide before it is at the steady-state grip: a margin that grows
-  // with the surface's peakK and the corner speed, none on tarmac), and plans the lowest ice /
-  // snow grip a corner touches (ai/cornerGrip.ts); off, the plan is as it was
-  aicorner: atLoad('aicorner'),
   // ?aiwide=1 (owner 12-15: the AI runs wide and off the track in corners, and is 40 % slower
   // than a good player): the racing line's metres between two points are the points' REAL
   // spacing. A stage's lap lists its return leg as a few long segments, so total / count was

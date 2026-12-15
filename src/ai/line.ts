@@ -15,7 +15,6 @@ import { FAST_SHARE, fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
 import { centreStep } from "./centreStep.ts";
-import { cornerMargin, groundPeakK } from "./cornerGrip.ts";
 import { groundAt } from "../world/wear.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { WEATHER } from "../world/weather.ts";
@@ -114,7 +113,6 @@ export function finishPath<P extends PathPoint>(pts: P[], closed: boolean, total
     pts[i].turn = Math.sign(turnDelta);
   }
   for (const point of pts) point.mu = lineMu(point.x, point.y) * (point.edge ?? 1);
-  for (const point of pts) point.peakK = groundPeakK(point.x, point.y);
   return { pts, n: count, closed, total, sp: step, prof: {}, wetEpoch: groundEpoch() };
 }
 
@@ -728,7 +726,6 @@ const groundEpoch = () => WEATHER.epoch * 1e6 + coverEpoch();
  */
 function regripPath(path: Path) {
   for (const point of path.pts) point.mu = lineMu(point.x, point.y) * (point.edge ?? 1);
-  for (const point of path.pts) point.peakK = groundPeakK(point.x, point.y);
   path.prof = {};
   path.wetEpoch = groundEpoch();
   path.muPlan ??= new Float64Array(path.n);
@@ -776,10 +773,10 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
   const count = path.n, speed = new Float64Array(count), spacing = path.sp, pts = path.pts;
   for (let i = 0; i < count; i++) {
     const radius = pts[i].R, grip = grips ? grips[i] : pts[i].mu;
-    // (committed off tarmac - COMMIT_K; the ground's own peak slip - ?aicorner)
+    // (committed off tarmac - COMMIT_K)
     const steady = kCorner * commitOf(grip, spec) * (radius / (radius + R_TIGHT)) * grip * gripG
       * GRAVITY * radius;
-    speed[i] = Math.min(95, Math.sqrt(steady * cornerMargin(pts[i].peakK, Math.sqrt(steady))));
+    speed[i] = Math.min(95, Math.sqrt(steady));
   }
   // (a branch ends on its main line's speed; an open MAIN line - the highway's - has no rejoin)
   if (!path.closed && main && main !== path)
