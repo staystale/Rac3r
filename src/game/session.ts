@@ -1,5 +1,4 @@
 // session.ts — Session: lap timing, reset, restart, records and the race flow.
-import { FIX } from '../core/fixes.ts';
 import { splashIfDry } from './fuel.ts';
 import { vergeBack } from '../highway/vergeback.ts';
 import { hazardsAfterReset } from './resethazard.ts';
@@ -466,8 +465,6 @@ function showGridPlace() {
 
 function startField() {
   armStart();
-  // (?tctraffic: a level with learner traffic has no racer grid - the AI count does nothing)
-  if (FIX.tctraffic && LEVEL.learners) shared.aiCount = 0;
   spawnAI();
   fitRollGreen();
   // any race grid puts YOU on your slot too — pole included (was gridSlot > 0: on pole you stayed
@@ -487,7 +484,7 @@ function startField() {
   // (a level's parked cars: Level.bays that name a car)
   if (LEVEL.bays) game.traffic.parkBays(LEVEL.bays);
   // (?tctraffic: its learner cars on their loops, after the bay cars are parked)
-  if (FIX.tctraffic && LEVEL.learners) game.traffic.startLoops(LEVEL);
+  game.traffic.startLoops(LEVEL);
   if (LEVEL.endless && game.start.rolling) {
     const [spanStart, spanEnd] = hwGridSpan(hwLevel(),
       game.ai.length + 1, slotBackM(game.ai.length, HW_SLOT_STEP_M));
