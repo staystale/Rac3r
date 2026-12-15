@@ -1803,6 +1803,8 @@ press: 2.3 s before, 0.04-0.05 s now).
 
 HOCKENHEEM (`levels/hockenheim-venue.ts`, behind `?hockenheim=1`, listed with the F1 circuits): the Hockenheimring GP layout, built as the other world circuits (data `venues/hockenheim.ts` from `tools/venues/hockenheim.json`; the spec follows the mapped rails, minR 10, 6 EU-DEM hills, 2500 trees in the Hardt forest).
 
+MUGELLOW (`levels/mugello-venue.ts`, behind `?mugello=1`, listed with the F1 circuits): the Mugello GP circuit built as Hockenheem is (data `venues/mugello.ts` from `tools/venues/mugello.json`; the map has no rails, so the spec follows rails laid along the lap by `tools/scratch/cq-mugrails.mjs`, minR 10, 12 EU-DEM hills, 1800 trees).
+
 A circuit is its real venue (`world/venue.ts` and `venue*.ts`, from OpenStreetMap; `levels/brands-venue.ts`
 is the spec of one, `levels/castle-cum-venue.ts` another): `venuescenery.ts` the
 scenery, `venueedge.ts` the barriers (traps, real tyre walls, a venue's real rails where it follows them,
