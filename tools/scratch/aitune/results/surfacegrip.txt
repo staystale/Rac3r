@@ -1,0 +1,4 @@
+rally-4x4  racetarmac 1.50g (x1.00) | tarmac 1.33g (x1.00) | concrete 1.27g (x1.00) | wet 0.97g (x0.95) | gravel 0.84g (x0.96) | dirt 0.76g (x0.96) | sand 0.74g (x0.95) | mud 0.61g (x0.96) | grass 0.64g (x0.96) | snow 0.44g (x0.96)
+civvic-btcc racetarmac 1.57g (x1.00) | tarmac 1.39g (x1.00) | concrete 1.33g (x1.00) | wet 1.01g (x0.95) | gravel 0.88g (x0.96) | dirt 0.80g (x0.96) | sand 0.67g (x0.83) | mud 0.63g (x0.96) | grass 0.67g (x0.96) | snow 0.42g (x0.88)
+naffcar    racetarmac 1.79g (x1.03) | tarmac 1.54g (x1.00) | concrete 1.53g (x1.03) | wet 1.14g (x0.97) | gravel 1.04g (x1.02) | dirt 0.95g (x1.03) | sand 0.74g (x0.82) | mud 0.67g (x0.91) | grass 0.81g (x1.05) | snow 0.48g (x0.91)
+(xN = real / assumed: > 1 means the AI plans SLOWER than the car can go there)

@@ -1,0 +1,32 @@
+// ck_suite.mjs (worker CK) - the AI tuning baseline: every (level, car, weather) one process, three at once.
+//   node tools/scratch/aitune/ck_suite.mjs   -> tools/scratch/aitune/results/<level>_<wx>.json/.log
+import { spawn } from 'node:child_process';
+import { mkdirSync, createWriteStream } from 'node:fs';
+const DIR = new URL('./results/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
+mkdirSync(DIR, { recursive: true });
+const JOBS = [
+  ['castle-cum', 'civvic-btcc', 'dry'], ['castle-cum', 'civvic-btcc', 'rain'],
+  ['monza', 'porch-gt3r', 'dry'], ['monza', 'porch-gt3r', 'rain'],
+  ['moanaco', 'civvic-btcc', 'dry'], ['moanaco', 'civvic-btcc', 'rain'],
+  ['naffcar', 'naffcar', 'dry'], ['naffcar', 'naffcar', 'rain'],
+  ['croughedrx', 'rx-super', 'dry'], ['croughedrx', 'rx-super', 'rain'],
+  ['nitrousnook', 'rx-super', 'dry'],
+  ['shelsley-squalls', 'bmv-e36peak', 'dry'], ['shelsley-squalls', 'bmv-e36peak', 'rain'],
+  ['corsica', 'rally-4x4', 'dry'], ['corsica', 'rally-4x4', 'rain'],
+  ['fafe', 'rally-4x4', 'dry'], ['fafe', 'rally-4x4', 'rain'],
+  ['estonia', 'rally-4x4', 'dry'], ['estonia', 'rally-4x4', 'rain'],
+  ['sardinia', 'rally-4x4', 'dry'], ['turini', 'rally-4x4', 'snow'], ['turini', 'rally-4x4', 'dry'],
+  ['dakar-3', 'rally-4x4', 'dry'],
+];
+let running = 0, next = 0;
+function launch() {
+  while (running < 3 && next < JOBS.length) {
+    const [lv, car, wx] = JOBS[next++]; running++;
+    const log = createWriteStream(`${DIR}${lv}_${wx}.log`);
+    const child = spawn(process.execPath, ['tools/scratch/aitune/ck_run.mjs', lv, car, wx, '1,2', '3'],
+      { env: { ...process.env, CKOUT: DIR }, stdio: ['ignore', 'pipe', 'pipe'] });
+    child.stdout.pipe(log); child.stderr.pipe(log);
+    child.on('exit', (code) => { running--; console.log('finished', lv, wx, 'code', code); if (next >= JOBS.length && !running) console.log('ALL DONE'); launch(); });
+  }
+}
+launch();
