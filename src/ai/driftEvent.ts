@@ -4,7 +4,7 @@
 // slide is started, held or caught. No level, category or car name is read: the skill (traits),
 // the car's grip and the road decide how well it drifts.
 import { GRAVITY } from "../cars.ts";
-import { driftStep, newDriftState } from "./driftControl.ts";
+import { GAINS, driftStep, newDriftState } from "./driftControl.ts";
 import type { DriftRef } from "./driftControl.ts";
 import type { AiCar, DriveCtx, DriveInput } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
@@ -40,10 +40,6 @@ const PLAN_OVER = 1.04, PLAN_BRAKE_K = 0.35;
 // m: the angle's wander is cut by the room left to the road's edge: none left within ROOM_EDGE_M of
 // the edge, all of it from ROOM_EDGE_M + ROOM_SPAN_M in
 const ROOM_EDGE_M = 1.2, ROOM_SPAN_M = 3;
-
-// a driver's push (-1 safe .. 1 all in): the share its angle ask grows by pushing, shrinks by
-// playing safe, and its speed plan changes by
-const PUSH_ANGLE = 0.35, PUSH_SAFE = 0.25, PUSH_SPEED = 0.1;
 
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
@@ -218,13 +214,13 @@ export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInpu
   // (a driver behind its target pushes: more angle asked, a faster plan; ahead, it plays safe)
   const push = ctx.drift.push ?? 0;
   const pace = (PACE_SKILL_0 + (1 - PACE_SKILL_0) * Math.max(0, Math.min(1, traits.skill)))
-    * (1 + PUSH_SPEED * push);
+    * (1 + GAINS.pushSpeed * push);
   const vWant = Math.min(state.vT * pace, slidePlan(car, spot.path, spot.nearIdx, spot.idx) * pace);
   const half = (drv.level.subtrack?.width ?? 12) / 2;
   const ref: DriftRef = { ...read, vWant,
     room: (half - Math.abs(read.cross) - ROOM_EDGE_M) / ROOM_SPAN_M };
   state.drift ??= newDriftState(traits.seed || 1);
-  const askAngle = ctx.drift.angle * (1 + (push > 0 ? PUSH_ANGLE : PUSH_SAFE) * push);
+  const askAngle = ctx.drift.angle * (1 + (push > 0 ? GAINS.pushAngle : GAINS.pushSafe) * push);
   const out = driftStep(car, ref, { angle: askAngle, skill: traits.skill }, state.drift,
     spot.dt);
   if (!out.drifting) {

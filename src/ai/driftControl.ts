@@ -82,7 +82,8 @@ export interface DriftOut {
 export const GAINS = { thr0: 0.5, kd: 0.085, kv: 0.784, kdd: 0.059, kb: 1.339, kbd: 0.28,
   kr: 0.156, ki: 0, iMax: 20, kx: 0.008, kxa: 0.003, kPath: 1.624, pathMax: 0.565,
   pathCut: 2.571, rateTau: 0.05, initLock: 0.5, thrFloor: 0.89, initLead: 0.25, initMax: 0.6,
-  push: 1, feintS: 0.16, powerOver: 1.1, hbPull: 0.9 };
+  push: 1, pushAngle: 0.35, pushSafe: 0.25, pushSpeed: 0, feintS: 0.16, powerOver: 1.1,
+  hbPull: 0.9 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
