@@ -192,7 +192,7 @@ function runRace(diffs, seed) {
       if (!sameLevel(A, B) || !carContact(A, B)) continue;
       any = true; const key = a + ':' + b; nowTouch.add(key);
       field[a].lastTouchT = field[b].lastTouchT = t;
-      if (!wasTouch.has(key)) { field[a].contacts++; field[b].contacts++; if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > 6) { field[a].bigHits++; field[b].bigHits++; } }
+      if (!wasTouch.has(key)) { field[a].contacts++; field[b].contacts++; if (process.env.CKCONT) { const fa = field[a], fb = field[b], ua = fa.u || {}, ub = fb.u || {}, rel = Math.hypot(A.vx - B.vx, A.vy - B.vy) * 3.6, qa = fa.lastQ, qb = fb.lastQ, ahead = qa > qb ? fa : fb, behind = qa > qb ? fb : fa; console.log('CONT t=' + t.toFixed(1), 'd' + fa.d + '/d' + fb.d, 's', Math.round(qa), Math.round(qb), 'v', Math.round(Math.hypot(A.vx, A.vy) * 3.6), Math.round(Math.hypot(B.vx, B.vy) * 3.6), 'rel km/h', rel.toFixed(0), 'behind d' + behind.d, 'brk', (behind.u?.brake || 0).toFixed(2), 'thr', (behind.u?.throttle || 0).toFixed(2), 'str', (behind.u?.steer || 0).toFixed(2), 'vT', ((behind.drv.state.vT || 0) * 3.6).toFixed(0), 'dodge', (behind.drv.state.dodge || 0).toFixed(1), 'capBinds', !!behind.drv.state.capBinds); } if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > 6) { field[a].bigHits++; field[b].bigHits++; } }
     }
     if (any) touchT += DT; wasTouch = nowTouch;
     t += DT;
