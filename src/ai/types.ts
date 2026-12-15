@@ -117,6 +117,8 @@ export interface DriveCtx {
   crossed?: boolean;   // game/ai.ts: the car's race progress is past the start-finish line
   obstacles?: LooseObstacle[];   // main.ts, circuit driver: loose objects near the car
   vMax?: number;   // the most it drives at, m/s (ai/trafficSpeeder.ts)
+  // ?drift: the event asks for drift (game/ai.ts)
+  drift?: import('../world/driftevent.ts').DriftEvent;
   // the endless road (game/ai.ts): cars read by the road; a two-way road's middle line
   // (road frame off, m), null on a road with a central reservation (ai/driverOncoming.ts)
   // (hand: -1 on a right-hand road - its road frame's offsets the mirror of the driver's line
@@ -310,6 +312,7 @@ export interface CarsEnv {
 
 // The circuit driver's state (createAIDriver). Fields without a ? are set when it is made.
 export interface CircuitState extends DriveOutState {
+  drift?: import('./driftControl.ts').DriftState;   // ?drift: the slide controller's memory
   // the endless road (ai/driverOncoming.ts): cars read by the road; the cap on its lateral place,
   // m; the oncoming car it is judging and how far off its judgement is (share)
   roadRead?: boolean; roadHand?: number; keepMax?: number; oncomingCar?: AiCar | null;

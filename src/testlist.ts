@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'drift',
+    added: '2026-12-15',
+    name: 'DRIFT TRACK (Ebisoo Minimart) and the AI that drifts there: a slide controller in '
+      + 'the one AI holds a target slip angle where a drift event asks',
+    where: 'Test link + &drift=1: TRACK SELECT, DRIFT, EBISOO MINIMART (a drift car is best: '
+      + 'Nissun Sylvya S13 D)',
+    try: 'Watch the AI cars and drive it yourself: the AI should throw the car into each bend and '
+      + 'hold it sideways round, the better drivers more steadily. Other tracks and races are '
+      + 'untouched.',
+    wrong: 'AI cars that never slide, spin every bend, sit still after a spin, hit the cones at '
+      + 'the clipping rings, a kerb or barrier in the wrong place, anything different on other '
+      + 'tracks, or with the switch off.',
+  },
+  {
     id: 'racegrip',
     added: '2026-12-14',
     name: 'Race tyres and downforce for race builds: a road car at its race levels runs its '

@@ -19,6 +19,7 @@ import { rejoinClear } from "./gapPick.ts";
 import { SWERVE_RATE } from "./dodge.ts";
 import { stopCap } from "./stopDodge.ts";
 import { parkTurn } from "./driverPark.ts";
+import { driftOr, driftScale } from "./driftEvent.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 /**
@@ -303,7 +304,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- MISTAKES (requirement: genuine subtle driving errors that lead to crashes and / or slower
   // lap times), drawn per corner ~45 m out
   const mistakes = mistakeStep(drv, path, nearIdx);
-  let vMul = mistakes.vMul;
+  let vMul = mistakes.vMul * driftScale(ctx, drv.traits.skill);
   const thrForce = mistakes.thrForce;
 
   // ---- the line and the start lane
@@ -339,8 +340,9 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const aim = rejoinAim(car, path, nearIdx, mistakes.latT, cross, lane.shape);
   const slide = steerSlideStep(drv, car, path, nearIdx, idx, speed, lineOff, latT, crossMax);
   state.steerHold = { path, nearIdx, latT, lineOff, crossMax };
-  return pedalStep(drv, car, path, nearIdx, idx, speed, dt, prof, latT, lineOff,
-      { push, vMul, jCap, followCap, thrForce, aim }, slide);
+  return driftOr(drv, ctx, { car, path, nearIdx, idx, speed, dt }, pedalStep(drv, car, path,
+      nearIdx, idx, speed, dt, prof, latT, lineOff, { push, vMul, jCap, followCap, thrForce, aim },
+      slide));
 }
 
 /**

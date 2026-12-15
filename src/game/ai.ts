@@ -1,4 +1,5 @@
 // ai.ts — Stepping the AI cars: injury, driving, joker and stuck handling.
+import { FIX } from '../core/fixes.ts';
 import { aiFuel, fuelOn, fuelStep } from './fuel.ts';
 import { coolCap } from './cooldown.ts';
 import { hazardsAfterReset } from './resethazard.ts';
@@ -197,6 +198,8 @@ export function aiWant(entry: AiEntry, dt: number) {
         ...(LEVEL.endless ? game.traffic.ourSide : [])].filter((other) => other !== car
           && sameLevel(other, car)),
           hold: startHeld(), lap, road: roadCtx(),
+          // (?drift: a drift event asks the drivers for drift - ai/driftEvent.ts)
+          ...(FIX.drift && LEVEL.drift ? { drift: LEVEL.drift } : {}),
           // (not crossed until the race order has placed it: the AI steps before stepOrder, so
           // on a race's first step _prog is still unset)
           crossed: car._prog !== undefined && car._prog >= 0, ...(vMax ? { vMax } : {}),
