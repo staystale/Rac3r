@@ -5,6 +5,7 @@
 // the car's grip and the road decide how well it drifts.
 import { GRAVITY } from "../cars.ts";
 import { GAINS, driftStep, newDriftState } from "./driftControl.ts";
+import { gearRequest } from "./driftGear.ts";
 import type { DriftRef } from "./driftControl.ts";
 import type { AiCar, DriveCtx, DriveInput } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
@@ -157,6 +158,21 @@ function bendsOf(path: AiPath, idx: (pos: number) => number): Float32Array {
 }
 
 /**
+ * The speed a slide carries in a bend of this curvature: the held lateral acceleration GAINS.planA
+ * (m/s2, measured on the pan: docs/specs/drift.md 10.8) over the bend's radius, or (planA 0) the
+ * grip-derived speed x PLAN_SLIDE_K.
+ * @param car the car
+ * @param kappa 1/m
+ * @returns m/s
+ */
+function bendSpeedAt(car: AiCar, kappa: number): number {
+  if (GAINS.planA > 0) {
+    return Math.abs(kappa) < 1e-4 ? Infinity : Math.sqrt(GAINS.planA / Math.abs(kappa));
+  }
+  return driftSpeed(car, kappa) * PLAN_SLIDE_K;
+}
+
+/**
  * The speed a slide may carry HERE so that it can be slowed to every bend's speed ahead: the
  * slide's speed in each bend of the next PLAN_AHEAD_M, raised by what braking gives over the
  * distance (v^2 = vBend^2 + 2 a s). The entry is set for the slide, not for the grip line.
@@ -172,7 +188,7 @@ export function slidePlan(car: AiCar, path: AiPath, nearIdx: number,
   const count = Math.max(1, Math.round(PLAN_AHEAD_M / spacing));
   let plan = Infinity;
   for (let ahead = 0; ahead <= count; ahead++) {
-    const bendSpeed = driftSpeed(car, bends[idx(nearIdx + ahead)]) * PLAN_SLIDE_K;
+    const bendSpeed = bendSpeedAt(car, bends[idx(nearIdx + ahead)]);
     plan = Math.min(plan, Math.sqrt(bendSpeed * bendSpeed + 2 * PLAN_BRAKE
       * Math.max(0, ahead * spacing - PLAN_LEAD_M)));
   }
@@ -208,6 +224,20 @@ export interface PathSpot {
  * @returns the controls
  */
 export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInput): DriveInput {
+  const out = driftControls(drv, ctx, spot, base);
+  // (?drift, GAINS.gearReq: the driver changes gear itself: ai/driftGear.ts)
+  return GAINS.gearReq && ctx.drift ? { ...out, ...gearRequest(spot.car) } : out;
+}
+
+/**
+ * The controls of a drift event's drive, before the gear request.
+ * @param drv the driver
+ * @param ctx what the game tells the driver
+ * @param spot where the driver is on its path
+ * @param base the driver's own controls
+ * @returns the controls
+ */
+function driftControls(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInput): DriveInput {
   if (!ctx.drift || spot.path !== drv.main) return base;
   const { state, traits } = drv, { car } = spot;
   const read = roadReading(car, spot.path, spot.nearIdx, spot.idx, spot.speed);

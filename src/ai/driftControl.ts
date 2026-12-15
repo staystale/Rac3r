@@ -83,7 +83,7 @@ export const GAINS = { thr0: 0.6, kd: 0.4, kv: 0.784, kdd: 0.059, kb: 1.339, kbd
   kr: 0.156, ki: 0, iMax: 20, kx: 0.008, kxa: 0.003, kPath: 1.624, pathMax: 0.565,
   pathCut: 2.571, rateTau: 0.05, initLock: 0.5, thrFloor: 0.89, initLead: 0.25, initMax: 0.6,
   push: 1, pushAngle: 0.35, pushSafe: 0.25, pushSpeed: 0, feintS: 0.16, powerOver: 1.1,
-  hbPull: 0.9 };
+  hbPull: 0.9, planA: 0, aimMap: 0, gearReq: 0 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
@@ -139,6 +139,28 @@ export function newDriftState(seed = 1): DriftState {
 export function aimAngle(ask: DriftAsk, kappaAbs: number): number {
   const share = clamp((kappaAbs - KAPPA_MIN) / (KAPPA_FULL - KAPPA_MIN), 0, 1);
   return ask.angle * (0.55 + 0.45 * clamp(ask.skill, 0, 1)) * share;
+}
+
+// THE SUSTAINABLE-ANGLE MAP (tools/scratch/cy-map.mjs, docs/specs/drift.md 10.8: the held slides of
+// the race-spec S13 on the skid pan, R 22-45 m, 10-20 m/s): the angle is held from about
+// SUSTAIN_V_FULL m/s (under SUSTAIN_V_FROM the rear has not the speed to stay slipping), and while
+// the lateral acceleration it asks (v^2 / R) is under SUSTAIN_A_FULL m/s2 (0.7 g); over it the
+// share falls to SUSTAIN_MIN at SUSTAIN_A_ZERO.
+const SUSTAIN_V_FROM = 9, SUSTAIN_V_FULL = 12, SUSTAIN_A_FULL = 7, SUSTAIN_A_ZERO = 11;
+const SUSTAIN_MIN = 0.35;
+
+/**
+ * The share of the asked angle the car can sustain at a speed in a bend.
+ * @param speed m/s
+ * @param kappaAbs 1/m
+ * @returns 0..1
+ */
+export function sustainShare(speed: number, kappaAbs: number): number {
+  const fast = clamp((speed - SUSTAIN_V_FROM) / (SUSTAIN_V_FULL - SUSTAIN_V_FROM), 0, 1);
+  const lateral = speed * speed * kappaAbs;
+  const room = clamp(1 - (lateral - SUSTAIN_A_FULL) / (SUSTAIN_A_ZERO - SUSTAIN_A_FULL),
+    SUSTAIN_MIN, 1);
+  return fast * room;
 }
 
 /** What the phase machine reads. */
@@ -210,11 +232,12 @@ function phaseStep(mem: DriftState, view: PhaseView): void {
  * @param dt s
  * @returns rad
  */
-function aimNow(mem: DriftState, ref: DriftRef, ask: DriftAsk, side: number, dt: number): number {
+function aimNow(mem: DriftState, ref: DriftRef, ask: DriftAsk, side: number, dt: number,
+  speed: number): number {
   const kappaAbs = Math.abs(ref.kappa);
   const flipped = kappaAbs > KAPPA_MIN && Math.sign(ref.kappa) !== mem.lastSide;
   if (kappaAbs > KAPPA_MIN) mem.lastSide = Math.sign(ref.kappa);
-  const now = aimAngle(ask, kappaAbs);
+  const now = aimAngle(ask, kappaAbs) * (GAINS.aimMap ? sustainShare(speed, kappaAbs) : 1);
   mem.hold = flipped ? now : Math.max(now, mem.hold - dt * HOLD_FALL * ask.angle);
   const phase = mem.t * WANDER_RATE;
   mem.wander = (Math.sin(phase + mem.seed) + 0.6 * Math.sin(phase * 2.3 + 1.7 * mem.seed))
@@ -326,7 +349,7 @@ export function driftStep(car: AiCar, ref: DriftRef, ask: DriftAsk, mem: DriftSt
   mem.rate += (clamp((slip.angle - mem.prev) / dt, -RATE_CLIP, RATE_CLIP) - mem.rate)
     * Math.min(1, dt / GAINS.rateTau);
   mem.prev = slip.angle;
-  mem.aim = aimNow(mem, ref, ask, side, dt);
+  mem.aim = aimNow(mem, ref, ask, side, dt, slip.speed);
   out.active = slip.speed > SPEED_MIN && (kappaAbs > KAPPA_MIN || mem.hold > 0.15 * ask.angle);
   phaseStep(mem, { angle: slip.angle, aim: mem.aim, speed: slip.speed, vWant: ref.vWant,
     active: out.active, skill: clamp(ask.skill, 0, 1) });

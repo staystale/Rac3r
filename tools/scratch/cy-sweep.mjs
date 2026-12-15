@@ -2,6 +2,7 @@
 // node tools/scratch/cy-sweep.mjs <set>   (env as cy-qsall: SEEDS, DIFFS, the field switches)
 import { spawnSync } from 'node:child_process';
 const SETS = {
+  r5: [{}, { aimMap: 1 }, { planA: 6.4 }, { planA: 8 }, { gearReq: 1 }, { aimMap: 1, gearReq: 1 }, { planA: 6.4, aimMap: 1 }, { planA: 8, aimMap: 1, gearReq: 1 }],
   combo: [{ thr0: 0.7, kd: 0.6 }, { thr0: 0.6, kd: 0.4 }, { thr0: 0.7, kd: 0.3 }, { kd: 0.6 }],
   angle: [{}, { feintS: 0.3 }, { powerOver: 1.5 }, { hbPull: 0 }, { thr0: 0.277 }, { thr0: 0.7 },
     { initMax: 1.0, initLock: 0.69 }, { kd: 0.6 }],
