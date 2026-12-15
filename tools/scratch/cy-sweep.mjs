@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 const SETS = {
   r5: [{}, { aimMap: 1 }, { planA: 8 }, { spinTarget: 0.5 }, { spinTarget: 0.35 }, { spinTarget: 0.8 },
     { spinTarget: 0.5, aimMap: 1 }],
+  final: [{}, { hbMode: 1 }, { hbMode: 1, spinTarget: 0.5 }, { hbMode: 1, spinTarget: 0.35 }],
   hb: [{}, { hbMode: 1 }, { hbMode: 1, hbR: 30 }, { hbMode: 1, hbStart: 0.3 }, { hbMode: 1, hbAdd: 0.4 },
     { hbMode: 1, hbGap: 0.6, hbAdd: 0.7 }, { hbMode: 1, spinTarget: 0.5 }],
   combo: [{ thr0: 0.7, kd: 0.6 }, { thr0: 0.6, kd: 0.4 }, { thr0: 0.7, kd: 0.3 }, { kd: 0.6 }],

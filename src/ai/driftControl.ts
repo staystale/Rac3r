@@ -88,7 +88,7 @@ export const GAINS = { thr0: 0.6, kd: 0.4, kv: 0.784, kdd: 0.059, kb: 1.339, kbd
   pathCut: 2.571, rateTau: 0.05, initLock: 0.5, thrFloor: 0.89, initLead: 0.25, initMax: 0.6,
   push: 1, pushAngle: 0.35, pushSafe: 0.25, pushSpeed: 0, feintS: 0.16, powerOver: 1.1,
   hbPull: 0.9, planA: 0, aimMap: 0,
-  spinTarget: 0, hbMode: 0, hbR: 40, hbStart: 0.45, hbPulse: 0.2, hbAdd: 0.55, hbGap: 1,
+  spinTarget: 0, hbMode: 1, hbR: 40, hbStart: 0.45, hbPulse: 0.2, hbAdd: 0.55, hbGap: 1,
   sVfrom: 9, sVfull: 12, sAfull: 7, sAzero: 11, sMin: 0.35 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
