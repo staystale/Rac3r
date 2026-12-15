@@ -6,6 +6,8 @@
 // up to there from the pace that placed it; one already home the whole stage, scaled to its
 // result. Display only: the result is the race flow's (raceflow.ts).
 import { lineRun } from '../ai/line.ts';
+import { FIX } from '../core/fixes.ts';
+import { projectedStageTimeAt } from '../raceflow.ts';
 import { LEVEL } from '../world/state.ts';
 import type { GameCar } from './state.ts';
 import type { RaceFlow } from '../raceflow.ts';
@@ -80,6 +82,7 @@ export function stagePosition(flow: RaceFlow): number {
   if (!mine) return 1;
   const own = splitsOf(mine.car, flow);
   if (own.filled === 0) return 1;
+  if (FIX.projtime) return projectedPosition(flow, mine, own);
   let ahead = 0;
   for (const entry of flow.entries) {
     if (entry === mine) continue;
@@ -88,6 +91,30 @@ export function stagePosition(flow: RaceFlow): number {
     // (the start line itself decides nothing: every time there is ~0)
     const split = Math.min(own.filled, other.filled) - 1;
     if (split >= 1 && other.times[split] < own.times[split]) ahead++;
+  }
+  return ahead + 1;
+}
+
+/**
+ * ?projtime: your live place from like with like - every car's time at YOUR furthest split: its
+ * own split where it has been there, else its projected time there (the results table's rule:
+ * its plan x its pace against it, and its penalty), so at the finish this is the final order.
+ * @param flow the stage's race
+ * @param mine your entry
+ * @param own your splits
+ * @returns your place, 1 = first
+ */
+function projectedPosition(flow: RaceFlow, mine: RaceFlow['entries'][number], own: Splits): number {
+  const split = own.filled - 1, finish = LEVEL.stage!.finish;
+  if (split < 1) return 1;
+  const mineT = own.times[split];
+  let ahead = 0;
+  for (const entry of flow.entries) {
+    if (entry === mine) continue;
+    const other = splitsOf(entry.car, flow);
+    const there = other.filled > split ? other.times[split]
+      : projectedStageTimeAt(flow, entry, finish, split * SPLIT_M);
+    if (there < mineT) ahead++;
   }
   return ahead + 1;
 }

@@ -287,6 +287,26 @@ function estimateStageFinish(state: FlowState, entry: FlowEntry, finish: number)
 }
 
 /**
+ * ?projtime: the time a stage car is projected to have at a distance, where it has not got there
+ * yet - its projected finish (with its penalty) spread over the stage by its own plan, so at the
+ * finish it is the time the results table gives (game/stagepos.ts: the live place).
+ * @param flow the race flow
+ * @param entry the entry (not finished)
+ * @param finish the stage's length, m
+ * @param dist m from the start
+ * @returns s from its own start (Infinity where nothing is known)
+ */
+export function projectedStageTimeAt(flow: RaceFlow, entry: FlowEntry, finish: number,
+  dist: number): number {
+  const car = entry.car, { t, extra } = estimateStageFinish({ flow, entries: flow.entries,
+    total: 0, laps: 1, joker: null, stage: { finish } }, entry, finish);
+  const frac = finish > 0 ? Math.min(1, dist / finish) : 1,
+    at = car._predAt && car._predRaw ? car._predAt(Math.min(dist, finish)) / car._predRaw : frac,
+    elapsed = entry.start == null ? 0 : Math.max(0, flow.t - entry.start);
+  return Math.max(elapsed, t * at) + extra * frac;
+}
+
+/**
  * Estimated finish of an entry still running when the race ends.
  * @param state the race-flow state
  * @param entry the entry
