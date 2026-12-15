@@ -125,7 +125,8 @@ export const FIX = {
   aicorner: atLoad('aicorner'),
   // ?airecover=1 (NOT handed over: measured mixed, docs/specs/ai-tuning.md): recovery by physics
   // (ai/recover.ts): past the road's edge the steering is held to what the front tyre can use, the
-  // throttle is gated by wheel slip, and a stuck car reverses after 1 s; off, the driver is as it was
+  // throttle is gated by wheel slip, and a stuck car reverses after 1 s; off, the driver is as
+  // it was
   airecover: atLoad('airecover'),
   // ?drift=1 (owner 12-14: slide controller, drift track, drifting AI): the one AI holds a
   // target slip angle with the wheels and the throttle (ai/driftControl.ts) where the EVENT asks
