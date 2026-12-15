@@ -676,60 +676,11 @@ function branches(level: Level, line: RacingLine): Branches {
 // leaving the start line from rest, or when it would reach toDist — its own speed profile x pace,
 // with an acceleration limit (ACC_EST m/s^2, fading with speed) on a forward pass.
 const ACC_EST = 4.5;
+// (onStep: called with each point's distance and the time there - ai/lineplan.ts's table)
 export function lineRun(
   level: Level, spec: AiCar["spec"], pace: number, seconds: number, toDist = Infinity,
+  onStep?: (dist: number, elapsed: number) => void,
 ) {
-  return walkLine(level, spec, pace, seconds, toDist);
-}
-
-/**
- * A driver's planned run from the start line: the s at which it reaches each point of the line,
- * the same walk as lineRun (?projtime: a stage car's plan to compare its run with).
- * @param level the level
- * @param spec the car
- * @param pace its driver's pace
- * @param toDist m, where the plan ends
- * @returns the distance and the time at each point, from the start line
- */
-export function lineTimes(level: Level, spec: AiCar["spec"], pace: number, toDist: number) {
-  const dist: number[] = [0], time: number[] = [0];
-  walkLine(level, spec, pace, Infinity, toDist, (at, elapsed) => {
-    dist.push(at); time.push(elapsed);
-  });
-  return { dist: Float64Array.from(dist), time: Float64Array.from(time) };
-}
-
-/**
- * The planned time at a distance, from lineTimes' table (linear between its points).
- * @param plan lineTimes' result
- * @param dist m from the start line
- * @returns s (the table's last time past its end)
- */
-export function planTimeAt(plan: { dist: Float64Array; time: Float64Array }, dist: number) {
-  const { dist: ds, time: ts } = plan, last = ds.length - 1;
-  if (!(dist > 0)) return 0;
-  if (dist >= ds[last]) return ts[last];
-  let lo = 0, hi = last;
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if (ds[mid] <= dist) lo = mid; else hi = mid;
-  }
-  const span = ds[hi] - ds[lo];
-  return span > 0 ? ts[lo] + (ts[hi] - ts[lo]) * (dist - ds[lo]) / span : ts[lo];
-}
-
-/**
- * lineRun's walk along the racing line, one point per step.
- * @param level the level
- * @param spec the car
- * @param pace its driver's pace
- * @param seconds s, where the run ends
- * @param toDist m, where the run ends
- * @param onStep called with each point's distance and the time there
- * @returns where it ended: x, y, heading, speed, time, distance
- */
-function walkLine(level: Level, spec: AiCar["spec"], pace: number, seconds: number,
-  toDist: number, onStep?: (dist: number, elapsed: number) => void) {
   const line = racingLine(level), prof = profileOf(line, spec, line),
     count = line.n, pts = line.pts;
   let startIdx = 0;

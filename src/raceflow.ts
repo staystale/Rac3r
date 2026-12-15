@@ -301,9 +301,9 @@ export function projectedStageTimeAt(flow: RaceFlow, entry: FlowEntry, finish: n
   const car = entry.car, { t, extra } = estimateStageFinish({ flow, entries: flow.entries,
     total: 0, laps: 1, joker: null, stage: { finish } }, entry, finish);
   const frac = finish > 0 ? Math.min(1, dist / finish) : 1,
-    at = car._predAt && car._predRaw ? car._predAt(Math.min(dist, finish)) / car._predRaw : frac,
+    along = car._predAt && car._predRaw ? car._predAt(Math.min(dist, finish)) / car._predRaw : frac,
     elapsed = entry.start == null ? 0 : Math.max(0, flow.t - entry.start);
-  return Math.max(elapsed, t * at) + extra * frac;
+  return Math.max(elapsed, t * along) + extra * frac;
 }
 
 /**
