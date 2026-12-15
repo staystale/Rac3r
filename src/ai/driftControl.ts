@@ -82,7 +82,7 @@ export interface DriftOut {
 export const GAINS = { thr0: 0.5, kd: 0.085, kv: 0.784, kdd: 0.059, kb: 1.339, kbd: 0.28,
   kr: 0.156, ki: 0, iMax: 20, kx: 0.008, kxa: 0.003, kPath: 1.624, pathMax: 0.565,
   pathCut: 2.571, rateTau: 0.05, initLock: 0.5, thrFloor: 0.89, initLead: 0.25, initMax: 0.6,
-  push: 1 };
+  push: 1, feintS: 0.16, powerOver: 1.1, hbPull: 0.9 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
@@ -93,14 +93,12 @@ const SPEED_MIN = 7;
 const INIT_FRAC = 0.4, INIT_DONE = 0.45;
 export const MIN_ANGLE = 0.12;
 // s: the feint, its lock (share) and the skill over which the better drivers feint
-const FEINT_S = 0.16, FEINT_LOCK = 0.5, FEINT_SKILL = 0.55;
+const FEINT_LOCK = 0.5, FEINT_SKILL = 0.55;
 // s: the handbrake's pull, over until the angle is HB_UNTIL of the aim
-const HB_PULL_S = 0.9, HB_UNTIL = 0.3;
+const HB_UNTIL = 0.3;
 // the throttle floor holds while the angle is under FLOOR_ANGLE of the aim and the speed under
 // OVER_FLOOR x the plan; the throttle's share on a speed over the plan (a slide scrubs speed)
 const FLOOR_ANGLE = 0.7, OVER_FLOOR = 1.05, OVER_SPEED_K = 0.25;
-// the start's throttle is cut over this share of the plan
-const INIT_POWER_OVER = 1.1;
 // a slide is begun under OVER_START x the speed plan and dropped over OVER_ABORT x it
 const OVER_START = 1.1, OVER_ABORT = 3;
 // let go past CATCH x the aim + CATCH_ADD rad, or past SPIN_ANGLE rad (72 deg)
@@ -173,7 +171,7 @@ function beginSlide(mem: DriftState, view: PhaseView): void {
 function advancePhase(mem: DriftState, view: PhaseView): void {
   const held = mem.t - mem.phaseT, { angle, aim } = view;
   let next: DriftState['phase'] = mem.phase;
-  if (mem.phase === 'feint' && held > FEINT_S) next = 'init';
+  if (mem.phase === 'feint' && held > GAINS.feintS) next = 'init';
   else if (mem.phase === 'init') {
     const early = angle + GAINS.initLead * mem.rate > INIT_DONE * aim;
     if (held > GAINS.initMax || early) next = 'hold';
@@ -297,9 +295,9 @@ function phaseControls(car: AiCar, mem: DriftState, slip: Slip,
       handbrake: 0 };
   }
   if (mem.phase !== 'init') return { steer: hold.steer, throttle: hold.throttle, handbrake: 0 };
-  const early = mem.t - mem.phaseT < HB_PULL_S && slip.angle < HB_UNTIL * mem.aim;
+  const early = mem.t - mem.phaseT < GAINS.hbPull && slip.angle < HB_UNTIL * mem.aim;
   // (over the plan the start's power would carry the slide wide: the handbrake and the lock do it)
-  const power = slip.speed > INIT_POWER_OVER * hold.plan ? 0 : 1;
+  const power = slip.speed > GAINS.powerOver * hold.plan ? 0 : 1;
   return { steer: side * GAINS.initLock * lock, throttle: power,
     handbrake: early && (car.spec.drive ?? 1) < 0.5 ? 1 : 0 };
 }
