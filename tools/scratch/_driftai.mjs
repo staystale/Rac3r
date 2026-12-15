@@ -3,6 +3,8 @@
 // One JSON line: laps, lap times, mean angle (while sliding), % of the time in a drift, spins, offs,
 // score per lap (ai/driftScore.ts).
 process.env.DRIFT = '1';
+if (process.env.OF) globalThis.__OF = Number(process.env.OF);
+for (const [key, name] of [['FL', '__FL']]) if (process.env[key]) globalThis[name] = Number(process.env[key]);
 const LEVEL_ID = process.argv[2] || 'ebisoo';
 const { makeCar, step, reset, PHYSICS_STEP_SECONDS: dt } = await import('../../src/vehicle.ts');
 const L = await import('../../src/lab.ts');
@@ -23,8 +25,10 @@ const traits = aiTraits(diff, Number(process.env.SEAT ?? 0), 1, Number(process.e
 const drv = createAIDriver(level, traits);
 const LAPS = Number(process.env.LAPS ?? 3), event = process.env.NODRIFT ? undefined : { ...level.drift, angle: Number(process.env.ANGLE ?? level.drift.angle) };
 const score = newDriftScore(), lapScores = [], lapTimes = [];
+const STILL_S = 5; let stillT = 0, resets = 0;
 let time = 0, lastLap = drv.state.lap, lapStart = 0, spins = 0, spun = false, offs = 0, wasOff = false;
 const zs = (level.drift?.zones || []).map(() => 0); const zoneOf = (a) => (level.drift?.zones || []).findIndex((z) => { let r = a - z.at; r -= Math.round(r / sub.totalDist) * sub.totalDist; return Math.abs(r) <= z.len / 2; });
+let slowD = 0;
 let slideT = 0, angSum = 0, n = 0, inD = 0, lapPts0 = 0, vsum = 0;
 const { EBISOO_CLIP_M } = await import('../../src/world/levels/drifttrack.ts');
 const apexLat = () => EBISOO_CLIP_M;
@@ -32,6 +36,9 @@ while (time < 600 && lapTimes.length < LAPS + 1) {
   L.applyGround(car, dt);
   const input = drv.drive(car, dt, { cars: [], lap: Math.max(2, drv.state.lap), laps: 9, drift: event });
   step(car, input, dt); time += dt;
+  // the game's put-back: a car nearly still for STILL_S s is set on the line again
+  stillT = Math.hypot(car.vx, car.vy) < 0.6 && time > 3 ? stillT + dt : 0;
+  if (stillT > STILL_S) { const at = line.pts[drv.state.i ?? 0]; reset(car, at.x, at.y, at.h); drv.relocate(); resets++; stillT = 0; }
   if (drv.state.lap !== lastLap) { lastLap = drv.state.lap; lapTimes.push(+(time - lapStart).toFixed(1)); lapStart = time; lapScores.push(+(score.points - lapPts0).toFixed(0)); lapPts0 = score.points; }
   if (lapTimes.length < 1 && !process.env.LAP1) continue;   // lap 1 is the standing start: not counted
   const speed = Math.hypot(car.vx, car.vy), hit = querySubtrack(sub, car.x, car.y);
@@ -43,10 +50,18 @@ while (time < 600 && lapTimes.length < LAPS + 1) {
   const isSpun = diffAng > 1.22 && speed > 3;
   if (isSpun && !spun) spins++; spun = isSpun;
   const off = Math.abs(hit.lateral ?? hit.off ?? 0) > sub.width / 2; if (off && !wasOff) offs++; wasOff = off;
-  scoreStep(score, event || { angle: 0.35, zones: level.drift?.zones }, { angle, speedMs: speed, along: hit.trackDist ?? hit.dist, lateral: -side * (hit.lateral ?? hit.off ?? 0), lap: sub.totalDist, spun: isSpun }, dt, apexLat());
+  scoreStep(score, event || { angle: 0.35, zones: level.drift?.zones }, { angle, speedMs: speed, along: hit.trackDist ?? hit.dist, lateral: side * (hit.side === 'left' ? hit.dist : -hit.dist), lap: sub.totalDist, spun: isSpun }, dt, apexLat());
   if (process.env.TRACE && lapTimes.length >= 1 && (hit.trackDist ?? hit.dist) >= Number(process.env.D0 ?? 0) && (hit.trackDist ?? hit.dist) <= Number(process.env.D1 ?? 1e9) && Math.abs(time % Number(process.env.TR ?? 0.5)) < dt) { const dd = drv.state.drift; console.log(time.toFixed(1), "d@", Math.round(hit.trackDist ?? hit.dist), dd?.phase, "d", dd ? (dd.angle * 57.3).toFixed(0) : "-", "aim", dd ? (dd.aim * 57.3).toFixed(0) : "-", "v", speed.toFixed(1), "vW", dd ? dd.vWant.toFixed(1) : "-", "R", dd ? Math.round(1 / (dd.kappa || 1e-9)) : "-", "x", dd ? dd.cross.toFixed(1) : "-", "str", input.steer.toFixed(2), "thr", input.throttle.toFixed(2), "br", input.brake.toFixed(2), "hb", input.handbrake, "yaw", car.yawRate.toFixed(2), "sR", (car.t.slipR || 0).toFixed(2), "dl", car.delta.toFixed(2)); }
   if (angle > 0.26 && speed * 3.6 > 50) { const zi = zoneOf(hit.trackDist ?? hit.dist); if (zi >= 0) zs[zi] += dt; }
   if (process.env.PH) { const dd = drv.state.drift; if (dd && dd.phase !== globalThis.__lp) { console.log(time.toFixed(1), "d@", Math.round(hit.trackDist ?? hit.dist), globalThis.__lp, "->", dd.phase, "d", (dd.angle * 57.3).toFixed(0), "aim", (dd.aim * 57.3).toFixed(0), "v", speed.toFixed(1), "vW", dd.vWant.toFixed(1), "R", Math.round(1 / (dd.kappa || 1e-9))); globalThis.__lp = dd.phase; } }
+  if (angle > 0.26 && speed > 8) slowD++;
   n++; vsum += speed; if (angle > 0.26 && speed * 3.6 > 50) { inD++; angSum += angle; }
 }
-console.log(JSON.stringify({ level: LEVEL_ID, diff, skill: +traits.skill.toFixed(2), laps: lapTimes.length - 1, lapTimes, meanAngDeg: +(inD ? angSum / inD * 57.3 : 0).toFixed(1), driftPct: +(100 * inD / Math.max(1, n)).toFixed(0), spins, offs, scorePerLap: lapScores, speedKmh: +(3.6 * vsum / Math.max(1, n)).toFixed(0), zoneHits: score.zoneHits, zoneSlideS: zs.map((v) => +v.toFixed(1)) }));
+console.log(JSON.stringify({ level: LEVEL_ID, diff, skill: +traits.skill.toFixed(2), laps: lapTimes.length - 1, lapTimes, meanAngDeg: +(inD ? angSum / inD * 57.3 : 0).toFixed(1), driftPct: +(100 * inD / Math.max(1, n)).toFixed(0), slidePct: +(100 * slowD / Math.max(1, n)).toFixed(0), spins, offs, scorePerLap: lapScores, speedKmh: +(3.6 * vsum / Math.max(1, n)).toFixed(0), zoneHits: score.zoneHits, resets, zoneSlideS: zs.map((v) => +v.toFixed(1)) }));
+if (process.env.WHERE) {
+  const hit = querySubtrack(sub, car.x, car.y);
+  console.log('END at', car.x.toFixed(1), car.y.toFixed(1), 'lat', JSON.stringify({ d: hit.dist, td: hit.trackDist }), 'v', Math.hypot(car.vx, car.vy).toFixed(2), 'hdg', car.heading.toFixed(2));
+  for (const p of level.props || []) if (Math.hypot(p.x - car.x, p.y - car.y) < 14) console.log('prop', p.kind, p.x.toFixed(1), p.y.toFixed(1));
+  for (const c of level.cones || []) if (Math.hypot(c.x - car.x, c.y - car.y) < 8) console.log('cone', c.x.toFixed(1), c.y.toFixed(1));
+  for (const b of level.barriers || []) for (const q of b.pts) if (Math.hypot(q[0] - car.x, q[1] - car.y) < 10) console.log('barrier', b.kind, q);
+}

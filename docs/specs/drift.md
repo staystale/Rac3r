@@ -48,8 +48,8 @@ Signs as the physics: + is left; `side` = the turn's side (+1 left).
 
 ## 3. How the event sets the target; how skill maps
 
-The ask `angle` is the event's target at full skill (a drift event 0.3 rad = 17 deg on the Ebisoo
-track, which the skid pan shows a drift car holds in R 22 to 40 m bends; rally stage slides 0.15 to
+The ask `angle` is the event's target at full skill (a drift event 0.5 rad = 29 deg on the Ebisoo
+track (chosen on the AI table below; a drift car holds 0.3 on the pan in R 22 to 40 m bends); rally stage slides 0.15 to
 0.25). The driver's skill (0..1, already in `traits`) maps to:
 
 | what | at skill 0 | at skill 1 |
@@ -99,35 +99,48 @@ A held drift needs the speed to match the radius (the car's lateral grip in a dr
 of mu x g): at a radius the speed cannot carry, the angle will not hold; the road car with its
 aids does not reach the aim.
 
-AI ON THE DRIFT TRACK (node, the drift car alone on Ebisoo Minimart, 3 flying laps after the standing
-lap, `tools/scratch/_driftai.mjs`, two seeds of the drivers' traits; difficulty 0 to 4 = skill 0.4 to 0.8;
-the drift counts at 15 deg and 50 km/h or more):
+AI ON THE DRIFT TRACK (node, the drift car alone on Ebisoo Minimart, 3 flying laps, `tools/scratch/_driftai_table.mjs`,
+seeds 3 and 5 x difficulty 0-4; the event asks 0.5 rad; a car nearly still for 5 s is put back on the line
+as the game does; "drift" = 15 deg or more at 50 km/h or more, "slide" = 15 deg or more at 29 km/h or more,
+the lap's speeds here are 40 to 65 km/h):
 
-| seed, difficulty (skill) | lap times s | mean angle in a drift | % of time in a drift | spins | off | score a lap |
-| --- | --- | --- | --- | --- | --- | --- |
-| 3, 0 (0.39) | 48 / 40 / 54 | 25.5 deg | 8 | 0 | 0 | 25 / 14 / 41 |
-| 3, 1 (0.49) | 47 / 58 / 47 | 28.2 | 6 | 0 | 0 | 12 / 35 / 34 |
-| 3, 2 (0.59) | 1 lap, then stuck | 44.5 | 1 | 0 | 0 | 29 |
-| 3, 3 (0.69) | no lap, stuck | 31.5 | 2 | 0 | 0 | - |
-| 3, 4 (0.79) | 52 / 61 / 60 | 27.8 | 13 | 0 | 0 | 68 / 86 / 59 |
-| 5, 0 (0.37) | 37 / 35 / 36 | 18.8 | 5 | 0 | 0 | 14 / 5 / 12 |
-| 5, 1 (0.47) | 42 / 52 / 50 | 23.5 | 7 | 0 | 0 | 8 / 31 / 27 |
-| 5, 2 (0.57) | 50 / 46 / 36 | 32.2 | 10 | 1 | 0 | 56 / 13 / 43 |
-| 5, 3 (0.67) | 60 / 55 / 62 | 36.6 | 14 | 2 | 0 | 106 / 84 / 82 |
-| 5, 4 (0.77) | 60 / 62 / 56 | 34.3 | 15 | 1 | 0 | 99 / 82 / 87 |
+| seed, difficulty | lap s | mean angle | drift % | slide % | spins | puts back | score a lap |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3, 0 | 52/58/49 | 22.6 | 4 | 25 | 0 | 0 | 15/7/12 |
+| 3, 1 | 53/43/42 | 22.3 | 6 | 18 | 0 | 0 | 32/4/18 |
+| 3, 2 | 89/54/76 | 41.7 | 14 | 27 | 2 | 0 | 179/91/105 |
+| 3, 3 | 52/81/42 | 34.8 | 13 | 27 | 1 | 0 | 98/80/63 |
+| 3, 4 | 44/72/55 | 37.1 | 15 | 31 | 1 | 0 | 62/73/104 |
+| 5, 0 | 52/53/53 | 26.7 | 10 | 21 | 0 | 0 | 36/42/30 |
+| 5, 1 | 48/57/38 | 26.3 | 8 | 21 | 0 | 0 | 29/23/17 |
+| 5, 2 | 48/55/63 | 40.9 | 12 | 27 | 2 | 0 | 90/68/58 |
+| 5, 3 | 60/51/53 | 33.8 | 15 | 27 | 2 | 1 | 87/73/89 |
+| 5, 4 | 46/78/67 | 34.7 | 12 | 27 | 1 | 0 | 79/73/70 |
 
-The same car and track with no event ask: 36 to 38 s a lap, no drift. The score and the drift share rise
-with skill on seed 5 (5 -> 15 %, 10 -> 90 a lap) and are noisy on seed 3; two runs stall after a spin
-(the car stuck against the cones or armco; the driver's drive-out does not free it). In the real game
-with 3 AI cars: 6 % (landscape) and 9 % (portrait) of car-frames sliding over 24 s.
+Mean: drift 10.9 %, slide 25.1 %, score a lap 60, 9 spins and 1 put-back in 30 laps (all 30 laps
+finished). The score and the angle rise with difficulty; spins stay at 0 to 2 in 3 laps. In the real game
+(stepped clock, 60 frames a second, 3 AI cars, the 4 s round the first bend) 52 % of the AI car-frames
+were sliding.
+
+ROUND 2 (each tried against the table above, same seeds; kept only if better):
+- slide speed per bend (look 70 m ahead, braking 7 m/s2, the lap cap on the speed plan, braking to it
+  before the turn-in): drift 9.7 % / score 45 against 9.9 % / 52 without: NOT better, dropped. Braking
+  while ploughing or over the plan inside a slide: drift 2.5 to 6 %, score 7 to 25: much worse, dropped.
+  A slide begun at up to 2 x the plan's speed (power-over at speed) is what makes the slide start.
+- the flick started at once when the bend's side changes (instead of after the angle has died away):
+  drift 8.6 % / slide 16 % / score 33 against 9.7 / 19 / 42: worse, dropped.
+- the drift line through the clip rings (zone clip offset as event data, eased over the zone): drift 8.9 %
+  / score 44 against 10.3 / 50, clips 194 against 185: not better, dropped.
+- the event's angle: 0.2 rad: score 31; 0.3: 50; 0.4: 56; 0.5: 60 (slide 26 %); 0.6: 59 and twice the
+  spins. KEPT: 0.5 (level data, EBISOO_ANGLE).
+- the two stalls of round 1: the car had spun at the hairpin at about twice the slide's speed and left the
+  road (beyond the floor, nothing near it); the node tool had no put-back. With the game's put-back
+  (a car nearly still for 5 s is set on the line) none stalls; the real game has that (game/ai.ts aiReset).
 
 ## 7. Left
 
-- The AI on the track holds a slide for 1 to 4 s a bend, 15 % of a lap at best, and lets it go in the
-  transitions: the speed plan is the grip plan x 0.84 (a bend's entry is above the slide's speed:
-  the controller starts a slide up to 2 x it), the racing line is not the road's middle, and the
-  changes of direction are a flick the controller does not yet plan ahead. A spin can leave a car
-  stuck on the cones.
+- Slides last 1 to 4 s a bend; the share of a lap is about a quarter (slide) and a tenth (drift at 50 km/h):
+  the lap's own speeds are low (40 to 65 km/h) and the changes of direction still let the slide go.
 - The controller's gains were fitted on the skid pan (flat, dry, one car): R 18 m / 26 deg and a
   road car with aids hold poorly.
 - No in-game drift score display (`ai/driftScore.ts` is the pure scorer; HUD is a later round).

@@ -69,7 +69,7 @@ function loopPoints(): Point[] {
 export const EBISOO_APEXES: Point[] = loopPoints();
 // the drift angle the event asks of a driver of full skill, rad (MEASURED to be holdable on the
 // course's bends: docs/specs/drift.md)
-export const EBISOO_ANGLE = 0.3;
+export const EBISOO_ANGLE = 0.5;
 
 const SECTORS: Sector[] = [{ startDist: 0, endDist: 1e9, surface: SURFACES.racetarmac }];
 // the kerbs and bends read off the road's own curvature
