@@ -35,7 +35,7 @@ const TWINGO_R2: RosterRow = {
   gears: [3.0, 2.15, 1.65, 1.33, 1.1], finalDrive: 4.0,
   dragC: dragOf(0.38, 1.95),
   susF: 1.15, susZ: 0.44,
-  paint: '#e8c42a', trim: '#16181d', glass: '#2a2f38', rim: '#16181d',
+  paint: '#f0f0ea', trim: '#c8102e', glass: '#2a2f38', rim: '#16181d',
 };
 
 // Ford Fiesta Rally4 (the brief: the 1.0 EcoBoost three, turbo, ~153 kW, ~1,090 kg, FWD, in Rally4
@@ -64,10 +64,11 @@ const FIESTER_R4: RosterRow = {
   paint: '#2a5fb0', trim: '#f0f0ea', glass: '#2a2f38', rim: '#16181d',
 };
 
-// Volkswagen Passat B5.5 as a folkrace car (the brief: 2.0 NA ~120 kW, ~1,100 kg, FWD): the road
+// Volkswagen Passat B5.5 as a folkrace car (the brief, corrected: a cheap near-stock 2.0, ~85 kW,
+// ~1,250 kg with the cage and a stripped interior, FWD): the road
 // car is the roster's Passatt Variant, its race build this row, reached by levels as the Volvo
-// 240's (no race box: the road car's five speeds). EST: every number - the power's 6,000 rpm and
-// the 6,800 limit, the torque (215 Nm at 4,000-5,000), the width (1.74 m), 195/65 R15, the road
+// 240's (no race box: the road car's five speeds). EST: every number - the power's 5,800 rpm and
+// the 6,500 limit, the torque (160 Nm at 3,500-4,500), the width (1.74 m), 195/65 R15, the road
 // car's ratios and 3.74 final, Cd 0.34 x 2.1 m^2 (the cage and nets), 60 / 40, the CG, the springs
 // (the Volvo 740's); no aids.
 const PASSATT_FOLK: RosterRow = {
@@ -75,12 +76,12 @@ const PASSATT_FOLK: RosterRow = {
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
-  mass: 1100, lf: 1.027, lr: 1.676, len: 4.681, wid: 1.74, trackWidth: 1.5,
+  mass: 1250, lf: 1.027, lr: 1.676, len: 4.681, wid: 1.74, trackWidth: 1.5,
   tyreWidth: 0.195, wheelR: tyreR(195, 65, 15),
   drive: 1.0, brakeBiasF: 0.68, caF: 85000, caR: 76000, mu: 1.0,
-  curve: realCurve({ idle: 850, low: 0.6, nm: 215, nmFrom: 4000, nmTo: 5000,
-    kw: 120, kwAt: 6000, redline: 6800 }),
-  redline: 6800, upshiftRpm: 6500, downshiftRpm: 3300, idleRpm: 850,
+  curve: realCurve({ idle: 850, low: 0.6, nm: 160, nmFrom: 3500, nmTo: 4500,
+    kw: 85, kwAt: 5800, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 3300, idleRpm: 850,
   gears: [3.78, 2.12, 1.36, 0.97, 0.76], finalDrive: 3.74,
   dragC: dragOf(0.34, 2.1),
   susF: 1.3, susZ: 0.4,

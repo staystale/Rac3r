@@ -41,6 +41,17 @@ function paintTwingo(spr: SpriteCtx): void {
   block(len - 3, mid - 3, 3, 1, CHR);
   for (const y of [0, wid - 4]) block(0, y, 2, 4, TAIL);
   raceKit(spr, false);
+  // the R2's race look by level: the livery's flank stripes (red), a bonnet vent and the roof's
+  // number plate
+  if (showsRacePart(spr.spec, ',flares,', ',scoop,', ',vents,')) {
+    for (const inset of [1, 2]) {
+      block(along(0.12), inset, along(0.74), 1, '#c8102e');
+      block(along(0.12), wid - 1 - inset, along(0.74), 1, '#c8102e');
+    }
+    block(along(0.7), mid - 3, 4, 7, INK);
+    block(along(0.3), mid - 3, 8, 7, '#f0f0ea');
+    block(along(0.3), mid - 3, 8, 1, '#c8102e');
+  }
 }
 
 /**
@@ -116,13 +127,21 @@ function paintLocko(spr: SpriteCtx): void {
   block(along(0.76), mid - 2, along(0.08), 5, INK);
   // the flank stripes
   for (const y of [mid - half + 1, mid + half - 2]) block(along(0.5), y, along(0.44), 1, third);
-  // the horns: a tine out from each side of the nose, curling forward to a point
+  // the horns: from each side of the nose an arm out across the tyre's inside, then a tine
+  // sweeping forward and tapering to a point (cream, inked), bigger than the body's width shows
+  const horn = '#efe3c0', root = along(0.82);
   for (const side of [-1, 1]) {
-    for (let step = 0; step < 6; step++) {
-      const out = Math.min(step, 3) * 2, forward = along(0.9) + step * 2 + (step > 3 ? step : 0);
-      block(Math.min(len - 2, forward), mid + side * (half + 1 + out) - (side < 0 ? 1 : 0),
-        2, 2, third);
+    const edge = mid + side * (mid - 3), from = mid + side * (half + 1);
+    const lowY = Math.min(edge, from), span = Math.abs(edge - from) + 3;
+    block(root - 1, lowY - 1, 5, span + 2, INK);
+    block(root, lowY, 3, span, horn);
+    for (let step = 0; step < 4; step++) {
+      const tineFrom = root + 3 + step * 3, thick = 3 - Math.min(step, 2);
+      const edgeY = side < 0 ? edge - 1 : edge - thick + 3;
+      block(tineFrom, edgeY - 1, 3, thick + 2, INK);
+      block(tineFrom, edgeY, 3, thick, horn);
     }
+    block(root, from - 1, 3, 1, third);
   }
   for (const y of [mid - half + 1, mid + half - 4]) block(len - 3, y, 2, 3, HEAD);
   block(len - 2, mid - 2, 2, 5, MESH);
