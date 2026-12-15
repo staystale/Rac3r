@@ -1,4 +1,5 @@
 import type { JokerRule } from './world/types.ts';
+import { FIX } from './core/fixes.ts';
 // raceflow.ts — AI STAGE 4: HOW A RACE ENDS. Pure bookkeeping on the sim step; main.ts
 // feeds it, hud.ts draws the flag, menu.ts shows the podium + results.
 //
@@ -33,6 +34,7 @@ export interface FlowCar {
   _stageStart?: number | null;   // a stage car's start time
   _stageTime?: number;   // a stage car home before your green: its time (game/grid.ts)
   _predT?: number;   // a stage car's predicted time (main.ts lineRun)
+  _projK?: number;   // ?projtime: its driver's own factor on that prediction (game/grid.ts)
 }
 /** One racer's running record. */
 export interface FlowEntry {
@@ -205,6 +207,50 @@ function stepRace(state: FlowState, dt: number) {
   stepRaceState(state);
 }
 
+// ?projtime: below PROJ_MIN_SHARE of the course a car's own run says too little (its standing
+// start is most of it) and the fallback is the whole answer; the run takes over linearly by
+// PROJ_FULL_SHARE
+const PROJ_MIN_SHARE = 0.05, PROJ_FULL_SHARE = 0.15;
+
+/**
+ * ?projtime: the time a car's own run gives (elapsed / share of the course covered), blended with
+ * the fallback (its prediction with its driver's spread, or the old estimate) while the share is
+ * small; the fallback alone where there is no run to read (not started, or under PROJ_MIN_SHARE).
+ * With no fallback (Infinity) the run is used alone.
+ * @param elapsed s the car has been on the course (its start to now)
+ * @param share the part of the course it has covered, 0..1
+ * @param fallback the time to use where the run says too little (s, or Infinity)
+ * @returns the projected course time, s
+ */
+export function projectedTime(elapsed: number, share: number, fallback: number): number {
+  if (!(elapsed > 0) || !(share > PROJ_MIN_SHARE)) return fallback;
+  const own = elapsed / Math.min(1, share);
+  if (!isFinite(fallback)) return own;
+  const weight = Math.min(1, (share - PROJ_MIN_SHARE) / (PROJ_FULL_SHARE - PROJ_MIN_SHARE));
+  return fallback + (own - fallback) * weight;
+}
+
+/**
+ * Estimated finish of a stage car still on the stage when the event ends.
+ * @param state the race-flow state
+ * @param entry the entry
+ * @param finish the stage's finish distance, m
+ * @returns {{t: number, extra: number}} time and penalty seconds
+ */
+function estimateStageFinish(state: FlowState, entry: FlowEntry, finish: number) {
+  const { flow } = state, prog = raceProgressOf(entry), extra = entry.car._cutPen || 0;
+  if (FIX.projtime) {
+    const predicted = (entry.car._predT || Infinity) * (entry.car._projK ?? 1);
+    return { t: projectedTime(entry.start == null ? 0 : flow.t - entry.start, prog / finish,
+      predicted), extra };
+  }
+  // under a quarter of the way (or not started: a later starter): its PREDICTED stage time
+  // (main.ts, lineRun), else its pace so far
+  if (entry.start == null || !(prog > 0.25 * finish)) return { t: entry.car._predT
+    || Infinity, extra };
+  return { t: (flow.t - entry.start) * finish / prog, extra };
+}
+
 /**
  * Estimated finish of an entry still running when the race ends.
  * @param state the race-flow state
@@ -213,18 +259,13 @@ function stepRace(state: FlowState, dt: number) {
  */
 function estimateFinish(state: FlowState, entry: FlowEntry) {
   const { flow, stage, total, laps, joker } = state;
-  if (stage) {
-    // under a quarter of the way (or not started: a later starter): its PREDICTED stage time
-    // (main.ts, lineRun), else its pace so far
-    const prog = raceProgressOf(entry);
-    if (entry.start == null || !(prog > 0.25 * stage.finish)) return { t: entry.car._predT
-      || Infinity, extra: entry.car._cutPen || 0 };
-    return { t: (flow.t - entry.start) * stage.finish / prog, extra: entry.car._cutPen || 0 };
-  }
+  if (stage) return estimateStageFinish(state, entry, stage.finish);
   const prog = raceProgressOf(entry), left = Math.max(0, laps * total - prog);
   const pace = entry.laps.length ? total / entry.laps[entry.laps.length - 1] : Math.max(1,
     prog) / Math.max(1, flow.t);
   let estT = flow.t + left / Math.max(1, pace), extra = addPenalty(state, entry);
+  // (?projtime: its own run's pace over the whole race, the old estimate where the run is short)
+  if (FIX.projtime) estT = projectedTime(flow.t, prog / Math.max(1, laps * total), estT);
   if (joker && (entry.car._jokers || 0) === 0 && left > JOKER_LEFT * total) {
     extra = entry.car._cutPen || 0;
     // (the venue's measured cost, below 0 where its joker is the shorter way)
