@@ -128,4 +128,4 @@ for (const [W, H] of SIZES) {
 console.log('ERRORS', JSON.stringify(errors));
 console.log('OVERLAPS', JSON.stringify(overlaps));
 await browser.close();
-server.close?.();
+server.stop?.();
