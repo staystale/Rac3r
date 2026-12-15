@@ -330,6 +330,20 @@ function estimateFinish(state: FlowState, entry: FlowEntry) {
 }
 
 /**
+ * ?projtime: the order of two rows on EXACTLY the same total (owner 12-15): the player takes the
+ * higher place; between AI a seeded pick (the car number hashed, so a replay matches).
+ * @param rowA a row
+ * @param rowB the other
+ * @returns negative where rowA ranks ahead
+ */
+export function tieBreak(rowA: { player: boolean; num: number }, rowB: { player: boolean;
+  num: number }): number {
+  if (rowA.player !== rowB.player) return rowA.player ? -1 : 1;
+  const hash = (num: number) => Math.imul((num | 0) ^ 0x5bd1e995, 0x9e3779b1) >>> 0;
+  return hash(rowA.num) - hash(rowB.num);
+}
+
+/**
  * Ends the race and builds the classified results table into flow.results.
  * @param state the race-flow state
  * @returns {void}
@@ -353,7 +367,8 @@ function endRace(state: FlowState) {
   for (const row of rows) row.dnf = row.est
     && (!isFinite(row.total) || (isFinite(win) && row.total > DNF_X * win));
   rows.sort((rowA, rowB) => (Number(rowA.dnf) - Number(rowB.dnf))
-    || (rowA.dnf ? rowB.laps - rowA.laps : rowA.total - rowB.total));
+    || (rowA.dnf ? rowB.laps - rowA.laps : rowA.total - rowB.total)
+    || (FIX.projtime ? tieBreak(rowA, rowB) : 0));
   rows.forEach((row, i) => { row.pos = i + 1; row.gap = row.total - rows[0].total; });
   flow.results = rows;
   // the player's place on the results table (penalties in, stages too): the finish jingle's place
