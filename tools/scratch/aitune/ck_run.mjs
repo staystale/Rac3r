@@ -120,12 +120,13 @@ function runRace(diffs, seed) {
       if (isRoll && !f.wasRoll) { f.rolls++; if (f.cur) f.cur.rolled = true; }
       f.wasRoll = isRoll;
       const speed = Math.hypot(c.vx, c.vy);
+      if (process.env.CKTRACE && Math.abs(f.lastQ - +process.env.CKTRACE) < 60 && step10 % 12 === 0) console.log("TR", t.toFixed(1), Math.round(f.lastQ), c.x.toFixed(1), c.y.toFixed(1), "hd", c.heading.toFixed(2), "v", speed.toFixed(1), JSON.stringify({ thr: +(want.throttle||0).toFixed(2), brk: +(want.brake||0).toFixed(2), str: +(want.steer||0).toFixed(2), rev: want.reverse, vT: +(st.vT||0).toFixed(1), surf: c.surface.id, mu: c.surface.mu, whl: (c.wheelSurf||[]).map((w) => w && w.id).join(","), air: c.air, dmg: c.dmgHits, edge: st.edgeReturn, off: st.offT }));
       f.stuck = speed < 1 && t > 6 ? f.stuck + DT : 0;
       if (f.stuck > 3 || st.giveUp) { if (process.env.CKDBG) console.log("STK", t.toFixed(1), Math.round(f.lastQ), c.x.toFixed(1), c.y.toFixed(1), c.heading.toFixed(2), speed.toFixed(2), JSON.stringify({ thr: want.throttle, brk: want.brake, str: want.steer, rev: want.reverse, vT: st.vT, surf: c.surface.id, give: st.giveUp, off: st.offRoad })); putBack(f, "stk"); f.stuck = 0; f.puts++; f.stuckPuts = (f.stuckPuts || 0) + 1; }
       if (speed > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - f.spinT > 3) { f.spinT = t; f.spins++; } }
       // air episodes
       if (c.air > 0.2 && !f.airCur) f.airCur = { at: t, v: speed * 3.6, bill0: c.dmgBill || 0, hits0: c.dmgHits || 0, dist: null, air: 0 };
-      if (f.airCur) { f.airCur.air = Math.max(f.airCur.air, c.air); if (c.air === 0) { f.airCur.endT = t; f.airCur.pending = true; f.air.push(f.airCur); f.lastAir = f.airCur; f.airCur = null; } }
+      if (f.airCur) { f.airCur.air = Math.max(f.airCur.air, c.air); if (c.air === 0) { f.airCur.endT = t; f.airCur.pending = true; { const rd = L.onTrack(sub, Math.max(0, f.lastQ ?? 0), 0, {}).rot; const wrap = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); f.airCur.err = wrap(c.heading - rd) * 57.3; f.airCur.slip = wrap(Math.atan2(c.vy, c.vx) - c.heading) * 57.3; } f.air.push(f.airCur); f.lastAir = f.airCur; f.airCur = null; } }
       if (f.lastAir && f.lastAir.pending && t - f.lastAir.endT > 1) { f.lastAir.bill = (c.dmgBill || 0) - f.lastAir.bill0; f.lastAir.hits = (c.dmgHits || 0) - f.lastAir.hits0; f.lastAir.pending = false; }
       const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
       if (isFinite(q.dist) && q.dist <= hw) f.lastOn = { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist };
@@ -136,6 +137,7 @@ function runRace(diffs, seed) {
         const spot = joker && laneSpot(joker, c.x, c.y);
         // (the rallycross joker lane counts as road, as aidrivecheck JOKERROAD)
         const over = spot && Math.abs(spot.off) <= joker.width / 2 ? -1 : q.dist - hw;
+        if (f.lastAir && t - f.lastAir.endT < 3) f.lastAir.postMax = Math.max(f.lastAir.postMax || 0, over);
         // ring buffer at 10 Hz
         if (step10 % prefixSteps === 0) {
           f.ring.push({ t: +t.toFixed(2), s: Math.round(q.trackDist), over: +over.toFixed(2), v: +(speed * 3.6).toFixed(1), vT: +((st.vT || 0) * 3.6).toFixed(1),
@@ -195,7 +197,7 @@ function summarise(f, seed, mode) {
     time: time == null ? null : +time.toFixed(1), fin: f.t != null, laps: f.laps.map((x) => +x.toFixed(1)),
     exc: f.exc.length, bigExc, offS: +f.off.toFixed(1), offM: Math.round(f.offM), worst: +worst.toFixed(1), worstAt: (f.exc.find((e) => e.max === worst) || {}).sMax ?? null,
     causes, spins: f.spins, hits: c.dmgHits || 0, bill: Math.round(c.dmgBill || 0), puts: f.puts, injPuts: f.injPuts, stuckPuts: f.stuckPuts || 0, rolls: f.rolls,
-    air: f.air.filter((a) => a.air > 0.2).map((a) => ({ s: +a.air.toFixed(2), kmh: Math.round(a.v), bill: Math.round(a.bill || 0), hits: a.hits || 0 })),
+    air: f.air.filter((a) => a.air > 0.2).map((a) => ({ s: +a.air.toFixed(2), kmh: Math.round(a.v), bill: Math.round(a.bill || 0), hits: a.hits || 0, err: Math.round(a.err || 0), slip: Math.round(a.slip || 0), post: +(a.postMax || 0).toFixed(1) })),
     putAt: f.putAt || [], contacts: f.contacts, bigHits: f.bigHits, prog: stage ? +(f.prog / stage.finish).toFixed(2) : +(f.prog / total).toFixed(2) };
 }
 

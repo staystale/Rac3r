@@ -1,5 +1,5 @@
 syntax: 191 files, 0 failed
-encoding: 2991 files, 0 bad lines
+encoding: 2951 files, 0 bad lines
 tsc: ok
 lint: 0 problems, baseline 0
 lint: ok
