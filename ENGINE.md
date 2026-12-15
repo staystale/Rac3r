@@ -2058,5 +2058,5 @@ The PHONE REPORT (`ui/report.ts`, `ui/reportrun.ts`): every post carries `run` {
 DRIFT HUD (12-15, DA; ?driftevent): the lap panel shows the qualifying's run instead of the lap clock: `hud/laps.ts
 drawHudLapDrift` reads `driftHud()` (game/driftqual.ts: run n of 2, the live judges' total via `splitOf`, your best), same
 rect as the lap panel, no banner. The sheet's cells are `QualRun { big, small }` (points, split or end reason; always
-two lines so rows are even). `eventKind()` returns 'drift' on a qualifying and `guide.ts RULES.drift` has its 7 cards; the
+two lines so rows are even). `eventKind()` returns 'drift' on a qualifying and `guide.ts RULES.drift` has its 8 cards; the
 board waits for the guide and the rules (`guidePending`, `rulesPending`). docs/specs/drift.md section 11.

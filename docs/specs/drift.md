@@ -302,9 +302,9 @@ All behind ?driftevent; off, nothing here runs (laps.ts asks `driftHud()`, which
 - SHEET (`menu/driftsheet.ts`): titled QUALIFYING (the sheet's sub-line ends FINAL); the BEST and each run's POINTS are
   the big number (1.25 em), the split `L17 A5 S27 -27` (or the end reason: SPIN, OFF, STOP) small (0.7 em) under it;
   every run cell has the small line (empty = a blank), so all rows are the same height.
-- GUIDE (`guide.ts RULES.drift`, `game/menuflow.ts eventKind` -> 'drift' when `driftQualOn()`): 7 cards, the first
+- GUIDE (`guide.ts RULES.drift`, `game/menuflow.ts eventKind` -> 'drift' when `driftQualOn()`): 8 cards, the first
   time (rulesSeen 'drift') and from PAUSE > RULES: the goal, line + angle, style, start a drift (HAND / SPACE), hold
-  it, points lost, the format. The qualifying's first board now waits for the cards (`stepDriftQual`: not while
+  it, points lost, the score sheet, the format. The qualifying's first board now waits for the cards (`stepDriftQual`: not while
   `guidePending` / `rulesPending`), as the guide opens over the field.
 - NOT BUILT: the tandem battles (the format card says they follow).
 

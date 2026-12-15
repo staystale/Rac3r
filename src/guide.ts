@@ -273,6 +273,13 @@ export const RULES: Record<string, GuideCard[]> = {
       target: (scene: GuideScene) => scene.L.lap,
     },
     {
+      title: 'THE SCORE SHEET',
+      text: () => 'After each run the board lists everyone\'s POINTS. The small line under a '
+        + 'score is its split: L line, A angle, S style, and - the points lost. The other '
+        + 'drivers\' runs are worked out while you wait.',
+      target: null,
+    },
+    {
       title: 'THE FORMAT',
       text: () => 'Qualifying: each driver does 2 SOLO RUNS, one car on the track. Your BEST run '
         + 'counts. The tandem battles come after.',

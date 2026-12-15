@@ -115,7 +115,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything different with the switch off. HUD (12-15): while you drive, the box under the '
       + 'speed shows RUN 1/2, your SCORE so far in PTS and your BEST, in place of the lap time; '
       + 'the sheet is titled QUALIFYING with POINTS big and the split small under; the first '
-      + 'time, 7 DRIFT cards explain the goal, the judging, how to start and hold a drift, what '
+      + 'time, 8 DRIFT cards explain the goal, the judging, how to start and hold a drift, what '
       + 'costs points and the format (replay from PAUSE > RULES).',
   },
   {
