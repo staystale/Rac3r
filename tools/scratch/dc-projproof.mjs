@@ -76,7 +76,8 @@ try {
     // (the results screen at both phone sizes, printed as base64 lines: PNG <name> <data>)
     for (const [wid, hei] of [[844, 390], [390, 844]]) {
       await page.setViewportSize({ width: wid, height: hei });
-      await page.evaluate(() => window.__rt.step(150));
+      await page.evaluate(() => window.__rt.step(400));
+      console.log('flowShown', await page.evaluate(() => window.__game.flowShown), 'state', await page.evaluate(() => window.__game.flow.state));
       await page.waitForTimeout(400);
       const buf = await page.screenshot({ type: 'png' });
       console.log('PNG', level + '-d' + diff + '-' + wid + 'x' + hei, buf.toString('base64'));
