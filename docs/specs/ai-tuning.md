@@ -260,3 +260,19 @@ Checks: tsc 0, lint 0, verify OK, thumbcheck OK, worldhash SAME and simhash SAME
  on the road (726 solids, none in the road; propcheck clear). In the menus the plain link lists the old
  'turini'; ?turinirework=1 replaces it with turini-1 and turini-2 (both pass propcheck). Nothing edited.
 Checks: only tools and docs changed; worldhash and simhash SAME on the merged head (3c8f70be).
+
+## Step 6 (worker DG, ?ghostdodge): AI RACE EACH OTHER (owner 12-15)
+
+Owner: the AI swerved and lifted for cars far ahead that were not slower; only a car CLOSE and CLEARLY SLOWER (or stopped) should make them pull out or lift, otherwise they race.
+Cause (DD's read, confirmed): carsStep read every car to 8 m + 2.6-3.8 s of speed (45-70 m); the gap picker (gapStep) and followAhead/goRound pulled out or capped for any car on the line in that window.
+RULE (ai/ghostWay.ts racedPast / inMyWay, one AI, physics only): a car ahead is in my way when stopped/stranded/crawling (as before), or within 16 m, or I am closing on it by more than 3 m/s (plus half its read braking) AND it is nearer than 8 m + closing x 1.3 s + closing^2 / (2 x 0.6 x my brake decel). Else it is out of `seen` and out of reactTo (no pull-out, no boxed/swerve cap, no lift); noteLeadThreat still sees it so the racing logic's attack passes it. The car I am attacking is never skipped.
+MEASURED (tools/scratch/dg-race.mjs + dg-batch.mjs: standing start, 17 AI + 1, 3 laps, seeds 1+2, d4 and d0; the sim is NOT deterministic run to run - laps move +-2 s, contacts +-20 % between identical runs - so off = two batches (4 runs), on = one batch (2 runs)). Per run:
+ - dodges of 1 m+ in 0.5 s with no car within 15 m ahead (the AI's own state.dodge, loose-object dodges excluded): snotterton d4 342 -> 227, d0 301 -> 168; castle-cum 861 -> 277, 475 -> 213; monza 718 -> 449, 721 -> 429; sillystone 825 -> 406, 822 -> 368 (what is left is mostly the racing logic's attack/cover and gap picks round clearly slower cars).
+ - car-seconds held by the follow cap with no clearly slower car ahead (>3 m/s): 453 -> 282, 544 -> 406, 531 -> 240, 686 -> 302, 861 -> 363, 1287 -> 486, 711 -> 413, 973 -> 599; speed lost in them 203 -> 113 ... 347 -> 167 car-s.
+ - the visible lateral step (line-relative, includes corners and cars moving over): d4 down 20-50 %, d0 about the same (352 -> 346, 552 -> 619, 643 -> 694, 1006 -> 975).
+ - mean flying lap (s) off -> on: snotterton d4 42.4 -> 39.3, d0 46.1 -> 46.1; castle d4 57.8 -> 57.5, d0 66.0 -> 64.9; monza d4 98.5 -> 99.4, d0 109.8 -> 108.3; sillystone d4 115.7 -> 118.0, d0 134.2 -> 132.1.
+ - overtakes (pair order flips within 40 m): 98 -> 73, 137 -> 160, 75 -> 139, 152 -> 139, 84 -> 99, 191 -> 167, 93 -> 108, 200 -> 222.
+ - contact episodes: 468 -> 354, 498 -> 473, 309 -> 281, 541 -> 473, 416 -> 510, 630 -> 588, 508 -> 551, 1097 -> 852.
+ First cut (near 10 m) rose contacts at monza/sillystone; 16 m near was picked from a one-seed sweep (10/16/24 m, CLEAR 2/3).
+STOP CAR (dg-race STOP=1, castle-cum d4, a dead car on the straight, 3 laps): racers touching it (box 4.4 x 2.1 m) 9 episodes off, 6 on; monza 1 and 1. Weaving round a slow car (SLOW=12 and 25 m/s, a kinematic car on the line): castle-cum 115 -> 92 and 133 -> 89 episodes; monza SLOW=12, 3 seeds, 39 -> 41; monza SLOW=25, 3 seeds, 295 -> 400 (a car doing 90 km/h on the line through corners racers cannot take that fast: both ways are run into a lot; noted, not tuned).
+Not measured: the highway racers (weavecheck) - the window shrinks for slow traffic there too; ck_suite below.
