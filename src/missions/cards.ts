@@ -77,4 +77,74 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'wheel off the tarmac for more than a second fails it. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
+  tc3: [
+    { title: 'PARK IT',
+      text: () => 'MISSION 3. Roll in nose first, then back into the next bay, then pull out. '
+        + 'Look round the car: the camera shows what you cannot.',
+      target: onCar },
+    { title: 'STEP 1: THE MARKED BAY',
+      text: () => 'In this car park, the bay with the cross painted in it is yours, between two '
+        + 'parked cars. Drive in nose first and stop with the whole car inside the lines, '
+        + 'straight (within 8 degrees). Stand still for one second.',
+      target: onCar },
+    { title: 'STEP 2: THE REVERSE BAY',
+      text: () => 'The next marked bay is in the car park across the grounds. Drive past it, stop, '
+        + 'then hold R to reverse and back in. Straighten up and stop inside the lines.',
+      target: onPedals(['reverse']) },
+    { title: 'STEP 3: PULL OUT',
+      text: () => 'Drive forward out of the bay and out of the car park to the marked box on its '
+        + 'entrance road. Take your time: three minutes is plenty.',
+      target: onCar },
+    { title: FAILS,
+      text: () => 'Hitting anything (a parked car too), knocking a cone, using RESET, putting a '
+        + 'wheel over a bay line into the next bay, or taking more than five minutes fails it. A '
+        + 'badly parked car is not a fail: pull out and try again. RESTART is free.',
+      target: (scene: GuideScene) => scene.L.restart },
+  ],
+  tc3fwd: [
+    { title: 'THE MARKED BAY',
+      text: () => 'The crossed bay is ahead, between two parked cars. Go slowly, swing wide, then '
+        + 'turn in. Stop with the whole car inside the lines.',
+      target: onCar },
+  ],
+  tc3rev: [
+    { title: 'REVERSE IN',
+      text: () => 'The crossed bay is the one to back into. Drive past it, stop, then hold R and '
+        + 'steer the back of the car into the bay. Go gently.',
+      target: onPedals(['reverse']) },
+  ],
+  tc3out: [
+    { title: 'NOW PULL OUT',
+      text: () => 'Well parked. Drive forward out of the bay and along the road to the marked box.',
+      target: onCar },
+  ],
+  tc4: [
+    { title: 'CONES',
+      text: () => 'MISSION 4. Weave through, gate by gate, then reverse into the box. Hit a cone '
+        + 'and you go again. Look at the next cone, not the one you are passing.',
+      target: onCar },
+    { title: 'STEP 1: THE SLALOM',
+      text: () => 'Drive east between the eight cones, passing each one on its other side from '
+        + 'the last. Slow and smooth beats quick.',
+      target: onCar },
+    { title: 'STEP 2: THE GATES',
+      text: () => 'Three gates, two cones each. Follow the painted arrows: through the first '
+        + 'going east, loop round and back through the second going west, loop round and '
+        + 'through the third going east. Missing a gate fails the course.',
+      target: onCar },
+    { title: 'STEP 3: THE BOX',
+      text: () => 'Last, the coned box. Drive past it, stop, hold R and back in so the whole car '
+        + 'is inside, straight with the box. Stand still for one second.',
+      target: onPedals(['reverse']) },
+    { title: FAILS,
+      text: () => 'Knocking or moving a cone, missing a gate, hitting anything, using RESET or '
+        + 'taking more than three minutes fails it. RESTART is free.',
+      target: (scene: GuideScene) => scene.L.restart },
+  ],
+  tc4box: [
+    { title: 'REVERSE INTO THE BOX',
+      text: () => 'The coned box is ahead. Drive past it, stop, then hold R and back in between '
+        + 'the cones.',
+      target: onPedals(['reverse']) },
+  ],
 };

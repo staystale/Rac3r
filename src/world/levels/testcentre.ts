@@ -30,7 +30,7 @@ import { areaBumps, areaPaint, areaZones, coneCourse } from './tcareas.ts';
 import { roadMarkings } from './tcmarks.ts';
 import { testCentreLearners } from './tclearners.ts';
 import { FIX } from '../../core/fixes.ts';
-import { missionPaintOf } from '../../missions/testcentre.ts';
+import { missionPaintOf, reserveMissionBays } from '../../missions/testcentre.ts';
 import { signProps, streetLamps, islandChevrons } from './tcsigns.ts';
 import { buildingProps, dressBarriers, hedgeBeds, treeProps } from './tcdress.ts';
 import type { Level } from '../types.ts';
@@ -57,6 +57,8 @@ export function buildTestCentre(): Level {
   const props = [...buildingProps(), ...signProps(marks.entries), ...islandChevrons(),
     ...treeProps(lanes, ring)];
   fillBays(bays, FULL_SHARE, PARKED_SEED);
+  // (?tcmissions: the missions' own bays stay free, with a car on each side)
+  if (FIX.tcmissions) reserveMissionBays(bays);
   return {
     id: 'testcentre', name: TEST_CENTRE_NAME, coneCount: true,
     base: SURFACES.grassShort, subtrack: ring, lanes, zones: areaZones(), bumps: areaBumps(),

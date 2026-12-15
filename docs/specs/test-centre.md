@@ -248,7 +248,7 @@ carsim.rulesSeen keys (guide.ts RULES): tc1 .. tc5.
 | 7 | Leave/rejoin + the now-and-then controller | M | ?tcpark |
 | 8 | Learner loop traffic + roundabout give-way | L | ?tctraffic |
 | 9 | Mission engine + missions 1 and 2, with RULES cards | M | ?tcmissions |
-| 10 | Missions 3 and 4 | M | ?tcmissions |
+| 10 | Missions 3 and 4 (built, see the build log) | M | ?tcmissions |
 | 11 | Mission 5, the examiner, minors/majors, resit | M | ?tcmissions |
 | 12 | Licence save block + gating (lockButton) | M | ?tclicence |
 | 13 | Licence accolade picture + display | S | ?tclicence |
@@ -487,3 +487,42 @@ Measured numbers are in the worker CI report (tools/scratch/ci-park2.mjs: traffi
 Left: a car going in and one pulling out meet at a street's end (2 learner-learner touches at about
 1 m/s in 300 s of seed 1, none with a parked car); the reverse bay with both neighbours full is the
 tightest (0.32 m, 4.7 deg, one line touched); parallel pull-out with the front car close.
+
+### Build log: step 10, missions 3 and 4 (?tcmissions, worker CN)
+
+Data on the same engine; one new goal kind, `steps` (missions/steps.ts), a list done in order: park (a
+bay or box), reach (a box) and gate. New fail reasons: lines, gate.
+- Mission 3, PARKING (300 s): start on car park A's entrance road. Step 1, the crossed bay in A (x -112.2,
+  y -46.95, nose north, between two parked cars), nose in. Step 2, car park B's crossed bay (x 50.8,
+  y -139.55, between two parked cars), backed in (the car must have reversed there). Step 3, pull out to
+  the box on B's entrance road (24, -133.5). The bays are the level's own rows; with the switch the
+  level clears them of cars, sets Bay.reserved (the AI's bay pick skips it: no learner takes it) and
+  stands a car in the bay each side. The marked bay is shown by the world: a hatched box in the paint.
+  Fails: any hit (the parked cars too), a cone, RESET, the car over half in the bay and over a
+  neighbour's line, 300 s. A badly parked car is not a fail: stand still, pull out, try again.
+- Mission 4, THE CONED COURSE (180 s): the apron's own cones, no cone moved. The slalom: two wide
+  gates at x 34 and 123 (the car must go through the eight cones, not round them). Three gates of 3.4 m:
+  the cone pairs at (132, 97), (146, 111), (160, 97) lie across a zigzag too steep to drive (14 m
+  across in 14 m along), so they are driven east, back west, east (a serpentine of two U-turns, painted
+  arrows 7 m before each). Then the coned box (6 x 3 at 163, 137.5): drive past it, reverse in from
+  either end. Fails: a cone knocked or moved, a gate missed (crossed near it outside its posts, or out
+  of order), any hit, RESET, 180 s.
+- PASS LIMITS (for the owner). The AI parker stands within 0.4 m and 5 degrees (SQUARE_M, SQUARE_RAD;
+  measured 56 of 61 parks, mean 4.4-4.7 deg). The player: at least 90% of the car (9 x 5 footprint
+  samples) inside the lines, the box judged 15 cm bigger for the paint's width, heading within 8
+  degrees (AI 5 plus 3), under 1 km/h for 1 s. In metres, with the heading perfect (tools/scratch/
+  cn-limits.mjs, school car 3.6 x 1.6 m): sideways off the bay's middle at most 0.75 m in the forward
+  bay (2.8 wide), 0.55 m in the reverse bay (2.4 wide), 0.85 m in the coned box; along it at most
+  1.1 / 0.75 / 1.35 m. Line rule: the neighbour's line is crossed beyond 15 cm of paint. In the real game
+  (car put in the forward bay still for 4 s): 0, 5 and 7 degrees pass, 9 and 12 do not; offsets
+  0.3-0.7 m pass. TIMES ARE PLACEHOLDERS: the spec's par from an AI run needs the owner's factor.
+  The scripted driver takes 159 s (mission 3, with learner traffic) and 90 s (mission 4); 300 s and
+  180 s are about double. The owner should say the par.
+- Measured (tools/scratch/cn-tcm34proof.mjs, real game, traffic on): both missions pass; each of a
+  crash into a parked neighbour, RESET, a moved cone, a line crossed (0.9 m off the middle), 300 s idle
+  (mission 3), a cone hit, a gate missed, the slalom skipped, a solid hit, RESET, 180 s idle (mission 4)
+  fails with its own sheet headline; four runs in a row of each (fail, RETRY): cones 38, traffic 7,
+  parked 97, DOM 53 every time, heap 111.6-112.3 MB.
+- Cards: tc3 (PARK IT, THE MARKED BAY, THE REVERSE BAY, PULL OUT, WHAT FAILS IT) with mid-run hints
+  tc3fwd, tc3rev, tc3out; tc4 (CONES, THE SLALOM, THE GATES, THE BOX, WHAT FAILS IT) with tc4box. Mission 2's
+  NEXT goes to 3, 3's to 4. No new banner.
