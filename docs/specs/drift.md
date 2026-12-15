@@ -393,7 +393,7 @@ spins up to 19 / 20 at d3 / d4, mean pts (all) 4.6 / 4.2 / 6.7 / 7.3 / 8.5: more
 ### 10.7 Round 4 (CY): is the angle limit PHYSICS or CONTROLLER? (a measurement; no physics changed)
 Tools: `tools/scratch/cy-pan.mjs` (open loop: a steady circle at V, an initiation, a PD hold of the body angle, the rear
 axle's telemetry), `cy-panai.mjs` (the slide controller on the pan at race spec, the telemetry averaged over the held
-slide). The S13 at race levels, ?driftspec, aids off: 1200 kW? no: mods.power 2.79 = 421 kW, 1200 kg, lock 0.85, mu 1.18,
+slide). The S13 at race levels, ?driftspec, aids off: mods.power 2.79 = 421 kW, 1200 kg, lock 0.85, mu 1.18,
 gears 3.32 / 1.90 / 1.31 / 1.00 / 0.75, final 4.25, wheel R 0.303 (redline 7200 rpm: tops 16.2 / 28.3 / 41.1 m/s in 1 / 2 / 3).
 - CAN IT REACH 30 deg+ AT 15-21 m/s? YES, open loop: full lock plus throttle reaches 41-51 deg; the handbrake then power
   reaches 47-54 deg (54 / 49 / 47 at 15 / 18 / 21 m/s); a feint then lock only 16-17 deg; in 3rd gear (manual) the feint reaches 36
