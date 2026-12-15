@@ -29,6 +29,7 @@ export interface DriftRef {
   cross: number;     // m: the front axle's offset LEFT of the path (+ left)
   kappa: number;     // 1/m: the path's curvature a little ahead (+ left)
   vWant: number;     // m/s: the speed the plan allows
+  room?: number;     // 0..1: the room left to the road's edge (the angle's wander is cut by it)
 }
 
 /** What a drift event asks of a driver (data: ai/driftEvent.ts). */
@@ -78,7 +79,7 @@ export interface DriftOut {
  * initLock, thrFloor: the lock (share) and the throttle floor; initLead, initMax: the start ends
  * this many s early by the angle's rate, or after this many s.
  */
-export const GAINS = { thr0: 0.277, kd: 0.085, kv: 0.784, kdd: 0.059, kb: 1.339, kbd: 0.28,
+export const GAINS = { thr0: 0.5, kd: 0.085, kv: 0.784, kdd: 0.059, kb: 1.339, kbd: 0.28,
   kr: 0.156, ki: 0, iMax: 20, kx: 0.008, kxa: 0.003, kPath: 1.624, pathMax: 0.565,
   pathCut: 2.571, rateTau: 0.05, initLock: 0.5, thrFloor: 0.89, initLead: 0.25, initMax: 0.6 };
 
@@ -217,7 +218,7 @@ function aimNow(mem: DriftState, ref: DriftRef, ask: DriftAsk, side: number, dt:
   mem.hold = flipped ? now : Math.max(now, mem.hold - dt * HOLD_FALL * ask.angle);
   const phase = mem.t * WANDER_RATE;
   mem.wander = (Math.sin(phase + mem.seed) + 0.6 * Math.sin(phase * 2.3 + 1.7 * mem.seed))
-    * WANDER * (1 - clamp(ask.skill, 0, 1)) * WANDER_SHARE;
+    * WANDER * (1 - clamp(ask.skill, 0, 1)) * WANDER_SHARE * clamp(ref.room ?? 1, 0, 1);
   if (mem.hold <= 0) return 0;
   return clamp(mem.hold + mem.wander - GAINS.kxa * ref.cross * side, AIM_LOW * mem.hold,
     AIM_HIGH * mem.hold);

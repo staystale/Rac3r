@@ -289,3 +289,38 @@ inside: the AI cuts the inside kerb).
 THE BOARD: each finished run's cell is its points with the split under it (`L` line, `A` angle, `S` style, `-` the
 deductions); your last run's line reads `LINE n . ANGLE n . STYLE n . -n`. No new banner. Pictures: scratchpad
 `driftai/cy-board/sheet_844.png`, `sheet_390.png`.
+
+### 9.4 Round 2 (CY, 12-15): angle at the plan's speed, inside cuts, the low-skill wander
+Same table, 3 seeds (96 runs a difficulty), round 1 head (after the foreman merge) against round 2:
+
+| diff | finished r1 | r2 | drift share r1 | r2 | angle pts (of 25) r1 | r2 | deductions r1 | r2 | mean pts all r1 | r2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 31 (32 %) | 38 (40 %) | 2 % | 5 % | 1.0 | 1.5 | 32.2 | 35.0 | 2.1 | 1.9 |
+| 1 | 31 (32 %) | 64 (67 %) | 4 % | 7 % | 1.6 | 2.2 | 32.5 | 33.9 | 2.1 | 4.1 |
+| 2 | 53 (55 %) | 69 (72 %) | 6 % | 8 % | 1.8 | 2.3 | 28.2 | 29.8 | 6.5 | 8.7 |
+| 3 | 58 (60 %) | 61 (64 %) | 5 % | 7 % | 1.5 | 2.0 | 27.8 | 27.6 | 8.0 | 9.0 |
+| 4 | 66 (69 %) | 67 (70 %) | 7 % | 9 % | 2.0 | 2.4 | 27.4 | 26.8 | 10.4 | 11.4 |
+(angle pts and deductions are means over finished runs; run-to-run noise is about 7 runs of 96.)
+KEPT: the hold's base throttle 0.5 (was 0.277): the hold carries the power that keeps the rear slipping (the
+throttle also steers the angle: kd), finish up and share up at every difficulty. The angle's wander cut by the
+room to the road's edge (`DriftRef.room`: none within 1.2 m of the edge, all from 4.2 m in): d1 64 of 96 finished
+against 53 without, d0 51 against 48, inside the noise but never worse.
+1. ANGLE AT THE PLAN'S SPEED: measured on this car (the stock drift S13, 5.8 s to 100 km/h: about 170 kW, not 400 kW;
+   `tools/scratch/cy-hb.mjs` drives it on the Ebisoo tarmac): at 16 to 20 m/s the handbrake plus full lock gives 5 to 8
+   deg after 1 s and the yaw dies; a feint (0.3 s the other way) then full throttle and lock gives 10 to 15 deg
+   after 1.5 s at 19 m/s: the angle builds slowly, a bend is 1.5 to 2.5 s. Tried, 96 runs at difficulty 2 and 4 (finish /
+   share): a longer feint 0.3 s (39 / 29 %, 6 / 11 %), the start's power kept to 1.4 x the plan (49 / 54 %), the
+   handbrake only in R under 30 m (47 / 55 %), no handbrake (41 / 58 %), a longer start 0.9 s (40 / 23 %), a higher
+   throttle floor (68 / 65 %, 7 / 9 %), kd 0.6 to 1.5 (finish falls, share 7 to 11 %), thr0 0.7 (64 / 61 %, 9 / 10 %).
+   Only the base throttle 0.5 was better. The angle points stay at 2 of 25: a car that holds R 28 to 40 inside 12 m of
+   road at its plan's speed (15 to 19 m/s) slips about 5 to 10 deg, not 25 to 30. More angle at this speed needs more
+   engine than this car has (the owner's 400 kW car is not in the garage), or more road.
+2. INSIDE CUTS: tried a line for the front axle (the outer zone, then the clip point, then out, from the zones as
+   data, eased by a cosine between the points; `lineK` 0.5 and 1): finish 55 / 44 % and 39 / 9 % at difficulty 2 / 4
+   against 78 / 67 % without: DROPPED, deductions fell only from 30 to 26. Tried the aim cut by the inside
+   excursion (`kxa` 0.03 to 0.1): finish 40 / 60 %, points 6.6 / 12.7 against 8.8 / 10.5: not better, DROPPED. A
+   finished run's deductions are about 4 straightened bends (13), 4 to 5 bends on the cones (9) and 5 to 10 s past the
+   edge: the car slides short and cuts the inside after the apex. NOT SOLVED.
+3. LOW SKILL OFF (difficulty 0 and 1): off 55 and 52 of 96 became 41 and 25. The rest of d0 is the hairpin (R 22) at
+   the plan's 6 to 9 m/s and the 2nd and 3rd bends: not the wander. A higher minimum slide speed (12, 14, 16 m/s)
+   did nothing there.

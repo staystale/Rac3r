@@ -57,7 +57,7 @@ export function startAiRun(entry: AiEntry, runIndex: number): AiRun {
  * One physics step of an AI run: the fence and the ground, the driver, the car, the judge.
  * @param aiRun the run
  */
-function stepAiRun(aiRun: AiRun): void {
+export function stepAiRun(aiRun: AiRun): void {
   const car = aiRun.entry.car, dt = PHYSICS_STEP_SECONDS;
   const event = LEVEL.drift!, sub = LEVEL.subtrack!;
   const velX = car.vx, velY = car.vy;
