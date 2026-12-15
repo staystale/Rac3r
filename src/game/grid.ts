@@ -287,9 +287,9 @@ function driverSpread(driverSeed: number): number {
 // driver 2 % under it, a skill-0 one 2 % over (the plan's pace holds the rest of the skill)
 const SKILL_SPREAD = 0.04;
 
+/**
  * The skill part of a stage driver's ratio: a better driver runs under the field's, a worse
  * one over.
- * The skill part of a stage driver's ratio: a better driver runs under the field's, a worse one over.
  * @param skill its skill, 0..1
  * @returns the factor on the field's ratio
  */
