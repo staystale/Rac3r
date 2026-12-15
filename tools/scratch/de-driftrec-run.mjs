@@ -38,4 +38,19 @@ for (let w = 0; w < 1200; w++) {
 }
 await page.waitForTimeout(3000);
 console.log('run', JSON.stringify(info), 'page errors:', errors.length ? errors.join(' | ') : 'none');
+if (extra.includes('driftrec')) {
+  // the recorder's own cost: driftRecStep over 12000 steps (100 s of sim), with a real judge
+  const bench = await page.evaluate(async () => {
+    const rec = await import('/src/game/driftrec.ts'), judge = await import('/src/ai/driftJudge.ts'), game = window.__game;
+    const ev = game.level.drift;
+    const run = { t: 0, end: null, event: ev, score: { judge: judge.newJudge() } };
+    const hit = { dist: 3, side: 'left', trackDist: 10, seg: null }, read = { along: 10, speedMs: 20, angle: 0.3 };
+    const inp = { steer: 0.2, throttle: 1, brake: 0, handbrake: 0 };
+    rec.driftRecStart();
+    const t0 = performance.now();
+    for (let i = 0; i < 12000; i++) { run.t = i / 120; rec.driftRecStep(run, game.car, inp, hit, read); }
+    return { ms: performance.now() - t0, on: rec.driftRecOn() };
+  });
+  console.log('bench 12000 steps: ' + bench.ms.toFixed(2) + ' ms (' + (bench.ms / 12000 * 1000).toFixed(2) + ' us a step), recorder on:', bench.on);
+}
 await ctx.close(); await browser.close(); server.stop?.();
