@@ -1,7 +1,6 @@
 // ai/driveOut.ts - a driver DRIVES ITSELF OUT when stuck (every AI driver; was in the highway
 // weaver, ai/weaver.ts, deleted 11-04 with the one AI).
 import { envValue } from "../core/debug.ts";
-import { stuckWait } from "./recover.ts";
 import { blockerOf, carBehind, roomOf } from "./revRoom.ts";
 import type { Blocker } from "./revRoom.ts";
 import type { AiCar, DriveCtx, DriveOutState } from "./types.ts";
@@ -168,7 +167,7 @@ export function driveOut(
   // (the car in my way, read only while nearly still)
   const blocker = speed < 1.5 ? blockerOf(car, ctx.cars) : null;
   noteSlow(state, car, speed, dt, blocker);
-  if (state.slowT! > stuckWait(state, stuckFor(blocker))) {
+  if (state.slowT! > stuckFor(blocker)) {
     startReverse(state, car, blocker, rnd);
     state.nOut = (state.nOut || 0) + 1;
     state.outN = state.t - (state.outAt ?? -99) < 15 ? (state.outN || 0) + 1 : 1;

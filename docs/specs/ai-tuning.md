@@ -115,14 +115,50 @@ A ?aicorner (ai/cornerGrip.ts): corner grip x 1/(1+0.26 (peakK-1)), by speed (no
  before): fixed by the speed ramp and by planning only ICE / SNOW patches in corners (puddles and
  the road's own tarmac-to-gravel change had cost them +2-4 %). Ice: the plan still asks up to
  111 km/h on ice rows of the worst-excursion dumps (127 before; mean 72 -> 65 km/h): TURINI NOT FIXED.
-C ?airecover (ai/recover.ts): steer eased past 1.3 x front peak slip, throttle x 1/slip^2, reverse
- after 1 s off the road. NOT handed over (no testlist entry): totals vs A: off-road s 574 -> 533,
- inversions 80 = 80, rolls 71 -> 59, bill 2158 -> 2021 k, hits 2367 -> 2399, put-backs 1446 -> 1543
- (stuck 983 -> 1117), DNF 29 -> 31. WORSE: turini dry (DNF 9 -> 11, stuck 430 -> 528), shelsley
- rain (off 6.5 -> 9.5, stuck 9 -> 20), corsica dry (off 20 -> 26), nitrousnook (hits 26 -> 48, bill
- 6 -> 23 k), estonia rain (inversions 8 -> 10). Ablation, 4 cases, vs A: steer + throttle off 87 ->
- 78 s, bill 463 -> 408 k; reverse alone neutral; a target-speed cap off the road (gap closed in
- 30 / 60 m at 0.7 x ground grip) estonia -2.4 s, corsica rain off -3 s but shelsley +8 s: dropped.
- Naffcar's 20 rolls are unchanged by all of it (the roll comes at the first kerb / grass contact).
+C ?airecover: REMOVED (step 3; recover.ts, its wiring, switch and types are gone). Three built forms:
+ steer + throttle + reverse (vs A: off-road s 574 -> 533, rolls 71 -> 59, bill 2158 -> 2021 k, but
+ stuck put-backs 983 -> 1117, DNF 29 -> 31; turini, shelsley rain, corsica dry, nook worse);
+ a target-speed cap off the road (estonia -2.4 s, corsica rain off -3 s, shelsley +8 s: dropped);
+ C' = steer + throttle only (run CP vs run AF, 23 cases): off-road s 574 -> 566, inversions 80 -> 81,
+ rolls 71 -> 65, hits 2367 -> 2299, bill 2158 -> 2016 k, put-backs 1446 -> 1413, DNF 29 -> 27
+ (turini). Level by level it moves both ways: WORSE corsica dry off 20 -> 27, estonia rain off
+ 31 -> 36 and inversions 8 -> 10, shelsley dry hits 36 -> 47, shelsley rain stuck 9 -> 17,
+ croughedrx dry hits 9 -> 19 (field contacts up on several). Gains of 1-7 % in totals with four
+ levels clearly worse: not measurably better, so removed. Naffcar's 20 rolls never moved: the roll
+ comes at the first kerb / grass contact, before any recovery rule acts.
 Checks: tsc 0, lint 0, verify OK, thumbcheck OK (102 levels), worldhash and simhash SAME with both
  switches off, _fmload "" and "&aicorner=1&airecover=1": 0 page errors at both sizes.
+
+## Step 3 (worker CK)
+1. C' dropped (above).
+2. TURINI WEDGES (s 2244, s 3788) = LEVEL DATA, not the AI. Per-step dump (ck_run.mjs CKTRACE=2244,
+ ck_turini.mjs): at s 2242 the pro AI, 17 m/s on the road's right side (2.4 m off the middle of a
+ 7 m road), meets a 'block' solid of radius 3.5 m centred 1.0 m left of the road's middle at
+ s 2248: the car stops dead (damage hit, heading thrown 6 rad), then sits in the oil and puddles its
+ own crash leaks. At s 3788 the wedge is a 'board' (radius 9, 1.2 m left of the middle, s 3800)
+ and a 'block' 1.8 m right of it. tools/propcheck.mjs lists them: 'turini' FAIL = 7 blocks, 1 board,
+ 1 marshal ON the road (the reworked turini-1 / turini-2 pass). The ground there is plain tarmac
+ and grass, no cover. Nothing touched; the 430-500 stuck put-backs and the DNFs of 'turini' in every
+ table are this, not grip: that stage should not be a measure of the AI (use turini-1 / -2).
+3. B ?aicrest (crest / jump model from the height profile): REMOVED, not measurably better. Built:
+ crest = road climbs over 4 % and the profile turns over (kappa over 0.004); the speed over it is kept
+ under max(fair-landing speed = 5 m/s closing / grade, the speed it stays down at = sqrt(g/kappa));
+ where the plan would fly, the road 30-40 m either side is planned at 0.5-0.7 of the corner grip (a
+ straight lead-in and landing). The cap alone did nothing on Estonia (it rarely binds) and slowed
+ Nook's kickers (take-off 74 -> 57 km/h, lap +2.4 %). The lead-in is the part that works on Estonia:
+ 5-case test vs A (estonia dry / rain, nook, fafe, moanaco), seeds 1+2, d0-4:
+  lead-in 0.5 / 40 m: estonia dry hits 98 -> 64, bill 95 -> 57 k, rolls 6 -> 2, lap 106.4 -> 102.8;
+   but fafe dry lap +4.8 %, nook hits 26 -> 47, moanaco hits 182 -> 195.
+  lead-in 0.7 / 30 m (full 23 cases vs run AF): off-road s 574 -> 562, inversions 80 -> 83, rolls
+   71 -> 64, hits 2367 -> 2447, bill 2158 -> 2140 k, put-backs 1446 -> 1520, DNF 29 -> 33 (turini).
+   Estonia dry hits 98 -> 75, bill 95 -> 72 k, rolls 6 -> 4; estonia rain hits 172 -> 155; air at
+   Estonia 113.7 -> 111.2 km/h, landing heading error 5.3 -> 5.5 deg (unchanged), worst off-road in
+   the 3 s after landing 1.1 -> 0.9 m. WORSE: moanaco dry hits 182 -> 247, sardinia hits 27 -> 36
+   and off 10.4 -> 13.2, fafe dry inversions 0 -> 2, fafe rain hits 24 -> 33, turini dry DNF 9 -> 13.
+ The landings are not the damage (landing bill 0 on Estonia, heading error 5 deg either way): the
+ harm is the bend before a lip, which a corner-speed cut cannot separate from the same bend on a
+ road with no lip. Landing bill is real only on moanaco (67 k, 1.2 s flights at 119 km/h).
+ Raw: runB0 (A only), runB1 (cap + lead-in 0.5 / 40 m), B1m1 (cap only), B1m2 (lead-in 0.5 / 40 m
+ only), runBF (lead-in 0.7 / 30 m, all 23 cases).
+ After removal src equals the step-2 A state minus airecover. Compare: runCP_vs_runAF.txt,
+ runBF_vs_runAF.txt; tools: ck_air.mjs (flights, landing error), ck_height.mjs, ck_turini.mjs.
