@@ -302,7 +302,12 @@ function placeStageCar(car: GameCar, pace: number, rel: number,
   // ?projtime: a car with no run to read (home before your green, not started, under 5 % of the
   // stage when it ends) takes its driver's own spread on its prediction, resultspen's or not
   const own = FIX.projtime && !FIX.resultspen ? driverSpread(driverSeed) : 1;
-  if (FIX.projtime) car._projK = own;
+  if (FIX.projtime) {
+    car._projK = own;
+    // (its plan for the projection: the total before any spread, and the plan to a distance)
+    car._predRaw = homeAt;
+    car._predAt = (dist) => lineRun(LEVEL, car.spec, pace, Infinity, dist).t;
+  }
   if (home) {
     car._stageStart = rel * STAGE_GAP_S;
     car._stageTime = car._predT * STAGE_DRIVEN_RATIO * own;

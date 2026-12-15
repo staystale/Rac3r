@@ -35,6 +35,8 @@ export interface FlowCar {
   _stageTime?: number;   // a stage car home before your green: its time (game/grid.ts)
   _predT?: number;   // a stage car's predicted time (main.ts lineRun)
   _projK?: number;   // ?projtime: its driver's own factor on that prediction (game/grid.ts)
+  _predRaw?: number;   // ?projtime: its plan's stage time before any driver spread, s
+  _predAt?: (dist: number) => number;   // ?projtime: its planned s from the start to dist, m
 }
 /** One racer's running record. */
 export interface FlowEntry {
@@ -224,10 +226,43 @@ const PROJ_MIN_SHARE = 0.05, PROJ_FULL_SHARE = 0.15;
  */
 export function projectedTime(elapsed: number, share: number, fallback: number): number {
   if (!(elapsed > 0) || !(share > PROJ_MIN_SHARE)) return fallback;
-  const own = elapsed / Math.min(1, share);
+  return blendProjection(elapsed / Math.min(1, share), share, fallback);
+}
+
+/**
+ * ?projtime: a projection from a car's own run, blended with the fallback while the share is small.
+ * @param own the time its run gives, s
+ * @param share the part of the course covered, 0..1
+ * @param fallback the time to use where the run says too little (s, or Infinity)
+ * @returns the projected course time, s
+ */
+function blendProjection(own: number, share: number, fallback: number): number {
   if (!isFinite(fallback)) return own;
-  const weight = Math.min(1, (share - PROJ_MIN_SHARE) / (PROJ_FULL_SHARE - PROJ_MIN_SHARE));
+  const weight = Math.min(1, Math.max(0, (share - PROJ_MIN_SHARE) / (PROJ_FULL_SHARE
+    - PROJ_MIN_SHARE)));
   return fallback + (own - fallback) * weight;
+}
+
+/**
+ * ?projtime: a stage car's projected time from its pace against ITS OWN PLAN over the part it has
+ * covered, applied to the whole stage: the plan's total x elapsed / the plan's time to where it
+ * is. A stage's early part is quicker than its twisty rest; the plan knows, a plain share does not.
+ * Falls back as projectedTime does where the run says too little or the car has no plan.
+ * @param car the car (its plan: _predRaw, _predAt)
+ * @param elapsed s since its own start
+ * @param covered m of the stage covered
+ * @param finish the stage's length, m
+ * @param fallback its prediction with its driver's spread, s
+ * @returns the projected stage time, s
+ */
+export function plannedProjection(car: FlowCar, elapsed: number, covered: number,
+  finish: number, fallback: number): number {
+  const share = finish > 0 ? covered / finish : 0;
+  if (!car._predAt || !(car._predRaw! > 0)) return projectedTime(elapsed, share, fallback);
+  if (!(elapsed > 0) || !(share > PROJ_MIN_SHARE)) return fallback;
+  const planned = car._predAt(Math.min(covered, finish));
+  const own = planned > 0 ? car._predRaw! * elapsed / planned : elapsed / Math.min(1, share);
+  return blendProjection(own, share, fallback);
 }
 
 /**
@@ -241,8 +276,8 @@ function estimateStageFinish(state: FlowState, entry: FlowEntry, finish: number)
   const { flow } = state, prog = raceProgressOf(entry), extra = entry.car._cutPen || 0;
   if (FIX.projtime) {
     const predicted = (entry.car._predT || Infinity) * (entry.car._projK ?? 1);
-    return { t: projectedTime(entry.start == null ? 0 : flow.t - entry.start, prog / finish,
-      predicted), extra };
+    return { t: plannedProjection(entry.car, entry.start == null ? 0 : flow.t - entry.start, prog,
+      finish, predicted), extra };
   }
   // under a quarter of the way (or not started: a later starter): its PREDICTED stage time
   // (main.ts, lineRun), else its pace so far
