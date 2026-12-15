@@ -36,7 +36,7 @@ for (let i = 0; i < count; i++) {
     }
     const why = aiRun.run.end;
     tally[why in tally ? why : 'other']++;
-    row.runs.push(`${aiRun.run.points} ${why} ${aiRun.run.t.toFixed(1)}s edge${worstEdge.toFixed(1)} spin${worstSpin.toFixed(1)} at${Math.round(aiRun.read.along)}`);
+    row.runs.push(`${aiRun.run.points} ${why} ${aiRun.run.t.toFixed(1)}s edge${worstEdge.toFixed(1)} spin${worstSpin.toFixed(1)} at${Math.round(aiRun.read.along)} drift${(aiRun.run.score.judge.slideS / Math.max(1, aiRun.run.score.judge.timeS)).toFixed(2)}${aiRun.run.split ? ` L${aiRun.run.split.line} A${aiRun.run.split.angle} S${aiRun.run.split.style} D${aiRun.run.split.deduct} (st${aiRun.run.score.judge.zones.filter((zz) => zz.straight).length} mk${aiRun.run.score.judge.zones.filter((zz) => zz.marker).length} sw${aiRun.run.score.judge.swings} off${aiRun.run.score.judge.offS.toFixed(1)})` : ""}`);
     steps += Math.round(aiRun.run.t * 120);
   }
   rows.push(row);

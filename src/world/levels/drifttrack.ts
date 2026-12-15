@@ -84,6 +84,9 @@ const ARMCO_OUT_M = 4.5;
 // the cones' just past the road's inside edge (a car that clips the ring does not hit them)
 export const EBISOO_CLIP_M = EBISOO_WIDTH / 2 - 2.4;
 const CONE_OUT_M = EBISOO_WIDTH / 2 + 0.9;
+// the OUTER clipping zones (the judges' outer line): this far before each apex, this far off the
+// middle toward the bend's outside (0.6 m in from the road's edge), this wide
+const OUTER_AT_M = -14, OUTER_LATERAL_M = EBISOO_WIDTH / 2 - 0.6, OUTER_R_M = 2;
 // m the armco runs on past each bend's ends
 const ARMCO_RUN_M = 18;
 
@@ -115,7 +118,8 @@ function clipMarks(): { paint: Paint[]; cones: Cone[]; zones: NonNullable<DriftE
       const [spot] = alongTrack(EBISOO_SUBTRACK, dist, dist, inside * CONE_OUT_M, 1);
       cones.push({ x: spot[0], y: spot[1] });
     }
-    zones.push({ at: apex, len: 30, clip: 3 });
+    zones.push({ at: apex, len: 30, clip: 3, outerAt: OUTER_AT_M, outerLateral: -OUTER_LATERAL_M,
+      outerR: OUTER_R_M });
   }
   return { paint, cones, zones };
 }
@@ -124,8 +128,9 @@ const MARKS = clipMarks();
 const START = alongTrack(EBISOO_SUBTRACK, 0, 0, 0, 1)[0];
 const HEAD = EBISOO_SUBTRACK.pts[0].heading;
 
+// (a car whose middle is past the road's edge by the cones' offset less its half width is on them)
 export const EBISOO_EVENT: DriftEvent = { angle: EBISOO_ANGLE, clipLateral: EBISOO_CLIP_M,
-  zones: MARKS.zones };
+  markLateral: CONE_OUT_M - 1.2, zones: MARKS.zones };
 
 const PROPS: Prop[] = [
   { kind: 'gantry', x: START[0], y: START[1], wid: 16, rot: Math.PI / 2 },

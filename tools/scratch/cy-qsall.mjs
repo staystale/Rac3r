@@ -14,14 +14,14 @@ function launch() {
 }
 function report() {
   console.log(`TAG ${E.TAG ?? ''} count ${E.COUNT ?? 16} seeds ${seeds}`);
-  console.log('diff | runs | finished | spin | off | stop | mean pts (finished) | mean pts (all) | best');
+  console.log('diff | runs | finished | spin | off | stop | mean pts (finished) | mean pts (all) | best | drift share');
   for (const diff of diffs) {
-    const t = { finished: 0, spin: 0, off: 0, stop: 0, other: 0 }; const pts = []; let n = 0, all = 0;
+    const t = { finished: 0, spin: 0, off: 0, stop: 0, other: 0 }; const pts = [], dr = []; let n = 0, all = 0;
     for (const seed of seeds) for (const line of res[diff + '/' + seed]) {
-      if (line.startsWith('{"ai"')) for (const run of JSON.parse(line).runs) { const [p, why] = run.split(' '); n++; all += +p; if (why === 'finished') pts.push(+p); }
+      if (line.startsWith('{"ai"')) for (const run of JSON.parse(line).runs) { const [p, why] = run.split(' '); n++; all += +p; dr.push(+(/drift([\d.]+)/.exec(run)?.[1] ?? 0)); if (why === 'finished') pts.push(+p); }
       else if (line.startsWith('{"count"')) { const tt = JSON.parse(line).tally; for (const k in tt) t[k] += tt[k]; }
     }
-    console.log(`${diff} | ${n} | ${t.finished} (${Math.round(100 * t.finished / n)}%) | ${t.spin} | ${t.off} | ${t.stop} | ${pts.length ? (pts.reduce((a, b) => a + b, 0) / pts.length).toFixed(0) : '-'} | ${(all / n).toFixed(1)} | ${pts.length ? Math.max(...pts) : '-'}`);
+    console.log(`${diff} | ${n} | ${t.finished} (${Math.round(100 * t.finished / n)}%) | ${t.spin} | ${t.off} | ${t.stop} | ${pts.length ? (pts.reduce((a, b) => a + b, 0) / pts.length).toFixed(0) : '-'} | ${(all / n).toFixed(1)} | ${pts.length ? Math.max(...pts) : '-'} | ${(100 * dr.reduce((a, b) => a + b, 0) / n).toFixed(0)}%`);
   }
 }
 launch();
