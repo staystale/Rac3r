@@ -27,7 +27,8 @@ export function driftSpecOf(road: RosterRow, race: RosterRow, raceLevels: CarLev
   if (!FIX.driftspec || !levels || race.steerMax === undefined) return null;
   const out: DriftSpec = {};
   if (levels.suspension >= raceLevels.suspension) {
-    out.steerMax = race.steerMax;
+    // (?upvariety: the lock is the SUSPENSION ladder's, level 10 the car's own limit)
+    if (!FIX.upvariety) out.steerMax = race.steerMax;
     out.caF = race.caF;
     out.caR = race.caR;
     out.aids = race.aids;
