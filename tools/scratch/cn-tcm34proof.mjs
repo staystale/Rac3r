@@ -221,6 +221,23 @@ async function runLegs(legs) {
   }
   return true;
 }
+// mission 4: the slalom along y 100, the gates (132, 97) (146, 111) (160, 97), round to the box
+// (163, 137.5) from the east, through it, then back in from the west
+const slalom = withV([[40, 100], [46, 100.8], [52, 100], [57, 99.2], [63, 100], [68, 100.8], [74, 100],
+  [79, 99.2], [85, 100], [90, 100.8], [96, 100], [101, 99.2], [107, 100], [112, 100.8], [118, 100],
+  [124, 98.6]], 5);
+const gates = withV([[128, 97.3], [132, 97], [139, 97], [146, 97], ...arc(146, 104, 7, -90, 90, 8).slice(1),
+  [143, 111], [140, 111], ...arc(140, 104, 7, 90, 270, 8).slice(1), [146, 97], [153, 97], [160, 97], [165, 97.2]], 3);
+const aroundBox = withV([[170, 100], [178, 103.5], [184, 111], [184, 121], [180, 130], [174, 136],
+  [168, 137.5], [160, 137.5], [153, 137.5]], 3.5);
+const backBox = withV([[155, 137.5], [159, 137.5], [163, 137.5]], 1.0);
+const legsM4 = [
+  ['toSlalom', P(withV([[34, 100]], 5), { reach: 3 }), 30],
+  ['slalom', P(slalom, { reach: 3, look: 4 }), 60],
+  ['gates', P(gates, { reach: 1.8, look: 2.6 }), 60],
+  ['aroundBox', P(aroundBox, { stop: true, margin: 0.2, finish: 0.4, reach: 2, look: 3 }), 60],
+  ['backBox', P(backBox, { rev: true, stop: true, margin: 0.05, finish: 0.3, ke: 0.3, gain: 1.0 }), 40],
+];
 // the whole of mission 3, driven: A, out, across the grounds to B, reverse in, pull out
 async function mission3() {
   await launch('tc3');
@@ -250,12 +267,109 @@ if (probe === 'revb') {   // geometry of the reverse into B (the mission's own b
   console.log('revB', ok, JSON.stringify(await state()), 'want 50.8 -139.55 h 90');
   await shot('proberevb');
 }
+if (probe === 'm4') {
+  await launch('tc4');
+  await runLegs(legsM4);
+  await page.waitForTimeout(3500);
+  console.log('sheet:', (await sheetText()).slice(0, 400));
+  await shot('probe4');
+}
 if (probe === 'm3') {
   await mission3();
   await page.waitForTimeout(3500);
   console.log('sheet:', (await sheetText()).slice(0, 400));
   await shot('probe3');
 }
+
+// ---- the proof: passes, then each way to fail
+const probeNow = () => page.evaluate(async () => (await import('/src/missions/engine.ts')).missionProgress());
+const wanted = (name) => !want.length || want.includes(name);
+if (wanted('m3_pass')) await scenario('tc3', 'm3_pass', /PASSED/, async () => { await runLegs([...legsA, ...legsRoad, ...legsB]); }, 30);
+if (wanted('m4_pass')) await scenario('tc4', 'm4_pass', /PASSED/, async () => { await runLegs(legsM4); }, 30);
+// a crash into a parked neighbour of the marked bay
+await scenario('tc3', 'm3_crash', /FAILED: YOU HIT SOMETHING/, async () => {
+  await drive(P(withV([[-136, -38.8], [-122, -38.8], [-116, -41.5], [-115, -46]], 3.5), { stop: false, finish: 0.5, reach: 1.5, look: 2 }), 40);
+});
+await scenario('tc3', 'm3_reset', /FAILED: YOU USED RESET/, async () => {
+  await set(P(withV([[-136, -38.8], [-125, -38.8]], 3)));
+  await page.waitForTimeout(3500);
+  await page.evaluate(() => window.__game.reset());
+});
+await scenario('tc3', 'm3_cone', /FAILED: YOU HIT A CONE/, async () => {
+  await set(P(withV([[-136, -38.8], [-125, -38.8]], 3)));
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => { window.__game.cones.list.find((one) => one.kind === 'cone').moved = true; });
+});
+// a car in the bay, a line crossed: nose in, 0.9 m off the middle (over the line, clear of the car)
+await scenario('tc3', 'm3_lines', /FAILED: YOU CROSSED A LINE/, async () => {
+  const off = Number(process.env.CN_OFF || 0.9);
+  await drive(P(withV([[-136, -37.8], [-126, -37.8], [-120, -37.8], [-117.5, -38.1], [-115.1, -38.8],
+    [-113.4, -40.5], [-112.2 + off, -42.5], [-112.2 + off, -44.5], [-112.2 + off, -46.9]], 2.2),
+  { stop: true, margin: 0.1, finish: 0.4, reach: 1.2, look: 2 }), 60);
+});
+await scenario('tc3', 'm3_time', /FAILED: OUT OF TIME/, async () => { await set({ kind: 'idle' }); }, 320);
+await scenario('tc4', 'm4_cone', /FAILED: YOU HIT A CONE/, async () => {
+  await drive(P(withV([[30, 100], [38, 97.5], [41, 96.6]], 4), { finish: 0.5, reach: 1.2, look: 2 }), 40);
+});
+await scenario('tc4', 'm4_gate', /FAILED: YOU MISSED A GATE/, async () => {
+  await runLegs([legsM4[0], legsM4[1]]);
+  await drive(P(withV([[132, 102], [140, 104], [150, 106]], 4), { reach: 2, look: 3 }), 40);
+});
+await scenario('tc4', 'm4_noslalom', /FAILED: YOU MISSED A GATE/, async () => {
+  await drive(P(withV([[34, 106], [60, 118], [130, 118]], 5), { reach: 3, look: 5 }), 60);
+});
+await scenario('tc4', 'm4_reset', /FAILED: YOU USED RESET/, async () => {
+  await set(P(withV([[34, 100], [80, 100]], 4)));
+  await page.waitForTimeout(3500);
+  await page.evaluate(() => window.__game.reset());
+});
+// (the sign board at 55, 76 on the apron's north edge)
+await scenario('tc4', 'm4_crash', /FAILED: YOU HIT SOMETHING/, async () => {
+  await drive(P(withV([[34, 97.6], [37, 93], [45, 87], [55, 77]], 5), { finish: 0.5, reach: 1.5, look: 3 }), 40);
+}, 60);
+await scenario('tc4', 'm4_time', /FAILED: OUT OF TIME/, async () => { await set({ kind: 'idle' }); }, 200);
+
+// bay limits: the car put in the bay at a heading and an offset, stood still for 4 s: does it pass?
+async function stand(label, off, degOff) {
+  await launch('tc3');
+  await place(-112.2 + off, -46.95, -Math.PI / 2 + (degOff * Math.PI) / 180);
+  await page.waitForTimeout(4000);
+  const prog = await probeNow();
+  console.log('stand', label, 'passes:', prog && prog.step >= 1, JSON.stringify(prog));
+}
+if (wanted('limits')) {
+  console.log('car', JSON.stringify(await page.evaluate(() => ({ len: window.__game.car.spec.len, wid: window.__game.car.spec.wid }))));
+  await stand('square', 0, 0);
+  for (const deg of [5, 7, 9, 12]) await stand('heading off ' + deg + ' deg', 0, deg);
+  for (const off of [0.3, 0.5, 0.6, 0.7]) await stand('offset ' + off + ' m', off, 0);
+}
+
+// retries: fail, RETRY three times; the counts of what the game holds stay the same
+async function retries(mission, tag) {
+  await launch(mission);
+  const rows = [];
+  for (let round = 0; round < 4; round++) {
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.__game.reset());
+    await waitSheet(20);
+    const probe = await page.evaluate(async () => {
+      const game = window.__game;
+      if (window.gc) { window.gc(); await new Promise((resolve) => setTimeout(resolve, 200)); window.gc(); }
+      return { heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e5) / 10 : null,
+        cones: game.cones.list.length, traffic: game.traffic.cars.length, parked: game.traffic.parked.length,
+        dom: document.querySelectorAll('*').length, ai: game.ai.length };
+    });
+    rows.push({ round, ...probe });
+    if (round === 3) break;
+    await page.evaluate(() => { for (const b of document.querySelectorAll('#menu button')) if (/RETRY|DO IT AGAIN/.test(b.innerText)) b.click(); });
+    await page.waitForTimeout(2500);
+  }
+  console.log(tag + ' retry rows:\n' + rows.map((row) => JSON.stringify(row)).join('\n'));
+  results.push({ name: tag, ok: rows.every((row) => row.cones === rows[0].cones && row.traffic === rows[0].traffic
+    && row.parked === rows[0].parked && row.dom === rows[0].dom) });
+}
+if (wanted('retry3')) { await retries('tc3', 'retry3_m3'); await retries('tc4', 'retry3_m4'); }
+console.log('SUMMARY', results.map((one) => one.name + ':' + (one.ok ? 'ok' : 'FAIL')).join(' '));
 console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
 await browser.close();
 srv.stop();

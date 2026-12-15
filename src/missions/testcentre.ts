@@ -84,22 +84,38 @@ const PARKING: Mission = {
 const COURSE_START = { x: 28, y: 100, heading: 0 };
 const CONE_BOX: MissionBox = { x: 163, y: 137.5, heading: 0, len: 6, wid: 3 };
 const GATE_WID_M = 3.4, GATE_CATCH_M = 8, SLALOM_WID_M = 14, SLALOM_CATCH_M = 14;
-const gateAt = (x: number, y: number): MissionStep => ({ kind: 'gate', label: 'GATES', x, y,
-  heading: 0, wid: GATE_WID_M, catchM: GATE_CATCH_M });
+// (the gates are driven east, back west and east again: a serpentine of two U-turns, because the
+// cone pairs lie across a zigzag too steep to drive straight through)
+const gateAt = (x: number, y: number, heading: number): MissionStep => ({ kind: 'gate',
+  label: 'GATES', x, y, heading, wid: GATE_WID_M, catchM: GATE_CATCH_M });
 const slalomLine = (x: number): MissionStep => ({ kind: 'gate', label: 'SLALOM', x, y: 100,
   heading: 0, wid: SLALOM_WID_M, catchM: SLALOM_CATCH_M });
+
+// m: a painted arrow before a gate: its length, how far before the gate it starts, and its head
+const ARROW_LEN_M = 3, ARROW_BEFORE_M = 7, HEAD_LEN_M = 0.9, HEAD_HALF_M = 0.55;
+/** @returns the paint of an arrow on the ground before a gate, pointing the way through it */
+function gateArrow(x: number, y: number, heading: number): Paint {
+  const dirX = Math.cos(heading), dirY = Math.sin(heading);
+  const tail: [number, number] = [x - dirX * ARROW_BEFORE_M, y - dirY * ARROW_BEFORE_M];
+  const tip: [number, number] = [tail[0] + dirX * ARROW_LEN_M, tail[1] + dirY * ARROW_LEN_M];
+  const base = [tip[0] - dirX * HEAD_LEN_M, tip[1] - dirY * HEAD_LEN_M];
+  return { kind: 'line', x: 0, y: 0, lw: 0.28, tone: 0.9, pts: [tail, tip,
+    [base[0] - dirY * HEAD_HALF_M, base[1] + dirX * HEAD_HALF_M], tip,
+    [base[0] + dirY * HEAD_HALF_M, base[1] - dirX * HEAD_HALF_M]] };
+}
 
 const CONED_COURSE: Mission = {
   id: 'tc4', levelId: 'testcentre', title: 'THE CONED COURSE',
   blurb: 'Slalom, three gates, reverse into the box', car: SCHOOL_CAR,
   start: COURSE_START,
-  goal: { kind: 'steps', steps: [slalomLine(34), slalomLine(123), gateAt(132, 97),
-    gateAt(146, 111), gateAt(160, 97),
+  goal: { kind: 'steps', steps: [slalomLine(34), slalomLine(123), gateAt(132, 97, 0),
+    gateAt(146, 111, Math.PI), gateAt(160, 97, 0),
     { kind: 'park', label: 'REVERSE BOX', box: CONE_BOX, minShare: BAY_SHARE,
       maxAngleDeg: BAY_ANGLE_DEG, stillS: 1, maxKmh: 1, tolM: LINE_TOL_M, fold: true, backIn: true }] },
   rules: { contact: true, cones: true, reset: true, timeS: 180 },
   hints: [{ rules: 'tc4box', toGoalM: 30, step: 5 }],
-  paint: [...markedBoxPaint(CONE_BOX, false)],
+  paint: [...markedBoxPaint(CONE_BOX, false), gateArrow(132, 97, 0), gateArrow(146, 111, Math.PI),
+    gateArrow(160, 97, 0)],
 };
 
 /** The Test Centre's missions, in order. */

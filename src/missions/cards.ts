@@ -128,8 +128,9 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'the last. Slow and smooth beats quick.',
       target: onCar },
     { title: 'STEP 2: THE GATES',
-      text: () => 'Three gates, two cones each, in a zigzag. Drive between each pair. Missing a '
-        + 'gate fails the course.',
+      text: () => 'Three gates, two cones each. Follow the painted arrows: through the first '
+        + 'going east, loop round and back through the second going west, loop round and '
+        + 'through the third going east. Missing a gate fails the course.',
       target: onCar },
     { title: 'STEP 3: THE BOX',
       text: () => 'Last, the coned box. Drive past it, stop, hold R and back in so the whole car '

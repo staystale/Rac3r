@@ -13,6 +13,8 @@ const ALONG = 9, ACROSS = 5;
 // the share of the car in its own bay from which a neighbouring bay's line counts as crossed, and
 // the share of the car in the neighbour that crosses it (one sample in nine is 0.11)
 const IN_BAY_SHARE = 0.5, CROSSED_SHARE = 0.1;
+// the share of the car in a bay under which the sheet says it was not parked (no angle to show)
+const NOT_IN_SHARE = 0.1;
 // m/s: moving backwards faster than this is reversing
 const REVERSING_MPS = 0.2;
 // km/h to m/s
@@ -183,6 +185,7 @@ export function stepLines(steps: MissionStep[], state: StepState): SheetLine[] {
     const active = own.find((one) => one.i === state.index);
     let value = 'NOT REACHED';
     if (isDone) value = own.length > 1 ? 'ALL ' + own.length : results[0] ?? 'DONE';
+    else if (active && active.step.kind === 'park' && state.share < NOT_IN_SHARE) value = 'NOT PARKED';
     else if (active && active.step.kind === 'park') {
       value = Math.round(state.share * 100) + '% IN · ' + Math.round(state.angleDeg) + '° OFF';
     } else if (doneCount > 0 || active) value = doneCount + ' OF ' + own.length;
