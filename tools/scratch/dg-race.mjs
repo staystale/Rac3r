@@ -42,7 +42,7 @@ if (process.env.STOP) {   // a dead car on the straight, 200 m ahead of the line
 }
 const cones = createCones(), cars = field.map((f) => f.car), lamps = activeLamps();
 const line = L.LEVEL._line;
-const M = { liftS: 0, liftBadS: 0, lostS: 0, lostBadS: 0, dodgeS: 0, contactSteps: 0, contactEps: 0, passes: 0 }; let prevC = 0, rankT = 0; const prevSign = new Map(); const CT = +(process.env.CT || 3);
+const M = { liftS: 0, liftBadS: 0, lostS: 0, lostBadS: 0, dodgeS: 0, contactSteps: 0, contactEps: 0, passes: 0, dodgeNoCar: 0, dodgeNoCarAll: 0 }; let prevC = 0, rankT = 0; const prevSign = new Map(); const CT = +(process.env.CT || 3);
 const obstEv = []; const bins = {}; const events = []; let t = 0, nextPrint = 0;
 const racersAll = () => field.filter((f) => !f.stopped);
 const rel = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, c = Math.cos(a.heading), s = Math.sin(a.heading); return [dx * c + dy * s, -dx * s + dy * c]; };
@@ -109,6 +109,14 @@ while (t < 60 + LAPS * 120) {
     const o = f.obs.map((q) => { const [fw, lt] = rel(car, q); return { fw, lt, k: q.kind, fixed: q.fixed }; }).filter((q) => q.fw > 2 && q.fw < 40 && Math.abs(q.lt) < 8).sort((a, b) => a.fw - b.fw)[0];
     obstEv.push({ toEnd: +toEnd.toFixed(0), what: o ? o.k + (o.fixed ? '(fixed)' : '') + ' fw' + o.fw.toFixed(0) + ' lt' + o.lt.toFixed(1) : '?' });
   }
+  // DG: the driver's own dodge (state.dodge, m) stepping 1 m or more in 0.5 s, with and without a car within 15 m ahead (+-4 m)
+  if (t > 25) for (const f of field) {
+    if (f.stopped || f.prog == null || f.prog < 0) continue;
+    const st = f.driver.state; (f.dh ??= []).push({ t, d: st.dodge || 0 }); if (f.dh.length > 40) f.dh.shift();
+    const old = f.dh.find((h) => t - h.t <= 0.5 && t - h.t > 0.3); if (!old || Math.abs((st.dodge || 0) - old.d) < 1 || (f.lastD != null && t - f.lastD < 1.5)) continue;
+    f.lastD = t; let nearD = false; for (const o of field) { if (o === f) continue; const [fw, lt] = rel(f.car, o.car); if (fw > -1 && fw < 15 && Math.abs(lt) < 4) { nearD = true; break; } }
+    M.dodgeNoCarAll++; if (!nearD && !f.obstNow) { M.dodgeNoCar++; const tag = (st.atk ? 'atk' : '') + (st.cover ? 'cover' : '') + (st.wide && t < (st.wideUntil || 0) ? 'wide' : '') + (st.follow ? 'follow' : '') + (st.gapBase != null ? 'gap' : ''); (M.tags ??= {})[tag || 'other'] = (M.tags[tag || 'other'] || 0) + 1; }
+  }
   // swerve detection
   for (const f of field) {
     if (f.stopped || f.prog == null || f.prog < 0) continue;
@@ -155,4 +163,5 @@ console.log(row.join(' '));
   console.log('obstacle dodges begun: ' + obstEv.length + ' (' + near.length + ' within the last ' + WINDOW + ' m or 15 m past the line)'); console.log('  by object@lap position (m): ' + JSON.stringify(kinds)); }
 
 { const quiet = events.filter((e) => !e.near && !e.obstNow).length, lap2 = racers.flatMap((f) => f.laps.slice(1));
-  console.log('DGRES ' + JSON.stringify({ lv: levelId, d: DIFF, seed: SEED, swerveNoCar: quiet, swerveNoCarObst: unexplained.length - quiet, swerveAll: events.length, liftS: +M.liftS.toFixed(1), liftBadS: +M.liftBadS.toFixed(1), lostS: +M.lostS.toFixed(1), lostBadS: +M.lostBadS.toFixed(1), dodgeS: +M.dodgeS.toFixed(1), passes: M.passes, contactEps: M.contactEps, contactSteps: M.contactSteps, lap: +(lap2.reduce((a, b) => a + b, 0) / Math.max(1, lap2.length)).toFixed(2), best: +(best.reduce((a, b) => a + b, 0) / Math.max(1, best.length)).toFixed(2), putBack: racers.reduce((a, f) => a + (f.resets || 0), 0), T: +t.toFixed(0) })); }
+  if (process.env.TAGS) console.log('TAGS', JSON.stringify(M.tags));
+  console.log('DGRES ' + JSON.stringify({ lv: levelId, d: DIFF, seed: SEED, swerveNoCar: quiet, dodgeNoCar: M.dodgeNoCar, dodgeAll: M.dodgeNoCarAll, swerveNoCarObst: unexplained.length - quiet, swerveAll: events.length, liftS: +M.liftS.toFixed(1), liftBadS: +M.liftBadS.toFixed(1), lostS: +M.lostS.toFixed(1), lostBadS: +M.lostBadS.toFixed(1), dodgeS: +M.dodgeS.toFixed(1), passes: M.passes, contactEps: M.contactEps, contactSteps: M.contactSteps, lap: +(lap2.reduce((a, b) => a + b, 0) / Math.max(1, lap2.length)).toFixed(2), best: +(best.reduce((a, b) => a + b, 0) / Math.max(1, best.length)).toFixed(2), putBack: racers.reduce((a, f) => a + (f.resets || 0), 0), T: +t.toFixed(0) })); }

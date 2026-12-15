@@ -1,6 +1,6 @@
 // ai/driverTraffic.ts: the circuit driver's reading of traffic and obstacles: cars ahead,
 // alongside and behind, and loose objects on the road. Functions take the driver context.
-import { debugValue, envValue } from "../core/debug.ts";
+import { debugValue } from "../core/debug.ts";
 import { FIX } from "../core/fixes.ts";
 import { GRAVITY } from "../cars.ts";
 import { OBST_CLEAR, carGrip, profileOf } from "./line.ts";
@@ -543,8 +543,7 @@ function gapLook(skill: number) {
 // ?ghostdodge (owner 12-15, AI RACE EACH OTHER): m/s I must be closing on a car ahead going my way
 // before it is clearly slower; s of travel a swerve round it needs; m ahead (my own length of
 // room and a gap) a car near my speed is raced - followed in its wake - not read as in my way
-const CLEAR_V = +(envValue("DGCV") ?? 3), SWERVE_S = +(envValue("DGSW") ?? 1.3);
-const RACE_NEAR_M = +(envValue("DGNEAR") ?? 10);
+const CLEAR_V = 3, SWERVE_S = 1.3, RACE_NEAR_M = 16;
 
 /**
  * ?ghostdodge: whether a car ahead is in my way yet. A car stopped or crawling always is (the
