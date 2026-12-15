@@ -15,7 +15,8 @@ import { carContacts } from "../contact.ts";
 import { createAIDriver } from "../ai/circuit.ts";
 import { finishRun, newRun, readDriftCar, stepRun } from "../ai/driftRun.ts";
 import { splitOf, WEIGHTS } from "../ai/driftJudge.ts";
-import { TARGET_GAP_M, chaseSplit, chaseStep, lapGapOf, newChaseJudge } from "../ai/tandemJudge.ts";
+import { STALLED_MS, TARGET_GAP_M, chaseSplit, chaseStep, lapGapOf, newChaseJudge }
+  from "../ai/tandemJudge.ts";
 import { moveAiCar, readPush } from "./driftsim.ts";
 import type { DriftRun, RunReading } from "../ai/driftRun.ts";
 import type { DriftEvent } from "../world/driftevent.ts";
@@ -122,7 +123,8 @@ export function newPair(leadCar: GameCar, leadEntry: AiEntry | null, chaseCar: G
 /** @returns a side's car as the chase judge reads it */
 function markOf(side: Side): Mark {
   return { x: side.car.x, y: side.car.y, along: side.read.along, lateral: side.read.lateral,
-    angle: side.read.angle, len: side.car.spec.len };
+    angle: side.read.angle, len: side.car.spec.len,
+    stalled: side.read.speedMs < STALLED_MS || side.read.spun };
 }
 
 /**

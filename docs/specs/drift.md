@@ -478,3 +478,70 @@ pts 3.3 / 3.3). Hold throttle and handbrake variants (hbR 30, hbStart 0.3, hbAdd
 READ: the handbrake as a tool is better where the points are (d3 / d4: 7.3 / 11.0 against 6.4 / 7.1, deductions 32 to 26) at the same finish and a little less angle (3.0 against 3.6 at d4), so it is
 KEPT; the feathered throttle raises the angle only by spending the finish, and the map and the plan lower the angle or the points: all three OFF. The angle stays 2 to 4 of 25 at every
 setting: the wheelspin share of the rear axle (10.7) is what limits it, not the controller. Noise: about 10 runs of 96.
+
+## 12. The TANDEM BATTLES after the qualifying (?driftevent; DF, 12-15)
+
+Owner 12-15: "the drifting only does the qualifying, there is no final run yet, where you are head-to-head with
+another car"; no lap count in a drift event's pre-race menu, test mode included. All behind ?driftevent; off, nothing
+here runs (`tandemAskFor` is null, the ask's `pace` / `brake` are unset, the laps row is as before).
+
+### 12.1 The real format (Formula DRIFT / D1GP, from memory: the real rules are EST here)
+- QUALIFYING seeds a bracket of the TOP 16 (Formula DRIFT: Top 32 then Top 16 on bigger fields; D1GP: Top 16 / Top 8).
+- A BATTLE is two runs: each driver leads once and chases once. The two cars start close, the chase just behind.
+- The LEAD is judged on its own qualifying-style run (line, angle, style).
+- The CHASE is judged on PROXIMITY (how close it stays), on MIMICKING the lead's line and angle, matching or
+  out-angling it, and its own style.
+- Deductions: passing the lead (unless the lead errs), causing contact, a spin, going off the course.
+- The judges pick the battle's winner; a draw is ONE MORE TIME (the pair is run again).
+
+### 12.2 Mapped to our judge (data and weights; every number EST: the series publish no formula)
+- Bracket size: the largest power of two within the field, at most 16 (`game/tandembracket.ts bracketSize`): 16 or more
+  drivers Top 16, 8 to 15 Top 8, 4 to 7 Top 4, 2 or 3 a FINAL alone, 1 none (the qualifying sheet stays). AI 8 (9
+  drivers) = Top 8 and the 9th watches. Seeded by the qualifying rank, 1 v last in bracket order (1 v 8, 4 v 5, 2 v 7,
+  3 v 6: `seedOrder`), so the top seeds meet last.
+- A battle = 2 runs, run 1: the better seed (`a`) leads, run 2: `b` leads. A battle's TOTAL for a driver = its lead
+  run's points + its chase run's points (each of 100). The higher total wins; within 3 points (`OMT_MARGIN`) it is ONE
+  MORE TIME: the pair again, once; still within 3: the higher seed.
+- LEAD run: `ai/driftJudge.ts` exactly as qualifying (line 25, angle 25, style 50, deductions): `lead.run.points`.
+- CHASE run (`ai/tandemJudge.ts`, `CHASE`): PROXIMITY 40 (time-weighted: full at 10 m centre to centre, none at 35 m),
+  LINE 20 (its lateral against the lead's at the same lap metre: full within 1.5 m, none at 6 m; the lead leaves a
+  trace by lap metre), ANGLE 20 (its angle against 0.9 of the lead's where the lead is over 0.1 rad: matching or
+  out-angling is full), STYLE 20 (its own style part of the judge, speed / commitment / smoothness). Deductions:
+  a PASS (ahead of the lead by 2.5 m for 0.5 s, once in 4 s) -10, CONTACT (centres nearer than 0.85 of a car length,
+  once in 2 s) -5, a swing -5, 1 a second off the course; at most 40. A spin, a stop or leaving the course ends the
+  run with 0, as qualifying (`RULES`). No pass or touch counts against it while the lead is stalled (under 3 m/s
+  or spun).
+- The lead's MISTAKE (spin, off, stop: its run ends 0) ends the pair run: the chase is judged as far as it went and
+  keeps `MISTAKE_KEEP` 0.6 of its marks plus the rest by how far it got. The lead finishing its lap first: the chase
+  is judged to the end of its own lap, the proximity measured while the lead is still on its lap.
+- Both runs are judged to their end: a chase that is out leaves the lead its lap (the rest of your pair is run
+  at once on the board when it is your run that ended first).
+
+### 12.3 The AI as lead and as chase (the one AI)
+- LEAD: its qualifying drive (the push reads the field's best).
+- CHASE: the one AI driver with a FOLLOWING TARGET: the event's ask gains `pace` (the speed plan's scale) and
+  `brake`; `game/tandemsim.ts askChase` sets them each step from the lead's place: pace = 1 + 0.045 x (gap - 11 m)
+  + 0.05 x (lead speed - own), within 0.5 to 1.2 (0.6 at under 5 m), and its asked angle is the lead's, 1.1 x, within
+  0.6 to 1.1 of the event's. Too close and closing (under 8 m): a brake, 0.12 per m/s closing + 0.05 per m short, at
+  most 0.5 (`driftOr` puts it over the driver's own). It never rams: measured contacts below.
+- Both cars in a live battle are the world's: the AI car is in `game.ai` with the lead's or chase's ask (game/ai.ts
+  `aiWant` reads `tandemAskFor`) and no other car in its way; in the background the same ask and judging are stepped
+  by `game/tandemsim.ts stepPair` with `carContacts` between the two.
+
+### 12.4 The flow, the board, the score box, the cards
+- After the last qualifying run (`game/driftqual.ts endQualifying`) the bracket board comes up (`game/tandem.ts`):
+  the drift sheet's own table (`menu/driftsheet.ts`, heads POS / CAR / QUAL / one column a round): each driver's
+  battle points in a round column, with `WON` / `LOST` / `LIVE` and `V` the opponent's number. While the AI's
+  battles are computed (a 40 ms slice a frame) the line reads RUNNING THE BATTLES; on your turn the button is
+  BATTLE n, then RUN 2, then ONE MORE TIME if it is drawn. A driver who did not make the bracket (the 9th of 9)
+  watches the same board run to the final sheet (TANDEM RESULT: placings, winner).
+- Your run: the board's button hides the menu, the AI car is put on the track (the lead on the spawn, the chase 12 m
+  behind), the cards on the first time, the lights, the world runs. At the end the world shows it for 0.9 s, then the
+  board again. RESET ends your run (0).
+- SCORE BOX (`hud/laps.ts drawHudLapDrift`): row 1 `LEAD` or `CHASE` left and the live points right; row 2
+  `BATTLE n . RUN k/2`. The chase's live points are its marks so far. No banner.
+- GUIDE: `guidetandem.ts` RULES.tandem, 4 cards (the format, when you lead, when you chase, the chase's lost points), the
+  same card path, shown the first time a battle starts (`rulesSeen('tandem')`) and replayed from PAUSE > RULES
+  (`menuflow.ts eventKind` is `tandem` while the battles are on). Card 8 of the drift deck now names the battles.
+- NO LAP COUNT: `menu/setup.ts addLapsRow` hides the LAPS row when the level has a drift event and ?driftevent is on,
+  in every mode.

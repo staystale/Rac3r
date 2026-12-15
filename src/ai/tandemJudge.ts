@@ -21,6 +21,8 @@ export const CHASE_DEDUCT = { pass: 10, contact: 5, swing: 5, offPerS: 1, max: 4
 // the lead's mistake (spin, off, stop) ends the pair run: the chase keeps this share of its marks
 // plus the rest by how far it got
 export const MISTAKE_KEEP = 0.6;
+// m/s: a lead under this speed is as good as stopped
+export const STALLED_MS = 3;
 // a battle within this many points is a draw: ONE MORE TIME (EST)
 export const OMT_MARGIN = 3;
 // the gap (m, centres) a chasing AI holds behind the lead
@@ -29,6 +31,7 @@ export const TARGET_GAP_M = 11;
 /** One car as the chase judge reads it this step. */
 export interface Mark {
   x: number; y: number; along: number; lateral: number; angle: number; len: number;
+  stalled: boolean;   // under STALLED_MS or spun: a mistake (a pass or a touch is no fault)
 }
 
 /** The chase judge's running reading. */
@@ -116,15 +119,16 @@ export function chaseStep(judge: ChaseJudge, lead: Mark, chase: Mark, leadMistak
   const dist = Math.hypot(lead.x - chase.x, lead.y - chase.y);
   const ahead = -lapGapOf(lead.along, chase.along, judge.lap);
   judge.measS += dt;
+  const lame = lead.stalled;
   judge.proxSum += dt * falloff(dist, CHASE_RULES.proxFullM, CHASE_RULES.proxZeroM);
   mimic(judge, chase, dt);
-  judge.aheadS = ahead > CHASE_RULES.passM ? judge.aheadS + dt : 0;
+  judge.aheadS = ahead > CHASE_RULES.passM && !lame ? judge.aheadS + dt : 0;
   if (judge.aheadS >= CHASE_RULES.passS && judge.passCool <= 0) {
     judge.passes++;
     judge.passCool = CHASE_RULES.passEveryS;
   }
   const near = dist < CHASE_RULES.contactLen * (lead.len + chase.len) / 2;
-  if (near && judge.contactCool <= 0) {
+  if (near && !lame && judge.contactCool <= 0) {
     judge.contacts++;
     judge.contactCool = CHASE_RULES.contactEveryS;
   }
