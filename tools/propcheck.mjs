@@ -8,7 +8,6 @@
 // rings, each its own radius) and every other light's. node tools/propcheck.mjs
 import * as L from '../src/lab.ts';
 import { planLamps, cornerTyres } from '../src/world/lampplan.ts';
-import { turiniStageLevels } from '../src/world/levels/turinirework.ts';
 
 // m: a pylon's drawn footprint round its foot (render/props/buildings.ts drawPylon: its base 0.9 m, its heads to 0.75 m, its shadow);
 // a street light's post; a loose object's radius by kind (cones.ts radiusOf), else LOOSE_M
@@ -37,10 +36,9 @@ function onLights() {
   return out;
 }
 
-// Col de Turnip 1 and 2 (behind ?turinirework, so not in LEVELS on the plain link) are checked too, by
-// the WHOLE footprint: no solid sample within 1 m of any leg's edge (world/levels/turinifoot.ts)
-const REWORK = new Set(turiniStageLevels().map((stage) => stage.id));
-for (const stage of turiniStageLevels()) if (!L.LEVELS.some((lv) => lv.id === stage.id)) L.LEVELS.push(stage);
+// Col de Turnip 1 and 2 are checked by the WHOLE footprint: no solid sample within 1 m of any leg's
+// edge (world/levels/turinifoot.ts)
+const REWORK = new Set(['turini-1', 'turini-2']);
 const FOOT_CLEAR_M = 1;
 let bad = 0, overLights = 0;
 for (const lv of L.LEVELS) {

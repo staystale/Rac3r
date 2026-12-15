@@ -21,7 +21,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   bathurst: 'circuits', moanaco: 'circuits',
   'sweaty-lamb': 'rally', killder: 'rally',
   // (the hill climb: point to point as a stage - its own category with its menu, a later round)
-  'spikes-peak': 'rally', turini: 'rally', 'turini-1': 'rally', 'turini-2': 'rally',
+  'spikes-peak': 'rally', 'turini-1': 'rally', 'turini-2': 'rally',
   ouninpohja: 'rally', sardinia: 'rally',
   safari: 'rally', acropolis: 'rally', fafe: 'rally', panzer: 'rally',
   condor: 'rally', whaanga: 'rally', corsica: 'rally', mexico: 'rally',

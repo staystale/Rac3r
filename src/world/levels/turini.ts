@@ -13,17 +13,12 @@
 // and snow in the shade (the weather).
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
 import { onTrack, querySubtrack } from '../tyrewall.ts';
-import { FIX } from '../../core/fixes.ts';
 import { SURFACES } from '../surfaces.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { hillClimbOf } from '../../highway/hillground.ts';
 import { REACH } from '../../highway/gorge.ts';
-import { TURINI_ROAD, TURINI_RISE } from './venues/turini.ts';
-import { fitClimbRoad } from './climbcurves.ts';
 import { RALLY_BUSHES } from './bushes.ts';
 import { wrcStageDressing } from './wrcdress.ts';
-import { flattenHairpinRise } from './hairpinrise.ts';
-import { offTheRoad } from './turiniclear.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { looseStones, spikeRocks, spikeStones } from './spikesdress.ts';
 import { turiniCrowds, turiniCut, turiniFirs, turiniVillage } from './turinidress.ts';
@@ -38,10 +33,6 @@ export const TURINI_RUNUP_M = 60;
 const TURINI_LAY_AHEAD_M = 300;
 // the hour a Turini run starts at: night
 const TURINI_HOUR = 20.5;
-/** The stage's name (a parody; the owner's register decides). */
-export const TURINI_NAME = 'Col de Turnip';
-/** The stage's length at half scale, m (the menu shows it before the stage is built). */
-export const TURINI_KM_M = 5970;
 
 /**
  * The loose objects that do not lie inside a solid prop (a fir, a rock of the cut, a house).
@@ -65,7 +56,7 @@ function awayFromProps(cones: Cone[], props: Prop[], sub: Subtrack): Cone[] {
   });
 }
 
-/** What differs between the one stage (turini) and the two reworked ones (turinirework.ts). */
+/** What differs between the two stages (turinirework.ts). */
 export interface TuriniSpec {
   id: string; name: string;
   // the fitted road of this stage and its rise (above its own start), m
@@ -74,27 +65,6 @@ export interface TuriniSpec {
   runUp: Point[];
   // the village at the start; the seed of the stage dressing (wrcdress)
   village: boolean; seed: number;
-  // ?turinirework: the dressing is kept off every leg by its whole footprint (turinifoot.ts)
-  byFootprint: boolean;
-}
-
-/**
- * Builds COL DE TURINI (on first use: world/load.ts buildLevel).
- * @returns the level
- */
-export function buildTurini(): Level {
-  const fitted = fitClimbRoad(TURINI_ROAD, TURINI_RISE), road = fitted.road;
-  // (no climb inside a hairpin: its two legs meet at one height - hairpinrise.ts)
-  const flat = flattenHairpinRise(road, fitted.rises);
-  // (?turinigrade: the whole climb scaled about the start - every grade by the dial, the hairpins
-  // stay flat, so the two legs of a hairpin only meet closer; the hill ground, the props and the
-  // stops all read this one rise)
-  const rises = FIX.turinigrade > 0 ? flat.map((value) => flat[0]
-    + (value - flat[0]) * FIX.turinigrade) : flat;
-  // (the run-up ends one point before the start line: the closing segment is the last real one)
-  const runUp = straightOn(road[0], road[1], TURINI_RUNUP_M).reverse();
-  return buildTuriniFrom({ id: 'turini', name: TURINI_NAME, road, rises, runUp, village: true,
-    seed: 1047, byFootprint: false });
 }
 
 /**
@@ -133,10 +103,10 @@ export function buildTuriniFrom(spec: TuriniSpec): Level {
   const dressing = wrcStageDressing(sub, spec.seed, finish, ghostIdx, 'alpine');
   // (the corner dressing standing on the road moves to the outside of its bend)
   const solid = [...trees, ...cut, ...houses];
+  // (kept off every leg of the road by its whole footprint: turinifoot.ts)
   const clear = <T extends { kind?: string; x: number; y: number }>(items: T[],
-    blockers: { x: number; y: number; s?: number }[]) => spec.byFootprint
-      ? offTheRoadByFootprint(sub, finish, items, blockers)
-      : offTheRoad(sub, finish, items, blockers, FIX.turiniprops);
+    blockers: { x: number; y: number; s?: number }[]) =>
+    offTheRoadByFootprint(sub, finish, items, blockers);
   // (the loose dressing stays put: each a metre across for the overlap test)
   const loose = dressing.cones.map((cone) => ({ x: cone.x, y: cone.y, s: 1 }));
   const crowds = clear(turiniCrowds(sub, finish), [...solid, ...loose]);

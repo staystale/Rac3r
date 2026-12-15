@@ -1,6 +1,6 @@
-// world/levels/turinifoot.ts - THE DRESSING OF COL DE TURNIP 1 AND 2 (?turinirework) OFF EVERY LEG
-// OF THE ROAD, BY THE WHOLE FOOTPRINT. turiniclear.ts judged a piece by its middle (and, behind
-// ?turiniprops, a few reach points); at a hairpin a straight 14 m crowd box or an 18 m sponsor
+// world/levels/turinifoot.ts - THE DRESSING OF COL DE TURNIP 1 AND 2 OFF EVERY LEG
+// OF THE ROAD, BY THE WHOLE FOOTPRINT. A piece judged by its middle only
+// would stand on the other leg: at a hairpin a straight 14 m crowd box or an 18 m sponsor
 // board reaches the other leg. Here every solid's footprint (the centre, the corners and the edge
 // middles, a sample every few metres along a long edge) is tested against EVERY leg of the road:
 // a piece with a sample nearer than FOOT_CLEAR_M to the road's edge is moved along the OUTSIDE of

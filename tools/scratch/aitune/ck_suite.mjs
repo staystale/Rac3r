@@ -15,7 +15,7 @@ const JOBS = [
   ['corsica', 'rally-4x4', 'dry'], ['corsica', 'rally-4x4', 'rain'],
   ['fafe', 'rally-4x4', 'dry'], ['fafe', 'rally-4x4', 'rain'],
   ['estonia', 'rally-4x4', 'dry'], ['estonia', 'rally-4x4', 'rain'],
-  ['sardinia', 'rally-4x4', 'dry'], ['turini', 'rally-4x4', 'snow'], ['turini', 'rally-4x4', 'dry'],
+  ['sardinia', 'rally-4x4', 'dry'], ['turini-1', 'rally-4x4', 'snow'], ['turini-2', 'rally-4x4', 'dry'],
   ['dakar-3', 'rally-4x4', 'dry'],
 ];
 const only = process.env.CKONLY ? process.env.CKONLY.split(",") : null;

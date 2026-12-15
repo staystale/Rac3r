@@ -44,7 +44,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   'brands-snatch-indy': 'UK CIRCUIT · INDY', snotterton: 'UK CIRCUIT · 300',
   'snotterton-200': 'UK CIRCUIT · 200', 'snotterton-100': 'UK CIRCUIT · 100',
   'sweaty-lamb': 'RALLY STAGE', 'spikes-peak': 'HILL CLIMB', 'shelsley-squalls': 'HILL CLIMB',
-  'prescot-free': 'HILL CLIMB', turini: 'RALLY STAGE · MONTE',
+  'prescot-free': 'HILL CLIMB',
   'turini-1': 'RALLY STAGE · MONTE 1/2', 'turini-2': 'RALLY STAGE · MONTE 2/2',
   'dakar-1': 'DAKAR STAGE',
   ouninpohja: 'RALLY STAGE · FINLAND', sardinia: 'RALLY STAGE · SARDINIA',
@@ -375,7 +375,7 @@ function addVenueCard(menu: Menu, grid: HTMLElement, cat: string, layouts: Level
 }
 
 // the WRC stages: their label reads WRC instead of RALLY STAGE with ?wrclabel
-const WRC_IDS = new Set(['turini', 'turini-1', 'turini-2', 'ouninpohja', 'sardinia', 'safari',
+const WRC_IDS = new Set(['turini-1', 'turini-2', 'ouninpohja', 'sardinia', 'safari',
   'acropolis', 'fafe', 'panzer', 'condor', 'whaanga', 'corsica', 'mexico', 'japan', 'croatia',
   'estonia']);
 
