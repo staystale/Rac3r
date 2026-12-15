@@ -24,7 +24,13 @@ try {
     return pg;
   })() : await openPage(browser, srv.url, level, errors, '&skip=world,ground,car' + extra);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
+  // (SEED: the game's random seed before the launch, to draw another start slot; PROBE=1 prints the
+  // number of cars that start behind you and stops)
+  if (process.env.SEED) await page.evaluate((seed) => window.__rt.seed(seed), Number(process.env.SEED));
   await page.evaluate(launchLevel, [level, { ai: Number(ai), diff: Number(diff), car: 'delta-integrale' }]);
+  const behind = await page.evaluate(() => window.__game.flow.entries.filter((e) => !e.player && (e.car._slot || 0) > 0).length);
+  console.log('cars starting behind you:', behind, 'of', ai);
+  if (process.env.PROBE) { await page.context().close(); process.exit(0); }
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(installDriver);
   let frames = 0;
