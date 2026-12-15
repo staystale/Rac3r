@@ -162,3 +162,65 @@ Checks: tsc 0, lint 0, verify OK, thumbcheck OK (102 levels), worldhash and simh
  only), runBF (lead-in 0.7 / 30 m, all 23 cases).
  After removal src equals the step-2 A state minus airecover. Compare: runCP_vs_runAF.txt,
  runBF_vs_runAF.txt; tools: ck_air.mjs (flights, landing error), ck_height.mjs, ck_turini.mjs.
+
+## Step 4: pace and running wide (worker CW, ?aiwide)
+Tools (tools/scratch/aitune/): cw_gap.mjs (the 10-level selection, 2 processes, stages as a STAGGERED
+field, single file 9 m apart, 30 s between starts, each timed from its own release), cw_tab.mjs
+(gap table), cw_pred.mjs (lineRun prediction), cw_sp.mjs / cw_line.mjs / cw_road.mjs (spacing and
+radius dumps); ck_run.mjs gained CKREF (the demo driver), CKSTAG, CKTR (per-step trace), the line's R /
+plan / limit at each excursion. Results: results-cw/ (gap_before, gap_after_aiwide, suite, prediction).
+REFERENCE: the owner's 1:34.05 (Croatia, Mikra R1) is the only human time. The demo driver
+(autodrive.ts, K 0.40, a careful driver) laps Croatia in 141 s clean: not a good-player reference.
+The autopilot is the AI at difficulty 4. So per level the reference = the fastest CLEAN solo AI run
+(off road <= 2 s). On Croatia it is 87.7 s before and 92.8 s after the fix, the AI's d4 93.2 s.
+CAUSE (found by per-step traces, not tuning): the racing line's `sp` (m between two points) was
+total / count. A stage's lap lists its return leg (the ghost) as a few long segments, so on every
+rally stage and every Dakar stage sp was 1.4-2.1 x the real spacing (Croatia 1.98 m against 1.00 m;
+cw_sp.mjs). The planner turns metres into points with it, so: every line radius was read 1.4-2 x
+too big (corner speeds x 1.2-1.4 too fast; Croatia s 768: plan 113 km/h at "R 102", real R about 50),
+the braking pass braked at 1.5-2 x the decel it planned (the plan fell at 1.1-1.2 g where it meant 0.66 g), the steering and speed look-ahead were half as long, smoothing windows half as wide. The
+car then met the corner in the friction circle's edge (ay 1.1 g at s 700, 150 km/h, no grip left to
+brake, slip F 0.5 rad at s 760, 29 m wide). Higher pace made it worse: d0-d2 were saved by the pace
+dial, d3-d4 not (Croatia off road 0 / 5 / 9 / 16 / 17 s at d0-d4, d4 SLOWER than d0). Circuits (closed,
+evenly spaced points) were right; Naffcar/stock car's spacing is uneven but was left as it was.
+FIX (?aiwide, ai/centreStep.ts): where the lap has a return leg, sp is the points' middle spacing.
+Off = as before (worldhash and simhash SAME). Nothing else changed: no pace dial, no per-level code.
+GAP TABLE, solo, mean of 2 seeds, time s and % over the reference (fastest clean AI on that level);
+d0 d1 d2 d3 d4; off road s per run in brackets. BEFORE -> AFTER:
+ croatia (Mikra R1): 89.9 90.5 91.0 97.0 101.4 (0 5 9 16 18) -> 106.2 101.3 97.5 94.8 93.2 (0 0 0 0 0)
+ corsica: 143.9 132.4 132.0 136.3 171.3 (10 7 5 12 51) -> 162.7 154.7 148.7 144.7 142.2 (9 10 9 7 7)
+ japan: 107.3 101.3 101.7 123.3 138.4 (2 0 1 23 33) -> 129.3 122.3 116.1 112.3 109.9 (5 5 3 3 3)
+ fafe: 123.5 126.8 120.4 118.5 119.8 (7 21 25 33 45) -> 148.7 139.8 134.2 130.0 128.4 (0 1 3 2 4)
+ sardinia: 180.6 173.8 169.5 171.9 184.8 (2 10 15 34 53) -> 224.9 209.2 200.1 194.1 190.6 (5 1 1 0 1)
+ estonia: 104.8 105.2 106.8 117.4 123.6 (29 29 38 44 50) -> 119.5 112.2 106.5 102.3 100.3 (0 0 0 1 1)
+ dakar-3: 189.2 182.9 182.9 186.9 189.1 (0 9 26 40 52) -> 219.0 204.9 194.6 187.2 182.9 (0 0 0 1 4)
+ monza, castle-cum, croughedrx (no return leg): identical to the digit.
+ AFTER, gaps to the reference d0..d4: 14 9 5 2 0 % (croatia), 16 10 6 3 1 (corsica), 18 12 6 3 1
+ (japan), 16 9 5 1 0 (fafe), 19 11 6 3 1 (sardinia), 20 12 6 2 0 (estonia), 18 11 5 1 -1 (dakar).
+ Skill order is right on every stage (inversions 86 -> 20 over the 12 suite cases, 0 of 10 on every
+ dry stage). The top difficulty is at the reference and, on Croatia, 1 % under the owner's 1:34.05.
+ d0-d2 are SLOWER than before on stages (the old d0 was fast because it ran 1.2-1.4 x the corner speed
+ the tyres hold): d0 +15-25 %. No pace was raised: the top is already at the good time.
+FIELD (staggered, 5 cars one per difficulty): same picture (croatia d4 94.8 -> 95.2 clean).
+PREDICTION (the time the game gives a car that did not drive: lineRun x 1.12 at its difficulty's
+pace, game/grid.ts placeStageCar), d0 / d2 / d4 against the driven solo time at d0 / d2 / d4:
+ croatia: 161.7 148.5 141.7 (driven before 90 91 101: +60..+40 %) -> 111.4 101.5 96.5 (driven 106 97.5 93: +5 +4 +4 %)
+ corsica 235 213 201 -> 183 166 156 (driven 163 149 142: +12 +11 +10 %); japan 201 183 174 -> 148 134 127
+ (driven 129 116 110: +15 +16 +15 %); fafe 224 201 189 -> 165 147 138 (driven 149 134 128: +11 +10 +8 %);
+ sardinia 342 309 292 -> 248 224 211 (driven 225 200 191: +10 +12 +11 %); estonia 194 175 166 -> 134
+ 121 114 (driven 120 106 100: +12 +14 +14 %); dakar-3 309 278 262 -> 245 220 206 (driven 219 195 183: +12 +13 +13 %).
+ WHY it was pessimistic: lineRun adds sp per point and takes the profile's speeds, both from the same
+ wrong sp (twice the distance at the already-too-fast speeds); the pace cap of 1 is not the cause
+ (d4 pace .985). With ?aiwide it comes out near the 1.12 factor placeStageCar means; it is not
+ fudged, and STAGE_DRIVEN_RATIO is untouched (the factor now over-states a little: driven / predicted
+ is 0.9-1.06, so 1.12 is slightly high on the rally stages measured).
+FULL SUITE for side effects (the 12 cases with a return leg; the other 11 cannot change and monza,
+castle-cum, croughedrx were run: identical), seeds 1+2, d0-4, solo + field, off -> on:
+ off road s 617 -> 347, inversions 86 -> 20, rolls 48 -> 4, hits 2056 -> 1395, bill 2250 -> 979 k,
+ put-backs 1407 -> 1153 (stuck 953 -> 1016), DNF 29 -> 34. Wet: corsica rain off 51.5 -> 8.3 s,
+ estonia rain 43.8 -> 0.5, fafe rain 31 -> 1.5; snow (turini, level-data wedges, see step 3) unchanged.
+ WORSE or to watch: turini dry DNF 9 -> 14 (slower round the wedges, 600 s cap; stage not a measure);
+ field contacts up on stages (bunched fields, slower low difficulties: corsica 15 -> 99 contacts per
+ field, fafe 23 -> 51, sardinia 14 -> 70); dakar-3 d0 189 -> 219 s, fafe d0 123 -> 149 s (above).
+Checks: tsc 0, lint 0, verify OK, thumbcheck OK, worldhash SAME and simhash SAME with the switch off,
+ _fmload "" and "&aicorner=1&aiwide=1" 0 page errors at both sizes (below).

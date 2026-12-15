@@ -14,6 +14,7 @@ import { distToLine } from "../world/venuegeo.ts";
 import { FAST_SHARE, fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
+import { centreStep } from "./centreStep.ts";
 import { cornerMargin, groundPeakK } from "./cornerGrip.ts";
 import { groundAt } from "../world/wear.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
@@ -33,7 +34,6 @@ import type {
   AiCar, PlanFactors, Branches, CarStat, Corner, LinePoint, Path, PathPoint, RacingLine,
   SpeedProfile,
 } from "./types.ts";
-
 const LINE_MARGIN = 1.6;     // m kept from the road edge (car half width ~0.9 + room)
 // fraction of the measured cornering grip a PRO uses
 // (calibrated: tools/aidrivecheck.mjs, clean at 0.88)
@@ -92,8 +92,9 @@ const CORNER_R = 70;
 
 // ---------------------------------------------------------------- paths
 // headings, radius over ~8 m, surface mu at every point
-export function finishPath<P extends PathPoint>(pts: P[], closed: boolean, total: number): Path<P> {
-  const count = pts.length, step = total / (closed ? count : count - 1);
+export function finishPath<P extends PathPoint>(pts: P[], closed: boolean, total: number,
+  spacing?: number): Path<P> {
+  const count = pts.length, step = spacing ?? total / (closed ? count : count - 1);
   for (let i = 0; i < count; i++) {
     const here = pts[i],
       next = closed ? pts[(i + 1) % count] : pts[Math.min(count - 1, i + 1)],
@@ -143,7 +144,7 @@ function gripMap(ctx: LineCtx) {
   // sideways there: a KINK (R 19-26 m on a straight, R 150-2000 either side) that the speed profile
   // read as a corner — 20 -> 11 m/s at Slidden's dirt -> tarmac (d 363), the same at 3 of its 4
   // changes (MEASURED, line dump).
-  const smoothSpan = Math.max(1, Math.round(MU_SMOOTH / (sub.totalDist / count)));
+  const smoothSpan = Math.max(1, Math.round(MU_SMOOTH / centreStep(sub, count)));
   const grip = rawGrip.map((row, i) => row.map((cell, col) => {
     let sum = 0;
     for (let shift = -smoothSpan; shift <= smoothSpan; shift++)
@@ -162,7 +163,7 @@ function hairpinLimits(ctx: LineCtx) {
   // m every 5 m, line R 4 m, the AI crawling at 5 m/s)
   const low = new Float64Array(count).fill(-reach), high = new Float64Array(count).fill(reach);
   kerbReach(ctx, low, high);
-  const span = Math.max(1, Math.round(4 / (sub.totalDist / count)));
+  const span = Math.max(1, Math.round(4 / centreStep(sub, count)));
   for (let i = 0; i < count; i++) {
     const before = centre[(i - span + count) % count],
       after = centre[(i + span) % count],
@@ -170,7 +171,7 @@ function hairpinLimits(ctx: LineCtx) {
       headAfter = Math.atan2(after.y - centre[i].y, after.x - centre[i].x);
     let turn = headAfter - headBefore;
     turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-    const centreRadius = (2 * span * sub.totalDist / count) / Math.max(1e-4, Math.abs(turn)),
+    const centreRadius = (2 * span * centreStep(sub, count)) / Math.max(1e-4, Math.abs(turn)),
       lim = Math.max(0.5, 0.6 * centreRadius);
     // turning left (turn > 0) the centre is on the left; the normal (nx, ny) = left of travel
     // when cross(t, n) > 0
@@ -221,7 +222,7 @@ function coneLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) {
     const radius = obj.kind === 'bale' ? 0.8
         : obj.kind === 'tyrestack' ? 0.48 : obj.kind === 'tyre' ? 0.42 : 0.3,
       segIdx = hit.seg,
-      stepM = sub.totalDist / count;
+      stepM = centreStep(sub, count);
     for (let shift = -Math.ceil((radius + 2) / stepM);
       shift <= Math.ceil((radius + 2) / stepM); shift++) {
       const i = (segIdx + shift + count) % count,
@@ -261,7 +262,7 @@ function looseLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) {
   const { sub, centre, count, halfWidth, looseMargin } = ctx;
   if (!looseMargin) return;
   const limit = Math.max(0.5, halfWidth - looseMargin);
-  const sweeping = sweepingOf(centre, sub.totalDist / count);
+  const sweeping = sweepingOf(centre, centreStep(sub, count));
   for (let i = 0; i < count; i++) {
     const dist = centre[i].dist, sector = sub.sectors.find((each) => dist >= each.startDist
       && dist < each.endDist);
@@ -322,7 +323,7 @@ function radiusAt(centre: LineCtx["centre"], i: number): number {
  * @param high the upper limits, per point (changed)
  */
 function wallLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) {
-  const { level, sub, centre, count, halfWidth, reach } = ctx, stepM = sub.totalDist / count,
+  const { level, sub, centre, count, halfWidth, reach } = ctx, stepM = centreStep(sub, count),
     span = Math.ceil(WALL_SAMPLE / stepM), limit = Math.max(0.5, reach - WALL_ROOM);
   for (const barrier of level.barriers || []) {
     if (!BARRIER_HALF[barrier.kind]) continue;
@@ -394,7 +395,7 @@ function smoothLine(
       }
     }
   };
-  const step = sub.totalDist / count;   // m per point
+  const step = centreStep(sub, count);   // m per point
   for (const metres of [40, 20, 10, 5, 2.5]) {
     const gap = Math.max(1, Math.round(metres / step));
     smooth(gap, 300);
@@ -486,7 +487,7 @@ function buildLine(level: Level, looseMargin: number) {
     x: point.x + point.nx * off[i], y: point.y + point.ny * off[i],
     nx: point.nx, ny: point.ny, dist: point.dist, off: off[i],
   } as LinePoint));
-  const path = finishPath(pts, true, sub.totalDist);
+  const path = finishPath(pts, true, sub.totalDist, centreStep(sub, count));
   const { cid, corners } = findCorners(pts, count);
   const line: RacingLine = Object.assign(path, {
     hw: halfWidth, lat: map.lat, mu: map.grip, best: map.best, cid, corners,
@@ -673,7 +674,6 @@ function branches(level: Level, line: RacingLine): Branches {
   }
   return out;
 }
-// the racing line + its branches, for overlays and tools
 // STAGE RUN (main.ts: a rally stage with real start intervals): where a driver would be T s after
 // leaving the start line from rest, or when it would reach toDist — its own speed profile x pace,
 // with an acceleration limit (ACC_EST m/s^2, fading with speed) on a forward pass.

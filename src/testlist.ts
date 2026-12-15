@@ -132,6 +132,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything different with the switch off.',
   },
   {
+    id: 'aiwide',
+    added: '2026-12-15',
+    name: 'AI RUNS WIDE: the racing line\'s spacing is read right on every rally and Dakar stage '
+      + '(it was 1.4-2 x too long), so the AI takes corners at the speed they can hold, brakes '
+      + 'where it planned to and sees as far ahead as it meant to',
+    where: 'Test link + &aiwide=1: Croatian Crumble in the Mikra R1 (Rally up to 1.2), also '
+      + 'Corsica, Japan, Fafe, Sardinia, Estonia, any Dakar stage; AI on any difficulty, with '
+      + 'many AI (staggered starts)',
+    try: 'The top difficulty should stay on the road in the bends and finish near a good '
+      + 'player\'s time (Croatia: about 1:34); each harder difficulty should be faster than the '
+      + 'one below it. Circuits and the rallycross are unchanged.',
+    wrong: 'AI still running wide or off the road in corners, harder difficulties not faster, '
+      + 'a stage AI crawling, anything different on a circuit, anything different with the '
+      + 'switch off.',
+  },
+  {
     id: 'drift',
     added: '2026-12-15',
     name: 'DRIFT TRACK (Ebisoo Minimart) and the AI that drifts there: a slide controller in '

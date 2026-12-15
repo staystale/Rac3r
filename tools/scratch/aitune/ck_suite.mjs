@@ -22,7 +22,7 @@ const only = process.env.CKONLY ? process.env.CKONLY.split(",") : null;
 for (let i = JOBS.length - 1; i >= 0; i--) if (only && !only.includes(JOBS[i][0] + "_" + JOBS[i][2])) JOBS.splice(i, 1);
 let running = 0, next = 0;
 function launch() {
-  while (running < 3 && next < JOBS.length) {
+  while (running < +(process.env.CKPAR || 3) && next < JOBS.length) {
     const [lv, car, wx] = JOBS[next++]; running++;
     const log = createWriteStream(`${DIR}${lv}_${wx}.log`);
     const child = spawn(process.execPath, ['tools/scratch/aitune/ck_run.mjs', lv, car, wx, '1,2', '3'],

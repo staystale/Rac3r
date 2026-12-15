@@ -123,6 +123,13 @@ export const FIX = {
   // with the surface's peakK and the corner speed, none on tarmac), and plans the lowest ice /
   // snow grip a corner touches (ai/cornerGrip.ts); off, the plan is as it was
   aicorner: atLoad('aicorner'),
+  // ?aiwide=1 (owner 12-15: the AI runs wide and off the track in corners, and is 40 % slower
+  // than a good player): the racing line's metres between two points are the points' REAL
+  // spacing. A stage's lap lists its return leg as a few long segments, so total / count was
+  // 1.4-2.1 x too big (every rally stage and Dakar): the planner read every radius too big
+  // (corner speeds x 1.2-1.4), braked at 1.5-2 x its planned decel and looked half as far ahead
+  // (ai/centreStep.ts); the stage-time prediction (lineRun) follows
+  aiwide: atLoad('aiwide'),
   // ?drift=1 (owner 12-14: slide controller, drift track, drifting AI): the one AI holds a
   // target slip angle with the wheels and the throttle (ai/driftControl.ts) where the EVENT asks
   // for drift (a level's `drift` data: ai/driftEvent.ts), and the menu lists the drift track
