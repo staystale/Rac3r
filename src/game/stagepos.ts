@@ -107,12 +107,17 @@ export function stagePosition(flow: RaceFlow): number {
 function projectedPosition(flow: RaceFlow, mine: RaceFlow['entries'][number], own: Splits): number {
   const split = own.filled - 1, finish = LEVEL.stage!.finish;
   if (split < 1) return 1;
-  const mineT = own.times[split];
+  // (through the finish: the finish times themselves, as the results table has them)
+  const home = mine.finish != null && mine.time != null;
+  const mineT = home ? mine.time! : own.times[split];
   let ahead = 0;
   for (const entry of flow.entries) {
     if (entry === mine) continue;
     const other = splitsOf(entry.car, flow);
-    const there = other.filled > split ? other.times[split]
+    let there: number;
+    if (home) there = entry.finish != null ? entry.time! : projectedStageTimeAt(flow, entry, finish,
+      finish);
+    else there = other.filled > split ? other.times[split]
       : projectedStageTimeAt(flow, entry, finish, split * SPLIT_M);
     if (there < mineT) ahead++;
   }
