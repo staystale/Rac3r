@@ -15,14 +15,15 @@ export type MissionGoal =
   // steps done in order: gates driven through, bays parked in, a box reached
   | { kind: 'steps'; steps: MissionStep[] };
 
-/** A bay or box a step is judged in: the car's share inside it is the footprint sampled. */
+/** What every step has: the name its line on the end sheet carries. */
 export interface MissionStepBase { label: string }
 
 /** One step of a 'steps' goal. */
 export type MissionStep = MissionStepBase & (
-  // park: tolM is the paint's slack: the box is judged tolM m bigger all round (a car over the
-  // line's paint is still in) and a neighbour tolM m smaller; share of the car in the box, heading within maxAngleDeg of the box's (either end when
-  // fold), still under maxKmh for stillS; backIn: the car must have reversed into it; keepOut:
+  // park: tolM is the paint's slack (the box is judged tolM m bigger all round, a neighbour tolM m
+  // smaller); the share of the car in the box, its heading within maxAngleDeg of the box's
+  // (either end when fold), still under maxKmh for stillS; backIn: the car must have reversed
+  // into it; keepOut:
   // neighbouring bays whose lines may not be crossed once the car is mostly in the bay
   | { kind: 'park'; box: MissionBox; minShare: number; maxAngleDeg: number; stillS: number;
     maxKmh: number; tolM: number; fold?: boolean; backIn?: boolean; keepOut?: MissionBox[] }

@@ -235,6 +235,30 @@ const HEADLINE: Record<MissionWhy, string> = {
 };
 
 /**
+ * The touch rules' lines: one row while they are all kept, else a row for each one broken.
+ * @param active the run
+ * @param why why it ended
+ * @returns the lines
+ */
+function touchLines(active: Run, why: MissionWhy): SheetLine[] {
+  const { rules, goal } = active.mission;
+  const hits = (game.car.dmgHits || 0) - active.hits0, cones = game.cones.knocked - active.cones0;
+  const touch: SheetLine[] = [];
+  if (rules.contact) touch.push({ label: 'HITS', value: String(hits || 'NONE'), ok: !hits });
+  if (rules.cones) touch.push({ label: 'CONES', value: String(cones || 'NONE'), ok: !cones });
+  if (rules.reset) touch.push({ label: 'RESET', value: active.resets ? 'USED' : 'NOT USED',
+    ok: !active.resets });
+  if (goal.kind === 'steps' && goal.steps.some((one) => one.kind === 'park' && one.keepOut)) {
+    const crossed = why === 'lines';
+    touch.push({ label: 'LINES', value: crossed ? 'CROSSED' : 'NONE', ok: !crossed });
+  }
+  if (!touch.every((line) => line.ok)) return touch.filter((line) => !line.ok);
+  // (a long list of rules would push the sheet's table wider than a phone held upright)
+  return [touch.length > MAX_TOUCH_LABELS ? { label: 'THE RULES', value: 'ALL KEPT', ok: true }
+    : { label: touch.map((line) => line.label).join(' · '), value: 'NONE', ok: true }];
+}
+
+/**
  * The sheet's lines: the goal's, the touch rules (one row while they are all kept), then the
  * road, speed and time rules, each marked ok or not.
  * @param active the run
@@ -242,8 +266,7 @@ const HEADLINE: Record<MissionWhy, string> = {
  * @returns the lines
  */
 function linesOf(active: Run, why: MissionWhy): SheetLine[] {
-  const { rules, goal } = active.mission, car = game.car, out: SheetLine[] = [];
-  const hits = (car.dmgHits || 0) - active.hits0, cones = game.cones.knocked - active.cones0;
+  const { rules, goal } = active.mission, out: SheetLine[] = [];
   if (goal.kind === 'stop') {
     out.push({ label: 'IN THE BOX', value: Math.round(active.share * 100) + '% (NEED '
       + Math.round(goal.minShare * 100) + '%)', ok: active.share >= goal.minShare });
@@ -253,20 +276,7 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   } else if (goal.kind === 'steps') out.push(...stepLines(goal.steps, active.steps));
   else out.push({ label: 'THE LAP', value: why === 'done' ? 'DONE' : 'NOT FINISHED',
     ok: why === 'done' });
-  // (the touch rules in one row while they are kept; a broken one is a row of its own)
-  const touch: SheetLine[] = [];
-  if (rules.contact) touch.push({ label: 'HITS', value: String(hits || 'NONE'), ok: !hits });
-  if (rules.cones) touch.push({ label: 'CONES', value: String(cones || 'NONE'), ok: !cones });
-  if (rules.reset) touch.push({ label: 'RESET', value: active.resets ? 'USED' : 'NOT USED',
-    ok: !active.resets });
-  if (goal.kind === 'steps' && goal.steps.some((one) => one.kind === 'park' && one.keepOut)) {
-    touch.push({ label: 'LINES', value: why === 'lines' ? 'CROSSED' : 'NONE', ok: why !== 'lines' });
-  }
-  if (touch.every((line) => line.ok)) {
-    // (a long list of rules would push the sheet's table wider than a phone held upright)
-    out.push(touch.length > MAX_TOUCH_LABELS ? { label: 'THE RULES', value: 'ALL KEPT', ok: true }
-      : { label: touch.map((line) => line.label).join(' · '), value: 'NONE', ok: true });
-  } else out.push(...touch.filter((line) => !line.ok));
+  out.push(...touchLines(active, why));
   if (rules.road) out.push({ label: 'OFF THE ROAD', value: active.offMax.toFixed(1) + ' S (MAX '
     + rules.road.graceS + ' S)', ok: why !== 'road' });
   if (rules.speed) out.push({ label: 'OVER ' + rules.speed.kmh + ' KM/H', value: active.fast

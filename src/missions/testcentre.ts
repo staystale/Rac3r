@@ -111,7 +111,8 @@ const CONED_COURSE: Mission = {
   goal: { kind: 'steps', steps: [slalomLine(34), slalomLine(123), gateAt(132, 97, 0),
     gateAt(146, 111, Math.PI), gateAt(160, 97, 0),
     { kind: 'park', label: 'REVERSE BOX', box: CONE_BOX, minShare: BAY_SHARE,
-      maxAngleDeg: BAY_ANGLE_DEG, stillS: 1, maxKmh: 1, tolM: LINE_TOL_M, fold: true, backIn: true }] },
+      maxAngleDeg: BAY_ANGLE_DEG, stillS: 1, maxKmh: 1, tolM: LINE_TOL_M, fold: true,
+      backIn: true }] },
   rules: { contact: true, cones: true, reset: true, timeS: 180 },
   hints: [{ rules: 'tc4box', toGoalM: 30, step: 5 }],
   paint: [...markedBoxPaint(CONE_BOX, false), gateArrow(132, 97, 0), gateArrow(146, 111, Math.PI),
@@ -160,18 +161,18 @@ const NEIGHBOUR_CARS = ['yawris-xp90', 'pugoat-106'];
  * @param bays the level's bays (changed)
  */
 export function reserveMissionBays(bays: Bay[]): void {
-  const at = (box: MissionBox): Bay | undefined => bays.find((bay) =>
+  const bayAt = (box: MissionBox): Bay | undefined => bays.find((bay) =>
     Math.hypot(bay.x - box.x, bay.y - box.y) < 0.05);
   for (const mission of TEST_CENTRE_MISSIONS) {
     if (mission.goal.kind !== 'steps') continue;
     for (const step of mission.goal.steps) {
-      const bay = step.kind === 'park' && step.keepOut ? at(step.box) : undefined;
+      const bay = step.kind === 'park' && step.keepOut ? bayAt(step.box) : undefined;
       if (!bay || step.kind !== 'park') continue;
       bay.reserved = true;
       delete bay.carId;
       delete bay.carPaint;
       (step.keepOut ?? []).forEach((box, i) => {
-        const side = at(box);
+        const side = bayAt(box);
         if (side && !side.carId) side.carId = NEIGHBOUR_CARS[i % NEIGHBOUR_CARS.length];
       });
     }

@@ -44,9 +44,9 @@ export const newStepState = (x: number, y: number): StepState => ({ index: 0, st
 export const pitBoxOf = (box: MissionBox): PitBox => ({ x: box.x, y: box.y,
   heading: box.heading, len: box.len, wid: box.wid, side: 0 });
 
-/** @returns a box as shareInBox reads it, bigger (or smaller, when negative) by `by` m all round */
-const grown = (box: MissionBox, by: number): PitBox => ({ ...pitBoxOf(box), len: box.len + 2 * by,
-  wid: box.wid + 2 * by });
+/** @returns a box as shareInBox reads it, `extraM` m bigger all round (smaller when negative) */
+const grown = (box: MissionBox, extraM: number): PitBox => ({ ...pitBoxOf(box),
+  len: box.len + 2 * extraM, wid: box.wid + 2 * extraM });
 
 /** @returns the middle of the place a step is done at */
 export const stepAnchor = (step: MissionStep): { x: number; y: number } =>
@@ -77,9 +77,9 @@ function gateCrossing(step: MissionStep & { kind: 'gate' }, state: StepState): n
   const before = (state.prevX - step.x) * cos + (state.prevY - step.y) * sin;
   const after = (car.x - step.x) * cos + (car.y - step.y) * sin;
   if (!(before < 0 && after >= 0)) return null;
-  const at = before / (before - after);
-  const hitX = state.prevX + (car.x - state.prevX) * at - step.x,
-    hitY = state.prevY + (car.y - state.prevY) * at - step.y;
+  const frac = before / (before - after);
+  const hitX = state.prevX + (car.x - state.prevX) * frac - step.x,
+    hitY = state.prevY + (car.y - state.prevY) * frac - step.y;
   return -hitX * sin + hitY * cos;
 }
 
@@ -175,7 +175,8 @@ export function advanceSteps(steps: MissionStep[], state: StepState, dt: number)
  */
 export function stepLines(steps: MissionStep[], state: StepState): SheetLine[] {
   const out: SheetLine[] = [];
-  const labels = steps.map((step) => step.label).filter((label, i, all) => all.indexOf(label) === i);
+  const labels = steps.map((step) => step.label)
+    .filter((label, i, all) => all.indexOf(label) === i);
   for (const label of labels) {
     const own = steps.map((step, i) => ({ step, i })).filter((one) => one.step.label === label);
     const doneCount = own.filter((one) => one.i < state.index).length;
@@ -184,8 +185,9 @@ export function stepLines(steps: MissionStep[], state: StepState): SheetLine[] {
     const active = own.find((one) => one.i === state.index);
     let value = 'NOT REACHED';
     if (isDone) value = own.length > 1 ? 'ALL ' + own.length : results[0] ?? 'DONE';
-    else if (active && active.step.kind === 'park' && state.share < NOT_IN_SHARE) value = 'NOT PARKED';
-    else if (active && active.step.kind === 'park') {
+    else if (active && active.step.kind === 'park' && state.share < NOT_IN_SHARE) {
+      value = 'NOT PARKED';
+    } else if (active && active.step.kind === 'park') {
       value = Math.round(state.share * 100) + '% IN · ' + Math.round(state.angleDeg) + '° OFF';
     } else if (doneCount > 0 || active) value = doneCount + ' OF ' + own.length;
     out.push({ label, value, ok: isDone });
