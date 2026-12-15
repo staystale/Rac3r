@@ -118,7 +118,9 @@ export const TEST_LIST: TestEntry[] = [
       + 'score more.',
     wrong: 'In a battle: the other car ramming you or sitting in the wall, a chase car that '
       + 'never keeps up, a battle that never ends, no board between runs, a laps row in the '
-      + 'setup. Qualifying: another car on the track, no score or no split shown at the run\'s end, an AI that '
+      + 'setup. Qualifying: another car on the track, no score or no split shown at the run\'s '
+      + 'end, '
+      + 'an AI that '
       + 'sits against the wall, a run that never ends, a '
       + 'board that will not open or a wait that feels long, text cut off on the phone, '
       + 'anything different with the switch off. HUD (12-15): while you drive, the box under the '
