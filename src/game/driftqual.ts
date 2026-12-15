@@ -289,7 +289,9 @@ export function stepDriftQual(actions: EndActions): void {
     return;
   }
   if (qual.phase === 'intro') {
-    if (!loadingNow() && !holdRace() && !shared.guide.active && shared.menu) {
+    // (the guide and the event's rules cards come first: HOW TO PLAY, then the drift cards)
+    if (!loadingNow() && !holdRace() && !shared.guide.active && !shared.guidePending
+      && !shared.rulesPending && shared.menu) {
       showBoard(actions);
     }
   } else if (qual.phase === 'ending') {
@@ -322,13 +324,15 @@ export interface DriftHud { run: number; runs: number; score: number; best: numb
 /**
  * Your run for the HUD's score box: which run, its score so far (the judges' total of what has
  * been done, a whole number; the final points once it has ended) and your best run so far.
- * @returns the box's numbers; null when no run of yours is on the track
+ * @returns the box's numbers (0 points before your run starts); null when there is no qualifying
  */
 export function driftHud(): DriftHud | null {
-  if (!qual || !qual.run || (qual.phase !== 'run' && qual.phase !== 'ending')) return null;
+  if (!qual || qual.phase === 'sheet') return null;
   const run = qual.run, mine = qual.order[qual.you];
-  const score = run.end ? run.points : run.event ? splitOf(run.score.judge, run.event).total : 0;
+  const score = !run ? 0 : run.end ? run.points
+    : run.event ? splitOf(run.score.judge, run.event).total : 0;
+  const done = mine.points.filter((value) => value !== null).length;
   const best = mine.points.reduce<number | null>((top, value) => value === null ? top
     : top === null ? value : Math.max(top, value), null);
-  return { run: Math.floor(qual.cursor / qual.order.length) + 1, runs: RUNS, score, best };
+  return { run: Math.min(RUNS, done + 1), runs: RUNS, score, best };
 }
