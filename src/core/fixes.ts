@@ -336,4 +336,8 @@ export const FIX = {
   // own, the pulse rate following rotors x rpm / 60 (enginefamily.ts, tools/lib/rotarybake.mjs);
   // off, they use the four-cylinder voice
   rotary: atLoad('rotary'),
+  // ?colours3=1 (owner 12-15: every car has 3 colours that each show; the Supra's second did
+  // nothing): a car's second and third colour land on real parts of the real car, one car at a
+  // time (the Toyoter Soopra first: roof and wing end plates; tools/colouraudit.mjs counts them)
+  colours3: atLoad('colours3'),
 };
