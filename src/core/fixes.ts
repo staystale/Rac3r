@@ -345,8 +345,9 @@ export const FIX = {
   // off, they use the four-cylinder voice
   rotary: atLoad('rotary'),
   // ?colours3=1 (owner 12-15: every car has 3 colours that each show; the Supra's second did
-  // nothing): a car's second and third colour land on real parts of the real car, one car at a
-  // time (the Toyoter Soopra first: roof and wing end plates; tools/colouraudit.mjs counts them)
+  // nothing): a car's second and third colour land on real parts of the real car (the Soopra's
+  // roof and wing; every other car's parts are data in render/colourtable.ts, laid by
+  // render/colourparts.ts; tools/colouraudit.mjs counts them)
   colours3: atLoad('colours3'),
   // ?upvariety=1 (owner 12-15: every car takes ALL 10 levels of every upgrade and improves at each,
   // within its OWN limit): upgradeprofiles.ts gives each car the total gain at level 10 (power,
