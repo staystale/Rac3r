@@ -164,18 +164,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'purpose-built racer changed, anything different with the switch off.',
   },
   {
-    id: 'stones2',
-    added: '2026-12-14',
-    name: 'More small stones to hit on every off-road stage',
-    where: 'Test link + &stones2=1: any WRC stage, a Dakar stage or a generated rally stage',
-    try: 'Drive the verges: about twice the loose stones a km as before (300 a km, most of them '
-      + 'in the nearest 4 m beside the road), pebbles to small boulders, each shoved when hit. '
-      + 'Tarmac hill climbs, circuits, ovals and rallycross are as before.',
-    wrong: 'A stone on the road or inside a tree or rock, too many or too few, a stutter on the '
-      + 'stoniest stage (Dakar), any stone on a tarmac track, anything different with the '
-      + 'switch off.',
-  },
-  {
     id: 'softedge',
     added: '2026-12-14',
     name: 'Soft edges on patches of loose ground (the Dakar salt lake)',
@@ -433,19 +421,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A penalised car placed by its driven time alone, a column cut off or overlapping, '
       + 'three or more cars on exactly the same time with the same car, anything different '
       + 'with the switch off.',
-  },
-  {
-    id: 'wrclabel',
-    added: '2026-12-14',
-    name: 'WRC stages are labelled WRC in the menus',
-    where: 'Test link + &wrclabel=1 (and the stage switches if any are still on test): TRACK '
-      + 'SELECT, RALLY STAGES, then a stage and its setup screen',
-    try: 'Every WRC stage (Monte Carlo 1 and 2, Finland, Sardinia, Kenya, Greece, Portugal, '
-      + 'Germany, Argentina, New Zealand, France, Mexico, Japan, Croatia, Estonia) reads WRC and '
-      + 'its country (WRC \u00b7 FINLAND) under its name, on the list and on its setup screen. '
-      + 'Killder, Sweaty Lamb and the generated stages still read RALLY STAGE.',
-    wrong: 'A WRC stage still reading RALLY STAGE, Killder or Sweaty Lamb reading WRC, a label '
-      + 'running off its card, or anything different with the switch off.',
   },
   {
     id: 'buildlist',

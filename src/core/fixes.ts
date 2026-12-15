@@ -78,8 +78,8 @@
 // 12-14; loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds,
 // chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
 // ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
-// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3 and aiwide
-// passed 12-15.)
+// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3, aiwide,
+// wrclabel and stones2 passed 12-15.)
 import { envValue } from './debug.ts';
 
 /**
@@ -139,11 +139,6 @@ export const FIX = {
   // generator with a theme of how much of each feature it lays (dakartheme.ts); off, the three
   // stages are as they were
   dakar456: atLoad('dakar456'),
-  // ?stones2=1 (owner 12-14: too few small stones to hit on the off-road levels): every off-road
-  // stage (the WRC stages, Dakar, the generated stages, a loose hill climb) is topped up to
-  // STONES2_PER_KM loose stones a km, the stones lying nearer the road (world/morestones.ts); off,
-  // the 150 a km rule leaves a stage that has 90 or more a km alone
-  stones2: atLoad('stones2'),
   // ?softedge=1 (owner 12-14): the edge of every patch of loose ground (the Dakar salt lake's
   // pale crust, a sand or grass spot laid on a level) speckles into its neighbour with the same
   // squares the blend patches are (world/blend.ts addPatchEdgePatches); off, the ellipse edge is
@@ -237,10 +232,6 @@ export const FIX = {
   // isOrganised) and none in free driving (highway, Test Centre, test grounds); the AI field
   // never uses it; your results row shows it
   racenum: atLoad('racenum'),
-  // ?wrclabel=1 (owner 12-14): every WRC stage's menu label reads "WRC · COUNTRY" (WRC · MONTE 1/2)
-  // instead of "RALLY STAGE · COUNTRY", on the track list and the setup screen (menu/tracks.ts
-  // kindOf); Killder, Sweaty Lamb and the generated stages keep RALLY STAGE
-  wrclabel: atLoad('wrclabel'),
   // ?buildlist=1 (owner 12-14): a car's class never changes; the race SERIES pages and pickers of
   // the Test-mode garage (BTCC, GT3, Group B ...) also list the road cars eligible for them (the
   // class's builds, carclass.ts) at race spec under their race names, each car once in a list;
