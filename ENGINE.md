@@ -290,11 +290,6 @@ speed), none at and under 15 m/s, whole from 25 m/s; tarmac, wet and race tarmac
 `planColdCorners` (end of `planPatches`): a point with radius under 150 m is planned for the lowest ICE / SNOW / PACKED
 SNOW grip within 10 m of it, in full (a patch under 15 m was not planned at all); puddles and the road's own surface
 changes are left as they were. Off: as before.
-RECOVERY BY PHYSICS (?airecover, measured mixed, NOT handed over; `ai/recover.ts`, `driverPedals.ts pedalStep`,
-`driverDrive.ts steerNow`, `driveOut.ts`). `state.offRoad`: the centre past the edge on the main line. Then (1) the lock is
-eased with the front slip past 1.3 x its peak (`usableSteer`, also between thinks in `steerNow`); (2) the throttle falls
-with 1 / slip-over-peak squared (`slipThrottle`, floor 0.2); (3) a car still off the road reverses after 1 s, not 2.5 s
-(`stuckWait`). Off: as before.
 THE SLIDE CONTROLLER AND DRIFT EVENTS (?drift, under test; docs/specs/drift.md; `ai/driftControl.ts`,
 `ai/driftEvent.ts`, `ai/driftScore.ts`, `world/driftevent.ts`, `world/levels/drifttrack.ts`). INSIDE THE ONE AI: a
 level's `drift` data (the event's ask, `{ angle, zones }`) reaches the driver as `ctx.drift` (`game/ai.ts`, only

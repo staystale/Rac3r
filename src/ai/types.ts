@@ -153,7 +153,6 @@ export interface DriveOutState {
   follow?: boolean; capBinds?: boolean; vT?: number;
   heldT?: number;   // s still while held (ai/driveOut.ts HELD_T)
   revAway?: number;   // backing up for room, the nose swung this way (sign; 0 = not)
-  offRoad?: boolean;   // the car's centre is past the road's edge (?airecover: ai/recover.ts)
 }
 
 // A point of a path: finishPath sets h, R, turn and mu.
