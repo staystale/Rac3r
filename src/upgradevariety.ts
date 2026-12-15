@@ -13,7 +13,7 @@ import {
   levelModsToday, rallyLevels, rallyRowOf, stockLevels, hasRallyBox, RACE_BUILDS,
   LEVEL_MAX, type CarLevels, type LevelMods, type StatName,
 } from './carlevels.ts';
-import { profileOf, type UpgradeProfile } from './upgradeprofiles.ts';
+import { LOCK_STOCK, lockLimitOf, profileOf, type UpgradeProfile } from './upgradeprofiles.ts';
 
 // the least a level adds to the power over the one before: as the game's ladder (carlevels.ts
 // MIN_STEP), so no two levels are the same
@@ -126,4 +126,24 @@ export function varietyMods(carId: string, levels: CarLevels | null): LevelMods 
       ? sharedGain(today.inertia, boxStart.inertia, profile.drivetrain) : today.inertia,
     finalDrive: power > 1 && !hasRallyBox(base, levels.drivetrain) ? power ** (-1 / 3) : 1,
   };
+}
+
+/**
+ * STEERING LOCK at a SUSPENSION level (an upgrade, not a mode rule): from the car's stock lock in
+ * equal steps to its own limit at level 10 (upgradeprofiles.ts LOCK_LIMITS, EST). Null where the
+ * car is at or below its stock suspension, has no profile, or its limit is no more than its stock.
+ * @param carId the roster id (an AI's "id#n" too)
+ * @param levels its levels
+ * @returns rad, or null (its own spec stands)
+ */
+export function steerLockAt(carId: string, levels: CarLevels | null): number | null {
+  const base = String(carId).split('#')[0], stock = stockLevels(base);
+  const row = ROSTER.find((each) => each.id === base);
+  if (!levels || !stock || !row || !profileOf(base) || levels.suspension <= stock.suspension) {
+    return null;
+  }
+  const own = row.steerMax ?? LOCK_STOCK, limit = lockLimitOf(base, row.drive);
+  if (limit <= own || stock.suspension >= LEVEL_MAX) return null;
+  const share = (levels.suspension - stock.suspension) / (LEVEL_MAX - stock.suspension);
+  return own + (limit - own) * Math.min(1, share);
 }

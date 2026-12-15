@@ -27,12 +27,14 @@ import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
 import { classMates, buildClassAt, carNameAt, fieldHasBuilds } from '../carclass.ts';
-import { levelsOf, faultMods, levelMods, rallyLevels, rallyBuildSpec } from '../carlevels.ts';
+import { levelsOf, faultMods, levelMods, rallyLevels } from '../carlevels.ts';
+import { levelSpecOf } from '../levelspec.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { raceTyreOf, planGripOf } from '../racegrip.ts';
 
 import { stockToughness } from '../carchassis.ts';
 import { aiBuildFor } from './aiupgrades.ts';
+import { driftDealOn, driftFieldIds, fitDriftBuild, resetFieldBest } from './driftdeal.ts';
 import { dealDriverNames, giveDriverName } from './gridnames.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
@@ -375,7 +377,7 @@ function rallyBuild(car: GameCar, carId: string, isRallyField: boolean,
     Object.assign(car.mods, levelMods(carId, levels));
     Object.assign(car.mods, faultMods(levels));
   }
-  Object.assign(car.spec, rallyBuildSpec(carId, levels) || {});
+  Object.assign(car.spec, levelSpecOf(carId, levels));
   fitRaceTyre(car, carId, levels, build);
   car.spec.looks = looksOf(carId, levels);
   const row = ROSTER.find((each) => each.id === carId);
@@ -441,6 +443,27 @@ function aiRigExtents(ids: string[], trailers: (string | undefined)[]) {
   });
 }
 
+/** @returns the ids the field is dealt: a drift event's series, else VS AI's (driftdeal.ts) */
+const dealtIds = (count: number, seed: number): string[] => driftDealOn()
+  ? driftFieldIds(count, seed ^ 0x5bd1e995) : aiCarIds(count, seed);
+
+/** @returns the field is raced at its builds (your levels' class, ?buildlist, a drift event) */
+function fieldAtBuilds(): boolean {
+  const yours = game.car.levels;
+  return (!!yours && !!buildClassAt(game.car.spec.id, yours)) || fieldHasBuilds(game.car.spec.id)
+    || driftDealOn();
+}
+
+/** ?driftevent: your series car, left at its stock levels, is fitted at its drift build. */
+function fitPlayerDrift() {
+  if (!driftDealOn()) return;
+  resetFieldBest();
+  const carId = String(game.car.spec.id).split('#')[0];
+  const levels = fitDriftBuild(game.car as never, carId);
+  if (!levels) return;
+  (game.car as { _massMod0?: number })._massMod0 = game.car.mods.mass;
+  game.car.spec.looks = looksOf(carId, levels);
+}
 export function spawnAI(count: number = racerCount()) {
   game.ai = [];
   game.aiDone = [];
@@ -452,11 +475,11 @@ export function spawnAI(count: number = racerCount()) {
     return;
   }
   shared.gridSlot = drawGridSlot(count);
-  const seed = 1 + Math.floor(Math.random() * 1e6), ids = aiCarIds(count, seed),
+  fitPlayerDrift();
+  const seed = 1 + Math.floor(Math.random() * 1e6), ids = dealtIds(count, seed),
     nums = aiNumbers(count, seed), driverNames = dealDriverNames(count, seed);
   // (your levels put your road version in its rally class; ?buildlist: or your class has builds)
-  const yours = game.car.levels, rallyField = (!!yours && !!buildClassAt(game.car.spec.id, yours))
-    || fieldHasBuilds(game.car.spec.id);
+  const rallyField = fieldAtBuilds();
   // (a towing rig at the back, each slot as long as its car - game/gridlen.ts)
   const towing = isTowing(game.car);
   shared.gridSlot = playerSlot(count, shared.gridSlot, towing);

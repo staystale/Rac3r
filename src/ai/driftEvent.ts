@@ -4,7 +4,7 @@
 // slide is started, held or caught. No level, category or car name is read: the skill (traits),
 // the car's grip and the road decide how well it drifts.
 import { GRAVITY } from "../cars.ts";
-import { driftStep, newDriftState } from "./driftControl.ts";
+import { GAINS, driftStep, newDriftState } from "./driftControl.ts";
 import type { DriftRef } from "./driftControl.ts";
 import type { AiCar, DriveCtx, DriveInput } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
@@ -211,13 +211,17 @@ export function driftOr(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInpu
   if (!ctx.drift || spot.path !== drv.main) return base;
   const { state, traits } = drv, { car } = spot;
   const read = roadReading(car, spot.path, spot.nearIdx, spot.idx, spot.speed);
-  const pace = PACE_SKILL_0 + (1 - PACE_SKILL_0) * Math.max(0, Math.min(1, traits.skill));
+  // (a driver behind its target pushes: more angle asked, a faster plan; ahead, it plays safe)
+  const push = ctx.drift.push ?? 0;
+  const pace = (PACE_SKILL_0 + (1 - PACE_SKILL_0) * Math.max(0, Math.min(1, traits.skill)))
+    * (1 + GAINS.pushSpeed * push);
   const vWant = Math.min(state.vT * pace, slidePlan(car, spot.path, spot.nearIdx, spot.idx) * pace);
   const half = (drv.level.subtrack?.width ?? 12) / 2;
   const ref: DriftRef = { ...read, vWant,
     room: (half - Math.abs(read.cross) - ROOM_EDGE_M) / ROOM_SPAN_M };
   state.drift ??= newDriftState(traits.seed || 1);
-  const out = driftStep(car, ref, { angle: ctx.drift.angle, skill: traits.skill }, state.drift,
+  const askAngle = ctx.drift.angle * (1 + (push > 0 ? GAINS.pushAngle : GAINS.pushSafe) * push);
+  const out = driftStep(car, ref, { angle: askAngle, skill: traits.skill }, state.drift,
     spot.dt);
   if (!out.drifting) {
     // a slide's entry is set for the slide: over its plan the car brakes before the turn-in

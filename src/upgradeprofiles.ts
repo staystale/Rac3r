@@ -131,6 +131,28 @@ const OVERRIDES: Record<string, Partial<UpgradeProfile>> = {
   'mikra-r1': { power: 1.35 }, 'drift-s13': { power: 1.25 },
 };
 
+// STEERING LOCK (owner 12-15: an upgrade on the SUSPENSION ladder, never a mode rule: knuckles,
+// arms and tie rods): the lock in rad a car reaches at SUSPENSION 10, from its stock (0.56) in
+// equal steps. EST: the drift-heritage RWD cars take an angle kit (50 deg of lock), other
+// rear-drive cars a middling limit, four-wheel and front-wheel drive a small one (a FWD car's
+// driven wheels are the steered).
+export const LOCK_STOCK = 0.56;
+export const LOCK_LIMITS = { drift: 0.87, rwd: 0.7, awd: 0.62, fwd: 0.58 };
+const DRIFT_HERITAGE = new Set(['drift-s13', 'sylvya-s15', 'nissun-skylane', 'toyoter-chasah',
+  'toyoter-soopra', 'truenoh-ae86', 'em3-e46', 'madza-rx7', 'nissun-350zed']);
+
+/**
+ * The steering lock a car reaches at SUSPENSION 10, rad.
+ * @param carId the roster id
+ * @param drive the car's drive (cars.ts: 1 front, 0 rear, 0.5 four-wheel)
+ * @returns rad
+ */
+export function lockLimitOf(carId: string, drive: number): number {
+  const base = String(carId).split('#')[0];
+  if (DRIFT_HERITAGE.has(base)) return LOCK_LIMITS.drift;
+  return drive < 0.25 ? LOCK_LIMITS.rwd : drive > 0.75 ? LOCK_LIMITS.fwd : LOCK_LIMITS.awd;
+}
+
 /**
  * A car's upgrade profile.
  * @param carId the roster id (an AI's "id#n" too)

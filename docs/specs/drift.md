@@ -324,3 +324,68 @@ against 53 without, d0 51 against 48, inside the noise but never worse.
 3. LOW SKILL OFF (difficulty 0 and 1): off 55 and 52 of 96 became 41 and 25. The rest of d0 is the hairpin (R 22) at
    the plan's 6 to 9 m/s and the 2nd and 3rd bends: not the wander. A higher minimum slide speed (12, 14, 16 m/s)
    did nothing there.
+
+## 10. Round 3 (CY, 12-15): the drift event deals DRIFT-SPEC cars; the lock is an upgrade; the AI knows its score
+
+### 10.1 What was dealt, and why it was stock
+`game/grid.ts spawnAI` dealt the VS AI field: `aiCarIds` = YOUR car's id for every AI (AI CARS: same, the default) or
+your class's cars (AI CARS: class), each made by `makeCar(id)` at its STOCK row. A build is dealt at its race levels only
+where `rallyField` holds: your levels put you in a class that has builds (`buildClassAt`), or `?buildlist` is on and your
+class has builds (`fieldHasBuilds`), or the race has an upgrade spec (`aiBuildFor`). The Drift Pro class has plain
+`cars` and, with the road versions moved out (`?s13road` ...), the drift cars are `builds` of it, reached at their
+race levels [8,6,7,7,8] (the E46 [7,6,7,7,8]); none of the three held at a drift event, so every AI was the road
+version (S13: 151 kW, steerMax 0.56, ABS and TCS on the others) and, with the switches off, the old drift row (0.85 lock,
+no aids). Your car was fitted from the garage levels (stock unless you picked others). The tuning of rounds 1 and 2
+was on that old row (`makeCar('drift-s13')`, no switches): it is NOT the drift-spec car.
+### 10.2 The dealing (behind ?driftevent; `game/driftdeal.ts`, hooked in `game/grid.ts`)
+- the field: ids from the Drift Pro series (`carclass.ts` family drift, type Pro: its cars and its builds), a shuffled
+  deck dealt in turn; all fitted at their race levels (`fitDriftBuild`: levelMods, faultMods, rally/drift spec with
+  `?driftspec`: the row's steering lock, rear axle, no aids, yaw inertia). Measured (`cy-deal.mjs`, race levels):
+  S13 mods.power x2.79 (421 kW, 1200 kg, lock 0.85, no aids), S15 x2.17, RX-7 x1.58, Chaser x1.70, Skyline x2.02,
+  Supra x1.73, 350Z x1.93, E46 x1.00 (its row), all lock 0.85, aids off.
+- you: a series car left at its STOCK levels is fitted at its drift build when the event starts (`fitPlayerDrift`);
+  levels you set yourself are kept.
+### 10.3 The table with the real field (3 seeds, 96 runs a difficulty, `cy-qsall.mjs`, laptop)
+Race-spec field, the AI's push (10.5) on, throttle 0.6 / kd 0.4 (10.4):
+
+| diff | finished | spin / off / stop | drift share | angle pts of 25 | deductions | mean pts (finished) | mean pts (all) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 64 (67 %) | 3 / 26 / 3 | 6 % | 2.0 | 33.7 | 6 | 4.2 |
+| 1 | 60 (63 %) | 1 / 22 / 13 | 7 % | 2.4 | 32.4 | 8 | 4.9 |
+| 2 | 51 (53 %) | 15 / 13 / 17 | 9 % | 2.6 | 33.0 | 9 | 4.8 |
+| 3 | 65 (68 %) | 11 / 7 / 13 | 11 % | 3.5 | 31.6 | 12 | 8.2 |
+| 4 | 64 (67 %) | 11 / 6 / 15 | 10 % | 3.7 | 31.3 | 13 | 8.6 |
+
+Before this round's changes (the race-spec field with round 2's gains, push off, no lock ladder; PC, sha d7971e0e):
+finished 36 / 35 / 50 / 60 / 67 %, share 4 / 6 / 7 / 9 / 10 %, angle pts 1.3 / 1.9 / 2.3 / 3.1 / 3.7, pts (all)
+1.4 / 1.8 / 2.8 / 5.4 / 8.1. THE FINDING: 421 kW does not change the picture much: the race-spec cars slide 6 to 11 %
+of the run, like the old row; the road is 12 m wide, R 22 to 40, and the speed plan (15 to 19 m/s) bounds the angle.
+### 10.4 Angle ideas re-tried with the power (diff 2 and 4, 96 runs each; noise about 10 runs)
+base (thr0 0.5, kd 0.085): 44 / 57 % finished, share 7 / 9 %, angle 2.3 / 2.9; feint 0.3 s: 36 / 34 %, 9 / 11 %, 2.5 / 4.6 (spins
+15 / 21: dropped); start power to 1.5 x plan: 35 / 63 %, 4 / 6 %; no handbrake: 38 / 44 %, 3 / 4 %; thr0 0.277: 34 / 49 %;
+thr0 0.7: 55 / 67 %, 9 / 10 %, 2.9 / 4.2; a longer start 1.0 s lock 0.69: 32 / 39 %, 9 / 12 %, points 1 / 4 (dropped); kd 0.6: 59 / 65 %,
+9 / 10 %, 2.4 / 3.6; thr0 0.7 + kd 0.6: 56 / 51 %, 10 / 15 %, 2.9 / 4.8 (27 spins at d4); thr0 0.6 + kd 0.4: 65 / 66 %,
+9 / 11 %, 2.5 / 4.1, points 6.0 / 9.0: KEPT (`GAINS.thr0` 0.6, `GAINS.kd` 0.4). The feint, the start power and the handbrake
+pull are `GAINS` entries now (feintS, powerOver, hbPull), defaults as before.
+### 10.5 THE AI KNOWS ITS SCORE (`game/driftdeal.ts driftPush`, `game/driftsim.ts readPush`)
+Once a bend (the judge's stage pointer has passed another bend) an AI reads its running total (`splitOf`), projects it
+over the lap and compares it with its target: the best finished run of the event so far (`noteFieldBest`; the AI runs
+only: your runs are in `game/driftqual.ts`, which should call `noteFieldBest(points)` in `record` - not done here) or its own
+earlier run. Behind by 10 % or more with 3 bends or fewer to go: it pushes (angle ask up to +35 %); ahead by 25 %: it
+plays safe (angle ask down to -25 %). One comparison per car per bend, no per-step cost. The speed plan was first moved by
+the push too (+/- 10 %): mean pts (all) 4.3 against 4.5 with no push; moving the angle ask only: 6.2: KEPT that
+(`GAINS.push`, `pushAngle`, `pushSafe`, `pushSpeed` 0).
+### 10.6 THE STEERING LOCK IS AN UPGRADE (owner 12-15; behind ?upvariety)
+`upgradevariety.ts steerLockAt`, limits as data in `upgradeprofiles.ts` (LOCK_LIMITS, EST): from the car's stock lock
+(0.56, or its row's) in equal steps over SUSPENSION from its stock level to its own limit at level 10: drift-heritage RWD
+cars (S13, S15, Skyline, Chaser, Supra, AE86, E46, RX-7, 350Z) 0.87 rad (50 deg); other rear-drive 0.70; four-wheel 0.62;
+front-wheel 0.58. `levelspec.ts levelSpecOf` puts it on the spec with the rally build's fields, for the player
+(game/menuflow.ts), the AI at a build (game/grid.ts), an AI at its levels (game/aiupgrades.ts) and the drift build
+(driftdeal.ts); `driftspec.ts` no longer sets `steerMax` with ?upvariety (the aids, rear axle and inertia stay).
+The S13 at its race SUSPENSION 7 has 0.72 (it had 0.85). Lock by SUSPENSION 1..10 (`cy-lock.mjs`): S13 0.56 until its stock 4,
+then .61 .66 .72 .77 .82 .87; saloon-rwd (stock 3) .58 .60 .62 .64 .66 .68 .70; Golf-type FWD .56 .. .58; wrz-awd .57 .. .62.
+Racing: a saloon-rwd AI lap on Thruston (`cy-lap.mjs`, difficulty 4, 3 laps): SUSPENSION 10 laps 63.71 s with 0.56, 63.68 s
+with the 0.70 lock; stock suspension identical with the switch on and off (67.66 / 64.69 / 64.59); the AI's steer input
+falls .67 to .53 (the same wheel angle): the AI and the player read `spec.steerMax`. The drift table with the ladder
+(`UPVARIETY=1`): finished 74 / 65 / 68 / 51 / 50 %, share 7 / 9 / 10 / 13 / 12 %, angle pts 2.1 / 2.2 / 2.4 / 4.3 / 4.0,
+spins up to 19 / 20 at d3 / d4, mean pts (all) 4.6 / 4.2 / 6.7 / 7.3 / 8.5: more angle, more spins, the points the same.

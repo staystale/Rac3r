@@ -5,7 +5,7 @@ const E = process.env, seeds = (E.SEEDS ?? '3,5').split(','), diffs = (E.DIFFS ?
 const cells = diffs.flatMap((diff) => seeds.map((seed) => ({ diff, seed }))), res = {};
 let next = 0, running = 0;
 function launch() {
-  while (running < 2 && next < cells.length) {
+  while (running < Number(E.PAR ?? 2) && next < cells.length) {
     const c = cells[next++]; running++; let out = '';
     const ch = spawn('node', ['tools/scratch/cv-qualsim.mjs'], { env: { ...E, DIFF: c.diff, SEED: c.seed, COUNT: E.COUNT ?? '16' } });
     ch.stdout.on('data', (d) => { out += d; });
