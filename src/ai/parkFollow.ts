@@ -40,6 +40,9 @@ export interface Course {
   // the index the car is at
   at: number;
   endSpeed: number;
+  // m: the distance an error is settled over, when the course asks for its own (a reverse in
+  // to a bay settles over less: it has to be square in a few m); none: the speed's own
+  settleM?: number;
 }
 
 /**
@@ -212,7 +215,8 @@ function steerFor(course: Course, car: AiCar, plan: PlanCar, axle: { axleX: numb
   const turned = Math.atan2(Math.sin(facing - tangent), Math.cos(facing - tangent));
   // (nearing the end it settles over what is left of the course, so it arrives on the line)
   const room = Math.max(SETTLE_END_M, END_SETTLE_SHARE * metresLeft(course));
-  const settle = 1 / Math.min(room, SETTLE_M + SETTLE_PER_MPS * Math.hypot(car.vx, car.vy));
+  const own = course.settleM ?? SETTLE_M + SETTLE_PER_MPS * Math.hypot(car.vx, car.vy);
+  const settle = 1 / Math.min(room, own);
   const bend = course.curve[course.at] - 2 * settle * turned - settle * settle * side;
   return Math.atan(plan.wheelbaseM * bend);
 }

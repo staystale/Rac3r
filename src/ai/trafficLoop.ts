@@ -353,8 +353,7 @@ function possessOne(ctx: TrafficCtx, world: LoopWorld, player: { x: number; y: n
   const ring = world.paths.find((path) => path.parks);
   if (!FIX.parkedsys || !ring || !ctx.parked) return;
   if (world.cars.filter((loopCar) => loopCar.possessed).length >= POSSESS_MAX) return;
-  const pool = ctx.parked.filter((entry) => entry.bay.kind === 'forward'
-    && standingOwner(entry.car) === 'bay'
+  const pool = ctx.parked.filter((entry) => standingOwner(entry.car) === 'bay'
     && Math.hypot(entry.car.x - player.x, entry.car.y - player.y) > POSSESS_AWAY_M);
   if (!pool.length) return;
   const entry = pool[Math.floor(ctx.rnd() * pool.length)];

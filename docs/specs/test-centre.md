@@ -447,3 +447,22 @@ I did not change it. Left: a car going out meets one going in on the entrance ro
 left; the road is 6 m); the ring braking's contact count; the car park needs the exit as data
 beyond the margin it uses now; the stop-and-correct at 0.3 m was not built (the planner keeps
 0.45-0.05 m clear and the measure shows 0 parked-car contacts).
+
+### Build log: steps 5 and 6, reverse and parallel bays (?tcpark, worker CI)
+
+One machine, the bay says the move (Bay.kind). ai/parkKinds.ts plans a reverse or parallel bay in
+the forward bay's frame (planFrameOf: a reverse bay turned about, a parallel bay turned a quarter),
+so the aisle/road reading, route pick and the follower are shared. The way IN is the way OUT run
+backwards: the car drives the aisle past the bay (reverse) or alongside the gap (parallel), stops,
+and backs along the reversed path (new phase 'backin'). Reverse: straight 4.4 m out, a 90 degree
+arc; pull out is that path forward. Parallel: 0.5 m straight, swing 40-55 degrees out and back
+(full lock, then counter-lock), square; pull out backs 0-1.2 m (a look) then swings 30-70 degrees.
+Shared-machine fixes: the road's last cell past the aisle entry turned the car about on the spot
+(dropStub); lost-from-course measured to the course's lines (a street has points 20-100 m apart);
+a back-in course settles its error over 2 m (Course.settleM; it is the only way it ended square).
+Learner traffic possession now takes bay cars of any kind.
+
+Measured numbers are in the worker CI report (tools/scratch/ci-park2.mjs: traffic, forced).
+Left: a car going in and one pulling out meet at a street's end (2 learner-learner touches at about
+1 m/s in 300 s of seed 1, none with a parked car); the reverse bay with both neighbours full is the
+tightest (0.32 m, 4.7 deg, one line touched); parallel pull-out with the front car close.

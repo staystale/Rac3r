@@ -10,18 +10,19 @@ import type { AiSpec } from './types.ts';
 
 // m kept clear of a parked car (tried widest first); m the approach line backs off the aisle's far
 // side; the arc's radius as a share of the car's smallest
-const CLEAR_MARGINS_M = [0.35, 0.25, 0.15, 0.05];
+export const CLEAR_MARGINS_M = [0.35, 0.25, 0.15, 0.05];
 const FAR_BACKOFF_M = [0, 0.3, 0.6, 0.9, 1.2];
 const RADIUS_FACTORS = [1.05, 1.2, 1.4, 1.7];
 // m: the road clearance kept between the car's side and a parked car or the far side of the
 // aisle; the aisle width taken when no bay faces it
 const SIDE_CLEAR_M = 0.75, DEFAULT_AISLE_M = 7, MIN_AISLE_M = 2;
 // the share of full steering lock the plan turns with (the rest is left to the follower)
-const LOCK_SHARE = 0.9;
+export const LOCK_SHARE = 0.9;
 // m between the points of a plan; m of straight before the arc and after the last turn
-const POINT_M = 0.5, LEAD_M = 6;
+export const POINT_M = 0.5, LEAD_M = 6;
 // m the bay's row is looked for across, and the m past the last bay the aisle is entered at
-const ROW_TOL_M = 0.6, ENTRY_PAST_M = 9;
+const ROW_TOL_M = 0.6;
+export const ENTRY_PAST_M = 9;
 // rad: the angle a reverse turn is stopped at, tried in turn; m the first reverse is straight
 const REVERSE_TURNS_DEG = [25, 35, 45, 55, 65];
 // (back out straight until the nose is clear of the neighbours' front corners: the bay's front edge
@@ -30,7 +31,8 @@ const REVERSE_STRAIGHT_M = [4.6, 5.3, 6];
 // rad: the heading error at which the turn out is done; m the car's footprint is sampled at
 const TURN_DONE_RAD = 0.04, SAMPLE_M = 0.6;
 // m: the sim's step and the most distance it runs a turn for
-const SIM_STEP_M = 0.25, TURN_MAX_M = 14;
+const SIM_STEP_M = 0.25;
+export const TURN_MAX_M = 14;
 
 /** A car as the plan reads it: wheelbase, rear axle to its middle, size, steering lock. */
 export interface PlanCar { wheelbaseM: number; rearToMiddleM: number; lenM: number; widM: number;
@@ -71,7 +73,7 @@ export const frameOf = (bay: Bay): BayFrame => ({ x: bay.x, y: bay.y, heading: b
  * @param across m across (left of it)
  * @param out the list the point is added to
  */
-function pushWorld(frame: BayFrame, along: number, across: number, out: number[]) {
+export function pushWorld(frame: BayFrame, along: number, across: number, out: number[]) {
   out.push(frame.x + frame.cos * along - frame.sin * across,
     frame.y + frame.sin * along + frame.cos * across);
 }
@@ -124,6 +126,9 @@ export interface WayIn {
   // the aisle's entry, world x, y (on the approach line, past the row's end)
   entryX: number; entryY: number;
   radiusM: number;
+  // a reverse or parallel bay: the points driven BACKING (rear axle, in order) from where the
+  // points end to the bay
+  reverse?: number[];
 }
 
 /** One try at the way in: the approach line's m out from the bay's front edge, the arc's radius. */
@@ -171,7 +176,8 @@ function inPoints(frame: BayFrame, car: PlanCar, shape: { try: InTry; side: numb
  * @param margin m kept all round
  * @returns true when clear all the way
  */
-function pathClear(points: number[], car: PlanCar, solids: Solid[], margin: number): boolean {
+export function pathClear(points: number[], car: PlanCar, solids: Solid[],
+  margin: number): boolean {
   const count = points.length / 2;
   for (let i = 0; i < count; i++) {
     const from = Math.min(i, count - 2);
@@ -221,7 +227,7 @@ export function planIn(bay: Bay, bays: Bay[], car: PlanCar, side: number,
 }
 
 /** A pose of the rear axle. */
-interface Pose { x: number; y: number; heading: number }
+export interface Pose { x: number; y: number; heading: number }
 
 /**
  * Whether a car at a pose stands clear of the solids near it (its footprint sampled).
@@ -259,7 +265,7 @@ function isClear(pose: Pose, car: PlanCar, solids: Solid[], margin = 0.1): boole
  * @param check.solids the solids
  * @returns false when the car touched a solid
  */
-function simulate(pose: Pose, run: number[], move: { dir: number; steer: number; max: number;
+export function simulate(pose: Pose, run: number[], move: { dir: number; steer: number; max: number;
   stopAt: number | null; towardPlus: boolean }, check: { car: PlanCar; solids: Solid[] }): boolean {
   const { car, solids } = check;
   for (let travelled = 0; travelled < move.max; travelled += SIM_STEP_M) {
@@ -340,6 +346,16 @@ export function planOut(bay: Bay, car: PlanCar, side: number, solids: Solid[]): 
 }
 
 /**
+ * How far from a bay's middle (m, on the aisle's side) a car drives the aisle: down its middle, or
+ * in a street (parallel bays) down the lane nearest the kerb.
+ * @param bay the framed bay
+ * @param aisle the aisle's width, m
+ * @returns m
+ */
+const laneOffsetM = (bay: Bay, aisle: number) =>
+  bay.len / 2 + (bay.kind === 'parallel' ? aisle / 4 : aisle / 2);
+
+/**
  * A point on the aisle's middle line ahead of a place, toward the end of the aisle a car leaves
  * by (it joins the way out from the turn to the aisle's line, so it never runs along the bays'
  * noses).
@@ -358,7 +374,7 @@ export function aisleMiddleAhead(bay: Bay, bays: Bay[], from: { x: number; y: nu
   const dx = from.x - bay.x, dy = from.y - bay.y;
   const across = -dx * frame.sin + dy * frame.cos;
   const out: number[] = [];
-  pushWorld(frame, -(bay.len / 2 + aisle / 2), across + side * aheadM, out);
+  pushWorld(frame, -laneOffsetM(bay, aisle), across + side * aheadM, out);
   return [out[0], out[1]];
 }
 
@@ -369,6 +385,8 @@ export function aisleMiddleAhead(bay: Bay, bays: Bay[], from: { x: number; y: nu
  * @returns +1 or -1, or 0 when the aisle is two-way
  */
 export function entrySideOf(bay: Bay): number {
+  // (a street is driven the traffic's way: in at the end behind the gap)
+  if (bay.kind === 'parallel') return -1;
   if (bay.flowRad === undefined) return 0;
   const along = Math.cos(bay.flowRad) * -Math.sin(bay.heading)
     + Math.sin(bay.flowRad) * Math.cos(bay.heading);
@@ -385,6 +403,6 @@ export function entrySideOf(bay: Bay): number {
 export function aisleEndOf(bay: Bay, bays: Bay[], side: number): [number, number] {
   const frame = frameOf(bay), span = rowSpanOf(bay, bays), out: number[] = [];
   const endV = side > 0 ? span.high + ENTRY_PAST_M : span.low - ENTRY_PAST_M;
-  pushWorld(frame, -(bay.len / 2 + aisleOf(bay, bays) / 2), endV, out);
+  pushWorld(frame, -laneOffsetM(bay, aisleOf(bay, bays)), endV, out);
   return [out[0], out[1]];
 }

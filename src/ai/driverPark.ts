@@ -16,6 +16,7 @@ import { pickBay } from './parkPick.ts';
 import { keepLeftOnRoad } from './parkRoute.ts';
 import type { BayCar, Pick } from './parkPick.ts';
 import { aisleMiddleAhead, planCarOf } from './parkPlan.ts';
+import { planFramesOf } from './parkKinds.ts';
 import type { PlanCar } from './parkPlan.ts';
 import type { ParkHost } from './parkHost.ts';
 import type { Bay } from '../world/bays.ts';
@@ -51,18 +52,21 @@ const LOST_BAY_M = 6, LOST_BACKING_M = 14, LOST_COURSE_M = 14;
 export const SQUARE_M = 0.4, SQUARE_RAD = 0.0873;
 // s still, mid-manoeuvre, before a short reverse frees it; the frees a trip may use before the
 // park is given up as stuck; s the reverse lasts
+// m: the distance a reverse into a bay settles its side and heading error over
+const BACK_IN_SETTLE_M = 2;
 const NUDGE_S = 3, MAX_NUDGES = 3, NUDGE_BACK_S = 1.6;
 // m: the points of the ring joined after the road, and m/s the stopped car stands still under
 const JOIN_RING_M = 30, STILL_MPS = 0.3;
 
 /** How one park went (read by the tools). */
 export interface ParkRecord {
-  bayLot: string; offsetM: number; angleRad: number; seconds: number; rejoined: boolean;
+  bayLot: string; kind: string; offsetM: number; angleRad: number; seconds: number;
+  rejoined: boolean;
 }
 
 /** A driver's parking: its phase, the trip, the tally. */
 export interface ParkState {
-  phase: 'ring' | 'brake' | 'in' | 'stand' | 'back' | 'out' | 'wait' | 'merge';
+  phase: 'ring' | 'brake' | 'in' | 'backin' | 'stand' | 'back' | 'out' | 'wait' | 'merge';
   nextAt: number;
   pick: Pick | null;
   course: Course | null;
@@ -176,6 +180,20 @@ function ringAhead(drv: ParkHost, pick: Pick): number {
 }
 
 /**
+ * Drops the road's last point when the aisle's entry lies back the way the road came (the road's
+ * last cell is a little past the entry: driven, it is a turn about on the spot).
+ * @param road the road's points, x, y pairs from the ring (changed)
+ * @param wayIn the way in (its entry)
+ */
+function dropStub(road: number[], wayIn: { entryX: number; entryY: number }) {
+  const count = road.length;
+  if (count < 4) return;
+  const heading = Math.atan2(road[count - 1] - road[count - 3], road[count - 2] - road[count - 4]);
+  const toEntry = Math.atan2(wayIn.entryY - road[count - 1], wayIn.entryX - road[count - 2]);
+  if (Math.cos(toEntry - heading) < 0) road.length = count - 2;
+}
+
+/**
  * Starts the drive in: the route from the car's rear axle to the ring cell's road, the aisle, the
  * bay.
  * @param drv the driver
@@ -188,6 +206,7 @@ function startIn(drv: ParkHost, car: AiCar, park: ParkState) {
   const pts = [car.x - cos * plan.rearToMiddleM, car.y - sin * plan.rearToMiddleM];
   const road: number[] = [];
   for (let i = pick.road.length - 4; i >= 0; i -= 2) road.push(pick.road[i], pick.road[i + 1]);
+  dropStub(road, pick.wayIn);
   pts.push(...keepLeftOnRoad(drv.level, [pts[0], pts[1], ...road], LANE_OFFSET_M).slice(2));
   pts.push(...pick.wayIn.points);
   const course = buildCourse(pts, 1, { topSpeed: ROAD_MPS, endSpeed: 0 }, 2);
@@ -279,10 +298,24 @@ function ringComing(drv: ParkHost, pick: Pick, self: AiCar, cars: AiCar[] | unde
  * Starts a course backing out of the bay.
  * @param park the state
  */
-function startBack(park: ParkState) {
+function startBack(drv: ParkHost, park: ParkState) {
   const pick = park.pick!;
+  // (a reverse bay is left nose first: no reverse leg)
+  if (pick.wayOut.back.length < 4) { startOut(drv, park); return; }
   park.course = buildCourse(pick.wayOut.back, -1, { topSpeed: REVERSE_MPS, endSpeed: 0 }, 1);
   park.phase = 'back';
+}
+
+/**
+ * Starts the reverse leg into a reverse or parallel bay: the car has stopped where the way in
+ * ends and backs along the plan's points.
+ * @param park the state
+ */
+function startBackIn(park: ParkState) {
+  park.course = buildCourse(park.pick!.wayIn.reverse!, -1, { topSpeed: REVERSE_MPS,
+    endSpeed: 0 }, 1);
+  park.course.settleM = BACK_IN_SETTLE_M;
+  park.phase = 'backin';
 }
 
 /**
@@ -314,7 +347,8 @@ function limitNearBays(course: Course, bays: Bay[]) {
 function startOut(drv: ParkHost, park: ParkState) {
   const pick = park.pick!, pts = [...pick.wayOut.forward];
   const last = { x: pts[pts.length - 2], y: pts[pts.length - 1] };
-  pts.push(...aisleMiddleAhead(pick.bay, drv.level.bays ?? [], last, pick.exit.side, AISLE_JOIN_M));
+  pts.push(...aisleMiddleAhead(pick.geo, planFramesOf(drv.level.bays ?? []), last,
+    pick.exit.side, AISLE_JOIN_M));
   pts.push(pick.exit.x, pick.exit.y);
   const outRoad = pick.exit.road;
   pts.push(...keepLeftOnRoad(drv.level, outRoad.slice(0, outRoad.length - 2), LANE_OFFSET_M));
@@ -383,8 +417,30 @@ function isLost(car: AiCar, park: ParkState): boolean {
       > (park.phase === 'stand' ? LOST_BAY_M : LOST_BACKING_M);
   }
   if (!course) return false;
-  return Math.hypot(car.x - course.pts[2 * course.at], car.y - course.pts[2 * course.at + 1])
-    > LOST_COURSE_M;
+  return distanceToCourse(car, course) > LOST_COURSE_M;
+}
+
+/**
+ * How far a car is from its course: from the way on to the next point or the way from the last one
+ * (a long straight has few points, and the nearest point may lie ahead of the car).
+ * @param car the car
+ * @param course the course
+ * @returns m
+ */
+function distanceToCourse(car: AiCar, course: Course): number {
+  let best = Math.hypot(car.x - course.pts[2 * course.at], car.y - course.pts[2 * course.at + 1]);
+  for (const from of [course.at - 1, course.at]) {
+    if (from < 0 || from >= course.count - 1) continue;
+    const x = course.pts[2 * from], y = course.pts[2 * from + 1];
+    const dx = course.pts[2 * from + 2] - x, dy = course.pts[2 * from + 3] - y;
+    const length = Math.hypot(dx, dy);
+    if (length < 1e-6) continue;
+    const along = ((car.x - x) * dx + (car.y - y) * dy) / length;
+    if (along > 0 && along < length) {
+      best = Math.min(best, Math.abs(-(car.x - x) * dy + (car.y - y) * dx) / length);
+    }
+  }
+  return best;
 }
 
 /**
@@ -438,7 +494,8 @@ function watchStuck(drv: ParkHost, car: AiCar, park: ParkState, dt: number) {
 function arrived(drv: ParkHost, car: AiCar, park: ParkState) {
   const pick = park.pick!, square = squareness(car, pick);
   park.completed++;
-  park.records.push({ bayLot: pick.bay.lot, offsetM: square.offsetM, angleRad: square.angleRad,
+  park.records.push({ bayLot: pick.bay.lot, kind: pick.bay.kind, offsetM: square.offsetM,
+    angleRad: square.angleRad,
     seconds: drv.state.t - park.startedAt, rejoined: false });
   if (park.records.length > 64) park.records.shift();
   park.until = drv.state.t + between(park.rnd, STAND_S);
@@ -492,7 +549,7 @@ function standStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt
     tickStanding(car, dt);
   }
   if (drv.state.t >= park.until && !aisleBusy(park.pick!, car, ctx.cars)
-    && !(FIX.parkedsys && isStanding(car))) startBack(park);
+    && !(FIX.parkedsys && isStanding(car))) startBack(drv, park);
 }
 
 /**
@@ -504,8 +561,10 @@ function standStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt
  */
 function driveStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt: number) {
   const pick = park.pick!;
-  if (park.phase === 'in' && driveCourse(car, park, ctx, true)) arrived(drv, car, park);
-  else if (park.phase === 'stand') standStep(drv, car, ctx, park, dt);
+  if ((park.phase === 'in' || park.phase === 'backin') && driveCourse(car, park, ctx, true)) {
+    if (park.phase === 'in' && pick.wayIn.reverse) startBackIn(park);
+    else arrived(drv, car, park);
+  } else if (park.phase === 'stand') standStep(drv, car, ctx, park, dt);
   else if (park.phase === 'back' && driveCourse(car, park, ctx, true)) startOut(drv, park);
   else if (park.phase === 'out' && driveCourse(car, park, ctx, true)) park.phase = 'wait';
   else if (park.phase === 'wait') {
