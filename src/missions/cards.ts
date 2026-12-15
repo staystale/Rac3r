@@ -44,7 +44,7 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
       target: onPedals(['brake']) },
     { title: FAILS,
       text: () => 'Hitting anything, knocking a cone, using RESET, rolling past the end of the '
-        + 'box or taking more than 90 seconds fails it. RESTART is free: try again as often as '
+        + 'box fails it. RESTART is free: try again as often as '
         + 'you like.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
@@ -93,11 +93,11 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
       target: onPedals(['reverse']) },
     { title: 'STEP 3: PULL OUT',
       text: () => 'Drive forward out of the bay and out of the car park to the marked box on its '
-        + 'entrance road. Take your time: three minutes is plenty.',
+        + 'entrance road.',
       target: onCar },
     { title: FAILS,
       text: () => 'Hitting anything (a parked car too), knocking a cone, using RESET, putting a '
-        + 'wheel over a bay line into the next bay, or taking more than five minutes fails it. A '
+        + 'wheel over a bay line into the next bay fails it. A '
         + 'badly parked car is not a fail: pull out and try again. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
@@ -137,8 +137,8 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'is inside, straight with the box. Stand still for one second.',
       target: onPedals(['reverse']) },
     { title: FAILS,
-      text: () => 'Knocking or moving a cone, missing a gate, hitting anything, using RESET or '
-        + 'taking more than three minutes fails it. RESTART is free.',
+      text: () => 'Knocking or moving a cone, missing a gate, hitting anything, or using '
+        + 'RESET fails it. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
   tc4box: [

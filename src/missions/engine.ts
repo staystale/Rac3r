@@ -146,7 +146,6 @@ function brokenRule(active: Run): MissionWhy | null {
   if (rules.contact && (car.dmgHits || 0) > active.hits0) return 'contact';
   if (rules.cones && game.cones.knocked > active.cones0) return 'cones';
   if (rules.reset && active.resets > 0) return 'reset';
-  if (rules.timeS && active.t > rules.timeS) return 'time';
   if (rules.speed && active.fast > rules.speed.graceS) return 'speed';
   if (rules.road && active.off > rules.road.graceS) return 'road';
   return overran(active) ? 'overrun' : null;
@@ -228,7 +227,7 @@ export function stepMission(dt: number): void {
 // the headline and the line's wording for each end
 const HEADLINE: Record<MissionWhy, string> = {
   done: 'PASSED', contact: 'FAILED: YOU HIT SOMETHING', cones: 'FAILED: YOU HIT A CONE',
-  reset: 'FAILED: YOU USED RESET', time: 'FAILED: OUT OF TIME',
+  reset: 'FAILED: YOU USED RESET',
   overrun: 'FAILED: PAST THE END OF THE BOX', speed: 'FAILED: OVER THE SPEED LIMIT',
   road: 'FAILED: OFF THE ROAD', lines: 'FAILED: YOU CROSSED A LINE',
   gate: 'FAILED: YOU MISSED A GATE',
@@ -260,7 +259,7 @@ function touchLines(active: Run, why: MissionWhy): SheetLine[] {
 
 /**
  * The sheet's lines: the goal's, the touch rules (one row while they are all kept), then the
- * road, speed and time rules, each marked ok or not.
+ * road and speed rules, each marked ok or not.
  * @param active the run
  * @param why why it ended
  * @returns the lines
@@ -282,8 +281,7 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (rules.speed) out.push({ label: 'OVER ' + rules.speed.kmh + ' KM/H', value: active.fast
     .toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)', ok: why !== 'speed' });
   // (one rounding for the time everywhere: a tenth)
-  out.push({ label: 'TIME', value: active.t.toFixed(1) + ' S' + (rules.timeS ? ' OF ' + rules.timeS
-    + ' S' : ''), ok: why !== 'time' });
+  out.push({ label: 'TIME', value: active.t.toFixed(1) + ' S', ok: true });
   return out;
 }
 

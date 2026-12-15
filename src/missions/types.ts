@@ -38,7 +38,6 @@ export interface MissionRules {
   contact?: boolean;   // any hit on the car (damage.ts dmgHits)
   cones?: boolean;   // any cone knocked (cones.ts knocked)
   reset?: boolean;   // the RESET button
-  timeS?: number;   // seconds of play (the walkthrough pauses the clock)
   // over `kmh` for more than graceS seconds in all
   speed?: { kmh: number; graceS: number };
   // a wheel on a surface not in `surfaces` for more than graceS seconds in a row
@@ -64,7 +63,7 @@ export interface Mission {
 }
 
 /** Why a mission ended. */
-export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'time' | 'overrun' | 'speed'
+export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'overrun' | 'speed'
   | 'road' | 'lines' | 'gate';
 
 /** One line of the end sheet. */

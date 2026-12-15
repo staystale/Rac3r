@@ -470,10 +470,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'nose-first in the crossed bay in car park A (between two cars), drive across the grounds '
       + 'to car park B, reverse into its crossed bay, pull out to the box on the entrance road: '
       + 'whole car inside the lines, within 8 degrees, still for a second; clip a parked car, '
-      + 'ride over a line into the next bay, press RESET or take over 5 minutes and it fails. '
+      + 'ride over a line into the next bay, press RESET and it fails. '
       + 'Mission 4: the eight cones, then the three painted-arrow gates (east, back west, east), '
-      + 'then drive past the coned box and reverse in; a cone moved, a gate missed or over 3 '
-      + 'minutes fails (the 3 minutes is a placeholder: say what the par should be). RETRY on '
+      + 'then drive past the coned box and reverse in; a cone moved, a gate missed fails. '
+      + 'There is no time limit on any mission (the sheet shows the time only). RETRY on '
       + 'the sheet starts again free; NEXT goes on.',
     wrong: 'A sheet that names the wrong reason or never comes, a pass that should have failed '
       + '(or the other way), a banner or counter on the HUD, a card that points at nothing, a '
