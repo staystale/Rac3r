@@ -279,6 +279,21 @@ function driverSpread(driverSeed: number): number {
   return 1 + STAGE_SPREAD * (((driverSeed >>> 0) % 2001) / 1000 - 1);
 }
 
+// ?projtime: what a stage AI really drives against its plan (ai/lineplan.ts), measured with
+// tools/scratch/dc-projerr.mjs on cars that drove from the line to the end (Croatia Crumble and
+// Whaanga at MOBILE, GAME and REAL): 1.04-1.08, mean 1.06 (STAGE_DRIVEN_RATIO 1.12 was the
+// pre-aiwide figure); a better driver (skill 1) runs 3 % under it, a worse one (0) 3 % over
+const DRIVEN_RATIO = 1.06, SKILL_SPREAD = 0.06;
+
+/**
+ * The driven / planned time a stage driver is expected to run at, from its skill.
+ * @param skill its skill, 0..1
+ * @returns the factor on its plan
+ */
+function drivenRatio(skill: number): number {
+  return DRIVEN_RATIO * (1 + SKILL_SPREAD * (0.5 - skill));
+}
+
 /**
  * Places a rally stage's AI car by its start, relative to yours (rel < 0 started before you,
  * > 0 queues behind you): ahead, where its own pace has it 4 s before your green, already
@@ -290,21 +305,23 @@ function driverSpread(driverSeed: number): number {
  * @returns 'home' (not on the road) or 'road'
  */
 function placeStageCar(car: GameCar, pace: number, rel: number,
-  driverSeed: number): 'home' | 'road' {
+  driverSeed: number, skill = 0.5): 'home' | 'road' {
   car._slot = rel;
   car._predT = lineRun(LEVEL, car.spec, pace, Infinity, LEVEL.stage!.finish).t;
   const homeAt = car._predT;
   const headS = -rel * STAGE_GAP_S - 4 * START_STEP;
-  // (placed at its driven pace, not the prediction's)
-  const placeRatio = STAGE_DRIVEN_RATIO;
+  // (?projtime: its own measured driven / planned ratio, by its skill, for all of: placed at its
+  // driven pace, not the prediction's; its result at home; its fallback projection)
+  const driven = FIX.projtime ? drivenRatio(skill) : STAGE_DRIVEN_RATIO;
+  const placeRatio = driven;
   // (home where its placement is past the finish)
   const home = rel < 0 && homeAt * placeRatio <= headS;
-  if (FIX.resultspen) car._predT *= driverSpread(driverSeed);
+  // (?projtime: no flat spread - the skill is in the ratio and the pace)
+  if (FIX.resultspen && !FIX.projtime) car._predT *= driverSpread(driverSeed);
   // ?projtime: a car with no run to read (home before your green, not started, under 5 % of the
-  // stage when it ends) takes its driver's own spread on its prediction, resultspen's or not
-  const own = FIX.projtime && !FIX.resultspen ? driverSpread(driverSeed) : 1;
+  // stage when it ends) is projected from its plan x its driven ratio
   if (FIX.projtime) {
-    car._projK = own;
+    car._projK = driven;
     // (its plan for the projection: the total before any spread, and the plan to a distance)
     car._predRaw = homeAt;
     const plan = lineTimes(LEVEL, car.spec, pace, LEVEL.stage!.finish);
@@ -312,9 +329,9 @@ function placeStageCar(car: GameCar, pace: number, rel: number,
   }
   if (home) {
     car._stageStart = rel * STAGE_GAP_S;
-    car._stageTime = car._predT * STAGE_DRIVEN_RATIO * own;
+    car._stageTime = car._predT * driven;
     // (its splits over the whole stage, scaled to its result: game/stagepos.ts)
-    prefillStageSplits(car, pace, LEVEL.stage!.finish, STAGE_DRIVEN_RATIO * own);
+    prefillStageSplits(car, pace, LEVEL.stage!.finish, driven);
     return 'home';
   }
   if (rel < 0) {
@@ -518,7 +535,7 @@ export function spawnAI(count: number = racerCount()) {
     if (LEVEL.stage) {
       if (FIX.projtime) car._traits = drv.traits;
       if (placeStageCar(car, drv.traits.pace, slot - shared.gridSlot,
-        drv.traits.seed) === 'home') {
+        drv.traits.seed, drv.traits.skill) === 'home') {
         game.aiDone!.push(car);
         continue;
       }
