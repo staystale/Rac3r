@@ -8,7 +8,9 @@ If anything here disagrees with those, ask the owner and fix this file.
 ## 1. The rules we have agreed (one line each)
 
 Working with the owner
-- CHECK FIRST: before planning, briefing or building, read the agreed designs, docs and code.
+- ALWAYS LOOK AT WHAT WE HAVE FIRST (the owner says it again and again): before planning, briefing,
+  proposing or building anything, read what exists - the code, the data, the agreed designs and the
+  docs - and build on it. Never propose or build from scratch what is already there.
 - DISCUSS AND PLAN before anything non-trivial: the shape, the size, the fundamentals; wait for OK.
 - NO UNASKED CHANGES: measure, report, ask. Ambiguous reply = ask, never guess.
 - VERIFY WHAT THE PLAYER SEES before saying something is in a menu, class or build.
@@ -83,6 +85,10 @@ What a phone report holds today: the level, the link's switches, weather, frame 
 sound stats, page errors, the device, and (every post) `run`: the car (id, name), the difficulty, the AI
 count, the event (race / stage / rx / highway, staggered or not). At each race end one more post
 (`kind: "results"`) holds the RESULTS table: place, car, driver, time, projected or not, gap, penalties.
+With `&driftrec=1` (drift event) each of the owner's qualifying runs is one more post (`kind: "trace"`):
+the run's header (car, build levels, run number, points, split, how it ended) and a sample every 0.1 s
+(course distance, line offset, x/y/heading, speed, slip angle, yaw rate, inputs, gear, rpm, the judge's
+running split). `node tools/drifttrace.mjs` lists them and writes one out as JSON (reads the log only).
 
 ## 3. How work is run (foreman and workers)
 
@@ -91,7 +97,8 @@ count, the event (race / stage / rx / highway, staggered or not). At each race e
 - 2-3 workers at once at most. This laptop has 5.8 GB of memory: when it is tight, run 2.
 - Workers COMMIT ONLY, never push (each push starts a ~50 min CI run).
 - Never `git add -A` or a whole folder. After every merge, check fixes.ts and testlist.ts for
-  passed switches brought back by the merge.
+  passed switches brought back by the merge, and grep the docs (TODO, NOTES, ENGINE, HEY-CLAUDE)
+  for leftover conflict markers (<<<<<<<): tsc only checks the code.
 - Proof for every change: `npx tsc --noEmit -p .`, `node tools/lint.mjs`, `npm run -s verify`
   (READ its last line: it can say FAIL and still exit 0), worldhash and simhash SAME with the
   switch off (simhash runs alone), `tools/scratch/_fmload.mjs` with 0 page errors at 844x390 and

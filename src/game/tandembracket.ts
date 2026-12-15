@@ -1,4 +1,4 @@
-// game/tandembracket.ts - THE TANDEM BRACKET (?driftevent, docs/specs/drift.md section 12): who
+// game/tandembracket.ts - THE TANDEM BRACKET (?driftevent, docs/specs/drift.md section 13): who
 // qualifies for the battles, who meets whom, who wins a battle and where everyone finished. Pure
 // data and rules, no game state: the flow is game/tandem.ts.
 import { OMT_MARGIN } from '../ai/tandemJudge.ts';

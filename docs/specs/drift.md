@@ -479,13 +479,13 @@ READ: the handbrake as a tool is better where the points are (d3 / d4: 7.3 / 11.
 KEPT; the feathered throttle raises the angle only by spending the finish, and the map and the plan lower the angle or the points: all three OFF. The angle stays 2 to 4 of 25 at every
 setting: the wheelspin share of the rear axle (10.7) is what limits it, not the controller. Noise: about 10 runs of 96.
 
-## 12. The TANDEM BATTLES after the qualifying (?driftevent; DF, 12-15)
+## 13. The TANDEM BATTLES after the qualifying (?driftevent; DF, 12-15)
 
 Owner 12-15: "the drifting only does the qualifying, there is no final run yet, where you are head-to-head with
 another car"; no lap count in a drift event's pre-race menu, test mode included. All behind ?driftevent; off, nothing
 here runs (`tandemAskFor` is null, the ask's `pace` / `brake` are unset, the laps row is as before).
 
-### 12.1 The real format (Formula DRIFT / D1GP, from memory: the real rules are EST here)
+### 13.1 The real format (Formula DRIFT / D1GP, from memory: the real rules are EST here)
 - QUALIFYING seeds a bracket of the TOP 16 (Formula DRIFT: Top 32 then Top 16 on bigger fields; D1GP: Top 16 / Top 8).
 - A BATTLE is two runs: each driver leads once and chases once. The two cars start close, the chase just behind.
 - The LEAD is judged on its own qualifying-style run (line, angle, style).
@@ -494,7 +494,7 @@ here runs (`tandemAskFor` is null, the ask's `pace` / `brake` are unset, the lap
 - Deductions: passing the lead (unless the lead errs), causing contact, a spin, going off the course.
 - The judges pick the battle's winner; a draw is ONE MORE TIME (the pair is run again).
 
-### 12.2 Mapped to our judge (data and weights; every number EST: the series publish no formula)
+### 13.2 Mapped to our judge (data and weights; every number EST: the series publish no formula)
 - Bracket size: the largest power of two within the field, at most 16 (`game/tandembracket.ts bracketSize`): 16 or more
   drivers Top 16, 8 to 15 Top 8, 4 to 7 Top 4, 2 or 3 a FINAL alone, 1 none (the qualifying sheet stays). AI 8 (9
   drivers) = Top 8 and the 9th watches. Seeded by the qualifying rank, 1 v last in bracket order (1 v 8, 4 v 5, 2 v 7,
@@ -517,7 +517,7 @@ here runs (`tandemAskFor` is null, the ask's `pace` / `brake` are unset, the lap
 - Both runs are judged to their end: a chase that is out leaves the lead its lap (the rest of your pair is run
   at once on the board when it is your run that ended first).
 
-### 12.3 The AI as lead and as chase (the one AI)
+### 13.3 The AI as lead and as chase (the one AI)
 - LEAD: its qualifying drive (the push reads the field's best).
 - CHASE: the one AI driver with a FOLLOWING TARGET: the event's ask gains `pace` (the speed plan's scale) and
   `brake`; `game/tandemsim.ts askChase` sets them each step from the lead's place: pace = 1 + 0.045 x (gap - 11 m)
@@ -528,7 +528,7 @@ here runs (`tandemAskFor` is null, the ask's `pace` / `brake` are unset, the lap
   `aiWant` reads `tandemAskFor`) and no other car in its way; in the background the same ask and judging are stepped
   by `game/tandemsim.ts stepPair` with `carContacts` between the two.
 
-### 12.4 The flow, the board, the score box, the cards
+### 13.4 The flow, the board, the score box, the cards
 - After the last qualifying run (`game/driftqual.ts endQualifying`) the bracket board comes up (`game/tandem.ts`):
   the drift sheet's own table (`menu/driftsheet.ts`, heads POS / CAR / QUAL / one column a round): each driver's
   battle points in a round column, with `WON` / `LOST` / `LIVE` and `V` the opponent's number. While the AI's
@@ -546,7 +546,7 @@ here runs (`tandemAskFor` is null, the ask's `pace` / `brake` are unset, the lap
 - NO LAP COUNT: `menu/setup.ts addLapsRow` hides the LAPS row when the level has a drift event and ?driftevent is on,
   in every mode.
 
-### 12.5 Measured (DF, 12-15; `tools/scratch/df-tandemsim.mjs`, 8 AI, each pair run twice with each leading, seeds 3 and 5 = 32 pair runs a difficulty, laptop, drift cars at their race levels)
+### 13.5 Measured (DF, 12-15; `tools/scratch/df-tandemsim.mjs`, 8 AI, each pair run twice with each leading, seeds 3 and 5 = 32 pair runs a difficulty, laptop, drift cars at their race levels)
 | diff | both runs finished | lead mistake (run ends) | mean proximity (share of 40) | contacts counted | passes counted | mean chase pts | mean lead pts |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | 24 of 32 | 6 | 0.78 | 12 | 1 | 42 | 6 |
@@ -567,3 +567,23 @@ same 8 runs. WEIGHTS FINDING: a chase run scores 25 to 70 (mostly proximity, 30 
 weights are EST and are one table (`CHASE`) if the owner wants the lead to count more.
 Open (owner): the draw margin (3 points), the chase's weights, the mistake rule (the pair run ends, the chase keeps 0.6 +
 0.4 x its progress), whether the lead should be able to shake the chase (it never tries: its drive is its qualifying one).
+
+## 12. Build log 12-15 (DE): the drift recorder (drift round 6, step 1)
+
+`?driftrec=1` (with `?drift`, `?driftevent` and `?report=1`; `FIX.driftrec`) records YOUR qualifying runs for
+the AI that will learn from the owner (NOTES Decisions, "DRIFT AI LEARNS FROM THE OWNER"). Nothing for the AI yet.
+- `game/driftrec.ts`: `driftRecStart` (your run begins), `driftRecStep` (after the judge's read, every physics
+  step; a row every 0.1 s of sim time and one at the run's end), `driftRecEnd` (the run is recorded in its
+  competitor: the trace is posted ONCE). Read-only; off, none of it runs and nothing is posted.
+- SAMPLED BY SIM TIME (0.1 s), not per course metre: the cost is the same at any speed, a standing car still shows
+  (the stop rule), and every row carries the course distance `s`, so a reader can resample per metre.
+- The post: `kind: "trace"` (ui/report.ts `trace()`), `run` (car, difficulty, event), `weather`, `frames: []` and
+  `trace`: `v` (recorder version, 1), `level`, `car`, `name`, `levels` (the build's spec levels, null at stock),
+  `run` (1 or 2), `end` (finished / spin / stop / off / reset / time), `points`, `split` {line, angle, style,
+  deduct, total} (null unless finished), `lapM`, `durS`, `dtS`, `cols`, `rows`.
+- Columns of a row: `t` s since the green; `s` course distance m; `lat` m off the centreline (+ left of travel,
+  the course's own side); `x`, `y` m; `head` rad; `speed` m/s; `beta` rad body slip, signed (the velocity's
+  lateral part over its forward part, as `readDriftCar`); `yaw` rad/s; `angle` rad the judge's drift angle (+
+  into the bend); `steer` -1..1; `throttle`, `brake`, `hand` 0..1; `gear`; `rpm`; then the judge's RUNNING split
+  `line`, `angleP`, `style`, `deduct` (whole points, `splitOf` of the run so far).
+- `tools/drifttrace.mjs`: lists the log's trace posts, `--get N --out F` writes one as JSON. Reads the log only.

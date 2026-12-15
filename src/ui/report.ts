@@ -111,5 +111,15 @@ export function createReporter(query: string, level: () => string,
         run: run(), weather: weatherNow(), results: table, frames: [] });
       fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
     },
+    /**
+     * Posts a drift run's TRACE at once (?driftrec, game/driftrec.ts): one post of its own, no
+     * frames (the readers skip it), read by tools/drifttrace.mjs.
+     * @param trace the recorded run: header and sample rows
+     */
+    trace(trace: object) {
+      const body = JSON.stringify({ session, part: part++, kind: 'trace', query, level: level(),
+        run: run(), weather: weatherNow(), trace, frames: [] });
+      fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
+    },
   };
 }

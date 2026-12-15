@@ -130,6 +130,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'costs points and the format (replay from PAUSE > RULES).',
   },
   {
+    id: 'driftrec',
+    added: '2026-12-15',
+    name: 'DRIFT RECORDER (drift round 6, step 1): your qualifying runs are recorded and sent '
+      + 'with the phone report, for the AI that will learn from you; nothing changes on screen',
+    where: 'Test link + &drift=1&driftevent=1&driftrec=1&report=1 (the drift event as for '
+      + 'driftevent), on the phone',
+    try: 'Drive your 2 qualifying runs as you really would (a good one and a rough one are both '
+      + 'useful). Nothing looks different: no banner, no dot. Afterwards the foreman lists the '
+      + 'traces with tools/drifttrace.mjs: one per run, with the points, the split and how the run '
+      + 'ended.',
+    wrong: 'Anything on the screen that was not there before, a hitch at the end of a run (the '
+      + 'post is one short write), the frame rate lower than with the same link without '
+      + '&driftrec=1, a run that is not in the list or is listed twice.',
+  },
+  {
     id: 'drift',
     added: '2026-12-15',
     name: 'DRIFT TRACK (Ebisoo Minimart) and the AI that drifts there: a slide controller in '
@@ -158,18 +173,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A build clearly slower or faster than its series (more than a few %), a road car or a '
       + 'car below its race levels any different, the series tyre missing from TYRES, a '
       + 'purpose-built racer changed, anything different with the switch off.',
-  },
-  {
-    id: 'stones2',
-    added: '2026-12-14',
-    name: 'More small stones to hit on every off-road stage',
-    where: 'Test link + &stones2=1: any WRC stage, a Dakar stage or a generated rally stage',
-    try: 'Drive the verges: about twice the loose stones a km as before (300 a km, most of them '
-      + 'in the nearest 4 m beside the road), pebbles to small boulders, each shoved when hit. '
-      + 'Tarmac hill climbs, circuits, ovals and rallycross are as before.',
-    wrong: 'A stone on the road or inside a tree or rock, too many or too few, a stutter on the '
-      + 'stoniest stage (Dakar), any stone on a tarmac track, anything different with the '
-      + 'switch off.',
   },
   {
     id: 'softedge',
@@ -429,19 +432,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A penalised car placed by its driven time alone, a column cut off or overlapping, '
       + 'three or more cars on exactly the same time with the same car, anything different '
       + 'with the switch off.',
-  },
-  {
-    id: 'wrclabel',
-    added: '2026-12-14',
-    name: 'WRC stages are labelled WRC in the menus',
-    where: 'Test link + &wrclabel=1 (and the stage switches if any are still on test): TRACK '
-      + 'SELECT, RALLY STAGES, then a stage and its setup screen',
-    try: 'Every WRC stage (Monte Carlo 1 and 2, Finland, Sardinia, Kenya, Greece, Portugal, '
-      + 'Germany, Argentina, New Zealand, France, Mexico, Japan, Croatia, Estonia) reads WRC and '
-      + 'its country (WRC \u00b7 FINLAND) under its name, on the list and on its setup screen. '
-      + 'Killder, Sweaty Lamb and the generated stages still read RALLY STAGE.',
-    wrong: 'A WRC stage still reading RALLY STAGE, Killder or Sweaty Lamb reading WRC, a label '
-      + 'running off its card, or anything different with the switch off.',
   },
   {
     id: 'buildlist',

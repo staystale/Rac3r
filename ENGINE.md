@@ -2060,7 +2060,7 @@ rect as the lap panel, no banner. The sheet's cells are `QualRun { big, small }`
 two lines so rows are even). `eventKind()` returns 'drift' on a qualifying and `guide.ts RULES.drift` has its 8 cards; the
 board waits for the guide and the rules (`guidePending`, `rulesPending`). docs/specs/drift.md section 11.
 
-DRIFT TANDEM BATTLES (12-15, DF; ?driftevent; docs/specs/drift.md section 12): after the last qualifying run
+DRIFT TANDEM BATTLES (12-15, DF; ?driftevent; docs/specs/drift.md section 13): after the last qualifying run
 `driftqual.ts endQualifying` hands the drivers by rank to `game/tandem.ts startTandem` (phase 'tandem'). Pure rules in
 `game/tandembracket.ts` (bracketSize <= 16, seedOrder 1 v last, decide / OMT, placings); the chase's judge is
 `ai/tandemJudge.ts` (CHASE weights, deductions, OMT_MARGIN, TARGET_GAP_M: all EST); one run of two cars is

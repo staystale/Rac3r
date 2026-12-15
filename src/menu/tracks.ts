@@ -18,7 +18,6 @@ import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
 import { showSceneryList, showRoadList } from './roadpick.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
-import { FIX } from '../core/fixes.ts';
 
 export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 'CIRCUIT',
   thruston: 'UK CIRCUIT',
@@ -374,7 +373,7 @@ function addVenueCard(menu: Menu, grid: HTMLElement, cat: string, layouts: Level
   addLength(button, layouts);
 }
 
-// the WRC stages: their label reads WRC instead of RALLY STAGE with ?wrclabel
+// the WRC stages: their label reads WRC instead of RALLY STAGE (passed 12-15)
 const WRC_IDS = new Set(['turini-1', 'turini-2', 'ouninpohja', 'sardinia', 'safari',
   'acropolis', 'fafe', 'panzer', 'condor', 'whaanga', 'corsica', 'mexico', 'japan', 'croatia',
   'estonia']);
@@ -382,11 +381,11 @@ const WRC_IDS = new Set(['turini-1', 'turini-2', 'ouninpohja', 'sardinia', 'safa
 /**
  * A level's kind line on the track list and the setup screen.
  * @param levelId the level id
- * @returns the line: KIND's, with ?wrclabel WRC for a WRC stage (WRC · FINLAND)
+ * @returns the line: KIND's, WRC for a WRC stage (WRC · FINLAND)
  */
 export function kindOf(levelId: string): string {
   const kind = KIND[levelId] || 'TRACK';
-  return FIX.wrclabel && WRC_IDS.has(levelId) ? kind.replace('RALLY STAGE', 'WRC') : kind;
+  return WRC_IDS.has(levelId) ? kind.replace('RALLY STAGE', 'WRC') : kind;
 }
 
 /**
