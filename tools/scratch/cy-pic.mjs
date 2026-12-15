@@ -24,7 +24,7 @@ await page.evaluate((runs) => {
     for (const b of run.barriers) { g.beginPath(); b.forEach((q, i) => { const [x, y] = P(q[0], q[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
     run.pts.forEach((p) => { const [x, y] = P(p[0], p[1]); const a = Math.abs(p[4]); g.fillStyle = a > 15 ? '#ffd23c' : '#7fe0ff'; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); });
     g.fillStyle = '#fff'; g.font = '12px sans-serif';
-    g.fillText((k ? 'AFTER' : 'BEFORE') + ' (' + run.end + ', ' + run.t.toFixed(0) + ' s)  yellow = sliding 15 deg+', k * w + 6, 380);
+    g.fillText((k ? 'ROUND 2' : 'ROUND 1') + ' (' + run.end + ', ' + run.t.toFixed(0) + ' s)  yellow = sliding 15 deg+', k * w + 6, 380);
     g.restore();
   });
 }, runs);
