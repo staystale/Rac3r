@@ -5,7 +5,8 @@
 import type { Bay } from '../world/bays.ts';
 import type { Level, Solid } from '../world/types.ts';
 import { costFromRing, obstaclesOf, routeFieldOf, wayToRing } from './parkRoute.ts';
-import { aisleEndOf, entrySideOf, planIn, planOut } from './parkPlan.ts';
+import { aisleEndOf, entrySideOf } from './parkPlan.ts';
+import { planFrameOf, planFramesOf, planInFor, planOutFor } from './parkKinds.ts';
 import type { PlanCar, WayIn, WayOut } from './parkPlan.ts';
 import type { PathPoint } from './types.ts';
 import { nearestIdx } from './line.ts';
@@ -33,7 +34,9 @@ export interface Exit {
 
 /** What a pick comes to: the bay, the way in, the way out, the road between and the exit. */
 export interface Pick {
-  bay: Bay; side: number; wayIn: WayIn; wayOut: WayOut;
+  bay: Bay;
+  // the bay as the planner frames it (parkKinds.ts planFrameOf): the aisle behind it
+  geo: Bay; side: number; wayIn: WayIn; wayOut: WayOut;
   // the road from the aisle's entry to the ring, x, y pairs, the ring cell last
   road: number[];
   exitIdx: number;
@@ -85,16 +88,17 @@ function roadFrom(level: Level, ringPts: PathPoint[], place: [number, number],
  */
 function tripsTo(level: Level, ring: { pts: PathPoint[]; spacingM: number; at: number },
   car: PlanCar, bay: Bay, solids = obstaclesOf(level)): { score: number; pick: Pick }[] {
-  const bays = level.bays ?? [], field = routeFieldOf(level);
+  const geo = planFrameOf(bay), geoBays = planFramesOf(level.bays ?? []);
+  const field = routeFieldOf(level);
   const out: { score: number; pick: Pick }[] = [];
-  const oneWay = entrySideOf(bay);
+  const oneWay = entrySideOf(geo);
   for (const side of oneWay ? [oneWay] : [1, -1]) {
-    const wayIn = planIn(bay, bays, car, side, solids);
+    const wayIn = planInFor(geo, geoBays, car, side, solids);
     const into = wayIn && roadFrom(level, ring.pts, [wayIn.entryX, wayIn.entryY]);
     if (!wayIn || !into) continue;
     // (a one-way aisle is left by its other end, on in the way it was driven)
     const exitSide = oneWay ? -side : side;
-    const spot: [number, number] = oneWay ? aisleEndOf(bay, bays, exitSide)
+    const spot: [number, number] = oneWay ? aisleEndOf(geo, geoBays, exitSide)
       : [wayIn.entryX, wayIn.entryY];
     const away = oneWay ? roadFrom(level, ring.pts, spot, true) : into;
     if (!away) continue;
@@ -102,7 +106,7 @@ function tripsTo(level: Level, ring: { pts: PathPoint[]; spacingM: number; at: n
     let ahead = (((into.joinIdx - ring.at) % count) + count) % count * ring.spacingM;
     if (ahead < MIN_NOTICE_M) ahead += count * ring.spacingM;
     const score = ahead + costFromRing(field, wayIn.entryX, wayIn.entryY);
-    out.push({ score, pick: { bay, side, wayIn, wayOut: null as unknown as WayOut,
+    out.push({ score, pick: { bay, geo, side, wayIn, wayOut: null as unknown as WayOut,
       road: into.road, exitIdx: into.joinIdx,
       exit: { side: exitSide, x: spot[0], y: spot[1], road: away.road, joinIdx: away.joinIdx } } });
   }
@@ -127,8 +131,8 @@ function tripsTo(level: Level, ring: { pts: PathPoint[]; spacingM: number; at: n
 export function pickBay(level: Level, ring: { pts: PathPoint[]; spacingM: number; at: number },
   car: PlanCar, cars: { self: BayCar; others: BayCar[]; busyLots: string[] },
   draw: () => number): Pick | null {
-  const free = (level.bays ?? []).filter((bay) => bay.kind === 'forward'
-    && !cars.busyLots.includes(bay.lot) && isFree(bay, cars.self, cars.others));
+  const free = (level.bays ?? []).filter((bay) => !cars.busyLots.includes(bay.lot)
+    && isFree(bay, cars.self, cars.others));
   const tried: { score: number; pick: Pick }[] = [];
   for (let i = 0; i < Math.min(DRAWN_BAYS, free.length); i++) {
     const bay = free.splice(Math.floor(draw() * free.length), 1)[0];
@@ -148,7 +152,7 @@ function firstWithWayOut(solids: Solid[], tried: { score: number; pick: Pick }[]
   car: PlanCar): Pick | null {
   tried.sort((first, second) => first.score - second.score);
   for (const { pick } of tried) {
-    const out = planOut(pick.bay, car, pick.exit.side, solids);
+    const out = planOutFor(pick.geo, car, pick.exit.side, solids);
     if (out) { pick.wayOut = out; return pick; }
   }
   return null;

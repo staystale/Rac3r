@@ -468,3 +468,22 @@ Worker CJ, branch worker/tcmissions. A mission is data (missions/types.ts); one 
   of section 3 are steps 12-13: nothing is saved yet.
 - Measured: see NOTES.md (scripted driver passes both; crash, RESET, cone, overrun, time, speed, road
   and touch each fail with the right reason; three retries, no leaks). Pictures in the scratchpad only.
+
+### Build log: steps 5 and 6, reverse and parallel bays (?tcpark, worker CI)
+
+One machine, the bay says the move (Bay.kind). ai/parkKinds.ts plans a reverse or parallel bay in
+the forward bay's frame (planFrameOf: a reverse bay turned about, a parallel bay turned a quarter),
+so the aisle/road reading, route pick and the follower are shared. The way IN is the way OUT run
+backwards: the car drives the aisle past the bay (reverse) or alongside the gap (parallel), stops,
+and backs along the reversed path (new phase 'backin'). Reverse: straight 4.4 m out, a 90 degree
+arc; pull out is that path forward. Parallel: 0.5 m straight, swing 40-55 degrees out and back
+(full lock, then counter-lock), square; pull out backs 0-1.2 m (a look) then swings 30-70 degrees.
+Shared-machine fixes: the road's last cell past the aisle entry turned the car about on the spot
+(dropStub); lost-from-course measured to the course's lines (a street has points 20-100 m apart);
+a back-in course settles its error over 2 m (Course.settleM; it is the only way it ended square).
+Learner traffic possession now takes bay cars of any kind.
+
+Measured numbers are in the worker CI report (tools/scratch/ci-park2.mjs: traffic, forced).
+Left: a car going in and one pulling out meet at a street's end (2 learner-learner touches at about
+1 m/s in 300 s of seed 1, none with a parked car); the reverse bay with both neighbours full is the
+tightest (0.32 m, 4.7 deg, one line touched); parallel pull-out with the front car close.
