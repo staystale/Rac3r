@@ -26,6 +26,11 @@ const { firstFree, lapStepBack } = await import('../../../src/game/resetspot.ts'
 const { clearOfUnder } = await import('../../../src/world/trackunder.ts');
 const { RESET_BACK, RESET_ANG } = await import('../../../src/game/session.ts');
 const { createAIDriver } = await import('../../../src/ai/circuit.ts');
+const { createAutoDriver } = await import('../../../src/ai/autodrive.ts');
+const { carGrip } = await import('../../../src/ai/line.ts');
+// CKREF: the scripted demo driver (autodrive.ts) in place of the AI; CKSTAG: s between starts (stage): single file 9 m apart, each released in turn
+const TR = process.env.CKTR ? process.env.CKTR.split(',').map(Number) : null, TRN = +(process.env.CKTRN || 6);   // CKTR=s0,s1: a per-step trace (every CKTRN steps) of the cars inside that stage distance
+const REF = !!process.env.CKREF, STAG = +(process.env.CKSTAG || 0);
 const { aiTraits } = await import('../../../src/ai/traits.ts');
 const Wx = await import('../../../src/world/weather.ts');
 const { stepPuddles, resetPuddles } = await import('../../../src/world/puddles.ts');
@@ -69,6 +74,14 @@ function seededRandom(seedValue) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+// where the plan stood when the car left the road: the line's radius and grip, the plan's speed, the speed the tyre can hold there
+// (steady corner speed sqrt(mu g gripG R)) and the car's speed over it
+function planAt(f, c, speed) {
+  const st = f.drv.state, pt = st.path && st.i != null ? st.path.pts[st.i] : null;
+  if (!pt) return {};
+  const g = carGrip(c.spec), vLim = Math.sqrt(Math.max(0, (pt.mu || 1) * g.gripG * 9.81 * Math.min(pt.R || 1e4, 1e4)));
+  return { R: Math.round(Math.min(pt.R || 1e4, 9999)), mu: +(pt.mu || 0).toFixed(2), vPlan: +((st.vT || 0) * 3.6).toFixed(0), vLim: +(vLim * 3.6).toFixed(0), ratio: +(speed / Math.max(1, vLim)).toFixed(2), slipF: +(c.t?.slipF || 0).toFixed(2) };
+}
 function runRace(diffs, seed) {
   Math.random = seededRandom(seed * 1000 + diffs.length * 100 + diffs[0]);
   L.clearWear(); setWeather(seed);
@@ -76,9 +89,10 @@ function runRace(diffs, seed) {
   for (let i = 0; i < N; i++) {
     const car = makeCar(carId); car.spec = { ...car.spec, id: carId + '#' + (i + 1) };
     const row = Math.floor(i / 2), side = i % 2 ? 3 : -3, back = row * 9 + (i % 2 ? 4.5 : 0);
-    if (offLap) { const ch = Math.cos(sp.heading), sh = Math.sin(sp.heading); reset(car, sp.x - ch * back - sh * side, sp.y - sh * back + ch * side, sp.heading); }
+    if (STAG && stage) { const p = L.onTrack(sub, (((L.querySubtrack(sub, sp.x, sp.y).trackDist - i * 9) % total) + total) % total, 0, {}); reset(car, p.x, p.y, p.rot); }
+    else if (offLap) { const ch = Math.cos(sp.heading), sh = Math.sin(sp.heading); reset(car, sp.x - ch * back - sh * side, sp.y - sh * back + ch * side, sp.heading); }
     else { const p = L.onTrack(sub, (((total - 15) - back) % total + total) % total, side, {}); reset(car, p.x, p.y, p.rot); }
-    const drv = createAIDriver(L.LEVEL, aiTraits(diffs[i], i, N, seed));
+    const drv = REF ? Object.assign(createAutoDriver(sub), { traits: { power: 1, persona: 'ref', skill: 1 }, relocate() { this.state.d = null; } }) : createAIDriver(L.LEVEL, aiTraits(diffs[i], i, N, seed));
     car.mods.power *= drv.traits.power ?? 1;
     field.push({ i, d: diffs[i], car, drv, prog: null, lastQ: null, laps: [], tl: 0, t: null, stuck: 0,
       puts: 0, injPuts: 0, spins: 0, spinT: -99, off: 0, offM: 0, exc: [], cur: null, ring: [], worstDump: null,
@@ -99,9 +113,10 @@ function runRace(diffs, seed) {
   };
   let t = 0, wasTouch = new Set(), touchT = 0, step10 = 0;
   const prefixSteps = Math.round(0.1 / DT);
-  while (t < TIME_CAP) {
+  while (t < TIME_CAP + (STAG ? N * STAG : 0)) {
     for (const f of field) {
       if (f.t != null) continue;
+      if (STAG && stage && t < f.i * STAG) continue;   // queued: released f.i x STAG s after the first
       const c = f.car, st = f.drv.state;
       const lap = f.prog == null ? 1 : Math.max(1, Math.floor(f.prog / total) + 1);
       const v0x = c.vx, v0y = c.vy;
@@ -121,6 +136,7 @@ function runRace(diffs, seed) {
       f.wasRoll = isRoll;
       const speed = Math.hypot(c.vx, c.vy);
       if (process.env.CKTRACE && Math.abs(f.lastQ - +process.env.CKTRACE) < 60 && step10 % 12 === 0) console.log("TR", t.toFixed(1), Math.round(f.lastQ), c.x.toFixed(1), c.y.toFixed(1), "hd", c.heading.toFixed(2), "v", speed.toFixed(1), JSON.stringify({ thr: +(want.throttle||0).toFixed(2), brk: +(want.brake||0).toFixed(2), str: +(want.steer||0).toFixed(2), rev: want.reverse, vT: +(st.vT||0).toFixed(1), surf: c.surface.id, mu: c.surface.mu, whl: (c.wheelSurf||[]).map((w) => w && w.id).join(","), air: c.air, dmg: c.dmgHits, edge: st.edgeReturn, off: st.offT }));
+      if (TR && f.lastQ >= TR[0] && f.lastQ <= TR[1] && step10 % TRN === 0) console.log('TRS', f.d, t.toFixed(2), Math.round(f.lastQ), 'v', (speed * 3.6).toFixed(0), 'vT', ((st.vT || 0) * 3.6).toFixed(0), 'ax', (c.t.ax / 9.81).toFixed(2), 'ay', (c.t.ay / 9.81).toFixed(2), 'thr', (want.throttle || 0).toFixed(2), 'brk', (want.brake || 0).toFixed(2), 'str', (want.steer || 0).toFixed(2), 'dlt', c.delta.toFixed(3), 'yaw', c.yawRate.toFixed(2), 'slF', c.t.slipF.toFixed(2), 'slR', c.t.slipR.toFixed(2), 'pkF', (c.t.aPeakF || 0).toFixed(2), 'pkR', (c.t.aPeakR || 0).toFixed(2), 'felt', (st.feltGrip ?? 1).toFixed(2), 'zFF', (st.zoneFF || 0).toFixed(2));
       f.stuck = speed < 1 && t > 6 ? f.stuck + DT : 0;
       if (f.stuck > 3 || st.giveUp) { if (process.env.CKDBG) console.log("STK", t.toFixed(1), Math.round(f.lastQ), c.x.toFixed(1), c.y.toFixed(1), c.heading.toFixed(2), speed.toFixed(2), JSON.stringify({ thr: want.throttle, brk: want.brake, str: want.steer, rev: want.reverse, vT: st.vT, surf: c.surface.id, give: st.giveUp, off: st.offRoad })); putBack(f, "stk"); f.stuck = 0; f.puts++; f.stuckPuts = (f.stuckPuts || 0) + 1; }
       if (speed > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - f.spinT > 3) { f.spinT = t; f.spins++; } }
@@ -152,14 +168,14 @@ function runRace(diffs, seed) {
             const contactNow = t - f.lastTouchT < 1.5;
             const airNow = t - f.lastAirT < 2 || c.air > 0;
             f.cur = { t0: +t.toFixed(1), s0: Math.round(q.trackDist), max: 0, sMax: 0, sec: 0, m: 0, cause: mistNow ? 'mistake' : contactNow ? 'contact' : airNow ? 'air' : 'unforced',
-              vIn: +(speed * 3.6).toFixed(0), hits0: c.dmgHits || 0, pre: f.ring.slice(-40) };
+              vIn: +(speed * 3.6).toFixed(0), hits0: c.dmgHits || 0, pre: f.ring.slice(-40), ...planAt(f, c, speed) };
           }
           f.cur.sec += DT; f.cur.m += speed * DT; f.off += DT; f.offM += speed * DT;
           if (over > f.cur.max) { f.cur.max = over; f.cur.sMax = Math.round(q.trackDist); f.cur.vMax = +(speed * 3.6).toFixed(0); }
           if (step10 % prefixSteps === 0 && f.cur.post !== undefined) {} // (ring continues)
         } else if (f.cur) {
           const e = f.cur; f.cur = null; e.hits = (c.dmgHits || 0) - e.hits0; e.t1 = +t.toFixed(1);
-          const keep = { t0: e.t0, s0: e.s0, max: +e.max.toFixed(1), sMax: e.sMax, sec: +e.sec.toFixed(1), m: Math.round(e.m), cause: e.cause, vIn: e.vIn, vMax: e.vMax, hits: e.hits, rolled: !!e.rolled };
+          const keep = { R: e.R, mu: e.mu, vPlan: e.vPlan, vLim: e.vLim, ratio: e.ratio, slipF: e.slipF, t0: e.t0, s0: e.s0, max: +e.max.toFixed(1), sMax: e.sMax, sec: +e.sec.toFixed(1), m: Math.round(e.m), cause: e.cause, vIn: e.vIn, vMax: e.vMax, hits: e.hits, rolled: !!e.rolled };
           f.exc.push(keep);
           if (!f.worstDump || e.max > f.worstDump.max) f.worstDump = { ...keep, ring: e.pre.concat(f.ring.slice(-30)) };
         }
@@ -189,7 +205,7 @@ function runRace(diffs, seed) {
 const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
 function summarise(f, seed, mode) {
   const c = f.car; const laps = f.laps.slice(1);
-  const time = stage ? f.t : (laps.length ? mean(laps) : (f.laps[0] ?? null));
+  const time = stage ? (f.t == null ? null : f.t - (STAG ? f.i * STAG : 0)) : (laps.length ? mean(laps) : (f.laps[0] ?? null));
   const worst = f.exc.reduce((m, e) => Math.max(m, e.max), 0);
   const causes = {}; for (const e of f.exc) causes[e.cause] = (causes[e.cause] || 0) + 1;
   const bigExc = f.exc.filter((e) => e.max > 2).length;
@@ -198,6 +214,7 @@ function summarise(f, seed, mode) {
     exc: f.exc.length, bigExc, offS: +f.off.toFixed(1), offM: Math.round(f.offM), worst: +worst.toFixed(1), worstAt: (f.exc.find((e) => e.max === worst) || {}).sMax ?? null,
     causes, spins: f.spins, hits: c.dmgHits || 0, bill: Math.round(c.dmgBill || 0), puts: f.puts, injPuts: f.injPuts, stuckPuts: f.stuckPuts || 0, rolls: f.rolls,
     air: f.air.filter((a) => a.air > 0.2).map((a) => ({ s: +a.air.toFixed(2), kmh: Math.round(a.v), bill: Math.round(a.bill || 0), hits: a.hits || 0, err: Math.round(a.err || 0), slip: Math.round(a.slip || 0), post: +(a.postMax || 0).toFixed(1) })),
+    wide: f.exc.filter((e) => e.max > 2).map((e) => ({ s: e.sMax, m: e.max, R: e.R, mu: e.mu, vIn: e.vIn, vPlan: e.vPlan, vLim: e.vLim, ratio: e.ratio, cause: e.cause })),
     putAt: f.putAt || [], contacts: f.contacts, bigHits: f.bigHits, prog: stage ? +(f.prog / stage.finish).toFixed(2) : +(f.prog / total).toFixed(2) };
 }
 
