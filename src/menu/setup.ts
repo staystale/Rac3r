@@ -22,6 +22,9 @@ import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
 import { addFinishRows } from './finishrow.ts';
 import { addGhostRow, ghostOnOf } from './ghostrow.ts';
 import { addPitRow, pitsOnOf } from './pitrow.ts';
+import { showMissionList } from './missionsheet.ts';
+import { missionsOf } from '../missions/engine.ts';
+import { FIX } from '../core/fixes.ts';
 
 // WEATHER: follow the SEASON (its chances; it can change in the race) or a fixed sky
 const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
@@ -473,6 +476,11 @@ function addAiDriversRow(menu: Menu, panel: HTMLElement, level: Level, state: Se
 export function showSetup(menu: Menu, level: Level, kept: Partial<SetupState> = {}) {
   const panel = addPane(menu, false);
   addSetupHeader(menu, panel, level);
+  // (?tcmissions: the level's missions - the Test Centre's driving lessons)
+  if (FIX.tcmissions && missionsOf(level.id).length) addButton(menu, panel, 'MISSIONS ›', () => {
+    showMissionList(menu, level.id, (mission) => menu.api.launch(mission.levelId, mission.car,
+      { mission: mission.id }), () => showSetup(menu, level, kept));
+  }, 'go');
   const state = {
     road: level.roadType || null,   // endless highway road type
     scenery: level.scenery || null,   // its scenery (?hwpick=1)

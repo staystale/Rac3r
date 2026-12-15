@@ -70,6 +70,7 @@ export type PlaceCar = (car: GameCar, x: number, y: number, heading: number) => 
 
 /** A launch's options (menu/setup.ts LAUNCH; window.__game.launch for the tools). */
 export interface LaunchOpts {
+  mission?: string;   // ?tcmissions: a Test Centre mission's id (missions/engine.ts)
   ai?: number; diff?: number; aiCars?: string;   // opponents, their difficulty, their cars
   rx?: boolean; laps?: number;   // the RX race; laps (0 = practice)
   road?: string | null; traffic?: number; litter?: number;   // the endless highway

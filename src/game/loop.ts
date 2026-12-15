@@ -32,6 +32,7 @@ import {
   stepEndlessHighway, updateAudio, dropBreadcrumb, stepRaceFlow, stepTrafficContacts,
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
+import { stepMission } from '../missions/engine.ts';
 import { shared, game } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 // (cast: the renderer's and the HUD's car shapes are narrower than the traffic's and the
@@ -145,6 +146,7 @@ export function stepWorld(inp: CarInput) {
     [game.car, ...game.ai.map((entry) => entry.car), ...game.traffic.cars]);
   stepAI(PHYSICS_STEP_SECONDS);
   stepRaceFlow();
+  stepMission(PHYSICS_STEP_SECONDS);   // (?tcmissions)
   // the weather (weather.ts): a change of sky is news on the HUD (on the MOBILE difficulty only)
   const news = stepWeather(PHYSICS_STEP_SECONDS);
   if (news && shared.aiDiff === MOBILE_MODE)

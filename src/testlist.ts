@@ -395,4 +395,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'bump it, racer cars on a grid with the AI count set, or anything different with the '
       + 'switch off.',
   },
+  {
+    id: 'tcmissions',
+    added: '2026-12-15',
+    name: 'Test Centre: missions 1 and 2 (pull away and stop, a clean lap)',
+    where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tclicence=1&tctraffic=1&tcmissions=1: '
+      + 'TRACK SELECT, TEST GROUNDS, TEST CENTRE, MISSIONS (&rules=1 shows the cards again)',
+    try: 'Mission 1: the cards walk you through it, then drive 60 m from the forecourt and '
+      + 'stop with the whole car inside the painted STOP BOX (stand still a second). Brake late '
+      + 'and roll over the thick line, hit a wall, press RESET: each fails with its reason on '
+      + 'the end sheet. Mission 2: one lap of the ring road without touching anything, off the '
+      + 'tarmac more than a second, or over 50 km/h for more than two seconds. RETRY on the '
+      + 'sheet starts again free; NEXT goes on.',
+    wrong: 'A sheet that names the wrong reason or never comes, a pass that should have failed '
+      + '(or the other way), a banner or counter on the HUD, a card that points at nothing, a '
+      + 'retry that leaves the last run behind (cones, traffic, the sheet), or anything '
+      + 'different with the switch off.',
+  },
 ];

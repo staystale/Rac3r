@@ -19,6 +19,7 @@
 import { LEVEL } from "./world/state.ts";
 import type { HudRects } from './hud/layout.ts';
 import { sfx } from './audiosfx.ts';
+import { MISSION_RULES } from './missions/cards.ts';
 import { MENU_COL } from './menu/palette.ts';
 import {
   STYLED_BODY_FONT, STYLED_LINE_PX, STYLED_TITLE_PX, bodyStyled, buttonsStyled, dimStyled,
@@ -26,16 +27,16 @@ import {
 } from './guidestyle.ts';
 
 /** A screen rectangle, css px. */
-interface Rect { x: number; y: number; w: number; h: number }
+export interface Rect { x: number; y: number; w: number; h: number }
 /** A pedal's circle (input.ts findPedalHits). */
-interface Pedal { name: string; x: number; y: number; r: number }
+export interface Pedal { name: string; x: number; y: number; r: number }
 /** What a card can point at this frame (buildGuideScene). */
-interface GuideScene {
+export interface GuideScene {
   L: HudRects; W: number; H: number; touch: boolean; pedals: Pedal[];
   carRect: Rect; hint: Rect; aids: Rect | null; menu: boolean;
 }
 /** One card: its title, its words (touch / pc, or worked out from the scene) and its target. */
-interface GuideCard {
+export interface GuideCard {
   title: string; touch?: string; pc?: string;
   text?: (scene: GuideScene) => string;
   target: ((scene: GuideScene) => Rect | null) | null;
@@ -182,6 +183,8 @@ const FLASH_CARD: GuideCard[] = [{
   target: (scene: GuideScene) => scene.L.lights,
 }];
 export const RULES: Record<string, GuideCard[]> = {
+  // ?tcmissions: the Test Centre's missions (missions/cards.ts)
+  ...MISSION_RULES,
   // ?pitstops: the first race with pit stops (game/pitstop.ts)
   pitstops: [
     {
