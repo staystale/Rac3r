@@ -447,3 +447,24 @@ I did not change it. Left: a car going out meets one going in on the entrance ro
 left; the road is 6 m); the ring braking's contact count; the car park needs the exit as data
 beyond the margin it uses now; the stop-and-correct at 0.3 m was not built (the planner keeps
 0.45-0.05 m clear and the measure shows 0 parked-car contacts).
+
+## 11. Built: step 9, the mission engine and missions 1 and 2 (?tcmissions, with ?tcmap=1)
+
+Worker CJ, branch worker/tcmissions. A mission is data (missions/types.ts); one engine
+(missions/engine.ts) runs it in the Test Centre; ENGINE.md "THE MISSION ENGINE" says what is where.
+- Data: id, level, title, school car (Kiya Pickanto), start spot, goal (a stop box judged by the pit
+  stop's shareInBox, or a lap of the subtrack), rules (contact, cones, reset, time, speed with grace,
+  road with grace; a stop goal's overrun), hint cards, the next mission, the paint that shows the goal.
+- Mission 1, PULL AWAY AND STOP: the forecourt's west end (-185, -100) facing east, a painted stop
+  box 60 m on (6 x 3.4 m, hatched, a thick line at its far end). Pass: 90% of the car in the box, under
+  1 km/h for 1 s. Fails: any hit, a cone, RESET, the nose past the box's end, 90 s. Cards: PULL AWAY,
+  STEP 1 GAS, STEP 2 THE BOX, STEP 3 BRAKE, WHAT FAILS IT, and BRAKE NOW when the car is within 24 m.
+- Mission 2, A LAP WITHOUT TOUCHING ANYTHING: the ring from its spawn, one lap (the game's own lap
+  counter). Fails: any hit, a cone, RESET, a wheel off the tarmac for over 1 s in a row, over 50 km/h
+  for over 2 s in all. Cards: ONE CLEAN LAP, KEEP LEFT, KEEP TO 30, THE LAP, WHAT FAILS IT.
+- End sheet: the results screen's pane and grid (PASSED / FAILED: why, one line per rule, RETRY or DO IT
+  AGAIN, NEXT: MISSION 2, MISSIONS, MAIN MENU); no new HUD banner. Retry is free.
+- In: TEST MODE > TEST GROUNDS > TEST CENTRE > MISSIONS. Gating, the licence block and the save data
+  of section 3 are steps 12-13: nothing is saved yet.
+- Measured: see NOTES.md (scripted driver passes both; crash, RESET, cone, overrun, time, speed, road
+  and touch each fail with the right reason; three retries, no leaks). Pictures in the scratchpad only.

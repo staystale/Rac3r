@@ -15,6 +15,9 @@ import { loadProfile } from './menu/profile.ts';
 import { addTapButton } from './menu/tapbutton.ts';
 import { showMainMenu } from './menu/tracks.ts';
 import { showPause, showResults } from './menu/race.ts';
+import { showMissionSheet } from './menu/missionsheet.ts';
+import type { MissionActions } from './menu/missionsheet.ts';
+import type { MissionSheet } from './missions/types.ts';
 import type { Profile, Livery } from './menu/profile.ts';
 import type { Spec } from './cars.ts';
 import { showPitMenu } from './menu/pitmenu.ts';
@@ -94,6 +97,8 @@ export function createMenu(api: MenuApi) {
     hide: () => hideMenu(menu),
     pause: (act: PauseActions) => showPause(menu, act),
     results: (flow: ResultsFlow, act: ResultsActions) => showResults(menu, flow, act),
+    // ?tcmissions: a mission's end sheet on the results screen (menu/missionsheet.ts)
+    mission: (sheet: MissionSheet, act: MissionActions) => showMissionSheet(menu, sheet, act),
     // ?pitstops: the PIT STOP menu over the race (menu/pitmenu.ts)
     pitStop: (view: PitView, done: (pick: PitPick | null) => void) => showPitMenu(menu, view, done),
     profile,

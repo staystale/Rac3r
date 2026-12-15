@@ -8,6 +8,7 @@ import { pitsOn } from './pitstop.ts';
 import { chooseTrailer, type Tractor } from '../physics/trailer.ts';
 import { createCones } from '../cones.ts';
 import { rulesSeen } from '../guide.ts';
+import { dueSheet, missionById, missionKey, setMission, sheetShown } from '../missions/engine.ts';
 import { setHighwayPreset, HW_ROADS, HW_SCENERY } from '../highway.ts';
 import { catOf } from '../world/levels/category.ts';
 import { createAIDriver } from '../ai/circuit.ts';
@@ -243,6 +244,7 @@ function applyRoadType(levelId: string, opts: LaunchOpts) {
  */
 export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   applyRoadType(levelId, opts);
+  setMission(opts.mission);   // ?tcmissions: a Test Centre mission, or none
   shared.aiCount = Math.max(0, Math.min(MAX_AI, (opts.ai ?? 0) | 0));
   shared.aiDiff = shared.settings.aiDifficulty;   // the menu race set its own
   if (opts.diff != null) shared.aiDiff = Math.max(0, Math.min(4, opts.diff | 0));
@@ -378,6 +380,9 @@ function queueRules() {
 }
 // which RULES walkthrough this session needs (guide.ts RULES keys), or null
 export function eventKind() {
+  // (?tcmissions: a mission's own walkthrough, missions/cards.ts)
+  const mission = missionKey();
+  if (mission) return mission;
   if (LEVEL.endless) return game.ai.length || shared.aiCount ? 'highway' : 'endless';
   if (LEVEL.stage && (shared.aiCount || game.ai.length)) return 'stage';
   if (shared.race.on) return 'rx';
@@ -504,8 +509,39 @@ function playClearJingle(jingle: string): PlayedJingle {
   return { event: jingle, startedMs: performance.now() };
 }
 
+/**
+ * ?tcmissions: a finished mission's END SHEET, once the world has shown the end for a moment (the
+ * results screen's own pane: menu/missionsheet.ts). The world stands still behind it; RETRY and
+ * NEXT start the event again (free), MISSIONS and MAIN MENU leave it.
+ */
+function stepMissionSheet() {
+  const sheet = dueSheet();
+  if (!sheet || !shared.menu || shared.mode !== 'session') return;
+  sheetShown();
+  shared.paused = true;
+  const again = () => {
+    shared.paused = false;
+    doRestart();
+    queueRules();
+  };
+  const launchOne = (mission: { id: string; car: string; levelId: string }) =>
+    launch(mission.levelId, mission.car, { mission: mission.id });
+  shared.menu.mission(sheet, {
+    retry: again,
+    next: (missionId) => {
+      setMission(missionId);
+      again();
+    },
+    missions: () => enterMenu(),
+    menu: () => enterMenu(),
+    launch: launchOne,
+    levelId: missionById(sheet.id)?.levelId ?? LEVEL.id,
+  });
+}
+
 // RESULTS: 1.6 s after the race ends (the flag sweep), the podium then the table (menu.ts results)
 export function stepResults() {
+  stepMissionSheet();
   const flow = game.flow;
   if (!flow || flow.state !== 'done' || game.flowShown || !shared.menu
     || shared.mode !== 'session') return;

@@ -40,6 +40,7 @@ import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
 import { clearRigSpot, isTowing, slotBackM } from './gridlen.ts';
 import { shared, game } from './state.ts';
+import { noteMissionReset, startMission } from '../missions/engine.ts';
 import { noteCarReset } from '../audiocrash.ts';
 import { flushRaceSounds } from './crashsounds.ts';
 import { refitTrailer, type Tractor } from '../physics/trailer.ts';
@@ -305,6 +306,7 @@ function freeCrumb(): number {
 /** RESET: the player's car back on the road (or a recent clear spot), mended. */
 export function doReset() {
   noteCarReset();
+  noteMissionReset();   // (?tcmissions: a mission counts it)
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot
   game.car.prevWheels = null;
   hazardsAfterReset(game.car);
@@ -479,6 +481,7 @@ function startField() {
     if (spot) reset(game.car, spot.x, spot.y, spot.h);
   }
   showGridPlace();
+  startMission();   // (?tcmissions: the mission's start and counters)
   // (the menu race too - owner 11-07: "no traffic on menu highway races?")
   game.traffic.reset(LEVEL.endless ? hwLevel() : null, shared.trafficDensity);
   // (a level's parked cars: Level.bays that name a car)

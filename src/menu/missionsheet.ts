@@ -1,0 +1,89 @@
+// menu/missionsheet.ts - THE MISSION END SHEET (?tcmissions): the results screen's own pane, table
+// ('res' grid) and buttons, with a mission's verdict in place of the race's rows: PASSED or
+// FAILED and why, one line per rule, then RETRY / NEXT / MISSIONS / MAIN MENU. Also the MISSIONS
+// list (the Test Centre's setup and the sheet both open it). No second results screen: it is
+// built from the same widgets (menu/widgets.ts) on the same menu root.
+import { addPane, addButton, addElement } from './widgets.ts';
+import { hideMenu, showMenu } from '../menu.ts';
+import { showTrackSelect } from './tracks.ts';
+import { missionById, missionsOf } from '../missions/engine.ts';
+import type { Menu } from '../menu.ts';
+import type { Mission, MissionSheet } from '../missions/types.ts';
+
+/** What the sheet's buttons do (game/menuflow.ts supplies them). */
+export interface MissionActions {
+  retry: () => void;   // the same mission again (free)
+  next: (missionId: string) => void;   // another mission
+  missions: () => void;   // back to the list
+  menu: () => void;   // the main menu
+  launch: (mission: Mission) => void;   // starts a mission from the list the sheet opens
+  levelId: string;   // the level the missions are of
+}
+
+/**
+ * Shows the end sheet of a mission.
+ * @param menu the menu context
+ * @param sheet the sheet
+ * @param act the buttons' actions
+ */
+export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionActions): void {
+  menu.root.className = '';
+  const panel = addPane(menu, false);
+  const head = addElement(panel, 'h2', sheet.headline);
+  head.style.color = sheet.pass ? '#4fd8ff' : '#ff3a2a';
+  addElement(panel, 'div', 'MISSION ' + sheet.id.replace(/\D/g, '') + ' · ' + sheet.title
+    + ' · ' + sheet.timeS.toFixed(1) + ' S', 'sub');
+  const grid = addElement(panel, 'div', '', 'res');
+  grid.style.gridTemplateColumns = 'repeat(2, auto)';
+  for (const line of sheet.lines) {
+    const cls = line.ok ? 'me' : 'pen';
+    addElement(grid, 'div', line.label, cls);
+    addElement(grid, 'div', line.value, cls);
+  }
+  const next = sheet.next ? missionById(sheet.next) : null;
+  if (next) addButton(menu, panel, 'NEXT: ' + shortTitle(next) + ' ▶', () => {
+    hideMenu(menu);
+    act.next(next.id);
+  }, 'go');
+  addButton(menu, panel, sheet.pass ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
+    hideMenu(menu);
+    act.retry();
+  }, next ? '' : 'go');
+  const row = addElement(panel, 'div', '', 'row');
+  addButton(menu, row, 'MISSIONS', () => {
+    act.missions();
+    showMenu(menu);
+    showMissionList(menu, act.levelId, act.launch, () => showTrackSelect(menu));
+  });
+  addButton(menu, row, 'MAIN MENU', () => {
+    act.menu();
+    showMenu(menu);
+  });
+}
+
+/** @returns a mission's short name for a button: its number */
+const shortTitle = (mission: Mission): string => 'MISSION ' + mission.id.replace(/\D/g, '');
+
+/**
+ * Shows the MISSIONS list of a level: each mission one button, then BACK.
+ * @param menu the menu context
+ * @param levelId the level
+ * @param launch starts a mission
+ * @param back what BACK does
+ */
+export function showMissionList(menu: Menu, levelId: string, launch: (mission: Mission) => void,
+  back: () => void): void {
+  const panel = addPane(menu, false);
+  addElement(panel, 'h2', 'MISSIONS');
+  addElement(panel, 'div', 'DRIVING LESSONS · THE SCHOOL CAR · RESTART IS FREE', 'sub');
+  for (const mission of missionsOf(levelId)) {
+    const button = addButton(menu, panel, '', () => {
+      hideMenu(menu);
+      launch(mission);
+    }, 'cat');
+    const text = addElement(button, 'div', '', 'tx');   // (as the track types' rows)
+    addElement(text, 'span', mission.id.replace(/\D/g, '') + ' · ' + mission.title, 'nm');
+    addElement(text, 'span', mission.blurb, 'k');
+  }
+  addButton(menu, panel, '◀ BACK', back);
+}

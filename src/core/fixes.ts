@@ -190,6 +190,12 @@ export const FIX = {
   // nose and tail; the other cars there also carry the driving-school roof sign, yours does not
   // (render/lplates.ts wearsLPlates is the one rule, to change when the licence takes them off)
   tclicence: atLoad('tclicence'),
+  // ?tcmissions=1 (with ?tcmap=1; step 9 of the Test Centre plan): the MISSION ENGINE and
+  // missions 1 and 2
+  // (missions/*: a mission is data; the stop box is painted on the road, the walkthrough cards
+  // guide.ts RULES tc1 / tc2 teach it, the end sheet is the results screen's); reached from the
+  // Test Centre's setup (TEST GROUNDS) by MISSIONS; off, nothing changes
+  tcmissions: atLoad('tcmissions'),
   // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same
