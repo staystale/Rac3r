@@ -46,6 +46,13 @@ try {
   const plan = await page.evaluate(() => window.__game.flow.entries.map((e) => e.car._predRaw ?? null));
   const ratios = real.map((x, i) => (x != null && plan[i] ? x / plan[i] : null)).filter((x) => x != null);
   if (ratios.length) console.log('real / plan (finished, started on the line or earlier): mean', (ratios.reduce((a, b) => a + b, 0) / ratios.length).toFixed(3), 'min', Math.min(...ratios).toFixed(3), 'max', Math.max(...ratios).toFixed(3));
+  if (process.env.CARS) {
+    const info = await page.evaluate(() => window.__game.flow.entries.map((e) => {
+      const a = window.__game.ai.find((x) => x.car === e.car), t = a && a.drv.traits;
+      return t ? { slot: e.car._slot, pace: +t.pace.toFixed(3), skill: +t.skill.toFixed(2), mistake: +t.mistake.toFixed(3), lineQ: +t.lineQ.toFixed(2), home: e.start != null && e.start < 0 } : null;
+    }));
+    real.forEach((x, i) => info[i] && console.log('CAR', JSON.stringify({ ...info[i], plan: plan[i] && +plan[i].toFixed(1), real: x && +x.toFixed(1), ratio: x && plan[i] ? +(x / plan[i]).toFixed(3) : null })));
+  }
   const done = real.filter((x) => x != null).sort((a, b) => a - b);
   const med = done[Math.floor(done.length / 2)];
   console.log(level, 'diff', diff, 'ai', ai, 'car', car, extra, 'finished', done.length + '/' + real.length,
