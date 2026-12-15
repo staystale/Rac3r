@@ -531,4 +531,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'retry that leaves the last run behind (cones, traffic, the sheet), or anything '
       + 'different with the switch off.',
   },
+  {
+    id: 'ghostdodge',
+    added: '2026-12-15',
+    name: 'AI RACE EACH OTHER: no swerving or lifting for a car far ahead that is not clearly slower',
+    where: 'Test link + &ghostdodge=1: any circuit (Snotterton 100, Castle Cum, Monza, Sillystone), '
+      + 'a race with 15 or more AI, watch the straights and the hairpin exits',
+    try: 'The AI keep their racing line along a straight with other cars ahead; they follow in '
+      + 'a car\'s wake and pass it into a corner or on a run, not with a sideways step 50 m back. '
+      + 'A car much slower than them (a crash, a spin, a stopped car, a slow one in traffic) is '
+      + 'still gone round, early enough, and loose cones and tyres are still dodged.',
+    wrong: 'A car that swerves or lifts on an empty straight, cars that never pass each other, '
+      + 'more contact than before, a stopped car or a slow one ploughed into, or anything '
+      + 'different with the switch off.',
+  },
 ];
