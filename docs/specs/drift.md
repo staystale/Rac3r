@@ -389,3 +389,74 @@ with the 0.70 lock; stock suspension identical with the switch on and off (67.66
 falls .67 to .53 (the same wheel angle): the AI and the player read `spec.steerMax`. The drift table with the ladder
 (`UPVARIETY=1`): finished 74 / 65 / 68 / 51 / 50 %, share 7 / 9 / 10 / 13 / 12 %, angle pts 2.1 / 2.2 / 2.4 / 4.3 / 4.0,
 spins up to 19 / 20 at d3 / d4, mean pts (all) 4.6 / 4.2 / 6.7 / 7.3 / 8.5: more angle, more spins, the points the same.
+
+### 10.7 Round 4 (CY): is the angle limit PHYSICS or CONTROLLER? (a measurement; no physics changed)
+Tools: `tools/scratch/cy-pan.mjs` (open loop: a steady circle at V, an initiation, a PD hold of the body angle, the rear
+axle's telemetry), `cy-panai.mjs` (the slide controller on the pan at race spec, the telemetry averaged over the held
+slide). The S13 at race levels, ?driftspec, aids off: mods.power 2.79 = 421 kW, 1200 kg, lock 0.85, mu 1.18,
+gears 3.32 / 1.90 / 1.31 / 1.00 / 0.75, final 4.25, wheel R 0.303 (redline 7200 rpm: tops 16.2 / 28.3 / 41.1 m/s in 1 / 2 / 3).
+- CAN IT REACH 30 deg+ AT 15-21 m/s? YES, open loop: full lock plus throttle reaches 41-51 deg; the handbrake then power
+  reaches 47-54 deg (54 / 49 / 47 at 15 / 18 / 21 m/s); a feint then lock only 16-17 deg; in 3rd gear (manual) the feint reaches 36
+  deg and the handbrake 85+ (a spin: a PD hold of mine does not catch it). No aid acts (the S13 build has none: TCS steps 0).
+- CAN IT HOLD IT? The slide controller on the pan (R 30, aim 30 deg, `cy-panai.mjs`): at 15 m/s it holds 33 deg for 83 % of the
+  time, rear slip 34 deg, rear slip speed 15.9 m/s, rear drive force FxR 4.6 kN, rear lateral FyR 3.2 kN (peak 7.1 kN), lateral
+  acceleration 6.7 m/s2 (0.68 g), rpm 6900 on the limiter 69 % of the time, wheels spinning 100 %, gears 1 / 2. At 18 m/s it holds 33 deg only
+  55 % of the time and the speed falls to 12.9 m/s (radius 39 m, 4.3 m/s2); aiming 40 deg: 18 to 29 % of the time. Manual 2nd gear:
+  34 deg at 15 m/s 87 % of the time (R 35, 6.4 m/s2), 42-45 deg at 12-14 m/s. Nothing holds 30 deg+ at 18 to 21 m/s on R 30: the
+  car settles to 12-15 m/s.
+- WHY (the model, with the numbers):
+  1. THE REAR AXLE'S LATERAL SHARE FALLS WITH WHEELSPIN. At a held 33 deg the rear tyres spin 90-110 % over road speed (slip
+     speed 11-17 m/s on 13-15 m/s); the friction vector follows the slip velocity (the combined-slip axle in physics/wheelspin.ts), so the
+     lateral force is FyR 3.0-4.3 kN of a 7.1 kN peak (42-60 %) while FxR 3.2-4.6 kN: |F| 5.2 kN, 73-80 % of peak (slideGrip 0.85). A
+     real drift car runs its rear 20-50 % over (EST), so most of its tyre force is sideways. Our lateral capacity in a held drift is
+     0.5 to 0.7 g; a D1 / FD car at 60-80 km/h holds 30-50 deg on 0.9 to 1.2 g (EST).
+  2. THE REV LIMITER CUTS THE POWER. The auto box holds its gear while sliding (powertrain.ts: no upshift while the car is
+     drifting or the wheels spin over 2.5 m/s), so at 15-18 m/s the car sits in 1st / 2nd with the wheels spinning at 28-33 m/s:
+     the 7200 rpm limiter is on 57-100 % of the time and the wheel torque averages 105-180 N.m against 530 N.m free: about 140 kW
+     of 421 reaches the road. That is why 421 kW did not change the angle picture (round 3): the power is gear-bound.
+  3. NOT the cause: the tyre curve (peak at about 8 deg, 0.85 of peak from about 20 deg, no cliff, vehicle.ts TUNE), a torque cap
+     or TCS (none), yaw inertia (Izz 6054 kg m2, the same row as before), the lock (0.85 rad is reached; the controller uses 0.5-0.85).
+- SO: the 30 deg is reachable and holdable at about 15 m/s (R 30); above that it is the model's lateral capacity in a held drift
+  (0.5-0.7 g) and the gear / limiter, with the controller's contribution on top (it cannot pick the gear: the auto box is
+  not under its control). Real-car comparison numbers are EST. Owner discussion before any physics change: the candidates are
+  (a) the wheelspin's lateral share (the combined-slip axle), (b) the auto box's gear hold in a slide (so a car in a drift runs
+  2nd / 3rd at about 1.3 x road speed), (c) the limiter's torque cut.
+- ROUND 5 (proposal, controller only): a sustainable-angle map from the pan (angle against speed, radius, throttle, gear) as the
+  controller's data; the aim = the sustainable angle at (speed, bend radius) not the event's fixed angle (about 33 deg at 15 m/s
+  R 30, falling to 20 deg at 18 m/s); the speed plan from the measured held lateral acceleration (0.65 g, not the 1.3 x 0.62 mu g
+  of round 1); and a gear request in the driver's output (shiftUp) while sliding, if the owner agrees the box stays auto.
+
+### 10.8 Round 5 (CY, 12-15): the sustainable-angle map, the held-acceleration plan, the feathered throttle, the handbrake
+Controller only, behind `?drift`; each a `GAINS` entry in `ai/driftControl.ts`; no physics changed. OWNER DECISIONS (12-15): the AUTO BOX STAYS as it is
+(it holds the gear in a slide on purpose), no tyre change; so the driver's GEAR REQUEST I built first was DROPPED (code and flag removed); the HANDBRAKE is a tool of the
+kit. Race-spec field, push on, 3 seeds, 96 runs a difficulty (finish, drift share, angle pts of 25, deductions, mean pts of all runs).
+THE FEATHERED THROTTLE: what rear wheelspin (the driven wheels' lead over road speed) holds the most with the box as it is? The pan
+(`cy-panai.mjs SPIN`, R 30, aim 30 deg, a PI on the throttle for the spin ratio; V 12 / 15 / 18 m/s):
+| spin ratio | angle held | in the slide | speed kept | rear lateral force (peak 7.0 kN) | on the limiter |
+| --- | --- | --- | --- | --- | --- |
+| the AI's own throttle (0.5 to 0.9) | 24 / 33 / 34 deg | 48 / 81 / 53 % | 14 / 15 / 13 m/s | 4.0 / 3.1 / 4.2 kN | 15 / 75 / 73 % |
+| 0.1 | 21 / 16 / 26 | 9 / 3 / 24 % | 12 / 16 / 10 | 4.9 / 5.9 / 4.4 | 0 / 92 / 53 % |
+| 0.2 | 19 / 18 / 23 | 26 / 17 / 25 % | 12 / 14 / 14 | 5.1 / 5.0 / 5.2 | 28 / 0 / 0 % |
+| 0.35 | 19 / 25 / 25 | 41 / 60 / 41 % | 15 / 14 / 14 | 4.3 / 4.9 / 4.8 | 21 / 0 / 0 % |
+| 0.5 | 27 / 31 / 31 | 79 / 66 / 55 % | 15 / 15 / 15 | 4.1 / 4.4 / 4.3 | 0 / 0 / 9 % |
+| 0.8 | 29 / 34 / 33 | 99 / 58 / 60 % | 16 / 13 / 13 | 3.0 / 3.9 / 4.2 | 71 / 78 / 80 % |
+The most lateral force is at a LOW ratio (0.1-0.2: 5-6 kN) but the angle is not held there (the slide closes: 3-26 % of the time); the ratio that holds the
+angle AND the speed at 12-18 m/s without sitting on the limiter is about 0.5 (27-31 deg, 55-79 % of the time, speed 15 m/s, gear 2, rpm 5300-5500, 4.1-4.4 kN). It is
+`GAINS.spinTarget` (`feather()`: a PI on the throttle in the hold, capped by the speed plan's own throttle when over 1.15 x the plan).
+THE HANDBRAKE (`startPull`, `holdPull`; `GAINS.hbMode`): a pull to START the slide only in a tight bend (R under `hbR` 40 m) at 11-21 m/s, 0.45 s less 40 % of the
+driver's skill, while the angle is under 0.3 of the aim; a short pull of 0.2 s (less 40 % of skill) to ADD ANGLE when the hold's angle is under `hbAdd` 0.55 of the aim, the road
+has room (`DriftRef.room` 0.5 or more) and `hbGap` 1 s have passed; the catch is the hold's own countersteer once released. Round 4: a long pull spins at 15-20 m/s.
+THE TABLE (finished of 96; share; angle pts; mean pts of all runs), difficulty 0 / 1 / 2 / 3 / 4:
+| setting | finished % | drift share % | angle pts | mean pts |
+| --- | --- | --- | --- | --- |
+| base (handbrake as round 4: a 0.9 s pull in every start of a rear-drive car) | 60 / 69 / 57 / 59 / 64 | 6 / 8 / 9 / 10 / 10 | 1.8 / 2.4 / 2.7 / 3.2 / 3.6 | 2.9 / 4.7 / 5.6 / 6.4 / 7.1 |
+| handbrake as a tool (hbMode 1: KEPT, default on) | 58 / 71 / 57 / 59 / 66 | 5 / 7 / 7 / 8 / 9 | 1.9 / 2.0 / 2.2 / 2.6 / 3.0 | 3.3 / 4.7 / 5.3 / 7.3 / 11.0 |
+| hbMode + spinTarget 0.5 | 55 / 70 / 59 / 61 / 51 | 6 / 6 / 9 / 11 / 11 | 2.0 / 2.0 / 2.3 / 3.3 / 3.4 | 3.3 / 5.3 / 6.2 / 8.1 / 10.2 |
+| hbMode + spinTarget 0.35 | 51 / 66 / 59 / 69 / 54 | 5 / 6 / 8 / 10 / 9 | 1.8 / 2.2 / 2.5 / 2.9 / 3.2 | 2.8 / 5.2 / 6.2 / 12.1 / 9.1 |
+Diff 2 and 4 only (96 runs): spinTarget 0.5 alone 49 / 43 % finished, share 9 / 14 %, angle 2.5 / 4.6 (the angle up, the finish down by 18-24 points, 27 spins at d4: NOT kept);
+0.35 alone 55 / 59 %, angle 2.7 / 3.9; 0.8 alone 53 / 40 %. aimMap (the sustainable-angle map) 76 / 84 % finished, share 5 / 5 %, angle 1.5 / 1.1, mean pts 9.2 / 16.6: it
+turns angle into finishing and points (deductions 33 to 19), flag OFF; planA 8 (the held lateral acceleration 0.8 g): 66 / 48 %, pts 4.0 / 5.1: worse, OFF (planA 6.4: 65 / 53 %,
+pts 3.3 / 3.3). Hold throttle and handbrake variants (hbR 30, hbStart 0.3, hbAdd 0.4, hbGap 0.6 / hbAdd 0.7): all inside the noise of hbMode.
+READ: the handbrake as a tool is better where the points are (d3 / d4: 7.3 / 11.0 against 6.4 / 7.1, deductions 32 to 26) at the same finish and a little less angle (3.0 against 3.6 at d4), so it is
+KEPT; the feathered throttle raises the angle only by spending the finish, and the map and the plan lower the angle or the points: all three OFF. The angle stays 2 to 4 of 25 at every
+setting: the wheelspin share of the rear axle (10.7) is what limits it, not the controller. Noise: about 10 runs of 96.

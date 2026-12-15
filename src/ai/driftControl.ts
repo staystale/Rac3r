@@ -57,6 +57,10 @@ export interface DriftState {
   vWant: number;     // m/s: the speed plan it was given
   kappa: number;     // 1/m: the bend it was given
   cross: number;     // m: the path error it was given
+  skill: number;     // 0..1: the driver's (the handbrake's timing)
+  room: number;      // 0..1: the room left to the road's edge it was given
+  hbT: number;       // s: when the last handbrake pull began
+  spinI: number;     // the wheelspin loop's integral
 }
 
 /** The controls it returns (shared object: read before the next call). */
@@ -83,7 +87,9 @@ export const GAINS = { thr0: 0.6, kd: 0.4, kv: 0.784, kdd: 0.059, kb: 1.339, kbd
   kr: 0.156, ki: 0, iMax: 20, kx: 0.008, kxa: 0.003, kPath: 1.624, pathMax: 0.565,
   pathCut: 2.571, rateTau: 0.05, initLock: 0.5, thrFloor: 0.89, initLead: 0.25, initMax: 0.6,
   push: 1, pushAngle: 0.35, pushSafe: 0.25, pushSpeed: 0, feintS: 0.16, powerOver: 1.1,
-  hbPull: 0.9 };
+  hbPull: 0.9, planA: 0, aimMap: 0,
+  spinTarget: 0, hbMode: 1, hbR: 40, hbStart: 0.45, hbPulse: 0.2, hbAdd: 0.55, hbGap: 1,
+  sVfrom: 9, sVfull: 12, sAfull: 7, sAzero: 11, sMin: 0.35 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
@@ -127,7 +133,8 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
  */
 export function newDriftState(seed = 1): DriftState {
   return { t: 0, side: 0, lastSide: 0, phase: 'grip', phaseT: 0, integ: 0, rate: 0, prev: 0,
-    wander: 0, hold: 0, seed, angle: 0, aim: 0, inDrift: false, vWant: 0, kappa: 0, cross: 0 };
+    wander: 0, hold: 0, seed, angle: 0, aim: 0, inDrift: false, vWant: 0, kappa: 0, cross: 0,
+    skill: 1, room: 1, hbT: -9, spinI: 0 };
 }
 
 /**
@@ -139,6 +146,25 @@ export function newDriftState(seed = 1): DriftState {
 export function aimAngle(ask: DriftAsk, kappaAbs: number): number {
   const share = clamp((kappaAbs - KAPPA_MIN) / (KAPPA_FULL - KAPPA_MIN), 0, 1);
   return ask.angle * (0.55 + 0.45 * clamp(ask.skill, 0, 1)) * share;
+}
+
+// THE SUSTAINABLE-ANGLE MAP (tools/scratch/cy-map.mjs, docs/specs/drift.md 10.8: the held slides of
+// the race-spec S13 on the skid pan, R 22-45 m, 10-20 m/s): the angle is held from about
+// GAINS.sVfull m/s (under sVfrom the rear has not the speed to stay slipping), and while the
+// lateral acceleration it asks (v^2 / R) is under sAfull m/s2 (0.7 g); over it the share falls to
+// sMin at sAzero.
+
+/**
+ * The share of the asked angle the car can sustain at a speed in a bend.
+ * @param speed m/s
+ * @param kappaAbs 1/m
+ * @returns 0..1
+ */
+export function sustainShare(speed: number, kappaAbs: number): number {
+  const fast = clamp((speed - GAINS.sVfrom) / (GAINS.sVfull - GAINS.sVfrom), 0, 1);
+  const lateral = speed * speed * kappaAbs;
+  const room = clamp(1 - (lateral - GAINS.sAfull) / (GAINS.sAzero - GAINS.sAfull), GAINS.sMin, 1);
+  return fast * room;
 }
 
 /** What the phase machine reads. */
@@ -210,11 +236,12 @@ function phaseStep(mem: DriftState, view: PhaseView): void {
  * @param dt s
  * @returns rad
  */
-function aimNow(mem: DriftState, ref: DriftRef, ask: DriftAsk, side: number, dt: number): number {
+function aimNow(mem: DriftState, ref: DriftRef, ask: DriftAsk, side: number, dt: number,
+  speed: number): number {
   const kappaAbs = Math.abs(ref.kappa);
   const flipped = kappaAbs > KAPPA_MIN && Math.sign(ref.kappa) !== mem.lastSide;
   if (kappaAbs > KAPPA_MIN) mem.lastSide = Math.sign(ref.kappa);
-  const now = aimAngle(ask, kappaAbs);
+  const now = aimAngle(ask, kappaAbs) * (GAINS.aimMap ? sustainShare(speed, kappaAbs) : 1);
   mem.hold = flipped ? now : Math.max(now, mem.hold - dt * HOLD_FALL * ask.angle);
   const phase = mem.t * WANDER_RATE;
   mem.wander = (Math.sin(phase + mem.seed) + 0.6 * Math.sin(phase * 2.3 + 1.7 * mem.seed))
@@ -249,6 +276,31 @@ function slipOf(car: AiCar, side: number): Slip {
     course: car.heading + beta, speed: Math.hypot(car.vx, car.vy) };
 }
 
+// THE FEATHERED THROTTLE (docs/specs/drift.md 10.8, cy-panai.mjs SPIN): the throttle holds the
+// rear wheelspin (the driven wheels' lead over the road, as a share of road speed) at
+// GAINS.spinTarget (0.5: MEASURED at 12-18 m/s on R 30 with the auto box as it is: the angle held
+// with the speed kept and the rev limiter not reached, where full throttle sits on it) - the way a
+// driver feathers the pedal - and never more than the speed plan's own throttle allows once the
+// car is well over the plan.
+const SPIN_KP = 0.9, SPIN_KI = 0.8, SPIN_BASE = 0.45, SPIN_I_LOW = -0.4, SPIN_I_HIGH = 0.6;
+const SPIN_OVER_PLAN = 1.15;
+
+/**
+ * The throttle of the feathered hold.
+ * @param car the car
+ * @param mem the state (its spinI is kept)
+ * @param speed m/s
+ * @param planned the speed plan's own throttle
+ * @returns 0..1
+ */
+function feather(car: AiCar, mem: DriftState, speed: number, planned: number): number {
+  const wheel = (car as AiCar & { wheelSpin?: number }).wheelSpin ?? 0;
+  const err = GAINS.spinTarget - wheel / Math.max(5, speed);
+  mem.spinI = clamp(mem.spinI + err * SPIN_KI * (1 / 120), SPIN_I_LOW, SPIN_I_HIGH);
+  const spun = clamp(SPIN_BASE + SPIN_KP * err + mem.spinI, 0, 1);
+  return speed > SPIN_OVER_PLAN * mem.vWant ? Math.min(spun, planned) : spun;
+}
+
 /**
  * The controls of the held slide (the law above), before the phase's own.
  * @param car the car
@@ -274,7 +326,52 @@ function holdControls(car: AiCar, ref: DriftRef, mem: DriftState, slip: Slip) {
     - GAINS.kdd * mem.rate, 0, 1);
   const short = angle < FLOOR_ANGLE * aim && speed < OVER_FLOOR * ref.vWant;
   if (mem.phase === 'hold' && short) throttle = Math.max(throttle, GAINS.thrFloor);
+  if (GAINS.spinTarget > 0 && mem.phase === 'hold') throttle = feather(car, mem, speed, throttle);
   return { steer, throttle, path, plan };
+}
+
+// THE HANDBRAKE (owner 12-15: a driver's tool, used by skill; docs/specs/drift.md 10.8). A pull to
+// START a slide only in a tight bend (radius under GAINS.hbR) at a speed it can take (HB_V_MIN to
+// HB_V_MAX m/s: a long pull spun the car at 15-20 m/s, round 4), as long as GAINS.hbStart s less
+// the skilled driver's share, and while the angle is under HB_UNTIL of the aim. A short pull
+// mid-slide to ADD ANGLE when the angle is under GAINS.hbAdd of the aim, the road has room, and
+// GAINS.hbGap s have passed since the last: GAINS.hbPulse s less the skill's share. The catch is
+// the hold's own law (the countersteer) once released.
+const HB_V_MIN = 11, HB_V_MAX = 21, HB_SKILL_SHORT = 0.4, HB_ROOM = 0.5;
+
+/**
+ * The handbrake of the start of a slide: 1 for a rear-drive car in a tight bend, briefly.
+ * @param car the car
+ * @param mem the state
+ * @param slip the body's slip
+ * @returns 0 or 1
+ */
+function startPull(car: AiCar, mem: DriftState, slip: Slip): number {
+  const tight = Math.abs(mem.kappa) * GAINS.hbR > 1;
+  const length = GAINS.hbStart * (1 - HB_SKILL_SHORT * mem.skill);
+  const fits = slip.speed >= HB_V_MIN && slip.speed <= HB_V_MAX;
+  const pull = tight && fits && (car.spec.drive ?? 1) < 0.5 && mem.t - mem.phaseT < length
+    && slip.angle < HB_UNTIL * mem.aim;
+  if (pull && mem.hbT < mem.phaseT) mem.hbT = mem.t;
+  return pull ? 1 : 0;
+}
+
+/**
+ * The handbrake of a held slide: a short pull to add angle.
+ * @param car the car
+ * @param mem the state
+ * @param slip the body's slip
+ * @returns 0 or 1
+ */
+function holdPull(car: AiCar, mem: DriftState, slip: Slip): number {
+  if (!GAINS.hbMode || (car.spec.drive ?? 1) >= 0.5) return 0;
+  const length = GAINS.hbPulse * (1 - HB_SKILL_SHORT * mem.skill);
+  if (mem.t - mem.hbT < length) return 1;
+  const short = mem.phase === 'hold' && slip.angle < GAINS.hbAdd * mem.aim && mem.aim > MIN_ANGLE;
+  const fits = slip.speed >= HB_V_MIN && slip.speed <= HB_V_MAX && mem.room >= HB_ROOM;
+  if (!short || !fits || mem.t - mem.hbT < GAINS.hbGap) return 0;
+  mem.hbT = mem.t;
+  return 1;
 }
 
 /**
@@ -295,7 +392,14 @@ function phaseControls(car: AiCar, mem: DriftState, slip: Slip,
     return { steer: hold.path, throttle: gap > 0 ? Math.min(1, gap * GRIP_THROTTLE) : 0,
       handbrake: 0 };
   }
-  if (mem.phase !== 'init') return { steer: hold.steer, throttle: hold.throttle, handbrake: 0 };
+  if (mem.phase !== 'init') {
+    return { steer: hold.steer, throttle: hold.throttle, handbrake: holdPull(car, mem, slip) };
+  }
+  if (GAINS.hbMode) {
+    const power = slip.speed > GAINS.powerOver * hold.plan ? 0 : 1;
+    return { steer: side * GAINS.initLock * lock, throttle: power,
+      handbrake: startPull(car, mem, slip) };
+  }
   const early = mem.t - mem.phaseT < GAINS.hbPull && slip.angle < HB_UNTIL * mem.aim;
   // (over the plan the start's power would carry the slide wide: the handbrake and the lock do it)
   const power = slip.speed > GAINS.powerOver * hold.plan ? 0 : 1;
@@ -318,6 +422,8 @@ export function driftStep(car: AiCar, ref: DriftRef, ask: DriftAsk, mem: DriftSt
   mem.vWant = ref.vWant;
   mem.kappa = ref.kappa;
   mem.cross = ref.cross;
+  mem.skill = clamp(ask.skill, 0, 1);
+  mem.room = ref.room ?? 1;
   const kappaAbs = Math.abs(ref.kappa);
   // the turn's side: the path's, kept through a straight so a slide in progress is not flipped
   if (kappaAbs > KAPPA_MIN) mem.side = Math.sign(ref.kappa);
@@ -326,7 +432,7 @@ export function driftStep(car: AiCar, ref: DriftRef, ask: DriftAsk, mem: DriftSt
   mem.rate += (clamp((slip.angle - mem.prev) / dt, -RATE_CLIP, RATE_CLIP) - mem.rate)
     * Math.min(1, dt / GAINS.rateTau);
   mem.prev = slip.angle;
-  mem.aim = aimNow(mem, ref, ask, side, dt);
+  mem.aim = aimNow(mem, ref, ask, side, dt, slip.speed);
   out.active = slip.speed > SPEED_MIN && (kappaAbs > KAPPA_MIN || mem.hold > 0.15 * ask.angle);
   phaseStep(mem, { angle: slip.angle, aim: mem.aim, speed: slip.speed, vWant: ref.vWant,
     active: out.active, skill: clamp(ask.skill, 0, 1) });
