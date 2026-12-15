@@ -11,7 +11,9 @@ import type { Menu } from '../menu.ts';
 import type { ResultRow } from './menutypes.ts';
 
 /** One row of the standings: the racer's sheet row, the best run and each run's text. */
-export interface QualCell { racer: ResultRow; best: string; runs: string[] }
+export interface QualCell { racer: ResultRow; best: string; runs: QualRun[] }
+/** One run's cell: its points (big) and, under them, its split or why it ended (small). */
+export interface QualRun { big: string; small: string }
 
 /** What the board or the sheet shows (game/driftqual.ts viewOf). */
 export interface QualView {
@@ -44,11 +46,15 @@ function fillGrid(menu: Menu, grid: HTMLElement, view: QualView): void {
   for (const row of view.rows) {
     const cls = row.racer.player ? 'me' : '';
     addRacerCells(grid, row.racer, cls, racerLabel(row.racer, menu.profile, NAME_CAP));
-    addElement(grid, 'div', row.best, cls);
-    // (a finished run's second line is its split: line / angle / style, less deductions)
-    for (const text of row.runs) {
-      const cell = addElement(grid, 'div', text, cls);
-      if (text.includes('\n')) cell.style.cssText = 'white-space:pre-line;font-size:0.8em';
+    addElement(grid, 'div', row.best, cls).style.fontSize = '1.25em';
+    // (POINTS are the big number; every run cell has the small line under it, empty or not, so
+    // the rows are all the same height: the split line / angle / style less deductions, or why
+    // the run ended)
+    for (const run of row.runs) {
+      const cell = addElement(grid, 'div', '', cls);
+      addElement(cell, 'div', run.big, cls).style.fontSize = '1.25em';
+      const small = addElement(cell, 'div', run.small || '&nbsp;', cls);
+      small.style.cssText = 'font-size:0.7em;opacity:.75';
     }
   }
 }

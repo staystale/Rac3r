@@ -194,9 +194,8 @@ HOW IT ENDS: after the last run, the QUALIFYING SHEET (the results pane: rank, c
 run 2), then RESTART (a new qualifying, new order), TRACK SELECT, MAIN MENU. No podium: it is a
 qualifying, not a final.
 
-HUD: no new banner. The run's score is shown at the run's end on the board (nothing in the game
-shows a score as a number while driving: the HUD has no corner score and no floating numbers); the
-lap panel's clock is as ever.
+HUD: no new banner. The run's score is on the board at the run's end, and (section 11, 12-15) while you
+drive the lap panel's box shows RUN n/2, the score so far and your best in place of the lap clock.
 
 BUILT, MEASURED (12-15):
 - THE FIELD AGAINST THE ARMCO (node, `cv-qualsim.mjs`, 8 AI x 2 runs, the car drift-s13, seed 3, the numbers
@@ -289,6 +288,25 @@ inside: the AI cuts the inside kerb).
 THE BOARD: each finished run's cell is its points with the split under it (`L` line, `A` angle, `S` style, `-` the
 deductions); your last run's line reads `LINE n . ANGLE n . STYLE n . -n`. No new banner. Pictures: scratchpad
 `driftai/cy-board/sheet_844.png`, `sheet_390.png`.
+
+## 11. Build log 12-15 (DA): the score box, the points-first sheet, the drift guide
+
+Owner 12-15 after testing qualifying: no points on screen, the final unclear, no guide for drift.
+All behind ?driftevent; off, nothing here runs (laps.ts asks `driftHud()`, which is null with no qualifying).
+- SCORE BOX (`hud/laps.ts drawHudLapDrift`, numbers from `game/driftqual.ts driftHud`): the lap panel's own rect
+  (same size and place) holds, row 1: `RUN n/2` (green) left and `<score> PTS` right; row 2: `BEST <pts> PTS` or
+  `BEST --`. The live score is `splitOf(run.score.judge, run.event).total` (the judges' total of what has been done
+  so far: it builds as the zones are met and the deductions come off; no change to CY's files); after the end, the
+  run's final points. Shown from the intro to the last board (0 PTS before the run), not on the sheet. No banner, no
+  floating numbers. The lap time is not shown: drift judging ignores time.
+- SHEET (`menu/driftsheet.ts`): titled QUALIFYING (the sheet's sub-line ends FINAL); the BEST and each run's POINTS are
+  the big number (1.25 em), the split `L17 A5 S27 -27` (or the end reason: SPIN, OFF, STOP) small (0.7 em) under it;
+  every run cell has the small line (empty = a blank), so all rows are the same height.
+- GUIDE (`guide.ts RULES.drift`, `game/menuflow.ts eventKind` -> 'drift' when `driftQualOn()`): 8 cards, the first
+  time (rulesSeen 'drift') and from PAUSE > RULES: the goal, line + angle, style, start a drift (HAND / SPACE), hold
+  it, points lost, the score sheet, the format. The qualifying's first board now waits for the cards (`stepDriftQual`: not while
+  `guidePending` / `rulesPending`), as the guide opens over the field.
+- NOT BUILT: the tandem battles (the format card says they follow).
 
 ### 9.4 Round 2 (CY, 12-15): angle at the plan's speed, inside cuts, the low-skill wander
 Same table, 3 seeds (96 runs a difficulty), round 1 head (after the foreman merge) against round 2:
