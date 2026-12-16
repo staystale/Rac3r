@@ -23,7 +23,7 @@ const HAIRPIN_V = 9.5, HAIRPIN_TURN = 1.75;
 const LEAD_S = 0.8, LEAD_M = 3, PULL_MAX_S = 0.6, YAW_MARGIN = 1.3, MIN_SPEED = 7;
 // the weak driver's slips: the share of the pulls mistimed at skill 0, the pull's length then, and
 // how far the moment moves (share of the lead)
-const SLIP_SHARE = 0.4, LONG_PULL = 1.4, SHORT_PULL = 0.5, EARLY_SPREAD = 0.5;
+const SLIP_SHARE = 0.25, LONG_PULL = 1.3, SHORT_PULL = 0.6, EARLY_SPREAD = 0.5;
 // the share of the plan's apex speed a bend is taken at: the brakes bring the car to it in a
 // straight line and the pull rotates it, instead of the grip holding it round the radius
 const BOOST = 1.6;
