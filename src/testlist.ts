@@ -165,7 +165,10 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Look at the edge of the pale salt crust and of the oasis grass: it should break up '
       + 'into speckles on both sides, like the other blended ground, with no clean curve.',
     wrong: 'A clean cut line, a ragged shore that looks like noise on the road, speckles on the '
-      + 'tarmac, anything different with the switch off.',
+      + 'tarmac, anything different with the switch off. Also (speckles popping on Dakar mud): '
+      + 'drive Dakar 1, 3 and 6 fast and say WHERE a speckle appears, vanishes or changes as you '
+      + 'pass (screen edge, tile edge, after a zoom change, behind the car); the same drive with '
+      + 'the switch off shows whether it is the switch.',
   },
   {
     id: 'saltwear',
