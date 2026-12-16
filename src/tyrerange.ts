@@ -6,7 +6,8 @@
 // MISHLIN, Yokohama = YOKOHAMMER, Hankook = HANKUK, Cooper = COOPA, Wanli = WANLEE).
 // Every number is an estimate, kept only where tools/scratch/dw-ladder.mjs measured it.
 // Pilot Sporty's tarmac and wet were raised (1.18/1.10 -> 1.20/1.12; owner 12-16: the clear top
-// road tyre).
+// road tyre). The Semi-Slick's dry tarmac 1.18 -> 1.24 so a track-day tyre beats any road tyre on
+// a dry circuit (owner 12-16); its wet, wear and price stay.
 import type { Tyre } from './cars.ts';
 
 /** A shop brand header. */
@@ -36,7 +37,7 @@ const STOCK_REFIT_PRICE = 30;
 const RETUNE: Record<string, Retune> = {
   'pre-spun': { price: STOCK_REFIT_PRICE },
   'all-season': { wearK: 1.3 },
-  'semi-slick': { price: 950, wearK: 1.2 },
+  'semi-slick': { price: 950, wearK: 1.2, tarmac: 1.24 },
   'road-sport': { price: 540 },
   'tarmac-rally': { price: 800, tarmac: 1.16, wearK: 0.85 },
   'gravel': { price: 650 },
