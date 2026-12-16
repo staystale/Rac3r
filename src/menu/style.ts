@@ -45,9 +45,9 @@ gap: 10px; }
 #menu .card { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 #menu .card canvas { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; \
 background: #111318; border: 2px solid #000; image-rendering: pixelated; }
-#menu .card .foot { display: flex; align-items: flex-end; gap: 6px; } \
-#menu .card .ftx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; } \
-#menu .card .shape { flex: none; width: 46px; height: 40px; opacity: .85; } \
+#menu .card .foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; } \
+#menu .card .ftx { flex: 1 1 60px; min-width: min-content; display: flex; flex-direction: column; gap: 6px; } \
+#menu .card .shape { flex: none; margin-left: auto; width: 46px; height: 40px; opacity: .85; } \
 #menu .card .shape svg { display: block; } \
 #menu .card .nm { font-size: 13px; } #menu .card .k { font-size: 10px; opacity: .6; }
 #menu .cats { display: flex; flex-direction: column; gap: 8px; }

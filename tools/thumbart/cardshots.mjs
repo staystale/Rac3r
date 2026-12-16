@@ -18,7 +18,8 @@ const SAMPLES = [
   { id: 'extra-stock-car', category: 'OVALS', card: 'Stock Car', extra: true },
   { id: 'extra-sandbox', category: 'TEST GROUNDS', card: 'Surface Sandbox', extra: true },
   { id: 'extra-nordschlep', category: 'WORLD CIRCUITS', card: 'Nerdburgring', extra: true },
-].filter((sample) => !sample.extra || process.env.EXTRAS);
+].filter((sample) => !sample.extra || process.env.EXTRAS)
+  .filter((sample) => !process.env.ONLY || process.env.ONLY.split(',').includes(sample.id));
 const MODES = [['off', ''], ['on', '&thumbart=1']];
 const SIZES = [[844, 390], [390, 844]];
 // ms for the shipped thumbnails to be read and the card to paint
