@@ -251,19 +251,24 @@ export function stepEngine(car: EngineCar, dt: number): boolean {
 /**
  * A hard hit's share on the front: cracks the radiator, and maybe the sump.
  * @param car the car (engineInit has run)
- * @param frontAdd the damage the hit added to the harder-hit front corner
+ * @param frontAdd the damage the hit added to the harder-hit front corner (?leakends: to the
+ *   radiator's end)
  * @param rnd the random source
+ * @param sumpAdd the damage at the sump's end (?leakends); as frontAdd when not given
  */
-export function crackOnHit(car: EngineCar, frontAdd: number, rnd: () => number): void {
-  if (car.engT === undefined || frontAdd < CRACK_HIT) return;
+export function crackOnHit(car: EngineCar, frontAdd: number, rnd: () => number,
+  sumpAdd = frontAdd): void {
+  if (car.engT === undefined || (frontAdd < CRACK_HIT && sumpAdd < SUMP_HIT)) return;
   const state = car as EngineCar & EngineState;
-  const size = Math.min(1, (frontAdd - CRACK_HIT) / CRACK_SPAN);
-  const rate = 1 / SLOW_LEAK_S + size * (1 / FAST_LEAK_S - 1 / SLOW_LEAK_S);
-  // (a later crack widens a leaking one by its own rate)
-  state.engLeak = Math.min(MAX_LEAK, state.engLeak + rate);
-  waterBurst(state as EngineCar & EngineState, size, rnd);
-  if (frontAdd >= SUMP_HIT && rnd() < SUMP_P)
-    crackSump(state, Math.min(1, (frontAdd - SUMP_HIT) / SUMP_SPAN));
+  if (frontAdd >= CRACK_HIT) {
+    const size = Math.min(1, (frontAdd - CRACK_HIT) / CRACK_SPAN);
+    const rate = 1 / SLOW_LEAK_S + size * (1 / FAST_LEAK_S - 1 / SLOW_LEAK_S);
+    // (a later crack widens a leaking one by its own rate)
+    state.engLeak = Math.min(MAX_LEAK, state.engLeak + rate);
+    waterBurst(state as EngineCar & EngineState, size, rnd);
+  }
+  if (sumpAdd >= SUMP_HIT && rnd() < SUMP_P)
+    crackSump(state, Math.min(1, (sumpAdd - SUMP_HIT) / SUMP_SPAN));
 }
 
 /**

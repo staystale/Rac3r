@@ -33,7 +33,7 @@ for (const id of ids) {
       applyBurst(car); stepDamage(car, DT);
       hit(car, v0[0], v0[1]);
     }
-    row[dir + kmh] = (car.engDead ? 'DEAD' + car.engDeathRule : '-') + ':' + (car.dmg || []).map((d) => d.toFixed(1)).join('/') + (car.wheelOff ? ':w' + car.wheelOff.filter(Boolean).length : '');
+    row[dir + kmh] = (car.engDead ? 'DEAD' + car.engDeathRule : '-') + ':' + (car.dmg || []).map((d) => d.toFixed(1)).join('/') + (car.wheelOff ? ':w' + car.wheelOff.filter(Boolean).length : '') + ':rad' + (car.engLeak || 0).toFixed(3) + ':oil' + (car.oilLeak || 0).toFixed(3);
   }
   out.push(row);
   console.log(JSON.stringify(row));

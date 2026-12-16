@@ -259,4 +259,9 @@ export const FIX = {
   // fast) and a small cost for the stock refit in Story; all data in the one tyre table
   // (tyrerange.ts)
   tyrerange: atLoad('tyrerange'),
+  // ?leakends=1 (owner 12-16, worker EJ: can every car's engine die): the radiator's crack and the
+  // sump's read the hit at THEIR end of the car - a tail or side radiator (the mid-engined cars')
+  // and a mid or rear engine the rear pair, a nose radiator and a front engine the front pair
+  // (physics/leakplaces.ts leakShares); off, every car's read the front pair only
+  leakends: atLoad('leakends'),
 };
