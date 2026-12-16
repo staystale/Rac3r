@@ -15,7 +15,7 @@ const { BUSY_TOP, RULES_TOP } = await import('../../src/ai/roamBusy.ts');
 const { roadGraphOf } = await import('../../src/ai/roadGraph.ts');
 const { findRoute } = await import('../../src/ai/roadRoute.ts');
 const LIST = (process.argv[2] || '15').split(','), SEEDS = +(process.argv[3] || 2), SECS = +(process.argv[4] || 600);
-const MODE = process.argv[5] || 'lap';
+const MODE = process.argv[5] || 'lap', FIRST = +(process.argv[6] || 1);
 // metres seen on a 844x390 screen at zoom 1 (844 / 17.3 by 390 / 17.3) and at the zoomed-out speed view
 const SEE = [[48.8, 22.5], [81, 37.5]];
 L.setLevel('testcentre');
@@ -40,7 +40,7 @@ function playerPath(seed) {
   return pts;
 }
 const out = [];
-for (const entry of LIST) for (let seed = 1; seed <= SEEDS; seed++) {
+for (const entry of LIST) for (let seed = FIRST; seed < FIRST + SEEDS; seed++) {
   const target = +entry;
   BUSY_TOP.moving = [target, target]; RULES_TOP[0] = target; RULES_TOP[1] = target;
   const traffic = createTraffic({ rnd: parkMiller(seed * 7919) });

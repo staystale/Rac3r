@@ -32,6 +32,8 @@ for (const name of SCENES) {
     const car = game.car;
     car.x = stand[0]; car.y = stand[1]; car.vx = car.vy = 0; car.heading = 0;
     game.renderer.snap(car);
+    // (the picture's framing only: zoomed out so both cars and the junction are in view)
+    if (game.renderer.debugZoom) game.renderer.debugZoom(0.62);
     const { world, A, B, at } = stage({ findRoute, buildRoute, nearestNode, reset }, game.traffic, game.level, scene);
     const log = { holdS: 0, held: false, went: false, minGap: 99, aDone: false };
     window.__eh = log;
@@ -39,7 +41,7 @@ for (const name of SCENES) {
     const timer = setInterval(() => {
       const gap = Math.hypot(A.car.x - B.car.x, A.car.y - B.car.y);
       log.minGap = Math.min(log.minGap, gap);
-      if (A.holding) { log.holdS += 0.05; log.held = true; if (gap < 24) log.nearS = (log.nearS || 0) + 0.05; }
+      if (A.holding) { log.holdS += 0.05; log.held = true; if (gap < 18) log.nearS = (log.nearS || 0) + 0.05; }
       if (log.held && !A.holding && !log.went) { log.went = true; log.wentAt = world.clock - clockAt; }
       log.a = [A.car.x, A.car.y]; log.b = [B.car.x, B.car.y]; log.t = world.clock - clockAt;
     }, 50);
