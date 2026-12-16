@@ -7,7 +7,7 @@ import type { AiCar } from "./types.ts";
 // m/s I must be closing on a car ahead going my way before it is clearly slower; s of travel a
 // swerve round it needs; m ahead (a gap and the racing logic's range) a car near my speed is
 // followed in its wake, whatever its speed
-const CLEAR_V = 3, SWERVE_S = 1.3, RACE_NEAR_M = 16;
+const CLEAR_V = 3, SWERVE_S = 2.6, RACE_NEAR_M = 16;
 
 /**
  * A car not racing - stopped or crawling against my speed (a crash, a spin).

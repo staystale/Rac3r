@@ -42,7 +42,7 @@ if (process.env.STOP || process.env.SLOW) {   // a dead car on the straight, 200
 }
 const cones = createCones(), cars = field.map((f) => f.car), lamps = activeLamps();
 const line = L.LEVEL._line;
-const M = { liftS: 0, liftBadS: 0, lostS: 0, lostBadS: 0, dodgeS: 0, contactSteps: 0, contactEps: 0, passes: 0, dodgeNoCar: 0, dodgeNoCarAll: 0 }; let prevC = 0, rankT = 0; const prevSign = new Map(); const CT = +(process.env.CT || 3);
+const M = { dumps: 0, liftS: 0, liftBadS: 0, lostS: 0, lostBadS: 0, dodgeS: 0, contactSteps: 0, contactEps: 0, passes: 0, dodgeNoCar: 0, dodgeNoCarAll: 0 }; let prevC = 0, rankT = 0; const prevSign = new Map(); const CT = +(process.env.CT || 3);
 const obstEv = []; const bins = {}; const events = []; let t = 0, nextPrint = 0;
 const racersAll = () => field.filter((f) => !f.stopped);
 const rel = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, c = Math.cos(a.heading), s = Math.sin(a.heading); return [dx * c + dy * s, -dx * s + dy * c]; };
@@ -82,7 +82,7 @@ while (t < 60 + LAPS * 120) {
   const nC = carContacts(cars); if (t > 5) { if (nC > 0) M.contactSteps++; if (nC > 0 && !prevC) M.contactEps++; prevC = nC; } cars.forEach((c, i) => hit(c, sv[i][0], sv[i][1]));
   for (const c of cars) c.dragMul = c.wakeDown = 1; wakeStep(cars); cones.step(cars, DT);
   t += DT;
-  { const sc = field.find((q) => q.stopped); if (sc) for (const f of field) { if (f.stopped) continue; const [fw, lt] = rel(f.car, sc.car); const on = Math.abs(fw) < 4.4 && Math.abs(lt) < 2.1; if (on) M.slowHit = (M.slowHit || 0) + 1; if (on && !f.onSlow) M.slowEps = (M.slowEps || 0) + 1; f.onSlow = on; } }
+  { const sc = field.find((q) => q.stopped); if (sc) for (const f of field) { if (f.stopped) continue; const [fw, lt] = rel(f.car, sc.car); const on = Math.abs(fw) < 4.4 && Math.abs(lt) < 2.1; if (on) M.slowHit = (M.slowHit || 0) + 1; if (on && !f.onSlow) { M.slowEps = (M.slowEps || 0) + 1; if (process.env.DUMP && M.slowEps % +process.env.DUMP === 0 && M.dumps < 3) { M.dumps++; console.log('TOUCH racer', f.n, 't', t.toFixed(1), 'v', Math.hypot(f.car.vx, f.car.vy).toFixed(1), 'slowV', sc.slowV, 'trace (fw m: closing m/s, follow, why, dodge):', (f.tr || []).filter((q, i) => i % 8 === 0).map((q) => q.fw.toFixed(0) + ':' + q.cl.toFixed(0) + ',' + (q.fo ? 'F' : '-') + ',' + q.why + ',' + q.dg.toFixed(1)).join(' | ')); } } f.onSlow = on; { const sp = Math.hypot(f.car.vx, f.car.vy); (f.tr ??= []).push({ fw, cl: sp - sc.slowV, fo: f.driver.state.follow, why: f.driver.state.followWhy || '', dg: f.driver.state.dodge || 0 }); if (f.tr.length > 400) f.tr.shift(); if (fw < -5 || fw > 400 || Math.abs(lt) > 6) f.tr.length = 0; } } }
   if (t > 5) for (const f of field) {   // lifts: held by the follow cap while no car clearly slower is ahead in my lane
     if (f.stopped || f.prog == null) continue;
     const st = f.driver.state, car = f.car, sp = Math.hypot(car.vx, car.vy);
