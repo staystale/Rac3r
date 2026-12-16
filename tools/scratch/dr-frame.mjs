@@ -27,9 +27,10 @@ await page.evaluate(async (seed) => {
 const tmin = Number(E.TMIN ?? 14);
 let got = null;
 for (let w = 0; w < 600; w++) {
-  got = await page.evaluate(() => { const c = window.__game.car, h = c.heading, vl = c.vx * Math.cos(h) + c.vy * Math.sin(h), vt = -c.vx * Math.sin(h) + c.vy * Math.cos(h);
-    return { t: (performance.now() - window.__t0) / 1000, beta: Math.atan2(vt, Math.max(1, vl)), v: Math.hypot(c.vx, c.vy) }; });
-  if (got.t > tmin && Math.abs(got.beta) > 0.35 && got.v > 9) break;
+  got = await page.evaluate(async () => { const { querySubtrackInto } = await import('/src/world/tyrewall.ts'); const g = window.__game, c = g.car, h = c.heading, hit = { dist: Infinity, side: 'left', trackDist: 0, seg: null }; querySubtrackInto(g.level.subtrack, c.x, c.y, hit);
+    const off = hit.dist, vl = c.vx * Math.cos(h) + c.vy * Math.sin(h), vt = -c.vx * Math.sin(h) + c.vy * Math.cos(h);
+    return { t: (performance.now() - window.__t0) / 1000, off, s: hit.trackDist, beta: Math.atan2(vt, Math.max(1, vl)), v: Math.hypot(c.vx, c.vy) }; });
+  if (got.t > tmin && Math.abs(got.beta) > 0.35 && got.v > 9 && got.off < Number(E.OFFMAX ?? 3.5)) break;
   await page.waitForTimeout(60);
 }
 console.log('frame', JSON.stringify(got));
