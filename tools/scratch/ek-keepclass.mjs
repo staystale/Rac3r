@@ -24,7 +24,9 @@ async function shot(page, path) {
 const read = (page) => page.evaluate((carId) => {
   const rows = {};
   for (const row of document.querySelectorAll('.prow')) {
-    const cap = row.querySelector('.cap').textContent.trim(), val = row.querySelector('.val');
+    const capEl = row.querySelector('.cap'), val = row.querySelector('.val');
+    if (!capEl || !val) continue;
+    const cap = capEl.textContent.trim();
     rows[cap] = (val.classList.contains('car') ? val.childNodes[0].textContent : val.textContent)
       .trim();
   }
@@ -34,7 +36,7 @@ const read = (page) => page.evaluate((carId) => {
 
 const click = (page, cap, arrow) => page.evaluate(([capText, which]) => {
   const row = [...document.querySelectorAll('.prow')]
-    .find((el) => el.querySelector('.cap').textContent.trim() === capText);
+    .find((el) => el.querySelector('.cap')?.textContent.trim() === capText);
   row.querySelectorAll('button')[which].click();
 }, [cap, arrow]);
 
