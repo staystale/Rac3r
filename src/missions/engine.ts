@@ -123,9 +123,10 @@ export function noteMissionReset(): void {
   if (run && !run.sheet) run.resets++;
 }
 
-/** @returns the step a steps goal is at, with the car's share and heading off there (tools) */
-export const missionProgress = (): { step: number; share: number; angleDeg: number } | null =>
-  run ? { step: run.steps.index, share: run.steps.share, angleDeg: run.steps.angleDeg } : null;
+/** @returns the step a steps goal is at: the car's share, heading off, advisories (tools) */
+export const missionProgress = (): { step: number; share: number; angleDeg: number;
+  advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
+  angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
 
 /** @returns the mission is running (its sheet not yet made) */
 export const missionRunning = (): boolean => !!run && !run.sheet;

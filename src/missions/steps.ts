@@ -11,9 +11,11 @@ import type { MissionBox, MissionStep, MissionWhy, SheetLine } from './types.ts'
 // few centimetres over a line show)
 const ALONG = 9, ACROSS = 5;
 // the share of the car in its own bay from which a neighbouring bay's line counts as crossed, the
-// share of the car in the neighbour that is a touch of its line (an advisory: one sample in nine
-// is 0.11) and the share that is across it (a fail: two of the five columns of the car)
-const IN_BAY_SHARE = 0.5, CROSSED_SHARE = 0.1, CROSS_FAIL_SHARE = 0.4;
+// share of the car in the neighbour that is across its line (a fail: two of the five columns of
+// the car)
+const IN_BAY_SHARE = 0.5, CROSS_FAIL_SHARE = 0.4;
+// the share of the car inside the painted lines under which a wheel was on the line
+const ON_LINE_SHARE = 0.99;
 // the share of the car in a bay from which standing still there is an attempt at it
 const ATTEMPT_SHARE = 0.15;
 // the share of the car in a bay under which the sheet says it was not parked (no angle to show)
@@ -119,11 +121,12 @@ function neighbourShare(step: MissionStep & { kind: 'park' }): number {
  * Notes the advisories of a park that was just accepted.
  * @param step the park step
  * @param state the state (its advice is added to)
- * @param across the car's share in a neighbouring bay
  */
-function adviseSettled(step: MissionStep & { kind: 'park' }, state: StepState,
-  across: number): void {
-  if (across > CROSSED_SHARE) state.advice.set(step.label + 'L', step.label + ': OVER THE LINE');
+function adviseSettled(step: MissionStep & { kind: 'park' }, state: StepState): void {
+  // (any of the car over the painted line, inside the paint's slack: the line was touched)
+  if (shareInBox(game.car, pitBoxOf(step.box), ALONG, ACROSS) < ON_LINE_SHARE) {
+    state.advice.set(step.label + 'L', step.label + ': A WHEEL ON THE LINE');
+  }
   if (step.adviseDeg !== undefined && state.angleDeg > step.adviseDeg) {
     state.advice.set(step.label + 'A', step.label + ': A LITTLE CROOKED ('
       + Math.round(state.angleDeg) + '\u00b0)');
@@ -161,7 +164,7 @@ function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: n
   if (across > (step.crossShare ?? CROSS_FAIL_SHARE)) return 'lines';
   if (state.still >= step.stillS && state.share >= step.minShare
     && state.angleDeg <= step.maxAngleDeg && (!step.backIn || state.backed)) {
-    adviseSettled(step, state, across);
+    adviseSettled(step, state);
     state.done.push(Math.round(state.share * 100) + '% \u00b7 ' + Math.round(state.angleDeg)
       + '\u00b0');
     nextStep(state);

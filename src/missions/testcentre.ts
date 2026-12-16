@@ -124,7 +124,7 @@ function coursePaint(): Paint[] {
   const lastX = coneX(SLALOM_COUNT - 1) + SLALOM_GAP_M / 2;
   for (let x = pts[1][0] + ROUTE_STEP_M; x < lastX; x += ROUTE_STEP_M) {
     const phase = (Math.PI * (x - coneX(0))) / SLALOM_GAP_M;
-    pts.push([x, LINE_Y + WEAVE_M * Math.cos(phase)]);
+    pts.push([x, LINE_Y - WEAVE_M * Math.cos(phase)]);
   }
   pts.push([lastX, LINE_Y], [LINE_END_X, LINE_Y], ...headPoints([LINE_END_X, LINE_Y], 1));
   const back: Point[] = [[REVERSE_TAIL_X, LINE_Y], [REVERSE_TAIL_X - 5, LINE_Y]];
