@@ -308,7 +308,7 @@ function advisoriesOf(active: Run): SheetLine[] {
   if (rules.cones && brushed) out.push(brushed === 1 ? 'A CONE BRUSHED'
     : brushed + ' CONES BRUSHED');
   if (rules.speed && active.slow >= ADVISE_SPEED_S) out.push('OVER ' + mphOf(rules.speed.adviseKmh)
-    + ' MPH FOR ' + active.slow.toFixed(1) + ' S (TOP ' + mphOf(active.topKmh) + ')');
+    + ' MPH FOR ' + active.slow.toFixed(1) + ' S (TOP ' + mphOf(active.topKmh) + ' MPH)');
   if (rules.road && active.offMax >= ADVISE_ROAD_S) out.push('A WHEEL OFF THE ROAD ('
     + active.offMax.toFixed(1) + ' S)');
   if (active.overMax > OVERRUN_TOL_M) out.push('NOSE OVER THE LINE');

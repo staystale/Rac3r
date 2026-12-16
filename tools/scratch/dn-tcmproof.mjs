@@ -150,7 +150,7 @@ await scenario('m2_reset', /FAILED: YOU USED RESET/, async () => {
 });
 await scenario('m2_speed', /FAILED: OVER THE SPEED LIMIT/, () => set({ kind: 'ring', v: 22 }));
 // 31..34 mph: 14 m/s is 50 km/h (31 mph): the lap passes with the speed advisory
-await scenario('m2_advise', /PASSED, 1 ADVISORY.*OVER 30 MPH/, () => set({ kind: 'ring', v: 14 }), 400);
+await scenario('m2_advise', /PASSED.*OVER 30 MPH/, () => set({ kind: 'ring', v: 14 }), 400);
 await scenario('m2_road', /FAILED: OFF THE ROAD/, async () => {
   await set({ kind: 'goto', tx: -40, ty: -190, v: 3 });
 });

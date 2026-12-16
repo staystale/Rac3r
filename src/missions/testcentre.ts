@@ -9,6 +9,9 @@ import type { Mission, MissionBox, MissionStep } from './types.ts';
 
 // m: mission 1's run: from the start to the middle of the stop box
 const RUN_M = 60, START_X_M = -185, FORECOURT_Y_M = -100;
+// the share of the car in the stop box that is enough (the footprint is five samples along it: one
+// sample over the thick line, up to 0.9 m of nose, is an advisory)
+const STOP_SHARE = 0.8;
 // the stop box: 6 m long (the school car is 3.6 m), 3.4 m wide (the car 1.6 m)
 const STOP_BOX: MissionBox = { x: START_X_M + RUN_M, y: FORECOURT_Y_M, heading: 0, len: 6,
   wid: 3.4 };
@@ -175,7 +178,7 @@ export const TEST_CENTRE_MISSIONS: Mission[] = [
     id: 'tc1', levelId: 'testcentre', title: 'PULL AWAY AND STOP',
     blurb: 'Pull away, drive 60 m, stop in the box', car: SCHOOL_CAR,
     start: { x: START_X_M, y: FORECOURT_Y_M, heading: 0 },
-    goal: { kind: 'stop', box: STOP_BOX, minShare: 0.9, stillS: 1, maxKmh: 1 },
+    goal: { kind: 'stop', box: STOP_BOX, minShare: STOP_SHARE, stillS: 1, maxKmh: 1 },
     rules: { contact: true, cones: true, reset: true },
     hints: [{ rules: 'tc1brake', toGoalM: 24 }],
     next: 'tc2', paint: markedBoxPaint(STOP_BOX, true),
