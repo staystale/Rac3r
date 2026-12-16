@@ -1,4 +1,4 @@
-// menu/missionsheet.ts - THE MISSION END SHEET (?tcmissions): the results screen's own pane, table
+// menu/missionsheet.ts - THE MISSION END SHEET: the results screen's own pane, table
 // ('res' grid) and buttons, with a mission's verdict in place of the race's rows: PASSED or
 // FAILED and why, one line per rule, then RETRY / NEXT / MISSIONS / MAIN MENU. Also the MISSIONS
 // list (the Test Centre's setup and the sheet both open it). No second results screen: it is

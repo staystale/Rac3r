@@ -1,4 +1,4 @@
-// ai/roamRoads.ts - WHERE A ROAMING CAR IS ON THE ROAD GRAPH AND WHERE IT GOES NEXT (?tctraffic):
+// ai/roamRoads.ts - WHERE A ROAMING CAR IS ON THE ROAD GRAPH AND WHERE IT GOES NEXT:
 // the node it joins the graph at (the one ahead of it), a random place to pass through, and where a
 // lot's road meets the graph's roads (the end of the way the parking machine does not drive).
 import type { RoadGraph } from './roadGraph.ts';

@@ -24,7 +24,6 @@ import { addGhostRow, ghostOnOf } from './ghostrow.ts';
 import { addPitRow, pitsOnOf } from './pitrow.ts';
 import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
-import { FIX } from '../core/fixes.ts';
 
 // WEATHER: follow the SEASON (its chances; it can change in the race) or a fixed sky
 const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
@@ -287,7 +286,7 @@ font-size:14px';
   const lPaint = () => {
     lLbl.textContent = state.laps + (state.laps === 1 ? ' LAP' : ' LAPS');
     // (a drift event is judged runs and battles, not laps: no lap count, in every mode)
-    const isDrift = FIX.drift && FIX.driftevent && !!level.drift;
+    const isDrift = !!level.drift;
     lRow.style.display = (state.opponents || state.rxRace) && !level.endless && !isStage(level)
       && !isDrift ? '' : 'none';
   };
@@ -478,8 +477,8 @@ function addAiDriversRow(menu: Menu, panel: HTMLElement, level: Level, state: Se
 export function showSetup(menu: Menu, level: Level, kept: Partial<SetupState> = {}) {
   const panel = addPane(menu, false);
   addSetupHeader(menu, panel, level);
-  // (?tcmissions: the level's missions - the Test Centre's driving lessons)
-  if (FIX.tcmissions && missionsOf(level.id).length) addButton(menu, panel, 'MISSIONS ›', () => {
+  // (the level's missions - the Test Centre's driving lessons)
+  if (missionsOf(level.id).length) addButton(menu, panel, 'MISSIONS ›', () => {
     showMissionList(menu, level.id, (mission) => menu.api.launch(mission.levelId, mission.car,
       { mission: mission.id }), () => showSetup(menu, level, kept));
   }, 'go');

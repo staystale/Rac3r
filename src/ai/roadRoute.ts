@@ -1,4 +1,4 @@
-// ai/roadRoute.ts - A ROUTE OVER THE ROAD GRAPH (?tctraffic): the way from a node to a node
+// ai/roadRoute.ts - A ROUTE OVER THE ROAD GRAPH: the way from a node to a node
 // (Dijkstra over the graph's edges, no turning back on the road it came by, a little random cost
 // on each edge so two trips between the same places differ), and that way made into a path a car
 // drives: the node points moved to the left of the road, rounded, set about ROUTE_STEP_M apart,

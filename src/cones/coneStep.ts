@@ -2,7 +2,6 @@
 // wobble, flat slide), spin, the floor, the cars' hits, then the object-object collisions.
 import { STONE_KINDS } from './stones.ts';
 import { FX0, FX1, FY0, FY1, RUNOFF_W } from "../world/bounds.ts";
-import { FIX } from "../core/fixes.ts";
 import { BROKEN, DRAG, REST_V, SLIDE_DECEL_MPS2, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M,
   TUMBLE_EASE, TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
@@ -162,7 +161,7 @@ function integrate(ctx: ConesCtx, obj: Loose, dt: number, speed: number) {
 const FENCE_E = 0.35;
 
 /**
- * ?conekerb: the loose objects' edge is the run-off FENCE, as the cars' (obstacles.ts fenceClamp),
+ * The loose objects' edge is the run-off FENCE, as the cars' (obstacles.ts fenceClamp),
  * not the floor edge. The floor edge is where the kerb ends (the kerb is the KERB_W strip inside
  * it, a low hump: world/wear.ts groundAt), so clamping there lined every fast cone up on the
  * kerb's outer edge as if the kerb were a wall. Past it lie the verge and the gravel, the object
@@ -181,17 +180,6 @@ function fenceStop(obj: Loose) {
     if (obj.vy * (obj.y > highY ? 1 : -1) > 0) obj.vy *= -FENCE_E;
     obj.y = obj.y > highY ? highY : lowY;
   }
-}
-
-/**
- * Hold the object inside its world: the floor rectangle (S-B: the lab is 520 x 1000), or with
- * ?conekerb the run-off fence round it.
- * @param obj the object
- */
-function keepInBounds(obj: Loose) {
-  if (FIX.conekerb) { fenceStop(obj); return; }
-  obj.x = Math.max(FX0, Math.min(FX1, obj.x));
-  obj.y = Math.max(FY0, Math.min(FY1, obj.y));
 }
 
 /**
@@ -218,7 +206,7 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
   }
 
   if (obj.down > 0 && obj.down < 1) obj.down = Math.min(1, obj.down + dt * 6);
-  keepInBounds(obj);
+  fenceStop(obj);
 
   // MOVING (or not yet re-filed) objects test every car here; RESTING ones are found per car
   // from the grid below (MEASURED, 5 AI on

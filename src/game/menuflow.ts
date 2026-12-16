@@ -248,7 +248,7 @@ function applyRoadType(levelId: string, opts: LaunchOpts) {
  */
 export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   applyRoadType(levelId, opts);
-  setMission(opts.mission);   // ?tcmissions: a Test Centre mission, or none
+  setMission(opts.mission);   // a Test Centre mission, or none
   shared.aiCount = Math.max(0, Math.min(MAX_AI, (opts.ai ?? 0) | 0));
   shared.aiDiff = shared.settings.aiDifficulty;   // the menu race set its own
   if (opts.diff != null) shared.aiDiff = Math.max(0, Math.min(4, opts.diff | 0));
@@ -384,10 +384,10 @@ function queueRules() {
 }
 // which RULES walkthrough this session needs (guide.ts RULES keys), or null
 export function eventKind() {
-  // (?tcmissions: a mission's own walkthrough, missions/cards.ts)
+  // (a mission's own walkthrough, missions/cards.ts)
   const mission = missionKey();
   if (mission) return mission;
-  // (?driftevent: the drift qualifying's own cards, guide.ts RULES.drift)
+  // (the drift qualifying's own cards, guide.ts RULES.drift)
   if (driftQualOn()) return tandemLive() ? 'tandem' : 'drift';
   if (LEVEL.endless) return game.ai.length || shared.aiCount ? 'highway' : 'endless';
   if (LEVEL.stage && (shared.aiCount || game.ai.length)) return 'stage';
@@ -516,7 +516,7 @@ function playClearJingle(jingle: string): PlayedJingle {
 }
 
 /**
- * ?tcmissions: a finished mission's END SHEET, once the world has shown the end for a moment (the
+ * A finished mission's END SHEET, once the world has shown the end for a moment (the
  * results screen's own pane: menu/missionsheet.ts). The world stands still behind it; RETRY and
  * NEXT start the event again (free), MISSIONS and MAIN MENU leave it.
  */
@@ -546,7 +546,7 @@ function stepMissionSheet() {
 }
 
 /**
- * ?driftevent: the qualifying's board and sheet (game/driftqual.ts); RESTART is the event again.
+ * The qualifying's board and sheet (game/driftqual.ts); RESTART is the event again.
  */
 function stepDriftBoard() {
   stepDriftQual({ restart: () => doRestart(), tracks: () => enterMenu(),

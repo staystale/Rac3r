@@ -1,4 +1,4 @@
-// ai/driftEvent.ts - A DRIFT EVENT ASKS THE ONE AI FOR DRIFT (?drift, docs/specs/drift.md). The ask
+// ai/driftEvent.ts - A DRIFT EVENT ASKS THE ONE AI FOR DRIFT (docs/specs/drift.md). The ask
 // is data on the event (Level.drift: ctx.drift); this file turns it and the road into the slide
 // controller's inputs (ai/driftControl.ts) and puts its controls over the driver's own while a
 // slide is started, held or caught. No level, category or car name is read: the skill (traits),

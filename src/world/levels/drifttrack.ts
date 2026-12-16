@@ -5,7 +5,7 @@ import type { Point, Sector, Zone, Prop, Paint, Board, Cone, Barrier, Level } fr
 import type { DriftEvent } from "../driftevent.ts";
 import { EBISOO_MISTAKES, EBISOO_PROFILE } from "./driftprofile.ts";
 // =============================================================================================
-// EBISOO MINIMART - the DRIFT TRACK (?drift, docs/specs/drift.md): a twisty tarmac drift course in
+// EBISOO MINIMART - the DRIFT TRACK (docs/specs/drift.md): a twisty tarmac drift course in
 // the style of a Japanese touge-and-circuit drift venue (Ebisu Minami): a long fast entry
 // straight, a sweeping right (T1) into a linked S-section down the east side (two bends the
 // other way), a hairpin at the south-east end, linked bends back along the middle, a second

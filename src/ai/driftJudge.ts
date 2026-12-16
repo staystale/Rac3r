@@ -1,4 +1,4 @@
-// ai/driftJudge.ts - THE JUDGES' READING OF A DRIFT RUN (?driftevent, docs/specs/drift.md 4b):
+// ai/driftJudge.ts - THE JUDGES' READING OF A DRIFT RUN (docs/specs/drift.md 4b):
 // LINE, ANGLE and STYLE out of 100, less deductions, as a drift series judges a solo run. Pure: it
 // reads the numbers it is told, one function for a player and for an AI. The rate-based score of
 // ai/driftScore.ts stays beside it (the tools read it); a run's ranked points are this total.

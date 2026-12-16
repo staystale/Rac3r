@@ -1,4 +1,4 @@
-// ai/driftRun.ts - ONE SOLO RUN OF A DRIFT EVENT'S QUALIFYING (?driftevent, docs/specs/drift.md
+// ai/driftRun.ts - ONE SOLO RUN OF A DRIFT EVENT'S QUALIFYING (docs/specs/drift.md
 // section 8): the rules that end a run and the score it gives, the same code for the player and for
 // every AI. Pure but for the one read of the car (readDriftCar); the score is the scorer's own
 // (ai/driftScore.ts).

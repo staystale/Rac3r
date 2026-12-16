@@ -1,7 +1,6 @@
 // game/racercount.ts - HOW MANY RACERS A START FIELDS: the AI count, except in a level with learner
-// traffic (?tctraffic, Level.learners), where the setting does nothing: its cars are traffic, not
+// traffic (Level.learners), where the setting does nothing: its cars are traffic, not
 // a racer grid (docs/specs/tctraffic.md).
-import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { shared } from './state.ts';
 
@@ -10,6 +9,6 @@ import { shared } from './state.ts';
  * @returns the count
  */
 export function racerCount(): number {
-  if (FIX.tctraffic && LEVEL.learners) shared.aiCount = 0;
+  if (LEVEL.learners) shared.aiCount = 0;
   return shared.aiCount;
 }

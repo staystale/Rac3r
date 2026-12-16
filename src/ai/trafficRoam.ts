@@ -1,4 +1,4 @@
-// ai/trafficRoam.ts - LEARNER TRAFFIC THAT ROAMS (?tctraffic; docs/specs/tctraffic.md): the
+// ai/trafficRoam.ts - LEARNER TRAFFIC THAT ROAMS (docs/specs/tctraffic.md): the
 // traffic's second PATH TYPE. A roaming car is a real traffic body (roadCar, the same contact,
 // damage and drawing, in ctx.cars) that picks a random place - a free bay in a lot, or a road point
 // to pass through - routes there over the level's road graph (ai/roadGraph.ts, roadRoute.ts),
@@ -6,7 +6,6 @@
 // parks with the racers' one parking machine (driverPark.ts, through a ParkHost): engine off in the
 // bay (standing.ts). A parked car stays until the site wakes it (ai/roamBalance.ts), then backs out
 // and roams again. Bay cars the level parked are woken the same way and become roaming cars.
-import { FIX } from '../core/fixes.ts';
 import { reset } from '../vehicle.ts';
 import type { Level } from '../world/types.ts';
 import { aheadCap, parkMarked, parkStateOf, planPark, startParkIn } from './driverPark.ts';
@@ -401,7 +400,7 @@ function farthestNode(graph: RoadGraph, draw: () => number, placed: { x: number;
 export function startRoam(ctx: TrafficCtx, level: Level): void {
   ctx.roam = undefined;
   const data = level.learners;
-  if (!FIX.tctraffic || !data) return;
+  if (!data) return;
   const graph = roadGraphOf(level);
   if (!graph.nodes.length) return;
   // (the parking's route fields are built now, at the start, not at the first car's decision)

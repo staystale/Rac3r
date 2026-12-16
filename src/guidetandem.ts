@@ -1,4 +1,4 @@
-// guidetandem.ts - THE TANDEM BATTLES' RULES CARDS (?driftevent, docs/specs/drift.md 13), in
+// guidetandem.ts - THE TANDEM BATTLES' RULES CARDS (docs/specs/drift.md 13), in
 // guide.ts's one card style: shown the first time a battle starts, replayed from PAUSE > RULES.
 import type { GuideCard, GuideScene } from './guide.ts';
 

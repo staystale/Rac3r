@@ -1,4 +1,4 @@
-// menu/driftsheet.ts - THE DRIFT EVENT'S BOARD AND SHEET (?driftevent, docs/specs/drift.md section
+// menu/driftsheet.ts - THE DRIFT EVENT'S BOARD AND SHEET (docs/specs/drift.md section
 // 8): the standings after each run, and the qualifying sheet at the end, on the results screen's
 // own pane and table ('res' grid, the racer cells and the RESTART / TRACK SELECT / MAIN MENU
 // buttons of menu/race.ts). No second results screen: built from the same widgets on the same menu

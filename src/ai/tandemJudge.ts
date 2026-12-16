@@ -1,4 +1,4 @@
-// ai/tandemJudge.ts - THE JUDGES' READING OF A TANDEM CHASE (?driftevent, docs/specs/drift.md
+// ai/tandemJudge.ts - THE JUDGES' READING OF A TANDEM CHASE (docs/specs/drift.md
 // section 13): the car behind is judged on PROXIMITY (staying close), mimicking the lead's LINE and
 // ANGLE (matching or out-angling it) and its own STYLE, less deductions for passing, causing
 // contact, a swing or going off. The lead is judged as a qualifying run (ai/driftJudge.ts). Pure:

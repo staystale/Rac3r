@@ -1,4 +1,4 @@
-// missions/types.ts - A MISSION IS DATA (?tcmissions, docs/specs/test-centre.md section 3):
+// missions/types.ts - A MISSION IS DATA (docs/specs/test-centre.md section 3):
 // where the car starts, what the goal is, which rules fail it and what the walkthrough says.
 // The engine (missions/engine.ts) reads nothing else: a new mission is a new row in a data file.
 import type { Paint } from '../world/types.ts';

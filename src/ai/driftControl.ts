@@ -1,4 +1,4 @@
-// ai/driftControl.ts - THE SLIDE CONTROLLER (?drift, docs/specs/drift.md): inside the one AI, not
+// ai/driftControl.ts - THE SLIDE CONTROLLER (docs/specs/drift.md): inside the one AI, not
 // beside it. It holds the car at a TARGET SLIP ANGLE (the body's drift angle: how far the nose
 // points into the corner off the way the car travels) with the steering, the throttle and, to
 // start a slide, the handbrake, on the path it is given (a circle on the skid pan, the road on

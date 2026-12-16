@@ -89,47 +89,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'trees on the road, the hairpin too tight to turn.',
   },
   {
-    id: 'driftevent',
-    added: '2026-12-15',
-    name: 'DRIFT EVENT: solo qualifying (2 runs each, the best counts), then the TANDEM BATTLES of '
-      + 'the best (Top 16 / 8 / 4 by the field): head to head, lead and chase, a bracket board',
-    where: 'Test link + &drift=1&driftevent=1: TRACK SELECT, DRIFT, EBISOO MINIMART, a drift '
-      + 'car, VS AI with 5 or more opponents (the AI number is the number of competitors)',
-    try: 'TANDEM (12-15): after the qualifying the best are in a bracket, 1st against last. A '
-      + 'battle is 2 runs: you LEAD one (judged as qualifying) and CHASE one (judged on staying '
-      + 'close, copying the lead\'s line and angle; passing, touching or spinning costs points); '
-      + 'the higher total wins, a draw is ONE MORE TIME. The other battles are worked out while '
-      + 'you wait; the board shows each round, a final sheet names the winner. The box shows LEAD '
-      + 'or CHASE, BATTLE n, RUN k/2 and your points; 4 cards the first time. The pre-race menu '
-      + 'has NO LAP COUNT for a drift event. QUALIFYING: A board shows the order; START RUN, the '
-      + 'lights, drive the lap (spin, stop or run off the '
-      + 'road and the run scores 0); the board fills in with the field\'s runs while you wait; '
-      + 'run 2, '
-      + 'then the sheet: rank, best, both runs. RESTART makes a new event. A run is judged out of '
-      + '100 like a real drift event: LINE 25 (the outer zone, then the clip ring at each bend), '
-      + 'ANGLE 25, STYLE 50, less deductions; the split is under each score and in the line '
-      + 'after your run. The AI drives the course now (most finish) and the higher difficulties '
-      + 'score more.',
-    wrong: 'In a battle: the other car ramming you or sitting in the wall, a chase car that '
-      + 'never keeps up, a battle that never ends, no board between runs, a laps row in the '
-      + 'setup. Qualifying: another car on the track, no score or no split shown at the run\'s '
-      + 'end, '
-      + 'an AI that '
-      + 'sits against the wall, a run that never ends, a '
-      + 'board that will not open or a wait that feels long, text cut off on the phone, '
-      + 'anything different with the switch off. HUD (12-15): while you drive, the box under the '
-      + 'speed shows RUN 1/2, your SCORE so far in PTS and your BEST, in place of the lap time; '
-      + 'the sheet is titled QUALIFYING with POINTS big and the split small under; the first '
-      + 'time, 8 DRIFT cards explain the goal, the judging, how to start and hold a drift, what '
-      + 'costs points and the format (replay from PAUSE > RULES).',
-  },
-  {
     id: 'driftrec',
     added: '2026-12-15',
     name: 'DRIFT RECORDER (drift round 6, step 1): your qualifying runs are recorded and sent '
       + 'with the phone report, for the AI that will learn from you; nothing changes on screen',
-    where: 'Test link + &drift=1&driftevent=1&driftrec=1&report=1 (the drift event as for '
-      + 'driftevent), on the phone',
+    where: 'Test link + &driftrec=1&report=1 (the drift event: TRACK SELECT, DRIFT, EBISOO '
+      + 'MINIMART, VS AI with 5 or more opponents), on the phone',
     try: 'Drive your 2 qualifying runs as you really would (a good one and a rough one are both '
       + 'useful). Nothing looks different: no banner, no dot. Afterwards the foreman lists the '
       + 'traces with tools/drifttrace.mjs: one per run, with the points, the split and how the run '
@@ -137,25 +102,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Anything on the screen that was not there before, a hitch at the end of a run (the '
       + 'post is one short write), the frame rate lower than with the same link without '
       + '&driftrec=1, a run that is not in the list or is listed twice.',
-  },
-  {
-    id: 'drift',
-    added: '2026-12-15',
-    name: 'DRIFT TRACK (Ebisoo Minimart) and the AI that drifts there: a slide controller in '
-      + 'the one AI holds a target slip angle where a drift event asks',
-    where: 'Test link + &drift=1: TRACK SELECT, DRIFT, EBISOO MINIMART (a drift car is best: '
-      + 'Nissun Sylvya S13 D)',
-    try: 'Watch the AI cars and drive it yourself: the AI should throw the car into each bend and '
-      + 'hold it sideways round, the better drivers more steadily. ROUND 6 (12-15): the AI now '
-      + 'TRACKS YOUR OWN recorded runs on Ebisoo (your line, slip angle, speed and handbrake '
-      + 'places), a little differently each driver, the better the closer; low-skill drivers make '
-      + 'YOUR kind of mistakes (running wide, over-rotating, the handbrake held) more often, the '
-      + 'best rarely. Other tracks and races are untouched.',
-    wrong: 'AI cars that slide far less than you do (they still slide about a tenth of the lap '
-      + 'against your third), a driver that looks nothing like your line, mistakes that never or '
-      + 'always happen, AI cars that never slide, spin every bend, sit still after a spin, hit the '
-      + 'cones at the clipping rings, a kerb or barrier in the wrong place, anything different on '
-      + 'other tracks, or with the switch off.',
   },
   {
     id: 'racegrip',
@@ -267,7 +213,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'tcpark',
     added: '2026-12-14',
     name: 'Test Centre: the AI parks in forward, reverse and parallel bays',
-    where: 'Test link + &tcmap=1&tcpark=1&ai=4 (or &tctraffic=1 for the learner cars): TRACK '
+    where: 'Test link + &tcmap=1&tcpark=1&ai=4: TRACK '
       + 'SELECT, TEST GROUNDS, TEST CENTRE, watch',
     try: 'Park beside a car park (A in the north-west or the supermarket in the north-east) and '
       + 'watch the AI. Now and then one slows on the ring, turns off along the road, drives the '
@@ -383,23 +329,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'way in the canyon, anything different in stages 1-3 or with the switch off.',
   },
   {
-    id: 'projtime',
-    added: '2026-12-15',
-    name: 'Stage results: fair projected times, a penalty for not finishing, a true live place',
-    where: 'Test link + &projtime=1&aiwide=1 (&resultspen=1 for the phone table): a rally stage '
-      + 'with 16-20 AI and staggered starts (Croatian Crumble, Whaanga at MOBILE and at REAL, '
-      + 'Ouninpohja, a Dakar stage); finish mid-field, then open RESULTS',
-    try: 'Cars still on the stage, or not started, show ~ and a time from their own pace against '
-      + 'their own plan (not quicker than the cars that really drove), plus a few seconds of '
-      + 'penalty for not finishing (PEN, more the less of the stage they covered). No two cars '
-      + 'on one second: each driver has its own skill. P n/N during the stage matches the final '
-      + 'place at the end. A real tie puts YOU ahead.',
-    wrong: 'A projected car (~) beating every car that really drove by a big margin, two cars on '
-      + 'exactly the same time, your P n/N at the finish not the place the results give, text '
-      + 'overlapping at 844x390 or 390x844, a new banner, or anything different with the switch '
-      + 'off.',
-  },
-  {
     id: 'resultspen',
     added: '2026-12-13',
     name: 'Results table: time as driven, penalty, places from both; fits the phone',
@@ -469,80 +398,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'car that drives off when bumped; a car that creeps down a slope; a pump car or police '
       + 'car that never leaves or reacts later than before; or anything different with the '
       + 'switch off.',
-  },
-  {
-    id: 'tctraffic',
-    added: '2026-12-15',
-    name: 'Test Centre: roaming learner traffic (slow cars roam every road, park, wait, wake)',
-    where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tclicence=1&tctraffic=1: TRACK SELECT, TEST '
-      + 'GROUNDS, TEST CENTRE (try &ai=4: it does nothing there)',
-    try: 'A handful of slow cars (most with L plates, about 30 km/h) wander the whole site: the '
-      + 'ring, the cross road, Park Street, Elm Road, Oak Close, the dual carriageway, keeping '
-      + 'left. They are never in a procession or a race. Now and then one turns into a car park '
-      + 'or a kerb, parks (nose in, backed in, or alongside), its engine goes off and it waits. '
-      + 'Soon after, another parked car somewhere wakes (a second, silent), backs out and '
-      + 'wanders off. Watch the roundabouts and the side roads: a car waits at its line while '
-      + 'one is coming. Drive in front of them, beside them and across a roundabout: do they hold '
-      + 'back and wait for you instead of hitting you?',
-    wrong: 'Cars all going the same way in a line round one loop, a road no car ever uses, a '
-      + 'site with nothing moving or everything moving, a car that rams you or another car, a car '
-      + 'stopped dead on the road or in a lot, two cars locked nose to nose, a car that drives '
-      + 'onto the grass or over the bays, a car that does not give way, a parked car that wakes '
-      + 'by itself when you bump it or right beside you, a mission bay taken by a car, racer cars '
-      + 'on a grid with the AI count set, or anything different with the switch off.',
-  },
-  {
-    id: 'tcmissions',
-    added: '2026-12-15',
-    name: 'Test Centre: missions 1 to 4, judged like a real test (advisories), mission 4 reworked',
-    where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tclicence=1&tctraffic=1&tcmissions=1: '
-      + 'TRACK SELECT, TEST GROUNDS, TEST CENTRE, MISSIONS (&rules=1 shows the cards again)',
-    try: 'Mission 1: the cards walk you through it, then drive 60 m from the forecourt and '
-      + 'stop with the whole car inside the painted STOP BOX (stand still a second). Hit a wall, '
-      + 'press RESET or roll well past the thick line: each fails with its reason on the end '
-      + 'sheet. Mission 2: one lap of the ring road; over 30 mph is an ADVISORY on the sheet, over '
-      + '35 mph (more than a second) fails, so does a wheel off the tarmac for over a second. '
-      + 'Mission 3: park nose-first in the crossed bay in car park A (between two cars), drive '
-      + 'across the grounds to car park B, reverse into its crossed bay, pull out to the box: '
-      + 'a crooked park or a wheel on the line is an advisory; clipping a parked car, RESET, '
-      + 'parking across the next bay or giving up half in the bay fails. '
-      + 'Mission 4 (new): a white line weaves round five cones, goes straight on through a coned '
-      + 'box; pull up at the arrow past it and reverse straight back in. A brushed cone is an '
-      + 'advisory; a cone knocked over, a cone passed on the wrong side, a hit or RESET fails. '
-      + 'The sheet lists the advisories in amber under PASSED. '
-      + 'There is no time limit on any mission (the sheet shows the time only). RETRY on '
-      + 'the sheet starts again free; NEXT goes on.',
-    wrong: 'A sheet that names the wrong reason or never comes, a pass that should have failed '
-      + '(or the other way), a banner or counter on the HUD, a card that points at nothing, a '
-      + 'retry that leaves the last run behind (cones, traffic, the sheet), or anything '
-      + 'different with the switch off.',
-  },
-  {
-    id: 'ghostdodge',
-    added: '2026-12-15',
-    name: 'AI RACE EACH OTHER: no swerving or lifting for a car far ahead that is not '
-      + 'clearly slower',
-    where: 'Test link + &ghostdodge=1: any circuit (Snotterton 100, Castle Cum, Monza, '
-      + 'Sillystone), a race with 15 or more AI, watch the straights and the hairpin exits',
-    try: 'The AI keep their racing line along a straight with other cars ahead; they follow in '
-      + 'a car\'s wake and pass it into a corner or on a run, not with a sideways step 50 m back. '
-      + 'A car much slower than them (a crash, a spin, a stopped car, a slow one in traffic) is '
-      + 'still gone round, early enough, and loose cones and tyres are still dodged.',
-    wrong: 'A car that swerves or lifts on an empty straight, cars that never pass each other, '
-      + 'more contact than before, a stopped car or a slow one ploughed into, or anything '
-      + 'different with the switch off.',
-  },
-  {
-    id: 'conekerb',
-    added: '2026-12-16',
-    name: 'Cones no longer catch on the kerb: loose objects slide over it',
-    where: 'Test link + &conekerb=1: Surface Bowling Alley (TEST GROUND), then any circuit',
-    try: 'Knock cones and tyres at the edge of the floor, in the Bowling Alley and at the grass '
-      + 'edge of a circuit: drive through a cone line at speed toward the edge. They should '
-      + 'fly over the kerb and the grass, slide on, and stop on the grass or the gravel, or '
-      + 'against the fence at the far side.',
-    wrong: 'A line of cones standing exactly on the kerb\'s outer edge, cones stopping dead '
-      + 'on the kerb, cones outside the fence, or anything different with the switch off.',
   },
   {
     id: 'aihandbrake',

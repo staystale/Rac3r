@@ -1,4 +1,4 @@
-// ai/roadGraph.ts - THE ROAD GRAPH OF A LEVEL (?tctraffic; docs/specs/tctraffic.md): the level's
+// ai/roadGraph.ts - THE ROAD GRAPH OF A LEVEL (docs/specs/tctraffic.md): the level's
 // own roads (its lanes and its ring) cut into nodes about NODE_M apart and joined at the junctions
 // where two roads meet, as a directed graph a car can be routed over. Nothing is placed by hand:
 // a lane's points are its centre line; a closed lane is a roundabout (driven the way its points

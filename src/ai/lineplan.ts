@@ -1,4 +1,4 @@
-// ai/lineplan.ts - A DRIVER'S PLAN AS A TABLE (?projtime): the s at which a car on the racing line
+// ai/lineplan.ts - A DRIVER'S PLAN AS A TABLE: the s at which a car on the racing line
 // reaches each point from the start line, from the same walk as lineRun, so a stage car's planned
 // time to any distance is a lookup (raceflow.ts compares its run with it).
 import type { Level } from '../world/types.ts';

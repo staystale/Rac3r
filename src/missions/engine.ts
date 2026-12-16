@@ -1,4 +1,4 @@
-// missions/engine.ts - THE MISSION ENGINE (?tcmissions, docs/specs/test-centre.md section 3). A
+// missions/engine.ts - THE MISSION ENGINE (docs/specs/test-centre.md section 3). A
 // mission is DATA (missions/types.ts); this runs one in its level: put the car on the start,
 // count the rules'
 // numbers from what the game already measures (the damage hits, the cones knocked, RESET, the
@@ -9,7 +9,6 @@
 import { game, shared } from '../game/state.ts';
 import { reset } from '../vehicle.ts';
 import { shareInBox } from '../world/pitpick.ts';
-import { FIX } from '../core/fixes.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
@@ -52,7 +51,7 @@ let run: Run | null = null;
  * @param missionId the mission id, or null / '' for none
  */
 export function setMission(missionId: string | null | undefined): void {
-  chosen = FIX.tcmissions && missionId ? missionById(missionId) : null;
+  chosen = missionId ? missionById(missionId) : null;
   if (!chosen) run = null;
 }
 

@@ -551,7 +551,7 @@ export interface Level {
   _layout?: number;   // highway.ts
   barriers?: Barrier[];
   bays?: import("./bays.ts").Bay[];   // parking bays
-  learners?: import("./learners.ts").Learners;   // learner traffic (?tctraffic)
+  learners?: import("./learners.ts").Learners;   // learner traffic
   solids?: Solid[];
   crossings?: Crossing[];   // its drivable bridges and tunnels (world/crossings.ts)
   paint: Paint[];

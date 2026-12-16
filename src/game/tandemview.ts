@@ -1,4 +1,4 @@
-// game/tandemview.ts - WHAT THE TANDEM BOARD AND SHEET SHOW (?driftevent, docs/specs/drift.md
+// game/tandemview.ts - WHAT THE TANDEM BOARD AND SHEET SHOW (docs/specs/drift.md
 // section 13): the bracket as the drift sheet's own table (menu/driftsheet.ts QualView): a row a
 // driver, its qualifying best, then a column a round with its battle's points. One results system:
 // no new widget, no banner.

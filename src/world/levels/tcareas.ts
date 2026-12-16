@@ -62,22 +62,6 @@ export function reverseSlalomCones(): Cone[] {
   return out;
 }
 
-/**
- * The coned course on the south-east apron: an eight-cone slalom, a reversing slalom, three
- * gates (3.4 m, the car 1.8 m wide) and a coned reverse box (6 x 3 m).
- * @returns the cones
- */
-export function coneCourse(): Cone[] {
-  const out: Cone[] = [];
-  for (let i = 0; i < 8; i++) out.push(cone(40 + i * 11, 100 + (i % 2 ? 3.5 : -3.5)));
-  out.push(...reverseSlalomCones());
-  for (const [gateX, gateY] of [[132, 97], [146, 111], [160, 97]]) {
-    out.push(cone(gateX, gateY - 1.7), cone(gateX, gateY + 1.7));
-  }
-  out.push(cone(160, 136), cone(166, 136), cone(160, 139), cone(166, 139));
-  return out;
-}
-
 /** A painted ring. */
 const ring = (centre: Point, radiusM: number): Paint =>
   ({ kind: 'ring', x: centre[0], y: centre[1], r: radiusM, lw: PAN_RING_LINE_M, tone: 0.8 });
@@ -87,14 +71,12 @@ const box = (x: number, y: number, width: number, height: number): Paint =>
 
 /**
  * The paint of the areas: the pan's rings, the forecourt's start boxes, the hill start's stop
- * box, the reverse box (not with ?tcmissions: mission 4 paints its own).
- * @param withOldBox the old reverse box
+ * box (the missions paint their own goals: missions/testcentre.ts).
  * @returns the paint
  */
-export function areaPaint(withOldBox = true): Paint[] {
+export function areaPaint(): Paint[] {
   const out = PAN_RINGS_M.map((radiusM) => ring(SKID_PAN.at, radiusM));
   for (let i = 0; i < 4; i++) out.push(box(-176 + i * 4.2, -88, 2.6, 5.5));
   out.push(box(HILL_STOP_X_M, 2, 12, 3.6));
-  if (withOldBox) out.push(box(163, 137.5, 6, 3));
   return out;
 }

@@ -579,7 +579,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     // (not the car I am attacking: the attack is passing it - going round it as traffic undid the
     // pass, MEASURED circuit fields 118 -> 83 passes)
     const attacked = state.atk && other === state.atk.car;
-    // (?ghostdodge: a car going about my speed, not yet close, is raced - not read as in my way)
+    // (a car going about my speed, not yet close, is raced - not read as in my way)
     if (racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
       noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
       continue;

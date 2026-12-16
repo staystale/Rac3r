@@ -46,7 +46,7 @@ export function createTraffic({ rnd = Math.random } = {}) {
     step: (dt: number, args: StepArgs) => {
       stepWrecks(ctx, dt, ctx.level?._hw?.q?.s);
       stepParked(ctx, dt, [args.player, ...(args.others || [])]);
-      // (the roaming learner cars: the traffic's second path type, ?tctraffic)
+      // (the roaming learner cars: the traffic's second path type)
       if (ctx.roam) stepRoam(ctx, dt, args.player as never);
       stepTraffic(ctx, dt, args);
     },
@@ -60,7 +60,7 @@ export function createTraffic({ rnd = Math.random } = {}) {
     // the real cars standing in a level's bays (ai/trafficParked.ts)
     parkBays: (bays: Parameters<typeof parkBays>[1]) => parkBays(ctx, bays),
     get parked() { return ctx.parked || []; },
-    // the roaming learner cars of a level (?tctraffic): started once its bays are parked
+    // the roaming learner cars of a level: started once its bays are parked
     startRoam: (level: Parameters<typeof startRoam>[1]) => startRoam(ctx, level),
     roamWorld: () => ctx.roam ?? null,
     get list() { return ctx.list; }, get want() { return ctx.want; },

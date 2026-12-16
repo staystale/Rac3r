@@ -1,10 +1,9 @@
-// game/driftdeal.ts - HOW A DRIFT EVENT DEALS ITS CARS (?driftevent, docs/specs/drift.md 10): a
+// game/driftdeal.ts - HOW A DRIFT EVENT DEALS ITS CARS (docs/specs/drift.md 10): a
 // pro drift event is run by DRIFT-SPEC cars at their race levels, the field and you. Dealt without
 // it (the plain VS AI deal) every AI was your own car id (AI CARS: same) or your class's, each at
 // its ROAD stock (a road car's physics: 151 kW), because a build is only dealt at its
 // race levels where the player is in a class with builds or ?buildlist names builds, and the Drift
 // Pro class has plain cars. Pure but for the reads of the roster and the levels.
-import { FIX } from "../core/fixes.ts";
 import { LEVEL } from "../world/state.ts";
 import { lcg } from "../core/random.ts";
 import { CAR_CLASSES } from "../carclass.ts";
@@ -23,8 +22,8 @@ function seriesCars(): string[] {
   return series ? [...series.cars, ...(series.builds || [])] : [];
 }
 
-/** @returns the drift event is on: the switches and a drift level */
-export const driftDealOn = (): boolean => FIX.drift && FIX.driftevent && !!LEVEL.drift;
+/** @returns the drift event is on: a drift level */
+export const driftDealOn = (): boolean => !!LEVEL.drift;
 
 /**
  * The field's cars: the Drift Pro series' cars, each series' car dealt in turn from a shuffled

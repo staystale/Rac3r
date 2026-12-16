@@ -1,4 +1,4 @@
-// ai/roamBalance.ts - THE SITE'S POPULATION (?tctraffic; docs/specs/tctraffic.md): every parked car
+// ai/roamBalance.ts - THE SITE'S POPULATION (docs/specs/tctraffic.md): every parked car
 // - the bay cars the level parked and the cars that roamed and parked - may become traffic. When a
 // car parks, another parked car wakes after a random time; a car that parks may also wake itself
 // after a random wait. A number of cars on the move at once (Level.learners.moving) is kept: below

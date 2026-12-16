@@ -339,7 +339,7 @@ function fieldSize(game: HudGame): number {
 }
 
 /**
- * DRIFT QUALIFYING lap panel (?driftevent): RUN n/2 and the score so far, your BEST run under.
+ * DRIFT QUALIFYING lap panel: RUN n/2 and the score so far, your BEST run under.
  * @param ctx the HUD canvas
  * @param drift your run's numbers (game/driftqual.ts driftHud)
  * @param lapRect the lap panel rectangle
@@ -368,7 +368,7 @@ export function drawHudLapTimer(ctx: CanvasRenderingContext2D, game: HudGame, re
   if (LEVEL.subtrack && game.lap) {
     const lapRect = rects.lap;
     drawHudPanel(ctx, lapRect);
-    // (?driftevent: the run's score in place of the lap's clock - drift judging ignores time)
+    // (the run's score in place of the lap's clock - drift judging ignores time)
     const drift = driftHud();
     if (drift) {
       drawHudLapDrift(ctx, drift, lapRect);

@@ -1,4 +1,4 @@
-// missions/steps.ts - THE STEPS OF A MISSION'S GOAL (?tcmissions): gates driven through, bays
+// missions/steps.ts - THE STEPS OF A MISSION'S GOAL: gates driven through, bays
 // parked in, a box reached, done in order (missions/types.ts MissionStep). The engine calls
 // advanceSteps every sim step; it returns a reason when a step is failed outright (a gate
 // missed, a line crossed) and moves on when the step in hand is met. Read-only on the game.

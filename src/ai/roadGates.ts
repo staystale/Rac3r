@@ -1,4 +1,4 @@
-// ai/roadGates.ts - WHERE A ROAMING CAR GIVES WAY (?tctraffic): on a route, the stop lines before a
+// ai/roadGates.ts - WHERE A ROAMING CAR GIVES WAY: on a route, the stop lines before a
 // roundabout (read from the level's closed lanes: its centre and radius) and before a road it
 // joins from a side road (a junction where its own road ends), and what makes each one busy. A car
 // holds at a line while anyone (any car, the player too) is coming round the circle toward the

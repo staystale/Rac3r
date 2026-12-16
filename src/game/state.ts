@@ -36,10 +36,10 @@ export type GameCar = Car & DamageCar & DamageState & {
   _hwf?: RoadFrame | null;   // where it is on the highway's road
   _hwS?: number;   // its road distance last step (the hint for the next frame)
   _jokers?: number; _cutPen?: number; _prog?: number; _predT?: number;
-  _projK?: number;   // ?projtime: the driver's own factor on its predicted stage time
-  _traits?: Traits;   // ?projtime: its driver's traits (game/grid.ts)
-  _predRaw?: number; _predAt?: (dist: number) => number;   // ?projtime: its plan (raceflow.ts)
-  _skillK?: number;   // ?projtime: the skill part of its driven ratio
+  _projK?: number;   // the driver's own factor on its predicted stage time
+  _traits?: Traits;   // its driver's traits (game/grid.ts)
+  _predRaw?: number; _predAt?: (dist: number) => number;   // its plan (raceflow.ts)
+  _skillK?: number;   // the skill part of its driven ratio
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
   driverName?: string;   // ?names: an AI racer's driver name (drivernames.ts)
   // the levels it was launched at (its class by them - carclass.ts classMates)
@@ -74,7 +74,7 @@ export type PlaceCar = (car: GameCar, x: number, y: number, heading: number) => 
 
 /** A launch's options (menu/setup.ts LAUNCH; window.__game.launch for the tools). */
 export interface LaunchOpts {
-  mission?: string;   // ?tcmissions: a Test Centre mission's id (missions/engine.ts)
+  mission?: string;   // a Test Centre mission's id (missions/engine.ts)
   ai?: number; diff?: number; aiCars?: string;   // opponents, their difficulty, their cars
   rx?: boolean; laps?: number;   // the RX race; laps (0 = practice)
   road?: string | null; traffic?: number; litter?: number;   // the endless highway
