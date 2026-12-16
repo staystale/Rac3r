@@ -475,20 +475,22 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'tcmissions',
     added: '2026-12-15',
-    name: 'Test Centre: missions 1 to 4 (pull away, a clean lap, parking, the coned course)',
+    name: 'Test Centre: missions 1 to 4, judged like a real test (advisories), mission 4 reworked',
     where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tclicence=1&tctraffic=1&tcmissions=1: '
       + 'TRACK SELECT, TEST GROUNDS, TEST CENTRE, MISSIONS (&rules=1 shows the cards again)',
     try: 'Mission 1: the cards walk you through it, then drive 60 m from the forecourt and '
-      + 'stop with the whole car inside the painted STOP BOX (stand still a second). Brake late '
-      + 'and roll over the thick line, hit a wall, press RESET: each fails with its reason on '
-      + 'the end sheet. Mission 2: one lap of the ring road without touching anything, off the '
-      + 'tarmac more than a second, or over 50 km/h for more than two seconds. Mission 3: park '
-      + 'nose-first in the crossed bay in car park A (between two cars), drive across the grounds '
-      + 'to car park B, reverse into its crossed bay, pull out to the box on the entrance road: '
-      + 'whole car inside the lines, within 8 degrees, still for a second; clip a parked car, '
-      + 'ride over a line into the next bay, press RESET and it fails. '
-      + 'Mission 4: the eight cones, then the three painted-arrow gates (east, back west, east), '
-      + 'then drive past the coned box and reverse in; a cone moved, a gate missed fails. '
+      + 'stop with the whole car inside the painted STOP BOX (stand still a second). Hit a wall, '
+      + 'press RESET or roll well past the thick line: each fails with its reason on the end '
+      + 'sheet. Mission 2: one lap of the ring road; over 30 mph is an ADVISORY on the sheet, over '
+      + '35 mph (more than a second) fails, so does a wheel off the tarmac for over a second. '
+      + 'Mission 3: park nose-first in the crossed bay in car park A (between two cars), drive '
+      + 'across the grounds to car park B, reverse into its crossed bay, pull out to the box: '
+      + 'a crooked park or a wheel on the line is an advisory; clipping a parked car, RESET, '
+      + 'parking across the next bay or giving up half in the bay fails. '
+      + 'Mission 4 (new): a white line weaves round five cones, goes straight on through a coned '
+      + 'box; pull up at the arrow past it and reverse straight back in. A brushed cone is an '
+      + 'advisory; a cone knocked over, a cone passed on the wrong side, a hit or RESET fails. '
+      + 'The sheet lists the advisories in amber under PASSED. '
       + 'There is no time limit on any mission (the sheet shows the time only). RETRY on '
       + 'the sheet starts again free; NEXT goes on.',
     wrong: 'A sheet that names the wrong reason or never comes, a pass that should have failed '
