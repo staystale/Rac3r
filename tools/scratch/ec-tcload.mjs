@@ -9,7 +9,7 @@ for (const [W, H] of [[844, 390], [390, 844]]) {
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1`);
-  await page.waitForFunction('window.__game', null, { timeout: 40000 });
+  await page.waitForFunction('window.__game', null, { timeout: 90000 });
   await page.waitForTimeout(3000);
   const info = await page.evaluate(async () => {
     const { LEVELS } = await import('/src/world/levels/index.ts');
