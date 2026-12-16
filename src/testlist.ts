@@ -523,4 +523,17 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A line of cones standing exactly on the kerb\'s outer edge, cones stopping dead '
       + 'on the kerb, cones outside the fence, or anything different with the switch off.',
   },
+  {
+    id: 'aihandbrake',
+    added: '2026-12-16',
+    name: 'AI HANDBRAKE TURNS: the AI pulls the handbrake on hairpins too tight to steer round',
+    where: 'Test link + &aihandbrake=1: Col de Turnip 1 or 2 (a Turini rally stage, dry), watch '
+      + 'the AI cars on the hairpins; also any tarmac circuit hairpin',
+    try: 'On a hairpin the AI brakes in a straight line, turns in and gives the handbrake a short '
+      + 'pull: the tail steps out, the car pivots round and drives out with the throttle. A weaker '
+      + 'AI sometimes pulls too long (the tail swings round) or too short (the car runs wide). '
+      + 'Loose ground (gravel, snow) is as before.',
+    wrong: 'A car that spins at every hairpin, pulls the handbrake on a straight or a gentle '
+      + 'bend, runs off the road more than before, or anything different with the switch off.',
+  },
 ];
