@@ -275,4 +275,10 @@ export const FIX = {
   // it slides over the kerb, verge and gravel and only the fence stops it (cones/coneStep.ts
   // fenceStop); off, it is held at the floor edge, on the kerb's outer edge
   conekerb: atLoad('conekerb'),
+  // ?aihandbrake=1 (owner 12-15: "the handbrake is an essential tool"): the one AI turns a bend the
+  // car cannot rotate through at a speed worth having (the grip's apex speed under 11.5 m/s, a turn
+  // of over 100 deg, on ground the rear bites on) with a handbrake pull timed to the bend and the
+  // driver's skill, entering it faster than the grip plan (ai/hairpinTurn.ts); off, the old fixed
+  // pull in an R < 25 corner (driverSteps.ts)
+  aihandbrake: atLoad('aihandbrake'),
 };

@@ -5,8 +5,7 @@
 //    its radius so the line cannot fold), biased off any cross-section offset whose grip is well
 //    below the best there (SURFACE AWARENESS). Corners found on it (runs with R < CORNER_R).
 // 2. BRANCH PATHS: the JOKER lane (main line -> joker -> merge back onto the line) and the START
-//    lane (an RX start straight off the lap), resampled and rounded, each with its
-//    own speed profile.
+//    lane (an RX start straight off the lap), resampled and rounded, each with its own profile.
 // 3. SPEED PROFILE per car model (cached per path): sqrt(K_CORNER x mu x gripG x g x R) from the
 //    car's MEASURED grip (carstats.ts), then a backward braking pass, so the target at any point
 //    already brakes for everything ahead.
@@ -14,6 +13,7 @@ import { distToLine } from "../world/venuegeo.ts";
 import { FAST_SHARE, fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
+import { boostHairpins } from "./hairpinTurn.ts";
 import { centreStep } from "./centreStep.ts";
 import { groundAt } from "../world/wear.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
@@ -34,8 +34,7 @@ import type {
   SpeedProfile,
 } from "./types.ts";
 const LINE_MARGIN = 1.6;     // m kept from the road edge (car half width ~0.9 + room)
-// fraction of the measured cornering grip a PRO uses
-// (calibrated: tools/aidrivecheck.mjs, clean at 0.88)
+// fraction of the measured cornering grip a PRO uses (calibrated: tools/aidrivecheck.mjs, 0.88)
 const K_CORNER = 0.88;
 // fraction of grip planned for braking (0.80 arrived 4 m/s hot into Sweaty Lamb's S on gravel,
 // MEASURED; the AI tune's 0.85 and 0.78, 11-21/22, raised the big crashes in packs on the tight and
@@ -781,6 +780,7 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
       * GRAVITY * radius;
     speed[i] = Math.min(95, Math.sqrt(steady));
   }
+  boostHairpins(path, speed);
   // (a branch ends on its main line's speed; an open MAIN line - the highway's - has no rejoin)
   if (!path.closed && main && main !== path)
     speed[count - 1] = Math.min(speed[count - 1],

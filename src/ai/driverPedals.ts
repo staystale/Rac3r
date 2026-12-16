@@ -230,7 +230,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // moving -> one pull of HB_T s per hairpin, off the throttle, full lock that way: the rear
   // steps out and the car pivots. The better driver times it (skill), a weaker one sometimes
   // doesn't bother.
-  const handbrake = handbrakeStep(path, nearIdx, speed, loose);
+  const handbrake = handbrakeStep(path, nearIdx, speed, loose, car, prof);
   if (handbrake) {
     throttle = 0;
     brake = 0;
