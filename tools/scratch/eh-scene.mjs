@@ -22,7 +22,7 @@ for (const name of NAMES) {
   traffic.reset(null, 0);
   const { world, A, B, at } = stage({ findRoute, buildRoute, nearestNode, reset }, traffic, level, name);
   const player = makeCar('hatch-fwd'); player.spec = { ...player.spec, id: 'player' };
-  reset(player, -280, -210, 0);
+  reset(player, +(process.env.PX || -280), +(process.env.PY || -210), 0);
   let t = 0, hold = 0, minGap = 99, touch = 0, aPass = null, bPass = null, held = [], lastHold = false, radial = [];
   while (t < SECS) {
     traffic.step(DT, { player, others: [], visible: () => true, held: false });
