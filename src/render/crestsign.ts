@@ -6,6 +6,9 @@ import type { RenderCone } from './types.ts';
 
 type RectFn = (x: number, y: number, width: number, height: number, col: string) => void;
 
+// the board's size as a share of a chevron board's (owner 12-16: "slightly too big")
+export const SIGN_SIZE_K = 0.6;
+
 // the board's colours: the frame, the warning yellow (upright, knocked flat) and the mark's black
 const FRAME = '#15171c', YELLOW = '#f2c21b', YELLOW_FLAT = '#b08c14', MARK = '#15171c';
 
