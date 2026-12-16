@@ -21,6 +21,7 @@ import { buildRoute, findRoute } from './roadRoute.ts';
 import type { RoutePath } from './roadRoute.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import { pursuitInput, stepTrafficBody } from './trafficPhys.ts';
+import { routeFieldOf } from './parkRoute.ts';
 import { standingState } from './standing.ts';
 import { rebuildCars } from './trafficSpawn.ts';
 import type { AiCar, TrafficVehicle } from './types.ts';
@@ -33,6 +34,8 @@ const LOOK_MIN_M = 5, LOOK_MAX_M = 14, LOOK_PER_MPS = 0.7;
 const FIND_BACK = 8, FIND_AHEAD = 30;
 // the nodes ahead of its last one a car's place on them is looked for among
 const NODE_WINDOW = 12;
+// s: one car looks for a bay at a time, this far apart (a decision is a hitch to be spread)
+const PLAN_GAP_S = 1.5;
 // m: a car further than this from its window of the route has lost its place on it
 const LOST_M = 12;
 // m before its stop line a car starts to look at the gate; s a car may be held at one
@@ -166,7 +169,9 @@ function chooseLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): 
  */
 function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]):
   { goal: number; isPark: boolean } {
-  const wantsBay = world.draw() < (world.level.learners?.parkShare ?? 0);
+  const wantsBay = world.draw() < (world.level.learners?.parkShare ?? 0)
+    && world.clock >= world.planAt;
+  if (wantsBay) world.planAt = world.clock + PLAN_GAP_S;
   const pick = wantsBay && !parkStateOf(roamCar.host).pick
     ? planPark(roamCar.host, roamCar.car as unknown as AiCar,
       { cars: cars as unknown as AiCar[] } as never) : null;
@@ -337,7 +342,11 @@ export function startRoam(ctx: TrafficCtx, level: Level): void {
   if (!FIX.tctraffic || !data) return;
   const graph = roadGraphOf(level);
   if (!graph.nodes.length) return;
-  const world: RoamWorld = { cars: [], graph, level, clock: 0, scratch: [], draw: ctx.rnd,
+  // (the parking's route fields are built now, at the start, not at the first car's decision)
+  routeFieldOf(level);
+  routeFieldOf(level, true);
+  const world: RoamWorld = { cars: [], graph, level, clock: 0, planAt: 0, scratch: [],
+    draw: ctx.rnd,
     balance: { events: [], topUpAt: 0, moving: 0 },
     stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, stuckPutBacks: 0, wakes: 0, selfWakes: 0,
       legs: 0, parkLegs: 0, noBay: 0, visited: new Uint8Array(graph.nodes.length),

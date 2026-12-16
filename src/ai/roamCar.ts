@@ -63,6 +63,8 @@ export interface RoamWorld {
   graph: RoadGraph;
   level: Level;
   clock: number;
+  // the clock the next car may look for a bay at
+  planAt: number;
   balance: Balance;
   stats: RoamStats;
   // the cars looked at this step (kept)
