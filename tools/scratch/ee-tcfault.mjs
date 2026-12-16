@@ -264,12 +264,12 @@ for (const [name, side, hitSpeed, lane] of [['shove+', 1, 4.5, -2.4], ['shove-',
 // which lane is on the road by itself but goes off when shoved: per lane, no learner, then a learner
 // at 9 m/s from each side
 if (wanted('lanes')) {
-  for (const lane of [-2.7, -2.9, -3.0]) {
+  for (const lane of (process.env.EE_LANES || '-2.7,-2.9,-3.0').split(',').map(Number)) {
     for (const side of [0, 1, -1]) {
       await launch('tc2', 0.1);
       await set({ kind: 'ring', v: 3.2, lane });
       await page.waitForTimeout(6000);
-      if (side) await stageRel(4, side * 7, -side * Math.PI / 2, 9);
+      if (side) await stageRel(4, side * 7, -side * Math.PI / 2, +(process.env.EE_HIT || 9));
       await page.waitForTimeout(8000);
       const text = (await sheetText()) || 'no sheet (run goes on)';
       const off = await page.evaluate(() => window.__ee.offFrames);

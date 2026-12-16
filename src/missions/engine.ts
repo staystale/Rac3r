@@ -50,6 +50,8 @@ interface Run {
   // the sim time the shove window lasts to, the car's velocity last step, and whether the window
   // kept anything off the run
   shoveUntil: number; prevVx: number; prevVy: number; knockOn: boolean;
+  // a wheel-off spell that began in the window is the shove's until the wheels are back on
+  offCarried: boolean;
   // a test's minor faults: the tops (km/h) of each spell over the limit, each wheel-off spell
   spell: number; speedTops: number[]; offTops: number[]; offCounted: boolean;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
@@ -111,7 +113,7 @@ export function startMission(): void {
     coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
     offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
     struck: 0, learnerHits: 0, lastContact: '', shoveUntil: 0, prevVx: 0, prevVy: 0,
-    knockOn: false, touchesSeen: game.car.dmgTouches || 0, spell: 0,
+    knockOn: false, offCarried: false, touchesSeen: game.car.dmgTouches || 0, spell: 0,
     speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y) };
@@ -330,8 +332,10 @@ function countRoad(active: Run, dt: number, shoved: boolean): void {
   const surfs = (game.car.wheelSurf || []) as { id?: string }[];
   const isOff = surfs.some((ground) => ground && ground.id !== undefined
     && !road.surfaces.includes(ground.id));
-  if (shoved && isOff) active.knockOn = true;
-  active.off = isOff && !shoved ? active.off + dt : 0;
+  if (shoved && isOff) active.offCarried = true;
+  if (!isOff) active.offCarried = false;
+  if (active.offCarried) active.knockOn = true;
+  active.off = isOff && !active.offCarried ? active.off + dt : 0;
   active.offMax = Math.max(active.offMax, active.off);
 }
 
