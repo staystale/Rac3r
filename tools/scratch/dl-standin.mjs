@@ -134,7 +134,7 @@ try {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: +(process.env.CPU || 4) });
   await page.addInitScript(() => { window.__rawRaf = window.requestAnimationFrame.bind(window); });
   await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=${level}`
-    + `&skip=car,hud${query}`);
+    + `&skip=${opt('--skip', 'world,car,hud')}${query}`);
   await page.waitForTimeout(1500);
   await page.evaluate((id) => window.__game.launch(id, 'hatch-rwd', { ai: 0 }), level);
   await page.waitForTimeout(4000);
