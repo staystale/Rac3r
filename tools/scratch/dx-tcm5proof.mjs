@@ -1,0 +1,281 @@
+// dx-tcm5proof.mjs - PROOF of Test Centre missions 3 (parking) and 4 (the coned course) in the real
+// game (?tcmissions): a scripted driver passes each; a crash, RESET, a cone, a crossed line, a
+// missed gate and a timeout fail it with the right reason; a retry works three times without leaks.
+// CHECK_PORT=8192 node tools/scratch/dx-tcm5proof.mjs <outdir> [scenario,...] [WxH]
+// (needs a browser slot; writes pictures to <outdir>, never in git)
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+const outDir = process.argv[2];
+const want = (process.argv[3] || '').split(',').filter(Boolean);
+const size = (process.argv[4] || '844x390').split('x').map(Number);
+const TRAFFIC = process.env.DX_TRAFFIC !== '0';
+const srv = await startServer();
+const browser = await launchBrowser({ args: ['--js-flags=--expose-gc'] });
+const page = await (await browser.newContext({ viewport: { width: size[0], height: size[1] },
+  isMobile: size[0] < size[1], hasTouch: size[0] < size[1] })).newPage();
+const errors = [];
+page.on('pageerror', (err) => errors.push(String(err).slice(0, 200)));
+const query = '?pc=1&guide=0&rules=0&menu=1&tcmap=1&tcmissions=1&tcmissions2=1&tclicence=1&tcpark=1&parkedsys=1'
+  + (TRAFFIC ? '&tctraffic=1' : '') + '&level=testcentre';
+await page.goto(srv.url + '/' + query);
+await page.waitForFunction('window.__game', null, { timeout: 40000 });
+await page.mouse.click(400, 200);
+await page.waitForTimeout(1500);
+
+// the in-page driver: follow a list of points [x, y, speed m/s], forwards or in reverse, and stop
+// on the last one
+await page.evaluate(() => {
+  const game = window.__game, wrap = (ang) => Math.atan2(Math.sin(ang), Math.cos(ang));
+  const clamp = (val, lo, hi) => Math.max(lo, Math.min(hi, val));
+  const wobble = () => { const tt = (window.__cn.n || 0) / 120; return 0.6 * Math.sin(0.9 * tt + 1.3) + 0.4 * Math.sin(2.3 * tt + 0.4); };
+  window.__cn = { plan: { kind: 'idle' }, log: {}, done: false, i: 0 };
+  game.input.update = () => {
+    const car = game.car, plan = window.__cn.plan, base = { steer: 0, throttle: 0, brake: 0,
+      handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false };
+    const speed = Math.hypot(car.vx, car.vy);
+    const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
+    window.__cn.log.along = along;
+    window.__cn.n = (window.__cn.n || 0) + 1;
+    if (window.__cn.n % 30 === 0 && window.__cn.trace) window.__cn.trace.push([+car.x.toFixed(1), +car.y.toFixed(1), Math.round(car.heading * 57.3), +along.toFixed(1), car.dmgHits || 0, window.__cn.i]);
+    if (plan.kind === 'hold') return { ...base, brake: 1, handbrake: 1 };
+    if (plan.kind === 'revturn') {   // reverse on full lock until the heading reaches plan.toDeg
+      const turned = Math.abs(wrap(car.heading - plan.fromRad)) * 57.2958;
+      if (turned >= plan.toDeg) { window.__cn.done = true; return { ...base, brake: 1 }; }
+      const sp = -along;
+      return { ...base, steer: plan.steer, reverse: clamp((plan.v - sp) * 0.8, 0, 0.6),
+        brake: sp > plan.v + 0.3 ? 0.5 : 0 };
+    }
+    if (plan.kind === 'path' && plan.rev) {   // reversing: follow the path's tangent and pull in to it
+      const pts = plan.pts, st = window.__cn, n = pts.length;
+      let a = pts[Math.min(st.i, n - 2)], b = pts[Math.min(st.i + 1, n - 1)];
+      let segLen = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      let proj = ((car.x - a[0]) * (b[0] - a[0]) + (car.y - a[1]) * (b[1] - a[1])) / segLen;
+      while (proj > segLen && st.i < n - 2) {
+        st.i++;
+        a = pts[st.i]; b = pts[st.i + 1];
+        segLen = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        proj = ((car.x - a[0]) * (b[0] - a[0]) + (car.y - a[1]) * (b[1] - a[1])) / segLen;
+      }
+      const tan = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const cross = -(car.x - a[0]) * Math.sin(tan) + (car.y - a[1]) * Math.cos(tan);
+      const want = tan - Math.atan((plan.ke || 0.9) * cross);
+      const rear = car.heading + Math.PI;
+      const steer = clamp(-(plan.gain || 1.3) * wrap(want - rear) + (plan.wob || 0) * wobble(), -1, 1);
+      const end = pts[n - 1], dist = Math.hypot(end[0] - car.x, end[1] - car.y);
+      let vWant = pts[Math.min(st.i + 1, n - 1)][2];
+      if (plan.stop) vWant = Math.min(vWant, Math.sqrt(2 * 1.0 * Math.max(0, dist - (plan.margin ?? 0.1))));
+      vWant = Math.max(vWant, dist > 0.5 ? 0.35 : 0);
+      if (dist < (plan.finish ?? 0.4) || (st.i >= n - 2 && proj > segLen)) { st.done = true; window.__cn.done = true; return { ...base, brake: 1 }; }
+      const sp = -along;
+      return { ...base, steer, reverse: clamp((vWant - sp) * 0.8, 0, 0.6),
+        brake: sp > vWant + 0.3 ? clamp((sp - vWant) * 0.7, 0, 1) : 0 };
+    }
+    if (plan.kind === 'path') {
+      const pts = plan.pts, rev = !!plan.rev, st = window.__cn;
+      while (st.i < pts.length - 1 && Math.hypot(pts[st.i][0] - car.x, pts[st.i][1] - car.y)
+        < (plan.reach || 2.2)) st.i++;
+      const last = st.i >= pts.length - 1;
+      const dist = Math.hypot(pts[st.i][0] - car.x, pts[st.i][1] - car.y);
+      // aim at a point a lookahead further along when not on the last point
+      let aim = pts[st.i];
+      const look = plan.look || 3;
+      // (the path goes on past its end along its last way, so the aim never swings round at the end)
+      const n = pts.length, lastPt = pts[n - 1], prevPt = pts[Math.max(0, n - 2)];
+      const segLen = Math.hypot(lastPt[0] - prevPt[0], lastPt[1] - prevPt[1]) || 1;
+      const tail = [lastPt[0] + (lastPt[0] - prevPt[0]) / segLen * 8,
+        lastPt[1] + (lastPt[1] - prevPt[1]) / segLen * 8, lastPt[2]];
+      const all = [...pts, tail];
+      for (let j = st.i; j < all.length; j++) {
+        aim = all[j];
+        if (Math.hypot(all[j][0] - car.x, all[j][1] - car.y) > look) break;
+      }
+      let bearing = Math.atan2(aim[1] - car.y, aim[0] - car.x);
+      let err = rev ? wrap(bearing - (car.heading + Math.PI)) : wrap(bearing - car.heading);
+      const steer = clamp((rev ? -1 : 1) * (plan.gain || 1.6) * err + (plan.wob || 0) * wobble(), -1, 1);
+      let vWant = pts[st.i][2];
+      if (last && plan.stop) vWant = Math.min(vWant, Math.sqrt(2 * 1.2
+        * Math.max(0, dist - (plan.margin ?? 0.3))));
+      if (last && dist < (plan.finish ?? 0.5)) { window.__cn.done = true; return { ...base, brake: 1 }; }
+      const sp = rev ? -along : along;   // speed in the way of travel
+      if (!rev) return { ...base, steer, throttle: clamp((vWant - sp) * 0.5, 0, 1),
+        brake: clamp((sp - vWant) * 0.7, 0, 1) };
+      return { ...base, steer, reverse: clamp((vWant - sp) * 0.6, 0, 0.7),
+        brake: sp > vWant + 0.3 ? clamp((sp - vWant) * 0.7, 0, 1) : 0 };
+    }
+    return base;
+  };
+  window.__cn.set = (plan) => { window.__cn.plan = plan; window.__cn.i = 0; window.__cn.done = false; };
+});
+
+const results = [];
+const set = (plan) => page.evaluate((one) => window.__cn.set(one), plan);
+const sheetText = () => page.evaluate(() => {
+  const root = document.querySelector('#menu');
+  return root && root.className !== 'gone' ? root.innerText.replace(/\s+/g, ' ').trim() : '';
+});
+async function launch(mission) {
+  await page.evaluate((missionId) => {
+    window.__cn.set({ kind: 'idle' });
+    const root = document.querySelector('#menu');
+    root.className = 'gone'; root.innerHTML = '';
+    window.__game.launch('testcentre', 'kiya-pickanto', { mission: missionId });
+  }, mission);
+  await page.waitForTimeout(2500);
+}
+async function waitSheet(maxS) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxS * 1000) {
+    const text = await sheetText();
+    if (/PASSED|FAILED/.test(text)) return text;
+    await page.waitForTimeout(250);
+  }
+  return '';
+}
+// a path, then wait for it to finish (or the sheet to come up)
+async function drive(plan, maxS = 90) {
+  await set(plan);
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxS * 1000) {
+    if (await page.evaluate(() => window.__cn.done)) return true;
+    if (/PASSED|FAILED/.test(await sheetText())) return false;
+    await page.waitForTimeout(150);
+  }
+  return false;
+}
+const pos = () => page.evaluate(() => { const car = window.__game.car;
+  return { x: +car.x.toFixed(2), y: +car.y.toFixed(2), h: +(car.heading * 57.3).toFixed(1),
+    v: +Math.hypot(car.vx, car.vy).toFixed(2) }; });
+const progress = () => page.evaluate(async () => (await import('/src/missions/engine.ts'))
+  .missionProgress());
+async function shot(name) { await page.screenshot({ path: `${outDir}/dx-${name}-${size.join('x')}.png` }); }
+const wanted = (name) => !want.length || want.includes(name);
+// no sheet text overlaps another or runs off the screen (the mission sheet's own boxes)
+const overlapCheck = () => page.evaluate(() => {
+  const root = document.querySelector('#menu');
+  const boxes = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent.trim()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      if (rect.width > 0 && rect.height > 0) boxes.push({ text: node.textContent.trim().slice(0, 30),
+        l: rect.left, t: rect.top, r: rect.right, b: rect.bottom });
+    }
+  }
+  const bad = [];
+  boxes.forEach((one, i) => {
+    if (one.l < -1 || one.t < -1 || one.r > innerWidth + 1 || one.b > innerHeight + 1) {
+      bad.push('OFFSCREEN ' + one.text + ' ' + JSON.stringify([one.l, one.t, one.r, one.b]));
+    }
+    for (let j = i + 1; j < boxes.length; j++) {
+      const two = boxes[j];
+      const wide = Math.min(one.r, two.r) - Math.max(one.l, two.l);
+      const high = Math.min(one.b, two.b) - Math.max(one.t, two.t);
+      if (wide > 1.5 && high > 1.5) bad.push('OVERLAP ' + one.text + ' / ' + two.text);
+    }
+  });
+  return { count: boxes.length, bad };
+});
+async function scenario(mission, name, expectText, run, maxS = 60) {
+  if (!wanted(name)) return;
+  const t0 = Date.now();
+  await launch(mission);
+  await run();
+  const text = await waitSheet(maxS);
+  await page.waitForTimeout(600);
+  let overlap = { bad: ['no sheet'] };
+  if (/PASSED|FAILED/.test(text)) { await shot(name); overlap = await overlapCheck(); }
+  const ok = expectText.test(text) && overlap.bad.length === 0;
+  if (!ok) console.log('  at', JSON.stringify(await pos()), 'progress', JSON.stringify(await progress()),
+    'overlap', JSON.stringify(overlap.bad));
+  results.push({ name, ok });
+  console.log((ok ? 'OK   ' : 'FAIL ') + name + ' (' + Math.round((Date.now() - t0) / 1000) + ' s): ' + text.slice(0, 420));
+}
+const arc = (cx, cy, rad, from, to, steps) => Array.from({ length: steps + 1 }, (unused, n) => {
+  const ang = (from + ((to - from) * n) / steps) * Math.PI / 180;
+  return [+(cx + rad * Math.cos(ang)).toFixed(2), +(cy + rad * Math.sin(ang)).toFixed(2)];
+});
+const withV = (pts, v) => pts.map((pt) => [pt[0], pt[1], pt[2] ?? v]);
+const P = (pts, extra = {}) => ({ kind: 'path', pts, reach: 2.5, look: 4, ...extra });
+const place = (x, y, h) => page.evaluate(async ([px, py, ph]) => {
+  (await import('/src/vehicle.ts')).reset(window.__game.car, px, py, ph);
+}, [x, y, h]);
+const idle = (ms) => page.waitForTimeout(ms);
+const sheetLive = async () => /PASSED|FAILED/.test(await sheetText());
+
+// ---- mission 3 (the cone slalom): the line y 100, five cones at 50 + 14 i, the box at x 135
+const weaveY = (px, shift = 0, flat = null) => (flat !== null ? flat
+  : (px < 43 || px > 113 ? 100 : 100 - 2.5 * Math.cos(Math.PI * (px - 50) / 14)) + shift);
+const slalomPts = (v, flat = null) => withV(Array.from({ length: 48 }, (unused, n) =>
+  [34 + 2 * n, weaveY(34 + 2 * n, 0, flat)]), v);
+const toBox = (v) => withV([[128, 100], [133, 100, 2.5], [135.5, 100, 1.2]], v);
+async function slalomDrive(flat = null, stopInBox = true) {
+  await drive(P(slalomPts(4, flat), { reach: 2.5, look: 4 }), 60);
+  if (!stopInBox) return;
+  await drive(P(toBox(3), { stop: true, margin: 0.2, finish: 0.4, reach: 2, look: 3 }), 40);
+  await set({ kind: 'hold' });
+}
+
+// ---- mission 5 (the test): the legs, in world metres [x, y, m/s]
+const legOut = withV([[-185, -100, 5], [-165, -100, 5], [-156, -100, 3.2], [-151.5, -98.5, 2.8],
+  [-149, -94, 3], [-148.5, -86, 5], [-148.5, -60, 7], [-148.5, -25, 7], [-148.5, -14, 4.5],
+  [-146.5, -6, 3.5], [-142, -2.5, 4], [-132, -2, 6], [-100, -2, 7], [-70, -2, 7]], 5);
+const legToHill = (zebraMps, roundMps) => [[-64, -2, zebraMps], [-56, -2, zebraMps],
+  [-40, -2, 5], [-27, -2, roundMps],
+  ...arc(0, 0, 17, 187, 353, 16).map((pt) => [pt[0], pt[1], roundMps]),
+  [24, -2, 5], [40, -2, 6], [51, -2, 2.5], [57.5, -2, 1]];
+const legHillOn = withV([[57.5, -2, 3], [64, -2, 4], [80, -2, 6], [120, -2, 7], [165, -2, 6]], 6);
+const legEastRound = (roundMps) => [[172, -2, 5], [178, -2, roundMps],
+  ...arc(200, 0, 14, 188, 448, 26).map((pt) => [pt[0], pt[1], roundMps]),
+  [202, 22, 5], [202, 40, 6], [202, 50, 4.5], [201, 57, 3.5], [197, 62.5, 3.2], [190, 63.8, 3.5],
+  [170, 63.8, 6], [150, 63.8, 5], [140, 63.8, 3], [134, 64.0, 2], [131, 64.8, 1.5],
+  [128.9, 66.4, 1]];
+const legRevIn = withV([[128.9, 66.4], [129.9, 66.4], [130.8, 66.4]], 0.9);
+const legPullOut = withV([[130.8, 66.4, 1.5], [128, 65.8, 2], [125.5, 64.6, 2.5], [122, 63.8, 3],
+  [115, 63.8, 4], [100, 63.8, 6], [60, 63.8, 7], [20, 63.8, 7], [10, 63.8, 4], [5, 63.7, 3.5],
+  [1, 63.4, 3], [-1.2, 61, 3], [-2, 57, 4], [-2, 45, 6], [-2, 32, 5]], 5);
+const legBack = (zebraMps, roundMps) => [
+  ...arc(0, 0, 17, 93, 177, 10).map((pt) => [pt[0], pt[1], roundMps]),
+  [-24, 2, 5], [-40, 2, 5], [-54, 2, zebraMps], [-66, 2, zebraMps], [-80, 2, 6], [-130, 2, 7],
+  [-140, 2, 5], [-146, 1.5, 3.5], [-150, -2, 3], [-151.5, -8, 4], [-151.5, -30, 7],
+  [-151.5, -70, 7], [-151.3, -90, 5], [-149, -97, 3.5], [-143, -100, 3], [-135, -100, 2.5],
+  [-125, -100, 1.2]];
+const stopLeg = (pts) => P(pts, { stop: true, margin: 0.2, finish: 0.4, reach: 2, look: 3 });
+async function testDrive(opts = {}) {
+  const zebra = opts.zebra ?? 4, round = opts.round ?? 4.5, speedLeg = opts.speedLeg;
+  const legs = [
+    ['out', P(speedLeg ? withV(legOut, speedLeg) : legOut, { reach: 3, look: 5 }), 60],
+    ['toHill', stopLeg(withV(legToHill(zebra, round), 5)), 60], ['holdHill', null, 2800],
+    ['hillOn', P(legHillOn, { reach: 3, look: 5 }), 40],
+    ['eastRound', stopLeg(legEastRound(opts.round2 ?? round)), 70], ['holdPark', null, 1200],
+    ['revIn', P(legRevIn, { rev: true, stop: true, margin: 0.1, finish: 0.3, ke: 0.3, gain: 1.0 }), 30],
+    ['holdPark2', null, 2500], ['pullOut', P(legPullOut, { reach: 2.5, look: 4 }), 60],
+    ['back', stopLeg(legBack(opts.zebra2 ?? zebra, opts.round3 ?? round)), 90],
+    ['holdEnd', null, 1500],
+  ];
+  const upTo = opts.upTo ?? legs.length;
+  for (const [name, plan, maxS] of legs.slice(0, upTo)) {
+    if (opts.skip && opts.skip.includes(name)) continue;
+    if (!plan) { await set({ kind: 'hold' }); await idle(maxS); continue; }
+    const ok = await drive(plan, maxS);
+    if (process.env.DX_LOG) console.log('  leg', name, ok, JSON.stringify(await pos()), JSON.stringify(await progress()));
+    if (await sheetLive()) return false;
+  }
+  return true;
+}
+const probe = process.env.DX_PROBE;
+if (probe === 'm5') {
+  await launch('tc5');
+  await testDrive();
+  await idle(3500);
+  console.log('probe m5', (await sheetText()).slice(0, 500), JSON.stringify(await progress()));
+  await shot('probe5');
+}
+
+// ---- the end
+console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
+console.log(results.every((one) => one.ok) && !errors.length ? 'ALL OK' : 'SOME FAILED',
+  results.filter((one) => !one.ok).map((one) => one.name).join(','));
+await browser.close();
+await srv.close?.();
+process.exit(0);
