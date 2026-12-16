@@ -41,8 +41,8 @@ function newWorld(seed) {
   const traffic = createTraffic({ rnd: parkMiller(seed * 7919) });
   traffic.reset(null, 0);
   traffic.parkBays(level.bays);
-  traffic.startLoops(level);
-  return { traffic, world: traffic.loopWorld() };
+  traffic.startRoam(level);
+  return { traffic, world: traffic.roamWorld() };
 }
 const player = makeCar('hatch-fwd'); player.spec = { ...player.spec, id: 'player' };
 reset(player, -280, -210, 0);

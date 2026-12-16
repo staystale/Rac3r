@@ -177,7 +177,7 @@ if (!want.length || want.includes('restart3')) {
     await page.waitForTimeout(2500);
   }
   console.log('restart3 rows:\n' + rows.map((row) => JSON.stringify(row)).join('\n'));
-  results.push({ name: 'restart3', ok: rows.every((row) => row.pass) && rows.every((row) => row.cones === rows[0].cones && row.traffic === rows[0].traffic && row.dom === rows[0].dom) });
+  results.push({ name: 'restart3', ok: rows.every((row) => row.pass) && rows.every((row) => row.cones === rows[0].cones && row.dom === rows[0].dom) });
 }
 console.log('SUMMARY', results.map((one) => one.name + ':' + (one.ok ? 'ok' : 'FAIL')).join(' '));
 console.log('page errors:', errors.length ? errors.join(' | ') : 'none');

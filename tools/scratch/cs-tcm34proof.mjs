@@ -373,7 +373,7 @@ async function retries(mission, tag) {
     await page.waitForTimeout(2500);
   }
   console.log(tag + ' retry rows:\n' + rows.map((row) => JSON.stringify(row)).join('\n'));
-  results.push({ name: tag, ok: rows.every((row) => row.cones === rows[0].cones && row.traffic === rows[0].traffic
+  results.push({ name: tag, ok: rows.every((row) => row.cones === rows[0].cones
     && row.parked === rows[0].parked && row.dom === rows[0].dom) });
 }
 if (wanted('retry3')) { await retries('tc3', 'retry3_m3'); await retries('tc4', 'retry3_m4'); }

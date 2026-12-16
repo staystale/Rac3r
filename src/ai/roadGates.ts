@@ -15,7 +15,7 @@ const MIN_LOOP_POINTS = 12;
 // m upstream round a circle that a car coming round matters; s it must be clear for; m either side
 // of the circle's middle line a car counts as on it; m/s a car on it is "moving"; m a standing car
 // upstream still counts
-const UP_ARC_M = 40, GAP_S = 3.5, ON_CIRCLE_M = 6, MOVING_MPS = 0.5, STANDING_ARC_M = 14;
+const UP_ARC_M = 50, GAP_S = 4.5, ON_CIRCLE_M = 6, MOVING_MPS = 0.5, STANDING_ARC_M = 14;
 // m: a side road's junction is watched this far along the road it joins; s: the gap in time
 const JOIN_LOOK_M = 26, JOIN_GAP_S = 3, JOIN_STAND_M = 7;
 
@@ -36,7 +36,7 @@ export interface Gate {
 interface Round { x: number; y: number; radiusM: number }
 
 /** What the gates read of a car. */
-export interface GateCar { x: number; y: number; vx: number; vy: number }
+export interface GateCar { x: number; y: number; vx: number; vy: number; engineOff?: boolean }
 
 const ROUNDS = new WeakMap<Level, Round[]>();
 
@@ -167,7 +167,8 @@ function isRoundBusy(gate: Gate, entry: DrivePoint, self: GateCar, cars: GateCar
  */
 function isJoinBusy(gate: Gate, self: GateCar, cars: GateCar[]): boolean {
   for (const other of cars) {
-    if (other === self) continue;
+    // (a parked car, engine off, is no traffic: it never holds a side road's joining)
+    if (other === self || other.engineOff) continue;
     const dx = gate.centreX - other.x, dy = gate.centreY - other.y, dist = Math.hypot(dx, dy);
     if (dist > JOIN_LOOK_M) continue;
     const speed = Math.hypot(other.vx, other.vy);

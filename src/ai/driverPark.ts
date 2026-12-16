@@ -693,7 +693,7 @@ const IDLE: ParkOut = { cap: Infinity, drive: null };
  * @returns out
  */
 const marked = (car: AiCar, drv: ParkHost, out: ParkOut) => {
-  markMover(car, parkStateOf(drv));
+  markMover(car, parkStateOf(drv), !!drv.roads);
   return out;
 };
 
@@ -739,8 +739,11 @@ export function parkTripOf(state: object): 'stand' | 'drive' | null {
  * so no other car picks a bay in that lot meanwhile.
  * @param car the car
  * @param park its park state
+ * @param isRoaming whether it is a roaming car (a car in its bay asked to leave counts)
  */
-function markMover(car: AiCar, park: ParkState) {
-  const moving = park.pick && park.phase !== 'ring' && park.phase !== 'stand';
+function markMover(car: AiCar, park: ParkState, isRoaming: boolean) {
+  // (a roaming car in its bay with a time to leave set is a mover too: it is about to back out)
+  const isLeaving = isRoaming && park.phase === 'stand' && Number.isFinite(park.until);
+  const moving = park.pick && park.phase !== 'ring' && (park.phase !== 'stand' || isLeaving);
   (car as ParkCar)._parkMover = moving ? park.pick!.bay.lot : null;
 }

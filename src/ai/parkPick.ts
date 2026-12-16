@@ -65,6 +65,40 @@ function memoised<T>(level: Level, geo: Bay, name: string, car: PlanCar, solids:
 /** A car as the pick reads it: where it is, the bay it holds. */
 export interface BayCar { x: number; y: number; _parkBay?: Bay | null; _parkMover?: string | null }
 
+/** A car as the plan sees it when it stands in the way: where, how it points, how big, how fast. */
+export interface StandingCar { x: number; y: number; heading?: number; vx?: number; vy?: number;
+  spec?: { len: number; wid: number } }
+
+// m: a car standing this near a bay is in the way of a trip to or from it; m/s it counts as
+// standing
+const NEAR_CAR_M = 14, STANDING_MPS = 0.3;
+
+/**
+ * What a trip to or from a bay must keep clear of: the level's own obstacles and every car
+ * standing near the bay (a car another driver parked is as much in the way as a parked car the
+ * level put there). The plans are kept per bay only while nothing stands near it.
+ * @param level the level
+ * @param bay the bay
+ * @param others the other cars
+ * @param self the car planning (not in its own way)
+ * @param base the obstacles to start from
+ * @returns the obstacles
+ */
+function solidsNear(level: Level, bay: Bay, others: StandingCar[], self: BayCar | null,
+  base = obstaclesOf(level)): Solid[] {
+  const extra: Solid[] = [];
+  for (const other of others) {
+    if (other === (self as unknown) || !other.spec || other.heading === undefined) continue;
+    if (Math.hypot(other.x - bay.x, other.y - bay.y) > NEAR_CAR_M) continue;
+    if (Math.hypot(other.vx ?? 0, other.vy ?? 0) > STANDING_MPS) continue;
+    // (the car standing in this very bay is the one leaving it)
+    if (Math.hypot(other.x - bay.x, other.y - bay.y) < FILLED_M) continue;
+    extra.push({ x: other.x, y: other.y, w: other.spec.len, h: other.spec.wid, rot: other.heading,
+      kind: 'car', r: Math.hypot(other.spec.len, other.spec.wid) / 2 });
+  }
+  return extra.length ? [...base, ...extra] : base;
+}
+
 /** Where a trip leaves the aisle: which end, the point on its line, the road on to the ring. */
 export interface Exit {
   // +1 / -1: the end of the aisle (as planIn's side)
@@ -149,9 +183,9 @@ function tripScore(level: Level, ring: Ring | null, from: Place, joinIdx: number
  * @returns the trips, each with its score (m)
  */
 function tripsTo(level: Level, ring: Ring | null, car: PlanCar, bay: Bay, from: Place,
-  solids = obstaclesOf(level)): { score: number; pick: Pick }[] {
+  solids = obstaclesOf(level)): { score: number; pick: Pick; solids: Solid[] }[] {
   const geo = planFrameOf(bay), geoBays = planFramesOf(level.bays ?? []);
-  const out: { score: number; pick: Pick }[] = [];
+  const out: { score: number; pick: Pick; solids: Solid[] }[] = [];
   const oneWay = entrySideOf(geo), ringPts = ring ? ring.pts : null;
   for (const side of oneWay ? [oneWay] : [1, -1]) {
     const wayIn = memoised(level, geo, `in${side}`, car, solids,
@@ -165,7 +199,7 @@ function tripsTo(level: Level, ring: Ring | null, car: PlanCar, bay: Bay, from: 
     const away = oneWay ? roadFrom(level, ringPts, spot, true) : into;
     if (!away) continue;
     const score = tripScore(level, ring, from, into.joinIdx, wayIn);
-    out.push({ score, pick: { bay, geo, side, wayIn, wayOut: null as unknown as WayOut,
+    out.push({ score, solids, pick: { bay, geo, side, wayIn, wayOut: null as unknown as WayOut,
       road: into.road, exitIdx: into.joinIdx,
       exit: { side: exitSide, x: spot[0], y: spot[1], road: away.road, joinIdx: away.joinIdx } } });
   }
@@ -189,26 +223,26 @@ export function pickBay(level: Level, ring: Ring | null, car: PlanCar,
   cars: { self: BayCar; others: BayCar[]; busyLots: string[] }, draw: () => number): Pick | null {
   const free = (level.bays ?? []).filter((bay) => !cars.busyLots.includes(bay.lot)
     && isFree(bay, cars.self, cars.others));
-  const tried: { score: number; pick: Pick }[] = [];
+  const tried: { score: number; pick: Pick; solids: Solid[] }[] = [];
   for (let i = 0; i < Math.min(DRAWN_BAYS, free.length); i++) {
     const bay = free.splice(Math.floor(draw() * free.length), 1)[0];
-    tried.push(...tripsTo(level, ring, car, bay, cars.self));
+    const solids = solidsNear(level, bay, cars.others as StandingCar[], cars.self);
+    tried.push(...tripsTo(level, ring, car, bay, cars.self, solids));
   }
-  return firstWithWayOut(level, obstaclesOf(level), tried, car);
+  return firstWithWayOut(level, tried, car);
 }
 
 /**
  * The best trip that has a way out of its bay.
  * @param level the level
- * @param solids what the car must keep clear of
- * @param tried the trips and their scores
+ * @param tried the trips, their scores and what each must keep clear of
  * @param car the car's measures
  * @returns the pick (its way out set), or null
  */
-function firstWithWayOut(level: Level, solids: Solid[], tried: { score: number; pick: Pick }[],
+function firstWithWayOut(level: Level, tried: { score: number; pick: Pick; solids: Solid[] }[],
   car: PlanCar): Pick | null {
   tried.sort((first, second) => first.score - second.score);
-  for (const { pick } of tried) {
+  for (const { pick, solids } of tried) {
     const out = memoised(level, pick.geo, `out${pick.exit.side}`, car, solids,
       () => planOutFor(pick.geo, car, pick.exit.side, solids));
     if (out) { pick.wayOut = out; return pick; }
@@ -223,11 +257,14 @@ function firstWithWayOut(level: Level, solids: Solid[], tried: { score: number; 
  * @param ring the ring's points, spacing and the car's point (none: a roaming car)
  * @param car the car's measures
  * @param bay the bay the car stands in
+ * @param others the other cars (those standing near the bay are in the way of the trip out)
  * @returns the pick, or null when the bay has no way out
  */
-export function pickBayFor(level: Level, ring: Ring | null, car: PlanCar, bay: Bay): Pick | null {
+export function pickBayFor(level: Level, ring: Ring | null, car: PlanCar, bay: Bay,
+  others: StandingCar[] = []): Pick | null {
   // (the car standing in the bay is the one leaving it: its own box is not in its way)
-  const solids = obstaclesOf(level).filter((solid) => solid.kind !== 'bay'
+  const own = obstaclesOf(level).filter((solid) => solid.kind !== 'bay'
     || solid.x !== bay.x || solid.y !== bay.y);
-  return firstWithWayOut(level, solids, tripsTo(level, ring, car, bay, bay, solids), car);
+  const solids = solidsNear(level, bay, others, null, own);
+  return firstWithWayOut(level, tripsTo(level, ring, car, bay, bay, solids), car);
 }

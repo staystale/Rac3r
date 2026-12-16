@@ -148,11 +148,16 @@ function addRoad(nodes: RoadNode[], centre: Centre, road: number):
 }
 
 /**
- * Joins the roads: every node meets the nearest node of each other road within JOIN_M.
+ * Joins the roads. An open road meets another by its two END nodes (the nearest node of the other
+ * road within JOIN_M), so a side road joins a road by one pair of links and a car cannot turn
+ * about by hopping on and off at a junction; two closed roads (the ring and a roundabout on it)
+ * meet along their whole length.
  * @param nodes the nodes
  * @param spans each road's first node and count
+ * @param isClosed whether each road is a closed loop
  */
-function joinRoads(nodes: RoadNode[], spans: { first: number; count: number }[]) {
+function joinRoads(nodes: RoadNode[], spans: { first: number; count: number }[],
+  isClosed: boolean[]) {
   const linked = new Set<number>();
   const link = (from: number, target: number) => {
     const key = from * nodes.length + target;
@@ -165,7 +170,9 @@ function joinRoads(nodes: RoadNode[], spans: { first: number; count: number }[])
   for (let roadA = 0; roadA < spans.length; roadA++) {
     for (let roadB = 0; roadB < spans.length; roadB++) {
       if (roadA === roadB) continue;
-      for (let i = 0; i < spans[roadA].count; i++) {
+      const meets = isClosed[roadA] && isClosed[roadB] ? [...Array(spans[roadA].count).keys()]
+        : isClosed[roadA] ? [] : [0, spans[roadA].count - 1];
+      for (const i of meets) {
         const from = spans[roadA].first + i;
         let best = -1, bestDist = JOIN_M;
         for (let j = 0; j < spans[roadB].count; j++) {
@@ -272,7 +279,7 @@ export function roadGraphOf(level: Level): RoadGraph {
   if (graph) return graph;
   const centres = centresOf(level), nodes: RoadNode[] = [];
   const spans = centres.map((centre, road) => addRoad(nodes, centre, road));
-  joinRoads(nodes, spans);
+  joinRoads(nodes, spans, centres.map((centre) => centre.info.isLoop));
   const kept = cutSpurs(nodes, largestLoopPart(nodes));
   let totalM = 0;
   for (const node of kept) for (const edge of node.out) if (!edge.link) totalM += edge.len / 2;

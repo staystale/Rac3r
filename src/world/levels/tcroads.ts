@@ -180,6 +180,27 @@ function dualCarriageway(): Lane[] {
   ];
 }
 
+// m: a turning head's middle line radius (a road's own width round it); the points' angle step
+const HEAD_RADIUS_M = 7, HEAD_STEP_DEG = 15;
+// where each dead-end road stops (x, y) and the way it points there (dx, dy): a turning head is a
+// small one-way loop beyond the end (round the end when it has no way), so a car that drives to
+// the end turns round (the roads that end in a car park's aisle have none: the car park is where
+// they lead)
+const HEAD_ENDS: [Point, Point][] = [
+  [[-100, -110], [0, 1]], [[-150, -80], [0, -1]], [[-176, -24], [0, -1]], [[-100, 48], [0, 1]],
+  [[84, 84], [0, 1]],
+  // (the west road stops 7 m inside the boundary fence: its loop is round the road's end)
+  [[-285, 0], [1, 0]],
+  // (Oak Close's cul-de-sac has houses at both ends of its T: the loop is round the T's middle)
+  [[-216, -120], [0, 0]],
+];
+
+/** The turning heads: a closed loop one radius beyond each dead end (a one-way roundabout). */
+function turningHeads(): Lane[] {
+  return HEAD_ENDS.map(([end, way]) => road(circleLoop([end[0] + way[0] * HEAD_RADIUS_M,
+    end[1] + way[1] * HEAD_RADIUS_M], HEAD_RADIUS_M, HEAD_STEP_DEG), SERVICE_M));
+}
+
 /**
  * Every lane of the level (the ring is the subtrack, not a lane).
  * @returns the lanes
@@ -188,6 +209,6 @@ export function allLanes(): Lane[] {
   return [
     ...BIG_ROUNDABOUTS.map((round) => loopOf(round)),
     loopOf(MINI, 7),
-    ...innerRoads(), ...westRoads(), ...dualCarriageway(),
+    ...innerRoads(), ...westRoads(), ...dualCarriageway(), ...turningHeads(),
   ];
 }

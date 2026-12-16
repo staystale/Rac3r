@@ -44,28 +44,35 @@ time; any parked car can wake; when one parks another wakes after a while; and t
 The two fixed loops are gone (ai/trafficLoop.ts, trafficLoopPath.ts deleted). What replaced them:
 
 - ROAD GRAPH (ai/roadGraph.ts, built from the level's own data, kept per level): every lane's
-  centre line (Level.lanes) and the ring (Level.subtrack) cut into nodes about 4 m apart; where a
-  node of one road lies within 4.5 m of a node of another there is a junction link (the nearest
-  node of each other road). Direction: a closed lane that is a roundabout (small, 3-25 m radius)
+  centre line (Level.lanes) and the ring (Level.subtrack) cut into nodes about 4 m apart; an OPEN
+  road meets another by its two END nodes (a pair of junction links to the nearest node within
+  4.5 m: a side road joins by one pair, so a car cannot turn about by hopping on and off), two
+  CLOSED roads (the ring and a roundabout on it) along their whole length. Direction: a closed lane that is a roundabout (small, 3-25 m radius)
   runs the way its points do (clockwise on the screen, UK); the ring runs the way it runs; a lane
   marked Lane.oneWay (the dual carriageway and its slip roads, tcroads.ts) one way; any other lane
-  both ways. Only the largest strongly connected part is kept and dead-end spurs are cut (a lot's
-  own road, the turn-in-the-road stub, Oak Close's cul-de-sac): those belong to the parking
-  machine. Each node has a keep-left offset (up to 2 m, less on a narrow road; 0 on a roundabout).
+  both ways. Only the largest strongly connected part is kept and dead-end spurs are cut (the three roads
+  that end in a car park's aisle: they belong to the parking machine). Every other dead end has a
+  TURNING HEAD, level data (tcroads.ts HEAD_ENDS): a small one-way loop of road (a roundabout to
+  the graph) beyond the end, round it where houses or the boundary fence leave no room, so a car
+  that drives to the end goes round it and back, as a learner would. Each node has a keep-left offset (up to 2 m, less on a narrow road; 0 on a roundabout).
   Nothing is hand-placed. Picture: tools/scratch/di-graph.mjs.
 - ROUTE (ai/roadRoute.ts): Dijkstra over the edges (no turning straight back on the road it came
   by; a random cost on each edge so two trips between the same places differ; a small cost per
   junction link), made into a path: node points moved to the left, rounded, one point every
   1.5 m, a speed per point (bends planned back from the end), and the GATES on it
   (ai/roadGates.ts): a stop line 9 m before a roundabout's entry (busy while anyone is on the
-  circle within 40 m upstream coming at it within 3.5 s, or standing close upstream), and before
+  circle within 50 m upstream coming at it within 4.5 s, or standing close upstream), and before
   a side road's joining of a road that goes on (busy while a car comes along it within 3 s or
   stands at it). A car holds at most 25 s at a line, then goes.
 - ROAMING CAR (ai/trafficRoam.ts, roamCar.ts, roamRoads.ts): a real traffic body (roadCar, contact,
   damage, drawing, in ctx.cars via rebuildCars). A LEG: with the chance Level.learners.parkShare
   the destination is a bay (the parking machine's own pick: pickBay with no ring, scored by the
   straight way to the aisle's entry, any lot, any kind), else a random road point to pass
-  through. The route is extended 45 m before its end, so a car never stops between legs; a leg
+  through. A random road point is the least-driven one: while any node of the graph has not been
+  passed the goal is drawn among those (the nearer likelier, at least 30 m off), and a road no car
+  has passed costs 0.6 of its length in a route; once every node has been passed, by 1 / (1 +
+  passes) squared. The cars START spread over the site (each the farthest of 40 random nodes from
+  those placed). The route is extended 45 m before its end, so a car never stops between legs; a leg
   to a bay ends where the lot's road meets the graph's roads (ParkRoads.keepRoad), the car slows
   to 3 m/s and the machine drives it in (startParkIn): the same forward / reverse / parallel
   plans, numbers and bays as the racers'. Learner pace 7.5-9 m/s, held behind a car by the
@@ -79,7 +86,8 @@ The two fixed loops are gone (ai/trafficLoop.ts, trafficLoopPath.ts deleted). Wh
   standingOwner 'bay') and the cars that roamed and parked, may wake. When a car parks, another
   parked car wakes after wakeAfterS (8-45 s); half of the parked cars also wake themselves after
   waitS (25-150 s). A TARGET number moving at once, Level.learners.moving (4-7): below the least
-  one wakes within 3 s, at the most a wake waits 5-12 s. A woken bay car is taken out of the
+  one wakes within 3 s, at the most a wake waits 5-12 s. A car is never woken in a lot where a car is moving (parking or leaving: a roaming car in its
+  bay with a time to leave counts as moving). A woken bay car is taken out of the
   parked list and made a roaming car (its park state starts in 'stand' on its own bay,
   pickBayFor): the machine starts the engine (1 s), backs out, drives out and it roams. A car
   within 20 m of you, or beside a bay a mission keeps free, never wakes. A parked car in its bay
@@ -140,3 +148,43 @@ parked, a wake, a pull-out. Hashes with the switch off: worldhash 12fe7d37 SAME,
 SAME (the PC's older saved references name stage levels: stale, the all-hashes are the defaults).
 Left: zebra, traffic lights, right-turn conflicts at junctions, the slip-road merge priority.
 Known: a car beside a mission bay never wakes (the missions keep their cars).
+
+### 12-16 follow-up: every road (worker DI)
+The owner asked for ALL the roads. Changes: turning heads at dead ends (level data), junctions join by
+their end nodes (no turning about by hopping at a T), goals by least-driven road, cars start spread
+out, no wake in a lot where a car is moving, a parked car does not hold a side road's joining, the
+roundabout gap 4.5 s over 50 m.
+MEASURED (di-roam.mjs, 600 s, final code; roads = the 43 roads of the level: each lane incl. the
+8 turning heads, and the ring; "length" = share of 3 m road cells a car passed within):
+| | seed 1 | seed 2 |
+| roads with at least one pass | 35 / 43 | 40 / 43 |
+| road length passed | 83.2 % | 91.8 % |
+| parks done / tried, failed | 7 / 11, 2 | 6 / 8, 0 |
+| car-car contacts | 0 | 0 |
+| moving at once min / mean / max | 3 / 5.9 / 7 | 3 / 5.9 / 7 |
+| give-way holds (seconds) | 2 (2.4) | 24 (357: a jam of three cars on the east feeder, cleared by put-backs) |
+The coverage is chance-sensitive (other builds of the same idea gave 43 / 43 and 98 % on one seed and
+33 / 43 on the other): 600 s is about 30-40 legs. The roads missed are the far corners (the west road
+and Oak Close, the forecourt's north road, the T stub's head, Elm Road). Lot contacts seen in
+earlier runs (a car leaving next to a car parked by a roamer) are still possible.
+
+### 12-16 fixes: the jam and the parked-car blindness
+- THE JAM (east feeder, seed 2): two roaming cars each waited for the other. Car A stood on the
+  roundabout's circle at the entry, just joined to a road with a kink in the first metres of its
+  route; the racers' blocker read (blockerOf) looks along the NOSE, and the nose pointed at car B
+  on the feeder, 4.7 m off its path. Car B held at its line for a car standing on the circle (right).
+  Neither could move. Rule fixed: a roaming car reads the car in its way along its ROUTE (the first
+  point 5 m off, trafficRoam.ts pathCap), not along its nose.
+- PARKED-CAR BLINDNESS: parkPick.ts solidsNear: every car standing within 14 m of a bay (speed under
+  0.3 m/s) is a solid box in the plan of a trip to or from it (pickBay for a park, pickBayFor for a
+  pull-out); the plans are kept per bay only while nothing stands near (memoised). A parked roamer
+  that is asked to leave has its way out planned again first (roamBalance.ts wakeRoamer) and stays
+  if no way out is clear; a bay car whose way out is not clear is not woken.
+MEASURED (di-roam.mjs, 600 s, final code):
+| | seed 1 | seed 2 |
+| roads with a pass | 42 / 43 | 43 / 43 |
+| road length passed | 96.3 % | 99.3 % |
+| give-way holds (seconds) | 1 (1.6) | 3 (3.2) |
+| put-backs | 1 | 1 |
+| car-car contacts (lots included) | 0 | 0 |
+| parks done / tried, failed | 7 / 11, 1 | 7 / 10, 1 |
