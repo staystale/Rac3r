@@ -242,12 +242,6 @@ export const FIX = {
   // and a build enters a race series by its actual spec - power to weight and drive against the
   // series' own cars - not by level numbers (seriesspec.ts, carclass.ts buildClassAt)
   upvariety: atLoad('upvariety'),
-  // ?thumbart=1 (owner 12-15: a pixel-art picture for each level's menu thumbnail, with the
-  // track's vibe): the three SAMPLE levels (Castle Kum, Col de Turnip 2, Pairs-Dakkar 1) show a
-  // hand-made picture (assets/thumbs/art, tools/thumbart) on their track cards; off, the
-  // overhead thumbnails as before (menu/thumbfiles.ts). Every track card also gets a tiny
-  // one-colour line of the track's shape right of its text (menu/trackshape.ts)
-  thumbart: atLoad('thumbart'),
   // ?aihandbrake=1 (owner 12-15: "the handbrake is an essential tool"): the one AI turns a bend the
   // car cannot rotate through at a speed worth having (the grip's apex speed under 9.5 m/s, a turn
   // of over 100 deg, on ground the rear bites on) with a handbrake pull timed to the bend and the

@@ -6,7 +6,6 @@
 // the laptop's menu 37 s, 49 s with the 11-10 venues). A level without one (added since the tool
 // last ran: tools/thumbcheck.mjs fails on it) is painted when a list needs it.
 import { trackCanvas } from '../core/memorybudget.ts';
-import { FIX } from '../core/fixes.ts';
 
 
 // the folder, beside the page (dist/assets the same: tools/build.mjs)
@@ -14,8 +13,10 @@ const DIR = 'assets/thumbs/';
 // the thumbnails as lossless WebP (the PNGs' pixels, MEASURED 1871 -> 1221 KB for 52:
 // tools/scratch/_thumbwebp.mjs; the PNGs stay as the tools' source)
 const EXT = '.webp';
-// ?thumbart: the levels with a hand-made picture (tools/thumbart), PNGs in assets/thumbs/art
-const ART_IDS = new Set(['castle-cum', 'turini-2', 'dakar-1']);
+// the hand-made pictures (tools/thumbart, PNGs in assets/thumbs/art): art/index.json says which
+// picture each level shows ({ of: level id -> picture id }: the layouts of a venue share one); a
+// level with none shows its overhead thumbnail
+const ART_DIR = 'art/';
 
 // level id -> what fills a menu screen's empty place for its thumbnail when it arrives (a screen
 // opened while they are still read: menu/tracks.ts addThumb); true while they are read
@@ -67,11 +68,27 @@ async function readThumbs(into: Record<string, HTMLCanvasElement>, base: URL,
   const listed = await fetch(new URL('index.json', base));
   if (!listed.ok) return done;
   const { ids } = await listed.json() as { ids: string[] };
+  const art = await readArtIndex(base);
   const early = new Set(first.filter((levelId) => ids.includes(levelId)));
-  await Promise.all([...early].map((levelId) => readThumb(into, base, done, levelId)));
+  await Promise.all([...early].map((levelId) => readThumb(into, base, done, levelId, art)));
   await Promise.all(ids.filter((levelId) => !early.has(levelId))
-    .map((levelId) => readThumb(into, base, done, levelId)));
+    .map((levelId) => readThumb(into, base, done, levelId, art)));
   return done;
+}
+
+/**
+ * Reads the hand-made pictures' index (none if it cannot be read: every level shows its overhead
+ * thumbnail).
+ * @param base the thumbnails' folder
+ * @returns level id -> its picture's id
+ */
+async function readArtIndex(base: URL): Promise<Record<string, string>> {
+  try {
+    const reply = await fetch(new URL(ART_DIR + 'index.json', base));
+    return reply.ok ? (await reply.json() as { of: Record<string, string> }).of : {};
+  } catch {
+    return {};
+  }
 }
 
 /**
@@ -80,12 +97,13 @@ async function readThumbs(into: Record<string, HTMLCanvasElement>, base: URL,
  * @param base the thumbnails' folder
  * @param done the level ids read (filled)
  * @param levelId the level
+ * @param art level id -> its picture's id
  */
 async function readThumb(into: Record<string, HTMLCanvasElement>, base: URL, done: Set<string>,
-  levelId: string) {
+  levelId: string, art: Record<string, string>) {
   try {
-    const isArt = FIX.thumbart && ART_IDS.has(levelId);
-    const file = await fetch(new URL(isArt ? 'art/' + levelId + '.png' : levelId + EXT, base));
+    const file = await fetch(new URL(art[levelId] ? ART_DIR + art[levelId] + '.png'
+      : levelId + EXT, base));
     if (!file.ok) return;
     const bitmap = trackCanvas(await createImageBitmap(await file.blob(),
     { colorSpaceConversion: 'none' }));
