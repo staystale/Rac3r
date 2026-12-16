@@ -41,11 +41,12 @@ const click = (page, cap, arrow) => page.evaluate(([capText, which]) => {
 const buttonsOf = (page) => page.evaluate(() =>
   [...document.querySelectorAll('#menu button')].map((el) => el.textContent.trim()).join(' | '));
 
-// TEST MODE > GARAGE from a freshly loaded page (the saved profile is what the garage opens on)
+// TEST MODE > CIRCUITS > a track > GARAGE from a freshly loaded page (the saved profile is what the garage opens on)
 async function openGarage(page, reload) {
   if (reload) await reload();
-  for (const label of ['TEST MODE', 'GARAGE']) {
-    const button = page.locator('#menu button', { hasText: label }).first();
+  for (const label of ['TEST MODE', 'CIRCUITS', '', 'GARAGE']) {
+    const button = label ? page.locator('#menu button', { hasText: label }).first()
+      : page.locator('#menu button.card').first();
     if (!(await button.count())) throw new Error(`no ${label}: ${await buttonsOf(page)}`);
     await button.click();
     await page.waitForTimeout(700);
