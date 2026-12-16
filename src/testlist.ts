@@ -19,11 +19,13 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &thumbart=1: TEST MODE, then CLUB / RALLY / DAKAR lists: Castle Kum, '
       + 'Col de Turnip 2: Hairpin Hullabaloo, Pairs-Dakkar 1: Sahel Sunrise',
     try: 'Look at the three cards: a castle with the circuit behind it, a night hairpin with '
-      + 'headlights, a sunrise over dunes with a rally truck. Say if the look is right for the '
-      + 'other ~100 levels (the picture style, the size of detail, whether a track is told '
-      + 'apart at a glance).',
-    wrong: 'A picture that looks like placeholder art, blurry or smoothed pixels, a card that '
-      + 'shows the old overhead map with the switch on, or anything but the old maps with it off.',
+      + 'headlights, a low sun over dunes with a thin line of tyre tracks and a tiny convoy. '
+      + 'EVERY track card (all levels) also has a tiny line of the track shape under the '
+      + 'picture, right of the name, kind and length; a stage shows a dot at its start and a '
+      + 'ring at its finish. Say if the line reads, is too small or too big, and crowds the text.',
+    wrong: 'A picture that looks like placeholder art, blurry or smoothed pixels, a shape line '
+      + 'that is the wrong track, covers the text or is missing, or anything but the old cards '
+      + 'with the switch off.',
   },
   {
     id: 'upvariety',

@@ -12,7 +12,14 @@ const SAMPLES = [
   { id: 'castle-cum', category: 'CIRCUITS', card: 'Castle Kum' },
   { id: 'turini-2', category: 'RALLY STAGES', card: 'Hairpin Hullabaloo' },
   { id: 'dakar-1', category: 'RALLY STAGES', card: 'Sahel Sunrise' },
-];
+  // with the mini line: a circuit, a stage, an oval (EXTRAS=1)
+  { id: 'extra-monza', category: 'F1 CIRCUITS', card: 'Monzarella', extra: true },
+  { id: 'extra-sweaty-lamb', category: 'RALLY STAGES', card: 'Sweaty Lamb', extra: true },
+  { id: 'extra-stock-car', category: 'OVALS', card: 'Stock Car', extra: true },
+  { id: 'extra-sandbox', category: 'TEST GROUNDS', card: 'Surface Sandbox', extra: true },
+  { id: 'extra-nordschlep', category: 'WORLD CIRCUITS', card: 'Nerdburgring', extra: true },
+].filter((sample) => !sample.extra || process.env.EXTRAS)
+  .filter((sample) => !process.env.ONLY || process.env.ONLY.split(',').includes(sample.id));
 const MODES = [['off', ''], ['on', '&thumbart=1']];
 const SIZES = [[844, 390], [390, 844]];
 // ms for the shipped thumbnails to be read and the card to paint
@@ -42,6 +49,27 @@ for (const [mode, extra] of MODES) {
       const file = `${mode}-${width}x${height}-${sample.id}`;
       await page.screenshot({ path: path.join(OUT, file + '.png') });
       await card.screenshot({ path: path.join(OUT, file + '-card.png') });
+      // the text-overlap check: the mini line's box against every line of the card's text
+      const overlaps = await card.evaluate((root) => {
+        const shape = root.querySelector('.shape svg');
+        if (!shape) return 'no mini line';
+        const mark = shape.getBoundingClientRect(), cardBox = root.getBoundingClientRect();
+        const found = [];
+        for (const span of root.querySelectorAll('.ftx span')) {
+          const range = document.createRange();
+          range.selectNodeContents(span);
+          for (const rect of range.getClientRects()) {
+            const hits = rect.left < mark.right && mark.left < rect.right
+              && rect.top < mark.bottom && mark.top < rect.bottom;
+            if (hits) found.push(span.textContent + ' overlaps the line');
+            if (rect.right > cardBox.right + 0.5 || rect.left < cardBox.left - 0.5) {
+              found.push(span.textContent + ' leaves the card');
+            }
+          }
+        }
+        return found.length ? found.join('; ') : 'none';
+      });
+      console.log(file, 'text overlap:', overlaps);
       const box = await card.locator('canvas').first().boundingBox();
       console.log(file, 'card canvas css px', Math.round(box.width), 'x', Math.round(box.height),
         'page errors:', errors.length ? errors.join(' | ') : 'none');

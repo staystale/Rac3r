@@ -10,6 +10,7 @@ const THEME_NAMES = THEMES as Record<string, { name: string }>;
 import { saveProfile } from './profile.ts';
 import { addPane, addButton, addElement, copyThumb } from './widgets.ts';
 import { whenThumbArrives } from './thumbfiles.ts';
+import { cardTextParent } from './trackshape.ts';
 import { showSetup } from './setup.ts';
 import { showSettings } from './settings.ts';
 import { showCredits } from './credits.ts';
@@ -317,10 +318,11 @@ function addTrackCard(menu: Menu, grid: HTMLElement, level: Level) {
     return;
   }
   addThumb(button, menu.thumbs!, level.id);
-  addElement(button, 'span', level.name, 'nm');
-  addElement(button, 'span', level.endless ? 'ENDLESS MOTORWAY' : level.fixed ? 'RALLY STAGE · '
+  const text = cardTextParent(button, level.id);
+  addElement(text, 'span', level.name, 'nm');
+  addElement(text, 'span', level.endless ? 'ENDLESS MOTORWAY' : level.fixed ? 'RALLY STAGE · '
     + THEME_NAMES[level.gen!.theme].name.split(' ')[0] : kindOf(level.id), 'k');
-  addLength(button, [level]);
+  addLength(text, [level]);
 }
 
 /**
@@ -367,10 +369,11 @@ function addVenueCard(menu: Menu, grid: HTMLElement, cat: string, layouts: Level
   const button = addButton(menu, grid, '', () => showLayoutList(menu, cat, layouts[0].venue!),
     'card' + (last ? ' on' : ''));
   addThumb(button, menu.thumbs!, (last || layouts[0]).id);
-  addElement(button, 'span', layouts[0].venue!, 'nm');
-  addElement(button, 'span', (kinds.size === 1 ? [...kinds][0] + ' · ' : '') + layouts.length
+  const text = cardTextParent(button, (last || layouts[0]).id);
+  addElement(text, 'span', layouts[0].venue!, 'nm');
+  addElement(text, 'span', (kinds.size === 1 ? [...kinds][0] + ' · ' : '') + layouts.length
     + ' LAYOUTS', 'k');
-  addLength(button, layouts);
+  addLength(text, layouts);
 }
 
 // the WRC stages: their label reads WRC instead of RALLY STAGE (passed 12-15)
