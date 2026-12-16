@@ -19,6 +19,23 @@ const FILLED_M = 1.4;
 // the ring's 25 m/s down to the turn at the plan's 1.2 m/s2 (v squared over twice that, 260 m)
 const MIN_NOTICE_M = 280;
 
+// the bays a parked extra car (?tcbusy, ai/roamBusy.ts) sleeps in: not free, though the level data
+// does not name a car there; made anew each session
+const TAKEN = new Set<Bay>();
+
+/**
+ * Marks a bay as filled by a car the traffic parked there (or free again).
+ * @param bay the bay
+ * @param isTaken filled or not
+ */
+export function setBayTaken(bay: Bay, isTaken: boolean): void {
+  if (isTaken) TAKEN.add(bay);
+  else TAKEN.delete(bay);
+}
+
+/** Frees every bay a parked extra car filled (a session starts). */
+export const clearTakenBays = (): void => TAKEN.clear();
+
 /** The ring a car drives: its points, their spacing and the car's point. */
 export interface Ring { pts: PathPoint[]; spacingM: number; at: number }
 
@@ -128,7 +145,7 @@ export interface Pick {
  * @returns true when free
  */
 function isFree(bay: Bay, asker: BayCar, cars: BayCar[]): boolean {
-  if (bay.carId || bay.reserved) return false;
+  if (bay.carId || bay.reserved || TAKEN.has(bay)) return false;
   return !cars.some((other) => other !== asker && (other._parkBay === bay
     || Math.hypot(other.x - bay.x, other.y - bay.y) < FILLED_M * 2));
 }

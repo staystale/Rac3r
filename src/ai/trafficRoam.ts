@@ -14,6 +14,9 @@ import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
+import { busyPlanOf, carsInWay, clearNodeNear, isQueueHead, parkExtras, stepYield }
+  from './roamBusy.ts';
+import { clearTakenBays } from './parkPick.ts';
 import { joiningNode, keepRoadTo, randomNode } from './roamRoads.ts';
 import { isGateBusy } from './roadGates.ts';
 import { nearestNode, roadGraphOf } from './roadGraph.ts';
@@ -46,6 +49,8 @@ const EXTEND_M = 45;
 // s a car may be still, driving and not held, before it is put back on the road; and when it is
 // held behind a car in its way
 const STUCK_S = 25, STUCK_BEHIND_S = 120;
+// (?tcbusy: s a car held up by cars may wait: the queue's head is put back sooner, ai/roamBusy.ts)
+const BUSY_STUCK_S = 20;
 // m: a leg ends this near its last point, at this speed or less, and the car parks
 const ARRIVE_M = 3.5;
 // m/s a car standing in its bay, engine off, is asleep below this
@@ -86,9 +91,10 @@ function placeOn(route: RoutePath, x: number, y: number, from: number): number {
  * The speed a stop line allows: the next gate ahead on the route, when its entry is busy.
  * @param roamCar the car
  * @param cars everyone
+ * @param isQueueIgnored whether a standing car queued for a junction holds nobody (?tcbusy)
  * @returns m/s (Infinity: free)
  */
-function gateCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
+function gateCap(roamCar: RoamCar, cars: TrafficVehicle[], isQueueIgnored: boolean): number {
   const route = roamCar.route!;
   for (const gate of route.gates) {
     const ahead = gate.stopIdx - roamCar.at;
@@ -96,7 +102,7 @@ function gateCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
     const toLine = ahead * route.sp;
     if (toLine > GATE_LOOK_M) continue;
     if (roamCar.holdS > HOLD_MAX_S) continue;
-    if (!isGateBusy(gate, route.pts[gate.entryIdx], roamCar.car, cars)) continue;
+    if (!isGateBusy(gate, route.pts[gate.entryIdx], roamCar.car, cars, isQueueIgnored)) continue;
     return Math.sqrt(2 * STOP_MS2 * Math.max(0, toLine - 1));
   }
   return Infinity;
@@ -232,7 +238,9 @@ function noteNodes(world: RoamWorld, roamCar: RoamCar): void {
  */
 function putBack(world: RoamWorld, roamCar: RoamCar): void {
   const car = roamCar.car, graph = world.graph;
-  const node = graph.nodes[nearestNode(graph, car.x, car.y)];
+  // (?tcbusy: a spot with no car on it, so the put-back starts no new jam)
+  const node = graph.nodes[world.busy ? clearNodeNear(world, roamCar)
+    : nearestNode(graph, car.x, car.y)];
   const edge = node.out.find((out) => !out.link) ?? node.out[0];
   const next = graph.nodes[edge.to];
   reset(car, node.x, node.y, Math.atan2(next.y - node.y, next.x - node.x));
@@ -294,7 +302,7 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
     startParkIn(roamCar.host, car as unknown as AiCar);
     return;
   }
-  const line = gateCap(roamCar, cars);
+  const line = gateCap(roamCar, cars, !!world.busy);
   noteHold(world, roamCar, line < cap && line < 1.5 && Math.hypot(car.vx, car.vy) < 1.5, dt);
   driveRoute(roamCar, Math.min(cap, line), dt);
   if (isThere && !roamCar.isParkLeg) roamCar.route = null;
@@ -317,11 +325,12 @@ const LOOKER = { x: 0, y: 0, heading: 0, spec: undefined as unknown };
  * point it steers at), not the way its nose points: a car that has just joined a road, or is held
  * crooked at a line, would else see a car beside its path as ahead of it, and two such cars each
  * waiting for the other would never move.
+ * @param world the roaming traffic
  * @param roamCar the car
  * @param cars everyone
  * @returns m/s (Infinity: free)
  */
-function pathCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
+function pathCap(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): number {
   const car = roamCar.car, route = roamCar.route;
   if (!route) return aheadCap(car as unknown as AiCar, cars as unknown as AiCar[]);
   // (the first point AIM_LOOK_M off: a kink in the route's first metres is no direction)
@@ -335,7 +344,21 @@ function pathCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
   LOOKER.y = car.y;
   LOOKER.heading = Math.hypot(dx, dy) > 1 ? Math.atan2(dy, dx) : car.heading;
   LOOKER.spec = car.spec;
-  return aheadCap(LOOKER as unknown as AiCar, cars as unknown as AiCar[]);
+  // (?tcbusy: a car coming the other way with room to pass is not in the way)
+  const inWay = world.busy ? carsInWay(world, LOOKER as never, cars) : cars;
+  return aheadCap(LOOKER as unknown as AiCar, inWay as unknown as AiCar[]);
+}
+
+/**
+ * Whether a car has been still, on the move and not held at a line, for longer than it may be:
+ * a car held up by cars waits longer (the busy site puts back only a queue's head, sooner).
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @returns true when it is to be put back on the road
+ */
+function isOverdue(world: RoamWorld, roamCar: RoamCar): boolean {
+  const patience = roamCar.blocked ? (world.busy ? BUSY_STUCK_S : STUCK_BEHIND_S) : STUCK_S;
+  return roamCar.stillS > patience && (!world.busy || isQueueHead(world, roamCar));
 }
 
 /**
@@ -348,7 +371,7 @@ function pathCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
  */
 function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt: number): void {
   const car = roamCar.car;
-  let cap = pathCap(roamCar, cars);
+  let cap = pathCap(world, roamCar, cars);
   roamCar.blocked = cap < 0.5;
   roamCar.host.state.t = world.clock;
   const out = parkMarked(roamCar.host, car as unknown as AiCar,
@@ -365,12 +388,12 @@ function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt:
   }
   roamCar.parkedAt = 0;
   roamCar.isLeaving = false;
+  if (world.busy && stepYield(world, roamCar, cars, dt)) return;
   cap = Math.min(cap, out.cap);
   roamStep(world, roamCar, cars, cap, dt);
   const still = Math.hypot(car.vx, car.vy) < 0.3;
   roamCar.stillS = still && isMeantMoving(roamCar) ? roamCar.stillS + dt : 0;
-  const patience = roamCar.blocked ? STUCK_BEHIND_S : STUCK_S;
-  if (roamCar.stillS > patience || roamCar.host.state.giveUp) putBack(world, roamCar);
+  if (isOverdue(world, roamCar) || roamCar.host.state.giveUp) putBack(world, roamCar);
 }
 
 /**
@@ -405,18 +428,24 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
   if (!data || share <= 0) return;
   // (the slider: its middle is the level's own numbers, the top twice as many)
   const scale = share / TRAFFIC_SHARE_MID;
-  const moving: [number, number] = [Math.max(1, Math.round(data.moving[0] * scale)),
-    Math.max(1, Math.round(data.moving[1] * scale))];
+  // (?tcbusy: above the middle the busy site's numbers: ai/roamBusy.ts)
+  const busy = busyPlanOf(data, share);
+  const moving: [number, number] = busy ? busy.moving
+    : [Math.max(1, Math.round(data.moving[0] * scale)),
+      Math.max(1, Math.round(data.moving[1] * scale))];
   const graph = roadGraphOf(level);
   if (!graph.nodes.length) return;
   // (the parking's route fields are built now, at the start, not at the first car's decision)
   routeFieldOf(level);
   routeFieldOf(level, true);
+  clearTakenBays();
+  if (busy) parkExtras(ctx, level, data, busy.extraParked);
   const world: RoamWorld = { cars: [], graph, level, clock: 0, planAt: 0, scratch: [],
-    draw: ctx.rnd, moving,
+    draw: ctx.rnd, moving, busy, inWay: [],
     balance: { events: [], topUpAt: 0, moving: 0 },
-    stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, stuckPutBacks: 0, wakes: 0, selfWakes: 0,
-      legs: 0, parkLegs: 0, noBay: 0, passes: new Uint16Array(graph.nodes.length),
+    stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, stuckPutBacks: 0, yields: 0,
+      wakes: 0, selfWakes: 0, legs: 0, parkLegs: 0, noBay: 0,
+      passes: new Uint16Array(graph.nodes.length),
       movingMin: Infinity, movingMax: 0, movingSum: 0, movingSteps: 0 } };
   const count = moving[0] + Math.floor(ctx.rnd() * (moving[1] - moving[0] + 1));
   const placed: { x: number; y: number }[] = [level.spawn];

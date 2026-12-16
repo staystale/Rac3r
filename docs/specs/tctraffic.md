@@ -188,3 +188,102 @@ MEASURED (di-roam.mjs, 600 s, final code):
 | put-backs | 1 | 1 |
 | car-car contacts (lots included) | 0 | 0 |
 | parks done / tried, failed | 7 / 11, 1 | 7 / 10, 1 |
+
+## 7. A busy site and the site's minimap (worker EB, 12-16, ?tcbusy, ?tcminimap; not merged)
+
+Owner 12-16: "even with traffic turned up full, not a lot on the Test Centre" and "the minimap is not
+showing the Test Centre roads properly". Measured before (tools/scratch/eb-busy.mjs, node, 600 s of
+site time, 2 seeds; the "moving" is the roaming cars on their roads, "parked" the cars asleep in
+bays): the site holds 354 bays (97 with a car) and 3.6 km of lane + the 1.4 km ring; 100 % was a
+target of 8-14 moving, in fact 8-9 on average, 97 parked.
+
+### 7.1 What ?tcbusy changes (ai/roamBusy.ts; off, nothing changes)
+Only above the slider's middle (50 % and below: the level's own numbers, byte for byte the same runs):
+- MOVING TARGET: from the level's [4,7] at 50 % in a line to [10,12] at 100 % (BUSY_TOP), and the
+  balance looks every 1 s (not 3) for a car to wake when below the least.
+- PARKED: extra cars asleep in free bays at the start (0 at 50 %, 120 at 100 %; bay cars of the
+  parked list, woken as any: a bay one leaves is free again, parkPick.ts setBayTaken). The site starts
+  full: nothing builds up over minutes (the cars on the move are all there at the start).
+- Wake delays x 0.4 at 100 % (a parked car wakes sooner).
+- Four give-way / jam rules the busier roads needed (all roaming-car rules, busy only):
+  1. ONCOMING CARS WITH ROOM PASS: a car coming the other way with more side room than the cars'
+     widths + 0.25 m is not "in the way" (on a 5.5 m road two cars on their keep-left lines clear each
+     other by less than the racers' blocker margin, and each waited for the other for good).
+  2. YIELD: two cars face to face, held up 5 s: the later one backs straight off for 2.5 s (nothing
+     behind it) and the other goes on.
+  3. A STANDING CAR POINTING AT A JUNCTION IS NO HOLD: a car waiting at the road's end for a gap
+     (leaving a lot) was held by the car queued behind it, which waited for it.
+  4. PUT-BACKS: a car held up by cars is put back after 20 s (was 120) - only the head of a queue
+     (the longest-waiting within 15 m) - on a graph node with no car within 8 m (was: the car's own
+     node, onto its neighbours).
+
+### 7.2 Measured (eb-busy.mjs 0.25,0.5,0.75,1 2 600; "off" = the switch off, "on" = ?tcbusy)
+Before the rules, the old code at a raised target (n = cars moving at once, level numbers, no extra
+parked, switch off), 600 s, 2 seeds (stuck60 = cars still over 60 s, put-backs = the stuck rule put the
+car back, contacts = car-car touches counted once per 1 s of touching):
+| n moving | stuck over 10 s | stuck over 60 s | put-backs | contacts |
+| 12 | 19 / 9 | 12 / 9 | 15 / 11 | 26 / 5 |
+| 16 | 57 / 20 | 42 / 16 | 39 / 19 | 121 / 184 |
+| 20 | 36 / 50 | 31 / 43 | 52 / 51 | 218 / 5 |
+| 26 | 59 | 34 | 44 | 154 |
+So today's roads hold about 8 moving before they jam (the slider's old 100 % gave 8-9 on average).
+With the four rules (on, 120 extra parked, a fixed target of n; sorted by n):
+| n moving | stuck over 10 s | stuck over 60 s | worst still | put-backs | contacts |
+| 14 | 51 / 44 | 2 / 1 | 69 / 77 s | 15 / 17 | 107 / 28 |
+| 18 | 60 / 55 | 0 / 5 | 57 / 186 s | 20 / 17 | 226 / 80 |
+| 24 | 108 / 173 | 4 / 1 | 188 / 64 s | 41 / 43 | 231 / 482 |
+The knee is at 12-14: above it the put-backs and touches climb steeply (every extra car a queue
+somewhere). 100 % is set to 10-12, under the knee. The slider (switch on):
+| slider | switch | target | moving 10 s / 60 s / 600 s (s1) | mean after 120 s s1 / s2 | parked (at 10 s) | stuck 10 s | stuck 60 s | put-backs | contacts | ms a physics step |
+| 25 % | off = on | 2-4 | 2 / 2 / 4 | 2.7 / 2.6 | 97 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.12 / 0.10 |
+| 50 % | off = on | 4-7 | 4 / 4 / 7 | 6.1 / 4.8 | 97 | 2 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.26 / 0.20 |
+| 75 % | off | 6-11 | 6 / 6 / 6 | 6.7 / 8.9 | 97 | 5 / 7 | 0 / 6 | 3 / 3 | 41 / 0 | 0.31 / 0.55 |
+| 75 % | on | 7-10 | 9 / 9 / 8 | 8.0 / 8.2 | 157 | 3 / 0 | 0 / 0 | 5 / 0 | 24 / 0 | 0.47 / 0.57 |
+| 100 % | off | 8-14 | 8 / 8 / 8 | 8.2 / 9.0 | 97 | 4 / 11 | 0 / 9 | 0 / 8 | 48 / 92 | 0.40 / 0.37 |
+| 100 % | on | 10-12 | 10 / 10 / 10 | 10.7 / 10.5 | 217 | 6 / 8 | 0 / 0 | 3 / 3 | 17 / 44 | 0.80 / 0.56 |
+The switch off at 25 / 50 % is the same run as the switch on (the numbers are identical: the busy rules
+are not used up to the middle). At 100 % the site starts with its 10 cars already on the move (10 s)
+and 217 parked (97 + 120), nothing builds up; on average 10.6 on the move against 8.6 (+23 %), 2.2 times
+the parked cars, the worst car still 23-25 s (was 55-195 s), no car still over 60 s (was 9), put-backs 3
+(was 0-8), contacts: still some (a car swinging into a parallel bay in Park Street rubs the roamer
+passing it, and two cars meeting at a junction): 17 / 44 counts, each a second of touching, against 48 / 92.
+MS A STEP: the traffic's own cost in node on the laptop with other jobs running, 0.4-0.8 ms a 1/120 s
+physics step at 100 % (two to a frame at 60 fps: about 1-1.6 ms a frame, to be weighed against 16.7);
+the browser frame number is in section 7.4.
+What 100 % now means: a target of 10-12 learner cars on the move at once from the first second, 217 cars
+parked (61 % of the 354 bays; 50 % keeps the level's 97), a car waking when one parks within 3-18 s.
+The capacity of the roads, measured above, is 12-14 moving at once: more than that jams somewhere
+(put-backs 15-20 a run, contacts 100-480), whatever the rules; a busier site than that needs right of way
+at junctions (right turns across the main road, the dual carriageway's slips, a zebra, lights: section 5).
+
+### 7.3 The minimap (hud/minimapSite.ts, ?tcminimap)
+At a level with Level.learners (a road network and a ring only for the lap) the window shows the
+site's roads within its reach: every lane (thin, the highway's side-road strokes) and the ring (thick,
+the lap's strokes), cut once per level into chunks of ten points with a box each (a frame tests the
+chunks, not the roads), from Level.lanes and Level.subtrack - the same lanes and ring the road graph
+is made of (the graph leaves out the three lot aisles, which are drawn). The window, its scale, its
+orientation (the main view's, the car pushed ahead), the car's chevron and the progress bar are as they
+were; the lap's fading line is not drawn there (the ring is drawn whole as one of the roads). The
+dots: the roaming learner cars with their engines on, within the window's reach (a parked car is none).
+Other levels run the code they ran (the switch and Level.learners gate it): tools/scratch/eb-mapdiff.mjs.
+
+### 7.4 Frame cost and the other checks (12-16, laptop shared with other jobs, so noisy)
+tools/scratch/eb-frames.mjs: the Test Centre at 844x390, the car parked mid-site, the slider at 100 %
+(startRoam(level, 1)), 20 s of rAF gaps, switch off and on, two rounds interleaved:
+| CPU | | median ms | p95 ms | worst gap ms |
+| x1 | off, off | 17.8, 17.8 | 18.5, 18.5 | 40, 89 |
+| x1 | on, on | 17.8, 17.8 | 18.5, 18.6 | 136, 1584 |
+| x4 (phone class) | off, off | 52.5, 36.5 | 72.1, 123.6 | 204, 179 |
+| x4 (phone class) | on, on | 53.2, 53.7 | 89.7, 90.3 | 517, 498 |
+The median and p95 at x1 are the same (vsync bound, 56 fps); at x4 the laptop's own noise (36-52 ms off)
+is larger than the difference. The worst gaps are longer with the switch on (one 1.6 s stall at x1 in one
+run of the four, 0.5 s at x4 in both): the node trace of the traffic step (eb-busy.mjs, 300 s at 100 %)
+shows the same planning hitches with the switch off (274 ms at 0 s, 198 ms at 54 s) and on (167 ms at 0 s,
+156 ms at 17 s; 19 ticks over 8 ms against 21), so the stalls are the first decisions of cars (route
+fields, bay plans) that the two have alike; the 1.6 s stall is not seen in
+node and is one run (the machine was shared): to be re-measured on a quiet machine.
+Hashes with the switches off (PC): worldhash ca54ba4d6066f767... SAME, simhash e5d593308a5e17ac... SAME.
+Page load with both switches on (`_fmload.mjs`, "" and "&tcmap=1&tcpark=1&parkedsys=1&tcbusy=1&tcminimap=1"):
+0 page errors at 844x390 and 390x844. Other levels' minimaps (tools/scratch/eb-mapdiff.mjs: a circuit,
+thruston, and a stage, sweaty-lamb, with and without &tcmap=1&tcminimap=1, the window cut out at both
+sizes, car still): byte for byte IDENTICAL (4 of 4).

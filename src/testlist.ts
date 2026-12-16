@@ -211,6 +211,35 @@ export const TEST_LIST: TestEntry[] = [
       + 'night in the Test Centre, or anything different with the switches off.',
   },
   {
+    id: 'tcbusy',
+    added: '2026-12-16',
+    name: 'Test Centre: a busy site at the top of the TRAFFIC slider',
+    where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tcbusy=1: TRACK SELECT, TEST GROUNDS, '
+      + 'TEST CENTRE, setup TRAFFIC slider at 100 %',
+    try: 'Start with TRAFFIC at 100 %: about a dozen learner cars should be on the '
+      + 'move from the first seconds (not building up over minutes), and more than half of the '
+      + 'car park bays filled. Drive round: you should meet cars at most junctions, car parks '
+      + 'with cars pulling in and out, and two cars meeting nose to nose should sort it out (one '
+      + 'backs off a little). Then 50 %: it should look as it did before. 25 %: quiet.',
+    wrong: 'A jam that does not clear (cars stood still for a minute or more), cars driving '
+      + 'through each other, a car that appears out of nowhere in front of you, a slow frame '
+      + 'rate, a busier site at 50 % or less than before, or anything different with the '
+      + 'switch off.',
+  },
+  {
+    id: 'tcminimap',
+    added: '2026-12-16',
+    name: 'Test Centre: the minimap shows the site\'s roads and the learner cars',
+    where: 'Test link + &tcmap=1&tcminimap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (minimap on)',
+    try: 'Drive about the site and read the minimap (top left): every road within it should be '
+      + 'drawn (the lap road thick, the other roads thin), turning with the car as before, and the '
+      + 'learner cars near you should show as white dots. Check at a roundabout, in a car park '
+      + 'and on the lap road: do the roads in the map match the ground you are on?',
+    wrong: 'A road in the map that is not on the ground, a road on the ground that is missing '
+      + 'from the map, a map that does not turn with the car, dots on cars that are parked, '
+      + 'a slower frame rate, or a different minimap on any other track.',
+  },
+  {
     id: 'markcull',
     added: '2026-12-14',
     name: 'Road marks off the screen are not drawn',

@@ -111,6 +111,8 @@ export interface HudGame {
   input: HudInput;
   in?: { throttle: number; steer: number; handbrake: number; brake: number };
   cones: { total: number; knocked: number };
-  traffic?: { list: HudTrafficSlot[] };   // the endless roads' traffic (traffic.ts)
+  // the endless roads' traffic (traffic.ts); the Test Centre's roaming learner cars (roamWorld)
+  traffic?: { list: HudTrafficSlot[];
+    roamWorld?: () => { cars: { car: { x: number; y: number; engineOff?: boolean } }[] } | null };
   audio?: { muted: boolean; volume: number };
 }
