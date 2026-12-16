@@ -383,10 +383,12 @@ async function walkTo(stepCount) {
     [201, 26, H, 201, 34], [192, 63.8, Math.PI, 184, 63.8]];
   for (const [index, hop] of hops.slice(0, stepCount).entries()) {
     if (hop === 'hill') {
+      await set({ kind: 'hold' });
       await place(57.5, -2, 0);
-      await idle(1800);
+      await idle(2200);
       await place(72, -2, 0);
-      await idle(300);
+      await idle(400);
+      await set({ kind: 'idle' });
       continue;
     }
     await place(hop[0], hop[1], hop[2]);
