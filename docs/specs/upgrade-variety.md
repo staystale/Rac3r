@@ -15,8 +15,8 @@ Scripts and the full per-car table: tools/scratch/upvariety/ (upgrade-variety.cs
   A driven lap was cheap enough for all 198 x 3 level sets, so no lap ESTIMATE is used.
 - Three level sets: STOCK; PEAK (every stat max(stock, 8)); MAX (every stat 10, what today's
   rules allow on EVERY car). Same driver for all, so cars are comparable.
-- Default switches: the batch-15 builds (?gtrgt3 ?huragt3 ?vantgt3 ?astrabtcc ?i30btcc ?rs200gb
-  ?cinqmaxi ?corsas1600) are OFF, so those cars are measured as the road cars they are.
+- The batch-15 builds were switched OFF for this measurement (they are the default now, passed
+  12-15), so those cars were measured as the road cars they are.
 - CAVEAT: the autopilot lap is GRIP-limited (as tools/f1pace.mjs already notes). Power barely
   moves it: a GT-R's lap at ENGINE 6 and at 8 differs by 2 s of 80. So pace below is three
   numbers: TOP SPEED and 0-100 (power-sensitive) and the LAP (grip, mass, shift time).

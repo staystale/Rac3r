@@ -3,11 +3,10 @@
 // race build of the roster's Fiester) and the Folksvagon Passatt Folkrace (the race build of the
 // roster's Passatt Variant). One car, one id: the road row in the roster and the race row reached
 // by levels (carlevels.ts rallyLevels, rallyBuildSpec) into the Rally4 / R2 and Folkrace classes.
-// Each behind its own switch (core/fixes.ts). The figures are the brief's; every number marked
+// The figures are the brief's; every number marked
 // EST is a guess and says why. The final drives are set for each road car's own tyre radius (the
 // physics keeps it). The names are PROPOSED (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -91,13 +90,13 @@ const PASSATT_FOLK: RosterRow = {
 /** Batch 17's race rows, all of them (carlevels.ts reads a road version's). */
 export const BATCH17_RALLY: RosterRow[] = [TWINGO_R2, FIESTER_R4, PASSATT_FOLK];
 
-/** Batch 17's new pair car in the roster while its switch is on: its road version. */
-export const BATCH17_PAIR_CARS: RosterRow[] = FIX.twingo ? [roadOr(TWINGO_R2)] : [];
+/** Batch 17's new pair car in the roster: its road version. */
+export const BATCH17_PAIR_CARS: RosterRow[] = [roadOr(TWINGO_R2)];
 
 // (the Twingo's UK count is an EST: 8,000)
 /** The new pair's traffic weight (ai/trafficCtx.ts VEH), off the generic hatch's. */
-export const BATCH17_PAIR_TRAFFIC: { carId: string; weight: number; from: string }[] = FIX.twingo
-  ? [{ carId: 'renolt-twingo', weight: 8000 * SHARE_PER_CAR, from: 'hatch-fwd' }] : [];
+export const BATCH17_PAIR_TRAFFIC: { carId: string; weight: number; from: string }[] = [
+  { carId: 'renolt-twingo', weight: 8000 * SHARE_PER_CAR, from: 'hatch-fwd' }];
 
 /**
  * The traffic weight batch 17's pair takes off a generic car.

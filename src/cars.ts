@@ -741,7 +741,7 @@ export const ROSTER: RosterRow[] = [
     aeroK: 1.4, downforceF: 0.6, downforceR: 1.2, susF: 1.1, susZ: 0.46,
     paint: '#e0603a', trim: '#16181d', glass: '#2a2f38',
   },
-  // (the drift car: newcars23.ts; its road version with ?s13road)
+  // (the drift car: newcars23.ts; its road version)
   roadOr(DRIFT_S13),
   {
     id: 'f2-rwd', name: 'Formula Too', kind: 'track', cls: 'single',

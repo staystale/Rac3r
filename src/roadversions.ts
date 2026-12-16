@@ -5,7 +5,6 @@
 // show by its levels (render/upgradeparts.ts showsRacePart). The Olsbugs RX Lite, a purpose-built
 // spaceframe, has none.
 
-import { FIX } from './core/fixes.ts';
 
 // the road versions' stock levels by id, [E, B, S, D, Q] (docs/specs/upgrades.md, the stock-level
 // table's road twins); the rally / RX build's levels are the car's old stock row (carlevels.ts)
@@ -38,36 +37,36 @@ const PAIRS: Record<string, number[]> = {
   'citrone-xsarah': [5, 3, 4, 4, 8],
   'pollo-6r': [3, 3, 3, 3, 8],
   // car batch 15's race builds of eight roster cars: their road stock is their roster levels
-  ...(FIX.gtrgt3 ? { 'nissun-gtarr': [7, 4, 5, 5, 8] } : {}),
-  ...(FIX.huragt3 ? { 'lambo-awd': [7, 3, 5, 5, 8] } : {}),
-  ...(FIX.vantgt3 ? { 'aston-vantage': [7, 4, 5, 5, 8] } : {}),
-  ...(FIX.astrabtcc ? { 'ashtray-j': [3, 3, 3, 3, 8] } : {}),
-  ...(FIX.i30btcc ? { 'hiyundai-i30n': [6, 3, 4, 4, 8] } : {}),
-  ...(FIX.rs200gb ? { 'fjord-rs200': [7, 4, 5, 5, 7] } : {}),
-  ...(FIX.cinqmaxi ? { 'renolt-cinqt2': [5, 4, 5, 4, 7] } : {}),
-  ...(FIX.corsas1600 ? { 'coarsa-c': [3, 3, 3, 3, 8] } : {}),
+  'nissun-gtarr': [7, 4, 5, 5, 8],
+  'lambo-awd': [7, 3, 5, 5, 8],
+  'aston-vantage': [7, 4, 5, 5, 8],
+  'ashtray-j': [3, 3, 3, 3, 8],
+  'hiyundai-i30n': [6, 3, 4, 4, 8],
+  'fjord-rs200': [7, 4, 5, 5, 7],
+  'renolt-cinqt2': [5, 4, 5, 4, 7],
+  'coarsa-c': [3, 3, 3, 3, 8],
   // car batch 16's drift builds: the five new road cars' stock, and the three roster cars' (their
-  // roster levels) while their switch is on
-  ...(FIX.s13road ? { 'drift-s13': [5, 3, 4, 4, 8] } : {}),
-  ...(FIX.s15 ? { 'sylvya-s15': [6, 3, 4, 4, 8] } : {}),
-  ...(FIX.rx7 ? { 'madza-rx7': [6, 3, 4, 4, 8] } : {}),
-  ...(FIX.chaser ? { 'toyoter-chasah': [6, 3, 4, 4, 8] } : {}),
-  ...(FIX.skyline ? { 'nissun-skylane': [6, 3, 4, 4, 8] } : {}),
-  ...(FIX.supradrift ? { 'toyoter-soopra': [7, 3, 4, 4, 8] } : {}),
-  ...(FIX.zdrift ? { 'nissun-350zed': [6, 3, 4, 4, 8] } : {}),
-  ...(FIX.e46drift ? { 'em3-e46': [7, 3, 4, 4, 8] } : {}),
+  // roster levels)
+  'drift-s13': [5, 3, 4, 4, 8],
+  'sylvya-s15': [6, 3, 4, 4, 8],
+  'madza-rx7': [6, 3, 4, 4, 8],
+  'toyoter-chasah': [6, 3, 4, 4, 8],
+  'nissun-skylane': [6, 3, 4, 4, 8],
+  'toyoter-soopra': [7, 3, 4, 4, 8],
+  'nissun-350zed': [6, 3, 4, 4, 8],
+  'em3-e46': [7, 3, 4, 4, 8],
   // car batch 17: the new road Twingo's stock, and the Fiester's and Passatt's (their roster
-  // levels) while their switch is on
-  ...(FIX.twingo ? { 'renolt-twingo': [4, 3, 4, 4, 8] } : {}),
-  ...(FIX.fiestar4 ? { 'fiester-mk7': [3, 3, 3, 3, 8] } : {}),
-  ...(FIX.passattfr ? { 'folks-passatt20': [3, 3, 3, 4, 8] } : {}),
+  // levels)
+  'renolt-twingo': [4, 3, 4, 4, 8],
+  'fiester-mk7': [3, 3, 3, 3, 8],
+  'folks-passatt20': [3, 3, 3, 4, 8],
 };
 // the folkrace cars: their cage and roof board are painted in (rxcarlooks.ts folkRoof)
 const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk',
-  ...(FIX.passattfr ? ['folks-passatt20'] : [])]);
+  'folks-passatt20']);
 
 /**
- * Whether a car is drawn and run as its road version (the switch on and the car one of the pairs).
+ * Whether a car is drawn and run as its road version (the car one of the pairs).
  * @param carId the roster id (an AI's "id#n" too)
  * @returns true for a road version
  */

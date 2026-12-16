@@ -6,7 +6,6 @@
 // tools/lib/realfigures.mjs). The Soopra, 350Zed and Em3 keep their roster rows as their road cars.
 import type { RosterRow } from './cars.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
-import { FIX } from './core/fixes.ts';
 
 // Nissan Silvia K's S13 (1991-93, SR20DET, five-speed, RWD, JDM; the brief's 151 kW and ~1,200
 // kg): the 1,998 cc turbo four along the front. EST: the torque (275 Nm at 4,000-4,800), the 6,000
@@ -122,14 +121,13 @@ const tyreOf = (width: number, aspect: number, rim: number, rear = width): Tyre 
 
 /** Each road version's tyres as drawn (m: front and rear widths, the diameter, the rim). */
 export const BATCH16_ROAD_TYRE: Record<string, Tyre> = {
-  ...(FIX.s13road ? { 'drift-s13': tyreOf(205, 55, 15) } : {}),
-  ...(FIX.s15 ? { 'sylvya-s15': tyreOf(205, 55, 16) } : {}),
-  ...(FIX.rx7 ? { 'madza-rx7': tyreOf(225, 50, 16) } : {}),
-  ...(FIX.chaser ? { 'toyoter-chasah': tyreOf(205, 55, 16) } : {}),
-  ...(FIX.skyline ? { 'nissun-skylane': tyreOf(215, 50, 16) } : {}),
+  'drift-s13': tyreOf(205, 55, 15),
+  'sylvya-s15': tyreOf(205, 55, 16),
+  'madza-rx7': tyreOf(225, 50, 16),
+  'toyoter-chasah': tyreOf(205, 55, 16),
+  'nissun-skylane': tyreOf(215, 50, 16),
   // the roster cars that gain a drift build: their road tyres as the roster draws them
-  ...(FIX.supradrift ? { 'toyoter-soopra': { wF: 0.235, wR: 0.255, dia: 0.638, rim: 0.432 } }
-    : {}),
-  ...(FIX.zdrift ? { 'nissun-350zed': { wF: 0.225, wR: 0.245, dia: 0.678, rim: 0.457 } } : {}),
-  ...(FIX.e46drift ? { 'em3-e46': { wF: 0.225, wR: 0.255, dia: 0.661, rim: 0.457 } } : {}),
+  'toyoter-soopra': { wF: 0.235, wR: 0.255, dia: 0.638, rim: 0.432 },
+  'nissun-350zed': { wF: 0.225, wR: 0.245, dia: 0.678, rim: 0.457 },
+  'em3-e46': { wF: 0.225, wR: 0.255, dia: 0.661, rim: 0.457 },
 };

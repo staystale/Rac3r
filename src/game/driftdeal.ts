@@ -1,7 +1,7 @@
 // game/driftdeal.ts - HOW A DRIFT EVENT DEALS ITS CARS (?driftevent, docs/specs/drift.md 10): a
 // pro drift event is run by DRIFT-SPEC cars at their race levels, the field and you. Dealt without
 // it (the plain VS AI deal) every AI was your own car id (AI CARS: same) or your class's, each at
-// its ROAD stock (a road car's physics: 151 kW with ?s13road), because a build is only dealt at its
+// its ROAD stock (a road car's physics: 151 kW), because a build is only dealt at its
 // race levels where the player is in a class with builds or ?buildlist names builds, and the Drift
 // Pro class has plain cars. Pure but for the reads of the roster and the levels.
 import { FIX } from "../core/fixes.ts";
@@ -15,7 +15,7 @@ import type { CarLevels } from "../carlevels.ts";
 
 /**
  * The Drift Pro series' cars (carclass.ts: family drift, type Pro): its own cars and, with the road
- * versions moved out (?s13road ...), its builds.
+ * versions moved out, its builds.
  * @returns roster ids
  */
 function seriesCars(): string[] {
@@ -68,7 +68,7 @@ export function wantsDriftBuild(carId: string, levels: CarLevels | null | undefi
 
 /**
  * Fits a car at its drift build: its race levels' mods, faults and spec (the steering lock, rear
- * axle and no aids with ?driftspec).
+ * axle and no aids).
  * @param car the car
  * @param carId the roster id
  * @returns the levels it is fitted at, or null (not a series car)

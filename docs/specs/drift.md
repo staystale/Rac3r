@@ -350,15 +350,15 @@ against 53 without, d0 51 against 48, inside the noise but never worse.
 your class's cars (AI CARS: class), each made by `makeCar(id)` at its STOCK row. A build is dealt at its race levels only
 where `rallyField` holds: your levels put you in a class that has builds (`buildClassAt`), or `?buildlist` is on and your
 class has builds (`fieldHasBuilds`), or the race has an upgrade spec (`aiBuildFor`). The Drift Pro class has plain
-`cars` and, with the road versions moved out (`?s13road` ...), the drift cars are `builds` of it, reached at their
+`cars` and, with the road versions moved out, the drift cars are `builds` of it, reached at their
 race levels [8,6,7,7,8] (the E46 [7,6,7,7,8]); none of the three held at a drift event, so every AI was the road
 version (S13: 151 kW, steerMax 0.56, ABS and TCS on the others) and, with the switches off, the old drift row (0.85 lock,
 no aids). Your car was fitted from the garage levels (stock unless you picked others). The tuning of rounds 1 and 2
 was on that old row (`makeCar('drift-s13')`, no switches): it is NOT the drift-spec car.
 ### 10.2 The dealing (behind ?driftevent; `game/driftdeal.ts`, hooked in `game/grid.ts`)
 - the field: ids from the Drift Pro series (`carclass.ts` family drift, type Pro: its cars and its builds), a shuffled
-  deck dealt in turn; all fitted at their race levels (`fitDriftBuild`: levelMods, faultMods, rally/drift spec with
-  `?driftspec`: the row's steering lock, rear axle, no aids, yaw inertia). Measured (`cy-deal.mjs`, race levels):
+  deck dealt in turn; all fitted at their race levels (`fitDriftBuild`: levelMods, faultMods, rally/drift spec:
+  the row's steering lock, rear axle, no aids, yaw inertia). Measured (`cy-deal.mjs`, race levels):
   S13 mods.power x2.79 (421 kW, 1200 kg, lock 0.85, no aids), S15 x2.17, RX-7 x1.58, Chaser x1.70, Skyline x2.02,
   Supra x1.73, 350Z x1.93, E46 x1.00 (its row), all lock 0.85, aids off.
 - you: a series car left at its STOCK levels is fitted at its drift build when the event starts (`fitPlayerDrift`);
@@ -411,7 +411,7 @@ spins up to 19 / 20 at d3 / d4, mean pts (all) 4.6 / 4.2 / 6.7 / 7.3 / 8.5: more
 ### 10.7 Round 4 (CY): is the angle limit PHYSICS or CONTROLLER? (a measurement; no physics changed)
 Tools: `tools/scratch/cy-pan.mjs` (open loop: a steady circle at V, an initiation, a PD hold of the body angle, the rear
 axle's telemetry), `cy-panai.mjs` (the slide controller on the pan at race spec, the telemetry averaged over the held
-slide). The S13 at race levels, ?driftspec, aids off: mods.power 2.79 = 421 kW, 1200 kg, lock 0.85, mu 1.18,
+slide). The S13 at race levels, aids off: mods.power 2.79 = 421 kW, 1200 kg, lock 0.85, mu 1.18,
 gears 3.32 / 1.90 / 1.31 / 1.00 / 0.75, final 4.25, wheel R 0.303 (redline 7200 rpm: tops 16.2 / 28.3 / 41.1 m/s in 1 / 2 / 3).
 - CAN IT REACH 30 deg+ AT 15-21 m/s? YES, open loop: full lock plus throttle reaches 41-51 deg; the handbrake then power
   reaches 47-54 deg (54 / 49 / 47 at 15 / 18 / 21 m/s); a feint then lock only 16-17 deg; in 3rd gear (manual) the feint reaches 36

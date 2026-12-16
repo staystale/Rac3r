@@ -1,4 +1,4 @@
-// driftspec.ts - THE DRIFT BUILD'S SPEC (?driftspec): a road version's rally build overlays the
+// driftspec.ts - THE DRIFT BUILD'S SPEC: a road version's rally build overlays the
 // gearbox, final drive, drive and aero (carlevels.ts rallyBuildSpec); a DRIFT build also has to
 // carry what makes it a drift car - the angle kit's steering lock, the softer rear axle (its
 // cornering stiffnesses) and no driver aids from its race SUSPENSION level, and the yaw inertia of
@@ -20,11 +20,11 @@ export interface DriftSpec {
  * @param race its race row
  * @param raceLevels the race build's levels (the levels it is reached at)
  * @param levels the car's levels
- * @returns the fields to set, or null (switch off, not a drift row, no levels)
+ * @returns the fields to set, or null (not a drift row, no levels)
  */
 export function driftSpecOf(road: RosterRow, race: RosterRow, raceLevels: CarLevels,
   levels: CarLevels | null): DriftSpec | null {
-  if (!FIX.driftspec || !levels || race.steerMax === undefined) return null;
+  if (!levels || race.steerMax === undefined) return null;
   const out: DriftSpec = {};
   if (levels.suspension >= raceLevels.suspension) {
     // (?upvariety: the lock is the SUSPENSION ladder's, level 10 the car's own limit)

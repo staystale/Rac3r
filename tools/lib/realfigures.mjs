@@ -37,7 +37,7 @@ export const REAL_FIGURES = {
     note: 'no sure figures' },
   'rx-super': { real: 'Ford Fiesta RX (World RX supercar)', topKph: null, zeroTo100: 1.9,
     note: '0-100 the class\'s quoted figure (EST, on a mixed surface)' },
-  // (with ?s13road the road car; its Drift Pro row is a build: no sure figures)
+  // (the road car; its Drift Pro row is a build: no sure figures)
   'drift-s13': { real: 'Nissan Silvia K\'s S13 2.0 T SR20DET (1991-93, 5MT, RWD, JDM); drift: a pro drift S13 build', topKph: 225,
     zeroTo100: 6.5, note: 'the brief: 151 kW, ~1,200 kg; top speed and 0-100 EST (no page opened); drift row 445 kW, 1,220 kg a build, no sure figures' },
   'f2-rwd': { real: 'Dallara F2 (2018)', topKph: 335, zeroTo100: 2.9, note: '0-100 EST' },
@@ -101,7 +101,7 @@ export const REAL_FIGURES = {
   'seat-ibiza': { real: 'Seat Ibiza Mk4 (6J) 1.4 16v 85 PS 5-door (2008-17, 5MT)', topKph: 177,
     zeroTo100: 12.2, note: 'Seat; auto-data.net' },
   'fiester-mk7': { real: 'Ford Fiesta Mk7 1.25 Duratec 82 PS 5-door (2008-17, 5MT)', topKph: 168,
-    zeroTo100: 13.3, note: 'auto-data.net; Top Gear; Honest John' /* the road car as before; the Rally4 build (car batch 17, ?fiestar4): the brief ~153 kW, ~1,090 kg, FWD, EST for the real car; every other figure EST (no page opened) */ },
+    zeroTo100: 13.3, note: 'auto-data.net; Top Gear; Honest John' /* the road car as before; the Rally4 build (car batch 17): the brief ~153 kW, ~1,090 kg, FWD, EST for the real car; every other figure EST (no page opened) */ },
   'coarsa-c': { real: 'Vauxhall Corsa C 1.2 16V 75 PS SXi 5-door (2000-06, 5MT)', topKph: 171,
     zeroTo100: 12.0, note: 'Top Gear (0-62 mph); auto-data.net; Super 1600 build (car batch 15): the brief 1.6 L NA ~150 kW EST, ~1,000 kg EST, FWD; every other figure EST (no page opened)' },
   'pollo-6r': { real: 'Volkswagen Polo Mk5 (6R) 1.2 60 PS 5-door (2009-14, 5MT)', topKph: 157,
@@ -321,7 +321,7 @@ export const REAL_FIGURES = {
   'pugoat-306est': { real: 'Peugeot 306 Break 1.6 (TU5, 1997-2002, 5MT, FWD)', topKph: 172,
     zeroTo100: 13.5, note: 'dimensions Wikipedia; power, top speed and 0-100 EST (from memory)' },
   'folks-passatt20': { real: 'Volkswagen Passat B5.5 Variant 2.0 20v ALT 125 PS (2001-05, 5MT, FWD)', topKph: 204,
-    zeroTo100: 10.3, note: 'Wikipedia: 96 kW at 5,700, 195 Nm at 3,300, 204 km/h, 0-100 10.3 s' /* the road car as before; the folkrace build (car batch 17, ?passattfr): the brief ~120 kW, ~1,100 kg, EST for the real car; every other figure EST */ },
+    zeroTo100: 10.3, note: 'Wikipedia: 96 kW at 5,700, 195 Nm at 3,300, 204 km/h, 0-100 10.3 s' /* the road car as before; the folkrace build (car batch 17): the brief ~120 kW, ~1,100 kg, EST for the real car; every other figure EST */ },
   'fjord-mondayoest': { real: 'Ford Mondeo (Mk4) Estate 2.0 Duratec 145 PS (2007-10, 5MT, FWD)', topKph: 210,
     zeroTo100: 9.9, note: 'auto-data.net Mondeo III wagon 2.0 i 16V 145hp: 210 km/h, 9.9 s, 1,402 kg' },
   'ordi-arrs4avant': { real: 'Audi RS 4 Avant B5 2.7 V6 biturbo 380 PS (2000-01, 6MT, quattro)', topKph: 250,
