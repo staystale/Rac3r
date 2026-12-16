@@ -150,7 +150,8 @@ export function aheadCap(car: AiCar, cars: AiCar[] | undefined): number {
  */
 function decide(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState) {
   const holder = car as ParkCar;
-  const ring = { pts: drv.main.pts, spacingM: drv.main.sp, at: drv.state.i! };
+  // (a roaming car has no ring: its trips are scored from where it is)
+  const ring = drv.roads ? null : { pts: drv.main.pts, spacingM: drv.main.sp, at: drv.state.i! };
   const others = (ctx.cars ?? []) as ParkCar[];
   const busyLots = others.flatMap((other) => (other._parkMover ? [other._parkMover] : []));
   const pick = pickBay(drv.level, ring, carPlanOf(car), { self: holder, others, busyLots },
@@ -166,6 +167,31 @@ function decide(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState) {
   park.phase = 'brake';
   park.attempts++;
   park.startedAt = drv.state.t;
+}
+
+/**
+ * A roaming car decides to park: a bay picked and the trip planned, or nothing (the car goes on
+ * roaming). The trip starts (startParkIn) when the car has driven the graph's roads to where the
+ * lot's road leaves them.
+ * @param drv the roaming car's host
+ * @param car the car
+ * @param ctx what the game tells it
+ * @returns the pick, or null when no bay is free and reachable
+ */
+export function planPark(drv: ParkHost, car: AiCar, ctx: DriveCtx): Pick | null {
+  const park = parkStateOf(drv);
+  park.pick = null;
+  decide(drv, car, ctx, park);
+  return park.pick;
+}
+
+/**
+ * A roaming car at the end of its roads starts the drive in: its lot's road, the aisle, the bay.
+ * @param drv the car's host
+ * @param car the car
+ */
+export function startParkIn(drv: ParkHost, car: AiCar) {
+  startIn(drv, car, parkStateOf(drv));
 }
 
 /**
@@ -205,7 +231,9 @@ function startIn(drv: ParkHost, car: AiCar, park: ParkState) {
   const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
   const pts = [car.x - cos * plan.rearToMiddleM, car.y - sin * plan.rearToMiddleM];
   const road: number[] = [];
-  for (let i = pick.road.length - 4; i >= 0; i -= 2) road.push(pick.road[i], pick.road[i + 1]);
+  // (a roaming car's road ends where the graph's roads are, not at the ring)
+  const lastAt = drv.roads ? drv.roads.keepRoad(pick.road) - 2 : pick.road.length - 4;
+  for (let i = lastAt; i >= 0; i -= 2) road.push(pick.road[i], pick.road[i + 1]);
   dropStub(road, pick.wayIn);
   pts.push(...keepLeftOnRoad(drv.level, [pts[0], pts[1], ...road], LANE_OFFSET_M).slice(2));
   pts.push(...pick.wayIn.points);
@@ -351,7 +379,8 @@ function startOut(drv: ParkHost, park: ParkState) {
     pick.exit.side, AISLE_JOIN_M));
   pts.push(pick.exit.x, pick.exit.y);
   const outRoad = pick.exit.road;
-  pts.push(...keepLeftOnRoad(drv.level, outRoad.slice(0, outRoad.length - 2), LANE_OFFSET_M));
+  const outEnd = drv.roads ? drv.roads.keepRoad(outRoad) : outRoad.length - 2;
+  pts.push(...keepLeftOnRoad(drv.level, outRoad.slice(0, outEnd), LANE_OFFSET_M));
   const course = buildCourse(pts, 1, { topSpeed: ROAD_MPS, endSpeed: 0 }, 2);
   limitNearBays(course, drv.level.bays ?? []);
   park.course = course;
@@ -388,7 +417,7 @@ function startMerge(drv: ParkHost, car: AiCar, park: ParkState) {
 function handBack(drv: ParkHost, car: AiCar, park: ParkState) {
   const state = drv.state;
   state.path = drv.main;
-  state.i = nearestIdx(drv.main.pts, car.x, car.y);
+  state.i = drv.roads ? null : nearestIdx(drv.main.pts, car.x, car.y);
   state.dodge = 0; state.slowT = 0; state.outN = 0; state.heldT = 0; state.revUntil = 0;
   state.giveUp = false;
   (car as ParkCar)._parkBay = null;
@@ -498,7 +527,8 @@ function arrived(drv: ParkHost, car: AiCar, park: ParkState) {
     angleRad: square.angleRad,
     seconds: drv.state.t - park.startedAt, rejoined: false });
   if (park.records.length > 64) park.records.shift();
-  park.until = drv.state.t + between(park.rnd, STAND_S);
+  // (a roaming car stays until the site wakes it: ai/roamBalance.ts)
+  park.until = drv.roads ? Infinity : drv.state.t + between(park.rnd, STAND_S);
   park.phase = 'stand';
   // (?parkedsys: the engine goes off in the bay; the request starts it START_S before it leaves)
   if (FIX.parkedsys) parkCar(car, { request: true }, 'park');
@@ -553,6 +583,20 @@ function standStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt
 }
 
 /**
+ * A car waiting at the road's end for a gap: on a ring it merges when none is coming; a roaming
+ * car goes back to the graph's roads when no car is coming along them.
+ * @param drv the driver
+ * @param car the car
+ * @param ctx what the game tells it
+ * @param park the state
+ */
+function waitStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState) {
+  if (drv.roads) {
+    if (!drv.roads.isJoinBusy(car)) handBack(drv, car, park);
+  } else if (!ringComing(drv, park.pick!, car, ctx.cars)) startMerge(drv, car, park);
+}
+
+/**
  * The step of the phases in which this state drives.
  * @param drv the driver
  * @param car the car
@@ -569,7 +613,7 @@ function driveStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt
   else if (park.phase === 'out' && driveCourse(car, park, ctx, true)) park.phase = 'wait';
   else if (park.phase === 'wait') {
     holdStill(park.controls);
-    if (!ringComing(drv, pick, car, ctx.cars)) startMerge(drv, car, park);
+    waitStep(drv, car, ctx, park);
   } else if (park.phase === 'merge' && driveCourse(car, park, ctx, false)) {
     handBack(drv, car, park);
   }
@@ -585,6 +629,8 @@ function driveStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt
  */
 function ringStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState): boolean {
   const state = drv.state;
+  // (a roaming car drives its roads itself, and starts the trip in at their end)
+  if (drv.roads && (park.phase === 'ring' || park.phase === 'brake')) return false;
   if (park.phase === 'ring') {
     if (state.t >= park.nextAt && state.path === drv.main && state.i !== null
       && Math.hypot(car.vx, car.vy) > 1) decide(drv, car, ctx, park);

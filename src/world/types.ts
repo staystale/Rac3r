@@ -551,7 +551,7 @@ export interface Level {
   _layout?: number;   // highway.ts
   barriers?: Barrier[];
   bays?: import("./bays.ts").Bay[];   // parking bays
-  learners?: import("./learners.ts").Learners;   // learner traffic loops (?tctraffic)
+  learners?: import("./learners.ts").Learners;   // learner traffic (?tctraffic)
   solids?: Solid[];
   crossings?: Crossing[];   // its drivable bridges and tunnels (world/crossings.ts)
   paint: Paint[];
@@ -725,7 +725,7 @@ export interface Lane {
   pts: Point[];
   width: number;
   surface: Surface;
-  out?: number;   // gravel traps only (see Trap)
+  out?: number; oneWay?: boolean;   // out: gravel traps only (see Trap); oneWay: driven as it runs
   _s?: number;   // highway.ts: the road distance it is dropped behind with
   field?: number;   // highway/fields.ts: the field (village) it belongs to
   // a canyon's rock wall (highway/canyon.ts): the rock behind its face, and its strata lines

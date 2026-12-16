@@ -435,20 +435,23 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'tctraffic',
     added: '2026-12-15',
-    name: 'Test Centre: learner traffic, no racer AI (slow cars that park and pull out)',
+    name: 'Test Centre: roaming learner traffic (slow cars roam every road, park, wait, wake)',
     where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tclicence=1&tctraffic=1: TRACK SELECT, TEST '
       + 'GROUNDS, TEST CENTRE (try &ai=4: it does nothing there)',
-    try: 'About ten slow cars (most with L plates) drive the ring and the spine road at about '
-      + '30 km/h. Watch the top roundabout: a car coming up to it waits at its line while one '
-      + 'is coming round. Now and then one slows, turns into a car park, parks in a free bay '
-      + 'nose first, waits, backs out and rejoins; and a car standing in a bay wakes (a second, '
-      + 'silent), backs out and drives on. Drive in front of them, beside them and across the '
-      + 'roundabout: do they hold back and wait for you instead of hitting you?',
-    wrong: 'A car that rams you or another car, a car stopped dead on the road or in a lot, '
-      + 'two cars locked nose to nose, a car that drives onto the grass or over the bays, a car '
-      + 'that does not give way to one on the roundabout, a car that wakes by itself when you '
-      + 'bump it, racer cars on a grid with the AI count set, or anything different with the '
-      + 'switch off.',
+    try: 'A handful of slow cars (most with L plates, about 30 km/h) wander the whole site: the '
+      + 'ring, the cross road, Park Street, Elm Road, Oak Close, the dual carriageway, keeping '
+      + 'left. They are never in a procession or a race. Now and then one turns into a car park '
+      + 'or a kerb, parks (nose in, backed in, or alongside), its engine goes off and it waits. '
+      + 'Soon after, another parked car somewhere wakes (a second, silent), backs out and '
+      + 'wanders off. Watch the roundabouts and the side roads: a car waits at its line while '
+      + 'one is coming. Drive in front of them, beside them and across a roundabout: do they hold '
+      + 'back and wait for you instead of hitting you?',
+    wrong: 'Cars all going the same way in a line round one loop, a road no car ever uses, a '
+      + 'site with nothing moving or everything moving, a car that rams you or another car, a car '
+      + 'stopped dead on the road or in a lot, two cars locked nose to nose, a car that drives '
+      + 'onto the grass or over the bays, a car that does not give way, a parked car that wakes '
+      + 'by itself when you bump it or right beside you, a mission bay taken by a car, racer cars '
+      + 'on a grid with the AI count set, or anything different with the switch off.',
   },
   {
     id: 'tcmissions',
