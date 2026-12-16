@@ -12,6 +12,8 @@ const want = (process.argv[3] || '').split(',').filter(Boolean);
 const size = (process.argv[4] || '844x390').split('x').map(Number);
 const FAULT = process.argv[5] !== '0';
 const RUNS = +(process.argv[6] || 10);
+import fs from 'node:fs';
+fs.mkdirSync(outDir, { recursive: true });
 const srv = await startServer();
 const browser = await launchBrowser({ args: ['--js-flags=--expose-gc'] });
 const page = await (await browser.newContext({ viewport: { width: size[0], height: size[1] },
