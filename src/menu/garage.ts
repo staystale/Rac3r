@@ -382,14 +382,13 @@ function showPaintShop(menu: Menu, rimsMode = false) {
   const rows: [keyof ShopLivery, HTMLButtonElement[]][] = [];
   const geo = wheelGeo(carId), wheel = rimsMode ? wheelPreview(left, geo) : null;
   const showLivery = () => {
-    if (lift) drawLift(lift, menu.api.carSprite(carId, FIX.racenum ? { ...cur, num: 0 } : cur));
+    if (lift) drawLift(lift, menu.api.carSprite(carId, { ...cur, num: 0 }));
     if (wheel) {
       const wctx = wheel.getContext('2d')!;
       wctx.clearRect(0, 0, wheel.width, wheel.height);
       drawWheelFace(wctx, wheel.width, rimColour(cur.rims) || stock.rim || STOCK_RIM, cur.spokes,
         geo);
     }
-    if (numL) numL.textContent = cur.num ? '#' + cur.num : 'NO NUMBER';
     for (const [field, list] of rows) for (const button of list) button.style.outline =
       button.dataset.c === cur[field] ? '3px solid ' + MENU_COL.pick : 'none';
   };
@@ -413,7 +412,6 @@ function showPaintShop(menu: Menu, rimsMode = false) {
     row('SECOND', 'trim', picks);
     row('THIRD', 'third', picks);
   }
-  const numL = rimsMode || FIX.racenum ? null : numberRow(menu, left, cur, () => showLivery());
   const buttonRow = addElement(panel, 'div', '', 'row');
   addButton(menu, buttonRow, 'STOCK', () => {
     Object.assign(cur, rimsMode ? { rims: '', spokes: '' } : { ...stockLivery, rims: cur.rims,
@@ -484,31 +482,6 @@ function wheelPreview(left: HTMLElement, geo: WheelGeo) {
   holder.appendChild(wheel);
   addElement(holder, 'div', 'YOUR WHEEL, LYING LOOSE', 'sub');
   return wheel;
-}
-
-/**
- * The paint shop's race NUMBER row: -10, -, the number, +, +10.
- * @param menu the menu context
- * @param left the column it goes in
- * @param cur the working livery
- * @param changed called after each change
- * @returns the number's label
- */
-function numberRow(menu: Menu, left: HTMLElement, cur: { num: number }, changed: () => void) {
-  const numRow = addElement(left, 'div', '', 'row');
-  numRow.style.marginTop = '8px';
-  const step = (change: number) => () => {
-    cur.num = Math.max(0, Math.min(99, cur.num + change));
-    changed();
-  };
-  addButton(menu, numRow, '−10', step(-10));
-  addButton(menu, numRow, '−', step(-1));
-  const numL = addElement(numRow, 'div', '');
-  numL.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;\
-font-size:15px';
-  addButton(menu, numRow, '+', step(1));
-  addButton(menu, numRow, '+10', step(10));
-  return numL;
 }
 
 /**

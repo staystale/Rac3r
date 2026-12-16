@@ -2,7 +2,6 @@
 // driver name (the surname alone, cut with an ellipsis, on a phone-portrait screen), the player
 // the name set in SETTINGS (YOU when none). Off: #number and YOU, as before; with ?racenum a
 // number is written bare (14, 7 LOBE: in the pixel font #14 reads like a price).
-import { FIX } from '../core/fixes.ts';
 import type { ResultRow } from './menutypes.ts';
 import type { Profile } from './profile.ts';
 
@@ -32,12 +31,12 @@ function narrowCap(base: number): number {
 }
 
 /**
- * A racer's number as the results write it: bare with ?racenum, else with its #.
+ * A racer's number as the results write it: bare.
  * @param num the number
  * @returns the text
  */
 function numText(num: number): string {
-  return FIX.racenum ? String(num) : '#' + num;
+  return String(num);
 }
 
 /**
@@ -46,19 +45,17 @@ function numText(num: number): string {
  * @param profile the profile (the name the player set in SETTINGS)
  * @param cap the most letters of a name on a 390 px screen
  * @param podium true for a podium step: the name alone, cut to the cap on every screen
- * @returns YOU or the number, or with ?names the driver name too (your row: number first, ?racenum)
+ * @returns the driver name (your row: your number first)
  */
 export function racerLabel(racer: ResultRow, profile: Profile, cap: number,
   podium = false): string {
-  const worn = FIX.racenum && racer.player ? racer.car.spec.num || 0 : 0;
-  if (worn && !FIX.names) return numText(worn);
+  const worn = racer.player ? racer.car.spec.num || 0 : 0;
   if (worn && !podium) return numText(worn) + ' ' + ownLabel(racer, profile, cap, podium);
   return ownLabel(racer, profile, cap, podium);
 }
 
-/** The label before ?racenum's own number goes on the player's row. */
+/** The label before your own number goes on the player's row. */
 function ownLabel(racer: ResultRow, profile: Profile, cap: number, podium: boolean): string {
-  if (!FIX.names) return racer.player ? 'YOU' : numText(racer.num);
   const own = profile.name || 'YOU', full = racer.car.driverName;
   const narrow = podium || window.innerWidth <= NARROW_PX;
   const room = podium ? cap : narrowCap(cap);

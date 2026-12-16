@@ -80,7 +80,10 @@
 // ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
 // panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3, aiwide,
 // wrclabel and stones2 passed 12-15; projtime, driftevent, drift, tctraffic, tcmissions,
-// conekerb and ghostdodge passed 12-16.)
+// conekerb, ghostdodge, tcminimap, tyrerange, hwtracks, crestsign and mugello passed 12-16; then
+// tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
+// startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
+// fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16.)
 import { envValue } from './debug.ts';
 
 /**
@@ -95,79 +98,16 @@ export function atLoad(name: string): boolean {
     || envValue(name.toUpperCase()) === '1';
 }
 
-/**
- * A numeric switch read as this module loads (a test dial): the page's ?name=0.5, or NAME=0.5
- * for the node tools; clamped to 0..1, 0 when absent.
- * @param name the switch
- * @returns the dial, 0..1
- */
-export function dialAtLoad(name: string): number {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const raw = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  const value = Number(raw);
-  return raw == null || !Number.isFinite(value) ? 0 : Math.min(1, Math.max(0, value));
-}
-
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?hockenheim=1: Hockenheem, the Hockenheimring (Germany) at 1/2 of real length - the GP layout
-  // since 2002 (4.574 km): the Parabolika, the Spitzkehre hairpin, the Motodrom stadium; listed
-  // with the F1 circuits (world/levels/hockenheim-venue.ts)
-  hockenheim: atLoad('hockenheim'),
-  // ?driftrec=1 (with ?report=1; owner 12-15, drift round 6 step 1): your
-  // qualifying runs are recorded (game/driftrec.ts) and each posted ONCE at its end as a
-  // "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns from you; off,
-  // nothing is sampled or posted
+  // ?driftrec=1 (with ?report=1; owner 12-15, drift round 6 step 1; a DEV TOOL, not part of the
+  // game, owner 12-16): your qualifying runs are recorded (game/driftrec.ts) and each posted ONCE
+  // at its end as a "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns
+  // from you; off, nothing is sampled or posted
   driftrec: atLoad('driftrec'),
-  // ?dakar456=1 (owner 12-13: more Dakar stages, a rocky canyon, a dune sea and a dried salt lake,
-  // each its own time of day): the menu lists Pairs-Dakkar 4, 5 and 6, built by the same
-  // generator with a theme of how much of each feature it lays (dakartheme.ts); off, the three
-  // stages are as they were
-  dakar456: atLoad('dakar456'),
-  // ?softedge=1 (owner 12-14): the edge of every patch of loose ground (the Dakar salt lake's
-  // pale crust, a sand or grass spot laid on a level) speckles into its neighbour with the same
-  // squares the blend patches are (world/blend.ts addPatchEdgePatches); off, the ellipse edge is
-  // a clean cut
-  softedge: atLoad('softedge'),
-  // ?saltwear=1 (owner 12-14): the salt lake is a ground of its own, SALT CRUST (world/
-  // surfaces.ts): the dirt's grip, and a wear rule of the same kind as the others' - two passes
-  // break the crust through to the dirt, by the dirt's own mud chance to mud when damp; off, the
-  // pale patches are plain dirt
-  saltwear: atLoad('saltwear'),
-  // ?fluidsoak=1 (owner 12-14): oil, fuel and milk soak into soft ground (sand, gravel, dirt,
-  // grass, mud, snow, the salt crust): they spread less, a stain fades from the ground in seconds
-  // (world/oil.ts SOAK_S), darker than the liquid's own colour; each liquid's splash and bow wave
-  // use its own colours (render/coverlooks.ts SPLASH_LOOK); off, as before
-  fluidsoak: atLoad('fluidsoak'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
-  // ?turinigrade=0.5 (owner 12-13: Turini's snowy hills are too steep to climb, even on studs): a
-  // dial 0..1 that scales the stage's whole climb (the rise after the hairpin flattening) to that
-  // share of today's; 0 / absent leaves the stage as it was (world/levels/turini.ts)
-  turinigrade: dialAtLoad('turinigrade'),
-  // ?resultspen=1 (owner 12-13: penalties written but not applied to the places): the results
-  // table's TIME is the time as driven, PEN the penalty, GAP and the order from both (a TOTAL
-  // column where it fits); a stage car's predicted time (home before your green, or not yet
-  // started when you finish) gets its driver's own spread, so a field at the pace cap does not
-  // finish on one identical time (game/grid.ts, menu/race.ts)
-  resultspen: atLoad('resultspen'),
-  // ?lplates=1: the Kiya Pickanto wears learner plates (a white square with a red L) on its front
-  // and rear edges; with ?lroof=1 also a driving-school roof sign (render/lplates.ts)
-  lplates: atLoad('lplates'),
-  lroof: atLoad('lroof'),
-  // ?parkedsys=1: ONE PARKED-VEHICLE SYSTEM (ai/standing.ts, docs/specs/parked-vehicles.md): every
-  // car the game stops and lets go (the Test Centre's bay cars, breakdowns, fuel stops, waiting
-  // police, an AI parked in a bay) is parked with its engine OFF (car.engineOff): no exhaust, no
-  // backfires, no engine voice, no throttle, no lights, held by the handbrake; it wakes only by its
-  // own rule (a timer, an event, a request), starts for 1 s, then goes. A bump only shoves it.
-  // Off, every car stands as before
-  parkedsys: atLoad('parkedsys'),
-  // ?tclicence=1: in the Test Centre every car wears L plates, front and rear, at its real
-  // nose and tail; the other cars there also carry the driving-school roof sign, yours does not
-  // (render/lplates.ts wearsLPlates is the one rule, to change when the licence takes them off)
-  tclicence: atLoad('tclicence'),
   // ?tcbusy=1 (with ?tcmap=1; owner 12-16: "even with traffic turned up full, not a lot on the Test
   // Centre"): the top of the setup's TRAFFIC slider is a busy learner site - more cars moving at
   // once, more parked, filled at the start not after minutes - up to what the roads and bays hold
@@ -187,14 +127,7 @@ export const FIX = {
   // a parallel park, back to the office; majors fail at once, five minors fail) (missions/
   // testcentre.ts); off, the four missions as they were
   tcmissions2: atLoad('tcmissions2'),
-  // ?tcfault=1 (with ?tcmissions2=1; owner 12-16: hitting another car fails you - but a learner
-  // that drives into YOU does not): a contact with a roaming learner car counts against you only
-  // when you closed on it - toward it at 1 m/s or more and at least as fast as it toward you
-  // (contactfault.ts, one rule for every mission); a learner's hit is not a major or a minor, the
-  // sheet NOTES it, and that learner stops and backs off a moment; hitting a parked car, a wall,
-  // a cone or a kerb is always yours; off, any car contact counts as before
-  tcfault: atLoad('tcfault'),
-  // ?tcexaminer=1 (with ?tcmissions2=1, and ?tcfault=1 where present; owner 12-16 night: "imagine
+  // ?tcexaminer=1 (with ?tcmissions2=1; owner 12-16 night: "imagine
   // it's from the examiner"): mission 5 has an EXAMINER who speaks through the walkthrough box a
   // few
   // seconds before each junction ("AT THE ROUNDABOUT, TAKE THE SECOND EXIT") and clears it when
@@ -204,26 +137,6 @@ export const FIX = {
   // over 1 s is a minor, the wrong side for 3 s or the wrong way round a roundabout a fail)
   // (missions/examiner.ts, missions/keepleft.ts); off, everything as before
   tcexaminer: atLoad('tcexaminer'),
-  // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
-  // mark's box is worked out once per level and tested against the view each frame
-  // (render/paintcull.ts); the pixels on screen are the same
-  markcull: atLoad('markcull'),
-  // ?estonia=1: the Estonia rally stage (Rally Estonia) in the menu: a fast gravel county road east
-  // of Elva with big authored jumps, pine and birch forest and open fields, traced from the map
-  // with its heights, half scale (world/levels/estonia.ts)
-  estonia: atLoad('estonia'),
-  // ?names=1 (owner 12-14): every AI racer has a driver name (a parody pun, drivernames.ts, dealt
-  // by the race's seed, game/gridnames.ts) shown with its number on the results table and podium;
-  // SETTINGS takes your own name (menu/namefield.ts, checked by namefilter.ts: swearing, slurs and
-  // spaced / dotted / leetspeak spellings turned down), kept in the profile, shown on your row
-  // (YOU when none)
-  names: atLoad('names'),
-  // ?racenum=1 (owner 12-14): ONE driver number 1-99 picked in SETTINGS beside your name (menu/
-  // racenumrow.ts, profile.raceNum), gone from the paint shop; the car wears it at every
-  // organised event (circuits, rallycross, stages, hill climbs, ovals: world/levels/category.ts
-  // isOrganised) and none in free driving (highway, Test Centre, test grounds); the AI field
-  // never uses it; your results row shows it
-  racenum: atLoad('racenum'),
   // ?buildlist=1 (owner 12-14): a car's class never changes; the race SERIES pages and pickers of
   // the Test-mode garage (BTCC, GT3, Group B ...) also list the road cars eligible for them (the
   // class's builds, carclass.ts) at race spec under their race names, each car once in a list;
@@ -238,34 +151,4 @@ export const FIX = {
   // AI plans its speed for the grip it has. Road cars at road levels and every car below its race
   // levels are unchanged
   racegrip: atLoad('racegrip'),
-  // ?startsound=1: an engine going from OFF to ON plays its start sound by its fuel (petrol: the
-  // small petrol start, diesel: the diesel van's; electric none) where the car is, as a world
-  // sound: a parked car woken (ai/standing.ts), a police car waking, the engine back after an
-  // engine death (a reset); a reset of a running car plays none (game/startsounds.ts)
-  startsound: atLoad('startsound'),
-  // ?rotary=1: the rotary engines (the RX-Sevven, the 787B) get a rotary engine voice of their
-  // own, the pulse rate following rotors x rpm / 60 (enginefamily.ts, tools/lib/rotarybake.mjs);
-  // off, they use the four-cylinder voice
-  rotary: atLoad('rotary'),
-  // ?upvariety=1 (owner 12-15: every car takes ALL 10 levels of every upgrade and improves at each,
-  // within its OWN limit): upgradeprofiles.ts gives each car the total gain at level 10 (power,
-  // weight shed, grip, gear change), shared over its levels from stock to 10 (upgradevariety.ts),
-  // and a build enters a race series by its actual spec - power to weight and drive against the
-  // series' own cars - not by level numbers (seriesspec.ts, carclass.ts buildClassAt)
-  upvariety: atLoad('upvariety'),
-  // ?aihandbrake=1 (owner 12-15: "the handbrake is an essential tool"): the one AI turns a bend the
-  // car cannot rotate through at a speed worth having (the grip's apex speed under 9.5 m/s, a turn
-  // of over 100 deg, on ground the rear bites on) with a handbrake pull timed to the bend and the
-  // driver's skill, entering it faster than the grip plan (ai/hairpinTurn.ts); off, the old fixed
-  // pull in an R < 25 corner (driverSteps.ts)
-  aihandbrake: atLoad('aihandbrake'),
-  // ?leakends=1 (owner 12-16, worker EJ: can every car's engine die): the radiator's crack and the
-  // sump's read the hit at THEIR end of the car - a tail or side radiator (the mid-engined cars')
-  // and a mid or rear engine the rear pair, a nose radiator and a front engine the front pair
-  // (physics/leakplaces.ts leakShares); off, every car's read the front pair only
-  leakends: atLoad('leakends'),
-  // ?nostubs=1 (owner 12-16: option B, "nothing at all"): an open-wheel car (F1, F2) that loses a
-  // wheel shows no dark hub stub where it was (render/cars.ts drawLostWheel); closed cars keep
-  // their snapped arms; off, the stub is drawn
-  nostubs: atLoad('nostubs'),
 };

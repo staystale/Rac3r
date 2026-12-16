@@ -20,7 +20,6 @@ import { LEVEL } from './world/state.ts';
 import { crashSpill, rollSpill } from './world/tankspill.ts';
 import { loadRoll, loadStruck, takeStruck } from './physics/cargoloose.ts';
 import { sumpAt, leakShares } from './physics/leakplaces.ts';
-import { FIX } from './core/fixes.ts';
 import { crashDebris, wheelBits, rollParts, crushedEngine, dragPull } from './world/debris.ts';
 import { mendHanging, stepHanging, type HangCar } from './world/hanging.ts';
 import { stepFaults, type FaultCar } from './physics/faults.ts';
@@ -253,11 +252,7 @@ function hardHitCorners(
 function crackLeaks(car: DamagedCar & EngineCar, size: { amt: number; radiator: number },
   weights: number[], rnd: () => number): void {
   const { amt, radiator } = size;
-  if (!FIX.leakends) {
-    crackOnHit(car, amt * Math.max(weights[0], weights[1]) * radiator, rnd);
-    return;
-  }
-  // (?leakends: each at its own end of the car: a tail or side radiator, a mid or rear engine)
+  // (each at its own end of the car: a tail or side radiator, a mid or rear engine)
   const ends = leakShares(car.spec.id || '', weights);
   crackOnHit(car, amt * ends.radiator * radiator, rnd, amt * ends.sump * radiator);
 }

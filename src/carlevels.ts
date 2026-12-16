@@ -21,7 +21,6 @@ import { BATCH16_RALLY } from './newcars23.ts';
 import { BATCH17_RALLY } from './newcars25.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
 import { driftSpecOf, type DriftSpec } from './driftspec.ts';
-import { FIX } from './core/fixes.ts';
 import { raceAeroOf } from './racegrip.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
 import { varietyMods } from './upgradevariety.ts';
@@ -779,11 +778,11 @@ export function levelModsToday(carId: string, levels: CarLevels | null): LevelMo
 }
 
 /**
- * The mods a car's levels set: the game's own (levelModsToday), or with ?upvariety the car's
+ * The mods a car's levels set: the game's own (levelModsToday) with the car's
  * upgrade profile over them (upgradevariety.ts: every car climbs to level 10 within its own limit).
  * @param carId the roster id
  * @param levels its levels (null: fixed spec)
  * @returns the mods
  */
 export const levelMods = (carId: string, levels: CarLevels | null): LevelMods =>
-  (FIX.upvariety ? varietyMods(carId, levels) : levelModsToday(carId, levels));
+  varietyMods(carId, levels);

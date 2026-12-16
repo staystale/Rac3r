@@ -73,9 +73,8 @@ import { SH_TYREWALL, SH_STARTWALL } from "./slidden-hill.ts";
 import { buildSpikes } from "./spikes.ts";
 import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
-import { dakarStageLevels, DAKAR_STAGES, DAKAR_STAGES_456 } from "../../dakar.ts";
+import { dakarStageLevels, DAKAR_STAGES } from "../../dakar.ts";
 import { turiniStageLevels } from "./turinirework.ts";
-import { FIX } from "../../core/fixes.ts";
 import { EBISOO_LEVEL } from "./drifttrack.ts";
 import { buildFafe, FAFE_KM_M, FAFE_NAME } from "./fafe.ts";
 import { buildPanzer, PANZER_KM_M, PANZER_NAME } from "./panzer.ts";
@@ -297,8 +296,8 @@ export const LEVELS: Level[] = [
   ...SUZUKA_LEVELS,
   // Yass Marina, the Yas Marina Circuit with its pit exit tunnel (yasmarina-venue.ts; passed 11-10)
   ...YASMARINA_LEVELS,
-  // ?hockenheim=1: Hockenheem, the Hockenheimring GP layout (hockenheim-venue.ts)
-  ...(FIX.hockenheim ? HOCKENHEIM_LEVELS : []),
+  // Hockenheem, the Hockenheimring GP layout (hockenheim-venue.ts; passed 12-16)
+  ...HOCKENHEIM_LEVELS,
   // Mugellow, the Mugello circuit GP layout (mugello-venue.ts; passed 12-16)
   ...MUGELLO_LEVELS,
   // Bathworst, the Mount Panorama Circuit (bathurst-venue.ts; passed 11-11)
@@ -434,9 +433,8 @@ export const LEVELS: Level[] = [
 LEVELS.push(...SST_LEVELS);
 
 // THE DAKAR STAGES (dakar.ts): open-desert stages from a seed, built on first use
-// (?dakar456: the canyon, the dune sea and the salt lake stages too)
-LEVELS.push(...dakarStageLevels(FIX.dakar456 ? [...DAKAR_STAGES, ...DAKAR_STAGES_456]
-  : DAKAR_STAGES));
+// (the canyon, the dune sea and the salt lake stages too: passed 12-16)
+LEVELS.push(...dakarStageLevels(DAKAR_STAGES));
 
 // COL DE TURNIP 1 AND 2 (turinirework.ts): the Monte-Carlo night stage in two, built on first use
 LEVELS.push(...turiniStageLevels());
@@ -472,7 +470,7 @@ LEVELS.push({ id: 'whaanga', name: WHAANGA_NAME, _lap: () => WHAANGA_KM_M,
 // THE TEST CENTRE (testcentre.ts): the learner-driver training ground
 LEVELS.push({ id: 'testcentre', name: TEST_CENTRE_NAME, _build: buildTestCentre } as Level);
 // CORSICA, MEXICO, JAPAN and CROATIA (corsica.ts, mexico.ts, japan.ts, croatia.ts): the tenth to
-// thirteenth traced WRC stages; ESTONIA (estonia.ts), the fourteenth, still behind its switch
+// thirteenth traced WRC stages; ESTONIA (estonia.ts), the fourteenth (passed 12-16)
 LEVELS.push({ id: 'corsica', name: CORSICA_NAME, _lap: () => CORSICA_KM_M,
   _build: buildCorsica } as Level);
 LEVELS.push({ id: 'mexico', name: MEXICO_NAME, _lap: () => MEXICO_KM_M,
@@ -483,5 +481,5 @@ LEVELS.push({ id: 'croatia', name: CROATIA_NAME, _lap: () => CROATIA_KM_M,
   _build: buildCroatia } as Level);
 // THE DRIFT TRACK (drifttrack.ts)
 LEVELS.push(EBISOO_LEVEL);
-if (FIX.estonia) LEVELS.push({ id: 'estonia', name: ESTONIA_NAME, _lap: () => ESTONIA_KM_M,
+LEVELS.push({ id: 'estonia', name: ESTONIA_NAME, _lap: () => ESTONIA_KM_M,
   _build: buildEstonia } as Level);

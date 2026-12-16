@@ -3,9 +3,8 @@
 // and the curls re-laid, the close legs pushed apart, nothing crossing). Stage 1 is the village
 // start to the cut, stage 2 the cut to the col; the cut sits on a straight with no other leg
 // near, so the stop zone after stage 1 and the run-up before stage 2 stay on clear ground. The
-// climb is baked at TURINI_GRADE (0.35 of the real rise; ?turinigrade is a test override) and
+// climb is baked at TURINI_GRADE (0.35 of the real rise) and
 // the dressing is kept off every leg by its whole footprint (turinifoot.ts).
-import { FIX } from '../../core/fixes.ts';
 import { fitClimbRoad } from './climbcurves.ts';
 import { flattenHairpinRise } from './hairpinrise.ts';
 import { straightOn } from './spikes.ts';
@@ -46,7 +45,6 @@ function indexAt(dists: number[], metres: number): number {
 export function buildTuriniStage(stage: TuriniStage): Level {
   const fitted = fitClimbRoad(TURINI_REWORK_ROAD, TURINI_REWORK_RISE);
   const flat = flattenHairpinRise(fitted.road, fitted.rises);
-  const grade = FIX.turinigrade > 0 ? FIX.turinigrade : TURINI_GRADE;
   const dists: number[] = [0];
   for (let i = 1; i < fitted.road.length; i++) {
     dists.push(dists[i - 1] + Math.hypot(fitted.road[i][0] - fitted.road[i - 1][0],
@@ -57,7 +55,7 @@ export function buildTuriniStage(stage: TuriniStage): Level {
     : indexAt(dists, stage.toM);
   const road = fitted.road.slice(first, last + 1);
   // (the whole climb scaled about the road's start, then taken from this stage's own start)
-  const rises = flat.slice(first, last + 1).map((value) => (value - flat[first]) * grade);
+  const rises = flat.slice(first, last + 1).map((value) => (value - flat[first]) * TURINI_GRADE);
   // (stage 1: a straight run-up as the one stage had; stage 2: the real road behind its start)
   const runUp: Point[] = first === 0
     ? straightOn(road[0], road[1], TURINI_RUNUP_M).reverse()

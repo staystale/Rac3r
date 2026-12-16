@@ -1,11 +1,10 @@
-// render/lplates.ts - LEARNER PLATES on a car's sprite (?lplates=1): a white square with a red L
-// on the front and rear edges, and (?lroof=1) a driving-school roof sign. Painted on the art grid
+// render/lplates.ts - LEARNER PLATES on a car's sprite: a white square with a red L
+// on the front and rear edges, and a driving-school roof sign. Painted on the art grid
 // as the police car's roof and number are (render/carsprite.ts paintPolice), after the body, so
-// the pixels are the car's own size: one pixel is 1 / SPRITE_PPM m. ?tclicence: in the Test Centre
+// the pixels are the car's own size: one pixel is 1 / SPRITE_PPM m. in the Test Centre
 // every car wears them, by the rule wearsLPlates (the cars' looks carry it to the sprite).
 import { COL } from '../world/colours.ts';
 import type { SpriteCtx } from './carsprite.ts';
-import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 
 // sprite px a plate's white face is square (SPRITE_PPM 17.3: 5 px = 0.29 m, a real plate is
@@ -71,10 +70,10 @@ const PLATES_LOOK = ',learner,', SIGN_LOOK = ',learner,learnersign,';
 /**
  * THE RULE: whether the cars of the level being played wear L plates. The one place to change
  * when the plates are to come off at the licence.
- * @returns true when the level is the Test Centre and ?tclicence is on
+ * @returns true when the level is the Test Centre
  */
 export function wearsLPlates(): boolean {
-  return FIX.tclicence && !!LEVEL && LEVEL.id === 'testcentre';
+  return !!LEVEL && LEVEL.id === 'testcentre';
 }
 
 // each car's looks as drawn here: the spec's own looks they were made from, whether it is the

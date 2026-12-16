@@ -1,6 +1,5 @@
 import { FLOOR, FX0, FX1, FY0, FY1, KERB_W, edgeOut } from "./bounds.ts";
 import { SURFACES } from "./surfaces.ts";
-import { FIX } from "../core/fixes.ts";
 import type { SurfaceId } from "./surfaces.ts";
 import { zoneAt } from "./zones.ts";
 import { COVER_IDS } from "./wear.ts";
@@ -308,16 +307,16 @@ function addPatchEdgePatches(out: Patch[], rng: Rng, level: Level): void {
 export function buildBlend(level: Level, rng: Rng): Patch[] {
   const out: Patch[] = [];
   const subtrack = level.subtrack;
-  // (?softedge: a road of one loose surface has its verge fringe too, not a clean cut; a hidden
+  // (a road of one loose surface has its verge fringe too, not a clean cut; a hidden
   // route, drawn as no road, none)
-  const lone = FIX.softedge && !!subtrack && !subtrack.hidden;
+  const lone = !!subtrack && !subtrack.hidden;
   if (subtrack && subtrack.sectors && (subtrack.sectors.length > 1 || lone)) {
     const secs = subtrack.sectors.slice().sort((left, right) => left.startDist - right.startDist);
     addSectorChangePatches(out, rng, subtrack, secs);
     addRoadEdgePatches(out, rng, level, subtrack, secs);
   }
   addZoneEdgePatches(out, rng, level);
-  if (FIX.softedge) addPatchEdgePatches(out, rng, level);
+  addPatchEdgePatches(out, rng, level);
   return out.filter((patch) => !patch.surface.hard);
 }
 // Per-level preparation: re-roll random layouts, build (or reuse) the blend, index every patch in

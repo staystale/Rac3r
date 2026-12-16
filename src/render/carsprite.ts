@@ -12,7 +12,6 @@ import { shadeSprite } from './carshade.ts';
 import { paintUpgradeParts, fadedSpec } from './upgradeparts.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { paintColourParts } from './colourparts.ts';
-import { FIX } from '../core/fixes.ts';
 import { paintLPlates } from './lplates.ts';
 
 // A sprite per car, GENERATED on an integer grid in the reference style
@@ -755,8 +754,7 @@ function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
   paintRaceNumber(spr);
   paintPolice(spr);
   if (hasLook(spr.spec, ',learner,')) paintLPlates(spr, hasLook(spr.spec, ',learnersign,'));
-  else if (FIX.lplates && String(spr.spec.id).split('#')[0] === 'kiya-pickanto')
-    paintLPlates(spr, FIX.lroof);
+  else if (String(spr.spec.id).split('#')[0] === 'kiya-pickanto') paintLPlates(spr, true);
   return { c: spr.canvas, Lp: spr.lengthPx, Wp: spr.widthPx };
 }
 

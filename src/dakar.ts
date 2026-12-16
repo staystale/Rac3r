@@ -61,16 +61,12 @@ const MARGIN_M = 260;
 export interface DakarStage { id: string; name: string; seed: number; hour: number;
   theme?: DakarTheme }
 
-/** The stages: a name, a seed and the hour its day starts at (the dawn start is stage 1). */
-export const DAKAR_STAGES = [
+/** The stages: a name, a seed and the hour its day starts at (the dawn start is stage 1); 4-6 are
+ * a canyon in the long early light, a dune sea near dusk and a salt lake at noon. */
+export const DAKAR_STAGES: DakarStage[] = [
   { id: 'dakar-1', name: 'Pairs-Dakkar 1: Sahel Sunrise', seed: 1101, hour: 6.2 },
   { id: 'dakar-2', name: 'Pairs-Dakkar 2: Wadi Wobble', seed: 2207, hour: 10 },
   { id: 'dakar-3', name: 'Pairs-Dakkar 3: Dune Dither', seed: 3313, hour: 16.5 },
-];
-
-/** The stages behind ?dakar456 (PROPOSED names): a canyon in the long early light, a dune sea near
- * dusk and a salt lake at noon. */
-export const DAKAR_STAGES_456: DakarStage[] = [
   { id: 'dakar-4', name: 'Pairs-Dakkar 4: Canyon Clatter', seed: 8821, hour: 8, theme: CANYON },
   { id: 'dakar-5', name: 'Pairs-Dakkar 5: Dune Sea Slog', seed: 9929, hour: 18.3, theme: DUNE_SEA },
   { id: 'dakar-6', name: 'Pairs-Dakkar 6: Salt Flat Scoot', seed: 4419, hour: 12.5,

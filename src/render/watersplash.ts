@@ -8,7 +8,6 @@
 import { PUDDLE_TINT, puddleWater } from './ground/covers.ts';
 import { SURFACES } from '../world/surfaces.ts';
 import { FUEL_LOOK, MILK_LOOK, SPLASH_LOOK } from './coverlooks.ts';
-import { FIX } from '../core/fixes.ts';
 import { groundAt } from '../world/wear.ts';
 import type { Puff, RenderWheel } from './types.ts';
 import { fxRandom } from './shared.ts';
@@ -160,9 +159,8 @@ export function liquidOf(wheel: RenderWheel): { rgb: string; muddy: boolean; cre
   sheen?: string | null } | null {
   const under = wheel.under || '';
   if (!wheel.liquid || under === 'ice') return null;
-  const own = FIX.fluidsoak ? (SPLASH_LOOK as Record<string, typeof SPLASH_LOOK.oil>)[wheel.liquid]
-    : null;
-  // (?fluidsoak: each liquid's own colours, its own share of white in its crest)
+  const own = (SPLASH_LOOK as Record<string, typeof SPLASH_LOOK.oil>)[wheel.liquid];
+  // (each liquid's own colours, its own share of white in its crest)
   if (own) return { rgb: own.rgb, muddy: true, crest: own.white, sheen: own.sheen };
   if (wheel.liquid === 'oil') return { rgb: OIL_RGB, muddy: true };
   if (wheel.liquid === 'fuel') return { rgb: FUEL_RGB, muddy: true };

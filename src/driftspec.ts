@@ -5,7 +5,6 @@
 // its race body from its race BODY level. A race row states them only when it is a drift row (a
 // steerMax); every other build, and every level below the race one, is untouched.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import type { CarLevels } from './carlevels.ts';
 
 /** What a drift build adds to the spec. */
@@ -27,8 +26,7 @@ export function driftSpecOf(road: RosterRow, race: RosterRow, raceLevels: CarLev
   if (!levels || race.steerMax === undefined) return null;
   const out: DriftSpec = {};
   if (levels.suspension >= raceLevels.suspension) {
-    // (?upvariety: the lock is the SUSPENSION ladder's, level 10 the car's own limit)
-    if (!FIX.upvariety) out.steerMax = race.steerMax;
+    // (the lock is the SUSPENSION ladder's, level 10 the car's own limit: levelspec.ts)
     out.caF = race.caF;
     out.caR = race.caR;
     out.aids = race.aids;

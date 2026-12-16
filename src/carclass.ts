@@ -12,7 +12,7 @@
 // there). tools/classcheck.mjs walks this table against the roster and prints every class's
 // spread.
 import { classOf, type RosterRow } from './cars.ts';
-import { rallyLevels, rallyRowOf, stockLevels, type CarLevels } from './carlevels.ts';
+import { rallyRowOf, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
 import { FIX } from './core/fixes.ts';
 import { SERIES_TYPES } from './seriestypes.ts';
@@ -278,7 +278,7 @@ export function classMates(carId: string, levels?: CarLevels | null): string[] {
   return carClass ? carClass.cars.slice() : [base];
 }
 
-// each series' band by spec, built once (?upvariety)
+// each series' band by spec, built once
 const BANDS = new Map<CarClass, SeriesBand>();
 
 /**
@@ -321,19 +321,9 @@ export function buildClassAt(carId: string, levels: CarLevels): CarClass | null 
   if (!isRoadVersion(base)) return null;
   const carClass = CAR_CLASSES.find((each) => (each.builds || []).includes(base));
   if (!carClass) return null;
-  // (?upvariety: by its actual spec at these levels, not by their numbers)
-  if (FIX.upvariety) {
-    const carType = carClassOf(base)?.type ?? '';
-    return fitsBand(base, levels, bandOfClass(carClass), carType) ? carClass : null;
-  }
-  const rows = [...carClass.cars.map((member) => stockLevels(member)),
-    ...(carClass.builds || []).map((member) => rallyLevels(member))]
-    .filter((row): row is CarLevels => !!row);
-  const inRange = (stat: 'body' | 'engine') => {
-    const values = rows.map((row) => row[stat]);
-    return levels[stat] >= Math.min(...values) && levels[stat] <= Math.max(...values);
-  };
-  return inRange('body') && inRange('engine') ? carClass : null;
+  // (by its actual spec at these levels, not by their numbers)
+  const carType = carClassOf(base)?.type ?? '';
+  return fitsBand(base, levels, bandOfClass(carClass), carType) ? carClass : null;
 }
 
 // The spec tag a road version's name takes in its rally / RX class

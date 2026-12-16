@@ -83,8 +83,8 @@ const LISTED_UNDER: Record<string, string> = { 'test-track': 'test', spa: 'world
 
 // the circuits on the current Formula One calendar (2026 and 2027) listed under F1
 // CIRCUITS; the GP layout only (Sillystone National stays a UK circuit); Spa, on the F1 and GT
-// calendars both, listed once, under F1; Hockenheem and Mugellow (the GP layouts, behind
-// ?hockenheim and ?mugello) are listed there too
+// calendars both, listed once, under F1; Hockenheem and Mugellow (the GP layouts)
+// are listed there too
 const F1_LISTED = new Set(['sillystone', 'moanaco', 'spa', 'monza', 'suzuka', 'yasmarina',
   'hockenheim', 'mugello']);
 

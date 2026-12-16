@@ -8,7 +8,6 @@ import { MARK_EXTENT, MARK_PPM } from '../marks.ts';
 import { paintAs } from "../world/coverfield.ts";
 import { drawPaintLine } from "./paintline.ts";
 import { beginMarkCull, isMarkSeen } from "./paintcull.ts";
-import { FIX } from "../core/fixes.ts";
 import { drawCurvedKerbs } from "./kerbs.ts";
 import { underRoadOver } from "../world/trackunder.ts";
 import { clipOutside, isGhostInPass, skewedUnders } from "./cutclip.ts";
@@ -448,11 +447,10 @@ function drawChequered(ctx: RoadCtx, mark: PaintMark) {
  */
 function drawPaint(ctx: RoadCtx) {
   const { view, PPMz, toScreenX, toScreenY, cam } = ctx;
-  // ?markcull: a mark wholly off the screen is not stroked (render/paintcull.ts)
-  if (FIX.markcull) beginMarkCull(PAINT, cam.x, cam.y, view.W / 2 / PPMz(),
-    view.H / 2 / PPMz(), PPMz());
+  // a mark wholly off the screen is not stroked (render/paintcull.ts)
+  beginMarkCull(PAINT, cam.x, cam.y, view.W / 2 / PPMz(), view.H / 2 / PPMz(), PPMz());
   for (let index = 0; index < PAINT.length; index++) {
-    if (FIX.markcull && !isMarkSeen(index)) continue;
+    if (!isMarkSeen(index)) continue;
     const mark = PAINT[index];
     view.ctx.strokeStyle = COL.paint;
     view.ctx.globalAlpha = mark.tone!;   // every painted mark has a tone

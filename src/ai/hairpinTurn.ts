@@ -11,7 +11,6 @@
 // step). The skill sets the timing and the length: a weak driver pulls early or late, too long (the
 // tail swings round) or too short (the rotation stalls).
 // MEASURED (tools/scratch/aitune/do_run.mjs hairpin sections, do_sweep.mjs).
-import { FIX } from "../core/fixes.ts";
 import type { AiCar, CircuitState, RacingLine, Traits } from "./types.ts";
 
 type Corner = RacingLine["corners"][number];
@@ -118,7 +117,7 @@ function cornerAhead(line: RacingLine, nearIdx: number, lead: number): number {
 export function boostHairpins(path: { pts: { mu: number }[]; n: number; sp: number },
   speed: Float64Array, paceK: number, grips: Float64Array | null): void {
   const line = path as unknown as Partial<RacingLine>;
-  if (!FIX.aihandbrake || !line.corners || !line.cid) return;
+  if (!line.corners || !line.cid) return;
   const whole = line as RacingLine, bends = new Set<number>();
   BENDS.set(speed, bends);
   line.corners.forEach((corner, cornerId) => {

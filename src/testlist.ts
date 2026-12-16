@@ -13,70 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'upvariety',
-    added: '2026-12-15',
-    name: 'Upgrade variety: every car takes all 10 levels, its own gain each (small old cars '
-      + 'little, tuner icons a lot)',
-    where: 'Test link + &upvariety=1: GARAGE, pick a car, UPGRADE on ENGINE and BODY, press 10',
-    try: 'Fyat 126, Golf GTI (Folksvagon Gulf GTEye) and Toyoter Soopra: tap each level 1-10 on '
-      + 'ENGINE, BODY, SUSPENSION, DRIVETRAIN and read the GAIN. The 126 should gain a little '
-      + '(about +4 kW, +10 km/h at 10), the Soopra a lot (about +120 % power, 173 kg off), and '
-      + 'every level should show a gain.',
-    wrong: 'A level that changes nothing, a 126 that gets near a sports car, a Soopra that gains '
-      + 'less than the 126, a wrong number against the one the car then drives at, or anything '
-      + 'different with the switch off.',
-  },
-  {
-    id: 'startsound',
-    added: '2026-12-15',
-    name: 'Engine start sounds: a petrol start for every petrol engine, a diesel start for every '
-      + 'diesel, where the car is',
-    where: 'Test link + &startsound=1&parkedsys=1: the Test Centre bays, a police car waking, a '
-      + 'broken-down or fuel-stop car moving off; kill your engine with a hard crash, then RESET',
-    try: 'Listen as a parked car wakes (a lorry, bus or tractor: the diesel start; any other: the '
-      + 'petrol start; the Tesla none). RESET after an engine death: the start. RESET of a running '
-      + 'car: no start.',
-    wrong: 'A start with no engine starting, none when one does, a petrol start on a diesel '
-      + '(or the reverse), a start from an electric car, a start twice, a start far too loud or '
-      + 'heard from far away.',
-  },
-  {
-    id: 'rotary',
-    added: '2026-12-15',
-    name: 'Rotary engine voice: the RX-Sevven (two rotors) and the 787B (four)',
-    where: 'Test link + &rotary=1: drive the Madza RX-Sevven (road or drift) and the Madza 787B',
-    try: 'Idle, rev through the gears, lift off. The idle should be lumpy and brappy, buzzy and '
-      + 'smooth up high; the 787B higher and harder.',
-    wrong: 'It sounds like the old four-cylinder, a pitch that does not follow the revs, a click '
-      + 'where the loop repeats, much louder or quieter than the other cars.',
-  },
-  {
-    id: 'hockenheim',
-    added: '2026-12-15',
-    name: 'Hockenheem: the Hockenheimring GP layout at 1/2 (2.2 km), its Parabolika, hairpin and '
-      + 'stadium',
-    where: 'Test link + &hockenheim=1: TRACK SELECT, F1 CIRCUITS, Hockenheem',
-    try: 'A lap: the long Parabolika, the Spitzkehre hairpin, the stadium with its stands, the pit '
-      + 'lane beside the start straight; then a race with the AI.',
-    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every lap, '
-      + 'trees on the road, the hairpin too tight to turn.',
-  },
-  {
-    id: 'driftrec',
-    added: '2026-12-15',
-    name: 'DRIFT RECORDER (drift round 6, step 1): your qualifying runs are recorded and sent '
-      + 'with the phone report, for the AI that will learn from you; nothing changes on screen',
-    where: 'Test link + &driftrec=1&report=1 (the drift event: TRACK SELECT, DRIFT, EBISOO '
-      + 'MINIMART, VS AI with 5 or more opponents), on the phone',
-    try: 'Drive your 2 qualifying runs as you really would (a good one and a rough one are both '
-      + 'useful). Nothing looks different: no banner, no dot. Afterwards the foreman lists the '
-      + 'traces with tools/drifttrace.mjs: one per run, with the points, the split and how the run '
-      + 'ended.',
-    wrong: 'Anything on the screen that was not there before, a hitch at the end of a run (the '
-      + 'post is one short write), the frame rate lower than with the same link without '
-      + '&driftrec=1, a run that is not in the list or is listed twice.',
-  },
-  {
     id: 'racegrip',
     added: '2026-12-14',
     name: 'Race tyres and downforce for race builds: a road car at its race levels runs its '
@@ -93,83 +29,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'purpose-built racer changed, anything different with the switch off.',
   },
   {
-    id: 'softedge',
-    added: '2026-12-14',
-    name: 'Soft edges on patches of loose ground (the Dakar salt lake)',
-    where: 'Test link + &softedge=1&dakar456=1: the salt lake (Pairs-Dakkar 6) and the oasis',
-    try: 'Look at the edge of the pale salt crust and of the oasis grass: it should break up '
-      + 'into speckles on both sides, like the other blended ground, with no clean curve.',
-    wrong: 'A clean cut line, a ragged shore that looks like noise on the road, speckles on the '
-      + 'tarmac, anything different with the switch off. Also (speckles popping on Dakar mud): '
-      + 'drive Dakar 1, 3 and 6 fast and say WHERE a speckle appears, vanishes or changes as you '
-      + 'pass (screen edge, tile edge, after a zoom change, behind the car); the same drive with '
-      + 'the switch off shows whether it is the switch.',
-  },
-  {
-    id: 'saltwear',
-    added: '2026-12-14',
-    name: 'The salt lake wears like the other grounds',
-    where: 'Test link + &saltwear=1&dakar456=1: Pairs-Dakkar 6, drive across the pale crust',
-    try: 'Drive a line through the salt twice: the crust breaks through to dark dirt (now and '
-      + 'then to mud) where you drove, as grass does to dirt. Grip is the dirt road\'s.',
-    wrong: 'Grip different from before, the crust never breaking, a line that looks like a '
-      + 'different ground, anything different with the switch off.',
-  },
-  {
-    id: 'fluidsoak',
-    added: '2026-12-14',
-    name: 'Oil, fuel and milk soak into soft ground; each splash its own colours',
-    where: 'Test link + &fluidsoak=1 (&cargo=1&cargospill=1 for a tanker): tip a tanker or '
-      + 'crash an oil-leaking car on dirt, sand, grass or snow, then on tarmac',
-    try: 'On soft ground the spill is a dark stain that does not spread and fades in 8-36 s '
-      + '(sand quickest, snow slowest) and costs no grip; on tarmac it is as before. Drive '
-      + 'through a puddle of each: oil throws dark brown-black, diesel pale amber with a few '
-      + 'violet-green drops, milk white; water stays blue-grey.',
-    wrong: 'A stain that stays for ever, a slippery stain on dirt, oil on tarmac behaving '
-      + 'differently, a splash in water\'s colours, anything different with the switch off.',
-  },
-  {
-    id: 'racenum',
-    added: '2026-12-14',
-    name: 'One race number in Settings, worn at races, off in free driving',
-    where: 'Test link + &racenum=1 (&names=1 too): SETTINGS, the YOUR RACE NUMBER row under your '
-      + 'name (with &names=1 one SAVE under the row saves both); GARAGE > PAINT; then a circuit, '
-      + 'a rally stage, rallycross, an oval, the highway '
-      + 'and the Test Centre',
-    try: 'Pick a number with - / + / -10 / +10 (NONE until picked; it shows just the number, 14, '
-      + 'no #; with &names=1 it is kept when you tap SAVE, with &racenum=1 '
-      + 'alone each tap keeps it). The paint shop has no '
-      + 'number row. At a circuit, stage, rallycross or oval your car wears the number on its '
-      + 'roof; on the highway and in the Test Centre it wears none. No AI car has your number. '
-      + 'Your results row shows it like the AI rows, with no # (27, or 27 and your name with '
-      + '&names=1; the AI rows 7 LOBE); with no number picked there is none on the car or the row.',
-    wrong: 'A number row left in the paint shop, a number on the car on the highway or in the '
-      + 'Test Centre, no number at a race, an AI car with the same number as yours, your row '
-      + 'without it, the number buttons running off the screen, or anything different with the '
-      + 'switch off.',
-  },
-  {
-    id: 'names',
-    added: '2026-12-14',
-    name: 'Driver names: the AI on the results, your own name in Settings',
-    where: 'Test link + &names=1 (&resultspen=1 too for the phone table): a race with AI, then '
-      + 'RESULTS; and SETTINGS (main or pause menu), the YOUR NAME field at the top',
-    try: 'Each AI car has a pun on a real driver beside its number (#12 SEBASTIEN LOBE, 12 with '
-      + '&racenum=1; on a '
-      + 'phone upright only the surname, cut with ... when long). Type your name in SETTINGS '
-      + 'and SAVE (with &racenum=1 too, SAVE is under the race number row and keeps both): '
-      + 'it shows on your results row and podium step (YOU when empty). Try a rude '
-      + 'one, spaced or dotted or with digits (f u c k, sh1t, a s s): it says THAT NAME IS NOT '
-      + 'ALLOWED. Innocent ones (Hancock, Essex, Dickens, Cassidy) are fine.',
-    wrong: 'A name cut off with no dots, text overlapping or running past the table upright or '
-      + 'sideways, a rude name saved, an innocent name refused, the same AI name twice in a '
-      + 'race, or anything different with the switch off.',
-  },
-  {
     id: 'tcmissions2',
     added: '2026-12-16',
     name: 'Test Centre: the missions get harder, and the full TEST (mission 5)',
-    where: 'Test link + &parkedsys=1&tcmissions2=1: TEST GROUNDS, TEST CENTRE, MISSIONS',
+    where: 'Test link + &tcmissions2=1: TEST GROUNDS, TEST CENTRE, MISSIONS',
     try: 'The list is now 1 pull away, 2 the lap, 3 the cone slalom, 4 parking, 5 THE TEST. '
       + 'Mission 3: only cones, no painted line: weave one side, then the other, then drive '
       + 'forward and stop in the painted box (no reversing). Mission 5: follow the blue signs '
@@ -188,7 +51,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'tcexaminer',
     added: '2026-12-16',
     name: 'Test Centre: the examiner speaks, UK road paint, and keeping left is tested',
-    where: 'Test link + &parkedsys=1&tcmissions2=1&tcfault=1&tcexaminer=1: TEST GROUNDS, '
+    where: 'Test link + &tcmissions2=1&tcexaminer=1: TEST GROUNDS, '
       + 'TEST CENTRE, MISSIONS, 5 (THE TEST)',
     try: 'Mission 5: no blue boards now. A box (the walkthrough\'s own look, titled EXAMINER) says '
       + 'FOLLOW THE ROAD AHEAD AND KEEP LEFT at the start, then a few seconds before each junction '
@@ -203,55 +66,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'staying up after it, a keep-left minor you did not earn (turning at a junction, '
       + 'overtaking a parked car), paint that is heavy or in the wrong place, the bollard on the '
       + 'road you drive, or anything different with the switch off.',
-  },
-  {
-    id: 'tcfix',
-    added: '2026-12-14',
-    name: 'Test Centre: real parked cars that collide as cars, chevrons, UK road markings',
-    where: 'Test link: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
-    try: 'Drive into the car parks: the parked cars are real cars: hit one at 20 and 40 km/h '
-      + 'and it should crumple, slide and push like any car of that weight (the handbrake is on), '
-      + 'and sleep again. Roundabout chevron boards face you coming in, arrows to the left; the '
-      + 'give-way line is a double dashed line across your lane; a white disc on the mini '
-      + 'roundabout; centre dashes with long hazard dashes before roundabouts. Look at the '
-      + 'roundabouts: a plain grass island with a neat grey kerb ring and chevrons, '
-      + 'road edges without steps or corners. In the car parks the aisles are wider and the bay '
-      + 'lines end in a short bar.',
-    wrong: 'A parked car that looks flat or like a box, one that will not move when hit hard, a '
-      + 'kerb line with corners, tarmac squares in an island, a car park road that ends in '
-      + 'the bays, a slow frame rate in the car parks, or anything different with the switch '
-      + 'off.',
-  },
-  {
-    id: 'tclicence',
-    added: '2026-12-14',
-    name: 'Test Centre: every car wears L plates, with its own street lights',
-    where: 'Test link + &tclicence=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (try night)',
-    try: 'Your car wears an L plate at the nose and tail, with no roof sign; any other car there '
-      + 'also has the roof sign. Look at a small car, a van, a lorry and a bus if you can pick '
-      + 'them: the plates sit on the real nose and tail. At night only the Test Centre\'s street '
-      + 'lights are lit (the roundabouts, the car parks, the office), no stadium floodlights.',
-    wrong: 'A plate off the car\'s edge or floating, a plate that is hard to read, a roof sign on '
-      + 'your own car, plates on the Pickanto in other levels without ?lplates, floodlights at '
-      + 'night in the Test Centre, or anything different with the switches off.',
-  },
-  {
-    id: 'tcfault',
-    added: '2026-12-16',
-    name: 'Test Centre: a learner who hits you is not your fault',
-    where: 'Test link + &parkedsys=1&tcmissions2=1&tcbusy=1&tcfault=1: TEST GROUNDS, TEST CENTRE, '
-      + 'MISSIONS (traffic slider at 100 %)',
-    try: 'Do a mission with the traffic full. If a learner car drives into you (you stopped, or '
-      + 'driving on and it runs into your tail or side) you are NOT failed: the sheet at the '
-      + 'end has a NOTE, "A LEARNER HIT YOU - NOT YOUR FAULT", and that learner stops and '
-      + 'backs off a moment. Driving into a learner (or a parked car, a wall, a cone) still '
-      + 'fails you. Rule: you are at fault only if you were moving toward the other car at '
-      + '3.6 km/h or more and at least as fast as it moved toward you. If it shoves you off the '
-      + 'road, onto a cone or into a parked car, that does not fail you either for about a '
-      + 'second (the NOTE says so). Does it feel fair?',
-    wrong: 'Being failed for a hit you did not make, a hit you made that is let go, the note '
-      + 'counted as a fault, a banner, the learner pushing on into you after the hit, or '
-      + 'anything different with the switch off.',
   },
   {
     id: 'tcbusy',
@@ -287,74 +101,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'rate, or anything different with the switch off.',
   },
   {
-    id: 'markcull',
-    added: '2026-12-14',
-    name: 'Road marks off the screen are not drawn',
-    where: 'Test link + &markcull=1 (best in the Test Centre, or any circuit)',
-    try: 'Drive about: every white line, dash and box must look exactly as without the switch, '
-      + 'also at the screen edges and when you zoom out; the frame rate should be the same or '
-      + 'better.',
-    wrong: 'A mark that pops in or out at the screen edge, a missing mark, or a slower frame '
-      + 'rate.',
-  },
-  {
-    id: 'estonia',
-    added: '2026-12-14',
-    name: 'Rally stage: Estonian Lift-Off (Estonia)',
-    where: 'Test link + &estonia=1: TRACK SELECT, RALLY STAGES, Estonian Lift-Off',
-    try: 'Drive the whole stage: a 2.6 km fast gravel road through pine and birch forest with '
-      + 'open fields and five jumps, small ones first and the last the biggest. Look at it upright '
-      + 'and sideways. Can you read each crest in time, are the landings fair, and does the '
-      + 'next bend come too soon after a jump?',
-    wrong: 'A tree, boulder, bale or crowd on the road or in a landing, a jump that stops the car '
-      + 'dead or throws it over, a crest you cannot see coming, or anything different with the '
-      + 'switch off.',
-  },
-  {
-    id: 'lplates',
-    added: '2026-12-14',
-    name: 'Learner plates on the Kiya Pickanto',
-    where: 'Test link + &lplates=1 (plates only) or &lplates=1&lroof=1 (plates and '
-      + 'driving-school roof sign): garage, ROAD / HATCH, Kiya Pickanto; then a race in it',
-    try: 'A white square with a red L on the front and rear edges (and the roof sign). Look at '
-      + 'it in the garage and racing, upright and sideways: does the L read, is it too big or '
-      + 'too small?',
-    wrong: 'An L that cannot be read at phone size, a plate that looks cartoonish, plates on any '
-      + 'other car, or any plate without the switch.',
-  },
-  {
-    id: 'dakar456',
-    added: '2026-12-14',
-    name: 'Three more Dakar stages: Canyon Clatter, Dune Sea Slog, Salt Flat Scoot (names '
-      + 'proposed)',
-    where: 'Test link + &dakar456=1: the rally list shows Pairs-Dakkar 4, 5 and 6 beside 1-3',
-    try: 'Drive each in a rally car. 4 is a rocky canyon in the early morning: rock '
-      + 'formations and rock fields close either side of the way, little sand. 5 is a '
-      + 'dune sea near dusk: big dune fields, soft sand all round, few rocks, a big '
-      + 'dune field on the inside of the sharpest bend. 6 is a pale salt lake at noon: '
-      + 'a wide flat white crust, fast, few things to steer by, so the gates are all '
-      + 'you have. Check the pause MAP, the compass, the gates and the loading name on '
-      + 'each.',
-    wrong: 'A rock, a gate pole or a flag you cannot avoid on the way, a car stuck or reset again '
-      + 'and again, a stage under 3 or over 6 minutes, the salt lake not pale, hard to tell the '
-      + 'way in the canyon, anything different in stages 1-3 or with the switch off.',
-  },
-  {
-    id: 'resultspen',
-    added: '2026-12-13',
-    name: 'Results table: time as driven, penalty, places from both; fits the phone',
-    where: 'Test link + &resultspen=1: a rally stage with 20 AI (Col de Fromage, hardest '
-      + 'difficulty) or a rallycross race with track cuts; finish, then open RESULTS',
-    try: 'TIME is the time you or they drove, PEN the penalty beside it (- when none), and the '
-      + 'order and GAP count both (TOTAL, the two added, and BEST show on a wide screen only). '
-      + 'Check no column is cut off '
-      + 'at the right (REPAIR) in portrait, the title line does not wrap to STARTS, and on a '
-      + 'stage the cars home before your start no longer share one identical time.',
-    wrong: 'A penalised car placed by its driven time alone, a column cut off or overlapping, '
-      + 'three or more cars on exactly the same time with the same car, anything different '
-      + 'with the switch off.',
-  },
-  {
     id: 'buildlist',
     added: '2026-12-14',
     name: 'Race series list their eligible road cars; the Test garage upgrades like any',
@@ -370,82 +116,5 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A car twice in one list, ALL not 198, a build with its road name or look, an '
       + 'upgrade button greyed or hidden, paint locked, a road car left at race spec in its road '
       + 'class, or anything different with the switch off.',
-  },
-  {
-    id: 'nowhoosh',
-    added: '2026-12-08',
-    name: 'No whoosh lines over a rolling car',
-    where: 'Any link: roll any car or lorry',
-    try: 'Roll it: the body turns over as before (with its slight blur when it spins fast), '
-      + 'with no pale lines drawn across it.',
-    wrong: 'Any thin pale lines over a rolling car or truck.',
-  },
-  {
-    id: 'turinigrade',
-    added: '2026-12-13',
-    name: 'Col de Turnip: the hills gentler by a dial',
-    where: 'Test link + &turinigrade=0.5 (or 0.4): the rally stage Col de Turnip (Col de Turini), '
-      + 'in snow',
-    try: 'Drive up the snowy straights between the hairpins in a four-wheel-drive rally car, '
-      + 'with and without studded tyres. The climb is 50 % (or 40 %) of the usual: still steep '
-      + 'and hard, but the 4WD should make the top. The hairpins, the props, the start and the '
-      + 'finish sit on the ground as before.',
-    wrong: 'A hill you still cannot climb in a 4WD, a prop or the finish floating or sunk in '
-      + 'the ground, a step or wall at a hairpin, the game behaving differently with the '
-      + 'switch off.',
-  },
-  {
-    id: 'parkedsys',
-    added: '2026-12-14',
-    name: 'Parked cars: engine off, no smoke, no sound, no lights',
-    where: 'Test link + &parkedsys=1&ai=4 (Test Centre), then the Highway',
-    try: 'Test Centre: drive into a parked car in a car park. It is shoved and dented as '
-      + 'before but throws no exhaust smoke and makes no engine sound. At night parked cars '
-      + 'show no lights. Watch an AI park: its engine and lights go off in the bay, then it '
-      + 'starts (a second, silent) and backs out. Highway: a car stopped at the roadside '
-      + '(hazards) and a car at the petrol pumps have no exhaust and no sound, lights off at '
-      + 'night; the pump car starts, then pulls out. A waiting police car starts and chases '
-      + 'when you speed past it (one star).',
-    wrong: 'Exhaust smoke, an engine sound or headlights on a parked or stopped car; a parked '
-      + 'car that drives off when bumped; a car that creeps down a slope; a pump car or police '
-      + 'car that never leaves or reacts later than before; or anything different with the '
-      + 'switch off.',
-  },
-  {
-    id: 'aihandbrake',
-    added: '2026-12-16',
-    name: 'AI HANDBRAKE TURNS: the AI pulls the handbrake on hairpins too tight to steer round',
-    where: 'Test link + &aihandbrake=1: Col de Turnip 1 or 2 (a Turini rally stage, dry), watch '
-      + 'the AI cars on the hairpins; also any tarmac circuit hairpin',
-    try: 'On a hairpin the AI brakes in a straight line, turns in and gives the handbrake a short '
-      + 'pull: the tail steps out, the car pivots round and drives out with the throttle. A weaker '
-      + 'AI sometimes pulls too long (the tail swings round) or too short (the car runs wide). '
-      + 'Loose ground (gravel, snow) is as before.',
-    wrong: 'A car that spins at every hairpin, pulls the handbrake on a straight or a gentle '
-      + 'bend, runs off the road more than before, or anything different with the switch off.',
-  },
-  {
-    id: 'nostubs',
-    added: '2026-12-16',
-    name: 'Open-wheel cars: no floating hub stub when a wheel comes off',
-    where: 'Test link + &nostubs=1: an F1 or F2 car, crash hard enough to lose wheels',
-    try: 'Knock a wheel or all four off an F1 car. Where a wheel was there is now nothing: no '
-      + 'small dark block floating beside the nose or the side.',
-    wrong: 'A dark stub still floating where a wheel was, a hole or glitch in the body, a closed '
-      + 'car that lost its snapped arms, or anything different with the switch off.',
-  },
-  {
-    id: 'leakends',
-    added: '2026-12-16',
-    name: 'Radiator and oil leaks from the end of the car where they are: a mid or rear engine '
-      + 'now leaks from a tail hit',
-    where: 'Test link + &leakends=1&dev=1: any mid-engined car (an F1 car, a Lambo, a '
-      + 'rear-engined Fyat 126) in a race or Test mode',
-    try: 'Hit a wall tail first at 100 km/h: the engine dies (as before) and now the radiator '
-      + 'water and the oil also drain (dev readout, water and oil gauges, steam from the back). '
-      + 'Hit it nose first: no leak from the radiator of a tail radiator car. A front-engined '
-      + 'hatch behaves as before.',
-    wrong: 'A front-engined car that leaks from a tail hit, a mid-engined car with no leak after a '
-      + 'tail hit, or anything different with the switch off.',
   },
 ];
