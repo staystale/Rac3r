@@ -19,7 +19,7 @@ const FILLED_M = 1.4;
 // the ring's 25 m/s down to the turn at the plan's 1.2 m/s2 (v squared over twice that, 260 m)
 const MIN_NOTICE_M = 280;
 
-// the bays a parked extra car (?tcbusy, ai/roamBusy.ts) sleeps in: not free, though the level data
+// the bays a parked extra car (ai/roamBusy.ts) sleeps in: not free, though the level data
 // does not name a car there; made anew each session
 const TAKEN = new Set<Bay>();
 

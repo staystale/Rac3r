@@ -1,10 +1,9 @@
-// ai/roamBusy.ts - THE BUSY SITE (?tcbusy, docs/specs/tctraffic.md section 7): the top of the setup
+// ai/roamBusy.ts - THE BUSY SITE (docs/specs/tctraffic.md section 7): the top of the setup
 // TRAFFIC slider made a genuinely busy learner site by the SAME roaming traffic: more cars on the
 // move at once (the balance's targets raised), more cars parked (extra cars asleep in free bays at
 // the start, they wake like any parked car), all there at the start, not after minutes; plus the
 // give-way of two cars face to face (YIELD: one backs off a few metres so the other can pass),
 // which the roads at a busy level need. At 50 % and below the numbers are the level's own.
-import { FIX } from '../core/fixes.ts';
 import type { Bay } from '../world/bays.ts';
 import type { Learners } from '../world/learners.ts';
 import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
@@ -22,9 +21,7 @@ import type { AiCar, TrafficVehicle } from './types.ts';
 // the numbers at 100 % (a tool may set them to measure): cars on the move at once (the least, the
 // most), extra cars parked in free bays; measured: tools/scratch/eb-busy.mjs
 // (docs/specs/tctraffic.md section 7)
-export const BUSY_TOP = { moving: [10, 12] as [number, number], extraParked: 120 };
-// ?tcrules: the top aims for what the owner asked, 20-30 moving (docs/specs/tctraffic.md section 8)
-export const RULES_TOP: [number, number] = [20, 30];
+export const BUSY_TOP = { moving: [20, 30] as [number, number], extraParked: 120 };
 // s between looks at whether too few cars are moving, and the share of the level's wake delays
 // (a busy site wakes cars sooner)
 const BUSY_TOP_UP_S = 1, BUSY_WAKE_SCALE = 0.4;
@@ -48,7 +45,7 @@ export interface BusyPlan {
 }
 
 /**
- * The busy site's numbers at a slider share: none unless ?tcbusy and the slider is above its
+ * The busy site's numbers at a slider share: none unless the slider is above its
  * middle.
  * Between the middle (the level's numbers) and the top they are drawn in a line.
  * @param data the level's learner traffic
@@ -56,11 +53,11 @@ export interface BusyPlan {
  * @returns the plan, or null
  */
 export function busyPlanOf(data: Learners, share: number): BusyPlan | null {
-  if (!FIX.tcbusy || share <= TRAFFIC_SHARE_MID) return null;
+  if (share <= TRAFFIC_SHARE_MID) return null;
   const along = Math.min(1, (share - TRAFFIC_SHARE_MID) / (1 - TRAFFIC_SHARE_MID));
   const mix = (low: number, top: number) => Math.round(low + (top - low) * along);
-  const top = FIX.tcrules ? RULES_TOP : BUSY_TOP.moving;
-  return { moving: [mix(data.moving[0], top[0]), mix(data.moving[1], top[1])],
+  const [low, top] = [data.moving, BUSY_TOP.moving];
+  return { moving: [mix(low[0], top[0]), mix(low[1], top[1])],
     extraParked: Math.round(BUSY_TOP.extraParked * along), topUpS: BUSY_TOP_UP_S,
     wakeScale: 1 + (BUSY_WAKE_SCALE - 1) * along };
 }
@@ -202,7 +199,7 @@ export function carsInWay(world: RoamWorld, looker: { x: number; y: number; head
     const side = Math.abs(-(other.x - looker.x) * sin + (other.y - looker.y) * cos);
     const room = (myWid + other.spec.wid) / 2 + PASS_ROOM_M;
     const isOncoming = turn < ONCOMING_COS && Math.hypot(other.vx, other.vy) > MOVING_MPS;
-    // (?tcrules: a car held at its line beside the path, clear of it, is no car in the way: a
+    // (a car held at its line beside the path, clear of it, is no car in the way: a
     // slip road's car waiting to merge runs 2 m off the lane it waits for)
     const isAside = side > room && !!world.byBody.get(other as never)?.holding;
     if (!((isOncoming || isAside) && side > room)) out.push(other);

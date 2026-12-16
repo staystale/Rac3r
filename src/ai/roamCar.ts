@@ -86,14 +86,14 @@ export interface RoamWorld {
   // the cars on the move at once, the least and the most (Level.learners.moving scaled by the
   // setup's TRAFFIC slider)
   moving: [number, number];
-  // ?tcbusy at the top of the slider: the busy site's numbers (ai/roamBusy.ts)
+  // at the top of the slider: the busy site's numbers (ai/roamBusy.ts)
   busy: BusyPlan | null;
   // the cars in a roaming car's way (kept, ai/roamBusy.ts)
   inWay: TrafficVehicle[];
-  // ?tcrules: who waits at a line (the order of arrival), and each body's roaming car (kept)
+  // who waits at a line (the order of arrival), and each body's roaming car (kept)
   order?: WaitOrder;
   byBody: Map<TrafficVehicle, RoamCar>;
-  // ?tcrules: the legs that may still be chosen this step (a leg is a route search: 30 cars all
+  // the legs that may still be chosen this step (a leg is a route search: 30 cars all
   // choosing in one frame at the start stalled it)
   legBudget: number;
 }

@@ -3,7 +3,6 @@
 // joins from a side road (a junction where its own road ends), and what makes each one busy. A car
 // holds at a line while anyone (any car, the player too) is coming round the circle toward the
 // entry, or coming along the road it is about to join.
-import { FIX } from '../core/fixes.ts';
 import type { Lane, Level, Point } from '../world/types.ts';
 import type { DrivePoint } from './types.ts';
 import type { RoadGraph } from './roadGraph.ts';
@@ -18,12 +17,12 @@ const MIN_LOOP_POINTS = 12;
 // m upstream round a circle that a car coming round matters; s it must be clear for; m either side
 // of the circle's middle line a car counts as on it; m/s a car on it is "moving"; m a standing car
 // upstream still counts
-const UP_ARC_M = 50, GAP_S = 4.5, ON_CIRCLE_M = 6, MOVING_MPS = 0.5, STANDING_ARC_M = 14;
+const UP_ARC_M = 50, GAP_S = 4.5, MOVING_MPS = 0.5, STANDING_ARC_M = 14;
 // m: a side road's junction is watched this far along the road it joins; s: the gap in time
 const JOIN_LOOK_M = 26, JOIN_GAP_S = 3, JOIN_STAND_M = 7;
 // the cosine of the angle off the junction within which a standing car points at it (queued)
 const QUEUED_COS = 0.7;
-// (?tcrules) m either side of the circle's left lane (its radius + the keep-left offset) a car
+// m either side of the circle's left lane (its radius + the keep-left offset) a car
 // counts as on it, and the cosine of the angle off the circle's way within which it is going
 // round; the cars on the arms near a small roundabout are not on its circle
 const LANE_BAND_M = 3, ROUND_COS = 0.6, LANE_OFF_M = 2;
@@ -31,7 +30,7 @@ const LANE_BAND_M = 3, ROUND_COS = 0.6, LANE_OFF_M = 2;
 /** A line of traffic through a conflict point: the way its cars go, m of road half width. */
 export interface Stream { dx: number; dy: number; halfW: number }
 
-/** A junction rule (?tcrules, ai/roadRules.ts): the conflict point, the streams to give way to. */
+/** A junction rule (ai/roadRules.ts): the conflict point, the streams to give way to. */
 export interface JunctionRule { px: number; py: number; streams: Stream[] }
 
 /** A place a car may have to wait before: a roundabout's entry or a side road's joining. */
@@ -45,7 +44,7 @@ export interface Gate {
   radiusM: number;
   // +1 when the circle runs the way an angle (atan2) grows, -1 the other way; 0: a junction
   sense: number;
-  // ?tcrules: the junction's rule, read from the graph (a gate with a rule has sense 0)
+  // the junction's rule, read from the graph (a gate with a rule has sense 0)
   rule?: JunctionRule;
 }
 
@@ -59,18 +58,17 @@ export interface GateCar {
 
 const ROUNDS = new WeakMap<Level, Round[]>();
 
-// m: a closed lane's last point is its first within this (?tcrules: the loops round a centre on
+// m: a closed lane's last point is its first within this (the loops round a centre on
 // y = 0 end a hair off their start, 1e-15 m, and were read as open roads)
 const CLOSE_M = 1e-6;
 
 /**
- * Whether a lane's points end where they began (exactly; with ?tcrules within CLOSE_M).
+ * Whether a lane's points end where they began (within CLOSE_M).
  * @param pts the lane's points
  * @returns true when closed
  */
 export function isClosedLane(pts: Point[]): boolean {
   const first = pts[0], last = pts[pts.length - 1];
-  if (!FIX.tcrules) return first[0] === last[0] && first[1] === last[1];
   return Math.abs(first[0] - last[0]) < CLOSE_M && Math.abs(first[1] - last[1]) < CLOSE_M;
 }
 
@@ -166,7 +164,7 @@ export function joinGatesOf(graph: RoadGraph, nodes: number[], pts: DrivePoint[]
 }
 
 /**
- * Whether a car is on a roundabout's lane going round it (?tcrules): near the circle's left lane
+ * Whether a car is on a roundabout's lane going round it: near the circle's left lane
  * and, when it has a way, pointing along the circle, not into or out of an arm.
  * @param gate the gate
  * @param other the car
@@ -200,8 +198,7 @@ function isRoundBusy(gate: Gate, entry: DrivePoint, self: GateCar, cars: GateCar
   for (const other of cars) {
     if (other === self) continue;
     const dx = other.x - gate.centreX, dy = other.y - gate.centreY;
-    if (FIX.tcrules ? !isRoundingLane(gate, other, dx, dy)
-      : Math.abs(Math.hypot(dx, dy) - gate.radiusM) > ON_CIRCLE_M) continue;
+    if (!isRoundingLane(gate, other, dx, dy)) continue;
     const angle = Math.atan2(dy, dx), full = 2 * Math.PI;
     const arcUp = ((((entryAngle - angle) * gate.sense) % full) + full) % full * gate.radiusM;
     if (arcUp > UP_ARC_M) continue;
@@ -214,7 +211,7 @@ function isRoundBusy(gate: Gate, entry: DrivePoint, self: GateCar, cars: GateCar
 
 /**
  * Whether a standing car is queued for the junction: pointing at it, so waiting its turn behind the
- * car at the line (?tcbusy: it does not hold that car there, and the car at the line holding it).
+ * car at the line (it does not hold that car there, and the car at the line holding it).
  * @param other the standing car
  * @param dx m from it to the junction
  * @param dy m from it to the junction
@@ -258,7 +255,7 @@ function isJoinBusy(gate: Gate, self: GateCar, cars: GateCar[], isQueueIgnored: 
  * @param self the car asking
  * @param cars everyone
  * @param isQueueIgnored true when a standing car pointing at a side road's junction is no hold
- * @param order who waits at their lines (?tcrules: the order of arrival)
+ * @param order who waits at their lines (the order of arrival)
  * @returns true when it must wait
  */
 export function isGateBusy(gate: Gate, entry: DrivePoint, self: GateCar,

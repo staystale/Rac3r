@@ -53,9 +53,9 @@ const EXTEND_M = 45;
 // s a car may be still, driving and not held, before it is put back on the road; and when it is
 // held behind a car in its way
 const STUCK_S = 25, STUCK_BEHIND_S = 120;
-// (?tcbusy: s a car held up by cars may wait: the queue's head is put back sooner, ai/roamBusy.ts)
+// s: a car held up by cars may wait this long (the queue's head is put back sooner, ai/roamBusy.ts)
 const BUSY_STUCK_S = 20;
-// (?tcrules) the legs chosen in one step, over all the cars
+// the legs chosen in one step, over all the cars
 const LEGS_PER_STEP = 1;
 // m: a leg ends this near its last point, at this speed or less, and the car parks
 const ARRIVE_M = 3.5;
@@ -97,8 +97,8 @@ function placeOn(route: RoutePath, x: number, y: number, from: number): number {
  * The speed a stop line allows: the next gate ahead on the route, when its entry is busy.
  * @param roamCar the car
  * @param cars everyone
- * @param isQueueIgnored whether a standing car queued for a junction holds nobody (?tcbusy)
- * @param order who waits at their lines (?tcrules)
+ * @param isQueueIgnored whether a standing car queued for a junction holds nobody
+ * @param order who waits at their lines
  * @returns m/s (Infinity: free)
  */
 function gateCap(roamCar: RoamCar, cars: TrafficVehicle[], isQueueIgnored: boolean,
@@ -247,13 +247,13 @@ function noteNodes(world: RoamWorld, roamCar: RoamCar): void {
  */
 function putBack(world: RoamWorld, roamCar: RoamCar): void {
   const car = roamCar.car, graph = world.graph;
-  // (?tcbusy: a spot with no car on it, so the put-back starts no new jam)
+  // (a spot with no car on it, so the put-back starts no new jam)
   const node = graph.nodes[world.busy ? clearNodeNear(world, roamCar)
     : nearestNode(graph, car.x, car.y)];
   const edge = node.out.find((out) => !out.link) ?? node.out[0];
   const next = graph.nodes[edge.to];
   const heading = Math.atan2(next.y - node.y, next.x - node.x);
-  // (?tcrules: on its own side of the road, keeping left, not on the middle line where a car put
+  // (on its own side of the road, keeping left, not on the middle line where a car put
   // back the other way would meet it nose to nose)
   const side = world.order ? node.off : 0;
   reset(car, node.x + Math.sin(heading) * side, node.y - Math.cos(heading) * side, heading);
@@ -292,7 +292,7 @@ function noteHold(world: RoamWorld, roamCar: RoamCar, isHeld: boolean, dt: numbe
 }
 
 /**
- * Chooses a leg for a car (?tcrules: only a few legs a step, over all the cars: a car without a
+ * Chooses a leg for a car (only a few legs a step, over all the cars: a car without a
  * route waits its turn, one with a route drives on).
  * @param world the roaming traffic
  * @param roamCar the car
@@ -376,7 +376,7 @@ function pathCap(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): nu
   LOOKER.y = car.y;
   LOOKER.heading = Math.hypot(dx, dy) > 1 ? Math.atan2(dy, dx) : car.heading;
   LOOKER.spec = car.spec;
-  // (?tcbusy: a car coming the other way with room to pass is not in the way)
+  // (a car coming the other way with room to pass is not in the way)
   const inWay = world.busy || world.order ? carsInWay(world, LOOKER as never, cars) : cars;
   return aheadCap(LOOKER as unknown as AiCar, inWay as unknown as AiCar[]);
 }
@@ -462,7 +462,7 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
   if (!data || share <= 0) return;
   // (the slider: its middle is the level's own numbers, the top twice as many)
   const scale = share / TRAFFIC_SHARE_MID;
-  // (?tcbusy: above the middle the busy site's numbers: ai/roamBusy.ts)
+  // (above the middle the busy site's numbers: ai/roamBusy.ts)
   const busy = busyPlanOf(data, share);
   const moving: [number, number] = busy ? busy.moving
     : [Math.max(1, Math.round(data.moving[0] * scale)),
@@ -494,12 +494,10 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
     world.cars.push(roamCar);
     placed.push(node);
   }
-  if (FIX.tcrules) {
-    world.order = { selfWaitS: 0, waitOf: (car) => {
-      const other = world.byBody.get(car as TrafficVehicle);
-      return other && other.holding ? other.holdS : 0;
-    } };
-  }
+  world.order = { selfWaitS: 0, waitOf: (car) => {
+    const other = world.byBody.get(car as TrafficVehicle);
+    return other && other.holding ? other.holdS : 0;
+  } };
   ctx.roam = world;
   rebuildCars(ctx);
 }

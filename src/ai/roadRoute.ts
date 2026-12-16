@@ -3,7 +3,6 @@
 // on each edge so two trips between the same places differ), and that way made into a path a car
 // drives: the node points moved to the left of the road, rounded, set about ROUTE_STEP_M apart,
 // with the speed each point allows (the bends, planned back from the end) and the gates on it.
-import { FIX } from '../core/fixes.ts';
 import type { Level } from '../world/types.ts';
 import { joinGatesOf, roundGatesOf, roundsOf } from './roadGates.ts';
 import type { Gate } from './roadGates.ts';
@@ -248,8 +247,8 @@ function bendSpeeds(pts: DrivePoint[], topMps: number, endMps: number): Float64A
 }
 
 /**
- * The gates of a route's junctions: the side-road joinings of old; with ?tcrules the junction
- * rules (ai/roadRules.ts), the old joining gate kept only where no rule is made.
+ * The gates of a route's junctions: the junction rules (ai/roadRules.ts), the old joining
+ * gate kept only where no rule is made.
  * @param graph the graph
  * @param nodes the route's nodes
  * @param pts the route's points
@@ -257,7 +256,6 @@ function bendSpeeds(pts: DrivePoint[], topMps: number, endMps: number): Float64A
  */
 function junctionGatesOf(graph: RoadGraph, nodes: number[], pts: DrivePoint[]): Gate[] {
   const joins = joinGatesOf(graph, nodes, pts, ROUTE_STEP_M);
-  if (!FIX.tcrules) return joins;
   const ruled = ruleGatesOf(graph, nodes, pts, ROUTE_STEP_M);
   const rest = joins.filter((join) => !ruled.some((rule) =>
     Math.hypot(rule.centreX - join.centreX, rule.centreY - join.centreY) < 1));
