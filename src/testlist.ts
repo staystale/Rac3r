@@ -55,8 +55,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'rotary',
     added: '2026-12-15',
     name: 'Rotary engine voice: the RX-Sevven (two rotors) and the 787B (four)',
-    where: 'Test link + &rotary=1: drive the Madza RX-Sevven (road or drift) and, with '
-      + '&madza787=1, the Madza 787B',
+    where: 'Test link + &rotary=1: drive the Madza RX-Sevven (road or drift) and the Madza 787B',
     try: 'Idle, rev through the gears, lift off. The idle should be lumpy and brappy, buzzy and '
       + 'smooth up high; the 787B higher and harder.',
     wrong: 'It sounds like the old four-cylinder, a pitch that does not follow the revs, a click '
