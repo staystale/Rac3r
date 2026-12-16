@@ -552,12 +552,11 @@ function showSetWear(menu: Menu, carId: string, fitted: boolean, info: HTMLEleme
 }
 
 /**
- * ?tyrerange: how fast a tyre wears, as the stat row after HEATS UP (none with the switch off).
+ * How fast a tyre wears, as the stat row after HEATS UP.
  * @param tyre the tyre shown
  * @returns the row's markup
  */
 function wearRow(tyre: Tyre): string {
-  if (!FIX.tyrerange) return '';
   const rate = tyre.wearK ?? 1;
   const word = rate < 0.9 ? 'SLOW' : rate > 1.1 ? 'FAST' : 'NORMAL';
   return `<span>WEARS</span><b>${word} (x${rate})</b>`;

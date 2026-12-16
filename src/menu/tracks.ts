@@ -18,7 +18,6 @@ import type { Menu } from '../menu.ts';
 import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
 import { showSceneryList, showRoadList, roadTrackCount } from './roadpick.ts';
-import { FIX } from '../core/fixes.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 'CIRCUIT',
@@ -204,14 +203,13 @@ function levelsOfCat(catId: string): Level[] {
 }
 
 /**
- * The count a category card shows. ?hwtracks (owner 12-16): each scenery x road of the highway is a
+ * The count a category card shows. Owner 12-16): each scenery x road of the highway is a
  * track, so the highway's one level counts as all of them (ENDLESS ROADS and ALL TRACKS alike).
  * @param levels the category's levels
  * @returns the count
  */
-const cardCount = (levels: Level[]): number => FIX.hwtracks
-  ? levels.length + levels.filter((level) => level.endless).length * (roadTrackCount() - 1)
-  : levels.length;
+const cardCount = (levels: Level[]): number => levels.length
+  + levels.filter((level) => level.endless).length * (roadTrackCount() - 1);
 
 /**
  * The levels whose thumbnails the TEST MODE category list shows - read first (menu/thumbfiles.ts),

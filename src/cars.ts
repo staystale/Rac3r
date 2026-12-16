@@ -352,7 +352,7 @@ export const TYRES = [
     [0.9, 0.85, 1.15, 1.3, 1.4, 1.6, 1.2, 1.2, 0.8], { rims: [24, 42], ploughK: 0.5,
       note: 'lugged tractor tyre: walks through mud, slow on tarmac' }),
 ];
-if (FIX.tyrerange) applyTyreRange(TYRES, TYRE_BRANDS, makeTyre);
+applyTyreRange(TYRES, TYRE_BRANDS, makeTyre);
 for (const tyre of TYRES) {
   tyre.bySurf = {};
   for (const [sid, group] of Object.entries(SURF_GROUP)) tyre.bySurf[sid] = tyre.grip[group];

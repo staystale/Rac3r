@@ -1,4 +1,4 @@
-// hud/minimapSite.ts - THE SITE'S MINIMAP (?tcminimap): at a level with a road network and no
+// hud/minimapSite.ts - THE SITE'S MINIMAP: at a level with a road network and no
 // single lap to follow (the Test Centre: Level.learners) the minimap's window shows the SITE ROADS
 // around the car - every lane of the level and its ring that lies in the window - instead of the
 // lap's centreline ahead, and the learner cars near you as dots. The roads are the level's own
@@ -7,7 +7,6 @@
 // (hud/minimapHighway.ts). The window's orientation, scale and lead are hud/minimap.ts's.
 // Roads are cut once per level into short chunks with a box each, so a frame tests the chunks, not
 // the roads (no work scaling with cars x roads).
-import { FIX } from '../core/fixes.ts';
 import type { HudGame } from './hudtypes.ts';
 import type { Level, Point } from '../world/types.ts';
 
@@ -30,7 +29,7 @@ const CUT = new WeakMap<Level, SiteRoads>();
  * @param level the level
  * @returns true at a learner site with the switch on
  */
-export const isSiteMap = (level: Level): boolean => FIX.tcminimap && !!level.learners
+export const isSiteMap = (level: Level): boolean => !!level.learners
   && (level.lanes?.length ?? 0) > 0;
 
 /**
