@@ -224,9 +224,9 @@ async function slalomDrive(flat = null, stopInBox = true) {
 
 // ---- mission 5 (the test): the legs, in world metres [x, y, m/s]
 const legOut = [[-185, -100, 5], [-165, -100, 5], [-156, -100, 3.2], [-151.5, -98.5, 2.8],
-  [-149, -94, 3], [-148.5, -86, 5], [-148.5, -60, 7], [-148.5, -25, 7], [-148.5, -14, 4.5],
-  [-148.5, -9, 3.5], ...arc(-144.5, -6, 4, 180, 90, 6).map((pt) => [pt[0], pt[1], 3.5]),
-  [-138, -2, 5], [-132, -2, 6], [-100, -2, 7], [-70, -2, 7]];
+  [-149, -94, 3], [-148.5, -86, 5], [-148.5, -60, 7], [-149.2, -25, 6], [-150.4, -14, 4.5],
+  [-150.4, -8, 3.2], [-149.6, -4.6, 3], [-147.6, -2.8, 3], [-145, -2.1, 3.5], [-140, -2, 4.5],
+  [-132, -2, 6], [-100, -2, 7], [-70, -2, 7]];
 const legToHill = (zebraMps, roundMps) => [[-64, -2, zebraMps], [-56, -2, zebraMps],
   [-40, -2, 5], [-27, -2, roundMps],
   ...arc(0, 0, 17, 187, 353, 16).map((pt) => [pt[0], pt[1], roundMps]),
@@ -261,7 +261,7 @@ async function testDrive(opts = {}) {
     ['holdEnd', null, 1500],
   ];
   const upTo = opts.upTo ?? legs.length;
-  for (const [name, plan, maxS] of legs.slice(0, upTo)) {
+  for (const [name, plan, maxS] of legs.slice(opts.from ?? 0, upTo)) {
     if (opts.skip && opts.skip.includes(name)) continue;
     if (!plan) { await set({ kind: 'hold' }); await idle(maxS); continue; }
     const ok = await drive(plan, maxS);
@@ -273,7 +273,8 @@ async function testDrive(opts = {}) {
 const probe = process.env.DX_PROBE;
 if (probe === 'm5') {
   await launch('tc5');
-  await testDrive();
+  if (process.env.DX_AT) await place(...process.env.DX_AT.split(',').map(Number));
+  await testDrive({ from: Number(process.env.DX_FROM || 0), upTo: Number(process.env.DX_UPTO || 99) });
   await idle(3500);
   console.log('probe m5', (await sheetText()).slice(0, 500), JSON.stringify(await progress()));
   await shot('probe5');
