@@ -459,9 +459,9 @@ await scenario('tc6', 'm3_reset', /FAILED: YOU USED RESET/, async () => {
 await scenario('tc3', 'm4_park_pass', /PASSED/, async () => { await runLegs([...legsA, ...legsRoad, ...legsB]); }, 60);
 await scenario('tc5', 'm5_pass', /PASSED/, () => testDrive(), 60);
 await scenario('tc5', 'm5_minors4', /PASSED, 4 MINOR FAULTS/, () => testDrive({ zebra: 7.5,
-  round: 8.6, zebra2: 4 }), 60);
+  round: 9.3, zebra2: 4 }), 60);
 await scenario('tc5', 'm5_minors5', /FAILED: TOO MANY MINOR FAULTS[\s\S]*MINOR FAULTS 5/, () => testDrive({
-  zebra: 7.5, round: 8.6 }), 60);
+  zebra: 7.5, round: 9.3 }), 60);
 await scenario('tc5', 'm5_contact', /FAILED: YOU HIT SOMETHING/, () => drive(P([[-185, -100, 5],
   [-150, -124, 9]]), 30), 40);
 await scenario('tc5', 'm5_reset', /FAILED: YOU USED RESET/, async () => {
@@ -496,13 +496,15 @@ if (wanted('m5_retry')) {
   await set(P([[-185, -100, 5], [-165, -100, 5]]));
   await idle(2500);
   await page.evaluate(() => window.__game.reset());
+  await set({ kind: 'idle' });
   const failed = await waitSheet(20);
   await page.evaluate(() => { const one = [...document.querySelectorAll('#menu button, #menu div')]
     .find((el) => /^RETRY/.test(el.textContent.trim())); one.click(); });
   await idle(3000);
   const now = await page.evaluate(async () => { const eng = await import('/src/missions/engine.ts');
     return { id: eng.chosenMission().id, progress: eng.missionProgress(), running: eng.missionRunning() }; });
-  console.log('m5_retry', failed.slice(0, 40), JSON.stringify(now), JSON.stringify(await pos()));
+  console.log('m5_retry', failed.slice(0, 40), JSON.stringify(now), JSON.stringify(await pos()),
+    (await sheetText()).slice(0, 100));
   results.push({ name: 'm5_retry', ok: now.id === 'tc5' && now.running && now.progress.step === 0 });
 }
 
