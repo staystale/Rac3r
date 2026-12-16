@@ -1,7 +1,7 @@
 // crestsigns.mjs - the SEVERE crests and dips of every level's road (world/crestsigns.ts severeSpots,
 // the one rule), and the boards ?crestsign=1 lays for them. node tools/crestsigns.mjs [levelId ...] [--speed=km/h]
 import * as L from '../src/lab.ts';
-import { courseEndOf, roadHeights, severeSpots, signsFor, SIGN_SPEED_MPS } from '../src/world/crestsigns.ts';
+import { SIGNED_CATS, courseEndOf, roadHeights, severeSpots, signsFor, SIGN_SPEED_MPS } from '../src/world/crestsigns.ts';
 
 const speedArg = process.argv.find((arg) => arg.startsWith('--speed='));
 const speed = speedArg ? Number(speedArg.slice(8)) / 3.6 : SIGN_SPEED_MPS;
@@ -9,6 +9,7 @@ const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 let none = [];
 for (const lv of L.LEVELS) {
   if (only.length && !only.includes(lv.id)) continue;
+  if (!only.length && !SIGNED_CATS.has(L.menuCatOf(lv))) continue;
   L.setLevel(lv.id);
   const sub = L.LEVEL.subtrack;
   if (!sub || L.LEVEL._hw) { none.push(`${lv.id} (${sub ? 'streamed road' : 'no road'})`); continue; }

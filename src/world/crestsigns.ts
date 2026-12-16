@@ -26,6 +26,7 @@ import { VERT_G } from '../vehicle.ts';
 import { LANDING_AIR } from '../physics/steepground.ts';
 import { LOAD_MAX } from '../physics/tyres.ts';
 import { heightAt } from './terrain.ts';
+import { menuCatOf } from './levels/category.ts';
 import { setActiveLevel } from './state.ts';
 import { onTrackSmooth, querySubtrack } from './tyrewall.ts';
 import type { Cone, Level, Prop, Subtrack } from './types.ts';
@@ -48,9 +49,15 @@ const DIP_DEPTH_M = 0.3, DIP_SPAN_M = 8;
 const STEP_M = 1;
 // m: a dip within this far past a crest's landing, or before its lip, is part of that jump
 const LANDING_RUN_M = 60;
-// s: how long before the spot the board stands at SIGN_SPEED_MPS (a driver's look, a lift and a
-// brake: 2.5 s = 69 m at 100 km/h)
-export const SIGN_BEFORE_S = 2.5;
+// s: how long before the spot the board stands at SIGN_SPEED_MPS: 1 s = 28 m at 100 km/h. The
+// camera shows only W / (PPM x zoom) of road across the screen (a view of LOOKAHEAD x 1.2 s of
+// speed wide) and the car sits near the middle, so the board is on screen about 18 to 27 m before
+// the car reaches it, whichever way the road runs (measured, tools/scratch/dk-shots.mjs look):
+// from there to the lip is 1.6 s or more
+export const SIGN_BEFORE_S = 1;
+// the menu categories that get boards: stages (rally, Dakar), hill climbs and public roads;
+// circuits, rallycross, ovals and test grounds do not (their jumps are built ramps, seen)
+export const SIGNED_CATS = new Set(['rally', 'hillclimb', 'roads']);
 // m: the board's centre past the road's edge (the stage chevrons stand 5 to 6 m past it)
 const SIGN_OUT_M = 5;
 // m: the least road distance between two boards, and the steps a board slides along the road to
@@ -336,7 +343,8 @@ export function courseEndOf(level: Level, sub: Subtrack): number {
  */
 export function crestSignPass(level: Level): void {
   const sub = level.subtrack;
-  if (!FIX.crestsign || !sub || LAID.has(level) || level._hw) return;
+  if (!FIX.crestsign || !sub || LAID.has(level) || level._hw
+    || !SIGNED_CATS.has(menuCatOf(level))) return;
   LAID.add(level);
   const closed = Math.hypot(sub.pts[0].x - sub.pts[sub.pts.length - 1].x,
     sub.pts[0].y - sub.pts[sub.pts.length - 1].y) < sub.width * 2 && !sub.ghost;
