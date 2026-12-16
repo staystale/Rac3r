@@ -75,6 +75,7 @@ Tracks and events
 | Local tool reports (not the owner's) | `%TEMP%\rac3r-phone-report.jsonl` |
 | Sound / picture pages for the owner | the served clone's `_listen\` folder (untracked) |
 | Switches under test | `src/core/fixes.ts`, `src/testlist.ts` |
+| Dev TOOL switches (not the game, not on the test list) | `?driftrec=1&report=1` (records your drift qualifying runs as "trace" posts, `game/driftrec.ts`, read by `tools/drifttrace.mjs` / `tools/driftprofile.mjs`; nothing runs or shows without it), `?soundtest=1` (the listening page over the menu, `audiosoundtest.ts`, with `tools/soundemo.mjs`) |
 | Live queue / finished work | `TODO.md` / `TODO-DONE.md` |
 | Owner rules and decisions | `NOTES.md` (Owner rules, Decisions (owner)) |
 | Latest state for a new session | `docs/foreman-handover.md` "Where we are" |
@@ -85,7 +86,7 @@ What a phone report holds today: the level, the link's switches, weather, frame 
 sound stats, page errors, the device, and (every post) `run`: the car (id, name), the difficulty, the AI
 count, the event (race / stage / rx / highway, staggered or not). At each race end one more post
 (`kind: "results"`) holds the RESULTS table: place, car, driver, time, projected or not, gap, penalties.
-With `&driftrec=1` (drift event) each of the owner's qualifying runs is one more post (`kind: "trace"`):
+With `&driftrec=1` (a dev tool, drift event) each of the owner's qualifying runs is one more post (`kind: "trace"`):
 the run's header (car, build levels, run number, points, split, how it ended) and a sample every 0.1 s
 (course distance, line offset, x/y/heading, speed, slip angle, yaw rate, inputs, gear, rpm, the judge's
 running split). `node tools/drifttrace.mjs` lists them and writes one out as JSON (reads the log only).
