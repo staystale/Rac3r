@@ -511,4 +511,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'more contact than before, a stopped car or a slow one ploughed into, or anything '
       + 'different with the switch off.',
   },
+  {
+    id: 'conekerb',
+    added: '2026-12-16',
+    name: 'Cones no longer catch on the kerb: loose objects slide over it',
+    where: 'Test link + &conekerb=1: Surface Bowling Alley (TEST GROUND), then any circuit',
+    try: 'Knock cones and tyres at the edge of the floor, in the Bowling Alley and at the grass '
+      + 'edge of a circuit: drive through a cone line at speed toward the edge. They should '
+      + 'fly over the kerb and the grass, slide on, and stop on the grass or the gravel, or '
+      + 'against the fence at the far side.',
+    wrong: 'A line of cones standing exactly on the kerb\'s outer edge, cones stopping dead '
+      + 'on the kerb, cones outside the fence, or anything different with the switch off.',
+  },
 ];

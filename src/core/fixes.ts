@@ -270,4 +270,9 @@ export const FIX = {
   // either clearly slower or stopped; a car going about my speed is raced - followed in its wake,
   // passed by the racing logic - not swerved or lifted for (ai/ghostWay.ts); off, as before
   ghostdodge: atLoad('ghostdodge'),
+  // ?conekerb=1 (owner 12-15: cones caught on the kerb's edge in the Bowling Alley): a loose
+  // object's edge is the run-off FENCE like the cars', not the floor edge where the kerb ends -
+  // it slides over the kerb, verge and gravel and only the fence stops it (cones/coneStep.ts
+  // fenceStop); off, it is held at the floor edge, on the kerb's outer edge
+  conekerb: atLoad('conekerb'),
 };
