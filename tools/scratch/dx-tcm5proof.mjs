@@ -323,7 +323,7 @@ const legEastRound = (roundMps) => [[172, -2, 5], [178, -2, roundMps],
   [202, 22, 5], [202, 40, 6], [202, 50, 4.5], [201, 57, 3.5], [197, 62.5, 3.2], [190, 63.8, 3.5],
   [170, 63.8, 6], [150, 63.8, 5], [140, 63.8, 3]];
 const legApproach = [[140, 63.8, 3], [132, 63.8, 2.5], [124.8, 63.8, 1.2]];
-const PARK_DEG = Number(process.env.DX_PARKDEG || 45);
+const PARK_DEG = Number(process.env.DX_PARKDEG || 49);
 // the parallel park: reverse on full lock to PARK_DEG degrees, then on the other lock to straight
 async function parallelPark(deg = PARK_DEG) {
   await drive({ kind: 'revturn', steer: -1, fromRad: Math.PI, toDeg: deg, v: 0.9 }, 30);
