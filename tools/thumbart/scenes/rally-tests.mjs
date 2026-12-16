@@ -1,22 +1,17 @@
-// tools/thumbart/picturesb.mjs - worker B's pictures: level id -> its drawing function. Levels
-// that share a venue share one drawing (each id still gets its own PNG, so the menu looks up
-// its own level id).
-import * as one from './scenes1.mjs';
-import * as two from './scenes2.mjs';
-import * as three from './scenes3.mjs';
-import * as four from './scenes4.mjs';
-import * as five from './scenes5.mjs';
-import { drawSahelSunrise } from './dakar.mjs';
+// tools/thumbart/scenes/rally-tests.mjs - the rally, WRC, hill climb, drift, Test Centre, test
+// ground and highway-scenery pictures (worker DZ). The drawings are in ../scenes1.mjs ..
+// ../scenes5.mjs (helpers: ../kit.mjs). A venue-less set of levels shares one picture through ALSO.
+import * as one from '../scenes1.mjs';
+import * as two from '../scenes2.mjs';
+import * as three from '../scenes3.mjs';
+import * as four from '../scenes4.mjs';
+import * as five from '../scenes5.mjs';
 
-export const PICTURES_B = {
+export const PICTURES = {
   'stage-llanfairsheepdip': one.drawForestStage,
-  'stage-pen-y-cowpatt': one.drawForestStage,
   'stage-col-de-fromage': one.drawAlpineStage,
-  'stage-mont-brakefade': one.drawAlpineStage,
   'stage-ikeaflatpack': one.drawSnowStage,
-  'stage-brrrmeatballen': one.drawSnowStage,
   'stage-sahara-sandpants': one.drawDesertStage,
-  'stage-wadi-dusty-bin': one.drawDesertStage,
   'sweaty-lamb': one.drawSweatyLamb,
   'killder': one.drawKillder,
   'turini-1': one.drawTurini1,
@@ -48,9 +43,12 @@ export const PICTURES_B = {
   'hw-countryside': five.drawCountryside,
   'hw-canyon': five.drawDeafValley,
   'hw-stockholm': five.drawStockholm,
-  'dakar-2': drawSahelSunrise,
-  'dakar-3': drawSahelSunrise,
-  'dakar-4': drawSahelSunrise,
-  'dakar-5': drawSahelSunrise,
-  'dakar-6': drawSahelSunrise,
+};
+
+export const ALSO = {
+  'stage-llanfairsheepdip': ['stage-pen-y-cowpatt'],
+  'stage-col-de-fromage': ['stage-mont-brakefade'],
+  'stage-ikeaflatpack': ['stage-brrrmeatballen'],
+  'stage-sahara-sandpants': ['stage-wadi-dusty-bin'],
+  'dakar-1': ['dakar-2', 'dakar-3', 'dakar-4', 'dakar-5', 'dakar-6'],
 };

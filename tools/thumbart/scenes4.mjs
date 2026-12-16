@@ -34,32 +34,35 @@ function tyres(pic, x, foot, count) {
 }
 
 /**
- * The Lab: four square test pads (tarmac, grass, sand, ice) with objects on them.
+ * The Lab: a pale test hall, a measured grid floor, and a row of test objects: ramp, cones,
+ * barrels, a tyre stack, a concrete block and a speed hump.
  * @returns the picture
  */
 export function drawLab() {
   const pic = newPicture();
-  skyBands(pic, ['#a8c0d8', '#c0d2e2', '#d8e4ee'], [8, 16, 24]);
-  pic.rect(0, 24, 96, 36, '#8a8e98');
-  // the four pads in perspective
-  pic.poly([[8, 30], [46, 30], [44, 42], [2, 42]], '#4c505c');
-  pic.poly([[50, 30], [88, 30], [94, 42], [52, 42]], '#5a9a48');
-  pic.poly([[2, 46], [44, 46], [42, 58], [-4, 58]], '#e0c27c');
-  pic.poly([[52, 46], [94, 46], [100, 58], [54, 58]], '#b4dcf0');
-  pic.rect(8, 30, 38, 1, '#e8e8e0');
-  pic.rect(50, 30, 38, 1, '#86c06a');
-  pic.rect(2, 46, 42, 1, '#f0d898');
-  pic.rect(52, 46, 42, 1, '#e4f4fc');
-  // the test objects
-  for (const [x, y] of [[14, 38], [20, 40], [26, 38]]) cone(pic, x, y);
-  barrel(pic, 34, 31, '#d8392b', '#f26a50');
-  barrel(pic, 39, 33, '#d8392b', '#f26a50');
-  tyres(pic, 66, 40, 2);
-  pic.outlined((layer) => layer.rect(74, 34, 12, 4, '#b8bcc4'), RIM);
-  pic.rect(74, 34, 12, 1, '#dcdee4');
-  rock(pic, 16, 56, 8, { mid: '#b8a070', lit: '#d8c090', shade: '#8a7448' });
-  barrel(pic, 64, 50, '#2f68c8', '#5a90e8');
-  pic.outlined((layer) => layer.rect(26, 50, 10, 4, '#d8b44a'), RIM);
+  skyBands(pic, ['#c4d4e4', '#d4e0ec', '#e4ecf4'], [10, 20, 26]);
+  pic.rect(0, 0, 96, 3, '#9aaec4');
+  pic.rect(0, 26, 96, 34, '#6a7a92');
+  pic.rect(0, 26, 96, 1, RIM);
+  // the grid: lines to the vanishing point and rows that bunch toward the horizon
+  for (let x = -96; x <= 192; x += 24) pic.line(48, 26, x, 60, '#8a9ab2', 1);
+  for (const y of [28, 31, 35, 40, 47, 56]) pic.rect(0, y, 96, 1, '#8a9ab2');
+  // the measured start line and a yellow speed hump across the near floor
+  pic.poly([[0, 52], [96, 52], [96, 56], [0, 56]], '#e8c230');
+  for (let x = 0; x < 96; x += 8) pic.rect(x, 52, 4, 4, RIM);
+  // the objects, far to near
+  pic.outlined((layer) => layer.poly([[6, 38], [24, 38], [24, 28], [20, 28]], '#a8743c'), RIM);
+  pic.poly([[20, 28], [24, 28], [24, 38]], '#80562c');
+  for (const x of [32, 38, 44, 50]) cone(pic, x, 36);
+  barrel(pic, 60, 30, '#d8392b', '#f26a50');
+  barrel(pic, 65, 30, '#d8392b', '#f26a50');
+  barrel(pic, 62, 25, '#2f68c8', '#5a90e8');
+  tyres(pic, 76, 38, 3);
+  pic.outlined((layer) => layer.rect(86, 30, 8, 8, '#b8bcc4'), RIM);
+  pic.rect(86, 30, 8, 1, '#dcdee4');
+  pic.rect(92, 31, 2, 7, '#8a8e98');
+  barrel(pic, 14, 46, '#f26a1a', '#f89a5a');
+  barrel(pic, 80, 44, '#4aa84a', '#7ac87a');
   return pic;
 }
 
@@ -160,30 +163,45 @@ export function drawCrashBench() {
 }
 
 /**
- * Test Track: a flowing road whose stretches change surface (tarmac, gravel, snow, grass, sand).
+ * Test Track: a patchwork of surfaces (snow, sand, grass, gravel) with one flowing kerbed road
+ * across all of them.
  * @returns the picture
  */
 export function drawTestTrack() {
   const pic = newPicture();
-  skyBands(pic, ['#78b4e4', '#9cccee', '#c8e2f2'], [9, 18, 26]);
-  cloud(pic, 66, 7, 16);
-  hill(pic, [[0, 28], [30, 25], [62, 27], [96, 24]], '#6a8a58', '#88a870', 60);
-  pic.rect(0, 30, 96, 30, '#5e9248');
-  const bends = [[60, 30], [30, 36], [22, 43], [50, 48], [74, 53], [62, 58], [44, 62]];
-  const surfaces = [['#3c404c', '#26331f'], ['#b89a6a', '#26331f'], ['#f0f6fc', '#26331f'],
-    ['#6aa84a', '#26331f'], ['#e8c878', '#26331f'], ['#4a4e5a', '#26331f']];
-  const thickAt = (y) => Math.round(3 + (y - 30) * 0.22);
-  // the rims first, then the roads, so a joint is not cut by the next stretch's rim
-  for (const pass of [1, 0]) {
-    for (let i = 1; i < bends.length; i++) {
-      const [ax, ay] = bends[i - 1], [bx, by] = bends[i];
-      const thick = thickAt((ay + by) / 2);
-      pic.line(ax, ay, bx, by, surfaces[i - 1][pass], pass ? thick + 2 : thick);
+  pic.rect(0, 0, 96, 60, '#6aa84a');
+  pic.poly([[0, 0], [52, 0], [46, 14], [58, 28], [30, 36], [0, 30]], '#f0f6fc');
+  pic.poly([[52, 0], [96, 0], [96, 30], [74, 24], [58, 28], [46, 14]], '#e8c878');
+  pic.poly([[0, 30], [30, 36], [40, 60], [0, 60]], '#5e9a44');
+  pic.poly([[58, 28], [74, 24], [96, 30], [96, 60], [40, 60], [30, 36]], '#b89a6a');
+  // texture: pines on the snow, dune lines on the sand, tufts on the grass, stones on the gravel
+  for (const [x, y] of [[8, 6], [20, 14], [34, 6], [12, 22]]) {
+    pine(pic, x, y + 6, 1, { body: '#2f6a4c', dark: '#1f4a34', lit: '#4a8a66', tip: '#f4f8fc' });
+  }
+  for (const y of [8, 14, 20]) pic.path([[56, y], [70, y - 3], [88, y]], '#d0aa5a', 1);
+  tufts(pic, [[6, 40], [18, 50], [10, 56], [28, 46]], '#86c06a');
+  for (const [x, y] of [[50, 44], [66, 38], [80, 46], [70, 54], [88, 40], [56, 52]]) {
+    pic.set(x, y, '#8a6e44');
+    pic.set(x + 1, y, '#8a6e44');
+  }
+  // the road: a flowing S, a rim, a tarmac ribbon, a dashed centre line, kerbs on the bends
+  const road = [[-4, 14], [22, 12], [44, 20], [48, 30], [30, 38], [22, 48], [40, 54], [70, 50],
+    [100, 40]];
+  pic.path(road, '#17121d', 9);
+  pic.path(road, '#3b3e44', 7);
+  for (let i = 1; i < road.length; i++) {
+    const [ax, ay] = road[i - 1], [bx, by] = road[i];
+    for (let step = 0; step < 4; step += 2) {
+      const from = step / 4, to = (step + 1) / 4;
+      pic.line(ax + (bx - ax) * from, ay + (by - ay) * from, ax + (bx - ax) * to,
+        ay + (by - ay) * to, '#e8e8e0', 1);
     }
   }
-  for (const [x, y] of [[10, 40], [84, 38], [88, 54], [8, 56], [26, 34]]) {
-    pine(pic, x, y, 1, { body: '#2f6a3c', dark: '#1f4a2c', lit: '#4a8a52', tip: null });
+  for (const [x, y] of [[50, 31], [47, 26], [28, 42], [24, 44], [26, 52], [32, 55]]) {
+    pic.rect(x, y, 2, 2, (x + y) % 4 ? '#d8392b' : '#eceae0');
   }
+  pic.outlined((layer) => layer.rect(86, 36, 8, 4, '#e0402c'), RIM);
+  pic.rect(88, 37, 3, 2, '#1b2748');
   return pic;
 }
 

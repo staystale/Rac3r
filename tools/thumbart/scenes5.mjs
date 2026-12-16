@@ -91,22 +91,18 @@ export function drawDeafValley() {
     '#e8c27c');
   hill(pic, [[0, 44], [24, 40], [50, 44], [78, 40], [96, 44]], '#d8a85e', '#f0d498', 60);
   pic.poly([[0, 52], [30, 49], [60, 53], [96, 49], [96, 60], [0, 60]], '#c08e48');
-  // the road winds into the gorge
-  const road = [[48, 27], [46, 34], [52, 42], [44, 52], [50, 62]];
-  for (let i = 1; i < road.length; i++) {
-    const [ax, ay] = road[i - 1], [bx, by] = road[i];
-    const thick = Math.round(2 + ((ay + by) / 2 - 27) * 0.3);
-    pic.line(ax, ay, bx, by, '#f4f0e0', thick + 2);
+  // the road runs straight into the gorge: tarmac, white edges, dashes, sand drifting on it
+  straightRoad(pic, 48, 27, 6, 92, '#3b3e44', '#f4f0e0');
+  for (let y = 29; y < 60; y += 4 + Math.floor((y - 27) / 6)) {
+    pic.rect(48, y, 1, 2 + Math.floor((y - 27) / 8), '#e8d890');
   }
-  for (let i = 1; i < road.length; i++) {
-    const [ax, ay] = road[i - 1], [bx, by] = road[i];
-    pic.line(ax, ay, bx, by, '#3b3e44', Math.round(2 + ((ay + by) / 2 - 27) * 0.3));
-  }
+  pic.poly([[18, 60], [34, 54], [46, 60]], '#e8c27c');
+  pic.poly([[70, 58], [80, 54], [92, 60]], '#e8c27c');
   const red = { mid: '#a8502c', lit: '#cc7040', shade: '#7a3820' };
-  rock(pic, 14, 56, 12, red);
-  rock(pic, 84, 54, 10, red);
-  rock(pic, 70, 46, 6, red);
-  tufts(pic, [[30, 58], [66, 58]], '#6a8a3a');
+  rock(pic, 8, 48, 10, red);
+  rock(pic, 90, 47, 9, red);
+  rock(pic, 78, 38, 5, red);
+  tufts(pic, [[22, 50], [74, 52]], '#6a8a3a');
   return pic;
 }
 

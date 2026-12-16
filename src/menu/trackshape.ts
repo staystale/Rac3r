@@ -1,8 +1,7 @@
-// menu/trackshape.ts - THE TRACK-SHAPE MINI LINE on a track card (?thumbart): a tiny one-colour
+// menu/trackshape.ts - THE TRACK-SHAPE MINI LINE on a track card: a tiny one-colour
 // line of the level's centre line, beside the card's name, kind and length. The shapes are data
 // (assets/thumbs/art/shapes.json, made by tools/thumbart/shapes.mjs from each level's own
 // centre line), read once; a card opened before they arrive holds its place and is filled then.
-import { FIX } from '../core/fixes.ts';
 import { addElement } from './widgets.ts';
 
 // one level's simplified centre line: points scaled so the longer side is 100, w x h its extent;
@@ -107,14 +106,12 @@ function drawShape(shape: Shape): SVGElement {
 
 /**
  * Lays a track card's text out for the mini line: a row under the picture with the text column on
- * the left and the shape on the right. Off (?thumbart not on), nothing changes: the card itself
- * holds the text.
+ * the left and the shape on the right.
  * @param card the card
  * @param levelId the level whose shape it shows
  * @returns where the card's name, kind and length go
  */
 export function cardTextParent(card: HTMLElement, levelId: string): HTMLElement {
-  if (!FIX.thumbart) return card;
   const foot = addElement(card, 'div', '', 'foot');
   const text = addElement(foot, 'div', '', 'ftx');
   const slot = addElement(foot, 'div', '', 'shape');
