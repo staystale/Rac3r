@@ -57,7 +57,17 @@ const LANDING_RUN_M = 60;
 export const SIGN_BEFORE_S = 1;
 // the menu categories that get boards: stages (rally, Dakar), hill climbs and public roads;
 // circuits, rallycross, ovals and test grounds do not (their jumps are built ramps, seen)
-export const SIGNED_CATS = new Set(['rally', 'hillclimb', 'roads']);
+const SIGNED_CATS = new Set(['rally', 'hillclimb', 'roads']);
+
+/**
+ * Whether a level gets boards: a stage, hill climb or public road, and not a Dakar stage (open
+ * desert, no roadside signs; its dips are shallow undulations).
+ * @param level the level
+ * @returns true when it does
+ */
+export function isSignedLevel(level: Level): boolean {
+  return SIGNED_CATS.has(menuCatOf(level)) && !level.dakar;
+}
 // m: the board's centre past the road's edge (the stage chevrons stand 5 to 6 m past it)
 const SIGN_OUT_M = 5;
 // m: the least road distance between two boards, and the steps a board slides along the road to
@@ -344,7 +354,7 @@ export function courseEndOf(level: Level, sub: Subtrack): number {
 export function crestSignPass(level: Level): void {
   const sub = level.subtrack;
   if (!FIX.crestsign || !sub || LAID.has(level) || level._hw
-    || !SIGNED_CATS.has(menuCatOf(level))) return;
+    || !isSignedLevel(level)) return;
   LAID.add(level);
   const closed = Math.hypot(sub.pts[0].x - sub.pts[sub.pts.length - 1].x,
     sub.pts[0].y - sub.pts[sub.pts.length - 1].y) < sub.width * 2 && !sub.ghost;

@@ -6,7 +6,7 @@ const [levelId, extra = '', indexArg = '0', tag = levelId] = process.argv.slice(
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const emit = (name, buffer) => console.log(`PNG ${name} ${buffer.toString('base64')}`);
 // the gaps (m) to the board at which a picture is wanted
-const GAPS = [60, 40, 25, 12];
+const GAPS = [40, 28, 15];
 try {
   for (const [W, H] of [[844, 390], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
@@ -60,7 +60,7 @@ try {
       const seen = state.sx > 0 && state.sx < state.w && state.sy > 0 && state.sy < state.h;
       console.log(`shot wanted ${gap} m, actual gap ${state.gap.toFixed(1)} m, ${state.speed.toFixed(0)} km/h, board on screen: ${seen} at ${state.sx.toFixed(0)},${state.sy.toFixed(0)}, ${state.ppm.toFixed(1)} px/m`);
       emit(`${tag}-${info.pick.face}-gap${String(gap).padStart(2, '0')}-${W}x${H}.png`, shot);
-      if (gap !== 12 || !seen) continue;
+      if (gap !== 15 || !seen) continue;
       const zoom = await page.evaluate(async ([b64, cx, cy, ppm]) => {
         const image = new Image();
         await new Promise((ready) => { image.onload = ready; image.src = 'data:image/png;base64,' + b64; });
