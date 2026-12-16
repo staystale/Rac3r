@@ -260,4 +260,9 @@ export const FIX = {
   // and a build enters a race series by its actual spec - power to weight and drive against the
   // series' own cars - not by level numbers (seriesspec.ts, carclass.ts buildClassAt)
   upvariety: atLoad('upvariety'),
+  // ?ghostdodge=1 (owner 12-15: AI RACE EACH OTHER): the AI reads a car ahead as in its
+  // way only when it is CLOSE (a braking-distance window at the closing speed, not 45-70 m) and
+  // either clearly slower or stopped; a car going about my speed is raced - followed in its wake,
+  // passed by the racing logic - not swerved or lifted for (ai/ghostWay.ts); off, as before
+  ghostdodge: atLoad('ghostdodge'),
 };

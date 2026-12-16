@@ -1,6 +1,7 @@
 // ai/driverTraffic.ts: the circuit driver's reading of traffic and obstacles: cars ahead,
 // alongside and behind, and loose objects on the road. Functions take the driver context.
 import { debugValue } from "../core/debug.ts";
+import { racedPast, racingNot } from "./ghostWay.ts";
 import { GRAVITY } from "../cars.ts";
 import { OBST_CLEAR, carGrip, profileOf } from "./line.ts";
 import type { AiCar, CarsAcc, CarsEnv, DriveCtx } from "./types.ts";
@@ -267,13 +268,6 @@ export function alongsideCar(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, 
   }
 }
 
-/**
- * A car not racing - stopped or crawling against my speed (a crash, a spin).
- * @param vAlong its m/s along my way
- * @param speed my m/s
- * @returns true when it is not racing
- */
-const racingNot = (vAlong: number, speed: number) => vAlong < Math.max(5, 0.5 * speed);
 
 /**
  * Whether a car may go past the track's edge to get round this one: only a car stopped
@@ -336,6 +330,15 @@ const gettingAway = (state: { t: number; goT?: number; heldT?: number }) => stat
     < GETAWAY_S;
 // (one read, reused: no allocation per car)
 const haltRead = { gain: 0, planV: 0 };
+
+/** Whether a car ahead is stopped or stranded now (haltedAhead), not at the start's getaway. */
+function haltedNow(drv: Drv, car: { other: AiCar; closeIdx: number;
+  prof: ReturnType<typeof profileOf> }, seenAs: { fwd: number; vAlong: number; speed: number }) {
+  haltRead.gain = readGain(drv.state.seenV ??= new WeakMap(), car.other);
+  haltRead.planV = car.prof[car.closeIdx];
+  return !gettingAway(drv.state) && haltedAhead(seenAs.fwd, seenAs.vAlong, seenAs.speed,
+    haltRead);
+}
 
 /**
  * A car ahead not racing - stopped or crawling against my speed (racingNot) - kept for the
@@ -538,6 +541,7 @@ function gapLook(skill: number) {
   return GAP_LOOK_WEAK + (GAP_LOOK_TOP - GAP_LOOK_WEAK) * Math.max(0, Math.min(1, skill));
 }
 
+
 /** Reads the cars around: who leads, who threatens, who is alongside; the dodge and gap cap. */
 export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, prec: number, prof: ReturnType<typeof profileOf>,
@@ -568,16 +572,18 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     const point = path.pts[closeIdx];
     const dec = readBraking(state.seenV ??= new WeakMap(), other, vAlong, state.t, traits.skill);
     // (a car stopped or stranded ahead - not one pulling away)
-    haltRead.gain = readGain(state.seenV, other);
-    haltRead.planV = prof[closeIdx];
-    const halted = !gettingAway(state) && haltedAhead(fwd, vAlong, speed,
-      haltRead);
+    const halted = haltedNow(drv, { other, closeIdx, prof }, { fwd, vAlong, speed });
     const otherLat = placeAcross(env, other, closeIdx, halted);
     const envO = sizedEnv(env, car, other, point.h);
     envO.dec = dec;
     // (not the car I am attacking: the attack is passing it - going round it as traffic undid the
     // pass, MEASURED circuit fields 118 -> 83 passes)
     const attacked = state.atk && other === state.atk.car;
+    // (?ghostdodge: a car going about my speed, not yet close, is raced - not read as in my way)
+    if (racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
+      noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
+      continue;
+    }
     if (!attacked) {
       pushSeen(seen, env, { other, fwd, lat: otherLat, vAlong, closeIdx, dec: envO.dec, halted,
         near: movingOver(other, state.roadHand ?? 1), traffic: isTrafficSeen(other) });
