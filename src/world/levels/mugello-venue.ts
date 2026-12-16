@@ -5,7 +5,8 @@
 // Casanova / Savelli sweeps, the two fast Arrabbiata rights, Scarperia, Palagio, Correntaio,
 // Biondetti and the Bucine final corner. Checked against Wikipedia (the GP circuit 5.245 km; the
 // OSM loop reads 5251 m). The pit lane beside the start straight, OSM's grandstands, buildings,
-// paddocks and woods. North up.
+// paddocks and woods. North up. Gravel traps (laid, OSM has none: tools/scratch/ds-mugtraps.mjs) on
+// the outside of the fast corners, the stand-in rails behind them.
 import { MUGELLO_VENUE } from "./venues/mugello.ts";
 import { venueLap, venueLevel } from "../venue.ts";
 import type { VenueSpec } from "../venue.ts";
