@@ -313,14 +313,17 @@ const legOut = [[-185, -100, 5], [-165, -100, 5], [-156, -100, 3.2], [-151.5, -9
   [-149, -94, 3], [-148.5, -86, 5], [-148.5, -60, 7], [-149.2, -25, 6], [-150.4, -14, 4.5],
   [-150.4, -8, 3.2], [-149.6, -4.6, 3], [-147.6, -2.8, 3], [-145, -2.1, 3.5], [-140, -2, 4.5],
   [-132, -2, 6], [-100, -2, 7], [-70, -2, 7]];
+// m/s: round a roundabout's circle (the entry may be faster, to earn a minor)
+const ARC_MPS = 5;
 const legToHill = (zebraMps, roundMps) => [[-64, -2, zebraMps], [-56, -2, zebraMps],
   [-40, -2, 5], [-27, -2, roundMps],
-  ...arc(0, 0, 17, 187, 353, 16).map((pt) => [pt[0], pt[1], roundMps]),
+  ...arc(0, 0, 17, 187, 353, 16).map((pt) => [pt[0], pt[1], Math.min(roundMps, ARC_MPS)]),
   [24, -2, 5], [40, -2, 6], [51, -2, 2.5], [57.5, -2, 1]];
 const legHillOn = withV([[57.5, -2, 3], [64, -2, 4], [80, -2, 6], [120, -2, 7], [165, -2, 6]], 6);
-const legEastRound = (roundMps) => [[172, -2, 5], [178, -2, roundMps],
-  ...arc(200, 0, 14, 188, 448, 26).map((pt) => [pt[0], pt[1], roundMps]),
-  [202, 22, 5], [202, 40, 6], [202, 50, 4.5], [201, 57, 3.5], [197, 62.5, 3.2], [190, 63.8, 3.5],
+const legEastRound = (roundMps) => [[165, -2, 6], [172, -2, roundMps], [178, -2, roundMps],
+  ...arc(200, 0, 14, 188, 430, 24).map((pt) => [pt[0], pt[1], Math.min(roundMps, ARC_MPS)]),
+  [206.5, 20, 5], [205, 29, 5.5], [203.6, 36, 5.5], [202.3, 48, 5], [201.8, 56, 4], [199.5, 61.5, 3.5],
+  [196, 63.3, 3.2], [190, 63.8, 3.5],
   [170, 63.8, 6], [150, 63.8, 5], [140, 63.8, 3]];
 const legApproach = [[140, 63.8, 3], [132, 63.8, 2.5], [123.3, 63.8, 1.2]];
 const PARK_DEG = Number(process.env.DX_PARKDEG || 49);
@@ -331,11 +334,11 @@ async function parallelPark(deg = PARK_DEG) {
 }
 const legRevIn = withV([[126, 63.8], [127, 63.9], [128, 64.5], [129, 65.5], [129.6, 66.3],
   [130.2, 66.4]], 0.9);
-const legPullOut = withV([[130.2, 66.4, 1.5], [128, 65.8, 2], [125.5, 64.6, 2.5], [122, 63.8, 3],
+const legPullOut = (roundMps) => withV([[130.2, 66.4, 1.5], [128, 65.8, 2], [125.5, 64.6, 2.5], [122, 63.8, 3],
   [115, 63.8, 4], [100, 63.8, 6], [60, 63.8, 7], [20, 63.8, 7], [10, 63.8, 4], [5, 63.7, 3.5],
-  [1, 63.4, 3], [-1.2, 61, 3], [-2, 57, 4], [-2, 45, 6], [-2, 32, 5]], 5);
+  [1, 63.4, 3], [-1.2, 61, 3], [-2, 57, 4], [-2, 45, 6], [-2, 34, 6], [-2, 30, roundMps], [-2, 25, roundMps]], 5);
 const legBack = (zebraMps, roundMps) => [
-  ...arc(0, 0, 17, 93, 177, 10).map((pt) => [pt[0], pt[1], roundMps]),
+  ...arc(0, 0, 17, 93, 177, 10).map((pt) => [pt[0], pt[1], Math.min(roundMps, ARC_MPS)]),
   [-24, 2, 5], [-40, 2, 5], [-54, 2, zebraMps], [-66, 2, zebraMps], [-80, 2, 6], [-130, 2, 7],
   [-140, 2, 5], [-146, 1.5, 3.5], [-150, -2, 3], [-151.5, -8, 4], [-151.5, -30, 7],
   [-151.5, -70, 7], [-151.3, -90, 5], [-149, -97, 3.5], [-143, -100, 3], [-135, -100, 2.5],
@@ -350,7 +353,7 @@ async function testDrive(opts = {}) {
     ['eastRound', P(legEastRound(opts.round2 ?? round), { reach: 3, look: 5 }), 70],
     ['approach', stopLeg(legApproach), 40], ['holdPark', null, 1200],
     ['revIn', { kind: 'park' }, 0],
-    ['holdPark2', null, 2500], ['pullOut', P(legPullOut, { reach: 2.5, look: 4 }), 60],
+    ['holdPark2', null, 2500], ['pullOut', P(legPullOut(opts.round3 ?? round), { reach: 2.5, look: 4 }), 60],
     ['back', stopLeg(legBack(opts.zebra2 ?? zebra, opts.round3 ?? round)), 90],
     ['holdEnd', null, 1500],
   ];
@@ -455,9 +458,9 @@ await scenario('tc6', 'm3_reset', /FAILED: YOU USED RESET/, async () => {
 await scenario('tc3', 'm4_park_pass', /PASSED/, async () => { await runLegs([...legsA, ...legsRoad, ...legsB]); }, 60);
 await scenario('tc5', 'm5_pass', /PASSED/, () => testDrive(), 60);
 await scenario('tc5', 'm5_minors4', /PASSED, 4 MINOR FAULTS/, () => testDrive({ zebra: 7.5,
-  round: 9.5, zebra2: 4 }), 60);
+  round: 8.8, zebra2: 4 }), 60);
 await scenario('tc5', 'm5_minors5', /FAILED: TOO MANY MINOR FAULTS[\s\S]*MINOR FAULTS 5/, () => testDrive({
-  zebra: 7.5, round: 9.5 }), 60);
+  zebra: 7.5, round: 8.8 }), 60);
 await scenario('tc5', 'm5_contact', /FAILED: YOU HIT SOMETHING/, () => drive(P([[-185, -100, 5],
   [-150, -124, 9]]), 30), 40);
 await scenario('tc5', 'm5_reset', /FAILED: YOU USED RESET/, async () => {
@@ -482,7 +485,7 @@ await scenario('tc5', 'm5_road', /FAILED: OFF THE ROAD/, async () => {
 }, 40);
 await scenario('tc5', 'm5_botched', /FAILED: BADLY PARKED/, async () => {
   await testDrive({ upTo: 7 });
-  await drive({ kind: 'revturn', steer: -1, fromRad: Math.PI, toDeg: 30, v: 0.9 }, 30);
+  await drive({ kind: 'revturn', steer: -1, fromRad: Math.PI, toDeg: 42, v: 0.9 }, 30);
   await set({ kind: 'hold' });
 }, 80);
 

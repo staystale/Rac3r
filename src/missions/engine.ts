@@ -373,7 +373,9 @@ function touchAdvice(active: Run): string[] {
  * @returns the advisory lines
  */
 function advisoriesOf(active: Run): SheetLine[] {
-  return minorTexts(active, true).map((text) => ({ label: 'ADVISORY', value: text, ok: true,
+  // (a test's are its MINOR faults)
+  const label = active.mission.rules.minors !== undefined ? 'MINOR' : 'ADVISORY';
+  return minorTexts(active, true).map((text) => ({ label, value: text, ok: true,
     advisory: true }));
 }
 

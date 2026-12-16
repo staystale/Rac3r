@@ -56,7 +56,7 @@ function addWideNotes(panel: HTMLElement, lines: MissionSheet['lines']): void {
   notes.style.cssText = 'margin-top:6px;text-align:left';
   for (const line of lines.filter((one) => one.advisory)) {
     addElement(notes, 'div', line.label + ': ' + line.value, 'adv').style.cssText
-      = 'white-space:normal;line-height:1.15';
+      = 'white-space:normal;line-height:1.15;margin-bottom:3px';
   }
 }
 
