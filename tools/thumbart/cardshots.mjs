@@ -18,6 +18,12 @@ const SAMPLES = [
   { id: 'stock-car', category: 'OVALS', card: 'Stock Car' },
   { id: 'sandbox', category: 'TEST GROUNDS', card: 'Surface Sandbox' },
   { id: 'nordschlep', category: 'WORLD CIRCUITS', card: 'Nerdburgring' },
+  // a generated stage, a WRC stage, a hill climb, the Test Centre, the endless roads' sceneries
+  { id: 'stage-llanfairsheepdip', category: 'RALLY STAGES', card: 'Llanfair' },
+  { id: 'ouninpohja', category: 'RALLY STAGES', card: 'Ouninpohja' },
+  { id: 'spikes-peak', category: 'HILL CLIMBS', card: 'Spikes' },
+  { id: 'testcentre', category: 'TEST GROUNDS', card: 'TEST CENTRE', query: '&tcmap=1' },
+  { id: 'hw-canyon', category: 'ENDLESS ROADS', card: 'DEAF VALLEY', query: '&hwtracks=1' },
 ]
   .filter((sample) => !process.env.ONLY || process.env.ONLY.split(',').includes(sample.id));
 const SIZES = [[844, 390], [390, 844]];
@@ -35,7 +41,7 @@ for (const [width, height] of SIZES) {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (err) => errors.push(String(err)));
-    await page.goto(`${server.url}/?touch=1&guide=0&menu=1`);
+    await page.goto(`${server.url}/?touch=1&guide=0&menu=1${sample.query || ''}`);
     await page.waitForFunction('window.__game', null, { timeout: 30000 });
     await page.waitForTimeout(SETTLE_MS);
     await page.locator('button', { hasText: 'TEST MODE' }).first().click({ force: true });
