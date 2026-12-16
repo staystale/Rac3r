@@ -21,7 +21,7 @@ const query = opt('--q', '&softedge=1&dakar=1&dakar456=1&saltwear=1');
 const OUT = process.env.OUT || 'dl-out';
 
 /** Page side: steps frames, compares each with the one before. */
-async function measure([frames, keep, from, speed]) {
+async function measure([frames, keep, from, speed, warm]) {
   const game = window.__game, renderer = game.renderer;
   const screen = document.getElementById('c'), ground = document.getElementById('glground');
   const picture = document.createElement('canvas');
@@ -46,9 +46,10 @@ async function measure([frames, keep, from, speed]) {
     car.heading = Math.atan2(b.y - a.y, b.x - a.x);
     car.vx = Math.cos(car.heading) * speed; car.vy = Math.sin(car.heading) * speed;
   };
-  for (let frame = 0; frame < frames; frame++) {
+  for (let frame = -warm; frame < frames; frame++) {
     if (speed) place(from + speed * frame / 60);
     window.__rt.step(1);
+    if (frame < 0) continue;
     const image = grab(), pixels = image.data;
     const devPerMetre = renderer.PPM * renderer.dpr * blockPx;
     const now = { x: renderer.cam.x, y: renderer.cam.y, ppm: renderer.PPM, step: renderer.tileStats.lastStep,
@@ -133,8 +134,7 @@ try {
   await page.evaluate(launchLevel, [level, { ai: 0 }]);
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(installDriver);
-  await page.evaluate((n) => window.__rt.step(n), +opt('--warm', '120'));
-  const rows = await page.evaluate(measure, [+opt('--frames', '300'), true, +opt('--from', '200'), +opt('--speed', '20')]);
+  const rows = await page.evaluate(measure, [+opt('--frames', '300'), true, +opt('--from', '200'), +opt('--speed', '20'), +opt('--warm', '30')]);
   const diffs = rows.map((row) => row.diff / row.total * 1e4).sort((a, b) => a - b);
   const pct = (q) => diffs[Math.floor(q * (diffs.length - 1))].toFixed(1);
   console.log(`${level} ${W}x${H} [${query}] frames ${rows.length}: changed px per 10k: median ${pct(0.5)} p95 ${pct(0.95)} max ${pct(1)}; speed ${rows[0]?.kph.toFixed(0)}-${rows.at(-1)?.kph.toFixed(0)} kph; errors ${errors.length}`);
