@@ -287,3 +287,46 @@ Page load with both switches on (`_fmload.mjs`, "" and "&tcmap=1&tcpark=1&parked
 0 page errors at 844x390 and 390x844. Other levels' minimaps (tools/scratch/eb-mapdiff.mjs: a circuit,
 thruston, and a stage, sweaty-lamb, with and without &tcmap=1&tcminimap=1, the window cut out at both
 sizes, car still): byte for byte IDENTICAL (4 of 4).
+
+## 8. The rules of the road (worker EH, 12-16, ?tcrules, with ?tcbusy; not merged)
+
+Owner 12-16 night: "add right of way to the junctions"; the AI follows the same UK rules the player is
+tested on; "20 to 30 cars on the level". Section 5's two open items (right-turn conflicts, the slip
+road's merge priority) are built here, from the road graph's own data (ai/roadRules.ts).
+
+### 8.1 The rules as built (all numbers in the source constants)
+- ROUNDABOUT LANE: a roundabout node keeps the road's keep-left offset (2 m on the 8 m roundabouts,
+  1.4 m on a 6 m head, 1.9 m on the mini) instead of 0: the outer, left lane of a clockwise circle.
+- ROUNDABOUT ENTRY: the gate that was (9 m stop line; busy while a car on the circle within 50 m
+  upstream comes at the entry within 4.5 s, or stands within 14 m upstream) now also holds at
+  the three roundabouts the old graph read as open two-way roads (see 8.2).
+- JUNCTION RULES (roadRules.ts, a Gate with a `rule`): at every link of a route from one road onto
+  another (not onto or off a roundabout) the car gives way to STREAMS: a stream is the line of a road
+  through the junction point and the way its cars travel (road half width + 1 m wide).
+  1. A road that ENDS at the junction (a side road, a slip road, the feeder) gives way to the road it
+     joins: the stream travelling the way the car is going on that road (the traffic "from the
+     right" of a left turn); and, turning RIGHT onto a road that has a lane the other way, that lane
+     too. A one-way road (the ring, the dual carriageway) has the one stream.
+  2. A car turning RIGHT off a road that goes on, where the road has an oncoming lane, gives way to
+     the oncoming stream. Left turns off a road that goes on have no rule.
+  Right or left is the sign of the cross product of the way in and the way out (over 0.25 = right);
+  "ends" and "has the other lane" are read from the graph's edges. Major and minor are not tagged: the road
+  that ends is the minor one; no level data was added.
+- THE GAP: a car in a stream conflicts when its time to the junction point is within -2 s .. +2.2 s of the
+  time the waiting car needs (its distance / max(its speed, 3 m/s)); a standing car within 4.5 m of the
+  point holds it; a car already past it by 3 m, or that is not moving along the stream, does not.
+  A car within 5 m of the point going over 2 m/s is committed and does not stop. The stop line is 9 m
+  before the point and a car holds at most 25 s (as before).
+- NO DEADLOCK: a standing car in the junction holds a waiting car unless it is itself waiting at its own
+  line and has waited less (the car that came first goes first); the 25 s timeout stays as the last
+  resort (RoamStats.holdTimeouts counts it); the stuck rules (put-back) as before.
+- A held car beside the path (more than the two half widths + 0.25 m off it) is no car in the way of
+  the stream's cars (roamBusy.ts carsInWay): a slip road's car waits 2 m off the lane it waits for.
+- THE TOP OF THE SLIDER: with ?tcrules and ?tcbusy, 100 % is 20-30 moving (RULES_TOP), not 10-12.
+
+### 8.2 A finding in the road data
+tcroads.ts makes a roundabout with circleLoop(centre, r, step): its last point differs from its first by
+about 1e-15 m when the centre is at y = 0, so the graph read the centre, east and west roundabouts as
+open two-way roads (no direction, no entry gate, no left lane); the other five were read right.
+With ?tcrules a closed lane is one whose ends are within 1e-6 m (roadGates.ts isClosedLane); off, the
+old test is kept so nothing changes. The data was not changed.

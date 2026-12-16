@@ -248,7 +248,11 @@ function putBack(world: RoamWorld, roamCar: RoamCar): void {
     : nearestNode(graph, car.x, car.y)];
   const edge = node.out.find((out) => !out.link) ?? node.out[0];
   const next = graph.nodes[edge.to];
-  reset(car, node.x, node.y, Math.atan2(next.y - node.y, next.x - node.x));
+  const heading = Math.atan2(next.y - node.y, next.x - node.x);
+  // (?tcrules: on its own side of the road, keeping left, not on the middle line where a car put
+  // back the other way would meet it nose to nose)
+  const side = world.order ? node.off : 0;
+  reset(car, node.x + Math.sin(heading) * side, node.y - Math.cos(heading) * side, heading);
   roamCar.route = null;
   roamCar.stillS = 0;
   roamCar.holdS = 0;

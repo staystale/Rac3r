@@ -246,6 +246,23 @@ export const TEST_LIST: TestEntry[] = [
       + 'switch off.',
   },
   {
+    id: 'tcrules',
+    added: '2026-12-16',
+    name: 'Test Centre: the learner cars follow the rules of the road',
+    where: 'Test link + &parkedsys=1&tcbusy=1&tcrules=1: TRACK SELECT, TEST GROUNDS, '
+      + 'TEST CENTRE, setup TRAFFIC slider at 100 %',
+    try: 'Watch the other cars at the junctions. On a roundabout they keep to the outer (left) '
+      + 'lane, go round clockwise, and wait at the entry for a car already on the circle '
+      + 'coming from the right. A car coming out of a side road, or off a slip road, waits '
+      + 'for the main road. A car turning right off a road waits for the oncoming cars. '
+      + 'At 100 % there should be many more cars on the move than before (20 to 30 over the '
+      + 'whole site), with the car parks still not full.',
+    wrong: 'A car that drives the middle of a roundabout, goes round it the wrong way, drives '
+      + 'out in front of you from a side road or a roundabout, two cars waiting for each other '
+      + 'for good, a queue that does not clear, cars driving through each other, a slow frame '
+      + 'rate, or anything different with the switch off.',
+  },
+  {
     id: 'tcminimap',
     added: '2026-12-16',
     name: 'Test Centre: the minimap shows the site\'s roads and the learner cars',

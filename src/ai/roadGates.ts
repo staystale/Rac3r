@@ -23,6 +23,10 @@ const UP_ARC_M = 50, GAP_S = 4.5, ON_CIRCLE_M = 6, MOVING_MPS = 0.5, STANDING_AR
 const JOIN_LOOK_M = 26, JOIN_GAP_S = 3, JOIN_STAND_M = 7;
 // the cosine of the angle off the junction within which a standing car points at it (queued)
 const QUEUED_COS = 0.7;
+// (?tcrules) m either side of the circle's left lane (its radius + the keep-left offset) a car
+// counts as on it, and the cosine of the angle off the circle's way within which it is going
+// round; the cars on the arms near a small roundabout are not on its circle
+const LANE_BAND_M = 3, ROUND_COS = 0.6, LANE_OFF_M = 2;
 
 /** A line of traffic through a conflict point: the way its cars go, m of road half width. */
 export interface Stream { dx: number; dy: number; halfW: number }
@@ -162,6 +166,27 @@ export function joinGatesOf(graph: RoadGraph, nodes: number[], pts: DrivePoint[]
 }
 
 /**
+ * Whether a car is on a roundabout's lane going round it (?tcrules): near the circle's left lane
+ * and, when it has a way, pointing along the circle, not into or out of an arm.
+ * @param gate the gate
+ * @param other the car
+ * @param dx m from the circle's centre to the car
+ * @param dy m from the circle's centre to the car
+ * @returns true when it is on the circle
+ */
+function isRoundingLane(gate: Gate, other: GateCar, dx: number, dy: number): boolean {
+  const dist = Math.hypot(dx, dy);
+  if (Math.abs(dist - gate.radiusM - Math.min(LANE_OFF_M, gate.radiusM * 0.35)) > LANE_BAND_M) {
+    return false;
+  }
+  const speed = Math.hypot(other.vx, other.vy);
+  const way = speed > MOVING_MPS ? Math.atan2(other.vy, other.vx) : other.heading;
+  if (way === undefined) return true;
+  const tangent = gate.sense * (-Math.cos(way) * dy + Math.sin(way) * dx) / (dist || 1);
+  return tangent > ROUND_COS;
+}
+
+/**
  * Whether anyone is on a roundabout's circle coming round to a gate's entry (moving the way the
  * circle runs and near enough in time, or standing on it close upstream).
  * @param gate the gate
@@ -175,7 +200,8 @@ function isRoundBusy(gate: Gate, entry: DrivePoint, self: GateCar, cars: GateCar
   for (const other of cars) {
     if (other === self) continue;
     const dx = other.x - gate.centreX, dy = other.y - gate.centreY;
-    if (Math.abs(Math.hypot(dx, dy) - gate.radiusM) > ON_CIRCLE_M) continue;
+    if (FIX.tcrules ? !isRoundingLane(gate, other, dx, dy)
+      : Math.abs(Math.hypot(dx, dy) - gate.radiusM) > ON_CIRCLE_M) continue;
     const angle = Math.atan2(dy, dx), full = 2 * Math.PI;
     const arcUp = ((((entryAngle - angle) * gate.sense) % full) + full) % full * gate.radiusM;
     if (arcUp > UP_ARC_M) continue;
