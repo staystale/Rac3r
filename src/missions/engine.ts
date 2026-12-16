@@ -234,8 +234,10 @@ function takeContactKind(active: Run): 'learner' | 'car' | null {
   if (!world || !world.cars.some((roamCar) => roamCar.car === note.other)) return 'car';
   const isYours = isAtFault(note.own, note.far);
   // (what the numbers were, for the tools)
-  if ((game.car.dmgHits || 0) > active.hitsSeen) active.lastContact = 'a learner: you closed ' + note.own.toFixed(2) + ' m/s, it closed '
-    + note.far.toFixed(2) + ' m/s: ' + (isYours ? 'yours' : 'its fault');
+  if ((game.car.dmgHits || 0) > active.hitsSeen) {
+    active.lastContact = 'a learner: you closed ' + note.own.toFixed(2) + ' m/s, it closed '
+      + note.far.toFixed(2) + ' m/s: ' + (isYours ? 'yours' : 'its fault');
+  }
   return isYours ? 'car' : 'learner';
 }
 
@@ -251,7 +253,9 @@ function openShove(active: Run): void {
   const deltaV = Math.hypot(car.vx - active.prevVx, car.vy - active.prevVy);
   const seconds = Math.min(SHOVE_MAX_S, SHOVE_BASE_S + deltaV / SHOVE_DECEL_MS2);
   active.shoveUntil = Math.max(active.shoveUntil, active.t + seconds);
-  if ((game.car.dmgHits || 0) > active.hitsSeen) active.lastContact += ' (dv ' + deltaV.toFixed(2) + ' m/s, window ' + seconds.toFixed(2) + ' s)';
+  if ((game.car.dmgHits || 0) > active.hitsSeen) {
+    active.lastContact += ' (dv ' + deltaV.toFixed(2) + ' m/s, window ' + seconds.toFixed(2) + ' s)';
+  }
 }
 
 /**
