@@ -5,6 +5,11 @@
 // nothing here is a second system. Brands are the parody names (NOTES register: Michelin =
 // MISHLIN, Yokohama = YOKOHAMMER, Hankook = HANKUK, Cooper = COOPA, Wanli = WANLEE).
 // Every number is an estimate, kept only where tools/scratch/dw-ladder.mjs measured it.
+// Pilot Sporty's tarmac and wet were raised (1.18/1.10 -> 1.20/1.12; owner 12-16: the clear top
+// road tyre). The Semi-Slick's dry tarmac 1.18 -> 1.24 so a track-day tyre beats any road tyre on
+// a dry circuit (owner 12-16); its wet, wear and price stay.
+// The Pirrelly Hard 1.19 -> 1.26 and Medium 1.22 -> 1.27 keep the dry ladder Semi-Slick < Hard <
+// Medium < Soft (1.28): full race slicks beat a semi-slick (owner 12-16).
 import type { Tyre } from './cars.ts';
 
 /** A shop brand header. */
@@ -34,14 +39,14 @@ const STOCK_REFIT_PRICE = 30;
 const RETUNE: Record<string, Retune> = {
   'pre-spun': { price: STOCK_REFIT_PRICE },
   'all-season': { wearK: 1.3 },
-  'semi-slick': { price: 950, wearK: 1.2 },
+  'semi-slick': { price: 950, wearK: 1.2, tarmac: 1.24 },
   'road-sport': { price: 540 },
   'tarmac-rally': { price: 800, tarmac: 1.16, wearK: 0.85 },
   'gravel': { price: 650 },
   'soft-gravel': { price: 740 },
   'studded': { price: 700 },
   'p-soft': { price: 1500, wearK: 1.5 },
-  'p-medium': { price: 1300, wearK: 1.1 },
+  'p-medium': { price: 1300, wearK: 1.1, tarmac: 1.27 },
   'p-wet': { price: 1150 },
 };
 
@@ -90,7 +95,7 @@ function newTyres(make: Maker, pirrellyFits: string[]): Tyre[] {
       [1.13, 1.08, 0.98, 0.98, 0.97, 0.93, 0.95, 0.92, 0.92],
       { rims: [15, 20], wearK: 0.95, note: 'sport road tyre: grip and wet manners' }),
     make('ms-sporty', 'mishlin', 'Pilot Sporty', 980, ROAD_RALLY_FITS,
-      [1.18, 1.1, 0.98, 0.98, 0.97, 0.93, 0.95, 0.92, 0.92],
+      [1.20, 1.12, 0.98, 0.98, 0.97, 0.93, 0.95, 0.92, 0.92],
       { rims: [15, 20], opt: [70, 115], peak: 95, cold: 0.88, wearK: 0.8,
         note: 'the best road tyre: grips, lasts, warms quickly' }),
     make('ms-rain', 'mishlin', 'Pilot Rain', 780, ROAD_RALLY_FITS,
@@ -98,7 +103,7 @@ function newTyres(make: Maker, pirrellyFits: string[]): Tyre[] {
       { rims: [15, 20], opt: [40, 85], peak: 60, wearK: 0.85,
         note: 'rain tyre: dies on a dry road' }),
     make('p-hard', 'pirrelly', 'Hard', 1000, pirrellyFits,
-      [1.19, 0.86, 0.86, 0.86, 0.83, 0.76, 0.8, 0.72, 0.68],
+      [1.26, 0.86, 0.86, 0.86, 0.83, 0.76, 0.8, 0.72, 0.68],
       { rims: [13, 18], opt: [95, 135], peak: 110, cold: 0.82, wearK: 0.7,
         note: 'a long stint: slower, lasts' }),
     make('gravel-hard', 'dunflop', 'Gravel Hard', 720, LOOSE_FITS,

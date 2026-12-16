@@ -78,18 +78,23 @@ console.log(`encoding: ${textFiles.length} files, ${encHits} bad lines`);
 
 const tscOk = runPart("tsc", "node_modules/typescript/bin/tsc", ["-p", "tsconfig.json"]);
 const lintOk = runPart("lint", "tools/lint.mjs", []);
-const creditsOk = runPart("credits", "tools/creditsmd.mjs", ["--check"])
-  && runPart("crash data", "tools/crashcheck.mjs", [])
-  && runPart("sound clicks", "tools/soundclicks.mjs", [])
-  && runPart("stock levels", "tools/levelcheck.mjs", [])
-  && runPart("colour audit", "tools/colouraudit.mjs", ["--quiet"])
-  && runPart("tyre range", "tools/tyrerangecheck.mjs", []);
+// each later check runs even when one fails, and a failure is named for the check that failed
+const checks = [
+  ["credits", "tools/creditsmd.mjs", ["--check"]],
+  ["crash data", "tools/crashcheck.mjs", []],
+  ["sound clicks", "tools/soundclicks.mjs", []],
+  ["stock levels", "tools/levelcheck.mjs", []],
+  ["colour audit", "tools/colouraudit.mjs", ["--quiet"]],
+  ["tyre range", "tools/tyrerangecheck.mjs", []],
+];
+const failedChecks = checks.filter(([name, script, args]) => !runPart(name, script, args))
+  .map(([name]) => name);
 
 const parts = [];
 if (failed) parts.push("syntax");
 if (encHits) parts.push("encoding");
 if (!tscOk) parts.push("tsc");
 if (!lintOk) parts.push("lint");
-if (!creditsOk) parts.push("credits");
+parts.push(...failedChecks);
 console.log(parts.length ? `verify: FAIL (${parts.join(", ")})` : "verify: OK");
 process.exitCode = parts.length ? 1 : 0;

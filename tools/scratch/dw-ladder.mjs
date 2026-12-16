@@ -4,14 +4,17 @@
 // for a race tyre). A circuit gives the mean of its flying laps 2..LAPS and the wear per lap; a
 // stage (a point-to-point run) its one run and the wear of it.
 //   TYRERANGE=1 node tools/scratch/dw-ladder.mjs <level> <car> <tyre,tyre,...|all> [laps] [group]
+//   env SEEDS=1,2,3 runs each tyre once per seed (default 12345); WET=1 soaks the ground and rains (worker EA)
+//   env TWEAK=tyre:surf=x,surf=x;tyre2:... sets tyre grips before the runs (worker EA, to size a retune)
 //   group: the grip table's ground (tarmac | gravel | snow), default tarmac. JSON lines out.
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS as DT } from '../../src/vehicle.ts';
-import { TYRES, applyTyre, tyreFits, ROSTER } from '../../src/cars.ts';
+import { TYRES, applyTyre, tyreFits, ROSTER, SURF_GROUP } from '../../src/cars.ts';
 import * as L from '../../src/lab.ts';
 import { addStageLevels } from '../../src/stagegen.ts';
 import { createAIDriver } from '../../src/ai/circuit.ts';
 import { aiTraits } from '../../src/ai/traits.ts';
 import { racingLine } from '../../src/ai/line.ts';
+import { setWetness, setRain } from '../../src/world/weather.ts';
 
 addStageLevels();
 // the AI's mistakes and punctures draw Math.random: one seeded stream per run, so a tyre's number
@@ -26,14 +29,24 @@ Math.random = () => {
 };
 const [level, carId, tyreArg, lapsArg = '3', group = 'tarmac'] = process.argv.slice(2);
 const LAPS = Number(lapsArg), DIFF = Number(process.env.DIFF || 4);
+const WET = Number(process.env.WET || 0);
+const SEEDS = (process.env.SEEDS || '12345').split(',').map(Number);
+for (const tweak of (process.env.TWEAK || '').split(';').filter(Boolean)) {
+  const [tweakId, sets] = tweak.split(':');
+  const tweakTyre = TYRES.find((entry) => entry.id === tweakId);
+  for (const set of sets.split(',')) { const [surf, val] = set.split('='); tweakTyre.grip[surf] = Number(val); }
+  // the physics reads the per-surface table cars.ts builds at load: rebuild it
+  for (const [sid, group] of Object.entries(SURF_GROUP)) tweakTyre.bySurf[sid] = tweakTyre.grip[group];
+}
 const row = ROSTER.find((entry) => entry.id === carId);
 const list = tyreArg === 'all' ? TYRES.filter((tyre) => tyreFits(tyre, row)).map((tyre) => tyre.id)
   : tyreArg.split(',');
 
 /** One tyre's run: the lap time and the wear per lap. */
-function run(tyreId) {
-  reseed(12345);
+function run(tyreId, seedNow) {
+  reseed(seedNow);
   L.setLevel(level);
+  if (WET > 0) { setWetness(WET); setRain(WET); }
   L.clearWear();
   const track = L.LEVEL.subtrack, line = racingLine(L.LEVEL), car = makeCar(carId);
   const start = line.pts[0];
@@ -65,10 +78,10 @@ function run(tyreId) {
   const wear = car.tyreWear || [0, 0, 0, 0];
   const done = marks.length;
   const lap = done >= LAPS && LAPS > 1 ? (marks[LAPS - 1] - marks[0]) / (LAPS - 1) : marks[0];
-  return { level, car: carId, tyre: tyreId, price: tyre.price, wearK: tyre.wearK ?? 1,
+  return { seed: seedNow, wet: WET, level, car: carId, tyre: tyreId, price: tyre.price, wearK: tyre.wearK ?? 1,
     lap: lap === undefined ? null : +lap.toFixed(2), off: +offSeconds.toFixed(1),
     wearMax: +(Math.max(...wear) / Math.max(1, done)).toFixed(4),
     wearMean: +(wear.reduce((sum, one) => sum + one, 0) / 4 / Math.max(1, done)).toFixed(4),
     laps: done };
 }
-for (const tyreId of list) console.log(JSON.stringify(run(tyreId)));
+for (const tyreId of list) for (const one of SEEDS) console.log(JSON.stringify(run(tyreId, one)));

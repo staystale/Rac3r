@@ -204,6 +204,16 @@ function levelsOfCat(catId: string): Level[] {
 }
 
 /**
+ * The count a category card shows. ?hwtracks (owner 12-16): each scenery x road of the highway is a
+ * track, so the highway's one level counts as all of them (ENDLESS ROADS and ALL TRACKS alike).
+ * @param levels the category's levels
+ * @returns the count
+ */
+const cardCount = (levels: Level[]): number => FIX.hwtracks
+  ? levels.length + levels.filter((level) => level.endless).length * (roadTrackCount() - 1)
+  : levels.length;
+
+/**
  * The levels whose thumbnails the TEST MODE category list shows - read first (menu/thumbfiles.ts),
  * so the first screen fills before the rest have come.
  * @returns the level ids
@@ -269,9 +279,7 @@ export function showTrackSelect(menu: Menu) {
     const text = addElement(button, 'div', '', 'tx');
     addElement(text, 'span', category.name, 'nm');
     addElement(text, 'span', category.sub, 'k');
-    // (?hwtracks: each scenery x road of the highway is a track, so the roads' count is theirs)
-    addElement(button, 'span', String(category.id === 'roads' && FIX.hwtracks
-      ? roadTrackCount() : lvs.length), 'n');
+    addElement(button, 'span', String(cardCount(lvs)), 'n');
   }
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, '◀ BACK', () => showMainMenu(menu));
