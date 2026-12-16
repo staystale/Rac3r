@@ -485,7 +485,7 @@ await attempt('pics', async () => { if (!(mode === 'pics' || mode === 'all')) re
 await attempt('paint', async () => { if (!(mode === 'paint' || mode === 'all')) return;
   const H = Math.PI / 2;
   const stops = [['roundabout-entry', -42, -2, 0], ['roundabout-entry-2', -2, 36, -H],
-    ['t-junction', -148.5, -18, H], ['t-junction-2', -100, 28, -H], ['splitter-east', 160, -2, 0],
+    ['t-junction', -148.5, -27, H], ['t-junction-2', -100, 28, -H], ['splitter-east', 160, -2, 0],
     ['t-junction-3', 28, 64, Math.PI]];
   for (const [name, px, py, ph] of stops) {
     await launch('tc5');
