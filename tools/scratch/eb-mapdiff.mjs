@@ -31,3 +31,5 @@ for (const size of [[844, 390], [390, 844]]) for (const level of ['test-track', 
 }
 console.log('mapdiff', bad ? 'FAIL' : 'OK');
 await browser.close();
+srv.stop();
+process.exit(bad ? 1 : 0);

@@ -31,3 +31,5 @@ for (const round of [1, 2]) for (const [label, query] of [['off', ''], ['busy', 
   await ctx.close();
 }
 await browser.close();
+srv.stop();
+process.exit(0);

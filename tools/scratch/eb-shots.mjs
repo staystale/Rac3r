@@ -47,3 +47,5 @@ for (const size of [[844, 390], [390, 844]]) {
   await ctx.close();
 }
 await browser.close();
+srv.stop();
+process.exit(0);
