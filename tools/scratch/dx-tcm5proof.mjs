@@ -322,7 +322,7 @@ const legEastRound = (roundMps) => [[172, -2, 5], [178, -2, roundMps],
   ...arc(200, 0, 14, 188, 448, 26).map((pt) => [pt[0], pt[1], roundMps]),
   [202, 22, 5], [202, 40, 6], [202, 50, 4.5], [201, 57, 3.5], [197, 62.5, 3.2], [190, 63.8, 3.5],
   [170, 63.8, 6], [150, 63.8, 5], [140, 63.8, 3]];
-const legApproach = [[140, 63.8, 3], [132, 63.8, 2.5], [124.8, 63.8, 1.2]];
+const legApproach = [[140, 63.8, 3], [132, 63.8, 2.5], [123.3, 63.8, 1.2]];
 const PARK_DEG = Number(process.env.DX_PARKDEG || 49);
 // the parallel park: reverse on full lock to PARK_DEG degrees, then on the other lock to straight
 async function parallelPark(deg = PARK_DEG) {
@@ -373,10 +373,45 @@ if (probe === 'park') {
   console.log('park probe', JSON.stringify(await pos()), (await sheetText()).slice(0, 300));
   await shot('probepark');
 }
+
+// jump the car across each checkpoint in turn (a placed car crosses the line between two steps):
+// the quick way to a later step of the test, for the parking probe
+async function walkTo(stepCount) {
+  const H = Math.PI / 2;
+  const hops = [[-150, -90, H, -150, -82], [-124, -2, 0, -116, -2], [-64, -2, 0, -56, -2],
+    [-27, -2, 0, -19, -2], [19, -2, 0, 27, -2], 'hill', [176, -2, 0, 184, -2],
+    [201, 26, H, 201, 34], [192, 63.8, Math.PI, 184, 63.8]];
+  for (const [index, hop] of hops.slice(0, stepCount).entries()) {
+    if (hop === 'hill') {
+      await place(57.5, -2, 0);
+      await idle(1800);
+      await place(72, -2, 0);
+      await idle(300);
+      continue;
+    }
+    await place(hop[0], hop[1], hop[2]);
+    await idle(200);
+    await place(hop[3], hop[4], hop[2]);
+    await idle(200);
+  }
+}
+if (probe === 'tele') {
+  await launch('tc5');
+  await walkTo(9);
+  console.log('after walk', JSON.stringify(await progress()));
+  await place(140, 63.8, Math.PI);
+  await testDrive({ from: 5, upTo: 8 });
+  console.log('parked?', JSON.stringify(await pos()), JSON.stringify(await progress()));
+  await idle(2000);
+  console.log('step now', JSON.stringify(await progress()), (await sheetText()).slice(0, 200));
+  await testDrive({ from: 8, upTo: 10 });
+  console.log('pulled out', JSON.stringify(await pos()), JSON.stringify(await progress()),
+    (await sheetText()).slice(0, 300));
+}
 if (probe === 'park2') {   // the parallel park from the stop beside the front car, a few angles
   for (const deg of [40, 45, 50, 55]) {
     await launch('tc5');
-    await place(124.8, 63.8, Math.PI);
+    await place(123.3, 63.8, Math.PI);
     await idle(800);
     await parallelPark(deg);
     await idle(1500);
@@ -442,7 +477,11 @@ await scenario('tc5', 'm5_road', /FAILED: OFF THE ROAD/, async () => {
   await place(-148.5, -70, Math.PI / 2);
   await drive(P([[-148.5, -66, 4], [-140, -55, 3], [-139, -30, 3]]), 30);
 }, 40);
-await scenario('tc5', 'm5_botched', /FAILED: BADLY PARKED/, () => testDrive({ upTo: 7 }), 80);
+await scenario('tc5', 'm5_botched', /FAILED: BADLY PARKED/, async () => {
+  await testDrive({ upTo: 7 });
+  await drive({ kind: 'revturn', steer: -1, fromRad: Math.PI, toDeg: 30, v: 0.9 }, 30);
+  await set({ kind: 'hold' });
+}, 80);
 
 // ---- pictures: the slalom and its box, and the test's route at each stop (the car put there)
 if (probe === 'pics') {

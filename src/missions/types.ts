@@ -60,8 +60,8 @@ export interface MissionRules {
   // while is an advisory
   speed?: { adviseKmh: number; failKmh: number; graceS: number };
   // a wheel on a surface not in `surfaces` for more than graceS seconds in a row fails; a
-  // shorter spell is an advisory
-  road?: { surfaces: string[]; graceS: number };
+  // shorter spell is an advisory (from adviseS, default 0.1 s)
+  road?: { surfaces: string[]; graceS: number; adviseS?: number };
   // a TEST's minor faults: every advisory is one minor and this many of them fail it; the speed
   // and road rules then count each spell as one minor, not the total
   minors?: number;

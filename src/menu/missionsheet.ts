@@ -3,6 +3,7 @@
 // FAILED and why, one line per rule, then RETRY / NEXT / MISSIONS / MAIN MENU. Also the MISSIONS
 // list (the Test Centre's setup and the sheet both open it). No second results screen: it is
 // built from the same widgets (menu/widgets.ts) on the same menu root.
+import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement } from './widgets.ts';
 import { hideMenu, showMenu } from '../menu.ts';
 import { showTrackSelect } from './tracks.ts';
@@ -10,6 +11,9 @@ import { missionById, missionsOf } from '../missions/engine.ts';
 import { missionNumber } from '../missions/testcentre.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission, MissionSheet } from '../missions/types.ts';
+
+// the most advisories that stay in the table of a sheet held sideways
+const MAX_GRID_NOTES = 2;
 
 /** What the sheet's buttons do (game/menuflow.ts supplies them). */
 export interface MissionActions {
@@ -19,6 +23,41 @@ export interface MissionActions {
   menu: () => void;   // the main menu
   launch: (mission: Mission) => void;   // starts a mission from the list the sheet opens
   levelId: string;   // the level the missions are of
+}
+
+/**
+ * The table's rows: a pair of cells for each line; an advisory is a sentence, one cell across the
+ * table (wrapping, not a narrow column) unless the notes are set apart.
+ * @param grid the table
+ * @param lines the sheet's lines
+ * @param setApart the advisories are shown elsewhere (addWideNotes)
+ */
+function fillGrid(grid: HTMLElement, lines: MissionSheet['lines'], setApart: boolean): void {
+  for (const line of lines) {
+    if (line.advisory && setApart) continue;
+    if (line.advisory) {
+      const note = addElement(grid, 'div', line.label + ': ' + line.value, 'adv');
+      note.style.cssText = 'grid-column:1 / -1;white-space:normal;max-width:310px;line-height:1.15';
+      continue;
+    }
+    const cls = line.ok ? 'me' : 'pen';
+    addElement(grid, 'div', line.label, cls);
+    addElement(grid, 'div', line.value, cls);
+  }
+}
+
+/**
+ * The advisories as a block under the table, one line each.
+ * @param panel the sheet's pane
+ * @param lines the sheet's lines
+ */
+function addWideNotes(panel: HTMLElement, lines: MissionSheet['lines']): void {
+  const notes = addElement(panel, 'div', '');
+  notes.style.cssText = 'margin-top:6px;text-align:left';
+  for (const line of lines.filter((one) => one.advisory)) {
+    addElement(notes, 'div', line.label + ': ' + line.value, 'adv').style.cssText
+      = 'white-space:normal;line-height:1.15';
+  }
 }
 
 /**
@@ -43,17 +82,12 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   if (isWide) right.style.cssText = 'flex:1;min-width:0';
   const grid = addElement(left, 'div', '', 'res');
   grid.style.gridTemplateColumns = 'repeat(2, auto)';
-  for (const line of sheet.lines) {
-    if (line.advisory) {
-      // (an advisory is a sentence: one cell across the table, wrapping, not a narrow column)
-      const note = addElement(grid, 'div', line.label + ': ' + line.value, 'adv');
-      note.style.cssText = 'grid-column:1 / -1;white-space:normal;max-width:310px;line-height:1.15';
-      continue;
-    }
-    const cls = line.ok ? 'me' : 'pen';
-    addElement(grid, 'div', line.label, cls);
-    addElement(grid, 'div', line.value, cls);
-  }
+  // (landscape, with many advisories: they run full width under the table and the buttons, one
+  // line each, so the sheet stays within a phone held sideways)
+  const noteCount = sheet.lines.filter((one) => one.advisory).length;
+  const wideNotes = FIX.tcmissions2 && isWide && noteCount > MAX_GRID_NOTES;
+  fillGrid(grid, sheet.lines, wideNotes);
+  if (wideNotes) addWideNotes(panel, sheet.lines);
   const next = sheet.next ? missionById(sheet.next) : null;
   if (next) addButton(menu, right, 'NEXT: ' + shortTitle(next) + ' ▶', () => {
     hideMenu(menu);

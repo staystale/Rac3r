@@ -216,6 +216,8 @@ const EAST = 0, SOUTH = Math.PI / 2, WEST = Math.PI, NORTH = -Math.PI / 2;
 const MINORS_FAIL = 5, ZEBRA_KMH = 20, ROUNDABOUT_KMH = 30;
 // s: a wheel off the tarmac this long in a row is a major in the test (the lap's is 1 s)
 const TEST_ROAD_GRACE_S = 2;
+// s: a wheel off the tarmac this long in a row is a minor fault (clipping a corner for less is not)
+const TEST_ROAD_MINOR_S = 0.5;
 
 /** @returns a checkpoint of the route: its line across the road, 8 m, at x, y */
 const route = (x: number, y: number, heading: number, slowKmh?: number, slowText?: string):
@@ -254,7 +256,7 @@ const THE_TEST: Mission = {
       stillS: 1 }] },
   rules: { contact: true, cones: true, reset: true, minors: MINORS_FAIL,
     speed: { adviseKmh: LIMIT_KMH, failKmh: FAIL_KMH, graceS: 1 },
-    road: { surfaces: ['tarmac'], graceS: TEST_ROAD_GRACE_S } },
+    road: { surfaces: ['tarmac'], graceS: TEST_ROAD_GRACE_S, adviseS: TEST_ROAD_MINOR_S } },
   hints: [{ rules: 'tc5hill', toGoalM: 40, step: 5 }, { rules: 'tc5park', toGoalM: 40, step: 9 }],
   paint: [...markedBoxPaint(HILL_BOX, false), ...markedBoxPaint(PARALLEL_BAY, false)],
 };

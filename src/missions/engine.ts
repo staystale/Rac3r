@@ -234,11 +234,12 @@ function countSpells(active: Run, kmh: number, dt: number): void {
         active.speedTops[active.speedTops.length - 1], kmh);
     }
   } else active.spell = 0;
+  const adviseS = active.mission.rules.road?.adviseS ?? ADVISE_ROAD_S;
   if (active.off === 0) active.offCounted = false;
-  else if (!active.offCounted && active.off >= ADVISE_ROAD_S) {
+  else if (active.off >= adviseS && !active.offCounted) {
     active.offCounted = true;
     active.offTops.push(active.off);
-  }
+  } else if (active.offCounted) active.offTops[active.offTops.length - 1] = active.off;
 }
 
 /**
@@ -423,10 +424,17 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   else out.push({ label: 'THE LAP', value: why === 'done' ? 'DONE' : 'NOT FINISHED',
     ok: why === 'done' });
   out.push(...touchLines(active, why));
-  if (rules.road) out.push({ label: 'OFF THE ROAD', value: active.offMax.toFixed(1) + ' S (MAX '
-    + rules.road.graceS + ' S)', ok: why !== 'road' });
-  if (rules.speed) out.push({ label: 'OVER ' + mphOf(rules.speed.failKmh) + ' MPH',
-    value: active.fast.toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)', ok: why !== 'speed' });
+  // (a test shows the road and speed rows only when one of them failed it: room for the minors)
+  const isTest = rules.minors !== undefined;
+  if (rules.road && (!isTest || why === 'road')) {
+    out.push({ label: 'OFF THE ROAD', value: active.offMax.toFixed(1) + ' S (MAX '
+      + rules.road.graceS + ' S)', ok: why !== 'road' });
+  }
+  if (rules.speed && (!isTest || why === 'speed')) {
+    out.push({ label: 'OVER ' + mphOf(rules.speed.failKmh) + ' MPH',
+      value: active.fast.toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)',
+      ok: why !== 'speed' });
+  }
   // (one rounding for the time everywhere: a tenth)
   out.push({ label: 'TIME', value: active.t.toFixed(1) + ' S', ok: true });
   if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
