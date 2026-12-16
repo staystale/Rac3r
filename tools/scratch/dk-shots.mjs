@@ -5,7 +5,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const [levelId, extra = '', indexArg = '0', tag = levelId] = process.argv.slice(2);
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const emit = (name, buffer) => console.log(`PNG ${name} ${buffer.toString('base64')}`);
-const WANT = [75, 55, 38, 22, 10];
+const WANT = [75, 45, 30, 20, 12, 6];
 try {
   for (const [W, H] of [[844, 390], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
@@ -30,7 +30,11 @@ try {
       const game = window.__game, auto = await import('/src/ai/autodrive.ts');
       const tw = await import('/src/world/tyrewall.ts');
       const driver = auto.createAutoDriver(game.level.subtrack);
-      game.input.update = () => ({ ...driver.drive(game.car), reverse: 0, shiftUp: false, shiftDown: false });
+      game.input.update = () => {
+        const drive = driver.drive(game.car), speed = Math.hypot(game.car.vx, game.car.vy);
+        // (held at 100 km/h: the pace the boards are placed for)
+        return { ...drive, throttle: speed < vel ? 1 : 0.35, brake: 0, reverse: 0, shiftUp: false, shiftDown: false };
+      };
       const pose = tw.onTrack(game.level.subtrack, dist, 0, {});
       Object.assign(game.car, { x: pose.x, y: pose.y, heading: pose.rot, vx: vel * Math.cos(pose.rot),
         vy: vel * Math.sin(pose.rot), yawRate: 0 });
@@ -38,14 +42,22 @@ try {
     const gapNow = () => page.evaluate(async (signDist) => {
       const tw = await import('/src/world/tyrewall.ts'), game = window.__game;
       const hit = tw.querySubtrack(game.level.subtrack, game.car.x, game.car.y);
-      return { gap: signDist - hit.trackDist, speed: Math.hypot(game.car.vx, game.car.vy) * 3.6 };
+      const sign = game.level.cones.filter((cone) => cone.face).sort((one, two) => Math.hypot(one.x - game.car.x, one.y - game.car.y) - Math.hypot(two.x - game.car.x, two.y - game.car.y))[0];
+      const sx = game.renderer.toScreenX(sign.x), sy = game.renderer.toScreenY(sign.y);
+      return { gap: signDist - hit.trackDist, speed: Math.hypot(game.car.vx, game.car.vy) * 3.6,
+        seen: sx > 0 && sx < window.innerWidth && sy > 0 && sy < window.innerHeight, sx, sy,
+        ppm: game.renderer.PPMz ? game.renderer.PPMz() : 0 };
     }, info.pick.dist);
     const done = new Set();
-    let zoomed = false;
+    let zoomed = false, firstSeen = null;
     for (let tries = 0; tries < 400; tries++) {
       const state = await gapNow();
       if (state.gap < -30) break;
-      const want = WANT.find((gap) => !done.has(gap) && Math.abs(state.gap - gap) < 6);
+      if (state.seen && firstSeen === null) {
+        firstSeen = state.gap;
+        console.log('sign first on screen at gap', state.gap.toFixed(1), 'm,', state.speed.toFixed(0), 'km/h, px per m', state.ppm);
+      }
+      const want = WANT.find((gap) => !done.has(gap) && Math.abs(state.gap - gap) < 4);
       if (want === undefined) { await page.waitForTimeout(40); continue; }
       done.add(want);
       const shot = await page.screenshot();
