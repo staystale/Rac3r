@@ -22,6 +22,7 @@
 //   caught = past CATCH x the aim (or SPIN_ANGLE): throttle shut, the wheels along the travel.
 // The skill (0..1) scales the angle aimed at and how steadily it is held (a slow wander).
 import type { AiCar } from "./types.ts";
+import type { LearnRef, LearnState } from "./driftLearn.ts";
 
 /** What the controller reads of the path and the plan this step. */
 export interface DriftRef {
@@ -30,6 +31,7 @@ export interface DriftRef {
   kappa: number;     // 1/m: the path's curvature a little ahead (+ left)
   vWant: number;     // m/s: the speed the plan allows
   room?: number;     // 0..1: the room left to the road's edge (the angle's wander is cut by it)
+  learn?: LearnRef;  // the owner's targets (ai/driftLearn.ts): the angle, the line, the handbrake
 }
 
 /** What a drift event asks of a driver (data: ai/driftEvent.ts). */
@@ -61,6 +63,7 @@ export interface DriftState {
   room: number;      // 0..1: the room left to the road's edge it was given
   hbT: number;       // s: when the last handbrake pull began
   spinI: number;     // the wheelspin loop's integral
+  learn?: LearnState;  // the owner's profile as this driver learned it (ai/driftLearn.ts)
 }
 
 /** The controls it returns (shared object: read before the next call). */
@@ -89,7 +92,14 @@ export const GAINS = { thr0: 0.6, kd: 0.4, kv: 0.784, kdd: 0.059, kb: 1.339, kbd
   push: 1, pushAngle: 0.35, pushSafe: 0.25, pushSpeed: 0, feintS: 0.16, powerOver: 1.1,
   hbPull: 0.9, planA: 0, aimMap: 0,
   spinTarget: 0, hbMode: 1, hbR: 40, hbStart: 0.45, hbPulse: 0.2, hbAdd: 0.55, hbGap: 1,
-  sVfrom: 9, sVfull: 12, sAfull: 7, sAzero: 11, sMin: 0.35 };
+  sVfrom: 9, sVfull: 12, sAfull: 7, sAzero: 11, sMin: 0.35,
+  // THE AI THAT LEARNS FROM THE OWNER (ai/driftLearn.ts): learn 1 = the targets come from his
+  // profile; the lnX are the shares of it (mistakes, handbrake places, angle, tolerance band,
+  // speed)
+  // and lnHand 1 = the handbrake at his places in place of the start and add-angle pulls; lnLead
+  // = the s ahead his slip is read at (the flick starts early)
+  learn: 1, lnMist: 1, lnPull: 1, lnAngle: 1, lnBand: 1, lnSpeed: 1, lnHand: 1,
+  lnLead: 0.6 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
@@ -175,6 +185,7 @@ interface PhaseView {
   vWant: number;
   active: boolean;
   skill: number;
+  slack: boolean;
 }
 
 /**
@@ -191,6 +202,16 @@ function beginSlide(mem: DriftState, view: PhaseView): void {
 }
 
 /**
+ * The slide is past what can be held: more than CATCH x the aim (a mistake being fed is not
+ * caught yet) or a spin.
+ * @param view what the machine reads
+ * @returns true to catch it
+ */
+function overAngle(view: PhaseView): boolean {
+  return (view.angle > CATCH * view.aim + CATCH_ADD && !view.slack) || view.angle > SPIN_ANGLE;
+}
+
+/**
  * The phase after the grip: feint -> init -> hold <-> caught.
  * @param mem the state
  * @param view what the machine reads
@@ -203,7 +224,7 @@ function advancePhase(mem: DriftState, view: PhaseView): void {
     const early = angle + GAINS.initLead * mem.rate > INIT_DONE * aim;
     if (held > GAINS.initMax || early) next = 'hold';
   } else if (mem.phase === 'hold') {
-    if (angle > CATCH * aim + CATCH_ADD || angle > SPIN_ANGLE) next = 'caught';
+    if (overAngle(view)) next = 'caught';
     else if (angle < MIN_ANGLE && held > 0.8) next = 'init';
   } else if (mem.phase === 'caught' && (angle < 0.9 * aim || held > CAUGHT_MAX_S)) next = 'hold';
   if (next !== mem.phase) {
@@ -249,6 +270,19 @@ function aimNow(mem: DriftState, ref: DriftRef, ask: DriftAsk, side: number, dt:
   if (mem.hold <= 0) return 0;
   return clamp(mem.hold + mem.wander - GAINS.kxa * ref.cross * side, AIM_LOW * mem.hold,
     AIM_HIGH * mem.hold);
+}
+
+/**
+ * The aimed angle of the learner: the owner's slip at this place (ai/driftLearn.ts), as the angle
+ * into the turn it is on.
+ * @param mem the state (hold is kept)
+ * @param learn the owner's targets
+ * @param side the turn's side
+ * @returns rad
+ */
+function learnAim(mem: DriftState, learn: LearnRef, side: number): number {
+  mem.hold = Math.max(0, -side * learn.beta);
+  return mem.hold;
 }
 
 /** The body's slip as this step reads it. */
@@ -407,6 +441,48 @@ function phaseControls(car: AiCar, mem: DriftState, slip: Slip,
     handbrake: early && (car.spec.drive ?? 1) < 0.5 ? 1 : 0 };
 }
 
+// the reference as the learner reads it: the path error is the error to the owner's line, less the
+// tolerance band (a driver lets a small error go)
+const target: DriftRef = { hAhead: 0, cross: 0, kappa: 0, vWant: 0 };
+
+/**
+ * The reference the controller works to: the given one, or (with the owner's targets) one whose
+ * path error is the error to his line, less the tolerance band.
+ * @param ref the path and the plan
+ * @returns the reference (shared when it is changed: read before the next call)
+ */
+function onTarget(ref: DriftRef): DriftRef {
+  const learn = ref.learn;
+  if (!learn) return ref;
+  Object.assign(target, ref);
+  const error = ref.cross - learn.line;
+  target.cross = Math.sign(error) * Math.max(0, Math.abs(error) - learn.band);
+  return target;
+}
+
+/**
+ * The side of the turn: the owner's slip says which way he was turned, else the path's.
+ * @param ref the reference
+ * @param path the path's side
+ * @returns +1 / -1 (0 when none yet)
+ */
+function ownerSide(ref: DriftRef, path: number): number {
+  return ref.learn && Math.abs(ref.learn.beta) > MIN_ANGLE ? -Math.sign(ref.learn.beta) : path;
+}
+
+/**
+ * The handbrake: at the owner's places (and in a mistake) for a rear-drive car, else the own.
+ * @param ref the reference
+ * @param car the car
+ * @param own the phase's own handbrake
+ * @returns 0 or 1
+ */
+function ownerHand(ref: DriftRef, car: AiCar, own: number): number {
+  const learn = ref.learn;
+  if (!learn || !(GAINS.lnHand || learn.kind === 'hand')) return own;
+  return (car.spec.drive ?? 1) < 0.5 ? learn.hand : own;
+}
+
 /**
  * One step of the controller.
  * @param car the car
@@ -416,8 +492,9 @@ function phaseControls(car: AiCar, mem: DriftState, slip: Slip,
  * @param dt the step, s
  * @returns the controls (shared: read before the next call)
  */
-export function driftStep(car: AiCar, ref: DriftRef, ask: DriftAsk, mem: DriftState,
+export function driftStep(car: AiCar, given: DriftRef, ask: DriftAsk, mem: DriftState,
   dt: number): DriftOut {
+  const ref = onTarget(given);
   mem.t += dt;
   mem.vWant = ref.vWant;
   mem.kappa = ref.kappa;
@@ -427,20 +504,24 @@ export function driftStep(car: AiCar, ref: DriftRef, ask: DriftAsk, mem: DriftSt
   const kappaAbs = Math.abs(ref.kappa);
   // the turn's side: the path's, kept through a straight so a slide in progress is not flipped
   if (kappaAbs > KAPPA_MIN) mem.side = Math.sign(ref.kappa);
+  // (the owner's slip says which way he was turned: the bend the slide is in)
+  mem.side = ownerSide(ref, mem.side);
   const side = mem.side || 1, slip = slipOf(car, side);
   mem.angle = slip.angle;
   mem.rate += (clamp((slip.angle - mem.prev) / dt, -RATE_CLIP, RATE_CLIP) - mem.rate)
     * Math.min(1, dt / GAINS.rateTau);
   mem.prev = slip.angle;
-  mem.aim = aimNow(mem, ref, ask, side, dt, slip.speed);
+  mem.aim = ref.learn ? learnAim(mem, ref.learn, side)
+    : aimNow(mem, ref, ask, side, dt, slip.speed);
   out.active = slip.speed > SPEED_MIN && (kappaAbs > KAPPA_MIN || mem.hold > 0.15 * ask.angle);
   phaseStep(mem, { angle: slip.angle, aim: mem.aim, speed: slip.speed, vWant: ref.vWant,
-    active: out.active, skill: clamp(ask.skill, 0, 1) });
+    active: out.active, skill: clamp(ask.skill, 0, 1), slack: !!ref.learn?.slack });
   mem.inDrift = out.active && slip.angle > Math.max(MIN_ANGLE, 0.5 * mem.aim);
   mem.integ = clamp(mem.integ + ref.cross * dt, -GAINS.iMax, GAINS.iMax);
   const lock = car.spec.steerMax || 0.56;
   const hold = holdControls(car, ref, mem, slip);
-  const { steer, throttle, handbrake } = phaseControls(car, mem, slip, hold);
+  const { steer, throttle, handbrake: own } = phaseControls(car, mem, slip, hold);
+  const handbrake = ownerHand(ref, car, own);
   out.steer = clamp(steer / lock, -1, 1);
   out.throttle = throttle;
   out.brake = 0;

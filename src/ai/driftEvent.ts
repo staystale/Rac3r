@@ -5,7 +5,11 @@
 // the car's grip and the road decide how well it drifts.
 import { GRAVITY } from "../cars.ts";
 import { GAINS, driftStep, newDriftState } from "./driftControl.ts";
+import type { DriftState } from "./driftControl.ts";
 import type { DriftRef } from "./driftControl.ts";
+import { learnStep, newLearnState } from "./driftLearn.ts";
+import { querySubtrackInto } from "../world/tyrewall.ts";
+import type { SubtrackHit } from "../world/types.ts";
 import type { AiCar, DriveCtx, DriveInput } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
@@ -40,6 +44,9 @@ const PLAN_OVER = 1.04, PLAN_BRAKE_K = 0.35;
 // m: the angle's wander is cut by the room left to the road's edge: none left within ROOM_EDGE_M of
 // the edge, all of it from ROOM_EDGE_M + ROOM_SPAN_M in
 const ROOM_EDGE_M = 1.2, ROOM_SPAN_M = 3;
+
+// the lap position the owner's profile is read at (one hit reused: no allocation per step)
+const LAP_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, seg: null };
 
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
@@ -214,6 +221,25 @@ export interface PathSpot {
 }
 
 /**
+ * The owner's targets here (ai/driftLearn.ts): his profile read at the car's lap metre, or none
+ * when the event has no profile, the level no lap or the switch is off.
+ * @param drv the driver
+ * @param ctx what the game tells the driver
+ * @param spot where the driver is on its path
+ * @param mem the controller's memory (its learner is made at the first step)
+ * @param skill 0..1
+ * @returns the targets, or undefined
+ */
+function ownerTargets(drv: Drv, ctx: DriveCtx, spot: PathSpot, mem: DriftState,
+  skill: number) {
+  const profile = ctx.drift?.profile, sub = drv.level.subtrack;
+  if (!GAINS.learn || !profile || !sub || !ctx.drift) return undefined;
+  mem.learn ??= newLearnState(drv.traits.seed || 1, skill, ctx.drift);
+  querySubtrackInto(sub, spot.car.x, spot.car.y, LAP_HIT);
+  return learnStep(mem.learn, profile, LAP_HIT.trackDist, spot.speed, skill, mem.t);
+}
+
+/**
  * The controls of a drift event's drive: the slide controller's while a slide is started, held or
  * caught, else the driver's own.
  * @param drv the driver
@@ -230,11 +256,14 @@ function driftControls(drv: Drv, ctx: DriveCtx, spot: PathSpot, base: DriveInput
   const push = ctx.drift.push ?? 0;
   const pace = (PACE_SKILL_0 + (1 - PACE_SKILL_0) * Math.max(0, Math.min(1, traits.skill)))
     * (1 + GAINS.pushSpeed * push) * (ctx.drift.pace ?? 1);
-  const vWant = Math.min(state.vT * pace, slidePlan(car, spot.path, spot.nearIdx, spot.idx) * pace);
   const half = (drv.level.subtrack?.width ?? 12) / 2;
-  const ref: DriftRef = { ...read, vWant,
-    room: (half - Math.abs(read.cross) - ROOM_EDGE_M) / ROOM_SPAN_M };
   state.drift ??= newDriftState(traits.seed || 1);
+  const learn = ownerTargets(drv, ctx, spot, state.drift, traits.skill);
+  const slide = slidePlan(car, spot.path, spot.nearIdx, spot.idx);
+  const vWant = learn ? Math.min(state.vT, learn.speed) * pace
+    : Math.min(state.vT * pace, slide * pace);
+  const ref: DriftRef = { ...read, vWant, learn,
+    room: (half - Math.abs(read.cross) - ROOM_EDGE_M) / ROOM_SPAN_M };
   const askAngle = ctx.drift.angle * (1 + (push > 0 ? GAINS.pushAngle : GAINS.pushSafe) * push);
   const out = driftStep(car, ref, { angle: askAngle, skill: traits.skill }, state.drift,
     spot.dt);
