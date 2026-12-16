@@ -339,6 +339,13 @@ await scenario('tc4', 'm4_reset', /FAILED: YOU USED RESET/, async () => {
 await scenario('tc4', 'm4_crash', /FAILED: YOU HIT SOMETHING/, async () => {
   await drive(P(withV([[34, 97.6], [42, 93], [50, 92], [54, 84], [55, 77]], 5), { finish: 0.5, reach: 1.5, look: 3 }), 40);
 }, 60);
+// across the next bay: the car 1.7 m off the middle of bay A with the neighbours taken away (with them
+// there, the crash fires first)
+await scenario('tc3', 'm3_across', /FAILED: ACROSS THE NEXT BAY/, async () => {
+  await page.evaluate(() => { const t = window.__game.traffic; for (const car of t.parked) if (Math.hypot(car.x + 112.2, car.y + 46.95) < 9) car.x += 1000; });
+  await place(-112.2 + 1.7, -46.95, -Math.PI / 2);
+  await page.waitForTimeout(3000);
+}, 20);
 // parking: the car stood in bay A, half in (about a third), then fully crooked, then slightly crooked
 await scenario('tc3', 'm3_botched', /FAILED: BADLY PARKED/, async () => {
   await place(-112.2, -43.5, -Math.PI / 2);
