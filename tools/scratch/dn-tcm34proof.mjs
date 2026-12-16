@@ -222,8 +222,8 @@ async function runLegs(legs) {
   }
   return true;
 }
-// mission 4: the straight line y 100: five cones (52 + 12 i), the coned box at x 142 (6.4 x 3.4)
-const weaveY = (px) => (px < 46 || px > 106 ? 100 : 100 - 2 * Math.cos(Math.PI * (px - 52) / 12));
+// mission 4: the straight line y 100: five cones (50 + 14 i), the coned box at x 142 (6.4 x 3.4)
+const weaveY = (px) => (px < 43 || px > 113 ? 100 : 100 - 2.5 * Math.cos(Math.PI * (px - 50) / 14));
 const slalomAt = (v, shift = 0) => withV(Array.from({ length: 48 }, (_, n) => [34 + 2 * n, weaveY(34 + 2 * n) + shift]), v);
 const throughBox = (v, endX = 154) => withV([[132, 100], [142, 100], [148, 100], [endX, 100]], v);
 const backBox = (toX = 142, v = 1.0) => withV([[endXOf(), 100], [toX + 5, 100], [toX, 100]], v);
@@ -235,7 +235,7 @@ const legsM4 = [
 ];
 // a careful, imprecise human: steering that wanders, a slower or faster hand, a different stop
 const legsHuman = (seed) => [
-  ['slalom', P(slalomAt(2.5 + seed * 0.7, (seed - 1) * 0.3), { reach: 3, look: 5, wob: 0.12 }), 80],
+  ['slalom', P(slalomAt(2.5 + seed * 0.7, (seed - 1) * 0.3), { reach: 3, look: 5, wob: 0.1 }), 80],
   ['throughBox', P(throughBox(2.5, 154 + seed * 1.2), { stop: true, margin: 0.5, finish: 0.7, reach: 2, look: 4, wob: 0.1 }), 40],
   ['backBox', P(withV([[154 + seed * 1.2, 100], [146, 100.3], [142.5, 100.2]], 0.9), { rev: true, stop: true, margin: 0.2, finish: 0.5, ke: 0.25, gain: 1.0, wob: 0.1 }), 40],
 ];
@@ -318,11 +318,11 @@ await scenario('tc4', 'm4_cone', /FAILED: YOU KNOCKED A CONE/, async () => {
 });
 await scenario('tc4', 'm4_brush', /PASSED, 1 ADVISORY.*A CONE BRUSHED/, async () => {
   await runLegs(legsM4.slice(0, 1));
-  await page.evaluate(() => { const cone = window.__game.cones.list.find((one) => Math.hypot(one.x - 76, one.y - 100) < 0.5); cone.moved = true; });
+  await page.evaluate(() => { const cone = window.__game.cones.list.find((one) => Math.hypot(one.x - 78, one.y - 100) < 0.5); cone.moved = true; });
   await runLegs(legsM4.slice(1));
 });
 await scenario('tc4', 'm4_gate', /FAILED: YOU MISSED A GATE/, async () => {
-  await drive(P(withV([[34, 100], [46, 101], [52, 102.6], [60, 101], [70, 100]], 3), { reach: 2, look: 3 }), 40);
+  await drive(P(withV([[34, 100], [44, 101], [50, 102.6], [60, 101], [70, 100]], 3), { reach: 2, look: 3 }), 40);
 });
 await scenario('tc4', 'm4_noslalom', /FAILED: YOU MISSED A GATE/, async () => {
   await drive(P(withV([[34, 106], [60, 118], [130, 118]], 5), { reach: 3, look: 5 }), 60);

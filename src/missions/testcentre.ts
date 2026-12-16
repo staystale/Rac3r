@@ -84,15 +84,15 @@ const PARKING: Mission = {
 };
 
 // ---- mission 4, THE CONED COURSE, one straight line along y 100 on the south-east apron
-// (world/levels/tcareas.ts, x 24..194, y 84..150): a slalom of five cones 12 m apart (the line
+// (world/levels/tcareas.ts, x 24..194, y 84..150): a slalom of five cones 14 m apart (the line
 // weaves round them, a cone passed on the wrong side is a missed gate), straight on through a coned
 // box (6.4 x 3.4 m, the car 3.6 x 1.7), pull up past it and reverse straight back in. The painted
 // white line shows the way and the box's cones are drawn by the level (missionCones).
 const LINE_Y = 100;
 const COURSE_START = { x: 28, y: LINE_Y, heading: 0 };
-const SLALOM_X0 = 52, SLALOM_GAP_M = 12, SLALOM_COUNT = 5;
+const SLALOM_X0 = 50, SLALOM_GAP_M = 14, SLALOM_COUNT = 5;
 // the car's line passes a cone this far from it, m; a slalom gate spans from the cone this far out
-const WEAVE_M = 2, SLALOM_SPAN_M = 10, SLALOM_CATCH_M = 6;
+const WEAVE_M = 2.5, SLALOM_SPAN_M = 10, SLALOM_CATCH_M = 14;
 const CONE_BOX: MissionBox = { x: 142, y: LINE_Y, heading: 0, len: 6.4, wid: 3.4 };
 // m: the line's end before the box, and the reverse arrow's tail past it
 const LINE_END_X = 130, REVERSE_TAIL_X = 158;
