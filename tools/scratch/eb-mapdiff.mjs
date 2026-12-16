@@ -9,14 +9,14 @@ const srv = await startServer();
 process.on('exit', srv.stop);
 const browser = await launchBrowser();
 let bad = 0;
-for (const size of [[844, 390], [390, 844]]) for (const level of ['test-track', 'sweaty-lamb']) {
+for (const size of [[844, 390], [390, 844]]) for (const level of ['thruston', 'sweaty-lamb']) {
   const shots = [];
   for (const [label, query] of [['off', ''], ['on', '&tcmap=1&tcminimap=1']]) {
     const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await page.goto(srv.url + `/?pc=1&guide=0&menu=0&level=${level}&seed=5${query}`);
+    await page.goto(srv.url + `/?pc=1&touch=1&guide=0&menu=0&rules=0&level=${level}&seed=5${query}`);
     await page.waitForFunction('window.__game', null, { timeout: 60000 });
     await page.waitForTimeout(3500);
     const path = `${out}/${level}-${size[0]}x${size[1]}-${label}.png`;
@@ -25,7 +25,8 @@ for (const size of [[844, 390], [390, 844]]) for (const level of ['test-track', 
     if (errors.length) console.log('PAGEERROR', level, label, errors[0]);
     await ctx.close();
   }
-  const same = shots[0].equals(shots[1]);
+  // (a picture of nothing proves nothing: the window must show a road, so be more than a flat fill)
+  const same = shots[0].equals(shots[1]) && shots[0].length > 5000;
   if (!same) bad++;
   console.log(level, size.join('x'), same ? 'IDENTICAL' : 'DIFFERENT', shots[0].length, shots[1].length);
 }
