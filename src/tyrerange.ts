@@ -5,8 +5,8 @@
 // nothing here is a second system. Brands are the parody names (NOTES register: Michelin =
 // MISHLIN, Yokohama = YOKOHAMMER, Hankook = HANKUK, Cooper = COOPA, Wanli = WANLEE).
 // Every number is an estimate, kept only where tools/scratch/dw-ladder.mjs measured it.
-// Pilot Sporty's tarmac and wet were raised (1.18/1.10 -> 1.20/1.12, owner 12-16: the clear top road
-// tyre).
+// Pilot Sporty's tarmac and wet were raised (1.18/1.10 -> 1.20/1.12; owner 12-16: the clear top
+// road tyre).
 import type { Tyre } from './cars.ts';
 
 /** A shop brand header. */
