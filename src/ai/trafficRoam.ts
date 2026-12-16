@@ -53,6 +53,8 @@ const EXTEND_M = 45;
 const STUCK_S = 25, STUCK_BEHIND_S = 120;
 // (?tcbusy: s a car held up by cars may wait: the queue's head is put back sooner, ai/roamBusy.ts)
 const BUSY_STUCK_S = 20;
+// (?tcrules) the legs chosen in one step, over all the cars
+const LEGS_PER_STEP = 1;
 // m: a leg ends this near its last point, at this speed or less, and the car parks
 const ARRIVE_M = 3.5;
 // m/s a car standing in its bay, engine off, is asleep below this
@@ -288,6 +290,19 @@ function noteHold(world: RoamWorld, roamCar: RoamCar, isHeld: boolean, dt: numbe
 }
 
 /**
+ * Chooses a leg for a car (?tcrules: only a few legs a step, over all the cars: a car without a
+ * route waits its turn, one with a route drives on).
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @param cars everyone
+ */
+function takeLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): void {
+  if (world.order && world.legBudget <= 0) return;
+  world.legBudget--;
+  chooseLeg(world, roamCar, cars);
+}
+
+/**
  * A roaming car on its roads for a step: a leg chosen when it has none or its leg is nearly done,
  * the trip into a lot started at the end of a bay leg, else the drive along the route.
  * @param world the roaming traffic
@@ -301,7 +316,7 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
   const car = roamCar.car, park = parkStateOf(roamCar.host);
   let route = roamCar.route;
   if (!route || (!roamCar.isParkLeg && route.n - roamCar.at < EXTEND_M / route.sp)) {
-    chooseLeg(world, roamCar, cars);
+    takeLeg(world, roamCar, cars);
     route = roamCar.route;
     if (!route) return;
   }
@@ -456,7 +471,7 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
   clearTakenBays();
   if (busy) parkExtras(ctx, level, data, busy.extraParked);
   const world: RoamWorld = { cars: [], graph, level, clock: 0, planAt: 0, scratch: [],
-    draw: ctx.rnd, moving, busy, inWay: [], byBody: new Map(),
+    draw: ctx.rnd, moving, busy, inWay: [], byBody: new Map(), legBudget: 0,
     balance: { events: [], topUpAt: 0, moving: 0 },
     stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, holdEnds: 0, holdEndSeconds: 0,
       holdMaxS: 0, stuckPutBacks: 0, yields: 0,
@@ -498,6 +513,7 @@ export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle): v
   const cars = world.scratch;
   cars.length = 0;
   cars.push(player, ...ctx.cars);
+  world.legBudget = LEGS_PER_STEP;
   if (world.order) {
     world.byBody.clear();
     for (const roamCar of world.cars) world.byBody.set(roamCar.car, roamCar);

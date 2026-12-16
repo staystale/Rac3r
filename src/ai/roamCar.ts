@@ -90,6 +90,9 @@ export interface RoamWorld {
   // ?tcrules: who waits at a line (the order of arrival), and each body's roaming car (kept)
   order?: WaitOrder;
   byBody: Map<TrafficVehicle, RoamCar>;
+  // ?tcrules: the legs that may still be chosen this step (a leg is a route search: 30 cars all
+  // choosing in one frame at the start stalled it)
+  legBudget: number;
 }
 
 /**
