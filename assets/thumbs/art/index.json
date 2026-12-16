@@ -1,7 +1,21 @@
 {
  "of": {
+  "bathurst": "bathurst",
+  "brands-snatch": "brands-snatch",
+  "brands-snatch-indy": "brands-snatch",
   "castle-cum": "castle-cum",
   "dakar-1": "dakar-1",
+  "dieatona": "dieatona",
+  "dieatona-road": "dieatona",
+  "lemans": "lemans",
+  "moanaco": "moanaco",
+  "monza": "monza",
+  "nordschlep": "nordschlep",
+  "sillystone": "sillystone",
+  "sillystone-national": "sillystone",
+  "spa": "spa",
+  "sst-brands-indy": "brands-snatch",
+  "suzuka": "suzuka",
   "turini-2": "turini-2"
  }
 }
