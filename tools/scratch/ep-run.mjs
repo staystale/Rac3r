@@ -60,7 +60,7 @@ async function reader() {
 async function windowCover([windows, extra]) {
   const game = window.__game;
   const { racingLine } = await import('/src/ai/line.ts');
-  const line = racingLine(game.level), pts = line.pts, rd = await window.__reader();
+  const line = racingLine(game.level), pts = line.pts, rd = extra || await window.__reader();
   const out = [];
   for (const [from, to] of windows) {
     let points = 0, marked = 0, alphaSum = 0;
@@ -91,11 +91,12 @@ async function snap() {
   const wins = [[prog - 400, prog - 20], [prog + 30, prog + 230], [prog + 230, prog + 700],
     [prog + 700, prog + 2000]].map(([a, b]) => [Math.max(0, a), Math.min(fin, b)])
     .filter(([a, b]) => b > a);
-  const cover = await window.__windowCover([wins]);
+  const rd = await window.__reader();
+  const cover = await window.__windowCover([wins, rd]);
   const ai = [];
   for (const entry of game.ai) {
     const c = entry.car, p0 = extra.p0.get(c) ?? 0, p = c._prog ?? 0;
-    const live = p - 30 > p0 + 40 ? (await window.__windowCover([[[p0 + 40, p - 30]]]))[0] : null;
+    const live = p - 30 > p0 + 40 ? (await window.__windowCover([[[p0 + 40, p - 30]], rd]))[0] : null;
     ai.push({ num: c.num, slot: c._slot, p0: Math.round(p0), prog: Math.round(p),
       aheadOfMe: Math.round(p - prog), live });
   }
@@ -224,6 +225,11 @@ try {
       });
       if (info.ahead + info.home >= 3) { info.seed = seed; break; }
     }
+    info.tracksRealMs = await page.evaluate(async () => {
+      const m = await import('/src/game/stagetracks.ts'), t0 = window.__realNow();
+      m.layStageTracks();
+      return +(window.__realNow() - t0).toFixed(1);
+    });
     say({ what: 'launch', level, ...info });
     await page.evaluate(installDriver);
     await injectHelpers(page);
