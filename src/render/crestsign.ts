@@ -10,18 +10,20 @@ type RectFn = (x: number, y: number, width: number, height: number, col: string)
 const FRAME = '#15171c', YELLOW = '#f2c21b', YELLOW_FLAT = '#b08c14', MARK = '#15171c';
 
 /**
- * Draws the board's mark: a stepped hump (crest) or trough (dip) with a dot at each end.
+ * Draws the board's mark in the yellow field (its middle at y 0): two big dots for a crest (the
+ * bumps), a U for a dip.
  * @param rect the block painter
  * @param face 'crest' or 'dip'
- * @param top the mark's top edge, m (the board's frame)
  */
-function drawMark(rect: RectFn, face: string, top: number) {
-  const isCrest = face === 'crest';
-  // the stepped shape: a wide bar and a narrow bar, the narrow one up for a hump, down for a trough
-  rect(-0.85, top + (isCrest ? 0.2 : 0), 1.7, 0.2, MARK);
-  rect(-0.45, top + (isCrest ? 0 : 0.2), 0.9, 0.2, MARK);
-  rect(-1.3, top + 0.1, 0.2, 0.2, MARK);
-  rect(1.1, top + 0.1, 0.2, 0.2, MARK);
+function drawMark(rect: RectFn, face: string) {
+  if (face === 'crest') {
+    rect(-0.75, -0.17, 0.34, 0.34, MARK);
+    rect(0.41, -0.17, 0.34, 0.34, MARK);
+    return;
+  }
+  rect(-0.75, -0.24, 0.22, 0.48, MARK);
+  rect(0.53, -0.24, 0.22, 0.48, MARK);
+  rect(-0.75, 0.04, 1.5, 0.2, MARK);
 }
 
 /**
@@ -39,12 +41,12 @@ export function drawCrestBoard(ctx: CanvasRenderingContext2D, cone: RenderCone, 
     ctx.fillRect(-1.6 * ppm + 0.3 * ppm, -0.4 * ppm + 0.5 * ppm, 3.2 * ppm, 0.8 * ppm);
     rect(-1.6, -0.4, 3.2, 0.8, FRAME);
     rect(-1.5, -0.3, 3.0, 0.6, YELLOW);
-    drawMark(rect, face, -0.2);
+    drawMark(rect, face);
     return;
   }
   rect(-1.6, -0.5, 3.2, 1.0, FRAME);
   rect(-1.5, -0.4, 3.0, 0.8, YELLOW_FLAT);
-  drawMark(rect, face, -0.2);
+  drawMark(rect, face);
   // face up, its two posts
   rect(-1.5, 0.5, 0.15, 0.6, '#5a4632');
   rect(1.35, 0.5, 0.15, 0.6, '#5a4632');

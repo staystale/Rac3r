@@ -60,17 +60,30 @@ try {
       const seen = state.sx > 0 && state.sx < state.w && state.sy > 0 && state.sy < state.h;
       console.log(`shot wanted ${gap} m, actual gap ${state.gap.toFixed(1)} m, ${state.speed.toFixed(0)} km/h, board on screen: ${seen} at ${state.sx.toFixed(0)},${state.sy.toFixed(0)}, ${state.ppm.toFixed(1)} px/m`);
       emit(`${tag}-${info.pick.face}-gap${String(gap).padStart(2, '0')}-${W}x${H}.png`, shot);
-      if (gap !== 15 || !seen) continue;
-      const zoom = await page.evaluate(async ([b64, cx, cy, ppm]) => {
+      if (gap !== 15) continue;
+      const zoom = await page.evaluate(async (b64) => {
         const image = new Image();
         await new Promise((ready) => { image.onload = ready; image.src = 'data:image/png;base64,' + b64; });
-        const sw = Math.round(ppm * 9), sh = Math.round(ppm * 5), sx = Math.max(0, Math.round(cx - sw / 2)), sy = Math.max(0, Math.round(cy - sh / 2));
+        const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+        const dc = canvas.getContext('2d'); dc.drawImage(image, 0, 0);
+        const data = dc.getImageData(0, 0, canvas.width, canvas.height).data;
+        let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+        for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+          const i = (y * canvas.width + x) * 4;
+          if (Math.abs(data[i] - 242) < 14 && Math.abs(data[i + 1] - 194) < 14 && data[i + 2] < 70) {
+            x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+          }
+        }
+        if (x1 < 0) return null;
+        const pad = 12, sx = Math.max(0, x0 - pad), sy = Math.max(0, y0 - pad);
+        const sw = Math.min(canvas.width - sx, x1 - x0 + 2 * pad), sh = Math.min(canvas.height - sy, y1 - y0 + 2 * pad);
         const out = document.createElement('canvas'), k = 8;
         out.width = sw * k; out.height = sh * k;
         const oc = out.getContext('2d'); oc.imageSmoothingEnabled = false;
-        oc.drawImage(image, sx, sy, sw, sh, 0, 0, sw * k, sh * k);
+        oc.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw * k, sh * k);
         return out.toDataURL('image/png');
-      }, [shot.toString('base64'), state.sx, state.sy, state.ppm]);
+      }, shot.toString('base64'));
+      if (!zoom) { console.log('no yellow found'); continue; }
       emit(`${tag}-${info.pick.face}-closeup-${W}x${H}.png`, Buffer.from(zoom.split(',')[1], 'base64'));
     }
     await ctx.close();
