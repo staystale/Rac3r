@@ -86,7 +86,7 @@ await page.evaluate(() => {
       const kappa = Math.abs(wrap(Math.atan2(far.y - at.y, far.x - at.x) - Math.atan2(at.y - pts[best].y, at.x - pts[best].x)))
         / Math.max(1, Math.hypot(far.x - pts[best].x, far.y - pts[best].y) / 2);
       const vWant = Math.min(plan.v, kappa > 0.002 ? Math.sqrt(1.6 / kappa) : plan.v);
-      const lane = -2.4;
+      const lane = plan.lane ?? -2.4;
       const left = { x: at.x + at.ny * lane, y: at.y - at.nx * lane };
       const steer = clamp(1.6 * wrap(Math.atan2(left.y - car.y, left.x - car.x) - car.heading), -1, 1);
       return { ...base, steer, throttle: clamp((vWant - speed) * 0.5, 0, 1), brake: clamp((speed - vWant) * 0.7, 0, 1) };
@@ -249,16 +249,17 @@ if (wanted('lap')) {   // RUNS laps with the traffic at 100 %
 }
 // the shove: a learner hits the lapping player from the side (4.5 m/s on a player at 3.2 m/s) and
 // pushes it toward the edge; side +1 / -1 is the player's left / right
-for (const side of [1, -1]) {
-  if (!wanted(side > 0 ? 'shove+' : 'shove-')) continue;
+for (const [name, side, hitSpeed, lane] of [['shove+', 1, 4.5, -2.4], ['shove-', -1, 4.5, -2.4],
+  ['shoveB+', 1, 9, -3.2], ['shoveB-', -1, 9, -3.2]]) {
+  if (!wanted(name)) continue;
   await launch('tc2', 0.1);
-  await set({ kind: 'ring', v: 3.2 });
+  await set({ kind: 'ring', v: 3.2, lane });
   await page.waitForTimeout(6000);
-  await stageRel(4, side * 7, -side * Math.PI / 2, 4.5);
+  await stageRel(4, side * 7, -side * Math.PI / 2, hitSpeed);
   await page.waitForTimeout(7000);
   const text = (await sheetText()) || 'no sheet (run goes on)';
   const info = await page.evaluate(() => ({ off: window.__ee.offFrames, settle: window.__ee.settledAt && window.__ee.hitAt ? +((window.__ee.settledAt - window.__ee.hitAt) / 1000).toFixed(2) : null }));
-  console.log(`shove${side > 0 ? '+' : '-'} ${FAULT ? 'on' : 'off'}: ${JSON.stringify(info)} engine ${JSON.stringify(await progress())} | ${text.slice(0, 200)}`);
+  console.log(`${name} ${FAULT ? 'on' : 'off'}: ${JSON.stringify(info)} engine ${JSON.stringify(await progress())} | ${text.slice(0, 200)}`);
 }
 // own fault after the window: a rear-end hit on the lapping player, then 4.5 s later it steers off
 if (wanted('ownoff')) {
