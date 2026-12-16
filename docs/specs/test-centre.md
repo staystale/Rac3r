@@ -526,3 +526,59 @@ bay or box), reach (a box) and gate. New fail reasons: lines, gate.
   tc3fwd, tc3rev, tc3out; tc4 (CONES, THE SLALOM, THE GATES, THE BOX, WHAT FAILS IT) with tc4box. Mission 2's
   NEXT goes to 3, 3's to 4. No new banner.
 - NO TIME LIMIT (12-15, worker CS, owner: "driving tests have no time limit"): the timeS rule, its OUT OF TIME reason and the "OF n S" on the sheet are removed from all four missions (the sheet's TIME row is a plain value, e.g. TIME 158.1 S); the cards no longer name a time. An idle car just sits: leave through the pause menu (RESTART SESSION, TRACK SELECT, MAIN MENU) or the sheet.
+
+### Build log: the logic check, mission 4 reworked, the leniency (?tcmissions, worker DN)
+
+Owner 12-15: "make sure it is all logical ... I don't think mission 4 could be finished ... it should
+just be a bit loose: 35 mph is the fail line, advisories over the speed; clipping things or botching
+parking is a fail."
+
+FINDINGS (what a player sees, per mission, before this round)
+- Mission 1: the goal is clear (the cards, the box painted 60 m ahead, the thick end line). The only
+  catch was exactness: 90 % of the five along-samples means every sample inside, so a nose 15 cm past
+  the end line failed the stop, or was never accepted.
+- Mission 2: clear. The limit was 50 km/h for 2 s in all (the speedo is the only cue). A learner car
+  that hits you counts as HITS. Give way at roundabouts is in the card but nothing checks it.
+- Mission 3: goals clear (hatched bays), but the reverse bay is 150 m away in another car park with no
+  route marks. A park outside the limits (9 degrees, or 0.8 of the car in the lines) never ends: no fail,
+  no sheet, the player stands in a bay that looks right with no word. The neighbour's line failed at
+  10 % of the car over it.
+- Mission 4 (old): why it could not be finished or understood. (1) Three gates 14 m apart but driven
+  east, west, east: a serpentine of two U-turns, because the cone pairs lie across a zigzag too steep
+  to drive; only the gates had arrows, the slalom and the box had none. (2) The slalom's eight cones
+  alternated 3.5 m each side of y 100 11 m apart, so straight through was legal and no cone was a
+  gate: nothing said which side to pass. (3) The box (6 x 3, car 3.6 x 1.6) with a cone on each
+  corner, 8 degrees, and a reverse from either end. (4) A second row of six cones (the reversing
+  slalom) stood in view and was not part of the mission.
+
+MISSION 4 AS BUILT (missions/testcentre.ts; one straight line along y 100 on the apron)
+- Start (28, 100) facing east. A white route line runs from the car, weaves round FIVE cones (x 50, 64,
+  78, 92, 106; 14 m apart, the line 2.5 m off each, alternating north / south), runs straight on to
+  an arrow at x 130, through the coned box (6.4 x 3.4 m at x 142, a cone on each corner) and the car
+  stops at a second arrow past it (x 158, pointing back west): the reverse arrow.
+- Steps, in order: five SLALOM gates (a gate per cone: the cone is one post, the other post 10 m out on
+  its side; passing the wrong side, or skipping a cone, is a missed gate; a detour up to 19 m round the
+  line is caught too), then REVERSE BOX (fold, backIn, 8 degrees, 0.9 share).
+- The old eight-cone slalom, three gates and box are not made with ?tcmissions (the level takes
+  `missionCones`; the reversing-slalom row stays as practice). Cards tc4 / tc4box rewritten.
+
+THE LENIENCY (all data: MissionRules, the park step's fields; the engine reads nothing else)
+- SPEED: advisory over 30 mph (48.3 km/h) for 0.5 s in all; FAIL over 35 mph (56.3 km/h) for more than 1 s
+  in all (was 50 km/h for 2 s). The sheet: OVER 30 MPH FOR n S (TOP n MPH).
+- CONTACT: a HIT (damage.ts dmgHits: a speed change of 1.5 m/s or more, about 5 km/h) fails; a lighter touch
+  (any step of contact: `car.dmgTouches`, a counter in damage.ts `hit`) is the advisory A LIGHT TOUCH. A hit
+  taken by a car standing still (under 2 km/h the step before) is not counted: the advisory says so.
+- CONES: toppled (down over 0.5) or shoved over 1 m off its spot fails; any other touch is A CONE BRUSHED.
+- ROAD: a wheel off the tarmac over 1 s in a row fails (as before); a shorter spell over 0.1 s is an advisory.
+- STOP BOX: the nose 0.15 to 0.8 m past the end line is an advisory (stop share 0.8, was 0.9); over 0.8 m fails.
+- PARKING: done at 0.9 share, 8 degrees, still 1 s (as before). Advisories when it is done: over 4 degrees
+  crooked, under 0.95 of the car in the lines, any of the car over the painted line (inside the paint's
+  slack). FAILS: over 0.4 of the car in a neighbour's bay (was 0.1) = ACROSS THE NEXT BAY; standing still 4 s with
+  the car between 0.15 and 0.5 in the bay, or over 30 degrees crooked = BADLY PARKED (a botched park).
+- The sheet: PASSED, n ADVISORIES, the advisory rows in amber under the table (class `adv`), no banner.
+- Limits in the real game (car in the forward bay, still 4 s): 0-7 degrees pass (advisory from 5), 9 and 12 do
+  not; sideways 0.6 m passes clean, 0.7 m passes with A WHEEL ON THE LINE, 0.8 m does not (0.8 of the car in).
+
+PROOF (tools/scratch/dn-tcmproof.mjs, dn-tcm34proof.mjs, real game, roaming traffic on): see the table in
+the worker's report; the scripted driver and three careful, imprecise drivers (a wandering steering input, speeds
+2.5-3.9 m/s, stops 0 to 2 m beyond the box) finish mission 4 in 61-73 s.
