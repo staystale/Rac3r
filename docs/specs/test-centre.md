@@ -712,10 +712,24 @@ SCRIPTED RUNS IN THE REAL GAME (tools/scratch/ee-tcfault.mjs, on the second PC)
 - 10 runs of mission 2 (the lap) with the traffic at 100 % (?tcbusy), a scripted driver that never looks at
   the learners: ?tcfault on 7 passed, 2 FAILED: YOU HIT SOMETHING (the player drove into a standing or slower learner: closing 3.84 m/s against -0.45, and 4.83 against 0.00: its own fault), 1 FAILED: OFF THE ROAD (shoved off by a learner that hit it, 3.18 against 4.50); 2 learner contacts were absorbed as notes (one of them a 0.09 m/s touch, neither car closing). Off: 9 passed, 1 hit.
 
+THE SHOVE WINDOW (a learner's at-fault hit must not fail you indirectly)
+- Length = min(3 s, 0.5 s + deltaV / 5 m/s2), deltaV the player's velocity change across the hit step. Measured
+  hits: deltaV 2.1-3.0 m/s -> 0.9-1.1 s windows; the car's sideways speed < 0.5 m/s and yaw rate < 0.2 rad/s
+  settled 0.2-0.8 s after the hit. The cap (3 s) is reached at deltaV 12.5 m/s.
+- In the window: wheels off the road, over-the-limit time, minors' speed spells, cones moved, and contacts with
+  other cars (a parked car it pushes you into) do not count. A wheel-off spell that began in the window is the
+  shove's until the wheels are back on the road (a 1 s window ended with the car still on the grass failed it).
+  A wall still counts. The NOTE line adds ". WHAT IT KNOCKED ON IS NOT COUNTED" when something was kept off.
+- Proof (PC): learner 8.9 m/s into the lapping player from the side, lane -2.7: fault off, FAILED: OFF THE ROAD
+  in all 6 shoves tried; fault on: the player pushed off (131 wheel-off frames), learnerHits 1, window 1.02 s
+  (deltaV 2.61), no fail. Own fault afterwards: rear-ended (learner 7.9 m/s, deltaV 2.5, window 1.0 s), 4.5 s
+  later steering off the road: FAILED: OFF THE ROAD with the NOTE, both sides. Sheet of a shove then a steer-off:
+  "NOTE: A LEARNER HIT YOU - NOT YOUR FAULT. WHAT IT KNOCKED ON IS NOT COUNTED". The 4.5 m/s learner on a 3.2 m/s
+  player (the run-8 case) did not leave the road in the staging (deltaV 2.1-3.0, window 0.9-1.1 s, no fail); the
+  9 m/s shove is the one that pushes it off.
+
 KNOWN LIMITS (said plainly)
 - Fault is the contact's closing speeds along the contact normal, not right of way: a learner that pulls
   out slowly in front of a player who then drives into its side is the player's (the player closed faster).
   Junction right of way (who had priority) is not judged; it is an open owner question.
-- A hit by a learner that shoves the player off the road can still fail the road rule (seen once in 10:
-  FAILED: OFF THE ROAD after a learner's hit).
 - A wall and a learner in the same step: the learner's note wins for that step.
