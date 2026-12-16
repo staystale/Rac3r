@@ -8,7 +8,7 @@
 //   env TWEAK=tyre:surf=x,surf=x sets a tyre grip before the runs (worker EA, to size a retune)
 //   group: the grip table's ground (tarmac | gravel | snow), default tarmac. JSON lines out.
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS as DT } from '../../src/vehicle.ts';
-import { TYRES, applyTyre, tyreFits, ROSTER } from '../../src/cars.ts';
+import { TYRES, applyTyre, tyreFits, ROSTER, SURF_GROUP } from '../../src/cars.ts';
 import * as L from '../../src/lab.ts';
 import { addStageLevels } from '../../src/stagegen.ts';
 import { createAIDriver } from '../../src/ai/circuit.ts';
@@ -35,6 +35,8 @@ if (process.env.TWEAK) {
   const [tweakId, sets] = process.env.TWEAK.split(':');
   const tweakTyre = TYRES.find((entry) => entry.id === tweakId);
   for (const set of sets.split(',')) { const [surf, val] = set.split('='); tweakTyre.grip[surf] = Number(val); }
+  // the physics reads the per-surface table cars.ts builds at load: rebuild it
+  for (const [sid, group] of Object.entries(SURF_GROUP)) tweakTyre.bySurf[sid] = tweakTyre.grip[group];
 }
 const row = ROSTER.find((entry) => entry.id === carId);
 const list = tyreArg === 'all' ? TYRES.filter((tyre) => tyreFits(tyre, row)).map((tyre) => tyre.id)
