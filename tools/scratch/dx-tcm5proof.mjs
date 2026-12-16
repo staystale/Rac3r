@@ -317,15 +317,15 @@ const legOut = [[-185, -100, 5], [-165, -100, 5], [-156, -100, 3.2], [-151.5, -9
 const ARC_MPS = 5;
 const arcSpeed = (entryMps) => (entryMps > 6 ? 6.5 : ARC_MPS);
 const legToHill = (zebraMps, roundMps) => [[-64, -2, zebraMps], [-56, -2, zebraMps],
-  [-40, -2, 5], [-27, -2, roundMps], [-22, -3.3, arcSpeed(roundMps)],
-  [-19, -4.6, arcSpeed(roundMps)],
-  ...arc(0, 0, 17, 208, 330, 14).map((pt) => [pt[0], pt[1], arcSpeed(roundMps)]),
-  [18.5, -5.6, 4.5], [22, -3.2, 4.5], [26, -2.2, 5], [40, -2, 6], [51, -2, 2.5],
+  [-40, -2, 5], [-27, -1.6, roundMps], [-24, -1.3, arcSpeed(roundMps)],
+  [-20, -2.6, arcSpeed(roundMps)],
+  ...arc(0, 0, 17, 195, 343, 16).map((pt) => [pt[0], pt[1], arcSpeed(roundMps)]),
+  [19.8, -2.6, 4.5], [23, -2, 5], [27, -2, 5], [40, -2, 6], [51, -2, 2.5],
   [57.5, -2, 1]];
 const legHillOn = withV([[57.5, -2, 3], [64, -2, 4], [80, -2, 6], [120, -2, 7], [165, -2, 6]], 6);
 const legEastRound = (roundMps) => [[165, -2, 6], [172, -2, roundMps], [178, -2, roundMps],
-  [181, -2.8, arcSpeed(roundMps)], [184.2, -4.3, arcSpeed(roundMps)],
-  ...arc(200, 0, 14, 205, 430, 24).map((pt) => [pt[0], pt[1], arcSpeed(roundMps)]),
+  [181, -1.5, arcSpeed(roundMps)], [183.5, -2.5, arcSpeed(roundMps)],
+  ...arc(200, 0, 14, 200, 430, 24).map((pt) => [pt[0], pt[1], arcSpeed(roundMps)]),
   [206.5, 20, 5], [205, 29, 5.5], [203.6, 36, 5.5], [202.3, 48, 5], [201.8, 56, 4], [199.5, 61.5, 3.5],
   [196, 63.3, 3.2], [190, 63.8, 3.5],
   [170, 63.8, 6], [150, 63.8, 5], [140, 63.8, 3]];
