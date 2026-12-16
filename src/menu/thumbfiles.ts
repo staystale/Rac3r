@@ -67,8 +67,11 @@ async function readThumbs(into: Record<string, HTMLCanvasElement>, base: URL,
   done: Set<string>, first: string[]): Promise<Set<string>> {
   const listed = await fetch(new URL('index.json', base));
   if (!listed.ok) return done;
-  const { ids } = await listed.json() as { ids: string[] };
+  const shipped = (await listed.json() as { ids: string[] }).ids;
   const art = await readArtIndex(base);
+  // (a level with a hand-made picture but no shipped overhead thumbnail - the endless highway,
+  // whose map is painted live - is read too)
+  const ids = [...new Set([...shipped, ...Object.keys(art)])];
   const early = new Set(first.filter((levelId) => ids.includes(levelId)));
   await Promise.all([...early].map((levelId) => readThumb(into, base, done, levelId, art)));
   await Promise.all(ids.filter((levelId) => !early.has(levelId))
