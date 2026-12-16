@@ -32,7 +32,6 @@ import { levelsOf, rallyLevels } from '../carlevels.ts';
 import { atRaceLevels, isBuildPicked, setBuildPicked, pickedName } from './buildpick.ts';
 import { sfx } from '../audiosfx.ts';
 import { FIX } from '../core/fixes.ts';
-import { raceTyreOf } from '../racegrip.ts';
 
 
 /** A picker entry: a car, and whether it is listed as its race build (?buildlist). */
@@ -52,37 +51,13 @@ function setSpec(profile: Menu['profile'], carId: string, asBuild: boolean,
   switched: boolean): void {
   const race = rallyLevels(carId);
   if (!race) return;
-  // (?racegrip: a build picked from its series comes on its race tyre, free in Test mode; leaving
-  // the series puts the road tyre back)
-  const tyres = seriesTyres(profile.tyres, carId, asBuild);
-  if (tyres) profile.tyres = tyres;
-  if ((!switched && !asBuild) || atRaceLevels(profile, carId) === asBuild) {
-    if (tyres) saveProfile(profile);
-    return;
-  }
+  // (the fitted tyre is never touched here: tyres change only in the tyre shop)
+  if ((!switched && !asBuild) || atRaceLevels(profile, carId) === asBuild) return;
   const levels = { ...(profile.levels || {}) };
   if (asBuild) levels[carId] = { ...race };
   else delete levels[carId];
   profile.levels = levels;
   saveProfile(profile);
-}
-
-/**
- * ?racegrip: a car's fitted tyres once it is picked as its series' build (its series tyre, unless
- * one is fitted) or as a road car (the series tyre taken off).
- * @param tyres the profile's fitted tyres by car
- * @param carId the road version
- * @param asBuild whether it is picked as its race build
- * @returns the new tyres, or null when nothing changes (also with the switch off)
- */
-function seriesTyres(tyres: Menu['profile']['tyres'], carId: string, asBuild: boolean) {
-  const tyreId = raceTyreOf(carId), fitted = (tyres || {})[carId];
-  if (!tyreId) return null;
-  if (asBuild && !fitted) return { ...tyres, [carId]: tyreId };
-  if (asBuild || fitted !== tyreId) return null;
-  const rest = { ...tyres };
-  delete rest[carId];
-  return rest;
 }
 
 /**

@@ -97,7 +97,7 @@ async function fresh(size, prep) {
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   const boot = async () => {
-    await page.goto(`${server.url}/?touch=1&menu=1&guide=0&rules=0&buildlist=1`);
+    await page.goto(`${server.url}/?touch=1&menu=1&guide=0&rules=0&buildlist=1&racegrip=1`);
     await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 30000 });
     await page.waitForTimeout(1500);
   };
@@ -145,17 +145,34 @@ for (const size of [[844, 390], [390, 844]]) {
 
   // (b) the BTCC build, picked from its series page, then upgraded further; then switching
   {
-    const { page, context, errors, boot } = await fresh(size, (pg) => pg.evaluate(() => {
+    const { page, context, errors, boot } = await fresh(size, (pg) => pg.evaluate(async (carId) => {
+      const cars = await import('/src/cars.ts');
+      const row = cars.ROSTER.find((each) => each.id === carId);
+      const fitted = cars.TYRES.find((tyre) => tyre.id !== 'pre-spun' && !/slick/.test(tyre.id)
+        && cars.tyreFits(tyre, row)).id;
       const prof = window.__game.menu.profile;
-      prof.active = 'ashtray-j';
-      localStorage.setItem('carsim.profile.v1', JSON.stringify({ ...prof, levels: {}, build: {} }));
-    }));
+      prof.active = carId;
+      localStorage.setItem('carsim.profile.v1', JSON.stringify({ ...prof, levels: {}, build: {},
+        tyres: { [carId]: fitted } }));
+    }, CAR));
+    const tyreBefore = await page.evaluate((carId) => window.__game.menu.profile.tyres[carId], CAR);
+    const shopHas = await page.evaluate(async (carId) => {
+      const cars = await import('/src/cars.ts');
+      const row = cars.ROSTER.find((each) => each.id === carId);
+      return cars.TYRES.filter((tyre) => /slick/.test(tyre.id) && cars.tyreFits(tyre, row))
+        .map((tyre) => tyre.id);
+    }, CAR);
+    console.log('  (b) fitted tyre before', tyreBefore, '; series tyres the shop offers',
+      shopHas);
     await openGarage(page);
     const pickedBtcc = await goTo(page, /TOURING/i, /BTCC/i, /Ashtray/i);
     console.log('  (b) picked', JSON.stringify(pickedBtcc));
     check('(b) picked build named BTCC', !!pickedBtcc && /BTCC/i.test(pickedBtcc.rows.CAR));
     check('(b) pick saved build, race levels', pickedBtcc.build === true && !!pickedBtcc.levels,
       JSON.stringify(pickedBtcc.levels));
+    const tyreAfter = async () => page.evaluate((carId) => window.__game.menu.profile.tyres[carId], CAR);
+    check('(b) tyre unchanged after picking the build', (await tyreAfter()) === tyreBefore,
+      String(await tyreAfter()));
     await saveLevels(page, 10);
     await openGarage(page, boot);
     const after = await read(page);
@@ -168,9 +185,11 @@ for (const size of [[844, 390], [390, 844]]) {
     console.log('  (b) switched to road', JSON.stringify(road));
     check('(b) road pick: road name, levels back to stock', !!road && road.build === false
       && road.levels === null, JSON.stringify(road && road.levels));
+    check('(b) tyre unchanged after the road pick', (await tyreAfter()) === tyreBefore);
     // and back to the build
     const back = await goTo(page, /TOURING/i, /BTCC/i, /Ashtray/i);
     console.log('  (b) back to build', JSON.stringify(back));
+    check('(b) tyre unchanged after the build again', (await tyreAfter()) === tyreBefore);
     check('(b) build pick: race levels', !!back && back.build === true && !!back.levels,
       JSON.stringify(back && back.levels));
     check('(b) page errors 0', errors.length === 0, errors.join('|'));

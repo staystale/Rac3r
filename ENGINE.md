@@ -1065,9 +1065,10 @@ Gravel tyre (x1.22 gravel); the folkrace has none (its builds are already as qui
 The grips are EST, sized to the lap/g gap measured per series (tools/scratch/_cb_series.mjs): the road
 cars' own mu already rides near semi-slick, so a slick is a small step over them. `Tyre.cars` lists the
 road versions that fit a type whatever their class or road rim (a race build has race wheels); a
-purpose-built racer does not take them (its grip is baked into its row). Test mode: a build picked
-from its series page comes fitted with the tyre free (menu/garage.ts setSpec), the TYRES screen
-still changes it; Story buys it like any tyre (priced 750-1500). The AI builds of a series field carry
+purpose-built racer does not take them (its grip is baked into its row). Test mode: the series tyre is OFFERED in
+the TYRES screen for the car (Tyre.cars) and the player fits it there; nothing fits it for them
+(12-16: picking a build, upgrading and racing leave the fitted tyre alone; the old free fit in
+menu/garage.ts setSpec / seriesTyres is deleted); Story buys it like any tyre (priced 750-1500). The AI builds of a series field carry
 it (game/grid.ts fitRaceTyre) and plan for it (`spec.planGrip`, ai/line.ts carGrip: the suspension's
 and the tyre's grip over the road car's measured one - without it a build planned its speed on its
 road car's grip whatever it ran). DOWNFORCE is the BODY side: from its race BODY level
