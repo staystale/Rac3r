@@ -22,6 +22,14 @@ const OUT = process.env.OUT || 'dl-out';
 /** Page side: where to stand: the route point with most of the wanted material round it. */
 function findSpot([want, wanted]) {
   const game = window.__game, field = game.level.groundField, sub = game.level.subtrack;
+  if (wanted === 'rim') {
+    // the rim of the biggest loose ellipse patch: where the softedge squares are
+    const ellipses = (game.level.patches || []).filter((patch) => !patch.sq && !patch.bush && !patch.blend
+      && !patch.surface.hard).sort((one, two) => two.w * two.h - one.w * one.h);
+    const patch = ellipses[0];
+    if (!patch) return { x: 0, y: 0, heading: 0, mix: { none: 1 } };
+    return { x: patch.x + (patch.w / 2) * Math.cos(patch.rot || 0), y: patch.y + (patch.w / 2) * Math.sin(patch.rot || 0), heading: 0, mix: { ellipses: ellipses.length, w: patch.w, h: patch.h, surface: patch.surface.id } };
+  }
   if (wanted && wanted.includes(',')) {
     const [x, y] = wanted.split(',').map(Number);
     return { x, y, heading: 0, mix: {} };
