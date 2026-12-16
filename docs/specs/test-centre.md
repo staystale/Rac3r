@@ -733,3 +733,66 @@ KNOWN LIMITS (said plainly)
   out slowly in front of a player who then drives into its side is the player's (the player closed faster).
   Junction right of way (who had priority) is not judged; it is an open owner question.
 - A wall and a learner in the same step: the learner's note wins for that step.
+
+### Build log: the examiner, UK road paint and keeping left (?tcexaminer, with ?tcmissions2, ?tcfault; worker EG)
+
+Owner 12-16 night: the examiner speaks, real UK paint and layout, the blue boards go, keeping left is tested.
+Everything is behind ?tcexaminer; off, the level, the missions and the sim are exactly as before (worldhash and
+simhash totals unchanged, see MEASURED).
+
+THE EXAMINER (missions/examiner.ts, guideexaminer.ts; the lines are data on the mission, types.ts `ExaminerLine`)
+- His words are drawn in the walkthrough's own pane (guidestyle.ts `bodyStyled`: same pane, title face and body
+  face, title EXAMINER), but NOT as a card: no dim, no buttons, the sim keeps running, every tap goes through, and
+  it is never drawn while a card is open. `guide.say()` is called from game/loop.ts after `guide.draw()`.
+- WHERE: guideexaminer.ts looks for the free place that is clear of every HUD piece (`hud.keepout`: buttons, speed,
+  lap, FPS, tally, chips, lights, pedals, the minimap) by 8 px and the farthest from the middle of the screen (the
+  car and the road ahead). Measured: 280 x 61-78 px at the bottom left, above the lights row, at 844x390 (x 12,
+  y 252-330) with 0 overlaps. The box is added to `hudKeepout`, so the camera keeps the car from under it as it
+  does for the HUD.
+- WHEN (THE_TEST, `EXAMINER_LINES`): a line is up while the step in hand is in its range, the car is within its
+  lead of the junction (its own metres, or 5 s of driving when further) and its time is not over; it goes when
+  the step after the junction's own gate is in hand (the same soft route gates the test already uses).
+  1 start "FOLLOW THE ROAD AHEAD AND KEEP LEFT, UNLESS I TELL YOU OTHERWISE." (first 7 s of the run)
+  2 forecourt "TAKE THE NEXT RIGHT." (32 m) 3 the T "AT THE END OF THE ROAD, TURN LEFT." (40 m)
+  4 centre roundabout "AT THE ROUNDABOUT, TAKE THE SECOND EXIT." (60 m) 5 hill "PULL UP ON THE LEFT WHEN IT IS SAFE." (45 m)
+  6 east roundabout "... TAKE THE THIRD EXIT." (55 m) 7 Park Street "TAKE THE NEXT RIGHT." (45 m)
+  8 the bay "PARK IN THE MARKED BAY ON THE LEFT." (45 m) 9 the spine "TAKE THE NEXT RIGHT." (45 m)
+  10 centre roundabout again "... TAKE THE FIRST EXIT." (40 m) 11 the service road "TAKE THE NEXT RIGHT." (50 m)
+  12 the office "AT THE END OF THE ROAD, TURN RIGHT AND PULL UP AT THE OFFICE." (40 m)
+- THE BLUE BOARDS are not made with the switch (`missionProps`). The test card "THE SIGNS" becomes "THE EXAMINER".
+- Mission 2's KEEP LEFT card says: "In the UK you drive on the LEFT. At roundabouts, give way to traffic from your
+  RIGHT and go round clockwise." (the ring is not judged on keeping left: the lap's rules are unchanged).
+
+KEEPING LEFT (missions/keepleft.ts, roadside.ts; `rules.keepLeft` on THE_TEST only: minorS 1, failS 3, wrongWayS 1.5)
+- Read from the road graph the learners drive on (ai/roadGraph.ts): the nearest road's centre line, the way of
+  travel (the edge that goes the way the car goes on a two-way road; a one-way road or a roundabout has one way
+  only), and how far to the LEFT of the line the car's middle is (the AI keeps +2 m there).
+- MINOR: the car's middle over the centre line (left < 0) for more than 1 s in a row = one minor fault per spell,
+  listed "OVER THE CENTRE LINE (x.x S)" (it counts toward the five).
+- FAIL "YOU DROVE ON THE WRONG SIDE OF THE ROAD": the WHOLE car over the line (its middle more than half its
+  width, 0.85 m, over) for more than 3 s in a row (sheet row KEEPING LEFT "WRONG SIDE 3.0 S (MAX 3 S)"), or the
+  WRONG WAY round a roundabout or along a one-way road (moving against the way, at over 1.5 m/s) for more than
+  1.5 s ("WRONG WAY ROUND A ROUNDABOUT").
+- NOT JUDGED: within 14 m of a junction (a turn across the road is right there; a roundabout's own way is judged
+  everywhere on it), under 1.5 m/s or reversing (the park, the hill start), while a learner's shove carries the car
+  (?tcfault), on a one-way road (the ring, the slip roads, the dual carriageway: two lanes the same way, no wrong half; only its way is judged).
+- OVERTAKING A STOPPED CAR: a parked or standing car (traffic.parked, or a roaming learner under 1 m/s) in the car's
+  own half of the road (0.2 m to the carriageway's edge, at most 3.6 m, left of the centre line), from 8 m behind to
+  30 m ahead of the car, excuses the line (minor and fail) for up to 8 s in a row; a car in a bay beside the
+  carriageway does not.
+- FOUND ON THE WAY (not changed, for the AI worker): the road graph leaves FIVE circular lanes open - the centre,
+  east and west roundabouts, the mini roundabout and one turning head - because their first and last points differ by
+  1e-15 (`lane.pts[0] !== lane.pts[last]` in ai/roadGraph.ts `isLoop` and ai/roadGates.ts `roundOf`), so the AI
+  treats them as two-way roads, not roundabouts (eg-side2.mjs lists them). roadside.ts closes them for the judge
+  only (a circle: 12 nodes or more, ends within 1 m).
+
+UK PAINT (world/levels/tcukpaint.ts; tcmarks.ts, tcarms.ts; all plain white line paint, 0.15-0.2 m lines like the rest)
+- LANE ARROWS: every one of the ten T-junction approaches (JUNCTION_LINES) gets a left-and-right fork arrow 13 m before its line,
+  in the approach lane (stem 1.5 m, two 1.5 m branches at 40 degrees with solid heads: 3.4 m overall).
+- GIVE-WAY TRIANGLE (apex toward the driver, 2.4 x 1.6 m, outline) 7 m before each give-way line (the T-junctions that
+  give way) and before each roundabout entry's double dashed line.
+- SPLITTER ISLANDS: on each road that comes to a big roundabout (not the mini), a painted island starting 1 m beyond the
+  give-way line, 13 m long, 0.7 m half width at the nose tapering to a point, in the road's middle (the learners keep
+  2 m left of it); the centre line's hazard dashes now start beyond it. A KEEP-LEFT BOLLARD stands at its nose: a loose
+  knockable post (kind 'tapepost', face 'keepleft', 0.15 m, 4 kg, render/keepleftpost.ts: white post, blue disc, white
+  arrow), not a solid, so propcheck sees nothing.

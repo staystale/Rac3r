@@ -95,8 +95,8 @@ function countOver(state: KeepState, isOver: boolean, dt: number, minorS: number
 function judgeSides(state: KeepState, side: RoadSide, car: KeepCar,
   stopped: { x: number; y: number }[], dt: number, minorS: number): void {
   state.left = side.left;
-  // (a roundabout or a one-way road has no left half, but the ring is painted with a centre line)
-  const hasSides = !side.isRound && (!side.isOneWay || side.isRing);
+  // (a roundabout or a one-way road, the ring too, has no wrong half: only its way is judged)
+  const hasSides = !side.isRound && !side.isOneWay;
   let isOver = hasSides && side.left < 0, isWrong = hasSides && side.left < -car.halfWidthM;
   const speedMps = Math.hypot(car.vx, car.vy);
   if (isOver && state.overtakeS <= OVERTAKE_MAX_S && isBlocked(side, car, stopped, speedMps)) {

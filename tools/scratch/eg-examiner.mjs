@@ -459,7 +459,8 @@ await attempt('drive', async () => { if (!(mode === 'drive' || mode === 'all')) 
   await testDrive();
   await idle(3500);
   const sheet = (await sheetText()).slice(0, 700);
-  console.log('SCRIPTED TEST DRIVE', Math.round((Date.now() - t0) / 1000), 's:', sheet);
+  console.log('SCRIPTED TEST DRIVE', Math.round((Date.now() - t0) / 1000), 's:', sheet,
+    'overlap', JSON.stringify(await overlapCheck()));
   for (const row of await recorded()) console.log('  say', JSON.stringify(row));
   for (const row of await spells()) console.log('  centre-line', JSON.stringify(row));
   await shot('drive-sheet');
@@ -477,7 +478,9 @@ await attempt('pics', async () => { if (!(mode === 'pics' || mode === 'all')) re
     await place(px, py, ph);
     await idle(2200 + wait);
     const where = await recorded();
-    console.log('pic', name, 'says:', JSON.stringify(where.map((one) => one.say)),
+    const words = await page.evaluate(async () => (await import('/src/missions/engine.ts')).examinerLine());
+    console.log('pic', name, 'text fits:', JSON.stringify(words && await textFits(words)),
+      'says:', JSON.stringify(where.map((one) => one.say).slice(-2)),
       JSON.stringify(await boxCheck()));
     await shot('says-' + name);
   }
@@ -485,13 +488,14 @@ await attempt('pics', async () => { if (!(mode === 'pics' || mode === 'all')) re
 await attempt('paint', async () => { if (!(mode === 'paint' || mode === 'all')) return;
   const H = Math.PI / 2;
   const stops = [['roundabout-entry', -42, -2, 0], ['roundabout-entry-2', -2, 36, -H],
-    ['t-junction', -148.5, -27, H], ['t-junction-2', -100, 28, -H], ['splitter-east', 160, -2, 0],
+    ['t-junction', -148.5, -27, H], ['t-junction-2', -100, 28, -H], ['splitter-east', 168, -2, 0],
     ['t-junction-3', 28, 64, Math.PI]];
   for (const [name, px, py, ph] of stops) {
     await launch('tc5');
     await place(px, py, ph);
     await set({ kind: 'hold' });
     await idle(1800);
+    console.log('paint', name, 'car at', JSON.stringify(await pos()));
     await shot('paint-' + name);
   }
 });
@@ -506,13 +510,14 @@ await attempt('keep', async () => { if (!(mode === 'keep' || mode === 'all')) re
   await page.evaluate(() => window.__game.reset());
   const minorSheet = await waitSheet(10);
   await idle(600);
-  console.log('minor sheet:', minorSheet.slice(0, 500));
+  console.log('minor sheet:', minorSheet.slice(0, 500), 'overlap', JSON.stringify(await overlapCheck()));
   await shot('minor-sheet');
   // 2. the wrong side for over 3 s (the whole car in the other lane)
   await launch('tc5');
   await place(-132, 3, 0);
   await drive(P([[-132, 3, 6], [-60, 3, 6]], { reach: 2, look: 4 }), 15);
-  console.log('wrong side:', (await waitSheet(12)).slice(0, 400), JSON.stringify(await keep()));
+  console.log('wrong side:', (await waitSheet(12)).slice(0, 400), JSON.stringify(await keep()),
+    'overlap', JSON.stringify(await overlapCheck()));
   await shot('wrongside-sheet');
   // 3. the wrong way round the centre roundabout (anticlockwise: west along its top)
   await launch('tc5');
