@@ -1,5 +1,4 @@
-// cy-deal.mjs - what a drift-event car is, dealt stock or at its race levels (switches by env:
-// S13ROAD=1 DRIFTSPEC=1 S15=1 ...): id, mass, power (kW), steer lock, aids. node tools/scratch/cy-deal.mjs [ids]
+// cy-deal.mjs - what a drift-event car is, dealt stock or at its race levels: id, mass, power (kW), steer lock, aids. node tools/scratch/cy-deal.mjs [ids]
 const { makeCar } = await import('../../src/vehicle.ts');
 const L = await import('../../src/lab.ts');
 const CL = await import('../../src/carlevels.ts');

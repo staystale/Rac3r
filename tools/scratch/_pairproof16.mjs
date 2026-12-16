@@ -1,9 +1,8 @@
 // proof for car batch 16's drift builds: each road car upgraded to its race levels enters Drift Pro
-// (buildClassAt), the class's field holds the other drift builds, and (?driftspec) its spec carries
+// (buildClassAt), the class's field holds the other drift builds, and its spec carries
 // the drift row's steering lock, cornering stiffness and no aids from the race SUSPENSION level and
 // the row's yaw inertia from the race BODY level.
-// S13ROAD=1 S15=1 RX7=1 CHASER=1 SKYLINE=1 SUPRADRIFT=1 ZDRIFT=1 E46DRIFT=1 DRIFTSPEC=1 BUILDLIST=1 \
-//   node tools/scratch/_pairproof16.mjs
+// BUILDLIST=1 node tools/scratch/_pairproof16.mjs
 const { buildClassAt, classMates, classLabel, carClassOf } = await import('../../src/carclass.ts');
 const { rallyLevels, rallyBuildSpec, levelsOf, rallyRowOf } = await import('../../src/carlevels.ts');
 const { ROSTER, spec } = await import('../../src/cars.ts');
@@ -35,6 +34,6 @@ for (const id of IDS) {
   const ok = built.steerMax === rallyRow.steerMax && built.caF === rallyRow.caF
     && built.caR === rallyRow.caR && built.aids.abs === false && built.aids.tcs === false
     && built.izzK === rallyRow.izzK && half.steerMax === undefined;
-  console.log('    DRIFTSPEC overlay', ok ? 'OK' : 'FAIL (or ?driftspec off)');
+  console.log('    DRIFTSPEC overlay', ok ? 'OK' : 'FAIL');
 }
 process.exit(bad ? 1 : 0);

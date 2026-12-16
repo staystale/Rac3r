@@ -4,7 +4,7 @@
 // Vaxhaul Ashtray and Hiyundai i30 N BTCC cars, the Fjord Arr-Ess 200 and Renolt Cinq Turbo 2
 // Group B cars and the Vaxhaul Coarsa Super 1600. One car, one id: the road row in the roster
 // and the race row reached by levels (carlevels.ts rallyLevels, rallyBuildSpec) into its class.
-// Each behind its own switch (core/fixes.ts). The figures are the brief's where no page was
+// The figures are the brief's where no page was
 // opened; every number marked EST is a guess and says why. The final drives are set for each road
 // car's own tyre radius (the physics keeps it), so each gear tops out at the race car's speed. The
 // names are PROPOSED (NOTES.md register).

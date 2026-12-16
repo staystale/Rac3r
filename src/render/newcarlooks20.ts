@@ -2,10 +2,9 @@
 // four new road coupes and saloon (S15, RX-7, Chaser, Skyline) each its own painter, built from
 // the earlier batches' helpers (planBody, hatchCabin, roundPlan, rearWing), and the DRIFT KIT
 // drawn over a body by the car's levels: the wide arches (flares), the wing and the flank
-// stickers (each only while its switch is on: core/fixes.ts). A road version shows the kit only
+// stickers. A road version shows the kit only
 // when its levels bring it (roadversions.ts showsRacePart); the Silvia S13's body is the roster's
 // own drift coupe, its ducktail now a level's wing.
-import { FIX } from '../core/fixes.ts';
 import { CHR, HEAD, TAIL, paintDrift, type SpriteCtx } from './carsprite.ts';
 import { INK, planBody } from './newcarlooks.ts';
 import { SHADE_SOFT } from './newcarlooks2.ts';
@@ -154,17 +153,14 @@ function paintSkyline(spr: SpriteCtx): void {
 
 /** Batch 16's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH16_LOOKS: Look[] = [
-  ...(FIX.s13road ? [['drift-s13', { paint: paintSylvya13 }] as Look] : []),
-  ...(FIX.s15 ? [['sylvya-s15', { paint: withDriftKit(paintSylvya15), bare: true }] as Look]
-    : []),
-  ...(FIX.rx7 ? [['madza-rx7', { paint: withDriftKit(paintRx7), bare: true }] as Look] : []),
-  ...(FIX.chaser ? [['toyoter-chasah', { paint: withDriftKit(paintChaser), bare: true }] as Look]
-    : []),
-  ...(FIX.skyline ? [['nissun-skylane', { paint: withDriftKit(paintSkyline), bare: true }] as Look]
-    : []),
-  ...(FIX.supradrift ? [['toyoter-soopra',
-    { paint: withDriftKit(paintSoopra), bare: true }] as Look] : []),
-  ...(FIX.zdrift ? [['nissun-350zed',
-    { paint: withDriftKit(paintZed350), bare: true }] as Look] : []),
-  ...(FIX.e46drift ? [['em3-e46', { paint: withDriftKit(paintEm3), bare: true }] as Look] : []),
+  ['drift-s13', { paint: paintSylvya13 }] as Look,
+  ['sylvya-s15', { paint: withDriftKit(paintSylvya15), bare: true }] as Look,
+  ['madza-rx7', { paint: withDriftKit(paintRx7), bare: true }] as Look,
+  ['toyoter-chasah', { paint: withDriftKit(paintChaser), bare: true }] as Look,
+  ['nissun-skylane', { paint: withDriftKit(paintSkyline), bare: true }] as Look,
+  ['toyoter-soopra',
+    { paint: withDriftKit(paintSoopra), bare: true }] as Look,
+  ['nissun-350zed',
+    { paint: withDriftKit(paintZed350), bare: true }] as Look,
+  ['em3-e46', { paint: withDriftKit(paintEm3), bare: true }] as Look,
 ];

@@ -1,6 +1,5 @@
 // cy-panai.mjs - the one AI's slide controller on the skid pan at race spec, with the rear axle's telemetry averaged
 // over the held slide: the closed-loop answer to "can the car hold 30 deg+". R, V, AIM (rad), SECS. FIT=1 (default).
-process.env.S13ROAD ??= '1'; process.env.DRIFTSPEC ??= '1';
 const { makeCar, step, reset, PHYSICS_STEP_SECONDS: dt } = await import('../../src/vehicle.ts');
 const { driftStep, newDriftState } = await import('../../src/ai/driftControl.ts');
 const { fitDriftBuild } = await import('../../src/game/driftdeal.ts');

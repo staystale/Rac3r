@@ -55,8 +55,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'rotary',
     added: '2026-12-15',
     name: 'Rotary engine voice: the RX-Sevven (two rotors) and the 787B (four)',
-    where: 'Test link + &rotary=1: drive the Madza RX-Sevven (road or drift) and, with '
-      + '&madza787=1, the Madza 787B',
+    where: 'Test link + &rotary=1: drive the Madza RX-Sevven (road or drift) and the Madza 787B',
     try: 'Idle, rev through the gears, lift off. The idle should be lumpy and brappy, buzzy and '
       + 'smooth up high; the 787B higher and harder.',
     wrong: 'It sounds like the old four-cylinder, a pitch that does not follow the revs, a click '
@@ -72,27 +71,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'lane beside the start straight; then a race with the AI.',
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every lap, '
       + 'trees on the road, the hairpin too tight to turn.',
-  },
-  {
-    id: 'cars17',
-    added: '2026-12-15',
-    name: 'Car batch 17, the thin classes: Renolt Twingo RS 133 (and its R2), Fjord Fiester '
-      + 'Rally4, '
-      + 'Porch 962C, Madza 787B, Ordi R10 TDI, Toyoter Tundrah Trophy Truck, El Torro Locko, '
-      + 'Jon Dear 8R 410, Folksvagon Passatt Folkrace, Folksvagon I.D. Arr, Honder S800',
-    where: 'Test link + &twingo=1&fiestar4=1&porch962=1&madza787=1&ordir10=1&tundratt=1'
-      + '&torolocko=1&jondear=1&passattfr=1&idr=1&s800=1&buildlist=1&racegrip=1 (any one switch '
-      + 'alone works): pick each new car in the Test garage by its class (Group C, LMP1, Trophy '
-      + 'truck, Monster truck, Tractor, Hillclimb Unlimited, Sports up to 1.2 L); upgrade the '
-      + 'Twingo, the Fiester (ENGINE 6, BODY 6, SUSPENSION 7, DRIVETRAIN 6) and the Passatt '
-      + '(ENGINE 4, BODY 5, SUSPENSION 4) to their race levels',
-    try: 'Drive each car on a fitting level (circuit, rally stage, hill climb); its size, weight, '
-      + 'power and sound against the real car; the race builds at their levels (flares, wing, '
-      + 'cage). The Madza 787B has a rotary sound only with &rotary=1: else the four-cylinder '
-      + 'note.',
-    wrong: 'Looks unlike the real car, too fast or too slow for its class, a race build not '
-      + 'entering its series, the Fiester losing its engine swap at ENGINE 9, anything different '
-      + 'with every switch off.',
   },
   {
     id: 'driftevent',
@@ -163,8 +141,8 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-14',
     name: 'Race tyres and downforce for race builds: a road car at its race levels runs its '
       + 'series tyre and has its race car\'s aero',
-    where: 'Test link + &racegrip=1&buildlist=1 (and a race build switch, e.g. &gtrgt3=1'
-      + '&astrabtcc=1): pick a build from its series page (GT3, BTCC, Group B, Kit car, '
+    where: 'Test link + &racegrip=1&buildlist=1: pick a build from its series page (GT3, BTCC, '
+      + 'Group B, Kit car, '
       + 'Super 1600, RX Supercar ...), open TYRES (the series tyre is fitted free: GT3 Slick, '
       + 'BTCC Slick, Gravel, RX Mixed), race its class',
     try: 'Build against the purpose-built cars of its series on a circuit (GT3, BTCC), a gravel '
@@ -206,42 +184,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'violet-green drops, milk white; water stays blue-grey.',
     wrong: 'A stain that stays for ever, a slippery stain on dirt, oil on tarmac behaving '
       + 'differently, a splash in water\'s colours, anything different with the switch off.',
-  },
-  {
-    id: 'cars15',
-    added: '2026-12-14',
-    name: 'Car batch 15: race builds of roster cars - Nissun GT-Arr, Lamburghini Hurrikan and '
-      + 'Aston Martyr Vantage GT3, Vaxhaul Ashtray and Hiyundai i30 N BTCC, Fjord Arr-Ess 200 '
-      + 'Evo and Renolt Cinq Maxi Turbo Group B, Vaxhaul Coarsa S1600',
-    where: 'Test link + &gtrgt3=1&huragt3=1&vantgt3=1&astrabtcc=1&i30btcc=1&rs200gb=1'
-      + '&cinqmaxi=1&corsas1600=1 (any one switch alone works): upgrade the car in the garage to '
-      + 'its race levels (all stats 8; the BTCC and Group B Cinq: engine 7; the Coarsa: engine 6, '
-      + 'the rest 7) and race its class (GT3, BTCC and Group B, RX Super 1600)',
-    try: 'Look at each car in the garage and in a race (top view) at stock and at its race levels '
-      + '(flares, wing); its class and the AI field it gets; its pace against its classmates; a '
-      + 'crash for its wing; the GT3 and BTCC cars on race tyres.',
-    wrong: 'Looks unlike the real car, a build not entering its class, too fast or too slow '
-      + 'against its classmates, the GT3 or BTCC car slow for want of race grip, anything '
-      + 'different with every switch off.',
-  },
-  {
-    id: 'cars16',
-    added: '2026-12-15',
-    name: 'Car batch 16, the drift cars: Nissun Sylvya S13 (road) with the old drift car its '
-      + 'Drift Pro build, Sylvya S15 Spek-Arr, Madza RX-Sevven, Toyoter Chasah Tourer Vee, '
-      + 'Nissun Skylane 25GT-T, and Drift Pro builds of the Soopra, 350Zed and Em3',
-    where: 'Test link + &s13road=1&s15=1&rx7=1&chaser=1&skyline=1&supradrift=1&zdrift=1'
-      + '&e46drift=1&driftspec=1&racegrip=1&buildlist=1 (any one switch alone works): the new '
-      + 'cars are in the garage as road cars; in the Test garage pick a car under DRIFT PRO (its '
-      + 'build) or upgrade one to ENGINE 8, BODY 6, SUSPENSION 7, DRIVETRAIN 7 (Em3: ENGINE 7)',
-    try: 'Drive each road car, then its drift build on a twisty circuit: the steering lock (49 '
-      + 'deg), the softer rear that breaks loose and holds angle, no ABS or traction control '
-      + '(?driftspec); the arches, wing and stickers by level; the Drift tyre fitted. The '
-      + 'RX-Sevven has a rotary sound only with &rotary=1: else the four-cylinder note (and '
-      + 'the nearest turbo note).',
-    wrong: 'A build not entering Drift Pro, a drift build that grips like its road car (with '
-      + '?driftspec), a road car too fast or too slow for its class, looks unlike the real car, '
-      + 'anything different with every switch off (the old drift car is as it was).',
   },
   {
     id: 'racenum',
@@ -438,8 +380,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'buildlist',
     added: '2026-12-14',
     name: 'Race series list their eligible road cars; the Test garage cannot change spec',
-    where: 'Test link + &buildlist=1 (and the race build switches: gtrgt3, huragt3, vantgt3, '
-      + 'astrabtcc, i30btcc, rs200gb, cinqmaxi, corsas1600): TEST MODE > GARAGE, the CLASS and '
+    where: 'Test link + &buildlist=1: TEST MODE > GARAGE, the CLASS and '
       + 'TYPE arrows (TOURING > BTCC, GT > GT3, RALLY > GROUP B)',
     try: 'A race series page lists its own cars and the road cars eligible for it at race spec '
       + 'under their race names (Vaxhaul Ashtray BTCC beside the Civvic and Corolla). Picking one '

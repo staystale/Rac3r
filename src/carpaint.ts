@@ -1,7 +1,6 @@
 // carpaint.ts - (owner 11-07, item 4): the stock look of every car's new paint parts and
 // the rims' finishes (cars.ts applyLivery / stockPaint, render/carsprite.ts).
 import { isRoadVersion } from './roadversions.ts';
-import { FIX } from './core/fixes.ts';
 import { BATCH17_PAINT, BATCH17_TYRES } from './cars17tables.ts';
 // CHROME and GOLD: two finishes beside the palette, for every part (owner 11-07: "add gold and
 // chrome too"; "can chrome and gold be for every colour body second n 3rd too")
@@ -236,7 +235,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   naffcar: { wF: 0.330, wR: 0.330, dia: 0.712, rim: 0.457 },   // EST Next Gen 18-inch
   tractor: { wF: 0.600, wR: 0.600, dia: 1.551, rim: 0.711 },   // 600/70 R28, all four the same
   'mini-fwd': { wF: 0.145, wR: 0.145, dia: 0.486, rim: 0.254 },   // 145/80 R10
-  'lambo-awd': { wF: 0.245, wR: 0.305, dia: 0.672, rim: 0.508 },   // 245/30 + 305/30 R20
   'mikra-r1': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // 195/50 R15
   'kit-2l': { wF: 0.205, wR: 0.205, dia: 0.607, rim: 0.381 },   // EST 205/55 R15
   'rx-super': { wF: 0.235, wR: 0.235, dia: 0.620, rim: 0.432 },   // EST 235/40 R17
@@ -272,8 +270,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'saxo-vtr': { wF: 0.185, wR: 0.185, dia: 0.559, rim: 0.356 },   // 185/55 R14
   'seat-ibiza': { wF: 0.185, wR: 0.185, dia: 0.603, rim: 0.381 },   // EST 185/60 R15
   'fiester-mk7': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },   // EST 195/50 R15
-  'coarsa-c': { wF: 0.175, wR: 0.175, dia: 0.583, rim: 0.356 },   // EST 175/65 R14
-  'ashtray-j': { wF: 0.205, wR: 0.205, dia: 0.632, rim: 0.406 },   // EST 205/55 R16
   'cashcow-j11': { wF: 0.215, wR: 0.215, dia: 0.69, rim: 0.432 },   // EST 215/60 R17
   'yawris-xp90': { wF: 0.175, wR: 0.175, dia: 0.583, rim: 0.356 },   // EST 175/65 R14
   'pugoat-106': { wF: 0.165, wR: 0.165, dia: 0.545, rim: 0.33 },   // EST 165/65 R13
@@ -281,7 +277,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'octayevia-mk3': { wF: 0.205, wR: 0.205, dia: 0.632, rim: 0.406 },   // EST 205/55 R16
   'sprintah-w906': { wF: 0.235, wR: 0.235, dia: 0.712, rim: 0.406 },   // EST 235/65 R16
   'mxfiver-na': { wF: 0.185, wR: 0.185, dia: 0.578, rim: 0.356 },   // EST 185/60 R14
-  'em3-e46': { wF: 0.225, wR: 0.255, dia: 0.661, rim: 0.457 },   // 225/45 R18, 255/40 R18
   'lanced-evo6': { wF: 0.225, wR: 0.225, dia: 0.634, rim: 0.432 },   // 225/45 R17
   'civvic-fk8': { wF: 0.245, wR: 0.245, dia: 0.655, rim: 0.508 },   // 245/30 R20
   'truenoh-ae86': { wF: 0.185, wR: 0.185, dia: 0.578, rim: 0.356 },   // EST 185/60 R14
@@ -342,11 +337,8 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   // CAR BATCH 6 PART B
   'fjord-mustung': { wF: 0.205, wR: 0.205, dia: 0.643, rim: 0.356 },   // EST 205/70 R14 (E70)
   'doge-chargah': { wF: 0.215, wR: 0.215, dia: 0.657, rim: 0.356 },   // F70-14 ~ 215/70 R14
-  'nissun-350zed': { wF: 0.225, wR: 0.245, dia: 0.678, rim: 0.457 },   // 225/50 + 245/45 R18
-  'toyoter-soopra': { wF: 0.235, wR: 0.255, dia: 0.638, rim: 0.432 },   // 235/45 + 255/40 ZR17
   'mitsubushy-showgun': { wF: 0.235, wR: 0.235, dia: 0.782, rim: 0.406 },   // 235/80 R16
   'ordi-arr8': { wF: 0.235, wR: 0.295, dia: 0.66, rim: 0.483 },   // 235/35 + 295/30 R19
-  'nissun-gtarr': { wF: 0.255, wR: 0.285, dia: 0.708, rim: 0.508 },   // 255/40 + 285/35 R20
   'bmv-em5': { wF: 0.245, wR: 0.275, dia: 0.661, rim: 0.457 },   // 245/40 + 275/35 ZR18
   'honder-ess2000': { wF: 0.205, wR: 0.225, dia: 0.63, rim: 0.406 },   // 205/55 + 225/50 R16
   'toyoter-hylux': { wF: 0.265, wR: 0.265, dia: 0.776, rim: 0.432 },   // 265/65 R17
@@ -359,7 +351,6 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'mershady-unimug': { wF: 0.318, wR: 0.318, dia: 1.112, rim: 0.508 },   // EST 12.5 R20
   'ordi-kwattro': { wF: 0.205, wR: 0.205, dia: 0.627, rim: 0.381 },   // 205/60 R15
   'emgee-metro': { wF: 0.165, wR: 0.165, dia: 0.528, rim: 0.33 },   // 165/60 R13
-  'fjord-rs200': { wF: 0.225, wR: 0.225, dia: 0.631, rim: 0.406 },   // 225/50 R16
   'bmv-em3e30': { wF: 0.205, wR: 0.205, dia: 0.6065, rim: 0.381 },   // 205/55 R15
   'alpha-155ts': { wF: 0.205, wR: 0.205, dia: 0.586, rim: 0.381 },   // 205/50 R15
   'honder-accord': { wF: 0.195, wR: 0.195, dia: 0.615, rim: 0.381 },   // 195/60 R15
@@ -410,12 +401,9 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'renolt-four': { wF: 0.135, wR: 0.135, dia: 0.5462, rim: 0.33 },   // EST sizes
   'mershady-citarro': { wF: 0.275, wR: 0.275, dia: 0.9565, rim: 0.572 },   // EST sizes
   'seat-leeon': { wF: 0.225, wR: 0.225, dia: 0.6372, rim: 0.457 },   // 225 40 18
-  'hiyundai-i30n': { wF: 0.235, wR: 0.235, dia: 0.6471, rim: 0.483 },   // 235 35 19
   'mershady-amggt': { wF: 0.265, wR: 0.295, dia: 0.668, rim: 0.483 },   // 265 35 19 (rear wider)
-  'aston-vantage': { wF: 0.255, wR: 0.295, dia: 0.712, rim: 0.508 },   // 255 40 20 (rear wider)
   'maclaren-720s': { wF: 0.245, wR: 0.305, dia: 0.657, rim: 0.483 },   // 245 35 19 (rear wider)
   'mershady-190e': { wF: 0.245, wR: 0.245, dia: 0.6278, rim: 0.432 },   // 245 40 17
-  'renolt-cinqt2': { wF: 0.195, wR: 0.225, dia: 0.545, rim: 0.33 },   // 195 55 13 (rear wider)
   'hiyundai-i20n': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
   'citrone-see3': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },   // EST 205/65 R15 gravel
   'kiya-pickanto': { wF: 0.165, wR: 0.165, dia: 0.5536, rim: 0.356 },   // 165 60 14
@@ -428,24 +416,23 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   // car batch 14: the race builds' gravel tyres of the roster cars that gain one
   'citrone-xsarah': { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 },
   'pollo-6r': { wF: 0.235, wR: 0.235, dia: 0.6198, rim: 0.4318 },
-  // car batch 15: the race builds' tyres of the roster cars that gain one, while their switch is
-  // on
-  ...(FIX.gtrgt3 ? { 'nissun-gtarr': GT3_SLICKS } : {}),
-  ...(FIX.huragt3 ? { 'lambo-awd': GT3_SLICKS } : {}),
-  ...(FIX.vantgt3 ? { 'aston-vantage': GT3_SLICKS } : {}),
-  ...(FIX.astrabtcc ? { 'ashtray-j': BTCC_SLICKS } : {}),
-  ...(FIX.i30btcc ? { 'hiyundai-i30n': BTCC_SLICKS } : {}),
-  ...(FIX.rs200gb ? { 'fjord-rs200': GRAVEL } : {}),
-  ...(FIX.cinqmaxi ? { 'renolt-cinqt2': GRAVEL } : {}),
-  // car batch 16's drift builds' set (EST 235/40 front, 255/40 rear, R17), while a switch is on
-  ...(FIX.s15 ? { 'sylvya-s15': DRIFT_TYRES } : {}),
-  ...(FIX.rx7 ? { 'madza-rx7': DRIFT_TYRES } : {}),
-  ...(FIX.chaser ? { 'toyoter-chasah': DRIFT_TYRES } : {}),
-  ...(FIX.skyline ? { 'nissun-skylane': DRIFT_TYRES } : {}),
-  ...(FIX.supradrift ? { 'toyoter-soopra': DRIFT_TYRES } : {}),
-  ...(FIX.zdrift ? { 'nissun-350zed': DRIFT_TYRES } : {}),
-  ...(FIX.e46drift ? { 'em3-e46': DRIFT_TYRES } : {}),
-  ...(FIX.corsas1600 ? { 'coarsa-c': S1600_TYRES } : {}),
+  // car batch 15: the race builds' tyres of the roster cars that gain one
+  'nissun-gtarr': GT3_SLICKS,
+  'lambo-awd': GT3_SLICKS,
+  'aston-vantage': GT3_SLICKS,
+  'ashtray-j': BTCC_SLICKS,
+  'hiyundai-i30n': BTCC_SLICKS,
+  'fjord-rs200': GRAVEL,
+  'renolt-cinqt2': GRAVEL,
+  // car batch 16's drift builds' set (EST 235/40 front, 255/40 rear, R17)
+  'sylvya-s15': DRIFT_TYRES,
+  'madza-rx7': DRIFT_TYRES,
+  'toyoter-chasah': DRIFT_TYRES,
+  'nissun-skylane': DRIFT_TYRES,
+  'toyoter-soopra': DRIFT_TYRES,
+  'nissun-350zed': DRIFT_TYRES,
+  'em3-e46': DRIFT_TYRES,
+  'coarsa-c': S1600_TYRES,
   // car batch 17: the Twingo's and the Fiester's race (gravel) set, the new cars' own
   ...BATCH17_TYRES,
 };

@@ -4,7 +4,6 @@
 // (newcarlooks16.ts paintProto, paintTractorLook) with styles of their own; the Fiester's Rally4
 // and R2-kit and the Passatt's folkrace cage drawn over the roster bodies by the car's levels
 // (a road version shows its race parts only when its levels bring them: roadversions.ts).
-import { FIX } from '../core/fixes.ts';
 import { CHR, GLASS, HEAD, TAIL, type SpriteCtx } from './carsprite.ts';
 import { GLASS_HI, INK, MESH, planBody, trophyBed, trophyPlan } from './newcarlooks.ts';
 import { SHADE_SOFT, SHINE } from './newcarlooks2.ts';
@@ -193,22 +192,20 @@ function paintPassattFolk(spr: SpriteCtx): void {
 
 /** Batch 17's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH17_LOOKS: Look[] = [
-  ...(FIX.twingo ? [['renolt-twingo', { paint: paintTwingo, bare: true }] as Look] : []),
-  ...(FIX.fiestar4 ? [['fiester-mk7', { paint: paintFiesterR4, bare: true }] as Look] : []),
-  ...(FIX.passattfr ? [['folks-passatt20', { paint: paintPassattFolk, bare: true }] as Look]
-    : []),
-  ...(FIX.porch962 ? [['porch-962c',
-    { paint: (spr: SpriteCtx) => paintProto(spr, P962_STYLE), bare: true }] as Look] : []),
-  ...(FIX.madza787 ? [['madza-787b',
-    { paint: (spr: SpriteCtx) => paintProto(spr, M787_STYLE), bare: true }] as Look] : []),
-  ...(FIX.ordir10 ? [['ordi-r10',
-    { paint: (spr: SpriteCtx) => paintProto(spr, R10_STYLE), bare: true }] as Look] : []),
-  ...(FIX.idr ? [['folks-idr',
-    { paint: (spr: SpriteCtx) => paintProto(spr, IDR_STYLE), bare: true }] as Look] : []),
-  ...(FIX.tundratt ? [['toyoter-tundratt', { paint: paintTundra, bare: true }] as Look] : []),
-  ...(FIX.torolocko ? [['torro-locko', { paint: paintLocko, bare: true }] as Look] : []),
-  ...(FIX.jondear ? [['jondear-8r410',
-    { paint: (spr: SpriteCtx) => paintTractorLook(spr, DEERE_STYLE), bare: true }] as Look]
-    : []),
-  ...(FIX.s800 ? [['honder-s800', { paint: paintS800, bare: true }] as Look] : []),
+  ['renolt-twingo', { paint: paintTwingo, bare: true }] as Look,
+  ['fiester-mk7', { paint: paintFiesterR4, bare: true }] as Look,
+  ['folks-passatt20', { paint: paintPassattFolk, bare: true }] as Look,
+  ['porch-962c',
+    { paint: (spr: SpriteCtx) => paintProto(spr, P962_STYLE), bare: true }] as Look,
+  ['madza-787b',
+    { paint: (spr: SpriteCtx) => paintProto(spr, M787_STYLE), bare: true }] as Look,
+  ['ordi-r10',
+    { paint: (spr: SpriteCtx) => paintProto(spr, R10_STYLE), bare: true }] as Look,
+  ['folks-idr',
+    { paint: (spr: SpriteCtx) => paintProto(spr, IDR_STYLE), bare: true }] as Look,
+  ['toyoter-tundratt', { paint: paintTundra, bare: true }] as Look,
+  ['torro-locko', { paint: paintLocko, bare: true }] as Look,
+  ['jondear-8r410',
+    { paint: (spr: SpriteCtx) => paintTractorLook(spr, DEERE_STYLE), bare: true }] as Look,
+  ['honder-s800', { paint: paintS800, bare: true }] as Look,
 ];

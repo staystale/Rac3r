@@ -1,7 +1,7 @@
 // proof for car batch 17's three race builds: each road version upgraded to its race levels enters
 // its class (buildClassAt: Rally4 / R2 for the Twingo and the Fiester, Folkrace for the Passatt),
 // does not at stock, and its class's field holds the other builds.
-// TWINGO=1 FIESTAR4=1 PASSATTFR=1 RACEGRIP=1 BUILDLIST=1 node tools/scratch/_pairproof17.mjs
+// RACEGRIP=1 BUILDLIST=1 node tools/scratch/_pairproof17.mjs
 const { buildClassAt, classMates, classLabel, carClassOf } = await import('../../src/carclass.ts');
 const { rallyLevels, rallyBuildSpec, levelsOf, rallyRowOf } = await import('../../src/carlevels.ts');
 const { ROSTER, spec } = await import('../../src/cars.ts');

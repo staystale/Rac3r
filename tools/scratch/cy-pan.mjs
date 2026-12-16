@@ -1,12 +1,11 @@
 // cy-pan.mjs - IS THE ANGLE LIMIT PHYSICS OR CONTROLLER? The drift S13 at race spec (421 kW, race levels,
-// ?driftspec, aids off) on a flat skid pan, no fence: a steady grip circle at V, then an INITIATION, then a hold of
+// aids off) on a flat skid pan, no fence: a steady grip circle at V, then an INITIATION, then a hold of
 // the body angle to TARGET with the countersteer (the wheels along the front axle's travel + a PD on the angle);
 // what angle the car holds, with the rear axle's telemetry.
 // INIT: feint (the wheels the other way 0.3 s, then full lock in, throttle 1) | hb (handbrake 0.5 s, full lock)
 //   | kick (feint + a gear down + throttle 1: the clutch-kick's torque spike) | lock (full lock and throttle only)
 // GEAR: hold this gear from the start of the slide (a manual box) instead of the auto box's. THR: speed (the throttle holds V) | full.  TARGET deg, V list, R, ROWS=1 prints the trace.
-// S13ROAD=1 DRIFTSPEC=1 are set here; STOCK=1: the stock road car instead.
-process.env.S13ROAD ??= '1'; process.env.DRIFTSPEC ??= '1';
+// STOCK=1: the stock road car instead.
 const { makeCar, step, reset, PHYSICS_STEP_SECONDS: dt } = await import('../../src/vehicle.ts');
 const { fitDriftBuild } = await import('../../src/game/driftdeal.ts');
 const E = process.env, R = Number(E.R ?? 45), INIT = E.INIT || 'feint', TARGET = Number(E.TARGET ?? 30) / 57.3;

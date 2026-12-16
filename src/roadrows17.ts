@@ -3,7 +3,6 @@
 // road figures, a road livery. The Fiester and the Passatt keep their roster rows as their road
 // cars (their road tyres as drawn are below). EST marks the estimates.
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // Renault Twingo II RS 133 (2008-12, the K4M 1.6 16V, five-speed manual, FWD; the brief's 98 kW,
@@ -36,7 +35,7 @@ type Tyre = { wF: number; wR: number; dia: number; rim: number };
 
 /** Each road version's tyres as drawn (m: front and rear widths, the diameter, the rim). */
 export const BATCH17_ROAD_TYRE: Record<string, Tyre> = {
-  ...(FIX.twingo ? { 'renolt-twingo': { wF: 0.195, wR: 0.195, dia: 0.5819, rim: 0.406 } } : {}),
+  'renolt-twingo': { wF: 0.195, wR: 0.195, dia: 0.5819, rim: 0.406 },
   // the roster car that gains a Rally4 build: its road tyres as the roster draws them
-  ...(FIX.fiestar4 ? { 'fiester-mk7': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 } } : {}),
+  'fiester-mk7': { wF: 0.195, wR: 0.195, dia: 0.576, rim: 0.381 },
 };
