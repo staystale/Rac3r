@@ -1,5 +1,5 @@
 // dr-frame.mjs - one in-game frame (844x390) of the AI sliding on Ebisoo: the scripted driver on your car (the one AI with the drift ask).
-// CHECK_PORT=n OUT=file.png GB64=<base64 gains> TMIN=14 node tools/scratch/dr-frame.mjs   (screenshot at the first step past TMIN s with 20 deg+ of slip)
+// CHECK_PORT=n [OUT=file.png] GB64=<base64 gains> TMIN=14 node tools/scratch/dr-frame.mjs   (screenshot at the first step past TMIN s with 20 deg+ of slip)
 const { startServer, launchBrowser } = await import('../lib/browser.mjs');
 const E = process.env, W = 844, H = 390;
 const server = await startServer();
@@ -33,6 +33,8 @@ for (let w = 0; w < 600; w++) {
   await page.waitForTimeout(60);
 }
 console.log('frame', JSON.stringify(got));
-await page.screenshot({ path: E.OUT });
+const png = await page.screenshot();
+if (E.OUT) (await import('node:fs')).writeFileSync(E.OUT, png);
+console.log('PNG64 ' + png.toString('base64'));   // (a PC run: the picture comes back on stdout)
 console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
 await ctx.close(); await browser.close(); server.stop?.();
