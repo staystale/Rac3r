@@ -59,6 +59,10 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
     .filter((line) => /WEARS|PRICE|HEATS/.test(line)).join(' | ')));
   await tap('TRY');
   await shot('garage');
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.wheel(0, 2500);
+  await page.waitForTimeout(500);
+  await shot('garage-low');
   console.log(`${width}x${height} garage overlaps: ${(await page.evaluate(overlaps)).join(' ; ') || 'none'}`);
   console.log(`${width}x${height} page errors: ${errors.join(' | ') || 'none'}`);
   bad += errors.length;
