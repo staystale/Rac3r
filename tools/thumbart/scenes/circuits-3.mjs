@@ -305,42 +305,11 @@ export function drawNaffcar() {
   return pic;
 }
 
-/**
- * Wobbly Stadium: the great white arch over the floodlit bowl.
- * @returns the picture
- */
-export function drawWobbly() {
-  const pic = newSky(['#222a5a', '#3a3e7a', '#6a5a92', '#c46a78', '#f0a068'], [10, 22, 30, 36, 42]);
-  stars(pic, [[6, 3], [18, 8], [40, 4], [84, 6], [92, 14]], '#d8d8ec');
-  // the bowl: a low dark ring lit from inside, the pitch's glow above its rim
-  pic.rect(0, 42, 96, 18, '#2a3050');
-  pic.outlined((layer) => layer.ellipse(48, 44, 46, 10, '#566090'), RIM);
-  pic.ellipse(48, 44, 46, 10, '#566090');
-  pic.ellipse(48, 44, 40, 7, '#f0e8a8');
-  pic.ellipse(48, 44, 34, 5, '#8aba5c');
-  for (let x = 6; x < 92; x += 4) pic.set(x, 38 + Math.round(Math.abs(x - 48) * 0.04),
-    x % 8 ? '#fff6c8' : '#f8c868');
-  // the arch: a great white curve, its feet at the stadium's ends, a mast of cables from it
-  const feet = [[10, 44], [86, 44]];
-  pic.outlined((layer) => {
-    for (let t = 0; t <= 1.0001; t += 0.01) {
-      const x = feet[0][0] + (feet[1][0] - feet[0][0]) * t;
-      const y = 44 - Math.sin(t * Math.PI) * 38;
-      layer.rect(Math.round(x), Math.round(y), 2, 3, '#f4f2ea');
-    }
-  }, RIM);
-  for (let t = 0.08; t < 0.95; t += 0.06) {
-    const x = feet[0][0] + (feet[1][0] - feet[0][0]) * t;
-    const y = 44 - Math.sin(t * Math.PI) * 38;
-    pic.line(x, y + 3, x + (t < 0.5 ? 2 : -2), 40, '#a8a4c0');
-  }
-  ribbon(pic, [[0, 56], [30, 54], [60, 54], [96, 56]], 4);
-  return pic;
-}
+// the Wobbly Stadium layouts and the Old Wobbly share the oval picture (owner 12-16)
+export const ALSO = { oldwobbly: ['wobbly', 'sst-wobbly'] };
 
 export const PICTURES = {
   cadwallop: drawCadwallop, malarkey: drawMalarkey, anglesleazy: drawAnglesleazy,
   thruston: drawThruston, oultonpork: drawOultonpork, 'grass-track': drawGrassTrack,
   'stock-car': drawStockCar, oldwobbly: drawOldWobbly, naffcar: drawNaffcar,
-  wobbly: drawWobbly,
 };

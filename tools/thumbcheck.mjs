@@ -20,6 +20,8 @@ const { addStageLevels } = await import('../src/stagegen.ts');
 // the rally stages too, as the game adds them (main.ts): they are in the menu's lists
 addStageLevels();
 
+const { sharedPictures } = await import('./thumbart/onepicture.mjs');
+
 const DIR = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'assets',
   'thumbs');
 let listed = [];
@@ -35,3 +37,11 @@ console.log(missing.length ? `thumbcheck FAILED: no shipped thumbnail for ${miss
   + `run node tools/thumbs.mjs ${missing.join(',')}` : `thumbcheck: all ${LEVELS.length} levels`
   + ' have one');
 if (missing.length) process.exitCode = 1;
+
+// ONE PICTURE PER TRACK (owner 12-16): a picture covers one venue, one rally or a declared same-road
+// group (thumbart/onepicture.mjs); art/index.json says which level shows which
+const art = JSON.parse(fs.readFileSync(path.join(DIR, 'art', 'index.json'), 'utf8')).of;
+const shared = sharedPictures(art, LEVELS);
+console.log(shared.length ? 'thumbcheck FAILED: ' + shared.join('; ')
+  : 'thumbcheck: one picture per track');
+if (shared.length) process.exitCode = 1;

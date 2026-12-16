@@ -1,5 +1,5 @@
 // tools/thumbart/kit.mjs - the shared parts of the hand-made level pictures (sky bands, sun,
-// clouds, hills, trees, road ribbons, a rally car, a crowd): flat colour, a 1 px dark rim on the
+// clouds, hills, trees, road ribbons, a crowd): flat colour, a 1 px dark rim on the
 // things that stand up, 96 x 60 px. The castle, Turini and Dakar pictures keep their own code.
 import { Pix } from './pixels.mjs';
 
@@ -232,25 +232,6 @@ export function straightRoad(pic, vanishX, horizonY, nearLeft, nearRight, colour
   }
   pic.poly([[vanishX - 1, horizonY], [vanishX + 1, horizonY], [nearRight, HEIGHT],
     [nearLeft, HEIGHT]], colour);
-}
-
-/**
- * A small rally car seen from behind-left: body, windscreen, lights.
- * @param pic the picture
- * @param x left px
- * @param y top px
- * @param body body colour
- * @param roof roof colour
- */
-export function car(pic, x, y, body, roof) {
-  pic.outlined((layer) => {
-    layer.rect(x, y + 1, 9, 4, body);
-    layer.rect(x + 2, y, 5, 2, roof);
-    layer.rect(x + 3, y, 3, 1, '#1b2748');
-    layer.rect(x, y + 4, 9, 1, '#1b2038');
-    layer.set(x + 1, y + 5, '#101420');
-    layer.set(x + 7, y + 5, '#101420');
-  }, RIM);
 }
 
 /**

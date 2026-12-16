@@ -1,4 +1,4 @@
-// ai/parkPlan.ts - THE MANOEUVRE'S GEOMETRY for a forward bay (?tcpark): the way in (along the
+// ai/parkPlan.ts - THE MANOEUVRE'S GEOMETRY for a forward bay: the way in (along the
 // aisle on its far side, then one arc to the bay's axis and straight in) and the way out (back
 // out turning toward the aisle's end, then forward out along the aisle). Built from the car's
 // own wheelbase and steering lock, the bay's rectangle and the aisle's width (read from the

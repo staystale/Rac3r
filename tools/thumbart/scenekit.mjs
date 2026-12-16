@@ -1,6 +1,6 @@
 // tools/thumbart/scenekit.mjs - the parts the circuit pictures share (flat colour, 96 x 60 px, a
 // dark rim on the things that stand): sky bands, clouds, hills, trees, a road ribbon, stars,
-// kerbs, a tiny car. Every scene file draws with these and pixels.mjs only.
+// kerbs. Every scene file draws with these and pixels.mjs only.
 import { Pix } from './pixels.mjs';
 
 export const RIM = '#17121d';
@@ -128,21 +128,6 @@ export function kerb(pic, x0, y0, x1, y1, size = 3) {
  */
 export function stars(pic, spots, colour = '#f1efe0') {
   for (const [x, y] of spots) pic.set(x, y, colour);
-}
-
-/**
- * A tiny car, nose right: body, a dark wheel pair, a lit window.
- * @param pic the picture
- * @param x left px
- * @param y top px
- * @param colour the body colour
- */
-export function tinyCar(pic, x, y, colour) {
-  pic.outlined((layer) => {
-    layer.rect(x, y, 5, 3, colour);
-    layer.set(x + 2, y + 1, '#2a2d36');
-    layer.set(x + 4, y, '#ffd24a');
-  }, RIM);
 }
 
 /**

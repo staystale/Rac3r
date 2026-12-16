@@ -1,20 +1,24 @@
 // tools/thumbart/scenes/rally-tests.mjs - the rally, WRC, hill climb, drift, Test Centre, test
 // ground and highway-scenery pictures (worker DZ). The drawings are in ../scenes1.mjs ..
-// ../scenes5.mjs (helpers: ../kit.mjs). A venue-less set of levels shares one picture through ALSO.
+// ../scenes6.mjs (helpers: ../kit.mjs). A venue-less set of levels shares one picture through ALSO.
 import * as one from '../scenes1.mjs';
 import * as two from '../scenes2.mjs';
 import * as three from '../scenes3.mjs';
 import * as four from '../scenes4.mjs';
 import * as five from '../scenes5.mjs';
+import * as six from '../scenes6.mjs';
 
 export const PICTURES = {
   'stage-llanfairsheepdip': one.drawForestStage,
   'stage-col-de-fromage': one.drawAlpineStage,
   'stage-ikeaflatpack': one.drawSnowStage,
   'stage-sahara-sandpants': one.drawDesertStage,
+  'stage-pen-y-cowpatt': six.drawPenYCowpatt,
+  'stage-mont-brakefade': six.drawMontBrakefade,
+  'stage-brrrmeatballen': six.drawBrrrmeatballen,
+  'stage-wadi-dusty-bin': six.drawWadiDustyBin,
   'sweaty-lamb': one.drawSweatyLamb,
   'killder': one.drawKillder,
-  'turini-1': one.drawTurini1,
   'ouninpohja': one.drawOuninpohja,
   'sardinia': one.drawSardinia,
   'safari': one.drawSafari,
@@ -46,9 +50,6 @@ export const PICTURES = {
 };
 
 export const ALSO = {
-  'stage-llanfairsheepdip': ['stage-pen-y-cowpatt'],
-  'stage-col-de-fromage': ['stage-mont-brakefade'],
-  'stage-ikeaflatpack': ['stage-brrrmeatballen'],
-  'stage-sahara-sandpants': ['stage-wadi-dusty-bin'],
+  'turini-2': ['turini-1'],
   'dakar-1': ['dakar-2', 'dakar-3', 'dakar-4', 'dakar-5', 'dakar-6'],
 };

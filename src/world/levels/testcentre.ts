@@ -1,4 +1,4 @@
-// world/levels/testcentre.ts - THE TEST CENTRE (behind ?tcmap=1): a UK learner-driver test
+// world/levels/testcentre.ts - THE TEST CENTRE : a UK learner-driver test
 // centre and training ground, 600 x 450 m of tarmac roads, car parks and open areas, laid as data
 // (the tc* files). Drive on the left.
 //   - the OUTER RING (the level's subtrack: lap timer, RESET and the racing line come with it),

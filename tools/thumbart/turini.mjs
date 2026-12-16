@@ -8,7 +8,6 @@ const SKY = ['#090d20', '#0f1731', '#18254a'];
 const SNOW = { light: '#c8d8f6', mid: '#7f96c9', dark: '#5c72a8', deep: '#415487' };
 const PEAK = { light: '#8fa6d8', dark: '#3b4e86', base: '#2a3a70' };
 const ROAD = '#1d2136', ROAD_EDGE = '#2c3350';
-const BEAM = ['#fff4a8', '#e6d070', '#b3a152'];
 
 // the road's centre line, near to far (zigzag up the mountain: three legs, two hairpins)
 const ROAD_PATH = [[-2, 57], [30, 55], [62, 52], [78, 49], [84, 45], [80, 41], [62, 39],
@@ -120,49 +119,6 @@ function drawRoad(pic) {
 }
 
 /**
- * Headlight beams: lights the road pixels (and snow) ahead of the car in three steps.
- * @param pic the picture
- * @param x nose px
- * @param y nose px
- */
-function drawBeams(pic, x, y) {
-  const steps = [[5, 6, 0], [13, 12, 1], [21, 17, 2]];
-  for (const [reach, spread, tint] of steps.reverse()) {
-    const beam = new Pix(96, 60);
-    beam.poly([[x, y - 1], [x + reach + 8, y - spread / 2 - 1], [x + reach + 8, y + spread / 2 + 1],
-      [x, y + 1]], '#fff');
-    for (let py = 0; py < 60; py++) {
-      for (let px = 0; px < 96; px++) {
-        if (!beam.get(px, py)) continue;
-        const under = pic.get(px, py);
-        if (under === ROAD || under === ROAD_EDGE) pic.set(px, py, BEAM[tint]);
-        else if (under === SNOW.mid || under === SNOW.light) pic.set(px, py, '#c9c98e');
-      }
-    }
-  }
-}
-
-/**
- * The rally car: a blue and white hatch seen from above and behind-left, lights on.
- * @param pic the picture
- * @param x left px
- * @param y top px
- */
-function drawCar(pic, x, y) {
-  pic.outlined((layer) => {
-    layer.rect(x, y, 10, 5, '#2f68c8');
-    layer.rect(x + 1, y, 3, 5, '#2457a8');
-    layer.rect(x + 4, y + 1, 3, 3, '#e9eef8');
-    layer.rect(x + 7, y + 1, 2, 3, '#1b2748');
-    layer.rect(x, y + 4, 10, 1, '#1b3d7a');
-    layer.set(x + 9, y, '#fff7c0');
-    layer.set(x + 9, y + 4, '#fff7c0');
-    layer.set(x + 1, y + 5, '#101420');
-    layer.set(x + 7, y + 5, '#101420');
-  }, RIM);
-}
-
-/**
  * Col de Turnip, night.
  * @returns the picture
  */
@@ -176,8 +132,6 @@ export function drawColDeTurnip() {
     pine(pic, x, y, size);
   }
   drawRoad(pic);
-  drawBeams(pic, 62, 52);
-  drawCar(pic, 52, 50);
   for (const [x, y, size] of [[12, 55, 2], [40, 58, 2], [90, 57, 2], [86, 22, 1]]) {
     pine(pic, x, y, size);
   }

@@ -161,18 +161,6 @@ export const FIX = {
   // and rear edges; with ?lroof=1 also a driving-school roof sign (render/lplates.ts)
   lplates: atLoad('lplates'),
   lroof: atLoad('lroof'),
-  // ?tcmap=1: the TEST CENTRE level: a UK learner-driver training ground, 600 x 450
-  // m, in the test grounds' list: a ring road (lap, RESET, line), eight roundabouts, car parks
-  // with forward, reverse and parallel bays (Level.bays), a wet skid pan, an 8 % hill start,
-  // a zebra, a coned course, houses, a dual carriageway with slip roads (world/levels/
-  // testcentre.ts); no parking AI, missions or licence yet
-  tcmap: atLoad('tcmap'),
-  // ?tcpark=1 (with ?tcmap=1; step 4 of the Test Centre plan): the AI parks. On a level with bays
-  // (Level.bays) a driver now and then leaves the ring along the road to a car park, picks a free
-  // forward bay, drives in nose first at walking pace, stands square in it, backs out, drives
-  // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
-  // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
-  tcpark: atLoad('tcpark'),
   // ?hwtracks=1 (owner 12-16: "highway levels are classed as one track ... they should be classed
   // as tracks"): the ENDLESS ROADS category counts every scenery x road type of the highway
   // (3 x 5 = 15) as a track, each scenery a venue card (its ROADS) and each road its layout;
@@ -185,7 +173,7 @@ export const FIX = {
   // own rule (a timer, an event, a request), starts for 1 s, then goes. A bump only shoves it.
   // Off, every car stands as before
   parkedsys: atLoad('parkedsys'),
-  // ?tclicence=1: in the Test Centre (?tcmap) every car wears L plates, front and rear, at its real
+  // ?tclicence=1: in the Test Centre every car wears L plates, front and rear, at its real
   // nose and tail; the other cars there also carry the driving-school roof sign, yours does not
   // (render/lplates.ts wearsLPlates is the one rule, to change when the licence takes them off)
   tclicence: atLoad('tclicence'),

@@ -180,48 +180,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'race, or anything different with the switch off.',
   },
   {
-    id: 'tcmap',
-    added: '2026-12-14',
-    name: 'Test Centre: the learner-driver training ground (level only)',
-    where: 'Test link + &tcmap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
-    try: 'Drive the ring road (a lap is about 1.4 km, clockwise, keep left) through the '
-      + 'roundabouts, '
-      + 'then off it: the office and cafe, the three car parks and the two parking streets (look '
-      + 'at the painted bays), the zebra, the hill start on the east cross road, the wet skid '
-      + 'pan, the coned course, the houses and mini roundabout in the west and the dual '
-      + 'carriageway with its slip roads in the east. Does it read as a driving test centre, not '
-      + 'a race track? Is the hill steep enough to feel and not too steep?',
-    wrong: 'Race kerbs, gravel or stands anywhere, a road that stops for no reason, a sign, '
-      + 'lamp, tree or car standing on a road, a roundabout too tight to drive, markings that '
-      + 'look wrong or flicker, a slow phone frame rate at the car parks, or anything different '
-      + 'with the switch off.',
-  },
-  {
-    id: 'tcpark',
-    added: '2026-12-14',
-    name: 'Test Centre: the AI parks in forward, reverse and parallel bays',
-    where: 'Test link + &tcmap=1&tcpark=1&ai=4: TRACK '
-      + 'SELECT, TEST GROUNDS, TEST CENTRE, watch',
-    try: 'Park beside a car park (A in the north-west or the supermarket in the north-east) and '
-      + 'watch the AI. Now and then one slows on the ring, turns off along the road, drives the '
-      + 'aisle at walking pace, swings into a free bay nose first and stops square, waits 10-30 '
-      + 'seconds, backs out, drives back to the ring and waits for a gap before it pulls on. '
-      + 'Does it stop square, clear of the parked cars either side? Do the others on the ring '
-      + 'carry on round it? Then watch car park B (north, reverse bays: the car drives past the '
-      + 'bay, stops, backs in on an arc, straightens and stops square between the lines, then '
-      + 'pulls out nose first) and Park Street (south-east, parallel bays: it stops beside the '
-      + 'gap, backs in with the wheel over then the other way, and ends in the middle of the '
-      + 'gap; it backs a little, looks, and pulls out). Is it square between the lines each time?',
-    wrong: 'A car in a bay crooked or over a line, touching a parked car, a car that stops dead '
-      + 'on the road or in an aisle and does not move, a car that drives over the bays or the '
-      + 'grass, a car that pulls out in front of ring traffic, ring cars crashing into one that '
-      + 'is turning off, or anything different with the switch off.',
-  },
-  {
     id: 'tcfix',
     added: '2026-12-14',
     name: 'Test Centre: real parked cars that collide as cars, chevrons, UK road markings',
-    where: 'Test link + &tcmap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
+    where: 'Test link: TRACK SELECT, TEST GROUNDS, TEST CENTRE',
     try: 'Drive into the car parks: the parked cars are real cars: hit one at 20 and 40 km/h '
       + 'and it should crumple, slide and push like any car of that weight (the handbrake is on), '
       + 'and sleep again. Roundabout chevron boards face you coming in, arrows to the left; the '
@@ -239,7 +201,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'tclicence',
     added: '2026-12-14',
     name: 'Test Centre: every car wears L plates, with its own street lights',
-    where: 'Test link + &tcmap=1&tclicence=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (try night)',
+    where: 'Test link + &tclicence=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (try night)',
     try: 'Your car wears an L plate at the nose and tail, with no roof sign; any other car there '
       + 'also has the roof sign. Look at a small car, a van, a lorry and a bus if you can pick '
       + 'them: the plates sit on the real nose and tail. At night only the Test Centre\'s street '
@@ -252,7 +214,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'markcull',
     added: '2026-12-14',
     name: 'Road marks off the screen are not drawn',
-    where: 'Test link + &markcull=1 (best in the Test Centre with &tcmap=1, or any circuit)',
+    where: 'Test link + &markcull=1 (best in the Test Centre, or any circuit)',
     try: 'Drive about: every white line, dash and box must look exactly as without the switch, '
       + 'also at the screen edges and when you zoom out; the frame rate should be the same or '
       + 'better.',
@@ -374,7 +336,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'parkedsys',
     added: '2026-12-14',
     name: 'Parked cars: engine off, no smoke, no sound, no lights',
-    where: 'Test link + &parkedsys=1&tcmap=1&tcpark=1&ai=4 (Test Centre), then the Highway',
+    where: 'Test link + &parkedsys=1&ai=4 (Test Centre), then the Highway',
     try: 'Test Centre: drive into a parked car in a car park. It is shoved and dented as '
       + 'before but throws no exhaust smoke and makes no engine sound. At night parked cars '
       + 'show no lights. Watch an AI park: its engine and lights go off in the bay, then it '

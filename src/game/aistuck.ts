@@ -264,7 +264,7 @@ export function stuckWatchFires(entry: AiEntry, held: boolean, dt: number): bool
   // (on its stop's pit lane neither beached nor getting nowhere - the lap's progress
   // stands still where the lane leaves the track; wedged, crashed or turned round there, the
   // STAYED watch still fires)
-  // (?tcpark: standing in a bay or waiting to join the ring is no stuck; driving to or from one
+  // (standing in a bay or waiting to join the ring is no stuck; driving to or from one
   // is off the lap's road, as a pit stop is)
   const trip = parkTripOf(entry.drv.state);
   if (trip === 'stand') {

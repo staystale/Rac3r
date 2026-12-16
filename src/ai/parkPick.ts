@@ -1,4 +1,4 @@
-// ai/parkPick.ts - THE BAY A CAR PARKS IN (?tcpark): a free forward bay, picked from a few drawn
+// ai/parkPick.ts - THE BAY A CAR PARKS IN: a free forward bay, picked from a few drawn
 // at random by the shortest way (from the ring, along the road, into the bay) and, on the ring,
 // the shortest way on to where the road leaves it. Free: no parked car in it (the level's props),
 // no other car standing in it or holding it. Reads Level.bays and the route field only.
