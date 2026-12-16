@@ -83,14 +83,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'series tyre and has its race car\'s aero',
     where: 'Test link + &racegrip=1&buildlist=1: pick a build from its series page (GT3, BTCC, '
       + 'Group B, Kit car, '
-      + 'Super 1600, RX Supercar ...), open TYRES (the series tyre is fitted free: GT3 Slick, '
-      + 'BTCC Slick, Gravel, RX Mixed), race its class',
+      + 'Super 1600, RX Supercar ...), open TYRES (the series tyre is offered there: GT3 Slick, '
+      + 'BTCC Slick, Gravel, RX Mixed; picking the build fits nothing, you fit it), race its '
+      + 'class',
     try: 'Build against the purpose-built cars of its series on a circuit (GT3, BTCC), a gravel '
       + 'stage (rally cars) or an RX track; change tyres in TYRES as always; the same build at '
       + 'road levels.',
     wrong: 'A build clearly slower or faster than its series (more than a few %), a road car or a '
-      + 'car below its race levels any different, the series tyre missing from TYRES, a '
-      + 'purpose-built racer changed, anything different with the switch off.',
+      + 'car below its race levels any different, the series tyre missing from TYRES, the fitted '
+      + 'tyre changing by itself (pick, upgrade, '
+      + 'race), a purpose-built racer changed, anything different with the switch off.',
   },
   {
     id: 'softedge',
@@ -331,12 +333,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'under their race names (Vaxhaul Ashtray BTCC beside the Civvic and Corolla). Picking one '
       + 'shows its race look and levels; the same car is still in its road class (Hatch '
       + '1.5-1.6 L) at stock. ALL still counts 198. The UPGRADE buttons open; '
-      + 'upgrade a build further, it stays its build. Paint, rims and tyres still work. Race '
+      + 'upgrade a build further, it stays its build; upgrade a ROAD car to the max on every '
+      + 'stat, it stays its road car (road name, its road class, not listed in the series) - the '
+      + 'version is the one you picked, never worked out from the levels. Picking the other '
+      + 'version '
+      + 'sets its levels (build: race levels; road: stock), never its tyres. Paint, rims and '
+      + 'tyres work. Race '
       + 'with a series car: the AI field has the builds '
       + 'too.',
     wrong: 'A car twice in one list, ALL not 198, a build with its road name or look, an '
       + 'upgrade button greyed or hidden, paint locked, a road car left at race spec in its road '
-      + 'class, or anything different with the switch off.',
+      + 'class, a maxed road car turning into the build (or the reverse), or anything different '
+      + 'with '
+      + 'the switch off.',
   },
   {
     id: 'nowhoosh',

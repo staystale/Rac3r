@@ -1065,9 +1065,10 @@ Gravel tyre (x1.22 gravel); the folkrace has none (its builds are already as qui
 The grips are EST, sized to the lap/g gap measured per series (tools/scratch/_cb_series.mjs): the road
 cars' own mu already rides near semi-slick, so a slick is a small step over them. `Tyre.cars` lists the
 road versions that fit a type whatever their class or road rim (a race build has race wheels); a
-purpose-built racer does not take them (its grip is baked into its row). Test mode: a build picked
-from its series page comes fitted with the tyre free (menu/garage.ts setSpec), the TYRES screen
-still changes it; Story buys it like any tyre (priced 750-1500). The AI builds of a series field carry
+purpose-built racer does not take them (its grip is baked into its row). Test mode: the series tyre is OFFERED in
+the TYRES screen for the car (Tyre.cars) and the player fits it there; nothing fits it for them
+(12-16: picking a build, upgrading and racing leave the fitted tyre alone; the old free fit in
+menu/garage.ts setSpec / seriesTyres is deleted); Story buys it like any tyre (priced 750-1500). The AI builds of a series field carry
 it (game/grid.ts fitRaceTyre) and plan for it (`spec.planGrip`, ai/line.ts carGrip: the suspension's
 and the tyre's grip over the road car's measured one - without it a build planned its speed on its
 road car's grip whatever it ran). DOWNFORCE is the BODY side: from its race BODY level
@@ -2101,4 +2102,4 @@ in node), `df-trace.mjs`, `df-omt.mjs`, `df-tandem.mjs` (the whole event in the 
 
 LEAK ENDS (`?leakends`, 12-16, worker EJ, under test): `damage.ts hit` cracked the radiator and the sump from the FRONT pair's harder corner only, for every car; so a mid or rear engine (and a tail or side radiator) leaked from a nose hit and never from the tail hit that kills its engine (`enginedeath.ts` already reads the engine's own end through `leakplaces.ts sumpAt`). With the switch `leakplaces.ts leakShares` gives the radiator's share by its place (carbits radiator front = front pair; rear / sides = rear pair) and the sump's by the engine's (front = front pair; mid / rear = rear pair), `engineheat.ts crackOnHit(car, radAdd, rnd, sumpAdd)`. Off = the old path, same arithmetic order. Measured (tools/scratch/ej-enginecrash.mjs, every roster car, a wall nose first and tail first at 60 / 100 / 150 km/h): ENGINE DEATH ITSELF IS FINE FOR EVERY LAYOUT (front engines die from the nose from 60 km/h; mid and rear engines from the tail from 60 km/h, and from the nose only at 150 by the mean rule b); nothing to fix there. Karts: none in the roster. EV (tesla-m3, folks-idr) die by the same damage rules (no engine part, the seized state still applies).
 
-- Upgrades are never locked (owner 12-16): the garage's UPGRADES button and the stat sections' UPGRADE buttons and rows always open, in every mode and with ?buildlist. `atRaceLevels` (menu/garage.ts) = every stat at or above the car's race levels, so an upgraded series build stays listed as its build; `setSpec` only puts a build at its race levels when it is below them.
+- Upgrades are never locked (owner 12-16): the garage's UPGRADES button and the stat sections' UPGRADE buttons and rows always open, in every mode and with ?buildlist. The version (road or series build) is the player's PICK, saved as `profile.build[carId]` (menu/buildpick.ts `isBuildPicked` / `setBuildPicked` / `pickedName`); upgrading never changes it. A save with no pick takes `atRaceLevels` (every stat at or above the race levels) once and stores it. `setSpec` (menu/garage.ts) touches the levels only when the pick changes (or a build is found below its race levels); the race gets it as `LaunchOpts.asBuild` -> `game.car.asBuild` (carclass `classMates`, grid `fieldAtBuilds`).

@@ -1,6 +1,8 @@
 // racegrip.ts - RACE TYRES AND DOWNFORCE FOR A ROAD VERSION AT ITS RACE LEVELS (?racegrip, owner
 // 12-14: "race-level upgrades must also give race tyres and downforce, balanced for the car and
-// realistic"; "tyres should work how all tyres work: bought through the shop, in Test mode free").
+// realistic"; "tyres should work how all tyres work: bought through the shop, in Test mode free";
+// 12-16: a tyre never changes unless the player fits it in the tyre shop - picking a build or
+// upgrading fits nothing.
 // GRIP is a TYRE TYPE in the game's tyre system (cars.ts TYRES: grip x per surface, heat window,
 // wear, price, the garage TYRES screen); a road version's SERIES names the type its race build
 // runs. DOWNFORCE is the BODY side: from its race BODY level the build has its race car's aero

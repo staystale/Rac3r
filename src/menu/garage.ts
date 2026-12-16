@@ -25,71 +25,39 @@ import { TRAILER_CHOICES, isTractorId } from '../physics/trailer.ts';
 import { showUpgrades } from './upgrades.ts';
 import { addStatSections } from './statsections.ts';
 import {
-  pickerFamily, familyTypes, typeText, carNameAt, listingsOf, seriesOf, buildNameOf,
+  pickerFamily, familyTypes, typeText, carNameAt, listingsOf, seriesOf,
   classLabel as seriesLabel,
 } from '../carclass.ts';
-import { levelsOf, rallyLevels, STAT_NAMES } from '../carlevels.ts';
+import { levelsOf, rallyLevels } from '../carlevels.ts';
+import { atRaceLevels, isBuildPicked, setBuildPicked, pickedName } from './buildpick.ts';
 import { sfx } from '../audiosfx.ts';
 import { FIX } from '../core/fixes.ts';
-import { raceTyreOf } from '../racegrip.ts';
 
 
 /** A picker entry: a car, and whether it is listed as its race build (?buildlist). */
 interface PickEntry { car: RosterRow; build: boolean }
 
 /**
- * Whether a road version's saved levels are its race levels or better (?buildlist): a build the
- * player upgraded further is still its build (upgrades are never locked).
- * @param profile the profile (its test-garage levels)
- * @param carId the car
- * @returns true at race levels or above
- */
-function atRaceLevels(profile: Menu['profile'], carId: string): boolean {
-  const race = rallyLevels(carId), saved = levelsOf(carId, (profile.levels || {})[carId]);
-  return !!race && !!saved && STAT_NAMES.every((stat) => saved[stat] >= race[stat]);
-}
-
-/**
- * ?buildlist: the Test-mode garage fixes a car's spec by the list it is picked from - a road
- * version at its race levels as a series' build, at stock anywhere else.
+ * ?buildlist: the Test-mode garage fixes a car's spec by the version picked - a road version as a
+ * series' build at its race levels (or above), as a road car back at stock. Only a CHANGE of
+ * version (or a build found below its race levels) touches the levels: upgrading a car never
+ * changes its version.
  * @param profile the profile (its test-garage levels)
  * @param carId the road version
  * @param asBuild whether it is picked as its race build
+ * @param switched whether the pick is a change of version
  */
-function setSpec(profile: Menu['profile'], carId: string, asBuild: boolean): void {
+function setSpec(profile: Menu['profile'], carId: string, asBuild: boolean,
+  switched: boolean): void {
   const race = rallyLevels(carId);
   if (!race) return;
-  // (?racegrip: a build picked from its series comes on its race tyre, free in Test mode; leaving
-  // the series puts the road tyre back)
-  const tyres = seriesTyres(profile.tyres, carId, asBuild);
-  if (tyres) profile.tyres = tyres;
-  if (atRaceLevels(profile, carId) === asBuild) {
-    if (tyres) saveProfile(profile);
-    return;
-  }
+  // (the fitted tyre is never touched here: tyres change only in the tyre shop)
+  if ((!switched && !asBuild) || atRaceLevels(profile, carId) === asBuild) return;
   const levels = { ...(profile.levels || {}) };
   if (asBuild) levels[carId] = { ...race };
   else delete levels[carId];
   profile.levels = levels;
   saveProfile(profile);
-}
-
-/**
- * ?racegrip: a car's fitted tyres once it is picked as its series' build (its series tyre, unless
- * one is fitted) or as a road car (the series tyre taken off).
- * @param tyres the profile's fitted tyres by car
- * @param carId the road version
- * @param asBuild whether it is picked as its race build
- * @returns the new tyres, or null when nothing changes (also with the switch off)
- */
-function seriesTyres(tyres: Menu['profile']['tyres'], carId: string, asBuild: boolean) {
-  const tyreId = raceTyreOf(carId), fitted = (tyres || {})[carId];
-  if (!tyreId) return null;
-  if (asBuild && !fitted) return { ...tyres, [carId]: tyreId };
-  if (asBuild || fitted !== tyreId) return null;
-  const rest = { ...tyres };
-  delete rest[carId];
-  return rest;
 }
 
 /**
@@ -106,7 +74,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   const owned = () => ROSTER.filter((car) => menu.profile.unlocked.includes(car.id));
   const cur = () => ROSTER.find((car) => car.id === pickCar.get())!;
   // (?buildlist: an entry is a car, or a road version as its race build in its series' list)
-  let asBuild = FIX.buildlist && atRaceLevels(menu.profile, pickCar.get());
+  let asBuild = FIX.buildlist && isBuildPicked(menu.profile, pickCar.get());
   const startSeries = asBuild ? seriesOf(pickCar.get()) : undefined;
   let filterClass = startSeries ? startSeries.family : pickerFamily(cur()),
     filterSub = startSeries ? seriesLabel(startSeries) : 'ALL';
@@ -166,9 +134,13 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     subLabel.textContent = filterSub === 'ALL' ? 'ALL' : typeText(filterSub);
     // (a road version in its rally class shows its spec tag; with ?buildlist a build shows its
     // race name at its race levels, any other entry of a road version at its stock)
-    if (FIX.buildlist) setSpec(menu.profile, car.id, asBuild);
-    const name = (asBuild ? buildNameOf(car.id) : null)
-      ?? carNameAt(car, levelsOf(car.id, (menu.profile.levels || {})[car.id]));
+    if (FIX.buildlist) {
+      const switched = isBuildPicked(menu.profile, car.id) !== asBuild;
+      setSpec(menu.profile, car.id, asBuild, switched);
+      setBuildPicked(menu.profile, car.id, asBuild);
+    }
+    const name = FIX.buildlist ? pickedName(menu.profile, car)
+      : carNameAt(car, levelsOf(car.id, (menu.profile.levels || {})[car.id]));
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
     onPick(car);
   };

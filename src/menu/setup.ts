@@ -3,6 +3,7 @@ import { THEMES } from '../stagegen.ts';
 // the stage themes by key (stagegen.ts is JavaScript)
 const THEME_NAMES = THEMES as Record<string, { name: string }>;
 import { saveProfile } from './profile.ts';
+import { pickOpts } from './buildpick.ts';
 import { addPane, addButton, addElement } from './widgets.ts';
 import { sfx } from '../audiosfx.ts';
 import { kindOf, backToTracks, addGenRows } from './tracks.ts';
@@ -411,6 +412,7 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
         tyre: (profile.tyres || {})[profile.active],
         trailer: (profile.trailers || {})[profile.active], ghost: ghostOnOf(state),
         levels: (profile.levels || {})[profile.active],
+        ...pickOpts(profile, profile.active),
         pits: pitsOnOf(state, level, profile.active) });
   }, 'go');
   addButton(menu, panel, '◀ BACK', () => backToTracks(menu, level));

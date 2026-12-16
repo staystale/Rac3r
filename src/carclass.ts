@@ -266,10 +266,15 @@ export const classLabel = (carClass: CarClass): string =>
 /**
  * The cars VS AI deals from for a car: its class's (a one-car class: that car alone).
  * @param carId the roster id
+ * @param levels its levels (its class by them), or none
+ * @param asBuild ?buildlist: the version the player picked, which decides over the levels
  * @returns roster ids
  */
-export function classMates(carId: string, levels?: CarLevels | null): string[] {
+export function classMates(carId: string, levels?: CarLevels | null,
+  asBuild?: boolean): string[] {
   const base = String(carId).split('#')[0];
+  const picked = asBuild === undefined ? undefined : asBuild ? seriesOf(base) : carClassOf(base);
+  if (picked) return [...picked.cars, ...(picked.builds || [])];
   // (a road version at its rally levels races its rally class, builds and all)
   const build = levels ? buildClassAt(base, levels) : null;
   if (build) return [...build.cars, ...(build.builds || [])];
