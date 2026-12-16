@@ -88,9 +88,10 @@ function placeOn(route: RoutePath, x: number, y: number, from: number): number {
  * The speed a stop line allows: the next gate ahead on the route, when its entry is busy.
  * @param roamCar the car
  * @param cars everyone
+ * @param isQueueIgnored whether a standing car queued for a junction holds nobody (?tcbusy)
  * @returns m/s (Infinity: free)
  */
-function gateCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
+function gateCap(roamCar: RoamCar, cars: TrafficVehicle[], isQueueIgnored: boolean): number {
   const route = roamCar.route!;
   for (const gate of route.gates) {
     const ahead = gate.stopIdx - roamCar.at;
@@ -98,7 +99,7 @@ function gateCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
     const toLine = ahead * route.sp;
     if (toLine > GATE_LOOK_M) continue;
     if (roamCar.holdS > HOLD_MAX_S) continue;
-    if (!isGateBusy(gate, route.pts[gate.entryIdx], roamCar.car, cars)) continue;
+    if (!isGateBusy(gate, route.pts[gate.entryIdx], roamCar.car, cars, isQueueIgnored)) continue;
     return Math.sqrt(2 * STOP_MS2 * Math.max(0, toLine - 1));
   }
   return Infinity;
@@ -296,7 +297,7 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
     startParkIn(roamCar.host, car as unknown as AiCar);
     return;
   }
-  const line = gateCap(roamCar, cars);
+  const line = gateCap(roamCar, cars, !!world.busy);
   noteHold(world, roamCar, line < cap && line < 1.5 && Math.hypot(car.vx, car.vy) < 1.5, dt);
   driveRoute(roamCar, Math.min(cap, line), dt);
   if (isThere && !roamCar.isParkLeg) roamCar.route = null;

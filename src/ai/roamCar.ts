@@ -126,7 +126,7 @@ function roadsOf(world: RoamWorld) {
     keepRoad: (road: number[]) => keepRoadTo(world.graph, road),
     isJoinBusy: (car: { x: number; y: number }) => isGateBusy({ stopIdx: 0, entryIdx: 0,
       centreX: car.x, centreY: car.y, radiusM: 0, sense: 0 }, { x: car.x, y: car.y, h: 0, R: 0,
-      turn: 0, mu: 1 }, car as never, world.scratch),
+      turn: 0, mu: 1 }, car as never, world.scratch, !!world.busy),
   };
 }
 

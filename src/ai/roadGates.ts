@@ -18,6 +18,8 @@ const MIN_LOOP_POINTS = 12;
 const UP_ARC_M = 50, GAP_S = 4.5, ON_CIRCLE_M = 6, MOVING_MPS = 0.5, STANDING_ARC_M = 14;
 // m: a side road's junction is watched this far along the road it joins; s: the gap in time
 const JOIN_LOOK_M = 26, JOIN_GAP_S = 3, JOIN_STAND_M = 7;
+// the cosine of the angle off the junction within which a standing car points at it (queued)
+const QUEUED_COS = 0.7;
 
 /** A place a car may have to wait before: a roundabout's entry or a side road's joining. */
 export interface Gate {
@@ -36,7 +38,9 @@ export interface Gate {
 interface Round { x: number; y: number; radiusM: number }
 
 /** What the gates read of a car. */
-export interface GateCar { x: number; y: number; vx: number; vy: number; engineOff?: boolean }
+export interface GateCar {
+  x: number; y: number; vx: number; vy: number; engineOff?: boolean; heading?: number;
+}
 
 const ROUNDS = new WeakMap<Level, Round[]>();
 
@@ -158,6 +162,19 @@ function isRoundBusy(gate: Gate, entry: DrivePoint, self: GateCar, cars: GateCar
 }
 
 /**
+ * Whether a standing car is queued for the junction: pointing at it, so waiting its turn behind the
+ * car at the line (?tcbusy: it does not hold that car there, and the car at the line holding it).
+ * @param other the standing car
+ * @param dx m from it to the junction
+ * @param dy m from it to the junction
+ * @param dist m from it to the junction
+ * @returns true when it points at the junction
+ */
+const isQueuedFor = (other: GateCar, dx: number, dy: number, dist: number): boolean =>
+  other.heading !== undefined
+  && Math.cos(other.heading) * dx + Math.sin(other.heading) * dy > QUEUED_COS * dist;
+
+/**
  * Whether anyone is coming up to a side road's junction along the road it joins (moving toward
  * it and near in time) or standing at it.
  * @param gate the gate
@@ -165,14 +182,18 @@ function isRoundBusy(gate: Gate, entry: DrivePoint, self: GateCar, cars: GateCar
  * @param cars everyone
  * @returns true when it is not clear
  */
-function isJoinBusy(gate: Gate, self: GateCar, cars: GateCar[]): boolean {
+function isJoinBusy(gate: Gate, self: GateCar, cars: GateCar[], isQueueIgnored: boolean):
+  boolean {
   for (const other of cars) {
     // (a parked car, engine off, is no traffic: it never holds a side road's joining)
     if (other === self || other.engineOff) continue;
     const dx = gate.centreX - other.x, dy = gate.centreY - other.y, dist = Math.hypot(dx, dy);
     if (dist > JOIN_LOOK_M) continue;
     const speed = Math.hypot(other.vx, other.vy);
-    if (speed < MOVING_MPS) { if (dist < JOIN_STAND_M) return true; continue; }
+    if (speed < MOVING_MPS) {
+      if (dist < JOIN_STAND_M && !(isQueueIgnored && isQueuedFor(other, dx, dy, dist))) return true;
+      continue;
+    }
     const toward = (other.vx * dx + other.vy * dy) / (speed * Math.max(dist, 1e-6));
     if (toward > 0.5 && dist <= Math.max(JOIN_STAND_M, speed * JOIN_GAP_S)) return true;
   }
@@ -185,9 +206,11 @@ function isJoinBusy(gate: Gate, self: GateCar, cars: GateCar[]): boolean {
  * @param entry the route's point at the entry
  * @param self the car asking
  * @param cars everyone
+ * @param isQueueIgnored true when a standing car pointing at a side road's junction is no hold
  * @returns true when it must wait
  */
 export function isGateBusy(gate: Gate, entry: DrivePoint, self: GateCar,
-  cars: GateCar[]): boolean {
-  return gate.sense === 0 ? isJoinBusy(gate, self, cars) : isRoundBusy(gate, entry, self, cars);
+  cars: GateCar[], isQueueIgnored = false): boolean {
+  return gate.sense === 0 ? isJoinBusy(gate, self, cars, isQueueIgnored)
+    : isRoundBusy(gate, entry, self, cars);
 }
