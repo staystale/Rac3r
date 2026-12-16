@@ -346,13 +346,15 @@ export const TEST_LIST: TestEntry[] = [
       + '1.5-1.6 L) at stock. ALL still counts 198. The UPGRADE buttons open; '
       + 'upgrade a build further, it stays its build; upgrade a ROAD car to the max on every '
       + 'stat, it stays its road car (road name, its road class, not listed in the series) - the '
-      + 'version is the one you picked, never worked out from the levels. Picking the other version '
+      + 'version is the one you picked, never worked out from the levels. Picking the other '
+      + 'version '
       + 'sets its levels (build: race levels; road: stock). Paint, rims and tyres still work. Race '
       + 'with a series car: the AI field has the builds '
       + 'too.',
     wrong: 'A car twice in one list, ALL not 198, a build with its road name or look, an '
       + 'upgrade button greyed or hidden, paint locked, a road car left at race spec in its road '
-      + 'class, a maxed road car turning into the build (or the reverse), or anything different with '
+      + 'class, a maxed road car turning into the build (or the reverse), or anything different '
+      + 'with '
       + 'the switch off.',
   },
   {
