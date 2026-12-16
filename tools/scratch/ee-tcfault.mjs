@@ -118,6 +118,7 @@ const stage = (dx, dy, heading, speed) => page.evaluate(async ([ox, oy, hh, vv])
   st.watch = learner; st.along = 0; st.learner = learner;
   return { x: learner.x, y: learner.y };
 }, [dx, dy, heading, speed]);
+const progress = () => page.evaluate(async () => (await import('/src/missions/engine.ts')).missionProgress());
 const state = () => page.evaluate(() => {
   const car = window.__game.car, lc = window.__ee.learner;
   const world = window.__game.traffic.roamWorld(), roam = lc && world.cars.find((one) => one.car === lc);
@@ -143,11 +144,13 @@ if (wanted('rear')) {   // stopped at the start, hit from behind at 8 m/s
   console.log('rear t+1.5 s', JSON.stringify(await state()));
   await page.waitForTimeout(1000);
   const mid = await state();
+  const midProgress = await progress();
   const sheetEarly = await sheetText();
   await driveToBox();
   const text = await waitSheet(60);
   await page.waitForTimeout(700);
   await page.screenshot({ path: `${outDir}/ee-note-${size.join('x')}.png` });
+  console.log('rear counters at the hit', JSON.stringify(midProgress));
   verdict('rear', mid.hits > 0 && !/FAILED/.test(sheetEarly) && /PASSED/.test(text)
     && /LEARNER HIT YOU/.test(text), `after the hit ${JSON.stringify(mid)}, sheet then "${sheetEarly}" -> ${text.slice(0, 300)}`);
 }
@@ -160,6 +163,7 @@ if (wanted('rearmove')) {   // the player rolling on at 3 m/s, hit from behind a
   await page.waitForTimeout(2000);
   const mid = await state();
   const text = (await sheetText()) || 'no sheet yet (run goes on)';
+  console.log('rearmove engine', JSON.stringify(await progress()));
   verdict('rearmove', FAULT ? /no sheet/.test(text) && mid.hits > 0 : /FAILED/.test(text),
     `${JSON.stringify(mid)} ${text.slice(0, 200)}`);
 }
@@ -169,6 +173,7 @@ if (wanted('into')) {   // the player drives at 7 m/s into a learner standing in
   await stage(25, 0, 0, 0);
   await set({ kind: 'speed', v: 7 });
   const text = await waitSheet(20);
+  console.log('into engine', JSON.stringify(await progress()));
   verdict('into', /FAILED: YOU HIT SOMETHING/.test(text), `${JSON.stringify(await state())} ${text.slice(0, 200)}`);
 }
 // nose to nose: the player east at (pv), the learner west at (lv), 30 m apart closing
@@ -181,14 +186,8 @@ for (const [name, pv, lv] of [['nose-2-1', 2, 1], ['nose-1-2', 1, 2], ['nose-1.5
   await stage(20 + pv * 3, 0, Math.PI, lv);
   await page.evaluate((vv) => { window.__ee.plan = { kind: 'speed', v: vv }; }, pv);
   await page.waitForTimeout(8000);
-  const mid = await state();
-  let text = await sheetText();
-  if (!/PASSED|FAILED/.test(text)) {
-    await page.evaluate(() => { window.__ee.learner.vx = 0; window.__ee.learner.vy = 0; });
-    await set({ kind: 'goto', tx: -125, ty: -100, v: 5, stopAt: true, margin: 1.5 });
-    text = (await waitSheet(45)) || 'no sheet';
-  }
-  console.log(`${name}: player ${pv} m/s, learner ${lv} m/s -> at 8 s ${JSON.stringify(mid)} | END: ${text.slice(0, 330)}`);
+  const text = (await sheetText()) || 'no sheet';
+  console.log(`${name}: player ${pv} m/s, learner ${lv} m/s -> engine ${JSON.stringify(await progress())} | sheet: ${text.slice(0, 120)}`);
   results.push({ name, ok: true });
 }
 if (wanted('lap')) {   // RUNS laps with the traffic at 100 %

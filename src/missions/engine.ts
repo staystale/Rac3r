@@ -134,10 +134,15 @@ export function noteMissionReset(): void {
   if (run && !run.sheet) run.resets++;
 }
 
-/** @returns the step a steps goal is at: the car's share, heading off, advisories (tools) */
+/**
+ * @returns the step a steps goal is at: the car's share, heading off, advisories, and the hits
+ * counted against the run and the hits a learner made on it (tools)
+ */
 export const missionProgress = (): { step: number; share: number; angleDeg: number;
-  advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
-  angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
+  advice: string[]; hits: number; learnerHits: number } | null => (run ? {
+  step: run.steps.index, share: run.steps.share, angleDeg: run.steps.angleDeg,
+  advice: [...run.steps.advice.values()], hits: (game.car.dmgHits || 0) - run.hits0,
+  learnerHits: run.learnerHits } : null);
 
 /** @returns the mission is running (its sheet not yet made) */
 export const missionRunning = (): boolean => !!run && !run.sheet;
