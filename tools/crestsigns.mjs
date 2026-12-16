@@ -1,5 +1,5 @@
 // crestsigns.mjs - the SEVERE crests and dips of every level's road (world/crestsigns.ts severeSpots,
-// the one rule), and the boards ?crestsign=1 lays for them. node tools/crestsigns.mjs [levelId ...] [--speed=km/h]
+// the one rule), and the boards the game lays for them. node tools/crestsigns.mjs [levelId ...] [--speed=km/h]
 import * as L from '../src/lab.ts';
 import { isSignedLevel, courseEndOf, roadHeights, severeSpots, signsFor, SIGN_SPEED_MPS } from '../src/world/crestsigns.ts';
 

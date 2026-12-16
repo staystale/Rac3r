@@ -444,7 +444,7 @@ function drawWindow(ctx: CanvasRenderingContext2D, game: HudGame, x: number, y: 
   // (the roads leaving the motorway, under it; a side road's points are ~30 m apart)
   const reach = (radius + lead) / scale;
   drawHighwaySideRoads(ctx, game, reach + SIDE_ROAD_PAD_M, scale);
-  // (?tcminimap, a learner site: its roads round the car, not the lap's line ahead)
+  // (a learner site: its roads round the car, not the lap's line ahead)
   const isSite = isSiteMap(LEVEL);
   if (isSite) drawSiteRoads(ctx, LEVEL, car, reach, scale, [SIDE_STROKES, ROAD_STROKES]);
   else drawRoad(ctx, pts, idx, closed ? sub.totalDist : null, scale, span);

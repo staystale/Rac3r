@@ -246,19 +246,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'switch off.',
   },
   {
-    id: 'tcminimap',
-    added: '2026-12-16',
-    name: 'Test Centre: the minimap shows the site\'s roads and the learner cars',
-    where: 'Test link + &tcminimap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (minimap on)',
-    try: 'Drive about the site and read the minimap (top left): every road within it should be '
-      + 'drawn (the lap road thick, the other roads thin), turning with the car as before, and the '
-      + 'learner cars near you should show as white dots. Check at a roundabout, in a car park '
-      + 'and on the lap road: do the roads in the map match the ground you are on?',
-    wrong: 'A road in the map that is not on the ground, a road on the ground that is missing '
-      + 'from the map, a map that does not turn with the car, dots on cars that are parked, '
-      + 'a slower frame rate, or a different minimap on any other track.',
-  },
-  {
     id: 'markcull',
     added: '2026-12-14',
     name: 'Road marks off the screen are not drawn',
@@ -281,21 +268,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A tree, boulder, bale or crowd on the road or in a landing, a jump that stops the car '
       + 'dead or throws it over, a crest you cannot see coming, or anything different with the '
       + 'switch off.',
-  },
-  {
-    id: 'crestsign',
-    added: '2026-12-16',
-    name: 'Warning boards before jumps and dips',
-    where: 'Test link + &crestsign=1&estonia=1: Estonian Lift-Off (five jumps), also Ouninpohja, '
-      + 'Killder, Fafe, the Stadium Super Truck tracks',
-    try: 'Drive a stage. Before every big jump (and every deep dip) a yellow board with a black '
-      + 'hump (jump) or trough (dip) stands beside the road, one each side. Does it read as "jump '
-      + 'ahead" from above in time to lift? Hit one: it knocks over like a chevron '
-      + 'board. (12-16: smaller, 60 % of the first; one board each side of the '
-      + 'road at the same distance, like real warning signs; a side that is blocked gets none.)',
-    wrong: 'A jump with no board, a board on the road or in a crowd or tree, a board you only '
-      + 'see when you are already on the crest, a board for a bump you do not feel, or anything '
-      + 'different with the switch off.',
   },
   {
     id: 'lplates',
@@ -398,19 +370,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'switch off.',
   },
   {
-    id: 'hwtracks',
-    added: '2026-12-16',
-    name: 'Highways listed as tracks: every scenery and road',
-    where: 'Test link + &hwtracks=1: TRACK SELECT, ENDLESS ROADS',
-    try: 'The ENDLESS ROADS category card says 15 (3 sceneries x 5 roads), not 1, and ALL TRACKS '
-      + 'counts those 15 in place of the 1 (109 where it said 95). Open ENDLESS ROADS: '
-      + 'Countryside, Deaf Valley and Getaway Stockholm, each a card saying 5 ROADS; open one: '
-      + 'its five roads (motorway, interstate, dual c/way, walled, single lane) as layouts. Pick '
-      + 'one: the setup names that scenery and road, and LAUNCH drives exactly that one.',
-    wrong: 'A count that is not 15, a road that launches the wrong scenery or road, a back button '
-      + 'that goes somewhere odd, or anything different with the switch off.',
-  },
-  {
     id: 'aihandbrake',
     added: '2026-12-16',
     name: 'AI HANDBRAKE TURNS: the AI pulls the handbrake on hairpins too tight to steer round',
@@ -422,24 +381,5 @@ export const TEST_LIST: TestEntry[] = [
       + 'Loose ground (gravel, snow) is as before.',
     wrong: 'A car that spins at every hairpin, pulls the handbrake on a straight or a gentle '
       + 'bend, runs off the road more than before, or anything different with the switch off.',
-  },
-  {
-    id: 'tyrerange',
-    added: '2026-12-16',
-    name: 'The tyre range: five new brands, ten new tyres, prices that track the result, tyres '
-      + 'that wear at their own rate',
-    where: 'Test link + &tyrerange=1: Garage, TYRES (any car), then a race on a tyre from each '
-      + 'brand',
-    try: 'The shop lists WANLEE, COOPA, HANKUK, YOKOHAMMER and MISHLIN after the old brands; each '
-      + 'tyre shows its grip bars, the new WEARS line (budget tyres FAST, premium and hard track '
-      + 'tyres SLOW) and a price that grows with the tier (the stock Pre-Spun is now 30). Fit a '
-      + 'MISHLIN Pilot Sporty, a WANLEE Thrifty and a PIRRELLY Hard and drive the same laps: the '
-      + 'dearer road tyre grips more and its wear bar (TYRES, THIS SET) fills slower, the cheap '
-      + 'one wears fast. The Pilot Sporty (980) is the clear fastest ROAD tyre on dry and wet '
-      + 'tarmac: on a circuit it laps faster than the A-Sport (640) and the Tarmac Rally '
-      + '(800); the Pilot Rain still wins in the rain. Test mode fits everything free.',
-    wrong: 'A tyre that grips less than a cheaper one on every surface, a tyre that cannot be '
-      + 'fitted or crashes the shop, text running over text at either screen size, a wear rate '
-      + 'that makes a set last a lap or never wear, or anything different with the switch off.',
   },
 ];

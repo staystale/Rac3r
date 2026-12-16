@@ -23,7 +23,7 @@ const SAMPLES = [
   { id: 'ouninpohja', category: 'RALLY STAGES', card: 'Ouninpoo' },
   { id: 'spikes-peak', category: 'HILL CLIMBS', card: 'Spikes' },
   { id: 'testcentre', category: 'TEST GROUNDS', card: 'TEST CENTRE', query: '&tcmap=1' },
-  { id: 'hw-canyon', category: 'ENDLESS ROADS', card: 'DEAF VALLEY', query: '&hwtracks=1' },
+  { id: 'hw-canyon', category: 'ENDLESS ROADS', card: 'DEAF VALLEY' },
 ]
   .filter((sample) => !process.env.ONLY || process.env.ONLY.split(',').includes(sample.id));
 const SIZES = [[844, 390], [390, 844]];

@@ -1,4 +1,4 @@
-// tyrerange.ts - THE TYRE RANGE (?tyrerange): tiers with a price that tracks the result, five new
+// tyrerange.ts - THE TYRE RANGE: tiers with a price that tracks the result, five new
 // brands with ten new tyres, a per-tyre WEAR RATE (Tyre.wearK: x on the one wear rate in
 // physics/tyrewear.ts, better ranges a little longer-lasting) and a small cost for the stock
 // refit in Story. It is DATA for the one tyre system (cars.ts TYRES, the shop, the wear model):

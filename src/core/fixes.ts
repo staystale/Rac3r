@@ -161,11 +161,6 @@ export const FIX = {
   // and rear edges; with ?lroof=1 also a driving-school roof sign (render/lplates.ts)
   lplates: atLoad('lplates'),
   lroof: atLoad('lroof'),
-  // ?hwtracks=1 (owner 12-16: "highway levels are classed as one track ... they should be classed
-  // as tracks"): the ENDLESS ROADS category counts every scenery x road type of the highway
-  // (3 x 5 = 15) as a track, each scenery a venue card (its ROADS) and each road its layout;
-  // off, the category counts the one highway level (menu/roadpick.ts, tracks.ts)
-  hwtracks: atLoad('hwtracks'),
   // ?parkedsys=1: ONE PARKED-VEHICLE SYSTEM (ai/standing.ts, docs/specs/parked-vehicles.md): every
   // car the game stops and lets go (the Test Centre's bay cars, breakdowns, fuel stops, waiting
   // police, an AI parked in a bay) is parked with its engine OFF (car.engineOff): no exhaust, no
@@ -182,11 +177,6 @@ export const FIX = {
   // once, more parked, filled at the start not after minutes - up to what the roads and bays hold
   // (ai/roamBusy.ts); the low end and 50 % are as before; off, the slider is as it was
   tcbusy: atLoad('tcbusy'),
-  // ?tcminimap=1 (with ?tcmap=1): at the Test Centre the minimap shows the SITE'S ROADS around the
-  // car (every lane and the ring within the window, from the level's own road data), not the lap's
-  // centreline ahead, and the learner cars near you as dots (hud/minimapSite.ts); other levels'
-  // minimaps are unchanged; off, as before
-  tcminimap: atLoad('tcminimap'),
   // ?tcmissions2=1 (with ?tcmap=1; owner 12-16: "the missions get progressively harder", "the
   // 5th, the full test"): the Test Centre's missions in a new order - 1 pull away and stop, 2 the
   // lap, 3 the CONE SLALOM (cones only, no painted route line, weave through then stop in a box),
@@ -202,11 +192,6 @@ export const FIX = {
   // of Elva with big authored jumps, pine and birch forest and open fields, traced from the map
   // with its heights, half scale (world/levels/estonia.ts)
   estonia: atLoad('estonia'),
-  // ?crestsign=1 (owner 12-15: a jump on a straight cannot be seen coming): every level's SEVERE
-  // crests (a car at 100 km/h stays up 0.25 s or more) and hard dips get a yellow warning board
-  // beside the road 2.5 s before, a chevron board with a black crest or dip mark
-  // (world/crestsigns.ts); off, nothing is laid
-  crestsign: atLoad('crestsign'),
   // ?names=1 (owner 12-14): every AI racer has a driver name (a parody pun, drivernames.ts, dealt
   // by the race's seed, game/gridnames.ts) shown with its number on the results table and podium;
   // SETTINGS takes your own name (menu/namefield.ts, checked by namefilter.ts: swearing, slurs and
@@ -253,10 +238,4 @@ export const FIX = {
   // driver's skill, entering it faster than the grip plan (ai/hairpinTurn.ts); off, the old fixed
   // pull in an R < 25 corner (driverSteps.ts)
   aihandbrake: atLoad('aihandbrake'),
-  // ?tyrerange=1 (owner 12-16: "Tyres are okay. I like your ideas"): the tyre range as tiers -
-  // prices that track the result, five new brands (WANLEE, COOPA, HANKUK, YOKOHAMMER, MISHLIN)
-  // with ten new tyres, a per-tyre wear rate (better tyres last a little longer, soft ones wear
-  // fast) and a small cost for the stock refit in Story; all data in the one tyre table
-  // (tyrerange.ts)
-  tyrerange: atLoad('tyrerange'),
 };

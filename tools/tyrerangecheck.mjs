@@ -1,10 +1,9 @@
 // tyrerangecheck.mjs - THE TYRE TABLE, walked whole (coverage test, CLAUDE.md rule 12), with the
-// tyre range (?tyrerange) switched on: every tyre is in a brand, has all nine surfaces, a price, a
+// tyre range: every tyre is in a brand, has all nine surfaces, a price, a
 // wear rate, a class and rim that fit at least one roster car, drives (finite physics on every
 // surface) and wears; and DOMINANCE: no tyre costs more than another it shares a class with and
 // grips less on every surface. Exit 1 on any gap.
 //   node tools/tyrerangecheck.mjs
-process.env.TYRERANGE = '1';
 const { TYRES, TYRE_BRANDS, TYRE_SURFS, CLASSES, ROSTER, applyTyre, tyreFits } =
   await import('../src/cars.ts');
 const { makeCar, step, reset, PHYSICS_STEP_SECONDS } = await import('../src/vehicle.ts');

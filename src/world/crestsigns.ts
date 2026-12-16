@@ -1,4 +1,4 @@
-// world/crestsigns.ts - CREST AND DIP WARNING SIGNS (behind ?crestsign=1; owner 12-15: "I didn't
+// world/crestsigns.ts - CREST AND DIP WARNING SIGNS (owner 12-15: "I didn't
 // notice any jumps ... jumps aren't super obvious from above, and if they're on a straight there'd
 // be no way to tell. Perhaps it needs a road sign for dips: a yellow diamond ... A bit like how
 // chevrons are for corners, these can be for severe dips or bumps").
@@ -20,7 +20,6 @@
 //   A DIP     the ground curves up under the car so hard that the axle load reaches DIP_LOAD_K
 //             times its weight (1 + v^2 x curvature / g), the suspension's bump stop being
 //             LOAD_MAX (physics/tyres.ts); not the settling after a crest's own landing.
-import { FIX } from '../core/fixes.ts';
 import { GRAVITY, spec } from '../cars.ts';
 import { VERT_G } from '../vehicle.ts';
 import { LANDING_AIR } from '../physics/steepground.ts';
@@ -363,7 +362,7 @@ export function courseEndOf(level: Level, sub: Subtrack): number {
  */
 export function crestSignPass(level: Level): void {
   const sub = level.subtrack;
-  if (!FIX.crestsign || !sub || LAID.has(level) || level._hw
+  if (!sub || LAID.has(level) || level._hw
     || !isSignedLevel(level)) return;
   LAID.add(level);
   const closed = Math.hypot(sub.pts[0].x - sub.pts[sub.pts.length - 1].x,
