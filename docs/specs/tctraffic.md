@@ -189,7 +189,7 @@ MEASURED (di-roam.mjs, 600 s, final code):
 | car-car contacts (lots included) | 0 | 0 |
 | parks done / tried, failed | 7 / 11, 1 | 7 / 10, 1 |
 
-## 7. A busy site and the site's minimap (worker EB, 12-16, ?tcbusy, ?tcminimap; not merged)
+## 7. A busy site and the site's minimap (worker EB, 12-16, ?tcbusy, minimap now default; not merged)
 
 Owner 12-16: "even with traffic turned up full, not a lot on the Test Centre" and "the minimap is not
 showing the Test Centre roads properly". Measured before (tools/scratch/eb-busy.mjs, node, 600 s of
@@ -256,7 +256,7 @@ The capacity of the roads, measured above, is 12-14 moving at once: more than th
 (put-backs 15-20 a run, contacts 100-480), whatever the rules; a busier site than that needs right of way
 at junctions (right turns across the main road, the dual carriageway's slips, a zebra, lights: section 5).
 
-### 7.3 The minimap (hud/minimapSite.ts, ?tcminimap)
+### 7.3 The minimap (hud/minimapSite.ts, default)
 At a level with Level.learners (a road network and a ring only for the lap) the window shows the
 site's roads within its reach: every lane (thin, the highway's side-road strokes) and the ring (thick,
 the lap's strokes), cut once per level into chunks of ten points with a box each (a frame tests the
