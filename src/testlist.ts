@@ -409,8 +409,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &hwtracks=1: TRACK SELECT, ENDLESS ROADS',
     try: 'The ENDLESS ROADS category card says 15 (3 sceneries x 5 roads), not 1, and ALL TRACKS '
       + 'counts those 15 in place of the 1 (109 where it said 95). Open ENDLESS ROADS: '
-      + 'Countryside, Deaf Valley and Getaway Stockholm, each a card saying 5 ROADS; open one: its five roads '
-      + '(motorway, interstate, dual c/way, walled, single lane) as layouts. Pick one: the setup '
+      + 'Countryside, Deaf Valley and Getaway Stockholm, each a card saying 5 ROADS; open one: '
+      + 'its five roads (motorway, interstate, dual c/way, walled, single lane) as layouts. Pick one: the setup '
       + 'names that scenery and road, and LAUNCH drives exactly that one.',
     wrong: 'A count that is not 15, a road that launches the wrong scenery or road, a back button '
       + 'that goes somewhere odd, or anything different with the switch off.',
@@ -441,8 +441,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'MISHLIN Pilot Sporty, a WANLEE Thrifty and a PIRRELLY Hard and drive the same laps: the '
       + 'dearer road tyre grips more and its wear bar (TYRES, THIS SET) fills slower, the cheap '
       + 'one wears fast. The Pilot Sporty (980) is the clear fastest ROAD tyre on dry and wet '
-      + 'tarmac: on a circuit it laps faster than the A-Sport (640) and the Tarmac Rally (800); the '
-      + 'Pilot Rain still wins in the rain. Test mode fits everything free.',
+      + 'tarmac: on a circuit it laps faster than the A-Sport (640) and the Tarmac Rally '
+      + '(800); the Pilot Rain still wins in the rain. Test mode fits everything free.',
     wrong: 'A tyre that grips less than a cheaper one on every surface, a tyre that cannot be '
       + 'fitted or crashes the shop, text running over text at either screen size, a wear rate '
       + 'that makes a set last a lap or never wear, or anything different with the switch off.',
