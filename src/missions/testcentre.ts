@@ -3,7 +3,8 @@
 // painted stop box; mission 2 is a clean lap of the ring from the level's own spawn. Move a
 // number to move a goal. The cards that walk the player through them are guide.ts RULES tc1 /
 // tc2 (missions/cards.ts).
-import type { Cone, Paint, Point } from '../world/types.ts';
+import { FIX } from '../core/fixes.ts';
+import type { Cone, Paint, Point, Prop } from '../world/types.ts';
 import type { Bay } from '../world/bays.ts';
 import type { Mission, MissionBox, MissionStep } from './types.ts';
 
@@ -153,7 +154,8 @@ function courseCones(): Cone[] {
  * @param practice the cones that stay
  * @returns the cones
  */
-export const missionCones = (practice: Cone[]): Cone[] => [...practice, ...courseCones()];
+export const missionCones = (practice: Cone[]): Cone[] =>
+  [...practice, ...(FIX.tcmissions2 ? slalomCones() : courseCones())];
 
 const CONED_COURSE: Mission = {
   id: 'tc4', levelId: 'testcentre', title: 'THE CONED COURSE',
@@ -172,8 +174,108 @@ const CONED_COURSE: Mission = {
   ...markedBoxPaint(CONE_BOX, false), ...coursePaint()],
 };
 
-/** The Test Centre's missions, in order. */
-export const TEST_CENTRE_MISSIONS: Mission[] = [
+// ---- (?tcmissions2) mission 3, THE CONE SLALOM: the same line along y 100, five cones and
+// nothing painted but a ring round each cone and a stop box at the end: weave one side, then the
+// other, then drive forward and stop in the box (no reversing).
+const SLALOM_BOX: MissionBox = { x: 135, y: LINE_Y, heading: 0, len: 6.4, wid: 3.4 };
+// m: how near a cone the car's middle passes it, and how far off still counts as near the cone
+const WEAVE_SPAN_M = 6, WEAVE_CATCH_M = 12;
+
+/** @returns the slalom's five cones */
+const slalomCones = (): Cone[] => Array.from({ length: SLALOM_COUNT }, (unused, i): Cone =>
+  ({ x: coneX(i), y: LINE_Y, kind: 'cone' }));
+
+const SLALOM: Mission = {
+  id: 'tc6', levelId: 'testcentre', title: 'THE CONE SLALOM',
+  blurb: 'Weave the cones, then stop in the box', car: SCHOOL_CAR,
+  start: COURSE_START,
+  goal: { kind: 'steps', steps: [
+    ...Array.from({ length: SLALOM_COUNT }, (unused, i): MissionStep => ({ kind: 'weave',
+      label: 'SLALOM', x: coneX(i), y: LINE_Y, heading: 0, spanM: WEAVE_SPAN_M,
+      catchM: WEAVE_CATCH_M })),
+    { kind: 'reach', label: 'STOP IN THE BOX', box: SLALOM_BOX, minShare: STOP_SHARE,
+      maxKmh: 1, stillS: 1 }] },
+  rules: { contact: true, cones: true, reset: true },
+  hints: [{ rules: 'tc6box', toGoalM: 30, step: SLALOM_COUNT }],
+  next: 'tc3',
+  paint: [...slalomCones().map((cone): Paint => ({ kind: 'ring', x: cone.x, y: cone.y,
+    r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 })), ...markedBoxPaint(SLALOM_BOX, true)],
+};
+
+// ---- (?tcmissions2) mission 5, THE TEST: the examiner's route over the whole map, about 1.5 km.
+// Out of the forecourt (right) and down the service road, left at the T, along the cross road over
+// the ZEBRA, the centre ROUNDABOUT (2nd exit), the HILL START on the east leg, the ring's east
+// ROUNDABOUT (3rd exit), south to Park Street (right), the PARALLEL PARK in the marked bay on its
+// south kerb, west to the spine (right), the centre roundabout again (1st exit), back over the
+// zebra, right up the service road and into the forecourt's stop box at the OFFICE.
+// Majors (a hit, RESET, a cone, 35 mph for over 1 s, off the road for over 2 s, a botched or
+// crossing park) fail at once; five minors fail it. The way is shown by blue direction boards at
+// every turn (missionProps) and the painted boxes of the hill and the bay.
+const EAST = 0, SOUTH = Math.PI / 2, WEST = Math.PI, NORTH = -Math.PI / 2;
+// the five-minor limit; km/h: the zebra and roundabout entry limits (docs/specs test-centre.md 3.5)
+const MINORS_FAIL = 5, ZEBRA_KMH = 20, ROUNDABOUT_KMH = 30;
+// s: a wheel off the tarmac this long in a row is a major in the test (the lap's is 1 s)
+const TEST_ROAD_GRACE_S = 2;
+// s: a wheel off the tarmac this long in a row is a minor fault (clipping a corner for less is not)
+const TEST_ROAD_MINOR_S = 0.5;
+
+/** @returns a checkpoint of the route: its line across the road (wid m, 8 unless given) at x, y */
+const route = (x: number, y: number, heading: number, slowKmh?: number, slowText?: string,
+  wid = 8): MissionStep => ({ kind: 'gate', label: 'ROUTE', x, y, heading, wid, catchM: 0,
+  soft: true, ...(slowKmh === undefined ? {} : { slowKmh, slowText }) });
+
+// the hill start's box: the east leg's eastbound (left) lane, where the 8 % is steepest
+const HILL_BOX: MissionBox = { x: 57.5, y: -2, heading: EAST, len: 8, wid: 3.4 };
+// the parallel bay: Park Street's south kerb (west-facing cars), the 5th bay of its middle run; a
+// neighbour stands in the bay each side (reserveMissionBays)
+const PARALLEL_BAY: MissionBox = { x: 128.9, y: 66.4, heading: WEST, len: 6.2, wid: 2.2 };
+const alongBay = (box: MissionBox, side: number): MissionBox =>
+  ({ ...box, x: box.x + side * box.len });
+
+const THE_TEST: Mission = {
+  id: 'tc5', levelId: 'testcentre', title: 'THE TEST',
+  blurb: 'The examiner\'s route: five minor faults fail it', car: SCHOOL_CAR,
+  start: { x: START_X_M, y: FORECOURT_Y_M, heading: EAST },
+  goal: { kind: 'steps', steps: [
+    route(-150, -86, SOUTH), route(-120, 0, EAST),
+    route(-60, 0, EAST, ZEBRA_KMH, 'THE ZEBRA TAKEN TOO FAST'),
+    route(-23, 0, EAST, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'), route(23, 0, EAST),
+    { kind: 'hill', label: 'HILL START', box: HILL_BOX, minShare: BAY_SHARE, stillS: 1,
+      maxKmh: 1, thenM: 12, rollM: 1 },
+    route(180, 0, EAST, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'),
+    route(204, 30, SOUTH, undefined, undefined, 10), route(188, 62, WEST),
+    { kind: 'park', label: 'PARALLEL PARK', box: PARALLEL_BAY, minShare: BAY_SHARE,
+      maxAngleDeg: BAY_ANGLE_DEG, stillS: 1, maxKmh: 1, tolM: LINE_TOL_M, fold: true,
+      backIn: true, keepOut: [alongBay(PARALLEL_BAY, -1), alongBay(PARALLEL_BAY, 1)],
+      adviseDeg: ADVISE_DEG, adviseShare: ADVISE_SHARE, botchStillS: BOTCH_STILL_S,
+      botchDeg: BOTCH_DEG },
+    route(60, 62, WEST), route(0, 45, NORTH),
+    route(0, 23, NORTH, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'), route(-23, 0, WEST),
+    route(-60, 0, WEST, ZEBRA_KMH, 'THE ZEBRA TAKEN TOO FAST'), route(-150, -20, NORTH),
+    { kind: 'reach', label: 'THE OFFICE', box: STOP_BOX, minShare: STOP_SHARE, maxKmh: 1,
+      stillS: 1 }] },
+  rules: { contact: true, cones: true, reset: true, minors: MINORS_FAIL,
+    speed: { adviseKmh: LIMIT_KMH, failKmh: FAIL_KMH, graceS: 1 },
+    road: { surfaces: ['tarmac'], graceS: TEST_ROAD_GRACE_S, adviseS: TEST_ROAD_MINOR_S } },
+  hints: [{ rules: 'tc5hill', toGoalM: 40, step: 5 }, { rules: 'tc5park', toGoalM: 40, step: 9 }],
+  paint: [...markedBoxPaint(HILL_BOX, false), ...markedBoxPaint(PARALLEL_BAY, false)],
+};
+
+// the blue direction boards of the test (the examiner's directions in the world): x, y, words,
+// width m. Each stands within about 8 m of the lane (a phone held upright shows 10 m each side),
+// ahead of the turn it names
+const DIRECTION_SIGNS: [number, number, string, number][] = [
+  [-170, -109, 'FOLLOW THE BLUE SIGNS', 13], [-158, -92, 'TURN RIGHT', 7],
+  [-141, -22, 'TURN LEFT', 7], [-41, -10, '2ND EXIT', 6], [166, -9.5, '3RD EXIT', 6],
+  [209, 48, 'TURN RIGHT', 7], [-9, 62, 'TURN RIGHT', 7], [6.8, 38, '1ST EXIT', 5],
+  [-157, 9, 'TURN RIGHT: OFFICE', 8],
+];
+
+/** @returns the test's direction boards (only with the switch) */
+export const missionProps = (): Prop[] => (FIX.tcmissions2 ? DIRECTION_SIGNS.map(
+  ([x, y, label, signW]): Prop => ({ kind: 'board', x, y, label, signW, blue: true })) : []);
+
+const MISSIONS_1234: Mission[] = [
   {
     id: 'tc1', levelId: 'testcentre', title: 'PULL AWAY AND STOP',
     blurb: 'Pull away, drive 60 m, stop in the box', car: SCHOOL_CAR,
@@ -195,6 +297,15 @@ export const TEST_CENTRE_MISSIONS: Mission[] = [
   PARKING,
   CONED_COURSE,
 ];
+
+/** The Test Centre's missions, in order (the new order with ?tcmissions2). */
+export const TEST_CENTRE_MISSIONS: Mission[] = FIX.tcmissions2 ? [MISSIONS_1234[0],
+  { ...MISSIONS_1234[1], next: 'tc6' }, SLALOM, { ...PARKING, next: 'tc5' }, THE_TEST]
+  : MISSIONS_1234;
+
+/** @returns a mission's number in its list (its place, 1 to 5) */
+export const missionNumber = (missionId: string): number =>
+  TEST_CENTRE_MISSIONS.findIndex((one) => one.id === missionId) + 1;
 
 /**
  * The paint of every mission of a level.

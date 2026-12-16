@@ -35,6 +35,10 @@ export interface StepState {
   prevX: number; prevY: number;   // the car's middle last step
   done: string[];   // each finished step's result, for the sheet
   advice: Map<string, string>;   // the advisories so far (a key keeps one line of each kind)
+  lastSide: number;   // the side the last cone of a weave was passed on: -1, 1, 0 for none yet
+  hillPhase: number;   // a hill step: 0 waiting for the stop, 1 pulling away
+  hillX: number; hillY: number;   // where the car stood still on the hill
+  rolledM: number;   // the most the car rolled back while pulling away, m
 }
 
 /**
@@ -45,7 +49,7 @@ export interface StepState {
  */
 export const newStepState = (x: number, y: number): StepState => ({ index: 0, still: 0,
   share: 0, angleDeg: 0, backed: false, prevX: x, prevY: y, done: [],
-  advice: new Map() });
+  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, rolledM: 0 });
 
 /** @returns a mission box as the pit-box shape shareInBox reads */
 export const pitBoxOf = (box: MissionBox): PitBox => ({ x: box.x, y: box.y,
@@ -57,7 +61,8 @@ const grown = (box: MissionBox, extraM: number): PitBox => ({ ...pitBoxOf(box),
 
 /** @returns the middle of the place a step is done at */
 export const stepAnchor = (step: MissionStep): { x: number; y: number } =>
-  step.kind === 'gate' ? { x: step.x, y: step.y } : { x: step.box.x, y: step.box.y };
+  step.kind === 'gate' || step.kind === 'weave' ? { x: step.x, y: step.y }
+    : { x: step.box.x, y: step.box.y };
 
 /**
  * The angle between two headings, folded to 0..pi (or 0..pi/2 when either end of the box will do).
@@ -79,7 +84,8 @@ function angleOff(car: number, box: number, fold: boolean): number {
  * @param state the state (the middle last step)
  * @returns the offset, m, or null
  */
-function gateCrossing(step: MissionStep & { kind: 'gate' }, state: StepState): number | null {
+function gateCrossing(step: { x: number; y: number; heading: number }, state: StepState):
+  number | null {
   const car = game.car, cos = Math.cos(step.heading), sin = Math.sin(step.heading);
   const before = (state.prevX - step.x) * cos + (state.prevY - step.y) * sin;
   const after = (car.x - step.x) * cos + (car.y - step.y) * sin;
@@ -90,20 +96,61 @@ function gateCrossing(step: MissionStep & { kind: 'gate' }, state: StepState): n
   return -hitX * sin + hitY * cos;
 }
 
+// km/h in a mile an hour
+const KMH_PER_MPH = 1.609344;
+
 /**
- * The gates: the one in hand is passed between its posts; crossing any gate's line near it but
- * outside its posts, or a later gate first, is a miss.
+ * A checkpoint gate's speed: crossing it faster than its slowKmh is a minor fault.
+ * @param step the gate
+ * @param state the state (its advice is added to)
+ */
+function noteGateSpeed(step: MissionStep & { kind: 'gate' }, state: StepState): void {
+  const kmh = Math.hypot(game.car.vx, game.car.vy) * KMH;
+  if (step.slowKmh === undefined || kmh <= step.slowKmh) return;
+  state.advice.set('g' + state.index, (step.slowText ?? 'TOO FAST HERE') + ': '
+    + Math.round(kmh / KMH_PER_MPH) + ' MPH');
+}
+
+/**
+ * A weave cone's crossing: it must be passed near it and on the other side to the last cone.
+ * @param across the car's offset from the cone when it crossed the cone's line, m
+ * @param step the cone
+ * @param state the state (its side is kept)
+ * @returns false when the weave is broken
+ */
+function weaveOk(across: number, step: MissionStep & { kind: 'weave' }, state: StepState):
+  boolean {
+  if (Math.abs(across) > step.spanM) return false;
+  const side = across < 0 ? -1 : 1;
+  if (state.lastSide === side) return false;
+  state.lastSide = side;
+  return true;
+}
+
+/**
+ * The gates and cones of a route: the one in hand is passed between its posts (a weave cone on
+ * the other side to the last); crossing any gate's line near it but outside its posts, or a later
+ * one first, is a miss. A soft gate is a checkpoint: nothing it sees is a miss.
  * @param steps all the steps
  * @param state the state
- * @returns 'gate' for a miss, else null
+ * @returns 'gate' or 'weave' for a miss, else null
  */
 function watchGates(steps: MissionStep[], state: StepState): MissionWhy | null {
   for (let i = state.index; i < steps.length; i++) {
     const step = steps[i];
-    if (step.kind !== 'gate') continue;
+    if (step.kind !== 'gate' && step.kind !== 'weave') continue;
     const across = gateCrossing(step, state);
-    if (across === null || Math.abs(across) > step.wid / 2 + step.catchM) continue;
-    if (i !== state.index || Math.abs(across) > step.wid / 2) return 'gate';
+    if (across === null) continue;
+    if (step.kind === 'weave') {
+      if (Math.abs(across) > step.spanM + step.catchM) continue;
+      if (i !== state.index || !weaveOk(across, step, state)) return 'weave';
+    } else if (step.soft) {
+      if (i !== state.index || Math.abs(across) > step.wid / 2) continue;
+      noteGateSpeed(step, state);
+    } else {
+      if (Math.abs(across) > step.wid / 2 + step.catchM) continue;
+      if (i !== state.index || Math.abs(across) > step.wid / 2) return 'gate';
+    }
     state.done.push('DONE');
     nextStep(state);
     return null;
@@ -180,6 +227,56 @@ function nextStep(state: StepState): void {
   state.share = 0;
   state.angleDeg = 0;
   state.backed = false;
+  state.hillPhase = 0;
+  state.rolledM = 0;
+}
+
+/**
+ * A hill start's step: stand still in the box on the slope, then pull away; rolling back more
+ * than the step's rollM on the way is a minor fault.
+ * @param step the hill step
+ * @param state the state
+ * @param dt the step, s
+ */
+function judgeHill(step: MissionStep & { kind: 'hill' }, state: StepState, dt: number): void {
+  const car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
+  if (state.hillPhase === 0) {
+    state.share = shareInBox(car, pitBoxOf(step.box), ALONG, ACROSS);
+    state.still = kmh < step.maxKmh && state.share >= step.minShare ? state.still + dt : 0;
+    if (state.still >= step.stillS) {
+      state.hillPhase = 1;
+      state.hillX = car.x;
+      state.hillY = car.y;
+    }
+    return;
+  }
+  const along = (car.x - state.hillX) * Math.cos(step.box.heading)
+    + (car.y - state.hillY) * Math.sin(step.box.heading);
+  state.rolledM = Math.max(state.rolledM, -along);
+  if (along < step.thenM) return;
+  if (state.rolledM > step.rollM) {
+    state.advice.set(step.label + 'R', step.label + ': ROLLED BACK ' + state.rolledM.toFixed(1)
+      + ' M');
+  }
+  state.done.push('DONE');
+  nextStep(state);
+}
+
+/**
+ * A box to reach: the car mostly in it, slow enough (for stillS s when the step says so).
+ * @param step the reach step
+ * @param state the state
+ * @param dt the step, s
+ */
+function judgeReach(step: MissionStep & { kind: 'reach' }, state: StepState, dt: number): void {
+  const car = game.car;
+  state.share = shareInBox(car, pitBoxOf(step.box), ALONG, ACROSS);
+  const slow = state.share >= step.minShare && Math.hypot(car.vx, car.vy) * KMH <= step.maxKmh;
+  state.still = slow ? state.still + dt : 0;
+  if (slow && state.still >= (step.stillS ?? 0)) {
+    state.done.push('DONE');
+    nextStep(state);
+  }
 }
 
 /**
@@ -195,13 +292,8 @@ export function advanceSteps(steps: MissionStep[], state: StepState, dt: number)
   let broken: MissionWhy | null = null;
   if (step) {
     if (step.kind === 'park') broken = judgePark(step, state, dt);
-    else if (step.kind === 'reach') {
-      state.share = shareInBox(car, pitBoxOf(step.box), ALONG, ACROSS);
-      if (state.share >= step.minShare && Math.hypot(car.vx, car.vy) * KMH <= step.maxKmh) {
-        state.done.push('DONE');
-        nextStep(state);
-      }
-    }
+    else if (step.kind === 'hill') judgeHill(step, state, dt);
+    else if (step.kind === 'reach') judgeReach(step, state, dt);
   }
   broken = broken ?? watchGates(steps, state);
   state.prevX = car.x;
@@ -232,6 +324,8 @@ export function stepLines(steps: MissionStep[], state: StepState): SheetLine[] {
       value = 'NOT PARKED';
     } else if (active && active.step.kind === 'park') {
       value = Math.round(state.share * 100) + '% IN · ' + Math.round(state.angleDeg) + '° OFF';
+    } else if (active && (active.step.kind === 'reach' || active.step.kind === 'hill')) {
+      value = Math.round(state.share * 100) + '% IN';
     } else if (doneCount > 0 || active) value = doneCount + ' OF ' + own.length;
     out.push({ label, value, ok: isDone });
   }

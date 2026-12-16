@@ -3,6 +3,7 @@
 // (carsim.rulesSeen tc1 .. tc5), replayed from the pause menu, and a card or two opened mid-run
 // when the car nears the goal. They point at the controls with the guide's own highlight; no
 // banner, no new HUD.
+import { missionNumber } from './testcentre.ts';
 import type { GuideCard, GuideScene } from '../guide.ts';
 
 /** The rect round the named pedals (the guide's `circles`), or null when there are none. */
@@ -20,14 +21,16 @@ const onPedals = (names: string[]) => (scene: GuideScene) => scene.touch
   ? pedalRect(scene, names) : scene.hint;
 
 const FAILS = 'WHAT FAILS IT';
+// the first words of a mission's first card: its number in the list
+const lesson = (missionId: string): string => 'MISSION ' + missionNumber(missionId) + '. ';
 
 /** The decks, by the mission's id (guide.ts RULES keys). */
 export const MISSION_RULES: Record<string, GuideCard[]> = {
   tc1: [
     { title: 'PULL AWAY',
-      text: () => 'MISSION 1. Hold the pedal gently, steer to the box, then brake. Smooth stops '
-        + 'are what an examiner wants. The first lesson: the car does what your feet and hands '
-        + 'tell it.',
+      text: () => lesson('tc1') + 'Hold the pedal gently, steer to the box, then brake. '
+        + 'Smooth stops are what an examiner wants. The first lesson: the car does what '
+        + 'your feet and hands tell it.',
       target: onCar },
     { title: 'STEP 1: GAS',
       text: () => 'Ease the GAS down. A light press and the car rolls away. You do not need '
@@ -57,8 +60,8 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
   ],
   tc2: [
     { title: 'ONE CLEAN LAP',
-      text: () => 'MISSION 2. Keep left, stay on the road and keep to 30. A learner who brushes a '
-        + 'kerb has not learned yet. Slow is fine.',
+      text: () => lesson('tc2') + 'Keep left, stay on the road and keep to 30. A learner who '
+        + 'brushes a kerb has not learned yet. Slow is fine.',
       target: onCar },
     { title: 'KEEP LEFT',
       text: () => 'Drive round the ring road once, clockwise. Keep to the left lane, and slow '
@@ -80,7 +83,7 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
   ],
   tc3: [
     { title: 'PARK IT',
-      text: () => 'MISSION 3. Roll in nose first, then back into the next bay, then pull out. '
+      text: () => lesson('tc3') + 'Roll in nose first, then back into the next bay, then pull out. '
         + 'Look round the car: the camera shows what you cannot.',
       target: onCar },
     { title: 'STEP 1: THE MARKED BAY',
@@ -122,7 +125,7 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
   ],
   tc4: [
     { title: 'CONES',
-      text: () => 'MISSION 4. Weave round five cones, drive on through a coned box, then '
+      text: () => lesson('tc4') + 'Weave round five cones, drive on through a coned box, then '
         + 'reverse back into it. The white line on the ground shows the way. Look at the '
         + 'next cone, not the one you are passing.',
       target: onCar },
@@ -146,6 +149,76 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
     { title: 'REVERSE INTO THE BOX',
       text: () => 'The coned box is ahead. Drive straight through it, stop at the arrow past it, '
         + 'then hold R and reverse straight back in between the cones.',
+      target: onPedals(['reverse']) },
+  ],
+  tc6: [
+    { title: 'THE CONE SLALOM',
+      text: () => lesson('tc6') + 'Weave through the five cones, then drive '
+        + 'forward and stop in the painted box. No reversing. Look at the next cone, not the one '
+        + 'you are passing.',
+      target: onCar },
+    { title: 'STEP 1: WEAVE',
+      text: () => 'Drive east along the row of cones. Pass the first cone on either side, the '
+        + 'next one on the OTHER side, and so on: left, right, left, right. Go slowly and '
+        + 'smoothly. Brushing a cone is only an advisory; knocking one over fails it.',
+      target: onCar },
+    { title: 'STEP 2: STOP IN THE BOX',
+      text: () => 'After the last cone drive straight on to the painted box and stop with the '
+        + 'whole car inside it. Stand still for one second. Do not reverse.',
+      target: onPedals(['brake']) },
+    { title: FAILS,
+      text: () => 'Knocking a cone over, passing two cones on the same side, hitting anything '
+        + 'or using RESET fails it. A brushed cone or a nose over the line is only an '
+        + 'advisory. RESTART is free.',
+      target: (scene: GuideScene) => scene.L.restart },
+  ],
+  tc6box: [
+    { title: 'STOP IN THE BOX',
+      text: () => 'The box is ahead. Come off the gas and brake gently: the whole car must stop '
+        + 'inside the painted lines.',
+      target: onPedals(['brake']) },
+  ],
+  tc5: [
+    { title: 'THE TEST',
+      text: () => lesson('tc5') + 'An examiner sits beside you. Drive the '
+        + 'test route: it uses everything you learned. Five small mistakes or one big one and '
+        + 'you resit this test only.',
+      target: onCar },
+    { title: 'THE ROUTE',
+      text: () => 'Out of the forecourt turn RIGHT, then LEFT at the T. Over the zebra, take the '
+        + '2ND EXIT at the roundabout. Stop in the HILL BOX and pull away. 3RD EXIT at the next '
+        + 'roundabout, RIGHT into Park Street, reverse into the marked bay. Then west, RIGHT '
+        + 'up the spine, 1ST EXIT, over the zebra, RIGHT and back to the office box.',
+      target: onCar },
+    { title: 'THE SIGNS',
+      text: () => 'Blue boards stand at every turn and say what the examiner wants: TURN RIGHT, '
+        + '2ND EXIT and so on. The hill and the parking bay are painted on the road. There is '
+        + 'no painted line to follow: read the signs.',
+      target: onCar },
+    { title: 'SLOW DOWN',
+      text: () => 'Keep to 30 mph (48 km/h). Over it is a minor fault; over 35 mph (56 km/h) '
+        + 'for more than a second fails. Take roundabouts under 19 mph and the zebra under 12 '
+        + 'mph, or each is a minor fault.',
+      target: (scene: GuideScene) => scene.L.speed },
+    { title: 'BIG AND SMALL MISTAKES',
+      text: () => 'FAIL AT ONCE: hitting anything, a cone knocked, RESET, off the road for '
+        + 'over 2 seconds, over 35 mph, or giving up half-parked. FIVE MINORS FAIL: a light '
+        + 'touch, a cone brushed, over 30 mph, a fast roundabout or zebra, rolling back on '
+        + 'the hill, a crooked park. The sheet lists each one. RESTART is free.',
+      target: (scene: GuideScene) => scene.L.restart },
+  ],
+  tc5hill: [
+    { title: 'HILL START',
+      text: () => 'Stop with the whole car in the painted box on the slope and stand still for '
+        + 'a second. Then pull away without rolling back: bring the gas up as you let the '
+        + 'brake go. Rolling back over a metre is a minor fault.',
+      target: onPedals(['throttle']) },
+  ],
+  tc5park: [
+    { title: 'PARALLEL PARK',
+      text: () => 'The marked bay is on the left, between two parked cars. Drive past it, stop, '
+        + 'then hold R and back in, steering towards the kerb. Straighten up and stop inside '
+        + 'the lines.',
       target: onPedals(['reverse']) },
   ],
 };

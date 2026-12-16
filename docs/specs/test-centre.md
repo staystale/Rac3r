@@ -582,3 +582,92 @@ THE LENIENCY (all data: MissionRules, the park step's fields; the engine reads n
 PROOF (tools/scratch/dn-tcmproof.mjs, dn-tcm34proof.mjs, real game, roaming traffic on): see the table in
 the worker's report; the scripted driver and three careful, imprecise drivers (a wandering steering input, speeds
 2.5-3.9 m/s, stops 0 to 2 m beyond the box) finish mission 4 in 61-73 s.
+
+### Build log: the missions get harder, the cone slalom and THE TEST (?tcmissions2, worker DX)
+
+Owner 12-16: "the 4 learner missions, okay. We need the 5th, though, the full test." On mission 4: no
+painted line, just cones and tell people; no reverse, "just stop in a box"; the slalom before any
+parking and after a test loop; "progressively more difficult, you're learning to drive". Everything
+is behind ?tcmissions2 (with ?tcmap): off, the four missions are exactly as before.
+
+NEW ORDER (the list in missions/testcentre.ts; the number shown is the place in the list, `missionNumber`)
+1. PULL AWAY AND STOP (tc1), 2. THE LAP (tc2), 3. THE CONE SLALOM (tc6), 4. PARKING (tc3), 5. THE TEST (tc5).
+Ids are the mission's IDENTITY and never move: the old "coned course" (tc4) is not made with the switch,
+the slalom is the new tc6. The only save data a mission has today is the walkthrough's `carsim.rulesSeen`
+(keys tc1.. and the hint decks); there is no passed flag yet (the licence block of section 3 is a later
+step). So an old-order save is right as it stands: tc1, tc2 and tc3 (parking) stay seen, and the new
+slalom (tc6) and test (tc5) show their cards once. The sheet, the list and the cards print the place in
+the list (MISSION 3 = the slalom, MISSION 4 = parking).
+
+THE CONE SLALOM (tc6): the same line y 100 on the south-east apron, five cones 14 m apart (x 50..106), a ring
+painted round each cone, a painted stop box at x 135 (6.4 x 3.4 m, hatched, a thick end line). NO route line,
+no reversing. Steps: five `weave` steps, then `reach` the box (the car 80 % in it, under 1 km/h for 1 s). A
+`weave` step is a cone: the car's middle must cross the cone's line within 6 m of it and on the OTHER side to the
+last cone (the first cone either side). Passing two cones on one side, leaving a cone out or going wide fails
+(FAILED: YOU DID NOT WEAVE THE CONES). A cone knocked fails; a brush is an advisory. The card says: weave left,
+right, left, right, then drive forward and stop in the painted box, no reversing.
+
+THE TEST (tc5): see the route and the rules in data (missions/testcentre.ts THE_TEST). The route, in order:
+forecourt start (the same as mission 1) > right (the service road x -150) > left at the T > the ZEBRA (x -60) >
+the CENTRE ROUNDABOUT, 2nd exit east > the HILL START (stop in the box on the east leg's eastbound lane, 8 %,
+pull away) > the RING EAST ROUNDABOUT, 3rd exit south > right into PARK STREET > PARALLEL PARK in the marked bay
+(the south kerb, a car each side) > west, right up the spine > the centre roundabout, 1st exit west > the
+zebra again > right up the service road > STOP in the forecourt's stop box (the OFFICE). About 1.4 km.
+- The order differs from the spec's list (pull away, roundabout, hill, crossing, park, office) because the
+  zebra stands on the way to the first roundabout; every named stop is there, the zebra and the roundabout twice.
+- THE EXAMINER'S DIRECTIONS: the world's own sign system (blue boards at each turn: TURN RIGHT, TURN LEFT, 2ND EXIT,
+  3RD EXIT, TURN RIGHT, TURN RIGHT, 1ST EXIT, TURN RIGHT: OFFICE; `missionProps`, only with the switch), the
+  painted hill box and bay (the missions' marked box paint), the existing HILL START and ZEBRA boards, and the
+  first-time cards (tc5: the whole route in words) plus two hint cards (hill, parallel park). No banner, no route line.
+- MAJORS fail at once: a hit (damage.ts dmgHits, 5 km/h or more), a cone knocked, RESET, over 35 mph (56.3 km/h)
+  for more than 1 s in all, a wheel off the tarmac for over 2 s in a row, a car across a neighbour's bay (over 0.4
+  of it), a botched park (still 4 s part-way in or over 30 degrees crooked). A hit while standing still is not counted.
+- MINORS (`rules.minors` 5: the fifth fails it, FAILED: TOO MANY MINOR FAULTS), each listed on the sheet as an amber
+  line: a light touch, a cone brushed (each cone), each SPELL over 30 mph (48.3 km/h) for 0.5 s, each spell with a
+  wheel off the road for 0.1-2 s, the zebra crossed over 20 km/h (12 mph), a roundabout entered over 30 km/h
+  (19 mph), rolling back over 1 m on the hill start, and the park's advisories (a wheel on the line, over 4
+  degrees crooked, under 95 % in).
+- NUMBERS USED: the speed rules follow the owner's leniency (NOTES 12-15/12-16), which overrides the spec's
+  km/h: spec 80 km/h major -> 35 mph / 56.3 km/h for over 1 s; spec "over 50 km/h for 2 s" minor -> over 30 mph
+  (48.3 km/h) for 0.5 s per spell. The spec numbers kept because the leniency does not touch them: 20 km/h at the
+  zebra, 30 km/h entering a roundabout, 1 m of roll-back, 5 minors, off the road over 2 s (the lap's is 1 s).
+  The spec's "parallel park share under 0.9 after 2 tries" is not a minor here: the park step waits until the
+  car is parked (0.9, 8 degrees) and a botched or crossing park is a fail (the 12-15 rule).
+- Fail 5 = resit 5 only: RETRY starts only this mission; the other four are untouched (no licence block yet).
+- The hill start's painted box (areaPaint) lies in the WESTBOUND lane (y +2); the test's own box is painted in
+  the eastbound lane (y -2, the left one for a car heading east). The old box is left as it is.
+
+Engine additions (one engine): `MissionRules.minors`; steps `weave`, `hill` (stop, still, pull away,
+roll-back measured along the road) and, on gates, `soft` (a checkpoint of a route: crossing it out of order is no
+miss), `slowKmh` / `slowText` (a minor for crossing it too fast); `reach.stillS`. Reasons `weave` and `minors`.
+
+MEASURED (tools/scratch/dx-tcm5proof.mjs on the second PC, the real game, scripted driver; pictures in the
+worker's scratchpad only):
+- Mission 1 passes in 13.4 s, mission 2 in 138.2 s (1 advisory: a wheel off 0.3 s; with roaming learner traffic a
+  run can be hit by a learner car, as before), mission 3 (the slalom) in 32.5 s, mission 4 (parking) in 160-163 s
+  with 2 advisories.
+- Slalom fails: both cones on one side = FAILED: YOU DID NOT WEAVE THE CONES (SLALOM 1 OF 5); driving 14 m wide =
+  the same (0 OF 5); straight through the line = FAILED: YOU KNOCKED A CONE; RESET = FAILED: YOU USED RESET.
+- Mission 5, scripted drive (the car follows the road through the roundabouts, parks with the two-lock
+  reverse): PASSED in 270 s with learner traffic ON and again with it off: ROUTE ALL 14, HILL START DONE (no roll-back
+  minor), PARALLEL PARK 100 % and 3 degrees, THE OFFICE DONE, with 3 minors of the driver's own (a light touch and
+  two wheels-off of 0.5 s and 1.2 s at roundabout exits), listed on the sheet as PASSED, 3 MINOR FAULTS. The
+  zebra taken at 17 mph (over its 12) adds THE ZEBRA TAKEN TOO FAST: 17 MPH (twice: out and back), and the fifth
+  minor ends it: FAILED: TOO MANY MINOR FAULTS (13 OF 14 steps, MINOR FAULTS 5 (FAIL AT 5), all five listed) at
+  844x390 and 390x844. A hit by a roaming learner car fails a run (seen twice in about ten with traffic on).
+- Majors, each from the start with its own sheet reason: a hit FAILED: YOU HIT SOMETHING (HITS 1); RESET FAILED:
+  YOU USED RESET; a cone knocked FAILED: YOU KNOCKED A CONE; 37 mph for 1 s FAILED: OVER THE SPEED LIMIT (OVER 35
+  MPH 1.0 S) with OVER 30 MPH (TOP 37 MPH) as a minor; over 2 s on grass FAILED: OFF THE ROAD (2.0 S); standing 4 s
+  half-way in the bay FAILED: BADLY PARKED (PARALLEL PARK 22 % IN, 42 degrees off).
+- Roundabouts taken fast with the scripted driver (8.6-9.5 m/s) slide wide on the 17 m circle: the minor is
+  earned, but the car leaves the road; a careful player brakes before the give-way line. A fail-5 RETRY (pressed
+  from the sheet) restarts only mission 5: the chosen mission stays tc5, the run is on step 0, the car on the start.
+- The old-order save (tc1, tc2, tc3, tc4 seen) under the switch: the list is tc1, tc2, tc6, tc3, tc5 with cards
+  seen true, true, false, true, false: parking keeps its seen card, the new slalom and the test show theirs once.
+- The sheet text-overlap check (a Range per text node, any two overlapping or running off the screen) is clean on
+  the sheets at 844x390 and 390x844, including a test sheet with 3-5 minors (landscape: the minors run full width
+  under the table).
+- _fmload with &tcmap=1&tcpark=1&parkedsys=1&tcmissions2=1: 0 page errors at both sizes. worldhash
+  ca54ba4d6066f76790b17210974c61c4acbde53ea161aa90edc21f9dacb181d2 and simhash e5d593308a5e17ac3ee2926ff07ca88d1e6f2e5ae927d7294215583dc38c7026
+  with the switch off (the same as the base 870147db); with ?tcmap=1 the testcentre line is 66e02a8ddfbacc6c on the
+  base and on this branch.

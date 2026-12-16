@@ -180,6 +180,25 @@ export const TEST_LIST: TestEntry[] = [
       + 'race, or anything different with the switch off.',
   },
   {
+    id: 'tcmissions2',
+    added: '2026-12-16',
+    name: 'Test Centre: the missions get harder, and the full TEST (mission 5)',
+    where: 'Test link + &parkedsys=1&tcmissions2=1: TEST GROUNDS, TEST CENTRE, MISSIONS',
+    try: 'The list is now 1 pull away, 2 the lap, 3 the cone slalom, 4 parking, 5 THE TEST. '
+      + 'Mission 3: only cones, no painted line: weave one side, then the other, then drive '
+      + 'forward and stop in the painted box (no reversing). Mission 5: follow the blue signs '
+      + 'at every turn (right out of the forecourt, left at the T, over the zebra slowly, the '
+      + '2nd exit at the roundabout, stop in the hill box and pull away, the 3rd exit at the next '
+      + 'roundabout, right into Park Street, reverse into the marked bay, back by the spine '
+      + 'and the 1st exit, right to the office, stop in its box). A hit, RESET, a knocked cone, '
+      + 'over 35 mph for a second or off the road fails at once; five minor faults (over 30 mph, '
+      + 'a roundabout or the zebra taken fast, rolling back on the hill, a brushed cone, a '
+      + 'crooked park) fail it. Fail 5 and you resit 5 only. Do the signs tell you where to go?',
+    wrong: 'Not knowing where to turn, a sign in the road, a minor listed that you did not '
+      + 'commit, a fail with the wrong reason on the sheet, the sheet text overlapping or cut '
+      + 'off, or anything different with the switch off.',
+  },
+  {
     id: 'tcfix',
     added: '2026-12-14',
     name: 'Test Centre: real parked cars that collide as cars, chevrons, UK road markings',
@@ -214,7 +233,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'tcbusy',
     added: '2026-12-16',
     name: 'Test Centre: a busy site at the top of the TRAFFIC slider',
-    where: 'Test link + &tcmap=1&tcpark=1&parkedsys=1&tcbusy=1: TRACK SELECT, TEST GROUNDS, '
+    where: 'Test link + &parkedsys=1&tcbusy=1: TRACK SELECT, TEST GROUNDS, '
       + 'TEST CENTRE, setup TRAFFIC slider at 100 %',
     try: 'Start with TRAFFIC at 100 %: about a dozen learner cars should be on the '
       + 'move from the first seconds (not building up over minutes), and more than half of the '
@@ -230,7 +249,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'tcminimap',
     added: '2026-12-16',
     name: 'Test Centre: the minimap shows the site\'s roads and the learner cars',
-    where: 'Test link + &tcmap=1&tcminimap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (minimap on)',
+    where: 'Test link + &tcminimap=1: TRACK SELECT, TEST GROUNDS, TEST CENTRE (minimap on)',
     try: 'Drive about the site and read the minimap (top left): every road within it should be '
       + 'drawn (the lap road thick, the other roads thin), turning with the car as before, and the '
       + 'learner cars near you should show as white dots. Check at a roundabout, in a car park '

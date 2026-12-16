@@ -38,6 +38,8 @@ interface Run {
   resets: number; still: number; share: number; fast: number; slow: number; off: number;
   offMax: number; topKmh: number; overMax: number; hitsSeen: number; prevKmh: number;
   struck: number;
+  // a test's minor faults: the tops (km/h) of each spell over the limit, each wheel-off spell
+  spell: number; speedTops: number[]; offTops: number[]; offCounted: boolean;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
   steps: StepState;
 }
@@ -96,7 +98,8 @@ export function startMission(): void {
   run = { mission, t: 0, hits0: game.car.dmgHits || 0, touches0: game.car.dmgTouches || 0,
     coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
     offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
-    struck: 0, hinted: new Set(), sheet: null,
+    struck: 0, spell: 0, speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
+    sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y) };
 }
 
@@ -181,6 +184,7 @@ function brokenRule(active: Run): MissionWhy | null {
   if (rules.reset && active.resets > 0) return 'reset';
   if (rules.speed && active.fast > rules.speed.graceS) return 'speed';
   if (rules.road && active.off > rules.road.graceS) return 'road';
+  if (rules.minors !== undefined && minorTexts(active).length >= rules.minors) return 'minors';
   return overran(active) ? 'overrun' : null;
 }
 
@@ -212,6 +216,33 @@ function noteStruck(active: Run): void {
 }
 
 /**
+ * A test counts each spell over the limit and each spell with a wheel off the road as one minor
+ * fault (not their totals): the top speed of each spell is kept.
+ * @param active the run
+ * @param kmh the car's speed, km/h
+ * @param dt the step, s
+ */
+function countSpells(active: Run, kmh: number, dt: number): void {
+  const { speed } = active.mission.rules;
+  if (speed && kmh > speed.adviseKmh) {
+    active.spell += dt;
+    if (active.spell >= ADVISE_SPEED_S && active.spell - dt < ADVISE_SPEED_S) {
+      active.speedTops.push(kmh);
+    }
+    if (active.spell >= ADVISE_SPEED_S) {
+      active.speedTops[active.speedTops.length - 1] = Math.max(
+        active.speedTops[active.speedTops.length - 1], kmh);
+    }
+  } else active.spell = 0;
+  const adviseS = active.mission.rules.road?.adviseS ?? ADVISE_ROAD_S;
+  if (active.off === 0) active.offCounted = false;
+  else if (active.off >= adviseS && !active.offCounted) {
+    active.offCounted = true;
+    active.offTops.push(active.off);
+  } else if (active.offCounted) active.offTops[active.offTops.length - 1] = active.off;
+}
+
+/**
  * Counts one step of the car against the rules' numbers.
  * @param active the run
  * @param dt the step, s
@@ -232,6 +263,7 @@ function count(active: Run, dt: number): void {
     active.off = isOff ? active.off + dt : 0;
     active.offMax = Math.max(active.offMax, active.off);
   }
+  if (rules.minors !== undefined) countSpells(active, kmh, dt);
   if (goal.kind === 'stop') {
     active.share = shareInBox(car, boxOf(active.mission)!);
     active.still = kmh < goal.maxKmh ? active.still + dt : 0;
@@ -283,6 +315,7 @@ const HEADLINE: Record<MissionWhy, string> = {
   overrun: 'FAILED: PAST THE END OF THE BOX', speed: 'FAILED: OVER THE SPEED LIMIT',
   road: 'FAILED: OFF THE ROAD', lines: 'FAILED: ACROSS THE NEXT BAY',
   gate: 'FAILED: YOU MISSED A GATE', botched: 'FAILED: BADLY PARKED',
+  weave: 'FAILED: YOU DID NOT WEAVE THE CONES', minors: 'FAILED: TOO MANY MINOR FAULTS',
 };
 
 /**
@@ -325,8 +358,11 @@ function touchAdvice(active: Run): string[] {
     out.push('A LIGHT TOUCH');
   }
   const { brushed } = conesTouched(active);
-  if (rules.cones && brushed) out.push(brushed === 1 ? 'A CONE BRUSHED'
-    : brushed + ' CONES BRUSHED');
+  if (rules.cones && brushed && rules.minors !== undefined) {
+    for (let i = 0; i < brushed; i++) out.push('A CONE BRUSHED');
+  } else if (rules.cones && brushed) {
+    out.push(brushed === 1 ? 'A CONE BRUSHED' : brushed + ' CONES BRUSHED');
+  }
   return out;
 }
 
@@ -337,14 +373,38 @@ function touchAdvice(active: Run): string[] {
  * @returns the advisory lines
  */
 function advisoriesOf(active: Run): SheetLine[] {
+  // (a test's are its MINOR faults)
+  const label = active.mission.rules.minors !== undefined ? 'MINOR' : 'ADVISORY';
+  return minorTexts(active, true).map((text) => ({ label, value: text, ok: true,
+    advisory: true }));
+}
+
+/**
+ * Every minor fault or advisory of a run so far, as the texts the sheet lists.
+ * @param active the run
+ * @param isFinal the run is over (the nose over a line is listed then, not counted live)
+ * @returns the texts
+ */
+function minorTexts(active: Run, isFinal = false): string[] {
   const { rules } = active.mission, out = touchAdvice(active);
-  if (rules.speed && active.slow >= ADVISE_SPEED_S) out.push('OVER ' + mphOf(rules.speed.adviseKmh)
-    + ' MPH FOR ' + active.slow.toFixed(1) + ' S (TOP ' + mphOf(active.topKmh) + ' MPH)');
-  if (rules.road && active.offMax >= ADVISE_ROAD_S) out.push('A WHEEL OFF THE ROAD ('
-    + active.offMax.toFixed(1) + ' S)');
-  if (active.overMax > OVERRUN_TOL_M) out.push('NOSE OVER THE LINE');
+  const isTest = rules.minors !== undefined;
+  if (isTest && rules.speed) {
+    for (const top of active.speedTops) out.push('OVER ' + mphOf(rules.speed.adviseKmh)
+      + ' MPH (TOP ' + mphOf(top) + ' MPH)');
+  } else if (rules.speed && active.slow >= ADVISE_SPEED_S) {
+    out.push('OVER ' + mphOf(rules.speed.adviseKmh) + ' MPH FOR ' + active.slow.toFixed(1)
+      + ' S (TOP ' + mphOf(active.topKmh) + ' MPH)');
+  }
+  if (isTest && rules.road) {
+    for (const spell of active.offTops) {
+      out.push('A WHEEL OFF THE ROAD (' + spell.toFixed(1) + ' S)');
+    }
+  } else if (rules.road && active.offMax >= ADVISE_ROAD_S) {
+    out.push('A WHEEL OFF THE ROAD (' + active.offMax.toFixed(1) + ' S)');
+  }
+  if (isFinal && active.overMax > OVERRUN_TOL_M) out.push('NOSE OVER THE LINE');
   out.push(...active.steps.advice.values());
-  return out.map((text) => ({ label: 'ADVISORY', value: text, ok: true, advisory: true }));
+  return out;
 }
 
 /**
@@ -366,13 +426,22 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   else out.push({ label: 'THE LAP', value: why === 'done' ? 'DONE' : 'NOT FINISHED',
     ok: why === 'done' });
   out.push(...touchLines(active, why));
-  if (rules.road) out.push({ label: 'OFF THE ROAD', value: active.offMax.toFixed(1) + ' S (MAX '
-    + rules.road.graceS + ' S)', ok: why !== 'road' });
-  if (rules.speed) out.push({ label: 'OVER ' + mphOf(rules.speed.failKmh) + ' MPH',
-    value: active.fast.toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)', ok: why !== 'speed' });
+  // (a test shows the road and speed rows only when one of them failed it: room for the minors)
+  const isTest = rules.minors !== undefined;
+  if (rules.road && (!isTest || why === 'road')) {
+    out.push({ label: 'OFF THE ROAD', value: active.offMax.toFixed(1) + ' S (MAX '
+      + rules.road.graceS + ' S)', ok: why !== 'road' });
+  }
+  if (rules.speed && (!isTest || why === 'speed')) {
+    out.push({ label: 'OVER ' + mphOf(rules.speed.failKmh) + ' MPH',
+      value: active.fast.toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)',
+      ok: why !== 'speed' });
+  }
   // (one rounding for the time everywhere: a tenth)
   out.push({ label: 'TIME', value: active.t.toFixed(1) + ' S', ok: true });
-  if (why === 'done') out.push(...advisoriesOf(active));
+  if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
+    value: minorTexts(active).length + ' (FAIL AT ' + rules.minors + ')' });
+  if (why === 'done' || rules.minors !== undefined) out.push(...advisoriesOf(active));
   return out;
 }
 
@@ -385,8 +454,10 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
 function makeSheet(active: Run, why: MissionWhy): MissionSheet {
   const mission = active.mission, lines = linesOf(active, why);
   const advice = lines.filter((line) => line.advisory).length;
-  const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1
-    ? ' ADVISORY' : ' ADVISORIES') : HEADLINE[why];
+  const [one, many] = mission.rules.minors !== undefined
+    ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];
+  const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1 ? one : many)
+    : HEADLINE[why];
   return { id: mission.id, title: mission.title, pass: why === 'done', why, headline, lines,
     timeS: active.t, next: why === 'done' ? mission.next ?? null : null };
 }

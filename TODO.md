@@ -30,7 +30,7 @@ D. MISSIONS ROUND 2 + MISSION 5: reorder to 1 pull away, 2 lap, 3 CONE SLALOM th
 7. AI HANDBRAKE TURNS on tight rally hairpins (one AI, skill-timed).
 8. PIXEL-ART LEVEL THUMBNAILS: three samples first (Castle Cum, a WRC stage, a Dakar stage), behind a switch.
 9. TYRE RANGE: audit what we have, then a tier proposal (budget / mid / premium / track) for the owner; better ranges last a little longer.
-LATER: Test Centre mission 5 + licence + gating; street drift series; Mugellow gravel traps; more tracks; Story car shops; DRIFT angle work if round 6 falls short.
+LATER: Test Centre licence + gating (mission 5 is built behind ?tcmissions2: the owner phone-tests it); street drift series; Mugellow gravel traps; more tracks; Story car shops; DRIFT angle work if round 6 falls short.
 
 WAITING ON THE OWNER'S VERDICT (on test): hockenheim, mugello, upvariety, startsound, rotary, racegrip, saltwear, fluidsoak, estonia (signs first), softedge (fix first), tclicence/lplates/lroof, buildlist, parkedsys, names, racenum, resultspen, dakar456, driftrec.
 PASSED 12-15 (default): colours3, aiwide, turinirework, wrclabel, stones2, the new cars (batch 15 race rows, batch 16 drift cars + driftspec, batch 17; 28 switches, worker DH).

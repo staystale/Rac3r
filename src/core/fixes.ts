@@ -187,6 +187,13 @@ export const FIX = {
   // centreline ahead, and the learner cars near you as dots (hud/minimapSite.ts); other levels'
   // minimaps are unchanged; off, as before
   tcminimap: atLoad('tcminimap'),
+  // ?tcmissions2=1 (with ?tcmap=1; owner 12-16: "the missions get progressively harder", "the
+  // 5th, the full test"): the Test Centre's missions in a new order - 1 pull away and stop, 2 the
+  // lap, 3 the CONE SLALOM (cones only, no painted route line, weave through then stop in a box),
+  // 4 PARKING, 5 THE TEST (the examiner's route: pull away, the zebra, roundabouts, a hill start,
+  // a parallel park, back to the office; majors fail at once, five minors fail) (missions/
+  // testcentre.ts); off, the four missions as they were
+  tcmissions2: atLoad('tcmissions2'),
   // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same
