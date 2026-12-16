@@ -424,6 +424,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'bend, runs off the road more than before, or anything different with the switch off.',
   },
   {
+    id: 'leakends',
+    added: '2026-12-16',
+    name: 'Radiator and oil leaks from the end of the car where they are: a mid or rear engine '
+      + 'now leaks from a tail hit',
+    where: 'Test link + &leakends=1&dev=1: any mid-engined car (an F1 car, a Lambo, a '
+      + 'rear-engined Fyat 126) in a race or Test mode',
+    try: 'Hit a wall tail first at 100 km/h: the engine dies (as before) and now the radiator '
+      + 'water and the oil also drain (dev readout, water and oil gauges, steam from the back). '
+      + 'Hit it nose first: no leak from the radiator of a tail radiator car. A front-engined '
+      + 'hatch behaves as before.',
+    wrong: 'A front-engined car that leaks from a tail hit, a mid-engined car with no leak after a '
+      + 'tail hit, or anything different with the switch off.',
+  },
+  {
     id: 'tyrerange',
     added: '2026-12-16',
     name: 'The tyre range: five new brands, ten new tyres, prices that track the result, tyres '

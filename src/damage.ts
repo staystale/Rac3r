@@ -19,7 +19,8 @@ import { levelStingers, tyresOnStinger } from './world/stingers.ts';
 import { LEVEL } from './world/state.ts';
 import { crashSpill, rollSpill } from './world/tankspill.ts';
 import { loadRoll, loadStruck, takeStruck } from './physics/cargoloose.ts';
-import { sumpAt } from './physics/leakplaces.ts';
+import { sumpAt, leakShares } from './physics/leakplaces.ts';
+import { FIX } from './core/fixes.ts';
 import { crashDebris, wheelBits, rollParts, crushedEngine, dragPull } from './world/debris.ts';
 import { mendHanging, stepHanging, type HangCar } from './world/hanging.ts';
 import { stepFaults, type FaultCar } from './physics/faults.ts';
@@ -243,6 +244,25 @@ function hardHitCorners(
 }
 
 /**
+ * A hard hit's cracks: the radiator and the sump from the corners' shares.
+ * @param car the car
+ * @param size the hit's damage and the scale on the radiator's crack
+ * @param weights the corner shares
+ * @param rnd the random source
+ */
+function crackLeaks(car: DamagedCar & EngineCar, size: { amt: number; radiator: number },
+  weights: number[], rnd: () => number): void {
+  const { amt, radiator } = size;
+  if (!FIX.leakends) {
+    crackOnHit(car, amt * Math.max(weights[0], weights[1]) * radiator, rnd);
+    return;
+  }
+  // (?leakends: each at its own end of the car: a tail or side radiator, a mid or rear engine)
+  const ends = leakShares(car.spec.id || '', weights);
+  crackOnHit(car, amt * ends.radiator * radiator, rnd, amt * ends.sump * radiator);
+}
+
+/**
  * How a hit lands: a post hit hard enough to be an impact (physics/posthit.ts) by its closing
  * speed in the spot it struck, else the flat rule (the speed change, shared by direction).
  * @param post this step's post hit, or null
@@ -399,8 +419,7 @@ export function hit(
   if (Math.abs(lateral) > 0.6) car._sideKick = sideKick(car, vx0, vy0, lateral, deltaV);
   hardHitCorners(hurt, amt, weights, endW, rnd, punctureK);
   // the radiator (and the sump) sit behind the front: the harder-hit front corner's share
-  crackOnHit(hurt as DamagedCar & EngineCar, amt * Math.max(weights[0], weights[1]) * radiator,
-    rnd);
+  crackLeaks(hurt as DamagedCar & EngineCar, { amt, radiator }, weights, rnd);
   // a big crash spills oil (world/oil.ts)
   // (?crashspill: more if the hit was at the engine's end of the car)
   crashSpill(car as never, amt, rnd, engineShare(car, weights), { fore, lateral });

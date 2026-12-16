@@ -51,3 +51,19 @@ export function isRadiatorExposed(carId: string, partLost: string | undefined): 
   if (where === 'sides') return lost('wing', [2, 3]);
   return lost('bonnet', [0, 1]) || lost('bumper', [0, 1]);
 }
+
+/**
+ * The harder-hit corner of the pair at the radiator's end and of the pair at the engine's end
+ * (?leakends): a nose radiator and a front engine read the front pair, a tail or side radiator
+ * (the mid-engined cars') and a mid or rear engine the rear pair - the ends the leaks' places
+ * above use.
+ * @param carId the car's id
+ * @param weights the four corners' shares of the hit
+ * @returns the radiator's and the sump's corner share
+ */
+export function leakShares(carId: string, weights: number[]): { radiator: number; sump: number } {
+  const base = String(carId).split('#')[0];
+  const front = Math.max(weights[0], weights[1]), rear = Math.max(weights[2], weights[3]);
+  return { radiator: bitsOf(base).radiator === 'front' ? front : rear,
+    sump: sumpAt(base) > 0 ? front : rear };
+}
