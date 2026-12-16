@@ -7,7 +7,7 @@
 //     failS seconds in a row, or the wrong way along a one-way road or round a roundabout for
 //     more than wrongWayS: FAILED, YOU DROVE ON THE WRONG SIDE OF THE ROAD.
 // Not judged: in a junction's zone (a turn across the road is right there), under SLOW_MPS or
-// reversing (a park, a hill start), while a learner's shove carries the car (?tcfault), and while
+// reversing (a park, a hill start), and while
 // OVERTAKING A STOPPED CAR: a parked or standing car in the car's own half of the road, from
 // BEHIND_M behind the car to AHEAD_M ahead, lets it pass over the line, for at most OVERTAKE_MAX_S
 // seconds on the wrong side in a row (a longer spell is judged like any other).
@@ -123,10 +123,10 @@ function countWrongWay(state: KeepState, side: RoadSide | null, dt: number,
   if (side && side.isAgainst && state.wrongWayS > limitS) state.wrongWayRound = side.isRound;
 }
 
-/** @returns whether the car is driving along a road (not manoeuvring, reversing or shoved) */
-function isJudged(car: KeepCar, speedMps: number, isCarried: boolean): boolean {
+/** @returns whether the car is driving along a road (not manoeuvring or reversing) */
+function isJudged(car: KeepCar, speedMps: number): boolean {
   const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
-  return speedMps >= SLOW_MPS && along >= 0 && !isCarried;
+  return speedMps >= SLOW_MPS && along >= 0;
 }
 
 /**
@@ -137,13 +137,12 @@ function isJudged(car: KeepCar, speedMps: number, isCarried: boolean): boolean {
  * @param stopped the parked and standing cars' places
  * @param dt the step, s
  * @param rules the rule's numbers
- * @param isCarried true while a learner's shove carries the car (not judged)
  */
 export function stepKeepLeft(state: KeepState, level: Level, car: KeepCar,
   stopped: { x: number; y: number }[], dt: number,
-  rules: { minorS: number; failS: number; wrongWayS: number }, isCarried: boolean): void {
+  rules: { minorS: number; failS: number; wrongWayS: number }): void {
   const speedMps = Math.hypot(car.vx, car.vy);
-  const side = isJudged(car, speedMps, isCarried)
+  const side = isJudged(car, speedMps)
     ? roadSideAt(level, car.x, car.y, car.vx / speedMps, car.vy / speedMps) : null;
   state.judged = !!side && !side.isAtJunction;
   // (round a roundabout the way is judged even in its junction zone: it is all junctions)

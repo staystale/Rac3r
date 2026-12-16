@@ -40,9 +40,6 @@ export interface RoamCar {
   isLeaving: boolean;
   // the clock a yield (backing off from a car face to face, ai/roamBusy.ts) lasts to
   yieldUntil: number;
-  // the yield is a back-off after it hit you (?tcfault): the reverse pedal alone, no throttle (in
-  // reverse the throttle brakes - physics/powertrain.ts)
-  isHitBackOff: boolean;
 }
 
 /** What the tools read of the roaming traffic. */
@@ -129,8 +126,7 @@ export function makeRoamCar(ctx: TrafficCtx, world: RoamWorld, body: TrafficVehi
   const car = body ?? learnerBody(ctx, data);
   return { car, host, route: null, at: 0, nodeAt: 0, isParkLeg: false,
     vWant: pace[0] + ctx.rnd() * (pace[1] - pace[0]), stillS: 0, holdS: 0, holding: false,
-    blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false, yieldUntil: 0,
-    isHitBackOff: false };
+    blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false, yieldUntil: 0 };
 }
 
 /**

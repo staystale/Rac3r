@@ -14,11 +14,9 @@ import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
-import { backOffAfterHit, busyPlanOf, carsInWay, clearNodeNear, isQueueHead, parkExtras,
-  stepYield }
+import { busyPlanOf, carsInWay, clearNodeNear, isQueueHead, parkExtras, stepYield }
   from './roamBusy.ts';
 import { FIX } from '../core/fixes.ts';
-import { isAtFault, takeFault } from '../contactfault.ts';
 import { clearTakenBays } from './parkPick.ts';
 import { joiningNode, keepRoadTo, randomNode } from './roamRoads.ts';
 import { isGateBusy } from './roadGates.ts';
@@ -420,9 +418,7 @@ function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt:
   }
   roamCar.parkedAt = 0;
   roamCar.isLeaving = false;
-  // (?tcfault: a car that hit you is yielding too, busy site or not)
-  if ((world.busy || roamCar.yieldUntil > world.clock)
-    && stepYield(world, roamCar, cars, dt)) return;
+  if (world.busy && stepYield(world, roamCar, cars, dt)) return;
   cap = Math.min(cap, out.cap);
   roamStep(world, roamCar, cars, cap, dt);
   const still = Math.hypot(car.vx, car.vy) < 0.3;
@@ -505,20 +501,6 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
 }
 
 /**
- * A learner whose last contact was with you, and made by it, backs off (?tcfault: the rule is
- * contactfault.ts isAtFault, the one the missions use for you).
- * @param world the roaming traffic
- * @param roamCar the learner
- * @param player the player's car
- */
-function noteHitOnPlayer(world: RoamWorld, roamCar: RoamCar, player: TrafficVehicle): void {
-  const note = takeFault(roamCar.car);
-  if (note && note.other === player && isAtFault(note.own, note.far)) {
-    backOffAfterHit(world, roamCar);
-  }
-}
-
-/**
  * One step of the roaming traffic.
  * @param ctx the traffic
  * @param dt the step, s
@@ -536,9 +518,6 @@ export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle): v
     world.byBody.clear();
     for (const roamCar of world.cars) world.byBody.set(roamCar.car, roamCar);
   }
-  for (const roamCar of world.cars) {
-    if (FIX.tcfault) noteHitOnPlayer(world, roamCar, player);
-    stepOne(world, roamCar, cars, dt);
-  }
+  for (const roamCar of world.cars) stepOne(world, roamCar, cars, dt);
   stepBalance(ctx, world, player);
 }
