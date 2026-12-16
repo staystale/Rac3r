@@ -36,6 +36,7 @@ await page.evaluate(() => {
       reverse: 0, shiftUp: false, shiftDown: false };
     const speed = Math.hypot(car.vx, car.vy);
     st.n++;
+    if (car._cfWith && !st.cf) st.cf = { own: +car._cfOwn.toFixed(2), other: +car._cfOther.toFixed(2) };
     // a forced learner: its velocity is held each step until it has touched a car
     if (st.force) {
       const lc = st.force.car;
@@ -84,12 +85,13 @@ const sheetText = () => page.evaluate(() => {
 async function launch(mission, learners) {
   await page.evaluate(([missionId, share]) => {
     window.__ee.plan = { kind: 'hold' };
-    window.__ee.force = null; window.__ee.watch = null; window.__ee.along = undefined;
+    window.__ee.force = null; window.__ee.watch = null; window.__ee.along = undefined; window.__ee.cf = null;
     const root = document.querySelector('#menu');
     root.className = 'gone'; root.innerHTML = '';
     window.__game.launch('testcentre', 'kiya-pickanto', { mission: missionId, learners: share });
   }, [mission, learners]);
   await page.waitForTimeout(2500);
+  await page.evaluate(() => { window.__ee.h0 = window.__game.car.dmgHits || 0; window.__ee.t0 = window.__game.car.dmgTouches || 0; });
 }
 async function waitSheet(maxS) {
   const t0 = Date.now();
@@ -114,7 +116,8 @@ const stage = (dx, dy, heading, speed) => page.evaluate(async ([ox, oy, hh, vv])
 }, [dx, dy, heading, speed]);
 const state = () => page.evaluate(() => {
   const car = window.__game.car, lc = window.__ee.learner;
-  return { hits: car.dmgHits || 0, touches: car.dmgTouches || 0, v: +Math.hypot(car.vx, car.vy).toFixed(2),
+  const world = window.__game.traffic.roamWorld(), roam = lc && world.cars.find((one) => one.car === lc);
+  return { cf: window.__ee.cf, yieldLeft: roam ? +(roam.yieldUntil - world.clock).toFixed(2) : null, hits: (car.dmgHits || 0) - window.__ee.h0, touches: (car.dmgTouches || 0) - window.__ee.t0, v: +Math.hypot(car.vx, car.vy).toFixed(2),
     x: +car.x.toFixed(1), y: +car.y.toFixed(1),
     learnerMinAlong: window.__ee.along === undefined ? null : +window.__ee.along.toFixed(2),
     learnerV: lc ? +Math.hypot(lc.vx, lc.vy).toFixed(2) : null };
@@ -129,7 +132,9 @@ if (wanted('rear')) {   // stopped at the start, hit from behind at 8 m/s
   await launch('tc1', 0.1);
   await page.waitForTimeout(500);
   await stage(-9, 0, 0, 8);
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(1500);
+  console.log('rear t+1.5 s', JSON.stringify(await state()));
+  await page.waitForTimeout(1000);
   const mid = await state();
   const sheetEarly = await sheetText();
   await driveToBox();
@@ -169,8 +174,14 @@ for (const [name, pv, lv] of [['nose-2-1', 2, 1], ['nose-1-2', 1, 2], ['nose-1.5
   await stage(20 + pv * 3, 0, Math.PI, lv);
   await page.evaluate((vv) => { window.__ee.plan = { kind: 'speed', v: vv }; }, pv);
   await page.waitForTimeout(8000);
-  const text = (await sheetText()) || 'no sheet (run goes on)';
-  console.log(`${name}: player ${pv} m/s, learner ${lv} m/s -> ${JSON.stringify(await state())} ${text.slice(0, 160)}`);
+  const mid = await state();
+  let text = await sheetText();
+  if (!/PASSED|FAILED/.test(text)) {
+    await page.evaluate(() => { window.__ee.learner.vx = 0; window.__ee.learner.vy = 0; });
+    await set({ kind: 'goto', tx: -125, ty: -100, v: 5, stopAt: true, margin: 1.5 });
+    text = (await waitSheet(45)) || 'no sheet';
+  }
+  console.log(`${name}: player ${pv} m/s, learner ${lv} m/s -> at 8 s ${JSON.stringify(mid)} | END: ${text.slice(0, 330)}`);
   results.push({ name, ok: true });
 }
 if (wanted('lap')) {   // RUNS laps with the traffic at 100 %
