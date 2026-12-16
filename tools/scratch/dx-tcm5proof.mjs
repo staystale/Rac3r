@@ -502,8 +502,9 @@ if (wanted('m5_retry')) {
   await page.evaluate(() => window.__game.reset());
   await set({ kind: 'idle' });
   const failed = await waitSheet(20);
-  await page.evaluate(() => { const one = [...document.querySelectorAll('#menu button, #menu div')]
-    .find((el) => /^RETRY/.test(el.textContent.trim())); one.click(); });
+  await idle(800);
+  await page.evaluate(() => { for (const one of document.querySelectorAll('#menu button')) {
+    if (/RETRY/.test(one.innerText)) one.click(); } });
   await idle(3000);
   const now = await page.evaluate(async () => { const eng = await import('/src/missions/engine.ts');
     return { id: eng.chosenMission().id, progress: eng.missionProgress(), running: eng.missionRunning() }; });
