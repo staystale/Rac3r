@@ -61,6 +61,16 @@ await page.evaluate(() => {
       const lc = st.watch;
       st.along = Math.min(st.along ?? 0, lc.vx * Math.cos(lc.heading) + lc.vy * Math.sin(lc.heading));
     }
+    if (plan.kind === 'steeroff') return { ...base, steer: plan.steer, throttle: clamp((plan.v - speed) * 0.5, 0, 1) };
+    {
+      const surfs = car.wheelSurf || [];
+      if (surfs.some((one) => one && one.id !== undefined && one.id !== 'tarmac')) st.offFrames = (st.offFrames || 0) + 1;
+      // settle: time from the first hit until the sideways speed and yaw rate are small again
+      const sideV = Math.abs(-car.vx * Math.sin(car.heading) + car.vy * Math.cos(car.heading));
+      if (st.hitAt && !st.settledAt && performance.now() - st.hitAt > 200 && sideV < 0.5 && Math.abs(car.yawRate) < 0.2) st.settledAt = performance.now();
+      if (!st.hitAt && st.lastHits !== undefined && (car.dmgHits || 0) > st.h0Seen) st.hitAt = performance.now();
+      st.h0Seen = st.h0Seen ?? (car.dmgHits || 0);
+    }
     if (plan.kind === 'hold') return { ...base, brake: 1, handbrake: 1 };
     if (plan.kind === 'speed') return { ...base, throttle: clamp((plan.v - speed) * 0.5, 0, 1),
       brake: clamp((speed - plan.v) * 0.7, 0, 1) };
@@ -99,7 +109,7 @@ const sheetText = () => page.evaluate(() => {
 async function launch(mission, learners) {
   await page.evaluate(([missionId, share]) => {
     window.__ee.plan = { kind: 'hold' };
-    window.__ee.force = null; window.__ee.watch = null; window.__ee.along = undefined; window.__ee.cf = null; window.__ee.cfs = []; window.__ee.hitLog = []; window.__ee.lastHits = undefined;
+    window.__ee.force = null; window.__ee.watch = null; window.__ee.along = undefined; window.__ee.cf = null; window.__ee.cfs = []; window.__ee.hitLog = []; window.__ee.offFrames = 0; window.__ee.hitAt = 0; window.__ee.settledAt = 0; window.__ee.h0Seen = undefined; window.__ee.lastHits = undefined;
     const root = document.querySelector('#menu');
     root.className = 'gone'; root.innerHTML = '';
     window.__game.launch('testcentre', 'kiya-pickanto', { mission: missionId, learners: share });
@@ -129,6 +139,20 @@ const stage = (dx, dy, heading, speed, pinned = false) => page.evaluate(async ([
   st.watch = learner; st.along = 0; st.learner = learner;
   return { x: learner.x, y: learner.y };
 }, [dx, dy, heading, speed, pinned]);
+// the nearest learner placed (along, lat) from the player in its own frame, heading turned by
+// turn rad from the player's, moving at speed along its heading until it touches a car
+const stageRel = (along, lat, turn, speed) => page.evaluate(async ([al, la, tu, vv]) => {
+  const { reset } = await import('/src/vehicle.ts');
+  const game = window.__game, st = window.__ee, car = game.car;
+  const learner = game.traffic.roamWorld().cars[0].car;
+  const hh = car.heading + tu;
+  reset(learner, car.x + al * Math.cos(car.heading) - la * Math.sin(car.heading),
+    car.y + al * Math.sin(car.heading) + la * Math.cos(car.heading), hh);
+  learner.vx = vv * Math.cos(hh); learner.vy = vv * Math.sin(hh);
+  st.force = { car: learner, vx: learner.vx, vy: learner.vy, hits0: car.dmgHits || 0, pin: null };
+  st.watch = learner; st.along = 0; st.learner = learner;
+  st.hitAt = 0; st.settledAt = 0; st.h0Seen = car.dmgHits || 0; st.offFrames = 0;
+}, [along, lat, turn, speed]);
 const progress = () => page.evaluate(async () => (await import('/src/missions/engine.ts')).missionProgress());
 const state = () => page.evaluate(() => {
   const car = window.__game.car, lc = window.__ee.learner;
@@ -222,6 +246,33 @@ if (wanted('lap')) {   // RUNS laps with the traffic at 100 %
     console.log(`run ${run + 1}: ${text.slice(0, 200)} | learnerHits ${prog ? prog.learnerHits : '?'} | last learner contact: ${prog ? prog.lastContact : '?'} | ${log}`);
   }
   console.log('TALLY (fault ' + (FAULT ? 'on' : 'off') + '): ' + JSON.stringify(tally));
+}
+// the shove: a learner hits the lapping player from the side (4.5 m/s on a player at 3.2 m/s) and
+// pushes it toward the edge; side +1 / -1 is the player's left / right
+for (const side of [1, -1]) {
+  if (!wanted(side > 0 ? 'shove+' : 'shove-')) continue;
+  await launch('tc2', 0.1);
+  await set({ kind: 'ring', v: 3.2 });
+  await page.waitForTimeout(6000);
+  await stageRel(4, side * 7, -side * Math.PI / 2, 4.5);
+  await page.waitForTimeout(7000);
+  const text = (await sheetText()) || 'no sheet (run goes on)';
+  const info = await page.evaluate(() => ({ off: window.__ee.offFrames, settle: window.__ee.settledAt && window.__ee.hitAt ? +((window.__ee.settledAt - window.__ee.hitAt) / 1000).toFixed(2) : null }));
+  console.log(`shove${side > 0 ? '+' : '-'} ${FAULT ? 'on' : 'off'}: ${JSON.stringify(info)} engine ${JSON.stringify(await progress())} | ${text.slice(0, 200)}`);
+}
+// own fault after the window: a rear-end hit on the lapping player, then 4.5 s later it steers off
+if (wanted('ownoff')) {
+  for (const side of [1, -1]) {
+    await launch('tc2', 0.1);
+    await set({ kind: 'ring', v: 3.2 });
+    await page.waitForTimeout(6000);
+    await stageRel(-8, 0, 0, 8);
+    await page.waitForTimeout(4500);
+    const before = (await sheetText()) || 'no sheet';
+    await set({ kind: 'steeroff', steer: side, v: 5 });
+    const text = (await waitSheet(25)) || 'no sheet';
+    console.log(`ownoff side ${side}: before the steer: ${before.slice(0, 60)} | after: ${text.slice(0, 200)} | engine ${JSON.stringify(await progress())}`);
+  }
 }
 console.log('errors:', errors.join(' | ') || 'none');
 console.log('summary:', results.map((one) => (one.ok ? 'ok ' : 'FAIL ') + one.name).join(', '));
