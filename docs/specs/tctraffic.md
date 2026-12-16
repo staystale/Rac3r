@@ -266,3 +266,24 @@ orientation (the main view's, the car pushed ahead), the car's chevron and the p
 were; the lap's fading line is not drawn there (the ring is drawn whole as one of the roads). The
 dots: the roaming learner cars with their engines on, within the window's reach (a parked car is none).
 Other levels run the code they ran (the switch and Level.learners gate it): tools/scratch/eb-mapdiff.mjs.
+
+### 7.4 Frame cost and the other checks (12-16, laptop shared with other jobs, so noisy)
+tools/scratch/eb-frames.mjs: the Test Centre at 844x390, the car parked mid-site, the slider at 100 %
+(startRoam(level, 1)), 20 s of rAF gaps, switch off and on, two rounds interleaved:
+| CPU | | median ms | p95 ms | worst gap ms |
+| x1 | off, off | 17.8, 17.8 | 18.5, 18.5 | 40, 89 |
+| x1 | on, on | 17.8, 17.8 | 18.5, 18.6 | 136, 1584 |
+| x4 (phone class) | off, off | 52.5, 36.5 | 72.1, 123.6 | 204, 179 |
+| x4 (phone class) | on, on | 53.2, 53.7 | 89.7, 90.3 | 517, 498 |
+The median and p95 at x1 are the same (vsync bound, 56 fps); at x4 the laptop's own noise (36-52 ms off)
+is larger than the difference. The worst gaps are longer with the switch on (one 1.6 s stall at x1 in one
+run of the four, 0.5 s at x4 in both): the node trace of the traffic step (eb-busy.mjs, 300 s at 100 %)
+shows the same planning hitches with the switch off (274 ms at 0 s, 198 ms at 54 s) and on (167 ms at 0 s,
+156 ms at 17 s; 19 ticks over 8 ms against 21), so the stalls are the first decisions of cars (route
+fields, bay plans: step 7.1 of the build log) that the two have alike; the 1.6 s stall is not seen in
+node and is one run (the machine was shared): to be re-measured on a quiet machine.
+Hashes with the switches off (PC): worldhash ca54ba4d6066f767... SAME, simhash e5d593308a5e17ac... SAME.
+Page load with both switches on (`_fmload.mjs`, "" and "&tcmap=1&tcpark=1&parkedsys=1&tcbusy=1&tcminimap=1"):
+0 page errors at 844x390 and 390x844. Other levels' minimaps (tools/scratch/eb-mapdiff.mjs: a circuit,
+thruston, and a stage, sweaty-lamb, with and without &tcmap=1&tcminimap=1, the window cut out at both
+sizes, car still): byte for byte IDENTICAL (4 of 4).
