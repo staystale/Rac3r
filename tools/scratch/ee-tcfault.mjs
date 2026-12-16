@@ -277,6 +277,25 @@ if (wanted('lanes')) {
     }
   }
 }
+// the sheet of a shove that took the car off the road: up to 5 tries, then it steers off on its own
+if (wanted('knock')) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await launch('tc2', 0.1);
+    await set({ kind: 'ring', v: 3.2, lane: -2.7 });
+    await page.waitForTimeout(6000);
+    await stageRel(4, -7, Math.PI / 2, 9);
+    await page.waitForTimeout(5000);
+    const info = await page.evaluate(() => ({ off: window.__ee.offFrames }));
+    const prog = await progress();
+    if (info.off < 20 || !prog.learnerHits) continue;
+    await set({ kind: 'steeroff', steer: 1, v: 5 });
+    const text = await waitSheet(25);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${outDir}/ee-knock-${size.join('x')}.png` });
+    console.log('knock: attempt', attempt + 1, JSON.stringify(info), JSON.stringify(prog), '|', text.slice(0, 420));
+    break;
+  }
+}
 // own fault after the window: a rear-end hit on the lapping player, then 4.5 s later it steers off
 if (wanted('ownoff')) {
   for (const side of [1, -1]) {
