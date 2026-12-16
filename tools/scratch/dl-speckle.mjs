@@ -21,7 +21,7 @@ const query = opt('--q', '&softedge=1&dakar=1&dakar456=1&saltwear=1');
 const OUT = process.env.OUT || 'dl-out';
 
 /** Page side: steps frames, compares each with the one before. */
-async function measure([frames, keep]) {
+async function measure([frames, keep, from, speed]) {
   const game = window.__game, renderer = game.renderer;
   const screen = document.getElementById('c'), ground = document.getElementById('glground');
   const picture = document.createElement('canvas');
@@ -36,7 +36,18 @@ async function measure([frames, keep]) {
     gfx.drawImage(screen, 0, 0);
     return gfx.getImageData(0, 0, picture.width, picture.height);
   };
+  const sub = game.level.subtrack, car = game.car;
+  const place = (dist) => {
+    const pts = sub.pts;
+    let i = 0;
+    while (i < pts.length - 2 && pts[i + 1].dist <= dist) i++;
+    const a = pts[i], b = pts[i + 1], t = Math.max(0, Math.min(1, (dist - a.dist) / ((b.dist - a.dist) || 1)));
+    car.x = a.x + (b.x - a.x) * t; car.y = a.y + (b.y - a.y) * t;
+    car.heading = Math.atan2(b.y - a.y, b.x - a.x);
+    car.vx = Math.cos(car.heading) * speed; car.vy = Math.sin(car.heading) * speed;
+  };
   for (let frame = 0; frame < frames; frame++) {
+    if (speed) place(from + speed * frame / 60);
     window.__rt.step(1);
     const image = grab(), pixels = image.data;
     const devPerMetre = renderer.PPM * renderer.dpr * blockPx;
@@ -123,7 +134,7 @@ try {
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(installDriver);
   await page.evaluate((n) => window.__rt.step(n), +opt('--warm', '120'));
-  const rows = await page.evaluate(measure, [+opt('--frames', '300'), true]);
+  const rows = await page.evaluate(measure, [+opt('--frames', '300'), true, +opt('--from', '200'), +opt('--speed', '20')]);
   const diffs = rows.map((row) => row.diff / row.total * 1e4).sort((a, b) => a - b);
   const pct = (q) => diffs[Math.floor(q * (diffs.length - 1))].toFixed(1);
   console.log(`${level} ${W}x${H} [${query}] frames ${rows.length}: changed px per 10k: median ${pct(0.5)} p95 ${pct(0.95)} max ${pct(1)}; speed ${rows[0]?.kph.toFixed(0)}-${rows.at(-1)?.kph.toFixed(0)} kph; errors ${errors.length}`);
