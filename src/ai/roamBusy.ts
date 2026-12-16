@@ -14,6 +14,7 @@ import { learnerBody } from './roamCar.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { setBayTaken } from './parkPick.ts';
 import { parkOne } from './trafficParked.ts';
+import { nearestNode } from './roadGraph.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import { stepTrafficBody } from './trafficPhys.ts';
 import type { AiCar, TrafficVehicle } from './types.ts';
@@ -29,6 +30,9 @@ const BUSY_TOP_UP_S = 1, BUSY_WAKE_SCALE = 0.4;
 const YIELD_AFTER_S = 5, YIELD_S = 2.5, YIELD_THROTTLE = 0.6;
 // m: the other car must be this near, and in front, to be the one faced
 const FACED_M = 9;
+// m: held-up cars this near each other are one queue; a put-back's place is this clear of any car,
+// searched within this far
+const QUEUE_M = 15, CLEAR_M = 8, CLEAR_SEARCH_M = 80;
 
 /** What the busy site changes of the level's numbers. */
 export interface BusyPlan {
@@ -119,4 +123,38 @@ export function stepYield(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehic
     dt);
   roamCar.stillS = 0;
   return true;
+}
+
+/**
+ * Whether a car held up for long is the head of its queue: no other held-up car within QUEUE_M that
+ * has waited longer (put back one at a time, the rest of a jam moves on by itself).
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @returns true when it is the one to put back
+ */
+export function isQueueHead(world: RoamWorld, roamCar: RoamCar): boolean {
+  for (const other of world.cars) {
+    if (other === roamCar || other.stillS <= roamCar.stillS) continue;
+    if (Math.hypot(other.car.x - roamCar.car.x, other.car.y - roamCar.car.y) < QUEUE_M) return false;
+  }
+  return true;
+}
+
+/**
+ * The graph node nearest a car with no car within CLEAR_M of it (a put-back's place).
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @returns the node's index
+ */
+export function clearNodeNear(world: RoamWorld, roamCar: RoamCar): number {
+  const car = roamCar.car, nodes = world.graph.nodes;
+  let best = nearestNode(world.graph, car.x, car.y), bestDist = Infinity;
+  for (let i = 0; i < nodes.length; i++) {
+    const dist = Math.hypot(nodes[i].x - car.x, nodes[i].y - car.y);
+    if (dist >= bestDist || dist > CLEAR_SEARCH_M) continue;
+    const isClear = !world.scratch.some((other) => other !== car
+      && Math.hypot(other.x - nodes[i].x, other.y - nodes[i].y) < CLEAR_M);
+    if (isClear) { bestDist = dist; best = i; }
+  }
+  return best;
 }

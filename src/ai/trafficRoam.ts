@@ -14,7 +14,7 @@ import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
-import { busyPlanOf, parkExtras, stepYield } from './roamBusy.ts';
+import { busyPlanOf, clearNodeNear, isQueueHead, parkExtras, stepYield } from './roamBusy.ts';
 import { clearTakenBays } from './parkPick.ts';
 import { joiningNode, keepRoadTo, randomNode } from './roamRoads.ts';
 import { isGateBusy } from './roadGates.ts';
@@ -48,6 +48,8 @@ const EXTEND_M = 45;
 // s a car may be still, driving and not held, before it is put back on the road; and when it is
 // held behind a car in its way
 const STUCK_S = 25, STUCK_BEHIND_S = 120;
+// (?tcbusy: s a car held up by cars may wait: the queue's head is put back sooner, ai/roamBusy.ts)
+const BUSY_STUCK_S = 20;
 // m: a leg ends this near its last point, at this speed or less, and the car parks
 const ARRIVE_M = 3.5;
 // m/s a car standing in its bay, engine off, is asleep below this
@@ -235,7 +237,9 @@ function noteNodes(world: RoamWorld, roamCar: RoamCar): void {
  */
 function putBack(world: RoamWorld, roamCar: RoamCar): void {
   const car = roamCar.car, graph = world.graph;
-  const node = graph.nodes[nearestNode(graph, car.x, car.y)];
+  // (?tcbusy: a spot with no car on it, so the put-back starts no new jam)
+  const node = graph.nodes[world.busy ? clearNodeNear(world, roamCar)
+    : nearestNode(graph, car.x, car.y)];
   const edge = node.out.find((out) => !out.link) ?? node.out[0];
   const next = graph.nodes[edge.to];
   reset(car, node.x, node.y, Math.atan2(next.y - node.y, next.x - node.x));
@@ -342,6 +346,18 @@ function pathCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
 }
 
 /**
+ * Whether a car has been still, on the move and not held at a line, for longer than it may be:
+ * a car held up by cars waits longer (the busy site puts back only a queue's head, sooner).
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @returns true when it is to be put back on the road
+ */
+function isOverdue(world: RoamWorld, roamCar: RoamCar): boolean {
+  const patience = roamCar.blocked ? (world.busy ? BUSY_STUCK_S : STUCK_BEHIND_S) : STUCK_S;
+  return roamCar.stillS > patience && (!world.busy || isQueueHead(world, roamCar));
+}
+
+/**
  * One roaming car's step: the parking machine drives it while it parks or leaves; otherwise it
  * roams.
  * @param world the roaming traffic
@@ -373,8 +389,7 @@ function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt:
   roamStep(world, roamCar, cars, cap, dt);
   const still = Math.hypot(car.vx, car.vy) < 0.3;
   roamCar.stillS = still && isMeantMoving(roamCar) ? roamCar.stillS + dt : 0;
-  const patience = roamCar.blocked ? STUCK_BEHIND_S : STUCK_S;
-  if (roamCar.stillS > patience || roamCar.host.state.giveUp) putBack(world, roamCar);
+  if (isOverdue(world, roamCar) || roamCar.host.state.giveUp) putBack(world, roamCar);
 }
 
 /**
