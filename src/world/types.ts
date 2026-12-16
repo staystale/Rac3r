@@ -725,14 +725,13 @@ export interface Lane {
   pts: Point[];
   width: number;
   surface: Surface;
-  out?: number;   // gravel traps only (see Trap)
+  out?: number; oneWay?: boolean;   // out: gravel traps only (see Trap); oneWay: driven as it runs
   _s?: number;   // highway.ts: the road distance it is dropped behind with
   field?: number;   // highway/fields.ts: the field (village) it belongs to
   // a canyon's rock wall (highway/canyon.ts): the rock behind its face, and its strata lines
   band?: Point[]; strata?: Point[][];
   _segs?: { ax: number; ay: number; dx: number; dy: number; l2: number }[];
   _bb?: [number, number, number, number];
-  oneWay?: boolean;   // cars drive it one way, as its points run (a dual carriageway)
 }
 
 // What querySubtrack returns; seg is absent on the no-subtrack early return, null off the grid.

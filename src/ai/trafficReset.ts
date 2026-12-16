@@ -53,7 +53,7 @@ export function resetTraffic(ctx: TrafficCtx, nextLevel: HighwayLevel | null, de
   ctx.police = undefined;
   ctx.wrecks = [];
   ctx.parked = [];
-  ctx.loops = undefined;
+  ctx.roam = undefined;
   ctx.level = nextLevel;
   ctx.list = [];
   ctx.placed = 0;

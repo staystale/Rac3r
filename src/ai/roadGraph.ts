@@ -1,13 +1,14 @@
-// ai/roadGraph.ts - THE ROAD GRAPH OF A LEVEL (?tctraffic; docs/specs/tctraffic.md): the level's own
-// roads (its lanes and its ring) cut into nodes about NODE_M apart and joined at the junctions
+// ai/roadGraph.ts - THE ROAD GRAPH OF A LEVEL (?tctraffic; docs/specs/tctraffic.md): the level's
+// own roads (its lanes and its ring) cut into nodes about NODE_M apart and joined at the junctions
 // where two roads meet, as a directed graph a car can be routed over. Nothing is placed by hand:
-// a lane's points are its centre line; a closed lane is a roundabout (driven the way its points run,
-// clockwise on the screen), the ring is driven the way it runs, a lane marked oneWay one way, any
-// other lane both ways. A junction is where a node of one road lies within JOIN_M of a node of
-// another. Only the roads a car can go round and come back on are kept (the largest strongly
-// connected part, dead-end spurs cut off): a lot's own road and a stub are left to the parking
-// machine, which reaches them from the graph's edge. Made once per level and kept.
+// a lane's points are its centre line; a closed lane is a roundabout (driven the way its points
+// run, clockwise on the screen), the ring is driven the way it runs, a lane marked oneWay one
+// way, any other lane both ways. A junction is where a node of one road lies within JOIN_M of a
+// node of another. Only the roads a car can go round and come back on are kept (the largest
+// strongly connected part, dead-end spurs cut off): a lot's own road and a stub are left to the
+// parking machine, which reaches them from the graph's edge. Made once per level and kept.
 import type { Level } from '../world/types.ts';
+import { roundOf } from './roadGates.ts';
 import type { Point } from '../world/types.ts';
 
 // m: the nodes of a road lie at most this far apart; two nodes of different roads this near are a
@@ -41,6 +42,8 @@ export interface RoadInfo {
   isRing: boolean;
   isLoop: boolean;
   isOneWay: boolean;
+  // a roundabout (a small closed lane)
+  isRound: boolean;
 }
 
 /** The road graph of a level. */
@@ -102,15 +105,17 @@ function centresOf(level: Level): Centre[] {
     if (lane.pts.length < 2) continue;
     const first = lane.pts[0], last = lane.pts[lane.pts.length - 1];
     const isLoop = lane.pts.length > 3 && first[0] === last[0] && first[1] === last[1];
+    // (a roundabout is driven the way its points run, clockwise on the screen)
+    const isRound = !!roundOf(lane);
     out.push({ pts: subdivide(lane.pts), info: { width: lane.width, isRing: false, isLoop,
-      isOneWay: !!lane.oneWay } });
+      isOneWay: !!lane.oneWay || isRound, isRound } });
   }
   const sub = level.subtrack;
   if (sub) {
     const pts = sub.pts.map((point): Point => [point.x, point.y]);
     pts.push(pts[0]);
     out.push({ pts: subdivide(pts), info: { width: sub.width, isRing: true, isLoop: true,
-      isOneWay: true } });
+      isOneWay: true, isRound: false } });
   }
   return out;
 }
@@ -122,21 +127,22 @@ function centresOf(level: Level): Centre[] {
  * @param road its index
  * @returns the index of its first node and how many it made
  */
-function addRoad(nodes: RoadNode[], centre: Centre, road: number): { first: number; count: number } {
+function addRoad(nodes: RoadNode[], centre: Centre, road: number):
+  { first: number; count: number } {
   const info = centre.info, first = nodes.length;
   // (a closed road's last point is its first: not made twice)
   const count = centre.pts.length - (info.isLoop ? 1 : 0);
-  const off = info.isLoop && !info.isRing ? 0 : keepLeftM(info.width);
+  const off = info.isRound ? 0 : keepLeftM(info.width);
   for (let i = 0; i < count; i++) {
     nodes.push({ x: centre.pts[i][0], y: centre.pts[i][1], off, road, out: [] });
   }
   for (let i = 0; i < count; i++) {
     const next = i + 1 < count ? i + 1 : info.isLoop ? 0 : -1;
     if (next < 0) continue;
-    const a = nodes[first + i], b = nodes[first + next];
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    a.out.push({ to: first + next, len, link: false });
-    if (!info.isOneWay) b.out.push({ to: first + i, len, link: false });
+    const here = nodes[first + i], there = nodes[first + next];
+    const len = Math.hypot(there.x - here.x, there.y - here.y);
+    here.out.push({ to: first + next, len, link: false });
+    if (!info.isOneWay) there.out.push({ to: first + i, len, link: false });
   }
   return { first, count };
 }
@@ -148,12 +154,13 @@ function addRoad(nodes: RoadNode[], centre: Centre, road: number): { first: numb
  */
 function joinRoads(nodes: RoadNode[], spans: { first: number; count: number }[]) {
   const linked = new Set<number>();
-  const link = (from: number, to: number) => {
-    const key = from * nodes.length + to;
+  const link = (from: number, target: number) => {
+    const key = from * nodes.length + target;
     if (linked.has(key)) return;
     linked.add(key);
-    const a = nodes[from], b = nodes[to];
-    a.out.push({ to, len: Math.max(0.5, Math.hypot(b.x - a.x, b.y - a.y)), link: true });
+    const here = nodes[from], there = nodes[target];
+    const len = Math.max(0.5, Math.hypot(there.x - here.x, there.y - here.y));
+    here.out.push({ to: target, len, link: true });
   };
   for (let roadA = 0; roadA < spans.length; roadA++) {
     for (let roadB = 0; roadB < spans.length; roadB++) {
@@ -218,8 +225,8 @@ function largestLoopPart(nodes: RoadNode[]): boolean[] {
   const sizes = new Int32Array(comps);
   for (let i = 0; i < count; i++) sizes[comp[i]]++;
   let big = 0;
-  for (let c = 1; c < comps; c++) if (sizes[c] > sizes[big]) big = c;
-  return Array.from(comp, (c) => c === big);
+  for (let part = 1; part < comps; part++) if (sizes[part] > sizes[big]) big = part;
+  return Array.from(comp, (part) => part === big);
 }
 
 /**

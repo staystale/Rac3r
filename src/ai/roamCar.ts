@@ -1,0 +1,112 @@
+// ai/roamCar.ts - THE ROAMING CAR AND THE ROAMING TRAFFIC'S STATE (?tctraffic; ai/trafficRoam.ts):
+// what one roaming car holds, what the traffic holds, and the making of a car (a new roster car, or
+// a bay car the level parked that has been woken).
+import { PAINTS } from './trafficCtx.ts';
+import type { TrafficCtx } from './trafficCtx.ts';
+import { roadCar } from './trafficDrop.ts';
+import { makeRoadHost } from './parkHost.ts';
+import type { ParkHost } from './parkHost.ts';
+import { isGateBusy } from './roadGates.ts';
+import type { RoadGraph } from './roadGraph.ts';
+import type { RoutePath } from './roadRoute.ts';
+import { keepRoadTo } from './roamRoads.ts';
+import type { Balance } from './roamBalance.ts';
+import type { Level } from '../world/types.ts';
+import type { TrafficVehicle } from './types.ts';
+
+/** One roaming car. */
+export interface RoamCar {
+  car: TrafficVehicle;
+  host: ParkHost;
+  route: RoutePath | null;
+  // its place on the route (a point's index) and the last node of the route it has passed
+  at: number;
+  nodeAt: number;
+  // whether the leg it is on ends in a bay
+  isParkLeg: boolean;
+  // m/s it cruises at
+  vWant: number;
+  stillS: number;
+  holdS: number;
+  holding: boolean;
+  blocked: boolean;
+  // taken from a bay of the level (a woken bay car), not made roaming
+  fromBay: boolean;
+  // the clock it parked at, and whether it has been asked to leave
+  parkedAt: number;
+  isLeaving: boolean;
+}
+
+/** What the tools read of the roaming traffic. */
+export interface RoamStats {
+  holds: number;
+  holdSeconds: number;
+  holdTimeouts: number;
+  stuckPutBacks: number;
+  wakes: number;
+  selfWakes: number;
+  legs: number;
+  parkLegs: number;
+  noBay: number;
+  // the graph's nodes cars have driven past
+  visited: Uint8Array;
+  // moving at once, sampled every step: the least, the most, the sum and the steps
+  movingMin: number;
+  movingMax: number;
+  movingSum: number;
+  movingSteps: number;
+}
+
+/** The roaming traffic's state. */
+export interface RoamWorld {
+  cars: RoamCar[];
+  graph: RoadGraph;
+  level: Level;
+  clock: number;
+  balance: Balance;
+  stats: RoamStats;
+  // the cars looked at this step (kept)
+  scratch: TrafficVehicle[];
+  draw: () => number;
+}
+
+/**
+ * Makes one roaming car.
+ * @param ctx the traffic
+ * @param world the roaming traffic
+ * @param body the car's body (a roster car), or null for a new one
+ * @returns the car (not placed)
+ */
+export function makeRoamCar(ctx: TrafficCtx, world: RoamWorld, body: TrafficVehicle | null):
+  RoamCar {
+  const data = world.level.learners!;
+  const host = makeRoadHost(world.level, roadsOf(world), 1 + Math.floor(ctx.rnd() * 1e6));
+  host.state.t = world.clock;
+  const pace = data.paceMps;
+  let car = body;
+  if (!car) {
+    const carId = data.carIds[Math.floor(ctx.rnd() * data.carIds.length) % data.carIds.length];
+    car = roadCar(carId);
+    const paint = PAINTS[Math.floor(ctx.rnd() * PAINTS.length) % PAINTS.length];
+    const looks = (car.spec.looks ?? '') + (ctx.rnd() < data.plateShare ? ',learner,' : '');
+    car.spec = { ...car.spec, paint: paint[0], looks };
+  }
+  return { car, host, route: null, at: 0, nodeAt: 0, isParkLeg: false,
+    vWant: pace[0] + ctx.rnd() * (pace[1] - pace[0]), stillS: 0, holdS: 0, holding: false,
+    blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false };
+}
+
+/**
+ * What a roaming car's parking asks of the graph (shared by all its cars).
+ * @param world the roaming traffic
+ * @returns the answers
+ */
+function roadsOf(world: RoamWorld) {
+  return {
+    keepRoad: (road: number[]) => keepRoadTo(world.graph, road),
+    isJoinBusy: (car: { x: number; y: number }) => isGateBusy({ stopIdx: 0, entryIdx: 0,
+      centreX: car.x, centreY: car.y, radiusM: 0, sense: 0 }, { x: car.x, y: car.y, h: 0, R: 0,
+      turn: 0, mu: 1 }, car as never, world.scratch),
+  };
+}
+
