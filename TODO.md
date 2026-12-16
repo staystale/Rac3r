@@ -16,7 +16,7 @@ DONE TONIGHT: DRIFT ROUND 6 merged (AI tracks the owner's profile; better at eve
 QUEUE, IN ORDER (start each as a slot frees):
 1. (RUNNING, worker DI) TEST CENTRE TRAFFIC REWORK (owner 12-15: "not convinced": the two fixed loops read as a race round the site): cars ROAM - each picks random destinations across ALL the site's roads; they PARK in any lot (forward / reverse / parallel, the shared park core), engine off, wait a random time; ANY parked car can wake and become traffic; when one parks another wakes after a random delay (a natural balance); learner pace, give way, never racing. Built on the existing parker + parkedsys wake (no second system).
 2. DRIFT ROUND 6 STEP 2: the AI learns from the owner's 16 recorded runs (9 finished, 7 mistakes; tools/drifttrace.mjs).
-3. CREST / DIP WARNING SIGNS (one system, from the height profile), then Estonia back to the owner.
+3. CREST / DIP WARNING SIGNS (?crestsign, worker DK, built, on the owner's test list; see NOTES): the owner's phone test decides; then Estonia back to the owner.
 4. DAKAR SPECKLE POPPING (?softedge): one speckle system everywhere, no popping.
 5. CONES CAUGHT ON KERB EDGES: fix in the shared loose-object physics, check every track.
 6. TEST CENTRE MISSIONS: logic check of all four, mission 4 reworked, the leniency rule (fail only over 35 mph; 30-35 an advisory; hits and botched parking fail).

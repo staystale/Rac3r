@@ -6,6 +6,7 @@ import { hash2d, parkMiller } from "../core/random.ts";
 import { SPRITE_PPM, fxRandom } from "./shared.ts";
 import type { Cam, Chip, RenderCone, RenderTape, TapeCar, TapeGame, View } from "./types.ts";
 import { drawBanger, drawCaravan, drawPodium, drawLooseProp } from "./objectsProps.ts";
+import { drawCrestBoard } from './crestsign.ts';
 import { drawStackShadow } from "./stackshadow.ts";
 import { pdisc, tyreSprite } from "./tyresprite.ts";
 import type { ObjSprite } from "./tyresprite.ts";
@@ -642,6 +643,7 @@ function drawChevron(env: ObjectsCtx, cone: RenderCone, ppm: number, rect: RectF
   const { view } = env, down = cone.down;
   const arrows = cone.paint || '#f2c21b', fallen = cone.paint ? shade(cone.paint, 0.72) : '#b08c14';
   view.ctx.scale(1.6, 1.6);
+  if (cone.face) { drawCrestBoard(view.ctx, cone, ppm, rect); return; }
   if (down < 0.5) {
     view.ctx.fillStyle = 'rgba(10,12,16,0.32)';
     view.ctx.fillRect(-1.6 * ppm + 0.3 * ppm, -0.25 * ppm + 0.5 * ppm, 3.2 * ppm,

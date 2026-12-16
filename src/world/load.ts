@@ -2,6 +2,7 @@ import { BASE_FLOOR, inStandardFloor, setFloor, setRect } from "./bounds.ts";
 import { cutTapeAtSolids, tooTightForTape } from './tapefair.ts';
 import { looseSmallRocks } from './looserocks.ts';
 import { addSmallStones, moveStonesOffSolids } from './morestones.ts';
+import { crestSignPass } from './crestsigns.ts';
 import { menuCatOf } from './levels/category.ts';
 import { LEVEL, setActiveLevel } from "./state.ts";
 import { SURFACES, SURFACE_TRAP } from "./surfaces.ts";
@@ -323,6 +324,8 @@ export function setLevel(levelId: string, opts: { light?: boolean } = {}): Level
   }
   buildLevel(next);
   setActiveLevel(next);
+  // (the warning boards read the ground of the active level)
+  crestSignPass(next);
   // WORLD SIZE per level
   setFloor(LEVEL.floor || 260);
   applyBounds();
@@ -351,4 +354,5 @@ export function initWorld(): void {
   // access tri before initialization").
   applyBounds();
   prepareLevel();
+  crestSignPass(LEVELS[0]);
 }

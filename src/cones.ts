@@ -74,7 +74,7 @@ function liveAsPlaced(levelObj: LevelObj): Loose {
     r: radiusOf(levelObj),
     // field: a highway field's animals go when the field is cleared
     col: levelObj.col, tape: levelObj.tape, idx: levelObj.idx, field: levelObj.field,
-    paint: levelObj.paint, bare: levelObj.bare,
+    paint: levelObj.paint, bare: levelObj.bare, face: levelObj.face,
     num: levelObj.num,
     // (a stone's chance of being driven over: cones/stones.ts)
     overChance: stoneOverChance(levelObj.kind || ''),

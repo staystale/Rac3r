@@ -72,7 +72,7 @@ export interface Cone {
   num?: string;
   col?: string;
   tape?: string | number;   // load.ts tapePass numbers its tapes
-  idx?: number;
+  idx?: number; face?: string;   // a chevron board's face: 'crest' or 'dip' (crestsigns.ts)
   field?: number;   // highway/fields.ts: a field's animals go when the field is cleared
   wind?: [number, number];   // a tumbleweed's breeze, m/s (highway/canyon.ts)
   bare?: boolean;   // a tyre with no wheel in it, Deaf Valley's (litter.ts)

@@ -321,6 +321,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'switch off.',
   },
   {
+    id: 'crestsign',
+    added: '2026-12-16',
+    name: 'Warning boards before jumps and dips',
+    where: 'Test link + &crestsign=1&estonia=1: Estonian Lift-Off (five jumps), also Ouninpohja, '
+      + 'Killder, Fafe, the Stadium Super Truck tracks',
+    try: 'Drive a stage. Before every big jump (and every deep dip) a yellow board with a black '
+      + 'hump (jump) or trough (dip) stands beside the road, on the outside of the bend or on the '
+      + 'left of a straight. Does it read as "jump ahead" from above in time to lift? Hit one: '
+      + 'it knocks over like a chevron board.',
+    wrong: 'A jump with no board, a board on the road or in a crowd or tree, a board you only '
+      + 'see when you are already on the crest, a board for a bump you do not feel, or anything '
+      + 'different with the switch off.',
+  },
+  {
     id: 'lplates',
     added: '2026-12-14',
     name: 'Learner plates on the Kiya Pickanto',
