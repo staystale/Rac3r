@@ -15,6 +15,12 @@ const check = (label, ok, extra = '') => {
   if (!ok) failed++;
 };
 
+// (the picture also goes to the console as base64, to be rebuilt where the run was started)
+async function shot(page, path) {
+  await page.screenshot({ path });
+  console.log('IMG ' + path.split('/').pop() + ' ' + fs.readFileSync(path).toString('base64'));
+}
+
 const read = (page) => page.evaluate((carId) => {
   const rows = {};
   for (const row of document.querySelectorAll('.prow')) {
@@ -77,7 +83,7 @@ async function fresh(size, prep) {
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   const boot = async () => {
-    await page.goto(`${server.url}/?touch=1&guide=0&rules=0&buildlist=1`);
+    await page.goto(`${server.url}/?touch=1&menu=1&guide=0&rules=0&buildlist=1`);
     await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 30000 });
     await page.waitForTimeout(1500);
   };
@@ -108,7 +114,7 @@ for (const size of [[844, 390], [390, 844]]) {
     check('(a) Hatch class', /HATCH/i.test(after.rows.TYPE), after.rows.CLASS + ' / ' + after.rows.TYPE);
     check('(a) pick stays road, levels kept at 10', after.build === false
       && Object.values(after.levels).every((v) => v === 10));
-    await page.screenshot({ path: `${out}/a-road-maxed-${tag}.png` });
+    await shot(page, `${out}/a-road-maxed-${tag}.png`);
     // the race side reads the pick too
     const mates = await page.evaluate(async (carId) => {
       const cc = await import('/src/carclass.ts'), lv = await import('/src/carlevels.ts');
@@ -141,7 +147,7 @@ for (const size of [[844, 390], [390, 844]]) {
     console.log('  (b) upgraded further', JSON.stringify(after));
     check('(b) still the BTCC build', /BTCC/i.test(after.rows.CAR) && after.build === true,
       after.rows.CLASS + ' / ' + after.rows.TYPE);
-    await page.screenshot({ path: `${out}/b-build-upgraded-${tag}.png` });
+    await shot(page, `${out}/b-build-upgraded-${tag}.png`);
     // switching to the road car sets its levels back
     const road = await goTo(page, /HATCH 1\.5/i, /Ashtray$/i);
     console.log('  (b) switched to road', JSON.stringify(road));
@@ -179,7 +185,7 @@ for (const size of [[844, 390], [390, 844]]) {
     const kept = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('carsim.profile.v1')).build);
     check('(c) answer stored', !!kept && kept['ashtray-j'] === true, JSON.stringify(kept));
-    await page.screenshot({ path: `${out}/c-oldsave-${tag}.png` });
+    await shot(page, `${out}/c-oldsave-${tag}.png`);
     check('(c) page errors 0', errors.length === 0, errors.join('|'));
     await context.close();
   }
