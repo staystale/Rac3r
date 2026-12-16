@@ -5,6 +5,8 @@
 // nothing here is a second system. Brands are the parody names (NOTES register: Michelin =
 // MISHLIN, Yokohama = YOKOHAMMER, Hankook = HANKUK, Cooper = COOPA, Wanli = WANLEE).
 // Every number is an estimate, kept only where tools/scratch/dw-ladder.mjs measured it.
+// Pilot Sporty's tarmac and wet were raised (1.18/1.10 -> 1.24/1.16, owner 12-16: the clear top road
+// tyre).
 import type { Tyre } from './cars.ts';
 
 /** A shop brand header. */
@@ -90,7 +92,7 @@ function newTyres(make: Maker, pirrellyFits: string[]): Tyre[] {
       [1.13, 1.08, 0.98, 0.98, 0.97, 0.93, 0.95, 0.92, 0.92],
       { rims: [15, 20], wearK: 0.95, note: 'sport road tyre: grip and wet manners' }),
     make('ms-sporty', 'mishlin', 'Pilot Sporty', 980, ROAD_RALLY_FITS,
-      [1.18, 1.1, 0.98, 0.98, 0.97, 0.93, 0.95, 0.92, 0.92],
+      [1.24, 1.16, 0.98, 0.98, 0.97, 0.93, 0.95, 0.92, 0.92],
       { rims: [15, 20], opt: [70, 115], peak: 95, cold: 0.88, wearK: 0.8,
         note: 'the best road tyre: grips, lasts, warms quickly' }),
     make('ms-rain', 'mishlin', 'Pilot Rain', 780, ROAD_RALLY_FITS,
