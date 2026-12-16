@@ -46,7 +46,7 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
     if (line.advisory) {
       // (an advisory is a sentence: one cell across the table, wrapping, not a narrow column)
       const note = addElement(grid, 'div', line.label + ': ' + line.value, 'adv');
-      note.style.cssText = 'grid-column:1 / -1;max-width:330px;line-height:1.15';
+      note.style.cssText = 'grid-column:1 / -1;white-space:normal;max-width:310px;line-height:1.15';
       continue;
     }
     const cls = line.ok ? 'me' : 'pen';
