@@ -694,3 +694,71 @@ green the round 5 controller), `pic-mistake-844x390.png`.
 `tools/driftprofile.mjs` (the profile and the mistakes from the traces), `tools/scratch/dj-diag.mjs` (one AI run against the profile, samples for the
 pictures), `dj-mist.mjs` (how many runs drew / began a mistake and how they ended), `dj-mistshot.mjs` (finds a run with a given mistake),
 `dj-tandemall.mjs` (the tandem chase with learn on / off).
+
+## 15. Build log 12-16 (DR): the line inside the slide (drift round 7)
+
+Behind `?drift` (the GAINS flag `drLine`, default 1; `drLine` 0 = exactly the round 6 controller); off `?drift` nothing here runs.
+NOTES Decisions 12-15 (one AI, the auto box as it is, the handbrake an AI tool): physics only, no level, category or car name.
+
+### 15.1 The cause (per-step dumps through the first three bends: `tools/scratch/dr-diag.mjs`, `dr-phase.mjs`)
+Round 6 matched his speed and his slide timing but not his line. The line error (the car's offset off the road's middle less his mean
+line at the same lap metre, d4, 16 runs) was 3.3-3.7 m RMS in every phase: while the controller had the car (hold 3.7 m, init 3.3, caught 4.4)
+and while it had not (the grip phase, the racing line of the one AI: 3.3 m, a third of the lap). In a held slide the dump shows why:
+- the LINE TERM IS A SMALL STANLEY CORRECTION ON THE STEERING: `path` is clamped to `pathMax` 0.565 rad and, at 5-8 m of error, sits on the clamp
+  (path 0.56 for 20 m of travel in the dump), and the steering it adds goes through the ANGLE LOOP (`kb` 1.34 per rad of angle error, `kbd`):
+  as soon as the line correction changes the angle, the angle loop turns it back. The line term cannot move the car, only the angle loop
+  can, and that holds the owner's slip, not his line;
+- the two places where the line could be traded for the angle and the speed were nearly zero: `kx` 0.008 per m on the speed plan (a
+  5 m error moves the plan by 4 %) and `kxa` 0.003 rad per m on the aim, which the learner does not even read (`learnAim` takes his slip alone);
+- so the radius of the slide is whatever the speed and the angle give: his slip at a speed that is not his radius. The car comes in
+  inside before the apex (the start phase's full lock at 17-18 m/s: one dump, 2.4 m inside on the straight growing to 4.7 m before the bend) and runs
+  out of the exit to the outside (one dump: 9 m outside, on the road's edge, the angle 0.5 over the 0.36 aimed, the slide caught and the speed
+  lost; deductions 26-29).
+
+### 15.2 The law as built (`ai/driftControl.ts`: `insideError`, `holdControls`, `driftStep`; `ai/driftLearn.ts`: `lineAhead`)
+In the HELD slide only (phase hold; the start, the catch and the grip are as before; outside a slide the steering is as now).
+- LOOK-AHEAD LINE ERROR `e` (m, + = the car is inside of his line, the turn's side): the car's offset now PLUS where its course carries it in
+  `drT` = 0.7 s (speed x sin(course - the road's heading here)), LESS his line `drT x speed` metres ahead (`LearnRef.lineAhead`, with the
+  driver's own style and wander as the line), less the tolerance band (a driver lets a small error go).
+- THE RADIUS OF A HELD DRIFT IS SET BY ITS SPEED (the drift's lateral grip is about 0.62 of mu g, section 2), so the error is traded through
+  the pedal first, the angle second, the way a drifter does: inside = widen = more speed and throttle, less angle; outside = the opposite:
+  - speed plan x (1 + `drS` e), `drS` 0.3 per m, the share capped at +-`drCap` 0.5;
+  - throttle + `drH` e, `drH` 0.1 per m;
+  - angle aimed + `drA` e, `drA` -0.05 rad per m (less angle inside), at most +-`drMax` 0.5 rad.
+  The signs were measured, not assumed (d4, 16 runs, line RMS m / mean points; round 6 = 3.6 / 9.4): angle +0.15 per m: 4.9 / 0.6 (the
+  slide is lost), -0.15: 2.4 / 25 (less angle, line kept, but the angle points fall to 2.2); speed +0.15: 2.9 / 22, -0.15: 3.4 / 9.9; throttle
+  +0.3: 3.3 / 20, -0.3: 3.4 / 6.9.
+- The path term and the angle loop are untouched; the divisions are guarded (the speed floor of the slip, the clamp of `e` to 8 m).
+
+### 15.3 Measured (PC, qualifying table, Ebisoo, 3 seeds (3, 5, 7) x 16 AI x 2 runs = 96 runs a difficulty; `dr-qtab.mjs`; Math.random seeded per cell: a rerun is the same table)
+ROUND 6 (B, `drLine` 0) -> ROUND 7 (kept: `drS` 0.3, `drH` 0.1, `drA` -0.05):
+| diff | finished | drift share | angle pts of 25 | deductions | mean pts (all) | line RMS m (all steps / sliding) | spin / off / stop |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 81 -> 89 % | 7.2 -> 7.2 % | 2.2 -> 2.5 | 33.4 -> 27.0 | 5.6 -> 13.3 | 3.77 -> 3.14 / 5.18 -> 3.81 | 1/15/2 -> 0/11/0 |
+| 1 | 77 -> 90 % | 7.7 -> 8.5 % | 2.3 -> 3.1 | 31.4 -> 25.7 | 6.9 -> 15.8 | 3.73 -> 3.06 / 4.84 -> 3.60 | 4/15/3 -> 2/7/1 |
+| 2 | 81 -> 94 % | 9.5 -> 9.7 % | 3.2 -> 3.8 | 31.3 -> 23.9 | 8.7 -> 20.4 | 3.69 -> 2.63 / 4.72 -> 2.96 | 3/12/3 -> 0/4/2 |
+| 3 | 81 -> 91 % | 10.2 -> 10.9 % | 3.7 -> 4.6 | 30.9 -> 22.4 | 10.4 -> 23.2 | 3.59 -> 2.65 / 4.48 -> 2.74 | 5/9/4 -> 0/8/1 |
+| 4 | 85 -> 92 % | 10.5 -> 11.3 % | 3.8 -> 4.7 | 28.7 -> 22.4 | 14.0 -> 24.0 | 3.25 -> 2.50 / 3.95 -> 2.43 | 7/4/3 -> 5/2/1 |
+Better in every column at every difficulty. (The round 6 column reproduces the section 14.4 numbers: 75/72/84/78/83 %, share 7-10 %, angle 2.2-3.9, deductions 33-29.)
+Two other settings run on the same table (the owner may prefer one; they are `G` values):
+| setting | d0 / d2 / d4 finished | share (d0 / d2 / d4) | angle pts (d0 / d2 / d4) | deductions (d0 / d2 / d4) | mean pts (d0 / d2 / d4) | slide RMS (d0 / d2 / d4) |
+| --- | --- | --- | --- | --- | --- | --- |
+| K2 `drS` 0.5, `drH` 0.15, `drA` -0.1 | 85 / 92 / 85 % | 7.2 / 9.1 / 11.1 | 2.4 / 3.3 / 4.5 | 24.4 / 21.8 / 21.9 | 14.6 / 21.4 / 22.0 | 3.52 / 2.71 / 2.57 |
+| K3 `drS` 0.5, `drH` 0.2, `drA` -0.05 | 91 / 98 / 88 % | 7.8 / 9.9 / 12.1 | 2.9 / 4.0 / 5.2 | 27.5 / 24.2 / 24.0 | 13.4 / 21.5 / 21.8 | 3.63 / 2.70 / 2.63 |
+K3 slides most and has the most angle points (the angle 5.2 of 25 at d4, nearer his 6-12) but spins more at d3-d4 (4 and 6 of 96) and finishes 4 points
+less at d4 than the kept one; K2 spins most (11 of 96 at d4). Kept: K1 (the best finish and points at every difficulty; the owner can ask for K3).
+Look-ahead (laptop, 64 runs pooled): 0.5 s 2.89 m RMS, 0.7 s 2.65, 1.0 s 2.78 (kept 0.7).
+TANDEM (`dr-tandemall.mjs`, 8 AI, seeds 3 and 5, 32 pair runs a difficulty, 160 over the five; round 6 -> round 7): both runs finished 104 -> 125, the lead's mistakes
+28 -> 20, contacts 38 -> 38, passes 46 -> 14, mean proximity 0.71 -> 0.73, chase points 36.8 -> 47.5, lead points 9.6 -> 17.7. The chase code is untouched; the lead falls
+less and holds a line the chaser can follow (the fewer passes: a chaser that is not given a fallen lead to pass). Contacts the same.
+
+### 15.4 What the law does not do (suggestions, not built)
+The remaining line error is mostly OUTSIDE the slide: in the grip phase (a third of the steps, 2.9 m RMS) the one AI follows its racing line,
+not his line, and arrives at the next turn-in 2-5 m off it (picture: the green line 280-420 m, +4 m on the straight). Tracking his line there
+too (his line as the path the grip steering reads, on a drift event only) is the next step; it is a change of what the grip phase steers to, so it
+was not made here ("outside a slide, steer as now").
+
+### 15.5 Tools
+`tools/scratch/dr-qrun.mjs` (one table cell with the line RMS vs his profile, phases of the error; Math.random seeded), `dr-qtab.mjs` (the table), `dr-pc.sh` (a table
+on the PC with the gains as base64), `dr-q1.sh` / `dr-q4.sh` (laptop quick cells: 16 / 64 runs), `dr-diag.mjs` (a per-step dump of one run through a stretch),
+`dr-phase.mjs` (the error by phase), `dr-tandemall.mjs` (the tandem, law off / on), `dr-frame.mjs` (an in-game 844x390 frame).

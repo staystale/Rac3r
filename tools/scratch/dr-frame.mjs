@@ -1,5 +1,7 @@
 // dr-frame.mjs - one in-game frame (844x390) of the AI sliding on Ebisoo: the scripted driver on your car (the one AI with the drift ask).
-// CHECK_PORT=n [OUT=file.png] GB64=<base64 gains> TMIN=14 node tools/scratch/dr-frame.mjs   (screenshot at the first step past TMIN s with 20 deg+ of slip)
+// CHECK_PORT=n [OUT=file.png] POSE=<base64 json from dr-pose.mjs> node tools/scratch/dr-frame.mjs
+// (a PC browser runs at 10 fps with the input held for a whole frame, so a scripted drive is not the AI's own: the car is SET to the pose the node run had at a
+// slide, then the frame is taken; without POSE: the scripted driver, the screenshot at the first step past TMIN s with 20 deg+ of slip)
 const { startServer, launchBrowser } = await import('../lib/browser.mjs');
 const E = process.env, W = 844, H = 390;
 const server = await startServer();
@@ -18,6 +20,17 @@ await page.evaluate(() => { const m = document.querySelector('#menu'); m.classNa
 for (let w = 0; w < 60; w++) { if (await page.$('#menu button.go:not(.is-locked)')) break; await page.waitForTimeout(250); }
 await page.waitForTimeout(500);
 await page.click('#menu button.go');
+if (E.POSE) {
+  await page.waitForTimeout(1500);
+  const pose = JSON.parse(Buffer.from(E.POSE, 'base64').toString());
+  await page.evaluate((q) => { const c = window.__game.car; Object.assign(c, { x: q.x, y: q.y, heading: q.heading, vx: q.vx, vy: q.vy, yawRate: q.yawRate }); }, pose);
+  await page.waitForTimeout(Number(E.WAIT ?? 150));
+  const png0 = await page.screenshot();
+  if (E.OUT) (await import('node:fs')).writeFileSync(E.OUT, png0);
+  console.log('PNG64 ' + png0.toString('base64'));
+  await ctx.close(); await browser.close(); server.stop?.();
+  process.exit(0);
+}
 await page.evaluate(async (seed) => {
   const game = window.__game, circuit = await import('/src/ai/circuit.ts'), traits = await import('/src/ai/traits.ts');
   const drv = circuit.createAIDriver(game.level, traits.aiTraits(4, 0, 1, seed));
