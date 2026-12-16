@@ -7,8 +7,9 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-15 night, owner asleep) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
-- DW worker/tyrerange: TYRE RANGE as proposed (?tyrerange): tiers, 5 new brands, per-tyre wear, Story stock refit about 30.
-- DX worker/mission5: MISSIONS ROUND 2 + MISSION 5 (?tcmissions2): order 1 pull away, 2 lap, 3 cone slalom + stop in a box, 4 parking, 5 the full test.
+- (none: all merged; waiting on the owner)
+DONE 12-16 AFTERNOON: thumbnails for every level + track line + free-roam arrows PASSED (no vehicles, one picture per track, onepicture check); tcmap + tcpark PASSED (Test Centre on the menu; worldhash d23093c0...); ?tyrerange (Pilot Sporty top road tyre, Semi-Slick < Pirrelly Hard < Medium < Soft on a dry circuit); ?hwtracks All Tracks 109; ?tcbusy (10-12 moving, 217 parked, jam rules) + ?tcminimap; ?tcmissions2 (new order + MISSION 5 THE TEST).
+ASKED THE OWNER: (1) learner cars hitting you fail the mission - count only at-fault contacts? (2) 10-12 moving at full enough, or build junction right of way? (3) pass ?parkedsys (breakdowns, fuel, police engine-off on every level)? (4) Monaco yachts back (counted as vehicles)?
 DONE 12-16 DAY: Mugellow gravel traps, AI handbrake turns (?aihandbrake), drift round 7, thumbnails round 2 (?thumbart: simpler Dakar, track-shape line, free-roam arrows), Test Centre traffic slider + smaller paired crest signs + highways as 15 tracks (?hwtracks), PASS 12-16 (projtime, driftevent, drift, tctraffic, tcmissions, conekerb, ghostdodge; worldhash ca54ba4d, simhash e5d59330).
 RUNNING (small, EA worker/smallfix): ALL TRACKS counts the 15 highway roads (?hwtracks); PILOT SPORTY clearly the fastest road tyre (?tyrerange; re-run the ladder).
 THUMBNAILS ALL LEVELS (passed 12-16): the thumbart PASS + 36 circuit pictures MERGED (DY); DZ's 29 stage/rally/hill climb/test ground/highway pictures drawn, being moved onto the scenes/*.mjs list. Owner shown all sheets. Known: the Nerdburgring card name leaves its card by 3-5 px (an old layout issue, not the pictures).
