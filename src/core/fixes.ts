@@ -192,6 +192,13 @@ export const FIX = {
   // over 1 s is a minor, the wrong side for 3 s or the wrong way round a roundabout a fail)
   // (missions/examiner.ts, missions/keepleft.ts); off, everything as before
   tcexaminer: atLoad('tcexaminer'),
+  // ?tcperf=1: the Test Centre's roaming learner cars on a lighter load (ai/roamLod.ts, the
+  // highway's level-of-detail rule): a car out of view, over 60 m from you and alone on a road leg
+  // is carried along its route instead of driven by the tyres and the ground, and goes back to
+  // the physics where the road is straight (or at once when it must); the cars look only at
+  // those within 45 m, the far ones decide every 4th step; the bay plans are kept and spread;
+  // off, everything as before
+  tcperf: atLoad('tcperf'),
   // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same

@@ -30,6 +30,7 @@ import type { RoutePath } from './roadRoute.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import { pursuitInput, stepTrafficBody } from './trafficPhys.ts';
 import { routeFieldOf } from './parkRoute.ts';
+import { beginLod, carsNear, isDue, keepCap, keptCap, mayPlan, notePlan, noteFar, rideFar } from './roamLod.ts';
 import { standingState } from './standing.ts';
 import { rebuildCars } from './trafficSpawn.ts';
 import type { AiCar, TrafficVehicle } from './types.ts';
@@ -192,8 +193,9 @@ function chooseLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): 
 function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]):
   { goal: number; isPark: boolean } {
   const wantsBay = world.draw() < (world.level.learners?.parkShare ?? 0)
-    && world.clock >= world.planAt;
+    && world.clock >= world.planAt && (!FIX.tcperf || mayPlan(world));
   if (wantsBay) world.planAt = world.clock + PLAN_GAP_S;
+  if (wantsBay && FIX.tcperf) notePlan(world);
   const pick = wantsBay && !parkStateOf(roamCar.host).pick
     ? planPark(roamCar.host, roamCar.car as unknown as AiCar,
       { cars: cars as unknown as AiCar[] } as never) : null;
@@ -322,8 +324,11 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
     route = roamCar.route;
     if (!route) return;
   }
-  roamCar.at = placeOn(route, car.x, car.y, roamCar.at);
-  noteNodes(world, roamCar);
+  // (?tcperf: a far car looks for its place and its nodes on every few steps only)
+  if (!FIX.tcperf || isDue(world, roamCar)) {
+    roamCar.at = placeOn(route, car.x, car.y, roamCar.at);
+    noteNodes(world, roamCar);
+  }
   const end = route.pts[route.n - 1];
   const isThere = Math.hypot(end.x - car.x, end.y - car.y) < ARRIVE_M
     || roamCar.at >= route.n - 2;
@@ -336,7 +341,10 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
   if (world.order) world.order.selfWaitS = roamCar.holdS;
   const line = gateCap(roamCar, cars, !!world.busy, world.order);
   noteHold(world, roamCar, line < cap && line < 1.5 && Math.hypot(car.vx, car.vy) < 1.5, dt);
-  driveRoute(roamCar, Math.min(cap, line), dt);
+  // (?tcperf: a far, free car is carried along its route: ai/roamLod.ts)
+  if (!(FIX.tcperf && rideFar(world, roamCar, cars, Math.min(cap, line), GATE_LOOK_M, dt))) {
+    driveRoute(roamCar, Math.min(cap, line), dt);
+  }
   if (isThere && !roamCar.isParkLeg) roamCar.route = null;
 }
 
@@ -403,7 +411,13 @@ function isOverdue(world: RoamWorld, roamCar: RoamCar): boolean {
  */
 function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt: number): void {
   const car = roamCar.car;
-  let cap = pathCap(world, roamCar, cars);
+  let cap: number;
+  if (FIX.tcperf) {
+    // (the cars within 45 m only, and a far car's decision every few steps: ai/roamLod.ts)
+    noteFar(world, roamCar);
+    cap = keptCap(world, roamCar)
+      ?? keepCap(world, roamCar, pathCap(world, roamCar, carsNear(world, roamCar, cars)));
+  } else cap = pathCap(world, roamCar, cars);
   roamCar.blocked = cap < 0.5;
   roamCar.host.state.t = world.clock;
   const out = parkMarked(roamCar.host, car as unknown as AiCar,
@@ -521,10 +535,13 @@ function noteHitOnPlayer(world: RoamWorld, roamCar: RoamCar, player: TrafficVehi
  * @param ctx the traffic
  * @param dt the step, s
  * @param player the player's car
+ * @param visible the renderer's screen test (?tcperf: a car out of view may be carried)
  */
-export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle): void {
+export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle,
+  visible?: (x: number, y: number) => boolean): void {
   const world = ctx.roam;
   if (!world) return;
+  if (FIX.tcperf) beginLod(world, ctx, player, visible);
   world.clock += dt;
   const cars = world.scratch;
   cars.length = 0;

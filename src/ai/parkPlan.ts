@@ -7,6 +7,7 @@ import { STEER_MAX } from '../vehicle.ts';
 import type { Bay } from '../world/bays.ts';
 import type { Solid } from '../world/types.ts';
 import type { AiSpec } from './types.ts';
+import { FIX } from '../core/fixes.ts';
 
 // m kept clear of a parked car (tried widest first); m the approach line backs off the aisle's far
 // side; the arc's radius as a share of the car's smallest
@@ -238,6 +239,7 @@ export interface Pose { x: number; y: number; heading: number }
  * @returns true when clear
  */
 function isClear(pose: Pose, car: PlanCar, solids: Solid[], margin = 0.1): boolean {
+  if (FIX.tcperf) return isClearBySolid(pose, car, solids, margin);
   const cos = Math.cos(pose.heading), sin = Math.sin(pose.heading);
   const midX = pose.x + cos * car.rearToMiddleM, midY = pose.y + sin * car.rearToMiddleM;
   const alongN = Math.ceil(car.lenM / SAMPLE_M), acrossN = Math.ceil(car.widM / SAMPLE_M);
@@ -249,6 +251,33 @@ function isClear(pose: Pose, car: PlanCar, solids: Solid[], margin = 0.1): boole
       const solidCos = Math.cos(solid.rot), solidSin = Math.sin(solid.rot);
       if (Math.abs(offX * solidCos + offY * solidSin) < solid.w / 2 + margin
         && Math.abs(-offX * solidSin + offY * solidCos) < solid.h / 2 + margin) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * isClear, a solid at a time (?tcperf): the same answer (a car is clear when no sample point is
+ * inside any solid), with each solid's turn worked out once, not at every sample point.
+ * @param pose the car's pose
+ * @param car the car
+ * @param solids the solids near
+ * @param margin m kept clear all round
+ * @returns true when clear
+ */
+function isClearBySolid(pose: Pose, car: PlanCar, solids: Solid[], margin: number): boolean {
+  const cos = Math.cos(pose.heading), sin = Math.sin(pose.heading);
+  const midX = pose.x + cos * car.rearToMiddleM, midY = pose.y + sin * car.rearToMiddleM;
+  const alongN = Math.ceil(car.lenM / SAMPLE_M), acrossN = Math.ceil(car.widM / SAMPLE_M);
+  for (const solid of solids) {
+    const solidCos = Math.cos(solid.rot), solidSin = Math.sin(solid.rot);
+    const halfW = solid.w / 2 + margin, halfH = solid.h / 2 + margin;
+    for (let i = 0; i <= alongN; i++) for (let j = 0; j <= acrossN; j++) {
+      const along = (i / alongN - 0.5) * car.lenM, across = (j / acrossN - 0.5) * car.widM;
+      const offX = midX + cos * along - sin * across - solid.x;
+      const offY = midY + sin * along + cos * across - solid.y;
+      if (Math.abs(offX * solidCos + offY * solidSin) < halfW
+        && Math.abs(-offX * solidSin + offY * solidCos) < halfH) return false;
     }
   }
   return true;
