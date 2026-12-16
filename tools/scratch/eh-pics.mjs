@@ -11,7 +11,7 @@ const srv = await startServer();
 process.on('exit', srv.stop);
 const browser = await launchBrowser();
 // where the player's car stands, off the roads, so the camera has the junction in view
-const STAND = { round: [-25, 9], right: [-92, -9], side: [93, 51], slip: [231, -121] };
+const STAND = { round: [-22, -7], right: [-108, 7], side: [77, 73], slip: [232, -112] };
 const BASE = '/?pc=1&guide=0&menu=0&tcmap=1&tcpark=1&parkedsys=1&tclicence=1&tcrules=1&level=testcentre';
 const size = SIZE === 'tall' ? [390, 844] : [844, 390];
 for (const name of SCENES) {
@@ -51,7 +51,7 @@ for (const name of SCENES) {
     if (print) console.log('PNG', `${name}-${size[0]}x${size[1]}-${tag}`, readFileSync(path).toString('base64'));
   };
   try {
-    await page.waitForFunction('window.__eh.holdS > 0.7', null, { timeout: 25000 });
+    await page.waitForFunction(`window.__eh.holdS > ${name === 'slip' ? 0.3 : 0.7}`, null, { timeout: 25000 });
     await shoot('wait');
     await page.waitForFunction('window.__eh.went', null, { timeout: 25000 });
     await page.waitForTimeout(500);
