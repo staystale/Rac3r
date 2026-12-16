@@ -68,7 +68,7 @@ for (const size of [[844, 390], [390, 844]].filter((one) => !ONLY || (ONLY === '
       else if (a.hold && a.v < 0.5) kind = 'giveway';
       if (!kind || taken.has(kind) || !want.includes(kind)) continue;
       taken.add(kind);
-      if (kind !== 'giveway') await look(a, kind.startsWith('drive') ? 12 : -10);
+      await look(a, kind.startsWith('drive') ? 12 : kind === 'giveway' ? 9 : -10);
       await page.waitForTimeout(150);
       await shoot(page, `${tag}-${kind.replace(':', '-')}`);
       console.log('shot', tag, kind, JSON.stringify(a));
