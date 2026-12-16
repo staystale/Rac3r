@@ -152,6 +152,13 @@ function carOf(lod: LodWorld, roamCar: RoamCar): LodCar {
 }
 
 /**
+ * Whether the car is carried now (the tools read it).
+ * @param roamCar the car
+ * @returns true when carried
+ */
+export const isRiding = (roamCar: RoamCar): boolean => !!CARS.get(roamCar)?.riding;
+
+/**
  * Notes whether the car is far from you and out of view this step.
  * @param world the roaming traffic
  * @param roamCar the car

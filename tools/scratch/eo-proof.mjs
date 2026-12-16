@@ -10,7 +10,7 @@ const { carContact, carContacts } = await import('../../src/contact.ts');
 const { createTraffic } = await import('../../src/traffic.ts');
 const { parkMiller } = await import('../../src/core/random.ts');
 const { parkStateOf } = await import('../../src/ai/driverPark.ts');
-const { lodStatsOf } = await import('../../src/ai/roamLod.ts');
+const { lodStatsOf, isRiding } = await import('../../src/ai/roamLod.ts');
 const SEEDS = +(process.argv[2] || 2), SECS = +(process.argv[3] || 600);
 const spot = (process.argv[4] || '-280,-210').split(',').map(Number);
 const HALF_X = 37, HALF_Y = 17, MARGIN = 14, OFF_M = 2.5;
@@ -22,7 +22,8 @@ const distToRoute = (rc) => {
   for (let i = Math.max(0, rc.at - 6); i < Math.min(route.n, rc.at + 8); i++) best = Math.min(best, Math.hypot(route.pts[i].x - rc.car.x, route.pts[i].y - rc.car.y));
   return best;
 };
-for (let seed = 1; seed <= SEEDS; seed++) {
+const SEED0 = +(process.env.EO_SEED0 || 1);
+for (let seed = SEED0; seed < SEED0 + SEEDS; seed++) {
   const traffic = createTraffic({ rnd: parkMiller(seed * 7919) });
   traffic.reset(null, 0);
   traffic.parkBays(level.bays);
@@ -64,7 +65,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
         const st = still.get(rc) ?? { s: 0, ep60: false };
         still.set(rc, st);
         if (ph !== 'stand' && speed < 0.3 && !rc.isLeaving) st.s += 12 * DT; else { st.s = 0; st.ep60 = false; }
-        if (st.s > 60 && !st.ep60) { st.ep60 = true; stuck60++; }
+        if (st.s > 60 && !st.ep60) { st.ep60 = true; stuck60++; if (process.env.EO_V) { const c = rc.car; const near = all.filter((o) => o !== c && Math.hypot(o.x - c.x, o.y - c.y) < 15).map((o) => [Math.round(o.x - c.x), Math.round(o.y - c.y), +Math.hypot(o.vx, o.vy).toFixed(1)]); console.log('STUCK', JSON.stringify({ t: +t.toFixed(0), x: +c.x.toFixed(1), y: +c.y.toFixed(1), ph, holding: rc.holding, holdS: +rc.holdS.toFixed(0), blocked: rc.blocked, riding: isRiding(rc), at: rc.at, n: rc.route?.n, yieldUntil: +rc.yieldUntil.toFixed(0), isLeaving: rc.isLeaving, park: !!rc.isParkLeg, still: +rc.stillS.toFixed(0), near })); for (const o of world.cars) { const k = o.car; if (Math.hypot(k.x - c.x, k.y - c.y) < 30) console.log('   CAR', JSON.stringify({ dx: +(k.x - c.x).toFixed(1), dy: +(k.y - c.y).toFixed(1), h: +k.heading.toFixed(2), v: +Math.hypot(k.vx, k.vy).toFixed(1), ph: parkStateOf(o.host).phase, hold: o.holding, holdS: +o.holdS.toFixed(0), blk: o.blocked, ride: isRiding(o), still: +o.stillS.toFixed(0), yU: +o.yieldUntil.toFixed(0), dmg: k.dmg ? +Math.max(...k.dmg).toFixed(2) : 0, eng: k.engineOff, self: o === rc })); } } }
         worst = Math.max(worst, st.s);
       }
     }
