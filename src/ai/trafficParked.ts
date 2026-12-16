@@ -45,12 +45,23 @@ export function parkBays(ctx: TrafficCtx, bays: Bay[]): void {
     if (!bay.carId) continue;
     const car = roadCar(bay.carId);
     if (bay.carPaint) car.spec = { ...car.spec, paint: bay.carPaint };
-    reset(car, bay.x, bay.y, bay.heading);
-    // (?parkedsys: engine off, woken only by an AI's request - never by a bump)
-    if (FIX.parkedsys) parkCar(car, { request: true }, 'bay');
-    ctx.parked.push({ car, bay, live: false, asleep: true, calmT: 0, homeX: bay.x, homeY: bay.y });
+    parkOne(ctx, bay, car);
   }
   rebuildCars(ctx);
+}
+
+/**
+ * Parks one real car in a bay: asleep in the parked list.
+ * @param ctx the traffic
+ * @param bay the bay
+ * @param car the car (made, not placed)
+ */
+export function parkOne(ctx: TrafficCtx, bay: Bay, car: TrafficVehicle): void {
+  reset(car, bay.x, bay.y, bay.heading);
+  // (?parkedsys: engine off, woken only by an AI's request - never by a bump)
+  if (FIX.parkedsys) parkCar(car, { request: true }, 'bay');
+  (ctx.parked ??= []).push({ car, bay, live: false, asleep: true, calmT: 0, homeX: bay.x,
+    homeY: bay.y });
 }
 
 /** Whether a parked car has been moved: it travels, turns, or is not where it slept. */

@@ -7,7 +7,7 @@
 // machine do it); it never wakes within WAKE_AWAY_M of you, nor beside a mission's bay.
 import { planCarOf } from './parkPlan.ts';
 import { parkStateOf } from './driverPark.ts';
-import { pickBayFor } from './parkPick.ts';
+import { pickBayFor, setBayTaken } from './parkPick.ts';
 import type { BayCar, StandingCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
@@ -51,6 +51,13 @@ const isParked = (roamCar: RoamCar): boolean =>
   parkStateOf(roamCar.host).phase === 'stand' && !roamCar.isLeaving && roamCar.parkedAt > 0;
 
 /**
+ * How much of the level's wake delays a wake waits (the busy site wakes sooner).
+ * @param world the roaming traffic
+ * @returns the share, 1 at the level's own numbers
+ */
+const wakeScale = (world: RoamWorld): number => world.busy?.wakeScale ?? 1;
+
+/**
  * A roaming car has parked: another parked car will wake after a while, and this one may wake
  * itself after a wait.
  * @param world the roaming traffic
@@ -60,9 +67,12 @@ export function noteParked(world: RoamWorld, roamCar: RoamCar): void {
   roamCar.parkedAt = world.clock;
   if (roamCar.isLeaving) return;
   const data = world.level.learners!;
-  world.balance.events.push({ at: world.clock + between(world.draw, data.wakeAfterS), who: null });
+  const slow = wakeScale(world);
+  world.balance.events.push({ at: world.clock + slow * between(world.draw, data.wakeAfterS),
+    who: null });
   if (world.draw() < data.selfWakeShare) {
-    world.balance.events.push({ at: world.clock + between(world.draw, data.waitS), who: roamCar });
+    world.balance.events.push({ at: world.clock + slow * between(world.draw, data.waitS),
+      who: roamCar });
   }
 }
 
@@ -126,6 +136,8 @@ function wakeBayCar(ctx: TrafficCtx, world: RoamWorld, index: number): boolean {
   roamCar.isLeaving = true;
   roamCar.parkedAt = world.clock;
   ctx.parked!.splice(index, 1);
+  // (a bay an extra parked car leaves is free for any car again)
+  setBayTaken(entry.bay, false);
   world.cars.push(roamCar);
   world.stats.wakes++;
   rebuildCars(ctx);
@@ -204,7 +216,7 @@ export function stepBalance(ctx: TrafficCtx, world: RoamWorld, player: { x: numb
     }
   }
   if (world.clock >= balance.topUpAt) {
-    balance.topUpAt = world.clock + TOP_UP_S;
+    balance.topUpAt = world.clock + (world.busy?.topUpS ?? TOP_UP_S);
     if (balance.moving < world.moving[0]) wakeOne(ctx, world, player, null);
   }
 }

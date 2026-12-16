@@ -11,7 +11,9 @@ import type { RoadGraph } from './roadGraph.ts';
 import type { RoutePath } from './roadRoute.ts';
 import { keepRoadTo } from './roamRoads.ts';
 import type { Balance } from './roamBalance.ts';
+import type { BusyPlan } from './roamBusy.ts';
 import type { Level } from '../world/types.ts';
+import type { Learners } from '../world/learners.ts';
 import type { TrafficVehicle } from './types.ts';
 
 /** One roaming car. */
@@ -35,6 +37,8 @@ export interface RoamCar {
   // the clock it parked at, and whether it has been asked to leave
   parkedAt: number;
   isLeaving: boolean;
+  // the clock a yield (backing off from a car face to face, ai/roamBusy.ts) lasts to
+  yieldUntil: number;
 }
 
 /** What the tools read of the roaming traffic. */
@@ -43,6 +47,7 @@ export interface RoamStats {
   holdSeconds: number;
   holdTimeouts: number;
   stuckPutBacks: number;
+  yields: number;
   wakes: number;
   selfWakes: number;
   legs: number;
@@ -73,6 +78,23 @@ export interface RoamWorld {
   // the cars on the move at once, the least and the most (Level.learners.moving scaled by the
   // setup's TRAFFIC slider)
   moving: [number, number];
+  // ?tcbusy at the top of the slider: the busy site's numbers (ai/roamBusy.ts)
+  busy: BusyPlan | null;
+}
+
+/**
+ * A new learner car's body: a roster car in a random paint, mostly wearing L plates.
+ * @param ctx the traffic
+ * @param data the level's learner traffic
+ * @returns the body (not placed)
+ */
+export function learnerBody(ctx: TrafficCtx, data: Learners): TrafficVehicle {
+  const carId = data.carIds[Math.floor(ctx.rnd() * data.carIds.length) % data.carIds.length];
+  const car = roadCar(carId);
+  const paint = PAINTS[Math.floor(ctx.rnd() * PAINTS.length) % PAINTS.length];
+  const looks = (car.spec.looks ?? '') + (ctx.rnd() < data.plateShare ? ',learner,' : '');
+  car.spec = { ...car.spec, paint: paint[0], looks };
+  return car;
 }
 
 /**
@@ -88,17 +110,10 @@ export function makeRoamCar(ctx: TrafficCtx, world: RoamWorld, body: TrafficVehi
   const host = makeRoadHost(world.level, roadsOf(world), 1 + Math.floor(ctx.rnd() * 1e6));
   host.state.t = world.clock;
   const pace = data.paceMps;
-  let car = body;
-  if (!car) {
-    const carId = data.carIds[Math.floor(ctx.rnd() * data.carIds.length) % data.carIds.length];
-    car = roadCar(carId);
-    const paint = PAINTS[Math.floor(ctx.rnd() * PAINTS.length) % PAINTS.length];
-    const looks = (car.spec.looks ?? '') + (ctx.rnd() < data.plateShare ? ',learner,' : '');
-    car.spec = { ...car.spec, paint: paint[0], looks };
-  }
+  const car = body ?? learnerBody(ctx, data);
   return { car, host, route: null, at: 0, nodeAt: 0, isParkLeg: false,
     vWant: pace[0] + ctx.rnd() * (pace[1] - pace[0]), stillS: 0, holdS: 0, holding: false,
-    blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false };
+    blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false, yieldUntil: 0 };
 }
 
 /**

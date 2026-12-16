@@ -1,5 +1,5 @@
 // hud/minimapSite.ts - THE SITE'S MINIMAP (?tcminimap): at a level with a road network and no
-// single lap to follow (the Test Centre: Level.learners) the minimap's window shows the SITE'S ROADS
+// single lap to follow (the Test Centre: Level.learners) the minimap's window shows the SITE ROADS
 // around the car - every lane of the level and its ring that lies in the window - instead of the
 // lap's centreline ahead, and the learner cars near you as dots. The roads are the level's own
 // (the lanes and the ring the traffic's road graph, ai/roadGraph.ts, is cut from), drawn in the
@@ -42,9 +42,9 @@ function chunksOf(pts: Point[]): Chunk[] {
   const out: Chunk[] = [];
   for (let from = 0; from < pts.length - 1; from += CHUNK_PTS - 1) {
     const run = pts.slice(from, from + CHUNK_PTS);
-    const xs = run.map((point) => point[0]), ys = run.map((point) => point[1]);
-    out.push({ pts: run, minX: Math.min(...xs) - BOX_PAD_M, minY: Math.min(...ys) - BOX_PAD_M,
-      maxX: Math.max(...xs) + BOX_PAD_M, maxY: Math.max(...ys) + BOX_PAD_M });
+    const across = run.map((point) => point[0]), down = run.map((point) => point[1]);
+    out.push({ pts: run, minX: Math.min(...across) - BOX_PAD_M, minY: Math.min(...down) - BOX_PAD_M,
+      maxX: Math.max(...across) + BOX_PAD_M, maxY: Math.max(...down) + BOX_PAD_M });
   }
   return out;
 }

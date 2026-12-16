@@ -13,10 +13,13 @@ const { parkStateOf } = await import('../../src/ai/driverPark.ts');
 const LIST = (process.argv[2] || '0.5').split(','), SEEDS = +(process.argv[3] || 2), SECS = +(process.argv[4] || 600);
 L.setLevel('testcentre');
 const level = L.LEVEL;
+const { BUSY_TOP } = await import('../../src/ai/roamBusy.ts');
 const baseMoving = [...level.learners.moving];
 for (const entry of LIST) for (let seed = 1; seed <= SEEDS; seed++) {
   let share = +entry;
   level.learners.moving = [...baseMoving];
+  // 'bLO-HI-EXTRA' = the busy top set to those numbers, slider at 100 % (?tcbusy on: TCBUSY=1)
+  if (entry[0] === 'b') { const [lo, hi, extra] = entry.slice(1).split('-').map(Number); BUSY_TOP.moving = [lo, hi]; BUSY_TOP.extraParked = extra; share = 1; }
   if (entry[0] === 'n') { const n = +entry.slice(1); level.learners.moving = [n, n]; share = 0.5; }
   const traffic = createTraffic({ rnd: parkMiller(seed * 7919) });
   traffic.reset(null, 0);
@@ -72,5 +75,5 @@ for (const entry of LIST) for (let seed = 1; seed <= SEEDS; seed++) {
     series: series.join(' '), movingAfter120: { min: movMin, mean: +(movSum / Math.max(1, movN)).toFixed(1), max: movMax },
     parkedMean: +(parkSum / SECS).toFixed(0), stuck10, stuck60, worstStill: +worst.toFixed(0), contacts, putBacks: s.stuckPutBacks,
     holds: s.holds, holdS: +s.holdSeconds.toFixed(0), holdTimeouts: s.holdTimeouts, legs: s.legs, wakes: s.wakes, maxLive,
-    msTick: +(wall / steps).toFixed(4), wallS: +(wall / 1000).toFixed(1) }));
+    yields: s.yields, msTick: +(wall / steps).toFixed(4), wallS: +(wall / 1000).toFixed(1) }));
 }
