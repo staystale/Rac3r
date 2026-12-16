@@ -648,17 +648,20 @@ worker's scratchpad only):
   with 2 advisories.
 - Slalom fails: both cones on one side = FAILED: YOU DID NOT WEAVE THE CONES (SLALOM 1 OF 5); driving 14 m wide =
   the same (0 OF 5); straight through the line = FAILED: YOU KNOCKED A CONE; RESET = FAILED: YOU USED RESET.
-- Mission 5, scripted drive, traffic off: PASSED in 275 s, ROUTE ALL 14, HILL START DONE (no roll-back minor),
-  PARALLEL PARK 100 % and 3 degrees, THE OFFICE DONE; the drive collected 2 minors of its own (a light touch and
-  a wheel off for 1.7 s at a roundabout), listed as PASSED, 2 MINOR FAULTS. With the zebra taken at 16-17 mph
-  (over its 12 mph) the sheet adds THE ZEBRA TAKEN TOO FAST: 16 MPH, PASSED, 3 and 4 MINOR FAULTS; with the minors
-  at 5 it is FAILED: TOO MANY MINOR FAULTS with all five listed (MINOR FAULTS 5 (FAIL AT 5)).
+- Mission 5, scripted drive (the car follows the road through the roundabouts, parks with the two-lock
+  reverse): PASSED in 270 s with learner traffic ON and again with it off: ROUTE ALL 14, HILL START DONE (no roll-back
+  minor), PARALLEL PARK 100 % and 3 degrees, THE OFFICE DONE, with 3 minors of the driver's own (a light touch and
+  two wheels-off of 0.5 s and 1.2 s at roundabout exits), listed on the sheet as PASSED, 3 MINOR FAULTS. The
+  zebra taken at 17 mph (over its 12) adds THE ZEBRA TAKEN TOO FAST: 17 MPH (twice: out and back), and the fifth
+  minor ends it: FAILED: TOO MANY MINOR FAULTS (13 OF 14 steps, MINOR FAULTS 5 (FAIL AT 5), all five listed) at
+  844x390 and 390x844. A hit by a roaming learner car fails a run (seen twice in about ten with traffic on).
 - Majors, each from the start with its own sheet reason: a hit FAILED: YOU HIT SOMETHING (HITS 1); RESET FAILED:
   YOU USED RESET; a cone knocked FAILED: YOU KNOCKED A CONE; 37 mph for 1 s FAILED: OVER THE SPEED LIMIT (OVER 35
   MPH 1.0 S) with OVER 30 MPH (TOP 37 MPH) as a minor; over 2 s on grass FAILED: OFF THE ROAD (2.0 S); standing 4 s
   half-way in the bay FAILED: BADLY PARKED (PARALLEL PARK 22 % IN, 42 degrees off).
 - Roundabouts taken fast with the scripted driver (8.6-9.5 m/s) slide wide on the 17 m circle: the minor is
-  earned, but the car leaves the road; a careful player brakes before the give-way line.
+  earned, but the car leaves the road; a careful player brakes before the give-way line. A fail-5 RETRY (pressed
+  from the sheet) restarts only mission 5: the chosen mission stays tc5, the run is on step 0, the car on the start.
 - The old-order save (tc1, tc2, tc3, tc4 seen) under the switch: the list is tc1, tc2, tc6, tc3, tc5 with cards
   seen true, true, false, true, false: parking keeps its seen card, the new slalom and the test show theirs once.
 - The sheet text-overlap check (a Range per text node, any two overlapping or running off the screen) is clean on
