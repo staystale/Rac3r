@@ -410,8 +410,8 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The ENDLESS ROADS category card says 15 (3 sceneries x 5 roads), not 1, and ALL TRACKS '
       + 'counts those 15 in place of the 1 (109 where it said 95). Open ENDLESS ROADS: '
       + 'Countryside, Deaf Valley and Getaway Stockholm, each a card saying 5 ROADS; open one: '
-      + 'its five roads (motorway, interstate, dual c/way, walled, single lane) as layouts. Pick one: the setup '
-      + 'names that scenery and road, and LAUNCH drives exactly that one.',
+      + 'its five roads (motorway, interstate, dual c/way, walled, single lane) as layouts. Pick '
+      + 'one: the setup names that scenery and road, and LAUNCH drives exactly that one.',
     wrong: 'A count that is not 15, a road that launches the wrong scenery or road, a back button '
       + 'that goes somewhere odd, or anything different with the switch off.',
   },
