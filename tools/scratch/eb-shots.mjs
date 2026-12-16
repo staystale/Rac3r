@@ -31,6 +31,8 @@ for (const size of [[844, 390], [390, 844]]) {
   await page.waitForFunction('window.__game', null, { timeout: 60000 });
   await page.mouse.click(size[0] / 2, size[1] / 2);
   await page.waitForTimeout(2500);
+  // (the setup's TRAFFIC slider is not on a direct link: SHARE=1 starts the roaming traffic at 100 % now)
+  if (process.env.SHARE) await page.evaluate((share) => window.__game.traffic.startRoam(window.__game.level, share), +process.env.SHARE);
   for (const [name, spot] of Object.entries(SPOTS)) {
     await page.evaluate((s) => { const c = window.__game.car; c.x = s.x; c.y = s.y; c.vx = c.vy = 0; c.heading = s.h; window.__game.renderer.snap(c); }, spot);
     await page.waitForTimeout(waitMs);
