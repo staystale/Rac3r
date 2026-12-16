@@ -167,3 +167,24 @@ The coverage is chance-sensitive (other builds of the same idea gave 43 / 43 and
 33 / 43 on the other): 600 s is about 30-40 legs. The roads missed are the far corners (the west road
 and Oak Close, the forecourt's north road, the T stub's head, Elm Road). Lot contacts seen in
 earlier runs (a car leaving next to a car parked by a roamer) are still possible.
+
+### 12-16 fixes: the jam and the parked-car blindness
+- THE JAM (east feeder, seed 2): two roaming cars each waited for the other. Car A stood on the
+  roundabout's circle at the entry, just joined to a road with a kink in the first metres of its
+  route; the racers' blocker read (blockerOf) looks along the NOSE, and the nose pointed at car B
+  on the feeder, 4.7 m off its path. Car B held at its line for a car standing on the circle (right).
+  Neither could move. Rule fixed: a roaming car reads the car in its way along its ROUTE (the first
+  point 5 m off, trafficRoam.ts pathCap), not along its nose.
+- PARKED-CAR BLINDNESS: parkPick.ts solidsNear: every car standing within 14 m of a bay (speed under
+  0.3 m/s) is a solid box in the plan of a trip to or from it (pickBay for a park, pickBayFor for a
+  pull-out); the plans are kept per bay only while nothing stands near (memoised). A parked roamer
+  that is asked to leave has its way out planned again first (roamBalance.ts wakeRoamer) and stays
+  if no way out is clear; a bay car whose way out is not clear is not woken.
+MEASURED (di-roam.mjs, 600 s, final code):
+| | seed 1 | seed 2 |
+| roads with a pass | 42 / 43 | 43 / 43 |
+| road length passed | 96.3 % | 99.3 % |
+| give-way holds (seconds) | 1 (1.6) | 3 (3.2) |
+| put-backs | 1 | 1 |
+| car-car contacts (lots included) | 0 | 0 |
+| parks done / tried, failed | 7 / 11, 1 | 7 / 10, 1 |

@@ -8,7 +8,7 @@
 import { planCarOf } from './parkPlan.ts';
 import { parkStateOf } from './driverPark.ts';
 import { pickBayFor } from './parkPick.ts';
-import type { BayCar } from './parkPick.ts';
+import type { BayCar, StandingCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { isStanding, standingOwner } from './standing.ts';
@@ -81,15 +81,24 @@ function mayWake(world: RoamWorld, car: TrafficVehicle, player: { x: number; y: 
 
 /**
  * Wakes a car that is parked in a bay of its own making: it is let go when its aisle is clear.
+ * @param ctx the traffic
  * @param world the roaming traffic
  * @param roamCar the car
+ * @returns false when no way out is clear (it stays)
  */
-function wakeRoamer(world: RoamWorld, roamCar: RoamCar): void {
+function wakeRoamer(ctx: TrafficCtx, world: RoamWorld, roamCar: RoamCar): boolean {
   const park = parkStateOf(roamCar.host);
+  const bay = (roamCar.car as unknown as BayCar)._parkBay;
+  // (the way out is planned again now: a car may have parked beside it since)
+  const pick = bay ? pickBayFor(world.level, null, planCarOf(roamCar.car.spec as never), bay,
+    ctx.cars as unknown as StandingCar[]) : null;
+  if (!pick) return false;
+  park.pick = pick;
   park.until = world.clock;
   (roamCar.car as unknown as BayCar)._parkMover = park.pick?.bay.lot ?? null;
   roamCar.isLeaving = true;
   world.stats.wakes++;
+  return true;
 }
 
 /**
@@ -102,7 +111,8 @@ function wakeRoamer(world: RoamWorld, roamCar: RoamCar): void {
 function wakeBayCar(ctx: TrafficCtx, world: RoamWorld, index: number): boolean {
   const entry = ctx.parked![index];
   const plan = planCarOf(entry.car.spec as never);
-  const pick = pickBayFor(world.level, null, plan, entry.bay);
+  const pick = pickBayFor(world.level, null, plan, entry.bay,
+    ctx.cars as unknown as StandingCar[]);
   if (!pick) return false;
   const roamCar = makeRoamCar(ctx, world, entry.car);
   const park = parkStateOf(roamCar.host);
@@ -143,8 +153,8 @@ function wakeOne(ctx: TrafficCtx, world: RoamWorld, player: { x: number; y: numb
   who: RoamCar | null): void {
   const busy = busyLotsOf(ctx);
   const lotOf = (roamCar: RoamCar) => (roamCar.car as unknown as BayCar)._parkBay?.lot ?? '';
-  if (who && isParked(who) && mayWake(world, who.car, player) && !busy.includes(lotOf(who))) {
-    wakeRoamer(world, who);
+  if (who && isParked(who) && mayWake(world, who.car, player) && !busy.includes(lotOf(who))
+    && wakeRoamer(ctx, world, who)) {
     world.stats.selfWakes++;
     return;
   }
@@ -157,7 +167,11 @@ function wakeOne(ctx: TrafficCtx, world: RoamWorld, player: { x: number; y: numb
   });
   for (let tries = 0; tries < 6 && roamers.length + bayIdx.length; tries++) {
     const choice = Math.floor(world.draw() * (roamers.length + bayIdx.length));
-    if (choice < roamers.length) { wakeRoamer(world, roamers[choice]); return; }
+    if (choice < roamers.length) {
+      if (wakeRoamer(ctx, world, roamers[choice])) return;
+      roamers.splice(choice, 1);
+      continue;
+    }
     const slot = choice - roamers.length;
     if (wakeBayCar(ctx, world, bayIdx[slot])) return;
     bayIdx.splice(slot, 1);

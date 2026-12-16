@@ -50,6 +50,9 @@ const STUCK_S = 25, STUCK_BEHIND_S = 120;
 const ARRIVE_M = 3.5;
 // m/s a car standing in its bay, engine off, is asleep below this
 const ASLEEP_MPS = 0.05;
+// the most points ahead on its route, and the m off the car it wants, that a car looks toward for
+// the car in its way
+const AIM_LOOK_PTS = 10, AIM_LOOK_M = 5;
 // the random nodes looked at for each car's start
 const START_TRIES = 40;
 // m the cars start apart from the player's spawn
@@ -306,6 +309,35 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
 const isAsleepInBay = (car: TrafficVehicle, phase: string): boolean => phase === 'stand'
   && standingState(car) === 'parked' && Math.hypot(car.vx, car.vy) < ASLEEP_MPS;
 
+// what a car looks along for the car in its way: a stand-in for the car that points at its aim
+const LOOKER = { x: 0, y: 0, heading: 0, spec: undefined as unknown };
+
+/**
+ * The speed the cars in a roaming car's way let it go at, read along the way it is going (the
+ * point it steers at), not the way its nose points: a car that has just joined a road, or is held
+ * crooked at a line, would else see a car beside its path as ahead of it, and two such cars each
+ * waiting for the other would never move.
+ * @param roamCar the car
+ * @param cars everyone
+ * @returns m/s (Infinity: free)
+ */
+function pathCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
+  const car = roamCar.car, route = roamCar.route;
+  if (!route) return aheadCap(car as unknown as AiCar, cars as unknown as AiCar[]);
+  // (the first point AIM_LOOK_M off: a kink in the route's first metres is no direction)
+  let aim = route.pts[Math.min(route.n - 1, roamCar.at + 1)];
+  for (let i = roamCar.at + 1; i < Math.min(route.n, roamCar.at + AIM_LOOK_PTS); i++) {
+    aim = route.pts[i];
+    if (Math.hypot(aim.x - car.x, aim.y - car.y) >= AIM_LOOK_M) break;
+  }
+  const dx = aim.x - car.x, dy = aim.y - car.y;
+  LOOKER.x = car.x;
+  LOOKER.y = car.y;
+  LOOKER.heading = Math.hypot(dx, dy) > 1 ? Math.atan2(dy, dx) : car.heading;
+  LOOKER.spec = car.spec;
+  return aheadCap(LOOKER as unknown as AiCar, cars as unknown as AiCar[]);
+}
+
 /**
  * One roaming car's step: the parking machine drives it while it parks or leaves; otherwise it
  * roams.
@@ -316,7 +348,7 @@ const isAsleepInBay = (car: TrafficVehicle, phase: string): boolean => phase ===
  */
 function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt: number): void {
   const car = roamCar.car;
-  let cap = aheadCap(car as unknown as AiCar, cars as unknown as AiCar[]);
+  let cap = pathCap(roamCar, cars);
   roamCar.blocked = cap < 0.5;
   roamCar.host.state.t = world.clock;
   const out = parkMarked(roamCar.host, car as unknown as AiCar,

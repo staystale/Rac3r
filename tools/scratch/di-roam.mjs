@@ -40,6 +40,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
   const track = new Map(), touch = new Map(), failKinds = {}, doneKinds = {}, lastKind = new Map(), seen = new Map();
   const heat = new Float32Array(620 * 460);
   const roads = roadPoints(level);
+  let dump = null;
   let contacts = 0, t = 0, steps = 0, wall = 0, maxCars = 0;
   while (t < SECS) {
     const t0 = performance.now();
@@ -69,7 +70,8 @@ for (let seed = 1; seed <= SEEDS; seed++) {
       if (park.completed > prev.completed) doneKinds[kind] = (doneKinds[kind] ?? 0) + park.completed - prev.completed;
       seen.set(rc, { stuck: park.stuck, lost: park.lost, completed: park.completed });
       const speed = Math.hypot(rc.car.vx, rc.car.vy);
-      if (rc.holdS > 10 && !rc.heldLogged && process.env.VERBOSE) { rc.heldLogged = 1; const near = [player, ...traffic.cars].filter((o) => o !== rc.car && Math.hypot(o.x - rc.car.x, o.y - rc.car.y) < 30).map((o) => `${o.x.toFixed(0)},${o.y.toFixed(0)} v${Math.hypot(o.vx, o.vy).toFixed(1)} off${o.engineOff ? 1 : 0}`); console.log(`held ${t.toFixed(0)}s at ${rc.car.x.toFixed(0)},${rc.car.y.toFixed(0)} others ${near.join(' | ')}`); }
+      if (rc.holdS > 10 && !rc.heldLogged && process.env.VERBOSE) { rc.heldLogged = 1; dump = { until: t + 10, x: rc.car.x, y: rc.car.y }; const near = [player, ...traffic.cars].filter((o) => o !== rc.car && Math.hypot(o.x - rc.car.x, o.y - rc.car.y) < 30).map((o) => `${o.x.toFixed(0)},${o.y.toFixed(0)} v${Math.hypot(o.vx, o.vy).toFixed(1)} off${o.engineOff ? 1 : 0}`); console.log(`held ${t.toFixed(0)}s at ${rc.car.x.toFixed(0)},${rc.car.y.toFixed(0)} others ${near.join(' | ')}`); }
+      if (dump && steps % 120 === 0 && t < dump.until && Math.hypot(rc.car.x - dump.x, rc.car.y - dump.y) < 30) { const pk = parkStateOf(rc.host); console.log(`  d${t.toFixed(0)} ${world.cars.indexOf(rc)} ${rc.car.x.toFixed(1)},${rc.car.y.toFixed(1)} h${(rc.car.heading % 6.283).toFixed(2)} v${speed.toFixed(1)} ${pk.phase} hold${rc.holding ? rc.holdS.toFixed(0) : 0} blk${rc.blocked ? 1 : 0} at${rc.at}/${rc.route?.n} leg${rc.isParkLeg ? 1 : 0} off${rc.car.engineOff ? 1 : 0}` + (rc.blocked ? " ROUTE " + rc.route.pts.slice(Math.max(0, rc.at - 3), rc.at + 9).map((q) => q.x.toFixed(1) + "," + q.y.toFixed(1)).join(" ") + " NODES " + rc.route.nodes.slice(0, 6).map((nn) => world.graph.nodes[nn].x.toFixed(0) + "," + world.graph.nodes[nn].y.toFixed(0) + "r" + world.graph.nodes[nn].road).join(" ") + " NEAR " + all.filter((o) => o !== rc.car && Math.hypot(o.x - rc.car.x, o.y - rc.car.y) < 12).map((o) => `[${o.x.toFixed(1)},${o.y.toFixed(1)} h${(o.heading % 6.283).toFixed(2)} v${Math.hypot(o.vx, o.vy).toFixed(1)} ${o === player ? 'PLAYER' : world.cars.some((r) => r.car === o) ? 'roam' : 'bay'}]`).join('') : '')); }
       const tr = track.get(rc) ?? { lastX: rc.car.x, lastY: rc.car.y, since: 0, worst: 0 };
       track.set(rc, tr);
       const moved = Math.hypot(rc.car.x - tr.lastX, rc.car.y - tr.lastY);
