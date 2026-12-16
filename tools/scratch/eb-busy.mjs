@@ -32,13 +32,18 @@ for (const entry of LIST) for (let seed = 1; seed <= SEEDS; seed++) {
   reset(player, -280, -210, 0);
   const touch = new Map(), still = new Map();
   const series = [], at = [10, 30, 60, 120, 300, 600];
+  const slow = [];
+  let maxTick = 0;
   let contacts = 0, t = 0, steps = 0, wall = 0, stuck10 = 0, stuck60 = 0, worst = 0, maxLive = 0;
   let movSum = 0, movN = 0, movMin = 1e9, movMax = 0, parkSum = 0, nextSample = 1;
   const movAfter = [];
   while (t < SECS) {
     const t0 = performance.now();
     traffic.step(DT, { player, others: [], visible: () => true, held: false });
-    wall += performance.now() - t0;
+    const took = performance.now() - t0;
+    wall += took;
+    if (took > 8) slow.push(+took.toFixed(0) + '@' + Math.round(t));
+    maxTick = Math.max(maxTick, took);
     step(player, { steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0 }, DT);
     const all = [player, ...traffic.cars];
     maxLive = Math.max(maxLive, all.length);
@@ -75,5 +80,5 @@ for (const entry of LIST) for (let seed = 1; seed <= SEEDS; seed++) {
     series: series.join(' '), movingAfter120: { min: movMin, mean: +(movSum / Math.max(1, movN)).toFixed(1), max: movMax },
     parkedMean: +(parkSum / SECS).toFixed(0), stuck10, stuck60, worstStill: +worst.toFixed(0), contacts, putBacks: s.stuckPutBacks,
     holds: s.holds, holdS: +s.holdSeconds.toFixed(0), holdTimeouts: s.holdTimeouts, legs: s.legs, wakes: s.wakes, maxLive,
-    yields: s.yields, msTick: +(wall / steps).toFixed(4), wallS: +(wall / 1000).toFixed(1) }));
+    maxTickMs: +maxTick.toFixed(1), slowTicks: slow.length, slowest: slow.sort((a, b) => parseInt(b) - parseInt(a)).slice(0, 6).join(' '), yields: s.yields, msTick: +(wall / steps).toFixed(4), wallS: +(wall / 1000).toFixed(1) }));
 }
