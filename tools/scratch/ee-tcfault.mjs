@@ -125,7 +125,7 @@ const state = () => page.evaluate(() => {
   return { cfs: JSON.stringify(window.__ee.cfs.slice(0, 4)), yieldLeft: roam ? +(roam.yieldUntil - world.clock).toFixed(2) : null, hits: (car.dmgHits || 0) - window.__ee.h0, touches: (car.dmgTouches || 0) - window.__ee.t0, v: +Math.hypot(car.vx, car.vy).toFixed(2),
     x: +car.x.toFixed(1), y: +car.y.toFixed(1),
     learnerMinAlong: window.__ee.along === undefined ? null : +window.__ee.along.toFixed(2),
-    learnerV: lc ? +Math.hypot(lc.vx, lc.vy).toFixed(2) : null };
+    learnerV: lc ? +Math.hypot(lc.vx, lc.vy).toFixed(2) : null, lc: lc ? { gear: lc.gear, eo: lc.engineOff, thr: lc.throttleUsed, h: +lc.heading.toFixed(2), lx: +lc.x.toFixed(1), thrIn: lc.rpm && Math.round(lc.rpm), seized: lc.seized, dead: lc.engineDead } : null };
 });
 const wanted = (name) => !want.length || want.includes(name);
 const results = [];
