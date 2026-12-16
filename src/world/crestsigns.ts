@@ -52,11 +52,17 @@ const LANDING_RUN_M = 60;
 export const SIGN_BEFORE_S = 2.5;
 // m: the board's centre past the road's edge (the stage chevrons stand 5 to 6 m past it)
 const SIGN_OUT_M = 5;
-// m: the least road distance between two boards, and how far a board slides along the road (each
-// way, in SLIDE_M steps) to clear a prop
-const SIGN_APART_M = 25, SLIDE_MAX_M = 15, SLIDE_M = 3;
-// m: nothing nearer than this to the board's centre, plus a fraction of a prop's size
-const CLEAR_M = 2.4, CLEAR_SIZE_K = 0.35;
+// m: the least road distance between two boards, and the steps a board slides along the road to
+// clear a prop: earlier (a longer warning) up to 30 m, later up to 9 m
+const SIGN_APART_M = 25, SLIDE_M = 3;
+const SLIDES_M = [0, -3, 3, -6, 6, -9, 9, -12, -15, -18, -21, -24, -27, -30];
+// m: the board's drawn half length (across the road) and half breadth: 3.2 x 0.8 m at the
+// chevron's scale of 1.6 (render/crestsign.ts); the margin kept clear round it
+const SIGN_HALF_LONG_M = 2.56, SIGN_HALF_SHORT_M = 0.65, MARGIN_M = 0.6;
+// a loose object's radius (a bale's), a prop with none; a tree's canopy as a share of its size
+const STAND_M = 0.4, BALE_M = 0.8, CANOPY_K = 0.4;
+// radians: a bend of more than this over the span puts the board on its outside
+const BEND_RAD = 0.1;
 // m along the road either side: the bend the board's side is read from
 const BEND_SPAN_M = 30;
 
@@ -221,27 +227,59 @@ function bendNear(sub: Subtrack, dist: number): number {
   return Math.atan2(Math.sin(after - before), Math.cos(after - before));
 }
 
+/** What stands on the ground a board might: a point and its radius, m. */
+type Stand = [number, number, number];
+
 /**
- * Whether the board's spot is clear of the road and of everything standing near it.
- * @param sub the road
- * @param x the board's centre, m
- * @param y the board's centre, m
+ * What props and loose objects occupy, as points with a radius: a tree its canopy, a prop with a
+ * length and breadth (a crowd, a board) its rectangle sampled every metre, a loose object a disc.
  * @param props the level's props
  * @param cones the level's loose objects
+ * @returns the points
+ */
+function standsOf(props: Prop[], cones: Cone[]): Stand[] {
+  const out: Stand[] = [];
+  for (const prop of props) {
+    if (!prop.w || !prop.h) {
+      out.push([prop.x, prop.y, (prop.s ?? STAND_M) * CANOPY_K]);
+      continue;
+    }
+    const cosR = Math.cos(prop.rot || 0), sinR = Math.sin(prop.rot || 0);
+    for (let along = -prop.w / 2; along <= prop.w / 2 + 0.01; along += 1) {
+      for (const across of [-prop.h / 2, prop.h / 2]) {
+        out.push([prop.x + cosR * along - sinR * across, prop.y + sinR * along + cosR * across, 0]);
+      }
+    }
+  }
+  for (const cone of cones) out.push([cone.x, cone.y, cone.kind === 'bale' ? BALE_M : STAND_M]);
+  return out;
+}
+
+/**
+ * Whether a board at a pose is clear of the road and of everything standing near it (the
+ * board's whole footprint, with a margin, against each point).
+ * @param sub the road
+ * @param pose the board's centre and heading
+ * @param stands what stands about (standsOf)
  * @returns true when it is clear
  */
-function isSignSpotClear(sub: Subtrack, x: number, y: number, props: Prop[], cones: Cone[]) {
-  if (querySubtrack(sub, x, y).dist < sub.width / 2 + SIGN_OUT_M * 0.5) return false;
-  const near = (obj: { x: number; y: number; s?: number; w?: number; h?: number }) => {
-    const size = obj.s ?? Math.max(obj.w ?? 0, obj.h ?? 0);
-    return Math.hypot(obj.x - x, obj.y - y) < CLEAR_M + size * CLEAR_SIZE_K;
-  };
-  return !props.some(near) && !cones.some(near);
+function isSignSpotClear(sub: Subtrack, pose: { x: number; y: number; h: number },
+  stands: Stand[]) {
+  if (querySubtrack(sub, pose.x, pose.y).dist < sub.width / 2 + SIGN_OUT_M * 0.5) return false;
+  const cosH = Math.cos(pose.h), sinH = Math.sin(pose.h);
+  return !stands.some(([pointX, pointY, radius]) => {
+    const dx = pointX - pose.x, dy = pointY - pose.y;
+    // (in the board's frame: across the road is its long side)
+    const across = dx * -sinH + dy * cosH, along = dx * cosH + dy * sinH;
+    return Math.abs(across) < SIGN_HALF_LONG_M + MARGIN_M + radius
+      && Math.abs(along) < SIGN_HALF_SHORT_M + MARGIN_M + radius;
+  });
 }
 
 /**
  * The warning boards of a road: one before each severe spot, on the outside of the bend there
- * (the left on a straight, the side the game drives on), as chevron boards.
+ * (the left on a straight, the side the game drives on; the other side when that one is taken),
+ * as chevron boards.
  * @param sub the road
  * @param spots its severe spots
  * @param props the level's props (kept clear of)
@@ -252,26 +290,28 @@ function isSignSpotClear(sub: Subtrack, x: number, y: number, props: Prop[], con
 export function signsFor(sub: Subtrack, spots: Spot[], props: Prop[], cones: Cone[],
   closed: boolean): Cone[] {
   const out: Cone[] = [], used: number[] = [], total = sub.totalDist;
+  const stands = standsOf(props, cones);
   for (const spot of spots) {
     const base = spot.at - SIGN_BEFORE_S * SIGN_SPEED_MPS;
-    if (!closed && base < SLIDE_MAX_M) continue;
-    for (let slide = 0; slide <= SLIDE_MAX_M; slide += SLIDE_M) {
-      let placed = false;
-      for (const sign of slide ? [-1, 1] : [1]) {
-        const dist = ((base + sign * slide) % total + total) % total;
-        const bend = bendNear(sub, dist);
-        // (the outside of a bend: a left turn puts it on the right)
-        const side = Math.abs(bend) > 0.1 ? -Math.sign(bend) : 1;
-        const pose = onTrackSmooth(sub, dist, side * (sub.width / 2 + SIGN_OUT_M));
-        if (!isSignSpotClear(sub, pose.x, pose.y, props, [...cones, ...out])) continue;
-        if (used.some((other) => Math.abs(other - dist) < SIGN_APART_M)) continue;
-        out.push({ kind: 'chevron', x: pose.x, y: pose.y, rot: pose.h + Math.PI / 2,
-          face: spot.kind });
-        used.push(dist);
-        placed = true;
-        break;
+    for (const slide of SLIDES_M) {
+      const dist = base + slide;
+      if (!closed && dist < SLIDE_M) continue;
+      const wrapped = ((dist % total) + total) % total, bend = bendNear(sub, wrapped);
+      // (the outside of a bend: a left turn puts it on the right)
+      const first = Math.abs(bend) > BEND_RAD ? -Math.sign(bend) : 1;
+      const side = [first, -first].find((one) => {
+        const pose = onTrackSmooth(sub, wrapped, one * (sub.width / 2 + SIGN_OUT_M));
+        return isSignSpotClear(sub, pose, stands);
+      });
+      if (side === undefined || used.some((other) => Math.abs(other - wrapped) < SIGN_APART_M)) {
+        continue;
       }
-      if (placed) break;
+      const pose = onTrackSmooth(sub, wrapped, side * (sub.width / 2 + SIGN_OUT_M));
+      out.push({ kind: 'chevron', x: pose.x, y: pose.y, rot: pose.h + Math.PI / 2,
+        face: spot.kind });
+      stands.push([pose.x, pose.y, SIGN_HALF_LONG_M]);
+      used.push(wrapped);
+      break;
     }
   }
   return out;
