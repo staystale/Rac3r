@@ -5,7 +5,7 @@
 // stage (a point-to-point run) its one run and the wear of it.
 //   TYRERANGE=1 node tools/scratch/dw-ladder.mjs <level> <car> <tyre,tyre,...|all> [laps] [group]
 //   env SEEDS=1,2,3 runs each tyre once per seed (default 12345); WET=1 soaks the ground and rains (worker EA)
-//   env TWEAK=tyre:surf=x,surf=x sets a tyre grip before the runs (worker EA, to size a retune)
+//   env TWEAK=tyre:surf=x,surf=x;tyre2:... sets tyre grips before the runs (worker EA, to size a retune)
 //   group: the grip table's ground (tarmac | gravel | snow), default tarmac. JSON lines out.
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS as DT } from '../../src/vehicle.ts';
 import { TYRES, applyTyre, tyreFits, ROSTER, SURF_GROUP } from '../../src/cars.ts';
@@ -31,8 +31,8 @@ const [level, carId, tyreArg, lapsArg = '3', group = 'tarmac'] = process.argv.sl
 const LAPS = Number(lapsArg), DIFF = Number(process.env.DIFF || 4);
 const WET = Number(process.env.WET || 0);
 const SEEDS = (process.env.SEEDS || '12345').split(',').map(Number);
-if (process.env.TWEAK) {
-  const [tweakId, sets] = process.env.TWEAK.split(':');
+for (const tweak of (process.env.TWEAK || '').split(';').filter(Boolean)) {
+  const [tweakId, sets] = tweak.split(':');
   const tweakTyre = TYRES.find((entry) => entry.id === tweakId);
   for (const set of sets.split(',')) { const [surf, val] = set.split('='); tweakTyre.grip[surf] = Number(val); }
   // the physics reads the per-surface table cars.ts builds at load: rebuild it
