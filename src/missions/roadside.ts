@@ -74,7 +74,7 @@ interface Best { distM: number; left: number; dirX: number; dirY: number; ax: nu
  */
 function lookAtEdges(graph: RoadGraph, nodeIndex: number,
   place: { x: number; y: number; dirX: number; dirY: number }, bests: { along: Best | null;
-    any: Best | null }): void {
+    any: Best | null; round: Best | null }): void {
   const here = graph.nodes[nodeIndex];
   for (const edge of here.out) {
     if (edge.link) continue;
@@ -88,10 +88,30 @@ function lookAtEdges(graph: RoadGraph, nodeIndex: number,
     const candidate: Best = { distM, left: offX * dirY - offY * dirX, dirX, dirY, ax: here.x,
       ay: here.y, road: here.road, cosine: dirX * place.dirX + dirY * place.dirY };
     if (!bests.any || distM < bests.any.distM) bests.any = candidate;
+    if (graph.roads[here.road].isRound && (!bests.round || distM < bests.round.distM)) {
+      bests.round = candidate;
+    }
     if (candidate.cosine > ALONG_COS && (!bests.along || distM < bests.along.distM)) {
       bests.along = candidate;
     }
   }
+}
+
+/**
+ * The edge a place is on: a roundabout's own when it is on one (whatever else runs through it:
+ * the ring), else the nearest road's, going the way of travel on a two-way road.
+ * @param graph the graph
+ * @param bests the edges found
+ * @returns the edge, or null
+ */
+function pickEdge(graph: RoadGraph, bests: { along: Best | null; any: Best | null;
+  round: Best | null }): Best | null {
+  const round = bests.round;
+  const onRound = round && round.distM <= graph.roads[round.road].width / 2 + EDGE_SLACK_M;
+  const nearest = onRound ? round : bests.any;
+  if (!nearest) return null;
+  const info = graph.roads[nearest.road];
+  return info.isOneWay || info.isRound ? nearest : bests.along ?? nearest;
 }
 
 /**
@@ -108,7 +128,8 @@ export function roadSideAt(level: Level, x: number, y: number, dirX: number,
   const graph = roadGraphOf(level);
   if (!graph.nodes.length) return null;
   const grid = gridOf(graph), place = { x, y, dirX, dirY };
-  const bests: { along: Best | null; any: Best | null } = { along: null, any: null };
+  const bests: { along: Best | null; any: Best | null; round: Best | null } = { along: null,
+    any: null, round: null };
   const cellX = Math.floor(x / CELL_M), cellY = Math.floor(y / CELL_M);
   const span = Math.ceil(REACH_M / CELL_M);
   for (let gridX = cellX - span; gridX <= cellX + span; gridX++) {
@@ -118,11 +139,8 @@ export function roadSideAt(level: Level, x: number, y: number, dirX: number,
       }
     }
   }
-  const nearest = bests.any;
-  if (!nearest) return null;
-  const info = graph.roads[nearest.road];
-  // (a two-way road: the edge going the way of travel; a one-way road has only its own)
-  const pick = info.isOneWay || info.isRound ? nearest : bests.along ?? nearest;
+  const pick = pickEdge(graph, bests);
+  if (!pick) return null;
   const road = graph.roads[pick.road], halfWidthM = road.width / 2;
   if (pick.distM > halfWidthM + EDGE_SLACK_M) return null;
   const isAtJunction = grid.junctions.some(([nodeX, nodeY]) => Math.hypot(nodeX - x, nodeY - y)

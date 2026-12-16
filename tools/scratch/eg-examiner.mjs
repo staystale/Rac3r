@@ -6,7 +6,7 @@
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 const outDir = process.argv[2];
 const want = (process.argv[3] || '').split(',').filter(Boolean);
-const size = (process.argv[4] || '844x390').split('x').map(Number);
+const size = (process.argv.slice(3).find((one) => /^\d+x\d+$/.test(one)) || '844x390').split('x').map(Number);
 const TRAFFIC = process.env.DX_TRAFFIC === '1';
 const srv = await startServer();
 const browser = await launchBrowser({ args: ['--js-flags=--expose-gc'] });
@@ -408,9 +408,15 @@ async function startRecorder() {
     const mod = await import('/src/missions/engine.ts');
     const game = window.__game;
     clearInterval(window.__egTimer);
-    window.__eg = { log: [], last: undefined };
+    window.__eg = { log: [], last: undefined, over: false, spells: [] };
     window.__egTimer = setInterval(() => {
-      const say = mod.examinerLine(), prog = mod.missionProgress();
+      const say = mod.examinerLine(), prog = mod.missionProgress(), keep = mod.keepProgress();
+      const over = !!keep && keep.judged && keep.left < 0;
+      if (over !== !!window.__eg.over) {
+        window.__eg.over = over;
+        window.__eg.spells.push({ over, left: keep ? +keep.left.toFixed(2) : 0, x: +game.car.x.toFixed(1),
+          y: +game.car.y.toFixed(1), step: prog ? prog.step : -1 });
+      }
       if (say !== window.__eg.last) {
         window.__eg.last = say;
         window.__eg.log.push({ say, step: prog ? prog.step : -1, x: +game.car.x.toFixed(1),
@@ -420,6 +426,7 @@ async function startRecorder() {
   });
 }
 const recorded = () => page.evaluate(() => window.__eg.log);
+const spells = () => page.evaluate(() => window.__eg.spells);
 // the box on screen: its rect and a check that it clears every HUD piece and the screen's edge
 const boxCheck = () => page.evaluate(async () => {
   const mod = await import('/src/guideexaminer.ts');
@@ -454,6 +461,7 @@ await attempt('drive', async () => { if (!(mode === 'drive' || mode === 'all')) 
   const sheet = (await sheetText()).slice(0, 700);
   console.log('SCRIPTED TEST DRIVE', Math.round((Date.now() - t0) / 1000), 's:', sheet);
   for (const row of await recorded()) console.log('  say', JSON.stringify(row));
+  for (const row of await spells()) console.log('  centre-line', JSON.stringify(row));
   await shot('drive-sheet');
 });
 await attempt('pics', async () => { if (!(mode === 'pics' || mode === 'all')) return;
@@ -476,9 +484,9 @@ await attempt('pics', async () => { if (!(mode === 'pics' || mode === 'all')) re
 });
 await attempt('paint', async () => { if (!(mode === 'paint' || mode === 'all')) return;
   const H = Math.PI / 2;
-  const stops = [['roundabout-entry', -48, -2, 0], ['roundabout-entry-2', -3, -45, H],
-    ['t-junction', -148.5, -30, H], ['t-junction-2', -100, 30, -H], ['splitter-east', 150, -2, 0],
-    ['splitter-south', -2, 100, -H], ['ring-entry', 200, 40, H]];
+  const stops = [['roundabout-entry', -42, -2, 0], ['roundabout-entry-2', -2, 36, -H],
+    ['t-junction', -148.5, -18, H], ['t-junction-2', -100, 28, -H], ['splitter-east', 160, -2, 0],
+    ['t-junction-3', 28, 64, Math.PI]];
   for (const [name, px, py, ph] of stops) {
     await launch('tc5');
     await place(px, py, ph);
@@ -508,7 +516,8 @@ await attempt('keep', async () => { if (!(mode === 'keep' || mode === 'all')) re
   await shot('wrongside-sheet');
   // 3. the wrong way round the centre roundabout (anticlockwise: west along its top)
   await launch('tc5');
-  await place(14, -9, Math.PI - 0.9);
+  await place(0, -17, Math.PI);
+  await page.evaluate(() => { window.__game.car.vx = -5; });
   await drive(P(arc(0, 0, 17, 270, 150, 12).map((pt) => [pt[0], pt[1], 5]), { reach: 2, look: 4 }), 14);
   console.log('wrong way:', (await waitSheet(10)).slice(0, 400), JSON.stringify(await keep()));
   await shot('wrongway-sheet');
@@ -518,13 +527,13 @@ await attempt('keep', async () => { if (!(mode === 'keep' || mode === 'all')) re
     await page.evaluate((flag) => {
       const parked = window.__game.traffic.parked;
       const car = parked[0].car;
-      car.x = flag ? -100 : 900; car.y = flag ? -2 : 900; car.heading = 0;
+      car.x = flag ? -62 : 900; car.y = flag ? -2 : 900; car.heading = 0;
       car.vx = car.vy = car.yawRate = 0;
       parked[0].asleep = true; parked[0].homeX = car.x; parked[0].homeY = car.y;
     }, withCar);
-    await place(-136, -2, 0);
-    await drive(P([[-136, -2, 5], [-120, -2, 5], [-112, 0.6, 5], [-104, 1.4, 5], [-96, 1.4, 5],
-      [-88, 0.6, 5], [-80, -2, 5], [-70, -2, 5]], { reach: 2, look: 4 }), 20);
+    await place(-84, -2, 0);
+    await drive(P([[-84, -2, 5], [-76, -2, 5], [-72, 0.6, 5], [-66, 1.4, 5], [-58, 1.4, 5],
+      [-52, 0.6, 5], [-46, -2, 5], [-40, -2, 5]], { reach: 2, look: 4 }), 20);
     const prog = await keep();
     console.log('overtake', withCar ? 'WITH a parked car' : 'no car (control)', JSON.stringify(prog),
       'minors listed:', prog.minors.length);
