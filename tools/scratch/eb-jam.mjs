@@ -25,6 +25,11 @@ while (t < SECS) {
   const all = [player, ...traffic.cars];
   carContacts(all);
   t += DT; steps++;
+  if (process.env.DUMP && Math.abs(t - +process.env.DUMP) < DT / 2) {
+    const [dx0, dy0] = process.env.DUMPAT.split(',').map(Number);
+    for (const c of all) { if (Math.hypot(c.x - dx0, c.y - dy0) > 30) continue; const rc = world.cars.find((r) => r.car === c);
+      console.log('DUMP', rc ? info(rc) : c === player ? 'PLAYER' : 'bay', 'h=' + (c.heading % 6.283).toFixed(2), 'pos', c.x.toFixed(1), c.y.toFixed(1), rc && rc.route ? 'at ' + rc.at + '/' + rc.route.n + ' ' + rc.route.pts.slice(rc.at, rc.at + 40).filter((_, i) => i % 6 === 0).map((q) => q.x.toFixed(0) + ',' + q.y.toFixed(0)).join(' ') : ''); }
+  }
   if (steps % 12) continue;
   for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) {
     if (Math.hypot(all[a].x - all[b].x, all[a].y - all[b].y) > 7) continue;
