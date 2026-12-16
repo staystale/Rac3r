@@ -8,8 +8,9 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
 - DG worker/aiface: AI RACE, DON'T SWERVE (?ghostdodge).
+- DJ worker/driftlearn: DRIFT ROUND 6 STEP 2 (the AI tracks the owner's recorded profile, mistake patterns by skill).
 - DI worker/tcroam: TEST CENTRE TRAFFIC REWORK (roam all roads, park anywhere, wake at random; ?tctraffic).
-DONE TONIGHT (merged, on test): ?projtime fairness (plan-pace projections, unfinished penalty 6 % of the uncovered share, live place, draw rule), drift TANDEM FINAL (?driftevent), the drift recorder (?driftrec).
+DONE TONIGHT: the NEW CARS PASSED (batches 15-17, drift cars, driftspec default; simhash d91abcde...). Merged, on test: ?projtime fairness (plan-pace projections, unfinished penalty 6 % of the uncovered share, live place, draw rule), drift TANDEM FINAL (?driftevent), the drift recorder (?driftrec).
 
 QUEUE, IN ORDER (start each as a slot frees):
 1. (RUNNING, worker DI) TEST CENTRE TRAFFIC REWORK (owner 12-15: "not convinced": the two fixed loops read as a race round the site): cars ROAM - each picks random destinations across ALL the site's roads; they PARK in any lot (forward / reverse / parallel, the shared park core), engine off, wait a random time; ANY parked car can wake and become traffic; when one parks another wakes after a random delay (a natural balance); learner pace, give way, never racing. Built on the existing parker + parkedsys wake (no second system).
