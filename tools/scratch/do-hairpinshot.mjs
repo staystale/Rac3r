@@ -1,4 +1,4 @@
-// do-hairpinshot.mjs (worker DO): an AI HANDBRAKE TURN on a stage hairpin, 3 frames (pull starts, +0.3 s, +0.8 s). From _aislideshot.mjs.
+// do-hairpinshot.mjs (worker DO): an AI HANDBRAKE TURN on a stage hairpin, 3 frames (pull starts, +0.25 s, +0.75 s). From _aislideshot.mjs.
 // VIEW=844x390 LEVEL=turini-2 CAR=rally-4x4 SEED=1 PER=60 FROM=6 RAC3R_QUERY="aihandbrake=1" CHECK_PORT=... node tools/scratch/do-hairpinshot.mjs  (pictures echoed as IMG lines)
 import { startServer, launchBrowser, gotoGame, extraQuery } from '../lib/browser.mjs';
 import { installDeterminism, launchLevel, SETTLE_MS } from '../lib/determinism.mjs';
@@ -76,8 +76,10 @@ try {
     // (the pictures go back on stdout as base64 for pc-run: IMG <name> <data>)
     const shoot = async (tag) => console.log('IMG ' + LEVEL + '-' + tag + '.png '
       + (await page.screenshot()).toString('base64'));
+    // (two frames on: the renderer draws the followed racer from the next frame)
+    await page.evaluate(() => window.__rt.step(2));
     await shoot('a');
-    await page.evaluate(() => window.__rt.step(18));
+    await page.evaluate(() => window.__rt.step(14));
     await shoot('b');
     await page.evaluate(() => window.__rt.step(30));
     await shoot('c');
