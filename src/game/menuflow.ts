@@ -334,6 +334,8 @@ function resetTried() {
   isTestRun = false;
   if (!wasTestRun || !profile || !profile.levels) return;
   profile.levels = {};
+  // (the cars are all road cars again with their stock levels: ?buildlist's picks go with them)
+  profile.build = {};
   saveProfile(profile);
 }
 /**
@@ -360,6 +362,7 @@ function launchSession(carId: string, opts: LaunchOpts) {
   // the levels kept for its class, which the AI's grid deals from)
   Object.assign(game.car.spec, levelSpecOf(carId, levelsOf(carId, opts.levels)));
   game.car.levels = levelsOf(carId, opts.levels);
+  game.car.asBuild = opts.asBuild;
   // (the levels shown on the car)
   game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
   // (a test run is on TRY's levels; they go back to stock when it ends)

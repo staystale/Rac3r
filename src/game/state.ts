@@ -44,6 +44,8 @@ export type GameCar = Car & DamageCar & DamageState & {
   driverName?: string;   // ?names: an AI racer's driver name (drivernames.ts)
   // the levels it was launched at (its class by them - carclass.ts classMates)
   levels?: CarLevels | null;
+  // ?buildlist: the version the player picked (its class is that, not its levels'); none: by levels
+  asBuild?: boolean;
   // litres in the tank (game/fuel.ts), the mass multiplier without the fuel, s added at the
   // finish for a reset run dry
   fuelL?: number; _massMod0?: number; _fuelPen?: number;
@@ -85,6 +87,7 @@ export interface LaunchOpts {
   livery?: { paint?: string; trim?: string; num?: number } | null; tyre?: string;   // garage
   trailer?: string;   // a tractor's trailer (the garage's TRAILER row)
   levels?: Partial<CarLevels>;   // the car's upgrade levels (none: its stock)
+  asBuild?: boolean;   // ?buildlist: the player picked its race build (true) or road car (false)
   pits?: boolean;   // ?pitstops: the setup's PIT STOPS
   ghost?: boolean;   // the setup's GHOST
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)

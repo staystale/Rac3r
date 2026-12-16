@@ -1,0 +1,190 @@
+// ek-keepclass.mjs - ?buildlist: the version (road / series build) is the player's pick, never the
+// levels. Proofs at 844x390 and 390x844: (a) the road Ashtray maxed stays road, (b) the BTCC build
+// upgraded further stays the build, (c) an old save with race levels and no pick loads as the build.
+// CHECK_PORT=8097 node tools/scratch/ek-keepclass.mjs [outdir]
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+import fs from 'node:fs';
+const out = process.argv[2] || 'tools/scratch/ek-out';
+fs.mkdirSync(out, { recursive: true });
+const CAR = 'ashtray-j';
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+let failed = 0;
+const check = (label, ok, extra = '') => {
+  console.log(`  ${ok ? 'PASS' : 'FAIL'} ${label} ${extra}`);
+  if (!ok) failed++;
+};
+
+const read = (page) => page.evaluate((carId) => {
+  const rows = {};
+  for (const row of document.querySelectorAll('.prow')) {
+    const cap = row.querySelector('.cap').textContent.trim(), val = row.querySelector('.val');
+    rows[cap] = (val.classList.contains('car') ? val.childNodes[0].textContent : val.textContent)
+      .trim();
+  }
+  const prof = window.__game.menu.profile;
+  return { rows, build: (prof.build || {})[carId], levels: (prof.levels || {})[carId] || null };
+}, CAR);
+
+const click = (page, cap, arrow) => page.evaluate(([capText, which]) => {
+  const row = [...document.querySelectorAll('.prow')]
+    .find((el) => el.querySelector('.cap').textContent.trim() === capText);
+  row.querySelectorAll('button')[which].click();
+}, [cap, arrow]);
+
+async function openGarage(page) {
+  await page.evaluate(async () => {
+    const garage = await import('/src/menu/garage.ts');
+    const menu = window.__game.menu;
+    menu.garage = null;
+    garage.showGarage(menu, () => {});
+  });
+  await page.waitForTimeout(600);
+}
+
+async function goTo(page, wantType, wantCar) {
+  for (let c = 0; c < 40; c++) {
+    for (let t = 0; t < 14; t++) {
+      const s = await read(page);
+      if (wantType.test(s.rows.TYPE)) {
+        for (let k = 0; k < 40; k++) {
+          const now = await read(page);
+          if (wantCar.test(now.rows.CAR)) return now;
+          await click(page, 'CAR', 1);
+        }
+        return null;
+      }
+      await click(page, 'TYPE', 1);
+    }
+    await click(page, 'CLASS', 1);
+  }
+  return null;
+}
+
+const saveLevels = (page, level) => page.evaluate(async ([carId, lv]) => {
+  const prof = window.__game.menu.profile, mod = await import('/src/menu/profile.ts');
+  const car = await import('/src/carlevels.ts');
+  const lvls = {};
+  for (const stat of car.STAT_NAMES) lvls[stat] = lv;
+  prof.levels = { ...(prof.levels || {}), [carId]: lvls };
+  mod.saveProfile(prof);
+}, [CAR, level]);
+
+async function fresh(size, prep) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] },
+    isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(String(err)));
+  const boot = async () => {
+    await page.goto(`${server.url}/?touch=1&guide=0&rules=0&buildlist=1`);
+    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 30000 });
+    await page.waitForTimeout(1500);
+  };
+  await boot();
+  if (prep) { await prep(page); await boot(); }
+  return { page, context, errors, boot };
+}
+
+for (const size of [[844, 390], [390, 844]]) {
+  const tag = `${size[0]}x${size[1]}`;
+  console.log(`== ${tag}`);
+
+  // (a) the road Ashtray, upgraded to the max on every stat
+  {
+    const { page, context, errors } = await fresh(size, (pg) => pg.evaluate(() => {
+      const prof = window.__game.menu.profile;
+      prof.active = 'ashtray-j';
+      localStorage.setItem('carsim.profile.v1', JSON.stringify({ ...prof, levels: {}, build: {} }));
+    }));
+    await openGarage(page);
+    const before = await read(page);
+    console.log('  (a) start', JSON.stringify(before));
+    await saveLevels(page, 10);
+    await openGarage(page);
+    const after = await read(page);
+    console.log('  (a) maxed', JSON.stringify(after));
+    check('(a) road name, not BTCC', /Vaxhaul Ashtray$/i.test(after.rows.CAR));
+    check('(a) Hatch class', /HATCH/i.test(after.rows.TYPE), after.rows.CLASS + ' / ' + after.rows.TYPE);
+    check('(a) pick stays road, levels kept at 10', after.build === false
+      && Object.values(after.levels).every((v) => v === 10));
+    await page.screenshot({ path: `${out}/a-road-maxed-${tag}.png` });
+    // the race side reads the pick too
+    const mates = await page.evaluate(async (carId) => {
+      const cc = await import('/src/carclass.ts'), lv = await import('/src/carlevels.ts');
+      const levels = Object.fromEntries(lv.STAT_NAMES.map((stat) => [stat, 10]));
+      return { byLevels: cc.classMates(carId, levels), road: cc.classMates(carId, levels, false),
+        build: cc.classMates(carId, levels, true) };
+    }, CAR);
+    console.log('  (a) classMates at max levels: by levels', mates.byLevels.length, 'road',
+      mates.road.length, 'build', mates.build.length, JSON.stringify(mates.road));
+    check('(a) page errors 0', errors.length === 0, errors.join('|'));
+    await context.close();
+  }
+
+  // (b) the BTCC build, picked from its series page, then upgraded further; then switching
+  {
+    const { page, context, errors } = await fresh(size, (pg) => pg.evaluate(() => {
+      const prof = window.__game.menu.profile;
+      prof.active = 'ashtray-j';
+      localStorage.setItem('carsim.profile.v1', JSON.stringify({ ...prof, levels: {}, build: {} }));
+    }));
+    await openGarage(page);
+    const pickedBtcc = await goTo(page, /BTCC/i, /Ashtray/i);
+    console.log('  (b) picked', JSON.stringify(pickedBtcc));
+    check('(b) picked build named BTCC', !!pickedBtcc && /BTCC/i.test(pickedBtcc.rows.CAR));
+    check('(b) pick saved build, race levels', pickedBtcc.build === true && !!pickedBtcc.levels,
+      JSON.stringify(pickedBtcc.levels));
+    await saveLevels(page, 10);
+    await openGarage(page);
+    const after = await read(page);
+    console.log('  (b) upgraded further', JSON.stringify(after));
+    check('(b) still the BTCC build', /BTCC/i.test(after.rows.CAR) && after.build === true,
+      after.rows.CLASS + ' / ' + after.rows.TYPE);
+    await page.screenshot({ path: `${out}/b-build-upgraded-${tag}.png` });
+    // switching to the road car sets its levels back
+    const road = await goTo(page, /HATCH 1\.5/i, /Ashtray$/i);
+    console.log('  (b) switched to road', JSON.stringify(road));
+    check('(b) road pick: road name, levels back to stock', !!road && road.build === false
+      && road.levels === null, JSON.stringify(road && road.levels));
+    // and back to the build
+    const back = await goTo(page, /BTCC/i, /Ashtray/i);
+    console.log('  (b) back to build', JSON.stringify(back));
+    check('(b) build pick: race levels', !!back && back.build === true && !!back.levels,
+      JSON.stringify(back && back.levels));
+    check('(b) page errors 0', errors.length === 0, errors.join('|'));
+    await context.close();
+  }
+
+  // (c) an old save: race levels, no pick -> the build, as before
+  {
+    const { page, context, errors } = await fresh(size, async (pg) => {
+      await pg.evaluate(async (carId) => {
+        const lv = await import('/src/carlevels.ts');
+        const prof = window.__game.menu.profile;
+        prof.active = carId;
+        const levels = lv.rallyLevels(carId);
+        const saved = { ...prof, levels: { [carId]: levels } };
+        delete saved.build;
+        localStorage.setItem('carsim.profile.v1', JSON.stringify(saved));
+      }, CAR);
+    });
+    const stored = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('carsim.profile.v1')).build);
+    check('(c) old save has no pick', stored === undefined, JSON.stringify(stored));
+    await openGarage(page);
+    const s = await read(page);
+    console.log('  (c) loaded', JSON.stringify(s));
+    check('(c) loads as the BTCC build', /BTCC/i.test(s.rows.CAR) && s.build === true);
+    const kept = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('carsim.profile.v1')).build);
+    check('(c) answer stored', !!kept && kept['ashtray-j'] === true, JSON.stringify(kept));
+    await page.screenshot({ path: `${out}/c-oldsave-${tag}.png` });
+    check('(c) page errors 0', errors.length === 0, errors.join('|'));
+    await context.close();
+  }
+}
+await browser.close();
+server.stop();
+console.log(failed ? `FAILED ${failed}` : 'ALL PASS');
+process.exit(failed ? 1 : 0);

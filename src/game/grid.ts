@@ -228,7 +228,7 @@ export function aiCarIds(count: number, seed: number) {
   if (shared.aiCarMode !== 'class' || !myCar || !myCar.cls) return Array(count).fill(base);
   // your class only (carclass.ts), never borrowed from another; a one-car class is a one-make
   // field (the class your levels put your car in)
-  const pool = classMates(base, game.car.levels);
+  const pool = classMates(base, game.car.levels, game.car.asBuild);
   const rnd = lcg(seed >>> 0);
   const out = [];
   while (out.length < count) {
@@ -462,8 +462,9 @@ const dealtIds = (count: number, seed: number): string[] => driftDealOn()
 /** @returns the field is raced at its builds (your levels' class, ?buildlist, a drift event) */
 function fieldAtBuilds(): boolean {
   const yours = game.car.levels;
-  return (!!yours && !!buildClassAt(game.car.spec.id, yours)) || fieldHasBuilds(game.car.spec.id)
-    || driftDealOn();
+  // (?buildlist: the version picked decides, not the levels)
+  const byLevels = !!yours && !!buildClassAt(game.car.spec.id, yours);
+  return (game.car.asBuild ?? byLevels) || fieldHasBuilds(game.car.spec.id) || driftDealOn();
 }
 
 /** Your series car, left at its stock levels, is fitted at its drift build. */
