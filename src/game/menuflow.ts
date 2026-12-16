@@ -242,6 +242,14 @@ function applyRoadType(levelId: string, opts: LaunchOpts) {
 }
 
 /**
+ * The Test Centre's learner traffic a launch asks for (the setup's TRAFFIC slider).
+ * @param value the slider, 0..1, or none
+ * @returns the share, or undefined for the level's own
+ */
+const learnerShareOf = (value?: number): number | undefined => (value == null ? undefined
+  : Math.max(0, Math.min(1, +value)));
+
+/**
  * Applies the setup options of a launch (road, AI, race, traffic, litter) before the restart.
  * @param levelId the level to launch
  * @param opts the launch options
@@ -268,6 +276,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   startEventClock(opts.time ?? LEVELS.find((item) => item.id === levelId)?.hour ?? null);
   shared.weatherPlan = opts.weather ? { mode: opts.weather.mode, season: opts.weather.season,
     seed: Math.floor(Math.random() * 2147483646) + 1 } : null;
+  shared.learnerShare = learnerShareOf(opts.learners);
   if (opts.traffic != null) shared.trafficDensity = Math.max(0, Math.min(1.5, +opts.traffic));
   {
     const level = LEVELS.find((item) => item.id === levelId);

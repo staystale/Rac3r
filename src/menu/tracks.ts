@@ -17,7 +17,8 @@ import { showCredits } from './credits.ts';
 import type { Menu } from '../menu.ts';
 import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
-import { showSceneryList, showRoadList } from './roadpick.ts';
+import { showSceneryList, showRoadList, roadTrackCount } from './roadpick.ts';
+import { FIX } from '../core/fixes.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 'CIRCUIT',
@@ -268,7 +269,9 @@ export function showTrackSelect(menu: Menu) {
     const text = addElement(button, 'div', '', 'tx');
     addElement(text, 'span', category.name, 'nm');
     addElement(text, 'span', category.sub, 'k');
-    addElement(button, 'span', String(lvs.length), 'n');
+    // (?hwtracks: each scenery x road of the highway is a track, so the roads' count is theirs)
+    addElement(button, 'span', String(category.id === 'roads' && FIX.hwtracks
+      ? roadTrackCount() : lvs.length), 'n');
   }
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, '◀ BACK', () => showMainMenu(menu));

@@ -195,6 +195,11 @@ export const FIX = {
   // standing in a bay is woken (?parkedsys) and drives on; the AI count does nothing there
   // (ai/trafficLoop.ts, docs/specs/tctraffic.md); off, the level and the traffic are as before
   tctraffic: atLoad('tctraffic'),
+  // ?hwtracks=1 (owner 12-16: "highway levels are classed as one track ... they should be classed
+  // as tracks"): the ENDLESS ROADS category counts every scenery x road type of the highway
+  // (3 x 5 = 15) as a track, each scenery a venue card (its ROADS) and each road its layout;
+  // off, the category counts the one highway level (menu/roadpick.ts, tracks.ts)
+  hwtracks: atLoad('hwtracks'),
   // ?parkedsys=1: ONE PARKED-VEHICLE SYSTEM (ai/standing.ts, docs/specs/parked-vehicles.md): every
   // car the game stops and lets go (the Test Centre's bay cars, breakdowns, fuel stops, waiting
   // police, an AI parked in a bay) is parked with its engine OFF (car.engineOff): no exhaust, no
