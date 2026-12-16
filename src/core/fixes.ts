@@ -280,4 +280,10 @@ export const FIX = {
   // hand-made picture (assets/thumbs/art, tools/thumbart) on their track cards; off, the
   // overhead thumbnails as before (menu/thumbfiles.ts)
   thumbart: atLoad('thumbart'),
+  // ?aihandbrake=1 (owner 12-15: "the handbrake is an essential tool"): the one AI turns a bend the
+  // car cannot rotate through at a speed worth having (the grip's apex speed under 9.5 m/s, a turn
+  // of over 100 deg, on ground the rear bites on) with a handbrake pull timed to the bend and the
+  // driver's skill, entering it faster than the grip plan (ai/hairpinTurn.ts); off, the old fixed
+  // pull in an R < 25 corner (driverSteps.ts)
+  aihandbrake: atLoad('aihandbrake'),
 };

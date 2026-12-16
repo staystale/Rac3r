@@ -279,3 +279,66 @@ Not measured: the highway racers (weavecheck) - the window shrinks for slow traf
 CK_SUITE (all 23 cases, seeds 1+2, d0-4, solo + 5-car field, PC; results-dga = off, results-dgb = ?ghostdodge): solo times identical in every case (a lone car has no car to race); totals off -> on: off-road 105 -> 101 s, inversions 9 -> 10, DNF 0 -> 0, rolls 33 -> 32, put-backs 191 -> 192 (stuck 56 -> 58), damage hits 602 -> 655, bill 462 -> 509 k. The field contacts move both ways by case (castle-cum dry 64 -> 48, monza dry 99 -> 59, monza rain 19 -> 61, fafe dry 51 -> 78); the sim is not deterministic run to run, so hits +9 % and the bill +10 % are inside what two identical runs differ by in the dg-race races (contacts +-20 %). No case newly fails.
 Checks (HEAD with the switch off): worldhash SAME, simhash SAME against the clean base cc27cc40 (PC); _fmload "" "&ghostdodge=1": 0 page errors at both sizes; tsc 0, lint 0, verify: OK.
 FIX after review (DG, 12-16): at SWERVE_S 1.3 s the highway weavecheck had 4 hits in 45 scenarios at d4 and d0 (240/200 km/h racer, 90 km/h pairs and walls: the window at 18 m/s closing was only about 58 m, too short to see the next pair of a staggered set); SWERVE_S 2.6 s (the old minimum read time, window about 82 m there) gives 0 and 0 (off 0 and 0); 3.8 also 0. hwracecheck (90 s, motorway, traffic 0.6, seeds 4242 and 77, off -> on): racer-traffic contact steps 266 -> 43 and 84 -> 14 at d4, 1 -> 0 and 0 -> 0 at d0; racer-racer 1 -> 6, 152 -> 120, 49 -> 0, 0 -> 14; mean speed 122 -> 146 and 124 -> 122 at d4, 117 -> 135 and 114 -> 126 at d0; stuck 8 -> 5, 8 -> 14, 23 -> 7, 27 -> 12 %. MONZA SLOW=25: three touches dumped (dg-race DUMP=25): (1) a racer sat 4-8 m behind the 25 m/s car for seconds, closing 0-3 m/s, inside the 16 m near window - ordinary following/attack (same code as off); (2) the kinematic car ran into the back of a racer (closing -15 m/s, it never yields or brakes); (3) the racer read it 'stopped' at 13 m closing 9, swerved, then rubbed along it at closing 1-3 m/s. All three are the test car (kinematic, no yielding) at near range, not the window. Re-run at 2.6 s, SLOW=25 monza seeds 1-3: touches 147 + 71 + 66 = 284 (off 295). Four-circuit table, seeds 1+2, per run, off -> on (dodges with no car / held-for-nothing car-s / lap s / overtakes / contacts): snotterton d4 342->237 / 453->328 / 42->42 / 98->102 / 468->472, d0 301->204 / 544->442 / 46->44 / 137->154 / 498->393; castle d4 861->329 / 531->222 / 58->58 / 75->89 / 309->283, d0 475->244 / 686->323 / 66->66 / 152->122 / 541->543; monza d4 718->457 / 861->409 / 98->99 / 84->127 / 416->461, d0 721->419 / 1287->443 / 110->110 / 191->169 / 630->613; sillystone d4 825->598 / 711->377 / 116->115 / 93->93 / 508->437, d0 822->412 / 973->548 / 134->133 / 200->190 / 1097->954.
+
+## Step 7 (worker DO, ?aihandbrake): THE HANDBRAKE TURN (owner 12-15: "an essential tool in their kit")
+Tools (tools/scratch/aitune/): do-hairpins.mjs (a level's corners: apex R, turn, plan speed, the steering
+the radius needs against the lock), do_run.mjs (= ck_run.mjs + HAIRPIN SECTIONS: per bend, R <= 30 m and
+turn > 60 deg, the time from 60 m before to 60 m after the apex, off-road s, spins, handbrake steps),
+do_sweep.mjs (configs x cases, one process), do_suite.mjs (ck_suite through do_run; results echoed for
+pc-run). Compare with ck_cmp.mjs. The AI ALREADY HAD a handbrake rule (driverSteps.ts, off = still that):
+an R < 25 m corner, turn > 1.4 rad, one 0.25 s pull, 50-100 % of the time by skill.
+1. THE BENDS (do-hairpins.mjs, rally-4x4 / rx-super, the plan's apex speed at pace 1; "turn" deg):
+ turini-2 (15 bends under R 40, turn > 60): R 7.2-8.8 at s 842, 1341, 1845, 2052, 2325, 2485 (156-200 deg,
+ plan 28-32 km/h), R 10.9 s 1544, R 2.6 s 3059 (257 deg, 14 km/h: under the lock-limited radius
+ L / tan(lock) = 4.0 m); turini-1 (18): R 8.2-9.8 s 1482, 1687, 2012, 2190 (162-176 deg, 30-34 km/h), 12.2-13 s 316,
+ 1079, 2778; Killder: R 13.4-19.7 at s 439, 1290, 2130 (121-164 deg, 33-40 km/h, mu 0.56-0.62); Nitrous Nook: one,
+ R 20.3 s 321 (143 deg, 40 km/h, mu 0.56); Fafe: R 13-24, 62-94 deg, none a hairpin, and R 2.7 at s 2249 (342 deg: the
+ stage's end loop); Dakar-3: no corner under R 40 in 6174 m; Moanaco R 11.4-12.8 (105-161 deg, 40-43 km/h).
+ The steering lock is NEVER what limits a bend in these stages (needed 0.2-0.33 rad of 0.56) except the two
+ R 2.6-2.7 loops: a steer-only rule on "lock and wheelbase" finds nothing. The threshold is the plan's speed.
+2. THE RULE (ai/hairpinTurn.ts, one AI, physics): a bend is a handbrake bend when it turns the car through over
+ 100 deg (1.75 rad) and the GRIP's speed at its apex (the plan at pace 1: sqrt(K x mu x gripG x g x R)) is under
+ 9.5 m/s (34 km/h), on ground the rear bites on (the plan's grip over 0.65, whole from 0.9: loose ground
+ and snow keep the old rule and the slide step). Judged on the plan's own grip (wet and patches in it), not the
+ driver's pace (paceK normalised out): the same bends at every difficulty. Moanaco's R 11-13 bends (11.1 m/s dry,
+ 10.4 wet) are NOT hairpins: with 10.5 m/s the wet circuit went 86 -> 87 s and 21 -> 35 s off road; with 9.5
+ dry and wet Moanaco are identical to off.
+3. THE TURN: (a) the plan takes a handbrake bend at 1.6 x its grip speed (boostHairpins in planSpeeds, scaled by the
+ grip share) and the braking pass brakes for it as for any corner: a straight-line brake to the entry speed;
+ (b) 0.8 s (+ 3 m) before the apex the front is turned in (the steering law's own) and the handbrake pulled at
+ full lock that way, throttle and brake off; (c) the pull ends when the yaw rate reaches 1.3 x speed / R of the
+ apex (physics: what the bend needs), or at 0.6 s; (d) after it the slide step's countersteer and throttle.
+ SKILL: at skill 0, 25 % of the bends are slipped (a pull 1.3 x too long, or 0.6 x too short: the rotation stalls) and the
+ moment moves +-25 % of the lead; at skill 1 none. Dials swept: boost 1.1-1.9, lead 0.35-1.3 s, yaw margin 1.0-2.0.
+4. MEASURED (the 23-case suite on the PC, seeds 1+2, d0-4, solo + 5-car field, results do-res-* in the scratchpad;
+ solo times of one case = mean of 10 runs): the ONLY cases that change are those with a bend under 9.5 m/s on grippy
+ ground: corsica (tarmac stage), turini-2 (dry gravel / tarmac, mu 0.94) and, a little, turini-1 snow (field only).
+ The 18 other cases (all circuits, fafe, sardinia, estonia, dakar, shelsley, nook, killder) are identical to the digit.
+ case             time s  off-road s/run   hits   put-backs(stuck)  rolls  bill k
+ corsica dry      151.6 > 149.2   8.1 > 6.7   12 > 13    5(1) > 5(2)    0 > 0   17.8 > 17.5
+ corsica rain     162.1 > 161.0   8.3 > 8.0   18 > 22    7(5) > 9(6)    1 > 1   13.2 > 18.3
+ turini-2 dry     176.7 > 172.9  10.5 > 5.5    6 > 9     3(0) > 3(0)    0 > 1   11.3 > 7.4
+ totals (23)      off-road 102 > 96 s, inversions 9 > 10, DNF 0 = 0, rolls 35 > 36, hits 624 > 631, put-backs 194 > 196
+ (stuck 56 > 58), bill 474 > 473 k. Solo turini-2 by difficulty d0..d4: 190.1 181.2 174.9 169.8 167.3 > 188.7
+ 176.6 169.6 166.3 163.6 s (-0.7 -2.5 -3.0 -2.1 -2.2 %), off road 23.8 24.2 19.2 18.3 19.8 > 19.3 13.7 8.1 7.3 6.6 s;
+ d0's solo run has 4 hits, 2 put-backs and a roll (a weak driver's slip, run 1) where off has none. Corsica dry solo
+ d0..d4 163.6 155.6 149.9 145.9 143.2 > 161.0 153.5 147.1 143.3 140.9. The pulled bends (R 7.2-9.6 m, plan 25-34 km/h)
+ each lose 0.6-0.9 s (8-10 %) of their 120 m section and 40-90 % of their off-road time, per bend table
+ (do-hp.cjs): turini-2 s 844 8.01 > 7.35 s, 1288 9.41 > 8.88, 1344 9.93 > 9.25, 1851 8.61 > 7.96, 2058 8.10 > 7.28, 2333 8.48 > 7.78,
+ 2494 8.26 > 7.35; corsica s 833 9.08 > 8.44, 1598 10.86 > 10.10, 1640 10.32 > 9.70, 1819 9.82 > 8.58, 1875 9.03 > 8.33.
+ WORSE or to watch: corsica rain hits 18 > 22, put-backs 7 > 9, bill 13.2 > 18.3 k (field d1, d4 and solo d3 +1 put-back, off
+ road d3 12.4 > 16.6 s), inversions 0 > 1; turini-2 hits 6 > 9 and one roll (all in solo d0, seed 1: 4 hits, 2 put-backs, a weak driver's
+ long pull at an R 7.8 bend: the same run with the boost and no pull is clean); corsica dry put-backs 5(1) > 5(2). Field contacts
+ move both ways (corsica dry field 98.8 > 80.6, corsica rain 54.8 > 65.0). Fields are not deterministic run to run.
+5. FINDING (not asked for, reported): THE PULL IS NOT WHAT HELPS. The same suite with the plan boost and NO handbrake at
+ all (AIHANDBRAKE=1 DOHB=0) is as good or better in every number that moved: corsica dry 151.6 > 148.3 (off road 8.1 >
+ 5.7), corsica rain 162.1 > 157.0 (8.3 > 4.5), turini-2 176.7 > 171.9 (10.5 > 3.2; solo d0 190.1 > 184.4), totals off road
+ 102 > 88 s, put-backs 194 > 193, hits 624 > 688, inversions 9 > 12. The plan's corner speed at R < 10 m is too cautious
+ (R / (R + 2) x 0.88 of the grip: 22 % off at R 7): taking the bend 1.4-1.6 x faster gains time with
+ no pull. With the pull the gain is a little smaller (turini-2 173.0 against 171.9) and the incidents of d0 appear. The pull
+ pays only at extreme entry speeds (boost 1.9: no pull 180.6 s, pull 174.4 s on turini-2) and never beats the plain boost at
+ its best (1.6: 173.6). That is the ASK for the foreman: ship the pull as built (the owner asked for it; measurably better
+ than off), or the same plan change without it (better still, and not a handbrake).
+Pictures taken at 6bdf2ed0; checks at f2a897cf (src unchanged since). Checks (switch off): tsc 0, lint 0, verify OK; worldhash 12fe7d37... SAME, simhash d91abcde... SAME (reference
+ fdcd0674 on the PC first); _fmload "" "&aihandbrake=1": 0 page errors at both sizes.
+Pictures: 3 frames of an AI handbrake turn on a Col de Turnip 2 hairpin (tools/scratch/do-hairpinshot.mjs).
