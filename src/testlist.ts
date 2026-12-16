@@ -320,17 +320,18 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'buildlist',
     added: '2026-12-14',
-    name: 'Race series list their eligible road cars; the Test garage cannot change spec',
+    name: 'Race series list their eligible road cars; the Test garage upgrades like any',
     where: 'Test link + &buildlist=1: TEST MODE > GARAGE, the CLASS and '
       + 'TYPE arrows (TOURING > BTCC, GT > GT3, RALLY > GROUP B)',
     try: 'A race series page lists its own cars and the road cars eligible for it at race spec '
       + 'under their race names (Vaxhaul Ashtray BTCC beside the Civvic and Corolla). Picking one '
       + 'shows its race look and levels; the same car is still in its road class (Hatch '
-      + '1.5-1.6 L) at stock. ALL still counts 198. The UPGRADE buttons in the garage are greyed; '
-      + 'paint, rims and tyres still work. Race with a series car: the AI field has the builds '
+      + '1.5-1.6 L) at stock. ALL still counts 198. The UPGRADE buttons open; '
+      + 'upgrade a build further, it stays its build. Paint, rims and tyres still work. Race '
+      + 'with a series car: the AI field has the builds '
       + 'too.',
     wrong: 'A car twice in one list, ALL not 198, a build with its road name or look, an '
-      + 'upgrade button that opens, paint locked, a road car left at race spec in its road '
+      + 'upgrade button greyed or hidden, paint locked, a road car left at race spec in its road '
       + 'class, or anything different with the switch off.',
   },
   {
