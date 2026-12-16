@@ -65,9 +65,12 @@ function runRow([spot, count, axisX, shiftPx, settle]) {
     car.x = x; car.y = y; car.vx = car.vy = 0; car.heading = spot.heading;
     for (let n = 0; n < settle; n++) { car.x = x; car.y = y; car.vx = car.vy = 0; window.__rt.step(1); }
   };
-  settleHere(spot.x, spot.y);
+  // (the fly-in and the zoom ease: settle long once, then read the scale)
+  const longSettle = settle * 8;
+  car.x = spot.x; car.y = spot.y;
+  for (let n = 0; n < longSettle; n++) { car.x = spot.x; car.y = spot.y; car.vx = car.vy = 0; window.__rt.step(1); }
   const ppm0 = renderer.PPM;
-  const metresPerPx = 1 / (ppm0 * dpr);
+  const metresPerPx = 1 / (ppm0 * (document.getElementById('c').width / renderer.W));
   const stepM = shiftPx * metresPerPx;
   for (let n = 0; n < count; n++) {
     settleHere(spot.x + (axisX ? n * stepM : 0), spot.y + (axisX ? 0 : n * stepM));
@@ -99,7 +102,7 @@ function runRow([spot, count, axisX, shiftPx, settle]) {
     prev = now;
   }
   window.__worst = worst;
-  return { rows, ppm0, dpr, devPerM: ppm0 * dpr, canvas: [prev.shot.width, prev.shot.height] };
+  return { rows, ppm0, dpr, devPerM: ppm0 * (document.getElementById('c').width / renderer.W), canvas: [prev.shot.width, prev.shot.height] };
 }
 
 /** Page side: the worst pair as data URLs. */
