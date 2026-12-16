@@ -27,6 +27,7 @@ export interface Profile {
   levels?: Record<string, Partial<CarLevels>>;
   aiCars?: string;   // setup: AI cars of the same model or the class
   traffic?: number;   // setup: endless traffic density
+  tcTraffic?: number;   // setup: the Test Centre's learner traffic, 0..1
   litter?: number;   // setup: endless roadside litter density
   hwFinish?: string;   // the endless road's finish (highway/finish.ts)
   hwScenery?: string; hwRoad?: string;   // ?hwpick=1: the endless road's scenery and road picked

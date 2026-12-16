@@ -9,6 +9,7 @@
 import { FIX } from '../core/fixes.ts';
 import { reset } from '../vehicle.ts';
 import type { Level } from '../world/types.ts';
+import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
 import { aheadCap, parkMarked, parkStateOf, planPark, startParkIn } from './driverPark.ts';
 import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
@@ -397,23 +398,28 @@ function farthestNode(graph: RoadGraph, draw: () => number, placed: { x: number;
  * roads, clear of where you start.
  * @param ctx the traffic
  * @param level the level
+ * @param share the setup's TRAFFIC slider, 0..1 (the middle: the level's own numbers; 0: no cars)
  */
-export function startRoam(ctx: TrafficCtx, level: Level): void {
+export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_MID): void {
   ctx.roam = undefined;
   const data = level.learners;
-  if (!FIX.tctraffic || !data) return;
+  if (!FIX.tctraffic || !data || share <= 0) return;
+  // (the slider: its middle is the level's own numbers, the top twice as many)
+  const scale = share / TRAFFIC_SHARE_MID;
+  const moving: [number, number] = [Math.max(1, Math.round(data.moving[0] * scale)),
+    Math.max(1, Math.round(data.moving[1] * scale))];
   const graph = roadGraphOf(level);
   if (!graph.nodes.length) return;
   // (the parking's route fields are built now, at the start, not at the first car's decision)
   routeFieldOf(level);
   routeFieldOf(level, true);
   const world: RoamWorld = { cars: [], graph, level, clock: 0, planAt: 0, scratch: [],
-    draw: ctx.rnd,
+    draw: ctx.rnd, moving,
     balance: { events: [], topUpAt: 0, moving: 0 },
     stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, stuckPutBacks: 0, wakes: 0, selfWakes: 0,
       legs: 0, parkLegs: 0, noBay: 0, passes: new Uint16Array(graph.nodes.length),
       movingMin: Infinity, movingMax: 0, movingSum: 0, movingSteps: 0 } };
-  const count = data.moving[0] + Math.floor(ctx.rnd() * (data.moving[1] - data.moving[0] + 1));
+  const count = moving[0] + Math.floor(ctx.rnd() * (moving[1] - moving[0] + 1));
   const placed: { x: number; y: number }[] = [level.spawn];
   for (let made = 0; made < count; made++) {
     const node = farthestNode(graph, ctx.rnd, placed);

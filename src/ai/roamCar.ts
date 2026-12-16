@@ -70,6 +70,9 @@ export interface RoamWorld {
   // the cars looked at this step (kept)
   scratch: TrafficVehicle[];
   draw: () => number;
+  // the cars on the move at once, the least and the most (Level.learners.moving scaled by the
+  // setup's TRAFFIC slider)
+  moving: [number, number];
 }
 
 /**
