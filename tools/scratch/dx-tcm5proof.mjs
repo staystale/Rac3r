@@ -138,9 +138,15 @@ async function drive(plan, maxS = 90) {
     if (await page.evaluate(() => window.__cn.done)) return true;
     if (/PASSED|FAILED/.test(await sheetText())) return false;
     await page.waitForTimeout(150);
+    if (process.env.DX_LOG && (tick = (tick || 0) + 1) % 8 === 0) {
+      console.log('   ~', JSON.stringify(await page.evaluate(() => { const car = window.__game.car;
+        return [+car.x.toFixed(1), +car.y.toFixed(1), +(car.heading * 57.3).toFixed(0),
+          +Math.hypot(car.vx, car.vy).toFixed(1), (car.wheelSurf || []).map((one) => one && one.id)]; })));
+    }
   }
   return false;
 }
+let tick = 0;
 const pos = () => page.evaluate(() => { const car = window.__game.car;
   return { x: +car.x.toFixed(2), y: +car.y.toFixed(2), h: +(car.heading * 57.3).toFixed(1),
     v: +Math.hypot(car.vx, car.vy).toFixed(2) }; });
