@@ -44,6 +44,29 @@ await page.evaluate(() => {
       return { ...base, steer: plan.steer, reverse: clamp((plan.v - sp) * 0.8, 0, 0.6),
         brake: sp > plan.v + 0.3 ? 0.5 : 0 };
     }
+    if (plan.kind === 'ring') {   // along the ring, keeping left, at most plan.v m/s
+      const pts = game.level.subtrack.pts, count = pts.length;
+      let best = 0, bestD = Infinity;
+      for (let i = 0; i < count; i += 2) {
+        const dd = (pts[i].x - car.x) ** 2 + (pts[i].y - car.y) ** 2;
+        if (dd < bestD) { bestD = dd; best = i; }
+      }
+      const look = Math.round((6 + speed * 0.9) / 1.5);
+      const at = pts[(best + look) % count], far = pts[(best + look * 3) % count];
+      const kappa = Math.abs(wrap(Math.atan2(far.y - at.y, far.x - at.x) - Math.atan2(at.y - pts[best].y, at.x - pts[best].x)))
+        / Math.max(1, Math.hypot(far.x - pts[best].x, far.y - pts[best].y) / 2);
+      const vWant = Math.min(plan.v, kappa > 0.002 ? Math.sqrt(1.6 / kappa) : plan.v);
+      const lane = -2.4;
+      const left = { x: at.x + at.ny * lane, y: at.y - at.nx * lane };
+      const steer = clamp(1.6 * wrap(Math.atan2(left.y - car.y, left.x - car.x) - car.heading), -1, 1);
+      return { ...base, steer, throttle: clamp((vWant - speed) * 0.5, 0, 1), brake: clamp((speed - vWant) * 0.7, 0, 1) };
+    }
+    if (plan.kind === 'goto') {   // to a point; stopAt: brake to stop on it
+      const dist = Math.hypot(plan.tx - car.x, plan.ty - car.y);
+      const vWant = plan.stopAt ? Math.min(plan.v, Math.sqrt(2 * 1.6 * Math.max(0, dist - plan.margin))) : plan.v;
+      const ctl = { throttle: clamp((vWant - speed) * 0.5, 0, 1), brake: clamp((speed - vWant) * 0.7, 0, 1) };
+      return { ...base, steer: clamp(1.6 * wrap(Math.atan2(plan.ty - car.y, plan.tx - car.x) - car.heading), -1, 1), ...ctl };
+    }
     if (plan.kind === 'revalign') {   // reverse on a lock until the heading is within tolDeg of toRad
       const err = Math.abs(wrap(car.heading - plan.toRad)) * 57.2958;
       if (err <= plan.tolDeg) { window.__cn.done = true; return { ...base, brake: 1 }; }
@@ -157,8 +180,6 @@ let tick = 0;
 const pos = () => page.evaluate(() => { const car = window.__game.car;
   return { x: +car.x.toFixed(2), y: +car.y.toFixed(2), h: +(car.heading * 57.3).toFixed(1),
     v: +Math.hypot(car.vx, car.vy).toFixed(2) }; });
-const progress = () => page.evaluate(async () => (await import('/src/missions/engine.ts'))
-  .missionProgress());
 async function shot(name) { await page.screenshot({ path: `${outDir}/dx-${name}-${size.join('x')}.png` }); }
 const wanted = (name) => !want.length || want.includes(name);
 // no sheet text overlaps another or runs off the screen (the mission sheet's own boxes)
@@ -204,15 +225,73 @@ async function scenario(mission, name, expectText, run, maxS = 60) {
   results.push({ name, ok });
   console.log((ok ? 'OK   ' : 'FAIL ') + name + ' (' + Math.round((Date.now() - t0) / 1000) + ' s): ' + text.slice(0, 420));
 }
-const arc = (cx, cy, rad, from, to, steps) => Array.from({ length: steps + 1 }, (unused, n) => {
+const place = (x, y, h) => page.evaluate(async ([px, py, ph]) => {
+  (await import('/src/vehicle.ts')).reset(window.__game.car, px, py, ph);
+}, [x, y, h]);
+const P = (pts, extra = {}) => ({ kind: 'path', pts, reach: 2.5, look: 4, ...extra });
+const progress = () => page.evaluate(async () => (await import('/src/missions/engine.ts'))
+  .missionProgress());
+// mission 3: car park A's aisle (one way east, y -40.55), the marked bay north of it at x -112.2
+// (nose north)
+const intoA = [[-136, -37.8, 4], [-126, -37.8, 3.5], [-120, -37.8, 2.5], [-117.5, -38.1, 2.2],
+  [-115.1, -38.8, 2], [-113.4, -40.5, 2], [-112.4, -42.5, 1.8], [-112.2, -44.5, 1.5],
+  [-112.2, -46.9, 1]];
+const state = () => page.evaluate(() => { const g = window.__game; return { x: +g.car.x.toFixed(2),
+  y: +g.car.y.toFixed(2), h: +(g.car.heading * 57.3).toFixed(1), v: +Math.hypot(g.car.vx, g.car.vy).toFixed(2),
+  }; });
+// out of the bay in reverse (clear of its mouth, then an arc to face west), west along the aisle,
+// out by the entrance road, round the cross road, the centre roundabout, up the spine, east to B
+const arc = (cx, cy, rad, from, to, steps) => Array.from({ length: steps + 1 }, (_, n) => {
   const ang = (from + ((to - from) * n) / steps) * Math.PI / 180;
   return [+(cx + rad * Math.cos(ang)).toFixed(2), +(cy + rad * Math.sin(ang)).toFixed(2)];
 });
 const withV = (pts, v) => pts.map((pt) => [pt[0], pt[1], pt[2] ?? v]);
-const P = (pts, extra = {}) => ({ kind: 'path', pts, reach: 2.5, look: 4, ...extra });
-const place = (x, y, h) => page.evaluate(async ([px, py, ph]) => {
-  (await import('/src/vehicle.ts')).reset(window.__game.car, px, py, ph);
-}, [x, y, h]);
+const outOfA = withV([[-112.2, -45.5], [-112.2, -44.2], [-112.2, -43.2]], 1.2);   // straight back
+const awayA = withV([[-113, -39.4], [-120, -39.6], [-130, -40.2], [-140, -40.5], [-146, -40.5],
+  [-148.3, -42], [-148.5, -46]], 5);
+const downX = withV([[-148.5, -60], [-148.5, -80]], 7);
+const toRound = [...withV([[-148.5, -70]], 7), ...withV([[-148.5, -30], [-148.4, -12]], 7),
+  ...withV(arc(-142.5, -6.5, 6, 180, 90, 5).slice(0, 0), 5)];
+void toRound;
+const road2 = withV([[-148.5, -8, 6], [-147.8, -4], [-144, -2.2], [-138, -2], [-100, -2], [-40, -2],
+  [-25, -2, 5], ...arc(0, 0, 16.5, 180, 270, 8).slice(1).map((p) => [p[0], p[1], 4.5]),
+  [-2, -30, 6], [-2, -80, 8], [-2, -118, 7], [-1.8, -124, 4]], 6);
+// (the reverse turn: full lock from (56.9, -132.5) facing east, until the car faces south)
+const REV_FROM = { x: 55.0, y: -132.9 };
+const toB = withV([...arc(4.2, -127, 6, 180, 270, 6).slice(1), [12, -134.2], [26, -133.4], [38, -132.9, 5], [46, -132.9, 3.5], [REV_FROM.x - 3, REV_FROM.y, 2.5],
+  [REV_FROM.x, REV_FROM.y, 1.2]], 4);
+const revIntoB = withV([[50.8, -137.5], [50.8, -138.6], [50.8, -139.55]], 1.0);
+const outOfB = withV([[50.8, -138.2], [50.8, -136.4], [50.4, -134.8], [49, -133.3], [46.5, -132.6],
+  [40, -132.8], [30, -133, 4], [24, -133, 3.5], [19, -133, 3]], 2.5);
+const log = async (tag) => console.log(tag, JSON.stringify(await state()),
+  JSON.stringify(await progress()));
+const legsA = [
+  ['intoA', P(intoA, { stop: true, margin: 0.1, finish: 0.4, reach: 1.2, look: 2 }), 60],
+  ['holdA', null, 0],
+  ['outOfA', P(outOfA, { rev: true, stop: true, margin: 0.1, finish: 0.3, ke: 0.3, gain: 1.0 }), 30],
+  ['turnA', { kind: 'revturn', steer: 1, fromRad: -Math.PI / 2, toDeg: 84, v: 0.9 }, 30],
+];
+const legsRoad = [
+  ['awayA', P(awayA), 40], ['downX', P(downX, { reach: 3, look: 5 }), 40],
+  ['road2', P(road2, { reach: 3, look: 5 }), 120],
+];
+const legsB = [
+  ['toB', P(toB, { stop: true, margin: 0.2, finish: 0.3, reach: 2, look: 3 }), 60],
+  ['turnB', { kind: 'revturn', steer: -1, fromRad: 0, toDeg: 84, v: 0.9 }, 30],
+  ['revIntoB', P(revIntoB, { rev: true, stop: true, margin: 0.1, finish: 0.4, ke: 0.3, gain: 1.0 }), 40],
+  ['holdB', null, 0],
+  ['outOfB', P(outOfB, { reach: 2, look: 3.5 }), 40],
+];
+async function runLegs(legs) {
+  for (const [name, plan, maxS] of legs) {
+    if (!plan) { await page.waitForTimeout(2500); await log(name); continue; }
+    const ok = await drive(plan, maxS);
+    await log(name + ' ' + ok);
+    if (/PASSED|FAILED/.test(await sheetText())) return false;
+  }
+  return true;
+}
+
 const idle = (ms) => page.waitForTimeout(ms);
 const sheetLive = async () => /PASSED|FAILED/.test(await sheetText());
 
@@ -320,6 +399,83 @@ if (probe === 'm5') {
   await idle(3500);
   console.log('probe m5', (await sheetText()).slice(0, 500), JSON.stringify(await progress()));
   await shot('probe5');
+}
+
+// ---- the proof: each mission passes; the test's majors and minors fail with the right reason
+const startBox = [-125, -100];
+await scenario('tc1', 'm1_pass', /PASSED/, () => set({ kind: 'goto', tx: startBox[0], ty: startBox[1], v: 6,
+  stopAt: true, margin: 0.4 }), 60);
+await scenario('tc2', 'm2_pass', /PASSED/, () => set({ kind: 'ring', v: 10 }), 400);
+await scenario('tc6', 'm3_pass', /PASSED/, () => slalomDrive(), 120);
+await scenario('tc6', 'm3_sameside', /FAILED: YOU DID NOT WEAVE/, () => slalomDrive(97.5, false), 90);
+await scenario('tc6', 'm3_wide', /FAILED: YOU DID NOT WEAVE/, () => slalomDrive(86, false), 90);
+await scenario('tc6', 'm3_cone', /FAILED: (YOU KNOCKED A CONE|YOU HIT SOMETHING)/, () => slalomDrive(100, false), 90);
+await scenario('tc6', 'm3_reset', /FAILED: YOU USED RESET/, async () => {
+  await drive(P(slalomPts(4).slice(0, 12)), 20);
+  await page.evaluate(() => window.__game.reset());
+}, 30);
+await scenario('tc3', 'm4_park_pass', /PASSED/, async () => { await runLegs([...legsA, ...legsRoad, ...legsB]); }, 60);
+await scenario('tc5', 'm5_pass', /PASSED/, () => testDrive(), 60);
+await scenario('tc5', 'm5_minors4', /PASSED, 4 MINOR FAULTS/, () => testDrive({ zebra: 7.5,
+  round: 9.5, zebra2: 4 }), 60);
+await scenario('tc5', 'm5_minors5', /FAILED: TOO MANY MINOR FAULTS[\s\S]*MINOR FAULTS 5/, () => testDrive({
+  zebra: 7.5, round: 9.5 }), 60);
+await scenario('tc5', 'm5_contact', /FAILED: YOU HIT SOMETHING/, () => drive(P([[-185, -100, 5],
+  [-150, -124, 9]]), 30), 40);
+await scenario('tc5', 'm5_reset', /FAILED: YOU USED RESET/, async () => {
+  await set(P([[-185, -100, 5], [-165, -100, 5]]));
+  await idle(3000);
+  await page.evaluate(() => window.__game.reset());
+}, 30);
+await scenario('tc5', 'm5_cone', /FAILED: YOU KNOCKED A CONE/, async () => {
+  await set(P([[-185, -100, 5], [-165, -100, 5]]));
+  await idle(2500);
+  await page.evaluate(() => { const cone = window.__game.cones.list.find((one) => one.kind === 'cone');
+    cone.moved = true; cone.down = 1; });
+}, 30);
+await scenario('tc5', 'm5_speed', /FAILED: OVER THE SPEED LIMIT/, async () => {
+  await place(-180, -2, 0);
+  await page.evaluate(() => { window.__game.car.vx = 16; });
+  await drive(P([[-170, -2, 17], [-60, -2, 17]], { reach: 4, look: 8 }), 20);
+}, 30);
+await scenario('tc5', 'm5_road', /FAILED: OFF THE ROAD/, async () => {
+  await place(-148.5, -70, Math.PI / 2);
+  await drive(P([[-148.5, -66, 4], [-140, -55, 3], [-139, -30, 3]]), 30);
+}, 40);
+await scenario('tc5', 'm5_botched', /FAILED: BADLY PARKED/, () => testDrive({ upTo: 7 }), 80);
+
+// ---- pictures: the slalom and its box, and the test's route at each stop (the car put there)
+if (probe === 'pics') {
+  const H = Math.PI / 2;
+  const stops = [['m3-start', 'tc6', 28, 100, 0], ['m3-slalom', 'tc6', 72, 100, 0],
+    ['m3-box', 'tc6', 124, 100, 0],
+    ['m5-1-start', 'tc5', -185, -100, 0], ['m5-2-turnright', 'tc5', -160, -100, 0],
+    ['m5-3-turnleft', 'tc5', -148.5, -22, H], ['m5-4-zebra', 'tc5', -75, -2, 0],
+    ['m5-5-roundabout', 'tc5', -40, -2, 0], ['m5-6-hill', 'tc5', 48, -2, 0],
+    ['m5-7-eastround', 'tc5', 165, -2, 0], ['m5-8-parkst', 'tc5', 202, 42, H],
+    ['m5-9-bay', 'tc5', 140, 63.8, Math.PI], ['m5-10-spine', 'tc5', 12, 63.8, Math.PI],
+    ['m5-11-firstexit', 'tc5', -2, 38, -H], ['m5-12-office', 'tc5', -151.5, -60, -H],
+    ['m5-13-finish', 'tc5', -150, -99, 0]];
+  for (const [name, mission, px, py, ph] of stops) {
+    await launch(mission);
+    await place(px, py, ph);
+    await idle(1500);
+    await shot(name);
+  }
+}
+// an old-order save (the four missions seen) under the new switch
+if (probe === 'save') {
+  const out = await page.evaluate(async () => {
+    localStorage.setItem('carsim.rulesSeen', JSON.stringify({ tc1: 1, tc2: 1, tc3: 1, tc4: 1,
+      tc1brake: 1, tc3fwd: 1, tc3rev: 1, tc3out: 1, tc4box: 1, race: 1 }));
+    const engine = await import('/src/missions/engine.ts');
+    const guide = await import('/src/guide.ts');
+    const data = await import('/src/missions/testcentre.ts');
+    return engine.missionsOf('testcentre').map((one) => [data.missionNumber(one.id), one.id,
+      one.title, 'card seen: ' + guide.rulesSeen(one.id), 'next: ' + one.next]);
+  });
+  console.log('save check (old save: tc1 tc2 tc3 tc4 seen):');
+  for (const row of out) console.log('  ', row.join(' | '));
 }
 
 // ---- the end
