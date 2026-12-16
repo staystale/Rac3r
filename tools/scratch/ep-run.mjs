@@ -22,7 +22,7 @@ const opt = (name, fallback) => {
 const OUT = process.env.OUT || 'tools/scratch/ep-out';
 mkdirSync(OUT, { recursive: true });
 const say = (obj) => console.log(JSON.stringify(obj));
-const SKIP = mode === 'main' ? '' : '&skip=world,ground,car';
+const SKIP = ['main', 'fade', 'tele'].includes(mode) ? '' : '&skip=world,ground,car';
 
 // ---------------------------------------------------------------- page side
 /** Marks alpha reader over the tiles (or the one layer): alphaAt(x, y) in 0..255. */
@@ -202,6 +202,7 @@ async function launch(page, opts, seed) {
   await page.waitForTimeout(SETTLE_MS);
 }
 
+const injectSrc = () => `window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__wearAlong = ${wearAlong.toString()};`;
 async function injectHelpers(page) {
   await page.evaluate(`window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__wearAlong = ${wearAlong.toString()};`);
 }
@@ -242,7 +243,7 @@ try {
     await page.evaluate(() => window.__rt.step(5));
     say({ what: 'wear-at-load', window: await page.evaluate((a) => window.__wearAlong(a), [0, 1500]) });
     await shot('start');
-    const fin = info.finish, shotsAt = [2000, 4000, 6000].filter((d) => d < fin - 150);
+    const fin = info.finish, shotsAt = (fin < 5000 ? [1000, 2000, 3000] : [2000, 4000, 6000]).filter((d) => d < fin - 150);
     let frame = 0;
     const doneShots = new Set();
     while (frame < FRAMES) {
@@ -257,7 +258,7 @@ try {
         say({ what: 'timers', t: await page.evaluate(takeTimers) });
         await shot(`km${d / 1000}`);
       }
-      if (frame % 600 === 0) say({ what: 'tick', frame, fakeS: frame / 60, prog: Math.round(prog),
+      if (frame % 1800 === 0) say({ what: 'tick', frame, fakeS: frame / 60, prog: Math.round(prog),
         snap: await page.evaluate('window.__snap()') });
       if (prog >= fin - 60) break;
     }
@@ -271,6 +272,52 @@ try {
       return { list, player: g.car._prog };
     });
     say({ what: 'teleport-candidates', far });
+  } else if (mode === 'fade' || mode === 'tele') {
+    const AI = +opt('--ai', 3);
+    let info = null;
+    for (let seed = 1; seed <= 60; seed++) {
+      await launch(page, { ai: AI, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, seed);
+      info = await page.evaluate(() => {
+        const g = window.__game;
+        return { ahead: g.ai.filter((e) => e.car._slot < 0).length, behind: g.ai.filter((e) => e.car._slot > 0).length,
+          home: (g.aiDone || []).length, finish: g.level.stage.finish };
+      });
+      if (info.behind === 0 && info.ahead >= 2) { info.seed = seed; break; }
+    }
+    say({ what: 'launch', level, mode, ...info });
+    await page.evaluate(injectSrc());
+    await page.evaluate(() => {
+      window.__p0 = new Map();
+      for (const e of window.__game.ai) window.__p0.set(e.car, e.car._prog ?? 0);
+      // the player stands still: no input
+      window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false });
+    });
+    if (mode === 'fade') {
+      const minP0 = await page.evaluate(() => Math.min(...[...window.__p0.values()]));
+      const win = [[60, Math.max(120, minP0 - 60)]];
+      const times = [5, 30, 60, 85, 95, 105, 115, 125, 135, 145, 155, 165];
+      let t = 0;
+      for (const T of times) {
+        await page.evaluate((n) => window.__rt.step(n), (T - t) * 60);
+        t = T;
+        const rd = await page.evaluate(async (w) => window.__windowCover([w, await window.__reader()]), win);
+        say({ what: 'fade', fakeS: T, window: rd[0] });
+        if ([5, 95, 125].includes(T)) await shot('fade-t' + T);
+      }
+    } else {
+      await page.evaluate((n) => window.__rt.step(n), 600);
+      const list = await page.evaluate(() => window.__game.ai.map((e) => ({ num: e.car.num, prog: e.car._prog })));
+      const far = list.sort((a, b) => b.prog - a.prog)[Math.min(2, list.length - 1)];
+      say({ what: 'tele-target', far, player: await page.evaluate(() => window.__game.car._prog) });
+      await page.evaluate(teleport, [far.prog, 60]);
+      await page.evaluate((n) => window.__rt.step(n), 6);
+      const cov = async () => page.evaluate(async (w) => window.__windowCover([[w], await window.__reader()]), [far.prog - 250, far.prog - 70]);
+      say({ what: 'tele-behind-car', window: await cov() });
+      await shot('tele-0s');
+      await page.evaluate((n) => window.__rt.step(n), 360);
+      say({ what: 'tele-after-6s', carProg: await page.evaluate(() => window.__game.ai.map((e) => Math.round(e.car._prog))), window: await cov() });
+      await shot('tele-6s');
+    }
   } else if (mode === 'lines') {
     const AI = +opt('--ai', 4), FRAMES = +opt('--frames', 24000);
     for (let seed = 1; seed <= 40; seed++) {
