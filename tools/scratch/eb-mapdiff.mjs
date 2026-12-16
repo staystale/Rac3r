@@ -18,7 +18,8 @@ for (const size of [[844, 390], [390, 844]]) for (const level of ['thruston', 's
     page.on('pageerror', (err) => errors.push(err.message));
     await page.goto(srv.url + `/?pc=1&touch=1&guide=0&menu=0&rules=0&level=${level}&seed=5${query}`);
     await page.waitForFunction('window.__game', null, { timeout: 60000 });
-    await page.waitForTimeout(3500);
+    await page.mouse.click(size[0] / 2, size[1] / 2);
+    await page.waitForTimeout(4000);
     const path = `${out}/${level}-${size[0]}x${size[1]}-${label}.png`;
     await page.screenshot({ path, clip: { x: 0, y: 0, width: 190, height: 260 } });
     shots.push(readFileSync(path));
