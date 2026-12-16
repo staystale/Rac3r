@@ -19,7 +19,7 @@ await page.waitForTimeout(SETTLE_MS);
 await page.evaluate(() => window.__rt.step(120));
 const count = await page.evaluate(() => {
   const game = window.__game;
-  game.car.x = 172; game.car.y = 281; game.car.heading = 0; game.car.vx = 0; game.car.vy = 0;
+  game.car.x = 172; game.car.y = 266; game.car.heading = 0; game.car.vx = 0; game.car.vy = 0;
   const list = game.cones.list;
   list.length = 0;
   for (const x of [150, 158, 166, 182, 190]) list.push({ kind: 'cone', mode: 'cone', x, y: 290,
