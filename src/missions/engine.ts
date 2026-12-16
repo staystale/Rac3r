@@ -254,7 +254,8 @@ function openShove(active: Run): void {
   const seconds = Math.min(SHOVE_MAX_S, SHOVE_BASE_S + deltaV / SHOVE_DECEL_MS2);
   active.shoveUntil = Math.max(active.shoveUntil, active.t + seconds);
   if ((game.car.dmgHits || 0) > active.hitsSeen) {
-    active.lastContact += ' (dv ' + deltaV.toFixed(2) + ' m/s, window ' + seconds.toFixed(2) + ' s)';
+    active.lastContact += ' (dv ' + deltaV.toFixed(2) + ' m/s, window '
+      + seconds.toFixed(2) + ' s)';
   }
 }
 
