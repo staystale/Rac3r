@@ -390,9 +390,10 @@ async function walkTo(stepCount) {
       continue;
     }
     await place(hop[0], hop[1], hop[2]);
-    await idle(200);
+    await idle(400);
     await place(hop[3], hop[4], hop[2]);
     await idle(200);
+    if (process.env.DX_LOG) console.log('  hop', index, JSON.stringify(await pos()), JSON.stringify(await progress()));
   }
 }
 if (probe === 'tele') {
