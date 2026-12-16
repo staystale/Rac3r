@@ -45,7 +45,10 @@ await page.evaluate(() => {
     if (st.force) {
       const lc = st.force.car;
       if (lc._cfWith || (car.dmgHits || 0) > st.force.hits0) st.force = null;
-      else { lc.vx = st.force.vx; lc.vy = st.force.vy; }
+      else {
+        lc.vx = st.force.vx; lc.vy = st.force.vy;
+        if (st.force.pin) { lc.x = st.force.pin.x; lc.y = st.force.pin.y; lc.heading = st.force.pin.h; }
+      }
     }
     if (st.watch) {
       const lc = st.watch;
@@ -108,16 +111,17 @@ async function waitSheet(maxS) {
 }
 // places the nearest learner at (dx, dy) from the player, heading h (rad, world), and drives it
 // at (speed) along h until it touches a car
-const stage = (dx, dy, heading, speed) => page.evaluate(async ([ox, oy, hh, vv]) => {
+const stage = (dx, dy, heading, speed, pinned = false) => page.evaluate(async ([ox, oy, hh, vv, pinIt]) => {
   const { reset } = await import('/src/vehicle.ts');
   const game = window.__game, st = window.__ee, world = game.traffic.roamWorld();
   const learner = world.cars[0].car;
   reset(learner, game.car.x + ox, game.car.y + oy, hh);
   learner.vx = vv * Math.cos(hh); learner.vy = vv * Math.sin(hh);
-  st.force = { car: learner, vx: learner.vx, vy: learner.vy, hits0: game.car.dmgHits || 0 };
+  st.force = { car: learner, vx: learner.vx, vy: learner.vy, hits0: game.car.dmgHits || 0,
+    pin: pinIt ? { x: learner.x, y: learner.y, h: hh } : null };
   st.watch = learner; st.along = 0; st.learner = learner;
   return { x: learner.x, y: learner.y };
-}, [dx, dy, heading, speed]);
+}, [dx, dy, heading, speed, pinned]);
 const progress = () => page.evaluate(async () => (await import('/src/missions/engine.ts')).missionProgress());
 const state = () => page.evaluate(() => {
   const car = window.__game.car, lc = window.__ee.learner;
@@ -127,6 +131,16 @@ const state = () => page.evaluate(() => {
     learnerMinAlong: window.__ee.along === undefined ? null : +window.__ee.along.toFixed(2),
     learnerV: lc ? +Math.hypot(lc.vx, lc.vy).toFixed(2) : null, lc: lc ? { gear: lc.gear, eo: lc.engineOff, thr: lc.throttleUsed, h: +lc.heading.toFixed(2), lx: +lc.x.toFixed(1), thrIn: lc.rpm && Math.round(lc.rpm), seized: lc.seized, dead: lc.engineDead } : null };
 });
+// the learner's speed along its heading, every 0.5 s for 3.5 s (negative = backing)
+const series = async () => {
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    out.push(await page.evaluate(() => { const lc = window.__ee.learner;
+      return +(lc.vx * Math.cos(lc.heading) + lc.vy * Math.sin(lc.heading)).toFixed(1); }));
+    await page.waitForTimeout(500);
+  }
+  return out.join(' ');
+};
 const wanted = (name) => !want.length || want.includes(name);
 const results = [];
 const verdict = (name, ok, text) => { results.push({ name, ok });
@@ -140,9 +154,7 @@ if (wanted('rear')) {   // stopped at the start, hit from behind at 8 m/s
   await set({ kind: 'hold' });
   await page.waitForTimeout(1500);
   await stage(-9, 0, 0, 8);
-  await page.waitForTimeout(1500);
-  console.log('rear t+1.5 s', JSON.stringify(await state()));
-  await page.waitForTimeout(1000);
+  console.log('rear learner along-speed every 0.5 s from the stage:', await series());
   const mid = await state();
   const midProgress = await progress();
   const sheetEarly = await sheetText();
@@ -159,8 +171,8 @@ if (wanted('rearmove')) {   // the player rolling on at 3 m/s, hit from behind a
   await page.waitForTimeout(500);
   await set({ kind: 'speed', v: 3 });
   await page.waitForTimeout(2500);
-  await stage(-6, 0, 0, 10);
-  await page.waitForTimeout(2000);
+  await stage(-6, 0, 0, 8);
+  console.log('rearmove learner along-speed every 0.5 s from the stage:', await series());
   const mid = await state();
   const text = (await sheetText()) || 'no sheet yet (run goes on)';
   console.log('rearmove engine', JSON.stringify(await progress()));
@@ -170,7 +182,7 @@ if (wanted('rearmove')) {   // the player rolling on at 3 m/s, hit from behind a
 if (wanted('into')) {   // the player drives at 7 m/s into a learner standing in the lane
   await launch('tc1', 0.1);
   await page.waitForTimeout(500);
-  await stage(25, 0, 0, 0);
+  await stage(25, 0, 0, 0, true);
   await set({ kind: 'speed', v: 7 });
   const text = await waitSheet(20);
   console.log('into engine', JSON.stringify(await progress()));
