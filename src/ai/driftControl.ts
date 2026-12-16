@@ -103,7 +103,7 @@ export const GAINS = { thr0: 0.6, kd: 0.4, kv: 0.784, kdd: 0.059, kb: 1.339, kbd
   lnLead: 0.6,
   // THE LINE IN THE SLIDE (drift round 7): drLine 1 = in a held slide the line error (looking drT s ahead)
   // is traded for angle (drA rad per m inside), speed plan (drS share per m inside) and throttle (drH per m)
-  drLine: 1, drT: 0.7, drA: 0, drS: 0, drH: 0, drMax: 0.5 };
+  drLine: 1, drT: 0.7, drA: 0, drS: 0, drH: 0, drMax: 0.5, drCap: 9 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
@@ -374,7 +374,7 @@ function holdControls(car: AiCar, ref: DriftRef, mem: DriftState, slip: Slip) {
   const damp = GAINS.kr * (car.yawRate - speed * ref.kappa);
   const steer = front + path - damp - GAINS.ki * mem.integ
     - side * (GAINS.kb * (angle - aim) + GAINS.kbd * mem.rate);
-  const plan = ref.vWant * Math.max(0.5, 1 + GAINS.kx * ref.cross * side + GAINS.drS * mem.lineErr);
+  const plan = ref.vWant * Math.max(0.5, 1 + GAINS.kx * ref.cross * side + clamp(GAINS.drS * mem.lineErr, -GAINS.drCap, GAINS.drCap));
   const gap = plan - speed, gain = gap > 0 ? 1 : OVER_SPEED_K;
   let throttle = clamp(GAINS.thr0 + GAINS.kv * gain * gap + GAINS.kd * (aim - angle)
     - GAINS.kdd * mem.rate + GAINS.drH * mem.lineErr, 0, 1);
