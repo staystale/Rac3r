@@ -19,6 +19,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## THUMBNAILS PASS 12-16 (owner: "pass, do them all"; worker DY, worker/thumbsA)
+?thumbart is the default (the mini line, the free-roam arrows, the pictures); the art list is data (assets/thumbs/art/index.json from tools/thumbart/build.mjs); 36 circuit / rallycross / oval / stadium venues have a picture each, their layouts share it (contact sheets A-batch1..4). worldhash and simhash SAME (menu only).
+
 ## PASSED 12-16 (owner late morning)
 
 - [x] PASS projtime, driftevent, drift, tctraffic, tcmissions, conekerb, ghostdodge (owner 12-16; worker DV, worker/pass1216): made the default, the seven switches, their testlist entries and the old paths deleted - projected AI times with the unfinished penalty, the live place and the draw rule (the old live-place loop, STAGE_DRIVEN_RATIO and the flat +-3 % driverSpread are gone); the drift slide controller, the drift track Ebisoo Minimart in the menu, drift qualifying and tandem battles, the drift HUD box, sheet and guide, no lap count for a drift event; the Test Centre roaming learner traffic (no racer grid there: racerCount) and missions 1-4 with the leniency and the advisory sheet (the old coneCourse and reverse box are gone: mission 4 paints its own); loose objects slide to the run-off fence, not pinned at the floor edge; the AI races a car going about its speed instead of swerving. KEPT as switches: ?tcmap (the Test Centre level), ?driftrec (a tool), and every other switch the owner did not pass.

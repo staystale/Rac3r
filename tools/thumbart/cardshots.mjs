@@ -61,7 +61,8 @@ for (const [width, height] of SIZES) {
             && rect.top < mark.bottom && mark.top < rect.bottom;
           if (hits) found.push(span.textContent + ' overlaps the line');
           if (rect.right > cardBox.right + 0.5 || rect.left < cardBox.left - 0.5) {
-            found.push(span.textContent + ' leaves the card');
+            found.push(span.textContent + ' leaves the card by '
+              + Math.round(Math.max(rect.right - cardBox.right, cardBox.left - rect.left)) + ' px');
           }
         }
       }
