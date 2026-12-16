@@ -261,6 +261,22 @@ for (const [name, side, hitSpeed, lane] of [['shove+', 1, 4.5, -2.4], ['shove-',
   const info = await page.evaluate(() => ({ off: window.__ee.offFrames, settle: window.__ee.settledAt && window.__ee.hitAt ? +((window.__ee.settledAt - window.__ee.hitAt) / 1000).toFixed(2) : null }));
   console.log(`${name} ${FAULT ? 'on' : 'off'}: ${JSON.stringify(info)} engine ${JSON.stringify(await progress())} | ${text.slice(0, 200)}`);
 }
+// which lane is on the road by itself but goes off when shoved: per lane, no learner, then a learner
+// at 9 m/s from each side
+if (wanted('lanes')) {
+  for (const lane of [-2.7, -2.9, -3.0]) {
+    for (const side of [0, 1, -1]) {
+      await launch('tc2', 0.1);
+      await set({ kind: 'ring', v: 3.2, lane });
+      await page.waitForTimeout(6000);
+      if (side) await stageRel(4, side * 7, -side * Math.PI / 2, 9);
+      await page.waitForTimeout(8000);
+      const text = (await sheetText()) || 'no sheet (run goes on)';
+      const off = await page.evaluate(() => window.__ee.offFrames);
+      console.log(`lane ${lane} side ${side} ${FAULT ? 'on' : 'off'}: wheel-off frames ${off} | engine ${JSON.stringify(await progress())} | ${text.slice(0, 120)}`);
+    }
+  }
+}
 // own fault after the window: a rear-end hit on the lapping player, then 4.5 s later it steers off
 if (wanted('ownoff')) {
   for (const side of [1, -1]) {
