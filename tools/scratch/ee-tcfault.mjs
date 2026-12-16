@@ -36,7 +36,11 @@ await page.evaluate(() => {
       reverse: 0, shiftUp: false, shiftDown: false };
     const speed = Math.hypot(car.vx, car.vy);
     st.n++;
-    if (car._cfWith && !st.cf) st.cf = { own: +car._cfOwn.toFixed(2), other: +car._cfOther.toFixed(2) };
+    if (car._cfWith) {
+      (st.cfs ||= []).push({ n: st.n, own: +car._cfOwn.toFixed(2), other: +car._cfOther.toFixed(2),
+        staged: car._cfWith === st.learner });
+      st.cf = st.cfs[0];
+    }
     // a forced learner: its velocity is held each step until it has touched a car
     if (st.force) {
       const lc = st.force.car;
@@ -85,7 +89,7 @@ const sheetText = () => page.evaluate(() => {
 async function launch(mission, learners) {
   await page.evaluate(([missionId, share]) => {
     window.__ee.plan = { kind: 'hold' };
-    window.__ee.force = null; window.__ee.watch = null; window.__ee.along = undefined; window.__ee.cf = null;
+    window.__ee.force = null; window.__ee.watch = null; window.__ee.along = undefined; window.__ee.cf = null; window.__ee.cfs = [];
     const root = document.querySelector('#menu');
     root.className = 'gone'; root.innerHTML = '';
     window.__game.launch('testcentre', 'kiya-pickanto', { mission: missionId, learners: share });
@@ -117,7 +121,7 @@ const stage = (dx, dy, heading, speed) => page.evaluate(async ([ox, oy, hh, vv])
 const state = () => page.evaluate(() => {
   const car = window.__game.car, lc = window.__ee.learner;
   const world = window.__game.traffic.roamWorld(), roam = lc && world.cars.find((one) => one.car === lc);
-  return { cf: window.__ee.cf, yieldLeft: roam ? +(roam.yieldUntil - world.clock).toFixed(2) : null, hits: (car.dmgHits || 0) - window.__ee.h0, touches: (car.dmgTouches || 0) - window.__ee.t0, v: +Math.hypot(car.vx, car.vy).toFixed(2),
+  return { cfs: JSON.stringify(window.__ee.cfs.slice(0, 4)), yieldLeft: roam ? +(roam.yieldUntil - world.clock).toFixed(2) : null, hits: (car.dmgHits || 0) - window.__ee.h0, touches: (car.dmgTouches || 0) - window.__ee.t0, v: +Math.hypot(car.vx, car.vy).toFixed(2),
     x: +car.x.toFixed(1), y: +car.y.toFixed(1),
     learnerMinAlong: window.__ee.along === undefined ? null : +window.__ee.along.toFixed(2),
     learnerV: lc ? +Math.hypot(lc.vx, lc.vy).toFixed(2) : null };
@@ -130,7 +134,10 @@ const driveToBox = () => set({ kind: 'goto', tx: -125, ty: -100, v: 6, stopAt: t
 
 if (wanted('rear')) {   // stopped at the start, hit from behind at 8 m/s
   await launch('tc1', 0.1);
-  await page.waitForTimeout(500);
+  await set({ kind: 'goto', tx: -150, ty: -100, v: 5, stopAt: true, margin: 0.5 });
+  await page.waitForTimeout(9000);
+  await set({ kind: 'hold' });
+  await page.waitForTimeout(1500);
   await stage(-9, 0, 0, 8);
   await page.waitForTimeout(1500);
   console.log('rear t+1.5 s', JSON.stringify(await state()));
