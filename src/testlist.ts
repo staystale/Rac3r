@@ -19,11 +19,13 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &thumbart=1: TEST MODE, then CLUB / RALLY / DAKAR lists: Castle Kum, '
       + 'Col de Turnip 2: Hairpin Hullabaloo, Pairs-Dakkar 1: Sahel Sunrise',
     try: 'Look at the three cards: a castle with the circuit behind it, a night hairpin with '
-      + 'headlights, a sunrise over dunes with a rally truck. Say if the look is right for the '
-      + 'other ~100 levels (the picture style, the size of detail, whether a track is told '
-      + 'apart at a glance).',
-    wrong: 'A picture that looks like placeholder art, blurry or smoothed pixels, a card that '
-      + 'shows the old overhead map with the switch on, or anything but the old maps with it off.',
+      + 'headlights, a low sun over dunes with a thin line of tyre tracks and a tiny convoy. '
+      + 'EVERY track card (all levels) also has a tiny line of the track shape under the '
+      + 'picture, right of the name, kind and length; a stage shows a dot at its start and a '
+      + 'ring at its finish. Say if the line reads, is too small or too big, and crowds the text.',
+    wrong: 'A picture that looks like placeholder art, blurry or smoothed pixels, a shape line '
+      + 'that is the wrong track, covers the text or is missing, or anything but the old cards '
+      + 'with the switch off.',
   },
   {
     id: 'upvariety',
@@ -292,9 +294,10 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &crestsign=1&estonia=1: Estonian Lift-Off (five jumps), also Ouninpohja, '
       + 'Killder, Fafe, the Stadium Super Truck tracks',
     try: 'Drive a stage. Before every big jump (and every deep dip) a yellow board with a black '
-      + 'hump (jump) or trough (dip) stands beside the road, on the outside of the bend or on the '
-      + 'left of a straight. Does it read as "jump ahead" from above in time to lift? Hit one: '
-      + 'it knocks over like a chevron board.',
+      + 'hump (jump) or trough (dip) stands beside the road, one each side. Does it read as "jump '
+      + 'ahead" from above in time to lift? Hit one: it knocks over like a chevron '
+      + 'board. (12-16: smaller, 60 % of the first; one board each side of the '
+      + 'road at the same distance, like real warning signs; a side that is blocked gets none.)',
     wrong: 'A jump with no board, a board on the road or in a crowd or tree, a board you only '
       + 'see when you are already on the crest, a board for a bump you do not feel, or anything '
       + 'different with the switch off.',
@@ -398,6 +401,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'car that drives off when bumped; a car that creeps down a slope; a pump car or police '
       + 'car that never leaves or reacts later than before; or anything different with the '
       + 'switch off.',
+  },
+  {
+    id: 'hwtracks',
+    added: '2026-12-16',
+    name: 'Highways listed as tracks: every scenery and road',
+    where: 'Test link + &hwtracks=1: TRACK SELECT, ENDLESS ROADS',
+    try: 'The category card says 15 (3 sceneries x 5 roads), not 1. Open it: Countryside, Deaf '
+      + 'Valley and Getaway Stockholm, each a card saying 5 ROADS; open one: its five roads '
+      + '(motorway, interstate, dual c/way, walled, single lane) as layouts. Pick one: the setup '
+      + 'names that scenery and road, and LAUNCH drives exactly that one.',
+    wrong: 'A count that is not 15, a road that launches the wrong scenery or road, a back button '
+      + 'that goes somewhere odd, or anything different with the switch off.',
   },
   {
     id: 'aihandbrake',

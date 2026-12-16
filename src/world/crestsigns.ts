@@ -29,6 +29,7 @@ import { heightAt } from './terrain.ts';
 import { menuCatOf } from './levels/category.ts';
 import { setActiveLevel } from './state.ts';
 import { onTrackSmooth, querySubtrack } from './tyrewall.ts';
+import { SIGN_SIZE_K } from '../render/crestsign.ts';
 import type { Cone, Level, Prop, Subtrack } from './types.ts';
 
 // m/s: the pace a stage is driven at, 100 km/h (the careful autodrive laps over Estonia's crests
@@ -74,9 +75,12 @@ const SIGN_OUT_M = 5;
 // clear a prop: earlier (a longer warning) up to 30 m, later up to 9 m
 const SIGN_APART_M = 25, SLIDE_M = 3;
 const SLIDES_M = [0, -3, 3, -6, 6, -9, 9, -12, -15, -18, -21, -24, -27, -30];
+// (the board is SIGN_SIZE_K of a chevron board's size - 0.6, so 1.92 x 0.48 m; owner 12-16:
+// "slightly too big" - drawn by render/crestsign.ts; the loose object under it is the chevron's)
 // m: the board's drawn half length (across the road) and half breadth: 3.2 x 0.8 m at the
-// chevron's scale of 1.6 (render/crestsign.ts); the margin kept clear round it
-const SIGN_HALF_LONG_M = 2.56, SIGN_HALF_SHORT_M = 0.65, MARGIN_M = 0.6;
+// chevron's scale of 1.6, times SIGN_SIZE_K; the margin kept clear round it
+const SIGN_HALF_LONG_M = 2.56 * SIGN_SIZE_K, SIGN_HALF_SHORT_M = 0.65 * SIGN_SIZE_K;
+const MARGIN_M = 0.6;
 // a loose object's radius (a bale's), a prop with none; a tree's canopy as a share of its size
 const STAND_M = 0.4, BALE_M = 0.8, CANOPY_K = 0.4;
 // radians: a bend of more than this over the span puts the board on its outside
@@ -295,9 +299,9 @@ function isSignSpotClear(sub: Subtrack, pose: { x: number; y: number; h: number 
 }
 
 /**
- * The warning boards of a road: one before each severe spot, on the outside of the bend there
- * (the left on a straight, the side the game drives on; the other side when that one is taken),
- * as chevron boards.
+ * The warning boards of a road: a PAIR before each severe spot, one each side of the road at the
+ * same distance, as real warning signs often are (owner 12-16); where only one side is clear,
+ * that one alone, as chevron boards.
  * @param sub the road
  * @param spots its severe spots
  * @param props the level's props (kept clear of)
@@ -311,26 +315,32 @@ export function signsFor(sub: Subtrack, spots: Spot[], props: Prop[], cones: Con
   const stands = standsOf(props, cones);
   for (const spot of spots) {
     const base = spot.at - SIGN_BEFORE_S * SIGN_SPEED_MPS;
+    // (the first slide with both sides clear; failing that, the first with one side: the outside
+    // of a bend, else the left, the side the game drives on)
+    let lone: { dist: number; side: number } | null = null, pair: number | null = null;
     for (const slide of SLIDES_M) {
       const dist = base + slide;
       if (!closed && dist < SLIDE_M) continue;
       const wrapped = ((dist % total) + total) % total, bend = bendNear(sub, wrapped);
-      // (the outside of a bend: a left turn puts it on the right)
+      if (used.some((other) => Math.abs(other - wrapped) < SIGN_APART_M)) continue;
       const first = Math.abs(bend) > BEND_RAD ? -Math.sign(bend) : 1;
-      const side = [first, -first].find((one) => {
-        const pose = onTrackSmooth(sub, wrapped, one * (sub.width / 2 + SIGN_OUT_M));
-        return isSignSpotClear(sub, pose, stands);
-      });
-      if (side === undefined || used.some((other) => Math.abs(other - wrapped) < SIGN_APART_M)) {
-        continue;
+      const clear = [first, -first].filter((one) => isSignSpotClear(sub,
+        onTrackSmooth(sub, wrapped, one * (sub.width / 2 + SIGN_OUT_M)), stands));
+      if (clear.length === 2) {
+        pair = wrapped;
+        break;
       }
-      const pose = onTrackSmooth(sub, wrapped, side * (sub.width / 2 + SIGN_OUT_M));
+      if (clear.length && !lone) lone = { dist: wrapped, side: clear[0] };
+    }
+    const spotDist = pair ?? lone?.dist;
+    if (spotDist === undefined) continue;
+    for (const side of pair !== null ? [1, -1] : [lone!.side]) {
+      const pose = onTrackSmooth(sub, spotDist, side * (sub.width / 2 + SIGN_OUT_M));
       out.push({ kind: 'chevron', x: pose.x, y: pose.y, rot: pose.h + Math.PI / 2,
         face: spot.kind });
       stands.push([pose.x, pose.y, SIGN_HALF_LONG_M]);
-      used.push(wrapped);
-      break;
     }
+    used.push(spotDist);
   }
   return out;
 }

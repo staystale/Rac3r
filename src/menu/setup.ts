@@ -24,6 +24,7 @@ import { addGhostRow, ghostOnOf } from './ghostrow.ts';
 import { addPitRow, pitsOnOf } from './pitrow.ts';
 import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
+import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
 
 // WEATHER: follow the SEASON (its chances; it can change in the race) or a fixed sky
 const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
@@ -122,6 +123,39 @@ function addTrafficSliders(menu: Menu, panel: HTMLElement, level: Level, state: 
       state.litter = menu.profile.litter = value;
     });
   }
+}
+
+/**
+ * Whether a level is the Test Centre's learner traffic site: it has a TRAFFIC slider
+ * and no racing rows (owner 12-16: never an AI option there, only the quantity of traffic).
+ * @param level the chosen level
+ * @returns true for it
+ */
+const isLearnerSite = (level: Level): boolean => !!level.learners;
+
+/**
+ * The launch options of the Test Centre's traffic slider (none on another level).
+ * @param menu the menu context
+ * @param level the chosen level
+ * @param state the setup state
+ * @returns the options
+ */
+const learnerOpts = (menu: Menu, level: Level, state: SetupState): { learners?: number } => (
+  isLearnerSite(level) ? { learners: state.learners ?? menu.profile.tcTraffic
+    ?? TRAFFIC_SHARE_MID } : {});
+
+/**
+ * Adds the Test Centre's TRAFFIC slider: how many learner cars roam, none (OFF) to a busy site.
+ * @param menu the menu context
+ * @param panel the setup pane
+ * @param state the setup state (reads / writes learners)
+ */
+function addLearnerSlider(menu: Menu, panel: HTMLElement, state: SetupState) {
+  const start = state.learners ?? menu.profile.tcTraffic ?? TRAFFIC_SHARE_MID;
+  addSetupSlider(menu, panel, 'TRAFFIC', 0, 1, 0.05, start,
+    (value: number) => value ? Math.round(value * 100) + '%' : 'OFF', (value: number) => {
+      state.learners = menu.profile.tcTraffic = value;
+    });
 }
 
 /**
@@ -369,6 +403,7 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
         aiCars: state.aiCars, aiTune: aiPanel(menu) ? state.aiTune || null : null,
         ...(state.weather ? { weather: state.weather } : {}),
         ...(state.time !== undefined ? { time: state.time } : {}),
+        ...learnerOpts(menu, level, state),
         ...(level.endless ? { traffic: state.traffic, litter: state.litter,
           finish: state.finish ?? null } : {}),
         laps: state.opponents || state.rxRace ? (isStage(level) ? 1 : state.laps) : 0,
@@ -435,10 +470,10 @@ const isStage = (level: Level): boolean => !!level.stage || !!level.gen;
  * @returns the choices
  */
 function setupChoices(state: SetupState): Partial<SetupState> {
-  const { road, scenery, traffic, litter, opponents, aiN, diff, aiCars, rxRace, laps, time,
-    aiTune, finish, ghost, pits } = state;
-  return { road, scenery, traffic, litter, opponents, aiN, diff, aiCars, rxRace, laps, time,
-    aiTune, finish, ghost, pits };
+  const { road, scenery, traffic, litter, learners, opponents, aiN, diff, aiCars, rxRace, laps,
+    time, aiTune, finish, ghost, pits } = state;
+  return { road, scenery, traffic, litter, learners, opponents, aiN, diff, aiCars, rxRace, laps,
+    time, aiTune, finish, ghost, pits };
 }
 
 /**
@@ -465,6 +500,28 @@ function addAiDriversRow(menu: Menu, panel: HTMLElement, level: Level, state: Se
   });
   button.style.flex = '1';
   state.ui.tLine = addElement(panel, 'div', '', 'sub');
+}
+
+/**
+ * Adds the racing rows of a level: SOLO / VS AI, the AI count, difficulty and AI cars, the AI
+ * DRIVERS panel, the RX race or head-to-head choice, laps, the highway's finish, ghost and pits.
+ * @param menu the menu context
+ * @param panel the setup pane
+ * @param level the chosen level
+ * @param state the setup state
+ */
+function addRacingRows(menu: Menu, panel: HTMLElement, level: Level, state: SetupState) {
+  addOpponentCountRows(menu, panel, state);
+  addDifficultyRows(menu, panel, state);
+  if (aiPanel(menu)) addAiDriversRow(menu, panel, level, state);
+  state.paint = () => paintSetupOpponents(state);
+  state.paint();
+  addRxRaceRow(menu, panel, level, state);
+  addLapsRow(menu, panel, level, state);
+  addFinishRows(menu, panel, level, state);
+  addGhostRow(menu, panel, level, state);
+  addPitRow(menu, panel, level, state);
+  state.paint();
 }
 
 /**
@@ -501,17 +558,9 @@ export function showSetup(menu: Menu, level: Level, kept: Partial<SetupState> = 
   };
   addRoadTypeRow(panel, level, state);
   addTrafficSliders(menu, panel, level, state);
-  addOpponentCountRows(menu, panel, state);
-  addDifficultyRows(menu, panel, state);
-  if (aiPanel(menu)) addAiDriversRow(menu, panel, level, state);
-  state.paint = () => paintSetupOpponents(state);
-  state.paint();
-  addRxRaceRow(menu, panel, level, state);
-  addLapsRow(menu, panel, level, state);
-  addFinishRows(menu, panel, level, state);
-  addGhostRow(menu, panel, level, state);
-  addPitRow(menu, panel, level, state);
-  state.paint();
+  // (the Test Centre: the traffic slider only - no AI, difficulty, laps, ghost, pits)
+  if (isLearnerSite(level)) addLearnerSlider(menu, panel, state);
+  else addRacingRows(menu, panel, level, state);
   addWeatherRows(menu, panel, state, level);
   if (menu.api.daytime) addTimeRows(menu, panel, state);
   // (owner 11-03) no car picker here - the GARAGE picks it (your car named

@@ -61,7 +61,8 @@ export function createTraffic({ rnd = Math.random } = {}) {
     parkBays: (bays: Parameters<typeof parkBays>[1]) => parkBays(ctx, bays),
     get parked() { return ctx.parked || []; },
     // the roaming learner cars of a level: started once its bays are parked
-    startRoam: (level: Parameters<typeof startRoam>[1]) => startRoam(ctx, level),
+    startRoam: (level: Parameters<typeof startRoam>[1], share?: number) =>
+      startRoam(ctx, level, share),
     roamWorld: () => ctx.roam ?? null,
     get list() { return ctx.list; }, get want() { return ctx.want; },
     // the police's orders (the heats, the suspects), the police chasing a driver gone

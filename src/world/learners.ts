@@ -4,6 +4,9 @@
 // pace and the pattern of parking and waking are named here. The Test Centre lays it
 // (levels/tclearners.ts).
 
+/** The setup's TRAFFIC slider (0..1) at its middle and its default: the level's own numbers. */
+export const TRAFFIC_SHARE_MID = 0.5;
+
 /** The level's learner traffic. */
 export interface Learners {
   // roster cars (bay sized) the roaming cars are drawn from

@@ -6,7 +6,7 @@ import { hash2d, parkMiller } from "../core/random.ts";
 import { SPRITE_PPM, fxRandom } from "./shared.ts";
 import type { Cam, Chip, RenderCone, RenderTape, TapeCar, TapeGame, View } from "./types.ts";
 import { drawBanger, drawCaravan, drawPodium, drawLooseProp } from "./objectsProps.ts";
-import { drawCrestBoard } from './crestsign.ts';
+import { drawCrestBoard, SIGN_SIZE_K } from './crestsign.ts';
 import { drawStackShadow } from "./stackshadow.ts";
 import { pdisc, tyreSprite } from "./tyresprite.ts";
 import type { ObjSprite } from "./tyresprite.ts";
@@ -642,7 +642,8 @@ function drawTapePost(env: ObjectsCtx, cone: RenderCone) {
 function drawChevron(env: ObjectsCtx, cone: RenderCone, ppm: number, rect: RectFn) {
   const { view } = env, down = cone.down;
   const arrows = cone.paint || '#f2c21b', fallen = cone.paint ? shade(cone.paint, 0.72) : '#b08c14';
-  view.ctx.scale(1.6, 1.6);
+  // (a crest / dip board is the chevron's size times SIGN_SIZE_K: owner 12-16)
+  view.ctx.scale(cone.face ? 1.6 * SIGN_SIZE_K : 1.6, cone.face ? 1.6 * SIGN_SIZE_K : 1.6);
   if (cone.face) { drawCrestBoard(view.ctx, cone, ppm, rect); return; }
   if (down < 0.5) {
     view.ctx.fillStyle = 'rgba(10,12,16,0.32)';

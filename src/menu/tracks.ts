@@ -10,13 +10,15 @@ const THEME_NAMES = THEMES as Record<string, { name: string }>;
 import { saveProfile } from './profile.ts';
 import { addPane, addButton, addElement, copyThumb } from './widgets.ts';
 import { whenThumbArrives } from './thumbfiles.ts';
+import { cardTextParent } from './trackshape.ts';
 import { showSetup } from './setup.ts';
 import { showSettings } from './settings.ts';
 import { showCredits } from './credits.ts';
 import type { Menu } from '../menu.ts';
 import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
-import { showSceneryList, showRoadList } from './roadpick.ts';
+import { showSceneryList, showRoadList, roadTrackCount } from './roadpick.ts';
+import { FIX } from '../core/fixes.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 'CIRCUIT',
@@ -267,7 +269,9 @@ export function showTrackSelect(menu: Menu) {
     const text = addElement(button, 'div', '', 'tx');
     addElement(text, 'span', category.name, 'nm');
     addElement(text, 'span', category.sub, 'k');
-    addElement(button, 'span', String(lvs.length), 'n');
+    // (?hwtracks: each scenery x road of the highway is a track, so the roads' count is theirs)
+    addElement(button, 'span', String(category.id === 'roads' && FIX.hwtracks
+      ? roadTrackCount() : lvs.length), 'n');
   }
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, '◀ BACK', () => showMainMenu(menu));
@@ -317,10 +321,11 @@ function addTrackCard(menu: Menu, grid: HTMLElement, level: Level) {
     return;
   }
   addThumb(button, menu.thumbs!, level.id);
-  addElement(button, 'span', level.name, 'nm');
-  addElement(button, 'span', level.endless ? 'ENDLESS MOTORWAY' : level.fixed ? 'RALLY STAGE · '
+  const text = cardTextParent(button, level.id);
+  addElement(text, 'span', level.name, 'nm');
+  addElement(text, 'span', level.endless ? 'ENDLESS MOTORWAY' : level.fixed ? 'RALLY STAGE · '
     + THEME_NAMES[level.gen!.theme].name.split(' ')[0] : kindOf(level.id), 'k');
-  addLength(button, [level]);
+  addLength(text, [level]);
 }
 
 /**
@@ -367,10 +372,11 @@ function addVenueCard(menu: Menu, grid: HTMLElement, cat: string, layouts: Level
   const button = addButton(menu, grid, '', () => showLayoutList(menu, cat, layouts[0].venue!),
     'card' + (last ? ' on' : ''));
   addThumb(button, menu.thumbs!, (last || layouts[0]).id);
-  addElement(button, 'span', layouts[0].venue!, 'nm');
-  addElement(button, 'span', (kinds.size === 1 ? [...kinds][0] + ' · ' : '') + layouts.length
+  const text = cardTextParent(button, (last || layouts[0]).id);
+  addElement(text, 'span', layouts[0].venue!, 'nm');
+  addElement(text, 'span', (kinds.size === 1 ? [...kinds][0] + ' · ' : '') + layouts.length
     + ' LAYOUTS', 'k');
-  addLength(button, layouts);
+  addLength(text, layouts);
 }
 
 // the WRC stages: their label reads WRC instead of RALLY STAGE (passed 12-15)

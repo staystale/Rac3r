@@ -491,7 +491,7 @@ function startField() {
   // (a level's parked cars: Level.bays that name a car)
   if (LEVEL.bays) game.traffic.parkBays(LEVEL.bays);
   // (its roaming learner cars, after the bay cars are parked)
-  game.traffic.startRoam(LEVEL);
+  game.traffic.startRoam(LEVEL, shared.learnerShare);
   if (LEVEL.endless && game.start.rolling) {
     const [spanStart, spanEnd] = hwGridSpan(hwLevel(),
       game.ai.length + 1, slotBackM(game.ai.length, HW_SLOT_STEP_M));

@@ -173,6 +173,11 @@ export const FIX = {
   // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
   // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
   tcpark: atLoad('tcpark'),
+  // ?hwtracks=1 (owner 12-16: "highway levels are classed as one track ... they should be classed
+  // as tracks"): the ENDLESS ROADS category counts every scenery x road type of the highway
+  // (3 x 5 = 15) as a track, each scenery a venue card (its ROADS) and each road its layout;
+  // off, the category counts the one highway level (menu/roadpick.ts, tracks.ts)
+  hwtracks: atLoad('hwtracks'),
   // ?parkedsys=1: ONE PARKED-VEHICLE SYSTEM (ai/standing.ts, docs/specs/parked-vehicles.md): every
   // car the game stops and lets go (the Test Centre's bay cars, breakdowns, fuel stops, waiting
   // police, an AI parked in a bay) is parked with its engine OFF (car.engineOff): no exhaust, no
@@ -240,7 +245,8 @@ export const FIX = {
   // ?thumbart=1 (owner 12-15: a pixel-art picture for each level's menu thumbnail, with the
   // track's vibe): the three SAMPLE levels (Castle Kum, Col de Turnip 2, Pairs-Dakkar 1) show a
   // hand-made picture (assets/thumbs/art, tools/thumbart) on their track cards; off, the
-  // overhead thumbnails as before (menu/thumbfiles.ts)
+  // overhead thumbnails as before (menu/thumbfiles.ts). Every track card also gets a tiny
+  // one-colour line of the track's shape right of its text (menu/trackshape.ts)
   thumbart: atLoad('thumbart'),
   // ?aihandbrake=1 (owner 12-15: "the handbrake is an essential tool"): the one AI turns a bend the
   // car cannot rotate through at a speed worth having (the grip's apex speed under 9.5 m/s, a turn

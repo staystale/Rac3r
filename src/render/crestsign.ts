@@ -6,24 +6,27 @@ import type { RenderCone } from './types.ts';
 
 type RectFn = (x: number, y: number, width: number, height: number, col: string) => void;
 
+// the board's size as a share of a chevron board's (owner 12-16: "slightly too big")
+export const SIGN_SIZE_K = 0.6;
+
 // the board's colours: the frame, the warning yellow (upright, knocked flat) and the mark's black
 const FRAME = '#15171c', YELLOW = '#f2c21b', YELLOW_FLAT = '#b08c14', MARK = '#15171c';
 
 /**
- * Draws the board's mark in the yellow field (its middle at y 0): two big dots for a crest (the
- * bumps), a U for a dip.
+ * Draws the board's mark in the yellow field (its middle at y 0; bold, as the board is small): two
+ * big dots for a crest (the bumps), a U for a dip.
  * @param rect the block painter
  * @param face 'crest' or 'dip'
  */
 function drawMark(rect: RectFn, face: string) {
   if (face === 'crest') {
-    rect(-0.75, -0.17, 0.34, 0.34, MARK);
-    rect(0.41, -0.17, 0.34, 0.34, MARK);
+    rect(-0.85, -0.25, 0.5, 0.5, MARK);
+    rect(0.35, -0.25, 0.5, 0.5, MARK);
     return;
   }
-  rect(-0.75, -0.24, 0.22, 0.48, MARK);
-  rect(0.53, -0.24, 0.22, 0.48, MARK);
-  rect(-0.75, 0.04, 1.5, 0.2, MARK);
+  rect(-0.85, -0.27, 0.3, 0.54, MARK);
+  rect(0.55, -0.27, 0.3, 0.54, MARK);
+  rect(-0.85, -0.03, 1.7, 0.3, MARK);
 }
 
 /**

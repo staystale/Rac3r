@@ -187,7 +187,7 @@ function wakeOne(ctx: TrafficCtx, world: RoamWorld, player: { x: number; y: numb
  */
 export function stepBalance(ctx: TrafficCtx, world: RoamWorld, player: { x: number; y: number }):
   void {
-  const data = world.level.learners!, balance = world.balance, stats = world.stats;
+  const balance = world.balance, stats = world.stats;
   balance.moving = world.cars.filter((roamCar) => !isParked(roamCar)).length;
   stats.movingMin = Math.min(stats.movingMin, balance.moving);
   stats.movingMax = Math.max(stats.movingMax, balance.moving);
@@ -196,7 +196,7 @@ export function stepBalance(ctx: TrafficCtx, world: RoamWorld, player: { x: numb
   const due = balance.events.filter((event) => event.at <= world.clock);
   if (due.length) balance.events = balance.events.filter((event) => event.at > world.clock);
   for (const event of due) {
-    if (balance.moving >= data.moving[1]) {
+    if (balance.moving >= world.moving[1]) {
       balance.events.push({ at: world.clock + between(world.draw, DEFER_S), who: event.who });
     } else {
       wakeOne(ctx, world, player, event.who);
@@ -205,6 +205,6 @@ export function stepBalance(ctx: TrafficCtx, world: RoamWorld, player: { x: numb
   }
   if (world.clock >= balance.topUpAt) {
     balance.topUpAt = world.clock + TOP_UP_S;
-    if (balance.moving < data.moving[0]) wakeOne(ctx, world, player, null);
+    if (balance.moving < world.moving[0]) wakeOne(ctx, world, player, null);
   }
 }
