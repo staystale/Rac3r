@@ -5,6 +5,8 @@ import { Pix } from './pixels.mjs';
 
 export const RIM = '#17121d';
 export const TAR = '#2b2e39', TAR_LIGHT = '#40434f';
+export const GRASS = ['#86a666', '#78985a', '#68884c', '#587640'];
+export const FIR = { lit: '#3f6a46', dark: '#27452f' };
 export const KERB_RED = '#d8392b', KERB_WHITE = '#eceae0';
 
 /**
@@ -164,4 +166,24 @@ export function band(pic, points, colour) {
  */
 export function rimmedBand(pic, points, colour) {
   pic.outlined((layer) => band(layer, points, colour), RIM);
+}
+
+/**
+ * A dense, dark conifer in a few flat tiers, for forests (no rim: the mass is the shape).
+ * @param pic the picture
+ * @param x centre px
+ * @param foot the foot row
+ * @param height px
+ * @param look { lit, dark }
+ */
+export function fir(pic, x, foot, height, look = FIR) {
+  const half = Math.max(2, Math.round(height / 4));
+  for (let tier = 0; tier < 3; tier++) {
+    const top = foot - height + Math.round(tier * height * 0.26);
+    const bottom = top + Math.round(height * 0.42);
+    const reach = Math.round(half * (0.55 + tier * 0.25));
+    pic.poly([[x - reach, bottom], [x + reach + 1, bottom], [x + 0.5, top]], look.lit);
+    pic.poly([[x + 0.5, top], [x + reach + 1, bottom], [x + 0.5, bottom]], look.dark);
+  }
+  pic.rect(x, foot - 1, 1, 2, '#3a2a20');
 }

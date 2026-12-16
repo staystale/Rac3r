@@ -2,30 +2,8 @@
 // Spa-Frankenchumps, Moanaco, Le Manky, Snoozuka, Bathworst, Dieatona, Nerdburgring, Brands
 // Snatch, Sillystone. Each is the memorable thing of the real place.
 import { RIM, TAR, KERB_RED, KERB_WHITE, newSky, cloud, ground, ridgeAt, roundTree, ribbon,
-  tinyCar, rimmedBand } from '../scenekit.mjs';
+  tinyCar, rimmedBand, fir, GRASS, FIR } from '../scenekit.mjs';
 
-const GRASS = ['#86a666', '#78985a', '#68884c', '#587640'];
-const FIR = { lit: '#3f6a46', dark: '#27452f' };
-
-/**
- * A dense, dark conifer in a few flat tiers, for forests (no rim: the mass is the shape).
- * @param pic the picture
- * @param x centre px
- * @param foot the foot row
- * @param height px
- * @param look { lit, dark }
- */
-function fir(pic, x, foot, height, look = FIR) {
-  const half = Math.max(2, Math.round(height / 4));
-  for (let tier = 0; tier < 3; tier++) {
-    const top = foot - height + Math.round(tier * height * 0.26);
-    const bottom = top + Math.round(height * 0.42);
-    const reach = Math.round(half * (0.55 + tier * 0.25));
-    pic.poly([[x - reach, bottom], [x + reach + 1, bottom], [x + 0.5, top]], look.lit);
-    pic.poly([[x + 0.5, top], [x + reach + 1, bottom], [x + 0.5, bottom]], look.dark);
-  }
-  pic.rect(x, foot - 1, 1, 2, '#3a2a20');
-}
 
 /**
  * Monzarella: the old banking, a weathered concrete wall of road rising to the park's trees.
