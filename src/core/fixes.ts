@@ -173,6 +173,13 @@ export const FIX = {
   // once, more parked, filled at the start not after minutes - up to what the roads and bays hold
   // (ai/roamBusy.ts); the low end and 50 % are as before; off, the slider is as it was
   tcbusy: atLoad('tcbusy'),
+  // ?tcrules=1 (with ?tcmap=1, works with ?tcbusy; owner 12-16 night: "add right of way to the
+  // junctions", "20 to 30 cars on the level"): the learner traffic follows the UK rules the player
+  // is tested on, read from the road graph: the LEFT lane on a roundabout, give way to the right
+  // on entering, a side road or a slip road gives way to the road it joins, a right turn gives way
+  // to oncoming cars; and the top of the TRAFFIC slider (with ?tcbusy) aims for 20-30 cars moving
+  // (ai/roadRules.ts); off, the roads are as before
+  tcrules: atLoad('tcrules'),
   // ?tcmissions2=1 (with ?tcmap=1; owner 12-16: "the missions get progressively harder", "the
   // 5th, the full test"): the Test Centre's missions in a new order - 1 pull away and stop, 2 the
   // lap, 3 the CONE SLALOM (cones only, no painted route line, weave through then stop in a box),

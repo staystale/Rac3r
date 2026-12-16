@@ -287,3 +287,98 @@ Page load with both switches on (`_fmload.mjs`, "" and "&tcmap=1&tcpark=1&parked
 0 page errors at 844x390 and 390x844. Other levels' minimaps (tools/scratch/eb-mapdiff.mjs: a circuit,
 thruston, and a stage, sweaty-lamb, with and without &tcmap=1&tcminimap=1, the window cut out at both
 sizes, car still): byte for byte IDENTICAL (4 of 4).
+
+## 8. The rules of the road (worker EH, 12-16, ?tcrules, with ?tcbusy; not merged)
+
+Owner 12-16 night: "add right of way to the junctions"; the AI follows the same UK rules the player is
+tested on; "20 to 30 cars on the level". Section 5's two open items (right-turn conflicts, the slip
+road's merge priority) are built here, from the road graph's own data (ai/roadRules.ts).
+
+### 8.1 The rules as built (all numbers in the source constants)
+- ROUNDABOUT LANE: a roundabout node keeps the road's keep-left offset (2 m on the 8 m roundabouts,
+  1.4 m on a 6 m head, 1.9 m on the mini) instead of 0: the outer, left lane of a clockwise circle.
+- ROUNDABOUT ENTRY: the gate that was (9 m stop line; busy while a car on the circle within 50 m
+  upstream comes at the entry within 4.5 s, or stands within 14 m upstream) now also holds at
+  the three roundabouts the old graph read as open two-way roads (see 8.2).
+- JUNCTION RULES (roadRules.ts, a Gate with a `rule`): at every link of a route from one road onto
+  another (not onto or off a roundabout) the car gives way to STREAMS: a stream is the line of a road
+  through the junction point and the way its cars travel (road half width + 1 m wide).
+  1. A road that ENDS at the junction (a side road, a slip road, the feeder) gives way to the road it
+     joins: the stream travelling the way the car is going on that road (the traffic "from the
+     right" of a left turn); and, turning RIGHT onto a road that has a lane the other way, that lane
+     too. A one-way road (the ring, the dual carriageway) has the one stream.
+  2. A car turning RIGHT off a road that goes on, where the road has an oncoming lane, gives way to
+     the oncoming stream. Left turns off a road that goes on have no rule.
+  Right or left is the sign of the cross product of the way in and the way out (over 0.25 = right);
+  "ends" and "has the other lane" are read from the graph's edges. Major and minor are not tagged: the road
+  that ends is the minor one; no level data was added.
+- THE GAP: a car in a stream conflicts when its time to the junction point is within -2 s .. +2.2 s of the
+  time the waiting car needs (its distance / max(its speed, 3 m/s)); a standing car within 4.5 m of the
+  point holds it; a car already past it by 3 m, or that is not moving along the stream, does not.
+  A car within 5 m of the point going over 2 m/s is committed and does not stop. The stop line is 9 m
+  before the point and a car holds at most 25 s (as before).
+- NO DEADLOCK: a standing car in the junction holds a waiting car unless it is itself waiting at its own
+  line and has waited less (the car that came first goes first); the 25 s timeout stays as the last
+  resort (RoamStats.holdTimeouts counts it); the stuck rules (put-back) as before.
+- A held car beside the path (more than the two half widths + 0.25 m off it) is no car in the way of
+  the stream's cars (roamBusy.ts carsInWay): a slip road's car waits 2 m off the lane it waits for.
+- THE TOP OF THE SLIDER: with ?tcrules and ?tcbusy, 100 % is 20-30 moving (RULES_TOP), not 10-12.
+
+### 8.2 A finding in the road data
+tcroads.ts makes a roundabout with circleLoop(centre, r, step): its last point differs from its first by
+about 1e-15 m when the centre is at y = 0, so the graph read the centre, east and west roundabouts as
+open two-way roads (no direction, no entry gate, no left lane); the other five were read right.
+With ?tcrules a closed lane is one whose ends are within 1e-6 m (roadGates.ts isClosedLane); off, the
+old test is kept so nothing changes. The data was not changed.
+
+### 8.3 The scenes (tools/scratch/eh-scene.mjs, node; eh-pics.mjs, the real game; scratchpad tcrules/)
+Two roaming cars set on routes that meet; A must give way to B (seconds A held at its line, node / browser):
+| scene | A waits for | held (node, off) | held (node, on) | browser, on |
+| round: A enters the centre roundabout from the west | B on the circle coming from the right | 0 (it drove in: centre was an open road) | 3.7 s | 3.7-3.9 s |
+| right: A turns right off the cross road into the skid pan's road | B coming the other way | 0 | 1.4 s | 1.25-1.35 s |
+| side: A leaves Park Street's side street | B along Park Street from the right | 0.1 | 1.8 s | 1.85-2.0 s |
+| slip: A on the slip road that merges onto the northbound carriageway | B on the carriageway | 0 | 0.4 s | 0.25-0.35 s |
+No contact in any scene; the least gap 3.6-10.9 m. The slip road runs 2 m beside the carriageway lane for its
+last 50 m (the data), so the car on the carriageway also slows a little for the merging car; the hold is short.
+Pictures (844x390 and 390x844, a car waiting and the car after it went): round / right / side / slip.
+
+### 8.4 The curve (tools/scratch/eh-rules.mjs, node, 100 % slider with ?tcbusy, a fixed target of N moving, 600 s of site time)
+217 cars parked (61 % of the 354 bays) in every run. Runs: ?tcrules on / off. Per run, "/" between runs. The sim is not
+deterministic run to run (the same code at 25 moving gave 0 and 6 cars still over 60 s), so 5 runs at 25.
+| N moving | stuck over 10 s | stuck over 60 s | worst still, s | put-backs | contacts | wait mean (max), s |
+| 15 on | 35 / 2 | 0 / 0 | 37 / 23 | 16 / 1 | 85 / 5 | 2.8 (14.5) |
+| 15 off | 33 / 54 | 0 / 3 | 43 / 117 | 15 / 20 | 59 / 122 | 2.6 (25) |
+| 20 on | 18 / 23 | 0 / 1 | 20 / 73 | 5 / 10 | 92 / 41 | 2.2 (25) |
+| 20 off | 116 / 105 | 8 / 4 | 272 / 226 | 45 / 30 | 114 / 114 | 3.2 (25) |
+| 25 on | 109 / 164 / 59 / 59 / 64 | 6 / 4 / 0 / 0 / 1 | 400 / 255 / 49 / 39 / 112 | 51 / 57 / 21 / 14 / 20 | 167 / 351 / 177 / 234 / 260 | 7.2 (25) |
+| 25 off | 121 / 130 / 156 / 166 / 127 | 2 / 3 / 2 / 4 / 4 | 84 / 110 / 160 / 109 / 579 | 42 / 47 / 45 / 44 / 24 | 442 / 251 / 300 / 192 / 57 | 2.5 (25) |
+| 30 on | 118 / 100 | 0 / 9 | 59 / 158 | 40 / 36 | 524 / 263 | 4.8 (25) |
+| 30 off | 177 / 230 | 0 / 3 | 53 / 199 | 65 / 61 | 472 / 670 | 3.2 (25) |
+The target is reached in every run (mean moving 15.0, 19.9, 24.9, 29.9). With the rules 20 moving is clean (0-1 cars
+over 60 s, 5-10 put-backs, against 4-8 and 30-45 without); 25 still has jam episodes (0-6 cars over 60 s, 14-57
+put-backs; without the rules 2-4 and 24-47) and 30 more (0-9, 36-40). The rules cut the 10 s stands and put-backs by a
+third to a half at 20-30, but the contacts do not fall. What stops 25-30 (eh-jam.mjs, where cars stand over 10 s):
+the narrow (6 m) T of Oak Close and its loop in the west (a car held at the line, a car turning into a lot standing in
+the junction, two more pressed against it), the knot at the west ring roundabout where the ring, the roundabout's
+circle and the feeder road lie on one another (cars nose to nose, 2.8 m apart, one pointing at the other and neither
+"blocked" by the route read, so the face-to-face yield does not start until the 20 s put-back), and car park
+entrances. What would fix it: junction geometry in the data (the feeder meeting the ring at its own node apart from
+the circle; Oak Close's loop with a second way out), a junction-box reservation (one car in a T's box at a time), and
+fewer random goals on dead ends and loops (the least-driven rule sends cars to them).
+THE PLAYER SEES (a car driven round the ring, 12 m/s; and a tour over the graph): cars moving within 100 m of you 1.3
+(15 moving), 2.3 (20), 2.5 (25), 3.2 (30), 3.2-4.2 near junctions (30 on, a tour: 3.8); in the 844x390 screen box
+(49 x 22.5 m at zoom 1) 0.1-0.2 cars, zoomed out for speed (81 x 37.5 m) 0.2-0.4. Doubling the cars gives 1.3 -> 3.2
+cars in 100 m: the site is 5 km of road and the destinations are uniform over it. Ideas for the foreman: (1) the
+random goal drawn with a weight toward roads within 150-250 m of you (a car is then often on the road ahead or behind
+you), (2) the least-driven rule kept only for the cars far from you, (3) the highway traffic's own trick: recycle a
+parked car that wakes near you, out of sight, rather than anywhere, (4) a few "busy" roads (the lap road, the roads
+to the big car parks) given a goal weight in the level data.
+
+### 8.5 Frame cost at 30 moving (laptop, shared with other jobs)
+Node, ms a physics step: 0.7-1.2 at 15 moving, 1.2-1.7 at 20, 1.8-2.8 at 25-30 (today's 10-12: 0.6-0.8); a profile of 30
+moving shows the time in the car physics and the ground reads (contact, terrain, wear), the roaming code (pathCap,
+carsInWay, noteNodes) 2-3 % each; nothing scales with cars x roads (the graph and the gates are read per car; the
+gates look at the cars within 45 m). A route search is one a step over all the cars (a car without a route waits its
+turn: 30 cars choosing at once in the first frame stalled it 2.7 s at x4, 0.85 s after).
+Browser (eh-frames.mjs, 844x390, CPU x4, 20 s, two rounds): today (?tcbusy, 10-12 moving) median 18.3 / 34.8 ms, p95
+36.7 / 52.2, worst gap 124 / 127; ?tcrules with 30 moving median 35.6 / 35.8, p95 88.7 / 71.7, worst gap 853 / 796 ms.
