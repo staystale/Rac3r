@@ -20,7 +20,7 @@ const SAMPLES = [
   { id: 'nordschlep', category: 'WORLD CIRCUITS', card: 'Nerdburgring' },
   // a generated stage, a WRC stage, a hill climb, the Test Centre, the endless roads' sceneries
   { id: 'stage-llanfairsheepdip', category: 'RALLY STAGES', card: 'Llanfair' },
-  { id: 'ouninpohja', category: 'RALLY STAGES', card: 'Ouninpohja' },
+  { id: 'ouninpohja', category: 'RALLY STAGES', card: 'Ouninpoo' },
   { id: 'spikes-peak', category: 'HILL CLIMBS', card: 'Spikes' },
   { id: 'testcentre', category: 'TEST GROUNDS', card: 'TEST CENTRE', query: '&tcmap=1' },
   { id: 'hw-canyon', category: 'ENDLESS ROADS', card: 'DEAF VALLEY', query: '&hwtracks=1' },
