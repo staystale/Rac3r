@@ -235,10 +235,11 @@ const legHillOn = withV([[57.5, -2, 3], [64, -2, 4], [80, -2, 6], [120, -2, 7], 
 const legEastRound = (roundMps) => [[172, -2, 5], [178, -2, roundMps],
   ...arc(200, 0, 14, 188, 448, 26).map((pt) => [pt[0], pt[1], roundMps]),
   [202, 22, 5], [202, 40, 6], [202, 50, 4.5], [201, 57, 3.5], [197, 62.5, 3.2], [190, 63.8, 3.5],
-  [170, 63.8, 6], [150, 63.8, 5], [140, 63.8, 3], [134, 64.0, 2], [131, 64.8, 1.5],
-  [128.9, 66.4, 1]];
-const legRevIn = withV([[128.9, 66.4], [129.9, 66.4], [130.8, 66.4]], 0.9);
-const legPullOut = withV([[130.8, 66.4, 1.5], [128, 65.8, 2], [125.5, 64.6, 2.5], [122, 63.8, 3],
+  [170, 63.8, 6], [150, 63.8, 5], [140, 63.8, 3]];
+const legApproach = [[140, 63.8, 3], [132, 63.8, 2.5], [126, 63.8, 1.2]];
+const legRevIn = withV([[126, 63.8], [127, 63.9], [128, 64.5], [129, 65.5], [129.6, 66.3],
+  [130.2, 66.4]], 0.9);
+const legPullOut = withV([[130.2, 66.4, 1.5], [128, 65.8, 2], [125.5, 64.6, 2.5], [122, 63.8, 3],
   [115, 63.8, 4], [100, 63.8, 6], [60, 63.8, 7], [20, 63.8, 7], [10, 63.8, 4], [5, 63.7, 3.5],
   [1, 63.4, 3], [-1.2, 61, 3], [-2, 57, 4], [-2, 45, 6], [-2, 32, 5]], 5);
 const legBack = (zebraMps, roundMps) => [
@@ -254,7 +255,8 @@ async function testDrive(opts = {}) {
     ['out', P(speedLeg ? withV(legOut, speedLeg) : legOut, { reach: 3, look: 5 }), 60],
     ['toHill', stopLeg(withV(legToHill(zebra, round), 5)), 60], ['holdHill', null, 2800],
     ['hillOn', P(legHillOn, { reach: 3, look: 5 }), 40],
-    ['eastRound', stopLeg(legEastRound(opts.round2 ?? round)), 70], ['holdPark', null, 1200],
+    ['eastRound', P(legEastRound(opts.round2 ?? round), { reach: 3, look: 5 }), 70],
+    ['approach', stopLeg(legApproach), 40], ['holdPark', null, 1200],
     ['revIn', P(legRevIn, { rev: true, stop: true, margin: 0.1, finish: 0.3, ke: 0.3, gain: 1.0 }), 30],
     ['holdPark2', null, 2500], ['pullOut', P(legPullOut, { reach: 2.5, look: 4 }), 60],
     ['back', stopLeg(legBack(opts.zebra2 ?? zebra, opts.round3 ?? round)), 90],
@@ -271,6 +273,22 @@ async function testDrive(opts = {}) {
   return true;
 }
 const probe = process.env.DX_PROBE;
+if (probe === 'park') {
+  await launch('tc5');
+  await place(140, 63.8, Math.PI);
+  await testDrive({ from: 5, upTo: 10 });
+  console.log('park probe', JSON.stringify(await pos()), (await sheetText()).slice(0, 300));
+  await shot('probepark');
+}
+if (probe === 'back') {
+  await launch('tc5');
+  await place(-2, 40, -Math.PI / 2);
+  await testDrive({ from: 10, upTo: 12 });
+  console.log('back probe', JSON.stringify(await pos()), (await sheetText()).slice(0, 300),
+    JSON.stringify(await progress()));
+  await idle(2500);
+  console.log('back sheet', (await sheetText()).slice(0, 400));
+}
 if (probe === 'm5') {
   await launch('tc5');
   if (process.env.DX_AT) await place(...process.env.DX_AT.split(',').map(Number));
