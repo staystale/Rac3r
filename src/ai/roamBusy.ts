@@ -22,7 +22,7 @@ import type { AiCar, TrafficVehicle } from './types.ts';
 // the numbers at 100 % (a tool may set them to measure): cars on the move at once (the least, the
 // most), extra cars parked in free bays; measured: tools/scratch/eb-busy.mjs
 // (docs/specs/tctraffic.md section 7)
-export const BUSY_TOP = { moving: [14, 18] as [number, number], extraParked: 80 };
+export const BUSY_TOP = { moving: [10, 12] as [number, number], extraParked: 120 };
 // s between looks at whether too few cars are moving, and the share of the level's wake delays
 // (a busy site wakes cars sooner)
 const BUSY_TOP_UP_S = 1, BUSY_WAKE_SCALE = 0.4;
