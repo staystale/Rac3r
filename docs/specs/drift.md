@@ -587,3 +587,110 @@ the AI that will learn from the owner (NOTES Decisions, "DRIFT AI LEARNS FROM TH
   into the bend); `steer` -1..1; `throttle`, `brake`, `hand` 0..1; `gear`; `rpm`; then the judge's RUNNING split
   `line`, `angleP`, `style`, `deduct` (whole points, `splitOf` of the run so far).
 - `tools/drifttrace.mjs`: lists the log's trace posts, `--get N --out F` writes one as JSON. Reads the log only.
+
+## 14. Build log 12-15 (DJ): the AI that learns from the owner (drift round 6, steps 1-4)
+
+NOTES Decisions 12-15 ("DRIFT AI LEARNS FROM THE OWNER", "THE AUTO BOX STAYS", "THE HANDBRAKE IS AN ESSENTIAL AI
+TOOL", "ONE AI SYSTEM"). Behind `?drift` (the GAINS flag `learn`, default 1; `learn` 0 = exactly the round-5 controller);
+off `?drift`, nothing here runs. Source: the owner's 16 qualifying traces on Ebisoo (section 12; 9 finished 24-49 points,
+7 ended in a mistake: 1 spin, 4 off, 2 reset; cars S13, RX-7, E46, Chaser).
+
+### 14.1 The profile (level data: `world/levels/driftprofile.ts`, built by `tools/driftprofile.mjs`)
+`node tools/drifttrace.mjs --get N --out F` for each trace, then `node tools/driftprofile.mjs --level ebisoo --out
+src/world/levels/driftprofile.ts F1.json ... [--plot DIR]`. Driving numbers only (no session, no agent). Each finished run
+is resampled per course metre, then per 2 m of the lap the WEIGHTED (by points: the 49 counts twice the 24) mean and spread of
+- `lat` the line (m off the road's middle, + left), `beta` the body slip (rad, signed as the physics), `speed`, `thr`;
+- `hb` the share of runs on the handbrake and `pulls`: his handbrake PLACES (clusters of pulls within 14 m: lap metre, length,
+  share of his runs; 12 places, 11-64 % of his runs each, 0.2-0.8 s long).
+What he does (mean while sliding 22-28 deg, 25-43 % of a lap sliding, 14-16 m/s in the bends, 20-23 m/s on the straight):
+the slip alternates with the bends at 0.3-0.45 rad (17-26 deg) peaks; the line takes the inside by 2-4 m at the apex and the
+outside by 1-3 m at the entry; the speed is 12-17 m/s in the bends. He lifts on the throttle (to 0) at the rev limiter and as a flick, and
+pulls the handbrake at the transitions. Picture: scratchpad `driftlearn/profile.png` (the mean, the 1 sd band, the mistake onsets A / W / H).
+
+### 14.2 His mistakes: where and how each began (7 patterns, `EBISOO_MISTAKES`)
+Onset = the last moment the run was inside his own spread (line within 1.6 sd, slip under 0.3 rad over his mean); the pattern is
+the state there and the 2 s after it (line change, slip, speed every 0.25 s). By what grew first:
+| kind | runs | where (lap m) | the state at the onset | how it grew |
+| --- | --- | --- | --- | --- |
+| angle (OVER-ROTATION) | 3 (a spin at 396, offs at 593 and 223) | the flick at 21 m/s after the straight (396); the R28 right-left hairpin approaches at 9-14 m/s | speed at his mean (z -2.3 to +0.4), slip 0.3-0.6 | slip 0.3 -> 1.0-1.3 rad in 1.2-1.6 s with the steering held in, the throttle cut late; a low-speed one (9 m/s) never closed |
+| wide (the line lost) | 3 (resets at 221 and 622, an off at 240) | the exit of the first R28 (221-240) and the hairpin entry (622) | slip under 0.1, speed at his mean, line within 1.5 sd | 3-8 m wide in 1.0-1.6 s at 12-14 m/s with full throttle and little slip (the front pushes), then the wall |
+| hand (held too long) | 1 (an off at 638) | the hairpin exit | slip 0.26, 12 m/s | the handbrake held 1.1 s: speed 12 -> 3 m/s, 10 m wide |
+His mistakes cluster: 221-240 (3 runs), 593-638 (3), 396 (1).
+
+### 14.3 The tracking (`ai/driftLearn.ts`, the controller's hooks in `ai/driftControl.ts`; no replay of inputs)
+`ai/driftEvent.ts ownerTargets` reads the car's lap metre (`querySubtrackInto`, the judge's own) and asks `learnStep` for the
+TARGETS; `driftStep` reaches them with its own law (steering, throttle, the handbrake); the one AI, the box as it is.
+- ANGLE: the aim = his slip at the lap metre `lnLead` (0.6) s of travel ahead (the flick starts early), x (0.6 + 0.4 skill) x the driver's style x
+  `lnAngle` (1.15); the side of the turn is the side his slip says (`ownerSide`). Replaces the event's fixed angle x curvature.
+- LINE: the path error is the error to his line (`LearnRef.line`) less a dead band (`band`, the tolerance): `onTarget`.
+- SPEED: the plan = his speed with the braking the owner needed (60 m ahead, 6 m/s2) x the driver's pace x its skill pace; replaces
+  `slidePlan` (the car brakes before the turn-in as it did).
+- HANDBRAKE: pulls at HIS places (`profile.pulls`): the driver draws once a run, per place, whether it pulls (his share of runs there), and
+  pulls for his length from 2 m before it; `lnHand` 2 = together with the controller's own start pulls (rear-drive cars only; 1 = his places only).
+- PER DRIVER: tolerance = 1 x his spread at skill 0, 0.25 at skill 1: the targets wander inside it (a slow seeded wobble of the slip and the
+  line) and a line error inside `band` is let go; style offsets from the seed: angle +-10 %, line +-0.6 m, pace +-4 %.
+- MISTAKES: once a run a driver draws a mistake with the chance 0.06 + 0.5 (1 - skill)^1.6 (his rate: 7 of 16 runs), picks one of the 7 patterns
+  and starts it within 8 m of where he made it. While it is fed the controller gets what the pattern did: `angle` = the slip target grows along his
+  curve and the catch is held off, `wide` = the line target runs out along his curve with little slip, `hand` = the handbrake held his length.
+  It is fed for 0.25 + 0.9 (1 - skill) s + 0.5 s (a better driver notices sooner); after that the controller's own law catches the slide or not.
+
+### 14.4 Measured (the qualifying table, PC, 3 seeds x 16 AI x 2 runs = 96 runs a difficulty, race-spec field, same sha base ce526868)
+BASE (round 5, the controller as it was) -> NEW (learn on):
+| diff | finished BASE / A / B | drift share BASE / A / B | angle pts of 25 | deductions | mean pts (all runs) | spin / off / stop (B) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 54 / 79 / 75 % | 5 / 5 / 7 % | 1.8 / 1.3 / 2.2 | 34.7 / 26.9 / 33.3 | 2.5 / 8.9 / 5.0 | 0 / 20 / 4 |
+| 1 | 66 / 85 / 72 % | 6 / 5 / 8 % | 1.9 / 1.5 / 2.6 | 33.0 / 26.0 / 31.7 | 4.4 / 10.5 / 6.7 | 2 / 21 / 4 |
+| 2 | 52 / 90 / 84 % | 8 / 5 / 10 % | 2.2 / 1.5 / 3.2 | 30.4 / 23.6 / 31.3 | 5.8 / 13.8 / 9.3 | 5 / 8 / 2 |
+| 3 | 63 / 94 / 78 % | 8 / 5 / 10 % | 2.5 / 1.6 / 3.4 | 29.7 / 21.9 / 30.9 | 7.7 / 16.9 / 9.8 | 8 / 5 / 7 |
+| 4 | 60 / 90 / 83 % | 9 / 6 / 10 % | 2.7 / 2.0 / 3.9 | 26.6 / 20.6 / 28.7 | 9.7 / 18.7 / 13.2 | 5 / 8 / 3 |
+(angle pts and deductions are means over the finished runs; mean pts of the finished d4: 16 / 21 / 16.) A = the first learner (his handbrake places only,
+angle x 1.0: `lnHand` 1, `lnAngle` 1); B = the one KEPT (`lnHand` 2: his places and the controller's own start pulls, `lnAngle` 1.15). B is
+better than BASE in every column at every difficulty; A scores more points and finishes more but slides LESS than the base (share 5-6 %), so it is
+not kept as the default (it is one flag: G {"lnHand":1,"lnAngle":1}). THE OWNER: 25-43 % of a lap sliding (the finished runs 25-43 %), angle 6-12 of 25, mean
+score 34-49 of the finished. SO: the lap SHARE and the ANGLE points are still far from his (10 % against about 35 %, 3.9 against 6-12 at d4); the
+points and the finish moved toward him. What holds the angle is the same as in 10.7-10.8: with the box as it is the controller reaches
+0.2-0.4 rad of the 0.4-0.45 it is asked at his speeds only part of the time (the pictures: the slip follows his bends but peaks late and low), and the more it is
+asked (angle x 1.3: 10 % share, 4.4 angle pts, 78 % finish) the more it spins or runs off. The line: in a slide the controller holds his line to about 3 m (the first
+picture), not to the 1 m of the owner's spread, and the line points stay 17 of 25 (his 17-20).
+TANDEM (`dj-tandemall.mjs`, 8 AI, each pair run twice, seeds 3 and 5 = 32 pair runs a difficulty): 
+| learn | diff | both runs finished | lead mistake | mean proximity (of 1) | contacts | passes | chase pts | lead pts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| off | 0 / 1 / 2 / 3 / 4 | 15 / 22 / 18 / 17 / 14 of 32 | 15 / 8 / 11 / 14 / 13 | 0.78 / 0.76 / 0.69 / 0.72 / 0.74 | 4 / 10 / 15 / 18 / 20 | 13 / 5 / 8 / 6 / 10 | 39.5 / 37.8 / 32.5 / 35.7 / 31.1 | 1.0 / 3.7 / 3.2 / 4.5 / 7.4 |
+| on (B) | 0 / 1 / 2 / 3 / 4 | 18 / 24 / 19 / 16 / 26 of 32 | 7 / 5 / 6 / 9 / 4 | 0.78 / 0.77 / 0.72 / 0.71 / 0.73 | 17 / 6 / 7 / 4 / 3 | 14 / 5 / 11 / 21 / 8 | 34.2 / 40.8 / 35.5 / 35.0 / 47.6 | 4.9 / 7.5 / 9.9 / 9.8 / 15.6 |
+Over the five difficulties: pair runs where both finished 86 -> 103 of 160, the lead's mistakes 61 -> 31, contacts 67 -> 37, passes 42 -> 59, proximity the
+same (0.72-0.78 either way), the lead's points 4 -> 9, the chase's 35 -> 39. The chase code is untouched (`pace`, `brake`); it follows a lead that now falls
+less often. The same off column from an earlier sha (2acc12ac) differs by a few counts (the tandem sim has no fixed seed for the contact order): the noise is a few runs.
+
+### 14.5 What did not move, and what was tried (d4, seeds 3 and 5, 64 runs, noise about 6 runs / 2 points)
+d4, seeds 3 and 5 (finished of 64 / mean pts of all / share / angle pts), learner on, mistakes off unless said:
+| setting | finished | mean pts | share | angle |
+| --- | --- | --- | --- | --- |
+| round 5 controller (learn 0) | 44 (69 %) | 10.8 | 9 % | 2.9 |
+| learner, slip read 0.3 s ahead | 40 (63 %) | 12.2 | 9 % | 3.4 |
+| slip read 0.6 s ahead (KEPT: the flick starts in time) | 61 (95 %) | 19.5 | 6 % | 2.0 |
+| 0.45 s / 0.8 s ahead | 56 / 61 | 15.7 / 18.4 | 8 / 5 % | 2.7 / 1.6 |
+| 1.0 s ahead | the runs crawled to the 150 s cap: dropped | | | |
+| his handbrake places off (the controller's own pulls only) | 61 | 16.4 | 8 % | 2.9 |
+| his places AND the own pulls (lnHand 2; this and the next row with the mistakes ON) | 60 (94 %) | 17.7 | 8 % | 2.8 |
+| + the angle x 1.15 (KEPT) | 55 (86 %) | 14.9 | 11 % | 4.0 |
+| the angle x 1.3 | 50 (78 %) | 12.7 | 10 % | 4.4 |
+| his speed x 0.9 | 50 | 11.0 | 7 % | 2.0 |
+| a longer feint 0.35 s | 49 | 14.0 | 8 % | 3.0 |
+| full lock 0.85 in the start | 55 | 16.7 | 9 % | 3.0 |
+| lock 0.85 + feint 0.35 + start 0.9 s | 44 | 10.5 | 10 % | 4.0 |
+| throttle base 0.3, kd 0.8 | 55 | 14.8 | 5 % | 1.3 |
+| steering on the angle error kb 0.8, kbd 0.15 (a gain of the controller itself: not changed) | 59 | 20.9 | 6 % | 1.8 |
+| hbPulse 0.4, hbAdd 0.7 | 62 | 19.1 | 6 % | 1.7 |
+MISTAKES (`dj-mist.mjs`, seed 3, 32 runs a difficulty): runs that drew one of his patterns / began it: d0 11 / 10 (angle 4, wide 4, hand 2), d2 7 / 7, d4 5 / 5.
+The runs that began one ended: d0 7 finished, 3 off; d2 6 finished, 1 off; d4 4 finished, 1 off; the clean runs finished 19 / 20 / 24 of 27.
+So a mistake mostly ends in a catch (the controller's own law), and more of them at low skill, as asked. A run that began a mistake and still finished
+scores less (the line, the deductions). Picture: scratchpad `driftlearn/pic-mistake-844x390.png` (an AI at difficulty 0, the first R28 exit, an over-rotation that
+cut the inside: his run #9 in white).
+PICTURES (scratchpad `driftlearn/`, never in git): `profile.png` (the profile and its band), `pic-lap.png` / `pic-ai-vs-owner-844x390.png` (the lap, 844x390:
+the blue line is his mean and 1 sd, white his best run, orange the AI), `pic-ai-vs-profile.png` (line, slip and speed against his band: red the learner,
+green the round 5 controller), `pic-mistake-844x390.png`.
+
+### 14.6 Tools
+`tools/driftprofile.mjs` (the profile and the mistakes from the traces), `tools/scratch/dj-diag.mjs` (one AI run against the profile, samples for the
+pictures), `dj-mist.mjs` (how many runs drew / began a mistake and how they ended), `dj-mistshot.mjs` (finds a run with a given mistake),
+`dj-tandemall.mjs` (the tandem chase with learn on / off).
