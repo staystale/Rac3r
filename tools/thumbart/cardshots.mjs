@@ -12,7 +12,12 @@ const SAMPLES = [
   { id: 'castle-cum', category: 'CIRCUITS', card: 'Castle Kum' },
   { id: 'turini-2', category: 'RALLY STAGES', card: 'Hairpin Hullabaloo' },
   { id: 'dakar-1', category: 'RALLY STAGES', card: 'Sahel Sunrise' },
-];
+  // with the mini line: a circuit, a stage, an oval (EXTRAS=1)
+  { id: 'extra-monza', category: 'F1 CIRCUITS', card: 'Monzarella', extra: true },
+  { id: 'extra-sweaty-lamb', category: 'RALLY STAGES', card: 'Sweaty Lamb', extra: true },
+  { id: 'extra-stock-car', category: 'OVALS', card: 'Stock Car', extra: true },
+  { id: 'extra-nordschlep', category: 'WORLD CIRCUITS', card: 'Nerdburgring', extra: true },
+].filter((sample) => !sample.extra || process.env.EXTRAS);
 const MODES = [['off', ''], ['on', '&thumbart=1']];
 const SIZES = [[844, 390], [390, 844]];
 // ms for the shipped thumbnails to be read and the card to paint

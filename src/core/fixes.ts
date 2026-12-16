@@ -278,6 +278,7 @@ export const FIX = {
   // ?thumbart=1 (owner 12-15: a pixel-art picture for each level's menu thumbnail, with the
   // track's vibe): the three SAMPLE levels (Castle Kum, Col de Turnip 2, Pairs-Dakkar 1) show a
   // hand-made picture (assets/thumbs/art, tools/thumbart) on their track cards; off, the
-  // overhead thumbnails as before (menu/thumbfiles.ts)
+  // overhead thumbnails as before (menu/thumbfiles.ts). Every track card also gets a tiny
+  // one-colour line of the track's shape right of its text (menu/trackshape.ts)
   thumbart: atLoad('thumbart'),
 };
