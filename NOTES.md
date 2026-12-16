@@ -319,6 +319,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- HIGHWAYS ARE TRACKS (owner 12-16): every scenery x road type of the highway is a track in the menu and its count (15 today), not one "Highway" entry.
 - OWNER 12-16 MORNING: THUMBNAILS - keep the Castle Kum and Turini night samples (simple, memorable); the Dakar one is cheesy and cheap: redo simpler; every track card also shows a TINY LINE OF THE TRACK'S SHAPE under the picture, right of the name/length text (no detail, just the line); show the 3 updated first. TEST CENTRE PRE-RACE MENU: never an AI option; only a TRAFFIC slider (quantity), like the highway. MISSIONS 1-4 OK; build MISSION 5 (the full test). CREST SIGNS slightly too big: smaller, ONE EITHER SIDE of the road as in real life. TYRES: build the proposal. Projected results / end table: better, realistic and balanced. Drift battles and drifting work. Speckle popping not seen this morning (parked).
 - TEST CENTRE TRAFFIC (owner 12-15, restated): cars roam the WHOLE site at random, park anywhere, engine off, wait a random time; any parked car can wake; one parks -> another wakes after a while; never a loop or a race. FINISHING PASS = bug sweep then a MAJOR PERFORMANCE PASS (WRC stages slow); easy speed-ups taken along the way.
 - LEVEL THUMBNAILS (owner 12-15): pixel-art pictures in our style with each track's vibe (unique, memorable, not exact), samples shown first, behind a switch.

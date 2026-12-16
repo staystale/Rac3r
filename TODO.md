@@ -16,7 +16,7 @@ DONE TONIGHT: Test Centre missions (mission 4 reworked, leniency, advisory sheet
 
 QUEUE, IN ORDER (start each as a slot frees) - OWNER 12-16 MORNING:
 A. THUMBNAILS round 2 (running): redo Dakar simpler, add the tiny track-shape line under each picture right of the text; show the 3.
-B. TEST CENTRE MENU: no AI option ever, a traffic-quantity slider only (like the highway) + CREST SIGNS smaller, one either side of the road.
+B. TEST CENTRE MENU: no AI option ever, a traffic-quantity slider only (like the highway) + CREST SIGNS smaller, one either side of the road + HIGHWAYS AS TRACKS (owner 12-16: the roads category counts the highway as 1; it is 3 sceneries x 5 road types = 15 roads): list each scenery as a venue card with its 5 road types as layouts, the category count 15, behind a switch.
 C. TYRE RANGE: build the proposal (tiers, per-tyre wear rate, 10 new tyres, 5 brands) behind a switch.
 D. MISSION 5: the full test (test-centre.md section 3), on the mission engine with the leniency rules.
 (Older numbered queue below is done unless marked.)
