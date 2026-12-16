@@ -3,6 +3,7 @@ import { createSubtrack, autoKerbs } from "../subtrack.ts";
 import { alongTrack } from "../trackalong.ts";
 import type { Point, Sector, Zone, Prop, Paint, Board, Cone, Barrier, Level } from "../types.ts";
 import type { DriftEvent } from "../driftevent.ts";
+import { EBISOO_MISTAKES, EBISOO_PROFILE } from "./driftprofile.ts";
 // =============================================================================================
 // EBISOO MINIMART - the DRIFT TRACK (?drift, docs/specs/drift.md): a twisty tarmac drift course in
 // the style of a Japanese touge-and-circuit drift venue (Ebisu Minami): a long fast entry
@@ -130,7 +131,8 @@ const HEAD = EBISOO_SUBTRACK.pts[0].heading;
 
 // (a car whose middle is past the road's edge by the cones' offset less its half width is on them)
 export const EBISOO_EVENT: DriftEvent = { angle: EBISOO_ANGLE, clipLateral: EBISOO_CLIP_M,
-  markLateral: CONE_OUT_M - 1.2, zones: MARKS.zones };
+  markLateral: CONE_OUT_M - 1.2, zones: MARKS.zones,
+  profile: EBISOO_PROFILE, mistakes: EBISOO_MISTAKES };
 
 const PROPS: Prop[] = [
   { kind: 'gantry', x: START[0], y: START[1], wid: 16, rot: Math.PI / 2 },
