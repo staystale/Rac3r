@@ -26,11 +26,11 @@ import { TEST_TRACK_BUSHES } from './bushes.ts';
 import { ALL_ROWS, FULL_SHARE } from './tcparks.ts';
 import { baysOf, paintOf, fillBays } from './tcbays.ts';
 import { allLanes, ringPoints, ROAD_M } from './tcroads.ts';
-import { areaBumps, areaPaint, areaZones, coneCourse } from './tcareas.ts';
+import { areaBumps, areaPaint, areaZones, coneCourse, reverseSlalomCones } from './tcareas.ts';
 import { roadMarkings } from './tcmarks.ts';
 import { testCentreLearners } from './tclearners.ts';
 import { FIX } from '../../core/fixes.ts';
-import { missionPaintOf, reserveMissionBays } from '../../missions/testcentre.ts';
+import { missionCones, missionPaintOf, reserveMissionBays } from '../../missions/testcentre.ts';
 import { signProps, streetLamps, islandChevrons } from './tcsigns.ts';
 import { buildingProps, dressBarriers, hedgeBeds, treeProps } from './tcdress.ts';
 import type { Level } from '../types.ts';
@@ -62,10 +62,12 @@ export function buildTestCentre(): Level {
   return {
     id: 'testcentre', name: TEST_CENTRE_NAME, coneCount: true,
     base: SURFACES.grassShort, subtrack: ring, lanes, zones: areaZones(), bumps: areaBumps(),
-    paint: [...marks.paint, ...paintOf(ALL_ROWS), ...areaPaint(),
+    paint: [...marks.paint, ...paintOf(ALL_ROWS), ...areaPaint(!FIX.tcmissions),
       // (?tcmissions: the goals the missions paint on the road, as data: missions/testcentre.ts)
       ...(FIX.tcmissions ? missionPaintOf('testcentre') : [])], boards: [], seams: false,
-    cones: coneCourse(), props, solids: solidsFromProps(props),
+    // (?tcmissions: mission 4's own cones in place of the apron's old slalom, gates and box)
+    cones: FIX.tcmissions ? missionCones(reverseSlalomCones()) : coneCourse(), props,
+    solids: solidsFromProps(props),
     barriers: dressBarriers(),
     lamps: streetLamps(ring), bays,
     // (?tctraffic: the learner traffic; off, the level is as it was)

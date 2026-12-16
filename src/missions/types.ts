@@ -23,10 +23,14 @@ export type MissionStep = MissionStepBase & (
   // park: tolM is the paint's slack (the box is judged tolM m bigger all round, a neighbour tolM m
   // smaller); the share of the car in the box, its heading within maxAngleDeg of the box's
   // (either end when fold), still under maxKmh for stillS; backIn: the car must have reversed
-  // into it; keepOut:
-  // neighbouring bays whose lines may not be crossed once the car is mostly in the bay
+  // into it; keepOut: neighbouring bays: the car with over crossShare of it in one fails (a
+  // lighter touch of the line is an advisory). Leniency, all optional: a park within the limits
+  // but crookeder than adviseDeg or looser than adviseShare is an advisory; standing still for
+  // botchStillS with the car part-way in (15 to 50 %) or over botchDeg crooked is a botched park
   | { kind: 'park'; box: MissionBox; minShare: number; maxAngleDeg: number; stillS: number;
-    maxKmh: number; tolM: number; fold?: boolean; backIn?: boolean; keepOut?: MissionBox[] }
+    maxKmh: number; tolM: number; fold?: boolean; backIn?: boolean; keepOut?: MissionBox[];
+    crossShare?: number; adviseDeg?: number; adviseShare?: number; botchStillS?: number;
+    botchDeg?: number }
   // reach: the car mostly in the box, under maxKmh
   | { kind: 'reach'; box: MissionBox; minShare: number; maxKmh: number }
   // gate: the car's middle crosses the line through x, y (square to heading) between its posts,
@@ -35,12 +39,17 @@ export type MissionStep = MissionStepBase & (
 
 /** What fails a mission: every field is optional, an absent one is not checked. */
 export interface MissionRules {
-  contact?: boolean;   // any hit on the car (damage.ts dmgHits)
-  cones?: boolean;   // any cone knocked (cones.ts knocked)
+  // a HIT on the car (damage.ts dmgHits: a speed change of 1.5 m/s or more) fails; a lighter
+  // touch is an advisory
+  contact?: boolean;
+  // a cone toppled or shoved over 1 m off its spot fails; a brush that leaves it is an advisory
+  cones?: boolean;
   reset?: boolean;   // the RESET button
-  // over `kmh` for more than graceS seconds in all
-  speed?: { kmh: number; graceS: number };
-  // a wheel on a surface not in `surfaces` for more than graceS seconds in a row
+  // over failKmh for more than graceS seconds in all fails; over adviseKmh (the limit) for a
+  // while is an advisory
+  speed?: { adviseKmh: number; failKmh: number; graceS: number };
+  // a wheel on a surface not in `surfaces` for more than graceS seconds in a row fails; a
+  // shorter spell is an advisory
   road?: { surfaces: string[]; graceS: number };
 }
 
@@ -64,10 +73,10 @@ export interface Mission {
 
 /** Why a mission ended. */
 export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'overrun' | 'speed'
-  | 'road' | 'lines' | 'gate';
+  | 'road' | 'lines' | 'gate' | 'botched';
 
 /** One line of the end sheet. */
-export interface SheetLine { label: string; value: string; ok: boolean }
+export interface SheetLine { label: string; value: string; ok: boolean; advisory?: boolean }
 
 /** The end sheet's content (menu/missionsheet.ts draws it on the results screen's panel). */
 export interface MissionSheet {

@@ -18,8 +18,16 @@ import type { StepState } from './steps.ts';
 import type { PitBox } from '../world/pitlane.ts';
 import type { Mission, MissionSheet, MissionWhy, SheetLine } from './types.ts';
 
-// m: a nose this far past the box's end is overrun (half a painted line's width and a little)
-const OVERRUN_TOL_M = 0.15;
+// m: a nose this far past the box's end is over the line (an advisory), and this far a fail
+const OVERRUN_TOL_M = 0.15, OVERRUN_FAIL_M = 0.8;
+// m: a cone shoved this far off its spot is knocked, nearer and still standing it was brushed
+const CONE_MOVED_M = 1;
+// s: over the limit this long in all is worth an advisory; a wheel off the road this long too
+const ADVISE_SPEED_S = 0.5, ADVISE_ROAD_S = 0.1;
+// km/h: a car under this was standing still: a hit on it was the other one's doing
+const STANDING_KMH = 2;
+// km/h in a mile an hour
+const KMH_PER_MPH = 1.609344;
 // km/h to m/s
 const KMH = 3.6;
 // the most rule names the sheet's one row lists while they are all kept
@@ -27,8 +35,10 @@ const MAX_TOUCH_LABELS = 3;
 
 /** One run's counters. */
 interface Run {
-  mission: Mission; t: number; hits0: number; cones0: number; resets: number;
-  still: number; share: number; fast: number; off: number; offMax: number; topKmh: number;
+  mission: Mission; t: number; hits0: number; touches0: number; coneBase: Set<object>;
+  resets: number; still: number; share: number; fast: number; slow: number; off: number;
+  offMax: number; topKmh: number; overMax: number; hitsSeen: number; prevKmh: number;
+  struck: number;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
   steps: StepState;
 }
@@ -84,9 +94,32 @@ export function startMission(): void {
   const { x, y, heading } = mission.start;
   reset(game.car, x, y, heading);
   if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
-  run = { mission, t: 0, hits0: game.car.dmgHits || 0, cones0: game.cones.knocked, resets: 0,
-    still: 0, share: 0, fast: 0, off: 0, offMax: 0, topKmh: 0, hinted: new Set(), sheet: null,
+  run = { mission, t: 0, hits0: game.car.dmgHits || 0, touches0: game.car.dmgTouches || 0,
+    coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
+    offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
+    struck: 0, hinted: new Set(), sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y) };
+}
+
+/** @returns the cones that have been touched (moved, however little) */
+function movedCones(): object[] {
+  return game.cones.list.filter((obj) => obj.kind === 'cone' && (obj.moved || obj.down > 0.5));
+}
+
+/**
+ * The cones this run touched.
+ * @param active the run
+ * @returns how many were knocked (toppled or shoved) and how many only brushed
+ */
+function conesTouched(active: Run): { knocked: number; brushed: number } {
+  let knocked = 0, brushed = 0;
+  for (const obj of movedCones() as typeof game.cones.list) {
+    if (active.coneBase.has(obj)) continue;
+    const shoved = Math.hypot(obj.x - (obj.hx ?? obj.x), obj.y - (obj.hy ?? obj.y)) > CONE_MOVED_M;
+    if (obj.down > 0.5 || shoved) knocked++;
+    else brushed++;
+  }
+  return { knocked, brushed };
 }
 
 /** The RESET button was used (game/session.ts doReset). */
@@ -94,9 +127,10 @@ export function noteMissionReset(): void {
   if (run && !run.sheet) run.resets++;
 }
 
-/** @returns the step a steps goal is at, with the car's share and heading off there (tools) */
-export const missionProgress = (): { step: number; share: number; angleDeg: number } | null =>
-  run ? { step: run.steps.index, share: run.steps.share, angleDeg: run.steps.angleDeg } : null;
+/** @returns the step a steps goal is at: the car's share, heading off, advisories (tools) */
+export const missionProgress = (): { step: number; share: number; angleDeg: number;
+  advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
+  angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
 
 /** @returns the mission is running (its sheet not yet made) */
 export const missionRunning = (): boolean => !!run && !run.sheet;
@@ -131,9 +165,9 @@ function finish(why: MissionWhy): void {
   run.doneAt = performance.now();
 }
 
-/** @returns the car's nose is past the far end of the stop box */
+/** @returns the car's nose is well past the far end of the stop box */
 function overran(active: Run): boolean {
-  return active.mission.goal.kind === 'stop' && nosePast(active.mission) > OVERRUN_TOL_M;
+  return active.mission.goal.kind === 'stop' && active.overMax > OVERRUN_FAIL_M;
 }
 
 /**
@@ -144,7 +178,7 @@ function overran(active: Run): boolean {
 function brokenRule(active: Run): MissionWhy | null {
   const { rules } = active.mission, car = game.car;
   if (rules.contact && (car.dmgHits || 0) > active.hits0) return 'contact';
-  if (rules.cones && game.cones.knocked > active.cones0) return 'cones';
+  if (rules.cones && conesTouched(active).knocked > 0) return 'cones';
   if (rules.reset && active.resets > 0) return 'reset';
   if (rules.speed && active.fast > rules.speed.graceS) return 'speed';
   if (rules.road && active.off > rules.road.graceS) return 'road';
@@ -164,6 +198,21 @@ function goalMet(active: Run): boolean {
 }
 
 /**
+ * A hit on a car that was standing still is the other car's doing: it is not counted against the
+ * run (an advisory on the sheet says so).
+ * @param active the run
+ */
+function noteStruck(active: Run): void {
+  const hitsNow = game.car.dmgHits || 0;
+  if (hitsNow <= active.hitsSeen) return;
+  if (active.prevKmh < STANDING_KMH) {
+    active.struck += hitsNow - active.hitsSeen;
+    active.hits0 += hitsNow - active.hitsSeen;
+  }
+  active.hitsSeen = hitsNow;
+}
+
+/**
  * Counts one step of the car against the rules' numbers.
  * @param active the run
  * @param dt the step, s
@@ -171,8 +220,12 @@ function goalMet(active: Run): boolean {
 function count(active: Run, dt: number): void {
   const { rules, goal } = active.mission, car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
   active.t += dt;
+  noteStruck(active);
+  active.prevKmh = kmh;
   active.topKmh = Math.max(active.topKmh, kmh);
-  if (rules.speed && kmh > rules.speed.kmh) active.fast += dt;
+  if (rules.speed && kmh > rules.speed.failKmh) active.fast += dt;
+  if (rules.speed && kmh > rules.speed.adviseKmh) active.slow += dt;
+  if (goal.kind === 'stop') active.overMax = Math.max(active.overMax, nosePast(active.mission));
   if (rules.road) {
     const surfs = (car.wheelSurf || []) as { id?: string }[];
     const isOff = surfs.some((ground) => ground && ground.id !== undefined
@@ -226,11 +279,11 @@ export function stepMission(dt: number): void {
 
 // the headline and the line's wording for each end
 const HEADLINE: Record<MissionWhy, string> = {
-  done: 'PASSED', contact: 'FAILED: YOU HIT SOMETHING', cones: 'FAILED: YOU HIT A CONE',
+  done: 'PASSED', contact: 'FAILED: YOU HIT SOMETHING', cones: 'FAILED: YOU KNOCKED A CONE',
   reset: 'FAILED: YOU USED RESET',
   overrun: 'FAILED: PAST THE END OF THE BOX', speed: 'FAILED: OVER THE SPEED LIMIT',
-  road: 'FAILED: OFF THE ROAD', lines: 'FAILED: YOU CROSSED A LINE',
-  gate: 'FAILED: YOU MISSED A GATE',
+  road: 'FAILED: OFF THE ROAD', lines: 'FAILED: ACROSS THE NEXT BAY',
+  gate: 'FAILED: YOU MISSED A GATE', botched: 'FAILED: BADLY PARKED',
 };
 
 /**
@@ -241,7 +294,7 @@ const HEADLINE: Record<MissionWhy, string> = {
  */
 function touchLines(active: Run, why: MissionWhy): SheetLine[] {
   const { rules, goal } = active.mission;
-  const hits = (game.car.dmgHits || 0) - active.hits0, cones = game.cones.knocked - active.cones0;
+  const hits = (game.car.dmgHits || 0) - active.hits0, cones = conesTouched(active).knocked;
   const touch: SheetLine[] = [];
   if (rules.contact) touch.push({ label: 'HITS', value: String(hits || 'NONE'), ok: !hits });
   if (rules.cones) touch.push({ label: 'CONES', value: String(cones || 'NONE'), ok: !cones });
@@ -249,12 +302,50 @@ function touchLines(active: Run, why: MissionWhy): SheetLine[] {
     ok: !active.resets });
   if (goal.kind === 'steps' && goal.steps.some((one) => one.kind === 'park' && one.keepOut)) {
     const crossed = why === 'lines';
-    touch.push({ label: 'LINES', value: crossed ? 'CROSSED' : 'NONE', ok: !crossed });
+    touch.push({ label: 'LINES', value: crossed ? 'ACROSS' : 'KEPT', ok: !crossed });
   }
   if (!touch.every((line) => line.ok)) return touch.filter((line) => !line.ok);
   // (a long list of rules would push the sheet's table wider than a phone held upright)
   return [touch.length > MAX_TOUCH_LABELS ? { label: 'THE RULES', value: 'ALL KEPT', ok: true }
-    : { label: touch.map((line) => line.label).join(' · '), value: 'NONE', ok: true }];
+    : { label: touch.map((line) => line.label).join(' \u00b7 '), value: 'NONE', ok: true }];
+}
+
+/** @returns km/h as whole miles an hour */
+const mphOf = (kmh: number): number => Math.round(kmh / KMH_PER_MPH);
+
+/**
+ * The advisories of the touch rules: a light touch, a hit while standing still, cones brushed.
+ * @param active the run
+ * @returns the texts
+ */
+function touchAdvice(active: Run): string[] {
+  const { rules } = active.mission, out: string[] = [];
+  const touched = (game.car.dmgTouches || 0) > active.touches0;
+  if (rules.contact && active.struck) out.push('HIT WHILE STANDING STILL: NOT COUNTED');
+  else if (rules.contact && touched && (game.car.dmgHits || 0) === active.hits0) {
+    out.push('A LIGHT TOUCH');
+  }
+  const { brushed } = conesTouched(active);
+  if (rules.cones && brushed) out.push(brushed === 1 ? 'A CONE BRUSHED'
+    : brushed + ' CONES BRUSHED');
+  return out;
+}
+
+/**
+ * The minor faults of a run that did not fail on them: a light touch, a cone brushed, a while
+ * over the limit, a wheel off the road a moment, a nose over the line, a crooked park.
+ * @param active the run
+ * @returns the advisory lines
+ */
+function advisoriesOf(active: Run): SheetLine[] {
+  const { rules } = active.mission, out = touchAdvice(active);
+  if (rules.speed && active.slow >= ADVISE_SPEED_S) out.push('OVER ' + mphOf(rules.speed.adviseKmh)
+    + ' MPH FOR ' + active.slow.toFixed(1) + ' S (TOP ' + mphOf(active.topKmh) + ' MPH)');
+  if (rules.road && active.offMax >= ADVISE_ROAD_S) out.push('A WHEEL OFF THE ROAD ('
+    + active.offMax.toFixed(1) + ' S)');
+  if (active.overMax > OVERRUN_TOL_M) out.push('NOSE OVER THE LINE');
+  out.push(...active.steps.advice.values());
+  return out.map((text) => ({ label: 'ADVISORY', value: text, ok: true, advisory: true }));
 }
 
 /**
@@ -278,10 +369,11 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   out.push(...touchLines(active, why));
   if (rules.road) out.push({ label: 'OFF THE ROAD', value: active.offMax.toFixed(1) + ' S (MAX '
     + rules.road.graceS + ' S)', ok: why !== 'road' });
-  if (rules.speed) out.push({ label: 'OVER ' + rules.speed.kmh + ' KM/H', value: active.fast
-    .toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)', ok: why !== 'speed' });
+  if (rules.speed) out.push({ label: 'OVER ' + mphOf(rules.speed.failKmh) + ' MPH',
+    value: active.fast.toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)', ok: why !== 'speed' });
   // (one rounding for the time everywhere: a tenth)
   out.push({ label: 'TIME', value: active.t.toFixed(1) + ' S', ok: true });
+  if (why === 'done') out.push(...advisoriesOf(active));
   return out;
 }
 
@@ -292,8 +384,10 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
  * @returns the sheet
  */
 function makeSheet(active: Run, why: MissionWhy): MissionSheet {
-  const mission = active.mission;
-  return { id: mission.id, title: mission.title, pass: why === 'done', why,
-    headline: HEADLINE[why], lines: linesOf(active, why), timeS: active.t,
-    next: why === 'done' ? mission.next ?? null : null };
+  const mission = active.mission, lines = linesOf(active, why);
+  const advice = lines.filter((line) => line.advisory).length;
+  const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1
+    ? ' ADVISORY' : ' ADVISORIES') : HEADLINE[why];
+  return { id: mission.id, title: mission.title, pass: why === 'done', why, headline, lines,
+    timeS: active.t, next: why === 'done' ? mission.next ?? null : null };
 }

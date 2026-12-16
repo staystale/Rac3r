@@ -96,6 +96,8 @@ export interface DamageCar extends Partial<DamageState>, PressureCar, Partial<En
   // BODY's toughness (carchassis.ts), x the damage a hit does; 1 as built
   mods?: { damageTaken?: number };
   dmgBill?: number; dmgHits?: number; dmgFlash?: number;
+  // sim steps with any contact, a scrape too (the Test Centre missions' advisories read it)
+  dmgTouches?: number;
   dmgEvents?: DamageEvent[]; wheelSpawn?: number[]; partLost?: string;
   streamers?: Streamer[] | null; wreck?: CarWreck;
   burstTyre?: number; burstSlow?: boolean; _hitKind?: string | null; _post?: PostNote | null;
@@ -337,6 +339,14 @@ function noteContactSounds(car: DamageCar, size: number, kind: string | null,
 }
 
 /**
+ * Counts a step of contact (a scrape too) on the car, for the Test Centre missions' advisories.
+ * @param car the car
+ * @param deltaV the collision's velocity change, m/s
+ */
+function noteTouch(car: DamageCar, deltaV: number): void {
+  if (deltaV >= SCRAPE_DV) car.dmgTouches = (car.dmgTouches || 0) + 1;
+}
+/**
  * One resolved collision: the velocity change since (vx0, vy0) becomes a scrape or an impact.
  * @param car the car, its velocity already changed by the collision
  * @param vx0 velocity x before, m/s
@@ -360,6 +370,7 @@ export function hit(
   // spot it struck
   const post = takePost(car), wheelHit = takeWheelHit(car);
   const dvx = car.vx - vx0, dvy = car.vy - vy0, deltaV = Math.hypot(dvx, dvy);
+  noteTouch(car, deltaV);
   // (a car's impulse on a trailer, which its own small speed change hides)
   const struck = takeStruck(car as never);
   const struckLoad = () => loadStruck(car as never, dvx, dvy, struck, rnd, { vx: vx0, vy: vy0 });

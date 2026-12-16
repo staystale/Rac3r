@@ -20,7 +20,7 @@ QUEUE, IN ORDER (start each as a slot frees):
 3. CREST / DIP WARNING SIGNS (?crestsign, worker DK, built, on the owner's test list; see NOTES): the owner's phone test decides; then Estonia back to the owner.
 4. DAKAR SPECKLE POPPING (?softedge): one speckle system everywhere, no popping.
 5. CONES CAUGHT ON KERB EDGES: fix in the shared loose-object physics, check every track.
-6. TEST CENTRE MISSIONS: logic check of all four, mission 4 reworked, the leniency rule (fail only over 35 mph; 30-35 an advisory; hits and botched parking fail).
+6. TEST CENTRE MISSIONS: logic check of all four, mission 4 reworked, the leniency rule (fail only over 35 mph; 30-35 an advisory; hits and botched parking fail). BUILT on worker/tclogic (worker DN, ?tcmissions, not merged; on the testlist); the owner to phone-test mission 4 first.
 7. AI HANDBRAKE TURNS on tight rally hairpins (one AI, skill-timed).
 8. PIXEL-ART LEVEL THUMBNAILS: three samples first (Castle Cum, a WRC stage, a Dakar stage), behind a switch.
 9. TYRE RANGE: audit what we have, then a tier proposal (budget / mid / premium / track) for the owner; better ranges last a little longer.

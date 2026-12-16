@@ -3,12 +3,15 @@
 // painted stop box; mission 2 is a clean lap of the ring from the level's own spawn. Move a
 // number to move a goal. The cards that walk the player through them are guide.ts RULES tc1 /
 // tc2 (missions/cards.ts).
-import type { Paint } from '../world/types.ts';
+import type { Cone, Paint, Point } from '../world/types.ts';
 import type { Bay } from '../world/bays.ts';
 import type { Mission, MissionBox, MissionStep } from './types.ts';
 
 // m: mission 1's run: from the start to the middle of the stop box
 const RUN_M = 60, START_X_M = -185, FORECOURT_Y_M = -100;
+// the share of the car in the stop box that is enough (the footprint is five samples along it: one
+// sample over the thick line, up to 0.9 m of nose, is an advisory)
+const STOP_SHARE = 0.8;
 // the stop box: 6 m long (the school car is 3.6 m), 3.4 m wide (the car 1.6 m)
 const STOP_BOX: MissionBox = { x: START_X_M + RUN_M, y: FORECOURT_Y_M, heading: 0, len: 6,
   wid: 3.4 };
@@ -16,8 +19,9 @@ const STOP_BOX: MissionBox = { x: START_X_M + RUN_M, y: FORECOURT_Y_M, heading: 
 const SCHOOL_CAR = 'kiya-pickanto';
 // the ring's own start (world/levels/testcentre.ts SPAWN): the top straight, the left lane
 const RING_START = { x: -80, y: -167, heading: 0 };
-// km/h: the town limit (30 mph) a learner keeps to
-const LIMIT_KMH = 50;
+// km/h: the town limit (30 mph) a learner keeps to (over it is an advisory) and the line (35 mph)
+// over which the lap fails
+const LIMIT_KMH = 48.3, FAIL_KMH = 56.3;
 
 /**
  * The paint of a marked box: its rectangle and a pair of crossing hatch lines, so it reads as a
@@ -53,6 +57,9 @@ const FINISH_BOX: MissionBox = { x: 24, y: -133.5, heading: Math.PI, len: 6, wid
 // the pass limits (docs/specs/test-centre.md 11): the share of the car inside the lines, the
 // heading off the bay's, degrees (the AI parker stands within 0.4 m and 5 degrees)
 const BAY_SHARE = 0.9, BAY_ANGLE_DEG = 8;
+// the leniency (an advisory above the angle or under the share; a botch: still this long with the
+// car part-way in, or this crooked)
+const ADVISE_DEG = 4, ADVISE_SHARE = 0.95, BOTCH_STILL_S = 4, BOTCH_DEG = 30;
 // m: the paint's slack: a car's edge over the line's paint still counts as in the bay
 const LINE_TOL_M = 0.15;
 // the bay beside a bay of a row (the row's step along it), m: a neighbour's box
@@ -61,7 +68,9 @@ const sideOf = (box: MissionBox, side: number): MissionBox => ({ ...box,
   y: box.y + Math.abs(Math.cos(box.heading)) * side * box.wid });
 const bayStep = (label: string, box: MissionBox, backIn: boolean): MissionStep => ({
   kind: 'park', label, box, minShare: BAY_SHARE, maxAngleDeg: BAY_ANGLE_DEG, stillS: 1,
-  maxKmh: 1, tolM: LINE_TOL_M, backIn, keepOut: [sideOf(box, -1), sideOf(box, 1)] });
+  maxKmh: 1, tolM: LINE_TOL_M, backIn, keepOut: [sideOf(box, -1), sideOf(box, 1)],
+  adviseDeg: ADVISE_DEG, adviseShare: ADVISE_SHARE, botchStillS: BOTCH_STILL_S,
+  botchDeg: BOTCH_DEG });
 
 const PARKING: Mission = {
   id: 'tc3', levelId: 'testcentre', title: 'PARKING',
@@ -77,71 +86,90 @@ const PARKING: Mission = {
     ...markedBoxPaint(FINISH_BOX, true)],
 };
 
-// ---- mission 4, THE CONED COURSE: the apron's own cones (world/levels/tcareas.ts coneCourse): the
-// eight-cone slalom along y 100 (x 40..117), three gates 3.4 m between their cones at (132, 97),
-// (146, 111), (160, 97), the coned box at (163, 137.5). The slalom's two lines (x 34 and x 123)
-// are wide gates: the car must go through the cones and not round them.
-const COURSE_START = { x: 28, y: 100, heading: 0 };
-const CONE_BOX: MissionBox = { x: 163, y: 137.5, heading: 0, len: 6, wid: 3 };
-const GATE_WID_M = 3.4, GATE_CATCH_M = 8, SLALOM_WID_M = 14, SLALOM_CATCH_M = 14;
-// (the gates are driven east, back west and east again: a serpentine of two U-turns, because the
-// cone pairs lie across a zigzag too steep to drive straight through)
-const gateAt = (x: number, y: number, heading: number): MissionStep => ({ kind: 'gate',
-  label: 'GATES', x, y, heading, wid: GATE_WID_M, catchM: GATE_CATCH_M });
-const slalomLine = (x: number): MissionStep => ({ kind: 'gate', label: 'SLALOM', x, y: 100,
-  heading: 0, wid: SLALOM_WID_M, catchM: SLALOM_CATCH_M });
+// ---- mission 4, THE CONED COURSE, one straight line along y 100 on the south-east apron
+// (world/levels/tcareas.ts, x 24..194, y 84..150): a slalom of five cones 14 m apart (the line
+// weaves round them, a cone passed on the wrong side is a missed gate), straight on through a coned
+// box (6.4 x 3.4 m, the car 3.6 x 1.7), pull up past it and reverse straight back in. The painted
+// white line shows the way and the box's cones are drawn by the level (missionCones).
+const LINE_Y = 100;
+const COURSE_START = { x: 28, y: LINE_Y, heading: 0 };
+const SLALOM_X0 = 50, SLALOM_GAP_M = 14, SLALOM_COUNT = 5;
+// the car's line passes a cone this far from it, m; a slalom gate spans from the cone this far out
+const WEAVE_M = 2.5, SLALOM_SPAN_M = 10, SLALOM_CATCH_M = 14;
+const CONE_BOX: MissionBox = { x: 142, y: LINE_Y, heading: 0, len: 6.4, wid: 3.4 };
+// m: the line's end before the box, and the reverse arrow's tail past it
+const LINE_END_X = 130, REVERSE_TAIL_X = 158;
 
-// m: a painted arrow before a gate: its length, how far before the gate it starts, and its head
-const ARROW_LEN_M = 3, ARROW_BEFORE_M = 7, HEAD_LEN_M = 0.9, HEAD_HALF_M = 0.55;
-/** @returns the paint of an arrow on the ground before a gate, pointing the way through it */
-function gateArrow(x: number, y: number, heading: number): Paint {
-  const dirX = Math.cos(heading), dirY = Math.sin(heading);
-  const tail: [number, number] = [x - dirX * ARROW_BEFORE_M, y - dirY * ARROW_BEFORE_M];
-  const tip: [number, number] = [tail[0] + dirX * ARROW_LEN_M, tail[1] + dirY * ARROW_LEN_M];
-  const base = [tip[0] - dirX * HEAD_LEN_M, tip[1] - dirY * HEAD_LEN_M];
-  return { kind: 'line', x: 0, y: 0, lw: 0.28, tone: 0.9, pts: [tail, tip,
-    [base[0] - dirY * HEAD_HALF_M, base[1] + dirX * HEAD_HALF_M], tip,
-    [base[0] + dirY * HEAD_HALF_M, base[1] - dirX * HEAD_HALF_M]] };
+/** @returns the x of the slalom's cone i */
+const coneX = (i: number): number => SLALOM_X0 + i * SLALOM_GAP_M;
+/** @returns the side cone i is passed on: -1 the north (left going east), 1 the south */
+const slalomSide = (i: number): number => (i % 2 ? 1 : -1);
+
+/** @returns the gate that sends the car round cone i on its side (the cone is one post) */
+const slalomGate = (i: number): MissionStep => ({ kind: 'gate', label: 'SLALOM', x: coneX(i),
+  y: LINE_Y + slalomSide(i) * SLALOM_SPAN_M / 2, heading: 0, wid: SLALOM_SPAN_M,
+  catchM: SLALOM_CATCH_M });
+
+// m: a painted arrow: its head's length and half width, the line's width
+const HEAD_LEN_M = 0.9, HEAD_HALF_M = 0.55, ARROW_LW_M = 0.28, ROUTE_LW_M = 0.2;
+// m: the painted route's step along the slalom
+const ROUTE_STEP_M = 1.5;
+/** @returns an arrow head at the end of a heading-0 or heading-pi line, as line points */
+function headPoints(tip: Point, dir: number): Point[] {
+  return [[tip[0] - dir * HEAD_LEN_M, tip[1] - HEAD_HALF_M], tip,
+    [tip[0] - dir * HEAD_LEN_M, tip[1] + HEAD_HALF_M]];
 }
 
-// m: a gate's painted bar across its mouth (post to post), its width, and the ring round each post
-const GATE_BAR_LW_M = 0.35, POST_RING_R_M = 0.75, POST_RING_LW_M = 0.2;
-/** @returns the paint that pairs a gate's posts (cones at y +- half its width) */
-function gatePaint(x: number, y: number): Paint[] {
-  const half = GATE_WID_M / 2;
-  return [{ kind: 'line', x: 0, y: 0, lw: GATE_BAR_LW_M, tone: 0.9,
-    pts: [[x, y - half], [x, y + half]] },
-    { kind: 'ring', x, y: y - half, r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 },
-    { kind: 'ring', x, y: y + half, r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 }];
+/** @returns the paint of the white route line: weaving round the slalom, on to the box, and the
+ * reverse arrow beyond it, pointing back into the box */
+function coursePaint(): Paint[] {
+  const pts: Point[] = [[COURSE_START.x + 2, LINE_Y], [coneX(0) - SLALOM_GAP_M / 2, LINE_Y]];
+  const lastX = coneX(SLALOM_COUNT - 1) + SLALOM_GAP_M / 2;
+  for (let x = pts[1][0] + ROUTE_STEP_M; x < lastX; x += ROUTE_STEP_M) {
+    const phase = (Math.PI * (x - coneX(0))) / SLALOM_GAP_M;
+    pts.push([x, LINE_Y - WEAVE_M * Math.cos(phase)]);
+  }
+  pts.push([lastX, LINE_Y], [LINE_END_X, LINE_Y], ...headPoints([LINE_END_X, LINE_Y], 1));
+  const back: Point[] = [[REVERSE_TAIL_X, LINE_Y], [REVERSE_TAIL_X - 5, LINE_Y]];
+  return [{ kind: 'line', x: 0, y: 0, lw: ROUTE_LW_M, tone: 0.9, pts },
+    { kind: 'line', x: 0, y: 0, lw: ARROW_LW_M, tone: 0.9,
+      pts: [...back, ...headPoints([REVERSE_TAIL_X - 5, LINE_Y], -1)] }];
 }
 
-/** @returns a ring round each corner of a box (the coned box's cones stand on them) */
-const boxCornerRings = (box: MissionBox): Paint[] => [-1, 1].flatMap((signX) => [-1, 1].map(
-  (signY): Paint => ({ kind: 'ring', x: box.x + (signX * box.len) / 2,
-    y: box.y + (signY * box.wid) / 2,
-    r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 })));
+// m: a ring round each cone's post
+const POST_RING_R_M = 0.75, POST_RING_LW_M = 0.2;
+/** @returns a cone's spot: the slalom's five and the box's four corners */
+function courseCones(): Cone[] {
+  const out: Cone[] = [];
+  for (let i = 0; i < SLALOM_COUNT; i++) out.push({ x: coneX(i), y: LINE_Y, kind: 'cone' });
+  for (const signX of [-1, 1]) for (const signY of [-1, 1]) out.push({ kind: 'cone',
+    x: CONE_BOX.x + (signX * CONE_BOX.len) / 2, y: CONE_BOX.y + (signY * CONE_BOX.wid) / 2 });
+  return out;
+}
 
-// the slalom's eight cones (world/levels/tcareas.ts coneCourse): x 40 + 11 i, y 100 -+ 3.5
-const SLALOM_RINGS: Paint[] = [0, 1, 2, 3, 4, 5, 6, 7].map((i): Paint => ({ kind: 'ring',
-  x: 40 + i * 11, y: 100 + (i % 2 ? 3.5 : -3.5), r: POST_RING_R_M, lw: POST_RING_LW_M,
-  tone: 0.9 }));
+/**
+ * ?tcmissions: the level's cones: mission 4's own course in place of the apron's old eight-cone
+ * slalom, three gates and box (the other practice cones stay).
+ * @param practice the cones that stay
+ * @returns the cones
+ */
+export const missionCones = (practice: Cone[]): Cone[] => [...practice, ...courseCones()];
 
 const CONED_COURSE: Mission = {
   id: 'tc4', levelId: 'testcentre', title: 'THE CONED COURSE',
-  blurb: 'Slalom, three gates, reverse into the box', car: SCHOOL_CAR,
+  blurb: 'Weave the cones, then reverse into the box', car: SCHOOL_CAR,
   start: COURSE_START,
-  goal: { kind: 'steps', steps: [slalomLine(34), slalomLine(123), gateAt(132, 97, 0),
-    gateAt(146, 111, Math.PI), gateAt(160, 97, 0),
+  goal: { kind: 'steps', steps: [
+    ...Array.from({ length: SLALOM_COUNT }, (unused, i) => slalomGate(i)),
     { kind: 'park', label: 'REVERSE BOX', box: CONE_BOX, minShare: BAY_SHARE,
       maxAngleDeg: BAY_ANGLE_DEG, stillS: 1, maxKmh: 1, tolM: LINE_TOL_M, fold: true,
-      backIn: true }] },
+      backIn: true, adviseDeg: ADVISE_DEG, adviseShare: ADVISE_SHARE,
+      botchStillS: BOTCH_STILL_S, botchDeg: BOTCH_DEG }] },
   rules: { contact: true, cones: true, reset: true },
-  hints: [{ rules: 'tc4box', toGoalM: 30, step: 5 }],
-  paint: [...SLALOM_RINGS, ...markedBoxPaint(CONE_BOX, false), ...boxCornerRings(CONE_BOX),
-    gateArrow(132, 97, 0),
-    gateArrow(146, 111, Math.PI),
-    gateArrow(160, 97, 0),
-    ...gatePaint(132, 97), ...gatePaint(146, 111), ...gatePaint(160, 97)],
+  hints: [{ rules: 'tc4box', toGoalM: 30, step: SLALOM_COUNT }],
+  paint: [...courseCones().map((cone): Paint => ({ kind: 'ring', x: cone.x, y: cone.y,
+    r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 })),
+  ...markedBoxPaint(CONE_BOX, false), ...coursePaint()],
 };
 
 /** The Test Centre's missions, in order. */
@@ -150,7 +178,7 @@ export const TEST_CENTRE_MISSIONS: Mission[] = [
     id: 'tc1', levelId: 'testcentre', title: 'PULL AWAY AND STOP',
     blurb: 'Pull away, drive 60 m, stop in the box', car: SCHOOL_CAR,
     start: { x: START_X_M, y: FORECOURT_Y_M, heading: 0 },
-    goal: { kind: 'stop', box: STOP_BOX, minShare: 0.9, stillS: 1, maxKmh: 1 },
+    goal: { kind: 'stop', box: STOP_BOX, minShare: STOP_SHARE, stillS: 1, maxKmh: 1 },
     rules: { contact: true, cones: true, reset: true },
     hints: [{ rules: 'tc1brake', toGoalM: 24 }],
     next: 'tc2', paint: markedBoxPaint(STOP_BOX, true),
@@ -160,7 +188,8 @@ export const TEST_CENTRE_MISSIONS: Mission[] = [
     blurb: 'One clean lap of the ring, keep to 30', car: SCHOOL_CAR,
     start: RING_START, goal: { kind: 'lap' },
     rules: { contact: true, cones: true, reset: true,
-      speed: { kmh: LIMIT_KMH, graceS: 2 }, road: { surfaces: ['tarmac'], graceS: 1 } },
+      speed: { adviseKmh: LIMIT_KMH, failKmh: FAIL_KMH, graceS: 1 },
+      road: { surfaces: ['tarmac'], graceS: 1 } },
     next: 'tc3', hints: [], paint: [],
   },
   PARKING,
