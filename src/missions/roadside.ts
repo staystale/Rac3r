@@ -5,11 +5,13 @@
 // or a roundabout and whether the way of travel is against it, and whether a junction is near.
 // Read-only; the graph is made once per level and kept (a grid of its nodes is kept beside it).
 import { roadGraphOf } from '../ai/roadGraph.ts';
-import type { RoadGraph } from '../ai/roadGraph.ts';
+import type { RoadGraph, RoadInfo } from '../ai/roadGraph.ts';
 import type { Level } from '../world/types.ts';
 
 // m: the grid's cell; how far from a place its roads are looked for
 const CELL_M = 12, REACH_M = 12;
+// a circle: this many nodes at least, its two ends no further than this, m
+const MIN_CIRCLE_NODES = 12, CIRCLE_GAP_M = 1;
 // m: a junction (a node where two roads are joined) keeps the keep-left rules off this far round it
 const JUNCTION_ZONE_M = 14;
 // the cosine of the angle off a road's way within which a car is going along it (about 70
@@ -35,7 +37,11 @@ export interface RoadSide {
   dirX: number; dirY: number; lineX: number; lineY: number;
 }
 
-interface Grid { cells: Map<number, number[]>; junctions: [number, number][] }
+// roads: the graph's, with a roundabout whose polyline the graph left open (its first and last
+// points a rounding apart, so it is a two-way road there) made the one-way circle it is; pseudo:
+// those roads (their edges the way the points run only)
+interface Grid { cells: Map<number, number[]>; junctions: [number, number][]; roads: RoadInfo[];
+  pseudo: Set<number> }
 const GRIDS = new WeakMap<RoadGraph, Grid>();
 
 /** @returns the grid cell key of a cell */
@@ -49,7 +55,7 @@ const keyOf = (cellX: number, cellY: number): number => (cellX + 2048) * 4096 + 
 function gridOf(graph: RoadGraph): Grid {
   let grid = GRIDS.get(graph);
   if (grid) return grid;
-  grid = { cells: new Map(), junctions: [] };
+  grid = { cells: new Map(), junctions: [], roads: graph.roads, pseudo: new Set() };
   graph.nodes.forEach((node, index) => {
     const key = keyOf(Math.floor(node.x / CELL_M), Math.floor(node.y / CELL_M));
     const list = grid!.cells.get(key);
@@ -57,8 +63,33 @@ function gridOf(graph: RoadGraph): Grid {
     else grid!.cells.set(key, [index]);
     if (node.out.some((edge) => edge.link)) grid!.junctions.push([node.x, node.y]);
   });
+  closeCircles(graph, grid);
   GRIDS.set(graph, grid);
   return grid;
+}
+
+/**
+ * Finds the open roads that are circles (a dozen nodes or more, first and last within a metre)
+ * and makes them one-way roundabouts in the grid's copy of the roads.
+ * @param graph the graph
+ * @param grid the grid (changed)
+ */
+function closeCircles(graph: RoadGraph, grid: Grid): void {
+  const first = new Map<number, number>(), last = new Map<number, number>();
+  const count = new Map<number, number>();
+  graph.nodes.forEach((node, index) => {
+    if (!first.has(node.road)) first.set(node.road, index);
+    last.set(node.road, index);
+    count.set(node.road, (count.get(node.road) ?? 0) + 1);
+  });
+  grid.roads = graph.roads.map((road, index) => {
+    const start = graph.nodes[first.get(index) ?? 0], end = graph.nodes[last.get(index) ?? 0];
+    const isCircle = !road.isLoop && !road.isRound && (count.get(index) ?? 0) >= MIN_CIRCLE_NODES
+      && Math.hypot(start.x - end.x, start.y - end.y) < CIRCLE_GAP_M;
+    if (!isCircle) return road;
+    grid.pseudo.add(index);
+    return { ...road, isLoop: true, isRound: true, isOneWay: true };
+  });
 }
 
 /** The best road edge found so far. */
@@ -72,12 +103,12 @@ interface Best { distM: number; left: number; dirX: number; dirY: number; ax: nu
  * @param place the place, m, and the unit way it travels
  * @param bests the nearest edge going along the way of travel, and the nearest of any way
  */
-function lookAtEdges(graph: RoadGraph, nodeIndex: number,
+function lookAtEdges(graph: RoadGraph, grid: Grid, nodeIndex: number,
   place: { x: number; y: number; dirX: number; dirY: number }, bests: { along: Best | null;
     any: Best | null; round: Best | null }): void {
   const here = graph.nodes[nodeIndex];
   for (const edge of here.out) {
-    if (edge.link) continue;
+    if (edge.link || (grid.pseudo.has(here.road) && edge.to < nodeIndex)) continue;
     const there = graph.nodes[edge.to];
     const lenM = Math.hypot(there.x - here.x, there.y - here.y);
     if (lenM < 0.01) continue;
@@ -88,7 +119,7 @@ function lookAtEdges(graph: RoadGraph, nodeIndex: number,
     const candidate: Best = { distM, left: offX * dirY - offY * dirX, dirX, dirY, ax: here.x,
       ay: here.y, road: here.road, cosine: dirX * place.dirX + dirY * place.dirY };
     if (!bests.any || distM < bests.any.distM) bests.any = candidate;
-    if (graph.roads[here.road].isRound && (!bests.round || distM < bests.round.distM)) {
+    if (grid.roads[here.road].isRound && (!bests.round || distM < bests.round.distM)) {
       bests.round = candidate;
     }
     if (candidate.cosine > ALONG_COS && (!bests.along || distM < bests.along.distM)) {
@@ -100,17 +131,17 @@ function lookAtEdges(graph: RoadGraph, nodeIndex: number,
 /**
  * The edge a place is on: a roundabout's own when it is on one (whatever else runs through it:
  * the ring), else the nearest road's, going the way of travel on a two-way road.
- * @param graph the graph
+ * @param roads the roads
  * @param bests the edges found
  * @returns the edge, or null
  */
-function pickEdge(graph: RoadGraph, bests: { along: Best | null; any: Best | null;
+function pickEdge(roads: RoadInfo[], bests: { along: Best | null; any: Best | null;
   round: Best | null }): Best | null {
   const round = bests.round;
-  const onRound = round && round.distM <= graph.roads[round.road].width / 2 + EDGE_SLACK_M;
+  const onRound = round && round.distM <= roads[round.road].width / 2 + EDGE_SLACK_M;
   const nearest = onRound ? round : bests.any;
   if (!nearest) return null;
-  const info = graph.roads[nearest.road];
+  const info = roads[nearest.road];
   return info.isOneWay || info.isRound ? nearest : bests.along ?? nearest;
 }
 
@@ -135,13 +166,13 @@ export function roadSideAt(level: Level, x: number, y: number, dirX: number,
   for (let gridX = cellX - span; gridX <= cellX + span; gridX++) {
     for (let gridY = cellY - span; gridY <= cellY + span; gridY++) {
       for (const index of grid.cells.get(keyOf(gridX, gridY)) ?? []) {
-        lookAtEdges(graph, index, place, bests);
+        lookAtEdges(graph, grid, index, place, bests);
       }
     }
   }
-  const pick = pickEdge(graph, bests);
+  const pick = pickEdge(grid.roads, bests);
   if (!pick) return null;
-  const road = graph.roads[pick.road], halfWidthM = road.width / 2;
+  const road = grid.roads[pick.road], halfWidthM = road.width / 2;
   if (pick.distM > halfWidthM + EDGE_SLACK_M) return null;
   const isAtJunction = grid.junctions.some(([nodeX, nodeY]) => Math.hypot(nodeX - x, nodeY - y)
     < JUNCTION_ZONE_M);
