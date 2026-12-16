@@ -7,11 +7,10 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-15 night, owner asleep) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
-- DR worker/driftline: DRIFT ROUND 7 line tracking inside the slide.
-- DS worker/mugravel: MUGELLOW gravel traps (real corners), rails behind them.
-- DO worker/hairpin: AI HANDBRAKE TURNS on tight hairpins (?aihandbrake).
-- DL worker/speckle: DAKAR SPECKLE POPPING (?softedge, one speckle system).
-- DI worker/tcroam: TEST CENTRE TRAFFIC REWORK (roam all roads, park anywhere, wake at random; PASSED 12-16, default).
+- DW worker/tyrerange: TYRE RANGE as proposed (?tyrerange): tiers, 5 new brands, per-tyre wear, Story stock refit about 30.
+- DX worker/mission5: MISSIONS ROUND 2 + MISSION 5 (?tcmissions2): order 1 pull away, 2 lap, 3 cone slalom + stop in a box, 4 parking, 5 the full test.
+DONE 12-16 DAY: Mugellow gravel traps, AI handbrake turns (?aihandbrake), drift round 7, thumbnails round 2 (?thumbart: simpler Dakar, track-shape line, free-roam arrows), Test Centre traffic slider + smaller paired crest signs + highways as 15 tracks (?hwtracks), PASS 12-16 (projtime, driftevent, drift, tctraffic, tcmissions, conekerb, ghostdodge; worldhash ca54ba4d, simhash e5d59330).
+WAITING ON OWNER: the new Dakar + track line size (then all-level thumbnails); ALL TRACKS count the 15 roads?
 DONE TONIGHT: Test Centre missions (mission 4 reworked, leniency, advisory sheet) merged; TYRE proposal on the morning page (owner to decide; scratchpad tyre-proposal.md); ?thumbart samples merged (owner to judge the look); speckle investigation merged (not reproduced; likely late tiles; owner questions); ?conekerb merged (the floor-edge clamp); ?crestsign merged (Estonia back to the owner); DRIFT ROUND 6 merged (AI tracks the owner's profile; better at every difficulty, still short of him; NEXT DRIFT: line tracking inside the slide; owner to pick setting A or B); ?ghostdodge merged (AI race, don't swerve; highway window fixed), ?tctraffic ROAMING merged + follow-up (every road, deadlock fixed, parked cars seen); the NEW CARS PASSED (batches 15-17, drift cars, driftspec default; simhash d91abcde...). Merged, on test: ?projtime fairness (plan-pace projections, unfinished penalty 6 % of the uncovered share, live place, draw rule), drift TANDEM FINAL (?driftevent), the drift recorder (?driftrec).
 
 QUEUE, IN ORDER (start each as a slot frees) - OWNER 12-16 MORNING:
