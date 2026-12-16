@@ -16,6 +16,7 @@ import type { DriftEvent, DriftMistake, DriftProfile } from "../world/driftevent
 export interface LearnRef {
   beta: number;       // rad: the body slip to hold (signed as the physics: - is the nose left)
   line: number;       // m: the line to hold, off the road's middle (+ left)
+  lineAhead: number;  // m: the same line GAINS.drT s of travel ahead (the line law's look-ahead)
   band: number;       // m: a line error inside this is let go (the tolerance)
   speed: number;      // m/s: the speed the owner carried here, looking ahead for the braking
   hand: number;       // 0 or 1: the handbrake (his places, or a mistake's)
@@ -109,7 +110,7 @@ export function newLearnState(seed: number, skill: number, event: DriftEvent): L
     stylePace: 1 + STYLE_PACE * own(), mistake,
     mistakeAt: mistake ? mistake.s + MISTAKE_JITTER_M * own() : 0, mistakeT: -1, pulls,
     pullT: -9, pullIdx: -1,
-    ref: { beta: 0, line: 0, band: 0, speed: 0, hand: 0, slack: 0, kind: null } };
+    ref: { beta: 0, line: 0, lineAhead: 0, band: 0, speed: 0, hand: 0, slack: 0, kind: null } };
 }
 
 /**
@@ -228,8 +229,11 @@ export function learnStep(mem: LearnState, profile: DriftProfile, lapS: number, 
   const share = (ANGLE_SKILL_0 + (1 - ANGLE_SKILL_0) * grade) * mem.styleAngle * GAINS.lnAngle;
   out.beta = (profileAt(profile.beta, profile, ahead) + wobble * WANDER_BETA * tol
     * profileAt(profile.betaSd, profile, ahead)) * share;
-  out.line = profileAt(profile.lat, profile, lapS + BETA_LEAD_M) + mem.styleLine
-    + Math.sin(phase * 1.3 + 0.7) * WANDER_LINE * tol * profileAt(profile.latSd, profile, lapS);
+  const sway = mem.styleLine + Math.sin(phase * 1.3 + 0.7) * WANDER_LINE * tol
+    * profileAt(profile.latSd, profile, lapS);
+  const lookM = Math.max(BETA_LEAD_M, GAINS.drT * speed);
+  out.line = profileAt(profile.lat, profile, lapS + BETA_LEAD_M) + sway;
+  out.lineAhead = profileAt(profile.lat, profile, lapS + lookM) + sway;
   out.band = tol * GAINS.lnBand;
   out.speed = planSpeed(profile, lapS) * mem.stylePace * GAINS.lnSpeed;
   out.hand = 0;
