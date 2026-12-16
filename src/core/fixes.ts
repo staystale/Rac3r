@@ -275,4 +275,9 @@ export const FIX = {
   // it slides over the kerb, verge and gravel and only the fence stops it (cones/coneStep.ts
   // fenceStop); off, it is held at the floor edge, on the kerb's outer edge
   conekerb: atLoad('conekerb'),
+  // ?thumbart=1 (owner 12-15: a pixel-art picture for each level's menu thumbnail, with the
+  // track's vibe): the three SAMPLE levels (Castle Kum, Col de Turnip 2, Pairs-Dakkar 1) show a
+  // hand-made picture (assets/thumbs/art, tools/thumbart) on their track cards; off, the
+  // overhead thumbnails as before (menu/thumbfiles.ts)
+  thumbart: atLoad('thumbart'),
 };

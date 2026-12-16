@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'thumbart',
+    added: '2026-12-16',
+    name: 'Pixel-art level thumbnails (3 samples: Castle Kum, Col de Turnip 2, Pairs-Dakkar 1)',
+    where: 'Test link + &thumbart=1: TEST MODE, then CLUB / RALLY / DAKAR lists: Castle Kum, '
+      + 'Col de Turnip 2: Hairpin Hullabaloo, Pairs-Dakkar 1: Sahel Sunrise',
+    try: 'Look at the three cards: a castle with the circuit behind it, a night hairpin with '
+      + 'headlights, a sunrise over dunes with a rally truck. Say if the look is right for the '
+      + 'other ~100 levels (the picture style, the size of detail, whether a track is told '
+      + 'apart at a glance).',
+    wrong: 'A picture that looks like placeholder art, blurry or smoothed pixels, a card that '
+      + 'shows the old overhead map with the switch on, or anything but the old maps with it off.',
+  },
+  {
     id: 'upvariety',
     added: '2026-12-15',
     name: 'Upgrade variety: every car takes all 10 levels, its own gain each (small old cars '
