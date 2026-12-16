@@ -254,4 +254,10 @@ export const FIX = {
   // driver's skill, entering it faster than the grip plan (ai/hairpinTurn.ts); off, the old fixed
   // pull in an R < 25 corner (driverSteps.ts)
   aihandbrake: atLoad('aihandbrake'),
+  // ?tyrerange=1 (owner 12-16: "Tyres are okay. I like your ideas"): the tyre range as tiers -
+  // prices that track the result, five new brands (WANLEE, COOPA, HANKUK, YOKOHAMMER, MISHLIN)
+  // with ten new tyres, a per-tyre wear rate (better tyres last a little longer, soft ones wear
+  // fast) and a small cost for the stock refit in Story; all data in the one tyre table
+  // (tyrerange.ts)
+  tyrerange: atLoad('tyrerange'),
 };

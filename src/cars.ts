@@ -17,6 +17,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
 import { FIX } from './core/fixes.ts';
 import { carsOnTyre } from './racegrip.ts';
+import { applyTyreRange } from './tyrerange.ts';
 import { DRIFT_S13 } from './newcars23.ts';
 import { roadOr } from './roadrows.ts';
 export const GRAVITY = 9.81;
@@ -51,6 +52,7 @@ export interface Tyre {
   opt?: [number, number]; peak?: number; cold?: number; slide?: number; heatHard?: number;
   note?: string;
   ploughK?: number;   // x the ground's plough (a self-cleaning mud tread cuts through)
+  wearK?: number;   // x the wear rate (?tyrerange: better tyres last longer; 1 = the one rate)
   cars?: string[];   // road versions that fit it whatever their class (?racegrip: race tyres)
   rims?: [number, number];   // the rim sizes it is made in, inches
 }
@@ -350,6 +352,7 @@ export const TYRES = [
     [0.9, 0.85, 1.15, 1.3, 1.4, 1.6, 1.2, 1.2, 0.8], { rims: [24, 42], ploughK: 0.5,
       note: 'lugged tractor tyre: walks through mud, slow on tarmac' }),
 ];
+if (FIX.tyrerange) applyTyreRange(TYRES, TYRE_BRANDS, makeTyre);
 for (const tyre of TYRES) {
   tyre.bySurf = {};
   for (const [sid, group] of Object.entries(SURF_GROUP)) tyre.bySurf[sid] = tyre.grip[group];
