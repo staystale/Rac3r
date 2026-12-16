@@ -14,7 +14,7 @@ import type { Lane, Point, Prop } from '../world/types.ts';
 
 // the side roads' two strokes, css px wide: thinner than the motorway's (hud/minimap.ts
 // ROAD_STROKES 7 / 3.5), the same colours, so they read as smaller roads branching off it
-const SIDE_STROKES: [number, string][] = [[4, 'rgba(20,20,22,0.55)'], [1.8,
+export const SIDE_STROKES: [number, string][] = [[4, 'rgba(20,20,22,0.55)'], [1.8,
   'rgba(236,231,220,0.9)']];
 // ms a chasing police dot's half flash (the light bar's own beat, render/lightbar.ts, is ~4 Hz)
 const FLASH_MS = 125;

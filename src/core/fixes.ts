@@ -189,6 +189,16 @@ export const FIX = {
   // nose and tail; the other cars there also carry the driving-school roof sign, yours does not
   // (render/lplates.ts wearsLPlates is the one rule, to change when the licence takes them off)
   tclicence: atLoad('tclicence'),
+  // ?tcbusy=1 (with ?tcmap=1; owner 12-16: "even with traffic turned up full, not a lot on the Test
+  // Centre"): the top of the setup's TRAFFIC slider is a busy learner site - more cars moving at
+  // once, more parked, filled at the start not after minutes - up to what the roads and bays hold
+  // (ai/roamBusy.ts); the low end and 50 % are as before; off, the slider is as it was
+  tcbusy: atLoad('tcbusy'),
+  // ?tcminimap=1 (with ?tcmap=1): at the Test Centre the minimap shows the SITE'S ROADS around the
+  // car (every lane and the ring within the window, from the level's own road data), not the lap's
+  // centreline ahead, and the learner cars near you as dots (hud/minimapSite.ts); other levels'
+  // minimaps are unchanged; off, as before
+  tcminimap: atLoad('tcminimap'),
   // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same
