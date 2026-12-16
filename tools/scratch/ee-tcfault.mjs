@@ -36,6 +36,13 @@ await page.evaluate(() => {
       reverse: 0, shiftUp: false, shiftDown: false };
     const speed = Math.hypot(car.vx, car.vy);
     st.n++;
+    if ((car.dmgHits || 0) !== (st.lastHits ?? (car.dmgHits || 0))) {
+      const near = game.traffic.roamWorld()?.cars.map((one) => one.car)
+        .map((lc) => ({ d: Math.hypot(lc.x - car.x, lc.y - car.y), lc }))
+        .sort((one, two) => one.d - two.d)[0];
+      (st.hitLog ||= []).push(near ? 'dmgHits ' + car.dmgHits + ': nearest learner ' + near.d.toFixed(1) + ' m, it moves ' + Math.hypot(near.lc.vx, near.lc.vy).toFixed(1) + ' m/s, you ' + speed.toFixed(1) : 'dmgHits ' + car.dmgHits + ': no learner');
+    }
+    st.lastHits = car.dmgHits || 0;
     if (car._cfWith) {
       (st.cfs ||= []).push({ n: st.n, own: +car._cfOwn.toFixed(2), other: +car._cfOther.toFixed(2),
         staged: car._cfWith === st.learner });
@@ -92,7 +99,7 @@ const sheetText = () => page.evaluate(() => {
 async function launch(mission, learners) {
   await page.evaluate(([missionId, share]) => {
     window.__ee.plan = { kind: 'hold' };
-    window.__ee.force = null; window.__ee.watch = null; window.__ee.along = undefined; window.__ee.cf = null; window.__ee.cfs = [];
+    window.__ee.force = null; window.__ee.watch = null; window.__ee.along = undefined; window.__ee.cf = null; window.__ee.cfs = []; window.__ee.hitLog = []; window.__ee.lastHits = undefined;
     const root = document.querySelector('#menu');
     root.className = 'gone'; root.innerHTML = '';
     window.__game.launch('testcentre', 'kiya-pickanto', { mission: missionId, learners: share });
@@ -210,7 +217,9 @@ if (wanted('lap')) {   // RUNS laps with the traffic at 100 %
     const text = await waitSheet(240);
     const key = (text.match(/(PASSED|FAILED: [A-Z ]+?)( MISSION|,)/) || [text.slice(0, 40)])[1];
     tally[key] = (tally[key] || 0) + 1;
-    console.log(`run ${run + 1}: ${text.slice(0, 260)}`);
+    const log = await page.evaluate(() => window.__ee.hitLog.join(' ; '));
+    const prog = await progress();
+    console.log(`run ${run + 1}: ${text.slice(0, 200)} | learnerHits ${prog ? prog.learnerHits : '?'} | ${log}`);
   }
   console.log('TALLY (fault ' + (FAULT ? 'on' : 'off') + '): ' + JSON.stringify(tally));
 }
