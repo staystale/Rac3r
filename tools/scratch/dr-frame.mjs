@@ -1,0 +1,38 @@
+// dr-frame.mjs - one in-game frame (844x390) of the AI sliding on Ebisoo: the scripted driver on your car (the one AI with the drift ask).
+// CHECK_PORT=n OUT=file.png GB64=<base64 gains> TMIN=14 node tools/scratch/dr-frame.mjs   (screenshot at the first step past TMIN s with 20 deg+ of slip)
+const { startServer, launchBrowser } = await import('../lib/browser.mjs');
+const E = process.env, W = 844, H = 390;
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+const errors = [];
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => errors.push(String(e)));
+await page.goto(`${server.url}/?touch=1&menu=1&guide=0&rules=0&loadscreen=0&drift=1&driftevent=1`);
+await page.waitForFunction('window.__game', null, { timeout: 30000 });
+await page.waitForTimeout(1500);
+await page.evaluate(async (g) => { const { GAINS } = await import('/src/ai/driftControl.ts'); Object.assign(GAINS, JSON.parse(g)); },
+  E.GB64 ? Buffer.from(E.GB64, 'base64').toString() : '{}');
+await page.evaluate(() => window.__game.launch('ebisoo', 'drift-s13', { ai: 3, diff: 2 }));
+await page.evaluate(() => { const m = document.querySelector('#menu'); m.className = 'gone'; m.innerHTML = ''; });
+for (let w = 0; w < 60; w++) { if (await page.$('#menu button.go:not(.is-locked)')) break; await page.waitForTimeout(250); }
+await page.waitForTimeout(500);
+await page.click('#menu button.go');
+await page.evaluate(async (seed) => {
+  const game = window.__game, circuit = await import('/src/ai/circuit.ts'), traits = await import('/src/ai/traits.ts');
+  const drv = circuit.createAIDriver(game.level, traits.aiTraits(4, 0, 1, seed));
+  window.__t0 = performance.now();
+  game.input.update = () => ({ ...drv.drive(game.car, 1 / 60, { cars: [], lap: 1, laps: 1, drift: game.level.drift }), reverse: 0, shiftUp: false, shiftDown: false });
+}, Number(E.PSEED ?? 12));
+const tmin = Number(E.TMIN ?? 14);
+let got = null;
+for (let w = 0; w < 600; w++) {
+  got = await page.evaluate(() => { const c = window.__game.car, h = c.heading, vl = c.vx * Math.cos(h) + c.vy * Math.sin(h), vt = -c.vx * Math.sin(h) + c.vy * Math.cos(h);
+    return { t: (performance.now() - window.__t0) / 1000, beta: Math.atan2(vt, Math.max(1, vl)), v: Math.hypot(c.vx, c.vy) }; });
+  if (got.t > tmin && Math.abs(got.beta) > 0.35 && got.v > 9) break;
+  await page.waitForTimeout(60);
+}
+console.log('frame', JSON.stringify(got));
+await page.screenshot({ path: E.OUT });
+console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
+await ctx.close(); await browser.close(); server.stop?.();
