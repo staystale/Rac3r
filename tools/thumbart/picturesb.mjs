@@ -2,6 +2,7 @@
 // that share a venue share one drawing (each id still gets its own PNG, so the menu looks up
 // its own level id).
 import * as one from './scenes1.mjs';
+import * as two from './scenes2.mjs';
 import { drawSahelSunrise } from './dakar.mjs';
 
 export const PICTURES_B = {
@@ -19,6 +20,16 @@ export const PICTURES_B = {
   'ouninpohja': one.drawOuninpohja,
   'sardinia': one.drawSardinia,
   'safari': one.drawSafari,
+  'acropolis': two.drawAcropolis,
+  'fafe': two.drawFafe,
+  'panzer': two.drawPanzer,
+  'condor': two.drawCondor,
+  'whaanga': two.drawWhaanga,
+  'corsica': two.drawCorsica,
+  'mexico': two.drawMexico,
+  'japan': two.drawJapan,
+  'croatia': two.drawCroatia,
+  'estonia': two.drawEstonia,
   'dakar-2': drawSahelSunrise,
   'dakar-3': drawSahelSunrise,
   'dakar-4': drawSahelSunrise,
