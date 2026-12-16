@@ -21,6 +21,7 @@ import type { HudRects } from './hud/layout.ts';
 import { sfx } from './audiosfx.ts';
 import { MISSION_RULES } from './missions/cards.ts';
 import { TANDEM_RULES } from './guidetandem.ts';
+import { drawExaminer } from './guideexaminer.ts';
 import { MENU_COL } from './menu/palette.ts';
 import {
   STYLED_BODY_FONT, STYLED_LINE_PX, STYLED_TITLE_PX, bodyStyled, buttonsStyled, dimStyled,
@@ -753,6 +754,9 @@ export function createGuide() {
     draw: (ctx: CanvasRenderingContext2D, game: GuideGame, layout: HudRects, viewW: number,
       viewH: number, wallDt: number, renderer: GuideView) =>
       drawGuide(state, ctx, game, layout, viewW, viewH, wallDt, renderer),
+    // the examiner's words in the same box (?tcexaminer): never while a card is open
+    say: (ctx: CanvasRenderingContext2D, text: string | null, pieces: Rect[], viewW: number,
+      viewH: number) => drawExaminer(ctx, state.idx >= 0 ? null : text, pieces, viewW, viewH),
     hit: (point: { x: number; y: number }) => hitGuide(state, point),
     key: (name: string) => keyGuide(state, name),
     close: () => closeGuide(state),

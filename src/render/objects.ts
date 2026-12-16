@@ -7,6 +7,7 @@ import { SPRITE_PPM, fxRandom } from "./shared.ts";
 import type { Cam, Chip, RenderCone, RenderTape, TapeCar, TapeGame, View } from "./types.ts";
 import { drawBanger, drawCaravan, drawPodium, drawLooseProp } from "./objectsProps.ts";
 import { drawCrestBoard, SIGN_SIZE_K } from './crestsign.ts';
+import { drawKeepLeftPost } from './keepleftpost.ts';
 import { drawStackShadow } from "./stackshadow.ts";
 import { pdisc, tyreSprite } from "./tyresprite.ts";
 import type { ObjSprite } from "./tyresprite.ts";
@@ -627,6 +628,7 @@ function drawAnimal(env: ObjectsCtx, cone: RenderCone) {
 function drawTapePost(env: ObjectsCtx, cone: RenderCone) {
   const { view } = env;
   const ppm = env.PPMz(); view.ctx.rotate(cone.ang || 0); view.ctx.fillStyle = '#3a2d21';
+  if (cone.face === 'keepleft') { drawKeepLeftPost(view.ctx, cone, ppm); return; }
   if (cone.down < 0.5) view.ctx.fillRect(-0.12 * ppm, -0.12 * ppm, 0.24 * ppm, 0.24 * ppm);
   else view.ctx.fillRect(-0.6 * ppm, -0.06 * ppm, 1.2 * ppm, 0.12 * ppm);
 }

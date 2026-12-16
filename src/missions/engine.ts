@@ -15,6 +15,10 @@ import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
+import { examinerSays } from './examiner.ts';
+import { keepFailed, keepFailValue, keepMinorTexts, newKeepState, stepKeepLeft }
+  from './keepleft.ts';
+import type { KeepState } from './keepleft.ts';
 import type { StepState } from './steps.ts';
 import type { PitBox } from '../world/pitlane.ts';
 import type { Mission, MissionSheet, MissionWhy, SheetLine } from './types.ts';
@@ -27,6 +31,8 @@ const CONE_MOVED_M = 1;
 const ADVISE_SPEED_S = 0.5, ADVISE_ROAD_S = 0.1;
 // km/h: a car under this was standing still: a hit on it was the other one's doing
 const STANDING_KMH = 2;
+// m/s: a learner slower than this is standing still
+const STANDING_MPS = 1;
 // km/h in a mile an hour
 const KMH_PER_MPH = 1.609344;
 // km/h to m/s
@@ -56,6 +62,8 @@ interface Run {
   spell: number; speedTops: number[]; offTops: number[]; offCounted: boolean;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
   steps: StepState;
+  // ?tcexaminer: keeping left
+  keep: KeepState;
 }
 
 // the mission chosen at launch (null: no mission), and the run in progress
@@ -116,7 +124,7 @@ export function startMission(): void {
     knockOn: false, offCarried: false, touchesSeen: game.car.dmgTouches || 0, spell: 0,
     speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
-    doneAt: 0, shown: false, steps: newStepState(x, y) };
+    doneAt: 0, shown: false, steps: newStepState(x, y), keep: newKeepState() };
 }
 
 /** @returns the cones that have been touched (moved, however little) */
@@ -206,6 +214,13 @@ function brokenRule(active: Run): MissionWhy | null {
   if (rules.reset && active.resets > 0) return 'reset';
   if (rules.speed && active.fast > rules.speed.graceS) return 'speed';
   if (rules.road && active.off > rules.road.graceS) return 'road';
+  return brokenLaterRule(active);
+}
+
+/** @returns why the run fails on keeping left, its minor faults or an overrun, or null */
+function brokenLaterRule(active: Run): MissionWhy | null {
+  const { rules } = active.mission;
+  if (rules.keepLeft && keepFailed(active.keep, rules.keepLeft)) return 'wrongside';
   if (rules.minors !== undefined && minorTexts(active).length >= rules.minors) return 'minors';
   return overran(active) ? 'overrun' : null;
 }
@@ -358,6 +373,30 @@ function countRoadAndSpeed(active: Run, kmh: number, dt: number, shoved: boolean
   if (rules.minors !== undefined) countSpells(active, shoved ? 0 : kmh, dt);
 }
 
+/** @returns the places of the cars standing still: the parked cars and the learners at rest */
+function stoppedCars(): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = game.traffic.parked.map((entry: { car: { x: number;
+    y: number } }) => entry.car);
+  const world = game.traffic.roamWorld();
+  for (const roamCar of world ? world.cars : []) {
+    if (Math.hypot(roamCar.car.vx, roamCar.car.vy) < STANDING_MPS) out.push(roamCar.car);
+  }
+  return out;
+}
+
+/**
+ * Keeping left, one step (?tcexaminer; missions/keepleft.ts).
+ * @param active the run
+ * @param dt the step, s
+ * @param shoved a learner's shove carries the car
+ */
+function countKeepLeft(active: Run, dt: number, shoved: boolean): void {
+  const rule = active.mission.rules.keepLeft, car = game.car;
+  if (!rule) return;
+  stepKeepLeft(active.keep, LEVEL, { x: car.x, y: car.y, vx: car.vx, vy: car.vy,
+    heading: car.heading, halfWidthM: car.spec.wid / 2 }, stoppedCars(), dt, rule, shoved);
+}
+
 /**
  * Counts one step of the car against the rules' numbers.
  * @param active the run
@@ -374,6 +413,7 @@ function count(active: Run, dt: number): void {
   active.topKmh = Math.max(active.topKmh, kmh);
   if (shoved) active.coneBase = new Set([...active.coneBase, ...movedCones()]);
   countRoadAndSpeed(active, kmh, dt, shoved);
+  if (active.mission.rules.keepLeft) countKeepLeft(active, dt, shoved);
   if (goal.kind === 'stop') {
     active.overMax = Math.max(active.overMax, nosePast(active.mission));
     active.share = shareInBox(car, boxOf(active.mission)!);
@@ -427,6 +467,7 @@ const HEADLINE: Record<MissionWhy, string> = {
   road: 'FAILED: OFF THE ROAD', lines: 'FAILED: ACROSS THE NEXT BAY',
   gate: 'FAILED: YOU MISSED A GATE', botched: 'FAILED: BADLY PARKED',
   weave: 'FAILED: YOU DID NOT WEAVE THE CONES', minors: 'FAILED: TOO MANY MINOR FAULTS',
+  wrongside: 'FAILED: YOU DROVE ON THE WRONG SIDE OF THE ROAD',
 };
 
 /**
@@ -527,8 +568,16 @@ function minorTexts(active: Run, isFinal = false): string[] {
     out.push('A WHEEL OFF THE ROAD (' + active.offMax.toFixed(1) + ' S)');
   }
   if (isFinal && active.overMax > OVERRUN_TOL_M) out.push('NOSE OVER THE LINE');
+  out.push(...keepMinorTexts(active.keep));
   out.push(...active.steps.advice.values());
   return out;
+}
+
+/** @returns the sheet's row for keeping left, when it failed the run */
+function keepLine(active: Run, why: MissionWhy): SheetLine[] {
+  const rule = active.mission.rules.keepLeft;
+  return rule && why === 'wrongside' ? [{ label: 'KEEPING LEFT', ok: false,
+    value: keepFailValue(active.keep, rule) }] : [];
 }
 
 /**
@@ -561,6 +610,7 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
       value: active.fast.toFixed(1) + ' S (MAX ' + rules.speed.graceS + ' S)',
       ok: why !== 'speed' });
   }
+  out.push(...keepLine(active, why));
   // (one rounding for the time everywhere: a tenth)
   out.push({ label: 'TIME', value: active.t.toFixed(1) + ' S', ok: true });
   if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
@@ -586,3 +636,22 @@ function makeSheet(active: Run, why: MissionWhy): MissionSheet {
   return { id: mission.id, title: mission.title, pass: why === 'done', why, headline, lines,
     timeS: active.t, next: why === 'done' ? mission.next ?? null : null };
 }
+
+/**
+ * What the examiner says now (?tcexaminer): the line of the step in hand, near its junction.
+ * @returns the words, or null when there is none (or the guide's cards are up)
+ */
+export function examinerLine(): string | null {
+  const active = run;
+  if (!FIX.tcexaminer || !active || active.sheet || !active.mission.examiner) return null;
+  const car = game.car;
+  return examinerSays(active.mission.examiner, active.steps.index, active.t,
+    { x: car.x, y: car.y, speedMps: Math.hypot(car.vx, car.vy) });
+}
+
+/** @returns the keeping-left numbers of the run (tools): m left of the centre line, the longest
+ * spells over the line and on the wrong side, the minors so far */
+export const keepProgress = (): { left: number; judged: boolean; wrongMax: number;
+  wrongWayMax: number; minors: number[] } | null => (run ? { left: run.keep.left,
+  judged: run.keep.judged, wrongMax: run.keep.wrongMax, wrongWayMax: run.keep.wrongWayMax,
+  minors: [...run.keep.minorTops] } : null);

@@ -12,6 +12,21 @@ import type { Paint, Point, Subtrack } from '../types.ts';
  * the road's width. */
 export interface Entry { at: Point; centre: Point; roadM: number }
 
+/**
+ * A road's two ends drawn in: each moved along the road, away from its end, by a length.
+ * @param start one end
+ * @param finish the other
+ * @param startM how far the start moves toward the finish, m
+ * @param finishM how far the finish moves toward the start, m
+ * @returns the two points
+ */
+function clearOfIslands(start: Point, finish: Point, startM: number, finishM: number): Point[] {
+  const span = Math.hypot(finish[0] - start[0], finish[1] - start[1]) || 1;
+  const unitX = (finish[0] - start[0]) / span, unitY = (finish[1] - start[1]) / span;
+  return [[start[0] + unitX * startM, start[1] + unitY * startM],
+    [finish[0] - unitX * finishM, finish[1] - unitY * finishM]];
+}
+
 /** The marks of a set of roads. */
 export interface Marks { paint: Paint[]; entries: Entry[] }
 
@@ -82,12 +97,18 @@ function meeting(end: End, other: Point): Point {
  * @param end the other
  * @param laneM the width of one lane of it, m
  * @param roadM the whole road's width with anything beside the lanes (parking bays), m
+ * @param islandM the splitter island's length at each roundabout end (the centre line starts
+ *   beyond it), m (?tcexaminer; 0 for none)
  * @returns the paint and the roundabout entries
  */
-export function armMarks(from: End, end: End, laneM: number, roadM = laneM * 2): Marks {
+export function armMarks(from: End, end: End, laneM: number, roadM = laneM * 2,
+  islandM = 0): Marks {
   const first = isRound(from) ? from.at : from, last = isRound(end) ? end.at : end;
   const start = meeting(from, last), finish = meeting(end, first);
-  const paint = centreLine([start, finish], isRound(from), isRound(end));
+  const startIsland = isRound(from) && from !== MINI ? islandM : 0;
+  const endIsland = isRound(end) && end !== MINI ? islandM : 0;
+  const paint = centreLine(clearOfIslands(start, finish, startIsland, endIsland), isRound(from),
+    isRound(end));
   const entries: Entry[] = [];
   const add = (round: Roundabout, spot: Point, towardX: number, towardY: number) => {
     paint.push(...giveWayAcross(spot, Math.atan2(towardY, towardX), laneM));

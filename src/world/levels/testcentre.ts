@@ -66,7 +66,7 @@ export function buildTestCentre(): Level {
       // (the goals the missions paint on the road, as data: missions/testcentre.ts)
       ...missionPaintOf('testcentre')], boards: [], seams: false,
     // (mission 4's own cones with the reversing slalom)
-    cones: missionCones(reverseSlalomCones()), props,
+    cones: [...missionCones(reverseSlalomCones()), ...marks.cones], props,
     solids: solidsFromProps(props),
     barriers: dressBarriers(),
     lamps: streetLamps(ring), bays,
