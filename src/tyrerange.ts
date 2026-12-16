@@ -8,6 +8,8 @@
 // Pilot Sporty's tarmac and wet were raised (1.18/1.10 -> 1.20/1.12; owner 12-16: the clear top
 // road tyre). The Semi-Slick's dry tarmac 1.18 -> 1.24 so a track-day tyre beats any road tyre on
 // a dry circuit (owner 12-16); its wet, wear and price stay.
+// The Pirrelly Hard 1.19 -> 1.26 and Medium 1.22 -> 1.27 keep the dry ladder Semi-Slick < Hard <
+// Medium < Soft (1.28): full race slicks beat a semi-slick (owner 12-16).
 import type { Tyre } from './cars.ts';
 
 /** A shop brand header. */
@@ -44,7 +46,7 @@ const RETUNE: Record<string, Retune> = {
   'soft-gravel': { price: 740 },
   'studded': { price: 700 },
   'p-soft': { price: 1500, wearK: 1.5 },
-  'p-medium': { price: 1300, wearK: 1.1 },
+  'p-medium': { price: 1300, wearK: 1.1, tarmac: 1.27 },
   'p-wet': { price: 1150 },
 };
 
@@ -101,7 +103,7 @@ function newTyres(make: Maker, pirrellyFits: string[]): Tyre[] {
       { rims: [15, 20], opt: [40, 85], peak: 60, wearK: 0.85,
         note: 'rain tyre: dies on a dry road' }),
     make('p-hard', 'pirrelly', 'Hard', 1000, pirrellyFits,
-      [1.19, 0.86, 0.86, 0.86, 0.83, 0.76, 0.8, 0.72, 0.68],
+      [1.26, 0.86, 0.86, 0.86, 0.83, 0.76, 0.8, 0.72, 0.68],
       { rims: [13, 18], opt: [95, 135], peak: 110, cold: 0.82, wearK: 0.7,
         note: 'a long stint: slower, lasts' }),
     make('gravel-hard', 'dunflop', 'Gravel Hard', 720, LOOSE_FITS,
