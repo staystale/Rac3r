@@ -10,9 +10,12 @@ import type { MissionBox, MissionStep, MissionWhy, SheetLine } from './types.ts'
 // the footprint samples along and across the car (finer than the pit stop's 5 x 3, so a
 // few centimetres over a line show)
 const ALONG = 9, ACROSS = 5;
-// the share of the car in its own bay from which a neighbouring bay's line counts as crossed, and
-// the share of the car in the neighbour that crosses it (one sample in nine is 0.11)
-const IN_BAY_SHARE = 0.5, CROSSED_SHARE = 0.1;
+// the share of the car in its own bay from which a neighbouring bay's line counts as crossed, the
+// share of the car in the neighbour that is a touch of its line (an advisory: one sample in nine
+// is 0.11) and the share that is across it (a fail: two of the five columns of the car)
+const IN_BAY_SHARE = 0.5, CROSSED_SHARE = 0.1, CROSS_FAIL_SHARE = 0.4;
+// the share of the car in a bay from which standing still there is an attempt at it
+const ATTEMPT_SHARE = 0.15;
 // the share of the car in a bay under which the sheet says it was not parked (no angle to show)
 const NOT_IN_SHARE = 0.1;
 // m/s: moving backwards faster than this is reversing
@@ -29,6 +32,7 @@ export interface StepState {
   backed: boolean;   // reversed while in the box
   prevX: number; prevY: number;   // the car's middle last step
   done: string[];   // each finished step's result, for the sheet
+  advice: Map<string, string>;   // the advisories so far (a key keeps one line of each kind)
 }
 
 /**
@@ -38,7 +42,8 @@ export interface StepState {
  * @returns the state
  */
 export const newStepState = (x: number, y: number): StepState => ({ index: 0, still: 0,
-  share: 0, angleDeg: 0, backed: false, prevX: x, prevY: y, done: [] });
+  share: 0, angleDeg: 0, backed: false, prevX: x, prevY: y, done: [],
+  advice: new Map() });
 
 /** @returns a mission box as the pit-box shape shareInBox reads */
 export const pitBoxOf = (box: MissionBox): PitBox => ({ x: box.x, y: box.y,
@@ -104,13 +109,45 @@ function watchGates(steps: MissionStep[], state: StepState): MissionWhy | null {
   return null;
 }
 
+/** @returns the most of the car in any of the step's neighbouring bays (their paint's own size) */
+function neighbourShare(step: MissionStep & { kind: 'park' }): number {
+  return Math.max(0, ...(step.keepOut ?? []).map((box) => shareInBox(game.car,
+    grown(box, -step.tolM), ALONG, ACROSS)));
+}
+
+/**
+ * Notes the advisories of a park that was just accepted.
+ * @param step the park step
+ * @param state the state (its advice is added to)
+ * @param across the car's share in a neighbouring bay
+ */
+function adviseSettled(step: MissionStep & { kind: 'park' }, state: StepState,
+  across: number): void {
+  if (across > CROSSED_SHARE) state.advice.set(step.label + 'L', step.label + ': OVER THE LINE');
+  if (step.adviseDeg !== undefined && state.angleDeg > step.adviseDeg) {
+    state.advice.set(step.label + 'A', step.label + ': A LITTLE CROOKED ('
+      + Math.round(state.angleDeg) + '\u00b0)');
+  }
+  if (step.adviseShare !== undefined && state.share < step.adviseShare) {
+    state.advice.set(step.label + 'S', step.label + ': NOT QUITE INSIDE THE LINES ('
+      + Math.round(state.share * 100) + '%)');
+  }
+}
+
+/** @returns the car has stood still long enough, part-way in or crooked, to call it botched */
+function isBotched(step: MissionStep & { kind: 'park' }, state: StepState): boolean {
+  if (step.botchStillS === undefined || state.still < step.botchStillS) return false;
+  if (state.share >= ATTEMPT_SHARE && state.share < IN_BAY_SHARE) return true;
+  return state.share >= IN_BAY_SHARE && state.angleDeg > (step.botchDeg ?? Infinity);
+}
+
 /**
  * A bay's step this tick: the car's share, its heading, whether it stands still and has reversed;
  * done when all is as the step wants.
  * @param step the park step
  * @param state the state
  * @param dt the step, s
- * @returns 'lines' when a neighbour's line is crossed, else null
+ * @returns 'lines' when across a neighbour's bay, 'botched' when given up part-way, else null
  */
 function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: number):
   MissionWhy | null {
@@ -120,14 +157,17 @@ function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: n
   const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
   if (state.share > 0 && along < -REVERSING_MPS) state.backed = true;
   state.still = kmh < step.maxKmh ? state.still + dt : 0;
-  if (state.share >= IN_BAY_SHARE && (step.keepOut ?? []).some((box) => shareInBox(car,
-    grown(box, -step.tolM), ALONG, ACROSS) > CROSSED_SHARE)) return 'lines';
+  const across = state.share >= IN_BAY_SHARE ? neighbourShare(step) : 0;
+  if (across > (step.crossShare ?? CROSS_FAIL_SHARE)) return 'lines';
   if (state.still >= step.stillS && state.share >= step.minShare
     && state.angleDeg <= step.maxAngleDeg && (!step.backIn || state.backed)) {
-    state.done.push(Math.round(state.share * 100) + '% · ' + Math.round(state.angleDeg) + '°');
+    adviseSettled(step, state, across);
+    state.done.push(Math.round(state.share * 100) + '% \u00b7 ' + Math.round(state.angleDeg)
+      + '\u00b0');
     nextStep(state);
+    return null;
   }
-  return null;
+  return isBotched(step, state) ? 'botched' : null;
 }
 
 /** Moves on to the next step with its counters cleared. */

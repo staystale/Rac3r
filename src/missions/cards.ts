@@ -43,9 +43,9 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'the box. Stand still for one second. Do not roll past the thick line at its end.',
       target: onPedals(['brake']) },
     { title: FAILS,
-      text: () => 'Hitting anything, knocking a cone, using RESET, rolling past the end of the '
-        + 'box fails it. RESTART is free: try again as often as '
-        + 'you like.',
+      text: () => 'Hitting anything, knocking a cone, using RESET, rolling well past the end of '
+        + 'the box fails it. A nose just over the line is only an advisory on the sheet. '
+        + 'RESTART is free: try again as often as you like.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
   // the card that comes up as the car nears the box
@@ -65,16 +65,17 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'down for the roundabouts: give way to anything already on them.',
       target: onCar },
     { title: 'KEEP TO 30',
-      text: () => 'Watch your speed here. Over 50 km/h (30 mph) for more than two seconds in '
-        + 'all fails the lap.',
+      text: () => 'Watch your speed here. Over 30 mph (48 km/h) is an advisory on the sheet. '
+        + 'Over 35 mph (56 km/h) for more than a second fails the lap.',
       target: (scene: GuideScene) => scene.L.speed },
     { title: 'THE LAP',
       text: () => 'Your lap time starts when you move. The lap ends when you cross the line '
         + 'again.',
       target: (scene: GuideScene) => scene.L.lap },
     { title: FAILS,
-      text: () => 'Touching anything (a car, a kerb, a post, a cone), using RESET, or putting a '
-        + 'wheel off the tarmac for more than a second fails it. RESTART is free.',
+      text: () => 'Hitting anything (a car, a post, a cone), using RESET, or a wheel off the '
+        + 'tarmac for more than a second fails it. A light touch or a wheel off for a moment '
+        + 'is only an advisory. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
   tc3: [
@@ -96,9 +97,10 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'entrance road.',
       target: onCar },
     { title: FAILS,
-      text: () => 'Hitting anything (a parked car too), knocking a cone, using RESET, putting a '
-        + 'wheel over a bay line into the next bay fails it. A '
-        + 'badly parked car is not a fail: pull out and try again. RESTART is free.',
+      text: () => 'Hitting anything (a parked car too), knocking a cone, using RESET, parking '
+        + 'across the next bay, or giving up with the car half in a bay fails it. A light '
+        + 'touch, a wheel on the line or a slightly crooked park is only an advisory. '
+        + 'RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
   tc3fwd: [
@@ -120,31 +122,30 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
   ],
   tc4: [
     { title: 'CONES',
-      text: () => 'MISSION 4. Weave through, gate by gate, then reverse into the box. Hit a cone '
-        + 'and you go again. Look at the next cone, not the one you are passing.',
+      text: () => 'MISSION 4. Weave round five cones, drive on through a coned box, then '
+        + 'reverse back into it. The white line on the ground shows the way. Look at the '
+        + 'next cone, not the one you are passing.',
       target: onCar },
     { title: 'STEP 1: THE SLALOM',
-      text: () => 'Drive east between the eight cones, passing each one on its other side from '
-        + 'the last. Slow and smooth beats quick.',
+      text: () => 'Follow the white line east: it bends round each cone, one side then the '
+        + 'other. Pass every cone on the side the line takes you. Go slowly and smoothly. '
+        + 'Brushing a cone is only an advisory; knocking one over fails it.',
       target: onCar },
-    { title: 'STEP 2: THE GATES',
-      text: () => 'Three gates, two cones each. Follow the painted arrows: through the first '
-        + 'going east, loop round and back through the second going west, loop round and '
-        + 'through the third going east. Missing a gate fails the course.',
-      target: onCar },
-    { title: 'STEP 3: THE BOX',
-      text: () => 'Last, the coned box. Drive past it, stop, hold R and back in so the whole car '
-        + 'is inside, straight with the box. Stand still for one second.',
+    { title: 'STEP 2: THE BOX',
+      text: () => 'After the last cone drive straight on through the coned box and stop a few '
+        + 'metres past it, at the arrow. Then hold R and reverse straight back in, so the '
+        + 'whole car is inside the lines and straight. Stand still for one second.',
       target: onPedals(['reverse']) },
     { title: FAILS,
-      text: () => 'Knocking or moving a cone, missing a gate, hitting anything, or using '
-        + 'RESET fails it. RESTART is free.',
+      text: () => 'Knocking a cone over, a cone passed on the wrong side, hitting anything, '
+        + 'using RESET, or giving up with the car half in the box fails it. A brushed cone '
+        + 'or a crooked park is only an advisory. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
   tc4box: [
     { title: 'REVERSE INTO THE BOX',
-      text: () => 'The coned box is ahead. Drive past it, stop, then hold R and back in between '
-        + 'the cones.',
+      text: () => 'The coned box is ahead. Drive straight through it, stop at the arrow past it, '
+        + 'then hold R and reverse straight back in between the cones.',
       target: onPedals(['reverse']) },
   ],
 };

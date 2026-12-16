@@ -43,7 +43,7 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   const grid = addElement(left, 'div', '', 'res');
   grid.style.gridTemplateColumns = 'repeat(2, auto)';
   for (const line of sheet.lines) {
-    const cls = line.ok ? 'me' : 'pen';
+    const cls = line.advisory ? 'adv' : line.ok ? 'me' : 'pen';
     addElement(grid, 'div', line.label, cls);
     addElement(grid, 'div', line.value, cls);
   }
