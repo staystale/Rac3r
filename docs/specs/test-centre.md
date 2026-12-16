@@ -671,3 +671,51 @@ worker's scratchpad only):
   ca54ba4d6066f76790b17210974c61c4acbde53ea161aa90edc21f9dacb181d2 and simhash e5d593308a5e17ac3ee2926ff07ca88d1e6f2e5ae927d7294215583dc38c7026
   with the switch off (the same as the base 870147db); with ?tcmap=1 the testcentre line is 66e02a8ddfbacc6c on the
   base and on this branch.
+
+### Build log: at-fault contacts (?tcfault, with ?tcmissions2, worker EE)
+
+The owner's leniency rule was "hitting another car or anything solid fails". A roaming learner that
+drove into the player failed the mission ("YOU HIT SOMETHING"). The foreman's reading: only YOUR hit
+counts. Built from the contact physics the game already runs (contact.ts carContact), one rule for every mission.
+
+THE RULE (src/contactfault.ts)
+- On every closing car-to-car contact each car notes `own` = m/s it moved toward the other car along the
+  contact normal (its centre velocity before the jolt), and `other` = m/s the other moved toward it.
+- A car is AT FAULT when own >= 1 m/s (3.6 km/h, a walking pace) AND own >= other. A tie is the car's fault.
+- Only a ROAMING LEARNER can be at fault against you by this rule: a parked car, a wall, a cone, a kerb is
+  never a learner, so a hit on one is always yours (counted as before).
+- A learner's hit on you (you not at fault) is not a hit, a touch or a minor. The end sheet adds one line:
+  NOTE: A LEARNER HIT YOU - NOT YOUR FAULT (n TIMES for more). It is no advisory in the count, no banner.
+- The learner that was at fault stops and backs off for 2.5 s (the roam yield, driven by the reverse pedal
+  alone: in reverse the throttle brakes, powertrain.ts), then roams on.
+- Off, any car contact counts as before.
+
+THE NUMBERS OF ONE CONTACT (tools/scratch/ee-contactunit.mjs, no browser)
+- the player stopped, hit from behind at 8 m/s: player own 0.00, learner 8.00 -> learner's fault
+- the player at 3 m/s, hit from behind at 10 m/s: own -3.00 (moving away), 10.00 -> learner's
+- the player at 7 m/s into a standing learner: own 7.00, other 0.00 -> player's
+- nose to nose: 2 / 1 m/s -> player's; 1 / 2 -> learner's; 1.5 / 1.5 -> both at fault (a tie is the player's;
+  the learner backs off too)
+
+SCRIPTED RUNS IN THE REAL GAME (tools/scratch/ee-tcfault.mjs, on the second PC)
+- player stopped (mission 1), a learner drives into its tail at 8 m/s: no fail, the run goes on, the player
+  then drives to the box and the sheet reads PASSED with the NOTE; the learner's speed along its heading
+  8, 7.9, 2.5, 0.5, -0.6, -1.5, -2.5 m/s every 0.5 s (stops, then backs off). Pictures at 844x390 and 390x844.
+- player rolling on at 3 m/s, run into from behind at 8 m/s: not failed (own -2.9 m/s), the NOTE counts it.
+- player drives at 7 m/s into a standing learner: FAILED: YOU HIT SOMETHING (own 4.0..6.9 m/s, learner 0).
+- nose to nose at a junction, staged 25-35 m apart, both driven at (player, learner) m/s into each other; the
+  contact's own numbers decide, and the player starts from rest so it is slower than its target at the contact:
+  (2,1) the player's (failed once, only a touch in a second run); (1,2) the learner's (note, no fail);
+  (1.5,1.5) the learner's (the player, still accelerating, closed slower than 1.5: note, no fail; an exact tie
+  in the unit check is the player's); (5,2.5) the player's (FAILED: YOU HIT SOMETHING); (2.5,5) the learner's
+  (note). At the lowest speeds the contact is a touch, not a hit: a touch the learner made is no advisory either.
+- 10 runs of mission 2 (the lap) with the traffic at 100 % (?tcbusy), a scripted driver that never looks at
+  the learners: ?tcfault on 7 passed, 2 FAILED: YOU HIT SOMETHING (the player drove into a standing or slower learner: closing 3.84 m/s against -0.45, and 4.83 against 0.00: its own fault), 1 FAILED: OFF THE ROAD (shoved off by a learner that hit it, 3.18 against 4.50); 2 learner contacts were absorbed as notes (one of them a 0.09 m/s touch, neither car closing). Off: 9 passed, 1 hit.
+
+KNOWN LIMITS (said plainly)
+- Fault is the contact's closing speeds along the contact normal, not right of way: a learner that pulls
+  out slowly in front of a player who then drives into its side is the player's (the player closed faster).
+  Junction right of way (who had priority) is not judged; it is an open owner question.
+- A hit by a learner that shoves the player off the road can still fail the road rule (seen once in 10:
+  FAILED: OFF THE ROAD after a learner's hit).
+- A wall and a learner in the same step: the learner's note wins for that step.
