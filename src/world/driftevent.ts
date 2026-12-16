@@ -1,7 +1,52 @@
 // world/driftevent.ts - A DRIFT EVENT'S ASK (?drift, docs/specs/drift.md): data on the event,
 // read by the one AI (ai/driftEvent.ts). Level.drift is added to the Level type here (an
 // augmentation, so the shared types file stays as it was).
+/**
+ * THE OWNER'S DRIFT PROFILE of a level (tools/driftprofile.mjs from his recorded runs; the AI
+ * tracks it with its own physics, ai/driftLearn.ts): every `step` m of the lap the weighted mean
+ * and spread of his line (lat, m, + left of travel), body slip (beta, rad, signed as the
+ * physics), speed (m/s) and
+ * throttle, and the share of his runs on the handbrake; and where he pulls it.
+ */
+export interface DriftProfile {
+  lapM: number;
+  step: number;
+  runs: number;
+  lat: number[];
+  latSd: number[];
+  beta: number[];
+  betaSd: number[];
+  speed: number[];
+  speedSd: number[];
+  thr: number[];
+  hb: number[];
+  // his handbrake places: lap metre, the pull's length (s), the share of his runs that pull there
+  pulls: { s: number; len: number; share: number }[];
+}
+
+/**
+ * One of his mistakes: the kind ('angle': a slide that grew past the angle he holds; 'wide': the
+ * line lost with little slip; 'hand': the handbrake held long), the lap metre and state at its
+ * onset and its growth every `growS` s for 2 s: groups of 4 (line change m, slip rad, speed m/s,
+ * slip over
+ * his mean), flat.
+ */
+export interface DriftMistake {
+  kind: 'angle' | 'wide' | 'hand';
+  s: number;
+  speedZ: number;
+  beta: number;
+  peakAngle: number;
+  outLat: number;
+  handS: number;
+  growS: number;
+  grow: number[];
+}
+
 export interface DriftEvent {
+  // ?drift: the owner's profile of this course and his mistake patterns (ai/driftLearn.ts)
+  profile?: DriftProfile;
+  mistakes?: DriftMistake[];
   // the drift angle (rad) a driver of full skill holds in a bend
   angle: number;
   // the zones the event scores: where along the lap (m), how long (m) and the room that counts (m)

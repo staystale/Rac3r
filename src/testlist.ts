@@ -130,11 +130,16 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &drift=1: TRACK SELECT, DRIFT, EBISOO MINIMART (a drift car is best: '
       + 'Nissun Sylvya S13 D)',
     try: 'Watch the AI cars and drive it yourself: the AI should throw the car into each bend and '
-      + 'hold it sideways round, the better drivers more steadily. Other tracks and races are '
-      + 'untouched.',
-    wrong: 'AI cars that never slide, spin every bend, sit still after a spin, hit the cones at '
-      + 'the clipping rings, a kerb or barrier in the wrong place, anything different on other '
-      + 'tracks, or with the switch off.',
+      + 'hold it sideways round, the better drivers more steadily. ROUND 6 (12-15): the AI now '
+      + 'TRACKS YOUR OWN recorded runs on Ebisoo (your line, slip angle, speed and handbrake '
+      + 'places), a little differently each driver, the better the closer; low-skill drivers make '
+      + 'YOUR kind of mistakes (running wide, over-rotating, the handbrake held) more often, the '
+      + 'best rarely. Other tracks and races are untouched.',
+    wrong: 'AI cars that slide far less than you do (they still slide about a tenth of the lap '
+      + 'against your third), a driver that looks nothing like your line, mistakes that never or '
+      + 'always happen, AI cars that never slide, spin every bend, sit still after a spin, hit the '
+      + 'cones at the clipping rings, a kerb or barrier in the wrong place, anything different on '
+      + 'other tracks, or with the switch off.',
   },
   {
     id: 'racegrip',
