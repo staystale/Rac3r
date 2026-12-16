@@ -48,8 +48,7 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
     const data = await page.screenshot({ type: 'png' });
     console.log(`PNG ${name}-${width}x${height} ${data.toString('base64')}`);
   };
-  await tap('GARAGE');
-  await tap('TYRES');
+  for (const step of ['TEST MODE', 'OVALS', 'Naffcar', 'GARAGE', 'TYRES']) await tap(step);
   await shot('shop');
   console.log(`${width}x${height} shop overlaps: ${(await page.evaluate(overlaps)).join(' ; ') || 'none'}`);
   await page.locator('#menu button', { hasText: tyreName }).first().scrollIntoViewIfNeeded();
