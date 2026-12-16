@@ -2,12 +2,10 @@
 // three cars - the Porch 962C and the Madza 787B (Group C), the Ordi R10 TDI (LMP1), the Toyoter
 // Tundrah Trophy Truck, El Torro Locko (monster truck), the Jon Dear 8R 410 (tractor), the
 // Folksvagon I.D. Arr (electric hill-climb car) and the Honder S800 (a roadster under 1.2 L). The
-// pairs and race rows of the batch are newcars25.ts. Each behind its own switch (core/fixes.ts)
-// until the owner passes it; the S800 in the UK traffic at its share (the count is an EST). The
-// brief's figures are the foreman's; every number marked EST is a guess and says why. The names
-// are PROPOSED (NOTES.md register).
+// pairs and race rows of the batch are newcars25.ts. The S800 is in the UK traffic at its share
+// (the count is an EST). The brief's figures are the foreman's; every number marked EST is a
+// guess and says why. The names are PROPOSED (NOTES.md register).
 import type { RosterRow } from './cars.ts';
-import { FIX } from './core/fixes.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
@@ -232,28 +230,28 @@ const S800: RosterRow = {
   paint: '#d8d4c2', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
-/** One batch-17 car: its row, its switch, its UK licensed count (0: not in traffic), the generic
+/** One batch-17 car: its row, its UK licensed count (0: not in traffic), the generic
  * car it comes off. */
-interface Batch17Car { row: RosterRow; isOn: boolean; licensed: number; from: string }
+interface Batch17Car { row: RosterRow; licensed: number; from: string }
 
 // (the S800's UK count is an EST: a few hundred survive)
 const CARS: Batch17Car[] = [
-  { row: P962, isOn: FIX.porch962, licensed: 0, from: '' },
-  { row: M787B, isOn: FIX.madza787, licensed: 0, from: '' },
-  { row: R10, isOn: FIX.ordir10, licensed: 0, from: '' },
-  { row: TUNDRATT, isOn: FIX.tundratt, licensed: 0, from: '' },
-  { row: TORRO, isOn: FIX.torolocko, licensed: 0, from: '' },
-  { row: DEERE8R, isOn: FIX.jondear, licensed: 0, from: '' },
-  { row: IDR, isOn: FIX.idr, licensed: 0, from: '' },
-  { row: S800, isOn: FIX.s800, licensed: 500, from: 'hatch-rwd' },
+  { row: P962, licensed: 0, from: '' },
+  { row: M787B, licensed: 0, from: '' },
+  { row: R10, licensed: 0, from: '' },
+  { row: TUNDRATT, licensed: 0, from: '' },
+  { row: TORRO, licensed: 0, from: '' },
+  { row: DEERE8R, licensed: 0, from: '' },
+  { row: IDR, licensed: 0, from: '' },
+  { row: S800, licensed: 500, from: 'hatch-rwd' },
 ];
 
-/** Car batch 17's plain new cars that are switched on (newcars.ts NEW_CARS takes them). */
-export const BATCH17_CARS: RosterRow[] = CARS.filter((car) => car.isOn).map((car) => car.row);
+/** Car batch 17's plain new cars (newcars.ts NEW_CARS takes them). */
+export const BATCH17_CARS: RosterRow[] = CARS.map((car) => car.row);
 
 /** Batch 17's traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH17_TRAFFIC: { carId: string; weight: number; from: string }[] = CARS
-  .filter((car) => car.isOn && car.licensed > 0)
+  .filter((car) => car.licensed > 0)
   .map((car) => ({ carId: car.row.id, weight: car.licensed * SHARE_PER_CAR, from: car.from }));
 
 /**

@@ -2,7 +2,6 @@
 // carbits.ts spreads them into CAR_DOORS, CAR_BITS and BOLTED_REAR_WINGS (a file of its own:
 // carbits.ts is at its line cap).
 import type { CarBits, CarDoors } from './carbits.ts';
-import { FIX } from './core/fixes.ts';
 
 // a four-door body's doors (carbits.ts FOUR_DOORS) and a two-door one's (TWO_DOORS)
 const FOUR: [number, number][] = [[0.48, 0.68], [0.3, 0.48]];
@@ -37,15 +36,14 @@ export const BATCH14_BITS: Record<string, CarBits> = {
 export const BATCH14_BOLTED: string[] = [
   'vaxhaul-manta400', 'pugoat-206', 'citrone-xsarah', 'pollo-6r'];
 
-/** Batch 15's race builds' bolt-on arches and wings (their race parts come off in a crash), each
- * only while its switch is on. */
+/** Batch 15's race builds' bolt-on arches and wings (their race parts come off in a crash). */
 export const BATCH15_BOLTED: string[] = [
-  ...(FIX.gtrgt3 ? ['nissun-gtarr'] : []),
-  ...(FIX.huragt3 ? ['lambo-awd'] : []),
-  ...(FIX.vantgt3 ? ['aston-vantage'] : []),
-  ...(FIX.astrabtcc ? ['ashtray-j'] : []),
-  ...(FIX.i30btcc ? ['hiyundai-i30n'] : []),
-  ...(FIX.rs200gb ? ['fjord-rs200'] : []),
-  ...(FIX.cinqmaxi ? ['renolt-cinqt2'] : []),
-  ...(FIX.corsas1600 ? ['coarsa-c'] : []),
+  'nissun-gtarr',
+  'lambo-awd',
+  'aston-vantage',
+  'ashtray-j',
+  'hiyundai-i30n',
+  'fjord-rs200',
+  'renolt-cinqt2',
+  'coarsa-c',
 ];

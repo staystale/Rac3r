@@ -1,4 +1,4 @@
-// cm-swap17.mjs: the Fiester's ENGINE climb power multipliers by level (run with and without FIESTAR4=1)
+// cm-swap17.mjs: the Fiester's ENGINE climb power multipliers by level
 const { levelMods, levelsOf } = await import('../../src/carlevels.ts');
 const out = [];
 for (let engine = 1; engine <= 10; engine++) {

@@ -1,7 +1,6 @@
 // cy-map.mjs - THE SUSTAINABLE-ANGLE MAP (docs/specs/drift.md 10.8): the slide controller on the skid pan at race spec,
-// aim A deg at speed V on radius R, the angle held and the share of the time it is held. S13ROAD=1 DRIFTSPEC=1 set here.
+// aim A deg at speed V on radius R, the angle held and the share of the time it is held.
 // R=22,28,35,45 V=10,12,14,16,18,20 AIM=0.3,0.4,0.5,0.6 SECS=12 node tools/scratch/cy-map.mjs
-process.env.S13ROAD ??= '1'; process.env.DRIFTSPEC ??= '1';
 const { makeCar, step, reset, PHYSICS_STEP_SECONDS: dt } = await import('../../src/vehicle.ts');
 const { driftStep, newDriftState } = await import('../../src/ai/driftControl.ts');
 const { fitDriftBuild } = await import('../../src/game/driftdeal.ts');

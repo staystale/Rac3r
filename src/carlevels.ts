@@ -46,7 +46,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'hatch-fwd': [5, 3, 4, 4, 8], 'hatch-rwd': [7, 3, 4, 4, 8], 'saloon-rwd': [5, 3, 3, 3, 8],
   'wrz-awd': [6, 3, 4, 4, 8], 'estate-4x4': [6, 3, 4, 4, 8], 'muscle-rwd': [6, 3, 3, 3, 7],
   'rally-4x4': [8, 8, 8, 8, 8], 'tractor': [3, 3, 3, 3, 8], 'mini-fwd': [4, 3, 4, 4, 7],
-  'lambo-awd': [7, 3, 5, 5, 8], 'mikra-r1': [5, 5, 6, 6, 8], 'kit-2l': [7, 7, 8, 7, 8],
+  'mikra-r1': [5, 5, 6, 6, 8], 'kit-2l': [7, 7, 8, 7, 8],
   'rx-super': [8, 8, 8, 8, 8], 'drift-s13': [8, 6, 7, 7, 8], 'porch-gt3r': [8, 8, 8, 8, 8],
   'seven-420r': [7, 4, 5, 5, 8], 'transfit-van': [3, 3, 3, 3, 8], 'civvic-btcc': [7, 8, 8, 8, 8],
   'defunder-110': [3, 2, 3, 3, 8], 'focust-st': [6, 3, 4, 4, 8], 'cleo-cup': [6, 6, 7, 7, 8],
@@ -55,11 +55,11 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'saxo-vtr': [4, 3, 4, 4, 8], 'tesla-m3': [7, 3, 3, 3, 8], 'bmv-m4gt3': [8, 8, 8, 8, 8],
   'toyoter-corolla': [7, 8, 8, 8, 8], 'seat-ibiza': [3, 3, 3, 3, 8], 'ordi-a4': [3, 3, 3, 3, 8],
   'transfit-custom': [3, 3, 3, 3, 8], 'skool-bus': [3, 3, 3, 3, 8],
-  'scanyah-r450': [3, 3, 3, 3, 8], 'fiester-mk7': [3, 3, 3, 3, 8], 'coarsa-c': [3, 3, 3, 3, 8],
-  'ashtray-j': [3, 3, 3, 3, 8], 'cashcow-j11': [3, 3, 3, 3, 8],
+  'scanyah-r450': [3, 3, 3, 3, 8], 'fiester-mk7': [3, 3, 3, 3, 8], 
+  'cashcow-j11': [3, 3, 3, 3, 8],
   'yawris-xp90': [3, 3, 3, 3, 8], 'pugoat-106': [3, 4, 3, 3, 7], 'sportsage-ql': [4, 3, 3, 3, 8],
   'octayevia-mk3': [4, 4, 3, 3, 8], 'sprintah-w906': [3, 3, 3, 3, 8],
-  'mxfiver-na': [4, 4, 4, 4, 7], 'em3-e46': [7, 3, 4, 4, 8], 'lanced-evo6': [6, 3, 4, 4, 7],
+  'mxfiver-na': [4, 4, 4, 4, 7], 'lanced-evo6': [6, 3, 4, 4, 7],
   'civvic-fk8': [7, 3, 4, 4, 8], 'truenoh-ae86': [5, 4, 4, 4, 7], 'novice-gte': [4, 4, 4, 4, 7],
   'gulf-mk2': [4, 4, 4, 4, 7], 'escourt-rs2000': [4, 4, 4, 4, 7], 'silica-st205': [6, 3, 4, 4, 7],
   'sierrah-cossie': [5, 3, 4, 4, 7], 'pugoat-205': [5, 4, 4, 4, 7],
@@ -77,9 +77,8 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'suzooki-jimminy': [3, 3, 3, 3, 8],
   // CAR BATCH 6 PART B (newcars8.ts; the road ladder: ENGINE by power to weight)
   'fjord-mustung': [5, 3, 3, 3, 7], 'doge-chargah': [5, 3, 3, 3, 7],
-  'nissun-350zed': [6, 3, 4, 4, 8], 'toyoter-soopra': [7, 3, 4, 4, 8],
   'mitsubushy-showgun': [3, 3, 3, 4, 8], 'ordi-arr8': [7, 4, 5, 5, 8],
-  'nissun-gtarr': [7, 4, 5, 5, 8], 'bmv-em5': [7, 3, 4, 4, 8], 'honder-ess2000': [6, 3, 5, 4, 8],
+  'bmv-em5': [7, 3, 4, 4, 8], 'honder-ess2000': [6, 3, 5, 4, 8],
   // CAR BATCH 7 (newcars9.ts; ENGINE by power to weight)
   'toyoter-hylux': [3, 3, 3, 4, 8],
   'lend-discoverer': [2, 3, 3, 4, 7],
@@ -92,7 +91,6 @@ const STOCK_LEVELS: Record<string, number[]> = {
   // CAR BATCH 9 (newcars10.ts; ENGINE by power to weight)
   'ordi-kwattro': [5, 4, 4, 4, 7],
   'emgee-metro': [4, 3, 3, 3, 7],
-  'fjord-rs200': [7, 4, 5, 5, 7],
   'bmv-em3e30': [6, 3, 5, 4, 8],
   'alpha-155ts': [4, 3, 4, 4, 8],
   'honder-accord': [4, 3, 3, 4, 8],
@@ -150,12 +148,9 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'mershady-citarro': [3, 3, 3, 3, 8],
   // CAR BATCH 13 (newcars18.ts / newcars19.ts)
   'seat-leeon': [7, 3, 4, 4, 8],
-  'hiyundai-i30n': [6, 3, 4, 4, 8],
   'mershady-amggt': [7, 4, 5, 5, 8],
-  'aston-vantage': [7, 4, 5, 5, 8],
   'maclaren-720s': [9, 6, 6, 6, 8],
   'mershady-190e': [5, 4, 5, 4, 7],
-  'renolt-cinqt2': [5, 4, 5, 4, 7],
   // CAR BATCH 13 (newcars18.ts / newcars19.ts)
   'hiyundai-i20n': [7, 7, 8, 8, 8],
   'citrone-see3': [7, 7, 8, 8, 8],
@@ -201,26 +196,26 @@ const STOCK_LEVELS: Record<string, number[]> = {
   // car batch 14: the roster cars that gain a race build
   'citrone-xsarah': [7, 7, 8, 7, 8],
   'pollo-6r': [8, 8, 8, 8, 8],
-  // car batch 15: the roster cars that gain a race build, at their race levels while their
-  // switch is on (core/fixes.ts; their road stock is roadversions.ts)
-  ...(FIX.gtrgt3 ? { 'nissun-gtarr': [8, 8, 8, 8, 8] } : {}),
-  ...(FIX.huragt3 ? { 'lambo-awd': [8, 8, 8, 8, 8] } : {}),
-  ...(FIX.vantgt3 ? { 'aston-vantage': [8, 8, 8, 8, 8] } : {}),
-  ...(FIX.astrabtcc ? { 'ashtray-j': [7, 8, 8, 8, 8] } : {}),
-  ...(FIX.i30btcc ? { 'hiyundai-i30n': [7, 8, 8, 8, 8] } : {}),
-  ...(FIX.rs200gb ? { 'fjord-rs200': [8, 8, 8, 8, 8] } : {}),
-  ...(FIX.cinqmaxi ? { 'renolt-cinqt2': [7, 8, 8, 8, 8] } : {}),
-  ...(FIX.corsas1600 ? { 'coarsa-c': [6, 7, 7, 7, 8] } : {}),
+  // car batch 15: the roster cars that gain a race build, at their race levels (their road
+  // stock is roadversions.ts)
+  'nissun-gtarr': [8, 8, 8, 8, 8],
+  'lambo-awd': [8, 8, 8, 8, 8],
+  'aston-vantage': [8, 8, 8, 8, 8],
+  'ashtray-j': [7, 8, 8, 8, 8],
+  'hiyundai-i30n': [7, 8, 8, 8, 8],
+  'fjord-rs200': [8, 8, 8, 8, 8],
+  'renolt-cinqt2': [7, 8, 8, 8, 8],
+  'coarsa-c': [6, 7, 7, 7, 8],
   // car batch 16: the drift builds' race levels (the S13's is its row above), 365-250 kW/t = 8
   // (the Em3's 215 kW/t = 7), BODY 6, SUSPENSION and DRIVETRAIN 7 (the S13's), QUALITY 8
-  ...(FIX.s15 ? { 'sylvya-s15': [8, 6, 7, 7, 8] } : {}),
-  ...(FIX.rx7 ? { 'madza-rx7': [8, 6, 7, 7, 8] } : {}),
-  ...(FIX.chaser ? { 'toyoter-chasah': [8, 6, 7, 7, 8] } : {}),
-  ...(FIX.skyline ? { 'nissun-skylane': [8, 6, 7, 7, 8] } : {}),
-  ...(FIX.supradrift ? { 'toyoter-soopra': [8, 6, 7, 7, 8] } : {}),
-  ...(FIX.zdrift ? { 'nissun-350zed': [8, 6, 7, 7, 8] } : {}),
-  ...(FIX.e46drift ? { 'em3-e46': [7, 6, 7, 7, 8] } : {}),
-  // car batch 17: the new cars' stock levels, the race builds' race levels (core/fixes.ts)
+  'sylvya-s15': [8, 6, 7, 7, 8],
+  'madza-rx7': [8, 6, 7, 7, 8],
+  'toyoter-chasah': [8, 6, 7, 7, 8],
+  'nissun-skylane': [8, 6, 7, 7, 8],
+  'toyoter-soopra': [8, 6, 7, 7, 8],
+  'nissun-350zed': [8, 6, 7, 7, 8],
+  'em3-e46': [7, 6, 7, 7, 8],
+  // car batch 17: the new cars' stock levels, the race builds' race levels
   ...BATCH17_LEVELS,
 };
 
@@ -541,7 +536,7 @@ export function rallyBuildSpec(carId: string, levels: CarLevels | null): RallyBu
   const revs = isRallyBox ? (road.redline || 1) / (rallyRow.redline || road.redline || 1) : 1;
   // (?racegrip: from its race BODY level the race row's own aero - racegrip.ts)
   const aero = levels && levels.body >= rally.body ? raceAeroOf(base, rallyRow) : null;
-  // (?driftspec: a drift build's lock, rear axle, aids and yaw inertia - driftspec.ts)
+  // (a drift build's lock, rear axle, aids and yaw inertia - driftspec.ts)
   const drift = driftSpecOf(road, rallyRow, rally, levels);
   return { gears: box.gears, finalDrive: box.finalDrive * revs, drive, ...aero, ...drift };
 }

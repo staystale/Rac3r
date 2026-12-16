@@ -2,10 +2,10 @@
 // car (one car, one id: the road row in the roster and the race row reached by levels, as batches
 // 14 and 15: carlevels.ts rallyLevels, rallyBuildSpec) into the Drift Pro class. FIVE are new road
 // cars with their own pair (roadrows16.ts): the Nissun Sylvya S13 (the roster's old drift car,
-// its id drift-s13 kept: with ?s13road off the row below IS the car, as before), the Nissun
+// its id drift-s13 kept; the row below is its Drift Pro build), the Nissun
 // Sylvya S15 Spek-Arr, the Madza RX-Sevven, the Toyoter Chasah Tourer Vee and the Nissun Skylane
 // 25GT-T; THREE are race rows on roster road cars (the Toyoter Soopra, the Nissun 350Zed and the
-// BMV Em3). Each behind its own switch (core/fixes.ts). The figures are the brief's where no page
+// BMV Em3). The figures are the brief's where no page
 // was opened; every number marked EST is a guess and says why. All eight carry the S13 drift
 // car's drift kit (its lock, its softer rear axle, its yaw inertia, no aids); the final drives
 // are set for each road car's own tyre radius (the physics keeps it) so the top gear tops out at
@@ -13,7 +13,6 @@
 import type { Curve, RosterRow } from './cars.ts';
 import { realCurve } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
-import { FIX } from './core/fixes.ts';
 
 // a share of the traffic for each licensed car: the Fiester's 0.46 for its 1,270,805
 const SHARE_PER_CAR = 0.46 / 1270805;
@@ -142,28 +141,26 @@ const E46_DRIFT: RosterRow = {
   paint: '#f0f0ea', trim: '#16181d', glass: '#2a2f38', rim: '#c9a227',
 };
 
-/** One batch-16 pair: its race row, its switch, its UK licensed count and generic car. */
-interface Batch16Pair { row: RosterRow; isOn: boolean; licensed: number; from: string }
+/** One batch-16 pair: its race row, its UK licensed count and generic car. */
+interface Batch16Pair { row: RosterRow; licensed: number; from: string }
 
 // (the UK counts are ESTs: the S13 / S15 / FD3S / ER34 were JDM imports)
 const PAIRS: Batch16Pair[] = [
-  { row: S15_DRIFT, isOn: FIX.s15, licensed: 600, from: 'hatch-rwd' },
-  { row: RX7_DRIFT, isOn: FIX.rx7, licensed: 1500, from: 'hatch-rwd' },
-  { row: CHASER_DRIFT, isOn: FIX.chaser, licensed: 150, from: 'saloon-rwd' },
-  { row: SKYLINE_DRIFT, isOn: FIX.skyline, licensed: 900, from: 'hatch-rwd' },
+  { row: S15_DRIFT, licensed: 600, from: 'hatch-rwd' },
+  { row: RX7_DRIFT, licensed: 1500, from: 'hatch-rwd' },
+  { row: CHASER_DRIFT, licensed: 150, from: 'saloon-rwd' },
+  { row: SKYLINE_DRIFT, licensed: 900, from: 'hatch-rwd' },
 ];
 
 /** Batch 16's race rows, all of them (carlevels.ts reads a road version's). */
 export const BATCH16_RALLY: RosterRow[] = [DRIFT_S13, ...PAIRS.map((pair) => pair.row),
   SUPRA_DRIFT, ZED_DRIFT, E46_DRIFT];
 
-/** Batch 16's new road cars in the roster that are switched on: each its road version. */
-export const BATCH16_PAIR_CARS: RosterRow[] = PAIRS.filter((pair) => pair.isOn)
-  .map((pair) => roadOr(pair.row));
+/** Batch 16's new road cars in the roster: each its road version. */
+export const BATCH16_PAIR_CARS: RosterRow[] = PAIRS.map((pair) => roadOr(pair.row));
 
 /** The new pairs' traffic weights (ai/trafficCtx.ts VEH), each off its generic car's. */
 export const BATCH16_PAIR_TRAFFIC: { carId: string; weight: number; from: string }[] = PAIRS
-  .filter((pair) => pair.isOn)
   .map((pair) => ({ carId: pair.row.id, weight: pair.licensed * SHARE_PER_CAR, from: pair.from }));
 
 /**

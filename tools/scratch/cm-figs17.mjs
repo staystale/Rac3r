@@ -5,7 +5,7 @@ const rows = [
   ['renolt-twingo', 'Renault Twingo II RS 133 (2008-12, K4M 1.6 16V, 5MT, FWD); R2 build: 1.6 NA ~135 kW, ~1,030 kg', 200, 8.7,
     'the brief: 98 kW, ~1,050 kg, ~200 km/h, 0-100 ~8.7 s; R2 135 kW / 1,030 kg the brief (EST for a real car); every other figure EST (no page opened)'],
   ['fiester-mk7', 'Ford Fiesta Mk7 1.25 (road) / Fiesta Rally4 (1.0 EcoBoost three, turbo, ~153 kW, ~1,090 kg build)', 168, 12.9,
-    'the road car as before; the Rally4 build (car batch 17, ?fiestar4): the brief ~153 kW, ~1,090 kg, FWD, EST for the real car; every other figure EST (no page opened)'],
+    'the road car as before; the Rally4 build (car batch 17): the brief ~153 kW, ~1,090 kg, FWD, EST for the real car; every other figure EST (no page opened)'],
   ['porch-962c', 'Porsche 962C (1985-94 Group C, 3.0 flat-six twin turbo, 5MT, RWD)', 360, 3.1,
     'the brief: ~530 kW, ~850 kg (the brief\'s, ESTs for the real car); top speed, 0-100 and every other figure EST (no page opened)'],
   ['madza-787b', 'Mazda 787B (1991 Group C, R26B 2.6 four-rotor, 5MT, RWD)', 340, 3.2,
@@ -23,7 +23,7 @@ const rows = [
   ['honder-s800', 'Honda S800 (1966-70, 791 cc DOHC four, 4MT, RWD)', 160, 14,
     'the brief: 51 kW, 770 kg, 0-100 ~14 s, ~160 km/h (ESTs: period figures vary); every other figure EST (no page opened)'],
   ['folks-passatt20', 'Volkswagen Passat B5.5 Variant 2.0 (road) / folkrace build (2.0 NA ~120 kW, ~1,100 kg, FWD)', 204, 10.2,
-    'the road car as before; the folkrace build (car batch 17, ?passattfr): the brief ~120 kW, ~1,100 kg, EST for the real car; every other figure EST'],
+    'the road car as before; the folkrace build (car batch 17): the brief ~120 kW, ~1,100 kg, EST for the real car; every other figure EST'],
 ];
 let text = readFileSync(file, 'utf8');
 const q = (s) => "'" + s.replace(/'/g, "\\'") + "'";
