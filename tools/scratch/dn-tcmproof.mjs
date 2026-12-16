@@ -141,6 +141,14 @@ await scenario('m1_touch', /PASSED, 1 ADVISORY.*A LIGHT TOUCH/, async () => {
   await page.evaluate(async () => { const car = window.__game.car; const dmg = await import('/src/damage.ts');
     const vx0 = car.vx + 0.5; dmg.hit(car, vx0, car.vy); });
 });
+// a car standing still at the start is hit (another car's doing): not a fail, an advisory
+await scenario('m1_struck', /PASSED, 1 ADVISORY.*HIT WHILE STANDING STILL/, async () => {
+  await page.waitForTimeout(500);
+  await page.evaluate(async () => { const car = window.__game.car; const dmg = await import('/src/damage.ts');
+    const vx0 = car.vx + 3; dmg.hit(car, vx0, car.vy); });
+  await page.waitForTimeout(500);
+  await set({ kind: 'goto', tx: BOX.x, ty: BOX.y, v: 6, stopAt: true, margin: 0.4 });
+});
 // a nose a little over the stop line (0.3 m): an advisory, not a fail
 await scenario('m1_nose', /PASSED, 1 ADVISORY.*NOSE OVER THE LINE/, () => set({ kind: 'goto', tx: BOX.x + 1.5, ty: BOX.y, v: 6, stopAt: true, margin: 0.02 }));
 await scenario('m2_reset', /FAILED: YOU USED RESET/, async () => {

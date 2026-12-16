@@ -24,6 +24,8 @@ const OVERRUN_TOL_M = 0.15, OVERRUN_FAIL_M = 0.8;
 const CONE_MOVED_M = 1;
 // s: over the limit this long in all is worth an advisory; a wheel off the road this long too
 const ADVISE_SPEED_S = 0.5, ADVISE_ROAD_S = 0.1;
+// km/h: a car under this was standing still: a hit on it was the other one's doing
+const STANDING_KMH = 2;
 // km/h in a mile an hour
 const KMH_PER_MPH = 1.609344;
 // km/h to m/s
@@ -35,7 +37,8 @@ const MAX_TOUCH_LABELS = 3;
 interface Run {
   mission: Mission; t: number; hits0: number; touches0: number; coneBase: Set<object>;
   resets: number; still: number; share: number; fast: number; slow: number; off: number;
-  offMax: number; topKmh: number; overMax: number;
+  offMax: number; topKmh: number; overMax: number; hitsSeen: number; prevKmh: number;
+  struck: number;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
   steps: StepState;
 }
@@ -93,7 +96,8 @@ export function startMission(): void {
   if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
   run = { mission, t: 0, hits0: game.car.dmgHits || 0, touches0: game.car.dmgTouches || 0,
     coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
-    offMax: 0, topKmh: 0, overMax: -Infinity, hinted: new Set(), sheet: null,
+    offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
+    struck: 0, hinted: new Set(), sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y) };
 }
 
@@ -194,6 +198,21 @@ function goalMet(active: Run): boolean {
 }
 
 /**
+ * A hit on a car that was standing still is the other car's doing: it is not counted against the
+ * run (an advisory on the sheet says so).
+ * @param active the run
+ */
+function noteStruck(active: Run): void {
+  const hitsNow = game.car.dmgHits || 0;
+  if (hitsNow <= active.hitsSeen) return;
+  if (active.prevKmh < STANDING_KMH) {
+    active.struck += hitsNow - active.hitsSeen;
+    active.hits0 += hitsNow - active.hitsSeen;
+  }
+  active.hitsSeen = hitsNow;
+}
+
+/**
  * Counts one step of the car against the rules' numbers.
  * @param active the run
  * @param dt the step, s
@@ -201,6 +220,8 @@ function goalMet(active: Run): boolean {
 function count(active: Run, dt: number): void {
   const { rules, goal } = active.mission, car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
   active.t += dt;
+  noteStruck(active);
+  active.prevKmh = kmh;
   active.topKmh = Math.max(active.topKmh, kmh);
   if (rules.speed && kmh > rules.speed.failKmh) active.fast += dt;
   if (rules.speed && kmh > rules.speed.adviseKmh) active.slow += dt;
@@ -293,20 +314,31 @@ function touchLines(active: Run, why: MissionWhy): SheetLine[] {
 const mphOf = (kmh: number): number => Math.round(kmh / KMH_PER_MPH);
 
 /**
+ * The advisories of the touch rules: a light touch, a hit while standing still, cones brushed.
+ * @param active the run
+ * @returns the texts
+ */
+function touchAdvice(active: Run): string[] {
+  const { rules } = active.mission, out: string[] = [];
+  const touched = (game.car.dmgTouches || 0) > active.touches0;
+  if (rules.contact && active.struck) out.push('HIT WHILE STANDING STILL: NOT COUNTED');
+  else if (rules.contact && touched && (game.car.dmgHits || 0) === active.hits0) {
+    out.push('A LIGHT TOUCH');
+  }
+  const { brushed } = conesTouched(active);
+  if (rules.cones && brushed) out.push(brushed === 1 ? 'A CONE BRUSHED'
+    : brushed + ' CONES BRUSHED');
+  return out;
+}
+
+/**
  * The minor faults of a run that did not fail on them: a light touch, a cone brushed, a while
  * over the limit, a wheel off the road a moment, a nose over the line, a crooked park.
  * @param active the run
  * @returns the advisory lines
  */
 function advisoriesOf(active: Run): SheetLine[] {
-  const { rules } = active.mission, out: string[] = [];
-  const touched = (game.car.dmgTouches || 0) > active.touches0;
-  if (rules.contact && touched && (game.car.dmgHits || 0) === active.hits0) {
-    out.push('A LIGHT TOUCH');
-  }
-  const { brushed } = conesTouched(active);
-  if (rules.cones && brushed) out.push(brushed === 1 ? 'A CONE BRUSHED'
-    : brushed + ' CONES BRUSHED');
+  const { rules } = active.mission, out = touchAdvice(active);
   if (rules.speed && active.slow >= ADVISE_SPEED_S) out.push('OVER ' + mphOf(rules.speed.adviseKmh)
     + ' MPH FOR ' + active.slow.toFixed(1) + ' S (TOP ' + mphOf(active.topKmh) + ' MPH)');
   if (rules.road && active.offMax >= ADVISE_ROAD_S) out.push('A WHEEL OFF THE ROAD ('
