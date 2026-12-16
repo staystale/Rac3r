@@ -185,6 +185,26 @@ export const TEST_LIST: TestEntry[] = [
       + 'off, or anything different with the switch off.',
   },
   {
+    id: 'tcexaminer',
+    added: '2026-12-16',
+    name: 'Test Centre: the examiner speaks, UK road paint, and keeping left is tested',
+    where: 'Test link + &parkedsys=1&tcmissions2=1&tcfault=1&tcexaminer=1: TEST GROUNDS, '
+      + 'TEST CENTRE, MISSIONS, 5 (THE TEST)',
+    try: 'Mission 5: no blue boards now. A box (the walkthrough\'s own look, titled EXAMINER) says '
+      + 'FOLLOW THE ROAD AHEAD AND KEEP LEFT at the start, then a few seconds before each junction '
+      + 'TAKE THE NEXT RIGHT, AT THE END OF THE ROAD TURN LEFT, AT THE ROUNDABOUT TAKE THE SECOND '
+      + 'EXIT and so on, and goes when the junction is done. Look at the road: arrows and give-way '
+      + 'triangles on the side-road approaches, a painted island with a blue keep-left bollard in '
+      + 'front of each roundabout entry. Keep left: over the centre line for over a second is a '
+      + 'minor fault on the sheet; the whole car on the wrong side for 3 seconds, or the wrong way '
+      + 'round a roundabout for 1.5 seconds, fails (YOU DROVE ON THE WRONG SIDE OF THE ROAD). '
+      + 'Passing a parked or standing car over the line is fine. Mission 2 teaches it first.',
+    wrong: 'The box covering the road ahead or a control, saying the wrong thing at a junction, '
+      + 'staying up after it, a keep-left minor you did not earn (turning at a junction, '
+      + 'overtaking a parked car), paint that is heavy or in the wrong place, the bollard on the '
+      + 'road you drive, or anything different with the switch off.',
+  },
+  {
     id: 'tcfix',
     added: '2026-12-14',
     name: 'Test Centre: real parked cars that collide as cars, chevrons, UK road markings',

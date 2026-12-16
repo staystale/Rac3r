@@ -375,6 +375,10 @@ async function testDrive(opts = {}) {
 }
 
 // ---- worker EG: the examiner and keeping left
+// one failing part must not stop the others
+async function attempt(name, body) {
+  try { await body(); } catch (err) { console.log('PART FAILED', name, String(err).slice(0, 300)); }
+}
 const mode = process.env.EG_MODE || 'all';
 // jump the car across each checkpoint in turn: the quick way to a later step of the test
 async function walkTo(stepCount) {
@@ -403,6 +407,7 @@ async function startRecorder() {
   await page.evaluate(async () => {
     const mod = await import('/src/missions/engine.ts');
     const game = window.__game;
+    clearInterval(window.__egTimer);
     window.__eg = { log: [], last: undefined };
     window.__egTimer = setInterval(() => {
       const say = mod.examinerLine(), prog = mod.missionProgress();
@@ -440,7 +445,7 @@ const textFits = (text) => page.evaluate(async (words) => {
   return { boxW: box && box.w, widestWord: Math.round(maxLine) };
 }, text);
 
-if (mode === 'drive' || mode === 'all') {
+await attempt('drive', async () => { if (!(mode === 'drive' || mode === 'all')) return;
   await launch('tc5');
   await startRecorder();
   const t0 = Date.now();
@@ -450,8 +455,8 @@ if (mode === 'drive' || mode === 'all') {
   console.log('SCRIPTED TEST DRIVE', Math.round((Date.now() - t0) / 1000), 's:', sheet);
   for (const row of await recorded()) console.log('  say', JSON.stringify(row));
   await shot('drive-sheet');
-}
-if (mode === 'pics' || mode === 'all') {
+});
+await attempt('pics', async () => { if (!(mode === 'pics' || mode === 'all')) return;
   const H = Math.PI / 2;
   const stops = [['1-start', 0, -185, -100, 0, 1500], ['2-turnright', 0, -165, -100, 0, 0],
     ['3-turnleft', 1, -148.5, -30, H, 0], ['4-roundabout', 2, -62, -2, 0, 0],
@@ -468,8 +473,8 @@ if (mode === 'pics' || mode === 'all') {
       JSON.stringify(await boxCheck()));
     await shot('says-' + name);
   }
-}
-if (mode === 'paint' || mode === 'all') {
+});
+await attempt('paint', async () => { if (!(mode === 'paint' || mode === 'all')) return;
   const H = Math.PI / 2;
   const stops = [['roundabout-entry', -48, -2, 0], ['roundabout-entry-2', -3, -45, H],
     ['t-junction', -148.5, -30, H], ['t-junction-2', -100, 30, -H], ['splitter-east', 150, -2, 0],
@@ -481,8 +486,8 @@ if (mode === 'paint' || mode === 'all') {
     await idle(1800);
     await shot('paint-' + name);
   }
-}
-if (mode === 'keep' || mode === 'all') {
+});
+await attempt('keep', async () => { if (!(mode === 'keep' || mode === 'all')) return;
   const keep = () => page.evaluate(async () => (await import('/src/missions/engine.ts')).keepProgress());
   // 1. a minor: eastbound on the cross road, 2 s over the centre line, then back, then a hit
   await launch('tc5');
@@ -525,7 +530,8 @@ if (mode === 'keep' || mode === 'all') {
       'minors listed:', prog.minors.length);
   }
   results.push({ name: 'keep', ok: true });
-}
+});
+
 console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
 await browser.close();
 await srv.close?.();
