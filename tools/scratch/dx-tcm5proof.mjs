@@ -489,6 +489,22 @@ await scenario('tc5', 'm5_botched', /FAILED: BADLY PARKED/, async () => {
   await set({ kind: 'hold' });
 }, 80);
 
+// fail 5, press RETRY: only mission 5 runs again, from its start, the counters clean
+if (wanted('m5_retry')) {
+  await launch('tc5');
+  await set(P([[-185, -100, 5], [-165, -100, 5]]));
+  await idle(2500);
+  await page.evaluate(() => window.__game.reset());
+  const failed = await waitSheet(20);
+  await page.evaluate(() => { const one = [...document.querySelectorAll('#menu button, #menu div')]
+    .find((el) => /^RETRY/.test(el.textContent.trim())); one.click(); });
+  await idle(3000);
+  const now = await page.evaluate(async () => { const eng = await import('/src/missions/engine.ts');
+    return { id: eng.chosenMission().id, progress: eng.missionProgress(), running: eng.missionRunning() }; });
+  console.log('m5_retry', failed.slice(0, 40), JSON.stringify(now), JSON.stringify(await pos()));
+  results.push({ name: 'm5_retry', ok: now.id === 'tc5' && now.running && now.progress.step === 0 });
+}
+
 // ---- pictures: the slalom and its box, and the test's route at each stop (the car put there)
 if (probe === 'pics') {
   const H = Math.PI / 2;
