@@ -9,6 +9,7 @@ import { saveProfile } from './profile.ts';
 import { addPane, addButton, addElement } from './widgets.ts';
 import { showSetup } from './setup.ts';
 import { showTrackSelect } from './tracks.ts';
+import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
@@ -99,6 +100,14 @@ function paintCard(scenery: string, road: string | null): HTMLCanvasElement {
   return canvas;
 }
 
+/**
+ * How many tracks the highway is (?hwtracks; owner 12-16: "the highway levels are classed as one
+ * track, and really there are at least 3 if not more"): every scenery's every road type.
+ * @returns the count (3 x 5 = 15)
+ */
+export const roadTrackCount = (): number => Object.keys(HW_SCENERY).length
+  * Object.keys(HW_ROADS).length;
+
 /** The highway level (the one endless level). */
 const highwayLevel = () => LEVELS.find((level) => level.endless);
 
@@ -109,7 +118,8 @@ const highwayLevel = () => LEVELS.find((level) => level.endless);
 export function showSceneryList(menu: Menu) {
   const panel = addPane(menu, true), profile = menu.profile;
   addElement(panel, 'h2', 'TEST MODE · ENDLESS ROADS');
-  addElement(panel, 'div', 'CHOOSE THE SCENERY', 'sub');
+  addElement(panel, 'div', FIX.hwtracks ? 'CHOOSE THE SCENERY · ' + roadTrackCount() + ' ROADS'
+    : 'CHOOSE THE SCENERY', 'sub');
   const grid = addElement(panel, 'div', '', 'grid');
   for (const [key, entry] of Object.entries(HW_SCENERY)) {
     const button = addButton(menu, grid, '', () => {
@@ -120,6 +130,8 @@ export function showSceneryList(menu: Menu) {
     button.appendChild(paintCard(key, null));
     addElement(button, 'span', entry.name, 'nm');
     addElement(button, 'span', entry.line, 'k');
+    // (the scenery is a venue, its roads its layouts: as a circuit's card says its layouts)
+    if (FIX.hwtracks) addElement(button, 'span', Object.keys(HW_ROADS).length + ' ROADS', 'k');
   }
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, '◀ TYPES', () => showTrackSelect(menu));
@@ -133,7 +145,7 @@ export function showSceneryList(menu: Menu) {
 export function showRoadList(menu: Menu, scenery: string) {
   const panel = addPane(menu, true), profile = menu.profile, level = highwayLevel();
   addElement(panel, 'h2', 'TEST MODE · ' + (HW_SCENERY[scenery] || HW_SCENERY.countryside).name);
-  addElement(panel, 'div', 'CHOOSE THE ROAD', 'sub');
+  addElement(panel, 'div', FIX.hwtracks ? 'CHOOSE A LAYOUT' : 'CHOOSE THE ROAD', 'sub');
   const grid = addElement(panel, 'div', '', 'grid');
   for (const [key, entry] of Object.entries(HW_ROADS)) {
     const button = addButton(menu, grid, '', () => {

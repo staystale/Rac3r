@@ -346,9 +346,10 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &crestsign=1&estonia=1: Estonian Lift-Off (five jumps), also Ouninpohja, '
       + 'Killder, Fafe, the Stadium Super Truck tracks',
     try: 'Drive a stage. Before every big jump (and every deep dip) a yellow board with a black '
-      + 'hump (jump) or trough (dip) stands beside the road, on the outside of the bend or on the '
-      + 'left of a straight. Does it read as "jump ahead" from above in time to lift? Hit one: '
-      + 'it knocks over like a chevron board.',
+      + 'hump (jump) or trough (dip) stands beside the road, one each side. Does it read as "jump '
+      + 'ahead" from above in time to lift? Hit one: it knocks over like a chevron '
+      + 'board. (12-16: smaller, 60 % of the first; one board each side of the '
+      + 'road at the same distance, like real warning signs; a side that is blocked gets none.)',
     wrong: 'A jump with no board, a board on the road or in a crowd or tree, a board you only '
       + 'see when you are already on the crest, a board for a bump you do not feel, or anything '
       + 'different with the switch off.',
@@ -483,7 +484,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'Soon after, another parked car somewhere wakes (a second, silent), backs out and '
       + 'wanders off. Watch the roundabouts and the side roads: a car waits at its line while '
       + 'one is coming. Drive in front of them, beside them and across a roundabout: do they hold '
-      + 'back and wait for you instead of hitting you?',
+      + 'back and wait for you instead of hitting you? SETUP (12-16): the Test Centre setup has '
+      + 'NO AI rows (no VS AI, AI count, difficulty, AI cars, laps, ghost, pits); only a TRAFFIC '
+      + 'slider, OFF to a busy site (its middle, 50 %, is the usual handful). Set OFF: nothing '
+      + 'roams; set high: many cars. Weather and time of day stay.',
     wrong: 'Cars all going the same way in a line round one loop, a road no car ever uses, a '
       + 'site with nothing moving or everything moving, a car that rams you or another car, a car '
       + 'stopped dead on the road or in a lot, two cars locked nose to nose, a car that drives '
@@ -531,6 +535,18 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A car that swerves or lifts on an empty straight, cars that never pass each other, '
       + 'more contact than before, a stopped car or a slow one ploughed into, or anything '
       + 'different with the switch off.',
+  },
+  {
+    id: 'hwtracks',
+    added: '2026-12-16',
+    name: 'Highways listed as tracks: every scenery and road',
+    where: 'Test link + &hwtracks=1: TRACK SELECT, ENDLESS ROADS',
+    try: 'The category card says 15 (3 sceneries x 5 roads), not 1. Open it: Countryside, Deaf '
+      + 'Valley and Getaway Stockholm, each a card saying 5 ROADS; open one: its five roads '
+      + '(motorway, interstate, dual c/way, walled, single lane) as layouts. Pick one: the setup '
+      + 'names that scenery and road, and LAUNCH drives exactly that one.',
+    wrong: 'A count that is not 15, a road that launches the wrong scenery or road, a back button '
+      + 'that goes somewhere odd, or anything different with the switch off.',
   },
   {
     id: 'conekerb',
