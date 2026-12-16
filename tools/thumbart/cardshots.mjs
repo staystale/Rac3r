@@ -1,0 +1,56 @@
+// tools/thumbart/cardshots.mjs - THE TRACK-SELECT CARDS OF THE THUMBNAIL SAMPLES, switch off and
+// on, at both phone sizes: TEST MODE, each sample's category, the card scrolled into view; a
+// whole-screen picture and one of the card, written to OUT (default ./dp-cards) as
+// <mode>-<WxH>-<level id>.png.
+//   CHECK_PORT=8097 OUT=dir node tools/thumbart/cardshots.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const OUT = path.resolve(process.env.OUT || 'dp-cards');
+const SAMPLES = [
+  { id: 'castle-cum', category: 'CIRCUITS', card: 'Castle Kum' },
+  { id: 'turini-2', category: 'RALLY STAGES', card: 'Hairpin Hullabaloo' },
+  { id: 'dakar-1', category: 'RALLY STAGES', card: 'Sahel Sunrise' },
+];
+const MODES = [['off', ''], ['on', '&thumbart=1']];
+const SIZES = [[844, 390], [390, 844]];
+// ms for the shipped thumbnails to be read and the card to paint
+const SETTLE_MS = 6000;
+
+fs.mkdirSync(OUT, { recursive: true });
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+let failures = 0;
+for (const [mode, extra] of MODES) {
+  for (const [width, height] of SIZES) {
+    for (const sample of SAMPLES) {
+      const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
+        hasTouch: true, deviceScaleFactor: 2 });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (err) => errors.push(String(err)));
+      await page.goto(`${server.url}/?touch=1&guide=0&menu=1${extra}`);
+      await page.waitForFunction('window.__game', null, { timeout: 30000 });
+      await page.waitForTimeout(SETTLE_MS);
+      await page.locator('button', { hasText: 'TEST MODE' }).first().click({ force: true });
+      await page.locator('button.cat', { hasText: sample.category }).first()
+        .click({ force: true });
+      const card = page.locator('button.card', { hasText: sample.card }).first();
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1500);
+      const file = `${mode}-${width}x${height}-${sample.id}`;
+      await page.screenshot({ path: path.join(OUT, file + '.png') });
+      await card.screenshot({ path: path.join(OUT, file + '-card.png') });
+      const box = await card.locator('canvas').first().boundingBox();
+      console.log(file, 'card canvas css px', Math.round(box.width), 'x', Math.round(box.height),
+        'page errors:', errors.length ? errors.join(' | ') : 'none');
+      failures += errors.length;
+      await context.close();
+    }
+  }
+}
+await browser.close();
+server.stop();
+console.log('OUT', OUT);
+process.exit(failures ? 1 : 0);
