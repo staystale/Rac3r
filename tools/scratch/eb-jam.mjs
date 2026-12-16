@@ -10,11 +10,11 @@ const { parkStateOf } = await import('../../src/ai/driverPark.ts');
 const N = +(process.argv[2] || 12), SEED = +(process.argv[3] || 1), SECS = +(process.argv[4] || 600);
 L.setLevel('testcentre');
 const level = L.LEVEL;
-level.learners.moving = [N, N];
+if (!process.env.SHARE) level.learners.moving = [N, N];
 const { BUSY_TOP } = await import('../../src/ai/roamBusy.ts');
-BUSY_TOP.moving = [N, N]; BUSY_TOP.extraParked = +(process.env.EXTRA || 0);
+if (!process.env.SHARE) { BUSY_TOP.moving = [N, N]; BUSY_TOP.extraParked = +(process.env.EXTRA || 0); }
 const traffic = createTraffic({ rnd: parkMiller(SEED * 7919) });
-traffic.reset(null, 0); traffic.parkBays(level.bays); traffic.startRoam(level, process.env.TCBUSY ? 1 : 0.5);
+traffic.reset(null, 0); traffic.parkBays(level.bays); traffic.startRoam(level, process.env.SHARE ? +process.env.SHARE : process.env.TCBUSY ? 1 : 0.5);
 const world = traffic.roamWorld();
 const player = makeCar('hatch-fwd'); player.spec = { ...player.spec, id: 'player' }; reset(player, -280, -210, 0);
 const still = new Map(), touch = new Map();
