@@ -219,7 +219,7 @@ if (wanted('lap')) {   // RUNS laps with the traffic at 100 %
     tally[key] = (tally[key] || 0) + 1;
     const log = await page.evaluate(() => window.__ee.hitLog.join(' ; '));
     const prog = await progress();
-    console.log(`run ${run + 1}: ${text.slice(0, 200)} | learnerHits ${prog ? prog.learnerHits : '?'} | ${log}`);
+    console.log(`run ${run + 1}: ${text.slice(0, 200)} | learnerHits ${prog ? prog.learnerHits : '?'} | last learner contact: ${prog ? prog.lastContact : '?'} | ${log}`);
   }
   console.log('TALLY (fault ' + (FAULT ? 'on' : 'off') + '): ' + JSON.stringify(tally));
 }

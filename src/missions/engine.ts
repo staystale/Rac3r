@@ -41,7 +41,7 @@ interface Run {
   offMax: number; topKmh: number; overMax: number; hitsSeen: number; prevKmh: number;
   struck: number;
   // ?tcfault: the hits a learner car made on you (not counted), and the touches seen so far
-  learnerHits: number; touchesSeen: number;
+  learnerHits: number; touchesSeen: number; lastContact: string;
   // a test's minor faults: the tops (km/h) of each spell over the limit, each wheel-off spell
   spell: number; speedTops: number[]; offTops: number[]; offCounted: boolean;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
@@ -102,7 +102,7 @@ export function startMission(): void {
   run = { mission, t: 0, hits0: game.car.dmgHits || 0, touches0: game.car.dmgTouches || 0,
     coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
     offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
-    struck: 0, learnerHits: 0, touchesSeen: game.car.dmgTouches || 0, spell: 0,
+    struck: 0, learnerHits: 0, lastContact: '', touchesSeen: game.car.dmgTouches || 0, spell: 0,
     speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y) };
@@ -136,13 +136,14 @@ export function noteMissionReset(): void {
 
 /**
  * @returns the step a steps goal is at: the car's share, heading off, advisories, and the hits
- * counted against the run and the hits a learner made on it (tools)
+ * counted against the run, the hits a learner made on it and the numbers of its last contact
+ * with a learner (tools)
  */
 export const missionProgress = (): { step: number; share: number; angleDeg: number;
-  advice: string[]; hits: number; learnerHits: number } | null => (run ? {
+  advice: string[]; hits: number; learnerHits: number; lastContact: string } | null => (run ? {
   step: run.steps.index, share: run.steps.share, angleDeg: run.steps.angleDeg,
   advice: [...run.steps.advice.values()], hits: (game.car.dmgHits || 0) - run.hits0,
-  learnerHits: run.learnerHits } : null);
+  learnerHits: run.learnerHits, lastContact: run.lastContact } : null);
 
 /** @returns the mission is running (its sheet not yet made) */
 export const missionRunning = (): boolean => !!run && !run.sheet;
@@ -213,14 +214,19 @@ function goalMet(active: Run): boolean {
 /**
  * The car's latest contact, if it was with a roaming learner car that made it (contactfault.ts).
  * Always taken off the car, so a note never outlives the step after its contact.
+ * @param active the run
  * @returns true when a learner is at fault for it (?tcfault only)
  */
-function takeLearnerFault(): boolean {
+function takeLearnerFault(active: Run): boolean {
   const note = takeFault(game.car);
   if (!FIX.tcfault || !note) return false;
   const world = game.traffic.roamWorld();
   if (!world || !world.cars.some((roamCar) => roamCar.car === note.other)) return false;
-  return !isAtFault(note.own, note.far);
+  const isYours = isAtFault(note.own, note.far);
+  // (what the numbers were, for the tools)
+  active.lastContact = 'a learner: you closed ' + note.own.toFixed(2) + ' m/s, it closed '
+    + note.far.toFixed(2) + ' m/s: ' + (isYours ? 'yours' : 'its fault');
+  return !isYours;
 }
 
 /**
@@ -229,7 +235,7 @@ function takeLearnerFault(): boolean {
  * @param active the run
  */
 function noteStruck(active: Run): void {
-  const learnerFault = takeLearnerFault();
+  const learnerFault = takeLearnerFault(active);
   const hitsNow = game.car.dmgHits || 0, touchesNow = game.car.dmgTouches || 0;
   if (learnerFault) {
     // (?tcfault: a learner's hit on you is no hit and no touch of yours; the sheet notes it)
