@@ -39,28 +39,26 @@ function findSpot([want, wanted]) {
       const id = field ? field.idAt(pt.x + ox, pt.y + oy) : null;
       mix[id || 'base'] = (mix[id || 'base'] || 0) + 1;
     }
-    const score = (mix[want] || 0);
+    const others = 435 - (mix[want] || 0), score = (mix[want] || 0) * others;
     if (!best || score > best.score) best = { x: pt.x, y: pt.y, heading: pt.heading, mix, score };
   }
   return best;
-}
-
-/** Page side: a picture of the ground and the screen, whole. */
-function grab() {
-  const screen = document.getElementById('c'), ground = document.getElementById('glground');
-  const picture = document.createElement('canvas');
-  picture.width = screen.width; picture.height = screen.height;
-  const gfx = picture.getContext('2d', { willReadFrequently: true });
-  if (ground) gfx.drawImage(ground, 0, 0);
-  gfx.drawImage(screen, 0, 0);
-  const image = gfx.getImageData(0, 0, picture.width, picture.height);
-  return { data: image.data, width: picture.width, height: picture.height };
 }
 
 /** Page side: the row of still pictures, each compared with the last. */
 function runRow([spot, count, axisX, shiftPx, settle]) {
   const game = window.__game, renderer = game.renderer, car = game.car;
   const dpr = renderer.dpr;
+  const grab = () => {
+    const screen = document.getElementById('c'), ground = document.getElementById('glground');
+    const picture = document.createElement('canvas');
+    picture.width = screen.width; picture.height = screen.height;
+    const gfx = picture.getContext('2d', { willReadFrequently: true });
+    if (ground) gfx.drawImage(ground, 0, 0);
+    gfx.drawImage(screen, 0, 0);
+    const image = gfx.getImageData(0, 0, picture.width, picture.height);
+    return { data: image.data, width: picture.width, height: picture.height };
+  };
   const rows = [];
   let prev = null, worst = null;
   const settleHere = (x, y) => {
