@@ -135,7 +135,8 @@ export function stepYield(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehic
 export function isQueueHead(world: RoamWorld, roamCar: RoamCar): boolean {
   for (const other of world.cars) {
     if (other === roamCar || other.stillS <= roamCar.stillS) continue;
-    if (Math.hypot(other.car.x - roamCar.car.x, other.car.y - roamCar.car.y) < QUEUE_M) return false;
+    const gap = Math.hypot(other.car.x - roamCar.car.x, other.car.y - roamCar.car.y);
+    if (gap < QUEUE_M) return false;
   }
   return true;
 }
