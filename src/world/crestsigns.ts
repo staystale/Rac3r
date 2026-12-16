@@ -26,6 +26,7 @@ import { VERT_G } from '../vehicle.ts';
 import { LANDING_AIR } from '../physics/steepground.ts';
 import { LOAD_MAX } from '../physics/tyres.ts';
 import { heightAt } from './terrain.ts';
+import { setActiveLevel } from './state.ts';
 import { onTrackSmooth, querySubtrack } from './tyrewall.ts';
 import type { Cone, Level, Prop, Subtrack } from './types.ts';
 
@@ -342,4 +343,6 @@ export function crestSignPass(level: Level): void {
   const spots = severeSpots(roadHeights(sub, courseEndOf(level, sub)), SIGN_SPEED_MPS, closed);
   level.cones = [...(level.cones || []),
     ...signsFor(sub, spots, level.props || [], level.cones || [], closed)];
+  // (state.ts holds the level's lists by reference: point it at the new one)
+  setActiveLevel(level);
 }
