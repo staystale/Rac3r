@@ -31,11 +31,22 @@ export type MissionStep = MissionStepBase & (
     maxKmh: number; tolM: number; fold?: boolean; backIn?: boolean; keepOut?: MissionBox[];
     crossShare?: number; adviseDeg?: number; adviseShare?: number; botchStillS?: number;
     botchDeg?: number }
-  // reach: the car mostly in the box, under maxKmh
-  | { kind: 'reach'; box: MissionBox; minShare: number; maxKmh: number }
+  // reach: the car mostly in the box, under maxKmh (for stillS s, when given)
+  | { kind: 'reach'; box: MissionBox; minShare: number; maxKmh: number; stillS?: number }
+  // weave: a cone of a slalom, the line through x, y (the cone) square to heading: the car's
+  // middle must cross it within spanM of the cone and on the other side of it than the last
+  // cone (the first cone either side); a cone left out or a side repeated fails
+  | { kind: 'weave'; x: number; y: number; heading: number; spanM: number; catchM: number }
+  // hill: stop with the car mostly in the box (a hill start's), still for stillS, then pull away
+  // and drive on thenM m: rolling back more than rollM m while pulling away is a minor fault
+  | { kind: 'hill'; box: MissionBox; minShare: number; stillS: number; maxKmh: number;
+    thenM: number; rollM: number }
   // gate: the car's middle crosses the line through x, y (square to heading) between its posts,
-  // wid m apart, going the way heading points; the line is watched catchM m past each post
-  | { kind: 'gate'; x: number; y: number; heading: number; wid: number; catchM: number });
+  // wid m apart, going the way heading points; the line is watched catchM m past each post.
+  // soft: a checkpoint of a route (crossing it out of order, or wide of it, is no miss: the
+  // route simply waits); slowKmh: crossing it faster than that is a minor fault, worded slowText
+  | { kind: 'gate'; x: number; y: number; heading: number; wid: number; catchM: number;
+    soft?: boolean; slowKmh?: number; slowText?: string });
 
 /** What fails a mission: every field is optional, an absent one is not checked. */
 export interface MissionRules {
@@ -51,6 +62,9 @@ export interface MissionRules {
   // a wheel on a surface not in `surfaces` for more than graceS seconds in a row fails; a
   // shorter spell is an advisory
   road?: { surfaces: string[]; graceS: number };
+  // a TEST's minor faults: every advisory is one minor and this many of them fail it; the speed
+  // and road rules then count each spell as one minor, not the total
+  minors?: number;
 }
 
 /** A walkthrough card opened once when the car comes within `toGoalM` of the goal. */
@@ -73,7 +87,7 @@ export interface Mission {
 
 /** Why a mission ended. */
 export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'overrun' | 'speed'
-  | 'road' | 'lines' | 'gate' | 'botched';
+  | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors';
 
 /** One line of the end sheet. */
 export interface SheetLine { label: string; value: string; ok: boolean; advisory?: boolean }

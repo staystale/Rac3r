@@ -29,7 +29,8 @@ import { allLanes, ringPoints, ROAD_M } from './tcroads.ts';
 import { areaBumps, areaPaint, areaZones, reverseSlalomCones } from './tcareas.ts';
 import { roadMarkings } from './tcmarks.ts';
 import { testCentreLearners } from './tclearners.ts';
-import { missionCones, missionPaintOf, reserveMissionBays } from '../../missions/testcentre.ts';
+import { missionCones, missionPaintOf, missionProps, reserveMissionBays }
+  from '../../missions/testcentre.ts';
 import { signProps, streetLamps, islandChevrons } from './tcsigns.ts';
 import { buildingProps, dressBarriers, hedgeBeds, treeProps } from './tcdress.ts';
 import type { Level } from '../types.ts';
@@ -54,7 +55,7 @@ export function buildTestCentre(): Level {
   ring.noLines = true;
   const marks = roadMarkings(ring);
   const props = [...buildingProps(), ...signProps(marks.entries), ...islandChevrons(),
-    ...treeProps(lanes, ring)];
+    ...treeProps(lanes, ring), ...missionProps()];
   fillBays(bays, FULL_SHARE, PARKED_SEED);
   // (the missions' own bays stay free, with a car on each side)
   reserveMissionBays(bays);

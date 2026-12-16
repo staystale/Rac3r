@@ -7,6 +7,7 @@ import { addPane, addButton, addElement } from './widgets.ts';
 import { hideMenu, showMenu } from '../menu.ts';
 import { showTrackSelect } from './tracks.ts';
 import { missionById, missionsOf } from '../missions/engine.ts';
+import { missionNumber } from '../missions/testcentre.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission, MissionSheet } from '../missions/types.ts';
 
@@ -34,7 +35,7 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   const panel = addPane(menu, isWide);
   const head = addElement(panel, 'h2', sheet.headline);
   head.style.color = sheet.pass ? '#4fd8ff' : '#ff3a2a';
-  addElement(panel, 'div', 'MISSION ' + sheet.id.replace(/\D/g, '') + ' · ' + sheet.title, 'sub');
+  addElement(panel, 'div', 'MISSION ' + missionNumber(sheet.id) + ' · ' + sheet.title, 'sub');
   const body = isWide ? addElement(panel, 'div', '') : panel;
   if (isWide) body.style.cssText = 'display:flex;gap:16px;align-items:flex-start';
   const left = isWide ? addElement(body, 'div', '') : panel;
@@ -75,7 +76,7 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
 }
 
 /** @returns a mission's short name for a button: its number */
-const shortTitle = (mission: Mission): string => 'MISSION ' + mission.id.replace(/\D/g, '');
+const shortTitle = (mission: Mission): string => 'MISSION ' + missionNumber(mission.id);
 
 /**
  * Shows the MISSIONS list of a level: each mission one button, then BACK.
@@ -95,7 +96,7 @@ export function showMissionList(menu: Menu, levelId: string, launch: (mission: M
       launch(mission);
     }, 'cat');
     const text = addElement(button, 'div', '', 'tx');   // (as the track types' rows)
-    addElement(text, 'span', mission.id.replace(/\D/g, '') + ' · ' + mission.title, 'nm');
+    addElement(text, 'span', missionNumber(mission.id) + ' · ' + mission.title, 'nm');
     addElement(text, 'span', mission.blurb, 'k');
   }
   addButton(menu, panel, '◀ BACK', back);

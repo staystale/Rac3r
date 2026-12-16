@@ -212,6 +212,25 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the switch off.',
   },
   {
+    id: 'tcmissions2',
+    added: '2026-12-16',
+    name: 'Test Centre: the missions get harder, and the full TEST (mission 5)',
+    where: 'Test link + &tcmap=1&tcmissions2=1: TEST GROUNDS, TEST CENTRE, MISSIONS',
+    try: 'The list is now 1 pull away, 2 the lap, 3 the cone slalom, 4 parking, 5 THE TEST. '
+      + 'Mission 3: only cones, no painted line: weave one side, then the other, then drive '
+      + 'forward and stop in the painted box (no reversing). Mission 5: follow the blue signs '
+      + 'at every turn (right out of the forecourt, left at the T, over the zebra slowly, the '
+      + '2nd exit at the roundabout, stop in the hill box and pull away, the 3rd exit at the next '
+      + 'roundabout, right into Park Street, reverse into the marked bay, back by the spine '
+      + 'and the 1st exit, right to the office, stop in its box). A hit, RESET, a knocked cone, '
+      + 'over 35 mph for a second or off the road fails at once; five minor faults (over 30 mph, '
+      + 'a roundabout or the zebra taken fast, rolling back on the hill, a brushed cone, a '
+      + 'crooked park) fail it. Fail 5 and you resit 5 only. Do the signs tell you where to go?',
+    wrong: 'Not knowing where to turn, a sign in the road, a minor listed that you did not '
+      + 'commit, a fail with the wrong reason on the sheet, the sheet text overlapping or cut '
+      + 'off, or anything different with the switch off.',
+  },
+  {
     id: 'tcpark',
     added: '2026-12-14',
     name: 'Test Centre: the AI parks in forward, reverse and parallel bays',
