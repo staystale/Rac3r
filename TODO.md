@@ -14,7 +14,12 @@ RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
 - DI worker/tcroam: TEST CENTRE TRAFFIC REWORK (roam all roads, park anywhere, wake at random; ?tctraffic).
 DONE TONIGHT: Test Centre missions (mission 4 reworked, leniency, advisory sheet) merged; TYRE proposal on the morning page (owner to decide; scratchpad tyre-proposal.md); ?thumbart samples merged (owner to judge the look); speckle investigation merged (not reproduced; likely late tiles; owner questions); ?conekerb merged (the floor-edge clamp); ?crestsign merged (Estonia back to the owner); DRIFT ROUND 6 merged (AI tracks the owner's profile; better at every difficulty, still short of him; NEXT DRIFT: line tracking inside the slide; owner to pick setting A or B); ?ghostdodge merged (AI race, don't swerve; highway window fixed), ?tctraffic ROAMING merged + follow-up (every road, deadlock fixed, parked cars seen); the NEW CARS PASSED (batches 15-17, drift cars, driftspec default; simhash d91abcde...). Merged, on test: ?projtime fairness (plan-pace projections, unfinished penalty 6 % of the uncovered share, live place, draw rule), drift TANDEM FINAL (?driftevent), the drift recorder (?driftrec).
 
-QUEUE, IN ORDER (start each as a slot frees):
+QUEUE, IN ORDER (start each as a slot frees) - OWNER 12-16 MORNING:
+A. THUMBNAILS round 2 (running): redo Dakar simpler, add the tiny track-shape line under each picture right of the text; show the 3.
+B. TEST CENTRE MENU: no AI option ever, a traffic-quantity slider only (like the highway) + CREST SIGNS smaller, one either side of the road.
+C. TYRE RANGE: build the proposal (tiers, per-tyre wear rate, 10 new tyres, 5 brands) behind a switch.
+D. MISSION 5: the full test (test-centre.md section 3), on the mission engine with the leniency rules.
+(Older numbered queue below is done unless marked.)
 1. (RUNNING, worker DI) TEST CENTRE TRAFFIC REWORK (owner 12-15: "not convinced": the two fixed loops read as a race round the site): cars ROAM - each picks random destinations across ALL the site's roads; they PARK in any lot (forward / reverse / parallel, the shared park core), engine off, wait a random time; ANY parked car can wake and become traffic; when one parks another wakes after a random delay (a natural balance); learner pace, give way, never racing. Built on the existing parker + parkedsys wake (no second system).
 2. DRIFT ROUND 6 STEP 2: the AI learns from the owner's 16 recorded runs (9 finished, 7 mistakes; tools/drifttrace.mjs).
 3. CREST / DIP WARNING SIGNS (?crestsign, worker DK, built, on the owner's test list; see NOTES): the owner's phone test decides; then Estonia back to the owner.
