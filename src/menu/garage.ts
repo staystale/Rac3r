@@ -38,14 +38,15 @@ import { raceTyreOf } from '../racegrip.ts';
 interface PickEntry { car: RosterRow; build: boolean }
 
 /**
- * Whether a road version's saved levels are its race levels (?buildlist).
+ * Whether a road version's saved levels are its race levels or better (?buildlist): a build the
+ * player upgraded further is still its build (upgrades are never locked).
  * @param profile the profile (its test-garage levels)
  * @param carId the car
- * @returns true at race levels
+ * @returns true at race levels or above
  */
 function atRaceLevels(profile: Menu['profile'], carId: string): boolean {
   const race = rallyLevels(carId), saved = levelsOf(carId, (profile.levels || {})[carId]);
-  return !!race && !!saved && STAT_NAMES.every((stat) => saved[stat] === race[stat]);
+  return !!race && !!saved && STAT_NAMES.every((stat) => saved[stat] >= race[stat]);
 }
 
 /**
@@ -200,7 +201,7 @@ function addPaintButton(menu: Menu, buttonRow: HTMLElement, isRims = false): () 
  */
 function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
   addButton(menu, buttonRow, 'UPGRADES',
-    () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)), '', FIX.buildlist);
+    () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)));
 }
 
 /**
@@ -212,8 +213,7 @@ function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
  */
 function addGarageSections(menu: Menu, parent: HTMLElement, carId: string, repaint: () => void) {
   addStatSections(menu, parent, carId, { open: (stat) => showUpgrades(menu, carId,
-    () => showGarage(menu), stat), openTyres: () => showTyreShop(menu), repaint,
-    specLocked: FIX.buildlist });
+    () => showGarage(menu), stat), openTyres: () => showTyreShop(menu), repaint });
 }
 
 /** Which car a picker moves: get the id, set a new one. */

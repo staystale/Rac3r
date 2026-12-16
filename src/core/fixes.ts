@@ -230,7 +230,8 @@ export const FIX = {
   // the Test-mode garage (BTCC, GT3, Group B ...) also list the road cars eligible for them (the
   // class's builds, carclass.ts) at race spec under their race names, each car once in a list;
   // picking one drives it at its race levels, picking it from its road class at stock. The
-  // Test-mode garage's UPGRADES controls are locked (Story is where levels change). The AI field
+  // Test-mode garage's UPGRADES are never locked (owner 12-16; a build upgraded further stays
+  // its build). The AI field
   // of a series draws from the same list at race spec
   buildlist: atLoad('buildlist'),
   // ?racegrip=1 (owner 12-14): a road version at its race levels gets its series' race tyre through
