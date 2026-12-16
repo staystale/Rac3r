@@ -47,6 +47,7 @@ export const PICTURES = {
   'hw-countryside': five.drawCountryside,
   'hw-canyon': five.drawDeafValley,
   'hw-stockholm': five.drawStockholm,
+  highway: five.drawEndlessHighway,
 };
 
 export const ALSO = {

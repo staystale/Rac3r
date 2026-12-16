@@ -139,3 +139,31 @@ export function drawStockholm() {
   }
   return pic;
 }
+
+/**
+ * The ENDLESS ROADS card: a motorway running dead straight to a low sun on the horizon at dusk,
+ * lamp posts shrinking into the distance and flat land either side - the road that never ends.
+ * No vehicles (owner 12-16: no cars in any track picture).
+ * @returns the picture
+ */
+export function drawEndlessHighway() {
+  const pic = newPicture();
+  skyBands(pic, ['#2c2a4a', '#5a3c6a', '#a8526a', '#e8845a', '#f6c070'], [7, 13, 19, 24, 28]);
+  sun(pic, 48, 27, 6, '#fff0b8', '#f8d888');
+  // the far land: a low dark ridge either side of the sun, then flat fields
+  hill(pic, [[0, 27], [18, 25], [36, 27], [60, 27], [78, 24], [96, 26]], '#3a2c44');
+  pic.rect(0, 28, 96, 32, '#4c4a3c');
+  for (let y = 30, wide = 1; y < 60; y += wide + 3, wide += 1) pic.rect(0, y, 96, wide, '#5a5846');
+  motorway(pic, 48, 28, 6, 90);
+  // lamp posts: pairs on both verges, closer and taller toward the bottom, each with a lit head
+  for (const reach of [0.12, 0.22, 0.36, 0.56, 0.84]) {
+    const foot = 28 + reach * 32, tall = 2 + Math.round(reach * 16);
+    for (const side of [-1, 1]) {
+      const x = Math.round(48 + side * (4 + reach * 50));
+      pic.rect(x, foot - tall, 1, tall, '#1c1a24');
+      pic.rect(side < 0 ? x : x - 1, foot - tall, 2, 1, '#1c1a24');
+      pic.rect(side < 0 ? x + 1 : x - 1, foot - tall + 1, 1, 1, '#ffe08a');
+    }
+  }
+  return pic;
+}
