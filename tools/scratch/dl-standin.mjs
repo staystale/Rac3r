@@ -57,9 +57,9 @@ function drive([frames, from, speed, shots, blocks]) {
     sgfx.imageSmoothingEnabled = true; sgfx.imageSmoothingQuality = 'high';
     sgfx.drawImage(picture, 0, 0, small.width, small.height);
     return { data: sgfx.getImageData(0, 0, small.width, small.height).data, w: small.width, h: small.height,
-      scale: picture.width / renderer.W };
+      scale: picture.width / renderer.W, picture };
   };
-  let lastBlocks = null, lastCam = null;
+  let lastBlocks = null, lastCam = null, worstPics = null;
   const popped = [];
   const comparePops = (frame) => {
     const now = blocksOf(), cam = [renderer.cam.x, renderer.cam.y, renderer.PPM];
@@ -79,6 +79,9 @@ function drive([frames, from, speed, shots, blocks]) {
         if (!best || changed < best.changed) best = { changed, total };
       }
       if (best.changed > 0) popped.push({ frame, changed: best.changed, total: best.total });
+      if (shots && best.changed > 8 && (!worstPics || best.changed > worstPics.changed)) {
+        worstPics = { changed: best.changed, frame, prev: lastBlocks.picture.toDataURL('image/png'), now: now.picture.toDataURL('image/png') };
+      }
     }
     lastBlocks = now; lastCam = cam;
   };
@@ -112,7 +115,7 @@ function drive([frames, from, speed, shots, blocks]) {
         resolve({ frames, standFrames, runs, tiles: end.tilesPainted - painted0,
           tileMs: end.tileMs - ms0, zooms: [...zooms], steps: [...steps],
           median: times[Math.floor(times.length / 2)], p95: times[Math.floor(times.length * 0.95)],
-          pictures, popped });
+          pictures, popped, worstPics });
       }
     };
     raf(tick);
@@ -137,7 +140,9 @@ try {
   await page.waitForTimeout(4000);
   const out = await page.evaluate(drive, [+opt('--frames', '600'), +opt('--from', '200'),
     +opt('--speed', '40'), +opt('--shots', '0'), process.argv.includes('--blocks')]);
-  const { pictures, popped, ...numbers } = out;
+  const { pictures, popped, worstPics, ...numbers } = out;
+  mkdirSync(OUT, { recursive: true });
+  if (worstPics) for (const kind of ['prev', 'now']) writeFileSync(`${OUT}/${level}-${W}x${H}-${opt('--tag', 'run')}-blockpop-${kind}-f${worstPics.frame}.png`, Buffer.from(worstPics[kind].split(',')[1], 'base64'));
   if (popped.length) console.log(`block pops: ${popped.length} frames of ${out.frames}; worst ${JSON.stringify(popped.reduce((a, b) => (b.changed > a.changed ? b : a)))}; first ${JSON.stringify(popped.slice(0, 8))}`);
   console.log(`${level} ${W}x${H} [${query}] speed ${opt('--speed', '40')} m/s CPU x${process.env.CPU || 4}:`,
     JSON.stringify(numbers), 'errors', errors.length);
