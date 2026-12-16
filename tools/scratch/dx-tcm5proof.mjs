@@ -315,13 +315,14 @@ const legOut = [[-185, -100, 5], [-165, -100, 5], [-156, -100, 3.2], [-151.5, -9
   [-132, -2, 6], [-100, -2, 7], [-70, -2, 7]];
 // m/s: round a roundabout's circle (the entry may be faster, to earn a minor)
 const ARC_MPS = 5;
+const arcSpeed = (entryMps) => (entryMps > 6 ? 6.5 : ARC_MPS);
 const legToHill = (zebraMps, roundMps) => [[-64, -2, zebraMps], [-56, -2, zebraMps],
   [-40, -2, 5], [-27, -2, roundMps],
-  ...arc(0, 0, 17, 187, 353, 16).map((pt) => [pt[0], pt[1], Math.min(roundMps, ARC_MPS)]),
+  ...arc(0, 0, 17, 187, 353, 16).map((pt) => [pt[0], pt[1], arcSpeed(roundMps)]),
   [24, -2, 5], [40, -2, 6], [51, -2, 2.5], [57.5, -2, 1]];
 const legHillOn = withV([[57.5, -2, 3], [64, -2, 4], [80, -2, 6], [120, -2, 7], [165, -2, 6]], 6);
 const legEastRound = (roundMps) => [[165, -2, 6], [172, -2, roundMps], [178, -2, roundMps],
-  ...arc(200, 0, 14, 188, 430, 24).map((pt) => [pt[0], pt[1], Math.min(roundMps, ARC_MPS)]),
+  ...arc(200, 0, 14, 188, 430, 24).map((pt) => [pt[0], pt[1], arcSpeed(roundMps)]),
   [206.5, 20, 5], [205, 29, 5.5], [203.6, 36, 5.5], [202.3, 48, 5], [201.8, 56, 4], [199.5, 61.5, 3.5],
   [196, 63.3, 3.2], [190, 63.8, 3.5],
   [170, 63.8, 6], [150, 63.8, 5], [140, 63.8, 3]];
@@ -338,7 +339,7 @@ const legPullOut = (roundMps) => withV([[130.2, 66.4, 1.5], [128, 65.8, 2], [125
   [115, 63.8, 4], [100, 63.8, 6], [60, 63.8, 7], [20, 63.8, 7], [10, 63.8, 4], [5, 63.7, 3.5],
   [1, 63.4, 3], [-1.2, 61, 3], [-2, 57, 4], [-2, 45, 6], [-2, 34, 6], [-2, 30, roundMps], [-2, 25, roundMps]], 5);
 const legBack = (zebraMps, roundMps) => [
-  ...arc(0, 0, 17, 93, 177, 10).map((pt) => [pt[0], pt[1], Math.min(roundMps, ARC_MPS)]),
+  ...arc(0, 0, 17, 93, 177, 10).map((pt) => [pt[0], pt[1], arcSpeed(roundMps)]),
   [-24, 2, 5], [-40, 2, 5], [-54, 2, zebraMps], [-66, 2, zebraMps], [-80, 2, 6], [-130, 2, 7],
   [-140, 2, 5], [-146, 1.5, 3.5], [-150, -2, 3], [-151.5, -8, 4], [-151.5, -30, 7],
   [-151.5, -70, 7], [-151.3, -90, 5], [-149, -97, 3.5], [-143, -100, 3], [-135, -100, 2.5],
@@ -458,9 +459,9 @@ await scenario('tc6', 'm3_reset', /FAILED: YOU USED RESET/, async () => {
 await scenario('tc3', 'm4_park_pass', /PASSED/, async () => { await runLegs([...legsA, ...legsRoad, ...legsB]); }, 60);
 await scenario('tc5', 'm5_pass', /PASSED/, () => testDrive(), 60);
 await scenario('tc5', 'm5_minors4', /PASSED, 4 MINOR FAULTS/, () => testDrive({ zebra: 7.5,
-  round: 8.8, zebra2: 4 }), 60);
+  round: 8.6, zebra2: 4 }), 60);
 await scenario('tc5', 'm5_minors5', /FAILED: TOO MANY MINOR FAULTS[\s\S]*MINOR FAULTS 5/, () => testDrive({
-  zebra: 7.5, round: 8.8 }), 60);
+  zebra: 7.5, round: 8.6 }), 60);
 await scenario('tc5', 'm5_contact', /FAILED: YOU HIT SOMETHING/, () => drive(P([[-185, -100, 5],
   [-150, -124, 9]]), 30), 40);
 await scenario('tc5', 'm5_reset', /FAILED: YOU USED RESET/, async () => {
