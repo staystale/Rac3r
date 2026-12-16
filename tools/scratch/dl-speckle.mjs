@@ -51,7 +51,7 @@ async function measure([frames, keep, from, speed, warm]) {
     window.__rt.step(1);
     if (frame < 0) continue;
     const image = grab(), pixels = image.data;
-    const devPerMetre = renderer.PPM * renderer.dpr * blockPx;
+    const devPerMetre = renderer.PPM * (screen.width / renderer.W);
     const now = { x: renderer.cam.x, y: renderer.cam.y, ppm: renderer.PPM, step: renderer.tileStats.lastStep,
       pixels, devPerMetre };
     if (prev && prev.ppm === now.ppm && prev.step === now.step) {
@@ -72,7 +72,24 @@ async function measure([frames, keep, from, speed, warm]) {
         }
         if (!best || diff < best.diff) best = { diff, total, shiftX, shiftY };
       }
-      rows.push({ frame, diff: best.diff, total: best.total, kph: Math.hypot(game.car.vx, game.car.vy) * 3.6,
+      // POPS: a pixel with no match within 2 device px of where the move puts it (a sub-pixel
+      // slide of the same picture matches; a speckle that appeared or vanished does not)
+      let pops = 0, popTotal = 0;
+      for (let y = 40; y < height - 40; y += 3) for (let x = 40; x < width - 40; x += 3) {
+        const a = (y * width + x) * 4;
+        let found = false;
+        for (let oy = -2; oy <= 2 && !found; oy++) for (let ox = -2; ox <= 2 && !found; ox++) {
+          const px = x - best.shiftX + ox, py = y - best.shiftY + oy;
+          if (px < 0 || py < 0 || px >= width || py >= height) { found = true; break; }
+          const b = (py * width + px) * 4;
+          if (Math.abs(pixels[a] - prev.pixels[b]) + Math.abs(pixels[a + 1] - prev.pixels[b + 1])
+            + Math.abs(pixels[a + 2] - prev.pixels[b + 2]) <= 30) found = true;
+        }
+        popTotal++;
+        if (!found) pops++;
+      }
+      best.strict = best.diff; best.diff = pops; best.total = popTotal;
+      rows.push({ frame, strict: best.strict, diff: best.diff, total: best.total, kph: Math.hypot(game.car.vx, game.car.vy) * 3.6,
         shift: [best.shiftX, best.shiftY], x: game.car.x, y: game.car.y });
       if (keep && (!window.__worst || best.diff > window.__worst.diff)) {
         window.__worst = { diff: best.diff, frame, shiftX: best.shiftX, shiftY: best.shiftY,
