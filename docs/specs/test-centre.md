@@ -640,3 +640,31 @@ zebra again > right up the service road > STOP in the forecourt's stop box (the 
 Engine additions (one engine): `MissionRules.minors`; steps `weave`, `hill` (stop, still, pull away,
 roll-back measured along the road) and, on gates, `soft` (a checkpoint of a route: crossing it out of order is no
 miss), `slowKmh` / `slowText` (a minor for crossing it too fast); `reach.stillS`. Reasons `weave` and `minors`.
+
+MEASURED (tools/scratch/dx-tcm5proof.mjs on the second PC, the real game, scripted driver; pictures in the
+worker's scratchpad only):
+- Mission 1 passes in 13.4 s, mission 2 in 138.2 s (1 advisory: a wheel off 0.3 s; with roaming learner traffic a
+  run can be hit by a learner car, as before), mission 3 (the slalom) in 32.5 s, mission 4 (parking) in 160-163 s
+  with 2 advisories.
+- Slalom fails: both cones on one side = FAILED: YOU DID NOT WEAVE THE CONES (SLALOM 1 OF 5); driving 14 m wide =
+  the same (0 OF 5); straight through the line = FAILED: YOU KNOCKED A CONE; RESET = FAILED: YOU USED RESET.
+- Mission 5, scripted drive, traffic off: PASSED in 275 s, ROUTE ALL 14, HILL START DONE (no roll-back minor),
+  PARALLEL PARK 100 % and 3 degrees, THE OFFICE DONE; the drive collected 2 minors of its own (a light touch and
+  a wheel off for 1.7 s at a roundabout), listed as PASSED, 2 MINOR FAULTS. With the zebra taken at 16-17 mph
+  (over its 12 mph) the sheet adds THE ZEBRA TAKEN TOO FAST: 16 MPH, PASSED, 3 and 4 MINOR FAULTS; with the minors
+  at 5 it is FAILED: TOO MANY MINOR FAULTS with all five listed (MINOR FAULTS 5 (FAIL AT 5)).
+- Majors, each from the start with its own sheet reason: a hit FAILED: YOU HIT SOMETHING (HITS 1); RESET FAILED:
+  YOU USED RESET; a cone knocked FAILED: YOU KNOCKED A CONE; 37 mph for 1 s FAILED: OVER THE SPEED LIMIT (OVER 35
+  MPH 1.0 S) with OVER 30 MPH (TOP 37 MPH) as a minor; over 2 s on grass FAILED: OFF THE ROAD (2.0 S); standing 4 s
+  half-way in the bay FAILED: BADLY PARKED (PARALLEL PARK 22 % IN, 42 degrees off).
+- Roundabouts taken fast with the scripted driver (8.6-9.5 m/s) slide wide on the 17 m circle: the minor is
+  earned, but the car leaves the road; a careful player brakes before the give-way line.
+- The old-order save (tc1, tc2, tc3, tc4 seen) under the switch: the list is tc1, tc2, tc6, tc3, tc5 with cards
+  seen true, true, false, true, false: parking keeps its seen card, the new slalom and the test show theirs once.
+- The sheet text-overlap check (a Range per text node, any two overlapping or running off the screen) is clean on
+  the sheets at 844x390 and 390x844, including a test sheet with 3-5 minors (landscape: the minors run full width
+  under the table).
+- _fmload with &tcmap=1&tcpark=1&parkedsys=1&tcmissions2=1: 0 page errors at both sizes. worldhash
+  ca54ba4d6066f76790b17210974c61c4acbde53ea161aa90edc21f9dacb181d2 and simhash e5d593308a5e17ac3ee2926ff07ca88d1e6f2e5ae927d7294215583dc38c7026
+  with the switch off (the same as the base 870147db); with ?tcmap=1 the testcentre line is 66e02a8ddfbacc6c on the
+  base and on this branch.
