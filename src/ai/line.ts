@@ -780,7 +780,7 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
       * GRAVITY * radius;
     speed[i] = Math.min(95, Math.sqrt(steady));
   }
-  boostHairpins(path, speed);
+  boostHairpins(path, speed, paceK);
   // (a branch ends on its main line's speed; an open MAIN line - the highway's - has no rejoin)
   if (!path.closed && main && main !== path)
     speed[count - 1] = Math.min(speed[count - 1],

@@ -17,13 +17,13 @@ import type { AiCar, CircuitState, RacingLine, Traits } from "./types.ts";
 type Corner = RacingLine["corners"][number];
 
 // the plan's apex speed (m/s) under which a bend is a handbrake bend, the turn (rad) it must make
-const HAIRPIN_V = 11.5, HAIRPIN_TURN = 1.75;
+const HAIRPIN_V = 10.5, HAIRPIN_TURN = 1.75;
 // the lead before the apex (s of the car's speed, + m), the longest pull (s), the yaw margin on the
 // rate the bend needs, the speed (m/s) under which no pull is made
 const LEAD_S = 0.8, LEAD_M = 3, PULL_MAX_S = 0.6, YAW_MARGIN = 1.3, MIN_SPEED = 7;
 // the weak driver's slips: the share of the pulls mistimed at skill 0, the pull's length then, and
 // how far the moment moves (share of the lead)
-const SLIP_SHARE = 0.4, LONG_PULL = 1.8, SHORT_PULL = 0.35, EARLY_SPREAD = 0.5;
+const SLIP_SHARE = 0.4, LONG_PULL = 1.4, SHORT_PULL = 0.5, EARLY_SPREAD = 0.5;
 // the share of the plan's apex speed a bend is taken at: the brakes bring the car to it in a
 // straight line and the pull rotates it, instead of the grip holding it round the radius
 const BOOST = 1.6;
@@ -63,6 +63,9 @@ export function isHairpin(angle: number, apexSpeed: number): boolean {
 function gripShare(grip: number): number {
   return Math.max(0, Math.min(1, (grip - LOOSE_MU) / (GRIPPY_MU - LOOSE_MU)));
 }
+
+/** The corners of each speed plan that are handbrake bends for its car and pace (boostHairpins). */
+const BENDS = new WeakMap<object, Set<number>>();
 
 /** The factor the plan's speed through a handbrake bend is raised by on ground of this grip. */
 function boostAt(grip: number): number {
@@ -108,14 +111,20 @@ function cornerAhead(line: RacingLine, nearIdx: number, lead: number): number {
  * braking pass then brakes for it as for any corner.
  * @param path the path planned (the racing line has its corners)
  * @param speed m/s at each point, the grip plan's (changed in place)
+ * @param paceK the pace dial's multiplier on the corner grip (the bend is judged on the grip's own
+ *   speed, not the driver's)
  */
 export function boostHairpins(path: { pts: { mu: number }[]; n: number; sp: number },
-  speed: Float64Array): void {
+  speed: Float64Array, paceK: number): void {
   const line = path as unknown as Partial<RacingLine>;
   if (!FIX.aihandbrake || !line.corners || !line.cid) return;
-  const whole = line as RacingLine;
+  const whole = line as RacingLine, bends = new Set<number>();
+  BENDS.set(speed, bends);
   line.corners.forEach((corner, cornerId) => {
-    if (!isHairpin(angleOf(whole, corner, cornerId), speed[corner.apex])) return;
+    const gripSpeed = speed[corner.apex] / Math.sqrt(paceK);
+    if (!isHairpin(angleOf(whole, corner, cornerId), gripSpeed)
+      || !gripShare(whole.pts[corner.apex].mu)) return;
+    bends.add(cornerId);
     for (let idx = corner.start; whole.cid[idx] === cornerId; idx = (idx + 1) % whole.n)
       speed[idx] = Math.min(95, speed[idx] * boostAt(whole.pts[idx].mu));
   });
@@ -164,10 +173,9 @@ export function createHairpinTurn(state: CircuitState, line: RacingLine, traits:
     if (speed < MIN_SPEED) return null;
     const lead = LEAD_S * speed + LEAD_M, cornerId = cornerAhead(line, nearIdx, lead * 1.5);
     if (cornerId < 0) return null;
-    const corner = line.corners[cornerId], apexMu = line.pts[corner.apex].mu;
-    // (the plan already raised through the bend: the grip's own speed is what makes it one)
-    const gripSpeed = plan[corner.apex] / boostAt(apexMu);
-    if (!isHairpin(angleOf(line, corner, cornerId), gripSpeed) || !gripShare(apexMu)) return null;
+    // (the bends the plan was raised through: judged on the grip's own speed, as it was planned)
+    if (!BENDS.get(plan)?.has(cornerId)) return null;
+    const corner = line.corners[cornerId];
     const here = held && held.corner === cornerId ? held : state.hp = meet(cornerId);
     const toApex = ((corner.apex - nearIdx + line.n) % line.n) * line.sp;
     if (here.done || toApex > lead * here.early) return 0;
