@@ -95,10 +95,9 @@ export const GAINS = { thr0: 0.6, kd: 0.4, kv: 0.784, kdd: 0.059, kb: 1.339, kbd
   sVfrom: 9, sVfull: 12, sAfull: 7, sAzero: 11, sMin: 0.35,
   // THE AI THAT LEARNS FROM THE OWNER (ai/driftLearn.ts): learn 1 = the targets come from his
   // profile; the lnX are the shares of it (mistakes, handbrake places, angle, tolerance band,
-  // speed)
-  // and lnHand 1 = the handbrake at his places in place of the start and add-angle pulls; lnLead
-  // = the s ahead his slip is read at (the flick starts early)
-  learn: 1, lnMist: 1, lnPull: 1, lnAngle: 1, lnBand: 1, lnSpeed: 1, lnHand: 1,
+  // speed); lnHand 1 = the handbrake at his places in place of the start and add-angle pulls
+  // (2: both); lnLead = the s ahead his slip is read at (the flick starts early)
+  learn: 1, lnMist: 1, lnPull: 1, lnAngle: 1.15, lnBand: 1, lnSpeed: 1, lnHand: 2,
   lnLead: 0.6 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
@@ -480,7 +479,8 @@ function ownerSide(ref: DriftRef, path: number): number {
 function ownerHand(ref: DriftRef, car: AiCar, own: number): number {
   const learn = ref.learn;
   if (!learn || !(GAINS.lnHand || learn.kind === 'hand')) return own;
-  return (car.spec.drive ?? 1) < 0.5 ? learn.hand : own;
+  if ((car.spec.drive ?? 1) >= 0.5) return own;
+  return GAINS.lnHand > 1 ? Math.max(own, learn.hand) : learn.hand;
 }
 
 /**
