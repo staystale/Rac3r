@@ -23,6 +23,8 @@ import type { AiCar, TrafficVehicle } from './types.ts';
 // most), extra cars parked in free bays; measured: tools/scratch/eb-busy.mjs
 // (docs/specs/tctraffic.md section 7)
 export const BUSY_TOP = { moving: [10, 12] as [number, number], extraParked: 120 };
+// ?tcrules: the top aims for what the owner asked, 20-30 moving (docs/specs/tctraffic.md section 8)
+export const RULES_TOP: [number, number] = [20, 30];
 // s between looks at whether too few cars are moving, and the share of the level's wake delays
 // (a busy site wakes cars sooner)
 const BUSY_TOP_UP_S = 1, BUSY_WAKE_SCALE = 0.4;
@@ -57,8 +59,8 @@ export function busyPlanOf(data: Learners, share: number): BusyPlan | null {
   if (!FIX.tcbusy || share <= TRAFFIC_SHARE_MID) return null;
   const along = Math.min(1, (share - TRAFFIC_SHARE_MID) / (1 - TRAFFIC_SHARE_MID));
   const mix = (low: number, top: number) => Math.round(low + (top - low) * along);
-  return { moving: [mix(data.moving[0], BUSY_TOP.moving[0]),
-    mix(data.moving[1], BUSY_TOP.moving[1])],
+  const top = FIX.tcrules ? RULES_TOP : BUSY_TOP.moving;
+  return { moving: [mix(data.moving[0], top[0]), mix(data.moving[1], top[1])],
     extraParked: Math.round(BUSY_TOP.extraParked * along), topUpS: BUSY_TOP_UP_S,
     wakeScale: 1 + (BUSY_WAKE_SCALE - 1) * along };
 }

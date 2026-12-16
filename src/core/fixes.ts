@@ -182,6 +182,13 @@ export const FIX = {
   // once, more parked, filled at the start not after minutes - up to what the roads and bays hold
   // (ai/roamBusy.ts); the low end and 50 % are as before; off, the slider is as it was
   tcbusy: atLoad('tcbusy'),
+  // ?tcrules=1 (with ?tcmap=1, works with ?tcbusy; owner 12-16 night: "add right of way to the
+  // junctions", "20 to 30 cars on the level"): the learner traffic follows the UK rules the player
+  // is tested on, read from the road graph: the LEFT lane on a roundabout, give way to the right
+  // on entering, a side road or a slip road gives way to the road it joins, a right turn gives way
+  // to oncoming cars; and the top of the TRAFFIC slider (with ?tcbusy) aims for 20-30 cars moving
+  // (ai/roadRules.ts); off, the roads are as before
+  tcrules: atLoad('tcrules'),
   // ?tcminimap=1 (with ?tcmap=1): at the Test Centre the minimap shows the SITE'S ROADS around the
   // car (every lane and the ring within the window, from the level's own road data), not the lap's
   // centreline ahead, and the learner cars near you as dots (hud/minimapSite.ts); other levels'

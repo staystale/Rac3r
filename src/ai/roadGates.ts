@@ -6,6 +6,8 @@
 import type { Lane, Level } from '../world/types.ts';
 import type { DrivePoint } from './types.ts';
 import type { RoadGraph } from './roadGraph.ts';
+import { isRuleBusy } from './roadRules.ts';
+import type { WaitOrder } from './roadRules.ts';
 
 // m: a gate's stop line before the entry; a point is at a roundabout within the circle's radius
 // plus this; the largest and smallest closed lane taken for a roundabout, m radius
@@ -21,6 +23,12 @@ const JOIN_LOOK_M = 26, JOIN_GAP_S = 3, JOIN_STAND_M = 7;
 // the cosine of the angle off the junction within which a standing car points at it (queued)
 const QUEUED_COS = 0.7;
 
+/** A line of traffic through a conflict point: the way its cars go, m of road half width. */
+export interface Stream { dx: number; dy: number; halfW: number }
+
+/** A junction rule (?tcrules, ai/roadRules.ts): the conflict point, the streams to give way to. */
+export interface JunctionRule { px: number; py: number; streams: Stream[] }
+
 /** A place a car may have to wait before: a roundabout's entry or a side road's joining. */
 export interface Gate {
   // the route's points: the stop line, and the entry
@@ -32,6 +40,8 @@ export interface Gate {
   radiusM: number;
   // +1 when the circle runs the way an angle (atan2) grows, -1 the other way; 0: a junction
   sense: number;
+  // ?tcrules: the junction's rule, read from the graph (a gate with a rule has sense 0)
+  rule?: JunctionRule;
 }
 
 /** A roundabout of a level: a closed lane's centre and mean radius. */
@@ -207,10 +217,12 @@ function isJoinBusy(gate: Gate, self: GateCar, cars: GateCar[], isQueueIgnored: 
  * @param self the car asking
  * @param cars everyone
  * @param isQueueIgnored true when a standing car pointing at a side road's junction is no hold
+ * @param order who waits at their lines (?tcrules: the order of arrival)
  * @returns true when it must wait
  */
 export function isGateBusy(gate: Gate, entry: DrivePoint, self: GateCar,
-  cars: GateCar[], isQueueIgnored = false): boolean {
+  cars: GateCar[], isQueueIgnored = false, order?: WaitOrder): boolean {
+  if (gate.rule) return isRuleBusy(gate.rule, self, cars, order);
   return gate.sense === 0 ? isJoinBusy(gate, self, cars, isQueueIgnored)
     : isRoundBusy(gate, entry, self, cars);
 }

@@ -3,10 +3,12 @@
 // on each edge so two trips between the same places differ), and that way made into a path a car
 // drives: the node points moved to the left of the road, rounded, set about ROUTE_STEP_M apart,
 // with the speed each point allows (the bends, planned back from the end) and the gates on it.
+import { FIX } from '../core/fixes.ts';
 import type { Level } from '../world/types.ts';
 import { joinGatesOf, roundGatesOf, roundsOf } from './roadGates.ts';
 import type { Gate } from './roadGates.ts';
 import type { RoadGraph } from './roadGraph.ts';
+import { ruleGatesOf } from './roadRules.ts';
 import type { DrivePoint, Path } from './types.ts';
 
 // the share of its length a road no car has passed costs (a trip leans toward undriven roads)
@@ -246,6 +248,23 @@ function bendSpeeds(pts: DrivePoint[], topMps: number, endMps: number): Float64A
 }
 
 /**
+ * The gates of a route's junctions: the side-road joinings of old; with ?tcrules the junction
+ * rules (ai/roadRules.ts), the old joining gate kept only where no rule is made.
+ * @param graph the graph
+ * @param nodes the route's nodes
+ * @param pts the route's points
+ * @returns the gates
+ */
+function junctionGatesOf(graph: RoadGraph, nodes: number[], pts: DrivePoint[]): Gate[] {
+  const joins = joinGatesOf(graph, nodes, pts, ROUTE_STEP_M);
+  if (!FIX.tcrules) return joins;
+  const ruled = ruleGatesOf(graph, nodes, pts, ROUTE_STEP_M);
+  const rest = joins.filter((join) => !ruled.some((rule) =>
+    Math.hypot(rule.centreX - join.centreX, rule.centreY - join.centreY) < 1));
+  return [...ruled, ...rest];
+}
+
+/**
  * Makes a node route into a path.
  * @param graph the graph
  * @param level the level (its roundabouts)
@@ -264,7 +283,7 @@ export function buildRoute(graph: RoadGraph, level: Level, nodes: number[], topM
     total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
   }
   const gates = [...roundGatesOf(pts, ROUTE_STEP_M, roundsOf(level)),
-    ...joinGatesOf(graph, nodes, pts, ROUTE_STEP_M)];
+    ...junctionGatesOf(graph, nodes, pts)];
   return { pts, n: pts.length, closed: false, total, sp: ROUTE_STEP_M, prof: {}, nodes,
     vBend: bendSpeeds(pts, topMps, endMps), gates };
 }

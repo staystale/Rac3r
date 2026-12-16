@@ -7,6 +7,7 @@
 // node of another. Only the roads a car can go round and come back on are kept (the largest
 // strongly connected part, dead-end spurs cut off): a lot's own road and a stub are left to the
 // parking machine, which reaches them from the graph's edge. Made once per level and kept.
+import { FIX } from '../core/fixes.ts';
 import type { Level } from '../world/types.ts';
 import { roundOf } from './roadGates.ts';
 import type { Point } from '../world/types.ts';
@@ -132,7 +133,8 @@ function addRoad(nodes: RoadNode[], centre: Centre, road: number):
   const info = centre.info, first = nodes.length;
   // (a closed road's last point is its first: not made twice)
   const count = centre.pts.length - (info.isLoop ? 1 : 0);
-  const off = info.isRound ? 0 : keepLeftM(info.width);
+  // (?tcrules: the left lane of a roundabout too, the outer one of a clockwise circle)
+  const off = info.isRound && !FIX.tcrules ? 0 : keepLeftM(info.width);
   for (let i = 0; i < count; i++) {
     nodes.push({ x: centre.pts[i][0], y: centre.pts[i][1], off, road, out: [] });
   }

@@ -19,6 +19,8 @@ import { busyPlanOf, carsInWay, clearNodeNear, isQueueHead, parkExtras, stepYiel
 import { clearTakenBays } from './parkPick.ts';
 import { joiningNode, keepRoadTo, randomNode } from './roamRoads.ts';
 import { isGateBusy } from './roadGates.ts';
+import type { WaitOrder } from './roadRules.ts';
+import { FIX } from '../core/fixes.ts';
 import { nearestNode, roadGraphOf } from './roadGraph.ts';
 import type { RoadGraph, RoadNode } from './roadGraph.ts';
 import { buildRoute, findRoute } from './roadRoute.ts';
@@ -92,9 +94,11 @@ function placeOn(route: RoutePath, x: number, y: number, from: number): number {
  * @param roamCar the car
  * @param cars everyone
  * @param isQueueIgnored whether a standing car queued for a junction holds nobody (?tcbusy)
+ * @param order who waits at their lines (?tcrules)
  * @returns m/s (Infinity: free)
  */
-function gateCap(roamCar: RoamCar, cars: TrafficVehicle[], isQueueIgnored: boolean): number {
+function gateCap(roamCar: RoamCar, cars: TrafficVehicle[], isQueueIgnored: boolean,
+  order?: WaitOrder): number {
   const route = roamCar.route!;
   for (const gate of route.gates) {
     const ahead = gate.stopIdx - roamCar.at;
@@ -102,7 +106,8 @@ function gateCap(roamCar: RoamCar, cars: TrafficVehicle[], isQueueIgnored: boole
     const toLine = ahead * route.sp;
     if (toLine > GATE_LOOK_M) continue;
     if (roamCar.holdS > HOLD_MAX_S) continue;
-    if (!isGateBusy(gate, route.pts[gate.entryIdx], roamCar.car, cars, isQueueIgnored)) continue;
+    if (!isGateBusy(gate, route.pts[gate.entryIdx], roamCar.car, cars, isQueueIgnored,
+      order)) continue;
     return Math.sqrt(2 * STOP_MS2 * Math.max(0, toLine - 1));
   }
   return Infinity;
@@ -265,6 +270,11 @@ function putBack(world: RoamWorld, roamCar: RoamCar): void {
  */
 function noteHold(world: RoamWorld, roamCar: RoamCar, isHeld: boolean, dt: number): void {
   if (isHeld && !roamCar.holding) world.stats.holds++;
+  if (!isHeld && roamCar.holdS > 0) {
+    world.stats.holdEnds++;
+    world.stats.holdEndSeconds += roamCar.holdS;
+    world.stats.holdMaxS = Math.max(world.stats.holdMaxS, roamCar.holdS);
+  }
   roamCar.holding = isHeld;
   if (isHeld && roamCar.holdS > HOLD_MAX_S && roamCar.holdS - dt <= HOLD_MAX_S) {
     world.stats.holdTimeouts++;
@@ -302,7 +312,8 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
     startParkIn(roamCar.host, car as unknown as AiCar);
     return;
   }
-  const line = gateCap(roamCar, cars, !!world.busy);
+  if (world.order) world.order.selfWaitS = roamCar.holdS;
+  const line = gateCap(roamCar, cars, !!world.busy, world.order);
   noteHold(world, roamCar, line < cap && line < 1.5 && Math.hypot(car.vx, car.vy) < 1.5, dt);
   driveRoute(roamCar, Math.min(cap, line), dt);
   if (isThere && !roamCar.isParkLeg) roamCar.route = null;
@@ -441,9 +452,10 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
   clearTakenBays();
   if (busy) parkExtras(ctx, level, data, busy.extraParked);
   const world: RoamWorld = { cars: [], graph, level, clock: 0, planAt: 0, scratch: [],
-    draw: ctx.rnd, moving, busy, inWay: [],
+    draw: ctx.rnd, moving, busy, inWay: [], byBody: new Map(),
     balance: { events: [], topUpAt: 0, moving: 0 },
-    stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, stuckPutBacks: 0, yields: 0,
+    stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, holdEnds: 0, holdEndSeconds: 0,
+      holdMaxS: 0, stuckPutBacks: 0, yields: 0,
       wakes: 0, selfWakes: 0, legs: 0, parkLegs: 0, noBay: 0,
       passes: new Uint16Array(graph.nodes.length),
       movingMin: Infinity, movingMax: 0, movingSum: 0, movingSteps: 0 } };
@@ -458,6 +470,12 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
     reset(roamCar.car, node.x, node.y, Math.atan2(next.y - node.y, next.x - node.x));
     world.cars.push(roamCar);
     placed.push(node);
+  }
+  if (FIX.tcrules) {
+    world.order = { selfWaitS: 0, waitOf: (car) => {
+      const other = world.byBody.get(car as TrafficVehicle);
+      return other && other.holding ? other.holdS : 0;
+    } };
   }
   ctx.roam = world;
   rebuildCars(ctx);
@@ -476,6 +494,10 @@ export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle): v
   const cars = world.scratch;
   cars.length = 0;
   cars.push(player, ...ctx.cars);
+  if (world.order) {
+    world.byBody.clear();
+    for (const roamCar of world.cars) world.byBody.set(roamCar.car, roamCar);
+  }
   for (const roamCar of world.cars) stepOne(world, roamCar, cars, dt);
   stepBalance(ctx, world, player);
 }

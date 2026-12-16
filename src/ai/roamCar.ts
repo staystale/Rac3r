@@ -12,6 +12,7 @@ import type { RoutePath } from './roadRoute.ts';
 import { keepRoadTo } from './roamRoads.ts';
 import type { Balance } from './roamBalance.ts';
 import type { BusyPlan } from './roamBusy.ts';
+import type { WaitOrder } from './roadRules.ts';
 import type { Level } from '../world/types.ts';
 import type { Learners } from '../world/learners.ts';
 import type { TrafficVehicle } from './types.ts';
@@ -46,6 +47,10 @@ export interface RoamStats {
   holds: number;
   holdSeconds: number;
   holdTimeouts: number;
+  // the holds that ended (a car went on from a line), their seconds and the longest, s
+  holdEnds: number;
+  holdEndSeconds: number;
+  holdMaxS: number;
   stuckPutBacks: number;
   yields: number;
   wakes: number;
@@ -82,6 +87,9 @@ export interface RoamWorld {
   busy: BusyPlan | null;
   // the cars in a roaming car's way (kept, ai/roamBusy.ts)
   inWay: TrafficVehicle[];
+  // ?tcrules: who waits at a line (the order of arrival), and each body's roaming car (kept)
+  order?: WaitOrder;
+  byBody: Map<TrafficVehicle, RoamCar>;
 }
 
 /**
