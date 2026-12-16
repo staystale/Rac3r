@@ -7,7 +7,6 @@
 // it again. The level gives only Level.bays, its ground and its solids. Phases:
 // ring (driving as the circuit driver) > brake > in > stand > back > out > wait > merge > ring.
 import { parkMiller } from '../core/random.ts';
-import { FIX } from '../core/fixes.ts';
 import { nearestIdx } from './line.ts';
 import { blockerOf } from './revRoom.ts';
 import { buildCourse, followCourse, metresLeft } from './parkFollow.ts';
@@ -530,8 +529,8 @@ function arrived(drv: ParkHost, car: AiCar, park: ParkState) {
   // (a roaming car stays until the site wakes it: ai/roamBalance.ts)
   park.until = drv.roads ? Infinity : drv.state.t + between(park.rnd, STAND_S);
   park.phase = 'stand';
-  // (?parkedsys: the engine goes off in the bay; the request starts it START_S before it leaves)
-  if (FIX.parkedsys) parkCar(car, { request: true }, 'park');
+  // (the engine goes off in the bay; the request starts it START_S before it leaves)
+  parkCar(car, { request: true }, 'park');
 }
 
 /**
@@ -563,7 +562,7 @@ function holdStill(controls: DriveInput) {
 
 /**
  * A car standing in its bay: held, then backing out when its time is up and the aisle is clear.
- * With ?parkedsys the handbrake holds it with its engine off (no brake light); the engine starts
+ * The handbrake holds it with its engine off (no brake light); the engine starts
  * START_S before it is due to leave and it goes once it has started.
  * @param drv the driver
  * @param car the car
@@ -573,13 +572,11 @@ function holdStill(controls: DriveInput) {
  */
 function standStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, park: ParkState, dt: number) {
   holdStill(park.controls);
-  if (FIX.parkedsys) {
-    Object.assign(park.controls, { brake: 0, handbrake: 1 });
-    if (isStanding(car) && drv.state.t >= park.until - START_S) wakeCar(car, { request: true });
-    tickStanding(car, dt);
-  }
+  Object.assign(park.controls, { brake: 0, handbrake: 1 });
+  if (isStanding(car) && drv.state.t >= park.until - START_S) wakeCar(car, { request: true });
+  tickStanding(car, dt);
   if (drv.state.t >= park.until && !aisleBusy(park.pick!, car, ctx.cars)
-    && !(FIX.parkedsys && isStanding(car))) startBack(drv, park);
+    && !isStanding(car)) startBack(drv, park);
 }
 
 /**
@@ -660,7 +657,7 @@ export function parkStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, dt: number): 
   OUT.drive = null;
   const park = parkStateOf(drv), state = drv.state;
   // (any phase but the stand has the engine running)
-  if (FIX.parkedsys && park.phase !== 'stand' && isStanding(car)
+  if (park.phase !== 'stand' && isStanding(car)
     && standingOwner(car) === 'park') releaseCar(car);
   if (!drv.level.bays?.length || ctx.hold) return OUT;
   if (!ringStep(drv, car, ctx, park)) return OUT;

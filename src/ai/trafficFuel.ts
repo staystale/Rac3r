@@ -15,9 +15,8 @@ import type { TrafficCtx } from './trafficCtx.ts';
 import type { DriveEnv } from './trafficLane.ts';
 import { carryKinematic, drivePhysics } from './trafficPhys.ts';
 import { cruise, setSpeed } from './trafficSpawn.ts';
-import { PARKED, roadsideFree } from './trafficBreak.ts';
+import { roadsideFree } from './trafficBreak.ts';
 import type { TrafficCar, TrafficEnt } from './types.ts';
-import { FIX } from '../core/fixes.ts';
 import { START_S, isStanding, parkCar, standingInput, tickStanding } from './standing.ts';
 
 // of the cars put back ahead by a station, the share already at its pumps
@@ -173,8 +172,8 @@ function stepStop(slot: TrafficCar, env: DriveEnv): boolean {
     stop.v = Math.min(slot.vWant, stop.v + AWAY_MS2 * env.dt);
     return share >= 1;
   }
-  if (stop.stopped && FIX.parkedsys) {
-    // (?parkedsys: its engine is off; the timer wakes it once the lane is clear, then 1 s to start)
+  if (stop.stopped) {
+    // (its engine is off; the timer wakes it once the lane is clear, then 1 s to start)
     stop.v = 0;
     // (parked at the end of this step, once: until then it waits)
     if (isStanding(slot.car) && tickStanding(slot.car, env.dt, laneFree(slot, env)) === 'driving') {
@@ -221,10 +220,10 @@ export function driveFuelStop(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, 
     slot.kOff = stop.off;
     carryKinematic(ctx, slot, forecourt, stop.v, 0);
   } else drivePhysics(ctx, slot, forecourt, speed, stop.v, 0,
-    stop.stopped ? (FIX.parkedsys ? standingInput(slot.car) : PARKED) : undefined);
+    stop.stopped ? standingInput(slot.car) : undefined);
   const car = slot.car;
   // (the wait, less the start's own second: the car pulls out when it did before)
-  if (FIX.parkedsys && stop.stopped && !isStanding(car))
+  if (stop.stopped && !isStanding(car))
     parkCar(car, { timer: Math.max(0, (stop.wait ?? 0) - START_S) }, 'fuel');
   car.indicator = stop.stopped ? 0 : (stop.out ? 1 : -1) * handOf(ctx);
   car.hazard = slot.wreck;

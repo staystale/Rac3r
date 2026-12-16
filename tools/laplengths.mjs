@@ -8,14 +8,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// the switch-gated WRC stage Estonia is listed too (its lap is stored for the test links): the
-// switch is read as the level list loads, so it is imported after it is set
-process.env.ESTONIA = '1';
-process.env.HOCKENHEIM = '1';
 const { LEVELS } = await import('../src/world/levels/index.ts');
 const { lapOf } = await import('../src/world/levels/category.ts');
 const { addStageLevels } = await import('../src/stagegen.ts');
-const { dakarStageLevels, DAKAR_STAGES_456 } = await import('../src/dakar.ts');
 
 // the rally stages are added as the game adds them (main.ts); the endless highway has no lap
 addStageLevels();
@@ -24,12 +19,8 @@ const DATA_FILE = fileURLToPath(new URL('../src/world/levels/laplengths.ts', imp
 // m: the stored lengths' rounding (the menu shows km to 2 places, 10 m)
 const ROUND_M = 0.1;
 
-// Pairs-Dakkar 4-6 sit behind ?dakar456 (not in LEVELS on the plain link); their laps are stored
-// too, so the menu on a test link reads them
-const ALL = [...LEVELS, ...dakarStageLevels(DAKAR_STAGES_456)
-  .filter((stage) => !LEVELS.some((level) => level.id === stage.id))];
 const measured = {};
-for (const level of ALL) {
+for (const level of LEVELS) {
   const lapM = lapOf(level);
   if (lapM > 0) measured[level.id] = Math.round(lapM / ROUND_M) * ROUND_M;
 }

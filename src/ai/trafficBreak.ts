@@ -15,7 +15,6 @@ import { carryKinematic, drivePhysics } from './trafficPhys.ts';
 import { setSpeed } from './trafficSpawn.ts';
 import type { TrafficCar, TrafficEnt } from './types.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
-import { FIX } from '../core/fixes.ts';
 import { isStanding, parkCar, standingInput } from './standing.ts';
 
 // a nearside car's chance a second of an issue; the share of the cars put back ahead that come
@@ -28,8 +27,6 @@ const SLOW_MS2 = 2.5, STOP_MS2 = 2.2, PULL_MS = 11, DRIFT_MS = 0.9;
 const SHOULDER_M = 2, VERGE_M = 1.6, LOOK_M = 160, LOOK_STEP_M = 40;
 // m along the roadside kept clear of another stopped car, m across
 const STOP_GAP_M = 30, STOP_ACROSS_M = 2.6;
-// a stopped car's controls: the brakes and the handbrake on
-export const PARKED = { steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0 };
 
 /**
  * Where a car with an issue stops at road distance dist, m off the road's line: the hard
@@ -128,13 +125,13 @@ export function driveBroken(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, sp
   const roadside = { ...env, minOff: Math.min(env.minOff, broke.stopOff) };
   if (!slot.phys) carryKinematic(ctx, slot, roadside, broke.v, 0);
   else {
-    const held = FIX.parkedsys ? standingInput(slot.car) : PARKED;
-    drivePhysics(ctx, slot, roadside, speed, broke.v, 0, broke.stopped ? held : undefined);
+    drivePhysics(ctx, slot, roadside, speed, broke.v, 0,
+      broke.stopped ? standingInput(slot.car) : undefined);
   }
   broke.stopped = broke.stopped || (there && slot.vAl < 0.5);
   const car = slot.car;
-  // (?parkedsys: a car that has broken down has its engine off for good - hazards stay on)
-  if (FIX.parkedsys && broke.stopped && !isStanding(car)) parkCar(car, { none: true }, 'break');
+  // (a car that has broken down has its engine off for good - hazards stay on)
+  if (broke.stopped && !isStanding(car)) parkCar(car, { none: true }, 'break');
   car.indicator = broke.stopped ? 0 : -handOf(ctx);
   car.hazard = broke.stopped || slot.wreck;
   if (broke.stopped) car.brakeLight = 0;

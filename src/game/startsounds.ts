@@ -11,7 +11,6 @@ import { isSirenQuiet } from './sirens.ts';
 import { sfx } from '../audiosfx.ts';
 import { engineKindOf } from '../carlevels.ts';
 import { onEngineStart, type StartingCar } from '../enginestart.ts';
-import { FIX } from '../core/fixes.ts';
 
 /**
  * The start sound's event for a car: by its fuel.
@@ -36,7 +35,7 @@ function playStart(car: StartingCar): void {
   sfx(event, { distM, place: car });
 }
 
-/** Listens for engine starts when ?startsound is on. */
+/** Listens for engine starts. */
 export function registerStartSounds(): void {
-  if (FIX.startsound) onEngineStart(playStart);
+  onEngineStart(playStart);
 }

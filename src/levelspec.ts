@@ -2,19 +2,18 @@
 // fields (carlevels.ts rallyBuildSpec) and, with ?upvariety, its steering lock (upgradevariety.ts
 // steerLockAt): SUSPENSION's upgrade for every car (owner 12-15: knuckles, arms and tie rods; the
 // drift builds' lock is the ladder's, not a separate overlay).
-import { FIX } from './core/fixes.ts';
 import { rallyBuildSpec } from './carlevels.ts';
 import { steerLockAt } from './upgradevariety.ts';
 import type { CarLevels, RallyBuildSpec } from './carlevels.ts';
 
 /**
- * The steering lock a car's SUSPENSION level gives (?upvariety), as a spec field.
+ * The steering lock a car's SUSPENSION level gives as a spec field.
  * @param carId the roster id (an AI's "id#n" too)
  * @param levels its levels
  * @returns {steerMax} or {}
  */
 export function steerLockOf(carId: string, levels: CarLevels | null): { steerMax?: number } {
-  const lock = FIX.upvariety ? steerLockAt(carId, levels) : null;
+  const lock = steerLockAt(carId, levels);
   return lock === null ? {} : { steerMax: lock };
 }
 

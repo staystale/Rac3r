@@ -37,7 +37,6 @@ import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
 import { springColourOf } from './springcolours.ts';
 import { roadTyreLook } from '../roadrows.ts';
-import { FIX } from '../core/fixes.ts';
 
 // what createCars destructures from the renderer and the sprite layers
 interface CarsHelpers {
@@ -304,37 +303,30 @@ function drawExposed(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, sprite:
 }
 
 /**
- * A wheel torn off: on a closed car its snapped remains, on an open car a hub stub (?nostubs:
- * nothing - the arms go with the wheel).
+ * A wheel torn off: on a closed car its snapped remains, on an open car nothing - the arms go
+ * with the wheel.
  */
 function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: RenderCarSpec,
   sprite: CarSprite, wheel: { axleX: number; side: number; halfWidth: number; corner: number },
   body?: CarSprite) {
-  if (!isBare(spec)) {
-    const tyre = tyreBox(spec, wheel.axleX < 0), look = wellArms(spec);
-    // (the arms end inside the body's own outline, before its torn wing is cut)
-    const tuck = body ? { body: body.c, spanPx: Math.max(2, look.widePx) }
-      : undefined;
-    drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid, tuck },
-      (hub, innerY, thrown, maxKink) => {
-        // (the corner's damage kinks the arms that stayed, more on a wider arm)
-        const kinkPx = Math.min(maxKink,
-          Math.round(armKinkPx(car.dmg ? car.dmg[wheel.corner] : 0) * look.widePx / 2));
-        if (tuck) {
-          ctx.save();
-          clipToBodyColumns(ctx, tuck.body);
-        }
-        drawFixedArms(ctx, spec, wheel.axleX, wheel.side, wheel.halfWidth, look,
-          { hub, innerY, thrown, kinkPx });
-        if (tuck) ctx.restore();
-      });
-    return;
-  }
-  if (FIX.nostubs) return;
-  // DAMAGE: wheel gone, a hub stub
-  ctx.fillStyle = '#2b2d33';
-  const { axleX, side, halfWidth } = wheel;
-  ctx.fillRect(Math.round(axleX * SPRITE_PPM) - 2, Math.round(side * halfWidth) - 1, 4, 2);
+  if (isBare(spec)) return;
+  const tyre = tyreBox(spec, wheel.axleX < 0), look = wellArms(spec);
+  // (the arms end inside the body's own outline, before its torn wing is cut)
+  const tuck = body ? { body: body.c, spanPx: Math.max(2, look.widePx) }
+    : undefined;
+  drawSnappedCorner(ctx, car, sprite, { ...wheel, tyreLen: tyre.len, tyreWid: tyre.wid, tuck },
+    (hub, innerY, thrown, maxKink) => {
+      // (the corner's damage kinks the arms that stayed, more on a wider arm)
+      const kinkPx = Math.min(maxKink,
+        Math.round(armKinkPx(car.dmg ? car.dmg[wheel.corner] : 0) * look.widePx / 2));
+      if (tuck) {
+        ctx.save();
+        clipToBodyColumns(ctx, tuck.body);
+      }
+      drawFixedArms(ctx, spec, wheel.axleX, wheel.side, wheel.halfWidth, look,
+        { hub, innerY, thrown, kinkPx });
+      if (tuck) ctx.restore();
+    });
 }
 
 /** A wheel's fixed arms painted once: the picture and where its corner sits, sprite px. */

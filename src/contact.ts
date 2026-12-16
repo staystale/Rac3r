@@ -1,5 +1,3 @@
-import { FIX } from './core/fixes.ts';
-import { noteClosing, type FaultNoter } from './contactfault.ts';
 import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
@@ -43,7 +41,7 @@ const pinned = (first: object, second: object) => {
 };
 
 /** What a car-to-car contact reads and moves. */
-export interface ContactCar extends FaultNoter {
+export interface ContactCar {
   x: number; y: number; vx: number; vy: number; heading: number; yawRate: number;
   spec: { len: number; wid: number; mass: number; fullBox?: boolean };
   shake?: number;   // the camera shake a hit adds to
@@ -185,8 +183,6 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
   const vbx = secondCar.vx - secondCar.yawRate * rby, vby = secondCar.vy + secondCar.yawRate * rbx;
   const rvx = vbx - vax, rvy = vby - vay, normalSpeed = rvx * nx + rvy * ny;
   if (normalSpeed >= 0) return true;                       // already separating
-  // (?tcfault: who was closing on whom, for the missions' fault rule: contactfault.ts)
-  if (FIX.tcfault) noteClosing(firstCar, secondCar, nx, ny);
   const inertiaA = massA * (firstCar.spec.len ** 2 + firstCar.spec.wid ** 2) / 12,
     inertiaB = massB * (secondCar.spec.len ** 2 + secondCar.spec.wid ** 2) / 12;
   const raxn = rax * ny - ray * nx, rbxn = rbx * ny - rby * nx;

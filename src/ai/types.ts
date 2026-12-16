@@ -400,7 +400,7 @@ export interface CircuitState extends DriveOutState {
   driftBan?: number;   // drive: no drifting until this time
   driftCorner?: number;   // drive: the corner driftOn was decided for
   hbN?: number;   // drive: handbrake pulls made
-  // drive: the handbrake turn in hand (?aihandbrake)
+  // drive: the handbrake turn in hand
   hp?: import("./hairpinTurn.ts").HairpinState;
 }
 

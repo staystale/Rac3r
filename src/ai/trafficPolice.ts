@@ -29,14 +29,13 @@ import { PAINTS, geo } from './trafficCtx.ts';
 import type { TrafficCtx, VisFn } from './trafficCtx.ts';
 import type { DriveEnv } from './trafficLane.ts';
 import { cruise, fresh, pick, rebuildCars, roomAt, setSpeed, spot } from './trafficSpawn.ts';
-import { PARKED, roadsideFree, stopOffAt } from './trafficBreak.ts';
+import { roadsideFree, stopOffAt } from './trafficBreak.ts';
 import { drivePhysics } from './trafficPhys.ts';
 import { seatRacer } from './trafficSpeeder.ts';
 import type { AiCar, DriveInput, TrafficCar, TrafficEnt, TrafficVehicle } from './types.ts';
 import { boxGap } from './policeHeat.ts';
 import type { Heat, Suspect } from './policeHeat.ts';
 import { wakeWaiting } from './policeWake.ts';
-import { FIX } from '../core/fixes.ts';
 import { parkCar, releaseCar, standingInput } from './standing.ts';
 
 // the share of the cars put back that are police, and the share while police are due (MEASURED,
@@ -277,8 +276,8 @@ function putWaiting(ctx: TrafficCtx, slot: TrafficCar, ents: TrafficEnt[]): bool
   Object.assign(slot, { lane: 0, laneT: 0, laneOff: geo(ctx).own[0], s: place.s, off: place.off,
     kOff: null });
   slot.police!.mode = 'wait';
-  // (?parkedsys: engine off, woken only by a crime near it: ai/policeWake.ts)
-  if (FIX.parkedsys) parkCar(slot.car, { event: 'crime' }, 'police');
+  // (engine off, woken only by a crime near it: ai/policeWake.ts)
+  parkCar(slot.car, { event: 'crime' }, 'police');
   ordersOf(ctx).waiting++;
   return true;
 }
@@ -296,8 +295,7 @@ export function drivePolice(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv,
   speed: number): boolean {
   const mode = slot.police!.mode, car = slot.car;
   if (mode === 'wait') {
-    const held = FIX.parkedsys ? standingInput(car) : PARKED;
-    if (slot.phys) drivePhysics(ctx, slot, env, speed, 0, 0, held);
+    if (slot.phys) drivePhysics(ctx, slot, env, speed, 0, 0, standingInput(car));
     else {
       car.vx = car.vy = slot.vAl = 0;
       slot.deadT = 0;
@@ -409,7 +407,7 @@ function ramAt(ram: RamCtx, seat: number, stars: number, speed: number): DriveIn
  */
 export function makeChaser(ctx: TrafficCtx, slot: TrafficCar) {
   // (a chaser's engine is running, however it came to be one)
-  if (FIX.parkedsys) releaseCar(slot.car);
+  releaseCar(slot.car);
   seatRacer(ctx, slot, CHASE_DIFF, CHASE_AGG);
   slot.broke = null;
   // (a chaser never leaves the road or stops for fuel - ai/trafficTrips.ts)

@@ -4,7 +4,6 @@ import type { ArtLayer, SurfaceArt } from "../types.ts";
 import { TEX_PPM, fillTexture, paintTexture } from "../textures.ts";
 import type { GroundCtx } from "./types.ts";
 import { BUSH_LOOKS } from "./bushes.ts";
-import { FIX } from "../../core/fixes.ts";
 
 // HOW EACH SURFACE IS PAINTED: a base colour, then layers drawn in order. One table — a new
 // surface is a row here and a row in lab.ts (SURFACES) and nothing else. Read by drawFloor,
@@ -255,11 +254,11 @@ function addFieldLooks(SURFACE_ART: Record<string, SurfaceArt | null>) {
   // water deep blue-grey (owner 11-21: sand under the water - it must still read as water). Its
   // colours are in the ground's palette (render/tilesPalette.ts) on every level
   SURFACE_ART.seabed = recolour('sand', '#3b5866', ['#466573', '#304b58', '#52707d']);
-  // a dried salt lake's crust (?dakar456, world/levels dakar-6): the concrete texture, its
+  // a dried salt lake's crust (world/levels dakar-6): the concrete texture, its
   // cracks the salt polygons, in pale salt colours
-  if (FIX.dakar456) SURFACE_ART.playa = recolour('concrete', '#e8e4d6', ['#f4f1e8', '#c9c3b0']);
-  // (?saltwear: the same look is the salt crust ground's own, as a worn or blended square)
-  if (FIX.dakar456 && FIX.saltwear) SURFACE_ART.salt = SURFACE_ART.playa;
+  SURFACE_ART.playa = recolour('concrete', '#e8e4d6', ['#f4f1e8', '#c9c3b0']);
+  // (the same look is the salt crust ground's own, as a worn or blended square)
+  SURFACE_ART.salt = SURFACE_ART.playa;
   // long grass, ripe gold
   SURFACE_ART.wheat = recolour('grassLong', '#bf9f4e', ['#dcc074', '#9c7f38']);
   // long grass, yellow flower over green

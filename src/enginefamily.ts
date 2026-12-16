@@ -2,7 +2,6 @@
 // (audiosamples.ts, tools/soundbake.mjs), from its fuel, cylinders and drive. One table, here;
 // every car has one. tools/soundfamilycheck.mjs walks the whole roster, fails on a car with none.
 import { engineKindOf, engineLitresOf } from './carlevels.ts';
-import { FIX } from './core/fixes.ts';
 
 /** The families baked. */
 export type FamilyId = 'i4' | 'v8' | 'diesel' | 'six' | 'ten' | 'five' | 'three' | 'twin'
@@ -34,7 +33,7 @@ export function familyOfCar(carId: string, cyl?: number): FamilyId {
   const kind = engineKindOf(base);
   if (kind === 'ev') return 'ev';
   if (kind === 'diesel') return 'diesel';
-  if (FIX.rotary && ROTORS[base]) return ROTORS[base] === 4 ? 'rotary4' : 'rotary2';
+  if (ROTORS[base]) return ROTORS[base] === 4 ? 'rotary4' : 'rotary2';
   if (TWO_STROKE.has(base)) return 'twostroke';
   const cylinders = cyl ?? CYL_FALLBACK[base] ?? 4;
   for (const [count, family] of FAMILY_BY_CYLINDERS) if (cylinders <= count) return family;

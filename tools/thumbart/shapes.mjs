@@ -18,7 +18,6 @@ for (const [, name] of FIXES.matchAll(/^\s+([a-z0-9]+): atLoad\('/gm)) {
 }
 const { LEVELS } = await import('../../src/world/levels/index.ts');
 const { addStageLevels } = await import('../../src/stagegen.ts');
-const { dakarStageLevels, DAKAR_STAGES_456 } = await import('../../src/dakar.ts');
 const { buildLevel } = await import('../../src/world/load.ts');
 const { lapOf } = await import('../../src/world/levels/category.ts');
 
@@ -92,10 +91,8 @@ function shapeOf(level) {
   return isStage ? { open: 1, ...shape } : shape;
 }
 
-const all = [...LEVELS, ...dakarStageLevels(DAKAR_STAGES_456)
-  .filter((stage) => !LEVELS.some((level) => level.id === stage.id))];
 const shapes = {};
-for (const level of all) {
+for (const level of LEVELS) {
   if (level.endless || (level.gen && !level.fixed)) continue;
   const shape = shapeOf(level);
   if (shape) shapes[level.id] = shape;

@@ -108,13 +108,8 @@ export interface Mission {
 export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'overrun' | 'speed'
   | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors' | 'wrongside';
 
-/**
- * One line of the end sheet. A note is shown as an advisory but is no fault, major or minor
- * (?tcfault).
- */
-export interface SheetLine {
-  label: string; value: string; ok: boolean; advisory?: boolean; note?: boolean;
-}
+/** One line of the end sheet. */
+export interface SheetLine { label: string; value: string; ok: boolean; advisory?: boolean }
 
 /** The end sheet's content (menu/missionsheet.ts draws it on the results screen's panel). */
 export interface MissionSheet {

@@ -17,7 +17,6 @@ import { PASS } from "./pass.ts";
 import { noteLiquid } from "../liquidqueue.ts";
 import { isLiquidCover } from "./wet.ts";
 import { WEATHER } from "./weather.ts";
-import { FIX } from "../core/fixes.ts";
 import { clearStain, isStain, setSoaked, soakedFor } from "./soak.ts";
 import type { WearCell } from "./types.ts";
 
@@ -139,7 +138,7 @@ export function rollOil(car: SpillCar): void {
  */
 function oilCell(cell: WearCell | null, gen: number, kind = 'oil'): boolean {
   if (!cell || cell.fixed) return false;
-  if (FIX.fluidsoak && SOAK_S[cell.base] && (!cell.cover || isStain(cell))) {
+  if (SOAK_S[cell.base] && (!cell.cover || isStain(cell))) {
     return stainCell(cell, kind);
   }
   if (SOAKS.has(cell.base)) return false;
@@ -188,7 +187,6 @@ function stainCell(cell: WearCell, kind: string): boolean {
  * @returns the share, 0..1
  */
 export function soakReachAt(x: number, y: number): number {
-  if (!FIX.fluidsoak) return 1;
   const cell = getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), true);
   return cell && !cell.cover && SOAK_S[cell.base] ? SOAK_REACH : 1;
 }

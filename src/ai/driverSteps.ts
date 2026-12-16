@@ -10,7 +10,6 @@ import { slideFeel, slideHeld, slideLimits } from "./driverSlide.ts";
 import type { SlideFeel } from "./driverSlide.ts";
 import type { RejoinAim } from "./rejoin.ts";
 import type { AiCar, CircuitState, RacingLine, Traits } from "./types.ts";
-import { FIX } from "../core/fixes.ts";
 import { createHairpinTurn } from "./hairpinTurn.ts";
 
 // handbrake turns: apex R (m, + HB_LOOSE on loose ground), corner turn (rad), pull (s).
@@ -128,8 +127,7 @@ type Corner = RacingLine["corners"][number];
 export function createHandbrakeStep(
   state: CircuitState, line: RacingLine, traits: Traits, rnd: () => number,
 ) {
-  const main = line, count = line.n, hairpinTurn = FIX.aihandbrake
-    ? createHairpinTurn(state, line, traits, rnd) : null;
+  const main = line, count = line.n, hairpinTurn = createHairpinTurn(state, line, traits, rnd);
 
   /** The total turn of a corner (rad), summed once along its run and kept on the corner. */
   function cornerAngle(path: AiPath, corner: Corner, cornerId: number) {
@@ -156,17 +154,17 @@ export function createHandbrakeStep(
     }
   }
 
-  /** ?aihandbrake: the handbrake bend's turn (null: none in hand, the old rule goes on). */
+  /** The handbrake bend's turn (null: none in hand, the old rule goes on). */
   function ownTurn(path: AiPath, nearIdx: number, speed: number, car?: AiCar,
       plan?: ArrayLike<number>) {
-    return hairpinTurn && car && plan && path === main && (debugValue("HB") ?? 1)
+    return car && plan && path === main && (debugValue("HB") ?? 1)
       ? hairpinTurn(car, nearIdx, speed, plan) : null;
   }
 
   /** HANDBRAKE TURN: one pull per hairpin, before the apex; 1 while the pull is on. */
   function handbrakeStep(path: AiPath, nearIdx: number, speed: number, loose: number,
       car?: AiCar, plan?: ArrayLike<number>) {
-    // (?aihandbrake: the one turn, by the car and the bend - ai/hairpinTurn.ts)
+    // (the one turn, by the car and the bend - ai/hairpinTurn.ts)
     const own = ownTurn(path, nearIdx, speed, car, plan);
     if (own !== null) return own;
     if (path === main && speed > 6 && (debugValue("HB") ?? 1)) {

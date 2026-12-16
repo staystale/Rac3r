@@ -672,69 +672,15 @@ worker's scratchpad only):
   with the switch off (the same as the base 870147db); with ?tcmap=1 the testcentre line is 66e02a8ddfbacc6c on the
   base and on this branch.
 
-### Build log: at-fault contacts (?tcfault, with ?tcmissions2, worker EE)
+### At-fault contacts (?tcfault): DROPPED 12-16
 
-The owner's leniency rule was "hitting another car or anything solid fails". A roaming learner that
-drove into the player failed the mission ("YOU HIT SOMETHING"). The foreman's reading: only YOUR hit
-counts. Built from the contact physics the game already runs (contact.ts carContact), one rule for every mission.
+The idea (a learner that drives into you is not your fault) was built behind ?tcfault (worker EE) and then
+dropped by the owner: "any contact with another car should be your fault, a fail". The switch and ALL its code
+are deleted (contactfault.ts, the closing-speed notes in contact.ts, the shove window, the NOTE line of the sheet,
+the learner's back-off after a hit, the missionProgress fields learnerHits / lastContact). A contact with another car
+is a hit, as before the switch.
 
-THE RULE (src/contactfault.ts)
-- On every closing car-to-car contact each car notes `own` = m/s it moved toward the other car along the
-  contact normal (its centre velocity before the jolt), and `other` = m/s the other moved toward it.
-- A car is AT FAULT when own >= 1 m/s (3.6 km/h, a walking pace) AND own >= other. A tie is the car's fault.
-- Only a ROAMING LEARNER can be at fault against you by this rule: a parked car, a wall, a cone, a kerb is
-  never a learner, so a hit on one is always yours (counted as before).
-- A learner's hit on you (you not at fault) is not a hit, a touch or a minor. The end sheet adds one line:
-  NOTE: A LEARNER HIT YOU - NOT YOUR FAULT (n TIMES for more). It is no advisory in the count, no banner.
-- The learner that was at fault stops and backs off for 2.5 s (the roam yield, driven by the reverse pedal
-  alone: in reverse the throttle brakes, powertrain.ts), then roams on.
-- Off, any car contact counts as before.
-
-THE NUMBERS OF ONE CONTACT (tools/scratch/ee-contactunit.mjs, no browser)
-- the player stopped, hit from behind at 8 m/s: player own 0.00, learner 8.00 -> learner's fault
-- the player at 3 m/s, hit from behind at 10 m/s: own -3.00 (moving away), 10.00 -> learner's
-- the player at 7 m/s into a standing learner: own 7.00, other 0.00 -> player's
-- nose to nose: 2 / 1 m/s -> player's; 1 / 2 -> learner's; 1.5 / 1.5 -> both at fault (a tie is the player's;
-  the learner backs off too)
-
-SCRIPTED RUNS IN THE REAL GAME (tools/scratch/ee-tcfault.mjs, on the second PC)
-- player stopped (mission 1), a learner drives into its tail at 8 m/s: no fail, the run goes on, the player
-  then drives to the box and the sheet reads PASSED with the NOTE; the learner's speed along its heading
-  8, 7.9, 2.5, 0.5, -0.6, -1.5, -2.5 m/s every 0.5 s (stops, then backs off). Pictures at 844x390 and 390x844.
-- player rolling on at 3 m/s, run into from behind at 8 m/s: not failed (own -2.9 m/s), the NOTE counts it.
-- player drives at 7 m/s into a standing learner: FAILED: YOU HIT SOMETHING (own 4.0..6.9 m/s, learner 0).
-- nose to nose at a junction, staged 25-35 m apart, both driven at (player, learner) m/s into each other; the
-  contact's own numbers decide, and the player starts from rest so it is slower than its target at the contact:
-  (2,1) the player's (failed once, only a touch in a second run); (1,2) the learner's (note, no fail);
-  (1.5,1.5) the learner's (the player, still accelerating, closed slower than 1.5: note, no fail; an exact tie
-  in the unit check is the player's); (5,2.5) the player's (FAILED: YOU HIT SOMETHING); (2.5,5) the learner's
-  (note). At the lowest speeds the contact is a touch, not a hit: a touch the learner made is no advisory either.
-- 10 runs of mission 2 (the lap) with the traffic at 100 % (?tcbusy), a scripted driver that never looks at
-  the learners: ?tcfault on 7 passed, 2 FAILED: YOU HIT SOMETHING (the player drove into a standing or slower learner: closing 3.84 m/s against -0.45, and 4.83 against 0.00: its own fault), 1 FAILED: OFF THE ROAD (shoved off by a learner that hit it, 3.18 against 4.50); 2 learner contacts were absorbed as notes (one of them a 0.09 m/s touch, neither car closing). Off: 9 passed, 1 hit.
-
-THE SHOVE WINDOW (a learner's at-fault hit must not fail you indirectly)
-- Length = min(3 s, 0.5 s + deltaV / 5 m/s2), deltaV the player's velocity change across the hit step. Measured
-  hits: deltaV 2.1-3.0 m/s -> 0.9-1.1 s windows; the car's sideways speed < 0.5 m/s and yaw rate < 0.2 rad/s
-  settled 0.2-0.8 s after the hit. The cap (3 s) is reached at deltaV 12.5 m/s.
-- In the window: wheels off the road, over-the-limit time, minors' speed spells, cones moved, and contacts with
-  other cars (a parked car it pushes you into) do not count. A wheel-off spell that began in the window is the
-  shove's until the wheels are back on the road (a 1 s window ended with the car still on the grass failed it).
-  A wall still counts. The NOTE line adds ". WHAT IT KNOCKED ON IS NOT COUNTED" when something was kept off.
-- Proof (PC): learner 8.9 m/s into the lapping player from the side, lane -2.7: fault off, FAILED: OFF THE ROAD
-  in all 6 shoves tried; fault on: the player pushed off (131 wheel-off frames), learnerHits 1, window 1.02 s
-  (deltaV 2.61), no fail. Own fault afterwards: rear-ended (learner 7.9 m/s, deltaV 2.5, window 1.0 s), 4.5 s
-  later steering off the road: FAILED: OFF THE ROAD with the NOTE, both sides. Sheet of a shove then a steer-off:
-  "NOTE: A LEARNER HIT YOU - NOT YOUR FAULT. WHAT IT KNOCKED ON IS NOT COUNTED". The 4.5 m/s learner on a 3.2 m/s
-  player (the run-8 case) did not leave the road in the staging (deltaV 2.1-3.0, window 0.9-1.1 s, no fail); the
-  9 m/s shove is the one that pushes it off.
-
-KNOWN LIMITS (said plainly)
-- Fault is the contact's closing speeds along the contact normal, not right of way: a learner that pulls
-  out slowly in front of a player who then drives into its side is the player's (the player closed faster).
-  Junction right of way (who had priority) is not judged; it is an open owner question.
-- A wall and a learner in the same step: the learner's note wins for that step.
-
-### Build log: the examiner, UK road paint and keeping left (?tcexaminer, with ?tcmissions2, ?tcfault; worker EG)
+### Build log: the examiner, UK road paint and keeping left (?tcexaminer, with ?tcmissions2; worker EG)
 
 Owner 12-16 night: the examiner speaks, real UK paint and layout, the blue boards go, keeping left is tested.
 Everything is behind ?tcexaminer; off, the level, the missions and the sim are exactly as before (worldhash and
@@ -774,8 +720,7 @@ KEEPING LEFT (missions/keepleft.ts, roadside.ts; `rules.keepLeft` on THE_TEST on
   WRONG WAY round a roundabout or along a one-way road (moving against the way, at over 1.5 m/s) for more than
   1.5 s ("WRONG WAY ROUND A ROUNDABOUT").
 - NOT JUDGED: within 14 m of a junction (a turn across the road is right there; a roundabout's own way is judged
-  everywhere on it), under 1.5 m/s or reversing (the park, the hill start), while a learner's shove carries the car
-  (?tcfault), on a one-way road (the ring, the slip roads, the dual carriageway: two lanes the same way, no wrong half; only its way is judged).
+  everywhere on it), under 1.5 m/s or reversing (the park, the hill start), on a one-way road (the ring, the slip roads, the dual carriageway: two lanes the same way, no wrong half; only its way is judged).
 - OVERTAKING A STOPPED CAR: a parked or standing car (traffic.parked, or a roaming learner under 1 m/s) in the car's
   own half of the road (0.2 m to the carriageway's edge, at most 3.6 m, left of the centre line), from 8 m behind to
   30 m ahead of the car, excuses the line (minor and fail) for up to 8 s in a row; a car in a bay beside the
@@ -816,6 +761,6 @@ MEASURED (tools/scratch/eg-examiner.mjs on the second PC, the real game, picture
   y 708-786, 0 overlaps. The sheet text-overlap check (a Range per text node): 0 bad on the minor sheet, the wrong-side sheet and the drive's pass sheet at both sizes.
 - worldhash 42b39d11661ab93b13c3938a88acb516cc0e2ce19a816d3e05a88acc1408f256 and simhash 5543fbb6cb7f6508842afec347c29428b12ac80cd5054ee12fe5ea79278789bb with
   the switch off: TOTALS SAME as the clean base (the PC's per-level reference file is stale, its per-level DIFFERENT lines are that); _fmload with
-  "&parkedsys=1&tcmissions2=1&tcfault=1&tcexaminer=1": 0 page errors at 844x390 and 390x844; tsc 0, lint 0, verify OK, propcheck clean.
+  "&parkedsys=1&tcmissions2=1&tcfault=1&tcexaminer=1" (parkedsys is the default since 12-16, tcfault dropped): 0 page errors at 844x390 and 390x844; tsc 0, lint 0, verify OK, propcheck clean.
 - KNOWN LIMITS: the box sits over the keyboard-hint row (PC, no touch controls), which the camera's keepout does not list; the ring and one-way roads have no
   keep-left judging (only their way); a car that is not at a junction but turns across the road (a U-turn) over 1 s is a minor, over 3 s on the wrong side a fail.

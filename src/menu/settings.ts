@@ -10,7 +10,6 @@ import { showAccolades } from './accolades.ts';
 import { showSound } from './settingssound.ts';
 import { showCredits } from './credits.ts';
 import { getSoundApi } from '../audiogroups.ts';
-import { FIX } from '../core/fixes.ts';
 import { addNameField } from './namefield.ts';
 import { addRaceNumberRow } from './racenumrow.ts';
 import type { Profile } from './profile.ts';
@@ -135,18 +134,15 @@ export function addFootRow(menu: Menu, panel: HTMLElement, back: () => void,
 }
 
 /**
- * Your name (?names) and your race number (?racenum). With both, one SAVE under the number row
- * saves them together and the number's taps only change what is shown until then.
+ * Your name and your race number: one SAVE under the number row saves them together and the
+ * number's taps only change what is shown until then.
  * @param menu the menu context
  * @param panel the pane
  * @param profile the profile they are kept in
  */
 function addIdentity(menu: Menu, panel: HTMLElement, profile: Profile): void {
-  const together = FIX.names && FIX.racenum;
-  const field = FIX.names ? addNameField(menu, panel, profile, !together) : null;
-  const saveNumber = FIX.racenum ? addRaceNumberRow(menu, panel, profile, together) : null;
-  if (!field || !saveNumber) return;
-  field.alsoSave(saveNumber);
+  const field = addNameField(menu, panel, profile, false);
+  field.alsoSave(addRaceNumberRow(menu, panel, profile, true));
   addButton(menu, panel, 'SAVE', field.save, 'go');
 }
 

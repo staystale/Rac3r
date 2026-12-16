@@ -2,7 +2,6 @@
 // the race's seed, so a seed always gives the same field its same names and no name twice.
 import { lcg } from '../core/random.ts';
 import { DRIVER_NAMES } from '../drivernames.ts';
-import { FIX } from '../core/fixes.ts';
 import type { GameCar } from './state.ts';
 
 /**
@@ -13,7 +12,6 @@ import type { GameCar } from './state.ts';
  * @returns the names, in grid order
  */
 export function dealDriverNames(count: number, seed: number): string[] {
-  if (!FIX.names) return [];
   const rnd = lcg((seed * 13 + 7) >>> 0), pool = [...DRIVER_NAMES], out: string[] = [];
   for (let i = 0; i < count; i++) {
     if (!pool.length) pool.push(...DRIVER_NAMES);
