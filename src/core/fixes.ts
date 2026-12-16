@@ -79,7 +79,8 @@
 // chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
 // ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
 // panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3, aiwide,
-// wrclabel and stones2 passed 12-15.)
+// wrclabel and stones2 passed 12-15; projtime, driftevent, drift, tctraffic, tcmissions,
+// conekerb and ghostdodge passed 12-16.)
 import { envValue } from './debug.ts';
 
 /**
