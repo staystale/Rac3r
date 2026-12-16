@@ -796,3 +796,26 @@ UK PAINT (world/levels/tcukpaint.ts; tcmarks.ts, tcarms.ts; all plain white line
   2 m left of it); the centre line's hazard dashes now start beyond it. A KEEP-LEFT BOLLARD stands at its nose: a loose
   knockable post (kind 'tapepost', face 'keepleft', 0.15 m, 4 kg, render/keepleftpost.ts: white post, blue disc, white
   arrow), not a solid, so propcheck sees nothing.
+
+MEASURED (tools/scratch/eg-examiner.mjs on the second PC, the real game, pictures in the worker's scratchpad only; code 6ca12c06)
+- A scripted mission 5 drive (the DX driver) PASSED, 3 MINOR FAULTS (a light touch, two wheels-off of 0.5 s and 1.2 s at roundabout exits; none for keeping
+  left) in 269.5 s at 844x390 and at 390x844. The examiner's changes, logged every 40 ms with the step and place: start "FOLLOW THE ROAD AHEAD" at the
+  start; "TAKE THE NEXT RIGHT" from x -159 (step 0), gone at the gate (step 1, -149.3, -85.8); "AT THE END OF THE ROAD, TURN LEFT" from (-148.9, -44), gone at
+  step 2 (-120, -2); "... SECOND EXIT" from x -82.8, gone at step 5 (the exit gate); "PULL UP ON THE LEFT" from x 23
+  (34 m from the box), gone at step 6; "... THIRD EXIT" from x 131, gone at step 8 (204.5, 30); "TAKE THE NEXT RIGHT" from the ring south of the roundabout,
+  gone at step 9 (188, 62.9); "PARK IN THE MARKED BAY" from x 173.7; "TAKE THE NEXT RIGHT" at the spine from x 45; "... FIRST EXIT" from (-1.9, 44.7), gone at
+  step 14; "TAKE THE NEXT RIGHT" from x -100 (the service road), gone at step 16; "TURN RIGHT AND PULL UP AT THE OFFICE" from (-151.5, -52), gone at the box.
+- Keep-left scenarios (both sizes, same numbers): 1.4 s over the centre line = "MINOR: OVER THE CENTRE LINE (1.4 S)" (sheet picture; MINOR FAULTS 1 (FAIL AT 5));
+  the whole car on the wrong side = FAILED: YOU DROVE ON THE WRONG SIDE OF THE ROAD, KEEPING LEFT WRONG SIDE 3.0 S (MAX 3 S), the minor also listed; anticlockwise
+  on the centre roundabout = the same headline, KEEPING LEFT WRONG WAY ROUND A ROUNDABOUT at 1.7-1.8 s. OVERTAKE: a parked car standing in the left lane at
+  (-62, -2), the car swinging out to 1.4 m over the line and back: with the car 0 minors and 0 s on the wrong side counted; the same path with no car (control):
+  one minor (4.1-4.2 s over the line) and 2.7 s on the wrong side (under the 3 s).
+- Found by the proof and fixed: the ring through the east roundabout and roundabouts the graph leaves open flagged a correct car as over the line; a roundabout's
+  own road now wins there, and one-way roads (the ring) judge only their way.
+- The box (canvas text) at 844x390: x 12, y 252-330 (w 280, h 61-78), 0 overlaps with the HUD pieces, inside the screen, the widest word 64 px of 260; at 390x844 x 12,
+  y 708-786, 0 overlaps. The sheet text-overlap check (a Range per text node): 0 bad on the minor sheet, the wrong-side sheet and the drive's pass sheet at both sizes.
+- worldhash 42b39d11661ab93b13c3938a88acb516cc0e2ce19a816d3e05a88acc1408f256 and simhash 5543fbb6cb7f6508842afec347c29428b12ac80cd5054ee12fe5ea79278789bb with
+  the switch off: TOTALS SAME as the clean base (the PC's per-level reference file is stale, its per-level DIFFERENT lines are that); _fmload with
+  "&parkedsys=1&tcmissions2=1&tcfault=1&tcexaminer=1": 0 page errors at 844x390 and 390x844; tsc 0, lint 0, verify OK, propcheck clean.
+- KNOWN LIMITS: the box sits over the keyboard-hint row (PC, no touch controls), which the camera's keepout does not list; the ring and one-way roads have no
+  keep-left judging (only their way); a car that is not at a junction but turns across the road (a U-turn) over 1 s is a minor, over 3 s on the wrong side a fail.
