@@ -6,6 +6,7 @@
 import { isFpsShown } from './fpstoggle.ts';
 import { LEVEL } from '../world/state.ts';
 import { layoutHud } from './layout.ts';
+import { examinerRect } from '../guideexaminer.ts';
 import { minimapBox } from './minimap.ts';
 import type { HudGame, HudState } from './hudtypes.ts';
 import type { HudRect } from './widgets.ts';
@@ -19,6 +20,11 @@ const KEEPOUT: HudRect[] = [];
  * @returns true when it takes room
  */
 const takesRoom = (rect: HudRect) => rect.w > 0 && rect.h > 0;
+
+/** Adds a rectangle to the list, when there is one. */
+function pushRect(rect: HudRect | null) {
+  if (rect) KEEPOUT.push(rect);
+}
 
 /**
  * Every HUD rectangle drawn on this screen now, css px.
@@ -39,6 +45,8 @@ export function hudKeepout(state: HudState, game: HudGame, width: number, height
   if (isFpsShown(game.testMode) && game.fps) KEEPOUT.push(rects.fps);
   if (LEVEL.coneCount && game.cones.knocked > 0) KEEPOUT.push(rects.tally);
   if (game.heat) KEEPOUT.push(rects.heat);
+  // (the examiner's box, while he speaks: ?tcexaminer)
+  pushRect(examinerRect());
   const map = minimapBox(rects);
   if (map) KEEPOUT.push(map);
   if (game.input.isTouch()) {

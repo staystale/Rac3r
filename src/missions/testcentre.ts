@@ -6,7 +6,7 @@
 import { FIX } from '../core/fixes.ts';
 import type { Cone, Paint, Point, Prop } from '../world/types.ts';
 import type { Bay } from '../world/bays.ts';
-import type { Mission, MissionBox, MissionStep } from './types.ts';
+import type { ExaminerLine, Mission, MissionBox, MissionStep } from './types.ts';
 
 // m: mission 1's run: from the start to the middle of the stop box
 const RUN_M = 60, START_X_M = -185, FORECOURT_Y_M = -100;
@@ -232,6 +232,37 @@ const PARALLEL_BAY: MissionBox = { x: 128.9, y: 66.4, heading: WEST, len: 6.2, w
 const alongBay = (box: MissionBox, side: number): MissionBox =>
   ({ ...box, x: box.x + side * box.len });
 
+// (?tcexaminer) what the examiner says: a line is up while the step in hand is from the 3rd number
+// up to the 4th (not including), near its junction (m, or 5 s of driving when further), until the
+// junction's own gate has been crossed. Steps: 0 the forecourt road, 1 the T, 2 the zebra, 3 and
+// 4 the centre roundabout, 5 the hill, 6 and 7 the east roundabout, 8 Park Street's corner, 9
+// the park, 10 and 11 the spine, 12 and 13 the centre roundabout again, 14 the zebra, 15 the
+// service road, 16 the office
+const EXAMINER_LINES: ExaminerLine[] = [
+  { say: 'FOLLOW THE ROAD AHEAD AND KEEP LEFT, UNLESS I TELL YOU OTHERWISE.', fromStep: 0,
+    toStep: 1, untilS: 7 },
+  { say: 'TAKE THE NEXT RIGHT.', fromStep: 0, toStep: 1, at: [-150, -92], leadM: 32 },
+  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 1, toStep: 2, at: [-150, -4], leadM: 40 },
+  { say: 'AT THE ROUNDABOUT, TAKE THE SECOND EXIT.', fromStep: 2, toStep: 5, at: [-23, 0],
+    leadM: 60 },
+  { say: 'PULL UP ON THE LEFT WHEN IT IS SAFE.', fromStep: 5, toStep: 6, at: [57.5, -2],
+    leadM: 45 },
+  { say: 'AT THE ROUNDABOUT, TAKE THE THIRD EXIT.', fromStep: 6, toStep: 8, at: [186, 0],
+    leadM: 55 },
+  { say: 'TAKE THE NEXT RIGHT.', fromStep: 8, toStep: 9, at: [200, 62], leadM: 45 },
+  { say: 'PARK IN THE MARKED BAY ON THE LEFT.', fromStep: 9, toStep: 10, at: [128.9, 66.4],
+    leadM: 45 },
+  { say: 'TAKE THE NEXT RIGHT.', fromStep: 10, toStep: 12, at: [0, 62], leadM: 45 },
+  { say: 'AT THE ROUNDABOUT, TAKE THE FIRST EXIT.', fromStep: 12, toStep: 14, at: [0, 17],
+    leadM: 40 },
+  { say: 'TAKE THE NEXT RIGHT.', fromStep: 14, toStep: 16, at: [-150, 0], leadM: 50 },
+  { say: 'AT THE END OF THE ROAD, TURN RIGHT AND PULL UP AT THE OFFICE.', fromStep: 16,
+    toStep: 17, at: [-150, -92], leadM: 40 },
+];
+// s: keeping left (?tcexaminer): over the centre line this long is a minor; the whole car on the
+// wrong side this long, or the wrong way round a roundabout this long, fails
+const KEEP_LEFT = { minorS: 1, failS: 3, wrongWayS: 1.5 };
+
 const THE_TEST: Mission = {
   id: 'tc5', levelId: 'testcentre', title: 'THE TEST',
   blurb: 'The examiner\'s route: five minor faults fail it', car: SCHOOL_CAR,
@@ -255,10 +286,12 @@ const THE_TEST: Mission = {
     { kind: 'reach', label: 'THE OFFICE', box: STOP_BOX, minShare: STOP_SHARE, maxKmh: 1,
       stillS: 1 }] },
   rules: { contact: true, cones: true, reset: true, minors: MINORS_FAIL,
+    ...(FIX.tcexaminer ? { keepLeft: KEEP_LEFT } : {}),
     speed: { adviseKmh: LIMIT_KMH, failKmh: FAIL_KMH, graceS: 1 },
     road: { surfaces: ['tarmac'], graceS: TEST_ROAD_GRACE_S, adviseS: TEST_ROAD_MINOR_S } },
   hints: [{ rules: 'tc5hill', toGoalM: 40, step: 5 }, { rules: 'tc5park', toGoalM: 40, step: 9 }],
   paint: [...markedBoxPaint(HILL_BOX, false), ...markedBoxPaint(PARALLEL_BAY, false)],
+  ...(FIX.tcexaminer ? { examiner: EXAMINER_LINES } : {}),
 };
 
 // the blue direction boards of the test (the examiner's directions in the world): x, y, words,
@@ -271,8 +304,9 @@ const DIRECTION_SIGNS: [number, number, string, number][] = [
   [-157, 9, 'TURN RIGHT: OFFICE', 8],
 ];
 
-/** @returns the test's direction boards (only with the switch) */
-export const missionProps = (): Prop[] => (FIX.tcmissions2 ? DIRECTION_SIGNS.map(
+/** @returns the test's direction boards (only with ?tcmissions2, and not with ?tcexaminer) */
+export const missionProps = (): Prop[] => (FIX.tcmissions2 && !FIX.tcexaminer
+  ? DIRECTION_SIGNS.map(
   ([x, y, label, signW]): Prop => ({ kind: 'board', x, y, label, signW, blue: true })) : []);
 
 const MISSIONS_1234: Mission[] = [

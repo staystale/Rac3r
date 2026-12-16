@@ -187,6 +187,16 @@ export const FIX = {
   // sheet NOTES it, and that learner stops and backs off a moment; hitting a parked car, a wall,
   // a cone or a kerb is always yours; off, any car contact counts as before
   tcfault: atLoad('tcfault'),
+  // ?tcexaminer=1 (with ?tcmissions2=1, and ?tcfault=1 where present; owner 12-16 night: "imagine
+  // it's from the examiner"): mission 5 has an EXAMINER who speaks through the walkthrough box a
+  // few
+  // seconds before each junction ("AT THE ROUNDABOUT, TAKE THE SECOND EXIT") and clears it when
+  // the junction is done, instead of the blue boards (gone); the Test Centre gets UK paint (lane
+  // arrows on side-road approaches, give-way triangles, ghost islands with keep-left bollards at
+  // the roundabout entries); and KEEPING LEFT is tested in the test (over the centre line for
+  // over 1 s is a minor, the wrong side for 3 s or the wrong way round a roundabout a fail)
+  // (missions/examiner.ts, missions/keepleft.ts); off, everything as before
+  tcexaminer: atLoad('tcexaminer'),
   // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same

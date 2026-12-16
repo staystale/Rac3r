@@ -6,12 +6,18 @@
 // marks end there.
 import { circleLoop } from './tcgeo.ts';
 import { armMarks, giveWayAcross, markLine, ringMarks } from './tcarms.ts';
+import { approachPaint, entryPaint, ISLAND_LEN_M, ISLAND_START_M } from './tcukpaint.ts';
+import { FIX } from '../../core/fixes.ts';
 import type { Entry, Marks } from './tcarms.ts';
 import { CENTRE_ROUND, MINI, RING_BOTTOM, RING_EAST, RING_TOP, RING_WEST } from './tcroads.ts';
-import type { Paint, Point, Subtrack } from '../types.ts';
+import type { Cone, Paint, Point, Subtrack } from '../types.ts';
 
 // the paint's widths, m
 const CENTRE_LINE_M = 0.16, STOP_LINE_M = 0.4, EDGE_LINE_M = 0.16;
+
+// m: the splitter island's reach from a roundabout entry's line, with a gap, when there is one
+// (?tcexaminer): the centre line starts beyond it
+const ISLAND_M = FIX.tcexaminer ? ISLAND_START_M + ISLAND_LEN_M + 1 : 0;
 
 // the roads that run between roundabouts: one end, the other, the width of one lane, m
 const ARM_ROADS: [Parameters<typeof armMarks>[0], Parameters<typeof armMarks>[1], number,
@@ -84,13 +90,14 @@ const MINI_DISC_RADIUS_M = 2.2;
 /**
  * Every road marking of the level, and the roundabout entries they give way at.
  * @param ring the ring's subtrack
- * @returns the paint and the entries (for the GIVE WAY boards)
+ * @returns the paint and the entries (for the GIVE WAY boards), and, with ?tcexaminer, the
+ * keep-left bollards on the splitter islands
  */
-export function roadMarkings(ring: Subtrack): Marks {
+export function roadMarkings(ring: Subtrack): Marks & { cones: Cone[] } {
   const paint: Paint[] = [markLine([[-68, -169.2], [-68, -160.8]], STOP_LINE_M)];
   const entries: Entry[] = [];
   const parts = [ringMarks(ring, ring.width / 2),
-    ...ARM_ROADS.map(([from, end, laneM, roadM]) => armMarks(from, end, laneM, roadM))];
+    ...ARM_ROADS.map(([from, end, laneM, roadM]) => armMarks(from, end, laneM, roadM, ISLAND_M))];
   for (const part of parts) {
     paint.push(...part.paint);
     entries.push(...part.entries);
@@ -100,5 +107,9 @@ export function roadMarkings(ring: Subtrack): Marks {
   for (const edgeX of DUAL_EDGES_X_M) {
     paint.push(markLine([[edgeX, -DUAL_EDGE_Y_M], [edgeX, DUAL_EDGE_Y_M]], EDGE_LINE_M));
   }
-  return { paint, entries };
+  // (?tcexaminer: UK arrows, triangles and the splitter islands)
+  const ukMarks = FIX.tcexaminer ? entryPaint(parts.slice(1).flatMap((part) => part.entries)
+    .filter((entry) => entry.centre !== MINI.at)) : { paint: [], cones: [] };
+  if (FIX.tcexaminer) paint.push(...approachPaint(JUNCTION_LINES), ...ukMarks.paint);
+  return { paint, entries, cones: ukMarks.cones };
 }

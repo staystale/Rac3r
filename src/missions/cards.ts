@@ -3,6 +3,7 @@
 // (carsim.rulesSeen tc1 .. tc5), replayed from the pause menu, and a card or two opened mid-run
 // when the car nears the goal. They point at the controls with the guide's own highlight; no
 // banner, no new HUD.
+import { FIX } from '../core/fixes.ts';
 import { missionNumber } from './testcentre.ts';
 import type { GuideCard, GuideScene } from '../guide.ts';
 
@@ -64,8 +65,11 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'brushes a kerb has not learned yet. Slow is fine.',
       target: onCar },
     { title: 'KEEP LEFT',
-      text: () => 'Drive round the ring road once, clockwise. Keep to the left lane, and slow '
-        + 'down for the roundabouts: give way to anything already on them.',
+      text: () => (FIX.tcexaminer ? 'In the UK you drive on the LEFT. At roundabouts, give way '
+        + 'to traffic from your RIGHT and go round clockwise. Drive round the ring road once, '
+        + 'clockwise, in the left lane. The test marks you on it.'
+        : 'Drive round the ring road once, clockwise. Keep to the left lane, and slow '
+        + 'down for the roundabouts: give way to anything already on them.'),
       target: onCar },
     { title: 'KEEP TO 30',
       text: () => 'Watch your speed here. Over 30 mph (48 km/h) is an advisory on the sheet. '
@@ -190,10 +194,14 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'roundabout, RIGHT into Park Street, reverse into the marked bay. Then west, RIGHT '
         + 'up the spine, 1ST EXIT, over the zebra, RIGHT and back to the office box.',
       target: onCar },
-    { title: 'THE SIGNS',
-      text: () => 'Blue boards stand at every turn and say what the examiner wants: TURN RIGHT, '
+    { title: FIX.tcexaminer ? 'THE EXAMINER' : 'THE SIGNS',
+      text: () => (FIX.tcexaminer ? 'The examiner tells you what he wants a few seconds before '
+        + 'each junction, in a box on the screen: TAKE THE NEXT RIGHT, TAKE THE SECOND EXIT and '
+        + 'so on. It goes when the junction is done. Follow the road ahead and keep LEFT unless '
+        + 'he says otherwise. Read the arrows on the road. There is no line to follow.'
+        : 'Blue boards stand at every turn and say what the examiner wants: TURN RIGHT, '
         + '2ND EXIT and so on. The hill and the parking bay are painted on the road. There is '
-        + 'no painted line to follow: read the signs.',
+        + 'no painted line to follow: read the signs.'),
       target: onCar },
     { title: 'SLOW DOWN',
       text: () => 'Keep to 30 mph (48 km/h). Over it is a minor fault; over 35 mph (56 km/h) '
@@ -204,7 +212,10 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
       text: () => 'FAIL AT ONCE: hitting anything, a cone knocked, RESET, off the road for '
         + 'over 2 seconds, over 35 mph, or giving up half-parked. FIVE MINORS FAIL: a light '
         + 'touch, a cone brushed, over 30 mph, a fast roundabout or zebra, rolling back on '
-        + 'the hill, a crooked park. The sheet lists each one. RESTART is free.',
+        + 'the hill, a crooked park'
+        + (FIX.tcexaminer ? ', over the centre line for a second. The wrong side of the road '
+          + 'for 3 seconds, or the wrong way round a roundabout, fails' : '')
+        + '. The sheet lists each one. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
   tc5hill: [

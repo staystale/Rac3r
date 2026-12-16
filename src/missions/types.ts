@@ -65,7 +65,24 @@ export interface MissionRules {
   // a TEST's minor faults: every advisory is one minor and this many of them fail it; the speed
   // and road rules then count each spell as one minor, not the total
   minors?: number;
+  // ?tcexaminer: KEEPING LEFT, read from the road graph's keep-left side (missions/keepleft.ts):
+  // the car's middle over the centre line for more than minorS seconds in a row is one minor
+  // fault; the whole car on the wrong side for more than failS, or the wrong way along a one-way
+  // road or round a roundabout for more than wrongWayS, fails
+  keepLeft?: { minorS: number; failS: number; wrongWayS: number };
 }
+
+/**
+ * One line the examiner says (?tcexaminer; missions/examiner.ts): shown while the step in hand is
+ * from fromStep up to (not including) toStep, within leadM of `at` (or as far as 5 s of driving
+ * at the car's speed, when that is more), and, when untilS is given, for that many seconds of the
+ * run only.
+ */
+export interface ExaminerLine {
+  say: string; fromStep: number; toStep: number; at?: [number, number]; leadM?: number;
+  untilS?: number;
+}
+
 
 /** A walkthrough card opened once when the car comes within `toGoalM` of the goal. */
 export interface MissionHint { rules: string; toGoalM: number; step?: number }
@@ -81,13 +98,15 @@ export interface Mission {
   goal: MissionGoal;
   rules: MissionRules;
   hints: MissionHint[];
+  // what the examiner says on the way (?tcexaminer), in the order of the route
+  examiner?: ExaminerLine[];
   next?: string;   // the mission the sheet offers after a pass
   paint: Paint[];   // what the world shows of the goal (added to the level's paint)
 }
 
 /** Why a mission ended. */
 export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'overrun' | 'speed'
-  | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors';
+  | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors' | 'wrongside';
 
 /**
  * One line of the end sheet. A note is shown as an advisory but is no fault, major or minor
