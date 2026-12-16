@@ -125,12 +125,18 @@ function worstPair() {
       for (let c = 0; c < 4; c++) out[i + c] = b < 0 ? 0 : worst.prev[b + c];
       out[i + 3] = 255;
     }),
+    // (the same tolerant test as the count: red where nothing within 2 px of the move matches)
     diff: make((out, i, x, y) => {
-      const b = at(x, y);
-      const d = b < 0 ? 0 : Math.abs(worst.now[i] - worst.prev[b]) + Math.abs(worst.now[i + 1] - worst.prev[b + 1])
-        + Math.abs(worst.now[i + 2] - worst.prev[b + 2]);
-      out[i] = d > 30 ? 255 : 0; out[i + 1] = d > 30 ? 0 : worst.now[i + 1] >> 2;
-      out[i + 2] = d > 30 ? 0 : worst.now[i + 2] >> 2; out[i + 3] = 255;
+      let found = false;
+      for (let oy = -2; oy <= 2 && !found; oy++) for (let ox = -2; ox <= 2 && !found; ox++) {
+        const px = x - shiftX + ox, py = y - shiftY + oy;
+        if (px < 0 || py < 0 || px >= width || py >= height) { found = true; break; }
+        const b = (py * width + px) * 4;
+        if (Math.abs(worst.now[i] - worst.prev[b]) + Math.abs(worst.now[i + 1] - worst.prev[b + 1])
+          + Math.abs(worst.now[i + 2] - worst.prev[b + 2]) <= 30) found = true;
+      }
+      out[i] = found ? 0 : 255; out[i + 1] = found ? worst.now[i + 1] >> 2 : 0;
+      out[i + 2] = found ? worst.now[i + 2] >> 2 : 0; out[i + 3] = 255;
     }),
   };
 }
