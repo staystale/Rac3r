@@ -92,6 +92,29 @@ async function readArtIndex(base: URL): Promise<Record<string, string>> {
 }
 
 /**
+ * Lays an endless road scenery's hand-made picture (art/index.json: 'hw-' + the scenery's key) over
+ * a card canvas painted in code; the painting stays if there is no picture.
+ * @param sceneryKey the scenery (highway/presets.ts HW_SCENERY key)
+ * @param card the card's canvas (the picture is stretched over all of it)
+ */
+export async function paintSceneryPicture(sceneryKey: string, card: HTMLCanvasElement) {
+  try {
+    const base = new URL(DIR, document.baseURI);
+    const pictureId = (await readArtIndex(base))['hw-' + sceneryKey];
+    if (!pictureId) return;
+    const file = await fetch(new URL(ART_DIR + pictureId + '.png', base));
+    if (!file.ok) return;
+    const bitmap = await createImageBitmap(await file.blob(), { colorSpaceConversion: 'none' });
+    const ctx = card.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(bitmap, 0, 0, card.width, card.height);
+    bitmap.close();
+  } catch {
+    // (the painted card stays)
+  }
+}
+
+/**
  * Reads one shipped thumbnail, handing it to whatever waits for it (one that fails is left out).
  * @param into level id -> thumbnail (filled; one already there is kept)
  * @param base the thumbnails' folder

@@ -1,0 +1,54 @@
+// tools/thumbart/scenes/rally-tests.mjs - the rally, WRC, hill climb, drift, Test Centre, test
+// ground and highway-scenery pictures (worker DZ). The drawings are in ../scenes1.mjs ..
+// ../scenes5.mjs (helpers: ../kit.mjs). A venue-less set of levels shares one picture through ALSO.
+import * as one from '../scenes1.mjs';
+import * as two from '../scenes2.mjs';
+import * as three from '../scenes3.mjs';
+import * as four from '../scenes4.mjs';
+import * as five from '../scenes5.mjs';
+
+export const PICTURES = {
+  'stage-llanfairsheepdip': one.drawForestStage,
+  'stage-col-de-fromage': one.drawAlpineStage,
+  'stage-ikeaflatpack': one.drawSnowStage,
+  'stage-sahara-sandpants': one.drawDesertStage,
+  'sweaty-lamb': one.drawSweatyLamb,
+  'killder': one.drawKillder,
+  'turini-1': one.drawTurini1,
+  'ouninpohja': one.drawOuninpohja,
+  'sardinia': one.drawSardinia,
+  'safari': one.drawSafari,
+  'acropolis': two.drawAcropolis,
+  'fafe': two.drawFafe,
+  'panzer': two.drawPanzer,
+  'condor': two.drawCondor,
+  'whaanga': two.drawWhaanga,
+  'corsica': two.drawCorsica,
+  'mexico': two.drawMexico,
+  'japan': two.drawJapan,
+  'croatia': two.drawCroatia,
+  'estonia': two.drawEstonia,
+  'spikes-peak': three.drawSpikesPeak,
+  'shelsley-squalls': three.drawShelsley,
+  'prescot-free': three.drawPrescot,
+  'slidden-hill': three.drawSliddenHill,
+  'ebisoo': three.drawEbisoo,
+  'testcentre': three.drawTestCentre,
+  'lab': four.drawLab,
+  'bowling-alley': four.drawBowlingAlley,
+  'rough-patch': four.drawRoughPatch,
+  'crash-bench': four.drawCrashBench,
+  'test-track': four.drawTestTrack,
+  'sandbox': four.drawSandbox,
+  'hw-countryside': five.drawCountryside,
+  'hw-canyon': five.drawDeafValley,
+  'hw-stockholm': five.drawStockholm,
+};
+
+export const ALSO = {
+  'stage-llanfairsheepdip': ['stage-pen-y-cowpatt'],
+  'stage-col-de-fromage': ['stage-mont-brakefade'],
+  'stage-ikeaflatpack': ['stage-brrrmeatballen'],
+  'stage-sahara-sandpants': ['stage-wadi-dusty-bin'],
+  'dakar-1': ['dakar-2', 'dakar-3', 'dakar-4', 'dakar-5', 'dakar-6'],
+};

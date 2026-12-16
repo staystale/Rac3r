@@ -12,6 +12,7 @@ import { showTrackSelect } from './tracks.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { paintSceneryPicture } from './thumbfiles.ts';
 
 // a card's painting, px (the card canvas's 16:10), and each scenery's colours
 const CARD_W = 320, CARD_H = 200;
@@ -127,7 +128,9 @@ export function showSceneryList(menu: Menu) {
       saveProfile(profile);
       showRoadList(menu, key);
     }, 'card' + (key === (profile.hwScenery || 'countryside') ? ' on' : ''));
-    button.appendChild(paintCard(key, null));
+    const card = paintCard(key, null);
+    button.appendChild(card);
+    void paintSceneryPicture(key, card);
     addElement(button, 'span', entry.name, 'nm');
     addElement(button, 'span', entry.line, 'k');
     // (the scenery is a venue, its roads its layouts: as a circuit's card says its layouts)
