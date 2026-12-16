@@ -299,8 +299,8 @@ export const LEVELS: Level[] = [
   ...YASMARINA_LEVELS,
   // ?hockenheim=1: Hockenheem, the Hockenheimring GP layout (hockenheim-venue.ts)
   ...(FIX.hockenheim ? HOCKENHEIM_LEVELS : []),
-  // ?mugello=1: Mugellow, the Mugello circuit GP layout (mugello-venue.ts)
-  ...(FIX.mugello ? MUGELLO_LEVELS : []),
+  // Mugellow, the Mugello circuit GP layout (mugello-venue.ts; passed 12-16)
+  ...MUGELLO_LEVELS,
   // Bathworst, the Mount Panorama Circuit (bathurst-venue.ts; passed 11-11)
   ...BATHURST_LEVELS,
   // Moanaco, the Circuit de Monaco and its tunnel (moanaco-venue.ts; passed 11-11)

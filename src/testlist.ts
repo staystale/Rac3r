@@ -27,20 +27,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with the switch off.',
   },
   {
-    id: 'mugello',
-    added: '2026-12-15',
-    name: 'Mugellow: the Mugello GP circuit at 1/2 (2.6 km), its long straight, the Arrabbiata '
-      + 'rights and the hills',
-    where: 'Test link + &mugello=1: TRACK SELECT, F1 CIRCUITS, Mugellow',
-    try: 'A lap: the long start straight past the pits, San Donato downhill, the fast Arrabbiata '
-      + 'rights, the Bucine final corner, the stands; the wide GRAVEL TRAPS on the outside '
-      + 'of the fast corners (San Donato, Arrabbiata, Bucine ...), the rails behind them; then a '
-      + 'race with the AI.',
-    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every lap, '
-      + 'trees on the road, the climb too steep or flat, a gravel trap that grabs a car too hard '
-      + 'or lets it through, gravel on the road or on the inside of a corner.',
-  },
-  {
     id: 'startsound',
     added: '2026-12-15',
     name: 'Engine start sounds: a petrol start for every petrol engine, a diesel start for every '

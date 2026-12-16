@@ -115,10 +115,6 @@ export const FIX = {
   // since 2002 (4.574 km): the Parabolika, the Spitzkehre hairpin, the Motodrom stadium; listed
   // with the F1 circuits (world/levels/hockenheim-venue.ts)
   hockenheim: atLoad('hockenheim'),
-  // ?mugello=1: Mugellow, the Mugello circuit (Tuscany, Italy) at 1/2 of real length - the GP
-  // layout (5.245 km): the long start straight, San Donato, the two Arrabbiata rights, Bucine;
-  // listed with the F1 circuits (world/levels/mugello-venue.ts)
-  mugello: atLoad('mugello'),
   // ?driftrec=1 (with ?report=1; owner 12-15, drift round 6 step 1): your
   // qualifying runs are recorded (game/driftrec.ts) and each posted ONCE at its end as a
   // "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns from you; off,
