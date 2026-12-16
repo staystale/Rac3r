@@ -9,13 +9,14 @@ import { Pix } from './pixels.mjs';
 import { drawCastleKum } from './castle.mjs';
 import { drawColDeTurnip } from './turini.mjs';
 import { drawSahelSunrise } from './dakar.mjs';
+import { PICTURES_B } from './picturesb.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = path.join(ROOT, 'assets', 'thumbs', 'art');
 // each shipped picture is the art px x this (the menu scales the card canvas to its width)
 const SAVE_SCALE = 3;
 const PICTURES = { 'castle-cum': drawCastleKum, 'turini-2': drawColDeTurnip,
-  'dakar-1': drawSahelSunrise };
+  'dakar-1': drawSahelSunrise, ...PICTURES_B };
 const sheetDir = process.argv[2];
 
 fs.mkdirSync(OUT, { recursive: true });
