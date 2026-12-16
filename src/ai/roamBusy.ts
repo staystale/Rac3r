@@ -105,6 +105,7 @@ export function stepYield(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehic
     if (!roamCar.blocked || roamCar.stillS < YIELD_AFTER_S) return false;
     const faced = facedBy(world, roamCar);
     if (!faced || world.cars.indexOf(faced) > world.cars.indexOf(roamCar)) return false;
+    if (carBehind(car as unknown as AiCar, cars as unknown as AiCar[])) return false;
     roamCar.yieldUntil = world.clock + YIELD_S;
     world.stats.yields++;
   }
