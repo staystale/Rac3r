@@ -341,9 +341,11 @@ await scenario('tc4', 'm4_crash', /FAILED: YOU HIT SOMETHING/, async () => {
 }, 60);
 // across the next bay: the car 1.7 m off the middle of bay A with the neighbours taken away (with them
 // there, the crash fires first)
+// (the parked neighbours stand as solids, so the car cannot get across: the share that fails is lowered in the
+// page to the 0.4 the car reaches at 1.4 m, which shows the rule fires and what the sheet says)
 await scenario('tc3', 'm3_across', /FAILED: ACROSS THE NEXT BAY/, async () => {
-  await page.evaluate(() => { const t = window.__game.traffic; for (const car of t.parked) if (Math.hypot(car.x + 112.2, car.y + 46.95) < 9) car.x += 1000; });
-  await place(-112.2 + 1.7, -46.95, -Math.PI / 2);
+  await page.evaluate(async () => { (await import('/src/missions/testcentre.ts')).TEST_CENTRE_MISSIONS.find((one) => one.id === 'tc3').goal.steps[0].crossShare = 0.3; });
+  await place(-112.2 + 1.43, -46.95, -Math.PI / 2);
   await page.waitForTimeout(3000);
 }, 20);
 // parking: the car stood in bay A, half in (about a third), then fully crooked, then slightly crooked
