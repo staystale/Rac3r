@@ -30,7 +30,8 @@ import type { RoutePath } from './roadRoute.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import { pursuitInput, stepTrafficBody } from './trafficPhys.ts';
 import { routeFieldOf } from './parkRoute.ts';
-import { beginLod, carsNear, isDue, keepCap, keptCap, mayPlan, notePlan, noteFar, rideFar } from './roamLod.ts';
+import { beginLod, carsNear, isDue, keepCap, keptCap, mayPlan, notePlan, noteFar,
+  rideFar } from './roamLod.ts';
 import { standingState } from './standing.ts';
 import { rebuildCars } from './trafficSpawn.ts';
 import type { AiCar, TrafficVehicle } from './types.ts';
@@ -307,6 +308,33 @@ function takeLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): vo
 }
 
 /**
+ * Notes the car's place on its route and its nodes (?tcperf: a far car's on every few steps only).
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @param route its route
+ */
+function notePlace(world: RoamWorld, roamCar: RoamCar, route: RoutePath): void {
+  if (FIX.tcperf && !isDue(world, roamCar)) return;
+  roamCar.at = placeOn(route, roamCar.car.x, roamCar.car.y, roamCar.at);
+  noteNodes(world, roamCar);
+}
+
+/**
+ * The drive along the route: the tyres' physics, or (?tcperf) a far, free car carried along it
+ * (ai/roamLod.ts).
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @param cars everyone
+ * @param cap the speed the neighbours and the gates let it go at, m/s
+ * @param dt the step, s
+ */
+function driveOrRide(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], cap: number,
+  dt: number): void {
+  if (FIX.tcperf && rideFar(world, roamCar, cars, cap, GATE_LOOK_M, dt)) return;
+  driveRoute(roamCar, cap, dt);
+}
+
+/**
  * A roaming car on its roads for a step: a leg chosen when it has none or its leg is nearly done,
  * the trip into a lot started at the end of a bay leg, else the drive along the route.
  * @param world the roaming traffic
@@ -324,11 +352,7 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
     route = roamCar.route;
     if (!route) return;
   }
-  // (?tcperf: a far car looks for its place and its nodes on every few steps only)
-  if (!FIX.tcperf || isDue(world, roamCar)) {
-    roamCar.at = placeOn(route, car.x, car.y, roamCar.at);
-    noteNodes(world, roamCar);
-  }
+  notePlace(world, roamCar, route);
   const end = route.pts[route.n - 1];
   const isThere = Math.hypot(end.x - car.x, end.y - car.y) < ARRIVE_M
     || roamCar.at >= route.n - 2;
@@ -341,10 +365,7 @@ function roamStep(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], ca
   if (world.order) world.order.selfWaitS = roamCar.holdS;
   const line = gateCap(roamCar, cars, !!world.busy, world.order);
   noteHold(world, roamCar, line < cap && line < 1.5 && Math.hypot(car.vx, car.vy) < 1.5, dt);
-  // (?tcperf: a far, free car is carried along its route: ai/roamLod.ts)
-  if (!(FIX.tcperf && rideFar(world, roamCar, cars, Math.min(cap, line), GATE_LOOK_M, dt))) {
-    driveRoute(roamCar, Math.min(cap, line), dt);
-  }
+  driveOrRide(world, roamCar, cars, Math.min(cap, line), dt);
   if (isThere && !roamCar.isParkLeg) roamCar.route = null;
 }
 

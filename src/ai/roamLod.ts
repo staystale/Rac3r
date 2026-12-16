@@ -18,10 +18,9 @@ import type { RoutePath } from './roadRoute.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import type { TrafficVehicle } from './types.ts';
 
-// m: a car rides only further than this from you (the view's half-diagonal at rest, 844x390 at the
-// game's zoom, is about 33 m, and the screen test below adds a 14 m margin: measured, tools/scratch/
-// eo-view.mjs); one already riding goes on while it is further than STAY_M; nearer than FORCE_M it
-// is driven at once
+// m: a car rides only further than this from you (the view's half-diagonal and the screen test's
+// margin: tools/scratch/eo-view.mjs); one already riding goes on while it is further than STAY_M;
+// nearer than FORCE_M it is driven at once
 const FAR_M = 60, STAY_M = 50, FORCE_M = 30;
 // m: another car (roaming, or parked and live) this near stops a car riding; this near, at once
 const PAIR_M = 25, PAIR_FORCE_M = 12;
@@ -39,7 +38,7 @@ const COOLDOWN_STEPS = 120;
 // carried car's sideways drift onto its route's line may be at the most; m the route must be
 // within this of the car to carry it
 const ACCEL_MS2 = 2, DECEL_MS2 = 3, MIN_RIDE_MPS = 1, LATERAL_MPS = 1, ON_ROUTE_M = 3;
-// the points either side of the car the route is looked for in; the points ahead its bend is read to
+// the points either side of the car the route is looked for in; the points its bend is read to
 const WINDOW_BACK = 2, WINDOW_AHEAD = 3, BEND_PTS = 3;
 // s: bay plans (a car looking for a bay, a parked car woken) start this far apart, so no two are in
 // one frame (a plan is a search: 5 to 120 ms on the laptop at its worst)
@@ -92,8 +91,8 @@ const CARS = new WeakMap<RoamCar, LodCar>();
 export function lodWorldOf(world: RoamWorld, ctx: TrafficCtx): LodWorld {
   let lod = WORLDS.get(world);
   if (!lod) {
-    lod = { ctx, visible: () => true, player: { x: 0, y: 0 }, step: 0, next: 0, planFrom: 0, near: [],
-      ridden: 0, driven: 0, rides: 0, handOvers: 0, forcedOvers: 0, watch: null };
+    lod = { ctx, visible: () => true, player: { x: 0, y: 0 }, step: 0, next: 0, planFrom: 0,
+      near: [], ridden: 0, driven: 0, rides: 0, handOvers: 0, forcedOvers: 0, watch: null };
     WORLDS.set(world, lod);
   }
   return lod;
@@ -230,15 +229,15 @@ const PLACE = { index: 0, along: 0, side: 0, x: 0, y: 0 };
  * to its left (a negative number to its right).
  * @param route the route
  * @param car the car
- * @param at the last point
+ * @param last the last point
  * @returns true when the car is within ON_ROUTE_M of the route there (PLACE is set)
  */
-function placeNear(route: RoutePath, car: TrafficVehicle, at: number): boolean {
+function placeNear(route: RoutePath, car: TrafficVehicle, last: number): boolean {
   let best = Infinity;
-  const first = Math.max(0, at - WINDOW_BACK), last = Math.min(route.n - 2, at + WINDOW_AHEAD);
-  for (let i = first; i <= last; i++) {
-    const from = route.pts[i], to = route.pts[i + 1];
-    const dx = to.x - from.x, dy = to.y - from.y, len2 = dx * dx + dy * dy;
+  const first = Math.max(0, last - WINDOW_BACK), end = Math.min(route.n - 2, last + WINDOW_AHEAD);
+  for (let i = first; i <= end; i++) {
+    const from = route.pts[i], onward = route.pts[i + 1];
+    const dx = onward.x - from.x, dy = onward.y - from.y, len2 = dx * dx + dy * dy;
     const along = len2 > 1e-9
       ? Math.max(0, Math.min(1, ((car.x - from.x) * dx + (car.y - from.y) * dy) / len2)) : 0;
     const offX = car.x - (from.x + dx * along), offY = car.y - (from.y + dy * along);
@@ -247,7 +246,8 @@ function placeNear(route: RoutePath, car: TrafficVehicle, at: number): boolean {
       best = dist;
       PLACE.index = i;
       PLACE.along = along;
-      PLACE.side = (dx * (car.y - from.y) - dy * (car.x - from.x)) / Math.max(1e-9, Math.sqrt(len2));
+      PLACE.side = (dx * (car.y - from.y) - dy * (car.x - from.x))
+        / Math.max(1e-9, Math.sqrt(len2));
     }
   }
   return best < ON_ROUTE_M * ON_ROUTE_M;
@@ -262,7 +262,7 @@ function placeNear(route: RoutePath, car: TrafficVehicle, at: number): boolean {
  * @returns 0, 1 or 2
  */
 function scanOf(roamCar: RoamCar, cars: TrafficVehicle[], look: number): number {
-  const car = roamCar.car, route = roamCar.route!, sp = route.sp;
+  const car = roamCar.car, route = roamCar.route!, gap = route.sp;
   let level = 0;
   for (const other of cars) {
     if (other === car) continue;
@@ -271,13 +271,13 @@ function scanOf(roamCar: RoamCar, cars: TrafficVehicle[], look: number): number 
     if (dist2 < PAIR_M * PAIR_M) level = 1;
   }
   for (const gate of route.gates) {
-    const toLine = (gate.stopIdx - roamCar.at) * sp;
-    const passed = Math.max(gate.entryIdx, gate.stopIdx) + GATE_PAST_M / sp;
+    const toLine = (gate.stopIdx - roamCar.at) * gap;
+    const passed = Math.max(gate.entryIdx, gate.stopIdx) + GATE_PAST_M / gap;
     if (roamCar.at > passed || toLine > look + GATE_EXTRA_M) continue;
     if (toLine < look + GATE_FORCE_EXTRA_M) return 2;
     level = 1;
   }
-  const left = (route.n - 1 - roamCar.at) * sp;
+  const left = (route.n - 1 - roamCar.at) * gap;
   if (roamCar.isParkLeg) {
     if (left < PARK_END_FORCE_M) return 2;
     if (left < PARK_END_M) level = 1;
@@ -333,28 +333,28 @@ function handBack(lod: LodWorld, own: LodCar, roamCar: RoamCar, isForced: boolea
  * @param dt the step, s
  */
 function carry(roamCar: RoamCar, cap: number, dt: number): void {
-  const car = roamCar.car, route = roamCar.route!, pts = route.pts, sp = route.sp;
+  const car = roamCar.car, route = roamCar.route!, pts = route.pts, gap = route.sp;
   // (the car's speed along its nose: the highway's slot.vAl)
   let speed = Math.hypot(car.vx, car.vy);
   const target = Math.max(0, Math.min(roamCar.vWant, route.vBend[roamCar.at], cap));
   speed += Math.max(-DECEL_MS2 * dt, Math.min(ACCEL_MS2 * dt, target - speed));
   if (speed < 0) speed = 0;
-  const index = PLACE.index, side = PLACE.side;
-  const place = Math.min(route.n - 1, index + PLACE.along + speed * dt / sp);
-  const at = Math.min(route.n - 2, Math.floor(place)), share = place - at;
-  const from = pts[at], to = pts[at + 1];
-  const road = from.h + wrap(to.h - from.h) * share;
+  const side = PLACE.side;
+  const place = Math.min(route.n - 1, PLACE.index + PLACE.along + speed * dt / gap);
+  const index = Math.min(route.n - 2, Math.floor(place)), share = place - index;
+  const from = pts[index], onward = pts[index + 1];
+  const road = from.h + wrap(onward.h - from.h) * share;
   const step = LATERAL_MPS * dt, left = side - Math.max(-step, Math.min(step, side));
   const drift = (left - side) / dt;
   const faced = road + Math.atan2(drift, Math.max(3, speed));
-  car.x = from.x + (to.x - from.x) * share - Math.sin(road) * left;
-  car.y = from.y + (to.y - from.y) * share + Math.cos(road) * left;
+  car.x = from.x + (onward.x - from.x) * share - Math.sin(road) * left;
+  car.y = from.y + (onward.y - from.y) * share + Math.cos(road) * left;
   car.heading = faced;
   car.vx = Math.cos(road) * speed - Math.sin(road) * drift;
   car.vy = Math.sin(road) * speed + Math.cos(road) * drift;
   // (the yaw rate and the wheel held at what the BEND needs: the highway's measured bug - woken
   // with both 0 in a bend, a car ran off the edge)
-  const ahead = Math.min(route.n - 1, at + BEND_PTS), span = (ahead - at) * sp;
+  const ahead = Math.min(route.n - 1, index + BEND_PTS), span = (ahead - index) * gap;
   const curve = span > 0 ? wrap(pts[ahead].h - from.h) / span : 0;
   car.yawRate = speed * curve;
   car.delta = Math.atan(curve * car.spec.L);
@@ -363,7 +363,46 @@ function carry(roamCar: RoamCar, cap: number, dt: number): void {
 }
 
 /**
- * The far car's step: carried, or (not) - the car goes on to the physics when this returns false.
+ * Whether a free car far from you may start to be carried: alone, moving along its nose, on its
+ * route.
+ * @param lod the level of detail
+ * @param own the car's state
+ * @param roamCar the car
+ * @param cars everyone
+ * @param look m: where the gates start to look at the cars
+ * @returns true when it may
+ */
+function mayStart(lod: LodWorld, own: LodCar, roamCar: RoamCar, cars: TrafficVehicle[],
+  look: number): boolean {
+  const car = roamCar.car;
+  if (!own.far || lod.step < own.freeAt || (lod.step + own.slot) % DECIDE_EVERY !== 0) return false;
+  const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
+  if (along < MIN_RIDE_MPS || !placeNear(roamCar.route!, car, roamCar.at)) return false;
+  own.scan = scanOf(roamCar, cars, look);
+  return own.scan === 0;
+}
+
+/**
+ * How badly a carried car needs the physics: 0 not at all, 1 where the road runs straight, 2 now.
+ * @param lod the level of detail
+ * @param own the car's state
+ * @param roamCar the car
+ * @param cars everyone
+ * @param look m: where the gates start to look at the cars
+ * @returns 0, 1 or 2
+ */
+function wantsBack(lod: LodWorld, own: LodCar, roamCar: RoamCar, cars: TrafficVehicle[],
+  look: number): number {
+  const car = roamCar.car;
+  const dx = car.x - lod.player.x, dy = car.y - lod.player.y, dist2 = dx * dx + dy * dy;
+  if ((lod.step + own.slot) % DECIDE_EVERY === 0) own.scan = scanOf(roamCar, cars, look);
+  if (own.scan === 2 || dist2 < FORCE_M * FORCE_M) return 2;
+  if (dist2 < STAY_M * STAY_M || lod.visible(car.x, car.y)) return Math.max(1, own.scan);
+  return own.scan;
+}
+
+/**
+ * The far car's step: carried, or not - the car goes on to the physics when this returns false.
  * A free car far from you (and out of view) is carried; one carried goes back to the physics where
  * the route is straight enough for its speed (route.vBend at its cruise), or at once when it must.
  * @param world the roaming traffic
@@ -376,32 +415,18 @@ function carry(roamCar: RoamCar, cap: number, dt: number): void {
  */
 export function rideFar(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], cap: number,
   look: number, dt: number): boolean {
-  const lod = WORLDS.get(world)!, own = carOf(lod, roamCar), car = roamCar.car;
-  const route = roamCar.route!;
-  const dx = car.x - lod.player.x, dy = car.y - lod.player.y, dist2 = dx * dx + dy * dy;
-  const due = (lod.step + own.slot) % DECIDE_EVERY === 0;
+  const lod = WORLDS.get(world)!, own = carOf(lod, roamCar);
   if (!own.riding) {
-    // (the entry: far, free, alone, moving along its nose, with its place on the route)
-    if (!own.far || lod.step < own.freeAt || !due || !isFree(world, roamCar)) return false;
-    const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
-    if (along < MIN_RIDE_MPS || !placeNear(route, car, roamCar.at)) return false;
-    own.scan = scanOf(roamCar, cars, look);
-    if (own.scan !== 0) return false;
+    if (!isFree(world, roamCar) || !mayStart(lod, own, roamCar, cars, look)) return false;
     own.riding = true;
     lod.rides++;
   } else {
-    if (due) own.scan = scanOf(roamCar, cars, look);
-    let level = own.scan;
-    if (!isFree(world, roamCar)) level = 2;
-    else if (dist2 < FORCE_M * FORCE_M) level = 2;
-    else if (dist2 < STAY_M * STAY_M || lod.visible(car.x, car.y)) level = Math.max(level, 1);
-    const straight = route.vBend[roamCar.at] >= roamCar.vWant;
-    if (level >= 2 || (level === 1 && straight)) {
-      handBack(lod, own, roamCar, level >= 2, world.clock);
-      return false;
-    }
-    if (!placeNear(route, car, roamCar.at)) {
-      handBack(lod, own, roamCar, true, world.clock);
+    let level = isFree(world, roamCar) ? wantsBack(lod, own, roamCar, cars, look) : 2;
+    const route = roamCar.route!;
+    if (level === 1 && route.vBend[roamCar.at] < roamCar.vWant) level = 0;
+    const isLost = level < 2 && !placeNear(route, roamCar.car, roamCar.at);
+    if (level >= 2 || isLost || level === 1) {
+      handBack(lod, own, roamCar, level >= 2 || isLost, world.clock);
       return false;
     }
   }
