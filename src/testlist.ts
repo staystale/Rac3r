@@ -350,7 +350,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'stat, it stays its road car (road name, its road class, not listed in the series) - the '
       + 'version is the one you picked, never worked out from the levels. Picking the other '
       + 'version '
-      + 'sets its levels (build: race levels; road: stock), never its tyres. Paint, rims and tyres work. Race '
+      + 'sets its levels (build: race levels; road: stock), never its tyres. Paint, rims and '
+      + 'tyres work. Race '
       + 'with a series car: the AI field has the builds '
       + 'too.',
     wrong: 'A car twice in one list, ALL not 198, a build with its road name or look, an '
