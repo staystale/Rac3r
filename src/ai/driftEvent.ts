@@ -124,7 +124,7 @@ export function roadReading(car: AiCar, path: AiPath, nearIdx: number,
   const span = Math.max(1, Math.round(BEND_SPAN_M / spacing));
   const turn = wrap(middleHeading(path, idx, frontIdx + bendAt + span)
     - middleHeading(path, idx, frontIdx + bendAt));
-  return { hAhead: middleHeading(path, idx, frontIdx + look), kappa: turn / (span * spacing),
+  return { hAhead: middleHeading(path, idx, frontIdx + look), hHere: heading, kappa: turn / (span * spacing),
     cross: (frontX - mid[0]) * -Math.sin(heading) + (frontY - mid[1]) * Math.cos(heading) };
 }
 

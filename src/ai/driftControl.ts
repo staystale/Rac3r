@@ -28,6 +28,7 @@ import type { LearnRef, LearnState } from "./driftLearn.ts";
 export interface DriftRef {
   hAhead: number;    // rad: the path's heading a little ahead
   cross: number;     // m: the front axle's offset LEFT of the path (+ left)
+  hHere?: number;    // rad: the road's heading at the front axle
   kappa: number;     // 1/m: the path's curvature a little ahead (+ left)
   vWant: number;     // m/s: the speed the plan allows
   room?: number;     // 0..1: the room left to the road's edge (the angle's wander is cut by it)
@@ -63,6 +64,7 @@ export interface DriftState {
   room: number;      // 0..1: the room left to the road's edge it was given
   hbT: number;       // s: when the last handbrake pull began
   spinI: number;     // the wheelspin loop's integral
+  lineErr: number;   // m: the line error of the slide looking ahead, + inside (drLine)
   learn?: LearnState;  // the owner's profile as this driver learned it (ai/driftLearn.ts)
 }
 
@@ -98,7 +100,10 @@ export const GAINS = { thr0: 0.6, kd: 0.4, kv: 0.784, kdd: 0.059, kb: 1.339, kbd
   // speed); lnHand 1 = the handbrake at his places in place of the start and add-angle pulls
   // (2: both); lnLead = the s ahead his slip is read at (the flick starts early)
   learn: 1, lnMist: 1, lnPull: 1, lnAngle: 1.15, lnBand: 1, lnSpeed: 1, lnHand: 2,
-  lnLead: 0.6 };
+  lnLead: 0.6,
+  // THE LINE IN THE SLIDE (drift round 7): drLine 1 = in a held slide the line error (looking drT s ahead)
+  // is traded for angle (drA rad per m inside), speed plan (drS share per m inside) and throttle (drH per m)
+  drLine: 1, drT: 0.7, drA: 0, drS: 0, drH: 0, drMax: 0.5 };
 
 // the curvature (1/m) at and over which the full angle is asked (R 70 m); under, a share of it
 // down to KAPPA_MIN (R 150 m): straighter is a straight
@@ -143,7 +148,7 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 export function newDriftState(seed = 1): DriftState {
   return { t: 0, side: 0, lastSide: 0, phase: 'grip', phaseT: 0, integ: 0, rate: 0, prev: 0,
     wander: 0, hold: 0, seed, angle: 0, aim: 0, inDrift: false, vWant: 0, kappa: 0, cross: 0,
-    skill: 1, room: 1, hbT: -9, spinI: 0 };
+    skill: 1, room: 1, hbT: -9, spinI: 0, lineErr: 0 };
 }
 
 /**
@@ -284,6 +289,22 @@ function learnAim(mem: DriftState, learn: LearnRef, side: number): number {
   return mem.hold;
 }
 
+/**
+ * The line error of the slide, looking GAINS.drT s ahead: where the car will be across the road if
+ * its course holds (the offset now plus the speed x the course's turn off the road), less the
+ * owner's line there. Positive = the car is inside of it (the turn's side).
+ * @param ref the path as given (the front axle's offset off the road's middle)
+ * @param learn the owner's targets
+ * @param slip the body's slip
+ * @returns m (+ inside)
+ */
+function insideError(ref: DriftRef, learn: LearnRef, slip: Slip): number {
+  const turn = ref.hHere === undefined ? 0 : Math.sin(wrap(slip.course - ref.hHere));
+  const ahead = ref.cross + slip.speed * GAINS.drT * turn - learn.lineAhead;
+  const dead = Math.sign(ahead) * Math.max(0, Math.abs(ahead) - learn.band);
+  return clamp(slip.side * dead, -8, 8);
+}
+
 /** The body's slip as this step reads it. */
 interface Slip {
   side: number;
@@ -353,13 +374,14 @@ function holdControls(car: AiCar, ref: DriftRef, mem: DriftState, slip: Slip) {
   const damp = GAINS.kr * (car.yawRate - speed * ref.kappa);
   const steer = front + path - damp - GAINS.ki * mem.integ
     - side * (GAINS.kb * (angle - aim) + GAINS.kbd * mem.rate);
-  const plan = ref.vWant * Math.max(0.5, 1 + GAINS.kx * ref.cross * side);
+  const plan = ref.vWant * Math.max(0.5, 1 + GAINS.kx * ref.cross * side + GAINS.drS * mem.lineErr);
   const gap = plan - speed, gain = gap > 0 ? 1 : OVER_SPEED_K;
   let throttle = clamp(GAINS.thr0 + GAINS.kv * gain * gap + GAINS.kd * (aim - angle)
-    - GAINS.kdd * mem.rate, 0, 1);
+    - GAINS.kdd * mem.rate + GAINS.drH * mem.lineErr, 0, 1);
   const short = angle < FLOOR_ANGLE * aim && speed < OVER_FLOOR * ref.vWant;
   if (mem.phase === 'hold' && short) throttle = Math.max(throttle, GAINS.thrFloor);
   if (GAINS.spinTarget > 0 && mem.phase === 'hold') throttle = feather(car, mem, speed, throttle);
+  (globalThis as { DRDBG?: object }).DRDBG = { pathRaw, path, front, damp, angleTerm: -side * (GAINS.kb * (angle - aim) + GAINS.kbd * mem.rate), thrBase: GAINS.thr0 + GAINS.kv * gain * gap, thrAngle: GAINS.kd * (aim - angle), plan, cross: ref.cross, hAhead: ref.hAhead, course };
   return { steer, throttle, path, plan };
 }
 
@@ -513,6 +535,10 @@ export function driftStep(car: AiCar, given: DriftRef, ask: DriftAsk, mem: Drift
   mem.prev = slip.angle;
   mem.aim = ref.learn ? learnAim(mem, ref.learn, side)
     : aimNow(mem, ref, ask, side, dt, slip.speed);
+  mem.lineErr = GAINS.drLine && ref.learn && mem.phase === 'hold'
+    ? insideError(given, ref.learn, slip) : 0;
+  if (mem.lineErr) mem.aim = Math.max(0, mem.aim + clamp(GAINS.drA * mem.lineErr,
+    -GAINS.drMax, GAINS.drMax));
   out.active = slip.speed > SPEED_MIN && (kappaAbs > KAPPA_MIN || mem.hold > 0.15 * ask.angle);
   phaseStep(mem, { angle: slip.angle, aim: mem.aim, speed: slip.speed, vWant: ref.vWant,
     active: out.active, skill: clamp(ask.skill, 0, 1), slack: !!ref.learn?.slack });
@@ -527,5 +553,6 @@ export function driftStep(car: AiCar, given: DriftRef, ask: DriftAsk, mem: Drift
   out.brake = 0;
   out.handbrake = handbrake;
   out.drifting = out.active && mem.phase !== 'grip';
+  Object.assign((globalThis as { DRDBG?: object }).DRDBG ?? {}, { oSteer: out.steer, oThr: out.throttle, oHb: out.handbrake, drifting: out.drifting });
   return out;
 }
