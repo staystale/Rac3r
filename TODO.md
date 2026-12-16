@@ -7,7 +7,9 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-15 night, owner asleep) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
-- EG worker/examiner: THE EXAMINER (guide-box directions, UK road paint, no blue boards, keep-left tested) ?tcexaminer.
+- EK worker/keepclass: upgrading never changes a car's class (?buildlist).
+- EL worker/tclod: PROFILE the Test Centre at 30 moving (measure only), then the far-car LOD if the owner says yes.
+NEXT: PASS ?tcbusy + ?tcrules (owner 12-16) once EL's timing runs are done (the laptop must be quiet for them).
 DONE 12-16 LATE: ?tcrules merged (learner rules of the road, right of way; 20 moving clean, 25-30 jam in episodes; the player sees 2-3 cars within 100 m); ?nostubs (owner option B); EJ engine check + ?leakends; ?tcfault + yachts; upgrades never locked (?buildlist).
 DONE 12-16 AFTERNOON: thumbnails for every level + track line + free-roam arrows PASSED (no vehicles, one picture per track, onepicture check); tcmap + tcpark PASSED (Test Centre on the menu; worldhash d23093c0...); ?tyrerange (Pilot Sporty top road tyre, Semi-Slick < Pirrelly Hard < Medium < Soft on a dry circuit); ?hwtracks All Tracks 109; ?tcbusy (10-12 moving, 217 parked, jam rules) + ?tcminimap; ?tcmissions2 (new order + MISSION 5 THE TEST).
 ASKED THE OWNER: (1) learner cars hitting you fail the mission - count only at-fault contacts? (2) 10-12 moving at full enough, or build junction right of way? (3) pass ?parkedsys (breakdowns, fuel, police engine-off on every level)? (4) Monaco yachts back (counted as vehicles)?
