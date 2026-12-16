@@ -284,3 +284,29 @@ export function tufts(pic, spots, colour) {
     pic.set(x + 2, y, colour);
   }
 }
+
+/**
+ * A hay bale: a straw block with a dark band.
+ * @param pic the picture
+ * @param x left px
+ * @param y top px
+ */
+export function bale(pic, x, y) {
+  pic.outlined((layer) => layer.rect(x, y, 5, 3, '#d8b44a'), RIM);
+  pic.rect(x, y, 5, 1, '#ecd070');
+  pic.rect(x + 2, y, 1, 3, '#a8842c');
+}
+
+/**
+ * A traffic cone with a rim: orange body, a white band.
+ * @param pic the picture
+ * @param x centre px
+ * @param foot y px
+ */
+export function cone(pic, x, foot) {
+  pic.outlined((layer) => {
+    layer.poly([[x - 2, foot + 1], [x, foot - 5], [x + 2, foot + 1]], '#f26a1a');
+    layer.rect(x - 3, foot, 7, 1, '#f26a1a');
+  }, RIM);
+  pic.rect(x - 1, foot - 2, 3, 1, '#f4f4f0');
+}

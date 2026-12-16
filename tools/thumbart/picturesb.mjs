@@ -3,6 +3,9 @@
 // its own level id).
 import * as one from './scenes1.mjs';
 import * as two from './scenes2.mjs';
+import * as three from './scenes3.mjs';
+import * as four from './scenes4.mjs';
+import * as five from './scenes5.mjs';
 import { drawSahelSunrise } from './dakar.mjs';
 
 export const PICTURES_B = {
@@ -30,6 +33,21 @@ export const PICTURES_B = {
   'japan': two.drawJapan,
   'croatia': two.drawCroatia,
   'estonia': two.drawEstonia,
+  'spikes-peak': three.drawSpikesPeak,
+  'shelsley-squalls': three.drawShelsley,
+  'prescot-free': three.drawPrescot,
+  'slidden-hill': three.drawSliddenHill,
+  'ebisoo': three.drawEbisoo,
+  'testcentre': three.drawTestCentre,
+  'lab': four.drawLab,
+  'bowling-alley': four.drawBowlingAlley,
+  'rough-patch': four.drawRoughPatch,
+  'crash-bench': four.drawCrashBench,
+  'test-track': four.drawTestTrack,
+  'sandbox': four.drawSandbox,
+  'hw-countryside': five.drawCountryside,
+  'hw-canyon': five.drawDeafValley,
+  'hw-stockholm': five.drawStockholm,
   'dakar-2': drawSahelSunrise,
   'dakar-3': drawSahelSunrise,
   'dakar-4': drawSahelSunrise,
