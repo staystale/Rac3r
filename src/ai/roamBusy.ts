@@ -33,6 +33,9 @@ const FACED_M = 9;
 // m: held-up cars this near each other are one queue; a put-back's place is this clear of any car,
 // searched within this far
 const QUEUE_M = 15, CLEAR_M = 8, CLEAR_SEARCH_M = 80;
+// m of clear side room, and the cosine of the heading difference, for two cars to pass nose to
+// nose; m/s a car is moving at
+const PASS_ROOM_M = 0.25, ONCOMING_COS = -0.7, MOVING_MPS = 0.5;
 
 /** What the busy site changes of the level's numbers. */
 export interface BusyPlan {
@@ -158,4 +161,33 @@ export function clearNodeNear(world: RoamWorld, roamCar: RoamCar): number {
     if (isClear) { bestDist = dist; best = i; }
   }
   return best;
+}
+
+/**
+ * The cars that are in a roaming car's way: all but the ones coming the other way with room to pass
+ * (on a narrow road two cars on their own lines clear each other by less than the racers' blocker
+ * margin, and each would wait for the other for good).
+ * @param world the roaming traffic
+ * @param looker where it looks from: x, y, heading (toward the point it steers at), spec
+ * @param looker.x m
+ * @param looker.y m
+ * @param looker.heading rad
+ * @param looker.spec the car's spec
+ * @param cars everyone
+ * @returns the cars (a list kept, reused)
+ */
+export function carsInWay(world: RoamWorld, looker: { x: number; y: number; heading: number;
+  spec: unknown }, cars: TrafficVehicle[]): TrafficVehicle[] {
+  const out = world.inWay;
+  out.length = 0;
+  const cos = Math.cos(looker.heading), sin = Math.sin(looker.heading);
+  const myWid = (looker.spec as { wid: number }).wid;
+  for (const other of cars) {
+    const turn = Math.cos(other.heading - looker.heading);
+    const side = Math.abs(-(other.x - looker.x) * sin + (other.y - looker.y) * cos);
+    const room = (myWid + other.spec.wid) / 2 + PASS_ROOM_M;
+    const isOncoming = turn < ONCOMING_COS && Math.hypot(other.vx, other.vy) > MOVING_MPS;
+    if (!(isOncoming && side > room)) out.push(other);
+  }
+  return out;
 }

@@ -80,6 +80,8 @@ export interface RoamWorld {
   moving: [number, number];
   // ?tcbusy at the top of the slider: the busy site's numbers (ai/roamBusy.ts)
   busy: BusyPlan | null;
+  // the cars in a roaming car's way (kept, ai/roamBusy.ts)
+  inWay: TrafficVehicle[];
 }
 
 /**

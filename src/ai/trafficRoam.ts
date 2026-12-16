@@ -14,7 +14,8 @@ import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
-import { busyPlanOf, clearNodeNear, isQueueHead, parkExtras, stepYield } from './roamBusy.ts';
+import { busyPlanOf, carsInWay, clearNodeNear, isQueueHead, parkExtras, stepYield }
+  from './roamBusy.ts';
 import { clearTakenBays } from './parkPick.ts';
 import { joiningNode, keepRoadTo, randomNode } from './roamRoads.ts';
 import { isGateBusy } from './roadGates.ts';
@@ -324,11 +325,12 @@ const LOOKER = { x: 0, y: 0, heading: 0, spec: undefined as unknown };
  * point it steers at), not the way its nose points: a car that has just joined a road, or is held
  * crooked at a line, would else see a car beside its path as ahead of it, and two such cars each
  * waiting for the other would never move.
+ * @param world the roaming traffic
  * @param roamCar the car
  * @param cars everyone
  * @returns m/s (Infinity: free)
  */
-function pathCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
+function pathCap(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): number {
   const car = roamCar.car, route = roamCar.route;
   if (!route) return aheadCap(car as unknown as AiCar, cars as unknown as AiCar[]);
   // (the first point AIM_LOOK_M off: a kink in the route's first metres is no direction)
@@ -342,7 +344,9 @@ function pathCap(roamCar: RoamCar, cars: TrafficVehicle[]): number {
   LOOKER.y = car.y;
   LOOKER.heading = Math.hypot(dx, dy) > 1 ? Math.atan2(dy, dx) : car.heading;
   LOOKER.spec = car.spec;
-  return aheadCap(LOOKER as unknown as AiCar, cars as unknown as AiCar[]);
+  // (?tcbusy: a car coming the other way with room to pass is not in the way)
+  const inWay = world.busy ? carsInWay(world, LOOKER as never, cars) : cars;
+  return aheadCap(LOOKER as unknown as AiCar, inWay as unknown as AiCar[]);
 }
 
 /**
@@ -367,7 +371,7 @@ function isOverdue(world: RoamWorld, roamCar: RoamCar): boolean {
  */
 function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt: number): void {
   const car = roamCar.car;
-  let cap = pathCap(roamCar, cars);
+  let cap = pathCap(world, roamCar, cars);
   roamCar.blocked = cap < 0.5;
   roamCar.host.state.t = world.clock;
   const out = parkMarked(roamCar.host, car as unknown as AiCar,
@@ -437,7 +441,7 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
   clearTakenBays();
   if (busy) parkExtras(ctx, level, data, busy.extraParked);
   const world: RoamWorld = { cars: [], graph, level, clock: 0, planAt: 0, scratch: [],
-    draw: ctx.rnd, moving, busy,
+    draw: ctx.rnd, moving, busy, inWay: [],
     balance: { events: [], topUpAt: 0, moving: 0 },
     stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, stuckPutBacks: 0, yields: 0,
       wakes: 0, selfWakes: 0, legs: 0, parkLegs: 0, noBay: 0,
