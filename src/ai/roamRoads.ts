@@ -6,6 +6,9 @@ import type { RoadGraph } from './roadGraph.ts';
 // m: a node this near a car (or a lot's road) is where it joins (or meets) the graph; the farthest
 // ahead a car looks for the node it joins at; the least a pass-through place is from the car
 const MEET_M = 4.5, JOIN_FAR_M = 35, PASS_MIN_M = 60;
+// m: an undriven node this far away is a fifth as likely as one half that far; the least an
+// undriven node is from the car
+const NEAR_SCALE_M = 40, UNDRIVEN_MIN_M = 30;
 // m a node behind a car counts against it
 const BEHIND_PENALTY_M = 60;
 
@@ -44,23 +47,35 @@ export function joiningNode(graph: RoadGraph, car: { x: number; y: number; headi
 }
 
 /**
- * A random node to pass through, not near the car.
+ * A random node to pass through, not near the car, drawn by how little its road has been driven:
+ * while a node no car has passed is left, the draw is among those (the nearest ones likeliest, a
+ * sweep), so every road gets cars; after that by 1 / (1 + the passes made over it) squared, so the
+ * roads cars drive least are the likeliest.
  * @param graph the graph
  * @param draw a random stream, 0..1
  * @param from where the car is
  * @param from.x world x
  * @param from.y world y
+ * @param passes the passes made over each node
  * @returns the node (-1 for an empty graph)
  */
-export function randomNode(graph: RoadGraph, draw: () => number,
-  from: { x: number; y: number }): number {
-  if (!graph.nodes.length) return -1;
-  let pick = 0;
-  for (let tries = 0; tries < 20; tries++) {
-    pick = Math.floor(draw() * graph.nodes.length) % graph.nodes.length;
-    if (Math.hypot(graph.nodes[pick].x - from.x, graph.nodes[pick].y - from.y) > PASS_MIN_M) break;
+export function randomNode(graph: RoadGraph, draw: () => number, from: { x: number; y: number },
+  passes: Uint16Array): number {
+  const dists = graph.nodes.map((node) => Math.hypot(node.x - from.x, node.y - from.y));
+  const hasUndriven = dists.some((dist, i) => dist > UNDRIVEN_MIN_M && passes[i] === 0);
+  const undrivenOnly = hasUndriven;
+  const weights = dists.map((dist, i) => {
+    if (dist <= (undrivenOnly ? UNDRIVEN_MIN_M : PASS_MIN_M)) return 0;
+    if (undrivenOnly && passes[i] > 0) return 0;
+    // (the undriven roads nearest first: a sweep, not a scatter over the whole site)
+    return undrivenOnly ? 1 / (1 + (dist / NEAR_SCALE_M) ** 2) : 1 / (1 + passes[i]) ** 2;
+  });
+  let left = draw() * weights.reduce((sum, weight) => sum + weight, 0);
+  for (let i = 0; i < weights.length; i++) {
+    left -= weights[i];
+    if (left <= 0 && weights[i] > 0) return i;
   }
-  return pick;
+  return graph.nodes.length ? 0 : -1;
 }
 
 /**

@@ -48,8 +48,8 @@ export interface RoamStats {
   legs: number;
   parkLegs: number;
   noBay: number;
-  // the graph's nodes cars have driven past
-  visited: Uint8Array;
+  // the passes cars have made over each of the graph's nodes
+  passes: Uint16Array;
   // moving at once, sampled every step: the least, the most, the sum and the steps
   movingMin: number;
   movingMax: number;

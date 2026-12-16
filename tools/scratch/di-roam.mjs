@@ -10,6 +10,20 @@ const { createTraffic } = await import('../../src/traffic.ts');
 const { parkMiller } = await import('../../src/core/random.ts');
 const { parkStateOf } = await import('../../src/ai/driverPark.ts');
 const { makeCanvas } = await import('./di-png.mjs');
+// every road of the level (each lane, and the ring) as points about 3 m apart, to say which have had a pass
+function roadPoints(level) {
+  const roads = level.lanes.map((lane, index) => ({ name: 'lane' + index, half: lane.width / 2 + 2, pts: [] }));
+  roads.push({ name: 'ring', half: level.subtrack.width / 2 + 2, pts: [] });
+  level.lanes.forEach((lane, index) => {
+    for (let i = 1; i < lane.pts.length; i++) {
+      const [ax, ay] = lane.pts[i - 1], [bx, by] = lane.pts[i], parts = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+      for (let k = 0; k <= parts; k++) roads[index].pts.push([ax + ((bx - ax) * k) / parts, ay + ((by - ay) * k) / parts]);
+    }
+  });
+  level.subtrack.pts.forEach((p, k) => { if (k % 2 === 0) roads[roads.length - 1].pts.push([p.x, p.y]); });
+  for (const road of roads) road.hit = new Uint8Array(road.pts.length);
+  return roads;
+}
 const SEEDS = +(process.argv[2] || 2), SECS = +(process.argv[3] || 600), DIR = process.argv[4] || '';
 const ON = process.env.TCTRAFFIC !== '0';
 L.setLevel('testcentre');
@@ -25,6 +39,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
   reset(player, -280, -210, 0);
   const track = new Map(), touch = new Map(), failKinds = {}, doneKinds = {}, lastKind = new Map(), seen = new Map();
   const heat = new Float32Array(620 * 460);
+  const roads = roadPoints(level);
   let contacts = 0, t = 0, steps = 0, wall = 0, maxCars = 0;
   while (t < SECS) {
     const t0 = performance.now();
@@ -41,7 +56,8 @@ for (let seed = 1; seed <= SEEDS; seed++) {
       const key = a + ':' + b;
       if (carContact(all[a], all[b]) && t - (touch.get(key) ?? -9) > 1) {
         touch.set(key, t); contacts++;
-        if (process.env.VERBOSE) console.log(`contact ${t.toFixed(0)}s at ${all[b].x.toFixed(0)},${all[b].y.toFixed(0)} v${Math.hypot(all[a].vx, all[a].vy).toFixed(1)}/${Math.hypot(all[b].vx, all[b].vy).toFixed(1)}`);
+        const who = (car) => { const rc = world.cars.find((x) => x.car === car); if (!rc) return 'parked-bay'; const pk = parkStateOf(rc.host); return `${pk.phase}${pk.pick ? '/' + pk.pick.bay.lot + pk.pick.bay.kind : ''}${rc.fromBay ? '/bay' : ''}`; };
+        if (process.env.VERBOSE) console.log(`contact ${who(all[a])} | ${who(all[b])} ${t.toFixed(0)}s at ${all[b].x.toFixed(0)},${all[b].y.toFixed(0)} v${Math.hypot(all[a].vx, all[a].vy).toFixed(1)}/${Math.hypot(all[b].vx, all[b].vy).toFixed(1)}`);
       }
     }
     for (const rc of world.cars) {
@@ -53,6 +69,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
       if (park.completed > prev.completed) doneKinds[kind] = (doneKinds[kind] ?? 0) + park.completed - prev.completed;
       seen.set(rc, { stuck: park.stuck, lost: park.lost, completed: park.completed });
       const speed = Math.hypot(rc.car.vx, rc.car.vy);
+      if (rc.holdS > 10 && !rc.heldLogged && process.env.VERBOSE) { rc.heldLogged = 1; const near = [player, ...traffic.cars].filter((o) => o !== rc.car && Math.hypot(o.x - rc.car.x, o.y - rc.car.y) < 30).map((o) => `${o.x.toFixed(0)},${o.y.toFixed(0)} v${Math.hypot(o.vx, o.vy).toFixed(1)} off${o.engineOff ? 1 : 0}`); console.log(`held ${t.toFixed(0)}s at ${rc.car.x.toFixed(0)},${rc.car.y.toFixed(0)} others ${near.join(' | ')}`); }
       const tr = track.get(rc) ?? { lastX: rc.car.x, lastY: rc.car.y, since: 0, worst: 0 };
       track.set(rc, tr);
       const moved = Math.hypot(rc.car.x - tr.lastX, rc.car.y - tr.lastY);
@@ -60,6 +77,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
       else if (!rc.blocked && !rc.holding) tr.since += 12 * DT;
       if (tr.since > 20 && !tr.logged && process.env.VERBOSE) { tr.logged = 1; console.log(`still ${t.toFixed(0)}s at ${rc.car.x.toFixed(0)},${rc.car.y.toFixed(0)} phase ${park.phase} park-leg ${rc.isParkLeg} route ${rc.route ? rc.route.n + '@' + rc.at : 'none'} v ${speed.toFixed(2)} vBend ${rc.route ? rc.route.vBend[rc.at].toFixed(2) : "-"} blocked ${rc.blocked} hold ${rc.holding} heading ${rc.car.heading.toFixed(2)} aim ${rc.route ? rc.route.pts[Math.min(rc.route.n - 1, rc.at + 4)].h.toFixed(2) : "-"} pt ${rc.route ? rc.route.pts[rc.at].x.toFixed(0) + "," + rc.route.pts[rc.at].y.toFixed(0) : "-"}`); }
       tr.worst = Math.max(tr.worst, tr.since);
+      if (speed > 0.5) for (const road of roads) for (let k = 0; k < road.pts.length; k++) { if (Math.abs(road.pts[k][0] - rc.car.x) < road.half && Math.abs(road.pts[k][1] - rc.car.y) < road.half && Math.hypot(road.pts[k][0] - rc.car.x, road.pts[k][1] - rc.car.y) < road.half) road.hit[k] = 1; }
       if (speed > 0.5 && Math.floor(t * 100) % 3 === 0) heat[Math.floor((rc.car.y + 230)) * 620 + Math.floor(rc.car.x + 310)] += 1;
     }
   }
@@ -69,8 +87,11 @@ for (let seed = 1; seed <= SEEDS; seed++) {
     let attempts = 0, completed = 0, stuck = 0, lost = 0;
     for (const rc of world.cars) { const p = parkStateOf(rc.host); attempts += p.attempts; completed += p.completed; stuck += p.stuck; lost += p.lost; }
     const stuckCars = [...track.values()].filter((x) => x.worst > 20).length;
-    const share = s.visited.reduce((sum, v) => sum + v, 0) / s.visited.length;
-    Object.assign(row, { roadsUsed: +(share * 100).toFixed(1), parksDone: completed, parksTried: attempts, parkStuck: stuck, parkLost: lost,
+    const share = s.passes.reduce((sum, v) => sum + (v > 0 ? 1 : 0), 0) / s.passes.length;
+    const roadsPassed = roads.filter((road) => road.hit.some((v) => v)).length;
+    const cells = roads.reduce((sum, road) => sum + road.pts.length, 0), cellsHit = roads.reduce((sum, road) => sum + road.hit.reduce((a2, v) => a2 + v, 0), 0);
+    const missed = roads.filter((road) => !road.hit.some((v) => v)).map((road) => road.name);
+    Object.assign(row, { roadsUsed: +(share * 100).toFixed(1), roadsWithAPass: `${roadsPassed}/${roads.length}`, roadLengthPassed: +(100 * cellsHit / cells).toFixed(1), missedRoads: missed, nodePassesOfMissed: Object.fromEntries(missed.filter((name) => name.startsWith('lane')).map((name) => [name, world.graph.nodes.reduce((sum, node, i) => sum + (node.road === +name.slice(4) ? s.passes[i] : 0), 0)])), leastPasses: Math.min(...s.passes), parksDone: completed, parksTried: attempts, parkStuck: stuck, parkLost: lost,
       doneKinds, failKinds, wakes: s.wakes, selfWakes: s.selfWakes, legs: s.legs, parkLegs: s.parkLegs, noBay: s.noBay,
       movingMin: s.movingMin, movingMean: +(s.movingSum / Math.max(1, s.movingSteps)).toFixed(2), movingMax: s.movingMax,
       stuckCars, worstStill: +Math.max(0, ...[...track.values()].map((x) => x.worst)).toFixed(1),

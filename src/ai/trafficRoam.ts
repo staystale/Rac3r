@@ -17,6 +17,7 @@ import { noteParked, stepBalance } from './roamBalance.ts';
 import { joiningNode, keepRoadTo, randomNode } from './roamRoads.ts';
 import { isGateBusy } from './roadGates.ts';
 import { nearestNode, roadGraphOf } from './roadGraph.ts';
+import type { RoadGraph, RoadNode } from './roadGraph.ts';
 import { buildRoute, findRoute } from './roadRoute.ts';
 import type { RoutePath } from './roadRoute.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
@@ -49,6 +50,8 @@ const STUCK_S = 25, STUCK_BEHIND_S = 120;
 const ARRIVE_M = 3.5;
 // m/s a car standing in its bay, engine off, is asleep below this
 const ASLEEP_MPS = 0.05;
+// the random nodes looked at for each car's start
+const START_TRIES = 40;
 // m the cars start apart from the player's spawn
 const SPAWN_CLEAR_M = 45;
 
@@ -141,11 +144,12 @@ function chooseLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): 
   const from = old ? old.nodes[old.nodes.length - 1] : joining.node;
   const afterNode = old ? old.nodes[Math.max(0, old.nodes.length - 2)] : joining.came;
   let { goal, isPark } = pickGoal(world, roamCar, cars);
-  let nodes = findRoute(world.graph, from, afterNode, goal, seed);
+  let nodes = findRoute(world.graph, from, afterNode, goal, seed, world.stats.passes);
   if (!nodes && isPark) {
     cancelPark(roamCar);
     isPark = false;
-    nodes = findRoute(world.graph, from, afterNode, randomNode(world.graph, world.draw, car), seed);
+    const other = randomNode(world.graph, world.draw, car, world.stats.passes);
+    nodes = findRoute(world.graph, from, afterNode, other, seed, world.stats.passes);
   }
   if (!nodes) return;
   const keepFrom = old ? roamCar.nodeAt : 0;
@@ -176,7 +180,10 @@ function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]):
     ? planPark(roamCar.host, roamCar.car as unknown as AiCar,
       { cars: cars as unknown as AiCar[] } as never) : null;
   if (wantsBay && !pick) world.stats.noBay++;
-  if (!pick) return { goal: randomNode(world.graph, world.draw, roamCar.car), isPark: false };
+  if (!pick) {
+    return { goal: randomNode(world.graph, world.draw, roamCar.car, world.stats.passes),
+      isPark: false };
+  }
   const keep = keepRoadTo(world.graph, pick.road);
   return { goal: nearestNode(world.graph, pick.road[keep - 2], pick.road[keep - 1]),
     isPark: true };
@@ -207,8 +214,12 @@ function noteNodes(world: RoamWorld, roamCar: RoamCar): void {
   for (let i = best + 1; i < Math.min(route.nodes.length, roamCar.nodeAt + NODE_WINDOW); i++) {
     if (distTo(i) < distTo(best)) best = i;
   }
+  // (a node is passed when the car's place on the route moves on to it)
+  if (best !== roamCar.nodeAt) {
+    const node = route.nodes[best];
+    if (distTo(best) < 4 && world.stats.passes[node] < 65535) world.stats.passes[node]++;
+  }
   roamCar.nodeAt = best;
-  if (distTo(roamCar.nodeAt) < 4) world.stats.visited[route.nodes[roamCar.nodeAt]] = 1;
 }
 
 /**
@@ -331,6 +342,25 @@ function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt:
 }
 
 /**
+ * A place for a car to start: of a few random nodes, the one farthest from every car placed (and
+ * from where you start), so the cars begin spread over the whole site.
+ * @param graph the graph
+ * @param draw a random stream, 0..1
+ * @param placed the places taken
+ * @returns the node, or null when none is clear of where you start
+ */
+function farthestNode(graph: RoadGraph, draw: () => number, placed: { x: number; y: number }[]):
+  RoadNode | null {
+  let best: RoadNode | null = null, bestGap = SPAWN_CLEAR_M;
+  for (let tries = 0; tries < START_TRIES; tries++) {
+    const node = graph.nodes[Math.floor(draw() * graph.nodes.length) % graph.nodes.length];
+    const gap = Math.min(...placed.map((spot) => Math.hypot(node.x - spot.x, node.y - spot.y)));
+    if (gap > bestGap) { bestGap = gap; best = node; }
+  }
+  return best;
+}
+
+/**
  * Starts the roaming traffic of a level (none without Level.learners): its cars spread over the
  * roads, clear of where you start.
  * @param ctx the traffic
@@ -349,19 +379,19 @@ export function startRoam(ctx: TrafficCtx, level: Level): void {
     draw: ctx.rnd,
     balance: { events: [], topUpAt: 0, moving: 0 },
     stats: { holds: 0, holdSeconds: 0, holdTimeouts: 0, stuckPutBacks: 0, wakes: 0, selfWakes: 0,
-      legs: 0, parkLegs: 0, noBay: 0, visited: new Uint8Array(graph.nodes.length),
+      legs: 0, parkLegs: 0, noBay: 0, passes: new Uint16Array(graph.nodes.length),
       movingMin: Infinity, movingMax: 0, movingSum: 0, movingSteps: 0 } };
   const count = data.moving[0] + Math.floor(ctx.rnd() * (data.moving[1] - data.moving[0] + 1));
-  for (let made = 0, tries = 0; made < count && tries < 400; tries++) {
-    const node = graph.nodes[Math.floor(ctx.rnd() * graph.nodes.length) % graph.nodes.length];
-    if (Math.hypot(node.x - level.spawn.x, node.y - level.spawn.y) < SPAWN_CLEAR_M) continue;
-    const edge = node.out.find((out) => !out.link);
-    if (!edge) continue;
+  const placed: { x: number; y: number }[] = [level.spawn];
+  for (let made = 0; made < count; made++) {
+    const node = farthestNode(graph, ctx.rnd, placed);
+    const edge = node?.out.find((out) => !out.link);
+    if (!node || !edge) continue;
     const roamCar = makeRoamCar(ctx, world, null);
     const next = graph.nodes[edge.to];
     reset(roamCar.car, node.x, node.y, Math.atan2(next.y - node.y, next.x - node.x));
     world.cars.push(roamCar);
-    made++;
+    placed.push(node);
   }
   ctx.roam = world;
   rebuildCars(ctx);

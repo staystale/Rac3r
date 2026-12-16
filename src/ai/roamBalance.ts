@@ -85,7 +85,9 @@ function mayWake(world: RoamWorld, car: TrafficVehicle, player: { x: number; y: 
  * @param roamCar the car
  */
 function wakeRoamer(world: RoamWorld, roamCar: RoamCar): void {
-  parkStateOf(roamCar.host).until = world.clock;
+  const park = parkStateOf(roamCar.host);
+  park.until = world.clock;
+  (roamCar.car as unknown as BayCar)._parkMover = park.pick?.bay.lot ?? null;
   roamCar.isLeaving = true;
   world.stats.wakes++;
 }
@@ -110,6 +112,7 @@ function wakeBayCar(ctx: TrafficCtx, world: RoamWorld, index: number): boolean {
   park.until = world.clock;
   park.startedAt = world.clock;
   (entry.car as unknown as BayCar)._parkBay = entry.bay;
+  (entry.car as unknown as BayCar)._parkMover = entry.bay.lot;
   roamCar.isLeaving = true;
   roamCar.parkedAt = world.clock;
   ctx.parked!.splice(index, 1);
@@ -120,6 +123,16 @@ function wakeBayCar(ctx: TrafficCtx, world: RoamWorld, index: number): boolean {
 }
 
 /**
+ * The lots a car is parking in or leaving (no other car is woken in one).
+ * @param ctx the traffic
+ * @returns the lots' names
+ */
+const busyLotsOf = (ctx: TrafficCtx): string[] => ctx.cars.flatMap((car) => {
+  const lot = (car as unknown as BayCar)._parkMover;
+  return lot ? [lot] : [];
+});
+
+/**
  * Wakes one parked car: the one named, or any parked car at random.
  * @param ctx the traffic
  * @param world the roaming traffic
@@ -128,16 +141,18 @@ function wakeBayCar(ctx: TrafficCtx, world: RoamWorld, index: number): boolean {
  */
 function wakeOne(ctx: TrafficCtx, world: RoamWorld, player: { x: number; y: number },
   who: RoamCar | null): void {
-  if (who && isParked(who) && mayWake(world, who.car, player)) {
+  const busy = busyLotsOf(ctx);
+  const lotOf = (roamCar: RoamCar) => (roamCar.car as unknown as BayCar)._parkBay?.lot ?? '';
+  if (who && isParked(who) && mayWake(world, who.car, player) && !busy.includes(lotOf(who))) {
     wakeRoamer(world, who);
     world.stats.selfWakes++;
     return;
   }
   const roamers = world.cars.filter((roamCar) => isParked(roamCar)
-    && mayWake(world, roamCar.car, player));
+    && mayWake(world, roamCar.car, player) && !busy.includes(lotOf(roamCar)));
   const bayIdx: number[] = [];
   (ctx.parked ?? []).forEach((entry, i) => {
-    if (standingOwner(entry.car) === 'bay' && isStanding(entry.car)
+    if (standingOwner(entry.car) === 'bay' && isStanding(entry.car) && !busy.includes(entry.bay.lot)
       && mayWake(world, entry.car, player)) bayIdx.push(i);
   });
   for (let tries = 0; tries < 6 && roamers.length + bayIdx.length; tries++) {

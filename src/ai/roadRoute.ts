@@ -9,6 +9,8 @@ import type { Gate } from './roadGates.ts';
 import type { RoadGraph } from './roadGraph.ts';
 import type { DrivePoint, Path } from './types.ts';
 
+// the share of its length a road no car has passed costs (a trip leans toward undriven roads)
+const UNDRIVEN_COST = 0.6;
 // m: the cost of a junction's link; the share of an edge's length the random cost may add
 const LINK_COST_M = 3, NOISE_SHARE = 0.35;
 // m: the points of a route are this far apart; the rounding passes over the node points
@@ -86,10 +88,11 @@ class Heap {
  * @param came the node it came from (not gone back to first), or -1
  * @param goal the node to reach
  * @param seed a number that makes the random costs of this trip
+ * @param passes the passes made over each node: a road no car has been on costs less to drive
  * @returns the nodes from the start to the goal, or null when there is no way
  */
 export function findRoute(graph: RoadGraph, from: number, came: number, goal: number,
-  seed: number): number[] | null {
+  seed: number, passes?: Uint16Array): number[] | null {
   if (from === goal) return null;
   const nodes = graph.nodes, base: number[] = [];
   let total = 0;
@@ -100,7 +103,8 @@ export function findRoute(graph: RoadGraph, from: number, came: number, goal: nu
   const price = (node: number, slot: number) => {
     const edge = nodes[node].out[slot];
     const random = noise(base[node] + slot, seed);
-    return edge.len * (1 + NOISE_SHARE * random) + (edge.link ? LINK_COST_M : 0);
+    const fresh = passes && passes[edge.to] === 0 ? UNDRIVEN_COST : 1;
+    return edge.len * fresh * (1 + NOISE_SHARE * random) + (edge.link ? LINK_COST_M : 0);
   };
   nodes[from].out.forEach((edge, slot) => {
     if (edge.to === came) return;

@@ -31,7 +31,7 @@ const force = (page, target) => page.evaluate(async ({ lot, index }) => {
   const { planCarOf } = await import('/src/ai/parkPlan.ts');
   const { parkStateOf } = await import('/src/ai/driverPark.ts');
   const { reset } = await import('/src/vehicle.ts');
-  const game = window.__game, world = game.traffic.loopWorld(), level = game.level;
+  const game = window.__game, world = game.traffic.roamWorld(), level = game.level;
   world.possessAt = 1e9;
   const lc = world.cars.find((c) => c.host), ring = lc.host.main;
   const kind = lot === 'B' ? 'reverse' : 'parallel';
@@ -57,7 +57,7 @@ const force = (page, target) => page.evaluate(async ({ lot, index }) => {
 
 const state = (page) => page.evaluate(async () => {
   const { parkStateOf } = await import('/src/ai/driverPark.ts');
-  const world = window.__game.traffic.loopWorld(), lc = world.cars.find((c) => c.host && parkStateOf(c.host).pick);
+  const world = window.__game.traffic.roamWorld(), lc = world.cars.find((c) => c.host && parkStateOf(c.host).pick);
   if (!lc) return null;
   const park = parkStateOf(lc.host), car = lc.car;
   return { phase: park.phase, x: car.x, y: car.y, v: Math.hypot(car.vx, car.vy), frac: park.course ? park.course.at / Math.max(1, park.course.count - 1) : 0,
