@@ -105,4 +105,38 @@ a destination.
 
 ## 6. Build log (12-15 / 12-16, worker DI, ?tctraffic, not merged)
 
-BUILD LOG_PLACEHOLDER
+Built as section 3. Files: ai/roadGraph.ts (graph), roadRoute.ts (Dijkstra, route path), roadGates.ts
+(roundabout and side-road gates), roamRoads.ts (join node, random node, lot road meets graph),
+roamCar.ts (types, the car), trafficRoam.ts (the car's step), roamBalance.ts (population and
+wakes); parkHost.ts (ParkRoads, makeRoadHost), driverPark.ts (planPark, startParkIn, roads mode),
+parkPick.ts (pickBay with no ring, plans kept per bay), world/learners.ts, levels/tclearners.ts,
+Lane.oneWay (tcroads.ts: the dual carriageway). Deleted: trafficLoop.ts, trafficLoopPath.ts,
+ch-tctraffic.mjs, ch-tcshots.mjs.
+
+MEASURED (tools/scratch/di-roam.mjs, node, 600 s of site time, seeds 1 and 2; the player parked far
+away; 12-14 cars in all counting the woken bay cars):
+| | seed 1 | seed 2 |
+| roads used (share of the graph's nodes driven past) | 81.9 % | 80.8 % |
+| parks done / tried (the rest on the way at the end) | 9 / 13 | 9 / 10 |
+| parks by kind (forward / reverse / parallel) | 5 / 2 / 2 | 3 / 4 / 2 |
+| parks failed (given up or stuck) | 0 | 0 |
+| wakes (of them self wakes) | 12 (1) | 12 (4) |
+| moving at once min / mean / max | 2 / 5.8 / 7 | 3 / 5.45 / 7 |
+| stuck cars (no progress 20 s) | 0 | 0 |
+| car-car contacts | 0 | 0 |
+| give-way holds (seconds held) | 0 (0) | 2 (1.8) |
+| legs / legs to a bay | 33 / 13 | 35 / 10 |
+Heat map picture: where every moving car drove (all roads of the graph carry cars; the west
+loops and Elm Road are driven least: a random node is drawn, and they have few nodes).
+Frames, browser on the second PC (844x390, 15 s, no other timing job): median 16.7 ms off and on,
+59.9 fps off, 59.3 fps on, 6 cars live. A first build stalled 7 s once at the first car's decision
+(route fields and the first plans): they are built at the start now, each bay's way in and out is
+kept (a decision 72 -> 41 ms median, the first only once), and one car at a time looks for a bay.
+In node a physics step of the traffic costs 0.7-1.0 ms with the roaming cars (0.005 without), on a
+laptop with other jobs running.
+Pictures (scratchpad tcroam/, 844x390 and 390x844): the graph, the heat maps, cars roaming
+different roads, parking forward / reverse / parallel in lots A, B, S and Park Street, a car
+parked, a wake, a pull-out. Hashes with the switch off: worldhash 12fe7d37 SAME, simhash 5fe3c1e3
+SAME (the PC's older saved references name stage levels: stale, the all-hashes are the defaults).
+Left: zebra, traffic lights, right-turn conflicts at junctions, the slip-road merge priority.
+Known: a car beside a mission bay never wakes (the missions keep their cars).
