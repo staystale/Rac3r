@@ -279,7 +279,7 @@ if (wanted('lanes')) {
 }
 // the sheet of a shove that took the car off the road: up to 5 tries, then it steers off on its own
 if (wanted('knock')) {
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 10; attempt++) {
     await launch('tc2', 0.1);
     await set({ kind: 'ring', v: 3.2, lane: -2.7 });
     await page.waitForTimeout(6000);
