@@ -262,11 +262,13 @@ const THE_TEST: Mission = {
 };
 
 // the blue direction boards of the test (the examiner's directions in the world): x, y, words,
-// width m. Each stands off the road ahead of the turn it names, on the driver's side of it
+// width m. Each stands within about 8 m of the lane (a phone held upright shows 10 m each side),
+// ahead of the turn it names
 const DIRECTION_SIGNS: [number, number, string, number][] = [
-  [-143, -90, 'TURN RIGHT', 7], [-141, -22, 'TURN LEFT', 7], [-33, -9.5, '2ND EXIT', 6],
-  [166, -9.5, '3RD EXIT', 6], [189, 47, 'TURN RIGHT', 7], [-9, 62, 'TURN RIGHT', 7],
-  [11, 36, '1ST EXIT', 6], [-160, -9, 'TURN RIGHT: OFFICE', 10],
+  [-170, -109, 'FOLLOW THE BLUE SIGNS', 13], [-158, -92, 'TURN RIGHT', 7],
+  [-141, -22, 'TURN LEFT', 7], [-41, -10, '2ND EXIT', 6], [166, -9.5, '3RD EXIT', 6],
+  [209, 48, 'TURN RIGHT', 7], [-9, 62, 'TURN RIGHT', 7], [6.8, 38, '1ST EXIT', 5],
+  [-157, 9, 'TURN RIGHT: OFFICE', 8],
 ];
 
 /** @returns the test's direction boards (only with the switch) */

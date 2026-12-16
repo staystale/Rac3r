@@ -491,7 +491,7 @@ if (probe === 'pics') {
   const H = Math.PI / 2;
   const stops = [['m3-start', 'tc6', 28, 100, 0], ['m3-slalom', 'tc6', 72, 100, 0],
     ['m3-box', 'tc6', 124, 100, 0],
-    ['m5-1-start', 'tc5', -185, -100, 0], ['m5-2-turnright', 'tc5', -160, -100, 0],
+    ['m5-1-start', 'tc5', -185, -100, 0], ['m5-2-turnright', 'tc5', -168, -100, 0],
     ['m5-3-turnleft', 'tc5', -148.5, -22, H], ['m5-4-zebra', 'tc5', -75, -2, 0],
     ['m5-5-roundabout', 'tc5', -40, -2, 0], ['m5-6-hill', 'tc5', 48, -2, 0],
     ['m5-7-eastround', 'tc5', 165, -2, 0], ['m5-8-parkst', 'tc5', 202, 42, H],
