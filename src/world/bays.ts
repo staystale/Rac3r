@@ -23,6 +23,6 @@ export interface Bay {
   // the way (world heading, radians) the aisle it opens onto is driven, when that aisle is one-way
   // (in at one end, out at the other); none: two-way
   flowRad?: number;
-  // ?tcmissions: a mission's own bay: no learner car parks in it, no car stands in it
+  // A mission's own bay: no learner car parks in it, no car stands in it
   reserved?: boolean;
 }

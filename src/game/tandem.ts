@@ -1,4 +1,4 @@
-// game/tandem.ts - THE TANDEM BATTLES after the qualifying (?driftevent, docs/specs/drift.md 13):
+// game/tandem.ts - THE TANDEM BATTLES after the qualifying (docs/specs/drift.md 13):
 // 12): the best qualifiers in a bracket (game/tandembracket.ts), a battle two runs (each driver
 // leads once and chases once; a draw is ONE MORE TIME), the AI's battles computed in the background
 // (both cars simulated together, game/tandemsim.ts), yours driven live with the other car on the

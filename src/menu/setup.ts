@@ -24,7 +24,6 @@ import { addGhostRow, ghostOnOf } from './ghostrow.ts';
 import { addPitRow, pitsOnOf } from './pitrow.ts';
 import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
-import { FIX } from '../core/fixes.ts';
 import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
 
 // WEATHER: follow the SEASON (its chances; it can change in the race) or a fixed sky
@@ -127,12 +126,12 @@ function addTrafficSliders(menu: Menu, panel: HTMLElement, level: Level, state: 
 }
 
 /**
- * Whether a level is the Test Centre's learner traffic site (?tctraffic): it has a TRAFFIC slider
+ * Whether a level is the Test Centre's learner traffic site: it has a TRAFFIC slider
  * and no racing rows (owner 12-16: never an AI option there, only the quantity of traffic).
  * @param level the chosen level
  * @returns true for it
  */
-const isLearnerSite = (level: Level): boolean => !!FIX.tctraffic && !!level.learners;
+const isLearnerSite = (level: Level): boolean => !!level.learners;
 
 /**
  * The launch options of the Test Centre's traffic slider (none on another level).
@@ -321,7 +320,7 @@ font-size:14px';
   const lPaint = () => {
     lLbl.textContent = state.laps + (state.laps === 1 ? ' LAP' : ' LAPS');
     // (a drift event is judged runs and battles, not laps: no lap count, in every mode)
-    const isDrift = FIX.drift && FIX.driftevent && !!level.drift;
+    const isDrift = !!level.drift;
     lRow.style.display = (state.opponents || state.rxRace) && !level.endless && !isStage(level)
       && !isDrift ? '' : 'none';
   };
@@ -535,8 +534,8 @@ function addRacingRows(menu: Menu, panel: HTMLElement, level: Level, state: Setu
 export function showSetup(menu: Menu, level: Level, kept: Partial<SetupState> = {}) {
   const panel = addPane(menu, false);
   addSetupHeader(menu, panel, level);
-  // (?tcmissions: the level's missions - the Test Centre's driving lessons)
-  if (FIX.tcmissions && missionsOf(level.id).length) addButton(menu, panel, 'MISSIONS ›', () => {
+  // (the level's missions - the Test Centre's driving lessons)
+  if (missionsOf(level.id).length) addButton(menu, panel, 'MISSIONS ›', () => {
     showMissionList(menu, level.id, (mission) => menu.api.launch(mission.levelId, mission.car,
       { mission: mission.id }), () => showSetup(menu, level, kept));
   }, 'go');
@@ -559,7 +558,7 @@ export function showSetup(menu: Menu, level: Level, kept: Partial<SetupState> = 
   };
   addRoadTypeRow(panel, level, state);
   addTrafficSliders(menu, panel, level, state);
-  // (the Test Centre, ?tctraffic: the traffic slider only - no AI, difficulty, laps, ghost, pits)
+  // (the Test Centre: the traffic slider only - no AI, difficulty, laps, ghost, pits)
   if (isLearnerSite(level)) addLearnerSlider(menu, panel, state);
   else addRacingRows(menu, panel, level, state);
   addWeatherRows(menu, panel, state, level);

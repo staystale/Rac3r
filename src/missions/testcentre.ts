@@ -1,4 +1,4 @@
-// missions/testcentre.ts - THE TEST CENTRE'S MISSIONS AS DATA (?tcmissions). Mission 1 starts in
+// missions/testcentre.ts - THE TEST CENTRE'S MISSIONS AS DATA. Mission 1 starts in
 // the forecourt (the north-west tarmac, x -190..-100, y -122..-78) and drives east 60 m to a
 // painted stop box; mission 2 is a clean lap of the ring from the level's own spawn. Move a
 // number to move a goal. The cards that walk the player through them are guide.ts RULES tc1 /
@@ -148,7 +148,7 @@ function courseCones(): Cone[] {
 }
 
 /**
- * ?tcmissions: the level's cones: mission 4's own course in place of the apron's old eight-cone
+ * The level's cones: mission 4's own course in place of the apron's old eight-cone
  * slalom, three gates and box (the other practice cones stay).
  * @param practice the cones that stay
  * @returns the cones
@@ -197,7 +197,7 @@ export const TEST_CENTRE_MISSIONS: Mission[] = [
 ];
 
 /**
- * The paint of every mission of a level (the level adds it with ?tcmissions).
+ * The paint of every mission of a level.
  * @param levelId the level
  * @returns the paint
  */
@@ -210,7 +210,7 @@ export function missionPaintOf(levelId: string): Paint[] {
 const NEIGHBOUR_CARS = ['yawris-xp90', 'pugoat-106'];
 
 /**
- * ?tcmissions: keeps each mission's bay free (no car in it, no learner car takes it) and a car in
+ * Keeps each mission's bay free (no car in it, no learner car takes it) and a car in
  * the bay on each side of it, so the bay is parked between two cars as a test bay is.
  * @param bays the level's bays (changed)
  */

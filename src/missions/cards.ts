@@ -1,4 +1,4 @@
-// missions/cards.ts - THE MISSIONS' WALKTHROUGH CARDS (?tcmissions): the guide's own RULES decks
+// missions/cards.ts - THE MISSIONS' WALKTHROUGH CARDS: the guide's own RULES decks
 // (guide.ts spreads MISSION_RULES into RULES): shown the first time a mission starts
 // (carsim.rulesSeen tc1 .. tc5), replayed from the pause menu, and a card or two opened mid-run
 // when the car nears the goal. They point at the controls with the guide's own highlight; no

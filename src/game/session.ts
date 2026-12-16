@@ -307,8 +307,8 @@ function freeCrumb(): number {
 /** RESET: the player's car back on the road (or a recent clear spot), mended. */
 export function doReset() {
   noteCarReset();
-  noteMissionReset();   // (?tcmissions: a mission counts it)
-  noteDriftReset();   // (?driftevent: RESET ends your run)
+  noteMissionReset();   // (a mission counts it)
+  noteDriftReset();   // (RESET ends your run)
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot
   game.car.prevWheels = null;
   hazardsAfterReset(game.car);
@@ -471,7 +471,7 @@ function showGridPlace() {
 function startField() {
   armStart();
   spawnAI();
-  startDriftQual();   // (?driftevent: the field leaves the track, the qualifying begins)
+  startDriftQual();   // (the field leaves the track, the qualifying begins)
   fitRollGreen();
   // any race grid puts YOU on your slot too — pole included (was gridSlot > 0: on pole you stayed
   // on the centreline spawn, out of formation)
@@ -485,12 +485,12 @@ function startField() {
     if (spot) reset(game.car, spot.x, spot.y, spot.h);
   }
   showGridPlace();
-  startMission();   // (?tcmissions: the mission's start and counters)
+  startMission();   // (the mission's start and counters)
   // (the menu race too - owner 11-07: "no traffic on menu highway races?")
   game.traffic.reset(LEVEL.endless ? hwLevel() : null, shared.trafficDensity);
   // (a level's parked cars: Level.bays that name a car)
   if (LEVEL.bays) game.traffic.parkBays(LEVEL.bays);
-  // (?tctraffic: its roaming learner cars, after the bay cars are parked)
+  // (its roaming learner cars, after the bay cars are parked)
   game.traffic.startRoam(LEVEL, shared.learnerShare);
   if (LEVEL.endless && game.start.rolling) {
     const [spanStart, spanEnd] = hwGridSpan(hwLevel(),

@@ -3,8 +3,8 @@
 Owner 12-14: "Test centre shouldn't have AI, it should have traffic. Turning on racer AI shouldn't
 do anything [there]. Both traffic and racer AI can know how to park ... it should become one
 system." Checked first: NOTES "ONE AI SYSTEM" / "PARKED CARS", docs/specs/test-centre.md part 2,
-docs/specs/parked-vehicles.md (step 6), TODO 12-14 NIGHT (1). Everything is behind ?tctraffic=1
-(with ?tcmap=1); off = today, byte for byte.
+docs/specs/parked-vehicles.md (step 6), TODO 12-14 NIGHT (1). PASSED 12-16 (owner): the traffic is the default
+(the Test Centre level itself is still behind ?tcmap=1); the switch ?tctraffic is deleted.
 
 ## 1. What exists
 

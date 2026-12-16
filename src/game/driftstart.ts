@@ -1,4 +1,4 @@
-// game/driftstart.ts - YOUR CAR ON THE START of a drift event's run (?driftevent): mended, the lap
+// game/driftstart.ts - YOUR CAR ON THE START of a drift event's run: mended, the lap
 // state and the marks cleared, the lights armed. One place for the qualifying's solo run
 // (game/driftqual.ts) and the tandem battle's runs (game/tandem.ts).
 import { LEVEL } from '../world/state.ts';

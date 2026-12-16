@@ -1,5 +1,4 @@
-// ai/ghostWay.ts (?ghostdodge, owner 12-15, AI RACE EACH OTHER): when a car ahead is in my way.
-import { FIX } from "../core/fixes.ts";
+// ai/ghostWay.ts (owner 12-15, AI RACE EACH OTHER): when a car ahead is in my way.
 import { GRAVITY } from "../cars.ts";
 import { carGrip } from "./line.ts";
 import type { AiCar } from "./types.ts";
@@ -43,7 +42,7 @@ function inMyWay(car: AiCar, speed: number, seenAs: { fwd: number; vAlong: numbe
 }
 
 /**
- * With ?ghostdodge: a car ahead raced past - not the car I am attacking, not yet in my way.
+ * A car ahead raced past - not the car I am attacking, not yet in my way.
  * @param car my car
  * @param speed my m/s
  * @param seenAs m ahead, its m/s along my way, how fast it slows (m/s/s), stopped or stranded,
@@ -57,5 +56,5 @@ function inMyWay(car: AiCar, speed: number, seenAs: { fwd: number; vAlong: numbe
  */
 export function racedPast(car: AiCar, speed: number, seenAs: { fwd: number; vAlong: number;
   dec: number; halted: boolean; attacked: boolean }): boolean {
-  return FIX.ghostdodge && !seenAs.attacked && !inMyWay(car, speed, seenAs);
+  return !seenAs.attacked && !inMyWay(car, speed, seenAs);
 }

@@ -156,7 +156,7 @@ const CARDS: GuideCard[] = [
 // event in localStorage 'carsim.rulesSeen'), PAUSING the sim before the lights; replayed from the
 // pause menu. key = main.ts eventKind: 'race' (VS AI, circuit), 'rx' (RX race), 'stage' (rally
 // stage), 'highway' (VS AI on the endless road), 'endless' (the endless road, solo), 'drift'
-// (?driftevent: the drift qualifying).
+// (the drift qualifying).
 const NOTICE = (scene: GuideScene) => ({
   x: scene.W / 2 - Math.min(150, scene.W * 0.4), y: scene.H * 0.3 - 26,
   w: Math.min(300, scene.W * 0.8), h: 52,
@@ -185,7 +185,7 @@ const FLASH_CARD: GuideCard[] = [{
   target: (scene: GuideScene) => scene.L.lights,
 }];
 export const RULES: Record<string, GuideCard[]> = {
-  // ?tcmissions: the Test Centre's missions (missions/cards.ts)
+  // The Test Centre's missions (missions/cards.ts)
   ...MISSION_RULES,
   ...TANDEM_RULES,
   // ?pitstops: the first race with pit stops (game/pitstop.ts)
@@ -232,7 +232,7 @@ export const RULES: Record<string, GuideCard[]> = {
       + 'top speed. Tap HI to go fast again.',
     target: (scene: GuideScene) => scene.L.lowLever,
   }],
-  // ?driftevent: judged solo runs, not a race (docs/specs/drift.md sections 8-9)
+  // Judged solo runs, not a race (docs/specs/drift.md sections 8-9)
   drift: [
     {
       title: 'DRIFT: THE GOAL',

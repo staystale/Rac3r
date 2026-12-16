@@ -147,8 +147,8 @@ export function stepWorld(inp: CarInput) {
     [game.car, ...game.ai.map((entry) => entry.car), ...game.traffic.cars]);
   stepAI(PHYSICS_STEP_SECONDS);
   stepRaceFlow();
-  stepMission(PHYSICS_STEP_SECONDS);   // (?tcmissions)
-  stepDriftRun(PHYSICS_STEP_SECONDS, inp);   // (?driftevent: your run's judge)
+  stepMission(PHYSICS_STEP_SECONDS);
+  stepDriftRun(PHYSICS_STEP_SECONDS, inp);   // (your run's judge)
   // the weather (weather.ts): a change of sky is news on the HUD (on the MOBILE difficulty only)
   const news = stepWeather(PHYSICS_STEP_SECONDS);
   if (news && shared.aiDiff === MOBILE_MODE)

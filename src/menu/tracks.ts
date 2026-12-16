@@ -77,7 +77,7 @@ const CATS = [
   { id: 'rx', name: 'RALLYCROSS', sub: 'mixed surface' },
   // (shown only with a level listed under it: world/levels/sst-venues.ts)
   { id: 'sst', name: 'SUPER TRUCKS', sub: 'stadium trucks · jump ramps' },
-  // (shown only with the drift track listed: ?drift, world/levels/drifttrack.ts)
+  // (shown only with the drift track listed: world/levels/drifttrack.ts)
   { id: 'drift', name: 'DRIFT', sub: 'linked bends · angle · style' },
   { id: 'ovals', name: 'OVALS', sub: 'stock car · speedway · autograss' },
   { id: 'roads', name: 'ENDLESS ROADS', sub: 'how far can you get?' },

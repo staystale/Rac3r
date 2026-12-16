@@ -1,4 +1,4 @@
-// world/driftevent.ts - A DRIFT EVENT'S ASK (?drift, docs/specs/drift.md): data on the event,
+// world/driftevent.ts - A DRIFT EVENT'S ASK (docs/specs/drift.md): data on the event,
 // read by the one AI (ai/driftEvent.ts). Level.drift is added to the Level type here (an
 // augmentation, so the shared types file stays as it was).
 /**
@@ -44,7 +44,7 @@ export interface DriftMistake {
 }
 
 export interface DriftEvent {
-  // ?drift: the owner's profile of this course and his mistake patterns (ai/driftLearn.ts)
+  // The owner's profile of this course and his mistake patterns (ai/driftLearn.ts)
   profile?: DriftProfile;
   mistakes?: DriftMistake[];
   // the drift angle (rad) a driver of full skill holds in a bend
@@ -57,10 +57,10 @@ export interface DriftEvent {
   // toward the bend's inside, so negative is the outside) the line should pass within `outerR` m
   zones?: { at: number; len: number; clip?: number; outerAt?: number; outerLateral?: number;
     outerR?: number }[];
-  // ?driftevent, per driver: how hard it pushes now, -1 (safe) to 1 (all in): its running score
+  // per driver: how hard it pushes now, -1 (safe) to 1 (all in): its running score
   // against its target (game/driftdeal.ts driftPush); the ask's angle and speed plan scale by it
   push?: number;
-  // ?driftevent, a tandem CHASE (game/tandemsim.ts): the speed plan's scale that holds the car at
+  // a tandem CHASE (game/tandemsim.ts): the speed plan's scale that holds the car at
   // its target gap behind the lead (1: none)
   pace?: number;
   // the same chase: a brake (0..1) when it is too close and closing
@@ -71,7 +71,7 @@ export interface DriftEvent {
 
 declare module "./types.ts" {
   interface Level {
-    // ?drift: a drift event is held here (ai/driftEvent.ts)
+    // A drift event is held here (ai/driftEvent.ts)
     drift?: DriftEvent;
   }
 }

@@ -1,10 +1,9 @@
-// game/driftqual.ts - THE DRIFT EVENT'S SOLO QUALIFYING (?driftevent, docs/specs/drift.md section
+// game/driftqual.ts - THE DRIFT EVENT'S SOLO QUALIFYING (docs/specs/drift.md section
 // 8): every competitor (you and the AI count's opponents) does two solo runs of the lap, one car on
 // the track, and the best run counts. Your runs are driven in the world; the AI's are simulated
 // (game/driftsim.ts) on the board's frames. The rules and the score of a run are ai/driftRun.ts's;
 // the board and the sheet are menu/driftsheet.ts on the results pane. No HUD banner: a run's score
 // is on the board when it ends.
-import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { reset } from '../vehicle.ts';
 import { finishRun, newRun, readDriftCar, stepRun } from '../ai/driftRun.ts';
@@ -63,8 +62,8 @@ type EndActions = Omit<QualActions, 'start'>;
 
 let qual: Qualifying | null = null;
 
-/** @returns the event is on: the switches, a drift level, a session */
-export const driftQualOn = (): boolean => FIX.drift && FIX.driftevent && !!LEVEL.drift
+/** @returns the event is on: a drift level, a session */
+export const driftQualOn = (): boolean => !!LEVEL.drift;
 
 
 /**

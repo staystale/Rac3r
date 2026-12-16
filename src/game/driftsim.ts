@@ -1,4 +1,4 @@
-// game/driftsim.ts - THE AI'S SOLO RUNS, SIMULATED (?driftevent, docs/specs/drift.md section 8):
+// game/driftsim.ts - THE AI'S SOLO RUNS, SIMULATED (docs/specs/drift.md section 8):
 // one AI car alone on the lap, driven by the one AI driver with the event's drift ask, on the
 // game's own car physics and ground (the same steps game/ai.ts gives an AI car, less what needs
 // another car: no other car is on the track), and judged by the same rules as the player's run

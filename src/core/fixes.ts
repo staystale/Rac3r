@@ -79,7 +79,8 @@
 // chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
 // ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
 // panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3, aiwide,
-// wrclabel and stones2 passed 12-15.)
+// wrclabel and stones2 passed 12-15; projtime, driftevent, drift, tctraffic, tcmissions,
+// conekerb and ghostdodge passed 12-16.)
 import { envValue } from './debug.ts';
 
 /**
@@ -118,18 +119,7 @@ export const FIX = {
   // layout (5.245 km): the long start straight, San Donato, the two Arrabbiata rights, Bucine;
   // listed with the F1 circuits (world/levels/mugello-venue.ts)
   mugello: atLoad('mugello'),
-  // ?drift=1 (owner 12-14: slide controller, drift track, drifting AI): the one AI holds a
-  // target slip angle with the wheels and the throttle (ai/driftControl.ts) where the EVENT asks
-  // for drift (a level's `drift` data: ai/driftEvent.ts), and the menu lists the drift track
-  // (world/levels/drifttrack.ts); off, nothing here runs and the game is as it was
-  drift: atLoad('drift'),
-  // ?driftevent=1 (with ?drift; owner 12-15: drift events run like real ones): the drift
-  // track's event is a SOLO QUALIFYING - every competitor (you and the AI count's opponents)
-  // does two solo runs, one car on the track, the best counts; the AI's runs are simulated,
-  // a board shows the standings between runs and a sheet ends it (game/driftqual.ts,
-  // docs/specs/drift.md section 8); off, a drift track race is as it was
-  driftevent: atLoad('driftevent'),
-  // ?driftrec=1 (with ?drift, ?driftevent and ?report=1; owner 12-15, drift round 6 step 1): your
+  // ?driftrec=1 (with ?report=1; owner 12-15, drift round 6 step 1): your
   // qualifying runs are recorded (game/driftrec.ts) and each posted ONCE at its end as a
   // "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns from you; off,
   // nothing is sampled or posted
@@ -167,12 +157,6 @@ export const FIX = {
   // started when you finish) gets its driver's own spread, so a field at the pace cap does not
   // finish on one identical time (game/grid.ts, menu/race.ts)
   resultspen: atLoad('resultspen'),
-  // ?projtime=1 (owner 12-15: 7 AI on exactly 2:21.35): a car still running when the stage or race
-  // ends gets the time its OWN run gives - its time on the course / the share of the course it
-  // has covered - not a cut-off or a prediction every equal car shares; a car with no run to
-  // read (under 5 % of the course, not started, or home before your green) gets its predicted
-  // time with its driver's own +-3 % spread (raceflow.ts projectedTime, game/grid.ts)
-  projtime: atLoad('projtime'),
   // ?lplates=1: the Kiya Pickanto wears learner plates (a white square with a red L) on its front
   // and rear edges; with ?lroof=1 also a driving-school roof sign (render/lplates.ts)
   lplates: atLoad('lplates'),
@@ -189,12 +173,6 @@ export const FIX = {
   // back to the ring and waits for a gap before it joins (ai/driverPark.ts, parkPick.ts,
   // parkPlan.ts, parkFollow.ts, parkRoute.ts); off, no driver parks
   tcpark: atLoad('tcpark'),
-  // ?tctraffic=1 (with ?tcmap=1): the Test Centre has LEARNER TRAFFIC, not racer AI: slow cars
-  // (most with L plates) on the ring and the spine loop (Level.learners), giving way at the
-  // roundabouts, parking in free bays with the racers' parking machine, and now and then a car
-  // standing in a bay is woken (?parkedsys) and drives on; the AI count does nothing there
-  // (ai/trafficLoop.ts, docs/specs/tctraffic.md); off, the level and the traffic are as before
-  tctraffic: atLoad('tctraffic'),
   // ?hwtracks=1 (owner 12-16: "highway levels are classed as one track ... they should be classed
   // as tracks"): the ENDLESS ROADS category counts every scenery x road type of the highway
   // (3 x 5 = 15) as a track, each scenery a venue card (its ROADS) and each road its layout;
@@ -211,12 +189,6 @@ export const FIX = {
   // nose and tail; the other cars there also carry the driving-school roof sign, yours does not
   // (render/lplates.ts wearsLPlates is the one rule, to change when the licence takes them off)
   tclicence: atLoad('tclicence'),
-  // ?tcmissions=1 (with ?tcmap=1; step 9 of the Test Centre plan): the MISSION ENGINE and
-  // missions 1 and 2
-  // (missions/*: a mission is data; the stop box is painted on the road, the walkthrough cards
-  // guide.ts RULES tc1 / tc2 teach it, the end sheet is the results screen's); reached from the
-  // Test Centre's setup (TEST GROUNDS) by MISSIONS; off, nothing changes
-  tcmissions: atLoad('tcmissions'),
   // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same
@@ -270,16 +242,6 @@ export const FIX = {
   // and a build enters a race series by its actual spec - power to weight and drive against the
   // series' own cars - not by level numbers (seriesspec.ts, carclass.ts buildClassAt)
   upvariety: atLoad('upvariety'),
-  // ?ghostdodge=1 (owner 12-15: AI RACE EACH OTHER): the AI reads a car ahead as in its
-  // way only when it is CLOSE (a braking-distance window at the closing speed, not 45-70 m) and
-  // either clearly slower or stopped; a car going about my speed is raced - followed in its wake,
-  // passed by the racing logic - not swerved or lifted for (ai/ghostWay.ts); off, as before
-  ghostdodge: atLoad('ghostdodge'),
-  // ?conekerb=1 (owner 12-15: cones caught on the kerb's edge in the Bowling Alley): a loose
-  // object's edge is the run-off FENCE like the cars', not the floor edge where the kerb ends -
-  // it slides over the kerb, verge and gravel and only the fence stops it (cones/coneStep.ts
-  // fenceStop); off, it is held at the floor edge, on the kerb's outer edge
-  conekerb: atLoad('conekerb'),
   // ?thumbart=1 (owner 12-15: a pixel-art picture for each level's menu thumbnail, with the
   // track's vibe): the three SAMPLE levels (Castle Kum, Col de Turnip 2, Pairs-Dakkar 1) show a
   // hand-made picture (assets/thumbs/art, tools/thumbart) on their track cards; off, the

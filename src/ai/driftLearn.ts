@@ -1,4 +1,4 @@
-// ai/driftLearn.ts - THE AI THAT LEARNS FROM THE OWNER (?drift, docs/specs/drift.md section 14):
+// ai/driftLearn.ts - THE AI THAT LEARNS FROM THE OWNER (docs/specs/drift.md section 14):
 // the targets of the slide controller (ai/driftControl.ts) come from the owner's own recorded
 // profile of the course (Level.drift.profile: his line, slip angle, speed and handbrake places per
 // metre, world/levels/driftprofile.ts), and a driver sometimes makes one of HIS mistakes

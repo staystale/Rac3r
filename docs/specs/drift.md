@@ -1,7 +1,8 @@
 # Drift: the slide controller, the drift track and the drift event (?drift)
 
-Status: built behind `?drift` (steps 1-4); off, the game is exactly as before (worldhash and simhash
-the same). Under phone test (src/testlist.ts `drift`). Owner direction (12-14): one AI, a slide
+Status: PASSED 12-16 (owner): the controller, the track, the event and the AI rounds 1-7 are the
+default, `?drift` and `?driftevent` are deleted (`?driftrec` stays, a tool). Below, "behind
+`?drift`" and "off" are the history of the build. Owner direction (12-14): one AI, a slide
 controller inside it that holds a TARGET SLIP ANGLE; a DRIFT TRACK in the track select; on drift
 events, and only there, the AI drifts as much as it can, and its skill decides how well (angle,
 speed, line = the score a drift event gives).

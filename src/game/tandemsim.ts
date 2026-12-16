@@ -1,4 +1,4 @@
-// game/tandemsim.ts - ONE RUN OF A TANDEM BATTLE (?driftevent, docs/specs/drift.md section 13): two
+// game/tandemsim.ts - ONE RUN OF A TANDEM BATTLE (docs/specs/drift.md section 13): two
 // cars on the lap, the LEAD judged as a qualifying run, the CHASE on proximity, line and angle
 // (ai/tandemJudge.ts). An AI chaser is the one AI driver with a FOLLOWING TARGET: the event's ask
 // carries a speed scale (DriftEvent.pace) that holds it at a gap behind the lead and an angle that

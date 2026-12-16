@@ -99,9 +99,9 @@ export function createMenu(api: MenuApi) {
     hide: () => hideMenu(menu),
     pause: (act: PauseActions) => showPause(menu, act),
     results: (flow: ResultsFlow, act: ResultsActions) => showResults(menu, flow, act),
-    // ?tcmissions: a mission's end sheet on the results screen (menu/missionsheet.ts)
+    // A mission's end sheet on the results screen (menu/missionsheet.ts)
     mission: (sheet: MissionSheet, act: MissionActions) => showMissionSheet(menu, sheet, act),
-    // ?driftevent: the qualifying's board between runs and its sheet (menu/driftsheet.ts)
+    // The qualifying's board between runs and its sheet (menu/driftsheet.ts)
     qualify: (view: QualView, act: QualActions) => showQualify(menu, view, act),
     qualifySheet: (view: QualView, act: QualActions) => showQualifySheet(menu, view, act),
     // ?pitstops: the PIT STOP menu over the race (menu/pitmenu.ts)

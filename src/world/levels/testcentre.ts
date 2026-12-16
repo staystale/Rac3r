@@ -26,10 +26,9 @@ import { TEST_TRACK_BUSHES } from './bushes.ts';
 import { ALL_ROWS, FULL_SHARE } from './tcparks.ts';
 import { baysOf, paintOf, fillBays } from './tcbays.ts';
 import { allLanes, ringPoints, ROAD_M } from './tcroads.ts';
-import { areaBumps, areaPaint, areaZones, coneCourse, reverseSlalomCones } from './tcareas.ts';
+import { areaBumps, areaPaint, areaZones, reverseSlalomCones } from './tcareas.ts';
 import { roadMarkings } from './tcmarks.ts';
 import { testCentreLearners } from './tclearners.ts';
-import { FIX } from '../../core/fixes.ts';
 import { missionCones, missionPaintOf, reserveMissionBays } from '../../missions/testcentre.ts';
 import { signProps, streetLamps, islandChevrons } from './tcsigns.ts';
 import { buildingProps, dressBarriers, hedgeBeds, treeProps } from './tcdress.ts';
@@ -57,21 +56,21 @@ export function buildTestCentre(): Level {
   const props = [...buildingProps(), ...signProps(marks.entries), ...islandChevrons(),
     ...treeProps(lanes, ring)];
   fillBays(bays, FULL_SHARE, PARKED_SEED);
-  // (?tcmissions: the missions' own bays stay free, with a car on each side)
-  if (FIX.tcmissions) reserveMissionBays(bays);
+  // (the missions' own bays stay free, with a car on each side)
+  reserveMissionBays(bays);
   return {
     id: 'testcentre', name: TEST_CENTRE_NAME, coneCount: true,
     base: SURFACES.grassShort, subtrack: ring, lanes, zones: areaZones(), bumps: areaBumps(),
-    paint: [...marks.paint, ...paintOf(ALL_ROWS), ...areaPaint(!FIX.tcmissions),
-      // (?tcmissions: the goals the missions paint on the road, as data: missions/testcentre.ts)
-      ...(FIX.tcmissions ? missionPaintOf('testcentre') : [])], boards: [], seams: false,
-    // (?tcmissions: mission 4's own cones in place of the apron's old slalom, gates and box)
-    cones: FIX.tcmissions ? missionCones(reverseSlalomCones()) : coneCourse(), props,
+    paint: [...marks.paint, ...paintOf(ALL_ROWS), ...areaPaint(),
+      // (the goals the missions paint on the road, as data: missions/testcentre.ts)
+      ...missionPaintOf('testcentre')], boards: [], seams: false,
+    // (mission 4's own cones with the reversing slalom)
+    cones: missionCones(reverseSlalomCones()), props,
     solids: solidsFromProps(props),
     barriers: dressBarriers(),
     lamps: streetLamps(ring), bays,
-    // (?tctraffic: the learner traffic; off, the level is as it was)
-    ...(FIX.tctraffic ? { learners: testCentreLearners() } : {}),
+    // (the learner traffic)
+    learners: testCentreLearners(),
     bushes: { ...TEST_TRACK_BUSHES, every: 0, band: [0, 0], clear: 0, beds: hedgeBeds() },
     spawn: SPAWN,
     bounds: { x0: -FLOOR_HALF_X_M, x1: FLOOR_HALF_X_M, y0: -FLOOR_HALF_Y_M, y1: FLOOR_HALF_Y_M },

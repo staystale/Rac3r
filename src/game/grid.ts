@@ -17,7 +17,6 @@ import { splitLineDist } from "../world/splitstart.ts";
 import { onTrack, querySubtrack } from "../world/tyrewall.ts";
 import { START_STEP, ROLL_BACK } from './order.ts';
 import { shared, game } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { STAGE_PLAN_RATIO } from '../raceflow.ts';
 import { racerCount } from './racercount.ts';
 import { layStageTracks } from './stagetracks.ts';
@@ -89,12 +88,6 @@ export function drawGridSlot(count: number) {
 // already down the stage where their own pace would have taken them (lineRun); those AFTER you
 // queue behind and go STAGE_GAP_S apart. (Was: everyone queued 6 s apart — a race in single file.)
 export const STAGE_GAP_S = 30, STAGE_GAP_M = 9;
-// an AI car's DRIVEN stage time over its predicted one (ai/line.ts lineRun) - the
-// prediction runs every corner at the speed profile and leaves out the driver's own losses.
-// MEASURED (tools/scratch/_stagecount.mjs, Sweaty Lamb, REALISH, 13 cars started 1-3 slots
-// ahead: the part driven over its predicted part) 1.10-1.15, mean 1.12. A car home before your
-// green is timed at its prediction x this.
-export const STAGE_DRIVEN_RATIO = 1.12;
 export function gridPos(slot: number) {
   // the highway: 2 wide in the right-hand lanes (highwayrace.js)
   if (LEVEL.endless) {
@@ -266,24 +259,10 @@ function aiNumbers(count: number, seed: number) {
   }
   return deck.slice(0, count);
 }
-// Equal cars at the pace cap (ai/traits.ts caps pace at 1) have one predicted stage time: on Col
-// de Fromage at the hardest difficulty 6 of 11 home cars had the same result. With ?resultspen a
-// prediction takes the driver's own spread, +-3 % (the cars that drove there ended 0.97-1.08 x it).
-const STAGE_SPREAD = 0.03;
-
-/**
- * A driver's own factor on its predicted stage time, from its seed (deterministic).
- * @param driverSeed the driver's traits seed
- * @returns a factor in 1 +- STAGE_SPREAD
- */
-function driverSpread(driverSeed: number): number {
-  return 1 + STAGE_SPREAD * (((driverSeed >>> 0) % 2001) / 1000 - 1);
-}
-
-// ?projtime: what a stage AI really drives against its plan (ai/lineplan.ts), measured with
+// What a stage AI really drives against its plan (ai/lineplan.ts), measured with
 // tools/scratch/dc-projerr.mjs on cars that drove from the line to the end (Croatia Crumble and
-// Whaanga at MOBILE, GAME and REAL): 1.03-1.07, mean 1.05 (STAGE_DRIVEN_RATIO 1.12 was the
-// pre-aiwide figure); the skill spread keeps cars with equal plans (the pace cap) apart: a skill-1
+// Whaanga at MOBILE, GAME and REAL): 1.03-1.07, mean 1.05 (1.12 was the pre-aiwide figure);
+// the skill spread keeps cars with equal plans (the pace cap) apart: a skill-1
 // driver 2 % under it, a skill-0 one 2 % over (the plan's pace holds the rest of the skill)
 const SKILL_SPREAD = 0.04;
 
@@ -309,7 +288,7 @@ function drivenRatio(skill: number): number {
 /**
  * Places a rally stage's AI car by its start, relative to yours (rel < 0 started before you,
  * > 0 queues behind you): ahead, where its own pace has it 4 s before your green, already
- * driving - or home where that is past the finish (its predicted time x STAGE_DRIVEN_RATIO its
+ * driving - or home where that is past the finish (its predicted time x its driven ratio its
  * result); behind, in the queue.
  * @param car the car
  * @param pace its driver's pace
@@ -317,29 +296,25 @@ function drivenRatio(skill: number): number {
  * @returns 'home' (not on the road) or 'road'
  */
 function placeStageCar(car: GameCar, pace: number, rel: number,
-  driverSeed: number, skill = 0.5): 'home' | 'road' {
+  skill = 0.5): 'home' | 'road' {
   car._slot = rel;
   car._predT = lineRun(LEVEL, car.spec, pace, Infinity, LEVEL.stage!.finish).t;
   const homeAt = car._predT;
   const headS = -rel * STAGE_GAP_S - 4 * START_STEP;
-  // (?projtime: its own measured driven / planned ratio, by its skill, for all of: placed at its
-  // driven pace, not the prediction's; its result at home; its fallback projection)
-  const driven = FIX.projtime ? drivenRatio(skill) : STAGE_DRIVEN_RATIO;
-  const placeRatio = driven;
+  // (its own measured driven / planned ratio, by its skill, for all of: placed at its driven pace,
+  // not the prediction's; its result at home; its fallback projection)
+  const driven = drivenRatio(skill);
   // (home where its placement is past the finish)
-  const home = rel < 0 && homeAt * placeRatio <= headS;
-  // (?projtime: no flat spread - the skill is in the ratio and the pace)
-  if (FIX.resultspen && !FIX.projtime) car._predT *= driverSpread(driverSeed);
-  // ?projtime: a car with no run to read (home before your green, not started, under 5 % of the
-  // stage when it ends) is projected from its plan x its driven ratio
-  if (FIX.projtime) {
-    car._projK = driven;
-    car._skillK = skillFactor(skill);
-    // (its plan for the projection: the total before any spread, and the plan to a distance)
-    car._predRaw = homeAt;
-    const plan = lineTimes(LEVEL, car.spec, pace, LEVEL.stage!.finish);
-    car._predAt = (dist) => planTimeAt(plan, dist);
-  }
+  const home = rel < 0 && homeAt * driven <= headS;
+  // a car with no run to read (home before your green, not started, under 5 % of the stage when
+  // it ends) is projected from its plan x its driven ratio; no flat spread - the skill is in the
+  // ratio and the pace
+  car._projK = driven;
+  car._skillK = skillFactor(skill);
+  // (its plan for the projection: the total before any spread, and the plan to a distance)
+  car._predRaw = homeAt;
+  const plan = lineTimes(LEVEL, car.spec, pace, LEVEL.stage!.finish);
+  car._predAt = (dist) => planTimeAt(plan, dist);
   if (home) {
     car._stageStart = rel * STAGE_GAP_S;
     car._stageTime = car._predT * driven;
@@ -348,14 +323,14 @@ function placeStageCar(car: GameCar, pace: number, rel: number,
     return 'home';
   }
   if (rel < 0) {
-    const run = lineRun(LEVEL, car.spec, pace, headS / placeRatio);
+    const run = lineRun(LEVEL, car.spec, pace, headS / driven);
     reset(car, run.x, run.y, run.h);
     car.vx = Math.cos(run.h) * run.v;
     car.vy = Math.sin(run.h) * run.v;
     car._stageStart = rel * STAGE_GAP_S;
     car._prog = run.dist;
     car._lastQ = run.dist;
-    prefillStageSplits(car, pace, run.dist, placeRatio);
+    prefillStageSplits(car, pace, run.dist, driven);
   } else {
     const pos = gridPos(rel);
     reset(car, pos.x, pos.y, pos.h);
@@ -491,7 +466,7 @@ function fieldAtBuilds(): boolean {
     || driftDealOn();
 }
 
-/** ?driftevent: your series car, left at its stock levels, is fitted at its drift build. */
+/** Your series car, left at its stock levels, is fitted at its drift build. */
 function fitPlayerDrift() {
   if (!driftDealOn()) return;
   resetFieldBest();
@@ -546,9 +521,9 @@ export function spawnAI(count: number = racerCount()) {
     car._prog = undefined;
     car._stageStart = undefined;
     if (LEVEL.stage) {
-      if (FIX.projtime) car._traits = drv.traits;
+      car._traits = drv.traits;
       if (placeStageCar(car, drv.traits.pace, slot - shared.gridSlot,
-        drv.traits.seed, drv.traits.skill) === 'home') {
+        drv.traits.skill) === 'home') {
         game.aiDone!.push(car);
         continue;
       }

@@ -1,4 +1,4 @@
-// game/driftrec.ts - THE DRIFT RUN RECORDER (?driftrec, with ?drift, ?driftevent and ?report=1;
+// game/driftrec.ts - THE DRIFT RUN RECORDER (?driftrec, with ?report=1;
 // docs/specs/drift.md, drift round 6 step 1): while YOUR qualifying run is live it samples the car
 // every SAMPLE_S of sim time, and at the run's end posts the trace ONCE through the phone report
 // (ui/report.ts, kind "trace") for tools/drifttrace.mjs and, later, the AI that learns from you.
@@ -30,9 +30,8 @@ interface Recording { rows: number[][]; nextT: number }
 
 let rec: Recording | null = null;
 
-/** @returns the recorder is on (the switches, and the report is going) */
-export const driftRecOn = (): boolean => FIX.driftrec && FIX.drift && FIX.driftevent
-  && !!shared.reporter;
+/** @returns the recorder is on (?driftrec, and the report is going) */
+export const driftRecOn = (): boolean => FIX.driftrec && !!shared.reporter;
 
 /** Starts a recording: your run begins (game/driftqual.ts beginRun). */
 export function driftRecStart(): void {
