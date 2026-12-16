@@ -42,8 +42,12 @@ try {
     // close-up: the car stopped short of the board, the board's pixels magnified
     await place(9, 0);
     await page.waitForTimeout(700);
-    const zoom = await page.evaluate(() => {
-      const canvas = document.querySelector('canvas'), dc = canvas.getContext('2d');
+    const full = await page.screenshot();
+    const zoom = await page.evaluate(async (b64) => {
+      const image = new Image();
+      await new Promise((done) => { image.onload = done; image.src = 'data:image/png;base64,' + b64; });
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+      const dc = canvas.getContext('2d'); dc.drawImage(image, 0, 0);
       const data = dc.getImageData(0, 0, canvas.width, canvas.height).data;
       let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
       for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
@@ -60,8 +64,8 @@ try {
       const oc = out.getContext('2d'); oc.imageSmoothingEnabled = false;
       oc.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw * k, sh * k);
       return { box: [x0, y0, x1, y1], url: out.toDataURL('image/png') };
-    });
-    emit(`${tag}-${info.pick.face}-full-${W}x${H}.png`, await page.screenshot());
+    }, full.toString('base64'));
+    emit(`${tag}-${info.pick.face}-full-${W}x${H}.png`, full);
     if (zoom) { console.log('yellow box', JSON.stringify(zoom.box)); emit(`${tag}-${info.pick.face}-closeup-${W}x${H}.png`, Buffer.from(zoom.url.split(',')[1], 'base64')); }
     else console.log('no yellow found in the canvas');
     await ctx.close();
