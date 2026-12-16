@@ -219,10 +219,10 @@ const TEST_ROAD_GRACE_S = 2;
 // s: a wheel off the tarmac this long in a row is a minor fault (clipping a corner for less is not)
 const TEST_ROAD_MINOR_S = 0.5;
 
-/** @returns a checkpoint of the route: its line across the road, 8 m, at x, y */
-const route = (x: number, y: number, heading: number, slowKmh?: number, slowText?: string):
-  MissionStep => ({ kind: 'gate', label: 'ROUTE', x, y, heading, wid: 8, catchM: 0, soft: true,
-  ...(slowKmh === undefined ? {} : { slowKmh, slowText }) });
+/** @returns a checkpoint of the route: its line across the road (wid m, 8 unless given) at x, y */
+const route = (x: number, y: number, heading: number, slowKmh?: number, slowText?: string,
+  wid = 8): MissionStep => ({ kind: 'gate', label: 'ROUTE', x, y, heading, wid, catchM: 0,
+  soft: true, ...(slowKmh === undefined ? {} : { slowKmh, slowText }) });
 
 // the hill start's box: the east leg's eastbound (left) lane, where the 8 % is steepest
 const HILL_BOX: MissionBox = { x: 57.5, y: -2, heading: EAST, len: 8, wid: 3.4 };
@@ -242,7 +242,7 @@ const THE_TEST: Mission = {
     route(-23, 0, EAST, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'), route(23, 0, EAST),
     { kind: 'hill', label: 'HILL START', box: HILL_BOX, minShare: BAY_SHARE, stillS: 1,
       maxKmh: 1, thenM: 12, rollM: 1 },
-    route(180, 0, EAST, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'), route(200, 30, SOUTH),
+    route(180, 0, EAST, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'), route(204, 30, SOUTH, undefined, undefined, 10),
     route(188, 62, WEST),
     { kind: 'park', label: 'PARALLEL PARK', box: PARALLEL_BAY, minShare: BAY_SHARE,
       maxAngleDeg: BAY_ANGLE_DEG, stillS: 1, maxKmh: 1, tolM: LINE_TOL_M, fold: true,
