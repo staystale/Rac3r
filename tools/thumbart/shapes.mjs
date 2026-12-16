@@ -1,19 +1,26 @@
 // tools/thumbart/shapes.mjs - THE TRACK-SHAPE MINI LINES (menu/trackshape.ts): every level's
 // centre line (its subtrack, a point-to-point stage's start-to-finish part only) simplified to a
 // few points, scaled so the longer side is SPAN, written to assets/thumbs/art/shapes.json:
-// { levelId: { open: 1 (a stage: not a loop), pts: [x, y, x, y, ...], w, h } }.
+// { levelId: { open: 1 (a stage: not a loop), pts: [x, y, x, y, ...], w, h } }, or { free: 1 } for a
+// FREE ROAM level (no lap, or a road that is hidden: the Dakar stages, the test grounds): the menu
+// draws arrows pointing every way instead of a line. Endless roads get neither.
 // Generated: run it when a level is added or its road changes.
 //   node tools/thumbart/shapes.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// the levels behind a switch are listed too (the test links show them)
-for (const name of ['ESTONIA', 'HOCKENHEIM', 'MUGELLO', 'DAKAR456']) process.env[name] = '1';
+// every switch on (src/core/fixes.ts atLoad names, as thumbcheck does): the levels behind a switch
+// are listed too (the test links show them)
+const FIXES = fs.readFileSync(new URL('../../src/core/fixes.ts', import.meta.url), 'utf8');
+for (const [, name] of FIXES.matchAll(/^\s+([a-z0-9]+): atLoad\('/gm)) {
+  process.env[name.toUpperCase()] = '1';
+}
 const { LEVELS } = await import('../../src/world/levels/index.ts');
 const { addStageLevels } = await import('../../src/stagegen.ts');
 const { dakarStageLevels, DAKAR_STAGES_456 } = await import('../../src/dakar.ts');
 const { buildLevel } = await import('../../src/world/load.ts');
+const { lapOf } = await import('../../src/world/levels/category.ts');
 
 addStageLevels();
 const OUT = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'),
@@ -68,7 +75,9 @@ function simplifyLoop(points) {
 function shapeOf(level) {
   buildLevel(level);
   const sub = level.subtrack;
-  if (!sub || !sub.pts || sub.pts.length < 8) return null;
+  if (!sub || !sub.pts || sub.pts.length < 8 || lapOf(level) <= 0 || sub.hidden) {
+    return { free: 1 };
+  }
   const isStage = !!level.stage;
   const road = isStage ? sub.pts.filter((point) => point.dist <= level.stage.finish) : sub.pts;
   if (road.length < 4) return null;
@@ -94,5 +103,6 @@ for (const level of all) {
 fs.writeFileSync(OUT, JSON.stringify(shapes) + '\n');
 const bytes = fs.statSync(OUT).size;
 const missing = all.filter((level) => !shapes[level.id]).map((level) => level.id);
+const free = Object.keys(shapes).filter((id) => shapes[id].free);
 console.log(`shapes: ${Object.keys(shapes).length} levels, ${bytes} bytes; none for: `
-  + missing.join(' '));
+  + missing.join(' ') + '\nFREE ROAM (arrows): ' + free.join(' '));

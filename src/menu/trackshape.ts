@@ -12,6 +12,7 @@ interface Shape {
   w: number;
   h: number;
   open?: number;
+  free?: number;
 }
 
 // the mini line's box, css px
@@ -22,6 +23,8 @@ const PAD = 4;
 const LINE_PX = 1.6;
 // the end marks' radius, css px
 const MARK_R = 2.4;
+// the free-roam arrows: how many point out, how long (from the centre) and the head's size, css px
+const ARROW_COUNT = 8, ARROW_LEN = 16, ARROW_HEAD = 4.5;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 let shapes: Promise<Record<string, Shape>> | null = null;
@@ -47,6 +50,30 @@ function svgElement(tag: string, attrs: Record<string, string | number>): SVGEle
   const elem = document.createElementNS(SVG_NS, tag);
   for (const [name, value] of Object.entries(attrs)) elem.setAttribute(name, String(value));
   return elem;
+}
+
+/**
+ * The free-roam icon: arrows pointing out every way from a joined centre.
+ * @returns the SVG
+ */
+function drawArrows(): SVGElement {
+  const svg = svgElement('svg', { width: BOX_W, height: BOX_H, viewBox: `0 0 ${BOX_W} ${BOX_H}` });
+  const centreX = BOX_W / 2, centreY = BOX_H / 2;
+  let path = '';
+  for (let i = 0; i < ARROW_COUNT; i++) {
+    const angle = (i / ARROW_COUNT) * Math.PI * 2, cos = Math.cos(angle), sin = Math.sin(angle);
+    const tipX = centreX + cos * ARROW_LEN, tipY = centreY + sin * ARROW_LEN;
+    path += `M${centreX} ${centreY}L${tipX.toFixed(1)} ${tipY.toFixed(1)}`;
+    for (const side of [-1, 1]) {
+      const back = angle + Math.PI + side * 0.6;
+      path += `M${tipX.toFixed(1)} ${tipY.toFixed(1)}L`
+        + `${(tipX + Math.cos(back) * ARROW_HEAD).toFixed(1)} `
+        + `${(tipY + Math.sin(back) * ARROW_HEAD).toFixed(1)}`;
+    }
+  }
+  svg.appendChild(svgElement('path', { d: path, fill: 'none', stroke: 'currentColor',
+    'stroke-width': LINE_PX, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  return svg;
 }
 
 /**
@@ -92,7 +119,8 @@ export function cardTextParent(card: HTMLElement, levelId: string): HTMLElement 
   const text = addElement(foot, 'div', '', 'ftx');
   const slot = addElement(foot, 'div', '', 'shape');
   void readShapes().then((all) => {
-    if (all[levelId] && slot.isConnected) slot.appendChild(drawShape(all[levelId]));
+    const shape = all[levelId];
+    if (shape && slot.isConnected) slot.appendChild(shape.free ? drawArrows() : drawShape(shape));
   });
   return text;
 }

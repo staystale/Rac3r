@@ -16,6 +16,7 @@ const SAMPLES = [
   { id: 'extra-monza', category: 'F1 CIRCUITS', card: 'Monzarella', extra: true },
   { id: 'extra-sweaty-lamb', category: 'RALLY STAGES', card: 'Sweaty Lamb', extra: true },
   { id: 'extra-stock-car', category: 'OVALS', card: 'Stock Car', extra: true },
+  { id: 'extra-sandbox', category: 'TEST GROUNDS', card: 'Surface Sandbox', extra: true },
   { id: 'extra-nordschlep', category: 'WORLD CIRCUITS', card: 'Nerdburgring', extra: true },
 ].filter((sample) => !sample.extra || process.env.EXTRAS);
 const MODES = [['off', ''], ['on', '&thumbart=1']];
