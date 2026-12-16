@@ -280,7 +280,7 @@ is larger than the difference. The worst gaps are longer with the switch on (one
 run of the four, 0.5 s at x4 in both): the node trace of the traffic step (eb-busy.mjs, 300 s at 100 %)
 shows the same planning hitches with the switch off (274 ms at 0 s, 198 ms at 54 s) and on (167 ms at 0 s,
 156 ms at 17 s; 19 ticks over 8 ms against 21), so the stalls are the first decisions of cars (route
-fields, bay plans: step 7.1 of the build log) that the two have alike; the 1.6 s stall is not seen in
+fields, bay plans) that the two have alike; the 1.6 s stall is not seen in
 node and is one run (the machine was shared): to be re-measured on a quiet machine.
 Hashes with the switches off (PC): worldhash ca54ba4d6066f767... SAME, simhash e5d593308a5e17ac... SAME.
 Page load with both switches on (`_fmload.mjs`, "" and "&tcmap=1&tcpark=1&parkedsys=1&tcbusy=1&tcminimap=1"):
