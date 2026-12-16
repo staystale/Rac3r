@@ -1,4 +1,4 @@
-// ai/roadRules.ts - THE UK RULES OF THE ROAD AT A JUNCTION (?tcrules, docs/specs/tctraffic.md
+// ai/roadRules.ts - THE UK RULES OF THE ROAD AT A JUNCTION (docs/specs/tctraffic.md
 // section 8), read from the road graph's own data; nothing is placed by hand. At a link from one
 // road onto another, a car gives way to the STREAMS that cross its path:
 // - a road that ENDS at the junction (a side road, a slip road) gives way to the road it joins:

@@ -8,10 +8,9 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
 - EK worker/keepclass: upgrading never changes a car's class; tyres only change in the tyre shop (?buildlist, ?racegrip).
-- EM worker/passtraffic: PASS ?tcbusy + ?tcrules.
 - EN worker/bigpass: PASS 22 switches (owner 12-16 end of day), DROP ?tcfault (any car contact is your fault), ?driftrec a dev tool only.
 NEXT, in order:
-1. TEST CENTRE FRAME RATE (owner: yes; after EM merges): far-car kinematic LOD reusing the highway's (trafficPhys carryKinematic), bay planning one per frame, far-car decisions thinned, markcull (passing in EN). Profile: scratchpad el/ and EL's report in NOTES. Target set by the owner's phone, measured before/after.
+1. TEST CENTRE FRAME RATE (owner: yes; EM merged 12-16: ?tcbusy + ?tcrules are default, BUSY_TOP 20-30): far-car kinematic LOD reusing the highway's (trafficPhys carryKinematic), bay planning one per frame, far-car decisions thinned, markcull (passing in EN). Profile: scratchpad el/ and EL's report in NOTES. Target set by the owner's phone, measured before/after.
 2. Junction data fixes that limit 25-30 moving (EH): the west ring roundabout knot, Oak Close's single exit, car-park entrances; and what the player sees (goals near the player).
 ON TEST (owner to judge): ?tcmissions2 + ?tcexaminer (the examiner speaks in MISSION 5), ?racegrip, ?buildlist.
 LATER: Story (the CAR NOT TO SPEC launch rule, licence gating, L-plate rule, the licence accolade); championships; the finishing pass (bug sweep, then a major performance pass); multiplayer.

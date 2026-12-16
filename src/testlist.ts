@@ -239,7 +239,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'tcfault',
     added: '2026-12-16',
     name: 'Test Centre: a learner who hits you is not your fault',
-    where: 'Test link + &parkedsys=1&tcmissions2=1&tcbusy=1&tcfault=1: TEST GROUNDS, TEST CENTRE, '
+    where: 'Test link + &parkedsys=1&tcmissions2=1&tcfault=1: TEST GROUNDS, TEST CENTRE, '
       + 'MISSIONS (traffic slider at 100 %)',
     try: 'Do a mission with the traffic full. If a learner car drives into you (you stopped, or '
       + 'driving on and it runs into your tail or side) you are NOT failed: the sheet at the '
@@ -252,39 +252,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Being failed for a hit you did not make, a hit you made that is let go, the note '
       + 'counted as a fault, a banner, the learner pushing on into you after the hit, or '
       + 'anything different with the switch off.',
-  },
-  {
-    id: 'tcbusy',
-    added: '2026-12-16',
-    name: 'Test Centre: a busy site at the top of the TRAFFIC slider',
-    where: 'Test link + &parkedsys=1&tcbusy=1: TRACK SELECT, TEST GROUNDS, '
-      + 'TEST CENTRE, setup TRAFFIC slider at 100 %',
-    try: 'Start with TRAFFIC at 100 %: about a dozen learner cars should be on the '
-      + 'move from the first seconds (not building up over minutes), and more than half of the '
-      + 'car park bays filled. Drive round: you should meet cars at most junctions, car parks '
-      + 'with cars pulling in and out, and two cars meeting nose to nose should sort it out (one '
-      + 'backs off a little). Then 50 %: it should look as it did before. 25 %: quiet.',
-    wrong: 'A jam that does not clear (cars stood still for a minute or more), cars driving '
-      + 'through each other, a car that appears out of nowhere in front of you, a slow frame '
-      + 'rate, a busier site at 50 % or less than before, or anything different with the '
-      + 'switch off.',
-  },
-  {
-    id: 'tcrules',
-    added: '2026-12-16',
-    name: 'Test Centre: the learner cars follow the rules of the road',
-    where: 'Test link + &parkedsys=1&tcbusy=1&tcrules=1: TRACK SELECT, TEST GROUNDS, '
-      + 'TEST CENTRE, setup TRAFFIC slider at 100 %',
-    try: 'Watch the other cars at the junctions. On a roundabout they keep to the outer (left) '
-      + 'lane, go round clockwise, and wait at the entry for a car already on the circle '
-      + 'coming from the right. A car coming out of a side road, or off a slip road, waits '
-      + 'for the main road. A car turning right off a road waits for the oncoming cars. '
-      + 'At 100 % there should be many more cars on the move than before (20 to 30 over the '
-      + 'whole site), with the car parks still not full.',
-    wrong: 'A car that drives the middle of a roundabout, goes round it the wrong way, drives '
-      + 'out in front of you from a side road or a roundabout, two cars waiting for each other '
-      + 'for good, a queue that does not clear, cars driving through each other, a slow frame '
-      + 'rate, or anything different with the switch off.',
   },
   {
     id: 'markcull',

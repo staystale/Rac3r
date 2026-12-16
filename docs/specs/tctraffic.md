@@ -189,7 +189,7 @@ MEASURED (di-roam.mjs, 600 s, final code):
 | car-car contacts (lots included) | 0 | 0 |
 | parks done / tried, failed | 7 / 11, 1 | 7 / 10, 1 |
 
-## 7. A busy site and the site's minimap (worker EB, 12-16, ?tcbusy, minimap now default; not merged)
+## 7. A busy site and the site's minimap (worker EB, 12-16; PASSED 12-16, default, switch deleted)
 
 Owner 12-16: "even with traffic turned up full, not a lot on the Test Centre" and "the minimap is not
 showing the Test Centre roads properly". Measured before (tools/scratch/eb-busy.mjs, node, 600 s of
@@ -197,7 +197,7 @@ site time, 2 seeds; the "moving" is the roaming cars on their roads, "parked" th
 bays): the site holds 354 bays (97 with a car) and 3.6 km of lane + the 1.4 km ring; 100 % was a
 target of 8-14 moving, in fact 8-9 on average, 97 parked.
 
-### 7.1 What ?tcbusy changes (ai/roamBusy.ts; off, nothing changes)
+### 7.1 What the busy site changes (ai/roamBusy.ts)
 Only above the slider's middle (50 % and below: the level's own numbers, byte for byte the same runs):
 - MOVING TARGET: from the level's [4,7] at 50 % in a line to [10,12] at 100 % (BUSY_TOP), and the
   balance looks every 1 s (not 3) for a car to wake when below the least.
@@ -288,7 +288,7 @@ Page load with both switches on (`_fmload.mjs`, "" and "&tcmap=1&tcpark=1&parked
 thruston, and a stage, sweaty-lamb, with and without &tcmap=1&tcminimap=1, the window cut out at both
 sizes, car still): byte for byte IDENTICAL (4 of 4).
 
-## 8. The rules of the road (worker EH, 12-16, ?tcrules, with ?tcbusy; not merged)
+## 8. The rules of the road (worker EH, 12-16; PASSED 12-16, default, switch deleted)
 
 Owner 12-16 night: "add right of way to the junctions"; the AI follows the same UK rules the player is
 tested on; "20 to 30 cars on the level". Section 5's two open items (right-turn conflicts, the slip
@@ -328,8 +328,7 @@ road's merge priority) are built here, from the road graph's own data (ai/roadRu
 tcroads.ts makes a roundabout with circleLoop(centre, r, step): its last point differs from its first by
 about 1e-15 m when the centre is at y = 0, so the graph read the centre, east and west roundabouts as
 open two-way roads (no direction, no entry gate, no left lane); the other five were read right.
-With ?tcrules a closed lane is one whose ends are within 1e-6 m (roadGates.ts isClosedLane); off, the
-old test is kept so nothing changes. The data was not changed.
+A closed lane is one whose ends are within 1e-6 m (roadGates.ts isClosedLane); the old exact test is deleted. The data was not changed.
 
 ### 8.3 The scenes (tools/scratch/eh-scene.mjs, node; eh-pics.mjs, the real game; scratchpad tcrules/)
 Two roaming cars set on routes that meet; A must give way to B (seconds A held at its line, node / browser):
