@@ -299,6 +299,7 @@ export interface RenderCone {
   hy: number;
   tipped?: boolean;
   paint?: string;
+  face?: string;   // a chevron board's face: 'crest' or 'dip' (world/crestsigns.ts)
   bare?: boolean;   // a tyre with no wheel in it, Deaf Valley's (litter.ts)
   num?: string;
   trim?: string;   // a crashed car's part: its trim colour (world/debris.ts)

@@ -19,6 +19,7 @@ export interface Loose {
   mass: number; r: number;
   col?: string; tape?: string | number; idx?: number; field?: number;   // the level's tags
   paint?: string; num?: string;
+  face?: string;   // a chevron board's face (world/crestsigns.ts)
   bare?: boolean;   // a tyre with no wheel in it, Deaf Valley's (litter.ts)
   hitCount: number;
   rollDist: number; flipPhase: number; flipSpeed: number; wobblePhase: number; wobbleAmp: number;

@@ -220,6 +220,11 @@ export const FIX = {
   // of Elva with big authored jumps, pine and birch forest and open fields, traced from the map
   // with its heights, half scale (world/levels/estonia.ts)
   estonia: atLoad('estonia'),
+  // ?crestsign=1 (owner 12-15: a jump on a straight cannot be seen coming): every level's SEVERE
+  // crests (a car at 100 km/h stays up 0.25 s or more) and hard dips get a yellow warning board
+  // beside the road 2.5 s before, a chevron board with a black crest or dip mark
+  // (world/crestsigns.ts); off, nothing is laid
+  crestsign: atLoad('crestsign'),
   // ?names=1 (owner 12-14): every AI racer has a driver name (a parody pun, drivernames.ts, dealt
   // by the race's seed, game/gridnames.ts) shown with its number on the results table and podium;
   // SETTINGS takes your own name (menu/namefield.ts, checked by namefilter.ts: swearing, slurs and
