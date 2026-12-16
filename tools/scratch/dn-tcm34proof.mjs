@@ -337,7 +337,7 @@ await scenario('tc4', 'm4_reset', /FAILED: YOU USED RESET/, async () => {
   await page.evaluate(() => window.__game.reset());
 });
 await scenario('tc4', 'm4_crash', /FAILED: YOU HIT SOMETHING/, async () => {
-  await drive(P(withV([[34, 97.6], [37, 93], [45, 87], [55, 77]], 5), { finish: 0.5, reach: 1.5, look: 3 }), 40);
+  await drive(P(withV([[34, 97.6], [42, 93], [50, 92], [54, 84], [55, 77]], 5), { finish: 0.5, reach: 1.5, look: 3 }), 40);
 }, 60);
 // parking: the car stood in bay A, half in (about a third), then fully crooked, then slightly crooked
 await scenario('tc3', 'm3_botched', /FAILED: BADLY PARKED/, async () => {
