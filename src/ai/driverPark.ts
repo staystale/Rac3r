@@ -1,4 +1,4 @@
-// ai/driverPark.ts - THE AI PARKS (?tcpark, step 1: forward bays; owner 12-14: "AI parking ... one
+// ai/driverPark.ts - THE AI PARKS (step 1: forward bays; owner 12-14: "AI parking ... one
 // AI system"). Beside the pit state (ai/driverPits.ts): a driver on a level with bays now and then
 // decides to park. On the ring it slows (a cap on the circuit driver's own speed) to where a road
 // leaves it, then this state drives: along the road, along the aisle, one arc into a free bay,
@@ -683,8 +683,6 @@ export function parkStep(drv: ParkHost, car: AiCar, ctx: DriveCtx, dt: number): 
  */
 const isDriving = (park: ParkState) => park.phase !== 'ring' && park.phase !== 'brake';
 
-const IDLE: ParkOut = { cap: Infinity, drive: null };
-
 /**
  * The step's result with the car marked as a mover in its lot (or not).
  * @param car the car
@@ -698,7 +696,7 @@ const marked = (car: AiCar, drv: ParkHost, out: ParkOut) => {
 };
 
 /**
- * The parking step when ?tcpark is on, else nothing (no cap, no controls).
+ * The parking step of a racer: nothing (no cap, no controls) on a level without bays.
  * @param drv the driver
  * @param car the car
  * @param ctx what the game tells it
@@ -706,7 +704,7 @@ const marked = (car: AiCar, drv: ParkHost, out: ParkOut) => {
  * @returns the cap and the controls
  */
 export const parkTurn = (drv: ParkHost, car: AiCar, ctx: DriveCtx, dt: number): ParkOut =>
-  (FIX.tcpark ? parkMarked(drv, car, ctx, dt) : IDLE);
+  parkMarked(drv, car, ctx, dt);
 
 /**
  * The parking step with the car marked as a mover in its lot while it parks or leaves (so no
@@ -724,13 +722,13 @@ export const parkMarked = (drv: ParkHost, car: AiCar, ctx: DriveCtx, dt: number)
  * Where a driver is in a park, for the game's stuck watch (game/aistuck.ts): 'stand' while it
  * stands in its bay or waits to pull onto the ring (no watch counts it: still, off the road and
  * going nowhere is the plan), 'drive' while it drives to or from its bay (only the one for a car
- * that has stayed put counts), null when it is not parking (or ?tcpark is off).
+ * that has stayed put counts), null when it is not parking.
  * @param state the driver's state
  * @returns the part of the park
  */
 export function parkTripOf(state: object): 'stand' | 'drive' | null {
   const park = (state as { park?: ParkState }).park;
-  if (!FIX.tcpark || !park || !isDriving(park)) return null;
+  if (!park || !isDriving(park)) return null;
   return park.phase === 'stand' || park.phase === 'wait' ? 'stand' : 'drive';
 }
 

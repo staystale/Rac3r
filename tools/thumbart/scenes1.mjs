@@ -1,9 +1,9 @@
 // tools/thumbart/scenes1.mjs - rally pictures, batch 1: the four generated stage looks (forest,
-// alpine, snow, desert), Sweaty Lamb, Killder, Turini 1, Ouninpohja, Sardinia, Safari.
+// alpine, snow, desert), Sweaty Lamb, Killder, Ouninpohja, Sardinia, Safari.
 // Each is 96 x 60 px, flat colour, few elements (the castle's and Turini's rule).
 import {
   newPicture, skyBands, sun, cloud, hill, mountain, pine, roundTree, acacia, rock, ribbon,
-  straightRoad, car, crowd, tufts, lineAt, RIM,
+  straightRoad, crowd, tufts, lineAt, RIM,
 } from './kit.mjs';
 
 const CONIFER = { body: '#1f4a34', dark: '#143627', lit: '#3a7a52', tip: null };
@@ -36,7 +36,6 @@ export function drawForestStage() {
     [74, 36, 1], [84, 34, 1], [68, 46, 2], [88, 48, 2], [78, 56, 2], [92, 40, 1], [26, 33, 1]]) {
     pine(pic, x, y, size, CONIFER);
   }
-  car(pic, 36, 45, '#e0e4ec', '#3c78d8');
   return pic;
 }
 
@@ -57,7 +56,6 @@ export function drawAlpineStage() {
   const zig = [[84, 35], [24, 41], [76, 49], [20, 57], [50, 62]];
   ribbon(pic, zig, { road: '#3c4150', edge: null, rim: '#e8e6dc' }, () => 3);
   for (const [x, y] of [[10, 40], [88, 38], [90, 54], [6, 56]]) pine(pic, x, y, 1, CONIFER);
-  car(pic, 56, 50, '#d8392b', '#f2f2f2');
   return pic;
 }
 
@@ -78,12 +76,11 @@ export function drawSnowStage() {
     [70, 47, 2], [30, 31, 1], [92, 31, 1]]) {
     pine(pic, x, y, size, SNOWY_PINE);
   }
-  car(pic, 36, 50, '#e8662a', '#f4f4f4');
   return pic;
 }
 
 /**
- * The desert stage: a blue sky, a mesa, golden dunes and a dust-plumed track.
+ * The desert stage: a blue sky, a mesa, golden dunes and a track.
  * @returns the picture
  */
 export function drawDesertStage() {
@@ -100,10 +97,6 @@ export function drawDesertStage() {
   pic.poly([[30, 42], [60, 46], [96, 41], [96, 60], [44, 60]], '#b87c38');
   const track = [[70, 38], [56, 44], [66, 50], [44, 55], [52, 62]];
   ribbon(pic, track, { road: '#e9c987', edge: null, rim: null }, widthFrom(38, 12));
-  car(pic, 56, 47, '#e03a2a', '#f2f2f2');
-  pic.rect(49, 46, 6, 2, '#f0d9a0');
-  pic.rect(44, 45, 5, 2, '#f0d9a0');
-  pic.rect(39, 44, 4, 2, '#f0d9a0');
   return pic;
 }
 
@@ -167,28 +160,7 @@ export function drawKillder() {
 }
 
 /**
- * Turini 1: a sunlit snowy mountain, the road a stone ledge in hairpins down the slope.
- * @returns the picture
- */
-export function drawTurini1() {
-  const pic = newPicture();
-  skyBands(pic, ['#4d88cc', '#78aee0', '#b4d6f0', '#f0d6c0'], [8, 16, 24, 32]);
-  const peak = { lit: '#eef4fc', shade: '#8fa8cc', cap: null };
-  mountain(pic, 30, 9, 34, 36, peak);
-  mountain(pic, 74, 15, 28, 36, peak);
-  hill(pic, [[0, 34], [26, 31], [60, 33], [96, 30]], '#dfe8f4', '#ffffff', 60);
-  hill(pic, [[0, 44], [40, 40], [96, 44]], '#b9c9e0', null, 60);
-  const ledge = [[88, 36], [24, 42], [76, 50], [20, 57], [50, 62]];
-  ribbon(pic, ledge, { road: '#3c4256', edge: null, rim: '#f4f8fc' }, () => 3);
-  for (const [x, y, size] of [[8, 42, 1], [88, 40, 1], [86, 56, 2], [8, 58, 2], [50, 47, 1]]) {
-    pine(pic, x, y, size, SNOWY_PINE);
-  }
-  car(pic, 52, 47, '#2f68c8', '#e9eef8');
-  return pic;
-}
-
-/**
- * Ouninpohja: a gravel road over a crest, a car flying above it, the yellow house by the landing.
+ * Ouninpohja: a gravel road over a crest, the yellow house by the crest.
  * @returns the picture
  */
 export function drawOuninpohja() {
@@ -208,13 +180,6 @@ export function drawOuninpohja() {
     layer.poly([[73, 33], [78.5, 28], [84, 33]], '#c0402c');
   }, RIM);
   crowd(pic, 60, 41, 6, 2);
-  // the car in the air above the crest, nose up
-  pic.outlined((layer) => {
-    layer.poly([[40, 24], [52, 20], [53, 24], [41, 28]], '#e0e4ec');
-    layer.poly([[44, 22.5], [49, 21], [49, 23], [44, 24.5]], '#3c78d8');
-  }, RIM);
-  pic.rect(46, 31, 8, 1, '#b88a58');
-  pic.rect(44, 33, 10, 1, '#b88a58');
   hill(pic, [[0, 52], [96, 54]], '#7e5636', null, 60);
   for (const [x, y, size] of [[8, 54, 2], [88, 56, 2], [20, 58, 2]]) pine(pic, x, y, size, CONIFER);
   return pic;
@@ -242,12 +207,11 @@ export function drawSardinia() {
   roundTree(pic, 28, 38, 5, oak);
   roundTree(pic, 6, 38, 4, oak);
   roundTree(pic, 66, 36, 4, oak);
-  car(pic, 36, 50, '#f2f2f2', '#d8392b');
   return pic;
 }
 
 /**
- * Safari: red earth, flat-topped acacias, a great low sun and a dust plume behind a car.
+ * Safari: red earth, flat-topped acacias, a great low sun and a long empty red road.
  * @returns the picture
  */
 export function drawSafari() {
@@ -263,10 +227,6 @@ export function drawSafari() {
   acacia(pic, 80, 38, 10, crown);
   acacia(pic, 6, 54, 16, crown);
   acacia(pic, 90, 54, 14, crown);
-  car(pic, 50, 47, '#f2f2f2', '#d8392b');
-  for (const [x, y, wide] of [[40, 44, 7], [32, 42, 6], [26, 41, 4]]) {
-    pic.rect(x, y, wide, 3, '#e8a066');
-  }
   tufts(pic, [[24, 50], [70, 58], [34, 58]], '#6a3a20');
   return pic;
 }

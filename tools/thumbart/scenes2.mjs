@@ -2,7 +2,7 @@
 // Corsica, Mexico, Japan, Croatia, Estonia. 96 x 60 px, flat colour, few elements.
 import {
   newPicture, skyBands, sun, cloud, hill, mountain, pine, roundTree, rock, ribbon, straightRoad,
-  car, crowd, tufts, RIM,
+  crowd, tufts, RIM,
 } from './kit.mjs';
 
 const CONIFER = { body: '#1f4a34', dark: '#143627', lit: '#3a7a52', tip: null };
@@ -58,7 +58,6 @@ export function drawAcropolis() {
   const olive = { crown: '#6a7a4a', lit: '#8c9c68', shade: '#4a5a34', trunk: '#4a3626' };
   roundTree(pic, 10, 42, 4, olive);
   roundTree(pic, 90, 56, 4, olive);
-  car(pic, 36, 52, '#f2f2f2', '#d8392b');
   return pic;
 }
 
@@ -83,17 +82,11 @@ export function drawFafe() {
     crowd(pic, 1 + row * 2, 46 + row * 3, 17, 2);
     crowd(pic, 60 + row * 2, 46 + row * 3, 17, 2);
   }
-  // the car flying off the crest
-  pic.outlined((layer) => {
-    layer.poly([[41, 28], [53, 24], [54, 28], [42, 32]], '#2f68c8');
-    layer.poly([[45, 26.5], [50, 25], [50, 27], [45, 28.5]], '#e9eef8');
-  }, RIM);
-  pic.rect(44, 35, 8, 1, '#b0a068');
   return pic;
 }
 
 /**
- * Panzer: grey concrete slab road across a range, a tank silhouette far off, stones, a range pole.
+ * Panzer: grey concrete slab road across a range, a concrete wall and a red range flag far off, stones, a range pole.
  * @returns the picture
  */
 export function drawPanzer() {
@@ -109,12 +102,15 @@ export function drawPanzer() {
     pic.rect(48 - span, y, span * 2, 1, '#7c8086');
   }
   pic.rect(48, 34, 1, 26, '#e4e4dc');
-  // a tank on the ridge to the right: hull, turret, barrel (flat shapes)
+  // the range: a concrete firing wall on the ridge to the right and a tall red range flag
   pic.outlined((layer) => {
-    layer.rect(68, 30, 14, 3, '#3e4a2c');
-    layer.rect(71, 27, 7, 3, '#4e5c38');
-    layer.rect(77, 28, 9, 1, '#3e4a2c');
+    layer.rect(68, 30, 16, 3, '#9a9ea4');
+    layer.rect(70, 27, 4, 3, '#b0b4ba');
+    layer.rect(78, 27, 4, 3, '#b0b4ba');
   }, RIM);
+  pic.rect(69, 31, 14, 1, '#6e7278');
+  pic.outlined((layer) => layer.rect(86, 18, 1, 14, '#e8e8e0'), RIM);
+  pic.outlined((layer) => layer.rect(87, 18, 7, 4, '#d8392b'), RIM);
   // hinkelstein stones along the edge, and the red-white range pole
   const stone = { mid: '#8e9096', lit: '#b4b6ba', shade: '#62646a' };
   rock(pic, 6, 50, 12, stone);
@@ -123,7 +119,6 @@ export function drawPanzer() {
   rock(pic, 78, 44, 7, stone);
   pic.outlined((layer) => layer.rect(14, 24, 2, 14, '#e8e8e0'), RIM);
   for (const y of [26, 30, 34]) pic.rect(14, y, 2, 2, '#d8392b');
-  car(pic, 40, 50, '#d8d0b0', '#6a6a50');
   return pic;
 }
 
@@ -153,7 +148,6 @@ export function drawCondor() {
   }, null);
   pic.rect(46, 8, 4, 1, '#f4f4f4');
   pic.rect(44, 11, 4, 1, '#303038');
-  car(pic, 62, 55, '#e8662a', '#f4f4f4');
   return pic;
 }
 
@@ -180,7 +174,6 @@ export function drawWhaanga() {
     [78, 43, 1], [86, 43, 1], [92, 54, 2]]) {
     pine(pic, x, y, size, belt);
   }
-  car(pic, 40, 46, '#f2f2f2', '#2f68c8');
   return pic;
 }
 
@@ -215,7 +208,6 @@ export function drawCorsica() {
   const granite = { mid: '#b0a496', lit: '#d4c8ba', shade: '#847868' };
   rock(pic, 80, 56, 12, granite);
   rock(pic, 8, 58, 10, granite);
-  car(pic, 56, 42, '#d8392b', '#f4f4f4');
   return pic;
 }
 
@@ -257,7 +249,6 @@ export function drawMexico() {
   rock(pic, 70, 56, 12, red);
   rock(pic, 92, 42, 8, red);
   tufts(pic, [[40, 56], [6, 58]], '#6a4a2a');
-  car(pic, 50, 48, '#f2f2f2', '#2f9a4a');
   return pic;
 }
 
@@ -287,7 +278,6 @@ export function drawJapan() {
     layer.rect(31, 27, 34, 2, '#d8392b');
   }, RIM);
   pic.rect(27, 21, 42, 1, '#f26a50');
-  car(pic, 44, 52, '#e8e8f0', '#2a2d40');
   return pic;
 }
 
@@ -324,7 +314,6 @@ export function drawCroatia() {
   const oak = { crown: '#4a7a3a', lit: '#6a9a4c', shade: '#345a2a', trunk: '#5a3a28' };
   roundTree(pic, 12, 52, 5, oak);
   roundTree(pic, 88, 54, 5, oak);
-  car(pic, 52, 50, '#f2f2f2', '#e0402c');
   return pic;
 }
 
@@ -364,6 +353,5 @@ export function drawEstonia() {
   birch(pic, 22, 48, 11);
   birch(pic, 84, 56, 18);
   birch(pic, 74, 48, 10);
-  car(pic, 44, 45, '#d8392b', '#f4f4f4');
   return pic;
 }

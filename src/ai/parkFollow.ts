@@ -1,4 +1,4 @@
-// ai/parkFollow.ts - THE FOLLOWER of a parking course (?tcpark): a polyline of the rear axle's
+// ai/parkFollow.ts - THE FOLLOWER of a parking course: a polyline of the rear axle's
 // points, driven forward or in reverse at a crawl, with a speed plan from the course's own bends
 // and its end (a stop, or a set speed). The steering is the path's own curvature (the wheel angle
 // that holds the bend) plus a feedback on the rear axle's heading and side error, both settled

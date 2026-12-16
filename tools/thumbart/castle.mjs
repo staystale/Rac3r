@@ -1,5 +1,5 @@
 // tools/thumbart/castle.mjs - CASTLE KUM (castle-cum): a stone castle on the hill, the circuit's
-// ribbon winding past behind it and a red car on the far straight. 96 x 60 px.
+// ribbon winding past behind it. 96 x 60 px.
 import { Pix } from './pixels.mjs';
 
 const RIM = '#17121d';
@@ -29,7 +29,7 @@ function drawSky(pic) {
 }
 
 /**
- * The far hill, with the track's ribbon along its ridge and a red car on it.
+ * The far hill, with the track's ribbon along its ridge .
  * @param pic the picture
  */
 function drawHillAndCircuit(pic) {
@@ -46,13 +46,6 @@ function drawHillAndCircuit(pic) {
   for (let i = 0; i < 4; i++) {
     pic.set(84 + i * 2, 29 - Math.floor(i / 2), i % 2 ? '#eceae0' : '#d8392b');
   }
-  // the red car on the far straight, nose to the right
-  pic.outlined((layer) => {
-    layer.rect(86, 25, 5, 3, '#e03a2a');
-    layer.set(88, 26, '#2a2d36');
-    layer.set(90, 25, '#ffd24a');
-    
-  }, RIM);
 }
 
 /**

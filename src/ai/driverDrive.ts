@@ -272,7 +272,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const spec = car.spec, speed = Math.hypot(car.vx, car.vy);
   if (state.i === null) placeAtStart(drv, car);
   advance(drv, car);
-  // ---- PARKING (?tcpark): on a level with bays a driver now and then parks in one - while it
+  // ---- PARKING: on a level with bays a driver now and then parks in one - while it
   // drives to and from its bay this state has the wheel; on the ring it caps the speed
   const park = parkTurn(drv, car, ctx, dt);
   if (park.drive) return park.drive;

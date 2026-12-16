@@ -335,19 +335,13 @@ export function drawSnotterton() {
 }
 
 /**
- * Dongington Park: oak parkland, the road dipping through the Craner Curves, a jet overhead.
+ * Dongington Park: oak parkland, the road dipping through the Craner Curves.
  * @returns the picture
  */
 export function drawDongington() {
   const pic = newSky(['#7ab4e4', '#9acaee', '#bcdcf2'], [12, 24, 60]);
   cloud(pic, 8, 7, 14);
   cloud(pic, 60, 13, 12);
-  // the airliner over the park, a trail behind it
-  pic.line(40, 8, 12, 14, '#e8f2f8');
-  pic.outlined((layer) => {
-    layer.rect(40, 7, 8, 2, '#f0f4f6');
-    layer.poly([[43, 9], [47, 9], [43, 12]], '#d8dee4');
-  }, '#5a7a9c');
   ground(pic, [[0, 28], [24, 24], [50, 26], [76, 22], [96, 26]], '#78985a', '#98b874');
   ground(pic, [[0, 38], [28, 32], [60, 34], [96, 32]], '#6a8a4c', '#8aa866');
   // oaks on the slopes

@@ -1,7 +1,7 @@
 // tools/thumbart/scenes3.mjs - hill climbs, the drift track and the Test Centre: Spikes Peak,
 // Shelsley, Prescot, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
 import {
-  newPicture, skyBands, cloud, hill, mountain, pine, roundTree, ribbon, car, crowd, bale, cone,
+  newPicture, skyBands, cloud, hill, mountain, pine, roundTree, ribbon, crowd, bale, cone,
   RIM,
 } from './kit.mjs';
 
@@ -56,7 +56,6 @@ export function drawShelsley() {
   bale(pic, 78, 48);
   roundTree(pic, 10, 60, 8, gold);
   roundTree(pic, 88, 60, 8, rust);
-  car(pic, 46, 50, '#e0e4ec', '#2f68c8');
   return pic;
 }
 
@@ -85,7 +84,6 @@ export function drawPrescot() {
   ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, () => 4);
   for (let i = 0; i < 4; i++) bale(pic, 76 + i, 42 + i * 5 - (i > 1 ? 1 : 0));
   crowd(pic, 30, 51, 12, 2);
-  car(pic, 40, 40, '#d8392b', '#f4f4f4');
   return pic;
 }
 
@@ -112,12 +110,11 @@ export function drawSliddenHill() {
   ribbon(pic, loop, { road: '#4a4e5a', edge: null, rim: '#c8a878' }, () => 4);
   pic.path([[66, 43], [30, 44]], '#b89a6a', 3);
   for (const [x, y] of [[74, 49], [70, 47]]) cone(pic, x, y);
-  car(pic, 36, 49, '#f2f2f2', '#2f68c8');
   return pic;
 }
 
 /**
- * Ebisoo: a Japanese mountain drift park, a sideways car in a cloud of tyre smoke on a hairpin.
+ * Ebisoo: a Japanese mountain drift park, tyre-black drift lines on a hairpin.
  * @returns the picture
  */
 export function drawEbisoo() {
@@ -136,15 +133,13 @@ export function drawEbisoo() {
   const road = [[8, 46], [60, 46], [82, 49], [60, 55], [20, 56]];
   ribbon(pic, road, { road: '#3c404c', edge: null, rim: '#e8e8e0' }, () => 6);
   for (let i = 0; i < 6; i++) pic.rect(76 + i, 44 + i, 2, 2, i % 2 ? '#e8e8e0' : '#d8392b');
-  // the smoke: stepped white puffs behind a car sliding sideways
-  for (const [x, y, radius] of [[26, 48, 5], [18, 46, 6], [12, 49, 4], [32, 45, 4]]) {
-    pic.ellipse(x, y, radius, radius * 0.7, '#e8ecf2');
-    pic.ellipse(x - 1, y + 1, radius - 2, (radius - 2) * 0.7, '#c4ccd8');
+  // tyre-black drift lines swinging round the hairpin, and a tyre wall on its outside
+  pic.path([[14, 50], [44, 50], [66, 51], [74, 53]], '#23252d', 1);
+  pic.path([[16, 52], [46, 53], [62, 54]], '#23252d', 1);
+  for (const x of [84, 88, 92]) {
+    pic.outlined((layer) => layer.rect(x, 52, 3, 3, '#2a2c34'), RIM);
+    pic.rect(x + 1, 53, 1, 1, '#5a5e6a');
   }
-  pic.outlined((layer) => {
-    layer.poly([[38, 47], [51, 44], [52, 48], [39, 52]], '#e8e8f0');
-    layer.poly([[42, 46.5], [47, 45], [47, 47], [42, 48.5]], '#2a2d40');
-  }, RIM);
   return pic;
 }
 
@@ -177,6 +172,5 @@ export function drawTestCentre() {
     layer.ellipse(83, 28, 3, 3, '#f2a01a');
   }, RIM);
   for (const y of [33, 37, 41]) pic.rect(82, y, 2, 2, '#17121d');
-  car(pic, 50, 46, '#e8e8f0', '#d8392b');
   return pic;
 }

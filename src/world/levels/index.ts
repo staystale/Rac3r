@@ -469,9 +469,8 @@ LEVELS.push({ id: 'condor', name: CONDOR_NAME, _lap: () => CONDOR_KM_M,
 LEVELS.push({ id: 'whaanga', name: WHAANGA_NAME, _lap: () => WHAANGA_KM_M,
   _build: buildWhaanga } as Level);
 
-// THE TEST CENTRE (testcentre.ts): the learner-driver training ground, behind its switch
-if (FIX.tcmap) LEVELS.push({ id: 'testcentre', name: TEST_CENTRE_NAME,
-  _build: buildTestCentre } as Level);
+// THE TEST CENTRE (testcentre.ts): the learner-driver training ground
+LEVELS.push({ id: 'testcentre', name: TEST_CENTRE_NAME, _build: buildTestCentre } as Level);
 // CORSICA, MEXICO, JAPAN and CROATIA (corsica.ts, mexico.ts, japan.ts, croatia.ts): the tenth to
 // thirteenth traced WRC stages; ESTONIA (estonia.ts), the fourteenth, still behind its switch
 LEVELS.push({ id: 'corsica', name: CORSICA_NAME, _lap: () => CORSICA_KM_M,

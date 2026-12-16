@@ -200,8 +200,6 @@ export function drawTestTrack() {
   for (const [x, y] of [[50, 31], [47, 26], [28, 42], [24, 44], [26, 52], [32, 55]]) {
     pic.rect(x, y, 2, 2, (x + y) % 4 ? '#d8392b' : '#eceae0');
   }
-  pic.outlined((layer) => layer.rect(86, 36, 8, 4, '#e0402c'), RIM);
-  pic.rect(88, 37, 3, 2, '#1b2748');
   return pic;
 }
 

@@ -1,4 +1,4 @@
-// ai/parkKinds.ts - THE OTHER TWO BAY KINDS of the one park machine (?tcpark): a REVERSE bay (drive
+// ai/parkKinds.ts - THE OTHER TWO BAY KINDS of the one park machine: a REVERSE bay (drive
 // past it, stop, back in on an arc and straighten, pull out nose first) and a PARALLEL bay (stop
 // alongside the gap's front end, back in on a lock and the counter-lock, pull out with a look and a
 // lock). A bay says which it is (Bay.kind); nothing here names a level.
