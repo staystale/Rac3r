@@ -65,7 +65,24 @@ export function drawSpa() {
 }
 
 /**
- * Moanaco: the harbour under a hillside of flats, the road entering the tunnel.
+ * One yacht: a white hull, a deck, a mast.
+ * @param pic the picture
+ * @param x left px
+ * @param y waterline row
+ * @param wide hull width px
+ * @param mast the mast's height px
+ */
+function yacht(pic, x, y, wide, mast) {
+  pic.outlined((layer) => {
+    layer.poly([[x, y - 3], [x + wide, y - 3], [x + wide - 3, y], [x + 2, y]], '#f2f0ea');
+    layer.rect(x + 3, y - 5, wide - 8, 2, '#dcd8cc');
+  }, RIM);
+  pic.rect(x + 3, y - 4, wide - 8, 1, '#7aa8c8');
+  pic.line(x + wide / 2, y - 5, x + wide / 2, y - 5 - mast, RIM);
+}
+
+/**
+ * Moanaco: the harbour with its yachts under a hillside of flats, the road entering the tunnel.
  * @returns the picture
  */
 export function drawMoanaco() {
@@ -87,6 +104,9 @@ export function drawMoanaco() {
   pic.rect(0, 30, 96, 20, '#3f86c4');
   pic.rect(0, 30, 96, 2, '#5aa0d6');
   for (let x = 5; x < 96; x += 13) pic.rect(x, 38 + (x % 3) * 3, 4, 1, '#6aaee0');
+  yacht(pic, 32, 40, 24, 9);
+  yacht(pic, 60, 46, 28, 11);
+  yacht(pic, 6, 34, 14, 6);
   // the quay and the road under the cliff; the tunnel mouth at the left
   pic.rect(0, 48, 96, 12, '#9a9284');
   pic.rect(0, 49, 96, 1, '#c4baa8');
