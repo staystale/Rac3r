@@ -194,6 +194,13 @@ export const FIX = {
   // a parallel park, back to the office; majors fail at once, five minors fail) (missions/
   // testcentre.ts); off, the four missions as they were
   tcmissions2: atLoad('tcmissions2'),
+  // ?tcfault=1 (with ?tcmissions2=1; owner 12-16: hitting another car fails you - but a learner
+  // that drives into YOU does not): a contact with a roaming learner car counts against you only
+  // when you closed on it - toward it at 1 m/s or more and at least as fast as it toward you
+  // (contactfault.ts, one rule for every mission); a learner's hit is not a major or a minor, the
+  // sheet NOTES it, and that learner stops and backs off a moment; hitting a parked car, a wall,
+  // a cone or a kerb is always yours; off, any car contact counts as before
+  tcfault: atLoad('tcfault'),
   // ?markcull=1: the painted road marks that are wholly off the screen are not stroked: every
   // mark's box is worked out once per level and tested against the view each frame
   // (render/paintcull.ts); the pixels on screen are the same

@@ -8,6 +8,8 @@
 // walkthrough's own cards. Restart is free: startMission() makes the state anew each time.
 import { game, shared } from '../game/state.ts';
 import { reset } from '../vehicle.ts';
+import { FIX } from '../core/fixes.ts';
+import { isAtFault, takeFault } from '../contactfault.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
@@ -29,6 +31,11 @@ const STANDING_KMH = 2;
 const KMH_PER_MPH = 1.609344;
 // km/h to m/s
 const KMH = 3.6;
+// ?tcfault: after a learner's at-fault hit what the shove knocks on is not counted (off the road, a
+// speed spell, a cone, a car it pushes you into) for SHOVE_BASE_S plus the time the car's own
+// grip takes to take out the speed change of the hit (deltaV / SHOVE_DECEL_MS2, a tyre's braking
+// about 5 m/s2), at most SHOVE_MAX_S. Measured: tools/scratch/ee-tcfault.mjs 'shove'
+const SHOVE_BASE_S = 0.5, SHOVE_DECEL_MS2 = 5, SHOVE_MAX_S = 3;
 // the most rule names the sheet's one row lists while they are all kept
 const MAX_TOUCH_LABELS = 3;
 
@@ -38,6 +45,13 @@ interface Run {
   resets: number; still: number; share: number; fast: number; slow: number; off: number;
   offMax: number; topKmh: number; overMax: number; hitsSeen: number; prevKmh: number;
   struck: number;
+  // ?tcfault: the hits a learner car made on you (not counted), and the touches seen so far
+  learnerHits: number; touchesSeen: number; lastContact: string;
+  // the sim time the shove window lasts to, the car's velocity last step, and whether the window
+  // kept anything off the run
+  shoveUntil: number; prevVx: number; prevVy: number; knockOn: boolean;
+  // a wheel-off spell that began in the window is the shove's until the wheels are back on
+  offCarried: boolean;
   // a test's minor faults: the tops (km/h) of each spell over the limit, each wheel-off spell
   spell: number; speedTops: number[]; offTops: number[]; offCounted: boolean;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
@@ -98,7 +112,9 @@ export function startMission(): void {
   run = { mission, t: 0, hits0: game.car.dmgHits || 0, touches0: game.car.dmgTouches || 0,
     coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
     offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
-    struck: 0, spell: 0, speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
+    struck: 0, learnerHits: 0, lastContact: '', shoveUntil: 0, prevVx: 0, prevVy: 0,
+    knockOn: false, offCarried: false, touchesSeen: game.car.dmgTouches || 0, spell: 0,
+    speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y) };
 }
@@ -129,10 +145,16 @@ export function noteMissionReset(): void {
   if (run && !run.sheet) run.resets++;
 }
 
-/** @returns the step a steps goal is at: the car's share, heading off, advisories (tools) */
+/**
+ * @returns the step a steps goal is at: the car's share, heading off, advisories, and the hits
+ * counted against the run, the hits a learner made on it and the numbers of its last contact
+ * with a learner (tools)
+ */
 export const missionProgress = (): { step: number; share: number; angleDeg: number;
-  advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
-  angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
+  advice: string[]; hits: number; learnerHits: number; lastContact: string } | null => (run ? {
+  step: run.steps.index, share: run.steps.share, angleDeg: run.steps.angleDeg,
+  advice: [...run.steps.advice.values()], hits: (game.car.dmgHits || 0) - run.hits0,
+  learnerHits: run.learnerHits, lastContact: run.lastContact } : null);
 
 /** @returns the mission is running (its sheet not yet made) */
 export const missionRunning = (): boolean => !!run && !run.sheet;
@@ -201,12 +223,68 @@ function goalMet(active: Run): boolean {
 }
 
 /**
+ * The car's latest contact (contactfault.ts), always taken off the car, so a note never outlives
+ * the step after its contact.
+ * @param active the run
+ * @returns 'learner' when a roaming learner is at fault for it, 'car' for any other contact with a
+ * car, null for none (?tcfault only)
+ */
+function takeContactKind(active: Run): 'learner' | 'car' | null {
+  const note = takeFault(game.car);
+  if (!FIX.tcfault || !note) return null;
+  const world = game.traffic.roamWorld();
+  if (!world || !world.cars.some((roamCar) => roamCar.car === note.other)) return 'car';
+  const isYours = isAtFault(note.own, note.far);
+  // (what the numbers were, for the tools)
+  if ((game.car.dmgHits || 0) > active.hitsSeen) {
+    active.lastContact = 'a learner: you closed ' + note.own.toFixed(2) + ' m/s, it closed '
+      + note.far.toFixed(2) + ' m/s: ' + (isYours ? 'yours' : 'its fault');
+  }
+  return isYours ? 'car' : 'learner';
+}
+
+/** @returns the shove window of a learner's hit is open (?tcfault) */
+const isShoved = (active: Run): boolean => active.t < active.shoveUntil;
+
+/**
+ * Opens (or lengthens) the shove window of a learner's at-fault hit.
+ * @param active the run
+ */
+function openShove(active: Run): void {
+  const car = game.car;
+  const deltaV = Math.hypot(car.vx - active.prevVx, car.vy - active.prevVy);
+  const seconds = Math.min(SHOVE_MAX_S, SHOVE_BASE_S + deltaV / SHOVE_DECEL_MS2);
+  active.shoveUntil = Math.max(active.shoveUntil, active.t + seconds);
+  if ((game.car.dmgHits || 0) > active.hitsSeen) {
+    active.lastContact += ' (dv ' + deltaV.toFixed(2) + ' m/s, window '
+      + seconds.toFixed(2) + ' s)';
+  }
+}
+
+/**
  * A hit on a car that was standing still is the other car's doing: it is not counted against the
  * run (an advisory on the sheet says so).
  * @param active the run
  */
 function noteStruck(active: Run): void {
-  const hitsNow = game.car.dmgHits || 0;
+  const kind = takeContactKind(active);
+  const hitsNow = game.car.dmgHits || 0, touchesNow = game.car.dmgTouches || 0;
+  if (kind === 'learner') openShove(active);
+  // (in the window a car it pushes you into is the shove's too)
+  const carried = kind === 'car' && isShoved(active);
+  if (carried && hitsNow > active.hitsSeen) active.knockOn = true;
+  if (kind === 'learner' || carried) {
+    // (?tcfault: a learner's hit on you is no hit and no touch of yours; the sheet notes it)
+    active.touches0 += touchesNow - active.touchesSeen;
+    active.hits0 += hitsNow - active.hitsSeen;
+    // (a scrape with no hit is noted once)
+    if (kind === 'learner') {
+      active.learnerHits += hitsNow > active.hitsSeen ? hitsNow - active.hitsSeen
+        : (touchesNow > active.touchesSeen && !active.learnerHits ? 1 : 0);
+    }
+    active.hitsSeen = hitsNow;
+  }
+  active.touchesSeen = touchesNow;
   if (hitsNow <= active.hitsSeen) return;
   if (active.prevKmh < STANDING_KMH) {
     active.struck += hitsNow - active.hitsSeen;
@@ -243,28 +321,61 @@ function countSpells(active: Run, kmh: number, dt: number): void {
 }
 
 /**
+ * The road rule's counting for one step (nothing counts while a learner's shove carries the car).
+ * @param active the run
+ * @param dt the step, s
+ * @param shoved the shove window is open
+ */
+function countRoad(active: Run, dt: number, shoved: boolean): void {
+  const road = active.mission.rules.road;
+  if (!road) return;
+  const surfs = (game.car.wheelSurf || []) as { id?: string }[];
+  const isOff = surfs.some((ground) => ground && ground.id !== undefined
+    && !road.surfaces.includes(ground.id));
+  if (shoved && isOff) active.offCarried = true;
+  if (!isOff) active.offCarried = false;
+  if (active.offCarried) active.knockOn = true;
+  active.off = isOff && !active.offCarried ? active.off + dt : 0;
+  active.offMax = Math.max(active.offMax, active.off);
+}
+
+/**
+ * The speed and the road rules' counting for one step: nothing counts while a learner's shove
+ * carries the car (?tcfault).
+ * @param active the run
+ * @param kmh the car's speed, km/h
+ * @param dt the step, s
+ * @param shoved the shove window is open
+ */
+function countRoadAndSpeed(active: Run, kmh: number, dt: number, shoved: boolean): void {
+  const { rules } = active.mission;
+  const overFail = !!rules.speed && kmh > rules.speed.failKmh;
+  const overAdvise = !!rules.speed && kmh > rules.speed.adviseKmh;
+  if (shoved && (overFail || overAdvise)) active.knockOn = true;
+  if (overFail && !shoved) active.fast += dt;
+  if (overAdvise && !shoved) active.slow += dt;
+  countRoad(active, dt, shoved);
+  if (rules.minors !== undefined) countSpells(active, shoved ? 0 : kmh, dt);
+}
+
+/**
  * Counts one step of the car against the rules' numbers.
  * @param active the run
  * @param dt the step, s
  */
 function count(active: Run, dt: number): void {
-  const { rules, goal } = active.mission, car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
+  const { goal } = active.mission, car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
   active.t += dt;
   noteStruck(active);
+  const shoved = isShoved(active);
   active.prevKmh = kmh;
+  active.prevVx = car.vx;
+  active.prevVy = car.vy;
   active.topKmh = Math.max(active.topKmh, kmh);
-  if (rules.speed && kmh > rules.speed.failKmh) active.fast += dt;
-  if (rules.speed && kmh > rules.speed.adviseKmh) active.slow += dt;
-  if (goal.kind === 'stop') active.overMax = Math.max(active.overMax, nosePast(active.mission));
-  if (rules.road) {
-    const surfs = (car.wheelSurf || []) as { id?: string }[];
-    const isOff = surfs.some((ground) => ground && ground.id !== undefined
-      && !rules.road!.surfaces.includes(ground.id));
-    active.off = isOff ? active.off + dt : 0;
-    active.offMax = Math.max(active.offMax, active.off);
-  }
-  if (rules.minors !== undefined) countSpells(active, kmh, dt);
+  if (shoved) active.coneBase = new Set([...active.coneBase, ...movedCones()]);
+  countRoadAndSpeed(active, kmh, dt, shoved);
   if (goal.kind === 'stop') {
+    active.overMax = Math.max(active.overMax, nosePast(active.mission));
     active.share = shareInBox(car, boxOf(active.mission)!);
     active.still = kmh < goal.maxKmh ? active.still + dt : 0;
   }
@@ -380,6 +491,19 @@ function advisoriesOf(active: Run): SheetLine[] {
 }
 
 /**
+ * The note of a learner's hit on you (?tcfault): shown, never counted.
+ * @param active the run
+ * @returns the note's line, or none
+ */
+function learnerNote(active: Run): SheetLine[] {
+  if (!active.learnerHits) return [];
+  const value = (active.learnerHits === 1 ? 'A LEARNER HIT YOU - NOT YOUR FAULT'
+    : 'A LEARNER HIT YOU ' + active.learnerHits + ' TIMES - NOT YOUR FAULT')
+    + (active.knockOn ? '. WHAT IT KNOCKED ON IS NOT COUNTED' : '');
+  return [{ label: 'NOTE', value, ok: true, advisory: true, note: true }];
+}
+
+/**
  * Every minor fault or advisory of a run so far, as the texts the sheet lists.
  * @param active the run
  * @param isFinal the run is over (the nose over a line is listed then, not counted live)
@@ -442,6 +566,7 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
     value: minorTexts(active).length + ' (FAIL AT ' + rules.minors + ')' });
   if (why === 'done' || rules.minors !== undefined) out.push(...advisoriesOf(active));
+  out.push(...learnerNote(active));
   return out;
 }
 
@@ -453,7 +578,7 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
  */
 function makeSheet(active: Run, why: MissionWhy): MissionSheet {
   const mission = active.mission, lines = linesOf(active, why);
-  const advice = lines.filter((line) => line.advisory).length;
+  const advice = lines.filter((line) => line.advisory && !line.note).length;
   const [one, many] = mission.rules.minors !== undefined
     ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];
   const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1 ? one : many)

@@ -230,6 +230,24 @@ export const TEST_LIST: TestEntry[] = [
       + 'night in the Test Centre, or anything different with the switches off.',
   },
   {
+    id: 'tcfault',
+    added: '2026-12-16',
+    name: 'Test Centre: a learner who hits you is not your fault',
+    where: 'Test link + &parkedsys=1&tcmissions2=1&tcbusy=1&tcfault=1: TEST GROUNDS, TEST CENTRE, '
+      + 'MISSIONS (traffic slider at 100 %)',
+    try: 'Do a mission with the traffic full. If a learner car drives into you (you stopped, or '
+      + 'driving on and it runs into your tail or side) you are NOT failed: the sheet at the '
+      + 'end has a NOTE, "A LEARNER HIT YOU - NOT YOUR FAULT", and that learner stops and '
+      + 'backs off a moment. Driving into a learner (or a parked car, a wall, a cone) still '
+      + 'fails you. Rule: you are at fault only if you were moving toward the other car at '
+      + '3.6 km/h or more and at least as fast as it moved toward you. If it shoves you off the '
+      + 'road, onto a cone or into a parked car, that does not fail you either for about a '
+      + 'second (the NOTE says so). Does it feel fair?',
+    wrong: 'Being failed for a hit you did not make, a hit you made that is let go, the note '
+      + 'counted as a fault, a banner, the learner pushing on into you after the hit, or '
+      + 'anything different with the switch off.',
+  },
+  {
     id: 'tcbusy',
     added: '2026-12-16',
     name: 'Test Centre: a busy site at the top of the TRAFFIC slider',

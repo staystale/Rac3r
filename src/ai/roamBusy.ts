@@ -82,6 +82,18 @@ export function parkExtras(ctx: TrafficCtx, level: Level, data: Learners, count:
 }
 
 /**
+ * A learner that ran into you (?tcfault) stops and backs off for the yield's time, as one car
+ * does for another face to face.
+ * @param world the roaming traffic
+ * @param roamCar the car
+ */
+export function backOffAfterHit(world: RoamWorld, roamCar: RoamCar): void {
+  roamCar.yieldUntil = world.clock + YIELD_S;
+  roamCar.isHitBackOff = true;
+  world.stats.yields++;
+}
+
+/**
  * The roaming car in front of this one that it is face to face with: near, ahead, also held up.
  * @param world the roaming traffic
  * @param roamCar the car
@@ -115,6 +127,7 @@ export function stepYield(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehic
     if (!faced || world.cars.indexOf(faced) > world.cars.indexOf(roamCar)) return false;
     if (carBehind(car as unknown as AiCar, cars as unknown as AiCar[])) return false;
     roamCar.yieldUntil = world.clock + YIELD_S;
+    roamCar.isHitBackOff = false;
     world.stats.yields++;
   }
   if (carBehind(car as unknown as AiCar, cars as unknown as AiCar[])) {
@@ -122,8 +135,8 @@ export function stepYield(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehic
     return false;
   }
   car.brakeLight = 0;
-  stepTrafficBody(car, { steer: 0, throttle: YIELD_THROTTLE, brake: 0, handbrake: 0, reverse: 1 },
-    dt);
+  stepTrafficBody(car, { steer: 0, throttle: roamCar.isHitBackOff ? 0 : YIELD_THROTTLE, brake: 0,
+    handbrake: 0, reverse: roamCar.isHitBackOff ? YIELD_THROTTLE : 1 }, dt);
   roamCar.stillS = 0;
   return true;
 }
