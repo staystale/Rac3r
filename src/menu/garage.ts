@@ -552,6 +552,18 @@ function showSetWear(menu: Menu, carId: string, fitted: boolean, info: HTMLEleme
 }
 
 /**
+ * ?tyrerange: how fast a tyre wears, as the stat row after HEATS UP (none with the switch off).
+ * @param tyre the tyre shown
+ * @returns the row's markup
+ */
+function wearRow(tyre: Tyre): string {
+  if (!FIX.tyrerange) return '';
+  const rate = tyre.wearK ?? 1;
+  const word = rate < 0.9 ? 'SLOW' : rate > 1.1 ? 'FAST' : 'NORMAL';
+  return `<span>WEARS</span><b>${word} (x${rate})</b>`;
+}
+
+/**
  * One surface's grip bar in the tyre shop: the white line is the car's own stock set, the
  * difference in ember.
  * @param lbl the surface's label
@@ -644,7 +656,7 @@ solid ' + brand.col;
         + TYRE_SURFS.map(([surf, lbl]) => bar(lbl, surf)).join('')
       + `<div class="stats" style="margin-top:6px"><span>GRIP (TARMAC)</span><b>${tarmacG}</b>\
 <span>WORKING HEAT</span><b>${opt[0]}-${opt[1]} C</b>`
-      + `<span>HEATS UP</span><b>${heat}</b><span>PRICE</span><b>\
+      + `<span>HEATS UP</span><b>${heat}</b>${wearRow(tyre)}<span>PRICE</span><b>\
 £${tyre.price}${tyre.price ? ' · FREE IN TEST' : ''}</b></div>`;
     showSetWear(menu, carId, cur, info, fitB);
   };

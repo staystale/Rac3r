@@ -82,7 +82,8 @@ const creditsOk = runPart("credits", "tools/creditsmd.mjs", ["--check"])
   && runPart("crash data", "tools/crashcheck.mjs", [])
   && runPart("sound clicks", "tools/soundclicks.mjs", [])
   && runPart("stock levels", "tools/levelcheck.mjs", [])
-  && runPart("colour audit", "tools/colouraudit.mjs", ["--quiet"]);
+  && runPart("colour audit", "tools/colouraudit.mjs", ["--quiet"])
+  && runPart("tyre range", "tools/tyrerangecheck.mjs", []);
 
 const parts = [];
 if (failed) parts.push("syntax");

@@ -575,4 +575,21 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A car that spins at every hairpin, pulls the handbrake on a straight or a gentle '
       + 'bend, runs off the road more than before, or anything different with the switch off.',
   },
+  {
+    id: 'tyrerange',
+    added: '2026-12-16',
+    name: 'The tyre range: five new brands, ten new tyres, prices that track the result, tyres '
+      + 'that wear at their own rate',
+    where: 'Test link + &tyrerange=1: Garage, TYRES (any car), then a race on a tyre from each '
+      + 'brand',
+    try: 'The shop lists WANLEE, COOPA, HANKUK, YOKOHAMMER and MISHLIN after the old brands; each '
+      + 'tyre shows its grip bars, the new WEARS line (budget tyres FAST, premium and hard track '
+      + 'tyres SLOW) and a price that grows with the tier (the stock Pre-Spun is now 30). Fit a '
+      + 'MISHLIN Pilot Sporty, a WANLEE Thrifty and a PIRRELLY Hard and drive the same laps: the '
+      + 'dearer road tyre grips more and its wear bar (TYRES, THIS SET) fills slower, the cheap '
+      + 'one wears fast. Test mode fits everything free.',
+    wrong: 'A tyre that grips less than a cheaper one on every surface, a tyre that cannot be '
+      + 'fitted or crashes the shop, text running over text at either screen size, a wear rate '
+      + 'that makes a set last a lap or never wear, or anything different with the switch off.',
+  },
 ];
