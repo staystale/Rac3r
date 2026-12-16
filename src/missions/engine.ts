@@ -8,6 +8,8 @@
 // walkthrough's own cards. Restart is free: startMission() makes the state anew each time.
 import { game, shared } from '../game/state.ts';
 import { reset } from '../vehicle.ts';
+import { FIX } from '../core/fixes.ts';
+import { isAtFault, takeFault } from '../contactfault.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
@@ -38,6 +40,8 @@ interface Run {
   resets: number; still: number; share: number; fast: number; slow: number; off: number;
   offMax: number; topKmh: number; overMax: number; hitsSeen: number; prevKmh: number;
   struck: number;
+  // ?tcfault: the hits a learner car made on you (not counted), and the touches seen so far
+  learnerHits: number; touchesSeen: number;
   // a test's minor faults: the tops (km/h) of each spell over the limit, each wheel-off spell
   spell: number; speedTops: number[]; offTops: number[]; offCounted: boolean;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
@@ -98,7 +102,8 @@ export function startMission(): void {
   run = { mission, t: 0, hits0: game.car.dmgHits || 0, touches0: game.car.dmgTouches || 0,
     coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
     offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
-    struck: 0, spell: 0, speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
+    struck: 0, learnerHits: 0, touchesSeen: game.car.dmgTouches || 0, spell: 0,
+    speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y) };
 }
@@ -201,12 +206,36 @@ function goalMet(active: Run): boolean {
 }
 
 /**
+ * The car's latest contact, if it was with a roaming learner car that made it (contactfault.ts).
+ * Always taken off the car, so a note never outlives the step after its contact.
+ * @returns true when a learner is at fault for it (?tcfault only)
+ */
+function takeLearnerFault(): boolean {
+  const note = takeFault(game.car);
+  if (!FIX.tcfault || !note) return false;
+  const world = game.traffic.roamWorld();
+  if (!world || !world.cars.some((roamCar) => roamCar.car === note.other)) return false;
+  return !isAtFault(note.own, note.far);
+}
+
+/**
  * A hit on a car that was standing still is the other car's doing: it is not counted against the
  * run (an advisory on the sheet says so).
  * @param active the run
  */
 function noteStruck(active: Run): void {
-  const hitsNow = game.car.dmgHits || 0;
+  const learnerFault = takeLearnerFault();
+  const hitsNow = game.car.dmgHits || 0, touchesNow = game.car.dmgTouches || 0;
+  if (learnerFault) {
+    // (?tcfault: a learner's hit on you is no hit and no touch of yours; the sheet notes it)
+    active.touches0 += touchesNow - active.touchesSeen;
+    active.hits0 += hitsNow - active.hitsSeen;
+    // (a scrape with no hit is noted once)
+    active.learnerHits += hitsNow > active.hitsSeen ? hitsNow - active.hitsSeen
+      : (touchesNow > active.touchesSeen && !active.learnerHits ? 1 : 0);
+    active.hitsSeen = hitsNow;
+  }
+  active.touchesSeen = touchesNow;
   if (hitsNow <= active.hitsSeen) return;
   if (active.prevKmh < STANDING_KMH) {
     active.struck += hitsNow - active.hitsSeen;
@@ -380,6 +409,18 @@ function advisoriesOf(active: Run): SheetLine[] {
 }
 
 /**
+ * The note of a learner's hit on you (?tcfault): shown, never counted.
+ * @param active the run
+ * @returns the note's line, or none
+ */
+function learnerNote(active: Run): SheetLine[] {
+  if (!active.learnerHits) return [];
+  const value = active.learnerHits === 1 ? 'A LEARNER HIT YOU - NOT YOUR FAULT'
+    : 'A LEARNER HIT YOU ' + active.learnerHits + ' TIMES - NOT YOUR FAULT';
+  return [{ label: 'NOTE', value, ok: true, advisory: true, note: true }];
+}
+
+/**
  * Every minor fault or advisory of a run so far, as the texts the sheet lists.
  * @param active the run
  * @param isFinal the run is over (the nose over a line is listed then, not counted live)
@@ -442,6 +483,7 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
     value: minorTexts(active).length + ' (FAIL AT ' + rules.minors + ')' });
   if (why === 'done' || rules.minors !== undefined) out.push(...advisoriesOf(active));
+  out.push(...learnerNote(active));
   return out;
 }
 
@@ -453,7 +495,7 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
  */
 function makeSheet(active: Run, why: MissionWhy): MissionSheet {
   const mission = active.mission, lines = linesOf(active, why);
-  const advice = lines.filter((line) => line.advisory).length;
+  const advice = lines.filter((line) => line.advisory && !line.note).length;
   const [one, many] = mission.rules.minors !== undefined
     ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];
   const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1 ? one : many)

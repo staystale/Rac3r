@@ -82,6 +82,17 @@ export function parkExtras(ctx: TrafficCtx, level: Level, data: Learners, count:
 }
 
 /**
+ * A learner that ran into you (?tcfault) stops and backs off for the yield's time, as one car
+ * does for another face to face.
+ * @param world the roaming traffic
+ * @param roamCar the car
+ */
+export function backOffAfterHit(world: RoamWorld, roamCar: RoamCar): void {
+  roamCar.yieldUntil = world.clock + YIELD_S;
+  world.stats.yields++;
+}
+
+/**
  * The roaming car in front of this one that it is face to face with: near, ahead, also held up.
  * @param world the roaming traffic
  * @param roamCar the car
