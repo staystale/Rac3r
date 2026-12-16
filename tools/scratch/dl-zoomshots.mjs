@@ -48,7 +48,23 @@ function shoot([spot, zoom, settle]) {
   const gfx = picture.getContext('2d');
   if (ground) gfx.drawImage(ground, 0, 0);
   gfx.drawImage(screen, 0, 0);
-  return { png: picture.toDataURL('image/png'), ppm: renderer.PPM, step: renderer.tileStats.lastStep,
+  // the speckle as numbers over the world window round the spot (+-6 x +-3 m): the share of dark and
+  // light pixels and the changes between neighbours a metre, so a look that depends on the zoom shows
+  const scale = screen.width / renderer.W, pxPerM = renderer.PPM * scale;
+  const data = gfx.getImageData(0, 0, picture.width, picture.height).data;
+  const x0 = Math.round(picture.width / 2 - 6 * pxPerM), x1 = Math.round(picture.width / 2 + 6 * pxPerM);
+  const y0 = Math.round(picture.height / 2 - 3 * pxPerM), y1 = Math.round(picture.height / 2 + 3 * pxPerM);
+  let dark = 0, light = 0, total = 0, edges = 0, sum = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * picture.width + x) * 4, lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+    total++; sum += lum;
+    if (lum < 95) dark++; else if (lum > 190) light++;
+    const j = i + 4;
+    if (Math.abs(data[j] - data[i]) + Math.abs(data[j + 1] - data[i + 1]) + Math.abs(data[j + 2] - data[i + 2]) > 30) edges++;
+  }
+  const stats = { dark: dark / total * 100, light: light / total * 100, mean: sum / total,
+    edgesPerM: edges / ((x1 - x0) * (y1 - y0)) * pxPerM };
+  return { stats, png: picture.toDataURL('image/png'), ppm: renderer.PPM, step: renderer.tileStats.lastStep,
     scale: screen.width / renderer.W, cam: [renderer.cam.x, renderer.cam.y] };
 }
 
@@ -73,8 +89,8 @@ try {
   mkdirSync(OUT, { recursive: true });
   for (const zoom of opt('--zooms', '1,0.6,0.45,0.354,0.3').split(',').map(Number)) {
     const shot = await page.evaluate(shoot, [spot, zoom, +opt('--settle', '300')]);
-    console.log(`zoom ${zoom}: ppm ${shot.ppm.toFixed(2)} step ${shot.step} scale ${shot.scale}`);
-    writeFileSync(`${OUT}/${level}-${W}x${H}-${opt('--tag', 'zoom')}-z${zoom}.png`,
+    console.log(`zoom ${zoom}: stats ${JSON.stringify(shot.stats, (k, v) => typeof v === 'number' ? +v.toFixed(2) : v)} ppm ${shot.ppm.toFixed(2)} step ${shot.step} scale ${shot.scale}`);
+    if (!process.argv.includes('--nopng')) writeFileSync(`${OUT}/${level}-${W}x${H}-${opt('--tag', 'zoom')}-z${zoom}.png`,
       Buffer.from(shot.png.split(',')[1], 'base64'));
   }
   console.log('errors', errors.length);
