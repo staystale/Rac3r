@@ -247,4 +247,8 @@ export const FIX = {
   // and a mid or rear engine the rear pair, a nose radiator and a front engine the front pair
   // (physics/leakplaces.ts leakShares); off, every car's read the front pair only
   leakends: atLoad('leakends'),
+  // ?nostubs=1 (owner 12-16: option B, "nothing at all"): an open-wheel car (F1, F2) that loses a
+  // wheel shows no dark hub stub where it was (render/cars.ts drawLostWheel); closed cars keep
+  // their snapped arms; off, the stub is drawn
+  nostubs: atLoad('nostubs'),
 };

@@ -37,6 +37,7 @@ import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
 import { springColourOf } from './springcolours.ts';
 import { roadTyreLook } from '../roadrows.ts';
+import { FIX } from '../core/fixes.ts';
 
 // what createCars destructures from the renderer and the sprite layers
 interface CarsHelpers {
@@ -302,7 +303,10 @@ function drawExposed(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, sprite:
     }, { colour: WELL_ARMS.wishbone }, innerY);
 }
 
-/** A wheel torn off: on a closed car its snapped remains, on an open car a hub stub. */
+/**
+ * A wheel torn off: on a closed car its snapped remains, on an open car a hub stub (?nostubs:
+ * nothing - the arms go with the wheel).
+ */
 function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: RenderCarSpec,
   sprite: CarSprite, wheel: { axleX: number; side: number; halfWidth: number; corner: number },
   body?: CarSprite) {
@@ -326,6 +330,7 @@ function drawLostWheel(ctx: CanvasRenderingContext2D, car: RenderCar, spec: Rend
       });
     return;
   }
+  if (FIX.nostubs) return;
   // DAMAGE: wheel gone, a hub stub
   ctx.fillStyle = '#2b2d33';
   const { axleX, side, halfWidth } = wheel;

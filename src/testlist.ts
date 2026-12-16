@@ -388,6 +388,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'bend, runs off the road more than before, or anything different with the switch off.',
   },
   {
+    id: 'nostubs',
+    added: '2026-12-16',
+    name: 'Open-wheel cars: no floating hub stub when a wheel comes off',
+    where: 'Test link + &nostubs=1: an F1 or F2 car, crash hard enough to lose wheels',
+    try: 'Knock a wheel or all four off an F1 car. Where a wheel was there is now nothing: no '
+      + 'small dark block floating beside the nose or the side.',
+    wrong: 'A dark stub still floating where a wheel was, a hole or glitch in the body, a closed '
+      + 'car that lost its snapped arms, or anything different with the switch off.',
+  },
+  {
     id: 'leakends',
     added: '2026-12-16',
     name: 'Radiator and oil leaks from the end of the car where they are: a mid or rear engine '
