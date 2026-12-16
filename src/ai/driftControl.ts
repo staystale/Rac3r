@@ -381,7 +381,6 @@ function holdControls(car: AiCar, ref: DriftRef, mem: DriftState, slip: Slip) {
   const short = angle < FLOOR_ANGLE * aim && speed < OVER_FLOOR * ref.vWant;
   if (mem.phase === 'hold' && short) throttle = Math.max(throttle, GAINS.thrFloor);
   if (GAINS.spinTarget > 0 && mem.phase === 'hold') throttle = feather(car, mem, speed, throttle);
-  (globalThis as { DRDBG?: object }).DRDBG = { pathRaw, path, front, damp, angleTerm: -side * (GAINS.kb * (angle - aim) + GAINS.kbd * mem.rate), thrBase: GAINS.thr0 + GAINS.kv * gain * gap, thrAngle: GAINS.kd * (aim - angle), plan, cross: ref.cross, hAhead: ref.hAhead, course };
   return { steer, throttle, path, plan };
 }
 
@@ -553,6 +552,5 @@ export function driftStep(car: AiCar, given: DriftRef, ask: DriftAsk, mem: Drift
   out.brake = 0;
   out.handbrake = handbrake;
   out.drifting = out.active && mem.phase !== 'grip';
-  Object.assign((globalThis as { DRDBG?: object }).DRDBG ?? {}, { oSteer: out.steer, oThr: out.throttle, oHb: out.handbrake, drifting: out.drifting });
   return out;
 }

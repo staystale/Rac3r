@@ -33,7 +33,7 @@ for (let i = 0; i < count; i++) {
       if (!Number.isFinite(lat) || aiRun.read.speedMs < 5) continue;
       const err = lat - profileAt(profile.lat, profile, h.trackDist);
       n++; sum += err * err;
-      const m = aiRun.drv.state.drift, key = !m ? 'none' : (globalThis.DRDBG?.drifting ? m.phase : 'free'); const q = (ph[key] ??= [0, 0]); q[0]++; q[1] += err * err;
+      const m = aiRun.drv.state.drift, key = !m ? 'none' : m.phase; const q = (ph[key] ??= [0, 0]); q[0]++; q[1] += err * err;
       if (Math.abs(aiRun.read.angle) > 0.26 && aiRun.read.speedMs > 8) { ns++; sums += err * err; }
     }
     const r = aiRun.run, j = r.score.judge, sp = r.split;
