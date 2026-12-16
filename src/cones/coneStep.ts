@@ -1,7 +1,8 @@
 // cones/coneStep.ts: one simulation step of the loose objects: motion by mode (roll, flip,
 // wobble, flat slide), spin, the floor, the cars' hits, then the object-object collisions.
 import { STONE_KINDS } from './stones.ts';
-import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
+import { FX0, FX1, FY0, FY1, RUNOFF_W } from "../world/bounds.ts";
+import { FIX } from "../core/fixes.ts";
 import { BROKEN, DRAG, REST_V, SLIDE_DECEL_MPS2, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M,
   TUMBLE_EASE, TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
@@ -157,6 +158,42 @@ function integrate(ctx: ConesCtx, obj: Loose, dt: number, speed: number) {
   else hitWalls(obj);
 }
 
+// the share of its speed a loose object keeps off the run-off fence (the cars': obstacles.ts)
+const FENCE_E = 0.35;
+
+/**
+ * ?conekerb: the loose objects' edge is the run-off FENCE, as the cars' (obstacles.ts fenceClamp),
+ * not the floor edge. The floor edge is where the kerb ends (the kerb is the KERB_W strip inside
+ * it, a low hump: world/wear.ts groundAt), so clamping there lined every fast cone up on the
+ * kerb's outer edge as if the kerb were a wall. Past it lie the verge and the gravel, the object
+ * keeps sliding on them, and only the fence stops it, with a little bounce.
+ * @param obj the object
+ */
+function fenceStop(obj: Loose) {
+  const reach = obj.r || 0.3;
+  const lowX = FX0 - RUNOFF_W + reach, highX = FX1 + RUNOFF_W - reach,
+      lowY = FY0 - RUNOFF_W + reach, highY = FY1 + RUNOFF_W - reach;
+  if (obj.x < lowX || obj.x > highX) {
+    if (obj.vx * (obj.x > highX ? 1 : -1) > 0) obj.vx *= -FENCE_E;
+    obj.x = obj.x > highX ? highX : lowX;
+  }
+  if (obj.y < lowY || obj.y > highY) {
+    if (obj.vy * (obj.y > highY ? 1 : -1) > 0) obj.vy *= -FENCE_E;
+    obj.y = obj.y > highY ? highY : lowY;
+  }
+}
+
+/**
+ * Hold the object inside its world: the floor rectangle (S-B: the lab is 520 x 1000), or with
+ * ?conekerb the run-off fence round it.
+ * @param obj the object
+ */
+function keepInBounds(obj: Loose) {
+  if (FIX.conekerb) { fenceStop(obj); return; }
+  obj.x = Math.max(FX0, Math.min(FX1, obj.x));
+  obj.y = Math.max(FY0, Math.min(FY1, obj.y));
+}
+
 /**
  * Move one object for the step and test it against every car if it is moving.
  * @param ctx the cones context
@@ -181,9 +218,7 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
   }
 
   if (obj.down > 0 && obj.down < 1) obj.down = Math.min(1, obj.down + dt * 6);
-  // the floor rectangle (S-B: the lab is 520 x 1000)
-  obj.x = Math.max(FX0, Math.min(FX1, obj.x));
-  obj.y = Math.max(FY0, Math.min(FY1, obj.y));
+  keepInBounds(obj);
 
   // MOVING (or not yet re-filed) objects test every car here; RESTING ones are found per car
   // from the grid below (MEASURED, 5 AI on
