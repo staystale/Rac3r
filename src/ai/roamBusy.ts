@@ -189,7 +189,10 @@ export function carsInWay(world: RoamWorld, looker: { x: number; y: number; head
     const side = Math.abs(-(other.x - looker.x) * sin + (other.y - looker.y) * cos);
     const room = (myWid + other.spec.wid) / 2 + PASS_ROOM_M;
     const isOncoming = turn < ONCOMING_COS && Math.hypot(other.vx, other.vy) > MOVING_MPS;
-    if (!(isOncoming && side > room)) out.push(other);
+    // (?tcrules: a car held at its line beside the path, clear of it, is no car in the way: a
+    // slip road's car waiting to merge runs 2 m off the lane it waits for)
+    const isAside = side > room && !!world.byBody.get(other as never)?.holding;
+    if (!((isOncoming || isAside) && side > room)) out.push(other);
   }
   return out;
 }

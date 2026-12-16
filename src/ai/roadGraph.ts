@@ -9,7 +9,7 @@
 // parking machine, which reaches them from the graph's edge. Made once per level and kept.
 import { FIX } from '../core/fixes.ts';
 import type { Level } from '../world/types.ts';
-import { roundOf } from './roadGates.ts';
+import { isClosedLane, roundOf } from './roadGates.ts';
 import type { Point } from '../world/types.ts';
 
 // m: the nodes of a road lie at most this far apart; two nodes of different roads this near are a
@@ -104,8 +104,7 @@ function centresOf(level: Level): Centre[] {
   const out: Centre[] = [];
   for (const lane of level.lanes ?? []) {
     if (lane.pts.length < 2) continue;
-    const first = lane.pts[0], last = lane.pts[lane.pts.length - 1];
-    const isLoop = lane.pts.length > 3 && first[0] === last[0] && first[1] === last[1];
+    const isLoop = lane.pts.length > 3 && isClosedLane(lane.pts);
     // (a roundabout is driven the way its points run, clockwise on the screen)
     const isRound = !!roundOf(lane);
     out.push({ pts: subdivide(lane.pts), info: { width: lane.width, isRing: false, isLoop,

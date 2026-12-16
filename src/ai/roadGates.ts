@@ -3,7 +3,8 @@
 // joins from a side road (a junction where its own road ends), and what makes each one busy. A car
 // holds at a line while anyone (any car, the player too) is coming round the circle toward the
 // entry, or coming along the road it is about to join.
-import type { Lane, Level } from '../world/types.ts';
+import { FIX } from '../core/fixes.ts';
+import type { Lane, Level, Point } from '../world/types.ts';
 import type { DrivePoint } from './types.ts';
 import type { RoadGraph } from './roadGraph.ts';
 import { isRuleBusy } from './roadRules.ts';
@@ -54,6 +55,21 @@ export interface GateCar {
 
 const ROUNDS = new WeakMap<Level, Round[]>();
 
+// m: a closed lane's last point is its first within this (?tcrules: the loops round a centre on
+// y = 0 end a hair off their start, 1e-15 m, and were read as open roads)
+const CLOSE_M = 1e-6;
+
+/**
+ * Whether a lane's points end where they began (exactly; with ?tcrules within CLOSE_M).
+ * @param pts the lane's points
+ * @returns true when closed
+ */
+export function isClosedLane(pts: Point[]): boolean {
+  const first = pts[0], last = pts[pts.length - 1];
+  if (!FIX.tcrules) return first[0] === last[0] && first[1] === last[1];
+  return Math.abs(first[0] - last[0]) < CLOSE_M && Math.abs(first[1] - last[1]) < CLOSE_M;
+}
+
 /**
  * The roundabout a lane is: a small closed lane's centre and mean radius, or null.
  * @param lane the lane
@@ -61,8 +77,7 @@ const ROUNDS = new WeakMap<Level, Round[]>();
  */
 export function roundOf(lane: Lane): Round | null {
   const pts = lane.pts, count = pts.length - 1;
-  const first = pts[0], last = pts[count];
-  if (count < MIN_LOOP_POINTS || first[0] !== last[0] || first[1] !== last[1]) return null;
+  if (count < MIN_LOOP_POINTS || !isClosedLane(pts)) return null;
   let sumX = 0, sumY = 0;
   for (let i = 0; i < count; i++) { sumX += pts[i][0]; sumY += pts[i][1]; }
   const x = sumX / count, y = sumY / count;

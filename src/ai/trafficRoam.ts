@@ -356,7 +356,7 @@ function pathCap(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): nu
   LOOKER.heading = Math.hypot(dx, dy) > 1 ? Math.atan2(dy, dx) : car.heading;
   LOOKER.spec = car.spec;
   // (?tcbusy: a car coming the other way with room to pass is not in the way)
-  const inWay = world.busy ? carsInWay(world, LOOKER as never, cars) : cars;
+  const inWay = world.busy || world.order ? carsInWay(world, LOOKER as never, cars) : cars;
   return aheadCap(LOOKER as unknown as AiCar, inWay as unknown as AiCar[]);
 }
 

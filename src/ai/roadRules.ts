@@ -19,7 +19,7 @@ const LOOK_M = 45;
 // is read at least this fast, so a car standing at its line reckons on pulling away)
 const MOVING_MPS = 0.5, PULL_AWAY_MPS = 3;
 // s: a car that reaches the point up to this much before, or after, the car giving way conflicts
-const CLEAR_BEFORE_S = 1, CLEAR_AFTER_S = 2.2;
+const CLEAR_BEFORE_S = 2, CLEAR_AFTER_S = 2.2;
 // m: a car already past the point by more than this is gone; a standing car this near the point
 // is in the way
 const PAST_M = 3, BOX_M = 4.5;
