@@ -7,6 +7,8 @@ import fs from 'node:fs';
 const out = process.argv[2] || 'tools/scratch/ek-out';
 fs.mkdirSync(out, { recursive: true });
 const CAR = 'ashtray-j';
+// ms a menu button takes to act after its tap (menu/pixelstyle.ts PRESS_BLINK_MS 160, plus margin)
+const PRESS_WAIT_MS = 240;
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 let failed = 0;
@@ -38,7 +40,7 @@ const click = (page, cap, arrow) => page.evaluate(([capText, which]) => {
   const row = [...document.querySelectorAll('.prow')]
     .find((el) => el.querySelector('.cap')?.textContent.trim() === capText);
   row.querySelectorAll('button')[which].click();
-}, [cap, arrow]);
+}, [cap, arrow]).then(() => page.waitForTimeout(PRESS_WAIT_MS));
 
 const buttonsOf = (page) => page.evaluate(() =>
   [...document.querySelectorAll('#menu button')].map((el) => el.textContent.trim()).join(' | '));
@@ -55,22 +57,27 @@ async function openGarage(page, reload) {
   }
 }
 
-async function goTo(page, wantType, wantCar) {
-  for (let c = 0; c < 40; c++) {
-    for (let t = 0; t < 14; t++) {
-      const s = await read(page);
-      if (wantType.test(s.rows.TYPE)) {
-        for (let k = 0; k < 40; k++) {
-          const now = await read(page);
-          if (wantCar.test(now.rows.CAR)) return now;
-          await click(page, 'CAR', 1);
-        }
-        return null;
-      }
-      await click(page, 'TYPE', 1);
-    }
+// steps CLASS, TYPE and CAR to a listing; the labels it passes are logged
+async function goTo(page, wantClass, wantType, wantCar) {
+  const seen = [];
+  for (let c = 0; c < 30; c++) {
+    const here = await read(page);
+    if (wantClass.test(here.rows.CLASS)) break;
+    seen.push(here.rows.CLASS);
     await click(page, 'CLASS', 1);
   }
+  for (let t = 0; t < 40; t++) {
+    const here = await read(page);
+    if (wantType.test(here.rows.TYPE)) break;
+    seen.push(here.rows.TYPE);
+    await click(page, 'TYPE', 1);
+  }
+  for (let k = 0; k < 60; k++) {
+    const now = await read(page);
+    if (wantCar.test(now.rows.CAR)) return now;
+    await click(page, 'CAR', 1);
+  }
+  console.log('  goTo failed, passed:', seen.join(' > '));
   return null;
 }
 
@@ -118,7 +125,8 @@ for (const size of [[844, 390], [390, 844]]) {
     const after = await read(page);
     console.log('  (a) maxed', JSON.stringify(after));
     check('(a) road name, not BTCC', /Vaxhaul Ashtray$/i.test(after.rows.CAR));
-    check('(a) Hatch class', /HATCH/i.test(after.rows.TYPE), after.rows.CLASS + ' / ' + after.rows.TYPE);
+    check('(a) road class listing', /^ROAD$/i.test(after.rows.CLASS) && !/BTCC/i.test(after.rows.TYPE),
+      after.rows.CLASS + ' / ' + after.rows.TYPE);
     check('(a) pick stays road, levels kept at 10', after.build === false
       && Object.values(after.levels).every((v) => v === 10));
     await shot(page, `${out}/a-road-maxed-${tag}.png`);
@@ -143,7 +151,7 @@ for (const size of [[844, 390], [390, 844]]) {
       localStorage.setItem('carsim.profile.v1', JSON.stringify({ ...prof, levels: {}, build: {} }));
     }));
     await openGarage(page);
-    const pickedBtcc = await goTo(page, /BTCC/i, /Ashtray/i);
+    const pickedBtcc = await goTo(page, /TOURING/i, /BTCC/i, /Ashtray/i);
     console.log('  (b) picked', JSON.stringify(pickedBtcc));
     check('(b) picked build named BTCC', !!pickedBtcc && /BTCC/i.test(pickedBtcc.rows.CAR));
     check('(b) pick saved build, race levels', pickedBtcc.build === true && !!pickedBtcc.levels,
@@ -156,12 +164,12 @@ for (const size of [[844, 390], [390, 844]]) {
       after.rows.CLASS + ' / ' + after.rows.TYPE);
     await shot(page, `${out}/b-build-upgraded-${tag}.png`);
     // switching to the road car sets its levels back
-    const road = await goTo(page, /HATCH 1\.5/i, /Ashtray$/i);
+    const road = await goTo(page, /^ROAD$/i, /HATCH 1\.5/i, /Ashtray$/i);
     console.log('  (b) switched to road', JSON.stringify(road));
     check('(b) road pick: road name, levels back to stock', !!road && road.build === false
       && road.levels === null, JSON.stringify(road && road.levels));
     // and back to the build
-    const back = await goTo(page, /BTCC/i, /Ashtray/i);
+    const back = await goTo(page, /TOURING/i, /BTCC/i, /Ashtray/i);
     console.log('  (b) back to build', JSON.stringify(back));
     check('(b) build pick: race levels', !!back && back.build === true && !!back.levels,
       JSON.stringify(back && back.levels));
