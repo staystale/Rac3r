@@ -330,3 +330,55 @@ about 1e-15 m when the centre is at y = 0, so the graph read the centre, east an
 open two-way roads (no direction, no entry gate, no left lane); the other five were read right.
 With ?tcrules a closed lane is one whose ends are within 1e-6 m (roadGates.ts isClosedLane); off, the
 old test is kept so nothing changes. The data was not changed.
+
+### 8.3 The scenes (tools/scratch/eh-scene.mjs, node; eh-pics.mjs, the real game; scratchpad tcrules/)
+Two roaming cars set on routes that meet; A must give way to B (seconds A held at its line, node / browser):
+| scene | A waits for | held (node, off) | held (node, on) | browser, on |
+| round: A enters the centre roundabout from the west | B on the circle coming from the right | 0 (it drove in: centre was an open road) | 3.7 s | 3.7-3.9 s |
+| right: A turns right off the cross road into the skid pan's road | B coming the other way | 0 | 1.4 s | 1.25-1.35 s |
+| side: A leaves Park Street's side street | B along Park Street from the right | 0.1 | 1.8 s | 1.85-2.0 s |
+| slip: A on the slip road that merges onto the northbound carriageway | B on the carriageway | 0 | 0.4 s | 0.25-0.35 s |
+No contact in any scene; the least gap 3.6-10.9 m. The slip road runs 2 m beside the carriageway lane for its
+last 50 m (the data), so the car on the carriageway also slows a little for the merging car; the hold is short.
+Pictures (844x390 and 390x844, a car waiting and the car after it went): round / right / side / slip.
+
+### 8.4 The curve (tools/scratch/eh-rules.mjs, node, 100 % slider with ?tcbusy, a fixed target of N moving, 600 s of site time)
+217 cars parked (61 % of the 354 bays) in every run. Runs: ?tcrules on / off. Per run, "/" between runs. The sim is not
+deterministic run to run (the same code at 25 moving gave 0 and 6 cars still over 60 s), so 5 runs at 25.
+| N moving | stuck over 10 s | stuck over 60 s | worst still, s | put-backs | contacts | wait mean (max), s |
+| 15 on | 35 / 2 | 0 / 0 | 37 / 23 | 16 / 1 | 85 / 5 | 2.8 (14.5) |
+| 15 off | 33 / 54 | 0 / 3 | 43 / 117 | 15 / 20 | 59 / 122 | 2.6 (25) |
+| 20 on | 18 / 23 | 0 / 1 | 20 / 73 | 5 / 10 | 92 / 41 | 2.2 (25) |
+| 20 off | 116 / 105 | 8 / 4 | 272 / 226 | 45 / 30 | 114 / 114 | 3.2 (25) |
+| 25 on | 109 / 164 / 59 / 59 / 64 | 6 / 4 / 0 / 0 / 1 | 400 / 255 / 49 / 39 / 112 | 51 / 57 / 21 / 14 / 20 | 167 / 351 / 177 / 234 / 260 | 7.2 (25) |
+| 25 off | 121 / 130 / 156 / 166 / 127 | 2 / 3 / 2 / 4 / 4 | 84 / 110 / 160 / 109 / 579 | 42 / 47 / 45 / 44 / 24 | 442 / 251 / 300 / 192 / 57 | 2.5 (25) |
+| 30 on | 118 / 100 | 0 / 9 | 59 / 158 | 40 / 36 | 524 / 263 | 4.8 (25) |
+| 30 off | 177 / 230 | 0 / 3 | 53 / 199 | 65 / 61 | 472 / 670 | 3.2 (25) |
+The target is reached in every run (mean moving 15.0, 19.9, 24.9, 29.9). With the rules 20 moving is clean (0-1 cars
+over 60 s, 5-10 put-backs, against 4-8 and 30-45 without); 25 still has jam episodes (0-6 cars over 60 s, 14-57
+put-backs; without the rules 2-4 and 24-47) and 30 more (0-9, 36-40). The rules cut the 10 s stands and put-backs by a
+third to a half at 20-30, but the contacts do not fall. What stops 25-30 (eh-jam.mjs, where cars stand over 10 s):
+the narrow (6 m) T of Oak Close and its loop in the west (a car held at the line, a car turning into a lot standing in
+the junction, two more pressed against it), the knot at the west ring roundabout where the ring, the roundabout's
+circle and the feeder road lie on one another (cars nose to nose, 2.8 m apart, one pointing at the other and neither
+"blocked" by the route read, so the face-to-face yield does not start until the 20 s put-back), and car park
+entrances. What would fix it: junction geometry in the data (the feeder meeting the ring at its own node apart from
+the circle; Oak Close's loop with a second way out), a junction-box reservation (one car in a T's box at a time), and
+fewer random goals on dead ends and loops (the least-driven rule sends cars to them).
+THE PLAYER SEES (a car driven round the ring, 12 m/s; and a tour over the graph): cars moving within 100 m of you 1.3
+(15 moving), 2.3 (20), 2.5 (25), 3.2 (30), 3.2-4.2 near junctions (30 on, a tour: 3.8); in the 844x390 screen box
+(49 x 22.5 m at zoom 1) 0.1-0.2 cars, zoomed out for speed (81 x 37.5 m) 0.2-0.4. Doubling the cars gives 1.3 -> 3.2
+cars in 100 m: the site is 5 km of road and the destinations are uniform over it. Ideas for the foreman: (1) the
+random goal drawn with a weight toward roads within 150-250 m of you (a car is then often on the road ahead or behind
+you), (2) the least-driven rule kept only for the cars far from you, (3) the highway traffic's own trick: recycle a
+parked car that wakes near you, out of sight, rather than anywhere, (4) a few "busy" roads (the lap road, the roads
+to the big car parks) given a goal weight in the level data.
+
+### 8.5 Frame cost at 30 moving (laptop, shared with other jobs)
+Node, ms a physics step: 0.7-1.2 at 15 moving, 1.2-1.7 at 20, 1.8-2.8 at 25-30 (today's 10-12: 0.6-0.8); a profile of 30
+moving shows the time in the car physics and the ground reads (contact, terrain, wear), the roaming code (pathCap,
+carsInWay, noteNodes) 2-3 % each; nothing scales with cars x roads (the graph and the gates are read per car; the
+gates look at the cars within 45 m). A route search is one a step over all the cars (a car without a route waits its
+turn: 30 cars choosing at once in the first frame stalled it 2.7 s at x4, 0.85 s after).
+Browser (eh-frames.mjs, 844x390, CPU x4, 20 s, two rounds): today (?tcbusy, 10-12 moving) median 18.3 / 34.8 ms, p95
+36.7 / 52.2, worst gap 124 / 127; ?tcrules with 30 moving median 35.6 / 35.8, p95 88.7 / 71.7, worst gap 853 / 796 ms.
