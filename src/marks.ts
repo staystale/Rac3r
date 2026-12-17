@@ -252,13 +252,15 @@ const TILE_FADE = { fromS: AGED_FROM_S, stepS: AGED_STEP_S, steps: AGED_STEPS, a
  * @param from the [x, y] layer px of the start (as drawn)
  * @param dest the [x, y] layer px of the end
  * @param reach px round the segment the drawing can reach
+ * @param mark the wheel's mark (its ground's life with ?tracks)
  */
-function noteMarked(markCtx: MarkCtx, from: number[], dest: number[], reach: number) {
+function noteMarked(markCtx: MarkCtx, from: number[], dest: number[], reach: number,
+  mark?: Mark | null) {
   const { state } = markCtx;
   if (state.tiles) {
     noteTiles(state.tiles, [Math.min(from[0], dest[0]) - reach, Math.min(from[1], dest[1]) - reach,
       Math.max(from[0], dest[0]) + reach, Math.max(from[1], dest[1]) + reach], state.clock || 0,
-    !state.farMark);
+    !state.farMark, markCtx.tracks ? markCtx.tracks.stretchOf(mark) : 1);
     return;
   }
   if (!state.cellT) {
@@ -530,7 +532,8 @@ function strokeFar(markCtx: MarkCtx, wheel: MarkWheel, last: { x: number; y: num
   if (!tiles || !(hasTileAt(tiles, dest[0], dest[1]) || hasTileAt(tiles, from[0], from[1]))) return;
   markCtx.state.farMark = true;
   strokeMark(markCtx, wheel, wheel.mark, alpha, from, dest);
-  noteMarked(markCtx, from, dest, markCtx.ctx.lineWidth + (wheel.width * 1.2 + 0.7) * MARK_PPM);
+  noteMarked(markCtx, from, dest, markCtx.ctx.lineWidth + (wheel.width * 1.2 + 0.7) * MARK_PPM,
+    wheel.mark);
   markCtx.state.farMark = false;
 }
 
@@ -583,7 +586,7 @@ function stampWheel(markCtx: MarkCtx, wheel: MarkWheel) {
   dropRubberBall(markCtx, wheel, from, dest);
   // the stroke's width plus how far off it a rubber ball may land
   if (!map) noteMarked(markCtx, from, dest, markCtx.ctx.lineWidth + (wheel.width * 1.2 + 0.7)
-    * MARK_PPM);
+    * MARK_PPM, wheel.mark);
 }
 
 // m round a crossing's way its marks layer reaches (a wheel over the edge of its road)

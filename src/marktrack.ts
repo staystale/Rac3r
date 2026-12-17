@@ -2,8 +2,10 @@
 // - LIVE wheels write their marks into the store as well as their tile (a point a metre), so the
 //   tracks far from the player are kept;
 // - a tile coming into view, or made again after the cap dropped it, is DRAWN FROM THE STORE's
-//   chunks in it, each mark at the fade its own pass time has reached (oldest first, today's AGED_*
-//   rates: a mark of age A has done floor((A - from) / step) + 1 fade steps, gone at `steps`);
+//   chunks in it, each mark at the fade its own pass time has reached (oldest first; a mark of age
+//   A has done floor((A / stretch - from) / step) + 1 fade steps, gone at `steps`, today's AGED_*
+//   rates with the age cut by the mark's STRETCH: rubber on tarmac 3 x as long, a rut in loose
+//   ground 8 x - the owner 12-17: marks may stay longer than the real fade if it is cheap);
 // - the store is swept (what has faded and has no wear left) on the fade tick.
 // The tile caps' farthest-first drop and the store sweep are the tiles' own hooks (marktiles.ts).
 
@@ -13,6 +15,7 @@ import {
   type TrackStore, type TrackPass, type TrackChunk, createTrackStore, clearTrackStore, kindOf,
   beginPass, addPoint, endPass, hasLiveMarks, sweepTrackStore, POINT_STEP_M, KIND_SPAN,
 } from './world/trackline.ts';
+import { MARK_GOUGE } from './world/metalscrape.ts';
 import {
   type MarkTile, type MarkTiles, type TileFade, TILE_PX, keyOf, noteStoredCells,
 } from './marktiles.ts';
@@ -32,6 +35,10 @@ const MIN_ALPHA = 0.01;
 // m between two stamps of the marks layer at a car's pace (the painted tracks' own, 0.25 m): the
 // alpha of a stored point is what that many round-capped strokes lay over each other
 const NOMINAL_STAMP_M = 0.25;
+// how many times the aged fade's life a mark lasts: rubber on tarmac (a skid, a gouge) 3 x (450 s),
+// a rut in loose ground (gravel, dirt, mud, sand, salt, snow, grass) 8 x (20 min): a Dakar stage's
+// field, 30 s apart, keeps its tracks for the length of the stage
+const TARMAC_STRETCH = 3, LOOSE_STRETCH = 8;
 // the most a stored alpha may be
 const MAX_STORED_ALPHA = 0.97;
 
@@ -49,7 +56,6 @@ interface LivePass {
 /** The tyre-track store and the marks layer's ways in and out of it. */
 export interface MarkTracks {
   store: TrackStore;
-  lifeS: number;   // s a mark lasts (its last fade step done)
   ppm: number; tileM: number;
   /** A live mark: the wheel's stroke from `last`, at `alpha`. */
   liveMark(wheel: MarkWheel, last: { x: number; y: number }, alpha: number): void;
@@ -57,6 +63,8 @@ export interface MarkTracks {
   link(tiles: MarkTiles): void;
   /** The look of a mark (a kind id of the store). */
   kindFor(mark: Mark | null | undefined, widthM: number): number;
+  /** How many times the base life a mark lasts (1 when the store is off: the plain fade). */
+  stretchOf(mark: Mark | null | undefined): number;
   /** What a stroke's alpha comes to once the strokes of a wheel's stamps overlap on the line. */
   laidAlpha(alpha: number, kind: number): number;
   /** The tile key of a world point. */
@@ -75,18 +83,21 @@ export interface MarkTracks {
  */
 export function createMarkTracks(ppm: number, extentM: number, fade: TileFade,
   clockOf: MarkClock): MarkTracks {
-  const tileM = TILE_PX / ppm, store = createTrackStore(tileM, extentM, keyOf);
-  const lifeS = fade.fromS + (fade.steps - 1) * fade.stepS, focus = [0, 0];
+  const tileM = TILE_PX / ppm, store = createTrackStore(tileM, extentM, keyOf,
+    fade.fromS + (fade.steps - 1) * fade.stepS), focus = [0, 0];
   const livePasses = new Map<string, LivePass>();
   const now = () => clockOf.clock || 0;
+  const stretchOf = (mark: Mark | null | undefined) => !mark || mark.rgb === COL.mark
+    || mark === MARK_GOUGE ? TARMAC_STRETCH : LOOSE_STRETCH;
   const kindFor = (mark: Mark | null | undefined, widthM: number) => kindOf(store,
-    mark ? mark.rgb : COL.mark, Math.max(2 / ppm, widthM * (mark ? mark.widen : 1)));
+    mark ? mark.rgb : COL.mark, Math.max(2 / ppm, widthM * (mark ? mark.widen : 1)),
+    stretchOf(mark));
   const keyAt = (x: number, y: number) => keyOf(Math.floor((x + extentM) / tileM),
     Math.floor((y + extentM) / tileM));
   const laidAlpha = (alpha: number, kind: number) => Math.min(MAX_STORED_ALPHA, 1 - Math.pow(
     1 - alpha, store.kinds[kind].widthM / NOMINAL_STAMP_M + 1));
   const tracks: MarkTracks = {
-    store, lifeS, ppm, tileM, kindFor, keyAt, now, laidAlpha,
+    store, ppm, tileM, kindFor, stretchOf, keyAt, now, laidAlpha,
     liveMark: (wheel, last, alpha) => noteLiveMark(tracks, livePasses, wheel, last, alpha),
     clear: () => {
       clearTrackStore(store);
@@ -94,12 +105,12 @@ export function createMarkTracks(ppm: number, extentM: number, fade: TileFade,
     },
     link: (tiles) => {
       tiles.focus = focus;
-      tiles.stored = (key) => hasLiveMarks(store, key, now(), lifeS);
+      tiles.stored = (key) => hasLiveMarks(store, key, now());
       tiles.onMake = (tile) => drawStored(tracks, tile, fade);
       tiles.onTick = (clock) => {
         focus[0] = clockOf.shiftX + extentM * ppm;
         focus[1] = clockOf.shiftY + extentM * ppm;
-        sweepTrackStore(store, clock, lifeS);
+        sweepTrackStore(store, clock);
       };
     },
   };
@@ -160,10 +171,11 @@ function noteLiveMark(tracks: MarkTracks, livePasses: Map<string, LivePass>, whe
  * How many fade steps a mark of an age has done (0 before it starts to fade).
  * @param age s since it was laid
  * @param fade the fade's timing
+ * @param stretch how many times the base life the mark lasts
  * @returns the steps
  */
-const stepsDone = (age: number, fade: TileFade) => age < fade.fromS ? 0
-  : Math.floor((age - fade.fromS) / fade.stepS) + 1;
+const stepsDone = (age: number, fade: TileFade, stretch: number) => age < fade.fromS * stretch ? 0
+  : Math.floor((age / stretch - fade.fromS) / fade.stepS) + 1;
 
 /**
  * Draws one chunk's marks into a tile, each segment at the alpha its age has left it, runs of the
@@ -185,8 +197,9 @@ function drawChunk(tracks: MarkTracks, tile: MarkTile, chunk: TrackChunk, fade: 
     runKind = -1;
   };
   for (let seg = 1; seg < chunk.n; seg++) {
-    const base = seg * 4, steps = stepsDone(clock - data[base + 2], fade);
-    const packed = data[base + 3], kindId = Math.floor(packed / KIND_SPAN);
+    const base = seg * 4, packed = data[base + 3], kindId = Math.floor(packed / KIND_SPAN);
+    const stretch = tracks.store.kinds[kindId].stretch;
+    const steps = stepsDone(clock - data[base + 2], fade, stretch);
     const alpha = steps >= fade.steps ? 0 : (packed - kindId * KIND_SPAN)
       * Math.pow(1 - fade.alpha, steps);
     if (alpha < MIN_ALPHA) {
@@ -211,7 +224,7 @@ function drawChunk(tracks: MarkTracks, tile: MarkTile, chunk: TrackChunk, fade: 
     const reach = ctx.lineWidth + CELL_REACH_PX;
     noteStoredCells(tile, [Math.min(fromX, destX) - reach + tileX, Math.min(fromY, destY) - reach
       + tileY, Math.max(fromX, destX) + reach + tileX, Math.max(fromY, destY) + reach + tileY],
-    data[base + 2], steps);
+    data[base + 2], steps, stretch);
   }
   finish();
 }
@@ -227,7 +240,7 @@ function drawStored(tracks: MarkTracks, tile: MarkTile, fade: TileFade): void {
   if (!entry) return;
   tile.ctx.lineCap = 'round';
   tile.ctx.lineJoin = 'round';
-  for (const chunk of entry.chunks) if (tracks.now() - chunk.lastT < tracks.lifeS) {
+  for (const chunk of entry.chunks) if (tracks.now() < chunk.goneAt) {
     drawChunk(tracks, tile, chunk, fade);
   }
 }

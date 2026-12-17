@@ -33,14 +33,16 @@ export interface TrackChunk {
   replayed: boolean;   // its wear is applied (live: always)
   n: number;   // points
   data: Float32Array;   // x, y, time, alpha per point
-  firstT: number; lastT: number;   // marks time of the first and last point
+  firstT: number;   // marks time of the first point
+  goneAt: number;   // marks time its last mark is gone (each point's time + its kind's life)
 }
 
-/** What a pass looks like: its colour and width, metres. */
-export interface TrackKind { rgb: string; widthM: number }
+/** What a pass looks like: its colour and width, metres, and how much longer than the base life
+ * it lasts (loose ground's ruts outlast tarmac's rubber). */
+export interface TrackKind { rgb: string; widthM: number; stretch: number }
 
-/** The chunks of one tile. */
-export interface TileTracks { chunks: TrackChunk[]; newestT: number }
+/** The chunks of one tile, and when the last of their marks is gone. */
+export interface TileTracks { chunks: TrackChunk[]; goneAt: number }
 
 /** One wheel's pass being written. */
 export interface TrackPass {
@@ -55,6 +57,7 @@ export interface TrackStore {
   kinds: TrackKind[]; kindIds: Map<string, number>;
   bytes: number; chunks: number; points: number; refused: number;
   tileM: number; originM: number;
+  lifeS: number;   // s a mark of stretch 1 lasts (its last fade step done)
   keyOf: (tileX: number, tileY: number) => number;
   sweepAt: Iterator<number> | null;
 }
@@ -66,12 +69,13 @@ const scratchKeys: number[] = [0, 0, 0, 0];
  * @param tileM m a tile's side
  * @param originM m the world's origin lies from the tiles' corner (marks.ts MARK_EXTENT)
  * @param keyOf the tile key of tile indices (the marks tiles' own)
+ * @param lifeS s a mark of stretch 1 lasts
  * @returns the store
  */
 export function createTrackStore(tileM: number, originM: number,
-  keyOf: (tileX: number, tileY: number) => number): TrackStore {
+  keyOf: (tileX: number, tileY: number) => number, lifeS: number): TrackStore {
   return { byTile: new Map(), kinds: [], kindIds: new Map(), bytes: 0, chunks: 0, points: 0,
-    refused: 0, tileM, originM, keyOf, sweepAt: null };
+    refused: 0, tileM, originM, lifeS, keyOf, sweepAt: null };
 }
 
 /**
@@ -92,14 +96,15 @@ export function clearTrackStore(store: TrackStore): void {
  * @param store the store
  * @param rgb the mark's colour, "r,g,b"
  * @param widthM the line's width, m
+ * @param stretch how many times the base life it lasts
  * @returns the kind's index
  */
-export function kindOf(store: TrackStore, rgb: string, widthM: number): number {
-  const name = rgb + '|' + widthM.toFixed(3);
+export function kindOf(store: TrackStore, rgb: string, widthM: number, stretch: number): number {
+  const name = rgb + '|' + widthM.toFixed(3) + '|' + stretch;
   let kindId = store.kindIds.get(name);
   if (kindId === undefined) {
     kindId = store.kinds.length;
-    store.kinds.push({ rgb, widthM });
+    store.kinds.push({ rgb, widthM, stretch });
     store.kindIds.set(name, kindId);
   }
   return kindId;
@@ -163,7 +168,10 @@ function pushPoint(store: TrackStore, chunk: TrackChunk, x: number, y: number, t
   chunk.data[offset + 2] = time;
   chunk.data[offset + 3] = alpha;
   if (!chunk.n) chunk.firstT = time;
-  chunk.lastT = time;
+  const kind = Math.floor(alpha / KIND_SPAN);
+  if (alpha > kind * KIND_SPAN) {
+    chunk.goneAt = Math.max(chunk.goneAt, time + store.lifeS * store.kinds[kind].stretch);
+  }
   chunk.n++;
   store.points++;
 }
@@ -189,9 +197,9 @@ function closeChunk(store: TrackStore, chunk: TrackChunk): void {
  */
 function openChunk(store: TrackStore, pass: TrackPass, key: number): TrackChunk {
   const chunk: TrackChunk = { key, car: pass.car, wheel: pass.wheel, live: pass.live,
-    replayed: pass.live, n: 0, data: new Float32Array(8 * STRIDE), firstT: 0, lastT: 0 };
+    replayed: pass.live, n: 0, data: new Float32Array(8 * STRIDE), firstT: 0, goneAt: 0 };
   let tile = store.byTile.get(key);
-  if (!tile) store.byTile.set(key, tile = { chunks: [], newestT: -Infinity });
+  if (!tile) store.byTile.set(key, tile = { chunks: [], goneAt: -Infinity });
   tile.chunks.push(chunk);
   store.bytes += chunk.data.byteLength + CHUNK_OVERHEAD;
   store.chunks++;
@@ -228,7 +236,7 @@ export function addPoint(store: TrackStore, pass: TrackPass, x: number, y: numbe
     }
     pushPoint(store, chunk, x, y, time, packed);
     const tile = store.byTile.get(key)!;
-    if (time > tile.newestT) tile.newestT = time;
+    tile.goneAt = Math.max(tile.goneAt, chunk.goneAt);
   }
   for (let slot = pass.open.length - 1; slot >= 0; slot--) {
     const open = pass.open[slot];
@@ -262,13 +270,11 @@ export function endPass(store: TrackStore, pass: TrackPass): void {
  * @param store the store
  * @param key the tile key
  * @param clock marks time now, s
- * @param lifeS s a mark lasts
  * @returns true when there is something to draw
  */
-export function hasLiveMarks(store: TrackStore, key: number, clock: number,
-  lifeS: number): boolean {
+export function hasLiveMarks(store: TrackStore, key: number, clock: number): boolean {
   const tile = store.byTile.get(key);
-  return !!tile && clock - tile.newestT < lifeS;
+  return !!tile && clock < tile.goneAt;
 }
 
 /**
@@ -289,9 +295,8 @@ const SWEEP_TILES = 8;
  * wear is done (laid live, or replayed); over the cap, faded chunks go whether replayed or not.
  * @param store the store
  * @param clock marks time now, s
- * @param lifeS s a mark lasts
  */
-export function sweepTrackStore(store: TrackStore, clock: number, lifeS: number): void {
+export function sweepTrackStore(store: TrackStore, clock: number): void {
   const over = store.bytes > STORE_CAP_BYTES * 0.9;
   for (let tiles = 0; tiles < SWEEP_TILES; tiles++) {
     if (!store.sweepAt) store.sweepAt = store.byTile.keys();
@@ -302,7 +307,7 @@ export function sweepTrackStore(store: TrackStore, clock: number, lifeS: number)
     }
     const tile = store.byTile.get(next.value)!;
     const kept = tile.chunks.filter((chunk) => {
-      const gone = clock - chunk.lastT >= lifeS && (chunk.replayed || over);
+      const gone = clock >= chunk.goneAt && (chunk.replayed || over);
       if (gone) forget(store, chunk);
       return !gone;
     });

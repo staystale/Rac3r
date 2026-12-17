@@ -10,7 +10,6 @@ import { planFrameOf, planFramesOf, planInFor, planOutFor } from './parkKinds.ts
 import type { PlanCar, WayIn, WayOut } from './parkPlan.ts';
 import type { PathPoint } from './types.ts';
 import { nearestIdx } from './line.ts';
-import { FIX } from '../core/fixes.ts';
 
 // how many free bays are drawn and weighed for one park
 const DRAWN_BAYS = 6;
@@ -55,7 +54,7 @@ function aheadOnRing(ring: Ring, joinIdx: number): number {
   return ahead < MIN_NOTICE_M ? ahead + count * ring.spacingM : ahead;
 }
 
-// the plans kept for one bay (?tcperf), at the most
+// the plans kept for one bay, at the most
 const NEAR_KEPT = 48;
 
 /**
@@ -88,13 +87,12 @@ const MEMO = new WeakMap<Bay, Map<string, unknown>>();
 function memoised<T>(level: Level, geo: Bay, name: string, car: PlanCar, solids: Solid[],
   make: () => T): T {
   const isLevelOwn = solids === obstaclesOf(level);
-  if (!isLevelOwn && !FIX.tcperf) return make();
   const key = `${name}|${car.wheelbaseM},${car.rearToMiddleM},${car.lenM},${car.widM},`
     + car.lockRad + (isLevelOwn ? '' : `|${solidsKey(solids)}`);
   let table = MEMO.get(geo);
   if (!table) { table = new Map(); MEMO.set(geo, table); }
-  // (?tcperf: the plans round standing cars are kept too, by what stands there: the same cars
-  // in the same places are the same plan; the table is cleared when it passes NEAR_KEPT)
+  // (the plans round standing cars are kept too, by what stands there: the same cars in the same
+  // places are the same plan; the table is cleared when it passes NEAR_KEPT)
   if (table.size > NEAR_KEPT) table.clear();
   if (!table.has(key)) table.set(key, make());
   return table.get(key) as T;
