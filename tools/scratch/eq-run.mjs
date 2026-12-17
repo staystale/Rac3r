@@ -129,6 +129,7 @@ async function storeStats() {
 /** Page side (?tracks): the real cost of the lazy replay with the player at a stage distance. */
 async function costAt(dist) {
   const g = window.__game, tr = g.marks.tracks;
+  if (!tr) return null;
   const tw = await import('/src/world/trackwear.ts');
   const { racingLine } = await import('/src/ai/line.ts');
   const line = racingLine(g.level);
