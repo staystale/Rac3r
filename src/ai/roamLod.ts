@@ -43,11 +43,11 @@ const NEAR_CAR_M = 45;
 const DECIDE_EVERY = 4;
 // steps a car handed back to the physics stays so (no flapping at the border)
 const COOLDOWN_STEPS = 120;
-// m/s2 a carried car speeds up and slows down at (the slowing is the pedal's: about 5); m/s a car
-// must be doing to be carried; m/s the
-// carried car's sideways drift onto its route's line may be at the most; m the route must be
-// within this of the car to carry it
-const ACCEL_MS2 = 2, DECEL_MS2 = 5, MIN_RIDE_MPS = 1, LATERAL_MPS = 1, ON_ROUTE_M = 3;
+// m/s2 a carried car speeds up and slows down at (the pedal's own is about 5; at 5 six PC runs
+// left more cars stuck than at 3); m/s a car must be doing to be carried; m/s the carried car's
+// sideways drift onto its route's line may be at the most; m the route must be within this of
+// the car to carry it
+const ACCEL_MS2 = 2, DECEL_MS2 = 3, MIN_RIDE_MPS = 1, LATERAL_MPS = 1, ON_ROUTE_M = 3;
 // the points either side of the car the route is looked for in; the points its bend is read to
 const WINDOW_BACK = 2, WINDOW_AHEAD = 3, BEND_PTS = 3;
 // s: bay plans (a car looking for a bay, a parked car woken) start this far apart, so no two are in
