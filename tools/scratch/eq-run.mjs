@@ -98,6 +98,7 @@ async function snap() {
   const wins = [[prog - 400, prog - 20], [prog + 30, prog + 230], [prog + 230, prog + 700],
     [prog + 700, prog + 2000]].map(([a, b]) => [Math.max(0, a), Math.min(fin, b)])
     .filter(([a, b]) => b > a);
+  const before = tiles ? new Set(tiles.byKey.keys()) : null;
   const rd = await window.__reader();
   const cover = await window.__windowCover([wins, rd]);
   const ai = [];
@@ -106,6 +107,13 @@ async function snap() {
     const live = p - 30 > p0 + 40 ? (await window.__windowCover([[[p0 + 40, p - 30]], rd]))[0] : null;
     ai.push({ num: c.num, slot: c._slot, p0: Math.round(p0), prog: Math.round(p),
       aheadOfMe: Math.round(p - prog), live });
+  }
+  // (the reader made tiles the real game would not have: put them back)
+  if (before) for (const [key, tile] of [...tiles.byKey]) if (!before.has(key)) {
+    tiles.byKey.delete(key);
+    tile.ctx.clearRect(0, 0, 256, 256);
+    tile.live.clear();
+    tiles.pool.push(tile);
   }
   let changed = 0;
   for (const cell of wearMap.values()) if (cell.current !== cell.orig) changed++;
