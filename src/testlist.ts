@@ -13,6 +13,22 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'tracks',
+    added: '2026-12-17',
+    name: 'Tyre tracks as one system: every car\'s tracks are there when you arrive and change '
+      + 'the ground',
+    where: 'Test link + &tracks=1: any rally stage (Ouninpohja, a Dakar stage) as a stage with '
+      + 'cars started before you',
+    try: 'Drive the stage. Ruts of the cars ahead are on the road far ahead as well as near, '
+      + 'where they drove; the ground there is already worn (ruts, swept gravel, Dakar salt '
+      + 'turned to mud); the older the car, the fainter its marks (oldest first); a car still on '
+      + 'the stage lays marks live. Reset behind a far car: its marks are there. Try a small '
+      + 'screen and a wide one.',
+    wrong: 'Road ahead bare of any earlier car\'s tracks, marks that all vanish together, a worn '
+      + 'line only where cars are now, a stutter as you near the cars, a rut that behaves '
+      + 'differently from your own, or anything different with the switch off.',
+  },
+  {
     id: 'racegrip',
     added: '2026-12-14',
     name: 'Race tyres and downforce for race builds: a road car at its race levels runs its '
