@@ -1,8 +1,9 @@
 // world/trackline.ts - THE TYRE-TRACK STORE (?tracks): every car's tyre tracks kept as lines on
 // the map, one global store for every level and screen size. A PASS is one wheel of one car; its
-// path is a polyline, a point about every metre (x, y, the marks time it passed, the alpha of the
-// mark laid up to it). The polyline is cut into CHUNKS by the marks tile (61 m) it runs through,
-// each chunk carrying one point beyond either end and the points within MARGIN_M of a tile's edge
+// path is a polyline, a point about every metre (x, y, the marks time it passed, and the mark laid
+// up to it: its look and alpha packed as kind x 2 + alpha, alpha 0 = a gap, the pen lifted).
+// The polyline is cut into CHUNKS by the marks tile (61 m) it runs through, each chunk carrying
+// one point beyond either end and the points within MARGIN_M of a tile's edge
 // (so a stroke is whole in every tile it reaches), and the chunks are indexed by tile: a tile
 // coming into view draws only its own chunks (marktrack.ts), and a region is replayed into the
 // wear map by tile (trackwear.ts). Nothing here scales with passes x world.
@@ -14,7 +15,9 @@
 export const POINT_STEP_M = 1;
 // m round a tile's edge a point also belongs to the next tile (the widest stroke reach)
 const MARGIN_M = 1;
-// floats a point takes: x, y, time, alpha
+// a point's mark is kind x KIND_SPAN + alpha (alpha 0..1)
+export const KIND_SPAN = 2;
+// floats a point takes: x, y, time, packed mark
 const STRIDE = 4;
 // bytes a chunk's object and index entry take (measured on the heap: ~120)
 const CHUNK_OVERHEAD = 120;
@@ -26,7 +29,6 @@ export interface TrackChunk {
   key: number;   // the tile it is indexed under
   car: number;   // the car's mark id
   wheel: number;   // 0..3, the carWheels order
-  kind: number;   // index into store.kinds
   live: boolean;   // laid by a live car (its wear was applied as it drove)
   replayed: boolean;   // its wear is applied (live: always)
   n: number;   // points
@@ -42,7 +44,7 @@ export interface TileTracks { chunks: TrackChunk[]; newestT: number }
 
 /** One wheel's pass being written. */
 export interface TrackPass {
-  car: number; wheel: number; kind: number; live: boolean;
+  car: number; wheel: number; live: boolean;
   open: TrackChunk[];   // the chunks still being written (a tile or two)
   hasLast: boolean; lastX: number; lastY: number; lastT: number; lastA: number;
 }
@@ -107,12 +109,11 @@ export function kindOf(store: TrackStore, rgb: string, widthM: number): number {
  * A new pass.
  * @param car the car's mark id
  * @param wheel its wheel, 0..3
- * @param kind its look (kindOf)
  * @param live laid live (not replayed into the wear)
  * @returns the pass
  */
-export function beginPass(car: number, wheel: number, kind: number, live: boolean): TrackPass {
-  return { car, wheel, kind, live, open: [], hasLast: false, lastX: 0, lastY: 0, lastT: 0,
+export function beginPass(car: number, wheel: number, live: boolean): TrackPass {
+  return { car, wheel, live, open: [], hasLast: false, lastX: 0, lastY: 0, lastT: 0,
     lastA: 0 };
 }
 
@@ -187,9 +188,8 @@ function closeChunk(store: TrackStore, chunk: TrackChunk): void {
  * @returns the chunk
  */
 function openChunk(store: TrackStore, pass: TrackPass, key: number): TrackChunk {
-  const chunk: TrackChunk = { key, car: pass.car, wheel: pass.wheel, kind: pass.kind,
-    live: pass.live, replayed: pass.live, n: 0, data: new Float32Array(16 * STRIDE), firstT: 0,
-    lastT: 0 };
+  const chunk: TrackChunk = { key, car: pass.car, wheel: pass.wheel, live: pass.live,
+    replayed: pass.live, n: 0, data: new Float32Array(8 * STRIDE), firstT: 0, lastT: 0 };
   let tile = store.byTile.get(key);
   if (!tile) store.byTile.set(key, tile = { chunks: [], newestT: -Infinity });
   tile.chunks.push(chunk);
@@ -207,10 +207,12 @@ function openChunk(store: TrackStore, pass: TrackPass, key: number): TrackChunk 
  * @param x world x, m
  * @param y world y, m
  * @param time marks time it passed, s
- * @param alpha the alpha of the mark laid up to this point (0: none, the wear only)
+ * @param alpha the alpha of the mark laid up to this point (0: none, the pen lifted)
+ * @param kind the look of that mark (kindOf)
  */
 export function addPoint(store: TrackStore, pass: TrackPass, x: number, y: number, time: number,
-  alpha: number): void {
+  alpha: number, kind: number): void {
+  const packed = kind * KIND_SPAN + alpha;
   if (store.bytes > STORE_CAP_BYTES) {
     store.refused++;
     return;
@@ -224,7 +226,7 @@ export function addPoint(store: TrackStore, pass: TrackPass, x: number, y: numbe
       chunk = openChunk(store, pass, key);
       if (pass.hasLast) pushPoint(store, chunk, pass.lastX, pass.lastY, pass.lastT, pass.lastA);
     }
-    pushPoint(store, chunk, x, y, time, alpha);
+    pushPoint(store, chunk, x, y, time, packed);
     const tile = store.byTile.get(key)!;
     if (time > tile.newestT) tile.newestT = time;
   }
@@ -233,7 +235,7 @@ export function addPoint(store: TrackStore, pass: TrackPass, x: number, y: numbe
     let stays = false;
     for (let pos = 0; pos < count; pos++) if (scratchKeys[pos] === open.key) stays = true;
     if (stays) continue;
-    pushPoint(store, open, x, y, time, alpha);
+    pushPoint(store, open, x, y, time, packed);
     closeChunk(store, open);
     pass.open.splice(slot, 1);
   }
@@ -241,7 +243,7 @@ export function addPoint(store: TrackStore, pass: TrackPass, x: number, y: numbe
   pass.lastX = x;
   pass.lastY = y;
   pass.lastT = time;
-  pass.lastA = alpha;
+  pass.lastA = packed;
 }
 
 /**

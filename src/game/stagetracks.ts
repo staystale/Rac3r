@@ -126,7 +126,7 @@ function layTracks(car: GameCar, endDist: number): number {
  * @returns the samples walked
  */
 function layStoredTracks(car: GameCar, endDist: number, tracks: MarkTracks): number {
-  const passes: (TrackPass | null)[] = [null, null, null, null], kinds = [-1, -1, -1, -1];
+  const passes: (TrackPass | null)[] = [null, null, null, null];
   // (its time since its start when you were first placed: grid.ts placeStageCar's headS)
   const sinceStart = -(car._stageStart ?? 0) - 4 * START_STEP, pace = car._projK ?? 1;
   const base = tracks.now(), store = tracks.store;
@@ -140,15 +140,10 @@ function layStoredTracks(car: GameCar, endDist: number, tracks: MarkTracks): num
         passes[slot] = null;
         continue;
       }
-      const kind = tracks.kindFor(mark, wheel.width);
-      if (passes[slot] && kinds[slot] !== kind) {
-        endPass(store, passes[slot]!);
-        passes[slot] = null;
-      }
-      kinds[slot] = kind;
       const pass = passes[slot]
-        || (passes[slot] = beginPass(parseInt(wheel.key, 10), slot, kind, false));
-      addPoint(store, pass, wheel.x, wheel.y, time, mark.alpha * 0.6);
+        || (passes[slot] = beginPass(parseInt(wheel.key, 10), slot, false));
+      addPoint(store, pass, wheel.x, wheel.y, time, mark.alpha * 0.6,
+        tracks.kindFor(mark, wheel.width));
     }
   });
   for (const pass of passes) if (pass) endPass(store, pass);

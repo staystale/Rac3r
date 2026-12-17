@@ -11,15 +11,17 @@ import { COL } from './world/colours.ts';
 import type { Mark } from './world/types.ts';
 import {
   type TrackStore, type TrackPass, type TrackChunk, createTrackStore, clearTrackStore, kindOf,
-  beginPass, addPoint, endPass, hasLiveMarks, sweepTrackStore, POINT_STEP_M,
+  beginPass, addPoint, endPass, hasLiveMarks, sweepTrackStore, POINT_STEP_M, KIND_SPAN,
 } from './world/trackline.ts';
 import {
   type MarkTile, type MarkTiles, type TileFade, TILE_PX, keyOf, noteStoredCells,
 } from './marktiles.ts';
 import type { MarkWheel } from './markwheels.ts';
 
-// m a live wheel may leave between two marks and still be one pass (a skip is a new one)
+// m a live wheel may leave between two marks and still be one pass (a pen lifted point joins them)
 const PASS_BREAK_M = 0.5;
+// m: past this the next mark is a new pass
+const PASS_BRIDGE_M = 25;
 // px past a stroke its fade cells reach (a rubber ball's room: marks.ts noteMarked)
 const CELL_REACH_PX = 3;
 // a mark nearly gone is not drawn
@@ -30,7 +32,7 @@ export interface MarkClock { shiftX: number; shiftY: number; clock?: number }
 
 /** One live wheel's pass being written. */
 interface LivePass {
-  pass: TrackPass; mark: Mark | null | undefined; width: number;
+  pass: TrackPass; mark: Mark | null | undefined; width: number; kind: number;
   endX: number; endY: number;   // the last mark's end
   storedX: number; storedY: number;   // the last stored point
   alphaSum: number; alphaCount: number;
@@ -105,25 +107,37 @@ function noteLiveMark(tracks: MarkTracks, livePasses: Map<string, LivePass>, whe
   last: { x: number; y: number }, alpha: number): void {
   const { store } = tracks, time = tracks.now();
   let live = livePasses.get(wheel.key);
-  if (live && (Math.hypot(last.x - live.endX, last.y - live.endY) > PASS_BREAK_M
-    || live.mark !== wheel.mark || live.width !== wheel.width)) {
+  const gap = live ? Math.hypot(last.x - live.endX, last.y - live.endY) : 0;
+  if (live && gap > PASS_BRIDGE_M) {
     endPass(store, live.pass);
     live = undefined;
   }
   if (!live) {
-    const kind = tracks.kindFor(wheel.mark, wheel.width);
-    const pass = beginPass(parseInt(wheel.key, 10), 0, kind, true);
-    live = { pass, mark: wheel.mark, width: wheel.width, endX: last.x, endY: last.y,
-      storedX: last.x, storedY: last.y, alphaSum: 0, alphaCount: 0 };
+    const pass = beginPass(parseInt(wheel.key, 10), 0, true);
+    live = { pass, mark: wheel.mark, width: wheel.width, kind: tracks.kindFor(wheel.mark,
+      wheel.width), endX: last.x, endY: last.y, storedX: last.x, storedY: last.y, alphaSum: 0,
+    alphaCount: 0 };
     livePasses.set(wheel.key, live);
-    addPoint(store, pass, last.x, last.y, time, 0);
+    addPoint(store, pass, last.x, last.y, time, 0, live.kind);
+  } else if (gap > PASS_BREAK_M) {
+    // (a skip: the pen lifted to where this mark starts)
+    addPoint(store, live.pass, last.x, last.y, time, 0, live.kind);
+    live.storedX = last.x;
+    live.storedY = last.y;
+    live.alphaSum = 0;
+    live.alphaCount = 0;
+  }
+  if (live.mark !== wheel.mark || live.width !== wheel.width) {
+    live.mark = wheel.mark;
+    live.width = wheel.width;
+    live.kind = tracks.kindFor(wheel.mark, wheel.width);
   }
   live.endX = wheel.x;
   live.endY = wheel.y;
   live.alphaSum += alpha;
   live.alphaCount++;
   if (Math.hypot(wheel.x - live.storedX, wheel.y - live.storedY) < POINT_STEP_M) return;
-  addPoint(store, live.pass, wheel.x, wheel.y, time, live.alphaSum / live.alphaCount);
+  addPoint(store, live.pass, wheel.x, wheel.y, time, live.alphaSum / live.alphaCount, live.kind);
   live.storedX = wheel.x;
   live.storedY = wheel.y;
   live.alphaSum = 0;
@@ -151,17 +165,18 @@ function drawChunk(tracks: MarkTracks, tile: MarkTile, chunk: TrackChunk, fade: 
   const { ppm } = tracks, ctx = tile.ctx, data = chunk.data, clock = tracks.now();
   const tileX = tile.tileX * TILE_PX, tileY = tile.tileY * TILE_PX;
   const offX = tileX - tracks.store.originM * ppm, offY = tileY - tracks.store.originM * ppm;
-  const kind = tracks.store.kinds[chunk.kind];
-  ctx.lineWidth = kind.widthM * ppm;
-  let runAlpha = -1, drawing = false;
+  let runAlpha = -1, runKind = -1, drawing = false;
   const finish = () => {
     if (drawing) ctx.stroke();
     drawing = false;
     runAlpha = -1;
+    runKind = -1;
   };
   for (let seg = 1; seg < chunk.n; seg++) {
     const base = seg * 4, steps = stepsDone(clock - data[base + 2], fade);
-    const alpha = steps >= fade.steps ? 0 : data[base + 3] * Math.pow(1 - fade.alpha, steps);
+    const packed = data[base + 3], kindId = Math.floor(packed / KIND_SPAN);
+    const alpha = steps >= fade.steps ? 0 : (packed - kindId * KIND_SPAN)
+      * Math.pow(1 - fade.alpha, steps);
     if (alpha < MIN_ALPHA) {
       finish();
       continue;
@@ -169,9 +184,12 @@ function drawChunk(tracks: MarkTracks, tile: MarkTile, chunk: TrackChunk, fade: 
     const fromX = data[base - 4] * ppm - offX, fromY = data[base - 3] * ppm - offY;
     const destX = data[base] * ppm - offX, destY = data[base + 1] * ppm - offY;
     const level = Math.round(alpha * 100);
-    if (level !== runAlpha) {
+    if (level !== runAlpha || kindId !== runKind) {
       finish();
+      const kind = tracks.store.kinds[kindId];
+      ctx.lineWidth = kind.widthM * ppm;
       ctx.strokeStyle = `rgba(${kind.rgb},${(level / 100).toFixed(2)})`;
+      runKind = kindId;
       ctx.beginPath();
       ctx.moveTo(fromX, fromY);
       runAlpha = level;

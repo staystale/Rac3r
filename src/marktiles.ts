@@ -124,6 +124,17 @@ export function forTilesIn(tiles: MarkTiles, box: number[], make: boolean,
 }
 
 /**
+ * Is there a tile at a layer px point?
+ * @param tiles the tiles
+ * @param pixelX layer x, px (unwrapped)
+ * @param pixelY layer y, px
+ * @returns true when there is one
+ */
+export const hasTileAt = (tiles: MarkTiles, pixelX: number, pixelY: number): boolean =>
+  tiles.byKey.has(
+    keyOf(Math.floor(pixelX / TILE_PX), Math.floor(pixelY / TILE_PX)));
+
+/**
  * Strokes a segment (layer px, unwrapped) on every tile it touches, in the style of `style`.
  * @param tiles the tiles
  * @param style the context holding the stroke's style and width (marks.ts strokeMark)

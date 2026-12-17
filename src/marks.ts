@@ -20,7 +20,7 @@ import type { Crossing, Mark } from './world/types.ts';
 import { trackCanvas } from './core/memorybudget.ts';
 import {
   type MarkTiles, type MarkTile, createMarkTiles, clearMarkTiles, strokeTiles, dotTiles, noteTiles,
-  fadeTiles, forTilesIn, TILE_PX,
+  fadeTiles, forTilesIn, hasTileAt, TILE_PX,
 } from './marktiles.ts';
 import { type MarkWheel, type MarkCar, listWheels } from './markwheels.ts';
 import { FIX } from './core/fixes.ts';
@@ -510,12 +510,14 @@ function strokeStart(markCtx: MarkCtx, wheel: MarkWheel): { x: number; y: number
  */
 function strokeFar(markCtx: MarkCtx, wheel: MarkWheel, last: { x: number; y: number },
   alpha: number) {
-  const from = toPx(last.x, last.y), dest = toPx(wheel.x, wheel.y);
+  keepInStore(markCtx, wheel, last, alpha);
+  const from = toPx(last.x, last.y), dest = toPx(wheel.x, wheel.y), tiles = markCtx.state.tiles;
+  // (no tile at either end: nothing to stroke)
+  if (!tiles || !(hasTileAt(tiles, dest[0], dest[1]) || hasTileAt(tiles, from[0], from[1]))) return;
   markCtx.state.farMark = true;
   strokeMark(markCtx, wheel, wheel.mark, alpha, from, dest);
   noteMarked(markCtx, from, dest, markCtx.ctx.lineWidth + (wheel.width * 1.2 + 0.7) * MARK_PPM);
   markCtx.state.farMark = false;
-  keepInStore(markCtx, wheel, last, alpha);
 }
 
 /**
