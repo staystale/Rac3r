@@ -117,7 +117,7 @@ try {
       }
       const q = (arr, f) => { const s = [...arr].sort((a, b) => a - b); return s.length ? +s[Math.min(s.length - 1, Math.floor(f * s.length))].toFixed(2) : null; };
       const meanOf = (arr) => arr.length ? +(arr.reduce((s, v) => s + v, 0) / arr.length).toFixed(2) : null;
-      return { cars: recs.length, finished: times.length, meanTimeS: meanOf(times), medTimeS: q(times, 0.5),
+      return { maxCum: recs.map((rec) => Math.round(rec.cum)), need: Math.round(need), cars: recs.length, finished: times.length, meanTimeS: meanOf(times), medTimeS: q(times, 0.5),
         binsUsed: stds.length, avgCarsPerBin: meanOf(counts), stdMed: q(stds, 0.5), stdP90: q(stds, 0.9), gapMed: q(gaps, 0.5), gapP90: q(gaps, 0.9),
         offCarS: +offS.toFixed(1), putBacks: backs, touches: state.touches, times: times.map((v) => +v.toFixed(1)) };
     }, LAPS);
