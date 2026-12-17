@@ -142,8 +142,9 @@ function layStoredTracks(car: GameCar, endDist: number, tracks: MarkTracks): num
       }
       const pass = passes[slot]
         || (passes[slot] = beginPass(parseInt(wheel.key, 10), slot, false));
-      addPoint(store, pass, wheel.x, wheel.y, time, mark.alpha * 0.6,
-        tracks.kindFor(mark, wheel.width));
+      const kind = tracks.kindFor(mark, wheel.width);
+      addPoint(store, pass, wheel.x, wheel.y, time, tracks.laidAlpha(mark.alpha * 0.6, kind),
+        kind);
     }
   });
   for (const pass of passes) if (pass) endPass(store, pass);

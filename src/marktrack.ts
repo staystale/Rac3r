@@ -29,6 +29,12 @@ const CELL_REACH_PX = 3;
 // a mark nearly gone is not drawn
 const MIN_ALPHA = 0.01;
 
+// m between two stamps of the marks layer at a car's pace (the painted tracks' own, 0.25 m): the
+// alpha of a stored point is what that many round-capped strokes lay over each other
+const NOMINAL_STAMP_M = 0.25;
+// the most a stored alpha may be
+const MAX_STORED_ALPHA = 0.97;
+
 /** The state of the marks layer the store reads. */
 export interface MarkClock { shiftX: number; shiftY: number; clock?: number }
 
@@ -51,6 +57,8 @@ export interface MarkTracks {
   link(tiles: MarkTiles): void;
   /** The look of a mark (a kind id of the store). */
   kindFor(mark: Mark | null | undefined, widthM: number): number;
+  /** What a stroke's alpha comes to once the strokes of a wheel's stamps overlap on the line. */
+  laidAlpha(alpha: number, kind: number): number;
   /** The tile key of a world point. */
   keyAt(x: number, y: number): number;
   clear(): void;
@@ -75,8 +83,10 @@ export function createMarkTracks(ppm: number, extentM: number, fade: TileFade,
     mark ? mark.rgb : COL.mark, Math.max(2 / ppm, widthM * (mark ? mark.widen : 1)));
   const keyAt = (x: number, y: number) => keyOf(Math.floor((x + extentM) / tileM),
     Math.floor((y + extentM) / tileM));
+  const laidAlpha = (alpha: number, kind: number) => Math.min(MAX_STORED_ALPHA, 1 - Math.pow(
+    1 - alpha, store.kinds[kind].widthM / NOMINAL_STAMP_M + 1));
   const tracks: MarkTracks = {
-    store, lifeS, ppm, tileM, kindFor, keyAt, now,
+    store, lifeS, ppm, tileM, kindFor, keyAt, now, laidAlpha,
     liveMark: (wheel, last, alpha) => noteLiveMark(tracks, livePasses, wheel, last, alpha),
     clear: () => {
       clearTrackStore(store);
@@ -136,7 +146,7 @@ function noteLiveMark(tracks: MarkTracks, livePasses: Map<string, LivePass>, whe
   }
   live.endX = wheel.x;
   live.endY = wheel.y;
-  live.alphaSum += alpha;
+  live.alphaSum += tracks.laidAlpha(alpha, live.kind);
   live.alphaCount++;
   if ((wheel.x - live.storedX) ** 2 + (wheel.y - live.storedY) ** 2 < POINT_STEP_M ** 2) return;
   addPoint(store, live.pass, wheel.x, wheel.y, time, live.alphaSum / live.alphaCount, live.kind);
