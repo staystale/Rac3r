@@ -434,14 +434,16 @@ try {
       if (stretch) at = Math.max(60, stretch[0] + 20);
     }
     await page.evaluate(() => { window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false }); });
+    // (the race is started first: the start holds the car until the green)
+    await page.evaluate((n) => window.__rt.step(n), 600);
     await page.evaluate(teleport, [at, 70]);
-    await page.evaluate((n) => window.__rt.step(n), 240);
+    await page.evaluate((n) => window.__rt.step(n), 300);
     const w0 = stretch ? stretch[0] : at - 100, w1 = stretch ? stretch[1] : at + 400;
     say({ what: 'wear', wear: await page.evaluate((a) => window.__wearAlong(a), [w0, Math.min(w1, w0 + 400)]),
       store: await page.evaluate('window.__storeStats()') });
     await page.screenshot({ path: `${OUT}/eq-${level}-${SURF || 'ahead'}-844x390.png` });
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.evaluate((n) => window.__rt.step(n), 30);
+    await page.evaluate((n) => window.__rt.step(n), 120);
     await page.screenshot({ path: `${OUT}/eq-${level}-${SURF || 'ahead'}-390x844.png` });
   } else if (mode === 'extra') {
     await launch(page, { ai: 3, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, 5);
