@@ -82,7 +82,7 @@ try {
           if (close && !state.near.has(key)) { state.touches++; state.near.add(key); }
           else if (!close) state.near.delete(key);
         }
-        const need = state.stage ? state.finish - 20 : state.total * window.__laps * 0.9;
+        const need = state.stage ? Math.min(state.finish - 20, 5000) : state.total * window.__laps * 0.9;
         const recs = [...state.cars.values()], over = recs.filter((rec) => rec.cum >= need).length;
         return recs.length > 0 && over >= recs.length - 1 && time > 30;
       }, CHUNK);
@@ -90,7 +90,7 @@ try {
     }
     const result = await page.evaluate((laps) => {
       const state = window.__es, game = window.__game;
-      const need = state.stage ? state.finish - 20 : state.total * laps * 0.9, from = state.stage ? 300 : 100;
+      const need = state.stage ? Math.min(state.finish - 20, 5000) : state.total * laps * 0.9, from = state.stage ? 300 : 100;
       const recs = [...state.cars.values()];
       const times = [], backs = recs.reduce((sum, rec) => sum + rec.backs, 0), offS = recs.reduce((sum, rec) => sum + rec.off, 0);
       for (const rec of recs) {
