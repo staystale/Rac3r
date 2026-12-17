@@ -25,7 +25,7 @@ const OUT = process.env.OUT || 'tools/scratch/ep-out';
 mkdirSync(OUT, { recursive: true });
 const say = (obj) => console.log(JSON.stringify(obj));
 const TRK = process.env.TRACKS === '1' ? '&tracks=1' : '';
-const SKIP = ['main', 'fade', 'tele', 'cost', 'shots', 'loadms'].includes(mode) ? '' : '&skip=world,ground,car';
+const SKIP = ['main', 'fade', 'tele', 'cost', 'shots', 'loadms', 'prof'].includes(mode) ? '' : '&skip=world,ground,car';
 
 // ---------------------------------------------------------------- page side
 /** Marks alpha reader over the tiles (or the one layer): alphaAt(x, y) in 0..255. */
@@ -460,6 +460,30 @@ try {
         bytes: window.__game.marks.tracks ? window.__game.marks.tracks.store.bytes : null })));
     }
     say({ what: 'loadms', level, runs: out });
+  } else if (mode === 'prof') {
+    // a CPU profile of the stage run on the demo driver: the top self-time functions
+    const AI = +opt('--ai', 5), FRAMES = +opt('--frames', 3600);
+    for (let seed = 1; seed <= 25; seed++) {
+      await launch(page, { ai: AI, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, seed);
+      const ok = await page.evaluate(() => { const g = window.__game; return g.ai.filter((e) => e.car._slot < 0).length + (g.aiDone || []).length; });
+      if (ok >= 3) break;
+    }
+    await page.evaluate(installDriver);
+    await page.evaluate((n) => window.__rt.step(n), 600);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Profiler.enable');
+    await cdp.send('Profiler.setSamplingInterval', { interval: 200 });
+    await cdp.send('Profiler.start');
+    for (let frame = 0; frame < FRAMES; frame += 60) await page.evaluate((n) => window.__rt.step(n), 60);
+    const { profile } = await cdp.send('Profiler.stop');
+    const self = new Map(), byId = new Map(profile.nodes.map((n) => [n.id, n]));
+    const dts = profile.timeDeltas;
+    profile.samples.forEach((id, i) => {
+      const n = byId.get(id), key = n.callFrame.functionName + ' ' + n.callFrame.url.split('/').slice(-1)[0] + ':' + n.callFrame.lineNumber;
+      self.set(key, (self.get(key) || 0) + dts[i] / 1000);
+    });
+    const top = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, v]) => [k, +v.toFixed(1)]);
+    say({ what: 'prof', frames: FRAMES, totalMs: +(dts.reduce((a, b) => a + b, 0) / 1000).toFixed(0), top });
   } else if (mode === 'extra') {
     await launch(page, { ai: 3, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, 5);
     say({ what: 'at-launch', level, shift: await page.evaluate(() => ({ shiftX: window.__game.marks.shiftX, shiftY: window.__game.marks.shiftY,
