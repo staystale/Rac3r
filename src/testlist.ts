@@ -27,7 +27,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'live. Reset behind a far car: its marks are there. Try a small '
       + 'screen and a wide one.',
     wrong: 'Road ahead bare of any earlier car\'s tracks, marks that all vanish together, tracks '
-      + 'that never fade or pile up grey, a worn line only where cars are now, a stutter as you near the cars, a rut that behaves '
+      + 'that never fade or pile up grey, a worn line only '
+      + 'where cars are now, a stutter as you near the cars, a rut that behaves '
       + 'differently from your own, or anything different with the switch off.',
   },
   {
