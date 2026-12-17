@@ -108,15 +108,16 @@ export function clearMarkTiles(tiles: MarkTiles): void {
  * @param box the box: low x, low y, high x, high y (layer px, unwrapped)
  * @param make make the missing tiles
  * @param draw called with each tile
+ * @param fromStore also make a tile the track store holds marks for (?tracks)
  */
 export function forTilesIn(tiles: MarkTiles, box: number[], make: boolean,
-  draw: (tile: MarkTile) => void): void {
+  draw: (tile: MarkTile) => void, fromStore = true): void {
   const [lowX, lowY, highX, highY] = box;
   for (let tileY = Math.floor(lowY / TILE_PX); tileY <= Math.floor(highY / TILE_PX); tileY++) {
     for (let tileX = Math.floor(lowX / TILE_PX); tileX <= Math.floor(highX / TILE_PX); tileX++) {
       const key = keyOf(tileX, tileY);
-      const tile = tiles.byKey.get(key)
-        || (make || (tiles.stored && tiles.stored(key)) ? makeTile(tiles, tileX, tileY) : null);
+      const wanted = make || (fromStore && tiles.stored && tiles.stored(key));
+      const tile = tiles.byKey.get(key) || (wanted ? makeTile(tiles, tileX, tileY) : null);
       if (tile) draw(tile);
     }
   }
@@ -128,13 +129,14 @@ export function forTilesIn(tiles: MarkTiles, box: number[], make: boolean,
  * @param style the context holding the stroke's style and width (marks.ts strokeMark)
  * @param from the [x, y] start
  * @param dest the [x, y] end
+ * @param make make the tiles it touches where missing (false: only the ones there are)
  */
 export function strokeTiles(tiles: MarkTiles, style: CanvasRenderingContext2D, from: number[],
-  dest: number[]): void {
+  dest: number[], make = true): void {
   const reach = style.lineWidth;
   const box = [Math.min(from[0], dest[0]) - reach, Math.min(from[1], dest[1]) - reach,
     Math.max(from[0], dest[0]) + reach, Math.max(from[1], dest[1]) + reach];
-  forTilesIn(tiles, box, true, (tile) => {
+  forTilesIn(tiles, box, make, (tile) => {
     const offX = tile.tileX * TILE_PX, offY = tile.tileY * TILE_PX, ctx = tile.ctx;
     ctx.strokeStyle = style.strokeStyle;
     ctx.lineWidth = reach;
@@ -142,7 +144,7 @@ export function strokeTiles(tiles: MarkTiles, style: CanvasRenderingContext2D, f
     ctx.moveTo(from[0] - offX, from[1] - offY);
     ctx.lineTo(dest[0] - offX, dest[1] - offY);
     ctx.stroke();
-  });
+  }, make);
 }
 
 /**
@@ -168,9 +170,10 @@ export function dotTiles(tiles: MarkTiles, fill: string, centre: number[], radiu
  * @param tiles the tiles
  * @param box low x, low y, high x, high y (layer px, unwrapped)
  * @param clock s of marks time now
+ * @param make make the tiles where missing
  */
-export function noteTiles(tiles: MarkTiles, box: number[], clock: number): void {
-  forTilesIn(tiles, box, true, (tile) => {
+export function noteTiles(tiles: MarkTiles, box: number[], clock: number, make = true): void {
+  forTilesIn(tiles, box, make, (tile) => {
     const offX = tile.tileX * TILE_PX, offY = tile.tileY * TILE_PX;
     const cell = (value: number) => Math.max(0, Math.min(TILE_CELLS - 1,
       Math.floor(value / CELL_PX)));
@@ -184,7 +187,7 @@ export function noteTiles(tiles: MarkTiles, box: number[], clock: number): void 
     }
     tile.newest = clock;
     tile.forced = false;
-  });
+  }, make);
 }
 
 /**

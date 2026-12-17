@@ -60,6 +60,7 @@ interface MarkState {
   // a big level's marks in tiles (marktiles.ts), not the layer
   tiles?: MarkTiles | null;
   tilesOn?: boolean;   // this level is drawn in tiles (decided on its first step)
+  farMark?: boolean;   // ?tracks: the mark being laid is far from you (only tiles that exist)
 }
 
 /**
@@ -256,7 +257,8 @@ function noteMarked(markCtx: MarkCtx, from: number[], dest: number[], reach: num
   const { state } = markCtx;
   if (state.tiles) {
     noteTiles(state.tiles, [Math.min(from[0], dest[0]) - reach, Math.min(from[1], dest[1]) - reach,
-      Math.max(from[0], dest[0]) + reach, Math.max(from[1], dest[1]) + reach], state.clock || 0);
+      Math.max(from[0], dest[0]) + reach, Math.max(from[1], dest[1]) + reach], state.clock || 0,
+    !state.farMark);
     return;
   }
   if (!state.cellT) {
@@ -401,7 +403,7 @@ function touchesLayer(low: number, high: number, offset: number, reach: number) 
 function strokeSegment(markCtx: MarkCtx, from: number[], dest: number[]) {
   const { ctx, state } = markCtx;
   if (state.tiles && !markCtx.map) {
-    strokeTiles(state.tiles, ctx, from, dest);
+    strokeTiles(state.tiles, ctx, from, dest, !state.farMark);
     return;
   }
   if (!state.wraps) {
@@ -498,6 +500,25 @@ function strokeStart(markCtx: MarkCtx, wheel: MarkWheel): { x: number; y: number
 }
 
 /**
+ * ?tracks: a mark far from you: stroked only into the tiles that exist (a tile made now would be
+ * the farthest, dropped at once and drawn again from the store at the next mark), and kept in the
+ * store, which draws the rest when its tile is in view.
+ * @param markCtx the marks context
+ * @param wheel the wheel
+ * @param last where the mark started
+ * @param alpha the mark's alpha
+ */
+function strokeFar(markCtx: MarkCtx, wheel: MarkWheel, last: { x: number; y: number },
+  alpha: number) {
+  const from = toPx(last.x, last.y), dest = toPx(wheel.x, wheel.y);
+  markCtx.state.farMark = true;
+  strokeMark(markCtx, wheel, wheel.mark, alpha, from, dest);
+  noteMarked(markCtx, from, dest, markCtx.ctx.lineWidth + (wheel.width * 1.2 + 0.7) * MARK_PPM);
+  markCtx.state.farMark = false;
+  keepInStore(markCtx, wheel, last, alpha);
+}
+
+/**
  * ?tracks: a live mark also goes into the tyre-track store (the ground's marks, in tiles).
  * @param markCtx the marks context
  * @param wheel the wheel
@@ -529,8 +550,8 @@ function stampWheel(markCtx: MarkCtx, wheel: MarkWheel) {
   const alpha = markAlpha(wheel, wheel.mark);
   if (!map && (Math.abs(wheel.x - state.shiftX / MARK_PPM) > MARK_EXTENT
     || Math.abs(wheel.y - state.shiftY / MARK_PPM) > MARK_EXTENT)) {
-    // (?tracks: far from you the mark is kept in the store, drawn when its tile is in view)
-    keepInStore(markCtx, wheel, last, alpha);
+    // (?tracks: far from you the mark is kept in the store and drawn into the tiles there are)
+    if (markCtx.tracks && state.tilesOn) strokeFar(markCtx, wheel, last, alpha);
     return;
   }
 
