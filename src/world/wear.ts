@@ -1,8 +1,7 @@
 // wear.ts - the SURFACE DEGRADATION & WEAR MAP (below).
 import { LEVEL } from "./state.ts";
 import { bellyDepth } from "./belly.ts";
-import type { SurfaceId } from "./surfaces.ts";
-import { SURFACES, VERGE_W, TRAP_STEPS, SURFACE_TRAP } from "./surfaces.ts";
+import { SURFACES, VERGE_W, TRAP_STEPS, SURFACE_TRAP, type SurfaceId } from "./surfaces.ts";
 import {
   dampSurface, puddleSurface, liquidSurface, isLiquidCover, cellDamp, dryCellLine, surfaceById,
 } from "./wet.ts";
@@ -17,16 +16,12 @@ import {
 import { staticCoverHere } from "./coverlookup.ts";
 import { fieldLayers } from "./coverfield.ts";
 import { puddleClearBy, setPassTyre } from "./puddles.ts";
-import {
-  packedSnowWears, passIceCell, passPackedSnowCell, passWinterSnow,
-} from "./snowwear.ts";
+import { packedSnowWears, passIceCell, passPackedSnowCell, passWinterSnow } from "./snowwear.ts";
 import {
   FX1, FX0, FY1, FY0, KERB_W, KERB_H, KERB_RIDGE, KERB_RIDGE_L, RUNOFF_W, RUNOFF_ROUGH,
 } from "./bounds.ts";
 import { zoneAt } from "./zones.ts";
-import {
-  dampWornTo, digPace, digRuleOf, digsDry, nextBaseOf, wornLayer,
-} from "./dig.ts";
+import { dampWornTo, digPace, digRuleOf, digsDry, nextBaseOf, wornLayer } from "./dig.ts";
 import { bumpAt, bankHeightAt, BUMP_STEER } from "./terrain.ts";
 import { crossingOf, deckGround, deckSlope } from "./crossinggeo.ts";
 import { clearDeckCells, deckOfX, deckShiftOf, isDeckX, noteDeckCell } from "./deckwear.ts";
@@ -122,7 +117,6 @@ export function clearWear(): void {
   wearDirty.length = 0;
   wearEpoch++;          // tells the renderer every baked tile is out of date
   clearDeckCells();
-
 }
 
 // PRUNE THE WEAR on a streamed level (highway.ts stepHighway, after each rebuild). MEASURED BUG
@@ -538,6 +532,10 @@ export function groundAt(x: number, y: number): Ground {
 const HOT_TYRE = 80, HOT_EXTRA_CHANCE = 0.5;
 // m/s of slip from which a wheel is SLIDING, not driving (its passes count twice)
 const SLIDE_WEAR_MIN = 4;
+// ?tracks (world/trackwear.ts): a stored pass's wheel point, and each car's pass moves the clock on
+export const replayWearPoint = (x: number, y: number, tyreT: number): boolean =>
+  recordWearPoint(x, y, wearClock, tyreT);
+export const bumpWearClock = (seconds: number): void => { wearClock += seconds; };
 /**
  * One wheel point's pass over its wear cell (debounced per cell).
  * @returns true when the wheel pushed into a bush cell (a new pass, the bush still standing)
