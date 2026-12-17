@@ -20,8 +20,10 @@ const PASS_GAP_S = 0.4;
 const REPLAY_TYRE_C = 60;
 // s between two looks for tiles to replay
 const SCAN_EVERY_S = 0.5;
-// ms one call may spend (a group of one car's chunks runs whole: the budget is checked between)
+// ms one call may spend, and cars' passes one call may replay (the count holds where the clock is
+// not real: a car's chunks in a tile run whole, the budget is checked between cars)
 export const REPLAY_BUDGET_MS = 0.6;
+export const REPLAY_CARS_PER_CALL = 1;
 
 /** What the replay has done (the tools read it). */
 export interface ReplayStats {
@@ -102,9 +104,11 @@ function replayChunk(tracks: MarkTracks, chunk: TrackChunk): number {
  * @param key the tile key
  * @param until performance.now() at which to stop
  * @param stats the stats
+ * @param left the cars' passes this call may still replay (counted down)
  * @returns true when the tile is done
  */
-function replayTile(tracks: MarkTracks, key: number, until: number, stats: ReplayStats): boolean {
+function replayTile(tracks: MarkTracks, key: number, until: number, stats: ReplayStats,
+  left: { cars: number }): boolean {
   const entry = tracks.store.byTile.get(key);
   if (!entry) return true;
   const byCar = new Map<number, TrackChunk[]>();
@@ -116,7 +120,8 @@ function replayTile(tracks: MarkTracks, key: number, until: number, stats: Repla
   // (the earliest car first: the order the cars drove it)
   const groups = [...byCar.values()].sort((first, second) => first[0].firstT - second[0].firstT);
   for (const group of groups) {
-    if (performance.now() >= until) return false;
+    if (performance.now() >= until || left.cars <= 0) return false;
+    left.cars--;
     for (const chunk of group) {
       stats.points += replayChunk(tracks, chunk);
       chunk.replayed = true;
@@ -145,8 +150,9 @@ export function stepTrackWear(tracks: MarkTracks | null | undefined, x: number, 
   }
   if (state.at >= state.queue.length) return;
   const began = performance.now(), until = began + REPLAY_BUDGET_MS;
-  while (state.at < state.queue.length && performance.now() < until) {
-    if (replayTile(tracks, state.queue[state.at], until, state.stats)) state.at++;
+  const left = { cars: REPLAY_CARS_PER_CALL };
+  while (state.at < state.queue.length && performance.now() < until && left.cars > 0) {
+    if (replayTile(tracks, state.queue[state.at], until, state.stats, left)) state.at++;
   }
   const took = performance.now() - began;
   state.stats.ms += took;

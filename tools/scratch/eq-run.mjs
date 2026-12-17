@@ -25,7 +25,7 @@ const OUT = process.env.OUT || 'tools/scratch/ep-out';
 mkdirSync(OUT, { recursive: true });
 const say = (obj) => console.log(JSON.stringify(obj));
 const TRK = process.env.TRACKS === '1' ? '&tracks=1' : '';
-const SKIP = ['main', 'fade', 'tele'].includes(mode) ? '' : '&skip=world,ground,car';
+const SKIP = ['main', 'fade', 'tele', 'cost'].includes(mode) ? '' : '&skip=world,ground,car';
 
 // ---------------------------------------------------------------- page side
 /** Marks alpha reader over the tiles (or the one layer): alphaAt(x, y) in 0..255. */
@@ -126,6 +126,30 @@ async function storeStats() {
     refused: s.refused, unreplayed, replay: { ...r, ms: +r.ms.toFixed(1), worstCallMs: +r.worstCallMs.toFixed(2) } };
 }
 
+/** Page side (?tracks): the real cost of the lazy replay with the player at a stage distance. */
+async function costAt(dist) {
+  const g = window.__game, tr = g.marks.tracks;
+  const tw = await import('/src/world/trackwear.ts');
+  const { racingLine } = await import('/src/ai/line.ts');
+  const line = racingLine(g.level);
+  let i = 0;
+  while (i < line.n - 2 && line.pts[i].dist < dist) i++;
+  const p = line.pts[i], st = tw.replayStateOf(tr.store);
+  st.scanClock = -Infinity;
+  const before = { ...st.stats }, calls = [];
+  for (let n = 0; n < 4000; n++) {
+    const t0 = window.__realNow();
+    tw.stepTrackWear(tr, p.x, p.y);
+    calls.push(window.__realNow() - t0);
+    if (st.at >= st.queue.length && n > 0) break;
+  }
+  calls.sort((a, b) => a - b);
+  const sum = calls.reduce((a, b) => a + b, 0);
+  return { dist, calls: calls.length, totalMs: +sum.toFixed(1), worstMs: +calls[calls.length - 1].toFixed(2),
+    p95Ms: +calls[Math.floor(calls.length * 0.95)].toFixed(3),
+    tiles: st.stats.tiles - before.tiles, cars: st.stats.cars - before.cars, points: st.stats.points - before.points };
+}
+
 /** Page side: wear along stage distances: cells present/changed, mean rut, surface ids. */
 async function wearAlong([from, to]) {
   const game = window.__game, w = await import('/src/world/wear.ts');
@@ -221,9 +245,9 @@ async function launch(page, opts, seed) {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-const injectSrc = () => `window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__wearAlong = ${wearAlong.toString()}; window.__storeStats = ${storeStats.toString()};`;
+const injectSrc = () => `window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__wearAlong = ${wearAlong.toString()}; window.__storeStats = ${storeStats.toString()}; window.__costAt = ${typeof costAt === 'function' ? costAt.toString() : 'null'};`;
 async function injectHelpers(page) {
-  await page.evaluate(`window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__wearAlong = ${wearAlong.toString()}; window.__storeStats = ${storeStats.toString()};`);
+  await page.evaluate(`window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__wearAlong = ${wearAlong.toString()}; window.__storeStats = ${storeStats.toString()}; window.__costAt = ${typeof costAt === 'function' ? costAt.toString() : 'null'};`);
 }
 
 const server = await startServer();
@@ -246,7 +270,9 @@ try {
       if (info.ahead + info.home >= 3) { info.seed = seed; break; }
     }
     info.tracksRealMs = await page.evaluate(async () => {
-      const m = await import('/src/game/stagetracks.ts'), t0 = window.__realNow();
+      const m = await import('/src/game/stagetracks.ts');
+      if (window.__game.marks.tracks) window.__game.marks.tracks.clear();
+      const t0 = window.__realNow();
       m.layStageTracks();
       return +(window.__realNow() - t0).toFixed(1);
     });
@@ -336,6 +362,25 @@ try {
       await page.evaluate((n) => window.__rt.step(n), 360);
       say({ what: 'tele-after-6s', carProg: await page.evaluate(() => window.__game.ai.map((e) => Math.round(e.car._prog))), window: await cov() });
       await shot('tele-6s');
+    }
+  } else if (mode === 'cost') {
+    // the replay's real cost: the player stands at stage distances, the replay is called by hand
+    // (real clock), until each position's tiles are done
+    const AI = +opt('--ai', 5);
+    let info = null;
+    for (let seed = 1; seed <= 25; seed++) {
+      await launch(page, { ai: AI, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, seed);
+      info = await page.evaluate(() => { const g = window.__game;
+        return { ahead: g.ai.filter((e) => e.car._slot < 0).length, home: (g.aiDone || []).length, finish: g.level.stage.finish }; });
+      if (info.ahead + info.home >= 3) { info.seed = seed; break; }
+    }
+    say({ what: 'launch', level, ...info });
+    await page.evaluate(injectSrc());
+    for (const d of [300, 900, 1500]) {
+      if (d > info.finish - 100) continue;
+      say({ what: 'cost', cost: await page.evaluate((x) => window.__costAt(x), d),
+        wear: await page.evaluate((a) => window.__wearAlong(a), [d - 250, d + 250]),
+        store: await page.evaluate('window.__storeStats()') });
     }
   } else if (mode === 'extra') {
     await launch(page, { ai: 3, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, 5);
