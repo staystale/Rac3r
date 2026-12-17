@@ -26,7 +26,7 @@ try {
         if (behind >= AI - 1) break;
       }
       await page.evaluate(() => window.__rt.step(240));
-      await page.screenshot({ path: `${OUT}/es-${LEVEL}-${tag}-${width}x${height}-start.png` });
+      await page.screenshot({ path: `${OUT}/es-${LEVEL}-${tag}-${width}x${height}-start.png`, timeout: 180000 });
       // drive the player on a little: the demo driver
       await page.evaluate(async () => {
         const game = window.__game, auto = await import('/src/ai/autodrive.ts');
@@ -35,7 +35,7 @@ try {
       });
       for (let leg = 1; leg <= 2; leg++) {
         await page.evaluate(() => window.__rt.step(900));
-        await page.screenshot({ path: `${OUT}/es-${LEVEL}-${tag}-${width}x${height}-leg${leg}.png` });
+        await page.screenshot({ path: `${OUT}/es-${LEVEL}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 180000 });
       }
       console.log(tag, width, height, 'behind', behind, 'errors', errors.length, errors.slice(0, 2).join('|'));
       if (errors.length) code = 1;

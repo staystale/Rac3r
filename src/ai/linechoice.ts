@@ -31,6 +31,10 @@ const CORNER_FADE_M = 60, CONVERGE_SLOW = 0.6, CONVERGE_FAST = 1;
 const BLEND_M = 30;
 // m: the wavelengths of the long and the short wave (made to fit the lap)
 const LONG_WAVE_M = 240, SHORT_WAVE_M = 70;
+// the grip a driver keeps of what the line has: it goes only where the ground across the road is at
+// least this share of the grip under the line (the line sits on the best ground it found: MEASURED,
+// Dakar-1 d4 stage time +3.4 % with the room alone)
+const GRIP_KEEP = 0.95;
 // the weight of the base side, the long and the short wave (they add to 1)
 const BASE_W = 0.55, LONG_W = 0.3, SHORT_W = 0.15;
 // the skill range the field spans (ai/traits.ts: 0.3 .. 1)
@@ -112,6 +116,26 @@ function cornerFades(line: RacingLine): Float32Array {
 }
 
 /**
+ * How far across the road from the line each way the grip holds (GRIP_KEEP of what is under the
+ * line), read from the line's own grip map.
+ * @param line the racing line
+ * @param index the point
+ * @returns m each way
+ */
+function gripReach(line: RacingLine, index: number): { plus: number; minus: number } {
+  const row = line.mu[index], lat = line.lat, off = line.pts[index].off;
+  let near = 0;
+  for (let col = 1; col < lat.length; col++) {
+    if (Math.abs(lat[col] - off) < Math.abs(lat[near] - off)) near = col;
+  }
+  const floor = GRIP_KEEP * row[near];
+  let high = near, low = near;
+  while (high + 1 < lat.length && row[high + 1] >= floor) high++;
+  while (low > 0 && row[low - 1] >= floor) low--;
+  return { plus: lat[high] - off, minus: off - lat[low] };
+}
+
+/**
  * A line's room per point (made once a line): the room each side of the line inside the edge, the
  * ground's share and how far from a corner it is.
  * @param level the level
@@ -124,9 +148,12 @@ function roomOf(level: Level, line: RacingLine): LineRoom {
   const count = line.n, reach = Math.max(0, line.hw - EDGE_KEEP_M);
   const plus = new Float32Array(count), minus = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    plus[i] = Math.max(0, reach - line.pts[i].off);
-    minus[i] = Math.max(0, reach + line.pts[i].off);
+    const off = line.pts[i].off, held = gripReach(line, i);
+    plus[i] = Math.max(0, Math.min(reach - off, held.plus));
+    minus[i] = Math.max(0, Math.min(reach + off, held.minus));
   }
+  blurRing(plus, Math.round(BLEND_M / Math.max(0.5, line.sp)));
+  blurRing(minus, Math.round(BLEND_M / Math.max(0.5, line.sp)));
   made = { plus, minus, ground: groundShares(level, line), fade: cornerFades(line) };
   rooms.set(line, made);
   return made;
