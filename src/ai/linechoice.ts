@@ -225,3 +225,15 @@ export function choiceStep(drv: Drv, onMain: boolean, nearIdx: number, startK: n
   if (!FIX.linevary || !onMain || drv.line.lanes) return 0;
   return driverChoice(drv, nearIdx) * (1 - startK);
 }
+
+/**
+ * The line choice at any point, for the speed plan to read the bends ahead from where the driver
+ * will be there (it converges into them), not from the line it holds now.
+ * @param drv the driver context
+ * @param onMain whether it is on the racing line
+ * @returns the choice by point index, or null (switch off, off its line, lanes)
+ */
+export function choiceAhead(drv: Drv, onMain: boolean): ((index: number) => number) | null {
+  if (!FIX.linevary || !onMain || drv.line.lanes) return null;
+  return (index) => driverChoice(drv, index);
+}
