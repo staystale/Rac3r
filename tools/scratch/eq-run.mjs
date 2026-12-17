@@ -25,7 +25,7 @@ const OUT = process.env.OUT || 'tools/scratch/ep-out';
 mkdirSync(OUT, { recursive: true });
 const say = (obj) => console.log(JSON.stringify(obj));
 const TRK = process.env.TRACKS === '1' ? '&tracks=1' : '';
-const SKIP = ['main', 'fade', 'tele', 'cost', 'shots'].includes(mode) ? '' : '&skip=world,ground,car';
+const SKIP = ['main', 'fade', 'tele', 'cost', 'shots', 'loadms'].includes(mode) ? '' : '&skip=world,ground,car';
 
 // ---------------------------------------------------------------- page side
 /** Marks alpha reader over the tiles (or the one layer): alphaAt(x, y) in 0..255. */
@@ -445,6 +445,21 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate((n) => window.__rt.step(n), 120);
     await page.screenshot({ path: `${OUT}/eq-${level}-${SURF || 'ahead'}-390x844.png` });
+  } else if (mode === 'loadms') {
+    // the load cost: layStageTracks timed on the REAL clock (the tool's fake clock reads 0), the
+    // first launch of the page (cold code) and the next ones
+    const out = [];
+    for (let run = 0; run < 4; run++) {
+      await page.evaluate(() => { window.__fakeNow = performance.now; performance.now = window.__realNow; });
+      await page.evaluate((s) => window.__rt.seed(s), 5);
+      await page.evaluate(launchLevel, [level, { ai: 5, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }]);
+      await page.evaluate(() => { performance.now = window.__fakeNow; });
+      await page.waitForTimeout(SETTLE_MS);
+      out.push(await page.evaluate(() => ({ ms: +(window.__game.stageTracksMs ?? -1).toFixed(1),
+        ahead: window.__game.ai.filter((e) => e.car._slot < 0).length, home: (window.__game.aiDone || []).length,
+        bytes: window.__game.marks.tracks ? window.__game.marks.tracks.store.bytes : null })));
+    }
+    say({ what: 'loadms', level, runs: out });
   } else if (mode === 'extra') {
     await launch(page, { ai: 3, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, 5);
     say({ what: 'at-launch', level, shift: await page.evaluate(() => ({ shiftX: window.__game.marks.shiftX, shiftY: window.__game.marks.shiftY,
