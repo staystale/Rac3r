@@ -60,6 +60,7 @@ for (let seed = SEED0; seed < SEED0 + SEEDS; seed++) {
       }
       for (const rc of world.cars) {
         const dev = rc.route ? distToRoute(rc) : 0; if (parkStateOf(rc.host).phase !== 'stand') anyOffMax = Math.max(anyOffMax, dev);
+        if (process.env.EO_DEV && dev > +process.env.EO_DEV && t - (offLast.get(rc) ?? -9) > 5) console.log('DEV', JSON.stringify({ t: +t.toFixed(1), id: world.cars.indexOf(rc), dev: +dev.toFixed(1), x: +rc.car.x.toFixed(1), y: +rc.car.y.toFixed(1), v: +Math.hypot(rc.car.vx, rc.car.vy).toFixed(1), ride: isRiding(rc), at: rc.at, n: rc.route.n, ph: parkStateOf(rc.host).phase, hand: lastHand.has(rc) ? +(t - lastHand.get(rc).t).toFixed(1) : null, parkLeg: rc.isParkLeg }));
         if (rc.route && dev > OFF_M && t - (offLast.get(rc) ?? -9) > 2) anyOff++;
         if (rc.route && distToRoute(rc) > OFF_M) offLast.set(rc, t);
         const ph = parkStateOf(rc.host).phase, speed = Math.hypot(rc.car.vx, rc.car.vy);

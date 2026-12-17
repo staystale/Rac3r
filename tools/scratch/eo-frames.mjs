@@ -31,7 +31,7 @@ for (const [label, query, share] of runs) {
     const car = game.car; car.x = -60; car.y = -2; car.vx = car.vy = 0; car.heading = 0; game.renderer.snap(car);
   }, share);
   await page.waitForTimeout(8000);
-  if (n === 1) console.log('VIEW', JSON.stringify(await page.evaluate(() => { const r = window.__game.renderer; const ppm = r.PPMz(); return { W: r.W, H: r.H, ppm, halfW: r.W / ppm / 2, halfH: r.H / ppm / 2, halfDiag: Math.hypot(r.W, r.H) / ppm / 2, margin14: 14 }; })));
+  if (n === 1) console.log('VIEW', JSON.stringify(await page.evaluate(() => { const r = window.__game.renderer; const ppm = r.toScreenX(1) - r.toScreenX(0); return { W: r.W, H: r.H, ppm, halfW: r.W / ppm / 2, halfH: r.H / ppm / 2, halfDiag: Math.hypot(r.W, r.H) / ppm / 2, margin14: 14 }; })));
   const session = await ctx.newCDPSession(page);
   await session.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   // gaps + counts

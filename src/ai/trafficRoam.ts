@@ -330,7 +330,7 @@ function notePlace(world: RoamWorld, roamCar: RoamCar, route: RoutePath): void {
  */
 function driveOrRide(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], cap: number,
   dt: number): void {
-  if (FIX.tcperf && rideFar(world, roamCar, cars, cap, GATE_LOOK_M, dt)) return;
+  if (FIX.tcperf && rideFar(world, roamCar, cars, cap, dt)) return;
   driveRoute(roamCar, cap, dt);
 }
 

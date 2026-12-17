@@ -18,14 +18,22 @@ import type { RoutePath } from './roadRoute.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import type { TrafficVehicle } from './types.ts';
 
-// m: a car rides only further than this from you (the view's half-diagonal and the screen test's
-// margin: tools/scratch/eo-view.mjs); one already riding goes on while it is further than STAY_M;
-// nearer than FORCE_M it is driven at once
+// m: a car rides only further than this from you and out of view: the 844x390 view's half-diagonal
+// is 20 m at rest (measured, tools/scratch/eo-frames.mjs) and the screen test adds 14 m, so 34 m, and
+// the view zooms out with speed (the test is the renderer's own); one already riding goes on while
+// it is further than STAY_M; nearer than FORCE_M it is driven at once
 const FAR_M = 60, STAY_M = 50, FORCE_M = 30;
 // m: another car (roaming, or parked and live) this near stops a car riding; this near, at once
-const PAIR_M = 45, PAIR_FORCE_M = 30;
-// m: a car within this of a stop line's approach (the gates look from GATE_LOOK_M) is driven
-const GATE_EXTRA_M = 15, GATE_FORCE_EXTRA_M = 5, GATE_PAST_M = 10;
+// (hazardOf)
+const PAIR_M = 45, PAIR_FORCE_M = 30, PAIR_NEAR_M = 20;
+// m/s: another car this much faster toward than away is coming closer
+const CLOSING_MPS = 0.5;
+// m/s: a car slower than this is standing; m: a standing car is no hazard to a carried one unless
+// it is within this of the next ROAD_AHEAD_M of its route (a car parked in a bay by the road is not)
+const STANDING_MPS = 0.3, ON_PATH_M = 5, ROAD_AHEAD_M = 45;
+// m: a car within this of a stop line (the gate's cap brakes a carried car to it from further), or
+// within GATE_PAST_M past the junction's entry, is driven
+const GATE_LINE_M = 12, GATE_PAST_M = 10;
 // m of route left: a bay leg's end (the drive in starts there) and a road leg's
 const PARK_END_M = 70, PARK_END_FORCE_M = 55, LEG_END_M = 30, LEG_END_FORCE_M = 15;
 // m: the cars a roaming car looks at for the car in its way (the blocker is within 8 m, revRoom.ts)
@@ -261,28 +269,63 @@ function placeNear(route: RoutePath, car: TrafficVehicle, last: number): boolean
 }
 
 /**
+ * Whether a car is on the next ROAD_AHEAD_M of a car's route (within ON_PATH_M of a point).
+ * @param roamCar the car
+ * @param other the other car
+ * @returns true when it is
+ */
+function isOnPath(roamCar: RoamCar, other: TrafficVehicle): boolean {
+  const route = roamCar.route!, last = Math.min(route.n - 1, roamCar.at + ROAD_AHEAD_M / route.sp);
+  for (let i = roamCar.at; i <= last; i += 2) {
+    const dx = route.pts[i].x - other.x, dy = route.pts[i].y - other.y;
+    if (dx * dx + dy * dy < ON_PATH_M * ON_PATH_M) return true;
+  }
+  return false;
+}
+
+/**
+ * How much another car near is a hazard to a carried one: 0 none, 1 to be handed back where the
+ * road runs straight, 2 at once. A car coming closer is one from PAIR_M and at once from
+ * PAIR_FORCE_M (it may stop or turn across); one going the same way, or away, only when it is
+ * within PAIR_NEAR_M.
+ * @param car the car
+ * @param other the other car (within PAIR_M)
+ * @param dist2 the m2 between them
+ * @returns 0, 1 or 2
+ */
+function hazardOf(car: TrafficVehicle, other: TrafficVehicle, dist2: number): number {
+  const dx = other.x - car.x, dy = other.y - car.y;
+  const closing = -(dx * (other.vx - car.vx) + dy * (other.vy - car.vy)) / Math.sqrt(dist2 + 1e-9);
+  if (closing > CLOSING_MPS) return dist2 < PAIR_FORCE_M * PAIR_FORCE_M ? 2 : 1;
+  if (dist2 < PAIR_NEAR_M * PAIR_NEAR_M / 4) return 2;
+  return dist2 < PAIR_NEAR_M * PAIR_NEAR_M ? 1 : 0;
+}
+
+/**
  * What the neighbours and the stop lines say of a car: 0 it may ride, 1 it should go back to the
  * physics where the road runs straight, 2 at once.
  * @param roamCar the car
  * @param cars everyone (roaming cars, the parked cars near someone, you)
- * @param look m: where the gates start to look at the cars (trafficRoam.ts GATE_LOOK_M)
  * @returns 0, 1 or 2
  */
-function scanOf(roamCar: RoamCar, cars: TrafficVehicle[], look: number): number {
+function scanOf(roamCar: RoamCar, cars: TrafficVehicle[]): number {
   const car = roamCar.car, route = roamCar.route!, gap = route.sp;
   let level = 0;
   for (const other of cars) {
     if (other === car) continue;
     const dx = other.x - car.x, dy = other.y - car.y, dist2 = dx * dx + dy * dy;
-    if (dist2 < PAIR_FORCE_M * PAIR_FORCE_M) return 2;
-    if (dist2 < PAIR_M * PAIR_M) level = 1;
+    if (dist2 >= PAIR_M * PAIR_M) continue;
+    if (other.vx * other.vx + other.vy * other.vy < STANDING_MPS * STANDING_MPS
+      && !isOnPath(roamCar, other)) continue;
+    const hazard = hazardOf(car, other, dist2);
+    if (hazard === 2) return 2;
+    level = Math.max(level, hazard);
   }
   for (const gate of route.gates) {
     const toLine = (gate.stopIdx - roamCar.at) * gap;
     const passed = Math.max(gate.entryIdx, gate.stopIdx) + GATE_PAST_M / gap;
-    if (roamCar.at > passed || toLine > look + GATE_EXTRA_M) continue;
-    if (toLine < look + GATE_FORCE_EXTRA_M) return 2;
-    level = 1;
+    if (roamCar.at > passed || toLine > GATE_LINE_M) continue;
+    return 2;
   }
   const left = (route.n - 1 - roamCar.at) * gap;
   if (roamCar.isParkLeg) {
@@ -376,16 +419,15 @@ function carry(roamCar: RoamCar, cap: number, dt: number): void {
  * @param own the car's state
  * @param roamCar the car
  * @param cars everyone
- * @param look m: where the gates start to look at the cars
  * @returns true when it may
  */
-function mayStart(lod: LodWorld, own: LodCar, roamCar: RoamCar, cars: TrafficVehicle[],
-  look: number): boolean {
+function mayStart(lod: LodWorld, own: LodCar, roamCar: RoamCar, cars: TrafficVehicle[]): boolean {
   const car = roamCar.car;
-  if (!own.far || lod.step < own.freeAt || (lod.step + own.slot) % DECIDE_EVERY !== 0) return false;
+  if (!own.far) return false;
+  if (lod.step < own.freeAt || (lod.step + own.slot) % DECIDE_EVERY !== 0) return false;
   const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
   if (along < MIN_RIDE_MPS || !placeNear(roamCar.route!, car, roamCar.at)) return false;
-  own.scan = scanOf(roamCar, cars, look);
+  own.scan = scanOf(roamCar, cars);
   return own.scan === 0;
 }
 
@@ -395,14 +437,12 @@ function mayStart(lod: LodWorld, own: LodCar, roamCar: RoamCar, cars: TrafficVeh
  * @param own the car's state
  * @param roamCar the car
  * @param cars everyone
- * @param look m: where the gates start to look at the cars
  * @returns 0, 1 or 2
  */
-function wantsBack(lod: LodWorld, own: LodCar, roamCar: RoamCar, cars: TrafficVehicle[],
-  look: number): number {
+function wantsBack(lod: LodWorld, own: LodCar, roamCar: RoamCar, cars: TrafficVehicle[]): number {
   const car = roamCar.car;
   const dx = car.x - lod.player.x, dy = car.y - lod.player.y, dist2 = dx * dx + dy * dy;
-  if ((lod.step + own.slot) % DECIDE_EVERY === 0) own.scan = scanOf(roamCar, cars, look);
+  if ((lod.step + own.slot) % DECIDE_EVERY === 0) own.scan = scanOf(roamCar, cars);
   if (own.scan === 2 || dist2 < FORCE_M * FORCE_M) return 2;
   if (dist2 < STAY_M * STAY_M || lod.visible(car.x, car.y)) return Math.max(1, own.scan);
   return own.scan;
@@ -416,19 +456,18 @@ function wantsBack(lod: LodWorld, own: LodCar, roamCar: RoamCar, cars: TrafficVe
  * @param roamCar the car (on its route, its place noted)
  * @param cars everyone
  * @param cap the speed the neighbours and the gates let it go at, m/s
- * @param look m: where the gates start to look at the cars
  * @param dt the step, s
  * @returns true when the car was carried this step (nothing else drives it)
  */
 export function rideFar(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], cap: number,
-  look: number, dt: number): boolean {
+  dt: number): boolean {
   const lod = WORLDS.get(world)!, own = carOf(lod, roamCar);
   if (!own.riding) {
-    if (!isFree(world, roamCar) || !mayStart(lod, own, roamCar, cars, look)) return false;
+    if (!isFree(world, roamCar) || !mayStart(lod, own, roamCar, cars)) return false;
     own.riding = true;
     lod.rides++;
   } else {
-    let level = isFree(world, roamCar) ? wantsBack(lod, own, roamCar, cars, look) : 2;
+    let level = isFree(world, roamCar) ? wantsBack(lod, own, roamCar, cars) : 2;
     const route = roamCar.route!;
     if (level === 1 && route.vBend[roamCar.at] < roamCar.vWant) level = 0;
     const isLost = level < 2 && !placeNear(route, roamCar.car, roamCar.at);
