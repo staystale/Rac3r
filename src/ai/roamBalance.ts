@@ -10,6 +10,8 @@ import { parkStateOf } from './driverPark.ts';
 import { pickBayFor, setBayTaken } from './parkPick.ts';
 import type { BayCar, StandingCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
+import { FIX } from '../core/fixes.ts';
+import { mayPlan, notePlan } from './roamLod.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { isStanding, standingOwner } from './standing.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
@@ -208,6 +210,14 @@ export function stepBalance(ctx: TrafficCtx, world: RoamWorld, player: { x: numb
   const due = balance.events.filter((event) => event.at <= world.clock);
   if (due.length) balance.events = balance.events.filter((event) => event.at > world.clock);
   for (const event of due) {
+    // (?tcperf: one wake's plan in a frame: the rest of the due wakes wait for the next)
+    if (FIX.tcperf && balance.moving < world.moving[1]) {
+      if (!mayPlan(world)) {
+        balance.events.push(event);
+        continue;
+      }
+      notePlan(world);
+    }
     if (balance.moving >= world.moving[1]) {
       balance.events.push({ at: world.clock + between(world.draw, DEFER_S), who: event.who });
     } else {
@@ -215,7 +225,8 @@ export function stepBalance(ctx: TrafficCtx, world: RoamWorld, player: { x: numb
       balance.moving++;
     }
   }
-  if (world.clock >= balance.topUpAt) {
+  if (world.clock >= balance.topUpAt && (!FIX.tcperf || mayPlan(world))) {
+    if (FIX.tcperf && balance.moving < world.moving[0]) notePlan(world);
     balance.topUpAt = world.clock + (world.busy?.topUpS ?? TOP_UP_S);
     if (balance.moving < world.moving[0]) wakeOne(ctx, world, player, null);
   }

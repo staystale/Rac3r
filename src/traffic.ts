@@ -47,7 +47,8 @@ export function createTraffic({ rnd = Math.random } = {}) {
       stepWrecks(ctx, dt, ctx.level?._hw?.q?.s);
       stepParked(ctx, dt, [args.player, ...(args.others || [])]);
       // (the roaming learner cars: the traffic's second path type)
-      if (ctx.roam) stepRoam(ctx, dt, args.player as never);
+      if (ctx.roam) stepRoam(ctx, dt, args.player as never,
+        args.visible as ((x: number, y: number) => boolean) | undefined);
       stepTraffic(ctx, dt, args);
     },
     clearAround: (x: number, y: number, radius: number, keepPolice = false) => clearAround(ctx,

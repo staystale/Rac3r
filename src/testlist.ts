@@ -70,6 +70,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'road you drive, or anything different with the switch off.',
   },
   {
+    id: 'tcperf',
+    added: '2026-12-16',
+    name: 'Test Centre at full traffic: a lighter load',
+    where: 'Test link + &tcperf=1 (Test Centre, TRAFFIC slider at the top)',
+    try: 'Drive about the site at full traffic: the frame rate should be better than without the '
+      + 'switch, and the other cars should drive just as before: keep left, give way, park, '
+      + 'queue. Cars you cannot see are carried along their roads; they take over normally as '
+      + 'you come near. Watch the road ahead round a bend as you arrive at it.',
+    wrong: 'A car that jumps, leaves the road or slides when it comes into view, a car that '
+      + 'stops dead or drives through another, fewer cars about than without the switch, a '
+      + 'hitch when a car parks or leaves a bay, or a slower frame rate.',
+  },
+  {
     id: 'buildlist',
     added: '2026-12-14',
     name: 'Race series list their eligible road cars; the Test garage upgrades like any',

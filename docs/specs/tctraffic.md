@@ -381,3 +381,82 @@ gates look at the cars within 45 m). A route search is one a step over all the c
 turn: 30 cars choosing at once in the first frame stalled it 2.7 s at x4, 0.85 s after).
 Browser (eh-frames.mjs, 844x390, CPU x4, 20 s, two rounds): today (?tcbusy, 10-12 moving) median 18.3 / 34.8 ms, p95
 36.7 / 52.2, worst gap 124 / 127; ?tcrules with 30 moving median 35.6 / 35.8, p95 88.7 / 71.7, worst gap 853 / 796 ms.
+
+## 9. A lighter full-traffic load (worker EO, 12-16/17, ?tcperf, behind its switch)
+
+Why: at 100 % the phone dropped to about 40 fps (owner). Worker EL's profile (x4, 844x390): the x4 frame at 100 % is
+2-3x the 50 % frame; roam car physics 34 % of the frame, half of it ground reads; roam decisions 11 %; bay planning 9 %
+with 160-410 ms stalls; 26 of 28 roam cars are far (out of view and over 60 m) at any moment.
+
+### 9.1 What ?tcperf does (ai/roamLod.ts; hooks in trafficRoam.ts stepOne / roamStep, roamBalance.ts, parkPick.ts, parkPlan.ts)
+- FAR-CAR LOD, the highway's rule (trafficStep.ts assignPhys: physics only for what can touch you; trafficPhys.ts
+  carryKinematic: carried, yaw rate and wheel held at what the bend needs, drive-back = drivePhysics's wake: seated on
+  the ground, gearFor). A roam car is CARRIED along route.pts (x, y, heading, vx, vy, yaw rate, wheel every step) at
+  min(vWant, route.vBend, the cars' and the gate's cap), up 2 m/s2, down 3 m/s2, its sideways offset drifting onto the
+  line at 1 m/s, when ALL hold: out of the renderer's view (onScreen: the screen + a 14 m margin) AND over 60 m from you
+  (the 844x390 view's half-diagonal is 20 m at rest, so the view + margin is 34 m; the view zooms out with speed and the
+  test is the renderer's own); on a road leg (ring / brake phase), not holding, not blocked or yielding; not damaged
+  over 0.02 or tumbling; moving along its nose at 1 m/s or more and within 3 m of its route; no hazard car near
+  (hazardOf: a car coming closer within 45 m, forcing a hand-back at 30 m; one going the same way or away within 20 m /
+  10 m; a standing car only when on the next 45 m of its route, so a car in a bay by the road is none); no stop line
+  within 12 m ahead (the gate's cap brakes a carried car to the line from 45 m) and none within 10 m past a junction's
+  entry; at least 30 m / 15 m of route left (a bay leg's end 70 / 55 m). Already carried it goes on while over 50 m from
+  you, handed back at once under 30 m.
+- HAND-BACK (rideFar): where the route is straight (route.vBend at the point >= vWant) when any soft cause says so, at
+  once for a forced one (in view and under 30 m, a hazard at 30 m, a stop line at 12 m, damage, holding, route lost).
+  1 s of cooldown before it may be carried again (no flapping at the border).
+- FAR DECISIONS THINNED: the cars a roam car looks at are those within 45 m (revRoom.ts blockerOf looks 8 m ahead, so
+  the answer is the same; the list keeps its order); a far car's pathCap, placeOn and noteNodes run every 4th step (its
+  own place in the round), the cap kept between.
+- BAY PLANNING: (a) plans made round standing cars (never kept before: solids !== the level's list) are kept per bay
+  by what stands there (parkPick.ts solidsKey: the same cars in the same places are the same plan, identical output),
+  at most 48 a bay; (b) isClear works a solid at a time (trig once per solid, not per sample point; same answer);
+  (c) one plan a frame: the next may start 1/30 s of site time after the last (a car looking for a bay, a due wake;
+  a wake that cannot start waits its turn). A single cold plan is still one call (the worst measured 98-128 ms on
+  the laptop, node): the tail is the planner's own search, not the number a frame.
+- Off, none of it runs (FIX.tcperf checks at every hook).
+
+### 9.2 Measured (node, PC, tools/scratch/eo-proof.mjs, 600 s, 100 %, seeds 1-6, player at (-280,-210) so every car is far:
+the best case for the gain; the view box is the game's 37 x 17 m + 14 m margin)
+Runs are not repeatable (the same seed gives different numbers on another run: seed 1 off stuck 1 / worst 86 s and 1 / 114 s),
+so every run is listed. "stuck" = cars still over 60 s (a bay or a lot excepted), put-backs and contacts per run.
+
+| 600 s, 100 % | runs | moving mean | stuck over 60 s | worst still | put-backs | contacts | ms a sim step | worst step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| off | 9 | 20.0-22.4 | 1 0 5 2 0 5 1 5 0 (19) | 29-461 s | 14-51 (mean 23.8) | 58-223 (mean 161) | 1.39-1.82 (mean 1.58) | 109-330 ms (mean 192) |
+| on  | 6 | 20.2-22.4 | 0 0 0 0 0 0 | 24-60 s | 14-19 (mean 16.2) | 29-188 (mean 109) | 0.92-0.98 (mean 0.95) | 25-100 ms (mean 59) |
+
+Carried: 27-32 % of the far cars' steps (6 of 20 cars at once); 542-687 hand-overs a run, 61-65 % forced (a stop line, a
+hazard car, a lot's end). Off-road starts after a hand-over (a car over 2.5 m from its route within 2 s of the switch):
+12 12 7 10 12 8 = 61 of 3758 (1.6 %); in a local 600 s run all 13 were forced hand-backs in sharp bends at 2-5 m/s (the
+bend allows 2-3 m/s) and 2.5-4.3 m out at the farthest sample; on the PC the farthest of a run is 3.5-12.1 m. The physics
+cars cross 2.5 m from their route on their own 69-133 times a run in the same corners, so the hand-over is within what the
+roads' corners do anyway, but it is not zero.
+OPEN: the largest distance of any car from its route in a run is 12-20 m on (6.9-9.2 m off); not reproduced in two local
+runs with the dump on, cause unknown (a car that lost its route at a leg change would show it, so would a put-back).
+TRIED AND DROPPED: a carried car slowing at 5 m/s2 (the pedal's own) instead of 3: six runs, 11 cars stuck over 60 s,
+put-backs 11-33, against none and 14-19 at 3; the other numbers the same. The first version (a hazard car within 25 m,
+12 m forced) jammed worse than off (stuck 5-9 cars, worst 444 s): a carried car handed back at 12 m met a car at a bend,
+head to head. The thinning and caps alone (no carrying) are clean (0 stuck, 12 and 4 put-backs, 41 and 38 holds).
+
+### 9.3 Frame cost (laptop, 844x390, CPU x4; tools/scratch/eo-frames.mjs)
+The Test Centre, 844x390, CPU x4, the player parked at (-60, -2), the TRAFFIC slider at 50 % / 100 %, 12 s of rAF gaps then a
+15 s CPU profile; three rounds interleaved (off, on, off, on...) on one browser; the laptop at 20-50 % load from other work,
+so the gaps (a 60 Hz screen: 16.7 / 33.3 / 50 / 66.7 ms steps) are shown with the mean (12 s / frames) and the profile.
+Three runs each, run by run:
+
+| | median gap | p95 | worst gap | mean frame (12 s / frames) | profile, ms a frame |
+| --- | --- | --- | --- | --- | --- |
+| 50 % off | 16.7 16.7 16.7 | 33.4 33.4 33.4 | 66.6 66.6 732.7 | 24.2 22.8 23.7 | 28.4 24.6 24.2 |
+| 50 % on  | 16.7 16.7 16.7 | 50.0 33.4 33.3 | 83.4 66.8 49.9 | 25.8 18.9 17.8 | 26.1 21.7 20.4 |
+| 100 % off | 33.4 33.3 33.3 | 66.6 66.6 50.0 | 99.9 682.8 133.2 | 42.4 40.4 33.6 | 53.4 88.1 42.1 |
+| 100 % on  | 33.3 33.3 33.3 | 50.1 50.1 50.1 | 116.5 116.5 99.9 | 31.0 31.9 32.9 | 32.8 33.8 37.0 |
+
+100 % the mean frame 38.8 -> 31.9 ms (-18 %), the profile 62 -> 35 ms; 50 % 23.6 -> 20.8 ms (noise-sized: 25.8 in one
+run). The profile's split at 100 % (ms a frame, mean of three; first-matching rule, tools/scratch/el-sum.mjs): roam car
+bodies (stepTrafficBody and the ground reads) 22.8 -> 9.1; roam decisions (pathCap, carsInWay, placeOn, noteNodes)
+5.8 -> 1.4; the carry 0 -> 0.7; bay planning 0 / 0 / 7.8 (one run in three had a plan hitch) -> 0 / 0 / 0.4; render
+(drawImage, paint) 11-18 -> 9-12. The frame at 100 % is 1.6x the 50 % frame off (EL: 2-3x on a busier laptop) and 1.5x on.
+The first timing round (laptop busy: medians 50-166 ms for one setting) was thrown away. The worst gaps off (683, 733 ms) are
+the plan hitches; on none is over 117 ms. The phone is not measured: the numbers are laptop x4.
+
