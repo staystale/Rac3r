@@ -20,8 +20,15 @@ try {
     const errors = [];
     const page = await openPage(browser, server.url, LEVEL, errors, `${QUERY}&noaudio=1&skip=world,ground,car`);
     await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, seed);
-    await page.evaluate(([id, ai, diff, laps]) => window.__game.launch(id, 'rally-4x4', { ai, diff, laps }), [LEVEL, AI, DIFF, LAPS]);
-    await page.waitForTimeout(400);
+    // (a stage: the draw that puts you FIRST, so every AI car starts at the line behind you and is simulated the whole stage)
+    for (let draw = 0; draw < 60; draw++) {
+      await page.evaluate((value) => window.__rt.seed(value), seed * 100 + draw);
+      await page.evaluate(([id, ai, diff, laps]) => window.__game.launch(id, 'rally-4x4', { ai, diff, laps }), [LEVEL, AI, DIFF, LAPS]);
+      await page.waitForTimeout(300);
+      await page.evaluate(() => window.__rt.step(5));
+      const ahead = await page.evaluate(() => window.__game.level.stage ? window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length : 0);
+      if (ahead === 0) break;
+    }
     await page.evaluate(installDriver);
     await page.evaluate(async (laps) => {
       const { racingLine } = await import('/src/ai/line.ts');
