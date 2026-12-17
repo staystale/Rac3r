@@ -20,15 +20,14 @@ try {
     const errors = [];
     const page = await openPage(browser, server.url, LEVEL, errors, `${QUERY}&noaudio=1&skip=world,ground,car`);
     await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, seed);
-    // (a stage: the draw that puts you FIRST, so every AI car starts at the line behind you and is simulated the whole stage)
-    for (let draw = 0; draw < 25; draw++) {
-      await page.evaluate((value) => window.__rt.seed(value), seed * 100 + draw);
-      await page.evaluate(([id, ai, diff, laps]) => window.__game.launch(id, 'rally-4x4', { ai, diff, laps }), [LEVEL, AI, DIFF, LAPS]);
-      await page.waitForTimeout(300);
-      await page.evaluate(() => window.__rt.step(5));
-      const ahead = await page.evaluate(() => window.__game.level.stage ? window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length : 0);
-      if (ahead === 0) break;
-    }
+    // (a stage: the player drawn into the FIRST grid slot - drawGridSlot's own Math.random returns 0 - so every AI car starts at the line behind and is simulated the whole stage)
+    await page.evaluate(() => {
+      const draw = Math.random;
+      Math.random = () => ((new Error().stack || '').includes('drawGridSlot') ? 0 : draw());
+    });
+    await page.evaluate(([id, ai, diff, laps]) => window.__game.launch(id, 'rally-4x4', { ai, diff, laps }), [LEVEL, AI, DIFF, LAPS]);
+    await page.waitForTimeout(400);
+    const ahead = await page.evaluate(() => window.__game.level.stage ? window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length : 0);
     await page.evaluate(installDriver);
     await page.evaluate(async (laps) => {
       const { racingLine } = await import('/src/ai/line.ts');
@@ -61,7 +60,8 @@ try {
           const p = pts[best], lat = (car.x - p.x) * p.nx + (car.y - p.y) * p.ny;
           let step = p.dist - rec.lastDist;
           if (step < -state.total / 2) step += state.total; else if (step > state.total / 2) step -= state.total;
-          if (rec.idx >= 0 && step < -15) rec.backs++;
+          if (rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) rec.backs++;
+          rec.px = car.x; rec.py = car.y;
           if (rec.idx < 0 && state.stage) rec.cum = p.dist; else rec.cum += rec.idx < 0 ? 0 : step; rec.lastDist = p.dist; rec.idx = best;
           const speed = Math.hypot(car.vx, car.vy);
           if (rec.start == null && speed > 2) rec.start = time;
@@ -121,7 +121,7 @@ try {
         binsUsed: stds.length, avgCarsPerBin: meanOf(counts), stdMed: q(stds, 0.5), stdP90: q(stds, 0.9), gapMed: q(gaps, 0.5), gapP90: q(gaps, 0.9),
         offCarS: +offS.toFixed(1), putBacks: backs, touches: state.touches, times: times.map((v) => +v.toFixed(1)) };
     }, LAPS);
-    result.seed = seed; result.frames = frames; result.errors = errors.slice(0, 3);
+    result.ahead = ahead; result.seed = seed; result.frames = frames; result.errors = errors.slice(0, 3);
     if (errors.length) code = 1;
     out.seeds.push(result);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/es-end-${LEVEL}-${seed}.png` });
