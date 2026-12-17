@@ -20,6 +20,8 @@ import type { MarkWheel } from './markwheels.ts';
 
 // m a live wheel may leave between two marks and still be one pass (a pen lifted point joins them)
 const PASS_BREAK_SQ = 0.5 * 0.5;
+// m a mark beyond your reach is laid (kept) at: the store's point step, not the layer's 0.1 m
+export const FAR_MARK_STEP_M = POINT_STEP_M;
 // m (squared: 25 m): past this the next mark is a new pass
 const PASS_BRIDGE_SQ = 25 * 25;
 // px past a stroke its fade cells reach (a rubber ball's room: marks.ts noteMarked)

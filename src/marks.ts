@@ -24,7 +24,7 @@ import {
 } from './marktiles.ts';
 import { type MarkWheel, type MarkCar, listWheels } from './markwheels.ts';
 import { FIX } from './core/fixes.ts';
-import { type MarkTracks, createMarkTracks } from './marktrack.ts';
+import { type MarkTracks, createMarkTracks, FAR_MARK_STEP_M } from './marktrack.ts';
 
 export type { MarkWheel };
 
@@ -466,6 +466,18 @@ function dropRubberBall(markCtx: MarkCtx, wheel: MarkWheel, from: number[], dest
 const JUMP_M = 3;
 
 /**
+ * Is a wheel past the layer's reach round you (the clamp of stampWheel)?
+ * @param markCtx the marks context
+ * @param wheel the wheel
+ * @returns true when it is
+ */
+function beyondReach(markCtx: MarkCtx, wheel: MarkWheel): boolean {
+  const { state, map } = markCtx;
+  return !map && (Math.abs(wheel.x - state.shiftX / MARK_PPM) > MARK_EXTENT
+    || Math.abs(wheel.y - state.shiftY / MARK_PPM) > MARK_EXTENT);
+}
+
+/**
  * Where a wheel's mark this step starts, or null when it lays none: it did not slip (or rolls on a
  * wet road: a trail, wettrail.ts), has not moved far enough, or jumped. Moves its last place on.
  *
@@ -489,9 +501,11 @@ function strokeStart(markCtx: MarkCtx, wheel: MarkWheel): { x: number; y: number
     prev.set(wheel.key, { x: wheel.x, y: wheel.y });
     return null;
   }
-  // not far enough yet: keep prev
+  // not far enough yet: keep prev (?tracks: a mark beyond your reach is kept a point a metre)
   const moved = Math.hypot(wheel.x - last.x, wheel.y - last.y);
-  if (moved < STAMP_STEP) return null;
+  if (moved < (markCtx.tracks && beyondReach(markCtx, wheel) ? FAR_MARK_STEP_M : STAMP_STEP)) {
+    return null;
+  }
   // (passed 11-04; owner: a mark "appeared after I reset my car") a wheel that JUMPED (a reset,
   // a relocate: farther than any wheel goes in a step) starts a new mark there - it was stroked
   // from where it had been, across the ground in between (the wear has the same 3 m guard)
@@ -550,8 +564,7 @@ function stampWheel(markCtx: MarkCtx, wheel: MarkWheel) {
   // A3: clamp to the layer. Past the fence the mark simply is not recorded — an explicit
   // decision at a known boundary rather than a silent no-op.
   const alpha = markAlpha(wheel, wheel.mark);
-  if (!map && (Math.abs(wheel.x - state.shiftX / MARK_PPM) > MARK_EXTENT
-    || Math.abs(wheel.y - state.shiftY / MARK_PPM) > MARK_EXTENT)) {
+  if (beyondReach(markCtx, wheel)) {
     // (?tracks: far from you the mark is kept in the store and drawn into the tiles there are)
     if (markCtx.tracks && state.tilesOn) strokeFar(markCtx, wheel, last, alpha);
     return;
