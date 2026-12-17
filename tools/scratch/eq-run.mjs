@@ -25,7 +25,7 @@ const OUT = process.env.OUT || 'tools/scratch/ep-out';
 mkdirSync(OUT, { recursive: true });
 const say = (obj) => console.log(JSON.stringify(obj));
 const TRK = process.env.TRACKS === '1' ? '&tracks=1' : '';
-const SKIP = ['main', 'fade', 'tele', 'cost'].includes(mode) ? '' : '&skip=world,ground,car';
+const SKIP = ['main', 'fade', 'tele', 'cost', 'shots'].includes(mode) ? '' : '&skip=world,ground,car';
 
 // ---------------------------------------------------------------- page side
 /** Marks alpha reader over the tiles (or the one layer): alphaAt(x, y) in 0..255. */
@@ -148,6 +148,20 @@ async function costAt(dist) {
   return { dist, calls: calls.length, totalMs: +sum.toFixed(1), worstMs: +calls[calls.length - 1].toFixed(2),
     p95Ms: +calls[Math.floor(calls.length * 0.95)].toFixed(3),
     tiles: st.stats.tiles - before.tiles, cars: st.stats.cars - before.cars, points: st.stats.points - before.points };
+}
+
+/** Page side: the first stretch (>= 80 m) of a surface along the racing line: [from, to] or null. */
+async function findStretch(surfaceId) {
+  const g = window.__game, w = await import('/src/world/wear.ts');
+  const { racingLine } = await import('/src/ai/line.ts');
+  const line = racingLine(g.level);
+  let from = null, last = null;
+  for (let i = 0; i < line.n; i++) {
+    const p = line.pts[i], id = w.groundSurfaceAt(p.x, p.y).id;
+    if (id === surfaceId) { if (from === null) from = p.dist; last = p.dist; }
+    else if (from !== null) { if (last - from >= 80) return [from, last]; from = null; }
+  }
+  return from !== null && last - from >= 80 ? [from, last] : null;
 }
 
 /** Page side: wear along stage distances: cells present/changed, mean rut, surface ids. */
@@ -382,6 +396,36 @@ try {
         wear: await page.evaluate((a) => window.__wearAlong(a), [d - 250, d + 250]),
         store: await page.evaluate('window.__storeStats()') });
     }
+  } else if (mode === 'shots') {
+    // pictures at both phone sizes: the stage ahead with the earlier cars' tracks (at --at m), and
+    // a stretch of --salt (a surface id) turned by the cars already through
+    const AI = +opt('--ai', 5), AT = +opt('--at', 1200), SURF = opt('--surf', '');
+    let info = null;
+    for (let seed = 1; seed <= 25; seed++) {
+      await launch(page, { ai: AI, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, seed);
+      info = await page.evaluate(() => { const g = window.__game;
+        return { ahead: g.ai.filter((e) => e.car._slot < 0).length, home: (g.aiDone || []).length, finish: g.level.stage.finish }; });
+      if (info.ahead + info.home >= 3) { info.seed = seed; break; }
+    }
+    say({ what: 'launch', level, ...info });
+    await page.evaluate(injectSrc());
+    await page.evaluate(`window.__findStretch = ${findStretch.toString()}`);
+    let at = AT, stretch = null;
+    if (SURF) {
+      stretch = await page.evaluate((s) => window.__findStretch(s), SURF);
+      say({ what: 'stretch', surf: SURF, stretch });
+      if (stretch) at = Math.max(60, stretch[0] + 20);
+    }
+    await page.evaluate(() => { window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false }); });
+    await page.evaluate(teleport, [at, 70]);
+    await page.evaluate((n) => window.__rt.step(n), 240);
+    const w0 = stretch ? stretch[0] : at - 100, w1 = stretch ? stretch[1] : at + 400;
+    say({ what: 'wear', wear: await page.evaluate((a) => window.__wearAlong(a), [w0, Math.min(w1, w0 + 400)]),
+      store: await page.evaluate('window.__storeStats()') });
+    await page.screenshot({ path: `${OUT}/eq-${level}-${SURF || 'ahead'}-844x390.png` });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate((n) => window.__rt.step(n), 30);
+    await page.screenshot({ path: `${OUT}/eq-${level}-${SURF || 'ahead'}-390x844.png` });
   } else if (mode === 'extra') {
     await launch(page, { ai: 3, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, 5);
     say({ what: 'at-launch', level, shift: await page.evaluate(() => ({ shiftX: window.__game.marks.shiftX, shiftY: window.__game.marks.shiftY,
