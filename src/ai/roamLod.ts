@@ -23,7 +23,7 @@ import type { TrafficVehicle } from './types.ts';
 // nearer than FORCE_M it is driven at once
 const FAR_M = 60, STAY_M = 50, FORCE_M = 30;
 // m: another car (roaming, or parked and live) this near stops a car riding; this near, at once
-const PAIR_M = 25, PAIR_FORCE_M = 12;
+const PAIR_M = 45, PAIR_FORCE_M = 30;
 // m: a car within this of a stop line's approach (the gates look from GATE_LOOK_M) is driven
 const GATE_EXTRA_M = 15, GATE_FORCE_EXTRA_M = 5, GATE_PAST_M = 10;
 // m of route left: a bay leg's end (the drive in starts there) and a road leg's
