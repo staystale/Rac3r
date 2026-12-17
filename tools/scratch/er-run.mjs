@@ -91,6 +91,32 @@ async function windowCover([windows, extra]) {
   return out;
 }
 
+/** Page side: each car's stored passes: how many of its segments are still visible (alpha > 0.01), by the store's own fade. */
+function perCar() {
+  const tr = window.__game.marks.tracks;
+  if (!tr) return null;
+  const st = tr.store, now = tr.now(), cars = new Map();
+  for (const entry of st.byTile.values()) for (const ch of entry.chunks) {
+    let c = cars.get(ch.car);
+    if (!c) cars.set(ch.car, c = { seg: 0, vis: 0, newestAge: Infinity, oldestAge: 0 });
+    for (let i = 1; i < ch.n; i++) {
+      const t = ch.data[i * 4 + 2], packed = ch.data[i * 4 + 3], kid = Math.floor(packed / 2);
+      if (packed - kid * 2 <= 0) continue;
+      const stretch = st.kinds[kid].stretch ?? 1, age = now - t;
+      const steps = age < 90 * stretch ? 0 : Math.floor((age / stretch - 90) / 4) + 1;
+      c.seg++;
+      if (steps < 16 && (packed - kid * 2) * Math.pow(0.85, steps) >= 0.01) c.vis++;
+      c.newestAge = Math.min(c.newestAge, age);
+      c.oldestAge = Math.max(c.oldestAge, age);
+    }
+  }
+  const rows = [...cars.values()].filter((c) => c.seg > 20);
+  return { cars: rows.length, withHalfVisible: rows.filter((c) => c.vis / c.seg >= 0.5).length,
+    withNoneVisible: rows.filter((c) => c.vis === 0).length,
+    visibleShare: +(rows.reduce((a, c) => a + c.vis, 0) / Math.max(1, rows.reduce((a, c) => a + c.seg, 0))).toFixed(3),
+    oldestAgeS: Math.round(Math.max(0, ...rows.map((c) => c.oldestAge))) };
+}
+
 /** Page side: one snapshot of the world for the main run. */
 async function snap() {
   const extra = { p0: window.__p0 };
@@ -127,7 +153,7 @@ async function snap() {
   let changed = 0;
   for (const cell of wearMap.values()) if (cell.current !== cell.orig) changed++;
   return { prog: Math.round(prog), tiles: tiles ? tiles.byKey.size : null,
-    pool: tiles ? tiles.pool.length : null, stamps: game.marks.stamps, uniq, wearCells: wearMap.size,
+    pool: tiles ? tiles.pool.length : null, stamps: game.marks.stamps, perCar: window.__perCar(), uniq, wearCells: wearMap.size,
     wearChanged: changed, cover, ai, store: await window.__storeStats(), raceT: +(game.race.t || 0).toFixed(1) };
 }
 
@@ -285,9 +311,9 @@ async function launch(page, opts, seed) {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-const injectSrc = () => `window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__wearAlong = ${wearAlong.toString()}; window.__storeStats = ${storeStats.toString()}; window.__costAt = ${typeof costAt === 'function' ? costAt.toString() : 'null'};`;
+const injectSrc = () => `window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__perCar = ${perCar.toString()}; window.__wearAlong = ${wearAlong.toString()}; window.__storeStats = ${storeStats.toString()}; window.__costAt = ${typeof costAt === 'function' ? costAt.toString() : 'null'};`;
 async function injectHelpers(page) {
-  await page.evaluate(`window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__wearAlong = ${wearAlong.toString()}; window.__storeStats = ${storeStats.toString()}; window.__costAt = ${typeof costAt === 'function' ? costAt.toString() : 'null'};`);
+  await page.evaluate(`window.__reader = ${reader.toString()}; window.__windowCover = ${windowCover.toString()}; window.__snap = ${snap.toString()}; window.__perCar = ${perCar.toString()}; window.__wearAlong = ${wearAlong.toString()}; window.__storeStats = ${storeStats.toString()}; window.__costAt = ${typeof costAt === 'function' ? costAt.toString() : 'null'};`);
 }
 
 const server = await startServer();
@@ -327,6 +353,7 @@ try {
     // (fake time starts at the launch: the start countdown, then green)
     await page.evaluate(() => window.__rt.step(5));
     say({ what: 'wear-at-load', window: await page.evaluate((a) => window.__wearAlong(a), [0, 1500]) });
+    say({ what: 'percar-load', perCar: await page.evaluate('window.__perCar()') });
     await shot('start');
     const fin = info.finish, shotsAt = (fin < 5000 ? [1000, 2000, 3000] : [2000, 4000, 6000]).filter((d) => d < fin - 150);
     let frame = 0;
