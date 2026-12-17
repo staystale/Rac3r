@@ -18,10 +18,10 @@ import type { RoutePath } from './roadRoute.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import type { TrafficVehicle } from './types.ts';
 
-// m: a car rides only further than this from you and out of view: the 844x390 view's half-diagonal
-// is 20 m at rest (measured, tools/scratch/eo-frames.mjs) and the screen test adds 14 m, so 34 m, and
-// the view zooms out with speed (the test is the renderer's own); one already riding goes on while
-// it is further than STAY_M; nearer than FORCE_M it is driven at once
+// m: a car rides only further than this from you and out of view: the 844x390 view's
+// half-diagonal is 20 m at rest (measured, tools/scratch/eo-frames.mjs) and the screen test adds
+// 14 m, so 34 m, and the view zooms out with speed (the test is the renderer's own); one already
+// riding goes on while it is further than STAY_M; nearer than FORCE_M it is driven at once
 const FAR_M = 60, STAY_M = 50, FORCE_M = 30;
 // m: another car (roaming, or parked and live) this near stops a car riding; this near, at once
 // (hazardOf)
@@ -29,7 +29,8 @@ const PAIR_M = 45, PAIR_FORCE_M = 30, PAIR_NEAR_M = 20;
 // m/s: another car this much faster toward than away is coming closer
 const CLOSING_MPS = 0.5;
 // m/s: a car slower than this is standing; m: a standing car is no hazard to a carried one unless
-// it is within this of the next ROAD_AHEAD_M of its route (a car parked in a bay by the road is not)
+// it is within this of the next ROAD_AHEAD_M of its route (a car parked in a bay by the road is
+// not)
 const STANDING_MPS = 0.3, ON_PATH_M = 5, ROAD_AHEAD_M = 45;
 // m: a car within this of a stop line (the gate's cap brakes a carried car to it from further), or
 // within GATE_PAST_M past the junction's entry, is driven
