@@ -21,7 +21,7 @@ try {
     const page = await openPage(browser, server.url, LEVEL, errors, `${QUERY}&noaudio=1&skip=world,ground,car`);
     await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, seed);
     // (a stage: the draw that puts you FIRST, so every AI car starts at the line behind you and is simulated the whole stage)
-    for (let draw = 0; draw < 60; draw++) {
+    for (let draw = 0; draw < 25; draw++) {
       await page.evaluate((value) => window.__rt.seed(value), seed * 100 + draw);
       await page.evaluate(([id, ai, diff, laps]) => window.__game.launch(id, 'rally-4x4', { ai, diff, laps }), [LEVEL, AI, DIFF, LAPS]);
       await page.waitForTimeout(300);
@@ -35,7 +35,10 @@ try {
       const game = window.__game, line = racingLine(game.level);
       const stage = !!game.level.stage, finish = stage ? game.level.stage.finish : 0;
       const half = game.level.subtrack.width / 2, total = line.total;
-      window.__laps = laps; window.__es = { line, stage, finish, half, total, cars: new Map(), touches: 0, near: new Set(), t0: null, doneAt: null };
+      window.__laps = laps; let last = line.n - 1;
+      // (a stage: the first sight looks only at the stage's own points, not the stop and the ghost return leg)
+      if (stage) while (last > 0 && line.pts[last].dist > finish + 30) last--;
+      window.__es = { last, line, stage, finish, half, total, cars: new Map(), touches: 0, near: new Set(), t0: null, doneAt: null };
     }, LAPS);
     let frames = 0, done = false;
     while (frames < FRAMES && !done) {
@@ -50,7 +53,7 @@ try {
           if (!rec) { rec = { idx: -1, cum: 0, lastDist: 0, bins: new Map(), t: [], d: [], backs: 0, off: 0, n: 0, start: null }; state.cars.set(car, rec); }
           // the nearest line point near where it was (or all points the first time)
           let best = -1, bestD = 1e18;
-          const lo = rec.idx < 0 ? 0 : rec.idx - 60, hi = rec.idx < 0 ? count - 1 : rec.idx + 60;
+          const lo = rec.idx < 0 ? 0 : rec.idx - 60, hi = rec.idx < 0 ? state.last : rec.idx + 60;
           for (let k = lo; k <= hi; k++) {
             const i = ((k % count) + count) % count, dx = car.x - pts[i].x, dy = car.y - pts[i].y, d2 = dx * dx + dy * dy;
             if (d2 < bestD) { bestD = d2; best = i; }
