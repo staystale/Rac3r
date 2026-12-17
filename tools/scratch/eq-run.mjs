@@ -191,7 +191,7 @@ async function wearAlong([from, to]) {
 
 /** Page side: the sim cost of marks calls and the draw of the tiles in view. */
 function installTimers() {
-  const game = window.__game, real = window.__realNow, t = { stamp: [0, 0], fade: [0, 0], draw: [0, 0] };
+  const game = window.__game, real = window.__realNow, t = { stamp: [0, 0], fade: [0, 0], draw: [0, 0], live: [0, 0], make: [0, 0] };
   const wrap = (obj, name, key) => {
     const was = obj[name];
     obj[name] = (...args) => {
@@ -204,6 +204,14 @@ function installTimers() {
   wrap(game.marks, 'stamp', 'stamp');
   wrap(game.marks, 'fade', 'fade');
   if (game.marks.forEachTile) wrap(game.marks, 'forEachTile', 'draw');
+  if (game.marks.tracks) wrap(game.marks.tracks, 'liveMark', 'live');
+  // (the tiles made from the store: made on a level's first mark, so wrapped when they are there)
+  window.__wrapMake = () => {
+    const tiles = game.marks.tiles;
+    if (!tiles || !tiles.onMake || tiles.__wrapped) return;
+    tiles.__wrapped = true;
+    wrap(tiles, 'onMake', 'make');
+  };
   window.__ept = t;
 }
 
@@ -306,7 +314,7 @@ try {
     let frame = 0;
     const doneShots = new Set();
     while (frame < FRAMES) {
-      await page.evaluate((n) => window.__rt.step(n), 60);
+      await page.evaluate((n) => { window.__rt.step(n); if (window.__wrapMake) window.__wrapMake(); }, 60);
       frame += 60;
       const prog = await page.evaluate(() => window.__game.car._prog ?? 0);
       for (const d of shotsAt) if (prog >= d - 20 && !doneShots.has(d)) {

@@ -19,9 +19,9 @@ import {
 import type { MarkWheel } from './markwheels.ts';
 
 // m a live wheel may leave between two marks and still be one pass (a pen lifted point joins them)
-const PASS_BREAK_M = 0.5;
-// m: past this the next mark is a new pass
-const PASS_BRIDGE_M = 25;
+const PASS_BREAK_SQ = 0.5 * 0.5;
+// m (squared: 25 m): past this the next mark is a new pass
+const PASS_BRIDGE_SQ = 25 * 25;
 // px past a stroke its fade cells reach (a rubber ball's room: marks.ts noteMarked)
 const CELL_REACH_PX = 3;
 // a mark nearly gone is not drawn
@@ -107,8 +107,8 @@ function noteLiveMark(tracks: MarkTracks, livePasses: Map<string, LivePass>, whe
   last: { x: number; y: number }, alpha: number): void {
   const { store } = tracks, time = tracks.now();
   let live = livePasses.get(wheel.key);
-  const gap = live ? Math.hypot(last.x - live.endX, last.y - live.endY) : 0;
-  if (live && gap > PASS_BRIDGE_M) {
+  const gap = live ? (last.x - live.endX) ** 2 + (last.y - live.endY) ** 2 : 0;
+  if (live && gap > PASS_BRIDGE_SQ) {
     endPass(store, live.pass);
     live = undefined;
   }
@@ -119,7 +119,7 @@ function noteLiveMark(tracks: MarkTracks, livePasses: Map<string, LivePass>, whe
     alphaCount: 0 };
     livePasses.set(wheel.key, live);
     addPoint(store, pass, last.x, last.y, time, 0, live.kind);
-  } else if (gap > PASS_BREAK_M) {
+  } else if (gap > PASS_BREAK_SQ) {
     // (a skip: the pen lifted to where this mark starts)
     addPoint(store, live.pass, last.x, last.y, time, 0, live.kind);
     live.storedX = last.x;
@@ -136,7 +136,7 @@ function noteLiveMark(tracks: MarkTracks, livePasses: Map<string, LivePass>, whe
   live.endY = wheel.y;
   live.alphaSum += alpha;
   live.alphaCount++;
-  if (Math.hypot(wheel.x - live.storedX, wheel.y - live.storedY) < POINT_STEP_M) return;
+  if ((wheel.x - live.storedX) ** 2 + (wheel.y - live.storedY) ** 2 < POINT_STEP_M ** 2) return;
   addPoint(store, live.pass, wheel.x, wheel.y, time, live.alphaSum / live.alphaCount, live.kind);
   live.storedX = wheel.x;
   live.storedY = wheel.y;
