@@ -16,6 +16,7 @@ import { START_STEP } from './order.ts';
 import { beginPass, addPoint, endPass, type TrackPass } from '../world/trackline.ts';
 import type { MarkTracks } from '../marktrack.ts';
 import { LEVEL } from '../world/state.ts';
+import { lineChoiceOf } from '../ai/linechoice.ts';
 import { game } from './state.ts';
 import type { GameCar } from './state.ts';
 
@@ -74,10 +75,14 @@ function walkTracks(car: GameCar, endDist: number, stepM: number,
     Object.create(car) as GameCar;
   painter.t = { ...car.t, slipSpeedF: 0, slipSpeedR: 0 };
   painter.wheelSurf = null;
+  // ?linevary: the driver's own line choice (ai/linechoice.ts), the AI's own seed and skill
+  const traits = car._traits, choice = FIX.linevary && traits
+    ? lineChoiceOf(LEVEL, line, traits.seed, traits.skill) : null;
   let samples = 0;
   const room = line.hw - TRACK_EDGE_M;
   let prev = pts[index];
   for (let step = 1; step < count; step++) {
+    const prevIndex = index;
     index = (index + 1) % count;
     const point = pts[index];
     // (past the car, or round the line's end)
@@ -89,7 +94,9 @@ function walkTracks(car: GameCar, endDist: number, stepM: number,
       if (dist > endDist) break;
       const ease = Math.min(1, (endDist - dist) / TRACK_JOIN_M);
       const lineOff = prev.off + (point.off - prev.off) * share;
-      const off = Math.max(-room, Math.min(room, lineOff + wander(dist) * ease)) - lineOff;
+      const lean = choice ? choice(prevIndex) * (1 - share) + choice(index) * share
+        : wander(dist);
+      const off = Math.max(-room, Math.min(room, lineOff + lean * ease)) - lineOff;
       const normalX = prev.nx + (point.nx - prev.nx) * share,
         normalY = prev.ny + (point.ny - prev.ny) * share;
       painter.x = prev.x + (point.x - prev.x) * share + normalX * off;
