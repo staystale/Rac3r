@@ -318,6 +318,11 @@ try {
       say({ what: 'tele-after-6s', carProg: await page.evaluate(() => window.__game.ai.map((e) => Math.round(e.car._prog))), window: await cov() });
       await shot('tele-6s');
     }
+  } else if (mode === 'extra') {
+    await launch(page, { ai: 3, diff: 2, laps: 1, weather: { mode: 'dry', season: 2, seed: 4 } }, 5);
+    say({ what: 'at-launch', level, shift: await page.evaluate(() => ({ shiftX: window.__game.marks.shiftX, shiftY: window.__game.marks.shiftY,
+      tiles: window.__game.marks.tiles ? window.__game.marks.tiles.byKey.size : null, stamps: window.__game.marks.stamps,
+      start: [Math.round(window.__game.car.x), Math.round(window.__game.car.y)], bounds: window.__game.level.bounds, floor: window.__game.level.floor })) });
   } else if (mode === 'lines') {
     const AI = +opt('--ai', 4), FRAMES = +opt('--frames', 24000);
     for (let seed = 1; seed <= 40; seed++) {
@@ -400,6 +405,7 @@ try {
       };
       for (const stepM of [0.29, 1.3]) {
         for (let c = 0; c < cars; c++) {
+          if (stepM === 0.29 && c === 0) { if (window.gc) window.gc(); out.push({ heapBefore: performance.memory.usedJSHeapSize, cellsBefore: w.wearMap.size }); }
           const v0 = visits;
           car.prevWheels = null;
           const r = run(stepM, c);
@@ -408,6 +414,7 @@ try {
           out.push({ stepM, car: c, ms: +r.ms.toFixed(1), steps: r.steps, visits: visits - v0,
             cells: w.wearMap.size, changed });
         }
+        if (stepM === 0.29) { if (window.gc) window.gc(); out.push({ heapAfter5: performance.memory.usedJSHeapSize, cells: w.wearMap.size }); }
         // (clear between the two step sizes so each starts from the new ground)
         w.clearWear();
       }
