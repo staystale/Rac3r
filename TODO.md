@@ -8,6 +8,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
 - EO worker/tcperf: TEST CENTRE FRAME RATE (far-car LOD, bay planning spread, far decisions thinned) ?tcperf.
+- EQ worker/tracks: TYRE TRACKS AS ONE SYSTEM ?tracks (steps 1-5, 8 built and measured; NOTES "TYRE TRACKS BUILT"; owner phone test, testlist entry "tracks"; open: recorded AI lines and circuits rubbering in).
 DONE 12-16 NIGHT 2: PASS 22 (EN; worldhash 2f814c13..., simhash 5543fbb6... unchanged), ?tcfault DROPPED, driftrec + soundtest dev tools; PASS tcbusy + tcrules (EM); the garage keeps the picked version, tyres only via the shop (EK).
 NEXT, in order:
 1. TEST CENTRE FRAME RATE (owner: yes; EM merged 12-16: ?tcbusy + ?tcrules are default, BUSY_TOP 20-30): far-car kinematic LOD reusing the highway's (trafficPhys carryKinematic), bay planning one per frame, far-car decisions thinned, markcull (passing in EN). Profile: scratchpad el/ and EL's report in NOTES. Target set by the owner's phone, measured before/after.

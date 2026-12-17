@@ -36,7 +36,7 @@ Older design notes and measurements are in the git history of this file.
 | `ai/` | One AI engine. Circuits: `circuit.ts` (`createAIDriver`) with `driver*.ts` steps, `line.ts` (racing line, speed profiles), `racecraft.ts`, `traits.ts` (difficulty, personality). Highway: `weaver.ts` (`roadDriver`) with `weaver*.ts`; traffic `traffic*.ts`; the highway race flow `hwFlow*.ts`. `autodrive.ts` the scripted demo / test driver. |
 | `highwayrace.ts`, `traffic.ts`, `raceflow.ts` | Highway race rules, highway traffic, how a race ends (results, estimates, DNF). |
 | `render.ts`, `render/` | Drawing (below). |
-| `marks.ts` | The world-space skid-mark layer. A level bigger than the layer (not the endless road) keeps its marks in 256 px tiles over the whole level (`marktiles.ts`), never wiped by the window's move, at most 104 tiles, the oldest fading first. |
+| `marks.ts` | The world-space skid-mark layer. A level bigger than the layer (not the endless road) keeps its marks in 256 px tiles over the whole level (`marktiles.ts`), never wiped by the window's move, at most 104 tiles, the oldest fading first. `markwheels.ts` is its wheel list (where each wheel is and what it marks). WITH `?tracks` (below) the tiles are drawn from the tyre-track store. |
 | `hud.ts`, `hud/` | The HUD on the full-resolution canvas: `layout.js` every rectangle and tap hit-test, `gauges.js`, `laps.js`, `overlays.js`, `controls.js`, `widgets.js`, `minimap.js` (minimap + progress bar). The pause menu's HUD list (`?hudmenu=0` = the old MINIMAP row) (`menu/race.ts`, `game/menuflow.ts` hudActions) turns each display piece on or off, the FPS row too (`hud/fpstoggle.ts`, kept on the device; unset, the FPS strip shows in TEST MODE only). The finish flag (`overlays.ts drawHudFlag`) sweeps once for each new flag of the race flow, the count of flags shown kept per flow, so every race's finish shows it, not only the first of a session. |
 | `menu.ts`, `menu/` | Main menu, test mode, garage (paint, tyres), race setup and results. |
 | `input.ts` | One normalised input state from keyboard and touch; the car never sees an event. A held throttle ramps (0.26 at once, full after 1.5 s); one pressed at a standstill (under 0.5 m/s) is full at once while held - a launch. |
@@ -1683,7 +1683,7 @@ startHeld`, `carHeld`: no START_EARLY on any start). A car ahead placed at its d
 spot, every car timed from its own green (?queuefit: on a generated stage the queue carried on
 straight back past the run-up). Its tyre tracks (`game/stagetracks.ts`): each car
 already through lays its wheels' marks along the racing line, its own wander, eased onto the line
-before it. The live position (`game/stagepos.ts`): P n/N from every car's time each 20 m from its own
+before it (`?tracks`: into the store, see TYRE TRACKS AS ONE SYSTEM). The live position (`game/stagepos.ts`): P n/N from every car's time each 20 m from its own
 start, compared at the furthest split both have; N the whole field (`hud/laps.ts fieldSize`).
 THE START GANTRY'S LIGHTS (`world/startlights.ts`): the game sets the start lights each step
 (`game/order.ts stepStartLights`: the next green not yet past - yours, a stage's each later
@@ -2103,3 +2103,40 @@ in node), `df-trace.mjs`, `df-omt.mjs`, `df-tandem.mjs` (the whole event in the 
 LEAK ENDS (`?leakends`, 12-16, worker EJ, under test): `damage.ts hit` cracked the radiator and the sump from the FRONT pair's harder corner only, for every car; so a mid or rear engine (and a tail or side radiator) leaked from a nose hit and never from the tail hit that kills its engine (`enginedeath.ts` already reads the engine's own end through `leakplaces.ts sumpAt`). With the switch `leakplaces.ts leakShares` gives the radiator's share by its place (carbits radiator front = front pair; rear / sides = rear pair) and the sump's by the engine's (front = front pair; mid / rear = rear pair), `engineheat.ts crackOnHit(car, radAdd, rnd, sumpAdd)`. Off = the old path, same arithmetic order. Measured (tools/scratch/ej-enginecrash.mjs, every roster car, a wall nose first and tail first at 60 / 100 / 150 km/h): ENGINE DEATH ITSELF IS FINE FOR EVERY LAYOUT (front engines die from the nose from 60 km/h; mid and rear engines from the tail from 60 km/h, and from the nose only at 150 by the mean rule b); nothing to fix there. Karts: none in the roster. EV (tesla-m3, folks-idr) die by the same damage rules (no engine part, the seized state still applies).
 
 - Upgrades are never locked (owner 12-16): the garage's UPGRADES button and the stat sections' UPGRADE buttons and rows always open, in every mode and with ?buildlist. The version (road or series build) is the player's PICK, saved as `profile.build[carId]` (menu/buildpick.ts `isBuildPicked` / `setBuildPicked` / `pickedName`); upgrading never changes it. A save with no pick takes `atRaceLevels` (every stat at or above the race levels) once and stores it. `setSpec` (menu/garage.ts) touches the levels only when the pick changes (or a build is found below its race levels); the race gets it as `LaunchOpts.asBuild` -> `game.car.asBuild` (carclass `classMates`, grid `fieldAtBuilds`).
+
+## TYRE TRACKS AS ONE SYSTEM (`?tracks`, worker EQ)
+One global store of every car's tyre-track passes (`world/trackline.ts`), drawn into the marks tiles
+(`marktrack.ts`), replayed lazily into the wear map (`world/trackwear.ts`). Off = the old paths.
+- STORE: a pass is one wheel of one car: a polyline, a point about every metre (POINT_STEP_M), each
+  point x, y (Float32), the marks time it passed and the mark laid up to it packed as kind x 2 + alpha (16 bytes; alpha 0 = a gap, the pen lifted; the kind = colour and width, so a look change does not break a pass).
+  Cut into CHUNKS per marks tile (61 m, one point beyond each end and the points within 1 m of a
+  tile's edge also go to the neighbour), indexed `byTile` (the tiles' own key). A chunk is
+  `live` (written by a live wheel: its wear was applied as it drove: never replayed) or painted
+  at load. Capped at 48 MB (STORE_CAP_BYTES): over 90 % faded chunks go replayed or not, over the
+  cap points are refused (`store.refused`). `sweepTrackStore`, a few tiles a fade tick, frees a
+  chunk whose marks are all gone (150 s) and whose wear is done.
+- LIVE: `marks.ts stampWheel` -> `keepInStore` -> `MarkTracks.liveMark`: a point a metre per wheel
+  key; a skip of 0.5-25 m lifts the pen (an alpha 0 point), a longer one starts a new pass. The
+  alpha stored is `laidAlpha`: what the wheel's stamps (every 0.25 m, round caps) lay over each
+  other, 1 - (1 - a)^(width / 0.25 + 1), so a tile drawn from the store as one stroke looks like
+  the stamped marks. A mark beyond your reach is stamped only every FAR_MARK_STEP_M (1 m). Marks farther than the layer's reach from you (the old 302 m clamp) are now kept in the
+  store and not drawn: the tile is drawn when you come near.
+- DRAW: `MarkTiles.stored / onMake`: a tile asked for (the renderer's forEachTile) that is missing but
+  has unfaded stored marks is made and drawn from its chunks: each segment at alpha x 0.85^steps,
+  steps = floor((age - 90) / 4) + 1 (gone at 16: today's AGED_* rates), runs of one alpha in one
+  stroke, the fade cells noted with the mark's own time and steps (`noteStoredCells`). So marks fade
+  by their own pass time, oldest first, and a tile dropped by the cap comes back whole. Over
+  TILE_CAP the tile farthest from you is dropped at once (`evictFar`): the store draws it again.
+- LOAD (`game/stagetracks.ts layStoredTracks`): the same racing line + wander as before, a sample a
+  metre, no canvas painting; each wheel's point where the ground takes a mark (alpha loose x 0.6,
+  as the painted rolling wheel did); the time of a point = -(sinceStart - plan time at the distance
+  x the driver's driven ratio): when the car passed it, seen from the load (`_stageStart`,
+  `_predAt`, `_projK`; sinceStart = -_stageStart - 4 START_STEP is grid.ts placeStageCar's headS).
+- WEAR (`world/trackwear.ts`): every 0.5 s the tiles within 300 m of you holding unreplayed
+  chunks are listed nearest first; each sim step replays one car's chunks of the next tile (budget
+  0.6 ms): each stored wheel path walked at 0.45 wear cells, every point through wear.ts
+  `recordWearPoint` (the car's own rule: passCell, the 0.35 s debounce), only points inside the
+  chunk's own tile, the wear clock moved on 0.4 s per car (`bumpWearClock`) so each car is its own
+  pass. Live chunks are marked replayed (no double wear). Not replayed: the tyre (setPassTyre),
+  tyre heat (60 C), slide counts.
+- TOOLS: `tools/scratch/eq-run.mjs` (ep-run's modes + `cost`; TRACKS=1 adds &tracks=1).
