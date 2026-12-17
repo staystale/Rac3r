@@ -23,19 +23,19 @@ try {
     await page.evaluate(([id, ai, diff, laps]) => window.__game.launch(id, 'rally-4x4', { ai, diff, laps }), [LEVEL, AI, DIFF, LAPS]);
     await page.waitForTimeout(400);
     await page.evaluate(installDriver);
-    await page.evaluate(async () => {
+    await page.evaluate(async (laps) => {
       const { racingLine } = await import('/src/ai/line.ts');
       const game = window.__game, line = racingLine(game.level);
       const stage = !!game.level.stage, finish = stage ? game.level.stage.finish : 0;
       const half = game.level.subtrack.width / 2, total = line.total;
-      window.__es = { line, stage, finish, half, total, cars: new Map(), touches: 0, near: new Set(), t0: null, doneAt: null };
-    });
+      window.__laps = laps; window.__es = { line, stage, finish, half, total, cars: new Map(), touches: 0, near: new Set(), t0: null, doneAt: null };
+    }, LAPS);
     let frames = 0, done = false;
     while (frames < FRAMES && !done) {
       done = await page.evaluate((chunk) => {
         window.__rt.step(chunk);
         const state = window.__es, game = window.__game, line = state.line, pts = line.pts, count = line.n;
-        const time = game.stage ? game.stage.t : 0;
+        state.frames = (state.frames || 0) + chunk; const time = state.frames / 60;
         const seen = [];
         for (const entry of game.ai) {
           const car = entry.car;
@@ -56,7 +56,7 @@ try {
           const speed = Math.hypot(car.vx, car.vy);
           if (rec.start == null && speed > 2) rec.start = time;
           // (the sim's own clock when not a stage)
-          const clock = game.stage ? time : (game.time || window.__es.frames || 0);
+          const clock = time;
           if (rec.start != null) { rec.t.push(clock); rec.d.push(rec.cum); }
           if (Math.abs(lat + p.off) > state.half) rec.off += chunk / 60;
           rec.n++;
@@ -72,8 +72,9 @@ try {
           if (close && !state.near.has(key)) { state.touches++; state.near.add(key); }
           else if (!close) state.near.delete(key);
         }
-        const finished = state.stage ? game.stage.last != null : false;
-        return finished;
+        const need = state.stage ? state.finish - 20 : state.total * window.__laps * 0.9;
+        const recs = [...state.cars.values()], over = recs.filter((rec) => rec.cum >= need).length;
+        return recs.length > 0 && over >= recs.length - 1 && time > 30;
       }, CHUNK);
       frames += CHUNK;
     }
