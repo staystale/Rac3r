@@ -21,11 +21,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'cars started before you',
     try: 'Drive the stage. Ruts of the cars ahead are on the road far ahead as well as near, '
       + 'where they drove; the ground there is already worn (ruts, swept gravel, Dakar salt '
-      + 'turned to mud); the older the car, the fainter its marks (oldest first); a car still on '
-      + 'the stage lays marks live. Reset behind a far car: its marks are there. Try a small '
+      + 'turned to mud); the older the car, the fainter its marks (oldest first); a car '
+      + 'started 5 or more starts (30 s) before you still shows its tracks: ruts in loose ground '
+      + 'last about 20 minutes, rubber on tarmac about 7; a car still on the stage lays marks '
+      + 'live. Reset behind a far car: its marks are there. Try a small '
       + 'screen and a wide one.',
-    wrong: 'Road ahead bare of any earlier car\'s tracks, marks that all vanish together, a worn '
-      + 'line only where cars are now, a stutter as you near the cars, a rut that behaves '
+    wrong: 'Road ahead bare of any earlier car\'s tracks, marks that all vanish together, tracks '
+      + 'that never fade or pile up grey, a worn line only where cars are now, a stutter as you near the cars, a rut that behaves '
       + 'differently from your own, or anything different with the switch off.',
   },
   {

@@ -8,8 +8,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
 - (none running)
-DONE 12-17: ?tracks merged (the global tyre-track store: road ahead marked 0 % -> ~100 % on ouninpohja and Dakar, ground worn where the earlier cars drove, about +0.08 ms/frame, load faster). ASK the owner: keep painted marks longer than the real fade (cars 5+ starts ahead show none); salt mostly turns to dirt, little mud (the existing salt rule).
-DONE 12-17: ?tcperf merged (far-car carry, thinned decisions, bay plans spread: mean frame -18 % at 100 %, 0 stuck; open: a rare car far off its route, cause unknown).
+DONE 12-17: ?tracks merged (the global tyre-track store: road ahead marked 0 % -> ~100 % on ouninpohja and Dakar, ground worn where the earlier cars drove, about +0.08 ms/frame, load faster). Stored marks now last longer (owner 12-17, still ?tracks, on test): rubber on tarmac 3 x (450 s), a rut in loose ground 8 x (20 min), so a car 5+ starts ahead still shows (Dakar 1, full field: cars with marks visible 8 of 16 -> 16 of 16 at the start, the road at km 6 0.47 -> 1.0); salt mostly turns to dirt, little mud (the existing salt rule).
+DONE 12-17: ?tcperf PASSED (owner: "much better") and is the default; the switch, its testlist entry and its off paths are gone (far-car carry, thinned decisions, bay plans spread: mean frame -18 % at 100 %, 0 stuck; open: a rare car far off its route, cause unknown).
 DONE 12-16 NIGHT 2: PASS 22 (EN; worldhash 2f814c13..., simhash 5543fbb6... unchanged), ?tcfault DROPPED, driftrec + soundtest dev tools; PASS tcbusy + tcrules (EM); the garage keeps the picked version, tyres only via the shop (EK).
 NEXT, in order:
 1. Tyre tracks later steps (owner decides): recorded AI lines as data; circuits rubbering in (how dark, how fast).

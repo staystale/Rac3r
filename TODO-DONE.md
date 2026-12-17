@@ -19,6 +19,9 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## PASSED 12-17 (owner): ?tcperf (worker ER, worker/perfmarks)
+?tcperf (the Test Centre's far-car carry, thinned decisions, bay plans kept and spread: ai/roamLod.ts, docs/specs/tctraffic.md section 9) passed ("much better"). It is the default; the FIX entry, the testlist entry and every off path (isClear's old per-sample loop, the unmemoised plans, the all-cars look, the unspread wakes) are deleted. worldhash 2f814c13... and simhash 5543fbb6... totals unchanged (the Test Centre is in neither).
+
 ## THUMBNAILS PASS 12-16 (owner: "pass, do them all"; worker DY, worker/thumbsA)
 ?thumbart is the default (the mini line, the free-roam arrows, the pictures); the art list is data (assets/thumbs/art/index.json from tools/thumbart/build.mjs); 36 circuit / rallycross / oval / stadium venues have a picture each, their layouts share it (contact sheets A-batch1..4). worldhash and simhash SAME (menu only).
 
