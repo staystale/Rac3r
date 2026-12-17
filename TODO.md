@@ -7,10 +7,11 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
-- EO worker/tcperf: TEST CENTRE FRAME RATE (far-car LOD, bay planning spread, far decisions thinned) ?tcperf.
+- EQ worker/tracks: THE GLOBAL TYRE-TRACK STORE (?tracks): passes as world polylines, drawn in view, aged per pass, lazy wear replay (steps 1-5 of EP's plan).
+DONE 12-17: ?tcperf merged (far-car carry, thinned decisions, bay plans spread: mean frame -18 % at 100 %, 0 stuck; open: a rare car far off its route, cause unknown).
 DONE 12-16 NIGHT 2: PASS 22 (EN; worldhash 2f814c13..., simhash 5543fbb6... unchanged), ?tcfault DROPPED, driftrec + soundtest dev tools; PASS tcbusy + tcrules (EM); the garage keeps the picked version, tyres only via the shop (EK).
 NEXT, in order:
-1. TEST CENTRE FRAME RATE (owner: yes; EM merged 12-16: ?tcbusy + ?tcrules are default, BUSY_TOP 20-30): far-car kinematic LOD reusing the highway's (trafficPhys carryKinematic), bay planning one per frame, far-car decisions thinned, markcull (passing in EN). Profile: scratchpad el/ and EL's report in NOTES. Target set by the owner's phone, measured before/after.
+1. Tyre tracks later steps (owner decides): recorded AI lines as data; circuits rubbering in (how dark, how fast).
 2. Junction data fixes that limit 25-30 moving (EH): the west ring roundabout knot, Oak Close's single exit, car-park entrances; and what the player sees (goals near the player).
 ON TEST (owner to judge): ?tcmissions2 + ?tcexaminer (the examiner speaks in MISSION 5), ?racegrip, ?buildlist.
 LATER: Story (the CAR NOT TO SPEC launch rule, licence gating, L-plate rule, the licence accolade); championships; the finishing pass (bug sweep, then a major performance pass); multiplayer.
