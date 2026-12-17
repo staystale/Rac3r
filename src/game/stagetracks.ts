@@ -10,6 +10,11 @@
 import { racingLine } from '../ai/line.ts';
 import { lcg } from '../core/random.ts';
 import { groundAt } from '../world/wear.ts';
+import { FIX } from '../core/fixes.ts';
+import { MARK_WET } from '../world/surfaces.ts';
+import { START_STEP } from './order.ts';
+import { beginPass, addPoint, endPass, type TrackPass } from '../world/trackline.ts';
+import type { MarkTracks } from '../marktrack.ts';
 import { LEVEL } from '../world/state.ts';
 import { game } from './state.ts';
 import type { GameCar } from './state.ts';
@@ -24,6 +29,8 @@ const TRACK_BASE_M = 1, TRACK_LONG_M = 0.4, TRACK_LONG_L = 120, TRACK_SHORT_M = 
 // racing line's own spacing (~1.5 m) every joint of two strokes doubled up into a dark bar across
 // the rut - the owner's "strange horizontal lines" (round202).
 const TRACK_STAMP_M = 0.25;
+// ?tracks: the stored wheels' points are POINT_STEP_M apart (world/trackline.ts), not stamps
+const TRACK_STORE_STEP_M = 1;
 // m: kept this far inside the road's edge
 const TRACK_EDGE_M = 1;
 
@@ -48,12 +55,16 @@ function wanderOf(seed: number): (dist: number) => number {
 }
 
 /**
- * Lays one car's tracks from the start line to a stage distance.
+ * Walks a car's tracks from the start line to a stage distance: its position on the racing line
+ * plus its own wander, every `stepM`.
  * @param car the car (its marks carry on from these)
  * @param endDist the stage distance its tracks run to, m
- * @returns the marks stamped
+ * @param stepM m between two samples
+ * @param onSample called with the painted body (placed, on its ground) and its stage distance
+ * @returns the samples
  */
-function layTracks(car: GameCar, endDist: number): number {
+function walkTracks(car: GameCar, endDist: number, stepM: number,
+  onSample: (painter: GameCar, dist: number) => void): number {
   const line = racingLine(LEVEL), pts = line.pts, count = line.n;
   let index = 0;
   for (let i = 1; i < count; i++) if (pts[i].dist < pts[index].dist) index = i;
@@ -63,7 +74,7 @@ function layTracks(car: GameCar, endDist: number): number {
     Object.create(car) as GameCar;
   painter.t = { ...car.t, slipSpeedF: 0, slipSpeedR: 0 };
   painter.wheelSurf = null;
-  let stamps = 0;
+  let samples = 0;
   const room = line.hw - TRACK_EDGE_M;
   let prev = pts[index];
   for (let step = 1; step < count; step++) {
@@ -71,8 +82,8 @@ function layTracks(car: GameCar, endDist: number): number {
     const point = pts[index];
     // (past the car, or round the line's end)
     if (point.dist < prev.dist || prev.dist >= endDist) break;
-    // every TRACK_STAMP_M between two of the line's points
-    const span = point.dist - prev.dist, parts = Math.max(1, Math.ceil(span / TRACK_STAMP_M));
+    // every stepM between two of the line's points
+    const span = point.dist - prev.dist, parts = Math.max(1, Math.ceil(span / stepM));
     for (let part = 1; part <= parts; part++) {
       const share = part / parts, dist = prev.dist + span * share;
       if (dist > endDist) break;
@@ -85,12 +96,59 @@ function layTracks(car: GameCar, endDist: number): number {
       painter.y = prev.y + (point.y - prev.y) * share + normalY * off;
       painter.heading = Math.atan2(point.y - prev.y, point.x - prev.x);
       painter.surface = groundAt(painter.x, painter.y).surface as GameCar['surface'];
-      game.marks.stamp(game.marks.wheelsOf(painter));
-      stamps++;
+      onSample(painter, dist);
+      samples++;
     }
     prev = point;
   }
-  return stamps;
+  return samples;
+}
+
+/**
+ * Lays one car's tracks from the start line to a stage distance, stamped into the marks layer.
+ * @param car the car
+ * @param endDist the stage distance its tracks run to, m
+ * @returns the marks stamped
+ */
+function layTracks(car: GameCar, endDist: number): number {
+  return walkTracks(car, endDist, TRACK_STAMP_M,
+    (painter) => game.marks.stamp(game.marks.wheelsOf(painter)));
+}
+
+/**
+ * ?tracks: lays one car's tracks into the tyre-track store (no canvas painting): each wheel's
+ * path a point a metre where its ground takes a mark, each point with the time the car passed it
+ * (its start interval and its pace: before the green it is negative), so the marks fade by their
+ * own age.
+ * @param car the car
+ * @param endDist the stage distance its tracks run to, m
+ * @param tracks the store's marks side
+ * @returns the samples walked
+ */
+function layStoredTracks(car: GameCar, endDist: number, tracks: MarkTracks): number {
+  const passes: (TrackPass | null)[] = [null, null, null, null];
+  // (its time since its start when you were first placed: grid.ts placeStageCar's headS)
+  const sinceStart = -(car._stageStart ?? 0) - 4 * START_STEP, pace = car._projK ?? 1;
+  const base = tracks.now(), store = tracks.store;
+  const samples = walkTracks(car, endDist, TRACK_STORE_STEP_M, (painter, dist) => {
+    const time = base - Math.max(0, sinceStart - (car._predAt ? car._predAt(dist) * pace : 0));
+    const wheels = game.marks.wheelsOf(painter);
+    for (let slot = 0; slot < wheels.length; slot++) {
+      const wheel = wheels[slot], mark = wheel.mark;
+      if (!mark || mark === MARK_WET) {
+        if (passes[slot]) endPass(store, passes[slot]!);
+        passes[slot] = null;
+        continue;
+      }
+      const pass = passes[slot]
+        || (passes[slot] = beginPass(parseInt(wheel.key, 10), slot, false));
+      const kind = tracks.kindFor(mark, wheel.width);
+      addPoint(store, pass, wheel.x, wheel.y, time, tracks.laidAlpha(mark.alpha * 0.6, kind),
+        kind);
+    }
+  });
+  for (const pass of passes) if (pass) endPass(store, pass);
+  return samples;
 }
 
 /**
@@ -101,10 +159,13 @@ function layTracks(car: GameCar, endDist: number): number {
 export function layStageTracks(): number {
   const began = performance.now();
   if (!LEVEL.stage) return 0;
+  const tracks = FIX.tracks ? game.marks.tracks : null;
+  const lay = (car: GameCar, endDist: number) => tracks ? layStoredTracks(car, endDist, tracks)
+    : layTracks(car, endDist);
   for (const entry of game.ai) {
     const car = entry.car;
-    if ((car._slot ?? 0) < 0 && car._prog != null) layTracks(car, car._prog);
+    if ((car._slot ?? 0) < 0 && car._prog != null) lay(car, car._prog);
   }
-  for (const car of game.aiDone || []) layTracks(car, LEVEL.stage.finish);
+  for (const car of game.aiDone || []) lay(car, LEVEL.stage.finish);
   return performance.now() - began;
 }

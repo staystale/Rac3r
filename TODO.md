@@ -7,7 +7,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
-- EQ worker/tracks: THE GLOBAL TYRE-TRACK STORE (?tracks): passes as world polylines, drawn in view, aged per pass, lazy wear replay (steps 1-5 of EP's plan).
+- (none running)
+DONE 12-17: ?tracks merged (the global tyre-track store: road ahead marked 0 % -> ~100 % on ouninpohja and Dakar, ground worn where the earlier cars drove, about +0.08 ms/frame, load faster). ASK the owner: keep painted marks longer than the real fade (cars 5+ starts ahead show none); salt mostly turns to dirt, little mud (the existing salt rule).
 DONE 12-17: ?tcperf merged (far-car carry, thinned decisions, bay plans spread: mean frame -18 % at 100 %, 0 stuck; open: a rare car far off its route, cause unknown).
 DONE 12-16 NIGHT 2: PASS 22 (EN; worldhash 2f814c13..., simhash 5543fbb6... unchanged), ?tcfault DROPPED, driftrec + soundtest dev tools; PASS tcbusy + tcrules (EM); the garage keeps the picked version, tyres only via the shop (EK).
 NEXT, in order:

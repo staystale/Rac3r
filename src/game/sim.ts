@@ -18,6 +18,7 @@ import { applyGround } from "../world/wear.ts";
 import { clampWorld } from "../world/crossings.ts";
 import { crossingOf, onGround } from "../world/crossinggeo.ts";
 import { stampCrossingMarks } from "../marks.ts";
+import { stepTrackWear } from "../world/trackwear.ts";
 import { takeThrownPlanks } from "../world/marshalbox.ts";
 import { throwParts, stepParts, SPARE_CORNER } from "../world/debris.ts";
 import { trackSpotOf } from "../world/trackunder.ts";
@@ -679,5 +680,7 @@ export function stepTyreMarks(tcars: TrafficVehicle[]) {
   if (!rolling(game.car)) stampTyres(game.car);
   stampTrailers(tcars);
   game.marks.fade(PHYSICS_STEP_SECONDS);
+  // ?tracks: the stored passes near you change the ground, a little a step
+  stepTrackWear(game.marks.tracks, game.car.x, game.car.y);
   stepWetTrails(PHYSICS_STEP_SECONDS);
 }

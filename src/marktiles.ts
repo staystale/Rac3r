@@ -28,8 +28,18 @@ export interface MarkTile {
   forced: boolean;   // fading out early to stay within TILE_CAP
 }
 
-/** A level's tiles, by key, and the cleared ones kept for reuse. */
-export interface MarkTiles { byKey: Map<number, MarkTile>; pool: MarkTile[] }
+/**
+ * A level's tiles, by key, and the cleared ones kept for reuse. WITH THE TRACK STORE (?tracks,
+ * marktrack.ts) a tile that is missing but has stored tracks is made and drawn from them when
+ * asked for (stored, onMake), the tiles over the cap are dropped at once, the farthest from
+ * the player first (focus: layer px), since the store draws them again, and onTick sweeps the
+ * store.
+ */
+export interface MarkTiles {
+  byKey: Map<number, MarkTile>; pool: MarkTile[];
+  stored?: (key: number) => boolean; onMake?: (tile: MarkTile) => void;
+  onTick?: (clock: number) => void; focus?: number[];
+}
 
 /** The aged fade's timing (marks.ts): when a cell starts, each step's wait and alpha, how many. */
 export interface TileFade { fromS: number; stepS: number; steps: number; alpha: number }
@@ -42,7 +52,7 @@ export function createMarkTiles(): MarkTiles {
   return { byKey: new Map(), pool: [] };
 }
 
-const keyOf = (tileX: number, tileY: number) => (tileX + KEY_OFFSET) * KEY_SPAN + tileY
+export const keyOf = (tileX: number, tileY: number) => (tileX + KEY_OFFSET) * KEY_SPAN + tileY
   + KEY_OFFSET;
 
 /**
@@ -68,6 +78,7 @@ function makeTile(tiles: MarkTiles, tileX: number, tileY: number): MarkTile {
   tile.tileY = tileY;
   tile.forced = false;
   tiles.byKey.set(keyOf(tileX, tileY), tile);
+  if (tiles.onMake) tiles.onMake(tile);
   return tile;
 }
 
@@ -97,18 +108,31 @@ export function clearMarkTiles(tiles: MarkTiles): void {
  * @param box the box: low x, low y, high x, high y (layer px, unwrapped)
  * @param make make the missing tiles
  * @param draw called with each tile
+ * @param fromStore also make a tile the track store holds marks for (?tracks)
  */
 export function forTilesIn(tiles: MarkTiles, box: number[], make: boolean,
-  draw: (tile: MarkTile) => void): void {
+  draw: (tile: MarkTile) => void, fromStore = true): void {
   const [lowX, lowY, highX, highY] = box;
   for (let tileY = Math.floor(lowY / TILE_PX); tileY <= Math.floor(highY / TILE_PX); tileY++) {
     for (let tileX = Math.floor(lowX / TILE_PX); tileX <= Math.floor(highX / TILE_PX); tileX++) {
-      const tile = tiles.byKey.get(keyOf(tileX, tileY))
-        || (make ? makeTile(tiles, tileX, tileY) : null);
+      const key = keyOf(tileX, tileY);
+      const wanted = make || (fromStore && tiles.stored && tiles.stored(key));
+      const tile = tiles.byKey.get(key) || (wanted ? makeTile(tiles, tileX, tileY) : null);
       if (tile) draw(tile);
     }
   }
 }
+
+/**
+ * Is there a tile at a layer px point?
+ * @param tiles the tiles
+ * @param pixelX layer x, px (unwrapped)
+ * @param pixelY layer y, px
+ * @returns true when there is one
+ */
+export const hasTileAt = (tiles: MarkTiles, pixelX: number, pixelY: number): boolean =>
+  tiles.byKey.has(
+    keyOf(Math.floor(pixelX / TILE_PX), Math.floor(pixelY / TILE_PX)));
 
 /**
  * Strokes a segment (layer px, unwrapped) on every tile it touches, in the style of `style`.
@@ -116,13 +140,14 @@ export function forTilesIn(tiles: MarkTiles, box: number[], make: boolean,
  * @param style the context holding the stroke's style and width (marks.ts strokeMark)
  * @param from the [x, y] start
  * @param dest the [x, y] end
+ * @param make make the tiles it touches where missing (false: only the ones there are)
  */
 export function strokeTiles(tiles: MarkTiles, style: CanvasRenderingContext2D, from: number[],
-  dest: number[]): void {
+  dest: number[], make = true): void {
   const reach = style.lineWidth;
   const box = [Math.min(from[0], dest[0]) - reach, Math.min(from[1], dest[1]) - reach,
     Math.max(from[0], dest[0]) + reach, Math.max(from[1], dest[1]) + reach];
-  forTilesIn(tiles, box, true, (tile) => {
+  forTilesIn(tiles, box, make, (tile) => {
     const offX = tile.tileX * TILE_PX, offY = tile.tileY * TILE_PX, ctx = tile.ctx;
     ctx.strokeStyle = style.strokeStyle;
     ctx.lineWidth = reach;
@@ -130,7 +155,7 @@ export function strokeTiles(tiles: MarkTiles, style: CanvasRenderingContext2D, f
     ctx.moveTo(from[0] - offX, from[1] - offY);
     ctx.lineTo(dest[0] - offX, dest[1] - offY);
     ctx.stroke();
-  });
+  }, make);
 }
 
 /**
@@ -156,9 +181,10 @@ export function dotTiles(tiles: MarkTiles, fill: string, centre: number[], radiu
  * @param tiles the tiles
  * @param box low x, low y, high x, high y (layer px, unwrapped)
  * @param clock s of marks time now
+ * @param make make the tiles where missing
  */
-export function noteTiles(tiles: MarkTiles, box: number[], clock: number): void {
-  forTilesIn(tiles, box, true, (tile) => {
+export function noteTiles(tiles: MarkTiles, box: number[], clock: number, make = true): void {
+  forTilesIn(tiles, box, make, (tile) => {
     const offX = tile.tileX * TILE_PX, offY = tile.tileY * TILE_PX;
     const cell = (value: number) => Math.max(0, Math.min(TILE_CELLS - 1,
       Math.floor(value / CELL_PX)));
@@ -172,7 +198,53 @@ export function noteTiles(tiles: MarkTiles, box: number[], clock: number): void 
     }
     tile.newest = clock;
     tile.forced = false;
-  });
+  }, make);
+}
+
+/**
+ * Notes a box's fade cells as marked at a time that has already begun to fade (a tile drawn from
+ * the track store): a cell keeps its newest time and the fade steps that time has done.
+ * @param tile the tile
+ * @param box low x, low y, high x, high y (layer px, unwrapped)
+ * @param time marks time of the mark, s
+ * @param steps the fade steps its age has done
+ */
+export function noteStoredCells(tile: MarkTile, box: number[], time: number, steps: number): void {
+  const offX = tile.tileX * TILE_PX, offY = tile.tileY * TILE_PX;
+  const cell = (value: number) => Math.max(0, Math.min(TILE_CELLS - 1,
+    Math.floor(value / CELL_PX)));
+  for (let row = cell(box[1] - offY); row <= cell(box[3] - offY); row++) {
+    for (let col = cell(box[0] - offX); col <= cell(box[2] - offX); col++) {
+      const index = row * TILE_CELLS + col;
+      if (tile.live.has(index) && tile.cellT[index] >= time) continue;
+      tile.cellT[index] = time;
+      tile.cellStep[index] = steps;
+      tile.live.add(index);
+    }
+  }
+  if (time > tile.newest) tile.newest = time;
+}
+
+/**
+ * Over TILE_CAP with the track store: the tile farthest from the player goes at once (the store
+ * draws it again when it is in view).
+ * @param tiles the tiles
+ * @param focus the player's layer px
+ */
+function evictFar(tiles: MarkTiles, focus: number[]) {
+  while (tiles.byKey.size > TILE_CAP) {
+    let far: MarkTile | null = null, farSq = -1;
+    for (const tile of tiles.byKey.values()) {
+      const away = ((tile.tileX + 0.5) * TILE_PX - focus[0]) ** 2
+        + ((tile.tileY + 0.5) * TILE_PX - focus[1]) ** 2;
+      if (away > farSq) {
+        far = tile;
+        farSq = away;
+      }
+    }
+    if (!far) return;
+    dropTile(tiles, far);
+  }
 }
 
 /**
@@ -197,7 +269,9 @@ function forceOldest(tiles: MarkTiles) {
  * @param fade the aged fade's timing
  */
 export function fadeTiles(tiles: MarkTiles, clock: number, fade: TileFade): void {
-  forceOldest(tiles);
+  if (tiles.onTick) tiles.onTick(clock);
+  if (tiles.focus) evictFar(tiles, tiles.focus);
+  else forceOldest(tiles);
   for (const tile of [...tiles.byKey.values()]) {
     const ctx = tile.ctx;
     ctx.save();

@@ -100,6 +100,14 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?tracks=1 (owner 12-16, TYRE TRACKS AS ONE GLOBAL SYSTEM): every car's tyre tracks are kept
+  // as lines in one store (world/trackline.ts) - the cars already through a stage are laid at load
+  // with their real pass times, the cars on track write theirs live; a tile of the marks layer
+  // coming into view is drawn from the store (marktrack.ts), each mark fading by its own pass
+  // time, oldest first; the wear map replays a stored pass lazily when you come within 300 m
+  // (world/trackwear.ts) so ruts, swept gravel and salt turned to mud act as for a car driving
+  // it; off, everything as before
+  tracks: atLoad('tracks'),
   // ?driftrec=1 (with ?report=1; owner 12-15, drift round 6 step 1; a DEV TOOL, not part of the
   // game, owner 12-16): your qualifying runs are recorded (game/driftrec.ts) and each posted ONCE
   // at its end as a "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns
