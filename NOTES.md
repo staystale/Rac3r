@@ -324,6 +324,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- OWNER 12-17: Dakar mud patches pop on a zoom change - must follow the terrain's zoom-change fix; every track card shows its length where possible (some rally stages do not). Both on the TODO (credits low).
 - OWNER 12-17: the longer-lasting tyre marks look right. Laid tracks must change the terrain and surface as a car would (built: the lazy wear replay). DAKAR LINE VARIETY: 20 AI should not all drive the exact same line; close and mostly overlapping is fine, but each driver picks its own line within the open ground (one AI rule from the ground's width, not per track); the laid tracks follow the same per-driver choice.
 - TEST CENTRE TRAFFIC (owner 12-17): "it's fine" - no extra traffic sent near the player, random destinations stay; the road-layout fixes for 25-30 (west roundabout knot, Oak Close single exit, car park entrances) are optional, not needed now. ?tcperf: "much better" (pass asked).
 - OWNER 12-17 MORNING: tyre marks may stay visible LONGER than the real fade if it is cheap (the laid/stored ones, so cars far ahead still show tracks); Dakar salt wear is fine as is; race tyres are ALWAYS offered in the shop - only the PRICE holds you back (no upgrade-level gate).
