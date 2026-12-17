@@ -6,7 +6,6 @@
 // parks with the racers' one parking machine (driverPark.ts, through a ParkHost): engine off in the
 // bay (standing.ts). A parked car stays until the site wakes it (ai/roamBalance.ts), then backs out
 // and roams again. Bay cars the level parked are woken the same way and become roaming cars.
-import { FIX } from '../core/fixes.ts';
 import { reset } from '../vehicle.ts';
 import type { Level } from '../world/types.ts';
 import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
@@ -192,9 +191,9 @@ function chooseLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): 
 function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]):
   { goal: number; isPark: boolean } {
   const wantsBay = world.draw() < (world.level.learners?.parkShare ?? 0)
-    && world.clock >= world.planAt && (!FIX.tcperf || mayPlan(world));
+    && world.clock >= world.planAt && mayPlan(world);
   if (wantsBay) world.planAt = world.clock + PLAN_GAP_S;
-  if (wantsBay && FIX.tcperf) notePlan(world);
+  if (wantsBay) notePlan(world);
   const pick = wantsBay && !parkStateOf(roamCar.host).pick
     ? planPark(roamCar.host, roamCar.car as unknown as AiCar,
       { cars: cars as unknown as AiCar[] } as never) : null;
@@ -306,19 +305,19 @@ function takeLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): vo
 }
 
 /**
- * Notes the car's place on its route and its nodes (?tcperf: a far car's on every few steps only).
+ * Notes the car's place on its route and its nodes (a far car's on every few steps only).
  * @param world the roaming traffic
  * @param roamCar the car
  * @param route its route
  */
 function notePlace(world: RoamWorld, roamCar: RoamCar, route: RoutePath): void {
-  if (FIX.tcperf && !isDue(world, roamCar)) return;
+  if (!isDue(world, roamCar)) return;
   roamCar.at = placeOn(route, roamCar.car.x, roamCar.car.y, roamCar.at);
   noteNodes(world, roamCar);
 }
 
 /**
- * The drive along the route: the tyres' physics, or (?tcperf) a far, free car carried along it
+ * The drive along the route: the tyres' physics, or a far, free car carried along it
  * (ai/roamLod.ts).
  * @param world the roaming traffic
  * @param roamCar the car
@@ -328,7 +327,7 @@ function notePlace(world: RoamWorld, roamCar: RoamCar, route: RoutePath): void {
  */
 function driveOrRide(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], cap: number,
   dt: number): void {
-  if (FIX.tcperf && rideFar(world, roamCar, cars, cap, dt)) return;
+  if (rideFar(world, roamCar, cars, cap, dt)) return;
   driveRoute(roamCar, cap, dt);
 }
 
@@ -430,13 +429,10 @@ function isOverdue(world: RoamWorld, roamCar: RoamCar): boolean {
  */
 function stepOne(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], dt: number): void {
   const car = roamCar.car;
-  let cap: number;
-  if (FIX.tcperf) {
-    // (the cars within 45 m only, and a far car's decision every few steps: ai/roamLod.ts)
-    noteFar(world, roamCar);
-    cap = keptCap(world, roamCar)
-      ?? keepCap(world, roamCar, pathCap(world, roamCar, carsNear(world, roamCar, cars)));
-  } else cap = pathCap(world, roamCar, cars);
+  // (the cars within 45 m only, and a far car's decision every few steps: ai/roamLod.ts)
+  noteFar(world, roamCar);
+  let cap = keptCap(world, roamCar)
+    ?? keepCap(world, roamCar, pathCap(world, roamCar, carsNear(world, roamCar, cars)));
   roamCar.blocked = cap < 0.5;
   roamCar.host.state.t = world.clock;
   const out = parkMarked(roamCar.host, car as unknown as AiCar,
@@ -538,13 +534,13 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
  * @param ctx the traffic
  * @param dt the step, s
  * @param player the player's car
- * @param visible the renderer's screen test (?tcperf: a car out of view may be carried)
+ * @param visible the renderer's screen test (a car out of view may be carried)
  */
 export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle,
   visible?: (x: number, y: number) => boolean): void {
   const world = ctx.roam;
   if (!world) return;
-  if (FIX.tcperf) beginLod(world, ctx, player, visible);
+  beginLod(world, ctx, player, visible);
   world.clock += dt;
   const cars = world.scratch;
   cars.length = 0;

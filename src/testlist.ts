@@ -21,11 +21,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'cars started before you',
     try: 'Drive the stage. Ruts of the cars ahead are on the road far ahead as well as near, '
       + 'where they drove; the ground there is already worn (ruts, swept gravel, Dakar salt '
-      + 'turned to mud); the older the car, the fainter its marks (oldest first); a car still on '
-      + 'the stage lays marks live. Reset behind a far car: its marks are there. Try a small '
+      + 'turned to mud); the older the car, the fainter its marks (oldest first); a car '
+      + 'started 5 or more starts (30 s) before you still shows its tracks: ruts in loose ground '
+      + 'last about 20 minutes, rubber on tarmac about 7; a car still on the stage lays marks '
+      + 'live. Reset behind a far car: its marks are there. Try a small '
       + 'screen and a wide one.',
-    wrong: 'Road ahead bare of any earlier car\'s tracks, marks that all vanish together, a worn '
-      + 'line only where cars are now, a stutter as you near the cars, a rut that behaves '
+    wrong: 'Road ahead bare of any earlier car\'s tracks, marks that all vanish together, tracks '
+      + 'that never fade or pile up grey, a worn line only '
+      + 'where cars are now, a stutter as you near the cars, a rut that behaves '
       + 'differently from your own, or anything different with the switch off.',
   },
   {
@@ -84,19 +87,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'staying up after it, a keep-left minor you did not earn (turning at a junction, '
       + 'overtaking a parked car), paint that is heavy or in the wrong place, the bollard on the '
       + 'road you drive, or anything different with the switch off.',
-  },
-  {
-    id: 'tcperf',
-    added: '2026-12-16',
-    name: 'Test Centre at full traffic: a lighter load',
-    where: 'Test link + &tcperf=1 (Test Centre, TRAFFIC slider at the top)',
-    try: 'Drive about the site at full traffic: the frame rate should be better than without the '
-      + 'switch, and the other cars should drive just as before: keep left, give way, park, '
-      + 'queue. Cars you cannot see are carried along their roads; they take over normally as '
-      + 'you come near. Watch the road ahead round a bend as you arrive at it.',
-    wrong: 'A car that jumps, leaves the road or slides when it comes into view, a car that '
-      + 'stops dead or drives through another, fewer cars about than without the switch, a '
-      + 'hitch when a car parks or leaves a bay, or a slower frame rate.',
   },
   {
     id: 'buildlist',

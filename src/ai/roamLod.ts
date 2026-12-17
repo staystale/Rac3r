@@ -1,4 +1,4 @@
-// ai/roamLod.ts - THE ROAMING CARS' LEVEL OF DETAIL (?tcperf, docs/specs/tctraffic.md): the
+// ai/roamLod.ts - THE ROAMING CARS' LEVEL OF DETAIL (docs/specs/tctraffic.md): the
 // highway's own rule (ai/trafficStep.ts assignPhys, ai/trafficPhys.ts carryKinematic) for the
 // roaming traffic. A car that nothing can touch - out of view, far from you, alone on a road leg -
 // is CARRIED along its route at its planned speed (x, y, heading, vx, vy, yaw rate and wheel set
@@ -8,7 +8,7 @@
 // for its speed, the yaw rate and wheel the road needs) where the road runs straight, or at once
 // when it must (you come into view, a car near, a stop line ahead). The far cars' other work is
 // thinned the same way: they look at the cars within NEAR_CAR_M only, and decide every
-// DECIDE_EVERY-th step. Off (?tcperf off) none of this runs.
+// DECIDE_EVERY-th step.
 import { gearFor } from './trafficSpawn.ts';
 import { parkStateOf } from './driverPark.ts';
 import { rolling } from '../roll.ts';

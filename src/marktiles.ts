@@ -24,6 +24,7 @@ const KEY_OFFSET = 32768, KEY_SPAN = 65536;
 export interface MarkTile {
   canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tileX: number; tileY: number;
   cellT: Float64Array; cellStep: Uint8Array; live: Set<number>;
+  cellStretch: Uint8Array;   // how many times the base life a cell's newest mark lasts (?tracks)
   newest: number;   // s of marks time: the newest mark laid in it
   forced: boolean;   // fading out early to stay within TILE_CAP
 }
@@ -72,6 +73,7 @@ function makeTile(tiles: MarkTiles, tileX: number, tileY: number): MarkTile {
     ctx.lineCap = 'round';
     tile = { canvas, ctx, tileX, tileY, cellT: new Float64Array(TILE_CELLS * TILE_CELLS),
       cellStep: new Uint8Array(TILE_CELLS * TILE_CELLS), live: new Set(), newest: 0,
+      cellStretch: new Uint8Array(TILE_CELLS * TILE_CELLS).fill(1),
       forced: false };
   }
   tile.tileX = tileX;
@@ -182,8 +184,10 @@ export function dotTiles(tiles: MarkTiles, fill: string, centre: number[], radiu
  * @param box low x, low y, high x, high y (layer px, unwrapped)
  * @param clock s of marks time now
  * @param make make the tiles where missing
+ * @param stretch how many times the base life the mark lasts
  */
-export function noteTiles(tiles: MarkTiles, box: number[], clock: number, make = true): void {
+export function noteTiles(tiles: MarkTiles, box: number[], clock: number, make = true,
+  stretch = 1): void {
   forTilesIn(tiles, box, make, (tile) => {
     const offX = tile.tileX * TILE_PX, offY = tile.tileY * TILE_PX;
     const cell = (value: number) => Math.max(0, Math.min(TILE_CELLS - 1,
@@ -193,6 +197,7 @@ export function noteTiles(tiles: MarkTiles, box: number[], clock: number, make =
         const index = row * TILE_CELLS + col;
         tile.cellT[index] = clock;
         tile.cellStep[index] = 0;
+        tile.cellStretch[index] = stretch;
         tile.live.add(index);
       }
     }
@@ -208,8 +213,10 @@ export function noteTiles(tiles: MarkTiles, box: number[], clock: number, make =
  * @param box low x, low y, high x, high y (layer px, unwrapped)
  * @param time marks time of the mark, s
  * @param steps the fade steps its age has done
+ * @param stretch how many times the base life the mark lasts
  */
-export function noteStoredCells(tile: MarkTile, box: number[], time: number, steps: number): void {
+export function noteStoredCells(tile: MarkTile, box: number[], time: number, steps: number,
+  stretch: number): void {
   const offX = tile.tileX * TILE_PX, offY = tile.tileY * TILE_PX;
   const cell = (value: number) => Math.max(0, Math.min(TILE_CELLS - 1,
     Math.floor(value / CELL_PX)));
@@ -219,6 +226,7 @@ export function noteStoredCells(tile: MarkTile, box: number[], time: number, ste
       if (tile.live.has(index) && tile.cellT[index] >= time) continue;
       tile.cellT[index] = time;
       tile.cellStep[index] = steps;
+      tile.cellStretch[index] = stretch;
       tile.live.add(index);
     }
   }
@@ -279,7 +287,8 @@ export function fadeTiles(tiles: MarkTiles, clock: number, fade: TileFade): void
     ctx.fillStyle = `rgba(0,0,0,${fade.alpha})`;
     for (const index of tile.live) {
       const step = tile.cellStep[index];
-      if (!tile.forced && clock - tile.cellT[index] < fade.fromS + step * fade.stepS) continue;
+      if (!tile.forced && clock - tile.cellT[index]
+        < (fade.fromS + step * fade.stepS) * tile.cellStretch[index]) continue;
       const x = (index % TILE_CELLS) * CELL_PX, y = Math.floor(index / TILE_CELLS) * CELL_PX;
       if (step + 1 >= fade.steps) {
         ctx.clearRect(x, y, CELL_PX, CELL_PX);

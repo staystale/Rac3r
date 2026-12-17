@@ -7,7 +7,6 @@ import { STEER_MAX } from '../vehicle.ts';
 import type { Bay } from '../world/bays.ts';
 import type { Solid } from '../world/types.ts';
 import type { AiSpec } from './types.ts';
-import { FIX } from '../core/fixes.ts';
 
 // m kept clear of a parked car (tried widest first); m the approach line backs off the aisle's far
 // side; the arc's radius as a share of the car's smallest
@@ -231,7 +230,8 @@ export function planIn(bay: Bay, bays: Bay[], car: PlanCar, side: number,
 export interface Pose { x: number; y: number; heading: number }
 
 /**
- * Whether a car at a pose stands clear of the solids near it (its footprint sampled).
+ * Whether a car at a pose stands clear of the solids near it (its footprint sampled; each solid's
+ * turn is worked out once, not at every sample point).
  * @param pose the rear axle's pose
  * @param car the car
  * @param solids the solids near
@@ -239,33 +239,6 @@ export interface Pose { x: number; y: number; heading: number }
  * @returns true when clear
  */
 function isClear(pose: Pose, car: PlanCar, solids: Solid[], margin = 0.1): boolean {
-  if (FIX.tcperf) return isClearBySolid(pose, car, solids, margin);
-  const cos = Math.cos(pose.heading), sin = Math.sin(pose.heading);
-  const midX = pose.x + cos * car.rearToMiddleM, midY = pose.y + sin * car.rearToMiddleM;
-  const alongN = Math.ceil(car.lenM / SAMPLE_M), acrossN = Math.ceil(car.widM / SAMPLE_M);
-  for (let i = 0; i <= alongN; i++) for (let j = 0; j <= acrossN; j++) {
-    const along = (i / alongN - 0.5) * car.lenM, across = (j / acrossN - 0.5) * car.widM;
-    const pointX = midX + cos * along - sin * across, pointY = midY + sin * along + cos * across;
-    for (const solid of solids) {
-      const offX = pointX - solid.x, offY = pointY - solid.y;
-      const solidCos = Math.cos(solid.rot), solidSin = Math.sin(solid.rot);
-      if (Math.abs(offX * solidCos + offY * solidSin) < solid.w / 2 + margin
-        && Math.abs(-offX * solidSin + offY * solidCos) < solid.h / 2 + margin) return false;
-    }
-  }
-  return true;
-}
-
-/**
- * isClear, a solid at a time (?tcperf): the same answer (a car is clear when no sample point is
- * inside any solid), with each solid's turn worked out once, not at every sample point.
- * @param pose the car's pose
- * @param car the car
- * @param solids the solids near
- * @param margin m kept clear all round
- * @returns true when clear
- */
-function isClearBySolid(pose: Pose, car: PlanCar, solids: Solid[], margin: number): boolean {
   const cos = Math.cos(pose.heading), sin = Math.sin(pose.heading);
   const midX = pose.x + cos * car.rearToMiddleM, midY = pose.y + sin * car.rearToMiddleM;
   const alongN = Math.ceil(car.lenM / SAMPLE_M), acrossN = Math.ceil(car.widM / SAMPLE_M);

@@ -382,13 +382,13 @@ turn: 30 cars choosing at once in the first frame stalled it 2.7 s at x4, 0.85 s
 Browser (eh-frames.mjs, 844x390, CPU x4, 20 s, two rounds): today (?tcbusy, 10-12 moving) median 18.3 / 34.8 ms, p95
 36.7 / 52.2, worst gap 124 / 127; ?tcrules with 30 moving median 35.6 / 35.8, p95 88.7 / 71.7, worst gap 853 / 796 ms.
 
-## 9. A lighter full-traffic load (worker EO, 12-16/17, ?tcperf, behind its switch)
+## 9. A lighter full-traffic load (worker EO, 12-16/17; PASSED 12-17, the default: no switch, no off path)
 
 Why: at 100 % the phone dropped to about 40 fps (owner). Worker EL's profile (x4, 844x390): the x4 frame at 100 % is
 2-3x the 50 % frame; roam car physics 34 % of the frame, half of it ground reads; roam decisions 11 %; bay planning 9 %
 with 160-410 ms stalls; 26 of 28 roam cars are far (out of view and over 60 m) at any moment.
 
-### 9.1 What ?tcperf does (ai/roamLod.ts; hooks in trafficRoam.ts stepOne / roamStep, roamBalance.ts, parkPick.ts, parkPlan.ts)
+### 9.1 What it does (ai/roamLod.ts; hooks in trafficRoam.ts stepOne / roamStep, roamBalance.ts, parkPick.ts, parkPlan.ts)
 - FAR-CAR LOD, the highway's rule (trafficStep.ts assignPhys: physics only for what can touch you; trafficPhys.ts
   carryKinematic: carried, yaw rate and wheel held at what the bend needs, drive-back = drivePhysics's wake: seated on
   the ground, gearFor). A roam car is CARRIED along route.pts (x, y, heading, vx, vy, yaw rate, wheel every step) at
@@ -414,7 +414,6 @@ with 160-410 ms stalls; 26 of 28 roam cars are far (out of view and over 60 m) a
   (c) one plan a frame: the next may start 1/30 s of site time after the last (a car looking for a bay, a due wake;
   a wake that cannot start waits its turn). A single cold plan is still one call (the worst measured 98-128 ms on
   the laptop, node): the tail is the planner's own search, not the number a frame.
-- Off, none of it runs (FIX.tcperf checks at every hook).
 
 ### 9.2 Measured (node, PC, tools/scratch/eo-proof.mjs, 600 s, 100 %, seeds 1-6, player at (-280,-210) so every car is far:
 the best case for the gain; the view box is the game's 37 x 17 m + 14 m margin)
