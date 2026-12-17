@@ -52,7 +52,7 @@ try {
           let step = p.dist - rec.lastDist;
           if (step < -state.total / 2) step += state.total; else if (step > state.total / 2) step -= state.total;
           if (rec.idx >= 0 && step < -15) rec.backs++;
-          rec.cum += rec.idx < 0 ? 0 : step; rec.lastDist = p.dist; rec.idx = best;
+          if (rec.idx < 0 && state.stage) rec.cum = p.dist; else rec.cum += rec.idx < 0 ? 0 : step; rec.lastDist = p.dist; rec.idx = best;
           const speed = Math.hypot(car.vx, car.vy);
           if (rec.start == null && speed > 2) rec.start = time;
           // (the sim's own clock when not a stage)
@@ -80,13 +80,14 @@ try {
     }
     const result = await page.evaluate((laps) => {
       const state = window.__es, game = window.__game;
-      const need = state.stage ? state.finish - 20 : state.total * laps * 0.9;
+      const need = state.stage ? state.finish - 20 : state.total * laps * 0.9, from = state.stage ? 300 : 100;
       const recs = [...state.cars.values()];
       const times = [], backs = recs.reduce((sum, rec) => sum + rec.backs, 0), offS = recs.reduce((sum, rec) => sum + rec.off, 0);
       for (const rec of recs) {
         if (rec.start == null) continue;
-        let k = rec.d.findIndex((dist) => dist >= need);
-        if (k >= 0) times.push(rec.t[k] - rec.start);
+        // (the time between two fixed distances: cars placed down the stage count from where they are seen, only those seen before `from`)
+        const j = rec.d.findIndex((dist) => dist >= from), k = rec.d.findIndex((dist) => dist >= need);
+        if (j >= 0 && k >= 0 && rec.d[0] <= from + 60) times.push(rec.t[k] - rec.t[j]);
       }
       // per bin: each car's mean lat; spread = std and mean pair gap across the cars
       const byBin = new Map();
