@@ -9,6 +9,7 @@
 // the car's ground clearance). The first numbers (the owner's 2 % a hit; the rest Worker C's) are
 // here to change.
 import type { ConeCar, ConesCtx, Loose } from './coneTypes.ts';
+import { punctureScale } from '../physics/tyrelaw2.ts';
 
 // the chance one hit punctures a tyre (the same every hit)
 export const STONE_PUNCTURE = 0.02;
@@ -50,7 +51,7 @@ export function hitStone(ctx: ConesCtx, obj: Loose, car: ConeCar, rel: number, t
   obj._stoneT = ctx.clock;
   if (!isNew) return;
   obj.overChance = 1 - (1 - (obj.overChance ?? 0)) * (1 - STONE_OVER_STEP);
-  if (rel > STONE_HIT_V && Math.random() < STONE_PUNCTURE) {
+  if (rel > STONE_HIT_V && Math.random() < STONE_PUNCTURE * punctureScale(car)) {
     car.burstTyre = tyre;
     car.burstSlow = true;
   }

@@ -13,7 +13,7 @@ import { CORNER_OF_WHEEL, wheelGone } from '../world/wheels.ts';
 
 /** The tyre fields wear reads (cars.ts Tyre). */
 interface WearTyre { grip: Record<string, number>; bySurf?: Record<string, number>;
-  wearK?: number }
+  wearK?: number; punct?: number }
 /** The surface fields wear reads. */
 interface WearSurface { id: string; under?: string; wetK?: number; hard?: boolean }
 
@@ -100,7 +100,9 @@ export function wearTyres(car: WearCar, tyre: WearTyre | null | undefined, windo
       * (tyre?.wearK ?? 1));
     const heat = Math.max(0, overC - HEAT_MARGIN_C) / HEAT_SPAN_C;
     const worn = Math.max(0, wear[i] - WORN_RISK_FROM) / (1 - WORN_RISK_FROM);
-    const risk = HEAT_RISK_PER_S * heat * heat + WORN_RISK_PER_S * worn * worn;
+    // (?tyres2: the tyre's reliability scales both, Tyre.punct)
+    const risk = (HEAT_RISK_PER_S * heat * heat + WORN_RISK_PER_S * worn * worn)
+      * (tyre?.punct ?? 1);
     if (risk > 0 && burst < 0 && Math.random() < risk * dt) burst = i;
   }
   return burst;
@@ -124,15 +126,17 @@ export function wornGrip(wearA: number, wearB: number, wetK = 0): number {
  * axle has lost, dry and on soaking ground, and the chance a minute that its most worn tyre
  * punctures from wear alone (heat above the window adds more, while driving).
  * @param wear the four tyres' wear, 0..1 (FL FR RL RR)
+ * @param punct the tyre's reliability multiplier (Tyre.punct, ?tyres2)
  * @returns the dry and wet grip lost (shares) and the puncture chance a minute
  */
-export function setHealth(wear: number[]): { dryLoss: number; wetLoss: number; punctMin: number } {
+export function setHealth(wear: number[], punct = 1):
+  { dryLoss: number; wetLoss: number; punctMin: number } {
   const front = [wear[0] || 0, wear[1] || 0], rear = [wear[2] || 0, wear[3] || 0];
   const dry = Math.min(wornGrip(front[0], front[1]), wornGrip(rear[0], rear[1]));
   const wet = Math.min(wornGrip(front[0], front[1], 1), wornGrip(rear[0], rear[1], 1));
   const worst = Math.max(0, Math.max(...wear) - WORN_RISK_FROM) / (1 - WORN_RISK_FROM);
   return { dryLoss: 1 - dry, wetLoss: 1 - wet,
-    punctMin: 1 - Math.exp(-WORN_RISK_PER_S * worst * worst * 60) };
+    punctMin: 1 - Math.exp(-WORN_RISK_PER_S * punct * worst * worst * 60) };
 }
 
 /**
@@ -141,11 +145,13 @@ export function setHealth(wear: number[]): { dryLoss: number; wetLoss: number; p
  * @param kind the object's kind
  * @param closingV the closing speed, m/s
  * @param isDebris whether the object is breakable debris (cones/coneConsts.ts DEBRIS)
+ * @param punct the tyre's reliability multiplier (Tyre.punct, ?tyres2)
  * @returns true to puncture
  */
-export function debrisPunctures(kind: string, closingV: number, isDebris: boolean): boolean {
-  if (PRICKLY.has(kind)) return Math.random() < debrisChance(kind);
-  return isDebris && closingV > DEBRIS_HIT_V && Math.random() < debrisChance(kind);
+export function debrisPunctures(kind: string, closingV: number, isDebris: boolean,
+    punct = 1): boolean {
+  if (PRICKLY.has(kind)) return Math.random() < debrisChance(kind) * punct;
+  return isDebris && closingV > DEBRIS_HIT_V && Math.random() < debrisChance(kind) * punct;
 }
 
 /**

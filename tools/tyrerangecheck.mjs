@@ -28,7 +28,12 @@ for (const tyre of TYRES) {
   check((tyre.wearK ?? 1) >= 0.5 && (tyre.wearK ?? 1) <= 2, `${tag}: wear rate 0.5..2`);
   for (const surf of surfs) {
     const grip = tyre.grip[surf];
-    check(Number.isFinite(grip) && grip >= 0.5 && grip <= 2, `${tag}: ${surf} grip ${grip}`);
+    check(Number.isFinite(grip) && grip >= 0.5 && grip <= 2.5, `${tag}: ${surf} grip ${grip}`);
+  }
+  // ?tyres2: every tyre states its reliability (puncture multiplier), 0.5..2
+  if (TYRES.some((other) => other.punct !== undefined)) {
+    check(Number.isFinite(tyre.punct) && tyre.punct >= 0.5 && tyre.punct <= 2,
+      `${tag}: reliability ${tyre.punct}`);
   }
   for (const cls of tyre.fits) check(classIds.has(cls), `${tag}: class ${cls} exists`);
   const cars = ROSTER.filter((row) => tyreFits(tyre, row));

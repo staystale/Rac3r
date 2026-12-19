@@ -107,6 +107,13 @@ export const FIX = {
   // tyre's own wheel ground; the AI's grip reads use the mean of the two axles (physics/
   // axlegrip.ts, world/wear.ts); off, everything as before
   axlegrip: atLoad('axlegrip'),
+  // ?tyres2=1 (owner 12-19, TYRES ROUND 2): ten more tyres (premium and cheap mud, sand paddles,
+  // studded, all-terrain, rally; seven new brands) and RELIABILITY, a per-tyre multiplier on every
+  // puncture chance (heat, wear, debris, stones, bushes, glass, crashes), shown in the tyre shop
+  // and the stats; damp or wet loose ground (grass, dirt, gravel, mud, sand) reads the tyre's own
+  // number with its distance from Pre-Spun widened by the wetness; a sand paddle cuts the sand's
+  // plough only (tyres2.ts, physics/tyrelaw2.ts); off, everything as before
+  tyres2: atLoad('tyres2'),
   // ?enginelevel=1 (owner 12-19, ENGINE LOUDNESS): the baked engine voice is levelled - the
   // two-loop crossfade keeps its level (each loop starts at the crank plus a measured phase), the
   // loops' loudness over the rpm is taken out, the rpm level runs over the car's own idle..redline,

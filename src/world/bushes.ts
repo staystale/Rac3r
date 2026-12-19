@@ -4,6 +4,7 @@
 // pushing into a bush does to the car: a fairly high chance of a PUNCTURE (thorns, stems,
 // hidden wood) and a chance of a light dent on that corner, likelier the faster you go.
 import { bushScratch, type DamageCar } from '../damage.ts';
+import { punctureScale } from '../physics/tyrelaw2.ts';
 
 // the chance a wheel entering one bush cell (1.5 m) punctures. MEASURED (_bushes.mjs, Killder
 // bushes at 25 m/s): 0.7 % punctured 13 of 80 (16 %); owner: "a tiny bit higher" -> 0.8 %
@@ -32,7 +33,7 @@ export function bushPass(car: object, tyre: number, speed: number,
   rnd: () => number = Math.random): void {
   if (speed < HARM_FROM) return;
   // a thorn lets the tyre down slowly (damage.ts applyBurst)
-  if (rnd() < PUNCTURE_CHANCE) {
+  if (rnd() < PUNCTURE_CHANCE * punctureScale(car)) {
     (car as BushCar).burstTyre = tyre;
     (car as BushCar).burstSlow = true;
   }

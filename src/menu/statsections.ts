@@ -7,6 +7,7 @@
 // (upgrades.ts). The stats not built yet show greyed, COMING. Then TYRES, and the KM/H / MPH chip
 // (the game's one speed setting, the HUD's).
 import { ROSTER, TYRE_BRANDS, fittedTyre } from '../cars.ts';
+import { reliabilityWord } from '../tyres2.ts';
 import { CAR_STATS } from '../carstats.ts';
 import { levelsOf, stockLevels, LEVEL_MIN, LEVEL_MAX, type StatName } from '../carlevels.ts';
 import { addButton, addElement } from './widgets.ts';
@@ -160,5 +161,10 @@ export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
     + `<b style="color:${brand.col};font-weight:400">${brand.name} · `
     + `${tyre.name.toUpperCase()}</b>`,
   'sub');
+  // (?tyres2: how likely the fitted set is to puncture)
+  if (tyre.punct !== undefined) {
+    addElement(text, 'div', `<span style="color:${MENU_COL.dim}">RELIABILITY</span> `
+      + `<b style="font-weight:400">${reliabilityWord(tyre.punct)} (x${tyre.punct})</b>`, 'sub');
+  }
   addButton(menu, control, 'SHOP ▸', taps.openTyres, 'go');
 }

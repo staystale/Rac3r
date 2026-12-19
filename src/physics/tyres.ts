@@ -7,6 +7,7 @@ import type { Spec, Tyre } from '../cars.ts';
 import { TUNE, tyreGrip } from '../vehicle.ts';
 import type { Car } from '../vehicle.ts';
 import { wornGrip } from './tyrewear.ts';
+import { ploughOnGround, wetLooseGrip } from './tyrelaw2.ts';
 
 // Suspension rate and damping are PER CAR, in cars.js (susF / susZ) — see the note there.
 export const LOAD_MAX = 2.6;
@@ -122,9 +123,13 @@ export function ploughingForces(car: Car, carSpec: Spec, mass: number, vLong: nu
   const ploughK = carSpec.tyre && carSpec.tyre.ploughK ? carSpec.tyre.ploughK : 1;
   const belly = BELLY_PLOUGH * Math.min(1, (car.bellyDepth || 0) / BELLY_FULL_M);
   // the underside in the ground ploughs too, by how deep (beached at BELLY_FULL_M)
-  const ploughOf = (own: number | undefined) => (own || 0) * ploughK + belly;
-  const ploughF = ploughOf(ground ? ground.F.plough : car.surface.plough);
-  const ploughR = ground ? ploughOf(ground.R.plough) : ploughF;
+  // (?tyres2: a sand paddle cuts the sand's plough only, physics/tyrelaw2.ts)
+  const ploughOf = (own: number | undefined, byGround: number) =>
+    (own || 0) * ploughK * byGround + belly;
+  const ploughF = ploughOf(ground ? ground.F.plough : car.surface.plough,
+    ploughOnGround(carSpec.tyre, car, 0));
+  const ploughR = ground ? ploughOf(ground.R.plough, ploughOnGround(carSpec.tyre, car, 2))
+    : ploughF;
   let FpxF = 0, FpyF = 0, FpxR = 0, FpyR = 0;
   if (ploughF > 0 || ploughR > 0) {
     // Still strong at a crawl (PLOUGH_CRAWL of full), so you get STUCK rather than gently coasting
@@ -249,5 +254,7 @@ export function tyreGripOn(tyre: Tyre,
   const own = tyre.bySurf![surface.under || surface.id] ?? 1;
   // damp ground asks only a share of the wet grip, a puddle all of it (world/wet.ts)
   const wetK = surface.gripWetK ?? surface.wetK ?? 0;
-  return wetK > 0 && surface.hard ? own + ((tyre.grip.wet ?? 1) - own) * wetK : own;
+  if (wetK > 0 && surface.hard) return own + ((tyre.grip.wet ?? 1) - own) * wetK;
+  // (?tyres2: damp or wet LOOSE ground widens the tyre's own number's distance from 1)
+  return surface.hard ? own : wetLooseGrip(own, surface.wetK ?? 0);
 }
