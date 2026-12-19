@@ -15,7 +15,7 @@ import type { FamilyId } from './enginefamily.ts';
 export interface NewSoundCar {
   rpm: number; gear: number; throttleUsed?: number; boost?: number; backfires?: number;
   brakeLight?: number; in?: { throttle: number }; levels?: { engine?: number } | null;
-  spec: { id: string; cyl?: number };
+  spec: { id: string; cyl?: number; idleRpm?: number; redline?: number };
   engDead?: boolean;   // killed by SEVERE damage (physics/enginedeath.ts): no engine sound
 }
 
@@ -38,6 +38,16 @@ let session: Session | null = null;
  */
 export function engineLevelOf(car: Pick<NewSoundCar, 'levels' | 'spec'>): number | undefined {
   return car.levels?.engine ?? stockLevels(car.spec.id)?.engine;
+}
+
+/**
+ * A car's own idle and redline rpm (the ?enginelevel rpm level runs over them).
+ * @param spec the car's spec
+ * @returns [idle, redline], or undefined when it has no such figures
+ */
+function carSpan(spec: NewSoundCar['spec']): [number, number] | undefined {
+  return spec.idleRpm !== undefined && spec.redline !== undefined
+    ? [spec.idleRpm, spec.redline] : undefined;
 }
 
 /**
@@ -103,7 +113,8 @@ export function updateNewSound(ctx: AudioContext, out: AudioNode, car: NewSoundC
   if (!bank) return;
   if (!session) {
     session = { carId, family, variant, level, triggers: newTriggers(),
-      voice: createSampleVoice(ctx, out, bank, toneOfCar(carId, litresOfCar(carId))) };
+      voice: createSampleVoice(ctx, out, bank, toneOfCar(carId, litresOfCar(carId),
+        carSpan(car.spec))) };
   }
   session.level = level;
   const input = voiceInput(car);
