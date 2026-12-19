@@ -42,8 +42,10 @@ for (const [tag, query] of TAGS) {
         const driver = auto.createAutoDriver(game.level.subtrack);
         game.input.update = () => ({ ...driver.drive(game.car), reverse: 0, shiftUp: false, shiftDown: false });
       });
-      for (let leg = 1; leg <= 2; leg++) {
-        await page.evaluate(() => window.__rt.step(900));
+      // (LEGS="900,900": frames of the demo driver before each shot; the owner's salt-lake spot is ~3 min in)
+      const legs = (process.env.LEGS || '900,900').split(',').map(Number);
+      for (let leg = 1; leg <= legs.length; leg++) {
+        await page.evaluate((count) => window.__rt.step(count), legs[leg - 1]);
         await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 180000 });
       }
       console.log(tag, width, height, 'behind', behind, 'errors', errors.length, errors.slice(0, 2).join('|'));
