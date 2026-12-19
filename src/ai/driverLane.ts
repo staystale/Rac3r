@@ -8,6 +8,7 @@ import { inTrackUnderpass, underSpan } from "../world/trackunder.ts";
 import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
+import { choiceStep } from "./linechoice.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
@@ -213,6 +214,8 @@ export function laneStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number, sp
   // its own line through this corner (ai/cornerLine.ts)
   const shape = path === main ? cornerNudge(drv, car, nearIdx) : null;
   if (shape) latT += shape.here;
+  // ?linevary: its own line choice, off the grid lane's hold (ai/linechoice.ts)
+  latT += choiceStep(drv, path === main, nearIdx, startK);
   return { latT, lineOff, startK, shape };
 }
 
