@@ -69,7 +69,7 @@ function ownLine(car: GameCar, line: ReturnType<typeof racingLine>) {
   return {
     lean: (prior: number, next: number, share: number) => choice(prior) * (1 - share)
       + choice(next) * share,
-    incident: incidentsOf(traits.seed, LEVEL.stage?.finish ?? 0),
+    incident: incidentsOf(traits, LEVEL.stage?.finish ?? 0),
   };
 }
 

@@ -29,12 +29,16 @@ export function laidLeanOf(level: Level, plain: RacingLine, traits: Traits,
 }
 
 // THE INCIDENTS of the laid tracks (owner 12-19: real runs have incidents, so a few earlier cars'
-// passes include an off, a wide moment or a cut corner). MEASURED (tools/scratch/es-linevary.mjs,
-// real AI, Dakar stages and a tarmac circuit, difficulties 0 and 4 the same within noise): an
-// excursion over 3.5 m off the line 2.0 a km, its peak median 5.5 m / 90th percentile 13 m, its
-// length median 50 m / 90th percentile 200 m; about 55 % of them past the road's edge. A car's
-// passes here: the same kind of events, drawn from its own seed along the stage.
-const INCIDENT_PER_KM = 2, INCIDENT_MIN_M = 3.5, INCIDENT_PEAK_M = 2, INCIDENT_PEAK_K = 1.22;
+// passes include an off, a wide moment or a cut corner - at the rate and in the shape the live AI
+// has them). MEASURED (tools/scratch/es-linevary.mjs es-batch.mjs, real AI, 15 cars a stage, 3
+// seeds): the SHAPE of an excursion over 3.5 m off the line - peak median 5.5 m, 90th percentile
+// 13 m, over a run of median 50 m, 90th percentile 200 m (the tarmac circuit, whose count is not
+// blurred by the stages' nearest-point snapping). The RATE is the one that gives the field the
+// live AI's own across-car spread per 20 m bin of the stage: 90th percentile of the bins' std 0.6 m
+// at difficulty 0 (dakar-1 0.87, dakar-6 0.35, ouninpohja 0.52), 1.6 m at difficulty 4 (1.2, 2.55,
+// 1.14) - 0.08 and 0.15 excursions a car-km (tools/scratch/es-laid.mjs), by the driver's pace.
+const INCIDENT_PER_KM = [0.08, 0.15], PACE_RANGE = [0.8, 0.985];
+const INCIDENT_MIN_M = 3.5, INCIDENT_PEAK_M = 2, INCIDENT_PEAK_K = 1.22;
 const INCIDENT_LEN_M = 50, INCIDENT_LEN_K = 1.1, INCIDENT_LEN_RANGE = [25, 250];
 // m of run per metre of peak at the least (a car goes out and comes back over a run, never an arch:
 // the phone test of 12-19 showed 13 m peaks over 25 m)
@@ -42,13 +46,13 @@ const INCIDENT_RUN_PER_M = 20;
 
 /**
  * A car's incidents along a stage: its metres off the line (sign: its side), a smooth bump for
- * each excursion, at the measured rate, size and length.
- * @param seed the driver's seed (its traits')
+ * each excursion, at the live rate, size and length.
+ * @param traits the driver's traits (seed, pace: the harder pace, the more)
  * @param stageM the stage's length, m
  * @returns m off the line at a stage distance
  */
-export function incidentsOf(seed: number, stageM: number): (dist: number) => number {
-  let state = (Math.imul(seed | 0, 1597334677) ^ 0x2545f491) >>> 0;
+export function incidentsOf(traits: Traits, stageM: number): (dist: number) => number {
+  let state = (Math.imul(traits.seed | 0, 1597334677) ^ 0x2545f491) >>> 0;
   const draw = () => {
     state = (Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x297a2d39) >>> 0;
     state = Math.imul(state ^ (state >>> 12), 0x297a2d39) >>> 0;
@@ -56,9 +60,11 @@ export function incidentsOf(seed: number, stageM: number): (dist: number) => num
   };
   // (a normal draw from two uniforms)
   const normal = () => Math.sqrt(-2 * Math.log(draw())) * Math.cos(2 * Math.PI * draw());
+  const share = Math.max(0, Math.min(1, (traits.pace - PACE_RANGE[0])
+    / (PACE_RANGE[1] - PACE_RANGE[0])));
+  const gapM = 1000 / (INCIDENT_PER_KM[0] + (INCIDENT_PER_KM[1] - INCIDENT_PER_KM[0]) * share);
   const events: { from: number; length: number; peak: number }[] = [];
-  for (let spot = -Math.log(draw()) / INCIDENT_PER_KM * 1000; spot < stageM;
-    spot += -Math.log(draw()) / INCIDENT_PER_KM * 1000) {
+  for (let spot = -Math.log(draw()) * gapM; spot < stageM; spot += -Math.log(draw()) * gapM) {
     const peak = INCIDENT_MIN_M + INCIDENT_PEAK_M * Math.exp(INCIDENT_PEAK_K * normal());
     const length = Math.max(INCIDENT_RUN_PER_M * peak, INCIDENT_LEN_RANGE[0], Math.min(
       INCIDENT_LEN_RANGE[1], INCIDENT_LEN_M * Math.exp(INCIDENT_LEN_K * normal())));

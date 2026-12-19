@@ -6,7 +6,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage } from '../lib/determinism.mjs';
 
 const LEVEL = process.env.LEVEL || 'dakar-1', AI = +(process.env.AI || 15), DIFF = +(process.env.DIFF || 0);
-const SEEDS = (process.env.SEEDS || '1').split(',').map(Number);
+const SEEDS = (process.env.SEEDS || '1').split(',').map(Number), NOINC = process.env.NOINC === '1';
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
@@ -21,7 +21,7 @@ try {
     await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, seed);
     await page.evaluate(([id, ai, diff]) => window.__game.launch(id, 'rally-4x4', { ai, diff }), [LEVEL, AI, DIFF]);
     await page.waitForTimeout(500);
-    const out = await page.evaluate(async () => {
+    const out = await page.evaluate(async (noInc) => {
       const { racingLine } = await import('/src/ai/line.ts');
       const { laidLeanOf, incidentsOf } = await import('/src/ai/laidline.ts');
       const game = window.__game, level = game.level, plain = racingLine(level), finish = level.stage.finish;
@@ -30,7 +30,7 @@ try {
       while (last > 0 && plain.pts[last].dist > finish + 30) last--;
       const bins = new Map(), events = [];
       for (const car of cars) {
-        const lean = laidLeanOf(level, plain, car._traits, car), inc = incidentsOf(car._traits.seed, finish);
+        const lean = laidLeanOf(level, plain, car._traits, car), inc = noInc ? () => 0 : incidentsOf(car._traits, finish);
         let inEv = null;
         for (let i = 0; i <= last; i++) {
           const dist = plain.pts[i].dist, lat = lean(i) + inc(dist), bin = Math.floor(dist / 20);
@@ -55,8 +55,8 @@ try {
       return { cars: cars.length, bins: stds.length, stdMed: q(stds, 0.5), stdP90: q(stds, 0.9), gapMed: q(gaps, 0.5), gapP90: q(gaps, 0.9),
         excPerKm: +(events.length / km).toFixed(2), excPeakMed: q(events.map((e) => e[0]), 0.5), excPeakP90: q(events.map((e) => e[0]), 0.9),
         excLenMed: q(events.map((e) => e[1]), 0.5), excLenP90: q(events.map((e) => e[1]), 0.9) };
-    });
-    console.log('ESL ' + JSON.stringify({ level: LEVEL, diff: DIFF, seed, errors: errors.slice(0, 2), ...out }));
+    }, NOINC);
+    console.log('ESL ' + JSON.stringify({ level: LEVEL, diff: DIFF, noInc: NOINC, seed, errors: errors.slice(0, 2), ...out }));
     await page.context().close();
   }
 } finally { await browser.close(); server.stop(); }
