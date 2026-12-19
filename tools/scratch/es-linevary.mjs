@@ -21,6 +21,7 @@ try {
     const page = await openPage(browser, server.url, LEVEL, errors, `${QUERY}&noaudio=1&skip=world,ground,car`);
     await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, seed);
     // (a stage: the player drawn into the FIRST grid slot - drawGridSlot's own Math.random returns 0 - so every AI car starts at the line behind and is simulated the whole stage)
+    if (process.env.SHARE) await page.evaluate((value) => { window.__LV_SHARE = value; }, +process.env.SHARE);
     await page.evaluate(() => {
       const draw = Math.random;
       Math.random = () => ((new Error().stack || '').includes('drawGridSlot') ? 0 : draw());
