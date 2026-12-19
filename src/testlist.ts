@@ -155,4 +155,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'with '
       + 'the switch off.',
   },
+  {
+    id: 'tyres2',
+    added: '2026-12-19',
+    name: 'Tyres round 2: ten more tyres (mud, sand, studded, all-terrain, rally), RELIABILITY, '
+      + 'wet loose ground and a sand paddle',
+    where: 'Test link + &tyres2=1: Garage > TYRES (RELIABILITY row in the shop and the stats), then '
+      + 'the Surface Sandbox or a hill in the rain',
+    try: 'Fit the cheap LINGLUNG Slop Hog, the TOYOH Mud Claw, the FALKIN Dune Paddle (an '
+      + 'off-road car), the WESTLEAK Beach Bum and the MISHLIN Ice Claw, and drive the mud, sand, '
+      + 'snow and ice sections and a damp grass hill: a better tyre climbs a steeper hill than '
+      + 'Pre-Spun; on damp grass a mud tyre grips more and a road tyre less. Cheap tyres wear out '
+      + 'and puncture more (RELIABILITY LOW), premium ones less (HIGH).',
+    wrong: 'A new tyre that beats a dearer one on its home ground by more than its price says, a '
+      + 'tyre that does not fit the car or rim it should, a missing RELIABILITY line, a shop line '
+      + 'overlapping, cheap tyres that never puncture, or anything different with the switch off.',
+  },
 ];
