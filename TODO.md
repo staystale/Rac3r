@@ -11,6 +11,22 @@ RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
 DONE 12-17: ?tracks merged (the global tyre-track store: road ahead marked 0 % -> ~100 % on ouninpohja and Dakar, ground worn where the earlier cars drove, about +0.08 ms/frame, load faster). Stored marks now last longer (owner 12-17, still ?tracks, on test): rubber on tarmac 3 x (450 s), a rut in loose ground 8 x (20 min), so a car 5+ starts ahead still shows (Dakar 1, full field: cars with marks visible 8 of 16 -> 16 of 16 at the start, the road at km 6 0.47 -> 1.0); salt mostly turns to dirt, little mud (the existing salt rule).
 DONE 12-17: ?tcperf PASSED (owner: "much better") and is the default; the switch, its testlist entry and its off paths are gone (far-car carry, thinned decisions, bay plans spread: mean frame -18 % at 100 %, 0 stuck; open: a rare car far off its route, cause unknown).
 DONE 12-16 NIGHT 2: PASS 22 (EN; worldhash 2f814c13..., simhash 5543fbb6... unchanged), ?tcfault DROPPED, driftrec + soundtest dev tools; PASS tcbusy + tcrules (EM); the garage keeps the picked version, tyres only via the shop (EK).
+OWNER LIST 12-19 (digested; order = bugs first, then loading, then the rest after discussion):
+B1. FREEZE ON A HELD-THROTTLE START (BUG, top): holding the throttle off the line in almost any event freezes the game, back only when the finger lifts or after 6-10 s; tapping does not. Seems WHEELSPIN related. Profile what wheelspin triggers (marks/store writes, smoke, wear digs, sound) - and the tyre-track tiles popping in during the fly-in.
+B2. PAUSE DOES NOT PAUSE THE SOUND (BUG): the in-game pause menu must pause all game audio.
+B3. A HUGE WAIT BEFORE RESULTS in some events (BUG): find which and why; results come promptly.
+B4. DRIFT RESULTS: use the same sounds and the flashing highlight as the other results screens.
+L1. LOADING: everything possible loads on the loading screen, including the tyre marks of earlier cars on staggered events (they pop in during the camera fly-in now); the bar follows the TRUE progress, animated smoothly, with time to read the tips.
+C1. TRACK LENGTH ON EVERY CARD (was 0b).
+C2. DAKAR MUD PATCHES POPPING ON ZOOM (was 0a).
+D1. ENGINE LOUDNESS: some cars (the Nova) sound much quieter - measure every engine voice's level; balance, or explain the choice.
+D2. GRIP PER TYRE: check how grip works today (per axle? slip per tyre?) for FWD/RWD/4WD; could grip be per tyre within the frame budget? Discuss first.
+D3. TYRES ROUND 2: more tyres, more OFF-ROAD tyres (knobbly, mud, sand paddles), premium versions, cheap Asian brands, fill the gaps; reliability if tyres have it (shown in stats, tracks price/quality); balanced on every surface - so cars climb wet/icy/muddy hills by tyre choice. Proposal first.
+D4. HUD / DASHBOARD COLOURS in our scheme (lightning blue, orange, white, greyscale; no old green), retro style - MOCKUP to the owner before building.
+D5. DRIFT AI IN RANDOM (non-drift) EVENTS does not drift - hard to drift next to a car that grips. Plan first.
+D6. LAID TYRE MARKS VARIETY: more like real runs (accidents, offs, cut corners) - resume ES ?linevary and add incidents to the laid passes.
+D7. OBJECTS REACT TO SURFACE: loose objects use the ground's grip as cars do (sand holds unless on a slope, ice slides a lot, water/puddles drag) - reuse the car's surface data.
+D8. HEAVY LEVELS: certain levels drop the frame rate - profile them (finishing-pass performance).
 NEXT, in order:
 0a. DAKAR MUD PATCHES POPPING (owner 12-17): the speckled mud patches pop in and out on a ZOOM CHANGE - they do not follow the normal terrain zoom-change fix; make them use it (one system with the terrain's). Check every patch / speckle layer for the same.
 0b. TRACK LENGTH ON EVERY CARD (owner 12-17): some track cards (rally stages, likely the older ones) show no length/course distance under the name; every card shows it where it can (stage length, lap length).
