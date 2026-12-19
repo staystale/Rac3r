@@ -2154,3 +2154,7 @@ One global store of every car's tyre-track passes (`world/trackline.ts`), drawn 
   pass. Live chunks are marked replayed (no double wear). Not replayed: the tyre (setPassTyre),
   tyre heat (60 C), slide counts.
 - TOOLS: `tools/scratch/eq-run.mjs` (ep-run's modes + `cost`; TRACKS=1 adds &tracks=1).
+
+## GRIP PER AXLE (`?axlegrip`, worker EX, 12-19)
+
+`world/wear.ts applyGroundInner` still sets `car.surface` to the rear axle centre's ground (sounds, HUD, roll, marks read it). With `?axlegrip`, `axleGroundStep` (`physics/axlegrip.ts`) then fills `car.axleG` = { F, R, wheels } from the four wheels' own surfaces (`car.wheelSurf`, read by `stepWear`; read again there when the car is under 0.6 m/s): per axle the mean of the two wheels' mu x the tyre's number, plough, brush, longK, peakK, wetK, and the hard and loose-spin shares. Readers that use it: `wheelspin.ts` (a tick per axle: `WheelTick.axle`), `tyres.ts` (plough and brush per axle, `axleTyreGrip`), `tyreheat.ts` (each tyre's heat scale and cooling from its own wheel, each axle's mu for flex work), `tyrewear.ts` (each tyre's wear factor), `loads.ts` (engine braking by the driven axle's ground), `vehicle.ts` telemetry (front mu). The AI's own grip reads call `carSurfMu(car)` (the mean of the two axles; `car.surface.mu` with the switch off). Off, `axleG` is never set and every reader takes the old path.
