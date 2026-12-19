@@ -20,6 +20,7 @@ try {
       try { await gotoGame(page, `${server.url}/?pc=1&guide=0&rules=0&noaudio=1${LEVEL.startsWith('dakar') ? '&dakar=1' : ''}${QUERY}`); break; } catch { if (tryN === 3) throw new Error('page did not load'); }
     }
     await page.waitForTimeout(1500);
+    if (process.env.NOLAID) await page.evaluate(() => { window.__NOLAID = 1; });
     const timing = await page.evaluate(async ([id, ai]) => {
       const { loadingNow, holdRace } = await import('/src/game/loading.ts');
       const began = performance.now();

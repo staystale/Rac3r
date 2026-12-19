@@ -6,6 +6,7 @@
 // wear map (world/trackwear.ts, which otherwise does it a little a frame as you play). A slice a
 // task, as the loading screen's other stages (game/loading.ts).
 import { FIX } from '../core/fixes.ts';
+import { debugValue } from '../core/debug.ts';
 import { MARK_EXTENT, MARK_PPM } from '../marks.ts';
 import { replayNear } from '../world/trackwear.ts';
 import { LEVEL } from '../world/state.ts';
@@ -29,7 +30,9 @@ export function resetLaidReady(): void {
  * Whether there are laid tracks to get ready (?tracks on a stage).
  * @returns true when so
  */
-export const laidReadyOn = (): boolean => !!(FIX.tracks && LEVEL.stage && game.marks.tracks);
+// (window.__NOLAID = 1: the tools measure the loading without this work)
+export const laidReadyOn = (): boolean => !!(FIX.tracks && LEVEL.stage && game.marks.tracks)
+  && !debugValue('NOLAID');
 
 /**
  * One slice of the work: the tiles of a row of the box round the car made and drawn, then (the
