@@ -38,10 +38,11 @@ export const engineLevelOn = (): boolean => FIX.enginelevel;
  */
 export function bankLevelOf(famId: string, varId: string, points: number[]): BankLevel | undefined {
   const key = famId + varId;
-  const phaseOn = LEVEL_PHASE[key + '.on'], curveOn = LEVEL_CURVE[key + '.on'];
-  if (!FIX.enginelevel || !phaseOn || !curveOn) return undefined;
+  const phaseOn = LEVEL_PHASE[key + '.on'];
+  if (!FIX.enginelevel || !phaseOn) return undefined;
+  const flat = new Array<number>(CURVE_NODES).fill(0);
   return { phase: { on: phaseOn, off: LEVEL_PHASE[key + '.off'] ?? phaseOn },
-    curve: { on: curveOn, off: LEVEL_CURVE[key + '.off'] ?? curveOn },
+    curve: { on: LEVEL_CURVE[key + '.on'] ?? flat, off: LEVEL_CURVE[key + '.off'] ?? flat },
     rpmLow: points[0] * 0.5, rpmHigh: points[points.length - 1] * 1.2 };
 }
 

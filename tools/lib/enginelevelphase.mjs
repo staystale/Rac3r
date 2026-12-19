@@ -41,7 +41,7 @@ const FILTERS = kFilters();
  * @param {Float64Array} sig the signal
  * @returns {number} mean square
  */
-function power(sig) {
+export function power(sig) {
   const weighted = biquad(biquad(sig, FILTERS[0]), FILTERS[1]);
   let sum = 0;
   const from = Math.round(0.1 * SAMPLE_RATE);
@@ -56,7 +56,7 @@ function power(sig) {
  * @param {number} offset the loop's phase offset, cycles
  * @returns {Float64Array} the render
  */
-function render(loop, rpm, offset) {
+export function render(loop, rpm, offset) {
   const length = loop.samples.length, out = new Float64Array(Math.round(RENDER_S * SAMPLE_RATE));
   const rate = rpm / loop.point;
   let pos = (offset % 1) * length / loop.cycles;
@@ -90,7 +90,7 @@ function miss(parts) {
  * @param {string} varId variant
  * @returns {{on: object[], off: object[]}} the loops by load
  */
-function loadLoops(manifest, famId, varId) {
+export function loadLoops(manifest, famId, varId) {
   const fam = manifest.families[famId], files = fam.variants[varId].files, out = { on: [], off: [] };
   for (const load of ['on', 'off']) {
     files[load].forEach((rel, index) => {

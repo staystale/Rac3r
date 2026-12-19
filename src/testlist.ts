@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'enginelevel',
+    added: '2026-12-19',
+    name: 'Engine loudness: every engine about as loud as the rest, no dip in the rev range',
+    where: 'Test link + &enginelevel=1: any race; try the Nova (fyat-500f), a hatch, a diesel, '
+      + 'a V8 and the five (Volvoh C30)',
+    try: 'Rev each car up through its whole range at full throttle, then lift off, then idle. '
+      + 'Compare cars: the Nova is no longer far under the others; a bigger engine is a little '
+      + 'deeper and a touch louder, a twin or a three a touch quieter.',
+    wrong: 'A moment in the rev range where the engine suddenly drops in volume and comes '
+      + 'back (the old dip around 4500-5400 rpm on a four), a car clearly quieter or louder '
+      + 'than the rest, a click or warble at the crossfade, the idle drowned out or too loud.',
+  },
+  {
     id: 'tracks',
     added: '2026-12-17',
     name: 'Tyre tracks as one system: every car\'s tracks are there when you arrive and change '

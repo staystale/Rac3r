@@ -117,6 +117,30 @@ async function renderJob(job) {
     }
     return out;
   }
+  if (job.kind === 'clip') {
+    const out = {};
+    for (const id of job.ids) {
+      const spec = V.makeCar(id).spec, fam = F.familyOfCar(id, spec.cyl);
+      const variant = F.variantFor(fam, L.stockLevels(id)?.engine);
+      const tone = S.toneOfCar(id, F.litresOfCar(id), [spec.idleRpm, spec.redline]);
+      const low = spec.idleRpm, high = 0.9 * spec.redline, hold = 0.3, sweep = 2.7;
+      const data = await play(await bankOf(fam, variant), tone, hold + sweep + 0.2, (t) => ({
+        rpm: low + (high - low) * Math.max(0, Math.min(1, (t - hold) / sweep)),
+        throttle: 1, boost: 0, gear: 3 }));
+      const pcm = new Int16Array(data.length);
+      for (let i = 0; i < data.length; i++) {
+        const fade = Math.min(1, (data.length - i) / (0.1 * rate));
+        pcm[i] = Math.max(-32768, Math.min(32767, Math.round(data[i] * fade * 32767)));
+      }
+      let text = '';
+      const bytes = new Uint8Array(pcm.buffer);
+      for (let i = 0; i < bytes.length; i += 8192) {
+        text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      }
+      out[id] = { rate, base64: btoa(text) };
+    }
+    return out;
+  }
   const rows = [];
   for (const id of C.CAR_IDS) {
     const spec = V.makeCar(id).spec, fam = F.familyOfCar(id, spec.cyl);
