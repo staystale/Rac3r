@@ -2117,6 +2117,9 @@ One global store of every car's tyre-track passes (`world/trackline.ts`), drawn 
   cap points are refused (`store.refused`). `sweepTrackStore`, a few tiles a fade tick, frees a
   chunk whose marks are all gone (`chunk.goneAt`: each point's time + the base life 150 s x its
   kind's STRETCH) and whose wear is done.
+  A chunk is `open` while its pass is writing it (a standing wheel's chunk holds only a pen-up point,
+  goneAt 0, until the wheel has moved a metre): the sweep never frees an open chunk (freeing it under
+  the pass made `addPoint` throw every step: the held-throttle freeze, NOTES 12-19), `closeChunk` ends it.
 - MARK LIFE (12-17, owner: marks may last longer than the real fade if it is cheap): a kind
   (`TrackKind`) carries a STRETCH, the times the base fade life it lasts (`marktrack.ts`
   TARMAC_STRETCH 3, LOOSE_STRETCH 8): rubber on tarmac (the COL.mark skid, the metal gouge) fades
