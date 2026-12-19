@@ -15,7 +15,10 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await gotoGame(page, `${server.url}/?pc=1&guide=0&rules=0&noaudio=1${LEVEL.startsWith('dakar') ? '&dakar=1' : ''}${QUERY}`);
+    for (let tryN = 0; tryN < 4; tryN++) {
+      // (the PC is shared: a page that did not load in time is loaded again)
+      try { await gotoGame(page, `${server.url}/?pc=1&guide=0&rules=0&noaudio=1${LEVEL.startsWith('dakar') ? '&dakar=1' : ''}${QUERY}`); break; } catch { if (tryN === 3) throw new Error('page did not load'); }
+    }
     await page.waitForTimeout(1500);
     const timing = await page.evaluate(async ([id, ai]) => {
       const { loadingNow, holdRace } = await import('/src/game/loading.ts');

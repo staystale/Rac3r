@@ -12,7 +12,12 @@ const browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
   for (const seed of SEEDS) {
     const errors = [];
-    const page = await openPage(browser, server.url, LEVEL, errors, `${LEVEL.startsWith('dakar') ? '&dakar=1' : ''}&tracks=1&linevary=1&noaudio=1&skip=world,ground,car`);
+    let page = null;
+    for (let tryN = 0; tryN < 4 && !page; tryN++) {
+      // (the PC is shared: a page that did not load in time is opened again)
+      try { page = await openPage(browser, server.url, LEVEL, errors, `${LEVEL.startsWith('dakar') ? '&dakar=1' : ''}&tracks=1&linevary=1&noaudio=1&skip=world,ground,car`); } catch { await new Promise((done) => setTimeout(done, 15000)); }
+    }
+    if (!page) throw new Error('page did not load');
     await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, seed);
     await page.evaluate(([id, ai, diff]) => window.__game.launch(id, 'rally-4x4', { ai, diff }), [LEVEL, AI, DIFF]);
     await page.waitForTimeout(500);
