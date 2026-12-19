@@ -8,6 +8,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const env = process.env;
 const LEVEL = env.LEVEL || 'moanaco', CAR = env.CAR || 'track-rwd', MODE = env.MODE || 'hold';
 const QUERY = env.QUERY ? '&' + env.QUERY.replace(/,/g, '&') : '';
+const PROF = env.PROF !== '0';
 const SECS = +(env.SECS || 14), TOP = +(env.TOP || 6), RATE = +(env.CPU || 4), WIN = 1500;
 const opts = {};
 for (const pair of (env.OPTS || 'ai=3,diff=2').split(',').filter(Boolean)) {
@@ -46,7 +47,8 @@ try {
   await page.evaluate(() => {
     window.__rows = [];
     window.__errs = 0;
-    addEventListener('error', () => { window.__errs++; });
+    window.__errT = [];
+    addEventListener('error', () => { window.__errs++; window.__errT.push(performance.now()); });
     let last = performance.now();
     const tick = (now) => {
       const game = window.__game;
@@ -65,9 +67,11 @@ try {
   let tapOn = false, next = 0;
   const all = [];
   for (let at = 0; at < SECS * 1000; at += WIN) {
-    await cdp.send('Profiler.enable');
-    await cdp.send('Profiler.setSamplingInterval', { interval: 1000 });
-    await cdp.send('Profiler.start');
+    if (PROF) {
+      await cdp.send('Profiler.enable');
+      await cdp.send('Profiler.setSamplingInterval', { interval: 1000 });
+      await cdp.send('Profiler.start');
+    }
     const from = await page.evaluate(() => window.__rows.length);
     const errsFrom = await page.evaluate(() => window.__errs);
     const winEnd = Date.now() + WIN;
@@ -79,7 +83,7 @@ try {
       }
       await page.waitForTimeout(20);
     }
-    const { profile } = await cdp.send('Profiler.stop');
+    const profile = PROF ? (await cdp.send('Profiler.stop')).profile : { nodes: [], samples: [], timeDeltas: [] };
     const rows = await page.evaluate((index) => window.__rows.slice(index), from);
     const errsNow = (await page.evaluate(() => window.__errs)) - errsFrom;
     all.push(...rows);
@@ -102,6 +106,19 @@ try {
     console.log('    ' + top);
   }
   const gaps = all.map((row) => row[0]);
+  // a frame that threw before it drew (an error since the last frame): the picture did not move
+  const errT = await page.evaluate(() => window.__errT);
+  let frozenFrames = 0, frozenMs = 0, run = 0, longest = 0;
+  all.forEach((row, index) => {
+    const before = index ? all[index - 1][4] : 0;
+    if (errT.some((at) => at > before && at <= row[4])) {
+      frozenFrames++;
+      frozenMs += row[0];
+      run += row[0];
+      longest = Math.max(longest, run);
+    } else run = 0;
+  });
+  console.log(`FROZEN (frames that threw before drawing): ${frozenFrames} of ${all.length} frames, ${(frozenMs / 1000).toFixed(2)} s, longest run ${(longest / 1000).toFixed(2)} s`);
   console.log(`TOTAL worst gap ${Math.max(...gaps).toFixed(0)} ms, frames over 100 ms ${gaps.filter((gap) => gap > 100).length},`
     + ` frozen (time over 100 ms gaps) ${(gaps.filter((gap) => gap > 100).reduce((sum, gap) => sum + gap, 0) / 1000).toFixed(2)} s,`
     + ` max steps ${Math.max(...all.map((row) => row[1]))}, errors ${errors.length}`);
