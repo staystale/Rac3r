@@ -324,6 +324,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- 12-19 LINEVARY (phone, Dakar salt lake): NOT the short waves - they laid sharp chicane-like arches ("random sporadic turning"). WANTED: each driver holds ONE steady line, so the field lays a few distinct parallel tracks (and the player a third by their own line); changes only eased over long distances; incidents only as smooth real offs. ES reworking.
 - 12-19 HUD COLOURS: option A, LIGHTNING LEADS (artifact TcxVQ7ZQKKsmV8g2VsvgnJ): the old green goes; lightning blue for live values, orange labels, white values, greyscale rest; tyre temps grey/blue/orange/red. Build behind ?hudcolours.
 - 12-19 ENGINE LEVEL passed as built (the Nova stays ~1.4 dB under the median by the character rule; owner: kept as is).
 - OWNER 12-19 PASSED: ?buildlist (garage series cars: a race build is the road car at race levels, listed in its series) and ?racegrip (race tyres in the shop + race aero). Still on test: ?tracks (variety coming), ?tcmissions2/?tcexaminer (mission 5 untested). STORY NOTE: buying a pre-upgraded race car in Story could come with race tyres fitted (part of the purchase); in the Test garage tyres never change except in the shop. DRIFT FIELD WAIT (~13 s RUNNING THE FIELD, ~19 s on a phone): LEAVE AS IS (owner 12-19) - simulated after your run, not during it (no frame cost while driving; realistic: you wait for the field).
