@@ -764,3 +764,30 @@ MEASURED (tools/scratch/eg-examiner.mjs on the second PC, the real game, picture
   "&parkedsys=1&tcmissions2=1&tcfault=1&tcexaminer=1" (parkedsys is the default since 12-16, tcfault dropped): 0 page errors at 844x390 and 390x844; tsc 0, lint 0, verify OK, propcheck clean.
 - KNOWN LIMITS: the box sits over the keyboard-hint row (PC, no touch controls), which the camera's keepout does not list; the ring and one-way roads have no
   keep-left judging (only their way); a car that is not at a junction but turns across the road (a U-turn) over 1 s is a minor, over 3 s on the wrong side a fail.
+
+THE ROUTE, SIGNALS AND REMINDERS (?tcexaminer; missions/signals.ts, examinerwatch.ts, examiner.ts; data in missions/testcentre.ts `watch`)
+- THE FIRST GATE: the test's checkpoints are soft gates (a line across the road, crossed in order). Gate 0 stood at y -86 across the
+  forecourt's turning circle (centre -150, -87, radius 7), so a car that went ROUND the circle (clockwise, down its east side at x -143)
+  never crossed it and the run hung. It now stands on the service road, y -60 (6 m wide: every way into the road crosses it).
+- THE LINES: each names the one junction that is next at the moment it shows. 1 "FOLLOW THE ROAD AHEAD AND KEEP LEFT..." (first 5 s);
+  2 "TAKE THE FIRST ROAD ON THE RIGHT." (was "TAKE THE NEXT RIGHT", which also fits the side road on the right at y -14; 32 m, no time lead);
+  3 "AT THE END OF THE ROAD, TURN LEFT." (44 m, no time lead); 5 "PULL UP ON THE LEFT, IN THE PAINTED BOX, WHEN IT IS SAFE." (was: no
+  place named); 12 "AT THE END OF THE ROAD, TURN RIGHT AND PULL UP IN THE PAINTED BOX AT THE OFFICE." (44 m). The roundabout lines name the
+  only roundabout ahead and its exit by number; "TAKE THE NEXT RIGHT" at Park Street and the spine and the service road have no other
+  right turn between the line and the junction. ExaminerLine.leadS (default 5): 0 = the metres only.
+- A WRONG TURN: each step has the line of road the car should be on (EXAMINER_LEGS, 17 lines: the roads and the roundabout circles). A
+  car more than 15 m from the line of the step in hand for 2.5 s is lost: the box says "THAT IS NOT THE WAY I ASKED. WHEN IT IS SAFE,
+  TURN ROUND AND GO BACK TO THE JUNCTION." in place of any direction until it is within 9 m again or a step is done. NO FAULT (a real
+  examiner redirects; the learner is not penalised for a mix-up). Not re-routed: the run waits for the gate it was on.
+- SIGNALS (rules: a minor each, listed "NO SIGNAL BEFORE ..." or "WRONG SIGNAL BEFORE ...", one per manoeuvre, counted in the five):
+  13 manoeuvres: the forecourt right, the T left, each roundabout exit (2nd, 3rd, 1st) left, pulling up at the hill and the bay left,
+  moving off from the hill and the bay right, Park Street right, the spine right, the service road right, the office right.
+  Rule (UK practice, in good time): judged when the car FIRST comes within 12 m of the manoeuvre's place (about 2 s) while its step is
+  in hand (a cut corner: when the step is done), the right indicator must be on then or have gone off within 6 s (the wheel cancels
+  it as the turn is made) and not already be the answer to another manoeuvre; the other side on, or only a spell of the other side,
+  is WRONG; neither is NO SIGNAL. Moving off: judged when the car has moved 2 m from where it stood. The indicator's own cancel
+  is unchanged (the wheel turned that way and back, or 8 s).
+- REMINDERS (the examiner's box, never a banner): "REMEMBER TO SIGNAL." once per manoeuvre when it is within 42 m, its step is in
+  hand, no indicator is on, and he has already said where the turn is (moving off: when the car stands ready); "WATCH YOUR SPEED."
+  once per spell over the limit (when the minor is counted). 4 s each, gone when a signal goes on. DIRECTIONS KEEP PRIORITY: a line
+  is due for 2 s after it first shows and nothing takes the box then; after that a reminder may, and the line returns after it.

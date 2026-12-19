@@ -71,17 +71,24 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &tcmissions2=1&tcexaminer=1: TEST GROUNDS, '
       + 'TEST CENTRE, MISSIONS, 5 (THE TEST)',
     try: 'Mission 5: no blue boards now. A box (the walkthrough\'s own look, titled EXAMINER) says '
-      + 'FOLLOW THE ROAD AHEAD AND KEEP LEFT at the start, then a few seconds before each junction '
-      + 'TAKE THE NEXT RIGHT, AT THE END OF THE ROAD TURN LEFT, AT THE ROUNDABOUT TAKE THE SECOND '
-      + 'EXIT and so on, and goes when the junction is done. Look at the road: arrows and give-way '
-      + 'triangles on the side-road approaches, a painted island with a blue keep-left bollard in '
-      + 'front of each roundabout entry. Keep left: over the centre line for over a second is a '
-      + 'minor fault on the sheet; the whole car on the wrong side for 3 seconds, or the wrong way '
-      + 'round a roundabout for 1.5 seconds, fails (YOU DROVE ON THE WRONG SIDE OF THE ROAD). '
-      + 'Passing a parked or standing car over the line is fine. Mission 2 teaches it first.',
-    wrong: 'The box covering the road ahead or a control, saying the wrong thing at a junction, '
-      + 'staying up after it, a keep-left minor you did not earn (turning at a junction, '
-      + 'overtaking a parked car), paint that is heavy or in the wrong place, the bollard on the '
-      + 'road you drive, or anything different with the switch off.',
+      + 'FOLLOW THE ROAD AHEAD AND KEEP LEFT at the start, then TAKE THE FIRST ROAD ON THE RIGHT '
+      + '(the road out of the forecourt, past the turning circle: go round the circle or straight '
+      + 'across, both count), then AT THE END OF THE ROAD, TURN LEFT, AT THE ROUNDABOUT TAKE THE '
+      + 'SECOND EXIT and so on, and goes when the junction is done. TRY A WRONG TURN (miss the '
+      + 'first road, or take the little side road on the right before the T): after a few '
+      + 'seconds he says THAT IS NOT THE WAY I ASKED, TURN ROUND AND GO BACK TO THE JUNCTION, and '
+      + 'the test carries on when you are back on the way. SIGNALLING: use the arrow buttons (or '
+      + 'Q / E) before each turn, before leaving a roundabout, before pulling up and before '
+      + 'moving off, the right way: forgetting, or the wrong side, is a minor on the sheet (NO '
+      + 'SIGNAL BEFORE ..., one per manoeuvre; five minors fail). If a turn is near and no '
+      + 'signal is on the box says REMEMBER TO SIGNAL, once per turn; over 30 mph it says WATCH '
+      + 'YOUR SPEED, once per spell. Keep left: over the centre line for over a second is a '
+      + 'minor; the whole car on the wrong side for 3 seconds, or the wrong way round a '
+      + 'roundabout for 1.5 seconds, fails. Mission 2 teaches keeping left first.',
+    wrong: 'A line that names two possible junctions at once, a turn you took as told that never '
+      + 'counts (the test stuck), silence after a wrong turn, a signal minor when you did signal '
+      + 'the right way in good time, a reminder that shows again and again, the box covering the '
+      + 'road ahead or a control, a keep-left minor you did not earn, or anything different with '
+      + 'the switch off.',
   },
 ];

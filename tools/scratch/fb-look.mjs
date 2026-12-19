@@ -22,12 +22,13 @@ await page.evaluate(() => {
   root.className = 'gone'; root.innerHTML = '';
   game.launch('testcentre', 'kiya-pickanto', { mission: 'tc5' });
 });
-await page.waitForTimeout(2500);
-for (const [x, y, deg] of spots) {
+await page.waitForTimeout(Number(process.env.FB_PRE || 8000));
+for (const [x, y, deg, waitMs, shotIt] of spots) {
   await page.evaluate(async ([px, py, ph]) => {
     (await import('/src/vehicle.ts')).reset(window.__game.car, px, py, ph * Math.PI / 180);
   }, [x, y, deg]);
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(waitMs || 1800);
+  if (shotIt === 0) continue;
   await page.screenshot({ path: `${outDir}/fb-look-${x}_${y}-${size.join('x')}.png` });
 }
 await browser.close();
