@@ -13,22 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'axlegrip',
-    added: '2026-12-19',
-    name: 'Grip per axle: each axle grips by the ground under its OWN two wheels (a front-wheel-'
-      + 'drive car\'s front used the rear\'s ground)',
-    where: 'Test link + &axlegrip=1: the Surface Sandbox or a rally stage, with a front-drive car '
-      + '(hatch, mini) and a rear-wheel-drive one',
-    try: 'Drive from tarmac onto gravel, ice or snow and back, straight and in a bend; put one '
-      + 'side on the grass at speed. A front-drive car now loses its pull the moment its FRONT '
-      + 'wheels reach the loose ground (before, only when its rear did), a rear-drive one when its '
-      + 'rear does; the front washes out first on the way in in a bend. Plough drag on gravel '
-      + 'starts at the front wheels.',
-    wrong: 'Anything that looks like the car grips by the wrong end, a lurch or a twitch at the '
-      + 'edge of a surface, one side of an axle behaving as if both were on the same ground, '
-      + 'tyres wearing or heating oddly, or anything different with the switch off.',
-  },
-  {
     id: 'tracks',
     added: '2026-12-17',
     name: 'Tyre tracks as one system: every car\'s tracks are there when you arrive and change '

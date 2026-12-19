@@ -84,7 +84,7 @@
 // tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist and racegrip passed 12-19.)
+// buildlist, racegrip and axlegrip passed 12-19.)
 import { envValue } from './debug.ts';
 
 /**
@@ -101,13 +101,6 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?axlegrip=1 (owner 12-19, the SMALL option): each axle's grip, plough, wet and brush drag come
-  // from ITS OWN two wheels' ground (the mean of the two wheels' surface numbers x the tyre's
-  // number for each), not the rear axle's one sample for the whole car (a front-wheel-drive car's
-  // front tyres used the ground under the REAR); each tyre's heat, cooling and wear read that
-  // tyre's own wheel ground; the AI's grip reads use the mean of the two axles (physics/
-  // axlegrip.ts, world/wear.ts); off, everything as before
-  axlegrip: atLoad('axlegrip'),
   // ?tracks=1 (owner 12-16, TYRE TRACKS AS ONE GLOBAL SYSTEM): every car's tyre tracks are kept
   // as lines in one store (world/trackline.ts) - the cars already through a stage are laid at load
   // with their real pass times, the cars on track write theirs live; a tile of the marks layer

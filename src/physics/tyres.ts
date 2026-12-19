@@ -38,7 +38,7 @@ export const ALPHA_PEAK_MIN = 0.10;   // rad (~5.7 deg); never peak earlier than
 export interface AxleTick {
   mass: number; gravity: number; muBase: number; longK: number; peakK: number;
   latFade: number; dt: number;
-  // ?axlegrip: each axle's own numbers (front, rear); unset with the switch off
+  // ?axlegrip: each axle's own numbers (front, rear); unset where applyGround did not run
   axle?: [AxleTick1, AxleTick1];
 }
 /** One axle's surface numbers under ?axlegrip. */
