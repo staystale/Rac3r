@@ -10,8 +10,11 @@ const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 let code = 0;
 try {
-  for (const [tag, query] of [['off', ''], ['on', '&linevary=1']]) {
-    for (const [width, height] of [[844, 390], [390, 844]]) {
+  const TAGS = process.env.ONLY === 'on' ? [['on', '&linevary=1']] : [['off', ''], ['on', '&linevary=1']];
+const SIZES = (process.env.SIZES || '844x390,390x844').split(',').map((text) => text.split('x').map(Number));
+const NAME = process.env.NAME || '';
+for (const [tag, query] of TAGS) {
+    for (const [width, height] of SIZES) {
       const errors = [];
       const page = await openPage(browser, server.url, LEVEL, errors, `&dakar=1&tracks=1&noaudio=1${query}`);
       await page.setViewportSize({ width, height });
@@ -25,8 +28,9 @@ try {
         behind = await page.evaluate(() => window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length);
         if (behind >= AI - 1) break;
       }
+      if (process.env.GLOBALS) await page.evaluate((json) => Object.assign(window, JSON.parse(json)), process.env.GLOBALS);
       await page.evaluate(() => window.__rt.step(240));
-      await page.screenshot({ path: `${OUT}/es-${LEVEL}-${tag}-${width}x${height}-start.png`, timeout: 180000 });
+      await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-start.png`, timeout: 180000 });
       // drive the player on a little: the demo driver
       await page.evaluate(async () => {
         const game = window.__game, auto = await import('/src/ai/autodrive.ts');
@@ -35,7 +39,7 @@ try {
       });
       for (let leg = 1; leg <= 2; leg++) {
         await page.evaluate(() => window.__rt.step(900));
-        await page.screenshot({ path: `${OUT}/es-${LEVEL}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 180000 });
+        await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 180000 });
       }
       console.log(tag, width, height, 'behind', behind, 'errors', errors.length, errors.slice(0, 2).join('|'));
       if (errors.length) code = 1;

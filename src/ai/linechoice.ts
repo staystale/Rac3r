@@ -14,6 +14,7 @@
 // cars already through (game/stagetracks.ts) read the same function, so the tracks match the
 // driver.
 import { FIX } from '../core/fixes.ts';
+import { debugValue } from '../core/debug.ts';
 import type { Level } from '../world/types.ts';
 import type { RacingLine } from './types.ts';
 import type { Drv } from './driverCtx.ts';
@@ -190,8 +191,9 @@ export function lineChoiceOf(level: Level, line: RacingLine, seed: number,
   const pts = line.pts, reach = ROOM_SHARE * (1 - FAST_GIVES * share);
   return (index) => {
     const dist = pts[index].dist;
-    const lean = BASE_W * base + LONG_W * Math.sin(dist / long * Math.PI * 2 + phaseLong)
-      + SHORT_W * Math.sin(dist / short * Math.PI * 2 + phaseShort);
+    const waves = debugValue('LV_NOWAVE') ? 0 : 1;
+    const lean = (debugValue('LV_NOWAVE') ? base : BASE_W * base) + waves *( LONG_W * Math.sin(dist / long * Math.PI * 2 + phaseLong)
+      + SHORT_W * Math.sin(dist / short * Math.PI * 2 + phaseShort));
     const size = room.ground[index] * (1 - converge * (1 - room.fade[index]));
     return lean * (lean > 0 ? room.plus[index] : room.minus[index]) * reach * size;
   };
