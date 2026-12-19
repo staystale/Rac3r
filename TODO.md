@@ -36,7 +36,7 @@ NEXT, in order:
 P0. DONE 12-19: ?buildlist + ?racegrip passed, now the default (switches, testlist entries and old paths deleted).
 0a. DAKAR MUD PATCHES POPPING (owner 12-17): the speckled mud patches pop in and out on a ZOOM CHANGE - they do not follow the normal terrain zoom-change fix; make them use it (one system with the terrain's). Check every patch / speckle layer for the same.
 0b. TRACK LENGTH ON EVERY CARD (owner 12-17): some track cards (rally stages, likely the older ones) show no length/course distance under the name; every card shows it where it can (stage length, lap length).
-1. Tyre tracks later steps (owner decides): recorded AI lines as data; circuits rubbering in (how dark, how fast).
+1. Tyre tracks later steps (owner decides): recorded AI lines as data. (Circuits rubbering in: OFF, owner 12-19 - circuits do not pre-rubber.)
 2. Junction data fixes that limit 25-30 moving (EH): the west ring roundabout knot, Oak Close's single exit, car-park entrances; and what the player sees (goals near the player).
 ON TEST (owner to judge): ?tcmissions2 + ?tcexaminer (the examiner speaks in MISSION 5).
 LATER: Story (the CAR NOT TO SPEC launch rule, licence gating, L-plate rule, the licence accolade); championships; the finishing pass (bug sweep, then a major performance pass); multiplayer.
