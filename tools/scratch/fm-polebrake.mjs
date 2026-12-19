@@ -1,0 +1,41 @@
+// fm-polebrake.mjs - foreman probe (owner 12-19, Sillystone): does the pole car brake or lift on the
+// opening straight with no corner ahead, and why? Logs the front AI from the green: speed, accel,
+// the driver's follow cap and its reason. RAC3R_QUERY adds switches; SEEDS=1,2,3
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
+import { openPage } from '../lib/determinism.mjs';
+const SEEDS = (process.env.SEEDS || '1,2,3').split(',').map(Number);
+const LEVEL = process.env.LEVEL || 'sillystone';
+const srv = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+for (const seed of SEEDS) {
+  const errors = [];
+  const page = await openPage(browser, srv.url, LEVEL, errors, '&noaudio=1&autopilot=1' + extraQuery());
+  await page.evaluate((s) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(s); window.__rt.step(10); }, seed);
+  await page.evaluate((lv) => window.__game.launch(lv, 'hatch-rwd', { ai: 20, laps: 3 }), LEVEL);
+  await page.waitForTimeout(800);
+  const log = await page.evaluate(() => {
+    const g = window.__game, out = [];
+    // wait for the green
+    for (let i = 0; i < 60 * 40 && !(g.start && g.start.green); i++) window.__rt.step(1);
+    const pole = g.ai.slice().sort((a, b) => (a.car._slot ?? 99) - (b.car._slot ?? 99))[0];
+    let prev = 0;
+    for (let f = 0; f < 60 * 30; f++) {
+      window.__rt.step(1);
+      const c = pole.car, v = Math.hypot(c.vx, c.vy), st = pole.drv && pole.drv.state || {};
+      if (f % 6 === 0) {
+        out.push({ t: +(f / 60).toFixed(1), v: +v.toFixed(1), a: +((v - prev) * 10).toFixed(1),
+          cap: st.follow ? +(st.followCap ?? 0).toFixed(1) : null, why: st.followWhy || '', conf: !!st.conflict,
+          slot: c._slot, x: Math.round(c.x), y: Math.round(c.y) });
+        prev = v;
+      }
+    }
+    return out;
+  });
+  // the first lift or brake (accel under -1.5 m/s2 at over 15 m/s) and its neighbours
+  const i = log.findIndex((r, k) => k > 3 && r.a < -1.5 && log[k - 1].v > 15);
+  console.log(`seed ${seed}: top ${Math.max(...log.map((r) => r.v))} m/s; first slow at ${i < 0 ? 'none' : log[i].t + ' s'}`);
+  if (i >= 0) for (const r of log.slice(Math.max(0, i - 4), i + 6)) console.log('  ', JSON.stringify(r));
+  if (errors.length) console.log('  ERR', errors[0]);
+  await page.context().close();
+}
+await browser.close(); await srv.close?.(); process.exit(0);
