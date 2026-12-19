@@ -160,7 +160,7 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-19',
     name: 'Tyres round 2: ten more tyres (mud, sand, studded, all-terrain, rally), RELIABILITY, '
       + 'wet loose ground and a sand paddle',
-    where: 'Test link + &tyres2=1: Garage > TYRES (RELIABILITY row in the shop and the stats), then '
+    where: 'Test link + &tyres2=1: Garage > TYRES (RELIABILITY in the shop and stats), then '
       + 'the Surface Sandbox or a hill in the rain',
     try: 'Fit the cheap LINGLUNG Slop Hog, the TOYOH Mud Claw, the FALKIN Dune Paddle (an '
       + 'off-road car), the WESTLEAK Beach Bum and the MISHLIN Ice Claw, and drive the mud, sand, '
