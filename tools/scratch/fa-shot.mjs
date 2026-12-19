@@ -48,18 +48,27 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
     const data = await page.screenshot({ type: 'png' });
     console.log(`PNG ${name}-${width}x${height} ${data.toString('base64')}`);
   };
-  for (const step of ['TEST MODE', 'OVALS', 'Naffcar', 'GARAGE']) await tap(step);
-  await shot('stats');
-  console.log(`${width}x${height} stats overlaps: ${(await page.evaluate(overlaps)).join(' ; ') || 'none'}`);
-  console.log(await page.evaluate(() => document.querySelector('#menu').innerText.split('\n')
-    .filter((line) => /RELIABILITY|FITTED/.test(line)).join(' | ')));
-  await tap('TYRES');
+  const seeRow = async (text) => {
+    await page.locator('#menu', { hasText: text }).locator('text=' + text).first()
+      .scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+  };
+  for (const step of ['TEST MODE', 'OVALS', 'Naffcar', 'GARAGE', 'TYRES']) await tap(step);
   await page.locator('#menu button', { hasText: tyreName }).first().scrollIntoViewIfNeeded();
   await tap(tyreName);
+  // the list with the new brands, then the chosen tyre's stats with RELIABILITY in view
+  await shot('shoplist');
+  await seeRow('RELIABILITY');
   await shot('shop');
   console.log(`${width}x${height} shop overlaps: ${(await page.evaluate(overlaps)).join(' ; ') || 'none'}`);
   console.log(await page.evaluate(() => document.querySelector('#menu').innerText.split('\n')
     .filter((line) => /RELIABILITY|WEARS|PRICE|HEATS/.test(line)).join(' | ')));
+  await tap('TRY');
+  await seeRow('RELIABILITY');
+  await shot('stats');
+  console.log(`${width}x${height} stats overlaps: ${(await page.evaluate(overlaps)).join(' ; ') || 'none'}`);
+  console.log(await page.evaluate(() => document.querySelector('#menu').innerText.split('\n')
+    .filter((line) => /RELIABILITY|FITTED/.test(line)).join(' | ')));
   console.log(`${width}x${height} page errors: ${errors.join(' | ') || 'none'}`);
   bad += errors.length;
   await context.close();
