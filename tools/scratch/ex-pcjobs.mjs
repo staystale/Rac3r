@@ -1,5 +1,6 @@
 // ex-pcjobs.mjs - the PC jobs of ?axlegrip: node tools/scratch/ex-pcjobs.mjs hash BASE | laps | ai | cost BASE
 import { execFileSync, execFile } from 'node:child_process';
+import { copyFileSync } from 'node:fs';
 const [mode, base] = process.argv.slice(2);
 const run = (args, env = {}) => new Promise((res) => execFile('node', args,
   { maxBuffer: 1e8, env: { ...process.env, ...env } }, (e, out, err) => res(out + (e ? '\nERR ' + err.slice(0, 500) : ''))));
@@ -29,8 +30,9 @@ if (mode === 'hash') {
   }
 } else if (mode === 'cost') {
   const mine = git('rev-parse', 'HEAD');
+  copyFileSync('tools/scratch/ex-cost.mjs', 'tools/scratch/ex-costu.mjs');   // untracked: survives the checkout of the base
   const cases = [['thruston', 'hatch-fwd'], ['ouninpohja', 'rally-4x4']];
-  const go = async (label, env) => { for (const [l, c] of cases) console.log(label, (await run(['tools/scratch/ex-cost.mjs', l, c, '60', '5'], env)).trim()); };
+  const go = async (label, env) => { for (const [l, c] of cases) console.log(label, (await run(['tools/scratch/ex-costu.mjs', l, c, '60', '5'], env)).trim()); };
   git('checkout', '-q', base); await go('BASE   ', {});
   git('checkout', '-q', mine); await go('MINE-OFF', {}); await go('MINE-ON ', { AXLEGRIP: '1' });
   git('checkout', '-q', base); await go('BASE   ', {});
