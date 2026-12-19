@@ -200,7 +200,8 @@ function closeChunk(store: TrackStore, chunk: TrackChunk): void {
  */
 function openChunk(store: TrackStore, pass: TrackPass, key: number): TrackChunk {
   const chunk: TrackChunk = { key, car: pass.car, wheel: pass.wheel, live: pass.live,
-    replayed: pass.live, open: true, n: 0, data: new Float32Array(8 * STRIDE), firstT: 0, goneAt: 0 };
+    replayed: pass.live, open: true, n: 0, data: new Float32Array(8 * STRIDE), firstT: 0,
+    goneAt: 0 };
   let tile = store.byTile.get(key);
   if (!tile) store.byTile.set(key, tile = { chunks: [], goneAt: -Infinity });
   tile.chunks.push(chunk);
