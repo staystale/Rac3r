@@ -16,7 +16,12 @@ const NAME = process.env.NAME || '';
 for (const [tag, query] of TAGS) {
     for (const [width, height] of SIZES) {
       const errors = [];
-      const page = await openPage(browser, server.url, LEVEL, errors, `&dakar=1&tracks=1&noaudio=1${query}`);
+      let page = null;
+      for (let tryN = 0; tryN < 4 && !page; tryN++) {
+        // (the PC is shared: a page that did not load in time is opened again)
+        try { page = await openPage(browser, server.url, LEVEL, errors, `&dakar=1&tracks=1&noaudio=1${query}`); } catch { await new Promise((done) => setTimeout(done, 15000)); }
+      }
+      if (!page) throw new Error('page did not load');
       await page.setViewportSize({ width, height });
       await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, 3);
       let behind = 0;
