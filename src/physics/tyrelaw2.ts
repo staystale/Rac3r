@@ -1,8 +1,7 @@
 // physics/tyrelaw2.ts - the three small laws ?tyres2 adds to the one tyre system: how a tyre's
 // loose-ground grip reads when the ground is wet, a tyre's plough on one ground only (sand
-// paddles), and the tyre's reliability on every puncture chance. Off, none of them applies.
+// paddles), and the tyre's reliability on every puncture chance. Passed 12-19: the default.
 import type { Tyre } from '../cars.ts';
-import { FIX } from '../core/fixes.ts';
 
 // WET LOOSE GROUND: a tyre's number for grass, dirt, gravel, mud or sand moves away from 1 (the
 // Pre-Spun tread) by this share more per unit of wetness: tread that digs and clears digs and
@@ -17,7 +16,7 @@ const WET_LOOSE_FLOOR = 0.4;
  * @returns the grip factor
  */
 export function wetLooseGrip(own: number, wetness: number): number {
-  if (!FIX.tyres2 || wetness <= 0) return own;
+  if (wetness <= 0) return own;
   return Math.max(WET_LOOSE_FLOOR, 1 + (own - 1) * (1 + WET_LOOSE_GAIN * wetness));
 }
 

@@ -15,7 +15,6 @@ import { F1_AERO } from './carreal.ts';
 import type { Mark, Spray } from './world/types.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
-import { FIX } from './core/fixes.ts';
 import { carsOnTyre } from './racegrip.ts';
 import { applyTyreRange } from './tyrerange.ts';
 import { addTyres2, factorySetsAreReference } from './tyres2.ts';
@@ -355,7 +354,7 @@ export const TYRES = [
 ];
 applyTyreRange(TYRES, TYRE_BRANDS, makeTyre);
 // (?tyres2: ten more tyres and the reliability of every tyre - tyres2.ts)
-if (FIX.tyres2) addTyres2(TYRES, TYRE_BRANDS, makeTyre);
+addTyres2(TYRES, TYRE_BRANDS, makeTyre);
 for (const tyre of TYRES) {
   tyre.bySurf = {};
   for (const [sid, group] of Object.entries(SURF_GROUP)) tyre.bySurf[sid] = tyre.grip[group];
@@ -767,7 +766,7 @@ export const ROSTER: RosterRow[] = [
   ...NEW_CARS,
 ];
 // (?tyres2: a car's own factory set is the reliability reference, x1 - tyres2.ts)
-if (FIX.tyres2) factorySetsAreReference(TYRES, ROSTER);
+factorySetsAreReference(TYRES, ROSTER);
 
 // What spec(id) returns: SHARED + the row + L and Izz (+ what applyTyre / applyLivery set).
 export type Spec = typeof SHARED & RosterRow
