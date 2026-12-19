@@ -22,7 +22,7 @@ try {
     isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (err) => errors.push(String(err)));
+  page.on('pageerror', (err) => errors.push(String(err.stack || err).split('\n').slice(0, 4).join(' / ')));
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
   await page.addInitScript(() => {
@@ -45,6 +45,8 @@ try {
   // the sampler: one row per frame
   await page.evaluate(() => {
     window.__rows = [];
+    window.__errs = 0;
+    addEventListener('error', () => { window.__errs++; });
     let last = performance.now();
     const tick = (now) => {
       const game = window.__game;
@@ -67,6 +69,7 @@ try {
     await cdp.send('Profiler.setSamplingInterval', { interval: 1000 });
     await cdp.send('Profiler.start');
     const from = await page.evaluate(() => window.__rows.length);
+    const errsFrom = await page.evaluate(() => window.__errs);
     const winEnd = Date.now() + WIN;
     while (Date.now() < winEnd) {
       if (MODE === 'tap' && Date.now() >= next) {
@@ -78,6 +81,7 @@ try {
     }
     const { profile } = await cdp.send('Profiler.stop');
     const rows = await page.evaluate((index) => window.__rows.slice(index), from);
+    const errsNow = (await page.evaluate(() => window.__errs)) - errsFrom;
     all.push(...rows);
     const gaps = rows.map((row) => row[0]);
     const lost = gaps.filter((gap) => gap > 50).reduce((sum, gap) => sum + gap - 16.7, 0);
@@ -94,13 +98,14 @@ try {
       .map(([key, ms]) => `${ms.toFixed(0)}ms ${key}`).join(' | ');
     console.log(`t ${(at / 1000).toFixed(1)}s frames ${rows.length} worst ${Math.max(...gaps).toFixed(0)}ms`
       + ` over100 ${gaps.filter((gap) => gap > 100).length} lost ${lost.toFixed(0)}ms steps ${mean(1).toFixed(1)}`
-      + ` work ${mean(2).toFixed(1)}ms ${mean(3).toFixed(0)}km/h`);
+      + ` work ${mean(2).toFixed(1)}ms ${mean(3).toFixed(0)}km/h errors ${errsNow}`);
     console.log('    ' + top);
   }
   const gaps = all.map((row) => row[0]);
   console.log(`TOTAL worst gap ${Math.max(...gaps).toFixed(0)} ms, frames over 100 ms ${gaps.filter((gap) => gap > 100).length},`
     + ` frozen (time over 100 ms gaps) ${(gaps.filter((gap) => gap > 100).reduce((sum, gap) => sum + gap, 0) / 1000).toFixed(2)} s,`
-    + ` max steps ${Math.max(...all.map((row) => row[1]))}, errors ${errors.length} ${errors.slice(0, 2).join(' || ')}`);
+    + ` max steps ${Math.max(...all.map((row) => row[1]))}, errors ${errors.length}`);
+  if (errors.length) console.log('FIRST ERROR ' + errors[0]);
   if (env.DUMP) console.log('GAPS ' + all.map((row) => row[0].toFixed(0) + '/' + row[1]).join(' '));
 } finally {
   await browser?.close();
