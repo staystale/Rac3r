@@ -126,6 +126,32 @@ function bestAgainst(before, beforeOffset, loop) {
 }
 
 /**
+ * The miss of the four loops of a blend between two points at part throttle (on and off of the
+ * point before and this point), summed over blends and throttles.
+ * @param {object} loops the variant's loops
+ * @param {number[][]} offsets the offsets so far [on, off]
+ * @param {number} index the point
+ * @param {number} offset the off loop's offset under test
+ * @returns {number} dB
+ */
+function fourLoopMiss(loops, offsets, index, offset) {
+  let total = 0;
+  for (const blend of BLEND_AT) {
+    const rpm = loops.on[index - 1].point + blend * (loops.on[index].point - loops.on[index - 1].point);
+    const along = [Math.cos(blend * Math.PI / 2), Math.sin(blend * Math.PI / 2)];
+    for (const throttle of [0.3, 0.7]) {
+      const onGain = Math.sin(throttle * Math.PI / 2), offGain = Math.cos(throttle * Math.PI / 2);
+      total += miss([
+        { sig: render(loops.on[index - 1], rpm, offsets[0][index - 1]), gain: onGain * along[0] },
+        { sig: render(loops.on[index], rpm, offsets[0][index]), gain: onGain * along[1] },
+        { sig: render(loops.off[index - 1], rpm, offsets[1][index - 1]), gain: offGain * along[0] },
+        { sig: render(loops.off[index], rpm, offset), gain: offGain * along[1] }]);
+    }
+  }
+  return total;
+}
+
+/**
  * The best offset of an off loop: it follows the off loop before it and sits against the on loop
  * of its own point at half throttle.
  * @param {object} loops the variant's loops
@@ -140,15 +166,7 @@ function bestOff(loops, offsets, index) {
     const offset = step / GRID;
     let total = miss([{ sig: render(on, on.point, offsets[0][index]), gain: Math.SQRT1_2 },
       { sig: render(loop, on.point, offset), gain: Math.SQRT1_2 }]);
-    if (index > 0) {
-      const before = loops.off[index - 1];
-      for (const blend of BLEND_AT) {
-        const rpm = before.point + blend * (loop.point - before.point);
-        total += miss([{ sig: render(before, rpm, offsets[1][index - 1]),
-          gain: Math.cos(blend * Math.PI / 2) },
-        { sig: render(loop, rpm, offset), gain: Math.sin(blend * Math.PI / 2) }]);
-      }
-    }
+    if (index > 0) total += fourLoopMiss(loops, offsets, index, offset);
     if (total < bestMiss) { bestMiss = total; best = offset; }
   }
   return best;
