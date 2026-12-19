@@ -1,8 +1,19 @@
 # Foreman handover
 
 Kept current as the work goes (owner 11-12: "update the handover as we go"). Last updated
-2026-12-14 (night). Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
+2026-12-19. Read `CLAUDE.md`, then `NOTES.md` (the owner's rules and the Routine at its end,
 not repeated here), then `TODO.md`, then this page. The 11-07 version of this page is in git.
+
+## Where we are (12-19, owner awake)
+
+- READ HEY-CLAUDE.md FIRST, then TODO.md section 0 (the order of work) and NOTES Decisions (the 12-16/12-17 lines).
+- SERVED: foreman/round300 head (the served clone, detached). DEFAULT HASHES: worldhash 2f814c13..., simhash 5543fbb6....
+- DONE 12-16/17: thumbnails for every level + track line (passed); the Test Centre on the menu, traffic slider, minimap, busy traffic, rules of the road, frame-rate fixes (all passed); 22-switch pass; tyre range (passed); garage keeps the picked version, tyres only via the shop; ?tcfault DROPPED (any car contact is your fault); THE GLOBAL TYRE-TRACK STORE (?tracks, on test: tracks of the cars ahead kept as world lines, drawn in view, aged per pass, lazy wear replay; marks last longer: rubber x3, loose ruts x8).
+- ON TEST (owner link + switches): tcmissions2 + tcexaminer (the examiner speaks in mission 5), buildlist, racegrip, tracks.
+- STOPPED by the weekly limit: ES worker/linevary (AI line variety on open ground, ?linevary) - resume it with SendMessage or a fresh worker from its branch.
+- TODO TOP: Dakar mud patches popping on zoom (use the terrain zoom fix); track length on every card.
+- LINKS: during the day ONE direct play link with the switches under test (never a _listen page; _listen is for mornings and sounds only). Tunnel URLs are never written in the repo; a quick tunnel can die - start a fresh one to localhost:8080 with GamesStudio/tools/cloudflared.exe.
+- MEMORY: laptop is short; run 1-2 workers, heavy checks on the PC (pc-run.sh, explicit sha, cmd.exe: no tail/grep).
 
 ## Where we are (12-15 afternoon, owner awake)
 
