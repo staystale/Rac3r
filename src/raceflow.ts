@@ -22,7 +22,7 @@ import type { JokerRule } from './world/types.ts';
 // * a car that will be lapped simply estimates long — the order comes out the same as "laps, then
 // time". States: 'racing' -> (top 3 home) 'grace' (player still running, GRACE s) -> 'done'. The
 // player finishing ends the grace at once; a player who finished in the top 3 waits at most
-// WAIT_TOP3 s for the rest of the top 3.
+// WAIT_TOP3 s for the rest of the top 3 (1 s: the results come promptly, owner 12-19).
 /** A racer's car as the race flow reads it (progress, penalties, the bill). */
 export interface FlowCar {
   num?: number; spec: { paint?: string }; dmgBill?: number; driverName?: string;
@@ -67,7 +67,10 @@ interface FlowState {
   joker: JokerRule | null; stage: { finish: number } | null;
 }
 
-export const GRACE = 5, WAIT_TOP3 = 15, JOKER_LEFT = 0.6, DNF_X = 2, STAGE_WAIT = 10;
+// (WAIT_TOP3 was 15 and STAGE_WAIT 10: you won and the results waited that long for cars far
+// behind; owner 12-19 "a huge wait before results". Now the results close 1 s after YOU are home:
+// a car that crosses in that second keeps its real time, the others are estimated as at any cut)
+export const GRACE = 5, WAIT_TOP3 = 1, JOKER_LEFT = 0.6, DNF_X = 2, STAGE_WAIT = 1;
 // the s a joker is guessed to cost an unfinished car where the venue has no measured cost
 const JOKER_EST_S = 5;
 // RALLY STAGE mode (stage = { finish }) (requirement: like real life — a time trial with staggered

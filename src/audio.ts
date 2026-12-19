@@ -30,14 +30,14 @@ import { buildMixPath, duckBeds, MENU_RACE_LEVEL, loadGroupSettings,
 import type { DuckNodes, GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
 // the race bus glides to its new level in about this many seconds (x2.3 to 90%)
-const RACE_GLIDE_S = 0.15;
+const RACE_GLIDE_S = 0.15, PAUSE_GLIDE_S = 0.03;
 /** The audio state. The voices' nodes are built by initAudio before any update reads them. */
 interface AudioState {
   ctx: AudioContext | null; masterGain: GainNode | null;
   // the group gains under the master (null until the context exists) and their settings
   groups: GroupNodes | null; groupSets: GroupSettings;
   // the race bus under the master (CAR and WORLD play into it) and whether the menu race plays
-  raceBus: GainNode | null; menuRace: boolean;
+  raceBus: GainNode | null; menuRace: boolean; isPaused: boolean;
   volume: number; muted: boolean;   // remembered between sessions
   // the police sirens (audiosiren.ts), built on the first chase heard
   sirens: SirenVoice[] | null;
@@ -236,7 +236,7 @@ function buildAudio(state: AudioState): void {
     // bus (the menu race plays quieter: setMenuRace), the groups, the duck gains the beds play
     // through under the crash impacts
     const mix = buildMixPath(ctx, state.groupSets, state.muted ? 0 : state.volume,
-      state.menuRace ? MENU_RACE_LEVEL : 1);
+      state.isPaused ? 0 : state.menuRace ? MENU_RACE_LEVEL : 1);
     state.masterGain = mix.master;
     state.raceBus = mix.raceBus;
     state.groups = mix.groups;
@@ -390,10 +390,30 @@ function updateAiSquealVoices(state: AudioState, frame: EngineFrame) {
  */
 function setMenuRace(state: AudioState, behindMenu: boolean): void {
   state.menuRace = behindMenu;
-  if (state.raceBus && state.ctx) {
-    state.raceBus.gain.setTargetAtTime(behindMenu ? MENU_RACE_LEVEL : 1, state.ctx.currentTime,
-      RACE_GLIDE_S);
-  }
+  glideRaceBus(state, RACE_GLIDE_S);
+}
+
+/**
+ * Sends the race bus to where it belongs: 0 while the game is paused (the pause menu: every game
+ * voice, the CAR and WORLD groups, falls silent and comes back as it was; the MENU group plays
+ * past the bus, so the menu's own sounds still work), else the menu race's level or 1.
+ * @param state the audio state
+ * @param glideS the glide's time constant, s
+ */
+function glideRaceBus(state: AudioState, glideS: number): void {
+  if (!state.raceBus || !state.ctx) return;
+  const level = state.isPaused ? 0 : state.menuRace ? MENU_RACE_LEVEL : 1;
+  state.raceBus.gain.setTargetAtTime(level, state.ctx.currentTime, glideS);
+}
+
+/**
+ * The pause menu opens or closes: every game sound falls silent and returns (see glideRaceBus).
+ * @param state the audio state
+ * @param isPaused true while the pause menu is open
+ */
+function setPaused(state: AudioState, isPaused: boolean): void {
+  state.isPaused = isPaused;
+  glideRaceBus(state, PAUSE_GLIDE_S);
 }
 
 /**
@@ -514,6 +534,7 @@ function silentAudio() {
     prepare: () => {},
     get rebuilds() { return 0; },
     setMenuRace: () => {},
+    setPaused: () => {},
     update: () => {},
     sirens: () => {},
     aiEngines: () => {},
@@ -553,6 +574,7 @@ export function createAudio(enabled: boolean = true) {
     groups: null,
     raceBus: null,
     menuRace: false,
+    isPaused: false,
     groupSets: loadGroupSettings(),
     // remembered between sessions (the pause menu's SOUND slider / MUTE)
     volume: Math.max(0, Math.min(1, +load('rac3r.vol', 0.5) || 0)),
@@ -569,6 +591,9 @@ export function createAudio(enabled: boolean = true) {
     get rebuilds() { return state.rebuilds; },
     // the race behind the menu plays at MENU_RACE_LEVEL (a short glide: no click in or out)
     setMenuRace: (behindMenu: boolean) => setMenuRace(state, behindMenu),
+    // the pause menu: the whole game goes quiet (the menu's own sounds still play)
+    setPaused: (isPaused: boolean) => setPaused(state, isPaused),
+    get isPaused() { return state.isPaused; },
     update: (car: AudioCar) => updateAudio(state, car),
     sirens: (spots: SirenSpot[]) => updateSirens(state, spots),
     // the other cars' engines (game/aiengines.ts), and what they are doing (tools)

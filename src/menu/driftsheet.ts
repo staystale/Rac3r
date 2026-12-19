@@ -8,6 +8,8 @@ import { racerLabel } from './racername.ts';
 import { addRacerCells, addResultsButtons, NAME_CAP } from './race.ts';
 import { hideMenu, showMenu } from '../menu.ts';
 import type { Menu } from '../menu.ts';
+import { pulseElements } from './resultspulse.ts';
+import type { PlayedJingle } from './resultspulse.ts';
 import type { ResultRow } from './menutypes.ts';
 
 /** One row of the standings: the racer's sheet row, the best run and each run's text. */
@@ -31,6 +33,9 @@ export interface QualView {
 export interface QualActions {
   start: () => void;   // your next run
   restart: () => void; tracks: () => void; menu: () => void;
+  // the sheet opening plays the place jingle (the race results' own, game/menuflow.ts) and your
+  // row flashes on its notes
+  tableShown?: (place: number, count: number) => PlayedJingle | null;
 }
 
 /**
@@ -133,6 +138,9 @@ export function showQualifySheet(menu: Menu, view: QualView, act: QualActions): 
   status.textContent = 'YOU: P' + view.youPlace + ' OF ' + view.rows.length
     + (view.line ? ' · ' + view.line.replace('YOUR ', '') : '');
   fillGrid(menu, grid, view);
+  // (the same jingle and flashing row as the race results, menu/race.ts startJingleIfAsked)
+  const played = act.tableShown ? act.tableShown(view.youPlace, view.rows.length) : null;
+  if (played) pulseElements(Array.from(grid.querySelectorAll<HTMLElement>('.me')), played);
   addResultsButtons(menu, right, { name: '', restart: act.restart, tracks: act.tracks,
     menu: act.menu });
 }
