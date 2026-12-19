@@ -28,6 +28,7 @@ D6. LAID TYRE MARKS VARIETY: more like real runs (accidents, offs, cut corners) 
 D7. OBJECTS REACT TO SURFACE: loose objects use the ground's grip as cars do (sand holds unless on a slope, ice slides a lot, water/puddles drag) - reuse the car's surface data.
 D8. HEAVY LEVELS: certain levels drop the frame rate - profile them (finishing-pass performance).
 NEXT, in order:
+P0. PASS ?buildlist + ?racegrip (owner 12-19), next free slot.
 0a. DAKAR MUD PATCHES POPPING (owner 12-17): the speckled mud patches pop in and out on a ZOOM CHANGE - they do not follow the normal terrain zoom-change fix; make them use it (one system with the terrain's). Check every patch / speckle layer for the same.
 0b. TRACK LENGTH ON EVERY CARD (owner 12-17): some track cards (rally stages, likely the older ones) show no length/course distance under the name; every card shows it where it can (stage length, lap length).
 1. Tyre tracks later steps (owner decides): recorded AI lines as data; circuits rubbering in (how dark, how fast).
