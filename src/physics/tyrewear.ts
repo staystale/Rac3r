@@ -68,6 +68,7 @@ interface WearCar {
   tyreWear?: number[];
   tyreT: number[];
   surface: WearSurface;
+  axleG?: { wheels: WearSurface[] } | null;   // ?axlegrip: each wheel's own ground
   wheelOff?: boolean[];
 }
 
@@ -95,7 +96,8 @@ export function wearTyres(car: WearCar, tyre: WearTyre | null | undefined, windo
     const slide = wheelSlip[i] > 0 ? 1 + SLIDE_WEAR
       * Math.tanh(wheelSlip[i] / SLIDE_WEAR_V) * (1 + Math.max(0, overC) / HOT_SLIDE_PER_C) : 1;
     wear[i] = Math.min(1, wear[i] + wheelWork[i] * dt * WEAR_PER_J * perTonne
-      * wearFactor(tyre, car.surface, overC) * slide * (tyre?.wearK ?? 1));
+      * wearFactor(tyre, car.axleG ? car.axleG.wheels[i] : car.surface, overC) * slide
+      * (tyre?.wearK ?? 1));
     const heat = Math.max(0, overC - HEAT_MARGIN_C) / HEAT_SPAN_C;
     const worn = Math.max(0, wear[i] - WORN_RISK_FROM) / (1 - WORN_RISK_FROM);
     const risk = HEAT_RISK_PER_S * heat * heat + WORN_RISK_PER_S * worn * worn;

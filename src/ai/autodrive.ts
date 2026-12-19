@@ -7,6 +7,7 @@
 // subtrack centreline for steering, and a target speed from the tightest radius ahead and the
 // grip of the surface there, v = sqrt(K_GRIP * mu * g * R), with a braking allowance; it brakes
 // firmly (gain 1.0) with a 35% floor while steering, and feathers the throttle by feel.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { groundAt } from "../world/wear.ts";
 import { GRAVITY } from '../cars.ts';
 import type { Subtrack, TrackPoint } from "../world/types.ts";
@@ -95,7 +96,7 @@ function steerStep(ctx: AutoCtx, car: AiCar, best: TrackPoint | null, speed: num
     - offsetM;
   const deltaS = psi + Math.atan2(-1.2 * cross, speed + 2)
     - 0.03 * (car.yawRate - speed * Math.tan(car.delta) / car.spec.L);
-  const muHere = car.surface.mu * car.spec.mu;
+  const muHere = carSurfMu(car) * car.spec.mu;
   const LOCK = car.spec.steerMax || 0.56;
   const cap = Math.min(
     1, (1.6 * car.spec.L * muHere * GRAVITY / Math.max(4, speed * speed)) / LOCK + 0.02);

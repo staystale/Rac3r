@@ -15,6 +15,7 @@ import { clearPendingRoll, type PendingRoll } from './roll.ts';
 import { defaultMods, spec, SURFACE_LAB, GRAVITY, type Spec, type Mods, type Surface }
   from './cars.ts';
 import type { WheelGround } from './world/types.ts';
+import type { AxleGroundSet } from './physics/axlegrip.ts';
 import { computeAxleLoads, computeLongitudinalDemand } from './physics/loads.ts';
 import { steerFrontWheels, runPowertrain } from './physics/powertrain.ts';
 import { updateTyreTemps } from './physics/tyreheat.ts';
@@ -96,8 +97,7 @@ export interface Car {
   _p: CarPrev | null; prevWheels: CarWheelPos[] | null; rigReset?: boolean;
   // the bridge / tunnel it is on, -1 the ground; where it was a step ago (world/crossings.ts)
   crossing?: number; crossX?: number; crossY?: number;
-  // the ground under each wheel (world/wear.ts stepWear; null after a reset)
-  wheelSurf?: WheelGround[] | null;
+  wheelSurf?: WheelGround[] | null; axleG?: AxleGroundSet | null;   // world/wear.ts; ?axlegrip
   roll: CarRoll | null; sparks: boolean; streamers: Streamer[] | null;
   // set by world/wear.ts (the slope and bank forces under the car)
   slopeLong?: number; slopeLat?: number; slopeYaw?: number;
@@ -618,7 +618,7 @@ function writeTelemetry(car: Car, carSpec: Spec, tick: AxleTick, axles: AxleOutc
   //      patch's slip velocity, which is exactly what the marks layer and the squeal need. Do not
   //      re-derive it here; two derivations of one quantity is how they drift apart.
   const telem = car.t;
-  const { muBase } = tick;
+  const muBase = tick.axle ? tick.axle[0].muBase : tick.muBase;
   const { frontAxle, rearAxle, lockedF, lockedR, FzF, FzR } = axles;
   telem.vLong = vLong; telem.vLat = vLat;
   telem.slipF = slipF; telem.slipR = slipR;

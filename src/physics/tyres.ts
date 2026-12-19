@@ -38,7 +38,11 @@ export const ALPHA_PEAK_MIN = 0.10;   // rad (~5.7 deg); never peak earlier than
 export interface AxleTick {
   mass: number; gravity: number; muBase: number; longK: number; peakK: number;
   latFade: number; dt: number;
+  // ?axlegrip: each axle's own numbers (front, rear); unset with the switch off
+  axle?: [AxleTick1, AxleTick1];
 }
+/** One axle's surface numbers under ?axlegrip. */
+export interface AxleTick1 { muBase: number; longK: number; peakK: number; looseK: number }
 
 /** One axle's force and state: what the wheel law (wheelspin.ts) returns and step reads. */
 export interface AxleForce {
@@ -113,34 +117,40 @@ export function ploughingForces(car: Car, carSpec: Spec, mass: number, vLong: nu
   //
   // It reaches here only as car.surface.plough, so vehicle.js still does not know what gravel is.
   // a mud tread ploughs less (cars.ts ploughK; K12, passed 11-03)
-  const plough = (car.surface.plough || 0)
-    * (carSpec.tyre && carSpec.tyre.ploughK ? carSpec.tyre.ploughK : 1)
-    // the underside in the ground ploughs too, by how deep (beached at BELLY_FULL_M)
-    + BELLY_PLOUGH * Math.min(1, (car.bellyDepth || 0) / BELLY_FULL_M);
+  // (?axlegrip: each axle ploughs by its own two wheels' ground, physics/axlegrip.ts)
+  const ground = car.axleG;
+  const ploughK = carSpec.tyre && carSpec.tyre.ploughK ? carSpec.tyre.ploughK : 1;
+  const belly = BELLY_PLOUGH * Math.min(1, (car.bellyDepth || 0) / BELLY_FULL_M);
+  // the underside in the ground ploughs too, by how deep (beached at BELLY_FULL_M)
+  const ploughOf = (own: number | undefined) => (own || 0) * ploughK + belly;
+  const ploughF = ploughOf(ground ? ground.F.plough : car.surface.plough);
+  const ploughR = ground ? ploughOf(ground.R.plough) : ploughF;
   let FpxF = 0, FpyF = 0, FpxR = 0, FpyR = 0;
-  if (plough > 0) {
+  if (ploughF > 0 || ploughR > 0) {
     // Still strong at a crawl (PLOUGH_CRAWL of full), so you get STUCK rather than gently coasting
     // out.
     const spAll = Math.hypot(vLong, vLat);
     const scale = PLOUGH_CRAWL + (1 - PLOUGH_CRAWL) * Math.min(1, spAll / PLOUGH_VREF);
     // share = static load share, lk = this end's suspension load: airborne over gravel ploughs
     // nothing.
-    const ploughForce = (velLong: number, velLat: number, share: number, load: number) => {
+    const ploughForce = (velLong: number, velLat: number, share: number, load: number,
+        plough: number) => {
       const sp2 = Math.hypot(velLong, velLat);
       if (sp2 < 0.05) return [0, 0];
       const Fmag = mass * share * plough * scale * Math.min(1, load);
       return [(-velLong / sp2) * Fmag, (-velLat / sp2) * Fmag * PLOUGH_LAT];
     };
     [FpxF, FpyF] = ploughForce(vLong, vLat + carSpec.lf * car.yawRate, carSpec.lr / carSpec.L,
-        loadKF);
+        loadKF, ploughF);
     [FpxR, FpyR] = ploughForce(vLong, vLat - carSpec.lr * car.yawRate, carSpec.lf / carSpec.L,
-        loadKR);
+        loadKR, ploughR);
   }
-  const brush = car.surface.brush || 0;
-  if (brush > 0) {
+  const brush = ground ? ground.F.brush : car.surface.brush || 0;
+  const brushRear = ground ? ground.R.brush : brush;
+  if (brush > 0 || brushRear > 0) {
     const brushF = brushForce(mass * (carSpec.lr / carSpec.L) * brush, vLong,
       vLat + carSpec.lf * car.yawRate);
-    const brushR = brushForce(mass * (carSpec.lf / carSpec.L) * brush, vLong,
+    const brushR = brushForce(mass * (carSpec.lf / carSpec.L) * brushRear, vLong,
       vLat - carSpec.lr * car.yawRate);
     FpxF += brushF[0]; FpyF += brushF[1]; FpxR += brushR[0]; FpyR += brushR[1];
   }
@@ -199,8 +209,13 @@ export function relaxAxleForces(car: Car, dt: number, vLong: number, vLat: numbe
  */
 export function axleTyreGrip(car: Car, carSpec: Spec, first: number): number {
   const temps = car.tyreT, worn = car.tyreWear;
-  const heat = car.surface.hard ? axleHeatGrip(car, carSpec, temps, first) : 1;
-  return heat * (worn ? wornGrip(worn[first], worn[first + 1], car.surface.wetK || 0) : 1);
+  const ground = car.axleG, own = ground ? (first ? ground.R : ground.F) : null;
+  const hardK = own ? own.hardK : car.surface.hard ? 1 : 0;
+  // (a split axle, one wheel on hard ground, takes half the temperature effect)
+  const heat = hardK === 0 ? 1 : hardK === 1 ? axleHeatGrip(car, carSpec, temps, first)
+    : 1 + (axleHeatGrip(car, carSpec, temps, first) - 1) * hardK;
+  const wetK = own ? own.wetK : car.surface.wetK || 0;
+  return heat * (worn ? wornGrip(worn[first], worn[first + 1], wetK) : 1);
 }
 
 /**

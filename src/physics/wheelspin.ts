@@ -26,6 +26,8 @@
 // ABS releases and re-applies each axle's brake as its wheel passes the peak slip (car.absP), so
 // it PULSES: staggered marks, steering kept, a shorter stop than locked.
 import { rangeGrip } from './lowrange.ts';
+import { LOOSE_SPIN, type AxleGround } from './axlegrip.ts';
+import type { AxleTick1 } from './tyres.ts';
 import type { Spec } from '../cars.ts';
 import type { Car } from '../vehicle.ts';
 import { TUNE, curveFactor, clamp } from '../vehicle.ts';
@@ -134,7 +136,7 @@ const LOCK_SHARE = 0.70;
 // wheelspin up a loose climb threw the pull away): on loose stones (gravel, a dirt road's loose
 // top) a SPINNING tyre digs into the layer and keeps LOOSE_SPIN_SHARE of its peak (still less the
 // faster it spins, slideFade). A locked tyre, and every other ground, keep LOCK_SHARE.
-const LOOSE_SPIN_SHARE = 0.9, LOOSE_SPIN = new Set(['gravel', 'dirt', 'salt']);
+const LOOSE_SPIN_SHARE = 0.9;
 
 /**
  * The axle's grip numbers this step (axleGrip, the lateral peak as the old lateral law's).
@@ -144,8 +146,9 @@ const LOOSE_SPIN_SHARE = 0.9, LOOSE_SPIN = new Set(['gravel', 'dirt', 'salt']);
  * @param inp the axle's input
  * @returns the law
  */
-function axleLaw(car: Car, carSpec: Spec, tick: { muBase: number; longK: number; peakK: number },
-    inp: AxleIn): Law {
+function axleLaw(car: Car, carSpec: Spec, all: WheelTick, inp: AxleIn): Law {
+  // (?axlegrip: this axle's own ground numbers)
+  const own = all.axle ? all.axle[inp.axle] : null, tick = own || all;
   const { muEff, FmaxRoll, caEff } = axleGrip(car, carSpec, inp.load, inp.FzNom, inp.cornering,
       tick.muBase, tick.longK, inp.gripT);
   const FyPk = muEff * inp.load * car.mods.gripLat;
@@ -153,10 +156,13 @@ function axleLaw(car: Car, carSpec: Spec, tick: { muBase: number; longK: number;
       * tick.peakK);
   const sgLat = carSpec.slideGrip, slide = carSpec.tyre && carSpec.tyre.slide || 1;
   const sgLong = LOCK_SHARE * slide;
-  const looseSpin = LOOSE_SPIN.has(car.surface.id);
+  const looseK = own ? own.looseK : LOOSE_SPIN.has(car.surface.id) ? 1 : 0;
+  // (a split axle digs in with half the loose-ground share)
+  const sgSpin = looseK === 0 ? sgLong : looseK === 1 ? LOOSE_SPIN_SHARE * slide
+    : sgLong + (LOOSE_SPIN_SHARE * slide - sgLong) * looseK;
   return { vx: inp.vx, vRef: Math.max(SLIP_V_MIN, Math.abs(inp.vx)), kPeak: KAPPA_PEAK * tick.peakK,
     ny: inp.slip / aPeak, FxPk: FmaxRoll * rangeGrip(car, inp.axle), FyPk, sgLat, aPeak,
-    sgLong, sgSpin: looseSpin ? LOOSE_SPIN_SHARE * slide : sgLong };
+    sgLong, sgSpin };
 }
 
 /**
@@ -282,6 +288,7 @@ function axleOutcome(car: Car, tick: WheelTick, inp: AxleIn, law: Law, meanX: nu
 export interface WheelTick {
   mass: number; gravity: number; muBase: number; longK: number; peakK: number;
   latFade: number; dt: number;
+  axle?: [AxleTick1, AxleTick1];   // ?axlegrip: each axle's own numbers (physics/axlegrip.ts)
 }
 
 /** What computeWheelForces reads from step. */
@@ -309,6 +316,26 @@ function axleMasses(car: Car, carSpec: Spec, inp: WheelStepIn): [number, number]
 }
 
 /**
+ * ?axlegrip: the step's values with each axle's own ground numbers. Each axle's mu is the mean of
+ * its two wheels' (surface mu x the tyre's number); the shared muBase (stability control, the
+ * telemetry) is the mean of the two axles.
+ * @param car the car (axleG set)
+ * @param carSpec its spec
+ * @param inp the step's input
+ * @returns the tick
+ */
+function axleTick(car: Car, carSpec: Spec, inp: WheelStepIn): WheelTick {
+  const { F: front, R: rear } = car.axleG!, tip = tipGrip(car);
+  const muF = carSpec.mu * front.tyreMu * tip, muR = carSpec.mu * rear.tyreMu * tip;
+  const own = (ground: AxleGround, muBase: number): AxleTick1 => ({ muBase, longK: ground.longK,
+    peakK: ground.peakK, looseK: ground.looseK });
+  return { mass: inp.mass, gravity: inp.gravity, muBase: (muF + muR) / 2,
+    longK: (front.longK + rear.longK) / 2, peakK: (front.peakK + rear.peakK) / 2,
+    latFade: clamp(Math.hypot(inp.vLong, inp.vLat) / 1.2, 0, 1), dt: inp.dt,
+    axle: [own(front, muF), own(rear, muR)] };
+}
+
+/**
  * The step's shared values.
  * @param car the car
  * @param carSpec its spec
@@ -316,6 +343,7 @@ function axleMasses(car: Car, carSpec: Spec, inp: WheelStepIn): [number, number]
  * @returns the tick
  */
 function wheelTick(car: Car, carSpec: Spec, inp: WheelStepIn): WheelTick {
+  if (car.axleG) return axleTick(car, carSpec, inp);
   const tyreK = carSpec.tyre ? tyreGripOn(carSpec.tyre, car.surface) : 1;
   // (up on two wheels the axles lose some grip - physics/tip.ts tipGrip, 1 otherwise)
   return { mass: inp.mass, gravity: inp.gravity,
@@ -344,7 +372,8 @@ export function computeWheelForces(car: Car, carSpec: Spec, inp: WheelStepIn) {
   const FzNomR = (inp.mass * inp.gravity * carSpec.lf) / carSpec.L;
   const gripTF = axleTyreGrip(car, carSpec, 0), gripTR = axleTyreGrip(car, carSpec, 2);
   const wreck = car.wreck, [massF, massR] = axleMasses(car, carSpec, inp);
-  const handbrake = inp.handbrake * TUNE.handbrakeForce * tick.muBase * inp.FzR * car.mods.gripLong;
+  const muRear = tick.axle ? tick.axle[1].muBase : tick.muBase;
+  const handbrake = inp.handbrake * TUNE.handbrakeForce * muRear * inp.FzR * car.mods.gripLong;
   const absOn = car.absOn && inp.brakeIn > 0.05 && inp.vLongAbs > 1;
   const [front, rear] = stepAxles(car, carSpec, tick, [{
     axle: 0, vx: sxlF, syl: sylF, slip: inp.slipF,
@@ -355,9 +384,9 @@ export function computeWheelForces(car: Car, carSpec: Spec, inp: WheelStepIn) {
     drive: inp.FxDriveR, brake: inp.FbR, hb: handbrake, mass: massR }], absOn);
   noteWheelSpin(car, carSpec, sxlF, vLong);
   const workF = axleFrictionWork(front.axle, sylF, front.locked, inp.FzF, vLong, vLat,
-      inp.vLongAbs, tick.muBase);
+      inp.vLongAbs, tick.axle ? tick.axle[0].muBase : tick.muBase);
   const workR = axleFrictionWork(rear.axle, patchLatR, rear.locked, inp.FzR, vLong, vLat,
-      inp.vLongAbs, tick.muBase);
+      inp.vLongAbs, muRear);
   const axles = { frontAxle: front.axle, rearAxle: rear.axle, lockedF: front.locked,
     lockedR: rear.locked, FzF: inp.FzF, FzR: inp.FzR, FzNomF, FzNomR, workF, workR, gripTF,
     gripTR, brakeF: inp.FbF, brakeR: inp.FbR };
