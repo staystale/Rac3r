@@ -22,11 +22,14 @@ import type { Drv } from './driverCtx.ts';
 const EDGE_KEEP_M = 1.8;
 // the share of the room on its side a driver's choice reaches at the most
 const ROOM_SHARE = 0.5;
+// the share a driver of top skill gives up of it (a faster driver sits closer to the line: MEASURED
+// at the hardest difficulty a stage ran +2..3 % slower with the whole share)
+const FAST_GIVES = 0.4;
 // the same on tarmac, broken tarmac and grass (a narrow, grippy road: next to nothing)
 const LOW_SHARE = 0.1;
 // m before and after a corner the choice fades out over, and how much of it the slowest and the
 // fastest driver give up at the corner
-const CORNER_FADE_M = 60, CONVERGE_SLOW = 0.6, CONVERGE_FAST = 1;
+const CORNER_FADE_M = 120, CONVERGE_SLOW = 0.6, CONVERGE_FAST = 1;
 // m: the ground's share is blended over this far along the line (no jump at a sector's edge)
 const BLEND_M = 30;
 // m: the wavelengths of the long and the short wave (made to fit the lap)
@@ -184,13 +187,13 @@ export function lineChoiceOf(level: Level, line: RacingLine, seed: number,
     short = total / Math.max(1, Math.round(total / SHORT_WAVE_M));
   const share = Math.max(0, Math.min(1, (skill - SKILL_LOW) / SKILL_SPAN));
   const converge = CONVERGE_SLOW + (CONVERGE_FAST - CONVERGE_SLOW) * share;
-  const pts = line.pts;
+  const pts = line.pts, reach = ROOM_SHARE * (1 - FAST_GIVES * share);
   return (index) => {
     const dist = pts[index].dist;
     const lean = BASE_W * base + LONG_W * Math.sin(dist / long * Math.PI * 2 + phaseLong)
       + SHORT_W * Math.sin(dist / short * Math.PI * 2 + phaseShort);
     const size = room.ground[index] * (1 - converge * (1 - room.fade[index]));
-    return lean * (lean > 0 ? room.plus[index] : room.minus[index]) * ROOM_SHARE * size;
+    return lean * (lean > 0 ? room.plus[index] : room.minus[index]) * reach * size;
   };
 }
 
