@@ -2,9 +2,11 @@
 // lot of the drivers take the same route ... some subtle variation in their choice of line. If
 // there are 20 AI, they shouldn't all drive the exact same road. Close is fine, overlapping most
 // of the time is fine").
-// A smooth lateral preference off the racing line, seeded per driver (its traits' seed): a base
-// side it likes, a long wave and a short one (wavelengths made to fit the lap, so the seam is
-// smooth). Its size is the ROOM there: the road's half width less EDGE_KEEP_M and the line's own
+// A STEADY lateral line, seeded per driver (its traits' seed): one of a few lines off the racing
+// line (one of five: LINES), held the whole way, so a field lays a few distinct parallel tracks
+// (owner 12-19, the phone test: no waves, no swerves). It leaves its line only where the road
+// makes it: the room and the ground change (blended over BLEND_M, hundreds of metres) and the
+// corners. Its size is the ROOM there: the road's half width less EDGE_KEEP_M and the line's own
 // place, on the side it leans to, x ROOM_SHARE, x the ground's share (loose ground 1, tarmac,
 // broken tarmac and grass LOW_SHARE) - open ground gives metres, a narrow road or tarmac a little.
 // Into a corner it converges on the line (the apex is where the line demands it): its size falls
@@ -14,7 +16,6 @@
 // cars already through (game/stagetracks.ts) read the same function, so the tracks match the
 // driver.
 import { FIX } from '../core/fixes.ts';
-import { debugValue } from '../core/debug.ts';
 import type { Level } from '../world/types.ts';
 import type { RacingLine } from './types.ts';
 import type { Drv } from './driverCtx.ts';
@@ -31,16 +32,16 @@ const LOW_SHARE = 0.1;
 // m before and after a corner the choice fades out over, and how much of it the slowest and the
 // fastest driver give up at the corner
 const CORNER_FADE_M = 120, CONVERGE_SLOW = 0.6, CONVERGE_FAST = 1;
-// m: the ground's share is blended over this far along the line (no jump at a sector's edge)
-const BLEND_M = 30;
-// m: the wavelengths of the long and the short wave (made to fit the lap)
-const LONG_WAVE_M = 240, SHORT_WAVE_M = 70;
+// m: the room and the ground's share are blended over this far either way along the line, so a
+// change of line (a grip edge, a sector, the road's width) is eased over hundreds of metres
+const BLEND_M = 150;
+// the lines a driver may hold, in shares of the room on its side (so five lines, the middle one on
+// the racing line)
+const LINES = 2;
 // the grip a driver keeps of what the line has: it goes only where the ground across the road is at
 // least this share of the grip under the line (the line sits on the best ground it found: MEASURED,
 // Dakar-1 d4 stage time +3.4 % with the room alone)
 const GRIP_KEEP = 0.95;
-// the weight of the base side, the long and the short wave (they add to 1)
-const BASE_W = 0.55, LONG_W = 0.3, SHORT_W = 0.15;
 // the skill range the field spans (ai/traits.ts: 0.3 .. 1)
 const SKILL_LOW = 0.3, SKILL_SPAN = 0.7;
 
@@ -173,7 +174,7 @@ function roomOf(level: Level, line: RacingLine): LineRoom {
  */
 export function lineChoiceOf(level: Level, line: RacingLine, seed: number,
   skill: number): (index: number) => number {
-  const room = roomOf(level, line), total = line.total;
+  const room = roomOf(level, line);
   // (a few draws of the seed: a mix, not the seed's low bits)
   let state = (Math.imul(seed | 0, 2654435761) ^ 0x9e3779b9) >>> 0;
   const draw = () => {
@@ -181,19 +182,13 @@ export function lineChoiceOf(level: Level, line: RacingLine, seed: number,
     state = Math.imul(state ^ (state >>> 13), 0xc2b2ae35) >>> 0;
     return ((state ^ (state >>> 16)) >>> 0) / 4294967296;
   };
-  // the base: two draws added, so most drivers sit near the line and a few are out to the side
-  const base = draw() + draw() - 1, phaseLong = draw() * Math.PI * 2,
-    phaseShort = draw() * Math.PI * 2;
-  const long = total / Math.max(1, Math.round(total / LONG_WAVE_M)),
-    short = total / Math.max(1, Math.round(total / SHORT_WAVE_M));
+  // its line: two draws added, so most drivers sit on or near the racing line and a few are out
+  // to the side, rounded to one of the LINES
+  const lean = Math.round((draw() + draw() - 1) * LINES) / LINES;
   const share = Math.max(0, Math.min(1, (skill - SKILL_LOW) / SKILL_SPAN));
   const converge = CONVERGE_SLOW + (CONVERGE_FAST - CONVERGE_SLOW) * share;
-  const pts = line.pts, reach = ROOM_SHARE * (1 - FAST_GIVES * share);
+  const reach = ROOM_SHARE * (1 - FAST_GIVES * share);
   return (index) => {
-    const dist = pts[index].dist;
-    const waves = debugValue('LV_NOWAVE') ? 0 : 1;
-    const lean = (debugValue('LV_NOWAVE') ? base : BASE_W * base) + waves *( LONG_W * Math.sin(dist / long * Math.PI * 2 + phaseLong)
-      + SHORT_W * Math.sin(dist / short * Math.PI * 2 + phaseShort));
     const size = room.ground[index] * (1 - converge * (1 - room.fade[index]));
     return lean * (lean > 0 ? room.plus[index] : room.minus[index]) * reach * size;
   };
@@ -251,6 +246,9 @@ export function choiceAhead(drv: Drv, onMain: boolean): ((index: number) => numb
 // passes here: the same kind of events, drawn from its own seed along the stage.
 const INCIDENT_PER_KM = 2, INCIDENT_MIN_M = 3.5, INCIDENT_PEAK_M = 2, INCIDENT_PEAK_K = 1.22;
 const INCIDENT_LEN_M = 50, INCIDENT_LEN_K = 1.1, INCIDENT_LEN_RANGE = [25, 250];
+// m of run per metre of peak at the least (a car goes out and comes back over a run, never an arch:
+// the phone test of 12-19 showed 13 m peaks over 25 m)
+const INCIDENT_RUN_PER_M = 20;
 
 /**
  * A car's incidents along a stage: its metres off the line (sign: its side), a smooth bump for
@@ -271,9 +269,9 @@ export function incidentsOf(seed: number, stageM: number): (dist: number) => num
   const events: { from: number; length: number; peak: number }[] = [];
   for (let spot = -Math.log(draw()) / INCIDENT_PER_KM * 1000; spot < stageM;
     spot += -Math.log(draw()) / INCIDENT_PER_KM * 1000) {
-    const length = Math.max(INCIDENT_LEN_RANGE[0], Math.min(INCIDENT_LEN_RANGE[1],
-      INCIDENT_LEN_M * Math.exp(INCIDENT_LEN_K * normal())));
     const peak = INCIDENT_MIN_M + INCIDENT_PEAK_M * Math.exp(INCIDENT_PEAK_K * normal());
+    const length = Math.max(INCIDENT_RUN_PER_M * peak, INCIDENT_LEN_RANGE[0], Math.min(
+      INCIDENT_LEN_RANGE[1], INCIDENT_LEN_M * Math.exp(INCIDENT_LEN_K * normal())));
     events.push({ from: spot - length / 2, length, peak: draw() < 0.5 ? -peak : peak });
   }
   return (dist) => {

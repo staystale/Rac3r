@@ -16,7 +16,6 @@ import { START_STEP } from './order.ts';
 import { beginPass, addPoint, endPass, type TrackPass } from '../world/trackline.ts';
 import type { MarkTracks } from '../marktrack.ts';
 import { LEVEL } from '../world/state.ts';
-import { debugValue } from '../core/debug.ts';
 import { incidentsOf, lineChoiceOf } from '../ai/linechoice.ts';
 import { game } from './state.ts';
 import type { GameCar } from './state.ts';
@@ -70,7 +69,7 @@ function ownLine(car: GameCar, line: ReturnType<typeof racingLine>) {
   return {
     lean: (prior: number, next: number, share: number) => choice(prior) * (1 - share)
       + choice(next) * share,
-    incident: debugValue('LV_NOINC') ? () => 0 : incidentsOf(traits.seed, LEVEL.stage?.finish ?? 0),
+    incident: incidentsOf(traits.seed, LEVEL.stage?.finish ?? 0),
   };
 }
 
