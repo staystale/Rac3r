@@ -8,6 +8,9 @@
 // works on any BaseAudioContext, so the listening demos (tools/soundemo.mjs) render through
 // this same code offline.
 import { audioRandom } from './audiorandom.ts';
+import { bankLevelOf, curveDbAt, engineLevelOn, idleTrimOfCar, loopStartS, revLevel, stepCrank,
+  trimOfCar } from './enginelevel.ts';
+import type { BankLevel, Crank } from './enginelevel.ts';
 
 /** What assets/sound/manifest.json says (tools/soundbake.mjs writes it). */
 export interface SoundManifest {
@@ -44,6 +47,8 @@ export interface SampleBank {
   turboCfg: { gain: number; rate0: number; span: number };
   /** dB off the whole voice (FAMILY_TRIM_DB) */
   trimDb?: number;
+  /** ?enginelevel: the loops' crank phases and level curve (enginelevel.ts) */
+  level?: BankLevel;
 }
 /** What the voice reads of the car each frame. */
 export interface VoiceInput {
@@ -52,7 +57,11 @@ export interface VoiceInput {
   pitch?: number;
 }
 /** What a car adds to the sound: a pitch factor and a low-shelf gain. */
-export interface CarTone { rate: number; shelfDb: number }
+export interface CarTone {
+  rate: number; shelfDb: number;
+  /** ?enginelevel: dB off the whole voice (level and character), and the car's idle and redline */
+  trimDb?: number; idleTrimDb?: number; span?: [number, number];
+}
 /** One looping source of the voice. */
 interface Slot { source: AudioBufferSourceNode; gain: GainNode; point: number }
 
@@ -217,22 +226,32 @@ export async function loadBank(ctx: BaseAudioContext, manifest: SoundManifest, f
     grab(manifest.turbo[varId].file)]);
   const { gain, rate0, span } = manifest.turbo[varId];
   return { points: fam.points, loopsOn, loopsOff, gear, blowoff, pops, turbo,
-    turboCfg: { gain, rate0, span }, trimDb: FAMILY_TRIM_DB[famId] };
+    turboCfg: { gain, rate0, span }, trimDb: FAMILY_TRIM_DB[famId],
+    level: bankLevelOf(famId, varId, fam.points) };
 }
 
 /**
  * A car's tone: a fixed detune of up to +-3 % by a hash of its id, and the low shelf by its
- * displacement (bigger engine = deeper): +1.6 dB a litre over 2 L, -4..+6 dB.
+ * displacement (bigger engine = deeper): +1.6 dB a litre over 2 L, -4..+6 dB. With ?enginelevel
+ * the tone also carries the car's trim and its own idle and redline.
  * @param carId the car's roster id
  * @param litres its displacement (the spec's ENGINE_SPECS litres), 0 when unknown
+ * @param span the car's idle and redline rpm (for ?enginelevel)
  * @returns the tone
  */
-export function toneOfCar(carId: string, litres: number): CarTone {
+export function toneOfCar(carId: string, litres: number, span?: [number, number]): CarTone {
   let hash = 2166136261;
   for (let i = 0; i < carId.length; i++) hash = Math.imul(hash ^ carId.charCodeAt(i), 16777619);
   const unit = ((hash >>> 0) % 1000) / 999;
   const shelf = litres > 0 ? 1.6 * (litres - 2) : 0;
-  return { rate: 1 + 0.03 * (unit * 2 - 1), shelfDb: Math.max(-4, Math.min(6, shelf)) };
+  const tone: CarTone = { rate: 1 + 0.03 * (unit * 2 - 1),
+    shelfDb: Math.max(-4, Math.min(6, shelf)) };
+  if (engineLevelOn()) {
+    tone.trimDb = trimOfCar(carId);
+    tone.idleTrimDb = idleTrimOfCar(carId);
+    tone.span = span;
+  }
+  return tone;
 }
 
 /** The voice's handle. */
@@ -252,6 +271,8 @@ interface Core {
   ctx: BaseAudioContext; mix: GainNode; shelf: BiquadFilterNode; bank: SampleBank; tone: CarTone;
   slots: Record<Load, Map<number, Slot>>; whistle: Slot | null; alive: number;
   whooshes: number;
+  /** ?enginelevel: where the crank is */
+  crank: Crank;
 }
 // the gear thunk's gain: 1.6 is +6 dB over the old 0.8 (sound polish pass: it measured -14.7 dB
 // against the i4 at cruise, 20 dB under the engine at full throttle; now -8.7)
@@ -265,16 +286,23 @@ const LOADS: Load[] = ['on', 'off'];
  * @param buffer the sound
  * @param now when to start, audio clock s
  * @param loop true for a loop
+ * @param entry ?enginelevel: where in the loop to start, s, and its first playbackRate
  * @returns the slot (silent until its gain is set)
  */
-function spawn(core: Core, buffer: AudioBuffer, now: number, loop: boolean): Slot {
+function spawn(core: Core, buffer: AudioBuffer, now: number, loop: boolean,
+  entry?: { startS: number; rate: number }): Slot {
   const source = core.ctx.createBufferSource(), gain = core.ctx.createGain();
   source.buffer = buffer;
   source.loop = loop;
   gain.gain.value = 0;
   source.connect(gain);
   gain.connect(core.mix);
-  source.start(now);
+  if (entry) {
+    source.playbackRate.value = entry.rate;
+    source.start(now, entry.startS);
+  } else {
+    source.start(now);
+  }
   core.alive++;
   source.addEventListener('ended', () => { core.alive--; source.disconnect(); gain.disconnect(); });
   return { source, gain, point: -1 };
@@ -291,6 +319,23 @@ function retire(slot: Slot, now: number): void {
 }
 
 /**
+ * ?enginelevel: where a new loop starts (at the crank plus its offset) and its first rate.
+ * @param core the voice
+ * @param load on or off
+ * @param point the rpm point
+ * @param buffer the loop
+ * @returns the entry, or undefined with the rules off
+ */
+function levelEntry(core: Core, load: Load, point: number, buffer: AudioBuffer):
+  { startS: number; rate: number } | undefined {
+  const level = core.bank.level, pointRpm = core.bank.points[point];
+  if (!level) return undefined;
+  const startS = loopStartS(core.crank, level.phase[load][point] ?? 0,
+    { durationS: buffer.duration, pointRpm });
+  return { startS, rate: Math.max(RATE_MIN, Math.min(RATE_MAX, core.crank.effRpm / pointRpm)) };
+}
+
+/**
  * The loop of a load at an rpm point: the one playing, or a new one.
  * @param core the voice
  * @param load on or off
@@ -302,11 +347,37 @@ function ensure(core: Core, load: Load, point: number, now: number): Slot {
   let slot = core.slots[load].get(point);
   if (!slot) {
     const buffer = load === 'on' ? core.bank.loopsOn[point] : core.bank.loopsOff[point];
-    slot = spawn(core, buffer, now, true);
+    const entry = levelEntry(core, load, point, buffer);
+    slot = spawn(core, buffer, now, true, entry);
     slot.point = point;
     core.slots[load].set(point, slot);
   }
   return slot;
+}
+
+/**
+ * The voice's gain by the revs: 0.8..1 over the family's rpm points, or with ?enginelevel over
+ * the car's own idle..redline.
+ * @param core the voice
+ * @param rpm engine rpm (kept inside the family's range)
+ * @returns 0.8..1
+ */
+function rpmLevel(core: Core, rpm: number): number {
+  const points = core.bank.points, span = core.tone.span;
+  if (core.bank.level && span) return revLevel(rpm, span, core.tone.idleTrimDb);
+  const revs = (rpm - points[0]) / (points[points.length - 1] - points[0]);
+  return 0.8 + 0.2 * Math.max(0, Math.min(1, revs));
+}
+
+/**
+ * ?enginelevel: the level curve's gain at an rpm.
+ * @param rule the bank's level data, or undefined with the rules off
+ * @param load on or off
+ * @param rpm engine rpm
+ * @returns the linear gain (1 with the rules off)
+ */
+function curveGain(rule: BankLevel | undefined, load: Load, rpm: number): number {
+  return rule ? 10 ** (curveDbAt(rule, load, rpm) / 20) : 1;
 }
 
 /**
@@ -324,8 +395,8 @@ function updateLoops(core: Core, input: VoiceInput, now: number): void {
   let low = 0;
   while (low < last - 1 && rpm >= points[low + 1]) low++;
   const frac = Math.max(0, Math.min(1, (rpm - points[low]) / (points[low + 1] - points[low])));
-  const revs = (rpm - points[0]) / (points[last] - points[0]);
-  const level = 0.8 + 0.2 * Math.max(0, Math.min(1, revs));
+  const rule = bank.level, level = rpmLevel(core, rpm);
+  if (rule) stepCrank(core.crank, rpm * tone.rate * (input.pitch ?? 1), now, GLIDE_S);
   for (const load of LOADS) {
     const loadGain = load === 'on' ? Math.sin(throttle * Math.PI / 2)
       : Math.cos(throttle * Math.PI / 2);
@@ -334,7 +405,8 @@ function updateLoops(core: Core, input: VoiceInput, now: number): void {
       const rate = Math.max(RATE_MIN, Math.min(RATE_MAX,
         rpm / points[point] * tone.rate * (input.pitch ?? 1)));
       const slot = ensure(core, load, point, now);
-      slot.gain.gain.setTargetAtTime(loadGain * share * level, now, GLIDE_S);
+      const gain = loadGain * share * level * curveGain(bank.level, load, rpm);
+      slot.gain.gain.setTargetAtTime(gain, now, GLIDE_S);
       slot.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
     }
     for (const [point, slot] of core.slots[load]) {
@@ -384,14 +456,14 @@ function updateWhistle(core: Core, boostIn: number, rpm: number, now: number): v
 export function createSampleVoice(ctx: BaseAudioContext, out: AudioNode, bank: SampleBank,
   tone: CarTone): SampleVoice {
   const mix = ctx.createGain(), shelf = ctx.createBiquadFilter();
-  mix.gain.value = VOICE_LEVEL * 10 ** ((bank.trimDb ?? 0) / 20);
+  mix.gain.value = VOICE_LEVEL * 10 ** (((bank.trimDb ?? 0) + (tone.trimDb ?? 0)) / 20);
   shelf.type = 'lowshelf';
   shelf.frequency.value = 300;
   shelf.gain.value = tone.shelfDb;
   mix.connect(shelf);
   shelf.connect(out);
   const core: Core = { ctx, mix, shelf, bank, tone, slots: { on: new Map(), off: new Map() },
-    whistle: null, alive: 0, whooshes: 0 };
+    whistle: null, alive: 0, whooshes: 0, crank: { phase: 0, effRpm: -1, at: 0 } };
   return {
     update: (input, now) => updateLoops(core, input, now),
     oneShot: (kind, now) => {

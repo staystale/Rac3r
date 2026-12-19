@@ -86,6 +86,7 @@ const checks = [
   ["stock levels", "tools/levelcheck.mjs", []],
   ["colour audit", "tools/colouraudit.mjs", ["--quiet"]],
   ["tyre range", "tools/tyrerangecheck.mjs", []],
+  ["engine level", "tools/enginelevelcheck.mjs", []],
 ];
 const failedChecks = checks.filter(([name, script, args]) => !runPart(name, script, args))
   .map(([name]) => name);

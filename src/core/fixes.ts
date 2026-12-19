@@ -107,6 +107,12 @@ export const FIX = {
   // tyre's own wheel ground; the AI's grip reads use the mean of the two axles (physics/
   // axlegrip.ts, world/wear.ts); off, everything as before
   axlegrip: atLoad('axlegrip'),
+  // ?enginelevel=1 (owner 12-19, ENGINE LOUDNESS): the baked engine voice is levelled - the
+  // two-loop crossfade keeps its level (each loop starts at the crank plus a measured phase), the
+  // loops' loudness over the rpm is taken out, the rpm level runs over the car's own idle..redline,
+  // and every car gets a trim to one target plus a small character offset (enginelevel.ts, the
+  // tables in enginelevel-data.ts from tools/enginelevelbake.mjs); off, the voice as before
+  enginelevel: atLoad('enginelevel'),
   // ?tracks=1 (owner 12-16, TYRE TRACKS AS ONE GLOBAL SYSTEM): every car's tyre tracks are kept
   // as lines in one store (world/trackline.ts) - the cars already through a stage are laid at load
   // with their real pass times, the cars on track write theirs live; a tile of the marks layer
