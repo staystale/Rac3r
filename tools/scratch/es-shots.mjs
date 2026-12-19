@@ -35,7 +35,7 @@ for (const [tag, query] of TAGS) {
       }
       if (process.env.GLOBALS && process.env.GLOBALS !== '-') await page.evaluate((json) => Object.assign(window, Object.fromEntries(json.split(',').filter(Boolean).map((pair) => ['__' + pair.split('=')[0], +pair.split('=')[1]]))), process.env.GLOBALS);
       await page.evaluate(() => window.__rt.step(240));
-      await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-start.png`, timeout: 180000 });
+      await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-start.png`, timeout: 900000 });
       // drive the player on a little: the demo driver
       await page.evaluate(async () => {
         const game = window.__game, auto = await import('/src/ai/autodrive.ts');
@@ -46,7 +46,8 @@ for (const [tag, query] of TAGS) {
       const legs = (process.env.LEGS || '900,900').split(',').map(Number);
       for (let leg = 1; leg <= legs.length; leg++) {
         await page.evaluate((count) => window.__rt.step(count), legs[leg - 1]);
-        await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 180000 });
+        await page.evaluate(() => window.__rt.step(3));
+        await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 900000 });
       }
       console.log(tag, width, height, 'behind', behind, 'errors', errors.length, errors.slice(0, 2).join('|'));
       if (errors.length) code = 1;
