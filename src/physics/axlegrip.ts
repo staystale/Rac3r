@@ -1,10 +1,11 @@
-// GRIP PER AXLE (default since 12-19, was ?axlegrip): each AXLE's grip, plough, wet and brush come from ITS OWN two wheels'
+// GRIP PER AXLE (default since 12-19, was ?axlegrip): each AXLE's grip, plough, wet and brush
+// come from ITS OWN two wheels'
 // ground, not from the rear axle's one sample for the whole car (world/wear.ts used to set
 // car.surface = the rear axle centre's surface, so a front-wheel-drive car's front tyres gripped,
 // ploughed and wore by the ground under the REAR). The ground under each wheel is car.wheelSurf
 // (world/wear.ts, one wheelSurfaceAt per wheel per step: nothing new is sampled while the car
-// moves). A car stepped without world/wear.ts applyGround (the headless tools, carmeasure.ts) has no
-// car.axleG, and every reader falls back to car.surface.
+// moves). A car stepped without world/wear.ts applyGround (the headless tools, carmeasure.ts)
+// has no car.axleG, and every reader falls back to car.surface.
 import type { Tyre } from '../cars.ts';
 import { tyreGripOn } from './tyres.ts';
 
