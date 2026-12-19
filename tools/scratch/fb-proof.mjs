@@ -536,10 +536,11 @@ async function runVariant(name, t0) {
     await drive(P([[-122, -100, 3], [-135, -105, 3], [-148, -102, 3], [-154, -96, 3],
       ...tail.map((pt) => [pt[0], pt[1], pt[2]])], { reach: 3, look: 5 }), 60);
   } else if (name === 'speed') {
-    await place(-140, -2, 0);
+    await walkTo(2);
+    await place(-125, -2, 0);
     await page.evaluate(() => { window.__game.car.vx = 12; });
-    await drive(P([[-140, -2, 14.5], [-112, -2, 14.5], [-104, -2, 7], [-90, -2, 7], [-82, -2, 14.5],
-      [-62, -2, 14.5]], { reach: 3, look: 6 }), 40);
+    await drive(P([[-125, -2, 14.5], [-98, -2, 14.5], [-92, -2, 7], [-78, -2, 7], [-70, -2, 14.5],
+      [-36, -2, 14.5], [-30, -2, 5]], { reach: 3, look: 6 }), 40);
   } else if (name === 'stub') {
     await drive(P([...legOut.slice(0, 7), [-149.5, -25, 5], [-149.5, -18, 3.5], [-152, -13.5, 3],
       [-160, -12.5, 3.5], [-170, -12.5, 3]], { reach: 3, look: 5 }), 60);
