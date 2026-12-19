@@ -219,7 +219,8 @@ function startVoice(ctx: AudioContext, out: AudioNode, car: EngineCar, bank: Sam
   tone.type = 'lowpass';
   tone.connect(fade);
   fade.connect(out);
-  const tonal = toneOfCar(car.spec.id, litresOfCar(car.spec.id));
+  const tonal = toneOfCar(car.spec.id, litresOfCar(car.spec.id),
+    [car.spec.idleRpm, car.spec.redline]);
   const voice = createSampleVoice(ctx, tone, bank, tonal);
   return { car, voice, tone, fade, family, variant, leavingS: 0, gain: 0, doppler: 1, unitX: 1,
     unitY: 0, prevSpeed: Math.hypot(car.vx, car.vy), accel: 0, throttle: 0, rpm: 0, parked: false,

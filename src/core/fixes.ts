@@ -84,7 +84,7 @@
 // tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist, racegrip and axlegrip passed 12-19.)
+// buildlist, racegrip, axlegrip and enginelevel passed 12-19.)
 import { envValue } from './debug.ts';
 
 /**
@@ -101,6 +101,12 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?linevary=1 (owner 12-17, DAKAR LINE VARIETY): each AI driver has its own smooth line choice
+  // off the racing line, seeded per driver (ai/linechoice.ts): sized by the room the ground gives
+  // there (the road's width, the surface: loose ground metres, tarmac a little), fading into a
+  // corner (the faster driver converging more); the laid tracks of the cars already through a
+  // stage (game/stagetracks.ts) follow the same choice; off, every driver on the one line
+  linevary: atLoad('linevary'),
   // ?tracks=1 (owner 12-16, TYRE TRACKS AS ONE GLOBAL SYSTEM): every car's tyre tracks are kept
   // as lines in one store (world/trackline.ts) - the cars already through a stage are laid at load
   // with their real pass times, the cars on track write theirs live; a tile of the marks layer

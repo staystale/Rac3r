@@ -19,7 +19,7 @@ B4. DRIFT RESULTS: use the same sounds and the flashing highlight as the other r
 L1. LOADING: everything possible loads on the loading screen, including the tyre marks of earlier cars on staggered events (they pop in during the camera fly-in now); the bar follows the TRUE progress, animated smoothly, with time to read the tips.
 C1. TRACK LENGTH ON EVERY CARD (was 0b).
 C2. DAKAR MUD PATCHES POPPING ON ZOOM (was 0a).
-D1. ENGINE LOUDNESS: some cars (the Nova) sound much quieter - measure every engine voice's level; balance, or explain the choice.
+D1. ENGINE LOUDNESS: PASSED 12-19 (owner: sounds good), now the default (worker EW built it; ENGINE.md "ENGINE LEVEL").
 D2. GRIP PER TYRE: check how grip works today (per axle? slip per tyre?) for FWD/RWD/4WD; could grip be per tyre within the frame budget? Discuss first.
 D3. TYRES ROUND 2: more tyres, more OFF-ROAD tyres (knobbly, mud, sand paddles), premium versions, cheap Asian brands, fill the gaps; reliability if tyres have it (shown in stats, tracks price/quality); balanced on every surface - so cars climb wet/icy/muddy hills by tyre choice. Proposal first.
 D4. HUD / DASHBOARD COLOURS in our scheme (lightning blue, orange, white, greyscale; no old green), retro style - MOCKUP to the owner before building.

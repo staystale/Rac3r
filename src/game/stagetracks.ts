@@ -16,6 +16,7 @@ import { START_STEP } from './order.ts';
 import { beginPass, addPoint, endPass, type TrackPass } from '../world/trackline.ts';
 import type { MarkTracks } from '../marktrack.ts';
 import { LEVEL } from '../world/state.ts';
+import { incidentsOf, lineChoiceOf } from '../ai/linechoice.ts';
 import { game } from './state.ts';
 import type { GameCar } from './state.ts';
 
@@ -55,6 +56,24 @@ function wanderOf(seed: number): (dist: number) => number {
 }
 
 /**
+ * ?linevary: a car's own line off the racing line and its incidents (ai/linechoice.ts), the AI
+ * driver's own seed and skill - so its tracks are where it drives.
+ * @param car the car
+ * @param line the racing line
+ * @returns its lean between two points of the line and its incidents by stage distance, or null
+ */
+function ownLine(car: GameCar, line: ReturnType<typeof racingLine>) {
+  const traits = car._traits;
+  if (!FIX.linevary || !traits) return null;
+  const choice = lineChoiceOf(LEVEL, line, traits.seed, traits.skill);
+  return {
+    lean: (prior: number, next: number, share: number) => choice(prior) * (1 - share)
+      + choice(next) * share,
+    incident: incidentsOf(traits.seed, LEVEL.stage?.finish ?? 0),
+  };
+}
+
+/**
  * Walks a car's tracks from the start line to a stage distance: its position on the racing line
  * plus its own wander, every `stepM`.
  * @param car the car (its marks carry on from these)
@@ -74,10 +93,12 @@ function walkTracks(car: GameCar, endDist: number, stepM: number,
     Object.create(car) as GameCar;
   painter.t = { ...car.t, slipSpeedF: 0, slipSpeedR: 0 };
   painter.wheelSurf = null;
+  const own = ownLine(car, line);
   let samples = 0;
   const room = line.hw - TRACK_EDGE_M;
   let prev = pts[index];
   for (let step = 1; step < count; step++) {
+    const prevIndex = index;
     index = (index + 1) % count;
     const point = pts[index];
     // (past the car, or round the line's end)
@@ -89,7 +110,9 @@ function walkTracks(car: GameCar, endDist: number, stepM: number,
       if (dist > endDist) break;
       const ease = Math.min(1, (endDist - dist) / TRACK_JOIN_M);
       const lineOff = prev.off + (point.off - prev.off) * share;
-      const off = Math.max(-room, Math.min(room, lineOff + wander(dist) * ease)) - lineOff;
+      const lean = own ? own.lean(prevIndex, index, share) : wander(dist);
+      const off = Math.max(-room, Math.min(room, lineOff + lean * ease)) - lineOff
+        + (own ? own.incident(dist) * ease : 0);
       const normalX = prev.nx + (point.nx - prev.nx) * share,
         normalY = prev.ny + (point.ny - prev.ny) * share;
       painter.x = prev.x + (point.x - prev.x) * share + normalX * off;

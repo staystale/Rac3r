@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'linevary',
+    added: '2026-12-17',
+    name: 'Dakar line variety: each AI driver picks its own line within the open ground',
+    where: 'Test link + &linevary=1 (with &tracks=1 for the laid tracks): a Dakar stage, an '
+      + 'Ouninpohja-style gravel stage, then a tarmac circuit, with a full field',
+    try: 'Watch the field on a straight or in open desert: the cars spread over a few close '
+      + 'lines (a metre or two), mostly overlapping, and draw together into the corners. With '
+      + '&tracks=1 the tracks of the cars ahead run in several close lines and match how the '
+      + 'cars drive. Then a circuit: nothing should look different.',
+    wrong: 'Every car still on one line on Dakar, cars strung wide across a narrow road, a '
+      + 'driver slower or off more often than before, a circuit that drives differently, laid '
+      + 'tracks that do not match the cars, anything different with the switch off.',
+  },
+  {
     id: 'tracks',
     added: '2026-12-17',
     name: 'Tyre tracks as one system: every car\'s tracks are there when you arrive and change '
