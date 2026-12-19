@@ -383,7 +383,7 @@ const mode = process.env.EG_MODE || 'all';
 // jump the car across each checkpoint in turn: the quick way to a later step of the test
 async function walkTo(stepCount) {
   const H = Math.PI / 2;
-  const hops = [[-150, -90, H, -150, -82], [-124, -2, 0, -116, -2], [-64, -2, 0, -56, -2],
+  const hops = [[-150, -66, H, -150, -54], [-124, -2, 0, -116, -2], [-64, -2, 0, -56, -2],
     [-27, -2, 0, -19, -2], [19, -2, 0, 27, -2], 'hill', [176, -2, 0, 184, -2],
     [201, 26, H, 201, 34], [192, 63.8, Math.PI, 184, 63.8]];
   for (const hop of hops.slice(0, stepCount)) {
