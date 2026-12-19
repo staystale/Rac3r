@@ -25,13 +25,12 @@ import { TRAILER_CHOICES, isTractorId } from '../physics/trailer.ts';
 import { showUpgrades } from './upgrades.ts';
 import { addStatSections } from './statsections.ts';
 import {
-  pickerFamily, familyTypes, typeText, carNameAt, listingsOf, seriesOf,
+  pickerFamily, familyTypes, typeText, listingsOf, seriesOf,
   classLabel as seriesLabel,
 } from '../carclass.ts';
-import { levelsOf, rallyLevels } from '../carlevels.ts';
+import { rallyLevels } from '../carlevels.ts';
 import { atRaceLevels, isBuildPicked, setBuildPicked, pickedName } from './buildpick.ts';
 import { sfx } from '../audiosfx.ts';
-import { FIX } from '../core/fixes.ts';
 
 
 /** A picker entry: a car, and whether it is listed as its race build (?buildlist). */
@@ -74,7 +73,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   const owned = () => ROSTER.filter((car) => menu.profile.unlocked.includes(car.id));
   const cur = () => ROSTER.find((car) => car.id === pickCar.get())!;
   // (?buildlist: an entry is a car, or a road version as its race build in its series' list)
-  let asBuild = FIX.buildlist && isBuildPicked(menu.profile, pickCar.get());
+  let asBuild = isBuildPicked(menu.profile, pickCar.get());
   const startSeries = asBuild ? seriesOf(pickCar.get()) : undefined;
   let filterClass = startSeries ? startSeries.family : pickerFamily(cur()),
     filterSub = startSeries ? seriesLabel(startSeries) : 'ALL';
@@ -132,15 +131,12 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     const car = cur(), list = entries(), total = list.length, index = list.findIndex(here) + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
     subLabel.textContent = filterSub === 'ALL' ? 'ALL' : typeText(filterSub);
-    // (a road version in its rally class shows its spec tag; with ?buildlist a build shows its
+    // (a road version in its rally class shows its spec tag; a build shows its
     // race name at its race levels, any other entry of a road version at its stock)
-    if (FIX.buildlist) {
-      const switched = isBuildPicked(menu.profile, car.id) !== asBuild;
-      setSpec(menu.profile, car.id, asBuild, switched);
-      setBuildPicked(menu.profile, car.id, asBuild);
-    }
-    const name = FIX.buildlist ? pickedName(menu.profile, car)
-      : carNameAt(car, levelsOf(car.id, (menu.profile.levels || {})[car.id]));
+    const switched = isBuildPicked(menu.profile, car.id) !== asBuild;
+    setSpec(menu.profile, car.id, asBuild, switched);
+    setBuildPicked(menu.profile, car.id, asBuild);
+    const name = pickedName(menu.profile, car);
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
     onPick(car);
   };

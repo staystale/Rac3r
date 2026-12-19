@@ -15,7 +15,6 @@ import { F1_AERO } from './carreal.ts';
 import type { Mark, Spray } from './world/types.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
-import { FIX } from './core/fixes.ts';
 import { carsOnTyre } from './racegrip.ts';
 import { applyTyreRange } from './tyrerange.ts';
 import { DRIFT_S13 } from './newcars23.ts';
@@ -282,7 +281,7 @@ export const TYRES = [
     [0.94, 0.98, 1.22, 1.18, 1.1, 1.08, 1.08, 1.05, 1], { rims: [15, 16],
     heatHard: 1.8, opt: [45, 90], peak: 65,
     // (?racegrip: the rally series' race builds run it whatever their road rim - racegrip.ts)
-    ...(FIX.racegrip ? { cars: carsOnTyre('gravel') } : {}),
+    cars: carsOnTyre('gravel'),
     note: 'bites in the loose; hot on tarmac' }),
   makeTyre('soft-gravel', 'dunflop', 'Soft Gravel', 680, ['road', 'rally', 'rx'],
     [0.9, 0.97, 1.3, 1.24, 1.15, 1.12, 1.12, 1.08, 1], { rims: [15, 16],
@@ -330,20 +329,18 @@ export const TYRES = [
   // already ride near semi-slick grip, so the slick's step over them is small (real GT3 slick on
   // a Cup 2 street tyre ~ +5 %). Heat window as the semi-slick's; fit by id, not class (a
   // purpose-built racer's grip is baked into its row, a second slick on it would count twice)
-  ...(FIX.racegrip ? [
-    makeTyre('gt3-slick', 'pirrelly', 'GT3 Slick', 1500, [],
-      [1.06, 0.9, 0.9, 0.9, 0.88, 0.8, 0.85, 0.75, 0.7],
-      { rims: [13, 19], opt: [75, 120], peak: 100, cold: 0.84, cars: carsOnTyre('gt3-slick'),
-        note: 'GT3 race slick: needs heat, hates rain' }),
-    makeTyre('btcc-slick', 'pirrelly', 'BTCC Slick', 1300, [],
-      [1.12, 0.9, 0.9, 0.9, 0.88, 0.8, 0.85, 0.75, 0.7],
-      { rims: [13, 19], opt: [75, 120], peak: 100, cold: 0.84, cars: carsOnTyre('btcc-slick'),
-        note: 'touring-car slick: needs heat, hates rain' }),
-    makeTyre('rx-tyre', 'dunflop', 'RX Mixed', 750, [],
-      [1.14, 0.95, 1.12, 1.1, 1.02, 1, 1.05, 0.95, 0.9],
-      { rims: [15, 18], opt: [45, 100], peak: 70, cars: carsOnTyre('rx-tyre'),
-        note: 'rallycross: tarmac and gravel in one lap' }),
-  ] : []),
+  makeTyre('gt3-slick', 'pirrelly', 'GT3 Slick', 1500, [],
+    [1.06, 0.9, 0.9, 0.9, 0.88, 0.8, 0.85, 0.75, 0.7],
+    { rims: [13, 19], opt: [75, 120], peak: 100, cold: 0.84, cars: carsOnTyre('gt3-slick'),
+      note: 'GT3 race slick: needs heat, hates rain' }),
+  makeTyre('btcc-slick', 'pirrelly', 'BTCC Slick', 1300, [],
+    [1.12, 0.9, 0.9, 0.9, 0.88, 0.8, 0.85, 0.75, 0.7],
+    { rims: [13, 19], opt: [75, 120], peak: 100, cold: 0.84, cars: carsOnTyre('btcc-slick'),
+      note: 'touring-car slick: needs heat, hates rain' }),
+  makeTyre('rx-tyre', 'dunflop', 'RX Mixed', 750, [],
+    [1.14, 0.95, 1.12, 1.1, 1.02, 1, 1.05, 0.95, 0.9],
+    { rims: [15, 18], opt: [45, 100], peak: 70, cars: carsOnTyre('rx-tyre'),
+      note: 'rallycross: tarmac and gravel in one lap' }),
   // TRACTOR TYRES (passed 11-03; MEASURED: the 11-tonne tractor on Pre-Spun road tyres stuck on
   // the thick mud
   // hill): a deep-lugged tractor tyre - digs into mud, grass and dirt, cleans itself (half the
