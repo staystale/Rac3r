@@ -159,3 +159,24 @@ export function stepTrackWear(tracks: MarkTracks | null | undefined, x: number, 
   state.stats.calls++;
   if (took > state.stats.worstCallMs) state.stats.worstCallMs = took;
 }
+
+/**
+ * Replays the stored passes within REPLAY_RADIUS_M of a point NOW, a slice at a time (the loading
+ * screen: the laid ruts are in the ground before the fly-in, not worn in as you play).
+ * @param tracks the tracks (null: ?tracks is off)
+ * @param x world x, m
+ * @param y world y, m
+ * @param budgetMs ms this call may take
+ * @returns true when more is left to replay
+ */
+export function replayNear(tracks: MarkTracks | null | undefined, x: number, y: number,
+  budgetMs: number): boolean {
+  if (!tracks) return false;
+  const state = replayStateOf(tracks.store), until = performance.now() + budgetMs;
+  const queue = tilesToReplay(tracks, x, y), left = { cars: Infinity };
+  for (const key of queue) {
+    if (performance.now() >= until) return true;
+    if (!replayTile(tracks, key, until, state.stats, left)) return true;
+  }
+  return false;
+}

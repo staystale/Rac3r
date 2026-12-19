@@ -11,6 +11,7 @@ import { createLoadScreen } from '../menu/loadscreen.ts';
 import { PRESS_BLINK_MS } from '../menu/pixelstyle.ts';
 import { shared, game } from './state.ts';
 import { prerollLeft, prerollSlice } from './rollpreroll.ts';
+import { laidReadyOn, laidReadySlice, resetLaidReady } from './laidready.ts';
 import type { LoadScreen } from '../menu/loadscreen.ts';
 import type { RenderGame } from '../render/types.ts';
 
@@ -42,7 +43,7 @@ type Phase = 'screen' | 'fly' | null;
 // (flyReady: the fly-in started; planned: its tiles planned; groundLeft: some still to paint;
 // uploadLeft: some still to upload)
 const state = { phase: null as Phase, generation: 0, shownAt: 0, fieldsQueued: 0,
-  groundLeft: false, flyReady: false, planned: false, uploadLeft: false };
+  groundLeft: false, flyReady: false, planned: false, uploadLeft: false, laidLeft: true };
 // ms each kind of stage took the last time (a session's restarts pace the bar by the first)
 const stageMs = new Map<string, number>();
 let screen: LoadScreen | null = null;
@@ -104,6 +105,11 @@ export function readyStages(): LoadStage[] {
       shared.renderer.readyFlyIn(game as unknown as RenderGame);
       state.flyReady = true;
     }, more: () => !state.flyReady },
+    // (?tracks on a stage: the laid tracks' tiles made and their ruts worn in - game/laidready.ts)
+    // (decided as it runs: the level is the new one only by then)
+    { key: 'laid', weight: 0.12, work: () => {
+      state.laidLeft = laidReadyOn() && laidReadySlice();
+    }, more: () => state.laidLeft },
     { key: 'ground', weight: 0.2, work: () => {
       if (!state.planned) shared.renderer.planStartGround(game.car);
       state.planned = true;
@@ -127,6 +133,8 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   state.shownAt = performance.now();
   state.groundLeft = true;
   state.flyReady = state.planned = state.uploadLeft = false;
+  state.laidLeft = true;
+  resetLaidReady();
   screen ??= createLoadScreen();
   screen.show(name);
   // a pedal or the stick held into the screen is let go
