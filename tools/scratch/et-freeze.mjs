@@ -1,0 +1,108 @@
+// et-freeze.mjs - THE HELD-THROTTLE START FREEZE (TODO B1): a launch with the throttle held from the
+// lights (MODE=hold) or tapped (MODE=tap), CPU x4 (CPU=), 844x390. Per 1.5 s window: the frame gaps
+// (worst, frames over 100 ms, the time lost over 50 ms), sim steps per frame, the game's work, the
+// speed, and the CDP profile's top self-time functions. LEVEL= CAR= OPTS="ai=5,diff=2" QUERY="&tracks=1"
+// SECS=14 TOP=6.  node tools/scratch/et-freeze.mjs
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const env = process.env;
+const LEVEL = env.LEVEL || 'moanaco', CAR = env.CAR || 'track-rwd', MODE = env.MODE || 'hold';
+const SECS = +(env.SECS || 14), TOP = +(env.TOP || 6), RATE = +(env.CPU || 4), WIN = 1500;
+const opts = {};
+for (const pair of (env.OPTS || 'ai=3,diff=2').split(',').filter(Boolean)) {
+  const [key, value] = pair.split('=');
+  opts[key] = Number.isNaN(+value) ? value : +value;
+}
+const server = await startServer();
+let browser;
+try {
+  browser = await launchBrowser();
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3,
+    isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(String(err)));
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    window.__raf = raf;
+    window.__work = [];
+    window.requestAnimationFrame = (cb) => raf((t) => {
+      const t0 = performance.now();
+      try { cb(t); } finally { window.__work.push(performance.now() - t0); }
+    });
+  });
+  await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&level=${LEVEL}${env.QUERY || ''}`);
+  await page.waitForFunction(() => window.__game && window.__game.level && window.__game.launch,
+    null, { timeout: 180000 });
+  await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
+  await page.evaluate(([level, car, launchOpts]) => { window.__game.launch(level, car, launchOpts); },
+    [LEVEL, CAR, opts]);
+  await page.waitForFunction(() => window.__game.car && !window.__game.raceHeld, null,
+    { timeout: 180000, polling: 100 });
+  // the sampler: one row per frame
+  await page.evaluate(() => {
+    window.__rows = [];
+    let last = performance.now();
+    const tick = (now) => {
+      const game = window.__game;
+      window.__rows.push([now - last, game.stepsLastFrame || 0,
+        window.__work[window.__work.length - 1] || 0,
+        Math.hypot(game.car.vx, game.car.vy) * 3.6, performance.now()]);
+      last = now;
+      window.__raf(tick);
+    };
+    window.__raf(tick);
+  });
+  const lights = await page.evaluate(() => ({ on: window.__game.start?.on, held: window.__game.raceHeld }));
+  console.log(`${LEVEL} ${CAR} ${JSON.stringify(opts)} ${MODE} CPU x${RATE} ${env.QUERY || ''} lights`, JSON.stringify(lights));
+  if (MODE === 'hold') await page.keyboard.down('ArrowUp');
+  const t0 = Date.now();
+  let tapOn = false, next = 0;
+  const all = [];
+  for (let at = 0; at < SECS * 1000; at += WIN) {
+    await cdp.send('Profiler.enable');
+    await cdp.send('Profiler.setSamplingInterval', { interval: 1000 });
+    await cdp.send('Profiler.start');
+    const from = await page.evaluate(() => window.__rows.length);
+    const winEnd = Date.now() + WIN;
+    while (Date.now() < winEnd) {
+      if (MODE === 'tap' && Date.now() >= next) {
+        tapOn = !tapOn;
+        await page.keyboard[tapOn ? 'down' : 'up']('ArrowUp');
+        next = Date.now() + (tapOn ? 120 : 200);
+      }
+      await page.waitForTimeout(20);
+    }
+    const { profile } = await cdp.send('Profiler.stop');
+    const rows = await page.evaluate((index) => window.__rows.slice(index), from);
+    all.push(...rows);
+    const gaps = rows.map((row) => row[0]);
+    const lost = gaps.filter((gap) => gap > 50).reduce((sum, gap) => sum + gap - 16.7, 0);
+    const mean = (index) => rows.length ? rows.reduce((sum, row) => sum + row[index], 0) / rows.length : 0;
+    const byNode = new Map(profile.nodes.map((node) => [node.id, node]));
+    const self = new Map();
+    profile.samples.forEach((id, i) => {
+      const frame = byNode.get(id).callFrame;
+      const where = (frame.url || '').split('/src/')[1] || '';
+      const key = `${frame.functionName || '(anon)'} ${where}:${frame.lineNumber + 1}`;
+      self.set(key, (self.get(key) || 0) + (profile.timeDeltas[i] || 0) / 1000);
+    });
+    const top = [...self].sort((a, b) => b[1] - a[1]).slice(0, TOP)
+      .map(([key, ms]) => `${ms.toFixed(0)}ms ${key}`).join(' | ');
+    console.log(`t ${(at / 1000).toFixed(1)}s frames ${rows.length} worst ${Math.max(...gaps).toFixed(0)}ms`
+      + ` over100 ${gaps.filter((gap) => gap > 100).length} lost ${lost.toFixed(0)}ms steps ${mean(1).toFixed(1)}`
+      + ` work ${mean(2).toFixed(1)}ms ${mean(3).toFixed(0)}km/h`);
+    console.log('    ' + top);
+  }
+  const gaps = all.map((row) => row[0]);
+  console.log(`TOTAL worst gap ${Math.max(...gaps).toFixed(0)} ms, frames over 100 ms ${gaps.filter((gap) => gap > 100).length},`
+    + ` frozen (time over 100 ms gaps) ${(gaps.filter((gap) => gap > 100).reduce((sum, gap) => sum + gap, 0) / 1000).toFixed(2)} s,`
+    + ` max steps ${Math.max(...all.map((row) => row[1]))}, errors ${errors.length} ${errors.slice(0, 2).join(' || ')}`);
+  if (env.DUMP) console.log('GAPS ' + all.map((row) => row[0].toFixed(0) + '/' + row[1]).join(' '));
+} finally {
+  await browser?.close();
+  server.stop();
+}
+process.exit(0);
