@@ -536,6 +536,8 @@ async function runVariant(name, t0) {
     await drive(P([[-122, -100, 3], [-135, -105, 3], [-148, -102, 3], [-154, -96, 3],
       ...tail.map((pt) => [pt[0], pt[1], pt[2]])], { reach: 3, look: 5 }), 60);
   } else if (name === 'speed') {
+    await page.evaluate(async () => { (await import('/src/missions/testcentre.ts'))
+      .TEST_CENTRE_MISSIONS.find((one) => one.id === 'tc5').rules.minors = 99; });
     await walkTo(2);
     await place(-125, -2, 0);
     await page.evaluate(() => { window.__game.car.vx = 12; });
