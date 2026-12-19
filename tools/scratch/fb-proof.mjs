@@ -17,7 +17,7 @@ page.on('pageerror', (err) => errors.push(String(err).slice(0, 200)));
 const query = `?pc=1&guide=0&rules=0&menu=1&tcmap=1&tcmissions=1&tcmissions2=1&tclicence=1&tcpark=1&parkedsys=1&tcexaminer=${process.env.EG_EXAMINER === '0' ? 0 : 1}`
   + (TRAFFIC ? '&tctraffic=1' : '') + '&level=testcentre';
 await page.goto(srv.url + '/' + query);
-await page.waitForFunction('window.__game', null, { timeout: 40000 });
+await page.waitForFunction('window.__game', null, { timeout: 150000 });
 await page.mouse.click(400, 200);
 await page.waitForTimeout(1500);
 
