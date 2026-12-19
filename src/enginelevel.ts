@@ -55,8 +55,8 @@ export function bankLevelOf(famId: string, varId: string, points: number[]): Ban
  */
 export function curveDbAt(level: BankLevel, load: 'on' | 'off', rpm: number): number {
   const nodes = level.curve[load];
-  const at = (rpm - level.rpmLow) / (level.rpmHigh - level.rpmLow) * (CURVE_NODES - 1);
-  const clamped = Math.max(0, Math.min(CURVE_NODES - 1, at));
+  const position = (rpm - level.rpmLow) / (level.rpmHigh - level.rpmLow) * (CURVE_NODES - 1);
+  const clamped = Math.max(0, Math.min(CURVE_NODES - 1, position));
   const low = Math.min(CURVE_NODES - 2, Math.floor(clamped));
   return nodes[low] + (nodes[low + 1] - nodes[low]) * (clamped - low);
 }

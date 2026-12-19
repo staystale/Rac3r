@@ -355,6 +355,31 @@ function ensure(core: Core, load: Load, point: number, now: number): Slot {
 }
 
 /**
+ * The voice's gain by the revs: 0.8..1 over the family's rpm points, or with ?enginelevel over
+ * the car's own idle..redline.
+ * @param core the voice
+ * @param rpm engine rpm (kept inside the family's range)
+ * @returns 0.8..1
+ */
+function rpmLevel(core: Core, rpm: number): number {
+  const points = core.bank.points, span = core.tone.span;
+  if (core.bank.level && span) return revLevel(rpm, span);
+  const revs = (rpm - points[0]) / (points[points.length - 1] - points[0]);
+  return 0.8 + 0.2 * Math.max(0, Math.min(1, revs));
+}
+
+/**
+ * ?enginelevel: the level curve's gain at an rpm.
+ * @param rule the bank's level data, or undefined with the rules off
+ * @param load on or off
+ * @param rpm engine rpm
+ * @returns the linear gain (1 with the rules off)
+ */
+function curveGain(rule: BankLevel | undefined, load: Load, rpm: number): number {
+  return rule ? 10 ** (curveDbAt(rule, load, rpm) / 20) : 1;
+}
+
+/**
  * One frame of the voice: the two rpm points around the rpm, each load, equal-power crossfades,
  * playbackRate = rpm / pointRpm, and the turbo whistle by boost.
  * @param core the voice
@@ -369,10 +394,7 @@ function updateLoops(core: Core, input: VoiceInput, now: number): void {
   let low = 0;
   while (low < last - 1 && rpm >= points[low + 1]) low++;
   const frac = Math.max(0, Math.min(1, (rpm - points[low]) / (points[low + 1] - points[low])));
-  const revs = (rpm - points[0]) / (points[last] - points[0]);
-  const rule = bank.level;
-  const level = rule && tone.span ? revLevel(rpm, tone.span)
-    : 0.8 + 0.2 * Math.max(0, Math.min(1, revs));
+  const rule = bank.level, level = rpmLevel(core, rpm);
   if (rule) stepCrank(core.crank, rpm * tone.rate * (input.pitch ?? 1), now, GLIDE_S);
   for (const load of LOADS) {
     const loadGain = load === 'on' ? Math.sin(throttle * Math.PI / 2)
@@ -382,8 +404,8 @@ function updateLoops(core: Core, input: VoiceInput, now: number): void {
       const rate = Math.max(RATE_MIN, Math.min(RATE_MAX,
         rpm / points[point] * tone.rate * (input.pitch ?? 1)));
       const slot = ensure(core, load, point, now);
-      const curve = rule ? 10 ** (curveDbAt(rule, load, rpm) / 20) : 1;
-      slot.gain.gain.setTargetAtTime(loadGain * share * level * curve, now, GLIDE_S);
+      const gain = loadGain * share * level * curveGain(bank.level, load, rpm);
+      slot.gain.gain.setTargetAtTime(gain, now, GLIDE_S);
       slot.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
     }
     for (const [point, slot] of core.slots[load]) {
