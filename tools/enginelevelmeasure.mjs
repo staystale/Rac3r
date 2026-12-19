@@ -13,16 +13,14 @@ const levelOn = mode === 'on';
 if (job === 'sweep') {
   const manifest = JSON.parse(readFileSync(
     new URL('../assets/sound/manifest.json', import.meta.url), 'utf8'));
-  const out = {};
+  const items = [];
   for (const [fam, entry] of Object.entries(manifest.families)) {
     for (const variant of Object.keys(entry.variants)) {
-      const from = Math.ceil(entry.points[0] * 0.5 / 250) * 250;
-      const to = entry.points[entry.points.length - 1] * 1.2;
-      out[fam + variant] = await runRender({ kind: 'sweep', fam, variant, from, to, step: 250,
-        throttles: [1, 0.3] }, levelOn);
+      items.push({ fam, variant, from: Math.ceil(entry.points[0] * 0.5 / 250) * 250,
+        to: entry.points[entry.points.length - 1] * 1.2 });
     }
   }
-  writeFileSync(outFile, JSON.stringify(out));
+  writeFileSync(outFile, JSON.stringify(await runRender({ kind: 'sweep', items }, levelOn)));
 } else {
   writeFileSync(outFile, JSON.stringify(await runRender({ kind: 'cars' }, levelOn)));
 }

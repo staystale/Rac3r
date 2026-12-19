@@ -105,14 +105,17 @@ async function renderJob(job) {
     return out;
   }
   if (job.kind === 'sweep') {
-    const bank = await bankOf(job.fam, job.variant), row = [];
-    const tone = { rate: 1, shelfDb: 0, span: [0, 1] };
-    for (const throttle of job.throttles) {
-      for (let rpm = job.from; rpm <= job.to; rpm += job.step) {
-        row.push([throttle, rpm, await level(bank, tone, rpm, throttle)]);
+    const out = {}, tone = { rate: 1, shelfDb: 0, span: [0, 1] };
+    for (const item of job.items) {
+      const bank = await bankOf(item.fam, item.variant), row = [];
+      for (const throttle of [1, 0.3]) {
+        for (let rpm = item.from; rpm <= item.to; rpm += 250) {
+          row.push([throttle, rpm, await level(bank, tone, rpm, throttle)]);
+        }
       }
+      out[item.fam + item.variant] = row;
     }
-    return row;
+    return out;
   }
   const rows = [];
   for (const id of C.CAR_IDS) {
