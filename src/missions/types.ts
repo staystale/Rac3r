@@ -81,6 +81,32 @@ export interface MissionRules {
 export interface ExaminerLine {
   say: string; fromStep: number; toStep: number; at?: [number, number]; leadM?: number;
   untilS?: number;
+  // seconds of driving that also count as the lead (default 5; 0: the metres only, so a line
+  // does not show before an earlier junction of the same side is behind the car)
+  leadS?: number;
+}
+
+/**
+ * A manoeuvre the examiner wants signalled (?tcexaminer; missions/signals.ts). It belongs to the
+ * step whose gate (or box) ends it. 'near': judged when the car first comes within the zone of
+ * `at` (a turn, a roundabout exit, pulling up) or, if it cut the corner, when the step is
+ * done; 'hill' and 'step': MOVING OFF, judged when the car has moved off from where it stood
+ * (the hill box's stop, or where the earlier step ended).
+ */
+export interface SignalSpot {
+  id: string; step: number; at: [number, number]; side: number;
+  how: 'near' | 'hill' | 'step'; what: string;
+}
+
+/**
+ * The examiner's idea of the way (?tcexaminer): for each step, the line of the road the car
+ * should be on while that step is in hand (from the last step's place to this one's). A car
+ * further than offM from it for offS seconds has taken a wrong turn: the examiner says so (`lost`)
+ * until it is back near the way.
+ */
+export interface ExaminerRoute {
+  legs: [number, number][][]; offM: number; offS: number; lost: string;
+  spots: SignalSpot[];
 }
 
 
@@ -100,6 +126,8 @@ export interface Mission {
   hints: MissionHint[];
   // what the examiner says on the way (?tcexaminer), in the order of the route
   examiner?: ExaminerLine[];
+  // the way and the signals the examiner watches (?tcexaminer)
+  watch?: ExaminerRoute;
   next?: string;   // the mission the sheet offers after a pass
   paint: Paint[];   // what the world shows of the goal (added to the level's paint)
 }

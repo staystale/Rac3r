@@ -14,13 +14,16 @@ import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
-import { examinerSays } from './examiner.ts';
+import { newExaminerState, stepExaminer } from './examinerwatch.ts';
+import { newSignalState, stepSignals } from './signals.ts';
+import type { ExaminerState } from './examinerwatch.ts';
+import type { SignalState } from './signals.ts';
 import { keepFailed, keepFailValue, keepMinorTexts, newKeepState, stepKeepLeft }
   from './keepleft.ts';
 import type { KeepState } from './keepleft.ts';
 import type { StepState } from './steps.ts';
 import type { PitBox } from '../world/pitlane.ts';
-import type { Mission, MissionSheet, MissionWhy, SheetLine } from './types.ts';
+import type { ExaminerRoute, Mission, MissionSheet, MissionWhy, SheetLine } from './types.ts';
 
 // m: a nose this far past the box's end is over the line (an advisory), and this far a fail
 const OVERRUN_TOL_M = 0.15, OVERRUN_FAIL_M = 0.8;
@@ -49,8 +52,8 @@ interface Run {
   spell: number; speedTops: number[]; offTops: number[]; offCounted: boolean;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
   steps: StepState;
-  // ?tcexaminer: keeping left
-  keep: KeepState;
+  // ?tcexaminer: keeping left, the signals judged, what the examiner says
+  keep: KeepState; signals: SignalState; exam: ExaminerState;
 }
 
 // the mission chosen at launch (null: no mission), and the run in progress
@@ -109,7 +112,8 @@ export function startMission(): void {
     offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
     struck: 0, spell: 0, speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
-    doneAt: 0, shown: false, steps: newStepState(x, y), keep: newKeepState() };
+    doneAt: 0, shown: false, steps: newStepState(x, y), keep: newKeepState(),
+    signals: newSignalState(), exam: newExaminerState() };
 }
 
 /** @returns the cones that have been touched (moved, however little) */
@@ -355,6 +359,24 @@ function hint(active: Run): void {
 }
 
 /**
+ * The examiner's watching, one step (?tcexaminer): the signals judged, the way kept, and what he
+ * says (missions/signals.ts, missions/examinerwatch.ts).
+ * @param active the run
+ * @param watch the mission's way and signal spots
+ * @param dt the step, s
+ */
+function stepWatch(active: Run, watch: ExaminerRoute, dt: number): void {
+  const car = game.car, { steps } = active;
+  const signalCar = { t: active.t, indicator: car.indicator || 0, x: car.x, y: car.y,
+    speedMps: Math.hypot(car.vx, car.vy), stepIndex: steps.index, hillPhase: steps.hillPhase,
+    hillX: steps.hillX, hillY: steps.hillY };
+  stepSignals(active.signals, watch.spots, signalCar);
+  const lines = active.mission.examiner;
+  if (lines) stepExaminer(active.exam, lines, watch, active.signals, signalCar,
+    { over: active.spell >= ADVISE_SPEED_S, dt });
+}
+
+/**
  * One sim step of the running mission.
  * @param dt the step, s
  */
@@ -365,6 +387,7 @@ export function stepMission(dt: number): void {
   const { goal } = active.mission;
   const broken = brokenRule(active)
     ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
+  if (FIX.tcexaminer && active.mission.watch) stepWatch(active, active.mission.watch, dt);
   if (broken) finish(broken);
   else if (goalMet(active)) finish('done');
   else hint(active);
@@ -468,6 +491,7 @@ function minorTexts(active: Run, isFinal = false): string[] {
   if (isFinal && active.overMax > OVERRUN_TOL_M) out.push('NOSE OVER THE LINE');
   out.push(...keepMinorTexts(active.keep));
   out.push(...active.steps.advice.values());
+  out.push(...active.signals.faults);
   return out;
 }
 
@@ -541,9 +565,7 @@ function makeSheet(active: Run, why: MissionWhy): MissionSheet {
 export function examinerLine(): string | null {
   const active = run;
   if (!FIX.tcexaminer || !active || active.sheet || !active.mission.examiner) return null;
-  const car = game.car;
-  return examinerSays(active.mission.examiner, active.steps.index, active.t,
-    { x: car.x, y: car.y, speedMps: Math.hypot(car.vx, car.vy) });
+  return active.exam.say;
 }
 
 /** @returns the keeping-left numbers of the run (tools): m left of the centre line, the longest

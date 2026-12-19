@@ -6,7 +6,9 @@
 import { FIX } from '../core/fixes.ts';
 import type { Cone, Paint, Point, Prop } from '../world/types.ts';
 import type { Bay } from '../world/bays.ts';
-import type { ExaminerLine, Mission, MissionBox, MissionStep } from './types.ts';
+import { arcPoints } from '../world/levels/tcgeo.ts';
+import type { ExaminerLine, ExaminerRoute, Mission, MissionBox, MissionStep, SignalSpot }
+  from './types.ts';
 
 // m: mission 1's run: from the start to the middle of the stop box
 const RUN_M = 60, START_X_M = -185, FORECOURT_Y_M = -100;
@@ -224,6 +226,10 @@ const route = (x: number, y: number, heading: number, slowKmh?: number, slowText
   wid = 8): MissionStep => ({ kind: 'gate', label: 'ROUTE', x, y, heading, wid, catchM: 0,
   soft: true, ...(slowKmh === undefined ? {} : { slowKmh, slowText }) });
 
+// the first gate stands on the service road itself (a 6 m road: every way into it crosses it),
+// south of the forecourt's turning circle (centre -150, -87, radius 7): a gate across the circle
+// was missed by a car that went round it
+const GATE_ROAD_Y = -60;
 // the hill start's box: the east leg's eastbound (left) lane, where the 8 % is steepest
 const HILL_BOX: MissionBox = { x: 57.5, y: -2, heading: EAST, len: 8, wid: 3.4 };
 // the parallel bay: Park Street's south kerb (west-facing cars), the 5th bay of its middle run; a
@@ -233,20 +239,25 @@ const alongBay = (box: MissionBox, side: number): MissionBox =>
   ({ ...box, x: box.x + side * box.len });
 
 // (?tcexaminer) what the examiner says: a line is up while the step in hand is from the 3rd number
-// up to the 4th (not including), near its junction (m, or 5 s of driving when further), until the
-// junction's own gate has been crossed. Steps: 0 the forecourt road, 1 the T, 2 the zebra, 3 and
-// 4 the centre roundabout, 5 the hill, 6 and 7 the east roundabout, 8 Park Street's corner, 9
-// the park, 10 and 11 the spine, 12 and 13 the centre roundabout again, 14 the zebra, 15 the
-// service road, 16 the office
+// up to the 4th (not including), near its junction (m, or 5 s of driving when further; leadS 0:
+// the metres only), until the junction's own gate has been crossed. Each names the one junction
+// that is the next of its kind at the moment it shows: the T's line waits until car park A's
+// entrance (a left, 40 m before the T) is behind, the office line until it is behind on the
+// right. Steps: 0 the forecourt and the service road, 1 the T, 2 the zebra, 3 and 4 the centre
+// roundabout, 5 the hill, 6 and 7 the east roundabout, 8 Park Street's corner, 9 the park, 10 and
+// 11 the spine, 12 and 13 the centre roundabout again, 14 the zebra, 15 the service road, 16 the
+// office
 const EXAMINER_LINES: ExaminerLine[] = [
   { say: 'FOLLOW THE ROAD AHEAD AND KEEP LEFT, UNLESS I TELL YOU OTHERWISE.', fromStep: 0,
-    toStep: 1, untilS: 7 },
-  { say: 'TAKE THE NEXT RIGHT.', fromStep: 0, toStep: 1, at: [-150, -92], leadM: 32 },
-  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 1, toStep: 2, at: [-150, -4], leadM: 40 },
+    toStep: 1, untilS: 5 },
+  { say: 'TAKE THE FIRST ROAD ON THE RIGHT.', fromStep: 0, toStep: 1, at: [-150, -90],
+    leadM: 32, leadS: 0 },
+  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 1, toStep: 2, at: [-150, -4], leadM: 30,
+    leadS: 0 },
   { say: 'AT THE ROUNDABOUT, TAKE THE SECOND EXIT.', fromStep: 2, toStep: 5, at: [-23, 0],
     leadM: 60 },
-  { say: 'PULL UP ON THE LEFT WHEN IT IS SAFE.', fromStep: 5, toStep: 6, at: [57.5, -2],
-    leadM: 45 },
+  { say: 'PULL UP ON THE LEFT, IN THE PAINTED BOX, WHEN IT IS SAFE.', fromStep: 5, toStep: 6,
+    at: [57.5, -2], leadM: 45 },
   { say: 'AT THE ROUNDABOUT, TAKE THE THIRD EXIT.', fromStep: 6, toStep: 8, at: [186, 0],
     leadM: 55 },
   { say: 'TAKE THE NEXT RIGHT.', fromStep: 8, toStep: 9, at: [200, 62], leadM: 45 },
@@ -256,9 +267,61 @@ const EXAMINER_LINES: ExaminerLine[] = [
   { say: 'AT THE ROUNDABOUT, TAKE THE FIRST EXIT.', fromStep: 12, toStep: 14, at: [0, 17],
     leadM: 40 },
   { say: 'TAKE THE NEXT RIGHT.', fromStep: 14, toStep: 16, at: [-150, 0], leadM: 50 },
-  { say: 'AT THE END OF THE ROAD, TURN RIGHT AND PULL UP AT THE OFFICE.', fromStep: 16,
-    toStep: 17, at: [-150, -92], leadM: 40 },
+  { say: 'AT THE END OF THE ROAD, TURN RIGHT AND PULL UP IN THE PAINTED BOX AT THE OFFICE.',
+    fromStep: 16, toStep: 17, at: [-150, -92], leadM: 36, leadS: 0 },
 ];
+
+// the way the examiner has in mind, a line for each step: where the car should be while that step
+// is in hand (the last step's place to this one's), through the roads and round the roundabouts
+const circle = (centre: Point, radiusM: number, fromDeg: number, toDeg: number): Point[] =>
+  arcPoints(centre, radiusM, fromDeg, toDeg, 20);
+const EXAMINER_LEGS: Point[][] = [
+  [[-185, -100], [-152, -98], [-150, -80], [-150, -60]],
+  [[-150, -60], [-150, -6], [-146, -2], [-120, 0]],
+  [[-120, 0], [-60, 0]],
+  [[-60, 0], [-23, 0]],
+  [[-23, 0], [-17, 0], ...circle([0, 0], 17, 180, 360), [23, 0]],
+  [[23, 0], [57.5, -2], [72, -2]],
+  [[72, -2], [180, 0]],
+  [[180, 0], [186, 0], ...circle([200, 0], 14, 180, 450), [204, 30]],
+  [[204, 30], [202, 48], [199, 60], [188, 62]],
+  [[188, 62], [130, 64], [128.9, 66.4]],
+  [[128.9, 66.4], [120, 63.8], [60, 62]],
+  [[60, 62], [4, 63], [0, 58], [0, 45]],
+  [[0, 45], [0, 23]],
+  [[0, 23], [0, 17], ...circle([0, 0], 17, 90, 180), [-23, 0]],
+  [[-23, 0], [-60, 0]],
+  [[-60, 0], [-146, 0], [-150, -4], [-150, -20]],
+  [[-150, -20], [-150, -80], [-148, -95], [-125, -100]],
+];
+// m, s: a car this far from its step's way for this long has taken a wrong turn (the forecourt is
+// open ground, the roads 6 to 11 m wide)
+const LOST_M = 15, LOST_S = 2.5;
+const LOST_SAY = 'THAT IS NOT THE WAY I ASKED. WHEN IT IS SAFE, TURN ROUND AND GO BACK TO THE '
+  + 'JUNCTION.';
+
+// the manoeuvres signalled (missions/signals.ts): the step whose gate (or box) ends each, the
+// place judged near, the side (1 right, -1 left), and the words a fault names
+const turn = (spotId: string, step: number, place: [number, number], side: number,
+  what: string): SignalSpot => ({ id: spotId, step, at: place, side, how: 'near', what });
+const SIGNAL_SPOTS: SignalSpot[] = [
+  turn('forecourt', 0, [-150, -98], 1, 'TURNING RIGHT OUT OF THE FORECOURT'),
+  turn('tee', 1, [-150, -4], -1, 'TURNING LEFT AT THE T'),
+  turn('round2', 4, [17, -3], -1, 'LEAVING THE ROUNDABOUT (2ND EXIT)'),
+  turn('hillstop', 5, [57.5, -2], -1, 'PULLING UP AT THE HILL'),
+  { id: 'hillgo', step: 5, at: [57.5, -2], side: 1, how: 'hill', what: 'MOVING OFF ON THE HILL' },
+  turn('round3', 7, [203, 14], -1, 'LEAVING THE ROUNDABOUT (3RD EXIT)'),
+  turn('park', 8, [201, 62], 1, 'TURNING RIGHT INTO PARK STREET'),
+  turn('baystop', 9, [128.9, 66.4], -1, 'PULLING UP AT THE BAY'),
+  { id: 'baygo', step: 9, at: [128.9, 66.4], side: 1, how: 'step',
+    what: 'MOVING OFF FROM THE BAY' },
+  turn('spine', 11, [0, 62], 1, 'TURNING RIGHT AT THE SPINE'),
+  turn('round1', 13, [-17, 2], -1, 'LEAVING THE ROUNDABOUT (1ST EXIT)'),
+  turn('service', 15, [-150, 0], 1, 'TURNING RIGHT INTO THE SERVICE ROAD'),
+  turn('office', 16, [-150, -92], 1, 'TURNING RIGHT AT THE OFFICE'),
+];
+const EXAMINER_WATCH: ExaminerRoute = { legs: EXAMINER_LEGS as [number, number][][],
+  offM: LOST_M, offS: LOST_S, lost: LOST_SAY, spots: SIGNAL_SPOTS };
 // s: keeping left (?tcexaminer): over the centre line this long is a minor; the whole car on the
 // wrong side this long, or the wrong way round a roundabout this long, fails
 const KEEP_LEFT = { minorS: 1, failS: 3, wrongWayS: 1.5 };
@@ -268,7 +331,7 @@ const THE_TEST: Mission = {
   blurb: 'The examiner\'s route: five minor faults fail it', car: SCHOOL_CAR,
   start: { x: START_X_M, y: FORECOURT_Y_M, heading: EAST },
   goal: { kind: 'steps', steps: [
-    route(-150, -86, SOUTH), route(-120, 0, EAST),
+    route(-150, GATE_ROAD_Y, SOUTH), route(-120, 0, EAST),
     route(-60, 0, EAST, ZEBRA_KMH, 'THE ZEBRA TAKEN TOO FAST'),
     route(-23, 0, EAST, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'), route(23, 0, EAST),
     { kind: 'hill', label: 'HILL START', box: HILL_BOX, minShare: BAY_SHARE, stillS: 1,
@@ -291,7 +354,7 @@ const THE_TEST: Mission = {
     road: { surfaces: ['tarmac'], graceS: TEST_ROAD_GRACE_S, adviseS: TEST_ROAD_MINOR_S } },
   hints: [{ rules: 'tc5hill', toGoalM: 40, step: 5 }, { rules: 'tc5park', toGoalM: 40, step: 9 }],
   paint: [...markedBoxPaint(HILL_BOX, false), ...markedBoxPaint(PARALLEL_BAY, false)],
-  ...(FIX.tcexaminer ? { examiner: EXAMINER_LINES } : {}),
+  ...(FIX.tcexaminer ? { examiner: EXAMINER_LINES, watch: EXAMINER_WATCH } : {}),
 };
 
 // the blue direction boards of the test (the examiner's directions in the world): x, y, words,

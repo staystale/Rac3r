@@ -1,7 +1,8 @@
 // missions/examiner.ts - THE EXAMINER (?tcexaminer): what he says, and when. A mission's lines are
 // data (missions/types.ts ExaminerLine; THE TEST's are in missions/testcentre.ts); this picks the
 // one to say now from the step the run is at and where the car is. The words are shown in the
-// walkthrough's own box (guide.ts, guideexaminer.ts), not a banner of their own.
+// walkthrough's own box (guide.ts, guideexaminer.ts), not a banner of their own. What he adds
+// (a wrong turn, a reminder to signal, a speed warning) is missions/examinerwatch.ts.
 import type { ExaminerLine } from './types.ts';
 
 // s: a line is shown from this much driving before its junction, at the car's speed, when that is
@@ -15,18 +16,19 @@ const LEAD_S = 5;
  * @param stepIndex the step in hand
  * @param runS seconds into the run
  * @param car the car's place (m) and speed (m/s)
- * @returns the words, or null
+ * @returns the line's number in `lines`, or -1
  */
-export function examinerSays(lines: ExaminerLine[], stepIndex: number, runS: number,
-  car: { x: number; y: number; speedMps: number }): string | null {
-  for (const line of lines) {
+export function examinerPick(lines: ExaminerLine[], stepIndex: number, runS: number,
+  car: { x: number; y: number; speedMps: number }): number {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     if (stepIndex < line.fromStep || stepIndex >= line.toStep) continue;
     if (line.untilS !== undefined && runS >= line.untilS) continue;
     if (line.at) {
-      const reach = Math.max(line.leadM ?? 0, LEAD_S * car.speedMps);
+      const reach = Math.max(line.leadM ?? 0, (line.leadS ?? LEAD_S) * car.speedMps);
       if (Math.hypot(car.x - line.at[0], car.y - line.at[1]) > reach) continue;
     }
-    return line.say;
+    return i;
   }
-  return null;
+  return -1;
 }
