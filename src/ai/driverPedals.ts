@@ -1,9 +1,7 @@
 // ai/driverPedals.ts: the circuit driver's steering, slide, throttle, brake and handbrake
 // controls. Functions take the driver context.
-import { carSurfMu } from '../physics/axlegrip.ts';
 import { profileOf } from "./line.ts";
 import { steerAim, profileSpeed } from "./driverSteps.ts";
-import { choiceAhead } from "./linechoice.ts";
 import type { AiCar } from "./types.ts";
 import type { RejoinAim } from "./rejoin.ts";
 import { footThrottle } from "./driverFoot.ts";
@@ -188,7 +186,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // ---- SPEED: the profile (it already brakes for what is ahead) x pace x mistakes, capped by
   // the joker approach and traffic
   let targetSpeed = profileSpeed(main, car, path, nearIdx, idx, speed, prof, latT, lineOff,
-    scale.aim, choiceAhead(drv, path === main));
+    scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
   const felt = feltSpeedFactor(state, traits, car, speed, !!drifting, dt);
   state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap);
@@ -208,7 +206,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // ground than its racing line: off the road, onto a loose patch). On a loose line (Sweaty
   // Lamb's gravel) the old lift + brake stays: applied there too, the 4x4 at Real left the stage
   // 16 s a lap (MEASURED).
-  const offPlan = path === main && carSurfMu(car) < 0.85 * (pts[nearIdx].mu || 1);
+  const offPlan = path === main && car.surface.mu < 0.85 * (pts[nearIdx].mu || 1);
   const looseUnder = under && loose > 0.3 && offPlan;
   if (drifting) { state.driftT = (state.driftT || 0) + dt; state.lastDrift = state.t; }
   // a drift that ran it OFF the road: it backs off drifting for DRIFT_BAN s (a driver who scares
