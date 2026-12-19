@@ -198,7 +198,9 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
       text: () => (FIX.tcexaminer ? 'The examiner tells you what he wants a few seconds before '
         + 'each junction, in a box on the screen: TAKE THE NEXT RIGHT, TAKE THE SECOND EXIT and '
         + 'so on. It goes when the junction is done. Follow the road ahead and keep LEFT unless '
-        + 'he says otherwise. Read the arrows on the road. There is no line to follow.'
+        + 'he says otherwise. Read the arrows on the road. There is no line to follow. If you '
+        + 'take a wrong turn he tells you to turn round and go back. He also reminds you to '
+        + 'SIGNAL, and to WATCH YOUR SPEED.'
         : 'Blue boards stand at every turn and say what the examiner wants: TURN RIGHT, '
         + '2ND EXIT and so on. The hill and the parking bay are painted on the road. There is '
         + 'no painted line to follow: read the signs.'),
@@ -213,8 +215,11 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'over 2 seconds, over 35 mph, or giving up half-parked. FIVE MINORS FAIL: a light '
         + 'touch, a cone brushed, over 30 mph, a fast roundabout or zebra, rolling back on '
         + 'the hill, a crooked park'
-        + (FIX.tcexaminer ? ', over the centre line for a second. The wrong side of the road '
-          + 'for 3 seconds, or the wrong way round a roundabout, fails' : '')
+        + (FIX.tcexaminer ? ', over the centre line for a second. SIGNALLING IS JUDGED: use '
+          + 'the indicator (the arrow buttons, or Q and E) in good time before every turn, '
+          + 'before you leave a roundabout, before you pull up and before you move off. '
+          + 'Forgetting it, or signalling the wrong way, is a minor for each. The wrong side '
+          + 'of the road for 3 seconds, or the wrong way round a roundabout, fails' : '')
         + '. The sheet lists each one. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
