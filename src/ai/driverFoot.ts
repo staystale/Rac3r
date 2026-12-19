@@ -11,6 +11,7 @@
 // cost lap time. A better driver catches it sooner and holds it closer to the peak. Not while
 // drifting (the throttle holds the slide) nor in a throttle mistake (the error IS too much
 // throttle).
+import { carSurfMu } from '../physics/axlegrip.ts';
 import type { AiCar, Traits } from './types.ts';
 
 // m/s of spin let through at a standstill, skill 1 / extra at skill 0; and as a share of road
@@ -37,7 +38,7 @@ export function footThrottle(drv: { traits: Traits; state: { footK?: number } },
   const state = drv.state, weak = 1 - Math.max(0, Math.min(1, drv.traits.skill));
   const spin = (car as AiCar & { wheelSpin?: number }).wheelSpin || 0;
   // loose: 0 on tarmac (grip 1) .. 1 at grip 0.5 and under (as the slide step reads it)
-  const loose = Math.max(0, Math.min(1, (1 - car.surface.mu) / 0.5));
+  const loose = Math.max(0, Math.min(1, (1 - carSurfMu(car)) / 0.5));
   const share = GRIP_SHARE + GRIP_SHARE_WEAK * weak
     + (LOOSE_SHARE + LOOSE_SHARE_WEAK * weak - GRIP_SHARE - GRIP_SHARE_WEAK * weak) * loose;
   const allow = Math.max(SPIN_FLOOR + SPIN_FLOOR_WEAK * weak, share * speed);

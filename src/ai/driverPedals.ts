@@ -1,5 +1,6 @@
 // ai/driverPedals.ts: the circuit driver's steering, slide, throttle, brake and handbrake
 // controls. Functions take the driver context.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { profileOf } from "./line.ts";
 import { steerAim, profileSpeed } from "./driverSteps.ts";
 import type { AiCar } from "./types.ts";
@@ -206,7 +207,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // ground than its racing line: off the road, onto a loose patch). On a loose line (Sweaty
   // Lamb's gravel) the old lift + brake stays: applied there too, the 4x4 at Real left the stage
   // 16 s a lap (MEASURED).
-  const offPlan = path === main && car.surface.mu < 0.85 * (pts[nearIdx].mu || 1);
+  const offPlan = path === main && carSurfMu(car) < 0.85 * (pts[nearIdx].mu || 1);
   const looseUnder = under && loose > 0.3 && offPlan;
   if (drifting) { state.driftT = (state.driftT || 0) + dt; state.lastDrift = state.t; }
   // a drift that ran it OFF the road: it backs off drifting for DRIFT_BAN s (a driver who scares

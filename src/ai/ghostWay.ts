@@ -1,4 +1,5 @@
 // ai/ghostWay.ts (owner 12-15, AI RACE EACH OTHER): when a car ahead is in my way.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { GRAVITY } from "../cars.ts";
 import { carGrip } from "./line.ts";
 import type { AiCar } from "./types.ts";
@@ -37,7 +38,7 @@ function inMyWay(car: AiCar, speed: number, seenAs: { fwd: number; vAlong: numbe
   if (fwd <= RACE_NEAR_M || halted || racingNot(vAlong, speed)) return true;
   const closing = speed - vAlong + Math.max(0, dec) * 0.5;
   if (closing <= CLEAR_V) return false;
-  const brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
+  const brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (carSurfMu(car) || 1);
   return fwd < 8 + closing * SWERVE_S + closing * closing / (2 * Math.max(1, brakeDecel));
 }
 

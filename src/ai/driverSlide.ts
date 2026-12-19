@@ -14,6 +14,7 @@
 //   driven through instead of a lift.
 // - the catch, the understeer lift and the slip feel read the ground's peak too (OVER_K, UNDER_K,
 //   the feel x the peak over tarmac's).
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { debugValue } from "../core/debug.ts";
 import type { AiCar, Mistake } from "./types.ts";
 
@@ -96,7 +97,7 @@ const feel: SlideFeel = { hold: 0, holdMax: 0, overAt: 0, underAt: 0, feelK: 1, 
  * @returns the feel (shared: read before the next call), or null
  */
 export function slideFeel(car: AiCar, underBefore: number): SlideFeel | null {
-  if (!(car.surface.mu < SLIPPERY_MU)) return null;
+  if (!(carSurfMu(car) < SLIPPERY_MU)) return null;
   const peakRear = car.t.aPeakR ?? 0.1, peakFront = car.t.aPeakF ?? 0.1;
   const holdK = debugValue("AI_HOLDK") as number || HOLD_K;
   const holdMax = debugValue("AI_HOLDMAX") as number || HOLD_MAX;
@@ -105,7 +106,7 @@ export function slideFeel(car: AiCar, underBefore: number): SlideFeel | null {
   feel.overAt = Math.max(0.18, OVER_K * peakRear);
   feel.underAt = Math.max(underBefore, UNDER_K * peakFront);
   feel.feelK = Math.max(1, peakRear / FEEL_PEAK);
-  feel.room = ROOM_M * Math.max(1, Math.sqrt(ROOM_MU / Math.max(0.05, car.surface.mu)));
+  feel.room = ROOM_M * Math.max(1, Math.sqrt(ROOM_MU / Math.max(0.05, carSurfMu(car))));
   return feel;
 }
 

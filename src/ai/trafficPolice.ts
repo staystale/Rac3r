@@ -17,6 +17,7 @@
 // own seat: its middle, its left side, its right side) closing faster at each of its stars; a
 // stopped car it creeps into, boxing it in. A police car too damaged to drive is gone VANISH_S
 // later.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { tooInjured } from '../damage.ts';
 import { makeCar, reset } from '../vehicle.ts';
 import { ROSTER } from '../cars.ts';
@@ -386,7 +387,7 @@ function ramAt(ram: RamCtx, seat: number, stars: number, speed: number): DriveIn
     return raced;
   const lock = car.spec.steerMax || 0.56, wheelbase = car.spec.L;
   const demand = steerDemand(psi, 0, speed, car.yawRate, car.delta, wheelbase);
-  const cap = steerCap(wheelbase, car.surface.mu * car.spec.mu, speed, lock);
+  const cap = steerCap(wheelbase, carSurfMu(car) * car.spec.mu, speed, lock);
   const steer = Math.max(-cap, Math.min(cap, demand / lock));
   const youV = Math.hypot(target.vx, target.vy);
   // (a slow car within BOX_M: crept up to, then held touching - not shoved down the road)

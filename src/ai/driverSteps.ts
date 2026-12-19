@@ -1,5 +1,6 @@
 // ai/driverSteps.ts: the circuit driver's steering, speed, handbrake and slide steps.
 // Closures over one driver's state, racing line, traits and random stream (circuit.ts).
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { debugValue } from "../core/debug.ts";
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip } from "./line.ts";
@@ -80,7 +81,7 @@ export function steerAim(car: AiCar, path: AiPath, nearIdx: number,
       + (frontY - frontPt.y) * Math.cos(frontPt.h) - off.lat));
   // (the one steering law, every driver's: ai/steerLaw.ts)
   const deltaS = steerDemand(psi, cross, speed, car.yawRate, car.delta, spec.L);
-  const muHere = car.surface.mu * spec.mu;
+  const muHere = carSurfMu(car) * spec.mu;
   // cap: the kinematic angle for the grip-limited turn + a front slip allowance (the bench cap
   // pinned at ~0.1 at 35 m/s: ran wide)
   const LOCK = spec.steerMax || 0.56;
@@ -238,7 +239,7 @@ export function createSlideStep(
   function slideStep(car: AiCar, path: AiPath, nearIdx: number, speed: number,
       lineOff: number, aim: { deltaS: number, LOCK: number, cap: number }) {
     const { deltaS, LOCK, cap } = aim;
-    const loose = Math.max(0, Math.min(1, (1 - car.surface.mu) / 0.5));
+    const loose = Math.max(0, Math.min(1, (1 - carSurfMu(car)) / 0.5));
     const slipFront = Math.abs(car.t.slipF || 0), slipRear = Math.abs(car.t.slipR || 0);
     const underBefore = 0.14 + 0.06 * loose, slide = slideFeel(car, underBefore);
     const held = driftHold(car, path, nearIdx, speed, lineOff, loose, slipRear, slide);

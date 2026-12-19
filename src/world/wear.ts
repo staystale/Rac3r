@@ -1,5 +1,6 @@
 // wear.ts - the SURFACE DEGRADATION & WEAR MAP (below).
 import { LEVEL } from "./state.ts";
+import { axleGroundStep } from "../physics/axlegrip.ts";
 import { bellyDepth } from "./belly.ts";
 import { SURFACES, VERGE_W, TRAP_STEPS, SURFACE_TRAP, type SurfaceId } from "./surfaces.ts";
 import {
@@ -600,10 +601,10 @@ export function stepWear(car: CarBody, dt: number, shiftX = 0): void {
   // in one step = 360 m/s at 120 Hz (MEASURED BUG, "dirt in the road"; tools/_dirtroad.mjs)
   if (Math.hypot(curr[0].x - car.prevWheels[0].x,
     curr[0].y - car.prevWheels[0].y) > 3) { car.prevWheels = curr; return; }
-  // EACH WHEEL'S OWN GROUND for its mark and spray (marks.ts, render/particles.ts), read before
-  // this step's pass (the water the tyre squeezes aside), not one sample between the rear wheels
+  // EACH WHEEL'S OWN GROUND for its mark, spray and ?axlegrip grip, read before this step's pass
   const wheelSurf = car.wheelSurf || (car.wheelSurf = []);
   for (let i = 0; i < 4; i++) wheelSurf[i] = wheelSurfaceAt(curr[i].x, curr[i].y);
+  car.wheelSurfClock = wearClock;
   for (let i = 0; i < 4; i++) sweepWheel(car, i, car.prevWheels[i], curr[i],
     i < 2 ? car.t.slipSpeedF : car.t.slipSpeedR, dt, null);
   car.prevWheels = curr;
@@ -774,7 +775,7 @@ function applyGroundInner(car: CarBody, dt: number): void {
   }
   car.groundVF = (frontGround.h - car.groundF) / dt; car.groundF = frontGround.h;
   car.groundVR = (rearGround.h - car.groundR) / dt; car.groundR = rearGround.h;
-  // grip is still one number for the car; per-axle grip is a later job
+  // car.surface stays the rear ground (sounds, the HUD); ?axlegrip: each axle reads its own, below
   car.surface = rearGround.surface;
 
   // Corner banking physics (PLAN.md §3): on banked turns (e.g. Naffcar), the slope hauls the car
@@ -790,6 +791,7 @@ function applyGroundInner(car: CarBody, dt: number): void {
   car.bellyDepth = car.air > 0 || deck ? 0 : bellyDepth(car, cosH, sinH);
   // Dynamic surface wear: continuous swept tyre paths for all 4 wheels (a crossing's own ground)
   stepWear(car, dt, shiftX);
+  axleGroundStep(car, shiftX, wearClock, wheelSurfaceAt, carWheels);
 }
 
 export function resetPATCH_GRID(): void {

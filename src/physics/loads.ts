@@ -212,7 +212,12 @@ export function computeLongitudinalDemand(car: Car, carSpec: Spec, mass: number,
     // revs fall and the engine stops dragging long before the tyre lets go.
     const drivenShare = carSpec.drive * (carSpec.lr / carSpec.L) + (1 - carSpec.drive)
         * (carSpec.lf / carSpec.L);
-    const ebMax = 0.5 * carSpec.mu * car.surface.mu * mass * gravity * drivenShare;
+    // (?axlegrip: each axle's own ground weighs its share)
+    const ground = car.axleG;
+    const ebMax = ground ? 0.5 * carSpec.mu * mass * gravity
+        * (carSpec.drive * (carSpec.lr / carSpec.L) * ground.F.surfMu
+          + (1 - carSpec.drive) * (carSpec.lf / carSpec.L) * ground.R.surfMu)
+      : 0.5 * carSpec.mu * car.surface.mu * mass * gravity * drivenShare;
     // an electric car's REGEN (owner: regenG, its own g): a set drag, not by the revs
     const dragForce = carSpec.regenG !== undefined ? carSpec.regenG * mass * gravity
       : ENGINE_BRAKE * mass * gravity * revK;

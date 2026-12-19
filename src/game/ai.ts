@@ -1,4 +1,5 @@
 // ai.ts — Stepping the AI cars: injury, driving, joker and stuck handling.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { aiFuel, fuelOn, fuelStep } from './fuel.ts';
 import { coolCap } from './cooldown.ts';
 import { hazardsAfterReset } from './resethazard.ts';
@@ -261,7 +262,7 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
     const input = fuelStep(car, heldInput(entry, isTipping(car) ? tipSave(want) : want, held), dt);
     brake = input.brake;
     // (a two-speed box's AI takes low when bogged or slow on a steep climb - physics/lowrange.ts)
-    stepAIRange(car, input.throttle, car.surface.mu, dt);
+    stepAIRange(car, input.throttle, carSurfMu(car), dt);
     step(car, input, dt);
     if (!held) tripCheck(car, dt);
     stepTipping(car, dt);

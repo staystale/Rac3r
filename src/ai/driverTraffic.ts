@@ -1,5 +1,6 @@
 // ai/driverTraffic.ts: the circuit driver's reading of traffic and obstacles: cars ahead,
 // alongside and behind, and loose objects on the road. Functions take the driver context.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { debugValue } from "../core/debug.ts";
 import { racedPast, racingNot } from "./ghostWay.ts";
 import { GRAVITY } from "../cars.ts";
@@ -218,13 +219,13 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
   if (prec > 0) {
     const leadSpeed = Math.min(
         vAlong, prof[idx(closeIdx + Math.round(6 / path.sp))] * traits.pace),
-        brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
+        brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (carSurfMu(car) || 1);
     capF = Math.min(capF, capF * (1 - prec) + prec * Math.sqrt(
         leadSpeed * leadSpeed + 2 * brakeDecel * Math.max(0, fwd - gapF)));
   }
   // no way round - keep a speed I can still match it by while it brakes
   if (env.dec) {
-    const brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
+    const brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (carSurfMu(car) || 1);
     capF = Math.min(capF, matchSpeed(vAlong, env.dec, brakeDecel, fwd - gapF));
   }
   return capF;

@@ -251,7 +251,7 @@ export interface CarBody {
   tyreT?: number[];
   prevWheels: Wheel[] | null;   // null after a reset; stepWear sets it
   // the ground under each wheel (carWheels order), stepWear: what marks / spray read of it
-  wheelSurf?: WheelGround[] | null;
+  wheelSurf?: WheelGround[] | null; wheelSurfClock?: number; axleOwn?: unknown[]; axleG?: unknown;
   zF: number;
   zR: number;
   zvF: number;

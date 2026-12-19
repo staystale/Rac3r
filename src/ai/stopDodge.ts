@@ -12,6 +12,7 @@
 // Here the brake reads where the car REALLY is: while its body is still in line with the stopped
 // car the speed is capped to what lets it get across in time braking as it goes - or stop short
 // when no way round is planned - and going round it is a move. Once its body is clear, no cap.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { GRAVITY } from "../cars.ts";
 import { carGrip } from "./line.ts";
 import { lateralOf } from "./rejoin.ts";
@@ -131,7 +132,7 @@ export function stopCap(drv: Drv, car: AiCar, mine: { path: AiPath; nearIdx: num
     return stopRead;
   }
   const judge = judgeOf(drv, nearest.car);
-  const decel = STOP_BRAKE * carGrip(car.spec).brakeG * GRAVITY * (car.surface.mu || 1);
+  const decel = STOP_BRAKE * carGrip(car.spec).brakeG * GRAVITY * (carSurfMu(car) || 1);
   for (const other of stopped) {
     const offset = actual - other.lat;
     if (!inLineOf(drv, other, offset)) continue;

@@ -3,6 +3,7 @@
 // plus driving: with the car turning at a share u of its grip, sqrt(1 - u^2) is left to drive on.
 // MEASURED before (tools/scratch/_aidiag.mjs): full throttle a few metres past a hairpin's apex
 // with the wheel still turned, the hatch 1-5 m wide past it, the F1 at Moanaco 27-37 m.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { AIR_DENSITY } from '../vehicle.ts';
 import { GRAVITY } from '../cars.ts';
 import { carGrip } from './line.ts';
@@ -31,7 +32,7 @@ function gripAt(car: AiCar, speed: number): number {
   const wings = (spec.downforceF || 0) + (spec.downforceR || 0);
   const down = spec.mass ? 0.5 * AIR_DENSITY * wings / (spec.mass * GRAVITY) : 0;
   const aero = (1 + down * speed * speed) / (1 + down * GRIP_READ_MS * GRIP_READ_MS);
-  return carGrip(spec).gripG * GRAVITY * (car.surface.mu || 1) * aero;
+  return carGrip(spec).gripG * GRAVITY * (carSurfMu(car) || 1) * aero;
 }
 
 /**

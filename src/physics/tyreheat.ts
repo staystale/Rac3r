@@ -115,12 +115,49 @@ function tyreRate(temp: number, slipHeat: number, flexHeat: number, slip: number
 }
 
 /**
+ * How much of its slip work a tyre keeps as heat on a ground (loose ground takes most of it).
+ * @param surface the ground under the tyre
+ * @param carSpec the car spec
+ * @returns the factor
+ */
+function ownHeatScale(surface: { heatK?: number; hard?: boolean }, carSpec: Spec): number {
+  return (surface.heatK ?? 1)
+      * (surface.hard && carSpec.tyre ? carSpec.tyre.heatHard || 1 : 1)
+      * HEAT_EASE;
+}
+
+/**
+ * An axle's own grip coefficient this step (?axlegrip), else the car's.
+ * @param tick the step's values
+ * @param axle 0 front, 1 rear
+ * @returns mu
+ */
+const axleMu = (tick: AxleTick, axle: number) => tick.axle ? tick.axle[axle].muBase : tick.muBase;
+
+/**
+ * ?axlegrip: one tyre's heat scale, cooling and held cooling on its own ground.
+ * @param ground the ground under the tyre
+ * @param carSpec the car spec
+ * @param speed the car's speed, m/s
+ * @returns [heat scale, cool, held cool] (reused, read at once)
+ */
+function ownTyre(ground: { heatK?: number; hard?: boolean; coolK?: number }, carSpec: Spec,
+    speed: number): number[] {
+  const cool = ground.coolK || 0;
+  OWN_TYRE[0] = ownHeatScale(ground, carSpec);
+  OWN_TYRE[1] = TYRE_COOL + TYRE_HEAT.air * speed + cool;
+  OWN_TYRE[2] = FEEL_COOL + FEEL_AIR * speed + cool;
+  return OWN_TYRE;
+}
+const OWN_TYRE = [0, 0, 0];
+
+/**
  * Tyre temperature section of step: slip heat, flex heat and cooling for the four tyres, kept in
  * car.tyreT, plus the axle grip telemetry.
  */
 export function updateTyreTemps(car: Car, carSpec: Spec, tick: AxleTick, out: AxleOutcome,
     vLong: number, vLat: number, accelLat: number) {
-  const { gravity, muBase, dt } = tick;
+  const { gravity, dt } = tick;
   const { frontAxle, rearAxle, lockedF, lockedR, FzF, FzR, FzNomF, FzNomR, workF, workR, gripTF,
     gripTR } = out;
   const telem = car.t, tyreTemps = car.tyreT;
@@ -131,9 +168,7 @@ export function updateTyreTemps(car: Car, carSpec: Spec, tick: AxleTick, out: Ax
   const cool = TYRE_COOL + TYRE_HEAT.air * speed + groundCool;
   ambientC = coolTowardC(WEATHER.trackC, WEATHER.tempC, speed);
   const heldCool = FEEL_COOL + FEEL_AIR * speed + groundCool;
-  const heatScale = (car.surface.heatK ?? 1)
-      * (car.surface.hard && carSpec.tyre ? carSpec.tyre.heatHard || 1 : 1)
-      * HEAT_EASE;
+  const heatScale = ownHeatScale(car.surface, carSpec);
   // tyre thermal mass scales with the car (a tractor tyre holds far more rubber than a hatch's).
   // MEASURED: at one capacity for every car the 5.2 t tractor popped in a 14 s burnout.
   // Reference: the 1440 kg hatch.
@@ -160,11 +195,9 @@ export function updateTyreTemps(car: Car, carSpec: Spec, tick: AxleTick, out: Ax
   // Test Track table with the handbrake on, the fronts gained +203 C in ONE step - the axle was
   // airborne (Fz 0) but still carried 7.6 kN of lagged lateral force. Now: grounded axles only
   // (flexWork's airborne guard), utilisation capped at the tyre's own grip.
-  const utilOf = (
-    axleState: AxleForce, locked: boolean, load: number, FzNom: number, brakeForce: number,
-  ) => flexWork(axleState, locked, load, FzNom, brakeForce, muBase);
-  const utilF = utilOf(frontAxle, lockedF, FzF, FzNomF, out.brakeF),
-      utilR = utilOf(rearAxle, lockedR, FzR, FzNomR, out.brakeR);
+  // (?axlegrip: each axle's own mu)
+  const utilF = flexWork(frontAxle, lockedF, FzF, FzNomF, out.brakeF, axleMu(tick, 0)),
+      utilR = flexWork(rearAxle, lockedR, FzR, FzNomR, out.brakeR, axleMu(tick, 1));
   const speedFrac = Math.min(1, Math.hypot(vLong, vLat) / TYRE_FLEX.vRef);
   const flex = [utilF * frontShare, utilF * (1 - frontShare), utilR * frontShare,
       utilR * (1 - frontShare)];
@@ -172,10 +205,14 @@ export function updateTyreTemps(car: Car, carSpec: Spec, tick: AxleTick, out: Ax
     // never overshoot: the flex step can at most close the gap to TYRE_FLEX.T this step
     // (CLAUDE.md rule 11 — explicit integration with a big rate overshoots; the +203 C step went
     // straight past 85 C to 249 C)
-    const flexHeat = Math.min(1 / dt, flexK * 2 * flex[i] * speedFrac * heatScale)
+    // (?axlegrip: this tyre's own ground cools it and sets its heat)
+    const own = car.axleG ? ownTyre(car.axleG.wheels[i], carSpec, speed) : null;
+    const heatI = own ? own[0] : heatScale, coolI = own ? own[1] : cool,
+      heldI = own ? own[2] : heldCool;
+    const flexHeat = Math.min(1 / dt, flexK * 2 * flex[i] * speedFrac * heatI)
         * Math.max(0, TYRE_FLEX.T - tyreTemps[i]);
-    tyreTemps[i] += tyreRate(tyreTemps[i], (wheelWork[i] * heatScale) / capK, flexHeat,
-      wheelSlip[i], window[1], cool, heldCool) * dt;
+    tyreTemps[i] += tyreRate(tyreTemps[i], (wheelWork[i] * heatI) / capK, flexHeat,
+      wheelSlip[i], window[1], coolI, heldI) * dt;
     // NaN guard ONLY. MEASURED BUG (requirement: tyres that get too hot just roll over the temp
     // table and start cold again — they should pop or hold temp until cooled): this used to reset
     // anything over 400 C to ambient. Now a real number is CAPPED and HELD until it cools;

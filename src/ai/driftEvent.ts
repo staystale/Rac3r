@@ -3,6 +3,7 @@
 // controller's inputs (ai/driftControl.ts) and puts its controls over the driver's own while a
 // slide is started, held or caught. No level, category or car name is read: the skill (traits),
 // the car's grip and the road decide how well it drifts.
+import { carSurfMu } from '../physics/axlegrip.ts';
 import { GRAVITY } from "../cars.ts";
 import { GAINS, driftStep, newDriftState } from "./driftControl.ts";
 import type { DriftState } from "./driftControl.ts";
@@ -136,7 +137,7 @@ export function roadReading(car: AiCar, path: AiPath, nearIdx: number,
  * @returns m/s, Infinity on a straight
  */
 export function driftSpeed(car: AiCar, kappa: number): number {
-  const grip = DRIFT_GRIP_K * GRAVITY * car.spec.mu * Math.max(0.1, car.surface.mu);
+  const grip = DRIFT_GRIP_K * GRAVITY * car.spec.mu * Math.max(0.1, carSurfMu(car));
   return Math.abs(kappa) < 1e-4 ? Infinity : Math.sqrt(grip / Math.abs(kappa));
 }
 
