@@ -1,12 +1,13 @@
 // et-freeze.mjs - THE HELD-THROTTLE START FREEZE (TODO B1): a launch with the throttle held from the
 // lights (MODE=hold) or tapped (MODE=tap), CPU x4 (CPU=), 844x390. Per 1.5 s window: the frame gaps
 // (worst, frames over 100 ms, the time lost over 50 ms), sim steps per frame, the game's work, the
-// speed, and the CDP profile's top self-time functions. LEVEL= CAR= OPTS="ai=5,diff=2" QUERY="&tracks=1"
+// speed, and the CDP profile's top self-time functions. LEVEL= CAR= OPTS="ai=5,diff=2" QUERY="tracks=1,racegrip=1" (commas for &, cmd.exe)
 // SECS=14 TOP=6.  node tools/scratch/et-freeze.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const env = process.env;
 const LEVEL = env.LEVEL || 'moanaco', CAR = env.CAR || 'track-rwd', MODE = env.MODE || 'hold';
+const QUERY = env.QUERY ? '&' + env.QUERY.replace(/,/g, '&') : '';
 const SECS = +(env.SECS || 14), TOP = +(env.TOP || 6), RATE = +(env.CPU || 4), WIN = 1500;
 const opts = {};
 for (const pair of (env.OPTS || 'ai=3,diff=2').split(',').filter(Boolean)) {
@@ -33,7 +34,7 @@ try {
       try { cb(t); } finally { window.__work.push(performance.now() - t0); }
     });
   });
-  await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&level=${LEVEL}${env.QUERY || ''}`);
+  await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&level=${LEVEL}${QUERY}`);
   await page.waitForFunction(() => window.__game && window.__game.level && window.__game.launch,
     null, { timeout: 180000 });
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
@@ -56,7 +57,7 @@ try {
     window.__raf(tick);
   });
   const lights = await page.evaluate(() => ({ on: window.__game.start?.on, held: window.__game.raceHeld }));
-  console.log(`${LEVEL} ${CAR} ${JSON.stringify(opts)} ${MODE} CPU x${RATE} ${env.QUERY || ''} lights`, JSON.stringify(lights));
+  console.log(`${LEVEL} ${CAR} ${JSON.stringify(opts)} ${MODE} CPU x${RATE} ${QUERY} lights`, JSON.stringify(lights));
   if (MODE === 'hold') await page.keyboard.down('ArrowUp');
   const t0 = Date.now();
   let tapOn = false, next = 0;
