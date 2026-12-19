@@ -28,7 +28,7 @@ for (const [tag, query] of TAGS) {
         behind = await page.evaluate(() => window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length);
         if (behind >= AI - 1) break;
       }
-      if (process.env.GLOBALS) await page.evaluate((json) => Object.assign(window, JSON.parse(json)), process.env.GLOBALS);
+      if (process.env.GLOBALS && process.env.GLOBALS !== '-') await page.evaluate((json) => Object.assign(window, Object.fromEntries(json.split(',').filter(Boolean).map((pair) => ['__' + pair.split('=')[0], +pair.split('=')[1]]))), process.env.GLOBALS);
       await page.evaluate(() => window.__rt.step(240));
       await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-start.png`, timeout: 180000 });
       // drive the player on a little: the demo driver
